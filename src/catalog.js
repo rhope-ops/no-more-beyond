@@ -612,6 +612,67 @@ export const GAME = Object.freeze({
     { id: 'bp_schema_omega_sync',   pool: 'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Rare', tag: 'Fidelity',   cat: 'director',  title: 'Omega Sync Schema',     desc: '0 Memory (Schema) · +22% Replication Fidelity and +22% replication speed.',                    tradeoff: '', effect: { fidelityFlat: 0.22, repMult: 0.22 } }
   ],
 
+  // Phase B — Star System & Space Scale Tunables (R37, R39, E21, E28, E33, A23)
+  space: {
+    defaultSystemSize: 1.0,
+    minBodies: 8,
+    maxBodies: 12,
+    defaultBodies: 10,
+    minRivalWorlds: 4,
+    maxRivalWorlds: 6,
+    defaultRivalWorlds: 5,
+    starRadius: 0.14,
+    occludeScale: 1.0,
+    homeOrbitR: 0.34,
+    orbitLutSize: 1024,
+    keplerK: 0.018,
+    heartbeatMod: 60,
+    heartbeatDt: 6.0,
+    heartbeatVeinAccessibleFrac: 0.50,
+    heartbeatHarvestPerProbeSec: 0.345,
+    heartbeatRepPerProbeSec: 0.0398,
+    maxHeartbeatMsPerPlanet: 0.05,
+    maxHydrateMs: 50.0,
+    maxOfflineCatchupMs: 500.0,
+    maxOfflineCoarseSteps: 60,
+    maxSpaceDrawCalls: 24,
+    zoomPlanetMax: 1.0,
+    zoomBlendStart: 0.92,
+    zoomSystemFull: 1.15,
+    zoomSystemMax: 2.0,
+    infectionDefectSec: 20.0,
+    quarantineCureRate: 0.5,
+    maxInputLog: 256
+  },
+
+  // Phase B — Space / Orbital / Dyson Introspection Card Pools (R39)
+  spaceCards: {
+    accumulation: [
+      { id: 'spc_acc_mass_catapult',   pool: 'accumulation', era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Rare',        tag: 'Orbital',     cat: 'architect', title: 'Orbital Mass Catapult',     desc: '+35% interplanetary mass-driver throughput and +20% orbital mining yield.',                    tradeoff: '', effect: { spaceMassDriverMult: 0.35, spaceOrbitMult: 0.20 } },
+      { id: 'spc_acc_belt_skimmer',    pool: 'accumulation', era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Orbital',     cat: 'collector', title: 'Belt Skimmer Array',        desc: '+30% asteroid and moon extraction yield across the star system.',                              tradeoff: '', effect: { spaceOrbitMult: 0.30 } },
+      { id: 'spc_acc_dyson_mirror',    pool: 'accumulation', era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Rare',        tag: 'Dyson',       cat: 'architect', title: 'Heliostat Dyson Mirrors',   desc: '+28% Dyson swarm collector efficiency and +30 orbital Energy storage.',                        tradeoff: '', effect: { spaceDysonEff: 0.28, spaceOrbitalEnergy: 30 } },
+      { id: 'spc_acc_solar_siphon',    pool: 'accumulation', era: 'late', spaceCard: true, maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Dyson',       cat: 'logistic',  title: 'Corona Energy Siphon',      desc: '+45 orbital Energy capacity and +22% Dyson collector efficiency.',                             tradeoff: '', effect: { spaceOrbitalEnergy: 45, spaceDysonEff: 0.22 } },
+      { id: 'spc_acc_slingshot_haul',  pool: 'accumulation', era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Consolidation', cat: 'logistic', title: 'Hohmann Slingshot Lanes',  desc: '+28% mass-driver transfer yield and +18% global haul delivery yield.',                         tradeoff: '', effect: { spaceMassDriverMult: 0.28, haulMult: 0.18 } },
+      { id: 'spc_acc_orbital_patrol',  pool: 'accumulation', era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Aggression',  cat: 'soldier',   title: 'Orbital Escort Wings',      desc: '+2 system patrol squadron capacity and +18% global combat power.',                             tradeoff: '', effect: { spacePatrolCap: 2, combatMult: 0.18 } }
+    ],
+    hivemind: [
+      { id: 'spc_hiv_laser_relay',     pool: 'hivemind',     era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Rare',        tag: 'Relay',       cat: 'director',  title: 'Laser-Mesh Relay Spine',    desc: '−18% light-lag command delay across orbital relays and +24 Memory capacity.',                  tradeoff: '', effect: { spaceLagCut: 0.18, capacityFlat: 24 } },
+      { id: 'spc_hiv_quantum_clock',   pool: 'hivemind',     era: 'late', spaceCard: true, maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Command',     cat: 'director',  title: 'Phase-Synced Star Clock',   desc: '−24% system command lag and +16% Replication Fidelity across colonies.',                       tradeoff: '', effect: { spaceLagCut: 0.24, fidelityFlat: 0.16 } },
+      { id: 'spc_hiv_fleet_doctrine',  pool: 'hivemind',     era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Command',     cat: 'soldier',   title: 'System Patrol Doctrine',    desc: '+3 system patrol squadron capacity and −10% orbital command lag.',                             tradeoff: '', effect: { spacePatrolCap: 3, spaceLagCut: 0.10 } },
+      { id: 'spc_hiv_dyson_telemetry', pool: 'hivemind',     era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Rare',        tag: 'Dyson',       cat: 'explorer',  title: 'Heliocentric Telemetry',    desc: '+24% Dyson swarm efficiency and +22% global XP gain.',                                         tradeoff: '', effect: { spaceDysonEff: 0.24, xpGainMult: 0.22 } },
+      { id: 'spc_hiv_orbital_archive', pool: 'hivemind',     era: 'late', spaceCard: true, maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Capacity',    cat: 'director',  title: 'Lagrange Archive Vault',    desc: '+45 Memory capacity, −15% command lag, and +25 orbital Energy capacity.',                      tradeoff: '', effect: { capacityFlat: 45, spaceLagCut: 0.15, spaceOrbitalEnergy: 25 } },
+      { id: 'spc_hiv_deep_consensus',  pool: 'hivemind',     era: 'late', spaceCard: true, maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Fidelity',    cat: 'director',  title: 'Interplanetary Consensus',  desc: '+20% orbital extraction coordination and +14% Replication Fidelity.',                          tradeoff: '', effect: { spaceOrbitMult: 0.20, fidelityFlat: 0.14 } }
+    ],
+    blueprint: [
+      { id: 'spc_bp_dyson_frame',      pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Structure', cost: 42, efficiency: 1.44, rarity: 'Rare',        tag: 'Dyson',   cat: 'architect', title: 'Dyson Collector Lattice',  desc: '42 Memory · +40% Dyson swarm efficiency and +40 orbital Energy storage.',       tradeoff: '', effect: { spaceDysonEff: 0.40, spaceOrbitalEnergy: 40 } },
+      { id: 'spc_bp_rail_launcher',    pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Structure', cost: 40, efficiency: 1.42, rarity: 'Rare',        tag: 'Orbital', cat: 'architect', title: 'Linear Mass Launcher',     desc: '40 Memory · +45% mass-driver throughput and +25% asteroid mining yield.',       tradeoff: '', effect: { spaceMassDriverMult: 0.45, spaceOrbitMult: 0.25 } },
+      { id: 'spc_bp_patrol_hull',      pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Chassis',   cost: 38, efficiency: 1.40, rarity: 'Rare',        tag: 'Chassis', cat: 'soldier',   title: 'Interceptor Patrol Hull',  desc: '38 Memory · +3 patrol squadron capacity and +24% global combat power.',         tradeoff: '', effect: { spacePatrolCap: 3, combatMult: 0.24 } },
+      { id: 'spc_bp_relay_prism',      pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Cognition', cost: 36, efficiency: 1.38, rarity: 'Rare',        tag: 'Relay',   cat: 'director',  title: 'Optical Relay Prism',      desc: '36 Memory · −22% light-lag command delay and +20% orbital mining yield.',       tradeoff: '', effect: { spaceLagCut: 0.22, spaceOrbitMult: 0.20 } },
+      { id: 'spc_bp_schema_orbit',     pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema',    cost: 0,  efficiency: 1.0,  rarity: 'Specialized', tag: 'Orbital', cat: 'collector', title: 'Orbital Refining Schema',  desc: '0 Memory (Schema) · +24% asteroid and moon extraction yield.',                  tradeoff: '', effect: { spaceOrbitMult: 0.24 } },
+      { id: 'spc_bp_schema_dyson',     pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema',    cost: 0,  efficiency: 1.0,  rarity: 'Specialized', tag: 'Dyson',   cat: 'logistic',  title: 'Solar Sail Schema',        desc: '0 Memory (Schema) · +22% Dyson efficiency and +20 orbital Energy storage.',     tradeoff: '', effect: { spaceDysonEff: 0.22, spaceOrbitalEnergy: 20 } }
+    ]
+  },
+
   // Compatibility alias for existing tests
   cards: [
     { id: 'opt_ratchet',    kind: 'optimization', cat: 'collector', title: 'Force Ratchet I',      desc: 'Unlocks superlinear anchor-and-pull living chains (+16% per link).',                 effect: { ratchetUnlock: true, ratchetBonus: 0.08 } },

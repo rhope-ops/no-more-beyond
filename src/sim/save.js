@@ -248,6 +248,25 @@ export const saveMethods = {
           rngState: this.m2.swarm.rng ? this.m2.swarm.rng.getState() : 1
         } : null
       },
+      space: (this.space && this.space.unlocked) ? {
+        unlocked: true,
+        activeView: this.space.activeView === 'system' ? 'system' : 'planet',
+        focusedPlanetId: this.space.focusedPlanetId | 0,
+        tickSeq: Math.max(0, Math.round(this.space.tickSeq || 0)),
+        systemSize: this.space.systemSize ?? GAME.space.defaultSystemSize,
+        phaseB: {
+          spaceCardsEnabled: Boolean(this.space.phaseB?.spaceCardsEnabled),
+          earlySurfacePhasedOut: Boolean(this.space.phaseB?.earlySurfacePhasedOut)
+        },
+        mods: { ...this.space.mods },
+        bodyState: Array.isArray(this.space.bodies) ? this.space.bodies.map(b => ({
+          id: b.id | 0,
+          remainingMass: b.remainingMass,
+          owner: b.owner | 0
+        })) : [],
+        planets: this.space.planets ? Object.assign({}, this.space.planets) : {},
+        inputLog: Array.isArray(this.space.inputLog) ? this.space.inputLog.slice(-(GAME.space.maxInputLog || 256)) : []
+      } : null,
       rngState,
       nodeState,
       extraNodes,
@@ -274,7 +293,10 @@ export function safeLoadEngine(EngineClass, rawJson) {
         decayRate: numClamp(rawCfg.decayRate, 0.2, 2.5, GAME.presets.standard.decayRate),
         playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (rawCfg.playerSpecies === 'random' || GAME.species.some(s => s.id === rawCfg.playerSpecies)))
           ? rawCfg.playerSpecies
-          : GAME.presets.standard.playerSpecies
+          : GAME.presets.standard.playerSpecies,
+        ...(typeof rawCfg.systemSize === 'number' && Number.isFinite(rawCfg.systemSize)
+          ? { systemSize: numClamp(rawCfg.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize) }
+          : {})
       };
       const eng = new EngineClass(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
@@ -547,6 +569,80 @@ export function safeLoadEngine(EngineClass, rawJson) {
       }
       // Always recompute Wave A2 soft-capped mods from m2.rawMods (even if data.m2 or rawMods was omitted/null)
       eng._recomputeSoftMods();
+      // Restore & strictly clamp Phase B this.space container (E30: Phase A v:2 saves without data.space migrate cleanly)
+      if (data.space && typeof data.space === 'object' && !Array.isArray(data.space) && data.space.unlocked) {
+        const rs = data.space;
+        if (typeof rs.systemSize === 'number' && Number.isFinite(rs.systemSize)) {
+          eng.space.systemSize = numClamp(rs.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize);
+        }
+        eng.unlockSpaceSystem(eng.spaceTransition);
+        eng.space.activeView = rs.activeView === 'system' ? 'system' : 'planet';
+        eng.space.tickSeq = Math.round(numClamp(rs.tickSeq, 0, 1e10, 0));
+        if (rs.phaseB && typeof rs.phaseB === 'object') {
+          eng.space.phaseB.spaceCardsEnabled = Boolean(rs.phaseB.spaceCardsEnabled);
+          eng.space.phaseB.earlySurfacePhasedOut = Boolean(rs.phaseB.earlySurfacePhasedOut);
+        }
+        if (rs.mods && typeof rs.mods === 'object' && !Array.isArray(rs.mods)) {
+          const sm = eng.space.mods;
+          sm.spaceOrbitMult = numClamp(rs.mods.spaceOrbitMult, 0.5, 20.0, sm.spaceOrbitMult);
+          sm.spaceLagCut = numClamp(rs.mods.spaceLagCut, 0, 0.75, sm.spaceLagCut);
+          sm.spaceDysonEff = numClamp(rs.mods.spaceDysonEff, 0.5, 20.0, sm.spaceDysonEff);
+          sm.spacePatrolCap = Math.round(numClamp(rs.mods.spacePatrolCap, 0, 100, sm.spacePatrolCap));
+          sm.spaceOrbitalEnergy = Math.round(numClamp(rs.mods.spaceOrbitalEnergy, 0, 10000, sm.spaceOrbitalEnergy));
+          sm.spaceMassDriverMult = numClamp(rs.mods.spaceMassDriverMult, 0.5, 20.0, sm.spaceMassDriverMult);
+        }
+        if (Array.isArray(rs.bodyState)) {
+          for (let i = 0; i < rs.bodyState.length; i++) {
+            const bs = rs.bodyState[i];
+            if (!bs || typeof bs !== 'object') continue;
+            const body = eng.getSpaceBody(bs.id | 0);
+            if (body) {
+              body.remainingMass = numClamp(bs.remainingMass, 0, body.massBudget || 1e9, body.remainingMass);
+              body.owner = Math.round(numClamp(bs.owner, -1, 32, body.owner));
+            }
+          }
+        }
+        if (rs.planets && typeof rs.planets === 'object' && !Array.isArray(rs.planets)) {
+          for (const key of Object.keys(rs.planets)) {
+            const pid = parseInt(key, 10);
+            if (!Number.isFinite(pid) || !eng.space.planets[pid]) continue;
+            const srcRec = rs.planets[key];
+            if (!srcRec || typeof srcRec !== 'object') continue;
+            const dstRec = eng.space.planets[pid];
+            for (const f of Object.keys(dstRec)) {
+              if (typeof srcRec[f] === 'number' && Number.isFinite(srcRec[f])) {
+                dstRec[f] = numClamp(srcRec[f], -1e9, 1e12, dstRec[f]);
+              }
+            }
+            dstRec.planetId = pid;
+            dstRec.playerProbes = Math.max(0, Math.round(dstRec.playerProbes));
+            dstRec.playerSoldiers = Math.max(0, Math.min(dstRec.playerProbes, Math.round(dstRec.playerSoldiers)));
+            dstRec.playerDirectors = Math.max(0, Math.min(dstRec.playerProbes, Math.round(dstRec.playerDirectors)));
+            dstRec.playerInfectedCount = Math.max(0, Math.min(dstRec.playerProbes, Math.round(dstRec.playerInfectedCount)));
+            dstRec.rivalTotalProbes = Math.max(0, Math.round(dstRec.rivalTotalProbes));
+            dstRec.rivalInfectedCount = Math.max(0, Math.min(dstRec.rivalTotalProbes, Math.round(dstRec.rivalInfectedCount)));
+            dstRec.rngCursor = (dstRec.rngCursor >>> 0) || 1;
+          }
+        }
+        if (Array.isArray(rs.inputLog)) {
+          const maxLog = GAME.space.maxInputLog || 256;
+          eng.space.inputLog = rs.inputLog
+            .filter(c => c && typeof c === 'object' && (c.type === 'HYDRATE' || c.type === 'DEHYDRATE'))
+            .slice(-maxLog)
+            .map(c => ({
+              tick: Math.round(numClamp(c.tick, 0, 1e10, 0)),
+              type: c.type,
+              planetId: Math.round(numClamp(c.planetId, 0, 32, 0)),
+              prevPlanetId: Math.round(numClamp(c.prevPlanetId, 0, 32, 0))
+            }));
+        }
+        const safeFocus = Math.round(numClamp(rs.focusedPlanetId, 0, Math.max(0, eng.space.bodies.length - 1), 0));
+        eng.space.focusedPlanetId = eng.getSpaceBody(safeFocus) ? safeFocus : 0;
+        eng._tickSpaceOrbits(0);
+      } else if (eng.launched) {
+        // E30 backward migration: Phase A launched save auto-unlocks Star System cleanly
+        eng.unlockSpaceSystem(eng.spaceTransition);
+      }
       if (data.directiveMastery && typeof data.directiveMastery === 'object') {
         for (const d of GAME.directives) {
           eng.directiveMastery[d.id] = numClamp(data.directiveMastery[d.id], 0, 1e6, eng.directiveMastery[d.id]);

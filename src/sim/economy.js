@@ -328,14 +328,22 @@ export const economyMethods = {
 
   _getEligiblePoolCards(poolName, effRank, excludeIds = null) {
     const eraMap = { early: 0, mid: 1, late: 2 };
-    const src = poolName === 'accumulation' ? GAME.accumulationPool
+    const baseSrc = poolName === 'accumulation' ? GAME.accumulationPool
       : poolName === 'hivemind' ? GAME.hivemindPool
       : GAME.blueprintPool;
+    const spaceUnlocked = Boolean(this.space && this.space.unlocked);
+    const spacePool = (spaceUnlocked && GAME.spaceCards && GAME.spaceCards[poolName])
+      ? GAME.spaceCards[poolName]
+      : null;
+    const src = spacePool ? baseSrc.concat(spacePool) : baseSrc;
     const schemaCap = this.getSchemaCap();
     const schemaCount = this.m2.passiveSchemas.length;
     const filterFn = (c) => {
       if (excludeIds && excludeIds.has(c.id)) return false;
-      if ((eraMap[c.era] ?? 0) > effRank) return false;
+      if (!spaceUnlocked && c.spaceCard) return false;
+      // R39: Phase out Early-Era surface cards once Star System Phase B is unlocked
+      if (spaceUnlocked && c.era === 'early' && !c.spaceCard) return false;
+      if (!c.spaceCard && (eraMap[c.era] ?? 0) > effRank) return false;
       const curRank = this.m2.cardRanks[c.id] || 0;
       const maxRank = c.maxRank || (c.unique ? 1 : 3);
       if (curRank >= maxRank) return false;
@@ -709,6 +717,16 @@ export const economyMethods = {
           if (this.caches[c].qProgress === undefined) this.caches[c].qProgress = 0;
         }
       }
+    }
+    // Phase B Wave B1 (R39): Space card modifiers stored in this.space.mods (zero new top-level keys)
+    if (this.space && this.space.mods) {
+      const sm = this.space.mods;
+      if (e.spaceOrbitMult) sm.spaceOrbitMult += e.spaceOrbitMult * scale;
+      if (e.spaceLagCut) sm.spaceLagCut = Math.max(0, Math.min(0.75, sm.spaceLagCut + e.spaceLagCut * scale));
+      if (e.spaceDysonEff) sm.spaceDysonEff += e.spaceDysonEff * scale;
+      if (e.spacePatrolCap) sm.spacePatrolCap += Math.max(1, Math.round(e.spacePatrolCap * scale));
+      if (e.spaceOrbitalEnergy) sm.spaceOrbitalEnergy += Math.round(e.spaceOrbitalEnergy * scale);
+      if (e.spaceMassDriverMult) sm.spaceMassDriverMult += e.spaceMassDriverMult * scale;
     }
     if (e.pingCdCut) this.mods.pingCdCut = Math.min(0.6, this.mods.pingCdCut + e.pingCdCut * scale);
     if (e.vortexLure) this.mods.vortexLure = true;

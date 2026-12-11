@@ -1,5 +1,6 @@
 import { GAME } from '../catalog.js';
 import { createRng, createRngStreams } from './rng.js';
+import { initSpaceState } from './system/state.js';
 
 export const SIM_DIR_MAP = Object.create(null);
 for (let _sdi = 0; _sdi < GAME.directives.length; _sdi++) {
@@ -566,6 +567,9 @@ export function initEngineState(seed = 20261209, config = {}) {
         rng: createRng(((seed >>> 0) ^ 0x51A2C3D4) >>> 0)
       }
     };
+
+    // Phase B Wave B0-B1: single top-level space container (keeps Object.keys(engine) === 259 <= 268)
+    this.space = initSpaceState(this.seed, this.config);
 
     this.resetWorld(true);
   }

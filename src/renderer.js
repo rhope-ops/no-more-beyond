@@ -18,6 +18,7 @@ import {
   ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
   CARGO_ENERGY, CARGO_SALVAGE, createRng
 } from './sim.js';
+import { SpaceRenderer } from './space_renderer.js';
 
 const LAT_SCALE = (Math.PI * 0.44) / 0.85;
 const REND_TWO_PI = Math.PI * 2;
@@ -1378,6 +1379,7 @@ export class NMBRenderer {
     this._lastEngine = null;
     this._focusBoost = 0;
     this._limbPulses = [];
+    this.spaceRenderer = new SpaceRenderer(this.gl, this.hudCtx);
     this._conflictCells = new Map();
     this._conflictPool = [];
     this._intentClusters = new Map();
@@ -2188,7 +2190,10 @@ export class NMBRenderer {
     if (!Number.isFinite(deltaZoom)) return;
     const prevZoom = this.targetZoom;
     const before = this.screenToWorld(sx, sy);
-    const nextZoom = Math.max(0, Math.min(1, prevZoom + deltaZoom));
+    const maxZoom = (this._lastEngine && this._lastEngine.space && this._lastEngine.space.unlocked)
+      ? (GAME.space?.zoomSystemMax ?? 2.0)
+      : 1.0;
+    const nextZoom = Math.max(0, Math.min(maxZoom, prevZoom + deltaZoom));
     const dz = nextZoom - prevZoom;
     this.targetZoom = nextZoom;
     // Polish #3: Anchor proportional zoom toward the world coordinate under the cursor
@@ -2200,6 +2205,11 @@ export class NMBRenderer {
         this.targetLat = Math.max(-REND_MAX_LAT, Math.min(REND_MAX_LAT, this.targetLat + (before.lat - this.targetLat) * pull));
       }
     }
+  }
+
+  pickSpaceBodyAt(sx, sy, engine) {
+    if (!this.spaceRenderer || !engine || !engine.space || !engine.space.unlocked) return null;
+    return this.spaceRenderer.pickBodyAt(sx, sy, engine, this.w, this.h, this.zoom);
   }
 
   _getMiracleWorldPos(engine) {
@@ -2327,6 +2337,24 @@ export class NMBRenderer {
       this.camTilt = 0.72 + ease * 0.10;
       this.camYaw = 0.0;
     }
+
+    // Phase B Wave B0: Full Star System view delegation when zoom >= zoomSystemFull (1.15)
+    const spaceUnlocked = Boolean(engine.space && engine.space.unlocked);
+    const fullSystemZ = GAME.space?.zoomSystemFull ?? 1.15;
+    if (spaceUnlocked && this.zoom >= fullSystemZ && this.spaceRenderer) {
+      engine.space.activeView = 'system';
+      this.lastDrawCalls = this.spaceRenderer.draw(engine, t, this.w, this.h, this.dpr, this.zoom, true);
+      const dtMs = performance.now() - t0;
+      this._accumMs += dtMs;
+      this._frames++;
+      if (this._frames >= 20) {
+        this.frameMs = this._accumMs / this._frames;
+        this._accumMs = 0;
+        this._frames = 0;
+      }
+      return;
+    }
+    if (spaceUnlocked) engine.space.activeView = 'planet';
 
     this._updateCameraMatrices();
 
@@ -3752,10 +3780,16 @@ export class NMBRenderer {
     gl.cullFace(gl.BACK);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
-    this.lastDrawCalls = drawCalls;
 
     // 2D Diegetic Overlay (Clean Telemetry, Apex Target Bracket, Lenses, R20 Limb Pulses)
     this._drawHudOverlay(engine, t);
+
+    // Phase B Wave B0: Cross-fade Star System overlay in zoom (0.92, 1.15)
+    const blendStartZ = GAME.space?.zoomBlendStart ?? 0.92;
+    if (spaceUnlocked && this.zoom > blendStartZ && this.spaceRenderer) {
+      drawCalls += this.spaceRenderer.draw(engine, t, this.w, this.h, this.dpr, this.zoom, false);
+    }
+    this.lastDrawCalls = drawCalls;
 
     const dtMs = performance.now() - t0;
     this._accumMs += dtMs;

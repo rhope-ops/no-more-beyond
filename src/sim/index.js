@@ -8,6 +8,9 @@ import { swarmMethods } from './swarm.js';
 import { combatMethods } from './combat.js';
 import { convergenceMethods } from './convergence.js';
 import { saveMethods, safeLoadEngine, loadFromStorageEngine } from './save.js';
+import { initSpaceState, createSystemBodies, spaceStateMethods } from './system/state.js';
+import { ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow, spaceOrbitMethods } from './system/orbits.js';
+import { dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault, spaceHeartbeatMethods } from './system/heartbeat.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -20,6 +23,11 @@ export {
 export { SIM_X_ASPECT, samplePlanetGeography } from './grid.js';
 export { softCap } from './economy.js';
 export { lutPow18 } from './swarm.js';
+export {
+  initSpaceState, createSystemBodies,
+  ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow,
+  dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault
+};
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
@@ -220,6 +228,12 @@ export class NMBEngine {
     this._tickConvergence(dt);
     if (this.phase === 'victory') return;
 
+    // Phase B Waves B0-B1: Star System Orbits & Staggered Heartbeats (only when Space is unlocked so Phase A hashes stay bit-identical)
+    if (this.space && this.space.unlocked) {
+      this._tickSpaceOrbits(dt);
+      this._tickSpaceHeartbeats(dt);
+    }
+
     // Check Core Overrun Reset (E1 / R22)
     if (this.coreHp <= 0) {
       this.metaInsights.resets++;
@@ -283,6 +297,10 @@ export class NMBEngine {
       }
     }
 
+    if (this.space && this.space.unlocked) {
+      this._simulateSpaceOffline(clamped, stepsToRun);
+    }
+
     if (remSec > 0 && this.phase === 'accumulation') {
       const smallSteps = Math.min(40, Math.ceil(remSec / 1.5));
       const dt = remSec / Math.max(1, smallSteps);
@@ -310,5 +328,8 @@ Object.assign(
   swarmMethods,
   combatMethods,
   convergenceMethods,
-  saveMethods
+  saveMethods,
+  spaceStateMethods,
+  spaceOrbitMethods,
+  spaceHeartbeatMethods
 );
