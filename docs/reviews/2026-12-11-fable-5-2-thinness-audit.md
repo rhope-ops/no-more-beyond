@@ -45,7 +45,7 @@ Smaller fixes that didn't make the six:
 
 - **Six things called "Relay":** Forward, Light-lag, Heliostat, Capacitor, Lagrange and Route-3. Make it one Relay structure with modules.
 - **Three ground networks:** Physarum Arteries, Mycelial Mats and Living Chains. Keep one network primitive with lineage skins.
-- **Four ground pickups:** wrecks, Slag/Corrupted Salvage, Frost Deposits and Black-Boxes. Use one Deposit type with a flag, so the Dawn Surge reads as one rule.
+- **Four ground pickups:** wrecks, Slag/Corrupted Salvage, Frost Deposits and Black-Boxes. Use one Deposit type with a flag, so the Dawn Rush reads as one rule.
 - **Three XP halvings:** Volatile Buffer 50%, dusk field-XP 50%, and window-boundary decay. As written, the same XP can be halved twice in one window. Keep the terminator one and delete the others.
 - **Four "bank knowledge" knobs:** `Archive` Priority, `Consolidation` Interest, Cold-as-Cognition and `archiveFocus`. Fix 2 above removes one; fold Interest into the cold bonus.
 - **Drift has at least seven modifiers:** Scale, Tax, nightside, Forced Condensation, Director aura, Doctrine and cards. Fidelity has at least five. Players can't attribute a Mill to a cause. Cap each at three named sources on the HUD.
