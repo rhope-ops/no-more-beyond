@@ -76,7 +76,8 @@ export const GAME = Object.freeze({
     profiler: true
   }),
   m25Config: Object.freeze({
-    maxProbes: 65535, // Uint16-indexed real pool with 0xFFFF null sentinel (R62/P1)
+    maxProbes: 262144, // Default 262,144 real probes (4x 64k spec; stretch up to 524,288)
+    stretchMaxProbes: 524288,
     orbitalLowLockDot: 0.84,
     orbitalLowDetachDot: 0.80,
     orbitalNearLockDot: 0.72,
@@ -506,6 +507,26 @@ export const GAME = Object.freeze({
     { id: 'crematogaster', name: 'Crematogaster', colorKey: 'rivalD', repBias: 1.15, combatBias: 1.05, expansionBias: 1.05, aberrBias: 1.75 }
   ],
 
+  // Phase A.5 (M2.5) Non-Insect Lineages (R54; gated on GAME.m25 so Phase A species count stays 5)
+  m25Species: [
+    {
+      id: 'mycelia', name: 'Mycelia', epithet: 'Acentric Web', silhouette: 'filament', colorKey: 'swarm', rivalColor: '#76c7a8',
+      trait: 'Acentric Physarum network: Core migrates to linked bivouacs (<= 2x); +20% harvest/haul yield and -15% edge upkeep, -15% speed and -10% hull.',
+      repBias: 0.95, combatBias: 0.85, expansionBias: 1.05, aberrBias: 1.00,
+      harvestMult: 1.20, speedMult: 0.85, lifespanMult: 1.05, improvMult: 1.00, energyCapBonus: 0, nomadic: false, repleteCapable: false, parasite: false,
+      hullMult: 0.90, edgeUpkeepMult: 0.85, trophRadiusMult: 1.25, fragHealMult: 1.50, fidelityMod: -0.02,
+      maxMigrations: 2, hpScale: [0.80, 0.56, 0.40], fragPerMig: 0.12, maxFrag: 0.24, haulMult: 1.20
+    },
+    {
+      id: 'myxococcus', name: 'Myxococcus', epithet: 'Wolf-Pack Swarm', silhouette: 'shard', colorKey: 'swarm', rivalColor: '#c98ae6',
+      trait: 'Innate Phage spores, faster Endospores, and stronger Plasmids (+10% wolf-pack raid); fragile hulls (-25%) and +30% Aberration rate.',
+      repBias: 1.10, combatBias: 1.10, expansionBias: 1.15, aberrBias: 1.30,
+      harvestMult: 0.90, speedMult: 1.05, lifespanMult: 0.90, improvMult: 1.25, energyCapBonus: 0, nomadic: false, repleteCapable: false, parasite: false,
+      hullMult: 0.75, coreHpMult: 0.90, haulMult: 0.90, fidelityMod: -0.03, volatileDecayMult: 1.25,
+      phageCost: 8, phageCdSec: 75, crisprSec: 240, plasmidCap: 0.30, delCap: 0.12, wolfpackBonus: 1.10, soloRaid: 0.85
+    }
+  ],
+
   presets: {
     calm:     { label: 'Calm',     worldSize: 0.8, rivalAggression: 0.7, richness: 1.3, stormRate: 0.6, volatility: 0.8, decayRate: 0.7, playerSpecies: 'myrmidon' },
     standard: { label: 'Standard', worldSize: 1.0, rivalAggression: 1.0, richness: 1.0, stormRate: 1.0, volatility: 1.0, decayRate: 1.0, playerSpecies: 'myrmidon' },
@@ -861,6 +882,28 @@ export const GAME = Object.freeze({
       { id: 'spc_bp_relay_prism',      pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Cognition', cost: 36, efficiency: 1.38, rarity: 'Rare',        tag: 'Relay',   cat: 'director',  title: 'Optical Relay Prism',      desc: '36 Memory · −22% light-lag command delay and +20% orbital mining yield.',       tradeoff: '', effect: { spaceLagCut: 0.22, spaceOrbitMult: 0.20 } },
       { id: 'spc_bp_schema_orbit',     pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema',    cost: 0,  efficiency: 1.0,  rarity: 'Specialized', tag: 'Orbital', cat: 'collector', title: 'Orbital Refining Schema',  desc: '0 Memory (Schema) · +24% asteroid and moon extraction yield.',                  tradeoff: '', effect: { spaceOrbitMult: 0.24 } },
       { id: 'spc_bp_schema_dyson',     pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema',    cost: 0,  efficiency: 1.0,  rarity: 'Specialized', tag: 'Dyson',   cat: 'logistic',  title: 'Solar Sail Schema',        desc: '0 Memory (Schema) · +22% Dyson efficiency and +20 orbital Energy storage.',     tradeoff: '', effect: { spaceDysonEff: 0.22, spaceOrbitalEnergy: 20 } }
+    ]
+  },
+
+  // Phase A.5 (M2.5) Strain Supplement Cards S1-S12 (flag-gated on GAME.m25 so Phase A 96-card pools stay exact)
+  m25StrainCards: {
+    accumulation: [
+      { id: 'S5',  pool: 'accumulation', era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Endospore',  cat: 'explorer',  title: 'Thick Coat',          desc: '+50% Endospore hull integrity and +2.0 s wake duration.',                              tradeoff: '', effect: { sporeHullMult: 1.50, sporeWakeAddSec: 2.0 } },
+      { id: 'S6',  pool: 'accumulation', era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Endospore',  cat: 'explorer',  title: 'Germination Burst',   desc: '+20% Endospore wake speed burst on landing.',                                          tradeoff: '−2% wake fidelity.', effect: { sporeWakeSpeedBonus: 0.20, sporeWakeFidDelta: -0.02 } },
+      { id: 'S9',  pool: 'accumulation', era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Mycelia',    cat: 'logistic',  title: 'Anastomosis',         desc: 'Reduces Mycelia migration fragmentation to 8% and −10% edge upkeep.',                  tradeoff: '−5% ground speed.', effect: { myceliaFrag: 0.08, edgeUpkeepMult: 0.90, speedMult: 0.95 } },
+      { id: 'S10', pool: 'accumulation', era: 'late', m25Card: true, maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Whip-Sling', cat: 'architect', title: 'Sporangiophore',      desc: '+4 Pilobolus Whip-Sling launch payload and 45 s cooldown (requires 112 links).',       tradeoff: 'Min links raised to 112.', effect: { slingCountAdd: 4, slingCdSec: 45, minChainLinks: 112 } }
+    ],
+    hivemind: [
+      { id: 'S1',  pool: 'hivemind',     era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Plasmid',    cat: 'director',  title: 'Conjugation Pilus',   desc: '+10% horizontal plasmid transfer probability.',                                        tradeoff: '−15% plasmid TTL.', effect: { plasmidProbAdd: 0.10, plasmidTtlMult: 0.85 } },
+      { id: 'S2',  pool: 'hivemind',     era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Plasmid',    cat: 'director',  title: 'Stable Episome',      desc: '+40% plasmid TTL with stricter 2-transfer fidelity cap.',                              tradeoff: 'Max 2 transfers.', effect: { plasmidTtlMult: 1.40, plasmidMaxTransfers: 2 } },
+      { id: 'S4',  pool: 'hivemind',     era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Plasmid',    cat: 'director',  title: 'Restriction Enzymes', desc: '−50% deleterious plasmid spread probability.',                                         tradeoff: '−5% beneficial spread.', effect: { delProbMult: 0.50, benProbAdd: -0.05 } },
+      { id: 'S8',  pool: 'hivemind',     era: 'late', m25Card: true, maxRank: 1, unique: true, rarity: 'Rare',        tag: 'CRISPR',     cat: 'director',  title: 'CRISPR Memory',       desc: '−50% phage TTL and extends faction-wide CRISPR immunity to 240 s.',                    tradeoff: '−10 Memory capacity.', effect: { phageTtlMult: 0.50, crisprSec: 240, capacityFlat: -10 } }
+    ],
+    blueprint: [
+      { id: 'S3',  pool: 'blueprint',    era: 'mid',  m25Card: true, maxRank: 1, unique: true, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Specialized', tag: 'Plasmid',    cat: 'director',  title: 'Horizontal Archive',  desc: '0 Memory (Schema) · Lowers plasmid fixation threshold to 24 carriers.',                tradeoff: '+20% volatile decay.', effect: { fixationCarriers: 24, volatileDecayMult: 1.20 } },
+      { id: 'S7',  pool: 'blueprint',    era: 'mid',  m25Card: true, maxRank: 1, unique: true, bpKind: 'core',   bpType: 'Cognition', cost: 24, efficiency: 1.2, rarity: 'Rare',      tag: 'Phage',      cat: 'soldier',   title: 'Lytic Payload',       desc: '24 Memory · Unlocks Phage Sabotage Spore injection against rival hives.',              tradeoff: '+10% aberration pressure.', effect: { unlocksPhage: true, aberrMult: 1.10 } },
+      { id: 'S11', pool: 'blueprint',    era: 'late', m25Card: true, maxRank: 1, unique: true, bpKind: 'core',   bpType: 'Structure', cost: 28, efficiency: 1.25, rarity: 'Rare',     tag: 'Chains',     cat: 'architect', title: 'Tensile Lattice',     desc: '28 Memory · Living Chain breaks retract BOTH halves safely instead of ballistic loss.', tradeoff: '+20% chain upkeep.', effect: { retractBothHalves: true, chainUpkeepMult: 1.20 } },
+      { id: 'S12', pool: 'blueprint',    era: 'late', m25Card: true, maxRank: 1, unique: true, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Specialized', tag: 'Ecology',    cat: 'collector', title: 'Stigmergic Bloom',    desc: '0 Memory (Schema) · Accelerates planetary metamorphosis conversion deposit to +8.',    tradeoff: '−25% shelter gain.', effect: { conversionDeposit: 8, shelterGainMult: 0.75 } }
     ]
   },
 

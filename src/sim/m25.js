@@ -94,7 +94,43 @@ export function initM25State(seed, config = {}) {
       drawAssertViolations: 0
     },
     presence: null,
-    coop: null
+    coop: null,
+    engines: null,
+    chains: null,
+    swarm64k: null,
+    sunVec: { x: 0.9, y: 0.27, z: 0.34, angle: 0.45 },
+    terrTex: null,
+    terrTimer: 0,
+    mutators: [],
+    replay: null,
+    ngPlus: { cycle: 0, starType: 'G', binarySun: false },
+    mods: {
+      plasmidProbAdd: 0,
+      plasmidTtlMult: 1.0,
+      plasmidMaxTransfers: 3,
+      fixationCarriers: 30,
+      delProbMult: 1.0,
+      benProbAdd: 0,
+      sporeHullMult: 1.0,
+      sporeWakeAddSec: 0,
+      sporeWakeSpeedBonus: 0,
+      unlocksPhage: false,
+      crisprSec: 180,
+      myceliaFrag: 0.12,
+      slingCountAdd: 0,
+      slingCdSec: 60,
+      minChainLinks: 96,
+      retractBothHalves: false,
+      chainUpkeepMult: 1.0,
+      conversionDeposit: 6,
+      shelterGainMult: 1.0,
+      volatileDecayMult: 1.0,
+      sporeWakeFidDelta: 0,
+      aberrMult: 1.0,
+      phageTtlMult: 1.0,
+      edgeUpkeepMult: 1.0,
+      speedMult: 1.0
+    }
   };
 }
 
@@ -367,6 +403,14 @@ function clampInt(v, lo, hi, fallback) {
   return iv < lo ? lo : (iv > hi ? hi : iv);
 }
 
+function clampNum(v, lo, hi, fallback) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback;
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+const VALID_MUTATORS_M25 = new Set(['TIDAL', 'ARCH', 'BOMB', 'PANTHEON', 'SANDBOX', 'ZEN']);
+const VALID_STAR_TYPES = new Set(['G', 'K', 'M', 'F', 'B', 'BINARY']);
+
 export function serializeM25(engine) {
   const m = engine.m25;
   if (!m) return null;
@@ -379,7 +423,32 @@ export function serializeM25(engine) {
     rockDiscretized: Boolean(m.rockDiscretized),
     traceMu: Array.from(m.traceMu),
     trace0Mu: Array.from(m.trace0Mu),
-    rockMassMu: Array.from(m.rockMassMu)
+    rockMassMu: Array.from(m.rockMassMu),
+    ventMu: Array.from(m.ventMu),
+    thermalMu: Array.from(m.thermalMu),
+    quarryDepth: m.presence ? Array.from(m.presence.quarryDepth) : null,
+    archiveInterest: m.presence ? Array.from(m.presence.archiveInterest) : null,
+    myceliaMigrations: m.engines ? Array.from(m.engines.myceliaMigrations) : null,
+    myceliaFrag: m.engines ? Array.from(m.engines.myceliaFrag) : null,
+    spireProgress: m.coop ? clampInt(m.coop.spireProgress, 0, 1000, 0) : 0,
+    spireDecodedBy: m.coop ? clampInt(m.coop.spireDecodedBy, -1, 15, -1) : -1,
+    swarm64kStats: m.swarm64k ? {
+      activeCount: m.swarm64k.activeCount | 0,
+      totalCasualties: m.swarm64k.totalCasualties | 0,
+      maxProbes: m.swarm64k.maxProbes | 0
+    } : null,
+    chainsStats: m.chains ? {
+      totalDebitedMu: m.chains.totalDebitedMu | 0,
+      totalCreditedMu: m.chains.totalCreditedMu | 0,
+      totalRefundedMu: m.chains.totalRefundedMu | 0
+    } : null,
+    mutators: Array.isArray(m.mutators) ? m.mutators.slice(0, 8) : [],
+    ngPlus: m.ngPlus ? {
+      cycle: clampInt(m.ngPlus.cycle, 0, 999, 0),
+      starType: VALID_STAR_TYPES.has(m.ngPlus.starType) ? m.ngPlus.starType : 'G',
+      binarySun: Boolean(m.ngPlus.binarySun)
+    } : { cycle: 0, starType: 'G', binarySun: false },
+    mods: m.mods ? { ...m.mods } : null
   };
 }
 
@@ -392,13 +461,26 @@ export function restoreM25(engine, rawM25) {
     m.tick = 0;
     m.traceCarved = false;
     m.rockDiscretized = false;
-    if (m.enabled) initM25MassLedgers(engine, true);
+    if (m.enabled) {
+      if (typeof engine._initM25Subsystems === 'function' && !m.presence) {
+        engine._initM25Subsystems();
+      }
+      initM25MassLedgers(engine, true);
+    }
+    if (m.presence && m.presence.fcQ) {
+      m.presence.fcQ[0] = 300;
+    }
     return;
   }
   m.version = M25_VERSION;
   m.enabled = Boolean(GAME.m25 || engine.config?.m25 || rawM25.enabled);
   m.tick = clampInt(rawM25.tick, 0, 0x3FFFFFFF, 0);
   m.focalChargeQ = clampInt(rawM25.focalChargeQ, 0, 600, 300);
+
+  // Hydrate subsystems if m.enabled flipped true during restore before writing typed arrays
+  if (m.enabled && typeof engine._initM25Subsystems === 'function' && !m.presence) {
+    engine._initM25Subsystems();
+  }
 
   if (Array.isArray(rawM25.traceMu) && rawM25.traceMu.length === m.traceMu.length) {
     for (let i = 0; i < m.traceMu.length; i++) {
@@ -421,6 +503,107 @@ export function restoreM25(engine, rawM25) {
   } else {
     m.rockDiscretized = false;
   }
+  if (Array.isArray(rawM25.ventMu) && rawM25.ventMu.length === m.ventMu.length) {
+    for (let i = 0; i < m.ventMu.length; i++) {
+      m.ventMu[i] = clampInt(rawM25.ventMu[i], 0, 0x3FFFFFFF, 0);
+    }
+  }
+  if (Array.isArray(rawM25.thermalMu) && rawM25.thermalMu.length === m.thermalMu.length) {
+    for (let i = 0; i < m.thermalMu.length; i++) {
+      m.thermalMu[i] = clampInt(rawM25.thermalMu[i], 0, 0x3FFFFFFF, 0);
+    }
+  }
+
+  // Restore presence arrays (clamped)
+  if (m.presence) {
+    m.presence.fcQ[0] = m.focalChargeQ;
+    if (Array.isArray(rawM25.quarryDepth) && rawM25.quarryDepth.length === m.presence.quarryDepth.length) {
+      for (let i = 0; i < m.presence.quarryDepth.length; i++) {
+        m.presence.quarryDepth[i] = clampInt(rawM25.quarryDepth[i], 0, 15, 0);
+      }
+    }
+    if (Array.isArray(rawM25.archiveInterest) && rawM25.archiveInterest.length === m.presence.archiveInterest.length) {
+      for (let i = 0; i < m.presence.archiveInterest.length; i++) {
+        m.presence.archiveInterest[i] = clampNum(rawM25.archiveInterest[i], 0, 0.25, 0);
+      }
+    }
+  }
+
+  // Restore engines arrays (clamped)
+  if (m.engines) {
+    if (Array.isArray(rawM25.myceliaMigrations) && rawM25.myceliaMigrations.length === m.engines.myceliaMigrations.length) {
+      for (let i = 0; i < m.engines.myceliaMigrations.length; i++) {
+        m.engines.myceliaMigrations[i] = clampInt(rawM25.myceliaMigrations[i], 0, 2, 0);
+      }
+    }
+    if (Array.isArray(rawM25.myceliaFrag) && rawM25.myceliaFrag.length === m.engines.myceliaFrag.length) {
+      for (let i = 0; i < m.engines.myceliaFrag.length; i++) {
+        m.engines.myceliaFrag[i] = clampNum(rawM25.myceliaFrag[i], 0, 0.24, 0);
+      }
+    }
+  }
+
+  // Restore coop spire state (clamped)
+  if (m.coop) {
+    m.coop.spireProgress = clampInt(rawM25.spireProgress, 0, 1000, 0);
+    m.coop.spireDecodedBy = clampInt(rawM25.spireDecodedBy, -1, 15, -1);
+  }
+
+  // Restore swarm64k & chains summary stats
+  if (m.swarm64k && rawM25.swarm64kStats && typeof rawM25.swarm64kStats === 'object') {
+    m.swarm64k.totalCasualties = clampInt(rawM25.swarm64kStats.totalCasualties, 0, 0x3FFFFFFF, 0);
+  }
+  if (m.chains && rawM25.chainsStats && typeof rawM25.chainsStats === 'object') {
+    m.chains.totalDebitedMu = clampInt(rawM25.chainsStats.totalDebitedMu, 0, 0x3FFFFFFF, 0);
+    m.chains.totalCreditedMu = clampInt(rawM25.chainsStats.totalCreditedMu, 0, 0x3FFFFFFF, 0);
+    m.chains.totalRefundedMu = clampInt(rawM25.chainsStats.totalRefundedMu, 0, 0x3FFFFFFF, 0);
+  }
+
+  // Restore mutators, ngPlus, mods (clamped)
+  if (Array.isArray(rawM25.mutators)) {
+    const cleanMuts = [];
+    for (let i = 0; i < Math.min(8, rawM25.mutators.length); i++) {
+      const tok = String(rawM25.mutators[i] || '').toUpperCase();
+      if (VALID_MUTATORS_M25.has(tok) && !cleanMuts.includes(tok)) cleanMuts.push(tok);
+    }
+    m.mutators = cleanMuts;
+  }
+  if (rawM25.ngPlus && typeof rawM25.ngPlus === 'object') {
+    m.ngPlus = {
+      cycle: clampInt(rawM25.ngPlus.cycle, 0, 999, 0),
+      starType: VALID_STAR_TYPES.has(rawM25.ngPlus.starType) ? rawM25.ngPlus.starType : 'G',
+      binarySun: Boolean(rawM25.ngPlus.binarySun)
+    };
+  }
+  if (rawM25.mods && typeof rawM25.mods === 'object' && !Array.isArray(rawM25.mods)) {
+    const rm = rawM25.mods;
+    m.mods.plasmidProbAdd = clampNum(rm.plasmidProbAdd, -0.5, 0.5, 0);
+    m.mods.plasmidTtlMult = clampNum(rm.plasmidTtlMult, 0.25, 3.0, 1.0);
+    m.mods.plasmidMaxTransfers = clampInt(rm.plasmidMaxTransfers, 1, 6, 3);
+    m.mods.fixationCarriers = clampInt(rm.fixationCarriers, 12, 60, 30);
+    m.mods.delProbMult = clampNum(rm.delProbMult, 0.1, 2.0, 1.0);
+    m.mods.benProbAdd = clampNum(rm.benProbAdd, -0.5, 0.5, 0);
+    m.mods.sporeHullMult = clampNum(rm.sporeHullMult, 0.5, 3.0, 1.0);
+    m.mods.sporeWakeAddSec = clampNum(rm.sporeWakeAddSec, 0, 10, 0);
+    m.mods.sporeWakeSpeedBonus = clampNum(rm.sporeWakeSpeedBonus, 0, 1.0, 0);
+    m.mods.unlocksPhage = Boolean(rm.unlocksPhage);
+    m.mods.crisprSec = clampInt(rm.crisprSec, 60, 600, 180);
+    m.mods.myceliaFrag = clampNum(rm.myceliaFrag, 0.04, 0.24, 0.12);
+    m.mods.slingCountAdd = clampInt(rm.slingCountAdd, 0, 8, 0);
+    m.mods.slingCdSec = clampInt(rm.slingCdSec, 15, 120, 60);
+    m.mods.minChainLinks = clampInt(rm.minChainLinks, 48, 192, 96);
+    m.mods.retractBothHalves = Boolean(rm.retractBothHalves);
+    m.mods.chainUpkeepMult = clampNum(rm.chainUpkeepMult, 0.5, 2.0, 1.0);
+    m.mods.conversionDeposit = clampInt(rm.conversionDeposit, 1, 16, 6);
+    m.mods.shelterGainMult = clampNum(rm.shelterGainMult, 0.25, 2.0, 1.0);
+    m.mods.volatileDecayMult = clampNum(rm.volatileDecayMult, 0.5, 2.0, 1.0);
+    m.mods.sporeWakeFidDelta = clampNum(rm.sporeWakeFidDelta, -0.25, 0.25, 0);
+    m.mods.aberrMult = clampNum(rm.aberrMult, 0.5, 2.0, 1.0);
+    m.mods.phageTtlMult = clampNum(rm.phageTtlMult, 0.25, 2.0, 1.0);
+    m.mods.edgeUpkeepMult = clampNum(rm.edgeUpkeepMult, 0.5, 2.0, 1.0);
+    m.mods.speedMult = clampNum(rm.speedMult, 0.5, 2.0, 1.0);
+  }
+
   if (m.enabled && (!m.traceCarved || !m.rockDiscretized)) {
     initM25MassLedgers(engine, false);
   }

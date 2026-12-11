@@ -1,0 +1,40 @@
+{
+  "module": "m25_presence",
+  "inputCount": 514,
+  "constantCount": 9,
+  "oldVsOldDiffs": 0,
+  "perBuildCounts": {
+    "build_1": 0,
+    "build_2": 1,
+    "build_3": 0
+  },
+  "totalDifferences": 1,
+  "differences": [
+    {
+      "id": "m25p_0348_computeUnifiedBandwidth_nan_ping",
+      "fn": "computeUnifiedBandwidth",
+      "args": [
+        "__NaN__",
+        true,
+        0.11,
+        0,
+        false,
+        false
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.A",
+          "old": "__NaN__",
+          "new": 0
+        },
+        {
+          "path": "$.ret.lambda",
+          "old": "__NaN__",
+          "new": 0
+        }
+      ]
+    }
+  ]
+}

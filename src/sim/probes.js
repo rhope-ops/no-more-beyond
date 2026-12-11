@@ -9,11 +9,31 @@ import {
 } from './state.js';
 import { SIM_COS_LAT, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 import { softCap } from './economy.js';
+import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
+import { spawnSwarm64kProbe, isPointNightside, applyNightsideSolarTrim } from './swarm64k.js';
+import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 
 const COV_CORE_R2 = (GAME.antiSnowball?.coreCoverRadius ?? 0.085) ** 2;
 const COV_REL_R2 = (GAME.antiSnowball?.relayCoverRadius ?? 0.065) ** 2;
+const _m25FlowOut = { dx: 0, dy: 0, dist: 0 };
+const M25_CORE_KEYS = Array.from({ length: 16 }, (_, f) => `core:${f}`);
+const _RING_EXP = GAME.synergy.ringelmannExponent;
+const _RING_LUT = Float64Array.from({ length: 65 }, (_, c) => (c <= 1 ? 1.0 : Math.pow(c, _RING_EXP - 1)));
 
 export const probesMethods = {
+  _m25CanContactHarvest(d2, nd) {
+    return canContactHarvest(Math.sqrt(d2), this.m25.presence.quarryDepth[worldToFlowCell(nd.x, nd.y)]);
+  },
+  _m25ExcavateQuarry(nd, fac) {
+    const qRes = excavateQuarryCell(this, nd.x, nd.y, 1);
+    if (qRes.traceExtractedMu > 0 && fac === 0) {
+      this.resources.rare += qRes.traceExtractedMu / 1000;
+    }
+  },
+  _m25SteerFlow(fac, pxI, pyI) {
+    sampleM25Flow(this, M25_CORE_KEYS[fac & 15], pxI, pyI, _m25FlowOut);
+    return _m25FlowOut.dist > 0 && _m25FlowOut.dist < M25_UNREACHABLE;
+  },
   _addLivePlayer(slot) {
     if (this._livePlayerPos[slot] < 0) {
       const pos = this._livePlayerCount++;
@@ -48,6 +68,10 @@ export const probesMethods = {
   spawnProbe(x, y, catIdx, tier, faction, outcome = OUT_NORMAL, parentIdx = -1) {
     // High-density physical pool: up to 650 player + 950 rival active probes (1,600 total); mathematically invariant logical overflow to 100k+!
     if (faction === 0 && ((parentIdx >= 0 && this.playerProbeCount >= 650) || this.playerProbeCount >= 1400)) {
+      if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && this.m25.swarm64k.activeCount < this.m25.swarm64k.maxProbes) {
+        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0);
+        return -1;
+      }
       const curM = this.logicalMultiplier || 1.0;
       const cap = Math.max(650, this.playerProbeCount);
       const logicalN = cap * curM;
@@ -57,6 +81,10 @@ export const probesMethods = {
       return -1;
     }
     if (this._freeTop <= 0) {
+      if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && this.m25.swarm64k.activeCount < this.m25.swarm64k.maxProbes) {
+        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0);
+        return -1;
+      }
       if (faction === 0) {
         const curM = this.logicalMultiplier || 1.0;
         const dM = curM / Math.max(200, this.playerProbeCount);
@@ -245,6 +273,9 @@ export const probesMethods = {
       this.playerProbeCount++;
       this._addLivePlayer(slot);
       if (catIdx === CAT_DIRECTOR) this._playerDirectorCount++;
+    }
+    if (this.m25 && this.m25.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k) {
+      spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0);
     }
     return slot;
   },
@@ -677,6 +708,11 @@ export const probesMethods = {
     const pWinX = m2.windowExhaustion || 0;
     const exhaustEnergyMult = Math.max(0.65, 1 - exhEnPen * pWinX * Math.sqrt(pWinX));
     this.energyIn = (1.65 * solarMult + passiveThermal + infraEnergy) * exhaustEnergyMult;
+    if (this.m25 && this.m25.enabled && this.m25.sunVec) {
+      const core = this.bivouacs && this.bivouacs[0];
+      const isNight = isPointNightside(core ? core.x : 0, core ? core.y : 0, this.m25.sunVec);
+      this.energyIn = applyNightsideSolarTrim(this.energyIn, isNight, Boolean(this.mods.nightImmune));
+    }
     const depRatio = m2.deployedAggroCount / Math.max(1, this.playerProbeCount);
     const probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
     this.energyOut = 0.62 + probeUpkeep + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
@@ -831,6 +867,10 @@ export const probesMethods = {
         const rGar = rv.id < 32 ? m2.rivalGarrisonSoldiers[rv.id] : 0;
         const rDepRatio = rDep / rPhys;
         rv.energyIn = (1.65 * solarMult + rRelLen * 1.25 + rCacLen * 0.15) * rExhMul;
+        if (this.m25 && this.m25.enabled && this.m25.sunVec) {
+          const rvNight = isPointNightside(rv.x || 0, rv.y || 0, this.m25.sunVec);
+          rv.energyIn = applyNightsideSolarTrim(rv.energyIn, rvNight, Boolean(rv.mods?.nightImmune));
+        }
         rv.energyOut = 0.62 + Math.sqrt(rPhys) * 0.24 * (1 + upExtra * rDepRatio);
         rv.energy = Math.max(0, Math.min(rv.energyCap || 60, (rv.energy ?? 43) + (rv.energyIn - rv.energyOut) * dt));
         rv.supplyFactor = Math.max(0, Math.min(1, rv.energyIn / Math.max(0.01, rv.energyOut)));
@@ -1013,7 +1053,9 @@ export const probesMethods = {
           const rowOff = gy * ngW;
           for (let ox = -rad; ox <= rad && (!capFar || checked < 24); ox++) {
             if (pass === 1 && ox >= -2 && ox <= 2 && oy >= -2 && oy <= 2) continue;
-            const gx = ((ncx + ox) % ngW + ngW) % ngW;
+            let gx = ncx + ox;
+            if (gx < 0) gx += ngW;
+            else if (gx >= ngW) gx -= ngW;
             let n = head[rowOff + gx];
             while (n !== -1) {
               if (n !== avoid) {
@@ -2780,7 +2822,7 @@ export const probesMethods = {
     const nodes = this.nodes, nodesLen = nodes.length, vents = this.vents, ventsLen = vents.length;
     const pings = this.pings, pCount = pings.length;
     const bpEff = this._bpEff, tickSeq = this._tickSeq;
-    const pSpeedBase = Math.min(2.0, sp.speedMult * (1 + this.mods.speedBonus));
+    const pSpeedBase = Math.min(2.0, (sp.speedMult || 1.0) * (1 + this.mods.speedBonus));
     const pHaulMult = dir.haulCapMult + this.mods.haulCapFlat;
     const pBaseRepSpd = Math.min(3.0, this.mods.repMult * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0));
     const localStorm = this.weather.localStorm;
@@ -2817,6 +2859,9 @@ export const probesMethods = {
     const swShimMark = sw.shimCellMark;
     const swHasInfect = sw.infectCount !== 0;
     const swHasEliteFlags = (sw.shutdownCount | sw.sinkCdCount | sw.baseHeatCount) !== 0;
+    const m25Flags = (this.m25 && this.m25.enabled)
+      ? ((GAME.m25x.quarries && this.m25.presence ? 1 : 0) | (GAME.m25x.flow ? 2 : 0))
+      : 0;
     let bivMinX = 2, bivMaxX = -2, bivMinY = 2, bivMaxY = -2;
     if (vortexActive) {
       const bvs = this.bivouacs;
@@ -2987,14 +3032,15 @@ export const probesMethods = {
           const nd = nodes[tn];
           if (nd.amount > 0.1) {
             const dnx = nd.x - pxI, dny = nd.y - pyI;
-            if (dnx * dnx + dny * dny <= 0.000156) {
+            const d2 = dnx * dnx + dny * dny;
+            if ((m25Flags & 1) === 0 ? (d2 <= 0.000156) : this._m25CanContactHarvest(d2, nd)) {
               vx[i] = 0; vy[i] = 0; ang[i] *= 0.85; stuckTimer[i] = 0;
               prevCheckX[i] = pxI; prevCheckY[i] = pyI;
               const harvN = nodeHarvCounts ? nodeHarvCounts[tn] : nodeCounts[tn];
               const crowd = fac === 0 ? (harvN > 1 ? harvN : 1) : 1;
               const isLinkedRatchet = fac === 0 && pRatchet && (chainPrev[i] >= 0 || (isRatchetAnchor && isRatchetAnchor[i] === 1));
               const exp = isLinkedRatchet ? pRatchetExp : pRingExp;
-              const crowdMul = crowd === 1 ? 1.0 : Math.pow(crowd, exp - 1);
+              const crowdMul = crowd === 1 ? 1.0 : ((!isLinkedRatchet && crowd < 65) ? _RING_LUT[crowd] : Math.pow(crowd, exp - 1));
               const chainBonus = isLinkedRatchet ? 1.10 : 1.0;
               const dirHarv = fac === 0 ? pDirHarv : (rv ? rv._dirHarvestMult : 1.0);
               const effBp = fac === 0 ? bpEff : rvEffBp;
@@ -3008,6 +3054,9 @@ export const probesMethods = {
               }
               cargo[i] += pulled;
               cargoType[i] = nd.tier;
+              if ((m25Flags & 1) !== 0 && pulled > 0 && ((this.m25.tick + i) & 31) === 0) {
+                this._m25ExcavateQuarry(nd, fac);
+              }
               if (nd.owner === -1) nd.owner = fac;
               else if (nd.owner !== fac) nd.contested = true;
               if (fac === 0) {
@@ -3109,6 +3158,10 @@ export const probesMethods = {
             const gDx = dx * xAspect;
             const gDist = Math.sqrt(gDx * gDx + dy * dy) || 1e-6;
             let dirX = gDx / gDist, dirY = dy / gDist;
+            if ((m25Flags & 2) !== 0 && !aerial && haulingHome && this._m25SteerFlow(fac, pxI, pyI)) {
+              dirX = dirX * 0.35 + _m25FlowOut.dx * 0.65;
+              dirY = dirY * 0.35 + _m25FlowOut.dy * 0.65;
+            }
             if (ridgeF > 0.15) {
               const sign = (dirX * ridgeNX + dirY * ridgeNY) >= 0 ? 1 : -1;
               dirX = dirX * 0.72 + ridgeNX * sign * 0.28;

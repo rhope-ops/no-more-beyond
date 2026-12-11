@@ -19,6 +19,8 @@ function test(name, fn) {
 // 1. A29: Flag-off invariants, 3 new RNG streams, ACT_* enums, V8 Fast Properties cap
 test('A29-01 GAME.m25 defaults false, 3 RNG streams isolated, ACT_* enums & <= 268 keys', () => {
   assert.equal(GAME.m25, false, 'GAME.m25 must default false until Wave A5.4');
+  assert.ok(GAME.m25Config.maxProbes >= 65535, 'maxProbes must be >= 65535');
+  assert.equal(GAME.m25Config.maxProbes, 262144, 'Default maxProbes must be 262,144');
   assert.equal(M25_NULL_PROBE, 0xFFFF);
   assert.equal(ACT_MAT, 7);
   assert.equal(ACT_CHAIN, 8);

@@ -1,0 +1,25 @@
+{
+  "module": "swarm64k",
+  "totalInputs": 385,
+  "oldVsOldDiffs": 0,
+  "constantDiffs": [],
+  "perBuildSummary": {
+    "build_1": {
+      "total": 385,
+      "matched": 385,
+      "differed": 0
+    },
+    "build_2": {
+      "total": 385,
+      "matched": 385,
+      "differed": 0
+    },
+    "build_3": {
+      "total": 385,
+      "matched": 385,
+      "differed": 0
+    }
+  },
+  "totalDifferences": 0,
+  "differences": []
+}

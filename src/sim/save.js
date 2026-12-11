@@ -4,6 +4,7 @@ import {
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION
 } from './state.js';
 import { serializeM25, restoreM25 } from './m25.js';
+import { spawnSwarm64kProbe } from './swarm64k.js';
 
 export const saveMethods = {
   _encodeFogRle() {
@@ -479,13 +480,20 @@ export function safeLoadEngine(EngineClass, rawJson) {
         stormRate: numClamp(rawCfg.stormRate, 0.0, 2.5, GAME.presets.standard.stormRate),
         volatility: numClamp(rawCfg.volatility, 0.4, 2.5, GAME.presets.standard.volatility),
         decayRate: numClamp(rawCfg.decayRate, 0.2, 2.5, GAME.presets.standard.decayRate),
-        playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (rawCfg.playerSpecies === 'random' || GAME.species.some(s => s.id === rawCfg.playerSpecies)))
+        playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (
+          rawCfg.playerSpecies === 'random' ||
+          GAME.species.some(s => s.id === rawCfg.playerSpecies) ||
+          ((GAME.m25 || rawCfg.m25) && Array.isArray(GAME.m25Species) && GAME.m25Species.some(s => s.id === rawCfg.playerSpecies))
+        ))
           ? rawCfg.playerSpecies
           : GAME.presets.standard.playerSpecies,
         ...(typeof rawCfg.systemSize === 'number' && Number.isFinite(rawCfg.systemSize)
           ? { systemSize: numClamp(rawCfg.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize) }
           : {}),
-        ...(rawCfg.m25 ? { m25: true } : {})
+        ...(rawCfg.m25 ? { m25: true } : {}),
+        ...(typeof rawCfg.maxProbes === 'number' && Number.isFinite(rawCfg.maxProbes)
+          ? { maxProbes: Math.round(numClamp(rawCfg.maxProbes, 1024, GAME.m25Config?.stretchMaxProbes || 524288, GAME.m25Config?.maxProbes || 262144)) }
+          : {})
       };
       const eng = new EngineClass(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
@@ -1567,6 +1575,27 @@ export function safeLoadEngine(EngineClass, rawJson) {
         }
         if (eng.playerProbeCount === 0 && eng.coreHp > 0 && eng.bivouacs[0]) {
           eng.spawnProbe(eng.bivouacs[0].x + 0.004, eng.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+        }
+      }
+      // Reconcile M2.5 swarm64k pool cleanly with live legacy probes (eliminates constructor ghost probes)
+      if (eng.m25 && eng.m25.enabled && eng.m25.swarm64k) {
+        const pool = eng.m25.swarm64k;
+        pool.activeCount = 0;
+        pool.highWater = 0;
+        pool.factionCounts.fill(0);
+        pool.alive.fill(0);
+        pool.dirtyCellCount = 0;
+        pool.dirtyFacMask = 0;
+        pool.contestedCount = 0;
+        pool.pendingCasualties = 0;
+        const hw = Math.min(eng.maxProbes, eng._highWaterSlot);
+        for (let p = 0; p < hw; p++) {
+          if (eng.alive[p]) {
+            spawnSwarm64kProbe(
+              pool, eng.px[p], eng.py[p],
+              eng.faction[p] & 15, eng.cat[p] & 7, Math.max(0, (eng.tier[p] | 0) - 1), 0
+            );
+          }
         }
       }
       if (eng.m2 && eng.m2.swarm) {

@@ -4,7 +4,9 @@
 
 import { M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_NULL_PROBE } from './m25.js';
 
-export const SWARM64K_MAX = 65535; // Uint16 live indices 0..65534; 0xFFFF = null sentinel (P1/B2)
+export const SWARM64K_MAX = 262144;         // Default 262,144 real probes (4x 64k spec; stretch up to 524,288)
+export const SWARM64K_NULL = 0xFFFFFFFF;    // Uint32 null sentinel for pools > 65,535
+export const SWARM64K_BLOCK_TARGET = 32768; // Max contiguous probes integrated per tick (D72-K)
 export const SWARM64K_MAX_FACTIONS = 16;
 
 // Frozen 32-bit packedRoleTierFactionState bit layout (0 spare; lineage via uLineageOfFaction[16]; P1/B1)
@@ -60,24 +62,23 @@ export function unpackProbeWord(w) {
   };
 }
 
-export function createSwarm64kPool() {
-  const N = SWARM64K_MAX;
-  // Zero-pack GPU-ready VBO: 16 B float + 4 B packed = 20 B/probe = 1,310,700 B (~1.25 MiB)
+export function createSwarm64kPool(maxProbes = SWARM64K_MAX) {
+  const N = (Number.isFinite(maxProbes) && maxProbes > 0) ? Math.min(524288, maxProbes | 0) : SWARM64K_MAX;
+  // Zero-pack GPU-ready VBO: 16 B float + 4 B packed = 20 B/probe (5.0 MiB @ 262,144 probes)
   const vboFloat = new Float32Array(N * 4); // [px, py, vx, vy] (or [px, py, alt, phase] if airborne/CHAIN)
   const vboPacked = new Uint32Array(N);
   const alive = new Uint8Array(N);
   const hp = new Float32Array(N);
   const goalSlot = new Uint8Array(N);
   const probeCell = new Uint16Array(N);
-  const freeStack = new Uint16Array(N);
-  for (let i = 0; i < N; i++) freeStack[i] = N - 1 - i;
+  const nullSentinel = N <= 65535 ? M25_NULL_PROBE : SWARM64K_NULL;
 
   return {
     maxProbes: N,
+    nullSentinel,
     activeCount: 0,
     highWater: 0,
-    freeTop: N,
-    freeStack,
+    get freeTop() { return this.maxProbes - this.activeCount; },
     vboFloat,
     vboPacked,
     alive,
@@ -88,15 +89,24 @@ export function createSwarm64kPool() {
     factionCounts: new Int32Array(SWARM64K_MAX_FACTIONS),
     lineageOfFaction: new Uint8Array(SWARM64K_MAX_FACTIONS),
     activeHives: 1,
-    // Per-cell faction counts (Int32Array(3072*16) never overflows even if all 65,535 pile in 1 cell; P1)
-    cellFactionCounts: new Int32Array(M25_FLOW_CELLS * SWARM64K_MAX_FACTIONS),
+    // Faction-major L1d-friendly per-cell tables: [fac * M25_FLOW_CELLS + cell] (12 KB/faction)
+    cellFactionCounts: new Int32Array(SWARM64K_MAX_FACTIONS * M25_FLOW_CELLS),
     cellTotalCounts: new Int32Array(M25_FLOW_CELLS),
     cellGradX: new Float32Array(M25_FLOW_CELLS),
     cellGradY: new Float32Array(M25_FLOW_CELLS),
-    cellCasualtyQuota: new Uint16Array(M25_FLOW_CELLS * SWARM64K_MAX_FACTIONS),
+    cellCasualtyQuota: new Uint16Array(SWARM64K_MAX_FACTIONS * M25_FLOW_CELLS),
+    dirtyCells: new Uint16Array(M25_FLOW_CELLS),
+    dirtyCellCount: 0,
+    dirtyFacMask: 0,
     contestedCells: new Uint16Array(M25_FLOW_CELLS),
     contestedCount: 0,
-    // Pre-authorized D72 half-rate index-parity integration toggle (default false; auto-engages only if needed)
+    // Adaptive Contiguous K-Block Multi-Rate Integration (D72-K) & Dirty-Slice GPU upload metadata
+    kBlocks: 1,
+    blockSize: 0,
+    dirtySliceStart: 0,
+    dirtySliceCount: 0,
+    sliceAge: new Float32Array(16),
+    // Pre-authorized D72 half-rate toggle (forces K >= 2 when activeCount <= 32,768)
     halfRateParity: false,
     tick: 0,
     // Render-only E59 governor stride (never mutates sim state; P2)
@@ -105,7 +115,8 @@ export function createSwarm64kPool() {
     lastIntegrateMs: 0,
     lastCombatMs: 0,
     lastDecisionMs: 0,
-    totalCasualties: 0
+    totalCasualties: 0,
+    pendingCasualties: 0
   };
 }
 
@@ -115,54 +126,113 @@ export function getFactionSlotQuota(pool) {
 }
 
 export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, goalIdx = 0) {
-  if (pool.freeTop <= 0) return M25_NULL_PROBE;
+  const freeSlots = pool.maxProbes - pool.activeCount;
+  if (freeSlots <= 0) return pool.nullSentinel;
   const fac = faction & 15;
   const quota = getFactionSlotQuota(pool);
-  // P2: Prevent MK-I pool starvation by reserving floor(65,535 / activeHives) per hive
+  // P2: Prevent MK-I pool starvation by reserving floor(maxProbes / activeHives) per hive
   if (pool.activeHives > 1 && pool.factionCounts[fac] >= quota) {
-    // Allow borrowing spare global slots only when remaining free slots exceed other hives' guaranteed reserve
     const neededOther = (pool.activeHives - 1) * quota;
     const usedOther = pool.activeCount - pool.factionCounts[fac];
     const reserveOther = neededOther > usedOther ? (neededOther - usedOther) : 0;
-    if (pool.freeTop <= reserveOther) return M25_NULL_PROBE;
+    if (freeSlots <= reserveOther) return pool.nullSentinel;
   }
-  const idx = pool.freeStack[--pool.freeTop];
+  const idx = pool.activeCount++;
+  pool.highWater = pool.activeCount;
   pool.alive[idx] = 1;
   pool.hp[idx] = 10 + tier * 6;
   pool.goalSlot[idx] = goalIdx & 63;
+  pool.probeCell[idx] = 0;
+  let sx = Number.isFinite(px) ? px : 0;
+  let sy = Number.isFinite(py) ? py : 0;
+  if (sx >= 1.0 || sx < -1.0) {
+    sx = ((((sx + 1.0) % 2.0) + 2.0) % 2.0) - 1.0;
+  }
+  if (sy > 0.84) sy = 0.84;
+  else if (sy < -0.84) sy = -0.84;
   const off = idx << 2;
-  pool.vboFloat[off] = px;
-  pool.vboFloat[off + 1] = py;
+  pool.vboFloat[off] = sx;
+  pool.vboFloat[off + 1] = sy;
   pool.vboFloat[off + 2] = 0;
   pool.vboFloat[off + 3] = 0;
   pool.vboPacked[idx] = packProbeWord(role, tier, fac, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
   pool.factionCounts[fac]++;
-  pool.activeCount++;
-  if (idx + 1 > pool.highWater) pool.highWater = idx + 1;
   return idx;
 }
 
-export function killSwarm64kProbe(pool, idx) {
-  if (idx >= pool.maxProbes || !pool.alive[idx]) return false;
-  pool.alive[idx] = 0;
-  const fac = (pool.vboPacked[idx] >>> 6) & 15;
+export function killSwarm64kProbe(pool, idx, onSwap = null) {
+  if (!Number.isInteger(idx) || idx < 0 || idx >= pool.activeCount) return false;
+  const killedPacked = pool.vboPacked[idx];
+  const fac = (killedPacked >>> 6) & 15;
   if (pool.factionCounts[fac] > 0) pool.factionCounts[fac]--;
-  pool.activeCount--;
-  pool.freeStack[pool.freeTop++] = idx;
+  const last = --pool.activeCount;
+  pool.highWater = pool.activeCount;
+  if (onSwap && (killedPacked & 0x08800000)) {
+    onSwap(idx, -1);
+  }
+  if (idx !== last) {
+    const dOff = idx << 2;
+    const sOff = last << 2;
+    const vboF = pool.vboFloat;
+    vboF[dOff] = vboF[sOff];
+    vboF[dOff + 1] = vboF[sOff + 1];
+    vboF[dOff + 2] = vboF[sOff + 2];
+    vboF[dOff + 3] = vboF[sOff + 3];
+    const movedPacked = pool.vboPacked[last];
+    pool.vboPacked[idx] = movedPacked;
+    pool.hp[idx] = pool.hp[last];
+    pool.goalSlot[idx] = pool.goalSlot[last];
+    pool.probeCell[idx] = pool.probeCell[last];
+    if (onSwap && (movedPacked & 0x08800000)) {
+      onSwap(last, idx);
+    }
+  }
+  pool.alive[last] = 0;
   return true;
 }
 
-// Pillar 1 + 2 + 3: Branchless O(1) Flow-Field + Density-Gradient Integration, O(cells) Lanchester Combat, 8-Slice Decisions
-export function stepSwarm64k(pool, flowSlots, dt) {
+// Pillar 1 + 2 + 3: Dense Contiguous K-Block Integration (D72-K), L1d Faction-Major Lanchester Combat, Backward Swap-Remove Casualties
+export function stepSwarm64k(pool, flowSlots, dt, onSwap = null) {
   const t0 = performance.now();
   const tick = (pool.tick + 1) | 0;
   pool.tick = tick;
-  const hw = pool.highWater;
-  if (hw === 0 || pool.activeCount === 0) return 0;
+  const active = pool.activeCount;
+  if (active === 0) {
+    if (pool.dirtyCellCount > 0) {
+      const cellTot0 = pool.cellTotalCounts;
+      const cellFac0 = pool.cellFactionCounts;
+      const dirtyCells0 = pool.dirtyCells;
+      const dirtyCnt0 = pool.dirtyCellCount;
+      const dirtyMask0 = pool.dirtyFacMask | 0;
+      for (let d = 0; d < dirtyCnt0; d++) {
+        cellTot0[dirtyCells0[d]] = 0;
+      }
+      if (dirtyMask0 !== 0) {
+        for (let f = 0; f < SWARM64K_MAX_FACTIONS; f++) {
+          if ((dirtyMask0 & (1 << f)) === 0) continue;
+          const fBase = (f << 11) + (f << 10);
+          for (let d = 0; d < dirtyCnt0; d++) {
+            cellFac0[fBase + dirtyCells0[d]] = 0;
+          }
+        }
+      }
+    }
+    if (pool.pendingCasualties > 0 || pool.dirtyCellCount > 0) {
+      pool.cellCasualtyQuota.fill(0);
+    }
+    pool.dirtyCellCount = 0;
+    pool.dirtyFacMask = 0;
+    pool.contestedCount = 0;
+    pool.pendingCasualties = 0;
+    pool.kBlocks = 1;
+    pool.blockSize = 0;
+    pool.dirtySliceStart = 0;
+    pool.dirtySliceCount = 0;
+    return 0;
+  }
 
   const vboF = pool.vboFloat;
   const vboP = pool.vboPacked;
-  const alive = pool.alive;
   const goalSlot = pool.goalSlot;
   const probeCell = pool.probeCell;
   const cellFac = pool.cellFactionCounts;
@@ -170,55 +240,103 @@ export function stepSwarm64k(pool, flowSlots, dt) {
   const cellGradX = pool.cellGradX;
   const cellGradY = pool.cellGradY;
   const cellCas = pool.cellCasualtyQuota;
+  const dirtyCells = pool.dirtyCells;
 
-  const useParity = pool.halfRateParity;
-  const stepStride = useParity ? 2 : 1;
-  const startIdx = useParity ? (tick & 1) : 0;
-  const effDt = useParity ? (dt * 2.0) : dt;
+  // D72-K: Adaptive Contiguous K-Block Multi-Rate Integration (<= 32,768 probes/tick, K in {1,2,4,8,16})
+  // Step down K=8->4 at 81,920 and K=4->2 at 40,960 (K=4 > 40,960, K=8 > 81,920, K=16 > 262,144) so slices stay <= 20,480 probes and K>2 staggers doGrad off slice 0.
+  let K = 1;
+  if (active > 262144) K = 16;
+  else if (active > 81920) K = 8;
+  else if (active > 40960) K = 4;
+  else if (active > 32768 || pool.halfRateParity) K = 2;
+
+  const blockSize = Math.ceil(active / K);
+  const sliceIdx = tick & (K - 1);
+  const sliceStart = sliceIdx * blockSize;
+  const sliceEnd = sliceStart < active ? (sliceStart + blockSize < active ? sliceStart + blockSize : active) : sliceStart;
+  const effDt = dt * K;
+
+  pool.kBlocks = K;
+  pool.blockSize = blockSize;
+  pool.dirtySliceStart = sliceStart;
+  pool.dirtySliceCount = sliceEnd > sliceStart ? (sliceEnd - sliceStart) : 0;
+  for (let s = 0; s < K; s++) pool.sliceAge[s] += dt;
+  pool.sliceAge[sliceIdx] = 0;
 
   const speedBase = 0.042;
   const flowScale = (0.78 / 127) * speedBase;
   const repulseScale = 0.00045 * speedBase;
   const drag = 0.86;
 
-  // Hoist primary flow-field TypedArray & bake flow+gradient ONCE over 3,072 cells (~0.015 ms)
+  // Hoist primary flow-field TypedArray; stagger cellGradX/Y onto sliceIdx===1 when K>2 so it never stacks with dirtyCells clear (sliceIdx===0) or Pillar 2 combat (sliceIdx===K-1)
   const dirs0 = (flowSlots && flowSlots[0] && flowSlots[0].ready) ? flowSlots[0].dirs : null;
   const activeF = pool.activeHives > 1 ? Math.min(SWARM64K_MAX_FACTIONS, pool.activeHives) : 1;
-  if (!useParity || startIdx === 0) {
-    for (let gy = 0; gy < 48; gy++) {
-      const row = gy << 6;
-      const rowN = (gy > 0 ? gy - 1 : 0) << 6;
-      const rowS = (gy < 47 ? gy + 1 : 47) << 6;
-      for (let gx = 0; gx < 64; gx++) {
-        const c = row + gx;
-        let ax = (cellTot[row + ((gx - 1) & 63)] - cellTot[row + ((gx + 1) & 63)]) * repulseScale;
-        let ay = (cellTot[rowN + gx] - cellTot[rowS + gx]) * repulseScale;
-        if (dirs0) {
+  let dirtyCount = pool.dirtyCellCount;
+  let dirtyFacMask = pool.dirtyFacMask | 0;
+  const doGrad = K > 2 ? (sliceIdx === 1) : (K === 2 ? (sliceIdx === 0 && (tick & 2) === 0) : (sliceIdx === 0));
+  if (doGrad) {
+    const gradRepulse = K > 2 ? repulseScale * K : repulseScale;
+    if (dirs0) {
+      for (let gy = 0; gy < 48; gy++) {
+        const row = gy << 6;
+        const rowN = (gy > 0 ? gy - 1 : 0) << 6;
+        const rowS = (gy < 47 ? gy + 1 : 47) << 6;
+        for (let gx = 0; gx < 64; gx++) {
+          const c = row + gx;
           const dOff = c << 1;
-          ax += dirs0[dOff] * flowScale;
-          ay += dirs0[dOff + 1] * flowScale;
+          cellGradX[c] = (cellTot[row + ((gx - 1) & 63)] - cellTot[row + ((gx + 1) & 63)]) * gradRepulse + dirs0[dOff] * flowScale;
+          cellGradY[c] = (cellTot[rowN + gx] - cellTot[rowS + gx]) * gradRepulse + dirs0[dOff + 1] * flowScale;
         }
-        cellGradX[c] = ax;
-        cellGradY[c] = ay;
+      }
+    } else {
+      for (let gy = 0; gy < 48; gy++) {
+        const row = gy << 6;
+        const rowN = (gy > 0 ? gy - 1 : 0) << 6;
+        const rowS = (gy < 47 ? gy + 1 : 47) << 6;
+        for (let gx = 0; gx < 64; gx++) {
+          const c = row + gx;
+          cellGradX[c] = (cellTot[row + ((gx - 1) & 63)] - cellTot[row + ((gx + 1) & 63)]) * gradRepulse;
+          cellGradY[c] = (cellTot[rowN + gx] - cellTot[rowS + gx]) * gradRepulse;
+        }
       }
     }
-    // Zero only occupied cell faction counts instead of 196 KB full memset
-    for (let c = 0; c < M25_FLOW_CELLS; c++) {
-      if (cellTot[c] > 0) {
-        cellTot[c] = 0;
-        const base = c << 4;
-        for (let f = 0; f < activeF; f++) cellFac[base + f] = 0;
+  }
+  if (sliceIdx === 0) {
+    // Clear ONLY previously touched dirtyCells, faction-outer for set bits in dirtyFacMask (L1d sequential per 12 KB plane)
+    if (dirtyCount > 0) {
+      for (let d = 0; d < dirtyCount; d++) {
+        cellTot[dirtyCells[d]] = 0;
       }
+      if (dirtyFacMask !== 0) {
+        for (let f = 0; f < SWARM64K_MAX_FACTIONS; f++) {
+          if ((dirtyFacMask & (1 << f)) === 0) continue;
+          const fBase = (f << 11) + (f << 10);
+          for (let d = 0; d < dirtyCount; d++) {
+            cellFac[fBase + dirtyCells[d]] = 0;
+          }
+        }
+        dirtyFacMask = 0;
+      }
+      dirtyCount = 0;
+    } else {
+      dirtyFacMask = 0;
     }
   }
 
   const yScale = 48.0 / 1.70;
 
-  // Pillar 1: Tight branchless TypedArray integration + cell binning (0 sqrt, 0 Math calls, 0 neighbor scans)
-  for (let i = startIdx; i < hw; i += stepStride) {
-    if (!alive[i]) continue;
+  let hasMultiGoal = false;
+  if (flowSlots) {
+    const fLen = flowSlots.length;
+    for (let g = 1; g < fLen; g++) {
+      if (flowSlots[g] && flowSlots[g].ready) { hasMultiGoal = true; break; }
+    }
+  }
+
+  // Pillar 1: Tight contiguous branchless integration + cell binning (0 dead-slot branches, 0 sqrt, 0 GC)
+  for (let i = sliceStart; i < sliceEnd; i++) {
     const w = vboP[i];
-    if (w & 0x08000000) continue; // skip locked CHAIN probes
+    if (w & 0x08800000) continue; // skip locked CHAIN & AIRBORNE probes
 
     const off = i << 2;
     let px = vboF[off];
@@ -237,13 +355,15 @@ export function stepSwarm64k(pool, flowSlots, dt) {
 
     let ax = cellGradX[cell];
     let ay = cellGradY[cell];
-    const gId = goalSlot[i];
-    if (gId !== 0 && flowSlots) {
-      const gs = flowSlots[gId];
-      if (gs && gs.ready) {
-        const dOff = cell << 1;
-        ax += (gs.dirs[dOff] - (dirs0 ? dirs0[dOff] : 0)) * flowScale;
-        ay += (gs.dirs[dOff + 1] - (dirs0 ? dirs0[dOff + 1] : 0)) * flowScale;
+    if (hasMultiGoal) {
+      const gId = goalSlot[i];
+      if (gId !== 0) {
+        const gs = flowSlots[gId];
+        if (gs && gs.ready) {
+          const dOff = cell << 1;
+          ax += (gs.dirs[dOff] - (dirs0 ? dirs0[dOff] : 0)) * flowScale;
+          ay += (gs.dirs[dOff + 1] - (dirs0 ? dirs0[dOff + 1] : 0)) * flowScale;
+        }
       }
     }
 
@@ -262,23 +382,30 @@ export function stepSwarm64k(pool, flowSlots, dt) {
     vboF[off + 3] = vy;
 
     const fac = (w >>> 6) & 15;
-    cellTot[cell]++;
-    cellFac[(cell << 4) + fac]++;
+    const prevTot = cellTot[cell];
+    if (prevTot === 0) dirtyCells[dirtyCount++] = cell;
+    cellTot[cell] = prevTot + 1;
+    cellFac[(fac << 11) + (fac << 10) + cell]++;
+    dirtyFacMask |= (1 << fac);
   }
+  pool.dirtyCellCount = dirtyCount;
+  pool.dirtyFacMask = dirtyFacMask;
   const t1 = performance.now();
   pool.lastIntegrateMs = t1 - t0;
 
-  // Pillar 2: O(cells) Cell-Level Lanchester Combat (<= 3,072 cells, independent of probe count)
-  let contestedCnt = 0;
+  // Pillar 2: O(dirtyCells) Faction-Major Cell-Level Lanchester Combat (runs on sliceIdx === K - 1 when all K slices are binned)
+  let contestedCnt = pool.contestedCount;
+  let pendingCas = pool.pendingCasualties;
   const contested = pool.contestedCells;
-  if (activeF > 1) {
-    for (let c = 0; c < M25_FLOW_CELLS; c++) {
+  if (activeF > 1 && sliceIdx === K - 1) {
+    contestedCnt = 0;
+    for (let d = 0; d < dirtyCount; d++) {
+      const c = dirtyCells[d];
       if (cellTot[c] < 2) continue;
-      const base = c << 4;
       let present = 0;
       let totalPow = 0;
       for (let f = 0; f < activeF; f++) {
-        const cnt = cellFac[base + f];
+        const cnt = cellFac[(f << 11) + (f << 10) + c];
         if (cnt > 0) {
           present++;
           totalPow += cnt;
@@ -287,41 +414,83 @@ export function stepSwarm64k(pool, flowSlots, dt) {
       if (present < 2) continue;
       contested[contestedCnt++] = c;
       for (let f = 0; f < activeF; f++) {
-        const mine = cellFac[base + f];
+        const fOff = (f << 11) + (f << 10) + c;
+        const mine = cellFac[fOff];
         if (mine <= 0) continue;
         const foe = totalPow - mine;
-        const loss = (foe * 0.08 * dt + (foe > (mine << 1) ? 1 : 0)) | 0;
+        const loss = (foe * 0.08 * effDt + (foe > (mine << 1) ? 1 : 0)) | 0;
         if (loss > 0) {
           const capped = loss < mine ? loss : mine;
-          const next = cellCas[base + f] + capped;
-          cellCas[base + f] = next < 65535 ? next : 65535;
+          const prevQ = cellCas[fOff];
+          const next = prevQ + capped;
+          const clamped = next < 65535 ? next : 65535;
+          cellCas[fOff] = clamped;
+          pendingCas += (clamped - prevQ);
         }
       }
     }
+    pool.contestedCount = contestedCnt;
+  } else if (activeF <= 1) {
+    pool.contestedCount = 0;
   }
-  pool.contestedCount = contestedCnt;
   const t2 = performance.now();
   pool.lastCombatMs = t2 - t1;
 
-  // Pillar 3: 8-Slice Staggered Decision & Casualty Application Tick (tick & 7 -> ~8,192 probes/tick)
-  const slice = tick & 7;
+  // Pillar 3: Backward Casualty Application over active slice (swap-remove safe, hoisted TypedArrays, early-exit)
   let killedThisTick = 0;
-  const facCounts = pool.factionCounts;
-  const freeStack = pool.freeStack;
-  for (let i = slice; i < hw; i += 8) {
-    if (!alive[i]) continue;
-    const fac = (vboP[i] >>> 6) & 15;
-    const cOff = (probeCell[i] << 4) + fac;
-    if (cellCas[cOff] > 0) {
-      cellCas[cOff]--;
-      alive[i] = 0;
-      if (facCounts[fac] > 0) facCounts[fac]--;
-      pool.activeCount--;
-      freeStack[pool.freeTop++] = i;
-      killedThisTick++;
+  if (pendingCas > 0) {
+    const hpArr = pool.hp;
+    const aliveArr = pool.alive;
+    const facCounts = pool.factionCounts;
+    let curActive = pool.activeCount;
+    const endIdx = sliceEnd < curActive ? sliceEnd : curActive;
+    // 4-way staggered stride within active slice keeps casualty scan <= 8,192 probes/tick
+    const subOff = tick & 3;
+    let i = endIdx - 1 - subOff;
+    for (; i >= sliceStart && pendingCas > 0; i -= 4) {
+      if (i >= curActive) continue;
+      const w = vboP[i];
+      if (w & 0x08800000) continue; // CHAIN & AIRBORNE handled in m25_chains.js
+      const fac = (w >>> 6) & 15;
+      const cOff = (fac << 11) + (fac << 10) + probeCell[i];
+      const remCas = cellCas[cOff];
+      if (remCas > 0) {
+        cellCas[cOff] = remCas - 1;
+        pendingCas--;
+        if (facCounts[fac] > 0) facCounts[fac]--;
+        const last = --curActive;
+        if (i !== last) {
+          const dOff = i << 2;
+          const sOff = last << 2;
+          vboF[dOff] = vboF[sOff];
+          vboF[dOff + 1] = vboF[sOff + 1];
+          vboF[dOff + 2] = vboF[sOff + 2];
+          vboF[dOff + 3] = vboF[sOff + 3];
+          const movedPacked = vboP[last];
+          vboP[i] = movedPacked;
+          hpArr[i] = hpArr[last];
+          goalSlot[i] = goalSlot[last];
+          probeCell[i] = probeCell[last];
+          if (onSwap && (movedPacked & 0x08800000)) {
+            onSwap(last, i);
+          }
+        }
+        aliveArr[last] = 0;
+        killedThisTick++;
+      }
     }
+    pool.activeCount = curActive;
+    pool.highWater = curActive;
   }
+  pool.pendingCasualties = pendingCas > 0 ? pendingCas : 0;
   pool.totalCasualties += killedThisTick;
+  // Clamp dirtySliceCount after casualties so renderer gl.bufferSubData never reads past activeCount
+  if (pool.dirtySliceStart >= pool.activeCount) {
+    pool.dirtySliceCount = 0;
+  } else {
+    const maxLen = pool.activeCount - pool.dirtySliceStart;
+    if (pool.dirtySliceCount > maxLen) pool.dirtySliceCount = maxLen;
+  }
   const t3 = performance.now();
   pool.lastDecisionMs = t3 - t2;
 
@@ -349,18 +518,23 @@ export function createBlobWorkerUrl(workerSource) {
 }
 
 // R68: Rotating Day/Night Terminator Sim Half (1 full rotation per 4 windows = ~360 s)
-export function computeSunVector(totalTimeSec, reducedMotion = false, tidallyLocked = false) {
+export function computeSunVector(totalTimeSec, reducedMotion = false, tidallyLocked = false, out = null) {
   const angle = (reducedMotion || tidallyLocked)
     ? 0.45
     : ((totalTimeSec / 360.0) * Math.PI * 2.0);
   const tilt = 0.28; // ~16 deg planetary axial tilt
   const cT = Math.cos(tilt);
-  return {
-    x: cT * Math.cos(angle),
-    y: Math.sin(tilt),
-    z: cT * Math.sin(angle),
-    angle
-  };
+  const x = cT * Math.cos(angle);
+  const y = Math.sin(tilt);
+  const z = cT * Math.sin(angle);
+  if (out) {
+    out.x = x;
+    out.y = y;
+    out.z = z;
+    out.angle = angle;
+    return out;
+  }
+  return { x, y, z, angle };
 }
 
 export function isPointNightside(wx, wy, sunVec) {

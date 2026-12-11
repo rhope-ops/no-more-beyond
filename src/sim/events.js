@@ -1,4 +1,5 @@
 import { GAME } from '../catalog.js';
+import { markAllM25FlowDirty } from './m25.js';
 
 export const eventsMethods = {
   _pushFloater(x, y, text, color = '#7dd3fc') {
@@ -286,6 +287,9 @@ export const eventsMethods = {
     this._pushLimbAlert(qx, qy, '#d8a657', `Quake · ${rName} vein`, 'quake', 9.0);
     this._emitAudio('tectonic_quake', qx, qy, 1.0, tier, 0);
     this.logEvent(`Tectonic quake exposed ${rName} vein`, qx, qy);
+    if (this.m25 && this.m25.enabled) {
+      if (GAME.m25x.flow) markAllM25FlowDirty(this);
+    }
   },
 
   _decayFxQueue(arr, dt) {

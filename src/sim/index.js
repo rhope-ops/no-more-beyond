@@ -16,10 +16,15 @@ import { spacePatrolMethods } from './system/patrol.js';
 import { spaceO2SMethods } from './system/o2s.js';
 import { formatDysonMetric, spaceDysonMethods } from './system/dyson.js';
 import {
-  M25_VERSION, M25_FLOW_W, M25_FLOW_H, M25_FLOW_MAX_GOALS, M25_UNREACHABLE, M25_NULL_PROBE,
+  M25_VERSION, M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_FLOW_MAX_GOALS, M25_UNREACHABLE, M25_NULL_PROBE,
   initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 } from './m25.js';
+import { stepSwarm64k, computeSunVector } from './swarm64k.js';
+import { stepFocalCoherenceTick } from './m25_presence.js';
+import { ASM_SLOTS_PER_FAC, ASM_GATHER, resolveAssemblyTimeout } from './m25_coop_avatar.js';
+import { stepMycelialLeachBlock, stepEndospores, stepRogueSchismCheck } from './m25_engines.js';
+import { stepM25Chains } from './m25_chains.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -33,6 +38,7 @@ export {
 export { SIM_X_ASPECT, samplePlanetGeography } from './grid.js';
 export { softCap } from './economy.js';
 export { lutPow18 } from './swarm.js';
+export { computeM25ClampedDefAdv } from './combat.js';
 export {
   initSpaceState, createSystemBodies,
   ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow,
@@ -40,12 +46,12 @@ export {
   isSegmentOccludedByStar, formatDysonMetric
 };
 export {
-  M25_VERSION, M25_FLOW_W, M25_FLOW_H, M25_FLOW_MAX_GOALS, M25_UNREACHABLE, M25_NULL_PROBE,
+  M25_VERSION, M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_FLOW_MAX_GOALS, M25_UNREACHABLE, M25_NULL_PROBE,
   initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 };
 export {
-  SWARM64K_MAX, SWARM64K_MAX_FACTIONS,
+  SWARM64K_MAX, SWARM64K_NULL, SWARM64K_BLOCK_TARGET, SWARM64K_MAX_FACTIONS,
   packProbeWord, unpackProbeWord,
   createSwarm64kPool, getFactionSlotQuota, spawnSwarm64kProbe, killSwarm64kProbe,
   stepSwarm64k, createSwarmMessageFrame, createBlobWorkerUrl,
@@ -69,6 +75,24 @@ export {
   attemptPhageInjection, resolveBolideImpact, advancePrecursorSpireDecode,
   updateTruceFrontier, triggerRiftSeismicQuake, attemptStormSteering
 } from './m25_coop_avatar.js';
+export {
+  ENDOSPORE_MAX, SPORE_FREE, SPORE_FLIGHT, SPORE_DORMANT,
+  ECOTYPE_NONE, ECOTYPE_DEEP_EXCAVATOR, ECOTYPE_CRYO_HARDENED, ECOTYPE_ABYSSAL_SKIMMER,
+  M25_LINEAGES, initM25EnginesState,
+  resetMycelialLeachWindow, stepMycelialLeachBlock, verifyPlanetMassLedger,
+  launchEndospore, stepEndospores, claimOrbitalRock,
+  attemptMyceliaMigration, formatMutatorSeed, parseMutatorSeed,
+  createReplayRecorder, recordReplayInput, validateReplayPayload,
+  seedAbyssalThermalVents, harvestAbyssalVent,
+  resolveRegionalEcotype, stepRogueSchismCheck
+} from './m25_engines.js';
+export {
+  CHAIN_MAX_SLOTS, CHAIN_MAX_PER_FAC, CHAIN_MAX_LINKS, CHAIN_MAX_GLOBAL_PROBES,
+  CHAIN_RETRACT_SEC, CHAIN_SLING_MIN_LINKS, CHAIN_SLING_CHARGE_SEC, CHAIN_SLING_CD_SEC,
+  CHAIN_SLING_MAX_LAUNCH, CHAIN_V_MAX, CHAIN_V_ESC,
+  initM25ChainsState, createLivingChain, attachProbeToChain, markChainAnchorConquered,
+  breakLivingChain, triggerWhipSling, onSwarmProbeSwapped, stepM25Chains, countOrphanChainProbes
+} from './m25_chains.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
@@ -76,8 +100,13 @@ export class NMBEngine {
   }
 
   step(rawDt, dilatedScale = 0) {
+    const m25On = Boolean(this.m25 && this.m25.enabled);
+    const _t0 = m25On ? performance.now() : 0;
     const promptOpen = Boolean(this.miraclePrompt || this.collapsePrompt);
-    if (promptOpen && dilatedScale <= 0) return; // Headless pause during decision beats
+    if (promptOpen && dilatedScale <= 0) {
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
+      return; // Headless pause during decision beats
+    }
     const dt = Math.min(0.1, rawDt) * (promptOpen ? dilatedScale : (this.phase === 'accumulation' ? this.speedMult : 1));
 
     this.totalTime += dt;
@@ -89,6 +118,7 @@ export class NMBEngine {
         this.phaseTime = 0;
         this.logEvent('Unit #0001 awakened — Contemplation begun', this.bivouacs[0].x, this.bivouacs[0].y);
       }
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
       return;
     }
 
@@ -99,10 +129,14 @@ export class NMBEngine {
         this._emitAudio('awakening', this.bivouacs[0]?.x ?? 0, this.bivouacs[0]?.y ?? 0, 1.0, this.windowNum, 0);
         this.logEvent(`Window ${this.windowNum} — Accumulation begun`, this.bivouacs[0].x, this.bivouacs[0].y);
       }
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
       return;
     }
 
-    if (this.phase !== 'accumulation') return;
+    if (this.phase !== 'accumulation') {
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
+      return;
+    }
 
     // Rolling 0.5s net/s resource flow & silent bottleneck flags (O(playerCount) via _livePlayerSlots)
     this._internal.rateTimer += dt;
@@ -262,18 +296,18 @@ export class NMBEngine {
     // Wave A5: Emergent Swarm Systems (R23 Mills/Lures, R24 Physarum Arteries, R25 Shimmer/Sink Balls, R26 Quarantine)
     this._tickEmergentSwarm(dt);
 
-    // Phase A.5 (M2.5): Multi-Goal Geodesic Flow-Field BFS (<= 256 cells/tick round-robin; flag-gated so flag-off hash is bit-identical)
-    if (this.m25 && this.m25.enabled) {
-      this.m25.tick = (this.m25.tick + 1) | 0;
-      if (GAME.m25x.flow) stepM25FlowField(this);
-    }
+    // Phase A.5 (M2.5): Full live-loop stepping (flag-gated so flag-off hash is bit-identical)
+    if (m25On) this._tickM25(dt);
 
     // Tick Rival Hivemind wars & Voluntary Surrender / Assimilation (R18)
     this._tickRivals(dt);
 
     // Wave A4: Convergence State Machine (3 Victory Routes, Dynamic Split, Sabotage & Holdouts — R33-R34)
     this._tickConvergence(dt);
-    if (this.phase === 'victory') return;
+    if (this.phase === 'victory') {
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
+      return;
+    }
 
     // Phase B Waves B0-B5: Star System Orbits, Heartbeats, Relays, Patrols, O2S & Dyson (only when Space is unlocked so Phase A hashes stay bit-identical)
     if (this.space && this.space.unlocked) {
@@ -293,12 +327,65 @@ export class NMBEngine {
       this._deferredMiraclePrompt = null;
       this.phase = 'core_reset';
       this.logEvent('CORE OVERRUN · ENTERING DORMANCY WITH META-INSIGHTS');
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
       return;
     }
 
     // Check window end (solar terminator sweep complete; hold while a blocking decision prompt awaits player choice)
     if (this.phaseTime >= this.getWindowDuration() && !this.miraclePrompt && !this.collapsePrompt) {
       this._enterIntrospection();
+    }
+    if (m25On) this.m25.perf.simMs = performance.now() - _t0;
+  }
+
+  _tickM25(dt) {
+    const m = this.m25;
+    m.tick = (m.tick + 1) | 0;
+    const isTidal = Array.isArray(m.mutators) && m.mutators.includes('TIDAL');
+    computeSunVector(this.totalTime, Boolean(this.config?.reducedMotion), isTidal, m.sunVec);
+    if (GAME.m25x.flow) stepM25FlowField(this);
+    if (GAME.m25x.realSwarm64k && m.swarm64k) {
+      let aliveRivals = 0;
+      if (this.rivals) {
+        for (let r = 0; r < this.rivals.length; r++) {
+          if (this.rivals[r] && this.rivals[r].alive) aliveRivals++;
+        }
+      }
+      m.swarm64k.activeHives = 1 + aliveRivals;
+      stepSwarm64k(m.swarm64k, m.flow.slots, dt, m._swapCb || null);
+    }
+    if (GAME.m25x.presence && m.presence) {
+      const pingSum = typeof this.getGlobalAttentionUsed === 'function' ? this.getGlobalAttentionUsed() : 0;
+      const coreBesieged = Boolean(this.m2 && this.m2.playerCoreBesieged);
+      stepFocalCoherenceTick(this, 0, pingSum, 1.0, coreBesieged);
+      m.focalChargeQ = m.presence.fcQ[0];
+    }
+    if (m.coop) {
+      for (let s = 0; s < ASM_SLOTS_PER_FAC; s++) {
+        if (m.coop.asmState[s] === ASM_GATHER && m.tick >= m.coop.asmDeadline[s]) {
+          resolveAssemblyTimeout(m.coop, s, m.tick);
+        }
+      }
+    }
+    if (GAME.m25x.engines && m.engines) {
+      stepEndospores(m.engines);
+      if (m.tick % 5 === 0) {
+        const bIdx = ((m.tick / 5) | 0) % 192;
+        const matN = m.engines.aeMat[bIdx] || 0;
+        if (matN > 0) {
+          const takeMu = stepMycelialLeachBlock(this, 0, bIdx, 0, matN, 1.0, 1.0, 0.5);
+          if (takeMu > 0) this.resources.rare += takeMu / 1000;
+        }
+      }
+      if (m.tick % 10 === 0 && m.presence) {
+        const activeHives = m.swarm64k ? m.swarm64k.activeHives : 1;
+        const hasAnchor = (this.bivouacs && this.bivouacs.length > 1) || (this.relays && this.relays.length > 0);
+        const curFid = typeof this.getFidelityFor === 'function' ? this.getFidelityFor(1, 0, false) : 1.0;
+        stepRogueSchismCheck(m.engines, 0, m.presence.lastLambda, curFid, Boolean(hasAnchor), activeHives);
+      }
+    }
+    if (GAME.m25x.chains && m.chains) {
+      stepM25Chains(this, dt);
     }
   }
 
