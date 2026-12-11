@@ -1,4 +1,15 @@
-# Status: M2.5 Expansion (`feat/m25-expansion`)
+# Status: M2.5 Expansion
+
+- **Updated:** 2026-12-11 (session NMB · Finish M2.5 and Phase C). This header replaces the older "PASS" claims below; read it first.
+- **Branch with the newest work:** `claude/m25-econ-ripple-a45` (= `feat/m25-expansion` + 3A swarm economy, 4B R45 doctrine ripple, A45 test rewrite, save/reload fix 64bc707). Not merged.
+- **Truth audit (2026-12-11, `docs/reviews/2026-12-11-truth-audit.md`, PR #88):** of 93 spec requirements, 27 Works, 25 Partial, 41 Stub. M2.5: 1 Works, 8 Partial, 41 Stub. The M2.5 flag is off in the playable game (`src/catalog.js:66`) and no UI turns it on; most M2.5 entry points have no caller. Earlier "PASS" lines below count unit tests that call modules directly; they do not prove a player can reach the feature.
+- **A45:** fails its APM check (8.07% > 3%); cause measured as timing noise (pooled 20 runs: -0.05%). Proposed test fix (4 click-timing offsets per seed, limit kept) waits for the Maintainer.
+- **Parked:** rivals on the swarm economy (`claude/m25-rivals-swarm-wip`): breaks parity (smoke 19/20 -> 6/20).
+- **Waiting for the Maintainer:** (1) hold Phase C and run a "make it real" stage first; (2) A45 test fix; (3) rivals option; (4) swarm upkeep option. Approved for later: "probe scale" stage (measurement harness, refresh-rate tuning, faster regular probes, swarm behaviour, real swarm combat).
+- AWAITING MERGE OK: claude/m25-econ-ripple-a45 — the plan decision above.
+
+---
+
 
 - **Date:** 2026-12-11 (paused cleanly at 2% weekly quota remaining)
 - **Branch:** `feat/m25-expansion` (branched from `origin/main` `f1bd057`, which includes Phase A PR #81, Phase B PR #82, and Spec PR #83)
