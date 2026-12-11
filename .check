@@ -22,3 +22,5 @@ audit-duplicate-ignore: docs/music/workshop/*.json
 # The Maintainer, 2026-12-11: the game terms below are ordinary words, not a name (allowed on the Maintainer's request).
 Dawn Rush
 gold rush
+# The Maintainer, 2026-12-11: branch name of PR #86 in the merge commit ee07872 (a game term, not a name).
+chore/check-allow-rush
