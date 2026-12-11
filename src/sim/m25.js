@@ -58,8 +58,13 @@ function createFlowSlot() {
   };
 }
 
+// R44: GAME.m25 is the default; an explicit boolean config.m25 wins (config.m25 === false keeps a world flag-off).
+export function isM25On(config) {
+  return (config && typeof config.m25 === 'boolean') ? config.m25 : Boolean(GAME.m25);
+}
+
 export function initM25State(seed, config = {}) {
-  const enabled = Boolean(GAME.m25 || config?.m25);
+  const enabled = isM25On(config);
   return {
     version: M25_VERSION,
     enabled,
@@ -473,7 +478,7 @@ export function restoreM25(engine, rawM25) {
     return;
   }
   m.version = M25_VERSION;
-  m.enabled = Boolean(GAME.m25 || engine.config?.m25 || rawM25.enabled);
+  m.enabled = engine.config?.m25 === false ? false : Boolean(isM25On(engine.config) || rawM25.enabled);
   m.tick = clampInt(rawM25.tick, 0, 0x3FFFFFFF, 0);
   m.focalChargeQ = clampInt(rawM25.focalChargeQ, 0, 600, 300);
 

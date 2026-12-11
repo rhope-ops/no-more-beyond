@@ -31,12 +31,12 @@ function test(name, fn) {
 }
 
 // 1. Flag-off parity & V8 Fast Properties cap (<= 268 keys)
-test('M1-W01 Flag-off parity (GAME.m25=false), subsystem hydration gating & <= 268 own keys', () => {
-  assert.equal(GAME.m25, false, 'GAME.m25 must remain false until Wave A5.4');
+test('M1-W01 Flag-off parity (config.m25=false), subsystem hydration gating & <= 268 own keys', () => {
+  assert.equal(GAME.m25, false, 'GAME.m25 must remain false until Wave A5.4 (an explicit config.m25 overrides it per world)');
   assert.equal(GAME.accumulationPool.length + GAME.hivemindPool.length + GAME.blueprintPool.length, 96, 'Phase A 96-card count preserved');
   assert.equal(GAME.species.length, 5, 'Phase A 5 species count preserved');
 
-  const offEng = new NMBEngine(20261209);
+  const offEng = new NMBEngine(20261209, { m25: false });
   const onEng = new NMBEngine(20261209, { m25: true });
 
   assert.ok(Object.keys(offEng).length <= 268, `Flag-off keys ${Object.keys(offEng).length} > 268`);
@@ -61,8 +61,8 @@ test('M1-W01 Flag-off parity (GAME.m25=false), subsystem hydration gating & <= 2
   assert.ok(onEng.m25.terrTex instanceof Uint8Array && onEng.m25.terrTex.length === M25_FLOW_CELLS * 2);
 
   // Two flag-off runs stay bit-identical
-  const offA = new NMBEngine(771122);
-  const offB = new NMBEngine(771122);
+  const offA = new NMBEngine(771122, { m25: false });
+  const offB = new NMBEngine(771122, { m25: false });
   offA.phase = 'accumulation';
   offB.phase = 'accumulation';
   for (let i = 0; i < 40; i++) {
@@ -120,7 +120,7 @@ test('M1-W03 S1-S12 Strain Cards in GAME.m25StrainCards, _getEligiblePool & _app
   for (let n = 1; n <= 12; n++) assert.ok(ids.has(`S${n}`), `Missing S${n}`);
 
   // Flag-off: _getEligiblePoolCards must NOT include S1-S12
-  const offEng = new NMBEngine(12345);
+  const offEng = new NMBEngine(12345, { m25: false });
   const offPool = [
     ...offEng._getEligiblePoolCards('accumulation', 2),
     ...offEng._getEligiblePoolCards('hivemind', 2),

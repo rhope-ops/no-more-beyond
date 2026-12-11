@@ -12,8 +12,8 @@ import {
 } from '../src/sim/index.js';
 import { GAME } from '../src/catalog.js';
 
-function createUnlockedEngine(seed = 20261211, snapshot = null) {
-  const eng = new NMBEngine(seed);
+function createUnlockedEngine(seed = 20261211, snapshot = null, config = {}) {
+  const eng = new NMBEngine(seed, config);
   eng.phase = 'accumulation';
   eng.directiveLocked = true;
   if (snapshot) eng.spaceTransition = snapshot;
@@ -259,7 +259,8 @@ function findReachableRivalBody(eng) {
 // T5: Dyson Lattice Trials (Revelation -> Star-Lifting, Aberration -> Solar Storm)
 // =========================================================================
 {
-  const eng = createUnlockedEngine(4005);
+  // Phase B (flag-off) path: M2.5 routes a Revelation through the R57 Dyson Quorum first (A39, tests/m25_a55_space.test.mjs)
+  const eng = createUnlockedEngine(4005, null, { m25: false });
   const dys = eng.space.dyson;
   const etaStart = dys.activeEfficiencyMult;
   assert.equal(dys.starLiftingUnlocked, false, 'T5: Star-Lifting initially locked');

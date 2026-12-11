@@ -63,7 +63,7 @@ export const GAME = Object.freeze({
   version: '2.1.0-m1',
   saveKey: 'nmb-von-neumann-v1',
   maxRenderedProbes: 131072, // Pooled SoA active micro-probes (64k floor -> 100k+ / 128k real simulated & rendered probes)
-  m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; R44)
+  m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; an explicit boolean config.m25 overrides it per world; R44)
   m25x: Object.seal({
     flow: true,
     orbitalCone: true,

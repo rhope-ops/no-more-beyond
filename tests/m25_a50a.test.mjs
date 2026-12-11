@@ -17,7 +17,7 @@ function test(name, fn) {
 }
 
 // 1. A29: Flag-off invariants, 3 new RNG streams, ACT_* enums, V8 Fast Properties cap
-test('A29-01 GAME.m25 defaults false, 3 RNG streams isolated, ACT_* enums & <= 268 keys', () => {
+test('A29-01 GAME.m25 defaults false (explicit config.m25 overrides it), 3 RNG streams isolated, ACT_* enums & <= 268 keys', () => {
   assert.equal(GAME.m25, false, 'GAME.m25 must default false until Wave A5.4');
   assert.ok(GAME.m25Config.maxProbes >= 65535, 'maxProbes must be >= 65535');
   assert.equal(GAME.m25Config.maxProbes, 262144, 'Default maxProbes must be 262,144');
@@ -26,10 +26,13 @@ test('A29-01 GAME.m25 defaults false, 3 RNG streams isolated, ACT_* enums & <= 2
   assert.equal(ACT_CHAIN, 8);
   assert.equal(ACT_BALLISTIC, 9);
 
-  const eng = new NMBEngine(20261209);
+  const eng = new NMBEngine(20261209, { m25: false });
   assert.equal(eng.m25.enabled, false);
+  assert.equal(new NMBEngine(20261209).m25.enabled, GAME.m25, 'No config.m25 follows GAME.m25');
   const keyCount = Object.keys(eng).length;
   assert.ok(keyCount <= 268, `NMBEngine keys ${keyCount} must stay <= 268`);
+  const onKeys = Object.keys(new NMBEngine(20261209, { m25: true })).length;
+  assert.ok(onKeys <= 268, `Flag-on NMBEngine keys ${onKeys} must stay <= 268`);
 
   // Pulling myco/spore/plasmid must not shift the 7 Phase A streams
   const before = {
@@ -53,7 +56,7 @@ test('A29-01 GAME.m25 defaults false, 3 RNG streams isolated, ACT_* enums & <= 2
 
 // 2. A46: m25Version: 1 save round-trip, E54 pre-M2.5 v:2 migration & hostile clamping
 test('A46-01 Pre-M2.5 v:2 save migrates cleanly (Q=300, finite mass conserved, hostile clamped)', () => {
-  const base = new NMBEngine(424242);
+  const base = new NMBEngine(424242, { m25: false }); // Phase A (flag-off) world
   base.phase = 'accumulation';
   for (let i = 0; i < 20; i++) base.step(0.1);
   const totalVeinBefore = base.nodes

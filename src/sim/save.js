@@ -3,7 +3,7 @@ import {
   CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION
 } from './state.js';
-import { serializeM25, restoreM25 } from './m25.js';
+import { serializeM25, restoreM25, isM25On } from './m25.js';
 import { spawnSwarm64kProbe } from './swarm64k.js';
 
 export const saveMethods = {
@@ -483,14 +483,14 @@ export function safeLoadEngine(EngineClass, rawJson) {
         playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (
           rawCfg.playerSpecies === 'random' ||
           GAME.species.some(s => s.id === rawCfg.playerSpecies) ||
-          ((GAME.m25 || rawCfg.m25) && Array.isArray(GAME.m25Species) && GAME.m25Species.some(s => s.id === rawCfg.playerSpecies))
+          (isM25On(rawCfg) && Array.isArray(GAME.m25Species) && GAME.m25Species.some(s => s.id === rawCfg.playerSpecies))
         ))
           ? rawCfg.playerSpecies
           : GAME.presets.standard.playerSpecies,
         ...(typeof rawCfg.systemSize === 'number' && Number.isFinite(rawCfg.systemSize)
           ? { systemSize: numClamp(rawCfg.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize) }
           : {}),
-        ...(rawCfg.m25 ? { m25: true } : {}),
+        ...(typeof rawCfg.m25 === 'boolean' ? { m25: rawCfg.m25 } : {}),
         ...(typeof rawCfg.maxProbes === 'number' && Number.isFinite(rawCfg.maxProbes)
           ? { maxProbes: Math.round(numClamp(rawCfg.maxProbes, 1024, GAME.m25Config?.stretchMaxProbes || 524288, GAME.m25Config?.maxProbes || 262144)) }
           : {}),
@@ -499,7 +499,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
           ? { hwTier: rawCfg.hwTier }
           : {}),
         // A42 (M2.5 only): prefers-reduced-motion captured at world creation (chain sway 0, static sun)
-        ...(rawCfg.m25 && rawCfg.reducedMotion === true ? { reducedMotion: true } : {})
+        ...(isM25On(rawCfg) && rawCfg.reducedMotion === true ? { reducedMotion: true } : {})
       };
       const eng = new EngineClass(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));

@@ -199,7 +199,7 @@ test('M4-01 Invariants: 0 circular imports in src/, NMBEngine own props <= 268',
   };
   for (const f of files) if (!state.get(f)) dfs(f, [f]);
   assert.deepEqual(cycles, [], `circular imports: ${cycles.join('; ')}`);
-  for (const eng of [new NMBEngine(7), m25Engine(7)]) {
+  for (const eng of [new NMBEngine(7, { m25: false }), m25Engine(7)]) {
     const n = Object.getOwnPropertyNames(eng).length;
     assert.ok(n <= 268, `NMBEngine own props ${n} > 268`);
   }
@@ -356,7 +356,7 @@ test('A69 Threat Ticker: <= 3 chips, severity order, dedupe, finite camera snap 
   const kinds = snap.map((c) => c.kind).sort();
   assert.ok(kinds.includes('bolide') && kinds.includes('phage') && kinds.includes('choir'), kinds.join(','));
   for (const c of snap) noNaN(c, 'threat');
-  assert.deepEqual(HS.snapshotThreats(new NMBEngine(1)), [], 'flag-off: no threats');
+  assert.deepEqual(HS.snapshotThreats(new NMBEngine(1, { m25: false })), [], 'flag-off: no threats');
   const main = readSource('src/main.js');
   srcHas(main, /theaterMode|threatTicker/);
 });
@@ -509,7 +509,7 @@ test('A62 Spatial acoustics map FC focus, quarry depth 0..15 and chain tension/r
   assert.ok(o.cues.some((c) => c.kind === 'release'));
   assert.equal(AC.stepAcoustics(tr3, eng, { camX: 0, camY: 0, zoom: 0.5 }, 0.016).stopTension, false, 'one release per launch');
   // Flag-off engine: neutral params.
-  assert.deepEqual(AC.stepAcoustics(AC.createAcousticTracker(), new NMBEngine(1), {}, 0.016), { wetMult: 1, fcFocus: 0, cues: [], stopTension: false });
+  assert.deepEqual(AC.stepAcoustics(AC.createAcousticTracker(), new NMBEngine(1, { m25: false }), {}, 0.016), { wetMult: 1, fcFocus: 0, cues: [], stopTension: false });
 });
 
 test('A62 / E71 audio.js acoustics: 14-voice cap, no NaN gains, mute & tab-blur recovery with 30 ms ramps', () => {
@@ -627,7 +627,7 @@ test('A75 / E86 Field Codex: first-encounter unlocks, ASD-STE100 ALL CAPS entrie
   }
   const eng = m25Engine();
   for (let i = 0; i < 10; i++) eng.step(0.1, 0);
-  assert.deepEqual(CX.detectCodexEncounters(new NMBEngine(1)), [], 'flag-off: nothing');
+  assert.deepEqual(CX.detectCodexEncounters(new NMBEngine(1, { m25: false })), [], 'flag-off: nothing');
   const tr = CX.createCodexTracker();
   eng.m25.coop.bolideCount = 1;
   eng.m25.presence.quarryDepth[100] = 2;
@@ -821,8 +821,8 @@ test('A81 / E95 Equatorial rail 30-90 deg in line batch, ripples, dust caps, PiP
 });
 
 test('M4-99 Flag-off parity: m25 off engine runs the same; M4 DOM wiring is gated on GAME.m25x.ux && m25.enabled', () => {
-  const a = new NMBEngine(31337);
-  const b = new NMBEngine(31337);
+  const a = new NMBEngine(31337, { m25: false });
+  const b = new NMBEngine(31337, { m25: false });
   for (let i = 0; i < 300; i++) {
     a.step(0.1, 0);
     b.step(0.1, 0);
@@ -907,7 +907,7 @@ test('M4-HUD m25_hud.js glue: flag-off inert, theater H + E79, ticker <= 3 chips
     let modalOpen = false;
     const store = new Map();
     const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
-    let engine = new NMBEngine(5);
+    let engine = new NMBEngine(5, { m25: false });
     const renderer = fakeRenderer();
     const audio = fakeAudio();
     const hud = createM25Hud({

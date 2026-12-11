@@ -1,7 +1,7 @@
 import { GAME } from '../catalog.js';
 import { createRng, createRngStreams } from './rng.js';
 import { initSpaceState } from './system/state.js';
-import { M25_FLOW_CELLS, initM25State, initM25MassLedgers, buildM25Passability, requestM25FlowGoal } from './m25.js';
+import { M25_FLOW_CELLS, isM25On, initM25State, initM25MassLedgers, buildM25Passability, requestM25FlowGoal } from './m25.js';
 import { createSwarm64kPool, spawnSwarm64kProbe, computeSunVector } from './swarm64k.js';
 import { initM25PresenceState } from './m25_presence.js';
 import { initM25CoopState } from './m25_coop_avatar.js';
@@ -702,7 +702,7 @@ export const stateMethods = {
     // Player Race (Myrmidon by default; Random or any of the 5 Races, plus R54 M2.5 lineages when enabled)
     const wantSp = this.config.playerSpecies || 'myrmidon';
     let pickedSp = wantSp !== 'random' ? GAME.species.find(s => s.id === wantSp) : null;
-    if (!pickedSp && wantSp !== 'random' && (GAME.m25 || this.config?.m25) && Array.isArray(GAME.m25Species)) {
+    if (!pickedSp && wantSp !== 'random' && isM25On(this.config) && Array.isArray(GAME.m25Species)) {
       pickedSp = GAME.m25Species.find(s => s.id === wantSp) || null;
     }
     this.playerSpecies = pickedSp || GAME.species[Math.floor(this.rng.world() * GAME.species.length)];

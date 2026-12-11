@@ -17,7 +17,7 @@ import { spaceO2SMethods } from './system/o2s.js';
 import { formatDysonMetric, spaceDysonMethods } from './system/dyson.js';
 import {
   M25_VERSION, M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_FLOW_MAX_GOALS, M25_UNREACHABLE, M25_NULL_PROBE,
-  initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
+  isM25On, initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 } from './m25.js';
 import { stepSwarm64k, computeSunVector } from './swarm64k.js';
@@ -47,7 +47,7 @@ export {
 };
 export {
   M25_VERSION, M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_FLOW_MAX_GOALS, M25_UNREACHABLE, M25_NULL_PROBE,
-  initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
+  isM25On, initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 };
 export {

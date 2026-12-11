@@ -6,6 +6,7 @@
 // Nothing here runs unless GAME.m25x.ux && engine.m25.enabled (flag-off DOM and behavior are unchanged).
 import { GAME } from './catalog.js';
 import { HW_TIERS } from './hw_probe.js';
+import { isM25On } from './sim/m25.js';
 import * as TL from './ux/timelapse.js';
 import * as CC from './ux/chase_cam.js';
 import * as HS from './ux/hud_state.js';
@@ -194,7 +195,7 @@ export function createM25Hud(opts) {
 
   // ------------------------------------------------------------ public: config + recording
   function newWorldConfig(cfg) {
-    if (!(GAME.m25 || (cfg && cfg.m25))) return cfg; // flag-off worlds keep their exact config
+    if (!isM25On(cfg)) return cfg; // flag-off worlds keep their exact config
     const out = HT.applyTierToConfig(cfg, activeTier());
     if (reducedMotion()) out.reducedMotion = true;
     return out;
