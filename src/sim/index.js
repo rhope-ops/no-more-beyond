@@ -60,6 +60,15 @@ export {
   isOverrideAllowedM25, computeFocalBandwidth, computeUnifiedBandwidth, stepFocalCoherenceTick,
   stepQuorumLockdownNode, stepArchiveInterestWindow, tryTransferPlasmid, clearPlasmidsOnRecession
 } from './m25_presence.js';
+export {
+  ASM_SLOTS_PER_FAC, ASM_FREE, ASM_GATHER, ASM_ASSEMBLE, ASM_SEED,
+  AVATAR_ASPECTS, M25_STRAIN_CARDS,
+  getHelpersNeeded, initM25CoopState,
+  openCooperativeAssembly, contributeAssemblyHelper, resolveAssemblyTimeout,
+  scoreAvatarImprint, getAvatarMemoryLock, reabsorbAvatar,
+  attemptPhageInjection, resolveBolideImpact, advancePrecursorSpireDecode,
+  updateTruceFrontier, triggerRiftSeismicQuake, attemptStormSteering
+} from './m25_coop_avatar.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {

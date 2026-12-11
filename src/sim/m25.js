@@ -93,7 +93,8 @@ export function initM25State(seed, config = {}) {
       drawCalls: 0,
       drawAssertViolations: 0
     },
-    presence: null
+    presence: null,
+    coop: null
   };
 }
 
