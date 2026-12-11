@@ -14,7 +14,7 @@ jobs:
     name: checks
     if: github.event_name != 'pull_request' || github.event.repository.private == false
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -22,6 +22,10 @@ jobs:
           persist-credentials: false
       - name: Install the linters
         run: pip install ruff==0.17.6 pylint==4.1.4 shellcheck-py==0.9.0.6
+      - name: Install Playwright and Chromium (smoke and scenarios in scripts/check.local.sh; the Maintainer, 2026-12-11)
+        run: |
+          pip install playwright==1.63.0 pillow==13.0.0
+          python3 -m playwright install --with-deps chromium
       - name: Kit package (package mode only; else it prints "not used")
         run: scripts/check.sh --kit-install
       - name: Repo checks (self-tests, project log in the full tier, project tests)
