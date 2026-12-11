@@ -1748,11 +1748,47 @@ export function safeLoadEngine(EngineClass, rawJson) {
         }
       }
       restoreM25(eng, data.m25);
+      restoreSwarmExtra(eng, data.m25);
       return eng;
     } catch (_) {
       return null;
     }
   }
+
+// R44/R62/R58: the reconcile above rebuilds the swarm pool from legacy probes only; re-add each faction's
+// saved swarm probes above the legacy pool, placed on that faction's legacy probes (round-robin) or its Core.
+function restoreSwarmExtra(eng, rawM25) {
+  const m = eng.m25;
+  const pool = m && m.enabled ? m.swarm64k : null;
+  const st = rawM25 && typeof rawM25 === 'object' ? rawM25.swarm64kStats : null;
+  if (!pool || !st || !Array.isArray(st.extra) || st.extra.length !== 16) return;
+  const hw = Math.min(eng.maxProbes, eng._highWaterSlot);
+  for (let f = 0; f < 16; f++) {
+    const v = Number(st.extra[f]);
+    let want = Number.isFinite(v) ? Math.min(pool.maxProbes, Math.max(0, Math.round(v))) : 0;
+    if (want <= 0) continue;
+    const home = f === 0 ? eng.bivouacs[0] : (eng.rivals[f - 1] || null);
+    let p = 0;
+    let found = false;
+    let scanned = false;
+    while (want > 0 && pool.activeCount < pool.maxProbes) {
+      // next live legacy probe of faction f (wraps; falls back to the Core when there is none)
+      let x = home ? home.x : 0, y = home ? home.y : 0, cat = 0, tier = 0;
+      for (let k = 0; k < hw && (found || !scanned); k++, p = (p + 1) % Math.max(1, hw)) {
+        if (eng.alive[p] && eng.faction[p] === f) {
+          x = eng.px[p]; y = eng.py[p]; cat = eng.cat[p] & 7; tier = Math.max(0, (eng.tier[p] | 0) - 1);
+          found = true;
+          p = (p + 1) % Math.max(1, hw);
+          break;
+        }
+      }
+      scanned = true;
+      if (!found && !home) break;
+      if (spawnSwarm64kProbe(pool, x, y, f, cat, tier, 0) === pool.nullSentinel) break;
+      want--;
+    }
+  }
+}
 
 export function loadFromStorageEngine(EngineClass, storage, {
     saveKey = GAME.saveKey,

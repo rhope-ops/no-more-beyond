@@ -418,6 +418,77 @@ function clampNum(v, lo, hi, fallback) {
 const VALID_MUTATORS_M25 = new Set(['TIDAL', 'ARCH', 'BOMB', 'PANTHEON', 'SANDBOX', 'ZEN']);
 const VALID_STAR_TYPES = new Set(['G', 'K', 'M', 'F', 'B', 'BINARY']);
 
+// R44/R62: per-faction count of live swarm probes above the legacy (physical SoA) pool. Save-time only.
+function serializeSwarmExtra(engine, pool) {
+  const legacy = new Int32Array(16);
+  const hw = Math.min(engine.maxProbes | 0, engine._highWaterSlot | 0);
+  for (let p = 0; p < hw; p++) {
+    if (engine.alive[p] && engine.faction[p] < 16) legacy[engine.faction[p]]++;
+  }
+  const out = new Array(16);
+  for (let f = 0; f < 16; f++) {
+    const n = (pool.factionCounts[f] | 0) - legacy[f];
+    out[f] = n > 0 ? n : 0;
+  }
+  return out;
+}
+
+// R45: the player's doctrine wave state (absolute m25 ticks), so a reload neither drops nor repeats a wave.
+function serializeDoctrine(pr) {
+  return {
+    base: pr.docBase[0],
+    pending: pr.docPending[0],
+    floor: pr.docFloor[0],
+    lockout: pr.docLockout[0],
+    settle: pr.docSettle[0],
+    head: pr.wvHead[0],
+    count: pr.wvCount[0],
+    emit: Array.from(pr.wvEmit.subarray(0, 4)),
+    done: Array.from(pr.wvDone.subarray(0, 4)),
+    doc: Array.from(pr.wvDoc.subarray(0, 4)),
+    T: Array.from(pr.wvT.subarray(0, 4))
+  };
+}
+
+// R45/R58: restore the player's doctrine wave state; a save without it settles on the saved riskIdx/priorityIdx.
+function restoreDoctrine(engine, pr, raw) {
+  const saved = clampInt(engine.riskIdx, 0, 2, 1) * 3 + clampInt(engine.priorityIdx, 0, 2, 1);
+  const tick = engine.m25.tick | 0;
+  pr.docPending[0] = 255;
+  pr.docLockout[0] = 0;
+  pr.wvHead[0] = 0;
+  pr.wvCount[0] = 0;
+  pr.docSettle[0] = 0;
+  pr.docBase[0] = saved;
+  pr.docFloor[0] = saved;
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const cnt = clampInt(raw.count, 0, 4, 0);
+    const ok = ['emit', 'done', 'doc', 'T'].every(k => Array.isArray(raw[k]) && raw[k].length === 4);
+    if (ok) {
+      pr.docBase[0] = clampInt(raw.base, 0, 8, saved);
+      const pend = clampInt(raw.pending, 0, 255, 255);
+      pr.docPending[0] = pend <= 8 ? pend : 255;
+      pr.docFloor[0] = clampInt(raw.floor, 0, 8, saved);
+      pr.docLockout[0] = clampInt(raw.lockout, 0, tick + 160, 0);
+      pr.docSettle[0] = clampInt(raw.settle, 0, tick + 120, 0);
+      pr.wvHead[0] = clampInt(raw.head, 0, 3, 0);
+      pr.wvCount[0] = cnt;
+      for (let s = 0; s < 4; s++) {
+        pr.wvEmit[s] = clampInt(raw.emit[s], 0, tick, 0);
+        pr.wvDone[s] = clampInt(raw.done[s], -1, tick, -1);
+        pr.wvDoc[s] = clampInt(raw.doc[s], 0, 8, saved);
+        pr.wvT[s] = clampInt(raw.T[s], 50, 120, 80);
+      }
+      // riskIdx/priorityIdx mirror the emitted doctrine (setDoctrine and _tickM25Doctrine keep them equal)
+      engine.riskIdx = (pr.docBase[0] / 3) | 0;
+      engine.priorityIdx = pr.docBase[0] % 3;
+    }
+  }
+  // The docQ field is rebuilt by the live tick (docEmitSig = -1); its commit re-resolves an in-flight wave.
+  const settledDoc = tick > pr.docSettle[0] + 1 ? pr.docBase[0] : pr.docFloor[0];
+  pr.docCell.fill(settledDoc, 0, M25_FLOW_CELLS);
+}
+
 export function serializeM25(engine) {
   const m = engine.m25;
   if (!m) return null;
@@ -442,8 +513,12 @@ export function serializeM25(engine) {
     swarm64kStats: m.swarm64k ? {
       activeCount: m.swarm64k.activeCount | 0,
       totalCasualties: m.swarm64k.totalCasualties | 0,
-      maxProbes: m.swarm64k.maxProbes | 0
+      maxProbes: m.swarm64k.maxProbes | 0,
+      // R44/R62: live swarm probes per faction above the legacy physical pool (rebuilt on load)
+      extra: serializeSwarmExtra(engine, m.swarm64k),
+      repAcc: clampNum(m.swarmRepAcc, 0, 1, 0)
     } : null,
+    doctrine: m.presence ? serializeDoctrine(m.presence) : null,
     chainsStats: m.chains ? {
       totalDebitedMu: m.chains.totalDebitedMu | 0,
       totalCreditedMu: m.chains.totalCreditedMu | 0,
@@ -477,6 +552,7 @@ export function restoreM25(engine, rawM25) {
     if (m.presence && m.presence.fcQ) {
       m.presence.fcQ[0] = 300;
     }
+    if (m.presence) restoreDoctrine(engine, m.presence, null);
     return;
   }
   m.version = M25_VERSION;
@@ -524,6 +600,7 @@ export function restoreM25(engine, rawM25) {
   // Restore presence arrays (clamped)
   if (m.presence) {
     m.presence.fcQ[0] = m.focalChargeQ;
+    restoreDoctrine(engine, m.presence, rawM25.doctrine);
     if (Array.isArray(rawM25.quarryDepth) && rawM25.quarryDepth.length === m.presence.quarryDepth.length) {
       for (let i = 0; i < m.presence.quarryDepth.length; i++) {
         m.presence.quarryDepth[i] = clampInt(rawM25.quarryDepth[i], 0, 15, 0);
@@ -559,6 +636,7 @@ export function restoreM25(engine, rawM25) {
   // Restore swarm64k & chains summary stats
   if (m.swarm64k && rawM25.swarm64kStats && typeof rawM25.swarm64kStats === 'object') {
     m.swarm64k.totalCasualties = clampInt(rawM25.swarm64kStats.totalCasualties, 0, 0x3FFFFFFF, 0);
+    m.swarmRepAcc = clampNum(rawM25.swarm64kStats.repAcc, 0, 1, 0);
   }
   if (m.chains && rawM25.chainsStats && typeof rawM25.chainsStats === 'object') {
     m.chains.totalDebitedMu = clampInt(rawM25.chainsStats.totalDebitedMu, 0, 0x3FFFFFFF, 0);
