@@ -459,13 +459,19 @@ export const combatMethods = {
       rA.res.uncommon += 0.20 * offHDt;
       rA.res.rare += 0.08 * offHDt;
       // Integer-clean senescence attrition (rA.probes ALWAYS stays an exact integer!)
+      let senLost = 0;
       if (rA.probes > 6) {
         rA.senescenceAccum = (rA.senescenceAccum || 0) + rA.probes * 0.0046 * dt;
         const lost = Math.floor(rA.senescenceAccum);
         if (lost > 0) {
           rA.senescenceAccum -= lost;
-          rA.probes = Math.max(6, Math.round(rA.probes - lost));
+          senLost = rA.probes - Math.max(6, Math.round(rA.probes - lost));
+          rA.probes -= senLost;
         }
+      }
+      // R44/R62 (M2.5): rival swarm probes above the physical pool are real probes in rA.probes
+      if (this.m25 && this.m25.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && rA.id < 16) {
+        this._m25RivalSwarmSync(rA, physCount, senLost);
       }
       if (rA.probes < physCount) rA.probes = physCount;
       rA.probes = Math.round(rA.probes);

@@ -64,6 +64,44 @@ export const probesMethods = {
       this.logicalMultiplier = Math.min(pMaxM, curM + (want * curM) / n);
     }
   },
+  // R44/R62 (rivals, M2.5): a rival replication past its physical cap. Same growth law as flag-off (one event
+  // adds logicalMultiplier * damp logical probes), paid as real swarm probes of that faction while the pool
+  // quota holds; only the part the pool cannot take stays logical (rv.probes, so logicalMultiplier rises).
+  _m25RivalSwarmOverflow(rv, x, y, catIdx, tier, physCount) {
+    const pool = this.m25.swarm64k;
+    const f = rv.id & 15;
+    const maxRvP = GAME.convergence?.rivalMaxProbes ?? 360000;
+    if (rv._swarmExtra === undefined) rv._swarmExtra = getSwarm64kExtraCount(pool, f, physCount);
+    const curM = Math.max(1.0, rv.logicalMultiplier || 1.0);
+    const damp = 1.0 / (1.0 + Math.max(1, rv.probes || 1) / 120000);
+    rv._swarmAcc = (rv._swarmAcc || 0) + curM * damp;
+    const want = rv._swarmAcc | 0;
+    rv._swarmAcc -= want;
+    const t = Math.max(0, (tier | 0) - 1);
+    let paid = 0;
+    while (paid < want && pool.activeCount < pool.maxProbes) {
+      if (spawnSwarm64kProbe(pool, x, y, f, catIdx, t, 0) === pool.nullSentinel) break;
+      paid++;
+    }
+    rv._swarmExtra += paid;
+    // The logical-only part keeps the flag-off cap (rivalMaxLogicalMult per physical probe)
+    const rMaxM = GAME.convergence?.rivalMaxLogicalMult ?? 1800;
+    const cap = Math.min(maxRvP, rv._swarmExtra + Math.max(1, physCount) * rMaxM);
+    rv.probes = Math.min(cap, Math.max(physCount, Math.round((rv.probes || 0) + want)));
+  },
+  // R44/R62 (rivals, M2.5): swarm casualties of a rival's extra probes leave rv.probes; senescence losses
+  // (`lost` logical probes) retire live swarm extras first. Called once per rival tick before the
+  // logicalMultiplier sync.
+  _m25RivalSwarmSync(rv, physCount, lost) {
+    const pool = this.m25.swarm64k;
+    const f = rv.id & 15;
+    const extraNow = getSwarm64kExtraCount(pool, f, physCount);
+    if (rv._swarmExtra === undefined) rv._swarmExtra = extraNow;
+    if (extraNow < rv._swarmExtra) rv.probes = Math.max(physCount, Math.round(rv.probes - (rv._swarmExtra - extraNow)));
+    let kill = lost < extraNow ? lost : extraNow;
+    rv._swarmExtra = extraNow - kill;
+    while (kill-- > 0) debitSwarm64kProbe(pool, f);
+  },
   _m25SteerFlow(fac, pxI, pyI) {
     sampleM25Flow(this, M25_CORE_KEYS[fac & 15], pxI, pyI, _m25FlowOut);
     return _m25FlowOut.dist > 0 && _m25FlowOut.dist < M25_UNREACHABLE;
@@ -403,7 +441,12 @@ export const probesMethods = {
     } else if (f > 0 && f < 255) {
       const rv = this.rivals[f - 1];
       if (rv && rv.alive && rv.probes > 1) {
-        rv.probes = Math.max(1, Math.round(rv.probes - Math.max(1, Math.round(rv.logicalMultiplier || 1))));
+        let w = rv.logicalMultiplier || 1;
+        if (rv._swarmExtra !== undefined && this.m25 && this.m25.enabled) {
+          // M2.5: live swarm extras are their own probes; a physical death carries only the logical-only share
+          w = (rv.probes - rv._swarmExtra) / Math.max(1, f < 32 ? this._factionCounts[f] : 1);
+        }
+        rv.probes = Math.max(1, Math.round(rv.probes - Math.max(1, Math.round(w))));
       }
     }
     if (f < 32 && this._factionCounts[f] > 0) this._factionCounts[f]--;
@@ -2156,6 +2199,8 @@ export const probesMethods = {
           }
           const maxRvP = GAME.convergence?.rivalMaxProbes ?? 360000;
           rv.probes = Math.min(maxRvP, Math.max(physCount + 1, Math.round(rv.probes + 1)));
+        } else if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && rv.id < 16) {
+          this._m25RivalSwarmOverflow(rv, cx, cy, pCat, pTier, physCount);
         } else {
           const curM = rv.logicalMultiplier || 1.0;
           const cap = physCount > 0 ? physCount : Math.max(1, this._rivalFairPhysCap);
