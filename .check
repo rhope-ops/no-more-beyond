@@ -19,3 +19,6 @@ audit-duplicate-ignore: previews/claude-audio/index.html
 audit-duplicate-ignore: bench/results/**
 audit-duplicate-ignore: docs/audit/**
 audit-duplicate-ignore: docs/music/workshop/*.json
+# The Maintainer, 2026-12-11: the game terms below are ordinary words, not a name (allowed on the Maintainer's request).
+Dawn Rush
+gold rush
