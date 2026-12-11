@@ -1648,7 +1648,10 @@ export const swarmMethods = {
             }
           }
         }
-        if (bestA >= 0) this.chainPrev[i] = bestA;
+        if (bestA >= 0) {
+          this.chainPrev[i] = bestA;
+          this._internal.linkedTarget[bestA] = 1;
+        }
       }
     }
     if (((i + this._tickSeq) & 3) === 0 && this.cargo[i] > 1.4 && this.playerProbeCount >= 3 && this.fxPulses.length < 18) {

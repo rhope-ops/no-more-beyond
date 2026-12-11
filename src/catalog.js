@@ -62,7 +62,7 @@ const OVERRIDES = [
 export const GAME = Object.freeze({
   version: '2.1.0-m1',
   saveKey: 'nmb-von-neumann-v1',
-  maxRenderedProbes: 8192, // Pooled SoA active micro-probes; GPU Swarm Fan-Out scales visuals to 32,000+ probes at 100 FPS
+  maxRenderedProbes: 131072, // Pooled SoA active micro-probes (64k floor -> 100k+ / 128k real simulated & rendered probes)
 
   // 5-Tier Resource Ladder
   resources: [

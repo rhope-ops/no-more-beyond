@@ -302,7 +302,9 @@ export const combatMethods = {
     const numRivals = this.rivals.length;
     let aliveRivalsCnt = 0;
     for (let r = 0; r < numRivals; r++) if (this.rivals[r].alive) aliveRivalsCnt++;
-    const rivalFairPhysCap = Math.min(700, Math.floor(2600 / Math.max(1, aliveRivalsCnt)));
+    const rAssBudget = this.config.rivalAssimilateBudget ?? (this.config.unlimitedSwarm ? Math.floor(this.maxProbes * 0.5) : 2600);
+    const rAssMax = this.config.rivalAssimilateMaxPer ?? (this.config.unlimitedSwarm ? Math.floor(this.maxProbes * 0.5) : 700);
+    const rivalFairPhysCap = Math.min(rAssMax, Math.floor(rAssBudget / Math.max(1, aliveRivalsCnt)));
     const gW = this._gridW, gH = this._gridH;
     const siegeCnt = this._internal.siegeCnt;
     const siegePow = this._internal.siegePow;

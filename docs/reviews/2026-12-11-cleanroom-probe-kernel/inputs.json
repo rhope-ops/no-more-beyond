@@ -1,0 +1,1466 @@
+{
+  "schemaVersion": "1.0.0",
+  "spec": "probe_kernel.mjs",
+  "notes": "Inputs-only deterministic test corpus for clean-room comparison of binAndMarkContested and integrateOpenLandFast. Contains NO expected outputs and NO personal data.",
+  "conventions": {
+    "standardDefaults": {
+      "gridW": 64,
+      "gridH": 48,
+      "geoW": 256,
+      "geoH": 192,
+      "simXAspect": 1.9318077249060217,
+      "pBridgeDepth": -0.14,
+      "timeWeaveBase": 0.0,
+      "dt": 0.05,
+      "tickSeq": 0
+    },
+    "luts": {
+      "cosLatLutFormula": "Float64Array(geoH): Math.cos((((ggy + 0.5) / geoH) * 1.70 - 0.85) * ((Math.PI * 0.44) / 0.85))",
+      "sinLutFormula": "Float32Array(256): Math.fround(Math.sin((k / 256) * 2 * Math.PI))"
+    },
+    "probeFieldDefaults": {
+      "alive": 0,
+      "faction": 0,
+      "isReplete": 0,
+      "repChannel": 0.0,
+      "isAerial": 0,
+      "chainPrev": -1,
+      "probeCell": 0,
+      "px": 0.0,
+      "py": 0.0,
+      "vx": 0.0,
+      "vy": 0.0,
+      "ang": 0.0,
+      "goalX": 0.2,
+      "goalY": 0.0,
+      "goalR": 0.01,
+      "goalF": 8,
+      "boidX": 0.0,
+      "boidY": 0.0,
+      "baseSpeed": 0.02,
+      "stuckTimer": 0.0,
+      "stuckCheckAge": 0.0
+    },
+    "prng": {
+      "name": "mulberry32",
+      "formula": "state = (state + 0x6D2B79F5) | 0; t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296"
+    }
+  },
+  "cases": [
+    {
+      "id": "bin_empty_pool_hw0",
+      "category": "pool_lifecycle",
+      "description": "Empty pool with highWaterSlot = 0 and dirty pre-filled grid output buffers.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 4,
+        "gridH": 4,
+        "maxProbes": 8,
+        "highWaterSlot": 0,
+        "prefill": {
+          "gridHead": 5,
+          "gridMask": 7,
+          "gridContested": 1
+        },
+        "probes": []
+      }
+    },
+    {
+      "id": "bin_all_dead_slots",
+      "category": "pool_lifecycle",
+      "description": "Non-zero highWaterSlot where every slot has alive = 0, with sentinel values in per-probe output buffers and dirty grid buffers.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 4,
+        "gridH": 4,
+        "maxProbes": 6,
+        "highWaterSlot": 6,
+        "prefill": {
+          "gridHead": 3,
+          "gridMask": 15,
+          "gridContested": 1,
+          "probeGx": 77,
+          "probeGy": 88,
+          "probeCell": 99,
+          "gridNext": 42
+        },
+        "probes": [
+          { "slot": 0, "alive": 0, "faction": 0, "px": -0.5, "py": -0.5 },
+          { "slot": 1, "alive": 0, "faction": 1, "px": 0.0, "py": 0.0 },
+          { "slot": 2, "alive": 0, "faction": 255, "px": 0.5, "py": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "bin_mixed_dead_alive_trailing_dead",
+      "category": "pool_lifecycle",
+      "description": "Interspersed leading, interior, and trailing dead slots with sentinel prefill values on per-probe output arrays.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 8,
+        "gridH": 6,
+        "maxProbes": 10,
+        "highWaterSlot": 8,
+        "prefill": {
+          "probeGx": 55,
+          "probeGy": 44,
+          "probeCell": 333,
+          "gridNext": 777
+        },
+        "probes": [
+          { "slot": 0, "alive": 0, "faction": 1, "px": 0.0, "py": 0.0 },
+          { "slot": 1, "alive": 1, "faction": 0, "px": -0.75, "py": -0.6 },
+          { "slot": 2, "alive": 0, "faction": 2, "px": 0.1, "py": 0.1 },
+          { "slot": 3, "alive": 1, "faction": 0, "px": -0.74, "py": -0.59 },
+          { "slot": 4, "alive": 1, "faction": 3, "px": 0.75, "py": 0.6 },
+          { "slot": 5, "alive": 0, "faction": 4, "px": 0.2, "py": 0.2 },
+          { "slot": 6, "alive": 0, "faction": 5, "px": 0.3, "py": 0.3 },
+          { "slot": 7, "alive": 0, "faction": 6, "px": 0.4, "py": 0.4 }
+        ]
+      }
+    },
+    {
+      "id": "bin_hw_exceeds_max_probes",
+      "category": "pool_lifecycle",
+      "description": "highWaterSlot greater than maxProbes with alive slots beyond maxProbes in backing buffers.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 8,
+        "gridH": 8,
+        "maxProbes": 4,
+        "highWaterSlot": 10,
+        "bufferLength": 6,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.5, "py": 0.0 },
+          { "slot": 2, "alive": 1, "faction": 1, "px": 0.5, "py": 0.0 },
+          { "slot": 4, "alive": 1, "faction": 2, "px": 0.0, "py": 0.0 },
+          { "slot": 5, "alive": 1, "faction": 3, "px": 0.0, "py": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "bin_activeids_js_array_truncation",
+      "category": "pool_lifecycle",
+      "description": "activeIds provided as a plain JS Array pre-filled with 10 trailing entries while only 3 probes are alive.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Array",
+      "bin": {
+        "gridW": 8,
+        "gridH": 8,
+        "maxProbes": 6,
+        "highWaterSlot": 6,
+        "prefill": {
+          "activeIdsLength": 10,
+          "activeIdsFill": 999
+        },
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.8, "py": -0.7 },
+          { "slot": 3, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 5, "alive": 1, "faction": 0, "px": 0.8, "py": 0.7 }
+        ]
+      }
+    },
+    {
+      "id": "bin_coord_boundaries_x_y",
+      "category": "bin_coordinates",
+      "description": "Probes at nominal and out-of-range X (-1.5, -1.0, -0.95, 0.0, 0.95, 1.0, 1.5) and Y (-1.2, -0.85, 0.0, 0.85, 1.2) coordinates on 64x48 grid.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 14,
+        "highWaterSlot": 14,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -1.5, "py": -1.2 },
+          { "slot": 1, "alive": 1, "faction": 0, "px": -1.0, "py": -0.85 },
+          { "slot": 2, "alive": 1, "faction": 0, "px": -0.95, "py": -0.85 },
+          { "slot": 3, "alive": 1, "faction": 0, "px": -0.95, "py": 0.0 },
+          { "slot": 4, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 5, "alive": 1, "faction": 0, "px": 0.95, "py": 0.0 },
+          { "slot": 6, "alive": 1, "faction": 0, "px": 0.95, "py": 0.85 },
+          { "slot": 7, "alive": 1, "faction": 0, "px": 1.0, "py": 0.85 },
+          { "slot": 8, "alive": 1, "faction": 0, "px": 1.5, "py": 1.2 },
+          { "slot": 9, "alive": 1, "faction": 0, "px": -0.99999, "py": -0.84999 },
+          { "slot": 10, "alive": 1, "faction": 0, "px": 0.99999, "py": 0.84999 },
+          { "slot": 11, "alive": 1, "faction": 0, "px": -1.0001, "py": 0.8501 },
+          { "slot": 12, "alive": 1, "faction": 0, "px": 1.0001, "py": -0.8501 },
+          { "slot": 13, "alive": 1, "faction": 0, "px": 0.0, "py": -0.85 }
+        ]
+      }
+    },
+    {
+      "id": "bin_exact_cell_transitions",
+      "category": "bin_coordinates",
+      "description": "Probes placed immediately below, at, and above exact X and Y cell boundaries on a 64x48 grid.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 12,
+        "highWaterSlot": 12,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.96876, "py": 0.0 },
+          { "slot": 1, "alive": 1, "faction": 0, "px": -0.96875, "py": 0.0 },
+          { "slot": 2, "alive": 1, "faction": 0, "px": -0.96874, "py": 0.0 },
+          { "slot": 3, "alive": 1, "faction": 0, "px": -0.00001, "py": 0.0 },
+          { "slot": 4, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 5, "alive": 1, "faction": 0, "px": 0.96874, "py": 0.0 },
+          { "slot": 6, "alive": 1, "faction": 0, "px": 0.96875, "py": 0.0 },
+          { "slot": 7, "alive": 1, "faction": 0, "px": 0.0, "py": -0.81459 },
+          { "slot": 8, "alive": 1, "faction": 0, "px": 0.0, "py": -0.81458 },
+          { "slot": 9, "alive": 1, "faction": 0, "px": 0.0, "py": -0.00001 },
+          { "slot": 10, "alive": 1, "faction": 0, "px": 0.0, "py": 0.81458 },
+          { "slot": 11, "alive": 1, "faction": 0, "px": 0.0, "py": 0.81459 }
+        ]
+      }
+    },
+    {
+      "id": "bin_same_cell_linked_list_order",
+      "category": "bin_coordinates",
+      "description": "Multiple non-contiguous alive slots landing in two distinct cells to exercise singly-linked list prepending and occCells insertion order.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 16,
+        "gridH": 12,
+        "maxProbes": 10,
+        "highWaterSlot": 10,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": 0.5, "py": 0.4 },
+          { "slot": 1, "alive": 0, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 2, "alive": 1, "faction": 0, "px": -0.5, "py": -0.4 },
+          { "slot": 4, "alive": 1, "faction": 0, "px": 0.51, "py": 0.41 },
+          { "slot": 5, "alive": 1, "faction": 0, "px": -0.51, "py": -0.41 },
+          { "slot": 7, "alive": 1, "faction": 0, "px": 0.52, "py": 0.42 },
+          { "slot": 9, "alive": 1, "faction": 0, "px": 0.505, "py": 0.405 }
+        ]
+      }
+    },
+    {
+      "id": "bin_factions_0_to_29_31_and_255",
+      "category": "bin_factions_and_topology",
+      "description": "Isolated single-faction cells covering player 0, rivals 1, 15, 29, bit-31 faction 31, and aberrant faction 255.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 8,
+        "highWaterSlot": 8,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.8, "py": -0.6 },
+          { "slot": 1, "alive": 1, "faction": 1, "px": -0.4, "py": -0.6 },
+          { "slot": 2, "alive": 1, "faction": 15, "px": 0.0, "py": -0.6 },
+          { "slot": 3, "alive": 1, "faction": 29, "px": 0.4, "py": -0.6 },
+          { "slot": 4, "alive": 1, "faction": 31, "px": -0.6, "py": 0.4 },
+          { "slot": 5, "alive": 1, "faction": 255, "px": 0.2, "py": 0.4 },
+          { "slot": 6, "alive": 1, "faction": 31, "px": -0.6, "py": 0.4 },
+          { "slot": 7, "alive": 1, "faction": 255, "px": 0.2, "py": 0.4 }
+        ]
+      }
+    },
+    {
+      "id": "bin_same_cell_multi_faction_and_bit31",
+      "category": "bin_factions_and_topology",
+      "description": "Same-cell multi-faction pairs including (0,1), (31,0), (31,255), (0,255) alongside same-faction duplicate pair (5,5).",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 10,
+        "highWaterSlot": 10,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.8, "py": -0.5 },
+          { "slot": 1, "alive": 1, "faction": 1, "px": -0.8, "py": -0.5 },
+          { "slot": 2, "alive": 1, "faction": 31, "px": -0.3, "py": -0.5 },
+          { "slot": 3, "alive": 1, "faction": 0, "px": -0.3, "py": -0.5 },
+          { "slot": 4, "alive": 1, "faction": 31, "px": 0.2, "py": -0.5 },
+          { "slot": 5, "alive": 1, "faction": 255, "px": 0.2, "py": -0.5 },
+          { "slot": 6, "alive": 1, "faction": 0, "px": 0.7, "py": -0.5 },
+          { "slot": 7, "alive": 1, "faction": 255, "px": 0.7, "py": -0.5 },
+          { "slot": 8, "alive": 1, "faction": 5, "px": 0.0, "py": 0.5 },
+          { "slot": 9, "alive": 1, "faction": 5, "px": 0.0, "py": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "bin_toroidal_x_wrap_contested",
+      "category": "bin_factions_and_topology",
+      "description": "Enemy probes at gx = 0 and gx = 63 on same row, diagonal row (+/-1), and 2-row separation on 64x48 grid.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 6,
+        "highWaterSlot": 6,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.99, "py": 0.0 },
+          { "slot": 1, "alive": 1, "faction": 2, "px": 0.99, "py": 0.0 },
+          { "slot": 2, "alive": 1, "faction": 1, "px": -0.99, "py": -0.4958 },
+          { "slot": 3, "alive": 1, "faction": 255, "px": 0.99, "py": -0.4604 },
+          { "slot": 4, "alive": 1, "faction": 3, "px": -0.99, "py": 0.42 },
+          { "slot": 5, "alive": 1, "faction": 4, "px": 0.99, "py": 0.50 }
+        ]
+      }
+    },
+    {
+      "id": "bin_polar_y_no_wrap",
+      "category": "bin_factions_and_topology",
+      "description": "Enemy probes at opposite polar rows gy = 0 and gy = 47 (same column and X-wrapped corners) plus genuine polar-adjacent pairs (gy = 0/1 and gy = 46/47).",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 8,
+        "highWaterSlot": 8,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.68, "py": -0.84 },
+          { "slot": 1, "alive": 1, "faction": 1, "px": -0.68, "py": 0.84 },
+          { "slot": 2, "alive": 1, "faction": 2, "px": -0.99, "py": -0.84 },
+          { "slot": 3, "alive": 1, "faction": 3, "px": 0.99, "py": 0.84 },
+          { "slot": 4, "alive": 1, "faction": 0, "px": -0.2, "py": -0.84 },
+          { "slot": 5, "alive": 1, "faction": 1, "px": -0.2, "py": -0.80 },
+          { "slot": 6, "alive": 1, "faction": 4, "px": 0.3, "py": 0.80 },
+          { "slot": 7, "alive": 1, "faction": 5, "px": 0.3, "py": 0.84 }
+        ]
+      }
+    },
+    {
+      "id": "bin_3x3_neighborhood_all_8_offsets",
+      "category": "bin_factions_and_topology",
+      "description": "Isolated pairs testing all 8 immediate 3x3 neighbor directions (N, NE, E, SE, S, SW, W, NW) plus 2-cell non-neighbor controls.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 20,
+        "highWaterSlot": 20,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.828125, "py": -0.6552 },
+          { "slot": 1, "alive": 1, "faction": 1, "px": -0.828125, "py": -0.6198 },
+          { "slot": 2, "alive": 1, "faction": 0, "px": -0.640625, "py": -0.6552 },
+          { "slot": 3, "alive": 1, "faction": 1, "px": -0.609375, "py": -0.6198 },
+          { "slot": 4, "alive": 1, "faction": 0, "px": -0.453125, "py": -0.6552 },
+          { "slot": 5, "alive": 1, "faction": 1, "px": -0.421875, "py": -0.6552 },
+          { "slot": 6, "alive": 1, "faction": 0, "px": -0.265625, "py": -0.6552 },
+          { "slot": 7, "alive": 1, "faction": 1, "px": -0.234375, "py": -0.6906 },
+          { "slot": 8, "alive": 1, "faction": 0, "px": -0.078125, "py": -0.6552 },
+          { "slot": 9, "alive": 1, "faction": 1, "px": -0.078125, "py": -0.6906 },
+          { "slot": 10, "alive": 1, "faction": 0, "px": 0.140625, "py": -0.6552 },
+          { "slot": 11, "alive": 1, "faction": 1, "px": 0.109375, "py": -0.6906 },
+          { "slot": 12, "alive": 1, "faction": 0, "px": 0.328125, "py": -0.6552 },
+          { "slot": 13, "alive": 1, "faction": 1, "px": 0.296875, "py": -0.6552 },
+          { "slot": 14, "alive": 1, "faction": 0, "px": 0.515625, "py": -0.6552 },
+          { "slot": 15, "alive": 1, "faction": 1, "px": 0.484375, "py": -0.6198 },
+          { "slot": 16, "alive": 1, "faction": 0, "px": 0.703125, "py": -0.6552 },
+          { "slot": 17, "alive": 1, "faction": 1, "px": 0.765625, "py": -0.6552 },
+          { "slot": 18, "alive": 1, "faction": 0, "px": 0.0, "py": 0.40 },
+          { "slot": 19, "alive": 1, "faction": 1, "px": 0.0, "py": 0.48 }
+        ]
+      }
+    },
+    {
+      "id": "bin_degenerate_grid_1x1",
+      "category": "bin_factions_and_topology",
+      "description": "Degenerate 1x1 spatial grid with two probes of different factions.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 1,
+        "gridH": 1,
+        "maxProbes": 2,
+        "highWaterSlot": 2,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.5, "py": -0.5 },
+          { "slot": 1, "alive": 1, "faction": 1, "px": 0.5, "py": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "bin_degenerate_grid_1x4",
+      "category": "bin_factions_and_topology",
+      "description": "Degenerate 1-column x 4-row grid with probes at gy = 0 and gy = 3 (non-adjacent) and single-faction probes.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 1,
+        "gridH": 4,
+        "maxProbes": 3,
+        "highWaterSlot": 3,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": 0.0, "py": -0.8 },
+          { "slot": 1, "alive": 1, "faction": 1, "px": 0.0, "py": 0.8 },
+          { "slot": 2, "alive": 1, "faction": 0, "px": 0.2, "py": -0.7 }
+        ]
+      }
+    },
+    {
+      "id": "bin_faction_aliasing_30_255_and_32_0",
+      "category": "bin_factions_and_topology",
+      "description": "Known-limit bitmask aliasing pairs: faction 30 with aberrant 255 in one cell, and faction 32 with faction 0 in another cell.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 16,
+        "gridH": 12,
+        "maxProbes": 4,
+        "highWaterSlot": 4,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 30, "px": -0.5, "py": -0.4 },
+          { "slot": 1, "alive": 1, "faction": 255, "px": -0.5, "py": -0.4 },
+          { "slot": 2, "alive": 1, "faction": 32, "px": 0.5, "py": 0.4 },
+          { "slot": 3, "alive": 1, "faction": 0, "px": 0.5, "py": 0.4 }
+        ]
+      }
+    },
+    {
+      "id": "bin_high_index_int32_sparse",
+      "category": "pool_lifecycle",
+      "description": "Sparse alive probes across 16-bit signed/unsigned index boundaries (0, 32767, 32768, 65535, 65536, 70000, 70004) in Int32Array buffers.",
+      "kind": "explicit",
+      "call": "binAndMarkContested",
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 70005,
+        "highWaterSlot": 70005,
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 32767, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 32768, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 65535, "alive": 1, "faction": 1, "px": -0.99, "py": 0.0 },
+          { "slot": 65536, "alive": 1, "faction": 2, "px": 0.99, "py": 0.0 },
+          { "slot": 70000, "alive": 1, "faction": 3, "px": 0.5, "py": 0.5 },
+          { "slot": 70004, "alive": 1, "faction": 3, "px": 0.5, "py": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "int_empty_active_list",
+      "category": "integrate_gates",
+      "description": "integrateOpenLandFast with activeCount = 0 and pre-filled JS Array deferredIds.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 4,
+        "activeIds": [0, 1],
+        "activeCount": 0,
+        "prefill": {
+          "deferredIdsLength": 5,
+          "deferredIdsFill": 77
+        },
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 0, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.1 }
+        ]
+      }
+    },
+    {
+      "id": "int_dead_slots_in_active_ids",
+      "category": "integrate_gates",
+      "description": "activeIds containing dead slots interspersed with alive slots to verify dead slots are skipped without integration or deferral.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 6,
+        "activeIds": [1, 2, 3, 4],
+        "activeCount": 4,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 0, "px": 0.1, "py": 0.1, "vx": 0.5, "vy": -0.5, "ang": 0.05, "stuckCheckAge": 0.2 },
+          { "slot": 2, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.1, "stuckCheckAge": 0.1 },
+          { "slot": 3, "alive": 0, "px": -0.2, "py": 0.3, "vx": -0.1, "vy": 0.2, "ang": -0.02, "stuckCheckAge": 0.3 },
+          { "slot": 4, "alive": 1, "faction": 255, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.1, "stuckCheckAge": 0.1 }
+        ]
+      }
+    },
+    {
+      "id": "int_defer_each_gate_individually",
+      "category": "integrate_gates",
+      "description": "Isolates every single integrateOpenLandFast eligibility deferral gate one slot at a time, plus positive controls.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 14,
+        "activeIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "activeCount": 12,
+        "gridContested": { "default": 0, "overrides": [{ "cell": 7, "value": 1 }] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "faction": 255, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 2, "alive": 1, "faction": 0, "isReplete": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 3, "alive": 1, "faction": 1, "isReplete": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 4, "alive": 1, "faction": 0, "repChannel": 0.001, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 5, "alive": 1, "faction": 0, "goalF": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 6, "alive": 1, "faction": 0, "goalF": 8, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 7, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.01, "goalY": 0.0, "goalR": 0.01, "stuckCheckAge": 0.1 },
+          { "slot": 8, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 9, "alive": 1, "faction": 0, "probeCell": 7, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 10, "alive": 1, "faction": 0, "stuckTimer": 0.8, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 11, "alive": 1, "faction": 0, "stuckCheckAge": 0.55, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 12, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "stuckCheckAge": 0.1 }
+        ]
+      }
+    },
+    {
+      "id": "int_defer_boundary_precision",
+      "category": "integrate_gates",
+      "description": "Exact threshold boundary values for stuckTimer (0.7999 vs 0.8 vs 0.8001), stuckCheckAge+dt (0.5999 vs 0.6), dist2 vs r*r, repChannel, and goalF bitmask.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 16,
+        "activeIds": [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13],
+        "activeCount": 12,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "stuckTimer": 0.7999, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 2, "alive": 1, "stuckTimer": 0.8, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 3, "alive": 1, "stuckTimer": 0.8001, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 4, "alive": 1, "stuckCheckAge": 0.5499, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 5, "alive": 1, "stuckCheckAge": 0.55, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 6, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.01, "goalY": 0.0, "goalR": 0.01 },
+          { "slot": 7, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.0101, "goalY": 0.0, "goalR": 0.01 },
+          { "slot": 9, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.0, "goalY": 0.0, "goalR": 0.0 },
+          { "slot": 10, "alive": 1, "repChannel": 0.0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 11, "alive": 1, "repChannel": 0.000001, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 12, "alive": 1, "goalF": 3, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 13, "alive": 1, "goalF": 254, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 }
+        ]
+      }
+    },
+    {
+      "id": "int_defer_combined_gates_and_cadence_tickseq",
+      "category": "integrate_gates",
+      "description": "Combined deferral conditions with non-zero tickSeq = 5 (cadence at slots 3 and 11) and plain JS Array deferredIds truncation.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 5,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 1.05,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 14,
+        "activeIds": [0, 1, 2, 3, 4, 11, 12],
+        "activeCount": 7,
+        "prefill": {
+          "deferredIdsLength": 12,
+          "deferredIdsFill": 888
+        },
+        "gridContested": { "default": 0, "overrides": [{ "cell": 2, "value": 1 }] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 0, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 1, "alive": 1, "faction": 255, "repChannel": 1.0, "stuckTimer": 2.0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 2, "alive": 1, "probeCell": 2, "goalF": 1, "stuckCheckAge": 0.58, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 3, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 11, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 12, "alive": 1, "px": 0.0, "py": 0.0, "goalX": -0.2, "goalY": 0.1 }
+        ]
+      }
+    },
+    {
+      "id": "int_geodesic_equator_vs_high_lat",
+      "category": "integrate_kinematics",
+      "description": "Probes at equator (py=0), mid-latitudes (+/-0.45), and high polar latitudes (+/-0.84) moving East, West, North, and diagonally.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 10,
+        "activeIds": [1, 2, 3, 4, 5, 6, 7],
+        "activeCount": 7,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.3, "goalY": 0.0, "baseSpeed": 0.02 },
+          { "slot": 2, "alive": 1, "px": 0.0, "py": 0.45, "goalX": 0.3, "goalY": 0.45, "baseSpeed": 0.02 },
+          { "slot": 3, "alive": 1, "px": 0.0, "py": -0.45, "goalX": -0.3, "goalY": -0.45, "baseSpeed": 0.02 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.84, "goalX": 0.3, "goalY": 0.84, "baseSpeed": 0.02 },
+          { "slot": 5, "alive": 1, "px": 0.0, "py": -0.84, "goalX": -0.3, "goalY": -0.84, "baseSpeed": 0.02 },
+          { "slot": 6, "alive": 1, "px": 0.0, "py": 0.84, "goalX": 0.0, "goalY": 0.5, "baseSpeed": 0.02 },
+          { "slot": 7, "alive": 1, "px": 0.0, "py": -0.84, "goalX": 0.2, "goalY": -0.6, "baseSpeed": 0.02 }
+        ]
+      }
+    },
+    {
+      "id": "int_geodesic_coslat_floor_025",
+      "category": "integrate_kinematics",
+      "description": "Custom cosLatLut entries below, at, and above 0.25 to exercise max(cosLatF, 0.25) clamping.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 6,
+        "activeIds": [1, 2, 3, 4],
+        "activeCount": 4,
+        "luts": {
+          "cosLatLut": {
+            "default": 0.5,
+            "overrides": [
+              { "row": 0, "value": -0.1 },
+              { "row": 50, "value": 0.1 },
+              { "row": 95, "value": 0.25 },
+              { "row": 150, "value": 0.8 }
+            ]
+          },
+          "sinLut": "standard"
+        },
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": 0.0, "py": -0.848, "goalX": 0.3, "goalY": -0.848, "baseSpeed": 0.02 },
+          { "slot": 2, "alive": 1, "px": 0.0, "py": -0.405, "goalX": 0.3, "goalY": -0.405, "baseSpeed": 0.02 },
+          { "slot": 3, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.3, "goalY": 0.0, "baseSpeed": 0.02 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.48, "goalX": 0.3, "goalY": 0.48, "baseSpeed": 0.02 }
+        ]
+      }
+    },
+    {
+      "id": "int_ridge_deflection_threshold_and_sign",
+      "category": "integrate_kinematics",
+      "description": "Ridge deflection boundary at ridgeF = 0.0, 0.15, 0.1501, 0.9 with positive, zero, and negative dot(dir, ridgeN), plus aerial probe override.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 10,
+        "activeIds": [1, 2, 3, 4, 5, 6, 7],
+        "activeCount": 7,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": {
+          "defaultHeight": 0.15,
+          "defaultRidgeFactor": 0.0,
+          "defaultRidgeNX": 0.0,
+          "defaultRidgeNY": 1.0,
+          "overrides": [
+            { "rect": [30, 94, 34, 98], "ridgeFactor": 0.0, "ridgeNX": 0.0, "ridgeNY": 1.0 },
+            { "rect": [62, 94, 66, 98], "ridgeFactor": 0.15, "ridgeNX": 0.0, "ridgeNY": 1.0 },
+            { "rect": [94, 94, 98, 98], "ridgeFactor": 0.1501, "ridgeNX": 0.0, "ridgeNY": 1.0 },
+            { "rect": [126, 94, 130, 98], "ridgeFactor": 0.9, "ridgeNX": 0.6, "ridgeNY": 0.8 },
+            { "rect": [158, 94, 162, 98], "ridgeFactor": 0.9, "ridgeNX": 0.0, "ridgeNY": 1.0 },
+            { "rect": [190, 94, 194, 98], "ridgeFactor": 0.9, "ridgeNX": -0.6, "ridgeNY": -0.8 },
+            { "rect": [222, 94, 226, 98], "ridgeFactor": 0.95, "ridgeNX": 0.0, "ridgeNY": 1.0 }
+          ]
+        },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": -0.75, "py": 0.0, "goalX": -0.5, "goalY": 0.1 },
+          { "slot": 2, "alive": 1, "px": -0.5, "py": 0.0, "goalX": -0.25, "goalY": 0.1 },
+          { "slot": 3, "alive": 1, "px": -0.25, "py": 0.0, "goalX": 0.0, "goalY": 0.1 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.25, "goalY": 0.1 },
+          { "slot": 5, "alive": 1, "px": 0.25, "py": 0.0, "goalX": 0.5, "goalY": 0.0 },
+          { "slot": 6, "alive": 1, "px": 0.5, "py": 0.0, "goalX": 0.75, "goalY": 0.1 },
+          { "slot": 7, "alive": 1, "isAerial": 1, "px": 0.75, "py": 0.0, "goalX": 0.9, "goalY": 0.1 }
+        ]
+      }
+    },
+    {
+      "id": "int_weave_amp_and_time_phase",
+      "category": "integrate_kinematics",
+      "description": "Weave amplitude transition around dist = 0.018 (0.017 vs 0.018 vs 0.05) with non-zero timeWeaveBase = 12.345.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 12.345,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 6,
+        "activeIds": [1, 2, 3, 4],
+        "activeCount": 4,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.017, "goalY": 0.0, "goalR": 0.005 },
+          { "slot": 2, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.018, "goalY": 0.0, "goalR": 0.005 },
+          { "slot": 3, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.05, "goalY": 0.0, "goalR": 0.005 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.012, "goalY": 0.012, "goalR": 0.005 }
+        ]
+      }
+    },
+    {
+      "id": "int_weave_negative_phase",
+      "category": "integrate_kinematics",
+      "description": "Negative timeWeaveBase = -3.7 to exercise trunc32(...) & 255 wraparound on negative phase values.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 1,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": -3.7,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 4,
+        "activeIds": [0, 1, 2],
+        "activeCount": 3,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 0, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 1, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.1 },
+          { "slot": 2, "alive": 1, "px": 0.0, "py": 0.0, "goalX": -0.2, "goalY": -0.1 }
+        ]
+      }
+    },
+    {
+      "id": "int_boid_perturbation_and_zero_norm",
+      "category": "integrate_kinematics",
+      "description": "Boid steering vectors (aligned, perpendicular, opposing) and exact cancellation producing wx = 0, wy = 0 (norm fallback to 1).",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 6,
+        "activeIds": [1, 2, 3, 4],
+        "activeCount": 4,
+        "luts": {
+          "cosLatLut": "standard",
+          "sinLut": "zeros"
+        },
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "boidX": 0.5, "boidY": 0.0 },
+          { "slot": 2, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "boidX": 0.0, "boidY": 0.75 },
+          { "slot": 3, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "boidX": -2.0, "boidY": 0.0 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "boidX": -1.0, "boidY": 0.0 }
+        ]
+      }
+    },
+    {
+      "id": "int_step_cap_0039_and_ang_clamp",
+      "category": "integrate_kinematics",
+      "description": "High-speed step capped at 0.0039, small-gDist step, normal step, and heading angle clamping at -0.12, interior, and +0.12.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 8,
+        "activeIds": [1, 2, 3, 4, 5],
+        "activeCount": 5,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.5, "goalY": 0.0, "baseSpeed": 0.5 },
+          { "slot": 2, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.0005, "goalY": 0.0, "goalR": 0.0001, "baseSpeed": 1.0 },
+          { "slot": 3, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.5, "goalY": 0.0, "baseSpeed": 0.005 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.0, "goalX": -0.5, "goalY": 0.0, "baseSpeed": 0.005 },
+          { "slot": 5, "alive": 1, "px": 0.0, "py": 0.0, "goalX": -0.5, "goalY": 0.0, "baseSpeed": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "int_zero_dt",
+      "category": "integrate_kinematics",
+      "description": "Timestep dt = 0.0 verifying zero displacement, velocity/heading update, bounds clamping, and unchanged stuckCheckAge.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.0,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 4,
+        "activeIds": [1, 2],
+        "activeCount": 2,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": 0.1, "py": -0.2, "goalX": 0.5, "goalY": 0.2, "baseSpeed": 0.04, "stuckCheckAge": 0.25 },
+          { "slot": 2, "alive": 1, "px": 0.99, "py": -0.9, "goalX": 0.0, "goalY": 0.0, "baseSpeed": 0.04, "stuckCheckAge": 0.59 }
+        ]
+      }
+    },
+    {
+      "id": "int_world_bounds_clamp",
+      "category": "integrate_kinematics",
+      "description": "Probes stepping across all four world boundaries [-0.95, 0.95] x [-0.85, 0.85] at high speed.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 6,
+        "activeIds": [1, 2, 3, 4],
+        "activeCount": 4,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": { "defaultHeight": 0.15, "defaultRidgeFactor": 0.0, "defaultRidgeNX": 1.0, "defaultRidgeNY": 0.0, "overrides": [] },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": -0.949, "py": 0.0, "goalX": -1.2, "goalY": 0.0, "baseSpeed": 0.2 },
+          { "slot": 2, "alive": 1, "px": 0.949, "py": 0.0, "goalX": 1.2, "goalY": 0.0, "baseSpeed": 0.2 },
+          { "slot": 3, "alive": 1, "px": 0.0, "py": -0.849, "goalX": 0.0, "goalY": -1.2, "baseSpeed": 0.2 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.849, "goalX": 0.0, "goalY": 1.2, "baseSpeed": 0.2 }
+        ]
+      }
+    },
+    {
+      "id": "int_terrain_passability_ground_boundaries",
+      "category": "integrate_terrain",
+      "description": "Unchained ground probes stepping onto terrain elevations around minPassH (-0.05) and maxPassH (0.48), testing both Float32-exact and literal boundary values.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 10,
+        "activeIds": [1, 2, 3, 4, 5, 6, 7],
+        "activeCount": 7,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": {
+          "defaultHeight": 0.15,
+          "defaultRidgeFactor": 0.0,
+          "defaultRidgeNX": 1.0,
+          "defaultRidgeNY": 0.0,
+          "overrides": [
+            { "rect": [30, 94, 34, 98], "height": -0.0625 },
+            { "rect": [62, 94, 66, 98], "height": -0.05 },
+            { "rect": [94, 94, 98, 98], "height": -0.0499 },
+            { "rect": [126, 94, 130, 98], "height": 0.20 },
+            { "rect": [158, 94, 162, 98], "height": 0.48 },
+            { "rect": [190, 94, 194, 98], "height": 0.4801 },
+            { "rect": [222, 94, 226, 98], "height": 0.5 }
+          ]
+        },
+        "probes": [
+          { "slot": 1, "alive": 1, "px": -0.75, "py": 0.0, "goalX": -0.5, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 2, "alive": 1, "px": -0.5, "py": 0.0, "goalX": -0.25, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 3, "alive": 1, "px": -0.25, "py": 0.0, "goalX": 0.0, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 4, "alive": 1, "px": 0.0, "py": 0.0, "goalX": 0.25, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 5, "alive": 1, "px": 0.25, "py": 0.0, "goalX": 0.5, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 6, "alive": 1, "px": 0.5, "py": 0.0, "goalX": 0.75, "goalY": 0.0, "stuckCheckAge": 0.1 },
+          { "slot": 7, "alive": 1, "px": 0.75, "py": 0.0, "goalX": 0.9, "goalY": 0.0, "stuckCheckAge": 0.1 }
+        ]
+      }
+    },
+    {
+      "id": "int_terrain_passability_chains_and_bridge_depth",
+      "category": "integrate_terrain",
+      "description": "Chained vs unchained player and rival ground probes with pBridgeDepth = -0.20 stepping onto -0.25, -0.18, and -0.10 water.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.20,
+        "maxProbes": 8,
+        "activeIds": [1, 2, 3, 4, 5, 6],
+        "activeCount": 6,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": {
+          "defaultHeight": 0.15,
+          "defaultRidgeFactor": 0.0,
+          "defaultRidgeNX": 1.0,
+          "defaultRidgeNY": 0.0,
+          "overrides": [
+            { "rect": [30, 94, 34, 98], "height": -0.18 },
+            { "rect": [62, 94, 66, 98], "height": -0.25 },
+            { "rect": [94, 94, 98, 98], "height": -0.18 },
+            { "rect": [126, 94, 130, 98], "height": -0.18 },
+            { "rect": [158, 94, 162, 98], "height": -0.10 },
+            { "rect": [190, 94, 194, 98], "height": -0.10 }
+          ]
+        },
+        "probes": [
+          { "slot": 1, "alive": 1, "faction": 0, "chainPrev": 5, "px": -0.75, "py": 0.0, "goalX": -0.5, "goalY": 0.0 },
+          { "slot": 2, "alive": 1, "faction": 0, "chainPrev": 5, "px": -0.5, "py": 0.0, "goalX": -0.25, "goalY": 0.0 },
+          { "slot": 3, "alive": 1, "faction": 0, "chainPrev": 0, "px": -0.25, "py": 0.0, "goalX": 0.0, "goalY": 0.0 },
+          { "slot": 4, "alive": 1, "faction": 1, "chainPrev": 5, "px": 0.0, "py": 0.0, "goalX": 0.25, "goalY": 0.0 },
+          { "slot": 5, "alive": 1, "faction": 1, "chainPrev": 5, "px": 0.25, "py": 0.0, "goalX": 0.5, "goalY": 0.0 },
+          { "slot": 6, "alive": 1, "faction": 0, "chainPrev": -1, "px": 0.5, "py": 0.0, "goalX": 0.75, "goalY": 0.0 }
+        ]
+      }
+    },
+    {
+      "id": "int_terrain_passability_aerial_override",
+      "category": "integrate_terrain",
+      "description": "Aerial probes vs ground probes stepping onto deep water (-0.50) and high mountain (0.95) with strong ridges.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 8,
+        "activeIds": [1, 2, 3, 4, 5, 6],
+        "activeCount": 6,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": {
+          "defaultHeight": 0.15,
+          "defaultRidgeFactor": 1.0,
+          "defaultRidgeNX": 0.0,
+          "defaultRidgeNY": 1.0,
+          "overrides": [
+            { "rect": [62, 94, 66, 98], "height": -0.50, "ridgeFactor": 1.0, "ridgeNX": 0.0, "ridgeNY": 1.0 },
+            { "rect": [126, 94, 130, 98], "height": 0.95, "ridgeFactor": 1.0, "ridgeNX": 0.0, "ridgeNY": 1.0 }
+          ]
+        },
+        "probes": [
+          { "slot": 1, "alive": 1, "faction": 0, "isAerial": 1, "px": -0.5, "py": 0.0, "goalX": -0.2, "goalY": 0.0 },
+          { "slot": 2, "alive": 1, "faction": 0, "isAerial": 0, "px": -0.5, "py": 0.0, "goalX": -0.2, "goalY": 0.0 },
+          { "slot": 3, "alive": 1, "faction": 3, "isAerial": 1, "px": 0.0, "py": 0.0, "goalX": 0.3, "goalY": 0.0 },
+          { "slot": 4, "alive": 1, "faction": 3, "isAerial": 0, "px": 0.0, "py": 0.0, "goalX": 0.3, "goalY": 0.0 },
+          { "slot": 5, "alive": 1, "faction": 0, "isAerial": 1, "px": 0.0, "py": 0.0, "goalX": 0.3, "goalY": 0.1 },
+          { "slot": 6, "alive": 1, "faction": 1, "isAerial": 1, "px": -0.5, "py": 0.0, "goalX": -0.2, "goalY": -0.1 }
+        ]
+      }
+    },
+    {
+      "id": "both_combined_pipeline_small",
+      "category": "combined_pipeline",
+      "description": "End-to-end binAndMarkContested followed by integrateOpenLandFast with uncontested probes, X-wrap contested enemies, polar non-wrapping enemies, dead slots, and water hazard.",
+      "kind": "explicit",
+      "call": "both",
+      "ticks": 1,
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 12,
+        "highWaterSlot": 12
+      },
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.42,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 12,
+        "terrain": {
+          "defaultHeight": 0.15,
+          "defaultRidgeFactor": 0.0,
+          "defaultRidgeNX": 1.0,
+          "defaultRidgeNY": 0.0,
+          "overrides": [
+            { "rect": [126, 94, 130, 98], "height": -0.30 }
+          ]
+        },
+        "probes": [
+          { "slot": 0, "alive": 0, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 1, "alive": 1, "faction": 0, "px": -0.98, "py": 0.0, "goalX": -0.5, "goalY": 0.0 },
+          { "slot": 2, "alive": 1, "faction": 1, "px": 0.98, "py": 0.0, "goalX": 0.5, "goalY": 0.0 },
+          { "slot": 3, "alive": 1, "faction": 0, "px": -0.4, "py": -0.84, "goalX": -0.2, "goalY": -0.7 },
+          { "slot": 4, "alive": 1, "faction": 2, "px": -0.4, "py": 0.84, "goalX": -0.2, "goalY": 0.7 },
+          { "slot": 5, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 6, "alive": 1, "faction": 0, "isAerial": 1, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0 },
+          { "slot": 7, "alive": 1, "faction": 0, "px": 0.4, "py": 0.3, "goalX": 0.6, "goalY": 0.4 },
+          { "slot": 9, "alive": 1, "faction": 255, "px": 0.5, "py": -0.4, "goalX": 0.2, "goalY": -0.2 },
+          { "slot": 10, "alive": 0, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 11, "alive": 0, "faction": 0, "px": 0.0, "py": 0.0 }
+        ]
+      }
+    },
+    {
+      "id": "both_int16_typed_arrays",
+      "category": "combined_pipeline",
+      "description": "Combined binAndMarkContested + integrateOpenLandFast using Int16Array index buffers (gridHead, gridNext, activeIds, probeCell, occCells, chainPrev, deferredIds).",
+      "kind": "explicit",
+      "call": "both",
+      "ticks": 1,
+      "indexType": "Int16Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 16,
+        "highWaterSlot": 16
+      },
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 2,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.84,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 16,
+        "terrain": {
+          "defaultHeight": 0.12,
+          "defaultRidgeFactor": 0.25,
+          "defaultRidgeNX": 0.70710678,
+          "defaultRidgeNY": 0.70710678,
+          "overrides": []
+        },
+        "probes": [
+          { "slot": 1, "alive": 1, "faction": 0, "px": -0.5, "py": -0.3, "goalX": 0.0, "goalY": 0.1, "baseSpeed": 0.03 },
+          { "slot": 2, "alive": 1, "faction": 0, "px": -0.49, "py": -0.29, "goalX": 0.1, "goalY": 0.2, "baseSpeed": 0.025 },
+          { "slot": 5, "alive": 1, "faction": 1, "px": 0.5, "py": 0.3, "goalX": 0.1, "goalY": -0.1, "baseSpeed": 0.02 },
+          { "slot": 6, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "baseSpeed": 0.02 },
+          { "slot": 12, "alive": 1, "faction": 2, "chainPrev": 5, "px": 0.2, "py": -0.5, "goalX": -0.1, "goalY": -0.2, "baseSpeed": 0.035 }
+        ]
+      }
+    },
+    {
+      "id": "both_multi_tick_determinism_5_ticks",
+      "category": "combined_pipeline",
+      "description": "Five consecutive combined ticks (tickSeq 0..4, timeWeaveBase advancing by dt * 2.1) with 12 probes moving across varied terrain and ridges.",
+      "kind": "explicit",
+      "call": "both",
+      "ticks": 5,
+      "indexType": "Int32Array",
+      "bin": {
+        "gridW": 64,
+        "gridH": 48,
+        "maxProbes": 12,
+        "highWaterSlot": 12
+      },
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "maxProbes": 12,
+        "terrain": {
+          "defaultHeight": 0.18,
+          "defaultRidgeFactor": 0.3,
+          "defaultRidgeNX": 0.8,
+          "defaultRidgeNY": -0.6,
+          "overrides": [
+            { "rect": [120, 90, 125, 100], "height": -0.25 }
+          ]
+        },
+        "probes": [
+          { "slot": 0, "alive": 1, "faction": 0, "px": -0.7, "py": -0.5, "goalX": 0.5, "goalY": 0.4, "baseSpeed": 0.03 },
+          { "slot": 1, "alive": 1, "faction": 0, "px": -0.6, "py": -0.3, "goalX": 0.4, "goalY": 0.2, "baseSpeed": 0.04, "boidX": 0.05, "boidY": -0.02 },
+          { "slot": 2, "alive": 1, "faction": 0, "px": -0.2, "py": 0.1, "goalX": 0.6, "goalY": 0.5, "baseSpeed": 0.05 },
+          { "slot": 3, "alive": 1, "faction": 0, "px": 0.0, "py": -0.1, "goalX": 0.3, "goalY": 0.3, "baseSpeed": 0.02 },
+          { "slot": 4, "alive": 1, "faction": 0, "px": 0.2, "py": 0.2, "goalX": -0.4, "goalY": -0.2, "baseSpeed": 0.03, "stuckCheckAge": 0.45 },
+          { "slot": 5, "alive": 1, "faction": 0, "px": 0.4, "py": 0.6, "goalX": 0.8, "goalY": 0.8, "baseSpeed": 0.06 },
+          { "slot": 6, "alive": 1, "faction": 1, "px": -0.8, "py": 0.7, "goalX": -0.2, "goalY": 0.4, "baseSpeed": 0.03 },
+          { "slot": 7, "alive": 1, "faction": 1, "px": -0.79, "py": 0.69, "goalX": -0.1, "goalY": 0.3, "baseSpeed": 0.03 },
+          { "slot": 8, "alive": 1, "faction": 0, "isAerial": 1, "px": -0.05, "py": 0.0, "goalX": 0.2, "goalY": 0.0, "baseSpeed": 0.04 },
+          { "slot": 9, "alive": 1, "faction": 0, "px": 0.8, "py": -0.7, "goalX": 0.95, "goalY": -0.85, "baseSpeed": 0.08 },
+          { "slot": 10, "alive": 0, "faction": 0, "px": 0.0, "py": 0.0 },
+          { "slot": 11, "alive": 1, "faction": 0, "px": -0.94, "py": 0.0, "goalX": -1.0, "goalY": 0.0, "baseSpeed": 0.1 }
+        ]
+      }
+    },
+    {
+      "id": "int_high_index_int32_sparse",
+      "category": "combined_pipeline",
+      "description": "integrateOpenLandFast with sparse Int32Array slot indices > 32767 and > 65535 (up to 131071) and chainPrev > 65535.",
+      "kind": "explicit",
+      "call": "integrateOpenLandFast",
+      "indexType": "Int32Array",
+      "integrate": {
+        "dt": 0.05,
+        "tickSeq": 0,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.20,
+        "maxProbes": 131072,
+        "activeIds": [32767, 32768, 65535, 65536, 100001, 131071],
+        "activeCount": 6,
+        "gridContested": { "default": 0, "overrides": [] },
+        "terrain": {
+          "defaultHeight": -0.18,
+          "defaultRidgeFactor": 0.0,
+          "defaultRidgeNX": 1.0,
+          "defaultRidgeNY": 0.0,
+          "overrides": [
+            { "rect": [126, 94, 130, 98], "height": 0.15 }
+          ]
+        },
+        "probes": [
+          { "slot": 32767, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.1 },
+          { "slot": 32768, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.1 },
+          { "slot": 65535, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.1 },
+          { "slot": 65536, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": 0.2, "goalY": 0.1 },
+          { "slot": 100001, "alive": 1, "faction": 0, "chainPrev": 70000, "px": -0.5, "py": 0.0, "goalX": -0.2, "goalY": 0.0 },
+          { "slot": 131071, "alive": 1, "faction": 0, "px": 0.0, "py": 0.0, "goalX": -0.2, "goalY": -0.1 }
+        ]
+      }
+    },
+    {
+      "id": "gen_scale_8192_open_land",
+      "category": "scale_generator",
+      "description": "Deterministic generator for N = 8,192 uncontested open-land probes (Spec Section 6.2 benchmark tier 1).",
+      "kind": "generator",
+      "call": "both",
+      "indexType": "Int32Array",
+      "generator": {
+        "prng": "mulberry32",
+        "seed": 108192,
+        "maxProbes": 8192,
+        "highWaterSlot": 8192,
+        "gridW": 64,
+        "gridH": 48,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "dt": 0.05,
+        "tickSeq": 0,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "workload": "open_land",
+        "params": {
+          "aliveProb": 1.0,
+          "trailingDeadCount": 0,
+          "factions": [0],
+          "pxRange": [-0.90, 0.90],
+          "pyRange": [-0.80, 0.80],
+          "goalOffsetRange": [-0.35, 0.35],
+          "minGoalDist": 0.05,
+          "goalR": 0.01,
+          "goalF": 8,
+          "baseSpeedRange": [0.015, 0.045],
+          "aerialProb": 0.0,
+          "chainProb": 0.0,
+          "repleteProb": 0.0,
+          "channelProb": 0.0,
+          "arrivedFlagProb": 0.0,
+          "stuckProb": 0.0,
+          "stuckCheckAgeRange": [0.0, 0.45],
+          "boidRange": [-0.05, 0.05],
+          "terrainHeightRange": [0.15, 0.15],
+          "ridgeProb": 0.0,
+          "ridgeRange": [0.0, 0.0]
+        },
+        "benchmarkConfig": {
+          "warmupTicks": 8,
+          "measuredTicks": 30
+        }
+      }
+    },
+    {
+      "id": "gen_scale_65535_open_land",
+      "category": "scale_generator",
+      "description": "Deterministic generator for N = 65,535 uncontested open-land probes (Spec Section 6.2 capacity floor tier).",
+      "kind": "generator",
+      "call": "both",
+      "indexType": "Int32Array",
+      "generator": {
+        "prng": "mulberry32",
+        "seed": 165535,
+        "maxProbes": 65535,
+        "highWaterSlot": 65535,
+        "gridW": 64,
+        "gridH": 48,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "dt": 0.05,
+        "tickSeq": 0,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "workload": "open_land",
+        "params": {
+          "aliveProb": 1.0,
+          "trailingDeadCount": 0,
+          "factions": [0],
+          "pxRange": [-0.90, 0.90],
+          "pyRange": [-0.80, 0.80],
+          "goalOffsetRange": [-0.35, 0.35],
+          "minGoalDist": 0.05,
+          "goalR": 0.01,
+          "goalF": 8,
+          "baseSpeedRange": [0.015, 0.045],
+          "aerialProb": 0.0,
+          "chainProb": 0.0,
+          "repleteProb": 0.0,
+          "channelProb": 0.0,
+          "arrivedFlagProb": 0.0,
+          "stuckProb": 0.0,
+          "stuckCheckAgeRange": [0.0, 0.45],
+          "boidRange": [-0.05, 0.05],
+          "terrainHeightRange": [0.15, 0.15],
+          "ridgeProb": 0.0,
+          "ridgeRange": [0.0, 0.0]
+        },
+        "benchmarkConfig": {
+          "warmupTicks": 8,
+          "measuredTicks": 30
+        }
+      }
+    },
+    {
+      "id": "gen_scale_100000_open_land",
+      "category": "scale_generator",
+      "description": "Deterministic generator for N = 100,000 uncontested open-land probes with Int32Array indices (> 65,535 live slots).",
+      "kind": "generator",
+      "call": "both",
+      "indexType": "Int32Array",
+      "generator": {
+        "prng": "mulberry32",
+        "seed": 200000,
+        "maxProbes": 100000,
+        "highWaterSlot": 100000,
+        "gridW": 64,
+        "gridH": 48,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "dt": 0.05,
+        "tickSeq": 0,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "workload": "open_land",
+        "params": {
+          "aliveProb": 1.0,
+          "trailingDeadCount": 0,
+          "factions": [0],
+          "pxRange": [-0.90, 0.90],
+          "pyRange": [-0.80, 0.80],
+          "goalOffsetRange": [-0.35, 0.35],
+          "minGoalDist": 0.05,
+          "goalR": 0.01,
+          "goalF": 8,
+          "baseSpeedRange": [0.015, 0.045],
+          "aerialProb": 0.0,
+          "chainProb": 0.0,
+          "repleteProb": 0.0,
+          "channelProb": 0.0,
+          "arrivedFlagProb": 0.0,
+          "stuckProb": 0.0,
+          "stuckCheckAgeRange": [0.0, 0.45],
+          "boidRange": [-0.05, 0.05],
+          "terrainHeightRange": [0.15, 0.15],
+          "ridgeProb": 0.0,
+          "ridgeRange": [0.0, 0.0]
+        },
+        "benchmarkConfig": {
+          "warmupTicks": 8,
+          "measuredTicks": 30
+        }
+      }
+    },
+    {
+      "id": "gen_scale_131072_open_land",
+      "category": "scale_generator",
+      "description": "Deterministic generator for N = 131,072 uncontested open-land probes with Int32Array indices (Spec Section 6.2 top scale tier).",
+      "kind": "generator",
+      "call": "both",
+      "indexType": "Int32Array",
+      "generator": {
+        "prng": "mulberry32",
+        "seed": 231072,
+        "maxProbes": 131072,
+        "highWaterSlot": 131072,
+        "gridW": 64,
+        "gridH": 48,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "dt": 0.05,
+        "tickSeq": 0,
+        "timeWeaveBase": 0.0,
+        "pBridgeDepth": -0.14,
+        "workload": "open_land",
+        "params": {
+          "aliveProb": 1.0,
+          "trailingDeadCount": 0,
+          "factions": [0],
+          "pxRange": [-0.90, 0.90],
+          "pyRange": [-0.80, 0.80],
+          "goalOffsetRange": [-0.35, 0.35],
+          "minGoalDist": 0.05,
+          "goalR": 0.01,
+          "goalF": 8,
+          "baseSpeedRange": [0.015, 0.045],
+          "aerialProb": 0.0,
+          "chainProb": 0.0,
+          "repleteProb": 0.0,
+          "channelProb": 0.0,
+          "arrivedFlagProb": 0.0,
+          "stuckProb": 0.0,
+          "stuckCheckAgeRange": [0.0, 0.45],
+          "boidRange": [-0.05, 0.05],
+          "terrainHeightRange": [0.15, 0.15],
+          "ridgeProb": 0.0,
+          "ridgeRange": [0.0, 0.0]
+        },
+        "benchmarkConfig": {
+          "warmupTicks": 8,
+          "measuredTicks": 30
+        }
+      }
+    },
+    {
+      "id": "gen_scale_100000_mixed_stress",
+      "category": "scale_generator",
+      "description": "Deterministic generator for N = 100,000 mixed-stress probes with dead slots, trailing dead slots, 6 factions (including 255), contested clusters, ridges, water/mountain hazards, aerial, chained, replete, channeling, and stuck probes.",
+      "kind": "generator",
+      "call": "both",
+      "indexType": "Int32Array",
+      "generator": {
+        "prng": "mulberry32",
+        "seed": 314159,
+        "maxProbes": 100000,
+        "highWaterSlot": 100000,
+        "gridW": 64,
+        "gridH": 48,
+        "geoW": 256,
+        "geoH": 192,
+        "simXAspect": 1.9318077249060217,
+        "dt": 0.05,
+        "tickSeq": 3,
+        "timeWeaveBase": 4.2,
+        "pBridgeDepth": -0.20,
+        "workload": "mixed_stress",
+        "params": {
+          "aliveProb": 0.85,
+          "trailingDeadCount": 500,
+          "factions": [0, 1, 2, 3, 29, 255],
+          "pxRange": [-1.02, 1.02],
+          "pyRange": [-0.87, 0.87],
+          "goalOffsetRange": [-0.40, 0.40],
+          "minGoalDist": 0.0,
+          "goalR": 0.012,
+          "goalF": 8,
+          "baseSpeedRange": [0.01, 0.12],
+          "aerialProb": 0.10,
+          "chainProb": 0.15,
+          "repleteProb": 0.05,
+          "channelProb": 0.05,
+          "arrivedFlagProb": 0.05,
+          "stuckProb": 0.08,
+          "stuckCheckAgeRange": [0.0, 0.65],
+          "boidRange": [-0.25, 0.25],
+          "terrainHeightRange": [-0.25, 0.60],
+          "ridgeProb": 0.35,
+          "ridgeRange": [0.0, 0.95]
+        }
+      }
+    }
+  ]
+}
