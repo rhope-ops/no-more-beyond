@@ -64,11 +64,21 @@ const CANONICAL_AUDIO_EVENTS = [
 ];
 const CANONICAL_AUDIO_SET = new Set(CANONICAL_AUDIO_EVENTS);
 const VALID_RARITIES = new Set(['Core', 'Specialized', 'Rare', 'Volatile', 'Aberrant']);
-const VALID_BP_TYPES = new Set(['Chassis', 'Protocol', 'Cognition', 'Structure']);
+const VALID_BP_TYPES = new Set(['Chassis', 'Protocol', 'Cognition', 'Structure', 'Schema']);
 const BUNDLE_ORDER = [
   'src/tokens.js',
   'src/catalog.js',
-  'src/sim.js',
+  'src/sim/rng.js',
+  'src/sim/state.js',
+  'src/sim/grid.js',
+  'src/sim/events.js',
+  'src/sim/economy.js',
+  'src/sim/probes.js',
+  'src/sim/swarm.js',
+  'src/sim/combat.js',
+  'src/sim/convergence.js',
+  'src/sim/save.js',
+  'src/sim/index.js',
   'src/audio.js',
   'src/renderer.js',
   'src/main.js'
@@ -704,6 +714,7 @@ function withMockAudioContext(mode, fn) {
 function stripModuleSyntax(src) {
   return src
     .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(/^export\s+(?:\*|\{[\s\S]*?\})\s+from\s+['"][^'"]+['"];?\s*$/gm, '')
     .replace(/^export\s+/gm, '');
 }
 
@@ -980,11 +991,11 @@ test(1, 'T1-PAC-02', 'Contemplation blocks pings/gambits/forceDormancy & auto-tr
   assert.equal(e.phase, 'accumulation');
 });
 
-test(1, 'T1-PAC-03', 'Locked window curve [120, 180, 210, 240, 240] resists scaleTier jump', () => {
+test(1, 'T1-PAC-03', 'Locked 10-window curve [105, 120, 135, 135, 150] resists scaleTier jump', () => {
   const e = new NMBEngine(10103, GAME.presets.standard);
-  assert.equal(e.getWindowDuration(), 120);
+  assert.equal(e.getWindowDuration(), 105);
   startWindow1(e, 'collection');
-  const expected = [120, 180, 210, 240, 240];
+  const expected = [105, 120, 135, 135, 150];
   for (let w = 0; w < expected.length; w++) {
     assert.equal(e.windowNum, w + 1);
     assert.equal(e.getWindowDuration(), expected[w], `W${w + 1} duration mismatch`);
@@ -1653,13 +1664,13 @@ test(1, 'T1-MEM-06', 'resolveMiracleChoice (archive/autonomy/field) yields exact
   assert.ok(c.e.hp[c.p] > c.hp0 * 1.4, 'Field choice must buff Apex HP 1.5x');
 });
 
-// --- Area 8: 50 Cards, Reroll & Build Deck (T1-CRD-01..05) ---
-test(1, 'T1-CRD-01', 'Catalog schema: 18+16+16 = 50 unique IDs, valid rarities, bpTypes & effects', () => {
-  assert.equal(GAME.accumulationPool.length, 18);
-  assert.equal(GAME.hivemindPool.length, 16);
-  assert.equal(GAME.blueprintPool.length, 16);
+// --- Area 8: 96 Cards, Reroll & Build Deck (T1-CRD-01..05) ---
+test(1, 'T1-CRD-01', 'Catalog schema: 32+32+32 = 96 unique IDs, valid rarities, bpTypes & effects', () => {
+  assert.equal(GAME.accumulationPool.length, 32);
+  assert.equal(GAME.hivemindPool.length, 32);
+  assert.equal(GAME.blueprintPool.length, 32);
   const all = [...GAME.accumulationPool, ...GAME.hivemindPool, ...GAME.blueprintPool];
-  assert.equal(new Set(all.map(c => c.id)).size, 50);
+  assert.equal(new Set(all.map(c => c.id)).size, 96);
   for (const c of all) {
     assert.ok(VALID_RARITIES.has(c.rarity), `Card ${c.id} invalid rarity '${c.rarity}'`);
     assert.ok(typeof c.title === 'string' && c.title.length >= 3, `Card ${c.id} missing title`);
@@ -1667,7 +1678,11 @@ test(1, 'T1-CRD-01', 'Catalog schema: 18+16+16 = 50 unique IDs, valid rarities, 
     assert.ok(c.effect && Object.keys(c.effect).length > 0, `Card ${c.id} empty effect`);
     if (c.pool === 'blueprint') {
       assert.ok(VALID_BP_TYPES.has(c.bpType), `BP ${c.id} invalid bpType '${c.bpType}'`);
-      assert.ok(c.cost >= 10 && c.cost <= 40, `BP ${c.id} invalid cost ${c.cost}`);
+      if (c.bpKind === 'core') {
+        assert.ok(c.cost >= 16 && c.cost <= 55, `Core BP ${c.id} invalid cost ${c.cost}`);
+      } else {
+        assert.equal(c.cost, 0, `Passive Schema ${c.id} must have 0 cost, got ${c.cost}`);
+      }
     }
   }
 });
@@ -1841,6 +1856,7 @@ test(1, 'T1-RIV-04', 'interactiveCollapse sets collapsePrompt; assimilate vs dis
     const e = new NMBEngine(10904, GAME.presets.standard);
     e.interactiveCollapse = true;
     e.phase = 'accumulation';
+    e.windowNum = 3; // R30: W1-2 cap Core HP loss at 25%/window; W3+ allows full Core conquest
     const rv = e.rivals[0];
     e.revealFog(rv.x, rv.y, 0.18);
     for (let k = 0; k < 45; k++) {
@@ -2341,7 +2357,7 @@ test(1, 'T1-BND-01', 'Layer 1 Contract E concatenation compiles cleanly in V8 vm
   new vm.Script(bundled, { filename: 'nmb_playable_m1_inline.js' });
 });
 
-test(1, 'T1-BND-02', 'Layer 2 tokenizer-safe top-level symbol collision audit (0 collisions across 6 modules)', () => {
+test(1, 'T1-BND-02', `Layer 2 tokenizer-safe top-level symbol collision audit (0 collisions across ${BUNDLE_ORDER.length} modules)`, () => {
   const seen = new Map();
   const collisions = [];
   let mainHasBoot = false;
@@ -2630,7 +2646,7 @@ test(2, 'T2-E10', 'E10 Oversized Blueprint Fidelity % gamble fails/passes cleanl
     e.forceDormancy();
     const offer = e.introspectionOffers[0];
     assert.equal(offer.kind, 'blueprint_gamble');
-    assert.ok(offer.fidelityPct >= 12 && offer.fidelityPct < 100);
+    assert.ok(offer.fidelityPct >= 5 && offer.fidelityPct < 100);
     const xp0 = e.schemaXp;
     const arch0 = e.archivedBlueprints.length;
     assert.equal(e.chooseIntrospectionCard(0), true);
@@ -2638,7 +2654,7 @@ test(2, 'T2-E10', 'E10 Oversized Blueprint Fidelity % gamble fails/passes cleanl
     if (e.archivedBlueprints.length > arch0) sawPass = true;
     else {
       sawFail = true;
-      assert.ok(e.schemaXp >= xp0 + Math.round(180 * 0.25), 'Failed gamble did not grant 25% Failure schemaXp');
+      assert.ok(e.schemaXp >= xp0 + Math.min(40, Math.round(180 * 0.25)), 'Failed gamble did not grant capped Failure schemaXp');
     }
   }
   assert.ok(sawFail, 'Oversized Blueprint gamble never failed across 25 seeds');
@@ -3009,16 +3025,16 @@ function runWindowAndAudit(e, expectedDur, midTick) {
   };
 }
 
-test(4, 'T4-SCEN-01', 'Calm Explorer (Myrmidon, W1-W3, locked 120/180/210s, organic fog, <3% stuck)', () => {
+test(4, 'T4-SCEN-01', 'Calm Explorer (Myrmidon, W1-W3, locked 105/120/135s, organic fog, <3% stuck)', () => {
   const e = new NMBEngine(401001, { ...GAME.presets.calm, playerSpecies: 'myrmidon' });
   startWindow1(e, 'expansion');
-  const w1 = runWindowAndAudit(e, 120, 600);
+  const w1 = runWindowAndAudit(e, 105, 525);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'collection', { reroll: true, preferIds: ['acc_long_sonar', 'hiv_compress', 'bp_proto_spread'] });
-  const w2 = runWindowAndAudit(e, 180, 900);
+  const w2 = runWindowAndAudit(e, 120, 600);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'consolidation', { reroll: true });
-  const w3 = runWindowAndAudit(e, 210, 1050);
+  const w3 = runWindowAndAudit(e, 135, 675);
   assert.equal(e.phase, 'introspection');
 
   const aggMoving = w1.stuck.movingEvaluated + w2.stuck.movingEvaluated + w3.stuck.movingEvaluated;
@@ -3038,16 +3054,16 @@ test(4, 'T4-SCEN-02', 'Hostile Chokepoint Fortress (Melipona, W1-W3, rival struc
   assert.ok(e.energyCap >= 80, `Melipona energyCap ${e.energyCap} < 80`);
   e.setDoctrine(0, 0);
   startWindow1(e, 'collection');
-  const w1 = runWindowAndAudit(e, 120, 600);
+  const w1 = runWindowAndAudit(e, 105, 525);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'aggression', { preferIds: ['acc_choke_wall', 'acc_bevel', 'hiv_bivouac', 'bp_chassis_aegis'] });
   e.placePriorityPing(e.bivouacs[0].x + 0.08, e.bivouacs[0].y, 2, true);
   e.resources.exotic = Math.max(e.resources.exotic, 10);
   e.activateGambit('cannibalize');
-  const w2 = runWindowAndAudit(e, 180, 900);
+  const w2 = runWindowAndAudit(e, 120, 600);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'aggression', { preferIds: ['acc_bevel', 'bp_proto_phalanx'] });
-  const w3 = runWindowAndAudit(e, 210, 1050);
+  const w3 = runWindowAndAudit(e, 135, 675);
   assert.notEqual(e.phase, 'core_reset', 'Hostile Fortress suffered premature core_reset');
 
   const rCaches = e.rivals.reduce((s, r) => s + (r.caches ? r.caches.length : 0), 0);
@@ -3101,12 +3117,12 @@ test(4, 'T4-SCEN-03', 'Aberrant Mutation (Crematogaster, volatility 1.6, outcome
 test(4, 'T4-SCEN-04', 'Aerial Sky-Scout Dominance (Polyergus, aerial emergence, fog expansion & collapse)', () => {
   const e = new NMBEngine(404004, { ...GAME.presets.standard, playerSpecies: 'polyergus' });
   startWindow1(e, 'expansion');
-  const w1 = runWindowAndAudit(e, 120, 600);
+  const w1 = runWindowAndAudit(e, 105, 525);
   assert.equal(e.phase, 'introspection');
   e._applyCard(getCardById('acc_sky_doctrine'));
   e._applyCard(getCardById('acc_long_sonar'));
   draftIntrospection(e, 'expansion');
-  const w2 = runWindowAndAudit(e, 180, 900);
+  const w2 = runWindowAndAudit(e, 120, 600);
   if (e.phase === 'introspection') draftIntrospection(e, 'expansion');
   for (let i = 0; i < 600 && e.phase === 'accumulation'; i++) stepSafe(e, 0.1);
   let aerialCount = 0;
@@ -3128,6 +3144,7 @@ test(4, 'T4-SCEN-05', 'Rival Assimilation Conquest (Eciton, assimilate + dismant
   e._applyCard(getCardById('acc_bevel'));
   e._applyCard(getCardById('hiv_assim_buf'));
   draftIntrospection(e, 'aggression');
+  e.windowNum = 3; // R30: W1-2 cap Core HP loss at 25%/window; W3+ allows full Core conquest
   e.interactiveCollapse = true;
   e.resources.exotic = Math.max(e.resources.exotic, 10);
   e.activateGambit('decapitation');
@@ -3149,7 +3166,7 @@ test(4, 'T4-SCEN-05', 'Rival Assimilation Conquest (Eciton, assimilate + dismant
     return ok;
   };
 
-  const aliveList = e.rivals.filter(r => r.alive);
+  const aliveList = e.rivals.filter(r => r.alive).sort((a, b) => b.hp - a.hp);
   assert.ok(aliveList.length >= 2);
   assert.equal(siegeRival(aliveList[0], 'assimilate'), true);
   assert.ok(e.integrationShock <= 14, `hiv_assim_buf shock (${e.integrationShock}) > 14`);
@@ -3453,6 +3470,204 @@ test(2, 'T2-FABLE-06', 'Off-site frontier Explorer in >= 40 probe swarm counts r
   }
   assert.equal(sawNegativeTimer, true, 'repTimer never counted negative for off-site mature-swarm Explorer');
   assert.equal(startedRep, true, 'Off-site Explorer failed to trigger -8s replication fallback');
+});
+
+test(2, 'T2-A21-01', 'R36(a): _archiveRecall[i] === 1 skips replication countdown/trigger and clears repChannel', () => {
+  const e = new NMBEngine(210001, GAME.presets.standard);
+  startWindow1(e, 'collection');
+  e.resources.common = 500;
+  e.energy = e.energyCap;
+  const core = e.bivouacs[0];
+  // Spawn an Apex probe far from Core so it will take >3s to return
+  const p = e.spawnProbe(core.x + 0.35, core.y, CAT_COLLECTOR, 3, 0, OUT_REVELATION);
+  assert.ok(p >= 0);
+  e.repChannel[p] = 1.2; // simulate mid-channel before recall
+  e.repTimer[p] = 0.05;
+  e._applyApexDisposition('archive', p, 3, CAT_COLLECTOR, e.px[p], e.py[p], false);
+  assert.equal(e._archiveRecall[p], 1, 'archive disposition must set _archiveRecall[p] = 1');
+  assert.equal(e.repChannel[p], 0, 'archive recall must immediately clear repChannel[p]');
+  const timerBefore = e.repTimer[p];
+  for (let t = 0; t < 25 && e.alive[p]; t++) {
+    stepSafe(e, 0.1);
+    if (e.alive[p] && e._archiveRecall[p] === 1) {
+      assert.equal(e.repChannel[p], 0, 'Recalled Apex must not start replication channel');
+      assert.notEqual(e.action[p], ACT_REPLICATE, 'Recalled Apex must not enter ACT_REPLICATE');
+      assert.equal(e.repTimer[p], timerBefore, 'Recalled Apex must not count down repTimer');
+    }
+  }
+
+  // Direct _archiveRecall[i] = 1 while repChannel[i] is active near completion must clear repChannel & move toward Core (no freeze)
+  const p2 = e.spawnProbe(core.x + 0.18, core.y, CAT_COLLECTOR, 3, 0, OUT_REVELATION);
+  assert.ok(p2 >= 0);
+  const startX2 = e.px[p2];
+  const startY2 = e.py[p2];
+  const countBefore2 = e.playerProbeCount;
+  e.repDuration[p2] = 2.0;
+  e.repChannel[p2] = 1.99;
+  e._archiveRecall[p2] = 1;
+  for (let t = 0; t < 25 && e.alive[p2]; t++) {
+    stepSafe(e, 0.1);
+    if (e.alive[p2]) {
+      assert.equal(e.repChannel[p2], 0, 'Active repChannel must be cleared immediately when _archiveRecall[i] === 1');
+      assert.notEqual(e.action[p2], ACT_REPLICATE, 'Recalled probe must exit ACT_REPLICATE fast-path');
+    }
+  }
+  assert.ok(e.playerProbeCount <= countBefore2, 'Recalled probe with active repChannel must not replicate');
+  if (e.alive[p2]) {
+    const moved2 = Math.hypot(e.px[p2] - startX2, e.py[p2] - startY2);
+    assert.ok(moved2 > 0.001, `Recalled probe must move back toward Core instead of freezing (moved=${moved2})`);
+  }
+});
+
+test(2, 'T2-A21-02', 'R36(b): _pickNeedTarget uses geodesic _simGeoDist2 & getPingPullRadius(p) across antimeridian', () => {
+  const e = new NMBEngine(210002, GAME.presets.standard);
+  startWindow1(e, 'collection');
+  // Place probe near +1 antimeridian seam, and add a high-tier revealed node across the seam at x = -0.96
+  const p = e.spawnProbe(0.96, 0.0, CAT_COLLECTOR, 1, 0);
+  assert.ok(p >= 0);
+  e.px[p] = 0.96;
+  e.py[p] = 0.0;
+  e.isAerial[p] = 1; // bypass terrain midpoint blocking to isolate pure geodesic + ping-radius math
+  const seamNodeIdx = e.nodes.length;
+  const seamNode = { id: seamNodeIdx, x: -0.96, y: 0.0, tier: 4, amount: 200, maxAmount: 200, maxSlots: 6, owner: -1, contested: false, contestedWindows: 0 };
+  e.nodes.push(seamNode);
+  e._addNodeToGrid(seamNodeIdx, seamNode.x, seamNode.y);
+  e._nodeCounts = new Uint16Array(e.nodes.length);
+  e.revealFog(seamNode.x, seamNode.y, 0.08);
+  e.revealFog(0.96, 0.0, 0.08);
+  e._needByTier = [0, 0.2, 0.4, 0.8, 2.5, 2.5];
+  e._energyUrgency = 0;
+  // Place a HIGH-tier ping across the antimeridian at x = -0.95 (geodesically ~0.09 away, Euclidean 1.91 away)
+  e.pings = [{ x: -0.95, y: 0.0, tierIdx: 2, delegation: 0.1, pullWeight: 4.5, ttl: 20 }];
+  e.targetNode[p] = -1;
+  e._pickNeedTarget(p, 0, CAT_COLLECTOR, e.bivouacs[0].x, e.bivouacs[0].y);
+  assert.equal(e.targetNode[p], seamNodeIdx, `Expected antimeridian seam node ${seamNodeIdx}, got ${e.targetNode[p]}`);
+
+  // Ground probe across antimeridian with ocean in interior (|x| <= 0.75) and dry land across the seam (|x| > 0.80)
+  for (let gx = 0; gx < 256; gx++) {
+    const wx = (gx / 128) - 1.0;
+    const h = Math.abs(wx) > 0.80 ? 0.18 : -0.35;
+    for (let gy = 0; gy < 192; gy++) e._geoGrid[gy * 256 + gx] = h;
+  }
+  assert.equal(e._blockedMidpoints(-0.98, 0.0, 0.98, 0.0), 0, '_blockedMidpoints must wrap dx across antimeridian');
+  const pG = e.spawnProbe(0.96, 0.0, CAT_COLLECTOR, 1, 0);
+  assert.ok(pG >= 0);
+  e.px[pG] = 0.96;
+  e.py[pG] = 0.0;
+  e.isAerial[pG] = 0;
+  e.targetNode[pG] = -1;
+  e._pickNeedTarget(pG, 0, CAT_COLLECTOR, e.bivouacs[0].x, e.bivouacs[0].y);
+  assert.equal(e.targetNode[pG], seamNodeIdx, `Ground probe must select wrapped seam node ${seamNodeIdx}, got ${e.targetNode[pG]}`);
+});
+
+test(2, 'T2-A21-03', 'R36(c): bankedDraftQueue drains sequentially up to 5 with Era stamps & save round-trip', () => {
+  const e = new NMBEngine(210003, GAME.presets.standard);
+  startWindow1(e, 'collection');
+  // Simulate 7 offline windows from W1 -> W8; queue must cap at 5 with exact earning Eras
+  e.simulateOffline(e.getWindowDuration() * 7 + 1);
+  assert.equal(e.bankedDraftQueue.length, 5, 'bankedDraftQueue must cap at maxBankedIntrospections (5)');
+  assert.equal(e.bankedIntrospections, 5);
+  assert.deepEqual(
+    e.bankedDraftQueue.map(x => x.era),
+    ['early', 'early', 'early', 'mid', 'mid'],
+    'Banked drafts must preserve earning Era for W1..W5'
+  );
+  // Save & reload round-trip preserves bankedDraftQueue & currentDraftEra
+  const reloaded = NMBEngine.safeLoad(e.serialize());
+  assert.ok(reloaded, 'v2 safeLoad must succeed');
+  assert.equal(reloaded.bankedDraftQueue.length, 5);
+  assert.deepEqual(reloaded.bankedDraftQueue.map(x => x.era), ['early', 'early', 'early', 'mid', 'mid']);
+
+  // Seed a volatile blueprint and snapshot Mastery XP: sequential banked drafts must NOT re-award Mastery XP or decay volatileBuffer
+  reloaded.volatileBuffer.push({ id: 'BP-999', cost: 18, efficiency: 1.2, decay: 0.9, diagProgress: 0, anomalyDelta: 0 });
+  const masteryBefore = reloaded.directiveMastery[reloaded.windowDirective] || 0;
+  const decayBefore = 0.9;
+
+  // Drain all 5 banked drafts sequentially across consecutive confirmations without double-incrementing windowNum
+  const wBefore = reloaded.windowNum;
+  assert.equal(reloaded.drainNextBankedIntrospection(), true);
+  const seenEras = [];
+  for (let stepIdx = 0; stepIdx < 5; stepIdx++) {
+    assert.equal(reloaded.phase, 'introspection', `Must stay in introspection for banked draft ${stepIdx + 1}`);
+    seenEras.push(reloaded.currentDraftEra);
+    reloaded.pickPoolCard('accumulation', 0);
+    reloaded.pickPoolCard('accumulation', 1);
+    reloaded.pickPoolCard('hivemind', 0);
+    reloaded.pickPoolCard('hivemind', 1);
+    // Pick non-codify blueprint cards so BP-999 stays in volatileBuffer and its decay can be asserted
+    const nonCodify = reloaded.introspectionPools.blueprint
+      .map((c, idx) => ({ c, idx }))
+      .filter(x => !x.c.bpId)
+      .slice(0, 2);
+    for (const item of nonCodify) reloaded.pickPoolCard('blueprint', item.idx);
+    assert.equal(reloaded.confirmIntrospectionPools(), true);
+  }
+  assert.deepEqual(seenEras, ['early', 'early', 'early', 'mid', 'mid']);
+  assert.equal(reloaded.phase, 'contemplation', 'After draining final banked draft, phase must return to contemplation');
+  assert.equal(reloaded.bankedIntrospections, 0);
+  assert.equal(reloaded.windowNum, wBefore, 'Draining banked offline drafts must not double-increment windowNum');
+  assert.equal(reloaded.directiveMastery[reloaded.windowDirective] || 0, masteryBefore, 'Banked drafts must not re-award Mastery XP');
+  const bpAfter = reloaded.volatileBuffer.find(b => b.id === 'BP-999');
+  assert.ok(bpAfter, 'BP-999 must remain in volatileBuffer when not codified');
+  assert.equal(bpAfter.decay, decayBefore, 'Banked drafts must not decay volatileBuffer');
+
+  // Live window end while bankedDraftQueue.length > 0 must still advance windowNum after banked drafts finish
+  reloaded.bankedDraftQueue = [{ windowNum: wBefore, era: 'late' }];
+  reloaded.bankedIntrospections = 1;
+  reloaded._enterIntrospection({ isBanked: false });
+  reloaded.pickPoolCard('accumulation', 0);
+  reloaded.pickPoolCard('accumulation', 1);
+  reloaded.pickPoolCard('hivemind', 0);
+  reloaded.pickPoolCard('hivemind', 1);
+  reloaded.pickPoolCard('blueprint', 0);
+  reloaded.pickPoolCard('blueprint', 1);
+  assert.equal(reloaded.confirmIntrospectionPools(), true);
+  assert.equal(reloaded.phase, 'introspection', 'Live confirmation must drain queued banked draft');
+  reloaded.pickPoolCard('accumulation', 0);
+  reloaded.pickPoolCard('accumulation', 1);
+  reloaded.pickPoolCard('hivemind', 0);
+  reloaded.pickPoolCard('hivemind', 1);
+  reloaded.pickPoolCard('blueprint', 0);
+  reloaded.pickPoolCard('blueprint', 1);
+  assert.equal(reloaded.confirmIntrospectionPools(), true);
+  assert.equal(reloaded.windowNum, wBefore + 1, 'Live window end must still advance windowNum after banked drafts drain');
+});
+
+test(2, 'T2-A21-04', 'R36(d): modalCollapse ahead of modalMiracle in BLOCKING_MODALS & simultaneous prompts defer cleanly', () => {
+  // 1. Static contract check on src/main.js BLOCKING_MODALS ordering
+  const mainSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/main.js'), 'utf8');
+  const bmMatch = mainSrc.match(/const\s+BLOCKING_MODALS\s*=\s*\[([^\]]+)\]/);
+  assert.ok(bmMatch, 'BLOCKING_MODALS declaration not found in src/main.js');
+  const bmBody = bmMatch[1];
+  const idxCollapse = bmBody.indexOf('modalCollapse');
+  const idxMiracle = bmBody.indexOf('modalMiracle');
+  assert.ok(idxCollapse >= 0 && idxMiracle >= 0, 'Both modalCollapse and modalMiracle must be in BLOCKING_MODALS');
+  assert.ok(idxCollapse < idxMiracle, 'modalCollapse must precede modalMiracle in BLOCKING_MODALS');
+
+  // 2. Runtime deferral: active miraclePrompt holds rival collapse until miraclePrompt resolves
+  const e = new NMBEngine(210004, { ...GAME.presets.standard, worldSize: 0.8 });
+  startWindow1(e, 'aggression');
+  e.interactiveCollapse = true;
+  const rv = e.rivals.find(r => r.alive);
+  assert.ok(rv);
+  rv.hp = rv.maxHp * 0.25;
+  for (let k = 0; k < 40; k++) {
+    e.spawnProbe(rv.x + (k % 6) * 0.004, rv.y + Math.floor(k / 6) * 0.004, CAT_SOLDIER, 3, 0);
+  }
+  e.miraclePrompt = { probeIdx: 0, x: e.bivouacs[0].x, y: e.bivouacs[0].y, tier: 2, cat: CAT_COLLECTOR };
+  for (let t = 0; t < 20; t++) e.step(0.1, 0.02);
+  assert.equal(e.collapsePrompt, null, 'collapsePrompt must defer while miraclePrompt is open');
+  assert.ok(rv.hp >= 1, 'Rival HP must not drop below 1 while miraclePrompt is open');
+  e.resolveMiracleChoice('autonomy');
+  for (let t = 0; t < 120 && !e.collapsePrompt; t++) e.step(0.1);
+  assert.ok(e.collapsePrompt, 'collapsePrompt must open cleanly after miraclePrompt resolves');
+
+  // 3. Converse: active collapsePrompt defers miraclePrompt until collapsePrompt resolves
+  e._deferredMiraclePrompt = { probeIdx: 0, x: e.bivouacs[0].x, y: e.bivouacs[0].y, tier: 3, cat: CAT_COLLECTOR };
+  assert.equal(e.miraclePrompt, null);
+  e.resolveCollapseChoice('dismantle');
+  assert.ok(e.miraclePrompt, 'Deferred miraclePrompt must promote immediately after collapsePrompt resolves');
+  assert.equal(e._deferredMiraclePrompt, null);
 });
 
 // ============================================================================

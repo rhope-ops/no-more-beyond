@@ -168,57 +168,54 @@ export function bootNMB() {
   const renderer = new NMBRenderer(canvas);
   const audio = new NMBAudio();
 
-  // Safe load or new world (E6: back up corrupt save payload before starting fresh)
-  let engine = null;
+  // Safe load or new world (E6 / E18: archive v1 saves to .v1-backup-<ts> and corrupt payloads to .corrupt-<ts>)
+  const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
   let bootPendingIntro = false;
   let bootPendingTerminal = false;
-  try {
-    const raw = localStorage.getItem(GAME.saveKey);
-    if (raw) {
-      engine = NMBEngine.safeLoad(raw);
-      if (engine) {
-        if (engine.phase === 'introspection') {
-          bootPendingIntro = true;
-        } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
-          bootPendingTerminal = true;
-        } else if (engine.phase === 'accumulation') {
-          const parsed = JSON.parse(raw);
-          const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
-          let ranOfflineCycles = 0;
-          if (offlineSec > 20) {
-            const r = engine.simulateOffline(offlineSec);
-            ranOfflineCycles = r.fullCycles || 0;
-            if (ranOfflineCycles > 0) {
-              engine.logEvent(`Offline catch-up — ${ranOfflineCycles} cycles simulated`);
-            } else {
-              engine.logEvent(`Offline catch-up — ${Math.round(offlineSec)}s simulated`);
-            }
-          }
-          if (engine.phase === 'introspection') {
-            bootPendingIntro = true;
-          } else if (
-            ranOfflineCycles > 0 &&
-            engine.bankedIntrospections > 0 &&
-            !engine.autoCycle &&
-            engine.phase === 'accumulation' &&
-            !engine.miraclePrompt &&
-            !engine.collapsePrompt
-          ) {
-            engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
-            engine._enterIntrospection();
-            bootPendingIntro = true;
-          } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
-            bootPendingTerminal = true;
+  const loadRes = NMBEngine.loadFromStorage(typeof localStorage !== 'undefined' ? localStorage : null, {
+    saveKey: GAME.saveKey,
+    createFresh: () => new NMBEngine(dynSeed, GAME.presets.standard)
+  });
+  let engine = loadRes.engine || new NMBEngine(dynSeed, GAME.presets.standard);
+  if (loadRes.status === 'v1_backed_up') {
+    engine.logEvent('Previous v1 save archived; initialized v2 world');
+  } else if (loadRes.status === 'loaded' && loadRes.raw) {
+    try {
+      if (engine.phase === 'introspection') {
+        bootPendingIntro = true;
+      } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+        bootPendingTerminal = true;
+      } else if (engine.phase === 'accumulation') {
+        const parsed = JSON.parse(loadRes.raw);
+        const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
+        let ranOfflineCycles = 0;
+        if (offlineSec > 20) {
+          const r = engine.simulateOffline(offlineSec);
+          ranOfflineCycles = r.fullCycles || 0;
+          if (ranOfflineCycles > 0) {
+            engine.logEvent(`Offline catch-up — ${ranOfflineCycles} cycles simulated`);
+          } else {
+            engine.logEvent(`Offline catch-up — ${Math.round(offlineSec)}s simulated`);
           }
         }
-      } else {
-        try { localStorage.setItem(`${GAME.saveKey}.corrupt-${Date.now()}`, raw); } catch (_) {}
+        if (engine.phase === 'introspection') {
+          bootPendingIntro = true;
+        } else if (
+          ranOfflineCycles > 0 &&
+          engine.bankedIntrospections > 0 &&
+          !engine.autoCycle &&
+          engine.phase === 'accumulation' &&
+          !engine.miraclePrompt &&
+          !engine.collapsePrompt
+        ) {
+          if (engine.drainNextBankedIntrospection()) {
+            bootPendingIntro = true;
+          }
+        } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+          bootPendingTerminal = true;
+        }
       }
-    }
-  } catch (_) {}
-  if (!engine) {
-    const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
-    engine = new NMBEngine(dynSeed, GAME.presets.standard);
+    } catch (_) {}
   }
   const seedInput = document.getElementById('cfgSeed');
   if (seedInput) seedInput.value = String(engine.seed);
@@ -316,8 +313,8 @@ export function bootNMB() {
   const elGuideTabs = modalGuide ? Array.from(modalGuide.querySelectorAll('[data-guide-tab]')) : [];
   const elGuidePanels = modalGuide ? Array.from(modalGuide.querySelectorAll('[data-guide-panel]')) : [];
 
-  // Unified Accessible Modal Dialog Focus Trap & HUD Inert Guard (M12)
-  const BLOCKING_MODALS = [modalGuide, modalIntro, modalWorld, modalDirective, modalEnd, modalMiracle, modalCollapse].filter(Boolean);
+  // Unified Accessible Modal Dialog Focus Trap & HUD Inert Guard (M12 / R36d)
+  const BLOCKING_MODALS = [modalGuide, modalIntro, modalWorld, modalDirective, modalEnd, modalCollapse, modalMiracle].filter(Boolean);
   const dialogPrevFocus = new WeakMap();
 
   function getFocusableIn(container) {
@@ -556,8 +553,7 @@ export function bootNMB() {
               !engine.miraclePrompt &&
               !engine.collapsePrompt
             ) {
-              engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
-              engine._enterIntrospection();
+              engine.drainNextBankedIntrospection();
             }
           }
           saveNow();
@@ -1223,7 +1219,12 @@ export function bootNMB() {
       // Memory & Blueprints section
       const cap = engine.getEffectiveCapacity ? engine.getEffectiveCapacity() : 100;
       const used = engine.getArchiveUsed ? engine.getArchiveUsed() : 0;
-      elMemStats.textContent = `Memory ${used} / ${cap} · Level ${engine.hivemindLevel} · Relays ${engine.bivouacs.length}`;
+      const frag = Math.round(engine.fragmentationMemory || 0);
+      const coreCnt = engine.archivedBlueprints.length;
+      const maxCore = GAME.memory?.maxCoreBlueprints || 12;
+      const schemaCnt = engine.m2?.passiveSchemas ? engine.m2.passiveSchemas.length : 0;
+      const schemaCap = engine.getSchemaCap ? engine.getSchemaCap() : (4 + (engine.hivemindLevel || 1));
+      elMemStats.textContent = `Memory ${used} / ${cap}${frag > 0 ? ` (${frag} frag)` : ''} · Core ${coreCnt}/${maxCore} · Schemas ${schemaCnt}/${schemaCap} · L${engine.hivemindLevel}`;
       const bpLines = [];
       for (const bp of engine.activeTrials) {
         const diagPct = Math.min(100, Math.max(0, Math.round((bp.diagProgress || 0) * 100)));
@@ -1239,8 +1240,17 @@ export function bootNMB() {
           <button type="button" class="chron-discard-btn" data-discard-trial="${UI_escapeHtml(bp.id)}">Discard (+14 XP)</button>
         </div>`);
       }
-      for (const bp of engine.archivedBlueprints.slice(-4)) {
-        bpLines.push(`<div class="chron-item"><div class="chron-top"><span>${UI_escapeHtml(bp.name)}</span><span class="num" style="color:var(--seaglass);">${bp.cost} Cap</span></div><span class="chron-reason">${UI_escapeHtml(bp.origin)} · ${(bp.efficiency || 1.15).toFixed(2)}× output</span></div>`);
+      const canUnslot = engine.phase === 'introspection' && (engine.m2?.swapsUsedThisIntrospection || 0) < 1;
+      for (const bp of engine.archivedBlueprints.slice(-6)) {
+        const unslotBtn = canUnslot
+          ? `<button type="button" class="unslot-btn" data-unslot-bp="${UI_escapeHtml(bp.id)}">Unslot (20% frag)</button>`
+          : '';
+        bpLines.push(`<div class="chron-item"><div class="chron-top"><span>${UI_escapeHtml(bp.name)}</span><span class="num" style="color:var(--seaglass);">${bp.cost} Cap</span></div><span class="chron-reason">${UI_escapeHtml(bp.origin || bp.bpType || 'Core')} · ${(bp.efficiency || 1.15).toFixed(2)}× output</span>${unslotBtn}</div>`);
+      }
+      if (engine.m2?.passiveSchemas && engine.m2.passiveSchemas.length > 0) {
+        for (const sc of engine.m2.passiveSchemas.slice(-4)) {
+          bpLines.push(`<div class="chron-item"><div class="chron-top"><span>${UI_escapeHtml(sc.title)} ${toRoman(sc.rank || 1)}</span><span class="num" style="color:var(--mist);">0 Cap</span></div><span class="chron-reason">Passive Schema · ${UI_escapeHtml(sc.tag || 'Schema')}</span></div>`);
+        }
       }
       elBpList.innerHTML = bpLines.length ? bpLines.join('') : '<div class="chron-item"><span class="chron-reason">No archived blueprints yet. Select blueprints during Introspection.</span></div>';
 
@@ -1317,27 +1327,104 @@ export function bootNMB() {
     const hVal = Math.round(drives.hunger ?? drives.voracity ?? 45);
     const cVal = Math.round(drives.caution ?? drives.paranoia ?? 25);
     const pVal = Math.round(drives.plasticity ?? 40);
+    let exhRatio = 0;
+    if (chronicleTarget.type === 'player') {
+      exhRatio = engine.exhaustion || 0;
+    } else if (chronicleTarget.rival) {
+      const rv = chronicleTarget.rival;
+      const isLive = typeof engine.isLiveVisible === 'function' ? engine.isLiveVisible(rv.x, rv.y) : true;
+      const ls = (!isLive && rv.lastSeen) ? rv.lastSeen : null;
+      exhRatio = ls ? (ls.exhaustion || 0) : (rv.exhaustion || 0);
+    }
+    const exhPct = Math.max(0, Math.min(100, Math.round(exhRatio * 100)));
     document.getElementById('drvHungerVal').textContent = `${hVal}%`;
     document.getElementById('drvHungerBar').style.width = `${hVal}%`;
     document.getElementById('drvCautionVal').textContent = `${cVal}%`;
     document.getElementById('drvCautionBar').style.width = `${cVal}%`;
     document.getElementById('drvPlastVal').textContent = `${pVal}%`;
     document.getElementById('drvPlastBar').style.width = `${pVal}%`;
+    const elExhVal = document.getElementById('drvExhaustVal');
+    const elExhBar = document.getElementById('drvExhaustBar');
+    if (elExhVal) elExhVal.textContent = `${exhPct}%`;
+    if (elExhBar) elExhBar.style.width = `${exhPct}%`;
 
     elChronLog.innerHTML = chron.slice(0, 8).map(c =>
       `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">${UI_escapeHtml(c.delta)}</span><span class="num" style="color:var(--mist-quiet);">W${c.w} · ${fmtClock(c.t)}</span></div><span class="chron-reason">${UI_escapeHtml(c.reason)}</span></div>`
     ).join('') || '<div class="chron-item"><span class="chron-reason">No temperament shifts recorded yet.</span></div>';
+
+    // Wave A4: Convergence tracker & orbital actions (player Chronicle only)
+    const convSec = document.getElementById('railConvergenceSec');
+    if (convSec) {
+      convSec.hidden = chronicleTarget.type !== 'player';
+      if (chronicleTarget.type === 'player' && typeof engine.getVictoryRouteProgress === 'function') {
+        const prog = engine.getVictoryRouteProgress();
+        const conv = engine.m2?.convergence;
+        const pill = document.getElementById('convStatePill');
+        const stateLabels = {
+          contested: 'Contested',
+          converging: 'Converging',
+          split: 'Dynamic Split',
+          sabotage: conv?.sabotagePaused ? 'Paused 50%' : 'Sabotage Assault',
+          converged: 'Converged'
+        };
+        if (pill) {
+          pill.textContent = engine.launched && engine.convergenceState !== 'converged'
+            ? `${stateLabels[engine.convergenceState] || 'Contested'} · Launched`
+            : (stateLabels[engine.convergenceState] || 'Contested');
+        }
+        const routeList = document.getElementById('convRouteList');
+        if (routeList) {
+          const hegPct = Math.round(prog.hegemony.powerShare * 100);
+          const metPct = Math.round(prog.metabolic.share * 100);
+          const metReq = Math.round(prog.metabolic.requiredShare * 100);
+          routeList.innerHTML = [
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">Hegemony</span><span class="num">${prog.hegemony.conqueredCores}/${prog.hegemony.conqueredTarget} Cores · ${hegPct}%</span></div><span class="chron-reason">${prog.hegemony.hostileRivals} hostile rivals remaining</span></div>`,
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Metabolic</span><span class="num">${metPct}%/${metReq}% · ${prog.metabolic.streak}/${prog.metabolic.streakTarget}w</span></div><span class="chron-reason">Mass-Driver Ring: ${prog.metabolic.ringBuilt ? 'Online' : 'Unbuilt'}</span></div>`,
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--mist);">Cognitive</span><span class="num">Lv ${prog.cognitive.level}/${prog.cognitive.levelTarget} · ${prog.cognitive.relays}/${prog.cognitive.relaysTarget}R</span></div><span class="chron-reason">Apex BPs: ${prog.cognitive.apexCount}/${prog.cognitive.apexTarget} (${prog.cognitive.revCount}/${prog.cognitive.revTarget} Rev)</span></div>`
+          ].join('');
+        }
+        const btnRing = document.getElementById('btnBuildRing');
+        const btnTether = document.getElementById('btnLaunchTether');
+        const btnLaunch = document.getElementById('btnCommitLaunch');
+        if (btnRing) {
+          const showRing = !prog.metabolic.ringBuilt && (engine.windowNum >= 3 || engine.discoveredResources?.rare || engine.convergenceState === 'sabotage');
+          btnRing.hidden = !showRing;
+          btnRing.disabled = !engine.canBuildMassDriverRing();
+        }
+        if (btnTether) {
+          const showTether = !conv?.launchTetherUnlocked && engine.windowNum >= (GAME.convergence?.launchTetherMinWindow || 6);
+          btnTether.hidden = !showTether;
+          btnTether.disabled = !engine.canUnlockLaunchTether();
+        }
+        if (btnLaunch) {
+          btnLaunch.hidden = !engine.canCommitSpaceLaunch();
+          btnLaunch.textContent = engine.launched ? 'View Launch Summary' : 'Launch to Space';
+        }
+      }
+    }
   }
 
   if (elBpList) {
     elBpList.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-discard-trial]');
-      if (!btn) return;
-      unlockAudio();
-      const bpId = btn.getAttribute('data-discard-trial');
-      if (bpId && typeof engine.discardTrial === 'function' && engine.discardTrial(bpId)) {
-        audio.playUiClick?.();
-        renderChronicle();
+      const discardBtn = e.target.closest('[data-discard-trial]');
+      if (discardBtn) {
+        unlockAudio();
+        const bpId = discardBtn.getAttribute('data-discard-trial');
+        if (bpId && typeof engine.discardTrial === 'function' && engine.discardTrial(bpId)) {
+          audio.playUiClick?.();
+          renderChronicle();
+        }
+        return;
+      }
+      const unslotBtn = e.target.closest('[data-unslot-bp]');
+      if (unslotBtn) {
+        unlockAudio();
+        const bpId = unslotBtn.getAttribute('data-unslot-bp');
+        if (bpId && typeof engine.unslotBlueprint === 'function' && engine.unslotBlueprint(bpId)) {
+          audio.playUiClick?.();
+          renderChronicle();
+          if (engine.phase === 'introspection' && !modalIntro.hidden) renderIntroPools();
+        }
       }
     });
   }
@@ -1696,6 +1783,84 @@ export function bootNMB() {
       closeDialog(modalCollapse);
       renderTutorialCard();
     });
+  });
+  function openEndModal(mode) {
+    const elTitle = document.getElementById('endTitle');
+    const elBody = document.getElementById('endBody');
+    const elBonuses = document.getElementById('endRouteBonuses');
+    const btnCont = document.getElementById('btnContinuePlanet');
+    const btnEndLaunch = document.getElementById('btnEndLaunch');
+    if (mode === 'launched' && engine.spaceTransition) {
+      const st = engine.spaceTransition;
+      elTitle.textContent = 'Launch committed';
+      elBody.textContent = `Phase A orbital handoff recorded (${st.routeBonus?.label || 'Orbital Launch'}). Crust remaining: ${st.crustRemainingPct.toFixed(1)}%.`;
+      if (elBonuses) {
+        elBonuses.hidden = false;
+        elBonuses.innerHTML = [
+          `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Phase B Route Bonus</span><span class="num">W${st.windowNum} · Lv ${st.level}</span></div><span class="chron-reason">${UI_escapeHtml(st.routeBonus?.summary || '')}</span></div>`,
+          `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">Planetary State</span><span class="num">${st.holdouts} Holdouts · ${st.archivedBlueprints} BPs</span></div><span class="chron-reason">Crust mass preserved: ${Math.round(st.crustMass).toLocaleString()}</span></div>`
+        ].join('');
+      }
+      if (btnCont) btnCont.hidden = false;
+      if (btnEndLaunch) btnEndLaunch.hidden = true;
+    } else if (mode === 'victory') {
+      const routeSpec = GAME.convergence?.routeBonuses?.[engine.convergenceRoute || 'hegemony'];
+      elTitle.textContent = routeSpec ? `Convergence complete — ${routeSpec.label}` : 'Planetary threshold reached';
+      elBody.textContent = `${VOICE.victoryLine} Crust remaining: ${engine.getCrustRemainingPct().toFixed(1)}%.`;
+      if (elBonuses) {
+        elBonuses.hidden = !routeSpec;
+        if (routeSpec) {
+          elBonuses.innerHTML = `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Phase B Bonus</span><span class="num">${engine.m2?.convergence?.holdoutIds?.length || 0} Holdouts</span></div><span class="chron-reason">${UI_escapeHtml(routeSpec.summary)}</span></div>`;
+        }
+      }
+      if (btnCont) btnCont.hidden = false;
+      if (btnEndLaunch) btnEndLaunch.hidden = Boolean(engine.launched);
+    } else {
+      elTitle.textContent = 'Hivemind Core lost';
+      elBody.textContent = VOICE.coreResetLine;
+      if (elBonuses) elBonuses.hidden = true;
+      if (btnCont) btnCont.hidden = true;
+      if (btnEndLaunch) btnEndLaunch.hidden = true;
+    }
+    openDialog(modalEnd);
+  }
+
+  document.getElementById('btnBuildRing')?.addEventListener('click', () => {
+    unlockAudio();
+    if (engine.buildMassDriverRing?.()) {
+      audio.playUiClick?.();
+      renderChronicle();
+    }
+  });
+  document.getElementById('btnLaunchTether')?.addEventListener('click', () => {
+    unlockAudio();
+    if (engine.unlockLaunchTether?.()) {
+      audio.playUiClick?.();
+      renderChronicle();
+    }
+  });
+  document.getElementById('btnCommitLaunch')?.addEventListener('click', () => {
+    unlockAudio();
+    if (!engine.launched) engine.commitSpaceLaunch?.();
+    if (engine.spaceTransition) {
+      closeChronicle();
+      openEndModal('launched');
+      audio.playVictoryFanfare?.();
+    }
+  });
+  document.getElementById('btnEndLaunch')?.addEventListener('click', () => {
+    unlockAudio();
+    if (!engine.launched) engine.commitSpaceLaunch?.();
+    if (engine.spaceTransition) {
+      openEndModal('launched');
+      audio.playVictoryFanfare?.();
+    }
+  });
+  document.getElementById('btnContinuePlanet')?.addEventListener('click', () => {
+    unlockAudio();
+    engine.continueOnPlanet?.();
+    closeDialog(modalEnd);
+    audio.playUiClick?.();
   });
   document.getElementById('btnNextWorld').addEventListener('click', () => {
     unlockAudio();
@@ -2067,16 +2232,23 @@ export function bootNMB() {
     const t = engine.windowTelemetry || { dominantFunction: 'COLLECTION' };
     const capLabel = pendingCapGain > 0 ? `${baseCap}+${pendingCapGain}` : `${baseCap}`;
     const usedLabel = bpPickedCost > 0 ? `${usedCap}+${bpPickedCost}` : `${usedCap}`;
-    elIntroSummary.textContent = `Weighted by Window ${toRoman(engine.windowNum)} Delegation — dominant focus: ${(t.dominantFunction || 'collection').toLowerCase()} · Memory ${usedLabel} / ${capLabel}`;
+    const fragMem = Math.round(engine.fragmentationMemory || 0);
+    const coreCnt = engine.archivedBlueprints ? engine.archivedBlueprints.length : 0;
+    const maxCore = GAME.memory?.maxCoreBlueprints || 12;
+    const schemaCnt = engine.m2?.passiveSchemas ? engine.m2.passiveSchemas.length : 0;
+    const schemaCap = engine.getSchemaCap ? engine.getSchemaCap() : (4 + (engine.hivemindLevel || 1));
+    const eraLbl = (engine.currentDraftEra || 'early').toUpperCase();
+    elIntroSummary.textContent = `${eraLbl} Era · Window ${toRoman(engine.windowNum)} focus: ${(t.dominantFunction || 'collection').toLowerCase()} · Memory ${usedLabel} / ${capLabel}${fragMem > 0 ? ` (${fragMem} frag)` : ''} · Core ${coreCnt}/${maxCore} · Schemas ${schemaCnt}/${schemaCap}`;
 
     // Update step header indicators
     const stepEls = elIntroSteps ? elIntroSteps.querySelectorAll('[data-step]') : [];
     stepEls.forEach(sp => {
       const sIdx = Number(sp.dataset.step);
       const sKey = INTRO_STAGES[sIdx]?.key;
+      const sList = engine.introspectionPools?.[sKey] || [];
       const sPicks = (engine.introspectionPicks?.[sKey] || []).length;
       sp.classList.toggle('step-active', sIdx === introStageIdx);
-      sp.classList.toggle('step-done', sIdx !== introStageIdx && sPicks >= 2);
+      sp.classList.toggle('step-done', sIdx !== introStageIdx && sPicks >= Math.min(2, sList.length));
     });
 
     elIntroCardDeck.innerHTML = '';
@@ -2103,15 +2275,29 @@ export function bootNMB() {
         ? '<circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="7" r="2.8" fill="currentColor"/>'
         : '<circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/>';
 
+      const cardEra = card.era || 'early';
+      const eraCls = cardEra === 'late' ? 'era-badge era-late' : (cardEra === 'mid' ? 'era-badge era-mid' : 'era-badge');
+      const curRank = (engine.m2?.cardRanks && engine.m2.cardRanks[card.id]) || 0;
+      const maxRank = card.maxRank || (card.unique ? 1 : 3);
+      const nextRank = Math.min(maxRank, curRank + 1);
+      const rankHtml = maxRank > 1
+        ? `<span class="rank-pip">Rank ${toRoman(nextRank)}/${toRoman(maxRank)}</span>`
+        : '';
+
       const badgesHtml = `<div class="card-badges">
         <span class="rarity-badge rarity-${raritySlug}">${UI_escapeHtml(rarity)}</span>
+        <span class="${eraCls}">${UI_escapeHtml(cardEra)}</span>
+        ${rankHtml}
         ${card.unique ? '<span class="unique-pip">UNIQUE</span>' : ''}
       </div>`;
 
-      // M3: Compute Blueprint Memory cost & Fidelity % LIVE from current availFreeCap (reflects Pool 2 Memory picks!)
+      // R29: Compute Blueprint Memory cost, Passive Schema chip & live Over-Cap Fidelity % + Pity
       let metaItems = '';
       let liveTradeoff = card.tradeoff || '';
-      if (card.cost > 0 || card.kind === 'blueprint_gamble') {
+      const pityActive = (engine.gambleFailStreak || 0) >= (GAME.memory?.gamblePityThreshold ?? 2);
+      if (card.bpKind === 'schema') {
+        metaItems += `<span class="schema-chip num">0 Mem · Schema ${schemaCnt}/${schemaCap}</span>`;
+      } else if (card.cost > 0 || card.kind === 'blueprint_gamble') {
         let otherBpCost = 0;
         if (st.key === 'blueprint') {
           for (const bIdx of picks) {
@@ -2124,20 +2310,23 @@ export function bootNMB() {
         if (card.cost > 0) {
           metaItems += `<span class="mem-chip num">${card.cost} Mem</span>`;
         }
+        const bpTier = card.tier || (cardEra === 'late' ? 4 : (cardEra === 'mid' ? 3 : 2));
+        const pChance = typeof engine.computeOverCapGambleChance === 'function'
+          ? engine.computeOverCapGambleChance(card.cost || 0, availFreeCap, bpTier, card.cat || 0)
+          : ((card.cost || 0) <= availFreeCap ? 1.0 : Math.max(0.05, availFreeCap / Math.max(1, card.cost || 1)));
+        const fidPct = Math.round(pChance * 100);
         if (card.kind === 'blueprint_gamble') {
-          const fidPct = card.cost <= availFreeCap
-            ? 100
-            : Math.max(12, Math.round((availFreeCap / Math.max(1, card.cost)) * 100));
           const fidCls = fidPct >= 100 ? 'fid-safe' : (fidPct >= 50 ? 'fid-warn' : 'fid-danger');
           const fidLbl = fidPct >= 100 ? '100% Fidelity' : (fidPct >= 50 ? `${fidPct}% Fidelity Gamble` : `${fidPct}% Fidelity Risk`);
           metaItems += `<span class="fidelity-badge ${fidCls} num">${fidLbl}</span>`;
+          if (fidPct < 100 && pityActive) metaItems += '<span class="pity-chip">+15% Pity</span>';
           liveTradeoff = fidPct < 100
             ? `${fidPct}% fidelity — exceeds free Memory (${availFreeCap}/${card.cost}).`
             : '';
         } else if (st.key === 'blueprint' && card.cost > 0 && card.cost > availFreeCap) {
-          const estFid = Math.max(12, Math.round((availFreeCap / Math.max(1, card.cost)) * 100));
-          const fidCls = estFid >= 50 ? 'fid-warn' : 'fid-danger';
-          metaItems += `<span class="fidelity-badge ${fidCls} num">${estFid}% Fidelity · Over Cap</span>`;
+          const fidCls = fidPct >= 50 ? 'fid-warn' : 'fid-danger';
+          metaItems += `<span class="fidelity-badge ${fidCls} num">${fidPct}% Fidelity · Over Cap</span>`;
+          if (pityActive) metaItems += '<span class="pity-chip">+15% Pity</span>';
         }
       }
       const metaHtml = metaItems ? `<div class="card-meta-row">${metaItems}</div>` : '';
@@ -2241,7 +2430,11 @@ export function bootNMB() {
     if (engine.confirmIntrospectionPools()) {
       audio.playDirectiveLock?.();
       tutIntroActed = true;
-      closeDialog(modalIntro);
+      if (engine.phase === 'introspection') {
+        openIntrospectionModal();
+      } else {
+        closeDialog(modalIntro);
+      }
       applyDisclosure();
       updateTutorial(true);
       saveNow();
@@ -2309,8 +2502,8 @@ export function bootNMB() {
     pop.appendChild(tailEl);
     btn.appendChild(pop);
 
-    // Maintain deterministic order: minerals in catalog order, then energy, then memory
-    const keyOrder = [...GAME.resources.map(r => r.id), 'energy', 'memory'];
+    // Maintain deterministic order: minerals in catalog order, then energy, exhaustion, then memory
+    const keyOrder = [...GAME.resources.map(r => r.id), 'energy', 'exhaustion', 'memory'];
     const myIdx = keyOrder.indexOf(key);
     let insertBeforeBtn = null;
     if (myIdx >= 0) {
@@ -2364,6 +2557,28 @@ export function bootNMB() {
     eRec.rateEl.textContent = `${eSign}${engine.energyNet.toFixed(1)}/s`;
     eRec.tailEl.textContent = ` · ${Math.round(engine.energy)} / ${Math.round(engine.energyCap)} · click to locate vent`;
 
+    const exhVal = engine.exhaustion || 0;
+    const supVal = engine.m2 ? (engine.m2.supplyFactor ?? 1) : 1;
+    const showExh = exhVal >= 0.05 || supVal < 0.95;
+    const existingExh = resBtnMap.get('exhaustion');
+    if (showExh) {
+      const xRec = ensureResButton('exhaustion', '', 'Hivemind Exhaustion');
+      xRec.btn.hidden = false;
+      const xPct = Math.round(exhVal * 100);
+      const sPct = Math.round(supVal * 100);
+      const lbl = `Exh ${xPct}%`;
+      if (xRec.valEl.textContent !== lbl) {
+        xRec.valEl.textContent = lbl;
+        xRec.btn.setAttribute('aria-label', `Exhaustion ${xPct} percent, Supply ${sPct} percent`);
+      }
+      xRec.valEl.style.color = xPct >= 40 ? 'var(--rose)' : 'var(--solar)';
+      xRec.rateEl.className = `num ${xPct >= 40 ? 'rate-neg' : 'rate-pos'}`;
+      xRec.rateEl.textContent = `Supply ${sPct}%`;
+      xRec.tailEl.textContent = ' · click to open Chronicle';
+    } else if (existingExh) {
+      existingExh.btn.hidden = true;
+    }
+
     const memFull = Boolean(engine.bottlenecks.memoryFull);
     const existingMem = resBtnMap.get('memory');
     if (memFull) {
@@ -2383,7 +2598,7 @@ export function bootNMB() {
     unlockAudio();
     audio.playUiClick?.();
     const kind = btn.getAttribute('data-res-jump');
-    if (kind === 'memory') {
+    if (kind === 'memory' || kind === 'exhaustion') {
       openChronicle({ type: 'player' });
     } else if (kind === 'energy' && engine.vents.length > 0) {
       const v = engine.vents.find(vt => engine.isRevealed(vt.x, vt.y)) || engine.vents[0];
@@ -2439,6 +2654,17 @@ export function bootNMB() {
     if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden)) {
       if (inDecision) {
         engine.step(rawDt, dilatedScale);
+      } else if (engine.phase === 'accumulation' && (engine.speedMult || 1) > 1) {
+        // R27: Keep each sim step <= 0.1 s (10 Hz) with max 4 sim steps per rendered frame at 4x
+        const spd = Math.max(1, engine.speedMult || 1);
+        let remSim = Math.min(0.4, rawDt * dilatedScale * spd);
+        let steps = 0;
+        while (remSim > 1e-6 && steps < 4 && engine.phase === 'accumulation' && !engine.miraclePrompt && !engine.collapsePrompt) {
+          const stepSim = remSim > 0.1 ? 0.1 : remSim;
+          engine.step(stepSim / spd, 0);
+          remSim -= stepSim;
+          steps++;
+        }
       } else {
         engine.step(rawDt * dilatedScale, 0);
       }
@@ -2495,11 +2721,7 @@ export function bootNMB() {
         closeChronicle();
         closeAudioPopover();
         closeGuide(true);
-        document.getElementById('endTitle').textContent = engine.phase === 'victory' ? 'Planetary threshold reached' : 'Hivemind Core lost';
-        document.getElementById('endBody').textContent = engine.phase === 'victory'
-          ? `${VOICE.victoryLine} Crust remaining: ${engine.getCrustRemainingPct().toFixed(1)}%.`
-          : VOICE.coreResetLine;
-        openDialog(modalEnd);
+        openEndModal(engine.phase === 'victory' ? 'victory' : 'core_reset');
         if (engine.phase === 'victory') audio.playVictoryFanfare?.();
         else audio.playCoreReset?.();
       }
@@ -2507,8 +2729,32 @@ export function bootNMB() {
       renderTutorialCard();
     }
 
+    // Rival Collapse right-docked spatial sheet (center failing rival Core at 0.02x; priority ahead of Apex modal per R36d)
+    if (engine.collapsePrompt && modalCollapse.hidden && modalMiracle.hidden) {
+      closeRadial();
+      closeChronicle();
+      closeAudioPopover();
+      closeGuide(true);
+      const cp = engine.collapsePrompt;
+      if (typeof renderer.focusWorld === 'function') {
+        renderer.focusWorld(cp.x, cp.y, 0.14, 0.68);
+      } else {
+        renderer.panToWorld(cp.x, cp.y, 0.14);
+        renderer.targetTilt = 0.68;
+      }
+      dilatedScale = 0.02;
+      prevInDecision = true;
+      const spName = cp.species?.name || 'Rival';
+      const probeCnt = Math.round(cp.probes || 0).toLocaleString();
+      document.getElementById('collapseTitle').textContent = `${cp.name} core failing`;
+      document.getElementById('collapseBody').textContent = `The ${spName} (${cp.personality}) Hivemind has lost containment integrity with ${probeCnt} probes remaining. Choose whether to assimilate its architecture into Memory or dismantle it for high-tier alloys.`;
+      openDialog(modalCollapse);
+      renderTutorialCard();
+      audio.playRivalCollapse?.('prompt');
+    }
+
     // Apex Emergence right-docked spatial sheet (center live probe with golden 3D spotlight at 0.02x)
-    if (engine.miraclePrompt && modalMiracle.hidden) {
+    if (engine.miraclePrompt && modalMiracle.hidden && !engine.collapsePrompt && modalCollapse.hidden) {
       closeRadial();
       closeChronicle();
       closeAudioPopover();
@@ -2552,30 +2798,6 @@ export function bootNMB() {
       openDialog(modalMiracle);
       renderTutorialCard();
       audio.playApexEmergence?.();
-    }
-
-    // Rival Collapse right-docked spatial sheet (center failing rival Core at 0.02x)
-    if (engine.collapsePrompt && modalCollapse.hidden) {
-      closeRadial();
-      closeChronicle();
-      closeAudioPopover();
-      closeGuide(true);
-      const cp = engine.collapsePrompt;
-      if (typeof renderer.focusWorld === 'function') {
-        renderer.focusWorld(cp.x, cp.y, 0.14, 0.68);
-      } else {
-        renderer.panToWorld(cp.x, cp.y, 0.14);
-        renderer.targetTilt = 0.68;
-      }
-      dilatedScale = 0.02;
-      prevInDecision = true;
-      const spName = cp.species?.name || 'Rival';
-      const probeCnt = Math.round(cp.probes || 0).toLocaleString();
-      document.getElementById('collapseTitle').textContent = `${cp.name} core failing`;
-      document.getElementById('collapseBody').textContent = `The ${spName} (${cp.personality}) Hivemind has lost containment integrity with ${probeCnt} probes remaining. Choose whether to assimilate its architecture into Memory or dismantle it for high-tier alloys.`;
-      openDialog(modalCollapse);
-      renderTutorialCard();
-      audio.playRivalCollapse?.('prompt');
     }
 
     // Render live WebGL2 3D canvas + drive spatially-filtered audio, adaptive music & sim SFX (M11)
@@ -2701,8 +2923,17 @@ export function bootNMB() {
         elDirective.hidden = true;
       }
 
-      // Quiet phase banner during Contemplation / Recession / Solar Storm
-      if (engine.phase === 'contemplation') {
+      // Quiet phase banner during Sabotage / Contemplation / Recession / Solar Storm
+      if (engine.convergenceState === 'sabotage' && engine.m2?.convergence) {
+        const sc = engine.m2.convergence;
+        elBanner.hidden = false;
+        if (sc.sabotagePaused) {
+          elBanner.textContent = 'Convergence paused at 50% — rebuild target structure to resume';
+        } else {
+          const pct = Math.min(100, Math.round((sc.sabotageElapsed / Math.max(1, sc.sabotageDuration)) * 100));
+          elBanner.textContent = `Sabotage assault — defend convergence structure (${pct}%)`;
+        }
+      } else if (engine.phase === 'contemplation') {
         elBanner.hidden = false;
         const idx = Math.floor(engine.phaseTime / 1.4) % VOICE.contemplation.length;
         elBanner.textContent = VOICE.contemplation[idx];

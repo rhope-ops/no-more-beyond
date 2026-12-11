@@ -215,49 +215,49 @@ function runGate(id, num, name, fn) {
 }
 
 // ============================================================================
-// Gate 1 (RG-01): Locked Window Pacing Curve (120 / 180 / 210 / 240 s, W1-W4)
+// Gate 1 (RG-01): Locked 10-Window Pacing Curve ([105, 120, 135, 135, 150, 150, 150, 180, 180, 180], W11+ 180s)
 // ============================================================================
-runGate('RG-01', 1, 'Locked Window Pacing (120/180/210/240s, zero mid-window mutation)', () => {
+runGate('RG-01', 1, 'Locked 10-Window Pacing (105/120/135/135/150..180s, zero mid-window mutation)', () => {
   assert.equal(GAME.pacing.introSkipAfter, 1.5, 'GAME.pacing.introSkipAfter must be 1.5s');
   const e = new NMBEngine(424242, GAME.presets.standard);
-  assert.equal(e.getWindowDuration(), 120, 'W1 must start locked at 120s (2:00)');
+  assert.equal(e.getWindowDuration(), 105, 'W1 must start locked at 105s');
   startWindow1(e, 'collection');
 
-  for (let i = 0; i < 1150; i++) stepSafe(e, 0.1);
-  assert.equal(e.windowNum, 1, 'Should remain in Window 1 at 115s');
-  assert.equal(e.getWindowDuration(), 120, 'W1 duration must stay locked at 120s mid-window');
+  for (let i = 0; i < 1000; i++) stepSafe(e, 0.1);
+  assert.equal(e.windowNum, 1, 'Should remain in Window 1 at 100s');
+  assert.equal(e.getWindowDuration(), 105, 'W1 duration must stay locked at 105s mid-window');
 
   for (let i = 0; i < 100 && e.phase === 'accumulation'; i++) stepSafe(e, 0.1);
-  assert.equal(e.phase, 'introspection', 'W1 must transition cleanly to introspection at 120s');
+  assert.equal(e.phase, 'introspection', 'W1 must transition cleanly to introspection at 105s');
 
   draftIntrospection(e, 'expansion');
   assert.equal(e.windowNum, 2, 'Expected Window 2 after first Introspection');
-  assert.equal(e.getWindowDuration(), 180, 'W2 must lock at 180s (3:00)');
+  assert.equal(e.getWindowDuration(), 120, 'W2 must lock at 120s');
 
   // Force scaleTier jump mid-W2 and confirm locked duration does not mutate
   e.logicalMultiplier = 1000;
   for (let i = 0; i < 200; i++) stepSafe(e, 0.1);
-  assert.equal(e.getWindowDuration(), 180, 'W2 duration must NEVER mutate mid-window after scaleTier jump');
+  assert.equal(e.getWindowDuration(), 120, 'W2 duration must NEVER mutate mid-window after scaleTier jump');
 
   assert.equal(e.forceDormancy(), true, 'forceDormancy() must end W2');
   draftIntrospection(e, 'aggression');
   assert.equal(e.windowNum, 3, 'Expected Window 3');
-  assert.equal(e.getWindowDuration(), 210, 'W3 must lock at 210s (3:30)');
+  assert.equal(e.getWindowDuration(), 135, 'W3 must lock at 135s');
   for (let i = 0; i < 200; i++) stepSafe(e, 0.1);
-  assert.equal(e.getWindowDuration(), 210, 'W3 duration must remain locked at 210s');
+  assert.equal(e.getWindowDuration(), 135, 'W3 duration must remain locked at 135s');
 
   assert.equal(e.forceDormancy(), true, 'forceDormancy() must end W3');
   draftIntrospection(e, 'consolidation');
   assert.equal(e.windowNum, 4, 'Expected Window 4');
-  assert.equal(e.getWindowDuration(), 240, 'W4 must lock at 240s (4:00)');
+  assert.equal(e.getWindowDuration(), 135, 'W4 must lock at 135s');
   for (let i = 0; i < 200; i++) stepSafe(e, 0.1);
-  assert.equal(e.getWindowDuration(), 240, 'W4 duration must remain locked at 240s');
+  assert.equal(e.getWindowDuration(), 135, 'W4 duration must remain locked at 135s');
 
   assert.equal(e.forceDormancy(), true, 'forceDormancy() must end W4');
   draftIntrospection(e, 'improvisation');
   assert.equal(e.windowNum, 5, 'Expected Window 5');
-  assert.equal(e.getWindowDuration(), 240, 'W5+ must clamp at 240s (4:00)');
-  return 'W1=120s, W2=180s, W3=210s, W4=240s, W5=240s';
+  assert.equal(e.getWindowDuration(), 150, 'W5 must lock at 150s');
+  return 'W1=105s, W2=120s, W3=135s, W4=135s, W5=150s';
 });
 
 // ============================================================================
@@ -445,11 +445,11 @@ runGate('RG-03', 3, '3-Window Playthrough (Dry-Land, <3% Stuck, Fog, Equal-Parit
     return rec;
   }
 
-  const w1 = runFullWindow(1, 120, 600);
+  const w1 = runFullWindow(1, 105, 525);
   draftIntrospection(e, 'expansion', { reroll: true });
-  const w2 = runFullWindow(2, 180, 900);
+  const w2 = runFullWindow(2, 120, 600);
   draftIntrospection(e, 'aggression', { reroll: true });
-  const w3 = runFullWindow(3, 210, 1050);
+  const w3 = runFullWindow(3, 135, 675);
 
   // Record performance telemetry for Gate 10 BEFORE assertions so Gate 10 always reports real measurements
   perfTelemetry.completed = true;
@@ -603,14 +603,14 @@ runGate('RG-05', 5, 'Guaranteed introspectionRerolls >= 0 & Working rerollPoolCa
 // ============================================================================
 // Gate 6 (RG-06): All 50 Card IDs Apply Cleanly via _applyCard w/ Measurable Deltas
 // ============================================================================
-runGate('RG-06', 6, 'All 50 Card IDs Apply via _applyCard with Exact Deltas & Zero NaN', () => {
-  assert.equal(GAME.accumulationPool.length, 18, `Expected 18 accumulation cards, got ${GAME.accumulationPool.length}`);
-  assert.equal(GAME.hivemindPool.length, 16, `Expected 16 hivemind cards, got ${GAME.hivemindPool.length}`);
-  assert.equal(GAME.blueprintPool.length, 16, `Expected 16 blueprint cards, got ${GAME.blueprintPool.length}`);
+runGate('RG-06', 6, 'All 96 Card IDs Apply via _applyCard with Exact Deltas & Zero NaN', () => {
+  assert.equal(GAME.accumulationPool.length, 32, `Expected 32 accumulation cards, got ${GAME.accumulationPool.length}`);
+  assert.equal(GAME.hivemindPool.length, 32, `Expected 32 hivemind cards, got ${GAME.hivemindPool.length}`);
+  assert.equal(GAME.blueprintPool.length, 32, `Expected 32 blueprint cards, got ${GAME.blueprintPool.length}`);
 
   const allCards = [...GAME.accumulationPool, ...GAME.hivemindPool, ...GAME.blueprintPool];
   const uniqueIds = new Set(allCards.map(c => c.id));
-  assert.equal(uniqueIds.size, 50, `Expected 50 distinct card IDs, got ${uniqueIds.size}`);
+  assert.equal(uniqueIds.size, 96, `Expected 96 distinct card IDs, got ${uniqueIds.size}`);
 
   function assertAllFinite(e, label) {
     for (const [k, v] of Object.entries(e.mods)) {
@@ -636,6 +636,7 @@ runGate('RG-06', 6, 'All 50 Card IDs Apply via _applyCard with Exact Deltas & Ze
       cachesLen: e.caches.length,
       playerProbes: e.playerProbeCount,
       archivedLen: e.archivedBlueprints.length,
+      schemasLen: e.m2.passiveSchemas.length,
       appliedLen: e.appliedCards.length
     };
 
@@ -646,8 +647,10 @@ runGate('RG-06', 6, 'All 50 Card IDs Apply via _applyCard with Exact Deltas & Ze
     if (card.unique) {
       assert.equal(e.ownedUniqueIds.has(card.id), true, `${card.id}: unique card not added to ownedUniqueIds`);
     }
-    if (card.pool === 'blueprint' && card.bpType) {
-      assert.equal(e.archivedBlueprints.length, pre.archivedLen + 1, `${card.id}: blueprint not archived`);
+    if (card.pool === 'blueprint' && card.bpKind === 'schema') {
+      assert.equal(e.m2.passiveSchemas.length, pre.schemasLen + 1, `${card.id}: passive schema not recorded`);
+    } else if (card.pool === 'blueprint' && card.bpType) {
+      assert.equal(e.archivedBlueprints.length, pre.archivedLen + 1, `${card.id}: core blueprint not archived`);
     }
 
     const eff = card.effect || {};
@@ -686,7 +689,7 @@ runGate('RG-06', 6, 'All 50 Card IDs Apply via _applyCard with Exact Deltas & Ze
     assertAllFinite(e, `${card.id} post-5ticks`);
   });
 
-  return `50/50 cards, ${effectsChecked} effect keys verified, 0 NaN`;
+  return `96/96 cards, ${effectsChecked} effect keys verified, 0 NaN`;
 });
 
 // ============================================================================

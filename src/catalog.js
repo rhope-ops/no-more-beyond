@@ -101,13 +101,62 @@ export const GAME = Object.freeze({
     { common: 14.0, exotic: 1.4, nevenite: 0.5 }
   ],
 
+  // Equal-Parity Tiered Soldier Replication Alloy Sinks (R30: Player + Rivals)
+  soldierRepCostExtra: [
+    { uncommon: 0.8 }, // MK-I
+    { uncommon: 1.0 }, // MK-II
+    { rare: 1.2 },     // MK-III
+    { rare: 1.2 },     // MK-IV
+    { rare: 1.2 }      // MK-V
+  ],
+
+  // Equal-Parity Anti-Snowball, Supply, Salvage Clamp & Convex Exhaustion Constants (R6, R17, R30-R32, E13)
+  antiSnowball: {
+    offCasteCombatCap: 0.30,
+    homeDefenseMult: 1.5,
+    earlyCoreLossCapPct: 0.25,
+    transmuteCommonCost: 10,
+    transmuteCapPerWindow: 6,
+    deployedUpkeepMult: 2.2,
+    coreCoverRadius: 0.085,
+    relayCoverRadius: 0.065,
+    salvageBaseFraction: 0.25,
+    salvageHardClamp: 0.60,
+    huskReclaimWrecksPerSoldier: 6,
+    chokeAdvantageCap: 4.0,
+    exhaustion: {
+      safeBase: 0.20,
+      safePerLevel: 0.04,
+      safeMin: 0.24,
+      safeMax: 0.68,
+      gainCoeff: 1.75,
+      streakMax: 1.75,
+      streakStep: 0.25,
+      assimilateLoad: 0.12,
+      dismantleLoad: 0.06,
+      nonAggroDecayMult: 0.50,
+      nonAggroDecayFlat: 0.05,
+      safeAggroDecayMult: 0.85,
+      relayRecovery: 0.04,
+      capacityCardRecovery: 0.03,
+      liveCombatPenalty: 0.25,
+      energyPenalty: 0.35,
+      fidelityPenalty: 0.20,
+      driftPenalty: 0.15,
+      adaptThresholdX: 0.40,
+      adaptPowerRatio: 1.50,
+      coreRaidThresholdX: 0.80,
+      maxOpportunistRaiders: 2
+    }
+  },
+
   // Adaptive Solar-Terminator Window Pacing
   pacing: {
     introDuration: 5.5,
     introSkipAfter: 1.5,
     contemplationDuration: 3.6,
     twilightDuration: 15.0,
-    windowByScale: [120, 180, 210, 240], // W1 2:00 -> W2 3:00 -> W3 3:30 -> W4+ 4:00 (locked at window start)
+    windowByScale: [105, 120, 135, 135, 150, 150, 150, 180, 180, 180], // Locked 10-window planetary pacing (1,485s total; W11+ stays 180s)
     speeds: [1, 2, 4]
   },
 
@@ -185,7 +234,179 @@ export const GAME = Object.freeze({
     volatileDecayPerWindow: 0.50,
     maxBankedIntrospections: 5,
     maxActiveTrials: 2,
-    blackBoxLifetime: 28.0
+    blackBoxLifetime: 28.0,
+    maxCoreBlueprints: 12,
+    baseSchemaCap: 4,
+    maxFailureSchemaXpPerWindow: 40,
+    fragmentationRate: 0.20,
+    gamblePityThreshold: 2,
+    gamblePityBonus: 0.15,
+    eraWeights: { current: 3.0, prev: 1.5, twoBack: 0.5 },
+    rankScales: [1.0, 0.6, 0.4],
+    // Monotonic Level XP thresholds (index i = XP required for Level i + 1; calibrated for p95 W3 <= 6 & median L(w) ~ 1 + 0.9*w)
+    levelThresholds: [
+      0,       // L1
+      1800,    // L2 (W1 median ~2,200)
+      18000,   // L3 (W2 median ~45,000)
+      52000,   // L4 (W3 median ~83,000)
+      90000,   // L5 (W3 XP-focused / W4 median ~115,000 -> Mid Era early unlock)
+      130000,  // L6 (W3 p95 <= 6 / W5 median ~155,000)
+      172000,  // L7 (W6 median ~188,000)
+      215000,  // L8 (W7 median ~217,000)
+      285000,  // L9 (W7 XP-focused / W8-W9 median -> Late Era early unlock)
+      365000,  // L10 (W8 Cog / W10 median -> Route 3 threshold)
+      440000,  // L11
+      520000,  // L12
+      610000,  // L13
+      710000   // L14 (+100,000 XP per level above table)
+    ],
+    levelStepAboveTable: 100000,
+    softCaps: {
+      repMult: 0.50,
+      speedBonus: 0.40,
+      harvestFlat: 0.60,
+      combat: 0.60,
+      fidelityFlat: 0.30,
+      energyDrainCut: 0.25,
+      haulMult: 0.60,
+      sensorBonus: 0.60,
+      xpGainMult: 0.60,
+      capacityFlat: 80
+    }
+  },
+
+  // Wave A4: Three Victory Routes, Dynamic Split tau Matrix, Sabotage & Phase A Space Stub (R33-R34, E14-E15)
+  convergence: {
+    // Route 1: Hegemonic Assimilation
+    hegemonyPowerShare: 0.50,
+    hegemonyConqueredCores: 6,
+    // Route 2: Metabolic Singularity
+    metabolicMinShare: 0.30,
+    metabolicRivalMult: 2.0,
+    metabolicStreakNeeded: 2,
+    massDriverRingCost: { rare: 30, exotic: 12, nevenite: 3 },
+    massDriverRingHp: 120,
+    massDriverRingMassMult: 1.65,
+    rivalMassParityFactor: 1.80,
+    playerMaxLogicalMult: 4500,
+    rivalMaxLogicalMult: 1800,
+    rivalMaxProbes: 400000,
+    rivalOffscreenCap: 135,
+    // Route 3: Cognitive Divergence
+    cognitiveMinLevel: 10,
+    cognitiveMinRelays: 4,
+    cognitiveMinApexBps: 5,
+    cognitiveMinRevBps: 2,
+    // R34 Dynamic Split tau matrix (keyed by GAME.personalities IDs)
+    splitTau: {
+      ascetic: 1.2,
+      curious: 1.2,
+      architect: 1.2,
+      voracious: 2.0,
+      erratic: 2.0,
+      territorial: 3.0,
+      paranoid: 3.0,
+      hegemon: 4.0,
+      desperate: 5.0
+    },
+    // R34 / E15 Sabotage & Holdouts
+    sabotageEtaCutoff: 0.60,
+    sabotageBaseSpeed: 0.01105,
+    sabotagePauseFrac: 0.50,
+    sabotageMaxAssaults: 2,
+    // R34 Early Space Launch Tether (W6+ + Exotic/Nevenite reserve)
+    launchTetherMinWindow: 6,
+    launchTetherCost: { exotic: 10, nevenite: 2 },
+    // Frozen Phase A -> Phase B route bonus descriptors
+    routeBonuses: {
+      hegemony: {
+        id: 'hegemony',
+        label: 'Hegemonic Assimilation',
+        summary: 'Combat chassis + transferred Foreign Blueprints',
+        bonuses: ['combat_chassis', 'foreign_blueprints']
+      },
+      metabolic: {
+        id: 'metabolic',
+        label: 'Metabolic Singularity',
+        summary: 'Intact planetary crust + pre-built Mass Driver',
+        bonuses: ['intact_crust', 'prebuilt_mass_driver']
+      },
+      cognitive: {
+        id: 'cognitive',
+        label: 'Cognitive Divergence',
+        summary: 'Extra Relay payload + shorter light-lag',
+        bonuses: ['extra_relay_payload', 'shorter_light_lag']
+      },
+      early_launch: {
+        id: 'early_launch',
+        label: 'Early Orbital Launch',
+        summary: 'Early orbital foothold while surface remains contested',
+        bonuses: ['early_orbital_foothold']
+      }
+    }
+  },
+
+  // Wave A5: Emergent Swarm Systems (R23-R26)
+  swarm: {
+    // R23: Probe Mills & Vortex Lures
+    millPoolSize: 32,
+    millMaxActive: 8,
+    millFactionCapFrac: 0.06,
+    millTtlSec: 40.0,
+    millRollIntervalSec: 0.5,
+    millMinCellProbes: 8,
+    millDelegationThresh: 0.70,
+    millBreakXp: 25,
+    millDirectorBreakXp: 15,
+    lureRadius: 0.12,
+    lureMaxRivalProbes: 24,
+    lureDurationSec: 12.0,
+    lureEliteDurationSec: 6.0,
+    lureCooldownSec: 30.0,
+    // R24: Physarum Arterial Networks
+    arteryMaxNodes: 256,
+    arteryMaxEdges: 1024,
+    arteryKNearest: 4,
+    arteryUpdateSec: 0.5,
+    arteryQ0: 1.0,
+    arteryDecay: 0.08,
+    arteryActivateD: 0.60,
+    arteryDeactivateD: 0.45,
+    arteryPruneD: 0.05,
+    arteryPruneSec: 20.0,
+    arterySeverCooldownSec: 15.0,
+    arterySpeedBonus: 0.20,
+    arteryHaulBonus: 0.15,
+    arteryBfsBudget: 64,
+    // R25: Shimmering Waves & Thermal Sink Balls
+    shimMinAge: 0.08,
+    shimMaxAge: 0.25,
+    shimRefractorySec: 1.5,
+    shimEvasionDurSec: 0.4,
+    shimEvasionBonus: 0.10,
+    shimRaiderSlow: 0.82,
+    sinkPoolSize: 8,
+    sinkTriggerCount: 12,
+    sinkTriggerRadius: 0.05,
+    sinkTriggerHeat: 0.70,
+    sinkHeatPerProbeSec: 0.02,
+    sinkShutdownSec: 6.0,
+    sinkAttritionPerSec: 0.015,
+    sinkMaxParticipants: 40,
+    sinkTtlSec: 15.0,
+    sinkCooldownSec: 20.0,
+    sinkAoeVulnMult: 2.0,
+    // R26: Corrupted Salvage & Quarantine Smelters
+    corruptRawAlloyBonus: 0.25,
+    corruptChaosCap: 0.35,
+    corruptChaosDecayPerSec: 0.012,
+    corruptInfectWindowSec: 30.0,
+    corruptInfectBaseRate: 0.005,
+    corruptDefectSec: 20.0,
+    quarantineQueueCap: 64,
+    quarantineSpeedMult: 0.5,
+    quarantineCureRadius: 0.035,
+    wreckDecaySec: 45.0
   },
 
   // 3x3 Doctrine Matrix — Approved Lexicon: Conservative / Measured / Bold × Archive / Autonomy / Field
@@ -242,15 +463,15 @@ export const GAME = Object.freeze({
 
   // Dynamic Hivemind Temperaments
   personalities: {
-    curious:     { id: 'curious',     label: 'Curious',     soldierShare: 0.22, explorerShare: 0.34, repMult: 1.00, combatMult: 0.95, pushRange: 0.42 },
-    territorial: { id: 'territorial', label: 'Territorial', soldierShare: 0.44, explorerShare: 0.14, repMult: 0.95, combatMult: 1.18, pushRange: 0.30 },
-    voracious:   { id: 'voracious',   label: 'Hungry',      soldierShare: 0.28, explorerShare: 0.24, repMult: 1.22, combatMult: 1.00, pushRange: 0.48 },
-    ascetic:     { id: 'ascetic',     label: 'Ascetic',     soldierShare: 0.30, explorerShare: 0.18, repMult: 0.88, combatMult: 1.10, pushRange: 0.28 },
-    erratic:     { id: 'erratic',     label: 'Erratic',     soldierShare: 0.36, explorerShare: 0.26, repMult: 1.08, combatMult: 1.05, pushRange: 0.44 },
-    paranoid:    { id: 'paranoid',    label: 'Guarded',     soldierShare: 0.62, explorerShare: 0.08, repMult: 1.05, combatMult: 1.28, pushRange: 0.24 },
-    hegemon:     { id: 'hegemon',     label: 'Hegemon',     soldierShare: 0.52, explorerShare: 0.22, repMult: 1.25, combatMult: 1.32, pushRange: 0.65 },
-    desperate:   { id: 'desperate',   label: 'Desperate',   soldierShare: 0.48, explorerShare: 0.28, repMult: 1.35, combatMult: 1.12, pushRange: 0.58 },
-    architect:   { id: 'architect',   label: 'Methodical',  soldierShare: 0.32, explorerShare: 0.20, repMult: 0.92, combatMult: 1.22, pushRange: 0.36 }
+    curious:     { id: 'curious',     label: 'Curious',     soldierShare: 0.22, soldierShareMult: 0.60, explorerShare: 0.34, repMult: 1.00, combatMult: 0.95, pushRange: 0.42 },
+    territorial: { id: 'territorial', label: 'Territorial', soldierShare: 0.44, soldierShareMult: 1.00, explorerShare: 0.14, repMult: 0.95, combatMult: 1.18, pushRange: 0.30 },
+    voracious:   { id: 'voracious',   label: 'Hungry',      soldierShare: 0.28, soldierShareMult: 0.80, explorerShare: 0.24, repMult: 1.22, combatMult: 1.00, pushRange: 0.48 },
+    ascetic:     { id: 'ascetic',     label: 'Ascetic',     soldierShare: 0.30, soldierShareMult: 0.70, explorerShare: 0.18, repMult: 0.88, combatMult: 1.10, pushRange: 0.28 },
+    erratic:     { id: 'erratic',     label: 'Erratic',     soldierShare: 0.36, soldierShareMult: 0.90, explorerShare: 0.26, repMult: 1.08, combatMult: 1.05, pushRange: 0.44 },
+    paranoid:    { id: 'paranoid',    label: 'Guarded',     soldierShare: 0.62, soldierShareMult: 1.15, explorerShare: 0.08, repMult: 1.05, combatMult: 1.28, pushRange: 0.24 },
+    hegemon:     { id: 'hegemon',     label: 'Hegemon',     soldierShare: 0.52, soldierShareMult: 1.25, explorerShare: 0.22, repMult: 1.25, combatMult: 1.32, pushRange: 0.65 },
+    desperate:   { id: 'desperate',   label: 'Desperate',   soldierShare: 0.48, soldierShareMult: 1.10, explorerShare: 0.28, repMult: 1.35, combatMult: 1.12, pushRange: 0.58 },
+    architect:   { id: 'architect',   label: 'Methodical',  soldierShare: 0.32, soldierShareMult: 0.75, explorerShare: 0.20, repMult: 0.92, combatMult: 1.22, pushRange: 0.36 }
   },
 
   rivalArchetypes: [
@@ -266,66 +487,129 @@ export const GAME = Object.freeze({
     hostile:  { label: 'Hostile',  worldSize: 1.3, rivalAggression: 1.4, richness: 0.85, stormRate: 1.5, volatility: 1.35, decayRate: 1.25, playerSpecies: 'myrmidon' }
   },
 
-  // Introspection Pool A — Accumulation (18 build-defining cards; 5 offered, pick 2)
+  // Introspection Pool A — Accumulation (32 cards: 14 Early [10 R-III + 4 Unique] / 10 Mid [4 R-II + 6 Unique] / 8 Late [8 Unique] = 56 pick-slots)
   accumulationPool: [
-    { id: 'acc_ratchet',      pool: 'accumulation', rarity: 'Rare',        unique: true,  tag: 'Collection',    cat: 'collector', title: 'Force Ratchet',          desc: 'Dense teams link vertex-to-vertex and scale superlinearly (N^1.16) instead of losing output to crowding.', tradeoff: '',                                           effect: { ratchetUnlock: true } },
-    { id: 'acc_accel_mit',    pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Replication',   cat: 'collector', title: 'Accelerated Mitosis',    desc: '+45% replication speed across all probe roles.',                                                            tradeoff: '−20% probe lifespan before senescence.',     effect: { repMult: 0.45, lifespanMult: -0.20 } },
-    { id: 'acc_deep_bore',    pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Collection',    cat: 'collector', title: 'Deep-Core Bore',         desc: '+3 harvesting slots per mineral vein and +28% extraction yield.',                                           tradeoff: '',                                           effect: { bonusSlots: 3, harvestFlat: 0.28 } },
-    { id: 'acc_twin_bud',     pool: 'accumulation', rarity: 'Rare',        unique: true,  tag: 'Replication',   cat: 'collector', title: 'Twin Budding',           desc: 'Every completed non-failure replication births two probes side by side.',                                   tradeoff: '+25% assembly channel duration.',            effect: { twinBud: true, repMult: -0.12 } },
-    { id: 'acc_thermal_sc',   pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Energy',        cat: 'architect', title: 'Thermal Superconductor', desc: 'Thermal Vents siphon 2× faster and expand Energy storage by +50.',                                          tradeoff: '',                                           effect: { ventMult: 1.0, energyCapFlat: 50 } },
-    { id: 'acc_nocturnal',    pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Energy',        cat: 'logistic',  title: 'Nocturnal Capacitors',   desc: 'Recession terminator no longer reduces solar intake; −28% per-probe Energy upkeep.',                        tradeoff: '',                                           effect: { nightImmune: true, energyDrainCut: 0.28 } },
-    { id: 'acc_long_sonar',   pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Expansion',     cat: 'explorer',  title: 'Long-Range Sweep',       desc: '+50% live sensor radius and +25% Explorer flight and ground speed.',                                        tradeoff: '',                                           effect: { sensorBonus: 0.50, speedBonus: 0.25 } },
-    { id: 'acc_troph',        pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Consolidation', cat: 'logistic',  title: 'Trophallaxis Chain',     desc: '+35% cargo capacity, +28% haul delivery yield, and +25% Archival XP relay.',                                tradeoff: '',                                           effect: { haulMult: 0.28, haulCapFlat: 0.35, xpRelayMult: 0.25 } },
-    { id: 'acc_storm_hull',   pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Endurance',     cat: 'explorer',  title: 'Storm-Hardened Hulls',   desc: '+35% probe lifespan; immune to local dust slowdowns; Solar Storms grant +40% speed.',                       tradeoff: '',                                           effect: { stormImmune: true, lifespanMult: 0.35 } },
-    { id: 'acc_bevel',        pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Aggression',    cat: 'soldier',   title: 'Bevel Phalanx',          desc: '+38% Soldier melee combat power and +25% pressure toward rival Core collapse.',                             tradeoff: '',                                           effect: { soldierCombatMult: 0.38, surrenderBonus: 0.25 } },
-    { id: 'acc_choke_wall',   pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Aggression',    cat: 'soldier',   title: 'Pass Bulwark',           desc: 'Soldiers fighting inside mountain passes and coastal choke points deal +45% damage and take −35% damage.',  tradeoff: '',                                           effect: { chokeBonus: 0.45, combatMult: 0.15 } },
-    { id: 'acc_cannibal',     pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Salvage',       cat: 'soldier',   title: 'Husk Reclamation',       desc: 'Recycling fallen enemy wrecks returns +75% alloys and births a MK-II Soldier at the dropoff.',              tradeoff: '−10% haul speed while carrying salvage.',    effect: { salvageBonus: 0.75, wreckSpawnsSoldier: true, salvageHaulSlow: 0.10 } },
-    { id: 'acc_over_metab',   pool: 'accumulation', rarity: 'Volatile',    unique: false, tag: 'High risk',     cat: 'collector', title: 'Overclocked Metabolism', desc: '+45% global swarm movement speed and +45% extraction yield.',                                               tradeoff: '+35% per-probe Energy drain.',               effect: { speedBonus: 0.45, harvestFlat: 0.45, energyDrainCut: -0.35 } },
-    { id: 'acc_orbital',      pool: 'accumulation', rarity: 'Rare',        unique: false, tag: 'Orbital',       cat: 'architect', title: 'Low-Orbit Tether',       desc: '+55% low- and near-orbit mining yield and +20 Energy capacity.',                                            tradeoff: '',                                           effect: { orbitMult: 0.55, energyCapFlat: 20 } },
-    { id: 'acc_bridge_span',  pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Expansion',     cat: 'architect', title: 'Living Bridge Span',     desc: 'Architects and linked chains ford wider brine straits and construct Field Caches 40% faster.',              tradeoff: '',                                           effect: { bridgeSpan: true, speedBonus: 0.12 } },
-    { id: 'acc_thermal_ball', pool: 'accumulation', rarity: 'Rare',        unique: true,  tag: 'Aggression',    cat: 'soldier',   title: 'Thermal Sink Ball',      desc: 'Swarming Aberrations and high-tier enemy units triggers collective thermal-ball bonus (+60% vs elites).',   tradeoff: '',                                           effect: { thermalBall: true, combatMult: 0.22 } },
-    { id: 'acc_sky_doctrine', pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Expansion',     cat: 'explorer',  title: 'High-Altitude Wing',     desc: 'Doubles Sky-Scout emergence rate and extends aerial vision persistence by +50%.',                           tradeoff: '',                                           effect: { skyScoutBoost: true, sensorBonus: 0.25 } },
-    { id: 'acc_quarantine',   pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Consolidation', cat: 'logistic',  title: 'Quarantine Smelter',     desc: 'Field Caches passively refine hauled mass into +18% bonus Uncommon and Rare alloys.',                       tradeoff: '',                                           effect: { quarantineSmelt: true, haulMult: 0.18 } }
+    // Early Era — 10 Rankable (maxRank: 3)
+    { id: 'acc_accel_mit',      pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Replication',   cat: 'collector', title: 'Accelerated Mitosis',     desc: '+16% replication speed across all probe roles.',                                                           tradeoff: '−8% probe lifespan before senescence.',     effect: { repMult: 0.16, lifespanMult: -0.08 } },
+    { id: 'acc_deep_bore',      pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Collection',    cat: 'collector', title: 'Deep-Core Bore',          desc: '+2 harvesting slots per mineral vein and +14% extraction yield.',                                          tradeoff: '',                                          effect: { bonusSlots: 2, harvestFlat: 0.14 } },
+    { id: 'acc_thermal_sc',     pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Energy',        cat: 'architect', title: 'Thermal Superconductor',  desc: 'Thermal Vents siphon +35% faster and expand Energy storage by +25.',                                       tradeoff: '',                                          effect: { ventMult: 0.35, energyCapFlat: 25 } },
+    { id: 'acc_long_sonar',     pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Expansion',     cat: 'explorer',  title: 'Long-Range Sweep',        desc: '+18% live sensor radius and +12% Explorer flight and ground speed.',                                       tradeoff: '',                                          effect: { sensorBonus: 0.18, speedBonus: 0.12 } },
+    { id: 'acc_troph',          pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Consolidation', cat: 'logistic',  title: 'Trophallaxis Chain',      desc: '+18% cargo capacity, +14% haul delivery yield, and +14% Archival XP relay.',                               tradeoff: '',                                          effect: { haulMult: 0.14, haulCapFlat: 0.18, xpRelayMult: 0.14 } },
+    { id: 'acc_bevel',          pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Aggression',    cat: 'soldier',   title: 'Bevel Phalanx',           desc: '+16% Soldier melee combat power and +12% pressure toward rival Core collapse.',                            tradeoff: '',                                          effect: { soldierCombatMult: 0.16, surrenderBonus: 0.12 } },
+    { id: 'acc_basalt_tread',   pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Expansion',     cat: 'explorer',  title: 'Basalt Treads',           desc: '+14% swarm movement speed and +10% probe lifespan across rough terrain.',                                  tradeoff: '',                                          effect: { speedBonus: 0.14, lifespanMult: 0.10 } },
+    { id: 'acc_vein_siphon',    pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Collection',    cat: 'collector', title: 'Vein Micro-Siphon',       desc: '+16% mineral extraction yield and +12% cargo hold capacity.',                                              tradeoff: '',                                          effect: { harvestFlat: 0.16, haulCapFlat: 0.12 } },
+    { id: 'acc_capacitor_web',  pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Energy',        cat: 'logistic',  title: 'Capacitor Web',           desc: '−10% per-probe Energy upkeep and +20 Energy grid storage.',                                                tradeoff: '',                                          effect: { energyDrainCut: 0.10, energyCapFlat: 20 } },
+    { id: 'acc_flank_drill',    pool: 'accumulation', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Aggression',    cat: 'soldier',   title: 'Flank Skirmish Drill',    desc: '+14% global combat power and +8% swarm movement speed.',                                                   tradeoff: '',                                          effect: { combatMult: 0.14, speedBonus: 0.08 } },
+    // Early Era — 4 Unique (maxRank: 1)
+    { id: 'acc_ratchet',        pool: 'accumulation', era: 'early', maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Collection',    cat: 'collector', title: 'Force Ratchet',           desc: 'Dense teams link vertex-to-vertex and scale superlinearly (N^1.16) instead of losing output to crowding.', tradeoff: '',                                          effect: { ratchetUnlock: true } },
+    { id: 'acc_nocturnal',      pool: 'accumulation', era: 'early', maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Energy',        cat: 'logistic',  title: 'Nocturnal Capacitors',    desc: 'Recession terminator no longer reduces solar intake; −16% per-probe Energy upkeep.',                       tradeoff: '',                                          effect: { nightImmune: true, energyDrainCut: 0.16 } },
+    { id: 'acc_storm_hull',     pool: 'accumulation', era: 'early', maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Endurance',     cat: 'explorer',  title: 'Storm-Hardened Hulls',    desc: '+22% probe lifespan; immune to local dust slowdowns; Solar Storms grant +40% speed.',                      tradeoff: '',                                          effect: { stormImmune: true, lifespanMult: 0.22 } },
+    { id: 'acc_bridge_span',    pool: 'accumulation', era: 'early', maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Expansion',     cat: 'architect', title: 'Living Bridge Span',      desc: 'Architects and linked chains ford wider brine straits and construct Field Caches 40% faster.',             tradeoff: '',                                          effect: { bridgeSpan: true, speedBonus: 0.10 } },
+    // Mid Era — 4 Rankable (maxRank: 2)
+    { id: 'acc_over_metab',     pool: 'accumulation', era: 'mid',   maxRank: 2, unique: false, rarity: 'Volatile',    tag: 'High risk',     cat: 'collector', title: 'Overclocked Metabolism',  desc: '+24% global swarm movement speed and +24% extraction yield.',                                              tradeoff: '+18% per-probe Energy drain.',              effect: { speedBonus: 0.24, harvestFlat: 0.24, energyDrainCut: -0.18 } },
+    { id: 'acc_orbital',        pool: 'accumulation', era: 'mid',   maxRank: 2, unique: false, rarity: 'Rare',        tag: 'Orbital',       cat: 'architect', title: 'Low-Orbit Tether',        desc: '+35% low- and near-orbit mining yield and +20 Energy capacity.',                                           tradeoff: '',                                          effect: { orbitMult: 0.35, energyCapFlat: 20 } },
+    { id: 'acc_geothermal_tap', pool: 'accumulation', era: 'mid',   maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Energy',        cat: 'architect', title: 'Geothermal Manifold',     desc: '+55% Thermal Vent siphon rate and −12% per-probe Energy upkeep.',                                          tradeoff: '',                                          effect: { ventMult: 0.55, energyDrainCut: 0.12 } },
+    { id: 'acc_heavy_convoy',   pool: 'accumulation', era: 'mid',   maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Consolidation', cat: 'logistic',  title: 'Heavy Convoy Array',      desc: '+24% haul delivery yield and +28% cargo hold capacity.',                                                   tradeoff: '',                                          effect: { haulMult: 0.24, haulCapFlat: 0.28 } },
+    // Mid Era — 6 Unique (maxRank: 1)
+    { id: 'acc_twin_bud',       pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Replication',   cat: 'collector', title: 'Twin Budding',            desc: 'Every 3rd completed non-failure replication births a twin probe at 1.6× total mass.',                      tradeoff: '−8% base replication speed.',               effect: { twinBud: true, repMult: -0.08 } },
+    { id: 'acc_choke_wall',     pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Aggression',    cat: 'soldier',   title: 'Pass Bulwark',            desc: 'Soldiers fighting inside mountain passes and coastal choke points deal +40% damage and take −35% damage.', tradeoff: '',                                          effect: { chokeBonus: 0.40, combatMult: 0.14 } },
+    { id: 'acc_cannibal',       pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Salvage',       cat: 'soldier',   title: 'Husk Reclamation',        desc: 'Every 6 salvaged enemy wrecks are consumed to birth a MK-I Soldier at the dropoff.',                         tradeoff: '−10% haul speed while carrying salvage.',   effect: { wreckSpawnsSoldier: true, salvageHaulSlow: 0.10 } },
+    { id: 'acc_thermal_ball',   pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Aggression',    cat: 'soldier',   title: 'Thermal Sink Ball',       desc: 'Swarming Aberrations and high-tier enemy units triggers collective thermal-ball bonus (+60% vs elites).',  tradeoff: '',                                          effect: { thermalBall: true, combatMult: 0.20 } },
+    { id: 'acc_sky_doctrine',   pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Expansion',     cat: 'explorer',  title: 'High-Altitude Wing',      desc: 'Doubles Sky-Scout emergence rate and extends aerial sensor reach by +22%.',                                tradeoff: '',                                          effect: { skyScoutBoost: true, sensorBonus: 0.22 } },
+    { id: 'acc_quarantine',     pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Consolidation', cat: 'logistic',  title: 'Quarantine Smelter',      desc: 'Field Caches passively refine hauled mass into +18% bonus Uncommon and Rare alloys.',                      tradeoff: '',                                          effect: { quarantineSmelt: true, haulMult: 0.18 } },
+    // Late Era — 8 Unique Capstones (maxRank: 1)
+    { id: 'acc_ratchet_lattice',   pool: 'accumulation', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Collection',    cat: 'collector', title: 'Ratchet Lattice',         desc: 'Upgrades Force Ratchet scaling exponent from N^1.16 to N^1.22 across linked chains.',                      tradeoff: '',                                          effect: { ratchetUnlock: true, ratchetBonus: 0.06 } },
+    { id: 'acc_mantle_bore',       pool: 'accumulation', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Collection',    cat: 'collector', title: 'Mantle Tap Extractor',    desc: '+38% extraction yield and +3 harvesting slots per mineral vein.',                                          tradeoff: '',                                          effect: { harvestFlat: 0.38, bonusSlots: 3 } },
+    { id: 'acc_hyper_mitosis',     pool: 'accumulation', era: 'late', maxRank: 1, unique: true, rarity: 'Volatile',    tag: 'Replication',   cat: 'collector', title: 'Hyper-Mitosis Cascade',   desc: '+38% replication speed across all castes.',                                                                tradeoff: '+15% per-probe Energy upkeep.',             effect: { repMult: 0.38, energyDrainCut: -0.15 } },
+    { id: 'acc_apex_phalanx',      pool: 'accumulation', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Aggression',    cat: 'soldier',   title: 'Apex Siege Phalanx',      desc: '+40% Soldier combat power and +30% pressure toward rival Core collapse.',                                  tradeoff: '',                                          effect: { soldierCombatMult: 0.40, surrenderBonus: 0.30 } },
+    { id: 'acc_orbital_foundry',   pool: 'accumulation', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Orbital',       cat: 'architect', title: 'Orbital Mass Foundry',    desc: '+70% orbital mining yield and +45 Energy grid storage.',                                                   tradeoff: '',                                          effect: { orbitMult: 0.70, energyCapFlat: 45 } },
+    { id: 'acc_solar_collector',   pool: 'accumulation', era: 'late', maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Energy',        cat: 'logistic',  title: 'Terminator Solar Sails',  desc: 'Night immunity, −22% Energy upkeep, and +18% global swarm speed.',                                         tradeoff: '',                                          effect: { nightImmune: true, energyDrainCut: 0.22, speedBonus: 0.18 } },
+    { id: 'acc_arterial_overdrive',pool: 'accumulation', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Consolidation', cat: 'logistic',  title: 'Arterial Flow Overdrive', desc: '+35% haul delivery yield and +22% swarm movement speed.',                                                  tradeoff: '',                                          effect: { haulMult: 0.35, speedBonus: 0.22 } },
+    { id: 'acc_nevenite_reclaimer',pool: 'accumulation', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Salvage',       cat: 'soldier',   title: 'Nevenite Alloy Reclaimer',desc: '+65% salvage alloy yield and +24% global combat power.',                                                   tradeoff: '',                                          effect: { salvageBonus: 0.65, combatMult: 0.24 } }
   ],
 
-  // Introspection Pool B — Memory & Hivemind (16 cards; 5 offered, pick 2)
+  // Introspection Pool B — Memory & Hivemind (32 cards: 14 Early [10 R-III + 4 Unique] / 10 Mid [4 R-II + 6 Unique] / 8 Late [8 Unique] = 56 pick-slots)
   hivemindPool: [
-    { id: 'hiv_compress',     pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Capacity',      cat: 'director',  title: 'Deep Lattice',           desc: '+55 Memory capacity and −20% volatile blueprint decay between windows.',                                    tradeoff: '',                                           effect: { capacityFlat: 55, decayCut: 0.20 } },
-    { id: 'hiv_bivouac',      pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Relay',         cat: 'architect', title: 'Relay Conduit Grid',     desc: 'Deploys a Forward Relay near your frontier (+32 Memory capacity, live vision anchor, +1.25 E/s).',          tradeoff: '',                                           effect: { addBivouac: 1, capacityFlat: 20 } },
-    { id: 'hiv_fidelity',     pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Fidelity',      cat: 'director',  title: 'Parity Check',           desc: '+24% Replication Fidelity across all tiers and +15% replication speed.',                                    tradeoff: '−10% spontaneous Improvisation rate.',       effect: { fidelityFlat: 0.24, repMult: 0.15, revBonus: -0.10 } },
-    { id: 'hiv_trial_loop',   pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Learning',      cat: 'explorer',  title: 'Adaptive Trial Loop',    desc: '+35% Archival and Field XP gain; experimental blueprints diagnose 45% faster.',                             tradeoff: '',                                           effect: { xpGainMult: 0.35, diagSpeed: 0.45 } },
-    { id: 'hiv_director',     pool: 'hivemind', rarity: 'Specialized', unique: false, tag: 'Command',       cat: 'director',  title: 'Director Mandate',       desc: 'Deploys 2 MK-II Director probes at the Core and widens command stabilization fields by +30%.',              tradeoff: '',                                           effect: { spawnDirectors: 2, directorRadius: 0.30 } },
-    { id: 'hiv_mastery',      pool: 'hivemind', rarity: 'Specialized', unique: false, tag: 'Mastery',       cat: 'director',  title: 'Directive Mastery',      desc: '+65% Mastery XP toward all five Awakening Directives (accelerated Rank I → V scaling).',                    tradeoff: '',                                           effect: { masteryXpMult: 0.65 } },
-    { id: 'hiv_attention',    pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Delegation',    cat: 'director',  title: 'Wider Attention',        desc: 'Priority Ping cooldown −30% and Delegation focus drifts back 35% slower.',                                  tradeoff: '',                                           effect: { driftCut: 0.35, pingCdCut: 0.30 } },
-    { id: 'hiv_anchor',       pool: 'hivemind', rarity: 'Rare',        unique: true,  tag: 'Stability',     cat: 'architect', title: 'Fidelity Anchor',        desc: '+30% probe lifespan; failed MK-IV, MK-V, or Director replications no longer destroy the parent.',           tradeoff: '',                                           effect: { fidelityAnchor: true, fidelityFlat: 0.10, lifespanMult: 0.30 } },
-    { id: 'hiv_vol_over',     pool: 'hivemind', rarity: 'Volatile',    unique: false, tag: 'High risk',     cat: 'explorer',  title: 'Volatile Overdrive',     desc: '+85% Revelation odds whenever the volatile buffer holds an unarchived discovery.',                          tradeoff: '+20% volatile buffer decay at Recession.',   effect: { volatileRevBonus: 0.85, decayCut: -0.20 } },
-    { id: 'hiv_fracture',     pool: 'hivemind', rarity: 'Aberrant',    unique: true,  tag: 'Aberrant',      cat: 'soldier',   title: 'Fracture Channeling',    desc: '+50% combat power and +35% Revelation odds; fractured Aberrations attack rivals instead of friendlies.',    tradeoff: '+15% base Aberration fracture rate.',        effect: { combatMult: 0.50, revBonus: 0.35, aberrRisk: 0.15, tameAberrations: true } },
-    { id: 'hiv_apex_matrix',  pool: 'hivemind', rarity: 'Rare',        unique: true,  tag: 'Fidelity',      cat: 'director',  title: 'Apex Stabilization',     desc: 'Cuts MK-IV/MK-V replication complexity penalty in half and grants +25 Memory capacity.',                    tradeoff: '',                                           effect: { fidelityFlat: 0.28, capacityFlat: 25 } },
-    { id: 'hiv_quorum_sync',  pool: 'hivemind', rarity: 'Specialized', unique: false, tag: 'Command',       cat: 'explorer',  title: 'Quorum Pulse Relay',     desc: 'Explorer Quorum waves recruit twice as many probes and grant +25% Field XP.',                               tradeoff: '',                                           effect: { xpGainMult: 0.25, speedBonus: 0.14, quorumCapMult: 2 } },
-    { id: 'hiv_assim_buf',    pool: 'hivemind', rarity: 'Specialized', unique: true,  tag: 'Diplomacy',     cat: 'director',  title: 'Assimilation Buffer',    desc: 'Halves Assimilation Integration Shock duration and increases rival surrender pressure by +35%.',            tradeoff: '',                                           effect: { surrenderBonus: 0.35, capacityFlat: 30, shockCut: 0.5 } },
-    { id: 'hiv_blackbox_net', pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Learning',      cat: 'logistic',  title: 'Black-Box Recovery',     desc: 'Black-Box Signals persist 2× longer and grant +45% Archival XP when salvaged.',                             tradeoff: '',                                           effect: { xpRelayMult: 0.45, decayCut: 0.12, blackBoxLifeMult: 2 } },
-    { id: 'hiv_vortex_lure',  pool: 'hivemind', rarity: 'Rare',        unique: true,  tag: 'Improvisation', cat: 'director',  title: 'Vortex Lure Protocol',   desc: 'Unlocks counter-spiral harmonics: reduces friendly drift and slows nearby rival raiding columns by 25%.',   tradeoff: '',                                           effect: { vortexLure: true, driftCut: 0.20 } },
-    { id: 'hiv_deep_archive', pool: 'hivemind', rarity: 'Rare',        unique: false, tag: 'Capacity',      cat: 'director',  title: 'Monolith Vaulting',      desc: '+90 Memory capacity and +15% Archival XP from all consolidations.',                                         tradeoff: '−8% replication speed during compression.',  effect: { capacityFlat: 90, xpRelayMult: 0.15, repMult: -0.08 } }
+    // Early Era — 10 Rankable (maxRank: 3)
+    { id: 'hiv_compress',       pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Capacity',      cat: 'director',  title: 'Deep Lattice',           desc: '+24 Memory capacity and −10% volatile blueprint decay between windows.',                                   tradeoff: '',                                          effect: { capacityFlat: 24, decayCut: 0.10 } },
+    { id: 'hiv_bivouac',        pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Relay',         cat: 'architect', title: 'Relay Conduit Grid',     desc: 'Deploys a Forward Relay near your frontier (+12 Memory capacity, live vision anchor, +1.25 E/s).',         tradeoff: '',                                          effect: { addBivouac: 1, capacityFlat: 12 } },
+    { id: 'hiv_fidelity',       pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Fidelity',      cat: 'director',  title: 'Parity Check',           desc: '+12% Replication Fidelity across all tiers and +8% replication speed.',                                    tradeoff: '−5% spontaneous Improvisation rate.',       effect: { fidelityFlat: 0.12, repMult: 0.08, revBonus: -0.05 } },
+    { id: 'hiv_trial_loop',     pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Learning',      cat: 'explorer',  title: 'Adaptive Trial Loop',    desc: '+16% Archival and Field XP gain; experimental blueprints diagnose +24% faster.',                           tradeoff: '',                                          effect: { xpGainMult: 0.16, diagSpeed: 0.24 } },
+    { id: 'hiv_attention',      pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Delegation',    cat: 'director',  title: 'Wider Attention',        desc: 'Priority Ping cooldown −30% and Delegation focus drifts back 16% slower.',                                 tradeoff: '',                                          effect: { driftCut: 0.16, pingCdCut: 0.30 } },
+    { id: 'hiv_blackbox_net',   pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Learning',      cat: 'logistic',  title: 'Black-Box Recovery',     desc: 'Black-Box Signals persist 2× longer and grant +18% Archival XP when salvaged.',                            tradeoff: '',                                          effect: { xpRelayMult: 0.18, decayCut: 0.08, blackBoxLifeMult: 2 } },
+    { id: 'hiv_synapse_trim',   pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Fidelity',      cat: 'director',  title: 'Synaptic Pruning',       desc: '+10% Replication Fidelity and −12% Delegation drift rate.',                                                tradeoff: '',                                          effect: { fidelityFlat: 0.10, driftCut: 0.12 } },
+    { id: 'hiv_archive_index',  pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Capacity',      cat: 'director',  title: 'Archive Indexing',       desc: '+18 Memory capacity and +12% Archival and Field XP gain.',                                                 tradeoff: '',                                          effect: { capacityFlat: 18, xpGainMult: 0.12 } },
+    { id: 'hiv_field_telemetry',pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Expansion',     cat: 'explorer',  title: 'Field Telemetry Bus',    desc: '+15% live sensor reach and +14% Archival XP relay from deliveries.',                                       tradeoff: '',                                          effect: { sensorBonus: 0.15, xpRelayMult: 0.14 } },
+    { id: 'hiv_doctrine_drill', pool: 'hivemind', era: 'early', maxRank: 3, unique: false, rarity: 'Core',        tag: 'Mastery',       cat: 'director',  title: 'Doctrine Calibration',   desc: '+25% Directive Mastery XP and +18% trial diagnosis speed.',                                                tradeoff: '',                                          effect: { masteryXpMult: 0.25, diagSpeed: 0.18 } },
+    // Early Era — 4 Unique (maxRank: 1)
+    { id: 'hiv_anchor',         pool: 'hivemind', era: 'early', maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Stability',     cat: 'architect', title: 'Fidelity Anchor',        desc: '+18% probe lifespan; failed MK-IV, MK-V, or Director replications no longer destroy the parent.',          tradeoff: '',                                          effect: { fidelityAnchor: true, fidelityFlat: 0.08, lifespanMult: 0.18 } },
+    { id: 'hiv_vortex_lure',    pool: 'hivemind', era: 'early', maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Improvisation', cat: 'director',  title: 'Vortex Lure Protocol',   desc: 'Unlocks counter-spiral harmonics: reduces friendly drift and slows nearby rival raiding columns by 25%.',  tradeoff: '',                                          effect: { vortexLure: true, driftCut: 0.16 } },
+    { id: 'hiv_beacon_sync',    pool: 'hivemind', era: 'early', maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Delegation',    cat: 'explorer',  title: 'Relay Clock Sync',       desc: '−22% Priority Ping cooldown and +18% live sensor reach.',                                                  tradeoff: '',                                          effect: { pingCdCut: 0.22, sensorBonus: 0.18 } },
+    { id: 'hiv_memory_spool',   pool: 'hivemind', era: 'early', maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Capacity',      cat: 'director',  title: 'Cold Memory Spool',      desc: '+22 Memory capacity and −22% volatile blueprint decay between windows.',                                   tradeoff: '',                                          effect: { capacityFlat: 22, decayCut: 0.22 } },
+    // Mid Era — 4 Rankable (maxRank: 2)
+    { id: 'hiv_director',       pool: 'hivemind', era: 'mid',   maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Command',       cat: 'director',  title: 'Director Mandate',       desc: 'Deploys 2 MK-II Director probes at the Core and widens command stabilization fields by +22%.',             tradeoff: '',                                          effect: { spawnDirectors: 2, directorRadius: 0.22 } },
+    { id: 'hiv_mastery',        pool: 'hivemind', era: 'mid',   maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Mastery',       cat: 'director',  title: 'Directive Mastery',      desc: '+45% Mastery XP toward all five Awakening Directives (accelerated Rank I → V scaling).',                   tradeoff: '',                                          effect: { masteryXpMult: 0.45 } },
+    { id: 'hiv_vol_over',       pool: 'hivemind', era: 'mid',   maxRank: 2, unique: false, rarity: 'Volatile',    tag: 'High risk',     cat: 'explorer',  title: 'Volatile Overdrive',     desc: '+50% Revelation odds whenever the volatile buffer holds an unarchived discovery.',                         tradeoff: '+12% volatile buffer decay at Recession.',  effect: { volatileRevBonus: 0.50, decayCut: -0.12 } },
+    { id: 'hiv_quorum_sync',    pool: 'hivemind', era: 'mid',   maxRank: 2, unique: false, rarity: 'Specialized', tag: 'Command',       cat: 'explorer',  title: 'Quorum Pulse Relay',     desc: 'Explorer Quorum waves recruit +50% more probes and grant +22% XP gain and +12% speed.',                    tradeoff: '',                                          effect: { xpGainMult: 0.22, speedBonus: 0.12, quorumCapMult: 1.5 } },
+    // Mid Era — 6 Unique (maxRank: 1)
+    { id: 'hiv_fracture',       pool: 'hivemind', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Aberrant',    tag: 'Aberrant',      cat: 'soldier',   title: 'Fracture Channeling',    desc: '+30% combat power and +28% Revelation odds; fractured Aberrations attack rivals instead of friendlies.',   tradeoff: '+12% base Aberration fracture rate.',       effect: { combatMult: 0.30, revBonus: 0.28, aberrRisk: 0.12, tameAberrations: true } },
+    { id: 'hiv_apex_matrix',    pool: 'hivemind', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Fidelity',      cat: 'director',  title: 'Apex Stabilization',     desc: '+20% Replication Fidelity and +24 Memory capacity for high-tier probe matrices.',                          tradeoff: '',                                          effect: { fidelityFlat: 0.20, capacityFlat: 24 } },
+    { id: 'hiv_assim_buf',      pool: 'hivemind', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Diplomacy',     cat: 'director',  title: 'Assimilation Buffer',    desc: 'Cuts Assimilation Integration Shock by 45%, adds +26 Memory capacity, and +28% surrender pressure.',       tradeoff: '',                                          effect: { surrenderBonus: 0.28, capacityFlat: 26, shockCut: 0.45 } },
+    { id: 'hiv_deep_archive',   pool: 'hivemind', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Capacity',      cat: 'director',  title: 'Monolith Vaulting',      desc: '+52 Memory capacity and +18% Archival XP from all consolidations.',                                        tradeoff: '−6% replication speed during compression.', effect: { capacityFlat: 52, xpRelayMult: 0.18, repMult: -0.06 } },
+    { id: 'hiv_neural_sieve',   pool: 'hivemind', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Improvisation', cat: 'explorer',  title: 'Neural Anomaly Sieve',   desc: '+30% Insight and Revelation odds and +35% trial diagnosis speed.',                                         tradeoff: '',                                          effect: { revBonus: 0.30, diagSpeed: 0.35 } },
+    { id: 'hiv_command_bus',    pool: 'hivemind', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Command',       cat: 'director',  title: 'Distributed Command Bus',desc: '+28% Director command aura radius and −24% Delegation drift.',                                             tradeoff: '',                                          effect: { directorRadius: 0.28, driftCut: 0.24 } },
+    // Late Era — 8 Unique Capstones (maxRank: 1)
+    { id: 'hiv_omni_lattice',     pool: 'hivemind', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Capacity',      cat: 'director',  title: 'Omni-Lattice Vault',     desc: '+68 Memory capacity and +18% Replication Fidelity across all castes.',                                     tradeoff: '',                                          effect: { capacityFlat: 68, fidelityFlat: 0.18 } },
+    { id: 'hiv_singularity_mind', pool: 'hivemind', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Learning',      cat: 'director',  title: 'Recursive Cortex',       desc: '+38% global XP gain and +35% Revelation discovery odds.',                                                  tradeoff: '',                                          effect: { xpGainMult: 0.38, revBonus: 0.35 } },
+    { id: 'hiv_perfect_parity',   pool: 'hivemind', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Fidelity',      cat: 'director',  title: 'Absolute Parity Core',   desc: '+28% Replication Fidelity and −28% volatile buffer decay between windows.',                                tradeoff: '',                                          effect: { fidelityFlat: 0.28, decayCut: 0.28 } },
+    { id: 'hiv_hegemon_will',     pool: 'hivemind', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Diplomacy',     cat: 'soldier',   title: 'Hegemonic Overmind',     desc: '+45% rival surrender pressure and +25% global combat power.',                                              tradeoff: '',                                          effect: { surrenderBonus: 0.45, combatMult: 0.25 } },
+    { id: 'hiv_grand_directorate',pool: 'hivemind', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Command',       cat: 'director',  title: 'Grand Directorate',      desc: 'Deploys 3 MK-II Directors, +35% Director aura radius, and +30 Memory capacity.',                           tradeoff: '',                                          effect: { spawnDirectors: 3, directorRadius: 0.35, capacityFlat: 30 } },
+    { id: 'hiv_zero_drift',       pool: 'hivemind', era: 'late', maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Delegation',    cat: 'director',  title: 'Phase-Locked Consensus', desc: '−35% Delegation drift and −30% Priority Ping cooldown.',                                                   tradeoff: '',                                          effect: { driftCut: 0.35, pingCdCut: 0.30 } },
+    { id: 'hiv_aberrant_symphony',pool: 'hivemind', era: 'late', maxRank: 1, unique: true, rarity: 'Aberrant',    tag: 'Aberrant',      cat: 'explorer',  title: 'Aberrant Symphony',      desc: '+55% Revelation odds and +65% Volatile Overdrive bonus.',                                                  tradeoff: '+15% base Aberration fracture rate.',       effect: { revBonus: 0.55, volatileRevBonus: 0.65, aberrRisk: 0.15 } },
+    { id: 'hiv_eternal_archive',  pool: 'hivemind', era: 'late', maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Capacity',      cat: 'director',  title: 'Eternal Archive Matrix', desc: '+60 Memory capacity, −35% volatile decay, and +30% Archival XP relay.',                                    tradeoff: '',                                          effect: { capacityFlat: 60, decayCut: 0.35, xpRelayMult: 0.30 } }
   ],
 
-  // Introspection Pool C — Typed Blueprints (16 schemas; 5 offered with up to 2 live Volatile discoveries, pick 2)
+  // Introspection Pool C — Blueprints (32 cards: 16 Core BPs [5 Early 16-22 / 5 Mid 26-34 / 6 Late 40-55] + 16 Passive Schemas [9 Early / 5 Mid / 2 Late, 0 Mem])
+  // Rank matrix matches 14 Early (10 R-III + 4 Unique) / 10 Mid (4 R-II + 6 Unique) / 8 Late (8 Unique) = 56 pick-slots
   blueprintPool: [
-    { id: 'bp_chassis_ion',   pool: 'blueprint', rarity: 'Core',        unique: false, bpType: 'Chassis',   cost: 18, efficiency: 1.24, title: 'Ion-Glide Chassis',     desc: '18 Memory · +35% swarm movement speed across basalt plains and passes.',                           tradeoff: '+15% per-probe Energy upkeep.',   effect: { speedBonus: 0.35, energyDrainCut: -0.15 } },
-    { id: 'bp_chassis_aegis', pool: 'blueprint', rarity: 'Specialized', unique: false, bpType: 'Chassis',   cost: 22, efficiency: 1.22, title: 'Aegis Bevel Chassis',   desc: '22 Memory · +45% probe lifespan, +28% combat power, and +10% Fidelity.',                           tradeoff: '',                                effect: { combatMult: 0.28, fidelityFlat: 0.10, lifespanMult: 0.45 } },
-    { id: 'bp_chassis_heavy', pool: 'blueprint', rarity: 'Core',        unique: false, bpType: 'Chassis',   cost: 20, efficiency: 1.25, title: 'Bulk Hauler Frame',     desc: '20 Memory · +50% cargo hold capacity and +22% Consolidation yield.',                               tradeoff: '−8% base movement speed.',        effect: { haulCapFlat: 0.50, haulMult: 0.22, speedBonus: -0.08 } },
-    { id: 'bp_chassis_micro', pool: 'blueprint', rarity: 'Specialized', unique: false, bpType: 'Chassis',   cost: 16, efficiency: 1.20, title: 'Micro-Frame Monolith',  desc: '16 Memory · −25% Energy upkeep per probe and +22% replication speed.',                             tradeoff: '−10% combat armor.',              effect: { energyDrainCut: 0.25, repMult: 0.22, combatMult: -0.10 } },
-    { id: 'bp_proto_scav',    pool: 'blueprint', rarity: 'Core',        unique: false, bpType: 'Protocol',  cost: 16, efficiency: 1.18, title: 'Scavenger Protocol',    desc: '16 Memory · Probes prioritize fallen wrecks for +55% recycled Uncommon and Rare alloys.',          tradeoff: '',                                effect: { salvageBonus: 0.55 } },
-    { id: 'bp_proto_vent',    pool: 'blueprint', rarity: 'Specialized', unique: true,  bpType: 'Protocol',  cost: 18, efficiency: 1.22, title: 'Thermal Conduit',       desc: '18 Memory · Any probe siphoning a Thermal Vent permanently activates its passive energy relay.',   tradeoff: '',                                effect: { autoVentRelay: true, energyCapFlat: 30 } },
-    { id: 'bp_proto_spread',  pool: 'blueprint', rarity: 'Core',        unique: false, bpType: 'Protocol',  cost: 15, efficiency: 1.20, title: 'Aerial Sweep Frame',    desc: '15 Memory · +2 harvest slots per mineral deposit and +35% aerial & ground sensor reach.',          tradeoff: '',                                effect: { bonusSlots: 2, sensorBonus: 0.35 } },
-    { id: 'bp_proto_phalanx', pool: 'blueprint', rarity: 'Specialized', unique: false, bpType: 'Protocol',  cost: 22, efficiency: 1.26, title: 'Choke-Point Doctrine',  desc: '22 Memory · +35% Soldier combat power and faster border rally speed.',                             tradeoff: '',                                effect: { combatMult: 0.35, speedBonus: 0.14 } },
-    { id: 'bp_cog_mut',       pool: 'blueprint', rarity: 'Volatile',    unique: false, bpType: 'Cognition', cost: 24, efficiency: 1.28, title: 'Controlled Mutation',   desc: '24 Memory · +50% Insight/Revelation rate and +25% Field XP.',                                      tradeoff: '+8% Anomaly drift.',              effect: { revBonus: 0.50, xpGainMult: 0.25, aberrRisk: 0.08 } },
-    { id: 'bp_cog_blackbox',  pool: 'blueprint', rarity: 'Core',        unique: false, bpType: 'Cognition', cost: 16, efficiency: 1.18, title: 'Black-Box Telemetry',   desc: '16 Memory · +40% Archival XP from deliveries and salvage; −15% Memory decay.',                     tradeoff: '',                                effect: { xpRelayMult: 0.40, decayCut: 0.15 } },
-    { id: 'bp_cog_plastic',   pool: 'blueprint', rarity: 'Rare',        unique: true,  bpType: 'Cognition', cost: 26, efficiency: 1.30, title: 'Universal Plasticity',  desc: '26 Memory · All probe castes operate at +25% harvest, haul, and combat cross-proficiency.',        tradeoff: '',                                effect: { harvestFlat: 0.25, haulMult: 0.20, combatMult: 0.20 } },
-    { id: 'bp_cog_neural',    pool: 'blueprint', rarity: 'Rare',        unique: false, bpType: 'Cognition', cost: 28, efficiency: 1.32, title: 'Swarm Cortex Mesh',     desc: '28 Memory · +18% Replication Fidelity, +25% XP gain, and +20% Director aura radius.',              tradeoff: '',                                effect: { fidelityFlat: 0.18, xpGainMult: 0.25, directorRadius: 0.20 } },
-    { id: 'bp_struct_relay',  pool: 'blueprint', rarity: 'Core',        unique: false, bpType: 'Structure', cost: 26, efficiency: 1.26, title: 'Forward Relay Schema',  desc: '26 Memory · Deploys a Forward Relay near your frontier and adds +35 Energy storage.',              tradeoff: '',                                effect: { addBivouac: 1, energyCapFlat: 35 } },
-    { id: 'bp_struct_core',   pool: 'blueprint', rarity: 'Core',        unique: false, bpType: 'Structure', cost: 24, efficiency: 1.24, title: 'Crust Harvest Matrix',  desc: '24 Memory · +30% mineral harvest yield and +20% replication speed across the swarm.',              tradeoff: '',                                effect: { harvestFlat: 0.30, repMult: 0.20 } },
-    { id: 'bp_struct_cache',  pool: 'blueprint', rarity: 'Specialized', unique: false, bpType: 'Structure', cost: 20, efficiency: 1.24, title: 'Modular Cache Vault',   desc: '20 Memory · Deploys 2 Field Resource Caches beside outer veins and +25% haul yield.',              tradeoff: '',                                effect: { addCaches: 2, haulMult: 0.25 } },
-    { id: 'bp_struct_orbit',  pool: 'blueprint', rarity: 'Rare',        unique: false, bpType: 'Structure', cost: 30, efficiency: 1.35, title: 'Orbital Mass Driver',   desc: '30 Memory · +60% low- and near-orbit mining output and +35 Memory capacity.',                      tradeoff: '',                                effect: { orbitMult: 0.60, capacityFlat: 35 } }
+    // Early Era — 5 Core Blueprints (1 R-III + 4 Unique, cost 16-22)
+    { id: 'bp_chassis_ion',   pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'core',   bpType: 'Chassis',   cost: 18, efficiency: 1.24, rarity: 'Core',        tag: 'Chassis',       cat: 'explorer',  title: 'Ion-Glide Chassis',     desc: '18 Memory · +18% swarm movement speed across basalt plains and passes.',                           tradeoff: '+10% per-probe Energy upkeep.',   effect: { speedBonus: 0.18, energyDrainCut: -0.10 } },
+    { id: 'bp_chassis_aegis', pool: 'blueprint', era: 'early', maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Chassis',   cost: 22, efficiency: 1.22, rarity: 'Specialized', tag: 'Chassis',       cat: 'soldier',   title: 'Aegis Bevel Chassis',   desc: '22 Memory · +30% probe lifespan, +22% combat power, and +10% Fidelity.',                           tradeoff: '',                                effect: { combatMult: 0.22, fidelityFlat: 0.10, lifespanMult: 0.30 } },
+    { id: 'bp_chassis_heavy', pool: 'blueprint', era: 'early', maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Chassis',   cost: 20, efficiency: 1.25, rarity: 'Core',        tag: 'Chassis',       cat: 'logistic',  title: 'Bulk Hauler Frame',     desc: '20 Memory · +35% cargo hold capacity and +18% Consolidation yield.',                               tradeoff: '−8% base movement speed.',        effect: { haulCapFlat: 0.35, haulMult: 0.18, speedBonus: -0.08 } },
+    { id: 'bp_chassis_micro', pool: 'blueprint', era: 'early', maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Chassis',   cost: 16, efficiency: 1.20, rarity: 'Specialized', tag: 'Chassis',       cat: 'collector', title: 'Micro-Frame Monolith',  desc: '16 Memory · −16% Energy upkeep per probe and +16% replication speed.',                             tradeoff: '−8% combat armor.',               effect: { energyDrainCut: 0.16, repMult: 0.16, combatMult: -0.08 } },
+    { id: 'bp_proto_vent',    pool: 'blueprint', era: 'early', maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Protocol',  cost: 18, efficiency: 1.22, rarity: 'Specialized', tag: 'Protocol',      cat: 'architect', title: 'Thermal Conduit',       desc: '18 Memory · Any probe siphoning a Thermal Vent permanently activates its passive energy relay.',   tradeoff: '',                                effect: { autoVentRelay: true, energyCapFlat: 30 } },
+    // Early Era — 9 Passive Schemas (all 9 R-III, cost 0)
+    { id: 'bp_proto_scav',         pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Salvage',       cat: 'soldier',   title: 'Scavenger Protocol',    desc: '0 Memory (Schema) · +25% recycled Uncommon and Rare alloys from fallen wrecks.',                   tradeoff: '', effect: { salvageBonus: 0.25 } },
+    { id: 'bp_proto_spread',       pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Expansion',     cat: 'explorer',  title: 'Aerial Sweep Frame',    desc: '0 Memory (Schema) · +2 harvest slots per mineral deposit and +16% sensor reach.',                  tradeoff: '', effect: { bonusSlots: 2, sensorBonus: 0.16 } },
+    { id: 'bp_cog_blackbox',       pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Learning',      cat: 'logistic',  title: 'Black-Box Telemetry',   desc: '0 Memory (Schema) · +18% Archival XP from deliveries and salvage; −8% Memory decay.',              tradeoff: '', effect: { xpRelayMult: 0.18, decayCut: 0.08 } },
+    { id: 'bp_struct_cache',       pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Specialized', tag: 'Consolidation', cat: 'architect', title: 'Modular Cache Vault',   desc: '0 Memory (Schema) · Deploys 2 Field Resource Caches beside outer veins and +14% haul yield.',      tradeoff: '', effect: { addCaches: 2, haulMult: 0.14 } },
+    { id: 'bp_schema_alloy_sieve', pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Collection',    cat: 'collector', title: 'Alloy Sieve Schema',    desc: '0 Memory (Schema) · +14% mineral harvest yield across all veins.',                                 tradeoff: '', effect: { harvestFlat: 0.14 } },
+    { id: 'bp_schema_vector_path', pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Expansion',     cat: 'explorer',  title: 'Vector Path Schema',    desc: '0 Memory (Schema) · +12% global swarm movement speed.',                                            tradeoff: '', effect: { speedBonus: 0.12 } },
+    { id: 'bp_schema_cell_bus',    pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Energy',        cat: 'logistic',  title: 'Micro-Cell Bus Schema', desc: '0 Memory (Schema) · −10% per-probe Energy upkeep.',                                                tradeoff: '', effect: { energyDrainCut: 0.10 } },
+    { id: 'bp_schema_parity_frame',pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Fidelity',      cat: 'director',  title: 'Parity Frame Schema',   desc: '0 Memory (Schema) · +10% Replication Fidelity across all tiers.',                                  tradeoff: '', effect: { fidelityFlat: 0.10 } },
+    { id: 'bp_schema_blade_edge',  pool: 'blueprint', era: 'early', maxRank: 3, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Aggression',    cat: 'soldier',   title: 'Bevel Edge Schema',     desc: '0 Memory (Schema) · +14% global combat power.',                                                    tradeoff: '', effect: { combatMult: 0.14 } },
+    // Mid Era — 5 Core Blueprints (all 5 Unique, cost 26-34)
+    { id: 'bp_proto_phalanx', pool: 'blueprint', era: 'mid', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Protocol',  cost: 26, efficiency: 1.26, rarity: 'Specialized', tag: 'Protocol',  cat: 'soldier',   title: 'Choke-Point Doctrine',  desc: '26 Memory · +28% combat power and +14% border rally speed.',                                       tradeoff: '', effect: { combatMult: 0.28, speedBonus: 0.14 } },
+    { id: 'bp_cog_plastic',   pool: 'blueprint', era: 'mid', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Cognition', cost: 28, efficiency: 1.30, rarity: 'Rare',        tag: 'Cognition', cat: 'director',  title: 'Universal Plasticity',  desc: '28 Memory · All probe castes gain +22% harvest, +18% haul, and +18% combat cross-proficiency.',    tradeoff: '', effect: { harvestFlat: 0.22, haulMult: 0.18, combatMult: 0.18 } },
+    { id: 'bp_cog_neural',    pool: 'blueprint', era: 'mid', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Cognition', cost: 30, efficiency: 1.32, rarity: 'Rare',        tag: 'Cognition', cat: 'director',  title: 'Swarm Cortex Mesh',     desc: '30 Memory · +16% Replication Fidelity, +22% XP gain, and +20% Director aura radius.',              tradeoff: '', effect: { fidelityFlat: 0.16, xpGainMult: 0.22, directorRadius: 0.20 } },
+    { id: 'bp_struct_relay',  pool: 'blueprint', era: 'mid', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Structure', cost: 28, efficiency: 1.26, rarity: 'Core',        tag: 'Structure', cat: 'architect', title: 'Forward Relay Schema',  desc: '28 Memory · Deploys a Forward Relay near your frontier and adds +35 Energy storage.',              tradeoff: '', effect: { addBivouac: 1, energyCapFlat: 35 } },
+    { id: 'bp_struct_orbit',  pool: 'blueprint', era: 'mid', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Structure', cost: 34, efficiency: 1.35, rarity: 'Rare',        tag: 'Structure', cat: 'architect', title: 'Orbital Mass Driver',   desc: '34 Memory · +55% low- and near-orbit mining output and +30 Memory capacity.',                      tradeoff: '', effect: { orbitMult: 0.55, capacityFlat: 30 } },
+    // Mid Era — 5 Passive Schemas (4 R-II + 1 Unique, cost 0)
+    { id: 'bp_cog_mut',             pool: 'blueprint', era: 'mid', maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Volatile',    tag: 'Improvisation', cat: 'explorer',  title: 'Controlled Mutation',    desc: '0 Memory (Schema) · +28% Insight/Revelation rate and +18% XP gain.',                          tradeoff: '+6% Anomaly drift.', effect: { revBonus: 0.28, xpGainMult: 0.18, aberrRisk: 0.06 } },
+    { id: 'bp_struct_core',         pool: 'blueprint', era: 'mid', maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Core',        tag: 'Collection',    cat: 'collector', title: 'Crust Harvest Matrix',   desc: '0 Memory (Schema) · +20% mineral harvest yield and +14% replication speed.',                  tradeoff: '',                   effect: { harvestFlat: 0.20, repMult: 0.14 } },
+    { id: 'bp_schema_cargo_link',   pool: 'blueprint', era: 'mid', maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Specialized', tag: 'Consolidation', cat: 'logistic',  title: 'Cargo Link Schema',      desc: '0 Memory (Schema) · +20% haul delivery yield and +22% cargo hold capacity.',                  tradeoff: '',                   effect: { haulMult: 0.20, haulCapFlat: 0.22 } },
+    { id: 'bp_schema_radar_mesh',   pool: 'blueprint', era: 'mid', maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Specialized', tag: 'Expansion',     cat: 'explorer',  title: 'Radar Mesh Schema',      desc: '0 Memory (Schema) · +22% live sensor reach and +14% XP gain.',                                tradeoff: '',                   effect: { sensorBonus: 0.22, xpGainMult: 0.14 } },
+    { id: 'bp_schema_kinetic_brace',pool: 'blueprint', era: 'mid', maxRank: 1, unique: true,  bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Specialized', tag: 'Aggression',    cat: 'soldier',   title: 'Kinetic Brace Schema',   desc: '0 Memory (Schema) · +28% Soldier combat power and +25% pass defense bonus.',                  tradeoff: '',                   effect: { soldierCombatMult: 0.28, chokeBonus: 0.25 } },
+    // Late Era — 6 Core Blueprints (Apex Blueprints, all 6 Unique, cost 40-55)
+    { id: 'bp_apex_dreadnought',    pool: 'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Chassis',   cost: 44, efficiency: 1.42, rarity: 'Rare', tag: 'Chassis',   cat: 'soldier',   title: 'Dreadnought Carapace',  desc: '44 Memory · Apex BP: +38% Soldier combat power, +35% lifespan, and +20% surrender pressure.',  tradeoff: '', effect: { soldierCombatMult: 0.38, lifespanMult: 0.35, surrenderBonus: 0.20 } },
+    { id: 'bp_apex_replicator',     pool: 'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Chassis',   cost: 42, efficiency: 1.40, rarity: 'Rare', tag: 'Chassis',   cat: 'collector', title: 'Autocatalytic Frame',   desc: '42 Memory · Apex BP: +34% replication speed and +22% mineral harvest yield.',                  tradeoff: '', effect: { repMult: 0.34, harvestFlat: 0.22 } },
+    { id: 'bp_apex_swarm_protocol', pool: 'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Protocol',  cost: 46, efficiency: 1.44, rarity: 'Rare', tag: 'Protocol',  cat: 'explorer',  title: 'Swarm Resonance Net',   desc: '46 Memory · Apex BP: +24% speed, +30% sensor reach, and −20% Delegation drift.',               tradeoff: '', effect: { speedBonus: 0.24, sensorBonus: 0.30, driftCut: 0.20 } },
+    { id: 'bp_apex_overmind_cortex',pool: 'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Cognition', cost: 50, efficiency: 1.48, rarity: 'Rare', tag: 'Cognition', cat: 'director',  title: 'Overmind Quantum Core', desc: '50 Memory · Apex BP: +24% Replication Fidelity, +32% XP gain, and +30% Revelation odds.',      tradeoff: '', effect: { fidelityFlat: 0.24, xpGainMult: 0.32, revBonus: 0.30 } },
+    { id: 'bp_apex_matter_foundry', pool: 'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Structure', cost: 48, efficiency: 1.46, rarity: 'Rare', tag: 'Structure', cat: 'architect', title: 'Planetary Matter Forge',desc: '48 Memory · Apex BP: +36% harvest yield, +28% haul yield, and +40 Energy storage.',            tradeoff: '', effect: { harvestFlat: 0.36, haulMult: 0.28, energyCapFlat: 40 } },
+    { id: 'bp_apex_singularity_core',pool:'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'core', bpType: 'Structure', cost: 55, efficiency: 1.52, rarity: 'Rare', tag: 'Structure', cat: 'director',  title: 'Singularity Spire',     desc: '55 Memory · Apex BP: Deploys a Forward Relay, +50 Memory capacity, and +25% combat power.',    tradeoff: '', effect: { addBivouac: 1, capacityFlat: 50, combatMult: 0.25 } },
+    // Late Era — 2 Passive Schemas (both Unique, cost 0)
+    { id: 'bp_schema_omega_yield',  pool: 'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Rare', tag: 'Collection', cat: 'collector', title: 'Omega Yield Schema',    desc: '0 Memory (Schema) · +30% extraction yield and +25% haul delivery yield.',                      tradeoff: '', effect: { harvestFlat: 0.30, haulMult: 0.25 } },
+    { id: 'bp_schema_omega_sync',   pool: 'blueprint', era: 'late', maxRank: 1, unique: true, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Rare', tag: 'Fidelity',   cat: 'director',  title: 'Omega Sync Schema',     desc: '0 Memory (Schema) · +22% Replication Fidelity and +22% replication speed.',                    tradeoff: '', effect: { fidelityFlat: 0.22, repMult: 0.22 } }
   ],
 
   // Compatibility alias for existing tests

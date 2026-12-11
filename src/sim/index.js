@@ -1,0 +1,314 @@
+import { GAME } from '../catalog.js';
+import { initEngineState, stateMethods } from './state.js';
+import { gridMethods } from './grid.js';
+import { eventsMethods } from './events.js';
+import { economyMethods } from './economy.js';
+import { probesMethods } from './probes.js';
+import { swarmMethods } from './swarm.js';
+import { combatMethods } from './combat.js';
+import { convergenceMethods } from './convergence.js';
+import { saveMethods, safeLoadEngine, loadFromStorageEngine } from './save.js';
+
+export { createRng, createRngStreams } from './rng.js';
+export {
+  CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
+  OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION,
+  ROLE_COLLECTION, ROLE_EXPANSION, ROLE_AGGRESSION, ROLE_CONSOLIDATION, ROLE_IMPROVISATION,
+  ACT_IDLE, ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
+  CARGO_ENERGY, CARGO_SALVAGE
+} from './state.js';
+export { SIM_X_ASPECT, samplePlanetGeography } from './grid.js';
+export { softCap } from './economy.js';
+export { lutPow18 } from './swarm.js';
+
+export class NMBEngine {
+  constructor(seed = 20261209, config = {}) {
+    initEngineState.call(this, seed, config);
+  }
+
+  step(rawDt, dilatedScale = 0) {
+    const promptOpen = Boolean(this.miraclePrompt || this.collapsePrompt);
+    if (promptOpen && dilatedScale <= 0) return; // Headless pause during decision beats
+    const dt = Math.min(0.1, rawDt) * (promptOpen ? dilatedScale : (this.phase === 'accumulation' ? this.speedMult : 1));
+
+    this.totalTime += dt;
+    this.phaseTime += dt;
+
+    if (this.phase === 'intro') {
+      if (this.phaseTime >= GAME.pacing.introDuration) {
+        this.phase = 'contemplation';
+        this.phaseTime = 0;
+        this.logEvent('Unit #0001 awakened — Contemplation begun', this.bivouacs[0].x, this.bivouacs[0].y);
+      }
+      return;
+    }
+
+    if (this.phase === 'contemplation') {
+      if (this.phaseTime >= GAME.pacing.contemplationDuration) {
+        this.phase = 'accumulation';
+        this.phaseTime = 0;
+        this._emitAudio('awakening', this.bivouacs[0]?.x ?? 0, this.bivouacs[0]?.y ?? 0, 1.0, this.windowNum, 0);
+        this.logEvent(`Window ${this.windowNum} — Accumulation begun`, this.bivouacs[0].x, this.bivouacs[0].y);
+      }
+      return;
+    }
+
+    if (this.phase !== 'accumulation') return;
+
+    // Rolling 0.5s net/s resource flow & silent bottleneck flags (O(playerCount) via _livePlayerSlots)
+    this._internal.rateTimer += dt;
+    if (this._internal.rateTimer >= 0.5) {
+      const inv = 1 / this._internal.rateTimer;
+      for (const r of GAME.resources) {
+        const inst = (this.resources[r.id] - (this._prevRes[r.id] ?? this.resources[r.id])) * inv;
+        this.resRates[r.id] = this.resRates[r.id] * 0.55 + inst * 0.45;
+        this._prevRes[r.id] = this.resources[r.id];
+      }
+      this._internal.rateTimer = 0;
+      for (const r of GAME.resources) this.activeCollectors[r.id] = 0;
+      const lpSlots = this._livePlayerSlots;
+      const lpCnt = this._livePlayerCount;
+      for (let k = 0; k < lpCnt; k++) {
+        const p = lpSlots[k];
+        if (!this.alive[p] || this.faction[p] !== 0) continue;
+        const ni = this.targetNode[p];
+        if (ni >= 0 && this.nodes[ni]) {
+          const rid = GAME.resources[this.nodes[ni].tier]?.id;
+          if (rid) this.activeCollectors[rid]++;
+        }
+      }
+      const cap = Math.max(1, this.getEffectiveCapacity());
+      this.bottlenecks.energyLow = this.energy < this.energyCap * 0.25;
+      this.bottlenecks.memoryFull = this.getArchiveUsed() / cap >= 0.92;
+      this.bottlenecks.replicationStalled = this.resources.common < 8 && this.energyBrownout;
+    }
+
+    // Tick Gambits & Cooldowns (zero-GC fixed loop over GAME.gambits)
+    const gambits = GAME.gambits;
+    for (let g = 0; g < gambits.length; g++) {
+      const gid = gambits[g].id;
+      const a = this.activeGambits[gid];
+      if (a > 0) this.activeGambits[gid] = a > dt ? a - dt : 0;
+      const c = this.gambitCooldowns[gid];
+      if (c > 0) this.gambitCooldowns[gid] = c > dt ? c - dt : 0;
+    }
+    if (this.integrationShock > 0) this.integrationShock = this.integrationShock > dt ? this.integrationShock - dt : 0;
+
+    // Tick Delegation upward drift (R9, in-place zero-GC removal) & R19 Solar Storm scramble
+    const pings = this.pings;
+    if (pings.length > 0) {
+      const driftPen = GAME.antiSnowball?.exhaustion?.driftPenalty ?? 0.15;
+      const exhDriftMult = 1 + driftPen * (this.m2 ? (this.m2.windowExhaustion || 0) : 0);
+      const driftStep = GAME.delegation.baseDriftPerSec * (this.activeGambits.volatile_compress > 0 ? 1.5 : 1.0) * (1 - this.mods.driftCut) * exhDriftMult * dt;
+      const stormScramble = this.weather.solarStormTimer > 0 && !this.mods.stormImmune;
+      for (let k = pings.length - 1; k >= 0; k--) {
+        let nd = pings[k].delegation + driftStep;
+        if (stormScramble) {
+          nd = Math.max(0.0, nd + (this.rng.swarm() - 0.5) * 0.30 * dt);
+        }
+        if (nd >= 0.99) pings.splice(k, 1);
+        else pings[k].delegation = nd;
+      }
+    }
+
+    // Tick Weather, Solar Storms & Tectonic Quakes (R19)
+    this._tickWeather(dt);
+
+    // Tick Active Blueprints diagnosis (R13: auto-discard flawed for Failure XP; move validated to volatileBuffer to free slot)
+    const attnUsed = this.getGlobalAttentionUsed();
+    for (let i = this.activeTrials.length - 1; i >= 0; i--) {
+      const bp = this.activeTrials[i];
+      bp.diagProgress += dt * (0.04 + attnUsed * 0.08) * this.mods.diagSpeed;
+      if (bp.diagProgress >= 1.0 && !bp.diagnosed) {
+        bp.diagnosed = true;
+        bp.diagProgress = 1.0;
+        if (bp.flawed) {
+          const granted = this._grantFailureSchemaXp(14);
+          this.logEvent(`FLAWED BLUEPRINT DIAGNOSED (${bp.id}) · DISCARDED (+${granted} FAILURE XP)`);
+          this.activeTrials.splice(i, 1);
+        } else {
+          this.activeTrials.splice(i, 1);
+          bp.decay = 1.0;
+          this.volatileBuffer.push(bp);
+          this.logEvent(`TRIAL VALIDATED (${bp.id}) · BUFFERED FOR INTROSPECTION (${bp.efficiency.toFixed(2)}×)`);
+        }
+      }
+    }
+
+    // Update Dim Memory lastSeen snapshot whenever a rival Core is under Live Vision (M9)
+    for (let r = 0; r < this.rivals.length; r++) {
+      const rv = this.rivals[r];
+      if (!rv.alive) continue;
+      if (this.isLiveVisible(rv.x, rv.y)) {
+        const hpPct = Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 280)) * 100)));
+        if (!rv.lastSeen) {
+          rv.lastSeen = {
+            hpPct,
+            probes: Math.round(rv.probes || 0),
+            relays: rv.relays ? rv.relays.length : 0,
+            caches: rv.caches ? rv.caches.length : 0,
+            personality: rv.personality,
+            drives: rv.drives ? { hunger: rv.drives.hunger, caution: rv.drives.caution, plasticity: rv.drives.plasticity } : null,
+            chronicle: rv.chronicle ? rv.chronicle.slice(0, 8) : [],
+            exhaustion: Math.round((rv.exhaustion || 0) * 100) / 100,
+            lastExhaustPulse: rv.lastExhaustPulse || null,
+            windowNum: this.windowNum,
+            t: Math.round(this.totalTime)
+          };
+        } else {
+          const ls = rv.lastSeen;
+          ls.hpPct = hpPct;
+          ls.probes = Math.round(rv.probes || 0);
+          ls.relays = rv.relays ? rv.relays.length : 0;
+          ls.caches = rv.caches ? rv.caches.length : 0;
+          ls.personality = rv.personality;
+          ls.exhaustion = Math.round((rv.exhaustion || 0) * 100) / 100;
+          ls.lastExhaustPulse = rv.lastExhaustPulse || null;
+          if (rv.drives) {
+            if (!ls.drives) ls.drives = { hunger: 50, caution: 40, plasticity: 45 };
+            ls.drives.hunger = rv.drives.hunger;
+            ls.drives.caution = rv.drives.caution;
+            ls.drives.plasticity = rv.drives.plasticity;
+          }
+          if (rv.chronicle && (!ls.chronicle || ls.chronicle.length !== Math.min(8, rv.chronicle.length) || ls.chronicle[0] !== rv.chronicle[0])) {
+            ls.chronicle = rv.chronicle.slice(0, 8);
+          }
+          ls.windowNum = this.windowNum;
+          ls.t = Math.round(this.totalTime);
+        }
+      }
+    }
+
+    // Tick Black-Box Signals
+    for (let i = this.blackBoxes.length - 1; i >= 0; i--) {
+      this.blackBoxes[i].ttl -= dt;
+      if (this.blackBoxes[i].ttl <= 0) this.blackBoxes.splice(i, 1);
+    }
+
+    // Update scale tier (1a -> 1b -> 1c + low-orbit -> 1d + near-orbit)
+    const lp = this.getLogicalPlayerProbes();
+    if (lp >= 25000 || this.windowNum >= 8) this.scaleTier = 3;
+    else if (lp >= 800 || this.windowNum >= 5) this.scaleTier = 2;
+    else if (lp >= 25 || this.windowNum >= 2) this.scaleTier = 1;
+    else this.scaleTier = 0;
+
+    if (this.scaleTier >= 2 && !this.lowOrbitUnlocked) {
+      this.lowOrbitUnlocked = true;
+      this.logEvent('CONTINENTAL SCALE · LOW-ORBIT MINING UNLOCKED');
+    }
+    if (this.scaleTier >= 3 && !this.nearOrbitUnlocked) {
+      this.nearOrbitUnlocked = true;
+      this.logEvent('PLANETARY SCALE · NEAR-ORBIT RESOURCES UNLOCKED');
+    }
+
+    // R17 Low/Near-Orbit active rock orbital motion, line-of-sight tethering & mass extraction
+    this._tickOrbitalNodes(dt);
+
+    // Tick Delegation ping cooldown
+    if (this.pingCooldown > 0) this.pingCooldown = Math.max(0, this.pingCooldown - dt);
+
+    // Tick all pooled probes (Zero-GC SoA hot loop)
+    this._tickProbes(dt);
+
+    // Wave A5: Emergent Swarm Systems (R23 Mills/Lures, R24 Physarum Arteries, R25 Shimmer/Sink Balls, R26 Quarantine)
+    this._tickEmergentSwarm(dt);
+
+    // Tick Rival Hivemind wars & Voluntary Surrender / Assimilation (R18)
+    this._tickRivals(dt);
+
+    // Wave A4: Convergence State Machine (3 Victory Routes, Dynamic Split, Sabotage & Holdouts — R33-R34)
+    this._tickConvergence(dt);
+    if (this.phase === 'victory') return;
+
+    // Check Core Overrun Reset (E1 / R22)
+    if (this.coreHp <= 0) {
+      this.metaInsights.resets++;
+      this.metaInsights.permanentCapacity += 10;
+      this.metaInsights.fidelityFloor = Math.min(0.25, this.metaInsights.fidelityFloor + 0.03);
+      this._deferredMiraclePrompt = null;
+      this.phase = 'core_reset';
+      this.logEvent('CORE OVERRUN · ENTERING DORMANCY WITH META-INSIGHTS');
+      return;
+    }
+
+    // Check window end (solar terminator sweep complete; hold while a blocking decision prompt awaits player choice)
+    if (this.phaseTime >= this.getWindowDuration() && !this.miraclePrompt && !this.collapsePrompt) {
+      this._enterIntrospection();
+    }
+  }
+
+  simulateOffline(elapsedSec) {
+    if (this.phase === 'victory' || this.phase === 'core_reset') {
+      return { fullCycles: 0, bankedIntrospections: this.bankedIntrospections };
+    }
+    const clamped = Math.max(0, Math.min(86400 * 7, Number.isFinite(elapsedSec) ? elapsedSec : 0));
+    const windowLen = this.getWindowDuration();
+    const fullCycles = Math.floor(clamped / windowLen);
+    const remSec = clamped - fullCycles * windowLen;
+
+    // Coarse cycle stepping: bounded iterations regardless of offline duration; windowNum gain capped to stepsToRun (C2)
+    const stepsToRun = Math.min(fullCycles, 60);
+    const scaleFactor = fullCycles > 0 ? fullCycles / Math.max(1, stepsToRun) : 0;
+
+    for (let c = 0; c < stepsToRun; c++) {
+      const lp = Math.max(1, this.getLogicalPlayerProbes());
+      const growth = Math.pow(1.12 * this.mods.repMult, Math.min(3.0, scaleFactor));
+      this.logicalMultiplier = Math.min(25000, this.logicalMultiplier * growth);
+      const pulled = Math.min(this.remainingPlanetMass, lp * 0.45 * this.mods.haulMult * scaleFactor);
+      this.remainingPlanetMass = Math.max(0, this.remainingPlanetMass - pulled);
+      this.resources.common += pulled * 0.65;
+      this.resources.uncommon += pulled * 0.22;
+      this.resources.rare += pulled * 0.10;
+      this.resources.exotic += pulled * 0.025;
+      this.resources.nevenite += pulled * 0.005;
+      const prio = GAME.doctrine.priorities[this.priorityIdx];
+      this.schemaXp += pulled * 0.10 * prio.schemaXpMult * this.mods.xpGainMult;
+      this.appliedXp += pulled * 0.10 * prio.appliedXpMult * this.mods.xpGainMult;
+      const completedWindow = this.windowNum;
+      this.windowNum += 1;
+      this.totalTime += windowLen;
+      if (!Array.isArray(this.bankedDraftQueue)) this.bankedDraftQueue = [];
+      if (this.bankedDraftQueue.length < GAME.memory.maxBankedIntrospections) {
+        this.bankedDraftQueue.push({ windowNum: completedWindow, era: this.getEraForWindow(completedWindow) });
+      }
+      this.bankedIntrospections = this.bankedDraftQueue.length;
+      // Advance alive rivals proportionally offline so they never freeze during idle gaps (C2)
+      for (let r = 0; r < this.rivals.length; r++) {
+        const rv = this.rivals[r];
+        if (!rv.alive) continue;
+        const rvGrowth = Math.pow(1.06 + 0.03 * (rv.species?.repBias || 1.0), Math.min(2.5, scaleFactor));
+        rv.probes = Math.min(1200000, Math.max(rv.probes, Math.round(rv.probes * rvGrowth)));
+        rv.mass = (rv.mass || 0) + Math.min(240, rv.probes * 0.08) * scaleFactor;
+        rv.power = Math.min(8.0, (rv.power || 1.0) + 0.04 * this.config.rivalAggression);
+      }
+    }
+
+    if (remSec > 0 && this.phase === 'accumulation') {
+      const smallSteps = Math.min(40, Math.ceil(remSec / 1.5));
+      const dt = remSec / Math.max(1, smallSteps);
+      for (let s = 0; s < smallSteps; s++) this.step(dt);
+    }
+    return { fullCycles, bankedIntrospections: this.bankedIntrospections };
+  }
+
+  static safeLoad(rawJson) {
+    return safeLoadEngine(NMBEngine, rawJson);
+  }
+
+  static loadFromStorage(storage, opts) {
+    return loadFromStorageEngine(NMBEngine, storage, opts);
+  }
+}
+
+Object.assign(
+  NMBEngine.prototype,
+  stateMethods,
+  gridMethods,
+  eventsMethods,
+  economyMethods,
+  probesMethods,
+  swarmMethods,
+  combatMethods,
+  convergenceMethods,
+  saveMethods
+);

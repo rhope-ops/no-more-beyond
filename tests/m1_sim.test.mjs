@@ -173,6 +173,7 @@ import { GAME } from '../src/catalog.js';
 
   const eAssim = new NMBEngine(809, { worldSize: 1.0 });
   eAssim.phase = 'accumulation';
+  eAssim.windowNum = 3; // R30: W1-2 cap Core HP loss at 25%/window; W3+ allows full Core conquest
   assert.ok(eAssim.rivals.length >= 12, 'At least 12 rival Hiveminds generated');
   const targetRv = eAssim.rivals[0];
   eAssim.revealFog(targetRv.x, targetRv.y, 0.20);
