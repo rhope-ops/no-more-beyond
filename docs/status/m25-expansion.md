@@ -1,12 +1,13 @@
 # Status: M2.5 Expansion
 
 - **Updated:** 2026-12-11 (session NMB · Finish M2.5 and Phase C). This header replaces the older "PASS" claims below; read it first.
-- **Branch with the newest work:** `claude/m25-econ-ripple-a45` (= `feat/m25-expansion` + 3A swarm economy, 4B R45 doctrine ripple, A45 test rewrite, save/reload fix 64bc707). Not merged.
-- **Truth audit (2026-12-11, `docs/reviews/2026-12-11-truth-audit.md`, PR #88):** of 93 spec requirements, 27 Works, 25 Partial, 41 Stub. M2.5: 1 Works, 8 Partial, 41 Stub. The M2.5 flag is off in the playable game (`src/catalog.js:66`) and no UI turns it on; most M2.5 entry points have no caller. Earlier "PASS" lines below count unit tests that call modules directly; they do not prove a player can reach the feature.
-- **A45:** fails its APM check (8.07% > 3%); cause measured as timing noise (pooled 20 runs: -0.05%). Proposed test fix (4 click-timing offsets per seed, limit kept) waits for the Maintainer.
-- **Parked:** rivals on the swarm economy (`claude/m25-rivals-swarm-wip`): breaks parity (smoke 19/20 -> 6/20).
-- **Waiting for the Maintainer:** (1) hold Phase C and run a "make it real" stage first; (2) A45 test fix; (3) rivals option; (4) swarm upkeep option. Approved for later: "probe scale" stage (measurement harness, refresh-rate tuning, faster regular probes, swarm behaviour, real swarm combat).
-- AWAITING MERGE OK: claude/m25-econ-ripple-a45 — the plan decision above.
+- **Branch with the newest work:** `claude/m25-econ-ripple-a45` (= `feat/m25-expansion` + 3A swarm economy, 4B R45 doctrine ripple, A45 test fix 8ffd42e, 4A swarm doctrine stance f9705cb, 5A swarm upkeep share c59b375, bench page builder `tools/build_bench_page.py`). Not merged; fresh review of 8ffd42e..c59b375 running.
+- **Truth audit (2026-12-11, `docs/reviews/2026-12-11-truth-audit.md`, PR #88):** of 93 spec requirements, 27 Works, 25 Partial, 41 Stub. M2.5: 1 Works, 8 Partial, 41 Stub. The M2.5 flag is off in the playable game (`src/catalog.js:66`). Plan (the Maintainer, 2026-12-11, `docs/DECISIONS.md`): finish every planned feature so a player can reach it, then the "E2E audit".
+- **Decided 2026-12-11:** A45 test fix (4 offsets, pooled medians, bounds kept); 4A (swarm follows its cell's stance); 5A (swarm pays upkeep by its income share; must pass balance runs, else report); rivals on the swarm wait for the measurement (`claude/m25-rivals-swarm-wip` parked).
+- **Results (worker, 2026-12-11):** m25 e2e 63/63; A45 PASS only after 4A (test fix alone: 3.11%); parity smoke `--m25` converged runs: base 19/20, +4A 17/20, +5A 18/20; T4-PERF-65K p50 +0.012 ms.
+- **Measurements:** CPU `docs/reviews/2026-12-11-probe-budget.md`; real GPU `docs/reviews/2026-12-11-probe-budget-gpu.md`; page https://claude.ai/artifact/CPmZDsTkvpciNYqzJn6UeG.
+- **Waiting for the Maintainer (asked 2026-12-11):** (1) keep 5A at 18/20 or revert; (2) keep 4A risk factors or milder loss factors; (3) A45 one-sided check as the spec words it. Approved for later: "probe scale" stage (fix one sim step per frame first, then rerun the bench page).
+- AWAITING MERGE OK: claude/m25-econ-ripple-a45 — the 3 decisions above and a fresh review with 0 MAJOR.
 
 ---
 
