@@ -578,6 +578,7 @@ export const convergenceMethods = {
   },
 
   _tickConvergence(dt) {
+    if (this.space && this.space.unlocked) return;
     const cfg = GAME.convergence;
     const c = this._getConv();
     this.getEffectiveCapacity(); // keeps this.hivemindLevel synced
@@ -741,6 +742,9 @@ export const convergenceMethods = {
     });
     this.launched = true;
     this.spaceTransition = snapshot;
+    if (typeof this.unlockSpaceSystem === 'function') {
+      this.unlockSpaceSystem(snapshot);
+    }
     this.logEvent(`LAUNCH COMMITTED (${bonusSpec.label}) · ${holdoutList.length} HOLDOUTS RECORDED`);
     return snapshot;
   },

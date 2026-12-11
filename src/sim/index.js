@@ -8,6 +8,13 @@ import { swarmMethods } from './swarm.js';
 import { combatMethods } from './combat.js';
 import { convergenceMethods } from './convergence.js';
 import { saveMethods, safeLoadEngine, loadFromStorageEngine } from './save.js';
+import { initSpaceState, createSystemBodies, spaceStateMethods } from './system/state.js';
+import { ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow, spaceOrbitMethods } from './system/orbits.js';
+import { dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault, spaceHeartbeatMethods } from './system/heartbeat.js';
+import { isSegmentOccludedByStar, spaceRelayMethods } from './system/relay.js';
+import { spacePatrolMethods } from './system/patrol.js';
+import { spaceO2SMethods } from './system/o2s.js';
+import { formatDysonMetric, spaceDysonMethods } from './system/dyson.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -20,6 +27,12 @@ export {
 export { SIM_X_ASPECT, samplePlanetGeography } from './grid.js';
 export { softCap } from './economy.js';
 export { lutPow18 } from './swarm.js';
+export {
+  initSpaceState, createSystemBodies,
+  ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow,
+  dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault,
+  isSegmentOccludedByStar, formatDysonMetric
+};
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
@@ -220,6 +233,16 @@ export class NMBEngine {
     this._tickConvergence(dt);
     if (this.phase === 'victory') return;
 
+    // Phase B Waves B0-B5: Star System Orbits, Heartbeats, Relays, Patrols, O2S & Dyson (only when Space is unlocked so Phase A hashes stay bit-identical)
+    if (this.space && this.space.unlocked) {
+      this._tickSpaceOrbits(dt);
+      this._tickSpaceHeartbeats(dt);
+      this._tickSpaceRelays(dt);
+      this._tickSpacePatrols(dt);
+      this._tickSpaceO2S(dt);
+      this._tickSpaceDyson(dt);
+    }
+
     // Check Core Overrun Reset (E1 / R22)
     if (this.coreHp <= 0) {
       this.metaInsights.resets++;
@@ -256,6 +279,9 @@ export class NMBEngine {
       this.logicalMultiplier = Math.min(25000, this.logicalMultiplier * growth);
       const pulled = Math.min(this.remainingPlanetMass, lp * 0.45 * this.mods.haulMult * scaleFactor);
       this.remainingPlanetMass = Math.max(0, this.remainingPlanetMass - pulled);
+      if (this.space && this.space.unlocked) {
+        this.space.ledger.surfaceExtractedMass += pulled;
+      }
       this.resources.common += pulled * 0.65;
       this.resources.uncommon += pulled * 0.22;
       this.resources.rare += pulled * 0.10;
@@ -281,6 +307,10 @@ export class NMBEngine {
         rv.mass = (rv.mass || 0) + Math.min(240, rv.probes * 0.08) * scaleFactor;
         rv.power = Math.min(8.0, (rv.power || 1.0) + 0.04 * this.config.rivalAggression);
       }
+    }
+
+    if (this.space && this.space.unlocked) {
+      this._simulateSpaceOffline(clamped, stepsToRun);
     }
 
     if (remSec > 0 && this.phase === 'accumulation') {
@@ -310,5 +340,12 @@ Object.assign(
   swarmMethods,
   combatMethods,
   convergenceMethods,
-  saveMethods
+  saveMethods,
+  spaceStateMethods,
+  spaceOrbitMethods,
+  spaceHeartbeatMethods,
+  spaceRelayMethods,
+  spacePatrolMethods,
+  spaceO2SMethods,
+  spaceDysonMethods
 );

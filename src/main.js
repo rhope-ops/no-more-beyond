@@ -1525,7 +1525,7 @@ export function bootNMB() {
   }
 
   // Astronomical Altitude Scale Bar & Unified Tilt Presets + Eased Home (m9, Polish #4)
-  const ALT_ZOOMS = [0.0, 0.28, 0.56, 0.90];
+  const ALT_ZOOMS = [0.0, 0.28, 0.56, 0.90, 1.45];
   const TILT_PRESETS = [
     { label: 'Flat', val: 0.0 },
     { label: 'Horizon', val: 0.66 },
@@ -1569,8 +1569,9 @@ export function bootNMB() {
     btn.addEventListener('click', () => {
       unlockAudio();
       const idx = Number(btn.getAttribute('data-alt'));
+      if (idx === 4 && !(engine.space && engine.space.unlocked)) return;
       renderer.targetZoom = ALT_ZOOMS[idx] ?? 0;
-      if (idx === 3) closeRadial();
+      if (idx >= 3) closeRadial();
       audio.playUiClick?.();
       if (engine.phase !== 'intro') {
         tutCamMoved = true;
@@ -1844,7 +1845,9 @@ export function bootNMB() {
     if (!engine.launched) engine.commitSpaceLaunch?.();
     if (engine.spaceTransition) {
       closeChronicle();
-      openEndModal('launched');
+      closeDialog(modalEnd);
+      if (engine.phase === 'victory') engine.continueOnPlanet?.();
+      renderer.targetZoom = ALT_ZOOMS[4] ?? 1.45;
       audio.playVictoryFanfare?.();
     }
   });
@@ -1852,7 +1855,9 @@ export function bootNMB() {
     unlockAudio();
     if (!engine.launched) engine.commitSpaceLaunch?.();
     if (engine.spaceTransition) {
-      openEndModal('launched');
+      closeDialog(modalEnd);
+      if (engine.phase === 'victory') engine.continueOnPlanet?.();
+      renderer.targetZoom = ALT_ZOOMS[4] ?? 1.45;
       audio.playVictoryFanfare?.();
     }
   });
@@ -1961,6 +1966,18 @@ export function bootNMB() {
       const rect = canvas.getBoundingClientRect();
       const sx = e.clientX - rect.left;
       const sy = e.clientY - rect.top;
+      // 0. In Star System view (zoom >= 1.15), clicking a body switches deterministic focus
+      if (engine.space && engine.space.unlocked && renderer.zoom >= (GAME.space?.zoomSystemFull ?? 1.15)) {
+        const hitBody = renderer.pickSpaceBodyAt?.(sx, sy, engine);
+        if (hitBody) {
+          engine.requestPlanetFocus?.(hitBody.id);
+          audio.playUiClick?.();
+        }
+        dragging = false;
+        dragOrbit = false;
+        canvas.style.cursor = '';
+        return;
+      }
       // 1. Clicking an R20 Equatorial Limb Pulse spins the globe to that off-hemisphere event
       const hitLimb = renderer.pickLimbPulseAt?.(sx, sy);
       if (hitLimb) {
@@ -2958,7 +2975,22 @@ export function bootNMB() {
       elCrust.innerHTML = `Crust <strong class="num">${engine.getCrustRemainingPct().toFixed(1)}%</strong>`;
       elFps.textContent = `${renderer.frameMs.toFixed(1)} ms`;
 
-      const altIdx = renderer.zoom < 0.16 ? 0 : renderer.zoom < 0.40 ? 1 : renderer.zoom < 0.62 ? 2 : 3;
+      const btnAltSys = document.getElementById('btnAltSystem');
+      if (btnAltSys) btnAltSys.hidden = !(engine.space && engine.space.unlocked);
+      const elDyson = document.getElementById('hudDyson');
+      if (elDyson) {
+        const showDyson = Boolean(engine.space && engine.space.unlocked);
+        elDyson.hidden = !showDyson;
+        if (showDyson && typeof engine.getDysonScoreSummary === 'function') {
+          const ds = engine.getDysonScoreSummary();
+          const elVal = document.getElementById('hudDysonVal');
+          const elOpt = document.getElementById('hudDysonOpt');
+          if (elVal) elVal.textContent = ds.coverageDisplay;
+          if (elOpt) elOpt.textContent = ds.optimumDisplay;
+        }
+      }
+      const sysFullZ = GAME.space?.zoomSystemFull ?? 1.15;
+      const altIdx = renderer.zoom >= sysFullZ ? 4 : renderer.zoom < 0.16 ? 0 : renderer.zoom < 0.40 ? 1 : renderer.zoom < 0.62 ? 2 : 3;
       document.querySelectorAll('[data-alt]').forEach(b => {
         b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-alt')) === altIdx));
       });

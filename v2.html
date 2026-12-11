@@ -902,6 +902,7 @@
         <span id="hudProbes"><strong class="num">1</strong> probe</span>
         <span id="hudExplored">Charted <strong class="num">1.0%</strong></span>
         <span id="hudCrust">Crust <strong class="num">100.0%</strong></span>
+        <span id="hudDyson" hidden>Dyson <strong class="num" id="hudDysonVal">—</strong> · Opt <strong class="num" id="hudDysonOpt">—</strong></span>
         <span id="hudFps" class="num" style="color:var(--mist-quiet);">1.0 ms</span>
       </div>
       <div class="alt-bar" role="group" aria-label="Camera altitude and tilt">
@@ -909,6 +910,7 @@
         <button type="button" class="alt-step" data-alt="1" aria-pressed="false" title="Basin altitude (~4.2 km)">Basin</button>
         <button type="button" class="alt-step" data-alt="2" aria-pressed="false" title="Regional altitude (~68 km)">Region</button>
         <button type="button" class="alt-step" data-alt="3" aria-pressed="false" title="Planetary orbit view">Orbit</button>
+        <button type="button" class="alt-step" data-alt="4" id="btnAltSystem" aria-pressed="false" hidden title="Star system view">System</button>
         <button type="button" class="alt-step" id="btnTilt" title="Cycle camera tilt (Right-drag to rotate and tilt 3D)">Horizon</button>
         <button type="button" class="alt-step" id="btnHome" title="Recenter on Core (H)">Home</button>
       </div>
