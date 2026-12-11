@@ -1,0 +1,658 @@
+// Phase B Wave B3 — Mass-Driver Ore Streams, Corsair Piracy, Automated Patrol Routes & Space Overrides (R41, A26)
+// Zero circular imports: depends ONLY on catalog.js.
+
+import { GAME } from '../../catalog.js';
+
+const VALID_PATROL_RULES = new Set(['engage', 'escort', 'retreat']);
+const _wpScratch = { x: 0, y: 0, valid: false };
+
+function resolveWaypointPos(sp, wp, out) {
+  out.valid = false;
+  if (!sp || !wp) return out;
+  if (wp.kind === 'relay') {
+    const nodes = sp.relays?.nodes;
+    if (nodes) {
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].id === wp.id && nodes[i].alive) {
+          out.x = nodes[i].x;
+          out.y = nodes[i].y;
+          out.valid = true;
+          return out;
+        }
+      }
+    }
+    return out;
+  }
+  // Default: 'body'
+  const bodies = sp.bodies;
+  if (bodies) {
+    for (let i = 0; i < bodies.length; i++) {
+      if (bodies[i].id === wp.id) {
+        out.x = i < sp.bodyX.length ? sp.bodyX[i] : 0;
+        out.y = i < sp.bodyY.length ? sp.bodyY[i] : 0;
+        out.valid = true;
+        return out;
+      }
+    }
+  }
+  return out;
+}
+
+function findBodyIndex(bodies, bodyId) {
+  if (!bodies) return -1;
+  for (let i = 0; i < bodies.length; i++) {
+    if (bodies[i].id === bodyId) return i;
+  }
+  return -1;
+}
+
+export const spacePatrolMethods = {
+  _initSpacePatrols(snapshot = null) {
+    const sp = this.space;
+    if (!sp || !sp.patrols) return;
+    // Metabolic route bonus: prebuilt Mass Driver on Home World (id: 0)
+    const bonuses = snapshot?.routeBonus?.bonuses || this.spaceTransition?.routeBonus?.bonuses;
+    if (Array.isArray(bonuses) && bonuses.includes('prebuilt_mass_driver')) {
+      this.installMassDriver(0, 0);
+    }
+  },
+
+  installMassDriver(bodyId, faction = 0) {
+    const sp = this.space;
+    if (!sp || !sp.patrols) return { ok: false, reason: 'space_locked' };
+    const pat = sp.patrols;
+    const cfg = GAME.space.massDriver;
+    const body = this.getSpaceBody(bodyId);
+    if (!body) return { ok: false, reason: 'invalid_body' };
+    if (body.owner !== faction) return { ok: false, reason: 'not_owned' };
+    for (let i = 0; i < pat.massDrivers.length; i++) {
+      if (pat.massDrivers[i].bodyId === bodyId) {
+        pat.massDrivers[i].active = true;
+        body.hasMassDriver = true;
+        return { ok: true, driver: pat.massDrivers[i], existing: true };
+      }
+    }
+    if (pat.massDrivers.length >= cfg.maxDrivers) {
+      return { ok: false, reason: 'max_drivers' };
+    }
+    body.hasMassDriver = true;
+    const driver = {
+      id: pat.driverSeq++,
+      bodyId,
+      faction,
+      cooldown: cfg.fireIntervalSec * 0.25,
+      active: true,
+      totalShipped: 0,
+      totalRaided: 0
+    };
+    pat.massDrivers.push(driver);
+    this.logEvent(`MASS DRIVER ONLINE (${body.name.toUpperCase()})`);
+    return { ok: true, driver };
+  },
+
+  spawnCorsairWing(sourceBodyId, x, y, faction = 1) {
+    const sp = this.space;
+    if (!sp || !sp.patrols) return null;
+    const pat = sp.patrols;
+    const cfg = GAME.space.corsair;
+    if (pat.corsairs.length >= cfg.maxWings) return null;
+    const wing = {
+      id: pat.corsairSeq++,
+      sourceBodyId,
+      faction,
+      x: Number.isFinite(x) ? x : 0.6,
+      y: Number.isFinite(y) ? y : 0,
+      hp: cfg.baseHp,
+      maxHp: cfg.baseHp,
+      dps: cfg.baseDps,
+      targetType: null,
+      targetId: -1
+    };
+    pat.corsairs.push(wing);
+    return wing;
+  },
+
+  createPatrolRoute({
+    waypoints,
+    squadTemplate = 'escort',
+    refillThreshold,
+    standingRule = 'engage',
+    retreatThreshold,
+    faction = 0
+  }) {
+    const sp = this.space;
+    if (!sp || !sp.patrols) return { ok: false, reason: 'space_locked' };
+    const pat = sp.patrols;
+    const cfg = GAME.space.patrol;
+
+    // Enforce <= 8 routes per faction (hard cap R41 / A26)
+    let factionCount = 0;
+    for (let i = 0; i < pat.routes.length; i++) {
+      if (pat.routes[i].faction === faction && pat.routes[i].alive !== false) {
+        factionCount++;
+      }
+    }
+    if (factionCount >= cfg.maxRoutesPerFaction) {
+      return { ok: false, reason: 'max_routes' };
+    }
+
+    if (!Array.isArray(waypoints) || waypoints.length === 0) {
+      return { ok: false, reason: 'no_waypoints' };
+    }
+
+    // Clamp to <= 6 waypoints per route (R41 / A26)
+    const clampedWps = [];
+    const maxWps = Math.min(waypoints.length, cfg.maxWaypointsPerRoute);
+    for (let i = 0; i < maxWps; i++) {
+      const wp = waypoints[i];
+      if (!wp || typeof wp !== 'object') continue;
+      const kind = wp.kind === 'relay' ? 'relay' : 'body';
+      const id = Number.isFinite(wp.id) ? Math.trunc(wp.id) : 0;
+      clampedWps.push({ kind, id });
+    }
+    if (clampedWps.length === 0) {
+      return { ok: false, reason: 'invalid_waypoints' };
+    }
+
+    const startPos = resolveWaypointPos(sp, clampedWps[0], _wpScratch);
+    const sx = startPos.valid ? startPos.x : (sp.bodyX[0] || 0);
+    const sy = startPos.valid ? startPos.y : (sp.bodyY[0] || 0);
+
+    const safeRule = VALID_PATROL_RULES.has(standingRule) ? standingRule : 'engage';
+    const safeRefill = Number.isFinite(refillThreshold)
+      ? Math.max(0.10, Math.min(0.95, refillThreshold))
+      : cfg.defaultRefillThreshold;
+    const safeRetreat = Number.isFinite(retreatThreshold)
+      ? Math.max(0.05, Math.min(0.80, retreatThreshold))
+      : cfg.defaultRetreatThreshold;
+
+    const route = {
+      id: pat.routeSeq++,
+      faction,
+      squadTemplate: typeof squadTemplate === 'string' ? squadTemplate.slice(0, 32) : 'escort',
+      waypoints: clampedWps,
+      wpIdx: clampedWps.length > 1 ? 1 : 0,
+      x: sx,
+      y: sy,
+      strength: cfg.baseSquadMaxStrength,
+      maxStrength: cfg.baseSquadMaxStrength,
+      refillThreshold: safeRefill,
+      retreatThreshold: safeRetreat,
+      standingRule: safeRule,
+      status: 'patrolling',
+      kills: 0,
+      intercepts: 0,
+      alive: true
+    };
+    pat.routes.push(route);
+    return { ok: true, route };
+  },
+
+  issueManualMilitarySpaceCommand(routeId, action, payload = null) {
+    const sp = this.space;
+    if (!sp || !sp.patrols) return { ok: false, reason: 'space_locked' };
+    const pat = sp.patrols;
+    const tick = sp.relays ? sp.relays.tick : Math.round((this.totalTime || 0) * (GAME.space.tickRateHz || 10));
+    pat.manualMilitaryCmdTicks.push(tick);
+    if (pat.manualMilitaryCmdTicks.length > 256) {
+      pat.manualMilitaryCmdTicks.shift();
+    }
+    for (let i = 0; i < pat.routes.length; i++) {
+      const r = pat.routes[i];
+      if (r.id === routeId) {
+        if (action === 'set_rule' && payload && VALID_PATROL_RULES.has(payload.standingRule)) {
+          r.standingRule = payload.standingRule;
+        } else if (action === 'force_refill') {
+          r.status = 'refilling';
+        }
+        break;
+      }
+    }
+    return { ok: true, totalManualCmds: pat.manualMilitaryCmdTicks.length };
+  },
+
+  getManualMilitaryCmdsPerMin(windowSec = 600) {
+    const sp = this.space;
+    if (!sp || !sp.patrols) return { avgPerMin: 0, medianPerMin: 0, total: 0 };
+    const ticks = sp.patrols.manualMilitaryCmdTicks;
+    const tickRateHz = GAME.space.tickRateHz || 10;
+    const nowTick = sp.relays ? sp.relays.tick : Math.round((this.totalTime || 0) * tickRateHz);
+    const totalMins = Math.max(1, Math.floor(windowSec / 60));
+    const startTick = Math.max(0, nowTick - totalMins * 60 * tickRateHz);
+    const buckets = new Array(totalMins).fill(0);
+    let inWindow = 0;
+    for (let i = 0; i < ticks.length; i++) {
+      const t = ticks[i];
+      if (t >= startTick && t <= nowTick) {
+        const bIdx = Math.min(totalMins - 1, Math.floor((t - startTick) / (60 * tickRateHz)));
+        buckets[bIdx]++;
+        inWindow++;
+      }
+    }
+    buckets.sort((a, b) => a - b);
+    const mid = Math.floor(buckets.length / 2);
+    const medianPerMin = buckets.length % 2 === 1
+      ? buckets[mid]
+      : (buckets[mid - 1] + buckets[mid]) * 0.5;
+    return {
+      avgPerMin: inWindow / totalMins,
+      medianPerMin,
+      total: inWindow
+    };
+  },
+
+  getSpaceOverrideEffects() {
+    const pat = this.space?.patrols;
+    const act = pat?.activeOverrides || {};
+    const ovs = GAME.space.overrides;
+    const burnOv = ovs[0];
+    const mdOv = ovs[1];
+    const starOv = ovs[2];
+    const burnActive = (act.burn_off_window || 0) > 0;
+    const mdActive = (act.mass_driver_overload || 0) > 0;
+    const starActive = (act.corona_star_lift || 0) > 0;
+    return {
+      burnOffWindowActive: burnActive,
+      transitSpeedMult: burnActive ? burnOv.transitSpeedMult : 1.0,
+      massBurnFrac: burnActive ? burnOv.massBurnFrac : 0.0,
+      integrityMult: burnActive ? burnOv.integrityMult : 1.0,
+      detectMult: burnActive ? burnOv.detectMult : 1.0,
+      massDriverOverloadActive: mdActive,
+      massDriverThroughputMult: mdActive ? mdOv.throughputMult : 1.0,
+      corsairAggroMult: (mdActive ? mdOv.aggroMult : 1.0) * (burnActive ? burnOv.detectMult : 1.0),
+      scatterLossFrac: mdActive ? mdOv.scatterLossFrac : 0.0,
+      coronaStarLiftActive: starActive,
+      lagMult: starActive ? starOv.lagMult : 1.0
+    };
+  },
+
+  activateSpaceOverride(id, free = false) {
+    const sp = this.space;
+    if (!sp || !sp.unlocked || !sp.patrols) {
+      return { ok: false, reason: 'space_locked' };
+    }
+    const pat = sp.patrols;
+    const ov = GAME.space.overrides.find(x => x.id === id);
+    if (!ov) return { ok: false, reason: 'unknown_override' };
+    if ((pat.overrideCooldowns[id] || 0) > 0) return { ok: false, reason: 'on_cooldown' };
+    if ((pat.activeOverrides[id] || 0) > 0) return { ok: false, reason: 'already_active' };
+
+    if (!free) {
+      if ((this.resources.exotic || 0) < ov.exoticCost || (this.resources.nevenite || 0) < ov.neveniteCost) {
+        return { ok: false, reason: 'insufficient_resources' };
+      }
+      this.resources.exotic -= ov.exoticCost;
+      this.resources.nevenite -= ov.neveniteCost;
+    }
+
+    pat.activeOverrides[id] = ov.duration;
+    pat.overrideCooldowns[id] = ov.cooldown;
+
+    if (id === 'burn_off_window') {
+      // Immediate off-window delta-V launch mass burn recorded in ledger
+      const burnMass = Math.max(15, (this.resources.common || 0) * ov.massBurnFrac * 0.05);
+      sp.ledger.overrideMassBurned += burnMass;
+      this.logEvent(`SPACE OVERRIDE: ${ov.name.toUpperCase()} (${ov.transitSpeedMult}× TRANSIT, −15% MASS BURN)`);
+    } else if (id === 'mass_driver_overload') {
+      this.logEvent(`SPACE OVERRIDE: ${ov.name.toUpperCase()} (${ov.throughputMult}× THROUGHPUT, ${ov.aggroMult}× CORSAIR AGGRO)`);
+    } else if (id === 'corona_star_lift') {
+      if (this.weather) {
+        this.weather.solarStormTimer = Math.max(this.weather.solarStormTimer || 0, ov.stormDurationSec);
+      }
+      if (sp.relays) {
+        sp.relays.graphDirty = true;
+        if (typeof this.recomputeRelayGraph === 'function') {
+          this.recomputeRelayGraph();
+        }
+      }
+      this._emitAudio('solar_storm', 0, 0, 1.0, 0, 0);
+      this.logEvent(`SPACE OVERRIDE: ${ov.name.toUpperCase()} (SOLAR STORM +35% LIGHT LAG)`);
+    }
+
+    this._emitAudio('space_override', 0, 0, 0.85, 0, 0);
+    return { ok: true, id, duration: ov.duration, cooldown: ov.cooldown };
+  },
+
+  _tickSpaceOverrides(dt) {
+    const sp = this.space;
+    const pat = sp.patrols;
+    const ovs = GAME.space.overrides;
+    for (let i = 0; i < ovs.length; i++) {
+      const ov = ovs[i];
+      const id = ov.id;
+      const a = pat.activeOverrides[id] || 0;
+      if (a > 0) {
+        if (id === 'corona_star_lift') {
+          const lifted = ov.starLiftMassPerSec * dt;
+          sp.ledger.dysonInvestedMass += lifted;
+          this.resources.common += lifted * 0.5;
+        }
+        const nextA = a > dt ? a - dt : 0;
+        pat.activeOverrides[id] = nextA;
+        if (nextA === 0 && id === 'corona_star_lift' && sp.relays) {
+          sp.relays.graphDirty = true;
+        }
+      }
+      const c = pat.overrideCooldowns[id] || 0;
+      if (c > 0) {
+        pat.overrideCooldowns[id] = c > dt ? c - dt : 0;
+      }
+    }
+  },
+
+  _tickMassDrivers(dt) {
+    const sp = this.space;
+    const pat = sp.patrols;
+    const cfg = GAME.space.massDriver;
+    const overloadActive = (pat.activeOverrides.mass_driver_overload || 0) > 0;
+    const rateMult = (overloadActive ? cfg.overloadThroughputMult : 1.0) * (sp.mods?.spaceMassDriverMult || 1.0);
+    const drivers = pat.massDrivers;
+    const bodies = sp.bodies;
+
+    for (let i = 0; i < drivers.length; i++) {
+      const drv = drivers[i];
+      if (!drv.active) continue;
+      const bIdx = findBodyIndex(bodies, drv.bodyId);
+      if (bIdx < 0) continue;
+      const body = bodies[bIdx];
+      if (body.owner !== drv.faction || body.remainingMass <= 1) continue;
+
+      drv.cooldown -= dt * rateMult;
+      if (drv.cooldown <= 0 && pat.oreStreams.length < cfg.maxStreams) {
+        drv.cooldown += cfg.fireIntervalSec;
+        const rawMass = Math.min(body.remainingMass, cfg.basePacketMass);
+        body.remainingMass = Math.max(0, body.remainingMass - rawMass);
+        let pktMass = rawMass;
+        if (overloadActive) {
+          const scatter = rawMass * cfg.overloadScatterLossFrac;
+          pktMass = rawMass - scatter;
+          sp.ledger.overrideMassBurned += scatter;
+        }
+        pat.oreStreams.push({
+          id: pat.streamSeq++,
+          driverId: drv.id,
+          bodyId: drv.bodyId,
+          faction: drv.faction,
+          x: sp.bodyX[bIdx],
+          y: sp.bodyY[bIdx],
+          mass: pktMass,
+          initialMass: pktMass,
+          active: true
+        });
+        drv.totalShipped += pktMass;
+      }
+    }
+  },
+
+  _tickOreStreams(dt) {
+    const sp = this.space;
+    const pat = sp.patrols;
+    const cfg = GAME.space.massDriver;
+    const streams = pat.oreStreams;
+    const speed = cfg.streamSpeedUnitsPerSec;
+    const recvR = cfg.receiverRadius;
+
+    for (let i = streams.length - 1; i >= 0; i--) {
+      const pkt = streams[i];
+      if (!pkt.active || pkt.mass <= 0.01) {
+        streams[i] = streams[streams.length - 1];
+        streams.pop();
+        continue;
+      }
+      const dist = Math.hypot(pkt.x, pkt.y);
+      if (dist <= recvR) {
+        sp.ledger.dysonInvestedMass += pkt.mass;
+        if (pkt.faction === 0) {
+          this.resources.common += pkt.mass;
+        }
+        streams[i] = streams[streams.length - 1];
+        streams.pop();
+        continue;
+      }
+      const step = Math.min(dist, speed * dt);
+      pkt.x -= (pkt.x / dist) * step;
+      pkt.y -= (pkt.y / dist) * step;
+    }
+  },
+
+  _tickCorsairs(dt) {
+    const sp = this.space;
+    const pat = sp.patrols;
+    const cfg = GAME.space.corsair;
+    const overloadActive = (pat.activeOverrides.mass_driver_overload || 0) > 0;
+    const burnActive = (pat.activeOverrides.burn_off_window || 0) > 0;
+    const aggroMult = (overloadActive ? cfg.overloadAggroMult : 1.0) * (burnActive ? cfg.offWindowDetectMult : 1.0);
+
+    // Periodic Corsair spawns from alive Rival Home Worlds using seeded rng.space
+    pat.corsairSpawnTimer -= dt * aggroMult;
+    if (pat.corsairSpawnTimer <= 0 && pat.corsairs.length < cfg.maxWings) {
+      pat.corsairSpawnTimer += cfg.spawnIntervalSec;
+      const bodies = sp.bodies || [];
+      let rivalCount = 0;
+      for (let i = 0; i < bodies.length; i++) {
+        if (bodies[i].kind === 'rival' && bodies[i].owner > 0) rivalCount++;
+      }
+      if (rivalCount > 0) {
+        const pick = Math.floor(this.rng.space() * rivalCount);
+        let seen = 0;
+        for (let i = 0; i < bodies.length; i++) {
+          if (bodies[i].kind === 'rival' && bodies[i].owner > 0) {
+            if (seen === pick) {
+              this.spawnCorsairWing(bodies[i].id, sp.bodyX[i], sp.bodyY[i], bodies[i].owner);
+              break;
+            }
+            seen++;
+          }
+        }
+      }
+    }
+
+    const corsairs = pat.corsairs;
+    const streams = pat.oreStreams;
+    const relayNodes = sp.relays ? sp.relays.nodes : null;
+    const speed = cfg.speedUnitsPerSec;
+    const raidRange = cfg.raidRange;
+
+    for (let i = corsairs.length - 1; i >= 0; i--) {
+      const c = corsairs[i];
+      if (c.hp <= 0) {
+        corsairs[i] = corsairs[corsairs.length - 1];
+        corsairs.pop();
+        continue;
+      }
+
+      // Deterministic nearest target: exposed player oreStream or alive player Lagrange Relay
+      let bestType = null;
+      let bestIdx = -1;
+      let bestDist = Infinity;
+      let tx = 0;
+      let ty = 0;
+
+      for (let s = 0; s < streams.length; s++) {
+        const pkt = streams[s];
+        if (!pkt.active || pkt.faction !== 0 || pkt.mass <= 0.01) continue;
+        const d = Math.hypot(pkt.x - c.x, pkt.y - c.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestType = 'stream';
+          bestIdx = s;
+          tx = pkt.x;
+          ty = pkt.y;
+        }
+      }
+
+      if (relayNodes) {
+        for (let r = 0; r < relayNodes.length; r++) {
+          const rn = relayNodes[r];
+          if (rn.kind !== 'relay' || !rn.alive || rn.faction !== 0) continue;
+          const d = Math.hypot(rn.x - c.x, rn.y - c.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestType = 'relay';
+            bestIdx = r;
+            tx = rn.x;
+            ty = rn.y;
+          }
+        }
+      }
+
+      if (!bestType) continue;
+
+      if (bestDist > raidRange) {
+        const step = Math.min(bestDist, speed * dt);
+        c.x += ((tx - c.x) / bestDist) * step;
+        c.y += ((ty - c.y) / bestDist) * step;
+      } else if (bestType === 'stream') {
+        const pkt = streams[bestIdx];
+        const siphoned = Math.min(pkt.mass, pkt.mass * cfg.raidSiphonFrac * dt);
+        pkt.mass -= siphoned;
+        sp.ledger.massLostToCorsairs += siphoned;
+        // Credit driver raided counter
+        for (let d = 0; d < pat.massDrivers.length; d++) {
+          if (pat.massDrivers[d].id === pkt.driverId) {
+            pat.massDrivers[d].totalRaided += siphoned;
+            break;
+          }
+        }
+        this._emitAudio('corsair_raid', 0, 0, 0.45, c.id, 0.25);
+      } else if (bestType === 'relay') {
+        const rn = relayNodes[bestIdx];
+        rn.hp -= cfg.relayDps * dt;
+        if (rn.hp <= 0 && typeof this.destroyRelayNode === 'function') {
+          this.destroyRelayNode(rn.id);
+        }
+      }
+    }
+  },
+
+  _tickPatrolRoutes(dt) {
+    const sp = this.space;
+    const pat = sp.patrols;
+    const cfg = GAME.space.patrol;
+    const routes = pat.routes;
+    const corsairs = pat.corsairs;
+    const bodies = sp.bodies || [];
+    const speed = cfg.patrolSpeedUnitsPerSec;
+
+    for (let i = 0; i < routes.length; i++) {
+      const rt = routes[i];
+      if (rt.alive === false || !rt.waypoints || rt.waypoints.length === 0) continue;
+
+      const hpFrac = rt.strength / Math.max(1, rt.maxStrength);
+
+      // Retreat (< 30%) immediately even mid-combat; Auto-Refill (< 60%) between engagements
+      if (hpFrac < rt.retreatThreshold) {
+        rt.status = 'retreating';
+      } else if (rt.status !== 'retreating' && rt.status !== 'engaging' && hpFrac < rt.refillThreshold) {
+        rt.status = 'refilling';
+      }
+
+      if (rt.status === 'retreating' || rt.status === 'refilling') {
+        // Steer to nearest friendly owned body (fallback: Home World index 0)
+        let fx = sp.bodyX[0] || 0;
+        let fy = sp.bodyY[0] || 0;
+        let bestD = Infinity;
+        for (let b = 0; b < bodies.length; b++) {
+          if (bodies[b].owner === rt.faction) {
+            const d = Math.hypot(sp.bodyX[b] - rt.x, sp.bodyY[b] - rt.y);
+            if (d < bestD) {
+              bestD = d;
+              fx = sp.bodyX[b];
+              fy = sp.bodyY[b];
+            }
+          }
+        }
+        const dist = Math.hypot(fx - rt.x, fy - rt.y);
+        if (dist > cfg.refillRadius) {
+          const step = Math.min(dist, speed * 1.15 * dt);
+          rt.x += ((fx - rt.x) / dist) * step;
+          rt.y += ((fy - rt.y) / dist) * step;
+        } else {
+          rt.strength = Math.min(rt.maxStrength, rt.strength + rt.maxStrength * cfg.refillRatePerSec * dt);
+          if (rt.strength >= rt.maxStrength * 0.98) {
+            rt.strength = rt.maxStrength;
+            rt.status = 'patrolling';
+          }
+        }
+        continue;
+      }
+
+      // Scan for hostile Corsairs within engage / escort radius
+      const scanR = rt.standingRule === 'escort' ? cfg.escortRadius : cfg.engageRadius;
+      let targetCorsairIdx = -1;
+      let bestCDist = scanR;
+      for (let c = 0; c < corsairs.length; c++) {
+        const wing = corsairs[c];
+        if (wing.hp <= 0 || wing.faction === rt.faction) continue;
+        const d = Math.hypot(wing.x - rt.x, wing.y - rt.y);
+        if (d <= bestCDist) {
+          bestCDist = d;
+          targetCorsairIdx = c;
+        }
+      }
+
+      if (targetCorsairIdx >= 0) {
+        const wing = corsairs[targetCorsairIdx];
+        rt.status = 'engaging';
+        if (bestCDist > 0.04) {
+          const step = Math.min(bestCDist, speed * 1.2 * dt);
+          rt.x += ((wing.x - rt.x) / bestCDist) * step;
+          rt.y += ((wing.y - rt.y) / bestCDist) * step;
+        }
+        if (bestCDist <= 0.10) {
+          const squadDps = cfg.baseSquadDps * (this.mods?.combatMult || 1.0);
+          wing.hp -= squadDps * dt;
+          rt.strength = Math.max(0, rt.strength - wing.dps * dt);
+          if (wing.hp <= 0) {
+            corsairs[targetCorsairIdx] = corsairs[corsairs.length - 1];
+            corsairs.pop();
+            rt.kills++;
+            rt.intercepts++;
+            rt.status = 'patrolling';
+            this._emitAudio('patrol_intercept', 0, 0, 0.7, rt.id, 0.12);
+          } else if (rt.standingRule === 'retreat' && (rt.strength / Math.max(1, rt.maxStrength)) < rt.retreatThreshold) {
+            rt.status = 'retreating';
+          }
+        }
+        continue;
+      }
+
+      // Normal waypoint patrol tracking live orbital positions
+      rt.status = 'patrolling';
+      const wpCount = rt.waypoints.length;
+      if (rt.wpIdx >= wpCount) rt.wpIdx = 0;
+      let pos = resolveWaypointPos(sp, rt.waypoints[rt.wpIdx], _wpScratch);
+      if (!pos.valid) {
+        // Gracefully skip destroyed relay waypoints
+        for (let stepTry = 1; stepTry < wpCount; stepTry++) {
+          const nextIdx = (rt.wpIdx + stepTry) % wpCount;
+          pos = resolveWaypointPos(sp, rt.waypoints[nextIdx], _wpScratch);
+          if (pos.valid) {
+            rt.wpIdx = nextIdx;
+            break;
+          }
+        }
+      }
+      if (!pos.valid) continue;
+
+      const dWp = Math.hypot(pos.x - rt.x, pos.y - rt.y);
+      if (dWp <= cfg.waypointArriveRadius) {
+        rt.wpIdx = (rt.wpIdx + 1) % wpCount;
+      } else {
+        const step = Math.min(dWp, speed * dt);
+        rt.x += ((pos.x - rt.x) / dWp) * step;
+        rt.y += ((pos.y - rt.y) / dWp) * step;
+      }
+    }
+  },
+
+  _tickSpacePatrols(dt) {
+    const sp = this.space;
+    if (!sp || !sp.unlocked || !sp.patrols) return;
+    this._tickSpaceOverrides(dt);
+    this._tickMassDrivers(dt);
+    this._tickOreStreams(dt);
+    this._tickCorsairs(dt);
+    this._tickPatrolRoutes(dt);
+  }
+};

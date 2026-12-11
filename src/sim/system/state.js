@@ -74,9 +74,47 @@ export function initSpaceState(seed, config) {
       spaceOrbitalEnergy: 0,
       spaceMassDriverMult: 1.0
     },
-    // Forward-compatible Wave B2-B5 containers (pre-declared to avoid hidden-class transitions)
-    relays: null,
-    patrols: null,
+    ledger: {
+      totalSystemMass: 0,
+      dysonInvestedMass: 0,
+      terrestrialWarBurned: 0,
+      kineticRodBurned: 0,
+      massLostToCorsairs: 0,
+      overrideMassBurned: 0
+    },
+    // Wave B2: Speed-of-Light Latency & Multi-Hop Lagrange Relays
+    relays: {
+      tick: 0,
+      tickAccum: 0,
+      lastRecomputeTick: -10,
+      graphDirty: true,
+      nextNodeId: 0,
+      cmdSeq: 1,
+      executedCount: 0,
+      lastResolved: null,
+      nodes: [],
+      commandQueue: [],
+      lightRings: [],
+      telemetryNotices: [],
+      telemetryHistory: Object.create(null),
+      expeditions: []
+    },
+    // Wave B3: Mass Drivers, Corsairs, Automated Patrol Routes & Space Overrides
+    patrols: {
+      massDrivers: [],
+      oreStreams: [],
+      corsairs: [],
+      routes: [],
+      driverSeq: 1,
+      streamSeq: 1,
+      corsairSeq: 1,
+      routeSeq: 1,
+      corsairSpawnTimer: 12,
+      activeOverrides: { burn_off_window: 0, mass_driver_overload: 0, corona_star_lift: 0 },
+      overrideCooldowns: { burn_off_window: 0, mass_driver_overload: 0, corona_star_lift: 0 },
+      manualMilitaryCmdTicks: []
+    },
+    // Forward-compatible Wave B4-B5 containers (pre-declared to avoid hidden-class transitions)
     o2s: null,
     dyson: null
   };
@@ -125,6 +163,13 @@ export function createSystemBodies(seed, config, rng) {
     owner: 0,
     archetypeId: 'myrmidon',
     occluded: false,
+    hasMassDriver: false,
+    commStatus: 'LINKED',
+    standingOrder: 'harvest',
+    telemetryLagSec: 0,
+    telemetryLabel: 'as of T−0 s',
+    directorAlive: true,
+    autonomousTicks: 0,
     rngCursor: (((seed >>> 0) ^ 0x9E3779B9) >>> 0) || 1
   });
 
@@ -177,6 +222,13 @@ export function createSystemBodies(seed, config, rng) {
       owner: -1,
       archetypeId: null,
       occluded: false,
+      hasMassDriver: false,
+      commStatus: 'LINKED',
+      standingOrder: 'harvest',
+      telemetryLagSec: 0,
+      telemetryLabel: 'as of T−0 s',
+      directorAlive: true,
+      autonomousTicks: 0,
       rngCursor: (Math.floor(rand() * 0x7FFFFFFF) + 1) >>> 0
     });
   }
@@ -212,6 +264,13 @@ export function createSystemBodies(seed, config, rng) {
       owner: r + 1,
       archetypeId: arch.id,
       occluded: false,
+      hasMassDriver: false,
+      commStatus: 'LINKED',
+      standingOrder: 'defend',
+      telemetryLagSec: 0,
+      telemetryLabel: 'as of T−0 s',
+      directorAlive: true,
+      autonomousTicks: 0,
       rngCursor: (Math.floor(rand() * 0x7FFFFFFF) + 1) >>> 0
     });
   }
@@ -244,6 +303,12 @@ export const spaceStateMethods = {
     }
     if (typeof this._tickSpaceOrbits === 'function') {
       this._tickSpaceOrbits(0);
+    }
+    if (typeof this._initSpaceRelays === 'function') {
+      this._initSpaceRelays(snapshot);
+    }
+    if (typeof this._initSpacePatrols === 'function') {
+      this._initSpacePatrols(snapshot);
     }
     return sp;
   },

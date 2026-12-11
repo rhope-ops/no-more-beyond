@@ -8,6 +8,8 @@ import { ORBIT_SIN_LUT, ORBIT_COS_LUT } from './sim/system/orbits.js';
 const STARFIELD_COUNT = 420;
 const ORBIT_SEGMENTS = 96;
 const MAX_BODY_INSTANCES = 32;
+const MAX_SPACE_LINES = 256;       // Relay links + patrol route segments + ore stream trails
+const MAX_SPACE_ENTITIES = 192;    // Relays (64) + Ore streams (64) + Corsairs (24) + Patrols (32)
 
 function compileShader(gl, type, src) {
   const s = gl.createShader(type);
@@ -147,6 +149,8 @@ export class SpaceRenderer {
     this._orbitSeedKey = '';
     this._orbitVertCount = 0;
     this._bodyInstanceData = new Float32Array(MAX_BODY_INSTANCES * 8);
+    this._entityInstanceData = new Float32Array(MAX_SPACE_ENTITIES * 8);
+    this._dynLineData = new Float32Array(MAX_SPACE_LINES * 2 * 6);
     this._starInstanceData = new Float32Array(8);
     this._lastScaleX = 1;
     this._lastScaleY = 1;
@@ -229,7 +233,7 @@ export class SpaceRenderer {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this._instVb);
-    gl.bufferData(gl.ARRAY_BUFFER, MAX_BODY_INSTANCES * 8 * 4, gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, MAX_SPACE_ENTITIES * 8 * 4, gl.DYNAMIC_DRAW);
     // loc 1: aCenter (vec2), loc 2: aRadius (float), loc 3: aColor (vec4), loc 4: aKind (float)
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 0);
@@ -243,6 +247,17 @@ export class SpaceRenderer {
     gl.enableVertexAttribArray(4);
     gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 32, 28);
     gl.vertexAttribDivisor(4, 1);
+
+    // 4. Dynamic lines VAO (Relay links, Patrol routes, Mass-Driver beams — 1 batched gl.LINES call)
+    this._dynLineVao = gl.createVertexArray();
+    this._dynLineVb = gl.createBuffer();
+    gl.bindVertexArray(this._dynLineVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this._dynLineVb);
+    gl.bufferData(gl.ARRAY_BUFFER, this._dynLineData.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
 
     gl.bindVertexArray(null);
     this._inited = true;
@@ -442,6 +457,119 @@ export class SpaceRenderer {
       drawCalls++;
     }
 
+    // Draw 5: Batched Relay Links, Mass-Driver Beams & Patrol Route Segments (1 gl.LINES call)
+    const ld = this._dynLineData;
+    let lPtr = 0;
+    const maxLineFloats = MAX_SPACE_LINES * 12;
+    const pushSeg = (x0, y0, x1, y1, r, g, b, a) => {
+      if (lPtr + 12 > maxLineFloats) return;
+      ld[lPtr++] = x0; ld[lPtr++] = y0; ld[lPtr++] = r; ld[lPtr++] = g; ld[lPtr++] = b; ld[lPtr++] = a;
+      ld[lPtr++] = x1; ld[lPtr++] = y1; ld[lPtr++] = r; ld[lPtr++] = g; ld[lPtr++] = b; ld[lPtr++] = a;
+    };
+
+    if (sp.relays && Array.isArray(sp.relays.nodes)) {
+      const rNodes = sp.relays.nodes;
+      for (let i = 1; i < rNodes.length; i++) {
+        const nd = rNodes[i];
+        if (!nd.alive || !nd.reachable || nd.routePrev < 0 || nd.routePrev >= rNodes.length) continue;
+        const prev = rNodes[nd.routePrev];
+        if (!prev || !prev.alive) continue;
+        pushSeg(prev.x, prev.y, nd.x, nd.y, 0.32, 0.84, 0.78, 0.42);
+      }
+    }
+
+    if (sp.patrols) {
+      const routes = sp.patrols.routes || [];
+      for (let i = 0; i < routes.length; i++) {
+        const rt = routes[i];
+        if (rt.alive === false || !rt.waypoints || rt.waypoints.length < 2) continue;
+        for (let w = 0; w < rt.waypoints.length; w++) {
+          const wpA = rt.waypoints[w];
+          const wpB = rt.waypoints[(w + 1) % rt.waypoints.length];
+          const pA = this._resolveWpCoords(sp, wpA);
+          const pB = this._resolveWpCoords(sp, wpB);
+          if (pA && pB) {
+            pushSeg(pA.x, pA.y, pB.x, pB.y, 0.42, 0.72, 0.96, 0.34);
+          }
+        }
+      }
+      const streams = sp.patrols.oreStreams || [];
+      for (let i = 0; i < streams.length; i++) {
+        const pkt = streams[i];
+        if (!pkt.active) continue;
+        const d = Math.hypot(pkt.x, pkt.y);
+        if (d > 0.05) {
+          const tx = pkt.x - (pkt.x / d) * 0.045;
+          const ty = pkt.y - (pkt.y / d) * 0.045;
+          pushSeg(pkt.x, pkt.y, tx, ty, 0.96, 0.78, 0.32, 0.65);
+        }
+      }
+    }
+
+    if (lPtr > 0) {
+      gl.useProgram(this._progOrbit);
+      gl.uniform2f(this._uOrbit.uScale, scaleX, scaleY);
+      gl.uniform2f(this._uOrbit.uPan, this.panX, this.panY);
+      gl.uniform1f(this._uOrbit.uAlpha, alpha);
+      gl.bindVertexArray(this._dynLineVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this._dynLineVb);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, ld.subarray(0, lPtr));
+      gl.drawArrays(gl.LINES, 0, lPtr / 6);
+      drawCalls++;
+    }
+
+    // Draw 6: Batched Space Entities (Lagrange Relays + Ore Packets + Corsairs + Patrols — 1 instanced call)
+    const ed = this._entityInstanceData;
+    let eCnt = 0;
+    const pushEnt = (x, y, r, cr, cg, cb, ca, kind) => {
+      if (eCnt >= MAX_SPACE_ENTITIES) return;
+      const base = eCnt * 8;
+      ed[base + 0] = x; ed[base + 1] = y; ed[base + 2] = r;
+      ed[base + 3] = cr; ed[base + 4] = cg; ed[base + 5] = cb; ed[base + 6] = ca;
+      ed[base + 7] = kind;
+      eCnt++;
+    };
+
+    if (sp.relays && Array.isArray(sp.relays.nodes)) {
+      const rNodes = sp.relays.nodes;
+      for (let i = 0; i < rNodes.length; i++) {
+        const nd = rNodes[i];
+        if (nd.kind === 'relay' && nd.alive) {
+          pushEnt(nd.x, nd.y, 0.011, 0.34, 0.92, 0.86, 0.95, 1.0);
+        }
+      }
+    }
+    if (sp.patrols) {
+      const streams = sp.patrols.oreStreams || [];
+      for (let i = 0; i < streams.length; i++) {
+        const pkt = streams[i];
+        if (pkt.active) pushEnt(pkt.x, pkt.y, 0.008, 0.98, 0.80, 0.30, 0.92, 2.0);
+      }
+      const corsairs = sp.patrols.corsairs || [];
+      for (let i = 0; i < corsairs.length; i++) {
+        const c = corsairs[i];
+        if (c.hp > 0) pushEnt(c.x, c.y, 0.012, 0.94, 0.30, 0.28, 0.95, 3.0);
+      }
+      const routes = sp.patrols.routes || [];
+      for (let i = 0; i < routes.length; i++) {
+        const rt = routes[i];
+        if (rt.alive !== false) pushEnt(rt.x, rt.y, 0.012, 0.45, 0.78, 1.0, 0.95, 1.0);
+      }
+    }
+
+    if (eCnt > 0) {
+      gl.useProgram(this._progDisc);
+      gl.uniform2f(this._uDisc.uScale, scaleX, scaleY);
+      gl.uniform2f(this._uDisc.uPan, this.panX, this.panY);
+      gl.uniform1f(this._uDisc.uAlpha, alpha);
+      gl.uniform1f(this._uDisc.uTime, t);
+      gl.bindVertexArray(this._discVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this._instVb);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, ed.subarray(0, eCnt * 8));
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, eCnt);
+      drawCalls++;
+    }
+
     gl.bindVertexArray(null);
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
@@ -452,6 +580,25 @@ export class SpaceRenderer {
     }
 
     return drawCalls;
+  }
+
+  _resolveWpCoords(sp, wp) {
+    if (!wp) return null;
+    if (wp.kind === 'relay' && sp.relays && Array.isArray(sp.relays.nodes)) {
+      for (let i = 0; i < sp.relays.nodes.length; i++) {
+        const nd = sp.relays.nodes[i];
+        if (nd.id === wp.id && nd.alive) return { x: nd.x, y: nd.y };
+      }
+      return null;
+    }
+    if (sp.bodies) {
+      for (let i = 0; i < sp.bodies.length; i++) {
+        if (sp.bodies[i].id === wp.id) {
+          return { x: sp.bodyX[i], y: sp.bodyY[i] };
+        }
+      }
+    }
+    return null;
   }
 
   _drawSpaceHud(engine, w, h, dpr, alpha, clearFirst) {
@@ -485,10 +632,33 @@ export class SpaceRenderer {
         ctx.fillStyle = b.kind === 'rival'
           ? 'rgba(240, 142, 126, 0.90)'
           : 'rgba(220, 238, 240, 0.90)';
-        const tag = sp.bodyOccluded[i] ? `${b.name.toUpperCase()} [OCCLUDED]` : b.name.toUpperCase();
+        const lagStr = (b.id !== 0 && !b.occluded && b.telemetryLabel) ? ` · ${b.telemetryLabel.toUpperCase()}` : '';
+        const tag = b.occluded
+          ? `${b.name.toUpperCase()} [OCCLUDED]`
+          : `${b.name.toUpperCase()}${lagStr}`;
         ctx.fillText(tag, pos.sx, pos.sy - 16);
       }
     }
+
+    // Expanding light-cone rings (Wave B2)
+    const rings = sp.relays?.lightRings;
+    if (Array.isArray(rings) && rings.length > 0) {
+      const pxScale = Math.abs(this._lastScaleX) * 0.5 * w;
+      ctx.lineWidth = 1.25;
+      for (let i = 0; i < rings.length; i++) {
+        const r = rings[i];
+        const pos = this.worldToScreen(r.x, r.y);
+        const radPx = Math.max(2, r.radius * pxScale);
+        const fade = Math.max(0.12, 1.0 - (r.radius / Math.max(0.01, r.maxRadius)));
+        ctx.strokeStyle = r.severed
+          ? `rgba(240, 96, 86, ${(fade * 0.85).toFixed(2)})`
+          : `rgba(110, 235, 220, ${(fade * 0.78).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(pos.sx, pos.sy, radPx, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
     ctx.restore();
   }
 }

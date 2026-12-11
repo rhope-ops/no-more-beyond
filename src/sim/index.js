@@ -11,6 +11,8 @@ import { saveMethods, safeLoadEngine, loadFromStorageEngine } from './save.js';
 import { initSpaceState, createSystemBodies, spaceStateMethods } from './system/state.js';
 import { ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow, spaceOrbitMethods } from './system/orbits.js';
 import { dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault, spaceHeartbeatMethods } from './system/heartbeat.js';
+import { isSegmentOccludedByStar, spaceRelayMethods } from './system/relay.js';
+import { spacePatrolMethods } from './system/patrol.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -26,7 +28,8 @@ export { lutPow18 } from './swarm.js';
 export {
   initSpaceState, createSystemBodies,
   ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow,
-  dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault
+  dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault,
+  isSegmentOccludedByStar
 };
 
 export class NMBEngine {
@@ -228,10 +231,12 @@ export class NMBEngine {
     this._tickConvergence(dt);
     if (this.phase === 'victory') return;
 
-    // Phase B Waves B0-B1: Star System Orbits & Staggered Heartbeats (only when Space is unlocked so Phase A hashes stay bit-identical)
+    // Phase B Waves B0-B3: Star System Orbits, Heartbeats, Relays & Patrols (only when Space is unlocked so Phase A hashes stay bit-identical)
     if (this.space && this.space.unlocked) {
       this._tickSpaceOrbits(dt);
       this._tickSpaceHeartbeats(dt);
+      this._tickSpaceRelays(dt);
+      this._tickSpacePatrols(dt);
     }
 
     // Check Core Overrun Reset (E1 / R22)
@@ -331,5 +336,7 @@ Object.assign(
   saveMethods,
   spaceStateMethods,
   spaceOrbitMethods,
-  spaceHeartbeatMethods
+  spaceHeartbeatMethods,
+  spaceRelayMethods,
+  spacePatrolMethods
 );

@@ -2601,6 +2601,16 @@ export class NMBAudio {
           return this.playDormancyChime();
         case 'awakening':
           return this.playAwakeningChime();
+        case 'light_ring':
+          return this.playInsightChime(z, pan);
+        case 'relay_severed':
+          return this.playAberrationFracture(z, pan);
+        case 'corsair_raid':
+          return this.playRangedShot(evIntensity, z, pan);
+        case 'patrol_intercept':
+          return this.playMeleeClash(evIntensity, z, pan);
+        case 'space_override':
+          return this.playAwakeningChime();
         default:
           return false;
       }

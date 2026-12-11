@@ -642,7 +642,104 @@ export const GAME = Object.freeze({
     zoomSystemMax: 2.0,
     infectionDefectSec: 20.0,
     quarantineCureRate: 0.5,
-    maxInputLog: 256
+    maxInputLog: 256,
+    tickRateHz: 10,
+    relay: {
+      maxNodes: 64,
+      starOcclusionRadius: 0.14,
+      maxEdgeRange: 1.35,
+      lightSpeedUnitsPerSec: 0.055,
+      minTransitSec: 10,
+      maxTransitSec: 45,
+      hopLatencySec: 1.5,
+      cognitiveLagMult: 0.85,
+      stormLagMult: 1.35,
+      recomputeIntervalTicks: 10,
+      relayHp: 120,
+      relayBuildCost: { uncommon: 15, rare: 6, exotic: 2 },
+      maxCommandQueue: 128,
+      maxLightRings: 32,
+      telemetryBufferSize: 16
+    },
+    massDriver: {
+      maxDrivers: 24,
+      maxStreams: 64,
+      fireIntervalSec: 4.0,
+      streamSpeedUnitsPerSec: 0.18,
+      basePacketMass: 45,
+      receiverRadius: 0.20,
+      overloadThroughputMult: 2.2,
+      overloadScatterLossFrac: 0.15
+    },
+    corsair: {
+      maxWings: 24,
+      spawnIntervalSec: 22.0,
+      baseHp: 80,
+      baseDps: 14,
+      speedUnitsPerSec: 0.14,
+      raidRange: 0.06,
+      raidSiphonFrac: 0.45,
+      relayDps: 22,
+      overloadAggroMult: 1.8,
+      offWindowDetectMult: 1.5
+    },
+    patrol: {
+      maxRoutesPerFaction: 8,
+      maxWaypointsPerRoute: 6,
+      defaultRefillThreshold: 0.60,
+      defaultRetreatThreshold: 0.30,
+      patrolSpeedUnitsPerSec: 0.16,
+      engageRadius: 0.22,
+      escortRadius: 0.28,
+      refillRadius: 0.08,
+      waypointArriveRadius: 0.05,
+      refillRatePerSec: 0.18,
+      baseSquadMaxStrength: 100,
+      baseSquadDps: 24,
+      manualCmdTargetPerMin: 1.0
+    },
+    overrides: [
+      {
+        id: 'burn_off_window',
+        name: 'Burn-All-Delta-V Off-Window Launch',
+        duration: 40,
+        cooldown: 90,
+        exoticCost: 6,
+        neveniteCost: 1,
+        upside: 'Immediate off-window launch at 2.0× transit speed',
+        downside: 'Burns 15% launch mass, −25% arrival integrity, 1.5× Corsair detectability',
+        transitSpeedMult: 2.0,
+        massBurnFrac: 0.15,
+        integrityMult: 0.75,
+        detectMult: 1.5
+      },
+      {
+        id: 'mass_driver_overload',
+        name: 'Unshielded Mass-Driver Overload',
+        duration: 45,
+        cooldown: 95,
+        exoticCost: 8,
+        neveniteCost: 0,
+        upside: '2.2× Mass-Driver ore stream throughput',
+        downside: '1.8× Corsair raid aggro and 15% unshielded stream scatter mass burn',
+        throughputMult: 2.2,
+        aggroMult: 1.8,
+        scatterLossFrac: 0.15
+      },
+      {
+        id: 'corona_star_lift',
+        name: 'Emergency Corona Star-Lift',
+        duration: 30,
+        cooldown: 110,
+        exoticCost: 10,
+        neveniteCost: 2,
+        upside: 'Immediate high-yield Star-Lifted mass burst into Dyson reserves',
+        downside: 'Triggers system-wide Solar Storm and +35% light-lag jitter during surge',
+        starLiftMassPerSec: 18,
+        stormDurationSec: 30,
+        lagMult: 1.35
+      }
+    ]
   },
 
   // Phase B — Space / Orbital / Dyson Introspection Card Pools (R39)
