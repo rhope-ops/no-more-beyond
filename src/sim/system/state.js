@@ -76,11 +76,18 @@ export function initSpaceState(seed, config) {
     },
     ledger: {
       totalSystemMass: 0,
+      totalSystemMassBudget: 0,
+      starLiftedMass: 0,
       dysonInvestedMass: 0,
       terrestrialWarBurned: 0,
+      terrestrialWarBurnedMass: 0,
       kineticRodBurned: 0,
+      kineticRodBurnedMass: 0,
       massLostToCorsairs: 0,
-      overrideMassBurned: 0
+      corsairRaidedMass: 0,
+      overrideMassBurned: 0,
+      surfaceExtractedMass: 0,
+      activeEfficiencyMult: sp.dyson?.etaRef ?? 1.0
     },
     // Wave B2: Speed-of-Light Latency & Multi-Hop Lagrange Relays
     relays: {
@@ -114,9 +121,43 @@ export function initSpaceState(seed, config) {
       overrideCooldowns: { burn_off_window: 0, mass_driver_overload: 0, corona_star_lift: 0 },
       manualMilitaryCmdTicks: []
     },
-    // Forward-compatible Wave B4-B5 containers (pre-declared to avoid hidden-class transitions)
-    o2s: null,
-    dyson: null
+    // Wave B4: Orbital-to-Surface Warfare & Holdout Orbital Raiders
+    o2s: {
+      orbitalEnergy: sp.o2s?.orbitalEnergyStart ?? 60,
+      orbitalEnergyCap: sp.o2s?.orbitalEnergyCap ?? 100,
+      cooldowns: {
+        shade_array: 0,
+        kinetic_rod: 0,
+        relay_drop: 0,
+        signal_jam: 0
+      },
+      activeShades: Object.create(null),
+      activeJams: Object.create(null),
+      o2sLog: Object.create(null),
+      visualPulses: [],
+      holdouts: [],
+      holdoutRaiders: [],
+      raiderSeq: 1,
+      driverDegradeTimers: Object.create(null),
+      warnings: []
+    },
+    // Wave B5: Dyson Lattice Blueprinting, Finite Mass Accounting Ledger & Seed Launch
+    dyson: {
+      starTargetMass: sp.dyson?.starTargetMass ?? 2400000,
+      etaRef: sp.dyson?.etaRef ?? 1.0,
+      activeEfficiencyMult: sp.dyson?.etaRef ?? 1.0,
+      starLiftingUnlocked: false,
+      starLiftedMass: 0,
+      dysonCoveragePct: 0,
+      optimumCoveragePct: 0,
+      seedLaunchUnlocked: false,
+      seedLaunchReason: null,
+      seedLaunched: false,
+      activeTrial: null,
+      trialSeq: 1,
+      trialHistory: [],
+      solarStormTimer: 0
+    }
   };
 }
 
@@ -309,6 +350,12 @@ export const spaceStateMethods = {
     }
     if (typeof this._initSpacePatrols === 'function') {
       this._initSpacePatrols(snapshot);
+    }
+    if (typeof this._initSpaceO2S === 'function') {
+      this._initSpaceO2S(snapshot);
+    }
+    if (typeof this._initSpaceDyson === 'function') {
+      this._initSpaceDyson(snapshot);
     }
     return sp;
   },

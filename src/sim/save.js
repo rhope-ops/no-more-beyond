@@ -271,11 +271,18 @@ export const saveMethods = {
         inputLog: Array.isArray(this.space.inputLog) ? this.space.inputLog.slice(-(GAME.space.maxInputLog || 256)) : [],
         ledger: this.space.ledger ? {
           totalSystemMass: this.space.ledger.totalSystemMass || 0,
+          totalSystemMassBudget: this.space.ledger.totalSystemMassBudget || this.space.ledger.totalSystemMass || 0,
+          starLiftedMass: this.space.ledger.starLiftedMass || 0,
           dysonInvestedMass: this.space.ledger.dysonInvestedMass || 0,
           terrestrialWarBurned: this.space.ledger.terrestrialWarBurned || 0,
+          terrestrialWarBurnedMass: this.space.ledger.terrestrialWarBurnedMass || this.space.ledger.terrestrialWarBurned || 0,
           kineticRodBurned: this.space.ledger.kineticRodBurned || 0,
+          kineticRodBurnedMass: this.space.ledger.kineticRodBurnedMass || this.space.ledger.kineticRodBurned || 0,
           massLostToCorsairs: this.space.ledger.massLostToCorsairs || 0,
-          overrideMassBurned: this.space.ledger.overrideMassBurned || 0
+          corsairRaidedMass: this.space.ledger.corsairRaidedMass || this.space.ledger.massLostToCorsairs || 0,
+          overrideMassBurned: this.space.ledger.overrideMassBurned || 0,
+          surfaceExtractedMass: this.space.ledger.surfaceExtractedMass || 0,
+          activeEfficiencyMult: this.space.ledger.activeEfficiencyMult || 1.0
         } : null,
         relays: this.space.relays ? {
           tick: Math.max(0, Math.round(this.space.relays.tick || 0)),
@@ -382,6 +389,54 @@ export const saveMethods = {
           activeOverrides: { ...this.space.patrols.activeOverrides },
           overrideCooldowns: { ...this.space.patrols.overrideCooldowns },
           manualMilitaryCmdTicks: Array.isArray(this.space.patrols.manualMilitaryCmdTicks) ? this.space.patrols.manualMilitaryCmdTicks.slice(-256) : []
+        } : null,
+        o2s: this.space.o2s ? {
+          orbitalEnergy: this.space.o2s.orbitalEnergy || 0,
+          orbitalEnergyCap: this.space.o2s.orbitalEnergyCap || (GAME.space.o2s?.orbitalEnergyCap ?? 100),
+          cooldowns: { ...this.space.o2s.cooldowns },
+          raiderSeq: Math.max(1, Math.round(this.space.o2s.raiderSeq || 1)),
+          holdouts: Array.isArray(this.space.o2s.holdouts) ? this.space.o2s.holdouts.slice(0, 16).map(h => ({
+            id: h.id | 0,
+            name: String(h.name || 'Holdout').slice(0, 40),
+            speciesId: String(h.speciesId || 'eciton').slice(0, 24),
+            personality: String(h.personality || 'desperate').slice(0, 24),
+            probes: Math.max(0, Math.round(h.probes || 0)),
+            x: h.x || 0,
+            y: h.y || 0,
+            orbitalProgress: h.orbitalProgress || 0,
+            orbitalUnlocked: Boolean(h.orbitalUnlocked),
+            launchCooldown: h.launchCooldown || 0,
+            alive: h.alive !== false
+          })) : [],
+          holdoutRaiders: Array.isArray(this.space.o2s.holdoutRaiders) ? this.space.o2s.holdoutRaiders.slice(0, GAME.space.o2s?.holdouts?.maxRaiders ?? 16).map(r => ({
+            id: r.id | 0,
+            holdoutId: r.holdoutId | 0,
+            faction: r.faction | 0,
+            targetKind: r.targetKind === 'moon_race' ? 'moon_race' : 'mass_driver',
+            targetBodyId: r.targetBodyId | 0,
+            x: r.x || 0,
+            y: r.y || 0,
+            hp: r.hp || 0,
+            maxHp: r.maxHp || 95,
+            dps: r.dps || 16
+          })) : [],
+          o2sLog: this.space.o2s.o2sLog ? Object.assign({}, this.space.o2s.o2sLog) : {}
+        } : null,
+        dyson: this.space.dyson ? {
+          starTargetMass: this.space.dyson.starTargetMass || (GAME.space.dyson?.starTargetMass ?? 2400000),
+          etaRef: this.space.dyson.etaRef || 1.0,
+          activeEfficiencyMult: this.space.dyson.activeEfficiencyMult || 1.0,
+          starLiftingUnlocked: Boolean(this.space.dyson.starLiftingUnlocked),
+          starLiftedMass: this.space.dyson.starLiftedMass || 0,
+          dysonCoveragePct: this.space.dyson.dysonCoveragePct || 0,
+          optimumCoveragePct: this.space.dyson.optimumCoveragePct || 0,
+          seedLaunchUnlocked: Boolean(this.space.dyson.seedLaunchUnlocked),
+          seedLaunchReason: this.space.dyson.seedLaunchReason || null,
+          seedLaunched: Boolean(this.space.dyson.seedLaunched),
+          activeTrial: this.space.dyson.activeTrial ? { ...this.space.dyson.activeTrial } : null,
+          trialSeq: Math.max(1, Math.round(this.space.dyson.trialSeq || 1)),
+          trialHistory: Array.isArray(this.space.dyson.trialHistory) ? this.space.dyson.trialHistory.slice(-(GAME.space.dyson?.maxTrialHistory ?? 16)) : [],
+          solarStormTimer: this.space.dyson.solarStormTimer || 0
         } : null
       } : null,
       rngState,
@@ -764,11 +819,22 @@ export function safeLoadEngine(EngineClass, rawJson) {
         if (rs.ledger && typeof rs.ledger === 'object' && !Array.isArray(rs.ledger) && eng.space.ledger) {
           const sl = eng.space.ledger;
           sl.totalSystemMass = numClamp(rs.ledger.totalSystemMass, 0, 1e12, 0);
+          sl.totalSystemMassBudget = numClamp(rs.ledger.totalSystemMassBudget, 0, 1e12, sl.totalSystemMass);
+          sl.totalSystemMass = sl.totalSystemMassBudget;
+          sl.starLiftedMass = numClamp(rs.ledger.starLiftedMass, 0, 1e12, 0);
           sl.dysonInvestedMass = numClamp(rs.ledger.dysonInvestedMass, 0, 1e12, 0);
           sl.terrestrialWarBurned = numClamp(rs.ledger.terrestrialWarBurned, 0, 1e12, 0);
+          sl.terrestrialWarBurnedMass = numClamp(rs.ledger.terrestrialWarBurnedMass, 0, 1e12, sl.terrestrialWarBurned);
+          sl.terrestrialWarBurned = sl.terrestrialWarBurnedMass;
           sl.kineticRodBurned = numClamp(rs.ledger.kineticRodBurned, 0, 1e12, 0);
+          sl.kineticRodBurnedMass = numClamp(rs.ledger.kineticRodBurnedMass, 0, 1e12, sl.kineticRodBurned);
+          sl.kineticRodBurned = sl.kineticRodBurnedMass;
           sl.massLostToCorsairs = numClamp(rs.ledger.massLostToCorsairs, 0, 1e12, 0);
+          sl.corsairRaidedMass = numClamp(rs.ledger.corsairRaidedMass, 0, 1e12, sl.massLostToCorsairs);
+          sl.massLostToCorsairs = sl.corsairRaidedMass;
           sl.overrideMassBurned = numClamp(rs.ledger.overrideMassBurned, 0, 1e12, 0);
+          sl.surfaceExtractedMass = numClamp(rs.ledger.surfaceExtractedMass, 0, 1e12, 0);
+          sl.activeEfficiencyMult = numClamp(rs.ledger.activeEfficiencyMult, 0.5, 10.0, 1.0);
         }
 
         // Restore Wave B2 relays (E22: exact commandQueue, arrivalTick, hops, severed flags)
@@ -962,6 +1028,90 @@ export function safeLoadEngine(EngineClass, rawJson) {
           dp.manualMilitaryCmdTicks = Array.isArray(spIn.manualMilitaryCmdTicks)
             ? spIn.manualMilitaryCmdTicks.slice(-256).map(t => Math.round(numClamp(t, 0, 1e9, 0)))
             : [];
+        }
+
+        // Restore Wave B4 O2S state & Holdout Raiders
+        if (rs.o2s && typeof rs.o2s === 'object' && !Array.isArray(rs.o2s) && eng.space.o2s) {
+          const so = rs.o2s;
+          const do2 = eng.space.o2s;
+          const o2Cfg = GAME.space.o2s;
+          do2.orbitalEnergyCap = numClamp(so.orbitalEnergyCap, 20, 20000, o2Cfg.orbitalEnergyCap);
+          do2.orbitalEnergy = numClamp(so.orbitalEnergy, 0, do2.orbitalEnergyCap, o2Cfg.orbitalEnergyStart);
+          do2.raiderSeq = Math.round(numClamp(so.raiderSeq, 1, 1e9, 1));
+          for (const tk of ['shade_array', 'kinetic_rod', 'relay_drop', 'signal_jam']) {
+            do2.cooldowns[tk] = numClamp(so.cooldowns?.[tk], 0, 2000, 0);
+          }
+          if (Array.isArray(so.holdouts)) {
+            do2.holdouts = so.holdouts.slice(0, 16).filter(h => h && typeof h === 'object').map(h => ({
+              id: Math.round(numClamp(h.id, 0, 1000, 1)),
+              name: typeof h.name === 'string' ? h.name.slice(0, 40) : 'Holdout',
+              speciesId: typeof h.speciesId === 'string' ? h.speciesId.slice(0, 24) : 'eciton',
+              personality: typeof h.personality === 'string' ? h.personality.slice(0, 24) : 'desperate',
+              probes: Math.round(numClamp(h.probes, 0, 1e6, 0)),
+              x: numClamp(h.x, -1, 1, 0),
+              y: numClamp(h.y, -1, 1, 0),
+              orbitalProgress: numClamp(h.orbitalProgress, 0, 1000, 0),
+              orbitalUnlocked: Boolean(h.orbitalUnlocked),
+              launchCooldown: numClamp(h.launchCooldown, 0, 600, 0),
+              alive: h.alive !== false
+            }));
+          }
+          if (Array.isArray(so.holdoutRaiders)) {
+            do2.holdoutRaiders = so.holdoutRaiders.slice(0, o2Cfg.holdouts.maxRaiders).filter(r => r && typeof r === 'object').map(r => ({
+              id: Math.round(numClamp(r.id, 1, 1e9, 1)),
+              holdoutId: Math.round(numClamp(r.holdoutId, 0, 1000, 1)),
+              faction: Math.round(numClamp(r.faction, 0, 1000, 1)),
+              targetKind: r.targetKind === 'moon_race' ? 'moon_race' : 'mass_driver',
+              targetBodyId: Math.round(numClamp(r.targetBodyId, 0, 64, 0)),
+              x: numClamp(r.x, -5, 5, 0),
+              y: numClamp(r.y, -5, 5, 0),
+              hp: numClamp(r.hp, 0, 10000, o2Cfg.holdouts.raiderHp),
+              maxHp: numClamp(r.maxHp, 1, 10000, o2Cfg.holdouts.raiderHp),
+              dps: numClamp(r.dps, 1, 1000, o2Cfg.holdouts.raiderDps)
+            }));
+          }
+          if (so.o2sLog && typeof so.o2sLog === 'object' && !Array.isArray(so.o2sLog)) {
+            do2.o2sLog = Object.create(null);
+            for (const bk of Object.keys(so.o2sLog)) {
+              const bid = parseInt(bk, 10);
+              if (!Number.isFinite(bid) || !Array.isArray(so.o2sLog[bk])) continue;
+              do2.o2sLog[bid] = so.o2sLog[bk].slice(-o2Cfg.maxO2sLogEntries).filter(e => e && typeof e === 'object').map(e => ({ ...e }));
+            }
+          }
+        }
+
+        // Restore Wave B5 Dyson state & Seed Launch
+        if (rs.dyson && typeof rs.dyson === 'object' && !Array.isArray(rs.dyson) && eng.space.dyson) {
+          const sd = rs.dyson;
+          const dd = eng.space.dyson;
+          const dCfg = GAME.space.dyson;
+          dd.starTargetMass = numClamp(sd.starTargetMass, 1000, 1e12, dCfg.starTargetMass);
+          dd.etaRef = numClamp(sd.etaRef, 0.2, 5.0, dCfg.etaRef);
+          dd.activeEfficiencyMult = numClamp(sd.activeEfficiencyMult, 0.5, dCfg.maxEta, dCfg.etaRef);
+          dd.starLiftingUnlocked = Boolean(sd.starLiftingUnlocked);
+          dd.starLiftedMass = numClamp(sd.starLiftedMass, 0, 1e12, 0);
+          dd.dysonCoveragePct = numClamp(sd.dysonCoveragePct, 0, 100, 0);
+          dd.optimumCoveragePct = numClamp(sd.optimumCoveragePct, 0, 100, 0);
+          dd.seedLaunchUnlocked = Boolean(sd.seedLaunchUnlocked);
+          const validReasons = new Set(['coverage', 'mass_exhaustion', 'full_conquest']);
+          dd.seedLaunchReason = validReasons.has(sd.seedLaunchReason) ? sd.seedLaunchReason : null;
+          dd.seedLaunched = Boolean(sd.seedLaunched);
+          dd.trialSeq = Math.round(numClamp(sd.trialSeq, 1, 1e9, 1));
+          dd.solarStormTimer = numClamp(sd.solarStormTimer, 0, 600, 0);
+          if (sd.activeTrial && typeof sd.activeTrial === 'object') {
+            dd.activeTrial = {
+              id: typeof sd.activeTrial.id === 'string' ? sd.activeTrial.id.slice(0, 24) : `DYS-${dd.trialSeq}`,
+              progress: numClamp(sd.activeTrial.progress, 0, 1, 0),
+              duration: numClamp(sd.activeTrial.duration, 1, 600, dCfg.trialDurationSec),
+              outcome: Math.round(numClamp(sd.activeTrial.outcome, 0, 4, 1))
+            };
+          } else {
+            dd.activeTrial = null;
+          }
+          dd.trialHistory = Array.isArray(sd.trialHistory)
+            ? sd.trialHistory.slice(-dCfg.maxTrialHistory).filter(t => t && typeof t === 'object').map(t => ({ ...t }))
+            : [];
+          if (typeof eng.getDysonScoreSummary === 'function') eng.getDysonScoreSummary();
         }
       } else if (eng.launched) {
         // E30 backward migration: Phase A launched save auto-unlocks Star System cleanly

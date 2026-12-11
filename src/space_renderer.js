@@ -506,6 +506,24 @@ export class SpaceRenderer {
       }
     }
 
+    // Wave B5: Dyson Lattice ring segments around Central Star (batched into Draw 5 — 0 extra GPU draw calls)
+    if (sp.dyson && sp.dyson.dysonCoveragePct > 0) {
+      const covFrac = Math.max(0.02, Math.min(1.0, sp.dyson.dysonCoveragePct / 100));
+      const ringR = (sp.star ? sp.star.radius : GAME.space.starRadius) * 1.55;
+      const totalSegs = 36;
+      const activeSegs = Math.max(1, Math.round(totalSegs * covFrac));
+      const step = (Math.PI * 2) / totalSegs;
+      for (let s = 0; s < activeSegs; s++) {
+        const a0 = s * step + t * 0.08;
+        const a1 = (s + 0.85) * step + t * 0.08;
+        pushSeg(
+          Math.cos(a0) * ringR, Math.sin(a0) * ringR,
+          Math.cos(a1) * ringR, Math.sin(a1) * ringR,
+          0.98, 0.82, 0.36, 0.88
+        );
+      }
+    }
+
     if (lPtr > 0) {
       gl.useProgram(this._progOrbit);
       gl.uniform2f(this._uOrbit.uScale, scaleX, scaleY);
@@ -554,6 +572,13 @@ export class SpaceRenderer {
       for (let i = 0; i < routes.length; i++) {
         const rt = routes[i];
         if (rt.alive !== false) pushEnt(rt.x, rt.y, 0.012, 0.45, 0.78, 1.0, 0.95, 1.0);
+      }
+    }
+    if (sp.o2s && Array.isArray(sp.o2s.holdoutRaiders)) {
+      const raiders = sp.o2s.holdoutRaiders;
+      for (let i = 0; i < raiders.length; i++) {
+        const rd = raiders[i];
+        if (rd.hp > 0) pushEnt(rd.x, rd.y, 0.013, 0.98, 0.48, 0.24, 0.95, 3.0);
       }
     }
 
@@ -611,10 +636,15 @@ export class SpaceRenderer {
     ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'center';
 
-    // Star label
+    // Star label + Dyson Coverage % vs Optimum % readout (E32: "—" at 0)
     const starPos = this.worldToScreen(0, 0);
     ctx.fillStyle = 'rgba(255, 224, 165, 0.85)';
     ctx.fillText(sp.star?.name || 'HELIOS-PRIME', starPos.sx, starPos.sy + 26);
+    if (typeof engine.getDysonScoreSummary === 'function') {
+      const ds = engine.getDysonScoreSummary();
+      ctx.fillStyle = 'rgba(240, 210, 138, 0.88)';
+      ctx.fillText(`DYSON ${ds.coverageDisplay} / OPT ${ds.optimumDisplay}`, starPos.sx, starPos.sy + 39);
+    }
 
     const bodies = sp.bodies || [];
     for (let i = 0; i < bodies.length; i++) {
@@ -653,6 +683,32 @@ export class SpaceRenderer {
         ctx.strokeStyle = r.severed
           ? `rgba(240, 96, 86, ${(fade * 0.85).toFixed(2)})`
           : `rgba(110, 235, 220, ${(fade * 0.78).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(pos.sx, pos.sy, radPx, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // O2S visual impact/tool pulses (Wave B4)
+    const pulses = sp.o2s?.visualPulses;
+    if (Array.isArray(pulses) && pulses.length > 0) {
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < pulses.length; i++) {
+        const p = pulses[i];
+        let bIdx = -1;
+        for (let j = 0; j < bodies.length; j++) {
+          if (bodies[j].id === p.bodyId) { bIdx = j; break; }
+        }
+        if (bIdx < 0) continue;
+        const pos = this.worldToScreen(sp.bodyX[bIdx], sp.bodyY[bIdx]);
+        const frac = Math.max(0, Math.min(1, p.age / Math.max(0.1, p.ttl)));
+        const radPx = 10 + frac * 26;
+        const fade = (1 - frac) * 0.9;
+        ctx.strokeStyle = p.tool === 'kinetic_rod'
+          ? `rgba(245, 92, 74, ${fade.toFixed(2)})`
+          : p.tool === 'shade_array'
+            ? `rgba(162, 180, 214, ${fade.toFixed(2)})`
+            : `rgba(104, 224, 210, ${fade.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(pos.sx, pos.sy, radPx, 0, Math.PI * 2);
         ctx.stroke();

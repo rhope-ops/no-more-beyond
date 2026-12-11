@@ -2977,6 +2977,18 @@ export function bootNMB() {
 
       const btnAltSys = document.getElementById('btnAltSystem');
       if (btnAltSys) btnAltSys.hidden = !(engine.space && engine.space.unlocked);
+      const elDyson = document.getElementById('hudDyson');
+      if (elDyson) {
+        const showDyson = Boolean(engine.space && engine.space.unlocked);
+        elDyson.hidden = !showDyson;
+        if (showDyson && typeof engine.getDysonScoreSummary === 'function') {
+          const ds = engine.getDysonScoreSummary();
+          const elVal = document.getElementById('hudDysonVal');
+          const elOpt = document.getElementById('hudDysonOpt');
+          if (elVal) elVal.textContent = ds.coverageDisplay;
+          if (elOpt) elOpt.textContent = ds.optimumDisplay;
+        }
+      }
       const sysFullZ = GAME.space?.zoomSystemFull ?? 1.15;
       const altIdx = renderer.zoom >= sysFullZ ? 4 : renderer.zoom < 0.16 ? 0 : renderer.zoom < 0.40 ? 1 : renderer.zoom < 0.62 ? 2 : 3;
       document.querySelectorAll('[data-alt]').forEach(b => {

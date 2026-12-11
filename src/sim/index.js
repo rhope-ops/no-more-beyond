@@ -13,6 +13,8 @@ import { ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeH
 import { dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault, spaceHeartbeatMethods } from './system/heartbeat.js';
 import { isSegmentOccludedByStar, spaceRelayMethods } from './system/relay.js';
 import { spacePatrolMethods } from './system/patrol.js';
+import { spaceO2SMethods } from './system/o2s.js';
+import { formatDysonMetric, spaceDysonMethods } from './system/dyson.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -29,7 +31,7 @@ export {
   initSpaceState, createSystemBodies,
   ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow,
   dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault,
-  isSegmentOccludedByStar
+  isSegmentOccludedByStar, formatDysonMetric
 };
 
 export class NMBEngine {
@@ -231,12 +233,14 @@ export class NMBEngine {
     this._tickConvergence(dt);
     if (this.phase === 'victory') return;
 
-    // Phase B Waves B0-B3: Star System Orbits, Heartbeats, Relays & Patrols (only when Space is unlocked so Phase A hashes stay bit-identical)
+    // Phase B Waves B0-B5: Star System Orbits, Heartbeats, Relays, Patrols, O2S & Dyson (only when Space is unlocked so Phase A hashes stay bit-identical)
     if (this.space && this.space.unlocked) {
       this._tickSpaceOrbits(dt);
       this._tickSpaceHeartbeats(dt);
       this._tickSpaceRelays(dt);
       this._tickSpacePatrols(dt);
+      this._tickSpaceO2S(dt);
+      this._tickSpaceDyson(dt);
     }
 
     // Check Core Overrun Reset (E1 / R22)
@@ -338,5 +342,7 @@ Object.assign(
   spaceOrbitMethods,
   spaceHeartbeatMethods,
   spaceRelayMethods,
-  spacePatrolMethods
+  spacePatrolMethods,
+  spaceO2SMethods,
+  spaceDysonMethods
 );

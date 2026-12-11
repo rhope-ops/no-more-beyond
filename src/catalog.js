@@ -739,7 +739,76 @@ export const GAME = Object.freeze({
         stormDurationSec: 30,
         lagMult: 1.35
       }
-    ]
+    ],
+    o2s: {
+      orbitalEnergyCap: 100,
+      orbitalEnergyStart: 60,
+      orbitalEnergyRegenPerSec: 4.0,
+      maxO2sLogEntries: 32,
+      maxVisualPulses: 24,
+      maxWarnings: 16,
+      tools: {
+        shade_array: {
+          id: 'shade_array',
+          energyCost: 22,
+          cooldownTicks: 150,
+          durationSec: 30,
+          supplyDrop: 0.45,
+          crustBurnMass: 0
+        },
+        kinetic_rod: {
+          id: 'kinetic_rod',
+          energyCost: 35,
+          cooldownTicks: 450,
+          radius: 0.08,
+          probeDamageFrac: 0.55,
+          fortDamage: 65,
+          surrenderSpike: 0.25,
+          crustBurnMass: 1800
+        },
+        relay_drop: {
+          id: 'relay_drop',
+          energyCost: 20,
+          cooldownTicks: 120,
+          squadSize: 8,
+          relayHp: 100,
+          cacheCap: 120
+        },
+        signal_jam: {
+          id: 'signal_jam',
+          energyCost: 25,
+          cooldownTicks: 180,
+          durationSec: 25,
+          radius: 0.14,
+          millTtl: 18
+        }
+      },
+      holdouts: {
+        orbitalThreshold: 100,
+        progressPerProbeSec: 0.08,
+        minProgressPerSec: 0.6,
+        maxRaiders: 16,
+        raiderLaunchIntervalSec: 24,
+        raiderHp: 95,
+        raiderDps: 16,
+        raiderSpeed: 0.15,
+        driverDegradeFrac: 0.35,
+        driverDegradeDurSec: 18
+      }
+    },
+    dyson: {
+      starTargetMass: 2400000,
+      etaRef: 1.0,
+      seedLaunchMinCoveragePct: 20.0,
+      massExhaustionEpsilon: 1.0,
+      starLiftRatePerSec: 12.0,
+      revelationEtaStep: 0.18,
+      insightEtaStep: 0.07,
+      maxEta: 2.5,
+      trialDurationSec: 20.0,
+      aberrationStormSec: 28.0,
+      maxTrialHistory: 16
+    }
   },
 
   // Phase B — Space / Orbital / Dyson Introspection Card Pools (R39)

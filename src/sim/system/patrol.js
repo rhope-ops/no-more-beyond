@@ -324,6 +324,8 @@ export const spacePatrolMethods = {
       if (a > 0) {
         if (id === 'corona_star_lift') {
           const lifted = ov.starLiftMassPerSec * dt;
+          sp.ledger.starLiftedMass = (sp.ledger.starLiftedMass || 0) + lifted;
+          if (sp.dyson) sp.dyson.starLiftedMass = sp.ledger.starLiftedMass;
           sp.ledger.dysonInvestedMass += lifted;
           this.resources.common += lifted * 0.5;
         }
@@ -357,7 +359,10 @@ export const spacePatrolMethods = {
       const body = bodies[bIdx];
       if (body.owner !== drv.faction || body.remainingMass <= 1) continue;
 
-      drv.cooldown -= dt * rateMult;
+      const degradeFrac = (sp.o2s?.driverDegradeTimers?.[drv.bodyId] || 0) > 0
+        ? (GAME.space.o2s?.holdouts?.driverDegradeFrac ?? 0.35)
+        : 0;
+      drv.cooldown -= dt * rateMult * (1 - degradeFrac);
       if (drv.cooldown <= 0 && pat.oreStreams.length < cfg.maxStreams) {
         drv.cooldown += cfg.fireIntervalSec;
         const rawMass = Math.min(body.remainingMass, cfg.basePacketMass);
@@ -507,6 +512,7 @@ export const spacePatrolMethods = {
         const siphoned = Math.min(pkt.mass, pkt.mass * cfg.raidSiphonFrac * dt);
         pkt.mass -= siphoned;
         sp.ledger.massLostToCorsairs += siphoned;
+        sp.ledger.corsairRaidedMass = sp.ledger.massLostToCorsairs;
         // Credit driver raided counter
         for (let d = 0; d < pat.massDrivers.length; d++) {
           if (pat.massDrivers[d].id === pkt.driverId) {

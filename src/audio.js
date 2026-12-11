@@ -2611,6 +2611,14 @@ export class NMBAudio {
           return this.playMeleeClash(evIntensity, z, pan);
         case 'space_override':
           return this.playAwakeningChime();
+        case 'o2s_pulse':
+          return this.playInsightChime(z, pan);
+        case 'o2s_impact':
+          return this.playAberrationFracture(z, pan);
+        case 'dyson_revelation':
+          return this.playAwakeningChime();
+        case 'holdout_raider':
+          return this.playRangedShot(evIntensity, z, pan);
         default:
           return false;
       }

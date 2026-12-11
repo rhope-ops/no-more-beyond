@@ -116,7 +116,7 @@ export const spaceRelayMethods = {
     if (cardCut > 0) {
       mult *= Math.max(0.25, 1.0 - cardCut);
     }
-    const stormActive = (this.weather?.solarStormTimer || 0) > 0;
+    const stormActive = (this.weather?.solarStormTimer || 0) > 0 || (this.space?.dyson?.solarStormTimer || 0) > 0;
     const starLiftActive = (this.space?.patrols?.activeOverrides?.corona_star_lift || 0) > 0;
     if (stormActive || starLiftActive) {
       mult *= cfg.stormLagMult;
@@ -591,8 +591,9 @@ export const spaceRelayMethods = {
       }
       return null;
     }
-    // Default: 'body'
+    // Default: 'body' (E31: kinetic_rod impacts unconditionally at arrivalTick even if owner/director changed)
     const b = this.getSpaceBody(cmd.targetEntityId);
+    if (cmd.action === 'o2s_kinetic_rod') return b || null;
     return (b && b.directorAlive !== false) ? b : null;
   },
 
@@ -600,6 +601,12 @@ export const spaceRelayMethods = {
     if (!target) return;
     target.lastCommandId = cmd.id;
     target.lastAction = cmd.action;
+    if (typeof cmd.action === 'string' && cmd.action.startsWith('o2s_')) {
+      if (typeof this._executeO2SCommand === 'function') {
+        this._executeO2SCommand(cmd, target);
+      }
+      return;
+    }
     if (cmd.action === 'set_standing_order' && cmd.payload && typeof cmd.payload.order === 'string') {
       target.standingOrder = cmd.payload.order;
     } else if (cmd.action === 'build_mass_driver' && cmd.targetType === 'body') {
@@ -651,6 +658,7 @@ export const spaceRelayMethods = {
               const pulled = Math.min(b.remainingMass, 2.5);
               b.remainingMass -= pulled;
               this.resources.common += pulled;
+              if (sp.ledger) sp.ledger.surfaceExtractedMass = (sp.ledger.surfaceExtractedMass || 0) + pulled;
             }
           }
         }

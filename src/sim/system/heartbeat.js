@@ -545,13 +545,15 @@ export function stepCompressedHeartbeat(rec, dt, globalCtx) {
     }
   }
 
-  // 2. Rival growth on rival-occupied worlds
+  // 2. Rival growth on rival-occupied worlds (respects O2S shade_array & signal_jam timers)
   if (rec.rivalAliveCount > 0 && rec.rivalTotalProbes > 0 && rec.remainingMass > 0) {
-    const rGrow = Math.floor(rec.rivalTotalProbes * 0.0025 * dt);
+    const shadeMult = rec.shadeTimer > 0 ? 0.5 : 1.0;
+    const jamMult = rec.jamTimer > 0 ? 0.65 : 1.0;
+    const rGrow = Math.floor(rec.rivalTotalProbes * 0.0025 * shadeMult * jamMult * dt);
     if (rGrow > 0) {
       rec.rivalTotalProbes = Math.min(1200000, rec.rivalTotalProbes + rGrow);
     }
-    const rExtract = Math.min(rec.remainingMass, rec.rivalTotalProbes * 0.02 * dt);
+    const rExtract = Math.min(rec.remainingMass, rec.rivalTotalProbes * 0.02 * shadeMult * dt);
     rec.remainingMass = Math.max(0, rec.remainingMass - rExtract);
   }
 
