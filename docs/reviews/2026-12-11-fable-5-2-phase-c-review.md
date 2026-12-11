@@ -117,7 +117,7 @@ All of these are uniforms or per-sector fields with no new draw calls.
 
 4. **Cold as a resource.** On the nightside, Drift falls and Archive and heat-sink efficiency rise. Day is for metabolism and night is for cognition. The terminator becomes a trade-off front, and Route 3 gets a geography.
 
-5. **Frost and the dawn rush.** Decayed cargo and dead hulls become frost and salvage deposits along the dusk line. Whoever reaches them at dawn takes them. This conserves mass, feeds Stigmergy (`R71`), and creates a scavenger niche.
+5. **Frost and the dawn surge.** Decayed cargo and dead hulls become frost and salvage deposits along the dusk line. Whoever reaches them at dawn takes them. This conserves mass, feeds Stigmergy (`R71`), and creates a scavenger niche.
 
 6. **Behavioural plasmids.**
    - Store each rival's weight matrix as data.
