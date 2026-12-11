@@ -1552,7 +1552,7 @@ export class NMBRenderer {
 
     // 3. Pass 4: Grounded Contact AO Shadows & Strip-Mining Scar Craters Instanced Quad VAO
     this._shadowCap = 16384;
-    this._shadowMaxCap = 24576;
+    this._shadowMaxCap = 131072;
     this._shadowData = new Float32Array(this._shadowCap * REND_SHAD_STRIDE);
     this._shadowCount = 0;
     this._shadowGpuDirty = false;
@@ -1573,15 +1573,15 @@ export class NMBRenderer {
       gl.vertexAttribDivisor(1 + k, 1);
     }
 
-    // 4. Passes 5..17: 13 Distinct Z-Buffered Sculpted 3D Mesh VAOs w/ Dedicated Auto-Grow Instance VBOs
+    // 4. Passes 5..17: 13 Distinct Z-Buffered Sculpted 3D Mesh VAOs w/ Dedicated Auto-Grow Instance VBOs (up to 131,072 probes, 0 new draws)
     this._meshBuckets = new Array(REND_MESH_COUNT);
-    this._meshBuckets[REND_MESH_COLLECTOR] = this._initMeshBucket(_rendBuildCollectorMesh(), 4096, 12288);
-    this._meshBuckets[REND_MESH_EXPLORER]  = this._initMeshBucket(_rendBuildExplorerMesh(),  2048, 12288);
-    this._meshBuckets[REND_MESH_LOGISTIC]  = this._initMeshBucket(_rendBuildLogisticMesh(),  2048, 12288);
-    this._meshBuckets[REND_MESH_SOLDIER]   = this._initMeshBucket(_rendBuildSoldierMesh(),   4096, 12288);
-    this._meshBuckets[REND_MESH_DIRECTOR]  = this._initMeshBucket(_rendBuildDirectorMesh(),   512,  4096);
+    this._meshBuckets[REND_MESH_COLLECTOR] = this._initMeshBucket(_rendBuildCollectorMesh(), 4096, 131072);
+    this._meshBuckets[REND_MESH_EXPLORER]  = this._initMeshBucket(_rendBuildExplorerMesh(),  2048, 131072);
+    this._meshBuckets[REND_MESH_LOGISTIC]  = this._initMeshBucket(_rendBuildLogisticMesh(),  2048, 131072);
+    this._meshBuckets[REND_MESH_SOLDIER]   = this._initMeshBucket(_rendBuildSoldierMesh(),   4096, 131072);
+    this._meshBuckets[REND_MESH_DIRECTOR]  = this._initMeshBucket(_rendBuildDirectorMesh(),   512,  32768);
     this._meshBuckets[REND_MESH_CORE]      = this._initMeshBucket(_rendBuildCoreMesh(),        64,   256);
-    this._meshBuckets[REND_MESH_RING]      = this._initMeshBucket(_rendBuildRingMesh(),      2048, 12288);
+    this._meshBuckets[REND_MESH_RING]      = this._initMeshBucket(_rendBuildRingMesh(),      2048,  65536);
     this._meshBuckets[REND_MESH_RELAY]     = this._initMeshBucket(_rendBuildRelayMesh(),      256,  1024);
     this._meshBuckets[REND_MESH_CACHE]     = this._initMeshBucket(_rendBuildCacheMesh(),      512,  2048);
     this._meshBuckets[REND_MESH_CRYSTAL]   = this._initMeshBucket(_rendBuildCrystalMesh(),   2048,  4096);
@@ -2137,7 +2137,7 @@ export class NMBRenderer {
       const ll = this._worldToLonLat(wx, wy);
       this.targetLon = _rendWrapAngle(ll.lon);
       this.targetLat = Math.max(-REND_MAX_LAT, Math.min(REND_MAX_LAT, ll.lat));
-    } else if (probeIdx >= 8192) {
+    } else if (probeIdx >= GAME.maxRenderedProbes) {
       return false;
     }
     this.followedProbeIdx = probeIdx;
@@ -2878,11 +2878,13 @@ export class NMBRenderer {
 
     // --- Probes (5 Sculpted Caste Meshes + True 3D Replication Assembly + Halos + Beams) ---
     const activeIds = engine._activeIds;
-    const loopLen = activeIds && activeIds.length > 0 ? activeIds.length : engine.maxProbes;
+    const activeLen = engine._internal ? engine._internal.activeLen : (activeIds ? activeIds.length : 0);
+    const useActiveIds = activeIds && activeLen > 0;
+    const loopLen = useActiveIds ? activeLen : engine.maxProbes;
     let repScaffoldsDrawn = 0;
 
     for (let idx = 0; idx < loopLen; idx++) {
-      const i = activeIds && activeIds.length > 0 ? activeIds[idx] : idx;
+      const i = useActiveIds ? activeIds[idx] : idx;
       if (!engine.alive[i]) continue;
       const fac = engine.faction[i];
       const isPlayer = fac === 0;
@@ -2928,30 +2930,37 @@ export class NMBRenderer {
         sMult *= 1.40;
       }
 
-      let rgb;
-      if (isAberr) rgb = [0.98, 0.28, 0.44];
-      else if (isRev || isMiracleProbe) rgb = [0.98, 0.80, 0.30];
-      else if (!isPlayer) rgb = hexToRgb01(engine.rivals && engine.rivals[fac - 1]?.species?.rivalColor || '#d96b6b');
-      else if (isSky) rgb = [0.56, 0.88, 1.0];
-      else if (isRep) rgb = [0.98, 0.78, 0.30];
-      else if (cat === CAT_DIRECTOR) rgb = [0.96, 0.78, 0.36];
-      else if (cat === CAT_SOLDIER) rgb = [0.76, 0.90, 1.0];
-      else if (cat === CAT_EXPLORER) rgb = [0.40, 0.92, 1.0];
-      else if (cat === CAT_ARCHITECT) rgb = [0.26, 0.96, 0.80];
-      else rgb = [0.46, 0.86, 0.98];
+      // Zero-allocation scalar RGB packing (eliminates 100k+ temporary array allocations per frame)
+      let ar, ag, ab;
+      if (isAberr) { ar = 0.98; ag = 0.28; ab = 0.44; }
+      else if (isRev || isMiracleProbe) { ar = 0.98; ag = 0.80; ab = 0.30; }
+      else if (!isPlayer) {
+        const rRgb = hexToRgb01(engine.rivals && engine.rivals[fac - 1]?.species?.rivalColor || '#d96b6b');
+        ar = rRgb[0]; ag = rRgb[1]; ab = rRgb[2];
+      }
+      else if (isSky) { ar = 0.56; ag = 0.88; ab = 1.0; }
+      else if (isRep) { ar = 0.98; ag = 0.78; ab = 0.30; }
+      else if (cat === CAT_DIRECTOR) { ar = 0.96; ag = 0.78; ab = 0.36; }
+      else if (cat === CAT_SOLDIER) { ar = 0.76; ag = 0.90; ab = 1.0; }
+      else if (cat === CAT_EXPLORER) { ar = 0.40; ag = 0.92; ab = 1.0; }
+      else if (cat === CAT_ARCHITECT) { ar = 0.26; ag = 0.96; ab = 0.80; }
+      else { ar = 0.46; ag = 0.86; ab = 0.98; }
 
-      let ar = rgb[0], ag = rgb[1], ab = rgb[2];
       let state = 0.0;
 
-      // Cargo glow & Replete / Improvisation state boost
+      // Cargo glow & Replete / Improvisation state boost (zero-alloc)
       if (engine.cargo && engine.cargo[i] > 0.4) {
         const ct = engine.cargoType ? engine.cargoType[i] : 0;
-        const cRgb = ct === CARGO_ENERGY ? [0.98, 0.78, 0.30]
-          : ct === CARGO_SALVAGE ? [0.90, 0.68, 0.34]
-          : (REND_RES_RGB[ct] || REND_RES_RGB[0]);
-        ar = ar * 0.42 + cRgb[0] * 0.58;
-        ag = ag * 0.42 + cRgb[1] * 0.58;
-        ab = ab * 0.42 + cRgb[2] * 0.58;
+        let cr, cg, cb;
+        if (ct === CARGO_ENERGY) { cr = 0.98; cg = 0.78; cb = 0.30; }
+        else if (ct === CARGO_SALVAGE) { cr = 0.90; cg = 0.68; cb = 0.34; }
+        else {
+          const cRgb = REND_RES_RGB[ct] || REND_RES_RGB[0];
+          cr = cRgb[0]; cg = cRgb[1]; cb = cRgb[2];
+        }
+        ar = ar * 0.42 + cr * 0.58;
+        ag = ag * 0.42 + cg * 0.58;
+        ab = ab * 0.42 + cb * 0.58;
         state = Math.max(state, 0.48);
       }
       if (engine.improvTimer && engine.improvTimer[i] > 0) {
@@ -3009,14 +3018,16 @@ export class NMBRenderer {
       // Floating 3D Containment Halo (Mesh 6) for MK-V, Apex (OUT_REVELATION), Director, or active Miracle probe
       if (tier >= 5 || isRev || cat === CAT_DIRECTOR || isMiracleProbe) {
         this._surfacePosInto(pxW, pyW, altOff + finalScale * 0.90, sB);
-        const hCol = isMiracleProbe || isRev ? [1.0, 0.84, 0.36] : [ar, ag, ab];
+        const hr2 = (isMiracleProbe || isRev) ? 1.0 : ar;
+        const hg2 = (isMiracleProbe || isRev) ? 0.84 : ag;
+        const hb2 = (isMiracleProbe || isRev) ? 0.36 : ab;
         this._pushMeshInst(
           REND_MESH_RING,
           sB[0], sB[1], sB[2], finalScale * (isMiracleProbe ? 1.35 : 0.96),
           sB[3], sB[4], sB[5], t * (isMiracleProbe ? 2.4 : 1.1) + i,
           0.32, Math.sin(t * 1.3 + i) * 0.22, 0.85, 1.0,
           0.08, 0.10, 0.14, isMiracleProbe ? 1.25 : 0.45,
-          hCol[0], hCol[1], hCol[2], i * 0.9
+          hr2, hg2, hb2, i * 0.9
         );
       }
 
@@ -4119,13 +4130,15 @@ export class NMBRenderer {
     // Zoomed-In Subtle Replication Arcs (at close zoom or special outcomes) + Zero-GC Clustered Overhead Intent Glyphs (<= 220 projections)
     if (this.zoom < 0.24 && engine.phase === 'accumulation') {
       const activeIds = engine._activeIds;
-      const loopLen = activeIds && activeIds.length > 0 ? activeIds.length : engine.maxProbes;
+      const activeLen = engine._internal ? engine._internal.activeLen : (activeIds ? activeIds.length : 0);
+      const useActiveIds = activeIds && activeLen > 0;
+      const loopLen = useActiveIds ? activeLen : engine.maxProbes;
       const stride = Math.max(1, Math.floor(loopLen / 220));
       this._intentClusters.clear();
       let ipUsed = 0;
 
       for (let idx = 0; idx < loopLen; idx += stride) {
-        const i = activeIds && activeIds.length > 0 ? activeIds[idx] : idx;
+        const i = useActiveIds ? activeIds[idx] : idx;
         if (!engine.alive[i] || engine.faction[i] !== 0) continue;
         const sp = this.worldToScreen(engine.px[i], engine.py[i], 0.003);
         if (!sp.visible) continue;
@@ -4676,9 +4689,11 @@ export class NMBRenderer {
     if (this.zoom > 0.55 || engine.phase === 'intro') return -1;
     let bestD = 18, bestIdx = -1;
     const activeIds = engine._activeIds;
-    const loopLen = activeIds && activeIds.length > 0 ? activeIds.length : engine.maxProbes;
+    const activeLen = engine._internal ? engine._internal.activeLen : (activeIds ? activeIds.length : 0);
+    const useActiveIds = activeIds && activeLen > 0;
+    const loopLen = useActiveIds ? activeLen : engine.maxProbes;
     for (let idx = 0; idx < loopLen; idx++) {
-      const i = activeIds && activeIds.length > 0 ? activeIds[idx] : idx;
+      const i = useActiveIds ? activeIds[idx] : idx;
       if (!engine.alive[i]) continue;
       // STRICT 3-state Fog gating: never reveal or hover invisible enemies in Collapsed Dim Memory!
       if (engine.faction[i] !== 0 && !_rendIsLive(engine, engine.px[i], engine.py[i])) continue;

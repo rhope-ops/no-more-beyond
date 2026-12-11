@@ -9,6 +9,10 @@ import {
 } from './state.js';
 import { SIM_COS_LAT, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 import { softCap } from './economy.js';
+import {
+  PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
+  pkGetAspectLut, pkMarkContestedFast
+} from './probe_kernel.js';
 
 const COV_CORE_R2 = (GAME.antiSnowball?.coreCoverRadius ?? 0.085) ** 2;
 const COV_REL_R2 = (GAME.antiSnowball?.relayCoverRadius ?? 0.065) ** 2;
@@ -36,6 +40,8 @@ export const probesMethods = {
   },
 
   _detachPlayerLinks(idx) {
+    if (this._livePlayerCount >= PK_HIGH_DENSITY_THRESHOLD && !this._internal.linkedTarget[idx]) return;
+    this._internal.linkedTarget[idx] = 0;
     const slots = this._livePlayerSlots;
     const cnt = this._livePlayerCount;
     for (let k = 0; k < cnt; k++) {
@@ -46,15 +52,21 @@ export const probesMethods = {
   },
 
   spawnProbe(x, y, catIdx, tier, faction, outcome = OUT_NORMAL, parentIdx = -1) {
-    // High-density physical pool: up to 650 player + 950 rival active probes (1,600 total); mathematically invariant logical overflow to 100k+!
-    if (faction === 0 && ((parentIdx >= 0 && this.playerProbeCount >= 650) || this.playerProbeCount >= 1400)) {
-      const curM = this.logicalMultiplier || 1.0;
-      const cap = Math.max(650, this.playerProbeCount);
-      const logicalN = cap * curM;
-      const dM = (curM / cap) / (1.0 + logicalN / 120000);
-      const pMaxM = GAME.convergence?.playerMaxLogicalMult ?? 4500;
-      this.logicalMultiplier = Math.min(pMaxM, curM + dM);
-      return -1;
+    // Dynamic maxProbes-aware physical quota: direct spawns scale to full maxProbes (131,072);
+    // replicated spawns respect config.playerRepPhysCap or dynamic per-hive quota (unlimitedSwarm) before logical overflow.
+    if (faction === 0 && parentIdx >= 0) {
+      const repCap = Math.min(this.maxProbes, this.config.playerRepPhysCap ?? (this.config.unlimitedSwarm
+        ? Math.floor(this.maxProbes / Math.max(1, 1 + (this.rivals ? this.rivals.length : 0)))
+        : 650));
+      if (this.playerProbeCount >= repCap) {
+        const curM = this.logicalMultiplier || 1.0;
+        const cap = Math.max(650, this.playerProbeCount);
+        const logicalN = cap * curM;
+        const dM = (curM / cap) / (1.0 + logicalN / 120000);
+        const pMaxM = GAME.convergence?.playerMaxLogicalMult ?? 4500;
+        this.logicalMultiplier = Math.min(pMaxM, curM + dM);
+        return -1;
+      }
     }
     if (this._freeTop <= 0) {
       if (faction === 0) {
@@ -207,6 +219,7 @@ export const probesMethods = {
                   const dx = this.px[j] - x, dy = this.py[j] - y;
                   if (dx * dx + dy * dy < 0.0036) {
                     this.tandemLeader[slot] = j;
+                    this._internal.linkedTarget[j] = 1;
                     this.targetNode[slot] = tn;
                     foundLeader = true;
                     break;
@@ -507,9 +520,9 @@ export const probesMethods = {
     // spatial hash grid (_gridHead/_gridNext/_gridMask), nodeCounts, ventCounts, catCounts & Replete tracking
     const nodesLen = this.nodes.length;
     const ventsLen = Math.max(1, this.vents.length);
-    if (this._nodeCounts.length < nodesLen) this._nodeCounts = new Uint16Array(nodesLen + 64);
-    if (this._nodeHarvCounts.length < nodesLen) this._nodeHarvCounts = new Uint16Array(nodesLen + 64);
-    if (this._ventCounts.length < ventsLen) this._ventCounts = new Uint16Array(ventsLen + 32);
+    if (this._nodeCounts.length < nodesLen) this._nodeCounts = new Uint32Array(nodesLen + 64);
+    if (this._nodeHarvCounts.length < nodesLen) this._nodeHarvCounts = new Uint32Array(nodesLen + 64);
+    if (this._ventCounts.length < ventsLen) this._ventCounts = new Uint32Array(ventsLen + 32);
     const nodeCounts = this._nodeCounts;
     const nodeHarvCounts = this._nodeHarvCounts;
     const ventCounts = this._ventCounts;
@@ -538,13 +551,16 @@ export const probesMethods = {
     gridMask.fill(0);
     gridContested.fill(0);
     let occCount = 0;
+    let occRowLo = 0;
+    let occRowHi = 0;
 
     let totalVentWorkers = 0;
     let repleteCount = 0;
     let repleteCand = -1;
     let lastAlive = -1;
     const hw = Math.min(this.maxProbes, this._highWaterSlot);
-    isRatchetAnchor.fill(0, 0, hw);
+    const hasRatchet = Boolean(this.mods.ratchetUnlock);
+    if (hasRatchet) isRatchetAnchor.fill(0, 0, hw);
     const alive = this.alive, px = this.px, py = this.py, faction = this.faction;
     const catArr = this.cat, isRepArr = this.isReplete, tVent = this.targetVent, tNode = this.targetNode;
     const actArr = this.action, chainPrevArr = this.chainPrev, nodesArr = this.nodes;
@@ -552,8 +568,14 @@ export const probesMethods = {
     const vCountMax = this.vents.length;
     const invW = 0.5 * gW;
     const invH = gH / 1.70;
+    const gWMax = gW - 1;
+    const gHMax = gH - 1;
+    const isG64 = gW === 64;
+    const fLut = PK_FACTION_BIT_LUT;
     const m2 = this.m2;
-    const doCovTally = this.windowNum <= 1 || this._tickSeq <= 4 || (this._tickSeq & 3) === 0;
+    const highDensPrep = this.activeCount >= PK_HIGH_DENSITY_THRESHOLD;
+    const covMask = highDensPrep ? 15 : 3;
+    const doCovTally = this.windowNum <= 1 || this._tickSeq <= 4 || (this._tickSeq & covMask) === 0;
     if (doCovTally) {
       m2.deployedAggroCount = 0;
       m2.garrisonSoldierCount = 0;
@@ -566,35 +588,43 @@ export const probesMethods = {
       lastAlive = i;
       activeIds[aLen++] = i;
       let gx = ((px[i] + 1.0) * invW) | 0;
-      if (gx < 0) gx = 0; else if (gx >= gW) gx = gW - 1;
+      if (gx < 0) gx = 0; else if (gx > gWMax) gx = gWMax;
       let gy = ((py[i] + 0.85) * invH) | 0;
-      if (gy < 0) gy = 0; else if (gy >= gH) gy = gH - 1;
-      const cell = gy * gW + gx;
+      if (gy < 0) gy = 0; else if (gy > gHMax) gy = gHMax;
+      const cell = isG64 ? ((gy << 6) | gx) : (gy * gW + gx);
       probeGx[i] = gx;
       probeGy[i] = gy;
       probeCell[i] = cell;
-      if (gridMask[cell] === 0) occCells[occCount++] = cell;
+      const prevMask = gridMask[cell];
+      if (prevMask === 0) {
+        occCells[occCount++] = cell;
+        if (gy < 32) occRowLo |= (1 << gy);
+        else occRowHi |= (1 << (gy - 32));
+      }
       gridNext[i] = gridHead[cell];
       gridHead[cell] = i;
       const f = faction[i];
-      gridMask[cell] |= (f === 255 ? (1 << 30) : (1 << (f & 31)));
+      gridMask[cell] = prevMask | fLut[f];
       if (f === 0) {
         playerIds[pLen++] = i;
         const c = catArr[i];
         catCounts[c]++;
         if (c === CAT_DIRECTOR) directorIds[dLen++] = i;
-        if (doCovTally) {
+        if (doCovTally && (!highDensPrep || (i & 3) === 0)) {
           const isAggP = roleArr[i] === ROLE_AGGRESSION || actArr[i] === ACT_FIGHT;
           if (isAggP || c === CAT_SOLDIER) {
             const inCov = this._isInsideFriendlyCoverage(0, px[i], py[i]);
-            if (isAggP && !inCov) m2.deployedAggroCount++;
-            else if (c === CAT_SOLDIER && inCov) m2.garrisonSoldierCount++;
+            const w = highDensPrep ? 4 : 1;
+            if (isAggP && !inCov) m2.deployedAggroCount += w;
+            else if (c === CAT_SOLDIER && inCov) m2.garrisonSoldierCount += w;
           }
         }
-        const cp = chainPrevArr[i];
-        if (cp >= 0 && cp < hw && alive[cp] && faction[cp] === 0) {
-          isRatchetAnchor[i] = 1;
-          isRatchetAnchor[cp] = 1;
+        if (hasRatchet) {
+          const cp = chainPrevArr[i];
+          if (cp >= 0 && cp < hw && alive[cp] && faction[cp] === 0) {
+            isRatchetAnchor[i] = 1;
+            isRatchetAnchor[cp] = 1;
+          }
         }
         if (isRepArr[i]) {
           repleteCount++;
@@ -616,47 +646,28 @@ export const probesMethods = {
             }
           }
         }
-      } else if (doCovTally && f > 0 && f < 32) {
+      } else if (doCovTally && f > 0 && f < 32 && (!highDensPrep || (i & 3) === 0)) {
         const cR = catArr[i];
         const isAggR = roleArr[i] === ROLE_AGGRESSION || (cR === CAT_SOLDIER && actArr[i] === ACT_FIGHT);
         if (isAggR || cR === CAT_SOLDIER) {
           const inCovR = this._isInsideFriendlyCoverage(f, px[i], py[i]);
-          if (isAggR && !inCovR) m2.rivalDeployedAggro[f]++;
-          else if (cR === CAT_SOLDIER && inCovR) m2.rivalGarrisonSoldiers[f]++;
+          const wR = highDensPrep ? 4 : 1;
+          if (isAggR && !inCovR) m2.rivalDeployedAggro[f] += wR;
+          else if (cR === CAT_SOLDIER && inCovR) m2.rivalGarrisonSoldiers[f] += wR;
         }
       }
     }
-    activeIds.length = aLen;
-    playerIds.length = pLen;
+    this._internal.activeLen = aLen;
+    this._internal.playerLen = pLen;
     directorIds.length = dLen;
     this._highWaterSlot = lastAlive + 1;
     this._occCount = occCount;
     this._playerDirectorCount = dLen;
     this._totalVentWorkers = totalVentWorkers;
 
-    // Sparse O(occCount) 3x3 _gridContested scan matching _resolveProbeCombat's exact 3x3 neighborhood!
-    for (let k = 0; k < occCount; k++) {
-      const cell = occCells[k];
-      const m = gridMask[cell];
-      let contested = (m & (m - 1)) !== 0;
-      if (!contested) {
-        const gy = (cell / gW) | 0;
-        const gx = cell - gy * gW;
-        const y0 = gy > 0 ? gy - 1 : 0;
-        const y1 = gy < gH - 1 ? gy + 1 : gH - 1;
-        const xm1 = gx > 0 ? gx - 1 : gW - 1;
-        const xp1 = gx + 1 < gW ? gx + 1 : 0;
-        for (let ny = y0; ny <= y1; ny++) {
-          const nRow = ny * gW;
-          let nm = gridMask[nRow + xm1];
-          if (nm !== 0 && nm !== m) { contested = true; break; }
-          nm = gridMask[nRow + gx];
-          if (nm !== 0 && nm !== m) { contested = true; break; }
-          nm = gridMask[nRow + xp1];
-          if (nm !== 0 && nm !== m) { contested = true; break; }
-        }
-      }
-      if (contested) gridContested[cell] = 1;
+    // Clean-room hyper-optimized 3x3 _gridContested scan (LUT wrap + branchless OR + row-occupancy skip)
+    if (occCount > 0) {
+      pkMarkContestedFast(gW, gH, gridMask, gridContested, occCells, occCount, occRowLo, occRowHi);
     }
 
     if ((sp.repleteCapable || this.mods.autoVentRelay) && repleteCount < 2 && this.playerProbeCount >= 4 && repleteCand >= 0) {
@@ -853,7 +864,9 @@ export const probesMethods = {
         rv._canBuild = false;
       }
     }
-    this._rivalFairPhysCap = Math.min(180, Math.floor(780 / Math.max(1, aliveRivalsCnt)));
+    const rBudget = this.config.rivalPhysBudget ?? (this.config.unlimitedSwarm ? Math.floor(this.maxProbes * 0.45) : 780);
+    const rMaxPer = this.config.rivalPhysMaxPer ?? (this.config.unlimitedSwarm ? Math.floor(this.maxProbes / Math.max(2, aliveRivalsCnt + 1)) : 180);
+    this._rivalFairPhysCap = Math.min(rMaxPer, Math.floor(rBudget / Math.max(1, aliveRivalsCnt)));
     this._playerCombatMult = Math.min(3.5, this.mods.combatMult * dir.combatMult * (this.activeGambits.cannibalize > 0 ? 1.35 : 1.0) * (sp.combatBias || 1.0));
     // Boost Common priority sharply when replication is Common-starved (M2)
     this._needByTier[0] = this.resources.common < 22 ? 1.6 : Math.max(0.36, 0.72 - this.resources.common * 0.006);
@@ -1336,6 +1349,7 @@ export const probesMethods = {
         }
         if (bestAnch >= 0) {
           this.chainPrev[i] = bestAnch;
+          this._internal.linkedTarget[bestAnch] = 1;
           minPassH = bridgeDepth;
         } else if (cat === CAT_ARCHITECT) {
           minPassH = -0.095;
@@ -2757,7 +2771,7 @@ export const probesMethods = {
 
     // Hoist ALL SoA TypedArray references to local consts (eliminates 30+ `this.*` Map checks per probe!)
     const activeIds = this._activeIds;
-    const aLen = activeIds.length;
+    const aLen = this._internal.activeLen;
     const playerIds = this._playerIds;
     const directorIds = this._directorIds;
     const alive = this.alive, factionArr = this.faction, catArr = this.cat, tierArr = this.tier;
@@ -2806,6 +2820,8 @@ export const probesMethods = {
     const rvEffBp = 1.0 + Math.min(1.2, Math.max(0, this.windowNum - 1) * 0.12);
     const pAppXpMul = 0.22 * prio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
     const pBridgeDepth = this.mods.bridgeSpan ? -0.20 : -0.14;
+    const maxMinPassH = pBridgeDepth > -0.05 ? pBridgeDepth : -0.05;
+    const aspectLut = pkGetAspectLut(SIM_COS_LAT, SIM_X_ASPECT, SIM_GEO_H);
     const timeWeaveBase = this.totalTime * 2.1;
     const hasSynergyWork = pRatchet || this.playerProbeCount >= 3 || this.fxRipples.length < 10 || this.wrecks.length > 0 || this.blackBoxes.length > 0 || pCount > 0;
     const reqAllowPush = allowRivalPush ? 1 : 0;
@@ -2817,6 +2833,14 @@ export const probesMethods = {
     const swShimMark = sw.shimCellMark;
     const swHasInfect = sw.infectCount !== 0;
     const swHasEliteFlags = (sw.shutdownCount | sw.sinkCdCount | sw.baseHeatCount) !== 0;
+    // D72 parity-strided half-rate integration engages at >= 16,384 active probes (0 behavior change below 16,384)
+    const highDensity = aLen >= PK_HIGH_DENSITY_THRESHOLD;
+    const hdParity = tickSeq & 1;
+    const stepDt = highDensity ? dt * 2 : dt;
+    const cadenceMask = highDensity ? 31 : 7;
+    const buildMask = highDensity ? 31 : 15;
+    const scaLimit = highDensity ? 2.4 : 0.6;
+    if (highDensity) f64[0] = stepDt;
     let bivMinX = 2, bivMaxX = -2, bivMinY = 2, bivMaxY = -2;
     if (vortexActive) {
       const bvs = this.bivouacs;
@@ -2830,29 +2854,32 @@ export const probesMethods = {
 
     for (let ai = 0; ai < aLen; ai++) {
       const i = activeIds[ai];
+      if (highDensity && ((i & 1) !== hdParity)) continue;
       if (!alive[i]) continue;
       const fac = factionArr[i];
       const cat = catArr[i];
       const tier = tierArr[i];
       const rv = (fac > 0 && fac < 255) ? rivals[fac - 1] : null;
 
-      if ((swHasInfect || (swHasEliteFlags && (tier >= 4 || cat === CAT_DIRECTOR))) && this._tickProbeSwarmFlags(i, fac, cat, tier, dt)) continue;
+      if ((swHasInfect || (swHasEliteFlags && (tier >= 4 || cat === CAT_DIRECTOR))) && this._tickProbeSwarmFlags(i, fac, cat, tier, stepDt)) continue;
 
       // 1. Finite lifespan & moving fog reveal
       let senescence = 0;
-      const newAge = age[i] + dt;
+      const newAge = age[i] + stepDt;
       age[i] = newAge;
       if (fac === 0) {
         const ma = maxAge[i];
         const lifeRatio = newAge / (ma > 1 ? ma : 1);
         if (lifeRatio > 0.72) {
-          senescence = this._handlePlayerSenescence(i, dt, cat, tier, lifeRatio, risk);
+          senescence = this._handlePlayerSenescence(i, stepDt, cat, tier, lifeRatio, risk);
           if (senescence < 0) continue;
         }
-        const fdx = px[i] - lastFogX[i], fdy = py[i] - lastFogY[i];
-        if (fdx * fdx + fdy * fdy >= 0.000225) {
-          lastFogX[i] = px[i]; lastFogY[i] = py[i];
-          this.revealFog(px[i], py[i], this._probeFogRadius(i, dir));
+        if (!highDensity || ((i + tickSeq) & 7) === 0) {
+          const fdx = px[i] - lastFogX[i], fdy = py[i] - lastFogY[i];
+          if (fdx * fdx + fdy * fdy >= 0.000225) {
+            lastFogX[i] = px[i]; lastFogY[i] = py[i];
+            this.revealFog(px[i], py[i], this._probeFogRadius(i, dir));
+          }
         }
       } else if (fac < 255) {
         if (newAge >= maxAge[i]) {
@@ -2871,15 +2898,15 @@ export const probesMethods = {
             if (_simGeoDist2(pxI, pyI, p.x, p.y) < pullR * pullR) { const lf = 1 - p.delegation; if (lf > localFocusA) localFocusA = lf; }
           }
         }
-        this._tickAberrationProbe(i, dt, probeGx[i], probeGy[i], localFocusA);
+        this._tickAberrationProbe(i, stepDt, probeGx[i], probeGy[i], localFocusA);
         continue;
       }
 
       // 2. Replete battery fast-exit (player only)
       if (fac === 0 && isReplete[i]) {
         const repAng = i * 1.7;
-        const nx = px[i] + (this.bivouacs[0].x + Math.cos(repAng) * 0.0068 - px[i]) * Math.min(1, dt * 2);
-        const ny = py[i] + (this.bivouacs[0].y + Math.sin(repAng) * 0.0044 - py[i]) * Math.min(1, dt * 2);
+        const nx = px[i] + (this.bivouacs[0].x + Math.cos(repAng) * 0.0068 - px[i]) * Math.min(1, stepDt * 2);
+        const ny = py[i] + (this.bivouacs[0].y + Math.sin(repAng) * 0.0044 - py[i]) * Math.min(1, stepDt * 2);
         if (!geoGrid || (geoGrid[this._geoIndex(nx, ny)] >= -0.05 && geoGrid[this._geoIndex(nx, ny)] <= 0.48)) {
           px[i] = nx; py[i] = ny;
         }
@@ -2906,14 +2933,14 @@ export const probesMethods = {
               }
             }
             const pRepSpd = nearDirC ? Math.min(3.0, pBaseRepSpd * 1.28) : pBaseRepSpd;
-            const nextCh = rcVal + dt * (pRepSpd > 0.6 ? pRepSpd : 0.6);
+            const nextCh = rcVal + stepDt * (pRepSpd > 0.6 ? pRepSpd : 0.6);
             if (nextCh < repDuration[i]) repChannel[i] = nextCh;
-            else this._tickPlayerReplication(i, dt, cat, tier, nearDirC, senescence, dir, risk, prio, autonomyBoost);
+            else this._tickPlayerReplication(i, stepDt, cat, tier, nearDirC, senescence, dir, risk, prio, autonomyBoost);
           } else if (rv && rv.alive) {
             const rSpd = rv._repSpeed;
-            const nextCh = rcVal + dt * (rSpd > 0.6 ? rSpd : 0.6);
+            const nextCh = rcVal + stepDt * (rSpd > 0.6 ? rSpd : 0.6);
             if (nextCh < repDuration[i]) repChannel[i] = nextCh;
-            else this._tickRivalReplication(i, dt, tier, rv, rivalDirs[fac - 1], rv.species || rv.archetype);
+            else this._tickRivalReplication(i, stepDt, tier, rv, rivalDirs[fac - 1], rv.species || rv.archetype);
           }
           continue;
         }
@@ -2999,7 +3026,7 @@ export const probesMethods = {
               const dirHarv = fac === 0 ? pDirHarv : (rv ? rv._dirHarvestMult : 1.0);
               const effBp = fac === 0 ? bpEff : rvEffBp;
               const rate = gameRes[nd.tier].baseYield * tMult * statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * (outcomeArr[i] === OUT_ANOMALY ? 0.65 : 1.0);
-              const pulled = nd.amount < rate * dt ? nd.amount : rate * dt;
+              const pulled = nd.amount < rate * stepDt ? nd.amount : rate * stepDt;
               nd.amount -= pulled;
               const prevMass = this.remainingPlanetMass;
               this.remainingPlanetMass = prevMass > pulled ? prevMass - pulled : 0;
@@ -3026,13 +3053,13 @@ export const probesMethods = {
         const gf = goalF[i];
         let tx, ty, stopRad, gFlags;
         const isPatrolCached = (gf & 2) !== 0 && patrolX[i] < 50;
-        const isSoldierCached = cat === CAT_SOLDIER && ((i + tickSeq) & 7) !== 0;
+        const isSoldierCached = cat === CAT_SOLDIER && ((i + tickSeq) & cadenceMask) !== 0;
         const canUseCachedGoal = (gf & 8) !== 0 && !siphoningVent && !isArchiveRecall && !(fac === 0 && antMillActive)
           && swMillId[i] === 255
           && (((gf & 16) !== 0) === haulingHome)
           && (
             (cat === CAT_SOLDIER && isSoldierCached && !haulingHome) ||
-            (cat !== CAT_SOLDIER && ((i + tickSeq) & 7) !== 0 && (
+            (cat !== CAT_SOLDIER && ((i + tickSeq) & cadenceMask) !== 0 && (
               haulingHome ||
               isPatrolCached ||
               (patrolX[i] > 50 && targetNode[i] >= 0 && targetNode[i] < nodesLen && nodes[targetNode[i]].amount > 0.1)
@@ -3063,12 +3090,11 @@ export const probesMethods = {
         const isPatrolMove = (gFlags & 2) !== 0;
         const isSiegeMove = (gFlags & 4) !== 0;
 
-        if (improvTimer[i] > 0) improvTimer[i] = improvTimer[i] > dt ? improvTimer[i] - dt : 0;
+        if (improvTimer[i] > 0) improvTimer[i] = improvTimer[i] > stepDt ? improvTimer[i] - stepDt : 0;
         const dx = tx - pxI, dy = ty - pyI;
         const dist2 = dx * dx + dy * dy;
 
         if (!arrivedDirect && dist2 > stopRad * stopRad) {
-          const dist = Math.sqrt(dist2);
           let speedMod = fac === 0 ? (pBrownoutMul * solarStormSpeed) : 1.0;
           if (isArchiveRecall) speedMod *= 1.35;
           if (fac === 0 && cargoType[i] === CARGO_SALVAGE && pSalvageSlow > 0) speedMod *= (1 - pSalvageSlow);
@@ -3099,63 +3125,60 @@ export const probesMethods = {
           const baseSpeed = (0.0112 + (cat === CAT_EXPLORER ? 0.0038 : 0) + (cat === CAT_LOGISTIC ? 0.0024 : 0) + (cat === CAT_SOLDIER ? 0.0018 : 0))
             * speedMod * expSpeedBoost * improvBoost * trailBoost * spModSpeed * (1 - ridgeF * 0.28) * geoDrag * statSpeed[i] * vortexSlow;
 
-          // 6. Inline Open-Land Uncontested Fast-Mover (7/8 ticks -> ~35 ns! Isotropic geodesic step + exact wall check!)
+          // 6. Clean-Room Hyper-Optimized Open-Land Uncontested Fast-Mover (sqrt-free weave, LUT aspect, reciprocal scale)
           const isCont = gridContested[cell] === 1;
-          const scaNext = stuckCheckAge[i] + dt;
-          if (!isCont && stuckTimer[i] < 0.8 && ((i + tickSeq) & 7) !== 0 && scaNext < 0.6) {
-            const cosLatF = SIM_COS_LAT[ggy];
-            const xAspect = SIM_X_ASPECT * (cosLatF > 0.25 ? cosLatF : 0.25);
-            const invXAspect = 1.0 / xAspect;
+          const scaNext = stuckCheckAge[i] + stepDt;
+          if (!isCont && stuckTimer[i] < 0.8 && ((i + tickSeq) & cadenceMask) !== 0 && scaNext < scaLimit) {
+            const lutOff = ggy << 1;
+            const xAspect = aspectLut[lutOff];
+            const invXAspect = aspectLut[lutOff + 1];
             const gDx = dx * xAspect;
-            const gDist = Math.sqrt(gDx * gDx + dy * dy) || 1e-6;
-            let dirX = gDx / gDist, dirY = dy / gDist;
+            const gDistRaw = Math.sqrt(gDx * gDx + dy * dy);
+            const invGDist = gDistRaw === 0 ? 1e6 : (1.0 / gDistRaw);
+            let dirX = gDx * invGDist, dirY = dy * invGDist;
             if (ridgeF > 0.15) {
-              const sign = (dirX * ridgeNX + dirY * ridgeNY) >= 0 ? 1 : -1;
-              dirX = dirX * 0.72 + ridgeNX * sign * 0.28;
-              dirY = dirY * 0.72 + ridgeNY * sign * 0.28;
+              const s = (dirX * ridgeNX + dirY * ridgeNY) >= 0 ? 0.28 : -0.28;
+              dirX = dirX * 0.72 + ridgeNX * s;
+              dirY = dirY * 0.72 + ridgeNY * s;
             }
-            const weaveAmp = dist < 0.018 ? 0.04 : 0.10;
+            const weaveAmp = dist2 < PK_WEAVE_DIST2_THRESH ? 0.04 : 0.10;
             const weave = SIM_SIN_LUT[(((timeWeaveBase + i * 1.73) * SIM_RAD_TO_LUT) | 0) & 255] * weaveAmp;
             const wx = dirX - dirY * weave + boidX[i];
             const wy = dirY + dirX * weave + boidY[i];
-            const norm = Math.sqrt(wx * wx + wy * wy) || 1;
-            dirX = wx / norm; dirY = wy / norm;
-            const emFord = haulingHome && stuckTimer[i] >= 4.8;
-            const spd = emFord ? baseSpeed * 0.55 : baseSpeed;
-            const rawStep = (gDist + 0.004) < (spd * dt) ? (gDist + 0.004) : (spd * dt);
-            const step = rawStep > 0.0039 ? 0.0039 : rawStep;
+            const normRaw = Math.sqrt(wx * wx + wy * wy);
+            const invNorm = normRaw === 0 ? 1.0 : (1.0 / normRaw);
+            dirX = wx * invNorm; dirY = wy * invNorm;
+            const spdDt = baseSpeed * stepDt;
+            const step = spdDt < 0.0039 ? spdDt : 0.0039;
             let wDirX = dirX * invXAspect;
             let wDirY = dirY;
             let nextX = pxI + wDirX * step; if (nextX < -0.95) nextX = -0.95; else if (nextX > 0.95) nextX = 0.95;
             let nextY = pyI + wDirY * step; if (nextY < -0.85) nextY = -0.85; else if (nextY > 0.85) nextY = 0.85;
-            let passable = true;
             if (!aerial) {
               let ngx = ((nextX + 1.0) * 128) | 0; if (ngx < 0) ngx = 0; else if (ngx > 255) ngx = 255;
               let ngy = ((nextY + 0.85) * 112.94) | 0; if (ngy < 0) ngy = 0; else if (ngy > 191) ngy = 191;
-              const nIdxGeo = (ngy << 8) + ngx;
+              const nIdxGeo = (ngy << 8) | ngx;
               const ngh = geoGrid[nIdxGeo];
-              const bDepth = fac === 0 ? pBridgeDepth : -0.14;
-              const minPassH = chainPrev[i] >= 0 ? bDepth : (emFord ? -0.09 : -0.05);
-              const maxPassH = emFord ? 0.52 : 0.48;
-              if (ngh < minPassH || ngh > maxPassH) {
-                const wNorm = Math.sqrt(wDirX * wDirX + wDirY * wDirY) || 1;
-                f64[1] = wDirX / wNorm; f64[2] = wDirY / wNorm; f64[3] = step * wNorm;
-                f64[4] = nextX; f64[5] = nextY; f64[6] = minPassH; f64[7] = maxPassH; f64[9] = bDepth;
-                this._resolveWallOrBridge(i, fac, cat, nIdxGeo, pGeoIdx, cgx, cgy);
-                wDirX = f64[1] * wNorm; wDirY = f64[2] * wNorm; nextX = f64[4]; nextY = f64[5];
-                passable = true;
+              if (ngh > 0.48 || ngh < maxMinPassH) {
+                const bDepth = fac === 0 ? pBridgeDepth : -0.14;
+                const minPassH = chainPrev[i] >= 0 ? bDepth : -0.05;
+                if (ngh < minPassH || ngh > 0.48) {
+                  const wNorm = Math.sqrt(wDirX * wDirX + wDirY * wDirY) || 1;
+                  f64[1] = wDirX / wNorm; f64[2] = wDirY / wNorm; f64[3] = step * wNorm;
+                  f64[4] = nextX; f64[5] = nextY; f64[6] = minPassH; f64[7] = 0.48; f64[9] = bDepth;
+                  this._resolveWallOrBridge(i, fac, cat, nIdxGeo, pGeoIdx, cgx, cgy);
+                  wDirX = f64[1] * wNorm; wDirY = f64[2] * wNorm; nextX = f64[4]; nextY = f64[5];
+                }
               }
             }
-            if (passable) {
-              const vxi = wDirX * baseSpeed;
-              vx[i] = vxi; vy[i] = wDirY * baseSpeed;
-              px[i] = nextX; py[i] = nextY;
-              const aCl = vxi * xAspect * 8.5;
-              ang[i] = aCl < -0.12 ? -0.12 : (aCl > 0.12 ? 0.12 : aCl);
-              stuckCheckAge[i] = scaNext;
-            }
+            const vxi = wDirX * baseSpeed;
+            vx[i] = vxi; vy[i] = wDirY * baseSpeed;
+            px[i] = nextX; py[i] = nextY;
+            const aCl = vxi * xAspect * 8.5;
+            ang[i] = aCl < -0.12 ? -0.12 : (aCl > 0.12 ? 0.12 : aCl);
+            stuckCheckAge[i] = scaNext;
           } else {
-            f64[1] = dx; f64[2] = dy; f64[3] = dist; f64[4] = baseSpeed;
+            f64[1] = dx; f64[2] = dy; f64[3] = Math.sqrt(dist2); f64[4] = baseSpeed;
             f64[5] = ridgeF; f64[6] = ridgeNX; f64[7] = ridgeNY;
             this._steerProbeMove(i, fac, cat, cgx, cgy, pGeoIdx, (haulingHome ? 1 : 0) | (isSiegeMove ? 2 : 0));
           }
@@ -3182,7 +3205,7 @@ export const probesMethods = {
           action[i] = ACT_SIPHON;
           const vt = vents[targetVent[i]];
           if (cat === CAT_ARCHITECT || this.mods.autoVentRelay) vt.activeRelay = true;
-          const pulled = vt.output * this.mods.ventMult * tMult * statYield[i] * bpEff * dt;
+          const pulled = vt.output * this.mods.ventMult * tMult * statYield[i] * bpEff * stepDt;
           cargo[i] += pulled;
           cargoType[i] = CARGO_ENERGY;
           xpCarry[i] += pulled * 0.10;
@@ -3193,23 +3216,25 @@ export const probesMethods = {
 
       if (fac === 0) {
         if (localFocus > 0.15) {
-          this.observedFunctions[this.role[i]] += localFocus * dt;
-          this.observedCategories[cat] += localFocus * dt;
+          this.observedFunctions[this.role[i]] += localFocus * stepDt;
+          this.observedCategories[cat] += localFocus * stepDt;
         }
-        if (hasSynergyWork && (((i + tickSeq) & 3) === 0 || (((i + tickSeq) & 1) === 0 && ((this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0)))) {
+        if (hasSynergyWork && (highDensity
+          ? (((i + tickSeq) & 15) === 0)
+          : (((i + tickSeq) & 3) === 0 || (((i + tickSeq) & 1) === 0 && ((this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0))))) {
           f64[8] = localFocus;
           this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0);
         }
       }
 
       // O(1) Precomputed _gridContested Combat Gate (exact 3x3 match -> skips ~99% of probes in 1 byte read!)
-      if (gridContested[cell] === 1) {
+      if (gridContested[cell] === 1 && (!highDensity || ((i + tickSeq) & 3) === 0)) {
         this._resolveProbeCombat(i, fac, cat, tier, cgx, cgy);
         if (!alive[i]) continue;
       }
 
-      // Automated Structure Construction (staggered 1/16 probes per tick + cheap pre-gates)
-      if (!isAerial[i] && ((i + tickSeq) & 15) === 0) {
+      // Automated Structure Construction (staggered 1/16 probes per tick, 1/32 at high density)
+      if (!isAerial[i] && ((i + tickSeq) & buildMask) === 0) {
         if (fac === 0) {
           if (this._buildStructCd <= 0 && this.playerProbeCount >= 14 && (resources.common >= 8 || resources.uncommon >= 4)) {
             this._tryBuildStructure(i, 0, cat, pGeoIdx, null, null);
@@ -3223,30 +3248,31 @@ export const probesMethods = {
       // Visible 3D Replication start timer countdown (channeling handled in step 3 fast-path!)
       if (fac === 0 && !isArchiveRecall) {
         const pRepSpd = nearDir ? Math.min(3.0, pBaseRepSpd * 1.28) : pBaseRepSpd;
-        const nt = repTimer[i] - dt * pRepSpd;
+        const nt = repTimer[i] - stepDt * pRepSpd;
         const clampedNt = nt < -10 ? -10 : nt;
         repTimer[i] = clampedNt;
         if (clampedNt <= 0 && resources.common >= minRepCommon) {
           const actNow = this.action[i];
           if (actNow === ACT_HARVEST || actNow === ACT_SIPHON || this.playerProbeCount < 40 || clampedNt <= -8.0) {
-            this._tickPlayerReplication(i, dt, cat, tier, nearDir, senescence, dir, risk, prio, autonomyBoost);
+            this._tickPlayerReplication(i, stepDt, cat, tier, nearDir, senescence, dir, risk, prio, autonomyBoost);
           }
         }
       } else if (rv && rv.alive) {
-        const nt = repTimer[i] - dt * rv._repSpeed;
+        const nt = repTimer[i] - stepDt * rv._repSpeed;
         if (nt <= 0) {
           repTimer[i] = 0;
           if ((rv.mass || 0) >= 3 + tier * 2.8) {
-            this._tickRivalReplication(i, dt, tier, rv, rvDir, rv.species || rv.archetype);
+            this._tickRivalReplication(i, stepDt, tier, rv, rvDir, rv.species || rv.archetype);
           }
         } else {
           repTimer[i] = nt;
         }
       }
     }
+    if (highDensity) f64[0] = dt;
 
     // Strided stationary/working player probe liveVision keepalive (full sweep ~2.2s, zero RNG!)
-    const pLen = playerIds.length;
+    const pLen = this._internal.playerLen;
     if (pLen > 0) {
       const batch = Math.min(pLen, Math.max(8, Math.ceil(pLen * dt * 0.45)));
       let cur = this._fogTickCursor % pLen;
