@@ -314,7 +314,8 @@ export function refreshSwarmDocGoals(engine, ds) {
   let n = 0;
   for (let i = 0; i < nodes.length; i++) {
     const nd = nodes[i];
-    if (!nd || !nd.revealed || nd.amount <= minAmt) continue;
+    // Fog test through the engine (nodes carry no revealed flag); once per refresh, never per probe.
+    if (!nd || nd.amount <= minAmt || !engine.isRevealed(nd.x, nd.y)) continue;
     const d = docDist2(nd.x, nd.y, cx, cy);
     let k = n < maxSeeds ? n++ : n;
     if (k === maxSeeds) {

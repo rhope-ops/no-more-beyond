@@ -134,13 +134,9 @@ test('4A live: the engine aims Archive at the Core and Autonomy at revealed vein
   const ds = e.m25.swarmDoc;
   assert.ok(ds && ds.docCell === e.m25.presence.docCell, 'engine keeps a steering object on the presence docCell');
   assert.equal(ds.goal[doc(1, 0)], 0, 'Archive = Core goal (slot 0)');
-  // Reveal three veins (setup), then re-aim: Autonomy = multi-source goal on them
-  let shown = 0;
-  for (const nd of e.nodes) {
-    if (shown < 3 && nd && nd.amount > GAME.m25Config.swarmDocVeinMinAmount) { nd.revealed = true; shown++; }
-  }
-  const veins = e.nodes.filter(nd => nd && nd.revealed && nd.amount > GAME.m25Config.swarmDocVeinMinAmount).length;
-  assert.ok(veins >= 3, `setup: ${veins} revealed veins`);
+  // Autonomy = multi-source goal on the veins the game itself shows (fog via engine.isRevealed, no setup reveal)
+  const veins = e.nodes.filter(nd => nd && nd.amount > GAME.m25Config.swarmDocVeinMinAmount && e.isRevealed(nd.x, nd.y)).length;
+  assert.ok(veins >= 1, `setup: ${veins} revealed veins after 200 ticks`);
   refreshSwarmDocGoals(e, ds);
   const g = ds.goal[doc(1, 1)];
   assert.ok(g > 0 && e.m25.flow.slots[g].key === 'doc:veins', `Autonomy goal slot ${g}`);
