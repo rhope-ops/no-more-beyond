@@ -1,6 +1,7 @@
 import { GAME } from '../catalog.js';
 import { createRng, createRngStreams } from './rng.js';
 import { initSpaceState } from './system/state.js';
+import { initM25State, initM25MassLedgers, buildM25Passability, requestM25FlowGoal } from './m25.js';
 
 export const SIM_DIR_MAP = Object.create(null);
 for (let _sdi = 0; _sdi < GAME.directives.length; _sdi++) {
@@ -49,6 +50,9 @@ export const ACT_HAUL = 3;
 export const ACT_EXPLORE = 4;
 export const ACT_FIGHT = 5;
 export const ACT_REPLICATE = 6;
+export const ACT_MAT = 7;
+export const ACT_CHAIN = 8;
+export const ACT_BALLISTIC = 9;
 
 export const CARGO_ENERGY = 5;
 export const CARGO_SALVAGE = 6;
@@ -570,6 +574,8 @@ export function initEngineState(seed = 20261209, config = {}) {
 
     // Phase B Wave B0-B1: single top-level space container (keeps Object.keys(engine) === 259 <= 268)
     this.space = initSpaceState(this.seed, this.config);
+    // Phase A.5 (M2.5): single top-level m25 container (Object.keys(engine) === 260 <= 268)
+    this.m25 = initM25State(this.seed, this.config);
 
     this.resetWorld(true);
   }
@@ -1055,6 +1061,20 @@ export const stateMethods = {
     this.spawnProbe(this.bivouacs[0].x + 0.003, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
     this._seedInitialTrialBlueprint();
     if (typeof this._rebuildArteryGraph === 'function') this._rebuildArteryGraph();
+    this.m25 = initM25State(this.seed, this.config);
+    if (this.m25.enabled) {
+      initM25MassLedgers(this, true);
+      buildM25Passability(this);
+      if (this.bivouacs && this.bivouacs[0]) {
+        requestM25FlowGoal(this, 'core:0', this.bivouacs[0].x, this.bivouacs[0].y, false, 0);
+      }
+      if (this.rivals) {
+        for (let r = 0; r < this.rivals.length && r < 15; r++) {
+          const rv = this.rivals[r];
+          if (rv && rv.alive) requestM25FlowGoal(this, `core:${r + 1}`, rv.x, rv.y, false, r + 1);
+        }
+      }
+    }
   },
 
   getDirectiveRank(id = this.windowDirective) {

@@ -15,6 +15,11 @@ import { isSegmentOccludedByStar, spaceRelayMethods } from './system/relay.js';
 import { spacePatrolMethods } from './system/patrol.js';
 import { spaceO2SMethods } from './system/o2s.js';
 import { formatDysonMetric, spaceDysonMethods } from './system/dyson.js';
+import {
+  M25_VERSION, M25_FLOW_W, M25_FLOW_H, M25_FLOW_MAX_GOALS, M25_UNREACHABLE, M25_NULL_PROBE,
+  initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
+  requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
+} from './m25.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -22,6 +27,7 @@ export {
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION,
   ROLE_COLLECTION, ROLE_EXPANSION, ROLE_AGGRESSION, ROLE_CONSOLIDATION, ROLE_IMPROVISATION,
   ACT_IDLE, ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
+  ACT_MAT, ACT_CHAIN, ACT_BALLISTIC,
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
 export { SIM_X_ASPECT, samplePlanetGeography } from './grid.js';
@@ -32,6 +38,11 @@ export {
   ORBIT_SIN_LUT, ORBIT_COS_LUT, sampleOrbitPos, isSolarOccluded, computeHohmannWindow,
   dehydratePlanet, hydratePlanet, stepCompressedHeartbeat, resolvePlanetAssault,
   isSegmentOccludedByStar, formatDysonMetric
+};
+export {
+  M25_VERSION, M25_FLOW_W, M25_FLOW_H, M25_FLOW_MAX_GOALS, M25_UNREACHABLE, M25_NULL_PROBE,
+  initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
+  requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 };
 
 export class NMBEngine {
@@ -225,6 +236,12 @@ export class NMBEngine {
 
     // Wave A5: Emergent Swarm Systems (R23 Mills/Lures, R24 Physarum Arteries, R25 Shimmer/Sink Balls, R26 Quarantine)
     this._tickEmergentSwarm(dt);
+
+    // Phase A.5 (M2.5): Multi-Goal Geodesic Flow-Field BFS (<= 256 cells/tick round-robin; flag-gated so flag-off hash is bit-identical)
+    if (this.m25 && this.m25.enabled) {
+      this.m25.tick = (this.m25.tick + 1) | 0;
+      if (GAME.m25x.flow) stepM25FlowField(this);
+    }
 
     // Tick Rival Hivemind wars & Voluntary Surrender / Assimilation (R18)
     this._tickRivals(dt);

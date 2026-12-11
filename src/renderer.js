@@ -2610,22 +2610,28 @@ export class NMBRenderer {
       }
     }
 
-    // --- R17 Orbital Mining Rocks (Mesh 9) + Arched Pulsing Extraction Beams ---
+    // --- R17/R59 Orbital Mining Rocks (Mesh 9) + Overhead Pass Cone Beams ---
     if (engine.orbitalNodes && engine.orbitalNodes.length > 0) {
+      const m25Orb = Boolean(engine.m25 && engine.m25.enabled && GAME.m25x.orbitalCone);
       for (let oi = 0; oi < engine.orbitalNodes.length; oi++) {
         const nd = engine.orbitalNodes[oi];
         if ((nd.amount !== undefined ? nd.amount : 1) <= 0.1) continue;
         const unlocked = (!nd.isNearOrbit && Boolean(engine.lowOrbitUnlocked)) ||
                          (nd.isNearOrbit && Boolean(engine.nearOrbitUnlocked));
-        if (!unlocked && this.zoom < 0.55) continue;
+        if (m25Orb && !unlocked) {
+          // R59/E62: Before 1c/Space unlock, show only 3 seldom-passing dark silicate silhouettes (0 resource tint)
+          if (oi >= 3 || this.zoom < 0.35) continue;
+        } else if (!unlocked && this.zoom < 0.55) {
+          continue;
+        }
 
         const op = _rendOrbitalPos(nd, this._orbDriftTime);
         const ox = op[0], oy = op[1], oz = op[2], ux = op[3], uy = op[4], uz = op[5], orbR = op[6];
-        const rgb = REND_RES_RGB[nd.tier] || REND_RES_RGB[4];
+        const rgb = (m25Orb && !unlocked) ? [0.16, 0.18, 0.22] : (REND_RES_RGB[nd.tier] || REND_RES_RGB[4]);
         const maxAmt = Math.max(1, nd.maxAmount || (nd.isNearOrbit ? 950 : 650));
         const amtRatio = Math.max(0.25, Math.min(1, (nd.amount !== undefined ? nd.amount : maxAmt) / maxAmt));
         const oScale = (0.011 + this.zoom * 0.020) * (nd.isNearOrbit ? 1.22 : 0.95) * (0.65 + 0.35 * amtRatio);
-        const oDim = unlocked ? 1.0 : 0.36;
+        const oDim = unlocked ? 1.0 : (m25Orb ? 0.28 : 0.36);
         const oId = nd.id || oi;
 
         this._pushMeshInst(
@@ -2652,8 +2658,21 @@ export class NMBRenderer {
               if (d > bestDot) { bestDot = d; ax = bv.x; ay = bv.y; }
             }
           }
+          const minBeamDot = m25Orb
+            ? (nd.isNearOrbit ? GAME.m25Config.orbitalNearDetachDot : GAME.m25Config.orbitalLowDetachDot)
+            : -0.05;
           const isTethered = nd.tethered !== undefined ? Boolean(nd.tethered) : (bestDot > 0.18);
-          if (isTethered && ax !== null && bestDot > -0.05) {
+          if (m25Orb && nd.acquiring && !isTethered) {
+            // R59: Faint pre-lock acquisition targeting ring (zero tether beam)
+            this._pushMeshInst(
+              REND_MESH_RING,
+              ox, oy, oz, oScale * 1.9,
+              ux, uy, uz, t * 0.9, 0, 0, 1.0, 0.5,
+              rgb[0] * 0.45, rgb[1] * 0.45, rgb[2] * 0.45, 0.42,
+              rgb[0] * 0.55, rgb[1] * 0.55, rgb[2] * 0.55, oId
+            );
+          }
+          if (isTethered && ax !== null && bestDot >= minBeamDot) {
             const A = this._surfacePos(ax, ay, 0.004);
             let mx = (A[0] + ox) * 0.5, my = (A[1] + oy) * 0.5, mz = (A[2] + oz) * 0.5;
             const mLen = Math.hypot(mx, my, mz) || 1;
@@ -3792,6 +3811,50 @@ export class NMBRenderer {
     this.lastDrawCalls = drawCalls;
 
     const dtMs = performance.now() - t0;
+    if (!this._profBuf) {
+      this._profBuf = new Float32Array(60);
+      this._profIdx = 0;
+      this._profCount = 0;
+      this.showProfiler = false;
+    }
+    this._profBuf[this._profIdx] = dtMs;
+    this._profIdx = (this._profIdx + 1) % 60;
+    if (this._profCount < 60) this._profCount++;
+    if (engine.m25 && engine.m25.perf) {
+      const maxDraws = (spaceUnlocked && this.zoom > blendStartZ)
+        ? (GAME.m25Config?.spaceMaxDraws ?? 24)
+        : (GAME.m25Config?.planetMaxDraws ?? 20);
+      engine.m25.perf.drawCalls = drawCalls;
+      if (drawCalls > maxDraws) engine.m25.perf.drawAssertViolations++;
+    }
+    if (this.showProfiler && this.hudCtx) {
+      const ctxP = this.hudCtx;
+      const n = this._profCount;
+      const sorted = Array.from(this._profBuf.subarray(0, n)).sort((a, b) => a - b);
+      const p50 = sorted[Math.min(n - 1, Math.floor(n * 0.50))] || 0;
+      const p95 = sorted[Math.min(n - 1, Math.floor(n * 0.95))] || 0;
+      const p99 = sorted[Math.min(n - 1, Math.floor(n * 0.99))] || 0;
+      const maxD = (spaceUnlocked && this.zoom > blendStartZ) ? 24 : 20;
+      const probes = engine.activeCount || engine.playerProbeCount || 0;
+      const simMs = engine.m25?.perf?.simMs || 0;
+      ctxP.save();
+      ctxP.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctxP.fillStyle = 'rgba(6, 10, 18, 0.84)';
+      ctxP.fillRect(10, this.h - 86, 252, 76);
+      ctxP.strokeStyle = drawCalls > maxD ? '#ef4444' : 'rgba(125, 211, 252, 0.45)';
+      ctxP.strokeRect(10.5, this.h - 85.5, 251, 75);
+      ctxP.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctxP.fillStyle = '#e2e8f0';
+      ctxP.fillText(`F9 PROFILER · DRAWS ${drawCalls}/${maxD} · PROBES ${probes}`, 18, this.h - 68);
+      ctxP.fillStyle = '#7dd3fc';
+      ctxP.fillText(`FRAME p50 ${p50.toFixed(2)}  p95 ${p95.toFixed(2)}  p99 ${p99.toFixed(2)} ms`, 18, this.h - 52);
+      ctxP.fillStyle = '#a7f3d0';
+      ctxP.fillText(`SIM ${simMs.toFixed(2)} ms · GPU N/A · BFS ${engine.m25?.perf?.lastBfsCells || 0}`, 18, this.h - 36);
+      ctxP.fillStyle = '#cbd5e1';
+      ctxP.fillText(`M2.5 ${engine.m25?.enabled ? 'ON' : 'OFF'} · VIOLATIONS ${engine.m25?.perf?.drawAssertViolations || 0}`, 18, this.h - 20);
+      ctxP.restore();
+    }
+
     this._accumMs += dtMs;
     this._frames++;
     if (this._frames >= 20) {

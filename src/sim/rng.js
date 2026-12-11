@@ -20,7 +20,11 @@ export function createRngStreams(seed) {
     swarm: createRng((base ^ 0x27D4EB2F) >>> 0),
     weather: createRng((base ^ 0x165667B1) >>> 0),
     draft: createRng((base ^ 0xA24BAED5) >>> 0),
-    space: createRng((base ^ 0xD1B54A35) >>> 0)
+    space: createRng((base ^ 0xD1B54A35) >>> 0),
+    // Phase A.5 (M2.5) named RNG streams appended after Phase A's 7 streams (R44)
+    myco: createRng((base ^ 0x517CC1B7) >>> 0),
+    spore: createRng((base ^ 0x7F4A7C15) >>> 0),
+    plasmid: createRng((base ^ 0x94D049BB) >>> 0)
   };
 }
 

@@ -2085,6 +2085,11 @@ export function bootNMB() {
       else closeGuide(false);
       return;
     }
+    if (e.key === 'F9') {
+      e.preventDefault();
+      renderer.showProfiler = !renderer.showProfiler;
+      return;
+    }
     if (e.key === 'm' || e.key === 'M') {
       toggleAudioMute();
       return;

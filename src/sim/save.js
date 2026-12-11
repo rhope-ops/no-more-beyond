@@ -3,6 +3,7 @@ import {
   CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION
 } from './state.js';
+import { serializeM25, restoreM25 } from './m25.js';
 
 export const saveMethods = {
   _encodeFogRle() {
@@ -128,7 +129,10 @@ export const saveMethods = {
       swarm: this.rng.swarm.getState(),
       weather: this.rng.weather.getState(),
       draft: this.rng.draft.getState(),
-      space: this.rng.space.getState()
+      space: this.rng.space.getState(),
+      myco: this.rng.myco ? this.rng.myco.getState() : 1,
+      spore: this.rng.spore ? this.rng.spore.getState() : 1,
+      plasmid: this.rng.plasmid ? this.rng.plasmid.getState() : 1
     };
 
     return JSON.stringify({
@@ -449,7 +453,8 @@ export const saveMethods = {
       fogRle: this._encodeFogRle(),
       rivals: rivalState,
       probeHist,
-      introspectionPending
+      introspectionPending,
+      m25: (this.m25 && this.m25.enabled) ? serializeM25(this) : null
     });
   }
 };
@@ -479,7 +484,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
           : GAME.presets.standard.playerSpecies,
         ...(typeof rawCfg.systemSize === 'number' && Number.isFinite(rawCfg.systemSize)
           ? { systemSize: numClamp(rawCfg.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize) }
-          : {})
+          : {}),
+        ...(rawCfg.m25 ? { m25: true } : {})
       };
       const eng = new EngineClass(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
@@ -1700,10 +1706,11 @@ export function safeLoadEngine(EngineClass, rawJson) {
           }
         };
         if (typeof rs.main === 'number' && Number.isFinite(rs.main)) restoreStream(eng.rand, rs.main);
-        for (const key of ['world', 'improv', 'combat', 'swarm', 'weather', 'draft', 'space']) {
+        for (const key of ['world', 'improv', 'combat', 'swarm', 'weather', 'draft', 'space', 'myco', 'spore', 'plasmid']) {
           restoreStream(eng.rng[key], rs[key]);
         }
       }
+      restoreM25(eng, data.m25);
       return eng;
     } catch (_) {
       return null;

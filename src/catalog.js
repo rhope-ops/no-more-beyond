@@ -62,7 +62,32 @@ const OVERRIDES = [
 export const GAME = Object.freeze({
   version: '2.1.0-m1',
   saveKey: 'nmb-von-neumann-v1',
-  maxRenderedProbes: 8192, // Pooled SoA active micro-probes; GPU Swarm Fan-Out scales visuals to 32,000+ probes at 100 FPS
+  maxRenderedProbes: 8192, // Pooled SoA active micro-probes; M2.5 scales real pool to 65,535
+  m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; R44)
+  m25x: Object.seal({
+    flow: true,
+    orbitalCone: true,
+    realSwarm64k: true,
+    quarries: true,
+    presence: true,
+    engines: true,
+    chains: true,
+    metamorphosis: true,
+    profiler: true
+  }),
+  m25Config: Object.freeze({
+    maxProbes: 65535, // Uint16-indexed real pool with 0xFFFF null sentinel (R62/P1)
+    orbitalLowLockDot: 0.84,
+    orbitalLowDetachDot: 0.80,
+    orbitalNearLockDot: 0.72,
+    orbitalNearDetachDot: 0.68,
+    orbitalPreLockBand: 0.08,
+    orbitalOverheadRateMult: 1.6,
+    flowMaxGoals: 64,
+    flowBfsBudgetPerTick: 256,
+    planetMaxDraws: 20,
+    spaceMaxDraws: 24
+  }),
 
   // 5-Tier Resource Ladder
   resources: [
