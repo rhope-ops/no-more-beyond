@@ -253,12 +253,12 @@ export const GAME = Object.freeze({
       130000,  // L6 (W3 p95 <= 6 / W5 median ~155,000)
       172000,  // L7 (W6 median ~188,000)
       215000,  // L8 (W7 median ~217,000)
-      260000,  // L9 (W7 XP-focused / W8-W9 median -> Late Era early unlock)
-      310000,  // L10 (W10 median ~322,000 -> Route 3 threshold)
-      370000,  // L11
-      440000,  // L12
-      520000,  // L13
-      610000   // L14 (+100,000 XP per level above table)
+      285000,  // L9 (W7 XP-focused / W8-W9 median -> Late Era early unlock)
+      365000,  // L10 (W8 Cog / W10 median -> Route 3 threshold)
+      440000,  // L11
+      520000,  // L12
+      610000,  // L13
+      710000   // L14 (+100,000 XP per level above table)
     ],
     levelStepAboveTable: 100000,
     softCaps: {
@@ -286,6 +286,12 @@ export const GAME = Object.freeze({
     metabolicStreakNeeded: 2,
     massDriverRingCost: { rare: 30, exotic: 12, nevenite: 3 },
     massDriverRingHp: 120,
+    massDriverRingMassMult: 1.65,
+    rivalMassParityFactor: 1.80,
+    playerMaxLogicalMult: 4500,
+    rivalMaxLogicalMult: 1800,
+    rivalMaxProbes: 400000,
+    rivalOffscreenCap: 135,
     // Route 3: Cognitive Divergence
     cognitiveMinLevel: 10,
     cognitiveMinRelays: 4,

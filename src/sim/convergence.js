@@ -211,7 +211,8 @@ export const convergenceMethods = {
     }
     const rv = this.rivals[factionId - 1];
     if (!rv || !rv.alive) return 0;
-    return Math.max(1, (rv.probes || 1) * (rv.power || 1.0) * (rv.mods?.combatMult || 1.0) * (rv.species?.combatBias || 1.0));
+    const rCm = (rv.mods?.combatMult || 1.0) * (rv.species?.combatBias || 1.0) * (0.6 + 0.4 * (rv.mods?.soldierCombatMult || 1.0));
+    return Math.max(1, (rv.probes || 1) * rCm);
   },
 
   getActiveBroadcastRelays() {

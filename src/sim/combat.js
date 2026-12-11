@@ -244,7 +244,8 @@ export const combatMethods = {
     loser.alive = false;
     loser.hp = 0;
     loser.assimilatedBy = winner.id;
-    winner.probes = Math.min(1200000, Math.round(winner.probes + Math.round(loser.probes * 0.6)));
+    const maxRvP = GAME.convergence?.rivalMaxProbes ?? 360000;
+    winner.probes = Math.min(maxRvP, Math.round(winner.probes + Math.round(loser.probes * 0.6)));
     winner.mass = (winner.mass || 0) + (loser.mass || 0) * 0.5;
     winner.power = Math.min(8.0, winner.power * 1.25);
     winner.personality = 'hegemon';
@@ -299,7 +300,7 @@ export const combatMethods = {
     const numRivals = this.rivals.length;
     let aliveRivalsCnt = 0;
     for (let r = 0; r < numRivals; r++) if (this.rivals[r].alive) aliveRivalsCnt++;
-    const rivalFairPhysCap = Math.min(1200, Math.floor(5600 / Math.max(1, aliveRivalsCnt)));
+    const rivalFairPhysCap = Math.min(700, Math.floor(2600 / Math.max(1, aliveRivalsCnt)));
     const gW = this._gridW, gH = this._gridH;
     const siegeCnt = this._internal.siegeCnt;
     const siegePow = this._internal.siegePow;
@@ -343,12 +344,10 @@ export const combatMethods = {
       }
       // Physical Collectors haul into rA.mass; offscreen logical probes (> max(8, physCount)) contribute bounded basin yield
       const offscreenProbes = Math.max(0, rA.probes - Math.max(8, physCount));
-      const offscreenHarvest = (offscreenProbes > 0 ? Math.min(320, offscreenProbes * 0.012) : 0.05) * (rSp.repBias || 1.0) * (rPers.repMult || 1.0) * (1 + (rA.mods?.harvestFlat || 0)) * this.config.rivalAggression;
+      const offCap = GAME.convergence?.rivalOffscreenCap ?? 90;
+      const offscreenHarvest = (offscreenProbes > 0 ? Math.min(offCap, offscreenProbes * 0.012) : 0.05) * (rSp.repBias || 1.0) * (rPers.repMult || 1.0) * (1 + (rA.mods?.harvestFlat || 0)) * this.config.rivalAggression;
       const offHDt = offscreenHarvest * dt;
       rA.mass = (rA.mass || 0) + offHDt;
-      if (this.m2?.convergence) {
-        this.m2.convergence.rivalWindowMass[rA.id] = (this.m2.convergence.rivalWindowMass[rA.id] || 0) + offHDt;
-      }
       if (!rA.res) rA.res = { common: rA.mass || 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
       rA.res.common += 0.72 * offHDt;
       rA.res.uncommon += 0.20 * offHDt;
@@ -365,7 +364,8 @@ export const combatMethods = {
       if (rA.probes < physCount) rA.probes = physCount;
       rA.probes = Math.round(rA.probes);
       if (physCount > 0) {
-        rA.logicalMultiplier = Math.min(8000, Math.max(1.0, rA.probes / physCount));
+        const rMaxM = GAME.convergence?.rivalMaxLogicalMult ?? 1800;
+        rA.logicalMultiplier = Math.min(rMaxM, Math.max(1.0, rA.probes / physCount));
       }
       rA.power = Math.max(0.8, rA.power * 0.98 + (rSp.combatBias * rPers.combatMult * this.config.rivalAggression) * 0.02);
 
@@ -512,7 +512,7 @@ export const combatMethods = {
         const rRatio = attPower / defPower;
         if (rRatio > 1.05) {
           underSiege = true;
-          const rSiegeDps = Math.min(24.0, (rRatio - 0.95) * 5.2);
+          const rSiegeDps = Math.min(11.0, Math.max(0, (rRatio - 1.05) * 2.8));
           let rawDmg = rSiegeDps * siegeDt;
           if (this.windowNum <= 2) {
             const maxLoss = (rA.maxHp || 280) * earlyCapPct;
@@ -552,7 +552,7 @@ export const combatMethods = {
         const pLogM = Math.max(1.0, this.logicalMultiplier || 1.0);
         const poolScaleR = Math.pow(rLogM / pLogM, 0.35);
         const localPower = nearbyPlayerPow * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0) * decapMult);
-        const rivalDefense = Math.max(8, (nearbyRivalDef * poolScaleR + Math.min(20, rA.probes * 0.008)) * rA.power * (rA.mods?.combatMult || 1.0) * 0.55);
+        const rivalDefense = Math.max(8, (nearbyRivalDef * poolScaleR + Math.min(20, rA.probes * 0.008)) * (rSp.combatBias || 1.0) * (rA.mods?.combatMult || 1.0) * 0.55);
         const ratio = localPower / rivalDefense;
         if (ratio > 1.15) {
           underSiege = true;
@@ -562,7 +562,7 @@ export const combatMethods = {
             rA.coreBesieged = true;
             continue;
           }
-          const siegeDps = Math.min(28.0, (ratio - 1.0) * 6.0 * surrenderMult);
+          const siegeDps = Math.min(22.0, (ratio - 1.0) * 5.5 * surrenderMult);
           let rawDmg = siegeDps * siegeDt;
           if (this.windowNum <= 2) {
             const maxLoss = (rA.maxHp || 280) * earlyCapPct;
@@ -669,11 +669,13 @@ export const combatMethods = {
       }
       let pBesieged = false;
       if (enemyTotal >= 3) {
-        const playerDef = Math.max(12, defPower * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0)));
+        const homeDefMult = GAME.antiSnowball?.homeFieldDefenseMult ?? 1.5;
+        const coreGarrison = Math.min(20, this.getLogicalPlayerProbes() * 0.008) * Math.max(1, this.logicalMultiplier || 1);
+        const playerDef = Math.max(12, (defPower + coreGarrison) * homeDefMult * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0)));
         const siegeRatio = enemyPower / playerDef;
         if (siegeRatio > 1.15) {
           pBesieged = true;
-          let rawDmg = Math.min(18.0, (siegeRatio - 1.0) * 3.8) * dt;
+          let rawDmg = Math.min(12.0, (siegeRatio - 1.0) * 3.0) * dt;
           if (this.windowNum <= 2 && this.m2) {
             const maxLoss = 100 * earlyCapP;
             const allow = Math.max(0, maxLoss - (this.m2.coreHpLossThisWindow || 0));

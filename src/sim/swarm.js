@@ -1694,18 +1694,32 @@ export const swarmMethods = {
     }
     if (this.cargo[i] < 0.5 && this.wrecks.length > 0) {
       const sw = this.m2 && this.m2.swarm;
-      const canPickCorrupt = !sw || sw.allowRawCorruptOverride || this._hasOpenQuarantineSmelter();
-      let hasClean = canPickCorrupt;
-      if (!hasClean) {
+      let canPickCorrupt = true;
+      let hasClean = true;
+      if (sw) {
         if (sw.cleanWreckTick !== this._tickSeq) {
           sw.cleanWreckTick = this._tickSeq;
-          let found = false;
+          canPickCorrupt = Boolean(sw.allowRawCorruptOverride || this._hasOpenQuarantineSmelter());
+          sw._canPickCorrupt = canPickCorrupt;
+          let found = canPickCorrupt;
+          let minX = 9, maxX = -9, minY = 9, maxY = -9;
           for (let wi = 0; wi < this.wrecks.length; wi++) {
-            if (!(this.wrecks[wi].corrupt > 0)) { found = true; break; }
+            const wr = this.wrecks[wi];
+            if (!canPickCorrupt && (wr.corrupt || 0) > 0) continue;
+            found = true;
+            if (wr.x < minX) minX = wr.x;
+            if (wr.x > maxX) maxX = wr.x;
+            if (wr.y < minY) minY = wr.y;
+            if (wr.y > maxY) maxY = wr.y;
           }
           sw.hasCleanWreck = found;
+          sw._wMinX = minX - 0.033;
+          sw._wMaxX = maxX + 0.033;
+          sw._wMinY = minY - 0.033;
+          sw._wMaxY = maxY + 0.033;
         }
-        hasClean = sw.hasCleanWreck;
+        canPickCorrupt = sw._canPickCorrupt;
+        hasClean = sw.hasCleanWreck && pxI >= sw._wMinX && pxI <= sw._wMaxX && pyI >= sw._wMinY && pyI <= sw._wMaxY;
       }
       if (hasClean) {
         for (let wIdx = this.wrecks.length - 1; wIdx >= 0; wIdx--) {

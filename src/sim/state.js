@@ -1085,6 +1085,12 @@ export const stateMethods = {
     this.directivePrompt = false;
     this._internal.cachedDirId = '';
     const rank = this.getDirectiveRank(found.id);
+    if (found.id === 'aggression' && this.windowNum >= 7) {
+      const hw = Math.min(this.maxProbes, this._highWaterSlot);
+      for (let i = 0; i < hw; i++) {
+        if (this.alive[i] && this.faction[i] === 0 && this.cat[i] === CAT_SOLDIER) this.isAerial[i] = 1;
+      }
+    }
     this.logEvent(`DIRECTIVE LOCKED (W${this.windowNum}): ${found.name} RANK ${['I','II','III','IV','V'][rank - 1]}`);
     return true;
   },

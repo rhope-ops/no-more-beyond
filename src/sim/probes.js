@@ -52,14 +52,16 @@ export const probesMethods = {
       const cap = Math.max(650, this.playerProbeCount);
       const logicalN = cap * curM;
       const dM = (curM / cap) / (1.0 + logicalN / 120000);
-      this.logicalMultiplier = Math.min(2500, curM + dM);
+      const pMaxM = GAME.convergence?.playerMaxLogicalMult ?? 4500;
+      this.logicalMultiplier = Math.min(pMaxM, curM + dM);
       return -1;
     }
     if (this._freeTop <= 0) {
       if (faction === 0) {
         const curM = this.logicalMultiplier || 1.0;
         const dM = curM / Math.max(200, this.playerProbeCount);
-        this.logicalMultiplier = Math.min(2500, curM + (dM < 0.002 ? 0.002 : (dM > 0.12 ? 0.12 : dM)));
+        const pMaxM = GAME.convergence?.playerMaxLogicalMult ?? 4500;
+        this.logicalMultiplier = Math.min(pMaxM, curM + (dM < 0.002 ? 0.002 : (dM > 0.12 ? 0.12 : dM)));
       }
       return -1;
     }
@@ -183,7 +185,8 @@ export const probesMethods = {
     this.patrolX[slot] = 99;
     this.patrolY[slot] = 99;
     const skyProb = (faction === 0 && this.mods.skyScoutBoost) ? 0.44 : 0.22;
-    this.isAerial[slot] = (catIdx === CAT_EXPLORER && (tier >= 2 || (this.playerProbeCount >= 10 && this.rng.swarm() < skyProb))) ? 1 : 0;
+    const isOrbitalSoldier = catIdx === CAT_SOLDIER && (faction === 0 ? this.windowNum >= 7 : (tier >= 2 && this.windowNum >= 9));
+    this.isAerial[slot] = ((catIdx === CAT_EXPLORER && (tier >= 2 || (this.playerProbeCount >= 10 && this.rng.swarm() < skyProb))) || isOrbitalSoldier) ? 1 : 0;
     if (faction === 0 && !this.isAerial[slot] && this.playerProbeCount >= 2 && this.rng.swarm() < 0.45) {
       const gW = this._gridW, gH = this._gridH;
       const cgx = Math.max(0, Math.min(gW - 1, ((x + 1.0) * 0.5 * gW) | 0));
@@ -410,9 +413,9 @@ export const probesMethods = {
   },
 
   _tickProbesPrep(dt, dir, attnUsed, sp, winDur) {
-    // Sparse exact O(litCells) 3-state Fog liveVision decay (exact 0.08*dt; 0.667x with skyScoutBoost)
-    if (this.liveVision) {
-      const decay = 0.08 * (this.mods.skyScoutBoost ? 0.667 : 1.0) * dt;
+    // Sparse exact O(litCells) 3-state Fog liveVision decay (exact 0.08*dt; 0.667x with skyScoutBoost, stepped every 4 ticks)
+    if (this.liveVision && (this._tickSeq & 3) === 0) {
+      const decay = 0.32 * (this.mods.skyScoutBoost ? 0.667 : 1.0) * dt;
       const lv = this.liveVision;
       const litCells = this._litCells;
       const litFlag = this._litFlag;
@@ -430,6 +433,8 @@ export const probesMethods = {
         }
       }
       this._litCount = litN;
+    }
+    if (this.liveVision) {
 
       // Throttled Core (0.052) / Relay (0.044) / Cache (0.028) liveVision anchor refresh (every 0.4s)
       this._structFogCd -= dt;
@@ -541,10 +546,13 @@ export const probesMethods = {
     const invW = 0.5 * gW;
     const invH = gH / 1.70;
     const m2 = this.m2;
-    m2.deployedAggroCount = 0;
-    m2.garrisonSoldierCount = 0;
-    m2.rivalDeployedAggro.fill(0);
-    m2.rivalGarrisonSoldiers.fill(0);
+    const doCovTally = this.windowNum <= 1 || this._tickSeq <= 4 || (this._tickSeq & 3) === 0;
+    if (doCovTally) {
+      m2.deployedAggroCount = 0;
+      m2.garrisonSoldierCount = 0;
+      m2.rivalDeployedAggro.fill(0);
+      m2.rivalGarrisonSoldiers.fill(0);
+    }
 
     for (let i = 0; i < hw; i++) {
       if (!alive[i]) continue;
@@ -568,11 +576,13 @@ export const probesMethods = {
         const c = catArr[i];
         catCounts[c]++;
         if (c === CAT_DIRECTOR) directorIds[dLen++] = i;
-        const isAggP = roleArr[i] === ROLE_AGGRESSION || actArr[i] === ACT_FIGHT;
-        if (isAggP || c === CAT_SOLDIER) {
-          const inCov = this._isInsideFriendlyCoverage(0, px[i], py[i]);
-          if (isAggP && !inCov) m2.deployedAggroCount++;
-          else if (c === CAT_SOLDIER && inCov) m2.garrisonSoldierCount++;
+        if (doCovTally) {
+          const isAggP = roleArr[i] === ROLE_AGGRESSION || actArr[i] === ACT_FIGHT;
+          if (isAggP || c === CAT_SOLDIER) {
+            const inCov = this._isInsideFriendlyCoverage(0, px[i], py[i]);
+            if (isAggP && !inCov) m2.deployedAggroCount++;
+            else if (c === CAT_SOLDIER && inCov) m2.garrisonSoldierCount++;
+          }
         }
         const cp = chainPrevArr[i];
         if (cp >= 0 && cp < hw && alive[cp] && faction[cp] === 0) {
@@ -599,7 +609,7 @@ export const probesMethods = {
             }
           }
         }
-      } else if (f > 0 && f < 32) {
+      } else if (doCovTally && f > 0 && f < 32) {
         const cR = catArr[i];
         const isAggR = roleArr[i] === ROLE_AGGRESSION || (cR === CAT_SOLDIER && actArr[i] === ACT_FIGHT);
         if (isAggR || cR === CAT_SOLDIER) {
@@ -836,7 +846,7 @@ export const probesMethods = {
         rv._canBuild = false;
       }
     }
-    this._rivalFairPhysCap = Math.min(200, Math.floor(950 / Math.max(1, aliveRivalsCnt)));
+    this._rivalFairPhysCap = Math.min(180, Math.floor(780 / Math.max(1, aliveRivalsCnt)));
     this._playerCombatMult = Math.min(3.5, this.mods.combatMult * dir.combatMult * (this.activeGambits.cannibalize > 0 ? 1.35 : 1.0) * (sp.combatBias || 1.0));
     // Boost Common priority sharply when replication is Common-starved (M2)
     this._needByTier[0] = this.resources.common < 22 ? 1.6 : Math.max(0.36, 0.72 - this.resources.common * 0.006);
@@ -987,13 +997,15 @@ export const probesMethods = {
       const aggrDir = rvDir && rvDir.id === 'aggression';
       const distWt = (rvDir && rvDir.id === 'collection') ? 4.4 : 3.8;
       let bestN = -1, bestScore = -1e9;
+      const capFar = this.windowNum >= 5;
       for (let pass = 0; pass < 2; pass++) {
         const rad = pass === 0 ? 2 : 5;
-        for (let oy = -rad; oy <= rad; oy++) {
+        let checked = 0;
+        for (let oy = -rad; oy <= rad && (!capFar || checked < 24); oy++) {
           const gy = ncy + oy;
           if (gy < 0 || gy >= ngH) continue;
           const rowOff = gy * ngW;
-          for (let ox = -rad; ox <= rad; ox++) {
+          for (let ox = -rad; ox <= rad && (!capFar || checked < 24); ox++) {
             if (pass === 1 && ox >= -2 && ox <= 2 && oy >= -2 && oy <= 2) continue;
             const gx = ((ncx + ox) % ngW + ngW) % ngW;
             let n = head[rowOff + gx];
@@ -1001,6 +1013,7 @@ export const probesMethods = {
               if (n !== avoid) {
                 const nd = nodes[n];
                 if (nd.amount > 0.1) {
+                  if (pass === 1 && capFar && ++checked >= 24) break;
                   const dyH = nd.y - homeY;
                   if (dyH * dyH <= rivalRange2 && _simGeoDist2(nd.x, nd.y, homeX, homeY) <= rivalRange2) {
                     const dSelf = Math.sqrt(_simGeoDist2(nd.x, nd.y, px0, py0));
@@ -1066,13 +1079,15 @@ export const probesMethods = {
     const nodeCounts = this._nodeCounts;
     const needByTier = this._needByTier;
 
+    const capFarP = this.windowNum >= 5;
     for (let pass = 0; pass < 2; pass++) {
       const rad = pass === 0 ? 2 : 5;
-      for (let oy = -rad; oy <= rad; oy++) {
+      let checked = 0;
+      for (let oy = -rad; oy <= rad && (!capFarP || checked < 24); oy++) {
         const gy = ncy + oy;
         if (gy < 0 || gy >= ngH) continue;
         const rowOff = gy * ngW;
-        for (let ox = -rad; ox <= rad; ox++) {
+        for (let ox = -rad; ox <= rad && (!capFarP || checked < 24); ox++) {
           if (pass === 1 && ox >= -2 && ox <= 2 && oy >= -2 && oy <= 2) continue;
           const gx = ((ncx + ox) % ngW + ngW) % ngW;
           let n = head[rowOff + gx];
@@ -1082,6 +1097,7 @@ export const probesMethods = {
               if (nd.amount > 0.1) {
                 const rev = this.isRevealed(nd.x, nd.y);
                 if (rev || cat === CAT_EXPLORER) {
+                  if (pass === 1 && capFarP && ++checked >= 24) break;
                   const d2 = _simGeoDist2(nd.x, nd.y, px0, py0);
                   if ((rev || d2 <= expMaxD2) && (nodeCounts[n] < (nd.maxSlots || 5) + bonusSlots || curTarget === n)) {
                     const d = Math.sqrt(d2);
@@ -1860,7 +1876,7 @@ export const probesMethods = {
           const tCol = dir.id === 'collection' ? 0.40 : 0.34;
           const tExp = dir.id === 'expansion' ? 0.22 : 0.14;
           const tLog = dir.id === 'consolidation' ? 0.22 : 0.16;
-          const tSol = dir.id === 'aggression' ? 0.34 : (this.windowNum >= 2 ? 0.24 : 0.18);
+          const tSol = dir.id === 'aggression' ? 0.42 : (this.windowNum >= 2 ? 0.24 : 0.18);
           if (!spentDirector && this.playerProbeCount === 2) {
             pCat = CAT_EXPLORER;
           } else if (!spentDirector && this.playerProbeCount === 4 && catCounts[CAT_SOLDIER] === 0) {
@@ -2036,14 +2052,17 @@ export const probesMethods = {
             this._findBestHome(sIdx, rv.id, false);
             this._pickNeedTarget(sIdx, rv.id, this.cat[sIdx], this._homeX, this._homeY);
           }
-          rv.probes = Math.min(1200000, Math.max(physCount + 1, Math.round(rv.probes + 1)));
+          const maxRvP = GAME.convergence?.rivalMaxProbes ?? 360000;
+          rv.probes = Math.min(maxRvP, Math.max(physCount + 1, Math.round(rv.probes + 1)));
         } else {
           const curM = rv.logicalMultiplier || 1.0;
           const cap = physCount > 0 ? physCount : Math.max(1, this._rivalFairPhysCap);
           const logicalN = cap * curM;
           const deltaMult = (curM / cap) / (1.0 + logicalN / 120000);
-          rv.logicalMultiplier = Math.min(8000, curM + deltaMult);
-          rv.probes = Math.min(1200000, Math.max(physCount, Math.round(physCount * rv.logicalMultiplier)));
+          const rMaxM = GAME.convergence?.rivalMaxLogicalMult ?? 1800;
+          const maxRvP = GAME.convergence?.rivalMaxProbes ?? 360000;
+          rv.logicalMultiplier = Math.min(rMaxM, curM + deltaMult);
+          rv.probes = Math.min(maxRvP, Math.max(physCount, Math.round(physCount * rv.logicalMultiplier)));
         }
       }
     } else {
@@ -2086,8 +2105,8 @@ export const probesMethods = {
         if (pCat === CAT_SOLDIER) {
           const rPhysNow = Math.max(1, rv.id < 32 ? this._factionCounts[rv.id] : 1);
           const curMil = rv.id < 32 ? (this.m2.rivalDeployedAggro[rv.id] + this.m2.rivalGarrisonSoldiers[rv.id]) : 0;
-          const effSMult = this.windowNum === 1 ? Math.min(sMult, 1.0) : sMult;
-          if (effSMult <= 1.0 && curMil + 1 > Math.floor(Math.max(rPhysNow, 0.75 * (rv.peakProbesThisWindow || rPhysNow)) * rvSafe * effSMult)) {
+          const effSMult = this.windowNum === 1 ? Math.min(sMult, 0.85) : sMult;
+          if ((this.windowNum === 1 && rPhysNow < 10) || (effSMult <= 1.0 && curMil + 1 > Math.floor(Math.max(rPhysNow, 0.75 * (rv.peakProbesThisWindow || rPhysNow)) * rvSafe * effSMult))) {
             pCat = CAT_COLLECTOR;
           } else {
             if (!rv.res) rv.res = { common: rv.mass || 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
@@ -2415,12 +2434,39 @@ export const probesMethods = {
     if (fac === 0 && cat === CAT_SOLDIER) {
       const sAerial = this.isAerial[i] === 1;
       const numRivals = this.rivals.length;
-      let siegeRv = null, bestRvD2 = 0.0676;
+      const isAggDir = this.windowDirective === 'aggression';
+      // 1) Explicit HIGH priority ping (tierIdx === 2) focuses orbital / W4+ Aggression player Soldiers on commanded target first
+      if (pCount > 0 && (sAerial || (isAggDir && this.windowNum >= 4))) {
+        let bestHigh = null, bestHighD2 = Infinity;
+        for (let pk = 0; pk < pCount; pk++) {
+          const p = pings[pk];
+          if (p.tierIdx !== 2) continue;
+          const d2 = _simGeoDist2(p.x, p.y, pxI, pyI);
+          if (d2 < bestHighD2 && (sAerial || !geoGrid || this._blockedMidpoints(pxI, pyI, p.x, p.y) <= 1)) {
+            bestHighD2 = d2; bestHigh = p;
+          }
+        }
+        if (bestHigh && bestHighD2 > 0.0049) {
+          this.patrolX[i] = 99; this.patrolY[i] = 99;
+          const sAng = i * 2.39996;
+          tx = bestHigh.x + Math.cos(sAng) * 0.010;
+          ty = bestHigh.y + Math.sin(sAng) * 0.012;
+          if (!sAerial && geoGrid && (geoGrid[this._geoIndex(tx, ty)] < -0.05 || geoGrid[this._geoIndex(tx, ty)] > 0.48)) {
+            this._clampPassableScalar(bestHigh.x, bestHigh.y, pxI, pyI, false);
+            tx = this._snapX; ty = this._snapY;
+          }
+          this.role[i] = ROLE_AGGRESSION; this.action[i] = ACT_FIGHT;
+          this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.006; this._goalFlags = 4;
+          return;
+        }
+      }
+      let siegeRv = null, bestRvD2 = (isAggDir && (sAerial || this.windowNum >= 4)) ? 0.45 : 0.0676;
+      const maxBlockRv = (isAggDir && this.windowNum >= 4) ? 1 : 0;
       for (let r = 0; r < numRivals; r++) {
         const rvC = this.rivals[r];
-        if (!rvC.alive || !this.isRevealed(rvC.x, rvC.y)) continue;
+        if (!this.isRivalHostile(rvC) || !this.isRevealed(rvC.x, rvC.y)) continue;
         const d2 = _simGeoDist2(rvC.x, rvC.y, pxI, pyI);
-        if (d2 < bestRvD2 && (sAerial || !geoGrid || this._blockedMidpoints(pxI, pyI, rvC.x, rvC.y) === 0)) {
+        if (d2 < bestRvD2 && (sAerial || !geoGrid || this._blockedMidpoints(pxI, pyI, rvC.x, rvC.y) <= maxBlockRv)) {
           bestRvD2 = d2; siegeRv = rvC;
         }
       }
@@ -2429,7 +2475,7 @@ export const probesMethods = {
         const sAng = i * 2.39996 + this.totalTime * 0.4;
         tx = siegeRv.x + Math.cos(sAng) * 0.012;
         ty = siegeRv.y + Math.sin(sAng) * 0.009;
-        if (geoGrid && (geoGrid[this._geoIndex(tx, ty)] < -0.05 || geoGrid[this._geoIndex(tx, ty)] > 0.48)) { tx = siegeRv.x; ty = siegeRv.y; }
+        if (!sAerial && geoGrid && (geoGrid[this._geoIndex(tx, ty)] < -0.05 || geoGrid[this._geoIndex(tx, ty)] > 0.48)) { tx = siegeRv.x; ty = siegeRv.y; }
         this.role[i] = ROLE_AGGRESSION; this.action[i] = ACT_FIGHT;
         this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.012; this._goalFlags = 4;
         return;
@@ -2440,7 +2486,8 @@ export const probesMethods = {
           const p = pings[pk];
           const d2 = _simGeoDist2(p.x, p.y, pxI, pyI);
           const pullR = this.getPingPullRadius(p);
-          if ((d2 < pullR * pullR || p.tierIdx === 2) && (sAerial || !geoGrid || this._blockedMidpoints(pxI, pyI, p.x, p.y) <= 1)) {
+          const maxBlk = 1;
+          if ((d2 < pullR * pullR || p.tierIdx === 2) && (sAerial || !geoGrid || this._blockedMidpoints(pxI, pyI, p.x, p.y) <= maxBlk)) {
             const sc = p.tierIdx * 2.0 - Math.sqrt(d2) * 3.0;
             if (sc > bestPScore) { bestPScore = sc; bestP = p; }
           }
@@ -2454,7 +2501,7 @@ export const probesMethods = {
             const sAng = i * 2.39996;
             tx = bestP.x + Math.cos(sAng) * 0.010;
             ty = bestP.y + Math.sin(sAng) * 0.012;
-            if (geoGrid && (geoGrid[this._geoIndex(tx, ty)] < -0.05 || geoGrid[this._geoIndex(tx, ty)] > 0.48)) {
+            if (!sAerial && geoGrid && (geoGrid[this._geoIndex(tx, ty)] < -0.05 || geoGrid[this._geoIndex(tx, ty)] > 0.48)) {
               this._clampPassableScalar(bestP.x, bestP.y, pxI, pyI, false);
               tx = this._snapX; ty = this._snapY;
             }
@@ -2869,15 +2916,19 @@ export const probesMethods = {
         if (pCount > 0) {
           for (let pk = 0; pk < pCount; pk++) {
             const p = pings[pk];
-            const pullR = this.getPingPullRadius(p);
+            const pullR = p.pullRad || this.getPingPullRadius(p);
             const dyP = pyI - p.y;
-            if (dyP * dyP < pullR * pullR && _simGeoDist2(pxI, pyI, p.x, p.y) < pullR * pullR) {
-              const lf = 1 - p.delegation;
-              if (lf > localFocus) localFocus = lf;
+            if (dyP * dyP < pullR * pullR) {
+              let dxP = pxI - p.x;
+              if (dxP > 1.0) dxP -= 2.0; else if (dxP < -1.0) dxP += 2.0;
+              if (dxP * dxP * 2.56 + dyP * dyP < pullR * pullR) {
+                const lf = 1 - p.delegation;
+                if (lf > localFocus) localFocus = lf;
+              }
             }
           }
         }
-        if (cat !== CAT_DIRECTOR && dirLen > 0) {
+        if (cat !== CAT_DIRECTOR && dirLen > 0 && repTimer[i] <= 1.2) {
           for (let dj = 0; dj < dirLen; dj++) {
             const j = directorIds[dj];
             const dyD = pyI - py[j];
@@ -3126,7 +3177,7 @@ export const probesMethods = {
           this.observedFunctions[this.role[i]] += localFocus * dt;
           this.observedCategories[cat] += localFocus * dt;
         }
-        if (hasSynergyWork && (((i + tickSeq) & 3) === 0 || (this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0)) {
+        if (hasSynergyWork && (((i + tickSeq) & 3) === 0 || (((i + tickSeq) & 1) === 0 && ((this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0)))) {
           f64[8] = localFocus;
           this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0);
         }

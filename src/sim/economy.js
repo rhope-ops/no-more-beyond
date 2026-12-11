@@ -505,11 +505,14 @@ export const economyMethods = {
     const accOffers = this._sampleEraPool(availAcc, Math.min(5, availAcc.length), effRank, cardWeight);
     const hivOffers = this._sampleEraPool(availHiv, Math.min(5, availHiv.length), effRank, cardWeight);
 
-    // Blueprint Pool: inject up to 2 discovered Volatile Blueprints + fill remaining slots up to 5
+    // Blueprint Pool: inject up to 2 discovered Volatile Blueprints (prioritizing REVELATION & Apex BPs) + fill remaining slots up to 5
     const bpOffers = [];
     const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
-    for (let b = 0; b < Math.min(2, this.volatileBuffer.length); b++) {
-      const topBp = this.volatileBuffer[b];
+    const volRanked = this.windowNum >= 3
+      ? this.volatileBuffer.slice().sort((a, b) => (b.origin === 'REVELATION' ? 1 : 0) - (a.origin === 'REVELATION' ? 1 : 0))
+      : this.volatileBuffer;
+    for (let b = 0; b < Math.min(2, volRanked.length); b++) {
+      const topBp = volRanked[b];
       const p = this.computeOverCapGambleChance(topBp.cost, freeCap, topBp.tier || 3, topBp.cat || 0);
       const fidelityPct = Math.round(p * 100);
       bpOffers.push({
@@ -1029,7 +1032,8 @@ export const economyMethods = {
         r.mods.chokeBonus = Math.min(0.45, (r.mods.chokeBonus || 0) + 0.15);
       }
       r.power = Math.min(8.0, r.power + 0.14 * this.config.rivalAggression);
-      r.probes = Math.min(1200000, Math.round(r.probes * (1.06 + 0.04 * (r.species?.repBias || 1.0))));
+      const maxRvProbes = GAME.convergence?.rivalMaxProbes ?? 360000;
+      r.probes = Math.min(maxRvProbes, Math.round(r.probes * (1.04 + 0.03 * (r.species?.repBias || 1.0))));
       if (r.chronicle) {
         const dObj = GAME.directives.find(d => d.id === r.directive);
         r.chronicle.unshift({ w: this.windowNum, t: Math.round(this.totalTime), delta: `W${this.windowNum} Draft`, reason: `Directive: ${dObj?.name || r.directive}` });
@@ -1170,7 +1174,11 @@ export const economyMethods = {
         this.resources[resId] += gain;
         this.discoveredResources[resId] = true;
         this.windowTelemetry.harvested += gain;
-        if (this.m2?.convergence) this.m2.convergence.playerWindowMass += gain;
+        if (this.m2?.convergence) {
+          const ring = this.m2.convergence.massDriverRing;
+          const ringMul = (this.windowNum >= 6 && ring && ring.built && !ring.destroyed && ring.hp > 0) ? (GAME.convergence?.massDriverRingMassMult ?? 1.55) : 1.0;
+          this.m2.convergence.playerWindowMass += gain * Math.max(1, this.logicalMultiplier || 1) * ringMul;
+        }
         if (homeCache) {
           homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + gain);
           if (this.mods.quarantineSmelt) {
@@ -1192,7 +1200,10 @@ export const economyMethods = {
       const rvGain = this.cargo[i] * (rv.mods?.haulMult || 1.0) * (rvSp?.harvestMult || 1.0) * (rvDir?.id === 'collection' ? 1.15 : 1.0);
       rv.mass = (rv.mass || 0) + rvGain;
       if (this.m2?.convergence) {
-        this.m2.convergence.rivalWindowMass[rv.id] = (this.m2.convergence.rivalWindowMass[rv.id] || 0) + rvGain;
+        const rvPhys = Math.max(1, rv.id < 32 ? (this._factionCounts[rv.id] || 1) : 1);
+        const rvScale = Math.max(1, (rv.probes || 1) / rvPhys);
+        const rParity = GAME.convergence?.rivalMassParityFactor ?? 1.55;
+        this.m2.convergence.rivalWindowMass[rv.id] = (this.m2.convergence.rivalWindowMass[rv.id] || 0) + rvGain * rvScale * rParity;
       }
       if (!rv.res) rv.res = { common: 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
       const rvTierIdx = Math.min(4, Math.max(0, this.cargoType[i] < 5 ? this.cargoType[i] : 0));
