@@ -271,8 +271,10 @@ export function dehydratePlanet(engine, planetId) {
     rivalAliveCount,
     rivalPowerSum,
     rivalInfectedCount: meta ? (meta.rivalInfectedCount || 0) : 0,
-    coreHp: engine.coreHp,
-    coreMaxHp: engine.coreMaxHp,
+    coreHp: Number.isFinite(engine.coreHp) ? Math.max(0, engine.coreHp) : 100,
+    coreMaxHp: (Number.isFinite(engine.coreMaxHp) && engine.coreMaxHp >= 1)
+      ? engine.coreMaxHp
+      : Math.max(1, Number.isFinite(engine.coreHp) ? engine.coreHp : 280),
     // Structures & Territory (8)
     playerRelays: Array.isArray(engine.bivouacs) ? engine.bivouacs.filter(b => b && b.active !== false).length : 0,
     playerCaches: Array.isArray(engine.caches) ? engine.caches.length : 0,
@@ -338,23 +340,28 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
     sp.focusedPlanetId = pid;
   }
 
+  const safeNum = (v, lo, hi, fb) => {
+    const raw = (typeof v === 'number' && Number.isFinite(v)) ? v : fb;
+    return Math.max(lo, Math.min(hi, raw));
+  };
+
   // Restore scalar clocks, mass, resources, energy, exhaustion, convergence
-  engine.windowNum = rec.windowNum | 0;
+  engine.windowNum = Math.max(1, Math.min(100000, (rec.windowNum | 0) || 1));
   engine.convergenceState = CODE_TO_CONVERGENCE[rec.convergenceState] || 'contested';
-  engine.initialPlanetMass = rec.initialMass;
-  engine.remainingPlanetMass = rec.remainingMass;
-  engine.resources.common = rec.resCommon;
-  engine.resources.uncommon = rec.resUncommon;
-  engine.resources.rare = rec.resRare;
-  engine.resources.exotic = rec.resExotic;
-  engine.resources.nevenite = rec.resNevenite;
-  engine.energy = rec.energy;
-  engine.energyCap = rec.energyCap;
-  engine.logicalMultiplier = rec.playerLogicalMult;
-  engine.coreHp = rec.coreHp;
-  engine.coreMaxHp = rec.coreMaxHp;
-  engine.exhaustion = rec.exhaustion;
-  engine.aggressionStreak = rec.aggressionStreak;
+  engine.initialPlanetMass = safeNum(rec.initialMass, 1, 1e12, Number.isFinite(engine.initialPlanetMass) && engine.initialPlanetMass >= 1 ? engine.initialPlanetMass : 100000);
+  engine.remainingPlanetMass = safeNum(rec.remainingMass, 0, engine.initialPlanetMass, Math.min(Number.isFinite(engine.remainingPlanetMass) ? Math.max(0, engine.remainingPlanetMass) : 0, engine.initialPlanetMass));
+  engine.resources.common = safeNum(rec.resCommon, 0, 1e12, 0);
+  engine.resources.uncommon = safeNum(rec.resUncommon, 0, 1e12, 0);
+  engine.resources.rare = safeNum(rec.resRare, 0, 1e12, 0);
+  engine.resources.exotic = safeNum(rec.resExotic, 0, 1e12, 0);
+  engine.resources.nevenite = safeNum(rec.resNevenite, 0, 1e12, 0);
+  engine.energyCap = safeNum(rec.energyCap, 1, 2000, Number.isFinite(engine.energyCap) && engine.energyCap >= 1 ? engine.energyCap : 60);
+  engine.energy = safeNum(rec.energy, 0, engine.energyCap, Math.min(Number.isFinite(engine.energy) ? Math.max(0, engine.energy) : 0, engine.energyCap));
+  engine.logicalMultiplier = safeNum(rec.playerLogicalMult, 1, 25000, 1);
+  engine.coreMaxHp = safeNum(rec.coreMaxHp, 1, 5000, (Number.isFinite(engine.coreMaxHp) && engine.coreMaxHp >= 1) ? engine.coreMaxHp : Math.max(1, Number.isFinite(engine.coreHp) ? engine.coreHp : 280));
+  engine.coreHp = safeNum(rec.coreHp, 0, engine.coreMaxHp, Math.min(Number.isFinite(engine.coreHp) ? Math.max(0, engine.coreHp) : 100, engine.coreMaxHp));
+  engine.exhaustion = safeNum(rec.exhaustion, 0, 1, 0);
+  engine.aggressionStreak = Math.round(safeNum(rec.aggressionStreak, 0, 1000, 0));
 
   if (engine.m2 && engine.m2.convergence && engine.m2.convergence.massDriverRing) {
     engine.m2.convergence.massDriverRing.built = rec.massDriverBuilt === 1;
@@ -420,7 +427,7 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
   const numSoldiers = Math.min(totalP, Math.max(0, rec.playerSoldiers | 0));
   const numDirectors = Math.min(totalP - numSoldiers, Math.max(0, rec.playerDirectors | 0));
   const numInfected = Math.min(totalP, Math.max(0, rec.playerInfectedCount | 0));
-  const infTVal = rec.playerInfectedTimerMean > 0 ? rec.playerInfectedTimerMean : 0;
+  const infTVal = safeNum(rec.playerInfectedTimerMean, 0, 600, 0);
 
   for (let k = 0; k < totalP; k++) {
     const catIdx = k < numSoldiers ? CAT_SOLDIER
@@ -445,9 +452,11 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
   // Restore exact rival totals across alive rivals
   if (Array.isArray(engine.rivals)) {
     const targetAlive = Math.min(engine.rivals.length, Math.max(0, rec.rivalAliveCount | 0));
-    const perRivalProbes = targetAlive > 0 ? Math.floor(rec.rivalTotalProbes / targetAlive) : 0;
-    const remProbes = targetAlive > 0 ? (rec.rivalTotalProbes - perRivalProbes * targetAlive) : 0;
-    const perRivalPower = targetAlive > 0 ? (rec.rivalPowerSum / targetAlive) : 1.0;
+    const safeRivalTotal = Math.round(safeNum(rec.rivalTotalProbes, 0, 1200000, 0));
+    const safeRivalPower = safeNum(rec.rivalPowerSum, 0, 1e6, targetAlive);
+    const perRivalProbes = targetAlive > 0 ? Math.floor(safeRivalTotal / targetAlive) : 0;
+    const remProbes = targetAlive > 0 ? (safeRivalTotal - perRivalProbes * targetAlive) : 0;
+    const perRivalPower = targetAlive > 0 ? (safeRivalPower / targetAlive) : 1.0;
     const cappedRivalRelays = Math.max(0, Math.min(64, (rec.rivalRelays || 0) | 0));
     const cappedRivalCaches = Math.max(0, Math.min(64, (rec.rivalCaches || 0) | 0));
     const perRelays = targetAlive > 0 ? Math.floor(cappedRivalRelays / targetAlive) : 0;

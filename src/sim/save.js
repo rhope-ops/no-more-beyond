@@ -458,7 +458,14 @@ export function safeLoadEngine(EngineClass, rawJson) {
     try {
       const data = JSON.parse(rawJson);
       if (!data || data.v !== 2 || typeof data.seed !== 'number' || !Number.isFinite(data.seed)) return null;
-      const numClamp = (v, lo, hi, fb) => (typeof v === 'number' && Number.isFinite(v)) ? Math.max(lo, Math.min(hi, v)) : fb;
+      const numClamp = (v, lo, hi, fb) => {
+        const safeLo = (typeof lo === 'number' && Number.isFinite(lo)) ? lo : 0;
+        const safeHi = (typeof hi === 'number' && Number.isFinite(hi)) ? Math.max(safeLo, hi) : safeLo;
+        const raw = (typeof v === 'number' && Number.isFinite(v))
+          ? v
+          : ((typeof fb === 'number' && Number.isFinite(fb)) ? fb : safeLo);
+        return Math.max(safeLo, Math.min(safeHi, raw));
+      };
       const rawCfg = (data.config && typeof data.config === 'object' && !Array.isArray(data.config)) ? data.config : {};
       const safeCfg = {
         worldSize: numClamp(rawCfg.worldSize, 0.6, 1.6, GAME.presets.standard.worldSize),
@@ -759,6 +766,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
         if (typeof rs.systemSize === 'number' && Number.isFinite(rs.systemSize)) {
           eng.space.systemSize = numClamp(rs.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize);
         }
+        const savedRemainingMass = eng.remainingPlanetMass;
         eng.unlockSpaceSystem(eng.spaceTransition);
         eng.space.activeView = rs.activeView === 'system' ? 'system' : 'planet';
         eng.space.tickSeq = Math.round(numClamp(rs.tickSeq, 0, 1e10, 0));
@@ -792,7 +800,6 @@ export function safeLoadEngine(EngineClass, rawJson) {
             }
           }
         }
-        const savedRemainingMass = eng.remainingPlanetMass;
         if (rs.planets && typeof rs.planets === 'object' && !Array.isArray(rs.planets)) {
           for (const key of Object.keys(rs.planets)) {
             const pid = parseInt(key, 10);
@@ -828,7 +835,10 @@ export function safeLoadEngine(EngineClass, rawJson) {
             dstRec.rivalAliveCount = Math.round(numClamp(srcRec.rivalAliveCount, 0, 16, dstRec.rivalAliveCount));
             dstRec.rivalPowerSum = numClamp(srcRec.rivalPowerSum, 0, 1e6, dstRec.rivalPowerSum);
             dstRec.rivalInfectedCount = Math.round(numClamp(srcRec.rivalInfectedCount, 0, dstRec.rivalTotalProbes, dstRec.rivalInfectedCount));
-            dstRec.coreMaxHp = numClamp(srcRec.coreMaxHp, 1, 5000, dstRec.coreMaxHp);
+            const coreMaxFb = (typeof dstRec.coreMaxHp === 'number' && Number.isFinite(dstRec.coreMaxHp) && dstRec.coreMaxHp >= 1)
+              ? dstRec.coreMaxHp
+              : Math.max(1, (typeof dstRec.coreHp === 'number' && Number.isFinite(dstRec.coreHp)) ? dstRec.coreHp : 280);
+            dstRec.coreMaxHp = numClamp(srcRec.coreMaxHp, 1, 5000, coreMaxFb);
             dstRec.coreHp = numClamp(srcRec.coreHp, 0, dstRec.coreMaxHp, dstRec.coreHp);
             // Structures & Territory (hard cap 64 prevents hydratePlanet OOM/DoS)
             dstRec.playerRelays = Math.round(numClamp(srcRec.playerRelays, 0, 64, dstRec.playerRelays));
@@ -891,6 +901,10 @@ export function safeLoadEngine(EngineClass, rawJson) {
           }
           if (eng.space.planets[focusedBody.id]) {
             eng.space.planets[focusedBody.id].remainingMass = eng.remainingPlanetMass;
+            eng.space.planets[focusedBody.id].initialMass = Math.max(
+              eng.space.planets[focusedBody.id].initialMass,
+              eng.space.planets[focusedBody.id].remainingMass
+            );
           }
         }
         eng._tickSpaceOrbits(0);
@@ -951,22 +965,19 @@ export function safeLoadEngine(EngineClass, rawJson) {
                 routeHops: 0,
                 reachable: false
               }));
-            // Ensure nodes[0] is always Home World (id === 0) so Dijkstra origin is never hijacked
+            // Ensure nodes[0] is always Home World (id === 0) and deduplicate any extra id === 0 entries
             const homeIdx = loadedNodes.findIndex(n => n.id === 0);
-            if (homeIdx > 0) {
-              const [homeNode] = loadedNodes.splice(homeIdx, 1);
+            let homeNode;
+            if (homeIdx >= 0) {
+              homeNode = loadedNodes[homeIdx];
               homeNode.kind = 'home';
               homeNode.bodyId = 0;
               homeNode.faction = 0;
+              homeNode.hp = Math.max(1, homeNode.hp);
+              homeNode.maxHp = Math.max(homeNode.hp, homeNode.maxHp);
               homeNode.alive = true;
-              loadedNodes.unshift(homeNode);
-            } else if (homeIdx === 0) {
-              loadedNodes[0].kind = 'home';
-              loadedNodes[0].bodyId = 0;
-              loadedNodes[0].faction = 0;
-              loadedNodes[0].alive = true;
             } else {
-              const defaultHome = dr.nodes[0] || {
+              homeNode = dr.nodes[0] || {
                 id: 0, kind: 'home', bodyId: 0, faction: 0,
                 x: eng.space.bodyX ? eng.space.bodyX[0] : 0,
                 y: eng.space.bodyY ? eng.space.bodyY[0] : 0,
@@ -974,10 +985,9 @@ export function safeLoadEngine(EngineClass, rawJson) {
                 range: relCfg.maxEdgeRange, pinnedPos: false,
                 routeDistSec: 0, routePrev: -1, routeHops: 0, reachable: true
               };
-              loadedNodes.unshift(defaultHome);
-              if (loadedNodes.length > relCfg.maxNodes) loadedNodes.length = relCfg.maxNodes;
             }
-            dr.nodes = loadedNodes;
+            const restNodes = loadedNodes.filter(n => n.id !== 0);
+            dr.nodes = [homeNode, ...restNodes].slice(0, relCfg.maxNodes);
           }
 
           const validTargetTypes = new Set(['body', 'expedition', 'patrol', 'relay']);
@@ -1179,9 +1189,10 @@ export function safeLoadEngine(EngineClass, rawJson) {
           }
           if (so.o2sLog && typeof so.o2sLog === 'object' && !Array.isArray(so.o2sLog)) {
             do2.o2sLog = Object.create(null);
+            const maxBodyId = Math.max(0, eng.space.bodies.length - 1);
             for (const bk of Object.keys(so.o2sLog)) {
               const bid = parseInt(bk, 10);
-              if (!Number.isFinite(bid) || !Array.isArray(so.o2sLog[bk])) continue;
+              if (!Number.isInteger(bid) || String(bid) !== bk || bid < 0 || bid > maxBodyId || !Array.isArray(so.o2sLog[bk])) continue;
               do2.o2sLog[bid] = so.o2sLog[bk]
                 .slice(-o2Cfg.maxO2sLogEntries)
                 .filter(e => e && typeof e === 'object')

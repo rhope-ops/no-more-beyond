@@ -650,16 +650,25 @@ export const spaceRelayMethods = {
 
       // E23: Autonomous standing orders heartbeat every 10 ticks for occluded player colonies
       if (rel.tick % 10 === 0 && sp.bodies) {
+        const focusedId = sp.focusedPlanetId | 0;
         for (let i = 1; i < sp.bodies.length; i++) {
           const b = sp.bodies[i];
           if (b.occluded && b.owner === 0) {
             b.autonomousTicks = (b.autonomousTicks || 0) + 1;
             if (b.standingOrder === 'harvest' && b.remainingMass > 1) {
-              const pulled = Math.min(b.remainingMass, 2.5);
-              b.remainingMass -= pulled;
-              if (sp.planets && sp.planets[b.id]) sp.planets[b.id].remainingMass = b.remainingMass;
-              this.resources.common += pulled;
-              if (sp.ledger) sp.ledger.surfaceExtractedMass = (sp.ledger.surfaceExtractedMass || 0) + pulled;
+              const isFocused = (b.id === focusedId);
+              const avail = isFocused ? Math.min(b.remainingMass, Math.max(0, this.remainingPlanetMass)) : b.remainingMass;
+              const pulled = Math.min(avail, 2.5);
+              if (pulled > 0) {
+                b.remainingMass -= pulled;
+                if (isFocused) {
+                  this.remainingPlanetMass = Math.max(0, this.remainingPlanetMass - pulled);
+                  b.remainingMass = this.remainingPlanetMass;
+                }
+                if (sp.planets && sp.planets[b.id]) sp.planets[b.id].remainingMass = b.remainingMass;
+                this.resources.common += pulled;
+                if (sp.ledger) sp.ledger.surfaceExtractedMass = (sp.ledger.surfaceExtractedMass || 0) + pulled;
+              }
             }
           }
         }

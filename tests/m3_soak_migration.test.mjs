@@ -508,4 +508,57 @@ console.log(`PASS T3: 30-min x ${SOAK_SEEDS.length} seeds (${SOAK_TICKS} ticks/s
   console.log(`PASS T4: Hostile space.planets clamping, hydratePlanet DoS cap (${hydMs.toFixed(2)}ms), Home World relay invariant & log sanitization`);
 }
 
+// =========================================================================
+// T5: R2 Challenger Regressions (finite coreHp, numClamp fallback clamping,
+//     bodyState-absent Space reload, relay id:0 dedup & o2sLog key bounds)
+// =========================================================================
+{
+  const eng = new NMBEngine(20261211);
+  eng.phase = 'accumulation';
+  eng.launched = true;
+  eng.spaceTransition = {
+    seed: 20261211,
+    route: 'metabolic',
+    crustMass: eng.initialPlanetMass,
+    routeBonus: { id: 'metabolic', bonuses: ['intact_crust', 'prebuilt_mass_driver'] },
+    archivedBlueprints: 0,
+    holdoutList: []
+  };
+  eng.unlockSpaceSystem(eng.spaceTransition);
+  eng.recordTerrestrialWarBurn(0, 3000);
+  const burnedRem = eng.remainingPlanetMass;
+
+  // 5a: Normal safeLoad must produce finite planets[0].coreHp & coreMaxHp >= 1
+  const cleanLoaded = NMBEngine.safeLoad(eng.serialize());
+  assert.ok(cleanLoaded, 'T5a: clean Space save loaded');
+  const p0 = cleanLoaded.space.planets[0];
+  assert.ok(Number.isFinite(p0.coreMaxHp) && p0.coreMaxHp >= 1, `T5a: coreMaxHp finite >= 1 (${p0.coreMaxHp})`);
+  assert.ok(Number.isFinite(p0.coreHp) && p0.coreHp >= 0 && p0.coreHp <= p0.coreMaxHp, `T5a: coreHp finite in [0, coreMaxHp] (${p0.coreHp})`);
+
+  // 5b: Coupled-bound numClamp fallback clamping + bodyState-absent reload + relay id:0 dedup + o2sLog bounds
+  const hostile = JSON.parse(eng.serialize());
+  delete hostile.space.bodyState;
+  hostile.space.planets['1'].initialMass = 10;
+  hostile.space.planets['1'].remainingMass = null;
+  hostile.space.planets['1'].energyCap = 5;
+  hostile.space.planets['1'].energy = null;
+  hostile.space.planets['1'].coreMaxHp = 10;
+  hostile.space.planets['1'].coreHp = null;
+  hostile.space.relays.nodes.push({ id: 0, kind: 'relay', bodyId: 2, faction: 1, x: 0.5, y: 0.5, hp: 50, maxHp: 50, alive: true, range: 0.5 });
+  hostile.space.o2s.o2sLog['-5'] = [{ tool: 'kinetic_rod', tick: 1 }];
+  hostile.space.o2s.o2sLog['99999'] = [{ tool: 'kinetic_rod', tick: 1 }];
+
+  const reloaded = NMBEngine.safeLoad(JSON.stringify(hostile));
+  assert.ok(reloaded, 'T5b: hostile Space save loaded');
+  const p1 = reloaded.space.planets[1];
+  assert.ok(p1.remainingMass <= p1.initialMass, `T5b: numClamp fallback clamped remainingMass (${p1.remainingMass} <= ${p1.initialMass})`);
+  assert.ok(p1.energy <= p1.energyCap, `T5b: numClamp fallback clamped energy (${p1.energy} <= ${p1.energyCap})`);
+  assert.ok(p1.coreHp <= p1.coreMaxHp, `T5b: numClamp fallback clamped coreHp (${p1.coreHp} <= ${p1.coreMaxHp})`);
+  assert.ok(Math.abs(reloaded.remainingPlanetMass - burnedRem) <= 1e-6, `T5b: bodyState-absent reload preserved burned remainingPlanetMass (${reloaded.remainingPlanetMass} vs ${burnedRem})`);
+  assert.equal(reloaded.space.relays.nodes.filter(n => n.id === 0).length, 1, 'T5b: duplicate id:0 relay nodes deduplicated');
+  assert.equal(reloaded.space.o2s.o2sLog['-5'], undefined, 'T5b: negative o2sLog body key rejected');
+  assert.equal(reloaded.space.o2s.o2sLog['99999'], undefined, 'T5b: out-of-range o2sLog body key rejected');
+  console.log('PASS T5: Finite coreHp, numClamp fallback clamping, bodyState-absent reload, relay dedup & o2sLog bounds');
+}
+
 console.log('ALL_M3_SOAK_MIGRATION_TESTS_PASS');

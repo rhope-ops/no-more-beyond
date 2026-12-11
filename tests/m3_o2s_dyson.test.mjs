@@ -468,4 +468,27 @@ function findReachableRivalBody(eng) {
   console.log('PASS T10: Post-burn Space save/reload with spaceTransition preserves strict mass conservation');
 }
 
+// =========================================================================
+// T11: Solar-occluded focused planet autonomous harvest preserves mass conservation
+// =========================================================================
+{
+  const eng = createUnlockedEngine(4013);
+  const remote = eng.space.bodies[1];
+  remote.owner = 0;
+  remote.standingOrder = 'harvest';
+  assert.equal(eng.requestPlanetFocus(remote.id), true, 'T11: focused colonized remote body');
+  const massBefore = eng.remainingPlanetMass;
+  // Force solar occlusion across multiple autonomous 10-tick relay heartbeats
+  for (let i = 0; i < 30; i++) {
+    remote.occluded = true;
+    eng.phase = 'accumulation';
+    eng.phaseTime = 0;
+    eng.step(0.1);
+  }
+  const snap = eng.getMassLedgerSnapshot();
+  assert.ok(eng.remainingPlanetMass < massBefore, 'T11: occluded focused harvest decremented remainingPlanetMass');
+  assert.ok(Math.abs(snap.conservationDelta) <= 1e-6, `T11: occluded focused harvest delta=${snap.conservationDelta}`);
+  console.log('PASS T11: Solar-occluded focused planet autonomous harvest preserves strict mass conservation');
+}
+
 console.log('ALL_M3_O2S_DYSON_TESTS_PASS');
