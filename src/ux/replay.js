@@ -30,7 +30,7 @@ export function decodeXY(a, b) {
 export function sanitizeReplayConfig(cfg) {
   const src = cfg && typeof cfg === 'object' ? cfg : {};
   const out = {};
-  for (const k of ['worldSize', 'rivalAggression', 'richness', 'stormRate', 'volatility', 'decayRate', 'playerSpecies', 'systemSize', 'm25', 'maxProbes', 'hwTier']) {
+  for (const k of ['worldSize', 'rivalAggression', 'richness', 'stormRate', 'volatility', 'decayRate', 'playerSpecies', 'systemSize', 'm25', 'maxProbes', 'hwTier', 'reducedMotion']) {
     const v = src[k];
     if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
     else if (typeof v === 'string' && v.length <= 32) out[k] = v;

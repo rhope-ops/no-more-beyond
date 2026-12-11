@@ -497,7 +497,9 @@ export function safeLoadEngine(EngineClass, rawJson) {
         // R62-HW: persisted 5-tier probe selector label (the cap itself is maxProbes above)
         ...(typeof rawCfg.hwTier === 'string' && ['Low', 'Mid', 'High', 'Ultra', 'Max'].includes(rawCfg.hwTier)
           ? { hwTier: rawCfg.hwTier }
-          : {})
+          : {}),
+        // A42 (M2.5 only): prefers-reduced-motion captured at world creation (chain sway 0, static sun)
+        ...(rawCfg.m25 && rawCfg.reducedMotion === true ? { reducedMotion: true } : {})
       };
       const eng = new EngineClass(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));

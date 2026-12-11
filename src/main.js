@@ -4,6 +4,7 @@ import { GAME } from './catalog.js';
 import { NMBEngine, CAT_DIRECTOR } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
+import { createM25Hud } from './m25_hud.js';
 
 const RES_SVGS = {
   common: '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" stroke="#9aa4b2" stroke-width="1.2"/></svg>',
@@ -221,7 +222,13 @@ export function bootNMB() {
   if (seedInput) seedInput.value = String(engine.seed);
   engine.interactiveCollapse = true;
 
+  // M2.5 M4 (A5.3d): UX layer (glass HUD, theaterMode, threatTicker, chaseCam, timeLapse, codex, missionChronicle,
+  // pipCanvas mini-globe + equatorialRail, replay). Built in src/m25_hud.js; inert unless GAME.m25x.ux && engine.m25.enabled.
+  let m25Hud = null;
+  const replayActive = () => Boolean(m25Hud && m25Hud.replayActive());
+
   function saveNow() {
+    if (replayActive()) return; // E88: a replay never writes the live save
     try { localStorage.setItem(GAME.saveKey, engine.serialize()); } catch (_) {}
   }
 
@@ -963,6 +970,7 @@ export function bootNMB() {
       syncRadialFocus();
       return false;
     }
+    m25Hud?.recordInput('ping', radialWorld.x, radialWorld.y, dialedTier);
     const ping = engine.placePriorityPing(radialWorld.x, radialWorld.y, dialedTier);
     if (ping) {
       audio.playPingLock(dialedTier);
@@ -1120,6 +1128,7 @@ export function bootNMB() {
       if (act === 'lock-ping') {
         lockDialedPing();
       } else if (act === 'clear-ping') {
+        m25Hud?.recordInput('clearPing', radialWorld.x, radialWorld.y);
         if (engine.removePingAt(radialWorld.x, radialWorld.y)) {
           audio.playPingDial(0);
         }
@@ -1461,6 +1470,7 @@ export function bootNMB() {
   }
   function setSimSpeed(s) {
     unlockAudio();
+    m25Hud?.recordInput('speed', s);
     engine.setSpeed(s);
     syncSpeedUI(s);
     audio.playUiClick?.();
@@ -1486,6 +1496,7 @@ export function bootNMB() {
     if (dormancyArmedUntil > nowMs) {
       clearDormancyArm();
       // C2 / m3: Only flip engine phase; frame() phase-change branch opens Introspection & plays chime once!
+      m25Hud?.recordInput('dormancy');
       return Boolean(engine.forceDormancy());
     }
     dormancyArmedUntil = nowMs + 2000;
@@ -1506,6 +1517,7 @@ export function bootNMB() {
   document.querySelectorAll('[data-risk]').forEach(btn => {
     btn.addEventListener('click', () => {
       unlockAudio();
+      m25Hud?.recordInput('risk', Number(btn.getAttribute('data-risk')));
       engine.setDoctrine(Number(btn.getAttribute('data-risk')), engine.priorityIdx);
       syncDoctrineUI();
       audio.playUiClick?.();
@@ -1514,6 +1526,7 @@ export function bootNMB() {
   document.querySelectorAll('[data-prio]').forEach(btn => {
     btn.addEventListener('click', () => {
       unlockAudio();
+      m25Hud?.recordInput('priority', Number(btn.getAttribute('data-prio')));
       engine.setDoctrine(engine.riskIdx, Number(btn.getAttribute('data-prio')));
       syncDoctrineUI();
       audio.playUiClick?.();
@@ -1609,6 +1622,7 @@ export function bootNMB() {
       engine = newEngine;
       engine.resetWorld(resetIntro);
       engine.interactiveCollapse = true;
+      m25Hud?.markFreshWorld(engine, resetIntro);
       engine.setSpeed(1);
       syncSpeedUI(1);
       engine.autoCycle = false;
@@ -1755,7 +1769,7 @@ export function bootNMB() {
         decayRate: Number(document.getElementById('cfgDecay').value),
         playerSpecies: document.getElementById('cfgSpecies').value || 'myrmidon'
       };
-      bindEngine(new NMBEngine(seed, cfg), { resetIntro: true });
+      bindEngine(new NMBEngine(seed, m25Hud ? m25Hud.newWorldConfig(cfg) : cfg), { resetIntro: true });
       audio.playUiClick?.();
     });
   }
@@ -1764,6 +1778,7 @@ export function bootNMB() {
   document.querySelectorAll('[data-miracle]').forEach(btn => {
     btn.addEventListener('click', () => {
       unlockAudio();
+      m25Hud?.recordInput('miracle', btn.getAttribute('data-miracle'));
       engine.resolveMiracleChoice(btn.getAttribute('data-miracle'));
       syncDoctrineUI();
       renderer.followedProbeIdx = -1;
@@ -1778,6 +1793,7 @@ export function bootNMB() {
     btn.addEventListener('click', () => {
       unlockAudio();
       const choice = btn.getAttribute('data-collapse');
+      m25Hud?.recordInput('collapse', choice);
       engine.resolveCollapseChoice(choice);
       renderer.followedProbeIdx = -1;
       audio.playRivalCollapse?.(choice === 'dismantle' ? 'dismantle' : 'assimilate');
@@ -1824,6 +1840,7 @@ export function bootNMB() {
       if (btnEndLaunch) btnEndLaunch.hidden = true;
     }
     openDialog(modalEnd);
+    m25Hud?.onEndOpen(); // R84 missionChronicle: buildChronicleSvg sparklines + JSON card
   }
 
   document.getElementById('btnBuildRing')?.addEventListener('click', () => {
@@ -1871,7 +1888,7 @@ export function bootNMB() {
     unlockAudio();
     const keptMeta = engine.metaInsights;
     const nextSeed = ((engine.seed + 7919) >>> 0) || 1;
-    const nextEng = new NMBEngine(nextSeed, engine.config);
+    const nextEng = new NMBEngine(nextSeed, m25Hud ? m25Hud.newWorldConfig(engine.config) : engine.config);
     nextEng.metaInsights = keptMeta;
     bindEngine(nextEng, { resetIntro: false });
     audio.playUiClick?.();
@@ -1888,6 +1905,7 @@ export function bootNMB() {
     unlockAudio();
     closeAudioPopover();
     if (engine.phase === 'intro') {
+      m25Hud?.recordInput('skipIntro');
       engine.skipIntro();
       return;
     }
@@ -2071,6 +2089,7 @@ export function bootNMB() {
       closeRadial();
       closeChronicle();
       closeAudioPopover();
+      m25Hud?.onEscape();
       if (!modalWorld.hidden) {
         clearStartWorldArm();
         closeDialog(modalWorld);
@@ -2108,6 +2127,8 @@ export function bootNMB() {
     if (!modalDirective.hidden || !modalIntro.hidden || !modalMiracle.hidden || !modalCollapse.hidden || !modalEnd.hidden) {
       return;
     }
+    // M2.5 M4: H = Theater Mode, V = Probe-Eye chaseCam, P = PiP mini-globe, K = field codex (flag-on only)
+    if (m25Hud && m25Hud.isActive() && m25Hud.onKey(e)) return;
 
     if (e.key === 'a' || e.key === 'A') {
       renderer.lensAttention = !renderer.lensAttention;
@@ -2151,14 +2172,17 @@ export function bootNMB() {
         goHome();
       }
     } else if (e.key === 'Backspace' || e.key === 'Delete') {
+      if (radialOpen) m25Hud?.recordInput('clearPing', radialWorld.x, radialWorld.y);
       if (radialOpen && engine.removePingAt(radialWorld.x, radialWorld.y)) {
         audio.playPingDial(0);
         syncRadialFocus();
       }
     } else if (e.key === ' ') {
       e.preventDefault();
-      if (engine.phase === 'intro') engine.skipIntro();
-      else if (radialOpen) {
+      if (engine.phase === 'intro') {
+        m25Hud?.recordInput('skipIntro');
+        engine.skipIntro();
+      } else if (radialOpen) {
         closeRadial();
         audio.playUiClick?.();
       } else {
@@ -2195,6 +2219,7 @@ export function bootNMB() {
       `;
       b.addEventListener('click', () => {
         unlockAudio();
+        m25Hud?.recordInput('directive', d.id);
         if (engine.chooseDirective(d.id)) {
           audio.playDirectiveLock?.();
           closeDialog(modalDirective);
@@ -2373,6 +2398,7 @@ export function bootNMB() {
       `;
       btn.addEventListener('click', () => {
         unlockAudio();
+        m25Hud?.recordInput('pick', st.key, idx);
         engine.pickPoolCard(st.key, idx);
         const isNowSelected = (engine.introspectionPicks?.[st.key] || []).includes(idx);
         if (typeof audio.playCardSelect === 'function') {
@@ -2397,6 +2423,7 @@ export function bootNMB() {
         rr.addEventListener('click', (e) => {
           e.stopPropagation();
           unlockAudio();
+          m25Hud?.recordInput('reroll', st.key, idx);
           const ok = typeof engine.rerollPoolCard === 'function' && engine.rerollPoolCard(st.key, idx);
           if (ok) {
             const curPicks = engine.introspectionPicks?.[st.key];
@@ -2449,6 +2476,7 @@ export function bootNMB() {
       renderIntroPools();
       return;
     }
+    m25Hud?.recordInput('confirm');
     if (engine.confirmIntrospectionPools()) {
       audio.playDirectiveLock?.();
       tutIntroActed = true;
@@ -2471,6 +2499,7 @@ export function bootNMB() {
     introStageIdx = 0;
     lastRerolledSlotKey = '';
     const t = engine.windowTelemetry || { harvested: 0, replications: 0, dominantFunction: 'COLLECTION' };
+    m25Hud?.onIntrospectionOpen();
     elIntroTele.textContent = `Window ${toRoman(engine.windowNum)} dormant · ${Math.round(t.harvested || 0).toLocaleString()} harvested · ${t.replications || 0} replicated`;
     renderIntroPools();
     openDialog(modalIntro);
@@ -2663,6 +2692,15 @@ export function bootNMB() {
     const rawDt = Math.min(0.05, (now - lastTs) / 1000);
     lastTs = now;
 
+    // R87 / E88: isolated in-memory replay playback. The live engine does not step, prompt or save meanwhile.
+    if (replayActive()) {
+      m25Hud.replayFrame(now, rawDt);
+      requestAnimationFrame(frame);
+      return;
+    }
+    // E55 First-Avatar Birth Focus (0.10x, never stuck); 1 when the M2.5 UX layer is off.
+    const m25Scale = m25Hud ? m25Hud.simScale() : 1;
+
     // Instant 0.02x breathing pause on Apex / Rival Collapse; smooth resume to 1.0x after choice
     const inDecision = Boolean(engine.miraclePrompt || engine.collapsePrompt);
     if (inDecision) {
@@ -2679,7 +2717,7 @@ export function bootNMB() {
       } else if (engine.phase === 'accumulation' && (engine.speedMult || 1) > 1) {
         // R27: Keep each sim step <= 0.1 s (10 Hz) with max 4 sim steps per rendered frame at 4x
         const spd = Math.max(1, engine.speedMult || 1);
-        let remSim = Math.min(0.4, rawDt * dilatedScale * spd);
+        let remSim = Math.min(0.4, rawDt * dilatedScale * spd * m25Scale);
         let steps = 0;
         while (remSim > 1e-6 && steps < 4 && engine.phase === 'accumulation' && !engine.miraclePrompt && !engine.collapsePrompt) {
           const stepSim = remSim > 0.1 ? 0.1 : remSim;
@@ -2688,7 +2726,7 @@ export function bootNMB() {
           steps++;
         }
       } else {
-        engine.step(rawDt * dilatedScale, 0);
+        engine.step(rawDt * dilatedScale * m25Scale, 0);
       }
     }
 
@@ -2821,6 +2859,9 @@ export function bootNMB() {
       renderTutorialCard();
       audio.playApexEmergence?.();
     }
+
+    // M2.5 M4 UX layer: theater, chase cam, ticker, PiP, codex, acoustics, history (no-op when flag-off)
+    if (m25Hud) m25Hud.frame(now, rawDt);
 
     // Render live WebGL2 3D canvas + drive spatially-filtered audio, adaptive music & sim SFX (M11)
     renderer.draw(engine, now / 1000);
@@ -3052,7 +3093,32 @@ export function bootNMB() {
   syncSliderLabels();
   applyDisclosure();
   renderTutorialCard();
+  if (GAME.m25x.ux) {
+    m25Hud = createM25Hud({
+      renderer,
+      audio,
+      getEngine: () => engine,
+      // Isolated replay engine: same setup as bindEngine(), never bound, never saved.
+      makeEngine: (seed, cfg, mutators) => {
+        const e = new NMBEngine(seed, cfg);
+        e.resetWorld(true);
+        e.interactiveCollapse = true;
+        e.setSpeed(1);
+        e.autoCycle = false;
+        if (e.m25 && Array.isArray(mutators)) e.m25.mutators = mutators.slice(0, 8);
+        return e;
+      },
+      openDialog,
+      closeDialog,
+      isBlockingModalOpen: () => BLOCKING_MODALS.some((m) => !m.hidden),
+      modalWorld,
+      modalIntro,
+      modalEnd,
+      storage: typeof localStorage !== 'undefined' ? localStorage : null
+    });
+  }
   window.__nmb = {
+    m25Hud,
     getEngine: () => engine,
     renderer,
     audio,

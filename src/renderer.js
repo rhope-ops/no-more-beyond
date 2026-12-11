@@ -20,6 +20,9 @@ import {
 } from './sim.js';
 import { SpaceRenderer } from './space_renderer.js';
 import { detectHardwareTier, resolveMaxProbes, HW_TIERS } from './hw_probe.js';
+import { quantizeConquest, zoomLodTier, lodAllows } from './ux/hud_state.js';
+import { railBuilt, railSegments, activeRipples, quarryDustMotes } from './ux/surface_juice.js';
+import { buildProfilerLines, percentilesOf, createSampleRing, pushSample } from './ux/profiler.js';
 
 export const PLANET_DRAW_CAP = 20;
 export const SHADER_BUDGET = Object.freeze({
@@ -2098,6 +2101,14 @@ export class NMBRenderer {
     // M2.5 GPU Overhaul state & public telemetry/controls
     this.showProfiler = false;
     this.theaterMode = false;
+    // M2.5 M4 (A5.3d): UI-only telemetry fed by main.js (active R62-HW tier, audio voices) + lazy GPU timer
+    this.m25ux = {
+      activeTier: null, // { tier, maxProbes, source } from src/ux/hw_tier_pref.js
+      reducedMotion: false, // OS prefers-reduced-motion (visual only; sim uses config.reducedMotion)
+      audioVoices: 0,
+      simRing: createSampleRing(60),
+      gpu: { supported: null, ext: null, query: null, ms: NaN }
+    };
     this.lensMode = 0;
     this.colorblindMode = 'normal';
     this.biomePalettes = BIOME_PALETTES;
@@ -3384,10 +3395,39 @@ export class NMBRenderer {
     return null;
   }
 
+  // E89 (M2.5 M4): lazy WebGL2 timer query, used only while F9 is open. No extension -> "GPU: N/A".
+  _m25GpuTimerBegin() {
+    const g = this.m25ux.gpu;
+    const gl = this.gl;
+    if (!gl || typeof gl.getExtension !== 'function') { g.supported = false; return false; }
+    if (g.supported === null) {
+      g.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+      g.supported = Boolean(g.ext && typeof gl.createQuery === 'function');
+    }
+    if (!g.supported) return false;
+    if (g.query) {
+      const ready = gl.getQueryParameter(g.query, gl.QUERY_RESULT_AVAILABLE);
+      const disjoint = gl.getParameter(g.ext.GPU_DISJOINT_EXT);
+      if (!ready && !disjoint) return false;
+      if (ready && !disjoint) g.ms = gl.getQueryParameter(g.query, gl.QUERY_RESULT) / 1e6;
+      gl.deleteQuery(g.query);
+      g.query = null;
+    }
+    g.query = gl.createQuery();
+    gl.beginQuery(g.ext.TIME_ELAPSED_EXT, g.query);
+    return true;
+  }
+
+  _m25GpuTimerEnd() {
+    const g = this.m25ux.gpu;
+    if (g.ext && this.gl) this.gl.endQuery(g.ext.TIME_ELAPSED_EXT);
+  }
+
   draw(engine, t) {
     const t0 = performance.now();
     this._lastEngine = engine;
     let drawCalls = 0;
+    const gpuTimed = this.showProfiler && engine.m25?.enabled ? this._m25GpuTimerBegin() : false;
 
     // R17 Orbital fallback drift detection (zero double-speed or pause-jump when M1 sim advances angle directly)
     const dtRender = this._lastDrawT >= 0 ? Math.min(0.1, Math.max(0, t - this._lastDrawT)) : 0.016;
@@ -3458,9 +3498,11 @@ export class NMBRenderer {
     // Focus-boosted smooth easing with shortest-arc longitude & yaw wrap
     const boost = this._focusBoost > 0.001 ? this._focusBoost : 0;
     if (boost > 0) this._focusBoost = Math.max(0, this._focusBoost - 0.025);
-    const posEase = 0.24 + boost * 0.42;
-    const zoomEase = 0.20 + boost * 0.32;
-    const tiltEase = 0.18 + boost * 0.12;
+    // A42 (M2.5): prefers-reduced-motion snaps the camera (zero camera animation > 600 ms)
+    const rmSnap = Boolean(engine.m25?.enabled && (engine.config?.reducedMotion || this.m25ux.reducedMotion));
+    const posEase = rmSnap ? 1 : 0.24 + boost * 0.42;
+    const zoomEase = rmSnap ? 1 : 0.20 + boost * 0.32;
+    const tiltEase = rmSnap ? 1 : 0.18 + boost * 0.12;
 
     this.zoom += (this.targetZoom - this.zoom) * zoomEase;
     const dLon = _rendWrapAngle(this.targetLon - this.camLon);
@@ -3484,6 +3526,7 @@ export class NMBRenderer {
     if (spaceUnlocked && this.zoom >= fullSystemZ && this.spaceRenderer) {
       engine.space.activeView = 'system';
       this.lastDrawCalls = this.spaceRenderer.draw(engine, t, this.w, this.h, this.dpr, this.zoom, true);
+      if (gpuTimed) this._m25GpuTimerEnd();
       const dtMs = performance.now() - t0;
       this._accumMs += dtMs;
       this._frames++;
@@ -3573,6 +3616,8 @@ export class NMBRenderer {
     } else if (engine.m2?.convergence) {
       conquest = Math.max(0, Math.min(1, engine.m2.convergence.lastConsolidatedShare || 0));
     }
+    // A42 (M2.5): uConquest moves in 0.25 steps under prefers-reduced-motion
+    if (engine.m25?.enabled && (engine.config?.reducedMotion || this.m25ux.reducedMotion)) conquest = quantizeConquest(conquest, true);
 
     const remWin = engine.phase === 'accumulation' ? Math.max(0, winDur - engine.phaseTime) : 99;
     const twiDur = Math.max(1, GAME.pacing.twilightDuration || 15);
@@ -3750,6 +3795,38 @@ export class NMBRenderer {
         const midX = (core3[0] + top[0]) * 0.515, midY = (core3[1] + top[1]) * 0.515, midZ = (core3[2] + top[2]) * 0.515;
         pushLine(core3[0], core3[1], core3[2], midX, midY, midZ, rgb[0], rgb[1], rgb[2], 0.45);
         pushLine(midX, midY, midZ, top[0], top[1], top[2], rgb[0], rgb[1], rgb[2], 0.45);
+      }
+    }
+
+    // R92 (M2.5 M4): Equatorial Mass-Driver Rail, ping shock-ripples and quarry dust motes.
+    // All of it goes into the existing Line batch #19 (0 new WebGL draws), culled by the 3-tier zoom LOD.
+    if (engine.m25?.enabled && GAME.m25x?.ux) {
+      const lod = lodAllows(zoomLodTier(this.zoom));
+      if (lod.rail && railBuilt(engine)) {
+        const segs = railSegments();
+        const glow = (engine.config?.reducedMotion || this.m25ux.reducedMotion) ? 0.8 : 0.65 + 0.25 * Math.sin(t * 2.4);
+        for (let k = 0; k < segs.length; k++) {
+          const sg = segs[k];
+          const a3 = this._surfacePos(sg[0], sg[1], 0.0026);
+          const b3 = this._surfacePos(sg[2], sg[3], 0.0026);
+          pushLine(a3[0], a3[1], a3[2], b3[0], b3[1], b3[2], 0.55, 0.92, 1.0, glow);
+        }
+      }
+      if (lod.ripples && engine.pings) {
+        const rips = activeRipples(engine.pings, engine.totalTime);
+        for (let k = 0; k < rips.length; k++) {
+          const rp = rips[k];
+          _rendPushGeodesicRing(this, pushLine, rp.x, rp.y, rp.r, 0.0012, 24, false, 0.95, 0.80, 0.45, rp.alpha, 0);
+        }
+      }
+      if (lod.dust && engine.m25.presence?.quarryDepth) {
+        const motes = quarryDustMotes(engine.m25.presence.quarryDepth, (engine.config?.reducedMotion || this.m25ux.reducedMotion) ? 0 : t);
+        for (let k = 0; k < motes.length; k++) {
+          const dm = motes[k];
+          const p0 = this._surfacePos(dm.x, dm.y, dm.alt);
+          const p1 = this._surfacePos(dm.x, dm.y, dm.alt + 0.0012);
+          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 0.86, 0.74, 0.55, dm.alpha);
+        }
       }
     }
 
@@ -4482,7 +4559,7 @@ export class NMBRenderer {
           this._pushMeshInst(
             REND_MESH_RING,
             sA[0], sA[1], sA[2], probeScale * (charging ? (2.2 + chargeU * 1.4) : 1.5),
-            sA[3], sA[4], sA[5], -t * (charging ? 4.2 : 1.4) + c,
+            sA[3], sA[4], sA[5], ((engine.config?.reducedMotion || this.m25ux.reducedMotion) ? 0 : -t * (charging ? 4.2 : 1.4)) + c, // A42: static sling ring
             0.35, 0.20, 0.9, 1.0,
             0.08, 0.10, 0.14, charging ? (0.85 + 0.55 * chargeU) : 0.48,
             charging ? 1.0 : cr, charging ? 0.84 : cg, charging ? 0.34 : cb, c * 2.3
@@ -5195,7 +5272,45 @@ export class NMBRenderer {
       engine.m25.perf.drawCalls = drawCalls;
       if (drawCalls > maxDraws) engine.m25.perf.drawAssertViolations++;
     }
-    if (this.showProfiler && this.hudCtx) {
+    if (engine.m25?.enabled) pushSample(this.m25ux.simRing, engine.m25.perf?.simMs || 0);
+    if (gpuTimed) this._m25GpuTimerEnd();
+    if (this.showProfiler && this.hudCtx && engine.m25?.enabled && GAME.m25x?.ux) {
+      // R88 / A77 (M2.5 M4): F9 profiler with active R62-HW tier, sim percentiles, audio voices, E89 GPU fallback
+      const ctxP = this.hudCtx;
+      const act = this.m25ux.activeTier;
+      const lines = buildProfilerLines({
+        drawCalls,
+        maxDraws: maxDraws,
+        probes: (m25SwarmActive && engine.m25?.swarm64k?.activeCount) ? engine.m25.swarm64k.activeCount : (engine.activeCount || engine.playerProbeCount || 0),
+        frame: percentilesOf(this._profBuf, this._profCount),
+        sim: percentilesOf(this.m25ux.simRing.buf, this.m25ux.simRing.count),
+        tier: act ? act.tier : (this.hwProfile ? this.hwProfile.tier : 'Mid'),
+        tierSource: act ? act.source : 'auto',
+        cap: act ? act.maxProbes : (this.hwProfile ? this.hwProfile.maxProbes : HW_TIERS.Mid),
+        voices: this.m25ux.audioVoices,
+        maxVoices: 14,
+        gpu: this.m25ux.gpu,
+        fogMs: this._lastFogUploadMs,
+        terrMs: this._lastTerrUploadMs,
+        lens: this.lensMode,
+        violations: engine.m25?.perf?.drawAssertViolations || 0,
+        stride: this.e59Stride
+      });
+      const boxH = 14 + lines.length * 16;
+      ctxP.save();
+      ctxP.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctxP.fillStyle = 'rgba(6, 10, 18, 0.86)';
+      ctxP.fillRect(10, this.h - boxH - 46, 330, boxH);
+      ctxP.strokeStyle = drawCalls > maxDraws ? '#ef4444' : 'rgba(125, 211, 252, 0.45)';
+      ctxP.strokeRect(10.5, this.h - boxH - 45.5, 329, boxH - 1);
+      ctxP.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const cols = ['#e2e8f0', '#7dd3fc', '#a7f3d0', '#fde68a', '#f5d0fe', '#cbd5e1'];
+      for (let li = 0; li < lines.length; li++) {
+        ctxP.fillStyle = cols[li % cols.length];
+        ctxP.fillText(lines[li], 18, this.h - boxH - 46 + 18 + li * 16);
+      }
+      ctxP.restore();
+    } else if (this.showProfiler && this.hudCtx) {
       const ctxP = this.hudCtx;
       const n = this._profCount;
       const sorted = Array.from(this._profBuf.subarray(0, n)).sort((a, b) => a - b);

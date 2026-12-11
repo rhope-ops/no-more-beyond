@@ -130,6 +130,9 @@ export function glassHudRects(vw, vh, opts = {}) {
   for (let i = 0; i < chips; i++) {
     rects.push({ name: `chip${i}`, x: vw / 2 - 240 + i * 160, y: 7, w: 152, h: 22 });
   }
+  if (opts.codexButton) {
+    rects.push({ name: 'codexBtn', x: vw - pip.marginPx - 32, y: vh - pip.bottomPx - pip.sizePx - 40, w: 32, h: 32 });
+  }
   if (opts.pip) {
     rects.push({ name: 'pip', x: vw - pip.marginPx - pip.sizePx, y: vh - pip.bottomPx - pip.sizePx, w: pip.sizePx, h: pip.sizePx });
   }
