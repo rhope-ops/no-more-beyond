@@ -11,6 +11,7 @@ export const M25_FLOW_CELLS = M25_FLOW_W * M25_FLOW_H; // 3072
 export const M25_FLOW_MAX_GOALS = 64; // 16 Hive Cores + 48 LRU (Relays, Pings, vein clusters)
 export const M25_FLOW_CORE_SLOTS = 16;
 export const M25_FLOW_BFS_BUDGET = 256;
+export const M25_FLOW_MAX_SEEDS = 16; // extra BFS sources per multi-source goal (4A Autonomy veins)
 export const M25_UNREACHABLE = 0xFFFF;
 export const M25_NULL_PROBE = 0xFFFF;
 
@@ -50,6 +51,8 @@ function createFlowSlot() {
     dirty: false,
     ready: false,
     lastUsedTick: 0,
+    seeds: null, // Uint16Array(M25_FLOW_MAX_SEEDS) of extra source cells, allocated on first multi-source use
+    seedCount: 0,
     qHead: 0,
     qTail: 0,
     dirs: new Int8Array(M25_FLOW_CELLS * 2),
@@ -296,6 +299,7 @@ export function requestM25FlowGoal(engine, goalKey, wx, wy, marine = false, core
   const sl = fl.slots[idx];
   sl.key = goalKey;
   sl.goalCell = cell;
+  sl.seedCount = 0;
   sl.marine = marine;
   sl.dirty = true;
   sl.ready = false;
@@ -303,6 +307,30 @@ export function requestM25FlowGoal(engine, goalKey, wx, wy, marine = false, core
   sl.qHead = 0;
   sl.qTail = 0;
   fl.keyToSlot[goalKey] = idx;
+  return idx;
+}
+
+// 4A: multi-source goal: cells flow toward the nearest of `count` points (xy = [x0, y0, x1, y1, ...]).
+// The first point is the slot's goalCell; up to M25_FLOW_MAX_SEEDS more are extra BFS sources.
+export function requestM25FlowGoalMulti(engine, goalKey, xy, count) {
+  if (!engine.m25 || count <= 0) return -1;
+  const idx = requestM25FlowGoal(engine, goalKey, xy[0], xy[1], false, -1);
+  if (idx < 0) return idx;
+  const sl = engine.m25.flow.slots[idx];
+  if (!sl.seeds) sl.seeds = new Uint16Array(M25_FLOW_MAX_SEEDS);
+  const n = Math.min(M25_FLOW_MAX_SEEDS, count - 1);
+  let changed = n !== sl.seedCount;
+  for (let k = 0; k < n; k++) {
+    const c = worldToFlowCell(xy[(k + 1) * 2], xy[(k + 1) * 2 + 1]);
+    if (sl.seeds[k] !== c) { sl.seeds[k] = c; changed = true; }
+  }
+  sl.seedCount = n;
+  if (changed) {
+    sl.dirty = true;
+    sl.ready = false;
+    sl.qHead = 0;
+    sl.qTail = 0;
+  }
   return idx;
 }
 
@@ -328,6 +356,13 @@ export function stepM25FlowField(engine, budget = M25_FLOW_BFS_BUDGET) {
       sl.dists[sl.goalCell] = 0;
       sl.queue[0] = sl.goalCell;
       sl.qTail = 1;
+      for (let k = 0; k < sl.seedCount; k++) {
+        const c = sl.seeds[k];
+        if (sl.dists[c] !== 0) {
+          sl.dists[c] = 0;
+          sl.queue[sl.qTail++] = c;
+        }
+      }
     }
 
     const passReq = sl.marine ? PASS_MARINE : (PASS_GROUND | PASS_BRIDGE);

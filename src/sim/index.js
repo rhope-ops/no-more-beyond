@@ -20,7 +20,7 @@ import {
   isM25On, initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 } from './m25.js';
-import { stepSwarm64k, computeSunVector } from './swarm64k.js';
+import { stepSwarm64k, computeSunVector, createSwarmDocSteer, refreshSwarmDocGoals } from './swarm64k.js';
 import {
   stepFocalCoherenceTick, stepDoctrinePropagation, stepDoctrineFieldRebuild, emitDoctrineWave, M25_DOC_CORE_MOVE_TICKS
 } from './m25_presence.js';
@@ -52,12 +52,13 @@ export {
   isM25On, initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 };
+export { requestM25FlowGoalMulti, M25_FLOW_MAX_SEEDS } from './m25.js';
 export {
   SWARM64K_MAX, SWARM64K_NULL, SWARM64K_BLOCK_TARGET, SWARM64K_MAX_FACTIONS,
   packProbeWord, unpackProbeWord,
   createSwarm64kPool, getFactionSlotQuota, spawnSwarm64kProbe, killSwarm64kProbe,
   debitSwarm64kProbe, settleSwarm64kDebt, getSwarm64kExtraCount,
-  stepSwarm64k, createSwarmMessageFrame, createBlobWorkerUrl,
+  stepSwarm64k, createSwarmDocSteer, setSwarmDocGoal, refreshSwarmDocGoals, createSwarmMessageFrame, createBlobWorkerUrl,
   computeSunVector, isPointNightside, applyNightsideSolarTrim
 } from './swarm64k.js';
 export {
@@ -357,7 +358,17 @@ export class NMBEngine {
         }
       }
       m.swarm64k.activeHives = 1 + aliveRivals;
-      stepSwarm64k(m.swarm64k, m.flow.slots, dt, m._swapCb || null);
+      // 4A: player swarm probes follow their cell's doctrine (priority -> flow goal, risk -> speed and loss)
+      let ds = null;
+      if (GAME.m25x.presence && m.presence) {
+        ds = m.swarmDoc || (m.swarmDoc = createSwarmDocSteer());
+        ds.docCell = m.presence.docCell;
+        if (ds.refreshTick < 0 || m.tick - ds.refreshTick >= GAME.m25Config.swarmDocRefreshTicks) {
+          ds.refreshTick = m.tick;
+          refreshSwarmDocGoals(this, ds);
+        }
+      }
+      stepSwarm64k(m.swarm64k, m.flow.slots, dt, m._swapCb || null, ds);
     }
     if (GAME.m25x.presence && m.presence) {
       const pingSum = typeof this.getGlobalAttentionUsed === 'function' ? this.getGlobalAttentionUsed() : 0;

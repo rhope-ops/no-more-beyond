@@ -89,6 +89,11 @@ export const GAME = Object.freeze({
     flowMaxGoals: 64,
     flowBfsBudgetPerTick: 256,
     doctrineWaveV0: 0.02, // PROVISIONAL R45 v0 (spec gives no value): world units per 10 Hz tick; T_ticks = clamp(50, 80, ceil(dMax_f / v0))
+    // 4A swarm doctrine steering (player swarm probes follow their cell's docCell). Loss uses GAME.doctrine.risks[].aberrMod.
+    swarmRiskSpeedMult: Object.freeze([0.85, 1.0, 1.2]), // PROVISIONAL 4A: Conservative / Measured / Bold swarm speed (regular probes have no risk speed scaling)
+    swarmDocRefreshTicks: 50, // PROVISIONAL 4A: re-aim the Field and Autonomy flow goals every 5 s (10 Hz ticks)
+    swarmDocVeinSeeds: 16, // PROVISIONAL 4A: Autonomy goal = up to this many revealed veins nearest the Core (<= 17)
+    swarmDocVeinMinAmount: 4, // PROVISIONAL 4A: a vein needs more than this amount to attract the swarm
     planetMaxDraws: 20,
     spaceMaxDraws: 24
   }),

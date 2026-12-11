@@ -2,7 +2,8 @@
 // & Rotating Day/Night Terminator Sim Half (R68/E64).
 // Zero circular imports; zero per-tick GC allocations.
 
-import { M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_NULL_PROBE } from './m25.js';
+import { GAME } from '../catalog.js';
+import { M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_NULL_PROBE, M25_FLOW_MAX_SEEDS, requestM25FlowGoal, requestM25FlowGoalMulti } from './m25.js';
 
 export const SWARM64K_MAX = 262144;         // Default 262,144 real probes (4x 64k spec; stretch up to 524,288)
 export const SWARM64K_NULL = 0xFFFFFFFF;    // Uint32 null sentinel for pools > 65,535
@@ -237,8 +238,104 @@ export function killSwarm64kProbe(pool, idx, onSwap = null) {
   return true;
 }
 
+// 4A: per-doctrine (d = risk * 3 + priority) steering of faction-0 swarm probes by their cell's docCell.
+// goal[d] = flow slot of the priority's goal (0 = Core); speed[d] / loss[d] = risk multipliers.
+export function createSwarmDocSteer() {
+  const cfg = GAME.m25Config;
+  const risks = GAME.doctrine.risks;
+  const ds = {
+    docCell: null, // presence.docCell (faction 0 = first M25_FLOW_CELLS entries); null = steering off
+    goal: new Uint8Array(9),
+    speed: new Float32Array(9),
+    loss: new Float32Array(9),
+    refreshTick: -1
+  };
+  for (let d = 0; d < 9; d++) {
+    const r = (d / 3) | 0;
+    ds.speed[d] = cfg.swarmRiskSpeedMult[r];
+    ds.loss[d] = risks[r].aberrMod; // same risk -> loss scaling as regular probes (aberration chance)
+  }
+  return ds;
+}
+
+// 4A: point priority p (0 Archive, 1 Autonomy, 2 Field) at flow slot `slot` (0 = Core goal).
+export function setSwarmDocGoal(ds, prio, slot) {
+  const g = slot > 0 ? slot & 63 : 0;
+  for (let r = 0; r < 3; r++) ds.goal[r * 3 + prio] = g;
+}
+
+function docDist2(ax, ay, bx, by) {
+  let dx = ax - bx;
+  if (dx > 1.0) dx -= 2.0;
+  else if (dx < -1.0) dx += 2.0;
+  const dy = ay - by;
+  return dx * dx + dy * dy;
+}
+
+const _docVeinXY = new Float32Array((M25_FLOW_MAX_SEEDS + 1) * 2);
+const _docVeinD2 = new Float32Array(M25_FLOW_MAX_SEEDS + 1);
+
+// 4A: re-aim the Field and Autonomy goals (Archive stays on the Core goal, slot 0). Bounded: O(bivouacs +
+// rivals + nodes * seeds) once per refresh, never per probe. Field = the player relay nearest the front
+// (the nearest hostile rival Core); with no relay, the front itself; with no hostile rival, the relay farthest
+// from the Core. Autonomy = the nearest revealed veins to the Core (multi-source: each cell flows to its nearest).
+export function refreshSwarmDocGoals(engine, ds) {
+  const cfg = GAME.m25Config;
+  const bv = engine.bivouacs;
+  if (!bv || bv.length === 0) return;
+  const cx = bv[0].x;
+  const cy = bv[0].y;
+  setSwarmDocGoal(ds, 0, 0);
+
+  let front = null;
+  let frontD = Infinity;
+  const rivals = engine.rivals || [];
+  for (let r = 0; r < rivals.length; r++) {
+    const rv = rivals[r];
+    if (!rv || !rv.alive || (typeof engine.isRivalHostile === 'function' && !engine.isRivalHostile(rv))) continue;
+    const d = docDist2(rv.x, rv.y, cx, cy);
+    if (d < frontD) { frontD = d; front = rv; }
+  }
+  let fx = cx;
+  let fy = cy;
+  let best = -1;
+  let bestD = front ? Infinity : -1;
+  for (let b = 1; b < bv.length; b++) {
+    const d = front ? docDist2(bv[b].x, bv[b].y, front.x, front.y) : docDist2(bv[b].x, bv[b].y, cx, cy);
+    if (front ? d < bestD : d > bestD) { bestD = d; best = b; }
+  }
+  if (best > 0) { fx = bv[best].x; fy = bv[best].y; }
+  else if (front) { fx = front.x; fy = front.y; }
+  setSwarmDocGoal(ds, 2, (fx === cx && fy === cy) ? 0 : requestM25FlowGoal(engine, 'doc:field', fx, fy, false, -1));
+
+  const maxSeeds = Math.min(M25_FLOW_MAX_SEEDS + 1, cfg.swarmDocVeinSeeds | 0);
+  const minAmt = cfg.swarmDocVeinMinAmount;
+  const nodes = engine.nodes || [];
+  let n = 0;
+  for (let i = 0; i < nodes.length; i++) {
+    const nd = nodes[i];
+    if (!nd || !nd.revealed || nd.amount <= minAmt) continue;
+    const d = docDist2(nd.x, nd.y, cx, cy);
+    let k = n < maxSeeds ? n++ : n;
+    if (k === maxSeeds) {
+      if (d >= _docVeinD2[maxSeeds - 1]) continue;
+      k = maxSeeds - 1;
+    }
+    while (k > 0 && _docVeinD2[k - 1] > d) {
+      _docVeinD2[k] = _docVeinD2[k - 1];
+      _docVeinXY[k * 2] = _docVeinXY[(k - 1) * 2];
+      _docVeinXY[k * 2 + 1] = _docVeinXY[(k - 1) * 2 + 1];
+      k--;
+    }
+    _docVeinD2[k] = d;
+    _docVeinXY[k * 2] = nd.x;
+    _docVeinXY[k * 2 + 1] = nd.y;
+  }
+  setSwarmDocGoal(ds, 1, n > 0 ? requestM25FlowGoalMulti(engine, 'doc:veins', _docVeinXY, n) : 0);
+}
+
 // Pillar 1 + 2 + 3: Dense Contiguous K-Block Integration (D72-K), L1d Faction-Major Lanchester Combat, Backward Swap-Remove Casualties
-export function stepSwarm64k(pool, flowSlots, dt, onSwap = null) {
+export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null) {
   const t0 = performance.now();
   const tick = (pool.tick + 1) | 0;
   pool.tick = tick;
@@ -371,6 +468,10 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null) {
   }
 
   const yScale = 48.0 / 1.70;
+  // 4A: faction-0 probes with no explicit goal take their cell's doctrine goal and risk speed
+  const docCell = (docSteer && docSteer.docCell) ? docSteer.docCell : null;
+  const docGoal = docCell !== null ? docSteer.goal : null;
+  const docSpeed = docCell !== null ? docSteer.speed : null;
 
   let hasMultiGoal = false;
   if (flowSlots) {
@@ -402,8 +503,14 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null) {
 
     let ax = cellGradX[cell];
     let ay = cellGradY[cell];
+    let gId = goalSlot[i];
+    let spd = 1.0;
+    if (docCell !== null && gId === 0 && (w & 0x3C0) === 0) {
+      const dc = docCell[cell];
+      gId = docGoal[dc];
+      spd = docSpeed[dc];
+    }
     if (hasMultiGoal) {
-      const gId = goalSlot[i];
       if (gId !== 0) {
         const gs = flowSlots[gId];
         if (gs && gs.ready) {
@@ -416,8 +523,8 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null) {
 
     vx = vx * drag + ax;
     vy = vy * drag + ay;
-    px += vx * effDt;
-    py += vy * effDt;
+    px += vx * effDt * spd;
+    py += vy * effDt * spd;
     if (px > 1.0) px -= 2.0;
     else if (px < -1.0) px += 2.0;
     if (py > 0.84) { py = 0.84; vy = -vy * 0.5; }
@@ -445,6 +552,7 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null) {
   let pendingCas = pool.pendingCasualties;
   const contested = pool.contestedCells;
   if (activeF > 1 && sliceIdx === K - 1) {
+    const docLoss = docCell !== null ? docSteer.loss : null;
     contestedCnt = 0;
     for (let d = 0; d < dirtyCount; d++) {
       const c = dirtyCells[d];
@@ -465,7 +573,8 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null) {
         const mine = cellFac[fOff];
         if (mine <= 0) continue;
         const foe = totalPow - mine;
-        const loss = (foe * 0.08 * effDt + (foe > (mine << 1) ? 1 : 0)) | 0;
+        const lossMul = (f === 0 && docLoss !== null) ? docLoss[docCell[c]] : 1.0;
+        const loss = (foe * 0.08 * effDt * lossMul + (foe > (mine << 1) ? 1 : 0)) | 0;
         if (loss > 0) {
           const capped = loss < mine ? loss : mine;
           const prevQ = cellCas[fOff];
