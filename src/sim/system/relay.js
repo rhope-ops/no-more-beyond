@@ -657,6 +657,7 @@ export const spaceRelayMethods = {
             if (b.standingOrder === 'harvest' && b.remainingMass > 1) {
               const pulled = Math.min(b.remainingMass, 2.5);
               b.remainingMass -= pulled;
+              if (sp.planets && sp.planets[b.id]) sp.planets[b.id].remainingMass = b.remainingMass;
               this.resources.common += pulled;
               if (sp.ledger) sp.ledger.surfaceExtractedMass = (sp.ledger.surfaceExtractedMass || 0) + pulled;
             }

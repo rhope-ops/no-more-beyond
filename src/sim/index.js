@@ -279,6 +279,9 @@ export class NMBEngine {
       this.logicalMultiplier = Math.min(25000, this.logicalMultiplier * growth);
       const pulled = Math.min(this.remainingPlanetMass, lp * 0.45 * this.mods.haulMult * scaleFactor);
       this.remainingPlanetMass = Math.max(0, this.remainingPlanetMass - pulled);
+      if (this.space && this.space.unlocked) {
+        this.space.ledger.surfaceExtractedMass += pulled;
+      }
       this.resources.common += pulled * 0.65;
       this.resources.uncommon += pulled * 0.22;
       this.resources.rare += pulled * 0.10;

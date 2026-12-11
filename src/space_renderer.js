@@ -11,7 +11,7 @@ const MAX_BODY_INSTANCES = 32;
 const MAX_SPACE_LINES = 256;       // Relay links + patrol route segments + ore stream trails
 const MAX_SPACE_ENTITIES = 192;    // Relays (64) + Ore streams (64) + Corsairs (24) + Patrols (32)
 
-function compileShader(gl, type, src) {
+function compileSpaceShader(gl, type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
   gl.compileShader(s);
@@ -23,10 +23,10 @@ function compileShader(gl, type, src) {
   return s;
 }
 
-function createProgram(gl, vsSrc, fsSrc) {
+function createSpaceProgram(gl, vsSrc, fsSrc) {
   const p = gl.createProgram();
-  gl.attachShader(p, compileShader(gl, gl.VERTEX_SHADER, vsSrc));
-  gl.attachShader(p, compileShader(gl, gl.FRAGMENT_SHADER, fsSrc));
+  gl.attachShader(p, compileSpaceShader(gl, gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, compileSpaceShader(gl, gl.FRAGMENT_SHADER, fsSrc));
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
     throw new Error('SpaceRenderer program link error: ' + gl.getProgramInfoLog(p));
@@ -161,20 +161,20 @@ export class SpaceRenderer {
 
   _initGl() {
     const gl = this.gl;
-    this._progStar = createProgram(gl, VS_STARFIELD, FS_STARFIELD);
+    this._progStar = createSpaceProgram(gl, VS_STARFIELD, FS_STARFIELD);
     this._uStar = {
       uTime: gl.getUniformLocation(this._progStar, 'uTime'),
       uAlpha: gl.getUniformLocation(this._progStar, 'uAlpha')
     };
 
-    this._progOrbit = createProgram(gl, VS_ORBIT, FS_ORBIT);
+    this._progOrbit = createSpaceProgram(gl, VS_ORBIT, FS_ORBIT);
     this._uOrbit = {
       uScale: gl.getUniformLocation(this._progOrbit, 'uScale'),
       uPan: gl.getUniformLocation(this._progOrbit, 'uPan'),
       uAlpha: gl.getUniformLocation(this._progOrbit, 'uAlpha')
     };
 
-    this._progDisc = createProgram(gl, VS_DISC, FS_DISC);
+    this._progDisc = createSpaceProgram(gl, VS_DISC, FS_DISC);
     this._uDisc = {
       uScale: gl.getUniformLocation(this._progDisc, 'uScale'),
       uPan: gl.getUniformLocation(this._progDisc, 'uPan'),

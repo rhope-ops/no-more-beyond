@@ -166,6 +166,12 @@ export const spacePatrolMethods = {
       ? Math.max(0.05, Math.min(0.80, retreatThreshold))
       : cfg.defaultRetreatThreshold;
 
+    const hasCombatChassis = faction === 0 && (
+      sp.phaseB?.routeBonusApplied === 'hegemony'
+      || (Array.isArray(this.spaceTransition?.routeBonus?.bonuses) && this.spaceTransition.routeBonus.bonuses.includes('combat_chassis'))
+    );
+    const baseStr = hasCombatChassis ? Math.round(cfg.baseSquadMaxStrength * 1.25) : cfg.baseSquadMaxStrength;
+
     const route = {
       id: pat.routeSeq++,
       faction,
@@ -174,8 +180,8 @@ export const spacePatrolMethods = {
       wpIdx: clampedWps.length > 1 ? 1 : 0,
       x: sx,
       y: sy,
-      strength: cfg.baseSquadMaxStrength,
-      maxStrength: cfg.baseSquadMaxStrength,
+      strength: baseStr,
+      maxStrength: baseStr,
       refillThreshold: safeRefill,
       retreatThreshold: safeRetreat,
       standingRule: safeRule,
@@ -357,6 +363,9 @@ export const spacePatrolMethods = {
       const bIdx = findBodyIndex(bodies, drv.bodyId);
       if (bIdx < 0) continue;
       const body = bodies[bIdx];
+      if ((drv.bodyId | 0) === (sp.focusedPlanetId | 0) && Number.isFinite(this.remainingPlanetMass)) {
+        body.remainingMass = Math.max(0, this.remainingPlanetMass);
+      }
       if (body.owner !== drv.faction || body.remainingMass <= 1) continue;
 
       const degradeFrac = (sp.o2s?.driverDegradeTimers?.[drv.bodyId] || 0) > 0
@@ -367,6 +376,15 @@ export const spacePatrolMethods = {
         drv.cooldown += cfg.fireIntervalSec;
         const rawMass = Math.min(body.remainingMass, cfg.basePacketMass);
         body.remainingMass = Math.max(0, body.remainingMass - rawMass);
+        if ((drv.bodyId | 0) === (sp.focusedPlanetId | 0)) {
+          this.remainingPlanetMass = body.remainingMass;
+          if (sp.activeMeta && sp.activeMeta[drv.bodyId]) {
+            sp.activeMeta[drv.bodyId].remainingMass = body.remainingMass;
+          }
+        }
+        if (sp.planets && sp.planets[drv.bodyId]) {
+          sp.planets[drv.bodyId].remainingMass = body.remainingMass;
+        }
         let pktMass = rawMass;
         if (overloadActive) {
           const scatter = rawMass * cfg.overloadScatterLossFrac;
@@ -400,6 +418,10 @@ export const spacePatrolMethods = {
     for (let i = streams.length - 1; i >= 0; i--) {
       const pkt = streams[i];
       if (!pkt.active || pkt.mass <= 0.01) {
+        if (pkt.mass > 0) {
+          sp.ledger.massLostToCorsairs += pkt.mass;
+          sp.ledger.corsairRaidedMass = sp.ledger.massLostToCorsairs;
+        }
         streams[i] = streams[streams.length - 1];
         streams.pop();
         continue;

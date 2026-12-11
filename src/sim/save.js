@@ -256,7 +256,9 @@ export const saveMethods = {
         systemSize: this.space.systemSize ?? GAME.space.defaultSystemSize,
         phaseB: {
           spaceCardsEnabled: Boolean(this.space.phaseB?.spaceCardsEnabled),
-          earlySurfacePhasedOut: Boolean(this.space.phaseB?.earlySurfacePhasedOut)
+          earlySurfacePhasedOut: Boolean(this.space.phaseB?.earlySurfacePhasedOut),
+          routeBonusApplied: this.space.phaseB?.routeBonusApplied || null,
+          foreignBlueprintsCount: Math.round(this.space.phaseB?.foreignBlueprintsCount || 0)
         },
         mods: { ...this.space.mods },
         bodyState: Array.isArray(this.space.bodies) ? this.space.bodies.map(b => ({
@@ -753,6 +755,9 @@ export function safeLoadEngine(EngineClass, rawJson) {
         if (rs.phaseB && typeof rs.phaseB === 'object') {
           eng.space.phaseB.spaceCardsEnabled = Boolean(rs.phaseB.spaceCardsEnabled);
           eng.space.phaseB.earlySurfacePhasedOut = Boolean(rs.phaseB.earlySurfacePhasedOut);
+          const validRouteIds = new Set(['hegemony', 'metabolic', 'cognitive', 'early_launch']);
+          eng.space.phaseB.routeBonusApplied = validRouteIds.has(rs.phaseB.routeBonusApplied) ? rs.phaseB.routeBonusApplied : eng.space.phaseB.routeBonusApplied;
+          eng.space.phaseB.foreignBlueprintsCount = Math.round(numClamp(rs.phaseB.foreignBlueprintsCount, 0, 12, eng.space.phaseB.foreignBlueprintsCount || 0));
         }
         if (rs.mods && typeof rs.mods === 'object' && !Array.isArray(rs.mods)) {
           const sm = eng.space.mods;

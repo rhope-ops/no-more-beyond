@@ -1482,7 +1482,11 @@ export const economyMethods = {
       const rate = GAME.resources[nd.tier].baseYield * tMult * this.statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * (this.outcome[i] === OUT_ANOMALY ? 0.65 : 1.0);
       const pulled = nd.amount < rate * dt ? nd.amount : rate * dt;
       nd.amount -= pulled;
-      this.remainingPlanetMass = this.remainingPlanetMass > pulled ? this.remainingPlanetMass - pulled : 0;
+      const prevMass = this.remainingPlanetMass;
+      this.remainingPlanetMass = prevMass > pulled ? prevMass - pulled : 0;
+      if (this.space && this.space.unlocked) {
+        this.space.ledger.surfaceExtractedMass += (prevMass - this.remainingPlanetMass);
+      }
       this.cargo[i] += pulled;
       this.cargoType[i] = nd.tier;
       if (nd.owner === -1) nd.owner = fac;

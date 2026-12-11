@@ -760,7 +760,10 @@ export const spaceHeartbeatMethods = {
       if ((b.id % mod) === slot) {
         const pt0 = nowMs();
         _hbCtxScratch.resourceProfile = b.resourceProfile;
+        const prevMass = rec.remainingMass;
         stepCompressedHeartbeat(rec, hbDt, _hbCtxScratch);
+        const extracted = prevMass > rec.remainingMass ? (prevMass - rec.remainingMass) : 0;
+        if (extracted > 0 && sp.ledger) sp.ledger.surfaceExtractedMass += extracted;
         b.remainingMass = rec.remainingMass;
         const pMs = nowMs() - pt0;
         if (pMs > sp.heartbeatStats.maxPlanetMs) sp.heartbeatStats.maxPlanetMs = pMs;
@@ -803,7 +806,10 @@ export const spaceHeartbeatMethods = {
         const rec = sp.planets[b.id];
         if (!rec) continue;
         _hbCtxScratch.resourceProfile = b.resourceProfile;
+        const prevMass = rec.remainingMass;
         stepCompressedHeartbeat(rec, dtCoarse, _hbCtxScratch);
+        const extracted = prevMass > rec.remainingMass ? (prevMass - rec.remainingMass) : 0;
+        if (extracted > 0 && sp.ledger) sp.ledger.surfaceExtractedMass += extracted;
         b.remainingMass = rec.remainingMass;
       }
     }

@@ -64,7 +64,9 @@ export function initSpaceState(seed, config) {
     },
     phaseB: {
       spaceCardsEnabled: false,
-      earlySurfacePhasedOut: false
+      earlySurfacePhasedOut: false,
+      routeBonusApplied: null,
+      foreignBlueprintsCount: 0
     },
     mods: {
       spaceOrbitMult: 1.0,
@@ -323,6 +325,7 @@ export const spaceStateMethods = {
   unlockSpaceSystem(snapshot = null) {
     const sp = this.space;
     if (!sp) return null;
+    const srcSnap = snapshot || this.spaceTransition || null;
     if (!sp.unlocked) {
       sp.unlocked = true;
       sp.phaseB.spaceCardsEnabled = true;
@@ -331,31 +334,56 @@ export const spaceStateMethods = {
     }
     if (!sp.bodies || sp.bodies.length === 0) {
       sp.bodies = createSystemBodies(this.seed, this.config, this.rng.space);
-      // Sync Home World (id: 0) with live planetary crust
+      // Sync Home World (id: 0) with live planetary crust (respects Metabolic intact_crust)
       const home = sp.bodies[0];
       if (home) {
         home.massBudget = this.initialPlanetMass;
-        home.remainingMass = this.remainingPlanetMass;
+        const snapCrust = srcSnap && Number.isFinite(srcSnap.crustMass) ? srcSnap.crustMass : this.remainingPlanetMass;
+        home.remainingMass = Math.max(0, Math.min(home.massBudget, snapCrust));
+        if (srcSnap && Number.isFinite(srcSnap.crustMass)) {
+          this.remainingPlanetMass = home.remainingMass;
+        }
       }
       // Seed DehydratedPlanetRecord for every body in the system
       if (typeof this._initSystemPlanetRecords === 'function') {
-        this._initSystemPlanetRecords(snapshot);
+        this._initSystemPlanetRecords(srcSnap);
+      }
+    }
+    // Apply Phase A -> Phase B route bonuses once per Space unlock
+    const bonuses = Array.isArray(srcSnap?.routeBonus?.bonuses) ? srcSnap.routeBonus.bonuses : [];
+    const routeId = srcSnap?.routeBonus?.id || srcSnap?.route || (srcSnap?.earlyLaunch ? 'early_launch' : null);
+    if (!sp.phaseB.routeBonusApplied && routeId) {
+      sp.phaseB.routeBonusApplied = routeId;
+      if (bonuses.includes('combat_chassis')) {
+        sp.mods.spacePatrolCap = (sp.mods.spacePatrolCap || 0) + 1;
+        sp.mods.spaceOrbitalEnergy = (sp.mods.spaceOrbitalEnergy || 0) + 20;
+      }
+      if (bonuses.includes('foreign_blueprints')) {
+        const rawFb = Array.isArray(srcSnap.archivedBlueprintList)
+          ? srcSnap.archivedBlueprintList.length
+          : (Number.isFinite(srcSnap.archivedBlueprints) ? srcSnap.archivedBlueprints : 0);
+        const fbCount = Math.min(12, Math.max(0, Math.round(rawFb)));
+        sp.phaseB.foreignBlueprintsCount = fbCount;
+        sp.mods.spaceDysonEff = Math.round(((sp.mods.spaceDysonEff || 1.0) + 0.05 + fbCount * 0.01) * 1000) / 1000;
+      }
+      if (bonuses.includes('early_orbital_foothold')) {
+        sp.mods.spaceOrbitMult = Math.round(((sp.mods.spaceOrbitMult || 1.0) * 1.1) * 1000) / 1000;
       }
     }
     if (typeof this._tickSpaceOrbits === 'function') {
       this._tickSpaceOrbits(0);
     }
     if (typeof this._initSpaceRelays === 'function') {
-      this._initSpaceRelays(snapshot);
+      this._initSpaceRelays(srcSnap);
     }
     if (typeof this._initSpacePatrols === 'function') {
-      this._initSpacePatrols(snapshot);
+      this._initSpacePatrols(srcSnap);
     }
     if (typeof this._initSpaceO2S === 'function') {
-      this._initSpaceO2S(snapshot);
+      this._initSpaceO2S(srcSnap);
     }
     if (typeof this._initSpaceDyson === 'function') {
-      this._initSpaceDyson(snapshot);
+      this._initSpaceDyson(srcSnap);
     }
     return sp;
   },

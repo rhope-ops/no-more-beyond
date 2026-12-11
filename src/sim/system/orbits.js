@@ -3,16 +3,16 @@
 
 import { GAME } from '../../catalog.js';
 
-const TWO_PI = Math.PI * 2;
+const ORBIT_TWO_PI = Math.PI * 2;
 const LUT_SIZE = GAME.space?.orbitLutSize || 1024;
 const LUT_MASK = LUT_SIZE - 1;
-const RAD_TO_LUT = LUT_SIZE / TWO_PI;
+const RAD_TO_LUT = LUT_SIZE / ORBIT_TWO_PI;
 
 export const ORBIT_SIN_LUT = new Float32Array(LUT_SIZE);
 export const ORBIT_COS_LUT = new Float32Array(LUT_SIZE);
 
 for (let i = 0; i < LUT_SIZE; i++) {
-  const a = (i / LUT_SIZE) * TWO_PI;
+  const a = (i / LUT_SIZE) * ORBIT_TWO_PI;
   ORBIT_SIN_LUT[i] = Math.sin(a);
   ORBIT_COS_LUT[i] = Math.cos(a);
 }
@@ -28,9 +28,9 @@ function lutCos(rad) {
 }
 
 function wrapPi(rad) {
-  let a = rad % TWO_PI;
-  if (a > Math.PI) a -= TWO_PI;
-  else if (a < -Math.PI) a += TWO_PI;
+  let a = rad % ORBIT_TWO_PI;
+  if (a > Math.PI) a -= ORBIT_TWO_PI;
+  else if (a < -Math.PI) a += ORBIT_TWO_PI;
   return a;
 }
 
