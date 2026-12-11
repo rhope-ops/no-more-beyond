@@ -2,7 +2,8 @@
 
 Input for the "probe scale" stage. CPU-only numbers for the same scene: `docs/reviews/2026-12-11-probe-budget.md` (on the M2.5 branch until it merges).
 
-- Run: the Maintainer's PC, 2026-12-11 17:17 CST. Chrome 158, RTX 3080, 144.9 Hz, screen 2560×1440 at 1.5×, 0.1 ms timer, GPU timer available. Results relayed from the Maintainer's paste.
+- Run: the Maintainer's PC, 2026-12-11 17:17 CST. Chrome 158, 144.9 Hz, screen 2560×1440 at 1.5×, 0.1 ms timer, GPU timer available. Results relayed from the Maintainer's paste.
+- GPU model not confirmed: the relay says RTX 3080; the page reported "NVIDIA GeForce GTX 980" in the earlier Firefox run on the same PC.
 - Page: https://claude.ai/artifact/CPmZDsTkvpciNYqzJn6UeG, version 1797030725-50c5 (builder: `tools/build_bench_page.py`).
 - Scene: Window 10, Hostile, seed 20261211, Eco bot, M2.5 on, Basin camera; 2 s warm-up and 10 s per case.
 - Validity: game speed 0.99–1.00× in every case; swarm drawn in 100% of frames.
