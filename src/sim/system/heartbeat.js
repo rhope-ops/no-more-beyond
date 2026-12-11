@@ -25,6 +25,91 @@ function nowMs() {
     : Date.now();
 }
 
+// R57: Precomputed 256-entry LUT for g(q) = q^1.2 / (1 + q^1.2) on q in [0, 8] (zero Math.pow in hot path)
+const PHYS_LUT_SIZE = 256;
+const PHYS_LUT_MAX_Q = 8.0;
+const PHYS_G_LUT = new Float32Array(PHYS_LUT_SIZE + 1);
+for (let i = 0; i <= PHYS_LUT_SIZE; i++) {
+  const q = (i / PHYS_LUT_SIZE) * PHYS_LUT_MAX_Q;
+  const q12 = Math.pow(q, 1.2);
+  PHYS_G_LUT[i] = q12 / (1.0 + q12);
+}
+
+export function evalPhysarumG(q) {
+  if (!Number.isFinite(q) || q <= 0) return 0;
+  if (q >= PHYS_LUT_MAX_Q) return PHYS_G_LUT[PHYS_LUT_SIZE];
+  const f = (q / PHYS_LUT_MAX_Q) * PHYS_LUT_SIZE;
+  const idx = f | 0;
+  const frac = f - idx;
+  return PHYS_G_LUT[idx] + (PHYS_G_LUT[idx + 1] - PHYS_G_LUT[idx]) * frac;
+}
+
+/**
+ * Deterministic uint32 FNV-1a checksum over core mass, probe, Dyson, and M2.5 fields (R57 / A38).
+ */
+export function computePlanetRecordChecksum(rec) {
+  if (!rec) return 0;
+  let h = 2166136261 >>> 0;
+  const mix = (v) => {
+    const iv = Number.isFinite(v) ? Math.round(v * 1000) : 0;
+    h ^= (iv & 0xFFFFFFFF);
+    h = Math.imul(h, 16777619) >>> 0;
+  };
+  mix(rec.planetId);
+  mix(rec.initialMass);
+  mix(rec.remainingMass);
+  mix(rec.playerProbes);
+  mix(rec.rivalTotalProbes);
+  mix(rec.avatarBody);
+  mix(rec.orbitalAspect);
+  mix(rec.ringArc);
+  mix(rec.cradleState);
+  mix(rec.physCond);
+  mix(rec.convMean);
+  return h >>> 0;
+}
+
+// Canonical 64-scalar key map: 0..47 Phase B base + 48..63 M2.5 scalars (R57 / A37)
+export const PLANET_RECORD_64_KEYS = Object.freeze([
+  // 0..47 Phase B base (48 scalars)
+  'planetId', 'seed', 'lastTick', 'rngCursor', 'windowNum', 'convergenceState',
+  'initialMass', 'remainingMass', 'resCommon', 'resUncommon', 'resRare', 'resExotic', 'resNevenite', 'energy', 'energyCap',
+  'playerProbes', 'playerSoldiers', 'playerDirectors', 'playerLogicalMult', 'playerInfectedCount', 'playerInfectedTimerMean',
+  'rivalTotalProbes', 'rivalAliveCount', 'rivalPowerSum', 'rivalInfectedCount', 'coreHp', 'coreMaxHp',
+  'playerRelays', 'playerCaches', 'playerQuarantineSmelters', 'rivalRelays', 'rivalCaches', 'territoryShare', 'exploredPct', 'massDriverBuilt',
+  'arteryBin0', 'arteryBin1', 'arteryBin2', 'arteryBin3',
+  'exhaustion', 'aggressionStreak', 'assaultActive', 'assaultResolveTick', 'assaultOutcomeCode',
+  'shadeTimer', 'jamTimer', 'crustBurned', 'standingOrder',
+  // 48..63 M2.5 scalars (16 scalars)
+  'avatarBody', 'avatarPhase', 'lagSeconds', 'beamSrc', 'beamPower', 'beamEmitT', 'beamFocus',
+  'orbitalAspect', 'aspectCharge', 'physFlux', 'physCond', 'ringArc', 'ringClosedT', 'cradleState', 'convMean', 'chk'
+]);
+
+/**
+ * Packs a DehydratedPlanetRecord into an exact Float64Array(64) binary contract (0..47 Phase B + 48..63 M2.5).
+ */
+export function packPlanetRecord64(rec, out = new Float64Array(64)) {
+  const dst = (out && out.length >= 64) ? out : new Float64Array(64);
+  for (let i = 0; i < 64; i++) {
+    const v = rec ? rec[PLANET_RECORD_64_KEYS[i]] : 0;
+    dst[i] = Number.isFinite(v) ? v : 0;
+  }
+  return dst;
+}
+
+/**
+ * Unpacks an exact Float64Array(64) back into a DehydratedPlanetRecord (preserving baseRec extra Phase B fields).
+ */
+export function unpackPlanetRecord64(arr, baseRec = null) {
+  const rec = baseRec ? { ...baseRec } : {};
+  if (!arr || arr.length < 64) return rec;
+  for (let i = 0; i < 64; i++) {
+    const v = arr[i];
+    rec[PLANET_RECORD_64_KEYS[i]] = Number.isFinite(v) ? v : 0;
+  }
+  return rec;
+}
+
 /**
  * Creates a canonical ~57-scalar DehydratedPlanetRecord with fixed key order
  * so JSON.stringify(dehydrate(hydrate(r))) === JSON.stringify(r) is bit-exact.
@@ -103,7 +188,24 @@ export function createDefaultPlanetRecord(body, engine) {
     heartbeatLogCount: 0,
     outcomeChecksum: 0,
     lastSeenTick: engine?.space?.tickSeq ?? 0,
-    standingOrder: 0
+    standingOrder: 0,
+    // M2.5 Space Scalars (16 — slots 48..63, R57)
+    avatarBody: engine?.space?.avatar?.bodyId ?? 0,
+    avatarPhase: engine?.space?.avatar?.phase ?? 0,
+    lagSeconds: isHome ? 0 : 1,
+    beamSrc: -1,
+    beamPower: 0,
+    beamEmitT: -1,
+    beamFocus: 1.0,
+    orbitalAspect: 0,
+    aspectCharge: 0,
+    physFlux: 0,
+    physCond: 0.05,
+    ringArc: 0,
+    ringClosedT: -1,
+    cradleState: 0,
+    convMean: 0,
+    chk: 0
   };
 }
 
@@ -190,6 +292,35 @@ export function dehydratePlanet(engine, planetId) {
         playerInfectedTimerSum += infT[i];
       }
     }
+  }
+
+  // P7: Fold any remaining staged hydration or M2.5 overflow probes back in so delta === 0
+  if (sp && sp.stagedHydration && sp.stagedHydration.planetId === pid) {
+    const sh = sp.stagedHydration;
+    let foldedInfected = 0;
+    if (sh.active) {
+      playerProbes += Math.max(0, sh.remainingProbes | 0);
+      playerSoldiers += Math.max(0, sh.remainingSoldiers | 0);
+      playerDirectors += Math.max(0, sh.remainingDirectors | 0);
+      foldedInfected += Math.max(0, sh.remainingInfected | 0);
+    }
+    playerProbes += Math.max(0, sh.overflowProbes | 0);
+    playerSoldiers += Math.max(0, sh.overflowSoldiers | 0);
+    playerDirectors += Math.max(0, sh.overflowDirectors | 0);
+    foldedInfected += Math.max(0, sh.overflowInfected | 0);
+    if (foldedInfected > 0) {
+      playerInfectedCount += foldedInfected;
+      playerInfectedTimerSum += foldedInfected * Math.max(0, Number.isFinite(sh.infectTimerMean) ? sh.infectTimerMean : 0);
+    }
+    sh.active = false;
+    sh.remainingProbes = 0;
+    sh.remainingSoldiers = 0;
+    sh.remainingDirectors = 0;
+    sh.remainingInfected = 0;
+    sh.overflowProbes = 0;
+    sh.overflowSoldiers = 0;
+    sh.overflowDirectors = 0;
+    sh.overflowInfected = 0;
   }
 
   const playerInfectedTimerMean = playerInfectedCount > 0
@@ -308,8 +439,26 @@ export function dehydratePlanet(engine, planetId) {
     heartbeatLogCount: meta ? (meta.heartbeatLogCount || 0) : 0,
     outcomeChecksum: meta ? (meta.outcomeChecksum || 0) : 0,
     lastSeenTick: meta ? (meta.lastSeenTick || 0) : (sp ? sp.tickSeq : 0),
-    standingOrder: meta ? (meta.standingOrder || 0) : 0
+    standingOrder: meta ? (meta.standingOrder || 0) : 0,
+    // M2.5 Space Scalars (16 — slots 48..63, R57; strictly finite)
+    avatarBody: meta && Number.isFinite(meta.avatarBody) ? (meta.avatarBody | 0) : (sp?.avatar?.bodyId ?? 0),
+    avatarPhase: meta && Number.isFinite(meta.avatarPhase) ? (meta.avatarPhase | 0) : (sp?.avatar?.phase ?? 0),
+    lagSeconds: meta && Number.isFinite(meta.lagSeconds) ? meta.lagSeconds : 0,
+    beamSrc: meta && Number.isFinite(meta.beamSrc) ? (meta.beamSrc | 0) : -1,
+    beamPower: meta && Number.isFinite(meta.beamPower) ? meta.beamPower : 0,
+    beamEmitT: meta && Number.isFinite(meta.beamEmitT) ? meta.beamEmitT : -1,
+    beamFocus: meta && Number.isFinite(meta.beamFocus) ? meta.beamFocus : 1.0,
+    orbitalAspect: meta && Number.isFinite(meta.orbitalAspect) ? (meta.orbitalAspect | 0) : 0,
+    aspectCharge: meta && Number.isFinite(meta.aspectCharge) ? meta.aspectCharge : 0,
+    physFlux: meta && Number.isFinite(meta.physFlux) ? meta.physFlux : 0,
+    physCond: meta && Number.isFinite(meta.physCond) ? meta.physCond : 0.05,
+    ringArc: meta && Number.isFinite(meta.ringArc) ? meta.ringArc : 0,
+    ringClosedT: meta && Number.isFinite(meta.ringClosedT) ? meta.ringClosedT : -1,
+    cradleState: meta && Number.isFinite(meta.cradleState) ? (meta.cradleState | 0) : 0,
+    convMean: meta && Number.isFinite(meta.convMean) ? meta.convMean : 0,
+    chk: 0
   };
+  rec.chk = computePlanetRecordChecksum(rec);
 
   if (sp && sp.planets) {
     sp.planets[pid] = rec;
@@ -423,15 +572,33 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
   }
 
   // Spawn exact player probes (soldiers, directors, collectors) and restore E28 infection timers
-  const totalP = Math.max(0, Math.min(1400, rec.playerProbes | 0));
-  const numSoldiers = Math.min(totalP, Math.max(0, rec.playerSoldiers | 0));
-  const numDirectors = Math.min(totalP - numSoldiers, Math.max(0, rec.playerDirectors | 0));
-  const numInfected = Math.min(totalP, Math.max(0, rec.playerInfectedCount | 0));
+  // P7 Staged Hydration: <= 8,192 probes/tick when playerProbes > 8192 (preserves <= 1400 clamp when M2.5 off)
+  const allowLargePool = Boolean(engine.m25?.enabled) || (engine.maxProbes > 1400);
+  const swarmCap = engine.m25?.swarm64k?.maxProbes || engine.m25?.swarm64k?.cap || engine.config?.maxProbes || 65535;
+  const maxAllowedP = allowLargePool ? Math.max(1400, Math.min(524288, Math.max(engine.maxProbes || 1400, swarmCap))) : 1400;
+  const totalP = Math.floor(safeNum(rec.playerProbes, 0, maxAllowedP, 0));
+  const numSoldiers = Math.floor(safeNum(rec.playerSoldiers, 0, totalP, 0));
+  const numDirectors = Math.floor(safeNum(rec.playerDirectors, 0, totalP - numSoldiers, 0));
+  const numInfected = Math.floor(safeNum(rec.playerInfectedCount, 0, totalP, 0));
   const infTVal = safeNum(rec.playerInfectedTimerMean, 0, 600, 0);
 
-  for (let k = 0; k < totalP; k++) {
+  const batchLimit = (sp && sp.stagedHydration && sp.stagedHydration.batchLimit > 0)
+    ? sp.stagedHydration.batchLimit
+    : 8192;
+  const immediateP = Math.min(totalP, batchLimit);
+  let spawnedSoldiers = 0;
+  let spawnedDirectors = 0;
+  let spawnedInfected = 0;
+  let overflowP = 0;
+  let overflowS = 0;
+  let overflowD = 0;
+  let overflowInf = 0;
+
+  for (let k = 0; k < immediateP; k++) {
     const catIdx = k < numSoldiers ? CAT_SOLDIER
       : (k < numSoldiers + numDirectors ? CAT_DIRECTOR : CAT_COLLECTOR);
+    if (catIdx === CAT_SOLDIER) spawnedSoldiers++;
+    else if (catIdx === CAT_DIRECTOR) spawnedDirectors++;
     const angle = (k * 2.3999632) % (Math.PI * 2);
     const rad = 0.006 + (k % 12) * 0.002;
     const slot = engine.spawnProbe(
@@ -443,9 +610,44 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
       OUT_NORMAL,
       -1
     );
-    if (slot >= 0 && sw && k < numInfected && infTVal > 0) {
-      sw.infectTimer[slot] = infTVal;
-      sw.infectCount++;
+    if (slot >= 0) {
+      if (sw && k < numInfected && infTVal > 0) {
+        sw.infectTimer[slot] = infTVal;
+        sw.infectCount++;
+        spawnedInfected++;
+      }
+    } else if (allowLargePool) {
+      overflowP++;
+      if (catIdx === CAT_SOLDIER) overflowS++;
+      else if (catIdx === CAT_DIRECTOR) overflowD++;
+      if (k < numInfected && infTVal > 0) {
+        overflowInf++;
+        spawnedInfected++;
+      }
+    }
+  }
+
+  if (sp && sp.stagedHydration) {
+    const remP = totalP - immediateP;
+    sp.stagedHydration.planetId = pid;
+    sp.stagedHydration.overflowProbes = overflowP;
+    sp.stagedHydration.overflowSoldiers = overflowS;
+    sp.stagedHydration.overflowDirectors = overflowD;
+    sp.stagedHydration.overflowInfected = overflowInf;
+    sp.stagedHydration.infectTimerMean = infTVal;
+    sp.stagedHydration.spawnedSoFar = immediateP;
+    if (remP > 0) {
+      sp.stagedHydration.active = true;
+      sp.stagedHydration.remainingProbes = remP;
+      sp.stagedHydration.remainingSoldiers = Math.max(0, numSoldiers - spawnedSoldiers);
+      sp.stagedHydration.remainingDirectors = Math.max(0, numDirectors - spawnedDirectors);
+      sp.stagedHydration.remainingInfected = Math.max(0, numInfected - spawnedInfected);
+    } else {
+      sp.stagedHydration.active = false;
+      sp.stagedHydration.remainingProbes = 0;
+      sp.stagedHydration.remainingSoldiers = 0;
+      sp.stagedHydration.remainingDirectors = 0;
+      sp.stagedHydration.remainingInfected = 0;
     }
   }
 
@@ -611,9 +813,40 @@ export function stepCompressedHeartbeat(rec, dt, globalCtx) {
     resolvePlanetAssault(rec, tickSeq);
   }
 
+  // 6. R57 M2.5 Closed-Form Updates (Physarum conductance, Lagged Focal Beam, Orbital Aspect charge)
+  const qFlux = Math.abs(rec.physFlux || 0);
+  if (qFlux > 0 || (rec.physCond !== undefined && rec.physCond > 0.05)) {
+    const g = evalPhysarumG(qFlux);
+    const curD = Number.isFinite(rec.physCond) ? rec.physCond : 0.05;
+    rec.physCond = clamp(curD + (g - 0.05 * curD) * dt, 0.05, 1.0);
+  }
+  const simTime = ctx.simTime ?? (tickSeq * 0.1);
+  if ((rec.beamSrc | 0) >= 0 && (rec.beamPower || 0) > 0) {
+    const arriveT = (rec.beamEmitT || 0) + Math.max(0, rec.lagSeconds || 0);
+    if (simTime >= arriveT) {
+      const distFactor = 1.0 + Math.max(0, rec.lagSeconds || 0) * 0.05;
+      const delivered = (rec.beamPower * Math.max(0.1, rec.beamFocus || 1.0)) / (distFactor * distFactor);
+      if (rec.rivalAliveCount > 0 && rec.rivalTotalProbes > 0) {
+        const eroded = Math.min(rec.rivalTotalProbes, Math.max(1, Math.round(delivered * 0.05 * dt)));
+        rec.rivalTotalProbes = Math.max(0, rec.rivalTotalProbes - eroded);
+      } else {
+        rec.energy = Math.min(rec.energyCap || 100, (rec.energy || 0) + delivered * 0.1 * dt);
+      }
+    }
+  }
+  if ((rec.orbitalAspect | 0) > 0) {
+    let chg = (rec.aspectCharge || 0) + dt;
+    if (chg >= 120) {
+      chg -= 120;
+      rec.energy = Math.min(rec.energyCap || 100, (rec.energy || 0) + 15);
+    }
+    rec.aspectCharge = chg;
+  }
+
   rec.rngCursor = _s >>> 0;
   rec.lastTick = tickSeq;
   rec.lastHeartbeatTick = tickSeq;
+  rec.chk = computePlanetRecordChecksum(rec);
   return rec;
 }
 
@@ -738,6 +971,57 @@ export const spaceHeartbeatMethods = {
     const slot = tickSeq % mod;
     const focusedId = sp.focusedPlanetId | 0;
 
+    // P7: Drain staged hydration batch (<= 8,192 probes/tick) on focused planet
+    if (sp.stagedHydration && sp.stagedHydration.active && sp.stagedHydration.planetId === focusedId) {
+      const sh = sp.stagedHydration;
+      const batch = Math.min(sh.remainingProbes, sh.batchLimit || 8192);
+      const coreX = this.bivouacs[0] ? this.bivouacs[0].x : -0.32;
+      const coreY = this.bivouacs[0] ? this.bivouacs[0].y : 0.08;
+      const sw = this.m2 ? this.m2.swarm : null;
+      for (let k = 0; k < batch; k++) {
+        let catIdx = CAT_COLLECTOR;
+        if (sh.remainingSoldiers > 0) {
+          catIdx = CAT_SOLDIER;
+          sh.remainingSoldiers--;
+        } else if (sh.remainingDirectors > 0) {
+          catIdx = CAT_DIRECTOR;
+          sh.remainingDirectors--;
+        }
+        const idx = sh.spawnedSoFar + k;
+        const angle = (idx * 2.3999632) % (Math.PI * 2);
+        const rad = 0.006 + (idx % 12) * 0.002;
+        const pSlot = this.spawnProbe(
+          coreX + Math.cos(angle) * rad,
+          coreY + Math.sin(angle) * rad,
+          catIdx,
+          1,
+          0,
+          OUT_NORMAL,
+          -1
+        );
+        if (pSlot >= 0) {
+          if (sw && sh.remainingInfected > 0 && sh.infectTimerMean > 0) {
+            sw.infectTimer[pSlot] = sh.infectTimerMean;
+            sw.infectCount++;
+            sh.remainingInfected--;
+          }
+        } else {
+          sh.overflowProbes = (sh.overflowProbes || 0) + 1;
+          if (catIdx === CAT_SOLDIER) sh.overflowSoldiers = (sh.overflowSoldiers || 0) + 1;
+          else if (catIdx === CAT_DIRECTOR) sh.overflowDirectors = (sh.overflowDirectors || 0) + 1;
+          if (sh.remainingInfected > 0 && sh.infectTimerMean > 0) {
+            sh.overflowInfected = (sh.overflowInfected || 0) + 1;
+            sh.remainingInfected--;
+          }
+        }
+      }
+      sh.remainingProbes = Math.max(0, sh.remainingProbes - batch);
+      sh.spawnedSoFar += batch;
+      if (sh.remainingProbes <= 0) {
+        sh.active = false;
+      }
+    }
+
     // Exact-tick E21 assault resolution for focused hydrated planet
     const activeMeta = sp.activeMeta ? sp.activeMeta[focusedId] : null;
     if (activeMeta && activeMeta.assaultActive === 1 && tickSeq >= activeMeta.assaultResolveTick) {
@@ -750,6 +1034,7 @@ export const spaceHeartbeatMethods = {
     }
 
     _hbCtxScratch.tickSeq = tickSeq;
+    _hbCtxScratch.simTime = this.totalTime || 0;
     _hbCtxScratch.haulMult = this.mods?.haulMult ?? 1.0;
     _hbCtxScratch.repMult = this.mods?.repMult ?? 1.0;
     _hbCtxScratch.spaceOrbitMult = sp.mods?.spaceOrbitMult ?? 1.0;
@@ -788,6 +1073,9 @@ export const spaceHeartbeatMethods = {
     if (processed > 0) {
       sp.heartbeatStats.lastMs = nowMs() - t0;
       sp.heartbeatStats.ticksProcessed += processed;
+    }
+    if (typeof this.syncSystemRecords === 'function') {
+      this.syncSystemRecords();
     }
   },
 
