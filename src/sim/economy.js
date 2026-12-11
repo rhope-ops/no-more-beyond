@@ -1116,52 +1116,68 @@ export const economyMethods = {
         if (sw) sw.cargoCorrupt[i] = 0;
         const wTier = Math.max(1, Math.min(5, (meta >> 3) || 1));
         const wCat = meta & 7;
-        const repCost = this._getRepCost(wTier, wCat, wCat === CAT_DIRECTOR);
-        this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0);
-        if (corrupt > 0 && homeCache && homeCache.isQuarantine) {
-          // R26 Path A: Quarantine Smelter — 0.5x safe refine, queue cap 64, 0 Chaos, 0 infection
-          const qCap = GAME.swarm.quarantineQueueCap;
-          if ((homeCache.qQueue || 0) < qCap) {
+        const qCap = GAME.swarm.quarantineQueueCap;
+        const canQuarantine = corrupt > 0 && homeCache && homeCache.isQuarantine && (homeCache.qQueue || 0) < qCap;
+        if (corrupt > 0 && !canQuarantine && (!sw || !sw.allowRawCorruptOverride)) {
+          // R26 / E27: Never silently fall back to raw smelting when override is off; drop corrupted wreck cleanly
+          if (this.wrecks.length < 40) {
+            this.wrecks.push({
+              id: this.wreckSeq++,
+              x: this.px[i],
+              y: this.py[i],
+              alloy: Math.max(4, this.cargo[i]),
+              tier: wTier,
+              cat: wCat,
+              corrupt,
+              ttl: GAME.swarm.wreckDecaySec
+            });
+          }
+          this.cargoType[i] = 0;
+        } else {
+          const repCost = this._getRepCost(wTier, wCat, wCat === CAT_DIRECTOR);
+          this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0);
+          if (canQuarantine) {
+            // R26 Path A: Quarantine Smelter — 0.5x safe refine, queue cap 64, 0 Chaos, 0 infection
             homeCache.qQueue = (homeCache.qQueue || 0) + 1;
             this.logEvent(`CORRUPTED SALVAGE QUARANTINED (${homeCache.qQueue}/${qCap})`);
-          }
-        } else if (this.mods.wreckSpawnsSoldier) {
-          // R30: Husk Reclamation consumes wreck alloy value; every 6 wrecks births 1 MK-I Soldier
-          const needWrecks = GAME.antiSnowball?.huskReclaimWrecksPerSoldier ?? 6;
-          this.m2.huskReclaimCount = (this.m2.huskReclaimCount || 0) + 1;
-          if (this.m2.huskReclaimCount >= needWrecks) {
-            this.m2.huskReclaimCount = 0;
-            const sIdx = this.spawnProbe(homeX + 0.004, homeY + 0.002, CAT_SOLDIER, 1, 0, OUT_NORMAL);
-            if (sIdx >= 0) this._pickNeedTarget(sIdx, 0, CAT_SOLDIER, homeX, homeY);
-            this.logEvent('HUSK RECLAMATION · 6 WRECKS CONSUMED -> MK-I SOLDIER BIRTHED');
-          }
-        } else {
-          // R30: Salvage anti-loop clamp (25% base * (1 + bonuses), hard-clamped <= 60% per resource tier)
-          const baseFrac = GAME.antiSnowball?.salvageBaseFraction ?? 0.25;
-          const hardClamp = GAME.antiSnowball?.salvageHardClamp ?? 0.60;
-          const rawCorruptMult = corrupt > 0 ? (1 + GAME.swarm.corruptRawAlloyBonus) : 1.0;
-          const bonusMult = Math.max(0, 1 + ((dir.salvageMult || 1) - 1) + (this.mods.salvageBonus || 0) + (sp.nomadic ? 0.25 : 0)) * rawCorruptMult;
-          const keys = ['common', 'uncommon', 'rare', 'exotic', 'nevenite'];
-          for (let rk = 0; rk < keys.length; rk++) {
-            const k = keys[rk];
-            const c = repCost[k] || 0;
-            if (c <= 0) continue;
-            const gain = Math.min(c * hardClamp, c * baseFrac * bonusMult);
-            this.resources[k] = (this.resources[k] || 0) + gain;
-            this.discoveredResources[k] = true;
-          }
-          if (corrupt > 0 && sw) {
-            // R26 Path B (E16): Raw corrupted haul spikes bounded Chaos (<= +0.35) + 30s infection odds window
-            const cFrac = corrupt / 255;
-            sw.chaosSpike = Math.min(GAME.swarm.corruptChaosCap, sw.chaosSpike + cFrac * 0.08);
-            sw.infectWindowT = GAME.swarm.corruptInfectWindowSec;
-            sw.infectOdds = Math.min(0.25, sw.infectOdds + cFrac * GAME.swarm.corruptInfectBaseRate);
-            this.logEvent(`RAW CORRUPTED SALVAGE (+25% ALLOYS · CHAOS +${(sw.chaosSpike * 100).toFixed(0)}%)`);
+          } else if (this.mods.wreckSpawnsSoldier) {
+            // R30: Husk Reclamation consumes wreck alloy value; every 6 wrecks births 1 MK-I Soldier
+            const needWrecks = GAME.antiSnowball?.huskReclaimWrecksPerSoldier ?? 6;
+            this.m2.huskReclaimCount = (this.m2.huskReclaimCount || 0) + 1;
+            if (this.m2.huskReclaimCount >= needWrecks) {
+              this.m2.huskReclaimCount = 0;
+              const sIdx = this.spawnProbe(homeX + 0.004, homeY + 0.002, CAT_SOLDIER, 1, 0, OUT_NORMAL);
+              if (sIdx >= 0) this._pickNeedTarget(sIdx, 0, CAT_SOLDIER, homeX, homeY);
+              this.logEvent('HUSK RECLAMATION · 6 WRECKS CONSUMED -> MK-I SOLDIER BIRTHED');
+            }
           } else {
-            this.logEvent(`ENEMY WRECK RECYCLED (MK-${wTier} · CLAMPED <=60%)`);
+            // R30: Salvage anti-loop clamp (25% base * (1 + bonuses), hard-clamped <= 60% per resource tier)
+            const baseFrac = GAME.antiSnowball?.salvageBaseFraction ?? 0.25;
+            const hardClamp = GAME.antiSnowball?.salvageHardClamp ?? 0.60;
+            const rawCorruptMult = corrupt > 0 ? (1 + GAME.swarm.corruptRawAlloyBonus) : 1.0;
+            const bonusMult = Math.max(0, 1 + ((dir.salvageMult || 1) - 1) + (this.mods.salvageBonus || 0) + (sp.nomadic ? 0.25 : 0)) * rawCorruptMult;
+            const keys = ['common', 'uncommon', 'rare', 'exotic', 'nevenite'];
+            for (let rk = 0; rk < keys.length; rk++) {
+              const k = keys[rk];
+              const c = repCost[k] || 0;
+              if (c <= 0) continue;
+              const gain = Math.min(c * hardClamp, c * baseFrac * bonusMult);
+              this.resources[k] = (this.resources[k] || 0) + gain;
+              this.discoveredResources[k] = true;
+            }
+            if (corrupt > 0 && sw) {
+              // R26 Path B (E16): Raw corrupted haul spikes bounded Chaos (<= +0.35) + 30s infection odds window
+              const cFrac = corrupt / 255;
+              sw.chaosSpike = Math.min(GAME.swarm.corruptChaosCap, sw.chaosSpike + cFrac * 0.08);
+              sw.infectWindowT = GAME.swarm.corruptInfectWindowSec;
+              sw.infectOdds = Math.min(0.25, sw.infectOdds + cFrac * GAME.swarm.corruptInfectBaseRate);
+              this.logEvent(`RAW CORRUPTED SALVAGE (+25% ALLOYS · CHAOS +${(sw.chaosSpike * 100).toFixed(0)}%)`);
+            } else {
+              this.logEvent(`ENEMY WRECK RECYCLED (MK-${wTier} · CLAMPED <=60%)`);
+            }
           }
+          this._emitAudio('salvage', homeX, homeY, 0.85, 0, 0.20);
         }
-        this._emitAudio('salvage', homeX, homeY, 0.85, 0, 0.20);
       } else if (this.cargoType[i] === CARGO_ENERGY) {
         const eMult = dir.id === 'consolidation' ? 1.30 : 1.0;
         const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult;

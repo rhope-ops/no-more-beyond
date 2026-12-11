@@ -41,11 +41,11 @@ const GOLDEN_SEEDS = [20261209, 424242, 991133];
 const GOLDEN_TICKS = 3000;
 const SNAPSHOT_TICKS = new Set([1000, 2000, 3000]);
 
-// Re-baselined Wave A6 Golden Hashes (Phase A constant freeze: Route 1/2 equal-parity accounting, W7+ orbital Soldiers, W10 RG-10 hot-loop tuning, 400-run A19 parity calibration)
+// Re-baselined Wave A5/A7 Golden Hashes (Phase A R25 sinkCdCount/baseHeatCount & R26 no-silent-fallback fixes)
 const FROZEN_GOLDEN_HASHES = Object.freeze({
-  20261209: '0a708f0428c5c72463589823f4c336d34a6389548d0291d2d40b1ef6a1f51894',
+  20261209: '17a4facc314e73d2afb6649cb6301a0c598e1a1f1502692cde9b9ca92ef542f8',
   424242: 'f250423549031d6049019d40c2b7ea37400ff7cc36dd7f6e2845fb2b34882c1e',
-  991133: '15c0b4563f3b6a2a36d0c67204223365e9e5f6cea4e24f33465342dedd933859'
+  991133: '3cf86d27f64ab52b198b8212c1ada09c8574169215746ec9f58767544bbc68d7'
 });
 
 function createBinaryHasher() {

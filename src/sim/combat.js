@@ -191,9 +191,11 @@ export const combatMethods = {
                 if (sw.shutdownCount > 0 && sw.targetShutdownT[j] > 0) foeDmg = 0;
                 // Combat exertion raises base heat on elites/Aberrations for Thermal Sink Ball triggers
                 if (fac === 255 || tier >= 4 || cat === CAT_DIRECTOR) {
+                  if (sw.targetBaseHeat[i] <= 0) sw.baseHeatCount++;
                   sw.targetBaseHeat[i] = Math.min(1.0, sw.targetBaseHeat[i] + 0.18 * dt);
                 }
                 if (fJ === 255 || this.tier[j] >= 4 || this.cat[j] === CAT_DIRECTOR) {
+                  if (sw.targetBaseHeat[j] <= 0) sw.baseHeatCount++;
                   sw.targetBaseHeat[j] = Math.min(1.0, sw.targetBaseHeat[j] + 0.18 * dt);
                 }
                 // R25: AoE / elite retaliation deals 2x damage to probes tightly balled in a Thermal Sink Ball

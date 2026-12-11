@@ -442,6 +442,138 @@ check('A16-03 R26/E16/E27 Corrupted Salvage: bounded Chaos <=+0.35, 20s defectio
 });
 
 // ============================================================================
+// A16-04: Regression (R26 / E27) — No silent raw-smelt fallback & pickup route invalidation
+// ============================================================================
+check('A16-04 Regression R26/E27: no silent fallback at Core/full Quarantine when override=false & pickup clears stale route', () => {
+  const e = makeAccumEngine(20261209);
+  const sw = e.m2.swarm;
+  const core = e.bivouacs[0];
+
+  // 1. Exact Probe 2 scenario: Quarantine Smelter full (qQueue=64), override=false, probe arrives at Core with cached home
+  e.caches.push({ x: core.x + 0.08, y: core.y, stored: 0, cap: 120, faction: 0, isQuarantine: true, qQueue: 64, qProgress: 0 });
+  e.setAllowRawCorruptOverride(false);
+  e.wrecks = [];
+  const pi = e.spawnProbe(core.x + 0.001, core.y + 0.001, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+  e.cargo[pi] = 10;
+  e.cargoType[pi] = CARGO_SALVAGE;
+  sw.cargoCorrupt[pi] = 220;
+  e.action[pi] = 3;
+  e._homeCacheX[pi] = core.x;
+  e._homeCacheY[pi] = core.y;
+  e._homeCacheId[pi] = -1;
+  e._goalX[pi] = core.x;
+  e._goalY[pi] = core.y;
+  e._goalR[pi] = 0.0075;
+  e._goalF[pi] = 9;
+  e.step(0.1);
+
+  assert.equal(sw.chaosSpike, 0, `Core dropoff with override=false must NOT spike Chaos (got ${sw.chaosSpike})`);
+  assert.equal(sw.infectWindowT, 0, `Core dropoff with override=false must NOT open infection window (got ${sw.infectWindowT})`);
+  assert.equal(sw.infectOdds, 0, `Core dropoff with override=false must NOT raise infectOdds (got ${sw.infectOdds})`);
+  assert.equal(e.caches[0].qQueue, 64, 'Full Quarantine Smelter queue must remain capped at 64');
+  assert.ok(e.wrecks.some(w => w.corrupt === 220 && w.alloy >= 10), 'Rejected corrupted salvage must be dropped cleanly onto ground wrecks');
+
+  // 2. Arrival directly at full Quarantine Smelter (qQueue=64) with override=false also preserves wreck cleanly
+  e.wrecks = [];
+  const dir = e.getDirective();
+  const prio = GAME.doctrine.priorities[e.priorityIdx];
+  const sp = e.playerSpecies || GAME.species[0];
+  e.cargo[pi] = 12;
+  e.cargoType[pi] = CARGO_SALVAGE;
+  sw.cargoCorrupt[pi] = 210;
+  e._deliverProbeCargo(pi, 0, CAT_COLLECTOR, dir, prio, sp, null, null, null, e.caches[0].x, e.caches[0].y, e.caches[0]);
+  assert.equal(sw.chaosSpike, 0, 'Full Quarantine overflow must NOT spike Chaos');
+  assert.equal(e.caches[0].qQueue, 64, 'Full Quarantine Smelter queue must stay at 64');
+  assert.ok(e.wrecks.some(w => w.corrupt === 210 && w.alloy >= 12), 'Full Quarantine overflow must drop wreck cleanly to ground');
+
+  // 3. Picking up corrupted salvage in _tickPlayerSynergies clears stale cached Core/normal-cache route
+  e.caches[0].qQueue = 0; // open Quarantine Smelter so pickup is allowed
+  sw.cleanWreckTick = -1;
+  e.wrecks = [{ id: 1001, x: core.x + 0.02, y: core.y, alloy: 10, tier: 2, cat: CAT_SOLDIER, corrupt: 190, ttl: 20 }];
+  const p2 = e.spawnProbe(core.x + 0.02, core.y, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+  e.cargo[p2] = 0;
+  e._goalF[p2] = 9;
+  e._homeCacheX[p2] = core.x;
+  e._homeCacheId[p2] = -1;
+  e._tickPlayerSynergies(p2, CAT_COLLECTOR, 0, 0, false);
+  assert.equal(sw.cargoCorrupt[p2], 190, 'Probe must pick up corrupted wreck when Quarantine Smelter has capacity');
+  assert.equal(e._goalF[p2], 0, 'Corrupted wreck pickup must clear stale _goalF');
+  assert.equal(e._homeCacheX[p2], 0, 'Corrupted wreck pickup must clear stale _homeCacheX');
+  assert.equal(e._homeCacheId[p2], -1, 'Corrupted wreck pickup must clear stale _homeCacheId');
+
+  return 'coreChaos=0, overflowPreserved=true, pickupRouteCleared=true';
+});
+
+// ============================================================================
+// A16-05: Regression (R25) — Thermal Sink Ball targetSinkCd ticks to 0 after shutdown & TTL dissolve
+// ============================================================================
+check('A16-05 Regression R25: Tier-4 Director targetSinkCd ticks smoothly to 0 after shutdown and TTL dissolve', () => {
+  // 1. Exact Probe 6 scenario: shutdown expires (shutdownCount -> 0), targetSinkCd must still tick down to 0
+  const e = makeAccumEngine(20261209);
+  const sw = e.m2.swarm;
+  const core = e.bivouacs[0];
+  const dirIdx = e.spawnProbe(core.x + 0.03, core.y, 5, 4, 1, OUT_NORMAL);
+  e.hp[dirIdx] = 9999;
+  for (let k = 0; k < 20; k++) {
+    const pi = e.spawnProbe(core.x + 0.03, core.y, CAT_SOLDIER, 2, 0, OUT_NORMAL);
+    if (pi >= 0) e.hp[pi] = 999;
+  }
+  e.step(0.1);
+  if (sw.targetBaseHeat[dirIdx] <= 0) sw.baseHeatCount++;
+  sw.targetBaseHeat[dirIdx] = 0.85;
+  const s1 = e.tryTriggerThermalSinkBall(dirIdx);
+  assert.ok(s1 >= 0, `First Thermal Sink Ball on Tier-4 Director must trigger (got ${s1})`);
+  for (let t = 0; t < 30; t++) e.step(0.1);   // triggers 6s shutdown + 20s cooldown
+  assert.ok(sw.targetSinkCd[dirIdx] > 0, 'Director must have active targetSinkCd after shutdown trigger');
+
+  // Step until shutdown expires (<= 7s) while cooldown is still active (> 10s), then until cooldown hits 0 (<= 21s)
+  let sawPostShutdownActiveCd = false;
+  let cdClearedTick = -1;
+  for (let t = 0; t < 220; t++) {
+    e.step(0.1);
+    if (sw.targetShutdownT[dirIdx] === 0 && sw.targetSinkCd[dirIdx] > 10.0) {
+      sawPostShutdownActiveCd = true;
+    }
+    if (sw.targetShutdownT[dirIdx] === 0 && sw.targetSinkCd[dirIdx] === 0) {
+      cdClearedTick = t + 1;
+      break;
+    }
+  }
+  assert.equal(sawPostShutdownActiveCd, true, 'Must observe post-shutdown window where shutdownCount=0 while targetSinkCd>0');
+  assert.ok(cdClearedTick > 0 && cdClearedTick <= 210, `targetSinkCd must tick smoothly to 0 within 21s (clearedTick=${cdClearedTick}, cd=${sw.targetSinkCd[dirIdx]})`);
+  assert.equal(sw.targetShutdownT[dirIdx], 0, `Shutdown must remain expired (got ${sw.targetShutdownT[dirIdx]})`);
+  assert.equal(sw.targetSinkCd[dirIdx], 0, `targetSinkCd must reach 0 (got ${sw.targetSinkCd[dirIdx]})`);
+
+  // Verify Director can be sink-balled again once cooldown reaches 0
+  if (sw.targetBaseHeat[dirIdx] <= 0) sw.baseHeatCount++;
+  sw.targetBaseHeat[dirIdx] = 0.85;
+  for (let k = 0; k < 16; k++) {
+    const pi = e.spawnProbe(e.px[dirIdx], e.py[dirIdx], CAT_SOLDIER, 2, 0, OUT_NORMAL);
+    if (pi >= 0) e.hp[pi] = 999;
+  }
+  syncGrid(e);
+  const s2 = e.tryTriggerThermalSinkBall(dirIdx);
+  assert.ok(s2 >= 0, `Director must be sink-ballable again after 20s cooldown expires (got ${s2})`);
+
+  // 2. TTL dissolve scenario (shutdownCount stays 0 throughout): targetSinkCd must still tick down to 0
+  sw.sinkTtl[s2] = 0.05;
+  sw.sinkHeat[s2] = 0.1; // ensure TTL dissolves before heat reaches 1.0
+  e.step(0.1);
+  assert.equal(sw.sinkActive[s2], 0, 'Sink ball must dissolve on TTL expiry');
+  assert.equal(sw.shutdownCount, 0, 'TTL dissolve must not increment shutdownCount');
+  assert.ok(sw.targetSinkCd[dirIdx] > 19.0 && sw.sinkCdCount > 0, `TTL dissolve must set 20s cooldown and sinkCdCount > 0 (cd=${sw.targetSinkCd[dirIdx]}, cnt=${sw.sinkCdCount})`);
+  let ttlCdClearedTick = -1;
+  for (let t = 0; t < 220; t++) {
+    e.step(0.1);
+    if (sw.targetSinkCd[dirIdx] === 0) { ttlCdClearedTick = t + 1; break; }
+  }
+  assert.ok(ttlCdClearedTick > 0 && ttlCdClearedTick <= 210, `targetSinkCd must tick to 0 within 21s after TTL dissolve (clearedTick=${ttlCdClearedTick}, cd=${sw.targetSinkCd[dirIdx]})`);
+  assert.equal(sw.targetSinkCd[dirIdx], 0, `targetSinkCd must be 0 after TTL dissolve cooldown (got ${sw.targetSinkCd[dirIdx]})`);
+
+  return `postShutdownCd=0@${(cdClearedTick * 0.1).toFixed(1)}s, reSinkTriggered=true, postTtlCd=0@${(ttlCdClearedTick * 0.1).toFixed(1)}s`;
+});
+
+// ============================================================================
 // A15/A16 Save v:2 Persistence, Determinism, V8 Fast Properties & <= 0.15 ms/step Perf Budget
 // ============================================================================
 check('A15/A16 Save v:2 round-trip/clamping, determinism, V8 key cap <= 268 & swarm overhead <= 0.15 ms/step', () => {

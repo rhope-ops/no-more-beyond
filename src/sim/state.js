@@ -552,10 +552,17 @@ export function initEngineState(seed = 20261209, config = {}) {
         smelterTimer: 0,
         infectCount: 0,
         shutdownCount: 0,
+        sinkCdCount: 0,
+        baseHeatCount: 0,
         activeMillSlots: 0,
         activeSinkSlots: 0,
         cleanWreckTick: -1,
         hasCleanWreck: false,
+        _canPickCorrupt: false,
+        _wMinX: 9,
+        _wMaxX: -9,
+        _wMinY: 9,
+        _wMaxY: -9,
         rng: createRng(((seed >>> 0) ^ 0x51A2C3D4) >>> 0)
       }
     };
@@ -1021,10 +1028,17 @@ export const stateMethods = {
     sw.smelterTimer = 0;
     sw.infectCount = 0;
     sw.shutdownCount = 0;
+    sw.sinkCdCount = 0;
+    sw.baseHeatCount = 0;
     sw.activeMillSlots = 0;
     sw.activeSinkSlots = 0;
     sw.cleanWreckTick = -1;
     sw.hasCleanWreck = false;
+    sw._canPickCorrupt = false;
+    sw._wMinX = 9;
+    sw._wMaxX = -9;
+    sw._wMinY = 9;
+    sw._wMaxY = -9;
     sw.rng = createRng((((this.seed >>> 0) ^ 0x51A2C3D4) >>> 0));
 
     this._generateWorld();

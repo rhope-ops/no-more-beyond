@@ -234,7 +234,7 @@ class M2VisualHarness:
     def capture(self, page: Page, name: str) -> dict[str, Any]:
         """Capture PNG screenshot and compute basic visual non-blank metrics."""
         path = self.out_dir / name
-        page.screenshot(path=str(path))
+        page.screenshot(path=str(path), timeout=45000)
         raw = path.read_bytes()
         info: dict[str, Any] = {
             "path": str(path),
@@ -618,7 +618,7 @@ def run_m2v_06_w8_w10_arteries_and_draws(page: Page, harness: M2VisualHarness) -
           }
           const swRend = e.m2 && e.m2.swarm;
           return {
-            probes: e.count || 0,
+            probes: e.activeCount || 0,
             arteryActiveCount: swRend ? swRend.arteryActiveCount : 0,
             aeCount: swRend ? swRend.aeCount : 0,
             coreX: core ? core.x : 0,
@@ -683,7 +683,7 @@ def run_m2v_07_cpu_budget(page: Page, harness: M2VisualHarness) -> None:
           return {
             simStepMs: Number(simMs.toFixed(3)),
             rendererFrameMs: Number((r.frameMs || 0).toFixed(3)),
-            probeCount: e.count || 0,
+            probeCount: e.activeCount || 0,
             windowNum: e.windowNum,
           };
         }"""

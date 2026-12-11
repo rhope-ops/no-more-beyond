@@ -306,6 +306,8 @@ export const probesMethods = {
       if (sw.millId[idx] !== 255) this._releaseSwarmPool(idx);
       if (sw.infectTimer[idx] > 0 && sw.infectCount > 0) sw.infectCount--;
       if (sw.targetShutdownT[idx] > 0 && sw.shutdownCount > 0) sw.shutdownCount--;
+      if (sw.targetSinkCd[idx] > 0 && sw.sinkCdCount > 0) sw.sinkCdCount--;
+      if (sw.targetBaseHeat[idx] > 0 && sw.baseHeatCount > 0) sw.baseHeatCount--;
       sw.infectTimer[idx] = 0;
       sw.cargoCorrupt[idx] = 0;
       sw.routeEdge[idx] = -1;
@@ -903,7 +905,7 @@ export const probesMethods = {
           this._homeCacheX[i] = hx; this._homeCacheY[i] = hy; this._homeCacheId[i] = hCacheIdx;
           return;
         }
-        if (hasAnyQ && !sw.allowRawCorruptOverride) {
+        if (!sw.allowRawCorruptOverride) {
           // Drop corrupted salvage back onto ground so it decays cleanly (never silently route to normal smelter)
           if (this.wrecks.length < 40) {
             const meta = this.m2.cargoMeta ? this.m2.cargoMeta[i] : 0;
@@ -1183,7 +1185,14 @@ export const probesMethods = {
   _tickAberrationProbe(i, dt, cgx, cgy, localFocus) {
     const sw = this.m2 && this.m2.swarm;
     if (sw) {
-      if (sw.targetSinkCd[i] > 0) sw.targetSinkCd[i] = sw.targetSinkCd[i] > dt ? sw.targetSinkCd[i] - dt : 0;
+      if (sw.targetSinkCd[i] > 0) {
+        sw.targetSinkCd[i] = sw.targetSinkCd[i] > dt ? sw.targetSinkCd[i] - dt : 0;
+        if (sw.targetSinkCd[i] <= 0 && sw.sinkCdCount > 0) sw.sinkCdCount--;
+      }
+      if (sw.targetBaseHeat[i] > 0) {
+        sw.targetBaseHeat[i] = sw.targetBaseHeat[i] > 0.03 * dt ? sw.targetBaseHeat[i] - 0.03 * dt : 0;
+        if (sw.targetBaseHeat[i] <= 0 && sw.baseHeatCount > 0) sw.baseHeatCount--;
+      }
       if (sw.targetShutdownT[i] > 0) {
         sw.targetShutdownT[i] = sw.targetShutdownT[i] > dt ? sw.targetShutdownT[i] - dt : 0;
         if (sw.targetShutdownT[i] <= 0 && sw.shutdownCount > 0) sw.shutdownCount--;
@@ -1228,6 +1237,7 @@ export const probesMethods = {
         let counterDmg = 7 * dt;
         if (sw) {
           this._triggerShimmer(best);
+          if (sw.targetBaseHeat[i] <= 0) sw.baseHeatCount++;
           sw.targetBaseHeat[i] = Math.min(1.0, sw.targetBaseHeat[i] + 0.25 * dt);
           if (this.totalTime - sw.shimT[best] <= GAME.swarm.shimEvasionDurSec) {
             aberrDmg *= (1.0 - GAME.swarm.shimEvasionBonus);
@@ -2801,7 +2811,8 @@ export const probesMethods = {
     const swRouteEdge = sw.routeEdge;
     const swAeSpd = sw.aeSpeedMul;
     const swShimMark = sw.shimCellMark;
-    const swHasFlags = (sw.infectCount | sw.shutdownCount) !== 0;
+    const swHasInfect = sw.infectCount !== 0;
+    const swHasEliteFlags = (sw.shutdownCount | sw.sinkCdCount | sw.baseHeatCount) !== 0;
     let bivMinX = 2, bivMaxX = -2, bivMinY = 2, bivMaxY = -2;
     if (vortexActive) {
       const bvs = this.bivouacs;
@@ -2821,7 +2832,7 @@ export const probesMethods = {
       const tier = tierArr[i];
       const rv = (fac > 0 && fac < 255) ? rivals[fac - 1] : null;
 
-      if (swHasFlags && this._tickProbeSwarmFlags(i, fac, cat, tier, dt)) continue;
+      if ((swHasInfect || (swHasEliteFlags && (tier >= 4 || cat === CAT_DIRECTOR))) && this._tickProbeSwarmFlags(i, fac, cat, tier, dt)) continue;
 
       // 1. Finite lifespan & moving fog reveal
       let senescence = 0;

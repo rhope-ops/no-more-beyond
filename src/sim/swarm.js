@@ -1340,6 +1340,7 @@ export const swarmMethods = {
       }
       sw.sinkCount[s] = liveCount;
       if (liveCount === 0) {
+        if (sw.targetSinkCd[tIdx] <= 0) sw.sinkCdCount++;
         sw.targetSinkCd[tIdx] = cfg.sinkCooldownSec;
         this._dissolveSinkSlot(s);
         continue;
@@ -1349,7 +1350,9 @@ export const swarmMethods = {
       if (sw.sinkHeat[s] >= 1.0) {
         if (sw.targetShutdownT[tIdx] <= 0) sw.shutdownCount++;
         sw.targetShutdownT[tIdx] = cfg.sinkShutdownSec;
+        if (sw.targetSinkCd[tIdx] <= 0) sw.sinkCdCount++;
         sw.targetSinkCd[tIdx] = cfg.sinkCooldownSec;
+        if (sw.targetBaseHeat[tIdx] > 0 && sw.baseHeatCount > 0) sw.baseHeatCount--;
         sw.targetBaseHeat[tIdx] = 0;
         this._pushFloater(this.px[tIdx], this.py[tIdx], 'THERMAL SHUTDOWN (6s)', '#f59e0b');
         this.logEvent('Thermal Sink Ball induced 6s target shutdown', this.px[tIdx], this.py[tIdx]);
@@ -1359,6 +1362,7 @@ export const swarmMethods = {
 
       sw.sinkTtl[s] -= dt;
       if (sw.sinkTtl[s] <= 0) {
+        if (sw.targetSinkCd[tIdx] <= 0) sw.sinkCdCount++;
         sw.targetSinkCd[tIdx] = cfg.sinkCooldownSec;
         this._dissolveSinkSlot(s);
       }
@@ -1499,9 +1503,15 @@ export const swarmMethods = {
   // Out-of-line per-probe helpers (keeps _tickProbes compact for V8 TurboFan!)
   _tickProbeSwarmFlags(i, fac, cat, tier, dt) {
     const sw = this.m2.swarm;
-    if (tier >= 4 || cat === CAT_DIRECTOR) {
-      if (sw.targetSinkCd[i] > 0) sw.targetSinkCd[i] = sw.targetSinkCd[i] > dt ? sw.targetSinkCd[i] - dt : 0;
-      if (sw.targetBaseHeat[i] > 0) sw.targetBaseHeat[i] = sw.targetBaseHeat[i] > 0.03 * dt ? sw.targetBaseHeat[i] - 0.03 * dt : 0;
+    if (fac !== 255 && (tier >= 4 || cat === CAT_DIRECTOR)) {
+      if (sw.targetSinkCd[i] > 0) {
+        sw.targetSinkCd[i] = sw.targetSinkCd[i] > dt ? sw.targetSinkCd[i] - dt : 0;
+        if (sw.targetSinkCd[i] <= 0 && sw.sinkCdCount > 0) sw.sinkCdCount--;
+      }
+      if (sw.targetBaseHeat[i] > 0) {
+        sw.targetBaseHeat[i] = sw.targetBaseHeat[i] > 0.03 * dt ? sw.targetBaseHeat[i] - 0.03 * dt : 0;
+        if (sw.targetBaseHeat[i] <= 0 && sw.baseHeatCount > 0) sw.baseHeatCount--;
+      }
       if (sw.targetShutdownT[i] > 0) {
         sw.targetShutdownT[i] = sw.targetShutdownT[i] > dt ? sw.targetShutdownT[i] - dt : 0;
         if (sw.targetShutdownT[i] <= 0 && sw.shutdownCount > 0) sw.shutdownCount--;
@@ -1734,7 +1744,14 @@ export const swarmMethods = {
               if (this.m2 && this.m2.cargoMeta) {
                 this.m2.cargoMeta[i] = ((Math.max(1, Math.min(5, wr.tier || 1)) & 7) << 3) | ((wr.cat || 0) & 7);
               }
-              if (sw) sw.cargoCorrupt[i] = corruptVal;
+              if (sw) {
+                sw.cargoCorrupt[i] = corruptVal;
+                if (corruptVal > 0) {
+                  this._goalF[i] = 0;
+                  this._homeCacheX[i] = 0;
+                  this._homeCacheId[i] = -1;
+                }
+              }
               this.wrecks.splice(wIdx, 1); break;
             }
           }

@@ -853,6 +853,22 @@ export function safeLoadEngine(EngineClass, rawJson) {
           eng.spawnProbe(eng.bivouacs[0].x + 0.004, eng.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
         }
       }
+      if (eng.m2 && eng.m2.swarm) {
+        const ds = eng.m2.swarm;
+        let sCd = 0, sHeat = 0, sShut = 0, sInf = 0;
+        const hw = Math.min(eng.maxProbes, eng._highWaterSlot);
+        for (let p = 0; p < hw; p++) {
+          if (!eng.alive[p]) continue;
+          if (ds.targetSinkCd[p] > 0) sCd++;
+          if (ds.targetBaseHeat[p] > 0) sHeat++;
+          if (ds.targetShutdownT[p] > 0) sShut++;
+          if (ds.infectTimer[p] > 0) sInf++;
+        }
+        ds.sinkCdCount = sCd;
+        ds.baseHeatCount = sHeat;
+        ds.shutdownCount = sShut;
+        ds.infectCount = sInf;
+      }
 
       // Restore logicalMultiplier AFTER respawning probes so overflow never distorts it
       eng.logicalMultiplier = numClamp(data.logicalMultiplier, 1.0, 25000, 1.0);
