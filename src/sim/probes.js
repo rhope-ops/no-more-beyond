@@ -757,7 +757,9 @@ export const probesMethods = {
       this.energyIn = applyNightsideSolarTrim(this.energyIn, isNight, Boolean(this.mods.nightImmune));
     }
     const depRatio = m2.deployedAggroCount / Math.max(1, this.playerProbeCount);
-    const probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
+    let probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
+    // 5A (M2.5): the swarm pays part of the upkeep; its part = its share of the player's income x the probe upkeep
+    if (this.m25 && this.m25.enabled) probeUpkeep += probeUpkeep * this.getM25SwarmIncomeShare();
     this.energyOut = 0.62 + probeUpkeep + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
     m2.supplyFactor = Math.max(0, Math.min(1, this.energyIn / Math.max(0.01, this.energyOut)));
     this.energyNet = this.energyIn - this.energyOut;

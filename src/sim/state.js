@@ -1238,6 +1238,15 @@ export const stateMethods = {
     return Math.round((this.playerProbeCount + this.getM25SwarmExtraProbes()) * this.logicalMultiplier);
   },
 
+  // 5A (M2.5): the swarm's share of the player's income = swarm income / total income = 1 - L / econMult, in [0, 1]
+  // (0 when flag-off or with no swarm extra).
+  getM25SwarmIncomeShare() {
+    const econ = this.getPlayerEconMult();
+    if (!(econ > this.logicalMultiplier)) return 0;
+    const f = 1 - this.logicalMultiplier / econ;
+    return f < 0 ? 0 : (f > 1 ? 1 : f);
+  },
+
   // Logical weight of one physical player probe: logicalMultiplier flag-off; with M2.5 it also carries the swarm extra.
   getPlayerEconMult() {
     const extra = this.getM25SwarmExtraProbes();
