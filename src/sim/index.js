@@ -44,6 +44,13 @@ export {
   initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 };
+export {
+  SWARM64K_MAX, SWARM64K_MAX_FACTIONS,
+  packProbeWord, unpackProbeWord,
+  createSwarm64kPool, getFactionSlotQuota, spawnSwarm64kProbe, killSwarm64kProbe,
+  stepSwarm64k, createSwarmMessageFrame, createBlobWorkerUrl,
+  computeSunVector, isPointNightside, applyNightsideSolarTrim
+} from './swarm64k.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
