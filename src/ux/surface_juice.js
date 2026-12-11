@@ -6,7 +6,7 @@ import { M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS } from '../sim/m25.js';
 import { unpackTerrCell, TL_NONE } from './timelapse.js';
 import { flowCellCenter } from './chase_cam.js';
 
-const LAT_SCALE = (Math.PI * 0.44) / 0.85; // matches renderer worldToUnitSphere latitude scale
+const SJ_LAT_SCALE = (Math.PI * 0.44) / 0.85; // matches renderer worldToUnitSphere latitude scale
 
 // --- Equatorial Mass-Driver Rail (30 deg - 90 deg east) ---
 export function railBuilt(engine) {
@@ -78,7 +78,7 @@ export function quarryDustMotes(quarryDepth, phaseSec = 0, maxN = GAME.m25Ux.jui
 // --- Orthographic globe projection for Canvas 2D (PiP mini-globe and time-lapse) ---
 export function projectGlobe(wx, wy, centerWx, cx, cy, radius) {
   const lon = (wx - centerWx) * Math.PI;
-  const lat = wy * LAT_SCALE;
+  const lat = wy * SJ_LAT_SCALE;
   const cl = Math.cos(lat);
   const z = cl * Math.cos(lon);
   return { x: cx + radius * cl * Math.sin(lon), y: cy - radius * Math.sin(lat), visible: z > 0, z };
