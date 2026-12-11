@@ -123,6 +123,8 @@ export const economyMethods = {
     const exhPen = GAME.antiSnowball?.exhaustion?.fidelityPenalty ?? 0.20;
     const winX = this.m2 ? (this.m2.windowExhaustion || 0) : 0;
     if (winX > 0) fid -= exhPen * winX * Math.sqrt(winX);
+    const sw = this.m2 && this.m2.swarm;
+    if (sw && sw.chaosSpike > 0) fid -= sw.chaosSpike;
     return Math.max(0.03, Math.min(0.95, fid));
   },
 
@@ -695,7 +697,16 @@ export const economyMethods = {
     if (e.bridgeSpan) this.mods.bridgeSpan = true;
     if (e.thermalBall) this.mods.thermalBall = true;
     if (e.skyScoutBoost) this.mods.skyScoutBoost = true;
-    if (e.quarantineSmelt) this.mods.quarantineSmelt = true;
+    if (e.quarantineSmelt) {
+      this.mods.quarantineSmelt = true;
+      if (this.caches) {
+        for (let c = 0; c < this.caches.length; c++) {
+          this.caches[c].isQuarantine = true;
+          if (this.caches[c].qQueue === undefined) this.caches[c].qQueue = 0;
+          if (this.caches[c].qProgress === undefined) this.caches[c].qProgress = 0;
+        }
+      }
+    }
     if (e.pingCdCut) this.mods.pingCdCut = Math.min(0.6, this.mods.pingCdCut + e.pingCdCut * scale);
     if (e.vortexLure) this.mods.vortexLure = true;
     if (e.quorumCapMult) this.mods.quorumCapMult = Math.min(4.0, (this.mods.quorumCapMult || 1.0) * (1 + (e.quorumCapMult - 1) * scale));
@@ -1074,19 +1085,43 @@ export const economyMethods = {
         else if (this.trails.length < 48) {
           this.trails.push({ x1: sx, y1: sy, x2: homeX, y2: homeY, strength: 0.45, kind: srcVent ? 'energy' : 'mineral' });
         }
+        // R24: Record cargo flow along Physarum arterial graph (2x-weighted 1/2 sampling)
+        if (((i + this._tickSeq) & 1) === 0) this._recordArteryFlow(sx, sy, this.cargo[i] * 2.0);
       }
       if (cat === CAT_EXPLORER && srcNode && srcNode.tier >= 1 && !this.quorumBeacon) {
         this.quorumBeacon = { x: homeX, y: homeY, targetNode: srcNode.id, timer: 4.5, aligned: 0 };
         this.fxRipples.push({ x: homeX, y: homeY, r: 0.002, maxR: 0.026, color: '#7dd3fc', ttl: 1.4, maxTtl: 1.4 });
       }
+      const sw = this.m2 && this.m2.swarm;
+      // R24: Artery haul bonus (+15% * D fed through R28 soft-cap k=0.60)
+      let arteryHaulMul = 1.0;
+      if (sw && sw.routeEdge[i] >= 0) {
+        const ae = sw.routeEdge[i];
+        if (ae < sw.aeCount && sw.aeState[ae] === 1 && sw.aeGen[ae] === sw.routeGen[i]) {
+          const rawH = this.m2.rawMods ? (this.m2.rawMods.haulMult || 0) : 0;
+          const baseSoft = 1 + softCap(rawH, 0.60);
+          const boostedSoft = 1 + softCap(rawH + GAME.swarm.arteryHaulBonus * sw.aeD[ae], 0.60);
+          arteryHaulMul = boostedSoft / Math.max(1e-4, baseSoft);
+        }
+        sw.routeEdge[i] = -1;
+      }
       if (this.cargoType[i] === CARGO_SALVAGE) {
         const meta = this.m2.cargoMeta ? this.m2.cargoMeta[i] : 0;
         if (this.m2.cargoMeta) this.m2.cargoMeta[i] = 0;
+        const corrupt = sw ? sw.cargoCorrupt[i] : 0;
+        if (sw) sw.cargoCorrupt[i] = 0;
         const wTier = Math.max(1, Math.min(5, (meta >> 3) || 1));
         const wCat = meta & 7;
         const repCost = this._getRepCost(wTier, wCat, wCat === CAT_DIRECTOR);
         this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0);
-        if (this.mods.wreckSpawnsSoldier) {
+        if (corrupt > 0 && homeCache && homeCache.isQuarantine) {
+          // R26 Path A: Quarantine Smelter — 0.5x safe refine, queue cap 64, 0 Chaos, 0 infection
+          const qCap = GAME.swarm.quarantineQueueCap;
+          if ((homeCache.qQueue || 0) < qCap) {
+            homeCache.qQueue = (homeCache.qQueue || 0) + 1;
+            this.logEvent(`CORRUPTED SALVAGE QUARANTINED (${homeCache.qQueue}/${qCap})`);
+          }
+        } else if (this.mods.wreckSpawnsSoldier) {
           // R30: Husk Reclamation consumes wreck alloy value; every 6 wrecks births 1 MK-I Soldier
           const needWrecks = GAME.antiSnowball?.huskReclaimWrecksPerSoldier ?? 6;
           this.m2.huskReclaimCount = (this.m2.huskReclaimCount || 0) + 1;
@@ -1100,7 +1135,8 @@ export const economyMethods = {
           // R30: Salvage anti-loop clamp (25% base * (1 + bonuses), hard-clamped <= 60% per resource tier)
           const baseFrac = GAME.antiSnowball?.salvageBaseFraction ?? 0.25;
           const hardClamp = GAME.antiSnowball?.salvageHardClamp ?? 0.60;
-          const bonusMult = Math.max(0, 1 + ((dir.salvageMult || 1) - 1) + (this.mods.salvageBonus || 0) + (sp.nomadic ? 0.25 : 0));
+          const rawCorruptMult = corrupt > 0 ? (1 + GAME.swarm.corruptRawAlloyBonus) : 1.0;
+          const bonusMult = Math.max(0, 1 + ((dir.salvageMult || 1) - 1) + (this.mods.salvageBonus || 0) + (sp.nomadic ? 0.25 : 0)) * rawCorruptMult;
           const keys = ['common', 'uncommon', 'rare', 'exotic', 'nevenite'];
           for (let rk = 0; rk < keys.length; rk++) {
             const k = keys[rk];
@@ -1110,18 +1146,27 @@ export const economyMethods = {
             this.resources[k] = (this.resources[k] || 0) + gain;
             this.discoveredResources[k] = true;
           }
-          this.logEvent(`ENEMY WRECK RECYCLED (MK-${wTier} · CLAMPED <=60%)`);
+          if (corrupt > 0 && sw) {
+            // R26 Path B (E16): Raw corrupted haul spikes bounded Chaos (<= +0.35) + 30s infection odds window
+            const cFrac = corrupt / 255;
+            sw.chaosSpike = Math.min(GAME.swarm.corruptChaosCap, sw.chaosSpike + cFrac * 0.08);
+            sw.infectWindowT = GAME.swarm.corruptInfectWindowSec;
+            sw.infectOdds = Math.min(0.25, sw.infectOdds + cFrac * GAME.swarm.corruptInfectBaseRate);
+            this.logEvent(`RAW CORRUPTED SALVAGE (+25% ALLOYS · CHAOS +${(sw.chaosSpike * 100).toFixed(0)}%)`);
+          } else {
+            this.logEvent(`ENEMY WRECK RECYCLED (MK-${wTier} · CLAMPED <=60%)`);
+          }
         }
         this._emitAudio('salvage', homeX, homeY, 0.85, 0, 0.20);
       } else if (this.cargoType[i] === CARGO_ENERGY) {
         const eMult = dir.id === 'consolidation' ? 1.30 : 1.0;
-        const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * eMult;
+        const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult;
         this.energy = Math.min(this.energyCap, this.energy + eGain);
         this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult;
       } else {
         const tierIdx = Math.min(4, this.cargoType[i]);
         const resId = GAME.resources[tierIdx].id;
-        const gain = this.cargo[i] * this.mods.haulMult * sp.harvestMult * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0);
+        const gain = this.cargo[i] * this.mods.haulMult * arteryHaulMul * sp.harvestMult * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0);
         this.resources[resId] += gain;
         this.discoveredResources[resId] = true;
         this.windowTelemetry.harvested += gain;
@@ -1189,6 +1234,7 @@ export const economyMethods = {
         this._pushFloater(pxI, pyI, '+ Forward Relay', '#38d9c0');
         this._emitAudio('build_relay', pxI, pyI, 1.0, this.bivouacs.length, 0.25);
         this.logEvent('Forward Relay Pylon constructed in outer sector', pxI, pyI);
+        this._addArteryNode(pxI, pyI, 1, 0);
         if (this.convergenceState === 'sabotage' && this.convergenceRoute === 'cognitive' && this.m2?.convergence?.sabotagePaused && this.getActiveBroadcastRelays() >= GAME.convergence.cognitiveMinRelays) {
           this._rearmSabotageAfterRebuild();
         }
@@ -1201,12 +1247,14 @@ export const economyMethods = {
         if (!this._isDryLandPos(pxI, pyI, 0.02, 0.44)) return;
         if (this.resources.common >= 8) this.resources.common -= 8;
         else this.resources.uncommon -= 4;
-        this.caches.push({ x: pxI, y: pyI, stored: 0, cap: 120, faction: 0 });
+        const isQ = Boolean(this.mods.quarantineSmelt);
+        this.caches.push({ x: pxI, y: pyI, stored: 0, cap: 120, faction: 0, isQuarantine: isQ, qQueue: 0, qProgress: 0 });
         this.revealFog(pxI, pyI, 0.028);
         this._buildStructCd = this.mods.bridgeSpan ? 3.0 : 5.0;
-        this._pushFloater(pxI, pyI, '+ Resource Cache', '#d8a657');
+        this._pushFloater(pxI, pyI, isQ ? '+ Quarantine Smelter' : '+ Resource Cache', isQ ? '#38d9c0' : '#d8a657');
         this._emitAudio('build_cache', pxI, pyI, 0.85, this.caches.length, 0.25);
-        this.logEvent('Field Resource Cache constructed beside active vein', pxI, pyI);
+        this.logEvent(isQ ? 'Quarantine Smelter constructed beside active vein' : 'Field Resource Cache constructed beside active vein', pxI, pyI);
+        this._addArteryNode(pxI, pyI, 2, 0);
       }
       return;
     }

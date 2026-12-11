@@ -340,6 +340,69 @@ export const GAME = Object.freeze({
     }
   },
 
+  // Wave A5: Emergent Swarm Systems (R23-R26)
+  swarm: {
+    // R23: Probe Mills & Vortex Lures
+    millPoolSize: 32,
+    millMaxActive: 8,
+    millFactionCapFrac: 0.06,
+    millTtlSec: 40.0,
+    millRollIntervalSec: 0.5,
+    millMinCellProbes: 8,
+    millDelegationThresh: 0.70,
+    millBreakXp: 25,
+    millDirectorBreakXp: 15,
+    lureRadius: 0.12,
+    lureMaxRivalProbes: 24,
+    lureDurationSec: 12.0,
+    lureEliteDurationSec: 6.0,
+    lureCooldownSec: 30.0,
+    // R24: Physarum Arterial Networks
+    arteryMaxNodes: 256,
+    arteryMaxEdges: 1024,
+    arteryKNearest: 4,
+    arteryUpdateSec: 0.5,
+    arteryQ0: 1.0,
+    arteryDecay: 0.08,
+    arteryActivateD: 0.60,
+    arteryDeactivateD: 0.45,
+    arteryPruneD: 0.05,
+    arteryPruneSec: 20.0,
+    arterySeverCooldownSec: 15.0,
+    arterySpeedBonus: 0.20,
+    arteryHaulBonus: 0.15,
+    arteryBfsBudget: 64,
+    // R25: Shimmering Waves & Thermal Sink Balls
+    shimMinAge: 0.08,
+    shimMaxAge: 0.25,
+    shimRefractorySec: 1.5,
+    shimEvasionDurSec: 0.4,
+    shimEvasionBonus: 0.10,
+    shimRaiderSlow: 0.82,
+    sinkPoolSize: 8,
+    sinkTriggerCount: 12,
+    sinkTriggerRadius: 0.05,
+    sinkTriggerHeat: 0.70,
+    sinkHeatPerProbeSec: 0.02,
+    sinkShutdownSec: 6.0,
+    sinkAttritionPerSec: 0.015,
+    sinkMaxParticipants: 40,
+    sinkTtlSec: 15.0,
+    sinkCooldownSec: 20.0,
+    sinkAoeVulnMult: 2.0,
+    // R26: Corrupted Salvage & Quarantine Smelters
+    corruptRawAlloyBonus: 0.25,
+    corruptChaosCap: 0.35,
+    corruptChaosDecayPerSec: 0.012,
+    corruptInfectWindowSec: 30.0,
+    corruptInfectBaseRate: 0.005,
+    corruptDefectSec: 20.0,
+    quarantineQueueCap: 64,
+    quarantineSpeedMult: 0.5,
+    quarantineCureRadius: 0.035,
+    wreckDecaySec: 45.0
+  },
+
   // 3x3 Doctrine Matrix — Approved Lexicon: Conservative / Measured / Bold × Archive / Autonomy / Field
   doctrine: {
     risks: [

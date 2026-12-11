@@ -238,6 +238,14 @@ export const saveMethods = {
           assaultCount: Math.round(this.m2.convergence.assaultCount || 0),
           convergedAwarded: Boolean(this.m2.convergence.convergedAwarded),
           stateHistory: Array.isArray(this.m2.convergence.stateHistory) ? this.m2.convergence.stateHistory.slice(-16) : ['contested']
+        } : null,
+        swarm: this.m2.swarm ? {
+          chaosSpike: Math.round((this.m2.swarm.chaosSpike || 0) * 10000) / 10000,
+          infectWindowT: Math.round((this.m2.swarm.infectWindowT || 0) * 100) / 100,
+          infectOdds: Math.round((this.m2.swarm.infectOdds || 0) * 10000) / 10000,
+          allowRawCorruptOverride: Boolean(this.m2.swarm.allowRawCorruptOverride),
+          lureCooldown: Math.round((this.m2.swarm.lureCooldown || 0) * 100) / 100,
+          rngState: this.m2.swarm.rng ? this.m2.swarm.rng.getState() : 1
         } : null
       },
       rngState,
@@ -524,6 +532,18 @@ export function safeLoadEngine(EngineClass, rawJson) {
             : ['contested'];
           if (dst.stateHistory.length === 0) dst.stateHistory = ['contested'];
         }
+        if (rawM2.swarm && typeof rawM2.swarm === 'object' && !Array.isArray(rawM2.swarm) && eng.m2.swarm) {
+          const rs = rawM2.swarm;
+          const ds = eng.m2.swarm;
+          ds.chaosSpike = numClamp(rs.chaosSpike, 0, GAME.swarm.corruptChaosCap, 0);
+          ds.infectWindowT = numClamp(rs.infectWindowT, 0, GAME.swarm.corruptInfectWindowSec, 0);
+          ds.infectOdds = numClamp(rs.infectOdds, 0, 0.25, 0);
+          ds.allowRawCorruptOverride = Boolean(rs.allowRawCorruptOverride);
+          ds.lureCooldown = numClamp(rs.lureCooldown, 0, GAME.swarm.lureCooldownSec, 0);
+          if (ds.rng && typeof rs.rngState === 'number' && Number.isFinite(rs.rngState)) {
+            ds.rng.setState(rs.rngState >>> 0);
+          }
+        }
       }
       // Always recompute Wave A2 soft-capped mods from m2.rawMods (even if data.m2 or rawMods was omitted/null)
       eng._recomputeSoftMods();
@@ -646,6 +666,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
         }
       }
       if (Array.isArray(data.caches)) {
+        const qCap = GAME.swarm.quarantineQueueCap;
         eng.caches = data.caches
           .filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.y))
           .map(c => ({
@@ -653,9 +674,13 @@ export function safeLoadEngine(EngineClass, rawJson) {
             y: numClamp(c.y, -0.84, 0.84, 0),
             stored: numClamp(c.stored, 0, 1e6, 0),
             cap: numClamp(c.cap, 20, 1e5, 120),
-            faction: Math.round(numClamp(c.faction, 0, maxFactionId, 0))
+            faction: Math.round(numClamp(c.faction, 0, maxFactionId, 0)),
+            isQuarantine: Boolean(c.isQuarantine),
+            qQueue: Math.round(numClamp(c.qQueue, 0, qCap, 0)),
+            qProgress: numClamp(c.qProgress, 0, 1, 0)
           }));
       }
+      if (typeof eng._rebuildArteryGraph === 'function') eng._rebuildArteryGraph();
 
       // Restore Fog-of-War RLE (C3) before re-lighting live structures/probes
       if (Array.isArray(data.fogRle) && data.fogRle.length >= 2) {

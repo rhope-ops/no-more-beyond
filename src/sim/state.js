@@ -1,5 +1,5 @@
 import { GAME } from '../catalog.js';
-import { createRngStreams } from './rng.js';
+import { createRng, createRngStreams } from './rng.js';
 
 export const SIM_DIR_MAP = Object.create(null);
 for (let _sdi = 0; _sdi < GAME.directives.length; _sdi++) {
@@ -467,6 +467,96 @@ export function initEngineState(seed = 20261209, config = {}) {
         assaultCount: 0,
         convergedAwarded: false,
         stateHistory: ['contested']
+      },
+      // Wave A5: Emergent Swarm Systems (R23-R26, 0 new top-level keys, zero-GC SoA)
+      swarm: {
+        // Per-probe SoA (N = GAME.maxRenderedProbes)
+        // millId encoding: 255 = none; 0..31 = Mill/Lure slot; 128..135 = Thermal Sink Ball slot 0..7
+        millId: new Uint8Array(N).fill(255),
+        shimT: new Float32Array(N).fill(-10),
+        routeEdge: new Int16Array(N).fill(-1),
+        routeGen: new Uint16Array(N),
+        infectTimer: new Float32Array(N),
+        cargoCorrupt: new Uint8Array(N),
+        // R23: Probe Mill & Vortex Lure Pool (size 32)
+        millPoolSize: 32,
+        millActive: new Uint8Array(32),
+        millCx: new Float32Array(32),
+        millCy: new Float32Array(32),
+        millR: new Float32Array(32),
+        millOmega: new Float32Array(32),
+        millCount: new Uint16Array(32),
+        millTtl: new Float32Array(32),
+        millFaction: new Uint8Array(32),
+        millLureOwner: new Int8Array(32).fill(-1),
+        millRollTimer: 0,
+        lureCooldown: 0,
+        millFactionCounts: new Uint16Array(32),
+        // R24: Physarum Arterial Graph (<= 256 nodes, <= 1024 edges)
+        anCount: 0,
+        anX: new Float32Array(256),
+        anY: new Float32Array(256),
+        anKind: new Uint8Array(256),
+        anFaction: new Uint8Array(256),
+        anNextHop: new Uint16Array(256).fill(65535),
+        anAltHop: new Uint16Array(256).fill(65535),
+        anDist: new Float32Array(256).fill(1e9),
+        anDirty: new Uint8Array(256),
+        aeCount: 0,
+        aeA: new Uint16Array(1024),
+        aeB: new Uint16Array(1024),
+        aeLen: new Float32Array(1024),
+        aeFlow: new Float32Array(1024),
+        aeFlowAcc: new Float32Array(1024),
+        aeD: new Float32Array(1024),
+        aeState: new Uint8Array(1024),
+        aeGen: new Uint16Array(1024),
+        aeLowTimer: new Float32Array(1024),
+        aeSeverTimer: new Float32Array(1024),
+        anAdjHead: new Int16Array(256).fill(-1),
+        aeAdjNextA: new Int16Array(1024).fill(-1),
+        aeAdjNextB: new Int16Array(1024).fill(-1),
+        bfsQueue: new Uint16Array(256),
+        bfsHead: 0,
+        bfsTail: 0,
+        bfsInQueue: new Uint8Array(256),
+        bfsDirty: false,
+        arteryTimer: 0,
+        arteryGraphBuilt: false,
+        arteryActiveCount: 0,
+        activeEdges: new Uint16Array(1024),
+        aeSpeedMul: new Float32Array(1025).fill(1.0),
+        // R25: Shimmering Waves & Thermal Sink Ball Pool (size 8)
+        shimActiveCount: 0,
+        shimActiveIds: new Uint16Array(128),
+        shimActiveLen: 0,
+        shimCellMark: new Uint8Array(this._gridW * this._gridH),
+        shimMarkTag: 255,
+        sinkPoolSize: 8,
+        sinkActive: new Uint8Array(8),
+        sinkCx: new Float32Array(8),
+        sinkCy: new Float32Array(8),
+        sinkTargetId: new Int16Array(8).fill(-1),
+        sinkHeat: new Float32Array(8),
+        sinkCount: new Uint16Array(8),
+        sinkTtl: new Float32Array(8),
+        sinkFaction: new Uint8Array(8),
+        targetShutdownT: new Float32Array(N),
+        targetSinkCd: new Float32Array(N),
+        targetBaseHeat: new Float32Array(N),
+        // R26: Corrupted Salvage & Quarantine Smelters
+        chaosSpike: 0,
+        infectWindowT: 0,
+        infectOdds: 0,
+        allowRawCorruptOverride: false,
+        smelterTimer: 0,
+        infectCount: 0,
+        shutdownCount: 0,
+        activeMillSlots: 0,
+        activeSinkSlots: 0,
+        cleanWreckTick: -1,
+        hasCleanWreck: false,
+        rng: createRng(((seed >>> 0) ^ 0x51A2C3D4) >>> 0)
       }
     };
 
@@ -859,6 +949,83 @@ export const stateMethods = {
       convergedAwarded: false,
       stateHistory: ['contested']
     };
+    const sw = this.m2.swarm;
+    sw.millId.fill(255);
+    sw.shimT.fill(-10);
+    sw.routeEdge.fill(-1);
+    sw.routeGen.fill(0);
+    sw.infectTimer.fill(0);
+    sw.cargoCorrupt.fill(0);
+    sw.millActive.fill(0);
+    sw.millCx.fill(0);
+    sw.millCy.fill(0);
+    sw.millR.fill(0);
+    sw.millOmega.fill(0);
+    sw.millCount.fill(0);
+    sw.millTtl.fill(0);
+    sw.millFaction.fill(0);
+    sw.millLureOwner.fill(-1);
+    sw.millRollTimer = 0;
+    sw.lureCooldown = 0;
+    sw.millFactionCounts.fill(0);
+    sw.anCount = 0;
+    sw.anX.fill(0);
+    sw.anY.fill(0);
+    sw.anKind.fill(0);
+    sw.anFaction.fill(0);
+    sw.anNextHop.fill(65535);
+    sw.anAltHop.fill(65535);
+    sw.anDist.fill(1e9);
+    sw.anDirty.fill(0);
+    sw.aeCount = 0;
+    sw.aeA.fill(0);
+    sw.aeB.fill(0);
+    sw.aeLen.fill(0);
+    sw.aeFlow.fill(0);
+    sw.aeFlowAcc.fill(0);
+    sw.aeD.fill(0);
+    sw.aeState.fill(0);
+    sw.aeGen.fill(0);
+    sw.aeLowTimer.fill(0);
+    sw.aeSeverTimer.fill(0);
+    sw.anAdjHead.fill(-1);
+    sw.aeAdjNextA.fill(-1);
+    sw.aeAdjNextB.fill(-1);
+    sw.bfsHead = 0;
+    sw.bfsTail = 0;
+    sw.bfsInQueue.fill(0);
+    sw.bfsDirty = false;
+    sw.arteryTimer = 0;
+    sw.arteryGraphBuilt = false;
+    sw.arteryActiveCount = 0;
+    sw.aeSpeedMul.fill(1.0);
+    sw.shimActiveCount = 0;
+    sw.shimActiveLen = 0;
+    sw.shimCellMark.fill(0);
+    sw.shimMarkTag = 255;
+    sw.sinkActive.fill(0);
+    sw.sinkCx.fill(0);
+    sw.sinkCy.fill(0);
+    sw.sinkTargetId.fill(-1);
+    sw.sinkHeat.fill(0);
+    sw.sinkCount.fill(0);
+    sw.sinkTtl.fill(0);
+    sw.sinkFaction.fill(0);
+    sw.targetShutdownT.fill(0);
+    sw.targetSinkCd.fill(0);
+    sw.targetBaseHeat.fill(0);
+    sw.chaosSpike = 0;
+    sw.infectWindowT = 0;
+    sw.infectOdds = 0;
+    sw.allowRawCorruptOverride = false;
+    sw.smelterTimer = 0;
+    sw.infectCount = 0;
+    sw.shutdownCount = 0;
+    sw.activeMillSlots = 0;
+    sw.activeSinkSlots = 0;
+    sw.cleanWreckTick = -1;
+    sw.hasCleanWreck = false;
+    sw.rng = createRng((((this.seed >>> 0) ^ 0x51A2C3D4) >>> 0));
 
     this._generateWorld();
     if (this.bivouacs && this.bivouacs[0]) {
@@ -869,6 +1036,7 @@ export const stateMethods = {
     // Spawn single awakening probe at Hivemind core
     this.spawnProbe(this.bivouacs[0].x + 0.003, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
     this._seedInitialTrialBlueprint();
+    if (typeof this._rebuildArteryGraph === 'function') this._rebuildArteryGraph();
   },
 
   getDirectiveRank(id = this.windowDirective) {

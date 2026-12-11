@@ -9,6 +9,8 @@ import { SIM_LAT_SCALE, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 
 export const combatMethods = {
   _resolveProbeCombat(i, fac, cat, tier, cgx, cgy) {
+    const sw = this.m2 && this.m2.swarm;
+    if (sw && sw.shutdownCount > 0 && sw.targetShutdownT[i] > 0) return;
     const dt = this._f64[0];
     const rv = (fac > 0 && fac < 255) ? this.rivals[fac - 1] : null;
     const gW = this._gridW, gH = this._gridH;
@@ -51,6 +53,13 @@ export const combatMethods = {
               const midY = (pyI + py[j]) * 0.5;
               const fJ = this.faction[j];
               const visibleClash = fac === 0 || fJ === 0 || this.isLiveVisible(midX, midY);
+              if (sw && visibleClash) {
+                this._triggerShimmer(i);
+                this._triggerShimmer(j);
+                if ((fac > 0 || fJ > 0) && sw.arteryActiveCount > 0 && ((i + this._tickSeq) & 7) === 0) {
+                  this._checkArteryCombatSever(midX, midY);
+                }
+              }
 
               if (isMelee) {
                 const dLen = Math.max(0.0008, Math.sqrt(d2));
@@ -168,6 +177,31 @@ export const combatMethods = {
                   }
                 } else if (fJ === 0 && (fac === 255 || tier >= 3) && this._hasThermalBallSwarm(i, j)) {
                   foeDmg *= 1.60;
+                }
+              }
+
+              if (sw) {
+                if (sw.shimActiveCount > 0) {
+                  const nowT = this.totalTime;
+                  const evasDur = GAME.swarm.shimEvasionDurSec;
+                  const evasMul = 1.0 - GAME.swarm.shimEvasionBonus;
+                  if (nowT - sw.shimT[j] <= evasDur) myDmg *= evasMul;
+                  if (nowT - sw.shimT[i] <= evasDur) foeDmg *= evasMul;
+                }
+                if (sw.shutdownCount > 0 && sw.targetShutdownT[j] > 0) foeDmg = 0;
+                // Combat exertion raises base heat on elites/Aberrations for Thermal Sink Ball triggers
+                if (fac === 255 || tier >= 4 || cat === CAT_DIRECTOR) {
+                  sw.targetBaseHeat[i] = Math.min(1.0, sw.targetBaseHeat[i] + 0.18 * dt);
+                }
+                if (fJ === 255 || this.tier[j] >= 4 || this.cat[j] === CAT_DIRECTOR) {
+                  sw.targetBaseHeat[j] = Math.min(1.0, sw.targetBaseHeat[j] + 0.18 * dt);
+                }
+                // R25: AoE / elite retaliation deals 2x damage to probes tightly balled in a Thermal Sink Ball
+                if (sw.activeSinkSlots > 0) {
+                  const aoeMul = GAME.swarm.sinkAoeVulnMult;
+                  const mj = sw.millId[j], mi = sw.millId[i];
+                  if (mj >= 128 && mj < 136 && (fac === 255 || tier >= 4 || cat === CAT_DIRECTOR)) myDmg *= aoeMul;
+                  if (mi >= 128 && mi < 136 && (fJ === 255 || this.tier[j] >= 4 || this.cat[j] === CAT_DIRECTOR)) foeDmg *= aoeMul;
                 }
               }
 

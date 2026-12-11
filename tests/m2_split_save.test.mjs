@@ -41,11 +41,11 @@ const GOLDEN_SEEDS = [20261209, 424242, 991133];
 const GOLDEN_TICKS = 3000;
 const SNAPSHOT_TICKS = new Set([1000, 2000, 3000]);
 
-// Re-baselined M2 R2-fix Golden Hashes (R31 rivalDeployedAggro non-Soldier ACT_FIGHT fix, W1 Soldier cap, R28 Director pRepSpd <= 3.0 clamp, R34 Sabotage siege)
+// Re-baselined Wave A5 Golden Hashes (R23 Probe Mills & Vortex Lures, R24 Physarum Arteries, R25 Shimmer/Thermal Sink Balls, R26 Corrupted Salvage & Quarantine)
 const FROZEN_GOLDEN_HASHES = Object.freeze({
-  20261209: 'f15a23a43636bbbe6498d8a29ebda00df4429a7a98df25bd8f6c80dfd370feb5',
-  424242: 'c1f45b9688b0ea35c558724020b23ed892da1d4594cc56a4dbd12e38e301a44a',
-  991133: 'ea0f5935de834540268912fc58b3486c9bd1fb3693729c6163b92290c1e825e1'
+  20261209: '547dd86ca791601e06510942990225b7c5b663a1438f0b8f4a75b6befd8279b2',
+  424242: '2a661076b0d49b1dc8255cbd78e9127ac23a398e9cd1d5a5f99cbbb57634f844',
+  991133: 'd2f820c061c9da906b23e995fc59b6b583bfc95863b61be6b6021e501def41e5'
 });
 
 function createBinaryHasher() {

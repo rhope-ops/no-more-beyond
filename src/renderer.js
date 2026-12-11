@@ -1284,6 +1284,35 @@ void main() {
   fragColor = vColor;
 }`;
 
+// Wave A5 (R24): Batched Tapered Ribbon shader for Physarum Arterial Conduits (1 draw call -> total <= 20)
+const RIBBON_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec2 aUv;
+layout(location=2) in vec4 aColor;
+uniform mat4 uViewProj;
+out vec2 vUv;
+out vec4 vColor;
+void main() {
+  vUv = aUv;
+  vColor = aColor;
+  gl_Position = uViewProj * vec4(aPos, 1.0);
+}`;
+
+const RIBBON_FS = `#version 300 es
+precision highp float;
+uniform float uTime;
+in vec2 vUv;
+in vec4 vColor;
+out vec4 fragColor;
+void main() {
+  float edge = 1.0 - abs(vUv.y);
+  float core = smoothstep(0.0, 0.65, edge);
+  float pulse = 0.72 + 0.28 * sin(vUv.x * 18.0 - uTime * 2.4);
+  float a = vColor.a * core * pulse;
+  fragColor = vec4(vColor.rgb * (0.90 + 0.35 * core), a);
+}`;
+
 function compileShader(gl, type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
@@ -1419,6 +1448,7 @@ export class NMBRenderer {
     this._progMesh   = createProgram(gl, REND_MESH_VS, REND_MESH_FS);
     this._progCone   = createProgram(gl, REND_CONE_VS, REND_CONE_FS);
     this._progLine   = createProgram(gl, LINE_VS, LINE_FS);
+    this._progRibbon = createProgram(gl, RIBBON_VS, RIBBON_FS);
 
     // Cache ALL WebGL2 uniform locations once (ZERO gl.getUniformLocation calls in draw()!)
     this._uStar = {
@@ -1464,6 +1494,10 @@ export class NMBRenderer {
     };
     this._uLine = {
       uViewProj: gl.getUniformLocation(this._progLine, 'uViewProj')
+    };
+    this._uRibbon = {
+      uViewProj: gl.getUniformLocation(this._progRibbon, 'uViewProj'),
+      uTime:     gl.getUniformLocation(this._progRibbon, 'uTime')
     };
 
     // Set static texture-unit sampler uniforms ONCE
@@ -1591,6 +1625,21 @@ export class NMBRenderer {
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+
+    // 6b. Pass 20 (R24): Dynamic Tapered Ribbon Buffer (1,024 edges * 6 verts = 6,144 verts * 9 floats)
+    this._maxRibbonVerts = 6144;
+    this._ribbonData = new Float32Array(this._maxRibbonVerts * 9);
+    this._ribbonVao = gl.createVertexArray();
+    gl.bindVertexArray(this._ribbonVao);
+    this._ribbonVb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this._ribbonVb);
+    gl.bufferData(gl.ARRAY_BUFFER, this._ribbonData.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 36, 12);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 20);
 
     // 7. Granular 2-Channel 3-State Fog of War Texture (256 x 192 RG8: R=explored, G=liveVision)
     this._fogTex = gl.createTexture();
@@ -2684,6 +2733,14 @@ export class NMBRenderer {
             pushConduitArc(ca.x, ca.y, bestB.x, bestB.y, 0.92, 0.74, 0.30, 0.34 + fill * 0.22, c * 1.4);
           }
         }
+        // R26: Quarantine Smelter ring fill (0 new draw calls)
+        if (ca.isQuarantine) {
+          const qFrac = Math.min(1, (ca.qQueue || 0) / 64);
+          _rendPushGeodesicRing(this, pushLine, ca.x, ca.y, 0.015, 0.0026, 18, false, 0.22, 0.92, 0.78, 0.55 + qFrac * 0.40, t * 0.6);
+          if (qFrac > 0.01) {
+            _rendPushGeodesicRing(this, pushLine, ca.x, ca.y, 0.015 * (0.55 + 0.45 * qFrac), 0.0030, 12, true, 0.88, 0.34, 0.82, 0.75, -t * 1.1);
+          }
+        }
       }
     }
 
@@ -2871,6 +2928,13 @@ export class NMBRenderer {
       }
       if (engine.improvTimer && engine.improvTimer[i] > 0) {
         state = Math.max(state, 0.52);
+      }
+      // R25: Giant-Honeybee Shimmering Defense Wave brightness pulse (0 new draw calls)
+      if (engine.m2 && engine.m2.swarm && engine.m2.swarm.shimT && (engine.totalTime - engine.m2.swarm.shimT[i]) <= 0.4) {
+        ar = ar * 0.30 + 0.85 * 0.70;
+        ag = ag * 0.30 + 0.98 * 0.70;
+        ab = ab * 0.30 + 1.00 * 0.70;
+        state = Math.max(state, 0.85);
       }
 
       // Senescence flicker (>78% lifespan -> negative state in -1..-0.01)
@@ -3070,13 +3134,17 @@ export class NMBRenderer {
         const dim = _rendIsLive(engine, wr.x, wr.y) ? 1.0 : 0.62;
         this._surfacePosInto(wr.x, wr.y, 0.00024, sA);
         this._pushShadowOrScar(sA[0], sA[1], sA[2], probeScale * 1.35, sA[3], sA[4], sA[5], 0.36 * dim, 0, 0, 0, wi);
+        const corrF = Math.min(1, (wr.corrupt || 0) / 255);
+        const wrR = (0.88 * (1 - corrF) + 0.92 * corrF) * dim;
+        const wrG = (0.68 * (1 - corrF) + 0.26 * corrF) * dim;
+        const wrB = (0.34 * (1 - corrF) + 0.78 * corrF) * dim;
         this._pushMeshInst(
           REND_MESH_WRECK,
           sA[0], sA[1], sA[2], probeScale * 1.18,
           sA[3], sA[4], sA[5], (wr.id || wi) * 1.1,
           0.32, -0.26, 0.90, 0.2,
-          0.052 * dim, 0.062 * dim, 0.078 * dim, 0.0,
-          0.88 * dim, 0.68 * dim, 0.34 * dim, wi * 1.5
+          0.052 * dim, 0.062 * dim, 0.078 * dim, corrF * 0.65,
+          wrR, wrG, wrB, wi * 1.5
         );
       }
     }
@@ -3293,8 +3361,35 @@ export class NMBRenderer {
       }
     }
 
-    // Ant-Mill Vortex & Quorum Beacon overlays (brighter under Attention lens)
-    if (engine.antMill && ((engine.antMill.ttl ?? engine.antMill.timer ?? 0) > 0)) {
+    // R23 Probe Mills, Vortex Lures & R25 Thermal Sink Ball rings (0 new draw calls, reusing gl.LINES ring batch)
+    const swRend = engine.m2 && engine.m2.swarm;
+    let drewAnyMill = false;
+    if (swRend) {
+      const mul = this.lensAttention ? 1.0 : 0.76;
+      for (let m = 0; m < swRend.millPoolSize; m++) {
+        if (!swRend.millActive[m]) continue;
+        const mcx = swRend.millCx[m], mcy = swRend.millCy[m], mr = swRend.millR[m] || 0.016;
+        if (!_rendIsRevealed(engine, mcx, mcy)) continue;
+        drewAnyMill = true;
+        if (swRend.millLureOwner[m] >= 0) {
+          // Vortex Lure: counter-rotating cyan/violet ring
+          _rendPushGeodesicRing(this, pushLine, mcx, mcy, mr, 0.0032, 24, true, 0.28, 0.90, 0.98, 0.85 * mul, t * 2.4);
+          _rendPushGeodesicRing(this, pushLine, mcx, mcy, mr * 0.58, 0.0036, 16, true, 0.68, 0.45, 0.96, 0.72 * mul, -t * 3.1);
+        } else {
+          // Natural Probe Mill: counter-rotating crimson/amber ring
+          _rendPushGeodesicRing(this, pushLine, mcx, mcy, mr, 0.0032, 20, true, 0.98, 0.38, 0.48, 0.85 * mul, t * 2.8);
+          _rendPushGeodesicRing(this, pushLine, mcx, mcy, mr * 0.58, 0.0036, 14, true, 0.98, 0.62, 0.32, 0.75 * mul, -t * 3.4);
+        }
+      }
+      for (let s = 0; s < swRend.sinkPoolSize; s++) {
+        if (!swRend.sinkActive[s]) continue;
+        const scx = swRend.sinkCx[s], scy = swRend.sinkCy[s];
+        if (!_rendIsRevealed(engine, scx, scy)) continue;
+        const h = Math.max(0, Math.min(1, swRend.sinkHeat[s]));
+        _rendPushGeodesicRing(this, pushLine, scx, scy, 0.018 + 0.006 * h, 0.0034, 18, false, 1.0, 0.48 + 0.48 * h, 0.14 + 0.70 * h, 0.88, t * 4.0);
+      }
+    }
+    if (!drewAnyMill && engine.antMill && ((engine.antMill.ttl ?? engine.antMill.timer ?? 0) > 0)) {
       const am = engine.antMill;
       const mul = this.lensAttention ? 1.0 : 0.72;
       _rendPushGeodesicRing(this, pushLine, am.x, am.y, am.r || 0.05, 0.0032, 24, true, 0.98, 0.38, 0.48, 0.85 * mul, t * 2.8);
@@ -3579,6 +3674,76 @@ export class NMBRenderer {
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, lineData.subarray(0, lVerts * 7));
       gl.drawArrays(gl.LINES, 0, lVerts);
       drawCalls++;
+    }
+
+    // === DRAW #20 (R24): Batched Tapered 3D Ribbons for Physarum Arterial Conduits (<= 20 draw calls total) ===
+    if (swRend && swRend.arteryActiveCount > 0 && this._ribbonData) {
+      const rData = this._ribbonData;
+      const maxRV = this._maxRibbonVerts;
+      let rVerts = 0;
+      const aeCnt = swRend.aeCount;
+      for (let e = 0; e < aeCnt && rVerts + 6 <= maxRV; e++) {
+        if (swRend.aeState[e] !== 1) continue;
+        const a = swRend.aeA[e], b = swRend.aeB[e];
+        const ax = swRend.anX[a], ay = swRend.anY[a];
+        const bx = swRend.anX[b], by = swRend.anY[b];
+        if (!_rendIsRevealed(engine, ax, ay) && !_rendIsRevealed(engine, bx, by)) continue;
+        const D = Math.max(0.45, Math.min(1.0, swRend.aeD[e]));
+        this._surfacePosInto(ax, ay, 0.0014, sA);
+        this._surfacePosInto(bx, by, 0.0014, sB);
+        const txR = sB[0] - sA[0], tyR = sB[1] - sA[1], tzR = sB[2] - sA[2];
+        const tLen = Math.hypot(txR, tyR, tzR);
+        if (tLen < 1e-5) continue;
+        const invT = 1 / tLen;
+        const dxR = txR * invT, dyR = tyR * invT, dzR = tzR * invT;
+        let nxR = sA[0] + sB[0], nyR = sA[1] + sB[1], nzR = sA[2] + sB[2];
+        const nLen = Math.hypot(nxR, nyR, nzR) || 1;
+        nxR /= nLen; nyR /= nLen; nzR /= nLen;
+        // Binormal B = N x T
+        const bxR = nyR * dzR - nzR * dyR;
+        const byR = nzR * dxR - nxR * dzR;
+        const bzR = nxR * dyR - nyR * dxR;
+        const hwR = 0.0012 + 0.0032 * D;
+        const oxR = bxR * hwR, oyR = byR * hwR, ozR = bzR * hwR;
+        const cr = 0.30, cg = 0.90, cb = 0.84, ca = 0.30 + 0.55 * D;
+        const base = rVerts * 9;
+        // Tri 1: A-, A+, B+
+        rData[base]      = sA[0] - oxR; rData[base + 1]  = sA[1] - oyR; rData[base + 2]  = sA[2] - ozR;
+        rData[base + 3]  = 0;           rData[base + 4]  = -1;
+        rData[base + 5]  = cr;          rData[base + 6]  = cg;          rData[base + 7]  = cb;          rData[base + 8]  = ca;
+        rData[base + 9]  = sA[0] + oxR; rData[base + 10] = sA[1] + oyR; rData[base + 11] = sA[2] + ozR;
+        rData[base + 12] = 0;           rData[base + 13] = 1;
+        rData[base + 14] = cr;          rData[base + 15] = cg;          rData[base + 16] = cb;          rData[base + 17] = ca;
+        rData[base + 18] = sB[0] + oxR; rData[base + 19] = sB[1] + oyR; rData[base + 20] = sB[2] + ozR;
+        rData[base + 21] = 1;           rData[base + 22] = 1;
+        rData[base + 23] = cr;          rData[base + 24] = cg;          rData[base + 25] = cb;          rData[base + 26] = ca;
+        // Tri 2: A-, B+, B-
+        rData[base + 27] = sA[0] - oxR; rData[base + 28] = sA[1] - oyR; rData[base + 29] = sA[2] - ozR;
+        rData[base + 30] = 0;           rData[base + 31] = -1;
+        rData[base + 32] = cr;          rData[base + 33] = cg;          rData[base + 34] = cb;          rData[base + 35] = ca;
+        rData[base + 36] = sB[0] + oxR; rData[base + 37] = sB[1] + oyR; rData[base + 38] = sB[2] + ozR;
+        rData[base + 39] = 1;           rData[base + 40] = 1;
+        rData[base + 41] = cr;          rData[base + 42] = cg;          rData[base + 43] = cb;          rData[base + 44] = ca;
+        rData[base + 45] = sB[0] - oxR; rData[base + 46] = sB[1] - oyR; rData[base + 47] = sB[2] - ozR;
+        rData[base + 48] = 1;           rData[base + 49] = -1;
+        rData[base + 50] = cr;          rData[base + 51] = cg;          rData[base + 52] = cb;          rData[base + 53] = ca;
+        rVerts += 6;
+      }
+      if (rVerts > 0) {
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(false);
+        gl.disable(gl.CULL_FACE);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.useProgram(this._progRibbon);
+        gl.uniformMatrix4fv(this._uRibbon.uViewProj, false, this._vp);
+        gl.uniform1f(this._uRibbon.uTime, t);
+        gl.bindVertexArray(this._ribbonVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this._ribbonVb);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, rData.subarray(0, rVerts * 9));
+        gl.drawArrays(gl.TRIANGLES, 0, rVerts);
+        drawCalls++;
+      }
     }
 
     // Restore clean baseline WebGL2 state & record honest frame draw-call count

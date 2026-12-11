@@ -19,6 +19,7 @@ export {
 } from './state.js';
 export { SIM_X_ASPECT, samplePlanetGeography } from './grid.js';
 export { softCap } from './economy.js';
+export { lutPow18 } from './swarm.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
@@ -208,6 +209,9 @@ export class NMBEngine {
 
     // Tick all pooled probes (Zero-GC SoA hot loop)
     this._tickProbes(dt);
+
+    // Wave A5: Emergent Swarm Systems (R23 Mills/Lures, R24 Physarum Arteries, R25 Shimmer/Sink Balls, R26 Quarantine)
+    this._tickEmergentSwarm(dt);
 
     // Tick Rival Hivemind wars & Voluntary Surrender / Assimilation (R18)
     this._tickRivals(dt);

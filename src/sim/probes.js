@@ -8,6 +8,10 @@ import {
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
 import { SIM_COS_LAT, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
+import { softCap } from './economy.js';
+
+const COV_CORE_R2 = (GAME.antiSnowball?.coreCoverRadius ?? 0.085) ** 2;
+const COV_REL_R2 = (GAME.antiSnowball?.relayCoverRadius ?? 0.065) ** 2;
 
 export const probesMethods = {
   _addLivePlayer(slot) {
@@ -213,6 +217,26 @@ export const probesMethods = {
       }
     }
 
+    const sw = this.m2 && this.m2.swarm;
+    if (sw) {
+      sw.millId[slot] = 255;
+      sw.shimT[slot] = -10;
+      sw.routeEdge[slot] = -1;
+      sw.routeGen[slot] = 0;
+      sw.infectTimer[slot] = 0;
+      sw.cargoCorrupt[slot] = 0;
+      sw.targetShutdownT[slot] = 0;
+      sw.targetSinkCd[slot] = 0;
+      sw.targetBaseHeat[slot] = 0;
+      // R26: Raw corrupted salvage infection odds roll on player probes built during 30s window
+      if (faction === 0 && sw.infectWindowT > 0 && sw.infectOdds > 0) {
+        if (sw.rng() < sw.infectOdds) {
+          sw.infectTimer[slot] = GAME.swarm.corruptDefectSec;
+          sw.infectCount++;
+        }
+      }
+    }
+
     this.activeCount++;
     if (faction === 0) {
       this.playerProbeCount++;
@@ -249,16 +273,42 @@ export const probesMethods = {
       this.cairns[0].mass += 2.6;
       this.cairns[0].husks++;
     }
-    // Drop physical Salvage Wreck when an enemy/aberrant probe is destroyed (Aggression recycling reward!)
+    const sw = this.m2 && this.m2.swarm;
+    // Drop physical Salvage Wreck when an enemy/aberrant probe is destroyed (Aggression recycling reward + R26 corruption)
     if (f > 0 && this.wrecks.length < 40) {
+      let corrupt = 0;
+      const convHoldouts = this.m2?.convergence?.holdoutIds;
+      const isHoldout = Boolean(convHoldouts && convHoldouts.includes(f));
+      const swRand = sw && sw.rng ? sw.rng : this.rng.swarm;
+      if (f === 255) {
+        corrupt = 160 + Math.floor(swRand() * 96);
+      } else if (isHoldout) {
+        corrupt = 120 + Math.floor(swRand() * 136);
+      } else if (this.tier[idx] >= 3 && this.conflicts && this.conflicts.length >= 4) {
+        corrupt = swRand() < 0.45 ? (64 + Math.floor(swRand() * 160)) : 0;
+      }
       this.wrecks.push({
         id: this.wreckSeq++,
         x: this.px[idx],
         y: this.py[idx],
         alloy: 4 + this.tier[idx] * 2.5,
         tier: this.tier[idx],
-        cat: this.cat[idx]
+        cat: this.cat[idx],
+        corrupt,
+        ttl: GAME.swarm.wreckDecaySec
       });
+      if (corrupt === 0 && sw) sw.hasCleanWreck = true;
+    }
+    if (sw) {
+      if (sw.millId[idx] !== 255) this._releaseSwarmPool(idx);
+      if (sw.infectTimer[idx] > 0 && sw.infectCount > 0) sw.infectCount--;
+      if (sw.targetShutdownT[idx] > 0 && sw.shutdownCount > 0) sw.shutdownCount--;
+      sw.infectTimer[idx] = 0;
+      sw.cargoCorrupt[idx] = 0;
+      sw.routeEdge[idx] = -1;
+      sw.targetShutdownT[idx] = 0;
+      sw.targetSinkCd[idx] = 0;
+      sw.targetBaseHeat[idx] = 0;
     }
     if (f === 0) {
       this.playerProbeCount = Math.max(0, this.playerProbeCount - 1);
@@ -471,8 +521,10 @@ export const probesMethods = {
     const probeGx = this._probeGx;
     const probeGy = this._probeGy;
     const isRatchetAnchor = this._isRatchetAnchor;
+    const gridContested = this._gridContested;
     gridHead.fill(-1);
     gridMask.fill(0);
+    gridContested.fill(0);
     let occCount = 0;
 
     let totalVentWorkers = 0;
@@ -484,7 +536,7 @@ export const probesMethods = {
     const alive = this.alive, px = this.px, py = this.py, faction = this.faction;
     const catArr = this.cat, isRepArr = this.isReplete, tVent = this.targetVent, tNode = this.targetNode;
     const actArr = this.action, chainPrevArr = this.chainPrev, nodesArr = this.nodes;
-    const roleArr = this.role;
+    const roleArr = this.role, archRecArr = this._archiveRecall;
     const vCountMax = this.vents.length;
     const invW = 0.5 * gW;
     const invH = gH / 1.70;
@@ -529,7 +581,7 @@ export const probesMethods = {
         }
         if (isRepArr[i]) {
           repleteCount++;
-        } else if (repleteCand < 0 && !this._archiveRecall[i] && (c === CAT_ARCHITECT || c === CAT_LOGISTIC)) {
+        } else if (repleteCand < 0 && !archRecArr[i] && (c === CAT_ARCHITECT || c === CAT_LOGISTIC)) {
           repleteCand = i;
         }
         const tv = tVent[i];
@@ -566,8 +618,6 @@ export const probesMethods = {
     this._totalVentWorkers = totalVentWorkers;
 
     // Sparse O(occCount) 3x3 _gridContested scan matching _resolveProbeCombat's exact 3x3 neighborhood!
-    const gridContested = this._gridContested;
-    gridContested.fill(0);
     for (let k = 0; k < occCount; k++) {
       const cell = occCells[k];
       const m = gridMask[cell];
@@ -577,8 +627,8 @@ export const probesMethods = {
         const gx = cell - gy * gW;
         const y0 = gy > 0 ? gy - 1 : 0;
         const y1 = gy < gH - 1 ? gy + 1 : gH - 1;
-        const xm1 = (gx - 1 + gW) % gW;
-        const xp1 = (gx + 1) % gW;
+        const xm1 = gx > 0 ? gx - 1 : gW - 1;
+        const xp1 = gx + 1 < gW ? gx + 1 : 0;
         for (let ny = y0; ny <= y1; ny++) {
           const nRow = ny * gW;
           let nm = gridMask[nRow + xm1];
@@ -699,14 +749,19 @@ export const probesMethods = {
       this.quorumBeacon.timer -= dt;
       if (this.quorumBeacon.timer <= 0) this.quorumBeacon = null;
     }
+    // R23: Legacy antMill mirror is managed by _tickProbeMills / _syncAntMillMirror.
+    // Still decrement if externally injected without an active pool slot.
     if (this.antMill) {
-      this.antMill.ttl -= dt;
-      if (this.antMill.ttl <= 0) this.antMill = null;
-    } else if (this.playerProbeCount >= 7 && (this.weather.solarStormTimer > 0 || this.riskIdx === 2 || sp.id === 'crematogaster')) {
-      const millRate = 0.004 * this.config.volatility * (sp.id === 'crematogaster' ? 2.0 : 1.0);
-      if (this.rng.swarm() < millRate * dt) {
-        this.antMill = { x: this.bivouacs[0].x + 0.018, y: this.bivouacs[0].y + 0.008, r: 0.014, ttl: 14.0 };
-        this.logEvent('ANT-MILL DEATH SPIRAL DETECTED · DROP A PING TO BREAK VORTEX');
+      let hasPoolMill = false;
+      const swM = this.m2 && this.m2.swarm;
+      if (swM) {
+        for (let m = 0; m < swM.millPoolSize; m++) {
+          if (swM.millActive[m] && swM.millLureOwner[m] === -1 && swM.millFaction[m] === 0) { hasPoolMill = true; break; }
+        }
+      }
+      if (!hasPoolMill) {
+        this.antMill.ttl -= dt;
+        if (this.antMill.ttl <= 0) this.antMill = null;
       }
     }
 
@@ -815,6 +870,49 @@ export const probesMethods = {
     };
     let hx, hy, hCacheIdx = -1;
     if (fac === 0) {
+      const sw = this.m2 && this.m2.swarm;
+      // R26 / E27: Corrupted Salvage routes strictly to an open Quarantine Smelter (<64);
+      // if all Quarantine Smelters are full and allowRawCorruptOverride is false, drop wreck to decay cleanly.
+      if (this.cargoType[i] === CARGO_SALVAGE && sw && sw.cargoCorrupt[i] > 0) {
+        const caches = this.caches;
+        const qCap = GAME.swarm.quarantineQueueCap;
+        let hasAnyQ = false, bestQ = -1, bestQScore = 1e9;
+        if (caches && caches.length > 0) {
+          for (let c = 0; c < caches.length; c++) {
+            const ch = caches[c];
+            if (!ch.isQuarantine) continue;
+            hasAnyQ = true;
+            if ((ch.qQueue || 0) >= qCap) continue;
+            const sc = (ch.x - pxI) * (ch.x - pxI) + (ch.y - pyI) * (ch.y - pyI) + blkCost(ch.x, ch.y);
+            if (sc < bestQScore) { bestQScore = sc; bestQ = c; }
+          }
+        }
+        if (bestQ >= 0) {
+          hx = caches[bestQ].x; hy = caches[bestQ].y; hCacheIdx = bestQ;
+          this._homeX = hx; this._homeY = hy; this._homeCacheIdx = hCacheIdx;
+          this._homeCacheX[i] = hx; this._homeCacheY[i] = hy; this._homeCacheId[i] = hCacheIdx;
+          return;
+        }
+        if (hasAnyQ && !sw.allowRawCorruptOverride) {
+          // Drop corrupted salvage back onto ground so it decays cleanly (never silently route to normal smelter)
+          if (this.wrecks.length < 40) {
+            const meta = this.m2.cargoMeta ? this.m2.cargoMeta[i] : 0;
+            this.wrecks.push({
+              id: this.wreckSeq++,
+              x: pxI, y: pyI,
+              alloy: Math.max(4, this.cargo[i]),
+              tier: Math.max(1, Math.min(5, (meta >> 3) || 1)),
+              cat: meta & 7,
+              corrupt: sw.cargoCorrupt[i],
+              ttl: GAME.swarm.wreckDecaySec
+            });
+          }
+          this.cargo[i] = 0;
+          this.cargoType[i] = 0;
+          sw.cargoCorrupt[i] = 0;
+          if (this.m2.cargoMeta) this.m2.cargoMeta[i] = 0;
+        }
+      }
       const core = this.bivouacs[0];
       hx = core.x; hy = core.y;
       let bestScore = (hx - pxI) * (hx - pxI) + (hy - pyI) * (hy - pyI) + blkCost(hx, hy);
@@ -903,7 +1001,8 @@ export const probesMethods = {
               if (n !== avoid) {
                 const nd = nodes[n];
                 if (nd.amount > 0.1) {
-                  if (_simGeoDist2(nd.x, nd.y, homeX, homeY) <= rivalRange2) {
+                  const dyH = nd.y - homeY;
+                  if (dyH * dyH <= rivalRange2 && _simGeoDist2(nd.x, nd.y, homeX, homeY) <= rivalRange2) {
                     const dSelf = Math.sqrt(_simGeoDist2(nd.x, nd.y, px0, py0));
                     const raidBias = ((cat === CAT_SOLDIER || aggrDir) && nd.tier >= 2) ? 0.45 : 0;
                     const rawScore = nd.tier * 0.18 + raidBias - dSelf * distWt + (this.rng.swarm() - 0.5) * 0.08;
@@ -1066,6 +1165,16 @@ export const probesMethods = {
   },
 
   _tickAberrationProbe(i, dt, cgx, cgy, localFocus) {
+    const sw = this.m2 && this.m2.swarm;
+    if (sw) {
+      if (sw.targetSinkCd[i] > 0) sw.targetSinkCd[i] = sw.targetSinkCd[i] > dt ? sw.targetSinkCd[i] - dt : 0;
+      if (sw.targetShutdownT[i] > 0) {
+        sw.targetShutdownT[i] = sw.targetShutdownT[i] > dt ? sw.targetShutdownT[i] - dt : 0;
+        if (sw.targetShutdownT[i] <= 0 && sw.shutdownCount > 0) sw.shutdownCount--;
+        this.vx[i] = 0; this.vy[i] = 0;
+        return;
+      }
+    }
     this.action[i] = ACT_FIGHT;
     const gW = this._gridW, gH = this._gridH;
     const gridHead = this._gridHead, gridNext = this._gridNext, gridMask = this._gridMask;
@@ -1101,6 +1210,18 @@ export const probesMethods = {
       if (len < 0.022) {
         let aberrDmg = 14 * dt;
         let counterDmg = 7 * dt;
+        if (sw) {
+          this._triggerShimmer(best);
+          sw.targetBaseHeat[i] = Math.min(1.0, sw.targetBaseHeat[i] + 0.25 * dt);
+          if (this.totalTime - sw.shimT[best] <= GAME.swarm.shimEvasionDurSec) {
+            aberrDmg *= (1.0 - GAME.swarm.shimEvasionBonus);
+          }
+          // R25: 2x AoE vulnerability for tightly balled Thermal Sink Ball participants (128..135)
+          const mb = sw.millId[best];
+          if (mb >= 128 && mb < 136) {
+            aberrDmg *= GAME.swarm.sinkAoeVulnMult;
+          }
+        }
         if (this.faction[best] === 0) {
           if (this.cat[best] === CAT_SOLDIER && this.mods.chokeBonus > 0 && this._geoChoke && this._geoChoke[this._geoIndex(this.px[best], this.py[best])] === 1) {
             aberrDmg *= 0.65;
@@ -1726,7 +1847,8 @@ export const probesMethods = {
         let pOut = OUT_NORMAL, pCat = spentDirector ? CAT_DIRECTOR : (cat === CAT_DIRECTOR ? CAT_COLLECTOR : cat), pTier = affordTier, dur = 2.5;
 
         if (roll > fidelity) {
-          const aberrChance = (0.35 + this.mods.aberrRisk + this._bpAnom + senescence * 0.45) * risk.aberrMod * (this.activeGambits.unfiltered_mut > 0 ? 2.2 : 1.0);
+          const chaosAdd = (this.m2 && this.m2.swarm) ? this.m2.swarm.chaosSpike : 0;
+          const aberrChance = (0.35 + this.mods.aberrRisk + this._bpAnom + chaosAdd + senescence * 0.45) * risk.aberrMod * (this.activeGambits.unfiltered_mut > 0 ? 2.2 : 1.0);
           if (this.playerProbeCount >= 6 && this.rng.improv() < aberrChance) {
             pOut = OUT_ABERRATION; dur = 2.1;
           } else {
@@ -1942,7 +2064,8 @@ export const probesMethods = {
         const roll = this.rng.improv();
         const rvSafe = this.getSafeMilitaryShare(rv.level || 1);
         const sMult = rPers.soldierShareMult ?? 0.80;
-        const sShare = Math.min(0.48, rvSafe * sMult + (this.windowNum >= 2 && rvDir?.id === 'aggression' ? 0.06 : 0));
+        let sShare = Math.min(0.48, rvSafe * sMult + (this.windowNum >= 2 && rvDir?.id === 'aggression' ? 0.06 : 0));
+        if (this.windowNum === 1) sShare *= 0.80;
         const eShare = sShare + (rPers.explorerShare || 0.16) * 0.70;
         const lShare = eShare + 0.12;
         const aShare = lShare + 0.10;
@@ -1992,31 +2115,64 @@ export const probesMethods = {
   },
 
   _isInsideFriendlyCoverage(fac, x, y) {
-    const coreR = GAME.antiSnowball?.coreCoverRadius ?? 0.085;
-    const relR = GAME.antiSnowball?.relayCoverRadius ?? 0.065;
-    const coreR2 = coreR * coreR;
-    const relR2 = relR * relR;
     if (fac === 0) {
       const bvs = this.bivouacs;
       if (!bvs || bvs.length === 0) return false;
-      if (_simGeoDist2(x, y, bvs[0].x, bvs[0].y) <= coreR2) return true;
+      const b0 = bvs[0];
+      const dy0 = y - b0.y;
+      if (dy0 * dy0 <= COV_CORE_R2) {
+        const ax0 = x > b0.x ? x - b0.x : b0.x - x;
+        if ((ax0 <= 0.18 || ax0 >= 1.82) && _simGeoDist2(x, y, b0.x, b0.y) <= COV_CORE_R2) return true;
+      }
       for (let b = 1; b < bvs.length; b++) {
-        if (_simGeoDist2(x, y, bvs[b].x, bvs[b].y) <= relR2) return true;
+        const bv = bvs[b];
+        const dy = y - bv.y;
+        if (dy * dy <= COV_REL_R2) {
+          const ax = x > bv.x ? x - bv.x : bv.x - x;
+          if ((ax <= 0.15 || ax >= 1.85) && _simGeoDist2(x, y, bv.x, bv.y) <= COV_REL_R2) return true;
+        }
       }
       return false;
     }
     if (fac > 0 && fac < 255) {
-      const rv = this.rivals && this.rivals[fac - 1];
+      const rv = this.rivals[fac - 1];
       if (!rv || !rv.alive) return false;
-      if (_simGeoDist2(x, y, rv.x, rv.y) <= coreR2) return true;
+      const dy0 = y - rv.y;
+      if (dy0 * dy0 <= COV_CORE_R2) {
+        const ax0 = x > rv.x ? x - rv.x : rv.x - x;
+        if ((ax0 <= 0.18 || ax0 >= 1.82) && _simGeoDist2(x, y, rv.x, rv.y) <= COV_CORE_R2) return true;
+      }
       const rels = rv.relays;
       if (rels) {
         for (let b = 0; b < rels.length; b++) {
-          if (_simGeoDist2(x, y, rels[b].x, rels[b].y) <= relR2) return true;
+          const rl = rels[b];
+          const dy = y - rl.y;
+          if (dy * dy <= COV_REL_R2) {
+            const ax = x > rl.x ? x - rl.x : rl.x - x;
+            if ((ax <= 0.15 || ax >= 1.85) && _simGeoDist2(x, y, rl.x, rl.y) <= COV_REL_R2) return true;
+          }
         }
       }
     }
     return false;
+  },
+
+  _getVortexSlow(pxI, pyI, bivMinX, bivMaxX, bivMinY, bivMaxY, pCount) {
+    if (pxI >= bivMinX && pxI <= bivMaxX && pyI >= bivMinY && pyI <= bivMaxY) {
+      const bvs = this.bivouacs;
+      for (let b = 0; b < bvs.length; b++) {
+        const bv = bvs[b];
+        const dxV = pxI - bv.x, dyV = pyI - bv.y;
+        if (dxV * dxV + dyV * dyV < 0.0324) return 0.75;
+      }
+    }
+    if (pCount > 0) {
+      const pings = this.pings;
+      for (let pk = 0; pk < pCount; pk++) {
+        if (_simGeoDist2(pxI, pyI, pings[pk].x, pings[pk].y) < 0.0324) return 0.75;
+      }
+    }
+    return 1.0;
   },
 
   _handlePlayerSenescence(i, dt, cat, tier, lifeRatio, risk) {
@@ -2070,7 +2226,55 @@ export const probesMethods = {
     let stopRad = 0.0055;
     let flags = 0; // bit1=arrivedDirect, bit2=isPatrolMove, bit4=isSiegeMove
 
-    if (fac === 0 && this.antMill) {
+    const sw = this.m2 && this.m2.swarm;
+    if (sw && (sw.activeMillSlots > 0 || sw.activeSinkSlots > 0) && sw.millId[i] !== 255) {
+      const mid = sw.millId[i];
+      if ((mid & 128) !== 0) {
+        const s = mid & 7;
+        if (s < sw.sinkPoolSize && sw.sinkActive[s]) {
+          const sdx = pxI - sw.sinkCx[s], sdy = pyI - sw.sinkCy[s];
+          const ang = Math.atan2(sdy, sdx) + 0.65;
+          this._goalTx = sw.sinkCx[s] + Math.cos(ang) * 0.014;
+          this._goalTy = sw.sinkCy[s] + Math.sin(ang) * 0.010;
+          this._goalStopRad = 0.003;
+          this._goalFlags = 0;
+          this.action[i] = ACT_FIGHT;
+          return;
+        }
+        sw.millId[i] = 255;
+      } else if (mid < sw.millPoolSize && sw.millActive[mid]) {
+        const mcx = sw.millCx[mid], mcy = sw.millCy[mid], mr = sw.millR[mid];
+        const mdx = pxI - mcx, mdy = pyI - mcy;
+        const ang = Math.atan2(mdy, mdx) + sw.millOmega[mid] * 0.45;
+        let mtx = mcx + Math.cos(ang) * mr;
+        let mty = mcy + Math.sin(ang) * mr * 0.72;
+        if (!this.isAerial[i] && geoGrid) {
+          const mh = geoGrid[this._geoIndex(mtx, mty)];
+          if (mh < -0.05 || mh > 0.48) {
+            this._releaseSwarmPool(i);
+            // Fall through to normal goal resolution so probe never oscillates at a shoreline
+          } else {
+            this._goalTx = mtx;
+            this._goalTy = mty;
+            this._goalStopRad = 0.004;
+            this._goalFlags = 0;
+            this.action[i] = ACT_EXPLORE;
+            return;
+          }
+        } else {
+          this._goalTx = mtx;
+          this._goalTy = mty;
+          this._goalStopRad = 0.004;
+          this._goalFlags = 0;
+          this.action[i] = ACT_EXPLORE;
+          return;
+        }
+      } else {
+        sw.millId[i] = 255;
+      }
+    }
+
+    if (fac === 0 && this.antMill && !this.antMill._fromPool) {
       const am = this.antMill;
       const mdx = pxI - am.x, mdy = pyI - am.y;
       const amR = am.r * 1.45;
@@ -2113,6 +2317,23 @@ export const probesMethods = {
       stopRad = 0.0075;
       const dhx = homeX - pxI, dhy = homeY - pyI;
       if (dhx * dhx + dhy * dhy <= (isArchiveRecall ? 0.000324 : 0.00011025)) flags = 1;
+      // R24: Attach player hauler to nearby active Physarum arterial conduit (with O(1) gen snapshot)
+      if (fac === 0 && !isArchiveRecall && sw && sw.arteryActiveCount > 0 && sw.routeEdge[i] < 0 && ((i + this._tickSeq) & 3) === 0) {
+        const actCnt = sw.arteryActiveCount < 16 ? sw.arteryActiveCount : 16;
+        const actEdges = sw.activeEdges;
+        for (let k = 0; k < actCnt; k++) {
+          const e = actEdges[k];
+          if (sw.aeState[e] !== 1) continue;
+          const a = sw.aeA[e], b = sw.aeB[e];
+          const mx = (sw.anX[a] + sw.anX[b]) * 0.5, my = (sw.anY[a] + sw.anY[b]) * 0.5;
+          const ex = pxI - mx, ey = pyI - my;
+          if (ex * ex + ey * ey <= 0.0144) {
+            sw.routeEdge[i] = e;
+            sw.routeGen[i] = sw.aeGen[e];
+            break;
+          }
+        }
+      }
       this._goalTx = tx; this._goalTy = ty; this._goalStopRad = stopRad; this._goalFlags = flags;
       return;
     }
@@ -2527,7 +2748,23 @@ export const probesMethods = {
     const timeWeaveBase = this.totalTime * 2.1;
     const hasSynergyWork = pRatchet || this.playerProbeCount >= 3 || this.fxRipples.length < 10 || this.wrecks.length > 0 || this.blackBoxes.length > 0 || pCount > 0;
     const reqAllowPush = allowRivalPush ? 1 : 0;
-    const antMillActive = this.antMill !== null;
+    const antMillActive = this.antMill !== null && !this.antMill._fromPool;
+    const sw = this.m2.swarm;
+    const swMillId = sw.millId;
+    const swRouteEdge = sw.routeEdge;
+    const swAeSpd = sw.aeSpeedMul;
+    const swShimMark = sw.shimCellMark;
+    const swHasFlags = (sw.infectCount | sw.shutdownCount) !== 0;
+    let bivMinX = 2, bivMaxX = -2, bivMinY = 2, bivMaxY = -2;
+    if (vortexActive) {
+      const bvs = this.bivouacs;
+      for (let b = 0; b < bvs.length; b++) {
+        const bx = bvs[b].x, by = bvs[b].y;
+        if (bx < bivMinX) bivMinX = bx; if (bx > bivMaxX) bivMaxX = bx;
+        if (by < bivMinY) bivMinY = by; if (by > bivMaxY) bivMaxY = by;
+      }
+      bivMinX -= 0.181; bivMaxX += 0.181; bivMinY -= 0.181; bivMaxY += 0.181;
+    }
 
     for (let ai = 0; ai < aLen; ai++) {
       const i = activeIds[ai];
@@ -2536,6 +2773,8 @@ export const probesMethods = {
       const cat = catArr[i];
       const tier = tierArr[i];
       const rv = (fac > 0 && fac < 255) ? rivals[fac - 1] : null;
+
+      if (swHasFlags && this._tickProbeSwarmFlags(i, fac, cat, tier, dt)) continue;
 
       // 1. Finite lifespan & moving fog reveal
       let senescence = 0;
@@ -2719,6 +2958,7 @@ export const probesMethods = {
         const isPatrolCached = (gf & 2) !== 0 && patrolX[i] < 50;
         const isSoldierCached = cat === CAT_SOLDIER && ((i + tickSeq) & 7) !== 0;
         const canUseCachedGoal = (gf & 8) !== 0 && !siphoningVent && !isArchiveRecall && !(fac === 0 && antMillActive)
+          && swMillId[i] === 255
           && (((gf & 16) !== 0) === haulingHome)
           && (
             (cat === CAT_SOLDIER && isSoldierCached && !haulingHome) ||
@@ -2767,21 +3007,17 @@ export const probesMethods = {
             if (ldx * ldx + ldy * ldy < localStormR2) speedMod *= 0.65;
           }
           const trailBoost = (fac === 0 && trailGrid[cell] === 1) ? playerTrailMul : 1.0;
+          const spModSpeed = fac === 0 ? pSpeedBase : (rv ? rv._speedMult : 1.0);
           const expSpeedBoost = (cat === CAT_EXPLORER && ((fac === 0 && dirIsExp) || (rvDir && rvDir.id === 'expansion'))) ? 1.25 : 1.0;
           const improvBoost = improvTimer[i] > 0 ? 1.28 : 1.0;
-          const spModSpeed = fac === 0 ? pSpeedBase : (rv ? rv._speedMult : 1.0);
 
-          let vortexSlow = 1.0;
-          if (vortexActive && fac > 0) {
-            for (let b = 0; b < this.bivouacs.length; b++) {
-              const dxV = pxI - this.bivouacs[b].x, dyV = pyI - this.bivouacs[b].y;
-              if (dxV * dxV + dyV * dyV < 0.0324) { vortexSlow = 0.75; break; }
-            }
-            if (vortexSlow === 1.0 && pCount > 0) {
-              for (let pk = 0; pk < pCount; pk++) {
-                if (_simGeoDist2(pxI, pyI, pings[pk].x, pings[pk].y) < 0.0324) { vortexSlow = 0.75; break; }
-              }
-            }
+          let vortexSlow = (vortexActive && fac > 0)
+            ? this._getVortexSlow(pxI, pyI, bivMinX, bivMaxX, bivMinY, bivMaxY, pCount)
+            : 1.0;
+          if (fac === 0) {
+            vortexSlow *= swAeSpd[swRouteEdge[i] + 1];
+          } else if (gridContested[cell] === 1) {
+            vortexSlow *= (swShimMark[cell] === sw.shimMarkTag ? 0.82 : 1.0);
           }
 
           const aerial = isAerial[i] === 1;
@@ -2890,7 +3126,7 @@ export const probesMethods = {
           this.observedFunctions[this.role[i]] += localFocus * dt;
           this.observedCategories[cat] += localFocus * dt;
         }
-        if (hasSynergyWork && (((i + tickSeq) & 3) === 0 || this.wrecks.length > 0 || this.blackBoxes.length > 0)) {
+        if (hasSynergyWork && (((i + tickSeq) & 3) === 0 || (this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0)) {
           f64[8] = localFocus;
           this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0);
         }
