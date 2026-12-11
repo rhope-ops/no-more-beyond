@@ -92,7 +92,8 @@ export function initM25State(seed, config = {}) {
       lastBfsCells: 0,
       drawCalls: 0,
       drawAssertViolations: 0
-    }
+    },
+    presence: null
   };
 }
 

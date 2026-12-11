@@ -51,6 +51,15 @@ export {
   stepSwarm64k, createSwarmMessageFrame, createBlobWorkerUrl,
   computeSunVector, isPointNightside, applyNightsideSolarTrim
 } from './swarm64k.js';
+export {
+  M25_CONTACT_HARVEST_R, M25_ACTIVE_OVERRIDES, M25_RETIRED_OVERRIDES,
+  CELLFX_FC, CELLFX_AVATAR, CELLFX_QUARRY_COVER, CELLFX_DRIFT,
+  packPlasmid, unpackPlasmid, initM25PresenceState,
+  getQuarryRimAngle, canContactHarvest, excavateQuarryCell,
+  rebuildDoctrineDistanceField, emitDoctrineWave, getEffectiveDoctrineAtCell,
+  isOverrideAllowedM25, computeFocalBandwidth, computeUnifiedBandwidth, stepFocalCoherenceTick,
+  stepQuorumLockdownNode, stepArchiveInterestWindow, tryTransferPlasmid, clearPlasmidsOnRecession
+} from './m25_presence.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
