@@ -697,7 +697,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
         eng.m2.nearOrbitNeveniteThisWindow = numClamp(rawM2.nearOrbitNeveniteThisWindow, 0, 100, 0);
         eng.m2.huskReclaimCount = Math.round(numClamp(rawM2.huskReclaimCount, 0, 5, 0));
         eng.m2.windowExhaustion = numClamp(rawM2.windowExhaustion, 0, 1, 0);
-        eng.m2.playerPeakProbes = Math.round(numClamp(rawM2.playerPeakProbes, 1, 8192, 1));
+        eng.m2.playerPeakProbes = Math.round(numClamp(rawM2.playerPeakProbes, 1, eng.maxProbes, 1));
         eng.m2.overshootIntegral = numClamp(rawM2.overshootIntegral, 0, 1e6, 0);
         eng.m2.windowElapsed = numClamp(rawM2.windowElapsed, 0, 1e6, 0);
         if (rawM2.convergence && typeof rawM2.convergence === 'object' && !Array.isArray(rawM2.convergence)) {
@@ -1524,7 +1524,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
           rv.aggressionStreak = Math.round(numClamp(rs.aggressionStreak, 0, 999, 0));
           rv.transmutedThisWindow = Math.round(numClamp(rs.transmutedThisWindow, 0, 6, 0));
           rv.coreHpLossThisWindow = numClamp(rs.coreHpLossThisWindow, 0, rv.maxHp || 2000, 0);
-          rv.peakProbesThisWindow = Math.round(numClamp(rs.peakProbesThisWindow, 1, 8192, 1));
+          rv.peakProbesThisWindow = Math.round(numClamp(rs.peakProbesThisWindow, 1, eng.maxProbes, 1));
           rv.supplyFactor = numClamp(rs.supplyFactor, 0, 1, 1);
           rv.level = Math.round(numClamp(rs.level, 1, 99, 1));
           rv.lastExhaustPulse = typeof rs.lastExhaustPulse === 'string' ? rs.lastExhaustPulse.slice(0, 32) : null;

@@ -99,7 +99,7 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.faction = new Uint8Array(N);   // 0 = player, 1..K = rivals, 255 = aberrant hostile
     this.targetNode = new Int16Array(N);
     this.targetVent = new Int8Array(N); // -1 if material node, >=0 if siphoning Thermal Vent
-    this.chainPrev = new Int16Array(N); // -1 if unlinked, else index of anchor probe behind
+    this.chainPrev = new Int32Array(N); // -1 if unlinked, else index of anchor probe behind
     this.improvTimer = new Float32Array(N); // >0 while probe is actively improvising / aligned with a ripple
     this.age = new Float32Array(N);     // elapsed operational age (seconds)
     this.maxAge = new Float32Array(N);  // finite lifespan (scales with generation, tier, statLife, optimizations)
@@ -110,7 +110,7 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.statCap = new Float32Array(N);
     this.statLife = new Float32Array(N);
     this.statSensor = new Float32Array(N);
-    this.tandemLeader = new Int16Array(N); // -1 if solo, else index of veteran leader probe
+    this.tandemLeader = new Int32Array(N); // -1 if solo, else index of veteran leader probe
     this.isReplete = new Uint8Array(N);    // 1 if anchored as a Replete living Energy battery
     this.isAerial = new Uint8Array(N);     // 1 if high-altitude flying SKY-SCOUT Explorer
     this.lastFogX = new Float32Array(N);
@@ -126,7 +126,7 @@ export function initEngineState(seed = 20261209, config = {}) {
     this._homeCacheX = new Float32Array(N);
     this._homeCacheY = new Float32Array(N);
     this._homeCacheId = new Int16Array(N);
-    this._probeCell = new Int16Array(N);
+    this._probeCell = new Int32Array(N);
     this._probeGx = new Uint8Array(N);
     this._probeGy = new Uint8Array(N);
     this._goalX = new Float32Array(N);
@@ -137,18 +137,18 @@ export function initEngineState(seed = 20261209, config = {}) {
     this._boidY = new Float32Array(N);
     this.alive = new Uint8Array(N);
     this.activeCount = 0;
-    this._activeIds = [];
-    this._playerIds = [];
+    this._activeIds = new Int32Array(N);
+    this._playerIds = new Int32Array(N);
     this._directorIds = [];
     this._foeIds = [];
     this._catCounts = new Int32Array(6);
-    this._nodeCounts = new Uint16Array(1500);
-    this._nodeHarvCounts = new Uint16Array(1500);
-    this._ventCounts = new Uint16Array(256);
+    this._nodeCounts = new Uint32Array(1500);
+    this._nodeHarvCounts = new Uint32Array(1500);
+    this._ventCounts = new Uint32Array(256);
     this._isRatchetAnchor = new Uint8Array(N);
     this._archiveRecall = new Uint8Array(N);
-    this._livePlayerSlots = new Int16Array(N);
-    this._livePlayerPos = new Int16Array(N);
+    this._livePlayerSlots = new Int32Array(N);
+    this._livePlayerPos = new Int32Array(N);
     this._livePlayerCount = 0;
     this._playerDirectorCount = 0;
     this._highWaterSlot = 0;
@@ -172,11 +172,11 @@ export function initEngineState(seed = 20261209, config = {}) {
     this._gridW = 64;
     this._gridH = 48;
     const gridCells = this._gridW * this._gridH;
-    this._gridHead = new Int16Array(gridCells);
-    this._gridNext = new Int16Array(N);
+    this._gridHead = new Int32Array(gridCells);
+    this._gridNext = new Int32Array(N);
     this._gridMask = new Uint32Array(gridCells);
     this._gridContested = new Uint8Array(gridCells);
-    this._occCells = new Int16Array(gridCells);
+    this._occCells = new Int32Array(gridCells);
     this._occCount = 0;
     this._trailGrid = new Uint8Array(gridCells);
     this._chokeFrontP = new Uint8Array(gridCells);
@@ -194,7 +194,10 @@ export function initEngineState(seed = 20261209, config = {}) {
       cachedDirRank: -1,
       cachedDirObj: null,
       siegeCnt: new Int32Array(32),
-      siegePow: new Float64Array(32)
+      siegePow: new Float64Array(32),
+      activeLen: 0,
+      playerLen: 0,
+      linkedTarget: new Uint8Array(N)
     };
 
     // Pre-declare EVERY instance property in constructor (locks V8 Double & Object hidden classes -> 0 wrong-map deopts!)
@@ -293,7 +296,7 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.logicalMultiplier = 1.5;
     this.playerProbeCount = 0;
     this._factionCounts = new Int32Array(32);
-    this._freeStack = new Int16Array(N);
+    this._freeStack = new Int32Array(N);
     this._freeTop = N;
     this.pingCooldown = 0.5;
     this.bivouacs = [];
@@ -495,13 +498,13 @@ export function initEngineState(seed = 20261209, config = {}) {
         millCy: new Float32Array(32),
         millR: new Float32Array(32),
         millOmega: new Float32Array(32),
-        millCount: new Uint16Array(32),
+        millCount: new Uint32Array(32),
         millTtl: new Float32Array(32),
         millFaction: new Uint8Array(32),
         millLureOwner: new Int8Array(32).fill(-1),
         millRollTimer: 0,
         lureCooldown: 0,
-        millFactionCounts: new Uint16Array(32),
+        millFactionCounts: new Uint32Array(32),
         // R24: Physarum Arterial Graph (<= 256 nodes, <= 1024 edges)
         anCount: 0,
         anX: new Float32Array(256),
@@ -538,7 +541,7 @@ export function initEngineState(seed = 20261209, config = {}) {
         aeSpeedMul: new Float32Array(1025).fill(1.0),
         // R25: Shimmering Waves & Thermal Sink Ball Pool (size 8)
         shimActiveCount: 0,
-        shimActiveIds: new Uint16Array(128),
+        shimActiveIds: new Uint32Array(128),
         shimActiveLen: 0,
         shimCellMark: new Uint8Array(this._gridW * this._gridH),
         shimMarkTag: 255,
@@ -546,9 +549,9 @@ export function initEngineState(seed = 20261209, config = {}) {
         sinkActive: new Uint8Array(8),
         sinkCx: new Float32Array(8),
         sinkCy: new Float32Array(8),
-        sinkTargetId: new Int16Array(8).fill(-1),
+        sinkTargetId: new Int32Array(8).fill(-1),
         sinkHeat: new Float32Array(8),
-        sinkCount: new Uint16Array(8),
+        sinkCount: new Uint32Array(8),
         sinkTtl: new Float32Array(8),
         sinkFaction: new Uint8Array(8),
         targetShutdownT: new Float32Array(N),
@@ -618,8 +621,9 @@ export const stateMethods = {
     this._goalF.fill(0);
     this._boidX.fill(0);
     this._boidY.fill(0);
-    this._activeIds.length = 0;
-    this._playerIds.length = 0;
+    this._internal.activeLen = 0;
+    this._internal.playerLen = 0;
+    this._internal.linkedTarget.fill(0);
     this._directorIds.length = 0;
     this._foeIds.length = 0;
     this._catCounts.fill(0);
