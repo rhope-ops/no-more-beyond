@@ -7,7 +7,7 @@
 - **Results after the 4A vein fix 30372aa (2026-12-11):** m25 e2e 62/63, A45 FAILS one-sided (60-APM bot gains 3.11% > 3%); parity smoke `--m25` 17/20 (gate: route spread 2 > 1, Eco W7-W10 60% < 70%); check.py PASS. Earlier (before the fix, Autonomy acted as Archive): A45 PASS, smoke 18/20. Asked the Maintainer: merge with known balance failures, hold, or tune.
 - **Measurements:** CPU `docs/reviews/2026-12-11-probe-budget.md`; real GPU `docs/reviews/2026-12-11-probe-budget-gpu.md`; page https://claude.ai/artifact/CPmZDsTkvpciNYqzJn6UeG.
 - **Decided 2026-12-11 (1A 2A 3A, `docs/DECISIONS.md`):** keep 5A; keep 4A as built, revisit balance in the probe scale stage; A45 APM check one-sided as the spec words it. Approved for later: "probe scale" stage (fix one sim step per frame first, then rerun the bench page).
-- AWAITING MERGE OK: claude/m25-econ-ripple-a45 — the Maintainer's answer on the A45 and parity failures, and a fresh review of 30372aa with 0 MAJOR.
+- DECIDED 2026-12-11 ("1a"): merge claude/m25-econ-ripple-a45 to main with 2 KNOWN BALANCE FAILURES, to fix in the probe scale stage: A45 (60 inputs/min bot +3.11%, limit 3%) and parity smoke `--m25` (17/20; Eco W7–W10 60% < 70%). Merge on green checks + fresh review 0 MAJOR. Next after merge: wire the 41 stubs, M6, M7, Phase C C1–C6.
 
 ---
 
