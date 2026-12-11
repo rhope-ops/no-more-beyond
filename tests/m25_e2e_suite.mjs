@@ -13,7 +13,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
+import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 
 import * as sim from '../src/sim.js';
 import { GAME } from '../src/catalog.js';
@@ -1557,76 +1559,250 @@ register('T4-PERF-262K', 4, 'R62,ProbeMax', () => {
   return runSwarmPerfGate(262144);
 });
 
-register('T4-PARITY-5BOT', 4, 'A19,A45', () => {
-  const bots = [
-    { id: 'Aggro', dirs: ['aggression'], apm: 6, doctrineCode: 6 },
-    { id: 'Eco', dirs: ['collection'], apm: 6, doctrineCode: 1 },
-    { id: 'Cog', dirs: ['expansion'], apm: 6, doctrineCode: 4 },
-    { id: 'Mixed', dirs: ['collection', 'expansion', 'aggression'], apm: 6, doctrineCode: 2 },
-    { id: 'B5_HandsOff', dirs: ['collection'], apm: 0, doctrineCode: 0 }
-  ];
-  const scores = {};
-  const windows = {};
+// A45 option A: 4 reactive bots + B5 Hands-Off. Bots read only public engine state (threats, resources,
+// phase, window) and choose directives, drafts, doctrine and pings from it. Score = mean of end-of-window
+// snapshots over W7-W10 (R44); median over PARITY_SEEDS per bot. Bounds are A45's and are not tuned here.
+const PARITY_SEEDS = [20261209, 20261211, 20261213, 20261217, 20261219];
+const PARITY_BOTS = ['Aggro', 'Eco', 'Cog', 'Mixed', 'B5_HandsOff'];
+const PARITY_DRAFT_WEIGHTS = {
+  Aggro: { combatMult: 38, soldierCombatMult: 42, surrenderBonus: 30, salvageBonus: 22, repMult: 22, speedBonus: 16, addBivouac: 20, energyDrainCut: 18 },
+  Eco: { harvestFlat: 40, haulMult: 42, haulCapFlat: 30, bonusSlots: 26, orbitMult: 32, ventMult: 22, energyDrainCut: 24, repMult: 28, addCaches: 24 },
+  Cog: { xpGainMult: 44, xpRelayMult: 40, revBonus: 40, capacityFlat: 34, fidelityFlat: 32, addBivouac: 32, improvBonus: 28, spawnDirectors: 30 },
+  Mixed: { repMult: 24, haulMult: 22, harvestFlat: 22, combatMult: 20, xpGainMult: 22, capacityFlat: 20, fidelityFlat: 18, addBivouac: 22, energyDrainCut: 20 }
+};
 
-  function pickDirective(bot, winNum) {
-    return bot.dirs[(Math.max(1, winNum) - 1) % bot.dirs.length];
+function parityDist(ax, ay, bx, by) {
+  let dx = ax - bx;
+  if (dx > 1.0) dx -= 2.0;
+  else if (dx < -1.0) dx += 2.0;
+  return Math.hypot(dx, ay - by);
+}
+
+function parityReadState(e) {
+  const core = e.bivouacs[0] || { x: 0, y: 0 };
+  let nearHostile = null;
+  let nearD = 1e9;
+  for (const rv of e.rivals) {
+    if (!e.isRivalHostile(rv)) continue;
+    const d = parityDist(rv.x, rv.y, core.x, core.y);
+    if (d < nearD) { nearD = d; nearHostile = rv; }
   }
+  let vein = null;
+  let veinVal = -1;
+  for (const nd of e.nodes) {
+    if (!nd || !nd.revealed || nd.amount <= 4) continue;
+    const val = (nd.tier + 1) * 25 + Math.min(80, nd.amount) - parityDist(nd.x, nd.y, core.x, core.y) * 60;
+    if (val > veinVal) { veinVal = val; vein = nd; }
+  }
+  const probes = e.playerProbeCount + e.getM25SwarmExtraProbes();
+  return {
+    core,
+    win: e.windowNum || 1,
+    probes,
+    res: sumResources(e.resources),
+    lowEnergy: e.energy < e.energyCap * 0.40,
+    exhausted: (e.exhaustion || 0) >= 0.65,
+    threatened: Boolean(e.m2 && e.m2.playerCoreBesieged) || e.coreHp < 92 || e.convergenceState === 'sabotage',
+    nearHostile,
+    nearHostileD: nearD,
+    vein
+  };
+}
 
-  function runBot(bot, seed, extraClicks = 0) {
-    const e = new NMBEngine(seed, { ...GAME.presets.standard, m25: true });
-    assert.ok(e.m25 && e.m25.presence,
-      'T4-PARITY-5BOT requires engine.m25.presence wired on live NMBEngine before running 5-bot & APM parity');
-    sim.rebuildDoctrineDistanceField(e, 0, [{ x: e.bivouacs[0].x, y: e.bivouacs[0].y }]);
-    startWindow1(e, pickDirective(bot, 1));
-    let ticks = 0;
-    const maxTicks = 1800; // 3 minutes sim time (multi-window fast parity sweep)
-    const activePeriod = bot.apm > 0 ? Math.max(1, Math.round(600 / bot.apm)) : 0; // 10 Hz -> 600 ticks/min
-    while (ticks < maxTicks && (e.windowNum || 1) <= 3 && !e.gameOver && !e.victory) {
-      const nextDir = pickDirective(bot, (e.windowNum || 1) + 1);
-      if (e.phase === 'introspection') {
-        draftIntrospection(e, nextDir);
-      } else if (e.phase === 'contemplation') {
-        e.chooseDirective(pickDirective(bot, e.windowNum || 1));
+function parityChooseDirective(botId, s) {
+  if (s.win <= 1) return 'collection';
+  if (s.win === 2) return 'expansion';
+  if (botId === 'Aggro') return s.exhausted ? 'consolidation' : (s.probes >= 40 && !s.lowEnergy ? 'aggression' : 'collection');
+  if (botId === 'Eco') return (s.threatened || s.lowEnergy) ? 'consolidation' : 'collection';
+  if (botId === 'Cog') return s.lowEnergy ? 'consolidation' : 'improvisation';
+  // Mixed: answer threats first, then the weakest economy lever
+  if (s.threatened) return s.probes >= 40 ? 'aggression' : 'consolidation';
+  if (s.lowEnergy || s.exhausted) return 'consolidation';
+  if (s.res < 60) return 'collection';
+  return s.nearHostileD < 0.45 && s.probes >= 60 ? 'aggression' : 'expansion';
+}
+
+function parityChooseDoctrine(botId, e, s) {
+  // returns [riskIdx, priorityIdx]
+  if (botId === 'Aggro') return s.threatened ? [0, 2] : [1, 2];
+  if (botId === 'Eco') return [0, s.win <= 4 ? 0 : 1];
+  if (botId === 'Cog') return [e.getFidelityFor(3, 0) >= 0.45 && !s.threatened ? 2 : 1, 0];
+  if (s.threatened) return [0, 2];
+  return s.lowEnergy ? [0, 1] : [1, 1];
+}
+
+function parityDraft(e, botId) {
+  const w = PARITY_DRAFT_WEIGHTS[botId];
+  for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+    const pool = e.introspectionPools?.[poolName] || [];
+    const scored = pool.map((card, idx) => {
+      let sc = card && card.era === 'late' ? 16 : (card && card.era === 'mid' ? 8 : 0);
+      if (card && card.effect) {
+        for (const [k, v] of Object.entries(card.effect)) {
+          if (!w[k]) continue;
+          sc += typeof v === 'number' ? w[k] * Math.min(2.5, Math.max(0.5, Math.abs(v) * 4)) : (v === true ? w[k] : 0);
+        }
       }
-      // Genuine active interventions for apm > 0 bots; B5_HandsOff (apm === 0) takes ZERO mid-window interventions
-      if (activePeriod > 0 && ticks > 0 && (ticks % activePeriod === 0)) {
-        const docCode = bot.id === 'Mixed' ? ((bot.doctrineCode + ((ticks / activePeriod) | 0)) % 9) : bot.doctrineCode;
-        sim.emitDoctrineWave(e, 0, docCode, ticks);
-        e.m25.presence.fcActive[0] = 1;
-        e.m25.presence.fcRadius[0] = 0.22;
-        sim.stepFocalCoherenceTick(e, 0, 0, 0.02, false);
+      if (card && card.kind === 'blueprint_gamble' && Number(card.fidelityPct ?? 50) < 35) sc -= 120;
+      return { idx, sc };
+    });
+    scored.sort((a, b) => b.sc - a.sc || a.idx - b.idx);
+    for (let k = 0; k < Math.min(2, scored.length); k++) e.pickPoolCard(poolName, scored[k].idx);
+  }
+  if (!e.isIntrospectionReady()) {
+    for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+      const pool = e.introspectionPools?.[poolName] || [];
+      for (let idx = 0; idx < pool.length && (e.introspectionPicks[poolName]?.length || 0) < Math.min(2, pool.length); idx++) {
+        if (!e.introspectionPicks[poolName].includes(idx)) e.pickPoolCard(poolName, idx);
       }
-      if (extraClicks > 0 && (ticks % 10 === 0)) {
-        // High-APM spam clicks (60 APM vs 6 APM)
-        sim.emitDoctrineWave(e, 0, (ticks / 10) % 9, ticks);
-      }
-      stepSafe(e, 0.1);
-      ticks++;
     }
-    const win = e.windowNum || 1;
-    const score = (e.playerProbeCount * 10) + sumResources(e.resources) + (e.schemaXp * 2) + (win * 500);
-    return { score, win };
   }
+  e.confirmIntrospectionPools();
+}
 
-  for (const bot of bots) {
-    const r = runBot(bot, 20261209, 0);
-    scores[bot.id] = r.score;
-    windows[bot.id] = r.win;
+// One input per call at most (doctrine change, ring build or ping). Returns 1 if an input was made.
+function parityAct(botId, e) {
+  const s = parityReadState(e);
+  const [rk, pr] = parityChooseDoctrine(botId, e, s);
+  if (rk !== e.riskIdx || pr !== e.priorityIdx) {
+    e.setDoctrine(rk, pr);
+    return 1;
   }
-  const bestScore = Math.max(scores.Aggro, scores.Eco, scores.Cog, scores.Mixed);
-  const b5Ratio = bestScore > 0 ? scores.B5_HandsOff / bestScore : 0;
-  const bestWin = Math.max(windows.Aggro, windows.Eco, windows.Cog, windows.Mixed);
-  const winGap = Math.abs(bestWin - windows.B5_HandsOff);
+  if ((botId === 'Eco' || botId === 'Mixed') && e.canBuildMassDriverRing()) {
+    e.buildMassDriverRing();
+    return 1;
+  }
+  if ((e.pingCooldown || 0) > 0) return 0;
+  if (s.threatened) return e.placePriorityPing(s.core.x, s.core.y, 2) ? 1 : 0;
+  if ((botId === 'Aggro' || (botId === 'Mixed' && e.windowDirective === 'aggression')) && s.probes >= 40 && s.nearHostile) {
+    return e.placePriorityPing(s.nearHostile.x, s.nearHostile.y, 2) ? 1 : 0;
+  }
+  if (s.vein) return e.placePriorityPing(s.vein.x, s.vein.y, botId === 'Cog' ? 0 : 1) ? 1 : 0;
+  return 0;
+}
 
-  const lowApm = runBot(bots[3], 20261211, 0).score;
-  const highApm = runBot(bots[3], 20261211, 60).score;
+function parityScore(e) {
+  const probes = e.playerProbeCount + e.getM25SwarmExtraProbes();
+  return probes * 10 + sumResources(e.resources) + e.schemaXp * 2 + (e.windowNum || 1) * 500;
+}
+
+export function runParityBotJob({ botId, seed, apm }) {
+  const e = new NMBEngine(seed, { ...GAME.presets.standard, m25: true });
+  const handsOff = botId === 'B5_HandsOff';
+  const period = apm > 0 ? Math.max(1, Math.round(600 / apm)) : 0; // 10 Hz -> 600 ticks/min
+  const snaps = {};
+  let inputs = 0;
+  let activeTicks = 0;
+  for (let i = 0; i < 40 && e.phase === 'intro'; i++) {
+    e.step(0.1);
+    if (e.phaseTime >= GAME.pacing.introSkipAfter) e.skipIntro();
+  }
+  if (handsOff) e.autoCycle = true; // R21 Hands-off Auto-Cycle: engine carries directive and default drafts
+  let lastWin = e.windowNum || 1;
+  const maxTicks = 12 * 2400;
+  for (let t = 0; t < maxTicks; t++) {
+    if (e.phase === 'victory' || e.phase === 'core_reset' || e.convergenceState === 'converged' || (e.windowNum || 1) > 10) break;
+    if (e.phase === 'contemplation' && !e.directiveLocked) {
+      if (handsOff) e.chooseDirective(e.windowDirective || 'collection');
+      else e.chooseDirective(parityChooseDirective(botId, parityReadState(e)));
+    } else if (e.phase === 'introspection') {
+      if (handsOff) {
+        for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+          const n = Math.min(2, (e.introspectionPools?.[poolName] || []).length);
+          for (let k = 0; k < n; k++) e.pickPoolCard(poolName, k);
+        }
+        e.confirmIntrospectionPools();
+      } else {
+        parityDraft(e, botId);
+      }
+    }
+    if (e.miraclePrompt) e.resolveMiracleChoice(handsOff ? 'self' : (botId === 'Aggro' ? 'operate' : 'consolidate'));
+    if (e.collapsePrompt) e.resolveCollapseChoice(handsOff ? 'assimilate' : (botId === 'Eco' || (e.exhaustion || 0) > 0.70 ? 'dismantle' : 'assimilate'));
+    if (e.phase === 'accumulation') {
+      activeTicks++;
+      if (period > 0 && activeTicks % period === 0) inputs += parityAct(botId, e);
+    }
+    e.step(0.1);
+    const w = e.windowNum || 1;
+    if (w !== lastWin) {
+      snaps[lastWin] = parityScore(e);
+      lastWin = w;
+    }
+  }
+  const finalScore = parityScore(e);
+  let sum = 0;
+  for (let w = 7; w <= 10; w++) sum += (snaps[w] !== undefined ? snaps[w] : finalScore);
+  return {
+    botId, seed, apm,
+    score: sum / 4,
+    finalWindow: Math.min(10, e.windowNum || 1),
+    ended: e.phase === 'victory' || e.convergenceState === 'converged' ? 'converged' : (e.phase === 'core_reset' ? 'core_reset' : 'w10'),
+    inputs,
+    inputsPerMin: activeTicks > 0 ? inputs / (activeTicks / 600) : 0
+  };
+}
+
+async function runParityJobs(jobs) {
+  const workerCount = Math.max(1, Math.min(jobs.length, os.availableParallelism ? os.availableParallelism() : 2));
+  const out = new Array(jobs.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: workerCount }, () => new Promise((resolve, reject) => {
+    const wk = new Worker(__filename, { argv: ['--parity-worker'] });
+    let cur = -1;
+    const dispatch = () => {
+      if (next < jobs.length) { cur = next++; wk.postMessage(jobs[cur]); } else { wk.postMessage(null); }
+    };
+    wk.on('message', (msg) => {
+      if (!msg.ok) { wk.terminate(); reject(new Error(msg.error)); return; }
+      out[cur] = msg.result;
+      dispatch();
+    });
+    wk.on('error', reject);
+    wk.on('exit', () => resolve());
+    dispatch();
+  })));
+  return out;
+}
+
+function medianOf(arr) {
+  const s = arr.slice().sort((a, b) => a - b);
+  const n = s.length;
+  return n === 0 ? 0 : (n % 2 ? s[(n - 1) >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2);
+}
+
+register('T4-PARITY-5BOT', 4, 'A19,A45', async () => {
+  const jobs = [];
+  for (const botId of PARITY_BOTS) {
+    for (const seed of PARITY_SEEDS) jobs.push({ botId, seed, apm: botId === 'B5_HandsOff' ? 0 : 6 });
+  }
+  for (const seed of PARITY_SEEDS) jobs.push({ botId: 'Mixed', seed, apm: 60 });
+  const res = await runParityJobs(jobs);
+
+  const med = {};
+  const medWin = {};
+  for (const botId of PARITY_BOTS) {
+    const rs = res.filter(r => r.botId === botId && r.apm === (botId === 'B5_HandsOff' ? 0 : 6));
+    med[botId] = medianOf(rs.map(r => r.score));
+    medWin[botId] = medianOf(rs.map(r => r.finalWindow));
+  }
+  const active = ['Aggro', 'Eco', 'Cog', 'Mixed'];
+  let best = active[0];
+  for (const b of active) if (med[b] > med[best]) best = b;
+  const b5Ratio = med[best] > 0 ? med.B5_HandsOff / med[best] : 0;
+  const winGap = Math.abs(medWin[best] - medWin.B5_HandsOff);
+  const lowApm = med.Mixed;
+  const highApm = medianOf(res.filter(r => r.botId === 'Mixed' && r.apm === 60).map(r => r.score));
   const apmDelta = lowApm > 0 ? Math.abs(highApm - lowApm) / lowApm : 0;
+  const ipm = (apm) => medianOf(res.filter(r => r.botId === 'Mixed' && r.apm === apm).map(r => r.inputsPerMin));
+  const detail = `medians ${active.concat('B5_HandsOff').map(b => `${b}=${med[b].toFixed(0)}/W${medWin[b]}`).join(' ')}` +
+    ` best=${best} B5=${(b5Ratio * 100).toFixed(1)}% winGap=${winGap} apm60vs6=${(apmDelta * 100).toFixed(2)}%` +
+    ` (Mixed inputs/min ${ipm(6).toFixed(2)} vs ${ipm(60).toFixed(2)}; scores ${lowApm.toFixed(0)} vs ${highApm.toFixed(0)})`;
 
   assert.ok(b5Ratio >= 0.60 && b5Ratio <= 0.90,
-    `A45: B5 Hands-Off ratio ${(b5Ratio * 100).toFixed(1)}% outside hard bounds [60%, 90%]`);
-  assert.ok(winGap <= 1, `A45: B5 window gap ${winGap} > 1`);
-  assert.ok(apmDelta <= 0.03, `A45: 60 vs 6 APM delta ${(apmDelta * 100).toFixed(2)}% exceeds 3%`);
-  return `B5=${(b5Ratio * 100).toFixed(1)}% winGap=${winGap} apmDelta=${(apmDelta * 100).toFixed(2)}%`;
+    `A45: B5 Hands-Off ratio ${(b5Ratio * 100).toFixed(1)}% outside hard bounds [60%, 90%] (${detail})`);
+  assert.ok(winGap <= 1, `A45: B5 window gap ${winGap} > 1 (${detail})`);
+  assert.ok(apmDelta <= 0.03, `A45: 60 vs 6 APM gain ${(apmDelta * 100).toFixed(2)}% exceeds 3% (${detail})`);
+  return detail;
 });
 
 register('T4-LIVE-LOOP-W1-W4', 4, 'R44-R92,LiveLoop', () => {
@@ -1648,8 +1824,18 @@ register('T4-LIVE-LOOP-W1-W4', 4, 'R44-R92,LiveLoop', () => {
 });
 
 // ============================================================================
-// Execute Selected Tests
+// Execute Selected Tests (worker threads only serve T4-PARITY-5BOT jobs)
 // ============================================================================
+if (!isMainThread) {
+  parentPort.on('message', (job) => {
+    if (!job) { process.exit(0); }
+    try {
+      parentPort.postMessage({ ok: true, result: runParityBotJob(job) });
+    } catch (err) {
+      parentPort.postMessage({ ok: false, error: err && err.stack ? err.stack : String(err) });
+    }
+  });
+} else {
 const tStartAll = performance.now();
 const selected = tests.filter((t) => {
   if (cliTier !== 'all' && String(t.tier) !== cliTier) return false;
@@ -1716,3 +1902,4 @@ if (cliJson) {
 }
 
 process.exit(failed === 0 && results.length > 0 ? 0 : 1);
+}
