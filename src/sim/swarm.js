@@ -1619,11 +1619,11 @@ export const swarmMethods = {
     }
   },
 
-  _tickPlayerSynergies(i, cat, cgx, cgy, haulingHome) {
+  _tickPlayerSynergies(i, cat, cgx, cgy, haulingHome, cellRisk) {
     const dt = this._f64[0];
     const localFocus = this._f64[8];
     const dir = this._curDir;
-    const risk = this._curRisk;
+    const risk = cellRisk || this._curRisk; // R45: the probe's cell doctrine
     const gW = this._gridW, gH = this._gridH;
     const pxI = this.px[i], pyI = this.py[i];
     if (this.mods.ratchetUnlock && !this.isAerial[i] && !haulingHome

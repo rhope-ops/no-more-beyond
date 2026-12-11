@@ -17,6 +17,9 @@ import {
   pkGetAspectLut, pkMarkContestedFast
 } from './probe_kernel.js';
 
+// R45: resolved cell doctrine (0..8 = risk * 3 + priority) -> catalog rows, O(1) per probe
+const DOC_RISK = Array.from({ length: 9 }, (_, d) => GAME.doctrine.risks[(d / 3) | 0]);
+const DOC_PRIO = Array.from({ length: 9 }, (_, d) => GAME.doctrine.priorities[d % 3]);
 const COV_CORE_R2 = (GAME.antiSnowball?.coreCoverRadius ?? 0.085) ** 2;
 const COV_REL_R2 = (GAME.antiSnowball?.relayCoverRadius ?? 0.065) ** 2;
 const _m25FlowOut = { dx: 0, dy: 0, dist: 0 };
@@ -2081,7 +2084,7 @@ export const probesMethods = {
           }
         } else if (spawnedIdx >= 0) {
           // R12 / M6: Subsequent Revelations automatically follow the active Doctrine Priority (Archive / Autonomy / Field)
-          const autoChoice = this.priorityIdx === 0 ? 'archive' : (this.priorityIdx === 2 ? 'field' : 'autonomy');
+          const autoChoice = prio.id === 'consolidate' ? 'archive' : (prio.id === 'operate' ? 'field' : 'autonomy');
           this._applyApexDisposition(autoChoice, spawnedIdx, pTier, pCat, cx, cy, false);
           if (pTier >= 4) this._emitAudio('apex', cx, cy, 1.0, pTier, 0);
         }
@@ -2908,6 +2911,8 @@ export const probesMethods = {
     const m25Flags = (this.m25 && this.m25.enabled)
       ? ((GAME.m25x.quarries && this.m25.presence ? 1 : 0) | (GAME.m25x.flow ? 2 : 0))
       : 0;
+    // R45: player probes follow the doctrine of their flow cell (faction 0 = first M25_FLOW_CELLS entries)
+    const docF = (this.m25 && this.m25.enabled && GAME.m25x.presence && this.m25.presence) ? this.m25.presence.docCell : null;
     // D72 parity-strided half-rate integration engages at >= 16,384 active probes (0 behavior change below 16,384)
     const highDensity = aLen >= PK_HIGH_DENSITY_THRESHOLD;
     const hdParity = tickSeq & 1;
@@ -2935,6 +2940,12 @@ export const probesMethods = {
       const cat = catArr[i];
       const tier = tierArr[i];
       const rv = (fac > 0 && fac < 255) ? rivals[fac - 1] : null;
+      let pRisk = risk, pPrio = prio;
+      if (docF !== null && fac === 0) {
+        const dc = docF[worldToFlowCell(px[i], py[i])];
+        pRisk = DOC_RISK[dc];
+        pPrio = DOC_PRIO[dc];
+      }
 
       if ((swHasInfect || (swHasEliteFlags && (tier >= 4 || cat === CAT_DIRECTOR))) && this._tickProbeSwarmFlags(i, fac, cat, tier, stepDt)) continue;
 
@@ -2946,7 +2957,7 @@ export const probesMethods = {
         const ma = maxAge[i];
         const lifeRatio = newAge / (ma > 1 ? ma : 1);
         if (lifeRatio > 0.72) {
-          senescence = this._handlePlayerSenescence(i, stepDt, cat, tier, lifeRatio, risk);
+          senescence = this._handlePlayerSenescence(i, stepDt, cat, tier, lifeRatio, pRisk);
           if (senescence < 0) continue;
         }
         if (!highDensity || ((i + tickSeq) & 7) === 0) {
@@ -3010,7 +3021,7 @@ export const probesMethods = {
             const pRepSpd = nearDirC ? Math.min(3.0, pBaseRepSpd * 1.28) : pBaseRepSpd;
             const nextCh = rcVal + stepDt * (pRepSpd > 0.6 ? pRepSpd : 0.6);
             if (nextCh < repDuration[i]) repChannel[i] = nextCh;
-            else this._tickPlayerReplication(i, stepDt, cat, tier, nearDirC, senescence, dir, risk, prio, autonomyBoost);
+            else this._tickPlayerReplication(i, stepDt, cat, tier, nearDirC, senescence, dir, pRisk, pPrio, autonomyBoost);
           } else if (rv && rv.alive) {
             const rSpd = rv._repSpeed;
             const nextCh = rcVal + stepDt * (rSpd > 0.6 ? rSpd : 0.6);
@@ -3306,7 +3317,7 @@ export const probesMethods = {
           ? (((i + tickSeq) & 15) === 0)
           : (((i + tickSeq) & 3) === 0 || (((i + tickSeq) & 1) === 0 && ((this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0))))) {
           f64[8] = localFocus;
-          this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0);
+          this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0, pRisk);
         }
       }
 
@@ -3337,7 +3348,7 @@ export const probesMethods = {
         if (clampedNt <= 0 && resources.common >= minRepCommon) {
           const actNow = this.action[i];
           if (actNow === ACT_HARVEST || actNow === ACT_SIPHON || this.playerProbeCount < 40 || clampedNt <= -8.0) {
-            this._tickPlayerReplication(i, stepDt, cat, tier, nearDir, senescence, dir, risk, prio, autonomyBoost);
+            this._tickPlayerReplication(i, stepDt, cat, tier, nearDir, senescence, dir, pRisk, pPrio, autonomyBoost);
           }
         }
       } else if (rv && rv.alive) {

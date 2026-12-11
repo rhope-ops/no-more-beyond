@@ -1,9 +1,9 @@
 import { GAME } from '../catalog.js';
 import { createRng, createRngStreams } from './rng.js';
 import { initSpaceState } from './system/state.js';
-import { M25_FLOW_CELLS, isM25On, initM25State, initM25MassLedgers, buildM25Passability, requestM25FlowGoal } from './m25.js';
+import { M25_FLOW_CELLS, isM25On, initM25State, initM25MassLedgers, buildM25Passability, requestM25FlowGoal, worldToFlowCell } from './m25.js';
 import { createSwarm64kPool, spawnSwarm64kProbe, getSwarm64kExtraCount, computeSunVector } from './swarm64k.js';
-import { initM25PresenceState } from './m25_presence.js';
+import { initM25PresenceState, rebuildDoctrineDistanceField, emitDoctrineWave } from './m25_presence.js';
 import { initM25CoopState } from './m25_coop_avatar.js';
 import { initM25EnginesState, seedAbyssalThermalVents } from './m25_engines.js';
 import { initM25ChainsState, onSwarmProbeSwapped } from './m25_chains.js';
@@ -1098,6 +1098,15 @@ export const stateMethods = {
     computeSunVector(this.totalTime || 0, Boolean(this.config?.reducedMotion), isTidal, m.sunVec);
     initM25MassLedgers(this, true);
     buildM25Passability(this);
+    if (this.bivouacs && this.bivouacs.length > 0) {
+      // R45: initial docQ field from the Core (+ relays); doctrine field starts at the current posture
+      rebuildDoctrineDistanceField(this, 0, this.bivouacs);
+      const d0 = this.riskIdx * 3 + this.priorityIdx;
+      m.presence.docBase[0] = d0;
+      m.presence.docFloor[0] = d0;
+      m.presence.docCell.fill(d0, 0, M25_FLOW_CELLS);
+      m.presence.docEmitSig[0] = this.bivouacs.length * 4096 + worldToFlowCell(this.bivouacs[0].x, this.bivouacs[0].y);
+    }
     seedAbyssalThermalVents(this);
     if (this.bivouacs && this.bivouacs[0]) {
       requestM25FlowGoal(this, 'core:0', this.bivouacs[0].x, this.bivouacs[0].y, false, 0);
@@ -1251,6 +1260,20 @@ export const stateMethods = {
   },
 
   setDoctrine(riskIdx, priorityIdx) {
+    const m = this.m25;
+    if (m && m.enabled && m.presence && GAME.m25x.presence && this.phase === 'accumulation') {
+      // R45 SET_DOCTRINE: the Core switches when the wave is emitted; probes switch as the front reaches their cell
+      const r = (riskIdx >= 0 && riskIdx <= 2) ? riskIdx : this.riskIdx;
+      const p = (priorityIdx >= 0 && priorityIdx <= 2) ? priorityIdx : this.priorityIdx;
+      const d = r * 3 + p;
+      const pr = m.presence;
+      if (d === pr.docBase[0] && pr.docPending[0] === 255) return;
+      if (emitDoctrineWave(this, 0, d, m.tick).emitted) {
+        this.riskIdx = r;
+        this.priorityIdx = p;
+      }
+      return;
+    }
     if (riskIdx >= 0 && riskIdx <= 2) this.riskIdx = riskIdx;
     if (priorityIdx >= 0 && priorityIdx <= 2) this.priorityIdx = priorityIdx;
   },

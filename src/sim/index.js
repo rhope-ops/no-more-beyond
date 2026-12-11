@@ -21,7 +21,9 @@ import {
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 } from './m25.js';
 import { stepSwarm64k, computeSunVector } from './swarm64k.js';
-import { stepFocalCoherenceTick } from './m25_presence.js';
+import {
+  stepFocalCoherenceTick, stepDoctrinePropagation, stepDoctrineFieldRebuild, emitDoctrineWave, M25_DOC_CORE_MOVE_TICKS
+} from './m25_presence.js';
 import { ASM_SLOTS_PER_FAC, ASM_GATHER, resolveAssemblyTimeout } from './m25_coop_avatar.js';
 import { stepMycelialLeachBlock, stepEndospores, stepRogueSchismCheck } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
@@ -64,6 +66,8 @@ export {
   packPlasmid, unpackPlasmid, initM25PresenceState,
   getQuarryRimAngle, canContactHarvest, excavateQuarryCell,
   rebuildDoctrineDistanceField, emitDoctrineWave, getEffectiveDoctrineAtCell,
+  stepDoctrineFieldRebuild, stepDoctrinePropagation, computeDoctrineWaveTicks,
+  M25_DOC_T_MIN, M25_DOC_T_MAX,
   isOverrideAllowedM25, computeFocalBandwidth, computeUnifiedBandwidth, stepFocalCoherenceTick,
   stepQuorumLockdownNode, stepArchiveInterestWindow, tryTransferPlasmid, clearPlasmidsOnRecession
 } from './m25_presence.js';
@@ -360,6 +364,7 @@ export class NMBEngine {
       const coreBesieged = Boolean(this.m2 && this.m2.playerCoreBesieged);
       stepFocalCoherenceTick(this, 0, pingSum, 1.0, coreBesieged);
       m.focalChargeQ = m.presence.fcQ[0];
+      this._tickM25Doctrine(m.presence, m.tick);
     }
     if (m.coop) {
       for (let s = 0; s < ASM_SLOTS_PER_FAC; s++) {
@@ -387,6 +392,34 @@ export class NMBEngine {
     }
     if (GAME.m25x.chains && m.chains) {
       stepM25Chains(this, dt);
+    }
+  }
+
+  // R45: keep the player's docQ field current (Core + live Forward Relays), fire pending clicks after the
+  // lockout and refresh the resolved per-cell doctrine while a wave is in flight.
+  _tickM25Doctrine(pr, tick) {
+    const bv = this.bivouacs;
+    if (bv && bv.length > 0) {
+      const sig = bv.length * 4096 + worldToFlowCell(bv[0].x, bv[0].y);
+      if (sig !== pr.docEmitSig[0] && pr.docRbFac < 0) {
+        const countChanged = pr.docEmitSig[0] < 0 || ((pr.docEmitSig[0] / 4096) | 0) !== bv.length;
+        if (countChanged || tick - pr.docEmitTick[0] >= M25_DOC_CORE_MOVE_TICKS) {
+          pr.docEmitSig[0] = sig;
+          pr.docEmitTick[0] = tick;
+          pr.docRbFac = 0;
+          pr.docRbCursor = 0;
+          pr.docRbMax = 0;
+        }
+      }
+      if (pr.docRbFac === 0) stepDoctrineFieldRebuild(this, 0, bv);
+    }
+    // Doctrine changed outside setDoctrine (e.g. Apex disposition) -> it propagates like a click
+    const want = this.riskIdx * 3 + this.priorityIdx;
+    if (want !== pr.docBase[0] && pr.docPending[0] === 255) emitDoctrineWave(this, 0, want, tick);
+    const d = stepDoctrinePropagation(this, 0, tick);
+    if (d >= 0) {
+      this.riskIdx = (d / 3) | 0;
+      this.priorityIdx = d % 3;
     }
   }
 

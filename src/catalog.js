@@ -88,6 +88,7 @@ export const GAME = Object.freeze({
     orbitalOverheadRateMult: 1.6,
     flowMaxGoals: 64,
     flowBfsBudgetPerTick: 256,
+    doctrineWaveV0: 0.02, // PROVISIONAL R45 v0 (spec gives no value): world units per 10 Hz tick; T_ticks = clamp(50, 80, ceil(dMax_f / v0))
     planetMaxDraws: 20,
     spaceMaxDraws: 24
   }),
