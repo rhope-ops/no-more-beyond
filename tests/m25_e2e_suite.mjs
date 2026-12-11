@@ -1561,9 +1561,12 @@ register('T4-PERF-262K', 4, 'R62,ProbeMax', () => {
 
 // A45 option A: 4 reactive bots + B5 Hands-Off. Bots read only public engine state (threats, resources,
 // phase, window) and choose directives, drafts, doctrine and pings from it. Score = mean of end-of-window
-// snapshots over W7-W10 (R44); median over PARITY_SEEDS per bot. Bounds are A45's and are not tuned here.
+// snapshots over W7-W10 (R44); median over the pooled PARITY_SEEDS x PARITY_PHASES runs per bot. Bounds are A45's and are not tuned here.
 const PARITY_SEEDS = [20261209, 20261211, 20261213, 20261217, 20261219];
 const PARITY_BOTS = ['Aggro', 'Eco', 'Cog', 'Mixed', 'B5_HandsOff'];
+// A45 (Maintainer 2026-12-11): each seed runs at PARITY_PHASES action-phase offsets and the runs are pooled,
+// so the APM comparison measures input rate, not which tick an input lands on. Bounds are unchanged.
+const PARITY_PHASES = 4;
 const PARITY_DRAFT_WEIGHTS = {
   Aggro: { combatMult: 38, soldierCombatMult: 42, surrenderBonus: 30, salvageBonus: 22, repMult: 22, speedBonus: 16, addBivouac: 20, energyDrainCut: 18 },
   Eco: { harvestFlat: 40, haulMult: 42, haulCapFlat: 30, bonusSlots: 26, orbitMult: 32, ventMult: 22, energyDrainCut: 24, repMult: 28, addCaches: 24 },
@@ -1686,10 +1689,12 @@ function parityScore(e) {
   return probes * 10 + sumResources(e.resources) + e.schemaXp * 2 + (e.windowNum || 1) * 500;
 }
 
-export function runParityBotJob({ botId, seed, apm }) {
+export function runParityBotJob({ botId, seed, apm, phase = 0 }) {
   const e = new NMBEngine(seed, { ...GAME.presets.standard, m25: true });
   const handsOff = botId === 'B5_HandsOff';
   const period = apm > 0 ? Math.max(1, Math.round(600 / apm)) : 0; // 10 Hz -> 600 ticks/min
+  // Action-phase offset: phase k of PARITY_PHASES acts on tick k*period/PARITY_PHASES of each period.
+  const phaseTick = period > 0 ? Math.floor((phase * period) / PARITY_PHASES) : 0;
   const snaps = {};
   let inputs = 0;
   let activeTicks = 0;
@@ -1720,7 +1725,7 @@ export function runParityBotJob({ botId, seed, apm }) {
     if (e.collapsePrompt) e.resolveCollapseChoice(handsOff ? 'assimilate' : (botId === 'Eco' || (e.exhaustion || 0) > 0.70 ? 'dismantle' : 'assimilate'));
     if (e.phase === 'accumulation') {
       activeTicks++;
-      if (period > 0 && activeTicks % period === 0) inputs += parityAct(botId, e);
+      if (period > 0 && activeTicks % period === phaseTick) inputs += parityAct(botId, e);
     }
     e.step(0.1);
     const w = e.windowNum || 1;
@@ -1773,9 +1778,15 @@ function medianOf(arr) {
 register('T4-PARITY-5BOT', 4, 'A19,A45', async () => {
   const jobs = [];
   for (const botId of PARITY_BOTS) {
-    for (const seed of PARITY_SEEDS) jobs.push({ botId, seed, apm: botId === 'B5_HandsOff' ? 0 : 6 });
+    // B5 makes no timed inputs (apm 0), so its phase offsets would be identical runs: one run per seed.
+    const phases = botId === 'B5_HandsOff' ? 1 : PARITY_PHASES;
+    for (const seed of PARITY_SEEDS) {
+      for (let phase = 0; phase < phases; phase++) jobs.push({ botId, seed, apm: botId === 'B5_HandsOff' ? 0 : 6, phase });
+    }
   }
-  for (const seed of PARITY_SEEDS) jobs.push({ botId: 'Mixed', seed, apm: 60 });
+  for (const seed of PARITY_SEEDS) {
+    for (let phase = 0; phase < PARITY_PHASES; phase++) jobs.push({ botId: 'Mixed', seed, apm: 60, phase });
+  }
   const res = await runParityJobs(jobs);
 
   const med = {};
@@ -1795,7 +1806,7 @@ register('T4-PARITY-5BOT', 4, 'A19,A45', async () => {
   const apmDelta = lowApm > 0 ? Math.abs(highApm - lowApm) / lowApm : 0;
   const ipm = (apm) => medianOf(res.filter(r => r.botId === 'Mixed' && r.apm === apm).map(r => r.inputsPerMin));
   const detail = `medians ${active.concat('B5_HandsOff').map(b => `${b}=${med[b].toFixed(0)}/W${medWin[b]}`).join(' ')}` +
-    ` best=${best} B5=${(b5Ratio * 100).toFixed(1)}% winGap=${winGap} apm60vs6=${(apmDelta * 100).toFixed(2)}%` +
+    ` runs/bot=${PARITY_SEEDS.length}x${PARITY_PHASES} best=${best} B5=${(b5Ratio * 100).toFixed(1)}% winGap=${winGap} apm60vs6=${(apmDelta * 100).toFixed(2)}%` +
     ` (Mixed inputs/min ${ipm(6).toFixed(2)} vs ${ipm(60).toFixed(2)}; scores ${lowApm.toFixed(0)} vs ${highApm.toFixed(0)})`;
 
   assert.ok(b5Ratio >= 0.60 && b5Ratio <= 0.90,
