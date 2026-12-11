@@ -655,7 +655,7 @@ export const combatMethods = {
       // 2) Physical Player vs. Rival Siege (requires >= 3 real physical player probes within 0.16 geodesic radius + revealed Core)
       if (this.isRevealed(rA.x, rA.y) && nearbyPlayerTotal >= 3) {
         const decapMult = this.activeGambits.decapitation > 0 ? 1.65 : 1.0;
-        const pLogM = Math.max(1.0, this.logicalMultiplier || 1.0);
+        const pLogM = Math.max(1.0, this.getPlayerEconMult() || 1.0);
         const poolScaleR = Math.pow(rLogM / pLogM, 0.35);
         const localPower = nearbyPlayerPow * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0) * decapMult);
         const rivalDefense = Math.max(8, (nearbyRivalDef * poolScaleR + Math.min(20, rA.probes * 0.008)) * (rSp.combatBias || 1.0) * (rA.mods?.combatMult || 1.0) * 0.55);
@@ -745,6 +745,7 @@ export const combatMethods = {
         const coreSiegeR2 = 0.12 * 0.12;
       const offCapP = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
       const earlyCapP = GAME.antiSnowball?.earlyCoreLossCapPct ?? 0.25;
+      const pEconM = this.getPlayerEconMult();
       let enemyTotal = 0, enemyPower = 0, defPower = 0;
       for (let oy = -ryC; oy <= ryC; oy++) {
         const ny = cgy + oy;
@@ -759,7 +760,7 @@ export const combatMethods = {
               if (_simGeoDist2(this.px[i], this.py[i], core.x, core.y) < coreSiegeR2) {
                 const f = this.faction[i];
                 if (f === 0) {
-                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 2.6 * offCapP) * this.logicalMultiplier;
+                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 2.6 * offCapP) * pEconM;
                 } else if (f > 0 && f < 255) {
                   const rvE = this.rivals[f - 1];
                   if (rvE && rvE.alive && rvE.disposition !== 'vassal' && rvE.disposition !== 'merged') {
@@ -776,7 +777,7 @@ export const combatMethods = {
       let pBesieged = false;
       if (enemyTotal >= 3) {
         const homeDefMult = GAME.antiSnowball?.homeFieldDefenseMult ?? 1.5;
-        const coreGarrison = Math.min(20, this.getLogicalPlayerProbes() * 0.008) * Math.max(1, this.logicalMultiplier || 1);
+        const coreGarrison = Math.min(20, this.getLogicalPlayerProbes() * 0.008) * Math.max(1, pEconM || 1);
         const playerDef = Math.max(12, (defPower + coreGarrison) * homeDefMult * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0)));
         const siegeRatio = enemyPower / playerDef;
         if (siegeRatio > 1.15) {
@@ -879,7 +880,7 @@ export const combatMethods = {
     // Precompute deployed power for faction 0 and all rivals
     const getDeployedPow = (fid) => {
       if (fid === 0) {
-        return (this.m2.deployedAggroCount || 0) * Math.max(1, this.logicalMultiplier || 1) * (this._playerCombatMult || 1);
+        return (this.m2.deployedAggroCount || 0) * Math.max(1, this.getPlayerEconMult() || 1) * (this._playerCombatMult || 1);
       }
       const rv = this.rivals[fid - 1];
       if (!rv || !rv.alive) return 0;

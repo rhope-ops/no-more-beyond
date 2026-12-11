@@ -54,6 +54,7 @@ export {
   SWARM64K_MAX, SWARM64K_NULL, SWARM64K_BLOCK_TARGET, SWARM64K_MAX_FACTIONS,
   packProbeWord, unpackProbeWord,
   createSwarm64kPool, getFactionSlotQuota, spawnSwarm64kProbe, killSwarm64kProbe,
+  debitSwarm64kProbe, settleSwarm64kDebt, getSwarm64kExtraCount,
   stepSwarm64k, createSwarmMessageFrame, createBlobWorkerUrl,
   computeSunVector, isPointNightside, applyNightsideSolarTrim
 } from './swarm64k.js';

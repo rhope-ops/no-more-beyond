@@ -1265,7 +1265,7 @@ export const economyMethods = {
         if (this.m2?.convergence) {
           const ring = this.m2.convergence.massDriverRing;
           const ringMul = (this.windowNum >= 6 && ring && ring.built && !ring.destroyed && ring.hp > 0) ? (GAME.convergence?.massDriverRingMassMult ?? 1.55) : 1.0;
-          this.m2.convergence.playerWindowMass += gain * Math.max(1, this.logicalMultiplier || 1) * ringMul;
+          this.m2.convergence.playerWindowMass += gain * Math.max(1, this.getPlayerEconMult() || 1) * ringMul;
         }
         if (homeCache) {
           homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + gain);

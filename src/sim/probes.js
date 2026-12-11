@@ -10,7 +10,7 @@ import {
 import { SIM_COS_LAT, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 import { softCap } from './economy.js';
 import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
-import { spawnSwarm64kProbe, isPointNightside, applyNightsideSolarTrim } from './swarm64k.js';
+import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim } from './swarm64k.js';
 import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 import {
   PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
@@ -32,6 +32,33 @@ export const probesMethods = {
     const qRes = excavateQuarryCell(this, nd.x, nd.y, 1);
     if (qRes.traceExtractedMu > 0 && fac === 0) {
       this.resources.rare += qRes.traceExtractedMu / 1000;
+    }
+  },
+  // R44/R62: a legacy probe of faction f (< 16) left the physical pool; its swarm mirror leaves too.
+  _m25SwarmDebit(f) {
+    const m = this.m25;
+    if (m && m.enabled && m.swarm64k && GAME.m25x.realSwarm64k && f < 16) debitSwarm64kProbe(m.swarm64k, f);
+  },
+  // R44/R62: a player replication past the physical cap. Same growth law as flag-off (one event adds
+  // L / cap * damp logical probes), but paid as real swarm probes while the pool quota holds
+  // (logicalMultiplier stays put); only the part the pool cannot take raises logicalMultiplier.
+  _m25SwarmOverflow(x, y, catIdx, tier, cap) {
+    const m = this.m25;
+    const pool = m.swarm64k;
+    const curM = this.logicalMultiplier || 1.0;
+    const n = Math.max(1, this.playerProbeCount + getSwarm64kExtraCount(pool, 0, this.playerProbeCount));
+    const damp = 1.0 / (1.0 + (n * curM) / 120000);
+    m.swarmRepAcc += (n / Math.max(1, cap)) * damp;
+    let want = m.swarmRepAcc | 0;
+    m.swarmRepAcc -= want;
+    const t = Math.max(0, (tier | 0) - 1);
+    while (want > 0 && pool.activeCount < pool.maxProbes) {
+      if (spawnSwarm64kProbe(pool, x, y, 0, catIdx, t, 0) === pool.nullSentinel) break;
+      want--;
+    }
+    if (want > 0) {
+      const pMaxM = GAME.convergence?.playerMaxLogicalMult ?? 4500;
+      this.logicalMultiplier = Math.min(pMaxM, curM + (want * curM) / n);
     }
   },
   _m25SteerFlow(fac, pxI, pyI) {
@@ -80,8 +107,8 @@ export const probesMethods = {
         ? Math.floor(this.maxProbes / Math.max(1, 1 + (this.rivals ? this.rivals.length : 0)))
         : 650));
       if (this.playerProbeCount >= repCap) {
-        if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && this.m25.swarm64k.activeCount < this.m25.swarm64k.maxProbes) {
-          spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0);
+        if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k) {
+          this._m25SwarmOverflow(x, y, catIdx, tier, repCap);
           return -1;
         }
         const curM = this.logicalMultiplier || 1.0;
@@ -365,6 +392,7 @@ export const probesMethods = {
       sw.targetSinkCd[idx] = 0;
       sw.targetBaseHeat[idx] = 0;
     }
+    if (this.m25 && this.m25.enabled) this._m25SwarmDebit(f);
     if (f === 0) {
       this.playerProbeCount = Math.max(0, this.playerProbeCount - 1);
       this._removeLivePlayer(idx);
@@ -2288,6 +2316,7 @@ export const probesMethods = {
         this.faction[i] = 255;
         this.repChannel[i] = 0;
         this.playerProbeCount = Math.max(0, this.playerProbeCount - 1);
+        if (this.m25 && this.m25.enabled) this._m25SwarmDebit(0);
         this.windowTelemetry.aberrations++;
         this.fxRipples.push({ x: this.px[i], y: this.py[i], r: 0.002, maxR: 0.020, color: '#d96b6b', ttl: 1.2, maxTtl: 1.2 });
         this._emitAudio('aberration', this.px[i], this.py[i], 0.9, tier, 0.30);

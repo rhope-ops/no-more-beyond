@@ -1485,6 +1485,7 @@ export const swarmMethods = {
     this._detachPlayerLinks(i);
     this._releaseSwarmPool(i);
     this.playerProbeCount = Math.max(0, this.playerProbeCount - 1);
+    if (this.m25 && this.m25.enabled) this._m25SwarmDebit(0);
     this._removeLivePlayer(i);
     if (this.cat[i] === CAT_DIRECTOR) {
       this._playerDirectorCount = Math.max(0, this._playerDirectorCount - 1);

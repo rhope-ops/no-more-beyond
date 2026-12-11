@@ -2,7 +2,7 @@ import { GAME } from '../catalog.js';
 import { createRng, createRngStreams } from './rng.js';
 import { initSpaceState } from './system/state.js';
 import { M25_FLOW_CELLS, isM25On, initM25State, initM25MassLedgers, buildM25Passability, requestM25FlowGoal } from './m25.js';
-import { createSwarm64kPool, spawnSwarm64kProbe, computeSunVector } from './swarm64k.js';
+import { createSwarm64kPool, spawnSwarm64kProbe, getSwarm64kExtraCount, computeSunVector } from './swarm64k.js';
 import { initM25PresenceState } from './m25_presence.js';
 import { initM25CoopState } from './m25_coop_avatar.js';
 import { initM25EnginesState, seedAbyssalThermalVents } from './m25_engines.js';
@@ -1218,8 +1218,22 @@ export const stateMethods = {
     return arr[Math.min(arr.length - 1, Math.max(0, (this.windowNum || 1) - 1))];
   },
 
+  // R44/R62 (M2.5): live swarm64k player probes above the legacy physical pool are real probes (0 when flag-off).
+  getM25SwarmExtraProbes() {
+    const m = this.m25;
+    if (!m || !m.enabled || !m.swarm64k || !GAME.m25x.realSwarm64k) return 0;
+    return getSwarm64kExtraCount(m.swarm64k, 0, this.playerProbeCount);
+  },
+
   getLogicalPlayerProbes() {
-    return Math.round(this.playerProbeCount * this.logicalMultiplier);
+    return Math.round((this.playerProbeCount + this.getM25SwarmExtraProbes()) * this.logicalMultiplier);
+  },
+
+  // Logical weight of one physical player probe: logicalMultiplier flag-off; with M2.5 it also carries the swarm extra.
+  getPlayerEconMult() {
+    const extra = this.getM25SwarmExtraProbes();
+    if (extra === 0) return this.logicalMultiplier;
+    return this.logicalMultiplier * (this.playerProbeCount + extra) / Math.max(1, this.playerProbeCount);
   },
 
   skipIntro() {

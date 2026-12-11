@@ -71,6 +71,8 @@ export function initM25State(seed, config = {}) {
     tick: 0,
     // Focal Coherence integer Charge Q in [0, 600] (R47/E54)
     focalChargeQ: 300,
+    // R62: fractional carry of player overflow replications paid as real swarm probes
+    swarmRepAcc: 0,
     // Finite Crust Trace Reservoirs (16x12 = 192 blocks x 3 tiers: Rare/Exotic/Nevenite)
     traceMu: new Int32Array(192 * 3),
     trace0Mu: new Int32Array(192 * 3),

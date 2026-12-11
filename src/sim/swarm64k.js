@@ -116,8 +116,54 @@ export function createSwarm64kPool(maxProbes = SWARM64K_MAX) {
     lastCombatMs: 0,
     lastDecisionMs: 0,
     totalCasualties: 0,
-    pendingCasualties: 0
+    pendingCasualties: 0,
+    // R44/R62 economy link: legacy-pool deaths owed by the mirrored swarm (per faction), settled at the next step
+    killDebt: new Int32Array(SWARM64K_MAX_FACTIONS),
+    killDebtTotal: 0
   };
+}
+
+// R44/R62: a legacy (physical SoA) probe of `faction` died; the swarm owes one probe of that faction.
+export function debitSwarm64kProbe(pool, faction) {
+  const f = faction & 15;
+  if (pool.killDebt[f] < pool.factionCounts[f]) {
+    pool.killDebt[f]++;
+    pool.killDebtTotal++;
+  }
+}
+
+// Settle owed deaths from the tail of the pool (tail kills need no swap). Bounded scan; 0 GC.
+export function settleSwarm64kDebt(pool, onSwap = null, maxScan = 4096) {
+  if (pool.killDebtTotal <= 0) return 0;
+  const vboP = pool.vboPacked;
+  const debt = pool.killDebt;
+  let killed = 0;
+  let i = pool.activeCount - 1;
+  let scanned = 0;
+  for (; i >= 0 && pool.killDebtTotal > 0 && scanned < maxScan; i--, scanned++) {
+    if (i >= pool.activeCount) continue;
+    const w = vboP[i];
+    if (w & 0x08800000) continue; // CHAIN & AIRBORNE probes are owned by m25_chains.js
+    const f = (w >>> 6) & 15;
+    if (debt[f] <= 0) continue;
+    if (killSwarm64kProbe(pool, i, onSwap)) {
+      debt[f]--;
+      pool.killDebtTotal--;
+      killed++;
+    }
+  }
+  if (i < 0 && pool.killDebtTotal > 0) {
+    // Full pass found no settleable probe (only CHAIN/AIRBORNE left): drop the rest of the debt.
+    debt.fill(0);
+    pool.killDebtTotal = 0;
+  }
+  return killed;
+}
+
+// R44/R62: live swarm probes of `faction` above its legacy physical count (0 when the pool trails it).
+export function getSwarm64kExtraCount(pool, faction, legacyCount) {
+  const n = pool.factionCounts[faction & 15] - legacyCount;
+  return n > 0 ? n : 0;
 }
 
 export function getFactionSlotQuota(pool) {
@@ -196,6 +242,7 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null) {
   const t0 = performance.now();
   const tick = (pool.tick + 1) | 0;
   pool.tick = tick;
+  if (pool.killDebtTotal > 0) settleSwarm64kDebt(pool, onSwap);
   const active = pool.activeCount;
   if (active === 0) {
     if (pool.dirtyCellCount > 0) {

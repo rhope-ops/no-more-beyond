@@ -1594,6 +1594,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
         pool.dirtyFacMask = 0;
         pool.contestedCount = 0;
         pool.pendingCasualties = 0;
+        pool.killDebt.fill(0);
+        pool.killDebtTotal = 0;
         const hw = Math.min(eng.maxProbes, eng._highWaterSlot);
         for (let p = 0; p < hw; p++) {
           if (eng.alive[p]) {
