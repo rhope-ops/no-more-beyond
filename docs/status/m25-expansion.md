@@ -4,10 +4,10 @@
 - **Branch with the newest work:** `claude/m25-econ-ripple-a45` (= `feat/m25-expansion` + 3A swarm economy, 4B R45 doctrine ripple, A45 test fix 8ffd42e, 4A swarm doctrine stance f9705cb, 5A swarm upkeep share c59b375, bench page builder `tools/build_bench_page.py`). Not merged; fresh review of 8ffd42e..c59b375 running.
 - **Truth audit (2026-12-11, `docs/reviews/2026-12-11-truth-audit.md`, PR #88):** of 93 spec requirements, 27 Works, 25 Partial, 41 Stub. M2.5: 1 Works, 8 Partial, 41 Stub. The M2.5 flag is off in the playable game (`src/catalog.js:66`). Plan (the Maintainer, 2026-12-11, `docs/DECISIONS.md`): finish every planned feature so a player can reach it, then the "E2E audit".
 - **Decided 2026-12-11:** A45 test fix (4 offsets, pooled medians, bounds kept); 4A (swarm follows its cell's stance); 5A (swarm pays upkeep by its income share; must pass balance runs, else report); rivals on the swarm wait for the measurement (`claude/m25-rivals-swarm-wip` parked).
-- **Results (worker, 2026-12-11):** m25 e2e 63/63; A45 PASS only after 4A (test fix alone: 3.11%); parity smoke `--m25` converged runs: base 19/20, +4A 17/20, +5A 18/20; T4-PERF-65K p50 +0.012 ms.
+- **Results after the 4A vein fix 30372aa (2026-12-11):** m25 e2e 62/63, A45 FAILS one-sided (60-APM bot gains 3.11% > 3%); parity smoke `--m25` 17/20 (gate: route spread 2 > 1, Eco W7-W10 60% < 70%); check.py PASS. Earlier (before the fix, Autonomy acted as Archive): A45 PASS, smoke 18/20. Asked the Maintainer: merge with known balance failures, hold, or tune.
 - **Measurements:** CPU `docs/reviews/2026-12-11-probe-budget.md`; real GPU `docs/reviews/2026-12-11-probe-budget-gpu.md`; page https://claude.ai/artifact/CPmZDsTkvpciNYqzJn6UeG.
 - **Decided 2026-12-11 (1A 2A 3A, `docs/DECISIONS.md`):** keep 5A; keep 4A as built, revisit balance in the probe scale stage; A45 APM check one-sided as the spec words it. Approved for later: "probe scale" stage (fix one sim step per frame first, then rerun the bench page).
-- AWAITING MERGE OK: claude/m25-econ-ripple-a45 — a fresh review with 0 MAJOR, then the M2.5 PR.
+- AWAITING MERGE OK: claude/m25-econ-ripple-a45 — the Maintainer's answer on the A45 and parity failures, and a fresh review of 30372aa with 0 MAJOR.
 
 ---
 
