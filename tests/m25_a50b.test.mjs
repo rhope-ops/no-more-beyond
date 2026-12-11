@@ -127,7 +127,7 @@ function runSwarmBenchmark(label, count, eng) {
   return { pool, initialK };
 }
 
-test('A51-03 Synthetic 65,535 AND 262,144-probe W10 Hostile benchmarks (p50 < 1.6ms, p99 < 2.0ms) & bit-exact determinism', () => {
+test('A51-03 Synthetic 65,535, 262,144 AND 524,288-probe W10 Hostile benchmarks (p50 < 1.6ms, p99 < 2.0ms) & bit-exact determinism', () => {
   const eng = new NMBEngine(20261209, { m25: true });
   requestM25FlowGoal(eng, 'core:0', 0.0, 0.0, false, 0);
   for (let i = 0; i < 20; i++) stepM25FlowField(eng, 256);
@@ -135,6 +135,12 @@ test('A51-03 Synthetic 65,535 AND 262,144-probe W10 Hostile benchmarks (p50 < 1.
   const res64 = runSwarmBenchmark('65,535 probes', 65535, eng);
   assert.equal(res64.initialK, 4, '65,535 probes must start at K=4 contiguous blocks (<= 16,384/tick)');
   const res262 = runSwarmBenchmark('262,144 probes', 262144, eng);
+  // R62-HW Max tier: 524,288 live probes engage adaptive K = 16 (<= 32,768 integrated per tick)
+  const res512 = runSwarmBenchmark('524,288 probes', 524288, eng);
+  assert.equal(res512.pool.maxProbes, 524288, 'Max tier pool allocates the full 524,288 slots');
+  assert.equal(res512.initialK, 16, 'K = 16 while more than 262,144 probes are live');
+  assert.ok(Math.ceil(524288 / res512.initialK) <= 32768, '<= 32,768 probes integrated per tick at K = 16');
+  assert.ok(res512.pool.dirtySliceCount <= 32768, 'dirty slice stays <= 32,768 probes');
   assert.equal(res262.initialK, 8, '262,144 probes must start at K=8 contiguous blocks (<= 32,768/tick)');
 
   // Bit-exact deterministic replay check at 262,144 scale
