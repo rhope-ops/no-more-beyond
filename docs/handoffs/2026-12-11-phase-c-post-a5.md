@@ -22,8 +22,28 @@ Wait for **Phase A.5 (`GAME.m25`, `R44`–`R92`)** to merge to `main` before sta
 - **Wave `C5`:** 8-Axis `Int16Array` Policy Genome + Tells + Targeted Phage + Behavioural Plasmids, Nightside Thermal Signature, `0.1×` Sim-Step Interrupts (`A87`, `A88`).
 - **Wave `C6`:** Stratified `400`-seed Tall-vs-Wide + `B5` (`65–75%`) parity calibration, `7`-exploit suite, `131k+`-probe `p99 < 2.0 ms/step` soak, flip `GAME.m4 = true`, independent fresh review (`0 MAJOR`) (`A89`, `A90`, `A91`).
 
-## Next Session Start Prompt
+## Combined Master Resume Prompt (M2.5 -> Phase C Sequential)
 ```
-NMB · Phase C Wave C1 · YYYY-MM-DD
-Read docs/specs/von-neumann-phase-c-spec.md and docs/handoffs/2026-12-11-phase-c-post-a5.md. Confirm Phase A.5 (GAME.m25) is merged on main, then execute Wave C1 behind GAME.m4=false on a clean branch (feat/phase-c-wave-c1) through A82-A83 and scripts/check.sh CHECK PASS.
+NMB · M2.5 Finish & Phase C Waves C1–C6 · 2026-12-11
+Work sequentially across two phases on repo rhope-ops/no-more-beyond:
+
+PART 1 — Finish M2.5 Expansion (branch feat/m25-expansion):
+Read docs/status/m25-expansion.md and docs/specs/von-neumann-m2-5-expansion-spec.md first.
+M1 (5/5) and M3 (5/5) are complete; M2 (Planet GPU + R62-HW 5-tier up to 524,288 probes) passed 24/24 unit tests, Playwright V1/V2/V3/V9/V10, and lint, and was paused during its final Iter 5 verifier pass.
+Continue from:
+(1) confirm 524,288 K=16 sim scaling in src/sim/swarm64k.js + benchmark 65k/262k/512k,
+(2) finish M4 (UX/HUD/Acoustics/Camera/Codex/Replays/PiP + R62-HW 5-tier UI),
+(3) M5 (bundle rebuild + GAME.m25=true + E2E/visual matrix),
+(4) M6 (Claude Fable 5.2 audit at effort: medium via $CLAUDE_CODE_API_KEY + probe maximization),
+(5) M7 (final E2E + fresh review + scripts/check.sh + Lane B PR merged to main).
+
+PART 2 — Execute Phase C (M4) Sequentially After M2.5 Merges to main:
+Ensure PR #85 (docs/phase-c-solar-agency-spec) is merged or read docs/specs/von-neumann-phase-c-spec.md and docs/handoffs/2026-12-11-phase-c-post-a5.md.
+Build Phase C behind GAME.m4=false as 1 gated Lane B PR per wave (C1 -> C2 -> C3 -> C4 -> C5 -> C6) from main:
+- C1 (feat/phase-c-wave-c1): GAME.m4 flag, m4Version:1 migration, Bloat Collapses (R103), 4 Directions + Binary Swarm/Condensed Scale + 50/50 Quotas + Regional Coherence Tax (A82–A83).
+- C2 (feat/phase-c-wave-c2): Seeded Sky, General Flux Pipeline, Modular Heliostats + Solar Burning, Flux-Coupled Weather, Mass-Conserving Fault Quakes, Rolling Recession + Frost, Cold-as-Cognition, Umbra Track (A85–A86, A90 mass conservation).
+- C3 (feat/phase-c-wave-c3): Unified Sited Trials, Doctrine Priority XP Routing, M3 8-scalar seam + Live Dyson/Star-Lifting Flux (A84, A92).
+- C4 (feat/phase-c-wave-c4): Continuous intelPct + Signal Spoof + Thinking Overlay, Orientation-First cycle, Pick 2 of 5 + card rewrite pass + Intel-Gated Matchup Tags, Domino Collapse, Progressive Disclosure (A84, A93).
+- C5 (feat/phase-c-wave-c5): 8-Axis Int16Array Policy Genome + Tells + Targeted Phage + Behavioural Plasmids, Nightside Thermal Signature, 0.1x Sim-Step Interrupts (A87–A88).
+- C6 (feat/phase-c-wave-c6): Stratified 400-seed Tall-vs-Wide + B5 (65–75%) calibration, 7-exploit suite, 131k+/512k p99 < 2.0 ms/step soak, flip GAME.m4=true, independent fresh review (0 MAJOR), scripts/check.sh CHECK PASS (A89–A91).
 ```
