@@ -9,7 +9,7 @@
 import { GAME } from '../catalog.js';
 import {
   M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_SEA_LEVEL, M25_QUARRY_FLOOR_MIN,
-  worldToFlowCell
+  worldToFlowCell, m25TelemetryRoll, TEL
 } from './m25.js';
 
 export const M25_CONTACT_HARVEST_R = 0.0045; // Flush contact mining (R65)
@@ -469,6 +469,13 @@ export function stepFocalCoherenceTick(engine, faction, pingFocusSum, coreDist =
   const g = Math.min(1.0, pr.fcQ[f] / 100);
   const effBonus = kappa * bw.s * g;
   if (f === 0) {
+    const tv = m25TelemetryRoll(engine); // R58 telemetry: window ticks, FC duty, Low-Bandwidth Drift (lambda > 0), Avatar presence
+    if (tv) {
+      tv[TEL.TICKS]++;
+      if (pr.fcActive[0] === 1) tv[TEL.FC_ACTIVE]++;
+      if (bw.lambda > 0) tv[TEL.DRIFT]++;
+      if (pr.avAlive[0] === 1 || (engine.m25.coop && engine.m25.coop.avAlive[0] === 1)) tv[TEL.AV_TICKS]++;
+    }
     pr.lastU = bw.U;
     pr.lastA = bw.A;
     pr.lastLambda = bw.lambda;

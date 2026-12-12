@@ -683,6 +683,41 @@ function restorePlayerCore(m, raw) {
   pl.rebake = 1;
 }
 
+// R58 Introspection causal telemetry: integer counters for the current Accumulation window (reset when windowNum changes).
+// Lazily created by m25TelemetryRoll so a world that never steps M2.5 carries nothing (flag-off stays bit-identical).
+export const TEL = Object.freeze({
+  TICKS: 0, FC_ACTIVE: 1, DRIFT: 2, CHOIR_DONE: 3, CHOIR_TIMEOUT: 4, LEACH_MU: 5, SPORES_LAUNCHED: 6, SPORES_WOKEN: 7,
+  AV_TICKS: 8, AV_IMPRINT_PM: 9, COUNT: 10
+});
+
+export function m25TelemetryRoll(engine) {
+  const m = engine && engine.m25;
+  if (!m) return null;
+  let t = m.telemetry;
+  if (!t) t = m.telemetry = { win: engine.windowNum | 0, v: new Int32Array(TEL.COUNT) };
+  const w = engine.windowNum | 0;
+  if (t.win !== w) { t.win = w; t.v.fill(0); }
+  if (m.coop) m.coop.telV = t.v; // coop functions take no engine: they bump the shared array
+  return t.v;
+}
+
+function serializeTelemetry(m) {
+  const t = m.telemetry;
+  if (!t) return null;
+  return { win: t.win | 0, v: Array.from(t.v) };
+}
+
+function restoreTelemetry(m, raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.v)) return;
+  const v = new Int32Array(TEL.COUNT);
+  for (let i = 0; i < TEL.COUNT; i++) {
+    const x = Number(raw.v[i]);
+    v[i] = Number.isFinite(x) ? Math.max(0, Math.min(0x3FFFFFFF, Math.round(x))) : 0;
+  }
+  m.telemetry = { win: clampInt(raw.win, 0, 99999, 0), v };
+  if (m.coop) m.coop.telV = v;
+}
+
 export function serializeM25(engine) {
   const m = engine.m25;
   if (!m) return null;
@@ -726,7 +761,8 @@ export function serializeM25(engine) {
     } : { cycle: 0, starType: 'G', binarySun: false },
     mods: m.mods ? { ...m.mods } : null,
     microbial: serializeMicrobial(m),
-    player: serializePlayerCore(m)
+    player: serializePlayerCore(m),
+    telemetry: serializeTelemetry(m)
   };
 }
 
@@ -831,6 +867,8 @@ export function restoreM25(engine, rawM25) {
     m.coop.spireProgress = clampInt(rawM25.spireProgress, 0, 1000, 0);
     m.coop.spireDecodedBy = clampInt(rawM25.spireDecodedBy, -1, 15, -1);
   }
+
+  restoreTelemetry(m, rawM25.telemetry);
 
   // Restore swarm64k & chains summary stats
   if (m.swarm64k && rawM25.swarm64kStats && typeof rawM25.swarm64kStats === 'object') {

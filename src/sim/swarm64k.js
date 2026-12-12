@@ -11,7 +11,7 @@ export const SWARM64K_BLOCK_TARGET = 32768; // Max contiguous probes integrated 
 export const SWARM64K_MAX_FACTIONS = 16;
 
 // Frozen 32-bit packedRoleTierFactionState bit layout (0 spare; lineage via uLineageOfFaction[16]; P1/B1)
-// Bits  0-2 : role (0..5, 6=Avatar, 7=cluster glyph)
+// Bits  0-2 : role (0..5, 6=Avatar; 7 unused since the per-cell cluster glyphs were removed, PR #114)
 // Bits  3-5 : tier (0..4)
 // Bits  6-9 : faction (0..15)
 // Bits 10-13: state (0..15)

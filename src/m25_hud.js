@@ -16,6 +16,7 @@ import * as RP from './ux/replay.js';
 import * as HT from './ux/hw_tier_pref.js';
 import * as AC from './ux/acoustics.js';
 import * as SJ from './ux/surface_juice.js';
+import { buildIntroTelemetryLines } from './ux/intro_telemetry.js';
 
 const LAT_K = (Math.PI * 0.44) / 0.85; // renderer world-y -> latitude scale
 
@@ -317,6 +318,9 @@ export function createM25Hud(opts) {
       d.alertDot.hidden = !v.alertDot;
       d.alertDot.classList.toggle('critical', v.alertCritical);
     }
+    if (d.pip && st.active && !st.player) {
+      d.pip.hidden = !SJ.pipVisible(renderer.zoom, v.pipHidden, st.pipPref);
+    }
     return v;
   }
 
@@ -451,6 +455,9 @@ export function createM25Hud(opts) {
     }
     box.innerHTML = '<figure class="m25-fig"><canvas id="timeLapseCanvas" width="200" height="200" aria-label="PLANET HISTORY TIME-LAPSE" role="img"></canvas><figcaption>PLANET HISTORY</figcaption></figure>'
       + `<figure class="m25-fig">${CH.buildPhylogenySvg(CH.countEcotypes(engine.m25.swarm64k, 0))}<figcaption>SWARM PHYLOGENY</figcaption></figure>`;
+    // R58 causal telemetry: 4 one-line rows, full width of the extras box; long rows wrap instead of overflowing.
+    const rows = buildIntroTelemetryLines(engine.m25).map((l) => `<li data-tele="${l.id}">${l.text}</li>`).join('');
+    box.insertAdjacentHTML('beforeend', `<ul id="m25IntroTele" aria-label="CAUSAL TELEMETRY" style="flex:1 1 100%;min-width:0;margin:0;padding:0;list-style:none;font:600 11px ui-monospace,monospace;letter-spacing:0.04em;color:var(--mist);overflow-wrap:anywhere">${rows}</ul>`);
     st.tlStart = performance.now();
   }
 
@@ -620,6 +627,10 @@ export function createM25Hud(opts) {
     }
     if (k === 'k' || k === 'K') {
       toggleCodex();
+      return true;
+    }
+    if (k === 'l' || k === 'L') {
+      renderer.cycleLensMode();  // R81: Normal -> Flow -> Substrata -> Threat
       return true;
     }
     return false;

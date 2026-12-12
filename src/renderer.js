@@ -1715,14 +1715,12 @@ void main() {
     lp.z *= 1.65; lp.x *= 1.15;
   } else if (role == 6u) {
     lp *= 2.35;
-  } else {
-    lp.y *= 1.55; lp.x *= 1.25; lp.z *= 0.45; // Cluster Glyph chevron
   }
 
   lp.z *= uLineageScale[linIdx].z;
 
   float tierSc = 1.0 + float(tier) * 0.11;
-  float sc = uProbeScale * tierSc * ((role == 7u) ? 1.85 : 1.0);
+  float sc = uProbeScale * tierSc;
   if (repMorph > 0u) sc *= (0.35 + 0.65 * m);
 
   // Probe rebuild: the silhouette stands facing the camera with its foot on the ground and its nose up, as in the
@@ -1750,7 +1748,7 @@ void main() {
   float nightBoost = 1.0 + 0.45 * smoothstep(0.15, -0.25, dot(sphereN, normalize(uSun)));
   vColor = baseCol;
   vMat = aMat;
-  vEmissive = ((isChain != 0u || role == 6u || role == 7u) ? 1.35 : 1.0) * nightBoost;
+  vEmissive = ((isChain != 0u || role == 6u) ? 1.35 : 1.0) * nightBoost;
   vLocal = silLocal;
   vWorld = worldPos;
   vDanger = (phage != 0u) ? (0.45 + 0.25 * sin(uTime * 8.0)) : 0.0;
@@ -2028,9 +2026,12 @@ void main() {
       // Charge-up (vState above its 0.5 rest level) adds accent colour and light; scale so no channel clips, so the hue
       // (the owner tint, the gold sling charge) survives.
       float charge = clamp(vState - 0.5, 0.0, 1.0);
+      // Core mandala rings carry XP in vTier as 2 + xp (other rings: vTier <= 1, xp 0): brighter and lighter with XP
+      float xp = vTier >= 2.0 ? clamp(vTier - 2.0, 0.0, 1.0) : 0.0;
       col = mix(kLine, vAccent, 0.5 + 0.35 * charge) * (mt == 2 ? 1.15 : 0.72 + 0.28 * sunDiff)
-          * clamp(aMax * 1.6, 0.15, 1.0) * (1.0 + charge * 0.5);
+          * clamp(aMax * 1.6, 0.15, 1.0) * (1.0 + charge * 0.5) * (1.0 + 0.35 * xp);
       col /= max(1.0, max(col.r, max(col.g, col.b)));
+      col = mix(col, kLine, 0.30 * xp);
     } else if (mt == 2) {
       float pulse = 0.92 + 0.12 * sin(uTime * 3.0 + vPhase);
       col = mix(vAccent, kLine, 0.5) * (1.05 + max(0.0, vState) * 0.4) * pulse;
@@ -2053,8 +2054,9 @@ void main() {
     else col = mix(col, vec3(0.22, 0.18, 0.16), sen * 0.26);
   }
 
-  // Hover / Followed / Apex / Emergence highlight pulse (vState > 0.75)
-  if (vState > 0.75) {
+  // Hover / Followed / Apex / Emergence highlight pulse (vState > 0.75). Not on style A rings: their charge-up above
+  // already brightens them with the hue kept, and this Fresnel add turned their grazing edges pale.
+  if (vState > 0.75 && uKite < 1.5) {
     float sel = clamp((vState - 0.75) * 1.4, 0.0, 1.0);
     float sp = 0.65 + 0.35 * sin(uTime * 5.2);
     col += mix(vAccent, vec3(1.0, 0.92, 0.68), 0.45) * fres * sel * sp * 0.85;
@@ -4174,7 +4176,7 @@ export class NMBRenderer {
           REND_MESH_RING,
           sB[0], sB[1], sB[2], coreScale * rs.scM,
           sB[3], sB[4], sB[5], t * gyroSpd * rs.spdM,
-          rs.p, rs.r, 1.0, 0.55,
+          rs.p, rs.r, 1.0, 2.0 + xpBoost, // tierNorm 2 + xp: the ring shader's XP channel (REND_MESH_FS, uKite 2)
           0.048, 0.068, 0.102, 0.18 + xpBoost * 0.42,
           rs.col[0], rs.col[1], rs.col[2], 0.5 + rk * 1.7
         );
