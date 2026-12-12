@@ -1388,48 +1388,48 @@ void main() {
   // Probe look "Blend" (2026-12-12): style A (Spectrum Kite) borders. Each texel's owner (weak cells count as
   // neutral, id 255) gets a bilinear membership field; the owner with the largest field claims the pixel, and the
   // contour where the top two fields meet is the border, so regions are smooth shapes, not 64x48 squares.
-  int oId[4];
-  oId[0] = (t00.g >= 0.08) ? int(floor(t00.r * 255.0 + 0.5)) : 255;
-  oId[1] = (t10.g >= 0.08) ? int(floor(t10.r * 255.0 + 0.5)) : 255;
-  oId[2] = (t01.g >= 0.08) ? int(floor(t01.r * 255.0 + 0.5)) : 255;
-  oId[3] = (t11.g >= 0.08) ? int(floor(t11.r * 255.0 + 0.5)) : 255;
-  float oW[4];
-  oW[0] = (1.0 - tf.x) * (1.0 - tf.y); oW[1] = tf.x * (1.0 - tf.y); oW[2] = (1.0 - tf.x) * tf.y; oW[3] = tf.x * tf.y;
+  // Owner per texel; weak cells count as neutral (255). Branch-free and loop-free (FPS first): software GL runs
+  // both sides of a branch, so the cost is in the op count.
+  float o0 = (t00.g >= 0.08) ? floor(t00.r * 255.0 + 0.5) : 255.0;
+  float o1 = (t10.g >= 0.08) ? floor(t10.r * 255.0 + 0.5) : 255.0;
+  float o2 = (t01.g >= 0.08) ? floor(t01.r * 255.0 + 0.5) : 255.0;
+  float o3 = (t11.g >= 0.08) ? floor(t11.r * 255.0 + 0.5) : 255.0;
+  vec4 oId = vec4(o0, o1, o2, o3);
+  vec4 oW = vec4((1.0 - tf.x) * (1.0 - tf.y), tf.x * (1.0 - tf.y), (1.0 - tf.x) * tf.y, tf.x * tf.y);
   // d(weight)/d(tf.x) and d(weight)/d(tf.y): the border gradient is analytic, because fwidth() of the V-shaped
-  // difference below drops to 0 on pixel quads that straddle the border and breaks the line into dashes.
-  vec2 oG[4];
-  oG[0] = vec2(tf.y - 1.0, tf.x - 1.0); oG[1] = vec2(1.0 - tf.y, -tf.x); oG[2] = vec2(-tf.y, 1.0 - tf.x); oG[3] = tf.yx;
-  float m1 = -1.0, m2 = 0.0; int own1 = -1, own2 = -1;
-  vec2 g1 = vec2(0.0), g2 = vec2(0.0);
-  for (int k = 0; k < 4; k++) {
-    if (oId[k] == own1 || oId[k] == own2) continue;
-    float mk = 0.0; vec2 gk = vec2(0.0);
-    for (int j = 0; j < 4; j++) { if (oId[j] == oId[k]) { mk += oW[j]; gk += oG[j]; } }
-    if (mk > m1) { m2 = max(m1, 0.0); g2 = g1; own2 = own1; m1 = mk; g1 = gk; own1 = oId[k]; }
-    else if (mk > m2) { m2 = mk; g2 = gk; own2 = oId[k]; }
-  }
-  float gOwn = mix(mix(t00.g, t10.g, tf.x), mix(t01.g, t11.g, tf.x), tf.y);
-  float bDiff = m1 - m2;
+  // difference drops to 0 on pixel quads that straddle the border and breaks the line into dashes.
+  vec4 oGx = vec4(tf.y - 1.0, 1.0 - tf.y, -tf.y, tf.y);
+  vec4 oGy = vec4(tf.x - 1.0, -tf.x, 1.0 - tf.x, tf.x);
+  // Membership of each texel's owner: the summed weight of the texels with the same owner
+  vec4 e0 = vec4(equal(oId, vec4(o0))), e1 = vec4(equal(oId, vec4(o1)));
+  vec4 e2 = vec4(equal(oId, vec4(o2))), e3 = vec4(equal(oId, vec4(o3)));
+  vec4 mem = vec4(dot(e0, oW), dot(e1, oW), dot(e2, oW), dot(e3, oW));
+  // Top owner (largest membership), then the largest membership of a different owner
+  float m1 = max(max(mem.x, mem.y), max(mem.z, mem.w));
+  float own1 = mem.x >= m1 ? o0 : (mem.y >= m1 ? o1 : (mem.z >= m1 ? o2 : o3));
+  vec4 e1st = vec4(equal(oId, vec4(own1)));
+  vec4 memOther = mem * (1.0 - e1st) - e1st; // -1 where the texel is the top owner
+  float m2 = max(max(memOther.x, memOther.y), max(memOther.z, memOther.w));
+  float own2 = memOther.x >= m2 ? o0 : (memOther.y >= m2 ? o1 : (memOther.z >= m2 ? o2 : o3));
+  bool hasSecond = m2 > -0.5;
+  vec4 e2nd = vec4(equal(oId, vec4(own2)));
+  vec2 bGrad = vec2(dot(e1st - e2nd, oGx), dot(e1st - e2nd, oGy));
   vec2 tcW = min(fwidth(tc), vec2(4.0)); // cap: tc jumps by 64 at the longitude seam
-  vec2 bGrad = g1 - g2;
-  // Pixel distance to the border in back-buffer pixels; widths are screen pixels times uRenderScale, but never
-  // under 1 back-buffer pixel, so the line stays solid (not jagged) at render scale 0.5.
-  float bPx = bDiff / max(abs(bGrad.x) * tcW.x + abs(bGrad.y) * tcW.y, 1e-4);
-  bool owned1 = own1 >= 0 && own1 < 250, owned2 = own2 >= 0 && own2 < 250;
-  float edgeW = owned2 ? max(0.5, 0.8 * uRenderScale) : max(1.0, 1.6 * uRenderScale);
-  float glowW = max(1.5, 3.0 * uRenderScale);
+  // Pixel distance to the border in back-buffer pixels; widths are screen pixels times uRenderScale, with a floor in
+  // back-buffer pixels, so the line stays solid (not jagged) at render scale 0.5.
+  float bPx = hasSecond ? (m1 - m2) / max(abs(bGrad.x) * tcW.x + abs(bGrad.y) * tcW.y, 1e-4) : 1e4;
+  bool owned1 = own1 < 249.5, owned2 = hasSecond && own2 < 249.5;
+  float gOwn = mix(mix(t00.g, t10.g, tf.x), mix(t01.g, t11.g, tf.x), tf.y);
   float terrMask = fog.r * revealed;
-  if (owned1) {
-    int fac1 = own1 & 15;
-    vec3 tCol = uHivePal[fac1];
-    float truceDash = (own1 >= 128) ? step(0.45, fract((wx + wy) * 32.0)) : 1.0;
-    float bEdge = (1.0 - smoothstep(edgeW - 0.5, edgeW + 0.5, bPx)) * truceDash;
-    finalCol = mix(finalCol, mix(vec3(0.914, 0.933, 0.973), tCol, 0.6) * nightBoost, 0.11 * clamp(gOwn * 1.6, 0.5, 1.0) * terrMask);
-    finalCol = mix(finalCol, mix(vec3(0.969, 0.976, 1.0), tCol, 0.45), bEdge * 0.95 * terrMask);
-  } else if (owned2) {
-    float glow = 1.0 - smoothstep(0.0, glowW, bPx);
-    finalCol = mix(finalCol, vec3(0.969, 0.976, 1.0), glow * 0.18 * terrMask);
-  }
+  vec3 tCol = uHivePal[int(own1) & 15];
+  float edgeW = owned2 ? max(0.5, 0.8 * uRenderScale) : max(1.0, 1.6 * uRenderScale);
+  float truceDash = (own1 >= 127.5) ? step(0.45, fract((wx + wy) * 32.0)) : 1.0;
+  float bEdge = (1.0 - smoothstep(edgeW - 0.5, edgeW + 0.5, bPx)) * truceDash;
+  float own1F = owned1 ? terrMask : 0.0;
+  finalCol = mix(finalCol, mix(vec3(0.914, 0.933, 0.973), tCol, 0.6) * nightBoost, 0.11 * clamp(gOwn * 1.6, 0.5, 1.0) * own1F);
+  finalCol = mix(finalCol, mix(vec3(0.969, 0.976, 1.0), tCol, 0.45), bEdge * 0.95 * own1F);
+  float glow = (!owned1 && owned2) ? (1.0 - smoothstep(0.0, max(1.5, 3.0 * uRenderScale), bPx)) * terrMask : 0.0;
+  finalCol = mix(finalCol, vec3(0.969, 0.976, 1.0), glow * 0.18);
 
   // R66: Dust Storm spiral cyclonic bands
   if (uStormInfo.w > 0.5 && uStormInfo.z > 0.001) {
