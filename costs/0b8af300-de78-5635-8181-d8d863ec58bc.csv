@@ -1,2 +1,2 @@
 session_id,written_at,source,agent_id,type,model,status,usd,input,output,cache_read,cache_write,started_at,ended_at,session_usd
-0b8af300-de78-5635-8181-d8d863ec58bc,2026-12-12T06:33:45.216Z,main,,,,,21.145890700000006,53,6677,6460768,217659,,,21.145890700000006
+0b8af300-de78-5635-8181-d8d863ec58bc,2026-12-12T06:38:37.614Z,main,,,,,21.675740500000007,70,9193,8680877,222089,,,21.675740500000007
