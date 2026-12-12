@@ -64,7 +64,7 @@ export const GAME = Object.freeze({
   saveKey: 'nmb-von-neumann-v1',
   maxRenderedProbes: 131072, // Pooled SoA active micro-probes (64k floor -> 100k+ / 128k real simulated & rendered probes)
   m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; an explicit boolean config.m25 overrides it per world; R44)
-  m25Live: true, // The playable page (src/main.js via src/live_loop.js) gives each new world config.m25 = m25Live unless the config sets it (decision 2A, 2026-12-11); saves keep their own config.m25, so old flag-off saves stay flag-off
+  m25Live: false, // The playable page gives each new world config.m25 = m25Live unless the config sets it. Off since the Maintainer's 2026-12-12 decision ("Old game now, then build it"): the swarm renderer drew no real probes; it stays off until the probe rebuild is approved. A save with M2.5 on is backed up at boot and a new world starts (src/main.js).
   m25x: Object.seal({
     flow: true,
     orbitalCone: true,

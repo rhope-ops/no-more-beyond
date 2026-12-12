@@ -543,6 +543,13 @@
       border-left-color: var(--rose);
     }
     .spatial-sheet.wide { width: min(640px, 100%); }
+    /* Esc menu: above the card draft (34) and the Field Manual (36); World Parameters opens above a draft too. */
+    #modalMenu { z-index: 38; }
+    #modalWorld { z-index: 37; }
+    .menu-sheet { width: min(340px, 100%); }
+    .menu-list { display: flex; flex-direction: column; gap: 10px; }
+    .menu-list > button { width: 100%; min-height: 44px; }
+    .menu-hint { font-size: 12px; color: var(--mist-quiet); }
     .spatial-heading {
       margin: 0; font-size: clamp(20px, 2.3vw, 26px); font-weight: 500;
       letter-spacing: -0.025em; line-height: 1.22; color: var(--starlight);
@@ -1273,6 +1280,40 @@
     </div>
   </section>
 
+  <!-- ESC MENU (the Maintainer, 2026-12-12: Esc opens a menu with New Game and Settings; the sim pauses while it is open) -->
+  <section id="modalMenu" class="spatial-layer centered" hidden role="dialog" aria-modal="true" aria-labelledby="menuHeading">
+    <div class="spatial-sheet menu-sheet">
+      <div class="rail-head">
+        <h2 class="spatial-heading" id="menuHeading">Paused</h2>
+        <button type="button" class="icon-close" id="btnMenuClose" aria-label="Close menu">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+        </button>
+      </div>
+      <div class="menu-list" id="menuMain">
+        <button type="button" class="btn-primary" id="btnMenuResume">Resume</button>
+        <button type="button" class="btn-secondary" id="btnMenuNewGame">New Game</button>
+        <button type="button" class="btn-secondary" id="btnMenuSettings">Settings</button>
+        <button type="button" class="btn-ghost" id="btnMenuGuide">Field Manual</button>
+      </div>
+      <div class="menu-list" id="menuSettings" hidden>
+        <label class="audio-row">
+          <span class="audio-meta"><span>Music</span><strong class="num" id="valMenuMusicVol">75%</strong></span>
+          <input id="menuMusicVol" type="range" min="0" max="100" step="5" value="75" aria-label="Music volume" />
+        </label>
+        <label class="audio-row">
+          <span class="audio-meta"><span>Effects</span><strong class="num" id="valMenuSfxVol">85%</strong></span>
+          <input id="menuSfxVol" type="range" min="0" max="100" step="5" value="85" aria-label="Effects volume" />
+        </label>
+        <button type="button" class="btn-secondary" id="btnMenuDebug" aria-pressed="false">Performance Readout: Off</button>
+        <button type="button" class="btn-secondary" id="btnMenuWorld">World Parameters</button>
+        <button type="button" class="btn-ghost" id="btnMenuBack">Back</button>
+      </div>
+      <p class="spatial-body menu-hint">Esc closes this menu.</p>
+    </div>
+  </section>
+
   <!-- END OF PLANET / LAUNCH COMMITTED / CORE RESET SHEET -->
   <section id="modalEnd" class="spatial-layer centered" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle">
     <div class="spatial-sheet">
@@ -1328,7 +1369,7 @@
             <li>Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>4</kbd> to set <strong>1×</strong>, <strong>2×</strong>, or <strong>4×</strong> speed.</li>
             <li>Press <kbd>I</kbd> twice, or click <strong>End Window</strong> twice within 2 s, to end Accumulation early and open <strong>Introspection</strong>.</li>
             <li>Press <kbd>W</kbd> or click <strong>World</strong> to edit world sliders or switch auto-cycle on.</li>
-            <li>Press <kbd>?</kbd> to open <strong>Field Manual</strong>; press <kbd>Esc</kbd> to close active panels.</li>
+            <li>Press <kbd>?</kbd> to open <strong>Field Manual</strong>; press <kbd>Esc</kbd> to close active panels. With no panel open, <kbd>Esc</kbd> opens the menu (New Game, Settings) and pauses the game.</li>
           </ul>
           <h3>Audio and mixer</h3>
           <ol class="guide-steps">
