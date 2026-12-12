@@ -18,7 +18,7 @@ Then open http://localhost:8000.
 
 ## Layout
 
-- `index.html` — entry point; loads every script in order
+- `index.html` — the old twin-stick game; the site root (`/`) redirects to `v2.html`, the current game (src/main.js)
 - `catalog.js` — gameplay registry (`GAME`): IDs, tuning values, limits
 - `card-copy.js`, `editor-copy.js` — card text
 - Feature modules (`arsenal.js`, `siege.js`, `ring.js`, …) patch earlier systems in load order; later files override earlier ones
