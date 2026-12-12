@@ -1781,8 +1781,9 @@ void main() {
   float v = dot(N, normalize(uSun));
   col = v > 0.5 ? mix(col, vec3(1.0), (v - 0.5) * 0.7) : mix(col, vec3(0.0), (0.5 - v) * 0.3);
   col *= 0.86 + 0.14 * vEmissive;
+  // Derivatives stay outside the per-fragment branch (undefined in non-uniform control flow)
+  float cx = abs(vLocal.x) / max(fwidth(vLocal.x), 1e-5), cy = abs(vLocal.y) / max(fwidth(vLocal.y), 1e-5);
   if (uProbeCross > 0.5 && vLocal.z > 0.15) {
-    float cx = abs(vLocal.x) / max(fwidth(vLocal.x), 1e-5), cy = abs(vLocal.y) / max(fwidth(vLocal.y), 1e-5);
     float crossA = 1.0 - smoothstep(0.3, 0.3 + max(1.0, 0.6 * uRenderScale), min(cx, cy));
     col = mix(col, KITE_LINE, crossA * 0.5);
   }
@@ -1964,6 +1965,8 @@ void main() {
 
   int mt = int(vMat + 0.5);
   vec3 col;
+  // Flat facet normal for the style A structure look; derivatives stay outside the per-fragment mt branches
+  vec3 kNf = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
 
   if (mt == 0) {
     // M7 / 90-10 restraint: deep matte obsidian hull, rim accent capped at 0.15
@@ -2006,8 +2009,7 @@ void main() {
       float pulse = 0.92 + 0.12 * sin(uTime * 3.0 + vPhase);
       col = mix(vAccent, kLine, 0.5) * (1.05 + max(0.0, vState) * 0.4) * pulse;
     } else {
-      vec3 Nf = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
-      if (dot(Nf, N) < 0.0) Nf = -Nf;
+      vec3 Nf = dot(kNf, N) < 0.0 ? -kNf : kNf;
       vec3 kc = mix(kiteSpectrum(atan(vLocalXY.x, vLocalXY.y) * 0.15915494 + 1.0), vAccent, 0.45);
       float kv = dot(Nf, L);
       kc = kv > 0.5 ? mix(kc, vec3(1.0), (kv - 0.5) * 0.7) : mix(kc, vec3(0.0), (0.5 - kv) * 0.3);
