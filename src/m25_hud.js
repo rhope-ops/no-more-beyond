@@ -224,8 +224,11 @@ export function createM25Hud(opts) {
   const KIND = {
     ping: RP.RI.PING, clearPing: RP.RI.CLEAR_PING, directive: RP.RI.DIRECTIVE, speed: RP.RI.SPEED,
     risk: RP.RI.RISK, priority: RP.RI.PRIORITY, pick: RP.RI.PICK_CARD, confirm: RP.RI.CONFIRM_POOLS,
-    reroll: RP.RI.REROLL, dormancy: RP.RI.DORMANCY, collapse: RP.RI.COLLAPSE, miracle: RP.RI.MIRACLE, skipIntro: RP.RI.SKIP_INTRO
+    reroll: RP.RI.REROLL, dormancy: RP.RI.DORMANCY, collapse: RP.RI.COLLAPSE, miracle: RP.RI.MIRACLE, skipIntro: RP.RI.SKIP_INTRO,
+    focal: RP.RI.FOCAL, quorum: RP.RI.QUORUM, manifestAvatar: RP.RI.AVATAR, reabsorbAvatar: RP.RI.REABSORB,
+    livingChain: RP.RI.CHAIN, whipSling: RP.RI.SLING, gambit: RP.RI.GAMBIT
   };
+  const XY_KINDS = new Set(['clearPing', 'focal', 'quorum', 'manifestAvatar', 'livingChain']);
 
   // Call BEFORE the engine action so the tick matches the state the action saw.
   function recordInput(kind, a = 0, b = 0, c = 0) {
@@ -237,7 +240,7 @@ export function createM25Hud(opts) {
       const q = RP.encodeXY(a, b);
       return RP.captureInput(st.capture, engine, type, q.a, (q.b << 2) | ((c | 0) & 3));
     }
-    if (kind === 'clearPing') {
+    if (XY_KINDS.has(kind)) {
       const q = RP.encodeXY(a, b);
       return RP.captureInput(st.capture, engine, type, q.a, q.b);
     }
@@ -245,6 +248,10 @@ export function createM25Hud(opts) {
     if (kind === 'pick' || kind === 'reroll') return RP.captureInput(st.capture, engine, type, RP.poolIndex(a), b | 0);
     if (kind === 'collapse') return RP.captureInput(st.capture, engine, type, RP.collapseIndex(a), 0);
     if (kind === 'miracle') return RP.captureInput(st.capture, engine, type, RP.miracleIndex(a), 0);
+    if (kind === 'gambit') {
+      const gi = RP.gambitIndex(a);
+      return gi >= 0 ? RP.captureInput(st.capture, engine, type, gi, 0) : false;
+    }
     return RP.captureInput(st.capture, engine, type, a | 0, b | 0);
   }
 

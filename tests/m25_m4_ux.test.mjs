@@ -724,6 +724,59 @@ test('A76 / E87 / E88 Replay: <= 25 KB, bit-identical final hash at 1x/2x/4x/8x,
 });
 
 // ---------------------------------------------------------------- R62-HW tier selector
+test('R87 replay: S2 inputs and gambits record, export and replay through the engine methods', () => {
+  const live = m25Engine(4242);
+  const cap = RP.createReplayCapture(live);
+  const fake = { totalTime: 0 };
+  const xy = [[0.12, -0.2], [-0.33, 0.41], [0.5, 0.05], [-0.07, -0.6]];
+  const xyTypes = [RP.RI.FOCAL, RP.RI.QUORUM, RP.RI.AVATAR, RP.RI.CHAIN];
+  xyTypes.forEach((ty, i) => {
+    fake.totalTime = 1 + i;
+    const { a, b } = RP.encodeXY(xy[i][0], xy[i][1]);
+    assert.ok(RP.captureInput(cap, fake, ty, a, b));
+  });
+  fake.totalTime = 6; assert.ok(RP.captureInput(cap, fake, RP.RI.REABSORB, 0, 0));
+  fake.totalTime = 7; assert.ok(RP.captureInput(cap, fake, RP.RI.SLING, 0, 0));
+  const gi = GAME.gambits.length - 1;
+  assert.equal(RP.gambitIndex(GAME.gambits[gi].id), gi);
+  assert.equal(RP.gambitIndex('no-such-gambit'), -1);
+  fake.totalTime = 8; assert.ok(RP.captureInput(cap, fake, RP.RI.GAMBIT, gi, 0));
+  const imp = RP.importReplay(RP.exportReplayJson(cap));
+  assert.equal(imp.ok, true);
+  // Spy engine: the real engine plus recording stubs for the S2 methods.
+  const calls = [];
+  const spyEngine = (seed, cfg) => {
+    const e = new NMBEngine(seed, { ...cfg });
+    for (const m of ['toggleFocalCoherence', 'openQuorumCall', 'manifestAvatar', 'growLivingChain']) e[m] = (x, y) => calls.push([m, x, y]);
+    e.reabsorbPlayerAvatar = () => calls.push(['reabsorbPlayerAvatar']);
+    e.triggerPlayerWhipSling = () => calls.push(['triggerPlayerWhipSling']);
+    e.activateGambit = (id) => calls.push(['activateGambit', id]);
+    return e;
+  };
+  const pl = RP.createReplayPlayer(imp.data, spyEngine);
+  RP.setReplaySpeed(pl, 8);
+  while (!pl.done) RP.advanceReplay(pl, 120);
+  const names = calls.map((c) => c[0]);
+  assert.deepEqual(names, ['toggleFocalCoherence', 'openQuorumCall', 'manifestAvatar', 'growLivingChain',
+    'reabsorbPlayerAvatar', 'triggerPlayerWhipSling', 'activateGambit']);
+  calls.slice(0, 4).forEach((c, i) => {
+    assert.ok(Math.abs(c[1] - xy[i][0]) < 1e-4 && Math.abs(c[2] - xy[i][1]) < 1e-4, `${c[0]} coords`);
+  });
+  assert.equal(calls[6][1], GAME.gambits[gi].id);
+  // An engine without the S2 methods skips those rows and does not throw.
+  const bare = (seed, cfg) => {
+    const e = new NMBEngine(seed, { ...cfg });
+    for (const m of ['toggleFocalCoherence', 'openQuorumCall', 'manifestAvatar', 'growLivingChain', 'reabsorbPlayerAvatar', 'triggerPlayerWhipSling']) e[m] = undefined;
+    return e;
+  };
+  const pl2 = RP.createReplayPlayer(imp.data, bare);
+  assert.doesNotThrow(() => { while (!pl2.done) RP.advanceReplay(pl2, 120); });
+  // The HUD maps the recordInput kinds to these codes.
+  const hudSrc = readSource('src/m25_hud.js');
+  for (const k of ['focal: RP.RI.FOCAL', 'quorum: RP.RI.QUORUM', 'manifestAvatar: RP.RI.AVATAR', 'reabsorbAvatar: RP.RI.REABSORB',
+    'livingChain: RP.RI.CHAIN', 'whipSling: RP.RI.SLING', 'gambit: RP.RI.GAMBIT']) assert.ok(hudSrc.includes(k), `m25_hud.js maps ${k}`);
+});
+
 test('R62-HW 5-tier selector: resolve, persist in config, save and replay header', () => {
   const store = new Map();
   const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };

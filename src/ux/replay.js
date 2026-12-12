@@ -6,8 +6,13 @@ import { createReplayRecorder, recordReplayInput, validateReplayPayload } from '
 
 export const RI = Object.freeze({
   PING: 1, CLEAR_PING: 2, DIRECTIVE: 3, SPEED: 4, RISK: 5, PRIORITY: 6,
-  PICK_CARD: 7, CONFIRM_POOLS: 8, REROLL: 9, DORMANCY: 10, COLLAPSE: 11, MIRACLE: 12, SKIP_INTRO: 13
+  PICK_CARD: 7, CONFIRM_POOLS: 8, REROLL: 9, DORMANCY: 10, COLLAPSE: 11, MIRACLE: 12, SKIP_INTRO: 13,
+  // S2 player inputs and gambits (R87): a/b = encodeXY for the world-point inputs; GAMBIT a = index in GAME.gambits
+  FOCAL: 14, QUORUM: 15, AVATAR: 16, REABSORB: 17, CHAIN: 18, SLING: 19, GAMBIT: 20
 });
+// World-point inputs and the engine method each one replays (faction 0, world coords as placePriorityPing)
+const XY_INPUT = Object.freeze({ 14: 'toggleFocalCoherence', 15: 'openQuorumCall', 16: 'manifestAvatar', 18: 'growLivingChain' });
+const NO_ARG_INPUT = Object.freeze({ 17: 'reabsorbPlayerAvatar', 19: 'triggerPlayerWhipSling' });
 export const REPLAY_BYTES_CAP = 25600;
 export const REPLAY_FILE_EXT = '.nmb-replay.json';
 
@@ -74,6 +79,7 @@ export const poolIndex = (name) => POOLS.indexOf(name);
 export const miracleIndex = (name) => MIRACLE.indexOf(name);
 export const collapseIndex = (name) => COLLAPSE.indexOf(name);
 export const directiveIndex = (id) => GAME.directives.findIndex((d) => d.id === id);
+export const gambitIndex = (id) => (Array.isArray(GAME.gambits) ? GAME.gambits.findIndex((g) => g.id === id) : -1);
 
 export function exportReplayJson(cap) {
   return JSON.stringify(cap && cap.rec ? cap.rec : {});
@@ -150,6 +156,19 @@ function applyTimed(engine, row) {
     engine.forceDormancy();
   } else if (type === RI.SKIP_INTRO) {
     engine.skipIntro();
+  } else if (XY_INPUT[type]) {
+    // Guarded: an engine without the method (an older build) skips the row instead of throwing
+    const fn = engine[XY_INPUT[type]];
+    if (typeof fn === 'function') {
+      const p = decodeXY(a, b);
+      fn.call(engine, p.x, p.y);
+    }
+  } else if (NO_ARG_INPUT[type]) {
+    const fn = engine[NO_ARG_INPUT[type]];
+    if (typeof fn === 'function') fn.call(engine);
+  } else if (type === RI.GAMBIT) {
+    const g = Array.isArray(GAME.gambits) ? GAME.gambits[a] : null;
+    if (g && typeof engine.activateGambit === 'function') engine.activateGambit(g.id);
   }
 }
 
