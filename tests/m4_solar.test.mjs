@@ -1,0 +1,174 @@
+// Phase C acceptance A85 and A90. Plan: docs/specs/phase-c-test-plan.md. Run: node tests/m4_solar.test.mjs
+import { createRunner, assert, SPEC } from './m4_harness.mjs';
+import { NMBEngine } from '../src/sim.js';
+
+const { test, run } = createRunner('tests/m4_solar.test.mjs');
+const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
+
+// ---- A85: Seeded Sky, Flux, Relays, Quakes, Rolling Recession (R97, R98, R103, E97, E99) -> wave C2
+test('A85-01', 'Seeded Sky: tilt 0-28 deg, same seed same sky, eclipse substream leaves rng.world untouched', 'C2', ['seedSky'], (M4) => {
+  const a = M4.seedSky(2026), b = M4.seedSky(2026), c = M4.seedSky(2027);
+  assert.deepEqual(a, b, 'deterministic');
+  assert.notDeepEqual(a, c);
+  for (let s = 1; s <= 200; s++) {
+    const sky = M4.seedSky(s);
+    assert.ok(sky.axialTiltDeg >= 0 && sky.axialTiltDeg <= 28, `tilt ${sky.axialTiltDeg}`);
+    assert.ok(sky.eclipses.length >= 1 && sky.eclipses.length <= 2, '1-2 eclipses per run');
+    for (const e of sky.eclipses) assert.ok(e.transitSec >= 20 && e.transitSec <= 30);
+  }
+  const eng = new NMBEngine(2026, { m4: true });
+  const world0 = eng.rng.world.state ? eng.rng.world.state() : null;
+  M4.seedSky(2026, eng);
+  if (world0 !== null) assert.deepEqual(eng.rng.world.state(), world0, 'sky seeding draws no rng.world');
+});
+
+test('A85-02', 'General Flux: formula, -70% local solar at Flux 0, never negative, Core floor 1.0+0.5*(tier-1)', 'C2', ['fluxAt', 'solarGeneration', 'coreSolarFloor'], (M4) => {
+  const f = M4.fluxAt({ lStar: 1, sysOcclusion: 0.2, sunGeom: 0.9, occluders: [0.1, 0.2], reflectors: [0.05] });
+  assert.ok(near(f, 1 * (1 - 0.2) * 0.9 * (1 - 0.3) + 0.05));
+  assert.ok(near(M4.solarGeneration({ flux: 0, base: 10 }), 3), '-70% at Flux 0');
+  assert.ok(near(M4.solarGeneration({ flux: 1, base: 10 }), 10));
+  assert.ok(M4.fluxAt({ lStar: 1, sysOcclusion: 0, sunGeom: 1, occluders: [0.7, 0.7], reflectors: [] }) >= 0, 'E98: clamps at 0');
+  for (let tier = 1; tier <= 5; tier++) assert.ok(M4.coreSolarFloor(tier) >= 1.0 + 0.5 * (tier - 1));
+});
+
+test('A85-03', 'Rolling Recession: every longitude settles (fac >= 0), 15 s Twilight, no single-tick spike at full pool', 'C2', ['recessionSchedule', 'settleStep'], (M4) => {
+  const eng = new NMBEngine(55, { m4: true });
+  const sched = M4.recessionSchedule(eng);
+  assert.equal(sched.twilightSec, SPEC.twilightSec);
+  const settledPerStep = [];
+  let seenLon = new Set();
+  for (let i = 0; i < 6000; i++) {
+    const r = M4.settleStep(eng, 0.1);
+    assert.ok(r.fac >= 0, 'fac never negative');
+    settledPerStep.push(r.settled);
+    for (const lon of r.longitudes) seenLon.add(lon);
+  }
+  assert.equal(seenLon.size, sched.longitudeBuckets, 'equal parity: all longitudes settle');
+  const max = Math.max(...settledPerStep), mean = settledPerStep.reduce((a, b) => a + b, 0) / settledPerStep.length;
+  assert.ok(max <= 8 * Math.max(mean, 1), 'staggered stride: no single-tick spike');
+});
+
+test('A85-04', 'Bloat collapses: 1 Relay chassis with 4 Modules, 1 Deposit pool with 4 flags, 1 Terminator XP decay', 'C1', ['RELAY_MODULES', 'RELAY_TYPES', 'DEPOSIT_FLAGS', 'terminatorXpDecay'], (M4) => {
+  assert.deepEqual([...M4.RELAY_MODULES].sort(), ['capacitor bank', 'heliostat mirror', 'lagrange optics', 'signal amplifier']);
+  assert.equal(M4.RELAY_TYPES.length, 1, 'Forward/Heliostat/Capacitor/Route-3/Lagrange folded into one chassis');
+  assert.deepEqual(Object.keys(M4.DEPOSIT_FLAGS).sort(), ['FLAG_BLACKBOX', 'FLAG_CORRUPT', 'FLAG_FROST', 'FLAG_WRECK']);
+  assert.equal(new Set(Object.values(M4.DEPOSIT_FLAGS)).size, 4, 'distinct bits');
+  const eng = new NMBEngine(3, { m4: true });
+  const xp = 100;
+  const once = M4.terminatorXpDecay(eng, { fieldXp: xp, crossings: 1, windowBoundary: true, volatileBuffer: true });
+  assert.equal(once.fieldXp, 50, 'decays once; window boundary and Volatile Buffer add no second halving');
+});
+// TODO(open question Q5): A85 wave. Spec puts R103 bloat cuts in C1 but A85 gate in C2; A85-04 is tagged C1 here.
+
+test('A85-05', 'Heliostat: sunlit source node, faction-neutral light, <= 8 per faction, 3 beams = Solar Burning', 'C2', ['placeHeliostat', 'beamsOnSector', 'solarBurning'], (M4) => {
+  const eng = new NMBEngine(12, { m4: true });
+  assert.throws(() => M4.placeHeliostat(eng, { faction: 0, sourceSunlit: false }), /sunlit/i);
+  for (let i = 0; i < 8; i++) M4.placeHeliostat(eng, { faction: 0, sourceSunlit: true });
+  assert.throws(() => M4.placeHeliostat(eng, { faction: 0, sourceSunlit: true }), /8|limit|cap/i);
+  assert.equal(M4.beamsOnSector(eng, 5, { factions: [0, 1] }), 2);
+  assert.equal(M4.solarBurning(eng, 5, 2).active, false);
+  assert.equal(M4.solarBurning(eng, 5, 3).active, true);
+  assert.equal(M4.solarBurning(eng, 5, 3, { factionAgnostic: true }).active, true, 'beams of any faction count');
+});
+
+test('A85-06', 'Weather wires into Flux/Coherence: Dust occludes, Solar Storm +40% L_star, Ion Storm zeroes local coherenceCapacity', 'C2', ['applyWeatherToFlux', 'coherenceCapacityAt'], (M4) => {
+  const eng = new NMBEngine(21, { m4: true });
+  const base = M4.applyWeatherToFlux(eng, 4, null);
+  assert.ok(M4.applyWeatherToFlux(eng, 4, 'dust') < base, 'Dust Storm is a moving occluder');
+  assert.ok(near(M4.applyWeatherToFlux(eng, 4, 'solar'), base * 1.4, 1e-6), 'Solar Storm = +40% L_star');
+  M4.applyWeatherToFlux(eng, 4, 'ion');
+  assert.equal(M4.coherenceCapacityAt(eng, 4), 0, 'Ion Storm: local coherenceCapacity 0');
+});
+
+test('A85-07', 'Fault Quake moves existing crust mass (0 minted) and severs Arteries and Chains that cross the fault', 'C2', ['faultQuake', 'totalMass'], (M4) => {
+  const eng = new NMBEngine(808, { m4: true });
+  const mass0 = M4.totalMass(eng);
+  const r = M4.faultQuake(eng, { seedFault: true });
+  assert.equal(M4.totalMass(eng), mass0, 'exact finite mass: 0 minted (old Tectonic Quake minted 960-1180)');
+  assert.equal(r.minted, 0);
+  assert.ok(r.severed.arteries >= 0 && r.severed.chains >= 0);
+  for (const link of r.crossing) assert.ok(r.severedIds.includes(link), 'every crossing link is severed');
+  assert.ok(r.forecastInBrief, 'forecast appears in the Orientation Intel Brief');
+});
+
+test('A85-08', 'window-boundary mass delta === 0 (ledger)', 'C2', ['massLedger'], (M4) => {
+  const eng = new NMBEngine(60606, { m4: true });
+  for (let w = 0; w < 3; w++) {
+    const before = M4.massLedger(eng);
+    let guard = 0;
+    const w0 = eng.windowNum;
+    while (eng.windowNum === w0 && guard++ < 20000) eng.step(0.1);
+    const after = M4.massLedger(eng);
+    assert.equal(after.total - before.total, after.income - before.income, `window ${w0}: delta === 0 once income is netted`);
+    assert.equal(after.deleted, before.deleted, 'no mass deleted');
+  }
+});
+
+// ---- A90: anti-exploit suite and ledger (R101) -> waves C2 (ledger, 3,4,5) and C6 (full suite)
+const exploit = (n, name, wave, needs, fn) => test(`A90-0${n}`, `exploit ${n}: ${name}`, wave, needs, fn);
+
+exploit(1, 'Orientation/Draft fishing: Direction and Scale lock for the window', 'C4', ['commitOrientation'], (M4) => {
+  const eng = new NMBEngine(1, { m4: true });
+  M4.commitOrientation(eng, 0, { direction: 'collection', scale: 'swarm' });
+  assert.throws(() => M4.commitOrientation(eng, 0, { direction: 'aggression', scale: 'condensed' }), /lock/i);
+});
+exploit(2, 'Dusk-condense / dawn-split / merge-heal: no heal, no split', 'C1', ['mergeProbes', 'setScale', 'tierHistogram'], (M4) => {
+  const m = M4.mergeProbes({ mass: 1, hp: 5, hpMax: 10, cargo: 0, xp: 0 }, { mass: 1, hp: 5, hpMax: 10, cargo: 0, xp: 0 });
+  assert.ok(m.hp <= 10, 'merge gives no free heal');
+  const eng = new NMBEngine(2, { m4: true });
+  M4.setScale(eng, 0, 'condensed');
+  const before = M4.tierHistogram(eng, 0).slice();
+  M4.setScale(eng, 0, 'swarm');
+  const after = M4.tierHistogram(eng, 0);
+  for (let t = 1; t < 5; t++) assert.ok(after[t] >= before[t], `tier ${t + 1} elites never split back`);
+});
+exploit(3, '0.1x slow-mo APM farming: interrupt caps hold', 'C5', ['InterruptBus'], (M4) => {
+  const bus = new M4.InterruptBus();
+  let fired = 0;
+  for (let step = 0; step < 5000; step++) if (bus.offer({ scope: 'planet', priority: 1, eventId: step, coord: 0 }, step)) fired++;
+  assert.ok(fired <= SPEC.interruptsPerWindow, `${fired} > 3 per window`);
+});
+exploit(4, 'Dusk-edge cargo / T-1s escrow dodge: 50% to Frost Deposit, 0 deleted', 'C2', ['settleCargoAtTerminator'], (M4) => {
+  for (const kind of ['carried', 'groundDropped', 'escrow']) {
+    const r = M4.settleCargoAtTerminator({ kind, mass: 10, sheltered: false });
+    assert.equal(r.frostDeposit.mass, 5, kind);
+    assert.equal(r.remaining.mass + r.frostDeposit.mass, 10, `${kind}: mass conserved`);
+    assert.equal(r.frostDeposit.flags & M4.FLAG_FROST, M4.FLAG_FROST);
+  }
+  assert.equal(M4.settleCargoAtTerminator({ kind: 'carried', mass: 10, sheltered: true }).frostDeposit.mass, 0);
+});
+exploit(5, 'Heliostat dark-lock: Core floor, 50% refund wreck, 10 s afterglow', 'C2', ['destroyHeliostat', 'coreSolarFloor'], (M4) => {
+  const r = M4.destroyHeliostat({ cost: 100 });
+  assert.equal(r.wreck.refundable, 50);
+  assert.equal(r.afterglowSec, 10);
+  assert.ok(M4.coreSolarFloor(1) >= 1.0);
+});
+exploit(6, '512k cap-camping / Schism cascade: quotas only at Orientation, Forced Condensation drops 25% Slag', 'C1', ['computeQuotas', 'condenseAtCap', 'quotaRecomputedAt'], (M4) => {
+  const eng = new NMBEngine(6, { m4: true });
+  for (let i = 0; i < 300; i++) eng.step(0.1);
+  assert.ok(M4.quotaRecomputedAt(eng).every((p) => p === 'orientation'), 'quota recomputed only at Orientation');
+  assert.equal(M4.condenseAtCap({ scale: 'swarm', mass: 8 }).slag, 2);
+});
+exploit(7, 'Zero-scout intel cheese: tags and tells need live intelPct >= 50', 'C4', ['matchupTagFor', 'tellsFor'], (M4) => {
+  assert.equal(M4.matchupTagFor({ intelPct: 49.9 }).text, 'INTEL INSUFFICIENT');
+  assert.notEqual(M4.matchupTagFor({ intelPct: 50 }).text, 'INTEL INSUFFICIENT');
+  assert.equal(M4.tellsFor({ intelPct: 49.9 }).length, 0);
+  assert.equal(M4.tellsFor({ intelPct: 50 }).length, 2, 'top 2 genome axes');
+});
+
+test('A90-08', 'finite mass ledger delta === 0 across every window boundary of a full soak', 'C2', ['massLedger'], (M4) => {
+  const eng = new NMBEngine(90210, { m4: true });
+  let prev = M4.massLedger(eng), w = eng.windowNum, boundaries = 0;
+  for (let i = 0; i < 30000 && boundaries < 10; i++) {
+    eng.step(0.1);
+    if (eng.windowNum !== w) {
+      const cur = M4.massLedger(eng);
+      assert.equal(cur.deleted, prev.deleted, `boundary ${boundaries}: nothing deleted`);
+      assert.equal((cur.total - prev.total) - (cur.income - prev.income), 0, `boundary ${boundaries}: delta === 0`);
+      prev = cur; w = eng.windowNum; boundaries++;
+    }
+  }
+  assert.ok(boundaries >= 3, 'soak crossed window boundaries');
+});
+
+run();

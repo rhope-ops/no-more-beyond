@@ -1,0 +1,99 @@
+// Phase C acceptance A88, A89, A91. Plan: docs/specs/phase-c-test-plan.md. Run: node tests/m4_parity.test.mjs
+import { createRunner, assert, SPEC } from './m4_harness.mjs';
+import { NMBEngine } from '../src/sim.js';
+import { replayStateHash } from '../src/ux/replay.js';
+
+const { test, run } = createRunner('tests/m4_parity.test.mjs');
+
+// ---- A88: 8-axis Int16Array Policy Genome (R100, E104) -> wave C5
+test('A88-01', 'genome is an 8-axis Int16Array; per-run jitter stays within +-15% of the archetype seed', 'C5', ['genomeFor', 'ARCHETYPE_SEEDS'], (M4) => {
+  assert.equal(M4.ARCHETYPE_SEEDS.length, 9, '9 Personalities become seeds');
+  for (let seed = 1; seed <= 50; seed++) {
+    M4.ARCHETYPE_SEEDS.forEach((base, k) => {
+      const g = M4.genomeFor(seed, k);
+      assert.ok(g instanceof Int16Array);
+      assert.equal(g.length, SPEC.genomeAxes);
+      for (let a = 0; a < SPEC.genomeAxes; a++) {
+        const lim = Math.abs(base[a]) * SPEC.jitter + 1;
+        assert.ok(Math.abs(g[a] - base[a]) <= lim, `seed ${seed} axis ${a}`);
+      }
+    });
+  }
+});
+
+test('A88-02', 'simultaneous Orientation commit is order-independent; tie-break is stateless hash(seed, window, hiveId)', 'C5', ['commitAllHives', 'tieBreak'], (M4) => {
+  const eng = new NMBEngine(1010, { m4: true });
+  const a = M4.commitAllHives(eng, { order: [0, 1, 2, 3] });
+  const b = M4.commitAllHives(eng, { order: [3, 2, 1, 0] });
+  assert.deepEqual(a, b, 'commit order does not matter');
+  const w0 = eng.rng.world.state ? eng.rng.world.state() : null;
+  const t1 = M4.tieBreak(1010, 4, 2), t2 = M4.tieBreak(1010, 4, 2);
+  assert.equal(t1, t2, 'same inputs, same result');
+  if (w0 !== null) assert.deepEqual(eng.rng.world.state(), w0, 'zero rng.world drift (E104)');
+});
+
+test('A88-03', 'Plasmid copies 1 weighted genome row; Schism child inherits a mutated copy; targeted Phage scrambles the chosen axis for 1 window', 'C5', ['transferPlasmid', 'schismChildGenome', 'phageScramble'], (M4) => {
+  const g0 = Int16Array.from([100, 200, 300, 400, 500, 600, 700, 800]);
+  const g1 = new Int16Array(8);
+  const out = M4.transferPlasmid(g0, g1, { seed: 5 });
+  assert.equal(out.rowsCopied, 1);
+  let diff = 0; for (let i = 0; i < 8; i++) if (out.genome[i] !== g1[i]) diff++;
+  assert.equal(diff, 1);
+  const child = M4.schismChildGenome(g0, { seed: 5 });
+  assert.notDeepEqual(Array.from(child), Array.from(g0), 'mutated');
+  const sc = M4.phageScramble(g0, { axis: 3, windows: 1 });
+  assert.equal(sc.untilWindowOffset, 1);
+  for (let i = 0; i < 8; i++) if (i !== 3) assert.equal(sc.genome[i], g0[i], 'only the chosen axis changes');
+  assert.notEqual(sc.genome[3], g0[3]);
+});
+
+test('A88-04', '50-seed bit-identical hash with 0 cheats (two runs per seed)', 'C5', ['runBotMatch'], (M4) => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const a = M4.runBotMatch({ seed, windows: 3 }), b = M4.runBotMatch({ seed, windows: 3 });
+    assert.equal(a.hash, b.hash, `seed ${seed}`);
+    assert.equal(a.cheats, 0, 'rivals get no hidden resources or free intel');
+  }
+});
+
+test('A88-05', 'mirrored genomes win within 50 +- 7%', 'C5', ['runMirrorMatch'], (M4) => {
+  let wins = 0; const n = 200;
+  for (let s = 0; s < n; s++) wins += M4.runMirrorMatch({ seed: s }).winner === 0 ? 1 : 0;
+  const share = wins / n;
+  assert.ok(Math.abs(share - 0.5) <= 0.07, `mirror win share ${share}`);
+  // TODO(open question Q6): mirror match count is not in the spec; 200 is a placeholder (A89 uses 400 seeds).
+});
+
+// ---- A89: stratified 5-bot parity, B5, Tall-vs-Wide (R94, R99, R100) -> wave C6
+test('A89-01', 'B5 Hands-Off scores 65-75% of the best active bot (+33-54% active edge)', 'C6', ['runBotLadder'], (M4) => {
+  const r = M4.runBotLadder({ seeds: 50 });
+  const ratio = r.b5 / r.bestActive;
+  assert.ok(ratio >= SPEC.b5Band[0] && ratio <= SPEC.b5Band[1], `B5 ratio ${ratio}`);
+  const edge = r.bestActive / r.b5 - 1;
+  assert.ok(edge >= 0.33 && edge <= 0.54, `active edge ${edge}`);
+});
+
+test('A89-02', '400 seeds stratified over 7 lineages: neither Swarm nor Condensed exceeds 62% win share', 'C6', ['runStratifiedScale', 'LINEAGES'], (M4) => {
+  assert.equal(M4.LINEAGES.length, 7);
+  const r = M4.runStratifiedScale({ seeds: SPEC.seeds });
+  assert.equal(r.total, SPEC.seeds);
+  for (const l of M4.LINEAGES) assert.ok(r.perLineage[l] >= Math.floor(SPEC.seeds / 7), `${l} stratum filled`);
+  assert.ok(r.swarmWins / r.decided <= SPEC.winShareCap, `Swarm share ${r.swarmWins / r.decided}`);
+  assert.ok(r.condensedWins / r.decided <= SPEC.winShareCap, `Condensed share ${r.condensedWins / r.decided}`);
+});
+
+// ---- A91: performance and Rolling-Settlement p99 gate (R93-R105) -> wave C6
+test('A91-01', 'overhead (m4 on minus off) <= 0.04 ms/step mean at 131k probes; genome scorer < 0.02 ms/window; intel < 0.01 ms/step', 'C6', ['measureOverhead'], (M4) => {
+  const r = M4.measureOverhead({ probes: 131072, steps: 600 });
+  assert.ok(r.meanStepMs <= SPEC.meanStepMs, `mean overhead ${r.meanStepMs} ms/step`);
+  assert.ok(r.genomeScorerMsPerWindow < 0.02, `genome scorer ${r.genomeScorerMsPerWindow}`);
+  assert.ok(r.intelMsPerStep < 0.01, `intel ${r.intelMsPerStep}`);
+  // TODO(open question Q7): ms numbers are machine-dependent; the gate must say which machine/runner pins them (tools/bench.py?).
+});
+
+test('A91-02', 'W10 Hostile 6000-step soak: p99 < 2.0 ms/step through terminator settlements, 0 hot-loop GC allocs', 'C6', ['runSoak'], (M4) => {
+  const r = M4.runSoak({ window: 10, difficulty: 'hostile', steps: 6000, probes: 131072 });
+  assert.ok(r.p99StepMs < SPEC.p99StepMs, `p99 ${r.p99StepMs}`);
+  assert.equal(r.hotLoopAllocs, 0);
+});
+
+run();
