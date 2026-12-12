@@ -64,6 +64,7 @@ export const GAME = Object.freeze({
   saveKey: 'nmb-von-neumann-v1',
   maxRenderedProbes: 131072, // Pooled SoA active micro-probes (64k floor -> 100k+ / 128k real simulated & rendered probes)
   m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; an explicit boolean config.m25 overrides it per world; R44)
+  m25Live: true, // The playable page (src/main.js via src/live_loop.js) gives each new world config.m25 = m25Live unless the config sets it (decision 2A, 2026-12-11); saves keep their own config.m25, so old flag-off saves stay flag-off
   m25x: Object.seal({
     flow: true,
     orbitalCone: true,
@@ -211,7 +212,10 @@ export const GAME = Object.freeze({
     contemplationDuration: 3.6,
     twilightDuration: 15.0,
     windowByScale: [105, 120, 135, 135, 150, 150, 150, 180, 180, 180], // Locked 10-window planetary pacing (1,485s total; W11+ stays 180s)
-    speeds: [1, 2, 4]
+    speeds: [1, 2, 4],
+    simStepSec: 0.1, // Live loop fixed sim step in game seconds (10 Hz at 1x; the 0.5 s swarm systems stagger on _tickSeq % 5)
+    maxSimStepsPerFrame: 4, // Live loop cap per screen frame (R27); time beyond the cap is dropped, the sub-step remainder carries
+    interpMaxJump: 0.05 // Render interpolation: a regular probe that moved further in one step (world units) draws at its sim position (respawn, slot reuse)
   },
 
   // Locked Window Directives (chosen on every Awakening; gains Mastery Rank I -> V over time)
