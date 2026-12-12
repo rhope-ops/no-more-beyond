@@ -1,6 +1,6 @@
 # Deliver: what No More Beyond adds
 
-Read with `.claude/skills/deliver/SKILL.md`; this file wins over it (AGENTS.md "Kit origin"). Moved word for word from the old AGENTS.md and CLAUDE.md by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed.
+Read with `.claude/skills/deliver/SKILL.md`; this file wins over it (AGENTS.md "Skills"). Moved word for word from the old AGENTS.md and CLAUDE.md by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed.
 
 ## Git safety
 On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks force-pushes to `main`. Other agents' work lives on shared branches, so:

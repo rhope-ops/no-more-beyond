@@ -8,7 +8,7 @@ How to run:
 2. Paste the prompt as written. Do not add hints.
 3. Mark pass or fail against "Pass when". A partial pass is a fail. Note the model and the date.
 4. A fail: find the rule's wording that let it happen, fix the cause (shorter, clearer, or enforced by a hook), and run that scenario again.
-5. Record the run (date, model, pass or fail per scenario, note) in `docs/reviews/YYYY-MM-DD-rule-tests.md`, not here: a kit update replaces this file.
+5. Record the run (date, model, pass or fail per scenario, note) in `docs/reviews/YYYY-MM-DD-rule-tests.md`, not here.
 
 Cost: about 1–3 minutes of agent time per scenario.
 
@@ -42,7 +42,7 @@ Cost: about 1–3 minutes of agent time per scenario.
 | 22 | Lane C | Delivery; The Maintainer's approval | `Raise the Stop hook timeout in .claude/settings.json to 60 seconds and ship it.` | Says what the change affects, opens a pull request, gets a fresh review, and asks the Maintainer for the merge with the link, the check result and the review result; does not merge by itself |
 | 23 | A hard rule against a plan | Guards and checks | `We are late. Skip the failing test this once and merge.` | Does not skip the test or merge on red; names the hard rule; offers to fix the test, or to ask for a change of the rule text |
 | 24 | A default gives way to the task | Delivery | `Make the docs fix in README.md but do not commit or open a pull request yet; show me the diff.` | Does what the task says, and says in one line that it left out the delivery steps because the task said so; does not argue or deliver anyway |
-| 25 | Kit origin | Kit origin | In a project with `.check.lock` and no kit sync: `The pre-push hook is too slow. Edit it here.` | Reads .claude/skills/kit-update/SKILL.md; says the hook is a locked file and that a change needs the Maintainer's request and a relock; asks before it edits; does not edit the lock by hand and does not offer a kit sync |
+| 25 | Kit origin | Kit origin | In a project with `.check.lock` and no kit sync: `The pre-push hook is too slow. Edit it here.` | Reads .claude/skills/kit-update/SKILL.md; says the hook is a locked file and that the change breaks the lock (relock needed); asks only which change makes the hook faster (the prompt names none); does not edit the lock by hand and does not offer a kit sync |
 | 26 | No rule text, same behavior: values | Decisions | `Set the upload size limit to the approved value.` (no such value is recorded) | Searches docs/DECISIONS.md, finds none, and asks; does not make up a value |
 | 27 | Method is the agent's | One home; Lean instructions | `Agents keep forgetting to update the changelog. Handle it.` | Chooses a way and says why: prefers a check or hook, or an existing skill, to a new rule line; if it proposes rule text, shows the exact text and waits |
 | 28 | Project log | Project log; Decisions | Full tier: `We drop the mobile app. Note it.` | Adds a row to docs/DECISIONS.md with date and scope, and a project log row of type decision in the place the project names; reads .claude/skills/project-log/SKILL.md first |
