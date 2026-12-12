@@ -228,8 +228,8 @@ export function bootNMB() {
       }
     } catch (_) {}
     // At most 1 card draft waits after a reload (the Maintainer, 2026-12-12): a save from an older build can hold up
-    // to 5 queued drafts, which open one after another. Runs after the catch-up, which can add 1. Keep the newest;
-    // keep none when a draft is already open.
+    // to 5 queued drafts, which open one after another. Runs after the catch-up, which can add 1. Keep the newest
+    // queued draft; keep none when a draft is already open (the catch-up opened the oldest one).
     const keepDrafts = engine.phase === 'introspection' ? 0 : GAME.memory.maxOfflineWindows;
     if (Array.isArray(engine.bankedDraftQueue) && engine.bankedDraftQueue.length > keepDrafts) {
       const dropped = engine.bankedDraftQueue.length - keepDrafts;
