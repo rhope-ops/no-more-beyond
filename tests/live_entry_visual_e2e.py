@@ -6,9 +6,8 @@ Usage:
 
 Serves the repo on a free local port, opens it in headless Chromium (tools/browser.py launch()) and checks:
   1. the site root "/" lands on v2.html (index.html redirects; truth audit finding 5);
-  2. a fresh v2 game (empty localStorage) runs with M2.5 off (GAME.m25Live false, the Maintainer 2026-12-12), and a
-     save with M2.5 on is copied to a backup key and replaced by a new M2.5-off world
-     (decision 2A; truth audit finding 1);
+  2. a fresh v2 game (empty localStorage) runs with M2.5 on (GAME.m25Live true, the Maintainer 2026-12-12), and a
+     save with M2.5 on loads as it is, with no backup (decision 2A; truth audit finding 1);
   3. an old flag-off save (config without m25) still loads flag-off;
   4. /index.html by name still loads the old twin-stick game, which its tools use;
   5. a save from 10 hours ago reloads at most GAME.memory.maxOfflineWindows windows later with at most 1 queued
@@ -66,7 +65,7 @@ def main(argv=None):
             check("site root opens v2.html", page.url.split("?")[0].endswith("/v2.html"), page.url)
             st = page.evaluate("""() => { const e = window.__nmb.getEngine();
               return { on: Boolean(e.m25 && e.m25.enabled), cfg: e.config.m25, cap: e.config.maxProbes, tier: e.config.hwTier }; }""")
-            check("fresh v2 game runs with M2.5 off", st["on"] is False and st["cfg"] is False, str(st))
+            check("fresh v2 game runs with M2.5 on", st["on"] is True and st["cfg"] is True, str(st))
 
             swarm = page.evaluate("""async () => {
               const { GAME } = await import('./src/catalog.js');
@@ -83,8 +82,8 @@ def main(argv=None):
               const keys = Object.keys(localStorage).filter(k => k.startsWith({swarm['key']!r} + '.m25-backup-'));
               const kept = keys.length === 1 && localStorage.getItem(keys[0]) === {swarm['json']!r};
               return {{ on: Boolean(e.m25 && e.m25.enabled), seed: e.seed, backups: keys.length, kept }}; }}""")
-            check("a save with M2.5 on is backed up and a new M2.5-off world starts",
-                  arch["on"] is False and arch["seed"] != 7373 and arch["kept"] is True, str(arch))
+            check("a save with M2.5 on loads as it is (no backup while GAME.m25Live is true)",
+                  arch["on"] is True and arch["seed"] == 7373 and arch["backups"] == 0, str(arch))
 
             saved = page.evaluate("""async () => {
               const { GAME } = await import('./src/catalog.js');
