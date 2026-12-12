@@ -3032,7 +3032,7 @@ export class NMBRenderer {
     gl.uniform1fv(this._uProbe.uSliceAge, this._uSliceAgeBuf);
     gl.uniform1i(this._uProbe.uBlockSize, Math.max(1, pool.blockSize || active));
     gl.uniform1i(this._uProbe.uRenderStride, stride);
-    gl.uniform1f(this._uProbe.uSubTickDt, 0.0);
+    gl.uniform1f(this._uProbe.uSubTickDt, (this.simInterp && this.simInterp.engine === engine) ? this.simInterp.subTick : 0.0);
 
     const drawCount = Math.ceil(active / stride);
     const useLod1 = this.zoom >= 0.28 || stride > 1;
@@ -3471,7 +3471,8 @@ export class NMBRenderer {
     if (this.followedProbeIdx >= 0) {
       const fIdx = this.followedProbeIdx;
       if (engine.alive && fIdx < engine.alive.length && engine.alive[fIdx]) {
-        const pwx = engine.px[fIdx], pwy = engine.py[fIdx];
+        const ipF = this.simInterp ? this.simInterp.at(engine, fIdx) : null;
+        const pwx = ipF ? ipF[0] : engine.px[fIdx], pwy = ipF ? ipF[1] : engine.py[fIdx];
         if (Number.isFinite(pwx) && Number.isFinite(pwy)) {
           const ll = this._worldToLonLat(pwx, pwy);
           this.targetLon = _rendWrapAngle(ll.lon);
@@ -4218,7 +4219,8 @@ export class NMBRenderer {
       if (!engine.alive[i]) continue;
       const fac = engine.faction[i];
       const isPlayer = fac === 0;
-      const pxW = engine.px[i], pyW = engine.py[i];
+      const ipW = this.simInterp ? this.simInterp.at(engine, i) : null; // S1 render interpolation (src/live_loop.js)
+      const pxW = ipW ? ipW[0] : engine.px[i], pyW = ipW ? ipW[1] : engine.py[i];
       // STRICT 3-state Fog gating: live enemy probes & Aberrations hidden in Collapsed Dim Memory!
       if (!isPlayer && !_rendIsLive(engine, pxW, pyW)) continue;
 
@@ -4480,7 +4482,8 @@ export class NMBRenderer {
           const cpIdx = engine.chainPrev[i];
           if (engine.alive[cpIdx]) {
             const p1 = this._surfacePos(pxW, pyW, altOff + probeScale * 0.32);
-            const p2 = this._surfacePos(engine.px[cpIdx], engine.py[cpIdx], altOff + probeScale * 0.32);
+            const q2 = this.simInterp ? this.simInterp.at(engine, cpIdx) : null;
+            const p2 = this._surfacePos(q2 ? q2[0] : engine.px[cpIdx], q2 ? q2[1] : engine.py[cpIdx], altOff + probeScale * 0.32);
             pushLine(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], 0.24, 0.88, 0.78, 0.72);
           }
         }
@@ -4488,7 +4491,8 @@ export class NMBRenderer {
           const tlIdx = engine.tandemLeader[i];
           if (engine.alive[tlIdx]) {
             const p1 = this._surfacePos(pxW, pyW, altOff + probeScale * 0.32);
-            const p2 = this._surfacePos(engine.px[tlIdx], engine.py[tlIdx], altOff + probeScale * 0.32);
+            const q2 = this.simInterp ? this.simInterp.at(engine, tlIdx) : null;
+            const p2 = this._surfacePos(q2 ? q2[0] : engine.px[tlIdx], q2 ? q2[1] : engine.py[tlIdx], altOff + probeScale * 0.32);
             pushLine(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], 0.50, 0.82, 0.98, 0.42);
           }
         }
