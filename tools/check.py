@@ -26,8 +26,11 @@ Plan rules:
   acceptance any game file, tests/acceptance/ or docs/status/ changed: each tests/acceptance/*.js scenario (one per feature,
             written from the request before the feature code) through tests/hardening/run.py --dir tests/acceptance
             (same server and BROWSER_ARGS). An empty folder plans nothing. Lock: a change that edits tests/acceptance/
-            and a game file together fails, unless env NMB_ACCEPTANCE_CHANGE=1 (CI sets it from the PR label
-            "acceptance-change"). Lint: a line ADDED to docs/status/*.md (git diff vs base; old lines are never
+            and a game file together fails, unless env NMB_ACCEPTANCE_CHANGE=1 (the Maintainer sets it; CI wiring
+            from the PR label "acceptance-change" is pending). The lock and the acceptance step count v2.html, src/,
+            tests/scenarios/common.js and tests/hardening/{projectile_fixture.js,run.py} as game files too; only
+            tests/acceptance/*.js is locked (not its README). A test may start with `// page: v2.html` (default
+            index.html). A done line may say `test: none (<reason>)` for non-feature work. Lint: a line ADDED to docs/status/*.md (git diff vs base; old lines are never
             checked) that holds done, merged, deployed, live, shipped, complete(d), finished, released, landed (whole
             word, any case; not when it touches - . / _), or a check mark or [x], must hold
             `test: tests/acceptance/<id>.js`, and that file must exist. Every tests/acceptance/*.js must hold a real
@@ -64,6 +67,10 @@ ACCEPT_DIR = "tests/acceptance/"
 DONE_ROW = re.compile(r"(?<![\w./-])(?:done|merged|deployed|live|shipped|complete|completed|finished|released|landed)"
                       r"(?![\w/-]|\.\w)|[\u2705\u2713\u2714\u2611]|\[x\]", re.I)
 ACCEPT_TEST = re.compile(r"\btest:\s*`?(tests/acceptance/[\w.-]+\.js)`?")
+# What the lock and the acceptance step treat as the game: the GAME set, the live game (v2.html, src/) and the shared test support.
+ACCEPT_GAME = re.compile(r"^(v2\.html|src/.+|tests/scenarios/common\.js|tests/hardening/(projectile_fixture\.js|run\.py))$")
+ACCEPT_TEST_FILE = re.compile(r"^tests/acceptance/.+\.js$")
+ACCEPT_NONE = re.compile(r"\btest:\s*none\s*\(\s*[^)\s][^)]*\)", re.I)
 PERF = re.compile(r"^(weapon-[a-z]+|system-(world|combat|response)|[a-z-]*art|terrain|hud-ring|live-[a-z-]+|"
                   r"density|fidelity|bench|camera)\.(m?js)$|^[^/]+\.css$|^index\.html$")
 
@@ -135,11 +142,11 @@ def acceptance_lock(files):
     """Problem text when one change edits tests/acceptance/ and a game file (unless NMB_ACCEPTANCE_CHANGE=1)."""
     if os.environ.get("NMB_ACCEPTANCE_CHANGE") == "1":
         return []
-    tests = [f for f in files if f.startswith(ACCEPT_DIR)]
-    game = [f for f in files if GAME.match(f)]
+    tests = [f for f in files if ACCEPT_TEST_FILE.match(f)]
+    game = [f for f in files if GAME.match(f) or ACCEPT_GAME.match(f)]
     if tests and game:
         return [f"acceptance lock: this change edits {tests[0]} and the game file {game[0]}; split it, or the Maintainer "
-                f"adds the PR label acceptance-change (CI sets NMB_ACCEPTANCE_CHANGE=1)"]
+                f"sets NMB_ACCEPTANCE_CHANGE=1 (CI wiring from the PR label acceptance-change is pending)"]
     return []
 
 
@@ -149,9 +156,11 @@ def done_rows(rows, root=ROOT):
     for label, text in rows:
         if not DONE_ROW.search(text):
             continue
+        if ACCEPT_NONE.search(text):  # explicit, visible exemption for work that is not a feature
+            continue
         m = ACCEPT_TEST.search(text)
         if not m:
-            out.append(f"{label}: row marked done names no test (add `test: tests/acceptance/<id>.js`)")
+            out.append(f"{label}: row marked done names no test (add `test: tests/acceptance/<id>.js`, or `test: none (<reason>)` for non-feature work)")
         elif not (root / m.group(1)).is_file():
             out.append(f"{label}: row marked done names {m.group(1)}, which does not exist")
     return out
@@ -175,7 +184,8 @@ def added_lines(diff):
 
 def status_rows(base):
     """Lines ADDED to docs/status/*.md since base (old lines are never checked: no retrofit)."""
-    rows = added_lines(git("diff", "--no-color", "--no-ext-diff", "--no-renames", "-U0", base, "--", "docs/status"))
+    mb = git("merge-base", base, "HEAD").strip()
+    rows = added_lines(git("diff", "--no-color", "--no-ext-diff", "--text", "-M", "-U0", mb, "--", ":(glob)docs/status/*.md"))
     for f in git("ls-files", "--others", "--exclude-standard", "--", "docs/status").splitlines():
         if f.endswith(".md"):
             rows += [(f, t) for t in (ROOT / f).read_text(encoding="utf-8", errors="replace").splitlines()]
@@ -261,7 +271,7 @@ def make_plan(files, base, refactor=False, perf=False, lint_only=False, no_perf=
         plan.append(("hardening", [["tests/hardening/run.py", "--scenario", n, "--json", out] for n in names],
                      "HARDENING PASS"))
     names = sorted(p.name for p in accept_dir.glob("*.js"))
-    if names and (game or any(f.startswith((ACCEPT_DIR, "docs/status/")) for f in files)):
+    if names and any(GAME.match(f) or ACCEPT_GAME.match(f) or f.startswith((ACCEPT_DIR, "docs/status/")) for f in files):
         out = os.path.join(tempfile.gettempdir(), "check-acceptance.json")
         plan.append(("acceptance", [["tests/hardening/run.py", "--dir", "tests/acceptance", "--scenario", n, "--json", out]
                                     for n in names], "HARDENING PASS"))
@@ -349,9 +359,24 @@ def selftest():
         (Path(tmp) / "a/x.js").write_text("check(1);")
         plan = [n for n, _, _ in make_plan(["docs/status/menus.md"], "B", accept_dir=Path(tmp) / "a")]
         none = [n for n, _, _ in make_plan(["docs/status/menus.md"], "B", accept_dir=Path(tmp) / "missing")]
+        live = [("acceptance" in [n for n, _, _ in make_plan([f], "B", accept_dir=Path(tmp) / "a")]) for f in ["src/main.js", "v2.html"]]
     case("make_plan: a docs/status change plans acceptance when a scenario exists", "acceptance" in plan and "acceptance" not in none)
+    case("make_plan: src/ or v2.html plans acceptance when a scenario exists",
+         all(live))
+    case("a test: none (reason) done row is exempt; none without a reason is reported",
+         done_rows([("s.md", "- Docs merged. test: none (docs only)")]) == []
+         and len(done_rows([("s.md", "- Docs merged. test: none"), ("s.md", "- Docs merged. test: none ()")])) == 2)
+    sys.path.insert(0, str(ROOT / "tests/hardening"))
+    import run as hrun
+    case("a test header picks the page, default index.html",
+         hrun.page_of("// page: v2.html\nx") == "v2.html" and hrun.page_of("x") == "index.html")
     keep = os.environ.pop("NMB_ACCEPTANCE_CHANGE", None)
     try:
+        case("lock: v2.html, src/, run.py and shared test support count as game files",
+             all(len(acceptance_lock(["tests/acceptance/a.js", g])) == 1 for g in
+                 ["v2.html", "src/main.js", "src/sim/x.js", "tests/hardening/run.py", "tests/scenarios/common.js",
+                  "tests/hardening/projectile_fixture.js"]))
+        case("lock: the acceptance README is not locked", acceptance_lock(["tests/acceptance/README.md", "performance.js"]) == [])
         case("lock: a test and a game file in one change fail", len(acceptance_lock(["tests/acceptance/a.js", "performance.js"])) == 1)
         case("lock: a test alone, or a game file alone, passes",
              acceptance_lock(["tests/acceptance/a.js"]) == [] and acceptance_lock(["performance.js"]) == [])
