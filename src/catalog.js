@@ -121,6 +121,42 @@ export const GAME = Object.freeze({
     chainScanSlots: 4096, // R55: swarm64k slots scanned per driver pass (rotating window)
     chainAttachPerPass: 4, // R55: links added per driver pass
     chainEveryTicks: 5, // R55: driver pass every 5 ticks
+    // S5 world events (R69, R71, R78, R89, R90). The driver runs at 1 Hz (every worldEveryTicks ticks).
+    worldEveryTicks: 10,
+    bolideMin: 1, // R69: 1-2 impacts per run
+    bolideMax: 2,
+    bolideWinMin: 4, // R69: W4-W8
+    bolideWinMax: 8,
+    bolideBombMult: 3, // R82 Heavy Bombardment (mutator 'BOMB'): 3x bolides
+    bolideTelegraphSec: 30, // R69: telegraph 30 s ahead
+    bolideCoreClear: 0.14, // E65: no impact within 0.14 of a live Core
+    bolideDepositMu: 120000, // PROVISIONAL S5: mass moved from the orbital rock into the seam (120 units)
+    bolideSiteTries: 64, // PROVISIONAL S5: candidate cells tried per site pick (bounded)
+    spireCoreClear: 0.20, // PROVISIONAL S5: the Spire cell keeps this distance from every Core at world start
+    spireChoirRadius: 0.06, // PROVISIONAL S5: choir probes count within this distance (R48 helper radius)
+    spireChoirMin: 6, // PROVISIONAL S5: player probes needed for a choir (R48 MK-V helpers 4 + lead, rounded up)
+    spireLinkRadius: 0.10, // PROVISIONAL S5: a player relay or artery node this close links the Spire
+    spireDecodeWindows: 2.5, // R69: a steady choir decodes in 2-3 windows (progress 1000 over 2.5 window lengths)
+    spireDecayPerWindow: 0.10, // E66: abandoned progress decays <= 10% per window
+    spireScanCap: 256, // PROVISIONAL S5: probes looked at per choir scan (bounded)
+    trucePeacefulSpecies: Object.freeze(['melipona', 'mycelia']), // R71: peaceful lineages
+    truceCrowdProbes: 3, // PROVISIONAL S5: player probes within the rival siege radius (0.16) count as border crowding
+    apexShare: 0.40, // R71: 40% planetary dominance
+    apexRaidRange: 0.56, // PROVISIONAL S5: chain/wreck targets within the existing raid reach (0.56)
+    riftCount: 12, // PROVISIONAL S5: land thermal vents that are volcanic rifts
+    riftCoreClear: 0.14, // E91: no rift within 0.14 of a Core at world start
+    riftThermalMuPerOutput: 1000, // PROVISIONAL S5: finite thermalMu per unit of vent output
+    riftQuakeDepth: 8, // PROVISIONAL S5: player quarry depth (0..15) on a rift cell that triggers a quake
+    riftSubsideH: 0.01, // PROVISIONAL S5: quake subsidence of each cell in the radius (clamped h >= -0.042, E91)
+    riftHMin: -0.042, // E91: coastal water clamp
+    stormSteerRange: 0.12, // PROVISIONAL S5: a player Biofilm plate or relay this close to the storm centre can steer
+    stormSteerSpeed: 0.012, // PROVISIONAL S5: steered storm drift across its track (world units per s)
+    stormPinRadius: 0.15, // E92: steering locked inside 0.15 of a rival Core
+    ventHarvestRadius: 0.05, // PROVISIONAL S5: player probes within this distance of a vent cell centre harvest it
+    ventHarvestMuPerProbe: 5, // PROVISIONAL S5: mu per probe per second
+    ventHarvestMaxProbes: 16, // PROVISIONAL S5
+    visitorMinSec: 240, // PROVISIONAL S5: Rogue Visitor spawns at a seeded time this long after space unlock (late 2a)
+    visitorMaxSec: 480, // PROVISIONAL S5
     planetMaxDraws: 20,
     spaceMaxDraws: 24
   }),

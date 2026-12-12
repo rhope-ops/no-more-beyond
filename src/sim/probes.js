@@ -37,6 +37,7 @@ export const probesMethods = {
     if (qRes.traceExtractedMu > 0 && fac === 0) {
       this.resources.rare += qRes.traceExtractedMu / 1000;
     }
+    if (fac === 0 && this.m25.world) this._m25WorldQuarry(nd.x, nd.y, qRes.depth); // S5 R90 rift siphon quake
   },
   // R44/R62: a legacy probe of faction f (< 16) left the physical pool; its swarm mirror leaves too.
   _m25SwarmDebit(f) {

@@ -1108,6 +1108,8 @@ export const stateMethods = {
       m.presence.docEmitSig[0] = this.bivouacs.length * 4096 + worldToFlowCell(this.bivouacs[0].x, this.bivouacs[0].y);
     }
     seedAbyssalThermalVents(this);
+    // S5 world events: Precursor Spire cell, rifts and their thermalMu, Rogue Visitor time
+    this._m25WorldInit();
     if (this.bivouacs && this.bivouacs[0]) {
       requestM25FlowGoal(this, 'core:0', this.bivouacs[0].x, this.bivouacs[0].y, false, 0);
     }

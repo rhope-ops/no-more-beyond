@@ -805,6 +805,7 @@ function stepImprovisation(engine, eng, m) {
         if (engine.resources.common < phageCost) continue; // R53: cost + the carrier
         const res = attemptPhageInjection(coop, 0, rv.id, tick, rv.probes | 0, engine.phase !== 'accumulation', false);
         if (!res.ok) continue;
+        engine._m25WorldHostile(rv.id); // S5 R71/E67: a Phage spore breaks a truce on this tick
         engine.resources.common -= phageCost; // PROVISIONAL unit: 12 common stands in for 12 mass
         engine.killProbe(carrierIdx); // the carrier is consumed
         eng.phageInjections = (eng.phageInjections || 0) + 1;
