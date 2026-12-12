@@ -338,6 +338,7 @@ export function bootNMB() {
   const elIntroStageHint = document.getElementById('introStageHint');
   const elIntroCardDeck = document.getElementById('introCardDeck');
   const elIntroTele = document.getElementById('introTelemetry');
+  const elIntroObsBreakdown = document.getElementById('introObsBreakdown');
   const elIntroSummary = document.getElementById('introSummary');
   const elIntroStatus = document.getElementById('introPoolStatus');
   const btnPrevIntro = document.getElementById('btnPrevIntro');
@@ -2706,6 +2707,64 @@ export function bootNMB() {
     }
   });
 
+  function renderIntroObsBreakdown(t) {
+    if (!elIntroObsBreakdown) return;
+    const domFunc = String(t.dominantFunction || 'COLLECTION').toUpperCase();
+    const domCat = String(t.dominantCategory || 'COLLECTOR').toUpperCase();
+
+    const domGrp = document.createElement('div');
+    domGrp.className = 'intro-obs-group';
+    const domLbl = document.createElement('span');
+    domLbl.className = 'intro-obs-lbl';
+    domLbl.textContent = 'OBSERVED FOCUS';
+    const domVal = document.createElement('span');
+    domVal.className = 'intro-obs-dom';
+    domVal.textContent = domFunc;
+    const domSep = document.createElement('span');
+    domSep.className = 'intro-obs-lbl';
+    domSep.textContent = '·';
+    const catVal = document.createElement('span');
+    catVal.className = 'intro-obs-cat';
+    catVal.textContent = domCat;
+    domGrp.append(domLbl, domVal, domSep, catVal);
+
+    const fnNames = ['COLLECTION', 'EXPANSION', 'AGGRESSION', 'CONSOLIDATION', 'IMPROVISATION'];
+    const fnShort = ['COL', 'EXP', 'AGG', 'CON', 'IMP'];
+    const obs = Array.isArray(engine.observedFunctions) || ArrayBuffer.isView(engine.observedFunctions)
+      ? engine.observedFunctions
+      : [0, 0, 0, 0, 0];
+    let obsSum = 0;
+    for (let i = 0; i < 5; i++) obsSum += Math.max(0, Number(obs[i]) || 0);
+    const fnGrp = document.createElement('div');
+    fnGrp.className = 'intro-obs-group num';
+    for (let i = 0; i < 5; i++) {
+      const pct = obsSum > 0 ? Math.round((Math.max(0, Number(obs[i]) || 0) / obsSum) * 100) : 20;
+      const sp = document.createElement('span');
+      sp.className = fnNames[i] === domFunc ? 'intro-obs-fn is-dom' : 'intro-obs-fn';
+      sp.title = `${fnNames[i]}: ${pct}%`;
+      sp.textContent = `${fnShort[i]} ${pct}%`;
+      fnGrp.appendChild(sp);
+    }
+
+    const outGrp = document.createElement('div');
+    outGrp.className = 'intro-obs-group num';
+    const outcomes = [
+      ['INSIGHTS', Math.max(0, Math.round(Number(t.insights) || 0)), 'intro-obs-out-ins'],
+      ['REVELATIONS', Math.max(0, Math.round(Number(t.revelations) || 0)), 'intro-obs-out-rev'],
+      ['ANOMALIES', Math.max(0, Math.round(Number(t.anomalies) || 0)), 'intro-obs-out-anom'],
+      ['ABERRATIONS', Math.max(0, Math.round(Number(t.aberrations) || 0)), 'intro-obs-out-aberr']
+    ];
+    for (let i = 0; i < outcomes.length; i++) {
+      const [label, count, cls] = outcomes[i];
+      const sp = document.createElement('span');
+      sp.className = cls;
+      sp.textContent = `${label} ${count}`;
+      outGrp.appendChild(sp);
+    }
+
+    elIntroObsBreakdown.replaceChildren(domGrp, fnGrp, outGrp);
+  }
+
   function openIntrospectionModal() {
     closeRadial();
     closeChronicle();
@@ -2713,9 +2772,13 @@ export function bootNMB() {
     clearDormancyArm();
     introStageIdx = 0;
     lastRerolledSlotKey = '';
-    const t = engine.windowTelemetry || { harvested: 0, replications: 0, dominantFunction: 'COLLECTION' };
+    const t = engine.windowTelemetry || {
+      harvested: 0, replications: 0, insights: 0, revelations: 0, anomalies: 0, aberrations: 0,
+      dominantFunction: 'COLLECTION', dominantCategory: 'COLLECTOR'
+    };
     m25Hud?.onIntrospectionOpen();
     elIntroTele.textContent = `Window ${toRoman(engine.windowNum)} dormant · ${Math.round(t.harvested || 0).toLocaleString()} harvested · ${t.replications || 0} replicated`;
+    renderIntroObsBreakdown(t);
     renderIntroPools();
     openDialog(modalIntro);
     renderTutorialCard();

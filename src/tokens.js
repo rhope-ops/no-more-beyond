@@ -18,21 +18,31 @@ export const TOKENS = Object.freeze({
   swarmDark: '#101824',   // Shadowed obsidian facet
   swarmCore: '#f0eee9',
 
-  vein: '#58b8a8',        // Sea-glass: Memory, Insight, Logistics, Force Ratchet, positive flow
-  nevenite: '#d8a657',    // Solar gold: Nevenite (T5), Energy, active focus, Apex
+  vein: '#58b8a8',        // Sea-glass: Memory, Logistics, Force Ratchet, positive flow
+  nevenite: '#d8a657',    // Solar gold: Nevenite (T5), Energy, active focus
   neveniteHot: '#f5e1b5',
   rare: '#8ab5db',        // Pale ice-blue: Rare (T3), Recession terminator, aerial vision
   exotic: '#b48fd8',      // Muted violet: Exotic (T4), Improvisation
-  uncommon: '#58b8a8',    // Sea-glass: Uncommon (T2)
+  uncommon: '#48b39e',    // Deep sea-glass: Uncommon (T2)
   common: '#9aa4b2',      // Slate mist: Common (T1)
 
   rivalA: '#d96b6b',      // Eciton (muted rose-ochre)
   rivalB: '#d99a5b',      // Melipona (warm bronze)
-  rivalC: '#b48fd8',      // Polyergus (dusty amethyst)
+  rivalC: '#a784cf',      // Polyergus (dusty amethyst)
   rivalD: '#d4749c',      // Crematogaster (dusk mauve)
 
-  anomaly: '#d8a657',     // Drift / Anomaly
-  aberration: '#d96b6b',  // Fracture / Aberration
+  normalOut: '#38bdf8',   // Normal replication / cyan pulse
+  insight: '#38d9c0',     // Insight / harvest sea-glass
+  revelation: '#f5be41',  // Revelation / Apex / Director / Black Box gold
+  anomaly: '#e6953e',     // Drift / Anomaly (distinct from Nevenite)
+  aberration: '#e0485c',  // Fracture / Aberration (distinct from rivalA)
+  threat: '#fb7185',      // Combat / brownout / collapse / skirmish coral-rose
+  quake: '#fb923c',       // Tectonic quake amber-orange
+  quakeText: '#fdba74',   // Tectonic quake badge text
+  ionStorm: '#7dd3fc',    // Ion storm / player cyan
+  vent: '#fbbf24',        // Thermal vent / burst gold
+  intentReturn: '#e2ecf8',// Returning probe intent glyph
+  alertRed: '#ef4444',    // Draw-call cap violation alert
   storm: '#e8d090',       // Solar Storm wash
 
   // Monolith HUD palette

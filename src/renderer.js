@@ -482,7 +482,7 @@ const REND_OUTCOME_RGB = [
   [0.98, 0.34, 0.48]  // OUT_ABERRATION
 ];
 
-const REND_INTENT_COL = ['#38d9c0', '#38d9c0', '#f5be41', '#e2ecf8', '#7dd3fc', '#fb7185', '#38bdf8'];
+const REND_INTENT_COL = [TOKENS.insight, TOKENS.insight, TOKENS.revelation, TOKENS.intentReturn, TOKENS.ionStorm, TOKENS.threat, TOKENS.normalOut];
 const REND_ACT_NAMES = ['Idle', 'Harvesting', 'Siphoning energy', 'Returning', 'Charting', 'Engaging', 'Replicating'];
 const REND_CARGO_NAMES = ['Common', 'Uncommon', 'Rare', 'Exotic', 'Nevenite', 'Energy', 'Salvage'];
 
@@ -3928,7 +3928,7 @@ export class NMBRenderer {
     if (engine.pings) {
       for (let pi = 0; pi < engine.pings.length; pi++) {
         const p = engine.pings[pi];
-        const rgb = hexToRgb01(p.color || '#d8a657');
+        const rgb = hexToRgb01(p.color || TOKENS.nevenite);
         const pH = 0.024 + (p.tierIdx || 0) * 0.014;
         this._surfacePosInto(p.x, p.y, 0.0008, sA);
         this._pushCone(sA[0], sA[1], sA[2], coreScale * 0.44, sA[3], sA[4], sA[5], pH, rgb[0], rgb[1], rgb[2], 0.48, 0.20, 4.0, pi * 1.1);
@@ -3977,7 +3977,7 @@ export class NMBRenderer {
         const pl = engine.fxPillars[k];
         if (!_rendIsRevealed(engine, pl.x, pl.y)) continue;
         const fade = Math.max(0, Math.min(1, pl.ttl / Math.max(0.01, pl.maxTtl || 2.0)));
-        const rgb = hexToRgb01(pl.color || '#f5be41');
+        const rgb = hexToRgb01(pl.color || TOKENS.revelation);
         const pH = 0.044 + this.zoom * 0.075;
         this._surfacePosInto(pl.x, pl.y, 0.0008, sA);
         this._pushCone(sA[0], sA[1], sA[2], (0.0038 + this.zoom * 0.012) * (0.6 + 0.4 * fade), sA[3], sA[4], sA[5], pH, rgb[0], rgb[1], rgb[2], 0.55 * fade, 1.25, 5.5, k);
@@ -4245,7 +4245,7 @@ export class NMBRenderer {
       for (let ri = 0; ri < engine.rivals.length; ri++) {
         const rv = engine.rivals[ri];
         if (!rv.alive) continue;
-        const rRgb = hexToRgb01(rv.species?.rivalColor || '#d96b6b');
+        const rRgb = hexToRgb01(rv.species?.rivalColor || TOKENS.rivalA);
         const coreRev = _rendIsRevealed(engine, rv.x, rv.y);
         const coreLive = coreRev && _rendIsLive(engine, rv.x, rv.y);
 
@@ -4408,7 +4408,7 @@ export class NMBRenderer {
       if (isAberr) { ar = 0.98; ag = 0.28; ab = 0.44; }
       else if (isRev || isMiracleProbe) { ar = 0.98; ag = 0.80; ab = 0.30; }
       else if (!isPlayer) {
-        const rRgb = hexToRgb01(engine.rivals && engine.rivals[fac - 1]?.species?.rivalColor || '#d96b6b');
+        const rRgb = hexToRgb01(engine.rivals && engine.rivals[fac - 1]?.species?.rivalColor || TOKENS.rivalA);
         ar = rRgb[0]; ag = rRgb[1]; ab = rRgb[2];
       }
       else if (isSky) { ar = 0.56; ag = 0.88; ab = 1.0; }
@@ -4862,7 +4862,7 @@ export class NMBRenderer {
           const rRad = typeof engine.getTerritoryRadius === 'function'
             ? engine.getTerritoryRadius(rv.id, !isLive)
             : 0.085;
-          const rRgb = hexToRgb01(rv.species?.rivalColor || '#d96b6b');
+          const rRgb = hexToRgb01(rv.species?.rivalColor || TOKENS.rivalA);
           _rendPushGeodesicRing(this, pushLine, rv.x, rv.y, rRad, 0.0022, 32, true, rRgb[0], rRgb[1], rRgb[2], (isLive ? 0.74 : 0.38) * tF, -t * 0.06);
           if (rv.relays) {
             for (let rb = 0; rb < rv.relays.length; rb++) {
@@ -4925,7 +4925,7 @@ export class NMBRenderer {
       if (engine.pings) {
         for (let pi = 0; pi < engine.pings.length; pi++) {
           const p = engine.pings[pi];
-          const rgb = hexToRgb01(p.color || '#d8a657');
+          const rgb = hexToRgb01(p.color || TOKENS.nevenite);
           // M9: Authoritative sim pull radius (matches geodesic sim check 1:1!)
           const pullR = typeof engine.getPingPullRadius === 'function'
             ? engine.getPingPullRadius(p)
@@ -5061,7 +5061,7 @@ export class NMBRenderer {
       for (let k = 0; k < engine.fxShots.length; k++) {
         const sh = engine.fxShots[k];
         if (!_rendIsLive(engine, sh.x1, sh.y1) && !_rendIsLive(engine, sh.x2, sh.y2)) continue;
-        const rgb = hexToRgb01(sh.color || '#fb7185');
+        const rgb = hexToRgb01(sh.color || TOKENS.threat);
         if (cleanFx) {
           // R64: Animated tapered tracer bolts clamped to <= 0.018 max length
           let dx = sh.x2 - sh.x1, dy = sh.y2 - sh.y1;
@@ -5083,7 +5083,7 @@ export class NMBRenderer {
       for (let k = 0; k < engine.fxBursts.length; k++) {
         const bu = engine.fxBursts[k];
         if (!_rendIsLive(engine, bu.x, bu.y)) continue;
-        const rgb = hexToRgb01(bu.color || '#fbbf24');
+        const rgb = hexToRgb01(bu.color || TOKENS.vent);
         const fade = Math.max(0, Math.min(1, bu.ttl / Math.max(0.01, bu.maxTtl || 0.4)));
         if (cleanFx) {
           // R64: Compact geodesic impact ring replacing 3-spoke sticks
@@ -5104,8 +5104,8 @@ export class NMBRenderer {
         const cf = engine.conflicts[k];
         if (!_rendIsLive(engine, cf.x, cf.y)) continue;
         const span = 0.005 + this.zoom * 0.012;
-        const colA = hexToRgb01(cf.colA || '#8ab5db');
-        const colB = hexToRgb01(cf.colB || '#fb7185');
+        const colA = hexToRgb01(cf.colA || TOKENS.rare);
+        const colB = hexToRgb01(cf.colB || TOKENS.threat);
         const p1 = this._surfacePos(cf.x - span, cf.y - span * 0.85, 0.0045);
         const p2 = this._surfacePos(cf.x + span, cf.y + span * 0.85, 0.0045);
         const p3 = this._surfacePos(cf.x - span, cf.y + span * 0.85, 0.0045);
@@ -5119,7 +5119,7 @@ export class NMBRenderer {
       for (let k = 0; k < engine.fxWaves.length; k++) {
         const w = engine.fxWaves[k];
         const u = 1.0 - Math.max(0, Math.min(1, w.ttl / Math.max(0.01, w.maxTtl || 1.5)));
-        const rgb = hexToRgb01(w.color || '#38d9c0');
+        const rgb = hexToRgb01(w.color || TOKENS.insight);
         if (w.x1 !== undefined && w.x2 !== undefined) {
           if (!_rendIsRevealed(engine, w.x1, w.y1) && !_rendIsRevealed(engine, w.x2, w.y2)) continue;
           const a = worldToUnitSphere(w.x1, w.y1);
@@ -5157,7 +5157,7 @@ export class NMBRenderer {
         if (!_rendIsLive(engine, rp.x, rp.y)) continue;
         const fade = Math.max(0, Math.min(1, rp.ttl / Math.max(0.01, rp.maxTtl || 1.0)));
         const rad = Math.max(0.002, rp.r || (rp.maxR || 0.03) * (1.0 - fade));
-        const rgb = hexToRgb01(rp.color || '#38d9c0');
+        const rgb = hexToRgb01(rp.color || TOKENS.insight);
         _rendPushGeodesicRing(this, pushLine, rp.x, rp.y, rad, 0.0022, 16, false, rgb[0], rgb[1], rgb[2], fade * 0.85, 0);
         if (rad > 0.012) {
           _rendPushGeodesicRing(this, pushLine, rp.x, rp.y, rad * 0.65, 0.0022, 12, false, rgb[0], rgb[1], rgb[2], fade * 0.38, 0.3);
@@ -5170,7 +5170,7 @@ export class NMBRenderer {
         if (!_rendIsLive(engine, pl.x1, pl.y1)) continue;
         const p1 = this._surfacePos(pl.x1, pl.y1, 0.0024);
         const p2 = this._surfacePos(pl.x2, pl.y2, 0.0024);
-        const rgb = hexToRgb01(pl.color || '#58b8a8');
+        const rgb = hexToRgb01(pl.color || TOKENS.vein);
         const al = Math.min(1, (pl.ttl / Math.max(0.01, pl.maxTtl || 0.6)) * 1.1);
         pushLine(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], rgb[0], rgb[1], rgb[2], al);
       }
@@ -5447,10 +5447,10 @@ export class NMBRenderer {
       ctxP.setTransform(this.hudDpr, 0, 0, this.hudDpr, 0, 0);
       ctxP.fillStyle = 'rgba(6, 10, 18, 0.86)';
       ctxP.fillRect(10, this.h - boxH - 46, 330, boxH);
-      ctxP.strokeStyle = drawCalls > maxDraws ? '#ef4444' : 'rgba(125, 211, 252, 0.45)';
+      ctxP.strokeStyle = drawCalls > maxDraws ? TOKENS.alertRed : 'rgba(125, 211, 252, 0.45)';
       ctxP.strokeRect(10.5, this.h - boxH - 45.5, 329, boxH - 1);
       ctxP.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      const cols = ['#e2e8f0', '#7dd3fc', '#a7f3d0', '#fde68a', '#f5d0fe', '#cbd5e1'];
+      const cols = [TOKENS.intentReturn, TOKENS.ionStorm, TOKENS.insight, TOKENS.storm, TOKENS.exotic, TOKENS.swarm];
       for (let li = 0; li < lines.length; li++) {
         ctxP.fillStyle = cols[li % cols.length];
         ctxP.fillText(lines[li], 18, this.h - boxH - 46 + 18 + li * 16);
@@ -5474,18 +5474,18 @@ export class NMBRenderer {
       ctxP.setTransform(this.hudDpr, 0, 0, this.hudDpr, 0, 0);
       ctxP.fillStyle = 'rgba(6, 10, 18, 0.86)';
       ctxP.fillRect(10, this.h - 104, 296, 94);
-      ctxP.strokeStyle = drawCalls > maxD ? '#ef4444' : 'rgba(125, 211, 252, 0.45)';
+      ctxP.strokeStyle = drawCalls > maxD ? TOKENS.alertRed : 'rgba(125, 211, 252, 0.45)';
       ctxP.strokeRect(10.5, this.h - 103.5, 295, 93);
       ctxP.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctxP.fillStyle = '#e2e8f0';
+      ctxP.fillStyle = TOKENS.intentReturn;
       ctxP.fillText(`F9 PROFILER · DRAWS ${drawCalls}/${maxD} · PROBES ${probes}`, 18, this.h - 86);
-      ctxP.fillStyle = '#7dd3fc';
+      ctxP.fillStyle = TOKENS.ionStorm;
       ctxP.fillText(`FRAME p50 ${p50.toFixed(2)}  p95 ${p95.toFixed(2)}  p99 ${p99.toFixed(2)} ms`, 18, this.h - 70);
-      ctxP.fillStyle = '#a7f3d0';
+      ctxP.fillStyle = TOKENS.insight;
       ctxP.fillText(`SIM ${simMs.toFixed(2)} ms · STRIDE ${this.e59Stride}x · BFS ${engine.m25?.perf?.lastBfsCells || 0}`, 18, this.h - 54);
-      ctxP.fillStyle = '#fde68a';
+      ctxP.fillStyle = TOKENS.storm;
       ctxP.fillText(`HW ${hwTier} (CAP ${hwCap}) · FOG ${this._lastFogUploadMs.toFixed(2)}ms · TERR ${this._lastTerrUploadMs.toFixed(2)}ms`, 18, this.h - 38);
-      ctxP.fillStyle = '#cbd5e1';
+      ctxP.fillStyle = TOKENS.swarm;
       ctxP.fillText(`M2.5 ${engine.m25?.enabled ? 'ON' : 'OFF'} · LENS ${this.lensMode} · VIOLATIONS ${engine.m25?.perf?.drawAssertViolations || 0}`, 18, this.h - 22);
       ctxP.restore();
     }
@@ -5528,8 +5528,8 @@ export class NMBRenderer {
         ctx.moveTo(vx - 190, vy);
         ctx.lineTo(vx - 16, vy);
         ctx.stroke();
-        ctx.fillStyle = '#0c131d';
-        ctx.strokeStyle = '#94c5e8';
+        ctx.fillStyle = TOKENS.crustDark;
+        ctx.strokeStyle = TOKENS.limbBright;
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(vx + 22, vy);
@@ -5626,12 +5626,12 @@ export class NMBRenderer {
         const capRatio = Math.max(0.02, Math.min(1, engine.getArchiveUsed() / Math.max(1, engine.getEffectiveCapacity())));
         ctx.save();
         ctx.lineWidth = 1.1;
-        ctx.strokeStyle = engine.energyBrownout ? '#fb7185' : '#d8a657';
+        ctx.strokeStyle = engine.energyBrownout ? TOKENS.threat : TOKENS.nevenite;
         ctx.globalAlpha = 0.52 * hudFade;
         ctx.beginPath();
         ctx.ellipse(cp.x, cp.y, ringR, ringR * 0.54, 0, -Math.PI / 2, -Math.PI / 2 + REND_TWO_PI * eRatio);
         ctx.stroke();
-        ctx.strokeStyle = '#38d9c0';
+        ctx.strokeStyle = TOKENS.insight;
         ctx.globalAlpha = 0.40 * hudFade;
         ctx.beginPath();
         ctx.ellipse(cp.x, cp.y, ringR * 1.16, ringR * 0.63, 0, -Math.PI / 2, -Math.PI / 2 + REND_TWO_PI * capRatio);
@@ -5647,7 +5647,7 @@ export class NMBRenderer {
           const attnUsed = typeof engine.getGlobalAttentionUsed === 'function' ? engine.getGlobalAttentionUsed() : 0;
           ctx.save();
           ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillStyle = '#d8a657';
+          ctx.fillStyle = TOKENS.nevenite;
           ctx.fillText(`ATTENTION ${Math.round(attnUsed * 100)}% · AUTONOMY +${Math.round((1 - attnUsed) * 35)}%`, cpTop.x, cpTop.y - 4);
           ctx.restore();
         }
@@ -5669,7 +5669,7 @@ export class NMBRenderer {
           : (ls ? ls.hpPct : Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100))));
         ctx.save();
         ctx.globalAlpha = (isLive ? 0.96 : 0.62) * hudFade;
-        ctx.fillStyle = rv.species?.rivalColor || '#fb7185';
+        ctx.fillStyle = rv.species?.rivalColor || TOKENS.rivalA;
         const rvExh = isLive ? (rv.exhaustion || 0) : (ls ? (ls.exhaustion || 0) : 0);
         const exhTag = rvExh >= 0.05 ? ` · Exh ${Math.round(rvExh * 100)}%` : '';
         const dispTag = (rv.disposition && rv.disposition !== 'hostile') ? ` [${rv.disposition.toUpperCase()}]` : '';
@@ -5695,7 +5695,7 @@ export class NMBRenderer {
         const p = engine.pings[i];
         const sp = this.worldToScreen(p.x, p.y, 0.004);
         if (!sp.visible) continue;
-        const col = p.color || '#d8a657';
+        const col = p.color || TOKENS.nevenite;
         const r = 18 + (p.tierIdx || 0) * 6 + Math.sin(t * 4 + i) * 2;
         ctx.strokeStyle = col;
         ctx.lineWidth = 1.4;
@@ -5726,7 +5726,7 @@ export class NMBRenderer {
       let dTag = 0;
       ctx.save();
       ctx.font = '600 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillStyle = '#f5be41';
+      ctx.fillStyle = TOKENS.revelation;
       for (let k = 0; k < engine._directorIds.length && dTag < 6; k++) {
         const di = engine._directorIds[k];
         if (!engine.alive[di] || engine.faction[di] !== 0) continue;
@@ -5745,14 +5745,14 @@ export class NMBRenderer {
       if (qp.visible) {
         const pr = 11 + Math.sin(t * 6.0) * 2.5;
         ctx.save();
-        ctx.strokeStyle = '#fb923c';
+        ctx.strokeStyle = TOKENS.quake;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(qp.x, qp.y - pr); ctx.lineTo(qp.x + pr, qp.y);
         ctx.lineTo(qp.x, qp.y + pr); ctx.lineTo(qp.x - pr, qp.y);
         ctx.closePath();
         ctx.stroke();
-        ctx.fillStyle = '#fdba74';
+        ctx.fillStyle = TOKENS.quakeText;
         ctx.fillText('TECTONIC QUAKE', qp.x, qp.y - pr - 6);
         ctx.restore();
       }
@@ -5762,7 +5762,7 @@ export class NMBRenderer {
       const sp = this.worldToScreen(lStorm.x, lStorm.y, 0.012);
       if (sp.visible) {
         ctx.save();
-        ctx.fillStyle = lStorm.kind === 'ion' ? '#7dd3fc' : '#d8a657';
+        ctx.fillStyle = lStorm.kind === 'ion' ? TOKENS.ionStorm : TOKENS.nevenite;
         ctx.globalAlpha = 0.78 * hudFade;
         ctx.fillText(lStorm.kind === 'ion' ? 'ION STORM' : 'DUST STORM', sp.x, sp.y - 10);
         ctx.restore();
@@ -5833,10 +5833,10 @@ export class NMBRenderer {
         if (repProg > 0.02) {
           const pOut = engine.repPendingOut ? engine.repPendingOut[i] : OUT_NORMAL;
           if (this.zoom < 0.16 || pOut !== OUT_NORMAL) {
-            const repCol = pOut === OUT_REVELATION ? '#f5be41'
-              : pOut === OUT_INSIGHT ? '#38d9c0'
-              : pOut === OUT_ABERRATION ? '#fb7185'
-              : pOut === OUT_ANOMALY ? '#d8a657' : '#38bdf8';
+            const repCol = pOut === OUT_REVELATION ? TOKENS.revelation
+              : pOut === OUT_INSIGHT ? TOKENS.insight
+              : pOut === OUT_ABERRATION ? TOKENS.aberration
+              : pOut === OUT_ANOMALY ? TOKENS.anomaly : TOKENS.normalOut;
             const pulseSpd = pOut === OUT_REVELATION ? 8.5 : (pOut === OUT_ABERRATION ? 11.0 : (pOut === OUT_INSIGHT ? 6.0 : 2.5));
             const rad = 16 + (pOut !== OUT_NORMAL ? Math.sin(t * pulseSpd + i) * 1.8 : 0);
             ctx.strokeStyle = repCol;
@@ -5878,7 +5878,7 @@ export class NMBRenderer {
       for (const cl of this._intentClusters.values()) {
         const gx = cl.x / cl.s;
         const gy = (cl.y / cl.s) - 15;
-        const col = REND_INTENT_COL[cl.act] || '#38d9c0';
+        const col = REND_INTENT_COL[cl.act] || TOKENS.insight;
         ctx.strokeStyle = col;
         ctx.lineWidth = cl.n > 1 ? 1.35 : 1.1;
         ctx.beginPath();
@@ -5929,7 +5929,7 @@ export class NMBRenderer {
             const np = this.worldToScreen(nd.x, nd.y, 0.003);
             if (!np.visible || !canPlaceLbl(np.x, np.y)) continue;
             drawnVeins++;
-            const col = tierCols[wantTier] || '#cbd5e1';
+            const col = tierCols[wantTier] || TOKENS.common;
             // Diamond tier pip
             ctx.fillStyle = col;
             ctx.beginPath();
@@ -5974,7 +5974,7 @@ export class NMBRenderer {
           const vp = this.worldToScreen(vt.x, vt.y, 0.003);
           if (!vp.visible || !canPlaceLbl(vp.x, vp.y)) continue;
           drawnVents++;
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = TOKENS.vent;
           ctx.fillText(`VENT +${vt.output.toFixed(1)}E/s`, vp.x + 10, vp.y + 3);
         }
       }
@@ -6019,7 +6019,7 @@ export class NMBRenderer {
         if (!fp.visible) continue;
         const u = 1 - Math.max(0, fl.ttl / Math.max(0.01, fl.maxTtl || 1.5));
         ctx.globalAlpha = Math.min(1, (1 - u) * 1.4);
-        ctx.fillStyle = fl.color || '#f0eee9';
+        ctx.fillStyle = fl.color || TOKENS.hudText;
         ctx.fillText(fl.text, fp.x, fp.y - 18 - u * 26);
       }
       ctx.globalAlpha = hudFade;
@@ -6052,7 +6052,7 @@ export class NMBRenderer {
         ctx.save();
         ctx.translate(sp.x, sp.y);
         ctx.rotate(t * 0.22);
-        ctx.strokeStyle = '#f5be41';
+        ctx.strokeStyle = TOKENS.revelation;
         ctx.lineWidth = 1.85;
         ctx.shadowColor = 'rgba(5, 8, 13, 0.88)';
         ctx.shadowBlur = 4;
@@ -6081,7 +6081,7 @@ export class NMBRenderer {
         ctx.fillStyle = 'rgba(6, 10, 16, 0.86)';
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-        ctx.fillStyle = '#f5e1b5';
+        ctx.fillStyle = TOKENS.neveniteHot;
         ctx.textAlign = 'center';
         ctx.fillText(badgeText, sp.x, by + 13.5);
         ctx.restore();
@@ -6112,19 +6112,19 @@ export class NMBRenderer {
     };
 
     if (mpPos) {
-      pushCand(100, mpPos.wx, mpPos.wy, '#f5be41', 'APEX', 'apex');
+      pushCand(100, mpPos.wx, mpPos.wy, TOKENS.revelation, 'APEX', 'apex');
     }
     if (engine.collapsePrompt && Number.isFinite(engine.collapsePrompt.x) && Number.isFinite(engine.collapsePrompt.y)) {
-      pushCand(95, engine.collapsePrompt.x, engine.collapsePrompt.y, '#fb7185', (engine.collapsePrompt.name || 'COLLAPSE').toUpperCase(), 'collapse');
+      pushCand(95, engine.collapsePrompt.x, engine.collapsePrompt.y, TOKENS.threat, (engine.collapsePrompt.name || 'COLLAPSE').toUpperCase(), 'collapse');
     }
     if (quake) {
-      pushCand(85, quake.x, quake.y, '#fb923c', 'QUAKE', 'quake');
+      pushCand(85, quake.x, quake.y, TOKENS.quake, 'QUAKE', 'quake');
     }
     if (engine.limbAlerts) {
       for (let i = 0; i < engine.limbAlerts.length; i++) {
         const al = engine.limbAlerts[i];
         if ((al.ttl !== undefined ? al.ttl : 1) <= 0) continue;
-        pushCand(75, al.x, al.y, al.color || '#d8a657', (al.label || al.kind || 'ALERT').toUpperCase(), al.kind || 'alert');
+        pushCand(75, al.x, al.y, al.color || TOKENS.nevenite, (al.label || al.kind || 'ALERT').toUpperCase(), al.kind || 'alert');
       }
     }
     if (engine.conflicts) {
@@ -6133,20 +6133,20 @@ export class NMBRenderer {
         const cf = engine.conflicts[i];
         if (!_rendIsLive(engine, cf.x, cf.y)) continue;
         cAdded++;
-        pushCand(65, cf.x, cf.y, '#fb7185', 'SKIRMISH', 'conflict');
+        pushCand(65, cf.x, cf.y, TOKENS.threat, 'SKIRMISH', 'conflict');
       }
     }
     if (engine.blackBoxes) {
       for (let i = 0; i < engine.blackBoxes.length && i < 2; i++) {
         const bb = engine.blackBoxes[i];
         if (!_rendIsRevealed(engine, bb.x, bb.y)) continue;
-        pushCand(60, bb.x, bb.y, '#f5be41', 'BLACK BOX', 'blackbox');
+        pushCand(60, bb.x, bb.y, TOKENS.revelation, 'BLACK BOX', 'blackbox');
       }
     }
     if (engine.pings) {
       for (let i = 0; i < engine.pings.length; i++) {
         const p = engine.pings[i];
-        pushCand(50, p.x, p.y, p.color || '#d8a657', `${(p.label || 'PING').toUpperCase()} PING`, 'ping');
+        pushCand(50, p.x, p.y, p.color || TOKENS.nevenite, `${(p.label || 'PING').toUpperCase()} PING`, 'ping');
       }
     }
     if (this.zoom >= 0.45 && engine.rivals) {
@@ -6154,7 +6154,7 @@ export class NMBRenderer {
         const rv = engine.rivals[i];
         if (!rv.alive || !_rendIsLive(engine, rv.x, rv.y)) continue;
         if (rv.hp < (rv.maxHp || 100) * 0.85) {
-          pushCand(40, rv.x, rv.y, rv.species?.rivalColor || '#d96b6b', (rv.name || 'RIVAL').toUpperCase(), 'rival');
+          pushCand(40, rv.x, rv.y, rv.species?.rivalColor || TOKENS.rivalA, (rv.name || 'RIVAL').toUpperCase(), 'rival');
         }
       }
     }
@@ -6329,7 +6329,7 @@ export class NMBRenderer {
       ctx.strokeStyle = ev.color;
       ctx.lineWidth = 1.0;
       ctx.strokeRect(lxPill - bw * 0.5 + 0.5, lyPill - bh * 0.5 + 0.5, bw - 1, bh - 1);
-      ctx.fillStyle = '#f0eee9';
+      ctx.fillStyle = TOKENS.hudText;
       ctx.textAlign = 'center';
       ctx.fillText(ev.label, lxPill, lyPill + 3.2);
       ctx.restore();

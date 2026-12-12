@@ -2,6 +2,7 @@ import { GAME } from '../catalog.js';
 import {
   CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION,
+  ROLE_AGGRESSION, ROLE_IMPROVISATION,
   ACT_IDLE, ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
@@ -145,6 +146,8 @@ export const combatMethods = {
             if (d2 < er2) {
               this.action[i] = ACT_FIGHT;
               this.action[j] = ACT_FIGHT;
+              this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_AGGRESSION;
+              this.role[j] = this.improvTimer[j] > 0 ? ROLE_IMPROVISATION : ROLE_AGGRESSION;
               const isMelee = d2 < 0.000256;
               const midX = (pxI + px[j]) * 0.5;
               const midY = (pyI + py[j]) * 0.5;
