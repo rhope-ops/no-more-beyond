@@ -81,6 +81,7 @@ BUNDLE_ORDER: tuple[str, ...] = (
     "src/m25_hud.js",
     "src/ux/debug_readout.js",
     "src/live_loop.js",
+    "src/space_hud.js",
     "src/main.js",
 )
 

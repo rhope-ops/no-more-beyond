@@ -3503,6 +3503,11 @@ export class NMBRenderer {
     return this.spaceRenderer.pickBodyAt(sx, sy, engine, this.w, this.h, this.zoom);
   }
 
+  screenToSpaceWorld(sx, sy) {
+    if (!this.spaceRenderer) return null;
+    return this.spaceRenderer.screenToWorld(sx, sy);
+  }
+
   _getMiracleWorldPos(engine) {
     const mp = engine && engine.miraclePrompt;
     if (!mp) return null;

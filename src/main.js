@@ -7,6 +7,7 @@ import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
 import { createDebugReadout } from './ux/debug_readout.js';
 import { liveWorldConfig, nextWorldConfig, createSimClock, stepLiveEngine } from './live_loop.js';
+import { createSpaceHud } from './space_hud.js';
 
 const RES_SVGS = {
   common: '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" stroke="#9aa4b2" stroke-width="1.2"/></svg>',
@@ -260,6 +261,7 @@ export function bootNMB() {
   // M2.5 M4 (A5.3d): UX layer (glass HUD, theaterMode, threatTicker, chaseCam, timeLapse, codex, missionChronicle,
   // pipCanvas mini-globe + equatorialRail, replay). Built in src/m25_hud.js; inert unless GAME.m25x.ux && engine.m25.enabled.
   let m25Hud = null;
+  let spaceHud = null;
   const replayActive = () => Boolean(m25Hud && m25Hud.replayActive());
 
   function saveNow() {
@@ -2001,7 +2003,35 @@ export function bootNMB() {
     const elBonuses = document.getElementById('endRouteBonuses');
     const btnCont = document.getElementById('btnContinuePlanet');
     const btnEndLaunch = document.getElementById('btnEndLaunch');
-    if (mode === 'launched' && engine.spaceTransition) {
+    const btnEndNgPlus = document.getElementById('btnEndNgPlus');
+    if (btnEndNgPlus) btnEndNgPlus.hidden = true;
+    if (mode === 'seed_launch') {
+      const ds = engine.getDysonScoreSummary?.() || {
+        coverageDisplay: '—',
+        optimumDisplay: '—',
+        activeEfficiencyMult: 1,
+        seedLaunchReason: 'dyson_threshold'
+      };
+      const ledger = ds.ledger || engine.getMassLedgerSnapshot?.();
+      const routeSpec = GAME.convergence?.routeBonuses?.[engine.convergenceRoute || 'hegemony'];
+      elTitle.textContent = 'Interstellar Seed Launched';
+      elBody.textContent = `Your Dyson Coverage: ${ds.coverageDisplay} vs. Predetermined Optimum: ${ds.optimumDisplay} (Efficiency η ${(ds.activeEfficiencyMult || 1).toFixed(2)}× · Route: ${routeSpec?.label || 'Hegemony'}).`;
+      if (elBonuses) {
+        elBonuses.hidden = false;
+        const rows = [
+          `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">Dyson Efficiency Score</span><span class="num">${UI_escapeHtml(ds.coverageDisplay)} / OPT ${UI_escapeHtml(ds.optimumDisplay)}</span></div><span class="chron-reason">Unlock reason: ${UI_escapeHtml(String(ds.seedLaunchReason || 'dyson_threshold').toUpperCase())}</span></div>`
+        ];
+        if (ledger) {
+          rows.push(
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Finite Mass Ledger</span><span class="num">Budget ${Math.round(ledger.totalSystemMassBudget || 0).toLocaleString()}</span></div><span class="chron-reason">Dyson ${Math.round(ledger.dysonInvestedMass || 0).toLocaleString()} · Star-Lifted ${Math.round(ledger.starLiftedMass || 0).toLocaleString()} · War Burned ${Math.round(ledger.terrestrialWarBurnedMass || 0).toLocaleString()} · Kinetic Rod ${Math.round(ledger.kineticRodBurnedMass || 0).toLocaleString()} · Corsair Raided ${Math.round(ledger.corsairRaidedMass || 0).toLocaleString()} · Remaining ${Math.round(ledger.remainingAccessibleMass || 0).toLocaleString()}</span></div>`
+          );
+        }
+        elBonuses.innerHTML = rows.join('');
+      }
+      if (btnCont) btnCont.hidden = false;
+      if (btnEndLaunch) btnEndLaunch.hidden = true;
+      if (btnEndNgPlus) btnEndNgPlus.hidden = false;
+    } else if (mode === 'launched' && engine.spaceTransition) {
       const st = engine.spaceTransition;
       elTitle.textContent = 'Launch committed';
       elBody.textContent = `Phase A orbital handoff recorded (${st.routeBonus?.label || 'Orbital Launch'}). Crust remaining: ${st.crustRemainingPct.toFixed(1)}%.`;
@@ -2072,6 +2102,26 @@ export function bootNMB() {
       audio.playVictoryFanfare?.();
     }
   });
+  document.getElementById('btnEndNgPlus')?.addEventListener('click', () => {
+    unlockAudio();
+    const relic = Array.isArray(engine.memory) && engine.memory.length > 0
+      ? { id: engine.memory[0].id || 'bp_0', name: String(engine.memory[0].name || 'ARCHIVED CORE SCHEMA').toUpperCase() }
+      : { id: 'archived_core_schema', name: 'ARCHIVED CORE SCHEMA' };
+    const res = engine.startNewGamePlus?.({
+      relicSchema: relic,
+      inheritedTraits: [
+        { id: 'solar_efficiency', value: 1.0, min: 0.25, max: 2.5 },
+        { id: 'swarm_metabolism', value: 1.0, min: 0.25, max: 2.5 }
+      ]
+    });
+    if (res && res.ok) {
+      saveNow();
+      closeDialog(modalEnd);
+      spaceHud?.selectBody(0);
+      spaceHud?.syncNow(true);
+      audio.playVictoryFanfare?.();
+    }
+  });
   document.getElementById('btnContinuePlanet')?.addEventListener('click', () => {
     unlockAudio();
     engine.continueOnPlanet?.();
@@ -2125,26 +2175,42 @@ export function bootNMB() {
     const sy = e.clientY - rect.top;
     renderer.hoverWorld = renderer.screenToWorld(sx, sy);
     if (!dragging && !radialOpen && elHoverTip) {
-      const limbHit = renderer.pickLimbPulseAt?.(sx, sy);
-      if (limbHit) {
-        renderer.hoveredProbeIdx = -1;
-        canvas.style.cursor = 'pointer';
-        elHoverTip.hidden = false;
-        elHoverTip.textContent = `${limbHit.label || 'Off-hemisphere alert'} · Click to spin globe`;
-        elHoverTip.style.borderColor = limbHit.color || '';
-        elHoverTip.style.left = `${Math.min(window.innerWidth - 320, Math.max(8, e.clientX))}px`;
-        elHoverTip.style.top = `${Math.max(48, e.clientY)}px`;
-      } else {
-        canvas.style.cursor = '';
-        elHoverTip.style.borderColor = '';
-        const label = renderer.pickEntityAt(sx, sy, engine);
-        if (label) {
+      if (spaceHud && spaceHud.isSpaceView()) {
+        const spTip = spaceHud.handleCanvasHover(sx, sy);
+        if (spTip) {
+          renderer.hoveredProbeIdx = -1;
+          canvas.style.cursor = spaceHud.state.placementMode ? 'crosshair' : 'pointer';
           elHoverTip.hidden = false;
-          elHoverTip.textContent = label;
+          elHoverTip.textContent = spTip;
+          elHoverTip.style.borderColor = '';
           elHoverTip.style.left = `${Math.min(window.innerWidth - 320, Math.max(8, e.clientX))}px`;
           elHoverTip.style.top = `${Math.max(48, e.clientY)}px`;
         } else {
+          canvas.style.cursor = spaceHud.state.placementMode ? 'crosshair' : '';
           elHoverTip.hidden = true;
+        }
+      } else {
+        const limbHit = renderer.pickLimbPulseAt?.(sx, sy);
+        if (limbHit) {
+          renderer.hoveredProbeIdx = -1;
+          canvas.style.cursor = 'pointer';
+          elHoverTip.hidden = false;
+          elHoverTip.textContent = `${limbHit.label || 'Off-hemisphere alert'} · Click to spin globe`;
+          elHoverTip.style.borderColor = limbHit.color || '';
+          elHoverTip.style.left = `${Math.min(window.innerWidth - 320, Math.max(8, e.clientX))}px`;
+          elHoverTip.style.top = `${Math.max(48, e.clientY)}px`;
+        } else {
+          canvas.style.cursor = '';
+          elHoverTip.style.borderColor = '';
+          const label = renderer.pickEntityAt(sx, sy, engine);
+          if (label) {
+            elHoverTip.hidden = false;
+            elHoverTip.textContent = label;
+            elHoverTip.style.left = `${Math.min(window.innerWidth - 320, Math.max(8, e.clientX))}px`;
+            elHoverTip.style.top = `${Math.max(48, e.clientY)}px`;
+          } else {
+            elHoverTip.hidden = true;
+          }
         }
       }
     }
@@ -2179,12 +2245,14 @@ export function bootNMB() {
       const rect = canvas.getBoundingClientRect();
       const sx = e.clientX - rect.left;
       const sy = e.clientY - rect.top;
-      // 0. In Star System view (zoom >= 1.15), clicking a body switches deterministic focus
+      // 0. In Star System view (zoom >= 1.15), delegate placement & body selection to spaceHud
       if (engine.space && engine.space.unlocked && renderer.zoom >= (GAME.space?.zoomSystemFull ?? 1.15)) {
-        const hitBody = renderer.pickSpaceBodyAt?.(sx, sy, engine);
-        if (hitBody) {
-          engine.requestPlanetFocus?.(hitBody.id);
-          audio.playUiClick?.();
+        if (!spaceHud || !spaceHud.handleCanvasClick(sx, sy)) {
+          const hitBody = renderer.pickSpaceBodyAt?.(sx, sy, engine);
+          if (hitBody) {
+            engine.requestPlanetFocus?.(hitBody.id);
+            audio.playUiClick?.();
+          }
         }
         dragging = false;
         dragOrbit = false;
@@ -2245,7 +2313,7 @@ export function bootNMB() {
       (modalGuide && !modalGuide.hidden) ||
       !modalDirective.hidden ||
       !modalEnd.hidden ||
-      (e.target && e.target.closest && e.target.closest('.chronicle-rail, .spatial-sheet, #audioPopover, #tutorialCard'))
+      (e.target && e.target.closest && e.target.closest('.chronicle-rail, .spatial-sheet, #audioPopover, #tutorialCard, .space-dock, .space-drawer'))
     ) return;
     e.preventDefault();
     unlockAudio();
@@ -2293,7 +2361,7 @@ export function bootNMB() {
         audio.playUiClick?.();
         return;
       }
-      const hudHandled = m25Hud?.onEscape();
+      const hudHandled = Boolean(spaceHud?.onEscape()) || Boolean(m25Hud?.onEscape());
       const releasedFollow = modalMiracle.hidden && renderer.followedProbeIdx >= 0;
       if (!hadOverlay && !hudHandled && !releasedFollow) {
         openMenu();
@@ -2345,6 +2413,8 @@ export function bootNMB() {
     }
     // M2.5 M4: H = Theater Mode, V = Probe-Eye chaseCam, P = PiP mini-globe, K = field codex (flag-on only)
     if (m25Hud && m25Hud.isActive() && m25Hud.onKey(e)) return;
+    // Phase 4b: Space-only hotkeys (G = drawer, [ / ] = cycle body, B = deploy relay, J = deploy jammer)
+    if (spaceHud && spaceHud.onKey(e)) return;
 
     if (e.key === 'a' || e.key === 'A') {
       renderer.lensAttention = !renderer.lensAttention;
@@ -3141,6 +3211,7 @@ export function bootNMB() {
 
     // M2.5 M4 UX layer: theater, chase cam, ticker, PiP, codex, acoustics, history (no-op when flag-off)
     if (m25Hud) m25Hud.frame(now, rawDt);
+    if (spaceHud) spaceHud.frame(now, rawDt);
 
     // Render live WebGL2 3D canvas + drive spatially-filtered audio, adaptive music & sim SFX (M11)
     renderer.draw(engine, now / 1000);
@@ -3396,8 +3467,17 @@ export function bootNMB() {
       storage: typeof localStorage !== 'undefined' ? localStorage : null
     });
   }
+  spaceHud = createSpaceHud({
+    renderer,
+    audio,
+    getEngine: () => engine,
+    saveNow,
+    openSeedLaunchModal: () => openEndModal('seed_launch'),
+    isBlockingModalOpen: () => BLOCKING_MODALS.some((m) => !m.hidden)
+  });
   window.__nmb = {
     m25Hud,
+    spaceHud,
     getEngine: () => engine,
     renderer,
     audio,
@@ -3405,7 +3485,8 @@ export function bootNMB() {
     applyDisclosure,
     openRadialAt,
     openChronicle,
-    openGuide
+    openGuide,
+    openEndModal
   };
   requestAnimationFrame(frame);
 }
