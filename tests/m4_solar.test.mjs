@@ -17,9 +17,9 @@ test('A85-01', 'Seeded Sky: tilt 0-28 deg, same seed same sky, eclipse substream
     for (const e of sky.eclipses) assert.ok(e.transitSec >= 20 && e.transitSec <= 30);
   }
   const eng = new NMBEngine(2026, { m4: true });
-  const world0 = eng.rng.world.state ? eng.rng.world.state() : null;
+  const world0 = eng.rng.world.getState();
   M4.seedSky(2026, eng);
-  if (world0 !== null) assert.deepEqual(eng.rng.world.state(), world0, 'sky seeding draws no rng.world');
+  assert.deepEqual(eng.rng.world.getState(), world0, 'sky seeding draws no rng.world');
 });
 
 test('A85-02', 'General Flux: formula, -70% local solar at Flux 0, never negative, Core floor 1.0+0.5*(tier-1)', 'C2', ['fluxAt', 'solarGeneration', 'coreSolarFloor'], (M4) => {
@@ -104,7 +104,7 @@ test('A85-08', 'window-boundary mass delta === 0 (ledger)', 'C2', ['massLedger']
   }
 });
 
-// ---- A90: anti-exploit suite and ledger (R101) -> waves C2 (ledger, 3,4,5) and C6 (full suite)
+// ---- A90: anti-exploit suite and ledger (R101) -> waves C1 (2,6), C2 (ledger, 4,5), C4 (1,7), C5 (3) and C6 (full suite)
 const exploit = (n, name, wave, needs, fn) => test(`A90-0${n}`, `exploit ${n}: ${name}`, wave, needs, fn);
 
 exploit(1, 'Orientation/Draft fishing: Direction and Scale lock for the window', 'C4', ['commitOrientation'], (M4) => {

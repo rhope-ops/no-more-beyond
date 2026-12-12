@@ -26,10 +26,10 @@ test('A88-02', 'simultaneous Orientation commit is order-independent; tie-break 
   const a = M4.commitAllHives(eng, { order: [0, 1, 2, 3] });
   const b = M4.commitAllHives(eng, { order: [3, 2, 1, 0] });
   assert.deepEqual(a, b, 'commit order does not matter');
-  const w0 = eng.rng.world.state ? eng.rng.world.state() : null;
+  const w0 = eng.rng.world.getState();
   const t1 = M4.tieBreak(1010, 4, 2), t2 = M4.tieBreak(1010, 4, 2);
   assert.equal(t1, t2, 'same inputs, same result');
-  if (w0 !== null) assert.deepEqual(eng.rng.world.state(), w0, 'zero rng.world drift (E104)');
+  assert.deepEqual(eng.rng.world.getState(), w0, 'zero rng.world drift (E104)');
 });
 
 test('A88-03', 'Plasmid copies 1 weighted genome row; Schism child inherits a mutated copy; targeted Phage scrambles the chosen axis for 1 window', 'C5', ['transferPlasmid', 'schismChildGenome', 'phageScramble'], (M4) => {

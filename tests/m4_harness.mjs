@@ -9,7 +9,11 @@ import { GAME } from '../src/catalog.js';
 export { assert, GAME };
 
 export async function loadM4() {
-  try { return await import('../src/sim/m4.js'); } catch { return null; }
+  // Skip only when src/sim/m4.js does not exist yet; a syntax or runtime error in it must FAIL, not SKIP.
+  try { return await import('../src/sim/m4.js'); } catch (err) {
+    if (err && err.code === 'ERR_MODULE_NOT_FOUND' && String(err.message).includes('m4.js')) return null;
+    throw err;
+  }
 }
 
 export function createRunner(file) {

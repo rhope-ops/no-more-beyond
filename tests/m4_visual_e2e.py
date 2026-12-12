@@ -34,6 +34,15 @@ CHECKS = [
 ]
 
 
+# Per-check feature probe: a check runs only when the engine's m4 object has this member,
+# so a wave turns on its own checks and not the checks of later waves.
+PROBES = {
+    "A86-01": "sky", "A86-02": "runEclipseProbe", "A86-03": "forceEclipse",
+    "A87-01": "interruptProbe", "A87-02": "gazePingProbe", "A87-03": "replayProbe",
+    "A87-04": "interruptModalProbe", "A93-06": "overlayProbe", "A93-07": "matchupProbe",
+}
+
+
 def feature_present() -> bool:
     cat = (ROOT / "src/catalog.js").read_text(encoding="utf-8")
     has_flag = re.search(r"^\s*m4\s*:", cat, re.M) is not None
@@ -107,6 +116,10 @@ def run_live(args: argparse.Namespace) -> int:
             page.goto(f"http://127.0.0.1:{port}/v2.html?m4=1&seed={args.seed}", wait_until="domcontentloaded", timeout=45000)
             page.wait_for_function("() => window.__nmb && window.__nmb.getEngine && window.__nmb.getEngine()", timeout=30000)
             for cid, name, wave in CHECKS:
+                probe = PROBES[cid]
+                if not js(page, "(n) => { const m = window.__nmb.getEngine().m4; return !!m && n in m; }", probe):
+                    print(f"[SKIP] {cid} {name} (pending: {wave}; no m4.{probe})")
+                    continue
                 try:
                     bodies[cid](page)
                     print(f"[PASS] {cid} {name}")
