@@ -186,10 +186,13 @@ def run(headed):
         st = engine_state(page)
         check("Focal Coherence sets fcActive = 1", st["fcActive"] == 1, str(st))
 
-        before = engine_state(page)["open"]
+        # The game loop keeps running between reads, so a slot count can change on its own; the open event is
+        # logged in the same engine call that opens the slot, so it proves the open without a race.
+        n_before = page.evaluate("() => window.__nmb.getEngine().events.filter(v => /^QUORUM CALL .* ASSEMBLY OPEN$/.test(v.msg)).length")
         click_row(page, "Quorum Call")
+        n_after = page.evaluate("() => window.__nmb.getEngine().events.filter(v => /^QUORUM CALL .* ASSEMBLY OPEN$/.test(v.msg)).length")
         st = engine_state(page)
-        check("Quorum Call opens an assembly", st["open"] == before + 1, str(st))
+        check("Quorum Call opens an assembly", n_after == n_before + 1, f"open events {n_before} -> {n_after}; {st}")
 
         click_row(page, "Living Chain")
         st = engine_state(page)
