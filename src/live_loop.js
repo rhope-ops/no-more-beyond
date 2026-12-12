@@ -101,7 +101,10 @@ export function planSimSteps(clock, frameDt, rate, stepSec = GAME.pacing.simStep
 // One screen frame of the live engine. Returns the number of engine.step calls.
 // Decision prompts keep their own per-frame 0.02x breathing step (dilatedScale); the clock restarts after them.
 // Sets clock.interp.alpha (remainder / step) and subTick (remainder in game seconds) for the renderer.
-export function stepLiveEngine(engine, clock, rawDt, dilatedScale = 1, m25Scale = 1) {
+// frameSec is the real screen-frame interval; it is capped at GAME.pacing.maxFrameDtSec (lag fix 2026-12-12), so at
+// 4 FPS or more 1x still runs 10 steps/s, and a tab switch adds at most the cap.
+export function stepLiveEngine(engine, clock, frameSec, dilatedScale = 1, m25Scale = 1) {
+  const rawDt = Math.min(GAME.pacing.maxFrameDtSec, frameSec > 0 ? frameSec : 0);
   const ip = clock.interp;
   if (engine.miraclePrompt || engine.collapsePrompt) {
     clock.acc = 0;

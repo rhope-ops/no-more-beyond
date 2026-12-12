@@ -22,6 +22,7 @@ import { SpaceRenderer } from './space_renderer.js';
 import { detectHardwareTier, resolveMaxProbes, HW_TIERS } from './hw_probe.js';
 import { quantizeConquest, zoomLodTier, lodAllows } from './ux/hud_state.js';
 import { railBuilt, railSegments, activeRipples, quarryDustMotes } from './ux/surface_juice.js';
+import { renderStartScale, readScaleOverride, adaptRenderScaleState } from './ux/render_scale.js';
 import { buildProfilerLines, percentilesOf, createSampleRing, pushSample } from './ux/profiler.js';
 
 export const PLANET_DRAW_CAP = 20;
@@ -2070,7 +2071,11 @@ export class NMBRenderer {
 
     this.w = 1280;
     this.h = 720;
-    this.dpr = 1;
+    this.dpr = 1; // GL back-buffer pixels per CSS pixel (device DPR x renderScale)
+    this.hudDpr = 1; // 2D HUD canvas pixels per CSS pixel (device DPR; the HUD text stays sharp)
+    // Lag fix 2026-12-12: adaptive render scale (src/ux/render_scale.js, GAME.render)
+    this.renderScale = 1;
+    this._scaleState = { scale: 1, cap: 1, ema: 0, slowT: 0, fastT: 0, key: '', fixed: null };
 
     // Massive planetary camera: 135x continuous zoom (0.022 surface basin -> 2.97 full planet orbit)
     this.zoom = 0.10;
@@ -3045,19 +3050,43 @@ export class NMBRenderer {
   resize() {
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const devDpr = Math.min(window.devicePixelRatio || 1, 2);
     this.w = rect.width;
     this.h = rect.height;
-    const tw = Math.round(this.w * this.dpr);
-    const th = Math.round(this.h * this.dpr);
+    const st = this._scaleState;
+    const key = `${this.w}x${this.h}@${devDpr}`;
+    if (st.key !== key) {
+      // New size: a fixed override wins; else start at the scale that fits GAME.render.maxPixels
+      st.key = key;
+      st.fixed = readScaleOverride(typeof localStorage !== 'undefined' ? localStorage : null);
+      st.cap = st.fixed ?? renderStartScale(this.w, this.h, devDpr, GAME.render);
+      st.scale = st.fixed ?? (this._scaleInit ? Math.min(st.cap, st.scale) : st.cap);
+      this._scaleInit = true;
+      st.ema = 0; st.slowT = 0; st.fastT = 0;
+    }
+    this.renderScale = st.scale;
+    this.dpr = devDpr * st.scale;
+    this.hudDpr = devDpr;
+    const tw = Math.max(1, Math.round(this.w * this.dpr));
+    const th = Math.max(1, Math.round(this.h * this.dpr));
     if (this.canvas.width !== tw || this.canvas.height !== th) {
       this.canvas.width = tw;
       this.canvas.height = th;
     }
-    if (this.hudCanvas && (this.hudCanvas.width !== tw || this.hudCanvas.height !== th)) {
-      this.hudCanvas.width = tw;
-      this.hudCanvas.height = th;
+    const hw = Math.round(this.w * this.hudDpr);
+    const hh = Math.round(this.h * this.hudDpr);
+    if (this.hudCanvas && (this.hudCanvas.width !== hw || this.hudCanvas.height !== hh)) {
+      this.hudCanvas.width = hw;
+      this.hudCanvas.height = hh;
     }
+  }
+
+  // Lag fix 2026-12-12: main.js calls this once per screen frame with the frame interval (ms).
+  // The new scale takes effect at the next resize() (start of the next draw).
+  adaptRenderScale(frameMs) {
+    const st = this._scaleState;
+    if (st.fixed !== null || !st.key) return false;
+    return adaptRenderScaleState(st, frameMs, GAME.render);
   }
 
   _worldToLonLat(wx, wy) {
@@ -3526,7 +3555,7 @@ export class NMBRenderer {
     const fullSystemZ = GAME.space?.zoomSystemFull ?? 1.15;
     if (spaceUnlocked && this.zoom >= fullSystemZ && this.spaceRenderer) {
       engine.space.activeView = 'system';
-      this.lastDrawCalls = this.spaceRenderer.draw(engine, t, this.w, this.h, this.dpr, this.zoom, true);
+      this.lastDrawCalls = this.spaceRenderer.draw(engine, t, this.w, this.h, this.dpr, this.zoom, true, this.hudDpr);
       if (gpuTimed) this._m25GpuTimerEnd();
       const dtMs = performance.now() - t0;
       this._accumMs += dtMs;
@@ -5243,7 +5272,7 @@ export class NMBRenderer {
     // Phase B Wave B0: Cross-fade Star System overlay in zoom (0.92, 1.15)
     const blendStartZ = GAME.space?.zoomBlendStart ?? 0.92;
     if (spaceUnlocked && this.zoom > blendStartZ && this.spaceRenderer) {
-      drawCalls += this.spaceRenderer.draw(engine, t, this.w, this.h, this.dpr, this.zoom, false);
+      drawCalls += this.spaceRenderer.draw(engine, t, this.w, this.h, this.dpr, this.zoom, false, this.hudDpr);
     }
     this.lastDrawCalls = drawCalls;
 
@@ -5302,7 +5331,7 @@ export class NMBRenderer {
       });
       const boxH = 14 + lines.length * 16;
       ctxP.save();
-      ctxP.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctxP.setTransform(this.hudDpr, 0, 0, this.hudDpr, 0, 0);
       ctxP.fillStyle = 'rgba(6, 10, 18, 0.86)';
       ctxP.fillRect(10, this.h - boxH - 46, 330, boxH);
       ctxP.strokeStyle = drawCalls > maxDraws ? '#ef4444' : 'rgba(125, 211, 252, 0.45)';
@@ -5329,7 +5358,7 @@ export class NMBRenderer {
       const hwTier = this.hwProfile ? this.hwProfile.tier : 'Mid';
       const hwCap = this.hwProfile ? this.hwProfile.maxProbes : HW_TIERS.Mid;
       ctxP.save();
-      ctxP.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctxP.setTransform(this.hudDpr, 0, 0, this.hudDpr, 0, 0);
       ctxP.fillStyle = 'rgba(6, 10, 18, 0.86)';
       ctxP.fillRect(10, this.h - 104, 296, 94);
       ctxP.strokeStyle = drawCalls > maxD ? '#ef4444' : 'rgba(125, 211, 252, 0.45)';
@@ -5361,7 +5390,7 @@ export class NMBRenderer {
     const ctx = this.hudCtx;
     this._limbPulses.length = 0;
     if (!ctx) return;
-    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.setTransform(this.hudDpr, 0, 0, this.hudDpr, 0, 0);
     ctx.clearRect(0, 0, this.w, this.h);
 
     if (engine.phase === 'intro') {

@@ -447,7 +447,7 @@ export class SpaceRenderer {
    * Renders Star System pass using <= 5 GPU draw calls in Full System and <= 4 in Cross-Fade
    * (<= 24 combined cap with Planet pass). Returns exact GPU draw call count.
    */
-  draw(engine, t, w, h, dpr, zoom, isFullSystem = true) {
+  draw(engine, t, w, h, dpr, zoom, isFullSystem = true, hudDpr = dpr) {
     if (!this._inited || !engine || !engine.space || !engine.space.unlocked) {
       this.lastDrawCalls = 0;
       this.lastStats.drawCalls = 0;
@@ -921,7 +921,7 @@ export class SpaceRenderer {
 
     // 2D Diegetic System HUD Overlay (only clear in fullSystem mode)
     if (this.hudCtx) {
-      this._drawSpaceHud(engine, w, h, dpr, alpha, isFullSystem);
+      this._drawSpaceHud(engine, w, h, hudDpr, alpha, isFullSystem);
     }
 
     return drawCalls;
