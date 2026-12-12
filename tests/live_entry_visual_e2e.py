@@ -6,7 +6,8 @@ Usage:
 
 Serves the repo on a free local port, opens it in headless Chromium (tools/browser.py launch()) and checks:
   1. the site root "/" lands on v2.html (index.html redirects; truth audit finding 5);
-  2. a fresh v2 game (empty localStorage) has engine.m25.enabled true, config.m25 true and an R62-HW tier cap
+  2. a fresh v2 game (empty localStorage) runs with M2.5 off (GAME.m25Live false, the Maintainer 2026-12-12), and a
+     save with M2.5 on is copied to a backup key and replaced by a new M2.5-off world
      (decision 2A; truth audit finding 1);
   3. an old flag-off save (config without m25) still loads flag-off;
   4. /index.html by name still loads the old twin-stick game, which its tools use;
@@ -65,8 +66,25 @@ def main(argv=None):
             check("site root opens v2.html", page.url.split("?")[0].endswith("/v2.html"), page.url)
             st = page.evaluate("""() => { const e = window.__nmb.getEngine();
               return { on: Boolean(e.m25 && e.m25.enabled), cfg: e.config.m25, cap: e.config.maxProbes, tier: e.config.hwTier }; }""")
-            check("fresh v2 game runs M2.5", st["on"] is True and st["cfg"] is True, str(st))
-            check("fresh v2 game has an R62-HW tier cap", isinstance(st["cap"], int) and bool(st["tier"]), str(st))
+            check("fresh v2 game runs with M2.5 off", st["on"] is False and st["cfg"] is False, str(st))
+
+            swarm = page.evaluate("""async () => {
+              const { GAME } = await import('./src/catalog.js');
+              const E = window.__nmb.getEngine().constructor;
+              return { key: GAME.saveKey, json: new E(7373, { ...GAME.presets.standard, m25: true }).serialize() };
+            }""")
+            ctx.close()
+            ctx = browser.new_context(viewport={"width": 1280, "height": 720})
+            ctx.add_init_script(f"if (!sessionStorage.getItem('seeded')) {{ localStorage.setItem({swarm['key']!r}, {swarm['json']!r}); sessionStorage.setItem('seeded', '1'); }}")
+            page = ctx.new_page()
+            page.goto(base + "/v2.html", timeout=60_000)
+            page.wait_for_function("() => window.__nmb && window.__nmb.getEngine()", timeout=60_000)
+            arch = page.evaluate(f"""() => {{ const e = window.__nmb.getEngine();
+              const keys = Object.keys(localStorage).filter(k => k.startsWith({swarm['key']!r} + '.m25-backup-'));
+              const kept = keys.length === 1 && localStorage.getItem(keys[0]) === {swarm['json']!r};
+              return {{ on: Boolean(e.m25 && e.m25.enabled), seed: e.seed, backups: keys.length, kept }}; }}""")
+            check("a save with M2.5 on is backed up and a new M2.5-off world starts",
+                  arch["on"] is False and arch["seed"] != 7373 and arch["kept"] is True, str(arch))
 
             saved = page.evaluate("""async () => {
               const { GAME } = await import('./src/catalog.js');
@@ -95,7 +113,7 @@ def main(argv=None):
             stale = page.evaluate("""async () => {
               const { GAME } = await import('./src/catalog.js');
               const E = window.__nmb.getEngine().constructor;
-              const e = new E(5151, { ...GAME.presets.standard, m25: true });
+              const e = new E(5151, { ...GAME.presets.standard, m25: Boolean(GAME.m25Live) });
               for (let i = 0; i < 200 && e.phase !== 'accumulation'; i++) {
                 if (e.phase === 'contemplation' && e.chooseDirective) e.chooseDirective('collection');
                 e.step(0.1);
