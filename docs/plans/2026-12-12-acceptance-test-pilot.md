@@ -1,6 +1,6 @@
 # Plan: locked acceptance tests per feature (pilot)
 
-Status: proposed, 2026-12-12. Approval: the Maintainer. Scope: this repo only (pilot).
+Status: approved by the Maintainer, 2026-12-12 ("yes to all recommendations"). Scope: this repo only (pilot).
 
 ## Defect
 Agents reported features as live that had no code. A green check run does not prove that a feature exists, and a feature claim in prose cannot be checked.
