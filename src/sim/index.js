@@ -24,7 +24,7 @@ import { stepSwarm64k, computeSunVector, createSwarmDocSteer, refreshSwarmDocGoa
 import {
   stepFocalCoherenceTick, stepDoctrinePropagation, stepDoctrineFieldRebuild, emitDoctrineWave, M25_DOC_CORE_MOVE_TICKS
 } from './m25_presence.js';
-import { ASM_SLOTS_PER_FAC, ASM_GATHER, resolveAssemblyTimeout } from './m25_coop_avatar.js';
+import { m25PlayerMethods } from './m25_player.js';
 import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
 
@@ -375,16 +375,11 @@ export class NMBEngine {
     if (GAME.m25x.presence && m.presence) {
       const pingSum = typeof this.getGlobalAttentionUsed === 'function' ? this.getGlobalAttentionUsed() : 0;
       const coreBesieged = Boolean(this.m2 && this.m2.playerCoreBesieged);
-      stepFocalCoherenceTick(this, 0, pingSum, 1.0, coreBesieged);
+      const fcRes = stepFocalCoherenceTick(this, 0, pingSum, 1.0, coreBesieged);
       m.focalChargeQ = m.presence.fcQ[0];
       this._tickM25Doctrine(m.presence, m.tick);
-    }
-    if (m.coop) {
-      for (let s = 0; s < ASM_SLOTS_PER_FAC; s++) {
-        if (m.coop.asmState[s] === ASM_GATHER && m.tick >= m.coop.asmDeadline[s]) {
-          resolveAssemblyTimeout(m.coop, s, m.tick);
-        }
-      }
+      // S2 player core: Focal Coherence upkeep, Quorum Call / Avatar assemblies, Living Chain growth
+      if (m.coop) this._tickM25Player(dt, fcRes);
     }
     if (GAME.m25x.engines && m.engines) {
       stepM25Microbial(this);
@@ -515,5 +510,6 @@ Object.assign(
   spaceRelayMethods,
   spacePatrolMethods,
   spaceO2SMethods,
-  spaceDysonMethods
+  spaceDysonMethods,
+  m25PlayerMethods
 );

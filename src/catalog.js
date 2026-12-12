@@ -95,6 +95,32 @@ export const GAME = Object.freeze({
     swarmDocRefreshTicks: 50, // PROVISIONAL 4A: re-aim the Field and Autonomy flow goals every 5 s (10 Hz ticks)
     swarmDocVeinSeeds: 16, // PROVISIONAL 4A: Autonomy goal = up to this many revealed veins nearest the Core (<= 17)
     swarmDocVeinMinAmount: 4, // PROVISIONAL 4A: a vein needs more than this amount to attract the swarm
+    // S2 player core (R47 Focal Coherence, R48 Quorum Call, R49 Avatar, R55 Living Chains)
+    fcRadiusDefault: 0.11, // PROVISIONAL S2: Focal Coherence radius from the radial menu (spec range 0.06..0.22)
+    fcRadiusMin: 0.06,
+    fcRadiusMax: 0.22,
+    fcUpkeepBase: 0.50, // R47: E_FC = base + coeff * (r / 0.22)^2 Energy per second
+    fcUpkeepCoeff: 4.0,
+    fcFeeSec: 3, // R47: activation fee = this many seconds of upkeep
+    fcTailTicks: 60, // R47: 6 s b_FC release tail
+    fcRepBonus: 0.30, // R47: replication speed +0.30 * kappa * s * g inside the circle
+    fcFidBonus: 0.10, // R47: Fidelity +0.10 * kappa * s * g inside the circle
+    asmGatherEveryTicks: 5, // R48: helper recruit scan on the 0.5 s grid tick
+    asmHelperRadius: 0.06, // R48: helpers count within this distance of the assembly centre
+    asmHelperFrac: 0.08, // R48: helpers <= 8% of the faction's probes
+    asmWorkRate: 10, // PROVISIONAL S2: assembly progress per tick = floor(asmWorkRate * (1 + have)^asmWorkExp)
+    asmWorkExp: 0.82,
+    asmCancelRefund: 0.9, // R48: cancel refunds 90% of the escrow
+    asmSeedRefund: 0.5, // R48: an expired Seed refunds 50%
+    avatarCostExotic: 8, // PROVISIONAL S2: Manifest Avatar cost (spec: Exotic + Nevenite + Memory Lock, no numbers)
+    avatarCostNevenite: 2, // PROVISIONAL S2
+    avatarRingRadius: 0.08, // R49 hover-ring radius for the imprint preview
+    avatarAuraRadius: 0.08, // PROVISIONAL S2: CELLFX_AVATAR bake radius around the Avatar
+    chainAnchorRadius: 0.12, // R55: a chain anchors on a player bivouac within this distance
+    chainAttachRadius: 0.05, // R55: swarm probes within this distance of the anchor join the chain
+    chainScanSlots: 4096, // R55: swarm64k slots scanned per driver pass (rotating window)
+    chainAttachPerPass: 4, // R55: links added per driver pass
+    chainEveryTicks: 5, // R55: driver pass every 5 ticks
     planetMaxDraws: 20,
     spaceMaxDraws: 24
   }),
