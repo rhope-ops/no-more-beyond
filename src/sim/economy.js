@@ -7,7 +7,6 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
-import { M25_FLOW_W, worldToFlowCell } from './m25.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -1296,22 +1295,8 @@ export const economyMethods = {
           }
         }
         if (dir.id === 'collection') {
-          let bonusC = gain * 0.15;
-          let bonusU = tierIdx >= 1 ? gain * 0.10 : 0;
-          if (this.m25 && this.m25.enabled && this.m25.traceMu) {
-            // R44: the bonus is mass moved out of the finite crust trace (tier 0 slot of the probe's block)
-            const fc = worldToFlowCell(this.px[i], this.py[i]);
-            const off = (Math.min(11, ((fc / M25_FLOW_W) | 0) >> 2) * 16 + Math.min(15, (fc % M25_FLOW_W) >> 2)) * 3;
-            const wantC = Math.floor(bonusC * 1000);
-            const wantU = Math.floor(bonusU * 1000);
-            const takeMu = Math.min(wantC + wantU, Math.max(0, this.m25.traceMu[off]));
-            this.m25.traceMu[off] -= takeMu;
-            const takeC = Math.min(wantC, takeMu);
-            bonusC = takeC / 1000;
-            bonusU = (takeMu - takeC) / 1000;
-          }
-          this.resources.common += bonusC;
-          if (bonusU > 0) this.resources.uncommon += bonusU;
+          this.resources.common += gain * 0.15;
+          if (tierIdx >= 1) this.resources.uncommon += gain * 0.10;
         }
         if (tierIdx === 1 && this.energyCap < 180) this.energyCap = Math.min(180, this.energyCap + gain * 0.35);
         this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0);

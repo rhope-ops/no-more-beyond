@@ -314,34 +314,142 @@ test('S2-10 R44 Nevenite floor debits the Nevenite orbital rock by exactly what 
   assert.ok(Math.abs(f.resources.nevenite - fb - 1.0) < 1e-9, 'flag-off floor grants 1.0');
 });
 
-test('S2-11 R44 Collection bonus: traceMu falls by exactly the bonus paid (mass moves, none minted)', () => {
-  // Twin worlds stepped identically under the Collection directive. World A holds crust trace, world B none.
-  // Until the first delivery both stay equal; on that step A pays the bonus from traceMu and B pays nothing,
-  // so the resource gap equals A's traceMu debit.
-  const A = makeWorld(11), B = makeWorld(11);
-  for (const w of [A, B]) { w.windowDirective = 'collection'; for (let i = 0; i < 30; i++) w.spawnProbe(w.bivouacs[0].x, w.bivouacs[0].y, 0, 1, 0); }
+test('S2-11 R44 Collection bonus: flag-on deliveries pay the flag-off bonus and never touch the crust trace', () => {
+  // The Collection bonus is the flag-off rule (gain * 0.15 Common, gain * 0.10 Uncommon) with M2.5 on too; the
+  // finite-mass Collection debit is an open design item. Each delivery call is wrapped: traceMu must not change
+  // inside it, and at least one resource delivery under Collection must happen. (Flag-off numbers: S2-13.)
+  const A = makeWorld(11);
+  A.windowDirective = 'collection';
+  for (let i = 0; i < 30; i++) A.spawnProbe(A.bivouacs[0].x, A.bivouacs[0].y, 0, 1, 0);
   A.m25.traceMu.fill(20000);
-  B.m25.traceMu.fill(0);
-  const dA = spyOn(A, '_deliverProbeCargo');
-  const sumT = (w) => w.m25.traceMu.reduce((s, v) => s + v, 0);
-  let checked = false;
-  for (let t = 0; t < 600 && !checked; t++) {
-    for (const w of [A, B]) { hold(w); w.energy = w.energyCap; }
-    const tA = sumT(A);
-    const gap0 = (A.resources.common + A.resources.uncommon) - (B.resources.common + B.resources.uncommon);
-    assert.equal(gap0, 0, 'twins equal before the first delivery');
-    const n0 = dA.length;
-    A.step(0.1); B.step(0.1);
-    if (dA.length > n0) {
-      const debit = tA - sumT(A);
-      const gap = (A.resources.common + A.resources.uncommon) - (B.resources.common + B.resources.uncommon);
-      assert.ok(Math.abs(gap * 1000 - debit) < 1e-6, `bonus paid ${gap * 1000} mu == debit ${debit} mu`);
-      assert.equal(sumT(B), 0, 'no trace, no bonus');
-      checked = debit > 0; // energy / salvage deliveries pay no bonus: keep going until a resource delivery
+  const sumT = () => A.m25.traceMu.reduce((s, v) => s + v, 0);
+  const orig = A._deliverProbeCargo;
+  let resDeliveries = 0;
+  A._deliverProbeCargo = function (...a) {
+    const t0 = sumT(), c0 = this.resources.common, u0 = this.resources.uncommon;
+    const r = orig.apply(this, a);
+    assert.equal(sumT(), t0, 'a delivery does not debit traceMu');
+    if (this.resources.common > c0 && this.resources.uncommon >= u0) resDeliveries++;
+    return r;
+  };
+  for (let t = 0; t < 300; t++) { hold(A); A.energy = A.energyCap; A.step(0.1); }
+  assert.ok(resDeliveries > 0, 'resource deliveries under Collection happened');
+});
 
+// ---------- R48 / R49 review fixes ----------
+function aliveProbes(e) { let n = 0; for (let p = 0; p < e.maxProbes; p++) if (e.alive[p] && e.faction[p] === 0) n++; return n; }
+
+test('S2-14 R48 helpers of all open assemblies together stay <= 8% of the player probes', () => {
+  const e = quorumWorld(9101, 1, {});
+  const b = e.bivouacs[0];
+  for (let i = 0; i < 40; i++) e.spawnProbe(b.x + 0.03, b.y, 0, 1, 0);
+  const co = e.m25.coop;
+  const slots = [];
+  for (const dx of [0.02, 0.04]) { Object.assign(e.resources, TIER3); slots.push(e.openQuorumCall(b.x + dx, b.y)); }
+  assert.ok(slots.every((s) => s >= 0) && slots[0] !== slots[1]);
+  let maxSum = 0;
+  for (let t = 0; t < 40; t++) {
+    hold(e); zeroRes(e); e.energy = e.energyCap; e.step(0.1);
+    let sum = 0;
+    for (let s = 0; s < 16; s++) if (co.asmState[s] === 1 || co.asmState[s] === 2) sum += co.asmHave[s];
+    const cap = Math.floor(0.08 * e.playerProbeCount);
+    assert.ok(sum <= cap, `helpers ${sum} <= cap ${cap}`);
+    maxSum = Math.max(maxSum, sum);
+  }
+  const cap = Math.floor(0.08 * e.playerProbeCount);
+  assert.ok(cap < 4, 'cap smaller than the two needs together: ' + cap);
+  assert.equal(maxSum, cap, 'helpers fill up to the faction cap');
+});
+
+test('S2-15 R48 Measured timeout with have >= need/2 extends once, then Seeds', () => {
+  const e = quorumWorld(9102, 1, TIER3);
+  const b = e.bivouacs[0];
+  const cx = b.x + 0.6, cy = -b.y * 0.5; // far from the Core: only the pinned probe is near
+  for (let i = 0; i < 30; i++) e.spawnProbe(b.x, b.y, 0, 1, 0); // 8% cap >= 1
+  let helper = e.spawnProbe(cx, cy, 0, 1, 0);
+  const pin = () => {
+    if (!e.alive[helper] || e.faction[helper] !== 0) helper = e.spawnProbe(cx, cy, 0, 1, 0);
+    e.px[helper] = cx; e.py[helper] = cy;
+    for (let p = 0; p < e.maxProbes; p++) { // exactly one probe near the centre (children of the helper leave)
+      if (p !== helper && e.alive[p] && e.faction[p] === 0 && Math.hypot(e.px[p] - cx, e.py[p] - cy) < 0.08) e.killProbe(p);
+    }
+  };
+  const s = e.openQuorumCall(cx, cy);
+  assert.ok(s >= 0);
+  const co = e.m25.coop;
+  assert.equal(co.asmNeed[s], 2); assert.equal(co.asmPosture[s], 1);
+  const dl1 = co.asmDeadline[s];
+  for (let t = 0; t < 700 && e.m25.tick < dl1; t++) { hold(e); pin(); e.step(0.1); }
+  assert.equal(co.asmHave[s], 1, 'one helper: have ' + co.asmHave[s] + ' state ' + co.asmState[s]);
+  assert.equal(co.asmState[s], 1, 'extended: still gathering');
+  assert.equal(co.asmPosture[s], 0, 'next timeout Seeds');
+  assert.ok(co.asmDeadline[s] > dl1, 'new deadline');
+  const dl2 = co.asmDeadline[s];
+  for (let t = 0; t < 700 && e.m25.tick < dl2; t++) { hold(e); pin(); e.step(0.1); }
+  assert.equal(co.asmState[s], 3, 'packed into a Seed after the extension');
+  assert.equal(co.facSeedCount[0], 1);
+});
+
+test('S2-16 R49 Avatar fails at completion when Memory is too full: no Avatar, 90% refund', () => {
+  const e = makeWorld(778);
+  const b = e.bivouacs[0];
+  const cx = b.x + 0.02, cy = b.y;
+  for (let i = 0; i < 150; i++) e.spawnProbe(cx, cy, 0, 1, 0);
+  zeroRes(e);
+  e.resources.exotic = 8; e.resources.nevenite = 2;
+  const s = e.manifestAvatar(cx, cy);
+  assert.ok(s >= 0);
+  e.fragmentationMemory = e.getEffectiveCapacity(); // Memory fills while the choir convenes (setup)
+  const co = e.m25.coop;
+  let freed = false;
+  for (let t = 0; t < 400 && !freed; t++) {
+    hold(e); e.energy = e.energyCap;
+    const x0 = e.resources.exotic, v0 = e.resources.nevenite;
+    e.step(0.1);
+    if (co.asmState[s] === 0) {
+      freed = true;
+      assert.ok(Math.abs((e.resources.exotic - x0) - 7.2) < 1e-9, 'Exotic 90% back: ' + (e.resources.exotic - x0));
+      assert.ok(Math.abs((e.resources.nevenite - v0) - 1.8) < 1e-9, 'Nevenite 90% back');
     }
   }
-  assert.ok(checked, 'a resource delivery under the Collection directive paid a bonus from traceMu');
+  assert.ok(freed, 'slot freed');
+  assert.equal(co.avAlive[0], 0); assert.equal(e.m25.presence.avAlive[0], 0);
+});
+
+test('S2-17 R48 completion with every pool full refunds 90%; a swarm overflow is a real probe (no refund)', () => {
+  for (const full of [true, false]) {
+    const e = quorumWorld(9103 + (full ? 0 : 1), 1, TIER2);
+    const b = e.bivouacs[0];
+    const cx = b.x + 0.03, cy = b.y;
+    for (let i = 0; i < 20; i++) e.spawnProbe(cx, cy, 0, 1, 0);
+    const s = e.openQuorumCall(cx, cy);
+    const co = e.m25.coop;
+    for (let t = 0; t < 100 && co.asmState[s] !== 2; t++) { hold(e); zeroRes(e); e.step(0.1); }
+    assert.equal(co.asmState[s], 2, 'assembling');
+    for (let p = 0; p < e.maxProbes; p++) if (e.alive[p] && e.faction[p] === 0) e.killProbe(p); // no deliveries
+    co.asmProgress[s] = co.asmWork[s] - 1; // finishes on the next tick (setup)
+    e._freeTop = 0; // physical pool full
+    const pool = e.m25.swarm64k;
+    if (full) { pool.maxProbes = 0; e.logicalMultiplier = GAME.convergence.playerMaxLogicalMult; } // swarm and logical full
+    zeroRes(e);
+    let swarmAdded = 0;
+    const origSpawn = e.spawnProbe;
+    e.spawnProbe = function (...a) { const n0 = pool.activeCount; const r = origSpawn.apply(this, a); if (Math.abs(a[0] - cx) < 1e-5 && a[3] === 2) swarmAdded += pool.activeCount - n0; return r; };
+    const log = [];
+    const origLog = e.logEvent;
+    e.logEvent = function (msg, ...a) { log.push(msg); return origLog.call(this, msg, ...a); };
+    hold(e); e.step(0.1);
+    assert.equal(co.asmState[s], 0, 'slot freed');
+    const refunded = log.some((m) => m.includes('NO ROOM'));
+    if (full) {
+      assert.ok(refunded, 'refund event');
+      assert.ok(e.resources.uncommon >= 1.35 - 1e-9 && e.resources.common >= 7.4 * 0.9 - 1e-9, '90% of the escrow back: ' + e.resources.uncommon);
+    } else {
+      assert.ok(!refunded && log.includes('QUORUM ASSEMBLY COMPLETE'), 'completed without refund');
+      assert.equal(swarmAdded, 1, 'the assembled probe went to the swarm pool');
+      assert.ok(e.resources.uncommon < 1.35, 'no refund');
+    }
+  }
 });
 
 // ---------- save round-trip ----------

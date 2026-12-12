@@ -445,13 +445,20 @@ export const m25PlayerMethods = {
         this.logEvent('AVATAR COLLAPSED · CHOIR TOO THIN', x, y);
         return;
       }
+      const lock = getAvatarMemoryLock(tier);
+      if (this.getEffectiveCapacity() - this.getArchiveUsed() < lock) {
+        // R49: summon needs free Memory >= lock at manifestation too; short -> no Avatar, 90% of the cost back
+        this._m25AsmRefund(s, GAME.m25Config.asmCancelRefund);
+        this.logEvent('AVATAR FAILED · MEMORY TOO FULL · 90% REFUNDED', x, y);
+        return;
+      }
       const aspect = pl.asmAspect[s];
       const cell = worldToFlowCell(x, y);
       co.avAlive[0] = 1;
       co.avAspect[0] = aspect;
       co.avCell[0] = cell;
       co.avBornTick[0] = m.tick >>> 0;
-      co.avMemLock[0] = getAvatarMemoryLock(tier);
+      co.avMemLock[0] = lock;
       const pr = m.presence;
       pr.avAlive[0] = 1;
       pr.avIsVanguard[0] = aspect === 1 ? 1 : 0;
@@ -463,7 +470,17 @@ export const m25PlayerMethods = {
       return;
     }
     this._m25FreeSlot(s);
-    this.spawnProbe(x, y, CAT_COLLECTOR, tier, 0, outcome);
+    // spawnProbe returns -1 both when it overflowed into the swarm pool / logicalMultiplier (a probe was added)
+    // and when every pool was full (nothing added); only the second case refunds the escrow.
+    const pool = m.swarm64k;
+    const swarm0 = pool ? pool.activeCount : 0;
+    const logical0 = this.logicalMultiplier;
+    const idx = this.spawnProbe(x, y, CAT_COLLECTOR, tier, 0, outcome);
+    if (idx < 0 && (pool ? pool.activeCount : 0) === swarm0 && this.logicalMultiplier === logical0) {
+      this._m25AsmRefund(s, GAME.m25Config.asmCancelRefund);
+      this.logEvent('QUORUM ASSEMBLY · NO ROOM FOR THE PROBE · 90% REFUNDED', x, y);
+      return;
+    }
     this.logEvent(outcome === OUT_ANOMALY ? 'QUORUM ASSEMBLY · ANOMALOUS SOLO BUILD' : 'QUORUM ASSEMBLY COMPLETE', x, y);
   },
 
@@ -502,7 +519,12 @@ export const m25PlayerMethods = {
 
     // R48 assemblies (player slots 0..15)
     const gatherTick = tick % cfg.asmGatherEveryTicks === 0;
+    // R48: helpers of all the player's open assemblies together <= 8% of the player's probes
     const helperCap = Math.floor(cfg.asmHelperFrac * (this.playerProbeCount | 0));
+    let helpersUsed = 0;
+    for (let s = 0; s < ASM_SLOTS_PER_FAC; s++) {
+      if (co.asmState[s] === ASM_GATHER || co.asmState[s] === ASM_ASSEMBLE) helpersUsed += co.asmHave[s];
+    }
     const hr2 = cfg.asmHelperRadius * cfg.asmHelperRadius;
     for (let s = 0; s < ASM_SLOTS_PER_FAC; s++) {
       const st = co.asmState[s];
@@ -517,13 +539,19 @@ export const m25PlayerMethods = {
           } else if (res.action === 'bold_solo') {
             const chance = Math.min(1, -res.fidelityDelta);
             this._m25CompleteAssembly(s, this.rng.improv() < chance ? OUT_ANOMALY : OUT_NORMAL);
+          } else if (res.action === 'extend') {
+            // R48 Measured with have >= ceil(need / 2): one more gather window, then it Seeds (posture 0 on the next timeout)
+            co.asmState[s] = ASM_GATHER;
+            co.asmPosture[s] = 0;
+            co.asmDeadline[s] = tick + 200 + 100 * Math.max(1, co.asmTier[s]);
+            this.logEvent('QUORUM CALL · GATHER EXTENDED', pl.asmX[s], pl.asmY[s]);
           } else if (res.action === 'seed') {
             this.logEvent('QUORUM CALL · PACKED INTO A SEED', pl.asmX[s], pl.asmY[s]);
           }
           continue;
         }
         if (gatherTick) {
-          const want = Math.min(co.asmNeed[s], helperCap);
+          const want = Math.min(co.asmNeed[s], co.asmHave[s] + Math.max(0, helperCap - helpersUsed));
           if (co.asmHave[s] < want) {
             let near = 0;
             const lp = this._livePlayerSlots;
@@ -534,7 +562,9 @@ export const m25PlayerMethods = {
               if (this.alive[p] && this.faction[p] === 0 && dist2(this.px[p], this.py[p], cx, cy) <= hr2) near++;
             }
             while (co.asmHave[s] < near && co.asmState[s] === ASM_GATHER) {
-              if (contributeAssemblyHelper(co, s, 1, false) === 0) break;
+              const add = contributeAssemblyHelper(co, s, 1, false);
+              if (add === 0) break;
+              helpersUsed += add;
             }
           }
         }
