@@ -1,7 +1,7 @@
 // Monolith (C) zero-chrome gameplay controller for No More Beyond (Milestone 1).
 import { TOKENS, VOICE } from './tokens.js';
 import { GAME } from './catalog.js';
-import { NMBEngine, CAT_DIRECTOR } from './sim.js';
+import { NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
@@ -1044,48 +1044,140 @@ export function bootNMB() {
   }
 
   const overrideBtnMap = new Map();
+  // One radial sub-item row (name + status, meta, cost); onPick returns true when the action happened.
+  function makeOverrideRow(key, name, meta, cost, onPick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sub-item';
+    const row = document.createElement('span');
+    row.className = 'sub-row';
+    const nameEl = document.createElement('span');
+    nameEl.textContent = name;
+    const statusEl = document.createElement('span');
+    statusEl.className = 'num';
+    row.appendChild(nameEl);
+    row.appendChild(statusEl);
+    const metaEl = document.createElement('span');
+    metaEl.className = 'sub-meta';
+    metaEl.textContent = meta;
+    const costEl = document.createElement('span');
+    costEl.className = 'sub-cost';
+    costEl.textContent = cost;
+    b.appendChild(row);
+    b.appendChild(metaEl);
+    b.appendChild(costEl);
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudio();
+      if (onPick()) {
+        audio.playOverrideActivate?.();
+        renderRadialOverrides();
+      } else {
+        audio.playCooldownDeny?.();
+      }
+    });
+    radialOverrideSub.appendChild(b);
+    const rec = { btn: b, statusEl, metaEl, costEl };
+    overrideBtnMap.set(key, rec);
+    return rec;
+  }
+
+  // M2.5 S2 player-core entries (R46: 2 Strategic Overrides + Focal Coherence + Quorum Call + Avatar + Chains)
+  const M25_RADIAL = [
+    { id: 'm25:fc', name: 'Focal Coherence', meta: 'Gaze circle: faster, truer replication inside',
+      pick: () => engine.toggleFocalCoherence(radialWorld.x, radialWorld.y) },
+    { id: 'm25:quorum', name: 'Quorum Call', meta: 'Nearby probes assemble one higher-tier probe here',
+      pick: () => engine.openQuorumCall(radialWorld.x, radialWorld.y) >= 0 },
+    { id: 'm25:avatar', name: 'Manifest Avatar', meta: '',
+      pick: () => engine.manifestAvatar(radialWorld.x, radialWorld.y) >= 0 },
+    { id: 'm25:reabsorb', name: 'Reabsorb Avatar', meta: 'Avatar returns to the hivemind and frees its Memory',
+      pick: () => Boolean(engine.reabsorbPlayerAvatar()) },
+    { id: 'm25:chain', name: 'Living Chain', meta: 'Probes climb from the nearest bivouac toward orbit',
+      pick: () => engine.growLivingChain(radialWorld.x, radialWorld.y) >= 0 },
+    { id: 'm25:sling', name: 'Whip-Sling', meta: 'The longest chain flings its top links into orbit',
+      pick: () => engine.triggerPlayerWhipSling() }
+  ];
+  // R49 hover-ring preview: recomputed when the menu point moves or once per second of sim ticks
+  let avPreview = null;
+  let avPreviewX = NaN;
+  let avPreviewY = NaN;
+  let avPreviewTick = -1;
+  function getAvatarPreview() {
+    const tick = engine.m25 ? (engine.m25.tick | 0) : 0;
+    if (!avPreview || avPreviewX !== radialWorld.x || avPreviewY !== radialWorld.y || tick - avPreviewTick >= 10 || tick < avPreviewTick) {
+      avPreview = engine.previewAvatarImprint(radialWorld.x, radialWorld.y);
+      avPreviewX = radialWorld.x;
+      avPreviewY = radialWorld.y;
+      avPreviewTick = tick;
+    }
+    return avPreview;
+  }
+
+  function renderM25RadialEntries() {
+    const st = engine.getM25PlayerStatus();
+    if (!st) return;
+    const cfg = GAME.m25Config;
+    const inAcc = engine.phase === 'accumulation';
+    for (const it of M25_RADIAL) {
+      const rec = overrideBtnMap.get(it.id) || makeOverrideRow(it.id, it.name, it.meta, '', it.pick);
+      let status = '';
+      let cost = '';
+      let disabled = !inAcc;
+      let on = false;
+      let short = false;
+      if (it.id === 'm25:fc') {
+        on = st.fcActive === 1;
+        status = `Q ${st.fcQ}`;
+        cost = on ? `${st.fcUpkeep.toFixed(2)} Energy/s · pick to release` : `${st.fcFee.toFixed(1)} Energy · ${st.fcUpkeep.toFixed(2)} Energy/s`;
+        short = !on && (st.fcQ === 0 || engine.energy < st.fcFee);
+        disabled = disabled || short;
+      } else if (it.id === 'm25:quorum') {
+        on = st.asmOpen > 0;
+        status = `${st.asmOpen} open · ${st.asmSeeds} seeds`;
+        cost = 'Best affordable MK tier · cost held until done';
+      } else if (it.id === 'm25:avatar') {
+        const pv = getAvatarPreview();
+        on = st.avAlive === 1 || st.asmAvatarPending === 1;
+        status = st.avAlive ? AVATAR_ASPECTS[st.avAspect].name : `${pv.aspect.name} ${Math.round(pv.share * 100)}%`;
+        rec.metaEl.textContent = st.avAlive ? 'Avatar lives' : (st.asmAvatarPending ? 'Choir convening' : 'Aspect at this site');
+        cost = `${cfg.avatarCostExotic} Exotic · ${cfg.avatarCostNevenite} Nevenite · ${st.avLock} Memory`;
+        short = (engine.resources?.exotic || 0) < cfg.avatarCostExotic || (engine.resources?.nevenite || 0) < cfg.avatarCostNevenite;
+        disabled = disabled || on || short;
+      } else if (it.id === 'm25:reabsorb') {
+        status = st.avAlive ? AVATAR_ASPECTS[st.avAspect].name : 'none';
+        cost = st.avAlive ? `Frees ${st.avLock} Memory` : 'No Avatar';
+        disabled = !st.avAlive;
+      } else if (it.id === 'm25:chain') {
+        on = st.chains > 0;
+        status = `${st.chainLinks} links`;
+        cost = engine.lowOrbitUnlocked ? 'Anchor: bivouac within 0.12' : 'Needs Low-Orbit unlock';
+        short = !engine.lowOrbitUnlocked;
+        disabled = disabled || short || st.chains >= 2;
+      } else if (it.id === 'm25:sling') {
+        on = st.slingCharging === 1;
+        status = st.slingCd > 0 ? `${Math.ceil(st.slingCd)}s cd` : `${st.chainLinks}/${st.slingMin}`;
+        cost = 'Chain loses the launched links';
+        short = st.chainLinks < st.slingMin;
+        disabled = disabled || on || short || st.slingCd > 0;
+      }
+      rec.btn.disabled = disabled;
+      rec.btn.setAttribute('aria-pressed', String(on));
+      rec.statusEl.textContent = status;
+      rec.statusEl.style.color = on ? 'var(--solar)' : (short ? 'var(--rose)' : 'var(--mist-quiet)');
+      rec.costEl.textContent = cost;
+    }
+  }
+
   function renderRadialOverrides() {
+    const m25Menu = Boolean(engine.m25 && engine.m25.enabled && GAME.m25x.presence);
     for (const g of GAME.overrides) {
+      if (m25Menu && !isOverrideAllowedM25(g.id)) continue; // R46: 3 flat Overrides retired under M2.5
       const active = engine.activeGambits[g.id] || 0;
       const cd = engine.gambitCooldowns[g.id] || 0;
       const exoNeed = g.exoticCost || 0;
       const canAfford = !exoNeed || (engine.resources?.exotic || 0) >= exoNeed;
-      let rec = overrideBtnMap.get(g.id);
-      if (!rec) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sub-item';
-        const row = document.createElement('span');
-        row.className = 'sub-row';
-        const nameEl = document.createElement('span');
-        nameEl.textContent = g.name;
-        const statusEl = document.createElement('span');
-        statusEl.className = 'num';
-        row.appendChild(nameEl);
-        row.appendChild(statusEl);
-        const metaEl = document.createElement('span');
-        metaEl.className = 'sub-meta';
-        metaEl.textContent = g.upside;
-        const costEl = document.createElement('span');
-        costEl.className = 'sub-cost';
-        costEl.textContent = exoNeed > 0 ? `${exoNeed} Exotic · ${g.downside}` : g.downside;
-        b.appendChild(row);
-        b.appendChild(metaEl);
-        b.appendChild(costEl);
-        b.addEventListener('click', (e) => {
-          e.stopPropagation();
-          unlockAudio();
-          if (engine.activateGambit(g.id)) {
-            audio.playOverrideActivate?.();
-            renderRadialOverrides();
-          } else {
-            audio.playCooldownDeny?.();
-          }
-        });
-        radialOverrideSub.appendChild(b);
-        rec = { btn: b, statusEl, costEl };
-        overrideBtnMap.set(g.id, rec);
-      }
+      const rec = overrideBtnMap.get(g.id) || makeOverrideRow(g.id, g.name, g.upside,
+        exoNeed > 0 ? `${exoNeed} Exotic · ${g.downside}` : g.downside, () => engine.activateGambit(g.id));
       rec.btn.disabled = engine.phase !== 'accumulation' || active > 0 || cd > 0 || !canAfford;
       rec.btn.setAttribute('aria-pressed', String(active > 0));
       const status = active > 0
@@ -1094,6 +1186,7 @@ export function bootNMB() {
       rec.statusEl.textContent = status;
       rec.statusEl.style.color = active > 0 ? 'var(--solar)' : (canAfford ? 'var(--mist-quiet)' : 'var(--rose)');
     }
+    if (m25Menu) renderM25RadialEntries();
   }
 
   function openRadialAt(clientX, clientY) {
