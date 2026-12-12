@@ -16,8 +16,6 @@ import {
 import { harvestAbyssalVent } from './m25_engines.js';
 import { CHAIN_MAX_SLOTS } from './m25_chains.js';
 
-const CELL_W = 2.0 / M25_FLOW_W;
-const CELL_H = 1.70 / M25_FLOW_H;
 const FAC_COUNT = new Uint16Array(32); // per-faction probe counts of one grid scan (reused)
 const STORM_DRIFT = 0.015; // events.js local storm drift (world units per s, +x)
 
@@ -603,6 +601,7 @@ export const m25WorldMethods = {
       if (dx > 1.0) dx -= 2.0;
       else if (dx < -1.0) dx += 2.0;
       if (dx < -ls.r * 0.5 || dx > ahead || Math.abs(bv[b].y - ls.y) > ls.r) continue;
+      if (b === 0) { nb = 0; break; }
       if (dx < nbDx) { nbDx = dx; nb = b; }
     }
     if (nb < 0) return;
@@ -621,10 +620,20 @@ export const m25WorldMethods = {
     if (!arr) return;
     const dir = ls.y >= bv[nb].y ? 1 : -1; // push the track away from the nursery
     const tSec = Math.max(0, ls.timer || 0);
-    const px = ls.x + tSec * STORM_DRIFT;
-    const py = ls.y + dir * cfg.stormSteerSpeed * tSec;
+    const vx = STORM_DRIFT;
+    const vy = dir * cfg.stormSteerSpeed;
+    const v2 = vx * vx + vy * vy;
     let tgt2 = 1e9;
-    for (let k = 0; k < rv.length; k++) if (rv[k] && rv[k].alive) tgt2 = Math.min(tgt2, dist2(px, py, rv[k].x, rv[k].y));
+    for (let k = 0; k < rv.length; k++) {
+      if (!rv[k] || !rv[k].alive) continue;
+      let rx = rv[k].x - ls.x;
+      if (rx > 1.0) rx -= 2.0; else if (rx < -1.0) rx += 2.0;
+      const ry = rv[k].y - ls.y;
+      const tc = v2 > 1e-12 ? Math.max(0, Math.min(tSec, (rx * vx + ry * vy) / v2)) : 0;
+      const dx = rx - vx * tc, dy = ry - vy * tc;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < tgt2) tgt2 = d2;
+    }
     const res = attemptStormSteering(m.coop, w.stormSeq & 15, m.tick | 0, Math.sqrt(tgt2), w.stormPinSec);
     if (!res.ok) return;
     ls.steerVy = dir * cfg.stormSteerSpeed; // events.js moves the storm across its track

@@ -59,6 +59,7 @@ BUNDLE_ORDER: tuple[str, ...] = (
     "src/sim/system/o2s.js",
     "src/sim/system/dyson.js",
     "src/sim/m25_player.js",
+    "src/sim/m25_world.js",
     "src/sim/index.js",
     "src/sim.js",
     "src/space_renderer.js",

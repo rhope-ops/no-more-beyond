@@ -167,12 +167,12 @@ test('S5-04 R69/E66 Spire: a choir advances it, a contest holds it, abandonment 
   const rv = e.rivals.find(r => r.alive && r.id < 16);
   const mine = [], theirs = [];
   for (let i = 0; i < 8; i++) mine.push(e.spawnProbe(w.spireX, w.spireY, 0, 1, 0));
-  const pin = (list) => { for (const p of list) if (p >= 0 && e.alive[p]) { e.px[p] = w.spireX + 0.003; e.py[p] = w.spireY; e.vx && (e.vx[p] = 0); e.vy && (e.vy[p] = 0); } };
-  for (let t = 0; t < 300; t++) { pin(mine); hold(e); e.step(0.1); }
+  const pin = (list, dx) => { for (const p of list) if (p >= 0 && e.alive[p]) { e.px[p] = w.spireX + dx; e.py[p] = w.spireY; e.vx && (e.vx[p] = 0); e.vy && (e.vy[p] = 0); } };
+  for (let t = 0; t < 300; t++) { pin(mine, -0.045); hold(e); e.step(0.1); }
   const p1 = co.spireProgress;
   assert.ok(p1 > 0, 'choir advances decode: ' + p1);
-  for (let i = 0; i < 8; i++) theirs.push(e.spawnProbe(w.spireX, w.spireY, 0, 1, rv.id));
-  for (let t = 0; t < 200; t++) { pin(mine); pin(theirs); hold(e); e.step(0.1); }
+  for (let i = 0; i < 8; i++) theirs.push(e.spawnProbe(w.spireX + 0.045, w.spireY, 0, 1, rv.id));
+  for (let t = 0; t < 200; t++) { pin(mine, -0.045); pin(theirs, 0.045); hold(e); e.step(0.1); }
   assert.equal(w.spireContested, 1, 'contested');
   assert.equal(co.spireProgress, p1, 'contested: progress holds');
   for (const p of mine.concat(theirs)) if (p >= 0 && e.alive[p]) e.killProbe(p);
@@ -289,7 +289,7 @@ test('S5-07 R90/E91 rift quake: a deep player quarry on a rift quakes once per w
   pr.quarryDepth[c] = 7;
   const mine = [];
   for (let i = 0; i < 10; i++) mine.push(e.spawnProbe(p.x, p.y, 0, 1, 0));
-  const pinAll = () => { for (const q of mine) if (q >= 0 && e.alive[q]) { e.px[q] = p.x; e.py[q] = p.y; } };
+  const pinAll = () => { for (const q of mine) if (q >= 0 && e.alive[q]) { e.px[q] = p.x; e.py[q] = p.y; if (e.cargo) e.cargo[q] = 0; } };
   const ring = [];
   for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
     const fy = ((c / 64) | 0) + dy;
@@ -338,10 +338,10 @@ test('S5-08 R90/E92 storm steering: a relay array deflects a storm heading to th
   const ys = ls.y;
   for (let t = 0; t < 50; t++) { hold(e); e.step(0.1); }
   assert.ok(ls.y > ys + 0.04, 'track deflected: ' + (ls.y - ys));
-  ls.y = y0 + 0.01; // still heading to the nursery: the refractory blocks a second steer
-  for (let t = 0; t < 400; t++) { ls.y = y0 + 0.01; hold(e); e.step(0.1); }
+  ls.x = b.x - 0.12; ls.y = y0 + 0.01; // still heading to the nursery: the refractory blocks a second steer
+  for (let t = 0; t < 400; t++) { ls.x = b.x - 0.12; ls.y = y0 + 0.01; hold(e); e.step(0.1); }
   assert.equal(w.steers, 1, 'refractory');
-  for (let t = 0; t < 600 && w.steers === 1; t++) { ls.y = y0 + 0.01; ls.timer = 200; ls.active = true; hold(e); e.step(0.1); }
+  for (let t = 0; t < 600 && w.steers === 1; t++) { ls.x = b.x - 0.12; ls.y = y0 + 0.01; ls.timer = 200; ls.active = true; hold(e); e.step(0.1); }
   assert.equal(w.steers, 2, 'steerable again after one window (900 ticks)');
   // E92: no steering toward a rival Core the storm has been pinned on for > 30 s
   const P = makeWorld(20261209);
@@ -350,8 +350,9 @@ test('S5-08 R90/E92 storm steering: a relay array deflects a storm heading to th
   rv.x = pb.x + 0.02; rv.y = pb.y + 0.10;
   P.weather.localStorm = { x: rv.x, y: rv.y - 0.02, r: 0.18, kind: 'ion', active: true, timer: 200 };
   P.weather.nextLocalStorm = 999;
+  for (let t = 0; t < 320; t++) { const s = P.weather.localStorm; s.x = rv.x; s.y = rv.y - 0.02; hold(P); P.step(0.1); }
   P.bivouacs.push({ x: rv.x - 0.02, y: rv.y - 0.06, hp: 100, kind: 'relay' });
-  for (let t = 0; t < 400; t++) { const s = P.weather.localStorm; s.x = rv.x; s.y = rv.y - 0.02; hold(P); P.step(0.1); }
+  for (let t = 0; t < 100; t++) { const s = P.weather.localStorm; s.x = rv.x; s.y = rv.y - 0.02; hold(P); P.step(0.1); }
   assert.equal(P.m25.world.steers, 0, 'core pin blocked');
 });
 
