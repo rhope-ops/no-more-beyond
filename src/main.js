@@ -191,15 +191,6 @@ export function bootNMB() {
   if (loadRes.status === 'v1_backed_up') {
     engine.logEvent('Previous v1 save archived; initialized v2 world');
   } else if (loadRes.status === 'loaded' && loadRes.raw) {
-    // At most 1 card draft waits after a reload (the Maintainer, 2026-12-12): a save from an older build can hold up
-    // to 5 queued drafts, which open one after another. Keep the newest; keep none when a draft is already open.
-    const keepDrafts = engine.phase === 'introspection' ? 0 : GAME.memory.maxOfflineWindows;
-    if (Array.isArray(engine.bankedDraftQueue) && engine.bankedDraftQueue.length > keepDrafts) {
-      const dropped = engine.bankedDraftQueue.length - keepDrafts;
-      engine.bankedDraftQueue.splice(0, dropped);
-      engine.bankedIntrospections = engine.bankedDraftQueue.length;
-      engine.logEvent(`Reload — ${dropped} old queued draft${dropped === 1 ? '' : 's'} cleared`);
-    }
     try {
       if (engine.phase === 'introspection') {
         bootPendingIntro = true;
@@ -236,6 +227,16 @@ export function bootNMB() {
         }
       }
     } catch (_) {}
+    // At most 1 card draft waits after a reload (the Maintainer, 2026-12-12): a save from an older build can hold up
+    // to 5 queued drafts, which open one after another. Runs after the catch-up, which can add 1. Keep the newest;
+    // keep none when a draft is already open.
+    const keepDrafts = engine.phase === 'introspection' ? 0 : GAME.memory.maxOfflineWindows;
+    if (Array.isArray(engine.bankedDraftQueue) && engine.bankedDraftQueue.length > keepDrafts) {
+      const dropped = engine.bankedDraftQueue.length - keepDrafts;
+      engine.bankedDraftQueue.splice(0, dropped);
+      engine.bankedIntrospections = engine.bankedDraftQueue.length;
+      engine.logEvent(`Reload — ${dropped} old queued draft${dropped === 1 ? '' : 's'} cleared`);
+    }
   }
   const seedInput = document.getElementById('cfgSeed');
   if (seedInput) seedInput.value = String(engine.seed);
