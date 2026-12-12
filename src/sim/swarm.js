@@ -2,6 +2,7 @@ import { GAME } from '../catalog.js';
 import {
   CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION,
+  ROLE_IMPROVISATION,
   ACT_IDLE, ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
@@ -1660,6 +1661,9 @@ export const swarmMethods = {
       const tCell = cgy * gW + cgx;
       const cellReady = !this._trophCellLastT || (this.totalTime - this._trophCellLastT[tCell]) >= 1.6;
       if (cellReady) {
+        const trophRadMul = (this.playerSpecies?.trophRadiusMult || 1.0) * (this.mods.trophRadiusMult || 1.0);
+        const trophMaxD2 = 0.000121 * trophRadMul * trophRadMul;
+        const xpRelayScale = 1 + (this.mods.xpRelayMult || 0);
         let checkedT = 0, transferred = false;
         for (let oy = -1; oy <= 1 && checkedT < 16 && !transferred; oy++) {
           const ny = cgy + oy;
@@ -1673,9 +1677,14 @@ export const swarmMethods = {
                   && this.cargo[j] < 0.8 && (this.cat[j] === CAT_LOGISTIC || this.action[j] === ACT_HAUL)) {
                 const dxP = this.px[j] - pxI, dyP = this.py[j] - pyI;
                 const d2 = dxP * dxP + dyP * dyP;
-                if (d2 > 1e-6 && d2 < 0.000121) {
+                if (d2 > 1e-6 && d2 < trophMaxD2) {
                   const xfer = this.cargo[i] * 0.45;
                   this.cargo[i] -= xfer; this.cargo[j] += xfer; this.cargoType[j] = this.cargoType[i];
+                  if (this.xpCarry[i] > 0) {
+                    const xpXfer = this.xpCarry[i] * 0.45;
+                    this.xpCarry[i] -= xpXfer;
+                    this.xpCarry[j] += xpXfer * xpRelayScale;
+                  }
                   if (this._trophCellLastT) this._trophCellLastT[tCell] = this.totalTime;
                   this.trophCd = 1.6;
                   if (this.m25 && this.m25.enabled && this.m25.presence && this.m25.engines && GAME.m25x.engines) m25OnTrophallaxis(this, i, j);
@@ -1693,6 +1702,7 @@ export const swarmMethods = {
       const spontRate = 0.014 * risk.improvMod * dir.improvMult * this.config.volatility * (this.weather.solarStormTimer > 0 ? 2.0 : 1.0);
       if (this.rng.improv() < spontRate * dt * 4.0) {
         this.improvTimer[i] = 5.5;
+        this.role[i] = ROLE_IMPROVISATION;
         this.appliedXp += 2.5 * this.mods.xpGainMult;
         this.fxRipples.push({ x: pxI, y: pyI, r: 0.002, maxR: 0.022, color: '#b48fd8', ttl: 1.5, maxTtl: 1.5 });
         let checkedI = 0;
@@ -1706,7 +1716,10 @@ export const swarmMethods = {
               checkedI++;
               if (j !== i && this.alive[j] && this.faction[j] === 0 && this.improvTimer[j] <= 0) {
                 const dxR = this.px[j] - pxI, dyR = this.py[j] - pyI;
-                if (dxR * dxR + dyR * dyR < 0.000484 && this.rng.improv() < 0.65) this.improvTimer[j] = 3.8;
+                if (dxR * dxR + dyR * dyR < 0.000484 && this.rng.improv() < 0.65) {
+                  this.improvTimer[j] = 3.8;
+                  this.role[j] = ROLE_IMPROVISATION;
+                }
               }
               j = this._gridNext[j];
             }

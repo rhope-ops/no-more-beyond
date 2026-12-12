@@ -600,6 +600,29 @@
     .intro-steps .step-active { color: var(--starlight); border-bottom: 1px solid var(--seaglass); padding-bottom: 4px; }
     .intro-steps .step-done { color: var(--seaglass); }
 
+    .intro-obs-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px;
+      padding: 7px 12px;
+      background: rgba(12, 18, 28, 0.74);
+      border: 1px solid var(--hairline);
+      font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--mist);
+      max-width: 100%; min-width: 0;
+    }
+    .intro-obs-group {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      min-width: 0;
+    }
+    .intro-obs-lbl { color: var(--mist-quiet); }
+    .intro-obs-dom { color: var(--solar); font-weight: 500; }
+    .intro-obs-cat { color: var(--starlight); font-weight: 500; }
+    .intro-obs-fn { color: var(--mist); white-space: nowrap; }
+    .intro-obs-fn.is-dom { color: var(--starlight); }
+    .intro-obs-out-ins { color: var(--seaglass); white-space: nowrap; }
+    .intro-obs-out-rev { color: var(--solar); white-space: nowrap; }
+    .intro-obs-out-anom { color: #e6953e; white-space: nowrap; }
+    .intro-obs-out-aberr { color: #e0485c; white-space: nowrap; }
+
     .intro-stage {
       flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px;
     }
@@ -1213,6 +1236,8 @@
         <span class="num" id="introPoolStatus">0 / 2 selected</span>
       </div>
     </div>
+
+    <div class="intro-obs-strip" id="introObsBreakdown" aria-label="Observation breakdown"></div>
 
     <div class="intro-stage">
       <div class="stage-hdr">

@@ -641,7 +641,7 @@ export const probesMethods = {
     const m2 = this.m2;
     const highDensPrep = this.activeCount >= PK_HIGH_DENSITY_THRESHOLD;
     const covMask = highDensPrep ? 15 : 3;
-    const doCovTally = this.windowNum <= 1 || this._tickSeq <= 4 || (this._tickSeq & covMask) === 0;
+    const doCovTally = (this.windowNum <= 1 && this.activeCount < 200) || this._tickSeq <= 4 || (this._tickSeq & covMask) === 0;
     if (doCovTally) {
       m2.deployedAggroCount = 0;
       m2.garrisonSoldierCount = 0;
@@ -1817,6 +1817,7 @@ export const probesMethods = {
       dirX = dirX * 0.15 + (chargeX / cl) * 0.85;
       dirY = dirY * 0.15 + (chargeY / cl) * 0.85;
       this.action[i] = ACT_FIGHT;
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_AGGRESSION;
       if (sepX !== 0 || sepY !== 0) {
         const sepScale = dist < 0.018 ? 6.0 : 14.0;
         let sxF = sepX * sepScale, syF = sepY * sepScale;
@@ -1826,6 +1827,7 @@ export const probesMethods = {
         dirY += syF;
       }
     } else {
+      const baseDX = dirX, baseDY = dirY;
       const weaveAmp = dist < 0.018 ? 0.04 : 0.10;
       const wIdx = (((this.totalTime * 2.1 + i * 1.73) * SIM_RAD_TO_LUT) | 0) & 255;
       const weave = SIM_SIN_LUT[wIdx] * weaveAmp;
@@ -1848,6 +1850,14 @@ export const probesMethods = {
       if (bLen > 0.40) { bx *= 0.40 / bLen; by *= 0.40 / bLen; }
       dirX += bx;
       dirY += by;
+      // R8 3-Lane Traffic Streams: outbound unloaded (+1 right), laden hauler (0 center), returning/fast scout (-1 left)
+      const lane = (haulingHome && this.cargo[i] > 0.5) ? 0 : ((haulingHome || cat === CAT_EXPLORER || this.action[i] === ACT_EXPLORE) ? -1 : 1);
+      if (lane !== 0 && dist > 0.018 && ridgeF <= 0.15 && this.stuckTimer[i] < 0.3) {
+        const crowdN = aliN < 6 ? aliN : 6;
+        const lat = lane * (0.04 + crowdN * 0.022);
+        dirX += -baseDY * lat;
+        dirY += baseDX * lat;
+      }
       this._boidX[i] = bx;
       this._boidY[i] = by;
     }
@@ -2438,7 +2448,7 @@ export const probesMethods = {
           this._homeCacheIdx = this._homeCacheId[i];
         }
       }
-      this.role[i] = ROLE_CONSOLIDATION;
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_CONSOLIDATION;
       this.action[i] = ACT_HAUL;
       tx = isArchiveRecall ? homeX : (homeX + SIM_SLOT_COS[i] * 0.0042);
       ty = isArchiveRecall ? homeY : (homeY + SIM_SLOT_SIN[i] * 0.0028);
@@ -2478,7 +2488,7 @@ export const probesMethods = {
         const sh = geoGrid[this._geoIndex(tx, ty)];
         if (sh < -0.05 || sh > 0.48) { tx = vt.x; ty = vt.y; }
       }
-      this.role[i] = ROLE_COLLECTION;
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_COLLECTION;
       this.action[i] = ACT_SIPHON;
       stopRad = 0.0065;
       const dvx = vt.x - pxI, dvy = vt.y - pyI;
@@ -2734,7 +2744,7 @@ export const probesMethods = {
         this._pickNeedTarget(i, fac, cat, this._homeX, this._homeY);
         nIdx = this.targetNode[i];
       } else {
-        this.role[i] = cat === CAT_EXPLORER ? ROLE_EXPANSION : ROLE_COLLECTION;
+        this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : (this.targetNode[i] < 0 || cat === CAT_EXPLORER || this.windowDirective === 'expansion' ? ROLE_EXPANSION : ROLE_COLLECTION);
         this.action[i] = ACT_EXPLORE;
         this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.012; this._goalFlags = 2;
         return;
@@ -2749,6 +2759,7 @@ export const probesMethods = {
         const sh = geoGrid[this._geoIndex(tx, ty)];
         if (sh < -0.05 || sh > 0.48) { tx = vt.x; ty = vt.y; }
       }
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_COLLECTION;
       this.action[i] = ACT_SIPHON;
       const dvx = vt.x - pxI, dvy = vt.y - pyI;
       this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.0065;
@@ -2758,9 +2769,27 @@ export const probesMethods = {
 
     if (nIdx >= 0 && nIdx < nodesLen && nodes[nIdx].amount > 0.1) {
       const nd = nodes[nIdx];
-      if (fac === 0 && cat === CAT_EXPLORER && this.isRevealed(nd.x, nd.y) && (this.windowDirective === 'expansion' || (i & 1) === 1)) {
+      const dnx0 = nd.x - pxI, dny0 = nd.y - pyI;
+      const ndD2 = dnx0 * dnx0 + dny0 * dny0;
+      const improvActive = this.improvTimer[i] > 0;
+      if (fac === 0 && cat === CAT_EXPLORER && this.isRevealed(nd.x, nd.y)) {
+        // R6 Universal Plasticity: Explorers harvest/haul when near an active vein and reserves/directive/improv call for collection
+        const wantCollect = this.resources.common < 22 || improvActive || (this.windowDirective === 'collection' && (i & 1) === 0);
+        const nearVein = ndD2 <= 0.0144;
+        if (!(wantCollect && nearVein) && (this.windowDirective === 'expansion' || (i & 1) === 1)) {
+          this._assignExplorerFrontier(i);
+          this.role[i] = improvActive ? ROLE_IMPROVISATION : ROLE_EXPANSION;
+          this.action[i] = ACT_EXPLORE;
+          this._goalTx = this.patrolX[i]; this._goalTy = this.patrolY[i]; this._goalStopRad = 0.012; this._goalFlags = 2;
+          return;
+        }
+      }
+      // R6 Universal Plasticity: Collectors/Directors/Logistics/Architects explore uncharted edges under Expansion or Improvisation when reserves are healthy
+      if (fac === 0 && cat !== CAT_EXPLORER && cat !== CAT_SOLDIER && (this.windowDirective === 'expansion' || improvActive)
+          && this.resources.common >= 30 && ((i & 7) === 0 || (improvActive && (i & 3) === 0))) {
         this._assignExplorerFrontier(i);
-        this.role[i] = ROLE_EXPANSION; this.action[i] = ACT_EXPLORE;
+        this.role[i] = improvActive ? ROLE_IMPROVISATION : ROLE_EXPANSION;
+        this.action[i] = ACT_EXPLORE;
         this._goalTx = this.patrolX[i]; this._goalTy = this.patrolY[i]; this._goalStopRad = 0.012; this._goalFlags = 2;
         return;
       }
@@ -2771,20 +2800,20 @@ export const probesMethods = {
         const sh = geoGrid[this._geoIndex(tx, ty)];
         if (sh < -0.05 || sh > 0.48) { tx = nd.x; ty = nd.y; }
       }
-      this.role[i] = cat === CAT_SOLDIER ? ROLE_AGGRESSION : (cat === CAT_EXPLORER ? ROLE_EXPANSION : ROLE_COLLECTION);
       stopRad = Math.max(0.0055, Math.min(0.010, 0.0055 * (nd.size || 1.0)));
-      const dnx = nd.x - pxI, dny = nd.y - pyI;
       const dReach = stopRad + 0.0025;
-      const atNode = (dnx * dnx + dny * dny <= dReach * dReach);
-      this.action[i] = (cat === CAT_EXPLORER && !atNode) ? ACT_EXPLORE : ACT_HARVEST;
+      const atNode = (ndD2 <= dReach * dReach);
+      this.role[i] = improvActive ? ROLE_IMPROVISATION : (atNode || cat !== CAT_EXPLORER || this.windowDirective === 'collection' ? ROLE_COLLECTION : ROLE_EXPANSION);
+      this.action[i] = (cat === CAT_EXPLORER && !atNode && this.windowDirective !== 'collection' && !improvActive) ? ACT_EXPLORE : ACT_HARVEST;
       this._goalTx = tx; this._goalTy = ty; this._goalStopRad = stopRad;
       this._goalFlags = atNode ? 1 : 0;
       return;
     }
 
-    if (fac === 0 && cat === CAT_EXPLORER) {
+    if (fac === 0) {
       this._assignExplorerFrontier(i);
-      this.role[i] = ROLE_EXPANSION; this.action[i] = ACT_EXPLORE;
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_EXPANSION;
+      this.action[i] = ACT_EXPLORE;
       this._goalTx = this.patrolX[i]; this._goalTy = this.patrolY[i]; this._goalStopRad = 0.012; this._goalFlags = 2;
       return;
     }
@@ -2872,6 +2901,7 @@ export const probesMethods = {
     const probeGx = this._probeGx, probeGy = this._probeGy, probeCell = this._probeCell;
     const goalX = this._goalX, goalY = this._goalY, goalR = this._goalR, goalF = this._goalF;
     const boidX = this._boidX, boidY = this._boidY;
+    const gridHead = this._gridHead, gridNext = this._gridNext;
     const gridContested = this._gridContested, trailGrid = this._trailGrid;
     const geoGrid = this._geoGrid, geoRidgeF = this._geoRidgeFactor, geoRidgeNX = this._geoRidgeNX, geoRidgeNY = this._geoRidgeNY;
     const rivals = this.rivals, rivalDirs = this._rivalDirs, nodeCounts = this._nodeCounts;
@@ -2928,7 +2958,7 @@ export const probesMethods = {
     const highDensity = aLen >= PK_HIGH_DENSITY_THRESHOLD;
     const hdParity = tickSeq & 1;
     const stepDt = highDensity ? dt * 2 : dt;
-    const cadenceMask = highDensity ? 31 : 7;
+    const cadenceMask = highDensity ? 31 : (aLen >= 900 ? 15 : 7);
     const buildMask = highDensity ? 31 : 15;
     const scaLimit = highDensity ? 2.4 : 0.6;
     if (highDensity) f64[0] = stepDt;
@@ -3105,7 +3135,7 @@ export const probesMethods = {
 
       // 4. Inline Stationary Harvester ultra-fast-path (~25 ns/probe — zero method call overhead!)
       let handledWork = false;
-      if (!haulingHome && !siphoningVent && action[i] === ACT_HARVEST && (cat !== CAT_SOLDIER) && (cat !== CAT_EXPLORER || fac > 0)) {
+      if (!haulingHome && !siphoningVent && action[i] === ACT_HARVEST && (cat !== CAT_SOLDIER || fac > 0)) {
         const tn = targetNode[i];
         if (tn >= 0 && tn < nodesLen) {
           const nd = nodes[tn];
@@ -3229,7 +3259,7 @@ export const probesMethods = {
           // 6. Clean-Room Hyper-Optimized Open-Land Uncontested Fast-Mover (sqrt-free weave, LUT aspect, reciprocal scale)
           const isCont = gridContested[cell] === 1;
           const scaNext = stuckCheckAge[i] + stepDt;
-          if (!isCont && stuckTimer[i] < 0.8 && ((i + tickSeq) & cadenceMask) !== 0 && scaNext < scaLimit) {
+          if (!isCont && stuckTimer[i] < 0.8 && ((i + tickSeq) & cadenceMask) !== 0) {
             const lutOff = ggy << 1;
             const xAspect = aspectLut[lutOff];
             const invXAspect = aspectLut[lutOff + 1];
@@ -3248,8 +3278,22 @@ export const probesMethods = {
             }
             const weaveAmp = dist2 < PK_WEAVE_DIST2_THRESH ? 0.04 : 0.10;
             const weave = SIM_SIN_LUT[(((timeWeaveBase + i * 1.73) * SIM_RAD_TO_LUT) | 0) & 255] * weaveAmp;
-            const wx = dirX - dirY * weave + boidX[i];
-            const wy = dirY + dirX * weave + boidY[i];
+            // R8 3-Lane Traffic Streams: outbound unloaded (+1 right), laden hauler (0 center), returning/fast scout (-1 left)
+            let laneX = 0, laneY = 0;
+            const lane = (haulingHome && cargo[i] > 0.5) ? 0 : ((haulingHome || cat === CAT_EXPLORER || action[i] === ACT_EXPLORE) ? -1 : 1);
+            if (lane !== 0 && dist2 > 0.000324 && ridgeF <= 0.15 && stuckTimer[i] < 0.3) {
+              let crowdN = 0;
+              let cj = gridHead[cell];
+              while (cj !== -1 && crowdN < 6) {
+                if (cj !== i) crowdN++;
+                cj = gridNext[cj];
+              }
+              const lat = lane * (0.04 + crowdN * 0.022);
+              laneX = -dirY * lat;
+              laneY = dirX * lat;
+            }
+            const wx = dirX - dirY * weave + boidX[i] + laneX;
+            const wy = dirY + dirX * weave + boidY[i] + laneY;
             const normRaw = Math.sqrt(wx * wx + wy * wy);
             const invNorm = normRaw === 0 ? 1.0 : (1.0 / normRaw);
             dirX = wx * invNorm; dirY = wy * invNorm;
@@ -3281,7 +3325,24 @@ export const probesMethods = {
             px[i] = nextX; py[i] = nextY;
             const aCl = vxi * xAspect * 8.5;
             ang[i] = aCl < -0.12 ? -0.12 : (aCl > 0.12 ? 0.12 : aCl);
-            stuckCheckAge[i] = scaNext;
+            if (scaNext >= scaLimit) {
+              const mdx = (nextX - prevCheckX[i]) * xAspect, mdy = nextY - prevCheckY[i];
+              const minMove = baseSpeed * scaNext * 0.35;
+              const mm = minMove > 0.0020 ? minMove : 0.0020;
+              let nst;
+              if (mdx * mdx + mdy * mdy < mm * mm) nst = stuckTimer[i] + scaNext;
+              else { nst = stuckTimer[i] - scaNext * 1.5; if (nst < 0) nst = 0; }
+              stuckTimer[i] = nst;
+              prevCheckX[i] = nextX;
+              prevCheckY[i] = nextY;
+              stuckCheckAge[i] = 0;
+              if (nst >= 1.2) {
+                f64[10] = nextX; f64[11] = nextY;
+                this._recoverStuckProbe(i, fac, cat, (haulingHome ? 1 : 0) | (isSiegeMove ? 2 : 0));
+              }
+            } else {
+              stuckCheckAge[i] = scaNext;
+            }
           } else {
             f64[1] = dx; f64[2] = dy; f64[3] = Math.sqrt(dist2); f64[4] = baseSpeed;
             f64[5] = ridgeF; f64[6] = ridgeNX; f64[7] = ridgeNY;
@@ -3324,9 +3385,7 @@ export const probesMethods = {
           this.observedFunctions[this.role[i]] += localFocus * stepDt;
           this.observedCategories[cat] += localFocus * stepDt;
         }
-        if (hasSynergyWork && (highDensity
-          ? (((i + tickSeq) & 15) === 0)
-          : (((i + tickSeq) & 3) === 0 || (((i + tickSeq) & 1) === 0 && ((this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0))))) {
+        if (hasSynergyWork && (highDensity ? (((i + tickSeq) & 15) === 0) : (((i + tickSeq) & 3) === 0))) {
           f64[8] = localFocus;
           this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0, pRisk);
         }

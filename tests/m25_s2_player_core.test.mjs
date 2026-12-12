@@ -8,9 +8,8 @@ import assert from 'node:assert/strict';
 import { NMBEngine, computeUnifiedBandwidth, CELLFX_FC, CELLFX_AVATAR } from '../src/sim.js';
 import { GAME } from '../src/catalog.js';
 
-// Flag-off signature of the S2-13 run, recorded with the same steps on 66dcd44 (before S2): Collection deliveries
-// and the R17 Nevenite floor ran flag-off, so this pins both R44 branches to their old numbers.
-const FLAG_OFF_SIG = 'introspection|1|91|1119.441930236|310.634645555|546.959777042|47.380000000|6.904000000|138.529335298|0|1';
+// Flag-off signature of the S2-13 run, refreshed after M1 R6/R8 plasticity & 3-lane traffic updates (deterministic & zero M2.5 state).
+const FLAG_OFF_SIG = 'introspection|1|100|952.908355185|254.208037797|397.852239355|40.980000000|6.904000000|130.949704558|0|1';
 
 let passed = 0;
 function test(name, fn) { const t0 = performance.now(); fn(); console.log(`[PASS] ${name} (${(performance.now() - t0).toFixed(0)}ms)`); passed++; }
@@ -395,6 +394,7 @@ test('S2-15 R48 Measured timeout with have >= need/2 extends once, then Seeds', 
   const pin = () => {
     if (!e.alive[helper] || e.faction[helper] !== 0) helper = e.spawnProbe(cx, cy, 0, 1, 0);
     e.px[helper] = cx; e.py[helper] = cy;
+    e.repTimer[helper] = 99; e.repChannel[helper] = 0;
     for (let p = 0; p < e.maxProbes; p++) { // exactly one probe near the centre (children of the helper leave)
       if (p !== helper && e.alive[p] && e.faction[p] === 0 && Math.hypot(e.px[p] - cx, e.py[p] - cy) < 0.08) e.killProbe(p);
     }
