@@ -72,18 +72,18 @@ Order: `A90-01` to `A90-08` together, `A89-02`, `A89-01`, `A91-01`, `A91-02`. Th
 
 ## Open spec questions
 
-- Q0. The spec names no code API. The probe-contract names are guesses.
-- Q1. "Pre-Phase-C Golden Hash": no stored value exists. `A82-01` checks self-consistency only. Where does the pinned value live?
-- Q2. The legacy save field names in `A82-02` are placeholders (real `v: 2` schema is in `src/sim/save.js`).
-- Q3. "Weight 4 slots modestly": no number. Only the 4 + 1 split is tested.
-- Q4. Field Doctrine with no powered Relay: fallback is not stated. The test assumes the Core haul.
-- Q5. R103 bloat cuts are in wave C1, but A85 (which tests them) gates wave C2. `A85-04` is tagged C1.
-- Q6. Number of mirror matches for `A88-05` is not stated. 200 is a placeholder.
-- Q7. Which machine pins the 0.04 ms/step and 2.0 ms p99 numbers?
-- Q8. Is "-20%" and "-8%/s" a point drop on the 0 to 100 scale or a relative drop? The test assumes points.
-- Q9. Overlay tier names (LIVE, PARTIAL, STALE) and the word STALE for "compromised" overlap. The test assumes 70 is LIVE.
-- Q10. Signal Spoof unlock: the spec says W4+ in one place and W2 for the overlay. The test assumes W4+.
-- Q11. "8 scalars" count: depends on whether `tierHist[5]` counts as 5 slots.
-- Q12. "Frozen Space extras stay gated off until green": gate by wiring, or by wave exit gate?
-- Q13. No M4 bundle target is defined for the browser file.
-- Q14. The spec "Done" section names A82 to A96, but the table ends at A93. A94, A95, A96 have no definition, so no tests exist for them.
+- Q0. The spec names no code API. The probe-contract names are guesses. DECIDED 2026-12-12: the wave that builds a feature picks the API name and updates the test and the probe-contract table in the same commit.
+- Q1. "Pre-Phase-C Golden Hash": no stored value exists. `A82-01` checks self-consistency only. Where does the pinned value live? DECIDED 2026-12-12: compute the hash on main just before C1 starts and store it in a test fixture file.
+- Q2. The legacy save field names in `A82-02` are placeholders (real `v: 2` schema is in `src/sim/save.js`). DECIDED 2026-12-12: use the real v2 field names from `src/sim/save.js`.
+- Q3. "Weight 4 slots modestly": no number. Only the 4 + 1 split is tested. DECIDED 2026-12-12: the wave proposes a number with a balance run; the Maintainer approves it in the PR.
+- Q4. Field Doctrine with no powered Relay: fallback is not stated. The test assumes the Core haul. DECIDED 2026-12-12: with no powered Relay, probes haul to the Core.
+- Q5. R103 bloat cuts are in wave C1, but A85 (which tests them) gates wave C2. `A85-04` is tagged C1. DECIDED 2026-12-12: A85 gates C1 (the bloat-cut checks move into the C1 exit gate).
+- Q6. Number of mirror matches for `A88-05` is not stated. 200 is a placeholder. DECIDED 2026-12-12: 200 mirror matches.
+- Q7. Which machine pins the 0.04 ms/step and 2.0 ms p99 numbers? DECIDED 2026-12-12: the GitHub Actions runner on pull requests sets the limits.
+- Q8. Is "-20%" and "-8%/s" a point drop on the 0 to 100 scale or a relative drop? The test assumes points. DECIDED 2026-12-12: point drops on the 0 to 100 scale.
+- Q9. Overlay tier names (LIVE, PARTIAL, STALE) and the word STALE for "compromised" overlap. The test assumes 70 is LIVE. DECIDED 2026-12-12: 70 is LIVE; "compromised" gets its own word, SPOOFED, so it does not overlap STALE.
+- Q10. Signal Spoof unlock: the spec says W4+ in one place and W2 for the overlay. The test assumes W4+. DECIDED 2026-12-12: W4+ (the overlay shows from W4).
+- Q11. "8 scalars" count: depends on whether `tierHist[5]` counts as 5 slots. DECIDED 2026-12-12: `tierHist[5]` counts as 1 scalar (7 single values + the histogram = 8).
+- Q12. "Frozen Space extras stay gated off until green": gate by wiring, or by wave exit gate? DECIDED 2026-12-12: gate by the wave exit gate.
+- Q13. No M4 bundle target is defined for the browser file. DECIDED 2026-12-12: the same one-file v2 bundle from `tools/build_v2_bundle.py`.
+- Q14. The spec "Done" section names A82 to A96, but the table ends at A93. A94, A95, A96 have no definition, so no tests exist for them. DECIDED 2026-12-12: an agent drafts A94, A95, A96 from the spec text; the Maintainer approves them before tests are written.
