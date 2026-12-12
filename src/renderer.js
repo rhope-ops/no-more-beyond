@@ -1416,7 +1416,7 @@ void main() {
   // under 1 back-buffer pixel, so the line stays solid (not jagged) at render scale 0.5.
   float bPx = bDiff / max(abs(bGrad.x) * tcW.x + abs(bGrad.y) * tcW.y, 1e-4);
   bool owned1 = own1 >= 0 && own1 < 250, owned2 = own2 >= 0 && own2 < 250;
-  float edgeW = max(1.0, (owned2 ? 0.8 : 1.6) * uRenderScale);
+  float edgeW = owned2 ? max(0.5, 0.8 * uRenderScale) : max(1.0, 1.6 * uRenderScale);
   float glowW = max(1.5, 3.0 * uRenderScale);
   float terrMask = fog.r * revealed;
   if (owned1) {
@@ -1620,6 +1620,7 @@ out float vMat;
 out float vEmissive;
 out vec3 vLocal;  // unmorphed mesh position: spectrum angle and cross lines (probe look "Blend")
 out vec3 vWorld;  // world position: flat facet normal in PROBE_FS
+out float vDanger; // phage danger flash weight, applied after the style A spectrum (red stays the danger cue)
 
 vec3 worldToSphere(vec2 w) {
   float lon = w.x * 3.14159265;
@@ -1738,6 +1739,7 @@ void main() {
   vEmissive = ((isChain != 0u || role == 6u || role == 7u) ? 1.35 : 1.0) * nightBoost;
   vLocal = aPos;
   vWorld = worldPos;
+  vDanger = (phage != 0u) ? (0.45 + 0.25 * sin(uTime * 8.0)) : 0.0;
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }`;
 
@@ -1752,6 +1754,7 @@ in float vMat;
 in float vEmissive;
 in vec3 vLocal;
 in vec3 vWorld;
+in float vDanger;
 uniform vec3 uSun;
 uniform float uProbeLook;   // 0 = style A, 1 = style E (outline)
 uniform float uProbeCross;  // 1 = draw the cross lines (Surface zoom)
@@ -1787,6 +1790,7 @@ void main() {
     float crossA = 1.0 - smoothstep(0.3, 0.3 + max(1.0, 0.6 * uRenderScale), min(cx, cy));
     col = mix(col, KITE_LINE, crossA * 0.5);
   }
+  col = mix(col, vec3(0.98, 0.28, 0.44), vDanger);
   float rimW = max(1.0, 1.2 * uRenderScale);
   col = mix(col, KITE_LINE, 1.0 - smoothstep(rimW - 0.5, rimW + 0.5, rimPx));
   fragColor = vec4(col, 1.0);
@@ -2004,7 +2008,10 @@ void main() {
   if (uKite > 0.5 && mt != 4) {
     vec3 kLine = vec3(0.969, 0.976, 1.0);
     if (uKite > 1.5) {
-      col = mix(kLine, vAccent, 0.5) * (mt == 2 ? 1.15 : 0.72 + 0.28 * sunDiff);
+      // Keep dark accents dark (locked-node ring cue) and the vState charge-up brightening
+      float aMax = max(vAccent.r, max(vAccent.g, vAccent.b));
+      col = mix(kLine, vAccent, 0.5) * (mt == 2 ? 1.15 : 0.72 + 0.28 * sunDiff)
+          * clamp(aMax * 1.6, 0.15, 1.0) * (1.0 + max(0.0, vState) * 0.52);
     } else if (mt == 2) {
       float pulse = 0.92 + 0.12 * sin(uTime * 3.0 + vPhase);
       col = mix(vAccent, kLine, 0.5) * (1.05 + max(0.0, vState) * 0.4) * pulse;

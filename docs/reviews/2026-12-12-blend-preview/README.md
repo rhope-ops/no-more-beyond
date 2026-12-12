@@ -16,5 +16,8 @@ Each PNG shows BEFORE (main 66dcd44) on the left and AFTER (branch `claude/probe
 How the shots were made: headless Chromium through `tools/browser.py` `launch()` (software GL), viewport 1280x720, a fresh M2.5 world (seed 424242, directive "collection"), 600 sim steps of 0.1 s, the camera on the player Core, 2.5 s of frames per zoom. The before and after runs are separate runs, so probe positions and owner cells differ a little; the same seed gives the same Core, Relay and Cache.
 
 Notes for the reviewer:
-- Before, the territory overlay painted each 64x48 owner cell as a solid square, and at render scale 0.5 the square edges were jagged. After, owner regions are smooth shapes (bilinear membership of the 4 nearest cells) with a light edge line of 1.6 screen px (0.8 px per side between two owners), never under 1 back-buffer px.
+- Before, the territory overlay painted each 64x48 owner cell as a solid square, and at render scale 0.5 the square edges were jagged. After, owner regions are smooth shapes (bilinear membership of the 4 nearest cells) with a light edge line of 1.6 screen px next to unowned land (at least 1 back-buffer px) and 0.8 screen px per side between two owners (at least 0.5 back-buffer px per side), so both kinds of border have the same width at render scale 0.5.
 - Ring meshes (bucket 6) are shared by the Core mandala rings, rival gyro rings, target rings, halos and anchor collars; all of them take the style A ring look (light line, 50% owner tint).
+- Dark ring accents stay dark (the locked-node acquisition ring), and the sling charge-up still brightens its ring.
+- The phage danger flash is applied after the style A spectrum, so red keeps its danger weight.
+- Known, not in this change: probes drawn by the legacy buckets 0–4 (only when the M2.5 swarm is off) keep their old look; structures get no cross lines up close (the preview draws them only on probes).
