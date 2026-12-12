@@ -12,6 +12,7 @@
 - S1 MERGED 2026-12-11 20:34 CST: PR #95 → main 4562570 (live M2.5, fixed 10 Hz step with render interpolation, root → v2.html, Next World keeps M2.5 state, CI skips perf). Reviews 0 MAJOR. Open MINOR: overlays (director aura, DIR AURA tag, intent overlay, hover pick, chase cam) read raw positions; interpolation tests miss 4x; swarm64k uses velocity extrapolation, not true interpolation.
 - DEPLOYED 2026-12-11 20:37 CST: game artifact https://claude.ai/artifact/5SYtKy7zodWE1Kc9jdKRMx version 1797043061-fa18 = GAME.version 2.2.0-m25 (PR #99), v2 single-file bundle; replaced the old twin-stick game (302 files, 44.9 MB → 1 file, 1.9 MB). Headless: 0 console errors, 0 failed requests, M2.5 on. Live check: the Maintainer's first load.
 - PROBE LOOK DECIDED 2026-12-12: "Blend" (structures and borders A at every zoom; probes A at Close/Basin, E outlines at Far); preview https://claude.ai/artifact/WjPFZGToabyCUobbMwqupZ; PR #97 (draft) rejected, close when the Blend PR opens.
+- VISUAL LANE 2026-12-12 (session "NMB · Visual lane: Blend and S4"): Blend built on `claude/probe-look-blend` (PR pending; the Maintainer approves the look through the coordinator before the merge). Previews: `docs/reviews/2026-12-12-blend-preview/`. Next in this lane after the merge: close PR #97, then S4 Visuals and UX.
 - LAG (TOP PRIORITY) 2026-12-12: baseline measured, not fixed: `docs/reviews/2026-12-12-lag-report/README.md`.
 - HANDOFF 2026-12-11 21:00 CST: `docs/reviews/2026-12-12-handoff.md` (a new session takes over).
 
