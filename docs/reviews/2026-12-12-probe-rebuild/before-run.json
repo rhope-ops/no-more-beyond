@@ -1,0 +1,62 @@
+{
+ "tag": "before",
+ "scale": "1",
+ "shots": [
+  {
+   "file": "before-basin-s1.png",
+   "fps": 5.58,
+   "frame_p50": 183.2,
+   "frame_p95": 216.6,
+   "zoom": 0.28,
+   "draws": 14,
+   "scale": 1
+  },
+  {
+   "file": "before-region-s1.png",
+   "fps": 5.17,
+   "frame_p50": 199.9,
+   "frame_p95": 216.7,
+   "zoom": 0.5,
+   "draws": 14,
+   "scale": 1
+  },
+  {
+   "file": "before-far-s1.png",
+   "fps": 6.0,
+   "frame_p50": 166.7,
+   "frame_p95": 200,
+   "zoom": 0.72,
+   "draws": 14,
+   "scale": 1
+  }
+ ],
+ "world": {
+  "phase": "accumulation",
+  "m25": true,
+  "probes": 230,
+  "factions": {
+   "0": 2,
+   "1": 14,
+   "2": 7,
+   "3": 3,
+   "4": 18,
+   "5": 38,
+   "6": 7,
+   "7": 36,
+   "8": 11,
+   "9": 9,
+   "10": 28,
+   "11": 28,
+   "12": 5,
+   "13": 8,
+   "14": 8,
+   "15": 8
+  },
+  "core": [
+   0.19756878158077595,
+   -0.20369400260969997
+  ]
+ },
+ "filled": 3739,
+ "errors": []
+}

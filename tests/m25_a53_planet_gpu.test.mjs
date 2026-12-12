@@ -209,6 +209,7 @@ function createMockWebGL2(opts = {}) {
     uniform1fv() {},
     uniform2f() {},
     uniform3f() {},
+    uniform2fv() {},
     uniform3fv() {},
     uniform4f() {},
     uniformMatrix4fv() {},
@@ -578,7 +579,7 @@ test('A5.3a/b/c Integration: 65,535 & 262,144 & 524,288 probes + chains + 4 lens
     assert.equal(pool512.activeCount, 524288, 'E59 stride must never mutate activeCount');
     assert.equal(renderer.drawAssertViolations, 0);
 
-    // Orbit zoom >= 0.45 cluster glyphs render in single draw
+    // Orbit zoom: every probe draws on its own (probe rebuild), still one probe draw
     renderer.zoom = 0.60;
     renderer.targetZoom = 0.60;
     gl._resetFrameStats();

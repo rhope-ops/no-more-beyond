@@ -400,57 +400,64 @@ export function computeE59Stride(currentStride, frameMs, isSoftwareGL = false, l
   return { stride, lowStreak: streak };
 }
 
-// A5.3a: Build single indexed 2-LOD 3D bipyramidal diamond mesh (LOD0=16 tris beveled closeup, LOD1=8 tris crisp octahedron)
-function _rendBuildDiamondMesh() {
+// Probe rebuild (the Maintainer, 2026-12-12): each probe draws its own species silhouette, as in the approved scene
+// preview (artifact WjPFZGToabyCUobbMwqupZ). Outlines from the preview, in lineage order (SPECIES_ID_TO_LINEAGE);
+// preview units, y down, the foot near y = 0 and the facet centre M.
+const PROBE_SILHOUETTES = Object.freeze([
+  { pts: [[0, -2.4], [.78, -1.15], [0, -.1], [-.78, -1.15]], M: [0, -1.15] },                                   // 0 Myrmidon diamond
+  { pts: [[0, -2.4], [.84, -1.0], [.52, -.12], [0, -.68], [-.52, -.12], [-.84, -1.0]], M: [0, -1.2] },          // 1 Eciton chevron
+  { pts: [[0, -2.4], [.72, -1.78], [.72, -.72], [0, -.1], [-.72, -.72], [-.72, -1.78]], M: [0, -1.25] },        // 2 Melipona hex
+  { pts: [[0, -2.95], [.4, -1.05], [0, -.1], [-.4, -1.05]], M: [0, -1.05] },                                    // 3 Polyergus needle
+  { pts: [[-.36, -2.45], [0, -1.92], [.36, -2.45], [.8, -1.15], [0, -.1], [-.8, -1.15]], M: [0, -1.2] },        // 4 Crematogaster prong
+  { pts: [[0, -2.45], [.42, -1.5], [1.02, -1.42], [.48, -1.0], [0, -.1], [-.48, -1.0], [-1.02, -1.42], [-.42, -1.5]], M: [0, -1.2] }, // 5 Mycelia filament
+  { pts: [[.18, -2.5], [.86, -1.35], [.28, -.1], [-.24, -.58], [-.7, -.5], [-.62, -1.56]], M: [.05, -1.22] }   // 6 Myxococcus shard
+]);
+export const PROBE_SIL_POINTS = 8;
+const PROBE_SIL_SCALE = 0.8; // preview units to probe units (the old diamond was about 1.8 long)
+
+// Packs the outlines for PROBE_VS: pts = uSilPts[7 * 8] with the foot at the probe position and the nose up
+// (+y), counter-clockwise seen from +z (front face), padded to 8 points by repeating the last one (the extra fan
+// triangles have zero area); centre = uSilM[7], the facet centre M (the pyramid apex, spectrum and cross-line centre).
+export function buildProbeSilhouetteTable() {
+  const out = new Float32Array(PROBE_SILHOUETTES.length * PROBE_SIL_POINTS * 2);
+  const centre = new Float32Array(PROBE_SILHOUETTES.length * 2);
+  PROBE_SILHOUETTES.forEach((sp, l) => {
+    centre[l * 2] = 0;
+    centre[l * 2 + 1] = -sp.M[1] * PROBE_SIL_SCALE;
+    let pts = sp.pts.map(([x, y]) => [(x - sp.M[0]) * PROBE_SIL_SCALE, -y * PROBE_SIL_SCALE]);
+    let area = 0;
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    if (area < 0) pts = pts.reverse();
+    for (let i = 0; i < PROBE_SIL_POINTS; i++) {
+      const q = pts[Math.min(i, pts.length - 1)];
+      out[(l * PROBE_SIL_POINTS + i) * 2] = q[0];
+      out[(l * PROBE_SIL_POINTS + i) * 2 + 1] = q[1];
+    }
+  });
+  return { pts: out, centre };
+}
+
+// One shared silhouette mesh for every lineage: PROBE_VS takes the rim points from uSilPts by lineage.
+// aPos.x = rim index (rim vertices), aPos.z = +1 top centre / -1 bottom centre; aMat 1 top centre, 2 rim, 0 bottom
+// centre (PROBE_FS draws the outline where vMat nears 2). LOD0 = top + bottom fans (16 tris), LOD1 = top fan (8 tris).
+function _rendBuildSilhouetteMesh() {
   const verts = [];
-  const pushV = (x, y, z, nx, ny, nz, mat) => {
-    const l = Math.hypot(nx, ny, nz) || 1;
-    verts.push(x, y, z, nx / l, ny / l, nz / l, mat);
-  };
-  // LOD0 (verts 0..9)
-  pushV( 0.0,  0.0,  1.00,  0.0,  0.0,  1.0, 1.0);
-  pushV( 0.86, 0.0,  0.14,  0.9,  0.0,  0.3, 2.0);
-  pushV( 0.0,  0.96, 0.14,  0.0,  0.9,  0.3, 2.0);
-  pushV(-0.86, 0.0,  0.14, -0.9,  0.0,  0.3, 2.0);
-  pushV( 0.0, -0.82, 0.14,  0.0, -0.9,  0.3, 2.0);
-  pushV( 0.86, 0.0, -0.14,  0.9,  0.0, -0.3, 0.0);
-  pushV( 0.0,  0.96,-0.14,  0.0,  0.9, -0.3, 0.0);
-  pushV(-0.86, 0.0, -0.14, -0.9,  0.0, -0.3, 0.0);
-  pushV( 0.0, -0.82,-0.14,  0.0, -0.9, -0.3, 0.0);
-  pushV( 0.0,  0.0, -0.78,  0.0,  0.0, -1.0, 0.0);
-
-  // LOD1 (verts 10..15): crisp 8-tri octahedron
-  pushV( 0.0,  0.0,  1.00,  0.0,  0.0,  1.0, 1.0);
-  pushV( 0.88, 0.0,  0.00,  1.0,  0.0,  0.2, 2.0);
-  pushV( 0.0,  0.98, 0.00,  0.0,  1.0,  0.2, 2.0);
-  pushV(-0.88, 0.0,  0.00, -1.0,  0.0,  0.2, 2.0);
-  pushV( 0.0, -0.84, 0.00,  0.0, -1.0,  0.2, 2.0);
-  pushV( 0.0,  0.0, -0.78,  0.0,  0.0, -1.0, 0.0);
-
-  const lod0Idx = [
-    0, 1, 2,  0, 2, 3,  0, 3, 4,  0, 4, 1,
-    1, 5, 6,  1, 6, 2,
-    2, 6, 7,  2, 7, 3,
-    3, 7, 8,  3, 8, 4,
-    4, 8, 5,  4, 5, 1,
-    9, 6, 5,  9, 7, 6,  9, 8, 7,  9, 5, 8
-  ];
-  const lod1Idx = [
-    10, 11, 12,  10, 12, 13,  10, 13, 14,  10, 14, 11,
-    15, 12, 11,  15, 13, 12,  15, 14, 13,  15, 11, 14
-  ];
-
+  const pushV = (x, y, z, nz, mat) => verts.push(x, y, z, 0, 0, nz, mat);
+  pushV(0, 0, 1, 1, 1.0); // 0: top centre
+  for (let i = 0; i < PROBE_SIL_POINTS; i++) pushV(i, 0, 0, 1, 2.0); // 1..8: rim
+  pushV(0, 0, -1, -1, 0.0); // 9: bottom centre
+  const top = [], bottom = [];
+  for (let i = 0; i < PROBE_SIL_POINTS; i++) {
+    const a = 1 + i, b = 1 + ((i + 1) % PROBE_SIL_POINTS);
+    top.push(0, a, b);
+    bottom.push(9, b, a);
+  }
+  const lod1Idx = top;
+  const lod0Idx = top.concat(bottom);
   const indices = new Uint16Array(lod0Idx.length + lod1Idx.length);
   indices.set(lod0Idx, 0);
   indices.set(lod1Idx, lod0Idx.length);
-  return {
-    vertices: new Float32Array(verts),
-    indices,
-    lod0Count: lod0Idx.length,
-    lod0Offset: 0,
-    lod1Count: lod1Idx.length,
-    lod1Offset: lod0Idx.length * 2
-  };
+  return { vertices: new Float32Array(verts), indices, lod0Count: lod0Idx.length, lod0Offset: 0, lod1Count: lod1Idx.length, lod1Offset: lod0Idx.length * 2 };
 }
 
 const LAT_SCALE = (Math.PI * 0.44) / 0.85;
@@ -1385,6 +1392,7 @@ void main() {
   vec2 t10 = texelFetch(uTerrTex, ivec2(tx1, ty0), 0).rg;
   vec2 t01 = texelFetch(uTerrTex, ivec2(tx0, ty1), 0).rg;
   vec2 t11 = texelFetch(uTerrTex, ivec2(tx1, ty1), 0).rg;
+  float terrMask = fog.r * revealed; // E58: territory is drawn only where the fog texture shows the ground
   // Probe look "Blend" (2026-12-12): style A (Spectrum Kite) borders. Each texel's owner (weak cells count as
   // neutral, id 255) gets a bilinear membership field; the owner with the largest field claims the pixel, and the
   // contour where the top two fields meet is the border, so regions are smooth shapes, not 64x48 squares.
@@ -1420,7 +1428,6 @@ void main() {
   float bPx = hasSecond ? (m1 - m2) / max(abs(bGrad.x) * tcW.x + abs(bGrad.y) * tcW.y, 1e-4) : 1e4;
   bool owned1 = own1 < 249.5, owned2 = hasSecond && own2 < 249.5;
   float gOwn = mix(mix(t00.g, t10.g, tf.x), mix(t01.g, t11.g, tf.x), tf.y);
-  float terrMask = fog.r * revealed;
   vec3 tCol = uHivePal[int(own1) & 15];
   float edgeW = owned2 ? max(0.5, 0.8 * uRenderScale) : max(1.0, 1.6 * uRenderScale);
   float truceDash = (own1 >= 127.5) ? step(0.45, fract((wx + wy) * 32.0)) : 1.0;
@@ -1610,6 +1617,11 @@ uniform int uRenderStride;
 uniform float uSliceAge[16];
 uniform vec3 uLineageScale[7];
 uniform int uLineageOfFaction[16];
+uniform vec2 uSilPts[56]; // probe rebuild: 7 lineage outlines x 8 rim points (buildProbeSilhouetteTable)
+uniform vec2 uSilM[7];    // facet centre per lineage
+uniform vec3 uCamRight;   // probes stand facing the camera, nose up, as in the approved preview
+uniform vec3 uCamUp;
+uniform vec3 uCamBack;
 uniform vec3 uHivePal[16];
 uniform sampler2D uFogTex;
 uniform sampler2D uGeoTex;
@@ -1677,9 +1689,15 @@ void main() {
     return;
   }
 
-  // Role morphing (R63) + repMorph seed emergence + 7-lineage facet proportions (R70)
+  // Probe rebuild: the lineage's own silhouette (rim points from uSilPts; a low pyramid over the facet centre)
+  int facIdx = int(faction);
+  int linIdx = clamp(uLineageOfFaction[facIdx], 0, 6);
+  vec2 silM = uSilM[linIdx];
+  vec3 lp = (aMat > 1.5) ? vec3(uSilPts[linIdx * 8 + clamp(int(aPos.x + 0.5), 0, 7)], 0.0)
+                         : vec3(silM, aPos.z > 0.0 ? 0.32 : -0.2);
+  vec3 silLocal = lp - vec3(silM, 0.0);
+  // Role morphing (R63) + repMorph seed emergence; lineage scale (R70) keeps only its thickness (z)
   float m = (repMorph > 0u) ? (float(repMorph) / 15.0) : 1.0;
-  vec3 lp = aPos;
   if (role == 0u) {
     lp.x *= mix(1.0, 1.18, m);
     if (lp.z > 0.35) lp.z *= 0.86;
@@ -1701,24 +1719,20 @@ void main() {
     lp.y *= 1.55; lp.x *= 1.25; lp.z *= 0.45; // Cluster Glyph chevron
   }
 
-  int facIdx = int(faction);
-  int linIdx = clamp(uLineageOfFaction[facIdx], 0, 6);
-  lp *= uLineageScale[linIdx];
+  lp.z *= uLineageScale[linIdx].z;
 
   float tierSc = 1.0 + float(tier) * 0.11;
   float sc = uProbeScale * tierSc * ((role == 7u) ? 1.85 : 1.0);
   if (repMorph > 0u) sc *= (0.35 + 0.65 * m);
 
-  float cy = cos(yaw), sy = sin(yaw);
-  vec3 rp = vec3(lp.x * cy - lp.y * sy, lp.x * sy + lp.y * cy, lp.z) * sc;
-  vec3 rn = normalize(vec3(aNorm.x * cy - aNorm.y * sy, aNorm.x * sy + aNorm.y * cy, aNorm.z));
-
-  vec3 refUp = abs(sphereN.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-  vec3 T = normalize(cross(refUp, sphereN));
-  vec3 B = cross(sphereN, T);
+  // Probe rebuild: the silhouette stands facing the camera with its foot on the ground and its nose up, as in the
+  // approved preview; the heading only leans it a little (at most about 7 degrees), like the preview's small tilt.
+  float lean = 0.12 * sin(yaw);
+  float cl = cos(lean), sl = sin(lean);
+  vec3 rp = vec3(lp.x * cl - lp.y * sl, lp.x * sl + lp.y * cl, lp.z) * sc;
   float hGeo = max(-0.05, texture(uGeoTex, geoUV).r * 1.50 - 0.50) * 0.024;
-  vec3 worldPos = sphereN * (1.0015 + hGeo + alt) + T * rp.x + B * rp.y + sphereN * rp.z;
-  vNorm = normalize(T * rn.x + B * rn.y + sphereN * rn.z);
+  vec3 worldPos = sphereN * (1.0015 + hGeo + alt) + uCamRight * rp.x + uCamUp * rp.y + uCamBack * rp.z;
+  vNorm = uCamBack * sign(aNorm.z + 1e-4);
 
   vec3 baseCol = uHivePal[facIdx];
   // Distant cargo clamp (R61: <= 0.25 at zoom >= 0.35)
@@ -1737,7 +1751,7 @@ void main() {
   vColor = baseCol;
   vMat = aMat;
   vEmissive = ((isChain != 0u || role == 6u || role == 7u) ? 1.35 : 1.0) * nightBoost;
-  vLocal = aPos;
+  vLocal = silLocal;
   vWorld = worldPos;
   vDanger = (phage != 0u) ? (0.45 + 0.25 * sin(uTime * 8.0)) : 0.0;
   gl_Position = uViewProj * vec4(worldPos, 1.0);
@@ -1756,6 +1770,7 @@ in vec3 vLocal;
 in vec3 vWorld;
 in float vDanger;
 uniform vec3 uSun;
+uniform vec3 uKiteLight;    // probe rebuild: light from the screen's upper left, as in the preview's facet shade
 uniform float uProbeLook;   // 0 = style A, 1 = style E (outline)
 uniform float uProbeCross;  // 1 = draw the cross lines (Surface zoom)
 uniform float uRenderScale;
@@ -1781,12 +1796,12 @@ void main() {
   if (dot(N, vNorm) < 0.0) N = -N;
   float t = atan(vLocal.x, vLocal.y) * 0.15915494 + 1.0;
   vec3 col = mix(innateSpectrum(t), vColor, 0.45);
-  float v = dot(N, normalize(uSun));
+  float v = dot(N, uKiteLight);
   col = v > 0.5 ? mix(col, vec3(1.0), (v - 0.5) * 0.7) : mix(col, vec3(0.0), (0.5 - v) * 0.3);
   col *= 0.86 + 0.14 * vEmissive;
   // Derivatives stay outside the per-fragment branch (undefined in non-uniform control flow)
   float cx = abs(vLocal.x) / max(fwidth(vLocal.x), 1e-5), cy = abs(vLocal.y) / max(fwidth(vLocal.y), 1e-5);
-  if (uProbeCross > 0.5 && vLocal.z > 0.15) {
+  if (uProbeCross > 0.5 && vLocal.z > 0.001) {
     float crossA = 1.0 - smoothstep(0.3, 0.3 + max(1.0, 0.6 * uRenderScale), min(cx, cy));
     col = mix(col, KITE_LINE, crossA * 0.5);
   }
@@ -2268,8 +2283,6 @@ export class NMBRenderer {
     this._terrPixels = new Uint8Array(64 * 48 * 2);
     this._terrEma = new Float32Array(64 * 48);
     this._lensPixels = new Uint8Array(64 * 48 * 4);
-    this._clusterFloat = new Float32Array(4096 * 4);
-    this._clusterPacked = new Uint32Array(4096);
     this._probeUploadedCap = 0;
     this._lastSwarmTick = -1;
     this._lastSwarmActiveCount = 0;
@@ -2529,6 +2542,12 @@ export class NMBRenderer {
       uRenderStride:     gl.getUniformLocation(this._progProbe, 'uRenderStride'),
       uSliceAge:         gl.getUniformLocation(this._progProbe, 'uSliceAge'),
       uLineageScale:     gl.getUniformLocation(this._progProbe, 'uLineageScale'),
+      uSilPts:           gl.getUniformLocation(this._progProbe, 'uSilPts'),
+      uSilM:             gl.getUniformLocation(this._progProbe, 'uSilM'),
+      uCamRight:         gl.getUniformLocation(this._progProbe, 'uCamRight'),
+      uCamUp:            gl.getUniformLocation(this._progProbe, 'uCamUp'),
+      uCamBack:          gl.getUniformLocation(this._progProbe, 'uCamBack'),
+      uKiteLight:        gl.getUniformLocation(this._progProbe, 'uKiteLight'),
       uLineageOfFaction: gl.getUniformLocation(this._progProbe, 'uLineageOfFaction'),
       uHivePal:          gl.getUniformLocation(this._progProbe, 'uHivePal'),
       uFogTex:           gl.getUniformLocation(this._progProbe, 'uFogTex'),
@@ -2571,6 +2590,9 @@ export class NMBRenderer {
     gl.uniform1i(this._uProbe.uFogTex, 0);
     gl.uniform1i(this._uProbe.uGeoTex, 1);
     gl.uniform3fv(this._uProbe.uLineageScale, this._uLineageScaleBuf);
+    const silTable = buildProbeSilhouetteTable();
+    gl.uniform2fv(this._uProbe.uSilPts, silTable.pts);
+    gl.uniform2fv(this._uProbe.uSilM, silTable.centre);
     gl.useProgram(null);
 
     // 1. Atmosphere shell
@@ -2591,7 +2613,7 @@ export class NMBRenderer {
     this._skyboxVao = gl.createVertexArray();
 
     // 2b. A5.3a Single-Draw Instanced 3D Morphing Diamond Probe VAO (2-LOD indexed mesh + 20 B/probe zero-pack VBOs)
-    const dMesh = _rendBuildDiamondMesh();
+    const dMesh = _rendBuildSilhouetteMesh();
     this._probeLod0Count = dMesh.lod0Count;
     this._probeLod0Offset = dMesh.lod0Offset;
     this._probeLod1Count = dMesh.lod1Count;
@@ -3051,6 +3073,15 @@ export class NMBRenderer {
     gl.uniform1f(this._uProbe.uTime, t);
     gl.uniform1f(this._uProbe.uZoom, this.zoom);
     gl.uniform1f(this._uProbe.uProbeScale, probeScale);
+    // Probe rebuild: camera basis for the standing silhouettes, and the preview's upper-left facet light in world space
+    const vM = this._view;
+    const rx = vM[0], ry = vM[4], rz = vM[8], ux = vM[1], uy = vM[5], uz = vM[9], bx = vM[2], by = vM[6], bz = vM[10];
+    gl.uniform3f(this._uProbe.uCamRight, rx, ry, rz);
+    gl.uniform3f(this._uProbe.uCamUp, ux, uy, uz);
+    gl.uniform3f(this._uProbe.uCamBack, bx, by, bz);
+    const lx = -0.3 * rx + 0.95 * ux + 0.55 * bx, ly = -0.3 * ry + 0.95 * uy + 0.55 * by, lz = -0.3 * rz + 0.95 * uz + 0.55 * bz;
+    const ll = Math.hypot(lx, ly, lz) || 1;
+    gl.uniform3f(this._uProbe.uKiteLight, lx / ll, ly / ll, lz / ll);
     // Probe look "Blend": style E outlines at Orbit zoom, style A below it; cross lines only at Surface zoom
     const lodTier = zoomLodTier(this.zoom);
     gl.uniform1f(this._uProbe.uProbeLook, lodTier === LOD_ORBIT ? 1 : 0);
@@ -3059,57 +3090,7 @@ export class NMBRenderer {
     gl.uniform1iv(this._uProbe.uLineageOfFaction, this._uLineageOfFacBuf);
     gl.uniform3fv(this._uProbe.uHivePal, this._uHivePalBuf);
 
-    // R61: Orbit Swarm Cluster Icons (<= 4,096 instances in the same single _progProbe draw at zoom >= 0.45)
-    if (this.zoom >= 0.45 && pool.cellFactionCounts) {
-      const cfc = pool.cellFactionCounts;
-      const gxArr = pool.cellGradX;
-      const gyArr = pool.cellGradY;
-      const cf = this._clusterFloat;
-      const cp = this._clusterPacked;
-      let cCount = 0;
-      for (let c = 0; c < 3072 && cCount < 4096; c++) {
-        const cx = ((c & 63) + 0.5) / 32.0 - 1.0;
-        const cy = ((c >> 6) + 0.5) * (1.70 / 48.0) - 0.85;
-        let h16 = 0;
-        if (gxArr && gyArr) {
-          const vx = gxArr[c], vy = gyArr[c];
-          if (Math.abs(vx) + Math.abs(vy) > 1e-4) {
-            const ang = Math.atan2(-vx, vy);
-            h16 = (((ang / REND_TWO_PI) * 16 + 16.5) | 0) & 15;
-          }
-        }
-        for (let f = 0; f < 16 && cCount < 4096; f++) {
-          const cnt = cfc[(f << 11) + (f << 10) + c];
-          if (cnt <= 0) continue;
-          const o = cCount << 2;
-          cf[o] = cx; cf[o + 1] = cy; cf[o + 2] = 0; cf[o + 3] = 0;
-          const tier = cnt >= 64 ? 4 : (cnt >= 16 ? 3 : (cnt >= 4 ? 2 : 1));
-          cp[cCount] = 7 | ((tier & 7) << 3) | ((f & 15) << 6) | ((h16 & 15) << 28);
-          cCount++;
-        }
-      }
-      if (cCount === 0) return 0;
-      if (this._boundProbeStride !== 1) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, this._probeFloatVb);
-        gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 16, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this._probePackedVb);
-        gl.vertexAttribIPointer(4, 1, gl.UNSIGNED_INT, 4, 0);
-        this._boundProbeStride = 1;
-      }
-      gl.bindBuffer(gl.ARRAY_BUFFER, this._probeFloatVb);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, cf.subarray(0, cCount * 4));
-      gl.bindBuffer(gl.ARRAY_BUFFER, this._probePackedVb);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, cp.subarray(0, cCount));
-      this._uSliceAgeBuf.fill(0);
-      gl.uniform1fv(this._uProbe.uSliceAge, this._uSliceAgeBuf);
-      gl.uniform1i(this._uProbe.uBlockSize, Math.max(1, cCount));
-      gl.uniform1i(this._uProbe.uRenderStride, 1);
-      gl.uniform1f(this._uProbe.uSubTickDt, 0.0);
-      this._probeFullUploadNeeded = true; // Next surface-zoom frame re-syncs full pool
-      this._lastDirtySliceBytes = cCount * 20;
-      gl.drawElementsInstanced(gl.TRIANGLES, this._probeLod1Count, gl.UNSIGNED_SHORT, this._probeLod1Offset, cCount);
-      return 1;
-    }
+    // Probe rebuild (2026-12-12): every probe draws on its own at every zoom; the per-cell cluster icons (R61) are gone.
 
     // Dirty-Slice Zero-Pack Upload (<= 640 KB/tick on normal K-block steps!)
     const poolTick = pool.tick || 0;
