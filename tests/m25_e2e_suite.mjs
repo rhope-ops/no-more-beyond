@@ -20,6 +20,68 @@ import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import * as sim from '../src/sim.js';
 import { GAME } from '../src/catalog.js';
 import { NMBAudio } from '../src/audio.js';
+import {
+  NMBRenderer,
+  BIOME_PALETTES,
+  HIVE_BASE_PALETTE,
+  LINEAGE_SCALES,
+  COLORBLIND_MATRICES,
+  normalizeColorblindMode,
+  applyColorblindRGB,
+  buildFogTexRGBA8,
+  buildTerrTexRG8,
+  buildLensTexRGBA8,
+  buildProbeSilhouetteTable
+} from '../src/renderer.js';
+import {
+  createHistoryRing,
+  packTerrTex,
+  rleEncode,
+  rleDecode,
+  maybeSnapshot,
+  timelapseFrameAt,
+  historyBytes,
+  TL_CELLS
+} from '../src/ux/timelapse.js';
+import {
+  createChaseCam,
+  pickChaseTarget,
+  resolveChaseTarget,
+  engageChaseCam,
+  stepChaseCam,
+  releaseChaseCam,
+  CHASE_TRACK
+} from '../src/ux/chase_cam.js';
+import {
+  createTheater,
+  toggleTheater,
+  theaterView,
+  snapshotThreats,
+  selectTickerChips,
+  tickerCameraTarget
+} from '../src/ux/hud_state.js';
+import {
+  createChronicle,
+  maybeSampleChronicle,
+  sampleChronicleFromEngine,
+  addChronicleMilestone,
+  buildChronicleSvg,
+  buildChronicleCard
+} from '../src/ux/chronicle.js';
+import {
+  CODEX_ENTRIES,
+  createCodexTracker,
+  detectCodexEncounters,
+  updateCodexTracker,
+  buildCodexHtml
+} from '../src/ux/codex.js';
+import {
+  railBuilt,
+  railSegments,
+  pipVisible,
+  projectGlobe,
+  globeDots
+} from '../src/ux/surface_juice.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -320,6 +382,70 @@ function withMockAudioContext(fn) {
   }
 }
 
+function createMockWebGL2Context() {
+  const uniforms = new Map();
+  const textures = [];
+  let nextId = 1;
+  return new Proxy({
+    RGBA: 6408, RGBA8: 32856, RG: 33319, RG8: 33323, UNSIGNED_BYTE: 5121,
+    TEXTURE_2D: 3553, TEXTURE0: 33984,
+    ARRAY_BUFFER: 34962, ELEMENT_ARRAY_BUFFER: 34963,
+    STATIC_DRAW: 35044, DYNAMIC_DRAW: 35048,
+    VERTEX_SHADER: 35633, FRAGMENT_SHADER: 35632,
+    COMPILE_STATUS: 35713, LINK_STATUS: 35714,
+    RENDERER: 7937, VENDOR: 7936, MAX_TEXTURE_SIZE: 3379,
+    FLOAT: 5126, UNSIGNED_INT: 5125, UNSIGNED_SHORT: 5123,
+    getParameter(p) { return p === 3379 ? 4096 : 'MockGL'; },
+    getExtension() { return null; },
+    createShader() { return { id: nextId++ }; },
+    createProgram() { return { id: nextId++ }; },
+    createBuffer() { return { id: nextId++ }; },
+    createVertexArray() { return { id: nextId++ }; },
+    createTexture() { return { id: nextId++ }; },
+    getShaderParameter() { return true; },
+    getProgramParameter() { return true; },
+    getUniformLocation(prog, name) { return { prog, name }; },
+    getAttribLocation() { return 0; },
+    uniform1i(loc, v) { if (loc) uniforms.set(loc.name, v); },
+    uniform1f(loc, v) { if (loc) uniforms.set(loc.name, v); },
+    uniform1iv(loc, v) { if (loc) uniforms.set(loc.name, Array.from(v)); },
+    uniform2f(loc, a, b) { if (loc) uniforms.set(loc.name, [a, b]); },
+    uniform3f(loc, a, b, c) { if (loc) uniforms.set(loc.name, [a, b, c]); },
+    uniform3fv(loc, v) { if (loc) uniforms.set(loc.name, Array.from(v)); },
+    uniform4f(loc, a, b, c, d) { if (loc) uniforms.set(loc.name, [a, b, c, d]); },
+    texImage2D(...args) { textures.push({ fn: 'texImage2D', args }); },
+    texSubImage2D(...args) { textures.push({ fn: 'texSubImage2D', args }); },
+    _uniforms: uniforms,
+    _textures: textures
+  }, {
+    get(target, prop) {
+      if (prop in target) return target[prop];
+      return () => {};
+    }
+  });
+}
+
+function withMockRenderer(fn) {
+  const prevWin = globalThis.window;
+  globalThis.window = { ...(prevWin || {}), devicePixelRatio: 1 };
+  const gl = createMockWebGL2Context();
+  const canvas = {
+    width: 1280,
+    height: 720,
+    clientWidth: 1280,
+    clientHeight: 720,
+    getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+    getContext: () => gl
+  };
+  try {
+    const renderer = new NMBRenderer(canvas);
+    return fn({ renderer, gl, canvas });
+  } finally {
+    if (prevWin === undefined) delete globalThis.window;
+    else globalThis.window = prevWin;
+  }
+}
+
 // ============================================================================
 // Test Registry & Runner
 // ============================================================================
@@ -591,9 +717,43 @@ register('T1-R55', 1, 'R55', () => {
 });
 
 register('T1-R56', 1, 'R56', () => {
-  const rendererSrc = readSource('src/renderer.js');
-  const hasRgbaFog = /uFogTex/.test(rendererSrc) && /RGBA/.test(rendererSrc) && /uRouteStyle/.test(rendererSrc) && /uConquest/.test(rendererSrc);
-  assert.ok(hasRgbaFog, 'R56 Route-Specific Planetary Metamorphosis requires RGBA8 uFogTex + uRouteStyle + uConquest in src/renderer.js');
+  const eng = new NMBEngine(20261209, { m25: true });
+  eng.m25.presence = sim.initM25PresenceState(65535);
+  const wx = eng.bivouacs[0].x;
+  const wy = eng.bivouacs[0].y;
+  sim.excavateQuarryCell(eng, wx, wy, 4);
+
+  const cell = sim.worldToFlowCell(wx, wy);
+  const fx = (cell & 63) * 4 + 1;
+  const fy = (cell >> 6) * 4 + 1;
+  const fogIdx = fy * eng.fogW + fx;
+  eng.fog.fill(0);
+  eng.fog[fogIdx] = 1;
+
+  const rgba = buildFogTexRGBA8(eng);
+  assert.equal(rgba.length, eng.fogW * eng.fogH * 4, 'R56 uFogTex must be 256x192 RGBA8');
+  const o = fogIdx * 4;
+  assert.equal(rgba[o], 255, 'Explored fog pixel R channel must be 255');
+  assert.ok(rgba[o + 2] > 0, 'Explored quarry pixel B channel (conversion) must be > 0');
+  assert.ok((rgba[o + 3] & 0x0F) >= 4, 'Quarry depth low nibble must be encoded in fog A channel');
+  const unexpIdx = fogIdx === 0 ? 1 : 0;
+  assert.equal(rgba[unexpIdx * 4], 0, 'Unexplored fog pixel R channel must be 0');
+  assert.equal(rgba[unexpIdx * 4 + 2], 0, 'Unexplored pixel conversion B channel must be masked to 0');
+
+  withMockRenderer(({ renderer, gl }) => {
+    renderer.setRouteStyle('hegemony', 0.75);
+    renderer.draw(eng, 0.016);
+    assert.deepEqual(gl._uniforms.get('uRouteStyle'), [1, 0, 0, 1], 'R56 hegemony route must upload [1,0,0,1]');
+    assert.equal(gl._uniforms.get('uConquest'), 0.75, 'R56 uConquest uniform must upload 0.75');
+    assert.ok(gl._uniforms.get('uFogTex') !== undefined, 'R56 uFogTex sampler uniform must be bound');
+    assert.ok(gl._textures.some(t => t.args.includes(gl.RGBA) || t.args.includes(gl.RGBA8)),
+      'R56 renderer must upload RGBA8 fog texture');
+
+    renderer.setRouteStyle('cognitive', 0.4);
+    renderer.draw(eng, 0.016);
+    assert.deepEqual(gl._uniforms.get('uRouteStyle'), [0, 0, 1, 1], 'R56 cognitive route must upload [0,0,1,1]');
+    assert.equal(gl._uniforms.get('uConquest'), 0.4, 'R56 uConquest uniform must update to 0.4');
+  });
 });
 
 register('T1-R57', 1, 'R57', () => {
@@ -661,14 +821,42 @@ register('T1-R60', 1, 'R60', () => {
   const vec = sampleM25Flow(eng, 'vein:test', 0.2, 0.1, { dx: 0, dy: 0, dist: 0 });
   assert.ok(vec && Number.isFinite(vec.dx) && Number.isFinite(vec.dy), 'sampleM25Flow must return finite vector');
 
-  const probesSrc = readSource('src/sim/probes.js');
-  assert.ok(/sampleM25Flow/.test(probesSrc), 'R60 sampleM25Flow must be wired into live src/sim/probes.js');
+  // Exercise live probes.js flow steering method wired to sampleM25Flow
+  assert.equal(typeof eng._m25SteerFlow, 'function', 'R60 _m25SteerFlow must be wired on NMBEngine from probes.js');
+  eng._geoGrid.fill(0.2); // ensure passable land around core
+  sim.buildM25Passability(eng);
+  const coreSlot = requestM25FlowGoal(eng, 'core:0', eng.bivouacs[0].x, eng.bivouacs[0].y, false, 0);
+  for (let i = 0; i < 16 && !eng.m25.flow.slots[coreSlot].ready; i++) stepM25FlowField(eng, 256);
+  const steered = eng._m25SteerFlow(0, eng.bivouacs[0].x + 0.08, eng.bivouacs[0].y + 0.05);
+  assert.equal(steered, true, 'R60 live _m25SteerFlow must resolve a valid steering vector to core:0');
 });
 
 register('T1-R61', 1, 'R61', () => {
-  const rendererSrc = readSource('src/renderer.js');
-  assert.ok(/uTerrTex/.test(rendererSrc) && /uHivePal/.test(rendererSrc),
-    'R61 requires uTerrTex (64x48 RG8) and uHivePal[16] wired in src/renderer.js');
+  assert.equal(HIVE_BASE_PALETTE.length, 16, 'R61 HIVE_BASE_PALETTE must define 16 hive colors');
+  const eng = new NMBEngine(20261209, { m25: true });
+  eng.m25.coop = sim.initM25CoopState(16);
+  const cfc = eng.m25.swarm64k.cellFactionCounts;
+  const c0 = 100;
+  const c1 = 101;
+  cfc[c0] = 12; // faction 0 owns cell 100
+  cfc[(1 << 11) + (1 << 10) + c1] = 10; // faction 1 owns cell 101
+  eng.m25.coop.truceActive[1] = 1;
+
+  const terr = buildTerrTexRG8(eng);
+  assert.equal(terr.length, 64 * 48 * 2, 'R61 uTerrTex must be 64x48 RG8 (6144 bytes)');
+  assert.equal(terr[c0 * 2], 0, 'Faction 0 owned cell must encode owner byte 0');
+  assert.ok(terr[c0 * 2 + 1] > 0, 'Faction 0 owned cell must have positive EMA strength');
+  assert.equal(terr[c1 * 2], 1 | 0x80, 'Truce faction cell must set bit 7 (0x80)');
+  assert.equal(terr[200 * 2], 255, 'Unclaimed cell must encode neutral owner 255');
+  assert.equal(terr[200 * 2 + 1], 0, 'Unclaimed cell must have 0 strength');
+
+  withMockRenderer(({ renderer, gl }) => {
+    renderer.draw(eng, 0.016);
+    assert.ok(gl._uniforms.get('uTerrTex') !== undefined, 'R61 uTerrTex sampler must be bound');
+    assert.equal(gl._uniforms.get('uHivePal')?.length, 48, 'R61 uHivePal[16] must upload 48 floats (16 RGB)');
+    assert.ok(gl._textures.some(t => t.args.includes(gl.RG) || t.args.includes(gl.RG8)),
+      'R61 renderer must upload 64x48 RG8 territory texture');
+  });
 });
 
 register('T1-R62', 1, 'R62', () => {
@@ -695,10 +883,23 @@ register('T1-R63-R64-R70', 1, 'R63,R64,R70', () => {
   const w = sim.packProbeWord(3, 2, 1, 5, 1, 2, 12, 0, 0, 1, 0, 0, 7);
   const u = sim.unpackProbeWord(w);
   assert.equal(u.repMorph, 12, 'repChannel/repMorph 4-bit field must round-trip');
-  const rendererSrc = readSource('src/renderer.js');
-  assert.ok(/uLineageOfFaction/.test(rendererSrc), 'R70 uLineageOfFaction[16] uniform must be wired in src/renderer.js');
-  assert.ok(/uSliceAge|repMorph|packedRoleTierFactionState|vboPacked/.test(rendererSrc),
-    'R63/R64 PROBE_VS 3D morphing diamonds & packed attribute must be wired in src/renderer.js');
+  assert.equal(LINEAGE_SCALES.length, 7, 'R70 must define 7 species lineage scale vectors');
+  const sil = buildProbeSilhouetteTable();
+  assert.equal(sil.pts.length, 7 * 8 * 2, 'R63/R70 silhouette table must pack 7 lineages x 8 2D points');
+  assert.equal(sil.centre.length, 7 * 2, 'R63/R70 silhouette table must pack 7 facet centres');
+  for (let i = 0; i < sil.pts.length; i++) {
+    assert.ok(Number.isFinite(sil.pts[i]), `Silhouette point[${i}] must be finite`);
+  }
+
+  const eng = new NMBEngine(20261209, { m25: true });
+  eng.m25.swarm64k.lineageOfFaction[15] = 4;
+  sim.spawnSwarm64kProbe(eng.m25.swarm64k, 0.0, 0.0, 15, 3, 2, 0);
+  withMockRenderer(({ renderer, gl }) => {
+    renderer.draw(eng, 0.016);
+    const lineages = gl._uniforms.get('uLineageOfFaction');
+    assert.equal(lineages?.length, 16, 'R70 uLineageOfFaction[16] uniform must upload 16 faction slots');
+    assert.equal(lineages[15], 4, 'R70 uLineageOfFaction[15] must reflect faction 15 lineage assignment');
+  });
 });
 
 register('T1-R65', 1, 'R65', () => {
@@ -722,9 +923,30 @@ register('T1-R66-R67-R68', 1, 'R66,R67,R68', () => {
   assert.notEqual(isPointNightside(0.5, 0, s0), isPointNightside(-0.5, 0, s0));
   assert.equal(applyNightsideSolarTrim(4.0, true, false), 3.0, '-25% nightside solar trim');
 
-  const rendererSrc = readSource('src/renderer.js');
-  assert.ok(/uBiomePal/.test(rendererSrc) && /uSun/.test(rendererSrc),
-    'R67/R68 uBiomePal[8] and uSun terminator must be wired in src/renderer.js');
+  assert.ok(BIOME_PALETTES.length >= 6, `R67 requires >= 6 seeded alien biomes (got ${BIOME_PALETTES.length})`);
+  for (const bp of BIOME_PALETTES) {
+    assert.equal(bp.colors?.length, 8, `Biome '${bp.name}' must define 8 RGB palette colors`);
+  }
+
+  const eng = new NMBEngine(20261209, { m25: true });
+  withMockRenderer(({ renderer, gl }) => {
+    renderer.setBiome(0);
+    renderer.setSunAngle(0.5);
+    renderer.draw(eng, 0.016);
+    const pal0 = gl._uniforms.get('uBiomePal')?.slice();
+    const sun0 = gl._uniforms.get('uSun')?.slice();
+    assert.equal(pal0?.length, 24, 'R67 uBiomePal[8] must upload 24 floats (8 RGB colors)');
+    assert.equal(sun0?.length, 3, 'R68 uSun must upload a 3-component sun vector');
+    assert.ok(sun0.every(Number.isFinite), 'uSun components must be finite');
+
+    renderer.setBiome(2);
+    renderer.setSunAngle(2.5);
+    renderer.draw(eng, 0.016);
+    const pal2 = gl._uniforms.get('uBiomePal');
+    const sun2 = gl._uniforms.get('uSun');
+    assert.notDeepEqual(pal2, pal0, 'R67 switching biome must update uBiomePal uniform');
+    assert.notDeepEqual(sun2, sun0, 'R68 changing sun angle must update uSun uniform');
+  });
 });
 
 register('T1-R69', 1, 'R69', () => {
@@ -772,30 +994,149 @@ register('T1-R72-R73', 1, 'R72,R73', () => {
     assert.ok(maxSfxActive <= 14, `R73 _activeVoices exceeded 14 (got ${maxSfxActive})`);
   });
 
-  const mainSrc = readSource('src/main.js');
-  assert.ok(/chaseCam|timeLapse|timelapse/i.test(mainSrc),
-    'R72 RLE uTerrTex Time-Lapse and Probe-Eye Chase Cam hooks must be wired in src/main.js');
+  // R72: RLE uTerrTex Time-Lapse round-trip & ring snapshots
+  const eng = new NMBEngine(20261209, { m25: true });
+  startWindow1(eng, 'collection');
+  for (let i = 0; i < 10; i++) stepSafe(eng, 0.1);
+  eng.m25.swarm64k.cellFactionCounts[42] = 10;
+  const terr = buildTerrTexRG8(eng);
+  const packed = packTerrTex(terr);
+  assert.equal(packed.length, TL_CELLS, 'Packed timelapse frame must have TL_CELLS bytes');
+  const encoded = rleEncode(packed);
+  assert.ok(encoded.length < packed.length, 'RLE encoding must compress sparse territory map');
+  const decoded = rleDecode(encoded, TL_CELLS);
+  assert.deepEqual(decoded, packed, 'RLE decode(encode(packed)) must round-trip identically');
+
+  const ring = createHistoryRing({ everySec: 10 });
+  assert.equal(maybeSnapshot(ring, 0, terr), true, 'First timelapse snapshot at t=0 must record');
+  assert.equal(maybeSnapshot(ring, 5, terr), false, 'Snapshot before interval must be skipped');
+  assert.equal(maybeSnapshot(ring, 10, terr), true, 'Second timelapse snapshot at t=10 must record');
+  assert.equal(ring.frames.length, 2, 'Ring must hold 2 snapshots');
+  assert.ok(historyBytes(ring) > 0, 'History ring must report positive compressed byte size');
+  assert.equal(timelapseFrameAt(2, 0, 10), 0);
+  assert.equal(timelapseFrameAt(2, 10, 10), 1);
+
+  // R72: Probe-Eye Chase Cam engage, step, and release
+  const cam = createChaseCam();
+  const target = pickChaseTarget(eng);
+  assert.ok(target, 'pickChaseTarget must select an active probe target');
+  const resolved = resolveChaseTarget(eng, target);
+  assert.ok(resolved && Number.isFinite(resolved.x) && Number.isFinite(resolved.y),
+    'resolveChaseTarget must return finite world coordinates');
+  engageChaseCam(cam, target, resolved, { camLon: 0, camLat: 0, zoom: 0.2 });
+  assert.equal(cam.mode, CHASE_TRACK, 'engageChaseCam must enter tracking mode');
+  const stepped = stepChaseCam(cam, 0.05, resolved);
+  assert.ok(stepped && Number.isFinite(stepped.x) && Number.isFinite(stepped.y),
+    'stepChaseCam must return finite camera coordinates');
+  releaseChaseCam(cam);
+  assert.notEqual(cam.mode, CHASE_TRACK, 'releaseChaseCam must exit tracking mode');
 });
 
 register('T1-R74-R79', 1, 'R74-R79', () => {
-  const spaceDir = path.join(REPO_ROOT, 'src/sim/system');
-  const allSpaceSrc = fs.readdirSync(spaceDir)
-    .filter(f => f.endsWith('.js'))
-    .map(f => fs.readFileSync(path.join(spaceDir, f), 'utf8'))
-    .join('\n');
-  assert.ok(/jamLag/.test(allSpaceSrc), 'R77 Light-Lag Jammers (jamLag) must be wired in src/sim/system/');
-  assert.ok(/starLift|gasGiant|megastructure|feralReef|rogueVisitor/i.test(allSpaceSrc),
-    'R74-R79 Space M2.5 features must be wired in src/sim/system/');
+  const eng = new NMBEngine(20261209, { m25: true });
+  eng.unlockSpaceSystem();
+  if (eng.space.ring) eng.space.ring.closureBonusActive = true;
+
+  // R77: Light-Lag Jammers deploy & destroy
+  const jam = eng.deployLagrangeJammer({ x: 0.2, y: 0.0, radius: 0.5, jamLagSec: 30, faction: 1 });
+  assert.equal(jam.ok, true, 'R77 deployLagrangeJammer must succeed');
+  assert.equal(jam.jammer.jamLagSec, 30, 'R77 jammer must carry configured jamLagSec');
+  const jamDel = eng.destroyLagrangeJammer(jam.jammerId);
+  assert.equal(jamDel.ok, true, 'R77 destroyLagrangeJammer must succeed');
+
+  // R74: Route-Specific Megastructures
+  const mg1 = eng.activateMegastructure('shkadov_foundry');
+  assert.equal(mg1.ok, true, 'R74 shkadov_foundry activation must succeed');
+  assert.equal(eng.space.megastructure.type, 'shkadov_foundry');
+  const mg2 = eng.activateMegastructure('matrioshka_shells', -1, [1]);
+  assert.equal(mg2.ok, true, 'R74 matrioshka_shells activation must succeed');
+  assert.equal(eng.space.megastructure.transcendentUnlocked, true);
+
+  // R75: Magnetic Star-Lifting & Gas Giant Skimming
+  const sl = eng.setStarLiftFlux(0.5);
+  assert.equal(sl.ok, true, 'R75 setStarLiftFlux must succeed when unquenched');
+  assert.equal(eng.space.starLift.siphonFlux, 0.5);
+  assert.ok(eng.space.starLift.gasGiants.length >= 1, 'R75 unlockSpaceSystem must seed at least one gas giant');
+  const ggId = eng.space.starLift.gasGiants[0].bodyId;
+  const skim = eng.skimGasGiant(ggId, 100);
+  assert.equal(skim.ok, true, 'R75 skimGasGiant must skim finite exotic reservoir');
+  assert.ok(skim.skimmed > 0, 'R75 skimGasGiant must return positive skimmed amount');
+
+  // R78/R79: Feral Reef & Rogue Interstellar Visitor
+  const reefH = eng.harvestFeralReef();
+  assert.equal(reefH.ok, true, 'R78 harvestFeralReef must succeed on active reef');
+  assert.equal(eng.space.feralReef.provoked, true);
+  const reefS = eng.shatterFeralReef(200);
+  assert.equal(reefS.ok, true, 'R78 shatterFeralReef must succeed');
+  assert.equal(reefS.active, false, 'R78 shattering reef with lethal damage must deactivate it');
+
+  const rv = eng.spawnRogueVisitor();
+  assert.equal(rv.ok, true, 'R79 spawnRogueVisitor must launch hyperbolic visitor');
+  assert.equal(eng.space.rogueVisitor.state, 'transiting');
 });
 
 register('T1-R80-R81-R84-R86', 1, 'R80,R81,R84,R86', () => {
-  const rendererSrc = readSource('src/renderer.js');
-  const mainSrc = readSource('src/main.js');
-  assert.ok(/uLensMode/.test(rendererSrc) && /uLensTex/.test(rendererSrc),
-    'R81 4 Shader Diagnostic Lenses (uLensMode + uLensTex) must be wired in src/renderer.js');
-  const hasChronicleSvg = /(?:chronicleSvg|exportChronicle|buildChronicleSvg|renderChronicleSvg|missionChronicle|sparkline[\s\S]{0,300}<svg|<svg[\s\S]{0,300}polyline)/i.test(mainSrc);
-  assert.ok(/theaterMode|threatTicker/i.test(mainSrc) && /codex/i.test(mainSrc) && hasChronicleSvg,
-    'R80/R84/R86 Theater Mode, Threat Ticker, Mission Chronicle SVG sparkline exporter, and Field Codex must be wired in src/main.js');
+  const eng = new NMBEngine(20261209, { m25: true });
+  eng.m25.presence = sim.initM25PresenceState(65535);
+  sim.excavateQuarryCell(eng, eng.bivouacs[0].x, eng.bivouacs[0].y, 5);
+  eng.m25.swarm64k.cellTotalCounts[10] = 6;
+  eng.m25.swarm64k.contestedCells[0] = 10;
+  eng.m25.swarm64k.contestedCount = 1;
+
+  // R81: 4 Shader Diagnostic Lenses (0=off, 1=flow, 2=quarry/vents, 3=combat/contested)
+  const lens0 = buildLensTexRGBA8(eng, 0);
+  const lens1 = buildLensTexRGBA8(eng, 1);
+  const lens2 = buildLensTexRGBA8(eng, 2);
+  const lens3 = buildLensTexRGBA8(eng, 3);
+  assert.equal(lens0.length, 64 * 48 * 4, 'R81 uLensTex must be 64x48 RGBA8 (12288 bytes)');
+  assert.equal(lens0.reduce((s, v) => s + v, 0), 0, 'Lens mode 0 must stay empty');
+  assert.ok(lens1[10 * 4 + 2] > 0, 'Lens mode 1 must encode congestion in B channel');
+  assert.ok(lens2.some(v => v > 0), 'Lens mode 2 must encode quarry/trace diagnostics');
+  assert.equal(lens3[10 * 4 + 2], 255, 'Lens mode 3 must mark contested cells');
+
+  withMockRenderer(({ renderer, gl }) => {
+    assert.equal(renderer.cycleLensMode(), 1);
+    assert.equal(renderer.cycleLensMode(), 2);
+    assert.equal(renderer.cycleLensMode(), 3);
+    assert.equal(renderer.cycleLensMode(), 0);
+    renderer.setLensMode(1);
+    renderer.draw(eng, 0.016);
+    assert.equal(gl._uniforms.get('uLensMode'), 1, 'R81 uLensMode uniform must upload active lens');
+    assert.ok(gl._uniforms.get('uLensTex') !== undefined, 'R81 uLensTex sampler must be bound');
+  });
+
+  // R80: Theater Mode & Threat Ticker
+  const th = createTheater();
+  assert.equal(theaterView(th, false, false).pipHidden, false);
+  toggleTheater(th);
+  assert.equal(theaterView(th, false, false).pipHidden, true, 'R80 Theater Mode must hide PiP/HUD');
+  const threats = snapshotThreats(eng);
+  const chips = selectTickerChips(threats);
+  assert.ok(Array.isArray(chips), 'R80 selectTickerChips must return chip array');
+  if (chips.length > 0) {
+    const camTarget = tickerCameraTarget(chips[0]);
+    assert.ok(camTarget && Number.isFinite(camTarget.x) && Number.isFinite(camTarget.y));
+  }
+
+  // R84: Mission Chronicle SVG sparkline exporter
+  const ch = createChronicle(10);
+  maybeSampleChronicle(ch, 0, () => sampleChronicleFromEngine(eng));
+  maybeSampleChronicle(ch, 10, () => ({ t: 10, probes: 50, planetMass: 900, territory: 0.12 }));
+  addChronicleMilestone(ch, 10, 'FIRST QUARRY');
+  const svg = buildChronicleSvg(ch);
+  assert.ok(svg.startsWith('<svg') && svg.includes('<polyline') && !svg.includes('NaN'),
+    'R84 buildChronicleSvg must produce valid SVG with sparkline polylines');
+
+  // R86: Field Codex
+  assert.ok(CODEX_ENTRIES.length > 0, 'R86 Field Codex must define entries');
+  const tracker = createCodexTracker();
+  const enc = detectCodexEncounters(eng);
+  assert.ok(enc.includes('quarry'), 'R86 detectCodexEncounters must detect quarry encounter');
+  const upd = updateCodexTracker(tracker, enc, false);
+  assert.ok(upd.newIds.includes('quarry') && typeof upd.toast === 'string',
+    'R86 updateCodexTracker must unlock entry and produce toast when no modal is open');
+  const codexHtml = buildCodexHtml(tracker);
+  assert.ok(codexHtml.includes('data-codex="quarry"'), 'R86 buildCodexHtml must render unlocked entry');
 });
 
 register('T1-R82', 1, 'R82', () => {
@@ -821,11 +1162,30 @@ register('T1-R83', 1, 'R83', () => {
 });
 
 register('T1-R85', 1, 'R85', () => {
-  const rendererSrc = readSource('src/renderer.js');
-  const mainSrc = readSource('src/main.js');
-  const combined = rendererSrc + '\n' + mainSrc;
-  assert.ok(/deuteranopia|protanopia|tritanopia/i.test(combined),
-    'R85 Colorblind-safe palette transform modes (Deuteranopia/Protanopia/Tritanopia) must be wired');
+  const modes = ['deuteranopia', 'protanopia', 'tritanopia'];
+  assert.equal(normalizeColorblindMode(1), 'deuteranopia');
+  assert.equal(normalizeColorblindMode(2), 'protanopia');
+  assert.equal(normalizeColorblindMode(3), 'tritanopia');
+  assert.equal(normalizeColorblindMode('unknown'), 'normal');
+
+  const sample = [0.9, 0.25, 0.15];
+  const normalRgb = applyColorblindRGB(sample, 'normal');
+  assert.deepEqual(normalRgb, sample, 'Normal mode must preserve RGB unchanged');
+  for (const mode of modes) {
+    assert.equal(COLORBLIND_MATRICES[mode]?.length, 9, `R85 ${mode} must define 3x3 matrix`);
+    const out = applyColorblindRGB(sample, mode);
+    assert.ok(out.every(v => Number.isFinite(v) && v >= 0 && v <= 1), `R85 ${mode} output must stay in [0,1]`);
+    assert.notDeepEqual(out, sample, `R85 ${mode} must transform RGB palette`);
+  }
+
+  withMockRenderer(({ renderer }) => {
+    const base = Array.from(renderer.applyColorblindPalette('normal').hivePal);
+    for (const mode of modes) {
+      const res = renderer.applyColorblindPalette(mode);
+      assert.equal(res.mode, mode, `applyColorblindPalette must switch renderer mode to ${mode}`);
+      assert.notDeepEqual(Array.from(res.hivePal), base, `R85 ${mode} must transform renderer uHivePal buffer`);
+    }
+  });
 });
 
 register('T1-R87', 1, 'R87', () => {
@@ -898,11 +1258,37 @@ register('T1-R91', 1, 'R91', () => {
 });
 
 register('T1-R92', 1, 'R92', () => {
-  const mainSrc = readSource('src/main.js');
-  const v2Html = readSource('v2.html');
-  const combined = mainSrc + '\n' + v2Html;
-  assert.ok(/pipCanvas|miniGlobe|cornerPip|equatorialRail/i.test(combined),
-    'R92 Equatorial Mass-Driver Rail and Corner PiP hooks must be wired in src/main.js / v2.html');
+  const eng = new NMBEngine(20261209, { m25: true });
+  assert.equal(railBuilt(eng), false, 'R92 Equatorial Mass-Driver Rail must be false before construction');
+  eng.m2 = eng.m2 || {};
+  eng.m2.convergence = eng.m2.convergence || {};
+  eng.m2.convergence.massDriverRing = { built: true, destroyed: false, hp: 100 };
+  assert.equal(railBuilt(eng), true, 'R92 Equatorial Mass-Driver Rail must report built when intact');
+
+  const segs = railSegments();
+  assert.ok(Array.isArray(segs) && segs.length > 0, 'R92 railSegments must return equatorial segments');
+  for (const s of segs) {
+    assert.equal(s.length, 4);
+    assert.equal(s[1], 0, 'Equatorial rail y0 must lie on equator');
+    assert.equal(s[3], 0, 'Equatorial rail y1 must lie on equator');
+  }
+
+  // Corner PiP visibility & orthographic globe projection
+  const autoZoom = GAME.m25Ux.pip.autoBelowZoom;
+  assert.equal(pipVisible(autoZoom * 0.5, false, 'auto'), true, 'R92 PiP must show when zoomed in');
+  assert.equal(pipVisible(autoZoom * 2.0, false, 'auto'), false, 'R92 PiP must hide when zoomed out');
+  assert.equal(pipVisible(autoZoom * 0.5, true, 'auto'), false, 'E95 PiP must hide in Theater Mode');
+  assert.equal(pipVisible(autoZoom * 2.0, false, 'on'), true, 'PiP userPref=on must force visible');
+  assert.equal(pipVisible(autoZoom * 0.5, false, 'off'), false, 'PiP userPref=off must force hidden');
+
+  const pr = projectGlobe(0, 0, 0, 64, 64, 50);
+  assert.equal(pr.visible, true);
+  assert.ok(Math.abs(pr.x - 64) < 1e-6 && Math.abs(pr.y - 64) < 1e-6);
+
+  eng.m25.swarm64k.cellFactionCounts[24 * 64 + 32] = 12; // equator center cell
+  const packed = packTerrTex(buildTerrTexRG8(eng));
+  const dots = globeDots(packed, 0, 64, 64, 50, 1);
+  assert.ok(dots.length >= 1, 'R92 globeDots must project owned territory cells onto mini-globe');
 });
 
 // ============================================================================
@@ -1137,13 +1523,37 @@ register('T2-E43-E47-E49', 2, 'E43,E45,E46,E47,E49', () => {
   assert.equal(res.reason, 'dehydrated');
 
   // E43/E45/E46/E47: Space Avatar transfer lag, Corsair ring cut, Cradle Consumed guard, Siege-Monolith ring guard
-  const spaceDir = path.join(REPO_ROOT, 'src/sim/system');
-  const spaceSrc = fs.readdirSync(spaceDir)
-    .filter(f => f.endsWith('.js'))
-    .map(f => fs.readFileSync(path.join(spaceDir, f), 'utf8'))
-    .join('\n');
-  assert.ok(/cradle|siegeMonolith|avatarTransfer/i.test(spaceSrc),
-    'E43-E47 M2.5 Space guards (Cradle/Avatar/Siege-Monolith) not yet wired in src/sim/system/');
+  const eng = new NMBEngine(20261209, { m25: true });
+  eng.unlockSpaceSystem();
+
+  // E43: Avatar transfer keeps bodyId on origin until arrivalTick with light-speed delay
+  const otherBody = eng.space.bodies.find(b => b.id !== 0);
+  assert.ok(otherBody, 'E43 requires at least one non-home body in space.bodies');
+  const xfer = eng.avatarTransfer(otherBody.id);
+  assert.equal(xfer.ok, true, 'E43 avatarTransfer must succeed');
+  assert.equal(eng.space.avatar.bodyId, 0, 'E43 avatar.bodyId must stay on origin while in transit');
+  assert.equal(eng.space.avatar.phase, 1, 'E43 avatar.phase must be 1 (in transit)');
+  assert.ok(xfer.arrivalTick > xfer.departTick, 'E43 arrivalTick must exceed departTick');
+
+  // E45: Severing Dyson Ring arc reduces arcFrac and drops closure bonus
+  eng.space.ring.arcFrac = 0.90;
+  eng.space.ring.closureBonusActive = true;
+  eng.severDysonRingArc(0.05);
+  assert.ok(eng.space.ring.arcFrac < 0.90, 'E45 severDysonRingArc must reduce arcFrac');
+  assert.equal(eng.space.ring.closureBonusActive, false, 'E45 severDysonRingArc must drop closure bonus');
+
+  // E46: Cradle 'consumed' blocked while Space Avatar is stationed on Home World (bodyId === 0)
+  eng.space.ring.arcFrac = 0.60;
+  eng.space.avatar.bodyId = 0;
+  const cradleRes = eng.chooseCradleFate('consumed');
+  assert.equal(cradleRes.ok, false, 'E46 chooseCradleFate("consumed") must fail while Avatar is on Home');
+  assert.equal(cradleRes.reason, 'avatar_on_home');
+
+  // E47: Siege-Monolith (aspect 3) blocked when active ringArc > 0, falling back cleanly to Pharos (2)
+  const imp = eng.imprintOrbitalAspect(0, 3);
+  assert.equal(imp.ok, true, 'E47 imprintOrbitalAspect must return ok:true with clean fallback');
+  assert.equal(imp.blockedSiegeMonolith, true, 'E47 Siege-Monolith must be flagged blocked when ringArc > 0');
+  assert.equal(imp.orbitalAspect, 2, 'E47 blocked Siege-Monolith must fall back to Pharos (2)');
 });
 
 register('T2-E50-E53', 2, 'E50,E51,E52,E53', () => {
@@ -1209,11 +1619,27 @@ register('T2-E56-E58', 2, 'E56,E57,E58', () => {
   const distArr = eng.m25.flow.slots[slot].dists;
   assert.equal(distArr[0], sim.M25_UNREACHABLE, 'E57: unreachable cell must be 0xFFFF');
 
-  // E58: uTerrTex masked by Fog R channel in src/renderer.js
-  const rendererSrc = readSource('src/renderer.js');
-  const hasTerrFogMask = /uTerrTex/.test(rendererSrc)
-    && (/uFogTex[\s\S]{0,600}uTerrTex|uTerrTex[\s\S]{0,600}(?:fog\.r|uFogTex)|terr[\s\S]{0,200}fog\.r/i.test(rendererSrc));
-  assert.ok(hasTerrFogMask, 'E58: uTerrTex dominance overlay must be masked by Fog R channel in src/renderer.js');
+  // E58: Unexplored fog R channel masks territory/conversion overlays and renderer binds both uFogTex & uTerrTex
+  eng.m25.presence = sim.initM25PresenceState(65535);
+  eng.m25.swarm64k.cellFactionCounts[0] = 12;
+  eng.m25.swarm64k.cellTotalCounts[0] = 12;
+  eng.fog.fill(0);
+  const fogHidden = buildFogTexRGBA8(eng);
+  assert.equal(fogHidden[0], 0, 'E58: unexplored cell fog R channel must be 0');
+  assert.equal(fogHidden[2], 0, 'E58: unexplored cell conversion B channel must be masked to 0');
+  const terrRaw = buildTerrTexRG8(eng);
+  assert.equal(terrRaw[0], 0, 'E58: uTerrTex tracks raw faction ownership independently');
+  eng.fog[0] = 1;
+  const fogRevealed = buildFogTexRGBA8(eng);
+  assert.equal(fogRevealed[0], 255, 'E58: explored cell fog R channel must be 255');
+  assert.ok(fogRevealed[2] > 0, 'E58: explored cell reveals conversion B channel');
+  withMockRenderer(({ renderer, gl }) => {
+    renderer.draw(eng, 0.016);
+    const fogUnit = gl._uniforms.get('uFogTex');
+    const terrUnit = gl._uniforms.get('uTerrTex');
+    assert.ok(typeof fogUnit === 'number' && typeof terrUnit === 'number' && fogUnit !== terrUnit,
+      'E58: renderer must bind uFogTex and uTerrTex to distinct texture units');
+  });
 });
 
 register('T2-E59-CAP', 2, 'E59,E1', () => {
@@ -1313,10 +1739,18 @@ register('T2-E71-E84', 2, 'E71,E80,E82,E84', () => {
     }
   }
 
-  // E84: Short chronicle SVG sparkline exporter check in main.js
-  const mainSrc = readSource('src/main.js');
-  const hasChronicleSvg = /(?:chronicleSvg|exportChronicle|buildChronicleSvg|renderChronicleSvg|missionChronicle|sparkline[\s\S]{0,300}<svg|<svg[\s\S]{0,300}polyline)/i.test(mainSrc);
-  assert.ok(hasChronicleSvg, 'E84: Mission Chronicle SVG sparkline exporter must exist in src/main.js');
+  // E84: Short chronicle (0-sample and 1-sample) SVG sparkline exporter renders finite baseline without NaN
+  const chEmpty = createChronicle(10);
+  const svgEmpty = buildChronicleSvg(chEmpty);
+  assert.ok(svgEmpty.startsWith('<svg') && svgEmpty.includes('<polyline') && !svgEmpty.includes('NaN'),
+    'E84: 0-sample chronicle SVG must render flat baseline without NaN');
+  maybeSampleChronicle(chEmpty, 0, () => sampleChronicleFromEngine(eng));
+  const svgSingle = buildChronicleSvg(chEmpty);
+  assert.ok(svgSingle.startsWith('<svg') && svgSingle.includes('<polyline') && !svgSingle.includes('NaN'),
+    'E84: 1-sample short chronicle SVG must render valid sparklines without NaN');
+  const card = buildChronicleCard(chEmpty, eng);
+  assert.equal(card.kind, 'nmb-mission-chronicle');
+  assert.equal(card.samples.length, 1);
 });
 
 register('T2-E87-E94', 2, 'E87,E90,E91,E92,E93,E94', () => {

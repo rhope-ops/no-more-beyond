@@ -1048,6 +1048,7 @@ export const spacePatrolMethods = {
    * R79: Persistent Space Rival Archetypes (1 Hz AI accumulator, < 0.02 ms/step, 0 cheats).
    */
   _tickSpaceRivalArchetypes(dt) {
+    if (!this.m25 || !this.m25.enabled) return;
     const sp = this.space;
     if (!sp || !sp.spaceRivals || !sp.bodies) return;
     const sr = sp.spaceRivals;

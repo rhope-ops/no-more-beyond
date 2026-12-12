@@ -115,6 +115,7 @@ export const combatMethods = {
     const pxI = px[i], pyI = py[i];
     const geoGrid = this._geoGrid, geoChoke = this._geoChoke;
     const useM25DefClamp = Boolean(this.m25 && this.m25.enabled && this.m25.presence);
+    const isZen = Boolean(this.m25 && this.m25.enabled && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('ZEN'));
 
     for (let oy = -1; oy <= 1; oy++) {
       const ny = cgy + oy;
@@ -131,9 +132,11 @@ export const combatMethods = {
           if (j !== i && this.alive[j] && this.faction[j] !== fac) {
             const fJ0 = this.faction[j];
             if (fac === 0 && fJ0 > 0 && fJ0 < 255) {
+              if (isZen) { j = gridNext[j]; continue; }
               const rvJ = this.rivals[fJ0 - 1];
               if (rvJ && (rvJ.disposition === 'vassal' || rvJ.disposition === 'merged')) { j = gridNext[j]; continue; }
             } else if (fJ0 === 0 && fac > 0 && fac < 255) {
+              if (isZen) { j = gridNext[j]; continue; }
               if (rv && (rv.disposition === 'vassal' || rv.disposition === 'merged')) { j = gridNext[j]; continue; }
             }
             cellChecks++;
@@ -309,6 +312,12 @@ export const combatMethods = {
                 }
               }
 
+              if (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaExposedTicks) {
+                const expT = this.m25.engines.myceliaExposedTicks;
+                if (fJ < 16 && expT[fJ] > 0) myDmg *= 1.25;
+                if (fac < 16 && expT[fac] > 0) foeDmg *= 1.25;
+              }
+
               this.hp[j] -= myDmg;
               this.hp[i] -= foeDmg;
               if (this.hp[j] <= 0) this.killProbe(j);
@@ -349,9 +358,11 @@ export const combatMethods = {
     loser.hp = 0;
     loser.assimilatedBy = winner.id;
     const maxRvP = GAME.convergence?.rivalMaxProbes ?? 360000;
-    winner.probes = Math.min(maxRvP, Math.round(winner.probes + Math.round(loser.probes * 0.6)));
-    winner.mass = (winner.mass || 0) + (loser.mass || 0) * 0.5;
-    winner.power = Math.min(8.0, winner.power * 1.25);
+    if (!loser.isRogueSchism) {
+      winner.probes = Math.min(maxRvP, Math.round(winner.probes + Math.round(loser.probes * 0.6)));
+      winner.mass = (winner.mass || 0) + (loser.mass || 0) * 0.5;
+      winner.power = Math.min(8.0, winner.power * 1.25);
+    }
     winner.personality = 'hegemon';
     const aLoad = GAME.antiSnowball?.exhaustion?.assimilateLoad ?? 0.12;
     winner.exhaustion = Math.min(1.0, (winner.exhaustion || 0) + aLoad);
@@ -412,6 +423,10 @@ export const combatMethods = {
     const siegePow = this._internal.siegePow;
     const soldierMult = this.mods.soldierCombatMult || 1.0;
     const w25 = Boolean(this.m25 && this.m25.enabled && this.m25.world); // S5 truce / apex hooks (M2.5 only)
+    const m25Muts = (this.m25 && this.m25.enabled && Array.isArray(this.m25.mutators)) ? this.m25.mutators : null;
+    const isZen = Boolean(m25Muts && m25Muts.includes('ZEN'));
+    const isSandbox = Boolean(m25Muts && m25Muts.includes('SANDBOX'));
+    const expTicks = (this.m25 && this.m25.enabled && this.m25.engines) ? this.m25.engines.myceliaExposedTicks : null;
 
     for (let a = 0; a < numRivals; a++) {
       const rA = this.rivals[a];
@@ -494,7 +509,9 @@ export const combatMethods = {
 
       // Coordinated Rival Raiding Columns (geodesic distances; W2+ aggressive rivals can raid player border/Core!)
       const rAIsFriendly = rA.disposition === 'vassal' || rA.disposition === 'merged';
-      if (rAIsFriendly) {
+      if (isZen) {
+        rA.raidTarget = null;
+      } else if (rAIsFriendly) {
         if (rA.raidTarget && rA.raidTarget.rivalId === 0) rA.raidTarget = null;
       } else if (this.convergenceState === 'sabotage' && rA.disposition === 'saboteur' && !this.m2?.convergence?.sabotagePaused) {
         const sTgt = this._getSabotageTarget(this.convergenceRoute, rA.x, rA.y);
@@ -633,6 +650,7 @@ export const combatMethods = {
             rawDmg = Math.min(rawDmg, allow);
             rA.coreHpLossThisWindow = (rA.coreHpLossThisWindow || 0) + rawDmg;
           }
+          if (expTicks && rA.id < 16 && expTicks[rA.id] > 0) rawDmg *= 1.25;
           rA.hp -= rawDmg;
           if (this.conflicts && this.conflicts.length < 16 && this.rng.combat() < 0.14) {
             const mx = rA.x, my = rA.y;
@@ -684,9 +702,26 @@ export const combatMethods = {
             rawDmg = Math.min(rawDmg, allow);
             rA.coreHpLossThisWindow = (rA.coreHpLossThisWindow || 0) + rawDmg;
           }
+          if (expTicks && rA.id < 16 && expTicks[rA.id] > 0) rawDmg *= 1.25;
           rA.hp -= rawDmg;
           if (rA.hp <= rA.maxHp * 0.22) {
-            if (this.interactiveCollapse) {
+            if (rA.isRogueSchism) {
+              // P9: Reconquest of a Rogue Schism grants 0 bounty, 0 schema, 0 imprint
+              rA.alive = false;
+              rA.hp = 0;
+              rA.assimilatedBy = 0;
+              rA.dismantled = false;
+              for (let p = 0; p < this._highWaterSlot; p++) {
+                if (this.alive[p] && this.faction[p] === rA.id) this.killProbe(p);
+              }
+              for (let n = 0; n < this.nodes.length; n++) {
+                if (this.nodes[n].owner === rA.id) this.nodes[n].owner = 0;
+              }
+              this.bivouacs.push({ x: rA.x, y: rA.y, hp: 100, kind: 'relay' });
+              this.logEvent(`${rA.name} reconquered — Rogue Schism reintegrated (0 bounty/schema/imprint)`, rA.x, rA.y);
+              continue;
+            }
+            if (this.interactiveCollapse && !isSandbox) {
               rA.hp = Math.max(1, rA.hp);
               this.collapsePrompt = {
                 rivalId: rA.id,
@@ -783,7 +818,7 @@ export const combatMethods = {
         }
       }
       let pBesieged = false;
-      if (enemyTotal >= 3) {
+      if (!isZen && enemyTotal >= 3) {
         const homeDefMult = GAME.antiSnowball?.homeFieldDefenseMult ?? 1.5;
         const coreGarrison = Math.min(20, this.getLogicalPlayerProbes() * 0.008) * Math.max(1, pEconM || 1);
         const playerDef = Math.max(12, (defPower + coreGarrison) * homeDefMult * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0)));
@@ -797,11 +832,13 @@ export const combatMethods = {
             rawDmg = Math.min(rawDmg, allow);
             this.m2.coreHpLossThisWindow = (this.m2.coreHpLossThisWindow || 0) + rawDmg;
           }
-          this.coreHp = Math.max(0, this.coreHp - rawDmg);
+          if (expTicks && expTicks[0] > 0) rawDmg *= 1.25;
+          const minCoreHp = isSandbox ? 1 : 0;
+          this.coreHp = Math.max(minCoreHp, this.coreHp - rawDmg);
           core.hp = this.coreHp;
           this._pushLimbAlert(core.x, core.y, '#d96b6b', 'Core under siege', 'skirmish', 6.5);
         }
-      } else if (enemyTotal === 0 && this.coreHp > 0 && this.coreHp < 100) {
+      } else if ((isZen || enemyTotal === 0) && this.coreHp > 0 && this.coreHp < 100) {
         this.coreHp = Math.min(100, this.coreHp + 0.35 * dt);
         core.hp = this.coreHp;
       }
@@ -944,6 +981,7 @@ export const combatMethods = {
     };
 
     this.m2.rivalCounterRaiders.fill(0);
+    if (this.m25 && this.m25.enabled && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('ZEN')) return;
     for (let h = 0; h <= numRivals; h++) {
       const coreH = getCorePos(h);
       if (!coreH) continue;

@@ -5,8 +5,21 @@ import { M25_FLOW_CELLS, isM25On, initM25State, initM25MassLedgers, buildM25Pass
 import { createSwarm64kPool, spawnSwarm64kProbe, getSwarm64kExtraCount, computeSunVector } from './swarm64k.js';
 import { initM25PresenceState, rebuildDoctrineDistanceField, emitDoctrineWave } from './m25_presence.js';
 import { initM25CoopState } from './m25_coop_avatar.js';
-import { initM25EnginesState, seedAbyssalThermalVents } from './m25_engines.js';
+import { initM25EnginesState, seedAbyssalThermalVents, parseMutatorSeed, resolveConfigMutators } from './m25_engines.js';
 import { initM25ChainsState, onSwarmProbeSwapped } from './m25_chains.js';
+
+function _speciesToLineageIdx(sp) {
+  if (!sp || !sp.id) return 0;
+  for (let i = 0; i < GAME.species.length; i++) {
+    if (GAME.species[i].id === sp.id) return i;
+  }
+  if (Array.isArray(GAME.m25Species)) {
+    for (let i = 0; i < GAME.m25Species.length; i++) {
+      if (GAME.m25Species[i].id === sp.id) return GAME.species.length + i;
+    }
+  }
+  return 0;
+}
 
 export const SIM_DIR_MAP = Object.create(null);
 for (let _sdi = 0; _sdi < GAME.directives.length; _sdi++) {
@@ -63,13 +76,18 @@ export const CARGO_ENERGY = 5;
 export const CARGO_SALVAGE = 6;
 
 export function initEngineState(seed = 20261209, config = {}) {
-    this.seed = seed >>> 0;
-    this.rng = createRngStreams(this.seed);
-    this.rand = this.rng.world;
     this.config = {
       ...GAME.presets.standard,
       ...config
     };
+    let effSeed = seed >>> 0;
+    if (isM25On(this.config) && typeof this.config.mutatorSeed === 'string' && this.config.mutatorSeed.length > 0) {
+      const parsed = parseMutatorSeed(this.config.mutatorSeed);
+      if (parsed.valid) effSeed = parsed.seed >>> 0;
+    }
+    this.seed = effSeed;
+    this.rng = createRngStreams(this.seed);
+    this.rand = this.rng.world;
 
     // Pooled SoA arrays (zero per-frame GC)
     const N = GAME.maxRenderedProbes;
@@ -701,11 +719,20 @@ export const stateMethods = {
 
     // Player Race (Myrmidon by default; Random or any of the 5 Races, plus R54 M2.5 lineages when enabled)
     const wantSp = this.config.playerSpecies || 'myrmidon';
+    const m25SpOn = isM25On(this.config) && Array.isArray(GAME.m25Species) && GAME.m25Species.length > 0;
     let pickedSp = wantSp !== 'random' ? GAME.species.find(s => s.id === wantSp) : null;
-    if (!pickedSp && wantSp !== 'random' && isM25On(this.config) && Array.isArray(GAME.m25Species)) {
+    if (!pickedSp && wantSp !== 'random' && m25SpOn) {
       pickedSp = GAME.m25Species.find(s => s.id === wantSp) || null;
     }
-    this.playerSpecies = pickedSp || GAME.species[Math.floor(this.rng.world() * GAME.species.length)];
+    if (pickedSp) {
+      this.playerSpecies = pickedSp;
+    } else if (m25SpOn) {
+      const totalSp = GAME.species.length + GAME.m25Species.length;
+      const spIdx = Math.floor(this.rng.world() * totalSp);
+      this.playerSpecies = spIdx < GAME.species.length ? GAME.species[spIdx] : GAME.m25Species[spIdx - GAME.species.length];
+    } else {
+      this.playerSpecies = GAME.species[Math.floor(this.rng.world() * GAME.species.length)];
+    }
     this.playerPersonality = 'Curious';
     this.playerDrives.hunger = 45;
     this.playerDrives.caution = 25;
@@ -1063,6 +1090,15 @@ export const stateMethods = {
     sw._wMaxY = -9;
     sw.rng = createRng((((this.seed >>> 0) ^ 0x51A2C3D4) >>> 0));
 
+    // R82: initialize m25 & resolve mutators BEFORE worldgen so ARCH / PANTHEON / TIDAL / SANDBOX apply during generation
+    this.m25 = initM25State(this.seed, this.config);
+    if (this.m25.enabled) {
+      this.m25.mutators = resolveConfigMutators(this.config);
+      if (this.m25.mutators.includes('SANDBOX')) {
+        this.interactiveCollapse = false;
+      }
+    }
+
     this._generateWorld();
     if (this.bivouacs && this.bivouacs[0]) {
       this.m2.convergence.massDriverRing.x = this.bivouacs[0].x;
@@ -1073,7 +1109,6 @@ export const stateMethods = {
     this.spawnProbe(this.bivouacs[0].x + 0.003, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
     this._seedInitialTrialBlueprint();
     if (typeof this._rebuildArteryGraph === 'function') this._rebuildArteryGraph();
-    this.m25 = initM25State(this.seed, this.config);
     if (this.m25.enabled) {
       this._initM25Subsystems();
     }
@@ -1087,6 +1122,14 @@ export const stateMethods = {
       : (GAME.m25Config.maxProbes || 262144);
     m.swarm64k = createSwarm64kPool(cap);
     m.swarm64k.activeHives = 1 + (this.rivals ? this.rivals.length : 0);
+    // R70/R54: populate lineageOfFaction[0..15] from player + rivals across the 7 lineages (0..4 base, 5 mycelia, 6 myxococcus)
+    m.swarm64k.lineageOfFaction[0] = _speciesToLineageIdx(this.playerSpecies);
+    if (this.rivals) {
+      for (let r = 0; r < this.rivals.length && r < 15; r++) {
+        const rv = this.rivals[r];
+        m.swarm64k.lineageOfFaction[r + 1] = rv ? _speciesToLineageIdx(rv.species || rv.archetype) : 0;
+      }
+    }
     m.presence = initM25PresenceState(cap);
     m.coop = initM25CoopState(16);
     m.engines = initM25EnginesState(16);
