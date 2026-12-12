@@ -17,7 +17,7 @@
   ".claude/skills/rule-change/SKILL.md": "b7caa60571e89a1b5314dac0dc00fc79e93af705f9e528b7a3efeee66772f394",
   ".claude/skills/verify/SKILL.md": "9c4bc200ebaf7e9670e085505f2c08edf388c7311fd5b80d5d1727ea6c357b99",
   ".claude/skills/verify/measure.mjs": "7558802e88715bd8624ff2252280ef6c088b70d995422be88d3d8829935eb102",
-  ".github/workflows/check.yml": "f0e010db60f669c84fcf2be00192fe33573bd47b848ee80e5bd7d7c0f11164e7",
+  ".github/workflows/check.yml": "2216314db0958795667cd998feed280245a91dc0934348c919cf66f19d199b0b",
   ".pylintrc": "4bee6da564b476989e6b2234be187032c81c0d8b9c664558d6ffc67599c3fe98",
   "AGENTS.md (kit sections)": "cd2fb5ffbf54762c220401fb8f28d5d65a849a6be72cfcaf584d18d045a2e57e",
   "docs/brand/fulcrum.css": "58953ec99a252954ddecfe4ef232e844582cd59f39e8d75b8be0fb6d85d5cc7e",
@@ -79,6 +79,8 @@
   "scripts/worker_guard_scan_samples.json": "445b4875e07e78157e9cf4e4fa17937f0b4c609f934f97c43730b08f024ff455"
  },
  "kit": "archimedes_lever",
- "overrides": [],
+ "overrides": [
+  ".github/workflows/check.yml"
+ ],
  "version": "13.1.1"
 }
