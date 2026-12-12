@@ -8,7 +8,7 @@
 // Zero circular imports; zero hot-loop GC allocations.
 
 import { GAME } from '../catalog.js';
-import { M25_VERSION, M25_FLOW_W, M25_FLOW_H, TEL, m25TelemetryRoll } from './m25.js';
+import { M25_VERSION, M25_FLOW_W, M25_FLOW_H, TEL, m25TelemetryRoll, requestM25FlowGoal } from './m25.js';
 import { packPlasmid, unpackPlasmid, tryTransferPlasmid, stepQuorumLockdownNode, clearPlasmidsOnRecession } from './m25_presence.js';
 import { attemptPhageInjection } from './m25_coop_avatar.js';
 
@@ -316,6 +316,26 @@ export function parseMutatorSeed(str) {
     if (!muts.includes(parts[i])) muts.push(parts[i]);
   }
   return { seed: seedNum >>> 0, mutators: muts, valid: true, warning: null };
+}
+
+export function resolveConfigMutators(config) {
+  const out = [];
+  if (!config || typeof config !== 'object') return out;
+  if (typeof config.mutatorSeed === 'string' && config.mutatorSeed.length > 0) {
+    const parsed = parseMutatorSeed(config.mutatorSeed);
+    if (parsed.valid && Array.isArray(parsed.mutators)) {
+      for (let i = 0; i < parsed.mutators.length; i++) {
+        if (!out.includes(parsed.mutators[i])) out.push(parsed.mutators[i]);
+      }
+    }
+  }
+  if (Array.isArray(config.mutators)) {
+    for (let i = 0; i < config.mutators.length; i++) {
+      const tok = String(config.mutators[i] || '').toUpperCase();
+      if (VALID_MUTATORS.has(tok) && !out.includes(tok)) out.push(tok);
+    }
+  }
+  return out;
 }
 
 // --- R87: Deterministic .nmb-replay.json Input-Log Recorder & Validator (E87/E88) ---
@@ -960,4 +980,175 @@ export function m25TryMyceliaMigration(engine) {
   }
   engine.logEvent('MYCELIA CORE MIGRATED · NEW CORE AT RELAY ' + res.newCoreId);
   return true;
+}
+
+// R91: 10 Hz Rogue Schism telegraph, splinter promotion (E94/P9), and 8-tick probe re-tag slice.
+export function m25StepRogueSchism(engine) {
+  const m = engine.m25;
+  const eng = m && m.engines;
+  const pr = m && m.presence;
+  if (!eng || !pr) return;
+
+  const activeHives = m.swarm64k ? m.swarm64k.activeHives : (1 + (engine.rivals ? engine.rivals.filter(r => r && r.alive).length : 0));
+  const bvs = engine.bivouacs;
+  const hasAnchor = Boolean(bvs && bvs.length > 1);
+  const curFid = typeof engine.getFidelityFor === 'function' ? engine.getFidelityFor(1, 0, false) : 1.0;
+  const res = stepRogueSchismCheck(eng, 0, pr.lastLambda, curFid, hasAnchor, activeHives);
+
+  if (res.status === 'telegraph' && res.timer === 1) {
+    engine.logEvent('ROGUE SCHISM TELEGRAPH · LOW FIDELITY & OVEREXTENDED LAMBDA');
+  } else if (res.status === 'schism_spawned' && bvs && bvs.length > 1) {
+    // Pick the owned non-Core bivouac farthest from the Core to promote into a Rogue Splinter
+    const c0 = bvs[0];
+    let bestB = 1;
+    let bestD2 = -1;
+    for (let b = 1; b < bvs.length; b++) {
+      const dx = bvs[b].x - c0.x;
+      const dy = bvs[b].y - c0.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > bestD2) { bestD2 = d2; bestB = b; }
+    }
+    const anchor = bvs[bestB];
+    bvs.splice(bestB, 1);
+
+    // Allocate rival slot in 1..15 (reuse dead slot if rivals.length >= 15 so id stays <= 15)
+    let slotIdx = -1;
+    if (engine.rivals.length < 15) {
+      slotIdx = engine.rivals.length;
+    } else {
+      for (let r = 0; r < 15; r++) {
+        if (!engine.rivals[r] || !engine.rivals[r].alive) { slotIdx = r; break; }
+      }
+    }
+    if (slotIdx >= 0) {
+      const newId = slotIdx + 1;
+      const sp = engine.playerSpecies || GAME.species[0];
+      const splinter = {
+        id: newId,
+        name: `${sp.name}-SCHISM-${newId}`,
+        species: sp,
+        archetype: sp,
+        personality: 'erratic',
+        directive: 'aggression',
+        x: anchor.x,
+        y: anchor.y,
+        hp: 160,
+        maxHp: 160,
+        probes: 8,
+        logicalMultiplier: 1.0,
+        senescenceAccum: 0,
+        power: 1.0 * (engine.config?.rivalAggression || 1.0) * (sp.combatBias || 1.0),
+        mass: 18,
+        repAccum: 0,
+        buildStructCd: 6,
+        alive: true,
+        dismantled: false,
+        assimilatedBy: -1,
+        isRogueSchism: true,
+        bountyOnReconquest: 0,
+        schemaOnReconquest: 0,
+        imprintOnReconquest: 0,
+        relays: [],
+        caches: [],
+        mods: {
+          harvestFlat: 0, combatMult: 1.0, speedBonus: 0, repMult: 1.0,
+          haulCapFlat: 0, haulMult: 1.0, lifespanMult: 1.0, chokeBonus: 0
+        },
+        _repSpeed: 1.0,
+        _speedMult: 1.0,
+        _haulCapMult: 1.0,
+        _dirHarvestMult: 1.0,
+        _canBuild: false,
+        raidTarget: null,
+        raidTimer: 12,
+        drives: { hunger: 55, caution: 30, plasticity: 75, voracity: 55, paranoia: 30 },
+        chronicle: [{ w: engine.windowNum, t: Math.round(engine.totalTime || 0), delta: 'Schism', reason: 'Splintered via Rogue Schism (P9)' }],
+        lastSeen: null,
+        res: { common: 18, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 },
+        energy: 43,
+        energyCap: 60,
+        energyIn: 1.6,
+        energyOut: 1.0,
+        supplyFactor: 1.0,
+        exhaustion: 0,
+        windowExhaustion: 0,
+        aggressionStreak: 0,
+        peakProbesThisWindow: 8,
+        overshootIntegral: 0,
+        windowElapsed: 0,
+        coreBesieged: false,
+        transmutedThisWindow: 0,
+        coreHpLossThisWindow: 0,
+        level: 1,
+        lastExhaustPulse: null
+      };
+      if (slotIdx === engine.rivals.length) engine.rivals.push(splinter);
+      else engine.rivals[slotIdx] = splinter;
+      eng.schismTargetFac[0] = newId & 15;
+      if (m.swarm64k) {
+        m.swarm64k.activeHives = Math.min(16, m.swarm64k.activeHives + 1);
+        m.swarm64k.lineageOfFaction[newId] = m.swarm64k.lineageOfFaction[0];
+      }
+      requestM25FlowGoal(engine, `core:${newId}`, splinter.x, splinter.y, false, newId);
+      engine.logEvent(`ROGUE SCHISM SPAWNED · ${splinter.name} SPLINTERED`, splinter.x, splinter.y);
+    } else {
+      eng.schismRetagSlice[0] = -1;
+      eng.schismTargetFac[0] = -1;
+    }
+  }
+
+  // Execute the 8-tick probe re-tag slice (P9)
+  const slice = eng.schismRetagSlice[0];
+  if (slice >= 0 && slice < 8) {
+    const tFac = eng.schismTargetFac[0];
+    const rv = (tFac > 0 && tFac <= engine.rivals.length) ? engine.rivals[tFac - 1] : null;
+    if (rv && rv.alive) {
+      const rx = rv.x;
+      const ry = rv.y;
+      const r2 = 0.18 * 0.18;
+      // Physical pool slice (leave at least 1 player probe alive)
+      const hw = Math.min(engine.maxProbes, engine._highWaterSlot | 0);
+      for (let i = slice; i < hw; i += 8) {
+        if (!engine.alive[i] || engine.faction[i] !== 0) continue;
+        if (engine.playerProbeCount <= 1) break;
+        const dx = engine.px[i] - rx;
+        const dy = engine.py[i] - ry;
+        if (dx * dx + dy * dy <= r2) {
+          engine.faction[i] = tFac;
+          if (engine._factionCounts[0] > 0) engine._factionCounts[0]--;
+          if (tFac < 32) engine._factionCounts[tFac]++;
+          if (engine.playerProbeCount > 0) engine.playerProbeCount--;
+          if (typeof engine._removeLivePlayer === 'function') engine._removeLivePlayer(i);
+          engine.targetNode[i] = -1;
+          rv.probes++;
+        }
+      }
+      // Swarm64k pool slice
+      const pool = m.swarm64k;
+      if (pool && pool.activeCount > 0) {
+        const vboF = pool.vboFloat;
+        const vboP = pool.vboPacked;
+        const active = pool.activeCount;
+        for (let i = slice; i < active; i += 8) {
+          const w = vboP[i];
+          if (((w >>> 6) & 15) !== 0) continue;
+          const off = i << 2;
+          const dx = vboF[off] - rx;
+          const dy = vboF[off + 1] - ry;
+          if (dx * dx + dy * dy <= r2) {
+            vboP[i] = ((w & 0xFFFFFC3F) | ((tFac & 15) << 6)) >>> 0;
+            if (pool.factionCounts[0] > 0) pool.factionCounts[0]--;
+            pool.factionCounts[tFac]++;
+            pool.goalSlot[i] = tFac & 63;
+          }
+        }
+      }
+    }
+    if (slice + 1 >= 8) {
+      eng.schismRetagSlice[0] = -1;
+      eng.schismTargetFac[0] = -1;
+    } else {
+      eng.schismRetagSlice[0] = slice + 1;
+    }
+  }
 }

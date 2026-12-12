@@ -1271,13 +1271,17 @@ export const economyMethods = {
         }
       } else if (this.cargoType[i] === CARGO_ENERGY) {
         const eMult = dir.id === 'consolidation' ? 1.30 : 1.0;
-        const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult;
+        const m25FragE = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag) ? this.m25.engines.myceliaFrag[0] : 0;
+        const fragMulE = m25FragE > 0 ? Math.max(0.1, 1 - m25FragE) : 1.0;
+        const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult * fragMulE;
         this.energy = Math.min(this.energyCap, this.energy + eGain);
         this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult;
       } else {
         const tierIdx = Math.min(4, this.cargoType[i]);
         const resId = GAME.resources[tierIdx].id;
-        const gain = this.cargo[i] * this.mods.haulMult * arteryHaulMul * (sp.harvestMult || 1.0) * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0);
+        const m25Frag = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag) ? this.m25.engines.myceliaFrag[0] : 0;
+        const fragMul = m25Frag > 0 ? Math.max(0.1, 1 - m25Frag) : 1.0;
+        const gain = this.cargo[i] * this.mods.haulMult * arteryHaulMul * (sp.harvestMult || 1.0) * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0) * fragMul;
         this.resources[resId] += gain;
         this.discoveredResources[resId] = true;
         this.windowTelemetry.harvested += gain;
@@ -1297,14 +1301,50 @@ export const economyMethods = {
           }
         }
         if (dir.id === 'collection') {
-          this.resources.common += gain * 0.15;
-          if (tierIdx >= 1) this.resources.uncommon += gain * 0.10;
+          if (this.m25 && this.m25.enabled && this.m25.traceMu) {
+            // R44 Option A: debit Collection trace bonus (integer milli-units) from probe's 16x12 traceMu block (0 minted)
+            const traceMu = this.m25.traceMu;
+            let nx = (this.px[i] + 1.0) * 0.5;
+            nx = nx - Math.floor(nx);
+            const bx = Math.max(0, Math.min(15, (nx * 16) | 0));
+            const by = Math.max(0, Math.min(11, (((this.py[i] + 0.85) / 1.70) * 12) | 0));
+            const baseOff = (by * 16 + bx) * 3;
+            let wantMu = Math.floor(gain * 0.15 * 1000);
+            if (wantMu > 0) {
+              const prefT = tierIdx >= 4 ? 2 : (tierIdx >= 3 ? 1 : 0);
+              for (let k = 0; k < 3 && wantMu > 0; k++) {
+                const tIdx = (prefT + k) % 3;
+                const off = baseOff + tIdx;
+                const avail = traceMu[off];
+                if (avail <= 0) continue;
+                const takeMu = avail < wantMu ? avail : wantMu;
+                traceMu[off] = avail - takeMu;
+                wantMu -= takeMu;
+                const addAmt = takeMu / 1000;
+                if (tIdx === 0) {
+                  this.resources.rare += addAmt;
+                  this.discoveredResources.rare = true;
+                } else if (tIdx === 1) {
+                  this.resources.exotic += addAmt;
+                  this.discoveredResources.exotic = true;
+                } else {
+                  this.resources.nevenite += addAmt;
+                  this.discoveredResources.nevenite = true;
+                }
+              }
+            }
+          } else {
+            this.resources.common += gain * 0.15;
+            if (tierIdx >= 1) this.resources.uncommon += gain * 0.10;
+          }
         }
         if (tierIdx === 1 && this.energyCap < 180) this.energyCap = Math.min(180, this.energyCap + gain * 0.35);
         this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0);
       }
     } else if (fac > 0 && fac < 255 && rv && rv.alive) {
-      const rvGain = this.cargo[i] * (rv.mods?.haulMult || 1.0) * (rvSp?.harvestMult || 1.0) * (rvDir?.id === 'collection' ? 1.15 : 1.0);
+      const rvFrag = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag && fac < 16) ? this.m25.engines.myceliaFrag[fac] : 0;
+      const rvFragMul = rvFrag > 0 ? Math.max(0.1, 1 - rvFrag) : 1.0;
+      const rvGain = this.cargo[i] * (rv.mods?.haulMult || 1.0) * (rvSp?.harvestMult || 1.0) * (rvDir?.id === 'collection' ? 1.15 : 1.0) * rvFragMul;
       rv.mass = (rv.mass || 0) + rvGain;
       if (this.m2?.convergence) {
         const rvPhys = Math.max(1, rv.id < 32 ? (this._factionCounts[rv.id] || 1) : 1);

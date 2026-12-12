@@ -20,13 +20,13 @@ import {
   isM25On, initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 } from './m25.js';
-import { stepSwarm64k, computeSunVector, createSwarmDocSteer, refreshSwarmDocGoals } from './swarm64k.js';
+import { stepSwarm64k, computeSunVector, isPointNightside, createSwarmDocSteer, refreshSwarmDocGoals } from './swarm64k.js';
 import {
   stepFocalCoherenceTick, stepDoctrinePropagation, stepDoctrineFieldRebuild, emitDoctrineWave, M25_DOC_CORE_MOVE_TICKS
 } from './m25_presence.js';
 import { m25PlayerMethods } from './m25_player.js';
 import { m25WorldMethods } from './m25_world.js';
-import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration } from './m25_engines.js';
+import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration, resolveRegionalEcotype, m25StepRogueSchism } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
 
 export { createRng, createRngStreams } from './rng.js';
@@ -327,7 +327,11 @@ export class NMBEngine {
     }
 
     // Check Core Overrun Reset (E1 / R22)
-    if (this.coreHp <= 0 && m25On && GAME.m25x.engines && m25TryMyceliaMigration(this)) {
+    if (this.coreHp <= 0 && m25On && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('SANDBOX')) {
+      // R82 SANDBOX: observer-safe mode prevents collapse loss
+      this.coreHp = 100;
+      if (this.bivouacs && this.bivouacs[0]) this.bivouacs[0].hp = 100;
+    } else if (this.coreHp <= 0 && m25On && GAME.m25x.engines && m25TryMyceliaMigration(this)) {
       // R54: Mycelia acentric Core migration replaces the overrun reset
     } else if (this.coreHp <= 0) {
       this.metaInsights.resets++;
@@ -372,6 +376,32 @@ export class NMBEngine {
         }
       }
       stepSwarm64k(m.swarm64k, m.flow.slots, dt, m._swapCb || null, ds);
+      // R91 Regional Ecotypes: staggered slice updates bits 14-15 of vboPacked (zero per-tick allocations)
+      const pool = m.swarm64k;
+      const active = pool.activeCount;
+      if (active > 0) {
+        const maxSlice = 2048;
+        const sliceCount = active <= maxSlice ? 1 : Math.ceil(active / maxSlice);
+        const s0 = (m.tick % sliceCount) * maxSlice;
+        const s1 = s0 + maxSlice < active ? s0 + maxSlice : active;
+        const vboF = pool.vboFloat;
+        const vboP = pool.vboPacked;
+        const qDepthArr = m.presence ? m.presence.quarryDepth : null;
+        const passMask = m.flow ? m.flow.passMask : null;
+        const sunVec = m.sunVec;
+        for (let i = s0; i < s1; i++) {
+          const off = i << 2;
+          const px = vboF[off];
+          const py = vboF[off + 1];
+          const cell = worldToFlowCell(px, py);
+          const w = vboP[i];
+          const qd = qDepthArr ? qDepthArr[cell] : 0;
+          const isNight = sunVec ? isPointNightside(px, py, sunVec) : false;
+          const isMarine = ((w >>> 24) & 1) !== 0 || (passMask ? (passMask[cell] & 4) !== 0 : false);
+          const eco = resolveRegionalEcotype(qd, isNight, isMarine);
+          vboP[i] = ((w & 0xFFFF3FFF) | ((eco & 3) << 14)) >>> 0;
+        }
+      }
     }
     if (GAME.m25x.presence && m.presence) {
       const pingSum = typeof this.getGlobalAttentionUsed === 'function' ? this.getGlobalAttentionUsed() : 0;
@@ -383,13 +413,16 @@ export class NMBEngine {
       if (m.coop) this._tickM25Player(dt, fcRes);
     }
     if (GAME.m25x.engines && m.engines) {
-      stepM25Microbial(this);
-      if (m.tick % 10 === 0 && m.presence) {
-        const activeHives = m.swarm64k ? m.swarm64k.activeHives : 1;
-        const hasAnchor = (this.bivouacs && this.bivouacs.length > 1) || (this.relays && this.relays.length > 0);
-        const curFid = typeof this.getFidelityFor === 'function' ? this.getFidelityFor(1, 0, false) : 1.0;
-        stepRogueSchismCheck(m.engines, 0, m.presence.lastLambda, curFid, Boolean(hasAnchor), activeHives);
+      // R54: decrement Mycelia migration Exposed vulnerability ticks at 10 Hz
+      const expTicks = m.engines.myceliaExposedTicks;
+      if (expTicks) {
+        for (let f = 0; f < expTicks.length; f++) {
+          if (expTicks[f] > 0) expTicks[f]--;
+        }
       }
+      stepM25Microbial(this);
+      // R91: Rogue Schism runs at 10 Hz (600 ticks = 60 s telegraph)
+      if (m.presence) m25StepRogueSchism(this);
     }
     if (GAME.m25x.chains && m.chains) {
       stepM25Chains(this, dt);

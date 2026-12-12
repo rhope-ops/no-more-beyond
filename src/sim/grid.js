@@ -217,9 +217,12 @@ export const gridMethods = {
 
   _isDryLandPos(wx, wy, minH = 0.02, maxH = 0.44) {
     if (wx < -0.95 || wx > 0.95 || wy < -0.82 || wy > 0.82) return false;
-    const sp = this._terrainSeedPhase || 0;
-    const hs = samplePlanetGeography(wx, wy, sp);
-    if (hs < minH || hs > maxH) return false;
+    const isArch = Boolean(this.m25 && this.m25.enabled && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('ARCH'));
+    if (!isArch) {
+      const sp = this._terrainSeedPhase || 0;
+      const hs = samplePlanetGeography(wx, wy, sp);
+      if (hs < minH || hs > maxH) return false;
+    }
     if (!this._geoGrid) return true;
     const hg = this._geoGrid[this._geoIndex(wx, wy)];
     return hg >= minH && hg <= maxH;
@@ -235,6 +238,8 @@ export const gridMethods = {
     if (h0 >= minH && h0 <= maxH) {
       const clampedX = Math.max(-0.95, Math.min(0.95, baseX));
       const clampedY = Math.max(-0.82, Math.min(0.82, baseY));
+      const isArch = Boolean(this.m25 && this.m25.enabled && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('ARCH'));
+      if (isArch) return { x: clampedX, y: clampedY };
       const hs = samplePlanetGeography(clampedX, clampedY, this._terrainSeedPhase || 0);
       if (hs >= minH && hs <= maxH) return { x: clampedX, y: clampedY };
       const cellX = ((cx + 0.5) / 256) * 2.0 - 1.0;
@@ -354,52 +359,102 @@ export const gridMethods = {
     this._geoRidgeNY.fill(0);
 
     const spX = sp * 0.13, spY = -sp * 0.09, spZ = sp * 0.17;
+    const m25On = Boolean(this.m25 && this.m25.enabled);
+    const isArch = Boolean(m25On && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('ARCH'));
     for (let gy = 0; gy < gH; gy++) {
       const sLat = SIM_SIN_LAT[gy], cLat = SIM_COS_LAT[gy];
       const sy = sLat + spY;
       const rowOff = gy * gW;
       for (let gx = 0; gx < gW; gx++) {
-        geoGrid[rowOff + gx] = _simSampleGeoUnit(cLat * SIM_SIN_LON[gx] + spX, sy, cLat * SIM_COS_LON[gx] + spZ);
+        const sx = cLat * SIM_SIN_LON[gx] + spX;
+        const sz = cLat * SIM_COS_LON[gx] + spZ;
+        let h = _simSampleGeoUnit(sx, sy, sz);
+        if (isArch) {
+          // R82 ARCH: fracture continents and raise sea level into an archipelago
+          const frac = (_noise3(sx * 14.5 + 7.3, sy * 14.5 - 4.1, sz * 14.5 + 9.2) - 0.5) * 0.28;
+          h = h - 0.14 + frac;
+        }
+        geoGrid[rowOff + gx] = h;
       }
     }
-    for (let gy = 0; gy < gH; gy++) {
-      const rowOff = gy * gW;
-      const ym1 = (gy > 0 ? gy - 1 : 0) * gW;
-      const yp1 = (gy < gH - 1 ? gy + 1 : gH - 1) * gW;
-      const ym2 = (gy >= 2 ? gy - 2 : 0) * gW;
-      const yp2 = (gy <= gH - 3 ? gy + 2 : gH - 1) * gW;
-      for (let gx = 0; gx < gW; gx++) {
-        const idx = rowOff + gx;
-        const xm1 = (gx - 1) & 255;
-        const xp1 = (gx + 1) & 255;
-        const hr = geoGrid[rowOff + xp1], hl = geoGrid[rowOff + xm1];
-        const hd = geoGrid[yp1 + gx], hu = geoGrid[ym1 + gx];
-        const dx = ((hr >= -0.05 && hr <= 0.48) ? 1 : 0) - ((hl >= -0.05 && hl <= 0.48) ? 1 : 0);
-        const dy = ((hd >= -0.05 && hd <= 0.48) ? 1 : 0) - ((hu >= -0.05 && hu <= 0.48) ? 1 : 0);
-        if (dx !== 0 || dy !== 0) {
-          const invM = (dx !== 0 && dy !== 0) ? 0.7071067811865476 : 1.0;
-          geoGradX[idx] = dx * invM;
-          geoGradY[idx] = dy * invM;
-        }
-        const hc = geoGrid[idx];
-        if (hc >= -0.05 && hc <= 0.48) {
-          const xm2 = (gx - 2) & 255;
-          const xp2 = (gx + 2) & 255;
-          let h;
-          h = geoGrid[rowOff + xm2]; const w = (h < -0.05 || h > 0.48) ? 1 : 0;
-          h = geoGrid[rowOff + xp2]; const e = (h < -0.05 || h > 0.48) ? 1 : 0;
-          h = geoGrid[ym2 + gx]; const n = (h < -0.05 || h > 0.48) ? 1 : 0;
-          h = geoGrid[yp2 + gx]; const s = (h < -0.05 || h > 0.48) ? 1 : 0;
-          h = geoGrid[ym2 + xm2]; const nw = (h < -0.05 || h > 0.48) ? 1 : 0;
-          h = geoGrid[ym2 + xp2]; const ne = (h < -0.05 || h > 0.48) ? 1 : 0;
-          h = geoGrid[yp2 + xm2]; const sw = (h < -0.05 || h > 0.48) ? 1 : 0;
-          h = geoGrid[yp2 + xp2]; const se = (h < -0.05 || h > 0.48) ? 1 : 0;
-          if ((w && e) || (n && s) || (nw && se) || (ne && sw) || (w + e + n + s + nw + ne + sw + se >= 3)) {
-            geoChoke[idx] = 1;
+    const recomputeGeoPatch = (yStart, yEnd) => {
+      const y0 = Math.max(0, yStart), y1 = Math.min(gH - 1, yEnd);
+      for (let gy = y0; gy <= y1; gy++) {
+        const rowOff = gy * gW;
+        const ym1 = (gy > 0 ? gy - 1 : 0) * gW;
+        const yp1 = (gy < gH - 1 ? gy + 1 : gH - 1) * gW;
+        const ym2 = (gy >= 2 ? gy - 2 : 0) * gW;
+        const yp2 = (gy <= gH - 3 ? gy + 2 : gH - 1) * gW;
+        for (let gx = 0; gx < gW; gx++) {
+          const idx = rowOff + gx;
+          const xm1 = (gx - 1) & 255;
+          const xp1 = (gx + 1) & 255;
+          const hr = geoGrid[rowOff + xp1], hl = geoGrid[rowOff + xm1];
+          const hd = geoGrid[yp1 + gx], hu = geoGrid[ym1 + gx];
+          const dx = ((hr >= -0.05 && hr <= 0.48) ? 1 : 0) - ((hl >= -0.05 && hl <= 0.48) ? 1 : 0);
+          const dy = ((hd >= -0.05 && hd <= 0.48) ? 1 : 0) - ((hu >= -0.05 && hu <= 0.48) ? 1 : 0);
+          if (dx !== 0 || dy !== 0) {
+            const invM = (dx !== 0 && dy !== 0) ? 0.7071067811865476 : 1.0;
+            geoGradX[idx] = dx * invM;
+            geoGradY[idx] = dy * invM;
+          } else {
+            geoGradX[idx] = 0;
+            geoGradY[idx] = 0;
+          }
+          const hc = geoGrid[idx];
+          geoChoke[idx] = 0;
+          if (hc >= -0.05 && hc <= 0.48) {
+            const xm2 = (gx - 2) & 255;
+            const xp2 = (gx + 2) & 255;
+            let h;
+            h = geoGrid[rowOff + xm2]; const w = (h < -0.05 || h > 0.48) ? 1 : 0;
+            h = geoGrid[rowOff + xp2]; const e = (h < -0.05 || h > 0.48) ? 1 : 0;
+            h = geoGrid[ym2 + gx]; const n = (h < -0.05 || h > 0.48) ? 1 : 0;
+            h = geoGrid[yp2 + gx]; const s = (h < -0.05 || h > 0.48) ? 1 : 0;
+            h = geoGrid[ym2 + xm2]; const nw = (h < -0.05 || h > 0.48) ? 1 : 0;
+            h = geoGrid[ym2 + xp2]; const ne = (h < -0.05 || h > 0.48) ? 1 : 0;
+            h = geoGrid[yp2 + xm2]; const sw = (h < -0.05 || h > 0.48) ? 1 : 0;
+            h = geoGrid[yp2 + xp2]; const se = (h < -0.05 || h > 0.48) ? 1 : 0;
+            if ((w && e) || (n && s) || (nw && se) || (ne && sw) || (w + e + n + s + nw + ne + sw + se >= 3)) {
+              geoChoke[idx] = 1;
+            }
           }
         }
       }
-    }
+    };
+    recomputeGeoPatch(0, gH - 1);
+
+    // R82 / E81: guarantee a playable dry landmass radius around a Core under ARCH
+    const sculptArchIsland = (wx, wy, rad) => {
+      const cx = ((wx + 1.0) * 128) | 0;
+      const cy = ((wy + 0.85) * 112.94) | 0;
+      const rCellsX = Math.max(4, Math.ceil(rad * 128) + 2);
+      const rCellsY = Math.max(4, Math.ceil(rad * 112.94) + 2);
+      const r2 = rad * rad;
+      const yMin = Math.max(1, cy - rCellsY);
+      const yMax = Math.min(gH - 2, cy + rCellsY);
+      for (let gy = yMin; gy <= yMax; gy++) {
+        const ny = ((gy + 0.5) / gH) * 1.70 - 0.85;
+        const dy = ny - wy;
+        const rowOff = gy * gW;
+        for (let ox = -rCellsX; ox <= rCellsX; ox++) {
+          const gx = (cx + ox + gW) & 255;
+          const nx = ((gx + 0.5) / gW) * 2.0 - 1.0;
+          let dx = nx - wx;
+          if (dx > 1.0) dx -= 2.0;
+          else if (dx < -1.0) dx += 2.0;
+          const d2 = dx * dx + dy * dy;
+          if (d2 <= r2) {
+            const t = 1.0 - Math.sqrt(d2) / rad;
+            const floorH = 0.06 + t * 0.14;
+            const idx = rowOff + gx;
+            if (geoGrid[idx] < floorH) geoGrid[idx] = floorH;
+            else if (geoGrid[idx] > 0.36) geoGrid[idx] = 0.36;
+          }
+        }
+      }
+      recomputeGeoPatch(yMin - 2, yMax + 2);
+    };
 
     // 2. Ensure player Core starts on a walkable dry-land continental basin (0.04..0.36 + >= 6/8 walkable neighbors)
     const hasWalkableBasin = (wx, wy) => {
@@ -431,6 +486,7 @@ export const gridMethods = {
     }
     this.bivouacs[0].x = cx0;
     this.bivouacs[0].y = cy0;
+    if (isArch) sculptArchIsland(cx0, cy0, 0.075);
     const cairnPos = this._findNearbyDryLand(cx0, cy0, 0.012, 0.024, 0.02, 0.44);
     this.cairns[0].x = cairnPos.x;
     this.cairns[0].y = cairnPos.y;
@@ -586,12 +642,28 @@ export const gridMethods = {
     const maxRivalDot = Math.cos(24 * Math.PI / 180);  // >= 24 degrees clearance between rival Hiveminds
 
     // 14+ Equal-Parity Rival Hiveminds spread across distant continents on passable dry land (0.02..0.44)
-    const rivalCount = Math.max(12, Math.min(24, Math.round(14 * this.config.worldSize)));
+    const isPantheon = Boolean(m25On && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('PANTHEON'));
+    const hasM25Species = m25On && Array.isArray(GAME.m25Species) && GAME.m25Species.length > 0;
+    const allM25Lineages = hasM25Species ? GAME.species.concat(GAME.m25Species) : GAME.species;
+    let pantheonPool = null;
+    if (isPantheon) {
+      const pId = this.playerSpecies ? this.playerSpecies.id : '';
+      pantheonPool = allM25Lineages.filter(s => s.id !== pId);
+      if (pantheonPool.length < 6) pantheonPool = allM25Lineages.slice(0, 6);
+    }
+    const rivalCount = isPantheon ? 6 : Math.max(12, Math.min(24, Math.round(14 * this.config.worldSize)));
     const defaultPersonalities = ['curious', 'territorial', 'voracious', 'ascetic', 'erratic'];
     this.rivals = [];
     const rivalSpheres = [];
     for (let r = 0; r < rivalCount; r++) {
-      const rSpObj = GAME.species[Math.floor(this.rng.world() * GAME.species.length)];
+      let rSpObj;
+      if (isPantheon) {
+        rSpObj = pantheonPool[r % pantheonPool.length];
+      } else if (hasM25Species) {
+        rSpObj = allM25Lineages[Math.floor(this.rng.world() * allM25Lineages.length)];
+      } else {
+        rSpObj = GAME.species[Math.floor(this.rng.world() * GAME.species.length)];
+      }
       const persId = defaultPersonalities[Math.floor(this.rng.world() * defaultPersonalities.length)];
       let rx = 0.5, ry = 0.0, bestS = toSphere(0.5, 0.0);
       let bestMinDist = -1;
@@ -619,6 +691,7 @@ export const gridMethods = {
         const fb = this._findDryLandGridNearest(rx, ry, 0.02, 0.44, 64);
         rx = fb.x; ry = fb.y; bestS = toSphere(rx, ry);
       }
+      if (isArch) sculptArchIsland(rx, ry, 0.065);
       rivalSpheres.push(bestS);
       const rivalMaxHp = Math.round(280 * this.config.rivalAggression);
       const rvObj = {

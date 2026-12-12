@@ -314,26 +314,51 @@ test('S2-10 R44 Nevenite floor debits the Nevenite orbital rock by exactly what 
   assert.ok(Math.abs(f.resources.nevenite - fb - 1.0) < 1e-9, 'flag-off floor grants 1.0');
 });
 
-test('S2-11 R44 Collection bonus: flag-on deliveries pay the flag-off bonus and never touch the crust trace', () => {
-  // The Collection bonus is the flag-off rule (gain * 0.15 Common, gain * 0.10 Uncommon) with M2.5 on too; the
-  // finite-mass Collection debit is an open design item. Each delivery call is wrapped: traceMu must not change
-  // inside it, and at least one resource delivery under Collection must happen. (Flag-off numbers: S2-13.)
+test('S2-11 R44 Collection bonus (Option A): flag-on deliveries debit traceMu with 0 minted; 0 bonus when empty', () => {
+  // R44 Option A: with M2.5 on, Collection debits integer milli-units from the probe's 16x12 traceMu block
+  // and credits only the debited amount to rare/exotic/nevenite (0 minted when traceMu === 0). (Flag-off: S2-13.)
   const A = makeWorld(11);
   A.windowDirective = 'collection';
   for (let i = 0; i < 30; i++) A.spawnProbe(A.bivouacs[0].x, A.bivouacs[0].y, 0, 1, 0);
   A.m25.traceMu.fill(20000);
   const sumT = () => A.m25.traceMu.reduce((s, v) => s + v, 0);
   const orig = A._deliverProbeCargo;
-  let resDeliveries = 0;
+  let traceDebitedDeliveries = 0;
   A._deliverProbeCargo = function (...a) {
-    const t0 = sumT(), c0 = this.resources.common, u0 = this.resources.uncommon;
+    const t0 = sumT();
+    const tr0 = this.resources.rare + this.resources.exotic + this.resources.nevenite;
     const r = orig.apply(this, a);
-    assert.equal(sumT(), t0, 'a delivery does not debit traceMu');
-    if (this.resources.common > c0 && this.resources.uncommon >= u0) resDeliveries++;
+    const debitedMu = t0 - sumT();
+    const tr1 = this.resources.rare + this.resources.exotic + this.resources.nevenite;
+    assert.ok(debitedMu >= 0, 'traceMu never increases on delivery');
+    if (debitedMu > 0) {
+      // Trace credit must at least cover the debited milli-units (and equals it for T1/T2 cargo)
+      assert.ok(tr1 - tr0 + 1e-6 >= debitedMu / 1000, 'credited trace matches debited traceMu');
+      traceDebitedDeliveries++;
+    }
     return r;
   };
   for (let t = 0; t < 300; t++) { hold(A); A.energy = A.energyCap; A.step(0.1); }
-  assert.ok(resDeliveries > 0, 'resource deliveries under Collection happened');
+  assert.ok(traceDebitedDeliveries > 0, 'flag-on Collection deliveries debited traceMu');
+
+  // Empty traceMu: 0 debited and 0 bonus minted (only cargo gain itself is credited)
+  A.m25.traceMu.fill(0);
+  let emptyDeliveries = 0;
+  A._deliverProbeCargo = function (idx, ...rest) {
+    const t0 = sumT();
+    const cType = this.cargoType[idx];
+    const tr0 = this.resources.rare + this.resources.exotic + this.resources.nevenite;
+    const r = orig.call(this, idx, ...rest);
+    assert.equal(sumT(), t0, 'empty traceMu stays 0');
+    if (cType === 0 || cType === 1) {
+      const tr1 = this.resources.rare + this.resources.exotic + this.resources.nevenite;
+      assert.ok(Math.abs(tr1 - tr0) < 1e-9, '0 trace minted when traceMu === 0');
+      emptyDeliveries++;
+    }
+    return r;
+  };
+  for (let t = 0; t < 300; t++) { hold(A); A.energy = A.energyCap; A.step(0.1); }
+  assert.ok(emptyDeliveries > 0, 'empty-trace Collection deliveries occurred with 0 minted');
 });
 
 // ---------- R48 / R49 review fixes ----------
