@@ -48,6 +48,12 @@ export const eventsMethods = {
     if (this.events.length > 18) this.events.length = 18;
   },
 
+  // R51: an owned orbital rock claim gives the owner exclusive +50% extraction from that rock (flag-off: 1.0)
+  _m25RockMult(o) {
+    const eg = this.m25 && this.m25.enabled && this.m25.engines;
+    return (eg && o < 8 && eg.rockOwner[o] === 0 && (this.windowNum | 0) < eg.rockClaimExpires[o]) ? 1.5 : 1.0;
+  },
+
   _tickOrbitalNodes(dt) {
     if (!this.orbitalNodes || this.orbitalNodes.length === 0) return;
     const TWO_PI = Math.PI * 2;
@@ -104,7 +110,7 @@ export const eventsMethods = {
         on.acquiring = !nowTethered && bestDot >= (lockDot - cfg.orbitalPreLockBand);
 
         if (nowTethered) {
-          const baseRate = (on.isNearOrbit ? (on.tier === 4 ? 0.08 : 0.22) : 0.28) * cfg.orbitalOverheadRateMult;
+          const baseRate = (on.isNearOrbit ? (on.tier === 4 ? 0.08 : 0.22) : 0.28) * cfg.orbitalOverheadRateMult * this._m25RockMult(o);
           const pulled = Math.min(on.amount, baseRate * orbitMult * dt);
           on.amount -= pulled;
           const resId = GAME.resources[Math.min(4, on.tier)].id;
@@ -137,7 +143,7 @@ export const eventsMethods = {
       // Lock mining tether when within line-of-sight horizon (dist <= 0.85 -> guarantees >= 1 rock tethered on unlock)
       if (bestD2 <= 0.7225) {
         on.tethered = true;
-        const baseRate = on.isNearOrbit ? (on.tier === 4 ? 0.08 : 0.22) : 0.28;
+        const baseRate = (on.isNearOrbit ? (on.tier === 4 ? 0.08 : 0.22) : 0.28) * this._m25RockMult(o);
         const pulled = Math.min(on.amount, baseRate * orbitMult * dt);
         on.amount -= pulled;
         const resId = GAME.resources[Math.min(4, on.tier)].id;

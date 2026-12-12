@@ -12,6 +12,7 @@ import { softCap } from './economy.js';
 import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
 import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim } from './swarm64k.js';
 import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
+import { m25OnProbeSpawn } from './m25_engines.js';
 import {
   PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
   pkGetAspectLut, pkMarkContestedFast
@@ -321,6 +322,7 @@ export const probesMethods = {
     if (this.m25 && this.m25.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k) {
       spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0);
     }
+    if (this.m25 && this.m25.enabled && this.m25.presence && this.m25.engines && GAME.m25x.engines) m25OnProbeSpawn(this, slot, faction, outcome);
     return slot;
   },
 

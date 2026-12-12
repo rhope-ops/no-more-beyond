@@ -6,6 +6,7 @@ import {
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
 import { _simGeoDist2 } from './grid.js';
+import { m25OnTrophallaxis } from './m25_engines.js';
 import { softCap } from './economy.js';
 
 // R24: Deterministic 257-entry lookup table for Q^1.8 over Q in [0, 8.0] (step 1/32).
@@ -1677,6 +1678,7 @@ export const swarmMethods = {
                   this.cargo[i] -= xfer; this.cargo[j] += xfer; this.cargoType[j] = this.cargoType[i];
                   if (this._trophCellLastT) this._trophCellLastT[tCell] = this.totalTime;
                   this.trophCd = 1.6;
+                  if (this.m25 && this.m25.enabled && this.m25.presence && this.m25.engines && GAME.m25x.engines) m25OnTrophallaxis(this, i, j);
                   this.fxPulses.push({ x1: pxI, y1: pyI, x2: this.px[j], y2: this.py[j], color: this.cargoType[i] === CARGO_ENERGY ? '#d8a657' : '#58b8a8', ttl: 0.55, maxTtl: 0.55 });
                   transferred = true; break;
                 }
