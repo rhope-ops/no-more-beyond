@@ -11,7 +11,7 @@ AGENTS.md "Kit origin" points here. This project left the kit (rhope-ops/archime
 
 1. Only on the Maintainer's request (AGENTS.md "Maintainer changes"); a rule line also needs `.claude/skills/rule-change/SKILL.md`.
 2. Make the change, then run `python3 scripts/check_lock.py --relock <file>` (for AGENTS.md: `--relock "AGENTS.md (kit sections)"`). Do not edit `.check.lock` by hand. Each check run lists the file as an override; a later change fails the lock again.
-3. Record it in docs/DECISIONS.md and deliver it as lane C (`.claude/skills/deliver/SKILL.md`).
+3. Record it in docs/DECISIONS.md and deliver it by its lane (AGENTS.md "Delivery"; an instruction or guard file is lane C): `.claude/skills/deliver/SKILL.md`.
 
 ## Bring one kit fix by hand
 

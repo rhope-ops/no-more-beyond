@@ -1,6 +1,6 @@
 # Delegate: what No More Beyond adds
 
-Read with `.claude/skills/delegate/SKILL.md`; this file wins over it (AGENTS.md "Kit files"). Moved word for word from the old AGENTS.md ("Who pushes where", the lane table, "Delegation") by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed. This project uses its own agents `nmb-worker`, `nmb-scout` and `nmb-reviewer` (`.claude/agents/`) in place of the kit's `worker`, `scout` and `reviewer`.
+Read with `.claude/skills/delegate/SKILL.md`; this file wins over it (AGENTS.md "Kit origin"). Moved word for word from the old AGENTS.md ("Who pushes where", the lane table, "Delegation") by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed. This project uses its own agents `nmb-worker`, `nmb-scout` and `nmb-reviewer` (`.claude/agents/`) in place of the kit's `worker`, `scout` and `reviewer`.
 
 ## Who pushes where
 - **Sonnet workers** push only their own branch (the host's required branch, else `claude/<topic>`); the orchestrator reviews and merges it in the same session.
