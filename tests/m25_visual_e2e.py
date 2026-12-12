@@ -1184,10 +1184,46 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
         disc["orbit"] and disc["voicesMax"] <= 14
         and abs(disc["scaleBirth"] - 0.10) < 1e-9 and disc["scaleAfter"] == 1
     )
+    # R58 causal telemetry: the 4 lines render ALL CAPS, one line each, with 0 px overflow at 1280 and 1440 px.
+    # The sheet is shown by hand and the HUD hook run directly, so the sim phase and window stay untouched.
+    tele = {}
+    for width in (1280, 1440):
+        page.set_viewport_size({"width": width, "height": 720 if width == 1280 else 900})
+        tele[width] = page.evaluate(
+            """() => {
+          const modal = document.getElementById('modalIntrospection');
+          const wasHidden = modal.hidden;
+          modal.hidden = false;
+          window.__nmb.m25Hud.onIntrospectionOpen();
+          const items = [...document.querySelectorAll('#m25IntroTele li')];
+          const ul = document.getElementById('m25IntroTele');
+          const out = {
+            ids: items.map((li) => li.dataset.tele),
+            texts: items.map((li) => li.textContent),
+            upper: items.every((li) => li.textContent === li.textContent.toUpperCase()),
+            oneLine: items.every((li) => li.getBoundingClientRect().height <= 18),
+            clean: items.every((li) => !/NaN|UNDEFINED|INFINITY/i.test(li.textContent)),
+            overflowPx: Math.max(
+              0,
+              document.documentElement.scrollWidth - window.innerWidth,
+              ul ? ul.scrollWidth - ul.clientWidth : 0,
+              modal.scrollWidth - modal.clientWidth
+            )
+          };
+          modal.hidden = wasHidden;
+          return out;
+        }"""
+        )
+    page.set_viewport_size({"width": 1280, "height": 720})
+    tele_ok = all(
+        t["ids"] == ["coherence", "choirs", "engines", "avatar"] and t["upper"] and t["oneLine"]
+        and t["clean"] and t["overflowPx"] == 0
+        for t in tele.values()
+    )
     harness.record(
         "M4-A47-DISCLOSURE-LOD-BIRTH",
-        ok47,
-        f"{disc} (Introspection telemetry lines not built in M4)",
+        ok47 and tele_ok,
+        f"{disc} telemetry={tele}",
     )
 
     # ---- A61-HW / R62-HW: 5-tier selector persisted in localStorage, config, save and replay.
