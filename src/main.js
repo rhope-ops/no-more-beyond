@@ -201,7 +201,7 @@ export function bootNMB() {
         const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
         let ranOfflineCycles = 0;
         if (offlineSec > 20) {
-          const r = engine.simulateOffline(offlineSec);
+          const r = engine.simulateOffline(Math.min(offlineSec, GAME.memory.maxOfflineWindows * engine.getWindowDuration()));
           ranOfflineCycles = r.fullCycles || 0;
           if (ranOfflineCycles > 0) {
             engine.logEvent(`Offline catch-up — ${ranOfflineCycles} cycles simulated`);
@@ -227,6 +227,16 @@ export function bootNMB() {
         }
       }
     } catch (_) {}
+    // At most 1 card draft waits after a reload (the Maintainer, 2026-12-12): a save from an older build can hold up
+    // to 5 queued drafts, which open one after another. Runs after the catch-up, which can add 1. Keep the newest;
+    // keep none when a draft is already open.
+    const keepDrafts = engine.phase === 'introspection' ? 0 : GAME.memory.maxOfflineWindows;
+    if (Array.isArray(engine.bankedDraftQueue) && engine.bankedDraftQueue.length > keepDrafts) {
+      const dropped = engine.bankedDraftQueue.length - keepDrafts;
+      engine.bankedDraftQueue.splice(0, dropped);
+      engine.bankedIntrospections = engine.bankedDraftQueue.length;
+      engine.logEvent(`Reload — ${dropped} old queued draft${dropped === 1 ? '' : 's'} cleared`);
+    }
   }
   const seedInput = document.getElementById('cfgSeed');
   if (seedInput) seedInput.value = String(engine.seed);
@@ -535,47 +545,15 @@ export function bootNMB() {
       audio.playUiClick?.();
     });
   }
-  let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      hiddenAt = Date.now();
       saveNow();
       audio.setSuspended?.(true);
     } else {
       audio.setSuspended?.(false);
       if (audio.unlocked) audio.unlock();
       lastTs = performance.now();
-      if (hiddenAt > 0) {
-        const awaySec = Math.max(0, (Date.now() - hiddenAt) / 1000);
-        hiddenAt = 0;
-        if (
-          awaySec > 5.0 &&
-          engine.phase === 'accumulation' &&
-          !engine.miraclePrompt &&
-          !engine.collapsePrompt &&
-          modalDirective.hidden &&
-          modalIntro.hidden &&
-          modalMiracle.hidden &&
-          modalCollapse.hidden &&
-          modalWorld.hidden &&
-          (!modalGuide || modalGuide.hidden)
-        ) {
-          const r = engine.simulateOffline(awaySec);
-          if (r.fullCycles > 0) {
-            engine.logEvent(`Background catch-up — ${r.fullCycles} cycles simulated`);
-            if (
-              engine.bankedIntrospections > 0 &&
-              !engine.autoCycle &&
-              engine.phase === 'accumulation' &&
-              !engine.miraclePrompt &&
-              !engine.collapsePrompt
-            ) {
-              engine.drainNextBankedIntrospection();
-            }
-          }
-          saveNow();
-        }
-      }
+      // The sim pauses while the tab is hidden (the Maintainer, 2026-12-12): no catch-up on return.
     }
   });
   window.addEventListener('pagehide', saveNow);
