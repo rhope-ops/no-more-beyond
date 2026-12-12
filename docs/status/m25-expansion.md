@@ -76,3 +76,25 @@ Read docs/status/m25-expansion.md and docs/specs/von-neumann-m2-5-expansion-spec
 M1 (5/5) and M3 (5/5) are complete; M2 (Planet GPU + R62-HW 5-tier up to 524,288 probes) passed 24/24 unit tests, Playwright V1/V2/V3/V9/V10, and lint, and was paused during its final Iter 5 verifier pass.
 Continue from: (1) confirm 524,288 K=16 sim scaling in src/sim/swarm64k.js + benchmark 65k/262k/512k, (2) finish M4 (UX/HUD/Acoustics/Camera/Codex/Replays/PiP + R62-HW 5-tier UI), (3) M5 (bundle rebuild + GAME.m25=true + E2E/visual matrix), (4) M6 (Claude Fable 5.2 audit at effort: medium via $CLAUDE_CODE_API_KEY + probe maximization), (5) M7 (final E2E + fresh review + scripts/check.sh + Lane B PR).
 ```
+
+## S4 lane state 2026-12-12
+
+Stopped at the coordinator's request (work moves to another agent), 2026-12-12 ~09:05 CST. Branch `claude/m25-s4-visuals`, PR #118; not merged, origin/main not merged in yet.
+
+Done on this branch (local e2e, software GL, no render pins): matrix 9/10 PASS, M4 11/12 PASS.
+- V4 PASS: the row picks the Mid tier in the New World dialog (software GL detects Low, 16,384), binds a world, sets AUTO back.
+- V5 PASS: the L key cycles the 4 lenses (`src/m25_hud.js` onKey; `setLensMode` had no caller).
+- A61, A75, A47 (birth focus) and the tier/replay rows PASS: the 300 s history loop answers miracle/collapse prompts and uses Auto-Cycle, so no dialog stays open (before: V was blocked, Escape opened the menu, the menu blocked K and the replay export click).
+- A42 PASS: `src/main.js` keydown no longer throws on a key event sent to `window` (`instanceof Node`).
+- A81 PASS: the reference frame has one ping (spire cone = existing batched pass #18); a 2nd ping with ripples and dust adds 0 draws.
+- Ring MINORs (PR #104) fixed in `REND_MESH_FS`: no pale Fresnel add on Blend rings; Core mandala rings brighten with XP (tierNorm 2 + xp). Shots: `docs/reviews/2026-12-12-s4/` (xp0, xpmax, grazing). No shot for the pale-edge fix (needs a charging sling ring).
+- Dead role-7 probe shader code removed. E2e render pins (`nmb.renderScale`, `nmb.maxFrameDt`) removed: same pass set without them; max biome centre luma 0.246 (limit 0.34).
+
+Open:
+1. A69 + V7 FAIL: first-run tutorial card (286x204 px) covers 6.3% of 1280x720; HUD alone 88.2% (limit 88%). Question sent to the coordinator for the Maintainer (options: A exempt the tutorial card, REC; B compact card; C hide it in M2.5). Shot: `docs/reviews/2026-12-12-s4/a69-tutorial-card-1280.png`.
+2. A47 telemetry lines: worker commit 39f102d on branch `claude/m25-intro-telemetry` (based on a1e4906; 8 files, +286). NOT reviewed, its e2e NOT run (stopped mid-task). Next: run `node tests/m25_intro_telemetry.test.mjs`, `python3 tools/check.py --no-perf`, the M4 suite; then merge into this branch.
+3. Browser CI red on PR #118: `tests/m25_s2_live_ui_visual_e2e.py:145` asserts `m25Live: false,` but origin/main now has `m25Live: true`. Next: merge origin/main into this branch (merge, no rebase) and rerun.
+4. Visual gate: the ring change needs the Maintainer's yes on the shots before merge.
+5. Before reporting a head ready: merge origin/main, `scripts/check.sh`, fresh `nmb-reviewer` (opus), 0 MAJOR.
+
+Gotchas: `tools/check.py --lint` scans `.claude/worktrees/*`, so the pre-push hook fails while a worker worktree exists; remove the (clean) worktree before pushing. The full e2e takes about 4 min (`--suite matrix|m4` for halves). The hourly scheduled task of this lane is disabled.
