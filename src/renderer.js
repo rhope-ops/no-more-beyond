@@ -2010,8 +2010,12 @@ void main() {
     if (uKite > 1.5) {
       // Keep dark accents dark (locked-node ring cue) and the vState charge-up brightening
       float aMax = max(vAccent.r, max(vAccent.g, vAccent.b));
-      col = mix(kLine, vAccent, 0.5) * (mt == 2 ? 1.15 : 0.72 + 0.28 * sunDiff)
-          * clamp(aMax * 1.6, 0.15, 1.0) * (1.0 + max(0.0, vState) * 0.52);
+      // Charge-up (vState above its 0.5 rest level) adds accent colour and light; scale so no channel clips, so the hue
+      // (the owner tint, the gold sling charge) survives.
+      float charge = clamp(vState - 0.5, 0.0, 1.0);
+      col = mix(kLine, vAccent, 0.5 + 0.35 * charge) * (mt == 2 ? 1.15 : 0.72 + 0.28 * sunDiff)
+          * clamp(aMax * 1.6, 0.15, 1.0) * (1.0 + charge * 0.5);
+      col /= max(1.0, max(col.r, max(col.g, col.b)));
     } else if (mt == 2) {
       float pulse = 0.92 + 0.12 * sin(uTime * 3.0 + vPhase);
       col = mix(vAccent, kLine, 0.5) * (1.05 + max(0.0, vState) * 0.4) * pulse;
