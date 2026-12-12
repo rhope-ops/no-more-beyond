@@ -20,7 +20,7 @@ import {
 } from './sim.js';
 import { SpaceRenderer } from './space_renderer.js';
 import { detectHardwareTier, resolveMaxProbes, HW_TIERS } from './hw_probe.js';
-import { quantizeConquest, zoomLodTier, lodAllows } from './ux/hud_state.js';
+import { quantizeConquest, zoomLodTier, lodAllows, LOD_SURFACE, LOD_ORBIT } from './ux/hud_state.js';
 import { railBuilt, railSegments, activeRipples, quarryDustMotes } from './ux/surface_juice.js';
 import { renderStartScale, readScaleOverride, adaptRenderScaleState } from './ux/render_scale.js';
 import { buildProfilerLines, percentilesOf, createSampleRing, pushSample } from './ux/profiler.js';
@@ -494,6 +494,8 @@ const REND_MESH_VENT      = 10;
 const REND_MESH_WRECK     = 11;
 const REND_MESH_BLACKBOX  = 12;
 const REND_MESH_COUNT     = 13;
+// Probe look "Blend": per-bucket uKite (1 = style A structure, 2 = style A mandala ring, 0 = own look)
+const REND_MESH_KITE = Object.freeze([0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 0, 0, 0]);
 
 const REND_INST_STRIDE = 20; // 5 x vec4 = 80 bytes per sculpted 3D mesh instance
 const REND_SHAD_STRIDE = 12; // 3 x vec4 = 48 bytes per shadow/scar quad instance
@@ -1383,18 +1385,51 @@ void main() {
   vec2 t10 = texelFetch(uTerrTex, ivec2(tx1, ty0), 0).rg;
   vec2 t01 = texelFetch(uTerrTex, ivec2(tx0, ty1), 0).rg;
   vec2 t11 = texelFetch(uTerrTex, ivec2(tx1, ty1), 0).rg;
-  int id00 = int(floor(t00.r * 255.0 + 0.5));
-  int fac0 = id00 & 15;
-  float hasOwner = step(float(id00), 250.0);
-  float s10 = float(int(floor(t10.r * 255.0 + 0.5)) == id00);
-  float s01 = float(int(floor(t01.r * 255.0 + 0.5)) == id00);
-  float s11 = float(int(floor(t11.r * 255.0 + 0.5)) == id00);
-  float same = mix(mix(1.0, s10, tf.x), mix(s01, s11, tf.x), tf.y);
-  float bw = max(0.04, fwidth(same) * 1.25 * uRenderScale);
-  float bEdge = smoothstep(0.5 + bw, 0.5 - bw, abs(same - 0.5));
-  float truceDash = (id00 >= 128 && id00 < 250) ? step(0.45, fract((wx + wy) * 32.0)) : 1.0;
-  float terrMask = hasOwner * step(0.08, t00.g) * fog.r * revealed;
-  finalCol += uHivePal[fac0] * (bEdge * 0.42 * truceDash + 0.045 * t00.g) * terrMask * nightBoost;
+  // Probe look "Blend" (2026-12-12): style A (Spectrum Kite) borders. Each texel's owner (weak cells count as
+  // neutral, id 255) gets a bilinear membership field; the owner with the largest field claims the pixel, and the
+  // contour where the top two fields meet is the border, so regions are smooth shapes, not 64x48 squares.
+  // Owner per texel; weak cells count as neutral (255). Branch-free and loop-free (FPS first): software GL runs
+  // both sides of a branch, so the cost is in the op count.
+  float o0 = (t00.g >= 0.08) ? floor(t00.r * 255.0 + 0.5) : 255.0;
+  float o1 = (t10.g >= 0.08) ? floor(t10.r * 255.0 + 0.5) : 255.0;
+  float o2 = (t01.g >= 0.08) ? floor(t01.r * 255.0 + 0.5) : 255.0;
+  float o3 = (t11.g >= 0.08) ? floor(t11.r * 255.0 + 0.5) : 255.0;
+  vec4 oId = vec4(o0, o1, o2, o3);
+  vec4 oW = vec4((1.0 - tf.x) * (1.0 - tf.y), tf.x * (1.0 - tf.y), (1.0 - tf.x) * tf.y, tf.x * tf.y);
+  // d(weight)/d(tf.x) and d(weight)/d(tf.y): the border gradient is analytic, because fwidth() of the V-shaped
+  // difference drops to 0 on pixel quads that straddle the border and breaks the line into dashes.
+  vec4 oGx = vec4(tf.y - 1.0, 1.0 - tf.y, -tf.y, tf.y);
+  vec4 oGy = vec4(tf.x - 1.0, -tf.x, 1.0 - tf.x, tf.x);
+  // Membership of each texel's owner: the summed weight of the texels with the same owner
+  vec4 e0 = vec4(equal(oId, vec4(o0))), e1 = vec4(equal(oId, vec4(o1)));
+  vec4 e2 = vec4(equal(oId, vec4(o2))), e3 = vec4(equal(oId, vec4(o3)));
+  vec4 mem = vec4(dot(e0, oW), dot(e1, oW), dot(e2, oW), dot(e3, oW));
+  // Top owner (largest membership), then the largest membership of a different owner
+  float m1 = max(max(mem.x, mem.y), max(mem.z, mem.w));
+  float own1 = mem.x >= m1 ? o0 : (mem.y >= m1 ? o1 : (mem.z >= m1 ? o2 : o3));
+  vec4 e1st = vec4(equal(oId, vec4(own1)));
+  vec4 memOther = mem * (1.0 - e1st) - e1st; // -1 where the texel is the top owner
+  float m2 = max(max(memOther.x, memOther.y), max(memOther.z, memOther.w));
+  float own2 = memOther.x >= m2 ? o0 : (memOther.y >= m2 ? o1 : (memOther.z >= m2 ? o2 : o3));
+  bool hasSecond = m2 > -0.5;
+  vec4 e2nd = vec4(equal(oId, vec4(own2)));
+  vec2 bGrad = vec2(dot(e1st - e2nd, oGx), dot(e1st - e2nd, oGy));
+  vec2 tcW = min(fwidth(tc), vec2(4.0)); // cap: tc jumps by 64 at the longitude seam
+  // Pixel distance to the border in back-buffer pixels; widths are screen pixels times uRenderScale, with a floor in
+  // back-buffer pixels, so the line stays solid (not jagged) at render scale 0.5.
+  float bPx = hasSecond ? (m1 - m2) / max(abs(bGrad.x) * tcW.x + abs(bGrad.y) * tcW.y, 1e-4) : 1e4;
+  bool owned1 = own1 < 249.5, owned2 = hasSecond && own2 < 249.5;
+  float gOwn = mix(mix(t00.g, t10.g, tf.x), mix(t01.g, t11.g, tf.x), tf.y);
+  float terrMask = fog.r * revealed;
+  vec3 tCol = uHivePal[int(own1) & 15];
+  float edgeW = owned2 ? max(0.5, 0.8 * uRenderScale) : max(1.0, 1.6 * uRenderScale);
+  float truceDash = (own1 >= 127.5) ? step(0.45, fract((wx + wy) * 32.0)) : 1.0;
+  float bEdge = (1.0 - smoothstep(edgeW - 0.5, edgeW + 0.5, bPx)) * truceDash;
+  float own1F = owned1 ? terrMask : 0.0;
+  finalCol = mix(finalCol, mix(vec3(0.914, 0.933, 0.973), tCol, 0.6) * nightBoost, 0.11 * clamp(gOwn * 1.6, 0.5, 1.0) * own1F);
+  finalCol = mix(finalCol, mix(vec3(0.969, 0.976, 1.0), tCol, 0.45), bEdge * 0.95 * own1F);
+  float glow = (!owned1 && owned2) ? (1.0 - smoothstep(0.0, max(1.5, 3.0 * uRenderScale), bPx)) * terrMask : 0.0;
+  finalCol = mix(finalCol, vec3(0.969, 0.976, 1.0), glow * 0.18);
 
   // R66: Dust Storm spiral cyclonic bands
   if (uStormInfo.w > 0.5 && uStormInfo.z > 0.001) {
@@ -1583,6 +1618,9 @@ out vec3 vNorm;
 out vec3 vColor;
 out float vMat;
 out float vEmissive;
+out vec3 vLocal;  // unmorphed mesh position: spectrum angle and cross lines (probe look "Blend")
+out vec3 vWorld;  // world position: flat facet normal in PROBE_FS
+out float vDanger; // phage danger flash weight, applied after the style A spectrum (red stays the danger cue)
 
 vec3 worldToSphere(vec2 w) {
   float lon = w.x * 3.14159265;
@@ -1699,24 +1737,62 @@ void main() {
   vColor = baseCol;
   vMat = aMat;
   vEmissive = ((isChain != 0u || role == 6u || role == 7u) ? 1.35 : 1.0) * nightBoost;
+  vLocal = aPos;
+  vWorld = worldPos;
+  vDanger = (phage != 0u) ? (0.45 + 0.25 * sin(uTime * 8.0)) : 0.0;
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }`;
 
+// Probe look "Blend" (the Maintainer, 2026-12-12; docs/DECISIONS.md): style A (Spectrum Kite) at Surface and
+// Region zoom: pastel spectrum facets tinted 45% to the faction colour, a light rim and, at Surface zoom, light cross
+// lines; style E at Orbit zoom: a faction-colour outline only. Line widths are screen pixels (uRenderScale), min 1 px.
 const PROBE_FS = `#version 300 es
 precision highp float;
 in vec3 vNorm;
 in vec3 vColor;
 in float vMat;
 in float vEmissive;
+in vec3 vLocal;
+in vec3 vWorld;
+in float vDanger;
 uniform vec3 uSun;
+uniform float uProbeLook;   // 0 = style A, 1 = style E (outline)
+uniform float uProbeCross;  // 1 = draw the cross lines (Surface zoom)
+uniform float uRenderScale;
 out vec4 fragColor;
+const vec3 KITE_LINE = vec3(0.969, 0.976, 1.0);
+vec3 innateSpectrum(float t) {
+  vec3 s0 = vec3(0.965, 0.635, 0.675), s1 = vec3(0.957, 0.831, 0.549), s2 = vec3(0.675, 0.894, 0.729);
+  vec3 s3 = vec3(0.612, 0.863, 0.902), s4 = vec3(0.765, 0.690, 0.929);
+  float f = fract(t) * 5.0;
+  vec3 a = f < 1.0 ? s0 : (f < 2.0 ? s1 : (f < 3.0 ? s2 : (f < 4.0 ? s3 : s4)));
+  vec3 b = f < 1.0 ? s1 : (f < 2.0 ? s2 : (f < 3.0 ? s3 : (f < 4.0 ? s4 : s0)));
+  return mix(a, b, fract(f));
+}
 void main() {
-  vec3 N = normalize(vNorm);
-  float diff = max(0.0, dot(N, normalize(uSun))) * 0.75 + 0.28;
-  vec3 hull = vec3(0.048, 0.068, 0.105) * diff + vColor * (0.28 * diff);
-  float seam = smoothstep(1.4, 1.9, vMat);
-  vec3 col = mix(hull, vColor * (0.95 * vEmissive), seam);
-  col += vColor * smoothstep(0.5, 1.1, vMat) * 0.22 * vEmissive;
+  // Distance to the rim (the equator ring, vMat 2.0) in back-buffer pixels
+  float rimPx = (2.0 - vMat) / max(fwidth(vMat), 1e-4);
+  if (uProbeLook > 0.5) {
+    if (rimPx > max(1.0, 0.9 * uRenderScale)) discard;
+    fragColor = vec4(vColor * 0.85, 1.0);
+    return;
+  }
+  vec3 N = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+  if (dot(N, vNorm) < 0.0) N = -N;
+  float t = atan(vLocal.x, vLocal.y) * 0.15915494 + 1.0;
+  vec3 col = mix(innateSpectrum(t), vColor, 0.45);
+  float v = dot(N, normalize(uSun));
+  col = v > 0.5 ? mix(col, vec3(1.0), (v - 0.5) * 0.7) : mix(col, vec3(0.0), (0.5 - v) * 0.3);
+  col *= 0.86 + 0.14 * vEmissive;
+  // Derivatives stay outside the per-fragment branch (undefined in non-uniform control flow)
+  float cx = abs(vLocal.x) / max(fwidth(vLocal.x), 1e-5), cy = abs(vLocal.y) / max(fwidth(vLocal.y), 1e-5);
+  if (uProbeCross > 0.5 && vLocal.z > 0.15) {
+    float crossA = 1.0 - smoothstep(0.3, 0.3 + max(1.0, 0.6 * uRenderScale), min(cx, cy));
+    col = mix(col, KITE_LINE, crossA * 0.5);
+  }
+  col = mix(col, vec3(0.98, 0.28, 0.44), vDanger);
+  float rimW = max(1.0, 1.2 * uRenderScale);
+  col = mix(col, KITE_LINE, 1.0 - smoothstep(rimW - 0.5, rimW + 0.5, rimPx));
   fragColor = vec4(col, 1.0);
 }`;
 
@@ -1811,6 +1887,7 @@ out float vTier;
 out float vState;
 out float vPhase;
 out float vLocalZ;
+out vec2 vLocalXY;
 void main() {
   vec3 up = normalize(iNormYaw.xyz);
   vec3 ref = abs(up.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
@@ -1845,6 +1922,7 @@ void main() {
   vState = iHullState.a;
   vPhase = iAccentPhase.a;
   vLocalZ = aPos.z;
+  vLocalXY = aPos.xy;
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }`;
 
@@ -1860,11 +1938,21 @@ in float vTier;
 in float vState;
 in float vPhase;
 in float vLocalZ;
+in vec2 vLocalXY;
 uniform vec3 uSunDir;
 uniform vec3 uCamPos;
 uniform float uTime;
 uniform float uStormGlow;
+uniform float uKite; // probe look "Blend": 1 = style A structure (Core, Relay, Cache), 2 = style A mandala ring, 0 = off
 out vec4 fragColor;
+vec3 kiteSpectrum(float t) {
+  vec3 s0 = vec3(0.965, 0.635, 0.675), s1 = vec3(0.957, 0.831, 0.549), s2 = vec3(0.675, 0.894, 0.729);
+  vec3 s3 = vec3(0.612, 0.863, 0.902), s4 = vec3(0.765, 0.690, 0.929);
+  float f = fract(t) * 5.0;
+  vec3 a = f < 1.0 ? s0 : (f < 2.0 ? s1 : (f < 3.0 ? s2 : (f < 4.0 ? s3 : s4)));
+  vec3 b = f < 1.0 ? s1 : (f < 2.0 ? s2 : (f < 3.0 ? s3 : (f < 4.0 ? s4 : s0)));
+  return mix(a, b, fract(f));
+}
 void main() {
   vec3 N = normalize(vWorldNorm);
   vec3 V = normalize(uCamPos - vWorldPos);
@@ -1881,6 +1969,8 @@ void main() {
 
   int mt = int(vMat + 0.5);
   vec3 col;
+  // Flat facet normal for the style A structure look; derivatives stay outside the per-fragment mt branches
+  vec3 kNf = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
 
   if (mt == 0) {
     // M7 / 90-10 restraint: deep matte obsidian hull, rim accent capped at 0.15
@@ -1910,6 +2000,34 @@ void main() {
     float mp = 0.5 + 0.5 * sin(uTime * 3.6 + vPhase + vLocalZ * 8.0);
     vec3 hot = mix(vAccent, vec3(1.0, 0.92, 0.52), 0.55);
     col = mix(vec3(0.92, 0.26, 0.06), hot, 0.42 + 0.58 * mp) * (1.28 + 0.24 * mp);
+  }
+
+  // Probe look "Blend" (2026-12-12): style A (Spectrum Kite) on structures at every zoom. Pastel spectrum facets
+  // tinted 45% to the owner colour, flat facet light from the sun, and a light silhouette rim. Rings: light lines with
+  // a 50% owner tint. Magma (mt 4) keeps its look.
+  if (uKite > 0.5 && mt != 4) {
+    vec3 kLine = vec3(0.969, 0.976, 1.0);
+    if (uKite > 1.5) {
+      // Keep dark accents dark (locked-node ring cue) and the vState charge-up brightening
+      float aMax = max(vAccent.r, max(vAccent.g, vAccent.b));
+      // Charge-up (vState above its 0.5 rest level) adds accent colour and light; scale so no channel clips, so the hue
+      // (the owner tint, the gold sling charge) survives.
+      float charge = clamp(vState - 0.5, 0.0, 1.0);
+      col = mix(kLine, vAccent, 0.5 + 0.35 * charge) * (mt == 2 ? 1.15 : 0.72 + 0.28 * sunDiff)
+          * clamp(aMax * 1.6, 0.15, 1.0) * (1.0 + charge * 0.5);
+      col /= max(1.0, max(col.r, max(col.g, col.b)));
+    } else if (mt == 2) {
+      float pulse = 0.92 + 0.12 * sin(uTime * 3.0 + vPhase);
+      col = mix(vAccent, kLine, 0.5) * (1.05 + max(0.0, vState) * 0.4) * pulse;
+    } else {
+      vec3 Nf = dot(kNf, N) < 0.0 ? -kNf : kNf;
+      vec3 kc = mix(kiteSpectrum(atan(vLocalXY.x, vLocalXY.y) * 0.15915494 + 1.0), vAccent, 0.45);
+      float kv = dot(Nf, L);
+      kc = kv > 0.5 ? mix(kc, vec3(1.0), (kv - 0.5) * 0.7) : mix(kc, vec3(0.0), (0.5 - kv) * 0.3);
+      kc *= 0.80 + 0.20 * skyFill;
+      float rim = smoothstep(0.72, 0.9, 1.0 - max(0.0, dot(N, V)));
+      col = mix(kc * baseAO, kLine, rim * 0.85);
+    }
   }
 
   // Senescence flicker (>78% age: vState < 0)
@@ -2414,7 +2532,10 @@ export class NMBRenderer {
       uLineageOfFaction: gl.getUniformLocation(this._progProbe, 'uLineageOfFaction'),
       uHivePal:          gl.getUniformLocation(this._progProbe, 'uHivePal'),
       uFogTex:           gl.getUniformLocation(this._progProbe, 'uFogTex'),
-      uGeoTex:           gl.getUniformLocation(this._progProbe, 'uGeoTex')
+      uGeoTex:           gl.getUniformLocation(this._progProbe, 'uGeoTex'),
+      uProbeLook:        gl.getUniformLocation(this._progProbe, 'uProbeLook'),
+      uProbeCross:       gl.getUniformLocation(this._progProbe, 'uProbeCross'),
+      uRenderScale:      gl.getUniformLocation(this._progProbe, 'uRenderScale')
     };
     this._uShadow = {
       uViewProj: gl.getUniformLocation(this._progShadow, 'uViewProj')
@@ -2424,7 +2545,8 @@ export class NMBRenderer {
       uSunDir:    gl.getUniformLocation(this._progMesh, 'uSunDir'),
       uCamPos:    gl.getUniformLocation(this._progMesh, 'uCamPos'),
       uTime:      gl.getUniformLocation(this._progMesh, 'uTime'),
-      uStormGlow: gl.getUniformLocation(this._progMesh, 'uStormGlow')
+      uStormGlow: gl.getUniformLocation(this._progMesh, 'uStormGlow'),
+      uKite:      gl.getUniformLocation(this._progMesh, 'uKite')
     };
     this._uCone = {
       uViewProj: gl.getUniformLocation(this._progCone, 'uViewProj'),
@@ -2929,6 +3051,11 @@ export class NMBRenderer {
     gl.uniform1f(this._uProbe.uTime, t);
     gl.uniform1f(this._uProbe.uZoom, this.zoom);
     gl.uniform1f(this._uProbe.uProbeScale, probeScale);
+    // Probe look "Blend": style E outlines at Orbit zoom, style A below it; cross lines only at Surface zoom
+    const lodTier = zoomLodTier(this.zoom);
+    gl.uniform1f(this._uProbe.uProbeLook, lodTier === LOD_ORBIT ? 1 : 0);
+    gl.uniform1f(this._uProbe.uProbeCross, lodTier === LOD_SURFACE ? 1 : 0);
+    gl.uniform1f(this._uProbe.uRenderScale, this.renderScale || 1);
     gl.uniform1iv(this._uProbe.uLineageOfFaction, this._uLineageOfFacBuf);
     gl.uniform3fv(this._uProbe.uHivePal, this._uHivePalBuf);
 
@@ -5149,6 +5276,7 @@ export class NMBRenderer {
         b.gpuDirty = false;
       }
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, b.data.subarray(0, b.count * REND_INST_STRIDE));
+      gl.uniform1f(this._uMesh.uKite, REND_MESH_KITE[m]);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, b.vertCount, b.count);
       drawCalls++;
     }
