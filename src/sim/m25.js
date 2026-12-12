@@ -524,7 +524,7 @@ function restoreDoctrine(engine, pr, raw) {
   pr.docCell.fill(pr.docFloor[0], 0, M25_FLOW_CELLS);
 }
 
-// S3 microbial state (R50-R53): typed arrays saved whole except the per-probe plasmid arrays (sparse triples).
+// S3 microbial state (R50-R53): typed arrays saved whole; per-probe plasmid arrays are not saved (see serializeMicrobial).
 const S3_ENG_ARR = ['aeMat', 'leachWindowUsed', 'spX', 'spY', 'spTx', 'spTy', 'spT', 'spState', 'spOwner', 'spCaste', 'spWin',
   'rockOwner', 'rockClaimExpires', 'plateTimer', 'plateContested', 'phageDwell', 'quorumHostile', 'quorumFriendly'];
 const S3_ENG_NUM = ['lastWindow', 'lastAnCount', 'lastSporeLaunchTick', 'lastSporeWakeTick', 'rockChannel', 'phageMillBudget',
@@ -533,15 +533,14 @@ const S3_PR_ARR = ['anPlate', 'anQuorum', 'anQuorumRefract', 'plasWindowXp', 'pl
 const S3_CO_ARR = ['phageCdUntil', 'crisprUntil', 'phageWindowCount'];
 
 function serializeMicrobial(m) {
-  const out = { eng: {}, num: {}, pr: {}, coop: {}, plas: [] };
+  const out = { eng: {}, num: {}, pr: {}, coop: {} };
   if (m.engines) {
     for (const k of S3_ENG_ARR) out.eng[k] = Array.from(m.engines[k]);
     for (const k of S3_ENG_NUM) out.num[k] = Number.isFinite(m.engines[k]) ? m.engines[k] : 0;
   }
   if (m.presence) {
+    // Per-probe plasmids are NOT saved: save.js respawns probes from a histogram, so slot numbers do not survive a load.
     for (const k of S3_PR_ARR) out.pr[k] = Array.from(m.presence[k]);
-    const pl = m.presence.plas, tt = m.presence.plasTTL;
-    for (let i = 0; i < pl.length; i++) if (pl[i] !== 0) out.plas.push(i, pl[i], tt[i]);
   }
   if (m.coop) for (const k of S3_CO_ARR) out.coop[k] = Array.from(m.coop[k]);
   return out;
@@ -566,12 +565,9 @@ function restoreMicrobial(m, raw) {
   }
   if (m.presence) {
     for (const k of S3_PR_ARR) restoreArr(m.presence[k], raw.pr && raw.pr[k]);
+    // Probes respawn in new slots on load, so per-probe plasmids and their carrier counts start empty.
     m.presence.plas.fill(0); m.presence.plasTTL.fill(0);
-    const pl = Array.isArray(raw.plas) ? raw.plas : [];
-    for (let i = 0; i + 2 < pl.length; i += 3) {
-      const idx = pl[i] | 0;
-      if (idx >= 0 && idx < m.presence.plas.length) { m.presence.plas[idx] = pl[i + 1] & 255; m.presence.plasTTL[idx] = pl[i + 2] & 255; }
-    }
+    m.presence.plasCarrierCount.fill(0); m.presence.plasDelCount.fill(0);
   }
   if (m.coop) for (const k of S3_CO_ARR) restoreArr(m.coop[k], raw.coop && raw.coop[k]);
 }

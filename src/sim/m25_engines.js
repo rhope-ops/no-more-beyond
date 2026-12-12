@@ -472,7 +472,7 @@ const MB = Object.freeze({
   sporeCdTicks: 200, sporeRangeMin: 0.30, sporeRangeMax: 0.44, sporeSigma: 0.03, sporeMaxWindows: 3, // range min PROVISIONAL S3
   sporeEnergy: 2, sporeWakeCdTicks: 25,
   rockChannelTicks: 200,
-  phageCostMass: 12, phageDwellTicks: 40, phageScanEvery: 5, phageReach: 0.02, phageInfectCap: 6, phageMillP: 0.25, phageMillCap: 20
+  phageCostMass: 12, phageCostMassMyx: 8, phageDwellTicks: 40, phageScanEvery: 5, phageReach: 0.02, phageInfectCap: 6, phageMillP: 0.25, phageMillCap: 20
 });
 
 const SPORE_CASTES = [0, 1, 4];
@@ -550,7 +550,7 @@ function stepMatsAndLeach(engine, eng, m) {
     const cnt = eng.matCount;
     cnt.fill(0);
     const alive = engine.alive, fac = engine.faction, cat = engine.cat, re = sw.routeEdge;
-    const N = alive.length;
+    const N = Math.min(alive.length, engine._highWaterSlot | 0);
     for (let i = 0; i < N; i++) {
       if (alive[i] && fac[i] === 0 && cat[i] === 0) {
         const e = re[i];
@@ -757,7 +757,7 @@ function stepImprovisation(engine, eng, m) {
   if (!pr) return;
   const tick = m.tick;
   if (tick % 5 === 0) { // 0.5 s plasmid ticks
-    const N = Math.min(pr.plas.length, engine.alive.length);
+    const N = Math.min(pr.plas.length, engine.alive.length, engine._highWaterSlot | 0);
     for (let i = 0; i < N; i++) {
       const b = pr.plas[i];
       if (b === 0) continue;
@@ -786,7 +786,8 @@ function stepImprovisation(engine, eng, m) {
     }
   }
   // Phage injection: the player's carrier dwells 4 s at a rival relay
-  const unlocked = m.mods.unlocksPhage || (engine.playerSpecies && engine.playerSpecies.id === 'myxococcus');
+  const isMyxPhage = Boolean(engine.playerSpecies && engine.playerSpecies.id === 'myxococcus');
+  const unlocked = m.mods.unlocksPhage || isMyxPhage;
   if (unlocked && coop && tick % MB.phageScanEvery === 0 && m25MidEra(engine)) {
     const rivals = engine.rivals;
     for (let r = 0; r < rivals.length && r < 15; r++) { // faction ids 1..15 only: coop arrays are 16 wide
@@ -800,10 +801,11 @@ function stepImprovisation(engine, eng, m) {
         eng.phageDwell[slot] = Math.min(255, eng.phageDwell[slot] + MB.phageScanEvery);
         if (eng.phageDwell[slot] < MB.phageDwellTicks) continue;
         eng.phageDwell[slot] = 0;
-        if (engine.resources.common < MB.phageCostMass) continue; // R53: 12 mass + the carrier
+        const phageCost = isMyxPhage ? MB.phageCostMassMyx : MB.phageCostMass; // R53 12 mass; R54 Myxococcus 8
+        if (engine.resources.common < phageCost) continue; // R53: cost + the carrier
         const res = attemptPhageInjection(coop, 0, rv.id, tick, rv.probes | 0, engine.phase !== 'accumulation', false);
         if (!res.ok) continue;
-        engine.resources.common -= MB.phageCostMass; // PROVISIONAL unit: 12 common stands in for 12 mass
+        engine.resources.common -= phageCost; // PROVISIONAL unit: 12 common stands in for 12 mass
         engine.killProbe(carrierIdx); // the carrier is consumed
         eng.phageInjections = (eng.phageInjections || 0) + 1;
         eng.phageMillBudget = MB.phageMillCap;

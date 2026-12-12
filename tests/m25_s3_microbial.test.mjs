@@ -214,22 +214,27 @@ function microHash(e) {
   return h;
 }
 
-test('S3-U10 save/load round trip keeps spores, rocks, plates, leach window, plasmids and phage state', () => {
+test('S3-U10 save/load keeps spores, rocks, plates, leach window and phage state; per-probe plasmids start empty', () => {
   const e = world(4242); const en = e.m25.engines, pr = e.m25.presence;
   e.windowDirective = 'expansion'; e.lowOrbitUnlocked = true;
   for (let t = 1; t <= 700; t++) { e.m25.tick = t; stepM25Microbial(e); }
   for (let i = 0; i < 30; i++) e.spawnProbe(-0.3, 0.07, 2, 1, 0, 1);
   pr.anPlate[7] = 77; en.plateContested[7] = 1; en.leachWindowUsed[2] = 55; en.rockOwner[1] = 0; en.rockClaimExpires[1] = 9;
   e.m25.coop.crisprUntil[3] = 4321; e.m25.coop.phageWindowCount[0] = 1;
-  const before = microHash(e);
   let sp = 0; for (let i = 0; i < 256; i++) if (en.spState[i]) sp++;
   assert.ok(sp >= 1 && sum(pr.plas) > 0 && en.lastSporeLaunchTick > 0, `sp ${sp} plas ${sum(pr.plas)} last ${en.lastSporeLaunchTick}`);
   const r = NMBEngine.safeLoad(e.serialize());
-  assert.equal(microHash(r), before, 'microbial state identical after load');
+  // Probes respawn in new slots on load, so no plasmid may land on another probe (or another faction).
+  const rp = r.m25.presence;
+  assert.equal(sum(rp.plas), 0, 'no per-probe plasmid survives a load');
+  assert.equal(sum(rp.plasTTL), 0);
+  assert.equal(sum(rp.plasCarrierCount), 0, 'carrier counts start at 0, so the 25% cap does not block new grants');
+  assert.equal(sum(rp.plasDelCount), 0);
+  // Everything else is identical: clear the same plasmid fields on the original and compare.
+  pr.plas.fill(0); pr.plasTTL.fill(0); pr.plasCarrierCount.fill(0); pr.plasDelCount.fill(0);
+  assert.equal(microHash(r), microHash(e), 'microbial state identical after load (plasmids excluded)');
   assert.equal(r.m25.engines.lastSporeLaunchTick, en.lastSporeLaunchTick);
-  assert.equal(r.m25.presence.plasCarrierCount[0], pr.plasCarrierCount[0]);
-  assert.equal(r.m25.presence.anPlate[7], 77); assert.equal(r.m25.coop.crisprUntil[3], 4321);
-  // N more engine-step calls on both give the same microbial hash (same engine inputs after load)
+  assert.equal(rp.anPlate[7], 77); assert.equal(r.m25.coop.crisprUntil[3], 4321);
   for (let t = 701; t <= 1100; t++) { e.m25.tick = t; r.m25.tick = t; stepM25Microbial(e); stepM25Microbial(r); }
   assert.equal(microHash(r), microHash(e), 'save -> load -> step N equals no save');
 });
