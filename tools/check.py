@@ -28,9 +28,10 @@ Plan rules:
             (same server and BROWSER_ARGS). An empty folder plans nothing. Lock: a change that edits tests/acceptance/
             and a game file together fails, unless env NMB_ACCEPTANCE_CHANGE=1 (CI sets it from the PR label
             "acceptance-change"). Lint: a line ADDED to docs/status/*.md (git diff vs base; old lines are never
-            checked) that holds done, merged, deployed, live, shipped (whole word, any case), a check mark or [x] must
-            hold `test: tests/acceptance/<id>.js`, and that file must exist. Every tests/acceptance/*.js must be
-            non-empty and hold check( or a pass phase.
+            checked) that holds done, merged, deployed, live, shipped, complete(d), finished, released, landed (whole
+            word, any case; not when it touches - . / _), or a check mark or [x], must hold
+            `test: tests/acceptance/<id>.js`, and that file must exist. Every tests/acceptance/*.js must hold a real
+            check( call or pass: true (comments and strings do not count).
   hardening a root *.js/*.mjs file or tests/hardening/ changed: each tests/hardening/*.js scenario through
             tests/hardening/run.py (working tree only; projectile_fixture.js is a shared fixture, not a scenario).
   scenarios saves/bosses/finale/cards/OVR/drawing files changed: equiv_scenarios.py (working tree: no errors and
@@ -59,7 +60,9 @@ TESTTOOLS = re.compile(r"^tools/(smoke|equiv|equiv_scenarios|browser|bench|bench
 HARDENING = re.compile(r"^[^/]+\.m?js$|^tests/hardening/")
 HARDENING_FIXTURES = {"projectile_fixture.js"}
 ACCEPT_DIR = "tests/acceptance/"
-DONE_ROW = re.compile(r"\b(?:done|merged|deployed|live|shipped)\b|\u2705|\[x\]", re.I)
+# A done word counts as a whole word; it does not count when it touches - . / _ (file names such as live-fx.js).
+DONE_ROW = re.compile(r"(?<![\w./-])(?:done|merged|deployed|live|shipped|complete|completed|finished|released|landed)"
+                      r"(?![\w/-]|\.\w)|[\u2705\u2713\u2714\u2611]|\[x\]", re.I)
 ACCEPT_TEST = re.compile(r"\btest:\s*`?(tests/acceptance/[\w.-]+\.js)`?")
 PERF = re.compile(r"^(weapon-[a-z]+|system-(world|combat|response)|[a-z-]*art|terrain|hud-ring|live-[a-z-]+|"
                   r"density|fidelity|bench|camera)\.(m?js)$|^[^/]+\.css$|^index\.html$")
@@ -154,27 +157,41 @@ def done_rows(rows, root=ROOT):
     return out
 
 
-def status_rows(base):
-    """Lines ADDED to docs/status/*.md since base (old lines are never checked: no retrofit)."""
-    rows = []
-    cur = ""
-    for line in git("diff", "--no-renames", "-U0", base, "--", "docs/status").splitlines():
-        if line.startswith("+++ "):
-            cur = line[6:]
-        elif line.startswith("+"):
+def added_lines(diff):
+    """(path, text) of each line a unified diff adds. A header counts only before the first @@ of a file;
+    inside a hunk every + line is content (an added line "++ x" shows as "+++ x")."""
+    rows, cur, hunk = [], "", False
+    for line in diff.splitlines():
+        if line.startswith("diff --git"):
+            hunk = False
+        elif not hunk and line.startswith("+++ "):
+            cur = line[4:].removeprefix("b/")
+        elif line.startswith("@@"):
+            hunk = True
+        elif hunk and line.startswith("+"):
             rows.append((cur, line[1:]))
-    for f in git("ls-files", "--others", "--exclude-standard", "--", "docs/status").splitlines():
-        rows += [(f, t) for t in (ROOT / f).read_text(encoding="utf-8").splitlines()]
     return rows
 
 
+def status_rows(base):
+    """Lines ADDED to docs/status/*.md since base (old lines are never checked: no retrofit)."""
+    rows = added_lines(git("diff", "--no-color", "--no-ext-diff", "--no-renames", "-U0", base, "--", "docs/status"))
+    for f in git("ls-files", "--others", "--exclude-standard", "--", "docs/status").splitlines():
+        if f.endswith(".md"):
+            rows += [(f, t) for t in (ROOT / f).read_text(encoding="utf-8", errors="replace").splitlines()]
+    return rows
+
+
+JS_NOISE = re.compile(r"//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`", re.S)
+
+
 def weak_tests(root=ROOT):
-    """Acceptance test files that are empty or assert nothing (no check( and no pass phase)."""
+    """Acceptance test files that assert nothing: after comments and strings are removed, no check( call and no pass: true."""
     out = []
     for f in sorted((root / "tests/acceptance").glob("*.js")):
-        text = f.read_text(encoding="utf-8")
-        if not text.strip() or not re.search(r"\bcheck\(|\bpass\b", text):
-            out.append(f"tests/acceptance/{f.name}: empty or asserts nothing (needs check( or a pass phase result)")
+        code = JS_NOISE.sub("", f.read_text(encoding="utf-8", errors="replace"))
+        if not re.search(r"\bcheck\s*\(|\bpass\s*:\s*true\b", code):
+            out.append(f"tests/acceptance/{f.name}: empty or asserts nothing (needs a check( call or pass: true)")
     return out
 
 
@@ -306,7 +323,27 @@ def selftest():
     case("an added prose row MERGED and live with no test is reported", sum("names no test" in r for r in rep) == 2)
     case("the same row with an existing test, and a row with no done word, pass", len(rep) == 3)
     case("an empty acceptance test and one with no check( are reported", len(weak) == 2)
-    case("the added status lines of this change name their tests", done_rows(status_rows(git("merge-base", "HEAD", "origin/main").strip())) == [])
+    if sh("git", "rev-parse", "--verify", "-q", "origin/main").returncode:
+        print("skip  the added status lines of this change name their tests (origin/main is missing in this clone)")
+    else:
+        case("the added status lines of this change name their tests",
+             done_rows(status_rows(git("merge-base", "HEAD", "origin/main").strip())) == [])
+    words = ["done", "merged", "deployed", "live", "shipped", "complete", "completed", "finished", "released", "landed"]
+    case("every done word is detected", all(done_rows([("s.md", f"- Feature: {w.upper()}.")]) for w in words))
+    case("every done mark is detected", all(done_rows([("s.md", f"- Feature {m}")]) for m in ["\u2705", "\u2713", "\u2714", "\u2611", "[x]"]))
+    case("a file name with live in it is not a done word",
+         done_rows([("s.md", "- Edited live-fx.js and the_live.js and a/live/b, see live.css")]) == [])
+    diff = ("diff --git a/docs/status/a.md b/docs/status/a.md\n--- a/docs/status/a.md\n+++ b/docs/status/a.md\n"
+            "@@ -1,0 +2,2 @@\n++ Feature Q: merged\n+++ not a header, merged\n")
+    case("an added line that starts with ++ is content, not a file header", added_lines(diff) ==
+         [("docs/status/a.md", "+ Feature Q: merged"), ("docs/status/a.md", "++ not a header, merged")]
+         and len(done_rows(added_lines(diff))) == 2)
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "tests/acceptance").mkdir(parents=True)
+        (Path(tmp) / "tests/acceptance/c.js").write_text("// check(true)\n/* pass: true */\nconst s = 'check(1)';\nreturn 1;")
+        (Path(tmp) / "tests/acceptance/r.js").write_text("// note\ncheck(a === 1, 'one');")
+        weak2 = weak_tests(Path(tmp))
+    case("a comment-only test is reported, a real one is not", weak2 == ["tests/acceptance/c.js: empty or asserts nothing (needs a check( call or pass: true)"])
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "a").mkdir()
         (Path(tmp) / "a/x.js").write_text("check(1);")
