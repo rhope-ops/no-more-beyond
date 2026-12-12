@@ -1199,6 +1199,7 @@ uniform float uLensTerritory;
 uniform float uSeedPhase;
 uniform float uCamAlt;
 uniform float uTime;
+uniform float uRenderScale; // back-buffer pixels per device pixel (lag fix 2026-12-12); keeps screen-pixel line widths
 uniform float uRecession;
 uniform vec4 uQuakeInfo;
 out vec4 fragColor;
@@ -1389,7 +1390,7 @@ void main() {
   float s01 = float(int(floor(t01.r * 255.0 + 0.5)) == id00);
   float s11 = float(int(floor(t11.r * 255.0 + 0.5)) == id00);
   float same = mix(mix(1.0, s10, tf.x), mix(s01, s11, tf.x), tf.y);
-  float bw = max(0.04, fwidth(same) * 1.25);
+  float bw = max(0.04, fwidth(same) * 1.25 * uRenderScale);
   float bEdge = smoothstep(0.5 + bw, 0.5 - bw, abs(same - 0.5));
   float truceDash = (id00 >= 128 && id00 < 250) ? step(0.45, fract((wx + wy) * 32.0)) : 1.0;
   float terrMask = hasOwner * step(0.08, t00.g) * fog.r * revealed;
@@ -2380,6 +2381,7 @@ export class NMBRenderer {
       uSeedPhase:     gl.getUniformLocation(this._progPlanet, 'uSeedPhase'),
       uCamAlt:        gl.getUniformLocation(this._progPlanet, 'uCamAlt'),
       uTime:          gl.getUniformLocation(this._progPlanet, 'uTime'),
+      uRenderScale:   gl.getUniformLocation(this._progPlanet, 'uRenderScale'),
       uRecession:     gl.getUniformLocation(this._progPlanet, 'uRecession'),
       uQuakeInfo:     gl.getUniformLocation(this._progPlanet, 'uQuakeInfo')
     };
@@ -3716,6 +3718,7 @@ export class NMBRenderer {
     gl.uniform1f(this._uPlanet.uSeedPhase, this._seedPhase || 0.0);
     gl.uniform1f(this._uPlanet.uCamAlt, this._camBasis.alt || 0.03);
     gl.uniform1f(this._uPlanet.uTime, t);
+    gl.uniform1f(this._uPlanet.uRenderScale, this.renderScale || 1);
     gl.uniform1f(this._uPlanet.uRecession, recession);
     if (quake) {
       gl.uniform4f(this._uPlanet.uQuakeInfo, quake.x, quake.y, quake.r, quake.intensity);

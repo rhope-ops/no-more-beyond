@@ -34,7 +34,7 @@ export function adaptRenderScaleState(state, frameMs, cfg) {
       state.slowT = 0; state.ema = 0;
       return true;
     }
-  } else if (state.ema < cfg.fastFrameMs && state.scale < state.cap - 1e-6 && state.scale + cfg.step < state.bad - 1e-6) {
+  } else if (state.ema <= cfg.fastFrameMs && state.scale < state.cap - 1e-6 && Math.round((state.scale + cfg.step) * 100) < Math.round(state.bad * 100)) {
     state.fastT += dt; state.slowT = 0;
     if (state.fastT >= cfg.fastHoldSec) {
       state.scale = Math.min(state.cap, Math.round((state.scale + cfg.step) * 100) / 100);
