@@ -76,6 +76,7 @@ BUNDLE_ORDER: tuple[str, ...] = (
     "src/ux/replay.js",
     "src/ux/hw_tier_pref.js",
     "src/ux/acoustics.js",
+    "src/ux/intro_telemetry.js",
     "src/m25_hud.js",
     "src/ux/debug_readout.js",
     "src/live_loop.js",

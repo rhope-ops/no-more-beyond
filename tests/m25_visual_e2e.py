@@ -667,6 +667,11 @@ def run_visual_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
     # 7. Theater Mode (R80, H key) & Corner PiP (R92, E95) & >= 88% unobstructed canvas
+    # Decision D2 (2026-12-12): R80 applies to the persistent HUD; first-run tutorial card is exempt.
+    page.evaluate(
+        "() => { const c = document.getElementById('tutorialCard'), b = document.getElementById('btnTutHideAll'); if (c && !c.hidden && b) b.click(); }"
+    )
+    harness.render_frames(page, count=2, min_step_ms=15)
     canvas_coverage = page.evaluate(
         """() => {
       const c = document.getElementById('gameCanvas');
@@ -905,6 +910,10 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     bind_m25_engine(page, harness)
 
     # ---- A69: glass HUD >= 88 % unobstructed at 1280x720 and 1440 px, theater H, E79, ticker <= 3 chips.
+    # Decision D2 (2026-12-12): R80 applies to the persistent HUD; first-run tutorial card is exempt.
+    page.evaluate(
+        "() => { const c = document.getElementById('tutorialCard'), b = document.getElementById('btnTutHideAll'); if (c && !c.hidden && b) b.click(); }"
+    )
     fractions: dict[str, Any] = {}
     for width in (1280, 1440):
         page.set_viewport_size({"width": width, "height": 720 if width == 1280 else 900})
