@@ -188,7 +188,22 @@ export function bootNMB() {
     createFresh: () => new NMBEngine(dynSeed, bootCfg())
   });
   let engine = loadRes.engine || new NMBEngine(dynSeed, bootCfg());
-  if (loadRes.status === 'v1_backed_up') {
+  // M2.5 is off in the live game (GAME.m25Live, the Maintainer 2026-12-12). A save with M2.5 on is copied to a backup key
+  // and a new M2.5-off world starts. If the copy fails, the save loads unchanged (no data loss).
+  let m25Archived = false;
+  if (loadRes.status === 'loaded' && loadRes.raw && !GAME.m25Live && engine.m25 && engine.m25.enabled) {
+    try {
+      bootStorage.setItem(`${GAME.saveKey}.m25-backup-${Date.now()}`, loadRes.raw);
+      engine = new NMBEngine(dynSeed, bootCfg());
+      bootStorage.setItem(GAME.saveKey, engine.serialize());
+      m25Archived = true;
+    } catch (_) {
+      engine = loadRes.engine;
+    }
+  }
+  if (m25Archived) {
+    engine.logEvent('M2.5 swarm world archived; new world started');
+  } else if (loadRes.status === 'v1_backed_up') {
     engine.logEvent('Previous v1 save archived; initialized v2 world');
   } else if (loadRes.status === 'loaded' && loadRes.raw) {
     try {

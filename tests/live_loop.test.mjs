@@ -46,9 +46,10 @@ function toAccumulation(e) {
   return e;
 }
 
-test('live config: a fresh world runs M2.5 (GAME.m25Live) and keeps it through a reload', () => {
-  assert.equal(GAME.m25Live, true);
-  const cfg = liveWorldConfig(GAME.presets.standard);
+test('live config: M2.5 is off in the live game (GAME.m25Live, 2026-12-12); an explicit config.m25 still wins', () => {
+  assert.equal(GAME.m25Live, false);
+  assert.equal(liveWorldConfig(GAME.presets.standard).m25, false);
+  const cfg = liveWorldConfig({ ...GAME.presets.standard, m25: true });
   assert.equal(cfg.m25, true);
   const e = toAccumulation(new NMBEngine(20261212, cfg));
   assert.equal(e.m25.enabled, true, 'engine.m25.enabled');
@@ -60,12 +61,14 @@ test('live config: a fresh world runs M2.5 (GAME.m25Live) and keeps it through a
 });
 
 test('live config at boot: the R62-HW tier cap and reduced motion apply to the first world', () => {
-  const auto = liveWorldConfig(GAME.presets.standard, { hwProfile: { tier: 'Low' }, storage: memStorage() });
+  const off = liveWorldConfig(GAME.presets.standard, { hwProfile: { tier: 'Low' }, storage: memStorage() });
+  assert.equal(off.m25, false);
+  const auto = liveWorldConfig({ ...GAME.presets.standard, m25: true }, { hwProfile: { tier: 'Low' }, storage: memStorage() });
   assert.equal(auto.m25, true);
   assert.equal(auto.maxProbes, HW_TIERS.Low);
   assert.equal(auto.hwTier, 'Low');
   assert.equal(new NMBEngine(7, auto).m25.enabled, true);
-  const picked = liveWorldConfig(GAME.presets.standard, { hwProfile: { tier: 'Low' }, storage: memStorage({ 'nmb-hw-tier-v1': 'High' }), reducedMotion: true });
+  const picked = liveWorldConfig({ ...GAME.presets.standard, m25: true }, { hwProfile: { tier: 'Low' }, storage: memStorage({ 'nmb-hw-tier-v1': 'High' }), reducedMotion: true });
   assert.equal(picked.maxProbes, HW_TIERS.High);
   assert.equal(picked.reducedMotion, true);
 });
@@ -157,7 +160,7 @@ test('Next World keeps the M2.5 state of the finished world', () => {
   const off = new NMBEngine(31, { ...GAME.presets.standard });
   assert.equal(nextWorldConfig(off).m25, false, 'an old flag-off world stays flag-off');
   assert.equal(new NMBEngine(32, liveWorldConfig(nextWorldConfig(off))).m25.enabled, false);
-  const on = new NMBEngine(33, liveWorldConfig(GAME.presets.standard));
+  const on = new NMBEngine(33, liveWorldConfig({ ...GAME.presets.standard, m25: true }));
   assert.equal(nextWorldConfig(on).m25, true);
 });
 
