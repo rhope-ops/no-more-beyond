@@ -388,6 +388,14 @@ test('S2-15 R48 Measured timeout with have >= need/2 extends once, then Seeds', 
   for (let t = 0; t < 700 && e.m25.tick < dl2; t++) { hold(e); pin(); e.step(0.1); }
   assert.equal(co.asmState[s], 3, 'packed into a Seed after the extension');
   assert.equal(co.facSeedCount[0], 1);
+  // Resume pays nothing: with no MK-II+ tier affordable the menu still offers it, and the engine resumes it
+  zeroRes(e);
+  assert.equal(e._canAffordRepTier(1), false, 'no MK-II alloys');
+  assert.equal(e.hasPlayerSeedAt(cx, cy), true, 'menu sees the Seed at this cell');
+  assert.equal(e.hasPlayerSeedAt(cx + 0.5, cy), false, 'no Seed elsewhere');
+  assert.equal(e.openQuorumCall(cx, cy), s, 'Seed resumed without alloys');
+  assert.equal(co.asmState[s], 1, 'gathering again');
+  assert.equal(e.hasPlayerSeedAt(cx, cy), false, 'no Seed left after the resume');
 });
 
 test('S2-16 R49 Avatar fails at completion when Memory is too full: no Avatar, 90% refund', () => {

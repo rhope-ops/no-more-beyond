@@ -1130,8 +1130,10 @@ export function bootNMB() {
         status = `${st.asmOpen} open · ${st.asmSeeds} seeds`;
         let canTier = false;
         for (let t = 5; t >= 2 && !canTier; t--) canTier = engine._canAffordRepTier(t - 1);
-        short = !canTier;
-        cost = short ? 'Needs the alloys for an MK-II or higher probe' : 'Best affordable MK tier · cost held until done';
+        const seedHere = engine.hasPlayerSeedAt(radialWorld.x, radialWorld.y);
+        short = !canTier && !seedHere;
+        cost = seedHere ? 'Resume the Seed here · no new cost'
+          : (short ? 'Needs the alloys for an MK-II or higher probe' : 'Best affordable MK tier · cost held until done');
         disabled = disabled || short;
       } else if (it.id === 'm25:avatar') {
         const pv = getAvatarPreview();
@@ -1141,7 +1143,7 @@ export function bootNMB() {
         cost = `${cfg.avatarCostExotic} Exotic · ${cfg.avatarCostNevenite} Nevenite · ${st.avLock} Memory`;
         const freeMem = engine.getEffectiveCapacity() - engine.getArchiveUsed();
         short = (engine.resources?.exotic || 0) < cfg.avatarCostExotic || (engine.resources?.nevenite || 0) < cfg.avatarCostNevenite
-          || freeMem < st.avLock;
+          || freeMem < st.avLock || st.avCooldown === 1;
         disabled = disabled || on || short;
       } else if (it.id === 'm25:reabsorb') {
         status = st.avAlive ? AVATAR_ASPECTS[st.avAspect].name : 'none';

@@ -76,7 +76,7 @@ function costMu(cost) {
 const STATUS = {
   fcActive: 0, fcQ: 0, fcRadius: 0.11, fcUpkeep: 0, fcFee: 0,
   asmOpen: 0, asmSeeds: 0, asmAvatarPending: 0,
-  avAlive: 0, avAspect: 0, avLock: 0,
+  avAlive: 0, avAspect: 0, avLock: 0, avCooldown: 0,
   chains: 0, chainLinks: 0, slingCd: 0, slingCharging: 0, slingMin: 96
 };
 
@@ -153,6 +153,18 @@ export const m25PlayerMethods = {
     const pl = this.m25.player;
     if (!pl || pl.fcBonus <= 0 || !pl.fcBaked) return 0;
     return (this.m25.presence.cellFx[worldToFlowCell(x, y)] & CELLFX_FC) !== 0 ? pl.fcBonus : 0;
+  },
+
+  // R48: true when the player has a Portable Seed at the flow cell of (wx, wy); resuming it pays nothing (menu enable).
+  hasPlayerSeedAt(wx, wy) {
+    const m = this.m25;
+    if (!m || !m.enabled || !m.coop || !Number.isFinite(wx) || !Number.isFinite(wy)) return false;
+    const co = m.coop;
+    const cell = worldToFlowCell(wx, wy);
+    for (let s = 0; s < ASM_SLOTS_PER_FAC; s++) {
+      if (co.asmState[s] === ASM_SEED && co.asmCell[s] === cell) return true;
+    }
+    return false;
   },
 
   // R48 Quorum Call: open a cooperative assembly at a world point (or resume the player's Seed there).
@@ -391,6 +403,7 @@ export const m25PlayerMethods = {
     st.avAlive = co.avAlive[0];
     st.avAspect = co.avAspect[0];
     st.avLock = getAvatarMemoryLock(this._m25AvatarLockTier());
+    st.avCooldown = ((this.m25.tick | 0) < co.avCooldownUntil[0]) ? 1 : 0;
     st.chains = 0;
     st.chainLinks = 0;
     st.slingCd = 0;
