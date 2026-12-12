@@ -99,8 +99,8 @@ def open_overrides(page):
     page.wait_for_selector("#radialOverrideSub .sub-item", state="visible", timeout=5000)
 
 
-def click_row(page, name):
-    """Click one sub-menu row by its name (waits until it is enabled)."""
+def click_row(page, name, before=None):
+    """Click one sub-menu row by its name (waits until it is enabled); `before(page)` runs just before the click."""
     open_overrides(page)
     row = page.locator("#radialOverrideSub .sub-item", has_text=name).first
     row.wait_for(state="visible", timeout=5000)
@@ -110,6 +110,8 @@ def click_row(page, name):
         arg=name,
         timeout=60000,
     )
+    if before:
+        before(page)
     row.click()
 
 
@@ -199,15 +201,8 @@ def run(headed):
           const row = [...document.querySelectorAll('#radialOverrideSub button')].find(b => b.textContent.includes('Quorum Call'));
           return { afford: [1, 2, 3, 4].map(t => e._canAffordRepTier(t)), rowDisabled: row ? row.disabled : 'none',
                    radialOpen: document.getElementById('radial').classList.contains('open'), res: { ...e.resources } }; }""")
-        click_row(page, "Quorum Call")
-        # Measured 2026-12-12: the open event can land after the first read that follows the click (cause not
-        # found). Only the menu row calls openQuorumCall (the game loop never does), so wait up to 5 s for it.
-        try:
-            page.wait_for_function(
-                "(n) => window.__nmb.getEngine().events.filter(v => /^QUORUM CALL .* ASSEMBLY OPEN$/.test(v.msg)).length > n",
-                arg=n_before, timeout=5000)
-        except Exception:  # noqa: BLE001  the check below reports the counts
-            pass
+        # The 200 test probes spend Common on replication within about 1 s: refill right before the click.
+        click_row(page, "Quorum Call", before=grant)
         n_after = page.evaluate("() => window.__nmb.getEngine().events.filter(v => /^QUORUM CALL .* ASSEMBLY OPEN$/.test(v.msg)).length")
         st = engine_state(page)
         check("Quorum Call opens an assembly", n_after == n_before + 1, f"open events {n_before} -> {n_after}; before click {diag}; {st}")

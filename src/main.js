@@ -1128,14 +1128,20 @@ export function bootNMB() {
       } else if (it.id === 'm25:quorum') {
         on = st.asmOpen > 0;
         status = `${st.asmOpen} open · ${st.asmSeeds} seeds`;
-        cost = 'Best affordable MK tier · cost held until done';
+        let canTier = false;
+        for (let t = 5; t >= 2 && !canTier; t--) canTier = engine._canAffordRepTier(t - 1);
+        short = !canTier;
+        cost = short ? 'Needs the alloys for an MK-II or higher probe' : 'Best affordable MK tier · cost held until done';
+        disabled = disabled || short;
       } else if (it.id === 'm25:avatar') {
         const pv = getAvatarPreview();
         on = st.avAlive === 1 || st.asmAvatarPending === 1;
         status = st.avAlive ? AVATAR_ASPECTS[st.avAspect].name : `${pv.aspect.name} ${Math.round(pv.share * 100)}%`;
         rec.metaEl.textContent = st.avAlive ? 'Avatar lives' : (st.asmAvatarPending ? 'Choir convening' : 'Aspect at this site');
         cost = `${cfg.avatarCostExotic} Exotic · ${cfg.avatarCostNevenite} Nevenite · ${st.avLock} Memory`;
-        short = (engine.resources?.exotic || 0) < cfg.avatarCostExotic || (engine.resources?.nevenite || 0) < cfg.avatarCostNevenite;
+        const freeMem = engine.getEffectiveCapacity() - engine.getArchiveUsed();
+        short = (engine.resources?.exotic || 0) < cfg.avatarCostExotic || (engine.resources?.nevenite || 0) < cfg.avatarCostNevenite
+          || freeMem < st.avLock;
         disabled = disabled || on || short;
       } else if (it.id === 'm25:reabsorb') {
         status = st.avAlive ? AVATAR_ASPECTS[st.avAspect].name : 'none';
