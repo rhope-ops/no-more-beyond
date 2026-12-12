@@ -139,10 +139,10 @@ def run(headed):
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        # M2.5 is off in the live game (GAME.m25Live false, the Maintainer 2026-12-12) and S2 stays behind the flag.
-        # Test setup only: serve the catalog with m25Live true, so the live page itself builds an M2.5 world.
+        # S2 runs behind the M2.5 flag; the live default (GAME.m25Live) can be on or off. Test setup only: serve
+        # the catalog with m25Live true, so the live page itself builds an M2.5 world either way.
         catalog = (ROOT / "src" / "catalog.js").read_text(encoding="utf-8")
-        assert "m25Live: false," in catalog, "catalog flag text changed; update this test setup"
+        assert "m25Live: true," in catalog or "m25Live: false," in catalog, "catalog flag text changed; update this test setup"
         catalog_on = catalog.replace("m25Live: false,", "m25Live: true,", 1)
         page.route("**/src/catalog.js", lambda route: route.fulfill(
             status=200, content_type="text/javascript", body=catalog_on))
