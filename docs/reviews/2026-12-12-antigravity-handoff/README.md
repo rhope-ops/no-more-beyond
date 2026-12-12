@@ -27,7 +27,7 @@ Order of authority (from `AGENTS.md`): the Maintainer's current message > `AGENT
 | #121 | S5 branch (base `5bc224a`) | S5 World events, work in progress, do not merge. Head `85dbb83`. Item 1 bolides done and tested; item 2 Spire: relay path tested, choir contest fails S5-04 ("contested"); items 3–7 built, not tested; item 8 docs not started. S5-01..03 PASS, S5-04 FAIL, S5-05..12 not run. `tools/check.py --no-perf` PASS; check.sh, e2e, S2, m1, perf not run since the changes; no review. | Read the PR body first: next steps, gotchas, PROVISIONAL values. Decision D1 in section 2a sets its scope. |
 | #115 | `claude/prompt-audit-fixes` | Instruction-file changes (lane C). | Only the Maintainer decides. Do not merge. |
 
-## 2a. Open decisions for the Maintainer (ask both in one round)
+## 2a. Decisions for the Maintainer (all answered 2026-12-12: D1 = A, D2 = A, D3 approved; rows in `docs/DECISIONS.md`, Phase C answers in `docs/specs/phase-c-test-plan.md`)
 
 - **D1, S5 scope (from the Sim lane).** The space features R74 megastructures, R75 star-lift, R76 shepherding, R77 jammers, R78 whip-sling to the Rogue Visitor and R83 NG+ start are player actions, and the live game has almost no space input. A) REC: S5 = planet events (R69 bolides and Spire, R71 truce and apex pivot, R89 vents, R90 quakes and storm steering) plus the space events that happen by themselves (R78 Rogue Visitor spawn, R75 CME backlash); the space player actions move into the M3-reachability stage, which builds one space input surface for R38/R40–R43 and R74–R78/R83 together (a UI change: preview first). B) S5 builds space controls now. C) Space actions only by rival AI in S5; player input later. The lane started A's planet part.
 - **D2, R80 "≥ 88% canvas unobstructed at 1280×720" (from the S4 lane).** A69 and V7 fail. Measured: persistent HUD alone 88.2% (1280×720) and 90.6% (1440×900); with the first-run tutorial card (286×204 px) 81.7% and 86.0%. Any tutorial card size fails at 1280×720. A) REC: the rule applies to the persistent HUD; the first-run tutorial card is exempt (it closes with Hide or at the tutorial end); the test hides the tutorial before it measures; no game change. B) A compact 1-line tutorial card in M2.5 worlds (UI change, screenshot gate). C) Hide the tutorial card while the M2.5 HUD is on.
@@ -40,7 +40,7 @@ Order of authority (from `AGENTS.md`): the Maintainer's current message > `AGENT
 3. M1 partials: R1, R2, R6, R8, R16, R22.
 4. M3 reachability: R38, R40–R43.
 5. M6 (fresh full review of the wired M2.5) and M7 (E2E checks).
-6. Phase C waves C1–C6, one PR each. BLOCKED until the Maintainer approves the Phase C spec and answers Q0–Q14 in `docs/specs/phase-c-test-plan.md` "Open spec questions". A94–A96 are not defined anywhere: ask the Maintainer.
+6. Phase C waves C1–C6, one PR each. Spec approved and Q0–Q14 answered 2026-12-12 (`docs/specs/phase-c-test-plan.md`). First task: draft A94–A96 from the spec text for the Maintainer's approval (Q14).
 7. The "E2E audit" (decision 1A, 2026-12-11).
 8. Probe scale stage: fix A45 (60-APM bot +3.11% > 3%) and parity smoke `--m25` (17/20, Eco W7–W10 60% < 70%), sim heading and replication morph bits, probe size; rerun the bench page.
 
