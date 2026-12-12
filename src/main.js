@@ -1821,7 +1821,6 @@ export function bootNMB() {
     closeDialog(modalMenu);
   }
   if (modalMenu) {
-    document.getElementById('btnMenu')?.addEventListener('click', openMenu);
     document.getElementById('btnMenuClose').addEventListener('click', () => { closeMenu(); audio.playUiClick?.(); });
     document.getElementById('btnMenuResume').addEventListener('click', () => { closeMenu(); audio.playUiClick?.(); });
     btnMenuNewGame.addEventListener('click', () => {
@@ -2191,8 +2190,8 @@ export function bootNMB() {
       if (hadOverlay) audio.playUiClick?.();
       return;
     }
-    if (modalMenu && !modalMenu.hidden) return;
     if (e.key === '?') {
+      if (modalMenu && !modalMenu.hidden) return;
       if (modalGuide && modalGuide.hidden) openGuide('controls');
       else closeGuide(false);
       return;
@@ -2211,7 +2210,8 @@ export function bootNMB() {
       toggleAudioMute();
       return;
     }
-    // Keep native keyboard navigation inside blocking dialogs
+    // Keep native keyboard navigation inside blocking dialogs (M, F8 and F9 above still work with the menu open)
+    if (modalMenu && !modalMenu.hidden) return;
     if (modalGuide && !modalGuide.hidden) return;
     if (!modalWorld.hidden) {
       if (e.key === 'w' || e.key === 'W') {

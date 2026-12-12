@@ -10,7 +10,7 @@ Checks, in a headless browser on a local server:
   4. the Performance Readout button toggles the F8 readout;
   5. Esc goes back from Settings to the menu (also with a slider focused), ? does not open the Field Manual under
      the menu, and Esc again closes the menu; the sim runs again;
-  5b. the Menu button on the HUD opens the menu (for touch);
+  5b. M still mutes with the menu open, and the 5 bottom HUD buttons stay visible at 1280x720;
   6. New Game asks to confirm after window 1, then starts a new world at window 1 with a new seed;
   7. the menu sits above the card draft and World Parameters sits above the card draft;
   8. Esc with World Parameters open closes it and does not open the menu.
@@ -106,10 +106,17 @@ def main(argv=None):
                   back_from_slider and back and no_guide and closed and t3 > t2,
                   f"from slider {back_from_slider}, back {back}, no guide {no_guide}, closed {closed}, {t2} -> {t3}")
 
-            page.click("#btnMenu")
-            via_button = shown(page, "#modalMenu")
             page.keyboard.press("Escape")
-            check("the Menu button opens the menu (touch)", via_button and not shown(page, "#modalMenu"))
+            page.keyboard.press("m")
+            muted = page.evaluate("() => document.getElementById('btnMute').getAttribute('aria-pressed')")
+            page.keyboard.press("m")
+            page.keyboard.press("Escape")
+            hud = page.evaluate("""() => ['btnOpenRadial', 'btnChronHint', 'btnDormancy', 'btnNewWorld', 'btnTutorial'].map(id => {
+              const r = document.getElementById(id).getBoundingClientRect();
+              const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+              return Boolean(hit && (hit.id === id || hit.closest('#' + id)));
+            })""")
+            check("M mutes with the menu open; the 5 HUD buttons stay visible", muted == "true" and all(hud), f"mute {muted}, hud {hud}")
 
             seed0 = page.evaluate("() => { const e = window.__nmb.getEngine(); e.windowNum = 3; return e.seed; }")
             page.keyboard.press("Escape")
