@@ -23,4 +23,5 @@ Then: M6 audit (fresh Opus review), M7 E2E checks, playable page (deploy needs t
 
 - S1: merged 2026-12-11 (PR #95) and deployed (v2.2.0-m25).
 - S3: Lane D in a separate cloud session (PR #96). Phase C prep: Lane E in a separate cloud session.
-- Probe look: proposals page, awaiting the Maintainer's pick.
+- Probe look: decided 2026-12-12, "Blend" (see `docs/DECISIONS.md`); build after the lag fix (`docs/reviews/2026-12-12-lag-report/README.md`).
+- Hand-off 2026-12-11 21:00 CST: `docs/reviews/2026-12-12-handoff.md`.
