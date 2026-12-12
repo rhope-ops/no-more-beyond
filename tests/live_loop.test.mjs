@@ -9,12 +9,14 @@
  * without m25 (an old save) and config.m25 === false stay flag-off. (2) The live frame scheduler
  * (stepLiveEngine, the code main.js runs each screen frame) runs the 0.5 s swarm systems 20 +/- 2 times over
  * 10 s of real time at 1x (60 Hz and 144 Hz screens) and about 80 times at 4x. (3) planSimSteps carries the
- * sub-step remainder and caps at GAME.pacing.maxSimStepsPerFrame.
+ * sub-step remainder and caps at GAME.pacing.maxSimStepsPerFrame. (4) Render interpolation: the drawn probe position
+ * moves on screen frames between sim steps at 1x and at the 0.10x birth focus, the swarm64k sub-tick grows, and the
+ * sim state stays bit-identical to plain 0.1 s steps. (5) Next World keeps the finished world's M2.5 state.
  */
 import assert from 'node:assert/strict';
 import { NMBEngine } from '../src/sim.js';
 import { GAME } from '../src/catalog.js';
-import { liveWorldConfig, createSimClock, planSimSteps, stepLiveEngine } from '../src/live_loop.js';
+import { liveWorldConfig, nextWorldConfig, createSimClock, planSimSteps, stepLiveEngine } from '../src/live_loop.js';
 import { HW_TIERS } from '../src/hw_probe.js';
 
 let passed = 0;
@@ -146,6 +148,79 @@ test('decision prompt: the 0.02x per-frame breathing step stays and the clock re
   assert.equal(stepLiveEngine(e, clock, 1 / 60, 0.02, 1), 1);
   assert.deepEqual(arg, [1 / 60, 0.02]);
   assert.equal(clock.acc, 0);
+});
+
+test('Next World keeps the M2.5 state of the finished world', () => {
+  const off = new NMBEngine(31, { ...GAME.presets.standard });
+  assert.equal(nextWorldConfig(off).m25, false, 'an old flag-off world stays flag-off');
+  assert.equal(new NMBEngine(32, liveWorldConfig(nextWorldConfig(off))).m25.enabled, false);
+  const on = new NMBEngine(33, liveWorldConfig(GAME.presets.standard));
+  assert.equal(nextWorldConfig(on).m25, true);
+});
+
+// Frames at 60 Hz with the given sim rate scale: for each frame with no sim step, does the drawn position of a
+// moving regular probe change? Returns { eligible, moved, subTickGrew, stepFrames }.
+function interpRun(scale, frames) {
+  const e = toAccumulation(new NMBEngine(20261214, liveWorldConfig(GAME.presets.standard)));
+  const clock = createSimClock();
+  for (let f = 0; f < 120; f++) stepLiveEngine(e, clock, 1 / 60, 1, 1); // warm-up at 1x
+  const ip = clock.interp;
+  let eligible = 0, moved = 0, subTickGrew = 0, stepFrames = 0;
+  let prevDraw = null, prevSub = ip.subTick;
+  for (let f = 0; f < frames; f++) {
+    const n = stepLiveEngine(e, clock, 1 / 60, 1, scale);
+    const ids = e._activeIds, len = e._internal.activeLen;
+    // the drawn positions of every live regular probe this frame
+    const draw = new Float64Array(e.px.length * 2).fill(NaN);
+    for (let k = 0; k < len; k++) {
+      const i = ids[k];
+      const q = ip.at(e, i);
+      draw[i * 2] = q[0]; draw[i * 2 + 1] = q[1];
+    }
+    if (n > 0) stepFrames++;
+    if (n === 0 && prevDraw) {
+      if (ip.subTick > prevSub) subTickGrew++;
+      for (let k = 0; k < len; k++) {
+        const i = ids[k];
+        // a probe that moved in the last step and has a snapshot is "moving between steps"
+        if (ip.stamp[i] !== ip.seq) continue;
+        const dx = e.px[i] - ip.px[i], dy = e.py[i] - ip.py[i];
+        if (dx * dx + dy * dy < 1e-12 || dx * dx + dy * dy > GAME.pacing.interpMaxJump ** 2) continue;
+        eligible++;
+        if (draw[i * 2] !== prevDraw[i * 2] || draw[i * 2 + 1] !== prevDraw[i * 2 + 1]) moved++;
+      }
+    }
+    prevDraw = draw;
+    prevSub = ip.subTick;
+  }
+  return { eligible, moved, subTickGrew, stepFrames };
+}
+
+for (const scale of [1, 0.1]) {
+  test(`render interpolation at ${scale}x: the drawn probe moves on frames between sim steps`, () => {
+    const r = interpRun(scale, scale === 1 ? 60 : 240);
+    console.log(`  ${scale}x: stepFrames=${r.stepFrames} eligible=${r.eligible} moved=${r.moved} subTickGrew=${r.subTickGrew}`);
+    assert.ok(r.stepFrames > 0, 'some frames step');
+    assert.ok(r.eligible > 50, `eligible=${r.eligible}`);
+    assert.equal(r.moved, r.eligible, 'every moving probe changes its drawn position between steps');
+    assert.ok(r.subTickGrew > 0, 'the swarm64k sub-tick grows between steps');
+  });
+}
+
+test('render interpolation does not change the sim: state equals plain 0.1 s steps', () => {
+  const a = toAccumulation(new NMBEngine(20261215, liveWorldConfig(GAME.presets.standard)));
+  const b = toAccumulation(new NMBEngine(20261215, liveWorldConfig(GAME.presets.standard)));
+  const clock = createSimClock();
+  let steps = 0;
+  for (let f = 0; f < 600; f++) {
+    steps += stepLiveEngine(a, clock, 1 / 60, 1, 1);
+    clock.interp.at(a, a._activeIds[0]);
+  }
+  for (let k = 0; k < steps; k++) b.step(0.1, 0);
+  assert.equal(a._tickSeq, b._tickSeq);
+  const strip = (e) => { const o = JSON.parse(e.serialize()); delete o.savedAt; return JSON.stringify(o); };
+  assert.ok(strip(a) === strip(b), 'serialized state (without savedAt) is identical');
+  assert.ok(Buffer.from(a.px.buffer).equals(Buffer.from(b.px.buffer)) && Buffer.from(a.py.buffer).equals(Buffer.from(b.py.buffer)), 'px/py bit-identical');
 });
 
 console.log(`\n${passed} passed`);

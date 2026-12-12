@@ -214,7 +214,8 @@ export const GAME = Object.freeze({
     windowByScale: [105, 120, 135, 135, 150, 150, 150, 180, 180, 180], // Locked 10-window planetary pacing (1,485s total; W11+ stays 180s)
     speeds: [1, 2, 4],
     simStepSec: 0.1, // Live loop fixed sim step in game seconds (10 Hz at 1x; the 0.5 s swarm systems stagger on _tickSeq % 5)
-    maxSimStepsPerFrame: 4 // Live loop cap per screen frame (R27); time beyond the cap is dropped, the sub-step remainder carries
+    maxSimStepsPerFrame: 4, // Live loop cap per screen frame (R27); time beyond the cap is dropped, the sub-step remainder carries
+    interpMaxJump: 0.05 // Render interpolation: a regular probe that moved further in one step (world units) draws at its sim position (respawn, slot reuse)
   },
 
   // Locked Window Directives (chosen on every Awakening; gains Mastery Rank I -> V over time)

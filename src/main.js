@@ -5,7 +5,7 @@ import { NMBEngine, CAT_DIRECTOR } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
-import { liveWorldConfig, createSimClock, stepLiveEngine } from './live_loop.js';
+import { liveWorldConfig, nextWorldConfig, createSimClock, stepLiveEngine } from './live_loop.js';
 
 const RES_SVGS = {
   common: '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" stroke="#9aa4b2" stroke-width="1.2"/></svg>',
@@ -1896,7 +1896,7 @@ export function bootNMB() {
     unlockAudio();
     const keptMeta = engine.metaInsights;
     const nextSeed = ((engine.seed + 7919) >>> 0) || 1;
-    const nextCfg = liveWorldConfig(engine.config);
+    const nextCfg = nextWorldConfig(engine);
     const nextEng = new NMBEngine(nextSeed, m25Hud ? m25Hud.newWorldConfig(nextCfg) : nextCfg);
     nextEng.metaInsights = keptMeta;
     bindEngine(nextEng, { resetIntro: false });
@@ -2679,6 +2679,7 @@ export function bootNMB() {
   let lastEventTs = performance.now();
   let dilatedScale = 1.0;
   const simClock = createSimClock();
+  renderer.simInterp = simClock.interp; // render interpolation between fixed sim steps (src/live_loop.js)
   let prevInDecision = false;
   let miracleFollowedIdx = -1;
   let combatEnterTimer = 0;
