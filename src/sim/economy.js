@@ -483,6 +483,8 @@ export const economyMethods = {
 
       // Wave A4: Window-end Metabolic Singularity consolidated mass share evaluation (R33.2)
       this._evaluateWindowConvergence();
+      // S5 (M2.5): truce frontier, Spire decay and the window dominance share (after the R33.2 shares)
+      if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldWindowEnd();
 
       // Equal-Parity Convex Exhaustion End-of-Window Settlement (R31, E13)
       const exCfg = GAME.antiSnowball.exhaustion;

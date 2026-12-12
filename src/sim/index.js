@@ -25,6 +25,7 @@ import {
   stepFocalCoherenceTick, stepDoctrinePropagation, stepDoctrineFieldRebuild, emitDoctrineWave, M25_DOC_CORE_MOVE_TICKS
 } from './m25_presence.js';
 import { m25PlayerMethods } from './m25_player.js';
+import { m25WorldMethods } from './m25_world.js';
 import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
 
@@ -393,6 +394,8 @@ export class NMBEngine {
     if (GAME.m25x.chains && m.chains) {
       stepM25Chains(this, dt);
     }
+    // S5 world events: bolides, Precursor Spire, apex pivot, storm steering, abyssal vents (1 Hz passes)
+    if (m.world) this._tickM25World();
   }
 
   // R45: keep the player's docQ field current (Core + live Forward Relays), fire pending clicks after the
@@ -511,5 +514,6 @@ Object.assign(
   spacePatrolMethods,
   spaceO2SMethods,
   spaceDysonMethods,
-  m25PlayerMethods
+  m25PlayerMethods,
+  m25WorldMethods
 );

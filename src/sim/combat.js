@@ -411,6 +411,7 @@ export const combatMethods = {
     const siegeCnt = this._internal.siegeCnt;
     const siegePow = this._internal.siegePow;
     const soldierMult = this.mods.soldierCombatMult || 1.0;
+    const w25 = Boolean(this.m25 && this.m25.enabled && this.m25.world); // S5 truce / apex hooks (M2.5 only)
 
     for (let a = 0; a < numRivals; a++) {
       const rA = this.rivals[a];
@@ -525,6 +526,11 @@ export const combatMethods = {
               if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: nd.x, y: nd.y }; }
             }
           }
+          if (w25) {
+            // S5 R71: apex pivot re-aims a weaker rival's raid; a raid on the player breaks a truce (E67, E68)
+            bestTgt = this._m25WorldApexTarget(rA, bestTgt);
+            if (bestTgt && bestTgt.rivalId === 0) this._m25WorldHostile(rA.id);
+          }
           rA.raidTarget = bestTgt;
         }
       }
@@ -598,6 +604,7 @@ export const combatMethods = {
 
       let underSiege = false;
       const rLogM = Math.max(1.0, rA.logicalMultiplier || 1.0);
+      if (w25 && nearbyPlayerTotal >= GAME.m25Config.truceCrowdProbes) this._m25WorldCrowd(rA.id); // S5 R71 border crowding
 
       // 1) Physical Rival-vs-Rival Siege (M6: requires >= 3 real attacking rival probes at rA's Core — no distance-only drain!)
       let topAttId = -1, topAttScore = 0;
@@ -662,6 +669,7 @@ export const combatMethods = {
         const ratio = localPower / rivalDefense;
         if (ratio > 1.15) {
           underSiege = true;
+          if (w25) this._m25WorldHostile(rA.id); // S5 R71/E67: a player siege is a raid; the truce breaks
           // C1 / R36d: Never damage past 1 HP or auto-resolve while any collapsePrompt or miraclePrompt is open!
           if (this.collapsePrompt || this.miraclePrompt) {
             rA.hp = Math.max(1, rA.hp);

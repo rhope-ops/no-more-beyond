@@ -92,3 +92,5 @@ Done on this branch (local e2e, software GL, no render pins):
 - A69 + V7: Decision D2 (`A`, 2026-12-12): persistent HUD meets R80 (>= 88%); first-run tutorial card is exempt and hidden before measuring.
 - Ring MINORs (PR #104) fixed in `REND_MESH_FS`: no pale Fresnel add on Blend rings; Core mandala rings brighten with XP (tierNorm 2 + xp). Shots: `docs/reviews/2026-12-12-s4/` (xp0, xpmax, grazing).
 - Dead role-7 probe shader code removed. E2e render pins (`nmb.renderScale`, `nmb.maxFrameDt`) removed.
+- S4 MERGED 2026-12-12: PR #118 (`82cc8c2`), `browser` + `checks` CI green, Issue #127 resolved.
+- S5 WORLD EVENTS 2026-12-12 (PR #121, scope D1=A): R69 bolides & Precursor Spire, R71 truce frontier & apex pivot, R89 abyssal vents, R90 rift quakes & storm steering, R78 Rogue Visitor spawn, save round-trip, flag-off invariance (`tests/m25_s5_world_events.test.mjs` 12/12 PASS; 50-module bundle 0 errors). PROVISIONAL tunables in `GAME.m25Config` listed in PR #121 body.

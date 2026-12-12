@@ -889,6 +889,10 @@ export const spaceDysonMethods = {
       sp.rogueVisitor.isotopesHarvested = 0;
       sp.rogueVisitor.hitchhikeVictory = false;
     }
+    if (this.m25 && this.m25.world) {
+      this.m25.world.visitorSpawned = 0;
+      this.m25.world.spaceSec = 0;
+    }
     if (sp.quorum) {
       sp.quorum.pending = false;
       sp.quorum.trialId = '';

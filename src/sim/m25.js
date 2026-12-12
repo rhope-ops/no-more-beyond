@@ -106,6 +106,7 @@ export function initM25State(seed, config = {}) {
     presence: null,
     coop: null,
     player: null, // S2 player core (initM25PlayerState; created on first use)
+    world: null, // S5 world events (initM25WorldState; created by _initM25Subsystems)
     engines: null,
     chains: null,
     swarm64k: null,
@@ -161,6 +162,65 @@ export function initM25PlayerState() {
     avY: 0,
     chainCursor: 0, // rotating swarm64k scan window start (R55)
     rebake: 0 // 1 after a load: the next tick bakes cellFx again from the restored state
+  };
+}
+
+// S5 world events (R69 Bolides and Precursor Spire, R71 Truce and Apex pivot, R78 Rogue Visitor,
+// R89 Abyssal vents, R90 Rift quakes and Storm steering): the run state the drivers in m25_world.js keep.
+export const M25_WORLD_BOLIDE_MAX = 8;
+export const M25_WORLD_RIFT_MAX = 16;
+export function initM25WorldState() {
+  return {
+    // R69 bolides: schedule planned on the first driver pass (mutators are known then)
+    planned: 0,
+    bolTotal: 0, // impacts in this run
+    bolNext: 0, // next schedule entry
+    bolWin: new Uint8Array(M25_WORLD_BOLIDE_MAX), // window of each impact
+    bolAtSec: new Uint16Array(M25_WORLD_BOLIDE_MAX), // impact time in that window (phaseTime seconds)
+    bolPhase: 0, // 0 = idle, 1 = telegraph (renderer/ticker read bolCell, bolX, bolY, bolEtaTick)
+    bolCell: -1,
+    bolX: 0,
+    bolY: 0,
+    bolEtaTick: 0,
+    bolTry: 0, // candidate cursor of the current entry (deterministic next site)
+    bolFizzled: 0, // impacts with no orbital mass left (nothing moved)
+    rockInMu: 0, // mass moved from orbital rocks into planet seams (the rockIn term of the P6 identity)
+    lastSeamNvnMu: 0,
+    lastSeamExoMu: 0,
+    lastCraterDepth: 0,
+    // R69 Precursor Spire (coop.spireCell holds the cell)
+    spireX: 0,
+    spireY: 0,
+    spireRevealed: 0,
+    spireAcc: 0, // fractional decode progress carry
+    spireTouched: 0, // 1 when a choir or a contest held the Spire this window (E66 decay skips it)
+    spireContested: 0,
+    relicSeed: 0, // seed-unique Relic Schema record (0 = none yet)
+    relicFac: -1,
+    // R71 truce frontier (faction ids 1..15) and apex pivot
+    hostileWin: new Uint8Array(16),
+    crowdWin: new Uint8Array(16),
+    peaceWin: new Uint8Array(16),
+    domFac: -1, // leader of the last window-end dominance share (0 = player)
+    domShare: 0,
+    apexFac: -1,
+    apexRetargets: 0,
+    // R90 rifts and storms
+    riftCount: 0,
+    riftCell: new Uint16Array(M25_WORLD_RIFT_MAX),
+    quakes: 0,
+    thermalTapMu: 0,
+    stormSeq: 0,
+    stormRef: null, // not saved: the weather.localStorm object last seen
+    stormPinSec: 0,
+    steers: 0,
+    // R89 vents
+    ventCursor: 0,
+    ventHarvestMu: 0,
+    // R78 Rogue Visitor
+    visitorAtSec: 0,
+    spaceSec: 0,
+    visitorSpawned: 0
   };
 }
 
@@ -683,6 +743,133 @@ function restorePlayerCore(m, raw) {
   pl.rebake = 1;
 }
 
+// S5 world events: m.world plus the coop fields the S5 drivers write. Space visitor state rides along
+// (the save.js space block does not hold it).
+const VISITOR_STATES = new Set(['dormant', 'transiting', 'escaped', 'hitchhiked']);
+function serializeWorld(engine) {
+  const m = engine.m25;
+  const w = m.world;
+  const co = m.coop;
+  if (!w || !co) return null;
+  const rv = engine.space && engine.space.unlocked ? engine.space.rogueVisitor : null;
+  return {
+    planned: w.planned,
+    bolTotal: w.bolTotal,
+    bolNext: w.bolNext,
+    bolWin: Array.from(w.bolWin),
+    bolAtSec: Array.from(w.bolAtSec),
+    bolPhase: w.bolPhase,
+    bolCell: w.bolCell,
+    bolX: w.bolX,
+    bolY: w.bolY,
+    bolEtaTick: w.bolEtaTick,
+    bolTry: w.bolTry,
+    bolFizzled: w.bolFizzled,
+    rockInMu: w.rockInMu,
+    spireCell: co.spireCell,
+    spireX: w.spireX,
+    spireY: w.spireY,
+    spireRevealed: w.spireRevealed,
+    spireAcc: w.spireAcc,
+    spireTouched: w.spireTouched,
+    spireRelicGranted: co.spireRelicGranted ? 1 : 0,
+    relicSeed: w.relicSeed,
+    relicFac: w.relicFac,
+    bolideCount: co.bolideCount,
+    truceActive: Array.from(co.truceActive),
+    truceHostileLock: Array.from(co.truceHostileLock),
+    hostileWin: Array.from(w.hostileWin),
+    crowdWin: Array.from(w.crowdWin),
+    peaceWin: Array.from(w.peaceWin),
+    domFac: w.domFac,
+    domShare: w.domShare,
+    apexFac: w.apexFac,
+    apexActive: co.apexCoalitionActive ? 1 : 0,
+    riftQuakeWindow: Array.from(co.riftQuakeWindow),
+    stormSteerRefractUntil: Array.from(co.stormSteerRefractUntil),
+    quakes: w.quakes,
+    thermalTapMu: w.thermalTapMu,
+    stormSeq: w.stormSeq,
+    steers: w.steers,
+    ventCursor: w.ventCursor,
+    ventHarvestMu: w.ventHarvestMu,
+    visitorAtSec: w.visitorAtSec,
+    spaceSec: w.spaceSec,
+    visitorSpawned: w.visitorSpawned,
+    visitor: rv ? { state: rv.state, elapsedSec: rv.elapsedSec, spawnTimeSec: rv.spawnTimeSec } : null
+  };
+}
+
+function restoreIntArr(dst, src, lo, hi, fb) {
+  if (!Array.isArray(src) || src.length !== dst.length) return;
+  for (let i = 0; i < dst.length; i++) dst[i] = clampInt(src[i], lo, hi, fb);
+}
+
+function restoreWorld(engine, raw) {
+  const m = engine.m25;
+  const w = m.world;
+  const co = m.coop;
+  if (!w || !co) return;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    // Pre-S5 save: thermalMu was never seeded; seed the rifts again from the world (finite, P6)
+    if (typeof engine._m25WorldSeedThermal === 'function') engine._m25WorldSeedThermal();
+    return;
+  }
+  const tick = m.tick | 0;
+  w.planned = clampInt(raw.planned, 0, 1, 0);
+  w.bolTotal = clampInt(raw.bolTotal, 0, M25_WORLD_BOLIDE_MAX, 0);
+  w.bolNext = clampInt(raw.bolNext, 0, w.bolTotal, 0);
+  restoreIntArr(w.bolWin, raw.bolWin, 0, 255, 0);
+  restoreIntArr(w.bolAtSec, raw.bolAtSec, 0, 65535, 0);
+  w.bolPhase = clampInt(raw.bolPhase, 0, 1, 0);
+  w.bolCell = clampInt(raw.bolCell, -1, M25_FLOW_CELLS - 1, -1);
+  if (w.bolCell < 0) w.bolPhase = 0;
+  w.bolX = clampNum(raw.bolX, -1, 1, 0);
+  w.bolY = clampNum(raw.bolY, -0.85, 0.85, 0);
+  w.bolEtaTick = clampInt(raw.bolEtaTick, 0, tick + 3000, 0);
+  w.bolTry = clampInt(raw.bolTry, 0, 0xFFFF, 0);
+  w.bolFizzled = clampInt(raw.bolFizzled, 0, M25_WORLD_BOLIDE_MAX, 0);
+  w.rockInMu = clampInt(raw.rockInMu, 0, 0x3FFFFFFF, 0);
+  co.spireCell = clampInt(raw.spireCell, 0, M25_FLOW_CELLS - 1, co.spireCell);
+  w.spireX = clampNum(raw.spireX, -1, 1, w.spireX);
+  w.spireY = clampNum(raw.spireY, -0.85, 0.85, w.spireY);
+  w.spireRevealed = clampInt(raw.spireRevealed, 0, 1, 0);
+  w.spireAcc = clampNum(raw.spireAcc, 0, 1, 0);
+  w.spireTouched = clampInt(raw.spireTouched, 0, 1, 0);
+  co.spireRelicGranted = co.spireProgress >= 1000 && clampInt(raw.spireRelicGranted, 0, 1, 0) === 1;
+  w.relicSeed = co.spireRelicGranted ? clampInt(raw.relicSeed, 0, 0x7FFFFFFF, 0) : 0;
+  w.relicFac = co.spireRelicGranted ? clampInt(raw.relicFac, -1, 15, -1) : -1;
+  co.bolideCount = clampInt(raw.bolideCount, 0, M25_WORLD_BOLIDE_MAX, 0);
+  restoreIntArr(co.truceActive, raw.truceActive, 0, 1, 0);
+  restoreIntArr(co.truceHostileLock, raw.truceHostileLock, 0, 2, 0);
+  restoreIntArr(w.hostileWin, raw.hostileWin, 0, 1, 0);
+  restoreIntArr(w.crowdWin, raw.crowdWin, 0, 1, 0);
+  restoreIntArr(w.peaceWin, raw.peaceWin, 0, 255, 0);
+  w.domFac = clampInt(raw.domFac, -1, 31, -1);
+  w.domShare = clampNum(raw.domShare, 0, 1, 0);
+  w.apexFac = clampInt(raw.apexFac, -1, 31, -1);
+  co.apexCoalitionActive = w.apexFac >= 0 && clampInt(raw.apexActive, 0, 1, 0) === 1;
+  restoreIntArr(co.riftQuakeWindow, raw.riftQuakeWindow, -1, 9999, -1);
+  restoreIntArr(co.stormSteerRefractUntil, raw.stormSteerRefractUntil, 0, tick + 900, 0);
+  w.quakes = clampInt(raw.quakes, 0, 0x3FFFFFFF, 0);
+  w.thermalTapMu = clampInt(raw.thermalTapMu, 0, 0x3FFFFFFF, 0);
+  w.stormSeq = clampInt(raw.stormSeq, 0, 0x3FFFFFFF, 0);
+  w.steers = clampInt(raw.steers, 0, 0x3FFFFFFF, 0);
+  w.ventCursor = clampInt(raw.ventCursor, 0, 63, 0);
+  w.ventHarvestMu = clampInt(raw.ventHarvestMu, 0, 0x3FFFFFFF, 0);
+  w.visitorAtSec = clampNum(raw.visitorAtSec, 0, 1e6, w.visitorAtSec);
+  w.spaceSec = clampNum(raw.spaceSec, 0, 1e9, 0);
+  w.visitorSpawned = clampInt(raw.visitorSpawned, 0, 1, 0);
+  const rv = engine.space && engine.space.unlocked ? engine.space.rogueVisitor : null;
+  const vs = raw.visitor;
+  if (rv && vs && typeof vs === 'object' && VISITOR_STATES.has(vs.state)) {
+    rv.state = vs.state;
+    rv.active = vs.state === 'transiting';
+    rv.elapsedSec = clampNum(vs.elapsedSec, 0, rv.durationSec || 600, 0);
+    rv.spawnTimeSec = clampNum(vs.spawnTimeSec, 0, 1e9, 0);
+  }
+}
+
 // R58 Introspection causal telemetry: integer counters for the current Accumulation window (reset when windowNum changes).
 // Lazily created by m25TelemetryRoll so a world that never steps M2.5 carries nothing (flag-off stays bit-identical).
 export const TEL = Object.freeze({
@@ -762,6 +949,7 @@ export function serializeM25(engine) {
     mods: m.mods ? { ...m.mods } : null,
     microbial: serializeMicrobial(m),
     player: serializePlayerCore(m),
+    world: serializeWorld(engine),
     telemetry: serializeTelemetry(m)
   };
 }
@@ -867,6 +1055,7 @@ export function restoreM25(engine, rawM25) {
     m.coop.spireProgress = clampInt(rawM25.spireProgress, 0, 1000, 0);
     m.coop.spireDecodedBy = clampInt(rawM25.spireDecodedBy, -1, 15, -1);
   }
+  restoreWorld(engine, rawM25.world);
 
   restoreTelemetry(m, rawM25.telemetry);
 

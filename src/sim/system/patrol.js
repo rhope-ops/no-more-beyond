@@ -1024,6 +1024,8 @@ export const spacePatrolMethods = {
     }
 
     // R78 / E77: Rogue Interstellar Visitor deterministic 600s hyperbolic transit
+    // S5 (M2.5 only): the visitor spawns once per system at a seeded time in late 2a
+    if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldSpaceTick(dt);
     const rv = sp.rogueVisitor;
     if (rv && rv.state === 'transiting') {
       rv.elapsedSec += dt;

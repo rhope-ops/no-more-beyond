@@ -25,4 +25,6 @@ Then: M6 audit (fresh Opus review), M7 E2E checks, playable page (deploy needs t
 - S3: merged 2026-12-12 (PR #96, `8d12f93`): microbial engines run from the live engine step from Mid Era. PROVISIONAL items and 2 MINOR left: `docs/handoff-history.md` ("M2.5 Stage 3"). Phase C prep: merged 2026-12-11 (PR #94): `docs/specs/phase-c-test-plan.md`.
 - Probe look: decided 2026-12-12, "Blend" (see `docs/DECISIONS.md`); build after the lag fix (`docs/reviews/2026-12-12-lag-report/README.md`).
 - Hand-off 2026-12-11 21:00 CST: `docs/reviews/2026-12-12-handoff.md`.
-- Sim lane (session "NMB · Sim lane: S2 S5 S6 Phase C · 2026-12-12", child of the coordinator): owns S2, S5, S6, M6/M7, Phase C C1–C6 and the probe scale stage, in that order, one PR each. S2 started 2026-12-12 (nmb-worker, opus, branch `claude/m25-s2-player-core`); S2 actions go in the radial Overrides submenu (R46). Open to the coordinator: R48 scope (Quorum Call only, REC), Avatar cost (Exotic 8 + Nevenite 2 PROVISIONAL), replay rows for S2 inputs (Visual lane file `src/ux/replay.js`).
+- S2: merged 2026-12-12 (PR #105, `5bc224a`), bundle + S2 test fix merged (PR #119, `51939fa`).
+- S4: merged 2026-12-12 (PR #118, `82cc8c2`), Visual Gate 1 approved, 22/22 visual E2E green in CI.
+- S5: PR #121 (`claude/m25-s5-world-events`, scope D1=A): planet events (R69 bolides & Spire, R71 truce & apex pivot, R89 vents, R90 quakes & storm steering) + autonomous R78 Rogue Visitor spawn; 12/12 `tests/m25_s5_world_events.test.mjs` PASS. Space player actions (R74–R78, R83) move to M3-reachability per Decision D1.

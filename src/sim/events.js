@@ -176,6 +176,8 @@ export const eventsMethods = {
     if (w.localStorm.active) {
       w.localStorm.timer -= dt;
       w.localStorm.x += 0.015 * dt;
+      // S5 R90 (M2.5 only): a steered storm also moves across its track (steerVy is never set flag-off)
+      if (w.localStorm.steerVy) w.localStorm.y = Math.max(-0.8, Math.min(0.8, w.localStorm.y + w.localStorm.steerVy * dt));
       if (w.localStorm.timer <= 0) {
         w.localStorm.active = false;
         w.nextLocalStorm = (36 + this.rng.weather() * 28) / Math.max(0.2, this.config.stormRate);
