@@ -20,7 +20,7 @@ const FAC_COUNT = new Uint16Array(32); // per-faction probe counts of one grid s
 const STORM_DRIFT = 0.015; // events.js local storm drift (world units per s, +x)
 
 // Deterministic 32-bit hash (no engine RNG stream is consumed, so flag-on streams keep their order).
-function hash32(a, b) {
+function worldHash32(a, b) {
   let h = (Math.imul((a | 0) ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul((b | 0) + 0x632BE5AB, 0xC2B2AE35)) >>> 0;
   h ^= h >>> 16;
   h = Math.imul(h, 0x7FEB352D) >>> 0;
@@ -34,7 +34,7 @@ function cellX(c) { return (((c % M25_FLOW_W) + 0.5) / M25_FLOW_W) * 2.0 - 1.0; 
 function cellY(c) { return ((((c / M25_FLOW_W) | 0) + 0.5) / M25_FLOW_H) * 1.70 - 0.85; }
 
 // Wrapped world distance squared (x wraps at +-1).
-function dist2(ax, ay, bx, by) {
+function worldDist2(ax, ay, bx, by) {
   let dx = ax - bx;
   if (dx > 1.0) dx -= 2.0;
   else if (dx < -1.0) dx += 2.0;
@@ -62,7 +62,7 @@ export const m25WorldMethods = {
     // R69 Precursor Spire: 1 per world on a seeded dry land cell away from every Core, hidden in fog
     let best = -1;
     let bestHidden = -1;
-    const start = hash32(seed, 0x5917E) % M25_FLOW_CELLS;
+    const start = worldHash32(seed, 0x5917E) % M25_FLOW_CELLS;
     for (let k = 0; k < M25_FLOW_CELLS; k++) {
       const c = (start + Math.imul(k, 1031)) % M25_FLOW_CELLS; // 1031 is prime to 3072: visits every cell
       const x = cellX(c), y = cellY(c);
@@ -78,7 +78,7 @@ export const m25WorldMethods = {
     const vents = this.vents || [];
     const want = Math.min(M25_WORLD_RIFT_MAX, cfg.riftCount | 0);
     const nv = vents.length;
-    const off = nv > 1 ? hash32(seed, 0x21F7) % (nv - 1) : 0;
+    const off = nv > 1 ? worldHash32(seed, 0x21F7) % (nv - 1) : 0;
     for (let k = 0; k < nv - 1 && w.riftCount < want; k++) {
       const vt = vents[1 + ((off + k) % (nv - 1))];
       if (!vt || this._m25NearCore(vt.x, vt.y, cfg.riftCoreClear)) continue;
@@ -91,7 +91,7 @@ export const m25WorldMethods = {
     this._m25WorldSeedThermal();
     // R78 Rogue Visitor: seeded spawn time after space unlock (late 2a)
     const span = Math.max(0, cfg.visitorMaxSec - cfg.visitorMinSec);
-    w.visitorAtSec = cfg.visitorMinSec + (span > 0 ? hash32(seed, 0x7151) % (span + 1) : 0);
+    w.visitorAtSec = cfg.visitorMinSec + (span > 0 ? worldHash32(seed, 0x7151) % (span + 1) : 0);
   },
 
   // R90: finite thermalMu of each rift, from the output of its vent (P6: a fixed budget, never refilled).
@@ -116,10 +116,10 @@ export const m25WorldMethods = {
   _m25NearCore(x, y, r) {
     const r2 = r * r;
     const bv = this.bivouacs || [];
-    for (let b = 0; b < bv.length; b++) if (dist2(x, y, bv[b].x, bv[b].y) < r2) return true;
+    for (let b = 0; b < bv.length; b++) if (worldDist2(x, y, bv[b].x, bv[b].y) < r2) return true;
     const rv = this.rivals || [];
     for (let k = 0; k < rv.length; k++) {
-      if (rv[k] && rv[k].alive && dist2(x, y, rv[k].x, rv[k].y) < r2) return true;
+      if (rv[k] && rv[k].alive && worldDist2(x, y, rv[k].x, rv[k].y) < r2) return true;
     }
     return false;
   },
@@ -143,7 +143,7 @@ export const m25WorldMethods = {
         let j = head[ny * gW + (((cgx + ox) % gW) + gW) % gW];
         while (j !== -1 && seen < cap) {
           seen++;
-          if (this.alive[j] && dist2(this.px[j], this.py[j], x, y) <= r2) {
+          if (this.alive[j] && worldDist2(this.px[j], this.py[j], x, y) <= r2) {
             const f = this.faction[j];
             if (f < 32) FAC_COUNT[f]++;
           }
@@ -183,11 +183,11 @@ export const m25WorldMethods = {
     const cfg = GAME.m25Config;
     const seed = this.seed | 0;
     const bomb = Array.isArray(m.mutators) && m.mutators.includes('BOMB');
-    const base = cfg.bolideMin + (hash32(seed, 0xB01D) % (cfg.bolideMax - cfg.bolideMin + 1));
+    const base = cfg.bolideMin + (worldHash32(seed, 0xB01D) % (cfg.bolideMax - cfg.bolideMin + 1));
     const n = Math.min(M25_WORLD_BOLIDE_MAX, base * (bomb ? cfg.bolideBombMult : 1));
     const span = cfg.bolideWinMax - cfg.bolideWinMin + 1;
     for (let i = 0; i < n; i++) {
-      w.bolWin[i] = cfg.bolideWinMin + (hash32(seed, 0xB100 + i) % span);
+      w.bolWin[i] = cfg.bolideWinMin + (worldHash32(seed, 0xB100 + i) % span);
     }
     // windows ascending (simple insertion sort, n <= 8)
     for (let i = 1; i < n; i++) {
@@ -201,7 +201,7 @@ export const m25WorldMethods = {
       const dur = arr[Math.min(arr.length - 1, Math.max(0, w.bolWin[i] - 1))];
       const lo = cfg.bolideTelegraphSec + 10;
       const hi = Math.max(lo, dur - 15);
-      w.bolAtSec[i] = lo + (hash32(seed, 0xB200 + i) % (hi - lo + 1));
+      w.bolAtSec[i] = lo + (worldHash32(seed, 0xB200 + i) % (hi - lo + 1));
     }
     w.bolTotal = n;
     w.bolNext = 0;
@@ -215,7 +215,7 @@ export const m25WorldMethods = {
     const cfg = GAME.m25Config;
     const geo = this._geoGrid;
     for (let k = 0; k < cfg.bolideSiteTries; k++) {
-      const c = hash32(this.seed ^ 0xB07, (w.bolNext << 16) + w.bolTry) % M25_FLOW_CELLS;
+      const c = worldHash32(this.seed ^ 0xB07, (w.bolNext << 16) + w.bolTry) % M25_FLOW_CELLS;
       w.bolTry = (w.bolTry + 1) & 0xFFFF;
       if (c === m.coop.spireCell) continue;
       const x = cellX(c), y = cellY(c);
@@ -264,24 +264,29 @@ export const m25WorldMethods = {
       return;
     }
     for (let tries = 0; tries < 8; tries++) {
-      const nvn0 = m.rockMassMu[rock * 3 + 2];
-      const exo0 = m.rockMassMu[rock * 3 + 1];
-      const gi = geoIdx(this, w.bolCell);
-      const h0 = this._geoGrid ? this._geoGrid[gi] : 0;
-      const res = resolveBolideImpact(this, w.bolX, w.bolY, rock, deposit);
-      if (res.ok) {
-        const nvn = nvn0 - m.rockMassMu[rock * 3 + 2];
-        const exo = exo0 - m.rockMassMu[rock * 3 + 1];
-        on.amount = Math.max(0, on.amount - (nvn + exo) / 1000); // the rock itself loses the same mass
-        w.rockInMu += nvn + exo;
-        w.lastSeamNvnMu = nvn;
-        w.lastSeamExoMu = exo;
-        w.lastCraterDepth = h0 - res.floorH;
-        if (nvn > 0) this._m25AddSeam(w.bolX, w.bolY, 4, nvn);
-        if (exo > 0) this._m25AddSeam(w.bolX, w.bolY, 3, exo);
-        this._m25BolideDone();
-        this.logEvent('ORBITAL BOLIDE IMPACT · CRATER SEAM EXPOSED', w.bolX, w.bolY);
-        return;
+      let res;
+      if (this._m25NearCore(w.bolX, w.bolY, cfg.bolideCoreClear)) {
+        res = { ok: false, reason: 'core_excluded' };
+      } else {
+        const nvn0 = m.rockMassMu[rock * 3 + 2];
+        const exo0 = m.rockMassMu[rock * 3 + 1];
+        const gi = geoIdx(this, w.bolCell);
+        const h0 = this._geoGrid ? this._geoGrid[gi] : 0;
+        res = resolveBolideImpact(this, w.bolX, w.bolY, rock, deposit);
+        if (res.ok) {
+          const nvn = nvn0 - m.rockMassMu[rock * 3 + 2];
+          const exo = exo0 - m.rockMassMu[rock * 3 + 1];
+          on.amount = Math.max(0, on.amount - (nvn + exo) / 1000); // the rock itself loses the same mass
+          w.rockInMu += nvn + exo;
+          w.lastSeamNvnMu = nvn;
+          w.lastSeamExoMu = exo;
+          w.lastCraterDepth = h0 - res.floorH;
+          if (nvn > 0) this._m25AddSeam(w.bolX, w.bolY, 4, nvn);
+          if (exo > 0) this._m25AddSeam(w.bolX, w.bolY, 3, exo);
+          this._m25BolideDone();
+          this.logEvent('ORBITAL BOLIDE IMPACT · CRATER SEAM EXPOSED', w.bolX, w.bolY);
+          return;
+        }
       }
       if (res.reason !== 'core_excluded' && res.reason !== 'ocean_excluded' && res.reason !== 'spire_excluded') break;
       // E65: a Core moved under the target (or the site flooded): retarget to the next candidate now
@@ -339,11 +344,11 @@ export const m25WorldMethods = {
     let link = false;
     const lr2 = cfg.spireLinkRadius * cfg.spireLinkRadius;
     const bv = this.bivouacs || [];
-    for (let b = 1; b < bv.length && !link; b++) if (dist2(x, y, bv[b].x, bv[b].y) <= lr2) link = true;
+    for (let b = 1; b < bv.length && !link; b++) if (worldDist2(x, y, bv[b].x, bv[b].y) <= lr2) link = true;
     const sw = this.m2 && this.m2.swarm;
     if (!link && sw && sw.anX && sw.anFaction) {
       const nN = Math.min(256, sw.anCount | 0);
-      for (let u = 0; u < nN && !link; u++) if (sw.anFaction[u] === 0 && dist2(x, y, sw.anX[u], sw.anY[u]) <= lr2) link = true;
+      for (let u = 0; u < nN && !link; u++) if (sw.anFaction[u] === 0 && worldDist2(x, y, sw.anX[u], sw.anY[u]) <= lr2) link = true;
     }
     const player = w.spireRevealed === 1 && (FAC_COUNT[0] >= cfg.spireChoirMin || link);
     let rivalFac = -1;
@@ -362,7 +367,7 @@ export const m25WorldMethods = {
     const res = advancePrecursorSpireDecode(co, fac, add);
     if (res.decoded) {
       w.relicFac = co.spireDecodedBy;
-      w.relicSeed = (hash32(this.seed | 0, 0x2E11C) & 0x7FFFFFFF) || 1; // seed-unique Relic Schema record
+      w.relicSeed = (worldHash32(this.seed | 0, 0x2E11C) & 0x7FFFFFFF) || 1; // seed-unique Relic Schema record
       this.logEvent(fac === 0 ? 'PRECURSOR SPIRE DECODED · RELIC SCHEMA RECOVERED' : 'PRECURSOR SPIRE DECODED BY A RIVAL HIVE', x, y);
     }
   },
@@ -446,14 +451,14 @@ export const m25WorldMethods = {
     if (ch) {
       for (let c = 0; c < CHAIN_MAX_SLOTS; c++) {
         if (!ch.active[c] || ch.faction[c] !== w.apexFac) continue;
-        const d2 = dist2(ch.anchorX[c], ch.anchorY[c], rA.x, rA.y);
+        const d2 = worldDist2(ch.anchorX[c], ch.anchorY[c], rA.x, rA.y);
         if (d2 < bestD2) { bestD2 = d2; tx = ch.anchorX[c]; ty = ch.anchorY[c]; kind = 1; }
       }
     }
     if (kind === 0) {
       const wr = this.wrecks || [];
       for (let k = 0; k < wr.length; k++) {
-        const d2 = dist2(wr[k].x, wr[k].y, rA.x, rA.y);
+        const d2 = worldDist2(wr[k].x, wr[k].y, rA.x, rA.y);
         if (d2 < bestD2) { bestD2 = d2; tx = wr[k].x; ty = wr[k].y; kind = 2; }
       }
     }
@@ -503,7 +508,7 @@ export const m25WorldMethods = {
         if (!r || !r.alive) continue;
         const rm = Math.max(0, mass[r.id] || 0);
         if (r.disposition === 'vassal' || r.disposition === 'merged') pMass += rm;
-        total += rm;
+        else total += rm;
       }
       total += pMass;
       if (total > 0) {
@@ -569,10 +574,10 @@ export const m25WorldMethods = {
   },
 
   _m25NearestCoreIsRival(x, y, core) {
-    const dp = dist2(x, y, core.x, core.y);
+    const dp = worldDist2(x, y, core.x, core.y);
     const rv = this.rivals || [];
     for (let k = 0; k < rv.length; k++) {
-      if (rv[k] && rv[k].alive && dist2(x, y, rv[k].x, rv[k].y) < dp) return true;
+      if (rv[k] && rv[k].alive && worldDist2(x, y, rv[k].x, rv[k].y) < dp) return true;
     }
     return false;
   },
@@ -589,7 +594,7 @@ export const m25WorldMethods = {
     const rv = this.rivals || [];
     const pin2 = cfg.stormPinRadius * cfg.stormPinRadius;
     let pinned = false;
-    for (let k = 0; k < rv.length && !pinned; k++) if (rv[k] && rv[k].alive && dist2(ls.x, ls.y, rv[k].x, rv[k].y) < pin2) pinned = true;
+    for (let k = 0; k < rv.length && !pinned; k++) if (rv[k] && rv[k].alive && worldDist2(ls.x, ls.y, rv[k].x, rv[k].y) < pin2) pinned = true;
     w.stormPinSec = pinned ? w.stormPinSec + 1 : 0;
     // Does the track head into a friendly nursery (a player bivouac ahead of the storm, inside its band)?
     const bv = this.bivouacs || [];
@@ -608,13 +613,13 @@ export const m25WorldMethods = {
     // Steering array: a player Biofilm plate (artery node) or a player relay near the storm centre
     const sr2 = cfg.stormSteerRange * cfg.stormSteerRange;
     let arr = false;
-    for (let b = 1; b < bv.length && !arr; b++) if (dist2(ls.x, ls.y, bv[b].x, bv[b].y) <= sr2) arr = true;
+    for (let b = 1; b < bv.length && !arr; b++) if (worldDist2(ls.x, ls.y, bv[b].x, bv[b].y) <= sr2) arr = true;
     const sw = this.m2 && this.m2.swarm;
     const pr = m.presence;
     if (!arr && sw && sw.anX && pr) {
       const nN = Math.min(256, sw.anCount | 0);
       for (let u = 0; u < nN && !arr; u++) {
-        if (pr.anPlate[u] > 0 && sw.anFaction[u] === 0 && dist2(ls.x, ls.y, sw.anX[u], sw.anY[u]) <= sr2) arr = true;
+        if (pr.anPlate[u] > 0 && sw.anFaction[u] === 0 && worldDist2(ls.x, ls.y, sw.anX[u], sw.anY[u]) <= sr2) arr = true;
       }
     }
     if (!arr) return;
