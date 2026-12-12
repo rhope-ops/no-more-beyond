@@ -399,32 +399,30 @@ export function computeE59Stride(currentStride, frameMs, isSoftwareGL = false, l
   return { stride, lowStreak: streak };
 }
 
-// A5.3a: Build single indexed 2-LOD 3D bipyramidal diamond mesh (LOD0=16 tris beveled closeup, LOD1=8 tris crisp octahedron)
+// A5.3a: Build single indexed 2-LOD 3D bipyramidal diamond mesh (LOD0=16 tris beveled closeup, LOD1=8 tris crisp octahedron).
+// Positions only: PROBE_VS moves these shared vertices per role (R63); PROBE_FS shades flat facets from derivatives.
 function _rendBuildDiamondMesh() {
   const verts = [];
-  const pushV = (x, y, z, nx, ny, nz, mat) => {
-    const l = Math.hypot(nx, ny, nz) || 1;
-    verts.push(x, y, z, nx / l, ny / l, nz / l, mat);
-  };
+  const pushV = (x, y, z) => { verts.push(x, y, z); };
   // LOD0 (verts 0..9)
-  pushV( 0.0,  0.0,  1.00,  0.0,  0.0,  1.0, 1.0);
-  pushV( 0.86, 0.0,  0.14,  0.9,  0.0,  0.3, 2.0);
-  pushV( 0.0,  0.96, 0.14,  0.0,  0.9,  0.3, 2.0);
-  pushV(-0.86, 0.0,  0.14, -0.9,  0.0,  0.3, 2.0);
-  pushV( 0.0, -0.82, 0.14,  0.0, -0.9,  0.3, 2.0);
-  pushV( 0.86, 0.0, -0.14,  0.9,  0.0, -0.3, 0.0);
-  pushV( 0.0,  0.96,-0.14,  0.0,  0.9, -0.3, 0.0);
-  pushV(-0.86, 0.0, -0.14, -0.9,  0.0, -0.3, 0.0);
-  pushV( 0.0, -0.82,-0.14,  0.0, -0.9, -0.3, 0.0);
-  pushV( 0.0,  0.0, -0.78,  0.0,  0.0, -1.0, 0.0);
+  pushV( 0.0,  0.0,  1.00);
+  pushV( 0.86, 0.0,  0.14);
+  pushV( 0.0,  0.96, 0.14);
+  pushV(-0.86, 0.0,  0.14);
+  pushV( 0.0, -0.82, 0.14);
+  pushV( 0.86, 0.0, -0.14);
+  pushV( 0.0,  0.96,-0.14);
+  pushV(-0.86, 0.0, -0.14);
+  pushV( 0.0, -0.82,-0.14);
+  pushV( 0.0,  0.0, -0.78);
 
   // LOD1 (verts 10..15): crisp 8-tri octahedron
-  pushV( 0.0,  0.0,  1.00,  0.0,  0.0,  1.0, 1.0);
-  pushV( 0.88, 0.0,  0.00,  1.0,  0.0,  0.2, 2.0);
-  pushV( 0.0,  0.98, 0.00,  0.0,  1.0,  0.2, 2.0);
-  pushV(-0.88, 0.0,  0.00, -1.0,  0.0,  0.2, 2.0);
-  pushV( 0.0, -0.84, 0.00,  0.0, -1.0,  0.2, 2.0);
-  pushV( 0.0,  0.0, -0.78,  0.0,  0.0, -1.0, 0.0);
+  pushV( 0.0,  0.0,  1.00);
+  pushV( 0.88, 0.0,  0.00);
+  pushV( 0.0,  0.98, 0.00);
+  pushV(-0.88, 0.0,  0.00);
+  pushV( 0.0, -0.84, 0.00);
+  pushV( 0.0,  0.0, -0.78);
 
   const lod0Idx = [
     0, 1, 2,  0, 2, 3,  0, 3, 4,  0, 4, 1,
@@ -451,6 +449,11 @@ function _rendBuildDiamondMesh() {
     lod1Offset: lod0Idx.length * 2
   };
 }
+
+// Swarm probe LOD switch: below this on-screen width (CSS px) PROBE_VS draws the 8-tri LOD1.
+// Render-only; belongs in GAME.m25Config once catalog.js is free to edit.
+const REND_PROBE_LOD1_PX = 10;
+const REND_TAN_HALF_FOVY = Math.tan(23 * Math.PI / 180); // camera fovy is 46 deg (_updateCamera)
 
 const LAT_SCALE = (Math.PI * 0.44) / 0.85;
 const REND_TWO_PI = Math.PI * 2;
@@ -1554,14 +1557,13 @@ void main() {
 // A5.3a: Single-Draw WebGL2 Instanced 3D Morphing Diamond Probes (20 B/probe zero-pack, uSliceAge[16], 7 Lineages, Hemisphere Cull)
 const PROBE_VS = `#version 300 es
 precision highp float;
-layout(location=0) in vec3 aPos;
-layout(location=1) in vec3 aNorm;
-layout(location=2) in float aMat;
+layout(location=0) in vec3 aPos;     // unit diamond vertex (z = up); PROBE_FS derives face normals
 layout(location=3) in vec4 aInstFloat;  // [px, py, vx, vy] or [px, py, alt, phase] when bit 23/27 set
 layout(location=4) in uint aInstPacked; // frozen 32-bit packedRoleTierFactionState
 
 uniform mat4 uViewProj;
 uniform vec3 uCamDir;
+uniform vec3 uEye;
 uniform float uHorizonDot;
 uniform vec3 uSun;
 uniform float uTime;
@@ -1577,10 +1579,11 @@ uniform vec3 uHivePal[16];
 uniform sampler2D uFogTex;
 uniform sampler2D uGeoTex;
 
-out vec3 vNorm;
+out vec3 vRel;
 out vec3 vColor;
-out float vMat;
+out float vLocalZ;
 out float vEmissive;
+flat out float vGlyph;
 
 vec3 worldToSphere(vec2 w) {
   float lon = w.x * 3.14159265;
@@ -1637,28 +1640,47 @@ void main() {
     return;
   }
 
-  // Role morphing (R63) + repMorph seed emergence + 7-lineage facet proportions (R70)
+  // Role morphing (R63) + repMorph seed emergence + 7-lineage facet proportions (R70).
+  // Each role moves the shared mesh vertices to its own top-down silhouette (+y = heading), so roles
+  // read apart from the usual top-down camera at 0 extra vertices or draws. m blends seed -> role.
   float m = (repMorph > 0u) ? (float(repMorph) / 15.0) : 1.0;
   vec3 lp = aPos;
-  if (role == 0u) {
-    lp.x *= mix(1.0, 1.18, m);
-    if (lp.z > 0.35) lp.z *= 0.86;
-  } else if (role == 1u) {
-    lp.y *= mix(1.0, 1.42, m);
-    lp.x *= mix(1.0, 0.72, m);
-    if (airborne != 0u && lp.y < 0.0) lp.x *= 1.45;
-  } else if (role == 2u) {
-    lp.x *= 1.20; lp.z *= 0.88;
-  } else if (role == 3u) {
-    lp.y *= 1.28; lp.x *= 1.12; lp.z *= 1.10;
-  } else if (role == 4u) {
-    lp.z *= 1.38; lp.x *= 0.96;
-  } else if (role == 5u) {
-    lp.z *= 1.65; lp.x *= 1.15;
-  } else if (role == 6u) {
-    lp *= 2.35;
+  if (role == 6u) {
+    lp *= 2.35; // Avatar
   } else {
-    lp.y *= 1.55; lp.x *= 1.25; lp.z *= 0.45; // Cluster Glyph chevron
+    // Silhouette params: side radius, side sweep (y of side tips), front tip y, back tip y (+ = toward front),
+    // apex height, keel depth, apex y offset, ring twist (rad; upper ring +, lower ring -), ring rotation (rad).
+    float rE = 0.86, sweep = 0.0, rN = 0.96, rS = -0.82, apZ = 1.0, kZ = -0.78, apY = 0.0, twist = 0.0, rot = 0.0;
+    if (role == 0u) {        // Collector: broad, low mandible diamond
+      rE = 1.30; sweep = -0.10; rN = 0.62; rS = -0.62; apZ = 0.55; kZ = -0.55;
+    } else if (role == 1u) { // Explorer: swept needle (delta when airborne)
+      rE = 0.46; sweep = -0.25; rN = 1.60; rS = -0.95; apZ = 0.80; kZ = -0.70;
+      if (airborne != 0u) { rE = 1.05; sweep = -0.55; rS = -0.45; }
+    } else if (role == 2u) { // Logistic: square cargo prism (ring turned 45 deg)
+      rE = 1.0; rN = 1.0; rS = -1.0; apZ = 0.70; kZ = -0.70; rot = 0.78539816;
+    } else if (role == 3u) { // Soldier: sharp-prowed swept dart
+      rE = 1.05; sweep = -0.30; rN = 1.50; rS = -0.35; apZ = 0.85; kZ = -0.65;
+    } else if (role == 4u) { // Director: tall double-diamond obelisk
+      rE = 0.62; rN = 0.70; rS = -0.62; apZ = 2.10; kZ = -1.20;
+    } else if (role == 5u) { // Architect: twisted octagonal drafting frame
+      rE = 0.95; rN = 0.95; rS = -0.95; twist = 0.39269908;
+    } else if (role == 7u) { // Cluster glyph: flat chevron
+      rE = 0.90; sweep = -0.55; rN = 1.05; rS = 0.05; apZ = 0.45; kZ = -0.30; apY = 0.35;
+    }
+    vec3 tp;
+    if (aPos.z > 0.5) {
+      tp = vec3(0.0, apY, apZ);
+    } else if (aPos.z < -0.5) {
+      tp = vec3(0.0, apY, kZ);
+    } else {
+      vec2 r2;
+      if (abs(aPos.x) > 0.5) r2 = vec2(sign(aPos.x) * rE, sweep);
+      else r2 = vec2(0.0, aPos.y > 0.0 ? rN : rS);
+      float a = rot + ((aPos.z < -0.05) ? -twist : twist);
+      float ca = cos(a), sa = sin(a);
+      tp = vec3(r2.x * ca - r2.y * sa, r2.x * sa + r2.y * ca, aPos.z);
+    }
+    lp = mix(aPos, tp, m);
   }
 
   int facIdx = int(faction);
@@ -1666,19 +1688,20 @@ void main() {
   lp *= uLineageScale[linIdx];
 
   float tierSc = 1.0 + float(tier) * 0.11;
-  float sc = uProbeScale * tierSc * ((role == 7u) ? 1.85 : 1.0);
+  // Cluster glyphs carry quantized log2(cluster count) in the tier bits (see _drawSwarmProbes).
+  float sc = uProbeScale * ((role == 7u) ? (0.666 * float(tier)) : tierSc);
   if (repMorph > 0u) sc *= (0.35 + 0.65 * m);
 
   float cy = cos(yaw), sy = sin(yaw);
   vec3 rp = vec3(lp.x * cy - lp.y * sy, lp.x * sy + lp.y * cy, lp.z) * sc;
-  vec3 rn = normalize(vec3(aNorm.x * cy - aNorm.y * sy, aNorm.x * sy + aNorm.y * cy, aNorm.z));
 
   vec3 refUp = abs(sphereN.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
   vec3 T = normalize(cross(refUp, sphereN));
   vec3 B = cross(sphereN, T);
   float hGeo = max(-0.05, texture(uGeoTex, geoUV).r * 1.50 - 0.50) * 0.024;
   vec3 worldPos = sphereN * (1.0015 + hGeo + alt) + T * rp.x + B * rp.y + sphereN * rp.z;
-  vNorm = normalize(T * rn.x + B * rn.y + sphereN * rn.z);
+  // Flat facets: PROBE_FS takes the face normal from screen derivatives of vRel, so it stays true after the morph.
+  vRel = worldPos - uEye;
 
   vec3 baseCol = uHivePal[facIdx];
   // Distant cargo clamp (R61: <= 0.25 at zoom >= 0.35)
@@ -1695,26 +1718,35 @@ void main() {
 
   float nightBoost = 1.0 + 0.45 * smoothstep(0.15, -0.25, dot(sphereN, normalize(uSun)));
   vColor = baseCol;
-  vMat = aMat;
-  vEmissive = ((isChain != 0u || role == 6u || role == 7u) ? 1.35 : 1.0) * nightBoost;
+  vLocalZ = aPos.z;
+  vGlyph = (role == 7u) ? 1.0 : 0.0;
+  vEmissive = ((isChain != 0u || role == 6u) ? 1.35 : 1.0) * nightBoost;
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }`;
 
 const PROBE_FS = `#version 300 es
 precision highp float;
-in vec3 vNorm;
+in vec3 vRel;
 in vec3 vColor;
-in float vMat;
+in float vLocalZ;
 in float vEmissive;
+flat in float vGlyph;
 uniform vec3 uSun;
 out vec4 fragColor;
 void main() {
-  vec3 N = normalize(vNorm);
+  // R61: cluster glyphs show the exact hive hue (top) with a darker keel; no glow or night boost.
+  if (vGlyph > 0.5) {
+    fragColor = vec4(vColor * (vLocalZ >= 0.0 ? 1.0 : 0.55), 1.0);
+    return;
+  }
+  // R63: flat obsidian facets (face normal from derivatives) and a glowing equatorial seam:
+  // the bevel band |z| <= 0.14 of the unit mesh (LOD0), or the outer 14% of each upper facet (LOD1).
+  vec3 N = normalize(cross(dFdx(vRel), dFdy(vRel)));
   float diff = max(0.0, dot(N, normalize(uSun))) * 0.75 + 0.28;
   vec3 hull = vec3(0.048, 0.068, 0.105) * diff + vColor * (0.28 * diff);
-  float seam = smoothstep(1.4, 1.9, vMat);
+  float seam = 1.0 - smoothstep(0.12, 0.16, abs(vLocalZ));
   vec3 col = mix(hull, vColor * (0.95 * vEmissive), seam);
-  col += vColor * smoothstep(0.5, 1.1, vMat) * 0.22 * vEmissive;
+  col += vColor * step(0.0, vLocalZ) * 0.22 * vEmissive;
   fragColor = vec4(col, 1.0);
 }`;
 
@@ -2147,6 +2179,7 @@ export class NMBRenderer {
     this._clusterFloat = new Float32Array(4096 * 4);
     this._clusterPacked = new Uint32Array(4096);
     this._probeUploadedCap = 0;
+    this._lastProbePx = 0; // last on-screen swarm probe width (CSS px) used for the LOD switch
     this._lastSwarmTick = -1;
     this._lastSwarmActiveCount = 0;
     this._lastSwarmCasualties = 0;
@@ -2394,6 +2427,7 @@ export class NMBRenderer {
     this._uProbe = {
       uViewProj:         gl.getUniformLocation(this._progProbe, 'uViewProj'),
       uCamDir:           gl.getUniformLocation(this._progProbe, 'uCamDir'),
+      uEye:              gl.getUniformLocation(this._progProbe, 'uEye'),
       uHorizonDot:       gl.getUniformLocation(this._progProbe, 'uHorizonDot'),
       uSun:              gl.getUniformLocation(this._progProbe, 'uSun'),
       uTime:             gl.getUniformLocation(this._progProbe, 'uTime'),
@@ -2473,11 +2507,7 @@ export class NMBRenderer {
     gl.bindBuffer(gl.ARRAY_BUFFER, probeMeshVb);
     gl.bufferData(gl.ARRAY_BUFFER, dMesh.vertices, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
-    gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
-    gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
     const probeMeshIb = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, probeMeshIb);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, dMesh.indices, gl.STATIC_DRAW);
@@ -2917,6 +2947,7 @@ export class NMBRenderer {
 
     gl.uniformMatrix4fv(this._uProbe.uViewProj, false, this._vp);
     gl.uniform3f(this._uProbe.uCamDir, ex / eyeR, ey / eyeR, ez / eyeR);
+    gl.uniform3f(this._uProbe.uEye, ex, ey, ez);
     gl.uniform1f(this._uProbe.uHorizonDot, horizonDot);
     gl.uniform3f(this._uProbe.uSun, sunX, sunY, sunZ);
     gl.uniform1f(this._uProbe.uTime, t);
@@ -2949,7 +2980,8 @@ export class NMBRenderer {
           if (cnt <= 0) continue;
           const o = cCount << 2;
           cf[o] = cx; cf[o + 1] = cy; cf[o + 2] = 0; cf[o + 3] = 0;
-          const tier = cnt >= 64 ? 4 : (cnt >= 16 ? 3 : (cnt >= 4 ? 2 : 1));
+          // R61: glyph size follows log2(cluster count): 3-bit steps of 12/7 log2 units (PROBE_VS: 0.666 * tier).
+          const tier = Math.min(7, Math.max(1, Math.round(Math.log2(cnt + 1) * (7 / 12))));
           cp[cCount] = 7 | ((tier & 7) << 3) | ((f & 15) << 6) | ((h16 & 15) << 28);
           cCount++;
         }
@@ -3035,7 +3067,12 @@ export class NMBRenderer {
     gl.uniform1f(this._uProbe.uSubTickDt, 0.0);
 
     const drawCount = Math.ceil(active / stride);
-    const useLod1 = this.zoom >= 0.28 || stride > 1;
+    // 2-LOD by on-screen size: the 8-tri octahedron only where a probe is under REND_PROBE_LOD1_PX CSS px wide
+    // (its bevel seam is then sub-pixel), or under the E59 stride governor.
+    const alt = this._camBasis.alt > 0 ? this._camBasis.alt : 1;
+    const probePx = (1.8 * probeScale / alt) * (this.h * 0.5 / REND_TAN_HALF_FOVY);
+    this._lastProbePx = probePx;
+    const useLod1 = probePx < REND_PROBE_LOD1_PX || stride > 1;
     const idxCount = useLod1 ? this._probeLod1Count : this._probeLod0Count;
     const idxOffset = useLod1 ? this._probeLod1Offset : this._probeLod0Offset;
     gl.drawElementsInstanced(gl.TRIANGLES, idxCount, gl.UNSIGNED_SHORT, idxOffset, drawCount);
