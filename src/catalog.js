@@ -331,6 +331,9 @@ export const GAME = Object.freeze({
     directorCapacityGain: 14,
     volatileDecayPerWindow: 0.50,
     maxBankedIntrospections: 5,
+    // Live game only: away time a reload may catch up, in windows (the Maintainer, 2026-12-12: 1 window, 1 draft at most;
+    // the sim pauses while the tab is hidden). The engine's simulateOffline keeps the R21 bounds.
+    maxOfflineWindows: 1,
     maxActiveTrials: 2,
     blackBoxLifetime: 28.0,
     maxCoreBlueprints: 12,

@@ -201,7 +201,7 @@ export function bootNMB() {
         const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
         let ranOfflineCycles = 0;
         if (offlineSec > 20) {
-          const r = engine.simulateOffline(offlineSec);
+          const r = engine.simulateOffline(Math.min(offlineSec, GAME.memory.maxOfflineWindows * engine.getWindowDuration()));
           ranOfflineCycles = r.fullCycles || 0;
           if (ranOfflineCycles > 0) {
             engine.logEvent(`Offline catch-up — ${ranOfflineCycles} cycles simulated`);
@@ -535,47 +535,15 @@ export function bootNMB() {
       audio.playUiClick?.();
     });
   }
-  let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      hiddenAt = Date.now();
       saveNow();
       audio.setSuspended?.(true);
     } else {
       audio.setSuspended?.(false);
       if (audio.unlocked) audio.unlock();
       lastTs = performance.now();
-      if (hiddenAt > 0) {
-        const awaySec = Math.max(0, (Date.now() - hiddenAt) / 1000);
-        hiddenAt = 0;
-        if (
-          awaySec > 5.0 &&
-          engine.phase === 'accumulation' &&
-          !engine.miraclePrompt &&
-          !engine.collapsePrompt &&
-          modalDirective.hidden &&
-          modalIntro.hidden &&
-          modalMiracle.hidden &&
-          modalCollapse.hidden &&
-          modalWorld.hidden &&
-          (!modalGuide || modalGuide.hidden)
-        ) {
-          const r = engine.simulateOffline(awaySec);
-          if (r.fullCycles > 0) {
-            engine.logEvent(`Background catch-up — ${r.fullCycles} cycles simulated`);
-            if (
-              engine.bankedIntrospections > 0 &&
-              !engine.autoCycle &&
-              engine.phase === 'accumulation' &&
-              !engine.miraclePrompt &&
-              !engine.collapsePrompt
-            ) {
-              engine.drainNextBankedIntrospection();
-            }
-          }
-          saveNow();
-        }
-      }
+      // The sim pauses while the tab is hidden (the Maintainer, 2026-12-12): no catch-up on return.
     }
   });
   window.addEventListener('pagehide', saveNow);
