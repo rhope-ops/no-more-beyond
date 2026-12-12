@@ -68,7 +68,7 @@ DONE_ROW = re.compile(r"(?<![\w./-])(?:done|merged|deployed|live|shipped|complet
                       r"(?![\w/-]|\.\w)|[\u2705\u2713\u2714\u2611]|\[x\]", re.I)
 ACCEPT_TEST = re.compile(r"\btest:\s*`?(tests/acceptance/[\w.-]+\.js)`?")
 # What the lock and the acceptance step treat as the game: the GAME set, the live game (v2.html, src/) and the shared test support.
-ACCEPT_GAME = re.compile(r"^(v2\.html|src/.+|tests/scenarios/common\.js|tests/hardening/(projectile_fixture\.js|run\.py))$")
+ACCEPT_GAME = re.compile(r"^(v2\.html|src/.+|tests/scenarios/common\.js|tests/hardening/(projectile_fixture\.js|run\.py)|tools/equiv_scenarios\.py)$")
 ACCEPT_TEST_FILE = re.compile(r"^tests/acceptance/.+\.js$")
 ACCEPT_NONE = re.compile(r"\btest:\s*none\s*\(\s*[^)\s][^)]*\)", re.I)
 PERF = re.compile(r"^(weapon-[a-z]+|system-(world|combat|response)|[a-z-]*art|terrain|hud-ring|live-[a-z-]+|"
@@ -369,7 +369,7 @@ def selftest():
     sys.path.insert(0, str(ROOT / "tests/hardening"))
     import run as hrun
     case("a test header picks the page, default index.html",
-         hrun.page_of("// page: v2.html\nx") == "v2.html" and hrun.page_of("x") == "index.html")
+         hrun.page_of("// page: v2.html\nx") == "v2.html" and bool(ACCEPT_GAME.match("tools/equiv_scenarios.py")) and hrun.page_of("x") == "index.html")
     keep = os.environ.pop("NMB_ACCEPTANCE_CHANGE", None)
     try:
         case("lock: v2.html, src/, run.py and shared test support count as game files",
