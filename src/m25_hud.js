@@ -318,7 +318,7 @@ export function createM25Hud(opts) {
       d.alertDot.hidden = !v.alertDot;
       d.alertDot.classList.toggle('critical', v.alertCritical);
     }
-    if (d.pip && st.active) {
+    if (d.pip && st.active && !st.player) {
       d.pip.hidden = !SJ.pipVisible(renderer.zoom, v.pipHidden, st.pipPref);
     }
     return v;

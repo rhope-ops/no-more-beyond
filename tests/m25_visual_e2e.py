@@ -1002,6 +1002,9 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
     # ---- A77 (M4 part): F9 profiler adds 0 draws, shows tier, GPU N/A fallback, audio voices.
+    # Freeze sim stepping across the 3 snapshots so unrelated entity spawns cannot race with draw equality.
+    page.evaluate("() => { const e = window.__nmb.getEngine(); e.__e2eOrigStep = e.step; e.step = () => {}; }")
+    harness.render_frames(page, count=2, min_step_ms=20)
     draws_closed = get_renderer_stats(page).get("drawCalls", -1)
     page.evaluate("() => window.__e2eClearHudTexts()")
     page.keyboard.press("F9")
@@ -1011,6 +1014,7 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     page.keyboard.press("F9")
     harness.render_frames(page, count=4, min_step_ms=20)
     draws_closed2 = get_renderer_stats(page).get("drawCalls", -1)
+    page.evaluate("() => { const e = window.__nmb.getEngine(); if (e.__e2eOrigStep) { e.step = e.__e2eOrigStep; delete e.__e2eOrigStep; } }")
     gpu_line = next((t for t in texts if "GPU:" in t), "")
     tier_line = next((t for t in texts if t.startswith("TIER ")), "")
     voice_line = next((t for t in texts if "/14 VOICES" in t), "")
