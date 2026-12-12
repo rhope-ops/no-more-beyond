@@ -23,6 +23,13 @@ Plan rules:
   smoke     any game file changed (root *.js/*.mjs/*.css/*.html, data/, assets/, audio/, music/), or a
             browser test tool (smoke, equiv*, browser, bench*) changed, so a broken checker is caught too.
   equiv     --refactor: tools/equiv.py --ref BASE must print EQUIVALENT.
+  acceptance any game file or tests/acceptance/ changed: each tests/acceptance/*.js scenario (one per feature,
+            written from the request before the feature code) through tests/hardening/run.py --dir tests/acceptance
+            (same server and BROWSER_ARGS). An empty folder plans nothing. Lock: a change that edits tests/acceptance/
+            and a game file together fails, unless env NMB_ACCEPTANCE_CHANGE=1 (CI sets it from the PR label
+            "acceptance-change"). Lint: a status row marked done with `[done]`, `[x]` or `status: done` (in a list item
+            or table row of docs/status/*.md) must hold `test: tests/acceptance/<id>.js`, and that file must exist.
+            Old rows in the prose form ("done", "Done:") are not checked (no retrofit).
   hardening a root *.js/*.mjs file or tests/hardening/ changed: each tests/hardening/*.js scenario through
             tests/hardening/run.py (working tree only; projectile_fixture.js is a shared fixture, not a scenario).
   scenarios saves/bosses/finale/cards/OVR/drawing files changed: equiv_scenarios.py (working tree: no errors and
@@ -50,6 +57,9 @@ SCENARIO = re.compile(r"^(system-saves|system-bosses|cataclysm|drafting|progress
 TESTTOOLS = re.compile(r"^tools/(smoke|equiv|equiv_scenarios|browser|bench|bench_pairs)\.py$")
 HARDENING = re.compile(r"^[^/]+\.m?js$|^tests/hardening/")
 HARDENING_FIXTURES = {"projectile_fixture.js"}
+ACCEPT_DIR = "tests/acceptance/"
+DONE_ROW = re.compile(r"^\s*(?:[-*]|\|).*(?:\[(?:done|x)\]|status:\s*done\b)", re.I)
+ACCEPT_TEST = re.compile(r"\btest:\s*`?(tests/acceptance/[\w.-]+\.js)`?")
 PERF = re.compile(r"^(weapon-[a-z]+|system-(world|combat|response)|[a-z-]*art|terrain|hud-ring|live-[a-z-]+|"
                   r"density|fidelity|bench|camera)\.(m?js)$|^[^/]+\.css$|^index\.html$")
 
@@ -117,6 +127,37 @@ def dead_links():
     return out
 
 
+def acceptance_lock(files):
+    """Problem text when one change edits tests/acceptance/ and a game file (unless NMB_ACCEPTANCE_CHANGE=1)."""
+    if os.environ.get("NMB_ACCEPTANCE_CHANGE") == "1":
+        return []
+    tests = [f for f in files if f.startswith(ACCEPT_DIR)]
+    game = [f for f in files if GAME.match(f)]
+    if tests and game:
+        return [f"acceptance lock: this change edits {tests[0]} and the game file {game[0]}; split it, or the Maintainer "
+                f"adds the PR label acceptance-change (CI sets NMB_ACCEPTANCE_CHANGE=1)"]
+    return []
+
+
+def done_rows(rows, root=ROOT):
+    """Problems for status rows marked done that do not name an existing acceptance test. rows: (label, text) pairs."""
+    out = []
+    for label, text in rows:
+        if not DONE_ROW.match(text):
+            continue
+        m = ACCEPT_TEST.search(text)
+        if not m:
+            out.append(f"{label}: row marked done names no test (add `test: tests/acceptance/<id>.js`)")
+        elif not (root / m.group(1)).is_file():
+            out.append(f"{label}: row marked done names {m.group(1)}, which does not exist")
+    return out
+
+
+def status_rows():
+    return [(f"{f.relative_to(ROOT)}:{n}", line) for f in sorted((ROOT / "docs/status").glob("*.md"))
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)]
+
+
 def lint(files=()):
     problems = []
     for f in sorted(TOOLS.rglob("*.py")):
@@ -142,6 +183,8 @@ def lint(files=()):
     for t in sorted({t for t in named if named.count(t) > 1}):
         problems.append(f"tools/README.md table lists {t} more than once")
     problems += dead_links()
+    problems += done_rows(status_rows())
+    problems += acceptance_lock(files)
     for f in files:  # raw evidence bloats every clone; keep a summary in the repo, the raw file in the PR
         path = ROOT / f
         if f.startswith("docs/") and path.is_file() and path.stat().st_size > EVIDENCE_LIMIT:
@@ -180,6 +223,11 @@ def make_plan(files, base, refactor=False, perf=False, lint_only=False, no_perf=
         names = sorted(p.name for p in (ROOT / "tests/hardening").glob("*.js") if p.name not in HARDENING_FIXTURES)
         plan.append(("hardening", [["tests/hardening/run.py", "--scenario", n, "--json", out] for n in names],
                      "HARDENING PASS"))
+    names = sorted(p.name for p in (ROOT / "tests/acceptance").glob("*.js"))
+    if names and (game or any(f.startswith(ACCEPT_DIR) for f in files)):
+        out = os.path.join(tempfile.gettempdir(), "check-acceptance.json")
+        plan.append(("acceptance", [["tests/hardening/run.py", "--dir", "tests/acceptance", "--scenario", n, "--json", out]
+                                    for n in names], "HARDENING PASS"))
     if refactor:
         plan.append(("equiv", [["tools/equiv.py", "--ref", base]], "EQUIVALENT"))
     if any(SCENARIO.match(f) for f in files):
@@ -219,6 +267,24 @@ def selftest():
     case("a lock-listed file counts as present", present(ROOT / "scripts/check.sh", {"scripts/check.sh"})
          and present(ROOT / "scripts/no-such-kit-file.py", {"scripts/no-such-kit-file.py"})
          and not present(ROOT / "scripts/no-such-kit-file.py", set()))
+    fake = [("fake-status.md:1", "- [done] Invented feature. test: tests/acceptance/no-such-feature.js"),
+            ("fake-status.md:2", "- status: done Invented feature with no test"),
+            ("fake-status.md:3", "- Invented feature, done (old prose form)"),
+            ("fake-status.md:4", "- [done] Real test. test: tests/acceptance/x.js")]
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "tests/acceptance").mkdir(parents=True)
+        (Path(tmp) / "tests/acceptance/x.js").write_text("return 1;")
+        rep = done_rows(fake, Path(tmp))
+    case("planted fake: a done row with a missing test is reported", any(r.startswith("fake-status.md:1") and "does not exist" in r for r in rep))
+    case("planted fake: a done row with no test is reported", any(r.startswith("fake-status.md:2") for r in rep))
+    case("an old prose row and a done row with an existing test pass", len(rep) == 2)
+    case("the status files hold no done row without a test", done_rows(status_rows()) == [])
+    case("lock: a test and a game file in one change fail", len(acceptance_lock(["tests/acceptance/a.js", "performance.js"])) == 1)
+    case("lock: a test alone, or a game file alone, passes",
+         acceptance_lock(["tests/acceptance/a.js"]) == [] and acceptance_lock(["performance.js"]) == [])
+    os.environ["NMB_ACCEPTANCE_CHANGE"] = "1"
+    case("lock: NMB_ACCEPTANCE_CHANGE=1 allows both", acceptance_lock(["tests/acceptance/a.js", "performance.js"]) == [])
+    del os.environ["NMB_ACCEPTANCE_CHANGE"]
     print("CHECK SELF-TEST " + ("FAIL: " + "; ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
 

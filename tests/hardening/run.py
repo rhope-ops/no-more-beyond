@@ -18,7 +18,7 @@ async def observe(root,script,expected_error=None):
 async def run(a,reference):
  common=(ROOT/'tests/scenarios/common.js').read_text(encoding='utf-8')
  fixture=(ROOT/'tests/hardening/projectile_fixture.js').read_text(encoding='utf-8')
- script='() => {'+common+'\n'+fixture+'\n'+(ROOT/'tests/hardening'/a.scenario).read_text(encoding='utf-8')+'\n}'
+ script='() => {'+common+'\n'+fixture+'\n'+(ROOT/a.dir/a.scenario).read_text(encoding='utf-8')+'\n}'
  result={}
  for name,root in [('reference',reference),('working',ROOT)]:
   if root is None:continue
@@ -28,7 +28,7 @@ async def run(a,reference):
  if reference is not None and not a.reference_error:assert result['reference']==result['working'],'behavior trace differs'
  return result
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--scenario',required=True);p.add_argument('--ref');p.add_argument('--repeat',action='store_true');p.add_argument('--reference-error');p.add_argument('--json',required=True);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--scenario',required=True);p.add_argument('--dir',default='tests/hardening',help='scenario folder: tests/hardening (default) or tests/acceptance');p.add_argument('--ref');p.add_argument('--repeat',action='store_true');p.add_argument('--reference-error');p.add_argument('--json',required=True);a=p.parse_args()
  with tempfile.TemporaryDirectory(prefix='nmb-isolated-') as tmp:
   if a.ref:subprocess.run(['git','worktree','add','-q','--detach',tmp,a.ref],check=True)
   try:r=asyncio.run(run(a,Path(tmp) if a.ref else None))
