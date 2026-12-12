@@ -386,7 +386,8 @@ def enter_planet_accumulation(page: Page, harness: M25VisualHarness) -> None:
 
 def run_visual_matrix(page: Page, harness: M25VisualHarness) -> None:
     """Execute all 9 M2.5 visual golden-frame checks + global invariants."""
-    enter_planet_accumulation(page, harness)
+    # Since PR #111 the live start has M2.5 off, so the matrix binds an M2.5 world explicitly, like the M4 rows do.
+    bind_m25_engine(page, harness)
     harness.check_overflow(page, "baseline")
 
     # 1. Baseline Planet Frame
