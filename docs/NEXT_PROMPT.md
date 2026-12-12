@@ -4,7 +4,7 @@ Status lives in `docs/status/`, one file per open workstream; read them as `.cla
 
 **Current hand-off (2026-12-11 21:00 CST): read `docs/reviews/2026-12-12-handoff.md` first.** It holds the rules for this work, every decision of the Maintainer with its scope, the plan order, open PRs (#96, #97, #98), artifact links, known misses, the open question and the exact next steps.
 
-Top priority: the live game v2.2.0-m25 lags and has bugs. Baseline numbers, suspected causes and next steps: `docs/reviews/2026-12-12-lag-report/README.md`. Then the probe look "Blend" (decided 2026-12-12; in-game before/after preview before the merge).
+Update 2026-12-12 05:55 CST: the lag fix is merged (PR #102, 66dcd44) and the game artifact is republished (version 1797076477-8ea3; bundle e2e M1 all PASS, M2.5 63/63). The coordinator session "NMB · Lag fix and probe look · 2026-12-12" runs 2 child sessions: Visual lane (Blend look, then S4; its UI PRs wait for the Maintainer's yes on before/after screenshots) and Sim lane (S2, S5, S6, M6/M7, Phase C C1–C6, probe scale stage). Each lane keeps `docs/status/m25-expansion.md` current. Stale NMB sessions of 2026-12-11 are archived; PR #98 (status docs of the archived Lanes D/E session) is still open and has no owner.
 
 Open workstreams: m25-expansion (`docs/status/m25-expansion.md`, plan `docs/tasks/cc-m25-wire-stubs.md`), code-size-debt, menus, music, node-field, owner-name, weapon-picks.
 
