@@ -105,6 +105,7 @@ export function initM25State(seed, config = {}) {
     },
     presence: null,
     coop: null,
+    player: null, // S2 player core (initM25PlayerState; created on first use)
     engines: null,
     chains: null,
     swarm64k: null,
@@ -141,6 +142,25 @@ export function initM25State(seed, config = {}) {
       edgeUpkeepMult: 1.0,
       speedMult: 1.0
     }
+  };
+}
+
+// S2 player core (R47-R49, R55): the player's input-side state that the M2.5 modules do not hold.
+// One record per world; the 16 assembly fields match the player's 16 slots of m25.coop (faction 0).
+export function initM25PlayerState() {
+  return {
+    fcX: 0, // Focal Coherence centre (world units)
+    fcY: 0,
+    fcBaked: 0, // 1 while CELLFX_FC bits are baked into presence.cellFx
+    fcBonus: 0, // last effBonus = kappa * s * g from stepFocalCoherenceTick
+    asmX: new Float32Array(16), // assembly centre per player slot
+    asmY: new Float32Array(16),
+    asmKind: new Uint8Array(16), // 0 = Quorum Call probe, 2 = Avatar
+    asmAspect: new Uint8Array(16), // Avatar aspect locked when the assembly opened
+    avX: 0, // living Avatar position (world units)
+    avY: 0,
+    chainCursor: 0, // rotating swarm64k scan window start (R55)
+    rebake: 0 // 1 after a load: the next tick bakes cellFx again from the restored state
   };
 }
 
@@ -572,6 +592,97 @@ function restoreMicrobial(m, raw) {
   if (m.coop) for (const k of S3_CO_ARR) restoreArr(m.coop[k], raw.coop && raw.coop[k]);
 }
 
+// S2 player core: Focal Coherence, the player's 16 assembly slots and the Avatar (faction 0 only).
+const S2_ASM_ARR = ['asmCell', 'asmState', 'asmTier', 'asmNeed', 'asmHave', 'asmPosture', 'asmProgress', 'asmWork', 'asmDeadline', 'asmKappaMin', 'asmHasArchitect'];
+
+function serializePlayerCore(m) {
+  const pr = m.presence;
+  const co = m.coop;
+  if (!pr || !co) return null;
+  const pl = m.player || initM25PlayerState();
+  const asm = {};
+  for (const k of S2_ASM_ARR) asm[k] = Array.from(co[k].subarray(0, 16));
+  return {
+    fcActive: pr.fcActive[0],
+    fcCell: pr.fcCell[0],
+    fcRadius: pr.fcRadius[0],
+    fcKappaQ: pr.fcKappaQ[0],
+    fcTailTicks: pr.fcTailTicks[0],
+    fcX: pl.fcX,
+    fcY: pl.fcY,
+    asm,
+    asmEscrow: Array.from(co.asmEscrow.subarray(0, 64)),
+    asmX: Array.from(pl.asmX),
+    asmY: Array.from(pl.asmY),
+    asmKind: Array.from(pl.asmKind),
+    asmAspect: Array.from(pl.asmAspect),
+    seedCount: co.facSeedCount[0],
+    avAlive: co.avAlive[0],
+    avAspect: co.avAspect[0],
+    avMemLock: co.avMemLock[0],
+    avCell: co.avCell[0],
+    avBornTick: co.avBornTick[0],
+    avCooldownUntil: co.avCooldownUntil[0],
+    avImprintRaw: Array.from(co.avImprintRaw.subarray(0, 5)),
+    avX: pl.avX,
+    avY: pl.avY
+  };
+}
+
+function restorePlayerCore(m, raw) {
+  const pr = m.presence;
+  const co = m.coop;
+  if (!pr || !co || !raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+  const pl = m.player || (m.player = initM25PlayerState());
+  const tick = m.tick | 0;
+  pr.fcActive[0] = clampInt(raw.fcActive, 0, 1, 0);
+  pr.fcCell[0] = clampInt(raw.fcCell, 0, M25_FLOW_CELLS - 1, 0);
+  pr.fcRadius[0] = clampNum(raw.fcRadius, 0.06, 0.22, 0.11);
+  pr.fcKappaQ[0] = clampInt(raw.fcKappaQ, 0, 4000, 0);
+  pr.fcTailTicks[0] = clampInt(raw.fcTailTicks, 0, 60, 0);
+  pl.fcX = clampNum(raw.fcX, -1, 1, 0);
+  pl.fcY = clampNum(raw.fcY, -0.85, 0.85, 0);
+  if (raw.asm && typeof raw.asm === 'object') {
+    const lim = { asmCell: M25_FLOW_CELLS - 1, asmState: 3, asmTier: 7, asmNeed: 15, asmHave: 15, asmPosture: 2,
+      asmProgress: 0x3FFFFFFF, asmWork: 0x3FFFFFFF, asmDeadline: tick + 1800, asmKappaMin: 4000, asmHasArchitect: 1 };
+    for (const k of S2_ASM_ARR) {
+      const src = raw.asm[k];
+      if (!Array.isArray(src) || src.length !== 16) continue;
+      for (let s = 0; s < 16; s++) co[k][s] = clampInt(src[s], 0, lim[k], 0);
+    }
+  }
+  if (Array.isArray(raw.asmEscrow) && raw.asmEscrow.length === 64) {
+    for (let i = 0; i < 64; i++) co.asmEscrow[i] = clampInt(raw.asmEscrow[i], 0, 0x3FFFFFFF, 0);
+  }
+  const f32 = (dst, src, lo, hi) => {
+    if (!Array.isArray(src) || src.length !== dst.length) return;
+    for (let i = 0; i < dst.length; i++) dst[i] = clampNum(src[i], lo, hi, 0);
+  };
+  f32(pl.asmX, raw.asmX, -1, 1);
+  f32(pl.asmY, raw.asmY, -0.85, 0.85);
+  if (Array.isArray(raw.asmKind) && raw.asmKind.length === 16) for (let s = 0; s < 16; s++) pl.asmKind[s] = clampInt(raw.asmKind[s], 0, 2, 0);
+  if (Array.isArray(raw.asmAspect) && raw.asmAspect.length === 16) for (let s = 0; s < 16; s++) pl.asmAspect[s] = clampInt(raw.asmAspect[s], 0, 4, 0);
+  let seeds = 0;
+  for (let s = 0; s < 16; s++) if (co.asmState[s] === 3) seeds++;
+  co.facSeedCount[0] = Math.min(seeds, clampInt(raw.seedCount, 0, 2, 0));
+  co.avAlive[0] = clampInt(raw.avAlive, 0, 1, 0);
+  co.avAspect[0] = clampInt(raw.avAspect, 0, 4, 0);
+  co.avMemLock[0] = co.avAlive[0] ? clampInt(raw.avMemLock, 0, 50, 0) : 0;
+  co.avCell[0] = clampInt(raw.avCell, 0, M25_FLOW_CELLS - 1, 0);
+  co.avBornTick[0] = clampInt(raw.avBornTick, 0, tick, 0);
+  co.avCooldownUntil[0] = clampInt(raw.avCooldownUntil, 0, 0x3FFFFFFF, 0);
+  if (Array.isArray(raw.avImprintRaw) && raw.avImprintRaw.length === 5) {
+    for (let a = 0; a < 5; a++) co.avImprintRaw[a] = clampNum(raw.avImprintRaw[a], 0, 0.40, 0);
+  }
+  pl.avX = clampNum(raw.avX, -1, 1, 0);
+  pl.avY = clampNum(raw.avY, -0.85, 0.85, 0);
+  pr.avAlive[0] = co.avAlive[0];
+  pr.avIsVanguard[0] = co.avAlive[0] && co.avAspect[0] === 1 ? 1 : 0;
+  pr.avCell[0] = co.avCell[0];
+  pl.fcBaked = 0;
+  pl.rebake = 1;
+}
+
 export function serializeM25(engine) {
   const m = engine.m25;
   if (!m) return null;
@@ -614,7 +725,8 @@ export function serializeM25(engine) {
       binarySun: Boolean(m.ngPlus.binarySun)
     } : { cycle: 0, starType: 'G', binarySun: false },
     mods: m.mods ? { ...m.mods } : null,
-    microbial: serializeMicrobial(m)
+    microbial: serializeMicrobial(m),
+    player: serializePlayerCore(m)
   };
 }
 
@@ -712,6 +824,7 @@ export function restoreM25(engine, rawM25) {
   }
 
   restoreMicrobial(m, rawM25.microbial);
+  restorePlayerCore(m, rawM25.player);
 
   // Restore coop spire state (clamped)
   if (m.coop) {

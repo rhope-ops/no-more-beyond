@@ -7,6 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
+import { M25_FLOW_W, worldToFlowCell } from './m25.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -99,6 +100,8 @@ export const economyMethods = {
   getArchiveUsed() {
     let sum = 0;
     for (const bp of this.archivedBlueprints) sum += (bp.cost || 0);
+    // R49: a living Avatar's Memory Lock counts as used Memory (M2.5 only; avMemLock is 0 without an Avatar)
+    if (this.m25 && this.m25.enabled && this.m25.coop) sum += this.m25.coop.avMemLock[0];
     return sum + Math.round(this.fragmentationMemory || 0);
   },
 
@@ -459,7 +462,20 @@ export const economyMethods = {
 
       // Safety Valve 4 (R17): 1d Near-Orbit >= 1 Nevenite/window floor
       if (this.nearOrbitUnlocked && (this.m2.nearOrbitNeveniteThisWindow || 0) < 1.0) {
-        const floorGrant = 1.0 - (this.m2.nearOrbitNeveniteThisWindow || 0);
+        let floorGrant = 1.0 - (this.m2.nearOrbitNeveniteThisWindow || 0);
+        if (this.m25 && this.m25.enabled && this.m25.rockMassMu) {
+          // R44: the floor moves Nevenite out of the finite orbital rocks (milli-units); it never mints
+          const rm = this.m25.rockMassMu;
+          let wantMu = Math.round(floorGrant * 1000);
+          let gotMu = 0;
+          for (let r = 0; r < 8 && wantMu > 0; r++) {
+            const take = Math.min(wantMu, rm[r * 3 + 2]);
+            rm[r * 3 + 2] -= take;
+            wantMu -= take;
+            gotMu += take;
+          }
+          floorGrant = gotMu / 1000;
+        }
         this.resources.nevenite = (this.resources.nevenite || 0) + floorGrant;
         this.discoveredResources.nevenite = true;
         this.m2.nearOrbitNeveniteThisWindow = 1.0;
@@ -1279,8 +1295,22 @@ export const economyMethods = {
           }
         }
         if (dir.id === 'collection') {
-          this.resources.common += gain * 0.15;
-          if (tierIdx >= 1) this.resources.uncommon += gain * 0.10;
+          let bonusC = gain * 0.15;
+          let bonusU = tierIdx >= 1 ? gain * 0.10 : 0;
+          if (this.m25 && this.m25.enabled && this.m25.traceMu) {
+            // R44: the bonus is mass moved out of the finite crust trace (tier 0 slot of the probe's block)
+            const fc = worldToFlowCell(this.px[i], this.py[i]);
+            const off = (Math.min(11, ((fc / M25_FLOW_W) | 0) >> 2) * 16 + Math.min(15, (fc % M25_FLOW_W) >> 2)) * 3;
+            const wantC = Math.floor(bonusC * 1000);
+            const wantU = Math.floor(bonusU * 1000);
+            const takeMu = Math.min(wantC + wantU, Math.max(0, this.m25.traceMu[off]));
+            this.m25.traceMu[off] -= takeMu;
+            const takeC = Math.min(wantC, takeMu);
+            bonusC = takeC / 1000;
+            bonusU = (takeMu - takeC) / 1000;
+          }
+          this.resources.common += bonusC;
+          if (bonusU > 0) this.resources.uncommon += bonusU;
         }
         if (tierIdx === 1 && this.energyCap < 180) this.energyCap = Math.min(180, this.energyCap + gain * 0.35);
         this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0);
