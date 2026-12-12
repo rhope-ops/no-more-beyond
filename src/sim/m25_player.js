@@ -12,13 +12,11 @@ import {
   openCooperativeAssembly, contributeAssemblyHelper, resolveAssemblyTimeout,
   scoreAvatarImprint, getAvatarMemoryLock, reabsorbAvatar
 } from './m25_coop_avatar.js';
-import { CHAIN_MAX_SLOTS, CHAIN_MAX_LINKS, createLivingChain, attachProbeToChain, triggerWhipSling } from './m25_chains.js';
+import { CHAIN_MAX_SLOTS, CHAIN_MAX_LINKS, createLivingChain, attachProbeToChain, triggerWhipSling, BIT_AIRBORNE, BIT_CHAIN } from './m25_chains.js'; // swarm64k packed word bits (swarm64k.js layout)
 import { CAT_COLLECTOR, OUT_NORMAL, OUT_ANOMALY } from './state.js';
 
 const KIND_PROBE = 0;
 const KIND_AVATAR = 2;
-const BIT_AIRBORNE = 0x00800000; // swarm64k packed word bits (swarm64k.js layout)
-const BIT_CHAIN = 0x08000000;
 const CELL_W = 2.0 / M25_FLOW_W;
 const CELL_H = 1.70 / M25_FLOW_H;
 const RES_IDS = ['common', 'uncommon', 'rare', 'exotic', 'nevenite'];
