@@ -5,6 +5,7 @@ import { NMBEngine, CAT_DIRECTOR } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
+import { liveWorldConfig, createSimClock, stepLiveEngine } from './live_loop.js';
 
 const RES_SVGS = {
   common: '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" stroke="#9aa4b2" stroke-width="1.2"/></svg>',
@@ -173,11 +174,17 @@ export function bootNMB() {
   const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
   let bootPendingIntro = false;
   let bootPendingTerminal = false;
-  const loadRes = NMBEngine.loadFromStorage(typeof localStorage !== 'undefined' ? localStorage : null, {
-    saveKey: GAME.saveKey,
-    createFresh: () => new NMBEngine(dynSeed, GAME.presets.standard)
+  const bootStorage = typeof localStorage !== 'undefined' ? localStorage : null;
+  const bootCfg = () => liveWorldConfig(GAME.presets.standard, {
+    hwProfile: renderer.hwProfile,
+    storage: bootStorage,
+    reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   });
-  let engine = loadRes.engine || new NMBEngine(dynSeed, GAME.presets.standard);
+  const loadRes = NMBEngine.loadFromStorage(bootStorage, {
+    saveKey: GAME.saveKey,
+    createFresh: () => new NMBEngine(dynSeed, bootCfg())
+  });
+  let engine = loadRes.engine || new NMBEngine(dynSeed, bootCfg());
   if (loadRes.status === 'v1_backed_up') {
     engine.logEvent('Previous v1 save archived; initialized v2 world');
   } else if (loadRes.status === 'loaded' && loadRes.raw) {
@@ -1769,7 +1776,8 @@ export function bootNMB() {
         decayRate: Number(document.getElementById('cfgDecay').value),
         playerSpecies: document.getElementById('cfgSpecies').value || 'myrmidon'
       };
-      bindEngine(new NMBEngine(seed, m25Hud ? m25Hud.newWorldConfig(cfg) : cfg), { resetIntro: true });
+      const liveCfg = liveWorldConfig(cfg);
+      bindEngine(new NMBEngine(seed, m25Hud ? m25Hud.newWorldConfig(liveCfg) : liveCfg), { resetIntro: true });
       audio.playUiClick?.();
     });
   }
@@ -1888,7 +1896,8 @@ export function bootNMB() {
     unlockAudio();
     const keptMeta = engine.metaInsights;
     const nextSeed = ((engine.seed + 7919) >>> 0) || 1;
-    const nextEng = new NMBEngine(nextSeed, m25Hud ? m25Hud.newWorldConfig(engine.config) : engine.config);
+    const nextCfg = liveWorldConfig(engine.config);
+    const nextEng = new NMBEngine(nextSeed, m25Hud ? m25Hud.newWorldConfig(nextCfg) : nextCfg);
     nextEng.metaInsights = keptMeta;
     bindEngine(nextEng, { resetIntro: false });
     audio.playUiClick?.();
@@ -2669,6 +2678,7 @@ export function bootNMB() {
   let lastEventKey = '';
   let lastEventTs = performance.now();
   let dilatedScale = 1.0;
+  const simClock = createSimClock();
   let prevInDecision = false;
   let miracleFollowedIdx = -1;
   let combatEnterTimer = 0;
@@ -2712,22 +2722,8 @@ export function bootNMB() {
     prevInDecision = inDecision;
 
     if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden)) {
-      if (inDecision) {
-        engine.step(rawDt, dilatedScale);
-      } else if (engine.phase === 'accumulation' && (engine.speedMult || 1) > 1) {
-        // R27: Keep each sim step <= 0.1 s (10 Hz) with max 4 sim steps per rendered frame at 4x
-        const spd = Math.max(1, engine.speedMult || 1);
-        let remSim = Math.min(0.4, rawDt * dilatedScale * spd * m25Scale);
-        let steps = 0;
-        while (remSim > 1e-6 && steps < 4 && engine.phase === 'accumulation' && !engine.miraclePrompt && !engine.collapsePrompt) {
-          const stepSim = remSim > 0.1 ? 0.1 : remSim;
-          engine.step(stepSim / spd, 0);
-          remSim -= stepSim;
-          steps++;
-        }
-      } else {
-        engine.step(rawDt * dilatedScale * m25Scale, 0);
-      }
+      // R27: fixed 0.1 s (10 Hz) sim steps at every speed, max 4 per rendered frame (src/live_loop.js)
+      stepLiveEngine(engine, simClock, rawDt, dilatedScale, m25Scale);
     }
 
     // Defensive sync if decision prompts are resolved programmatically
