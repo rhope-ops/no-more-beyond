@@ -1,6 +1,6 @@
 # Handoff: what No More Beyond adds
 
-Read with `.claude/skills/handoff/SKILL.md`; this file wins over it (AGENTS.md "Kit files"). Moved word for word from the old CLAUDE.md ("Start every session") and AGENTS.md ("Resume", "Handoff", "Current task") by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed. docs/NEXT_PROMPT.md is the short index of the files below.
+Read with `.claude/skills/handoff/SKILL.md`; this file wins over it (AGENTS.md "Kit files"). docs/NEXT_PROMPT.md is the short index of the files below.
 
 ## Start every session
 1. Pull `main` and read every file in `docs/status/` (one file per open workstream).
