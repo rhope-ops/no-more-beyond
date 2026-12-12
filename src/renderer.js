@@ -1704,7 +1704,7 @@ void main() {
   } else if (role == 1u) {
     lp.y *= mix(1.0, 1.42, m);
     lp.x *= mix(1.0, 0.72, m);
-    if (airborne != 0u && lp.y < silM.y) lp.x *= 1.45; // wider tail below the facet centre
+    if (airborne != 0u && silLocal.y <= 0.001) lp.x *= 1.45; // wider tail at and below the facet centre (unscaled shape y)
   } else if (role == 2u) {
     lp.x *= 1.20; lp.z *= 0.88;
   } else if (role == 3u) {
