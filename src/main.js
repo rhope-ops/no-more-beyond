@@ -228,8 +228,8 @@ export function bootNMB() {
       }
     } catch (_) {}
     // At most 1 card draft waits after a reload (the Maintainer, 2026-12-12): a save from an older build can hold up
-    // to 5 queued drafts, which open one after another. Runs after the catch-up, which can add 1. Keep the newest;
-    // keep none when a draft is already open.
+    // to 5 queued drafts, which open one after another. Runs after the catch-up, which can add 1. Keep the newest
+    // queued draft; keep none when a draft is already open (the catch-up opened the oldest one).
     const keepDrafts = engine.phase === 'introspection' ? 0 : GAME.memory.maxOfflineWindows;
     if (Array.isArray(engine.bankedDraftQueue) && engine.bankedDraftQueue.length > keepDrafts) {
       const dropped = engine.bankedDraftQueue.length - keepDrafts;
@@ -332,6 +332,7 @@ export function bootNMB() {
   const modalWorld = document.getElementById('modalWorld');
   const modalEnd = document.getElementById('modalEnd');
   const modalGuide = document.getElementById('modalGuide');
+  const modalMenu = document.getElementById('modalMenu');
   const btnCloseGuide = document.getElementById('btnCloseGuide');
   const btnGuideDone = document.getElementById('btnGuideDone');
   const btnRestartTut = document.getElementById('btnRestartTut');
@@ -341,7 +342,7 @@ export function bootNMB() {
   const elGuidePanels = modalGuide ? Array.from(modalGuide.querySelectorAll('[data-guide-panel]')) : [];
 
   // Unified Accessible Modal Dialog Focus Trap & HUD Inert Guard (M12 / R36d)
-  const BLOCKING_MODALS = [modalGuide, modalIntro, modalWorld, modalDirective, modalEnd, modalCollapse, modalMiracle].filter(Boolean);
+  const BLOCKING_MODALS = [modalMenu, modalGuide, modalIntro, modalWorld, modalDirective, modalEnd, modalCollapse, modalMiracle].filter(Boolean);
   const dialogPrevFocus = new WeakMap();
 
   function getFocusableIn(container) {
@@ -1747,19 +1748,106 @@ export function bootNMB() {
       }
       clearStartWorldArm();
       const rawSeed = Number(document.getElementById('cfgSeed').value);
-      const seed = (Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : (Date.now() >>> 0)) || 1;
-      const cfg = {
-        worldSize: Number(document.getElementById('cfgSize').value),
-        rivalAggression: Number(document.getElementById('cfgAggro').value),
-        richness: Number(document.getElementById('cfgRich').value),
-        stormRate: Number(document.getElementById('cfgStorm').value),
-        volatility: Number(document.getElementById('cfgVol').value),
-        decayRate: Number(document.getElementById('cfgDecay').value),
-        playerSpecies: document.getElementById('cfgSpecies').value || 'myrmidon'
-      };
-      const liveCfg = liveWorldConfig(cfg);
-      bindEngine(new NMBEngine(seed, m25Hud ? m25Hud.newWorldConfig(liveCfg) : liveCfg), { resetIntro: true });
+      startNewWorld((Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : (Date.now() >>> 0)) || 1);
       audio.playUiClick?.();
+    });
+  }
+  // A new world from the World Parameters values. seed 0 = a new random seed (Esc menu "New Game").
+  function startNewWorld(seed) {
+    const cfg = {
+      worldSize: Number(document.getElementById('cfgSize').value),
+      rivalAggression: Number(document.getElementById('cfgAggro').value),
+      richness: Number(document.getElementById('cfgRich').value),
+      stormRate: Number(document.getElementById('cfgStorm').value),
+      volatility: Number(document.getElementById('cfgVol').value),
+      decayRate: Number(document.getElementById('cfgDecay').value),
+      playerSpecies: document.getElementById('cfgSpecies').value || 'myrmidon'
+    };
+    const liveCfg = liveWorldConfig(cfg);
+    bindEngine(new NMBEngine(seed || (Date.now() >>> 0) || 1, m25Hud ? m25Hud.newWorldConfig(liveCfg) : liveCfg), { resetIntro: true });
+  }
+
+  // Esc menu (the Maintainer, 2026-12-12): Resume, New Game, Settings, Field Manual. The sim pauses while it is open.
+  const elMenuMain = document.getElementById('menuMain');
+  const elMenuSettings = document.getElementById('menuSettings');
+  const btnMenuNewGame = document.getElementById('btnMenuNewGame');
+  const btnMenuDebug = document.getElementById('btnMenuDebug');
+  const elMenuMusicVol = document.getElementById('menuMusicVol');
+  const elMenuSfxVol = document.getElementById('menuSfxVol');
+  let newGameArmedUntil = 0;
+  function clearNewGameArm() {
+    newGameArmedUntil = 0;
+    if (btnMenuNewGame) {
+      btnMenuNewGame.classList.remove('confirm-armed');
+      btnMenuNewGame.textContent = 'New Game';
+    }
+  }
+  function syncMenuSettings() {
+    if (elMenuMusicVol && elCfgMusicVol) elMenuMusicVol.value = elCfgMusicVol.value;
+    if (elMenuSfxVol && elCfgSfxVol) elMenuSfxVol.value = elCfgSfxVol.value;
+    const mv = document.getElementById('valMenuMusicVol');
+    const sv = document.getElementById('valMenuSfxVol');
+    if (mv && elMenuMusicVol) mv.textContent = `${elMenuMusicVol.value}%`;
+    if (sv && elMenuSfxVol) sv.textContent = `${elMenuSfxVol.value}%`;
+    if (btnMenuDebug) {
+      const on = Boolean(debugReadout && debugReadout.on);
+      btnMenuDebug.setAttribute('aria-pressed', String(on));
+      btnMenuDebug.textContent = `Performance Readout: ${on ? 'On' : 'Off'}`;
+    }
+  }
+  function showMenuView(settings) {
+    if (!elMenuMain || !elMenuSettings) return;
+    elMenuMain.hidden = settings;
+    elMenuSettings.hidden = !settings;
+    if (settings) syncMenuSettings();
+    const first = getFocusableIn(settings ? elMenuSettings : elMenuMain)[0];
+    if (first) { try { first.focus({ preventScroll: true }); } catch (_) {} }
+  }
+  function openMenu() {
+    if (!modalMenu) return;
+    unlockAudio();
+    closeRadial();
+    closeChronicle();
+    closeAudioPopover();
+    clearNewGameArm();
+    if (elMenuMain) elMenuMain.hidden = false;
+    if (elMenuSettings) elMenuSettings.hidden = true;
+    openDialog(modalMenu, document.getElementById('btnMenuResume'));
+    audio.playUiClick?.();
+  }
+  function closeMenu() {
+    if (!modalMenu || modalMenu.hidden) return;
+    clearNewGameArm();
+    closeDialog(modalMenu);
+  }
+  if (modalMenu) {
+    document.getElementById('btnMenuClose').addEventListener('click', () => { closeMenu(); audio.playUiClick?.(); });
+    document.getElementById('btnMenuResume').addEventListener('click', () => { closeMenu(); audio.playUiClick?.(); });
+    btnMenuNewGame.addEventListener('click', () => {
+      const nowMs = performance.now();
+      if (engine.windowNum > 1 && newGameArmedUntil <= nowMs) {
+        newGameArmedUntil = nowMs + 3000;
+        btnMenuNewGame.classList.add('confirm-armed');
+        btnMenuNewGame.textContent = 'Confirm New Game?';
+        audio.playUiClick?.();
+        return;
+      }
+      closeMenu();
+      startNewWorld(0);
+      audio.playUiClick?.();
+    });
+    document.getElementById('btnMenuSettings').addEventListener('click', () => { clearNewGameArm(); showMenuView(true); audio.playUiClick?.(); });
+    document.getElementById('btnMenuBack').addEventListener('click', () => { showMenuView(false); audio.playUiClick?.(); });
+    document.getElementById('btnMenuGuide').addEventListener('click', () => { closeMenu(); openGuide('controls'); });
+    document.getElementById('btnMenuWorld').addEventListener('click', () => { closeMenu(); openWorldModal(); });
+    btnMenuDebug.addEventListener('click', () => { debugReadout?.toggle(); syncMenuSettings(); audio.playUiClick?.(); });
+    [[elMenuMusicVol, elCfgMusicVol], [elMenuSfxVol, elCfgSfxVol]].forEach(([menuEl, cfgEl]) => {
+      if (!menuEl || !cfgEl) return;
+      ['input', 'change'].forEach(type => menuEl.addEventListener(type, () => {
+        cfgEl.value = menuEl.value;
+        cfgEl.dispatchEvent(new Event(type));
+        syncMenuSettings();
+      }));
     });
   }
 
@@ -2068,7 +2156,9 @@ export function bootNMB() {
 
   // Keyboard shortcuts (M12: native Tab preserved; A toggles Attention; Space/Enter preserved on interactive elements)
   window.addEventListener('keydown', (e) => {
-    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    // Esc still works on the menu's own sliders (the Settings view focuses the first slider).
+    const inMenu = Boolean(modalMenu && e.target && modalMenu.contains && modalMenu.contains(e.target));
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && !(e.key === 'Escape' && inMenu)) return;
     if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button, a, [role="tab"]')) {
       return;
     }
@@ -2079,7 +2169,18 @@ export function bootNMB() {
       closeRadial();
       closeChronicle();
       closeAudioPopover();
-      m25Hud?.onEscape();
+      if (modalMenu && !modalMenu.hidden) {
+        if (elMenuSettings && !elMenuSettings.hidden) showMenuView(false);
+        else closeMenu();
+        audio.playUiClick?.();
+        return;
+      }
+      const hudHandled = m25Hud?.onEscape();
+      const releasedFollow = modalMiracle.hidden && renderer.followedProbeIdx >= 0;
+      if (!hadOverlay && !hudHandled && !releasedFollow) {
+        openMenu();
+        return;
+      }
       if (!modalWorld.hidden) {
         clearStartWorldArm();
         closeDialog(modalWorld);
@@ -2090,6 +2191,7 @@ export function bootNMB() {
       return;
     }
     if (e.key === '?') {
+      if (modalMenu && !modalMenu.hidden) return;
       if (modalGuide && modalGuide.hidden) openGuide('controls');
       else closeGuide(false);
       return;
@@ -2108,7 +2210,8 @@ export function bootNMB() {
       toggleAudioMute();
       return;
     }
-    // Keep native keyboard navigation inside blocking dialogs
+    // Keep native keyboard navigation inside blocking dialogs (M, F8 and F9 above still work with the menu open)
+    if (modalMenu && !modalMenu.hidden) return;
     if (modalGuide && !modalGuide.hidden) return;
     if (!modalWorld.hidden) {
       if (e.key === 'w' || e.key === 'W') {
@@ -2720,7 +2823,7 @@ export function bootNMB() {
     }
     prevInDecision = inDecision;
 
-    if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden)) {
+    if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden) && (!modalMenu || modalMenu.hidden)) {
       // R27: fixed 0.1 s (10 Hz) sim steps at every speed, max 4 per rendered frame (src/live_loop.js)
       const simT0 = performance.now();
       const nSteps = stepLiveEngine(engine, simClock, frameSec, dilatedScale, m25Scale, simMaxDt);
