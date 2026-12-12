@@ -12,7 +12,9 @@ Serves the repo on a free local port, opens it in headless Chromium (tools/brows
   4. /index.html by name still loads the old twin-stick game, which its tools use;
   5. a save from 10 hours ago reloads at most GAME.memory.maxOfflineWindows windows later with at most 1 queued
      draft (the Maintainer, 2026-12-12: an old save had reloaded at window 61 with 5 drafts);
-  6. a tab hidden for 10 minutes does not advance the game when it is shown again (the sim pauses while hidden).
+  6. a tab hidden for 10 minutes does not advance the game when it is shown again (the sim pauses while hidden);
+  7. a save from an older build with 4 queued drafts loads with at most 1 (the drafts had opened one after another);
+  8. the same save from 10 hours ago: the catch-up can add a draft, but at most 1 draft (open or queued) waits.
 Exit 0 only when every check passes. --out-dir is accepted for the CI loop over tests/*_visual_e2e.py; this check
 writes nothing. The numbers are not performance numbers.
 """
@@ -101,7 +103,15 @@ def main(argv=None):
               for (let i = 0; i < 300; i++) e.step(0.1);
               const raw = JSON.parse(e.serialize());
               raw.savedAt = Date.now() - 10 * 3600 * 1000;
-              return { key: GAME.saveKey, json: JSON.stringify(raw), phase: e.phase, win: e.windowNum,
+              // 7. The same game saved just now by an older build, with 4 queued drafts.
+              const queued = JSON.parse(e.serialize());
+              queued.bankedDraftQueue = [1, 1, 1, 1].map(w => ({ windowNum: w, era: 'early' }));
+              queued.bankedIntrospections = 4;
+              // 8. That save from 10 hours ago.
+              const queuedOld = { ...queued, savedAt: Date.now() - 10 * 3600 * 1000 };
+              return { key: GAME.saveKey, json: JSON.stringify(raw), queuedJson: JSON.stringify(queued),
+                       queuedOldJson: JSON.stringify(queuedOld),
+                       phase: e.phase, win: e.windowNum,
                        cap: GAME.memory.maxOfflineWindows ?? 1 };
             }""")
             ctx.close()
@@ -115,8 +125,19 @@ def main(argv=None):
             check("10-hour-old save reloads near where it was left",
                   stale["phase"] == "accumulation" and back["seed"] == 5151 and 0 <= gain <= stale["cap"] and back["banked"] <= 1,
                   f"saved at window {stale['win']}, reloaded at {back['win']}, queued drafts {back['banked']}")
-
             ctx.close()
+
+            for label, save_json in (("a save with 4 queued drafts loads with at most 1", stale["queuedJson"]),
+                                      ("a 10-hour-old save with 4 queued drafts has at most 1 draft waiting",
+                                       stale["queuedOldJson"])):
+                ctx = browser.new_context(viewport={"width": 1280, "height": 720})
+                ctx.add_init_script(f"if (!sessionStorage.getItem('seeded')) {{ localStorage.setItem({stale['key']!r}, {save_json!r}); sessionStorage.setItem('seeded', '1'); }}")
+                page = ctx.new_page()
+                page.goto(base + "/v2.html", timeout=60_000)
+                page.wait_for_function("() => window.__nmb && window.__nmb.getEngine()", timeout=60_000)
+                q = page.evaluate("() => { const e = window.__nmb.getEngine(); const queue = (e.bankedDraftQueue || []).length; return { seed: e.seed, banked: e.bankedIntrospections, queue, phase: e.phase, waiting: queue + (e.phase === 'introspection' ? 1 : 0) }; }")
+                check(label, q["seed"] == 5151 and q["banked"] <= 1 and q["waiting"] <= 1, str(q))
+                ctx.close()
 
             # 6. A fresh game in Accumulation (no sheet open): hide the tab for 10 minutes (fake clock), then show it.
             ctx = browser.new_context(viewport={"width": 1280, "height": 720})
@@ -154,7 +175,7 @@ def main(argv=None):
         finally:
             browser.close()
             srv.shutdown()
-    print(f"\n{'FAIL' if fails else 'PASS'}: live entry {7 - len(fails)}/7")
+    print(f"\n{'FAIL' if fails else 'PASS'}: live entry {9 - len(fails)}/9")
     return 1 if fails else 0
 
 
