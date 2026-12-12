@@ -212,6 +212,9 @@ export function createM25Hud(opts) {
     st.chaseCam = CC.createChaseCam();
     st.threatTicker = [];
     st.threatKey = '';
+    st.toastUntil = 0;
+    if (st.dom.toast) st.dom.toast.hidden = true;
+    if (st.dom.ticker) st.dom.ticker.innerHTML = '';
     // Record only a world that started fresh through bindEngine (resetWorld(true)); the replay rebuilds it from the seed.
     st.capture = m25UxActive(engine) && engine === st.freshEngine
       ? RP.createReplayCapture(engine, { hwTier: engine.config && engine.config.hwTier, maxProbes: engine.config && engine.config.maxProbes })
