@@ -2273,7 +2273,8 @@ export function bootNMB() {
   // Keyboard shortcuts (M12: native Tab preserved; A toggles Attention; Space/Enter preserved on interactive elements)
   window.addEventListener('keydown', (e) => {
     // Esc still works on the menu's own sliders (the Settings view focuses the first slider).
-    const inMenu = Boolean(modalMenu && e.target && modalMenu.contains && modalMenu.contains(e.target));
+    // A key event sent to window has a non-Node target; Node.contains would throw and drop the key.
+    const inMenu = Boolean(modalMenu && e.target instanceof Node && modalMenu.contains(e.target));
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && !(e.key === 'Escape' && inMenu)) return;
     if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button, a, [role="tab"]')) {
       return;
@@ -2876,8 +2877,7 @@ export function bootNMB() {
   });
 
   // Main 100 FPS loop with instant 0.02x breathing pause on Apex / Rival Collapse
-  // Frame-time cap for the sim; localStorage 'nmb.maxFrameDt' (0.02..0.5 s) overrides it. The visual e2e tests set 0.05, the old cap,
-  // because their luma and palette limits were calibrated on software GL, where the old cap ran the sim in slow motion.
+  // Frame-time cap for the sim; localStorage 'nmb.maxFrameDt' (0.02..0.5 s) overrides it (a debug override; no test sets it).
   const simMaxDt = (() => {
     try {
       const v = Number(localStorage.getItem('nmb.maxFrameDt'));

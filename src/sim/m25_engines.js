@@ -8,7 +8,7 @@
 // Zero circular imports; zero hot-loop GC allocations.
 
 import { GAME } from '../catalog.js';
-import { M25_VERSION, M25_FLOW_W, M25_FLOW_H } from './m25.js';
+import { M25_VERSION, M25_FLOW_W, M25_FLOW_H, TEL, m25TelemetryRoll } from './m25.js';
 import { packPlasmid, unpackPlasmid, tryTransferPlasmid, stepQuorumLockdownNode, clearPlasmidsOnRecession } from './m25_presence.js';
 import { attemptPhageInjection } from './m25_coop_avatar.js';
 
@@ -610,6 +610,7 @@ function stepMatsAndLeach(engine, eng, m) {
         else if (tIdx === 1) res.exotic += takeMu / 1000;
         else res.nevenite += takeMu / 1000;
         eng.leachedMu = (eng.leachedMu || 0) + takeMu;
+        if (m.telemetry) m.telemetry.v[TEL.LEACH_MU] += Math.round(takeMu); // R58
       }
     }
   }
@@ -709,6 +710,7 @@ function stepExpansion(engine, eng, m) {
         engine.energy -= MB.sporeEnergy;
         eng.spWin[slot] = engine.windowNum & 0xFFFF;
         eng.sporesLaunched = (eng.sporesLaunched || 0) + 1;
+        if (m.telemetry) m.telemetry.v[TEL.SPORES_LAUNCHED]++; // R58
       }
     }
   }
@@ -720,7 +722,10 @@ function stepExpansion(engine, eng, m) {
         const idx = engine.spawnProbe(eng.spX[i], eng.spY[i], eng.spCaste[i], 1, 0);
         eng.spState[i] = SPORE_FREE;
         eng.lastSporeWakeTick = tick;
-        if (idx >= 0) eng.sporesWoken = (eng.sporesWoken || 0) + 1;
+        if (idx >= 0) {
+          eng.sporesWoken = (eng.sporesWoken || 0) + 1;
+          if (m.telemetry) m.telemetry.v[TEL.SPORES_WOKEN]++; // R58
+        }
         break;
       }
     }
@@ -916,6 +921,7 @@ export function stepM25Microbial(engine) {
     if (eng.lastWindow >= 0) resetMycelialLeachWindow(eng);
     eng.lastWindow = engine.windowNum;
   }
+  m25TelemetryRoll(engine); // R58: roll the per-window counters even when Focal Coherence is not stepping
   stepImprovisation(engine, eng, m); // plasmid TTL decay runs wherever plasmids can exist; phage inside is gated
   if (!m25MidEra(engine)) return;
   stepMatsAndLeach(engine, eng, m);
