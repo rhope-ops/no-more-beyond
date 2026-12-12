@@ -12,12 +12,15 @@
  * sub-step remainder and caps at GAME.pacing.maxSimStepsPerFrame. (4) Render interpolation: the drawn probe position
  * moves on screen frames between sim steps at 1x and at the 0.10x birth focus, the swarm64k sub-tick grows, and the
  * sim state stays bit-identical to plain 0.1 s steps. (5) Next World keeps the finished world's M2.5 state.
+ * (6) Lag fix 2026-12-12: a low FPS keeps 10 steps/s at 1x (frame time capped at GAME.pacing.maxFrameDtSec), and the
+ * adaptive render scale (src/ux/render_scale.js) starts at the GAME.render pixel budget and stays within its bounds.
  */
 import assert from 'node:assert/strict';
 import { NMBEngine } from '../src/sim.js';
 import { GAME } from '../src/catalog.js';
 import { liveWorldConfig, nextWorldConfig, createSimClock, planSimSteps, stepLiveEngine } from '../src/live_loop.js';
 import { HW_TIERS } from '../src/hw_probe.js';
+import { renderStartScale, readScaleOverride, adaptRenderScaleState } from '../src/ux/render_scale.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -221,6 +224,48 @@ test('render interpolation does not change the sim: state equals plain 0.1 s ste
   const strip = (e) => { const o = JSON.parse(e.serialize()); delete o.savedAt; return JSON.stringify(o); };
   assert.ok(strip(a) === strip(b), 'serialized state (without savedAt) is identical');
   assert.ok(Buffer.from(a.px.buffer).equals(Buffer.from(b.px.buffer)) && Buffer.from(a.py.buffer).equals(Buffer.from(b.py.buffer)), 'px/py bit-identical');
+});
+
+test('lag fix: at 5 FPS the sim keeps 10 steps/s at 1x; a 3 s frame adds at most maxFrameDtSec', () => {
+  assert.equal(GAME.pacing.maxFrameDtSec, 0.25);
+  const e = toAccumulation(new NMBEngine(20261212, liveWorldConfig(GAME.presets.standard)));
+  e.speedMult = 1;
+  const clock = createSimClock();
+  let steps = 0;
+  for (let f = 0; f < 50; f++) steps += stepLiveEngine(e, clock, 0.2, 1, 1); // 10 s at 5 FPS
+  assert.ok(steps >= 99 && steps <= 100, `steps=${steps}`);
+  const c2 = createSimClock();
+  const e2 = toAccumulation(new NMBEngine(20261213, liveWorldConfig(GAME.presets.standard)));
+  e2.speedMult = 1;
+  assert.equal(stepLiveEngine(e2, c2, 3.0, 1, 1), 2, 'a 3 s stall adds 0.25 s: 2 steps, remainder carries');
+  assert.ok(Math.abs(c2.acc - 0.05) < 1e-6, `acc=${c2.acc}`);
+});
+
+test('lag fix: render scale starts at the 1920x1080 pixel budget and adapts in steps', () => {
+  const cfg = GAME.render;
+  assert.equal(renderStartScale(1920, 1080, 1, cfg), 1);
+  assert.equal(renderStartScale(2560, 1440, 1, cfg), 0.75);
+  assert.equal(renderStartScale(2560, 1440, 2, cfg), cfg.minScale);
+  const st = { scale: 0.75, cap: 0.75, ema: 0, slowT: 0, fastT: 0, bad: Infinity, badT: 0 };
+  let changed = 0;
+  for (let f = 0; f < 60; f++) changed += adaptRenderScaleState(st, 50, cfg) ? 1 : 0; // 3 s at 20 FPS
+  assert.ok(changed >= 1 && st.scale < 0.75, `scale=${st.scale}`);
+  for (let f = 0; f < 2000; f++) adaptRenderScaleState(st, 50, cfg);
+  assert.equal(st.scale, cfg.minScale, 'never below minScale');
+  for (let f = 0; f < 4000; f++) adaptRenderScaleState(st, 16.7, cfg); // 66 s at 60 Hz vsync
+  assert.equal(st.scale, 0.75, 'vsync-rate frames raise it back to the cap after the slow scale is forgotten, not above');
+  // no oscillation: slow at 0.75, fast at 0.65 -> it stays at 0.65 until the bad scale is forgotten
+  const s2 = { scale: 0.75, cap: 0.75, ema: 0, slowT: 0, fastT: 0, bad: Infinity, badT: 0 };
+  for (let f = 0; f < 60; f++) adaptRenderScaleState(s2, 50, cfg);
+  const lowered = s2.scale;
+  assert.ok(lowered < 0.75);
+  for (let f = 0; f < 600; f++) adaptRenderScaleState(s2, 16.7, cfg); // 10 s
+  assert.equal(s2.scale, lowered, 'does not climb back to the scale that was too slow within badForgetSec');
+  assert.equal(adaptRenderScaleState(st, 5000, cfg), false, 'a stall frame is ignored');
+  const store = (v) => ({ getItem: () => v });
+  assert.equal(readScaleOverride(store('1')), 1);
+  assert.equal(readScaleOverride(store('0.1')), null);
+  assert.equal(readScaleOverride(store(null)), null);
 });
 
 console.log(`\n${passed} passed`);

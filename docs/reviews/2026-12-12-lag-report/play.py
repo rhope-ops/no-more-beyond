@@ -1,7 +1,11 @@
-"""Headless play run: python3 play.py <repo_root> <seconds> <out.json>"""
+"""Headless play run: python3 play.py <repo_root> <seconds> <out.json> [WxH]  (default 2560x1440)
+
+2026-12-12 lag fix: the run now starts a real game (waits for the directive choice and clicks the first directive),
+counts the radial menu as open only when aria-hidden is "false", and records the render scale and GL back-buffer size."""
 import functools, http.server, json, sys, threading, time
 from pathlib import Path
 ROOT = Path(sys.argv[1]); SECS = int(sys.argv[2]); OUT = sys.argv[3]
+VW, VH = (int(v) for v in (sys.argv[4] if len(sys.argv) > 4 else "2560x1440").split("x"))
 sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch
 from playwright.sync_api import sync_playwright
@@ -25,7 +29,7 @@ def stats(a):
 res = {"phases": [], "console": [], "pageerrors": []}
 with sync_playwright() as pw:
     b = launch(pw.chromium, headless=True)
-    ctx = b.new_context(viewport={"width": 2560, "height": 1440}, device_scale_factor=1)
+    ctx = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=1)
     p = ctx.new_page()
     p.on("console", lambda m: res["console"].append(f"{m.type}: {m.text}"[:300]) if m.type in ("error", "warning") else None)
     p.on("pageerror", lambda e: res["pageerrors"].append(str(e)[:300]))
@@ -41,20 +45,24 @@ with sync_playwright() as pw:
             p.wait_for_timeout(500)
         d = p.evaluate("""() => { const P = window.__play, e = window.__nmb.getEngine(); return { frames: P.frames, sim: P.sim, draw: P.draw, steps: P.steps,
           phase: e.phase, speed: e.speedMult, probes: e.m25?.swarm64k?.activeCount ?? e.activeCount, zoom: window.__nmb.renderer.zoom,
-          modals: [...document.querySelectorAll('[role=dialog]:not([hidden]), dialog[open]')].map(m => m.id) }; }""")
+          modals: [...document.querySelectorAll('[role=dialog]:not([hidden]), dialog[open]')].filter(m => m.getAttribute('aria-hidden') !== 'true').map(m => m.id),
+          scale: window.__nmb.renderer.renderScale, gl: window.__nmb.renderer.canvas.width + 'x' + window.__nmb.renderer.canvas.height }; }""")
         el = time.time() - t
         res["phases"].append({"name": name, "secs": round(el, 1), "fps": round(len(d["frames"]) / el, 1), "frame": stats(d["frames"]), "draw": stats(d["draw"]), "sim": stats(d["sim"]),
-                              "steps_per_s": round(d["steps"] / el, 1), "phase": d["phase"], "speed": d["speed"], "probes": d["probes"], "zoom": round(d["zoom"], 3), "modals": d["modals"]})
+                              "steps_per_s": round(d["steps"] / el, 1), "phase": d["phase"], "speed": d["speed"], "probes": d["probes"], "zoom": round(d["zoom"], 3), "modals": d["modals"], "scale": d["scale"], "gl": d["gl"]})
         print(json.dumps(res["phases"][-1]), flush=True)
     seg = max(10, SECS // 6)
     phase("boot idle (intro shown)", seg)
-    # close the intro / any modal with Escape and the first visible primary button
-    for _ in range(3):
-        p.keyboard.press("Escape"); p.wait_for_timeout(300)
-    btn = p.query_selector("[role=dialog]:not([hidden]) button")
-    if btn:
-        try: btn.click(timeout=2000)
-        except Exception: pass
+    # start a real game: skip the intro, wait for the directive choice, click the first directive
+    p.keyboard.press("Escape"); p.wait_for_timeout(300)
+    try:
+        p.wait_for_selector("#modalDirective:not([hidden]) .choice-row", timeout=60_000)
+        p.click("#modalDirective .choice-row", timeout=5000)
+    except Exception as ex:
+        res["start_error"] = str(ex)[:200]
+    p.wait_for_timeout(1000)
+    res["start_phase"] = p.evaluate("() => window.__nmb.getEngine().phase")
+    print("start phase", res["start_phase"], flush=True)
     phase("play 1x", seg)
     p.evaluate("() => window.__nmb.getEngine().setSpeed(4)")
     phase("play 4x", seg)
@@ -69,6 +77,7 @@ with sync_playwright() as pw:
     def clicks():
         p.mouse.click(rnd.randint(600, 1900), rnd.randint(300, 1100))
     p.evaluate("() => window.__nmb.getEngine().setSpeed(1)")
+    p.keyboard.press("Escape")
     phase("1x with clicks", seg, clicks)
     res["gpu"] = p.evaluate("() => window.__play.gpu"); res["hw"] = p.evaluate("() => window.__play.hw")
     p.screenshot(path=OUT.replace(".json", ".png"))

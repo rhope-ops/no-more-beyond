@@ -5,6 +5,7 @@ import { NMBEngine, CAT_DIRECTOR } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
+import { createDebugReadout } from './ux/debug_readout.js';
 import { liveWorldConfig, nextWorldConfig, createSimClock, stepLiveEngine } from './live_loop.js';
 
 const RES_SVGS = {
@@ -169,6 +170,8 @@ export function bootNMB() {
   const canvas = document.getElementById('gameCanvas');
   const renderer = new NMBRenderer(canvas);
   const audio = new NMBAudio();
+  // Lag fix 2026-12-12: on-screen debug readout (F8 toggles); engine is read lazily, it is assigned below.
+  const debugReadout = createDebugReadout({ renderer, getEngine: () => engine, version: GAME.version });
 
   // Safe load or new world (E6 / E18: archive v1 saves to .v1-backup-<ts> and corrupt payloads to .corrupt-<ts>)
   const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
@@ -2113,6 +2116,11 @@ export function bootNMB() {
       else closeGuide(false);
       return;
     }
+    if (e.key === 'F8') {
+      e.preventDefault();
+      debugReadout.toggle();
+      return;
+    }
     if (e.key === 'F9') {
       e.preventDefault();
       renderer.showProfiler = !renderer.showProfiler;
@@ -2671,6 +2679,14 @@ export function bootNMB() {
   });
 
   // Main 100 FPS loop with instant 0.02x breathing pause on Apex / Rival Collapse
+  // Frame-time cap for the sim; localStorage 'nmb.maxFrameDt' (0.02..0.5 s) overrides it. The visual e2e tests set 0.05, the old cap,
+  // because their luma and palette limits were calibrated on software GL, where the old cap ran the sim in slow motion.
+  const simMaxDt = (() => {
+    try {
+      const v = Number(localStorage.getItem('nmb.maxFrameDt'));
+      return v >= 0.02 && v <= 0.5 ? v : GAME.pacing.maxFrameDtSec;
+    } catch (_) { return GAME.pacing.maxFrameDtSec; }
+  })();
   let lastTs = performance.now();
   let uiAccum = 0;
   let saveAccum = 0;
@@ -2700,8 +2716,12 @@ export function bootNMB() {
   }
 
   function frame(now) {
-    const rawDt = Math.min(0.05, (now - lastTs) / 1000);
+    const frameSec = Math.max(0, (now - lastTs) / 1000);
+    // rawDt (max 0.05 s) smooths visuals, audio and timers; the sim gets frameSec (stepLiveEngine caps it at GAME.pacing.maxFrameDtSec) so a low FPS does not slow the game.
+    const rawDt = Math.min(0.05, frameSec);
     lastTs = now;
+    if (debugReadout) debugReadout.frame(now, frameSec * 1000);
+    renderer.adaptRenderScale(frameSec * 1000);
 
     // R87 / E88: isolated in-memory replay playback. The live engine does not step, prompt or save meanwhile.
     if (replayActive()) {
@@ -2724,7 +2744,9 @@ export function bootNMB() {
 
     if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden)) {
       // R27: fixed 0.1 s (10 Hz) sim steps at every speed, max 4 per rendered frame (src/live_loop.js)
-      stepLiveEngine(engine, simClock, rawDt, dilatedScale, m25Scale);
+      const simT0 = performance.now();
+      const nSteps = stepLiveEngine(engine, simClock, frameSec, dilatedScale, m25Scale, simMaxDt);
+      if (debugReadout) debugReadout.sim(nSteps, performance.now() - simT0);
     }
 
     // Defensive sync if decision prompts are resolved programmatically

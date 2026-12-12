@@ -206,6 +206,19 @@ export const GAME = Object.freeze({
   },
 
   // Adaptive Solar-Terminator Window Pacing
+  // Lag fix 2026-12-12: adaptive render scale of the WebGL canvas (the 2D HUD canvas stays at full device resolution).
+  // Frame time scales with pixel count (headless: 640x360 33 ms, 1280x720 150 ms, 2560x1440 567 ms), so large screens start lower.
+  render: Object.freeze({
+    maxPixels: 2073600, // Start scale caps the GL back buffer at 1920x1080 pixels
+    minScale: 0.5, // Lowest adaptive scale (of device pixels)
+    slowFrameMs: 24, // Frame-time EMA above this for slowHoldSec lowers the scale by step
+    fastFrameMs: 20, // Frame-time EMA below this (a 60 Hz vsync frame is 16.7 ms) for fastHoldSec raises the scale by step, up to the start scale and below the last slow scale
+    badForgetSec: 60, // The last slow scale is forgotten after this many seconds, so a one-off spike does not cap the scale for good
+    slowHoldSec: 1.5,
+    fastHoldSec: 5.0,
+    step: 0.1
+  }),
+
   pacing: {
     introDuration: 5.5,
     introSkipAfter: 1.5,
@@ -215,6 +228,7 @@ export const GAME = Object.freeze({
     speeds: [1, 2, 4],
     simStepSec: 0.1, // Live loop fixed sim step in game seconds (10 Hz at 1x; the 0.5 s swarm systems stagger on _tickSeq % 5)
     maxSimStepsPerFrame: 4, // Live loop cap per screen frame (R27); time beyond the cap is dropped, the sub-step remainder carries
+    maxFrameDtSec: 0.25, // Sim time one screen frame may add (lag fix 2026-12-12): at 4+ FPS 1x keeps 10 steps/s; a tab switch adds at most this
     interpMaxJump: 0.05 // Render interpolation: a regular probe that moved further in one step (world units) draws at its sim position (respawn, slot reuse)
   },
 
