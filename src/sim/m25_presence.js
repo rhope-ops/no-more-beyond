@@ -485,26 +485,29 @@ export function stepFocalCoherenceTick(engine, faction, pingFocusSum, coreDist =
   };
 }
 
+const _QL_LOCKED = Object.freeze({ locked: true, defMult: 1.25, haulMult: 0.50, repPaused: true });
+const _QL_FREE = Object.freeze({ locked: false, defMult: 1.0, haulMult: 1.0, repPaused: false });
+
 // --- R52: Zero-Click Quorum Lockdown & Logistic Archive Interest A in [0, 0.20] ---
 export function stepQuorumLockdownNode(pr, nodeIdx, hostileCount, friendlyCount) {
-  if (!pr || nodeIdx < 0 || nodeIdx >= 256) return { locked: false, defMult: 1.0, haulMult: 1.0, repPaused: false };
+  if (!pr || nodeIdx < 0 || nodeIdx >= 256) return _QL_FREE;
   if (pr.anQuorum[nodeIdx] > 0) {
     pr.anQuorum[nodeIdx]--;
     if (pr.anQuorum[nodeIdx] === 0) {
       pr.anQuorumRefract[nodeIdx] = 450; // 45 s refractory -> <= 31% duty cycle
     }
-    return { locked: true, defMult: 1.25, haulMult: 0.50, repPaused: true };
+    return _QL_LOCKED;
   }
   if (pr.anQuorumRefract[nodeIdx] > 0) {
     pr.anQuorumRefract[nodeIdx]--;
-    return { locked: false, defMult: 1.0, haulMult: 1.0, repPaused: false };
+    return _QL_FREE;
   }
   const thresh = Math.max(8, Math.ceil(0.5 * friendlyCount));
   if (hostileCount >= thresh) {
     pr.anQuorum[nodeIdx] = 200; // <= 20 s active lockdown
-    return { locked: true, defMult: 1.25, haulMult: 0.50, repPaused: true };
+    return _QL_LOCKED;
   }
-  return { locked: false, defMult: 1.0, haulMult: 1.0, repPaused: false };
+  return _QL_FREE;
 }
 
 export function stepArchiveInterestWindow(pr, faction, freeCapRatio, cradleState = 'none') {

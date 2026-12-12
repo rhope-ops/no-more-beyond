@@ -6,9 +6,11 @@ import {
   stepM25Microbial, m25OnProbeSpawn, m25OnTrophallaxis, m25MicrobialWindowEnd, m25TryMyceliaMigration,
   SPORE_DORMANT, SPORE_FREE
 } from '../src/sim/m25_engines.js';
+import { serializeM25 } from '../src/sim/m25.js';
 import { packPlasmid } from '../src/sim/m25_presence.js';
 
 let passed = 0;
+const sum = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s; };
 function test(name, fn) { fn(); console.log(`[PASS] ${name}`); passed++; }
 function world(seed = 31337, cfg = {}) {
   const e = new NMBEngine(seed, { m25: true, ...cfg });
@@ -118,6 +120,118 @@ test('S3-U09 R54 Mycelia migration: only Mycelia, needs an eligible relay, max 2
   assert.equal(m25TryMyceliaMigration(m), false, 'third migration refused');
   assert.equal(m.m25.engines.myceliaMigrations[0], 2);
   assert.ok(m.m25.engines.myceliaFrag[0] <= 0.24 + 1e-6);
+});
+
+test('S3-U11 Mid Era gate: at windowNum 1 no plasmid is granted or transferred', () => {
+  const e = world(9); e.windowNum = 1; e.hivemindLevel = 1;
+  const pr = e.m25.presence;
+  const a = e.spawnProbe(-0.3, 0.07, 2, 1, 0, 1), b = e.spawnProbe(-0.3, 0.07, 2, 1, 0, 4);
+  assert.equal(pr.plas[a], 0); assert.equal(pr.plas[b], 0);
+  const d = e.spawnProbe(-0.3, 0.07, 2, 1, 0);
+  pr.plas[a] = packPlasmid(3, 0, 0); pr.plasTTL[a] = 90;
+  for (let i = 0; i < 80; i++) assert.equal(m25OnTrophallaxis(e, a, d), false);
+  assert.equal(pr.plas[d], 0);
+  e.windowNum = 4;
+  for (let i = 0; i < 80 && pr.plas[d] === 0; i++) m25OnTrophallaxis(e, a, d);
+  assert.ok(pr.plas[d] !== 0, 'same call works from W4');
+});
+
+test('S3-U12 plasmid TTL decays in the step and carrier counts fall when a carrier dies or expires', () => {
+  const e = world(10);
+  const pr = e.m25.presence;
+  for (let i = 0; i < 40; i++) e.spawnProbe(-0.3, 0.07, 2, 1, 0);
+  const a = e.spawnProbe(-0.3, 0.07, 2, 1, 0, 1);
+  assert.equal(pr.plasCarrierCount[0], 1);
+  e.killProbe(a); e.m25.tick = 5; stepM25Microbial(e);
+  assert.equal(pr.plas[a], 0); assert.equal(pr.plasCarrierCount[0], 0, 'dead carrier no longer counts');
+  const b = e.spawnProbe(-0.3, 0.07, 2, 1, 0, 1);
+  pr.plasTTL[b] = 2;
+  e.windowNum = 1; // below Mid Era the TTL still decays
+  for (let t = 5; t <= 25; t += 5) { e.m25.tick = t; stepM25Microbial(e); }
+  assert.equal(pr.plas[b], 0); assert.equal(pr.plasCarrierCount[0], 0, 'expired plasmid no longer counts');
+});
+
+test('S3-U13 R51 rock claim gives +50% extraction from that rock (resource delta)', () => {
+  const run = (owned, o) => {
+    const e = world(11); e.lowOrbitUnlocked = true; e.nearOrbitUnlocked = true;
+    const on = e.orbitalNodes[o];
+    on.amount = 100;
+    if (owned) { e.m25.engines.rockOwner[o] = 0; e.m25.engines.rockClaimExpires[o] = 99; }
+    const id = ['common', 'uncommon', 'rare', 'exotic', 'nevenite'][Math.min(4, on.tier)];
+    for (let k = 0; k < 3000; k++) {
+      on.amount = 100;
+      const before = e.resources[id];
+      e._tickOrbitalNodes(0.1);
+      if (on.tethered && e.resources[id] > before) return { gain: 100 - on.amount, res: e.resources[id] - before, tethered: true, k };
+    }
+    return { gain: 0, tethered: false, k: -1 };
+  };
+  let checked = 0;
+  for (let o = 0; o < Math.min(8, world(11).orbitalNodes.length); o++) {
+    const base = run(false, o);
+    if (!base.tethered || !(base.gain > 0)) continue;
+    const own = run(true, o);
+    assert.equal(own.k, base.k);
+    assert.ok(own.res > base.res, 'the owner receives more resource from the claimed rock');
+    assert.ok(Math.abs(own.gain / base.gain - 1.5) < 1e-6, `rock ${o}: owned ${own.gain} vs ${base.gain}`);
+    checked++;
+  }
+  assert.ok(checked >= 1, 'at least one rock tethers in the control');
+});
+
+test('S3-U14 R53 phage charges 12 common and consumes the carrier; R51 spore cap follows the site count', () => {
+  const e = world(12); const m = e.m25; const en = m.engines;
+  m.mods.unlocksPhage = true;
+  const rv = e.rivals.find(r => r.alive && r.id <= 15);
+  const planted = { x: 0.55, y: -0.4 }; rv.relays = [planted]; rv.probes = 100;
+  const c = e.spawnProbe(0.55, -0.4, 1, 1, 0);
+  let common0 = -1, killed = false;
+  for (let t = 0; t < 400 && !killed; t++) {
+    for (const o of e.rivals) if (o !== rv) o.relays = [];
+    if (rv.relays[0] !== planted) rv.relays.unshift(planted);
+    if (e.alive[c]) { e.px[c] = 0.55; e.py[c] = -0.4; e.hp[c] = 1e6; }
+    e.phaseTime = 0; e.resources.common = Math.max(e.resources.common, 100);
+    if (e.miraclePrompt) e.resolveMiracleChoice('self');
+    const before = e.resources.common; const inj = en.phageInjections || 0;
+    e.step(0.1);
+    if ((en.phageInjections || 0) > inj) { common0 = before; killed = !e.alive[c] || e.faction[c] !== 0; }
+  }
+  assert.ok(en.phageInjections >= 1, 'phage fired');
+  assert.ok(killed, 'carrier consumed');
+  assert.ok(e.resources.common <= common0 - 12 + 25, 'common charged 12 (other income is small over one step)');
+  // spore cap: Core only -> min(12, 2 + 2 * 1) = 4 live spores
+  const f = world(13); const fe = f.m25.engines; f.windowDirective = 'expansion';
+  for (let t = 1; t <= 4000; t++) { f.m25.tick = t; fe.lastSporeLaunchTick = -1e9; f.resources.common = 500; f.energy = f.energyCap; stepM25Microbial(f); }
+  let live = 0; for (let i = 0; i < 256; i++) if (fe.spState[i] !== SPORE_FREE) live++;
+  assert.ok(live <= 2 + 2 * Math.min(4, f.bivouacs.length), `live spores ${live} within cap for ${f.bivouacs.length} site(s)`);
+  assert.ok(fe.sporesLaunched >= 2);
+});
+
+function microHash(e) {
+  const j = JSON.stringify(serializeM25(e).microbial) + '|' + JSON.stringify(e.m25.engines.rockOwner);
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < j.length; i++) h = Math.imul(h ^ j.charCodeAt(i), 16777619) >>> 0;
+  return h;
+}
+
+test('S3-U10 save/load round trip keeps spores, rocks, plates, leach window, plasmids and phage state', () => {
+  const e = world(4242); const en = e.m25.engines, pr = e.m25.presence;
+  e.windowDirective = 'expansion'; e.lowOrbitUnlocked = true;
+  for (let t = 1; t <= 700; t++) { e.m25.tick = t; stepM25Microbial(e); }
+  for (let i = 0; i < 30; i++) e.spawnProbe(-0.3, 0.07, 2, 1, 0, 1);
+  pr.anPlate[7] = 77; en.plateContested[7] = 1; en.leachWindowUsed[2] = 55; en.rockOwner[1] = 0; en.rockClaimExpires[1] = 9;
+  e.m25.coop.crisprUntil[3] = 4321; e.m25.coop.phageWindowCount[0] = 1;
+  const before = microHash(e);
+  let sp = 0; for (let i = 0; i < 256; i++) if (en.spState[i]) sp++;
+  assert.ok(sp >= 1 && sum(pr.plas) > 0 && en.lastSporeLaunchTick > 0, `sp ${sp} plas ${sum(pr.plas)} last ${en.lastSporeLaunchTick}`);
+  const r = NMBEngine.safeLoad(e.serialize());
+  assert.equal(microHash(r), before, 'microbial state identical after load');
+  assert.equal(r.m25.engines.lastSporeLaunchTick, en.lastSporeLaunchTick);
+  assert.equal(r.m25.presence.plasCarrierCount[0], pr.plasCarrierCount[0]);
+  assert.equal(r.m25.presence.anPlate[7], 77); assert.equal(r.m25.coop.crisprUntil[3], 4321);
+  // N more engine-step calls on both give the same microbial hash (same engine inputs after load)
+  for (let t = 701; t <= 1100; t++) { e.m25.tick = t; r.m25.tick = t; stepM25Microbial(e); stepM25Microbial(r); }
+  assert.equal(microHash(r), microHash(e), 'save -> load -> step N equals no save');
 });
 
 console.log(`ALL_M25_S3_MICROBIAL_TESTS_PASS (${passed}/${passed})`);

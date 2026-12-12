@@ -455,6 +455,12 @@ export function stepRogueSchismCheck(engState, faction, lambda, fidelity, hasOwn
 // seeded `myco`, `spore` and `plasmid` substreams and allocates nothing in the per-tick path.
 // Every number below that the spec does not give is marked PROVISIONAL S3 (they belong in GAME.m25Config).
 // =====================================================================================================
+// PROVISIONAL list (S3; each needs a Maintainer decision, none is a spec value):
+//  - Fruiting Spires do not exist yet: the Core and Forward Relays stand in as the launch sites (cap = min(12, 2 + 2 * sites)).
+//  - Phage 12-mass carrier cost is charged as 12 common (the spec gives no unit for the player's "mass").
+//  - Plasmid effects: the spec names PLAS_LUT but gives no values, so plasmids have no stat effect except 0.2 Applied XP per transfer.
+//  - Lytic phage (ids 12-13): the spec effect is a faction Fidelity change, rivals have no Fidelity field, so Lytic has no live effect.
+//  - plate hub spacing, plate growth, quorum only on plated hubs, spore range min, equal-share massShare for Mycelia migration.
 const MB = Object.freeze({
   midEraWindow: 4, midEraLevel: 5,             // spec: engines active from W4+ or Level >= 5
   matMinD: 0.60, matVeinR: 0.05, matMaxEdges: 8, matMaxPerEdge: 6, matMaxProbes: 48, matFrac: 0.04,
@@ -466,9 +472,10 @@ const MB = Object.freeze({
   sporeCdTicks: 200, sporeRangeMin: 0.30, sporeRangeMax: 0.44, sporeSigma: 0.03, sporeMaxWindows: 3, // range min PROVISIONAL S3
   sporeEnergy: 2, sporeWakeCdTicks: 25,
   rockChannelTicks: 200,
-  phageDwellTicks: 40, phageScanEvery: 5, phageReach: 0.02, phageInfectCap: 6, phageMillP: 0.25, phageMillCap: 20
+  phageCostMass: 12, phageDwellTicks: 40, phageScanEvery: 5, phageReach: 0.02, phageInfectCap: 6, phageMillP: 0.25, phageMillCap: 20
 });
 
+const SPORE_CASTES = [0, 1, 4];
 const _WRAP = (v, n) => ((v % n) + n) % n;
 
 function m25MidEra(engine) {
@@ -505,6 +512,33 @@ function gridCount(engine, x, y, r, hostile, cap) {
     }
   }
   return n;
+}
+
+// First live player probe within r of (x, y), or -1 (bounded grid scan).
+function gridFirstFriendly(engine, x, y, r, cap) {
+  const gW = engine._gridW, gH = engine._gridH;
+  const head = engine._gridHead, next = engine._gridNext;
+  if (!head || !next) return -1;
+  const cgx = Math.max(0, Math.min(gW - 1, ((x + 1.0) * 0.5 * gW) | 0));
+  const cgy = Math.max(0, Math.min(gH - 1, ((y + 0.85) / 1.70 * gH) | 0));
+  const r2 = r * r;
+  let seen = 0;
+  for (let oy = -1; oy <= 1; oy++) {
+    const ny = cgy + oy;
+    if (ny < 0 || ny >= gH) continue;
+    for (let ox = -1; ox <= 1; ox++) {
+      let j = head[ny * gW + _WRAP(cgx + ox, gW)];
+      while (j !== -1 && seen < cap) {
+        seen++;
+        if (engine.alive[j] && engine.faction[j] === 0) {
+          const dx = engine.px[j] - x, dy = engine.py[j] - y;
+          if (dx * dx + dy * dy <= r2) return j;
+        }
+        j = next[j];
+      }
+    }
+  }
+  return -1;
 }
 
 // R50: write aeMat (mat probes per conduit edge) from live attached collectors, then leach round-robin.
@@ -647,6 +681,7 @@ function stepExpansion(engine, eng, m) {
   if (bvs && bvs.length > 0 && tick - eng.lastSporeLaunchTick >= MB.sporeCdTicks * cdMul) {
     const costC = (GAME.repCostByTier && GAME.repCostByTier[0] && GAME.repCostByTier[0].common) || 5.2;
     if (engine.resources.common >= costC && engine.energy >= MB.sporeEnergy + 1) {
+      // PROVISIONAL (no Fruiting Spires yet; Maintainer to decide): launch site = Core or Forward Relay
       const b = bvs[(rngS() * bvs.length) | 0];
       const ang = rngS() * Math.PI * 2;
       const rad = MB.sporeRangeMin + rngS() * (MB.sporeRangeMax - MB.sporeRangeMin);
@@ -664,8 +699,10 @@ function stepExpansion(engine, eng, m) {
         if (d < coreDist) coreDist = d;
         if (!inRelay && engine._isInsideFriendlyCoverage(rv.id, tx, ty)) inRelay = true;
       }
-      const caste = rngS() < 0.5 ? 1 : 4; // Explorer or Architect payload
-      const slot = launchEndospore(eng, 0, caste, b.x, b.y, tx, ty, coreDist, inRelay, 12);
+      const caste = SPORE_CASTES[(rngS() * 3) | 0]; // R51 payload: MK-I Collector, Explorer or Architect
+      // PROVISIONAL (no Fruiting Spires yet; Maintainer to decide): Core + Forward Relays stand in as spire sites
+      const sites = Math.min(4, bvs.length);
+      const slot = launchEndospore(eng, 0, caste, b.x, b.y, tx, ty, coreDist, inRelay, Math.min(12, 2 + 2 * sites));
       eng.lastSporeLaunchTick = tick; // cooldown spent even on a refusal (no retry spam)
       if (slot >= 0) {
         engine.resources.common -= costC;
@@ -724,7 +761,11 @@ function stepImprovisation(engine, eng, m) {
     for (let i = 0; i < N; i++) {
       const b = pr.plas[i];
       if (b === 0) continue;
-      if (!engine.alive[i]) { pr.plas[i] = 0; pr.plasTTL[i] = 0; continue; }
+      if (!engine.alive[i]) {
+        const id0 = b & 15;
+        if (id0 < 12 && pr.plasTTL[i] > 0) { if (id0 >= 8) { if (pr.plasDelCount[0] > 0) pr.plasDelCount[0]--; } else if (pr.plasCarrierCount[0] > 0) pr.plasCarrierCount[0]--; }
+        pr.plas[i] = 0; pr.plasTTL[i] = 0; continue;
+      }
       if (pr.plasTTL[i] > 1) { pr.plasTTL[i]--; continue; }
       pr.plasTTL[i] = 0;
       pr.plas[i] = 0;
@@ -732,7 +773,7 @@ function stepImprovisation(engine, eng, m) {
       const f = engine.faction[i];
       if (id >= 12) {
         // Mill mode (ids 14-15; PROVISIONAL S3): p = 0.25 Probe Mill check on TTL expiry, <= 20 lost/spore
-        if (id >= 14 && f > 0 && f < 255 && eng.phageMillBudget > 0 && engine.rivals[f - 1] && engine.rivals[f - 1].probes >= 40
+        if (id >= 14 && f > 0 && f < 255 && eng.phageMillBudget > 0 && engine.rivals[f - 1] && engine.rivals[f - 1].probes > 40
             && engine.rng.plasmid() < MB.phageMillP) {
           eng.phageMillBudget--;
           engine.killProbe(i);
@@ -754,12 +795,16 @@ function stepImprovisation(engine, eng, m) {
       for (let k = 0; k < rv.relays.length && k < 8; k++) {
         const rl = rv.relays[k];
         const slot = r * 8 + k;
-        if (gridCount(engine, rl.x, rl.y, MB.phageReach, false, 24) === 0) { eng.phageDwell[slot] = 0; continue; }
+        const carrierIdx = gridFirstFriendly(engine, rl.x, rl.y, MB.phageReach, 24);
+        if (carrierIdx < 0) { eng.phageDwell[slot] = 0; continue; }
         eng.phageDwell[slot] = Math.min(255, eng.phageDwell[slot] + MB.phageScanEvery);
         if (eng.phageDwell[slot] < MB.phageDwellTicks) continue;
         eng.phageDwell[slot] = 0;
+        if (engine.resources.common < MB.phageCostMass) continue; // R53: 12 mass + the carrier
         const res = attemptPhageInjection(coop, 0, rv.id, tick, rv.probes | 0, engine.phase !== 'accumulation', false);
         if (!res.ok) continue;
+        engine.resources.common -= MB.phageCostMass; // PROVISIONAL unit: 12 common stands in for 12 mass
+        engine.killProbe(carrierIdx); // the carrier is consumed
         eng.phageInjections = (eng.phageInjections || 0) + 1;
         eng.phageMillBudget = MB.phageMillCap;
         infectVictimProbes(engine, pr, rv.id, rl.x, rl.y, Math.min(MB.phageInfectCap, res.maxInfected));
@@ -799,9 +844,13 @@ export function m25OnProbeSpawn(engine, slot, faction, outcome) {
   const m = engine.m25;
   const pr = m && m.presence;
   if (!pr || slot >= pr.plas.length) return;
+  if (pr.plas[slot] !== 0 && pr.plasTTL[slot] > 0 && (pr.plas[slot] & 15) < 12) { // a dead carrier's slot is reused
+    const old = pr.plas[slot] & 15;
+    if (old >= 8) { if (pr.plasDelCount[0] > 0) pr.plasDelCount[0]--; } else if (pr.plasCarrierCount[0] > 0) pr.plasCarrierCount[0]--;
+  }
   pr.plas[slot] = 0;
   pr.plasTTL[slot] = 0;
-  if (faction !== 0 || outcome === 0 || outcome === 3) return;
+  if (faction !== 0 || outcome === 0 || outcome === 3 || !m25MidEra(engine)) return;
   const n = Math.max(1, engine.playerProbeCount);
   const del = outcome === 4;
   if (del) {
@@ -819,7 +868,7 @@ export function m25OnTrophallaxis(engine, srcIdx, dstIdx) {
   const m = engine.m25;
   const pr = m && m.presence;
   if (!pr || srcIdx >= pr.plas.length || dstIdx >= pr.plas.length) return false;
-  if (pr.plas[srcIdx] === 0) return false;
+  if (pr.plas[srcIdx] === 0 || !m25MidEra(engine)) return false;
   const isMyx = Boolean(engine.playerSpecies && engine.playerSpecies.id === 'myxococcus');
   const xp0 = pr.plasWindowXp[0];
   const ok = tryTransferPlasmid(pr, srcIdx, dstIdx, 0, engine.chainPrev ? engine.chainPrev[srcIdx] >= 0 : false,
@@ -864,11 +913,11 @@ export function stepM25Microbial(engine) {
     if (eng.lastWindow >= 0) resetMycelialLeachWindow(eng);
     eng.lastWindow = engine.windowNum;
   }
+  stepImprovisation(engine, eng, m); // plasmid TTL decay runs wherever plasmids can exist; phage inside is gated
   if (!m25MidEra(engine)) return;
   stepMatsAndLeach(engine, eng, m);
   if (m.presence) stepBiofilm(engine, eng, m);
   stepExpansion(engine, eng, m);
-  stepImprovisation(engine, eng, m);
 }
 
 // R54: Mycelia Core overrun -> acentric migration instead of a Core reset. Returns true when it migrated.

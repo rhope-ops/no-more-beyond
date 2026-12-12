@@ -69,6 +69,7 @@ function pin() {
 }
 
 let infectedSeen = 0;
+const rare0 = E.resources.rare + E.resources.exotic + E.resources.nevenite;
 for (let s = 0; s < 1200; s++) {
   pin();
   if (s === 400) E.windowDirective = 'expansion';
@@ -89,6 +90,8 @@ test('S3-L01 R50 mats: aeMat written by the step from attached collectors on a h
 });
 test('S3-L02 R50 leach: traceMu fell, resources rose by the same mass (no minted mass)', () => {
   assert.ok(en.leachedMu > 0, 'leach must have taken mass');
+  const gained = E.resources.rare + E.resources.exotic + E.resources.nevenite - rare0;
+  assert.ok(gained >= en.leachedMu / 1000 - 1e-6, `resources rose by >= leached mass (gained ${gained}, leached ${en.leachedMu / 1000})`);
   assert.ok(sum(m.trace0Mu) - sum(m.traceMu) >= en.leachedMu, 'every leached milli-unit left traceMu (contact mining also draws from it)');
 });
 test('S3-L03 R52 biofilm: anPlate written on covered hubs with >= 3 healthy conduits', () => {

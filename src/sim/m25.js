@@ -524,6 +524,58 @@ function restoreDoctrine(engine, pr, raw) {
   pr.docCell.fill(pr.docFloor[0], 0, M25_FLOW_CELLS);
 }
 
+// S3 microbial state (R50-R53): typed arrays saved whole except the per-probe plasmid arrays (sparse triples).
+const S3_ENG_ARR = ['aeMat', 'leachWindowUsed', 'spX', 'spY', 'spTx', 'spTy', 'spT', 'spState', 'spOwner', 'spCaste', 'spWin',
+  'rockOwner', 'rockClaimExpires', 'plateTimer', 'plateContested', 'phageDwell', 'quorumHostile', 'quorumFriendly'];
+const S3_ENG_NUM = ['lastWindow', 'lastAnCount', 'lastSporeLaunchTick', 'lastSporeWakeTick', 'rockChannel', 'phageMillBudget',
+  'leachedMu', 'sporesLaunched', 'sporesWoken', 'rocksClaimed', 'phageInjections', 'phageMillKills', 'plasmidTransfers'];
+const S3_PR_ARR = ['anPlate', 'anQuorum', 'anQuorumRefract', 'plasWindowXp', 'plasCarrierCount', 'plasDelCount'];
+const S3_CO_ARR = ['phageCdUntil', 'crisprUntil', 'phageWindowCount'];
+
+function serializeMicrobial(m) {
+  const out = { eng: {}, num: {}, pr: {}, coop: {}, plas: [] };
+  if (m.engines) {
+    for (const k of S3_ENG_ARR) out.eng[k] = Array.from(m.engines[k]);
+    for (const k of S3_ENG_NUM) out.num[k] = Number.isFinite(m.engines[k]) ? m.engines[k] : 0;
+  }
+  if (m.presence) {
+    for (const k of S3_PR_ARR) out.pr[k] = Array.from(m.presence[k]);
+    const pl = m.presence.plas, tt = m.presence.plasTTL;
+    for (let i = 0; i < pl.length; i++) if (pl[i] !== 0) out.plas.push(i, pl[i], tt[i]);
+  }
+  if (m.coop) for (const k of S3_CO_ARR) out.coop[k] = Array.from(m.coop[k]);
+  return out;
+}
+
+function restoreArr(dst, src) {
+  if (!Array.isArray(src) || src.length !== dst.length) return;
+  for (let i = 0; i < dst.length; i++) {
+    const v = Number(src[i]);
+    dst[i] = Number.isFinite(v) ? v : 0;
+  }
+}
+
+function restoreMicrobial(m, raw) {
+  if (!raw || typeof raw !== 'object') return;
+  if (m.engines) {
+    for (const k of S3_ENG_ARR) restoreArr(m.engines[k], raw.eng && raw.eng[k]);
+    for (const k of S3_ENG_NUM) {
+      const v = Number(raw.num && raw.num[k]);
+      if (Number.isFinite(v)) m.engines[k] = v;
+    }
+  }
+  if (m.presence) {
+    for (const k of S3_PR_ARR) restoreArr(m.presence[k], raw.pr && raw.pr[k]);
+    m.presence.plas.fill(0); m.presence.plasTTL.fill(0);
+    const pl = Array.isArray(raw.plas) ? raw.plas : [];
+    for (let i = 0; i + 2 < pl.length; i += 3) {
+      const idx = pl[i] | 0;
+      if (idx >= 0 && idx < m.presence.plas.length) { m.presence.plas[idx] = pl[i + 1] & 255; m.presence.plasTTL[idx] = pl[i + 2] & 255; }
+    }
+  }
+  if (m.coop) for (const k of S3_CO_ARR) restoreArr(m.coop[k], raw.coop && raw.coop[k]);
+}
+
 export function serializeM25(engine) {
   const m = engine.m25;
   if (!m) return null;
@@ -565,7 +617,8 @@ export function serializeM25(engine) {
       starType: VALID_STAR_TYPES.has(m.ngPlus.starType) ? m.ngPlus.starType : 'G',
       binarySun: Boolean(m.ngPlus.binarySun)
     } : { cycle: 0, starType: 'G', binarySun: false },
-    mods: m.mods ? { ...m.mods } : null
+    mods: m.mods ? { ...m.mods } : null,
+    microbial: serializeMicrobial(m)
   };
 }
 
@@ -661,6 +714,8 @@ export function restoreM25(engine, rawM25) {
       }
     }
   }
+
+  restoreMicrobial(m, rawM25.microbial);
 
   // Restore coop spire state (clamped)
   if (m.coop) {
