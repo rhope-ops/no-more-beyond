@@ -103,8 +103,8 @@ export function planSimSteps(clock, frameDt, rate, stepSec = GAME.pacing.simStep
 // Sets clock.interp.alpha (remainder / step) and subTick (remainder in game seconds) for the renderer.
 // frameSec is the real screen-frame interval; it is capped at GAME.pacing.maxFrameDtSec (lag fix 2026-12-12), so at
 // 4 FPS or more 1x still runs 10 steps/s, and a tab switch adds at most the cap.
-export function stepLiveEngine(engine, clock, frameSec, dilatedScale = 1, m25Scale = 1) {
-  const rawDt = Math.min(GAME.pacing.maxFrameDtSec, frameSec > 0 ? frameSec : 0);
+export function stepLiveEngine(engine, clock, frameSec, dilatedScale = 1, m25Scale = 1, maxDt = GAME.pacing.maxFrameDtSec) {
+  const rawDt = Math.min(maxDt, frameSec > 0 ? frameSec : 0);
   const ip = clock.interp;
   if (engine.miraclePrompt || engine.collapsePrompt) {
     clock.acc = 0;

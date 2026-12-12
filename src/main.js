@@ -2679,6 +2679,14 @@ export function bootNMB() {
   });
 
   // Main 100 FPS loop with instant 0.02x breathing pause on Apex / Rival Collapse
+  // Frame-time cap for the sim; localStorage 'nmb.maxFrameDt' (0.02..0.5 s) overrides it. The visual e2e tests set 0.05, the old cap,
+  // because their luma and palette limits were calibrated on software GL, where the old cap ran the sim in slow motion.
+  const simMaxDt = (() => {
+    try {
+      const v = Number(localStorage.getItem('nmb.maxFrameDt'));
+      return v >= 0.02 && v <= 0.5 ? v : GAME.pacing.maxFrameDtSec;
+    } catch (_) { return GAME.pacing.maxFrameDtSec; }
+  })();
   let lastTs = performance.now();
   let uiAccum = 0;
   let saveAccum = 0;
@@ -2737,7 +2745,7 @@ export function bootNMB() {
     if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden)) {
       // R27: fixed 0.1 s (10 Hz) sim steps at every speed, max 4 per rendered frame (src/live_loop.js)
       const simT0 = performance.now();
-      const nSteps = stepLiveEngine(engine, simClock, frameSec, dilatedScale, m25Scale);
+      const nSteps = stepLiveEngine(engine, simClock, frameSec, dilatedScale, m25Scale, simMaxDt);
       if (debugReadout) debugReadout.sim(nSteps, performance.now() - simT0);
     }
 
