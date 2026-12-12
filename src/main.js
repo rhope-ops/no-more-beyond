@@ -1085,17 +1085,17 @@ export function bootNMB() {
   // M2.5 S2 player-core entries (R46: 2 Strategic Overrides + Focal Coherence + Quorum Call + Avatar + Chains)
   const M25_RADIAL = [
     { id: 'm25:fc', name: 'Focal Coherence', meta: 'Gaze circle: faster, truer replication inside',
-      pick: () => engine.toggleFocalCoherence(radialWorld.x, radialWorld.y) },
+      pick: () => { m25Hud?.recordInput('focal', radialWorld.x, radialWorld.y); return engine.toggleFocalCoherence(radialWorld.x, radialWorld.y); } },
     { id: 'm25:quorum', name: 'Quorum Call', meta: 'Nearby probes assemble one higher-tier probe here',
-      pick: () => engine.openQuorumCall(radialWorld.x, radialWorld.y) >= 0 },
+      pick: () => { m25Hud?.recordInput('quorum', radialWorld.x, radialWorld.y); return engine.openQuorumCall(radialWorld.x, radialWorld.y) >= 0; } },
     { id: 'm25:avatar', name: 'Manifest Avatar', meta: '',
-      pick: () => engine.manifestAvatar(radialWorld.x, radialWorld.y) >= 0 },
+      pick: () => { m25Hud?.recordInput('manifestAvatar', radialWorld.x, radialWorld.y); return engine.manifestAvatar(radialWorld.x, radialWorld.y) >= 0; } },
     { id: 'm25:reabsorb', name: 'Reabsorb Avatar', meta: 'Avatar returns to the hivemind and frees its Memory',
-      pick: () => Boolean(engine.reabsorbPlayerAvatar()) },
+      pick: () => { m25Hud?.recordInput('reabsorbAvatar'); return Boolean(engine.reabsorbPlayerAvatar()); } },
     { id: 'm25:chain', name: 'Living Chain', meta: 'Probes climb from the nearest bivouac toward orbit',
-      pick: () => engine.growLivingChain(radialWorld.x, radialWorld.y) >= 0 },
+      pick: () => { m25Hud?.recordInput('livingChain', radialWorld.x, radialWorld.y); return engine.growLivingChain(radialWorld.x, radialWorld.y) >= 0; } },
     { id: 'm25:sling', name: 'Whip-Sling', meta: 'The longest chain flings its top links into orbit',
-      pick: () => engine.triggerPlayerWhipSling() }
+      pick: () => { m25Hud?.recordInput('whipSling'); return engine.triggerPlayerWhipSling(); } }
   ];
   // R49 hover-ring preview: recomputed when the menu point moves or once per second of sim ticks
   let avPreview = null;
@@ -1177,7 +1177,7 @@ export function bootNMB() {
       const exoNeed = g.exoticCost || 0;
       const canAfford = !exoNeed || (engine.resources?.exotic || 0) >= exoNeed;
       const rec = overrideBtnMap.get(g.id) || makeOverrideRow(g.id, g.name, g.upside,
-        exoNeed > 0 ? `${exoNeed} Exotic · ${g.downside}` : g.downside, () => engine.activateGambit(g.id));
+        exoNeed > 0 ? `${exoNeed} Exotic · ${g.downside}` : g.downside, () => { m25Hud?.recordInput('gambit', g.id); return engine.activateGambit(g.id); });
       rec.btn.disabled = engine.phase !== 'accumulation' || active > 0 || cd > 0 || !canAfford;
       rec.btn.setAttribute('aria-pressed', String(active > 0));
       const status = active > 0
