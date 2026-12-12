@@ -25,3 +25,4 @@ Then: M6 audit (fresh Opus review), M7 E2E checks, playable page (deploy needs t
 - S3: Lane D in a separate cloud session (PR #96). Phase C prep: Lane E in a separate cloud session.
 - Probe look: decided 2026-12-12, "Blend" (see `docs/DECISIONS.md`); build after the lag fix (`docs/reviews/2026-12-12-lag-report/README.md`).
 - Hand-off 2026-12-11 21:00 CST: `docs/reviews/2026-12-12-handoff.md`.
+- Sim lane (session "NMB · Sim lane: S2 S5 S6 Phase C · 2026-12-12", child of the coordinator): owns S2, S5, S6, M6/M7, Phase C C1–C6 and the probe scale stage, in that order, one PR each. S2 started 2026-12-12 (nmb-worker, opus, branch `claude/m25-s2-player-core`); S2 actions go in the radial Overrides submenu (R46). Open to the coordinator: R48 scope (Quorum Call only, REC), Avatar cost (Exotic 8 + Nevenite 2 PROVISIONAL), replay rows for S2 inputs (Visual lane file `src/ux/replay.js`).
