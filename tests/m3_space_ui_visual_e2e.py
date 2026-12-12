@@ -408,9 +408,13 @@ def run_suite(screenshots_dir: Path | None = None) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Phase 4b Space UI Visual & Reachability E2E")
-    parser.add_argument("--screenshots-dir", type=str, default="", help="Optional output dir for Visual Gate 2 PNGs")
+    parser.add_argument("--target", type=str, default="server", help="Accepted for browser.yml; only the server target is supported")
+    parser.add_argument("--out-dir", type=str, default="", help="Optional output dir for Visual Gate 2 PNGs (used by browser.yml)")
+    parser.add_argument("--screenshots-dir", type=str, default="", help="Optional output dir for Visual Gate 2 PNGs (overrides --out-dir)")
+    parser.add_argument("--no-fail-fast", action="store_true", help="Accepted for CLI compatibility with other visual E2E scripts")
     args = parser.parse_args()
-    out_dir = Path(args.screenshots_dir) if args.screenshots_dir else None
+    out_path = args.screenshots_dir or args.out_dir
+    out_dir = Path(out_path) if out_path else None
     res = run_suite(out_dir)
     print(json.dumps(res, indent=2))
     return 0 if res.get("ok") else 1
