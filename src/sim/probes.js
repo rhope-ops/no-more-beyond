@@ -1926,7 +1926,10 @@ export const probesMethods = {
       this.repChannel[i] = 0;
       return;
     }
-    const repSpeed = Math.min(3.0, this.mods.repMult * (nearDir ? 1.28 : 1.0) * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0));
+    let repSpeed = Math.min(3.0, this.mods.repMult * (nearDir ? 1.28 : 1.0) * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0));
+    // R47 Focal Coherence (M2.5 only): +0.30 * kappa * s * g replication speed inside the circle
+    const fcB = (this.m25 && this.m25.player) ? this._m25FcBonusAt(this.px[i], this.py[i]) : 0;
+    if (fcB > 0) repSpeed = Math.min(3.0, repSpeed * (1 + GAME.m25Config.fcRepBonus * fcB));
     const geoGrid = this._geoGrid;
     if (this.repChannel[i] > 0) {
       this.repChannel[i] += dt * Math.max(0.6, repSpeed);
@@ -1962,7 +1965,8 @@ export const probesMethods = {
         this.repChildX[i] = rcx;
         this.repChildY[i] = rcy;
 
-        const fidelity = Math.max(0.03, this.getFidelityFor(tier, cat, nearDir) - senescence * 0.38);
+        let fidelity = Math.max(0.03, this.getFidelityFor(tier, cat, nearDir) - senescence * 0.38);
+        if (fcB > 0) fidelity += GAME.m25Config.fcFidBonus * fcB; // R47: Fidelity +0.10 * kappa * s * g
         const stormBoost = this.weather.solarStormTimer > 0 ? 1.85 : 1.0;
         const improvChance = 0.14 * risk.improvMod * prio.emergenceMod * dir.improvMult * autonomyBoost * stormBoost * this.config.volatility;
         const roll = this.rng.improv();
