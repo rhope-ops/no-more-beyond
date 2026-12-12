@@ -618,10 +618,13 @@ export function createM25Hud(opts) {
     return false;
   }
 
+  // Returns true when Escape closed something here (chase cam, codex), so main.js does not open the Esc menu too.
   function onEscape() {
-    if (!st.active) return;
-    if (st.chaseCam.mode !== CC.CHASE_OFF) CC.releaseChaseCam(st.chaseCam);
-    if (st.codexOpen) toggleCodex(false);
+    if (!st.active) return false;
+    let handled = false;
+    if (st.chaseCam.mode !== CC.CHASE_OFF) { CC.releaseChaseCam(st.chaseCam); handled = true; }
+    if (st.codexOpen) { toggleCodex(false); handled = true; }
+    return handled;
   }
 
   return {
