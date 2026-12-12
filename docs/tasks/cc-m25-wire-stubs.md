@@ -21,4 +21,6 @@ Then: M6 audit (fresh Opus review), M7 E2E checks, playable page (deploy needs t
 
 ## Progress
 
-- S1: started 2026-12-11 (worker branch `claude/m25-wire-s1`).
+- S1: merged 2026-12-11 (PR #95) and deployed (v2.2.0-m25).
+- S3: Lane D in a separate cloud session (PR #96). Phase C prep: Lane E in a separate cloud session.
+- Probe look: proposals page, awaiting the Maintainer's pick.
