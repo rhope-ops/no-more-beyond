@@ -8,7 +8,9 @@ Checks, in a headless browser on a local server:
   2. the sim does not advance while the menu is open;
   3. Settings shows the audio sliders; the music slider drives the audio mixer value;
   4. the Performance Readout button toggles the F8 readout;
-  5. Esc goes back from Settings to the menu, and Esc again closes the menu; the sim runs again;
+  5. Esc goes back from Settings to the menu (also with a slider focused), ? does not open the Field Manual under
+     the menu, and Esc again closes the menu; the sim runs again;
+  5b. the Menu button on the HUD opens the menu (for touch);
   6. New Game asks to confirm after window 1, then starts a new world at window 1 with a new seed;
   7. the menu sits above the card draft and World Parameters sits above the card draft;
   8. Esc with World Parameters open closes it and does not open the menu.
@@ -77,11 +79,15 @@ def main(argv=None):
             check("the sim pauses while the menu is open", t1 == t0, f"{t0} -> {t1}")
 
             page.click("#btnMenuSettings")
+            focus = page.evaluate("() => document.activeElement && document.activeElement.id")
             page.evaluate("() => { const s = document.getElementById('menuMusicVol'); s.value = '40'; s.dispatchEvent(new Event('input')); }")
             vol = page.evaluate("() => document.getElementById('cfgMusicVol').value")
             check("Settings shows the sliders and drives the mixer",
-                  shown(page, "#menuSettings") and not shown(page, "#menuMain") and vol == "40", f"mixer music {vol}")
+                  shown(page, "#menuSettings") and not shown(page, "#menuMain") and vol == "40", f"mixer music {vol}, focus {focus}")
+            page.keyboard.press("Escape")
+            back_from_slider = shown(page, "#menuMain") and shown(page, "#modalMenu")
 
+            page.click("#btnMenuSettings")
             before = page.inner_text("#btnMenuDebug")
             page.click("#btnMenuDebug")
             after = page.inner_text("#btnMenuDebug")
@@ -89,12 +95,21 @@ def main(argv=None):
 
             page.keyboard.press("Escape")
             back = shown(page, "#menuMain") and shown(page, "#modalMenu")
+            page.keyboard.press("?")
+            no_guide = not shown(page, "#modalGuide")
             page.keyboard.press("Escape")
             closed = not shown(page, "#modalMenu")
             t2 = page.evaluate("() => window.__nmb.getEngine().totalTime")
             page.wait_for_timeout(1500)
             t3 = page.evaluate("() => window.__nmb.getEngine().totalTime")
-            check("Esc goes back, then closes; the sim runs again", back and closed and t3 > t2, f"back {back}, closed {closed}, {t2} -> {t3}")
+            check("Esc goes back (also from a slider), ? is ignored, Esc closes; the sim runs again",
+                  back_from_slider and back and no_guide and closed and t3 > t2,
+                  f"from slider {back_from_slider}, back {back}, no guide {no_guide}, closed {closed}, {t2} -> {t3}")
+
+            page.click("#btnMenu")
+            via_button = shown(page, "#modalMenu")
+            page.keyboard.press("Escape")
+            check("the Menu button opens the menu (touch)", via_button and not shown(page, "#modalMenu"))
 
             seed0 = page.evaluate("() => { const e = window.__nmb.getEngine(); e.windowNum = 3; return e.seed; }")
             page.keyboard.press("Escape")
@@ -126,7 +141,7 @@ def main(argv=None):
         finally:
             browser.close()
             srv.shutdown()
-    print(f"\n{'FAIL' if fails else 'PASS'}: esc menu {9 - len(fails)}/9")
+    print(f"\n{'FAIL' if fails else 'PASS'}: esc menu {10 - len(fails)}/10")
     return 1 if fails else 0
 
 

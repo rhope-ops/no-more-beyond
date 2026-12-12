@@ -1748,7 +1748,7 @@ export function bootNMB() {
       }
       clearStartWorldArm();
       const rawSeed = Number(document.getElementById('cfgSeed').value);
-      startNewWorld(Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : 0);
+      startNewWorld((Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : (Date.now() >>> 0)) || 1);
       audio.playUiClick?.();
     });
   }
@@ -1821,6 +1821,7 @@ export function bootNMB() {
     closeDialog(modalMenu);
   }
   if (modalMenu) {
+    document.getElementById('btnMenu')?.addEventListener('click', openMenu);
     document.getElementById('btnMenuClose').addEventListener('click', () => { closeMenu(); audio.playUiClick?.(); });
     document.getElementById('btnMenuResume').addEventListener('click', () => { closeMenu(); audio.playUiClick?.(); });
     btnMenuNewGame.addEventListener('click', () => {
@@ -2156,7 +2157,9 @@ export function bootNMB() {
 
   // Keyboard shortcuts (M12: native Tab preserved; A toggles Attention; Space/Enter preserved on interactive elements)
   window.addEventListener('keydown', (e) => {
-    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    // Esc still works on the menu's own sliders (the Settings view focuses the first slider).
+    const inMenu = Boolean(modalMenu && e.target && modalMenu.contains && modalMenu.contains(e.target));
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && !(e.key === 'Escape' && inMenu)) return;
     if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button, a, [role="tab"]')) {
       return;
     }
@@ -2174,8 +2177,8 @@ export function bootNMB() {
         return;
       }
       const hudHandled = m25Hud?.onEscape();
-      if (!hadOverlay && !hudHandled) {
-        if (modalMiracle.hidden) renderer.followedProbeIdx = -1;
+      const releasedFollow = modalMiracle.hidden && renderer.followedProbeIdx >= 0;
+      if (!hadOverlay && !hudHandled && !releasedFollow) {
         openMenu();
         return;
       }
@@ -2188,6 +2191,7 @@ export function bootNMB() {
       if (hadOverlay) audio.playUiClick?.();
       return;
     }
+    if (modalMenu && !modalMenu.hidden) return;
     if (e.key === '?') {
       if (modalGuide && modalGuide.hidden) openGuide('controls');
       else closeGuide(false);
@@ -2208,7 +2212,6 @@ export function bootNMB() {
       return;
     }
     // Keep native keyboard navigation inside blocking dialogs
-    if (modalMenu && !modalMenu.hidden) return;
     if (modalGuide && !modalGuide.hidden) return;
     if (!modalWorld.hidden) {
       if (e.key === 'w' || e.key === 'W') {
