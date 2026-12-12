@@ -23,3 +23,5 @@ Frame rate in the same runs (software GL, 12 s per zoom, sim frozen):
 | Far | 6.00 (167 ms) | 5.33 (183 ms) |
 
 At Far, the rebuild draws all 3,740 probes, where main drew per-cell icons; that costs about 11% FPS on software GL.
+
+Higher count at Orbit (fresh review MINOR 1): the same harness with the fill scaled ×4.38 stopped at 7,818 probes (the per-faction quota of the 16,384 Low-tier pool). Far, zoom 0.72: main 6.25 FPS (frame p50 167 ms), rebuild 5.58 FPS (183 ms), also about −11%. At 16k–64k probes, the E59 render stride is the safety valve, as before.

@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(sys.argv[1]).resolve(); OUT = Path(sys.argv[2]); TAG = sys.argv[3]; STEPS = int(sys.argv[4])
 SCALE = sys.argv[5] if len(sys.argv) > 5 else "1"
 OUT.mkdir(parents=True, exist_ok=True)
-sys.path.insert(0, '/home/user/no-more-beyond/tools')
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools'))
 from browser import launch
 from playwright.sync_api import sync_playwright
 class Q(http.server.SimpleHTTPRequestHandler):

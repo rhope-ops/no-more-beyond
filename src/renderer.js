@@ -1700,11 +1700,11 @@ void main() {
   float m = (repMorph > 0u) ? (float(repMorph) / 15.0) : 1.0;
   if (role == 0u) {
     lp.x *= mix(1.0, 1.18, m);
-    if (lp.z > 0.35) lp.z *= 0.86;
+    if (lp.z > 0.3) lp.z *= 0.86; // flatter top apex (silhouette apex z is 0.32)
   } else if (role == 1u) {
     lp.y *= mix(1.0, 1.42, m);
     lp.x *= mix(1.0, 0.72, m);
-    if (airborne != 0u && lp.y < 0.0) lp.x *= 1.45;
+    if (airborne != 0u && lp.y < silM.y) lp.x *= 1.45; // wider tail below the facet centre
   } else if (role == 2u) {
     lp.x *= 1.20; lp.z *= 0.88;
   } else if (role == 3u) {

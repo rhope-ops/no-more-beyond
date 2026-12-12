@@ -9,7 +9,8 @@ import {
 import {
   NMBRenderer, PLANET_DRAW_CAP, SHADER_BUDGET, BIOME_PALETTES, HIVE_BASE_PALETTE,
   LINEAGE_SCALES, COLORBLIND_MATRICES, SHADER_SOURCES,
-  applyColorblindRGB, buildFogTexRGBA8, buildTerrTexRG8, buildLensTexRGBA8, computeE59Stride
+  applyColorblindRGB, buildFogTexRGBA8, buildTerrTexRG8, buildLensTexRGBA8, computeE59Stride,
+  buildProbeSilhouetteTable, PROBE_SIL_POINTS
 } from '../src/renderer.js';
 import { GAME } from '../src/catalog.js';
 import { NMBEngine } from '../src/sim/index.js';
@@ -586,6 +587,28 @@ test('A5.3a/b/c Integration: 65,535 & 262,144 & 524,288 probes + chains + 4 lens
     renderer.draw(eng512k, 3.1);
     assert.ok(renderer.lastDrawCalls <= 16);
     assert.equal(renderer.drawAssertViolations, 0);
+});
+
+test('Probe rebuild: silhouette table has 7 lineages x 8 points, counter-clockwise fans from the facet centre, foot down', () => {
+  const { pts, centre } = buildProbeSilhouetteTable();
+  assert.equal(pts.length, 7 * PROBE_SIL_POINTS * 2);
+  assert.equal(centre.length, 7 * 2);
+  for (let l = 0; l < 7; l++) {
+    const mx = centre[l * 2], my = centre[l * 2 + 1];
+    let minY = Infinity, maxY = -Infinity, areaSum = 0;
+    for (let i = 0; i < PROBE_SIL_POINTS; i++) {
+      const ax = pts[(l * 8 + i) * 2], ay = pts[(l * 8 + i) * 2 + 1];
+      const j = (i + 1) % PROBE_SIL_POINTS;
+      const bx = pts[(l * 8 + j) * 2], by = pts[(l * 8 + j) * 2 + 1];
+      const tri = (ax - mx) * (by - my) - (bx - mx) * (ay - my);
+      assert.ok(tri >= -1e-6, `lineage ${l} fan triangle ${i} is clockwise`);
+      areaSum += tri;
+      minY = Math.min(minY, ay); maxY = Math.max(maxY, ay);
+    }
+    assert.ok(areaSum > 0.5, `lineage ${l} outline has area`);
+    assert.ok(minY >= 0 && minY < 0.2, `lineage ${l} foot sits on the ground (min y ${minY})`);
+    assert.ok(maxY > my, `lineage ${l} nose is above the facet centre`);
+  }
 });
 
 test('Phase A Backwards Compatibility: m25 disabled renders cleanly within <= 20 draws', () => {
