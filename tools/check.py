@@ -369,13 +369,13 @@ def selftest():
     sys.path.insert(0, str(ROOT / "tests/hardening"))
     import run as hrun
     case("a test header picks the page, default index.html",
-         hrun.page_of("// page: v2.html\nx") == "v2.html" and bool(ACCEPT_GAME.match("tools/equiv_scenarios.py")) and hrun.page_of("x") == "index.html")
+         hrun.page_of("// page: v2.html\nx") == "v2.html" and hrun.page_of("x") == "index.html")
     keep = os.environ.pop("NMB_ACCEPTANCE_CHANGE", None)
     try:
         case("lock: v2.html, src/, run.py and shared test support count as game files",
              all(len(acceptance_lock(["tests/acceptance/a.js", g])) == 1 for g in
                  ["v2.html", "src/main.js", "src/sim/x.js", "tests/hardening/run.py", "tests/scenarios/common.js",
-                  "tests/hardening/projectile_fixture.js"]))
+                  "tests/hardening/projectile_fixture.js", "tools/equiv_scenarios.py"]))
         case("lock: the acceptance README is not locked", acceptance_lock(["tests/acceptance/README.md", "performance.js"]) == [])
         case("lock: a test and a game file in one change fail", len(acceptance_lock(["tests/acceptance/a.js", "performance.js"])) == 1)
         case("lock: a test alone, or a game file alone, passes",

@@ -3,6 +3,7 @@ import argparse,asyncio,json,mimetypes,re,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools'))
 from equiv_scenarios import Server,BROWSER_ARGS,evaluate,INIT,FROZEN_DATE,digest
+from playwright.async_api import async_playwright
 mimetypes.add_type('text/javascript','.mjs')
 PAGES=('index.html','v2.html')
 def page_of(text):
@@ -22,7 +23,6 @@ async def evaluate_v2(b,url,script):
  except Exception as e:return {'phases':[],'errors':errors+[str(e)],'digest':None}
  finally:await ctx.close()
 async def observe(root,script,expected_error=None,page='index.html'):
- from playwright.async_api import async_playwright  # here, so check.py --test imports page_of without Playwright
  with Server(root) as url:
   async with async_playwright() as pw:
    b=await pw.chromium.launch(args=BROWSER_ARGS)
