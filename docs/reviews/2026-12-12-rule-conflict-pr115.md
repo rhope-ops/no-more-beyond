@@ -20,3 +20,7 @@ Procedure: `.claude/skills/rule-change/SKILL.md` "Conflict check". Reviewer: fre
 Result: 2 MAJOR. They go to the Maintainer before the merge (PR #115 is lane C). No conflict with Hard rules or Defaults found.
 
 rule-conflict-check: 3d58a5bc47ce
+
+## Update, 2026-12-12
+
+The Administrator: "Drop both lines". The "Role name" line, the "Agents" rule change and the nmb-scout delete are removed from PR #115; AGENTS.md "Project rules", `.claude/agents/nmb-scout.md` and `.claude/skills/delegate/PROJECT.md` are as on main. Findings 1 to 4 are closed by that removal.

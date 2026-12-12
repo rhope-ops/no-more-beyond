@@ -67,9 +67,8 @@ These are defaults: how work normally goes here. The method is yours unless the 
 
 - Game and tool rules (the Maintainer, Nov 7 to 2026-11-10): before game code, tool, design, art, audio, card or music work, follow `.claude/skills/nmb-rules/SKILL.md`.
 - Sessions (the Maintainer, Nov 8; 2026-11-13): each session merges its own work to main through a pull request and republishes each changed artifact; a deploy and a design, art or audio change wait for the Maintainer's yes; steps and artifacts: `.claude/skills/deliver/PROJECT.md`.
-- Agents (the Maintainer, Nov 7; 2026-11-10): lanes, the `nmb-worker` and `nmb-reviewer` agents, the kit `scout` and model routing: `.claude/skills/delegate/PROJECT.md`.
+- Agents (the Maintainer, Nov 7; 2026-11-10): lanes, the `nmb-worker`, `nmb-scout` and `nmb-reviewer` agents and model routing: `.claude/skills/delegate/PROJECT.md`.
 - Status (the Maintainer, Nov 8): one file per open workstream in `docs/status/`; start, resume and handoff steps: `.claude/skills/handoff/PROJECT.md`.
 - GitHub Actions (the Maintainer, 2026-12-11; the repo is public): the checks and browser workflows run on pull requests only, never on push, and their green plus the fresh review is the proof for a merge.
 - Guard files (the Maintainer, 2026-11-13): `docs/claude-context.md` and `tools/git-hooks/` are instruction and guard files too.
 - Writing (the Maintainer, Nov 8): chat replies, summaries, PR descriptions and handoff notes for the Maintainer follow the Maintainer's personal preferences (ASD-STE100 Simplified Technical English; project names such as BMR, NVN, git and branch stay as technical names); repo docs, code comments and in-game text keep their own rules.
-- Role name (the Maintainer, proposed 2026-12-12): "the Administrator" in project files, skills and agents means the Maintainer.

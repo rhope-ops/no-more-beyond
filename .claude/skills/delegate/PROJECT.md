@@ -1,6 +1,6 @@
 # Delegate: what No More Beyond adds
 
-Read with `.claude/skills/delegate/SKILL.md`; this file wins over it (AGENTS.md "Kit files"). Moved word for word from the old AGENTS.md ("Who pushes where", the lane table, "Delegation") by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed. This project uses its own agents `nmb-worker` and `nmb-reviewer` (`.claude/agents/`) in place of the kit's `worker` and `reviewer`; searches go to the kit's `scout`.
+Read with `.claude/skills/delegate/SKILL.md`; this file wins over it (AGENTS.md "Kit files"). Moved word for word from the old AGENTS.md ("Who pushes where", the lane table, "Delegation") by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed. This project uses its own agents `nmb-worker`, `nmb-scout` and `nmb-reviewer` (`.claude/agents/`) in place of the kit's `worker`, `scout` and `reviewer`.
 
 ## Who pushes where
 - **Sonnet workers** push only their own branch (the host's required branch, else `claude/<topic>`); the orchestrator reviews and merges it in the same session.
@@ -13,13 +13,13 @@ Read with `.claude/skills/delegate/SKILL.md`; this file wins over it (AGENTS.md 
 | Worker: one delegated code task | Sonnet subagent `.claude/agents/nmb-worker.md`, started by the orchestrator | Only what its brief allows, on its own branch |
 
 ### Delegation (the Administrator, Nov 7)
-This file holds the project additions to the kit delegate skill; other project files point here. The orchestrator may start `nmb-worker`, `scout` and `nmb-reviewer` subagents without asking; `nmb-worker` takes `WORKER` rows in the master plan.
+This file holds the project additions to the kit delegate skill; other project files point here. The orchestrator may start `nmb-worker`, `nmb-scout` and `nmb-reviewer` subagents without asking; `nmb-worker` takes `WORKER` rows in the master plan.
 
 **Model routing (the Administrator, 2026-11-10).** Pass a model on the Agent call only where this table says so. The orchestrator stays on Opus.
 
 | Work | Agent | Model |
 |---|---|---|
-| Codebase search, file lists, summaries of test or log output | `scout` (read-only; brief: `card-art.js` is huge, search it) | haiku |
+| Codebase search, file lists, summaries of test or log output | `nmb-scout` (read-only) | haiku |
 | WORKER row from a brief | `nmb-worker` | sonnet |
 | Worker task that failed its checks 2 times, refactor over 5+ files, perf fix | `nmb-worker` | opus (model on the call) |
 | Fresh review of a routine diff | `nmb-reviewer` (read-only) | opus (model on the call; the Administrator, 2026-11-19) |
