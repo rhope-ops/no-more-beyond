@@ -1367,6 +1367,8 @@ def main() -> int:
             browser = pw.chromium.launch(headless=True, args=browser_args)
             context = browser.new_context(viewport={"width": 1280, "height": 720}, accept_downloads=True)
             context.add_init_script(make_init_script(args.seed))
+            # Pixel look is measured at full render scale; the adaptive scale (lag fix 2026-12-12) would change it on software GL
+            context.add_init_script("localStorage.setItem('nmb.renderScale', '1');")
             page = context.new_page()
             attach_listeners(page, harness, allowed_origin)
             page.goto(url, wait_until="domcontentloaded", timeout=45000)

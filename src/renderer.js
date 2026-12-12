@@ -2075,7 +2075,7 @@ export class NMBRenderer {
     this.hudDpr = 1; // 2D HUD canvas pixels per CSS pixel (device DPR; the HUD text stays sharp)
     // Lag fix 2026-12-12: adaptive render scale (src/ux/render_scale.js, GAME.render)
     this.renderScale = 1;
-    this._scaleState = { scale: 1, cap: 1, ema: 0, slowT: 0, fastT: 0, key: '', fixed: null };
+    this._scaleState = { scale: 1, cap: 1, ema: 0, slowT: 0, fastT: 0, bad: Infinity, badT: 0, key: false, kw: 0, kh: 0, kd: 0, fixed: null };
 
     // Massive planetary camera: 135x continuous zoom (0.022 surface basin -> 2.97 full planet orbit)
     this.zoom = 0.10;
@@ -3054,15 +3054,14 @@ export class NMBRenderer {
     this.w = rect.width;
     this.h = rect.height;
     const st = this._scaleState;
-    const key = `${this.w}x${this.h}@${devDpr}`;
-    if (st.key !== key) {
+    if (st.kw !== this.w || st.kh !== this.h || st.kd !== devDpr) {
       // New size: a fixed override wins; else start at the scale that fits GAME.render.maxPixels
-      st.key = key;
+      st.kw = this.w; st.kh = this.h; st.kd = devDpr; st.key = true;
       st.fixed = readScaleOverride(typeof localStorage !== 'undefined' ? localStorage : null);
       st.cap = st.fixed ?? renderStartScale(this.w, this.h, devDpr, GAME.render);
       st.scale = st.fixed ?? (this._scaleInit ? Math.min(st.cap, st.scale) : st.cap);
       this._scaleInit = true;
-      st.ema = 0; st.slowT = 0; st.fastT = 0;
+      st.ema = 0; st.slowT = 0; st.fastT = 0; st.bad = Infinity; st.badT = 0;
     }
     this.renderScale = st.scale;
     this.dpr = devDpr * st.scale;

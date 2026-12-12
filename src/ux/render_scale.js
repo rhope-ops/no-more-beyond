@@ -19,19 +19,22 @@ export function readScaleOverride(storage) {
   } catch (_) { return null; }
 }
 
-// state: { scale, cap, ema, slowT, fastT }. Returns true when state.scale changed.
+// state: { scale, cap, ema, slowT, fastT, bad, badT }. 'bad' is the last scale that was too slow: the scale never rises back
+// to it until GAME.render.badForgetSec pass (no up/down oscillation; a one-off spike is forgotten after that time). Returns true when state.scale changed.
 export function adaptRenderScaleState(state, frameMs, cfg) {
   if (!(frameMs > 0) || frameMs > 1000) return false; // tab switch or stall: ignore
   const dt = frameMs / 1000;
+  if (state.bad < Infinity) { state.badT += dt; if (state.badT >= cfg.badForgetSec) { state.bad = Infinity; state.badT = 0; } }
   state.ema = state.ema > 0 ? state.ema * 0.9 + frameMs * 0.1 : frameMs;
   if (state.ema > cfg.slowFrameMs && state.scale > cfg.minScale + 1e-6) {
     state.slowT += dt; state.fastT = 0;
     if (state.slowT >= cfg.slowHoldSec) {
+      state.bad = state.scale; state.badT = 0;
       state.scale = Math.max(cfg.minScale, Math.round((state.scale - cfg.step) * 100) / 100);
       state.slowT = 0; state.ema = 0;
       return true;
     }
-  } else if (state.ema < cfg.fastFrameMs && state.scale < state.cap - 1e-6) {
+  } else if (state.ema < cfg.fastFrameMs && state.scale < state.cap - 1e-6 && state.scale + cfg.step < state.bad - 1e-6) {
     state.fastT += dt; state.slowT = 0;
     if (state.fastT >= cfg.fastHoldSec) {
       state.scale = Math.min(state.cap, Math.round((state.scale + cfg.step) * 100) / 100);

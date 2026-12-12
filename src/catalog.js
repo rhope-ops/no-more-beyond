@@ -212,7 +212,8 @@ export const GAME = Object.freeze({
     maxPixels: 2073600, // Start scale caps the GL back buffer at 1920x1080 pixels
     minScale: 0.5, // Lowest adaptive scale (of device pixels)
     slowFrameMs: 24, // Frame-time EMA above this for slowHoldSec lowers the scale by step
-    fastFrameMs: 12, // Frame-time EMA below this for fastHoldSec raises the scale by step, up to the start scale
+    fastFrameMs: 20, // Frame-time EMA below this (a 60 Hz vsync frame is 16.7 ms) for fastHoldSec raises the scale by step, up to the start scale and below the last slow scale
+    badForgetSec: 60, // The last slow scale is forgotten after this many seconds, so a one-off spike does not cap the scale for good
     slowHoldSec: 1.5,
     fastHoldSec: 5.0,
     step: 0.1

@@ -246,14 +246,21 @@ test('lag fix: render scale starts at the 1920x1080 pixel budget and adapts in s
   assert.equal(renderStartScale(1920, 1080, 1, cfg), 1);
   assert.equal(renderStartScale(2560, 1440, 1, cfg), 0.75);
   assert.equal(renderStartScale(2560, 1440, 2, cfg), cfg.minScale);
-  const st = { scale: 0.75, cap: 0.75, ema: 0, slowT: 0, fastT: 0 };
+  const st = { scale: 0.75, cap: 0.75, ema: 0, slowT: 0, fastT: 0, bad: Infinity, badT: 0 };
   let changed = 0;
   for (let f = 0; f < 60; f++) changed += adaptRenderScaleState(st, 50, cfg) ? 1 : 0; // 3 s at 20 FPS
   assert.ok(changed >= 1 && st.scale < 0.75, `scale=${st.scale}`);
   for (let f = 0; f < 2000; f++) adaptRenderScaleState(st, 50, cfg);
   assert.equal(st.scale, cfg.minScale, 'never below minScale');
-  for (let f = 0; f < 4000; f++) adaptRenderScaleState(st, 8, cfg);
-  assert.equal(st.scale, 0.75, 'fast frames raise it back to the cap, not above');
+  for (let f = 0; f < 4000; f++) adaptRenderScaleState(st, 16.7, cfg); // 66 s at 60 Hz vsync
+  assert.equal(st.scale, 0.75, 'vsync-rate frames raise it back to the cap after the slow scale is forgotten, not above');
+  // no oscillation: slow at 0.75, fast at 0.65 -> it stays at 0.65 until the bad scale is forgotten
+  const s2 = { scale: 0.75, cap: 0.75, ema: 0, slowT: 0, fastT: 0, bad: Infinity, badT: 0 };
+  for (let f = 0; f < 60; f++) adaptRenderScaleState(s2, 50, cfg);
+  const lowered = s2.scale;
+  assert.ok(lowered < 0.75);
+  for (let f = 0; f < 600; f++) adaptRenderScaleState(s2, 16.7, cfg); // 10 s
+  assert.equal(s2.scale, lowered, 'does not climb back to the scale that was too slow within badForgetSec');
   assert.equal(adaptRenderScaleState(st, 5000, cfg), false, 'a stall frame is ignored');
   const store = (v) => ({ getItem: () => v });
   assert.equal(readScaleOverride(store('1')), 1);
