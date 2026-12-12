@@ -234,20 +234,41 @@ def run_suite(screenshots_dir: Path | None = None) -> dict[str, Any]:
                 assert exo_after > exo_before, "Gas giant skim did not add Exotic"
                 results["checks"]["gas_giant_skim"] = True
 
-            # Asteroid shepherding in impactor mode (R76) so HAZARDS tab can deflect it
-            mineable = next((b for b in bodies if b["kind"] == "mineable"), None)
-            if mineable:
-                page.evaluate(f"() => window.__nmb.spaceHud.selectBody({mineable['id']})")
-                page.wait_for_selector("#selSpaceShepherdMode")
-                page.select_option("#selSpaceShepherdMode", "impactor")
-                page.wait_for_timeout(120)
-                page.click("#btnSpaceShepherd")
-                page.wait_for_timeout(120)
-                imp_cnt = page.evaluate(
-                    "() => window.__nmb.getEngine().space.shepherding.activeTransfers.filter(t => t.active && t.mode === 'impactor').length"
-                )
-                assert imp_cnt >= 1, "Shepherd Asteroid (impactor) did not create active transfer"
-                results["checks"]["asteroid_shepherd"] = True
+            # Asteroid shepherding in impactor mode (R76) + immediate HAZARDS tab deflection
+            mineable = next((b for b in bodies if b["kind"] in ("asteroid", "moon")), None)
+            assert mineable is not None, f"No asteroid or moon found in system bodies: {bodies}"
+            page.evaluate(f"() => window.__nmb.spaceHud.selectBody({mineable['id']})")
+            page.wait_for_selector("#selSpaceShepherdMode")
+            page.select_option("#selSpaceShepherdMode", "impactor")
+            page.wait_for_timeout(120)
+            page.click("#btnSpaceShepherd")
+            page.wait_for_timeout(120)
+            imp_cnt = page.evaluate(
+                "() => window.__nmb.getEngine().space.shepherding.activeTransfers.filter(t => t.active && t.mode === 'impactor').length"
+            )
+            assert imp_cnt >= 1, "Shepherd Asteroid (impactor) did not create active transfer"
+            results["checks"]["asteroid_shepherd"] = True
+
+            # Deflect the active kinetic impactor on HAZARDS tab before slow tab screenshots let its ETA elapse
+            page.click("#tabSpace_hazards")
+            page.wait_for_selector("#btnSpaceFocalBeam")
+            imp_id = page.evaluate(
+                "() => window.__nmb.getEngine().space.shepherding.activeTransfers.find(t => t.active && t.mode === 'impactor' && (t.splitDepth | 0) < 1)?.id ?? -1"
+            )
+            assert imp_id >= 0, "Expected active kinetic impactor in HAZARDS tab after shepherding"
+            page.wait_for_selector(f"#btnDeflectImpactor_{imp_id}")
+            page.click(f"#btnDeflectImpactor_{imp_id}")
+            page.wait_for_timeout(120)
+            deflect_ok = page.evaluate(
+                f"""() => {{
+                    const trs = window.__nmb.getEngine().space.shepherding.activeTransfers;
+                    const orig = trs.find(t => t.id === {imp_id});
+                    const frags = trs.filter(t => t.active && t.mode === 'fragment' && (t.splitDepth | 0) >= 1);
+                    return (!orig || !orig.active) && frags.length >= 2;
+                }}"""
+            )
+            assert deflect_ok, f"Deflecting impactor #{imp_id} did not deactivate impactor and spawn >=2 fragments"
+            results["checks"]["impactor_deflect"] = True
 
             # 5. FLEET tab: Relay via map click (B + click), Jammer deploy & destroy, Patrol Route, Space Override
             page.click("#tabSpace_fleet")
@@ -318,15 +339,9 @@ def run_suite(screenshots_dir: Path | None = None) -> dict[str, Any]:
             # Screenshot 4: DYSON tab
             snap(page, "space_dyson_tab_1280.png")
 
-            # 7. HAZARDS tab: Deflect Impactor, Focal Beam, Feral Reef, Rogue Visitor Hitchhike
+            # 7. HAZARDS tab: Focal Beam, Feral Reef, Rogue Visitor Hitchhike
             page.click("#tabSpace_hazards")
             page.wait_for_selector("#btnSpaceFocalBeam")
-            imp_id = page.evaluate(
-                "() => window.__nmb.getEngine().space.shepherding.activeTransfers.find(t => t.active && t.mode === 'impactor')?.id ?? -1"
-            )
-            if imp_id >= 0:
-                page.click(f"#btnDeflectImpactor_{imp_id}")
-                page.wait_for_timeout(100)
             page.click("#btnSpaceFocalBeam")
             page.wait_for_timeout(80)
 

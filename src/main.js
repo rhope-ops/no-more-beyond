@@ -2023,7 +2023,7 @@ export function bootNMB() {
         ];
         if (ledger) {
           rows.push(
-            `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Finite Mass Ledger</span><span class="num">Budget ${Math.round(ledger.totalSystemMassBudget || 0).toLocaleString()}</span></div><span class="chron-reason">Dyson ${Math.round(ledger.dysonInvestedMass || 0).toLocaleString()} · Star-Lifted ${Math.round(ledger.starLiftedMass || 0).toLocaleString()} · War Burned ${Math.round(ledger.terrestrialWarBurnedMass || 0).toLocaleString()} · Kinetic Rod ${Math.round(ledger.kineticRodBurnedMass || 0).toLocaleString()} · Corsair Raided ${Math.round(ledger.corsairRaidedMass || 0).toLocaleString()} · Remaining ${Math.round(ledger.remainingAccessibleMass || 0).toLocaleString()}</span></div>`
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Finite Mass Ledger</span><span class="num">Budget ${Math.round(ledger.totalSystemMassBudget || 0).toLocaleString()}</span></div><span class="chron-reason">Dyson ${Math.round(ledger.dysonInvestedMass || 0).toLocaleString()} · Star-Lifted ${Math.round(ledger.starLiftedMass || 0).toLocaleString()} · War Burned ${Math.round(ledger.terrestrialWarBurnedMass || 0).toLocaleString()} · Kinetic Rod ${Math.round(ledger.kineticRodBurnedMass || 0).toLocaleString()} · Corsair Raided ${Math.round(ledger.corsairRaidedMass || 0).toLocaleString()} · Override Burned ${Math.round(ledger.overrideMassBurned || 0).toLocaleString()} · Remaining ${Math.round(ledger.remainingAccessibleMass || 0).toLocaleString()}</span></div>`
           );
         }
         elBonuses.innerHTML = rows.join('');

@@ -557,7 +557,7 @@ export function createSpaceHud(opts) {
     // Card 3: Contextual Body Actions (Gas Giant R75 / Mineable Asteroid R76)
     const ggRec = sp.starLift?.gasGiants?.find((g) => g.bodyId === bodyId);
     if (body?.kind === 'gas_giant' || ggRec) {
-      const cGg = makeCard('GAS-GIANT SKIMMING (R75)');
+      const cGg = makeCard('GAS-GIANT SKIMMING');
       const remExo = ggRec ? Math.round(ggRec.exoticReservoir || 0) : 0;
       cGg.appendChild(makeKvRow('EXOTIC RESERVOIR', fmtNum(remExo), 'tone-violet'));
       cGg.appendChild(makeBtn('btnSpaceSkimGasGiant', 'SKIM GAS GIANT (500 EXOTIC)', 'space-btn-primary', () => {
@@ -572,8 +572,8 @@ export function createSpaceHud(opts) {
       frag.appendChild(cGg);
     }
 
-    if (body?.kind === 'mineable') {
-      const cSh = makeCard('ASTEROID SHEPHERDING (R76)');
+    if (body?.kind === 'asteroid' || body?.kind === 'moon') {
+      const cSh = makeCard('ASTEROID SHEPHERDING');
       const modeSel = el('select', 'space-select');
       modeSel.id = 'selSpaceShepherdMode';
       modeSel.setAttribute('aria-label', 'Shepherding transfer mode');
@@ -767,7 +767,7 @@ export function createSpaceHud(opts) {
     frag.appendChild(cPat);
 
     // Card 3: Space Overrides (R41)
-    const cOv = makeCard('SPACE OVERRIDES (R41)');
+    const cOv = makeCard('SPACE OVERRIDES');
     const ovList = GAME.space?.overrides || [];
     for (let i = 0; i < ovList.length; i++) {
       const ov = ovList[i];
@@ -813,7 +813,7 @@ export function createSpaceHud(opts) {
     const ledger = eng.getMassLedgerSnapshot?.();
 
     // Card 1: Dyson Lattice Trial & Quorum (R42, R57)
-    const cDys = makeCard('DYSON LATTICE & QUORUM (R42)');
+    const cDys = makeCard('DYSON LATTICE & QUORUM');
     cDys.appendChild(makeKvRow('COVERAGE / OPTIMUM', `${score.coverageDisplay} / ${score.optimumDisplay}`, 'tone-solar'));
     cDys.appendChild(makeKvRow('EFFICIENCY η', `${(score.activeEfficiencyMult || 1).toFixed(2)}×`, 'tone-seaglass'));
     if (dys?.activeTrial) {
@@ -875,7 +875,7 @@ export function createSpaceHud(opts) {
     // Card 2: Megastructures (R74)
     const mg = sp.megastructure;
     const ringClosed = Boolean(sp.ring?.closureBonusActive);
-    const cMega = makeCard('MEGASTRUCTURES (R74)');
+    const cMega = makeCard('MEGASTRUCTURES');
     cMega.appendChild(makeKvRow('ACTIVE', mg?.active ? String(mg.type || mg.kind || '').toUpperCase() : 'NONE', mg?.active ? 'tone-seaglass' : ''));
     const mGrid = el('div', 'space-btn-col');
     mGrid.appendChild(makeBtn('btnMegaStarLance', ringClosed ? `STAR-LANCE → ${(body?.name || 'BODY').toUpperCase()}` : 'STAR-LANCE (REQUIRES CLOSED RING)', '', () => {
@@ -911,7 +911,7 @@ export function createSpaceHud(opts) {
     const sl = sp.starLift;
     const fluxPct = Math.round((sl?.siphonFlux || 0) * 100);
     const stabPct = Math.round((sl?.solarStability ?? 1) * 100);
-    const cLift = makeCard('MAGNETIC STAR-LIFTING (R75)');
+    const cLift = makeCard('MAGNETIC STAR-LIFTING');
     cLift.appendChild(makeKvRow('SOLAR STABILITY', `${stabPct}%`, stabPct < 35 ? 'tone-rose' : 'tone-solar'));
     cLift.appendChild(makeKvRow('CORONA RESERVOIR', fmtNum(sl?.coronaReservoir || 0)));
     if ((sl?.quenchTimer || 0) > 0) {
@@ -943,7 +943,7 @@ export function createSpaceHud(opts) {
     frag.appendChild(cLift);
 
     // Card 4: Finite Mass Accounting Ledger (R42) & Seed Launch (R43)
-    const cLed = makeCard('FINITE MASS LEDGER (R42 / R43)');
+    const cLed = makeCard('FINITE MASS LEDGER');
     if (ledger) {
       const tbl = el('div', 'space-ledger');
       tbl.appendChild(makeKvRow('SYSTEM BUDGET', fmtNum(ledger.totalSystemMassBudget)));
@@ -1019,7 +1019,7 @@ export function createSpaceHud(opts) {
     // Card 2: Feral Berserker Reef (R78 / E76)
     const fr = sp.feralReef;
     const reefStatus = !fr?.active ? 'SHATTERED' : (fr.provoked ? 'PROVOKED' : 'QUARANTINE');
-    const cReef = makeCard('FERAL BERSERKER REEF (R78)');
+    const cReef = makeCard('FERAL BERSERKER REEF');
     cReef.appendChild(makeKvRow('STATUS', reefStatus, fr?.provoked ? 'tone-rose' : 'tone-seaglass'));
     cReef.appendChild(makeKvRow('REEF STRENGTH', fmtNum(fr?.reefStrength || 0)));
     cReef.appendChild(makeKvRow('SCHEMAS HARVESTED', String(fr?.schemasHarvested || 0)));
@@ -1050,7 +1050,7 @@ export function createSpaceHud(opts) {
     const isTransiting = Boolean(rv && rv.state === 'transiting');
     const eta = isTransiting ? Math.max(0, Math.round((rv.durationSec || 600) - (rv.elapsedSec || 0))) : 0;
     const visStatus = isTransiting ? `TRANSITING T−${eta}S` : String(rv?.state || 'DORMANT').toUpperCase();
-    const cVis = makeCard('ROGUE INTERSTELLAR VISITOR (R78)');
+    const cVis = makeCard('ROGUE INTERSTELLAR VISITOR');
     cVis.appendChild(makeKvRow('STATUS', visStatus, isTransiting ? 'tone-seaglass' : ''));
     cVis.appendChild(makeKvRow('ISOTOPES HARVESTED', fmtNum(rv?.isotopesHarvested || 0)));
     const visGrid = el('div', 'space-btn-col');
@@ -1085,7 +1085,7 @@ export function createSpaceHud(opts) {
     const score = eng.getDysonScoreSummary?.();
     const eligible = Boolean(sp.dyson?.seedLaunched || sp.dyson?.seedLaunchUnlocked || score?.seedLaunchUnlocked || sp.rogueVisitor?.hitchhikeVictory);
 
-    const cNg = makeCard('GENERATIONAL TRANSIT DRIFT (R83)');
+    const cNg = makeCard('GENERATIONAL TRANSIT DRIFT');
     cNg.appendChild(makeKvRow('CYCLE', ngCycle > 0 ? `NG+#${ngCycle}` : 'SYSTEM #1', 'tone-solar'));
     cNg.appendChild(makeKvRow('CURRENT STAR', `${(sp.star?.name || 'HELIOS-PRIME').toUpperCase()} (${String(sp.starType || 'main_sequence').toUpperCase()})`));
     if (sp.ngCarry?.relicSchema) {

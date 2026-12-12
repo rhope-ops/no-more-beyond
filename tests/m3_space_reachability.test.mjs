@@ -142,7 +142,8 @@ test('R38, R40-R43 and R74-R78, R83 Space backend contracts work end-to-end with
   assert.equal(ovRes.ok, true);
 
   // R76: Asteroid shepherding + kinetic impactor deflection + focal beam
-  const mineable = bodies.find((b) => b.kind === 'mineable') || bodies[1];
+  const mineable = bodies.find((b) => b.kind === 'asteroid' || b.kind === 'moon');
+  assert.ok(mineable, 'Expected at least one asteroid or moon in generated system');
   const shRes = eng.shepherdAsteroid({ asteroidBodyId: mineable.id, targetBodyId: 0, mode: 'impactor', payloadMass: 200 });
   assert.equal(shRes.ok, true);
   const defRes = eng.deflectKineticImpactor(shRes.transferId, 40, { x: 0, y: 0 });
