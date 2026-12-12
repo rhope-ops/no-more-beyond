@@ -8,6 +8,8 @@
 - **Measurements:** CPU `docs/reviews/2026-12-11-probe-budget.md`; real GPU `docs/reviews/2026-12-11-probe-budget-gpu.md`; page https://claude.ai/artifact/CPmZDsTkvpciNYqzJn6UeG.
 - **Decided 2026-12-11 (1A 2A 3A, `docs/DECISIONS.md`):** keep 5A; keep 4A as built, revisit balance in the probe scale stage; A45 APM check one-sided as the spec words it. Approved for later: "probe scale" stage (fix one sim step per frame first, then rerun the bench page).
 - DECIDED 2026-12-11 ("1a"): merge claude/m25-econ-ripple-a45 to main with 2 KNOWN BALANCE FAILURES, to fix in the probe scale stage: A45 (60 inputs/min bot +3.11%, limit 3%) and parity smoke `--m25` (17/20; Eco W7–W10 60% < 70%). Merge on green checks + fresh review 0 MAJOR. Next after merge: wire the 41 stubs, M6, M7, Phase C C1–C6.
+- MERGED 2026-12-11 18:15 CST: PR #92 → main 540c259. Fresh reviews 0 MAJOR (MAJOR "reload mid-wave docCell" fixed in ab3ed71). CI: checks green; browser red only on the 10 visual rows of not-yet-wired features (V4–V8, A47, A61, A69, A75, A81). Open MINOR: pending click can overwrite a priorityIdx change; docEmitTick/docRbFac not saved; restoreSwarmExtra slow worst case; restoreM25 alone leaves docCell on docFloor; browser.yml stops at the first failing test file. Kit: bring the check.yml change (Playwright, Pillow, 20 min) to the kit.
+- NEXT: wire the 41 stubs (finished = reachable in the live game), branch claude/friendly-johnson-qtk938.
 
 ---
 
