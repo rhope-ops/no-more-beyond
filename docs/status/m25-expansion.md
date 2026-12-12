@@ -11,8 +11,9 @@
 - MERGED 2026-12-11 18:15 CST: PR #92 → main 540c259. Fresh reviews 0 MAJOR (MAJOR "reload mid-wave docCell" fixed in ab3ed71). CI: checks green; browser red only on the 10 visual rows of not-yet-wired features (V4–V8, A47, A61, A69, A75, A81). Open MINOR: pending click can overwrite a priorityIdx change; docEmitTick/docRbFac not saved; restoreSwarmExtra slow worst case; restoreM25 alone leaves docCell on docFloor; browser.yml stops at the first failing test file. Kit: bring the check.yml change (Playwright, Pillow, 20 min) to the kit.
 - S1 MERGED 2026-12-11 20:34 CST: PR #95 → main 4562570 (live M2.5, fixed 10 Hz step with render interpolation, root → v2.html, Next World keeps M2.5 state, CI skips perf). Reviews 0 MAJOR. Open MINOR: overlays (director aura, DIR AURA tag, intent overlay, hover pick, chase cam) read raw positions; interpolation tests miss 4x; swarm64k uses velocity extrapolation, not true interpolation.
 - DEPLOYED 2026-12-11 20:37 CST: game artifact https://claude.ai/artifact/5SYtKy7zodWE1Kc9jdKRMx version 1797043061-fa18 = GAME.version 2.2.0-m25 (PR #99), v2 single-file bundle; replaced the old twin-stick game (302 files, 44.9 MB → 1 file, 1.9 MB). Headless: 0 console errors, 0 failed requests, M2.5 on. Live check: the Maintainer's first load.
-- PROBE LOOK: PR #97 held as draft (rejected). Proposals page https://claude.ai/artifact/3nt88CnqMSRwHMsAygQizC (A–E per species); AWAITING the Maintainer's pick (REC B).
-- NEXT: wire the 41 stubs (finished = reachable in the live game), branch claude/friendly-johnson-qtk938.
+- PROBE LOOK DECIDED 2026-12-12: "Blend" (structures and borders A at every zoom; probes A at Close/Basin, E outlines at Far); preview https://claude.ai/artifact/WjPFZGToabyCUobbMwqupZ; PR #97 (draft) rejected, close when the Blend PR opens.
+- LAG (TOP PRIORITY) 2026-12-12: baseline measured, not fixed: `docs/reviews/2026-12-12-lag-report/README.md`.
+- HANDOFF 2026-12-11 21:00 CST: `docs/reviews/2026-12-12-handoff.md` (a new session takes over).
 
 ---
 

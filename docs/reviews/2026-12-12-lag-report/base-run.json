@@ -1,0 +1,258 @@
+{
+ "phases": [
+  {
+   "name": "boot idle (intro shown)",
+   "secs": 30.2,
+   "fps": 1.4,
+   "frame": {
+    "n": 43,
+    "p50": 700,
+    "p95": 750,
+    "p99": 750,
+    "max": 750,
+    "mean": 704.63
+   },
+   "draw": {
+    "n": 43,
+    "p50": 0.7,
+    "p95": 1.4,
+    "p99": 3,
+    "max": 3,
+    "mean": 0.84
+   },
+   "sim": {
+    "n": 43,
+    "p50": 0,
+    "p95": 0.1,
+    "p99": 0.1,
+    "max": 0.1,
+    "mean": 0.01
+   },
+   "steps_per_s": 0.7,
+   "phase": "intro",
+   "speed": 1,
+   "probes": 29,
+   "zoom": 0.154,
+   "modals": [
+    "radial"
+   ]
+  },
+  {
+   "name": "play 1x",
+   "secs": 30.8,
+   "fps": 1.4,
+   "frame": {
+    "n": 43,
+    "p50": 700,
+    "p95": 783.3,
+    "p99": 966.6,
+    "max": 966.6,
+    "mean": 716.64
+   },
+   "draw": {
+    "n": 43,
+    "p50": 0.7,
+    "p95": 1.1,
+    "p99": 1.4,
+    "max": 1.4,
+    "mean": 0.75
+   },
+   "sim": {
+    "n": 43,
+    "p50": 0,
+    "p95": 0,
+    "p99": 0.1,
+    "max": 0.1,
+    "mean": 0.0
+   },
+   "steps_per_s": 0.7,
+   "phase": "intro",
+   "speed": 1,
+   "probes": 29,
+   "zoom": 0.1,
+   "modals": [
+    "radial"
+   ]
+  },
+  {
+   "name": "play 4x",
+   "secs": 30.2,
+   "fps": 1.2,
+   "frame": {
+    "n": 37,
+    "p50": 783.3,
+    "p95": 966.7,
+    "p99": 966.7,
+    "max": 966.7,
+    "mean": 808.98
+   },
+   "draw": {
+    "n": 37,
+    "p50": 0.8,
+    "p95": 3.2,
+    "p99": 4.7,
+    "max": 4.7,
+    "mean": 1.1
+   },
+   "sim": {
+    "n": 37,
+    "p50": 0,
+    "p95": 0,
+    "p99": 0.2,
+    "max": 0.2,
+    "mean": 0.01
+   },
+   "steps_per_s": 0.1,
+   "phase": "contemplation",
+   "speed": 4,
+   "probes": 29,
+   "zoom": 0.1,
+   "modals": [
+    "radial",
+    "modalDirective"
+   ]
+  },
+  {
+   "name": "4x with pan and zoom",
+   "secs": 36.4,
+   "fps": 1.2,
+   "frame": {
+    "n": 43,
+    "p50": 800.1,
+    "p95": 1083.2,
+    "p99": 1233.3,
+    "max": 1233.3,
+    "mean": 847.25
+   },
+   "draw": {
+    "n": 43,
+    "p50": 0.8,
+    "p95": 1.6,
+    "p99": 6.1,
+    "max": 6.1,
+    "mean": 1.0
+   },
+   "sim": {
+    "n": 43,
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0,
+    "mean": 0.0
+   },
+   "steps_per_s": 0.0,
+   "phase": "contemplation",
+   "speed": 4,
+   "probes": 29,
+   "zoom": 0.1,
+   "modals": [
+    "radial",
+    "modalDirective"
+   ]
+  },
+  {
+   "name": "8x",
+   "secs": 30.7,
+   "fps": 1.3,
+   "frame": {
+    "n": 39,
+    "p50": 783.3,
+    "p95": 866.6,
+    "p99": 883.3,
+    "max": 883.3,
+    "mean": 788.86
+   },
+   "draw": {
+    "n": 39,
+    "p50": 0.6,
+    "p95": 1.1,
+    "p99": 1.3,
+    "max": 1.3,
+    "mean": 0.74
+   },
+   "sim": {
+    "n": 39,
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0,
+    "mean": 0.0
+   },
+   "steps_per_s": 0.0,
+   "phase": "contemplation",
+   "speed": 4,
+   "probes": 29,
+   "zoom": 0.1,
+   "modals": [
+    "radial",
+    "modalDirective"
+   ]
+  },
+  {
+   "name": "1x with clicks",
+   "secs": 30.2,
+   "fps": 1.4,
+   "frame": {
+    "n": 41,
+    "p50": 700,
+    "p95": 950,
+    "p99": 1116.6,
+    "max": 1116.6,
+    "mean": 743.06
+   },
+   "draw": {
+    "n": 41,
+    "p50": 0.7,
+    "p95": 1.3,
+    "p99": 1.5,
+    "max": 1.5,
+    "mean": 0.74
+   },
+   "sim": {
+    "n": 41,
+    "p50": 0,
+    "p95": 0,
+    "p99": 0.2,
+    "max": 0.2,
+    "mean": 0.01
+   },
+   "steps_per_s": 0.5,
+   "phase": "contemplation",
+   "speed": 1,
+   "probes": 29,
+   "zoom": 0.1,
+   "modals": [
+    "radial"
+   ]
+  }
+ ],
+ "console": [
+  "warning: [.WebGL-0x131401005800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x131401005800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x131401005800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x131401005800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "pageerrors": [],
+ "load_s": 3.8,
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "hw": {
+  "tier": "Low",
+  "maxProbes": 16384,
+  "elapsedMs": 4,
+  "probeTotalMs": 4,
+  "isSoftwareGL": true,
+  "isHeadless": false,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "vendor": "Google Inc. (Google)",
+  "cores": 4,
+  "memoryGB": 16,
+  "deviceMemory": 16,
+  "cpuMs": 0.9000000001396984,
+  "cpuSliceMs": 1.8000000002793968,
+  "gpuMs": null,
+  "gpuBenchMs": null,
+  "maxVertexUniformVectors": 4096,
+  "maxTextureSize": 8192,
+  "reason": "Software WebGL detected (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver))"
+ }
+}
