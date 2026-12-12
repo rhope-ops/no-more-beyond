@@ -529,6 +529,18 @@ def run_visual_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
     # 4. 64k+ Real Probes (R62) & Quarry Pockets (R65)
+    # Software GL auto-detects the Low tier (16,384 probes, R62-HW). The 64k pool needs the Mid tier, which a player
+    # picks in the New World dialog; do the same, bind a fresh world, then set the dialog back to AUTO for later rows.
+    page.evaluate("() => document.getElementById('btnNewWorld').click()")
+    harness.render_frames(page, count=2, min_step_ms=20)
+    page.select_option("#cfgHwTier", "Mid")
+    page.evaluate("() => document.getElementById('btnCancelWorld').click()")
+    bind_m25_engine(page, harness)
+    page.evaluate("() => document.getElementById('btnNewWorld').click()")
+    harness.render_frames(page, count=2, min_step_ms=20)
+    page.select_option("#cfgHwTier", "AUTO")
+    page.evaluate("() => document.getElementById('btnCancelWorld').click()")
+    harness.render_frames(page, count=2, min_step_ms=20)
     swarm_info = page.evaluate(
         """() => {
       const api = window.__nmb;
@@ -943,7 +955,15 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
     # ---- A81: rail in line batch (0 new draws), PiP on Canvas 2D hidden in theater, ripples/dust.
-    page.evaluate("() => { const r = window.__nmb.renderer; r.zoom = r.targetZoom = 0.10; }")
+    # The reference frame already has one ping: its spire cone is the existing batched pass #18 (skipped while no
+    # ping exists). A second ping then adds only juice (shock ripple, quarry dust), which must add 0 draws.
+    page.evaluate(
+        """() => {
+      const r = window.__nmb.renderer; r.zoom = r.targetZoom = 0.10;
+      const e = window.__nmb.getEngine(); const core = e.bivouacs[0];
+      e.placePing(core.x - 0.02, core.y);
+    }"""
+    )
     harness.render_frames(page, count=8, min_step_ms=20)
     draws_ref = get_renderer_stats(page).get("drawCalls", -1)
     pip_vis = page.evaluate("() => !document.getElementById('pipCanvas').hidden")
@@ -1027,10 +1047,21 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     page.evaluate(
         """async () => {
       const e = window.__nmb.getEngine();
+      // 300 s of sim crosses the window end. A player answers the decisions that pause the sim (miracle, collapse: R36d)
+      // and the Introspection dialog; Auto-Cycle (the player toggle) does the Introspection part. Without this, a dialog
+      // stays open and blocks V.
+      document.getElementById('btnAutoCycle').click();
       for (let k = 0; k < 20; k++) {
-        for (let i = 0; i < 150; i++) e.step(0.1);
+        for (let i = 0; i < 150; i++) {
+          if (e.miraclePrompt) e.resolveMiracleChoice('archive');
+          if (e.collapsePrompt) e.resolveCollapseChoice('assimilate');
+          e.step(0.1);
+        }
         await window.__e2eRenderFrames(1, 16);
       }
+      await window.__e2eRenderFrames(3, 16);
+      document.getElementById('btnAutoCycle').click();
+      await window.__e2eRenderFrames(3, 16);
     }"""
     )
     tl = page.evaluate(

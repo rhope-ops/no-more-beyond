@@ -2172,7 +2172,8 @@ export function bootNMB() {
   // Keyboard shortcuts (M12: native Tab preserved; A toggles Attention; Space/Enter preserved on interactive elements)
   window.addEventListener('keydown', (e) => {
     // Esc still works on the menu's own sliders (the Settings view focuses the first slider).
-    const inMenu = Boolean(modalMenu && e.target && modalMenu.contains && modalMenu.contains(e.target));
+    // A key event sent to window has a non-Node target; Node.contains would throw and drop the key.
+    const inMenu = Boolean(modalMenu && e.target instanceof Node && modalMenu.contains(e.target));
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && !(e.key === 'Escape' && inMenu)) return;
     if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button, a, [role="tab"]')) {
       return;

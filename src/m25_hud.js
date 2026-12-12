@@ -622,6 +622,10 @@ export function createM25Hud(opts) {
       toggleCodex();
       return true;
     }
+    if (k === 'l' || k === 'L') {
+      renderer.cycleLensMode();  // R81: Normal -> Flow -> Substrata -> Threat
+      return true;
+    }
     return false;
   }
 
