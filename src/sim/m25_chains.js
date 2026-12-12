@@ -17,8 +17,8 @@ export const CHAIN_SLING_MAX_LAUNCH = 12;   // +4 with S10; <= 16 pre-dormant En
 export const CHAIN_V_MAX = 0.35;
 export const CHAIN_V_ESC = 0.30;
 
-const BIT_AIRBORNE = 0x00800000;
-const BIT_CHAIN = 0x08000000;
+export const BIT_AIRBORNE = 0x00800000;
+export const BIT_CHAIN = 0x08000000;
 
 export function initM25ChainsState(maxFactions = 16) {
   return {

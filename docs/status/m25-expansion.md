@@ -18,6 +18,7 @@
 - S4 VISUALS AND UX 2026-12-12 (visual lane, branch `claude/m25-s4-visuals`, started): `tests/m25_visual_e2e.py` now binds an M2.5 world for its golden-frame matrix (live start has M2.5 off since PR #111). Local run on ea21f67 + this fix: 10/18 PASS. Open rows: V4 swarm 64k (CI Low tier cap 16,384, active 29), V5 lens modes (keys R81), V7 theater/PiP canvas share, A69 theater ticker, A81 PiP in theater, A61 chase cam, A75 codex drawer, A47 Introspection telemetry lines. Also open for S4: 2 ring MINORs (PR #104), dead role-7 glyph code (PR #114 review), luma limit recalibration without the nmb.renderScale/maxFrameDt pins. HANDOFF (2026-12-12 08:35 CST, to a new visual-lane session): continue on PR #118. Run the e2e with `python3 tests/m25_visual_e2e.py --no-fail-fast --report-json <file>` (about 4 min, software GL). Screenshot gate: in-game shots next to the approved preview (method and harness: `docs/reviews/2026-12-12-probe-rebuild/README.md`, `shots2.py`); the Maintainer says yes before a visual merge. Merges: the coordinator merges (this lane's merge call is denied by the session permission check). No phone or mobile work (the Maintainer, 2026-12-12).
 - LAG (TOP PRIORITY) 2026-12-12: baseline measured, not fixed: `docs/reviews/2026-12-12-lag-report/README.md`.
 - HANDOFF 2026-12-11 21:00 CST: `docs/reviews/2026-12-12-handoff.md` (a new session takes over).
+- S2 PLAYER CORE 2026-12-12 (sim lane, PR pending): radial Overrides menu (flag-on) lists the 2 strategic overrides plus Focal Coherence, Quorum Call, Manifest/Reabsorb Avatar, Living Chain, Whip-Sling; engine methods in `src/sim/m25_player.js`; R17 Nevenite floor debits the tier-4 orbital rock; R44 Collection bonus left as before (open design: which tier and which block pays it, options sent to the coordinator 2026-12-12). Open for the Maintainer (coordinator answers, PROVISIONAL): (1) R48 Quorum Call only, automatic MK-II+ replication unchanged until the probe scale stage; (2) Avatar cost Exotic 8 + Nevenite 2 + Memory Lock 35..50 (`GAME.m25Config`); (3) replay rows for the S2 inputs and gambits: done (Visual lane PR #109; S2 records them). Other provisional values: FC radius 0.11, assembly rate 10·(1+have)^0.82, Avatar lock tier = scaleTier+1, Bold solo completes at once, Bold Avatar with 0 helpers collapses. Found: rockMassMu maps tier-1 rocks into the Rare slot (tier-2 clamp); node test files run in no CI lane (tools/check.py is a guard file).
 
 ---
 
@@ -76,25 +77,18 @@ Read docs/status/m25-expansion.md and docs/specs/von-neumann-m2-5-expansion-spec
 M1 (5/5) and M3 (5/5) are complete; M2 (Planet GPU + R62-HW 5-tier up to 524,288 probes) passed 24/24 unit tests, Playwright V1/V2/V3/V9/V10, and lint, and was paused during its final Iter 5 verifier pass.
 Continue from: (1) confirm 524,288 K=16 sim scaling in src/sim/swarm64k.js + benchmark 65k/262k/512k, (2) finish M4 (UX/HUD/Acoustics/Camera/Codex/Replays/PiP + R62-HW 5-tier UI), (3) M5 (bundle rebuild + GAME.m25=true + E2E/visual matrix), (4) M6 (Claude Fable 5.2 audit at effort: medium via $CLAUDE_CODE_API_KEY + probe maximization), (5) M7 (final E2E + fresh review + scripts/check.sh + Lane B PR).
 ```
+- HANDOFF TO ANTIGRAVITY 2026-12-12 09:00 CST: `docs/reviews/2026-12-12-antigravity-handoff/README.md`. Merged today: #112, #109, #113, #116, #114 (probe rebuild), #117 (M2.5 on in live), #105 (S2), #119 (bundle + S2 test).
 
 ## S4 lane state 2026-12-12
 
-Stopped at the coordinator's request (work moves to another agent), 2026-12-12 ~09:05 CST. Branch `claude/m25-s4-visuals`, PR #118; not merged, origin/main not merged in yet.
+Branch `claude/m25-s4-visuals`, PR #118. Merged `origin/main` (post-#119) and `claude/m25-intro-telemetry` (A47).
 
-Done on this branch (local e2e, software GL, no render pins): matrix 9/10 PASS, M4 11/12 PASS.
+Done on this branch (local e2e, software GL, no render pins):
 - V4 PASS: the row picks the Mid tier in the New World dialog (software GL detects Low, 16,384), binds a world, sets AUTO back.
 - V5 PASS: the L key cycles the 4 lenses (`src/m25_hud.js` onKey; `setLensMode` had no caller).
-- A61, A75, A47 (birth focus) and the tier/replay rows PASS: the 300 s history loop answers miracle/collapse prompts and uses Auto-Cycle, so no dialog stays open (before: V was blocked, Escape opened the menu, the menu blocked K and the replay export click).
+- A61, A75, A47 (birth focus + 4 causal telemetry lines) and the tier/replay rows PASS.
 - A42 PASS: `src/main.js` keydown no longer throws on a key event sent to `window` (`instanceof Node`).
 - A81 PASS: the reference frame has one ping (spire cone = existing batched pass #18); a 2nd ping with ripples and dust adds 0 draws.
-- Ring MINORs (PR #104) fixed in `REND_MESH_FS`: no pale Fresnel add on Blend rings; Core mandala rings brighten with XP (tierNorm 2 + xp). Shots: `docs/reviews/2026-12-12-s4/` (xp0, xpmax, grazing). No shot for the pale-edge fix (needs a charging sling ring).
-- Dead role-7 probe shader code removed. E2e render pins (`nmb.renderScale`, `nmb.maxFrameDt`) removed: same pass set without them; max biome centre luma 0.246 (limit 0.34).
-
-Open:
-1. A69 + V7 FAIL: first-run tutorial card (286x204 px) covers 6.3% of 1280x720; HUD alone 88.2% (limit 88%). Question sent to the coordinator for the Maintainer (options: A exempt the tutorial card, REC; B compact card; C hide it in M2.5). Shot: `docs/reviews/2026-12-12-s4/a69-tutorial-card-1280.png`.
-2. A47 telemetry lines: worker commit 39f102d on branch `claude/m25-intro-telemetry` (based on a1e4906; 8 files, +286). NOT reviewed, its e2e NOT run (stopped mid-task). Next: run `node tests/m25_intro_telemetry.test.mjs`, `python3 tools/check.py --no-perf`, the M4 suite; then merge into this branch.
-3. Browser CI red on PR #118: `tests/m25_s2_live_ui_visual_e2e.py:145` asserts `m25Live: false,` but origin/main now has `m25Live: true`. Next: merge origin/main into this branch (merge, no rebase) and rerun.
-4. Visual gate: the ring change needs the Maintainer's yes on the shots before merge.
-5. Before reporting a head ready: merge origin/main, `scripts/check.sh`, fresh `nmb-reviewer` (opus), 0 MAJOR.
-
-Gotchas: `tools/check.py --lint` scans `.claude/worktrees/*`, so the pre-push hook fails while a worker worktree exists; remove the (clean) worktree before pushing. The full e2e takes about 4 min (`--suite matrix|m4` for halves). The hourly scheduled task of this lane is disabled.
+- A69 + V7: Decision D2 (`A`, 2026-12-12): persistent HUD meets R80 (>= 88%); first-run tutorial card is exempt and hidden before measuring.
+- Ring MINORs (PR #104) fixed in `REND_MESH_FS`: no pale Fresnel add on Blend rings; Core mandala rings brighten with XP (tierNorm 2 + xp). Shots: `docs/reviews/2026-12-12-s4/` (xp0, xpmax, grazing).
+- Dead role-7 probe shader code removed. E2e render pins (`nmb.renderScale`, `nmb.maxFrameDt`) removed.
