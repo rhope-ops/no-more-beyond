@@ -25,7 +25,7 @@ import {
   stepFocalCoherenceTick, stepDoctrinePropagation, stepDoctrineFieldRebuild, emitDoctrineWave, M25_DOC_CORE_MOVE_TICKS
 } from './m25_presence.js';
 import { ASM_SLOTS_PER_FAC, ASM_GATHER, resolveAssemblyTimeout } from './m25_coop_avatar.js';
-import { stepMycelialLeachBlock, stepEndospores, stepRogueSchismCheck } from './m25_engines.js';
+import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
 
 export { createRng, createRngStreams } from './rng.js';
@@ -326,7 +326,9 @@ export class NMBEngine {
     }
 
     // Check Core Overrun Reset (E1 / R22)
-    if (this.coreHp <= 0) {
+    if (this.coreHp <= 0 && m25On && GAME.m25x.engines && m25TryMyceliaMigration(this)) {
+      // R54: Mycelia acentric Core migration replaces the overrun reset
+    } else if (this.coreHp <= 0) {
       this.metaInsights.resets++;
       this.metaInsights.permanentCapacity += 10;
       this.metaInsights.fidelityFloor = Math.min(0.25, this.metaInsights.fidelityFloor + 0.03);
@@ -385,15 +387,7 @@ export class NMBEngine {
       }
     }
     if (GAME.m25x.engines && m.engines) {
-      stepEndospores(m.engines);
-      if (m.tick % 5 === 0) {
-        const bIdx = ((m.tick / 5) | 0) % 192;
-        const matN = m.engines.aeMat[bIdx] || 0;
-        if (matN > 0) {
-          const takeMu = stepMycelialLeachBlock(this, 0, bIdx, 0, matN, 1.0, 1.0, 0.5);
-          if (takeMu > 0) this.resources.rare += takeMu / 1000;
-        }
-      }
+      stepM25Microbial(this);
       if (m.tick % 10 === 0 && m.presence) {
         const activeHives = m.swarm64k ? m.swarm64k.activeHives : 1;
         const hasAnchor = (this.bivouacs && this.bivouacs.length > 1) || (this.relays && this.relays.length > 0);

@@ -7,7 +7,10 @@
 // - R89 Oceanic / Abyssal Frontier (E90) & R91 Regional Ecotypes + Rogue Schism (E93/E94/P9)
 // Zero circular imports; zero hot-loop GC allocations.
 
+import { GAME } from '../catalog.js';
 import { M25_VERSION, M25_FLOW_W, M25_FLOW_H } from './m25.js';
+import { packPlasmid, unpackPlasmid, tryTransferPlasmid, stepQuorumLockdownNode, clearPlasmidsOnRecession } from './m25_presence.js';
+import { attemptPhageInjection } from './m25_coop_avatar.js';
 
 export const ENDOSPORE_MAX = 256;
 export const SPORE_FREE = 0;
@@ -54,7 +57,23 @@ export function initM25EnginesState(maxFactions = 16) {
     // R91 Rogue Schism telegraph & state
     schismTimer: new Uint16Array(maxFactions), // ticks toward 600 (60 s)
     schismRetagSlice: new Int8Array(maxFactions).fill(-1),
-    schismTargetFac: new Int8Array(maxFactions).fill(-1)
+    schismTargetFac: new Int8Array(maxFactions).fill(-1),
+    // S3 live wiring scratch (not saved; rebuilt every pass)
+    spWin: new Uint16Array(ENDOSPORE_MAX),
+    matCount: new Uint8Array(1024),
+    nodeEdges: new Uint8Array(256),
+    nodeDSum: new Float32Array(256),
+    plateTimer: new Uint16Array(256),
+    plateContested: new Uint8Array(256),
+    quorumHostile: new Uint16Array(256),
+    quorumFriendly: new Uint16Array(256),
+    phageDwell: new Uint8Array(16 * 8),
+    lastWindow: -1,
+    lastAnCount: 0,
+    lastSporeLaunchTick: -100000,
+    lastSporeWakeTick: -100000,
+    rockChannel: 0,
+    phageMillBudget: 0
   };
 }
 
@@ -428,4 +447,459 @@ export function stepRogueSchismCheck(engState, faction, lambda, fidelity, hasOwn
     imprintOnReconquest: 0,
     retagTicks: 8
   };
+}
+
+// =====================================================================================================
+// M2.5 Stage 3 live wiring (R50-R54): called from NMBEngine._tickM25 (GAME.m25x.engines) and from the
+// probe spawn / window-rollover / Core-overrun paths. Everything is flag-gated by the caller, uses the
+// seeded `myco`, `spore` and `plasmid` substreams and allocates nothing in the per-tick path.
+// Every number below that the spec does not give is marked PROVISIONAL S3 (they belong in GAME.m25Config).
+// =====================================================================================================
+const MB = Object.freeze({
+  midEraWindow: 4, midEraLevel: 5,             // spec: engines active from W4+ or Level >= 5
+  matMinD: 0.60, matVeinR: 0.05, matMaxEdges: 8, matMaxPerEdge: 6, matMaxProbes: 48, matFrac: 0.04,
+  offDirectiveMult: 0.5,                       // spec: x1.0 when the matching Directive is active, x0.5 otherwise
+  plateMinConduits: 3, plateMinD: 0.60, plateHoldTicks: 300, plateMaxPerFac: 6, plateHubR: 0.06, // hubR PROVISIONAL S3
+  plateFullIntegrity: 100, plateContestedDecay: 15,
+  quorumR: 0.08, quorumScanCap: 64,
+  plasMaxTtl: 90, plasBeneficial: 7, plasDeleterious: 4, plasCarrierFrac: 0.25, plasDelFrac: 0.10,
+  sporeCdTicks: 200, sporeRangeMin: 0.30, sporeRangeMax: 0.44, sporeSigma: 0.03, sporeMaxWindows: 3, // range min PROVISIONAL S3
+  sporeEnergy: 2, sporeWakeCdTicks: 25,
+  rockChannelTicks: 200,
+  phageDwellTicks: 40, phageScanEvery: 5, phageReach: 0.02, phageInfectCap: 6, phageMillP: 0.25, phageMillCap: 20
+});
+
+const _WRAP = (v, n) => ((v % n) + n) % n;
+
+function m25MidEra(engine) {
+  return (engine.windowNum | 0) >= MB.midEraWindow || (engine.hivemindLevel | 0) >= MB.midEraLevel;
+}
+
+// Count probes of one side within r of (x, y) using the live spatial grid; bounded scan. side: 0 friendly, 1 hostile soldiers.
+function gridCount(engine, x, y, r, hostile, cap) {
+  const gW = engine._gridW, gH = engine._gridH;
+  const head = engine._gridHead, next = engine._gridNext;
+  if (!head || !next) return 0;
+  const cgx = Math.max(0, Math.min(gW - 1, ((x + 1.0) * 0.5 * gW) | 0));
+  const cgy = Math.max(0, Math.min(gH - 1, ((y + 0.85) / 1.70 * gH) | 0));
+  const span = Math.max(1, Math.ceil(r * gW * 0.5));
+  const spanY = Math.max(1, Math.ceil(r / 1.70 * gH));
+  const r2 = r * r;
+  let n = 0, seen = 0;
+  for (let oy = -spanY; oy <= spanY && seen < cap; oy++) {
+    const ny = cgy + oy;
+    if (ny < 0 || ny >= gH) continue;
+    for (let ox = -span; ox <= span && seen < cap; ox++) {
+      let j = head[ny * gW + _WRAP(cgx + ox, gW)];
+      while (j !== -1 && seen < cap) {
+        seen++;
+        if (engine.alive[j]) {
+          const f = engine.faction[j];
+          const dx = engine.px[j] - x, dy = engine.py[j] - y;
+          if (dx * dx + dy * dy <= r2) {
+            if (hostile ? (f !== 0 && engine.cat[j] === 3) : f === 0) n++;
+          }
+        }
+        j = next[j];
+      }
+    }
+  }
+  return n;
+}
+
+// R50: write aeMat (mat probes per conduit edge) from live attached collectors, then leach round-robin.
+function stepMatsAndLeach(engine, eng, m) {
+  const sw = engine.m2 && engine.m2.swarm;
+  if (!sw || sw.aeCount === 0 || !m.traceMu) return;
+  const tick = m.tick;
+  if (tick % 10 === 0) {
+    const cnt = eng.matCount;
+    cnt.fill(0);
+    const alive = engine.alive, fac = engine.faction, cat = engine.cat, re = sw.routeEdge;
+    const N = alive.length;
+    for (let i = 0; i < N; i++) {
+      if (alive[i] && fac[i] === 0 && cat[i] === 0) {
+        const e = re[i];
+        if (e >= 0 && e < 1024 && cnt[e] < 255) cnt[e]++;
+      }
+    }
+    const aeMat = eng.aeMat;
+    aeMat.fill(0);
+    let budget = Math.min(MB.matMaxProbes, Math.floor(MB.matFrac * engine.playerProbeCount));
+    let edges = 0;
+    const nodes = engine.nodes;
+    const eCount = sw.aeCount < 1024 ? sw.aeCount : 1024;
+    for (let e = 0; e < eCount && budget > 0 && edges < MB.matMaxEdges; e++) {
+      if (cnt[e] === 0 || sw.aeState[e] === 2 || !(sw.aeD[e] > MB.matMinD)) continue;
+      const a = sw.aeA[e], b = sw.aeB[e];
+      if (sw.anFaction[a] !== 0 || sw.anFaction[b] !== 0) continue;
+      const mx = (sw.anX[a] + sw.anX[b]) * 0.5, my = (sw.anY[a] + sw.anY[b]) * 0.5;
+      let near = false;
+      for (let k = 0; k < nodes.length; k++) {
+        const nd = nodes[k];
+        if (nd.tier >= 2 && nd.tier <= 4) {
+          const dx = nd.x - mx, dy = nd.y - my;
+          if (dx * dx + dy * dy <= MB.matVeinR * MB.matVeinR) { near = true; break; }
+        }
+      }
+      if (!near) continue;
+      const take = Math.min(cnt[e], MB.matMaxPerEdge, budget);
+      aeMat[e] = take;
+      budget -= take;
+      edges++;
+    }
+  }
+  if (tick % 5 === 0) {
+    // 0.5 s round-robin over the (<= 8) mat edges x 3 tiers, one edge-tier pass per 0.5 s
+    const eCount = sw.aeCount < 1024 ? sw.aeCount : 1024;
+    let nMat = 0;
+    for (let k = 0; k < eCount; k++) if (eng.aeMat[k] > 0) nMat++;
+    if (nMat === 0) return;
+    const step = (tick / 5) | 0;
+    let pick = step % nMat;
+    const tIdx = ((step / nMat) | 0) % 3;
+    let e = -1;
+    for (let k = 0; k < eCount; k++) {
+      if (eng.aeMat[k] > 0 && pick-- === 0) { e = k; break; }
+    }
+    const matN = eng.aeMat[e];
+    if (matN > 0) {
+      const a = sw.anX[sw.aeA[e]], b = sw.anX[sw.aeB[e]];
+      const mx = (a + b) * 0.5, my = (sw.anY[sw.aeA[e]] + sw.anY[sw.aeB[e]]) * 0.5;
+      const bx = Math.max(0, Math.min(15, (((mx + 1.0) * 0.5 - Math.floor((mx + 1.0) * 0.5)) * 16) | 0));
+      const by = Math.max(0, Math.min(11, (((my + 0.85) / 1.70) * 12) | 0));
+      const mult = engine.windowDirective === 'collection' ? 1.0 : MB.offDirectiveMult;
+      const takeMu = stepMycelialLeachBlock(engine, 0, by * 16 + bx, tIdx, matN, sw.aeD[e], mult, 0.5);
+      if (takeMu > 0) {
+        const res = engine.resources;
+        if (tIdx === 0) res.rare += takeMu / 1000;
+        else if (tIdx === 1) res.exotic += takeMu / 1000;
+        else res.nevenite += takeMu / 1000;
+        eng.leachedMu = (eng.leachedMu || 0) + takeMu;
+      }
+    }
+  }
+}
+
+// R52: biofilm plates (anPlate writer) and Quorum Lockdown (anQuorum) on artery nodes.
+function stepBiofilm(engine, eng, m) {
+  const sw = engine.m2 && engine.m2.swarm;
+  const pr = m.presence;
+  if (!sw || !pr) return;
+  const tick = m.tick;
+  const nN = sw.anCount < 256 ? sw.anCount : 256;
+  if (sw.anCount < eng.lastAnCount) { // artery graph rebuilt: plate indices are stale
+    pr.anPlate.fill(0); pr.anQuorum.fill(0); pr.anQuorumRefract.fill(0);
+    eng.plateTimer.fill(0); eng.plateContested.fill(0);
+  }
+  eng.lastAnCount = sw.anCount;
+  if (tick % 10 === 0) {
+    const ne = eng.nodeEdges, ds = eng.nodeDSum;
+    ne.fill(0); ds.fill(0);
+    const eCount = sw.aeCount < 1024 ? sw.aeCount : 1024;
+    for (let e = 0; e < eCount; e++) {
+      if (sw.aeState[e] === 2) continue;
+      const a = sw.aeA[e], b = sw.aeB[e];
+      if (a < 256 && ne[a] < 255) { ne[a]++; ds[a] += Math.min(1, sw.aeD[e]); }
+      if (b < 256 && ne[b] < 255) { ne[b]++; ds[b] += Math.min(1, sw.aeD[e]); }
+    }
+    let plates = 0;
+    for (let u = 0; u < nN; u++) if (pr.anPlate[u] > 0 && sw.anFaction[u] === 0) plates++;
+    for (let u = 0; u < nN; u++) {
+      if (sw.anFaction[u] !== 0 || pr.anPlate[u] > 0) continue;
+      const ok = ne[u] >= MB.plateMinConduits && ds[u] / ne[u] > MB.plateMinD
+        && engine._isInsideFriendlyCoverage(0, sw.anX[u], sw.anY[u]);
+      if (!ok) { eng.plateTimer[u] = 0; continue; }
+      eng.plateTimer[u] = Math.min(65535, eng.plateTimer[u] + 10);
+      if (eng.plateTimer[u] >= MB.plateHoldTicks && plates < MB.plateMaxPerFac) {
+        let hub = false;
+        for (let v = 0; v < nN; v++) {
+          if (v !== u && pr.anPlate[v] > 0 && sw.anFaction[v] === 0) {
+            const dx = sw.anX[v] - sw.anX[u], dy = sw.anY[v] - sw.anY[u];
+            if (dx * dx + dy * dy < MB.plateHubR * MB.plateHubR) { hub = true; break; }
+          }
+        }
+        if (!hub) { pr.anPlate[u] = MB.plateFullIntegrity; plates++; }
+      }
+    }
+  }
+  // Quorum Lockdown on plated hubs: re-count hostiles once a second, advance timers every tick
+  const scan = tick % 10 === 0;
+  for (let u = 0; u < nN; u++) {
+    if (pr.anPlate[u] === 0 || sw.anFaction[u] !== 0) continue;
+    if (scan) {
+      eng.quorumHostile[u] = gridCount(engine, sw.anX[u], sw.anY[u], MB.quorumR, true, MB.quorumScanCap);
+      eng.quorumFriendly[u] = gridCount(engine, sw.anX[u], sw.anY[u], MB.quorumR, false, MB.quorumScanCap);
+    }
+    stepQuorumLockdownNode(pr, u, eng.quorumHostile[u], eng.quorumFriendly[u]);
+    if (pr.anQuorum[u] > 0) eng.plateContested[u] = 1;
+  }
+}
+
+// R51: launch ballistic endospores from the Core / Forward Relays, wake dormant ones in Solar Storms,
+// claim orbital rocks after the Spire-burst channel.
+function stepExpansion(engine, eng, m) {
+  const tick = m.tick;
+  const bvs = engine.bivouacs;
+  const expOn = engine.windowDirective === 'expansion';
+  const cdMul = expOn ? 1 : 2; // spec x0.5 rate when the Expansion Directive is not active
+  const rngS = engine.rng.spore;
+  if (bvs && bvs.length > 0 && tick - eng.lastSporeLaunchTick >= MB.sporeCdTicks * cdMul) {
+    const costC = (GAME.repCostByTier && GAME.repCostByTier[0] && GAME.repCostByTier[0].common) || 5.2;
+    if (engine.resources.common >= costC && engine.energy >= MB.sporeEnergy + 1) {
+      const b = bvs[(rngS() * bvs.length) | 0];
+      const ang = rngS() * Math.PI * 2;
+      const rad = MB.sporeRangeMin + rngS() * (MB.sporeRangeMax - MB.sporeRangeMin);
+      // blind fog scatter sigma ~ 0.03 (sum of 3 uniforms ~ normal), seeded `spore` stream
+      const gx = (rngS() + rngS() + rngS() - 1.5) * 2 * MB.sporeSigma;
+      const gy = (rngS() + rngS() + rngS() - 1.5) * 2 * MB.sporeSigma;
+      const tx = b.x + Math.cos(ang) * rad + gx, ty = b.y + Math.sin(ang) * rad * 0.8 + gy;
+      let coreDist = 9;
+      let inRelay = false;
+      const rivals = engine.rivals;
+      for (let r = 0; r < rivals.length; r++) {
+        const rv = rivals[r];
+        if (!rv || !rv.alive) continue;
+        const d = Math.hypot(tx - rv.x, ty - rv.y);
+        if (d < coreDist) coreDist = d;
+        if (!inRelay && engine._isInsideFriendlyCoverage(rv.id, tx, ty)) inRelay = true;
+      }
+      const caste = rngS() < 0.5 ? 1 : 4; // Explorer or Architect payload
+      const slot = launchEndospore(eng, 0, caste, b.x, b.y, tx, ty, coreDist, inRelay, 12);
+      eng.lastSporeLaunchTick = tick; // cooldown spent even on a refusal (no retry spam)
+      if (slot >= 0) {
+        engine.resources.common -= costC;
+        engine.energy -= MB.sporeEnergy;
+        eng.spWin[slot] = engine.windowNum & 0xFFFF;
+        eng.sporesLaunched = (eng.sporesLaunched || 0) + 1;
+      }
+    }
+  }
+  stepEndospores(eng);
+  // Wake: Solar Storm wakes dormant spores, staggered one per 2.5 s, becoming one real probe
+  if (engine.weather && engine.weather.solarStormTimer > 0 && tick - eng.lastSporeWakeTick >= MB.sporeWakeCdTicks) {
+    for (let i = 0; i < ENDOSPORE_MAX; i++) {
+      if (eng.spState[i] === SPORE_DORMANT && eng.spOwner[i] === 0) {
+        const idx = engine.spawnProbe(eng.spX[i], eng.spY[i], eng.spCaste[i], 1, 0);
+        eng.spState[i] = SPORE_FREE;
+        eng.lastSporeWakeTick = tick;
+        if (idx >= 0) eng.sporesWoken = (eng.sporesWoken || 0) + 1;
+        break;
+      }
+    }
+  }
+  // R51 rock claim: a Spire burst (any live player spore) + 20 s channel reserves the next free rock
+  if (engine.lowOrbitUnlocked) {
+    let burst = false;
+    for (let i = 0; i < ENDOSPORE_MAX; i++) {
+      if (eng.spState[i] !== SPORE_FREE && eng.spOwner[i] === 0) { burst = true; break; }
+    }
+    if (burst) {
+      if (++eng.rockChannel >= MB.rockChannelTicks * cdMul) {
+        eng.rockChannel = 0;
+        const maxR = engine.nearOrbitUnlocked ? 8 : 5;
+        for (let r = 0; r < maxR; r++) {
+          const free = eng.rockOwner[r] === -1 || (engine.windowNum | 0) >= eng.rockClaimExpires[r];
+          const mass = m.rockMassMu[r * 3] + m.rockMassMu[r * 3 + 1] + m.rockMassMu[r * 3 + 2];
+          if (free && mass > 0 && claimOrbitalRock(eng, 0, r, engine.windowNum)) {
+            eng.rocksClaimed = (eng.rocksClaimed || 0) + 1;
+            break;
+          }
+        }
+      }
+    } else {
+      eng.rockChannel = 0;
+    }
+  }
+}
+
+// R53: plasmid lifecycle (TTL decay, Mill phage resolution), Phage Sabotage Spores from the Player.
+function stepImprovisation(engine, eng, m) {
+  const pr = m.presence;
+  const coop = m.coop;
+  if (!pr) return;
+  const tick = m.tick;
+  if (tick % 5 === 0) { // 0.5 s plasmid ticks
+    const N = Math.min(pr.plas.length, engine.alive.length);
+    for (let i = 0; i < N; i++) {
+      const b = pr.plas[i];
+      if (b === 0) continue;
+      if (!engine.alive[i]) { pr.plas[i] = 0; pr.plasTTL[i] = 0; continue; }
+      if (pr.plasTTL[i] > 1) { pr.plasTTL[i]--; continue; }
+      pr.plasTTL[i] = 0;
+      pr.plas[i] = 0;
+      const id = b & 15;
+      const f = engine.faction[i];
+      if (id >= 12) {
+        // Mill mode (ids 14-15; PROVISIONAL S3): p = 0.25 Probe Mill check on TTL expiry, <= 20 lost/spore
+        if (id >= 14 && f > 0 && f < 255 && eng.phageMillBudget > 0 && engine.rivals[f - 1] && engine.rivals[f - 1].probes >= 40
+            && engine.rng.plasmid() < MB.phageMillP) {
+          eng.phageMillBudget--;
+          engine.killProbe(i);
+          eng.phageMillKills = (eng.phageMillKills || 0) + 1;
+        }
+      } else if (f === 0) {
+        const ff = pr.plasCarrierCount, df = pr.plasDelCount;
+        if (id >= 8) { if (df[0] > 0) df[0]--; } else if (ff[0] > 0) ff[0]--;
+      }
+    }
+  }
+  // Phage injection: the player's carrier dwells 4 s at a rival relay
+  const unlocked = m.mods.unlocksPhage || (engine.playerSpecies && engine.playerSpecies.id === 'myxococcus');
+  if (unlocked && coop && tick % MB.phageScanEvery === 0 && m25MidEra(engine)) {
+    const rivals = engine.rivals;
+    for (let r = 0; r < rivals.length && r < 15; r++) { // faction ids 1..15 only: coop arrays are 16 wide
+      const rv = rivals[r];
+      if (!rv || !rv.alive || !rv.relays) continue;
+      for (let k = 0; k < rv.relays.length && k < 8; k++) {
+        const rl = rv.relays[k];
+        const slot = r * 8 + k;
+        if (gridCount(engine, rl.x, rl.y, MB.phageReach, false, 24) === 0) { eng.phageDwell[slot] = 0; continue; }
+        eng.phageDwell[slot] = Math.min(255, eng.phageDwell[slot] + MB.phageScanEvery);
+        if (eng.phageDwell[slot] < MB.phageDwellTicks) continue;
+        eng.phageDwell[slot] = 0;
+        const res = attemptPhageInjection(coop, 0, rv.id, tick, rv.probes | 0, engine.phase !== 'accumulation', false);
+        if (!res.ok) continue;
+        eng.phageInjections = (eng.phageInjections || 0) + 1;
+        eng.phageMillBudget = MB.phageMillCap;
+        infectVictimProbes(engine, pr, rv.id, rl.x, rl.y, Math.min(MB.phageInfectCap, res.maxInfected));
+      }
+    }
+  }
+}
+
+function infectVictimProbes(engine, pr, fac, x, y, cap) {
+  const gW = engine._gridW, gH = engine._gridH;
+  const cgx = Math.max(0, Math.min(gW - 1, ((x + 1.0) * 0.5 * gW) | 0));
+  const cgy = Math.max(0, Math.min(gH - 1, ((y + 0.85) / 1.70 * gH) | 0));
+  let n = 0, seen = 0;
+  const ttl = Math.max(1, Math.round(MB.plasMaxTtl * 0.7 * engine.m25.mods.phageTtlMult));
+  for (let oy = -1; oy <= 1 && n < cap && seen < 64; oy++) {
+    const ny = cgy + oy;
+    if (ny < 0 || ny >= gH) continue;
+    for (let ox = -1; ox <= 1 && n < cap && seen < 64; ox++) {
+      let j = engine._gridHead[ny * gW + _WRAP(cgx + ox, gW)];
+      while (j !== -1 && n < cap && seen < 64) {
+        seen++;
+        if (engine.alive[j] && engine.faction[j] === fac && j < pr.plas.length && pr.plas[j] === 0) {
+          pr.plas[j] = packPlasmid(12 + ((engine.rng.plasmid() * 4) | 0), 1, 0);
+          pr.plasTTL[j] = ttl;
+          n++;
+        }
+        j = engine._gridNext[j];
+      }
+    }
+  }
+  return n;
+}
+
+// Hook for NMBEngine.spawnProbe (flag-on only): clears a reused slot and grants plasmids on Insight / Revelation
+// (beneficial) and Aberration (deleterious) births, within the faction caps (25% / 10%).
+export function m25OnProbeSpawn(engine, slot, faction, outcome) {
+  const m = engine.m25;
+  const pr = m && m.presence;
+  if (!pr || slot >= pr.plas.length) return;
+  pr.plas[slot] = 0;
+  pr.plasTTL[slot] = 0;
+  if (faction !== 0 || outcome === 0 || outcome === 3) return;
+  const n = Math.max(1, engine.playerProbeCount);
+  const del = outcome === 4;
+  if (del) {
+    if (pr.plasDelCount[0] + 1 > MB.plasDelFrac * n) return;
+  } else if (pr.plasCarrierCount[0] + 1 > MB.plasCarrierFrac * n) return;
+  const r = engine.rng.plasmid();
+  const id = del ? 8 + ((r * MB.plasDeleterious) | 0) : 1 + ((r * MB.plasBeneficial) | 0);
+  pr.plas[slot] = packPlasmid(id, 0, 0);
+  pr.plasTTL[slot] = Math.max(1, Math.round(MB.plasMaxTtl * m.mods.plasmidTtlMult));
+  if (del) pr.plasDelCount[0]++; else pr.plasCarrierCount[0]++;
+}
+
+// Hook for the existing Trophallaxis contact event in swarm.js (flag-on only): 0 new neighbour scans.
+export function m25OnTrophallaxis(engine, srcIdx, dstIdx) {
+  const m = engine.m25;
+  const pr = m && m.presence;
+  if (!pr || srcIdx >= pr.plas.length || dstIdx >= pr.plas.length) return false;
+  if (pr.plas[srcIdx] === 0) return false;
+  const isMyx = Boolean(engine.playerSpecies && engine.playerSpecies.id === 'myxococcus');
+  const xp0 = pr.plasWindowXp[0];
+  const ok = tryTransferPlasmid(pr, srcIdx, dstIdx, 0, engine.chainPrev ? engine.chainPrev[srcIdx] >= 0 : false,
+    engine.chainPrev ? engine.chainPrev[dstIdx] >= 0 : false, isMyx, engine.rng.plasmid(),
+    engine.windowDirective === 'improvisation');
+  if (ok) {
+    const dxp = pr.plasWindowXp[0] - xp0; // 0.2 Applied XP per transfer (<= 15 per window)
+    if (dxp > 0) engine.appliedXp += dxp * engine.mods.xpGainMult;
+    m.engines.plasmidTransfers = (m.engines.plasmidTransfers || 0) + 1;
+  }
+  return ok;
+}
+
+// Called once per window rollover (_enterIntrospection): plate decay, spore TTL, CD resets.
+export function m25MicrobialWindowEnd(engine) {
+  const m = engine.m25;
+  const eng = m && m.engines;
+  const pr = m && m.presence;
+  if (!eng) return;
+  const win = engine.windowNum | 0;
+  if (pr) {
+    for (let u = 0; u < 256; u++) {
+      if (eng.plateContested[u]) {
+        pr.anPlate[u] = Math.max(0, pr.anPlate[u] - MB.plateContestedDecay);
+        eng.plateContested[u] = 0;
+        if (pr.anPlate[u] === 0) eng.plateTimer[u] = 0;
+      }
+    }
+  }
+  for (let i = 0; i < ENDOSPORE_MAX; i++) {
+    if (eng.spState[i] === SPORE_DORMANT && win - eng.spWin[i] >= MB.sporeMaxWindows) eng.spState[i] = SPORE_FREE; // burned
+  }
+  if (m.coop) m.coop.phageWindowCount.fill(0);
+}
+
+// Single entry from NMBEngine._tickM25.
+export function stepM25Microbial(engine) {
+  const m = engine.m25;
+  const eng = m && m.engines;
+  if (!eng) return;
+  if (eng.lastWindow !== engine.windowNum) {
+    if (eng.lastWindow >= 0) resetMycelialLeachWindow(eng);
+    eng.lastWindow = engine.windowNum;
+  }
+  if (!m25MidEra(engine)) return;
+  stepMatsAndLeach(engine, eng, m);
+  if (m.presence) stepBiofilm(engine, eng, m);
+  stepExpansion(engine, eng, m);
+  stepImprovisation(engine, eng, m);
+}
+
+// R54: Mycelia Core overrun -> acentric migration instead of a Core reset. Returns true when it migrated.
+export function m25TryMyceliaMigration(engine) {
+  const m = engine.m25;
+  const eng = m && m.engines;
+  if (!eng || !engine.playerSpecies || engine.playerSpecies.id !== 'mycelia') return false;
+  const bvs = engine.bivouacs;
+  if (!bvs || bvs.length < 2) return false;
+  const sw = engine.m2 && engine.m2.swarm;
+  const cand = [];
+  for (let b = 1; b < bvs.length; b++) {
+    let hasConduit = false;
+    if (sw) {
+      for (let u = 0; u < sw.anCount && !hasConduit; u++) {
+        const dx = sw.anX[u] - bvs[b].x, dy = sw.anY[u] - bvs[b].y;
+        if (dx * dx + dy * dy < 0.0025 && sw.anAdjHead[u] !== -1) hasConduit = true;
+      }
+    }
+    cand.push({ id: b, massShare: 1 / bvs.length, contested: false, hasConduit }); // PROVISIONAL S3: equal stored-mass share
+  }
+  const res = attemptMyceliaMigration(eng, 0, cand, 0, false, m.mods.myceliaFrag);
+  if (!res.migrated) return false;
+  const core = bvs[0], nb = bvs[res.newCoreId];
+  bvs[0] = nb; bvs[res.newCoreId] = core;
+  nb.kind = 'core'; core.kind = 'relay';
+  engine.coreHp = 100 * res.nextHpMult;
+  if (m.presence) {
+    m.presence.archiveInterest[0] *= 0.5;
+    clearPlasmidsOnRecession(m.presence);
+  }
+  engine.logEvent('MYCELIA CORE MIGRATED · NEW CORE AT RELAY ' + res.newCoreId);
+  return true;
 }
