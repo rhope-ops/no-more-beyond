@@ -188,7 +188,7 @@ export function bootNMB() {
     createFresh: () => new NMBEngine(dynSeed, bootCfg())
   });
   let engine = loadRes.engine || new NMBEngine(dynSeed, bootCfg());
-  // M2.5 is off in the live game (GAME.m25Live, the Maintainer 2026-12-12). A save with M2.5 on is copied to a backup key
+  // While GAME.m25Live is false, a save with M2.5 on is copied to a backup key
   // and a new M2.5-off world starts. If the copy fails, the save loads unchanged (no data loss).
   let m25Archived = false;
   if (loadRes.status === 'loaded' && loadRes.raw && !GAME.m25Live && engine.m25 && engine.m25.enabled) {

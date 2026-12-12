@@ -46,10 +46,10 @@ function toAccumulation(e) {
   return e;
 }
 
-test('live config: M2.5 is off in the live game (GAME.m25Live, 2026-12-12); an explicit config.m25 still wins', () => {
-  assert.equal(GAME.m25Live, false);
-  assert.equal(liveWorldConfig(GAME.presets.standard).m25, false);
-  const cfg = liveWorldConfig({ ...GAME.presets.standard, m25: true });
+test('live config: M2.5 is on in the live game (GAME.m25Live, the Maintainer 2026-12-12); an explicit config.m25 still wins', () => {
+  assert.equal(GAME.m25Live, true);
+  assert.equal(liveWorldConfig({ ...GAME.presets.standard, m25: false }).m25, false);
+  const cfg = liveWorldConfig(GAME.presets.standard);
   assert.equal(cfg.m25, true);
   const e = toAccumulation(new NMBEngine(20261212, cfg));
   assert.equal(e.m25.enabled, true, 'engine.m25.enabled');
@@ -61,7 +61,7 @@ test('live config: M2.5 is off in the live game (GAME.m25Live, 2026-12-12); an e
 });
 
 test('live config at boot: the R62-HW tier cap and reduced motion apply to the first world', () => {
-  const off = liveWorldConfig(GAME.presets.standard, { hwProfile: { tier: 'Low' }, storage: memStorage() });
+  const off = liveWorldConfig({ ...GAME.presets.standard, m25: false }, { hwProfile: { tier: 'Low' }, storage: memStorage() });
   assert.equal(off.m25, false);
   const auto = liveWorldConfig({ ...GAME.presets.standard, m25: true }, { hwProfile: { tier: 'Low' }, storage: memStorage() });
   assert.equal(auto.m25, true);
