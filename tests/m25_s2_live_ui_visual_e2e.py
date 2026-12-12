@@ -2,8 +2,8 @@
 """M2.5 S2 "Player core" live-UI test: a player reaches each S2 feature from the radial menu.
 
 Usage:
-  python3 tests/m25_s2_live_ui.py            # headless Chromium on v2.html, prints S2 LIVE UI PASS / FAIL
-  python3 tests/m25_s2_live_ui.py --headed   # watch it
+  python3 tests/m25_s2_live_ui_visual_e2e.py            # headless Chromium on v2.html, prints S2 LIVE UI PASS / FAIL
+  python3 tests/m25_s2_live_ui_visual_e2e.py --headed   # watch it
 
 It opens v2.html from a local server, skips the intro with the keyboard, picks the first Directive with the
 mouse, then opens the radial menu with Q at the Core and the Overrides sub-menu with the mouse. It clicks

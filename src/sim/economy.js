@@ -463,18 +463,19 @@ export const economyMethods = {
       // Safety Valve 4 (R17): 1d Near-Orbit >= 1 Nevenite/window floor
       if (this.nearOrbitUnlocked && (this.m2.nearOrbitNeveniteThisWindow || 0) < 1.0) {
         let floorGrant = 1.0 - (this.m2.nearOrbitNeveniteThisWindow || 0);
-        if (this.m25 && this.m25.enabled && this.m25.rockMassMu) {
-          // R44: the floor moves Nevenite out of the finite orbital rocks (milli-units); it never mints
-          const rm = this.m25.rockMassMu;
-          let wantMu = Math.round(floorGrant * 1000);
-          let gotMu = 0;
-          for (let r = 0; r < 8 && wantMu > 0; r++) {
-            const take = Math.min(wantMu, rm[r * 3 + 2]);
-            rm[r * 3 + 2] -= take;
-            wantMu -= take;
-            gotMu += take;
+        if (this.m25 && this.m25.enabled) {
+          // R44: the floor moves Nevenite out of the finite Nevenite (tier 4) orbital rocks; it never mints.
+          // The rockMassMu ledger covers rocks 0..7 only, and the Nevenite rock is outside it, so debit the rock itself.
+          const orbs = this.orbitalNodes || [];
+          let want = floorGrant;
+          for (let r = 0; r < orbs.length && want > 0; r++) {
+            const on = orbs[r];
+            if (!on || on.tier !== 4 || !(on.amount > 0)) continue;
+            const take = Math.min(want, on.amount);
+            on.amount -= take;
+            want -= take;
           }
-          floorGrant = gotMu / 1000;
+          floorGrant -= want;
         }
         this.resources.nevenite = (this.resources.nevenite || 0) + floorGrant;
         this.discoveredResources.nevenite = true;

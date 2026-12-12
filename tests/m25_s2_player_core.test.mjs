@@ -284,18 +284,27 @@ test('S2-09 R55 Living Chain grows from swarm probes through the loop; Whip-Slin
 });
 
 // ---------- R44 finite-mass guards ----------
-test('S2-10 R44 Nevenite floor debits the orbital rocks by exactly what it grants (flag-on)', () => {
+test('S2-10 R44 Nevenite floor debits the Nevenite orbital rock by exactly what it grants (flag-on)', () => {
   const e = makeWorld(2024);
   e.nearOrbitUnlocked = true;
+  const nv = e.orbitalNodes.filter((n) => n.tier === 4);
+  assert.ok(nv.length >= 1, 'world has a Nevenite rock');
+  const rockSum = () => nv.reduce((a, n) => a + n.amount, 0);
+  // full floor: 1.0 Nevenite moves from the rock to the stock
   e.m2.nearOrbitNeveniteThisWindow = 0;
-  const rm = e.m25.rockMassMu;
-  for (let r = 0; r < 8; r++) rm[r * 3 + 2] = 0;
-  rm[2] = 400; rm[5] = 250; // 0.65 Nevenite available in the rocks
-  const before = e.resources.nevenite;
+  let r0 = rockSum(), s0 = e.resources.nevenite;
   e._enterIntrospection();
-  const granted = e.resources.nevenite - before;
-  assert.ok(Math.abs(granted - 0.65) < 1e-9, 'granted only the rock mass: ' + granted);
-  assert.equal(rm[2] + rm[5], 0, 'rock Nevenite debited');
+  assert.ok(Math.abs((e.resources.nevenite - s0) - 1.0) < 1e-9, 'floor grants 1.0');
+  assert.ok(Math.abs((r0 - rockSum()) - 1.0) < 1e-9, 'rock loses exactly 1.0');
+  // nearly empty rock: the floor grants only what is left, never mints
+  for (const n of nv) n.amount = 0;
+  nv[0].amount = 0.4;
+  e.phase = 'accumulation';
+  e.m2.nearOrbitNeveniteThisWindow = 0;
+  s0 = e.resources.nevenite;
+  e._enterIntrospection();
+  assert.ok(Math.abs((e.resources.nevenite - s0) - 0.4) < 1e-9, 'granted only the rock mass');
+  assert.equal(rockSum(), 0, 'rock emptied');
   // flag-off keeps the R17 1.0 floor
   const f = new NMBEngine(2024, { m25: false });
   f.step(0.05); f.phase = 'accumulation';
