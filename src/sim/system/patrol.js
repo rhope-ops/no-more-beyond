@@ -2,9 +2,12 @@
 // Zero circular imports: depends ONLY on catalog.js.
 
 import { GAME } from '../../catalog.js';
+import { computeHohmannWindow, computeHyperbolicPos } from './orbits.js';
+import { allocateTransitSlot, writeTransitSlot, clearTransitSlot } from './state.js';
 
 const VALID_PATROL_RULES = new Set(['engage', 'escort', 'retreat']);
 const _wpScratch = { x: 0, y: 0, valid: false };
+const _visScratch = { x: 0, y: 0, vx: 0, vy: 0 };
 
 function resolveWaypointPos(sp, wp, out) {
   out.valid = false;
@@ -380,7 +383,8 @@ export const spacePatrolMethods = {
     const pat = sp.patrols;
     const cfg = GAME.space.massDriver;
     const overloadActive = (pat.activeOverrides.mass_driver_overload || 0) > 0;
-    const rateMult = (overloadActive ? cfg.overloadThroughputMult : 1.0) * (sp.mods?.spaceMassDriverMult || 1.0);
+    const shkadovMult = (sp.megastructure && sp.megastructure.type === 'shkadov_foundry' && sp.megastructure.active) ? 1.5 : 1.0;
+    const rateMult = (overloadActive ? cfg.overloadThroughputMult : 1.0) * (sp.mods?.spaceMassDriverMult || 1.0) * shkadovMult;
     const drivers = pat.massDrivers;
     const bodies = sp.bodies;
 
@@ -701,6 +705,397 @@ export const spacePatrolMethods = {
     }
   },
 
+  /**
+   * R76: Shepherd an asteroid along a deterministic Hohmann arc ('crater' | 'dyson_orbit' | 'impactor').
+   * Deducts exact finite mass from asteroidBody.remainingMass (zero minted mass).
+   */
+  shepherdAsteroid({ asteroidBodyId, targetBodyId = 0, mode = 'dyson_orbit', payloadMass = null } = {}) {
+    const sp = this.space;
+    if (!sp || !sp.unlocked || !sp.shepherding) return { ok: false, reason: 'space_locked' };
+    const sh = sp.shepherding;
+    if (sh.activeTransfers.length >= 16) return { ok: false, reason: 'transit_pool_full' };
+
+    const srcIdx = findBodyIndex(sp.bodies, asteroidBodyId | 0);
+    if (srcIdx < 0) return { ok: false, reason: 'invalid_source' };
+    const srcBody = sp.bodies[srcIdx];
+    const dstIdx = mode === 'dyson_orbit' ? -1 : findBodyIndex(sp.bodies, targetBodyId | 0);
+    if (mode !== 'dyson_orbit' && dstIdx < 0) return { ok: false, reason: 'invalid_target' };
+
+    if (payloadMass !== null && (!Number.isFinite(payloadMass) || payloadMass <= 0)) {
+      return { ok: false, reason: 'invalid_mass' };
+    }
+    const isFocused = (srcBody.id | 0) === (sp.focusedPlanetId | 0);
+    const avail = isFocused ? Math.max(0, this.remainingPlanetMass) : Math.max(0, srcBody.remainingMass || 0);
+    const reqMass = payloadMass !== null ? Math.max(1, Math.round(payloadMass)) : Math.min(2500, Math.round(avail * 0.25));
+    const mass = Math.min(Math.floor(avail), reqMass);
+    if (mass <= 0) return { ok: false, reason: 'insufficient_mass' };
+
+    // Deduct exact mass from source body
+    const nextMass = Math.max(0, avail - mass);
+    srcBody.remainingMass = nextMass;
+    if (isFocused) this.remainingPlanetMass = nextMass;
+    if (sp.planets && sp.planets[srcBody.id]) sp.planets[srcBody.id].remainingMass = nextMass;
+
+    const dstBody = dstIdx >= 0 ? sp.bodies[dstIdx] : null;
+    const win = dstBody ? computeHohmannWindow(srcBody, dstBody, this.totalTime || 0) : { dvMult: 1.0, open: true };
+    const sx = sp.bodyX[srcIdx];
+    const sy = sp.bodyY[srcIdx];
+    const tx = dstIdx >= 0 ? sp.bodyX[dstIdx] : 0;
+    const ty = dstIdx >= 0 ? sp.bodyY[dstIdx] : 0;
+    const dist = Math.max(0.05, Math.hypot(tx - sx, ty - sy));
+    const speed = 0.08 / Math.max(1.0, win.dvMult * 0.5);
+    const durationSec = Math.max(2.0, dist / speed);
+    const tickNow = sp.relays ? sp.relays.tick : (sp.tickSeq | 0);
+    const tickRateHz = GAME.space.tickRateHz || 10;
+    const arrivalTick = tickNow + Math.max(1, Math.round(durationSec * tickRateHz));
+
+    const safeMode = (mode === 'crater' || mode === 'impactor' || mode === 'dyson_orbit') ? mode : 'dyson_orbit';
+    const slot = allocateTransitSlot(sp.transitPool);
+    const kindCode = safeMode === 'impactor' ? 3 : 2;
+    if (slot >= 0) {
+      writeTransitSlot(sp.transitPool, slot, kindCode, srcBody.id, dstBody ? dstBody.id : -1, tickNow, arrivalTick, mass, sx, 0);
+    }
+
+    const tr = {
+      id: sh.nextTransferId++,
+      srcBodyId: srcBody.id,
+      targetBodyId: dstBody ? dstBody.id : -1,
+      mode: safeMode,
+      kind: safeMode === 'impactor' ? 'impactor' : 'transfer',
+      mass,
+      x: sx,
+      y: sy,
+      tx,
+      ty,
+      elapsedSec: 0,
+      durationSec,
+      etaSec: durationSec,
+      splitDepth: 0,
+      transitSlot: slot,
+      interceptedBy: null,
+      active: true
+    };
+    sh.activeTransfers.push(tr);
+    return { ok: true, transferId: tr.id, transfer: tr, hohmann: win };
+  },
+
+  /**
+   * R76 / E74 / P8: Mid-flight Lagrange Focal Beam intercepts an active Kinetic Impactor,
+   * splitting exact integer mass M into 2 or 3 deflected fragments (max splitDepth === 1).
+   */
+  deflectKineticImpactor(transferId, beamPower = 30, beamSourcePos = null) {
+    const sp = this.space;
+    if (!sp || !sp.unlocked || !sp.shepherding) return { ok: false, reason: 'space_locked' };
+    const list = sp.shepherding.activeTransfers;
+    let tr = null;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id === transferId && list[i].active) {
+        tr = list[i];
+        break;
+      }
+    }
+    if (!tr) return { ok: false, reason: 'not_found' };
+    if (tr.mode !== 'impactor') return { ok: false, reason: 'not_impactor' };
+    // P8: Max split depth 1 prevents 3^n exploit
+    if ((tr.splitDepth | 0) >= 1) return { ok: false, reason: 'max_split_depth' };
+
+    const fragCount = beamPower >= 50 ? 3 : 2;
+    const totalMass = Math.round(tr.mass);
+    const baseFrag = Math.floor(totalMass / fragCount);
+    const remFrag = totalMass - baseFrag * fragCount;
+
+    tr.active = false;
+    if (tr.transitSlot >= 0) {
+      clearTransitSlot(sp.transitPool, tr.transitSlot);
+      tr.transitSlot = -1;
+    }
+
+    const tickNow = sp.relays ? sp.relays.tick : (sp.tickSeq | 0);
+    const tickRateHz = GAME.space.tickRateHz || 10;
+    const created = [];
+    for (let k = 0; k < fragCount; k++) {
+      const fMass = baseFrag + (k === 0 ? remFrag : 0);
+      if (fMass <= 0) continue;
+      const deflectAng = (k - (fragCount - 1) * 0.5) * 0.65;
+      const cosA = Math.cos(deflectAng);
+      const sinA = Math.sin(deflectAng);
+      const dx = tr.tx - tr.x;
+      const dy = tr.ty - tr.y;
+      const ftx = tr.x + (dx * cosA - dy * sinA) * 1.25;
+      const fty = tr.y + (dx * sinA + dy * cosA) * 1.25;
+      const dur = Math.max(1.5, tr.etaSec * 0.8);
+      const slot = allocateTransitSlot(sp.transitPool);
+      if (slot >= 0) {
+        writeTransitSlot(sp.transitPool, slot, 4, tr.srcBodyId, -1, tickNow, tickNow + Math.round(dur * tickRateHz), fMass, tr.x, 1);
+      }
+      const frag = {
+        id: sp.shepherding.nextTransferId++,
+        srcBodyId: tr.srcBodyId,
+        targetBodyId: -1,
+        mode: 'fragment',
+        kind: 'fragment',
+        mass: fMass,
+        x: tr.x,
+        y: tr.y,
+        tx: ftx,
+        ty: fty,
+        elapsedSec: 0,
+        durationSec: dur,
+        etaSec: dur,
+        splitDepth: 1,
+        transitSlot: slot,
+        interceptedBy: beamSourcePos ? { x: beamSourcePos.x, y: beamSourcePos.y } : { x: 0, y: 0 },
+        active: true
+      };
+      list.push(frag);
+      created.push(frag);
+    }
+    return { ok: true, fragments: created, totalMass };
+  },
+
+  _tickAsteroidShepherding(dt) {
+    const sp = this.space;
+    if (!sp || !sp.shepherding) return;
+    const list = sp.shepherding.activeTransfers;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const tr = list[i];
+      if (!tr.active) {
+        if (tr.transitSlot >= 0) {
+          clearTransitSlot(sp.transitPool, tr.transitSlot);
+          tr.transitSlot = -1;
+        }
+        list[i] = list[list.length - 1];
+        list.pop();
+        continue;
+      }
+      tr.elapsedSec += dt;
+      tr.etaSec = Math.max(0, tr.durationSec - tr.elapsedSec);
+      const frac = Math.min(1, tr.elapsedSec / Math.max(0.01, tr.durationSec));
+      tr.x = tr.x + (tr.tx - tr.x) * Math.min(1, dt / Math.max(0.05, tr.etaSec + dt));
+      tr.y = tr.y + (tr.ty - tr.y) * Math.min(1, dt / Math.max(0.05, tr.etaSec + dt));
+      if (tr.transitSlot >= 0) {
+        sp.transitPool[tr.transitSlot * 8 + 6] = tr.x;
+      }
+
+      if (frac >= 1.0) {
+        tr.active = false;
+        if (tr.transitSlot >= 0) {
+          clearTransitSlot(sp.transitPool, tr.transitSlot);
+          tr.transitSlot = -1;
+        }
+        if (tr.mode === 'crater') {
+          const dst = this.getSpaceBody(tr.targetBodyId);
+          if (dst) {
+            dst.remainingMass += tr.mass;
+            dst.massBudget = (dst.massBudget || 0) + tr.mass;
+            if ((dst.id | 0) === (sp.focusedPlanetId | 0)) {
+              this.remainingPlanetMass = dst.remainingMass;
+              this.initialPlanetMass = (this.initialPlanetMass || 0) + tr.mass;
+            }
+            if (sp.planets && sp.planets[dst.id]) {
+              sp.planets[dst.id].remainingMass = dst.remainingMass;
+              sp.planets[dst.id].initialMass = (sp.planets[dst.id].initialMass || 0) + tr.mass;
+            }
+          } else {
+            sp.ledger.kineticRodBurnedMass += tr.mass;
+            sp.ledger.kineticRodBurned = sp.ledger.kineticRodBurnedMass;
+          }
+        } else if (tr.mode === 'dyson_orbit') {
+          sp.ledger.dysonInvestedMass += tr.mass;
+        } else if (tr.mode === 'impactor') {
+          const dst = this.getSpaceBody(tr.targetBodyId);
+          if (dst && sp.planets && sp.planets[dst.id]) {
+            const pRec = sp.planets[dst.id];
+            const dmgProbes = Math.min(pRec.rivalTotalProbes || 0, Math.max(1, Math.round(tr.mass * 0.02)));
+            pRec.rivalTotalProbes = Math.max(0, (pRec.rivalTotalProbes || 0) - dmgProbes);
+          }
+          sp.ledger.kineticRodBurnedMass += tr.mass;
+          sp.ledger.kineticRodBurned = sp.ledger.kineticRodBurnedMass;
+        } else {
+          // Deflected fragment: harmless dispersal, zero phantom cratering, exact mass conservation
+          sp.ledger.kineticRodBurnedMass += tr.mass;
+          sp.ledger.kineticRodBurned = sp.ledger.kineticRodBurnedMass;
+        }
+        list[i] = list[list.length - 1];
+        list.pop();
+      }
+    }
+  },
+
+  /**
+   * R78: Harvest mutated Schema from Feral Berserker Reef (provokes outer-belt quarantine).
+   */
+  harvestFeralReef() {
+    const sp = this.space;
+    if (!sp || !sp.feralReef || !sp.feralReef.active) return { ok: false, reason: 'reef_inactive' };
+    sp.feralReef.provoked = true;
+    sp.feralReef.schemasHarvested++;
+    this.logEvent('FERAL REEF PROVOKED — MUTATED SCHEMA HARVESTED');
+    return {
+      ok: true,
+      fidelity: sp.feralReef.fidelity,
+      provoked: true,
+      schemasHarvested: sp.feralReef.schemasHarvested
+    };
+  },
+
+  shatterFeralReef(damage = 100) {
+    const sp = this.space;
+    if (!sp || !sp.feralReef || !sp.feralReef.active) return { ok: false, reason: 'reef_inactive' };
+    sp.feralReef.reefStrength = Math.max(0, sp.feralReef.reefStrength - Math.max(0, damage));
+    if (sp.feralReef.reefStrength <= 0) {
+      sp.feralReef.active = false;
+      this.logEvent('FERAL BERSERKER REEF SHATTERED');
+    }
+    return { ok: true, active: sp.feralReef.active, reefStrength: sp.feralReef.reefStrength };
+  },
+
+  /**
+   * R78 / E77: Spawn deterministic 10-minute (600 s) hyperbolic Rogue Interstellar Visitor.
+   */
+  spawnRogueVisitor() {
+    const sp = this.space;
+    if (!sp || !sp.rogueVisitor) return { ok: false, reason: 'space_locked' };
+    const rv = sp.rogueVisitor;
+    rv.state = 'transiting';
+    rv.active = true;
+    rv.spawnTimeSec = this.totalTime || 0;
+    rv.durationSec = 600;
+    rv.elapsedSec = 0;
+    computeHyperbolicPos(rv, 0, _visScratch);
+    rv.x = _visScratch.x;
+    rv.y = _visScratch.y;
+    rv.vx = _visScratch.vx;
+    rv.vy = _visScratch.vy;
+    this.logEvent('ROGUE INTERSTELLAR VISITOR DETECTED — 600S HYPERBOLIC WINDOW');
+    return { ok: true, visitor: rv };
+  },
+
+  whipSlingToVisitor(probeCount = 10, hitchhike = false) {
+    const sp = this.space;
+    if (!sp || !sp.rogueVisitor || sp.rogueVisitor.state !== 'transiting') {
+      return { ok: false, reason: 'visitor_not_transiting' };
+    }
+    const rv = sp.rogueVisitor;
+    const count = Math.max(1, probeCount | 0);
+    rv.isotopesHarvested += count * 5;
+    this.resources.exotic = (this.resources.exotic || 0) + count * 2;
+    if (hitchhike || count >= 50) {
+      rv.state = 'hitchhiked';
+      rv.active = false;
+      rv.hitchhikeVictory = true;
+      if (sp.dyson) {
+        sp.dyson.seedLaunchUnlocked = true;
+        sp.dyson.seedLaunchReason = sp.dyson.seedLaunchReason || 'visitor_hitchhike';
+      }
+      this.logEvent('INTERSTELLAR HITCHHIKE VICTORY — SEED LAUNCH UNLOCKED');
+    }
+    return { ok: true, state: rv.state, isotopesHarvested: rv.isotopesHarvested, hitchhikeVictory: rv.hitchhikeVictory };
+  },
+
+  _tickCosmicHazards(dt) {
+    const sp = this.space;
+    if (!sp) return;
+    // R78 / E76: Feral Reef outer-belt quarantine (r >= 0.75 * R_sys unless provoked)
+    const fr = sp.feralReef;
+    if (fr && fr.active) {
+      const rCur = Math.hypot(fr.x, fr.y);
+      if (!fr.provoked && rCur < fr.radiusMin) {
+        const scale = fr.radiusMin / Math.max(0.01, rCur);
+        fr.x *= scale;
+        fr.y *= scale;
+      }
+      // Convert tiny finite mass from outer belt bodies (r >= 0.75) strictly conserving mass ledger
+      if (this.m25?.enabled || fr.provoked) {
+        const focusedId = sp.focusedPlanetId | 0;
+        const bodies = sp.bodies || [];
+        for (let i = 1; i < bodies.length; i++) {
+          const b = bodies[i];
+          if (b.id !== focusedId && b.orbitR >= fr.radiusMin && b.remainingMass > 10 && b.owner !== 0) {
+            const take = Math.min(b.remainingMass, 0.5 * dt);
+            b.remainingMass -= take;
+            if (sp.planets && sp.planets[b.id]) sp.planets[b.id].remainingMass = b.remainingMass;
+            fr.convertedMass += take;
+            if (sp.ledger) sp.ledger.feralReefMass = (sp.ledger.feralReefMass || 0) + take;
+            break;
+          }
+        }
+      }
+    }
+
+    // R78 / E77: Rogue Interstellar Visitor deterministic 600s hyperbolic transit
+    const rv = sp.rogueVisitor;
+    if (rv && rv.state === 'transiting') {
+      rv.elapsedSec += dt;
+      if (rv.elapsedSec >= rv.durationSec) {
+        rv.elapsedSec = rv.durationSec;
+        rv.state = 'escaped';
+        rv.active = false;
+        this.logEvent('ROGUE VISITOR ESCAPED SYSTEM — NORMAL VICTORY PATHS UNAFFECTED');
+      } else {
+        computeHyperbolicPos(rv, rv.elapsedSec, _visScratch);
+        rv.x = _visScratch.x;
+        rv.y = _visScratch.y;
+        rv.vx = _visScratch.vx;
+        rv.vy = _visScratch.vy;
+      }
+    }
+  },
+
+  /**
+   * R79: Persistent Space Rival Archetypes (1 Hz AI accumulator, < 0.02 ms/step, 0 cheats).
+   */
+  _tickSpaceRivalArchetypes(dt) {
+    const sp = this.space;
+    if (!sp || !sp.spaceRivals || !sp.bodies) return;
+    const sr = sp.spaceRivals;
+    sr.aiAccumSec += dt;
+    if (sr.aiAccumSec < 1.0) return;
+    sr.aiAccumSec -= 1.0;
+
+    const bodies = sp.bodies;
+    for (let i = 1; i < bodies.length; i++) {
+      const b = bodies[i];
+      if (b.owner <= 0) continue;
+      let doc = sr.doctrines[b.owner];
+      if (!doc) {
+        const aid = b.archetypeId || '';
+        let archetype = 'locust_nomad';
+        if (aid === 'melipona' || aid === 'mycelia' || (b.owner % 3 === 1)) {
+          archetype = 'silent_gardener';
+        } else if (aid === 'polyergus' || (b.owner % 3 === 0)) {
+          archetype = 'solar_occlusion_corsair';
+        }
+        doc = { archetype, sanctuaryCount: 0, raidCooldown: 0 };
+        sr.doctrines[b.owner] = doc;
+      }
+      b.spaceArchetype = doc.archetype;
+
+      if (doc.archetype === 'silent_gardener') {
+        b.standingOrder = 'defend';
+      } else if (doc.archetype === 'locust_nomad') {
+        if (b.kind !== 'rival' && b.remainingMass < b.massBudget * 0.05) {
+          b.owner = -1; // Abandon depleted rock
+        }
+      } else if (doc.archetype === 'solar_occlusion_corsair') {
+        if (doc.raidCooldown > 0) doc.raidCooldown -= 1.0;
+        // E45 / E78: Launch occlusion raid during 30s Dyson closure hold to sever ring arc
+        if (
+          doc.raidCooldown <= 0 &&
+          sp.ring &&
+          sp.ring.arcFrac >= 1.0 &&
+          sp.ring.closedHoldSec > 0 &&
+          !sp.ring.closureBonusActive &&
+          typeof this.severDysonRingArc === 'function'
+        ) {
+          this.severDysonRingArc(0.05);
+          doc.raidCooldown = 30;
+          this.logEvent('SOLAR-OCCLUSION CORSAIR RAID SEVERED DYSON CLOSURE HOLD');
+        }
+      }
+    }
+  },
+
   _tickSpacePatrols(dt) {
     const sp = this.space;
     if (!sp || !sp.unlocked || !sp.patrols) return;
@@ -709,5 +1104,8 @@ export const spacePatrolMethods = {
     this._tickOreStreams(dt);
     this._tickCorsairs(dt);
     this._tickPatrolRoutes(dt);
+    this._tickAsteroidShepherding(dt);
+    this._tickCosmicHazards(dt);
+    this._tickSpaceRivalArchetypes(dt);
   }
 };

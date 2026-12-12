@@ -9,6 +9,7 @@
 const AUDIO_PREFS_KEY = 'nmb-audio-prefs-v1';
 const AUDIO_EPS = 0.0001;
 const AUDIO_MAX_SFX_VOICES = 14;
+const GAME_ACOUSTIC_RAMP_SEC = 0.03; // R73: 30 ms gain ramps for M2.5 acoustic cues and tab-blur fade
 const AUDIO_NORMAL_VOICE_CAP = 11;
 const AUDIO_LOW_VOICE_CAP = 8;
 const AUDIO_MAX_MUSIC_VOICES = 20;
@@ -390,6 +391,9 @@ export class NMBAudio {
     this._activeVoices = [];
     this._activeMusicVoices = [];
     this._eventGainScale = 1.0;
+    // R73 Spatial Acoustic Ecology (M2.5): reverb wet multiplier and on/off flag (1.0 / false = legacy sound)
+    this._acousticWetMult = 1.0;
+    this._acousticsActive = false;
 
     this._loadPrefs();
   }
@@ -1144,6 +1148,7 @@ export class NMBAudio {
 
   setMuted(flag) {
     this._muted = _audBool(flag, this._muted);
+    if (this._muted) this._stopAcousticTension();
     this._applyVolumes(0.045);
     this._savePrefs();
     return this._muted;
@@ -1186,7 +1191,8 @@ export class NMBAudio {
     this._suspended = _audBool(hidden, this._suspended);
     if (this.unlocked && this.ctx && this.ctx.state !== 'closed') {
       if (this._suspended) {
-        this._applyVolumes(0.025);
+        this._stopAcousticTension();
+        this._applyVolumes(this._acousticsActive ? GAME_ACOUSTIC_RAMP_SEC : 0.025);
         _audSafeMethodCall(this.ctx, 'suspend');
       } else {
         _audSafeMethodCall(this.ctx, 'resume');
@@ -1194,6 +1200,57 @@ export class NMBAudio {
       }
     }
     return this._suspended;
+  }
+
+  // R73 (M2.5): apply one frame of spatial acoustic parameters from src/ux/acoustics.js.
+  // Every cue goes through _tryAllocVoices (low priority, <= 2 per category), so the 14-voice cap holds.
+  updateSpatialAcoustics(params) {
+    if (!params || typeof params !== 'object') {
+      this._acousticsActive = false;
+      this._acousticWetMult = 1.0;
+      return 0;
+    }
+    this._acousticsActive = true;
+    this._acousticWetMult = _audClamp(params.wetMult, 0.1, 1, 1);
+    if (params.stopTension) this._stopAcousticTension();
+    if (!this._canPlaySfx() || !Array.isArray(params.cues)) return 0;
+    let played = 0;
+    for (let i = 0; i < params.cues.length; i++) {
+      const c = params.cues[i];
+      if (!c || typeof c.kind !== 'string') continue;
+      const cat = `m25_${c.kind}`;
+      const chord = Array.isArray(c.chord) ? c.chord.slice(0, 2) : [c.freq];
+      const granted = this._tryAllocVoices(cat, 0.08, c.kind === 'release' ? 1 : 0, chord.length, 2);
+      for (let k = 0; k < granted; k++) {
+        const ok = this._spawnSfxTone({
+          cat,
+          priority: c.kind === 'release' ? 1 : 0,
+          type: c.kind === 'tension' ? 'triangle' : 'sine',
+          freq: _audClamp(chord[k], 20, 18000, 440),
+          endFreq: c.endFreq !== undefined ? _audClamp(c.endFreq, 20, 18000, 180) : undefined,
+          freqDur: c.endFreq !== undefined ? _audClamp(c.dur, 0.05, 2, 0.5) * 0.9 : undefined,
+          gain: _audClamp(c.gain, 0.0002, 0.2, 0.02),
+          attack: GAME_ACOUSTIC_RAMP_SEC,
+          dur: _audClamp(c.dur, 0.05, 2, 0.2),
+          pan: _audClamp(c.pan, -1, 1, 0),
+          wet: c.kind === 'quarry' ? 0.35 : 0.2
+        });
+        if (ok) played++;
+      }
+    }
+    return played;
+  }
+
+  _stopAcousticTension() {
+    const now = this.ctx ? Math.max(0, _audFinite(this.ctx.currentTime, 0)) : 0;
+    for (let i = this._activeVoices.length - 1; i >= 0; i--) {
+      const v = this._activeVoices[i];
+      if (!v || v.cat !== 'm25_tension') continue;
+      if (v.stop) {
+        try { v.stop(now + GAME_ACOUSTIC_RAMP_SEC); } catch (_) {}
+      }
+      this._activeVoices.splice(i, 1);
+    }
   }
 
   dispose() {
@@ -2290,7 +2347,8 @@ export class NMBAudio {
     // 3. Phase-reactive spatial reverb wet level
     if (this.reverbWet) {
       const wetScale = this.reverbMode === 'bypass' ? 0.15 : 1.0;
-      _audSetTarget(this.reverbWet.gain, cfg.reverbWet * wetScale, now, 0.50);
+      const acWet = this._acousticsActive ? _audClamp(this._acousticWetMult, 0.1, 1, 1) : 1;
+      _audSetTarget(this.reverbWet.gain, cfg.reverbWet * wetScale * acWet, now, 0.50);
     }
 
     // 4. Continuous Solar Storm Swell bed + rising-edge onset swell

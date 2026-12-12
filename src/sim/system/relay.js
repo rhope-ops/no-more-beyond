@@ -3,13 +3,34 @@
 
 import { GAME } from '../../catalog.js';
 import { isSolarOccluded } from './orbits.js';
+import { allocateTransitSlot, writeTransitSlot, clearTransitSlot } from './state.js';
 
 const MAX_RELAY_NODES = 64;
 const _dDist = new Float64Array(MAX_RELAY_NODES);
 const _dPrev = new Int16Array(MAX_RELAY_NODES);
 const _dHops = new Uint8Array(MAX_RELAY_NODES);
 const _dVisited = new Uint8Array(MAX_RELAY_NODES);
+const _dJamLag = new Float64Array(MAX_RELAY_NODES);
 const _dueCmdsBuf = [];
+
+function distToSegmentSq(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq < 1e-12) {
+    const ex = px - x1;
+    const ey = py - y1;
+    return ex * ex + ey * ey;
+  }
+  let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+  if (t < 0) t = 0;
+  else if (t > 1) t = 1;
+  const cx = x1 + t * dx;
+  const cy = y1 + t * dy;
+  const ex = px - cx;
+  const ey = py - cy;
+  return ex * ex + ey * ey;
+}
 
 /**
  * Exact 2D segment-to-circle Star disc occlusion test at origin (0, 0).
@@ -121,6 +142,10 @@ export const spaceRelayMethods = {
     if (stormActive || starLiftActive) {
       mult *= cfg.stormLagMult;
     }
+    // R75 / P8: 2x owner scramble duration penalty during CME
+    if ((this.space?.starLift?.ownerScrambleTimer || 0) > 0) {
+      mult *= 1.35;
+    }
     return mult < 0.25 ? 0.25 : (mult > 3.0 ? 3.0 : mult);
   },
 
@@ -139,6 +164,11 @@ export const spaceRelayMethods = {
     const cfg = GAME.space.relay;
     const starR = sp.star ? sp.star.occludeRadius : cfg.starOcclusionRadius;
     const bodies = sp.bodies || [];
+    const jammers = sp.jammers && Array.isArray(sp.jammers.nodes) ? sp.jammers.nodes : null;
+    const mega = sp.megastructure;
+    const matrioshkaActive = Boolean(mega && mega.type === 'matrioshka_shells' && mega.active);
+    const linkedRelays = matrioshkaActive && Array.isArray(mega.linkedRelayIds) ? mega.linkedRelayIds : null;
+    const avatarBodyId = sp.avatar ? (sp.avatar.bodyId | 0) : 0;
 
     // Sync live orbital positions for body/home nodes
     for (let i = 0; i < n; i++) {
@@ -153,14 +183,29 @@ export const spaceRelayMethods = {
       _dPrev[i] = -1;
       _dHops[i] = 0;
       _dVisited[i] = 0;
+      _dJamLag[i] = 0;
     }
 
     const lagMult = this._getEffectiveLagMult();
     const cEff = Math.max(1e-4, cfg.lightSpeedUnitsPerSec / lagMult);
     const hopLatency = cfg.hopLatencySec;
 
+    // Anchor Dijkstra at Home World (0) and also grant 0-lag to Avatar consciousness seat (R57)
     if (nodes[0].alive) {
       _dDist[0] = 0;
+    }
+    if (avatarBodyId > 0) {
+      const avIdx = findNodeIdxById(nodes, avatarBodyId);
+      if (avIdx >= 0 && nodes[avIdx].alive) {
+        _dDist[avIdx] = 0;
+      }
+    }
+    if (linkedRelays && linkedRelays.length > 0) {
+      for (let i = 0; i < n; i++) {
+        if (nodes[i].alive && linkedRelays.includes(nodes[i].id)) {
+          _dDist[i] = 0;
+        }
+      }
     }
 
     for (let iter = 0; iter < n; iter++) {
@@ -177,8 +222,10 @@ export const spaceRelayMethods = {
 
       const nu = nodes[u];
       if (!nu.alive) continue;
-      // Only Home World (0), player Lagrange Relays, or player-owned bodies can forward signals
-      if (u !== 0 && nu.faction !== 0) continue;
+      // Only Home World (0), Avatar seat, player Lagrange Relays, or player-owned bodies can forward signals
+      if (u !== 0 && nu.bodyId !== avatarBodyId && nu.faction !== 0) continue;
+
+      const uPharos = nu.bodyId >= 0 && sp.planets && sp.planets[nu.bodyId]?.orbitalAspect === 2;
 
       for (let v = 0; v < n; v++) {
         if (_dVisited[v] !== 0 || v === u) continue;
@@ -194,12 +241,34 @@ export const spaceRelayMethods = {
         if (dist > maxR) continue;
         if (isSegmentOccludedByStar(nu.x, nu.y, nv.x, nv.y, starR)) continue;
 
-        const edgeSec = (dist / cEff) + (u === 0 ? 0 : hopLatency);
+        // R77: Additive jamLag from any alive hostile Lagrange Jammer intersecting edge (nu, nv)
+        let jamLag = 0;
+        if (jammers && jammers.length > 0 && nv.bodyId !== avatarBodyId) {
+          for (let j = 0; j < jammers.length; j++) {
+            const jm = jammers[j];
+            if (!jm || !jm.alive || jm.faction === 0) continue;
+            const r = jm.radius > 0 ? jm.radius : 0.22;
+            if (distToSegmentSq(jm.x, jm.y, nu.x, nu.y, nv.x, nv.y) <= r * r) {
+              jamLag += Math.max(0, Number.isFinite(jm.jamLagSec) ? jm.jamLagSec : 25);
+            }
+          }
+        }
+
+        // R74: Matrioshka Nested Shells collapses lag -> 0 on linked relays
+        let edgeSec = (dist / cEff) + (u === 0 ? 0 : hopLatency) + jamLag;
+        if (linkedRelays && (linkedRelays.includes(nu.id) || linkedRelays.includes(nv.id))) {
+          edgeSec = 0;
+          jamLag = 0;
+        } else if (uPharos || (nv.bodyId >= 0 && sp.planets && sp.planets[nv.bodyId]?.orbitalAspect === 2)) {
+          edgeSec *= 0.5;
+        }
+
         const alt = best + edgeSec;
         if (alt < _dDist[v]) {
           _dDist[v] = alt;
           _dPrev[v] = u;
           _dHops[v] = _dHops[u] + 1;
+          _dJamLag[v] = _dJamLag[u] + jamLag;
         }
       }
     }
@@ -210,26 +279,38 @@ export const spaceRelayMethods = {
       nd.routePrev = _dPrev[i];
       nd.routeHops = _dHops[i];
       nd.reachable = Number.isFinite(_dDist[i]);
+      nd.jamLag = Number.isFinite(_dJamLag[i]) ? _dJamLag[i] : 0;
 
       if (nd.bodyId >= 0 && nd.bodyId < bodies.length) {
         const b = bodies[nd.bodyId];
         if (!b) continue;
-        if (b.id === 0) {
+        const pRec = sp.planets ? sp.planets[b.id] : null;
+        if (b.id === 0 || b.id === avatarBodyId) {
           b.occluded = false;
+          b.jammed = false;
+          b.jamLag = 0;
           b.commStatus = 'LINKED';
           b.telemetryLagSec = 0;
           b.telemetryLabel = 'as of T−0 s';
+          if (pRec) pRec.lagSeconds = 0;
         } else if (!nd.reachable) {
           b.occluded = true;
+          b.jammed = false;
+          b.jamLag = 0;
           b.commStatus = 'SOLAR OCCLUSION — STANDING ORDERS';
           b.telemetryLagSec = Infinity;
           b.telemetryLabel = 'SOLAR OCCLUSION — STANDING ORDERS';
+          if (pRec) pRec.lagSeconds = 9999;
         } else {
-          const clampedLag = Math.max(cfg.minTransitSec, Math.min(cfg.maxTransitSec, nd.routeDistSec));
+          const isZeroLinked = nd.routeDistSec <= 1e-6;
+          const clampedLag = isZeroLinked ? 0 : Math.max(cfg.minTransitSec + nd.jamLag, Math.min(cfg.maxTransitSec + nd.jamLag, nd.routeDistSec));
           b.occluded = false;
-          b.commStatus = 'LINKED';
+          b.jamLag = Math.round(nd.jamLag * 10) / 10;
+          b.jammed = b.jamLag > 0;
+          b.commStatus = b.jammed ? 'JAMMED — LAG SHROUD' : 'LINKED';
           b.telemetryLagSec = Math.round(clampedLag * 10) / 10;
           b.telemetryLabel = `as of T−${Math.round(clampedLag)} s`;
+          if (pRec) pRec.lagSeconds = b.telemetryLagSec;
         }
       }
     }
@@ -254,13 +335,25 @@ export const spaceRelayMethods = {
       if (hist.length > 0 && hist[hist.length - 1].tick === tick) continue;
       if (hist.length >= cap) hist.shift();
       const rec = sp.planets ? sp.planets[b.id] : null;
-      hist.push({
+      const pkt = {
         tick,
         remainingMass: b.remainingMass,
         owner: b.owner,
         playerProbes: rec ? rec.playerProbes : 0,
         commStatus: b.commStatus
-      });
+      };
+      // R77: Buffer packets for jammed bodies so they flush in chronological order on jammer kill (E75)
+      if (b.jammed && sp.jammers && sp.jammers.delayedBuffers) {
+        let buf = sp.jammers.delayedBuffers[b.id];
+        if (!buf) {
+          buf = [];
+          sp.jammers.delayedBuffers[b.id] = buf;
+        }
+        if (buf.length >= 32) buf.shift();
+        buf.push(pkt);
+      } else {
+        hist.push(pkt);
+      }
     }
   },
 
@@ -297,7 +390,7 @@ export const spaceRelayMethods = {
     return {
       bodyId,
       occluded: false,
-      commStatus: 'LINKED',
+      commStatus: body.commStatus || 'LINKED',
       lagSec,
       label: `as of T−${Math.round(lagSec)} s`,
       snapshot: snap
@@ -326,17 +419,26 @@ export const spaceRelayMethods = {
       };
     }
 
-    // Reconstruct path [0, ..., targetNodeId]
+    // Reconstruct path from any valid zero-lag Dijkstra root (Home World, Avatar seat, or Matrioshka-linked relay)
+    const avatarBodyId = sp.avatar ? (sp.avatar.bodyId | 0) : (sp.avatarBody ?? 0);
     const rev = [];
     let cur = tIdx;
+    let rootIdx = tIdx;
     let guard = 0;
     while (cur >= 0 && guard <= MAX_RELAY_NODES) {
       rev.push(rel.nodes[cur].id);
-      if (cur === 0) break;
+      rootIdx = cur;
+      if (cur === 0 || rel.nodes[cur].routePrev < 0) break;
       cur = rel.nodes[cur].routePrev;
       guard++;
     }
-    if (rev[rev.length - 1] !== rel.nodes[0].id) {
+    const rootNode = rel.nodes[rootIdx];
+    const validRoot = Boolean(rootNode && rootNode.alive) && (
+      rootIdx === 0 ||
+      (avatarBodyId > 0 && rootNode.bodyId === avatarBodyId) ||
+      (rootNode.routeDistSec <= 1e-6 && rootNode.routePrev === -1)
+    );
+    if (!validRoot) {
       return {
         reachable: false,
         occluded: true,
@@ -349,10 +451,12 @@ export const spaceRelayMethods = {
     rev.reverse();
 
     const rawSec = rel.nodes[tIdx].routeDistSec;
-    const lagSec = targetNodeId === 0
+    const jamLag = Number.isFinite(rel.nodes[tIdx].jamLag) ? Math.max(0, rel.nodes[tIdx].jamLag) : 0;
+    const isZeroLag = targetNodeId === 0 || rawSec <= 1e-6;
+    const lagSec = isZeroLag
       ? 0
-      : Math.max(cfg.minTransitSec, Math.min(cfg.maxTransitSec, rawSec));
-    const delayTicks = targetNodeId === 0 ? 1 : Math.max(1, Math.round(lagSec * tickRateHz));
+      : Math.max(cfg.minTransitSec + jamLag, Math.min(cfg.maxTransitSec + jamLag, rawSec));
+    const delayTicks = isZeroLag ? 1 : Math.max(1, Math.round(lagSec * tickRateHz));
     const arrivalTick = rel.tick + delayTicks;
 
     return {
@@ -566,6 +670,182 @@ export const spaceRelayMethods = {
     return true;
   },
 
+  /**
+   * R77: Deploy a Relativistic Lagrange Jammer injecting additive jamLag into Dijkstra routes.
+   */
+  deployLagrangeJammer({ x = 0, y = 0, radius = 0.22, jamLagSec = 25, faction = 1, targetBodyId = -1 } = {}) {
+    const sp = this.space;
+    if (!sp || !sp.jammers) return { ok: false, reason: 'space_locked' };
+    const jm = {
+      id: sp.jammers.nextJammerId++,
+      x: Math.max(-2.5, Math.min(2.5, Number.isFinite(x) ? x : 0)),
+      y: Math.max(-2.5, Math.min(2.5, Number.isFinite(y) ? y : 0)),
+      radius: Math.max(0.04, Math.min(1.0, Number.isFinite(radius) ? radius : 0.22)),
+      jamLagSec: Math.max(0, Math.min(300, Number.isFinite(jamLagSec) ? jamLagSec : 25)),
+      faction: faction | 0,
+      hp: 100,
+      maxHp: 100,
+      alive: true,
+      targetBodyId: targetBodyId | 0
+    };
+    sp.jammers.nodes.push(jm);
+    if (sp.relays) {
+      sp.relays.graphDirty = true;
+      this.recomputeRelayGraph();
+    }
+    return { ok: true, jammerId: jm.id, jammer: jm };
+  },
+
+  /**
+   * R77 / E75: Destroy a Lagrange Jammer and flush delayed packets in strict chronological tick order.
+   */
+  destroyLagrangeJammer(jammerId) {
+    const sp = this.space;
+    if (!sp || !sp.jammers) return { ok: false, reason: 'space_locked' };
+    const nodes = sp.jammers.nodes;
+    let found = null;
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i].id === jammerId && nodes[i].alive) {
+        found = nodes[i];
+        break;
+      }
+    }
+    if (!found) return { ok: false, reason: 'not_found' };
+    found.alive = false;
+    found.hp = 0;
+    if (sp.relays) {
+      sp.relays.graphDirty = true;
+      this.recomputeRelayGraph();
+    }
+    // Flush delayedBuffers chronologically into telemetryHistory for now-unjammed bodies
+    let flushedCount = 0;
+    const bufs = sp.jammers.delayedBuffers;
+    const rel = sp.relays;
+    if (bufs && rel && rel.telemetryHistory) {
+      const cap = GAME.space?.relay?.telemetryBufferSize ?? 16;
+      const keys = Object.keys(bufs);
+      for (let i = 0; i < keys.length; i++) {
+        const bid = keys[i];
+        const body = this.getSpaceBody(Number(bid));
+        if (body && body.jammed) continue;
+        const arr = bufs[bid];
+        if (!Array.isArray(arr) || arr.length === 0) continue;
+        arr.sort((a, b) => a.tick - b.tick);
+        let hist = rel.telemetryHistory[bid];
+        if (!hist) {
+          hist = [];
+          rel.telemetryHistory[bid] = hist;
+        }
+        for (let k = 0; k < arr.length; k++) {
+          if (hist.length >= cap) hist.shift();
+          hist.push(arr[k]);
+          flushedCount++;
+        }
+        arr.length = 0;
+      }
+    }
+    return { ok: true, jammerId, flushedCount };
+  },
+
+  /**
+   * R57 / E43: Initiate Space Avatar consciousness transfer at light speed.
+   * Keeps avatar.bodyId on origin until arrivalTick, then recomputes lagSeconds in O(N).
+   */
+  avatarTransfer(targetBodyId) {
+    const sp = this.space;
+    if (!sp || !sp.unlocked || !sp.avatar || !sp.relays) return { ok: false, reason: 'space_locked' };
+    const tid = targetBodyId | 0;
+    const dstBody = this.getSpaceBody(tid);
+    if (!dstBody) return { ok: false, reason: 'invalid_body' };
+    const av = sp.avatar;
+    if (av.bodyId === tid && av.phase === 0) return { ok: true, alreadyThere: true, bodyId: tid };
+
+    const srcIdx = sp.bodies.findIndex(b => b.id === av.bodyId);
+    const dstIdx = sp.bodies.findIndex(b => b.id === tid);
+    const sx = srcIdx >= 0 ? sp.bodyX[srcIdx] : 0;
+    const sy = srcIdx >= 0 ? sp.bodyY[srcIdx] : 0;
+    const dx = dstIdx >= 0 ? sp.bodyX[dstIdx] : 0;
+    const dy = dstIdx >= 0 ? sp.bodyY[dstIdx] : 0;
+    const dist = Math.hypot(dx - sx, dy - sy);
+    const cfg = GAME.space.relay;
+    const cEff = Math.max(1e-4, cfg.lightSpeedUnitsPerSec / this._getEffectiveLagMult());
+    const transitSec = Math.max(cfg.minTransitSec, dist / cEff);
+    const tickRateHz = GAME.space.tickRateHz || 10;
+    const delayTicks = Math.max(1, Math.round(transitSec * tickRateHz));
+
+    av.phase = 1;
+    av.originBodyId = av.bodyId;
+    av.destBodyId = tid;
+    av.departTick = sp.relays.tick;
+    av.arrivalTick = sp.relays.tick + delayTicks;
+
+    // Mirror into TransitPool[16x8] (kind = 1 = avatar_transfer)
+    const slot = allocateTransitSlot(sp.transitPool);
+    if (slot >= 0) {
+      writeTransitSlot(sp.transitPool, slot, 1, av.originBodyId, tid, av.departTick, av.arrivalTick, 0, sx, 0);
+      av._transitSlot = slot;
+    }
+
+    if (sp.planets && sp.planets[av.bodyId]) {
+      sp.planets[av.bodyId].avatarPhase = 1;
+    }
+    return {
+      ok: true,
+      originBodyId: av.originBodyId,
+      destBodyId: tid,
+      departTick: av.departTick,
+      arrivalTick: av.arrivalTick,
+      transitSec
+    };
+  },
+
+  /**
+   * R57 / E44 / E49: Fire a light-lagged Lagrange Focal Beam from srcBodyId to dstBodyId.
+   * In-flight beam continues landing until destroyT + d/c even if source is lost mid-flight.
+   */
+  fireLagrangeFocalBeam(srcBodyId, dstBodyId, power = 40, focus = 1.0) {
+    const sp = this.space;
+    if (!sp || !sp.unlocked || !sp.focalBeam || !sp.relays) return { ok: false, reason: 'space_locked' };
+    const srcIdx = sp.bodies.findIndex(b => b.id === (srcBodyId | 0));
+    const dstIdx = sp.bodies.findIndex(b => b.id === (dstBodyId | 0));
+    if (srcIdx < 0 || dstIdx < 0) return { ok: false, reason: 'invalid_body' };
+
+    const sx = sp.bodyX[srcIdx];
+    const sy = sp.bodyY[srcIdx];
+    const dx = sp.bodyX[dstIdx];
+    const dy = sp.bodyY[dstIdx];
+    const dist = Math.hypot(dx - sx, dy - sy);
+    const cfg = GAME.space.relay;
+    const cEff = Math.max(1e-4, cfg.lightSpeedUnitsPerSec / this._getEffectiveLagMult());
+    const lagSec = Math.max(cfg.minTransitSec, dist / cEff);
+    const tickRateHz = GAME.space.tickRateHz || 10;
+    const lagTicks = Math.max(1, Math.round(lagSec * tickRateHz));
+
+    const fb = sp.focalBeam;
+    fb.active = true;
+    fb.srcBodyId = srcBodyId | 0;
+    fb.dstBodyId = dstBodyId | 0;
+    fb.srcX = sx;
+    fb.srcY = sy;
+    fb.dstX = dx;
+    fb.dstY = dy;
+    fb.power = Math.max(0, Number.isFinite(power) ? power : 40);
+    fb.focus = Math.max(0.1, Math.min(2.0, Number.isFinite(focus) ? focus : 1.0));
+    fb.emitTick = sp.relays.tick;
+    fb.arrivalTick = sp.relays.tick + lagTicks;
+    fb.destroyTick = -1;
+    fb.occluded = isSegmentOccludedByStar(sx, sy, dx, dy, sp.star ? sp.star.occludeRadius : cfg.starOcclusionRadius);
+
+    const dstRec = sp.planets ? sp.planets[fb.dstBodyId] : null;
+    if (dstRec) {
+      dstRec.beamSrc = fb.srcBodyId;
+      dstRec.beamPower = fb.power;
+      dstRec.beamEmitT = this.totalTime || 0;
+      dstRec.beamFocus = fb.focus;
+    }
+    return { ok: true, arrivalTick: fb.arrivalTick, lagSec, occluded: fb.occluded };
+  },
+
   _resolveSpaceTarget(cmd) {
     const sp = this.space;
     const rel = sp.relays;
@@ -641,6 +921,46 @@ export const spaceRelayMethods = {
     while (rel.tickAccum >= tickStep) {
       rel.tickAccum -= tickStep;
       rel.tick++;
+
+      // R57 / E43: Complete Space Avatar transfer on exact arrivalTick
+      if (sp.avatar && sp.avatar.phase === 1 && rel.tick >= sp.avatar.arrivalTick) {
+        const av = sp.avatar;
+        av.bodyId = av.destBodyId;
+        av.phase = 0;
+        if (av._transitSlot !== undefined && av._transitSlot >= 0) {
+          clearTransitSlot(sp.transitPool, av._transitSlot);
+          av._transitSlot = -1;
+        }
+        // Recompute lagSeconds for all planets in one O(N) pass
+        const avIdx = sp.bodies ? sp.bodies.findIndex(b => b.id === av.bodyId) : -1;
+        const ax = avIdx >= 0 ? sp.bodyX[avIdx] : 0;
+        const ay = avIdx >= 0 ? sp.bodyY[avIdx] : 0;
+        const cEff = Math.max(1e-4, cfg.lightSpeedUnitsPerSec / this._getEffectiveLagMult());
+        if (sp.bodies && sp.planets) {
+          for (let i = 0; i < sp.bodies.length; i++) {
+            const b = sp.bodies[i];
+            const rec = sp.planets[b.id];
+            if (!rec) continue;
+            rec.avatarBody = av.bodyId;
+            rec.avatarPhase = 0;
+            rec.lagSeconds = b.id === av.bodyId ? 0 : Math.min(9999, Math.hypot(sp.bodyX[i] - ax, sp.bodyY[i] - ay) / cEff);
+          }
+        }
+        rel.graphDirty = true;
+      }
+
+      // R57 / E44: Update active Focal Beam coordinates & expiry on destroyTick + d/c
+      if (sp.focalBeam && sp.focalBeam.active) {
+        const fb = sp.focalBeam;
+        if (fb.destroyTick >= 0 && rel.tick >= fb.destroyTick + Math.max(1, fb.arrivalTick - fb.emitTick)) {
+          fb.active = false;
+          const dstRec = sp.planets ? sp.planets[fb.dstBodyId] : null;
+          if (dstRec) {
+            dstRec.beamSrc = -1;
+            dstRec.beamPower = 0;
+          }
+        }
+      }
 
       // Recompute Dijkstra on topology change or every 10 ticks (1.0 s)
       if (rel.graphDirty || (rel.tick - rel.lastRecomputeTick) >= cfg.recomputeIntervalTicks) {

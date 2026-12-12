@@ -1,6 +1,12 @@
 import { GAME } from '../catalog.js';
 import { createRng, createRngStreams } from './rng.js';
 import { initSpaceState } from './system/state.js';
+import { M25_FLOW_CELLS, isM25On, initM25State, initM25MassLedgers, buildM25Passability, requestM25FlowGoal, worldToFlowCell } from './m25.js';
+import { createSwarm64kPool, spawnSwarm64kProbe, getSwarm64kExtraCount, computeSunVector } from './swarm64k.js';
+import { initM25PresenceState, rebuildDoctrineDistanceField, emitDoctrineWave } from './m25_presence.js';
+import { initM25CoopState } from './m25_coop_avatar.js';
+import { initM25EnginesState, seedAbyssalThermalVents } from './m25_engines.js';
+import { initM25ChainsState, onSwarmProbeSwapped } from './m25_chains.js';
 
 export const SIM_DIR_MAP = Object.create(null);
 for (let _sdi = 0; _sdi < GAME.directives.length; _sdi++) {
@@ -49,6 +55,9 @@ export const ACT_HAUL = 3;
 export const ACT_EXPLORE = 4;
 export const ACT_FIGHT = 5;
 export const ACT_REPLICATE = 6;
+export const ACT_MAT = 7;
+export const ACT_CHAIN = 8;
+export const ACT_BALLISTIC = 9;
 
 export const CARGO_ENERGY = 5;
 export const CARGO_SALVAGE = 6;
@@ -573,6 +582,8 @@ export function initEngineState(seed = 20261209, config = {}) {
 
     // Phase B Wave B0-B1: single top-level space container (keeps Object.keys(engine) === 259 <= 268)
     this.space = initSpaceState(this.seed, this.config);
+    // Phase A.5 (M2.5): single top-level m25 container (Object.keys(engine) === 260 <= 268)
+    this.m25 = initM25State(this.seed, this.config);
 
     this.resetWorld(true);
   }
@@ -688,9 +699,12 @@ export const stateMethods = {
     this.trophCd = 0;
     this.activeCount = 0;
 
-    // Player Race (Myrmidon by default; Random or any of the 5 Races selectable in World settings)
+    // Player Race (Myrmidon by default; Random or any of the 5 Races, plus R54 M2.5 lineages when enabled)
     const wantSp = this.config.playerSpecies || 'myrmidon';
-    const pickedSp = wantSp !== 'random' ? GAME.species.find(s => s.id === wantSp) : null;
+    let pickedSp = wantSp !== 'random' ? GAME.species.find(s => s.id === wantSp) : null;
+    if (!pickedSp && wantSp !== 'random' && isM25On(this.config) && Array.isArray(GAME.m25Species)) {
+      pickedSp = GAME.m25Species.find(s => s.id === wantSp) || null;
+    }
     this.playerSpecies = pickedSp || GAME.species[Math.floor(this.rng.world() * GAME.species.length)];
     this.playerPersonality = 'Curious';
     this.playerDrives.hunger = 45;
@@ -1059,6 +1073,58 @@ export const stateMethods = {
     this.spawnProbe(this.bivouacs[0].x + 0.003, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
     this._seedInitialTrialBlueprint();
     if (typeof this._rebuildArteryGraph === 'function') this._rebuildArteryGraph();
+    this.m25 = initM25State(this.seed, this.config);
+    if (this.m25.enabled) {
+      this._initM25Subsystems();
+    }
+  },
+
+  _initM25Subsystems() {
+    const m = this.m25;
+    if (!m || !m.enabled) return;
+    const cap = (this.config && Number.isFinite(this.config.maxProbes) && this.config.maxProbes > 0)
+      ? Math.min(GAME.m25Config.stretchMaxProbes || 524288, this.config.maxProbes | 0)
+      : (GAME.m25Config.maxProbes || 262144);
+    m.swarm64k = createSwarm64kPool(cap);
+    m.swarm64k.activeHives = 1 + (this.rivals ? this.rivals.length : 0);
+    m.presence = initM25PresenceState(cap);
+    m.coop = initM25CoopState(16);
+    m.engines = initM25EnginesState(16);
+    m.chains = initM25ChainsState(16);
+    m._swapCb = (from, to) => onSwarmProbeSwapped(m.chains, from, to);
+    m.terrTex = new Uint8Array(M25_FLOW_CELLS * 2);
+    const isTidal = Array.isArray(m.mutators) && m.mutators.includes('TIDAL');
+    if (!m.sunVec) m.sunVec = { x: 0.9, y: 0.27, z: 0.34, angle: 0.45 };
+    computeSunVector(this.totalTime || 0, Boolean(this.config?.reducedMotion), isTidal, m.sunVec);
+    initM25MassLedgers(this, true);
+    buildM25Passability(this);
+    if (this.bivouacs && this.bivouacs.length > 0) {
+      // R45: initial docQ field from the Core (+ relays); doctrine field starts at the current posture
+      rebuildDoctrineDistanceField(this, 0, this.bivouacs);
+      const d0 = this.riskIdx * 3 + this.priorityIdx;
+      m.presence.docBase[0] = d0;
+      m.presence.docFloor[0] = d0;
+      m.presence.docCell.fill(d0, 0, M25_FLOW_CELLS);
+      m.presence.docEmitSig[0] = this.bivouacs.length * 4096 + worldToFlowCell(this.bivouacs[0].x, this.bivouacs[0].y);
+    }
+    seedAbyssalThermalVents(this);
+    if (this.bivouacs && this.bivouacs[0]) {
+      requestM25FlowGoal(this, 'core:0', this.bivouacs[0].x, this.bivouacs[0].y, false, 0);
+    }
+    if (this.rivals) {
+      for (let r = 0; r < this.rivals.length && r < 15; r++) {
+        const rv = this.rivals[r];
+        if (rv && rv.alive) requestM25FlowGoal(this, `core:${r + 1}`, rv.x, rv.y, false, r + 1);
+      }
+    }
+    // Mirror any awakening probe(s) already spawned before subsystem hydration
+    if (this.activeCount > 0 && m.swarm64k.activeCount === 0) {
+      for (let i = 0; i < this.maxProbes && m.swarm64k.activeCount < this.activeCount; i++) {
+        if (this.alive[i]) {
+          spawnSwarm64kProbe(m.swarm64k, this.px[i], this.py[i], this.faction[i] & 15, this.cat[i] & 7, Math.max(0, (this.tier[i] | 0) - 1), 0);
+        }
+      }
+    }
   },
 
   getDirectiveRank(id = this.windowDirective) {
@@ -1161,8 +1227,31 @@ export const stateMethods = {
     return arr[Math.min(arr.length - 1, Math.max(0, (this.windowNum || 1) - 1))];
   },
 
+  // R44/R62 (M2.5): live swarm64k player probes above the legacy physical pool are real probes (0 when flag-off).
+  getM25SwarmExtraProbes() {
+    const m = this.m25;
+    if (!m || !m.enabled || !m.swarm64k || !GAME.m25x.realSwarm64k) return 0;
+    return getSwarm64kExtraCount(m.swarm64k, 0, this.playerProbeCount);
+  },
+
   getLogicalPlayerProbes() {
-    return Math.round(this.playerProbeCount * this.logicalMultiplier);
+    return Math.round((this.playerProbeCount + this.getM25SwarmExtraProbes()) * this.logicalMultiplier);
+  },
+
+  // 5A (M2.5): the swarm's share of the player's income = swarm income / total income = 1 - L / econMult, in [0, 1]
+  // (0 when flag-off or with no swarm extra).
+  getM25SwarmIncomeShare() {
+    const econ = this.getPlayerEconMult();
+    if (!(econ > this.logicalMultiplier)) return 0;
+    const f = 1 - this.logicalMultiplier / econ;
+    return f < 0 ? 0 : (f > 1 ? 1 : f);
+  },
+
+  // Logical weight of one physical player probe: logicalMultiplier flag-off; with M2.5 it also carries the swarm extra.
+  getPlayerEconMult() {
+    const extra = this.getM25SwarmExtraProbes();
+    if (extra === 0) return this.logicalMultiplier;
+    return this.logicalMultiplier * (this.playerProbeCount + extra) / Math.max(1, this.playerProbeCount);
   },
 
   skipIntro() {
@@ -1180,6 +1269,20 @@ export const stateMethods = {
   },
 
   setDoctrine(riskIdx, priorityIdx) {
+    const m = this.m25;
+    if (m && m.enabled && m.presence && GAME.m25x.presence && this.phase === 'accumulation') {
+      // R45 SET_DOCTRINE: the Core switches when the wave is emitted; probes switch as the front reaches their cell
+      const r = (riskIdx >= 0 && riskIdx <= 2) ? riskIdx : this.riskIdx;
+      const p = (priorityIdx >= 0 && priorityIdx <= 2) ? priorityIdx : this.priorityIdx;
+      const d = r * 3 + p;
+      const pr = m.presence;
+      if (d === pr.docBase[0] && pr.docPending[0] === 255) return;
+      if (emitDoctrineWave(this, 0, d, m.tick).emitted) {
+        this.riskIdx = r;
+        this.priorityIdx = p;
+      }
+      return;
+    }
     if (riskIdx >= 0 && riskIdx <= 2) this.riskIdx = riskIdx;
     if (priorityIdx >= 0 && priorityIdx <= 2) this.priorityIdx = priorityIdx;
   },

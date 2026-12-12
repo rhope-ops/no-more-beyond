@@ -3,6 +3,9 @@ import {
   CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION
 } from './state.js';
+import { serializeM25, restoreM25, isM25On } from './m25.js';
+import { resolveDoctrineCells } from './m25_presence.js';
+import { spawnSwarm64kProbe } from './swarm64k.js';
 
 export const saveMethods = {
   _encodeFogRle() {
@@ -128,7 +131,10 @@ export const saveMethods = {
       swarm: this.rng.swarm.getState(),
       weather: this.rng.weather.getState(),
       draft: this.rng.draft.getState(),
-      space: this.rng.space.getState()
+      space: this.rng.space.getState(),
+      myco: this.rng.myco ? this.rng.myco.getState() : 1,
+      spore: this.rng.spore ? this.rng.spore.getState() : 1,
+      plasmid: this.rng.plasmid ? this.rng.plasmid.getState() : 1
     };
 
     return JSON.stringify({
@@ -449,7 +455,8 @@ export const saveMethods = {
       fogRle: this._encodeFogRle(),
       rivals: rivalState,
       probeHist,
-      introspectionPending
+      introspectionPending,
+      m25: (this.m25 && this.m25.enabled) ? serializeM25(this) : null
     });
   }
 };
@@ -474,12 +481,26 @@ export function safeLoadEngine(EngineClass, rawJson) {
         stormRate: numClamp(rawCfg.stormRate, 0.0, 2.5, GAME.presets.standard.stormRate),
         volatility: numClamp(rawCfg.volatility, 0.4, 2.5, GAME.presets.standard.volatility),
         decayRate: numClamp(rawCfg.decayRate, 0.2, 2.5, GAME.presets.standard.decayRate),
-        playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (rawCfg.playerSpecies === 'random' || GAME.species.some(s => s.id === rawCfg.playerSpecies)))
+        playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (
+          rawCfg.playerSpecies === 'random' ||
+          GAME.species.some(s => s.id === rawCfg.playerSpecies) ||
+          (isM25On(rawCfg) && Array.isArray(GAME.m25Species) && GAME.m25Species.some(s => s.id === rawCfg.playerSpecies))
+        ))
           ? rawCfg.playerSpecies
           : GAME.presets.standard.playerSpecies,
         ...(typeof rawCfg.systemSize === 'number' && Number.isFinite(rawCfg.systemSize)
           ? { systemSize: numClamp(rawCfg.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize) }
-          : {})
+          : {}),
+        ...(typeof rawCfg.m25 === 'boolean' ? { m25: rawCfg.m25 } : {}),
+        ...(typeof rawCfg.maxProbes === 'number' && Number.isFinite(rawCfg.maxProbes)
+          ? { maxProbes: Math.round(numClamp(rawCfg.maxProbes, 1024, GAME.m25Config?.stretchMaxProbes || 524288, GAME.m25Config?.maxProbes || 262144)) }
+          : {}),
+        // R62-HW: persisted 5-tier probe selector label (the cap itself is maxProbes above)
+        ...(typeof rawCfg.hwTier === 'string' && ['Low', 'Mid', 'High', 'Ultra', 'Max'].includes(rawCfg.hwTier)
+          ? { hwTier: rawCfg.hwTier }
+          : {}),
+        // A42 (M2.5 only): prefers-reduced-motion captured at world creation (chain sway 0, static sun)
+        ...(isM25On(rawCfg) && rawCfg.reducedMotion === true ? { reducedMotion: true } : {})
       };
       const eng = new EngineClass(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
@@ -1563,6 +1584,29 @@ export function safeLoadEngine(EngineClass, rawJson) {
           eng.spawnProbe(eng.bivouacs[0].x + 0.004, eng.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
         }
       }
+      // Reconcile M2.5 swarm64k pool cleanly with live legacy probes (eliminates constructor ghost probes)
+      if (eng.m25 && eng.m25.enabled && eng.m25.swarm64k) {
+        const pool = eng.m25.swarm64k;
+        pool.activeCount = 0;
+        pool.highWater = 0;
+        pool.factionCounts.fill(0);
+        pool.alive.fill(0);
+        pool.dirtyCellCount = 0;
+        pool.dirtyFacMask = 0;
+        pool.contestedCount = 0;
+        pool.pendingCasualties = 0;
+        pool.killDebt.fill(0);
+        pool.killDebtTotal = 0;
+        const hw = Math.min(eng.maxProbes, eng._highWaterSlot);
+        for (let p = 0; p < hw; p++) {
+          if (eng.alive[p]) {
+            spawnSwarm64kProbe(
+              pool, eng.px[p], eng.py[p],
+              eng.faction[p] & 15, eng.cat[p] & 7, Math.max(0, (eng.tier[p] | 0) - 1), 0
+            );
+          }
+        }
+      }
       if (eng.m2 && eng.m2.swarm) {
         const ds = eng.m2.swarm;
         let sCd = 0, sHeat = 0, sShut = 0, sInf = 0;
@@ -1700,15 +1744,54 @@ export function safeLoadEngine(EngineClass, rawJson) {
           }
         };
         if (typeof rs.main === 'number' && Number.isFinite(rs.main)) restoreStream(eng.rand, rs.main);
-        for (const key of ['world', 'improv', 'combat', 'swarm', 'weather', 'draft', 'space']) {
+        for (const key of ['world', 'improv', 'combat', 'swarm', 'weather', 'draft', 'space', 'myco', 'spore', 'plasmid']) {
           restoreStream(eng.rng[key], rs[key]);
         }
       }
+      restoreM25(eng, data.m25);
+      // R45: each cell gets the doctrine of the latest restored wave front that reached it
+      if (eng.m25?.presence) resolveDoctrineCells(eng.m25.presence, 0, eng.m25.tick | 0);
+      restoreSwarmExtra(eng, data.m25);
       return eng;
     } catch (_) {
       return null;
     }
   }
+
+// R44/R62/R58: the reconcile above rebuilds the swarm pool from legacy probes only; re-add each faction's
+// saved swarm probes above the legacy pool, placed on that faction's legacy probes (round-robin) or its Core.
+function restoreSwarmExtra(eng, rawM25) {
+  const m = eng.m25;
+  const pool = m && m.enabled ? m.swarm64k : null;
+  const st = rawM25 && typeof rawM25 === 'object' ? rawM25.swarm64kStats : null;
+  if (!pool || !st || !Array.isArray(st.extra) || st.extra.length !== 16) return;
+  const hw = Math.min(eng.maxProbes, eng._highWaterSlot);
+  for (let f = 0; f < 16; f++) {
+    const v = Number(st.extra[f]);
+    let want = Number.isFinite(v) ? Math.min(pool.maxProbes, Math.max(0, Math.round(v))) : 0;
+    if (want <= 0) continue;
+    const home = f === 0 ? eng.bivouacs[0] : (eng.rivals[f - 1] || null);
+    let p = 0;
+    let found = false;
+    let scanned = false;
+    while (want > 0 && pool.activeCount < pool.maxProbes) {
+      // next live legacy probe of faction f (wraps; falls back to the Core when there is none)
+      let x = home ? home.x : 0, y = home ? home.y : 0, cat = 0, tier = 0;
+      for (let k = 0; k < hw && (found || !scanned); k++, p = (p + 1) % Math.max(1, hw)) {
+        if (eng.alive[p] && eng.faction[p] === f) {
+          x = eng.px[p]; y = eng.py[p]; cat = eng.cat[p] & 7; tier = Math.max(0, (eng.tier[p] | 0) - 1);
+          found = true;
+          p = (p + 1) % Math.max(1, hw);
+          break;
+        }
+      }
+      scanned = true;
+      if (!found && !home) break;
+      if (spawnSwarm64kProbe(pool, x, y, f, cat, tier, 0) === pool.nullSentinel) break;
+      want--;
+    }
+  }
+}
 
 export function loadFromStorageEngine(EngineClass, storage, {
     saveKey = GAME.saveKey,

@@ -126,10 +126,36 @@ export function computeHohmannWindow(bodyA, bodyB, simTime) {
 
 const _orbitScratch = { x: 0, y: 0, vx: 0, vy: 0 };
 
+/**
+ * R78: Deterministic hyperbolic flyby position for the Rogue Interstellar Visitor.
+ * Zero Math.pow, zero GC when outBuf is supplied.
+ */
+export function computeHyperbolicPos(vis, elapsedSec, outBuf) {
+  const dur = Math.max(1, vis && Number.isFinite(vis.durationSec) ? vis.durationSec : 600);
+  const u = Math.max(0, Math.min(1, (Number.isFinite(elapsedSec) ? elapsedSec : 0) / dur));
+  // Parameter s in [-1, 1] curving around perihelion near (0.28, 0.36)
+  const s = u * 2.0 - 1.0;
+  const x = s * 1.40;
+  const y = 0.34 + 0.56 * Math.sqrt(1.0 + s * s * 2.2) - 0.56;
+  const vx = 2.80 / dur;
+  const vy = (0.56 * 2.2 * s / Math.sqrt(1.0 + s * s * 2.2)) * (2.0 / dur);
+  if (outBuf) {
+    outBuf.x = x;
+    outBuf.y = y;
+    outBuf.vx = vx;
+    outBuf.vy = vy;
+    return outBuf;
+  }
+  return { x, y, vx, vy };
+}
+
 export const spaceOrbitMethods = {
   _tickSpaceOrbits(_dt) {
     const sp = this.space;
     if (!sp || !sp.bodies || sp.bodies.length === 0) return;
+    if (sp.ngCycle === 0 && this.m25?.ngPlus?.cycle > 0 && typeof this.syncSpaceNgPlusFromM25 === 'function') {
+      this.syncSpaceNgPlusFromM25();
+    }
     const bodies = sp.bodies;
     const len = Math.min(bodies.length, sp.bodyX.length);
     const t = this.totalTime || 0;
@@ -145,6 +171,22 @@ export const spaceOrbitMethods = {
       by[i] = _orbitScratch.y;
       bvx[i] = _orbitScratch.vx;
       bvy[i] = _orbitScratch.vy;
+    }
+
+    // R83: Binary Twin-Terminator companion star orbit & uSun2 normalized vector
+    if (sp.binarySun && sp.star2 && sp.star2.active) {
+      const ang = (sp.star2.phase0 || 0) + (sp.star2.omega || 0.22) * t;
+      const r2 = sp.star2.orbitR || 0.12;
+      const sx2 = lutCos(ang) * r2;
+      const sy2 = lutSin(ang) * r2;
+      sp.star2.x = sx2;
+      sp.star2.y = sy2;
+      if (Array.isArray(sp.uSun2)) {
+        const inv = 1.0 / Math.hypot(sx2, sy2, 0.35);
+        sp.uSun2[0] = sx2 * inv;
+        sp.uSun2[1] = sy2 * inv;
+        sp.uSun2[2] = 0.35 * inv;
+      }
     }
 
     const hx = bx[0];

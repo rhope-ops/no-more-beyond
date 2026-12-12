@@ -1,6 +1,6 @@
-// Phase B Wave B0 — Seamless Zoom-Out Star System WebGL2 + 2D HUD Renderer (R37, A23)
+// Phase B + M2.5 Wave A5.5 — Seamless Zoom-Out Star System WebGL2 + 2D HUD Renderer (R37, R57, R74-R79, R83)
 // Shares NMBRenderer's existing WebGL2 context (`gl`) and 2D overlay (`hudCtx`).
-// Hard GPU draw-call budget: <= 6 draw calls in Space view (<= 24 combined cap).
+// Hard GPU draw-call budget: <= 5 draw calls in Full System, <= 4 in Cross-Fade (<= 24 combined cap).
 
 import { GAME } from './catalog.js';
 import { ORBIT_SIN_LUT, ORBIT_COS_LUT } from './sim/system/orbits.js';
@@ -8,8 +8,9 @@ import { ORBIT_SIN_LUT, ORBIT_COS_LUT } from './sim/system/orbits.js';
 const STARFIELD_COUNT = 420;
 const ORBIT_SEGMENTS = 96;
 const MAX_BODY_INSTANCES = 32;
-const MAX_SPACE_LINES = 256;       // Relay links + patrol route segments + ore stream trails
-const MAX_SPACE_ENTITIES = 192;    // Relays (64) + Ore streams (64) + Corsairs (24) + Patrols (32)
+const MAX_STAR_BODY_INSTANCES = 2 + MAX_BODY_INSTANCES; // Up to 2 stars (R83 binary) + 32 bodies in 1 draw
+const MAX_SPACE_LINES = 512;       // Relays + patrols + ore + Dyson + R57/R74-R79 lines
+const MAX_SPACE_ENTITIES = 256;    // Relays + ore + corsairs + patrols + raiders + R74-R78 entities
 const _wpScratchA = { x: 0, y: 0 };
 const _wpScratchB = { x: 0, y: 0 };
 
@@ -91,11 +92,12 @@ layout(location = 0) in vec2 aQuad;
 layout(location = 1) in vec2 aCenter;
 layout(location = 2) in float aRadius;
 layout(location = 3) in vec4 aColor;
-layout(location = 4) in float aKind; // 0=star, 1=home, 2=mineable, 3=rival
+layout(location = 4) in float aKind; // 0=star, 1=home, 2=mineable, 3=rival, 4=gas_giant, 5=jammer_ring, 6=feral_reef, 7=rogue_visitor, 8=mega_node
 uniform vec2 uScale;
 uniform vec2 uPan;
 uniform float uAlpha;
 out vec2 vUv;
+out vec2 vCenter;
 out vec4 vColor;
 out float vKind;
 out float vAlpha;
@@ -104,6 +106,7 @@ void main() {
   vec2 ndc = (world + uPan) * uScale;
   gl_Position = vec4(ndc, 0.1, 1.0);
   vUv = aQuad;
+  vCenter = aCenter;
   vColor = aColor;
   vKind = aKind;
   vAlpha = uAlpha;
@@ -112,28 +115,76 @@ void main() {
 const FS_DISC = `#version 300 es
 precision highp float;
 in vec2 vUv;
+in vec2 vCenter;
 in vec4 vColor;
 in float vKind;
 in float vAlpha;
 uniform float uTime;
+uniform vec4 uSun2; // xy = companion pos, z = luminosity, w = 1 if binary else 0
 out vec4 outColor;
 void main() {
   float r = length(vUv);
   if (vKind < 0.5) {
-    // Central Star + soft corona
+    // Primary or R83 Binary Companion Star + spectral corona
     if (r > 1.0) discard;
     float core = smoothstep(0.46, 0.22, r);
     float corona = exp(-r * 3.4) * (0.85 + 0.15 * sin(uTime * 2.1 + atan(vUv.y, vUv.x) * 4.0));
-    vec3 col = mix(vec3(0.95, 0.62, 0.22), vec3(1.0, 0.96, 0.84), core);
+    vec3 col = mix(vColor.rgb, mix(vColor.rgb, vec3(1.0, 0.97, 0.92), 0.78), core);
     float a = clamp(core + corona * 0.72, 0.0, 1.0) * vAlpha;
     outColor = vec4(col, a);
     return;
   }
+  if (vKind > 4.5 && vKind < 5.5) {
+    // R77: Jammer Ring / Lag Shroud animated interference annulus
+    if (r > 1.0 || r < 0.56) discard;
+    float ang = atan(vUv.y, vUv.x);
+    float ring = smoothstep(0.56, 0.74, r) * smoothstep(1.0, 0.80, r);
+    float scan = 0.65 + 0.35 * sin(ang * 8.0 - uTime * 4.0);
+    outColor = vec4(vColor.rgb, vColor.a * ring * scan * vAlpha);
+    return;
+  }
+  if (vKind > 5.5 && vKind < 6.5) {
+    // R78: Feral Berserker Reef jagged crystalline cluster
+    float ang = atan(vUv.y, vUv.x);
+    float jag = r + 0.14 * sin(ang * 7.0 + uTime * 2.5);
+    if (jag > 1.0) discard;
+    float edge = smoothstep(1.0, 0.62, jag);
+    outColor = vec4(vColor.rgb * (0.75 + 0.25 * sin(uTime * 3.0 + ang)), vColor.a * edge * vAlpha);
+    return;
+  }
+  if (vKind > 6.5 && vKind < 7.5) {
+    // R78: Rogue Interstellar Visitor elongated bright monolith/coma
+    if (r > 1.0) discard;
+    float core = smoothstep(0.52, 0.12, r);
+    float halo = exp(-r * 2.8) * 0.65;
+    vec3 col = mix(vColor.rgb, vec3(1.0, 1.0, 1.0), core);
+    outColor = vec4(col, clamp(core + halo, 0.0, 1.0) * vColor.a * vAlpha);
+    return;
+  }
+  if (vKind > 7.5) {
+    // R74 / R75: Megastructure / Refinery octagonal ring indicator
+    if (r > 1.0) discard;
+    float ring = smoothstep(0.20, 0.04, abs(r - 0.72));
+    float dotC = smoothstep(0.32, 0.16, r);
+    float a = clamp(ring + dotC, 0.0, 1.0) * vColor.a * vAlpha;
+    if (a <= 0.01) discard;
+    outColor = vec4(vColor.rgb, a);
+    return;
+  }
   if (r > 1.0) discard;
   float edge = smoothstep(1.0, 0.72, r);
-  // Subtle directional starlight shading
   float shade = 0.68 + 0.32 * clamp(1.0 - r * 0.6, 0.0, 1.0);
+  if (vKind > 3.5 && vKind < 4.5) {
+    // R75: Gas Giant subtle horizontal atmospheric bands
+    shade *= (0.88 + 0.12 * sin(vUv.y * 14.0));
+  }
   vec3 col = vColor.rgb * shade;
+  // R83: Optional Binary Twin secondary star rim highlight (<= 4 ALU)
+  if (uSun2.w > 0.5) {
+    vec2 toS2 = normalize(uSun2.xy - vCenter + vec2(1e-4));
+    float s2Rim = clamp(dot(vUv, toS2), 0.0, 1.0) * smoothstep(0.45, 0.95, r) * uSun2.z;
+    col += vec3(0.32, 0.50, 0.68) * s2Rim;
+  }
   // Focused/home rim glow
   if (vKind > 0.5 && vKind < 1.5 && r > 0.72) {
     col += vec3(0.28, 0.42, 0.48) * smoothstep(0.72, 0.92, r);
@@ -150,15 +201,40 @@ export class SpaceRenderer {
     this._inited = false;
     this._orbitSeedKey = '';
     this._orbitVertCount = 0;
-    this._bodyInstanceData = new Float32Array(MAX_BODY_INSTANCES * 8);
+    this._starBodyInstanceData = new Float32Array(MAX_STAR_BODY_INSTANCES * 8);
     this._entityInstanceData = new Float32Array(MAX_SPACE_ENTITIES * 8);
     this._dynLineData = new Float32Array(MAX_SPACE_LINES * 2 * 6);
-    this._starInstanceData = new Float32Array(8);
     this._lastScaleX = 1;
     this._lastScaleY = 1;
     this._lastW = 1280;
     this._lastH = 720;
+    this.lastDrawCalls = 0;
+    this.lastStats = {
+      drawCalls: 0,
+      isFullSystem: false,
+      stars: 0,
+      bodies: 0,
+      lineSegments: 0,
+      entities: 0,
+      binaryActive: false,
+      megastructureKind: null,
+      siphons: 0,
+      shepherded: 0,
+      jammers: 0,
+      hasFeralReef: false,
+      hasRogueVisitor: false
+    };
     if (gl) this._initGl();
+  }
+
+  getDrawBudgetSummary() {
+    return {
+      lastDrawCalls: this.lastDrawCalls,
+      maxFullSystem: 5,
+      maxCrossFade: 4,
+      hardCap: GAME.m25Config?.spaceMaxDraws ?? 24,
+      stats: this.lastStats
+    };
   }
 
   _initGl() {
@@ -181,7 +257,8 @@ export class SpaceRenderer {
       uScale: gl.getUniformLocation(this._progDisc, 'uScale'),
       uPan: gl.getUniformLocation(this._progDisc, 'uPan'),
       uAlpha: gl.getUniformLocation(this._progDisc, 'uAlpha'),
-      uTime: gl.getUniformLocation(this._progDisc, 'uTime')
+      uTime: gl.getUniformLocation(this._progDisc, 'uTime'),
+      uSun2: gl.getUniformLocation(this._progDisc, 'uSun2')
     };
 
     // 1. Static deterministic starfield VAO
@@ -209,7 +286,7 @@ export class SpaceRenderer {
     gl.enableVertexAttribArray(2);
     gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 16, 12);
 
-    // 2. Orbit lines VAO (rebuilt only when system seed/bodies change)
+    // 2. Orbit lines VAO (rebuilt only when system seed/ngCycle/starType/bodies change)
     this._orbitVao = gl.createVertexArray();
     this._orbitVb = gl.createBuffer();
     gl.bindVertexArray(this._orbitVao);
@@ -220,7 +297,7 @@ export class SpaceRenderer {
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
 
-    // 3. Instanced disc quad VAO (shared for Star + all System Bodies)
+    // 3. Instanced disc quad VAO (shared for unified Stars+Bodies and Space Entities)
     const quadVerts = new Float32Array([
       -1, -1,  1, -1, -1,  1,
       -1,  1,  1, -1,  1,  1
@@ -236,7 +313,6 @@ export class SpaceRenderer {
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this._instVb);
     gl.bufferData(gl.ARRAY_BUFFER, MAX_SPACE_ENTITIES * 8 * 4, gl.DYNAMIC_DRAW);
-    // loc 1: aCenter (vec2), loc 2: aRadius (float), loc 3: aColor (vec4), loc 4: aKind (float)
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 0);
     gl.vertexAttribDivisor(1, 1);
@@ -250,7 +326,7 @@ export class SpaceRenderer {
     gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 32, 28);
     gl.vertexAttribDivisor(4, 1);
 
-    // 4. Dynamic lines VAO (Relay links, Patrol routes, Mass-Driver beams — 1 batched gl.LINES call)
+    // 4. Dynamic lines VAO (1 batched gl.LINES call)
     this._dynLineVao = gl.createVertexArray();
     this._dynLineVb = gl.createBuffer();
     gl.bindVertexArray(this._dynLineVao);
@@ -268,7 +344,11 @@ export class SpaceRenderer {
   _rebuildOrbitsIfNeeded(engine) {
     const sp = engine.space;
     if (!sp || !sp.bodies) return;
-    const key = `${engine.seed}:${sp.bodies.length}:${sp.systemSize}`;
+    const ngCycle = (sp.ngCycle | 0) || (engine.m25?.ngPlus?.cycle | 0) || 0;
+    const starType = (sp.ngCycle > 0
+      ? sp.starType
+      : (engine.m25?.ngPlus?.cycle > 0 ? engine.m25.ngPlus.starType : sp.starType)) ?? sp.star?.type ?? 'G';
+    const key = `${engine.seed}:${ngCycle}:${starType}:${sp.bodies.length}:${sp.systemSize}`;
     if (key === this._orbitSeedKey) return;
     this._orbitSeedKey = key;
 
@@ -321,8 +401,8 @@ export class SpaceRenderer {
   _computeScale(w, h, zoom) {
     const zMin = GAME.space.zoomBlendStart ?? 0.92;
     const zMax = GAME.space.zoomSystemMax ?? 2.0;
-    const tZoom = Math.max(0, Math.min(1, (zoom - zMin) / Math.max(0.01, zMax - zMin)));
-    // Closer zoom shows inner system larger; zoom=2.0 shows entire 1.0-radius outer belt comfortably
+    const safeZoom = Number.isFinite(zoom) ? zoom : zMin;
+    const tZoom = Math.max(0, Math.min(1, (safeZoom - zMin) / Math.max(0.01, zMax - zMin)));
     const systemRadiusScale = 1.35 - tZoom * 0.48;
     const aspect = w / Math.max(1, h);
     const scaleX = systemRadiusScale / Math.max(1, aspect);
@@ -348,8 +428,9 @@ export class SpaceRenderer {
     if (!sp || !sp.unlocked || !sp.bodies) return null;
     this._computeScale(w, h, zoom);
     let best = null;
-    let bestDist = 26; // px hit radius
-    for (let i = 0; i < sp.bodies.length; i++) {
+    let bestDist = 26;
+    const bodyCount = Math.min(sp.bodies.length, sp.bodyX ? sp.bodyX.length : 0, MAX_BODY_INSTANCES);
+    for (let i = 0; i < bodyCount; i++) {
       const b = sp.bodies[i];
       const pos = this.worldToScreen(sp.bodyX[i], sp.bodyY[i]);
       const d = Math.hypot(sx - pos.sx, sy - pos.sy);
@@ -363,23 +444,32 @@ export class SpaceRenderer {
   }
 
   /**
-   * Renders Star System pass using <= 4 GPU draw calls.
-   * Returns exact GPU draw call count for honest reporting in NMBRenderer.lastDrawCalls.
+   * Renders Star System pass using <= 5 GPU draw calls in Full System and <= 4 in Cross-Fade
+   * (<= 24 combined cap with Planet pass). Returns exact GPU draw call count.
    */
   draw(engine, t, w, h, dpr, zoom, isFullSystem = true) {
-    if (!this._inited || !engine || !engine.space || !engine.space.unlocked) return 0;
+    if (!this._inited || !engine || !engine.space || !engine.space.unlocked) {
+      this.lastDrawCalls = 0;
+      this.lastStats.drawCalls = 0;
+      return 0;
+    }
     const gl = this.gl;
     const sp = engine.space;
     let drawCalls = 0;
 
     const blendStart = GAME.space.zoomBlendStart ?? 0.92;
     const fullStart = GAME.space.zoomSystemFull ?? 1.15;
+    const safeZoom = Number.isFinite(zoom) ? zoom : blendStart;
     const alpha = isFullSystem
       ? 1.0
-      : Math.max(0, Math.min(1, (zoom - blendStart) / Math.max(0.01, fullStart - blendStart)));
-    if (alpha <= 0.005) return 0;
+      : Math.max(0, Math.min(1, (safeZoom - blendStart) / Math.max(0.01, fullStart - blendStart)));
+    if (alpha <= 0.005) {
+      this.lastDrawCalls = 0;
+      this.lastStats.drawCalls = 0;
+      return 0;
+    }
 
-    const { scaleX, scaleY } = this._computeScale(w, h, zoom);
+    const { scaleX, scaleY } = this._computeScale(w, h, safeZoom);
     this._rebuildOrbitsIfNeeded(engine);
 
     gl.viewport(0, 0, Math.round(w * dpr), Math.round(h * dpr));
@@ -414,52 +504,73 @@ export class SpaceRenderer {
       drawCalls++;
     }
 
-    // Draw 3: Central Star + Corona (1 instanced quad)
+    // Draw 3: Unified Stars (1-2 for R83 Binary) + All System Bodies (1 single instanced draw call!)
+    const sb = this._starBodyInstanceData;
+    let sbCnt = 0;
+    const pushSB = (x, y, r, cr, cg, cb, ca, kind) => {
+      if (sbCnt >= MAX_STAR_BODY_INSTANCES) return;
+      const base = sbCnt * 8;
+      sb[base + 0] = x; sb[base + 1] = y; sb[base + 2] = r;
+      sb[base + 3] = cr; sb[base + 4] = cg; sb[base + 5] = cb; sb[base + 6] = ca;
+      sb[base + 7] = kind;
+      sbCnt++;
+    };
+
     const starR = (sp.star ? sp.star.radius : GAME.space.starRadius) * 1.45;
-    const sd = this._starInstanceData;
-    sd[0] = 0; sd[1] = 0; sd[2] = starR;
-    sd[3] = 1.0; sd[4] = 0.82; sd[5] = 0.45; sd[6] = 1.0; sd[7] = 0.0;
+    const sCol = Array.isArray(sp.star?.color) ? sp.star.color : [0.95, 0.62, 0.22];
+    pushSB(sp.star?.x || 0, sp.star?.y || 0, starR, sCol[0], sCol[1], sCol[2], 1.0, 0.0);
+    let starCount = 1;
+
+    const binaryActive = Boolean((sp.star2 && sp.star2.active) || sp.binarySun || engine.m25?.ngPlus?.binarySun);
+    let sun2X = 0, sun2Y = 0, sun2Lum = 0, sun2W = 0;
+    if (binaryActive) {
+      sun2X = Number.isFinite(sp.star2?.x) ? sp.star2.x : 0.12;
+      sun2Y = Number.isFinite(sp.star2?.y) ? sp.star2.y : 0;
+      sun2Lum = sp.star2?.luminosity ?? 0.75;
+      sun2W = 1.0;
+      const s2R = (sp.star2?.radius ?? (GAME.space.starRadius * 0.72)) * 1.45;
+      const s2Col = Array.isArray(sp.star2?.color) ? sp.star2.color : [0.52, 0.78, 1.0];
+      pushSB(sun2X, sun2Y, s2R, s2Col[0], s2Col[1], s2Col[2], 1.0, 0.0);
+      starCount = 2;
+    }
+
+    const bodies = sp.bodies || [];
+    const bodyCount = Math.min(bodies.length, sp.bodyX ? sp.bodyX.length : 0, MAX_BODY_INSTANCES);
+    const gasGiants = sp.starLift?.gasGiants;
+    for (let i = 0; i < bodyCount; i++) {
+      const b = bodies[i];
+      const rad = Math.max(0.012, b.radius * (b.id === sp.focusedPlanetId ? 1.25 : 1.0));
+      const occDim = (sp.bodyOccluded && sp.bodyOccluded[i]) ? 0.52 : 1.0;
+      let isGasGiant = b.kind === 'gas_giant';
+      if (!isGasGiant && Array.isArray(gasGiants)) {
+        for (let g = 0; g < gasGiants.length; g++) {
+          if (gasGiants[g].bodyId === b.id) { isGasGiant = true; break; }
+        }
+      }
+      if (b.kind === 'home') {
+        pushSB(sp.bodyX[i], sp.bodyY[i], rad, 0.34 * occDim, 0.82 * occDim, 0.78 * occDim, 1.0, 1.0);
+      } else if (b.kind === 'rival') {
+        pushSB(sp.bodyX[i], sp.bodyY[i], rad, 0.88 * occDim, 0.38 * occDim, 0.30 * occDim, 1.0, 3.0);
+      } else if (isGasGiant) {
+        pushSB(sp.bodyX[i], sp.bodyY[i], rad * 1.25, 0.82 * occDim, 0.66 * occDim, 0.44 * occDim, 0.96, 4.0);
+      } else {
+        pushSB(sp.bodyX[i], sp.bodyY[i], rad, 0.68 * occDim, 0.72 * occDim, 0.76 * occDim, 0.92, 2.0);
+      }
+    }
+
     gl.useProgram(this._progDisc);
     gl.uniform2f(this._uDisc.uScale, scaleX, scaleY);
     gl.uniform2f(this._uDisc.uPan, this.panX, this.panY);
     gl.uniform1f(this._uDisc.uAlpha, alpha);
     gl.uniform1f(this._uDisc.uTime, t);
+    if (this._uDisc.uSun2) gl.uniform4f(this._uDisc.uSun2, sun2X, sun2Y, sun2Lum, sun2W);
     gl.bindVertexArray(this._discVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this._instVb);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, sd);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 1);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, sb.subarray(0, sbCnt * 8));
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, sbCnt);
     drawCalls++;
 
-    // Draw 4: All System Bodies (1 instanced draw call for Home + Asteroids/Moons + Rivals)
-    const bodies = sp.bodies;
-    const count = Math.min(bodies.length, MAX_BODY_INSTANCES);
-    if (count > 0) {
-      const bd = this._bodyInstanceData;
-      for (let i = 0; i < count; i++) {
-        const b = bodies[i];
-        const base = i * 8;
-        bd[base + 0] = sp.bodyX[i];
-        bd[base + 1] = sp.bodyY[i];
-        bd[base + 2] = Math.max(0.012, b.radius * (b.id === sp.focusedPlanetId ? 1.25 : 1.0));
-        const occDim = sp.bodyOccluded[i] ? 0.52 : 1.0;
-        if (b.kind === 'home') {
-          bd[base + 3] = 0.34 * occDim; bd[base + 4] = 0.82 * occDim; bd[base + 5] = 0.78 * occDim; bd[base + 6] = 1.0;
-          bd[base + 7] = 1.0;
-        } else if (b.kind === 'rival') {
-          bd[base + 3] = 0.88 * occDim; bd[base + 4] = 0.38 * occDim; bd[base + 5] = 0.30 * occDim; bd[base + 6] = 1.0;
-          bd[base + 7] = 3.0;
-        } else {
-          bd[base + 3] = 0.68 * occDim; bd[base + 4] = 0.72 * occDim; bd[base + 5] = 0.76 * occDim; bd[base + 6] = 0.92;
-          bd[base + 7] = 2.0;
-        }
-      }
-      gl.bindBuffer(gl.ARRAY_BUFFER, this._instVb);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, bd.subarray(0, count * 8));
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
-      drawCalls++;
-    }
-
-    // Draw 5: Batched Relay Links, Mass-Driver Beams & Patrol Route Segments (1 gl.LINES call)
+    // Draw 4: Batched Dynamic Lines (Relays, Patrols, Ore, Dyson, R57 Beam, R74 Mega, R75 Siphons/CME, R76 Arcs, R78 Visitor, R79)
     const ld = this._dynLineData;
     let lPtr = 0;
     const maxLineFloats = MAX_SPACE_LINES * 12;
@@ -469,6 +580,10 @@ export class SpaceRenderer {
       ld[lPtr++] = x1; ld[lPtr++] = y1; ld[lPtr++] = r; ld[lPtr++] = g; ld[lPtr++] = b; ld[lPtr++] = a;
     };
 
+    const mega = sp.megastructure;
+    const megaKind = mega && mega.active ? (mega.kind || mega.type || null) : null;
+    const linkedRelays = (megaKind === 'matrioshka_shells' && Array.isArray(mega.linkedRelayIds)) ? mega.linkedRelayIds : null;
+
     if (sp.relays && Array.isArray(sp.relays.nodes)) {
       const rNodes = sp.relays.nodes;
       for (let i = 1; i < rNodes.length; i++) {
@@ -476,7 +591,13 @@ export class SpaceRenderer {
         if (!nd.alive || !nd.reachable || nd.routePrev < 0 || nd.routePrev >= rNodes.length) continue;
         const prev = rNodes[nd.routePrev];
         if (!prev || !prev.alive) continue;
-        pushSeg(prev.x, prev.y, nd.x, nd.y, 0.32, 0.84, 0.78, 0.42);
+        if ((nd.jamLag || 0) > 0) {
+          pushSeg(prev.x, prev.y, nd.x, nd.y, 0.84, 0.30, 0.62, 0.45);
+        } else if (linkedRelays && (linkedRelays.includes(nd.id) || linkedRelays.includes(prev.id))) {
+          pushSeg(prev.x, prev.y, nd.x, nd.y, 0.56, 0.98, 0.96, 0.78);
+        } else {
+          pushSeg(prev.x, prev.y, nd.x, nd.y, 0.32, 0.84, 0.78, 0.42);
+        }
       }
     }
 
@@ -485,9 +606,9 @@ export class SpaceRenderer {
       for (let i = 0; i < routes.length; i++) {
         const rt = routes[i];
         if (rt.alive === false || !rt.waypoints || rt.waypoints.length < 2) continue;
-        for (let w = 0; w < rt.waypoints.length; w++) {
-          const wpA = rt.waypoints[w];
-          const wpB = rt.waypoints[(w + 1) % rt.waypoints.length];
+        for (let wIdx = 0; wIdx < rt.waypoints.length; wIdx++) {
+          const wpA = rt.waypoints[wIdx];
+          const wpB = rt.waypoints[(wIdx + 1) % rt.waypoints.length];
           const pA = this._resolveWpCoords(sp, wpA, _wpScratchA);
           const pB = this._resolveWpCoords(sp, wpB, _wpScratchB);
           if (pA && pB) {
@@ -508,21 +629,146 @@ export class SpaceRenderer {
       }
     }
 
-    // Wave B5: Dyson Lattice ring segments around Central Star (batched into Draw 5 — 0 extra GPU draw calls)
-    if (sp.dyson && sp.dyson.dysonCoveragePct > 0) {
-      const covFrac = Math.max(0.02, Math.min(1.0, sp.dyson.dysonCoveragePct / 100));
+    // Dyson Lattice ring segments around Central Star
+    const ringFrac = Math.max((sp.dyson?.dysonCoveragePct || 0) / 100, sp.ring?.arcFrac || 0);
+    if (ringFrac > 0) {
+      const covFrac = Math.max(0.02, Math.min(1.0, ringFrac));
       const ringR = (sp.star ? sp.star.radius : GAME.space.starRadius) * 1.55;
       const totalSegs = 36;
       const activeSegs = Math.max(1, Math.round(totalSegs * covFrac));
       const step = (Math.PI * 2) / totalSegs;
+      const closed = Boolean(sp.ring?.closureBonusActive);
       for (let s = 0; s < activeSegs; s++) {
         const a0 = s * step + t * 0.08;
-        const a1 = (s + 0.85) * step + t * 0.08;
+        const a1 = (s + (closed ? 1.0 : 0.85)) * step + t * 0.08;
         pushSeg(
           Math.cos(a0) * ringR, Math.sin(a0) * ringR,
           Math.cos(a1) * ringR, Math.sin(a1) * ringR,
-          0.98, 0.82, 0.36, 0.88
+          closed ? 1.0 : 0.98, closed ? 0.92 : 0.82, closed ? 0.52 : 0.36, 0.88
         );
+      }
+    }
+
+    // R57: Active Lagrange Focal Beam
+    if (sp.focalBeam && sp.focalBeam.active) {
+      const fb = sp.focalBeam;
+      pushSeg(fb.srcX, fb.srcY, fb.dstX, fb.dstY, 0.45, 0.96, 0.98, 0.85);
+    }
+
+    // R74: Megastructure visuals (0 extra GPU draw calls)
+    if (mega && (mega.active || mega.firing)) {
+      const mk = mega.kind || mega.type;
+      const baseR = sp.star ? sp.star.radius : GAME.space.starRadius;
+      if (mk === 'star_lance' && (mega.firing || mega.chargeSec > 0)) {
+        const tx = Number.isFinite(mega.targetX) ? mega.targetX : 0.5;
+        const ty = Number.isFinite(mega.targetY) ? mega.targetY : 0;
+        pushSeg(0, 0, tx, ty, 1.0, 0.94, 0.72, 0.95);
+        pushSeg(0.008, -0.008, tx, ty, 0.98, 0.42, 0.24, 0.65);
+        pushSeg(-0.008, 0.008, tx, ty, 0.98, 0.42, 0.24, 0.65);
+      } else if (mk === 'shkadov_foundry') {
+        const mirR = baseR * 1.85;
+        const arcSpan = (150 * Math.PI) / 180;
+        const aStart = (mega.angle || 0) + t * 0.04;
+        for (let k = 0; k < 18; k++) {
+          const a0 = aStart + (k / 18) * arcSpan;
+          const a1 = aStart + ((k + 1) / 18) * arcSpan;
+          pushSeg(Math.cos(a0) * mirR, Math.sin(a0) * mirR, Math.cos(a1) * mirR, Math.sin(a1) * mirR, 0.98, 0.76, 0.30, 0.85);
+        }
+      } else if (mk === 'matrioshka_shells') {
+        const r1 = baseR * 1.75;
+        const r2 = baseR * 2.05;
+        for (let k = 0; k < 24; k++) {
+          const a0 = (k / 24) * Math.PI * 2 + t * 0.06;
+          const a1 = ((k + 0.8) / 24) * Math.PI * 2 + t * 0.06;
+          pushSeg(Math.cos(a0) * r1, Math.sin(a0) * r1, Math.cos(a1) * r1, Math.sin(a1) * r1, 0.45, 0.92, 0.94, 0.72);
+          const b0 = (k / 24) * Math.PI * 2 - t * 0.04;
+          const b1 = ((k + 0.8) / 24) * Math.PI * 2 - t * 0.04;
+          pushSeg(Math.cos(b0) * r2, Math.sin(b0) * r2, Math.cos(b1) * r2, Math.sin(b1) * r2, 0.88, 0.82, 0.46, 0.56);
+        }
+      }
+    }
+
+    // R75: Siphons & CME solar-flare discharges
+    let siphonCount = 0;
+    if (Array.isArray(sp.siphons)) {
+      for (let i = 0; i < sp.siphons.length; i++) {
+        const sf = sp.siphons[i];
+        if (!sf || !sf.active) continue;
+        siphonCount++;
+        pushSeg(sf.srcX, sf.srcY, sf.dstX, sf.dstY, 0.96, 0.64, 0.28, 0.78);
+      }
+    } else if (sp.starLift && sp.starLift.siphonFlux > 0) {
+      siphonCount++;
+      const sR = (sp.star ? sp.star.radius : GAME.space.starRadius) * 2.2;
+      pushSeg(0, 0, Math.cos(t * 0.3) * sR, Math.sin(t * 0.3) * sR, 0.98, 0.66, 0.26, 0.82);
+    }
+    if ((sp.dyson?.solarStormTimer || 0) > 0 || (sp.starLift?.ownerScrambleTimer || 0) > 0) {
+      const fR = (sp.star ? sp.star.radius : GAME.space.starRadius) * 2.4;
+      for (let f = 0; f < 6; f++) {
+        const ang = (f / 6) * Math.PI * 2 + t * 0.6;
+        pushSeg(0, 0, Math.cos(ang) * fR, Math.sin(ang) * fR, 1.0, 0.48, 0.24, 0.72);
+      }
+    }
+
+    // R76: Shepherded Asteroids & Kinetic Impactors dashed arcs
+    const transfers = Array.isArray(sp.shepherded) ? sp.shepherded : (sp.shepherding?.activeTransfers || []);
+    let shepherdedCount = 0;
+    for (let i = 0; i < transfers.length; i++) {
+      const tr = transfers[i];
+      if (!tr || !tr.active) continue;
+      shepherdedCount++;
+      const isImp = tr.mode === 'impactor' || tr.kind === 'impactor';
+      const cr = isImp ? 0.98 : 0.45;
+      const cg = isImp ? 0.36 : 0.88;
+      const cb = isImp ? 0.24 : 0.82;
+      const ca = isImp ? 0.82 : 0.60;
+      for (let d = 0; d < 8; d += 2) {
+        const u0 = d / 8;
+        const u1 = (d + 1) / 8;
+        pushSeg(
+          tr.x + (tr.tx - tr.x) * u0, tr.y + (tr.ty - tr.y) * u0,
+          tr.x + (tr.tx - tr.x) * u1, tr.y + (tr.ty - tr.y) * u1,
+          cr, cg, cb, ca
+        );
+      }
+      if (tr.interceptedBy) {
+        pushSeg(tr.interceptedBy.x, tr.interceptedBy.y, tr.x, tr.y, 0.72, 0.98, 1.0, 0.90);
+      }
+    }
+
+    // R78: Rogue Interstellar Visitor hyperbolic dashed trajectory
+    const hasRogueVisitor = Boolean(sp.rogueVisitor && (sp.rogueVisitor.active || sp.rogueVisitor.state === 'transiting'));
+    if (hasRogueVisitor) {
+      const rv = sp.rogueVisitor;
+      const vx = rv.vx || 0.004;
+      const vy = rv.vy || -0.002;
+      const norm = Math.max(1e-5, Math.hypot(vx, vy));
+      const dx = vx / norm;
+      const dy = vy / norm;
+      // Coma tail opposite velocity
+      pushSeg(rv.x, rv.y, rv.x - dx * 0.09, rv.y - dy * 0.09, 0.72, 0.96, 1.0, 0.88);
+      for (let k = -4; k <= 4; k++) {
+        if (k === 0) continue;
+        const s0 = k * 0.07;
+        const s1 = s0 + 0.035;
+        pushSeg(rv.x + dx * s0, rv.y + dy * s0, rv.x + dx * s1, rv.y + dy * s1, 0.55, 0.88, 0.96, 0.42);
+      }
+    }
+
+    // R79: Space Rival Archetype visual indicators (Gardener hex perimeter / Corsair occlusion vector)
+    for (let i = 1; i < bodyCount; i++) {
+      const b = bodies[i];
+      if (b.spaceArchetype === 'silent_gardener') {
+        const hx = sp.bodyX[i], hy = sp.bodyY[i], hr = Math.max(0.035, b.radius * 1.9);
+        for (let k = 0; k < 6; k++) {
+          const a0 = (k / 6) * Math.PI * 2;
+          const a1 = ((k + 1) / 6) * Math.PI * 2;
+          pushSeg(hx + Math.cos(a0) * hr, hy + Math.sin(a0) * hr, hx + Math.cos(a1) * hr, hy + Math.sin(a1) * hr, 0.48, 0.86, 0.62, 0.45);
+        }
+      } else if (b.spaceArchetype === 'solar_occlusion_corsair') {
+        const bx = sp.bodyX[i], by = sp.bodyY[i];
+        const d = Math.max(0.05, Math.hypot(bx, by));
+        pushSeg(bx, by, (-bx / d) * 0.22, (-by / d) * 0.22, 0.82, 0.24, 0.28, 0.28);
       }
     }
 
@@ -538,7 +784,7 @@ export class SpaceRenderer {
       drawCalls++;
     }
 
-    // Draw 6: Batched Space Entities (Lagrange Relays + Ore Packets + Corsairs + Patrols — 1 instanced call)
+    // Draw 5: Batched Space Entities (Relays, Ore, Corsairs, Patrols, Raiders, R74-R78 Entities — 1 instanced draw)
     const ed = this._entityInstanceData;
     let eCnt = 0;
     const pushEnt = (x, y, r, cr, cg, cb, ca, kind) => {
@@ -584,12 +830,59 @@ export class SpaceRenderer {
       }
     }
 
+    // R74: Megastructure node markers
+    if (megaKind) {
+      const mR = (sp.star ? sp.star.radius : GAME.space.starRadius) * 1.9;
+      pushEnt(Math.cos(t * 0.2) * mR, Math.sin(t * 0.2) * mR, 0.016, 0.98, 0.86, 0.44, 0.95, 8.0);
+    }
+
+    // R76: Shepherded asteroids & Kinetic Impactors
+    for (let i = 0; i < transfers.length; i++) {
+      const tr = transfers[i];
+      if (!tr || !tr.active) continue;
+      const isImp = tr.mode === 'impactor' || tr.kind === 'impactor';
+      pushEnt(tr.x, tr.y, isImp ? 0.013 : 0.010, isImp ? 0.98 : 0.62, isImp ? 0.34 : 0.88, isImp ? 0.24 : 0.82, 0.96, isImp ? 3.0 : 2.0);
+    }
+
+    // R77: Lagrange Jammers + Jammed-body Lag Shroud halos
+    const jamList = Array.isArray(sp.jammers) ? sp.jammers : (sp.jammers?.nodes || []);
+    let jammerCount = 0;
+    for (let i = 0; i < jamList.length; i++) {
+      const jm = jamList[i];
+      if (!jm || !jm.alive) continue;
+      jammerCount++;
+      pushEnt(jm.x, jm.y, 0.012, 0.92, 0.28, 0.62, 0.95, 3.0);
+      pushEnt(jm.x, jm.y, Math.min(0.18, jm.radius || 0.06), 0.86, 0.28, 0.62, 0.55, 5.0);
+    }
+    for (let i = 1; i < bodyCount; i++) {
+      const b = bodies[i];
+      if (b.jammed || (b.jamLag || 0) > 0) {
+        pushEnt(sp.bodyX[i], sp.bodyY[i], Math.max(0.028, b.radius * 1.9), 0.64, 0.42, 0.92, 0.48, 5.0);
+      }
+    }
+
+    // R78: Feral Berserker Reef & Rogue Interstellar Visitor
+    const hasFeralReef = Boolean(sp.feralReef && sp.feralReef.active);
+    if (hasFeralReef) {
+      const fr = sp.feralReef;
+      const fx = Number.isFinite(fr.x) ? fr.x : 0.82;
+      const fy = Number.isFinite(fr.y) ? fr.y : 0.14;
+      pushEnt(fx, fy, 0.018, 0.94, 0.32, 0.58, 0.92, 6.0);
+      pushEnt(fx + 0.018, fy - 0.012, 0.013, 0.96, 0.54, 0.26, 0.88, 6.0);
+      pushEnt(fx - 0.015, fy + 0.014, 0.014, 0.88, 0.26, 0.62, 0.88, 6.0);
+    }
+    if (hasRogueVisitor) {
+      const rv = sp.rogueVisitor;
+      pushEnt(rv.x, rv.y, 0.018, 0.72, 0.96, 1.0, 0.98, 7.0);
+    }
+
     if (eCnt > 0) {
       gl.useProgram(this._progDisc);
       gl.uniform2f(this._uDisc.uScale, scaleX, scaleY);
       gl.uniform2f(this._uDisc.uPan, this.panX, this.panY);
       gl.uniform1f(this._uDisc.uAlpha, alpha);
       gl.uniform1f(this._uDisc.uTime, t);
+      if (this._uDisc.uSun2) gl.uniform4f(this._uDisc.uSun2, sun2X, sun2Y, sun2Lum, sun2W);
       gl.bindVertexArray(this._discVao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this._instVb);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, ed.subarray(0, eCnt * 8));
@@ -600,6 +893,31 @@ export class SpaceRenderer {
     gl.bindVertexArray(null);
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
+
+    // Update introspection stats & full-system M2.5 profiler telemetry
+    this.lastDrawCalls = drawCalls;
+    const st = this.lastStats;
+    st.drawCalls = drawCalls;
+    st.isFullSystem = isFullSystem;
+    st.stars = starCount;
+    st.bodies = bodyCount;
+    st.lineSegments = Math.floor(lPtr / 12);
+    st.entities = eCnt;
+    st.binaryActive = binaryActive;
+    st.megastructureKind = megaKind;
+    st.siphons = siphonCount;
+    st.shepherded = shepherdedCount;
+    st.jammers = jammerCount;
+    st.hasFeralReef = hasFeralReef;
+    st.hasRogueVisitor = hasRogueVisitor;
+
+    if (isFullSystem && engine.m25 && engine.m25.perf) {
+      engine.m25.perf.drawCalls = drawCalls;
+      const cap = GAME.m25Config?.spaceMaxDraws ?? 24;
+      if (drawCalls > cap) {
+        engine.m25.perf.drawAssertViolations = (engine.m25.perf.drawAssertViolations || 0) + 1;
+      }
+    }
 
     // 2D Diegetic System HUD Overlay (only clear in fullSystem mode)
     if (this.hudCtx) {
@@ -623,7 +941,8 @@ export class SpaceRenderer {
       return null;
     }
     if (sp.bodies) {
-      for (let i = 0; i < sp.bodies.length; i++) {
+      const bodyCount = Math.min(sp.bodies.length, sp.bodyX ? sp.bodyX.length : 0, MAX_BODY_INSTANCES);
+      for (let i = 0; i < bodyCount; i++) {
         if (sp.bodies[i].id === wp.id) {
           out.x = sp.bodyX[i];
           out.y = sp.bodyY[i];
@@ -644,18 +963,33 @@ export class SpaceRenderer {
     ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'center';
 
-    // Star label + Dyson Coverage % vs Optimum % readout (E32: "—" at 0)
+    // Star label + R83 NG+ badge + Dyson Coverage % vs Optimum % readout (E32: "—" at 0)
     const starPos = this.worldToScreen(0, 0);
+    const ngCycle = (sp.ngCycle | 0) || (engine.m25?.ngPlus?.cycle | 0) || 0;
+    const ngTag = ngCycle > 0 ? ` · NG+${ngCycle}` : '';
     ctx.fillStyle = 'rgba(255, 224, 165, 0.85)';
-    ctx.fillText(sp.star?.name || 'HELIOS-PRIME', starPos.sx, starPos.sy + 26);
+    ctx.fillText(`${(sp.star?.name || 'HELIOS-PRIME').toUpperCase()}${ngTag}`, starPos.sx, starPos.sy + 26);
     if (typeof engine.getDysonScoreSummary === 'function') {
       const ds = engine.getDysonScoreSummary();
       ctx.fillStyle = 'rgba(240, 210, 138, 0.88)';
       ctx.fillText(`DYSON ${ds.coverageDisplay} / OPT ${ds.optimumDisplay}`, starPos.sx, starPos.sy + 39);
     }
+    if (sp.megastructure && sp.megastructure.active) {
+      const mk = (sp.megastructure.kind || sp.megastructure.type || '').toUpperCase();
+      ctx.fillStyle = 'rgba(130, 236, 232, 0.88)';
+      ctx.fillText(mk, starPos.sx, starPos.sy + 52);
+    } else if ((sp.starLift?.quenchTimer || 0) > 0) {
+      ctx.fillStyle = 'rgba(245, 168, 92, 0.90)';
+      ctx.fillText(`LIFT QUENCHED ${Math.ceil(sp.starLift.quenchTimer)}S`, starPos.sx, starPos.sy + 52);
+    } else if ((sp.starLift?.ownerScrambleTimer || 0) > 0) {
+      ctx.fillStyle = 'rgba(245, 108, 92, 0.92)';
+      ctx.fillText('CME SCRAMBLE', starPos.sx, starPos.sy + 52);
+    }
 
+    const avatarBodyId = sp.avatar ? (sp.avatar.bodyId | 0) : (sp.avatarBody ?? 0);
     const bodies = sp.bodies || [];
-    for (let i = 0; i < bodies.length; i++) {
+    const hudBodyCount = Math.min(bodies.length, sp.bodyX ? sp.bodyX.length : 0, MAX_BODY_INSTANCES);
+    for (let i = 0; i < hudBodyCount; i++) {
       const b = bodies[i];
       const pos = this.worldToScreen(sp.bodyX[i], sp.bodyY[i]);
       const isFocused = b.id === sp.focusedPlanetId;
@@ -666,16 +1000,42 @@ export class SpaceRenderer {
         ctx.arc(pos.sx, pos.sy, 14, 0, Math.PI * 2);
         ctx.stroke();
       }
-      if (isFocused || b.kind === 'home' || b.kind === 'rival') {
+      if (isFocused || b.kind === 'home' || b.kind === 'rival' || b.id === avatarBodyId || b.jammed) {
         ctx.fillStyle = b.kind === 'rival'
           ? 'rgba(240, 142, 126, 0.90)'
           : 'rgba(220, 238, 240, 0.90)';
-        const lagStr = (b.id !== 0 && !b.occluded && b.telemetryLabel) ? ` · ${b.telemetryLabel.toUpperCase()}` : '';
-        const tag = b.occluded
-          ? `${b.name.toUpperCase()} [OCCLUDED]`
-          : `${b.name.toUpperCase()}${lagStr}`;
-        ctx.fillText(tag, pos.sx, pos.sy - 16);
+        let suffix = '';
+        if (b.id === avatarBodyId && b.id !== 0) {
+          suffix = ' [LIVE · AVATAR]';
+        } else if (b.occluded) {
+          suffix = ' [OCCLUDED]';
+        } else if (b.jammed || (b.jamLag || 0) > 0) {
+          suffix = ` [JAMMED +${Math.round(b.jamLag || 0)}S]`;
+        } else if (b.id !== 0 && b.telemetryLabel) {
+          suffix = ` · ${b.telemetryLabel.toUpperCase()}`;
+        }
+        if (b.spaceArchetype) {
+          const badge = b.spaceArchetype === 'silent_gardener' ? 'GARDENER'
+            : (b.spaceArchetype === 'locust_nomad' ? 'NOMAD' : 'CORSAIR');
+          suffix += ` · ${badge}`;
+        }
+        ctx.fillText(`${b.name.toUpperCase()}${suffix}`, pos.sx, pos.sy - 16);
       }
+    }
+
+    // R78: Feral Reef & Rogue Visitor HUD tags
+    if (sp.feralReef && sp.feralReef.active) {
+      const fx = Number.isFinite(sp.feralReef.x) ? sp.feralReef.x : 0.82;
+      const fy = Number.isFinite(sp.feralReef.y) ? sp.feralReef.y : 0.14;
+      const fp = this.worldToScreen(fx, fy);
+      ctx.fillStyle = 'rgba(240, 118, 168, 0.88)';
+      ctx.fillText(`FERAL REEF [${sp.feralReef.provoked ? 'PROVOKED' : 'QUARANTINE'}]`, fp.sx, fp.sy - 14);
+    }
+    if (sp.rogueVisitor && (sp.rogueVisitor.active || sp.rogueVisitor.state === 'transiting')) {
+      const vp = this.worldToScreen(sp.rogueVisitor.x, sp.rogueVisitor.y);
+      const eta = Math.max(0, Math.round((sp.rogueVisitor.durationSec || 600) - (sp.rogueVisitor.elapsedSec || 0)));
+      ctx.fillStyle = 'rgba(154, 244, 255, 0.92)';
+      ctx.fillText(`ROGUE VISITOR · T−${eta}S`, vp.sx, vp.sy - 16);
     }
 
     // Expanding light-cone rings (Wave B2)
@@ -704,7 +1064,7 @@ export class SpaceRenderer {
       for (let i = 0; i < pulses.length; i++) {
         const p = pulses[i];
         let bIdx = -1;
-        for (let j = 0; j < bodies.length; j++) {
+        for (let j = 0; j < hudBodyCount; j++) {
           if (bodies[j].id === p.bodyId) { bIdx = j; break; }
         }
         if (bIdx < 0) continue;

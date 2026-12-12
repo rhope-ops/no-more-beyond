@@ -83,8 +83,10 @@ import { GAME } from '../src/catalog.js';
 // 4. Safety Valve 3 (R30): Home-Field 1.5x Defense & W1-2 25% Core HP Loss Cap
 {
   // 4a. 1.5x Home-Field Defense inside own Core radius vs neutral ground
+  // Phase A (flag-off) model: home field multiplies outgoing damage; M2.5 folds it into the single defAdv clamp
+  // (incoming damage), so this probe keeps the world flag-off whatever GAME.m25 defaults to.
   const runCombatProbe = (insideHome) => {
-    const e = new NMBEngine(1337);
+    const e = new NMBEngine(1337, { m25: false });
     e.phase = 'accumulation';
     e.m2.supplyFactor = 1.0;
     e.exhaustion = 0;

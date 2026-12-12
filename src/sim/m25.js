@@ -1,0 +1,730 @@
+// Phase A.5 (M2.5) Foundation, Multi-Goal Geodesic Flow Field (R60),
+// Finite Mass Ledgers (R44/R50/R51) & m25Version:1 Save Migration (R58/E54).
+// Zero circular imports (imports only GAME from ../catalog.js).
+
+import { GAME } from '../catalog.js';
+
+export const M25_VERSION = 1;
+export const M25_FLOW_W = 64;
+export const M25_FLOW_H = 48;
+export const M25_FLOW_CELLS = M25_FLOW_W * M25_FLOW_H; // 3072
+export const M25_FLOW_MAX_GOALS = 64; // 16 Hive Cores + 48 LRU (Relays, Pings, vein clusters)
+export const M25_FLOW_CORE_SLOTS = 16;
+export const M25_FLOW_BFS_BUDGET = 256;
+export const M25_FLOW_MAX_SEEDS = 16; // extra BFS sources per multi-source goal (4A Autonomy veins)
+export const M25_UNREACHABLE = 0xFFFF;
+export const M25_NULL_PROBE = 0xFFFF;
+
+export const M25_SEA_LEVEL = -0.02;
+export const M25_FORD_MIN = -0.14;
+export const M25_FORD_MAX = -0.05;
+export const M25_QUARRY_FLOOR_MIN = -0.015; // strictly above SEA_LEVEL (-0.02)
+
+const PASS_GROUND = 1;
+const PASS_BRIDGE = 2;
+const PASS_MARINE = 4;
+
+// 8-neighbor offsets (dx, dy, cost in fixed-point tenths: 10 cardinal, 14 diagonal)
+const NBR_DX = new Int8Array([-1, 1, 0, 0, -1, 1, -1, 1]);
+const NBR_DY = new Int8Array([0, 0, -1, 1, -1, -1, 1, 1]);
+const NBR_COST = new Uint8Array([10, 10, 10, 10, 14, 14, 14, 14]);
+// Quantized unit direction vectors pointing FROM neighbor TO parent (i.e. -dx, -dy)
+const DIR_QX = new Int8Array([127, -127, 0, 0, 90, -90, 90, -90]);
+const DIR_QY = new Int8Array([0, 0, 127, -127, 90, 90, -90, -90]);
+
+const TRACE_CARVE_FRAC = [0.10, 0.08, 0.05]; // Rare (tier 2), Exotic (tier 3), Nevenite (tier 4)
+
+export function worldToFlowCell(wx, wy) {
+  let nx = (wx + 1.0) * 0.5;
+  nx = nx - Math.floor(nx);
+  const gx = Math.max(0, Math.min(M25_FLOW_W - 1, (nx * M25_FLOW_W) | 0));
+  const ny = Math.max(0, Math.min(0.999999, (wy + 0.85) / 1.70));
+  const gy = Math.max(0, Math.min(M25_FLOW_H - 1, (ny * M25_FLOW_H) | 0));
+  return gy * M25_FLOW_W + gx;
+}
+
+function createFlowSlot() {
+  return {
+    key: '',
+    goalCell: -1,
+    marine: false,
+    dirty: false,
+    ready: false,
+    lastUsedTick: 0,
+    seeds: null, // Uint16Array(M25_FLOW_MAX_SEEDS) of extra source cells, allocated on first multi-source use
+    seedCount: 0,
+    qHead: 0,
+    qTail: 0,
+    dirs: new Int8Array(M25_FLOW_CELLS * 2),
+    dists: new Uint16Array(M25_FLOW_CELLS),
+    queue: new Uint16Array(M25_FLOW_CELLS)
+  };
+}
+
+// R44: GAME.m25 is the default; an explicit boolean config.m25 wins (config.m25 === false keeps a world flag-off).
+export function isM25On(config) {
+  return (config && typeof config.m25 === 'boolean') ? config.m25 : Boolean(GAME.m25);
+}
+
+export function initM25State(seed, config = {}) {
+  const enabled = isM25On(config);
+  return {
+    version: M25_VERSION,
+    enabled,
+    tick: 0,
+    // Focal Coherence integer Charge Q in [0, 600] (R47/E54)
+    focalChargeQ: 300,
+    // R62: fractional carry of player overflow replications paid as real swarm probes
+    swarmRepAcc: 0,
+    // Finite Crust Trace Reservoirs (16x12 = 192 blocks x 3 tiers: Rare/Exotic/Nevenite)
+    traceMu: new Int32Array(192 * 3),
+    trace0Mu: new Int32Array(192 * 3),
+    traceCarved: false,
+    // Finite Orbital Rock Reservoirs (8 rocks x 3 tiers: Rare/Exotic/Nevenite)
+    rockMassMu: new Int32Array(8 * 3),
+    rockDiscretized: false,
+    // Finite Abyssal Vent & Geothermal Rift ledgers (P6)
+    ventMu: new Int32Array(64),
+    thermalMu: new Int32Array(64),
+    // R60 Multi-Goal Geodesic Flow Field (<= 64 goals, lazy slot allocation, zero per-tick GC)
+    flow: {
+      passMask: new Uint8Array(M25_FLOW_CELLS),
+      passBuilt: false,
+      slots: new Array(M25_FLOW_MAX_GOALS).fill(null),
+      keyToSlot: Object.create(null),
+      rrCursor: 0,
+      lastTickCells: 0
+    },
+    // R88 Perf ratchet & F9 profiler telemetry (updated zero-GC)
+    perf: {
+      simMs: 0,
+      flowMs: 0,
+      lastBfsCells: 0,
+      drawCalls: 0,
+      drawAssertViolations: 0
+    },
+    presence: null,
+    coop: null,
+    engines: null,
+    chains: null,
+    swarm64k: null,
+    sunVec: { x: 0.9, y: 0.27, z: 0.34, angle: 0.45 },
+    terrTex: null,
+    terrTimer: 0,
+    mutators: [],
+    replay: null,
+    ngPlus: { cycle: 0, starType: 'G', binarySun: false },
+    mods: {
+      plasmidProbAdd: 0,
+      plasmidTtlMult: 1.0,
+      plasmidMaxTransfers: 3,
+      fixationCarriers: 30,
+      delProbMult: 1.0,
+      benProbAdd: 0,
+      sporeHullMult: 1.0,
+      sporeWakeAddSec: 0,
+      sporeWakeSpeedBonus: 0,
+      unlocksPhage: false,
+      crisprSec: 180,
+      myceliaFrag: 0.12,
+      slingCountAdd: 0,
+      slingCdSec: 60,
+      minChainLinks: 96,
+      retractBothHalves: false,
+      chainUpkeepMult: 1.0,
+      conversionDeposit: 6,
+      shelterGainMult: 1.0,
+      volatileDecayMult: 1.0,
+      sporeWakeFidDelta: 0,
+      aberrMult: 1.0,
+      phageTtlMult: 1.0,
+      edgeUpkeepMult: 1.0,
+      speedMult: 1.0
+    }
+  };
+}
+
+export function initM25MassLedgers(engine, force = false) {
+  const m = engine.m25;
+  if (!m) return;
+  // Carve finite crust trace reservoirs from existing seeded veins (R50, zero minted mass)
+  if (!m.traceCarved || force) {
+    m.traceMu.fill(0);
+    m.trace0Mu.fill(0);
+    const nodes = engine.nodes || [];
+    for (let i = 0; i < nodes.length; i++) {
+      const nd = nodes[i];
+      if (!nd || nd.amount <= 0) continue;
+      // Only Rare (2), Exotic (3), Nevenite (4); Uncommon (1) untouched (R30 guarantee)
+      if (nd.tier < 2 || nd.tier > 4) continue;
+      const tIdx = nd.tier - 2;
+      const frac = TRACE_CARVE_FRAC[tIdx];
+      const carve = nd.amount * frac;
+      const mu = Math.floor(carve * 1000);
+      if (mu <= 0) continue;
+      nd.amount = Math.max(0, nd.amount - mu / 1000);
+      let nx = (nd.x + 1.0) * 0.5;
+      nx = nx - Math.floor(nx);
+      const bx = Math.max(0, Math.min(15, (nx * 16) | 0));
+      const by = Math.max(0, Math.min(11, (((nd.y + 0.85) / 1.70) * 12) | 0));
+      const off = (by * 16 + bx) * 3 + tIdx;
+      m.traceMu[off] += mu;
+      m.trace0Mu[off] += mu;
+    }
+    m.traceCarved = true;
+  }
+  // Discretize orbital rock mass into rockMassMu (R51, zero minted mass)
+  if (!m.rockDiscretized || force) {
+    m.rockMassMu.fill(0);
+    const orbs = engine.orbitalNodes || [];
+    const k = Math.min(8, orbs.length);
+    for (let o = 0; o < k; o++) {
+      const on = orbs[o];
+      if (!on || on.amount <= 0) continue;
+      const tIdx = Math.max(0, Math.min(2, (on.tier || 2) - 2));
+      m.rockMassMu[o * 3 + tIdx] = Math.max(0, Math.round(on.amount * 1000));
+    }
+    m.rockDiscretized = true;
+  }
+}
+
+export function buildM25Passability(engine) {
+  const m = engine.m25;
+  if (!m || !engine._geoGrid) return false;
+  const geo = engine._geoGrid;
+  const geoW = engine._geoW || 256;
+  const geoH = engine._geoH || 192;
+  const mask = m.flow.passMask;
+  const landThresh = GAME.geography?.waterThreshold ?? -0.05;
+  const mtnThresh = GAME.geography?.mountainThreshold ?? 0.52;
+  let changed = !m.flow.passBuilt;
+
+  for (let fy = 0; fy < M25_FLOW_H; fy++) {
+    const gy = Math.min(geoH - 1, fy * 4 + 2);
+    const gRow = gy * geoW;
+    const fRow = fy * M25_FLOW_W;
+    for (let fx = 0; fx < M25_FLOW_W; fx++) {
+      const gx = Math.min(geoW - 1, fx * 4 + 2);
+      const h = geo[gRow + gx];
+      let bits = 0;
+      if (h >= landThresh && h <= mtnThresh) bits |= PASS_GROUND;
+      if (h < M25_SEA_LEVEL) bits |= PASS_MARINE;
+      const idx = fRow + fx;
+      if (mask[idx] !== bits) {
+        mask[idx] = bits;
+        changed = true;
+      }
+    }
+  }
+
+  // Mark Living Bridges as weighted passable strait cells (R60)
+  const bridges = engine.bridges || [];
+  for (let b = 0; b < bridges.length; b++) {
+    const br = bridges[b];
+    if (!br) continue;
+    const c = worldToFlowCell(br.x ?? 0, br.y ?? 0);
+    if ((mask[c] & PASS_BRIDGE) === 0) {
+      mask[c] |= PASS_BRIDGE;
+      changed = true;
+    }
+  }
+
+  m.flow.passBuilt = true;
+  if (changed) {
+    markAllM25FlowDirty(engine);
+  }
+  return changed;
+}
+
+export function markAllM25FlowDirty(engine) {
+  const fl = engine.m25?.flow;
+  if (!fl) return;
+  for (let i = 0; i < M25_FLOW_MAX_GOALS; i++) {
+    const sl = fl.slots[i];
+    if (sl && sl.key) {
+      sl.dirty = true;
+      sl.ready = false;
+      sl.qHead = 0;
+      sl.qTail = 0;
+    }
+  }
+}
+
+export function requestM25FlowGoal(engine, goalKey, wx, wy, marine = false, coreSlot = -1) {
+  const m = engine.m25;
+  if (!m) return -1;
+  const fl = m.flow;
+  if (!fl.passBuilt) buildM25Passability(engine);
+
+  const cell = worldToFlowCell(wx, wy);
+  let idx = fl.keyToSlot[goalKey];
+  if (idx !== undefined && fl.slots[idx]) {
+    const sl = fl.slots[idx];
+    sl.lastUsedTick = m.tick;
+    if (sl.goalCell !== cell || sl.marine !== marine) {
+      sl.goalCell = cell;
+      sl.marine = marine;
+      sl.dirty = true;
+      sl.ready = false;
+      sl.qHead = 0;
+      sl.qTail = 0;
+    }
+    return idx;
+  }
+
+  // Pick slot: 0..15 reserved for Hive Cores, 16..63 LRU for Relays/Pings/veins
+  if (coreSlot >= 0 && coreSlot < M25_FLOW_CORE_SLOTS) {
+    idx = coreSlot;
+  } else {
+    let bestIdx = M25_FLOW_CORE_SLOTS;
+    let oldestTick = Infinity;
+    for (let i = M25_FLOW_CORE_SLOTS; i < M25_FLOW_MAX_GOALS; i++) {
+      const cand = fl.slots[i];
+      if (!cand) {
+        bestIdx = i;
+        break;
+      }
+      if (cand.lastUsedTick < oldestTick) {
+        oldestTick = cand.lastUsedTick;
+        bestIdx = i;
+      }
+    }
+    idx = bestIdx;
+  }
+
+  if (fl.slots[idx] && fl.slots[idx].key) {
+    delete fl.keyToSlot[fl.slots[idx].key];
+  }
+  if (!fl.slots[idx]) fl.slots[idx] = createFlowSlot();
+  const sl = fl.slots[idx];
+  sl.key = goalKey;
+  sl.goalCell = cell;
+  sl.seedCount = 0;
+  sl.marine = marine;
+  sl.dirty = true;
+  sl.ready = false;
+  sl.lastUsedTick = m.tick;
+  sl.qHead = 0;
+  sl.qTail = 0;
+  fl.keyToSlot[goalKey] = idx;
+  return idx;
+}
+
+// 4A: multi-source goal: cells flow toward the nearest of `count` points (xy = [x0, y0, x1, y1, ...]).
+// The first point is the slot's goalCell; up to M25_FLOW_MAX_SEEDS more are extra BFS sources.
+export function requestM25FlowGoalMulti(engine, goalKey, xy, count) {
+  if (!engine.m25 || count <= 0) return -1;
+  const idx = requestM25FlowGoal(engine, goalKey, xy[0], xy[1], false, -1);
+  if (idx < 0) return idx;
+  const sl = engine.m25.flow.slots[idx];
+  if (!sl.seeds) sl.seeds = new Uint16Array(M25_FLOW_MAX_SEEDS);
+  const n = Math.min(M25_FLOW_MAX_SEEDS, count - 1);
+  let changed = n !== sl.seedCount;
+  for (let k = 0; k < n; k++) {
+    const c = worldToFlowCell(xy[(k + 1) * 2], xy[(k + 1) * 2 + 1]);
+    if (sl.seeds[k] !== c) { sl.seeds[k] = c; changed = true; }
+  }
+  sl.seedCount = n;
+  if (changed) {
+    sl.dirty = true;
+    sl.ready = false;
+    sl.qHead = 0;
+    sl.qTail = 0;
+  }
+  return idx;
+}
+
+export function stepM25FlowField(engine, budget = M25_FLOW_BFS_BUDGET) {
+  const m = engine.m25;
+  if (!m || !m.enabled) return 0;
+  const fl = m.flow;
+  if (!fl.passBuilt) buildM25Passability(engine);
+
+  const mask = fl.passMask;
+  let remaining = budget;
+  let processed = 0;
+
+  for (let tries = 0; tries < M25_FLOW_MAX_GOALS && remaining > 0; tries++) {
+    const idx = (fl.rrCursor + tries) % M25_FLOW_MAX_GOALS;
+    const sl = fl.slots[idx];
+    if (!sl || !sl.dirty || sl.goalCell < 0) continue;
+
+    // Initialize BFS if starting fresh
+    if (sl.qHead === 0 && sl.qTail === 0) {
+      sl.dists.fill(M25_UNREACHABLE);
+      sl.dirs.fill(0);
+      sl.dists[sl.goalCell] = 0;
+      sl.queue[0] = sl.goalCell;
+      sl.qTail = 1;
+      for (let k = 0; k < sl.seedCount; k++) {
+        const c = sl.seeds[k];
+        if (sl.dists[c] !== 0) {
+          sl.dists[c] = 0;
+          sl.queue[sl.qTail++] = c;
+        }
+      }
+    }
+
+    const passReq = sl.marine ? PASS_MARINE : (PASS_GROUND | PASS_BRIDGE);
+    const dists = sl.dists;
+    const dirs = sl.dirs;
+    const queue = sl.queue;
+
+    while (sl.qHead < sl.qTail && remaining > 0) {
+      const cur = queue[sl.qHead++];
+      const curDist = dists[cur];
+      const cx = cur % M25_FLOW_W;
+      const cy = (cur / M25_FLOW_W) | 0;
+      remaining--;
+      processed++;
+
+      for (let n = 0; n < 8; n++) {
+        const ny = cy + NBR_DY[n];
+        if (ny < 0 || ny >= M25_FLOW_H) continue;
+        let nx = cx + NBR_DX[n];
+        if (nx < 0) nx += M25_FLOW_W;
+        else if (nx >= M25_FLOW_W) nx -= M25_FLOW_W;
+        const nIdx = ny * M25_FLOW_W + nx;
+        if ((mask[nIdx] & passReq) === 0) continue;
+        const nd = curDist + NBR_COST[n];
+        if (nd < dists[nIdx]) {
+          dists[nIdx] = nd;
+          dirs[nIdx * 2] = DIR_QX[n];
+          dirs[nIdx * 2 + 1] = DIR_QY[n];
+          if (sl.qTail < M25_FLOW_CELLS) {
+            queue[sl.qTail++] = nIdx;
+          }
+        }
+      }
+    }
+
+    if (sl.qHead >= sl.qTail) {
+      sl.dirty = false;
+      sl.ready = true;
+      sl.qHead = 0;
+      sl.qTail = 0;
+    }
+    fl.rrCursor = (idx + 1) % M25_FLOW_MAX_GOALS;
+    break;
+  }
+
+  fl.lastTickCells = processed;
+  m.perf.lastBfsCells = processed;
+  return processed;
+}
+
+export function sampleM25Flow(engine, goalKey, wx, wy, out) {
+  const fl = engine.m25?.flow;
+  if (!fl) {
+    out.dx = 0; out.dy = 0; out.dist = M25_UNREACHABLE;
+    return out;
+  }
+  const idx = fl.keyToSlot[goalKey];
+  if (idx === undefined || !fl.slots[idx]) {
+    out.dx = 0; out.dy = 0; out.dist = M25_UNREACHABLE;
+    return out;
+  }
+  const sl = fl.slots[idx];
+  sl.lastUsedTick = engine.m25.tick;
+  const c = worldToFlowCell(wx, wy);
+  const d = sl.dists[c];
+  out.dist = d;
+  if (d === M25_UNREACHABLE || d === 0) {
+    out.dx = 0;
+    out.dy = 0;
+  } else {
+    out.dx = sl.dirs[c * 2] / 127;
+    out.dy = sl.dirs[c * 2 + 1] / 127;
+  }
+  return out;
+}
+
+function clampInt(v, lo, hi, fallback) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback;
+  const iv = Math.trunc(v);
+  return iv < lo ? lo : (iv > hi ? hi : iv);
+}
+
+function clampNum(v, lo, hi, fallback) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback;
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+const VALID_MUTATORS_M25 = new Set(['TIDAL', 'ARCH', 'BOMB', 'PANTHEON', 'SANDBOX', 'ZEN']);
+const VALID_STAR_TYPES = new Set(['G', 'K', 'M', 'F', 'B', 'BINARY']);
+
+// R44/R62: per-faction count of live swarm probes above the legacy (physical SoA) pool. Save-time only.
+function serializeSwarmExtra(engine, pool) {
+  const legacy = new Int32Array(16);
+  const hw = Math.min(engine.maxProbes | 0, engine._highWaterSlot | 0);
+  for (let p = 0; p < hw; p++) {
+    if (engine.alive[p] && engine.faction[p] < 16) legacy[engine.faction[p]]++;
+  }
+  const out = new Array(16);
+  for (let f = 0; f < 16; f++) {
+    const n = (pool.factionCounts[f] | 0) - legacy[f];
+    out[f] = n > 0 ? n : 0;
+  }
+  return out;
+}
+
+// R45: the player's doctrine wave state (absolute m25 ticks), so a reload neither drops nor repeats a wave.
+function serializeDoctrine(pr) {
+  return {
+    base: pr.docBase[0],
+    pending: pr.docPending[0],
+    floor: pr.docFloor[0],
+    lockout: pr.docLockout[0],
+    settle: pr.docSettle[0],
+    head: pr.wvHead[0],
+    count: pr.wvCount[0],
+    emit: Array.from(pr.wvEmit.subarray(0, 4)),
+    done: Array.from(pr.wvDone.subarray(0, 4)),
+    doc: Array.from(pr.wvDoc.subarray(0, 4)),
+    T: Array.from(pr.wvT.subarray(0, 4))
+  };
+}
+
+// R45/R58: restore the player's doctrine wave state; a save without it settles on the saved riskIdx/priorityIdx.
+function restoreDoctrine(engine, pr, raw) {
+  const saved = clampInt(engine.riskIdx, 0, 2, 1) * 3 + clampInt(engine.priorityIdx, 0, 2, 1);
+  const tick = engine.m25.tick | 0;
+  pr.docPending[0] = 255;
+  pr.docLockout[0] = 0;
+  pr.wvHead[0] = 0;
+  pr.wvCount[0] = 0;
+  pr.docSettle[0] = 0;
+  pr.docBase[0] = saved;
+  pr.docFloor[0] = saved;
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const cnt = clampInt(raw.count, 0, 4, 0);
+    const ok = ['emit', 'done', 'doc', 'T'].every(k => Array.isArray(raw[k]) && raw[k].length === 4);
+    if (ok) {
+      pr.docBase[0] = clampInt(raw.base, 0, 8, saved);
+      const pend = clampInt(raw.pending, 0, 255, 255);
+      pr.docPending[0] = pend <= 8 ? pend : 255;
+      pr.docFloor[0] = clampInt(raw.floor, 0, 8, saved);
+      pr.docLockout[0] = clampInt(raw.lockout, 0, tick + 160, 0);
+      pr.docSettle[0] = clampInt(raw.settle, 0, tick + 120, 0);
+      pr.wvHead[0] = clampInt(raw.head, 0, 3, 0);
+      pr.wvCount[0] = cnt;
+      for (let s = 0; s < 4; s++) {
+        pr.wvEmit[s] = clampInt(raw.emit[s], 0, tick, 0);
+        pr.wvDone[s] = clampInt(raw.done[s], -1, tick, -1);
+        pr.wvDoc[s] = clampInt(raw.doc[s], 0, 8, saved);
+        pr.wvT[s] = clampInt(raw.T[s], 50, 120, 80);
+      }
+      // riskIdx/priorityIdx mirror the emitted doctrine (setDoctrine and _tickM25Doctrine keep them equal)
+      engine.riskIdx = (pr.docBase[0] / 3) | 0;
+      engine.priorityIdx = pr.docBase[0] % 3;
+    }
+  }
+  // Placeholder only: restoreM25's caller (save.js) resolves each cell from the restored waves with
+  // resolveDoctrineCells, so cells an in-flight front already reached keep its doctrine.
+  pr.docCell.fill(pr.docFloor[0], 0, M25_FLOW_CELLS);
+}
+
+export function serializeM25(engine) {
+  const m = engine.m25;
+  if (!m) return null;
+  return {
+    m25Version: M25_VERSION,
+    enabled: Boolean(m.enabled),
+    tick: m.tick | 0,
+    focalChargeQ: clampInt(m.focalChargeQ, 0, 600, 300),
+    traceCarved: Boolean(m.traceCarved),
+    rockDiscretized: Boolean(m.rockDiscretized),
+    traceMu: Array.from(m.traceMu),
+    trace0Mu: Array.from(m.trace0Mu),
+    rockMassMu: Array.from(m.rockMassMu),
+    ventMu: Array.from(m.ventMu),
+    thermalMu: Array.from(m.thermalMu),
+    quarryDepth: m.presence ? Array.from(m.presence.quarryDepth) : null,
+    archiveInterest: m.presence ? Array.from(m.presence.archiveInterest) : null,
+    myceliaMigrations: m.engines ? Array.from(m.engines.myceliaMigrations) : null,
+    myceliaFrag: m.engines ? Array.from(m.engines.myceliaFrag) : null,
+    spireProgress: m.coop ? clampInt(m.coop.spireProgress, 0, 1000, 0) : 0,
+    spireDecodedBy: m.coop ? clampInt(m.coop.spireDecodedBy, -1, 15, -1) : -1,
+    swarm64kStats: m.swarm64k ? {
+      activeCount: m.swarm64k.activeCount | 0,
+      totalCasualties: m.swarm64k.totalCasualties | 0,
+      maxProbes: m.swarm64k.maxProbes | 0,
+      // R44/R62: live swarm probes per faction above the legacy physical pool (rebuilt on load)
+      extra: serializeSwarmExtra(engine, m.swarm64k),
+      repAcc: clampNum(m.swarmRepAcc, 0, 1, 0)
+    } : null,
+    doctrine: m.presence ? serializeDoctrine(m.presence) : null,
+    chainsStats: m.chains ? {
+      totalDebitedMu: m.chains.totalDebitedMu | 0,
+      totalCreditedMu: m.chains.totalCreditedMu | 0,
+      totalRefundedMu: m.chains.totalRefundedMu | 0
+    } : null,
+    mutators: Array.isArray(m.mutators) ? m.mutators.slice(0, 8) : [],
+    ngPlus: m.ngPlus ? {
+      cycle: clampInt(m.ngPlus.cycle, 0, 999, 0),
+      starType: VALID_STAR_TYPES.has(m.ngPlus.starType) ? m.ngPlus.starType : 'G',
+      binarySun: Boolean(m.ngPlus.binarySun)
+    } : { cycle: 0, starType: 'G', binarySun: false },
+    mods: m.mods ? { ...m.mods } : null
+  };
+}
+
+export function restoreM25(engine, rawM25) {
+  const m = engine.m25;
+  if (!m) return;
+  if (!rawM25 || typeof rawM25 !== 'object' || Array.isArray(rawM25)) {
+    // E54: Pre-M2.5 Phase A v:2 save migration -> Q=300, carve traceMu & rockMassMu from remaining stocks
+    m.focalChargeQ = 300;
+    m.tick = 0;
+    m.traceCarved = false;
+    m.rockDiscretized = false;
+    if (m.enabled) {
+      if (typeof engine._initM25Subsystems === 'function' && !m.presence) {
+        engine._initM25Subsystems();
+      }
+      initM25MassLedgers(engine, true);
+    }
+    if (m.presence && m.presence.fcQ) {
+      m.presence.fcQ[0] = 300;
+    }
+    if (m.presence) restoreDoctrine(engine, m.presence, null);
+    return;
+  }
+  m.version = M25_VERSION;
+  m.enabled = engine.config?.m25 === false ? false : Boolean(isM25On(engine.config) || rawM25.enabled);
+  m.tick = clampInt(rawM25.tick, 0, 0x3FFFFFFF, 0);
+  m.focalChargeQ = clampInt(rawM25.focalChargeQ, 0, 600, 300);
+
+  // Hydrate subsystems if m.enabled flipped true during restore before writing typed arrays
+  if (m.enabled && typeof engine._initM25Subsystems === 'function' && !m.presence) {
+    engine._initM25Subsystems();
+  }
+
+  if (Array.isArray(rawM25.traceMu) && rawM25.traceMu.length === m.traceMu.length) {
+    for (let i = 0; i < m.traceMu.length; i++) {
+      m.traceMu[i] = clampInt(rawM25.traceMu[i], 0, 0x3FFFFFFF, 0);
+    }
+    m.traceCarved = Boolean(rawM25.traceCarved);
+  } else {
+    m.traceCarved = false;
+  }
+  if (Array.isArray(rawM25.trace0Mu) && rawM25.trace0Mu.length === m.trace0Mu.length) {
+    for (let i = 0; i < m.trace0Mu.length; i++) {
+      m.trace0Mu[i] = Math.max(m.traceMu[i], clampInt(rawM25.trace0Mu[i], 0, 0x3FFFFFFF, 0));
+    }
+  }
+  if (Array.isArray(rawM25.rockMassMu) && rawM25.rockMassMu.length === m.rockMassMu.length) {
+    for (let i = 0; i < m.rockMassMu.length; i++) {
+      m.rockMassMu[i] = clampInt(rawM25.rockMassMu[i], 0, 0x3FFFFFFF, 0);
+    }
+    m.rockDiscretized = Boolean(rawM25.rockDiscretized);
+  } else {
+    m.rockDiscretized = false;
+  }
+  if (Array.isArray(rawM25.ventMu) && rawM25.ventMu.length === m.ventMu.length) {
+    for (let i = 0; i < m.ventMu.length; i++) {
+      m.ventMu[i] = clampInt(rawM25.ventMu[i], 0, 0x3FFFFFFF, 0);
+    }
+  }
+  if (Array.isArray(rawM25.thermalMu) && rawM25.thermalMu.length === m.thermalMu.length) {
+    for (let i = 0; i < m.thermalMu.length; i++) {
+      m.thermalMu[i] = clampInt(rawM25.thermalMu[i], 0, 0x3FFFFFFF, 0);
+    }
+  }
+
+  // Restore presence arrays (clamped)
+  if (m.presence) {
+    m.presence.fcQ[0] = m.focalChargeQ;
+    restoreDoctrine(engine, m.presence, rawM25.doctrine);
+    if (Array.isArray(rawM25.quarryDepth) && rawM25.quarryDepth.length === m.presence.quarryDepth.length) {
+      for (let i = 0; i < m.presence.quarryDepth.length; i++) {
+        m.presence.quarryDepth[i] = clampInt(rawM25.quarryDepth[i], 0, 15, 0);
+      }
+    }
+    if (Array.isArray(rawM25.archiveInterest) && rawM25.archiveInterest.length === m.presence.archiveInterest.length) {
+      for (let i = 0; i < m.presence.archiveInterest.length; i++) {
+        m.presence.archiveInterest[i] = clampNum(rawM25.archiveInterest[i], 0, 0.25, 0);
+      }
+    }
+  }
+
+  // Restore engines arrays (clamped)
+  if (m.engines) {
+    if (Array.isArray(rawM25.myceliaMigrations) && rawM25.myceliaMigrations.length === m.engines.myceliaMigrations.length) {
+      for (let i = 0; i < m.engines.myceliaMigrations.length; i++) {
+        m.engines.myceliaMigrations[i] = clampInt(rawM25.myceliaMigrations[i], 0, 2, 0);
+      }
+    }
+    if (Array.isArray(rawM25.myceliaFrag) && rawM25.myceliaFrag.length === m.engines.myceliaFrag.length) {
+      for (let i = 0; i < m.engines.myceliaFrag.length; i++) {
+        m.engines.myceliaFrag[i] = clampNum(rawM25.myceliaFrag[i], 0, 0.24, 0);
+      }
+    }
+  }
+
+  // Restore coop spire state (clamped)
+  if (m.coop) {
+    m.coop.spireProgress = clampInt(rawM25.spireProgress, 0, 1000, 0);
+    m.coop.spireDecodedBy = clampInt(rawM25.spireDecodedBy, -1, 15, -1);
+  }
+
+  // Restore swarm64k & chains summary stats
+  if (m.swarm64k && rawM25.swarm64kStats && typeof rawM25.swarm64kStats === 'object') {
+    m.swarm64k.totalCasualties = clampInt(rawM25.swarm64kStats.totalCasualties, 0, 0x3FFFFFFF, 0);
+    m.swarmRepAcc = clampNum(rawM25.swarm64kStats.repAcc, 0, 1, 0);
+  }
+  if (m.chains && rawM25.chainsStats && typeof rawM25.chainsStats === 'object') {
+    m.chains.totalDebitedMu = clampInt(rawM25.chainsStats.totalDebitedMu, 0, 0x3FFFFFFF, 0);
+    m.chains.totalCreditedMu = clampInt(rawM25.chainsStats.totalCreditedMu, 0, 0x3FFFFFFF, 0);
+    m.chains.totalRefundedMu = clampInt(rawM25.chainsStats.totalRefundedMu, 0, 0x3FFFFFFF, 0);
+  }
+
+  // Restore mutators, ngPlus, mods (clamped)
+  if (Array.isArray(rawM25.mutators)) {
+    const cleanMuts = [];
+    for (let i = 0; i < Math.min(8, rawM25.mutators.length); i++) {
+      const tok = String(rawM25.mutators[i] || '').toUpperCase();
+      if (VALID_MUTATORS_M25.has(tok) && !cleanMuts.includes(tok)) cleanMuts.push(tok);
+    }
+    m.mutators = cleanMuts;
+  }
+  if (rawM25.ngPlus && typeof rawM25.ngPlus === 'object') {
+    m.ngPlus = {
+      cycle: clampInt(rawM25.ngPlus.cycle, 0, 999, 0),
+      starType: VALID_STAR_TYPES.has(rawM25.ngPlus.starType) ? rawM25.ngPlus.starType : 'G',
+      binarySun: Boolean(rawM25.ngPlus.binarySun)
+    };
+  }
+  if (rawM25.mods && typeof rawM25.mods === 'object' && !Array.isArray(rawM25.mods)) {
+    const rm = rawM25.mods;
+    m.mods.plasmidProbAdd = clampNum(rm.plasmidProbAdd, -0.5, 0.5, 0);
+    m.mods.plasmidTtlMult = clampNum(rm.plasmidTtlMult, 0.25, 3.0, 1.0);
+    m.mods.plasmidMaxTransfers = clampInt(rm.plasmidMaxTransfers, 1, 6, 3);
+    m.mods.fixationCarriers = clampInt(rm.fixationCarriers, 12, 60, 30);
+    m.mods.delProbMult = clampNum(rm.delProbMult, 0.1, 2.0, 1.0);
+    m.mods.benProbAdd = clampNum(rm.benProbAdd, -0.5, 0.5, 0);
+    m.mods.sporeHullMult = clampNum(rm.sporeHullMult, 0.5, 3.0, 1.0);
+    m.mods.sporeWakeAddSec = clampNum(rm.sporeWakeAddSec, 0, 10, 0);
+    m.mods.sporeWakeSpeedBonus = clampNum(rm.sporeWakeSpeedBonus, 0, 1.0, 0);
+    m.mods.unlocksPhage = Boolean(rm.unlocksPhage);
+    m.mods.crisprSec = clampInt(rm.crisprSec, 60, 600, 180);
+    m.mods.myceliaFrag = clampNum(rm.myceliaFrag, 0.04, 0.24, 0.12);
+    m.mods.slingCountAdd = clampInt(rm.slingCountAdd, 0, 8, 0);
+    m.mods.slingCdSec = clampInt(rm.slingCdSec, 15, 120, 60);
+    m.mods.minChainLinks = clampInt(rm.minChainLinks, 48, 192, 96);
+    m.mods.retractBothHalves = Boolean(rm.retractBothHalves);
+    m.mods.chainUpkeepMult = clampNum(rm.chainUpkeepMult, 0.5, 2.0, 1.0);
+    m.mods.conversionDeposit = clampInt(rm.conversionDeposit, 1, 16, 6);
+    m.mods.shelterGainMult = clampNum(rm.shelterGainMult, 0.25, 2.0, 1.0);
+    m.mods.volatileDecayMult = clampNum(rm.volatileDecayMult, 0.5, 2.0, 1.0);
+    m.mods.sporeWakeFidDelta = clampNum(rm.sporeWakeFidDelta, -0.25, 0.25, 0);
+    m.mods.aberrMult = clampNum(rm.aberrMult, 0.5, 2.0, 1.0);
+    m.mods.phageTtlMult = clampNum(rm.phageTtlMult, 0.25, 2.0, 1.0);
+    m.mods.edgeUpkeepMult = clampNum(rm.edgeUpkeepMult, 0.5, 2.0, 1.0);
+    m.mods.speedMult = clampNum(rm.speedMult, 0.5, 2.0, 1.0);
+  }
+
+  if (m.enabled && (!m.traceCarved || !m.rockDiscretized)) {
+    initM25MassLedgers(engine, false);
+  }
+}

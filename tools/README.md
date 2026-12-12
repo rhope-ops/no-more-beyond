@@ -21,7 +21,8 @@ Moved from AGENTS.md (the Administrator, 2026-11-13: start read under 6,000 toke
 | screens.py | Screenshots of the start screen and sub-screens, or a preview with `--preview` |
 | ui_audit.py | Phone/desktop readability on a page (file or http URL): controls under 44/24 px, text under 12/16 px, text contrast under 4.5:1, horizontal overflow; `--widths`, `--themes`, `--init JS`, `--setup JS`, `--wait MS`, `--shots DIR` |
 | build_tuner.py | Build the Omniversal Tuner page + publish folder (`.venv/omni`, live game copy); `--check` stale, `--test` drives it headless |
-| build_v2_bundle.py | Bundle `v2.html` + `src/**/*.js` into a standalone single-file HTML artifact (`/tmp/nmb_playable_m2.html`) following Contract E; `--out`, `--verify` |
+| build_v2_bundle.py | Bundle `v2.html` + every module `src/main.js` loads into a standalone single-file HTML artifact (`/tmp/nmb_playable_m25.html`, not committed) following Contract E; fails when `BUNDLE_ORDER` drifts from the import graph; `--out`, `--verify` |
+| build_bench_page.py | Build the probe benchmark page (game bundle + fixed Window 10 scene + `bench_page/bench.js`) as 4 files in `/tmp/nmb_bench_page` (not committed); open `index.html` (`#allowsoft` for a software GPU, `#quick` for short cases); `--out` |
 | game_docs.py | Map each GAME value to its catalog.js comment and the Tuner's hand-written description (`previews/tuner/game-docs/`); `--missing` lists undocumented values |
 | sync_tuner.py | Write approved Tuner values (GAME, SFX_DEF, CSS, menu text) into the source; node read-back; `--dry-run`, `--writeback` |
 | sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`); `--writeback` builds the ArtifactData version batch |

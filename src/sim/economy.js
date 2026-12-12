@@ -5,6 +5,8 @@ import {
   ACT_IDLE, ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
+import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
+import { resetMycelialLeachWindow } from './m25_engines.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -161,7 +163,11 @@ export const economyMethods = {
   },
 
   transmuteCommonToUncommon(factionId = 0, units = 1) {
-    const cost = GAME.antiSnowball?.transmuteCommonCost ?? 10;
+    let cost = GAME.antiSnowball?.transmuteCommonCost ?? 10;
+    if (this.m25 && this.m25.enabled && this.m25.presence) {
+      const A = this.m25.presence.archiveInterest[factionId & 15] || 0;
+      cost = Math.max(8, cost - 10 * A);
+    }
     const cap = GAME.antiSnowball?.transmuteCapPerWindow ?? 6;
     let done = 0;
     const want = Math.max(0, Math.floor(units || 0));
@@ -245,6 +251,7 @@ export const economyMethods = {
 
   activateGambit(id, free = false) {
     if (this.phase !== 'accumulation') return false;
+    if (this.m25 && this.m25.enabled && GAME.m25x.presence && !isOverrideAllowedM25(id)) return false;
     const g = GAME.gambits.find(x => x.id === id);
     if (!g || (this.gambitCooldowns[id] || 0) > 0 || (this.activeGambits[id] || 0) > 0) return false;
     const exoCost = (!free && g.exoticCost) ? g.exoticCost : 0;
@@ -335,7 +342,11 @@ export const economyMethods = {
     const spacePool = (spaceUnlocked && GAME.spaceCards && GAME.spaceCards[poolName])
       ? GAME.spaceCards[poolName]
       : null;
-    const src = spacePool ? baseSrc.concat(spacePool) : baseSrc;
+    const m25Pool = (this.m25 && this.m25.enabled && GAME.m25StrainCards && GAME.m25StrainCards[poolName])
+      ? GAME.m25StrainCards[poolName]
+      : null;
+    let src = spacePool ? baseSrc.concat(spacePool) : baseSrc;
+    if (m25Pool) src = src.concat(m25Pool);
     const schemaCap = this.getSchemaCap();
     const schemaCount = this.m2.passiveSchemas.length;
     const filterFn = (c) => {
@@ -400,6 +411,20 @@ export const economyMethods = {
     if (!this._internal.currentDraftIsBanked) {
       // Clear temporary Fragmentation from previous Introspection swap (R29)
       this.fragmentationMemory = 0;
+
+      // Phase A.5 (M2.5): R52 Archive Interest, R53 Recession Plasmid Clear, R50 Leach Window Reset
+      if (this.m25 && this.m25.enabled) {
+        if (this.m25.presence) {
+          const capBase = Math.max(1, typeof this.getEffectiveCapacity === 'function' ? this.getEffectiveCapacity() : (this.capacityBase || 100));
+          const usedCap = typeof this.getArchiveUsed === 'function' ? this.getArchiveUsed() : 0;
+          const freeRatio = Math.max(0, (capBase - usedCap) / capBase);
+          stepArchiveInterestWindow(this.m25.presence, 0, freeRatio);
+          clearPlasmidsOnRecession(this.m25.presence);
+        }
+        if (this.m25.engines) {
+          resetMycelialLeachWindow(this.m25.engines);
+        }
+      }
 
       // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
       const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._internal.windowXpStart || 0));
@@ -727,6 +752,35 @@ export const economyMethods = {
       if (e.spacePatrolCap) sm.spacePatrolCap += Math.max(1, Math.round(e.spacePatrolCap * scale));
       if (e.spaceOrbitalEnergy) sm.spaceOrbitalEnergy += Math.round(e.spaceOrbitalEnergy * scale);
       if (e.spaceMassDriverMult) sm.spaceMassDriverMult += e.spaceMassDriverMult * scale;
+    }
+    // Phase A.5 (M2.5): S1-S12 Strain Supplement Card modifiers stored in this.m25.mods (zero new top-level keys)
+    if (this.m25 && this.m25.mods) {
+      const mm = this.m25.mods;
+      if (e.plasmidProbAdd) mm.plasmidProbAdd += e.plasmidProbAdd * scale;
+      if (e.plasmidTtlMult) mm.plasmidTtlMult *= e.plasmidTtlMult;
+      if (e.plasmidMaxTransfers) mm.plasmidMaxTransfers = Math.min(mm.plasmidMaxTransfers, e.plasmidMaxTransfers);
+      if (e.fixationCarriers) mm.fixationCarriers = Math.min(mm.fixationCarriers, e.fixationCarriers);
+      if (e.delProbMult) mm.delProbMult *= e.delProbMult;
+      if (e.benProbAdd) mm.benProbAdd += e.benProbAdd * scale;
+      if (e.sporeHullMult) mm.sporeHullMult *= e.sporeHullMult;
+      if (e.sporeWakeAddSec) mm.sporeWakeAddSec += e.sporeWakeAddSec * scale;
+      if (e.sporeWakeSpeedBonus) mm.sporeWakeSpeedBonus += e.sporeWakeSpeedBonus * scale;
+      if (e.unlocksPhage) mm.unlocksPhage = true;
+      if (e.crisprSec) mm.crisprSec = Math.max(mm.crisprSec, e.crisprSec);
+      if (e.myceliaFrag) mm.myceliaFrag = Math.min(mm.myceliaFrag, e.myceliaFrag);
+      if (e.slingCountAdd) mm.slingCountAdd += Math.round(e.slingCountAdd * scale);
+      if (e.slingCdSec) mm.slingCdSec = Math.min(mm.slingCdSec, e.slingCdSec);
+      if (e.minChainLinks) mm.minChainLinks = Math.max(mm.minChainLinks, e.minChainLinks);
+      if (e.retractBothHalves) mm.retractBothHalves = true;
+      if (e.chainUpkeepMult) mm.chainUpkeepMult *= e.chainUpkeepMult;
+      if (e.conversionDeposit) mm.conversionDeposit = Math.max(mm.conversionDeposit, e.conversionDeposit);
+      if (e.shelterGainMult) mm.shelterGainMult *= e.shelterGainMult;
+      if (e.volatileDecayMult) mm.volatileDecayMult *= e.volatileDecayMult;
+      if (e.sporeWakeFidDelta) mm.sporeWakeFidDelta += e.sporeWakeFidDelta * scale;
+      if (e.aberrMult) mm.aberrMult *= e.aberrMult;
+      if (e.phageTtlMult) mm.phageTtlMult *= e.phageTtlMult;
+      if (e.edgeUpkeepMult) mm.edgeUpkeepMult *= e.edgeUpkeepMult;
+      if (e.speedMult) mm.speedMult *= e.speedMult;
     }
     if (e.pingCdCut) this.mods.pingCdCut = Math.min(0.6, this.mods.pingCdCut + e.pingCdCut * scale);
     if (e.vortexLure) this.mods.vortexLure = true;
@@ -1204,14 +1258,14 @@ export const economyMethods = {
       } else {
         const tierIdx = Math.min(4, this.cargoType[i]);
         const resId = GAME.resources[tierIdx].id;
-        const gain = this.cargo[i] * this.mods.haulMult * arteryHaulMul * sp.harvestMult * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0);
+        const gain = this.cargo[i] * this.mods.haulMult * arteryHaulMul * (sp.harvestMult || 1.0) * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0);
         this.resources[resId] += gain;
         this.discoveredResources[resId] = true;
         this.windowTelemetry.harvested += gain;
         if (this.m2?.convergence) {
           const ring = this.m2.convergence.massDriverRing;
           const ringMul = (this.windowNum >= 6 && ring && ring.built && !ring.destroyed && ring.hp > 0) ? (GAME.convergence?.massDriverRingMassMult ?? 1.55) : 1.0;
-          this.m2.convergence.playerWindowMass += gain * Math.max(1, this.logicalMultiplier || 1) * ringMul;
+          this.m2.convergence.playerWindowMass += gain * Math.max(1, this.getPlayerEconMult() || 1) * ringMul;
         }
         if (homeCache) {
           homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + gain);

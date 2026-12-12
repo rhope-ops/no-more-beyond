@@ -1,0 +1,2900 @@
+{
+  "module": "m25_engines",
+  "inputCount": 426,
+  "constantCount": 9,
+  "oldVsOldDiffs": 0,
+  "perBuildCounts": {
+    "build_1": 52,
+    "build_2": 52,
+    "build_3": 52
+  },
+  "totalDifferences": 156,
+  "differences": [
+    {
+      "id": "rec_create_default",
+      "fn": "createReplayRecorder",
+      "args": [
+        99
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_muts",
+      "fn": "createReplayRecorder",
+      "args": [
+        99,
+        [
+          "TIDAL",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_neg_null",
+      "fn": "createReplayRecorder",
+      "args": [
+        -5,
+        null
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_nan_str",
+      "fn": "createReplayRecorder",
+      "args": [
+        "__NaN__",
+        "TIDAL"
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_overflow",
+      "fn": "createReplayRecorder",
+      "args": [
+        4294967297,
+        []
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_float_truncate",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        12.9,
+        3.7,
+        0.5,
+        0.25
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_defaults",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        1,
+        2
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_int32_overflow_nan",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2147483648,
+        "__NaN__",
+        "raw",
+        null
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_cap_1999_ok",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2000,
+        1,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_cap_2000_reject",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2001,
+        1,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_version_mismatch_obj",
+      "fn": "validateReplayPayload",
+      "args": [
+        {
+          "inputs": [],
+          "m25Version": "old",
+          "seed": 10
+        }
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_version_mismatch_json",
+      "fn": "validateReplayPayload",
+      "args": [
+        "{\"m25Version\":-1,\"seed\":10,\"inputs\":[]}"
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_valid_json",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_valid_obj",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_exact_25600_str",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_2000_inputs_ok",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_010",
+      "fn": "createReplayRecorder",
+      "args": [
+        3366004636,
+        [
+          "ARCH",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_011",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        45610.70500025526,
+        29.02857858221978,
+        -0.5,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_012",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_027",
+      "fn": "createReplayRecorder",
+      "args": [
+        234474663,
+        [
+          "ZEN",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_028",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        42064.2551393481,
+        19.3763543991372,
+        -0.5,
+        null
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_029",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_044",
+      "fn": "createReplayRecorder",
+      "args": [
+        878464608,
+        [
+          "SANDBOX",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_045",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        1745.9898758679628,
+        21.057906416244805,
+        "tag",
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_061",
+      "fn": "createReplayRecorder",
+      "args": [
+        2866006205,
+        null
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_062",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        91365.85574110504,
+        33.29555485397577,
+        0,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_063",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_078",
+      "fn": "createReplayRecorder",
+      "args": [
+        4308241457,
+        [
+          "ARCH",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_079",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        74255.12957535684,
+        15.976410252042115,
+        -0.5,
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_095",
+      "fn": "createReplayRecorder",
+      "args": [
+        1748566675,
+        [
+          "BOMB",
+          "SANDBOX"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_096",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        28037.482269038446,
+        2.359067192301154,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_097",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_112",
+      "fn": "createReplayRecorder",
+      "args": [
+        3857036724,
+        [
+          "TIDAL",
+          "TIDAL"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_113",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        61913.68648901116,
+        30.272580767050385,
+        0,
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_114",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_129",
+      "fn": "createReplayRecorder",
+      "args": [
+        3423973238,
+        [
+          "PANTHEON",
+          "PANTHEON"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_130",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        57454.43763451185,
+        37.86544951610267,
+        "tag",
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_146",
+      "fn": "createReplayRecorder",
+      "args": [
+        1338403968,
+        [
+          "BOMB",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_147",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        65920.93313685618,
+        23.489921069703996,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_148",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_163",
+      "fn": "createReplayRecorder",
+      "args": [
+        4605205223,
+        [
+          "ARCH",
+          "PANTHEON"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_164",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        82153.11189985368,
+        9.587100851349533,
+        1,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_165",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_180",
+      "fn": "createReplayRecorder",
+      "args": [
+        4951686513,
+        [
+          "BOMB",
+          "BOMB"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_181",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        81142.24813994952,
+        31.414905367419124,
+        0,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_182",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_197",
+      "fn": "createReplayRecorder",
+      "args": [
+        1169986531,
+        [
+          "SANDBOX",
+          "TIDAL"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_198",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        17677.95950770378,
+        18.70091112330556,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_199",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_214",
+      "fn": "createReplayRecorder",
+      "args": [
+        3568242329,
+        [
+          "TIDAL",
+          "SANDBOX"
+        ]
+      ],
+      "setup": null,
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_215",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        55016.205945657566,
+        -0.8680037502199411,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_216",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_1",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_default",
+      "fn": "createReplayRecorder",
+      "args": [
+        99
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_muts",
+      "fn": "createReplayRecorder",
+      "args": [
+        99,
+        [
+          "TIDAL",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_neg_null",
+      "fn": "createReplayRecorder",
+      "args": [
+        -5,
+        null
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_nan_str",
+      "fn": "createReplayRecorder",
+      "args": [
+        "__NaN__",
+        "TIDAL"
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_overflow",
+      "fn": "createReplayRecorder",
+      "args": [
+        4294967297,
+        []
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_float_truncate",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        12.9,
+        3.7,
+        0.5,
+        0.25
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_defaults",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        1,
+        2
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_int32_overflow_nan",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2147483648,
+        "__NaN__",
+        "raw",
+        null
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_cap_1999_ok",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2000,
+        1,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_cap_2000_reject",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2001,
+        1,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_version_mismatch_obj",
+      "fn": "validateReplayPayload",
+      "args": [
+        {
+          "inputs": [],
+          "m25Version": "old",
+          "seed": 10
+        }
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_version_mismatch_json",
+      "fn": "validateReplayPayload",
+      "args": [
+        "{\"m25Version\":-1,\"seed\":10,\"inputs\":[]}"
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_valid_json",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_valid_obj",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_exact_25600_str",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_2000_inputs_ok",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_010",
+      "fn": "createReplayRecorder",
+      "args": [
+        3366004636,
+        [
+          "ARCH",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_011",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        45610.70500025526,
+        29.02857858221978,
+        -0.5,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_012",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_027",
+      "fn": "createReplayRecorder",
+      "args": [
+        234474663,
+        [
+          "ZEN",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_028",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        42064.2551393481,
+        19.3763543991372,
+        -0.5,
+        null
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_029",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_044",
+      "fn": "createReplayRecorder",
+      "args": [
+        878464608,
+        [
+          "SANDBOX",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_045",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        1745.9898758679628,
+        21.057906416244805,
+        "tag",
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_061",
+      "fn": "createReplayRecorder",
+      "args": [
+        2866006205,
+        null
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_062",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        91365.85574110504,
+        33.29555485397577,
+        0,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_063",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_078",
+      "fn": "createReplayRecorder",
+      "args": [
+        4308241457,
+        [
+          "ARCH",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_079",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        74255.12957535684,
+        15.976410252042115,
+        -0.5,
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_095",
+      "fn": "createReplayRecorder",
+      "args": [
+        1748566675,
+        [
+          "BOMB",
+          "SANDBOX"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_096",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        28037.482269038446,
+        2.359067192301154,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_097",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_112",
+      "fn": "createReplayRecorder",
+      "args": [
+        3857036724,
+        [
+          "TIDAL",
+          "TIDAL"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_113",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        61913.68648901116,
+        30.272580767050385,
+        0,
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_114",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_129",
+      "fn": "createReplayRecorder",
+      "args": [
+        3423973238,
+        [
+          "PANTHEON",
+          "PANTHEON"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_130",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        57454.43763451185,
+        37.86544951610267,
+        "tag",
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_146",
+      "fn": "createReplayRecorder",
+      "args": [
+        1338403968,
+        [
+          "BOMB",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_147",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        65920.93313685618,
+        23.489921069703996,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_148",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_163",
+      "fn": "createReplayRecorder",
+      "args": [
+        4605205223,
+        [
+          "ARCH",
+          "PANTHEON"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_164",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        82153.11189985368,
+        9.587100851349533,
+        1,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_165",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_180",
+      "fn": "createReplayRecorder",
+      "args": [
+        4951686513,
+        [
+          "BOMB",
+          "BOMB"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_181",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        81142.24813994952,
+        31.414905367419124,
+        0,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_182",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_197",
+      "fn": "createReplayRecorder",
+      "args": [
+        1169986531,
+        [
+          "SANDBOX",
+          "TIDAL"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_198",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        17677.95950770378,
+        18.70091112330556,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_199",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_214",
+      "fn": "createReplayRecorder",
+      "args": [
+        3568242329,
+        [
+          "TIDAL",
+          "SANDBOX"
+        ]
+      ],
+      "setup": null,
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_215",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        55016.205945657566,
+        -0.8680037502199411,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rand_216",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_2",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "2.5.0"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_default",
+      "fn": "createReplayRecorder",
+      "args": [
+        99
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_muts",
+      "fn": "createReplayRecorder",
+      "args": [
+        99,
+        [
+          "TIDAL",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_neg_null",
+      "fn": "createReplayRecorder",
+      "args": [
+        -5,
+        null
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_nan_str",
+      "fn": "createReplayRecorder",
+      "args": [
+        "__NaN__",
+        "TIDAL"
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_create_overflow",
+      "fn": "createReplayRecorder",
+      "args": [
+        4294967297,
+        []
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_float_truncate",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        12.9,
+        3.7,
+        0.5,
+        0.25
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_defaults",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        1,
+        2
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_int32_overflow_nan",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2147483648,
+        "__NaN__",
+        "raw",
+        null
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_cap_1999_ok",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2000,
+        1,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rec_inp_cap_2000_reject",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        2001,
+        1,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_version_mismatch_obj",
+      "fn": "validateReplayPayload",
+      "args": [
+        {
+          "inputs": [],
+          "m25Version": "old",
+          "seed": 10
+        }
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_version_mismatch_json",
+      "fn": "validateReplayPayload",
+      "args": [
+        "{\"m25Version\":-1,\"seed\":10,\"inputs\":[]}"
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_valid_json",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_valid_obj",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_exact_25600_str",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "val_rep_2000_inputs_ok",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_010",
+      "fn": "createReplayRecorder",
+      "args": [
+        3366004636,
+        [
+          "ARCH",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_011",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        45610.70500025526,
+        29.02857858221978,
+        -0.5,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_012",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_027",
+      "fn": "createReplayRecorder",
+      "args": [
+        234474663,
+        [
+          "ZEN",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_028",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        42064.2551393481,
+        19.3763543991372,
+        -0.5,
+        null
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_029",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_044",
+      "fn": "createReplayRecorder",
+      "args": [
+        878464608,
+        [
+          "SANDBOX",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_045",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        1745.9898758679628,
+        21.057906416244805,
+        "tag",
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_061",
+      "fn": "createReplayRecorder",
+      "args": [
+        2866006205,
+        null
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_062",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        91365.85574110504,
+        33.29555485397577,
+        0,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_063",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_078",
+      "fn": "createReplayRecorder",
+      "args": [
+        4308241457,
+        [
+          "ARCH",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_079",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        74255.12957535684,
+        15.976410252042115,
+        -0.5,
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_095",
+      "fn": "createReplayRecorder",
+      "args": [
+        1748566675,
+        [
+          "BOMB",
+          "SANDBOX"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_096",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        28037.482269038446,
+        2.359067192301154,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_097",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_112",
+      "fn": "createReplayRecorder",
+      "args": [
+        3857036724,
+        [
+          "TIDAL",
+          "TIDAL"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_113",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        61913.68648901116,
+        30.272580767050385,
+        0,
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_114",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_129",
+      "fn": "createReplayRecorder",
+      "args": [
+        3423973238,
+        [
+          "PANTHEON",
+          "PANTHEON"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_130",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        57454.43763451185,
+        37.86544951610267,
+        "tag",
+        42
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_146",
+      "fn": "createReplayRecorder",
+      "args": [
+        1338403968,
+        [
+          "BOMB",
+          "ZEN"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_147",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        65920.93313685618,
+        23.489921069703996,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_148",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_163",
+      "fn": "createReplayRecorder",
+      "args": [
+        4605205223,
+        [
+          "ARCH",
+          "PANTHEON"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_164",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        82153.11189985368,
+        9.587100851349533,
+        1,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_165",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_180",
+      "fn": "createReplayRecorder",
+      "args": [
+        4951686513,
+        [
+          "BOMB",
+          "BOMB"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_181",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        81142.24813994952,
+        31.414905367419124,
+        0,
+        0.75
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_182",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_197",
+      "fn": "createReplayRecorder",
+      "args": [
+        1169986531,
+        [
+          "SANDBOX",
+          "TIDAL"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_198",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        17677.95950770378,
+        18.70091112330556,
+        null,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_199",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.data.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_214",
+      "fn": "createReplayRecorder",
+      "args": [
+        3568242329,
+        [
+          "TIDAL",
+          "SANDBOX"
+        ]
+      ],
+      "setup": null,
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_215",
+      "fn": "recordReplayInput",
+      "args": [
+        "$RECORDER",
+        55016.205945657566,
+        -0.8680037502199411,
+        0,
+        0
+      ],
+      "setup": "recorder",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.state.m25Version",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    },
+    {
+      "id": "rand_216",
+      "fn": "validateReplayPayload",
+      "args": [
+        "$REPLAY_PAYLOAD"
+      ],
+      "setup": "replayPayload",
+      "build": "build_3",
+      "diffs": [
+        {
+          "path": "$.ret.expected",
+          "old": 1,
+          "new": "m2.5"
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@
  *   --seeds=N           Override seeds per (bot, species) cell
  *   --max-windows=N     Max windows before marking unconverged (default: 12)
  *   --out=<path>        Write full JSON report to path
+ *   --m25               Run every engine with config.m25 = true (M2.5 swarm economy on; R44)
  */
 
 import assert from 'node:assert/strict';
@@ -487,9 +488,9 @@ function hasAnyNaN(eng) {
   return false;
 }
 
-export function runPolicyBotSimulation({ botId, speciesId, seed, preset = 'standard', maxWindows = 12, collectWindowPerf = false, suppressRingForPerf = false }) {
+export function runPolicyBotSimulation({ botId, speciesId, seed, preset = 'standard', maxWindows = 12, collectWindowPerf = false, suppressRingForPerf = false, m25 = false }) {
   const presetCfg = GAME.presets[preset] || GAME.presets.standard;
-  const eng = new NMBEngine(seed, { ...presetCfg, playerSpecies: speciesId });
+  const eng = new NMBEngine(seed, m25 ? { ...presetCfg, playerSpecies: speciesId, m25: true } : { ...presetCfg, playerSpecies: speciesId });
   eng.skipIntro();
 
   const dt = 0.1;
@@ -895,6 +896,7 @@ async function main() {
   const isSmoke = args.includes('--smoke');
   const isRg10Only = args.includes('--rg10');
   const isFull = args.includes('--full') || (!isSmoke && !isRg10Only);
+  const m25 = args.includes('--m25');
 
   let workers = Math.max(1, os.availableParallelism ? os.availableParallelism() : 2);
   let seedCount = isSmoke ? 1 : 20;
@@ -913,7 +915,7 @@ async function main() {
   }
 
   console.log(`\n=== M2 Wave A6 Parity Gate & W10 RG-10 Benchmark ===`);
-  console.log(`Mode: ${isRg10Only ? 'RG-10 ONLY' : (isFull ? 'FULL (400-run A19 + W10 RG-10)' : 'SMOKE')} | workers=${workers} | maxWindows=${maxWindows}${ckptPath ? ` | ckpt=${ckptPath}` : ''}${batchLimit ? ` | batch=${batchLimit}` : ''}`);
+  console.log(`Mode: ${isRg10Only ? 'RG-10 ONLY' : (isFull ? 'FULL (400-run A19 + W10 RG-10)' : 'SMOKE')}${m25 ? ' | m25=on' : ''} | workers=${workers} | maxWindows=${maxWindows}${ckptPath ? ` | ckpt=${ckptPath}` : ''}${batchLimit ? ` | batch=${batchLimit}` : ''}`);
 
   const failures = [];
   let rg10Standard = null;
@@ -925,7 +927,7 @@ async function main() {
   for (const botId of BOT_IDS) {
     for (const speciesId of SPECIES_IDS) {
       for (let sIdx = 0; sIdx < seeds.length; sIdx++) {
-        allJobs.push({ botId, speciesId, seed: seeds[sIdx], preset: 'standard', maxWindows });
+        allJobs.push({ botId, speciesId, seed: seeds[sIdx], preset: 'standard', maxWindows, m25 });
       }
     }
   }

@@ -1,4 +1,5 @@
 import { GAME } from '../catalog.js';
+import { markAllM25FlowDirty } from './m25.js';
 
 export const eventsMethods = {
   _pushFloater(x, y, text, color = '#7dd3fc') {
@@ -69,6 +70,54 @@ export const eventsMethods = {
       if (subWx > 1.0) subWx -= 2.0;
       else if (subWx < -1.0) subWx += 2.0;
       const subWy = Math.max(-0.82, Math.min(0.82, Math.sin(on.angle) * on.inclination * 0.85));
+
+      const useM25Cone = Boolean(this.m25 && this.m25.enabled && GAME.m25x.orbitalCone);
+      if (useM25Cone) {
+        // R59: True 3D unit-sphere overhead pass cone with hysteresis
+        const latScale = (Math.PI * 0.44) / 0.85;
+        const rLon = subWx * Math.PI;
+        const rLat = subWy * latScale;
+        const rcLat = Math.cos(rLat);
+        const rx = rcLat * Math.sin(rLon);
+        const ry = Math.sin(rLat);
+        const rz = rcLat * Math.cos(rLon);
+
+        let bestAnchor = core;
+        let bestDot = -2.0;
+        for (let b = 0; b < anchors.length; b++) {
+          const bv = anchors[b];
+          const aLon = bv.x * Math.PI;
+          const aLat = bv.y * latScale;
+          const acLat = Math.cos(aLat);
+          const dot = (acLat * Math.sin(aLon)) * rx + Math.sin(aLat) * ry + (acLat * Math.cos(aLon)) * rz;
+          if (dot > bestDot) { bestDot = dot; bestAnchor = bv; }
+        }
+        on.anchorX = bestAnchor.x;
+        on.anchorY = bestAnchor.y;
+        on.overheadDot = bestDot;
+
+        const cfg = GAME.m25Config;
+        const lockDot = on.isNearOrbit ? cfg.orbitalNearLockDot : cfg.orbitalLowLockDot;
+        const detachDot = on.isNearOrbit ? cfg.orbitalNearDetachDot : cfg.orbitalLowDetachDot;
+        const nowTethered = on.tethered ? (bestDot >= detachDot) : (bestDot >= lockDot);
+        on.tethered = nowTethered;
+        on.acquiring = !nowTethered && bestDot >= (lockDot - cfg.orbitalPreLockBand);
+
+        if (nowTethered) {
+          const baseRate = (on.isNearOrbit ? (on.tier === 4 ? 0.08 : 0.22) : 0.28) * cfg.orbitalOverheadRateMult;
+          const pulled = Math.min(on.amount, baseRate * orbitMult * dt);
+          on.amount -= pulled;
+          const resId = GAME.resources[Math.min(4, on.tier)].id;
+          this.resources[resId] += pulled;
+          this.discoveredResources[resId] = true;
+          this.windowTelemetry.harvested += pulled;
+          if (this.m2?.convergence) this.m2.convergence.playerWindowMass += pulled;
+          if (on.isNearOrbit && on.tier === 4 && this.m2) {
+            this.m2.nearOrbitNeveniteThisWindow = (this.m2.nearOrbitNeveniteThisWindow || 0) + pulled;
+          }
+        }
+        continue;
+      }
 
       // Anchor to nearest player Core or Relay (with longitude wrap)
       let bestAnchor = core;
@@ -238,6 +287,9 @@ export const eventsMethods = {
     this._pushLimbAlert(qx, qy, '#d8a657', `Quake · ${rName} vein`, 'quake', 9.0);
     this._emitAudio('tectonic_quake', qx, qy, 1.0, tier, 0);
     this.logEvent(`Tectonic quake exposed ${rName} vein`, qx, qy);
+    if (this.m25 && this.m25.enabled) {
+      if (GAME.m25x.flow) markAllM25FlowDirty(this);
+    }
   },
 
   _decayFxQueue(arr, dt) {

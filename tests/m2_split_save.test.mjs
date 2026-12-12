@@ -225,8 +225,10 @@ function hashEngineSnapshot(h, e, tick) {
   h.u32(e.wrecks.length);
 }
 
+// A20 Golden Hashes are the Phase A (flag-off) contract (spec: flag-off reproduces A20 bit-identically), so the
+// harness keeps its worlds flag-off whatever GAME.m25 defaults to.
 function runGoldenSeed(seed) {
-  const e = new NMBEngine(seed, GAME.presets.standard);
+  const e = new NMBEngine(seed, { ...GAME.presets.standard, m25: false });
   e.skipIntro();
   e.chooseDirective('collection');
   e.phase = 'accumulation';

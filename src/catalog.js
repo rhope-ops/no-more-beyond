@@ -63,6 +63,60 @@ export const GAME = Object.freeze({
   version: '2.1.0-m1',
   saveKey: 'nmb-von-neumann-v1',
   maxRenderedProbes: 131072, // Pooled SoA active micro-probes (64k floor -> 100k+ / 128k real simulated & rendered probes)
+  m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; an explicit boolean config.m25 overrides it per world; R44)
+  m25x: Object.seal({
+    flow: true,
+    orbitalCone: true,
+    realSwarm64k: true,
+    quarries: true,
+    presence: true,
+    engines: true,
+    chains: true,
+    metamorphosis: true,
+    profiler: true,
+    ux: true, // M4 (A5.3d) DOM, camera and HUD layer (R58, R72, R80, R84, R86, R87 UI, R92)
+    acoustics: true // M4 (A5.3d) R73 spatial acoustic ecology in src/audio.js
+  }),
+  m25Config: Object.freeze({
+    maxProbes: 262144, // Default 262,144 real probes (4x 64k spec; stretch up to 524,288)
+    stretchMaxProbes: 524288,
+    orbitalLowLockDot: 0.84,
+    orbitalLowDetachDot: 0.80,
+    orbitalNearLockDot: 0.72,
+    orbitalNearDetachDot: 0.68,
+    orbitalPreLockBand: 0.08,
+    orbitalOverheadRateMult: 1.6,
+    flowMaxGoals: 64,
+    flowBfsBudgetPerTick: 256,
+    doctrineWaveV0: 0.02, // PROVISIONAL R45 v0 (spec gives no value): world units per 10 Hz tick; T_ticks = clamp(50, 80, ceil(dMax_f / v0))
+    // 4A swarm doctrine steering (player swarm probes follow their cell's docCell). Loss uses GAME.doctrine.risks[].aberrMod.
+    swarmRiskSpeedMult: Object.freeze([0.85, 1.0, 1.2]), // PROVISIONAL 4A: Conservative / Measured / Bold swarm speed (regular probes have no risk speed scaling)
+    swarmDocRefreshTicks: 50, // PROVISIONAL 4A: re-aim the Field and Autonomy flow goals every 5 s (10 Hz ticks)
+    swarmDocVeinSeeds: 16, // PROVISIONAL 4A: Autonomy goal = up to this many revealed veins nearest the Core (<= 17)
+    swarmDocVeinMinAmount: 4, // PROVISIONAL 4A: a vein needs more than this amount to attract the swarm
+    planetMaxDraws: 20,
+    spaceMaxDraws: 24
+  }),
+
+  // Phase A.5 (M2.5) Milestone M4 / Wave A5.3d UX tunables (read only when GAME.m25 / config.m25 is on)
+  m25Ux: Object.freeze({
+    timelapse: Object.freeze({ snapshotEverySec: 15, capBytes: 524288, maxFrames: 240, playSec: 10 }), // R72, E69
+    chaseCam: Object.freeze({ zoom: 0.035, tilt: 1.05, releaseSec: 1.2, easeSec: 0.6 }), // R72, E70
+    hud: Object.freeze({
+      topStripPx: 36, bottomStripPx: 40, minUnobstructed: 0.88, // R80 (>= 88% of 1280x720..1440 px)
+      tickerMax: 3, tickerHoldSec: 20, tickerZoom: 0.14, tickerTilt: 0.68
+    }),
+    pip: Object.freeze({ sizePx: 104, autoBelowZoom: 0.16, marginPx: 14, bottomPx: 52 }), // R92, E95
+    lod: Object.freeze({ regionZoom: 0.40, orbitZoom: 0.62 }), // R58 3-tier zoom LOD (matches the altitude bar)
+    disclosure: Object.freeze({ fcVeins: 2, fcProbes: 25, avatarLevel: 4, enginesWindow: 4, enginesLevel: 5 }), // R58
+    birthFocus: Object.freeze({ scale: 0.10, holdSec: 2.5, maxDeferSec: 120 }), // R58, E55
+    replay: Object.freeze({ speeds: Object.freeze([1, 2, 4, 8]), fixedDt: 0.1, maxStepsPerFrame: 80 }), // R87
+    acoustics: Object.freeze({
+      fcWetCut: 0.45, overtoneEverySec: 2.4, quarryChimeEverySec: 0.35, quarryBaseHz: 1318.51,
+      tensionEverySec: 0.5, tensionMaxSemis: 7, quorumEverySec: 0.5, rampSec: 0.03 // R73, E71
+    }),
+    juice: Object.freeze({ rippleSec: 1.6, rippleMaxR: 0.03, dustMax: 24, railLonDeg: Object.freeze([30, 90]), railSegs: 24 }) // R92
+  }),
 
   // 5-Tier Resource Ladder
   resources: [
@@ -481,6 +535,26 @@ export const GAME = Object.freeze({
     { id: 'crematogaster', name: 'Crematogaster', colorKey: 'rivalD', repBias: 1.15, combatBias: 1.05, expansionBias: 1.05, aberrBias: 1.75 }
   ],
 
+  // Phase A.5 (M2.5) Non-Insect Lineages (R54; gated on GAME.m25 so Phase A species count stays 5)
+  m25Species: [
+    {
+      id: 'mycelia', name: 'Mycelia', epithet: 'Acentric Web', silhouette: 'filament', colorKey: 'swarm', rivalColor: '#76c7a8',
+      trait: 'Acentric Physarum network: Core migrates to linked bivouacs (<= 2x); +20% harvest/haul yield and -15% edge upkeep, -15% speed and -10% hull.',
+      repBias: 0.95, combatBias: 0.85, expansionBias: 1.05, aberrBias: 1.00,
+      harvestMult: 1.20, speedMult: 0.85, lifespanMult: 1.05, improvMult: 1.00, energyCapBonus: 0, nomadic: false, repleteCapable: false, parasite: false,
+      hullMult: 0.90, edgeUpkeepMult: 0.85, trophRadiusMult: 1.25, fragHealMult: 1.50, fidelityMod: -0.02,
+      maxMigrations: 2, hpScale: [0.80, 0.56, 0.40], fragPerMig: 0.12, maxFrag: 0.24, haulMult: 1.20
+    },
+    {
+      id: 'myxococcus', name: 'Myxococcus', epithet: 'Wolf-Pack Swarm', silhouette: 'shard', colorKey: 'swarm', rivalColor: '#c98ae6',
+      trait: 'Innate Phage spores, faster Endospores, and stronger Plasmids (+10% wolf-pack raid); fragile hulls (-25%) and +30% Aberration rate.',
+      repBias: 1.10, combatBias: 1.10, expansionBias: 1.15, aberrBias: 1.30,
+      harvestMult: 0.90, speedMult: 1.05, lifespanMult: 0.90, improvMult: 1.25, energyCapBonus: 0, nomadic: false, repleteCapable: false, parasite: false,
+      hullMult: 0.75, coreHpMult: 0.90, haulMult: 0.90, fidelityMod: -0.03, volatileDecayMult: 1.25,
+      phageCost: 8, phageCdSec: 75, crisprSec: 240, plasmidCap: 0.30, delCap: 0.12, wolfpackBonus: 1.10, soloRaid: 0.85
+    }
+  ],
+
   presets: {
     calm:     { label: 'Calm',     worldSize: 0.8, rivalAggression: 0.7, richness: 1.3, stormRate: 0.6, volatility: 0.8, decayRate: 0.7, playerSpecies: 'myrmidon' },
     standard: { label: 'Standard', worldSize: 1.0, rivalAggression: 1.0, richness: 1.0, stormRate: 1.0, volatility: 1.0, decayRate: 1.0, playerSpecies: 'myrmidon' },
@@ -836,6 +910,28 @@ export const GAME = Object.freeze({
       { id: 'spc_bp_relay_prism',      pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 1, unique: true,  bpKind: 'core',   bpType: 'Cognition', cost: 36, efficiency: 1.38, rarity: 'Rare',        tag: 'Relay',   cat: 'director',  title: 'Optical Relay Prism',      desc: '36 Memory · −22% light-lag command delay and +20% orbital mining yield.',       tradeoff: '', effect: { spaceLagCut: 0.22, spaceOrbitMult: 0.20 } },
       { id: 'spc_bp_schema_orbit',     pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema',    cost: 0,  efficiency: 1.0,  rarity: 'Specialized', tag: 'Orbital', cat: 'collector', title: 'Orbital Refining Schema',  desc: '0 Memory (Schema) · +24% asteroid and moon extraction yield.',                  tradeoff: '', effect: { spaceOrbitMult: 0.24 } },
       { id: 'spc_bp_schema_dyson',     pool: 'blueprint',    era: 'late', spaceCard: true, maxRank: 2, unique: false, bpKind: 'schema', bpType: 'Schema',    cost: 0,  efficiency: 1.0,  rarity: 'Specialized', tag: 'Dyson',   cat: 'logistic',  title: 'Solar Sail Schema',        desc: '0 Memory (Schema) · +22% Dyson efficiency and +20 orbital Energy storage.',     tradeoff: '', effect: { spaceDysonEff: 0.22, spaceOrbitalEnergy: 20 } }
+    ]
+  },
+
+  // Phase A.5 (M2.5) Strain Supplement Cards S1-S12 (flag-gated on GAME.m25 so Phase A 96-card pools stay exact)
+  m25StrainCards: {
+    accumulation: [
+      { id: 'S5',  pool: 'accumulation', era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Endospore',  cat: 'explorer',  title: 'Thick Coat',          desc: '+50% Endospore hull integrity and +2.0 s wake duration.',                              tradeoff: '', effect: { sporeHullMult: 1.50, sporeWakeAddSec: 2.0 } },
+      { id: 'S6',  pool: 'accumulation', era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Endospore',  cat: 'explorer',  title: 'Germination Burst',   desc: '+20% Endospore wake speed burst on landing.',                                          tradeoff: '−2% wake fidelity.', effect: { sporeWakeSpeedBonus: 0.20, sporeWakeFidDelta: -0.02 } },
+      { id: 'S9',  pool: 'accumulation', era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Mycelia',    cat: 'logistic',  title: 'Anastomosis',         desc: 'Reduces Mycelia migration fragmentation to 8% and −10% edge upkeep.',                  tradeoff: '−5% ground speed.', effect: { myceliaFrag: 0.08, edgeUpkeepMult: 0.90, speedMult: 0.95 } },
+      { id: 'S10', pool: 'accumulation', era: 'late', m25Card: true, maxRank: 1, unique: true, rarity: 'Rare',        tag: 'Whip-Sling', cat: 'architect', title: 'Sporangiophore',      desc: '+4 Pilobolus Whip-Sling launch payload and 45 s cooldown (requires 112 links).',       tradeoff: 'Min links raised to 112.', effect: { slingCountAdd: 4, slingCdSec: 45, minChainLinks: 112 } }
+    ],
+    hivemind: [
+      { id: 'S1',  pool: 'hivemind',     era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Plasmid',    cat: 'director',  title: 'Conjugation Pilus',   desc: '+10% horizontal plasmid transfer probability.',                                        tradeoff: '−15% plasmid TTL.', effect: { plasmidProbAdd: 0.10, plasmidTtlMult: 0.85 } },
+      { id: 'S2',  pool: 'hivemind',     era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Plasmid',    cat: 'director',  title: 'Stable Episome',      desc: '+40% plasmid TTL with stricter 2-transfer fidelity cap.',                              tradeoff: 'Max 2 transfers.', effect: { plasmidTtlMult: 1.40, plasmidMaxTransfers: 2 } },
+      { id: 'S4',  pool: 'hivemind',     era: 'mid',  m25Card: true, maxRank: 1, unique: true, rarity: 'Specialized', tag: 'Plasmid',    cat: 'director',  title: 'Restriction Enzymes', desc: '−50% deleterious plasmid spread probability.',                                         tradeoff: '−5% beneficial spread.', effect: { delProbMult: 0.50, benProbAdd: -0.05 } },
+      { id: 'S8',  pool: 'hivemind',     era: 'late', m25Card: true, maxRank: 1, unique: true, rarity: 'Rare',        tag: 'CRISPR',     cat: 'director',  title: 'CRISPR Memory',       desc: '−50% phage TTL and extends faction-wide CRISPR immunity to 240 s.',                    tradeoff: '−10 Memory capacity.', effect: { phageTtlMult: 0.50, crisprSec: 240, capacityFlat: -10 } }
+    ],
+    blueprint: [
+      { id: 'S3',  pool: 'blueprint',    era: 'mid',  m25Card: true, maxRank: 1, unique: true, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Specialized', tag: 'Plasmid',    cat: 'director',  title: 'Horizontal Archive',  desc: '0 Memory (Schema) · Lowers plasmid fixation threshold to 24 carriers.',                tradeoff: '+20% volatile decay.', effect: { fixationCarriers: 24, volatileDecayMult: 1.20 } },
+      { id: 'S7',  pool: 'blueprint',    era: 'mid',  m25Card: true, maxRank: 1, unique: true, bpKind: 'core',   bpType: 'Cognition', cost: 24, efficiency: 1.2, rarity: 'Rare',      tag: 'Phage',      cat: 'soldier',   title: 'Lytic Payload',       desc: '24 Memory · Unlocks Phage Sabotage Spore injection against rival hives.',              tradeoff: '+10% aberration pressure.', effect: { unlocksPhage: true, aberrMult: 1.10 } },
+      { id: 'S11', pool: 'blueprint',    era: 'late', m25Card: true, maxRank: 1, unique: true, bpKind: 'core',   bpType: 'Structure', cost: 28, efficiency: 1.25, rarity: 'Rare',     tag: 'Chains',     cat: 'architect', title: 'Tensile Lattice',     desc: '28 Memory · Living Chain breaks retract BOTH halves safely instead of ballistic loss.', tradeoff: '+20% chain upkeep.', effect: { retractBothHalves: true, chainUpkeepMult: 1.20 } },
+      { id: 'S12', pool: 'blueprint',    era: 'late', m25Card: true, maxRank: 1, unique: true, bpKind: 'schema', bpType: 'Schema', cost: 0, efficiency: 1.0, rarity: 'Specialized', tag: 'Ecology',    cat: 'collector', title: 'Stigmergic Bloom',    desc: '0 Memory (Schema) · Accelerates planetary metamorphosis conversion deposit to +8.',    tradeoff: '−25% shelter gain.', effect: { conversionDeposit: 8, shelterGainMult: 0.75 } }
     ]
   },
 

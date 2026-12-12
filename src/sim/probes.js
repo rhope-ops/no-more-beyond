@@ -9,15 +9,65 @@ import {
 } from './state.js';
 import { SIM_COS_LAT, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 import { softCap } from './economy.js';
+import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
+import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim } from './swarm64k.js';
+import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 import {
   PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
   pkGetAspectLut, pkMarkContestedFast
 } from './probe_kernel.js';
 
+// R45: resolved cell doctrine (0..8 = risk * 3 + priority) -> catalog rows, O(1) per probe
+const DOC_RISK = Array.from({ length: 9 }, (_, d) => GAME.doctrine.risks[(d / 3) | 0]);
+const DOC_PRIO = Array.from({ length: 9 }, (_, d) => GAME.doctrine.priorities[d % 3]);
 const COV_CORE_R2 = (GAME.antiSnowball?.coreCoverRadius ?? 0.085) ** 2;
 const COV_REL_R2 = (GAME.antiSnowball?.relayCoverRadius ?? 0.065) ** 2;
+const _m25FlowOut = { dx: 0, dy: 0, dist: 0 };
+const M25_CORE_KEYS = Array.from({ length: 16 }, (_, f) => `core:${f}`);
+const _RING_EXP = GAME.synergy.ringelmannExponent;
+const _RING_LUT = Float64Array.from({ length: 65 }, (_, c) => (c <= 1 ? 1.0 : Math.pow(c, _RING_EXP - 1)));
 
 export const probesMethods = {
+  _m25CanContactHarvest(d2, nd) {
+    return canContactHarvest(Math.sqrt(d2), this.m25.presence.quarryDepth[worldToFlowCell(nd.x, nd.y)]);
+  },
+  _m25ExcavateQuarry(nd, fac) {
+    const qRes = excavateQuarryCell(this, nd.x, nd.y, 1);
+    if (qRes.traceExtractedMu > 0 && fac === 0) {
+      this.resources.rare += qRes.traceExtractedMu / 1000;
+    }
+  },
+  // R44/R62: a legacy probe of faction f (< 16) left the physical pool; its swarm mirror leaves too.
+  _m25SwarmDebit(f) {
+    const m = this.m25;
+    if (m && m.enabled && m.swarm64k && GAME.m25x.realSwarm64k && f < 16) debitSwarm64kProbe(m.swarm64k, f);
+  },
+  // R44/R62: a player replication past the physical cap. Same growth law as flag-off (one event adds
+  // L / cap * damp logical probes), but paid as real swarm probes while the pool quota holds
+  // (logicalMultiplier stays put); only the part the pool cannot take raises logicalMultiplier.
+  _m25SwarmOverflow(x, y, catIdx, tier, cap) {
+    const m = this.m25;
+    const pool = m.swarm64k;
+    const curM = this.logicalMultiplier || 1.0;
+    const n = Math.max(1, this.playerProbeCount + getSwarm64kExtraCount(pool, 0, this.playerProbeCount));
+    const damp = 1.0 / (1.0 + (n * curM) / 120000);
+    m.swarmRepAcc += (n / Math.max(1, cap)) * damp;
+    let want = m.swarmRepAcc | 0;
+    m.swarmRepAcc -= want;
+    const t = Math.max(0, (tier | 0) - 1);
+    while (want > 0 && pool.activeCount < pool.maxProbes) {
+      if (spawnSwarm64kProbe(pool, x, y, 0, catIdx, t, 0) === pool.nullSentinel) break;
+      want--;
+    }
+    if (want > 0) {
+      const pMaxM = GAME.convergence?.playerMaxLogicalMult ?? 4500;
+      this.logicalMultiplier = Math.min(pMaxM, curM + (want * curM) / n);
+    }
+  },
+  _m25SteerFlow(fac, pxI, pyI) {
+    sampleM25Flow(this, M25_CORE_KEYS[fac & 15], pxI, pyI, _m25FlowOut);
+    return _m25FlowOut.dist > 0 && _m25FlowOut.dist < M25_UNREACHABLE;
+  },
   _addLivePlayer(slot) {
     if (this._livePlayerPos[slot] < 0) {
       const pos = this._livePlayerCount++;
@@ -52,13 +102,18 @@ export const probesMethods = {
   },
 
   spawnProbe(x, y, catIdx, tier, faction, outcome = OUT_NORMAL, parentIdx = -1) {
-    // Dynamic maxProbes-aware physical quota: direct spawns scale to full maxProbes (131,072);
-    // replicated spawns respect config.playerRepPhysCap or dynamic per-hive quota (unlimitedSwarm) before logical overflow.
+    // Dynamic maxProbes-aware physical quota (main, PR #84): direct spawns scale to full maxProbes;
+    // replicated spawns respect config.playerRepPhysCap or dynamic per-hive quota (unlimitedSwarm) before overflow.
+    // M2.5 (flag-gated): overflow goes to the real 64k+ swarm pool before logical overflow.
     if (faction === 0 && parentIdx >= 0) {
       const repCap = Math.min(this.maxProbes, this.config.playerRepPhysCap ?? (this.config.unlimitedSwarm
         ? Math.floor(this.maxProbes / Math.max(1, 1 + (this.rivals ? this.rivals.length : 0)))
         : 650));
       if (this.playerProbeCount >= repCap) {
+        if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k) {
+          this._m25SwarmOverflow(x, y, catIdx, tier, repCap);
+          return -1;
+        }
         const curM = this.logicalMultiplier || 1.0;
         const cap = Math.max(650, this.playerProbeCount);
         const logicalN = cap * curM;
@@ -69,6 +124,10 @@ export const probesMethods = {
       }
     }
     if (this._freeTop <= 0) {
+      if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && this.m25.swarm64k.activeCount < this.m25.swarm64k.maxProbes) {
+        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0);
+        return -1;
+      }
       if (faction === 0) {
         const curM = this.logicalMultiplier || 1.0;
         const dM = curM / Math.max(200, this.playerProbeCount);
@@ -259,6 +318,9 @@ export const probesMethods = {
       this._addLivePlayer(slot);
       if (catIdx === CAT_DIRECTOR) this._playerDirectorCount++;
     }
+    if (this.m25 && this.m25.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k) {
+      spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0);
+    }
     return slot;
   },
 
@@ -333,6 +395,7 @@ export const probesMethods = {
       sw.targetSinkCd[idx] = 0;
       sw.targetBaseHeat[idx] = 0;
     }
+    if (this.m25 && this.m25.enabled) this._m25SwarmDebit(f);
     if (f === 0) {
       this.playerProbeCount = Math.max(0, this.playerProbeCount - 1);
       this._removeLivePlayer(idx);
@@ -688,8 +751,15 @@ export const probesMethods = {
     const pWinX = m2.windowExhaustion || 0;
     const exhaustEnergyMult = Math.max(0.65, 1 - exhEnPen * pWinX * Math.sqrt(pWinX));
     this.energyIn = (1.65 * solarMult + passiveThermal + infraEnergy) * exhaustEnergyMult;
+    if (this.m25 && this.m25.enabled && this.m25.sunVec) {
+      const core = this.bivouacs && this.bivouacs[0];
+      const isNight = isPointNightside(core ? core.x : 0, core ? core.y : 0, this.m25.sunVec);
+      this.energyIn = applyNightsideSolarTrim(this.energyIn, isNight, Boolean(this.mods.nightImmune));
+    }
     const depRatio = m2.deployedAggroCount / Math.max(1, this.playerProbeCount);
-    const probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
+    let probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
+    // 5A (M2.5): the swarm pays part of the upkeep; its part = its share of the player's income x the probe upkeep
+    if (this.m25 && this.m25.enabled) probeUpkeep += probeUpkeep * this.getM25SwarmIncomeShare();
     this.energyOut = 0.62 + probeUpkeep + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
     m2.supplyFactor = Math.max(0, Math.min(1, this.energyIn / Math.max(0.01, this.energyOut)));
     this.energyNet = this.energyIn - this.energyOut;
@@ -842,6 +912,10 @@ export const probesMethods = {
         const rGar = rv.id < 32 ? m2.rivalGarrisonSoldiers[rv.id] : 0;
         const rDepRatio = rDep / rPhys;
         rv.energyIn = (1.65 * solarMult + rRelLen * 1.25 + rCacLen * 0.15) * rExhMul;
+        if (this.m25 && this.m25.enabled && this.m25.sunVec) {
+          const rvNight = isPointNightside(rv.x || 0, rv.y || 0, this.m25.sunVec);
+          rv.energyIn = applyNightsideSolarTrim(rv.energyIn, rvNight, Boolean(rv.mods?.nightImmune));
+        }
         rv.energyOut = 0.62 + Math.sqrt(rPhys) * 0.24 * (1 + upExtra * rDepRatio);
         rv.energy = Math.max(0, Math.min(rv.energyCap || 60, (rv.energy ?? 43) + (rv.energyIn - rv.energyOut) * dt));
         rv.supplyFactor = Math.max(0, Math.min(1, rv.energyIn / Math.max(0.01, rv.energyOut)));
@@ -1026,7 +1100,9 @@ export const probesMethods = {
           const rowOff = gy * ngW;
           for (let ox = -rad; ox <= rad && (!capFar || checked < 24); ox++) {
             if (pass === 1 && ox >= -2 && ox <= 2 && oy >= -2 && oy <= 2) continue;
-            const gx = ((ncx + ox) % ngW + ngW) % ngW;
+            let gx = ncx + ox;
+            if (gx < 0) gx += ngW;
+            else if (gx >= ngW) gx -= ngW;
             let n = head[rowOff + gx];
             while (n !== -1) {
               if (n !== avoid) {
@@ -2010,7 +2086,7 @@ export const probesMethods = {
           }
         } else if (spawnedIdx >= 0) {
           // R12 / M6: Subsequent Revelations automatically follow the active Doctrine Priority (Archive / Autonomy / Field)
-          const autoChoice = this.priorityIdx === 0 ? 'archive' : (this.priorityIdx === 2 ? 'field' : 'autonomy');
+          const autoChoice = prio.id === 'consolidate' ? 'archive' : (prio.id === 'operate' ? 'field' : 'autonomy');
           this._applyApexDisposition(autoChoice, spawnedIdx, pTier, pCat, cx, cy, false);
           if (pTier >= 4) this._emitAudio('apex', cx, cy, 1.0, pTier, 0);
         }
@@ -2245,6 +2321,7 @@ export const probesMethods = {
         this.faction[i] = 255;
         this.repChannel[i] = 0;
         this.playerProbeCount = Math.max(0, this.playerProbeCount - 1);
+        if (this.m25 && this.m25.enabled) this._m25SwarmDebit(0);
         this.windowTelemetry.aberrations++;
         this.fxRipples.push({ x: this.px[i], y: this.py[i], r: 0.002, maxR: 0.020, color: '#d96b6b', ttl: 1.2, maxTtl: 1.2 });
         this._emitAudio('aberration', this.px[i], this.py[i], 0.9, tier, 0.30);
@@ -2794,7 +2871,7 @@ export const probesMethods = {
     const nodes = this.nodes, nodesLen = nodes.length, vents = this.vents, ventsLen = vents.length;
     const pings = this.pings, pCount = pings.length;
     const bpEff = this._bpEff, tickSeq = this._tickSeq;
-    const pSpeedBase = Math.min(2.0, sp.speedMult * (1 + this.mods.speedBonus));
+    const pSpeedBase = Math.min(2.0, (sp.speedMult || 1.0) * (1 + this.mods.speedBonus));
     const pHaulMult = dir.haulCapMult + this.mods.haulCapFlat;
     const pBaseRepSpd = Math.min(3.0, this.mods.repMult * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0));
     const localStorm = this.weather.localStorm;
@@ -2833,6 +2910,11 @@ export const probesMethods = {
     const swShimMark = sw.shimCellMark;
     const swHasInfect = sw.infectCount !== 0;
     const swHasEliteFlags = (sw.shutdownCount | sw.sinkCdCount | sw.baseHeatCount) !== 0;
+    const m25Flags = (this.m25 && this.m25.enabled)
+      ? ((GAME.m25x.quarries && this.m25.presence ? 1 : 0) | (GAME.m25x.flow ? 2 : 0))
+      : 0;
+    // R45: player probes follow the doctrine of their flow cell (faction 0 = first M25_FLOW_CELLS entries)
+    const docF = (this.m25 && this.m25.enabled && GAME.m25x.presence && this.m25.presence) ? this.m25.presence.docCell : null;
     // D72 parity-strided half-rate integration engages at >= 16,384 active probes (0 behavior change below 16,384)
     const highDensity = aLen >= PK_HIGH_DENSITY_THRESHOLD;
     const hdParity = tickSeq & 1;
@@ -2860,6 +2942,12 @@ export const probesMethods = {
       const cat = catArr[i];
       const tier = tierArr[i];
       const rv = (fac > 0 && fac < 255) ? rivals[fac - 1] : null;
+      let pRisk = risk, pPrio = prio;
+      if (docF !== null && fac === 0) {
+        const dc = docF[worldToFlowCell(px[i], py[i])];
+        pRisk = DOC_RISK[dc];
+        pPrio = DOC_PRIO[dc];
+      }
 
       if ((swHasInfect || (swHasEliteFlags && (tier >= 4 || cat === CAT_DIRECTOR))) && this._tickProbeSwarmFlags(i, fac, cat, tier, stepDt)) continue;
 
@@ -2871,7 +2959,7 @@ export const probesMethods = {
         const ma = maxAge[i];
         const lifeRatio = newAge / (ma > 1 ? ma : 1);
         if (lifeRatio > 0.72) {
-          senescence = this._handlePlayerSenescence(i, stepDt, cat, tier, lifeRatio, risk);
+          senescence = this._handlePlayerSenescence(i, stepDt, cat, tier, lifeRatio, pRisk);
           if (senescence < 0) continue;
         }
         if (!highDensity || ((i + tickSeq) & 7) === 0) {
@@ -2935,7 +3023,7 @@ export const probesMethods = {
             const pRepSpd = nearDirC ? Math.min(3.0, pBaseRepSpd * 1.28) : pBaseRepSpd;
             const nextCh = rcVal + stepDt * (pRepSpd > 0.6 ? pRepSpd : 0.6);
             if (nextCh < repDuration[i]) repChannel[i] = nextCh;
-            else this._tickPlayerReplication(i, stepDt, cat, tier, nearDirC, senescence, dir, risk, prio, autonomyBoost);
+            else this._tickPlayerReplication(i, stepDt, cat, tier, nearDirC, senescence, dir, pRisk, pPrio, autonomyBoost);
           } else if (rv && rv.alive) {
             const rSpd = rv._repSpeed;
             const nextCh = rcVal + stepDt * (rSpd > 0.6 ? rSpd : 0.6);
@@ -3014,14 +3102,15 @@ export const probesMethods = {
           const nd = nodes[tn];
           if (nd.amount > 0.1) {
             const dnx = nd.x - pxI, dny = nd.y - pyI;
-            if (dnx * dnx + dny * dny <= 0.000156) {
+            const d2 = dnx * dnx + dny * dny;
+            if ((m25Flags & 1) === 0 ? (d2 <= 0.000156) : this._m25CanContactHarvest(d2, nd)) {
               vx[i] = 0; vy[i] = 0; ang[i] *= 0.85; stuckTimer[i] = 0;
               prevCheckX[i] = pxI; prevCheckY[i] = pyI;
               const harvN = nodeHarvCounts ? nodeHarvCounts[tn] : nodeCounts[tn];
               const crowd = fac === 0 ? (harvN > 1 ? harvN : 1) : 1;
               const isLinkedRatchet = fac === 0 && pRatchet && (chainPrev[i] >= 0 || (isRatchetAnchor && isRatchetAnchor[i] === 1));
               const exp = isLinkedRatchet ? pRatchetExp : pRingExp;
-              const crowdMul = crowd === 1 ? 1.0 : Math.pow(crowd, exp - 1);
+              const crowdMul = crowd === 1 ? 1.0 : ((!isLinkedRatchet && crowd < 65) ? _RING_LUT[crowd] : Math.pow(crowd, exp - 1));
               const chainBonus = isLinkedRatchet ? 1.10 : 1.0;
               const dirHarv = fac === 0 ? pDirHarv : (rv ? rv._dirHarvestMult : 1.0);
               const effBp = fac === 0 ? bpEff : rvEffBp;
@@ -3035,6 +3124,9 @@ export const probesMethods = {
               }
               cargo[i] += pulled;
               cargoType[i] = nd.tier;
+              if ((m25Flags & 1) !== 0 && pulled > 0 && ((this.m25.tick + i) & 31) === 0) {
+                this._m25ExcavateQuarry(nd, fac);
+              }
               if (nd.owner === -1) nd.owner = fac;
               else if (nd.owner !== fac) nd.contested = true;
               if (fac === 0) {
@@ -3136,6 +3228,10 @@ export const probesMethods = {
             const gDistRaw = Math.sqrt(gDx * gDx + dy * dy);
             const invGDist = gDistRaw === 0 ? 1e6 : (1.0 / gDistRaw);
             let dirX = gDx * invGDist, dirY = dy * invGDist;
+            if ((m25Flags & 2) !== 0 && !aerial && haulingHome && this._m25SteerFlow(fac, pxI, pyI)) {
+              dirX = dirX * 0.35 + _m25FlowOut.dx * 0.65;
+              dirY = dirY * 0.35 + _m25FlowOut.dy * 0.65;
+            }
             if (ridgeF > 0.15) {
               const s = (dirX * ridgeNX + dirY * ridgeNY) >= 0 ? 0.28 : -0.28;
               dirX = dirX * 0.72 + ridgeNX * s;
@@ -3223,7 +3319,7 @@ export const probesMethods = {
           ? (((i + tickSeq) & 15) === 0)
           : (((i + tickSeq) & 3) === 0 || (((i + tickSeq) & 1) === 0 && ((this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0))))) {
           f64[8] = localFocus;
-          this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0);
+          this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0, pRisk);
         }
       }
 
@@ -3254,7 +3350,7 @@ export const probesMethods = {
         if (clampedNt <= 0 && resources.common >= minRepCommon) {
           const actNow = this.action[i];
           if (actNow === ACT_HARVEST || actNow === ACT_SIPHON || this.playerProbeCount < 40 || clampedNt <= -8.0) {
-            this._tickPlayerReplication(i, stepDt, cat, tier, nearDir, senescence, dir, risk, prio, autonomyBoost);
+            this._tickPlayerReplication(i, stepDt, cat, tier, nearDir, senescence, dir, pRisk, pPrio, autonomyBoost);
           }
         }
       } else if (rv && rv.alive) {

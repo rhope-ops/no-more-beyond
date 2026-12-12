@@ -6,8 +6,101 @@ import {
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
 import { SIM_LAT_SCALE, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
+import { worldToFlowCell } from './m25.js';
+import { CELLFX_QUARRY_COVER } from './m25_presence.js';
+
+// Single M2.5 defender-advantage clamp: defAdv = min(4.0, product of all defensive multipliers)
+export function computeM25ClampedDefAdv(
+  homeMult = 1.0,
+  chokeMult = 1.0,
+  plateIntegrity = 0,
+  quorumLocked = false,
+  hasQuarryCover = false,
+  shimEvasionBonus = 0
+) {
+  let prod = 1.0;
+  if (homeMult > 1.0) prod *= homeMult;
+  if (chokeMult > 1.0) prod *= chokeMult;
+  if (plateIntegrity > 0) {
+    const pFrac = Math.max(0, Math.min(1, plateIntegrity / 100));
+    prod *= 1.0 / (1.0 - 0.30 * pFrac);
+  }
+  if (quorumLocked) prod *= 1.25;
+  if (hasQuarryCover) prod *= 1.15;
+  if (shimEvasionBonus > 0 && shimEvasionBonus < 0.9) {
+    prod *= 1.0 / (1.0 - shimEvasionBonus);
+  }
+  return prod > 4.0 ? 4.0 : prod;
+}
+
+const _m25DefOut = { defI: 1.0, defJ: 1.0 };
 
 export const combatMethods = {
+  _resolveM25CombatDef(i, j, fac, fJ, cat, pxI, pyI, pxJ, pyJ, rv, rvJ, inChoke, sw, homeDef) {
+    let homeI = 1.0, homeJ = 1.0;
+    if (fac === 0 && this.bivouacs && this.bivouacs[0]) {
+      const r0 = Math.max(0.068, this.getTerritoryRadius(0));
+      if (_simGeoDist2(pxI, pyI, this.bivouacs[0].x, this.bivouacs[0].y) <= r0 * r0) homeI = homeDef;
+    } else if (rv && rv.alive) {
+      const rA = Math.max(0.065, this.getTerritoryRadius(fac));
+      if (_simGeoDist2(pxI, pyI, rv.x, rv.y) <= rA * rA) homeI = homeDef;
+    }
+    if (fJ === 0 && this.bivouacs && this.bivouacs[0]) {
+      const r0 = Math.max(0.068, this.getTerritoryRadius(0));
+      if (_simGeoDist2(pxJ, pyJ, this.bivouacs[0].x, this.bivouacs[0].y) <= r0 * r0) homeJ = homeDef;
+    } else if (rvJ && rvJ.alive) {
+      const rB = Math.max(0.065, this.getTerritoryRadius(fJ));
+      if (_simGeoDist2(pxJ, pyJ, rvJ.x, rvJ.y) <= rB * rB) homeJ = homeDef;
+    }
+    let chokeI = 1.0, chokeJ = 1.0;
+    if (inChoke) {
+      if (fac === 0 && cat === CAT_SOLDIER && this.mods.chokeBonus > 0) {
+        chokeI = Math.min(2.6, 1 + this.mods.chokeBonus) / 0.65;
+      } else if (fac > 0 && fac < 255 && cat === CAT_SOLDIER && (rv?.mods?.chokeBonus || 0) > 0) {
+        chokeI = Math.min(2.6, 1 + rv.mods.chokeBonus) / 0.65;
+      }
+      if (fJ === 0 && this.cat[j] === CAT_SOLDIER && this.mods.chokeBonus > 0) {
+        chokeJ = Math.min(2.6, 1 + this.mods.chokeBonus) / 0.65;
+      } else if (fJ > 0 && fJ < 255 && this.cat[j] === CAT_SOLDIER && rvJ && (rvJ.mods?.chokeBonus || 0) > 0) {
+        chokeJ = Math.min(2.6, 1 + rvJ.mods.chokeBonus) / 0.65;
+      }
+    }
+    let shimBonusI = 0, shimBonusJ = 0;
+    if (sw && sw.shimActiveCount > 0) {
+      const nowT = this.totalTime;
+      const evasDur = GAME.swarm.shimEvasionDurSec;
+      if (nowT - sw.shimT[j] <= evasDur) shimBonusJ = GAME.swarm.shimEvasionBonus;
+      if (nowT - sw.shimT[i] <= evasDur) shimBonusI = GAME.swarm.shimEvasionBonus;
+    }
+    const pr = this.m25.presence;
+    const cellI = worldToFlowCell(pxI, pyI);
+    const cellJ = worldToFlowCell(pxJ, pyJ);
+    let plateI = 0, quorumI = false;
+    let plateJ = 0, quorumJ = false;
+    if (sw && sw.anCount > 0) {
+      let bestI = -1, bestDI = 0.0036;
+      let bestJ = -1, bestDJ = 0.0036;
+      const anX = sw.anX, anY = sw.anY, anCnt = sw.anCount;
+      for (let u = 0; u < anCnt; u++) {
+        const ux = anX[u], uy = anY[u];
+        const dI = (pxI - ux) * (pxI - ux) + (pyI - uy) * (pyI - uy);
+        if (dI < bestDI) { bestDI = dI; bestI = u; }
+        const dJ = (pxJ - ux) * (pxJ - ux) + (pyJ - uy) * (pyJ - uy);
+        if (dJ < bestDJ) { bestDJ = dJ; bestJ = u; }
+      }
+      if (bestI >= 0) { plateI = pr.anPlate[bestI]; quorumI = pr.anQuorum[bestI] > 0; }
+      if (bestJ >= 0) { plateJ = pr.anPlate[bestJ]; quorumJ = pr.anQuorum[bestJ] > 0; }
+    }
+    _m25DefOut.defI = computeM25ClampedDefAdv(
+      homeI, chokeI, plateI, quorumI,
+      (pr.cellFx[cellI] & CELLFX_QUARRY_COVER) !== 0, shimBonusI
+    );
+    _m25DefOut.defJ = computeM25ClampedDefAdv(
+      homeJ, chokeJ, plateJ, quorumJ,
+      (pr.cellFx[cellJ] & CELLFX_QUARRY_COVER) !== 0, shimBonusJ
+    );
+  },
+
   _resolveProbeCombat(i, fac, cat, tier, cgx, cgy) {
     const sw = this.m2 && this.m2.swarm;
     if (sw && sw.shutdownCount > 0 && sw.targetShutdownT[i] > 0) return;
@@ -21,6 +114,7 @@ export const combatMethods = {
     const px = this.px, py = this.py;
     const pxI = px[i], pyI = py[i];
     const geoGrid = this._geoGrid, geoChoke = this._geoChoke;
+    const useM25DefClamp = Boolean(this.m25 && this.m25.enabled && this.m25.presence);
 
     for (let oy = -1; oy <= 1; oy++) {
       const ny = cgy + oy;
@@ -120,19 +214,21 @@ export const combatMethods = {
               // R30 Safety Valve 3: 1.5x Home-Field Defense inside own Core radius
               const homeDef = GAME.antiSnowball?.homeDefenseMult ?? 1.5;
               const rvJ = (fJ > 0 && fJ < 255) ? this.rivals[fJ - 1] : null;
-              if (fac === 0 && this.bivouacs && this.bivouacs[0]) {
-                const r0 = Math.max(0.068, this.getTerritoryRadius(0));
-                if (_simGeoDist2(pxI, pyI, this.bivouacs[0].x, this.bivouacs[0].y) <= r0 * r0) myDmg *= homeDef;
-              } else if (rv && rv.alive) {
-                const rA = Math.max(0.065, this.getTerritoryRadius(fac));
-                if (_simGeoDist2(pxI, pyI, rv.x, rv.y) <= rA * rA) myDmg *= homeDef;
-              }
-              if (fJ === 0 && this.bivouacs && this.bivouacs[0]) {
-                const r0 = Math.max(0.068, this.getTerritoryRadius(0));
-                if (_simGeoDist2(px[j], py[j], this.bivouacs[0].x, this.bivouacs[0].y) <= r0 * r0) foeDmg *= homeDef;
-              } else if (rvJ && rvJ.alive) {
-                const rB = Math.max(0.065, this.getTerritoryRadius(fJ));
-                if (_simGeoDist2(px[j], py[j], rvJ.x, rvJ.y) <= rB * rB) foeDmg *= homeDef;
+              if (!useM25DefClamp) {
+                if (fac === 0 && this.bivouacs && this.bivouacs[0]) {
+                  const r0 = Math.max(0.068, this.getTerritoryRadius(0));
+                  if (_simGeoDist2(pxI, pyI, this.bivouacs[0].x, this.bivouacs[0].y) <= r0 * r0) myDmg *= homeDef;
+                } else if (rv && rv.alive) {
+                  const rA = Math.max(0.065, this.getTerritoryRadius(fac));
+                  if (_simGeoDist2(pxI, pyI, rv.x, rv.y) <= rA * rA) myDmg *= homeDef;
+                }
+                if (fJ === 0 && this.bivouacs && this.bivouacs[0]) {
+                  const r0 = Math.max(0.068, this.getTerritoryRadius(0));
+                  if (_simGeoDist2(px[j], py[j], this.bivouacs[0].x, this.bivouacs[0].y) <= r0 * r0) foeDmg *= homeDef;
+                } else if (rvJ && rvJ.alive) {
+                  const rB = Math.max(0.065, this.getTerritoryRadius(fJ));
+                  if (_simGeoDist2(px[j], py[j], rvJ.x, rvJ.y) <= rB * rB) foeDmg *= homeDef;
+                }
               }
 
               // R30/R31: Off-Relay Live Supply (0.55 + 0.45*s) & Live Exhaustion (1 - 0.25*X)
@@ -148,7 +244,7 @@ export const combatMethods = {
                 foeDmg *= (0.55 + 0.45 * sJ) * (1 - liveExhPen * xJ);
               }
 
-              if (inChoke) {
+              if (!useM25DefClamp && inChoke) {
                 // R28: choke defender advantage hard-clamped <= 4:1 (2.6 / 0.65 === 4.0)
                 if (fac === 0 && cat === CAT_SOLDIER && this.mods.chokeBonus > 0) {
                   myDmg *= Math.min(2.6, 1 + this.mods.chokeBonus);
@@ -161,7 +257,6 @@ export const combatMethods = {
                   foeDmg *= Math.min(2.6, 1 + this.mods.chokeBonus);
                   myDmg *= 0.65;
                 } else if (fJ > 0 && fJ < 255 && this.cat[j] === CAT_SOLDIER) {
-                  const rvJ = this.rivals[fJ - 1];
                   if (rvJ && (rvJ.mods?.chokeBonus || 0) > 0) {
                     foeDmg *= Math.min(2.6, 1 + rvJ.mods.chokeBonus);
                     myDmg *= 0.65;
@@ -181,7 +276,7 @@ export const combatMethods = {
               }
 
               if (sw) {
-                if (sw.shimActiveCount > 0) {
+                if (!useM25DefClamp && sw.shimActiveCount > 0) {
                   const nowT = this.totalTime;
                   const evasDur = GAME.swarm.shimEvasionDurSec;
                   const evasMul = 1.0 - GAME.swarm.shimEvasionBonus;
@@ -189,6 +284,13 @@ export const combatMethods = {
                   if (nowT - sw.shimT[i] <= evasDur) foeDmg *= evasMul;
                 }
                 if (sw.shutdownCount > 0 && sw.targetShutdownT[j] > 0) foeDmg = 0;
+              }
+              if (useM25DefClamp) {
+                this._resolveM25CombatDef(i, j, fac, fJ, cat, pxI, pyI, px[j], py[j], rv, rvJ, inChoke, sw, homeDef);
+                foeDmg /= _m25DefOut.defI;
+                myDmg /= _m25DefOut.defJ;
+              }
+              if (sw) {
                 // Combat exertion raises base heat on elites/Aberrations for Thermal Sink Ball triggers
                 if (fac === 255 || tier >= 4 || cat === CAT_DIRECTOR) {
                   if (sw.targetBaseHeat[i] <= 0) sw.baseHeatCount++;
@@ -553,7 +655,7 @@ export const combatMethods = {
       // 2) Physical Player vs. Rival Siege (requires >= 3 real physical player probes within 0.16 geodesic radius + revealed Core)
       if (this.isRevealed(rA.x, rA.y) && nearbyPlayerTotal >= 3) {
         const decapMult = this.activeGambits.decapitation > 0 ? 1.65 : 1.0;
-        const pLogM = Math.max(1.0, this.logicalMultiplier || 1.0);
+        const pLogM = Math.max(1.0, this.getPlayerEconMult() || 1.0);
         const poolScaleR = Math.pow(rLogM / pLogM, 0.35);
         const localPower = nearbyPlayerPow * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0) * decapMult);
         const rivalDefense = Math.max(8, (nearbyRivalDef * poolScaleR + Math.min(20, rA.probes * 0.008)) * (rSp.combatBias || 1.0) * (rA.mods?.combatMult || 1.0) * 0.55);
@@ -643,6 +745,7 @@ export const combatMethods = {
         const coreSiegeR2 = 0.12 * 0.12;
       const offCapP = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
       const earlyCapP = GAME.antiSnowball?.earlyCoreLossCapPct ?? 0.25;
+      const pEconM = this.getPlayerEconMult();
       let enemyTotal = 0, enemyPower = 0, defPower = 0;
       for (let oy = -ryC; oy <= ryC; oy++) {
         const ny = cgy + oy;
@@ -657,7 +760,7 @@ export const combatMethods = {
               if (_simGeoDist2(this.px[i], this.py[i], core.x, core.y) < coreSiegeR2) {
                 const f = this.faction[i];
                 if (f === 0) {
-                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 2.6 * offCapP) * this.logicalMultiplier;
+                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 2.6 * offCapP) * pEconM;
                 } else if (f > 0 && f < 255) {
                   const rvE = this.rivals[f - 1];
                   if (rvE && rvE.alive && rvE.disposition !== 'vassal' && rvE.disposition !== 'merged') {
@@ -674,7 +777,7 @@ export const combatMethods = {
       let pBesieged = false;
       if (enemyTotal >= 3) {
         const homeDefMult = GAME.antiSnowball?.homeFieldDefenseMult ?? 1.5;
-        const coreGarrison = Math.min(20, this.getLogicalPlayerProbes() * 0.008) * Math.max(1, this.logicalMultiplier || 1);
+        const coreGarrison = Math.min(20, this.getLogicalPlayerProbes() * 0.008) * Math.max(1, pEconM || 1);
         const playerDef = Math.max(12, (defPower + coreGarrison) * homeDefMult * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0)));
         const siegeRatio = enemyPower / playerDef;
         if (siegeRatio > 1.15) {
@@ -777,7 +880,7 @@ export const combatMethods = {
     // Precompute deployed power for faction 0 and all rivals
     const getDeployedPow = (fid) => {
       if (fid === 0) {
-        return (this.m2.deployedAggroCount || 0) * Math.max(1, this.logicalMultiplier || 1) * (this._playerCombatMult || 1);
+        return (this.m2.deployedAggroCount || 0) * Math.max(1, this.getPlayerEconMult() || 1) * (this._playerCombatMult || 1);
       }
       const rv = this.rivals[fid - 1];
       if (!rv || !rv.alive) return 0;
