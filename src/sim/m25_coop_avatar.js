@@ -7,7 +7,7 @@
 // - S1-S8 Strain Supplement Cards (flag-gated on GAME.m25)
 // Zero circular imports; zero hot-loop GC allocations.
 
-import { M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_SEA_LEVEL, M25_QUARRY_FLOOR_MIN, worldToFlowCell } from './m25.js';
+import { TEL, M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_SEA_LEVEL, M25_QUARRY_FLOOR_MIN, worldToFlowCell } from './m25.js';
 
 export const ASM_SLOTS_PER_FAC = 16;
 export const ASM_FREE = 0;
@@ -112,6 +112,7 @@ export function openCooperativeAssembly(coop, faction, cell, tier, posture, curT
   const need = getHelpersNeeded(tier, isDirector, isAvatar);
   coop.asmCell[freeSlot] = cell;
   coop.asmState[freeSlot] = need === 0 ? ASM_ASSEMBLE : ASM_GATHER;
+  if (need === 0 && f === 0 && coop.telV) coop.telV[TEL.CHOIR_DONE]++; // R58: a choir that needs no helpers is complete at once
   coop.asmTier[freeSlot] = tier & 7;
   coop.asmNeed[freeSlot] = need;
   coop.asmHave[freeSlot] = 0;
@@ -139,6 +140,7 @@ export function contributeAssemblyHelper(coop, slotIdx, logicalMult = 1, isArchi
   coop.asmHave[slotIdx] = have + add;
   if (coop.asmHave[slotIdx] >= need) {
     coop.asmState[slotIdx] = ASM_ASSEMBLE;
+    if (coop.telV && ((slotIdx / ASM_SLOTS_PER_FAC) | 0) === 0) coop.telV[TEL.CHOIR_DONE]++; // R58: choir gathered in time
   }
   return add;
 }
@@ -151,6 +153,7 @@ export function resolveAssemblyTimeout(coop, slotIdx, curTick) {
   const posture = coop.asmPosture[slotIdx];
   const need = coop.asmNeed[slotIdx];
   const have = coop.asmHave[slotIdx];
+  if (f === 0 && coop.telV) coop.telV[TEL.CHOIR_TIMEOUT]++; // R58: every deadline miss counts once, whatever the posture does next
 
   if (posture === 0 || (posture === 1 && have < Math.ceil(need / 2))) {
     // Conservative (or Measured with < half): pack Portable Seed Pattern (<= 2 Seeds/faction; E52)
@@ -236,6 +239,7 @@ export function reabsorbAvatar(coop, faction, curTick, forcedByGambleLoss = fals
   const off = f * 5 + aspect;
   const prev = coop.avImprintRaw[off];
   coop.avImprintRaw[off] = Math.min(0.40, prev + gain);
+  if (f === 0 && coop.telV) coop.telV[TEL.AV_IMPRINT_PM] += Math.round((coop.avImprintRaw[off] - prev) * 1000); // R58: permille
   return { reabsorbed: true, imprintGain: coop.avImprintRaw[off] - prev };
 }
 
