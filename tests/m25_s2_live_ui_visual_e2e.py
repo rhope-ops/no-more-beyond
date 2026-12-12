@@ -137,6 +137,13 @@ def run(headed):
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        # M2.5 is off in the live game (GAME.m25Live false, the Maintainer 2026-12-12) and S2 stays behind the flag.
+        # Test setup only: serve the catalog with m25Live true, so the live page itself builds an M2.5 world.
+        catalog = (ROOT / "src" / "catalog.js").read_text(encoding="utf-8")
+        assert "m25Live: false," in catalog, "catalog flag text changed; update this test setup"
+        catalog_on = catalog.replace("m25Live: false,", "m25Live: true,", 1)
+        page.route("**/src/catalog.js", lambda route: route.fulfill(
+            status=200, content_type="text/javascript", body=catalog_on))
         page.goto(f"http://127.0.0.1:{srv.server_port}/v2.html", wait_until="domcontentloaded", timeout=45000)
         page.wait_for_function("() => Boolean(window.__nmb && window.__nmb.renderer)", timeout=30000)
 
@@ -186,13 +193,24 @@ def run(headed):
         st = engine_state(page)
         check("Focal Coherence sets fcActive = 1", st["fcActive"] == 1, str(st))
 
-        # The game loop keeps running between reads, so a slot count can change on its own; the open event is
-        # logged in the same engine call that opens the slot, so it proves the open without a race.
+        # The open event is logged in the same engine call that opens the slot (a slot count can change on its own).
         n_before = page.evaluate("() => window.__nmb.getEngine().events.filter(v => /^QUORUM CALL .* ASSEMBLY OPEN$/.test(v.msg)).length")
+        diag = page.evaluate("""() => { const e = window.__nmb.getEngine();
+          const row = [...document.querySelectorAll('#radialOverrideSub button')].find(b => b.textContent.includes('Quorum Call'));
+          return { afford: [1, 2, 3, 4].map(t => e._canAffordRepTier(t)), rowDisabled: row ? row.disabled : 'none',
+                   radialOpen: document.getElementById('radial').classList.contains('open'), res: { ...e.resources } }; }""")
         click_row(page, "Quorum Call")
+        # Measured 2026-12-12: the open event can land after the first read that follows the click (cause not
+        # found). Only the menu row calls openQuorumCall (the game loop never does), so wait up to 5 s for it.
+        try:
+            page.wait_for_function(
+                "(n) => window.__nmb.getEngine().events.filter(v => /^QUORUM CALL .* ASSEMBLY OPEN$/.test(v.msg)).length > n",
+                arg=n_before, timeout=5000)
+        except Exception:  # noqa: BLE001  the check below reports the counts
+            pass
         n_after = page.evaluate("() => window.__nmb.getEngine().events.filter(v => /^QUORUM CALL .* ASSEMBLY OPEN$/.test(v.msg)).length")
         st = engine_state(page)
-        check("Quorum Call opens an assembly", n_after == n_before + 1, f"open events {n_before} -> {n_after}; {st}")
+        check("Quorum Call opens an assembly", n_after == n_before + 1, f"open events {n_before} -> {n_after}; before click {diag}; {st}")
 
         click_row(page, "Living Chain")
         st = engine_state(page)
