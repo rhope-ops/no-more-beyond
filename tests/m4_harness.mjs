@@ -4,16 +4,17 @@
 // The export names in `needs` are PROVISIONAL (plan section "Probe contract"); the wave that
 // builds the feature must match them or update the test and the plan in the same commit.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { GAME } from '../src/catalog.js';
 
 export { assert, GAME };
 
 export async function loadM4() {
-  // Skip only when src/sim/m4.js does not exist yet; a syntax or runtime error in it must FAIL, not SKIP.
-  try { return await import('../src/sim/m4.js'); } catch (err) {
-    if (err && err.code === 'ERR_MODULE_NOT_FOUND' && String(err.message).includes('m4.js')) return null;
-    throw err;
-  }
+  // Skip only when src/sim/m4.js does not exist yet; every import error in it (syntax, missing import) must FAIL.
+  const url = new URL('../src/sim/m4.js', import.meta.url);
+  if (!existsSync(fileURLToPath(url))) return null;
+  return import(url.href);
 }
 
 export function createRunner(file) {
