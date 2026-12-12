@@ -2776,8 +2776,7 @@ export function bootNMB() {
   });
 
   // Main 100 FPS loop with instant 0.02x breathing pause on Apex / Rival Collapse
-  // Frame-time cap for the sim; localStorage 'nmb.maxFrameDt' (0.02..0.5 s) overrides it. The visual e2e tests set 0.05, the old cap,
-  // because their luma and palette limits were calibrated on software GL, where the old cap ran the sim in slow motion.
+  // Frame-time cap for the sim; localStorage 'nmb.maxFrameDt' (0.02..0.5 s) overrides it (a debug override; no test sets it).
   const simMaxDt = (() => {
     try {
       const v = Number(localStorage.getItem('nmb.maxFrameDt'));

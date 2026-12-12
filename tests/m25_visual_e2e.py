@@ -1399,9 +1399,8 @@ def main() -> int:
             browser = pw.chromium.launch(headless=True, args=browser_args)
             context = browser.new_context(viewport={"width": 1280, "height": 720}, accept_downloads=True)
             context.add_init_script(make_init_script(args.seed))
-            # Lag fix 2026-12-12: the limits below were calibrated with the old 0.05 s sim frame cap (slow motion on software GL) and
-            # at full render scale; pin both so the measured look stays the one the Maintainer approved.
-            context.add_init_script("localStorage.setItem('nmb.renderScale', '1'); localStorage.setItem('nmb.maxFrameDt', '0.05');")
+            # No nmb.renderScale / nmb.maxFrameDt pins (S4, 2026-12-12): the rows run at the game's own adaptive render scale
+            # and frame cap; measured max biome centre luma 0.246 (limit 0.34), same pass set as with the pins.
             page = context.new_page()
             attach_listeners(page, harness, allowed_origin)
             page.goto(url, wait_until="domcontentloaded", timeout=45000)
