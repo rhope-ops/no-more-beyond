@@ -6,7 +6,7 @@ import {
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
-import { resetMycelialLeachWindow } from './m25_engines.js';
+import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -423,6 +423,7 @@ export const economyMethods = {
         }
         if (this.m25.engines) {
           resetMycelialLeachWindow(this.m25.engines);
+          m25MicrobialWindowEnd(this);
         }
       }
 
