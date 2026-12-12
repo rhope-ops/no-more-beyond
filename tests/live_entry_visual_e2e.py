@@ -9,7 +9,10 @@ Serves the repo on a free local port, opens it in headless Chromium (tools/brows
   2. a fresh v2 game (empty localStorage) has engine.m25.enabled true, config.m25 true and an R62-HW tier cap
      (decision 2A; truth audit finding 1);
   3. an old flag-off save (config without m25) still loads flag-off;
-  4. /index.html by name still loads the old twin-stick game, which its tools use.
+  4. /index.html by name still loads the old twin-stick game, which its tools use;
+  5. a save from 10 hours ago reloads at most GAME.memory.maxOfflineWindows windows later with at most 1 queued
+     draft (the Maintainer, 2026-12-12: an old save had reloaded at window 61 with 5 drafts);
+  6. a tab hidden for 10 minutes does not advance the game when it is shown again (the sim pauses while hidden).
 Exit 0 only when every check passes. --out-dir is accepted for the CI loop over tests/*_visual_e2e.py; this check
 writes nothing. The numbers are not performance numbers.
 """
@@ -82,6 +85,65 @@ def main(argv=None):
             check("old flag-off save loads flag-off", old["seed"] == 4242 and old["on"] is False, str(old))
             ctx.close()
 
+            # 5. A save from 10 hours ago, made in Accumulation of window 1.
+            ctx = browser.new_context(viewport={"width": 1280, "height": 720})
+            page = ctx.new_page()
+            page.goto(base + "/v2.html", timeout=60_000)
+            page.wait_for_function("() => window.__nmb && window.__nmb.getEngine()", timeout=60_000)
+            stale = page.evaluate("""async () => {
+              const { GAME } = await import('./src/catalog.js');
+              const E = window.__nmb.getEngine().constructor;
+              const e = new E(5151, { ...GAME.presets.standard, m25: true });
+              for (let i = 0; i < 200 && e.phase !== 'accumulation'; i++) {
+                if (e.phase === 'contemplation' && e.chooseDirective) e.chooseDirective('collection');
+                e.step(0.1);
+              }
+              for (let i = 0; i < 300; i++) e.step(0.1);
+              const raw = JSON.parse(e.serialize());
+              raw.savedAt = Date.now() - 10 * 3600 * 1000;
+              return { key: GAME.saveKey, json: JSON.stringify(raw), phase: e.phase, win: e.windowNum,
+                       cap: GAME.memory.maxOfflineWindows ?? 1 };
+            }""")
+            ctx.close()
+            ctx = browser.new_context(viewport={"width": 1280, "height": 720})
+            ctx.add_init_script(f"if (!sessionStorage.getItem('seeded')) {{ localStorage.setItem({stale['key']!r}, {stale['json']!r}); sessionStorage.setItem('seeded', '1'); }}")
+            page = ctx.new_page()
+            page.goto(base + "/v2.html", timeout=60_000)
+            page.wait_for_function("() => window.__nmb && window.__nmb.getEngine()", timeout=60_000)
+            back = page.evaluate("() => { const e = window.__nmb.getEngine(); return { seed: e.seed, win: e.windowNum, banked: e.bankedIntrospections }; }")
+            gain = back["win"] - stale["win"]
+            check("10-hour-old save reloads near where it was left",
+                  stale["phase"] == "accumulation" and back["seed"] == 5151 and 0 <= gain <= stale["cap"] and back["banked"] <= 1,
+                  f"saved at window {stale['win']}, reloaded at {back['win']}, queued drafts {back['banked']}")
+
+            ctx.close()
+
+            # 6. A fresh game in Accumulation (no sheet open): hide the tab for 10 minutes (fake clock), then show it.
+            ctx = browser.new_context(viewport={"width": 1280, "height": 720})
+            page = ctx.new_page()
+            page.goto(base + "/v2.html", timeout=60_000)
+            page.wait_for_function("() => { const m = document.getElementById('modalDirective'); return m && !m.hidden; }", timeout=60_000)
+            page.click("#directiveGrid > *")
+            page.wait_for_function("() => window.__nmb.getEngine().phase === 'accumulation'", timeout=30_000)
+            hidden = page.evaluate("""() => {
+              const e = window.__nmb.getEngine();
+              const before = { phase: e.phase, win: e.windowNum, t: e.totalTime };
+              const realNow = Date.now;
+              let hiddenFlag = true;
+              Object.defineProperty(document, 'hidden', { configurable: true, get: () => hiddenFlag });
+              document.dispatchEvent(new Event('visibilitychange'));
+              Date.now = () => realNow() + 600000;
+              hiddenFlag = false;
+              document.dispatchEvent(new Event('visibilitychange'));
+              Date.now = realNow;
+              return { phase: before.phase, before, after: { win: e.windowNum, t: e.totalTime } };
+            }""")
+            check("10 minutes in a hidden tab do not advance the game",
+                  hidden["phase"] == "accumulation" and hidden["after"]["win"] == hidden["before"]["win"]
+                  and hidden["after"]["t"] - hidden["before"]["t"] < 1.0,
+                  str(hidden))
+            ctx.close()
+
             ctx = browser.new_context(viewport={"width": 1280, "height": 720})
             page = ctx.new_page()
             page.goto(base + "/index.html", wait_until="domcontentloaded", timeout=60_000)
@@ -92,7 +154,7 @@ def main(argv=None):
         finally:
             browser.close()
             srv.shutdown()
-    print(f"\n{'FAIL' if fails else 'PASS'}: live entry {5 - len(fails)}/5")
+    print(f"\n{'FAIL' if fails else 'PASS'}: live entry {7 - len(fails)}/7")
     return 1 if fails else 0
 
 
