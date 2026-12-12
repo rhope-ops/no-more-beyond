@@ -469,3 +469,8 @@ First full audit and answers P1–P4, P6, P7, P11 merged; reviewer write guard a
 - Branch `spec/m2-m3-ten-window-space` updated `docs/specs/von-neumann-pivot.md` with the approved 3-round grill decisions for Phase A (10-window 96-card Era curve, equal-parity Soldier scarcity & Exhaustion, 3 Victory Routes with dynamic rival splits, full M2 emergent swarm depth, save v2, PR #78 minors) and Phase B (large Star System M3, 4 Orbital-to-Surface tools, light-lag multi-hop Relays, automated patrols, Dyson Sphere % vs Optimum score).
 - Maintainer approved the spec (`Status: Approved 2026-12-10`) and authorized merging PR #80 and starting Phase A Waves A0–A1 using `docs/handoffs/2026-12-10-m2-m3-new-session.md`.
 
+## M2.5 Stage 3 microbial engines and Phase C test plans (closed 2026-12-12)
+- Lane D merged: PR #96 (`8d12f93`), 3 fresh reviews, last 0 MAJOR; checks.sh PASS; m25 e2e 63/63; S3 tests 14/14 + 11/11; CI `browser` red only on the known row V4-SWARM-64K-QUARRY.
+- Lane E DONE: PR #94 merged 2026-12-11 (`de38bed`): `docs/specs/phase-c-test-plan.md` + pending tests `tests/m4_*`, `tests/m3_m4_seam.test.mjs` (SKIP until each wave lands). Open spec questions Q0–Q14 in the plan (A94–A96 not defined).
+- PROVISIONAL in #96 (Maintainer to decide): spores launch from Core/Relays (no Fruiting Spires, no player input); "12 mass" = 12 common; plasmid stat effects (PLAS_LUT) and Lytic phage not built (spec gives no values/field); plasmids and phage infections reset on load.
+- MINOR left: dead top-slot carrier count stays high until reuse (fix in killProbe, next M2.5 stage); tunables in `MB` constant belong in `GAME.m25Config`.
