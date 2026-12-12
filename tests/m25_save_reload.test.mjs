@@ -87,6 +87,17 @@ test('R45/E50: reload mid-wave with a pending click keeps the same waves', () =>
   assert.deepEqual([a.risk, a.prio, a.count], [2, 2, 2]);
 });
 
+test('R45: reload mid-wave keeps the doctrine of every cell', () => {
+  const e = startRun(20261213);
+  e.setDoctrine(0, 2);
+  for (let i = 0; i < 30; i++) e.step(0.1);
+  const r = NMBEngine.safeLoad(e.serialize());
+  const cells = x => Array.from(x.m25.presence.docCell);
+  assert.deepEqual(cells(r), cells(e), 'docCell right after reload');
+  for (let i = 0; i < 120; i++) { e.step(0.1); r.step(0.1); }
+  assert.deepEqual(cells(r), cells(e), 'docCell after the wave settles');
+});
+
 test('R58: an m25 save without the doctrine block settles on the saved doctrine', () => {
   const e = startRun(20261217);
   e.setDoctrine(1, 2);

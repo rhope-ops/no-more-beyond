@@ -4,6 +4,7 @@ import {
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION
 } from './state.js';
 import { serializeM25, restoreM25, isM25On } from './m25.js';
+import { resolveDoctrineCells } from './m25_presence.js';
 import { spawnSwarm64kProbe } from './swarm64k.js';
 
 export const saveMethods = {
@@ -1748,6 +1749,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
         }
       }
       restoreM25(eng, data.m25);
+      // R45: each cell gets the doctrine of the latest restored wave front that reached it
+      if (eng.m25?.presence) resolveDoctrineCells(eng.m25.presence, 0, eng.m25.tick | 0);
       restoreSwarmExtra(eng, data.m25);
       return eng;
     } catch (_) {

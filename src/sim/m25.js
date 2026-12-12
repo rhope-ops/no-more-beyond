@@ -519,9 +519,9 @@ function restoreDoctrine(engine, pr, raw) {
       engine.priorityIdx = pr.docBase[0] % 3;
     }
   }
-  // The docQ field is rebuilt by the live tick (docEmitSig = -1); its commit re-resolves an in-flight wave.
-  const settledDoc = tick > pr.docSettle[0] + 1 ? pr.docBase[0] : pr.docFloor[0];
-  pr.docCell.fill(settledDoc, 0, M25_FLOW_CELLS);
+  // Placeholder only: restoreM25's caller (save.js) resolves each cell from the restored waves with
+  // resolveDoctrineCells, so cells an in-flight front already reached keep its doctrine.
+  pr.docCell.fill(pr.docFloor[0], 0, M25_FLOW_CELLS);
 }
 
 export function serializeM25(engine) {

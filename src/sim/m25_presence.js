@@ -301,8 +301,8 @@ export function emitDoctrineWave(engine, faction, docCell, curTick) {
   return { emitted: true, T_ticks: T, lockoutUntil: pr.docLockout[f] };
 }
 
-// R45: resolve every cell of faction f from scratch (field commit / init only; the live step is incremental).
-function resolveDoctrineCells(pr, f, curTick) {
+// R45: resolve every cell of faction f from scratch (field commit, init and save restore; the live step is incremental).
+export function resolveDoctrineCells(pr, f, curTick) {
   const base = f * M25_FLOW_CELLS;
   const ringOff = f * M25_WAVE_RING_SLOTS;
   const cnt = pr.wvCount[f];
