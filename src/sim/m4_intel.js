@@ -503,7 +503,19 @@ export function buildDraftPool(eng, poolName = 'accumulation', { direction, scal
     : (GAME.m4Config?.draftOrientationWeight ?? DRAFT_ORIENTATION_WEIGHT);
 
   const catalogKey = poolName === 'hivemind' ? 'hivemindPool' : (poolName === 'blueprint' ? 'blueprintPool' : 'accumulationPool');
-  const source = Array.isArray(GAME[catalogKey]) ? GAME[catalogKey] : GAME.accumulationPool;
+  const baseSrc = Array.isArray(GAME[catalogKey]) ? GAME[catalogKey] : GAME.accumulationPool;
+  const spaceUnlocked = Boolean(eng?.space?.unlocked);
+  const spacePool = (spaceUnlocked && GAME.spaceCards && Array.isArray(GAME.spaceCards[poolName]))
+    ? GAME.spaceCards[poolName]
+    : null;
+  const m25Pool = (eng?.m25?.enabled && GAME.m25StrainCards && Array.isArray(GAME.m25StrainCards[poolName]))
+    ? GAME.m25StrainCards[poolName]
+    : null;
+  let source = spaceUnlocked
+    ? baseSrc.filter((c) => c && !(c.era === 'early' && !c.spaceCard))
+    : baseSrc;
+  if (spacePool) source = source.concat(spacePool);
+  if (m25Pool) source = source.concat(m25Pool);
   const rngFn = typeof eng?.rng?.draft === 'function' ? eng.rng.draft : Math.random;
 
   const ownedUnique = eng?.ownedUniqueIds;
@@ -511,6 +523,7 @@ export function buildDraftPool(eng, poolName = 'accumulation', { direction, scal
   const eligible = (ownedUnique || cardRanks)
     ? source.filter((c) => {
         if (!c) return false;
+        if (!spaceUnlocked && c.spaceCard) return false;
         if (c.unique && ownedUnique && ownedUnique.has(c.id)) return false;
         if (cardRanks) {
           const maxRank = c.maxRank || (c.unique ? 1 : 3);

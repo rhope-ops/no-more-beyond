@@ -373,12 +373,12 @@ export function createM25Hud(opts) {
     const target = CC.pickChaseTarget(engine, pref);
     if (!target) return;
     st.chaseCam.reducedMotion = reducedMotion();
-    CC.engageChaseCam(st.chaseCam, target, CC.resolveChaseTarget(engine, target), { zoom: renderer.targetZoom, tilt: renderer.targetTilt });
+    CC.engageChaseCam(st.chaseCam, target, CC.resolveChaseTarget(engine, target, renderer.simInterp), { zoom: renderer.targetZoom, tilt: renderer.targetTilt });
   }
 
   function applyChase(engine, rawDt) {
     if (st.chaseCam.mode === CC.CHASE_OFF) return;
-    const res = st.chaseCam.mode === CC.CHASE_TRACK ? CC.resolveChaseTarget(engine, st.chaseCam.target) : null;
+    const res = st.chaseCam.mode === CC.CHASE_TRACK ? CC.resolveChaseTarget(engine, st.chaseCam.target, renderer.simInterp) : null;
     const out = CC.stepChaseCam(st.chaseCam, rawDt, res);
     if (!out) return;
     renderer.panToWorld(out.x, out.y, out.zoom);

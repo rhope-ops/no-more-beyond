@@ -145,4 +145,75 @@ test('4A live: the engine aims Archive at the Core and Autonomy at revealed vein
   if (hostile) assert.equal(e.m25.flow.slots[ds.goal[doc(1, 2)]].key, 'doc:field', 'Field = the front goal');
 });
 
+test('P7 heading16: stepSwarm64k updates bits 28-31 from velocity and preserves heading when stopped', () => {
+  const pool = createSwarm64kPool(32);
+  // Spawn 4 probes with velocities along cardinal directions matching PROBE_VS atan(-vx, vy)
+  const cases = [
+    { vx: 0, vy: 0.2, expect: 0 },     // atan2(0, 0.2) = 0 -> sector 0
+    { vx: -0.2, vy: 0, expect: 4 },    // atan2(0.2, 0) = pi/2 -> sector 4
+    { vx: 0, vy: -0.2, expect: 8 },    // atan2(0, -0.2) = pi -> sector 8
+    { vx: 0.2, vy: 0, expect: 12 }     // atan2(-0.2, 0) = -pi/2 -> sector 12
+  ];
+  for (let i = 0; i < cases.length; i++) {
+    const idx = spawnSwarm64kProbe(pool, -0.5 + i * 0.3, 0.0, 0, 0, 0, 0);
+    pool.vboFloat[(idx << 2) + 2] = cases[i].vx;
+    pool.vboFloat[(idx << 2) + 3] = cases[i].vy;
+  }
+  stepSwarm64k(pool, null, 0.1);
+  for (let i = 0; i < cases.length; i++) {
+    const h = (pool.vboPacked[i] >>> 28) & 15;
+    assert.equal(h, cases[i].expect, `probe ${i} heading16=${h}, expected ${cases[i].expect}`);
+  }
+  // Zero out velocities and step again: heading16 must be preserved when stopped (not snapped to 0)
+  for (let i = 0; i < cases.length; i++) {
+    pool.vboFloat[(i << 2) + 2] = 0;
+    pool.vboFloat[(i << 2) + 3] = 0;
+  }
+  stepSwarm64k(pool, null, 0.1);
+  for (let i = 0; i < cases.length; i++) {
+    const h = (pool.vboPacked[i] >>> 28) & 15;
+    assert.equal(h, cases[i].expect, `stopped probe ${i} must preserve heading16=${cases[i].expect}, got ${h}`);
+  }
+});
+
+test('P7 repMorph: spawns at 1 on replication and matures 1..15 -> 0 across K=1 and K=16', () => {
+  // K=1 pool (small pool): repMorph advances by 1 per tick until >= 16 -> 0
+  const p1 = createSwarm64kPool(64);
+  const idx1 = spawnSwarm64kProbe(p1, 0.0, 0.0, 0, 0, 0, 0, false, 1);
+  assert.equal((p1.vboPacked[idx1] >>> 19) & 15, 1, 'initial repMorph must be 1');
+  stepSwarm64k(p1, null, 0.1);
+  assert.equal((p1.vboPacked[idx1] >>> 19) & 15, 2, 'K=1 advances repMorph 1 -> 2');
+  for (let t = 0; t < 14; t++) stepSwarm64k(p1, null, 0.1);
+  assert.equal((p1.vboPacked[idx1] >>> 19) & 15, 0, 'K=1 matures repMorph to 0 after 15 steps');
+  stepSwarm64k(p1, null, 0.1);
+  assert.equal((p1.vboPacked[idx1] >>> 19) & 15, 0, 'mature probe stays at repMorph 0');
+
+  // K=16 pool (524,288 probes): repMorph=1 advances by K=16 -> 0 on its slice tick, dirty slice <= 32,768
+  const p512 = createSwarm64kPool(524288);
+  p512.activeHives = 1;
+  for (let i = 0; i < 524288; i++) {
+    spawnSwarm64kProbe(p512, ((i * 0.6180339887) % 1) * 2 - 1, (((i * 0.3819660113) % 1) - 0.5) * 1.5, 0, 0, 0, 0, false, i === 0 ? 1 : 0);
+  }
+  assert.equal((p512.vboPacked[0] >>> 19) & 15, 1);
+  for (let t = 0; t < 16; t++) {
+    stepSwarm64k(p512, null, 0.1);
+    assert.equal(p512.kBlocks, 16, '524,288 pool must engage K=16');
+    assert.ok(p512.dirtySliceCount <= 32768, `dirty slice ${p512.dirtySliceCount} must stay <= 32,768`);
+  }
+  assert.equal((p512.vboPacked[0] >>> 19) & 15, 0, 'K=16 matures repMorph 1 -> 0 in one full cycle slice');
+});
+
+test('P7 densityScale: 1.0 below swarmSizeKnee (16,384) and attenuates toward swarmSizeFloor at 524,288', () => {
+  const knee = GAME.m25Config.swarmSizeKnee;
+  const floor = GAME.m25Config.swarmSizeFloor;
+  const exp = GAME.m25Config.swarmSizeExp;
+  const densityScale = (active) => (active > knee ? Math.max(floor, Math.pow(knee / active, exp)) : 1.0);
+  assert.equal(densityScale(100), 1.0);
+  assert.equal(densityScale(knee), 1.0);
+  const s64 = densityScale(65536);
+  const s512 = densityScale(524288);
+  assert.ok(s64 < 1.0 && s64 > floor, `64k densityScale=${s64.toFixed(3)} in (floor, 1)`);
+  assert.ok(s512 < s64 && s512 >= floor, `512k densityScale=${s512.toFixed(3)} < 64k and >= floor`);
+});
+
 console.log(`\nM25_SWARM_DOCTRINE ${passed} passed`);

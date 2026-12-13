@@ -1802,27 +1802,28 @@ function restoreSwarmExtra(eng, rawM25) {
   const st = rawM25 && typeof rawM25 === 'object' ? rawM25.swarm64kStats : null;
   if (!pool || !st || !Array.isArray(st.extra) || st.extra.length !== 16) return;
   const hw = Math.min(eng.maxProbes, eng._highWaterSlot);
+  const byFac = Array.from({ length: 16 }, () => []);
+  for (let p = 0; p < hw; p++) {
+    if (!eng.alive[p]) continue;
+    const f = eng.faction[p] | 0;
+    if (f >= 0 && f < 16) byFac[f].push(p);
+  }
   for (let f = 0; f < 16; f++) {
     const v = Number(st.extra[f]);
     let want = Number.isFinite(v) ? Math.min(pool.maxProbes, Math.max(0, Math.round(v))) : 0;
     if (want <= 0) continue;
     const home = f === 0 ? eng.bivouacs[0] : (eng.rivals[f - 1] || null);
-    let p = 0;
-    let found = false;
-    let scanned = false;
+    const list = byFac[f];
+    const len = list.length;
+    if (len === 0 && !home) continue;
+    let cursor = 0;
     while (want > 0 && pool.activeCount < pool.maxProbes) {
-      // next live legacy probe of faction f (wraps; falls back to the Core when there is none)
       let x = home ? home.x : 0, y = home ? home.y : 0, cat = 0, tier = 0;
-      for (let k = 0; k < hw && (found || !scanned); k++, p = (p + 1) % Math.max(1, hw)) {
-        if (eng.alive[p] && eng.faction[p] === f) {
-          x = eng.px[p]; y = eng.py[p]; cat = eng.cat[p] & 7; tier = Math.max(0, (eng.tier[p] | 0) - 1);
-          found = true;
-          p = (p + 1) % Math.max(1, hw);
-          break;
-        }
+      if (len > 0) {
+        const p = list[cursor];
+        cursor = cursor + 1 < len ? cursor + 1 : 0;
+        x = eng.px[p]; y = eng.py[p]; cat = eng.cat[p] & 7; tier = Math.max(0, (eng.tier[p] | 0) - 1);
       }
-      scanned = true;
-      if (!found && !home) break;
       if (spawnSwarm64kProbe(pool, x, y, f, cat, tier, 0) === pool.nullSentinel) break;
       want--;
     }

@@ -324,7 +324,8 @@
           gl.deleteQuery(q); queries.shift();
         }
       }
-      var liveTs = 0, fatal = null;
+      var liveTs = 0, fatal = null, simAcc = 0;
+      var FIXED_STEP_DT = 0.1;
       if (eng.phase !== 'accumulation') throw new Error('The benchmark scene is not in play (phase ' + eng.phase + ').');
       var phase0 = eng.phaseTime;
       var holdLimit = Math.max(phase0 + 5, 0.8 * (typeof eng.getWindowDuration === 'function' ? eng.getWindowDuration() : phase0 + 60));
@@ -341,13 +342,24 @@
           eng.miraclePrompt = null; eng.collapsePrompt = null;
           // Keep Window 10 open: at full speed the window would end mid-run, and outside accumulation a step does no work.
           if (eng.phase === 'accumulation' && eng.phaseTime > holdLimit) eng.phaseTime = phase0;
-          var gt0 = eng.totalTime;
-          var t0 = performance.now();
-          origStep.call(eng, dt, 0);
-          var sms = performance.now() - t0;
-          if (rec) { rec.gameSec += eng.totalTime - gt0; if (eng.phase === 'accumulation') rec.accSteps++; else rec.lastOff = eng.phase; }
+          simAcc += dt;
+          var sms = 0;
+          var stepped = 0;
+          while (simAcc >= FIXED_STEP_DT && stepped < 4) {
+            simAcc -= FIXED_STEP_DT;
+            var gt0 = eng.totalTime;
+            var t0 = performance.now();
+            origStep.call(eng, FIXED_STEP_DT, 0);
+            var stepMs = performance.now() - t0;
+            sms += stepMs;
+            stepped++;
+            if (rec) {
+              rec.gameSec += eng.totalTime - gt0;
+              if (eng.phase === 'accumulation') rec.accSteps++; else rec.lastOff = eng.phase;
+              rec.steps++; rec.simTot += stepMs;
+            }
+          }
           if (rec) {
-            rec.steps++; rec.simTot += sms;
             rec.workFrame.push(sms + rec.lastDraw);
             rec.bSim += sms + rec.lastDraw; rec.bN++;
             if (rec.bN === 30) { rec.batches.push(rec.bSim / 30); rec.bSim = 0; rec.bN = 0; }

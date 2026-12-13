@@ -760,7 +760,8 @@ export function stepCompressedHeartbeat(rec, dt, globalCtx) {
   const minableMass = rec.remainingMass > floorMass ? (rec.remainingMass - floorMass) : 0;
 
   if (logicalP > 0 && minableMass > 0) {
-    const harvestBase = spCfg.heartbeatHarvestPerProbeSec ?? 0.57;
+    const isM4 = Boolean(rec.m4Seam || ctx.m4Enabled);
+    const harvestBase = (spCfg.heartbeatHarvestPerProbeSec ?? 0.57) * (isM4 ? (spCfg.heartbeatM4HarvestMult ?? 1.0) : 1.0);
     const activeMiners = pProbes < 650 ? pProbes : 650;
     const rawPull = activeMiners * harvestBase * haulMult * spaceOrbitMult * jitter * dt;
     const extracted = rawPull > minableMass ? minableMass : rawPull;
@@ -774,7 +775,7 @@ export function stepCompressedHeartbeat(rec, dt, globalCtx) {
     rec.resNevenite += extracted * profile[4];
 
     // Replication growth: exponential up to physical cap (650), then logistic overflow (probes.js L54)
-    const repBase = spCfg.heartbeatRepPerProbeSec ?? 0.0505;
+    const repBase = (spCfg.heartbeatRepPerProbeSec ?? 0.0505) * (isM4 ? (spCfg.heartbeatM4RepMult ?? 1.0) : 1.0);
     const energyFactor = rec.energyCap > 0 ? clamp(rec.energy / rec.energyCap, 0.55, 1.0) : 0.85;
     const damp = 1.0 / (1.0 + logicalP / 120000);
     const lutBonus = 0.96 + 0.08 * lutPow18(Math.min(1.0, pProbes / 650));

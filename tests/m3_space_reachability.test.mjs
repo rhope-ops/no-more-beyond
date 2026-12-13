@@ -88,8 +88,15 @@ test('createSpaceHud visibility, Space-only hotkeys (G, [, ], B, J, Esc), and cl
   const relaysAfter = eng.space.relays.nodes.filter((n) => n.kind === 'relay' && n.alive).length;
   assert.equal(relaysAfter, relaysBefore + 1);
 
-  // J enters jammer placement mode -> handleCanvasClick deploys a player-owned Lagrange Jammer (faction 0)
+  // J enters jammer placement mode -> when M4 spaceFluxGate is closed, R77 jammers are frozen (C1 A82-03);
+  // once spaceFluxGate is enabled, handleCanvasClick deploys a player-owned Lagrange Jammer (faction 0).
   const jammersBefore = eng.space.jammers.nodes.filter((j) => j.alive).length;
+  if (eng.m4 && eng.m4.enabled) {
+    const frozenRes = eng.deployLagrangeJammer({ x: 0.3, y: 0.2, faction: 0, targetBodyId: initialBodyId });
+    assert.equal(frozenRes.ok, false);
+    assert.equal(frozenRes.reason, 'space_extras_frozen');
+    eng.m4.spaceFluxGate = { dysonWiredToFlux: true, starLiftingWiredToFlux: true, waveC3Green: true };
+  }
   assert.equal(hud.onKey({ key: 'j' }), true);
   assert.equal(hud.state.placementMode, 'jammer');
   assert.equal(hud.handleCanvasClick(520, 410), true);
@@ -152,7 +159,13 @@ test('R38, R40-R43 and R74-R78, R83 Space backend contracts work end-to-end with
   const fbRes = eng.fireLagrangeFocalBeam(0, bodies[1].id, 40, 1.0);
   assert.equal(fbRes.ok, true);
 
-  // R77: Jammer deploy & destroy + avatar transfer
+  // R77: Jammer freeze when spaceFluxGate closed, deploy & destroy when open + avatar transfer
+  if (eng.m4 && eng.m4.enabled) {
+    const frozenRes = eng.deployLagrangeJammer({ x: 0.4, y: 0.2, faction: 0, targetBodyId: bodies[1].id });
+    assert.equal(frozenRes.ok, false);
+    assert.equal(frozenRes.reason, 'space_extras_frozen');
+    eng.m4.spaceFluxGate = { dysonWiredToFlux: true, starLiftingWiredToFlux: true, waveC3Green: true };
+  }
   const jmRes = eng.deployLagrangeJammer({ x: 0.4, y: 0.2, faction: 0, targetBodyId: bodies[1].id });
   assert.equal(jmRes.ok, true);
   const destRes = eng.destroyLagrangeJammer(jmRes.jammerId);

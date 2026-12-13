@@ -61,7 +61,7 @@ export const probesMethods = {
     const t = Math.max(0, (tier | 0) - 1);
     const marine = isMarineCapableProbe(catIdx, tier, this.playerSpecies?.id || '');
     while (want > 0 && pool.activeCount < pool.maxProbes) {
-      if (spawnSwarm64kProbe(pool, x, y, 0, catIdx, t, 0, marine) === pool.nullSentinel) break;
+      if (spawnSwarm64kProbe(pool, x, y, 0, catIdx, t, 0, marine, 1) === pool.nullSentinel) break;
       want--;
     }
     if (want > 0) {
@@ -132,7 +132,7 @@ export const probesMethods = {
       if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && this.m25.swarm64k.activeCount < this.m25.swarm64k.maxProbes) {
         const spId = faction === 0 ? (this.playerSpecies?.id || '') : (this.rivals?.[faction - 1]?.species?.id || '');
         const marine = isMarineCapableProbe(catIdx, tier, spId);
-        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0, marine);
+        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0, marine, parentIdx >= 0 ? 1 : 0);
         return -1;
       }
       if (faction === 0) {
@@ -329,7 +329,7 @@ export const probesMethods = {
     if (this.m25 && this.m25.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k) {
       const spId = faction === 0 ? (this.playerSpecies?.id || '') : (this.rivals?.[faction - 1]?.species?.id || '');
       const marine = isMarineCapableProbe(catIdx, tier, spId);
-      spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0, marine);
+      spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0, marine, parentIdx >= 0 ? 1 : 0);
     }
     if (this.m25 && this.m25.enabled && this.m25.presence && this.m25.engines && GAME.m25x.engines) m25OnProbeSpawn(this, slot, faction, outcome);
     return slot;

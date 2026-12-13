@@ -503,7 +503,13 @@ export class NMBEngine {
     }
     // Doctrine changed outside setDoctrine (e.g. Apex disposition) -> it propagates like a click
     const want = this.riskIdx * 3 + this.priorityIdx;
-    if (want !== pr.docBase[0] && pr.docPending[0] === 255) emitDoctrineWave(this, 0, want, tick);
+    if (pr.docPending[0] !== 255) {
+      if (this.priorityIdx !== (pr.docBase[0] % 3)) {
+        pr.docPending[0] = ((pr.docPending[0] / 3) | 0) * 3 + this.priorityIdx;
+      }
+    } else if (want !== pr.docBase[0]) {
+      emitDoctrineWave(this, 0, want, tick);
+    }
     const d = stepDoctrinePropagation(this, 0, tick);
     if (d >= 0) {
       this.riskIdx = (d / 3) | 0;
