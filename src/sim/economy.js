@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas, commitAllHives, activateSignalSpoof, isSignalSpoofUnlocked } from './m4.js';
+import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas, commitAllHives, commitOrientation, activateSignalSpoof, isSignalSpoofUnlocked } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -621,6 +621,7 @@ export const economyMethods = {
         fidelityPct
       });
     }
+    const volBpOffers = bpOffers.slice();
     const staticSlots = Math.max(0, 5 - bpOffers.length);
     const staticBps = this._sampleEraPool(availBp, Math.min(staticSlots, availBp.length), effRank, cardWeight);
     for (const sbp of staticBps) bpOffers.push(sbp);
@@ -635,11 +636,21 @@ export const economyMethods = {
       }
     }
 
+    const m4BpBase = (this.m4 && this.m4.enabled)
+      ? buildDraftPool(this, 'blueprint', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered
+      : null;
+    const m4BpOffered = m4BpBase
+      ? (volBpOffers.length > 0
+        ? (m4BpBase.length >= 5
+          ? [...volBpOffers, ...m4BpBase.slice(0, Math.max(0, 4 - volBpOffers.length)), m4BpBase[m4BpBase.length - 1]]
+          : [...volBpOffers, ...m4BpBase.slice(0, Math.max(0, 5 - volBpOffers.length))])
+        : m4BpBase)
+      : null;
     const m4Pools = (this.m4 && this.m4.enabled)
       ? {
           accumulation: buildDraftPool(this, 'accumulation', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered,
           hivemind: buildDraftPool(this, 'hivemind', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered,
-          blueprint: buildDraftPool(this, 'blueprint', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered
+          blueprint: m4BpOffered
         }
       : null;
 
@@ -1249,6 +1260,12 @@ export const economyMethods = {
       }
       this.phase = 'orientation';
       this.phaseTime = 0;
+      if (this.autoCycle) {
+        if (!this.m4.orientationLocked || this.m4.orientationLocked[0] !== this.windowNum) {
+          commitOrientation(this, 0, { direction: this.windowDirective || 'collection', scale: this.m4.swarmScale || 'swarm' });
+        }
+        this._enterIntrospection();
+      }
       return true;
     }
 

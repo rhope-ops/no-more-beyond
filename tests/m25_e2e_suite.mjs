@@ -211,10 +211,15 @@ function stepSafe(e, dt = 0.1, opts = {}) {
 }
 
 function startWindow1(e, directive = 'collection') {
-  assert.equal(e.phase, 'intro');
-  const waitSteps = Math.ceil((GAME.pacing.introSkipAfter + 0.1) / 0.1);
-  for (let i = 0; i < waitSteps; i++) e.step(0.1);
-  assert.equal(e.skipIntro(), true, 'skipIntro() must succeed after introSkipAfter');
+  const m4On = Boolean(e.m4 && e.m4.enabled);
+  assert.equal(e.phase, m4On ? 'orientation' : 'intro');
+  if (!m4On) {
+    const waitSteps = Math.ceil((GAME.pacing.introSkipAfter + 0.1) / 0.1);
+    for (let i = 0; i < waitSteps; i++) e.step(0.1);
+  }
+  assert.equal(e.skipIntro(), true, m4On
+    ? 'skipIntro() must transition orientation -> contemplation'
+    : 'skipIntro() must succeed after introSkipAfter');
   assert.equal(e.phase, 'contemplation');
   assert.equal(e.chooseDirective(directive), true, `chooseDirective('${directive}') must lock`);
   for (let i = 0; i < 60 && e.phase === 'contemplation'; i++) e.step(0.1);
@@ -467,8 +472,9 @@ register('T1-PA-REG', 1, 'R1-R43', () => {
     + (GAME.blueprintPool?.length || 0);
   assert.equal(baseCardCount, 96, `Phase A catalog must keep 96 base cards (got ${baseCardCount})`);
 
-  const e = new NMBEngine(20261209, { ...GAME.presets.standard, m25: false });
+  const e = new NMBEngine(20261209, { ...GAME.presets.standard, m25: false, m4: false });
   assert.equal(e.m25.enabled, false, 'Explicit m25:false must disable M2.5');
+  assert.equal(e.m4.enabled, false, 'Explicit m4:false must disable M4 for Phase A continuity');
   startWindow1(e, 'collection');
   for (let i = 0; i < 40; i++) stepSafe(e, 0.1);
   assertAllEngineFinite(e, 'T1-PA-REG');
@@ -1037,7 +1043,14 @@ register('T1-R74-R79', 1, 'R74-R79', () => {
   eng.unlockSpaceSystem();
   if (eng.space.ring) eng.space.ring.closureBonusActive = true;
 
-  // R77: Light-Lag Jammers deploy & destroy
+  // R77 / Q12 (A92-04): Under M4, space extras (Lagrange jammers, feral reef, rogue visitor) are frozen
+  // until spaceFluxGate is open; verify freeze first, then open gate to test R74-R79 live.
+  if (eng.m4 && eng.m4.enabled) {
+    const frozenJam = eng.deployLagrangeJammer({ x: 0.2, y: 0.0, radius: 0.5, jamLagSec: 30, faction: 1 });
+    assert.equal(frozenJam.ok, false, 'Q12: deployLagrangeJammer must be frozen before spaceFluxGate opens');
+    assert.equal(frozenJam.reason, 'space_extras_frozen', 'Q12: expected space_extras_frozen reason');
+    eng.m4.spaceFluxGate = { dysonWiredToFlux: true, starLiftingWiredToFlux: true, waveC3Green: true };
+  }
   const jam = eng.deployLagrangeJammer({ x: 0.2, y: 0.0, radius: 0.5, jamLagSec: 30, faction: 1 });
   assert.equal(jam.ok, true, 'R77 deployLagrangeJammer must succeed');
   assert.equal(jam.jammer.jamLagSec, 30, 'R77 jammer must carry configured jamLagSec');

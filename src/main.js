@@ -3682,7 +3682,9 @@ export function bootNMB() {
     // Phase C (R96): Trigger Orientation modal at start of Orientation phase (auto-commit if autoCycle is active)
     if (engine.m4 && engine.m4.enabled && engine.phase === 'orientation' && modalDirective.hidden && modalIntro.hidden && modalWorld.hidden) {
       if (engine.autoCycle) {
-        commitOrientation(engine, 0, { direction: engine.windowDirective || 'collection', scale: engine.m4.swarmScale || 'swarm' });
+        if (!engine.m4.orientationLocked || engine.m4.orientationLocked[0] !== engine.windowNum) {
+          commitOrientation(engine, 0, { direction: engine.windowDirective || 'collection', scale: engine.m4.swarmScale || 'swarm' });
+        }
         engine._enterIntrospection();
       } else {
         openOrientationModal();
