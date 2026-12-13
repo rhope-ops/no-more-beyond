@@ -153,7 +153,7 @@ export const GAME = Object.freeze({
     swarmDocRefreshTicks: 50, // PROVISIONAL 4A: re-aim the Field and Autonomy flow goals every 5 s (10 Hz ticks)
     swarmDocVeinSeeds: 4, // PROVISIONAL 4A: Autonomy goal = up to this many revealed veins nearest the Core (<= 17)
     swarmDocVeinMinAmount: 4, // PROVISIONAL 4A: a vein needs more than this amount to attract the swarm
-    swarmLanchesterRate: 0.025, // PROVISIONAL P7: Pillar 2 Lanchester attrition rate per second
+    swarmLanchesterRate: 0.028, // PROVISIONAL P7: Pillar 2 Lanchester attrition rate per second (clears 400-probe 1.0 truncation cliff)
     swarmSizeKnee: 16384, // PROVISIONAL P7: density attenuation knee for swarm probe scale (1.0 below knee)
     swarmSizeFloor: 0.55, // PROVISIONAL P7: minimum density scale factor at high swarm counts
     swarmSizeExp: 0.16, // PROVISIONAL P7: power-law exponent for swarm probe density attenuation
