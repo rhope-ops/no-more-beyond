@@ -28,6 +28,7 @@ import { m25PlayerMethods } from './m25_player.js';
 import { m25WorldMethods } from './m25_world.js';
 import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration, resolveRegionalEcotype, m25StepRogueSchism } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
+import { stepM4Tick } from './m4.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -100,6 +101,7 @@ export {
   initM25ChainsState, createLivingChain, attachProbeToChain, markChainAnchorConquered,
   breakLivingChain, triggerWhipSling, onSwarmProbeSwapped, stepM25Chains, countOrphanChainProbes
 } from './m25_chains.js';
+export { isM4On, classifyGazePing, capAttributionSources } from './m4.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
@@ -347,6 +349,9 @@ export class NMBEngine {
     // Check window end (solar terminator sweep complete; hold while a blocking decision prompt awaits player choice)
     if (this.phaseTime >= this.getWindowDuration() && !this.miraclePrompt && !this.collapsePrompt) {
       this._enterIntrospection();
+    }
+    if (this.m4 && this.m4.enabled) {
+      stepM4Tick(this, dt);
     }
     if (m25On) this.m25.perf.simMs = performance.now() - _t0;
   }

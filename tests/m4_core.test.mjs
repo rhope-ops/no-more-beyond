@@ -1,9 +1,11 @@
-// Phase C acceptance A82, A83, A84. Plan: docs/specs/phase-c-test-plan.md. Run: node tests/m4_core.test.mjs
+// Phase C acceptance A82, A83, A84 (plus A94/A95 C1 sub-checks). Plan: docs/specs/phase-c-test-plan.md. Run: node tests/m4_core.test.mjs
+import { readFileSync } from 'node:fs';
 import { createRunner, assert, GAME, SPEC } from './m4_harness.mjs';
 import { NMBEngine } from '../src/sim.js';
 import { replayStateHash } from '../src/ux/replay.js';
 
 const { test, run } = createRunner('tests/m4_core.test.mjs');
+const GOLDEN = JSON.parse(readFileSync(new URL('./fixtures/m4_pre_phase_c_golden.json', import.meta.url), 'utf8'));
 
 function hashAfter(config, seed = 771122, steps = 40) {
   const e = new NMBEngine(seed, config);
@@ -13,33 +15,52 @@ function hashAfter(config, seed = 771122, steps = 40) {
 }
 
 // ---- A82: flag-off Golden Hash and m4Version 1 migration (R93, R102, E103) -> wave C1
-test('A82-01', 'flag-off: GAME.m4 is not true and config.m4=false hashes like no config (R93)', 'C1', null, () => {
+test('A82-01', 'flag-off: GAME.m4 is not true and config.m4=false matches pinned Pre-Phase-C Golden Hash (R93, Q1)', 'C1', null, () => {
   assert.notEqual(GAME.m4, true, 'GAME.m4 stays false until Wave C6 passes');
   for (const seed of [771122, 20261209, 5]) {
-    assert.equal(hashAfter({ m4: false }, seed), hashAfter({}, seed), `seed ${seed}`);
-    assert.equal(hashAfter({}, seed), hashAfter({}, seed), 'two flag-off runs are bit-identical');
+    const expected = GOLDEN.hashes[String(seed)];
+    assert.equal(typeof expected, 'number', `pinned golden hash exists for seed ${seed}`);
+    assert.equal(hashAfter({ m4: false }, seed, GOLDEN.steps), expected, `m4:false matches pinned golden hash for seed ${seed}`);
+    assert.equal(hashAfter({}, seed, GOLDEN.steps), expected, `no-flag matches pinned golden hash for seed ${seed}`);
   }
 });
-// TODO(open question Q1): a pinned pre-Phase-C Golden Hash constant. The spec says "pre-Phase-C Golden Hash"
-// but no stored value exists; A82-01 checks self-consistency only. The Maintainer must say where the pin lives.
 
-test('A82-02', 'legacy v2 save migrates improvisation/Architect/Balanced with 0 loss (E103)', 'C1', ['migrateM4Save', 'M4_VERSION'], (M4) => {
+test('A82-02', 'legacy v2 save migrates improvisation/Architect/Balanced with 0 loss using real v2 keys (E103, Q2)', 'C1', ['migrateM4Save', 'M4_VERSION'], (M4) => {
   assert.equal(M4.M4_VERSION, 1);
-  // TODO(open question Q2): the legacy save field names below are placeholders; use the real v2 schema in src/sim/save.js.
-  const legacy = { v: 2, directive: 'improvisation', caste: 'architect', scale: 'balanced',
-    mastery: { improvisation: 120 }, probes: 900, personality: 'erratic' };
+  const probeHist = new Array(30).fill(0);
+  probeHist[2 * 5 + 0] = 10; // CAT_LOGISTIC MK-I
+  probeHist[4 * 5 + 0] = 14; // CAT_ARCHITECT MK-I -> folds into CAT_LOGISTIC MK-I
+  probeHist[4 * 5 + 2] = 6;  // CAT_ARCHITECT MK-III -> folds into CAT_LOGISTIC MK-III
+  probeHist[0 * 5 + 0] = 870; // CAT_COLLECTOR MK-I (total 900 probes -> swarm)
+  const legacy = {
+    v: 2,
+    seed: 20261209,
+    windowDirective: 'improvisation',
+    directiveMastery: { collection: 10, expansion: 0, aggression: 0, consolidation: 15, improvisation: 120 },
+    probeHist,
+    scaleTier: 1,
+    m2: { playerPeakProbes: 900 },
+    rivals: [{ id: 1, personality: 'erratic' }]
+  };
   const out = M4.migrateM4Save(JSON.parse(JSON.stringify(legacy)));
   assert.equal(out.m4.m4Version, 1);
-  assert.equal(out.directive, 'consolidation');
-  assert.equal(out.mastery.consolidation, 120, 'Mastery XP kept');
-  assert.equal(out.caste, 'logistic');
+  assert.equal(out.windowDirective, 'consolidation');
+  assert.equal(out.directiveMastery.consolidation, 135, 'Mastery XP kept (15 + 120 = 135)');
+  assert.equal(out.directiveMastery.improvisation, undefined, 'improvisation mastery folded away');
+  assert.equal(out.probeHist[2 * 5 + 0], 24, 'Architect MK-I folded into Logistic MK-I');
+  assert.equal(out.probeHist[2 * 5 + 2], 6, 'Architect MK-III folded into Logistic MK-III');
+  assert.equal(out.probeHist[4 * 5 + 0], 0, 'Architect slot cleared');
+  assert.equal(out.probeHist[4 * 5 + 2], 0, 'Architect slot cleared');
   assert.ok(SPEC.scales.includes(out.m4.swarmScale));
   assert.equal(out.m4.swarmScale, 'swarm', 'high headcount -> swarm');
   assert.equal(out.m4.policyGenomes[0].length, SPEC.genomeAxes);
   assert.ok(out.m4.policyGenomes[0] instanceof Int16Array);
+  assert.equal(out.m4.policyGenomes[1].length, SPEC.genomeAxes);
   assert.ok(out.m4.intelMatrix);
   assert.ok(SPEC.maxProbes.includes(out.m4.maxProbesHeader), 'maxProbes is a header constant');
-  const low = M4.migrateM4Save({ ...legacy, probes: 12 });
+  const lowHist = new Array(30).fill(0);
+  lowHist[0] = 12;
+  const low = M4.migrateM4Save({ ...legacy, probeHist: lowHist, m2: { playerPeakProbes: 12 } });
   assert.equal(low.m4.swarmScale, 'condensed', 'low headcount -> condensed');
   // clamp: out-of-range m4 fields never survive a load
   const dirty = M4.migrateM4Save({ ...legacy, m4: { m4Version: 1, maxProbesHeader: 999999, swarmScale: 'x' } });
@@ -186,6 +207,52 @@ test('A84-04', 'Sited Trial odds read sector Flux/heat/Drift; E109 raid drops 50
   assert.equal(r.deposit.flags & M4.FLAG_BLACKBOX, M4.FLAG_BLACKBOX);
   assert.equal(r.refund.mass + r.deposit.mass, 40, 'zero mass deleted');
   assert.equal(r.refund.xp + r.deposit.xp, 20, 'zero XP deleted');
+});
+
+// ---- A94 / A95 C1 sub-checks (R94 Consolidation + Mycelia hubs, R103 3-source HUD cap)
+test('A94-01', 'R94 Consolidation bonuses (fresh-inflow Archive, repair-only Exhaustion) and Mycelia Condensed hub thickening (0 deleted links)', 'C1', ['consolidationEffects', 'condenseMyceliaHubs'], (M4) => {
+  const c = M4.consolidationEffects({
+    buildRate: 10,
+    capacitorChargeRate: 10,
+    freshArchiveInflow: 20,
+    existingArchiveStock: 500,
+    repairWorkDone: 40
+  });
+  assert.ok(Math.abs(c.buildRate - 13.5) < 1e-9, '+35% build/repair');
+  assert.ok(Math.abs(c.capacitorChargeRate - 13.0) < 1e-9, '+30% Capacitor charge');
+  assert.ok(c.archiveBonus > 0, 'fresh inflow earns Archive bonus');
+  assert.equal(c.existingStockBonus, 0, '0 bonus on existing archive stockpile');
+  assert.ok(c.exhaustionRecovered > 0, 'completed repair work recovers Exhaustion');
+  const idle = M4.consolidationEffects({ freshArchiveInflow: 0, existingArchiveStock: 500, repairWorkDone: 0 });
+  assert.equal(idle.archiveBonus, 0, '0 fresh inflow -> 0 Archive bonus');
+  assert.equal(idle.exhaustionRecovered, 0, '0 repair work -> 0 free Exhaustion halving');
+
+  const net = {
+    hubs: [{ id: 1, thickness: 1, capacity: 10 }, { id: 2, thickness: 2, capacity: 20 }],
+    links: [{ from: 1, to: 2 }, { from: 2, to: 3 }]
+  };
+  const out = M4.condenseMyceliaHubs(net);
+  assert.equal(out.deletedLinks, 0, '0 deleted links for sessile Mycelia');
+  assert.equal(out.links.length, net.links.length);
+  assert.ok(out.hubs[0].thickness > net.hubs[0].thickness && out.hubs[1].capacity > net.hubs[1].capacity, 'hubs thickened');
+});
+
+test('A95-01', 'R103 HUD Drift/Fidelity attribution caps at <= 3 named sources', 'C1', ['capAttributionSources'], (M4) => {
+  const seven = [
+    { name: 'Exhaustion', value: 0.12 },
+    { name: 'Solar Storm', value: 0.30 },
+    { name: 'Volatile Compress', value: 0.50 },
+    { name: 'Regional Tax', value: 0.22 },
+    { name: 'Drift Cut', value: -0.40 },
+    { name: 'Ion Surge', value: 0.05 },
+    { name: 'Ambient Noise', value: 0.01 }
+  ];
+  const capped = M4.capAttributionSources(seven);
+  assert.equal(capped.length, 3, 'capped at 3 named sources');
+  assert.deepEqual(capped.map((s) => s.name), ['Volatile Compress', 'Drift Cut', 'Solar Storm']);
+  const eng = new NMBEngine(95, { m4: true });
+  assert.ok(eng.m4.getDriftAttribution().length <= 3);
+  assert.ok(eng.m4.getFidelityAttribution().length <= 3);
 });
 
 run();

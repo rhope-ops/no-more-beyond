@@ -129,6 +129,9 @@ export const economyMethods = {
     if (winX > 0) fid -= exhPen * winX * Math.sqrt(winX);
     const sw = this.m2 && this.m2.swarm;
     if (sw && sw.chaosSpike > 0) fid -= sw.chaosSpike;
+    if (this.m4 && this.m4.enabled && this.m4.swarmScale === 'condensed') {
+      fid += GAME.m4Config?.condensedFidelityBonus ?? 0.08;
+    }
     return Math.max(0.03, Math.min(0.95, fid));
   },
 

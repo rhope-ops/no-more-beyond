@@ -1,0 +1,816 @@
+// Phase C (M4) Wave C1: Foundations, Bloat Cuts, Directions, Binary Scale, Quotas & Save Migration.
+// Spec: docs/specs/von-neumann-phase-c-spec.md (R93, R94, R95, R102, R103, E96, E103).
+// All runtime behavior is strictly gated behind GAME.m4 / config.m4 (default false until Wave C6).
+import { GAME } from '../catalog.js';
+
+export const M4_VERSION = 1;
+export const M4_VALID_MAX_PROBES = Object.freeze([65535, 131072, 524288]);
+
+// R94: 4 Concrete Map Directions & Binary Tall-vs-Wide Scale
+export const DIRECTIONS = Object.freeze(['collection', 'expansion', 'aggression', 'consolidation']);
+export const SCALES = Object.freeze(['swarm', 'condensed']);
+
+// R103: 5 Castes (Architect folded into Logistic; Director is mobile coherenceCapacity source)
+export const CASTES = Object.freeze(['collector', 'explorer', 'logistic', 'soldier', 'director']);
+
+// R103: 1 Modular Relay chassis with 4 selectable/upgradable Modules
+export const RELAY_TYPES = Object.freeze(['modular_relay']);
+export const RELAY_MODULES = Object.freeze([
+  'heliostat mirror',
+  'capacitor bank',
+  'signal amplifier',
+  'lagrange optics'
+]);
+
+// R103: 1 Unified Deposit SoA pool with 4 bitflags
+export const FLAG_WRECK = 1;
+export const FLAG_CORRUPT = 2;
+export const FLAG_FROST = 4;
+export const FLAG_BLACKBOX = 8;
+export const DEPOSIT_FLAGS = Object.freeze({
+  FLAG_WRECK,
+  FLAG_CORRUPT,
+  FLAG_FROST,
+  FLAG_BLACKBOX
+});
+
+const _M4_TIER_MASS = Object.freeze([1, 2, 4, 8, 16]);
+const _M4_REGION_COLS = 8;
+const _M4_REGION_ROWS = 8;
+const _M4_REGION_COUNT = _M4_REGION_COLS * _M4_REGION_ROWS;
+const _M4_MAX_FACTIONS = 16;
+const _M4_GENOME_AXES = 8;
+
+// 9 legacy personality archetypes -> deterministic 8-axis Int16Array seed rows (range [-1000, 1000])
+const _M4_PERSONALITY_SEEDS = Object.freeze({
+  hoarder: [200, -100, 350, 300, 150, 100, -50, 350],
+  expansionist: [100, 450, -50, -250, 100, 50, 200, -100],
+  zealot: [450, 100, -200, 150, 250, 400, 150, -150],
+  opportunist: [200, 200, 50, -100, 200, 150, 450, 50],
+  sentinel: [-150, -150, 400, 400, 50, 250, -100, 300],
+  erratic: [150, 250, -100, 0, 450, 200, 350, 150],
+  curious: [-50, 300, 150, 100, 350, -50, 250, 400],
+  pragmatist: [50, 100, 200, 100, 150, 100, 150, 200],
+  desperate: [350, 150, -300, -200, 400, 350, 400, -200]
+});
+
+const _M4_CASTE_TO_CAT = Object.freeze({
+  collector: 0,
+  explorer: 1,
+  logistic: 2,
+  soldier: 3,
+  architect: 2, // E103 / R103: Architect folded into Logistic
+  director: 5
+});
+
+export function isM4On(config) {
+  if (config && typeof config.m4 === 'boolean') return config.m4;
+  return Boolean(GAME.m4);
+}
+
+function _m4ClampMaxProbesHeader(val) {
+  const n = Number(val);
+  if (M4_VALID_MAX_PROBES.includes(n)) return n;
+  const def = GAME.m4Config?.maxProbesDefault ?? 131072;
+  if (!Number.isFinite(n) || n <= 0) return def;
+  let best = M4_VALID_MAX_PROBES[0];
+  let bestDist = Math.abs(n - best);
+  for (let i = 1; i < M4_VALID_MAX_PROBES.length; i++) {
+    const d = Math.abs(n - M4_VALID_MAX_PROBES[i]);
+    if (d < bestDist) {
+      best = M4_VALID_MAX_PROBES[i];
+      bestDist = d;
+    }
+  }
+  return best;
+}
+
+function _m4SeedGenome(personality) {
+  const key = typeof personality === 'string' ? personality.toLowerCase() : 'pragmatist';
+  const row = _M4_PERSONALITY_SEEDS[key] || _M4_PERSONALITY_SEEDS.pragmatist;
+  const arr = new Int16Array(_M4_GENOME_AXES);
+  for (let i = 0; i < _M4_GENOME_AXES; i++) arr[i] = row[i];
+  return arr;
+}
+
+function _m4ClampGenome(raw) {
+  const arr = new Int16Array(_M4_GENOME_AXES);
+  if (!raw) return arr;
+  for (let i = 0; i < _M4_GENOME_AXES; i++) {
+    const v = Number(raw[i]);
+    arr[i] = Number.isFinite(v) ? Math.max(-1000, Math.min(1000, Math.round(v))) : 0;
+  }
+  return arr;
+}
+
+export function createDepositPool(capacity = 512) {
+  const cap = Math.max(16, Math.min(4096, Math.trunc(capacity) || 512));
+  return {
+    capacity: cap,
+    count: 0,
+    x: new Float32Array(cap),
+    y: new Float32Array(cap),
+    mass: new Float32Array(cap),
+    xp: new Float32Array(cap),
+    flags: new Uint8Array(cap),
+    owner: new Int8Array(cap).fill(-1)
+  };
+}
+
+export function addDeposit(pool, { x = 0, y = 0, mass = 0, xp = 0, flags = FLAG_WRECK, owner = -1 } = {}) {
+  if (!pool || mass < 0) return -1;
+  if (pool.count >= pool.capacity) {
+    // Merge into the nearest matching deposit to avoid dropping mass
+    const idx = pool.capacity - 1;
+    pool.mass[idx] += mass;
+    pool.xp[idx] += xp;
+    pool.flags[idx] |= (flags & 0x0f);
+    return idx;
+  }
+  const idx = pool.count++;
+  pool.x[idx] = x;
+  pool.y[idx] = y;
+  pool.mass[idx] = mass;
+  pool.xp[idx] = xp;
+  pool.flags[idx] = flags & 0x0f;
+  pool.owner[idx] = owner;
+  return idx;
+}
+
+export function worldToM4Region(x, y) {
+  let nx = (x + 1.0) * 0.5;
+  nx = nx - Math.floor(nx);
+  const gx = Math.max(0, Math.min(_M4_REGION_COLS - 1, Math.floor(nx * _M4_REGION_COLS)));
+  const ny = Math.max(0, Math.min(0.999999, (y + 0.85) / 1.7));
+  const gy = Math.max(0, Math.min(_M4_REGION_ROWS - 1, Math.floor(ny * _M4_REGION_ROWS)));
+  return gy * _M4_REGION_COLS + gx;
+}
+
+export function m4RegionToWorld(region) {
+  const r = Math.max(0, Math.min(_M4_REGION_COUNT - 1, Math.trunc(region) || 0));
+  const gx = r % _M4_REGION_COLS;
+  const gy = Math.floor(r / _M4_REGION_COLS);
+  const x = ((gx + 0.5) / _M4_REGION_COLS) * 2.0 - 1.0;
+  const y = ((gy + 0.5) / _M4_REGION_ROWS) * 1.7 - 0.85;
+  return { x, y };
+}
+
+export function initM4State(seed = 20261209, config = {}) {
+  const enabled = isM4On(config);
+  const maxProbesHeader = _m4ClampMaxProbesHeader(config.maxProbes ?? GAME.m4Config?.maxProbesDefault);
+  const factionScales = new Array(_M4_MAX_FACTIONS).fill('swarm');
+  const tierHistograms = Array.from({ length: _M4_MAX_FACTIONS }, () => new Int32Array(5));
+  const policyGenomes = Array.from({ length: _M4_MAX_FACTIONS }, () => _m4SeedGenome('pragmatist'));
+  const intelMatrix = Array.from({ length: _M4_MAX_FACTIONS }, () => new Float32Array(_M4_MAX_FACTIONS));
+  const quotas = computeQuotas({ maxProbes: maxProbesHeader, activeHives: 1 });
+
+  return {
+    enabled,
+    m4Version: M4_VERSION,
+    seed: seed >>> 0,
+    maxProbesHeader,
+    seededSky: null,
+    swarmScale: 'swarm',
+    factionScales,
+    modularRelays: [],
+    policyGenomes,
+    intelMatrix,
+    sitedTrials: [],
+    depositPool: createDepositPool(512),
+    interruptCounters: { usedThisWindow: 0, lastStep: -1000, dilatedUsed: 0 },
+    quotas,
+    quotaRecomputedPhases: ['orientation'],
+    tierHistograms,
+    regionDirectors: new Int32Array(_M4_REGION_COUNT),
+    ionRegions: new Uint8Array(_M4_REGION_COUNT),
+    regionalDrift: new Float32Array(_M4_REGION_COUNT),
+    massLedger: {
+      initialized: false,
+      initialMu: 0,
+      incomeMu: 0,
+      lastWorldMu: 0,
+      deletedMu: 0
+    },
+    lastGazePing: { action: null, elapsedMs: 0, x: 0, y: 0 },
+    hudDriftSources: [],
+    hudFidelitySources: []
+  };
+}
+
+function _m4ComputeWorldMassMu(eng) {
+  let sum = 0;
+  const nodes = eng.nodes || [];
+  for (let i = 0; i < nodes.length; i++) {
+    const amt = nodes[i]?.amount || 0;
+    if (amt > 0) sum += amt;
+  }
+  const res = eng.resources;
+  if (res) {
+    sum += (res.common || 0) + (res.uncommon || 0) + (res.rare || 0) + (res.exotic || 0) + (res.nevenite || 0);
+  }
+  const hw = Math.min(eng.maxProbes || 0, eng._highWaterSlot || 0);
+  const alive = eng.alive;
+  const tier = eng.tier;
+  const cargo = eng.cargo;
+  for (let i = 0; i < hw; i++) {
+    if (!alive[i]) continue;
+    const tIdx = Math.max(0, Math.min(4, ((tier[i] || 1) | 0) - 1));
+    sum += _M4_TIER_MASS[tIdx] + (cargo[i] || 0);
+  }
+  const pool = eng.m4?.depositPool;
+  if (pool) {
+    for (let i = 0; i < pool.count; i++) sum += pool.mass[i] || 0;
+  }
+  return Math.round(sum * 1000);
+}
+
+export function _m4RefreshHistogramsAndDirectors(eng) {
+  const m = eng.m4;
+  if (!m || !m.enabled) return;
+  for (let f = 0; f < _M4_MAX_FACTIONS; f++) m.tierHistograms[f].fill(0);
+  m.regionDirectors.fill(0);
+  const hw = Math.min(eng.maxProbes || 0, eng._highWaterSlot || 0);
+  const alive = eng.alive;
+  const faction = eng.faction;
+  const tier = eng.tier;
+  const cat = eng.cat;
+  const px = eng.px;
+  const py = eng.py;
+  for (let i = 0; i < hw; i++) {
+    if (!alive[i]) continue;
+    const fac = faction[i] | 0;
+    if (fac >= 0 && fac < _M4_MAX_FACTIONS) {
+      const tIdx = Math.max(0, Math.min(4, ((tier[i] || 1) | 0) - 1));
+      m.tierHistograms[fac][tIdx]++;
+    }
+    if (cat[i] === 5) { // CAT_DIRECTOR
+      const reg = worldToM4Region(px[i], py[i]);
+      m.regionDirectors[reg]++;
+    }
+  }
+}
+
+export function syncM4AfterReset(eng) {
+  const m = eng.m4;
+  if (!m || !m.enabled) return;
+  const activeHives = 1 + (Array.isArray(eng.rivals) ? eng.rivals.filter((r) => r && r.alive !== false).length : 0);
+  m.quotas = computeQuotas({ maxProbes: m.maxProbesHeader, activeHives });
+  m.quotaRecomputedPhases = ['orientation'];
+  if (Array.isArray(eng.rivals)) {
+    for (let i = 0; i < eng.rivals.length && i + 1 < _M4_MAX_FACTIONS; i++) {
+      m.policyGenomes[i + 1] = _m4SeedGenome(eng.rivals[i]?.personality);
+    }
+  }
+  _m4RefreshHistogramsAndDirectors(eng);
+  const mu = _m4ComputeWorldMassMu(eng);
+  m.massLedger.initialized = true;
+  m.massLedger.initialMu = mu;
+  m.massLedger.lastWorldMu = mu;
+  m.massLedger.incomeMu = 0;
+  m.massLedger.deletedMu = 0;
+  // Attach browser probe for A87-02 (overridden with full UI dispatch hook in src/main.js)
+  m.gazePingProbe = () => ({
+    tap: classifyGazePing(80, GAME.m4Config?.gazeHoldMs ?? 350),
+    hold: classifyGazePing(600, GAME.m4Config?.gazeHoldMs ?? 350)
+  });
+  m.getDriftAttribution = () => computeDriftAttribution(eng);
+  m.getFidelityAttribution = () => computeFidelityAttribution(eng);
+}
+
+export function stepM4Tick(eng, _dt) {
+  const m = eng.m4;
+  if (!m || !m.enabled) return;
+  if (!m.massLedger.initialized) syncM4AfterReset(eng);
+
+  // Account for any legacy sim inflows/outflows before M4 condensation runs
+  const preMu = _m4ComputeWorldMassMu(eng);
+  const legacyDelta = preMu - m.massLedger.lastWorldMu;
+  if (legacyDelta !== 0) {
+    m.massLedger.incomeMu += legacyDelta;
+  }
+
+  // Refresh 5-tier histograms and mobile Director regions
+  _m4RefreshHistogramsAndDirectors(eng);
+
+  // Gradual physical condensation for factions in Condensed scale (conserves mass 1:1, zero free heal)
+  const hw = Math.min(eng.maxProbes || 0, eng._highWaterSlot || 0);
+  for (let fac = 0; fac < _M4_MAX_FACTIONS; fac++) {
+    if (m.factionScales[fac] !== 'condensed') continue;
+    const hist = m.tierHistograms[fac];
+    // Merge one pair of same-tier probes (< MK-V) per tick when at least 4 of that tier exist
+    for (let tIdx = 0; tIdx < 4; tIdx++) {
+      if (hist[tIdx] < 4) continue;
+      let a = -1;
+      let b = -1;
+      const wantTier = tIdx + 1;
+      for (let i = 0; i < hw; i++) {
+        if (!eng.alive[i] || eng.faction[i] !== fac || eng.tier[i] !== wantTier) continue;
+        if (a < 0) a = i;
+        else { b = i; break; }
+      }
+      if (a >= 0 && b >= 0) {
+        const hpMaxA = 10 + wantTier * 5 + (eng.cat[a] === 3 ? 10 : 0) + (eng.cat[a] === 5 ? 12 : 0);
+        const hpMaxB = 10 + wantTier * 5 + (eng.cat[b] === 3 ? 10 : 0) + (eng.cat[b] === 5 ? 12 : 0);
+        const merged = mergeProbes(
+          { mass: _M4_TIER_MASS[tIdx], hp: eng.hp[a], hpMax: hpMaxA, cargo: eng.cargo[a], xp: eng.xpCarry[a] },
+          { mass: _M4_TIER_MASS[tIdx], hp: eng.hp[b], hpMax: hpMaxB, cargo: eng.cargo[b], xp: eng.xpCarry[b] }
+        );
+        eng.tier[a] = wantTier + 1;
+        eng.hp[a] = merged.hp;
+        eng.cargo[a] = merged.cargo;
+        eng.xpCarry[a] = merged.xp;
+        // Retire merged donor cleanly without spawning extra wreck mass (its mass is now inside probe `a`)
+        eng.alive[b] = 0;
+        eng.cargo[b] = 0;
+        eng.xpCarry[b] = 0;
+        if (fac === 0 && eng._livePlayerPos && eng._livePlayerPos[b] >= 0) {
+          const pos = eng._livePlayerPos[b];
+          const last = --eng._livePlayerCount;
+          if (pos !== last) {
+            const moved = eng._livePlayerSlots[last];
+            eng._livePlayerSlots[pos] = moved;
+            eng._livePlayerPos[moved] = pos;
+          }
+          eng._livePlayerPos[b] = -1;
+        }
+        hist[tIdx] -= 2;
+        hist[tIdx + 1] += 1;
+        break;
+      }
+    }
+  }
+
+  // Update HUD 3-source attribution cache (R103)
+  m.hudDriftSources = computeDriftAttribution(eng);
+  m.hudFidelitySources = computeFidelityAttribution(eng);
+
+  m.massLedger.lastWorldMu = _m4ComputeWorldMassMu(eng);
+}
+
+// ---- R102 / E103: Save Migration & Serialization ----
+export function migrateM4Save(rawSave) {
+  const save = (rawSave && typeof rawSave === 'object') ? rawSave : { v: 2 };
+
+  // 1. Migrate legacy `improvisation` directive -> `consolidation` (real v2 key: windowDirective + directiveMastery)
+  if (save.windowDirective === 'improvisation') {
+    save.windowDirective = 'consolidation';
+  }
+  if (save.directive === 'improvisation') {
+    save.directive = 'consolidation';
+  }
+
+  // Keep 100% of Mastery XP when folding improvisation -> consolidation
+  if (save.directiveMastery && typeof save.directiveMastery === 'object') {
+    const impXp = Number(save.directiveMastery.improvisation) || 0;
+    if (impXp > 0) {
+      save.directiveMastery.consolidation = (Number(save.directiveMastery.consolidation) || 0) + impXp;
+    }
+    delete save.directiveMastery.improvisation;
+  }
+  if (save.mastery && typeof save.mastery === 'object') {
+    const impXp = Number(save.mastery.improvisation) || 0;
+    if (impXp > 0) {
+      save.mastery.consolidation = (Number(save.mastery.consolidation) || 0) + impXp;
+    }
+    delete save.mastery.improvisation;
+  }
+
+  // 2. Migrate legacy `Architect` caste -> `Logistic` (real v2 key: 6x5 probeHist where cat 4 = Architect, cat 2 = Logistic)
+  let totalHeadcount = 0;
+  if (Array.isArray(save.probeHist) && save.probeHist.length >= 30) {
+    for (let t = 0; t < 5; t++) {
+      const archCount = Math.max(0, Math.trunc(Number(save.probeHist[4 * 5 + t]) || 0));
+      if (archCount > 0) {
+        save.probeHist[2 * 5 + t] = (Math.trunc(Number(save.probeHist[2 * 5 + t]) || 0)) + archCount;
+        save.probeHist[4 * 5 + t] = 0;
+      }
+    }
+    for (let i = 0; i < 30; i++) {
+      totalHeadcount += Math.max(0, Math.trunc(Number(save.probeHist[i]) || 0));
+    }
+  }
+  if (typeof save.caste === 'string' && save.caste.toLowerCase() === 'architect') {
+    save.caste = 'logistic';
+  }
+
+  // Estimate headcount from real v2 fields (probeHist, m2.playerPeakProbes) or legacy `probes`
+  if (totalHeadcount <= 0) {
+    if (typeof save.probes === 'number' && Number.isFinite(save.probes)) {
+      totalHeadcount = save.probes;
+    } else if (save.m2 && typeof save.m2.playerPeakProbes === 'number') {
+      totalHeadcount = save.m2.playerPeakProbes;
+    }
+  }
+  const threshold = GAME.m4Config?.legacySwarmHeadcountThreshold ?? 64;
+  const inferredScale = totalHeadcount >= threshold ? 'swarm' : 'condensed';
+
+  // 3. Build & clamp all 9 R102 fields in `save.m4`
+  const prev = (save.m4 && typeof save.m4 === 'object' && !Array.isArray(save.m4)) ? save.m4 : {};
+  const rawScale = typeof prev.swarmScale === 'string' ? prev.swarmScale.toLowerCase() : null;
+  const swarmScale = SCALES.includes(rawScale) ? rawScale : inferredScale;
+  const maxProbesHeader = _m4ClampMaxProbesHeader(
+    prev.maxProbesHeader ?? save.config?.maxProbes ?? GAME.m4Config?.maxProbesDefault
+  );
+
+  // Policy genomes: 8-axis Int16Array per hive
+  const hiveCount = Math.max(
+    1 + (Array.isArray(save.rivals) ? save.rivals.length : 0),
+    Array.isArray(prev.policyGenomes) ? prev.policyGenomes.length : 1
+  );
+  const policyGenomes = [];
+  for (let h = 0; h < hiveCount; h++) {
+    if (Array.isArray(prev.policyGenomes) && prev.policyGenomes[h]) {
+      policyGenomes.push(_m4ClampGenome(prev.policyGenomes[h]));
+    } else if (h === 0) {
+      policyGenomes.push(_m4SeedGenome(save.personality || 'pragmatist'));
+    } else {
+      const rPers = Array.isArray(save.rivals) ? save.rivals[h - 1]?.personality : 'pragmatist';
+      policyGenomes.push(_m4SeedGenome(rPers));
+    }
+  }
+
+  // Intel matrix: clamped [0, 100]
+  const intelMatrix = Array.from({ length: hiveCount }, (_, r) => {
+    const row = new Float32Array(hiveCount);
+    const src = Array.isArray(prev.intelMatrix) ? prev.intelMatrix[r] : null;
+    if (src) {
+      for (let c = 0; c < hiveCount; c++) {
+        const v = Number(src[c]);
+        row[c] = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+      }
+    }
+    return row;
+  });
+
+  const ic = (prev.interruptCounters && typeof prev.interruptCounters === 'object') ? prev.interruptCounters : {};
+  const interruptCounters = {
+    usedThisWindow: Math.max(0, Math.min(3, Math.trunc(Number(ic.usedThisWindow) || 0))),
+    lastStep: Math.trunc(Number(ic.lastStep) || -1000),
+    dilatedUsed: Math.max(0, Math.min(200, Math.trunc(Number(ic.dilatedUsed) || 0)))
+  };
+
+  save.m4 = {
+    m4Version: M4_VERSION,
+    maxProbesHeader,
+    seededSky: prev.seededSky && typeof prev.seededSky === 'object' ? { ...prev.seededSky } : null,
+    swarmScale,
+    modularRelays: Array.isArray(prev.modularRelays) ? prev.modularRelays.slice(0, 64) : [],
+    policyGenomes,
+    intelMatrix,
+    sitedTrials: Array.isArray(prev.sitedTrials) ? prev.sitedTrials.slice(0, 32) : [],
+    depositPool: Array.isArray(prev.depositPool) ? prev.depositPool.slice(0, 512) : [],
+    interruptCounters
+  };
+
+  return save;
+}
+
+export function serializeM4(eng) {
+  const m = eng.m4;
+  if (!m || !m.enabled) return null;
+  const deposits = [];
+  const pool = m.depositPool;
+  if (pool) {
+    for (let i = 0; i < pool.count; i++) {
+      deposits.push({
+        x: Math.round(pool.x[i] * 10000) / 10000,
+        y: Math.round(pool.y[i] * 10000) / 10000,
+        mass: Math.round(pool.mass[i] * 1000) / 1000,
+        xp: Math.round(pool.xp[i] * 1000) / 1000,
+        flags: pool.flags[i] & 0x0f,
+        owner: pool.owner[i] | 0
+      });
+    }
+  }
+  const hiveCount = 1 + (Array.isArray(eng.rivals) ? eng.rivals.length : 0);
+  return {
+    m4Version: M4_VERSION,
+    maxProbesHeader: m.maxProbesHeader,
+    seededSky: m.seededSky ? { ...m.seededSky } : null,
+    swarmScale: m.swarmScale,
+    modularRelays: m.modularRelays.slice(0, 64),
+    policyGenomes: m.policyGenomes.slice(0, hiveCount).map((g) => Array.from(g)),
+    intelMatrix: m.intelMatrix.slice(0, hiveCount).map((row) => Array.from(row.slice(0, hiveCount))),
+    sitedTrials: m.sitedTrials.slice(0, 32),
+    depositPool: deposits,
+    interruptCounters: { ...m.interruptCounters }
+  };
+}
+
+export function restoreM4(eng, rawSave) {
+  if (!eng.m4 || !eng.m4.enabled) return;
+  const migrated = migrateM4Save(rawSave);
+  const src = migrated.m4;
+  const m = eng.m4;
+  m.m4Version = M4_VERSION;
+  m.maxProbesHeader = src.maxProbesHeader;
+  m.seededSky = src.seededSky;
+  m.swarmScale = src.swarmScale;
+  m.factionScales[0] = src.swarmScale;
+  m.modularRelays = src.modularRelays.slice();
+  for (let h = 0; h < src.policyGenomes.length && h < _M4_MAX_FACTIONS; h++) {
+    m.policyGenomes[h] = _m4ClampGenome(src.policyGenomes[h]);
+  }
+  for (let r = 0; r < src.intelMatrix.length && r < _M4_MAX_FACTIONS; r++) {
+    const row = src.intelMatrix[r];
+    for (let c = 0; c < row.length && c < _M4_MAX_FACTIONS; c++) {
+      m.intelMatrix[r][c] = Math.max(0, Math.min(100, Number(row[c]) || 0));
+    }
+  }
+  m.sitedTrials = src.sitedTrials.slice();
+  m.depositPool = createDepositPool(512);
+  for (let i = 0; i < src.depositPool.length; i++) {
+    const d = src.depositPool[i];
+    if (d && typeof d === 'object') addDeposit(m.depositPool, d);
+  }
+  m.interruptCounters = { ...src.interruptCounters };
+  syncM4AfterReset(eng);
+}
+
+// ---- R95 / A83: Merge, Quotas, Cap Condensation, Regional Coherence Tax ----
+export function mergeProbes(a, b) {
+  const massA = Math.max(0, Number(a?.mass) || 0);
+  const massB = Math.max(0, Number(b?.mass) || 0);
+  const hpMaxA = Math.max(1e-9, Number(a?.hpMax ?? a?.hp) || 0);
+  const hpMaxB = Math.max(1e-9, Number(b?.hpMax ?? b?.hp) || 0);
+  const hpA = Math.max(0, Math.min(hpMaxA, Number(a?.hp) || 0));
+  const hpB = Math.max(0, Math.min(hpMaxB, Number(b?.hp) || 0));
+  const hpMax = hpMaxA + hpMaxB;
+  const hp = Math.min(hpMax, hpA + hpB);
+  return {
+    mass: massA + massB,
+    hp,
+    hpMax,
+    cargo: (Number(a?.cargo) || 0) + (Number(b?.cargo) || 0),
+    xp: (Number(a?.xp) || 0) + (Number(b?.xp) || 0)
+  };
+}
+
+export function computeQuotas({ maxProbes = 131072, activeHives = 1 } = {}) {
+  const cap = Math.max(1, Math.trunc(Number(maxProbes) || 131072));
+  const hives = Math.max(1, Math.trunc(Number(activeHives) || 1));
+  const reservePerHive = Math.floor((0.5 * cap) / hives);
+  const reserve = Array.from({ length: hives }, () => reservePerHive);
+  const commons = cap - reservePerHive * hives;
+  return {
+    maxProbes: cap,
+    activeHives: hives,
+    reservePerHive,
+    reserve,
+    commons
+  };
+}
+
+export function carveSchismQuota(quotas, { parent = 0, childShare = 0.5 } = {}) {
+  const reserve = quotas.reserve.slice();
+  const p = Math.max(0, Math.min(reserve.length - 1, Math.trunc(parent) || 0));
+  const share = Math.max(0, Math.min(1, Number(childShare)));
+  const parentSlots = reserve[p];
+  const childSlots = Math.floor(parentSlots * share);
+  reserve[p] = parentSlots - childSlots;
+  const childIndex = reserve.length;
+  reserve.push(childSlots);
+  return {
+    ...quotas,
+    activeHives: reserve.length,
+    reserve,
+    childIndex
+  };
+}
+
+export function condenseAtCap({ scale = 'swarm', mass = 0 } = {}) {
+  const m = Math.max(0, Number(mass) || 0);
+  if (scale === 'condensed') {
+    return { hull: m, slag: 0, slagFlags: 0, drift: 0 };
+  }
+  const slagShare = GAME.m4Config?.swarmCapSlagShare ?? 0.25;
+  const slag = m * slagShare;
+  return {
+    hull: m - slag,
+    slag,
+    slagFlags: FLAG_CORRUPT,
+    drift: GAME.m4Config?.swarmCapDrift ?? 0.08
+  };
+}
+
+export function massWeightedHeadcount(tierCount) {
+  if (!tierCount) return 0;
+  let total = 0;
+  for (let t = 0; t < 5 && t < tierCount.length; t++) {
+    const c = Number(tierCount[t]) || 0;
+    if (c > 0) total += c * _M4_TIER_MASS[t];
+  }
+  return total;
+}
+
+export function regionalTax({
+  tierCount = [0, 0, 0, 0, 0],
+  quota = 1,
+  coherenceCapacity = 0,
+  kappa = GAME.m4Config?.taxKappa ?? 0.5,
+  gamma = GAME.m4Config?.taxGamma ?? 1.35
+} = {}) {
+  const mwh = massWeightedHeadcount(tierCount);
+  if (mwh <= 0 || quota <= 0) return 0;
+  const base = (mwh / quota) / (1 + kappa * Math.max(0, coherenceCapacity));
+  return Math.pow(base, gamma);
+}
+
+// ---- R103 / A83-02: Mobile Director Coherence Capacity ----
+export function coherenceCapacityAt(eng, region) {
+  const m = eng?.m4;
+  const reg = Math.max(0, Math.min(_M4_REGION_COUNT - 1, Math.trunc(region) || 0));
+  if (m && m.ionRegions && m.ionRegions[reg]) return 0; // Ion Storm zeroes local capacity (R97)
+  let cap = 0;
+  // Core contribution if player Core sits in this region
+  const core = eng?.bivouacs?.[0];
+  if (core && worldToM4Region(core.x, core.y) === reg) {
+    cap += GAME.m4Config?.coreCoherenceValue ?? 2.0;
+  }
+  // Modular Relays in this region
+  if (m && Array.isArray(m.modularRelays)) {
+    const relayVal = GAME.m4Config?.relayCoherenceValue ?? 1.0;
+    for (let i = 0; i < m.modularRelays.length; i++) {
+      const r = m.modularRelays[i];
+      if (r && r.powered !== false && worldToM4Region(r.x || 0, r.y || 0) === reg) {
+        cap += relayVal;
+      }
+    }
+  }
+  // Mobile Director probes in this region (live scan or cached counter)
+  const dirVal = GAME.m4Config?.directorCoherenceValue ?? 1.5;
+  const hw = Math.min(eng?.maxProbes || 0, eng?._highWaterSlot || 0);
+  for (let i = 0; i < hw; i++) {
+    if (eng.alive[i] && eng.cat[i] === 5 && worldToM4Region(eng.px[i], eng.py[i]) === reg) {
+      cap += dirVal;
+    }
+  }
+  return cap;
+}
+
+export function spawnTestProbe(eng, { caste = 'collector', region = 0, faction = 0, tier = 1 } = {}) {
+  const { x, y } = m4RegionToWorld(region);
+  const catIdx = _M4_CASTE_TO_CAT[String(caste).toLowerCase()] ?? 0;
+  const slot = eng.spawnProbe(x, y, catIdx, tier, faction, 0);
+  if (slot >= 0 && eng.m4?.enabled) {
+    _m4RefreshHistogramsAndDirectors(eng);
+  }
+  return slot;
+}
+
+export function moveTestProbe(eng, slot, { region = 0 } = {}) {
+  if (slot < 0 || !eng?.alive?.[slot]) return false;
+  const { x, y } = m4RegionToWorld(region);
+  eng.px[slot] = x;
+  eng.py[slot] = y;
+  if (eng.m4?.enabled) {
+    _m4RefreshHistogramsAndDirectors(eng);
+  }
+  return true;
+}
+
+// ---- R94 / R95 / E96 / A83-07 / A90-02 / A90-06 ----
+export function setScale(eng, faction = 0, scale = 'swarm') {
+  const s = SCALES.includes(scale) ? scale : 'swarm';
+  const m = eng?.m4;
+  if (!m) return s;
+  const fac = Math.max(0, Math.min(_M4_MAX_FACTIONS - 1, Math.trunc(faction) || 0));
+  m.factionScales[fac] = s;
+  if (fac === 0) m.swarmScale = s;
+  // E96 & No-Split De-Condensation: zero probes deleted on switch, existing elites remain at tier
+  return s;
+}
+
+export function tierHistogram(eng, faction = 0) {
+  const fac = Math.max(0, Math.min(_M4_MAX_FACTIONS - 1, Math.trunc(faction) || 0));
+  const out = [0, 0, 0, 0, 0];
+  const hw = Math.min(eng?.maxProbes || 0, eng?._highWaterSlot || 0);
+  for (let i = 0; i < hw; i++) {
+    if (!eng.alive[i] || eng.faction[i] !== fac) continue;
+    const tIdx = Math.max(0, Math.min(4, ((eng.tier[i] || 1) | 0) - 1));
+    out[tIdx]++;
+  }
+  return out;
+}
+
+export function liveCount(eng) {
+  let count = 0;
+  const hw = Math.min(eng?.maxProbes || 0, eng?._highWaterSlot || 0);
+  for (let i = 0; i < hw; i++) {
+    if (eng.alive[i]) count++;
+  }
+  return count;
+}
+
+export function totalMass(eng) {
+  if (eng?.m4?.enabled && !eng.m4.massLedger.initialized) {
+    syncM4AfterReset(eng);
+  }
+  return _m4ComputeWorldMassMu(eng);
+}
+
+export function massIncome(eng) {
+  return eng?.m4?.massLedger?.incomeMu ?? 0;
+}
+
+export function quotaRecomputedAt(eng) {
+  return eng?.m4?.quotaRecomputedPhases ? eng.m4.quotaRecomputedPhases.slice() : ['orientation'];
+}
+
+// ---- R103 / A85-04: Single Terminator XP Decay ----
+export function terminatorXpDecay(_eng, { fieldXp = 0, crossings = 1, windowBoundary = false, volatileBuffer = false } = {}) {
+  const xp = Math.max(0, Number(fieldXp) || 0);
+  const c = Math.max(0, Math.trunc(Number(crossings) || 0));
+  // R103: windowBoundary and volatileBuffer add NO second halving; XP decays once per terminator crossing
+  const remaining = xp * Math.pow(0.5, c);
+  return {
+    fieldXp: remaining,
+    decayed: xp - remaining,
+    crossings: c,
+    ignoredWindowBoundary: Boolean(windowBoundary),
+    ignoredVolatileBuffer: Boolean(volatileBuffer)
+  };
+}
+
+// ---- R94 / A94 C1 Sub-Check: Consolidation & Mycelia Sessile Hub Thickening ----
+export function consolidationEffects({
+  buildRate = 1,
+  capacitorChargeRate = 1,
+  freshArchiveInflow = 0,
+  existingArchiveStock = 0,
+  repairWorkDone = 0
+} = {}) {
+  const buildMult = GAME.m4Config?.consolidationBuildMult ?? 1.35;
+  const capMult = GAME.m4Config?.consolidationCapChargeMult ?? 1.30;
+  // Fresh-inflow-only Archive bonus (0 bonus on existing stockpile)
+  const archiveBonus = Math.max(0, Number(freshArchiveInflow) || 0) * 0.25;
+  // Exhaustion recovery earned strictly from completed repair/fortification work (0 free flat halving)
+  const exhaustionRecovered = Math.max(0, Number(repairWorkDone) || 0) * 0.05;
+  return {
+    buildRate: buildRate * buildMult,
+    capacitorChargeRate: capacitorChargeRate * capMult,
+    archiveBonus,
+    existingStockBonus: existingArchiveStock > 0 ? 0 : 0,
+    exhaustionRecovered
+  };
+}
+
+export function condenseMyceliaHubs(network) {
+  const hubs = Array.isArray(network?.hubs) ? network.hubs : [];
+  const links = Array.isArray(network?.links) ? network.links : [];
+  const thickenedHubs = hubs.map((h) => ({
+    ...h,
+    thickness: (Number(h.thickness) || 1) + 1,
+    capacity: (Number(h.capacity) || 1) * 1.5
+  }));
+  return {
+    hubs: thickenedHubs,
+    links: links.slice(),
+    deletedLinks: 0
+  };
+}
+
+// ---- R103 / A95 C1 Sub-Check: 3-Source HUD Drift/Fidelity Attribution Cap ----
+export function capAttributionSources(sources, maxSources = GAME.m4Config?.hudAttributionCap ?? 3) {
+  const cap = Math.max(1, Math.trunc(Number(maxSources) || 3));
+  if (!Array.isArray(sources)) return [];
+  return sources
+    .filter((s) => s && typeof s.name === 'string' && s.name.length > 0 && Number.isFinite(Number(s.value)) && Number(s.value) !== 0)
+    .map((s) => ({ name: s.name, value: Number(s.value) }))
+    .sort((a, b) => (Math.abs(b.value) - Math.abs(a.value)) || a.name.localeCompare(b.name))
+    .slice(0, cap);
+}
+
+export function computeDriftAttribution(eng) {
+  const raw = [];
+  if (!eng) return raw;
+  const exh = eng.m2?.windowExhaustion || 0;
+  if (exh > 0) raw.push({ name: 'Exhaustion', value: exh * 0.15 });
+  if (eng.activeGambits?.volatile_compress > 0) raw.push({ name: 'Volatile Compress', value: 0.50 });
+  if (eng.mods?.driftCut > 0) raw.push({ name: 'Drift Cut', value: -eng.mods.driftCut });
+  if (eng.weather?.solarStormTimer > 0 && !eng.mods?.stormImmune) raw.push({ name: 'Solar Storm', value: 0.30 });
+  if (eng.m4?.swarmScale === 'condensed') raw.push({ name: 'Condensed Scale', value: -0.40 });
+  const tax = regionalTax({
+    tierCount: eng.m4?.tierHistograms?.[0] || [0, 0, 0, 0, 0],
+    quota: eng.m4?.quotas?.reservePerHive || 1,
+    coherenceCapacity: coherenceCapacityAt(eng, 0)
+  });
+  if (tax > 0.01) raw.push({ name: 'Regional Tax', value: tax });
+  return capAttributionSources(raw);
+}
+
+export function computeFidelityAttribution(eng) {
+  const raw = [];
+  if (!eng) return raw;
+  if (eng.m4?.swarmScale === 'condensed') raw.push({ name: 'Condensed Scale', value: GAME.m4Config?.condensedFidelityBonus ?? 0.08 });
+  if (eng.mods?.fidelityAnchor) raw.push({ name: 'Fidelity Anchor', value: 0.10 });
+  if (eng.metaInsights?.fidelityFloor > 0) raw.push({ name: 'Meta Floor', value: eng.metaInsights.fidelityFloor });
+  if (eng.integrationShock > 0) raw.push({ name: 'Integration Shock', value: -0.15 });
+  if (eng.m2?.rawMods?.fidelityFlat) raw.push({ name: 'Schema Fidelity', value: eng.m2.rawMods.fidelityFlat });
+  return capAttributionSources(raw);
+}
+
+// ---- R103 / A87-02: Tap = Priority Ping, Hold = Focal Coherence Gaze ----
+export function classifyGazePing(elapsedMs, holdThresholdMs = GAME.m4Config?.gazeHoldMs ?? 350) {
+  return (Number(elapsedMs) || 0) >= holdThresholdMs ? 'gaze' : 'ping';
+}

@@ -65,6 +65,25 @@ export const GAME = Object.freeze({
   maxRenderedProbes: 131072, // Pooled SoA active micro-probes (64k floor -> 100k+ / 128k real simulated & rendered probes)
   m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; an explicit boolean config.m25 overrides it per world; R44)
   m25Live: true, // The playable page gives each new world config.m25 = m25Live unless the config sets it. On again by the Maintainer's 2026-12-12 decision ("Turn M2.5 on in live") after the probe rebuild (PR #114). A save keeps its own flag; New Game starts an M2.5 world. While this is false, a save with M2.5 on is backed up at boot (src/main.js).
+  m4: false, // Phase C (M4) master feature flag (default false until Wave C6 passes; explicit boolean config.m4 overrides per world; R93)
+  m4Config: Object.freeze({
+    maxProbesDefault: 131072, // Per-run header constant (65535 | 131072 | 524288; R95)
+    taxGamma: 1.35, // Regional Coherence Tax exponent (REC; R95)
+    taxKappa: 0.5, // Coherence capacity damping factor (REC; R95)
+    swarmCapSlagShare: 0.25, // Named-Sink Cap Condensation slag fraction in Swarm scale (R95)
+    swarmCapDrift: 0.08, // Regional Drift spike on Swarm cap condensation (R95)
+    directorCoherenceValue: 1.5, // Mobile Director coherenceCapacity contribution (R103)
+    relayCoherenceValue: 1.0, // Modular Relay coherenceCapacity contribution (R95/R103)
+    coreCoherenceValue: 2.0, // Core base coherenceCapacity contribution (R95)
+    gazeHoldMs: 350, // Tap < 350 ms = Priority Ping, Hold >= 350 ms = Focal Coherence Gaze (R103)
+    hudAttributionCap: 3, // Top-3 named sources cap for HUD Drift/Fidelity attribution (R103)
+    consolidationBuildMult: 1.35, // +35% build/repair speed under Consolidation (R94)
+    consolidationCapChargeMult: 1.30, // +30% Capacitor charge rate under Consolidation (R94)
+    condensedFidelityBonus: 0.08, // +0.08 Fidelity bonus under Condensed scale (R94)
+    condensedDriftMult: 0.60, // -40% Drift under Condensed scale (R94)
+    condensedNightSolarMult: 0.65, // -35% nightside solar draw per unit mass under Condensed (R94)
+    legacySwarmHeadcountThreshold: 64 // Legacy Balanced -> Swarm if >= 64 probes else Condensed (E103)
+  }),
   m25x: Object.seal({
     flow: true,
     orbitalCone: true,

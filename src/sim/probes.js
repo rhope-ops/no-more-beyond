@@ -182,6 +182,7 @@ export const probesMethods = {
     this.vx[slot] = 0;
     this.vy[slot] = 0;
     this.ang[slot] = 0;
+    if (this.m4 && this.m4.enabled && catIdx === CAT_ARCHITECT) catIdx = CAT_LOGISTIC;
     this.hp[slot] = 10 + tier * 5 + (catIdx === CAT_SOLDIER ? 10 : 0) + (catIdx === CAT_DIRECTOR ? 12 : 0);
     this.cargo[slot] = 0;
     this.cargoType[slot] = 0;

@@ -1,7 +1,7 @@
 // Monolith (C) zero-chrome gameplay controller for No More Beyond (Milestone 1).
 import { TOKENS, VOICE } from './tokens.js';
 import { GAME } from './catalog.js';
-import { NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed } from './sim.js';
+import { NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed, classifyGazePing } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
@@ -175,19 +175,29 @@ export function bootNMB() {
   const debugReadout = createDebugReadout({ renderer, getEngine: () => engine, version: GAME.version });
 
   // Safe load or new world (E6 / E18: archive v1 saves to .v1-backup-<ts> and corrupt payloads to .corrupt-<ts>)
-  const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
+  const urlParams = (typeof window !== 'undefined' && window.location) ? new URLSearchParams(window.location.search) : null;
+  const urlM4 = urlParams ? (urlParams.get('m4') === '1' || urlParams.get('m4') === 'true') : false;
+  const urlSeedRaw = urlParams ? Number(urlParams.get('seed')) : NaN;
+  const urlSeed = (Number.isFinite(urlSeedRaw) && urlSeedRaw > 0) ? (urlSeedRaw >>> 0) : null;
+  const dynSeed = urlSeed ?? ((Math.floor(Math.random() * 900000000) + 100000000) >>> 0);
   let bootPendingIntro = false;
   let bootPendingTerminal = false;
   const bootStorage = typeof localStorage !== 'undefined' ? localStorage : null;
-  const bootCfg = () => liveWorldConfig(GAME.presets.standard, {
-    hwProfile: renderer.hwProfile,
-    storage: bootStorage,
-    reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  });
-  const loadRes = NMBEngine.loadFromStorage(bootStorage, {
-    saveKey: GAME.saveKey,
-    createFresh: () => new NMBEngine(dynSeed, bootCfg())
-  });
+  const bootCfg = () => {
+    const cfg = liveWorldConfig(GAME.presets.standard, {
+      hwProfile: renderer.hwProfile,
+      storage: bootStorage,
+      reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    });
+    if (urlM4) cfg.m4 = true;
+    return cfg;
+  };
+  const loadRes = urlM4
+    ? { engine: new NMBEngine(dynSeed, bootCfg()), status: 'fresh_m4', backupKey: null, raw: null }
+    : NMBEngine.loadFromStorage(bootStorage, {
+      saveKey: GAME.saveKey,
+      createFresh: () => new NMBEngine(dynSeed, bootCfg())
+    });
   let engine = loadRes.engine || new NMBEngine(dynSeed, bootCfg());
   // While GAME.m25Live is false, a save with M2.5 on is copied to a backup key
   // and a new M2.5-off world starts. If the copy fails, the save loads unchanged (no data loss).
@@ -2284,7 +2294,32 @@ export function bootNMB() {
   // Canvas interactions:
   // Left-drag pans 1:1 across the 3D globe; Right-drag rotates (360° yaw) and tilts (pitch) in 3D;
   // Click Core -> Chronicle, click probe -> follow; Press Q -> Priority Ping Radial (scroll LOW/MEDIUM/HIGH, click or Q to lock)
-  let dragging = false, dragMoved = false, downX = 0, downY = 0, downBtn = 0, lastX = 0, lastY = 0, dragOrbit = false;
+  let dragging = false, dragMoved = false, downX = 0, downY = 0, downBtn = 0, downTime = 0, lastX = 0, lastY = 0, dragOrbit = false;
+  function dispatchM4GazePing(wx, wy, elapsedMs) {
+    const holdMs = GAME.m4Config?.gazeHoldMs ?? 350;
+    const action = classifyGazePing(elapsedMs, holdMs);
+    if (action === 'gaze') {
+      m25Hud?.recordInput('focal', wx, wy);
+      engine.toggleFocalCoherence?.(wx, wy);
+    } else {
+      m25Hud?.recordInput('ping', wx, wy, dialedTier);
+      engine.placePriorityPing?.(wx, wy, dialedTier);
+    }
+    if (engine.m4) {
+      engine.m4.lastGazePing = { action, elapsedMs, x: wx, y: wy };
+    }
+    return action;
+  }
+  function attachM4Probes(eng) {
+    if (!eng || !eng.m4 || !eng.m4.enabled) return;
+    eng.m4.gazePingProbe = () => {
+      const c = eng.bivouacs?.[0] || { x: 0, y: 0 };
+      const tap = dispatchM4GazePing(c.x, c.y, 80);
+      const hold = dispatchM4GazePing(c.x, c.y, 600);
+      return { tap, hold };
+    };
+  }
+  attachM4Probes(engine);
   canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault();
   });
@@ -2307,6 +2342,7 @@ export function bootNMB() {
     downX = lastX = e.clientX;
     downY = lastY = e.clientY;
     downBtn = e.button;
+    downTime = performance.now();
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -2436,6 +2472,11 @@ export function bootNMB() {
         dragging = false;
         dragOrbit = false;
         return;
+      }
+      // 4. Phase C (R103): Tap = Priority Ping, Hold = Focal Coherence Gaze
+      if (engine.m4 && engine.m4.enabled && engine.phase === 'accumulation') {
+        const w = renderer.screenToWorld(sx, sy);
+        if (w) dispatchM4GazePing(w.x, w.y, performance.now() - downTime);
       }
     }
     dragging = false;
