@@ -1277,11 +1277,11 @@ export function bootNMB() {
     }
     if (m25Menu) renderM25RadialEntries();
 
-    // Phase C (R97 / R105): Modular Heliostat placement (W3+) & Signal Spoof (W4+) when M4 is enabled
+    // Phase C (R97 / R105): Modular Heliostat placement (W3+) & Signal Spoof (W4+) when M4 is enabled (progressive disclosure)
     const m4On = Boolean(engine.m4 && engine.m4.enabled);
-    const m4Disc = m4On ? progressiveDisclosureStage(engine.windowNum || 1) : null;
-    const helioRec = overrideBtnMap.get('m4:heliostat') || (m4On ? makeOverrideRow(
-      'm4:heliostat', 'Place Heliostat', 'Mirror sunlight from a sunlit site toward your Core', 'Unlocks at Window III',
+    const helioUnlocked = m4On && Boolean(progressiveDisclosureStage(engine.windowNum || 1).modularRelays);
+    const helioRec = overrideBtnMap.get('m4:heliostat') || (helioUnlocked ? makeOverrideRow(
+      'm4:heliostat', 'Place Heliostat', 'Mirror sunlight from a sunlit site toward your Core', 'Sunlit site · relays solar beam to Core',
       () => {
         if (!engine.m4?.enabled || !progressiveDisclosureStage(engine.windowNum || 1).modularRelays) return false;
         const flux = getFluxAtWorld(engine, radialWorld.x, radialWorld.y);
@@ -1305,8 +1305,8 @@ export function bootNMB() {
       }
     ) : null);
     if (helioRec) {
-      helioRec.btn.hidden = !m4On;
-      if (m4On) {
+      helioRec.btn.hidden = !helioUnlocked;
+      if (helioUnlocked) {
         const relays = Array.isArray(engine.m4.modularRelays) ? engine.m4.modularRelays : [];
         let activeHelios = 0;
         for (let i = 0; i < relays.length; i++) {
@@ -1314,20 +1314,18 @@ export function bootNMB() {
           if (r && !r.destroyed && r.module === 'heliostat mirror' && r.faction === 0) activeHelios++;
         }
         const cap = GAME.m4Config?.maxHeliostatsPerFaction ?? 8;
-        const unlocked = Boolean(m4Disc?.modularRelays);
         const sunlit = getFluxAtWorld(engine, radialWorld.x, radialWorld.y) > 0.05;
-        helioRec.btn.disabled = engine.phase !== 'accumulation' || !unlocked || activeHelios >= cap || !sunlit;
+        helioRec.btn.disabled = engine.phase !== 'accumulation' || activeHelios >= cap || !sunlit;
         helioRec.btn.setAttribute('aria-pressed', 'false');
-        helioRec.statusEl.textContent = !unlocked ? 'W3+' : (sunlit ? `${activeHelios}/${cap}` : 'Nightside');
-        helioRec.statusEl.style.color = (!unlocked || activeHelios >= cap || !sunlit) ? 'var(--mist-quiet)' : 'var(--solar)';
-        helioRec.costEl.textContent = !unlocked
-          ? 'Unlocks at Window III'
-          : (sunlit ? `Cap ${cap} · relays solar beam to Core` : 'Select a sunlit site');
+        helioRec.statusEl.textContent = sunlit ? `${activeHelios}/${cap}` : 'Nightside';
+        helioRec.statusEl.style.color = (activeHelios >= cap || !sunlit) ? 'var(--mist-quiet)' : 'var(--solar)';
+        helioRec.costEl.textContent = sunlit ? `Cap ${cap} · relays solar beam to Core` : 'Select a sunlit site';
       }
     }
 
-    const spoofRec = overrideBtnMap.get('m4:spoof') || (m4On ? makeOverrideRow(
-      'm4:spoof', 'Signal Spoof', 'Broadcast a false Orientation and Scale to rival scouts', 'Unlocks at Window IV',
+    const spoofUnlocked = m4On && isSignalSpoofUnlocked(engine);
+    const spoofRec = overrideBtnMap.get('m4:spoof') || (spoofUnlocked ? makeOverrideRow(
+      'm4:spoof', 'Signal Spoof', 'Broadcast a false Orientation and Scale to rival scouts', '1/window · masks Orientation & Scale',
       () => {
         if (!engine.m4?.enabled || !isSignalSpoofUnlocked(engine) || spoofUsesLeft(engine, 0) <= 0) return false;
         const dirs = ['collection', 'expansion', 'aggression', 'consolidation'];
@@ -1341,20 +1339,15 @@ export function bootNMB() {
       }
     ) : null);
     if (spoofRec) {
-      spoofRec.btn.hidden = !m4On;
-      if (m4On) {
-        const unlocked = isSignalSpoofUnlocked(engine);
+      spoofRec.btn.hidden = !spoofUnlocked;
+      if (spoofUnlocked) {
         const usesLeft = spoofUsesLeft(engine, 0);
         const activeSpoof = engine.m4.activeSpoofs?.[0] || null;
-        spoofRec.btn.disabled = engine.phase !== 'accumulation' || !unlocked || usesLeft <= 0;
+        spoofRec.btn.disabled = engine.phase !== 'accumulation' || usesLeft <= 0;
         spoofRec.btn.setAttribute('aria-pressed', String(Boolean(activeSpoof)));
-        spoofRec.statusEl.textContent = !unlocked
-          ? 'W4+'
-          : (activeSpoof ? `Spoofing ${activeSpoof.shownDirection}` : `${usesLeft}/1 left`);
-        spoofRec.statusEl.style.color = activeSpoof ? 'var(--solar)' : ((!unlocked || usesLeft <= 0) ? 'var(--mist-quiet)' : 'var(--solar)');
-        spoofRec.costEl.textContent = !unlocked
-          ? 'Unlocks at Window IV'
-          : (activeSpoof ? 'Pierced at 85% rival intel or contact' : '1/window · masks Orientation & Scale');
+        spoofRec.statusEl.textContent = activeSpoof ? `Spoofing ${activeSpoof.shownDirection}` : `${usesLeft}/1 left`;
+        spoofRec.statusEl.style.color = activeSpoof ? 'var(--solar)' : (usesLeft <= 0 ? 'var(--mist-quiet)' : 'var(--solar)');
+        spoofRec.costEl.textContent = activeSpoof ? 'Pierced at 85% rival intel or contact' : '1/window · masks Orientation & Scale';
       }
     }
   }
