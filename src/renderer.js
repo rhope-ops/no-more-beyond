@@ -906,37 +906,46 @@ function _rendBuildDirectorMesh() {
 // Mesh 5: Hivemind Citadel Core — 3-Tier Sculpted Hexagonal Citadel + 6 Buttresses + Glowing Collars + Crystal Spire
 function _rendBuildCoreMesh() {
   const b = _rendCreateMeshBuilder();
-  // Tier 1 Hex Bastion
-  b.pushFrustum(b.regRing(6, 0.96), b.regRing(6, 0.84), 0.0, 0.42, 0, 1, -1);
-  // 6 Radial Architectural Buttress Fins at k * 60 deg
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * REND_TWO_PI;
-    const ca = Math.cos(a), sa = Math.sin(a);
-    const tx = -sa, ty = ca;
-    const hw = 0.095;
-    const pt = (r, w, z) => [ca * r + tx * w, sa * r + ty * w, z];
-    const b0 = pt(1.18, -hw, 0.0), b1 = pt(1.18, hw, 0.0);
-    const i0 = pt(0.76, -hw, 0.0), i1 = pt(0.76, hw, 0.0);
-    const t0 = pt(0.72, -hw * 0.75, 0.58), t1 = pt(0.72, hw * 0.75, 0.58);
-    const r0 = pt(0.92, -hw * 0.85, 0.24), r1 = pt(0.92, hw * 0.85, 0.24);
-    const cx = ca * 0.92, cy = sa * 0.92, cz = 0.20;
-    b.pushQuad(b0, b1, r1, r0, 1, cx, cy, cz, false);
-    b.pushQuad(r0, r1, t1, t0, 1, cx, cy, cz, false);
-    b.pushTri(b0[0], b0[1], b0[2], r0[0], r0[1], r0[2], i0[0], i0[1], i0[2], 0, cx, cy, cz, false);
-    b.pushTri(r0[0], r0[1], r0[2], t0[0], t0[1], t0[2], i0[0], i0[1], i0[2], 0, cx, cy, cz, false);
-    b.pushTri(b1[0], b1[1], b1[2], i1[0], i1[1], i1[2], r1[0], r1[1], r1[2], 0, cx, cy, cz, false);
-    b.pushTri(r1[0], r1[1], r1[2], i1[0], i1[1], i1[2], t1[0], t1[1], t1[2], 0, cx, cy, cz, false);
-  }
-  // Recessed Glowing Hex Energy Collar
-  b.pushFrustum(b.regRing(6, 0.72), b.regRing(6, 0.68), 0.42, 0.58, 2, -1, -1);
-  // Tier 2 Hex Sanctuary
-  b.pushFrustum(b.regRing(6, 0.66), b.regRing(6, 0.54), 0.58, 1.00, 0, 1, -1);
-  // Tier 3 Metallic Crown Collar + Upper Glowing Collar
-  b.pushFrustum(b.regRing(6, 0.42), b.regRing(6, 0.34), 1.00, 1.32, 1, -1, -1);
-  b.pushFrustum(b.regRing(6, 0.32), b.regRing(6, 0.28), 1.32, 1.44, 2, -1, -1);
-  // Central Faceted Neural Crystal Spire + Glowing Apex
-  b.pushFrustum(b.regRing(6, 0.24), b.regRing(6, 0.16), 1.44, 1.78, 3, -1, -1);
-  b.pushPyramid(b.regRing(6, 0.16), 1.78, [0, 0, 2.20], 2);
+  // Iter 3 Exact Tapered Split-Obsidian Floating Twin-Monolith Core
+  // Left & right chiseled obsidian shards flanking a central vertical slit (floats cleanly above z=0.22)
+  const addShard = (side) => {
+    const s = side; // -1 left, +1 right
+    const inner = s * 0.12;
+    const outer = s * 0.66;
+    const midIn = s * 0.18;
+    const tipX = s * 0.14;
+    const baseTip = [tipX, 0, 0.22];
+    const topTip  = [tipX, 0, 2.48];
+    const mA = [inner, -0.22, 1.18], mB = [outer, -0.14, 1.24];
+    const mC = [outer,  0.14, 1.24], mD = [inner,  0.22, 1.18];
+    const uA = [midIn, -0.15, 1.88], uB = [s * 0.44, -0.10, 1.82];
+    const uC = [s * 0.44,  0.10, 1.82], uD = [midIn,  0.15, 1.88];
+    const lA = [midIn, -0.15, 0.68], lB = [s * 0.42, -0.10, 0.72];
+    const lC = [s * 0.42,  0.10, 0.72], lD = [midIn,  0.15, 0.68];
+    const cx = s * 0.34, cy = 0, cz = 1.30;
+    // Middle chiseled prism walls
+    b.pushQuad(lA, lB, mB, mA, 0, cx, cy, cz, false);
+    b.pushQuad(lB, lC, mC, mB, 1, cx, cy, cz, false);
+    b.pushQuad(lC, lD, mD, mC, 0, cx, cy, cz, false);
+    b.pushQuad(lD, lA, mA, mD, 0, cx, cy, cz, false);
+    b.pushQuad(mA, mB, uB, uA, 0, cx, cy, cz, false);
+    b.pushQuad(mB, mC, uC, uB, 1, cx, cy, cz, false);
+    b.pushQuad(mC, mD, uD, uC, 0, cx, cy, cz, false);
+    b.pushQuad(mD, mA, uA, uD, 0, cx, cy, cz, false);
+    // Upper & lower razor tapers
+    b.pushTri(uA[0], uA[1], uA[2], uB[0], uB[1], uB[2], topTip[0], topTip[1], topTip[2], 1, cx, cy, cz, false);
+    b.pushTri(uB[0], uB[1], uB[2], uC[0], uC[1], uC[2], topTip[0], topTip[1], topTip[2], 1, cx, cy, cz, false);
+    b.pushTri(uC[0], uC[1], uC[2], uD[0], uD[1], uD[2], topTip[0], topTip[1], topTip[2], 0, cx, cy, cz, false);
+    b.pushTri(uD[0], uD[1], uD[2], uA[0], uA[1], uA[2], topTip[0], topTip[1], topTip[2], 0, cx, cy, cz, false);
+    b.pushTri(lB[0], lB[1], lB[2], lA[0], lA[1], lA[2], baseTip[0], baseTip[1], baseTip[2], 0, cx, cy, cz, false);
+    b.pushTri(lC[0], lC[1], lC[2], lB[0], lB[1], lB[2], baseTip[0], baseTip[1], baseTip[2], 0, cx, cy, cz, false);
+    b.pushTri(lD[0], lD[1], lD[2], lC[0], lC[1], lC[2], baseTip[0], baseTip[1], baseTip[2], 0, cx, cy, cz, false);
+    b.pushTri(lA[0], lA[1], lA[2], lD[0], lD[1], lD[2], baseTip[0], baseTip[1], baseTip[2], 0, cx, cy, cz, false);
+  };
+  addShard(-1);
+  addShard(1);
+  // Subtle recessed luminous core seam inside the central vertical slit
+  b.pushFrustum(b.regRing(4, 0.045), b.regRing(4, 0.032), 0.72, 1.88, 2, -1, -1);
   return b.build();
 }
 
@@ -1317,17 +1326,28 @@ void main() {
   float hexEdge = 0.5 - max(dot(ag, normalize(vec2(1.0, 1.7320508))), ag.x);
   float edgeLine = 1.0 - smoothstep(0.010, 0.042, hexEdge);
 
-  // R67 / E63: 6 Seeded Alien Biomes (CPU colorblind-transformed via uBiomePal[8])
-  vec3 landCol = mix(uBiomePal[2], uBiomePal[3], smoothstep(0.04, 0.36, hGrid));
-  landCol = mix(landCol, uBiomePal[4], smoothstep(0.38, 0.66, hGrid));
-  landCol = mix(landCol, uBiomePal[1], shore * 0.55);
-  vec3 baseCol = mix(landCol, uBiomePal[0], isWater);
+  // Iter 3 Style 3 Silver-Gelatin Volcanic Obsidian Caldera + Jagged Wet Shoreline + Reflective Puddles
+  float rockTex = noise3(P * 28.0) * 0.55 + noise3(P * 76.0) * 0.45;
+  float puddleNoise = noise3(P * 34.0 + vec3(1.7, -2.3, 0.9));
+  float puddleMask = smoothstep(0.56, 0.72, puddleNoise) * smoothstep(0.18, 0.01, hGrid) * (1.0 - isWater);
+  float wetMask = clamp(max(isWater, max(puddleMask, shore * 0.82)), 0.0, 1.0);
+  vec3 basaltLow  = vec3(0.052, 0.060, 0.070) * (0.84 + 0.32 * rockTex);
+  vec3 basaltMid  = vec3(0.112, 0.126, 0.142) * (0.86 + 0.28 * rockTex);
+  vec3 basaltPeak = vec3(0.228, 0.248, 0.272) * (0.88 + 0.24 * rockTex);
+  vec3 wetShoreCol = vec3(0.042, 0.052, 0.064);
+  vec3 seaObsidian = vec3(0.022, 0.030, 0.040);
+  vec3 landCol = mix(basaltLow, basaltMid, smoothstep(0.03, 0.34, hGrid));
+  landCol = mix(landCol, basaltPeak, smoothstep(0.36, 0.64, hGrid));
+  landCol = mix(landCol, wetShoreCol, clamp(shore * 0.72 + puddleMask * 0.55, 0.0, 1.0));
+  vec3 baseCol = mix(landCol, seaObsidian, isWater);
+  // Subtle biome tint (<=12%) so uBiomePal remains active without muddy olive/brown cast
+  baseCol = mix(baseCol, uBiomePal[2] * 0.55, 0.06 * (1.0 - isWater));
   // R65: Dynamic Quarry Pocket darkening/terracing
-  baseCol *= (1.0 - 0.36 * qDepth * (1.0 - isWater));
+  baseCol *= (1.0 - 0.38 * qDepth * (1.0 - isWater));
 
-  float contourFreq = mix(8.0, 18.0, detailWeight);
+  float contourFreq = mix(10.0, 22.0, detailWeight);
   float cFrac = abs(fract(hGrid * contourFreq) - 0.5);
-  float contourLine = (1.0 - smoothstep(0.0, 0.040, cFrac)) * 0.08 * revealed * (1.0 - isWater) * (0.35 + 0.65 * detailWeight);
+  float contourLine = (1.0 - smoothstep(0.0, 0.035, cFrac)) * 0.055 * revealed * (1.0 - isWater) * (0.35 + 0.65 * detailWeight);
 
   // R68: Rotating Day/Night Terminator + optional R83 Binary Twin-Sun (uSun2)
   float ndotl = dot(N, L);
@@ -1336,19 +1356,22 @@ void main() {
   float nightM = smoothstep(0.10, -0.24, ndotl) * (1.0 - clamp(ndotl2 * 0.8, 0.0, 1.0));
   float nightBoost = 1.0 + 0.45 * nightM;
   float recDim = (1.0 - 0.45 * clamp(uRecession, 0.0, 1.0)) * mix(1.0, 0.24, nightM);
-  float diff = (max(0.0, ndotl) * 0.88 + ndotl2 * 0.60 + 0.22) * recDim;
+  float diff = (max(0.0, ndotl) * 0.90 + ndotl2 * 0.60 + 0.20) * recDim;
   vec3 H = normalize(L + V);
-  float specPow = mix(24.0, 72.0, isWater);
-  float specInt = mix(0.16, 0.46, isWater) * recDim;
-  float spec = pow(max(0.0, dot(N, H)), specPow) * specInt * day;
+  float specPow = mix(26.0, 108.0, wetMask);
+  float specInt = mix(0.14, 0.62, wetMask) * recDim;
+  float spec = pow(max(0.0, dot(N, H)), specPow) * specInt * max(0.25, day);
+  // Overcast silver-gelatin sky reflection in wet shoreline & rain puddles
+  float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.0);
+  vec3 skyRefl = vec3(0.46, 0.54, 0.62) * (0.14 + 0.42 * fresnel) * wetMask * max(0.22, day) * recDim;
 
-  vec3 litCol = baseCol * (0.24 + diff * 0.86) + mix(vec3(0.36, 0.58, 0.80), vec3(0.55, 0.84, 0.98), isWater) * spec;
-  litCol += uBiomePal[5] * contourLine;
+  vec3 litCol = baseCol * (0.28 + diff * 0.92) + vec3(0.68, 0.78, 0.88) * spec + skyRefl;
+  litCol += vec3(0.42, 0.48, 0.54) * contourLine;
   // R65: Quarry rim mineral seam glow
-  litCol += uBiomePal[6] * smoothstep(0.20, 0.85, qDepth) * 0.16 * revealed * nightBoost;
-  // R89: Abyssal Thermal Vent deep-ocean geothermal glow
+  litCol += uBiomePal[6] * smoothstep(0.20, 0.85, qDepth) * 0.14 * revealed * nightBoost;
+  // R89: Geothermal / Abyssal Vent warm magma glow (only warm accent on dark basalt)
   float ventMask = smoothstep(-0.14, -0.34, hGrid) * isWater * revealed;
-  litCol += uBiomePal[7] * ventMask * (0.045 + 0.025 * sin(uTime * 2.2 + wx * 22.0 + wy * 18.0)) * nightBoost;
+  litCol += vec3(0.95, 0.42, 0.16) * ventMask * (0.06 + 0.03 * sin(uTime * 2.2 + wx * 22.0 + wy * 18.0)) * nightBoost;
 
   // R56: Branch-free Route-Specific Planetary Metamorphosis (uRouteStyle + uConquest)
   float metaStr = clamp(conv * 0.65 + uConquest * 0.55, 0.0, 1.0) * uRouteStyle.w * revealed * (1.0 - isWater * 0.6);
@@ -1825,21 +1848,22 @@ void main() {
   }
   vec3 N = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
   if (dot(N, vNorm) < 0.0) N = -N;
-  float t = atan(vLocal.x, vLocal.y) * 0.15915494 + 1.0;
-  vec3 col = mix(innateSpectrum(t), vColor, 0.45);
-  float v = dot(N, uKiteLight);
-  col = v > 0.5 ? mix(col, vec3(1.0), (v - 0.5) * 0.7) : mix(col, vec3(0.0), (0.5 - v) * 0.3);
-  col *= 0.86 + 0.14 * vEmissive;
+  float v = clamp(dot(N, uKiteLight), 0.0, 1.0);
+  // Iter 3 Hybrid Palette diamond probe: dark faceted obsidian hull + crisp luminous role/faction core inlay
+  vec3 obsidianHull = mix(vec3(0.045, 0.056, 0.070), vec3(0.18, 0.21, 0.25), pow(v, 1.35));
+  float coreMask = smoothstep(1.38, 0.42, vMat);
+  vec3 col = mix(obsidianHull, vColor * (0.95 + 0.35 * vEmissive), coreMask * 0.88);
+  col += vColor * (0.14 + 0.18 * v) * (1.0 - coreMask);
   // Derivatives stay outside the per-fragment branch (undefined in non-uniform control flow)
   float cx = abs(vLocal.x) / max(fwidth(vLocal.x), 1e-5), cy = abs(vLocal.y) / max(fwidth(vLocal.y), 1e-5);
   if (uProbeCross > 0.5 && vLocal.z > 0.001) {
     float crossA = 1.0 - smoothstep(0.3, 0.3 + max(1.0, 0.6 * uRenderScale), min(cx, cy));
-    col = mix(col, KITE_LINE, crossA * 0.5);
+    col = mix(col, mix(KITE_LINE, vColor, 0.45), crossA * 0.42);
   }
   col = mix(col, vec3(0.98, 0.28, 0.44), vDanger);
   if (vThermal > 0.01) col = mix(col, vec3(1.0, 0.44, 0.14), vThermal * 0.75);
-  float rimW = max(1.0, 1.2 * uRenderScale);
-  col = mix(col, KITE_LINE, 1.0 - smoothstep(rimW - 0.5, rimW + 0.5, rimPx));
+  float rimW = max(0.85, 1.0 * uRenderScale);
+  col = mix(col, mix(KITE_LINE, vColor, 0.55), (1.0 - smoothstep(rimW - 0.4, rimW + 0.4, rimPx)) * 0.82);
   fragColor = vec4(col, 1.0);
 }`;
 
@@ -5520,9 +5544,9 @@ export class NMBRenderer {
         const bxR = nyR * dzR - nzR * dyR;
         const byR = nzR * dxR - nxR * dzR;
         const bzR = nxR * dyR - nyR * dxR;
-        const hwR = 0.0012 + 0.0032 * D;
+        const hwR = 0.00035 + 0.00075 * D;
         const oxR = bxR * hwR, oyR = byR * hwR, ozR = bzR * hwR;
-        const cr = 0.30, cg = 0.90, cb = 0.84, ca = 0.30 + 0.55 * D;
+        const cr = 0.66, cg = 0.76, cb = 0.84, ca = 0.08 + 0.14 * D;
         const base = rVerts * 9;
         // Tri 1: A-, A+, B+
         rData[base]      = sA[0] - oxR; rData[base + 1]  = sA[1] - oyR; rData[base + 2]  = sA[2] - ozR;
@@ -6006,8 +6030,8 @@ export class NMBRenderer {
       }
     }
 
-    // Zoomed-In Subtle Replication Arcs (at close zoom or special outcomes) + Zero-GC Clustered Overhead Intent Glyphs (<= 220 projections)
-    if (this.zoom < 0.24 && engine.phase === 'accumulation') {
+    // Visible Replication Arcs + Collective ? / Intent Thought Bubbles (Surface, Basin & Region zoom < 0.62)
+    if (this.zoom < 0.62 && engine.phase === 'accumulation') {
       const activeIds = engine._activeIds;
       const activeLen = engine._internal ? engine._internal.activeLen : (activeIds ? activeIds.length : 0);
       const useActiveIds = activeIds && activeLen > 0;
@@ -6025,7 +6049,7 @@ export class NMBRenderer {
         const repProg = (engine.repChannel && engine.repDuration) ? (engine.repChannel[i] / Math.max(0.5, engine.repDuration[i] || 2.5)) : 0;
         if (repProg > 0.02) {
           const pOut = engine.repPendingOut ? engine.repPendingOut[i] : OUT_NORMAL;
-          if (this.zoom < 0.16 || pOut !== OUT_NORMAL) {
+          if (this.zoom < 0.45 || pOut !== OUT_NORMAL) {
             const repCol = pOut === OUT_REVELATION ? TOKENS.revelation
               : pOut === OUT_INSIGHT ? TOKENS.insight
               : pOut === OUT_ABERRATION ? TOKENS.aberration
@@ -6033,7 +6057,7 @@ export class NMBRenderer {
             const pulseSpd = pOut === OUT_REVELATION ? 8.5 : (pOut === OUT_ABERRATION ? 11.0 : (pOut === OUT_INSIGHT ? 6.0 : 2.5));
             const rad = 16 + (pOut !== OUT_NORMAL ? Math.sin(t * pulseSpd + i) * 1.8 : 0);
             ctx.strokeStyle = repCol;
-            ctx.lineWidth = pOut === OUT_REVELATION ? 1.8 : 1.25;
+            ctx.lineWidth = pOut === OUT_REVELATION ? 1.8 : 1.35;
             if (pOut === OUT_ANOMALY || pOut === OUT_ABERRATION) ctx.setLineDash([4, 3]);
             ctx.beginPath();
             ctx.arc(sp.x, sp.y, rad, -Math.PI / 2, -Math.PI / 2 + REND_TWO_PI * Math.min(1, repProg));
@@ -6048,52 +6072,54 @@ export class NMBRenderer {
               ctx.globalAlpha = hudFade;
             }
           }
-        } else {
-          const act = engine.action ? (engine.action[i] || 0) : 0;
-          if (act > 0) {
-            const cxCell = Math.floor(sp.x / 52) & 511;
-            const cyCell = Math.floor(sp.y / 52) & 511;
-            const key = (act << 18) | (cxCell << 9) | cyCell;
-            let cl = this._intentClusters.get(key);
-            if (cl) {
-              cl.x += sp.x; cl.y += sp.y; cl.n += stride; cl.s++;
-            } else {
-              cl = this._intentPool[ipUsed];
-              if (!cl) { cl = { act: 0, x: 0, y: 0, n: 0, s: 0 }; this._intentPool.push(cl); }
-              ipUsed++;
-              cl.act = act; cl.x = sp.x; cl.y = sp.y; cl.n = stride; cl.s = 1;
-              this._intentClusters.set(key, cl);
-            }
+        }
+        const act = repProg > 0.02 ? 6 : (engine.action ? (engine.action[i] || 0) : 0);
+        if (act > 0) {
+          const cellPx = this.zoom > 0.32 ? 84 : 58;
+          const cxCell = Math.floor(sp.x / cellPx) & 511;
+          const cyCell = Math.floor(sp.y / cellPx) & 511;
+          const key = (act << 18) | (cxCell << 9) | cyCell;
+          let cl = this._intentClusters.get(key);
+          if (cl) {
+            cl.x += sp.x; cl.y += sp.y; cl.n += stride; cl.s++;
+          } else {
+            cl = this._intentPool[ipUsed];
+            if (!cl) { cl = { act: 0, x: 0, y: 0, n: 0, s: 0 }; this._intentPool.push(cl); }
+            ipUsed++;
+            cl.act = act; cl.x = sp.x; cl.y = sp.y; cl.n = stride; cl.s = 1;
+            this._intentClusters.set(key, cl);
           }
         }
       }
 
+      const ACT_NAMES = ['', 'HARVEST', 'SIPHON', 'HAUL', 'EXPLORE', 'FIGHT', 'REPLICATE'];
+      ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
       for (const cl of this._intentClusters.values()) {
+        if (this.zoom > 0.38 && cl.n < 2) continue;
         const gx = cl.x / cl.s;
-        const gy = (cl.y / cl.s) - 15;
+        const gy = (cl.y / cl.s) - 20;
         const col = REND_INTENT_COL[cl.act] || TOKENS.insight;
+        const actLbl = ACT_NAMES[cl.act] || 'TASK';
+        const txt = cl.n >= 2 ? `×${cl.n} ${actLbl}` : `? ${actLbl}`;
+        const tw = Math.max(44, txt.length * 6.0 + 12);
+        const th = 16;
+        // Crisp obsidian thought bubble + downward stem
+        ctx.fillStyle = 'rgba(11, 15, 20, 0.82)';
         ctx.strokeStyle = col;
-        ctx.lineWidth = cl.n > 1 ? 1.35 : 1.1;
+        ctx.lineWidth = cl.n >= 2 ? 1.25 : 0.95;
         ctx.beginPath();
-        if (cl.act === 2) {
-          ctx.moveTo(gx + 1, gy - 4); ctx.lineTo(gx - 2, gy); ctx.lineTo(gx + 1, gy); ctx.lineTo(gx - 1, gy + 4);
-        } else if (cl.act === 3) {
-          ctx.moveTo(gx, gy + 3); ctx.lineTo(gx, gy - 3); ctx.moveTo(gx - 2.5, gy - 0.5); ctx.lineTo(gx, gy - 3); ctx.lineTo(gx + 2.5, gy - 0.5);
-        } else if (cl.act === 5) {
-          ctx.moveTo(gx - 2.5, gy - 2.5); ctx.lineTo(gx + 2.5, gy + 2.5); ctx.moveTo(gx + 2.5, gy - 2.5); ctx.lineTo(gx - 2.5, gy + 2.5);
-        } else {
-          ctx.moveTo(gx, gy - 3.2); ctx.lineTo(gx + 2.8, gy); ctx.lineTo(gx, gy + 3.2); ctx.lineTo(gx - 2.8, gy); ctx.closePath();
-        }
+        ctx.roundRect(gx - tw * 0.5, gy - th * 0.5, tw, th, 3);
+        ctx.fill();
         ctx.stroke();
-        if (cl.n >= 2) {
-          ctx.fillStyle = col;
-          ctx.textAlign = 'left';
-          ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillText(`×${cl.n}`, gx + 6, gy + 3);
-          ctx.textAlign = 'center';
-          ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-        }
+        ctx.beginPath();
+        ctx.moveTo(gx, gy + th * 0.5);
+        ctx.lineTo(gx, gy + th * 0.5 + 5);
+        ctx.stroke();
+        ctx.fillStyle = '#e8f0f8';
+        ctx.textAlign = 'center';
+        ctx.fillText(txt, gx, gy + 3.2);
       }
+      ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
     }
 
     // Resource Lens (`R`): Tier-Prioritized Vein Badges (T5->T1) + 28x3 Remaining Bars + Scars + Vents + Unlocked Orbitals

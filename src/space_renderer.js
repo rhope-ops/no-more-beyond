@@ -125,12 +125,41 @@ out vec4 outColor;
 void main() {
   float r = length(vUv);
   if (vKind < 0.5) {
-    // Primary or R83 Binary Companion Star + spectral corona
+    // Concept-Book Star + 3D Dark Obsidian-Graphite Spherical Dyson Shell (coverage in vColor.a)
     if (r > 1.0) discard;
-    float core = smoothstep(0.46, 0.22, r);
-    float corona = exp(-r * 3.4) * (0.85 + 0.15 * sin(uTime * 2.1 + atan(vUv.y, vUv.x) * 4.0));
-    vec3 col = mix(vColor.rgb, mix(vColor.rgb, vec3(1.0, 0.97, 0.92), 0.78), core);
-    float a = clamp(core + corona * 0.72, 0.0, 1.0) * vAlpha;
+    float core = smoothstep(0.52, 0.44, r);
+    float corona = exp(-r * 3.0) * (0.85 + 0.15 * sin(uTime * 2.1 + atan(vUv.y, vUv.x) * 4.0));
+    vec3 starCol = mix(vColor.rgb, mix(vColor.rgb, vec3(1.0, 0.97, 0.90), 0.78), smoothstep(0.46, 0.16, r));
+    float dysonCov = clamp(vColor.a, 0.0, 1.0);
+    if (r < 0.48 && dysonCov > 0.02) {
+      vec2 spUv = vUv / 0.48;
+      float sr2 = dot(spUv, spUv);
+      float sz = sqrt(max(0.0, 1.0 - sr2));
+      vec3 N = vec3(spUv, sz);
+      float lon = atan(N.x, N.z) + uTime * 0.22;
+      float lat = asin(clamp(N.y, -1.0, 1.0));
+      float latBand = abs(lat) / 1.5708;
+      float lonCell = fract((lon / 6.28318) * 12.0);
+      float latCell = fract(((lat + 1.5708) / 3.14159) * 6.0);
+      float tileHash = fract(sin(floor((lon / 6.28318) * 12.0) * 12.9898 + floor(((lat + 1.5708) / 3.14159) * 6.0) * 78.233) * 43758.5453);
+      float tileThresh = latBand * 0.62 + tileHash * 0.38;
+      if (tileThresh < dysonCov) {
+        float seam = 1.0 - smoothstep(0.04, 0.10, min(min(lonCell, 1.0 - lonCell), min(latCell, 1.0 - latCell)));
+        float lit = 0.28 + 0.72 * max(0.0, dot(N, normalize(vec3(-0.35, 0.45, 0.82))));
+        vec3 shellCol = vec3(0.055, 0.068, 0.084) * lit;
+        vec3 goldSeam = vec3(0.96, 0.76, 0.36) * (0.65 + 0.35 * dysonCov);
+        starCol = mix(shellCol, goldSeam, seam * 0.82);
+      }
+    }
+    // Equatorial Dyson closure ring when coverage > 25%
+    float eqRing = 0.0;
+    if (dysonCov > 0.25) {
+      vec2 rUv = vec2(vUv.x * 0.96 + vUv.y * 0.28, (-vUv.x * 0.28 + vUv.y * 0.96) * 3.4);
+      float rr = length(rUv);
+      eqRing = smoothstep(0.06, 0.015, abs(rr - 0.62)) * (r > 0.46 || vUv.y > 0.0 ? 1.0 : 0.0) * smoothstep(0.25, 0.85, dysonCov);
+    }
+    vec3 col = mix(starCol, vec3(0.95, 0.78, 0.42), eqRing * 0.85);
+    float a = clamp(core + corona * (0.72 - 0.30 * dysonCov) + eqRing * 0.9, 0.0, 1.0) * vAlpha;
     outColor = vec4(col, a);
     return;
   }
@@ -171,13 +200,42 @@ void main() {
     outColor = vec4(vColor.rgb, a);
     return;
   }
+  if (vKind > 3.5 && vKind < 4.5) {
+    // Concept-Book Banded & Ringed Gas Giant (1 instanced impostor call, analytic rings + shadow)
+    float bodyR = 0.52;
+    vec2 rUv = vec2(vUv.x * 0.94 + vUv.y * 0.34, (-vUv.x * 0.34 + vUv.y * 0.94) * 3.1);
+    float rr = length(rUv);
+    float inRing = smoothstep(0.62, 0.67, rr) * smoothstep(0.98, 0.93, rr);
+    float ringStripes = 0.70 + 0.30 * sin(rr * 58.0);
+    vec2 toStar = normalize(-vCenter + vec2(1e-4));
+    float shadowDot = dot(vUv, -toStar);
+    float ringShadow = (shadowDot > 0.0 && abs(vUv.x * toStar.y - vUv.y * toStar.x) < bodyR * 0.85) ? 0.25 : 1.0;
+    vec3 ringCol = mix(vec3(0.58, 0.66, 0.74), vec3(0.84, 0.78, 0.68), 0.45) * ringStripes * ringShadow;
+    bool inBody = r <= bodyR;
+    if (inBody && !(inRing > 0.01 && rUv.y > 0.0)) {
+      vec2 buv = vUv / bodyR;
+      float bz = sqrt(max(0.0, 1.0 - dot(buv, buv)));
+      vec3 N = vec3(buv, bz);
+      float band = sin(buv.y * 16.0 + sin(buv.x * 4.0 + uTime * 0.15) * 0.35) * 0.5 + 0.5;
+      float fine = sin(buv.y * 38.0) * 0.5 + 0.5;
+      vec3 gCol = mix(vColor.rgb * 0.55, vColor.rgb * 1.18, band * 0.72 + fine * 0.28);
+      // Great anticyclonic storm oval
+      vec2 stD = (buv - vec2(0.24, 0.22)) * vec2(0.65, 1.35);
+      float storm = smoothstep(0.18, 0.05, length(stD));
+      gCol = mix(gCol, vec3(0.88, 0.50, 0.32), storm * 0.72);
+      float ndl = max(0.08, dot(N, normalize(vec3(toStar * 0.85, 0.52))));
+      outColor = vec4(gCol * ndl, smoothstep(bodyR, bodyR - 0.03, r) * vAlpha);
+      return;
+    }
+    if (inRing > 0.01) {
+      outColor = vec4(ringCol, inRing * 0.68 * vAlpha);
+      return;
+    }
+    discard;
+  }
   if (r > 1.0) discard;
   float edge = smoothstep(1.0, 0.72, r);
   float shade = 0.68 + 0.32 * clamp(1.0 - r * 0.6, 0.0, 1.0);
-  if (vKind > 3.5 && vKind < 4.5) {
-    // R75: Gas Giant subtle horizontal atmospheric bands
-    shade *= (0.88 + 0.12 * sin(vUv.y * 14.0));
-  }
   vec3 col = vColor.rgb * shade;
   // R83: Optional Binary Twin secondary star rim highlight (<= 4 ALU)
   if (uSun2.w > 0.5) {
@@ -525,9 +583,10 @@ export class SpaceRenderer {
       sbCnt++;
     };
 
-    const starR = (sp.star ? sp.star.radius : GAME.space.starRadius) * 1.45;
+    const starR = (sp.star ? sp.star.radius : GAME.space.starRadius) * 1.55;
     const sCol = Array.isArray(sp.star?.color) ? sp.star.color : [0.95, 0.62, 0.22];
-    pushSB(sp.star?.x || 0, sp.star?.y || 0, starR, sCol[0], sCol[1], sCol[2], 1.0, 0.0);
+    const dysonCov = Math.max(0, Math.min(1, Math.max((sp.dyson?.dysonCoveragePct || sp.dyson?.coveragePct || 0) / 100, sp.ring?.arcFrac || 0)));
+    pushSB(sp.star?.x || 0, sp.star?.y || 0, starR, sCol[0], sCol[1], sCol[2], dysonCov, 0.0);
     let starCount = 1;
 
     const binaryActive = Boolean((sp.star2 && sp.star2.active) || sp.binarySun || engine.m25?.ngPlus?.binarySun);
@@ -539,7 +598,7 @@ export class SpaceRenderer {
       sun2W = 1.0;
       const s2R = (sp.star2?.radius ?? (GAME.space.starRadius * 0.72)) * 1.45;
       const s2Col = Array.isArray(sp.star2?.color) ? sp.star2.color : [0.52, 0.78, 1.0];
-      pushSB(sun2X, sun2Y, s2R, s2Col[0], s2Col[1], s2Col[2], 1.0, 0.0);
+      pushSB(sun2X, sun2Y, s2R, s2Col[0], s2Col[1], s2Col[2], 0.0, 0.0);
       starCount = 2;
     }
 
@@ -561,7 +620,7 @@ export class SpaceRenderer {
       } else if (b.kind === 'rival') {
         pushSB(sp.bodyX[i], sp.bodyY[i], rad, 0.88 * occDim, 0.38 * occDim, 0.30 * occDim, 1.0, 3.0);
       } else if (isGasGiant) {
-        pushSB(sp.bodyX[i], sp.bodyY[i], rad * 1.25, 0.82 * occDim, 0.66 * occDim, 0.44 * occDim, 0.96, 4.0);
+        pushSB(sp.bodyX[i], sp.bodyY[i], rad * 1.95, 0.82 * occDim, 0.66 * occDim, 0.44 * occDim, 0.96, 4.0);
       } else {
         pushSB(sp.bodyX[i], sp.bodyY[i], rad, 0.68 * occDim, 0.72 * occDim, 0.76 * occDim, 0.92, 2.0);
       }

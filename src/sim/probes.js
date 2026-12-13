@@ -1140,8 +1140,10 @@ export const probesMethods = {
 
     if (fac > 0) {
       const rvDir = fac <= this.rivals.length ? this._rivalDirs[fac - 1] : null;
-      const rivalRange = cat === CAT_SOLDIER ? 0.65 : (cat === CAT_EXPLORER ? 0.55 : 0.42);
+      const earlyIsolate = Boolean(this.m25 && this.m25.enabled && this.m4 && this.m4.enabled && this.windowNum <= 2);
+      const rivalRange = earlyIsolate ? 0.18 : (cat === CAT_SOLDIER ? 0.65 : (cat === CAT_EXPLORER ? 0.55 : 0.42));
       const rivalRange2 = rivalRange * rivalRange;
+      const pCore = earlyIsolate && this.bivouacs && this.bivouacs[0] ? this.bivouacs[0] : null;
       const aggrDir = rvDir && rvDir.id === 'aggression';
       const distWt = (rvDir && rvDir.id === 'collection') ? 4.4 : 3.8;
       let bestN = -1, bestScore = -1e9;
@@ -1164,6 +1166,7 @@ export const probesMethods = {
                 const nd = nodes[n];
                 if (nd.amount > 0.1) {
                   if (pass === 1 && capFar && ++checked >= 24) break;
+                  if (pCore && _simGeoDist2(nd.x, nd.y, pCore.x, pCore.y) < 0.0676) { n = next[n]; continue; }
                   const dyH = nd.y - homeY;
                   if (dyH * dyH <= rivalRange2 && _simGeoDist2(nd.x, nd.y, homeX, homeY) <= rivalRange2) {
                     const dSelf = Math.sqrt(_simGeoDist2(nd.x, nd.y, px0, py0));
