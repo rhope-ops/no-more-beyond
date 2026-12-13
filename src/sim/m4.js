@@ -40,6 +40,33 @@ import {
   spaceExtrasEnabled
 } from './m4_trials.js';
 
+import {
+  PHASE_ORDER,
+  PICKS_PER_WINDOW,
+  DRAFT_ORIENTATION_WEIGHT,
+  INTEL_GENOME_AXES,
+  cardCountersFor,
+  auditCardCatalogForFiller,
+  progressiveDisclosureStage,
+  isSignalSpoofUnlocked,
+  newIntelMatrix,
+  stepIntel,
+  killScouts,
+  intelState,
+  overlayLine,
+  tellsFor,
+  matchupTagFor,
+  spoofRead,
+  spoofUsesLeft,
+  activateSignalSpoof,
+  commitOrientation,
+  orientationBrief,
+  buildDraftPool,
+  buildThinkingOverlayLines,
+  evaluateDominoCollapse,
+  stepM4Scouting
+} from './m4_intel.js';
+
 export {
   seedSky,
   fluxAt,
@@ -73,7 +100,31 @@ export {
   M4_SEAM_SCALARS,
   dehydrateM4,
   rehydrateM4,
-  spaceExtrasEnabled
+  spaceExtrasEnabled,
+  PHASE_ORDER,
+  PICKS_PER_WINDOW,
+  DRAFT_ORIENTATION_WEIGHT,
+  INTEL_GENOME_AXES,
+  cardCountersFor,
+  auditCardCatalogForFiller,
+  progressiveDisclosureStage,
+  isSignalSpoofUnlocked,
+  newIntelMatrix,
+  stepIntel,
+  killScouts,
+  intelState,
+  overlayLine,
+  tellsFor,
+  matchupTagFor,
+  spoofRead,
+  spoofUsesLeft,
+  activateSignalSpoof,
+  commitOrientation,
+  orientationBrief,
+  buildDraftPool,
+  buildThinkingOverlayLines,
+  evaluateDominoCollapse,
+  stepM4Scouting
 };
 
 export const M4_VERSION = 1;
@@ -289,6 +340,16 @@ export function initM4State(seed = 20261209, config = {}) {
     _directorsSynced: false,
     _mergeSlotA: new Int32Array(_M4_MAX_FACTIONS * 4),
     _mergeSlotB: new Int32Array(_M4_MAX_FACTIONS * 4),
+    // Wave C4: Active Scouting, Orientation Lock, Signal Spoof & Domino Collapse (R96, R105)
+    intelTracker: null,
+    orientationLocked: new Int32Array(_M4_MAX_FACTIONS),
+    factionDirections: new Array(_M4_MAX_FACTIONS).fill('collection'),
+    spoofUsed: new Uint8Array(_M4_MAX_FACTIONS),
+    activeSpoofs: new Array(_M4_MAX_FACTIONS).fill(null),
+    rivalCollapseWindows: new Int32Array(_M4_MAX_FACTIONS),
+    _scoutWatchCounts: new Int32Array(_M4_MAX_FACTIONS * _M4_MAX_FACTIONS),
+    _prevScoutWatchCounts: new Int32Array(_M4_MAX_FACTIONS * _M4_MAX_FACTIONS),
+    lastWindowFrostLosses: 0,
     lastGazePing: { action: null, elapsedMs: 0, x: 0, y: 0 },
     hudDriftSources: [],
     hudFidelitySources: []
@@ -423,6 +484,14 @@ export function syncM4AfterReset(eng, { preserveGenomes = false } = {}) {
   if (!m.sky) seedSky(eng.seed, eng);
   updateM4SolarGrid(eng, 0);
   attachM4SolarProbes(eng);
+  // Wave C4: Initialize continuous weighted intel tracker synced with intelMatrix
+  m.intelTracker = newIntelMatrix(eng);
+  m.orientationLocked.fill(0);
+  m.spoofUsed.fill(0);
+  m.activeSpoofs.fill(null);
+  m.rivalCollapseWindows.fill(0);
+  m._scoutWatchCounts.fill(0);
+  m._prevScoutWatchCounts.fill(0);
   // Attach browser probe for A87-02 (overridden with full UI dispatch hook in src/main.js)
   m.gazePingProbe = () => ({
     tap: classifyGazePing(80, GAME.m4Config?.gazeHoldMs ?? 350),
@@ -512,6 +581,7 @@ export function stepM4Tick(eng, _dt) {
   // and collect first pair of merge candidates per (condensed faction, tier < MK-V).
   for (let f = 0; f < _M4_MAX_FACTIONS; f++) m.tierHistograms[f].fill(0);
   m.regionDirectors.fill(0);
+  if (m._scoutWatchCounts) m._scoutWatchCounts.fill(0);
   const slotA = m._mergeSlotA;
   const slotB = m._mergeSlotB;
   slotA.fill(-1);
@@ -526,6 +596,9 @@ export function stepM4Tick(eng, _dt) {
   const py = eng.py;
   const cargo = eng.cargo;
   const cargoType = eng.cargoType;
+  const rivals = Array.isArray(eng.rivals) ? eng.rivals : [];
+  const core0 = eng.bivouacs && eng.bivouacs[0];
+  const scoutR2 = 0.24 * 0.24;
   let probeMassSum = 0;
 
   for (let i = 0; i < hw; i++) {
@@ -539,6 +612,21 @@ export function stepM4Tick(eng, _dt) {
         const key = (fac << 2) + tIdx;
         if (slotA[key] < 0) slotA[key] = i;
         else if (slotB[key] < 0) slotB[key] = i;
+      }
+      if (cat[i] === 1 && m._scoutWatchCounts) { // CAT_EXPLORER active scouting (R105)
+        const ex = px[i], ey = py[i];
+        if (fac > 0 && core0) {
+          const dx = ex - core0.x, dy = ey - core0.y;
+          if (dx * dx + dy * dy <= scoutR2) m._scoutWatchCounts[fac * _M4_MAX_FACTIONS + 0]++;
+        }
+        for (let r = 0; r < rivals.length; r++) {
+          const rv = rivals[r];
+          if (!rv || !rv.alive) continue;
+          const tFac = rv.id || (r + 1);
+          if (tFac === fac || tFac >= _M4_MAX_FACTIONS) continue;
+          const dx = ex - rv.x, dy = ey - rv.y;
+          if (dx * dx + dy * dy <= scoutR2) m._scoutWatchCounts[fac * _M4_MAX_FACTIONS + tFac]++;
+        }
       }
     }
     if (cat[i] === 5) { // CAT_DIRECTOR
@@ -597,6 +685,9 @@ export function stepM4Tick(eng, _dt) {
   // Wave C2: Update 64x48 Flux grid, Umbra Disc, Heliostat afterglows, and staggered Rolling Recession
   updateM4SolarGrid(eng, _dt || 0.1);
   settleStep(eng, _dt || 0.1);
+
+  // Wave C4: Continuous weighted scouting & counter-intel decay (< 0.01 ms/step)
+  stepM4Scouting(eng, _dt || 0.1);
 
   // Update HUD 3-source attribution cache (R103)
   m.hudDriftSources = computeDriftAttribution(eng);

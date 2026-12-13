@@ -1,7 +1,11 @@
 // Monolith (C) zero-chrome gameplay controller for No More Beyond (Milestone 1).
 import { TOKENS, VOICE } from './tokens.js';
 import { GAME } from './catalog.js';
-import { NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed, classifyGazePing } from './sim.js';
+import {
+  NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed,
+  classifyGazePing, orientationBrief, matchupTagFor, cardCountersFor,
+  newIntelMatrix, killScouts, intelState, overlayLine
+} from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
@@ -2318,6 +2322,52 @@ export function bootNMB() {
       const hold = dispatchM4GazePing(c.x, c.y, 600);
       return { tap, hold };
     };
+    eng.m4.overlayProbe = () => {
+      const tSec = performance.now() / 1000;
+      renderer.draw(eng, tSec);
+      const drawsBefore = renderer.lastDrawCalls || 0;
+      const lines = m25Hud ? m25Hud.renderM4ThinkingOverlay(eng) : 0;
+      renderer.draw(eng, tSec);
+      const drawsAfter = renderer.lastDrawCalls || 0;
+      const overlayEl = document.getElementById('m4ThinkingOverlay');
+      const domLines = overlayEl ? overlayEl.querySelectorAll('.m4-think-line').length : lines;
+      const wasTheater = document.body.classList.contains('theater-mode');
+      const openModals = BLOCKING_MODALS.filter((mEl) => !mEl.hidden);
+      for (const mEl of openModals) mEl.hidden = true;
+      m25Hud?.toggleTheater(true);
+      const hiddenInTheater = overlayEl ? (window.getComputedStyle(overlayEl).display === 'none') : true;
+      m25Hud?.toggleTheater(wasTheater);
+      for (const mEl of openModals) mEl.hidden = false;
+      return {
+        extraDraws: Math.max(0, drawsAfter - drawsBefore),
+        lines: domLines,
+        hiddenInTheater
+      };
+    };
+    eng.m4.matchupProbe = () => {
+      const sampleCards = (GAME.accumulationPool || []).slice(0, 5);
+      let tagsAt49 = 0;
+      let tagsAt50 = 0;
+      for (let i = 0; i < sampleCards.length; i++) {
+        const counters = cardCountersFor(sampleCards[i]);
+        const t49 = matchupTagFor({ intelPct: 49, scale: 'swarm', rival: 'ECITON-02', cardCounters: counters });
+        const t50 = matchupTagFor({ intelPct: 50, scale: 'swarm', rival: 'ECITON-02', cardCounters: counters });
+        if (t49.visible && t49.text !== 'INTEL INSUFFICIENT') tagsAt49++;
+        if (t50.visible && t50.text !== 'INTEL INSUFFICIENT') tagsAt50++;
+      }
+      const m = newIntelMatrix(eng);
+      m.set(0, 1, 80);
+      killScouts(m, 0, 1, { clusters: 4 });
+      const pctAfter = m.get(0, 1);
+      const stUncomp = intelState(pctAfter, { recentlyLostScouts: false });
+      const stComp = intelState(pctAfter, { recentlyLostScouts: true });
+      const lineAfter = overlayLine({ rival: 'ECITON-02', intelPct: pctAfter, contacted: true, recentlyLostScouts: false });
+      return {
+        tagsAt49,
+        tagsAt50,
+        overlayStaleAfterKill: stUncomp === 'STALE' && stComp === 'SPOOFED' && Boolean(lineAfter && lineAfter.includes('STALE'))
+      };
+    };
   }
   attachM4Probes(engine);
   canvas.addEventListener('contextmenu', (e) => {
@@ -2790,13 +2840,43 @@ export function bootNMB() {
       sp.classList.toggle('step-done', sIdx !== introStageIdx && sPicks >= Math.min(2, sList.length));
     });
 
+    // Phase C Wave C4 (R96 / R105): Orientation Intel Brief banner & top rival for matchup tags
+    let m4TopRival = null;
+    let briefEl = document.getElementById('m4OrientationBrief');
+    if (engine.m4 && engine.m4.enabled) {
+      const brief = orientationBrief(engine);
+      m4TopRival = brief.rivals && brief.rivals.length > 0 ? brief.rivals[0] : null;
+      if (!briefEl && elIntroCardDeck && elIntroCardDeck.parentNode) {
+        briefEl = document.createElement('div');
+        briefEl.id = 'm4OrientationBrief';
+        briefEl.className = 'm4-orient-brief';
+        elIntroCardDeck.parentNode.insertBefore(briefEl, elIntroCardDeck);
+      }
+      if (briefEl) {
+        briefEl.hidden = false;
+        const dirUp = (engine.windowDirective || 'collection').toUpperCase();
+        const scaleUp = (engine.m4.swarmScale || 'swarm').toUpperCase();
+        const rivalLines = brief.rivals.length === 0
+          ? `<div class="m4-think-line tier-STALE">${engine.windowNum <= 1 ? 'W1 — NO RIVAL INTEL (E105) · COMMIT ORIENTATION FROM SEEDED SKY' : 'NO CONTACTED RIVALS · DEPLOY EXPLORERS FOR INTEL'}</div>`
+          : brief.rivals.slice(0, 2).map((rv) => {
+              const tellsTxt = rv.tells && rv.tells.length > 0
+                ? ` · TELLS: ${rv.tells.map((x) => x.label).join(', ')}`
+                : ' · TELLS: INTEL INSUFFICIENT (<50%)';
+              return `<div class="m4-think-line tier-${UI_escapeHtml(rv.state)}">${UI_escapeHtml(rv.name)} [INTEL ${rv.intelPct}% · ${UI_escapeHtml(rv.state)}] · ${UI_escapeHtml(String(rv.direction).toUpperCase())} / ${UI_escapeHtml(String(rv.scale).toUpperCase())}${UI_escapeHtml(tellsTxt)}</div>`;
+            }).join('');
+        briefEl.innerHTML = `<div class="m4-orient-brief-head">ORIENTATION INTEL BRIEF · WINDOW ${toRoman(engine.windowNum)} · ${UI_escapeHtml(dirUp)} / ${UI_escapeHtml(scaleUp)}</div>${rivalLines}`;
+      }
+    } else if (briefEl) {
+      briefEl.hidden = true;
+    }
+
     elIntroCardDeck.innerHTML = '';
     list.forEach((card, idx) => {
       const on = picks.includes(idx);
       const slot = document.createElement('div');
       slot.className = 'card-slot';
 
-      const rarity = UI_normalizeRarity(card, null);
+      const rarity = UI_normalizeRarity(card.rarityLabel ? { ...card, rarity: card.rarityLabel } : card, null);
       const raritySlug = UI_RARITY_META[rarity] || 'core';
       const tag = card.bpType || card.tag || UI_POOL_LABELS[st.key] || st.key;
       const emblemSvg = UI_cardEmblemSvg(card, st.key, 20);
@@ -2869,6 +2949,15 @@ export function bootNMB() {
         }
       }
       const metaHtml = metaItems ? `<div class="card-meta-row">${metaItems}</div>` : '';
+      let matchupHtml = '';
+      if (engine.m4 && engine.m4.enabled) {
+        const counters = card.cardCounters || cardCountersFor(card);
+        const mTag = m4TopRival
+          ? matchupTagFor({ intelPct: m4TopRival.intelPct, scale: m4TopRival.scale, direction: m4TopRival.direction, rival: m4TopRival.name, cardCounters: counters })
+          : matchupTagFor({ intelPct: 0 });
+        const mCls = !mTag.visible ? 'matchup-insufficient' : (mTag.effective ? 'matchup-effective' : 'matchup-ineffective');
+        matchupHtml = `<span class="card-matchup-tag ${mCls}">${UI_escapeHtml(mTag.text)}</span>`;
+      }
       const tradeCls = card.kind === 'blueprint_gamble' ? 'card-cost cost-gamble' : 'card-cost';
       const tradeHtml = liveTradeoff ? `<span class="${tradeCls}">${UI_escapeHtml(liveTradeoff)}</span>` : '';
 
@@ -2885,6 +2974,7 @@ export function bootNMB() {
           <span class="card-title">${UI_escapeHtml(card.title)}</span>
           ${metaHtml}
           <span class="card-effect">${UI_escapeHtml(card.desc)}</span>
+          ${matchupHtml}
         </div>
         ${tradeHtml}
       `;
@@ -3516,7 +3606,7 @@ export function bootNMB() {
       const remSec = engine.phase === 'accumulation' ? Math.max(0, winDur - engine.phaseTime) : 0;
       const inRecession = engine.phase === 'accumulation' && remSec <= GAME.pacing.twilightDuration;
 
-      const phaseNames = { intro: 'Arrival', contemplation: 'Contemplation', accumulation: inRecession ? 'Recession' : 'Accumulation', introspection: 'Introspection', victory: 'Orbital', core_reset: 'Dormant' };
+      const phaseNames = { intro: 'Arrival', orientation: 'Orientation', contemplation: 'Contemplation', accumulation: inRecession ? 'Recession' : 'Accumulation', introspection: 'Introspection', victory: 'Orbital', core_reset: 'Dormant' };
       elPhase.textContent = `Window ${toRoman(engine.windowNum)} · ${phaseNames[engine.phase] || engine.phase}`;
       elClock.textContent = engine.phase === 'accumulation' ? fmtClock(remSec) : fmtClock(engine.phaseTime);
       elClock.classList.toggle('recession', inRecession);

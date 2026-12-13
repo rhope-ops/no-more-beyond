@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt } from './m4.js';
+import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -619,7 +619,15 @@ export const economyMethods = {
       }
     }
 
-    this.introspectionPools = {
+    const m4Pools = (this.m4 && this.m4.enabled)
+      ? {
+          accumulation: buildDraftPool(this, 'accumulation', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered,
+          hivemind: buildDraftPool(this, 'hivemind', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered,
+          blueprint: buildDraftPool(this, 'blueprint', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered
+        }
+      : null;
+
+    this.introspectionPools = m4Pools || {
       accumulation: accOffers,
       hivemind: hivOffers,
       blueprint: bpOffers
@@ -1042,6 +1050,11 @@ export const economyMethods = {
         this._advanceNextWindow();
         return;
       }
+      if (this.m4 && this.m4.enabled) {
+        this.phase = 'accumulation';
+        this.phaseTime = 0;
+        return;
+      }
       this.directiveLocked = false;
       this.directivePrompt = true;
       this.phase = 'contemplation';
@@ -1049,6 +1062,11 @@ export const economyMethods = {
       if (this.autoCycle) {
         this.chooseDirective(this.windowDirective);
       }
+      return;
+    }
+    if (this.m4 && this.m4.enabled) {
+      this.phase = 'accumulation';
+      this.phaseTime = 0;
       return;
     }
     this._advanceNextWindow();
@@ -1160,6 +1178,19 @@ export const economyMethods = {
     if (this.playerProbeCount === 0 && this.coreHp > 0 && this.bivouacs[0]) {
       this.spawnProbe(this.bivouacs[0].x + 0.004, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
       this.logEvent('CORE RESERVES DEPLOYED · SEED PROBE AWAKENED', this.bivouacs[0].x, this.bivouacs[0].y);
+    }
+
+    if (this.m4 && this.m4.enabled) {
+      this.m4.spoofUsed.fill(0);
+      this.m4.activeSpoofs.fill(null);
+      this.m4.orientationLocked.fill(0);
+      evaluateDominoCollapse(this);
+      const activeHives = 1 + (Array.isArray(this.rivals) ? this.rivals.filter((r) => r && r.alive !== false).length : 0);
+      this.m4.quotas = computeQuotas({ maxProbes: this.m4.maxProbesHeader, activeHives });
+      this.m4.quotaRecomputedPhases.push('orientation');
+      this.phase = 'orientation';
+      this.phaseTime = 0;
+      return true;
     }
 
     this.phase = 'contemplation';

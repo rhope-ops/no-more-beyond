@@ -762,7 +762,7 @@ export const stateMethods = {
     this.quorumBeacon = null; // { x, y, targetNode, timer, aligned }
     this.antMill = null;      // { x, y, r, ttl }
 
-    this.phase = includeIntro ? 'intro' : 'contemplation';
+    this.phase = (this.m4 && this.m4.enabled) ? 'orientation' : (includeIntro ? 'intro' : 'contemplation');
     this.phaseTime = 0;
     this.totalTime = 0;
     this.windowNum = 1;
