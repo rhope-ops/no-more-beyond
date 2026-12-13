@@ -3459,6 +3459,10 @@ export const probesMethods = {
           action[i] = ACT_SIPHON;
           const vt = vents[targetVent[i]];
           if (cat === CAT_ARCHITECT || this.mods.autoVentRelay) vt.activeRelay = true;
+          if (m4On && cargo[i] > 0 && cargoType[i] !== CARGO_ENERGY) {
+            addDeposit(this.m4.depositPool, { x: pxI, y: pyI, mass: cargo[i], xp: 0, flags: FLAG_WRECK, owner: fac });
+            cargo[i] = 0;
+          }
           const pulled = vt.output * this.mods.ventMult * tMult * statYield[i] * bpEff * stepDt;
           cargo[i] += pulled;
           cargoType[i] = CARGO_ENERGY;

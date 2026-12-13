@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt } from './m4.js';
+import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -619,7 +619,15 @@ export const economyMethods = {
       }
     }
 
-    this.introspectionPools = {
+    const m4Pools = (this.m4 && this.m4.enabled)
+      ? {
+          accumulation: buildDraftPool(this, 'accumulation', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered,
+          hivemind: buildDraftPool(this, 'hivemind', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered,
+          blueprint: buildDraftPool(this, 'blueprint', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered
+        }
+      : null;
+
+    this.introspectionPools = m4Pools || {
       accumulation: accOffers,
       hivemind: hivOffers,
       blueprint: bpOffers
@@ -630,26 +638,29 @@ export const economyMethods = {
       blueprint: []
     };
     // R28: If eligible < 6, disable reroll (-1); else guarantee 1 reroll slot per pool
-    const bpVolatileCount = bpOffers.filter(c => c.kind === 'blueprint_gamble').length;
-    const bpRerollIdx = (availBp.length + bpVolatileCount < 6 || bpOffers.length === 0)
+    const activeAcc = this.introspectionPools.accumulation;
+    const activeHiv = this.introspectionPools.hivemind;
+    const activeBp = this.introspectionPools.blueprint;
+    const bpVolatileCount = activeBp.filter(c => c.kind === 'blueprint_gamble').length;
+    const bpRerollIdx = (availBp.length + bpVolatileCount < 6 || activeBp.length === 0)
       ? -1
-      : (bpOffers.length > bpVolatileCount
-        ? bpVolatileCount + Math.floor(this.rng.draft() * (bpOffers.length - bpVolatileCount))
-        : Math.floor(this.rng.draft() * bpOffers.length));
+      : (activeBp.length > bpVolatileCount
+        ? bpVolatileCount + Math.floor(this.rng.draft() * (activeBp.length - bpVolatileCount))
+        : Math.floor(this.rng.draft() * activeBp.length));
     this.introspectionRerolls = {
-      accumulation: (availAcc.length >= 6 && accOffers.length > 0) ? Math.floor(this.rng.draft() * accOffers.length) : -1,
-      hivemind: (availHiv.length >= 6 && hivOffers.length > 0) ? Math.floor(this.rng.draft() * hivOffers.length) : -1,
+      accumulation: (availAcc.length >= 6 && activeAcc.length > 0) ? Math.floor(this.rng.draft() * activeAcc.length) : -1,
+      hivemind: (availHiv.length >= 6 && activeHiv.length > 0) ? Math.floor(this.rng.draft() * activeHiv.length) : -1,
       blueprint: bpRerollIdx
     };
 
     // Compatibility alias for existing single-pick headless tests
-    this.introspectionOffers = [bpOffers[0], hivOffers[0], accOffers[0]];
+    this.introspectionOffers = [activeBp[0], activeHiv[0], activeAcc[0]];
 
     if (this.autoCycle) {
       this.introspectionPicks = {
-        accumulation: accOffers.length >= 2 ? [0, 1] : (accOffers.length === 1 ? [0] : []),
-        hivemind: hivOffers.length >= 2 ? [0, 1] : (hivOffers.length === 1 ? [0] : []),
-        blueprint: bpOffers.length >= 2 ? [0, 1] : (bpOffers.length === 1 ? [0] : [])
+        accumulation: activeAcc.length >= 2 ? [0, 1] : (activeAcc.length === 1 ? [0] : []),
+        hivemind: activeHiv.length >= 2 ? [0, 1] : (activeHiv.length === 1 ? [0] : []),
+        blueprint: activeBp.length >= 2 ? [0, 1] : (activeBp.length === 1 ? [0] : [])
       };
       this.confirmIntrospectionPools();
     }
@@ -947,7 +958,7 @@ export const economyMethods = {
           id: card.id,
           title: card.title,
           era: card.era || 'early',
-          rarity: card.rarity || 'Core',
+          rarity: card.rarityLabel || (typeof card.rarity === 'string' ? card.rarity : 'Core'),
           tag: card.tag || 'Schema',
           rank: nextRank
         });
@@ -1016,7 +1027,7 @@ export const economyMethods = {
       title: card.title,
       pool: card.pool || 'core',
       tag: card.bpType || card.tag || 'Core',
-      rarity: card.rarity || 'Core',
+      rarity: card.rarityLabel || (typeof card.rarity === 'string' ? card.rarity : 'Core'),
       rank: nextRank
     });
 
@@ -1042,6 +1053,11 @@ export const economyMethods = {
         this._advanceNextWindow();
         return;
       }
+      if (this.m4 && this.m4.enabled) {
+        this.phase = 'accumulation';
+        this.phaseTime = 0;
+        return;
+      }
       this.directiveLocked = false;
       this.directivePrompt = true;
       this.phase = 'contemplation';
@@ -1049,6 +1065,11 @@ export const economyMethods = {
       if (this.autoCycle) {
         this.chooseDirective(this.windowDirective);
       }
+      return;
+    }
+    if (this.m4 && this.m4.enabled) {
+      this.phase = 'accumulation';
+      this.phaseTime = 0;
       return;
     }
     this._advanceNextWindow();
@@ -1160,6 +1181,19 @@ export const economyMethods = {
     if (this.playerProbeCount === 0 && this.coreHp > 0 && this.bivouacs[0]) {
       this.spawnProbe(this.bivouacs[0].x + 0.004, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
       this.logEvent('CORE RESERVES DEPLOYED · SEED PROBE AWAKENED', this.bivouacs[0].x, this.bivouacs[0].y);
+    }
+
+    if (this.m4 && this.m4.enabled) {
+      this.m4.spoofUsed.fill(0);
+      this.m4.activeSpoofs.fill(null);
+      this.m4.orientationLocked.fill(0);
+      evaluateDominoCollapse(this);
+      const activeHives = 1 + (Array.isArray(this.rivals) ? this.rivals.filter((r) => r && r.alive !== false).length : 0);
+      this.m4.quotas = computeQuotas({ maxProbes: this.m4.maxProbesHeader, activeHives });
+      this.m4.quotaRecomputedPhases.push('orientation');
+      this.phase = 'orientation';
+      this.phaseTime = 0;
+      return true;
     }
 
     this.phase = 'contemplation';

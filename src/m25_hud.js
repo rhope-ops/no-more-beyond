@@ -18,6 +18,7 @@ import * as HT from './ux/hw_tier_pref.js';
 import * as AC from './ux/acoustics.js';
 import * as SJ from './ux/surface_juice.js';
 import { buildIntroTelemetryLines } from './ux/intro_telemetry.js';
+import { buildThinkingOverlayLines } from './sim/m4.js';
 
 const LAT_K = (Math.PI * 0.44) / 0.85; // renderer world-y -> latitude scale
 
@@ -106,7 +107,8 @@ export function createM25Hud(opts) {
       + '<button type="button" class="m25-chip" data-replay-act="pause">PAUSE</button>'
       + '<button type="button" class="m25-chip" data-replay-act="exit">EXIT REPLAY</button>'
       + '<span class="m25-replay-time num" id="m25ReplayTime">0 S</span>';
-    for (const n of [d.ticker, d.alertDot, d.pip, d.codexBtn, d.codex, d.toast, d.replayBar]) document.body.appendChild(n);
+    d.thinkingOverlay = el('div', { id: 'm4ThinkingOverlay', class: 'm4-thinking-overlay', role: 'status', 'aria-label': 'HIVEMIND THINKING OVERLAY', hidden: true });
+    for (const n of [d.ticker, d.alertDot, d.pip, d.codexBtn, d.codex, d.toast, d.replayBar, d.thinkingOverlay]) document.body.appendChild(n);
 
     d.codexBtn.addEventListener('click', () => toggleCodex());
     d.pip.addEventListener('click', (e) => {
@@ -352,8 +354,12 @@ export function createM25Hud(opts) {
     return v;
   }
 
-  function toggleTheater() {
-    HS.toggleTheater(st.theater);
+  function toggleTheater(force) {
+    if (typeof force === 'boolean') {
+      if (st.theater.on !== force) HS.toggleTheater(st.theater);
+    } else {
+      HS.toggleTheater(st.theater);
+    }
     syncTheater();
   }
 
@@ -551,9 +557,34 @@ export function createM25Hud(opts) {
         d.alertDot.hidden = true;
         d.codex.hidden = true;
         d.toast.hidden = true;
+        if (d.thinkingOverlay) d.thinkingOverlay.hidden = true;
       }
       if (d.settings) d.settings.hidden = !on;
     }
+  }
+
+  function renderM4ThinkingOverlay(engine = getEngine()) {
+    if (!st.built) build();
+    const box = st.dom.thinkingOverlay;
+    if (!box) return 0;
+    const m = engine && engine.m4 && engine.m4.enabled ? engine.m4 : null;
+    if (!m) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return 0;
+    }
+    const lines = buildThinkingOverlayLines(engine).slice(0, 3);
+    box.hidden = lines.length === 0;
+    const key = lines.map((l) => `${l.tier}:${l.text}`).join('|');
+    if (key !== st.m4ThinkKey) {
+      st.m4ThinkKey = key;
+      box.innerHTML = '';
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        box.appendChild(el('div', { class: `m4-think-line tier-${l.tier}`, text: l.text }));
+      }
+    }
+    return lines.length;
   }
 
   // Sim-speed multiplier for E55 First-Avatar Birth Focus (1 when inactive).
@@ -570,6 +601,7 @@ export function createM25Hud(opts) {
       birthScale = 1;
       if (renderer.m25ux) renderer.m25ux.audioVoices = 0;
       audio.updateSpatialAcoustics?.(null);
+      if (engine && engine.m4 && engine.m4.enabled) renderM4ThinkingOverlay(engine);
       return;
     }
     if (engine !== st.boundEngine) onEngineBound(engine);
@@ -615,6 +647,7 @@ export function createM25Hud(opts) {
       st.slowAccum = 0;
       st.threatTicker = HS.selectTickerChips(HS.snapshotThreats(engine));
       renderTicker(view.tickerHidden ? [] : st.threatTicker);
+      renderM4ThinkingOverlay(engine);
       const r = CX.updateCodexTracker(st.codex, CX.detectCodexEncounters(engine), modalOpen);
       if (r.toast) showToast(r.toast, now); // E86: null while a modal is open
       if (r.newIds.length && st.codexOpen) toggleCodex(true);
@@ -684,6 +717,7 @@ export function createM25Hud(opts) {
   return {
     frame, onKey, onEscape, simScale, replayActive, replayFrame, startReplay, exitReplay, recordInput,
     newWorldConfig, markFreshWorld, onIntrospectionOpen, onEndOpen, toggleTheater, getM4Attribution,
+    renderM4ThinkingOverlay,
     isActive: () => st.active,
     state: st
   };

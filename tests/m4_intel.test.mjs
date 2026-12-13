@@ -34,8 +34,8 @@ test('A93-02', 'killing scouts drops intelPct -20% per lost cluster (clamped >= 
   assert.ok(Math.abs(m.get(0, 1) - 62) < 1e-6, '-8%/s while unmonitored');
   M4.killScouts(m, 0, 1, { clusters: 9 });
   assert.equal(m.get(0, 1), 0, 'clamped >= 0');
-  assert.equal(M4.intelState(m.get(0, 1), { recentlyLostScouts: true }), 'STALE');
-  // TODO(open question Q8): "-20%" and "-8%/s" are read as percentage points of the 0-100 scale, not relative. Maintainer to confirm.
+  assert.equal(M4.intelState(m.get(0, 1), { recentlyLostScouts: true }), 'SPOOFED', 'Q9: compromised uses SPOOFED');
+  assert.equal(M4.intelState(m.get(0, 1), { recentlyLostScouts: false }), 'STALE', 'low uncompromised intel is STALE');
 });
 
 test('A93-03', 'overlay tier by intelPct: >=70 LIVE, 35-69 PARTIAL, <35 STALE; uncontacted rivals hidden (E105)', 'C4', ['overlayLine'], (M4) => {
@@ -43,7 +43,6 @@ test('A93-03', 'overlay tier by intelPct: >=70 LIVE, 35-69 PARTIAL, <35 STALE; u
   assert.match(M4.overlayLine({ rival: 'MELIPONA-04', intelPct: 52, contacted: true }), /PARTIAL/);
   assert.match(M4.overlayLine({ rival: 'POLYERGUS-01', intelPct: 18, contacted: true }), /STALE/);
   assert.equal(M4.overlayLine({ rival: 'X', intelPct: 99, contacted: false }), null, 'hidden until first contact');
-  // TODO(open question Q9): the spec gives LIVE >=70, PARTIAL 35-69, STALE <35 for the overlay, but STALE also means "compromised"; boundary at 70 exact assumed LIVE.
 });
 
 test('A93-04', 'matchup tags appear iff intelPct >= 50 on a top rival; below shows INTEL INSUFFICIENT', 'C4', ['matchupTagFor'], (M4) => {
@@ -61,7 +60,79 @@ test('A93-05', 'equal parity: rivals use the same intel and spoof rules; Signal 
   assert.equal(M4.spoofRead(spoof, { intelPct: 10, contact: true }).direction, 'aggression', 'pierced by combat contact');
   assert.equal(M4.spoofUsesLeft(eng, 0), 1);
   assert.equal(M4.spoofUsesLeft(eng, 1), 1, 'rival hive has the same allowance');
-  // TODO(open question Q10): "Signal Spoof is broadcast by a Director or Phage Relay"; the unlock window (W4+) vs Window 2+ is assumed W4+.
+});
+
+test('A94-03', 'R105 Late-Game Domino Collapse: >=65% dominance + crippled rival for 1 window triggers R34 vassalage', 'C4', ['evaluateDominoCollapse'], (M4) => {
+  const eng = new NMBEngine(9401, { m4: true });
+  eng.playerProbeCount = 500;
+  assert.ok(eng.rivals.length >= 1, 'engine has rivals');
+  eng.rivals[0].alive = true;
+  eng.rivals[0].probes = 10;
+  eng.rivals[0].relays = [];
+  eng.rivals[0].disposition = 'hostile';
+  const low = M4.evaluateDominoCollapse(eng, { dominancePct: 60 });
+  assert.equal(low.triggered, false, 'below 65% dominance does not trigger Domino Collapse');
+  assert.equal(eng.rivals[0].disposition, 'hostile');
+  const high = M4.evaluateDominoCollapse(eng, { dominancePct: 68 });
+  assert.equal(high.triggered, true, '>= 65% dominance triggers Domino Collapse');
+  assert.equal(eng.rivals[0].disposition, 'vassal', 'crippled rival enters R34 vassalage');
+});
+
+test('A95-02', 'R105 Progressive Disclosure Ladder (W1-W4+) & R96 card rewrite pass (0 bare +X% filler cards)', 'C4', ['progressiveDisclosureStage', 'auditCardCatalogForFiller'], (M4) => {
+  const w1 = M4.progressiveDisclosureStage(1);
+  const w2 = M4.progressiveDisclosureStage(2);
+  const w3 = M4.progressiveDisclosureStage(3);
+  const w4 = M4.progressiveDisclosureStage(4);
+  assert.equal(w1.thinkingOverlay, false, 'W1: overlay hidden');
+  assert.equal(w2.thinkingOverlay, true, 'W2: Thinking Overlay unlocks');
+  assert.equal(w2.modularRelays, false, 'W2: Modular Relays still gated');
+  assert.equal(w3.modularRelays, true, 'W3: Modular Relays unlock');
+  assert.equal(w3.sitedTrials, true, 'W3: Sited Trials unlock');
+  assert.equal(w3.signalSpoof, false, 'W3: Signal Spoof locked until W4+ (Q10)');
+  assert.equal(w4.umbraEclipses, true, 'W4+: Umbra Eclipses unlock');
+  assert.equal(w4.thermalSignatures, true, 'W4+: Thermal Signatures unlock');
+  assert.equal(w4.signalSpoof, true, 'W4+: Signal Spoof unlocks');
+  const audit = M4.auditCardCatalogForFiller();
+  assert.ok(audit.checked >= 96, `checked ${audit.checked} catalog cards`);
+  assert.equal(audit.fillerCount, 0, `0 bare +X% filler cards (offenders: ${JSON.stringify(audit.offenders)})`);
+});
+
+test('A93-08', 'M4 introspection confirm persists string rarity labels (non-numeric) into appliedCards and m2.passiveSchemas', 'C4', ['buildDraftPool'], () => {
+  const eng = new NMBEngine(99, { m4: true });
+  eng._enterIntrospection();
+  assert.equal(eng.phase, 'introspection', 'entered M4 introspection');
+  for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+    const list = eng.introspectionPools[poolName] || [];
+    assert.equal(list.length, 5, `${poolName} pool offers 5 cards`);
+    // Ensure at least one schema card in blueprint pool is picked if offered
+    const schemaIdx = poolName === 'blueprint' ? list.findIndex((c) => c.bpKind === 'schema') : -1;
+    if (schemaIdx >= 0) {
+      eng.pickPoolCard(poolName, schemaIdx);
+      const secondIdx = schemaIdx === 0 ? 1 : 0;
+      eng.pickPoolCard(poolName, secondIdx);
+    } else {
+      eng.pickPoolCard(poolName, 0);
+      eng.pickPoolCard(poolName, 1);
+    }
+  }
+  assert.equal(eng.confirmIntrospectionPools(), true, 'confirmIntrospectionPools succeeds');
+  assert.ok(eng.appliedCards.length > 0, 'appliedCards populated');
+  for (const c of eng.appliedCards) {
+    assert.equal(typeof c.rarity, 'string', `appliedCard ${c.id} rarity must be string`);
+    assert.ok(!/^\d+$/.test(c.rarity), `appliedCard ${c.id} rarity "${c.rarity}" must not be numeric`);
+  }
+  // Explicitly verify passiveSchemas too (force a schema card if random draft had none)
+  if (eng.m2.passiveSchemas.length === 0) {
+    const schemaCard = eng.introspectionPools.blueprint.find((c) => c.bpKind === 'schema') || {
+      id: 'bp_test_schema', pool: 'blueprint', bpKind: 'schema', title: 'Test Schema', era: 'early', rarity: 2, rarityLabel: 'Specialized', tag: 'Schema'
+    };
+    eng._applyCard(schemaCard);
+  }
+  assert.ok(eng.m2.passiveSchemas.length > 0, 'passiveSchemas populated');
+  for (const s of eng.m2.passiveSchemas) {
+    assert.equal(typeof s.rarity, 'string', `passiveSchema ${s.id} rarity must be string`);
+    assert.ok(!/^\d+$/.test(s.rarity), `passiveSchema ${s.id} rarity "${s.rarity}" must not be numeric`);
+  }
 });
 
 run();

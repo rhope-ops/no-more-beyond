@@ -28,7 +28,7 @@ import { m25PlayerMethods } from './m25_player.js';
 import { m25WorldMethods } from './m25_world.js';
 import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration, resolveRegionalEcotype, m25StepRogueSchism } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
-import { stepM4Tick, coldCognitionAt, getFluxAtWorld, routeXp } from './m4.js';
+import { stepM4Tick, coldCognitionAt, getFluxAtWorld, routeXp, commitOrientation } from './m4.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -101,7 +101,13 @@ export {
   initM25ChainsState, createLivingChain, attachProbeToChain, markChainAnchorConquered,
   breakLivingChain, triggerWhipSling, onSwarmProbeSwapped, stepM25Chains, countOrphanChainProbes
 } from './m25_chains.js';
-export { isM4On, classifyGazePing, capAttributionSources } from './m4.js';
+export {
+  isM4On, classifyGazePing, capAttributionSources,
+  orientationBrief, buildDraftPool, commitOrientation,
+  newIntelMatrix, stepIntel, killScouts, intelState,
+  overlayLine, buildThinkingOverlayLines, matchupTagFor, tellsFor,
+  cardCountersFor, progressiveDisclosureStage
+} from './m4.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
@@ -120,6 +126,35 @@ export class NMBEngine {
 
     this.totalTime += dt;
     this.phaseTime += dt;
+
+    if (this.phase === 'orientation' && this.m4 && this.m4.enabled) {
+      const dur = GAME.m4Config?.orientationDuration ?? 2.0;
+      if (this.phaseTime >= dur) {
+        if (this.m4.orientationLocked && this.m4.orientationLocked[0] !== this.windowNum) {
+          commitOrientation(this, 0, { direction: this.windowDirective || 'collection', scale: this.m4.swarmScale || 'swarm' });
+        }
+        this._enterIntrospection();
+      }
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
+      return;
+    }
+
+    if (this.phase === 'introspection' && this.m4 && this.m4.enabled) {
+      const dur = GAME.m4Config?.introspectionAutoSec ?? 2.0;
+      if (!this._uiModalOpen && this.phaseTime >= dur) {
+        for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+          const list = this.introspectionPools?.[poolName] || [];
+          const picks = this.introspectionPicks?.[poolName] || [];
+          const need = Math.min(2, list.length);
+          for (let s = 0; s < list.length && picks.length < need; s++) {
+            if (!picks.includes(s)) this.pickPoolCard(poolName, s);
+          }
+        }
+        this.confirmIntrospectionPools();
+      }
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
+      return;
+    }
 
     if (this.phase === 'intro') {
       if (this.phaseTime >= GAME.pacing.introDuration) {
@@ -355,7 +390,11 @@ export class NMBEngine {
 
     // Check window end (solar terminator sweep complete; hold while a blocking decision prompt awaits player choice)
     if (this.phaseTime >= this.getWindowDuration() && !this.miraclePrompt && !this.collapsePrompt) {
-      this._enterIntrospection();
+      if (this.m4 && this.m4.enabled) {
+        this._advanceNextWindow();
+      } else {
+        this._enterIntrospection();
+      }
     }
     if (this.m4 && this.m4.enabled) {
       stepM4Tick(this, dt);
