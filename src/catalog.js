@@ -149,10 +149,14 @@ export const GAME = Object.freeze({
     flowBfsBudgetPerTick: 256,
     doctrineWaveV0: 0.02, // PROVISIONAL R45 v0 (spec gives no value): world units per 10 Hz tick; T_ticks = clamp(50, 80, ceil(dMax_f / v0))
     // 4A swarm doctrine steering (player swarm probes follow their cell's docCell). Loss uses GAME.doctrine.risks[].aberrMod.
-    swarmRiskSpeedMult: Object.freeze([0.85, 1.0, 1.2]), // PROVISIONAL 4A: Conservative / Measured / Bold swarm speed (regular probes have no risk speed scaling)
+    swarmRiskSpeedMult: Object.freeze([0.95, 1.0, 1.15]), // PROVISIONAL 4A: Conservative / Measured / Bold swarm speed (regular probes have no risk speed scaling)
     swarmDocRefreshTicks: 50, // PROVISIONAL 4A: re-aim the Field and Autonomy flow goals every 5 s (10 Hz ticks)
-    swarmDocVeinSeeds: 16, // PROVISIONAL 4A: Autonomy goal = up to this many revealed veins nearest the Core (<= 17)
+    swarmDocVeinSeeds: 4, // PROVISIONAL 4A: Autonomy goal = up to this many revealed veins nearest the Core (<= 17)
     swarmDocVeinMinAmount: 4, // PROVISIONAL 4A: a vein needs more than this amount to attract the swarm
+    swarmLanchesterRate: 0.025, // PROVISIONAL P7: Pillar 2 Lanchester attrition rate per second
+    swarmSizeKnee: 16384, // PROVISIONAL P7: density attenuation knee for swarm probe scale (1.0 below knee)
+    swarmSizeFloor: 0.55, // PROVISIONAL P7: minimum density scale factor at high swarm counts
+    swarmSizeExp: 0.16, // PROVISIONAL P7: power-law exponent for swarm probe density attenuation
     // S2 player core (R47 Focal Coherence, R48 Quorum Call, R49 Avatar, R55 Living Chains)
     fcRadiusDefault: 0.11, // PROVISIONAL S2: Focal Coherence radius from the radial menu (spec range 0.06..0.22)
     fcRadiusMin: 0.06,
@@ -844,8 +848,10 @@ export const GAME = Object.freeze({
     heartbeatMod: 60,
     heartbeatDt: 6.0,
     heartbeatVeinAccessibleFrac: 0.50,
-    heartbeatHarvestPerProbeSec: 0.345,
-    heartbeatRepPerProbeSec: 0.0398,
+    heartbeatHarvestPerProbeSec: 0.384,
+    heartbeatRepPerProbeSec: 0.0474,
+    heartbeatM4HarvestMult: 1.20,
+    heartbeatM4RepMult: 1.194,
     maxHeartbeatMsPerPlanet: 0.05,
     maxHydrateMs: 50.0,
     maxOfflineCatchupMs: 500.0,

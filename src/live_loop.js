@@ -22,6 +22,29 @@ export function nextWorldConfig(engine) {
   return { ...engine.config, m25: Boolean(engine.m25 && engine.m25.enabled) };
 }
 
+// While GAME.m25Live is false, a save with M2.5 on is copied to a backup key and a fresh M2.5-off world starts.
+// If the backup write fails, the loaded engine stays untouched (zero data loss).
+export function archiveM25SaveIfDisabled(loadRes, storage, {
+  saveKey = GAME.saveKey,
+  createFresh,
+  m25Live = Boolean(GAME.m25Live),
+  now = Date.now
+} = {}) {
+  let engine = loadRes && loadRes.engine ? loadRes.engine : null;
+  if (!loadRes || loadRes.status !== 'loaded' || !loadRes.raw || m25Live || !engine || !engine.m25 || !engine.m25.enabled) {
+    return { engine, archived: false, backupKey: null };
+  }
+  const backupKey = `${saveKey}.m25-backup-${now()}`;
+  try {
+    storage.setItem(backupKey, loadRes.raw);
+    const fresh = createFresh();
+    storage.setItem(saveKey, fresh.serialize());
+    return { engine: fresh, archived: true, backupKey };
+  } catch (_) {
+    return { engine: loadRes.engine, archived: false, backupKey: null };
+  }
+}
+
 // Render interpolation state (read by src/renderer.js as renderer.simInterp; read-only for the sim, so every step
 // stays bit-identical). Regular probes are drawn between their position before the frame's last step (px/py,
 // stamped with seq) and the current one; swarm64k probes extrapolate in PROBE_VS by subTick game seconds.

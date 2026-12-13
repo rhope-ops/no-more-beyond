@@ -14,7 +14,7 @@ import {
   importReplay, createReplayPlayer, stepReplayOnce, replayStateHash
 } from './ux/replay.js';
 import { createDebugReadout } from './ux/debug_readout.js';
-import { liveWorldConfig, nextWorldConfig, createSimClock, stepLiveEngine } from './live_loop.js';
+import { liveWorldConfig, nextWorldConfig, archiveM25SaveIfDisabled, createSimClock, stepLiveEngine } from './live_loop.js';
 import { createSpaceHud } from './space_hud.js';
 
 const RES_SVGS = {
@@ -209,20 +209,13 @@ export function bootNMB() {
       saveKey: GAME.saveKey,
       createFresh: () => new NMBEngine(dynSeed, bootCfg())
     });
-  let engine = loadRes.engine || new NMBEngine(dynSeed, bootCfg());
-  // While GAME.m25Live is false, a save with M2.5 on is copied to a backup key
-  // and a new M2.5-off world starts. If the copy fails, the save loads unchanged (no data loss).
-  let m25Archived = false;
-  if (loadRes.status === 'loaded' && loadRes.raw && !GAME.m25Live && engine.m25 && engine.m25.enabled) {
-    try {
-      bootStorage.setItem(`${GAME.saveKey}.m25-backup-${Date.now()}`, loadRes.raw);
-      engine = new NMBEngine(dynSeed, bootCfg());
-      bootStorage.setItem(GAME.saveKey, engine.serialize());
-      m25Archived = true;
-    } catch (_) {
-      engine = loadRes.engine;
-    }
-  }
+  const archiveRes = archiveM25SaveIfDisabled(loadRes, bootStorage, {
+    saveKey: GAME.saveKey,
+    createFresh: () => new NMBEngine(dynSeed, bootCfg()),
+    m25Live: Boolean(GAME.m25Live)
+  });
+  let engine = archiveRes.engine || new NMBEngine(dynSeed, bootCfg());
+  const m25Archived = archiveRes.archived;
   if (m25Archived) {
     engine.logEvent('M2.5 swarm world archived; new world started');
   } else if (loadRes.status === 'v1_backed_up') {

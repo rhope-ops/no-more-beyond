@@ -488,9 +488,9 @@ function hasAnyNaN(eng) {
   return false;
 }
 
-export function runPolicyBotSimulation({ botId, speciesId, seed, preset = 'standard', maxWindows = 12, collectWindowPerf = false, suppressRingForPerf = false, m25 = false }) {
+export function runPolicyBotSimulation({ botId, speciesId, seed, preset = 'standard', maxWindows = 12, collectWindowPerf = false, suppressRingForPerf = false, m25 = false, m4 = false }) {
   const presetCfg = GAME.presets[preset] || GAME.presets.standard;
-  const eng = new NMBEngine(seed, m25 ? { ...presetCfg, playerSpecies: speciesId, m25: true } : { ...presetCfg, playerSpecies: speciesId });
+  const eng = new NMBEngine(seed, m25 ? { ...presetCfg, playerSpecies: speciesId, m25: true, m4 } : { ...presetCfg, playerSpecies: speciesId, m4 });
   eng.skipIntro();
 
   const dt = 0.1;
@@ -515,13 +515,13 @@ export function runPolicyBotSimulation({ botId, speciesId, seed, preset = 'stand
       break;
     }
 
-    if (eng.phase === 'contemplation') {
+    if (eng.phase === 'contemplation' || eng.phase === 'orientation') {
       applyDoctrineForBot(eng, botId);
       const dir = chooseDirectiveForBot(eng, botId);
       eng.chooseDirective(dir);
-      // Step contemplation until accumulation starts
+      // Step contemplation/orientation until next phase starts
       let cGuard = 0;
-      while (eng.phase === 'contemplation' && cGuard < 100) {
+      while ((eng.phase === 'contemplation' || eng.phase === 'orientation') && cGuard < 100) {
         eng.step(dt);
         totalTicks++;
         cGuard++;

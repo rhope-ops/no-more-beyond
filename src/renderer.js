@@ -3111,7 +3111,11 @@ export class NMBRenderer {
     gl.uniform3f(this._uProbe.uSun, sunX, sunY, sunZ);
     gl.uniform1f(this._uProbe.uTime, t);
     gl.uniform1f(this._uProbe.uZoom, this.zoom);
-    gl.uniform1f(this._uProbe.uProbeScale, probeScale);
+    const szKnee = GAME.m25Config?.swarmSizeKnee ?? 16384;
+    const szFloor = GAME.m25Config?.swarmSizeFloor ?? 0.55;
+    const szExp = GAME.m25Config?.swarmSizeExp ?? 0.16;
+    const densityScale = active > szKnee ? Math.max(szFloor, Math.pow(szKnee / active, szExp)) : 1.0;
+    gl.uniform1f(this._uProbe.uProbeScale, probeScale * densityScale);
     // Probe rebuild: camera basis for the standing silhouettes, and the preview's upper-left facet light in world space
     const vM = this._view;
     const rx = vM[0], ry = vM[4], rz = vM[8], ux = vM[1], uy = vM[5], uz = vM[9], bx = vM[2], by = vM[6], bz = vM[10];
@@ -5126,8 +5130,11 @@ export class NMBRenderer {
         const di = dIds[k];
         if (!engine.alive[di] || engine.faction[di] !== 0) continue;
         dShown++;
-        _rendPushGeodesicRing(this, pushLine, engine.px[di], engine.py[di], dRad, 0.0022, 20, true, 0.96, 0.78, 0.36, 0.44 * aF, t * 0.3);
-        _rendPushGeodesicRing(this, pushLine, engine.px[di], engine.py[di], 0.024, 0.0028, 12, false, 0.35, 0.90, 0.84, 0.78 * aF, -t * 0.4);
+        const dip = this.simInterp ? this.simInterp.at(engine, di) : null;
+        const dx = dip ? dip[0] : engine.px[di];
+        const dy = dip ? dip[1] : engine.py[di];
+        _rendPushGeodesicRing(this, pushLine, dx, dy, dRad, 0.0022, 20, true, 0.96, 0.78, 0.36, 0.44 * aF, t * 0.3);
+        _rendPushGeodesicRing(this, pushLine, dx, dy, 0.024, 0.0028, 12, false, 0.35, 0.90, 0.84, 0.78 * aF, -t * 0.4);
       }
     }
 
@@ -5901,7 +5908,8 @@ export class NMBRenderer {
       for (let k = 0; k < engine._directorIds.length && dTag < 6; k++) {
         const di = engine._directorIds[k];
         if (!engine.alive[di] || engine.faction[di] !== 0) continue;
-        const dp = this.worldToScreen(engine.px[di], engine.py[di], 0.004);
+        const dip = this.simInterp ? this.simInterp.at(engine, di) : null;
+        const dp = this.worldToScreen(dip ? dip[0] : engine.px[di], dip ? dip[1] : engine.py[di], 0.004);
         if (!dp.visible) continue;
         dTag++;
         ctx.fillText('DIR AURA', dp.x, dp.y - 14);
@@ -5998,7 +6006,8 @@ export class NMBRenderer {
       for (let idx = 0; idx < loopLen; idx += stride) {
         const i = useActiveIds ? activeIds[idx] : idx;
         if (!engine.alive[i] || engine.faction[i] !== 0) continue;
-        const sp = this.worldToScreen(engine.px[i], engine.py[i], 0.003);
+        const ip = this.simInterp ? this.simInterp.at(engine, i) : null;
+        const sp = this.worldToScreen(ip ? ip[0] : engine.px[i], ip ? ip[1] : engine.py[i], 0.003);
         if (!sp.visible) continue;
         const repProg = (engine.repChannel && engine.repDuration) ? (engine.repChannel[i] / Math.max(0.5, engine.repDuration[i] || 2.5)) : 0;
         if (repProg > 0.02) {
@@ -6556,7 +6565,8 @@ export class NMBRenderer {
       // STRICT 3-state Fog gating: never reveal or hover invisible enemies in Collapsed Dim Memory!
       if (engine.faction[i] !== 0 && !_rendIsLive(engine, engine.px[i], engine.py[i])) continue;
       const pAlt = (engine.isAerial && engine.isAerial[i] === 1) ? 0.014 : 0.002;
-      const p = this.worldToScreen(engine.px[i], engine.py[i], pAlt);
+      const ip = this.simInterp ? this.simInterp.at(engine, i) : null;
+      const p = this.worldToScreen(ip ? ip[0] : engine.px[i], ip ? ip[1] : engine.py[i], pAlt);
       if (!p.visible) continue;
       const d = Math.hypot(p.x - sx, p.y - sy);
       if (d < bestD) { bestD = d; bestIdx = i; }

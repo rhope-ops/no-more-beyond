@@ -637,6 +637,7 @@ export function settleStepFast(eng, dt = 0.1) {
   const prevClock = f64[0];
   const nextClock = prevClock + (dt > 0 ? dt : 0);
   f64[0] = nextClock;
+  m.recessionClock = nextClock;
 
   const prevBucket = Math.floor((prevClock / daySec) * _M4S_FLUX_COLS) % _M4S_FLUX_COLS;
   const nextBucket = Math.floor((nextClock / daySec) * _M4S_FLUX_COLS) % _M4S_FLUX_COLS;

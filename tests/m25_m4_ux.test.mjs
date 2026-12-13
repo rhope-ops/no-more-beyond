@@ -960,7 +960,7 @@ test('M4-HUD m25_hud.js glue: flag-off inert, theater H + E79, ticker <= 3 chips
     let modalOpen = false;
     const store = new Map();
     const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
-    let engine = new NMBEngine(5, { m25: false });
+    let engine = new NMBEngine(5, { m25: false, m4: false });
     const renderer = fakeRenderer();
     const audio = fakeAudio();
     const hud = createM25Hud({

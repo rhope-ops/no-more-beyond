@@ -556,6 +556,7 @@ function serializeDoctrine(pr) {
     floor: pr.docFloor[0],
     lockout: pr.docLockout[0],
     settle: pr.docSettle[0],
+    emitTick: pr.docEmitTick[0],
     head: pr.wvHead[0],
     count: pr.wvCount[0],
     emit: Array.from(pr.wvEmit.subarray(0, 4)),
@@ -574,6 +575,9 @@ function restoreDoctrine(engine, pr, raw) {
   pr.wvHead[0] = 0;
   pr.wvCount[0] = 0;
   pr.docSettle[0] = 0;
+  pr.docEmitTick[0] = 0;
+  pr.docRbFac = -1;
+  pr.docEmitSig[0] = -1;
   pr.docBase[0] = saved;
   pr.docFloor[0] = saved;
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
@@ -586,6 +590,7 @@ function restoreDoctrine(engine, pr, raw) {
       pr.docFloor[0] = clampInt(raw.floor, 0, 8, saved);
       pr.docLockout[0] = clampInt(raw.lockout, 0, tick + 160, 0);
       pr.docSettle[0] = clampInt(raw.settle, 0, tick + 120, 0);
+      pr.docEmitTick[0] = clampInt(raw.emitTick, 0, tick, 0);
       pr.wvHead[0] = clampInt(raw.head, 0, 3, 0);
       pr.wvCount[0] = cnt;
       for (let s = 0; s < 4; s++) {
@@ -599,9 +604,25 @@ function restoreDoctrine(engine, pr, raw) {
       engine.priorityIdx = pr.docBase[0] % 3;
     }
   }
-  // Placeholder only: restoreM25's caller (save.js) resolves each cell from the restored waves with
-  // resolveDoctrineCells, so cells an in-flight front already reached keep its doctrine.
-  pr.docCell.fill(pr.docFloor[0], 0, M25_FLOW_CELLS);
+  // R45: resolve each cell directly from the restored wave ring (self-contained without circular imports).
+  const cnt = pr.wvCount[0];
+  if (cnt <= 0) {
+    pr.docCell.fill(pr.docFloor[0], 0, M25_FLOW_CELLS);
+  } else {
+    for (let c = 0; c < M25_FLOW_CELLS; c++) {
+      const q = pr.docQ[c];
+      let bestTick = -1;
+      let bestDoc = pr.docFloor[0];
+      for (let s = 0; s < cnt; s++) {
+        const emitT = pr.wvEmit[s];
+        if (tick >= emitT + (((q * pr.wvT[s] + 254) / 255) | 0) && emitT >= bestTick) {
+          bestTick = emitT;
+          bestDoc = pr.wvDoc[s];
+        }
+      }
+      pr.docCell[c] = bestDoc;
+    }
+  }
 }
 
 // S3 microbial state (R50-R53): typed arrays saved whole; per-probe plasmid arrays are not saved (see serializeMicrobial).

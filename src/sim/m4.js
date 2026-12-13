@@ -407,7 +407,6 @@ export function initM4State(seed = 20261209, config = {}) {
     _mergeSlotB: new Int32Array(_M4_MAX_FACTIONS * 4),
     // Double-buffered staggered scan scratch buffers for hw > 4096 (0 hot-loop allocations)
     _scanCursor: 0,
-    _tmpProbeMassSum: 0,
     _tmpTierHist: Array.from({ length: _M4_MAX_FACTIONS }, () => new Int32Array(5)),
     _tmpRegionDir: new Int32Array(_M4_REGION_COUNT),
     _tmpWatchCounts: new Int32Array(_M4_MAX_FACTIONS * _M4_MAX_FACTIONS),
@@ -596,7 +595,6 @@ export function syncM4AfterReset(eng, { preserveGenomes = false } = {}) {
 
 function _m4ResetStaggerScratch(m) {
   m._scanCursor = 0;
-  m._tmpProbeMassSum = 0;
   if (m._f64) m._f64[1] = 0;
   if (m._tmpTierHist) {
     for (let f = 0; f < _M4_MAX_FACTIONS; f++) m._tmpTierHist[f].fill(0);

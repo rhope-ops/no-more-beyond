@@ -181,7 +181,7 @@ export function isMarineCapableProbe(cat, tier, speciesId = '') {
   return false;
 }
 
-export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, goalIdx = 0, marine = false) {
+export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, goalIdx = 0, marine = false, repMorph = 0) {
   const freeSlots = pool.maxProbes - pool.activeCount;
   if (freeSlots <= 0) return pool.nullSentinel;
   const fac = faction & 15;
@@ -211,7 +211,7 @@ export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, go
   pool.vboFloat[off + 1] = sy;
   pool.vboFloat[off + 2] = 0;
   pool.vboFloat[off + 3] = 0;
-  pool.vboPacked[idx] = packProbeWord(role, tier, fac, 0, 0, 0, 0, 0, marine ? 1 : 0, 0, 0, 0, 0);
+  pool.vboPacked[idx] = packProbeWord(role, tier, fac, 0, 0, 0, repMorph & 15, 0, marine ? 1 : 0, 0, 0, 0, 0);
   pool.factionCounts[fac]++;
   return idx;
 }
@@ -508,7 +508,7 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
 
   // Pillar 1: Tight contiguous branchless integration + cell binning (0 dead-slot branches, 0 sqrt, 0 GC)
   for (let i = sliceStart; i < sliceEnd; i++) {
-    const w = vboP[i];
+    const w = vboP[i] | 0;
     if (w & 0x08800000) continue; // skip locked CHAIN & AIRBORNE probes
 
     const off = i << 2;
@@ -564,6 +564,25 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
     vboF[off + 2] = vx;
     vboF[off + 3] = vy;
 
+    // Fast 16-sector heading matching PROBE_VS atan(-vx, vy) + repMorph emergence advance
+    let wNext = w;
+    const avx = vx < 0 ? -vx : vx;
+    const avy = vy < 0 ? -vy : vy;
+    if (avx + avy > 1e-5) {
+      const q = avx < avy * 1.49660576
+        ? (avx < avy * 0.19891237 ? 0 : (avx < avy * 0.66817864 ? 1 : 2))
+        : (avx < avy * 5.02733949 ? 3 : 4);
+      const h16 = vy >= 0
+        ? (vx <= 0 ? q : ((16 - q) & 15))
+        : (vx <= 0 ? (8 - q) : (8 + q));
+      wNext = (wNext & 0x0FFFFFFF) | (h16 << 28);
+    }
+    if ((wNext & 0x00780000) !== 0) {
+      const nextRm = ((wNext >>> 19) & 15) + K;
+      wNext = (wNext & 0xFF87FFFF) | ((nextRm >= 16 ? 0 : nextRm) << 19);
+    }
+    if (wNext !== w) vboP[i] = wNext;
+
     const fac = (w >>> 6) & 15;
     const prevTot = cellTot[cell];
     if (prevTot === 0) dirtyCells[dirtyCount++] = cell;
@@ -582,6 +601,7 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
   const contested = pool.contestedCells;
   if (activeF > 1 && sliceIdx === K - 1) {
     const docLoss = docCell !== null ? docSteer.loss : null;
+    const lanRate = GAME.m25Config?.swarmLanchesterRate ?? 0.04;
     contestedCnt = 0;
     for (let d = 0; d < dirtyCount; d++) {
       const c = dirtyCells[d];
@@ -603,7 +623,8 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
         if (mine <= 0) continue;
         const foe = totalPow - mine;
         const lossMul = (f === 0 && docLoss !== null) ? docLoss[docCell[c]] : 1.0;
-        const loss = (foe * 0.08 * effDt * lossMul + (foe > (mine << 1) ? 1 : 0)) | 0;
+        const outnum = (foe > (mine << 1) && lossMul >= 0.75) ? 1 : 0;
+        const loss = (foe * lanRate * effDt * lossMul + outnum) | 0;
         if (loss > 0) {
           const capped = loss < mine ? loss : mine;
           const prevQ = cellCas[fOff];

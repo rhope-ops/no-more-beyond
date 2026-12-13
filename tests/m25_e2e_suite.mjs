@@ -2124,7 +2124,7 @@ function parityScore(e) {
 }
 
 export function runParityBotJob({ botId, seed, apm, phase = 0 }) {
-  const e = new NMBEngine(seed, { ...GAME.presets.standard, m25: true });
+  const e = new NMBEngine(seed, { ...GAME.presets.standard, m25: true, m4: false });
   const handsOff = botId === 'B5_HandsOff';
   const period = apm > 0 ? Math.max(1, Math.round(600 / apm)) : 0; // 10 Hz -> 600 ticks/min
   // Action-phase offset: phase k of PARITY_PHASES acts on tick k*period/PARITY_PHASES of each period.
@@ -2141,7 +2141,7 @@ export function runParityBotJob({ botId, seed, apm, phase = 0 }) {
   const maxTicks = 12 * 2400;
   for (let t = 0; t < maxTicks; t++) {
     if (e.phase === 'victory' || e.phase === 'core_reset' || e.convergenceState === 'converged' || (e.windowNum || 1) > 10) break;
-    if (e.phase === 'contemplation' && !e.directiveLocked) {
+    if ((e.phase === 'contemplation' || e.phase === 'orientation') && !e.directiveLocked) {
       if (handsOff) e.chooseDirective(e.windowDirective || 'collection');
       else e.chooseDirective(parityChooseDirective(botId, parityReadState(e)));
     } else if (e.phase === 'introspection') {
