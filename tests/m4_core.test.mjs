@@ -209,7 +209,7 @@ test('A84-04', 'Sited Trial odds read sector Flux/heat/Drift; E109 raid drops 50
   assert.equal(r.refund.xp + r.deposit.xp, 20, 'zero XP deleted');
 });
 
-test('A84-05', 'live Sited Trial escrow + E109 abort conserves total world mass (0 drift) and records FLAG_BLACKBOX in depositPool', 'C3', ['startSitedTrial', 'abortTrialAtSector', 'totalMass', 'FLAG_BLACKBOX'], (M4) => {
+test('A84-05', 'live Sited Trial escrow + E109 abort conserves total world mass (0 drift) under insufficient balance, caller override, and rival ownership', 'C3', ['startSitedTrial', 'abortTrialAtSector', 'totalMass', 'FLAG_BLACKBOX'], (M4) => {
   const eng = new NMBEngine(8405, { m4: true });
   eng.resources.common = 100;
   const mass0 = M4.totalMass(eng);
@@ -221,6 +221,99 @@ test('A84-05', 'live Sited Trial escrow + E109 abort conserves total world mass 
   assert.equal(res.refund.mass, 20);
   assert.equal(res.deposit.flags & M4.FLAG_BLACKBOX, M4.FLAG_BLACKBOX);
   assert.equal(M4.totalMass(eng), mass0, 'aborting sited trial conserves 100% of world mass (50% deposit + 50% refund)');
+
+  // (a) Insufficient balance: escrowMass > eng.resources.common clamps to available balance (0 minted)
+  eng.resources.common = 10;
+  const massA0 = M4.totalMass(eng);
+  const tA = M4.startSitedTrial(eng, { id: 'ST-INSUFF', siteKind: 'planet', x: 0.2, y: 0.1, owner: 0, escrowMass: 40, escrowXp: 10 });
+  assert.equal(tA.escrowMass, 10, 'escrowMass clamped to available common balance');
+  assert.equal(eng.resources.common, 0, 'common balance debited to 0');
+  assert.equal(M4.totalMass(eng), massA0, 'insufficient-balance startSitedTrial conserves totalMass');
+  const rA = M4.abortTrialAtSector(eng, { trialId: 'ST-INSUFF', reason: 'captured', raider: 1 });
+  assert.equal(rA.deposit.mass, 5);
+  assert.equal(rA.refund.mass, 5);
+  assert.ok(eng.resources.common <= 10, 'resources.common never exceeds initial balance after abort');
+  assert.equal(M4.totalMass(eng), massA0, 'insufficient-balance abortTrialAtSector conserves totalMass');
+
+  // (b) Caller escrowMass override on live trialId is ignored (0 minted)
+  eng.resources.common = 100;
+  const massB0 = M4.totalMass(eng);
+  const tB = M4.startSitedTrial(eng, { id: 'ST-OVR', siteKind: 'planet', x: 0.3, y: 0.1, owner: 0, escrowMass: 40, escrowXp: 10 });
+  assert.equal(tB.escrowMass, 40);
+  assert.equal(M4.totalMass(eng), massB0);
+  const rB = M4.abortTrialAtSector(eng, { trialId: 'ST-OVR', escrowMass: 100, reason: 'captured', raider: 1 });
+  assert.equal(rB.deposit.mass, 20, 'live abort ignores caller escrowMass override');
+  assert.equal(rB.refund.mass, 20);
+  assert.equal(M4.totalMass(eng), massB0, 'caller escrowMass override on live abort conserves totalMass');
+
+  // (c) Rival-owned (owner: 1) startSitedTrial + abortTrialAtSector conserves totalMass
+  assert.ok(eng.rivals && eng.rivals.length >= 1, 'engine has rival 1');
+  if (!eng.rivals[0].res) eng.rivals[0].res = { common: 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
+  eng.rivals[0].res.common = 50;
+  const massC0 = M4.totalMass(eng);
+  const tC = M4.startSitedTrial(eng, { id: 'ST-RIV', siteKind: 'planet', x: -0.2, y: 0.2, owner: 1, escrowMass: 40, escrowXp: 10 });
+  assert.equal(tC.escrowMass, 40);
+  assert.equal(eng.rivals[0].res.common, 10);
+  assert.equal(M4.totalMass(eng), massC0, 'rival startSitedTrial conserves totalMass');
+  const rC = M4.abortTrialAtSector(eng, { trialId: 'ST-RIV', reason: 'captured', raider: 0 });
+  assert.equal(rC.deposit.mass, 20);
+  assert.equal(rC.refund.mass, 20);
+  assert.equal(eng.rivals[0].res.common, 30, 'rival receives 50% refund on abort');
+  assert.equal(M4.totalMass(eng), massC0, 'rival abortTrialAtSector conserves totalMass');
+});
+
+test('A84-06', 'Archive doctrine at non-Core bivouacs accumulates xpCarry linearly without geometric compounding', 'C3', ['routeXp'], () => {
+  const eng = new NMBEngine(8406, { m4: true });
+  eng.priorityIdx = 0; // Archive -> bankAt: 'core'
+  eng.mods.xpGainMult = 1.5;
+  eng.mods.xpRelayMult = 1.5;
+  const dir = { id: 'expansion', schemaMult: 1.0 };
+  const prio = { id: 'archive', schemaXpMult: 1.0 };
+  const sp = { harvestMult: 1.0, parasite: false };
+  const core0 = eng.bivouacs[0] || { x: 0, y: 0 };
+  const bivX = core0.x + 0.5;
+  const bivY = core0.y + 0.5;
+  const i = 0;
+  eng.alive[i] = 1;
+  eng.faction[i] = 0;
+  eng.cat[i] = 0;
+  eng.xpCarry[i] = 10;
+  const carries = [];
+  for (let k = 0; k < 5; k++) {
+    eng.cargoType[i] = 0; // common mineral
+    eng.cargo[i] = 1;
+    eng._deliverProbeCargo(i, 0, 0, dir, prio, sp, null, null, null, bivX, bivY, null);
+    carries.push(eng.xpCarry[i]);
+  }
+  const inc = carries[0] - 10;
+  assert.ok(inc > 0 && inc < 1.0, `expected unmultiplied increment ~0.18, got ${inc}`);
+  for (let k = 1; k < 5; k++) {
+    const step = carries[k] - carries[k - 1];
+    assert.ok(Math.abs(step - inc) < 1e-6, `delivery ${k + 1} must be linear (+${inc}), not geometric (+${step})`);
+  }
+  assert.ok(carries[4] < 15, `5 deliveries must not compound geometrically (got ${carries[4]})`);
+
+  // Also check CARGO_ENERGY (cargoType = 5) does not compound
+  const carryBeforeE = eng.xpCarry[i];
+  eng.cargoType[i] = 5;
+  eng.cargo[i] = 1;
+  eng._deliverProbeCargo(i, 0, 0, dir, prio, sp, null, null, null, bivX, bivY, null);
+  const incE = eng.xpCarry[i] - carryBeforeE;
+  assert.ok(incE > 0 && incE < 1.0, `expected unmultiplied energy XP increment ~0.208, got ${incE}`);
+  eng.cargoType[i] = 5;
+  eng.cargo[i] = 1;
+  eng._deliverProbeCargo(i, 0, 0, dir, prio, sp, null, null, null, bivX, bivY, null);
+  const incE2 = eng.xpCarry[i] - (carryBeforeE + incE);
+  assert.ok(Math.abs(incE2 - incE) < 1e-6, `energy delivery must be linear (+${incE}), not geometric (+${incE2})`);
+
+  // Final Core delivery banks accumulated xpCarry once with multipliers and clears xpCarry
+  const schemaBefore = eng.schemaXp;
+  const carryBeforeCore = eng.xpCarry[i];
+  eng.cargoType[i] = 0;
+  eng.cargo[i] = 1;
+  eng._deliverProbeCargo(i, 0, 0, dir, prio, sp, null, null, null, core0.x, core0.y, null);
+  assert.equal(eng.xpCarry[i], 0, 'Core delivery clears xpCarry');
+  assert.ok(eng.schemaXp > schemaBefore + carryBeforeCore, 'Core delivery applies XP multipliers once on banking');
 });
 
 // ---- A94 / A95 C1 sub-checks (R94 Consolidation + Mycelia hubs, R103 3-source HUD cap)

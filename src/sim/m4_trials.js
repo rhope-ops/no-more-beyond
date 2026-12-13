@@ -180,6 +180,13 @@ export function trialOutcomeOdds({
   };
 }
 
+function _m4tFindRival(eng, owner) {
+  if (!eng || !Array.isArray(eng.rivals) || owner <= 0) return null;
+  const direct = eng.rivals[owner - 1];
+  if (direct && (direct.id === undefined || direct.id === owner)) return direct;
+  return eng.rivals.find((r) => r && r.id === owner) || direct || null;
+}
+
 // ---- R104 / E109 / A84-04: Sited Trial Registration & Raid/Abort ----
 export function startSitedTrial(eng, {
   id = null,
@@ -194,18 +201,34 @@ export function startSitedTrial(eng, {
   const m = eng?.m4;
   if (!m) return null;
   if (!Array.isArray(m.sitedTrials)) m.sitedTrials = [];
-  const mass = Math.max(0, Number(escrowMass) || 0);
+  const own = owner | 0;
+  const reqMass = Math.max(0, Number(escrowMass) || 0);
   const xp = Math.max(0, Number(escrowXp) || 0);
-  if (owner === 0 && eng?.resources && mass > 0 && eng.resources.common >= mass) {
-    eng.resources.common -= mass;
+  let actualMass = 0;
+  if (reqMass > 0) {
+    if (own === 0 && eng?.resources) {
+      const avail = Math.max(0, Number(eng.resources.common) || 0);
+      actualMass = Math.min(reqMass, avail);
+      if (actualMass > 0) eng.resources.common -= actualMass;
+    } else if (own > 0) {
+      const rv = _m4tFindRival(eng, own);
+      if (rv && rv.res) {
+        const avail = Math.max(0, Number(rv.res.common) || 0);
+        actualMass = Math.min(reqMass, avail);
+        if (actualMass > 0) {
+          rv.res.common -= actualMass;
+          if (Number.isFinite(rv.mass)) rv.mass = Math.max(0, rv.mass - actualMass);
+        }
+      }
+    }
   }
   const trial = {
     id: id || `ST-${m.sitedTrials.length + 1}`,
     siteKind,
     x: Number.isFinite(x) ? x : 0,
     y: Number.isFinite(y) ? y : 0,
-    owner: owner | 0,
-    escrowMass: mass,
+    owner: own,
+    escrowMass: actualMass,
     escrowXp: xp,
     progress: 0,
     duration: Math.max(0.1, Number(duration) || 20),
@@ -239,8 +262,8 @@ export function abortTrialAtSector(eng, {
       const t = m.sitedTrials[idx];
       t.active = false;
       t.abortedReason = reason;
-      if (mass <= 0 && t.escrowMass > 0) mass = t.escrowMass;
-      if (xp <= 0 && t.escrowXp > 0) xp = t.escrowXp;
+      mass = Math.max(0, Number(t.escrowMass) || 0);
+      xp = Math.max(0, Number(t.escrowXp) || 0);
       t.escrowMass = 0;
       t.escrowXp = 0;
       tx = t.x;
@@ -269,9 +292,18 @@ export function abortTrialAtSector(eng, {
   }
 
   // Refund remaining 50% to owner when aborting a live escrowed trial
-  if (matchedLive && trialOwner === 0) {
-    if (eng?.resources && refundMass > 0) eng.resources.common += refundMass;
-    if (eng && refundXp > 0) eng.schemaXp = (eng.schemaXp || 0) + refundXp;
+  if (matchedLive) {
+    if (trialOwner === 0) {
+      if (eng?.resources && refundMass > 0) eng.resources.common += refundMass;
+      if (eng && refundXp > 0) eng.schemaXp = (eng.schemaXp || 0) + refundXp;
+    } else if (trialOwner > 0 && refundMass > 0) {
+      const rv = _m4tFindRival(eng, trialOwner);
+      if (rv) {
+        if (!rv.res) rv.res = { common: 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
+        rv.res.common = (rv.res.common || 0) + refundMass;
+        if (Number.isFinite(rv.mass)) rv.mass += refundMass;
+      }
+    }
   }
 
   return {

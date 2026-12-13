@@ -359,7 +359,16 @@ export const m25WorldMethods = {
     w.spireContested = player && rival ? 1 : 0;
     if (!player && !rival) return;
     w.spireTouched = 1;
-    if (player && rival) return; // E66: contested: progress holds on the Spire
+    if (player && rival) {
+      if (this.m4 && this.m4.enabled) {
+        const trials = this.m4.sitedTrials || [];
+        const spireTrial = trials.find((t) => t && t.siteKind === 'spire' && t.active !== false);
+        if (spireTrial) {
+          spireTrial.odds = evaluateSitedTrialAt(this, { x, y, contested: true });
+        }
+      }
+      return; // E66: contested: progress holds on the Spire
+    }
     const fac = player ? 0 : rivalFac;
     if (this.m4 && this.m4.enabled) {
       const trials = this.m4.sitedTrials || [];
@@ -368,7 +377,7 @@ export const m25WorldMethods = {
         spireTrial = startSitedTrial(this, { id: 'SPIRE-1', siteKind: 'spire', x, y, owner: 0 });
       }
       if (spireTrial) {
-        spireTrial.odds = evaluateSitedTrialAt(this, { x, y, contested: w.spireContested === 1 });
+        spireTrial.odds = evaluateSitedTrialAt(this, { x, y, contested: false });
         if (fac !== 0 && spireTrial.owner === 0) {
           abortTrialAtSector(this, { trialId: spireTrial.id, x, y, reason: 'captured', owner: 0, raider: fac });
         }

@@ -1303,7 +1303,8 @@ export const economyMethods = {
         const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult * fragMulE;
         this.energy = Math.min(this.energyCap, this.energy + eGain);
         if (this.m4 && this.m4.enabled) {
-          const rawXp = (this.xpCarry[i] + eGain * 0.08) * dir.schemaMult * this.mods.xpGainMult * coldArchMult;
+          const xpInc = eGain * 0.08;
+          const rawXp = (this.xpCarry[i] + xpInc) * dir.schemaMult * this.mods.xpGainMult * coldArchMult;
           const routed = routeXp(this, { id: i, x: homeX, y: homeY, xp: rawXp, faction: 0 }, prio?.id);
           const core0 = this.bivouacs[0];
           const atCore = !core0 || (((homeX - core0.x) * (homeX - core0.x) + (homeY - core0.y) * (homeY - core0.y)) < 0.0009);
@@ -1311,7 +1312,7 @@ export const economyMethods = {
             this.schemaXp += rawXp;
             this.xpCarry[i] = 0;
           } else if (routed.bankAt === 'core') {
-            this.xpCarry[i] = rawXp;
+            this.xpCarry[i] += xpInc;
           } else {
             this.schemaXp += rawXp * routed.schemaShare;
             this.appliedXp += rawXp * routed.appliedShare;
@@ -1385,7 +1386,8 @@ export const economyMethods = {
         }
         if (tierIdx === 1 && this.energyCap < 180) this.energyCap = Math.min(180, this.energyCap + gain * 0.35);
         if (this.m4 && this.m4.enabled) {
-          const rawXp = (this.xpCarry[i] + gain * 0.18) * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
+          const xpInc = gain * 0.18;
+          const rawXp = (this.xpCarry[i] + xpInc) * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
           const routed = routeXp(this, { id: i, x: homeX, y: homeY, xp: rawXp, faction: 0 }, prio?.id);
           const core0 = this.bivouacs[0];
           const atCore = !core0 || (((homeX - core0.x) * (homeX - core0.x) + (homeY - core0.y) * (homeY - core0.y)) < 0.0009);
@@ -1393,7 +1395,7 @@ export const economyMethods = {
             this.schemaXp += rawXp;
             this.xpCarry[i] = 0;
           } else if (routed.bankAt === 'core') {
-            this.xpCarry[i] = rawXp;
+            this.xpCarry[i] += xpInc;
           } else {
             this.schemaXp += rawXp * routed.schemaShare;
             this.appliedXp += rawXp * routed.appliedShare;

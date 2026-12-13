@@ -296,7 +296,8 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
   const solarBonus = (w && w.solarStormTimer > 0) ? (GAME.m4Config?.solarStormLStarBonus ?? 0.40) : 0;
   const lStar = lStarBase * (1 + solarBonus);
   m.lStar = lStar;
-  const sysOcc = _m4sClamp((m.sysOcclusion || 0) + (m.shadeOcclusion || 0), 0, 1);
+  const sysOcc = _m4sClamp(m.sysOcclusion || 0, 0, 1);
+  const shadeOcc = _m4sClamp(m.shadeOcclusion || 0, 0, 1);
 
   const lStorm = w && w.localStorm && w.localStorm.active ? w.localStorm : null;
   const dustActive = Boolean(lStorm && lStorm.kind === 'dust');
@@ -352,7 +353,7 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
       const pz = Math.cos(lon) * cLat;
       const ndotl = px * sx + py * sy + pz * sz;
       const sunGeom = ndotl > 0 ? ndotl : 0;
-      let occ = 0;
+      let occ = shadeOcc;
       if (umbActive) {
         const uDot = px * umbX + py * umbY + pz * umbZ;
         if (uDot >= cosUmb) occ += 0.85;
