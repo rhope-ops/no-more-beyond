@@ -1326,47 +1326,60 @@ void main() {
   float hexEdge = 0.5 - max(dot(ag, normalize(vec2(1.0, 1.7320508))), ag.x);
   float edgeLine = 1.0 - smoothstep(0.010, 0.042, hexEdge);
 
-  // Iter 3 Style 3 Silver-Gelatin Volcanic Obsidian Caldera + Jagged Wet Shoreline + Reflective Puddles
-  float rockTex = noise3(P * 28.0) * 0.55 + noise3(P * 76.0) * 0.45;
-  float puddleNoise = noise3(P * 34.0 + vec3(1.7, -2.3, 0.9));
-  float puddleMask = smoothstep(0.56, 0.72, puddleNoise) * smoothstep(0.18, 0.01, hGrid) * (1.0 - isWater);
-  float wetMask = clamp(max(isWater, max(puddleMask, shore * 0.82)), 0.0, 1.0);
-  vec3 basaltLow  = vec3(0.052, 0.060, 0.070) * (0.84 + 0.32 * rockTex);
-  vec3 basaltMid  = vec3(0.112, 0.126, 0.142) * (0.86 + 0.28 * rockTex);
-  vec3 basaltPeak = vec3(0.228, 0.248, 0.272) * (0.88 + 0.24 * rockTex);
-  vec3 wetShoreCol = vec3(0.042, 0.052, 0.064);
-  vec3 seaObsidian = vec3(0.022, 0.030, 0.040);
-  vec3 landCol = mix(basaltLow, basaltMid, smoothstep(0.03, 0.34, hGrid));
-  landCol = mix(landCol, basaltPeak, smoothstep(0.36, 0.64, hGrid));
-  landCol = mix(landCol, wetShoreCol, clamp(shore * 0.72 + puddleMask * 0.55, 0.0, 1.0));
+  // Iter 3 Style 3 Silver-Gelatin Volcanic Obsidian Caldera + Craggy Basalt Micro-Relief + Wet Puddles
+  float rockMacro = noise3(P * 38.0);
+  float rockMid   = noise3(P * 132.0);
+  float rockFine  = noise3(P * 340.0);
+  float rockMicro = noise3(P * 760.0);
+  float rockRidge = 1.0 - abs(rockMacro * 2.0 - 1.0);
+  float rockMidRidge = 1.0 - abs(rockMid * 2.0 - 1.0);
+  float rockH = rockRidge * 0.40 + rockMidRidge * 0.30 + rockFine * 0.18 + rockMicro * 0.12;
+  // View-independent craggy rock facet contrast + screen-space micro-slope (zero raymarching)
+  float microSlope = clamp((dFdx(rockH) * 0.72 + dFdy(rockH) * 0.68) * (18.0 * detailWeight + 7.0), -0.45, 0.45) * (1.0 - isWater);
+  float rockShade = clamp(0.58 + 0.72 * rockH + microSlope, 0.28, 1.55);
+  float puddleNoise = noise3(P * 84.0 + vec3(1.7, -2.3, 0.9)) * 0.62 + noise3(P * 220.0) * 0.38;
+  float puddleMask = smoothstep(0.55, 0.68, puddleNoise) * smoothstep(0.28, 0.00, hGrid) * (1.0 - isWater);
+  float wetMask = clamp(max(isWater, max(puddleMask, shore * 0.90)), 0.0, 1.0);
+  vec3 basaltLow  = vec3(0.105, 0.118, 0.134) * rockShade;
+  vec3 basaltMid  = vec3(0.215, 0.236, 0.262) * rockShade;
+  vec3 basaltPeak = vec3(0.410, 0.440, 0.478) * (0.76 + 0.42 * rockH);
+  vec3 wetShoreCol = vec3(0.052, 0.064, 0.078);
+  vec3 seaObsidian = vec3(0.024, 0.034, 0.048);
+  vec3 landCol = mix(basaltLow, basaltMid, smoothstep(0.01, 0.26, hGrid));
+  landCol = mix(landCol, basaltPeak, smoothstep(0.28, 0.56, hGrid));
+  // Dark volcanic fissure veins between ridges
+  float crevice = smoothstep(0.32, 0.08, rockH) * (1.0 - isWater) * (1.0 - puddleMask);
+  landCol *= (1.0 - 0.52 * crevice);
+  landCol = mix(landCol, wetShoreCol, clamp(shore * 0.76 + puddleMask * 0.72, 0.0, 1.0));
   vec3 baseCol = mix(landCol, seaObsidian, isWater);
-  // Subtle biome tint (<=12%) so uBiomePal remains active without muddy olive/brown cast
-  baseCol = mix(baseCol, uBiomePal[2] * 0.55, 0.06 * (1.0 - isWater));
+  baseCol = mix(baseCol, uBiomePal[2] * 0.45, 0.03 * (1.0 - isWater));
   // R65: Dynamic Quarry Pocket darkening/terracing
-  baseCol *= (1.0 - 0.38 * qDepth * (1.0 - isWater));
+  baseCol *= (1.0 - 0.42 * qDepth * (1.0 - isWater));
 
   float contourFreq = mix(10.0, 22.0, detailWeight);
   float cFrac = abs(fract(hGrid * contourFreq) - 0.5);
-  float contourLine = (1.0 - smoothstep(0.0, 0.035, cFrac)) * 0.055 * revealed * (1.0 - isWater) * (0.35 + 0.65 * detailWeight);
+  float contourLine = (1.0 - smoothstep(0.0, 0.030, cFrac)) * 0.038 * revealed * (1.0 - isWater) * (0.35 + 0.65 * detailWeight);
 
   // R68: Rotating Day/Night Terminator + optional R83 Binary Twin-Sun (uSun2)
-  float ndotl = dot(N, L);
+  float ndotl = dot(N, L) + microSlope * 0.45;
   float ndotl2 = (uSun2.w > 0.01) ? max(0.0, dot(N, normalize(uSun2.xyz))) * uSun2.w : 0.0;
-  float day = smoothstep(-0.22, 0.38, ndotl);
-  float nightM = smoothstep(0.10, -0.24, ndotl) * (1.0 - clamp(ndotl2 * 0.8, 0.0, 1.0));
+  float day = smoothstep(-0.22, 0.38, dot(N, L));
+  float nightM = smoothstep(0.10, -0.24, dot(N, L)) * (1.0 - clamp(ndotl2 * 0.8, 0.0, 1.0));
   float nightBoost = 1.0 + 0.45 * nightM;
-  float recDim = (1.0 - 0.45 * clamp(uRecession, 0.0, 1.0)) * mix(1.0, 0.24, nightM);
-  float diff = (max(0.0, ndotl) * 0.90 + ndotl2 * 0.60 + 0.20) * recDim;
+  float recDim = (1.0 - 0.40 * clamp(uRecession, 0.0, 1.0)) * mix(1.0, 0.28, nightM);
+  float diff = (max(0.0, ndotl) * 1.08 + ndotl2 * 0.60 + 0.28) * recDim;
   vec3 H = normalize(L + V);
-  float specPow = mix(26.0, 108.0, wetMask);
-  float specInt = mix(0.14, 0.62, wetMask) * recDim;
-  float spec = pow(max(0.0, dot(N, H)), specPow) * specInt * max(0.25, day);
-  // Overcast silver-gelatin sky reflection in wet shoreline & rain puddles
-  float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.0);
-  vec3 skyRefl = vec3(0.46, 0.54, 0.62) * (0.14 + 0.42 * fresnel) * wetMask * max(0.22, day) * recDim;
+  float specPow = mix(18.0, 96.0, wetMask);
+  float specInt = mix(0.24, 0.88, wetMask) * recDim;
+  float spec = pow(max(0.0, dot(N, H) + microSlope * 0.22 * (1.0 - wetMask)), specPow) * specInt * max(0.32, day);
+  // Overcast silver-gelatin sky mirror reflection in wet shoreline & rain puddles
+  float fresnel = pow(1.0 - max(0.0, dot(N, V)), 2.2);
+  vec3 skyRefl = vec3(0.64, 0.72, 0.80) * (0.24 + 0.56 * fresnel) * wetMask * max(0.32, day) * recDim;
+  // Crisp puddle rim highlight
+  float puddleRim = smoothstep(0.50, 0.58, puddleNoise) * (1.0 - smoothstep(0.62, 0.72, puddleNoise)) * smoothstep(0.28, 0.00, hGrid) * (1.0 - isWater);
 
-  vec3 litCol = baseCol * (0.28 + diff * 0.92) + vec3(0.68, 0.78, 0.88) * spec + skyRefl;
-  litCol += vec3(0.42, 0.48, 0.54) * contourLine;
+  vec3 litCol = baseCol * (0.30 + diff * 1.05) + vec3(0.80, 0.88, 0.96) * spec + skyRefl + vec3(0.34, 0.40, 0.46) * puddleRim * 0.45 * recDim;
+  litCol += vec3(0.38, 0.44, 0.50) * contourLine;
   // R65: Quarry rim mineral seam glow
   litCol += uBiomePal[6] * smoothstep(0.20, 0.85, qDepth) * 0.14 * revealed * nightBoost;
   // R89: Geothermal / Abyssal Vent warm magma glow (only warm accent on dark basalt)
@@ -2094,13 +2107,14 @@ void main() {
       float pulse = 0.92 + 0.12 * sin(uTime * 3.0 + vPhase);
       col = mix(vAccent, kLine, 0.5) * (1.05 + max(0.0, vState) * 0.4) * pulse;
     } else {
+      // Iter 3 Monolithic Obsidian-Basalt Shading: dark chiseled stone + crisp silver bevel specular
       vec3 Nf = dot(kNf, N) < 0.0 ? -kNf : kNf;
-      vec3 kc = mix(kiteSpectrum(atan(vLocalXY.x, vLocalXY.y) * 0.15915494 + 1.0), vAccent, 0.45);
-      float kv = dot(Nf, L);
-      kc = kv > 0.5 ? mix(kc, vec3(1.0), (kv - 0.5) * 0.7) : mix(kc, vec3(0.0), (0.5 - kv) * 0.3);
-      kc *= 0.80 + 0.20 * skyFill;
-      float rim = smoothstep(0.72, 0.9, 1.0 - max(0.0, dot(N, V)));
-      col = mix(kc * baseAO, kLine, rim * 0.85);
+      float kv = clamp(dot(Nf, L), 0.0, 1.0);
+      vec3 obs = mix(vec3(0.042, 0.050, 0.060), vec3(0.20, 0.23, 0.27), pow(kv, 1.25));
+      float sp = pow(max(0.0, dot(Nf, H)), 48.0) * 0.55;
+      float rim = smoothstep(0.76, 0.94, 1.0 - max(0.0, dot(N, V)));
+      col = (obs * (0.65 + 0.35 * skyFill) + vec3(0.72, 0.80, 0.88) * sp) * baseAO;
+      col = mix(col, mix(kLine, vAccent, 0.25), rim * 0.45);
     }
   }
 
@@ -3976,7 +3990,7 @@ export class NMBRenderer {
     // M7: Restrained coreScale (0.0022 base -> <= 25% viewport height at 180m so surrounding probes frame clearly!)
     const coreScale  = 0.0022 + Math.pow(this.zoom, 1.28) * 0.015;
     const resScale   = 0.0024 + Math.pow(this.zoom, 1.28) * 0.0068;
-    const probeScale = 0.00145 + Math.pow(this.zoom, 1.30) * 0.0046;
+    const probeScale = 0.00062 + Math.pow(this.zoom, 1.25) * 0.0022;
     const sA = this._tmpSurf;
     const sB = this._tmpSurf2;
 

@@ -1108,8 +1108,11 @@ export const stateMethods = {
       this.m2.convergence.massDriverRing.y = this.bivouacs[0].y;
     }
     this._curDir = this.getDirective();
-    // Spawn single awakening probe at Hivemind core
-    this.spawnProbe(this.bivouacs[0].x + 0.003, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+    // Under M2.5+M4, hold Unit #0001 until first draft commits so the lone Split-Obsidian Core replicates it visibly
+    const deferFirstProbe = Boolean(this.m25.enabled && (this.config?.m4 ?? GAME.m4));
+    if (!deferFirstProbe) {
+      this.spawnProbe(this.bivouacs[0].x + 0.003, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+    }
     this._seedInitialTrialBlueprint();
     if (typeof this._rebuildArteryGraph === 'function') this._rebuildArteryGraph();
     if (this.m25.enabled) {
@@ -1232,6 +1235,20 @@ export const stateMethods = {
       }
     }
     this.logEvent(`DIRECTIVE LOCKED (W${this.windowNum}): ${found.name} RANK ${['I','II','III','IV','V'][rank - 1]}`);
+    if (this.playerProbeCount === 0 && this.bivouacs && this.bivouacs[0]) {
+      const c0 = this.bivouacs[0];
+      const idx = this.spawnProbe(c0.x + 0.003, c0.y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+      if (idx >= 0) {
+        this.repChannel[idx] = 0.05;
+        this.repDuration[idx] = 1.6;
+        this.repChildX[idx] = c0.x + 0.005;
+        this.repChildY[idx] = c0.y + 0.003;
+      }
+      if (this.fxRipples) {
+        this.fxRipples.push({ x: c0.x, y: c0.y, r: 0.004, maxR: 0.042, life: 1.4, maxLife: 1.4, color: '#84d8ff' });
+      }
+      this.logEvent('CORE REPLICATED UNIT #0001 — AUTONOMOUS WORK BEGUN', c0.x, c0.y);
+    }
     return true;
   },
 

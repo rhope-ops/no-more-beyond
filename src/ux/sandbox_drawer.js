@@ -325,13 +325,13 @@ export function createSandboxDrawer({
       eng.logEvent?.(`SANDBOX: ADVANCED TO WINDOW ${eng.windowNum}`);
     } else if (act === 'enterSpace') {
       ensureLiveAccumulation(eng);
-      if (eng.space && !eng.space.unlocked && typeof eng.unlockSpace === 'function') eng.unlockSpace();
+      if (eng.space && !eng.space.unlocked && typeof eng.unlockSpaceSystem === 'function') eng.unlockSpaceSystem();
       else if (eng.space) eng.space.unlocked = true;
       if (renderer) { renderer.zoom = 1.65; renderer.targetZoom = 1.65; }
     } else if (act === 'enterPlanet') {
       if (renderer) { renderer.zoom = 0.24; renderer.targetZoom = 0.24; renderer.focusWorld?.(core.x, core.y); }
     } else if (act === 'dyson25' || act === 'dyson65' || act === 'dyson100') {
-      if (eng.space && !eng.space.unlocked && typeof eng.unlockSpace === 'function') eng.unlockSpace();
+      if (eng.space && !eng.space.unlocked && typeof eng.unlockSpaceSystem === 'function') eng.unlockSpaceSystem();
       const pct = act === 'dyson25' ? 25 : (act === 'dyson65' ? 65 : 100);
       if (eng.space?.dyson) {
         eng.space.dyson.coveragePct = pct;
@@ -340,7 +340,7 @@ export function createSandboxDrawer({
       }
       if (renderer) { renderer.zoom = 1.65; renderer.targetZoom = 1.65; }
     } else if (act === 'starLift') {
-      if (eng.space && !eng.space.unlocked && typeof eng.unlockSpace === 'function') eng.unlockSpace();
+      if (eng.space && !eng.space.unlocked && typeof eng.unlockSpaceSystem === 'function') eng.unlockSpaceSystem();
       eng.activateSpaceOverride?.('corona_star_lift');
       if (renderer) { renderer.zoom = 1.65; renderer.targetZoom = 1.65; }
     }
