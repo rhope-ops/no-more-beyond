@@ -571,4 +571,59 @@ test('A96-03', 'hw > 4096 double-buffered staggered scan resets _scoutWatchCount
   assert.equal(e.m4._scoutExplorerCounts[0], expCountBefore - 1, 'explorer count decrements cleanly after Explorer death + full wrap');
 });
 
+test('P8-REACH-01', 'Phase 8 reachability wires: live callers + combat heliostat destruction + W4 rival spoof + attribution HUD + ownProps <= 268', 'C6', ['placeHeliostat', 'destroyHeliostat', 'activateSignalSpoof'], (M4) => {
+  // 1. Live production caller reachability check
+  const mainSrc = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const combatSrc = readFileSync(new URL('../src/sim/combat.js', import.meta.url), 'utf8');
+  const econSrc = readFileSync(new URL('../src/sim/economy.js', import.meta.url), 'utf8');
+  assert.ok(/\bplaceHeliostat\s*\(/.test(mainSrc), 'src/main.js calls placeHeliostat');
+  assert.ok(/\bactivateSignalSpoof\s*\(/.test(mainSrc), 'src/main.js calls activateSignalSpoof');
+  assert.ok(/\.getM4Attribution\s*\(/.test(mainSrc), 'src/main.js calls m25Hud.getM4Attribution');
+  assert.ok(/\bdestroyHeliostat\s*\(/.test(combatSrc), 'src/sim/combat.js calls destroyHeliostat');
+  assert.ok(/\bactivateSignalSpoof\s*\(/.test(econSrc), 'src/sim/economy.js calls activateSignalSpoof');
+
+  // 2. End-to-end combat destruction of a placed player heliostat (M4 ON)
+  const e = new NMBEngine(8801, { m4: true });
+  e.phase = 'accumulation';
+  e.windowNum = 4;
+  assert.ok(Object.getOwnPropertyNames(e).length <= 268, `NMBEngine ownProps <= 268 (got ${Object.getOwnPropertyNames(e).length})`);
+  const core = e.bivouacs[0] || { x: 0, y: 0 };
+  const relay = M4.placeHeliostat(e, {
+    faction: 0,
+    sourceSunlit: true,
+    sector: M4.worldToFluxSector(core.x + 0.15, core.y),
+    targetSector: M4.worldToFluxSector(core.x, core.y),
+    x: core.x + 0.15,
+    y: core.y,
+    targetX: core.x,
+    targetY: core.y
+  });
+  assert.equal(relay.destroyed, false, 'placed heliostat starts active');
+  const rv = e.rivals[0];
+  assert.ok(rv && rv.alive, 'rival 0 exists');
+  rv.disposition = 'hostile';
+  const rSlot = e.spawnProbe(relay.x + 0.01, relay.y + 0.01, 3, 1, rv.id, 0);
+  assert.ok(rSlot >= 0, 'spawned hostile rival probe near heliostat');
+  e.step(0.1);
+  assert.equal(relay.destroyed, true, 'hostile rival probe inside hit radius destroys active player heliostat');
+  assert.ok(Array.isArray(e.m4.heliostatAfterglows) && e.m4.heliostatAfterglows.length >= 1, 'destroyed heliostat leaves afterglow');
+
+  // 3. Player Signal Spoof (W4+) & cautious rival auto-spoof on W4 window rollover
+  const spRes = M4.activateSignalSpoof(e, 0, { shownDirection: 'aggression', shownScale: 'condensed' });
+  assert.equal(spRes.ok, true, 'player Signal Spoof succeeds at W4');
+  assert.equal(M4.spoofUsesLeft(e, 0), 0, 'player Signal Spoof consumes 1/window charge');
+  if (e.m4.policyGenomes?.[rv.id]) e.m4.policyGenomes[rv.id][6] = 600; // opportunism axis
+  e.windowNum = 3;
+  e.phaseTime = e.getWindowDuration() - 0.05;
+  e.step(0.1);
+  assert.equal(e.windowNum, 4, 'rolled over to Window 4');
+  assert.ok(e.m4.activeSpoofs[rv.id] && e.m4.activeSpoofs[rv.id].shownDirection !== rv.directive, 'opportunistic/cautious rival auto-activates Signal Spoof at W4+');
+
+  // 4. Attribution readout shape (<= 3 named items)
+  const driftAttr = e.m4.getDriftAttribution();
+  const fidAttr = e.m4.getFidelityAttribution();
+  assert.ok(Array.isArray(driftAttr) && driftAttr.length <= 3, 'drift attribution capped at <= 3');
+  assert.ok(Array.isArray(fidAttr) && fidAttr.length <= 3, 'fidelity attribution capped at <= 3');
+});
+
 run();

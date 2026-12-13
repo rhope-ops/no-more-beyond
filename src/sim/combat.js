@@ -9,6 +9,7 @@ import {
 import { SIM_LAT_SCALE, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 import { worldToFlowCell } from './m25.js';
 import { CELLFX_QUARRY_COVER } from './m25_presence.js';
+import { destroyHeliostat } from './m4.js';
 
 // Single M2.5 defender-advantage clamp: defAdv = min(4.0, product of all defensive multipliers)
 export function computeM25ClampedDefAdv(
@@ -850,6 +851,55 @@ export const combatMethods = {
         core.hp = this.coreHp;
       }
       if (this.m2) this.m2.playerCoreBesieged = pBesieged;
+      }
+    }
+
+    // R97 / A85: Rival raid/siege hits on active player modular relays (heliostats) when M4 is enabled
+    if (this.m4 && this.m4.enabled && Array.isArray(this.m4.modularRelays) && this.m4.modularRelays.length > 0 && !isZen) {
+      const relays = this.m4.modularRelays;
+      const gridMask = this._gridMask;
+      const playerMask = (1 << 0) | (1 << 30);
+      const hitR2 = 0.08 * 0.08;
+      for (let rIdx = 0; rIdx < relays.length; rIdx++) {
+        const relay = relays[rIdx];
+        if (!relay || relay.destroyed || relay.faction !== 0) continue;
+        const rgx = Math.max(0, Math.min(gW - 1, ((relay.x + 1.0) * 0.5 * gW) | 0));
+        const rgy = Math.max(0, Math.min(gH - 1, ((relay.y + 0.85) / 1.70 * gH) | 0));
+        const uR = relay.y * SIM_LAT_SCALE;
+        const uR2 = uR * uR;
+        const cosLatR = Math.max(0.28, 1.0 - 0.5 * uR2 + 0.0416667 * uR2 * uR2);
+        const rxR = Math.min(4, Math.ceil(0.08 / (cosLatR * SIM_X_ASPECT * (2.0 / gW))) + 1);
+        const ryR = Math.min(3, Math.ceil(0.08 / (1.70 / gH)) + 1);
+        let hit = false;
+        for (let oy = -ryR; oy <= ryR && !hit; oy++) {
+          const ny = rgy + oy;
+          if (ny < 0 || ny >= gH) continue;
+          const rowOff = ny * gW;
+          for (let ox = -rxR; ox <= rxR && !hit; ox++) {
+            const nx = ((rgx + ox) % gW + gW) % gW;
+            if ((gridMask[rowOff + nx] & ~playerMask) === 0) continue;
+            let i = this._gridHead[rowOff + nx];
+            while (i !== -1) {
+              if (this.alive[i]) {
+                const f = this.faction[i];
+                if (f > 0 && f < 255) {
+                  const rvE = this.rivals[f - 1];
+                  if (rvE && rvE.alive && rvE.disposition !== 'vassal' && rvE.disposition !== 'merged') {
+                    if (_simGeoDist2(this.px[i], this.py[i], relay.x, relay.y) < hitR2) {
+                      hit = true;
+                      break;
+                    }
+                  }
+                }
+              }
+              i = this._gridNext[i];
+            }
+          }
+        }
+        if (hit) {
+          destroyHeliostat(relay, this);
+          this._pushLimbAlert(relay.x, relay.y, '#d96b6b', 'Heliostat destroyed', 'skirmish', 5.0);
+        }
       }
     }
 

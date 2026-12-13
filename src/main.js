@@ -4,7 +4,9 @@ import { GAME } from './catalog.js';
 import {
   NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed,
   classifyGazePing, orientationBrief, commitOrientation, matchupTagFor, cardCountersFor,
-  newIntelMatrix, killScouts, intelState, overlayLine, InterruptBus
+  newIntelMatrix, killScouts, intelState, overlayLine, InterruptBus,
+  placeHeliostat, worldToFluxSector, getFluxAtWorld, progressiveDisclosureStage,
+  isSignalSpoofUnlocked, spoofUsesLeft, activateSignalSpoof
 } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
@@ -312,6 +314,7 @@ export function bootNMB() {
   const elChronSub = document.getElementById('chronSub');
   const elChronLog = document.getElementById('chronLog');
   const elMemStats = document.getElementById('memoryStats');
+  const elM4AttrStats = document.getElementById('m4AttributionStats');
   const elBpList = document.getElementById('blueprintList');
   const railDocSec = document.getElementById('railDoctrineSec');
   const railMemSec = document.getElementById('railMemorySec');
@@ -1273,6 +1276,80 @@ export function bootNMB() {
       }
     }
     if (m25Menu) renderM25RadialEntries();
+
+    // Phase C (R97 / R105): Modular Heliostat placement (W3+) & Signal Spoof (W4+) when M4 is enabled (progressive disclosure)
+    const m4On = Boolean(engine.m4 && engine.m4.enabled);
+    const helioUnlocked = m4On && Boolean(progressiveDisclosureStage(engine.windowNum || 1).modularRelays);
+    const helioRec = overrideBtnMap.get('m4:heliostat') || (helioUnlocked ? makeOverrideRow(
+      'm4:heliostat', 'Place Heliostat', 'Mirror sunlight from a sunlit site toward your Core', 'Sunlit site · relays solar beam to Core',
+      () => {
+        if (!engine.m4?.enabled || !progressiveDisclosureStage(engine.windowNum || 1).modularRelays) return false;
+        const flux = getFluxAtWorld(engine, radialWorld.x, radialWorld.y);
+        if (flux <= 0.05) return false;
+        const core = engine.bivouacs?.[0] || { x: radialWorld.x, y: radialWorld.y };
+        try {
+          placeHeliostat(engine, {
+            faction: 0,
+            sourceSunlit: true,
+            sector: worldToFluxSector(radialWorld.x, radialWorld.y),
+            targetSector: worldToFluxSector(core.x, core.y),
+            x: radialWorld.x,
+            y: radialWorld.y,
+            targetX: core.x,
+            targetY: core.y
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    ) : null);
+    if (helioRec) {
+      helioRec.btn.hidden = !helioUnlocked;
+      if (helioUnlocked) {
+        const relays = Array.isArray(engine.m4.modularRelays) ? engine.m4.modularRelays : [];
+        let activeHelios = 0;
+        for (let i = 0; i < relays.length; i++) {
+          const r = relays[i];
+          if (r && !r.destroyed && r.module === 'heliostat mirror' && r.faction === 0) activeHelios++;
+        }
+        const cap = GAME.m4Config?.maxHeliostatsPerFaction ?? 8;
+        const sunlit = getFluxAtWorld(engine, radialWorld.x, radialWorld.y) > 0.05;
+        helioRec.btn.disabled = engine.phase !== 'accumulation' || activeHelios >= cap || !sunlit;
+        helioRec.btn.setAttribute('aria-pressed', 'false');
+        helioRec.statusEl.textContent = sunlit ? `${activeHelios}/${cap}` : 'Nightside';
+        helioRec.statusEl.style.color = (activeHelios >= cap || !sunlit) ? 'var(--mist-quiet)' : 'var(--solar)';
+        helioRec.costEl.textContent = sunlit ? `Cap ${cap} · relays solar beam to Core` : 'Select a sunlit site';
+      }
+    }
+
+    const spoofUnlocked = m4On && isSignalSpoofUnlocked(engine);
+    const spoofRec = overrideBtnMap.get('m4:spoof') || (spoofUnlocked ? makeOverrideRow(
+      'm4:spoof', 'Signal Spoof', 'Broadcast a false Orientation and Scale to rival scouts', '1/window · masks Orientation & Scale',
+      () => {
+        if (!engine.m4?.enabled || !isSignalSpoofUnlocked(engine) || spoofUsesLeft(engine, 0) <= 0) return false;
+        const dirs = ['collection', 'expansion', 'aggression', 'consolidation'];
+        const curDir = engine.windowDirective || 'collection';
+        const idx = dirs.indexOf(curDir);
+        const shownDirection = dirs[(idx >= 0 ? idx + 1 : 0) % dirs.length];
+        const curScale = engine.m4.swarmScale || 'swarm';
+        const shownScale = curScale === 'swarm' ? 'condensed' : 'swarm';
+        const res = activateSignalSpoof(engine, 0, { shownDirection, shownScale });
+        return Boolean(res && res.ok);
+      }
+    ) : null);
+    if (spoofRec) {
+      spoofRec.btn.hidden = !spoofUnlocked;
+      if (spoofUnlocked) {
+        const usesLeft = spoofUsesLeft(engine, 0);
+        const activeSpoof = engine.m4.activeSpoofs?.[0] || null;
+        spoofRec.btn.disabled = engine.phase !== 'accumulation' || usesLeft <= 0;
+        spoofRec.btn.setAttribute('aria-pressed', String(Boolean(activeSpoof)));
+        spoofRec.statusEl.textContent = activeSpoof ? `Spoofing ${activeSpoof.shownDirection}` : `${usesLeft}/1 left`;
+        spoofRec.statusEl.style.color = activeSpoof ? 'var(--solar)' : (usesLeft <= 0 ? 'var(--mist-quiet)' : 'var(--solar)');
+        spoofRec.costEl.textContent = activeSpoof ? 'Pierced at 85% rival intel or contact' : '1/window · masks Orientation & Scale';
+      }
+    }
   }
 
   function openRadialAt(clientX, clientY) {
@@ -1423,6 +1500,19 @@ export function bootNMB() {
       const schemaCnt = engine.m2?.passiveSchemas ? engine.m2.passiveSchemas.length : 0;
       const schemaCap = engine.getSchemaCap ? engine.getSchemaCap() : (4 + (engine.hivemindLevel || 1));
       elMemStats.textContent = `Memory ${used} / ${cap}${frag > 0 ? ` (${frag} frag)` : ''} · Core ${coreCnt}/${maxCore} · Schemas ${schemaCnt}/${schemaCap} · L${engine.hivemindLevel}`;
+      if (elM4AttrStats) {
+        if (engine.m4?.enabled && m25Hud?.getM4Attribution) {
+          const attr = m25Hud.getM4Attribution(engine);
+          const fmtAttr = (arr) => arr.length
+            ? arr.map((s) => `${s.name} ${s.value >= 0 ? '+' : ''}${Math.round(s.value * 100)}%`).join(' · ')
+            : 'Baseline';
+          elM4AttrStats.textContent = `Drift: ${fmtAttr(attr.drift)} | Fidelity: ${fmtAttr(attr.fidelity)}`;
+          elM4AttrStats.hidden = false;
+        } else {
+          elM4AttrStats.textContent = '';
+          elM4AttrStats.hidden = true;
+        }
+      }
       const bpLines = [];
       for (const bp of engine.activeTrials) {
         const diagPct = Math.min(100, Math.max(0, Math.round((bp.diagProgress || 0) * 100)));
