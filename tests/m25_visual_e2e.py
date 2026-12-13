@@ -846,7 +846,7 @@ def bind_m25_engine(page: Page, harness: M25VisualHarness, seed: int = 424242) -
     )
     harness.render_frames(page, count=8, min_step_ms=20)
     enter_planet_accumulation(page, harness)
-    page.wait_for_function("() => document.body.classList.contains('m25-glass')", timeout=15000)
+    page.wait_for_function("() => document.body.classList.contains('m25-glass')", polling=50, timeout=15000)
 
 
 def m4_unobstructed(page: Page) -> dict[str, Any]:
@@ -1291,7 +1291,9 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
         """() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); } return out; }"""
     )
     page.set_input_files("#replayFile", replay_path)
-    page.wait_for_function("() => window.__nmb.m25Hud.replayActive()", timeout=10000)
+    # polling=50: make_init_script pauses window.requestAnimationFrame, so Playwright's default
+    # polling="raf" deadlocks whenever File.text().then(startReplay) finishes after the first check.
+    page.wait_for_function("() => window.__nmb.m25Hud.replayActive()", polling=50, timeout=10000)
     hashes = page.evaluate(
         """async () => {
       const hud = window.__nmb.m25Hud;
@@ -1453,7 +1455,7 @@ def main() -> int:
             page = context.new_page()
             attach_listeners(page, harness, allowed_origin)
             page.goto(url, wait_until="domcontentloaded", timeout=45000)
-            page.wait_for_function("() => Boolean(window.__nmb && window.__nmb.renderer)", timeout=30000)
+            page.wait_for_function("() => Boolean(window.__nmb && window.__nmb.renderer)", polling=50, timeout=30000)
             harness.render_frames(page, count=6, min_step_ms=20)
             try:
                 if args.suite in ("all", "matrix"):
