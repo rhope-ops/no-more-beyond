@@ -277,6 +277,9 @@ export const economyMethods = {
 
   forceDormancy() {
     if (this.phase === 'accumulation') {
+      if (this.m4 && this.m4.enabled) {
+        this._advanceNextWindow();
+      }
       this._enterIntrospection();
       return true;
     }
