@@ -135,4 +135,65 @@ test('A93-08', 'M4 introspection confirm persists string rarity labels (non-nume
   }
 });
 
+test('A93-09', 'M4 autoCycle hands-off completes 2+ full windows with directiveLocked and orientationLocked[0] === windowNum', 'C4', ['commitOrientation'], () => {
+  const eng = new NMBEngine(9309, { m4: true });
+  eng.autoCycle = true;
+  assert.equal(eng.phase, 'orientation', 'M4 starts in orientation');
+  // Advance Window 1 -> Window 2 -> Window 3 completely hands-off via _advanceNextWindow / step
+  for (let i = 0; i < 60 && eng.phase !== 'accumulation'; i++) eng.step(0.1);
+  assert.equal(eng.phase, 'accumulation', 'autoCycle exits W1 orientation/introspection into accumulation');
+  assert.equal(eng.directiveLocked, true, 'W1 directiveLocked must be true');
+  assert.equal(eng.m4.orientationLocked[0], eng.windowNum, 'W1 orientationLocked[0] === windowNum');
+
+  // Force Window 1 -> Window 2 advance
+  assert.equal(eng._advanceNextWindow(), true, 'W1 -> W2 advance succeeds');
+  assert.equal(eng.windowNum, 2, 'advanced to window 2');
+  assert.equal(eng.directiveLocked, true, 'W2 autoCycle must auto-lock directive on new window');
+  assert.equal(eng.m4.orientationLocked[0], 2, 'W2 orientationLocked[0] === 2');
+  assert.equal(eng.phase, 'accumulation', 'W2 autoCycle flows through orientation + introspection into accumulation');
+
+  // Force Window 2 -> Window 3 advance
+  assert.equal(eng._advanceNextWindow(), true, 'W2 -> W3 advance succeeds');
+  assert.equal(eng.windowNum, 3, 'advanced to window 3');
+  assert.equal(eng.directiveLocked, true, 'W3 autoCycle must auto-lock directive on new window');
+  assert.equal(eng.m4.orientationLocked[0], 3, 'W3 orientationLocked[0] === 3');
+  assert.equal(eng.phase, 'accumulation', 'W3 autoCycle flows through orientation + introspection into accumulation');
+});
+
+test('A93-10', 'M4 introspection preserves volatileBuffer blueprint_gamble offers (length 5, 5th offDirection pivot) and codifies/fails cleanly', 'C4', ['buildDraftPool'], () => {
+  let sawPass = false;
+  let sawFail = false;
+  for (let s = 1; s <= 25 && !(sawPass && sawFail); s++) {
+    const eng = new NMBEngine(20100 + s * 13, { m4: true });
+    eng.phase = 'accumulation';
+    eng.archivedBlueprints.push({ id: 'BP-FILL', name: 'Filler', tier: 4, cat: 3, cost: 80, efficiency: 1.2, origin: 'INSIGHT' });
+    eng.volatileBuffer.push({
+      id: 'BP-HUGE', name: 'DIR-MK-V MATRIX', tier: 5, cat: 5, cost: 180,
+      efficiency: 1.9, anomalyDelta: 0, flawed: false, diagnosed: true, diagProgress: 1, decay: 1.0, origin: 'REVELATION'
+    });
+    eng._enterIntrospection();
+    assert.equal(eng.phase, 'introspection', 'entered M4 introspection');
+    const bpPool = eng.introspectionPools.blueprint;
+    assert.equal(bpPool.length, 5, 'M4 blueprint pool must remain length 5 with volatile offer');
+    assert.equal(bpPool[0].kind, 'blueprint_gamble', 'volatileBuffer blueprint must appear as blueprint_gamble at slot 0');
+    assert.equal(bpPool[0].rarity, 'Volatile', 'volatile blueprint keeps string rarity Volatile');
+    assert.equal(bpPool[4].offDirection, true, '5th card must remain the offDirection pivot card');
+    assert.equal(eng.introspectionOffers[0].kind, 'blueprint_gamble', 'introspectionOffers[0] mirrors blueprint_gamble');
+    assert.ok(bpPool[0].fidelityPct >= 5 && bpPool[0].fidelityPct < 100, 'fidelityPct is a partial gamble');
+
+    const xp0 = eng.schemaXp;
+    const arch0 = eng.archivedBlueprints.length;
+    assert.equal(eng.chooseIntrospectionCard(0), true, 'chooseIntrospectionCard(0) succeeds under M4');
+    assert.equal(eng.phase, 'accumulation', 'M4 introspection confirm transitions to accumulation');
+    if (eng.archivedBlueprints.length > arch0) sawPass = true;
+    else {
+      sawFail = true;
+      assert.ok(eng.schemaXp >= xp0 + Math.min(40, Math.round(180 * 0.25)), 'failed M4 gamble grants failure schemaXp');
+    }
+  }
+  assert.ok(sawFail, 'M4 volatile blueprint gamble must exercise failure path across seeds');
+  assert.ok(sawPass, 'M4 volatile blueprint gamble must exercise codification pass path across seeds');
+});
+
 run();
+

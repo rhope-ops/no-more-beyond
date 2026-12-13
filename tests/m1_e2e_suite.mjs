@@ -12,7 +12,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import {
-  NMBEngine,
+  NMBEngine as BaseNMBEngine,
   CAT_COLLECTOR,
   CAT_EXPLORER,
   CAT_LOGISTIC,
@@ -35,6 +35,14 @@ import {
 } from '../src/sim.js';
 import { GAME } from '../src/catalog.js';
 import { NMBAudio } from '../src/audio.js';
+
+// Phase A (M1) contract: M1 E2E tests construct engines with { m25: false, m4: false } unless overridden,
+// matching tests/m1_sim.test.mjs so M1 regression checks stay flag-off regardless of GAME.m25 / GAME.m4 defaults.
+class NMBEngine extends BaseNMBEngine {
+  constructor(seed, config = {}) {
+    super(seed, { m25: false, m4: false, ...config });
+  }
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
