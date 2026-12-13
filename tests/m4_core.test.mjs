@@ -255,4 +255,72 @@ test('A95-01', 'R103 HUD Drift/Fidelity attribution caps at <= 3 named sources',
   assert.ok(eng.m4.getFidelityAttribution().length <= 3);
 });
 
+test('A82-03', 'R102 serialize -> safeLoad preserves custom rival policyGenomes bit-identically and clamps hostile hiveCount/NaN childShare', 'C1', ['migrateM4Save', 'computeQuotas', 'carveSchismQuota'], (M4) => {
+  const e1 = new NMBEngine(12345, { m4: true });
+  assert.ok(e1.rivals.length >= 1, 'engine has at least 1 rival');
+  const customGenome = [777, -321, 150, 100, 350, -50, 250, -666];
+  for (let i = 0; i < customGenome.length; i++) e1.m4.policyGenomes[1][i] = customGenome[i];
+  const json = e1.serialize();
+  const e2 = NMBEngine.safeLoad(json);
+  assert.ok(e2 && e2.m4 && e2.m4.enabled, 'loaded engine has m4 enabled');
+  assert.deepEqual(Array.from(e2.m4.policyGenomes[1]), customGenome, 'rival policyGenomes[1] round-trips bit-identically');
+
+  // Hostile oversized policyGenomes array in save is clamped to <= 16 hives
+  const hostile = { v: 2, m4: { m4Version: 1, policyGenomes: Array.from({ length: 128 }, () => [1, 2, 3, 4, 5, 6, 7, 8]) } };
+  const mig = M4.migrateM4Save(hostile);
+  assert.ok(mig.m4.policyGenomes.length <= 16, 'hiveCount clamped to <= 16');
+  assert.ok(mig.m4.intelMatrix.length <= 16, 'intelMatrix rows clamped to <= 16');
+
+  // NaN / non-finite childShare in carveSchismQuota defaults safely to 0.5
+  const q0 = M4.computeQuotas({ maxProbes: 131072, activeHives: 4 });
+  const qNaN = M4.carveSchismQuota(q0, { parent: 0, childShare: Number.NaN });
+  assert.ok(Number.isFinite(qNaN.reserve[0]) && Number.isFinite(qNaN.reserve[qNaN.childIndex]), 'no NaN propagation');
+  assert.equal(qNaN.reserve[0] + qNaN.reserve[qNaN.childIndex], q0.reserve[0], 'parent + child slots conserved on NaN childShare');
+});
+
+test('A83-08', 'Condensed merge retires donor probe cleanly (0 leaked slots, exact activeCount/playerProbeCount/_factionCounts/_freeTop, clamped HP)', 'C1', ['spawnTestProbe', 'setScale', 'liveCount', 'tierHistogram'], (M4) => {
+  const e = new NMBEngine(4242, { m4: true });
+  e.phase = 'accumulation';
+  for (let k = 0; k < 8; k++) M4.spawnTestProbe(e, { caste: 'collector', region: 0, faction: 0, tier: 1 });
+  const freeBefore = e._freeTop;
+  const liveBefore = M4.liveCount(e);
+  const playerBefore = e.playerProbeCount;
+  M4.setScale(e, 0, 'condensed');
+  e.step(0.1);
+  const liveAfter = M4.liveCount(e);
+  const mergedCount = liveBefore - liveAfter;
+  assert.ok(mergedCount >= 1, `expected at least 1 condensed merge, got ${mergedCount}`);
+  assert.equal(e.activeCount, liveAfter, 'activeCount matches liveCount exactly');
+  const hist0 = M4.tierHistogram(e, 0);
+  const actualPlayer = hist0.reduce((a, b) => a + b, 0);
+  assert.equal(e.playerProbeCount, actualPlayer, 'playerProbeCount matches live player probes');
+  assert.equal(e._factionCounts[0], actualPlayer, '_factionCounts[0] matches live player probes');
+  assert.ok(actualPlayer <= playerBefore - 1, 'player probe count decreased on merge');
+  assert.equal(e._freeTop, freeBefore + mergedCount, '_freeTop incremented by exact merged donor count (0 leaked slots)');
+  // Verify promoted Tier-2 collector HP is clamped to Tier-2 hpMax (10 + 2*5 = 20)
+  const hw = Math.min(e.maxProbes, e._highWaterSlot);
+  for (let i = 0; i < hw; i++) {
+    if (e.alive[i] && e.faction[i] === 0 && e.tier[i] === 2) {
+      const hpMax2 = 10 + 2 * 5 + (e.cat[i] === 3 ? 10 : 0) + (e.cat[i] === 5 ? 12 : 0);
+      assert.ok(e.hp[i] <= hpMax2, `promoted Tier-2 probe HP (${e.hp[i]}) <= hpMax (${hpMax2})`);
+    }
+  }
+});
+
+test('A83-09', 'massLedger never masks external mass deletion into negative incomeMu (surfaces deletedMu and conservationDrift)', 'C1', ['totalMass', 'massIncome'], (M4) => {
+  const e = new NMBEngine(4242, { m4: true });
+  e.phase = 'accumulation';
+  e.resources.common = 25;
+  e.step(0.1);
+  const massBefore = M4.totalMass(e);
+  const incomeBefore = M4.massIncome(e);
+  // Externally delete 25 common mass (= 25,000 mu)
+  e.resources.common = 0;
+  e.step(0.1);
+  assert.ok(M4.massIncome(e) >= incomeBefore, 'incomeMu never goes negative to mask mass deletion');
+  assert.ok(e.m4.massLedger.deletedMu >= 20000, `deletedMu surfaces external mass drop (got ${e.m4.massLedger.deletedMu})`);
+  assert.ok(e.m4.massLedger.conservationDrift < 0, `conservationDrift surfaces negative drift (got ${e.m4.massLedger.conservationDrift})`);
+  assert.notEqual(M4.totalMass(e), massBefore + (M4.massIncome(e) - incomeBefore), 'conservation check catches external mass deletion');
+});
+
 run();
