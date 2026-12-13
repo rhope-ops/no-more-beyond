@@ -196,17 +196,17 @@ const _M4_REGION_COUNT = _M4_REGION_COLS * _M4_REGION_ROWS;
 const _M4_MAX_FACTIONS = 16;
 const _M4_GENOME_AXES = 8;
 
-// 9 legacy personality archetypes -> deterministic 8-axis Int16Array seed rows (range [-1000, 1000])
+// 9 legacy personality archetypes -> deterministic 8-axis Int16Array seed rows (single home: ARCHETYPE_SEEDS)
 const _M4_PERSONALITY_SEEDS = Object.freeze({
-  hoarder: [200, -100, 350, 300, 150, 100, -50, 350],
-  expansionist: [100, 450, -50, -250, 100, 50, 200, -100],
-  zealot: [450, 100, -200, 150, 250, 400, 150, -150],
-  opportunist: [200, 200, 50, -100, 200, 150, 450, 50],
-  sentinel: [-150, -150, 400, 400, 50, 250, -100, 300],
-  erratic: [150, 250, -100, 0, 450, 200, 350, 150],
-  curious: [-50, 300, 150, 100, 350, -50, 250, 400],
-  pragmatist: [50, 100, 200, 100, 150, 100, 150, 200],
-  desperate: [350, 150, -300, -200, 400, 350, 400, -200]
+  hoarder: ARCHETYPE_SEEDS[0],
+  expansionist: ARCHETYPE_SEEDS[1],
+  zealot: ARCHETYPE_SEEDS[2],
+  opportunist: ARCHETYPE_SEEDS[3],
+  sentinel: ARCHETYPE_SEEDS[4],
+  erratic: ARCHETYPE_SEEDS[5],
+  curious: ARCHETYPE_SEEDS[6],
+  pragmatist: ARCHETYPE_SEEDS[7],
+  desperate: ARCHETYPE_SEEDS[8]
 });
 
 const _M4_CASTE_TO_CAT = Object.freeze({

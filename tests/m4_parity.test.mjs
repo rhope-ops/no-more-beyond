@@ -47,6 +47,36 @@ test('A88-03', 'Plasmid copies 1 weighted genome row; Schism child inherits a mu
   assert.notEqual(sc.genome[3], g0[3]);
 });
 
+test('A88-03-rollover', '1-window targeted Phage scramble applied in Window 1 stays active during Window 2 rollover/commitAllHives and clears on Window 3 rollover', 'C5', ['applyPhageScrambleToEngine', 'commitAllHives', 'scoreGenomeOrientation'], (M4) => {
+  const eng = new NMBEngine(95, { m4: true });
+  eng.skipIntro();
+  assert.equal(eng.windowNum, 1, 'starts in Window 1');
+
+  // Give rival 1 a strongly aggressive base genome so inverting axis 0 flips its committed direction
+  eng.m4.policyGenomes[1] = Int16Array.from([850, 0, 0, 0, 0, 0, 0, 0]);
+  const sc = M4.applyPhageScrambleToEngine(eng, 1, 0, 1);
+  assert.ok(sc, 'scramble applied');
+  assert.equal(sc.untilWindow, 2, '1-window scramble targets Window 2');
+  assert.ok(sc.genome[0] < 0, 'axis 0 inverted into negative territory');
+
+  // Rollover W1 -> W2: scramble must remain active and be used by commitAllHives(eng)
+  eng._advanceNextWindow();
+  assert.equal(eng.windowNum, 2, 'advanced to Window 2');
+  assert.ok(eng.m4.activePhageScrambles[1] !== null, 'scramble stays active during Window 2');
+  assert.equal(eng.m4.activePhageScrambles[1].untilWindow, 2);
+  assert.notEqual(eng.m4.factionDirections[1], 'aggression', 'Window 2 commitAllHives used scrambled genome');
+
+  // Verify direct commitAllHives in Window 2 matches scrambled genome decision
+  const decW2 = M4.commitAllHives(eng)[1];
+  assert.notEqual(decW2.direction, 'aggression', 'commitAllHives at Window 2 honors active scramble');
+
+  // Rollover W2 -> W3: scramble expires and rival reverts to base aggressive genome
+  eng._advanceNextWindow();
+  assert.equal(eng.windowNum, 3, 'advanced to Window 3');
+  assert.equal(eng.m4.activePhageScrambles[1], null, 'scramble clears on Window 3 rollover');
+  assert.equal(eng.m4.factionDirections[1], 'aggression', 'Window 3 commitAllHives reverts to base genome');
+});
+
 test('A88-04', '50-seed bit-identical hash with 0 cheats (two runs per seed)', 'C5', ['runBotMatch'], (M4) => {
   for (let seed = 1; seed <= 50; seed++) {
     const a = M4.runBotMatch({ seed, windows: 3 }), b = M4.runBotMatch({ seed, windows: 3 });

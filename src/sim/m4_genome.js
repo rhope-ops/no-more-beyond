@@ -51,8 +51,8 @@ function _m4gMix32(a, b, c, d = 0) {
 }
 
 function _m4gUnitSigned(h) {
-  // Maps uint32 -> [-1, 1]
-  return ((h >>> 0) / 0x7fffffff) - 1.0;
+  // Maps uint32 -> [-1, 1)
+  return ((h >>> 0) / 0x80000000) - 1.0;
 }
 
 // E104: Stateless deterministic hash(seed, window, hiveId) tie-break (zero rng.world drift)
@@ -159,7 +159,7 @@ export function commitAllHives(eng, { order = null } = {}) {
     const id = uniqueIds[i];
     const baseGenome = m?.policyGenomes?.[id] || genomeFor(seed, id % ARCHETYPE_SEEDS.length);
     const activeScramble = m?.activePhageScrambles?.[id];
-    const effGenome = (activeScramble && activeScramble.untilWindow > win && activeScramble.genome)
+    const effGenome = (activeScramble && activeScramble.untilWindow >= win && activeScramble.genome)
       ? activeScramble.genome
       : baseGenome;
     const prevDir = m?.factionDirections?.[id] || null;

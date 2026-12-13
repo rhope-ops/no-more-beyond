@@ -1191,7 +1191,7 @@ export const economyMethods = {
       if (Array.isArray(this.m4.activePhageScrambles)) {
         for (let i = 0; i < this.m4.activePhageScrambles.length; i++) {
           const sc = this.m4.activePhageScrambles[i];
-          if (sc && sc.untilWindow <= this.windowNum) this.m4.activePhageScrambles[i] = null;
+          if (sc && sc.untilWindow < this.windowNum) this.m4.activePhageScrambles[i] = null;
         }
       }
       evaluateDominoCollapse(this);
