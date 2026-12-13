@@ -115,8 +115,10 @@ export function stepLiveEngine(engine, clock, frameSec, dilatedScale = 1, m25Sca
   if (ip.engine !== engine) invalidateInterp(ip);
   const phase = engine.phase;
   const spd = phase === 'accumulation' ? Math.max(1, engine.speedMult || 1) : 1;
+  const m4Bus = (engine.m4 && engine.m4.enabled && engine.m4.interruptBus) ? engine.m4.interruptBus : null;
+  const m4Scale = m4Bus ? m4Bus.simScale() : 1;
   const stepSec = GAME.pacing.simStepSec;
-  const n = planSimSteps(clock, rawDt, dilatedScale * m25Scale * spd, stepSec);
+  const n = planSimSteps(clock, rawDt, dilatedScale * m25Scale * m4Scale * spd, stepSec);
   let done = 0;
   while (done < n) {
     if (engine.phase !== phase || engine.miraclePrompt || engine.collapsePrompt) {
@@ -126,6 +128,7 @@ export function stepLiveEngine(engine, clock, frameSec, dilatedScale = 1, m25Sca
     }
     if (done === n - 1) snapshotProbes(ip, engine);
     engine.step(stepSec / spd, 0);
+    if (m4Bus && m4Bus.dilatedStepsRemaining > 0) m4Bus.tickDilation(1);
     done++;
   }
   if (ip.engine === engine) {

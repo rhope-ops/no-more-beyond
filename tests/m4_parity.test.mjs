@@ -63,6 +63,44 @@ test('A88-05', 'mirrored genomes win within 50 +- 7%', 'C5', ['runMirrorMatch'],
   // TODO(open question Q6): mirror match count is not in the spec; 200 is a placeholder (A89 uses 400 seeds).
 });
 
+test('A95-03', 'R95/R96/R100/R103/R105 full A95: Thermal Signature (MK-IV/MK-V Condensed nightside, 0 extra draws), HUD <=3 cap, W1-W4+ ladder, 0 filler cards', 'C5', ['hasNightsideThermalSignature', 'capAttributionSources', 'progressiveDisclosureStage', 'auditCardCatalogForFiller', 'applyPhageScrambleToEngine'], (M4) => {
+  // Nightside Thermal Signature: MK-IV/MK-V Condensed elites glow through fog on nightside at W4+
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 4, scale: 'condensed', sunDot: -0.2, windowNum: 4, m4Enabled: true }), true);
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'condensed', sunDot: -0.5, windowNum: 6, m4Enabled: true }), true);
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 3, scale: 'condensed', sunDot: -0.2, windowNum: 4, m4Enabled: true }), false, 'MK-III does not emit thermal signature');
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'swarm', sunDot: -0.2, windowNum: 4, m4Enabled: true }), false, 'Swarm stays diffuse and cool');
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'condensed', sunDot: 0.4, windowNum: 4, m4Enabled: true }), false, 'Dayside does not trigger nightside thermal signature');
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'condensed', sunDot: -0.2, windowNum: 3, m4Enabled: true }), false, 'Locked before W4+ progressive disclosure');
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'condensed', sunDot: -0.2, windowNum: 4, m4Enabled: false }), false, 'Gated on m4Enabled');
+
+  // HUD <= 3 attribution cap (R103)
+  const capped = M4.capAttributionSources([
+    { name: 'Exhaustion', value: 0.2 },
+    { name: 'Solar Storm', value: 0.3 },
+    { name: 'Regional Tax', value: 0.5 },
+    { name: 'Condensed Scale', value: -0.4 },
+    { name: 'Drift Cut', value: -0.1 }
+  ]);
+  assert.equal(capped.length, 3, 'HUD attribution caps at <= 3 named sources');
+
+  // W1-W4+ progressive disclosure ladder (R105)
+  assert.equal(M4.progressiveDisclosureStage(1).thinkingOverlay, false);
+  assert.equal(M4.progressiveDisclosureStage(2).thinkingOverlay, true);
+  assert.equal(M4.progressiveDisclosureStage(3).modularRelays, true);
+  assert.equal(M4.progressiveDisclosureStage(4).thermalSignatures, true);
+
+  // Card catalog audit: 0 bare +X% filler cards (R96)
+  const audit = M4.auditCardCatalogForFiller();
+  assert.equal(audit.fillerCount, 0, '0 bare +X% filler cards');
+
+  // Live engine Phage scramble expires after 1 window
+  const eng = new NMBEngine(95, { m4: true });
+  const origAxis2 = eng.m4.policyGenomes[1][2];
+  const sc = M4.applyPhageScrambleToEngine(eng, 1, 2, 1);
+  assert.ok(sc && sc.genome[2] !== origAxis2, 'Phage scrambles targeted rival axis');
+  assert.equal(sc.untilWindow, (eng.windowNum || 1) + 1, 'Phage scramble lasts 1 window');
+});
+
 // ---- A89: stratified 5-bot parity, B5, Tall-vs-Wide (R94, R99, R100) -> wave C6
 test('A89-01', 'B5 Hands-Off scores 65-75% of the best active bot (+33-54% active edge)', 'C6', ['runBotLadder'], (M4) => {
   const r = M4.runBotLadder({ seeds: 50 });

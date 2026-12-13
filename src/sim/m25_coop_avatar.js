@@ -8,6 +8,7 @@
 // Zero circular imports; zero hot-loop GC allocations.
 
 import { TEL, M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_SEA_LEVEL, M25_QUARRY_FLOOR_MIN, worldToFlowCell } from './m25.js';
+import { transferPlasmid } from './m4_genome.js';
 
 export const ASM_SLOTS_PER_FAC = 16;
 export const ASM_FREE = 0;
@@ -261,6 +262,18 @@ export function attemptPhageInjection(coop, attackerFac, victimFac, curTick, vic
   coop.crisprUntil[vic] = curTick + 1800; // 180 s faction-wide victim CRISPR immunity
   const maxInfected = Math.min(78, Math.floor(victimProbeCount * 0.10));
   return { ok: true, maxInfected, minVictimFloor: 40, fidelityFloor: 0.55 };
+}
+
+// --- R100 (Wave C5): Behavioural Plasmid copies 1 weighted genome row between hives (m4-gated) ---
+export function applyBehaviouralPlasmid(engine, donorFac, recipientFac, seed = 1) {
+  const m = engine && engine.m4;
+  if (!m || !m.enabled || !m.policyGenomes) return null;
+  const d = donorFac & 15;
+  const r = recipientFac & 15;
+  if (d === r || !m.policyGenomes[d] || !m.policyGenomes[r]) return null;
+  const out = transferPlasmid(m.policyGenomes[d], m.policyGenomes[r], { seed });
+  m.policyGenomes[r] = out.genome;
+  return out;
 }
 
 // --- R69: Orbital Bolide Impact & Dormant Precursor Spire ---

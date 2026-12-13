@@ -67,6 +67,23 @@ import {
   stepM4Scouting
 } from './m4_intel.js';
 
+import {
+  GENOME_AXES,
+  ARCHETYPE_SEEDS,
+  tieBreak,
+  genomeFor,
+  scoreGenomeOrientation,
+  commitAllHives,
+  transferPlasmid,
+  schismChildGenome,
+  phageScramble,
+  applyPhageScrambleToEngine,
+  runBotMatch,
+  runMirrorMatch,
+  hasNightsideThermalSignature,
+  InterruptBus
+} from './m4_genome.js';
+
 export {
   seedSky,
   fluxAt,
@@ -124,7 +141,21 @@ export {
   buildDraftPool,
   buildThinkingOverlayLines,
   evaluateDominoCollapse,
-  stepM4Scouting
+  stepM4Scouting,
+  GENOME_AXES,
+  ARCHETYPE_SEEDS,
+  tieBreak,
+  genomeFor,
+  scoreGenomeOrientation,
+  commitAllHives,
+  transferPlasmid,
+  schismChildGenome,
+  phageScramble,
+  applyPhageScrambleToEngine,
+  runBotMatch,
+  runMirrorMatch,
+  hasNightsideThermalSignature,
+  InterruptBus
 };
 
 export const M4_VERSION = 1;
@@ -351,6 +382,10 @@ export function initM4State(seed = 20261209, config = {}) {
     _prevScoutWatchCounts: new Int32Array(_M4_MAX_FACTIONS * _M4_MAX_FACTIONS),
     _scoutExplorerCounts: new Int32Array(_M4_MAX_FACTIONS),
     _prevScoutExplorerCounts: new Int32Array(_M4_MAX_FACTIONS),
+    // Wave C5: Policy Genome Scrambles & Scoped Priority Interrupt Bus (R99, R100)
+    interruptBus: new InterruptBus(),
+    activePhageScrambles: new Array(_M4_MAX_FACTIONS).fill(null),
+    phageTargetAxis: 0,
     lastWindowFrostLosses: 0,
     lastGazePing: { action: null, elapsedMs: 0, x: 0, y: 0 },
     hudDriftSources: [],
@@ -470,10 +505,16 @@ export function syncM4AfterReset(eng, { preserveGenomes = false } = {}) {
   m.quotas = computeQuotas({ maxProbes: m.maxProbesHeader, activeHives });
   m.quotaRecomputedPhases = ['orientation'];
   if (!preserveGenomes && Array.isArray(eng.rivals)) {
+    const pKeys = Object.keys(_M4_PERSONALITY_SEEDS);
+    m.policyGenomes[0] = genomeFor(eng.seed, 7);
     for (let i = 0; i < eng.rivals.length && i + 1 < _M4_MAX_FACTIONS; i++) {
-      m.policyGenomes[i + 1] = _m4SeedGenome(eng.rivals[i]?.personality);
+      const pKey = String(eng.rivals[i]?.personality || 'pragmatist').toLowerCase();
+      const idx = pKeys.indexOf(pKey);
+      m.policyGenomes[i + 1] = genomeFor((eng.seed ^ ((i + 1) * 2654435761)) >>> 0, idx >= 0 ? idx : (i % ARCHETYPE_SEEDS.length));
     }
   }
+  if (m.interruptBus) m.interruptBus.resetWindow();
+  if (m.activePhageScrambles) m.activePhageScrambles.fill(null);
   _m4RefreshHistogramsAndDirectors(eng);
   const mu = _m4ComputeWorldMassMu(eng);
   m.massLedger.initialized = true;

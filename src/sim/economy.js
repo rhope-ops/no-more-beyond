@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas } from './m4.js';
+import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas, commitAllHives } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -1187,10 +1187,18 @@ export const economyMethods = {
       this.m4.spoofUsed.fill(0);
       this.m4.activeSpoofs.fill(null);
       this.m4.orientationLocked.fill(0);
+      if (this.m4.interruptBus) this.m4.interruptBus.resetWindow();
+      if (Array.isArray(this.m4.activePhageScrambles)) {
+        for (let i = 0; i < this.m4.activePhageScrambles.length; i++) {
+          const sc = this.m4.activePhageScrambles[i];
+          if (sc && sc.untilWindow <= this.windowNum) this.m4.activePhageScrambles[i] = null;
+        }
+      }
       evaluateDominoCollapse(this);
       const activeHives = 1 + (Array.isArray(this.rivals) ? this.rivals.filter((r) => r && r.alive !== false).length : 0);
       this.m4.quotas = computeQuotas({ maxProbes: this.m4.maxProbesHeader, activeHives });
       this.m4.quotaRecomputedPhases.push('orientation');
+      commitAllHives(this);
       this.phase = 'orientation';
       this.phaseTime = 0;
       return true;

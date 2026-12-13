@@ -106,7 +106,8 @@ export {
   orientationBrief, buildDraftPool, commitOrientation,
   newIntelMatrix, stepIntel, killScouts, intelState,
   overlayLine, buildThinkingOverlayLines, matchupTagFor, tellsFor,
-  cardCountersFor, progressiveDisclosureStage
+  cardCountersFor, progressiveDisclosureStage,
+  InterruptBus, hasNightsideThermalSignature
 } from './m4.js';
 
 export class NMBEngine {
