@@ -2,6 +2,55 @@
 // Spec: docs/specs/von-neumann-phase-c-spec.md (R93, R94, R95, R102, R103, E96, E103).
 // All runtime behavior is strictly gated behind GAME.m4 / config.m4 (default false until Wave C6).
 import { GAME } from '../catalog.js';
+import {
+  seedSky,
+  fluxAt,
+  solarGeneration,
+  coreSolarFloor,
+  coldCognitionAt,
+  evaluateUmbraDisc,
+  computeSunDirFromSky,
+  updateM4SolarGrid,
+  getFluxAtWorld,
+  worldToFluxSector,
+  fluxSectorToWorld,
+  recessionSchedule,
+  settleStep,
+  settleCargoAtTerminator,
+  settleDuskAttrition,
+  placeHeliostat,
+  beamsOnSector,
+  solarBurning,
+  destroyHeliostat,
+  applyWeatherToFlux,
+  faultQuake,
+  attachM4SolarProbes
+} from './m4_solar.js';
+
+export {
+  seedSky,
+  fluxAt,
+  solarGeneration,
+  coreSolarFloor,
+  coldCognitionAt,
+  evaluateUmbraDisc,
+  computeSunDirFromSky,
+  updateM4SolarGrid,
+  getFluxAtWorld,
+  worldToFluxSector,
+  fluxSectorToWorld,
+  recessionSchedule,
+  settleStep,
+  settleCargoAtTerminator,
+  settleDuskAttrition,
+  placeHeliostat,
+  beamsOnSector,
+  solarBurning,
+  destroyHeliostat,
+  applyWeatherToFlux,
+  faultQuake,
+  attachM4SolarProbes
+};
 
 export const M4_VERSION = 1;
 export const M4_VALID_MAX_PROBES = Object.freeze([65535, 131072, 524288]);
@@ -170,6 +219,22 @@ export function initM4State(seed = 20261209, config = {}) {
     seed: seed >>> 0,
     maxProbesHeader,
     seededSky: null,
+    sky: null,
+    usesEclipseSubstream: true,
+    fluxGrid: null,
+    umbraDisc: new Float32Array(4),
+    solarFx: new Float32Array(4),
+    heliostatAfterglows: [],
+    recessionClock: 0,
+    _fluxRowCursor: 0,
+    _recessionProbeCursor: 0,
+    _weatherIonReg: -1,
+    lStar: 1.0,
+    lStarBase: 1.0,
+    sysOcclusion: 0.0,
+    faultForecast: null,
+    _forcedEclipse: null,
+    _frostVisualBoost: 0,
     swarmScale: 'swarm',
     factionScales,
     modularRelays: [],
@@ -262,10 +327,12 @@ function _m4ComputeWorldMassMu(eng) {
   const alive = eng.alive;
   const tier = eng.tier;
   const cargo = eng.cargo;
+  const cargoType = eng.cargoType;
   for (let i = 0; i < hw; i++) {
     if (!alive[i]) continue;
     const tIdx = Math.max(0, Math.min(4, ((tier[i] || 1) | 0) - 1));
-    sum += _M4_TIER_MASS[tIdx] + (cargo[i] || 0);
+    const cMass = (cargoType && cargoType[i] === 5) ? 0 : (cargo[i] || 0);
+    sum += _M4_TIER_MASS[tIdx] + cMass;
   }
   return Math.round(sum * 1000);
 }
@@ -316,6 +383,10 @@ export function syncM4AfterReset(eng, { preserveGenomes = false } = {}) {
   m.massLedger.incomeMu = 0;
   m.massLedger.deletedMu = 0;
   m.massLedger.conservationDrift = 0;
+  // Wave C2: Seeded Sky (eclipse substream, leaves rng.world untouched), solar grid & A86 probes
+  if (!m.sky) seedSky(eng.seed, eng);
+  updateM4SolarGrid(eng, 0);
+  attachM4SolarProbes(eng);
   // Attach browser probe for A87-02 (overridden with full UI dispatch hook in src/main.js)
   m.gazePingProbe = () => ({
     tap: classifyGazePing(80, GAME.m4Config?.gazeHoldMs ?? 350),
@@ -418,12 +489,13 @@ export function stepM4Tick(eng, _dt) {
   const px = eng.px;
   const py = eng.py;
   const cargo = eng.cargo;
+  const cargoType = eng.cargoType;
   let probeMassSum = 0;
 
   for (let i = 0; i < hw; i++) {
     if (!alive[i]) continue;
     const tIdx = Math.max(0, Math.min(4, ((tier[i] || 1) | 0) - 1));
-    probeMassSum += _M4_TIER_MASS[tIdx] + (cargo[i] || 0);
+    probeMassSum += _M4_TIER_MASS[tIdx] + ((cargoType && cargoType[i] === 5) ? 0 : (cargo[i] || 0));
     const fac = faction[i] | 0;
     if (fac >= 0 && fac < _M4_MAX_FACTIONS) {
       m.tierHistograms[fac][tIdx]++;
@@ -486,11 +558,15 @@ export function stepM4Tick(eng, _dt) {
     }
   }
 
+  // Wave C2: Update 64x48 Flux grid, Umbra Disc, Heliostat afterglows, and staggered Rolling Recession
+  updateM4SolarGrid(eng, _dt || 0.1);
+  settleStep(eng, _dt || 0.1);
+
   // Update HUD 3-source attribution cache (R103)
   m.hudDriftSources = computeDriftAttribution(eng);
   m.hudFidelitySources = computeFidelityAttribution(eng);
 
-  // Merge conserves probe mass 1:1 (2 * 2^t + cargoA + cargoB === 2^(t+1) + (cargoA + cargoB)), so postMu === preMu
+  // Merge and terminator frost conversion conserve mass 1:1, so postMu === preMu
   m.massLedger.lastWorldMu = preMu;
 }
 
@@ -864,6 +940,21 @@ export function totalMass(eng) {
 
 export function massIncome(eng) {
   return eng?.m4?.massLedger?.incomeMu ?? 0;
+}
+
+export function massLedger(eng) {
+  const m = eng?.m4;
+  if (m && m.enabled && !m.massLedger.initialized) {
+    syncM4AfterReset(eng);
+  }
+  const total = _m4ComputeWorldMassMu(eng);
+  const ml = m?.massLedger;
+  return {
+    total,
+    income: ml ? ml.incomeMu : 0,
+    deleted: ml ? ml.deletedMu : 0,
+    drift: ml ? (total - (ml.initialMu + ml.incomeMu)) : 0
+  };
 }
 
 export function quotaRecomputedAt(eng) {

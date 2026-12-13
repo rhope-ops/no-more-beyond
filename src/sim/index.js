@@ -28,7 +28,7 @@ import { m25PlayerMethods } from './m25_player.js';
 import { m25WorldMethods } from './m25_world.js';
 import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration, resolveRegionalEcotype, m25StepRogueSchism } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
-import { stepM4Tick } from './m4.js';
+import { stepM4Tick, coldCognitionAt, getFluxAtWorld } from './m4.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -191,7 +191,14 @@ export class NMBEngine {
     if (pings.length > 0) {
       const driftPen = GAME.antiSnowball?.exhaustion?.driftPenalty ?? 0.15;
       const exhDriftMult = 1 + driftPen * (this.m2 ? (this.m2.windowExhaustion || 0) : 0);
-      const driftStep = GAME.delegation.baseDriftPerSec * (this.activeGambits.volatile_compress > 0 ? 1.5 : 1.0) * (1 - this.mods.driftCut) * exhDriftMult * dt;
+      let m4DriftMult = 1.0;
+      if (this.m4 && this.m4.enabled) {
+        const core = this.bivouacs && this.bivouacs[0];
+        const cold = coldCognitionAt(getFluxAtWorld(this, core ? core.x : 0, core ? core.y : 0));
+        m4DriftMult *= cold.driftMult;
+        if (this.m4.swarmScale === 'condensed') m4DriftMult *= (GAME.m4Config?.condensedDriftMult ?? 0.60);
+      }
+      const driftStep = GAME.delegation.baseDriftPerSec * (this.activeGambits.volatile_compress > 0 ? 1.5 : 1.0) * (1 - this.mods.driftCut) * exhDriftMult * m4DriftMult * dt;
       const stormScramble = this.weather.solarStormTimer > 0 && !this.mods.stormImmune;
       for (let k = pings.length - 1; k >= 0; k--) {
         let nd = pings[k].delegation + driftStep;

@@ -13,7 +13,7 @@ import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
 import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim, isMarineCapableProbe } from './swarm64k.js';
 import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 import { m25OnProbeSpawn } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK } from './m4.js';
+import { addDeposit, FLAG_WRECK, getFluxAtWorld, solarGeneration, coreSolarFloor } from './m4.js';
 import {
   PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
   pkGetAspectLut, pkMarkContestedFast
@@ -358,9 +358,11 @@ export const probesMethods = {
     }
     if (this._archiveRecall) this._archiveRecall[idx] = 0;
     // Necrophoresis: expired/fallen player probes add recyclable husk mass to the Scrap Cairn!
+    let m4DroppedMass = 0;
     if (f === 0 && this.cairns && this.cairns.length > 0) {
       this.cairns[0].mass += 2.6;
       this.cairns[0].husks++;
+      m4DroppedMass += 2.6;
     }
     const sw = this.m2 && this.m2.swarm;
     // Drop physical Salvage Wreck when an enemy/aberrant probe is destroyed (Aggression recycling reward + R26 corruption)
@@ -376,17 +378,28 @@ export const probesMethods = {
       } else if (this.tier[idx] >= 3 && this.conflicts && this.conflicts.length >= 4) {
         corrupt = swRand() < 0.45 ? (64 + Math.floor(swRand() * 160)) : 0;
       }
+      const wreckAlloy = 4 + this.tier[idx] * 2.5;
       this.wrecks.push({
         id: this.wreckSeq++,
         x: this.px[idx],
         y: this.py[idx],
-        alloy: 4 + this.tier[idx] * 2.5,
+        alloy: wreckAlloy,
         tier: this.tier[idx],
         cat: this.cat[idx],
         corrupt,
         ttl: GAME.swarm.wreckDecaySec
       });
+      m4DroppedMass += wreckAlloy;
       if (corrupt === 0 && sw) sw.hasCleanWreck = true;
+    }
+    if (this.m4 && this.m4.enabled) {
+      const tIdx = Math.max(0, Math.min(4, ((this.tier[idx] || 1) | 0) - 1));
+      const hullMass = 1 << tIdx;
+      const cMass = (this.cargoType && this.cargoType[idx] === CARGO_ENERGY) ? 0 : (this.cargo[idx] || 0);
+      const remMass = (hullMass + cMass) - m4DroppedMass;
+      if (remMass > 0) {
+        addDeposit(this.m4.depositPool, { x: this.px[idx], y: this.py[idx], mass: remMass, flags: FLAG_WRECK, owner: f });
+      }
     }
     if (sw) {
       if (sw.millId[idx] !== 255) this._releaseSwarmPool(idx);
@@ -769,13 +782,25 @@ export const probesMethods = {
     const pWinX = m2.windowExhaustion || 0;
     const exhaustEnergyMult = Math.max(0.65, 1 - exhEnPen * pWinX * Math.sqrt(pWinX));
     this.energyIn = (1.65 * solarMult + passiveThermal + infraEnergy) * exhaustEnergyMult;
-    if (this.m25 && this.m25.enabled && this.m25.sunVec) {
+    if (this.m4 && this.m4.enabled) {
+      const core = this.bivouacs && this.bivouacs[0];
+      const coreFlux = getFluxAtWorld(this, core ? core.x : 0, core ? core.y : 0);
+      const coreTier = Math.max(1, Math.min(5, (this.scaleTier || 0) + 1));
+      const solarBase = Math.max(coreSolarFloor(coreTier), solarGeneration({ flux: coreFlux, base: 1.65 * solarMult }));
+      this.energyIn = Math.max(coreSolarFloor(coreTier), (solarBase + passiveThermal + infraEnergy) * exhaustEnergyMult);
+    } else if (this.m25 && this.m25.enabled && this.m25.sunVec) {
       const core = this.bivouacs && this.bivouacs[0];
       const isNight = isPointNightside(core ? core.x : 0, core ? core.y : 0, this.m25.sunVec);
       this.energyIn = applyNightsideSolarTrim(this.energyIn, isNight, Boolean(this.mods.nightImmune));
     }
     const depRatio = m2.deployedAggroCount / Math.max(1, this.playerProbeCount);
     let probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
+    if (this.m4 && this.m4.enabled && this.m4.swarmScale === 'condensed') {
+      const core = this.bivouacs && this.bivouacs[0];
+      if (getFluxAtWorld(this, core ? core.x : 0, core ? core.y : 0) < 0.25) {
+        probeUpkeep *= (GAME.m4Config?.condensedNightSolarMult ?? 0.65);
+      }
+    }
     // 5A (M2.5): the swarm pays part of the upkeep; its part = its share of the player's income x the probe upkeep
     if (this.m25 && this.m25.enabled) probeUpkeep += probeUpkeep * this.getM25SwarmIncomeShare();
     this.energyOut = 0.62 + probeUpkeep + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
@@ -931,7 +956,12 @@ export const probesMethods = {
         const rGar = rv.id < 32 ? m2.rivalGarrisonSoldiers[rv.id] : 0;
         const rDepRatio = rDep / rPhys;
         rv.energyIn = (1.65 * solarMult + rRelLen * 1.25 + rCacLen * 0.15) * rExhMul;
-        if (this.m25 && this.m25.enabled && this.m25.sunVec) {
+        if (this.m4 && this.m4.enabled) {
+          const rvFlux = getFluxAtWorld(this, rv.x || 0, rv.y || 0);
+          const rvTier = Math.max(1, Math.min(5, Math.ceil((rv.level || 1) / 3)));
+          const rvSolar = Math.max(coreSolarFloor(rvTier), solarGeneration({ flux: rvFlux, base: 1.65 * solarMult }));
+          rv.energyIn = Math.max(coreSolarFloor(rvTier), (rvSolar + rRelLen * 1.25 + rCacLen * 0.15) * rExhMul);
+        } else if (this.m25 && this.m25.enabled && this.m25.sunVec) {
           const rvNight = isPointNightside(rv.x || 0, rv.y || 0, this.m25.sunVec);
           rv.energyIn = applyNightsideSolarTrim(rv.energyIn, rvNight, Boolean(rv.mods?.nightImmune));
         }

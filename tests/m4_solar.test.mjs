@@ -93,11 +93,16 @@ test('A85-07', 'Fault Quake moves existing crust mass (0 minted) and severs Arte
 
 test('A85-08', 'window-boundary mass delta === 0 (ledger)', 'C2', ['massLedger'], (M4) => {
   const eng = new NMBEngine(60606, { m4: true });
+  eng.autoCycle = true;
   for (let w = 0; w < 3; w++) {
     const before = M4.massLedger(eng);
     let guard = 0;
     const w0 = eng.windowNum;
-    while (eng.windowNum === w0 && guard++ < 20000) eng.step(0.1);
+    while (eng.windowNum === w0 && guard++ < 20000) {
+      if (eng.miraclePrompt) eng.resolveMiracleChoice('codify');
+      if (eng.collapsePrompt) eng.resolveCollapseChoice('assimilate');
+      eng.step(0.1);
+    }
     const after = M4.massLedger(eng);
     assert.equal(after.total - before.total, after.income - before.income, `window ${w0}: delta === 0 once income is netted`);
     assert.equal(after.deleted, before.deleted, 'no mass deleted');
@@ -158,8 +163,11 @@ exploit(7, 'Zero-scout intel cheese: tags and tells need live intelPct >= 50', '
 
 test('A90-08', 'finite mass ledger delta === 0 across every window boundary of a full soak', 'C2', ['massLedger'], (M4) => {
   const eng = new NMBEngine(90210, { m4: true });
+  eng.autoCycle = true;
   let prev = M4.massLedger(eng), w = eng.windowNum, boundaries = 0;
   for (let i = 0; i < 30000 && boundaries < 10; i++) {
+    if (eng.miraclePrompt) eng.resolveMiracleChoice('codify');
+    if (eng.collapsePrompt) eng.resolveCollapseChoice('assimilate');
     eng.step(0.1);
     if (eng.windowNum !== w) {
       const cur = M4.massLedger(eng);
@@ -169,6 +177,29 @@ test('A90-08', 'finite mass ledger delta === 0 across every window boundary of a
     }
   }
   assert.ok(boundaries >= 3, 'soak crossed window boundaries');
+});
+
+// ---- A94 C2 sub-checks: E102 lone-probe dusk survival + R98 Cold-as-Cognition ----
+test('A94-02', 'E102 lone 1-probe full-HP hive survives dusk; R98 Cold-as-Cognition (Flux < 0.25 -> -20% Drift, +25% Rev/Archive)', 'C2', ['settleDuskAttrition', 'coldCognitionAt'], (M4) => {
+  const lone = M4.settleDuskAttrition({ hp: 15, hpMax: 15, scale: 'swarm', sheltered: false, exempt: false, hiveLiveCount: 1 });
+  assert.ok(lone.survived && lone.hp > 0, 'E102: lone full-HP probe survives dusk');
+  const lowLone = M4.settleDuskAttrition({ hp: 2, hpMax: 15, scale: 'swarm', sheltered: false, exempt: false, hiveLiveCount: 1 });
+  assert.ok(lowLone.survived && lowLone.hp > 0, 'E102: lone 1-probe hive never killed by dusk attrition');
+  const exempt = M4.settleDuskAttrition({ hp: 15, hpMax: 15, scale: 'swarm', sheltered: false, exempt: true, hiveLiveCount: 20 });
+  assert.equal(exempt.damage, 0, 'E97: stationed MAT/CHAIN exempt from dusk attrition');
+  const cond = M4.settleDuskAttrition({ hp: 20, hpMax: 20, scale: 'condensed', sheltered: false, exempt: false, hiveLiveCount: 20 });
+  const swrm = M4.settleDuskAttrition({ hp: 20, hpMax: 20, scale: 'swarm', sheltered: false, exempt: false, hiveLiveCount: 20 });
+  assert.ok(near(cond.damage, swrm.damage * 0.5, 1e-9), 'Condensed takes half dusk attrition');
+
+  const cold = M4.coldCognitionAt(0.10);
+  assert.equal(cold.cold, true);
+  assert.ok(near(cold.driftMult, 0.80, 1e-9), '-20% Drift when Flux < 0.25');
+  assert.ok(near(cold.revelationBonus, 0.25, 1e-9), '+25% Revelation odds when Flux < 0.25');
+  assert.ok(near(cold.archiveBonus, 0.25, 1e-9), '+25% Archive consolidation when Flux < 0.25');
+  const warm = M4.coldCognitionAt(0.50);
+  assert.equal(warm.cold, false);
+  assert.equal(warm.driftMult, 1.0);
+  assert.equal(warm.revelationBonus, 0);
 });
 
 run();

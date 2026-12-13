@@ -9,6 +9,7 @@ import {
 import { _simGeoDist2 } from './grid.js';
 import { m25OnTrophallaxis } from './m25_engines.js';
 import { softCap } from './economy.js';
+import { addDeposit, FLAG_WRECK } from './m4.js';
 
 // R24: Deterministic 257-entry lookup table for Q^1.8 over Q in [0, 8.0] (step 1/32).
 // Precomputed once at module load so hot loops never invoke Math.pow (zero cross-engine drift).
@@ -1475,6 +1476,9 @@ export const swarmMethods = {
         if (wr.ttl === undefined) wr.ttl = cfg.wreckDecaySec;
         wr.ttl -= dtStep;
         if (wr.ttl <= 0) {
+          if (this.m4 && this.m4.enabled && wr.alloy > 0) {
+            addDeposit(this.m4.depositPool, { x: wr.x || 0, y: wr.y || 0, mass: wr.alloy, flags: FLAG_WRECK, owner: -1 });
+          }
           this.wrecks.splice(w, 1);
         }
       }
@@ -1765,6 +1769,9 @@ export const swarmMethods = {
           if (dxW > -0.032 && dxW < 0.032) {
             const dyW = pyI - wr.y;
             if (dxW * dxW + dyW * dyW < 0.001024) {
+              if (this.m4 && this.m4.enabled && this.cargo[i] > 0 && this.cargoType[i] !== CARGO_ENERGY) {
+                addDeposit(this.m4.depositPool, { x: pxI, y: pyI, mass: this.cargo[i], flags: FLAG_WRECK, owner: 0 });
+              }
               this.cargo[i] = wr.alloy; this.cargoType[i] = CARGO_SALVAGE;
               if (this.m2 && this.m2.cargoMeta) {
                 this.m2.cargoMeta[i] = ((Math.max(1, Math.min(5, wr.tier || 1)) & 7) << 3) | ((wr.cat || 0) & 7);

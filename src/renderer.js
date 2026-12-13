@@ -1211,6 +1211,8 @@ uniform float uTime;
 uniform float uRenderScale; // back-buffer pixels per device pixel (lag fix 2026-12-12); keeps screen-pixel line widths
 uniform float uRecession;
 uniform vec4 uQuakeInfo;
+uniform vec4 uUmbra;
+uniform vec4 uSolarFx;
 out vec4 fragColor;
 
 float hash31(vec3 p) {
@@ -1358,6 +1360,29 @@ void main() {
   float twi = exp(-pow((ndotl + 0.04) * 5.0, 2.0)) * (0.11 + 0.13 * uRecession);
   vec3 twiCol = mix(vec3(0.14, 0.42, 0.78), vec3(0.84, 0.48, 0.22), uRecession * 0.78);
   litCol += twiCol * twi;
+
+  // Phase C (M4) R98: Umbra Track Eclipse Disc (vec4 uUmbra: xyz=sphere dir, w=angular radius, 0 new draws)
+  if (uUmbra.w > 0.001) {
+    float uAng = acos(clamp(dot(P, normalize(uUmbra.xyz)), -1.0, 1.0));
+    float umbraCore = 1.0 - smoothstep(uUmbra.w * 0.52, uUmbra.w, uAng);
+    float penumbra = smoothstep(uUmbra.w * 0.48, uUmbra.w * 0.88, uAng) * (1.0 - smoothstep(uUmbra.w * 0.88, uUmbra.w * 1.24, uAng));
+    litCol *= (1.0 - 0.76 * umbraCore);
+    litCol += vec3(0.98, 0.46, 0.18) * penumbra * 0.34 * max(0.25, day);
+  }
+  // Phase C (M4) R97/R98: 3-beam Solar Burning scorch (uSolarFx.xyz) + Rolling Terminator Frost glint (uSolarFx.w)
+  if (uSolarFx.z > 0.01) {
+    vec2 bd = vec2(wx - uSolarFx.x, wy - uSolarFx.y);
+    bd.x -= 2.0 * round(bd.x * 0.5);
+    float bDist = length(bd);
+    float burnCore = (1.0 - smoothstep(0.012, 0.068, bDist)) * uSolarFx.z;
+    float burnRing = smoothstep(0.040, 0.068, bDist) * (1.0 - smoothstep(0.068, 0.105, bDist)) * uSolarFx.z;
+    litCol += vec3(1.0, 0.76, 0.28) * burnCore * 0.72 + vec3(1.0, 0.36, 0.12) * burnRing * 0.40;
+  }
+  if (uSolarFx.w > 0.01) {
+    float frostBand = smoothstep(0.18, -0.22, ndotl) * (1.0 - isWater * 0.65) * revealed;
+    float crystal = pow(max(0.0, noise3(P * 92.0)), 2.8);
+    litCol += vec3(0.48, 0.84, 1.0) * frostBand * (0.12 + 0.28 * crystal) * uSolarFx.w;
+  }
 
   if (uLensTerritory > 0.01 && revealed > 0.05) {
     float gLon = 1.0 - smoothstep(0.0, 0.030, abs(fract(wx * 9.0) - 0.5));
@@ -2516,7 +2541,9 @@ export class NMBRenderer {
       uTime:          gl.getUniformLocation(this._progPlanet, 'uTime'),
       uRenderScale:   gl.getUniformLocation(this._progPlanet, 'uRenderScale'),
       uRecession:     gl.getUniformLocation(this._progPlanet, 'uRecession'),
-      uQuakeInfo:     gl.getUniformLocation(this._progPlanet, 'uQuakeInfo')
+      uQuakeInfo:     gl.getUniformLocation(this._progPlanet, 'uQuakeInfo'),
+      uUmbra:         gl.getUniformLocation(this._progPlanet, 'uUmbra'),
+      uSolarFx:       gl.getUniformLocation(this._progPlanet, 'uSolarFx')
     };
     this._uSunLoc = this._uPlanet.uSun;
     this._uAtmo = {
@@ -3726,6 +3753,9 @@ export class NMBRenderer {
       const a = this._sunAngleOverride;
       sunX = Math.sin(a) * 0.92; sunY = 0.36; sunZ = Math.cos(a) * 0.92;
       this._sunAngle = a;
+    } else if (engine.m4?.enabled && engine.m4._sunDirTmp) {
+      sunX = engine.m4._sunDirTmp[0]; sunY = engine.m4._sunDirTmp[1]; sunZ = engine.m4._sunDirTmp[2];
+      this._sunAngle = Math.atan2(sunX, sunZ);
     } else if (engine.m25?.enabled && engine.m25.sunVec) {
       sunX = engine.m25.sunVec.x; sunY = engine.m25.sunVec.y; sunZ = engine.m25.sunVec.z;
       this._sunAngle = engine.m25.sunVec.angle || 0;
@@ -3839,6 +3869,18 @@ export class NMBRenderer {
       gl.uniform4f(this._uPlanet.uQuakeInfo, quake.x, quake.y, quake.r, quake.intensity);
     } else {
       gl.uniform4f(this._uPlanet.uQuakeInfo, 0.0, 0.0, 0.0, 0.0);
+    }
+    const m4Umbra = (engine.m4 && engine.m4.enabled && engine.m4.umbraDisc) ? engine.m4.umbraDisc : null;
+    if (m4Umbra && m4Umbra[3] > 0.001) {
+      gl.uniform4f(this._uPlanet.uUmbra, m4Umbra[0], m4Umbra[1], m4Umbra[2], m4Umbra[3]);
+    } else {
+      gl.uniform4f(this._uPlanet.uUmbra, 0.0, 0.0, 1.0, 0.0);
+    }
+    const m4Fx = (engine.m4 && engine.m4.enabled && engine.m4.solarFx) ? engine.m4.solarFx : null;
+    if (m4Fx) {
+      gl.uniform4f(this._uPlanet.uSolarFx, m4Fx[0], m4Fx[1], m4Fx[2], m4Fx[3]);
+    } else {
+      gl.uniform4f(this._uPlanet.uSolarFx, 0.0, 0.0, 0.0, 0.0);
     }
     gl.bindVertexArray(this._planetVao);
     gl.drawElements(gl.TRIANGLES, this._planetIndexCount, gl.UNSIGNED_INT, 0);
@@ -3973,6 +4015,37 @@ export class NMBRenderer {
           const p0 = this._surfacePos(dm.x, dm.y, dm.alt);
           const p1 = this._surfacePos(dm.x, dm.y, dm.alt + 0.0012);
           pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 0.86, 0.74, 0.55, dm.alpha);
+        }
+      }
+    }
+
+    // Phase C (M4) Wave C2: Heliostat beams, 3-beam Solar Burning rings & FLAG_FROST Deposit markers (existing Line batch -> 0 new draws)
+    if (engine.m4 && engine.m4.enabled) {
+      const m4Relays = engine.m4.modularRelays;
+      if (Array.isArray(m4Relays) && m4Relays.length > 0) {
+        for (let k = 0; k < m4Relays.length; k++) {
+          const r = m4Relays[k];
+          if (!r || r.destroyed || r.module !== 'heliostat mirror' || !r.sourceSunlit) continue;
+          const tx = r.targetX ?? r.x ?? 0;
+          const ty = r.targetY ?? r.y ?? 0;
+          pushConduitArc(r.x || 0, r.y || 0, tx, ty, 1.0, 0.84, 0.34, 0.92, k * 1.1);
+          _rendPushGeodesicRing(this, pushLine, r.x || 0, r.y || 0, 0.014, 0.0020, 16, false, 1.0, 0.88, 0.42, 0.85, 0);
+        }
+        if (engine.m4.solarFx && engine.m4.solarFx[2] > 0.01) {
+          _rendPushGeodesicRing(this, pushLine, engine.m4.solarFx[0], engine.m4.solarFx[1], 0.042, 0.0024, 24, false, 1.0, 0.48, 0.14, 0.95, 0);
+          _rendPushGeodesicRing(this, pushLine, engine.m4.solarFx[0], engine.m4.solarFx[1], 0.022, 0.0032, 16, false, 1.0, 0.86, 0.32, 0.95, 0);
+        }
+      }
+      const dPool = engine.m4.depositPool;
+      if (dPool && dPool.count > 0) {
+        const capFrost = Math.min(dPool.count, 128);
+        for (let d = 0; d < capFrost; d++) {
+          if ((dPool.flags[d] & 4) === 0) continue; // FLAG_FROST
+          const fx = dPool.x[d], fy = dPool.y[d];
+          const p0 = this._surfacePos(fx, fy, 0.0012);
+          const p1 = this._surfacePos(fx, fy, 0.012);
+          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 0.56, 0.92, 1.0, 0.92);
+          _rendPushGeodesicRing(this, pushLine, fx, fy, 0.012, 0.0016, 12, false, 0.48, 0.86, 1.0, 0.85, 0);
         }
       }
     }
