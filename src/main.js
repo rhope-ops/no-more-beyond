@@ -18,6 +18,7 @@ import {
 import { createDebugReadout } from './ux/debug_readout.js';
 import { liveWorldConfig, nextWorldConfig, archiveM25SaveIfDisabled, createSimClock, stepLiveEngine } from './live_loop.js';
 import { createSpaceHud } from './space_hud.js';
+import { createSandboxDrawer } from './ux/sandbox_drawer.js';
 
 const RES_SVGS = {
   common: '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" stroke="#9aa4b2" stroke-width="1.2"/></svg>',
@@ -3245,22 +3246,47 @@ export function bootNMB() {
       const tradeCls = card.kind === 'blueprint_gamble' ? 'card-cost cost-gamble' : 'card-cost';
       const tradeHtml = liveTradeoff ? `<span class="${tradeCls}">${UI_escapeHtml(liveTradeoff)}</span>` : '';
 
+      const padIdx = String(idx + 1).padStart(2, '0');
+      const idStr = String(card.id || '') + ' ' + String(tag || '') + ' ' + String(st.key || '');
+      let diagSvg = '';
+      if (/solar|helio|mirror|flux|energy|vent|thermal/i.test(idStr)) {
+        let pet = '';
+        for (let p = 0; p < 12; p++) {
+          const a1 = (p / 12) * 6.28318 + 0.06, a2 = ((p + 1) / 12) * 6.28318 - 0.06;
+          const x1 = 100 + Math.cos(a1) * 18, y1 = 60 + Math.sin(a1) * 18;
+          const x2 = 100 + Math.cos(a1) * 44, y2 = 60 + Math.sin(a1) * 44;
+          const x3 = 100 + Math.cos(a2) * 44, y3 = 60 + Math.sin(a2) * 44;
+          const x4 = 100 + Math.cos(a2) * 18, y4 = 60 + Math.sin(a2) * 18;
+          pet += `<polygon points="${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${x3.toFixed(1)},${y3.toFixed(1)} ${x4.toFixed(1)},${y4.toFixed(1)}" fill="rgba(210,224,238,0.05)"/>`;
+        }
+        diagSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="rgba(218,228,238,0.72)" stroke-width="0.9" aria-hidden="true"><circle cx="100" cy="60" r="49" stroke-dasharray="2 3" opacity=".35"/>${pet}<circle cx="100" cy="60" r="8" fill="rgba(216,166,87,0.72)" stroke="#f5cf78"/><path d="M142,28 L162,18 H182 M58,92 L38,102 H18" opacity=".48"/></svg>`;
+      } else if (/orbit|ring|tether|space|driver|chain|relay|bridge/i.test(idStr)) {
+        diagSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="rgba(218,228,238,0.75)" stroke-width="0.95" aria-hidden="true"><circle cx="62" cy="108" r="44" fill="rgba(130,148,166,0.14)" stroke="rgba(200,214,226,0.45)"/><path d="M22,16 A98,98 0 0,1 162,116" stroke-width="1.25"/><path d="M14,28 A86,86 0 0,1 148,118" stroke-width="0.9"/><path d="M40,18 L35,30 M68,26 L60,37 M94,40 L84,50 M118,58 L107,67 M138,80 L127,88" opacity=".62"/><line x1="92" y1="74" x2="116" y2="50" stroke-width="1.3"/><circle cx="116" cy="50" r="2.6" fill="#d8a657" stroke="none"/><path d="M124,44 L144,30 H176" opacity=".48"/></svg>`;
+      } else if (/hive|mind|memory|archive|cognit|director|quorum|spoof|intel|dyson/i.test(idStr)) {
+        diagSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="rgba(218,228,238,0.74)" stroke-width="0.9" aria-hidden="true"><circle cx="100" cy="60" r="38" stroke-width="1.1"/><ellipse cx="100" cy="60" rx="38" ry="15" opacity=".62"/><ellipse cx="100" cy="60" rx="15" ry="38" opacity=".62"/><circle cx="100" cy="60" r="11" fill="rgba(216,166,87,0.45)" stroke="#d8a657"/><path d="M136,40 L158,26 H182 M64,82 L42,96 H18" opacity=".48"/></svg>`;
+      } else {
+        diagSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="rgba(218,228,238,0.74)" stroke-width="0.9" aria-hidden="true"><line x1="100" y1="8" x2="100" y2="112" stroke-dasharray="2 3" opacity=".32"/><line x1="36" y1="60" x2="164" y2="60" stroke-dasharray="2 3" opacity=".32"/><polygon points="100,14 142,37 142,83 100,106 58,83 58,37" stroke-width="1.15"/><polygon points="100,14 142,83 58,83" opacity=".62"/><polygon points="100,106 142,37 58,37" opacity=".62"/><circle cx="100" cy="14" r="2.2" fill="#eef4fa"/><circle cx="142" cy="37" r="2.2" fill="#eef4fa"/><circle cx="142" cy="83" r="2.2" fill="#eef4fa"/><circle cx="100" cy="106" r="2.2" fill="#eef4fa"/><circle cx="58" cy="83" r="2.2" fill="#eef4fa"/><circle cx="58" cy="37" r="2.2" fill="#eef4fa"/><circle cx="100" cy="60" r="2.8" fill="#d8a657" stroke="none"/><path d="M142,37 L162,25 H182 M58,83 L38,95 H18" opacity=".48"/></svg>`;
+      }
+
       btn.innerHTML = `
-        <div>
+        <div class="hcard-head">
           <div class="card-top">
-            <span class="card-emblem-wrap">
-              <span class="card-emblem">${emblemSvg}</span>
-              <span class="card-tag">${UI_escapeHtml(tag)}</span>
-            </span>
+            <span class="card-title"><span class="hcard-idx">${padIdx} //</span> ${UI_escapeHtml(card.title)}</span>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">${ring}</svg>
           </div>
-          ${badgesHtml}
-          <span class="card-title">${UI_escapeHtml(card.title)}</span>
+          <div class="hcard-sub-row">
+            <span class="card-tag">${UI_escapeHtml(tag)}</span>
+            ${badgesHtml}
+          </div>
+          <div class="hcard-rule" aria-hidden="true"></div>
+        </div>
+        <div class="hcard-diagram">${diagSvg}</div>
+        <div class="hcard-foot">
           ${metaHtml}
           <span class="card-effect">${UI_escapeHtml(card.desc)}</span>
           ${matchupHtml}
+          ${tradeHtml}
         </div>
-        ${tradeHtml}
       `;
       btn.addEventListener('click', () => {
         unlockAudio();
@@ -4073,9 +4099,16 @@ export function bootNMB() {
     openSeedLaunchModal: () => openEndModal('seed_launch'),
     isBlockingModalOpen: () => BLOCKING_MODALS.some((m) => !m.hidden)
   });
+  const sandboxDrawer = createSandboxDrawer({
+    getEngine: () => engine,
+    renderer,
+    openIntrospectionModal,
+    saveNow
+  });
   window.__nmb = {
     m25Hud,
     spaceHud,
+    sandboxDrawer,
     getEngine: () => engine,
     renderer,
     audio,
