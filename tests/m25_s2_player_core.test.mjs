@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { NMBEngine, computeUnifiedBandwidth, CELLFX_FC, CELLFX_AVATAR } from '../src/sim.js';
 import { GAME } from '../src/catalog.js';
 
-// Flag-off signature of the S2-13 run, refreshed after M1 R6/R8 plasticity & 3-lane traffic updates (deterministic & zero M2.5 state).
-const FLAG_OFF_SIG = 'introspection|1|100|952.908355185|254.208037797|397.852239355|40.980000000|6.904000000|130.949704558|0|1';
+// Flag-off signature of the S2-13 run, refreshed after M1 R6/R8 plasticity & 3-lane traffic updates + Phase 5 equal-parity 0.30 off-caste deployedAggro weighting (deterministic & zero M2.5 state).
+const FLAG_OFF_SIG = 'introspection|1|100|952.908355185|254.208037797|397.852239355|40.980000000|6.904000000|130.985728082|0|1';
 
 let passed = 0;
 function test(name, fn) { const t0 = performance.now(); fn(); console.log(`[PASS] ${name} (${(performance.now() - t0).toFixed(0)}ms)`); passed++; }

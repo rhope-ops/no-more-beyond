@@ -4208,6 +4208,82 @@ export class NMBRenderer {
       }
     }
 
+    // R49: Living Player Avatar — scaled monolith + aspect-tinted mandala ring (0 new draw calls)
+    if (engine.m25 && engine.m25.enabled && engine.m25.coop && engine.m25.coop.avAlive[0] === 1 && engine.m25.player) {
+      const pl = engine.m25.player;
+      const asp = Math.max(0, Math.min(4, engine.m25.coop.avAspect[0] | 0));
+      const avCols = [
+        [0.92, 0.74, 0.34], // 0: Quarry Sovereign
+        [0.96, 0.42, 0.48], // 1: Vanguard Monolith
+        [0.34, 0.88, 0.80], // 2: Wayfinder Engine
+        [0.42, 0.86, 0.96], // 3: Nexus Loom
+        [0.76, 0.62, 0.94]  // 4: Oracle Catalyst
+      ];
+      const ac = avCols[asp];
+      this._surfacePosInto(pl.avX, pl.avY, 0.0003, sA);
+      this._pushShadowOrScar(sA[0], sA[1], sA[2], coreScale * 1.12, sA[3], sA[4], sA[5], 0.48, 0, 0, 0, 3.1);
+      this._pushMeshInst(
+        REND_MESH_CORE,
+        sA[0], sA[1], sA[2], coreScale * 0.68,
+        sA[3], sA[4], sA[5], t * 0.14,
+        0, 0, 1.0, 0.78,
+        0.052, 0.068, 0.104, 0.36,
+        ac[0], ac[1], ac[2], 1.7 + asp
+      );
+      this._surfacePosInto(pl.avX, pl.avY, 0.0003 + coreScale * 0.88, sB);
+      this._pushMeshInst(
+        REND_MESH_RING,
+        sB[0], sB[1], sB[2], coreScale * 1.15,
+        sB[3], sB[4], sB[5], t * gyroSpd * 1.15,
+        0.34, -0.26, 1.0, 2.35,
+        0.048, 0.068, 0.102, 0.38,
+        ac[0], ac[1], ac[2], 2.1 + asp
+      );
+    }
+
+    // R45: Visible Cognitive Propagation Waves radiating from Core + live Forward Relays (<= 16 ring instances, spherical-cap placement, 0 new draw calls)
+    if (engine.m25 && engine.m25.enabled && engine.m25.presence && engine.bivouacs && engine.bivouacs.length > 0) {
+      const pr = engine.m25.presence;
+      const curTick = engine.m25.tick | 0;
+      const wCnt = pr.wvCount[0] | 0;
+      const reduced = Boolean(this.reducedMotion || engine.config?.reducedMotion);
+      const maxEmitters = Math.min(4, engine.bivouacs.length);
+      const dMaxSpan = Math.max(0.28, Math.min(1.25, (pr.docDMax[0] || 18) * 0.028));
+      const rSurf = 1.012;
+      let waveInstances = 0;
+      for (let s = 0; s < wCnt && waveInstances < 16; s++) {
+        const emitT = pr.wvEmit[s];
+        const wT = pr.wvT[s] || 60;
+        const age = curTick - emitT;
+        if (age < 0 || age > wT) continue;
+        let u = age / Math.max(1, wT);
+        if (reduced) u = Math.round(u * 4) * 0.25;
+        const theta = Math.min(1.35, 0.045 + u * dMaxSpan);
+        const cTh = Math.cos(theta);
+        const sTh = Math.sin(theta);
+        const fade = Math.max(0.08, 1.0 - u * 0.88);
+        const docRisk = ((pr.wvDoc[s] || 0) / 3) | 0;
+        const wCol = docRisk === 2 ? [0.95, 0.56, 0.38] : (docRisk === 0 ? [0.38, 0.88, 0.82] : [0.46, 0.86, 0.98]);
+        for (let b = 0; b < maxEmitters && waveInstances < 16; b++) {
+          const em = engine.bivouacs[b];
+          if (!em) continue;
+          this._surfacePosInto(em.x, em.y, 0, sA);
+          const ux = sA[3], uy = sA[4], uz = sA[5];
+          const cr = rSurf * cTh;
+          const ringRad = rSurf * sTh;
+          this._pushMeshInst(
+            REND_MESH_RING,
+            ux * cr, uy * cr, uz * cr, ringRad,
+            ux, uy, uz, 0,
+            0, 0, 1.0, 2.0 + fade,
+            0.04, 0.07, 0.11, fade * 0.65,
+            wCol[0], wCol[1], wCol[2], s * 1.1 + b * 0.4
+          );
+          waveInstances++;
+        }
+      }
+    }
+
     // Player Field Caches + 3D Supply Conduits to Nearest Relay/Core
     if (engine.caches) {
       for (let c = 0; c < engine.caches.length; c++) {

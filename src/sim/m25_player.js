@@ -70,11 +70,13 @@ function costMu(cost) {
   return mu;
 }
 
+export const AVATAR_STANCES = Object.freeze(['Anchor', 'Patrol', 'Follow']);
+
 // UI status record (reused; read by src/main.js radial menu).
 const STATUS = {
   fcActive: 0, fcQ: 0, fcRadius: 0.11, fcUpkeep: 0, fcFee: 0,
   asmOpen: 0, asmSeeds: 0, asmAvatarPending: 0,
-  avAlive: 0, avAspect: 0, avLock: 0, avCooldown: 0,
+  avAlive: 0, avAspect: 0, avStance: 0, avLock: 0, avCooldown: 0,
   chains: 0, chainLinks: 0, slingCd: 0, slingCharging: 0, slingMin: 96
 };
 
@@ -375,6 +377,31 @@ export const m25PlayerMethods = {
     return ok;
   },
 
+  // R49: returns active Avatar aspect index (0..4) if (x, y) is inside CELLFX_AVATAR aura, else -1
+  _m25AvatarAspectAt(x, y) {
+    const m = this.m25;
+    if (!m || !m.enabled || !m.coop || !m.presence || m.coop.avAlive[0] !== 1) return -1;
+    const cell = worldToFlowCell(x, y);
+    return (m.presence.cellFx[cell] & CELLFX_AVATAR) !== 0 ? (m.coop.avAspect[0] | 0) : -1;
+  },
+
+  setPlayerAvatarStance(stance) {
+    const pl = this._m25Player();
+    if (!pl) return -1;
+    const co = this.m25.coop;
+    if (!co || co.avAlive[0] !== 1) return -1;
+    const next = Math.max(0, Math.min(2, stance | 0));
+    co.avStance[0] = next;
+    this.logEvent(`AVATAR STANCE · ${AVATAR_STANCES[next].toUpperCase()}`, pl.avX, pl.avY);
+    return next;
+  },
+
+  cyclePlayerAvatarStance() {
+    const co = this.m25 && this.m25.coop;
+    if (!co || co.avAlive[0] !== 1) return -1;
+    return this.setPlayerAvatarStance((co.avStance[0] + 1) % 3);
+  },
+
   // Radial-menu status (one reused record).
   getM25PlayerStatus() {
     const pl = this._m25Player();
@@ -400,6 +427,7 @@ export const m25PlayerMethods = {
     st.asmSeeds = co.facSeedCount[0];
     st.avAlive = co.avAlive[0];
     st.avAspect = co.avAspect[0];
+    st.avStance = co.avStance[0];
     st.avLock = getAvatarMemoryLock(this._m25AvatarLockTier());
     st.avCooldown = ((this.m25.tick | 0) < co.avCooldownUntil[0]) ? 1 : 0;
     st.chains = 0;
@@ -619,6 +647,59 @@ export const m25PlayerMethods = {
         }
       }
       pl.chainCursor = (start + win) % n;
+    }
+
+    // R49 Avatar Stance movement (0=Anchor, 1=Patrol, 2=Follow) + CELLFX_AVATAR aura rebake
+    if (co.avAlive[0] === 1 && co.avStance[0] > 0 && dt > 0) {
+      const stance = co.avStance[0];
+      const core = this.bivouacs && this.bivouacs[0];
+      let tx = pl.avX, ty = pl.avY;
+      if (stance === 1) {
+        // Patrol: steady orbital patrol around player Core (or latest ping if active)
+        const cx = core ? core.x : 0;
+        const cy = core ? core.y : 0;
+        const ang = (this.totalTime || 0) * 0.45;
+        tx = cx + Math.cos(ang) * 0.085;
+        ty = cy + Math.sin(ang) * 0.068;
+      } else if (stance === 2) {
+        // Follow: move toward Focal Coherence circle, else highest-priority ping, else Core
+        if (pr.fcActive[0]) {
+          tx = pl.fcX;
+          ty = pl.fcY;
+        } else if (this.pings && this.pings.length > 0) {
+          let bestP = this.pings[0];
+          for (let k = 1; k < this.pings.length; k++) {
+            if ((this.pings[k].tierIdx || 0) >= (bestP.tierIdx || 0)) bestP = this.pings[k];
+          }
+          tx = bestP.x;
+          ty = bestP.y;
+        } else if (core) {
+          tx = core.x;
+          ty = core.y;
+        }
+      }
+      let dx = tx - pl.avX;
+      if (dx > 1.0) dx -= 2.0;
+      else if (dx < -1.0) dx += 2.0;
+      const dy = ty - pl.avY;
+      const d = Math.hypot(dx, dy);
+      const maxStep = 0.036 * dt;
+      if (d > 0.002) {
+        const s = d > maxStep ? (maxStep / d) : 1.0;
+        let nx = pl.avX + dx * s;
+        if (nx > 1.0) nx -= 2.0;
+        else if (nx < -1.0) nx += 2.0;
+        const ny = Math.max(-0.82, Math.min(0.82, pl.avY + dy * s));
+        pl.avX = nx;
+        pl.avY = ny;
+        const newCell = worldToFlowCell(nx, ny);
+        if (newCell !== co.avCell[0]) {
+          co.avCell[0] = newCell;
+          pr.avCell[0] = newCell;
+          clearBit(pr.cellFx, CELLFX_AVATAR);
+          bakeDisc(pr.cellFx, CELLFX_AVATAR, nx, ny, cfg.avatarAuraRadius);
+        }
+      }
     }
   }
 };

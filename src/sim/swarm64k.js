@@ -172,7 +172,16 @@ export function getFactionSlotQuota(pool) {
   return (pool.maxProbes / hives) | 0;
 }
 
-export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, goalIdx = 0) {
+export function isMarineCapableProbe(cat, tier, speciesId = '') {
+  // R89 Hydro-Gliders: MK-III+ Explorers/Collectors, or MK-II+ for Mycelia/Crematogaster
+  if (cat !== 0 && cat !== 1) return false;
+  const t = tier | 0;
+  if (t >= 3) return true;
+  if (t >= 2 && (speciesId === 'mycelia' || speciesId === 'crematogaster')) return true;
+  return false;
+}
+
+export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, goalIdx = 0, marine = false) {
   const freeSlots = pool.maxProbes - pool.activeCount;
   if (freeSlots <= 0) return pool.nullSentinel;
   const fac = faction & 15;
@@ -202,7 +211,7 @@ export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, go
   pool.vboFloat[off + 1] = sy;
   pool.vboFloat[off + 2] = 0;
   pool.vboFloat[off + 3] = 0;
-  pool.vboPacked[idx] = packProbeWord(role, tier, fac, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+  pool.vboPacked[idx] = packProbeWord(role, tier, fac, 0, 0, 0, 0, 0, marine ? 1 : 0, 0, 0, 0, 0);
   pool.factionCounts[fac]++;
   return idx;
 }
@@ -333,6 +342,21 @@ export function refreshSwarmDocGoals(engine, ds) {
     _docVeinXY[k * 2 + 1] = nd.y;
   }
   setSwarmDocGoal(ds, 1, n > 0 ? requestM25FlowGoalMulti(engine, 'doc:veins', _docVeinXY, n) : 0);
+
+  // R89: Marine flow goal toward nearest active Abyssal Thermal Vent for Hydro-Glider probes
+  const vents = engine.m25?.world?.abyssalVents;
+  let mvIdx = 0;
+  if (Array.isArray(vents) && vents.length > 0) {
+    let bestV = null, bestVD = Infinity;
+    for (let i = 0; i < vents.length; i++) {
+      const vt = vents[i];
+      if (!vt || (vt.amount !== undefined && vt.amount <= 0.1)) continue;
+      const d = docDist2(vt.x, vt.y, cx, cy);
+      if (d < bestVD) { bestVD = d; bestV = vt; }
+    }
+    if (bestV) mvIdx = requestM25FlowGoal(engine, 'marine:vent', bestV.x, bestV.y, true, -1);
+  }
+  ds.marineGoal = mvIdx > 0 ? mvIdx : 0;
 }
 
 // Pillar 1 + 2 + 3: Dense Contiguous K-Block Integration (D72-K), L1d Faction-Major Lanchester Combat, Backward Swap-Remove Casualties
@@ -507,9 +531,13 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
     let gId = goalSlot[i];
     let spd = 1.0;
     if (docCell !== null && gId === 0 && (w & 0x3C0) === 0) {
-      const dc = docCell[cell];
-      gId = docGoal[dc];
-      spd = docSpeed[dc];
+      if ((w & 0x01000000) !== 0 && docSteer.marineGoal > 0) {
+        gId = docSteer.marineGoal;
+      } else {
+        const dc = docCell[cell];
+        gId = docGoal[dc];
+        spd = docSpeed[dc];
+      }
     }
     if (hasMultiGoal) {
       if (gId !== 0) {

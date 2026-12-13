@@ -445,7 +445,7 @@ export function stepM25FlowField(engine, budget = M25_FLOW_BFS_BUDGET) {
       }
     }
 
-    const passReq = sl.marine ? PASS_MARINE : (PASS_GROUND | PASS_BRIDGE);
+    const passReq = sl.marine ? (PASS_MARINE | PASS_GROUND | PASS_BRIDGE) : (PASS_GROUND | PASS_BRIDGE);
     const dists = sl.dists;
     const dirs = sl.dirs;
     const queue = sl.queue;

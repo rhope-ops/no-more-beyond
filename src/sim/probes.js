@@ -10,7 +10,7 @@ import {
 import { SIM_COS_LAT, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 import { softCap } from './economy.js';
 import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
-import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim } from './swarm64k.js';
+import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim, isMarineCapableProbe } from './swarm64k.js';
 import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 import { m25OnProbeSpawn } from './m25_engines.js';
 import {
@@ -27,6 +27,7 @@ const _m25FlowOut = { dx: 0, dy: 0, dist: 0 };
 const M25_CORE_KEYS = Array.from({ length: 16 }, (_, f) => `core:${f}`);
 const _RING_EXP = GAME.synergy.ringelmannExponent;
 const _RING_LUT = Float64Array.from({ length: 65 }, (_, c) => (c <= 1 ? 1.0 : Math.pow(c, _RING_EXP - 1)));
+const _rivalSoldierCounts = new Uint16Array(32);
 
 export const probesMethods = {
   _m25CanContactHarvest(d2, nd) {
@@ -57,8 +58,9 @@ export const probesMethods = {
     let want = m.swarmRepAcc | 0;
     m.swarmRepAcc -= want;
     const t = Math.max(0, (tier | 0) - 1);
+    const marine = isMarineCapableProbe(catIdx, tier, this.playerSpecies?.id || '');
     while (want > 0 && pool.activeCount < pool.maxProbes) {
-      if (spawnSwarm64kProbe(pool, x, y, 0, catIdx, t, 0) === pool.nullSentinel) break;
+      if (spawnSwarm64kProbe(pool, x, y, 0, catIdx, t, 0, marine) === pool.nullSentinel) break;
       want--;
     }
     if (want > 0) {
@@ -127,7 +129,9 @@ export const probesMethods = {
     }
     if (this._freeTop <= 0) {
       if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && this.m25.swarm64k.activeCount < this.m25.swarm64k.maxProbes) {
-        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0);
+        const spId = faction === 0 ? (this.playerSpecies?.id || '') : (this.rivals?.[faction - 1]?.species?.id || '');
+        const marine = isMarineCapableProbe(catIdx, tier, spId);
+        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0, marine);
         return -1;
       }
       if (faction === 0) {
@@ -321,7 +325,9 @@ export const probesMethods = {
       if (catIdx === CAT_DIRECTOR) this._playerDirectorCount++;
     }
     if (this.m25 && this.m25.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k) {
-      spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0);
+      const spId = faction === 0 ? (this.playerSpecies?.id || '') : (this.rivals?.[faction - 1]?.species?.id || '');
+      const marine = isMarineCapableProbe(catIdx, tier, spId);
+      spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0, marine);
     }
     if (this.m25 && this.m25.enabled && this.m25.presence && this.m25.engines && GAME.m25x.engines) m25OnProbeSpawn(this, slot, faction, outcome);
     return slot;
@@ -642,6 +648,8 @@ export const probesMethods = {
     const highDensPrep = this.activeCount >= PK_HIGH_DENSITY_THRESHOLD;
     const covMask = highDensPrep ? 15 : 3;
     const doCovTally = (this.windowNum <= 1 && this.activeCount < 200) || this._tickSeq <= 4 || (this._tickSeq & covMask) === 0;
+    const rSolCounts = _rivalSoldierCounts;
+    rSolCounts.fill(0);
     if (doCovTally) {
       m2.deployedAggroCount = 0;
       m2.garrisonSoldierCount = 0;
@@ -681,7 +689,8 @@ export const probesMethods = {
           if (isAggP || c === CAT_SOLDIER) {
             const inCov = this._isInsideFriendlyCoverage(0, px[i], py[i]);
             const w = highDensPrep ? 4 : 1;
-            if (isAggP && !inCov) m2.deployedAggroCount += w;
+            const offW = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
+            if (isAggP && !inCov) m2.deployedAggroCount += (c === CAT_SOLDIER ? w : w * offW);
             else if (c === CAT_SOLDIER && inCov) m2.garrisonSoldierCount += w;
           }
         }
@@ -712,14 +721,18 @@ export const probesMethods = {
             }
           }
         }
-      } else if (doCovTally && f > 0 && f < 32 && (!highDensPrep || (i & 3) === 0)) {
+      } else if (f > 0 && f < 32) {
         const cR = catArr[i];
-        const isAggR = roleArr[i] === ROLE_AGGRESSION || (cR === CAT_SOLDIER && actArr[i] === ACT_FIGHT);
-        if (isAggR || cR === CAT_SOLDIER) {
-          const inCovR = this._isInsideFriendlyCoverage(f, px[i], py[i]);
-          const wR = highDensPrep ? 4 : 1;
-          if (isAggR && !inCovR) m2.rivalDeployedAggro[f] += wR;
-          else if (cR === CAT_SOLDIER && inCovR) m2.rivalGarrisonSoldiers[f] += wR;
+        if (cR === CAT_SOLDIER) rSolCounts[f]++;
+        if (doCovTally && (!highDensPrep || (i & 3) === 0)) {
+          const isAggR = roleArr[i] === ROLE_AGGRESSION || (cR === CAT_SOLDIER && actArr[i] === ACT_FIGHT);
+          if (isAggR || cR === CAT_SOLDIER) {
+            const inCovR = this._isInsideFriendlyCoverage(f, px[i], py[i]);
+            const wR = highDensPrep ? 4 : 1;
+            const offW = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
+            if (isAggR && !inCovR) m2.rivalDeployedAggro[f] += (cR === CAT_SOLDIER ? wR : wR * offW);
+            else if (cR === CAT_SOLDIER && inCovR) m2.rivalGarrisonSoldiers[f] += wR;
+          }
         }
       }
     }
@@ -1941,7 +1954,9 @@ export const probesMethods = {
     let repSpeed = Math.min(3.0, this.mods.repMult * (nearDir ? 1.28 : 1.0) * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0));
     // R47 Focal Coherence (M2.5 only): +0.30 * kappa * s * g replication speed inside the circle
     const fcB = (this.m25 && this.m25.player) ? this._m25FcBonusAt(this.px[i], this.py[i]) : 0;
+    const avAspRep = (this.m25 && this.m25.enabled && typeof this._m25AvatarAspectAt === 'function') ? this._m25AvatarAspectAt(this.px[i], this.py[i]) : -1;
     if (fcB > 0) repSpeed = Math.min(3.0, repSpeed * (1 + GAME.m25Config.fcRepBonus * fcB));
+    if (avAspRep === 3) repSpeed = Math.min(3.0, repSpeed * 1.20); // R49 Nexus Loom
     const geoGrid = this._geoGrid;
     if (this.repChannel[i] > 0) {
       this.repChannel[i] += dt * Math.max(0.6, repSpeed);
@@ -1979,6 +1994,7 @@ export const probesMethods = {
 
         let fidelity = Math.max(0.03, this.getFidelityFor(tier, cat, nearDir) - senescence * 0.38);
         if (fcB > 0) fidelity += GAME.m25Config.fcFidBonus * fcB; // R47: Fidelity +0.10 * kappa * s * g
+        if (avAspRep === 3) fidelity += 0.08; // R49 Nexus Loom
         const stormBoost = this.weather.solarStormTimer > 0 ? 1.85 : 1.0;
         const improvChance = 0.14 * risk.improvMod * prio.emergenceMod * dir.improvMult * autonomyBoost * stormBoost * this.config.volatility;
         const roll = this.rng.improv();
@@ -2226,7 +2242,10 @@ export const probesMethods = {
         // Equal-parity Soldier budget & Uncommon/Rare alloy sink + Core Transmutation auto-valve (R30, R31)
         if (pCat === CAT_SOLDIER) {
           const rPhysNow = Math.max(1, rv.id < 32 ? this._factionCounts[rv.id] : 1);
-          const curMil = rv.id < 32 ? (this.m2.rivalDeployedAggro[rv.id] + this.m2.rivalGarrisonSoldiers[rv.id]) : 0;
+          const curMil = Math.max(
+            rv.id < 32 ? (this.m2.rivalDeployedAggro[rv.id] + this.m2.rivalGarrisonSoldiers[rv.id]) : 0,
+            rv.id < 32 ? _rivalSoldierCounts[rv.id] : 0
+          );
           const effSMult = this.windowNum === 1 ? Math.min(sMult, 0.85) : sMult;
           if ((this.windowNum === 1 && rPhysNow < 10) || (effSMult <= 1.0 && curMil + 1 > Math.floor(Math.max(rPhysNow, 0.75 * (rv.peakProbesThisWindow || rPhysNow)) * rvSafe * effSMult))) {
             pCat = CAT_COLLECTOR;
@@ -3153,7 +3172,9 @@ export const probesMethods = {
               const chainBonus = isLinkedRatchet ? 1.10 : 1.0;
               const dirHarv = fac === 0 ? pDirHarv : (rv ? rv._dirHarvestMult : 1.0);
               const effBp = fac === 0 ? bpEff : rvEffBp;
-              const rate = gameRes[nd.tier].baseYield * tMult * statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * (outcomeArr[i] === OUT_ANOMALY ? 0.65 : 1.0);
+              const avAspH = (fac === 0 && (m25Flags & 1) !== 0 && typeof this._m25AvatarAspectAt === 'function') ? this._m25AvatarAspectAt(pxI, pyI) : -1;
+              const avHarvMul = avAspH === 0 ? 1.25 : 1.0; // R49 Quarry Sovereign
+              const rate = gameRes[nd.tier].baseYield * tMult * statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * avHarvMul * (outcomeArr[i] === OUT_ANOMALY ? 0.65 : 1.0);
               const pulled = nd.amount < rate * stepDt ? nd.amount : rate * stepDt;
               nd.amount -= pulled;
               const prevMass = this.remainingPlanetMass;
@@ -3169,8 +3190,9 @@ export const probesMethods = {
               if (nd.owner === -1) nd.owner = fac;
               else if (nd.owner !== fac) nd.contested = true;
               if (fac === 0) {
-                this.appliedXp += pulled * pAppXpMul;
-                xpCarry[i] += pulled * 0.12;
+                const avXpMul = avAspH === 4 ? 1.25 : 1.0; // R49 Oracle Catalyst
+                this.appliedXp += pulled * pAppXpMul * avXpMul;
+                xpCarry[i] += pulled * 0.12 * avXpMul;
                 if (pulled > 0) this._emitAudio('harvest', pxI, pyI, 0.5 + nd.tier * 0.1, nd.tier, 0.55);
               }
               handledWork = true;
@@ -3252,9 +3274,11 @@ export const probesMethods = {
           const ridgeNX = aerial ? 0 : geoRidgeNX[pGeoIdx];
           const ridgeNY = aerial ? 0 : geoRidgeNY[pGeoIdx];
           const gh = !aerial ? geoGrid[pGeoIdx] : 0.1;
-          const geoDrag = (gh < -0.04 || gh > 0.48) ? 0.72 : 1.0;
+          const marineCapable = (m25Flags & 1) !== 0 && isMarineCapableProbe(cat, tier, fac === 0 ? (this.playerSpecies?.id || '') : (rv?.species?.id || ''));
+          const geoDrag = ((gh < -0.04 && !marineCapable) || gh > 0.48) ? 0.72 : 1.0;
+          const avSpdMul = (fac === 0 && (m25Flags & 1) !== 0 && typeof this._m25AvatarAspectAt === 'function' && this._m25AvatarAspectAt(pxI, pyI) === 2) ? 1.20 : 1.0; // R49 Wayfinder Engine
           const baseSpeed = (0.0112 + (cat === CAT_EXPLORER ? 0.0038 : 0) + (cat === CAT_LOGISTIC ? 0.0024 : 0) + (cat === CAT_SOLDIER ? 0.0018 : 0))
-            * speedMod * expSpeedBoost * improvBoost * trailBoost * spModSpeed * (1 - ridgeF * 0.28) * geoDrag * statSpeed[i] * vortexSlow;
+            * speedMod * expSpeedBoost * improvBoost * trailBoost * spModSpeed * (1 - ridgeF * 0.28) * geoDrag * statSpeed[i] * vortexSlow * avSpdMul;
 
           // 6. Clean-Room Hyper-Optimized Open-Land Uncontested Fast-Mover (sqrt-free weave, LUT aspect, reciprocal scale)
           const isCont = gridContested[cell] === 1;
