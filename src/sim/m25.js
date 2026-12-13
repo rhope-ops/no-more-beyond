@@ -679,6 +679,7 @@ function serializePlayerCore(m) {
     seedCount: co.facSeedCount[0],
     avAlive: co.avAlive[0],
     avAspect: co.avAspect[0],
+    avStance: co.avStance[0],
     avMemLock: co.avMemLock[0],
     avCell: co.avCell[0],
     avBornTick: co.avBornTick[0],
@@ -727,6 +728,7 @@ function restorePlayerCore(m, raw) {
   co.facSeedCount[0] = Math.min(seeds, clampInt(raw.seedCount, 0, 2, 0));
   co.avAlive[0] = clampInt(raw.avAlive, 0, 1, 0);
   co.avAspect[0] = clampInt(raw.avAspect, 0, 4, 0);
+  co.avStance[0] = clampInt(raw.avStance, 0, 2, 0);
   co.avMemLock[0] = co.avAlive[0] ? clampInt(raw.avMemLock, 0, 50, 0) : 0;
   co.avCell[0] = clampInt(raw.avCell, 0, M25_FLOW_CELLS - 1, 0);
   co.avBornTick[0] = clampInt(raw.avBornTick, 0, tick, 0);

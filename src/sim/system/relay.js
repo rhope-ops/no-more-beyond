@@ -886,11 +886,17 @@ export const spaceRelayMethods = {
     if (dstIdx < 0) return { ok: false, reason: 'invalid_body' };
     const targetBody = sp.bodies[dstIdx];
     const srcBodyId = sp.avatar ? (sp.avatar.bodyId | 0) : (sp.focusedPlanetId | 0);
+    if (targetBody.id === srcBodyId) return { ok: false, reason: 'same_body' };
     const srcIdx = sp.bodies.findIndex(b => b.id === srcBodyId);
     const sx = srcIdx >= 0 ? sp.bodyX[srcIdx] : 0;
     const sy = srcIdx >= 0 ? sp.bodyY[srcIdx] : 0;
     const dx = sp.bodyX[dstIdx];
     const dy = sp.bodyY[dstIdx];
+
+    if (!Array.isArray(rel.expeditions)) rel.expeditions = [];
+    const maxExps = 6;
+    const activeCount = rel.expeditions.filter(e => e && e.alive && e.status !== 'completed').length;
+    if (activeCount >= maxExps) return { ok: false, reason: 'expedition_cap' };
 
     if (!opts.free) {
       const commonCost = 20;
@@ -901,11 +907,6 @@ export const spaceRelayMethods = {
       this.resources.common -= commonCost;
       this.resources.exotic -= exoticCost;
     }
-
-    if (!Array.isArray(rel.expeditions)) rel.expeditions = [];
-    const maxExps = 6;
-    const activeCount = rel.expeditions.filter(e => e && e.alive && e.status !== 'completed').length;
-    if (activeCount >= maxExps) return { ok: false, reason: 'expedition_cap' };
 
     const dist = Math.max(0.5, Math.hypot(dx - sx, dy - sy));
     const speed = Math.max(0.25, (GAME.space?.relay?.lightSpeedUnitsPerSec || 4.0) * 0.18);

@@ -178,6 +178,8 @@ export function createM25Hud(opts) {
       d.mutPreview.textContent = checked.length ? `SEED CODE: ${formatMutatorSeed(baseNum, checked)}` : '';
     };
     sec.querySelectorAll('input[data-mutator]').forEach(cb => cb.addEventListener('change', syncMutPreview));
+    const cfgSeedEl = document.getElementById('cfgSeed');
+    if (cfgSeedEl) cfgSeedEl.addEventListener('input', syncMutPreview);
     d.tierSel = sec.querySelector('#cfgHwTier');
     d.tierNote = sec.querySelector('#hwTierNote');
     d.replayNotice = sec.querySelector('#replayNotice');

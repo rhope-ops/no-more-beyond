@@ -207,3 +207,108 @@ test('R89: Hydro-Glider marine capability sets BIT_MARINE on MK-III+ Explorers/C
   const w = eng.m25.swarm64k.vboPacked[before];
   assert.equal(unpackProbeWord(w).marine, 1, 'MK-II Mycelia Explorer must have BIT_MARINE=1 in swarm64k');
 });
+
+test('R40: Rejected launch at expedition_cap or same_body preserves resources', () => {
+  const eng = makeM25Engine(4002);
+  eng.unlockSpaceSystem({ crustMass: eng.remainingPlanetMass });
+  eng.step(0.2);
+  const srcId = eng.space.avatar ? (eng.space.avatar.bodyId | 0) : (eng.space.focusedPlanetId | 0);
+  const target = eng.space.bodies.find(b => b.id !== srcId);
+  assert.ok(target, 'Space system must have a non-source target body');
+
+  eng.resources.common = 200;
+  eng.resources.exotic = 20;
+
+  // Launching to the same body must reject without burning resources
+  const selfRes = eng.launchSeedVesselExpedition(srcId, { standingOrder: 'expand' });
+  assert.equal(selfRes.ok, false);
+  assert.equal(selfRes.reason, 'same_body');
+  assert.equal(eng.resources.common, 200, 'same_body rejection must not deduct common');
+  assert.equal(eng.resources.exotic, 20, 'same_body rejection must not deduct exotic');
+
+  // Fill to max active expeditions (6)
+  for (let i = 0; i < 6; i++) {
+    const r = eng.launchSeedVesselExpedition(target.id, { standingOrder: 'expand' });
+    assert.equal(r.ok, true, `Launch #${i + 1} should succeed`);
+  }
+  const cBeforeCap = eng.resources.common;
+  const eBeforeCap = eng.resources.exotic;
+  assert.equal(cBeforeCap, 80);
+  assert.equal(eBeforeCap, 8);
+
+  // 7th launch must reject with expedition_cap and preserve resources
+  const capRes = eng.launchSeedVesselExpedition(target.id, { standingOrder: 'fortify' });
+  assert.equal(capRes.ok, false);
+  assert.equal(capRes.reason, 'expedition_cap');
+  assert.equal(eng.resources.common, cBeforeCap, 'expedition_cap rejection must not deduct common');
+  assert.equal(eng.resources.exotic, eBeforeCap, 'expedition_cap rejection must not deduct exotic');
+});
+
+test('R40: Seed Vessel Expedition survives serialize/safeLoad and completes on subsequent relay ticks', () => {
+  const eng = makeM25Engine(4003);
+  eng.unlockSpaceSystem({ crustMass: eng.remainingPlanetMass });
+  eng.step(0.2);
+  const srcId = eng.space.avatar ? (eng.space.avatar.bodyId | 0) : (eng.space.focusedPlanetId | 0);
+  const target = eng.space.bodies.find(b => b.id !== srcId);
+  assert.ok(target);
+  eng.resources.common = 100;
+  eng.resources.exotic = 10;
+
+  const launch = eng.launchSeedVesselExpedition(target.id, {
+    standingOrder: 'fortify',
+    blueprintPayload: ['bp_alpha', 'bp_beta']
+  });
+  assert.equal(launch.ok, true);
+  // Advance partway through transit
+  for (let s = 0; s < 25; s++) eng._tickSpaceRelays(0.1);
+  const before = eng.space.relays.expeditions[0];
+  assert.equal(before.status, 'in_transit');
+  assert.ok(before.elapsedSec > 1.5);
+  assert.ok(before.progress > 0 && before.progress < 1);
+
+  const raw = eng.serialize();
+  const loaded = NMBEngine.safeLoad(raw);
+  assert.ok(loaded && loaded.space && loaded.space.relays, 'Reloaded engine must have space relays');
+  assert.equal(loaded.space.relays.nextExpeditionId, eng.space.relays.nextExpeditionId);
+  assert.equal(loaded.space.relays.expeditions.length, 1);
+
+  const restored = loaded.space.relays.expeditions[0];
+  assert.equal(restored.alive, true);
+  assert.equal(restored.srcBodyId, srcId);
+  assert.equal(restored.targetBodyId, target.id);
+  assert.equal(restored.targetName, before.targetName);
+  assert.equal(restored.status, 'in_transit');
+  assert.equal(restored.standingOrder, 'fortify');
+  assert.deepEqual(restored.blueprintPayload, ['bp_alpha', 'bp_beta']);
+  assert.equal(restored.launchTick, before.launchTick);
+  assert.ok(Math.abs(restored.elapsedSec - before.elapsedSec) < 1e-6);
+  assert.equal(restored.transitSec, before.transitSec);
+
+  // Subsequent relay ticks must keep expedition alive and advance to arrival/execution
+  for (let s = 0; s < (restored.transitSec + 15) * 10; s++) {
+    loaded._tickSpaceRelays(0.1);
+  }
+  assert.equal(restored.alive, true, 'Expedition must stay alive across reload and relay ticks');
+  assert.ok(restored.status === 'executing' || restored.status === 'completed', `Expected arrival after reload, got ${restored.status}`);
+  const loadedTarget = loaded.space.bodies.find(b => b.id === target.id);
+  assert.equal(loadedTarget.standingOrder, 'fortify');
+  assert.equal(loadedTarget.directorAlive, true);
+});
+
+test('R49: Living Avatar avStance persists across serialize/safeLoad', () => {
+  const eng = makeM25Engine(4902);
+  const pl = eng._m25Player();
+  eng.m25.coop.avAlive[0] = 1;
+  eng.m25.coop.avAspect[0] = 3;
+  pl.avX = eng.bivouacs[0].x;
+  pl.avY = eng.bivouacs[0].y;
+  assert.equal(eng.setPlayerAvatarStance(2), 2); // Follow
+  assert.equal(eng.m25.coop.avStance[0], 2);
+
+  const raw = eng.serialize();
+  const loaded = NMBEngine.safeLoad(raw);
+  assert.equal(loaded.m25.coop.avAlive[0], 1);
+  assert.equal(loaded.m25.coop.avAspect[0], 3);
+  assert.equal(loaded.m25.coop.avStance[0], 2, 'avStance must persist across save/reload');
+  assert.equal(loaded.getM25PlayerStatus().avStance, 2);
+});

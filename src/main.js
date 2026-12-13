@@ -1223,7 +1223,10 @@ export function bootNMB() {
       for (let c = 0; c < engine.caches.length; c++) {
         const ca = engine.caches[c];
         if (!ca || ca.isQuarantine) continue;
-        const dx = ca.x - radialWorld.x, dy = ca.y - radialWorld.y;
+        let dx = ca.x - radialWorld.x;
+        if (dx > 1.0) dx -= 2.0;
+        else if (dx < -1.0) dx += 2.0;
+        const dy = ca.y - radialWorld.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < nearCacheD2) { nearCacheD2 = d2; nearCacheIdx = c; }
       }
@@ -1235,7 +1238,10 @@ export function bootNMB() {
         for (let c = 0; c < (engine.caches?.length || 0); c++) {
           const ca = engine.caches[c];
           if (!ca || ca.isQuarantine) continue;
-          const dx = ca.x - radialWorld.x, dy = ca.y - radialWorld.y;
+          let dx = ca.x - radialWorld.x;
+          if (dx > 1.0) dx -= 2.0;
+          else if (dx < -1.0) dx += 2.0;
+          const dy = ca.y - radialWorld.y;
           const d2 = dx * dx + dy * dy;
           if (d2 < bestD2) { bestD2 = d2; bestIdx = c; }
         }

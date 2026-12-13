@@ -301,6 +301,7 @@ export const saveMethods = {
           nextNodeId: Math.max(0, Math.round(this.space.relays.nextNodeId || 0)),
           cmdSeq: Math.max(1, Math.round(this.space.relays.cmdSeq || 1)),
           executedCount: Math.max(0, Math.round(this.space.relays.executedCount || 0)),
+          nextExpeditionId: Math.max(0, Math.round(this.space.relays.nextExpeditionId || 0)),
           nodes: this.space.relays.nodes.slice(0, GAME.space.relay.maxNodes).map(n => ({
             id: n.id | 0,
             kind: n.kind,
@@ -335,8 +336,20 @@ export const saveMethods = {
             bodyId: e.bodyId | 0,
             nodeId: e.nodeId | 0,
             faction: e.faction | 0,
+            srcBodyId: e.srcBodyId !== undefined ? (e.srcBodyId | 0) : 0,
+            targetBodyId: e.targetBodyId !== undefined ? (e.targetBodyId | 0) : (e.bodyId | 0),
+            targetName: typeof e.targetName === 'string' ? e.targetName.slice(0, 48) : '',
             x: e.x || 0,
             y: e.y || 0,
+            targetX: e.targetX || 0,
+            targetY: e.targetY || 0,
+            progress: Number.isFinite(e.progress) ? e.progress : 0,
+            elapsedSec: Number.isFinite(e.elapsedSec) ? e.elapsedSec : 0,
+            transitSec: Number.isFinite(e.transitSec) ? e.transitSec : 8,
+            status: typeof e.status === 'string' ? e.status : 'in_transit',
+            blueprintPayload: Array.isArray(e.blueprintPayload) ? e.blueprintPayload.slice(0, 4).map(bp => String(bp).slice(0, 48)) : [],
+            launchTick: e.launchTick | 0,
+            autonomousExecTicks: e.autonomousExecTicks | 0,
             alive: Boolean(e.alive),
             hasDirector: e.hasDirector !== false,
             standingOrder: typeof e.standingOrder === 'string' ? e.standingOrder : 'harvest'
@@ -963,6 +976,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
           dr.nextNodeId = Math.round(numClamp(sr.nextNodeId, 0, 100000, eng.space.bodies.length));
           dr.cmdSeq = Math.round(numClamp(sr.cmdSeq, 1, 1e9, 1));
           dr.executedCount = Math.round(numClamp(sr.executedCount, 0, 1e9, 0));
+          dr.nextExpeditionId = Math.round(numClamp(sr.nextExpeditionId, 0, 100000, 0));
 
           const validNodeKinds = new Set(['home', 'body', 'relay']);
           if (Array.isArray(sr.nodes) && sr.nodes.length > 0) {
@@ -1044,19 +1058,36 @@ export function safeLoadEngine(EngineClass, rawJson) {
                 })
             : [];
 
+          const validExpStatuses = new Set(['in_transit', 'executing', 'completed']);
+          const validExpOrders = new Set(['expand', 'fortify', 'conserve', 'harvest']);
           dr.expeditions = Array.isArray(sr.expeditions)
             ? sr.expeditions.slice(0, 64).filter(e => e && typeof e === 'object').map(e => ({
                 id: Math.round(numClamp(e.id, 0, 100000, 0)),
                 bodyId: Math.round(numClamp(e.bodyId, -1, 64, -1)),
                 nodeId: Math.round(numClamp(e.nodeId, 0, 100000, 0)),
                 faction: Math.round(numClamp(e.faction, -1, 32, 0)),
+                srcBodyId: Math.round(numClamp(e.srcBodyId, -1, 64, 0)),
+                targetBodyId: Math.round(numClamp(e.targetBodyId !== undefined ? e.targetBodyId : e.bodyId, -1, 64, -1)),
+                targetName: typeof e.targetName === 'string' ? e.targetName.slice(0, 48) : '',
                 x: numClamp(e.x, -5, 5, 0),
                 y: numClamp(e.y, -5, 5, 0),
+                targetX: numClamp(e.targetX, -5, 5, 0),
+                targetY: numClamp(e.targetY, -5, 5, 0),
+                progress: numClamp(e.progress, 0, 1, 0),
+                elapsedSec: numClamp(e.elapsedSec, 0, 3600, 0),
+                transitSec: numClamp(e.transitSec, 1, 3600, 8),
+                status: validExpStatuses.has(e.status) ? e.status : 'in_transit',
+                blueprintPayload: Array.isArray(e.blueprintPayload) ? e.blueprintPayload.slice(0, 4).map(bp => String(bp).slice(0, 48)) : [],
+                launchTick: Math.round(numClamp(e.launchTick, 0, 1e9, 0)),
+                autonomousExecTicks: Math.round(numClamp(e.autonomousExecTicks, 0, 10000, 0)),
                 alive: Boolean(e.alive),
                 hasDirector: e.hasDirector !== false,
-                standingOrder: typeof e.standingOrder === 'string' ? e.standingOrder.slice(0, 24) : 'harvest'
+                standingOrder: validExpOrders.has(e.standingOrder) ? e.standingOrder : 'harvest'
               }))
             : [];
+          for (let i = 0; i < dr.expeditions.length; i++) {
+            if (dr.expeditions[i].id > dr.nextExpeditionId) dr.nextExpeditionId = dr.expeditions[i].id;
+          }
 
           dr.graphDirty = true;
           if (typeof eng.recomputeRelayGraph === 'function') {
