@@ -7,6 +7,7 @@
 import { GAME } from './catalog.js';
 import { HW_TIERS } from './hw_probe.js';
 import { isM25On } from './sim/m25.js';
+import { formatMutatorSeed } from './sim/m25_engines.js';
 import * as TL from './ux/timelapse.js';
 import * as CC from './ux/chase_cam.js';
 import * as HS from './ux/hud_state.js';
@@ -147,7 +148,18 @@ export function createM25Hud(opts) {
     if (!sheet) return;
     const d = st.dom;
     const sec = el('div', { class: 'm25-settings', id: 'm25Settings' });
-    sec.innerHTML = '<label class="field-lbl"><span>PROBE TIER</span><select id="cfgHwTier" class="field-select"></select></label>'
+    const mutDefs = [
+      { id: 'TIDAL', label: 'Tidal Lock' },
+      { id: 'ARCH', label: 'Archipelago' },
+      { id: 'BOMB', label: 'Bombardment' },
+      { id: 'PANTHEON', label: 'Pantheon' },
+      { id: 'SANDBOX', label: 'Sandbox' }
+    ];
+    const mutHtml = mutDefs.map(m => `<label class="m25-mut-chip" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;margin-right:8px;cursor:pointer;"><input type="checkbox" id="cfgMut_${m.id}" data-mutator="${m.id}" /><span>${m.label}</span></label>`).join('');
+    sec.innerHTML = '<div id="m25Mutators" style="margin-bottom:8px;"><span style="display:block;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--mist-quiet);margin-bottom:4px;">WORLD MUTATORS</span>'
+      + `<div style="display:flex;flex-wrap:wrap;gap:4px;">${mutHtml}</div>`
+      + '<p class="m25-note" id="mutatorSeedPreview"></p></div>'
+      + '<label class="field-lbl"><span>PROBE TIER</span><select id="cfgHwTier" class="field-select"></select></label>'
       + '<p class="m25-note" id="hwTierNote"></p>'
       + '<div class="m25-replay-row"><button type="button" class="btn-ghost" id="btnReplayExport">EXPORT REPLAY</button>'
       + '<label class="btn-ghost m25-file-btn">LOAD REPLAY<input type="file" id="replayFile" accept=".json,application/json" hidden></label></div>'
@@ -155,6 +167,19 @@ export function createM25Hud(opts) {
     const foot = sheet.querySelector('.intro-foot');
     sheet.insertBefore(sec, foot || null);
     d.settings = sec;
+    d.mutPreview = sec.querySelector('#mutatorSeedPreview');
+    const syncMutPreview = () => {
+      if (!d.mutPreview) return;
+      const checked = Array.from(sec.querySelectorAll('input[data-mutator]:checked')).map(cb => cb.getAttribute('data-mutator'));
+      const rawSeedEl = document.getElementById('cfgSeed');
+      const rawStr = rawSeedEl ? String(rawSeedEl.value || '').trim() : '';
+      const numMatch = rawStr.match(/\d+/);
+      const baseNum = numMatch ? (Number(numMatch[0]) >>> 0) : 20261209;
+      d.mutPreview.textContent = checked.length ? `SEED CODE: ${formatMutatorSeed(baseNum, checked)}` : '';
+    };
+    sec.querySelectorAll('input[data-mutator]').forEach(cb => cb.addEventListener('change', syncMutPreview));
+    const cfgSeedEl = document.getElementById('cfgSeed');
+    if (cfgSeedEl) cfgSeedEl.addEventListener('input', syncMutPreview);
     d.tierSel = sec.querySelector('#cfgHwTier');
     d.tierNote = sec.querySelector('#hwTierNote');
     d.replayNotice = sec.querySelector('#replayNotice');

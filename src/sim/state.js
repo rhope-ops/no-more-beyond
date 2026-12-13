@@ -466,7 +466,7 @@ export function initEngineState(seed = 20261209, config = {}) {
       overshootIntegral: 0,
       windowElapsed: 0,
       playerCoreBesieged: false,
-      rivalDeployedAggro: new Int32Array(32),
+      rivalDeployedAggro: new Float32Array(32),
       rivalGarrisonSoldiers: new Int32Array(32),
       rivalCounterRaiders: new Int32Array(32),
       counterAdaptTimer: 1.5,

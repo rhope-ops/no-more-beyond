@@ -1253,6 +1253,8 @@
           <button type="button" class="posture-btn" data-prio="2" aria-pressed="false">Field</button>
         </div>
       </div>
+      <div id="doctrineWaveStatus" class="num" style="font-size:11px;color:var(--mist-quiet);margin-top:6px;">Wave: Ready</div>
+      <button type="button" class="btn-ghost" id="btnRawCorruptOverride" aria-pressed="false" style="margin-top:8px;width:100%;">Raw Corrupt Override: Off</button>
     </div>
 
     <div id="railConvergenceSec">
@@ -1412,7 +1414,7 @@
       </div>
 
       <div class="slider-grid">
-        <label class="field-lbl"><span>Seed</span><input id="cfgSeed" class="field-input num" type="number" value="20261209" /></label>
+        <label class="field-lbl"><span>Seed</span><input id="cfgSeed" class="field-input num" type="text" value="20261209" placeholder="20261209 or NMB-4821-TIDAL-ARCH" /></label>
         <label class="field-lbl">
           <span>Starting lineage</span>
           <select id="cfgSpecies" class="field-select">
@@ -1422,6 +1424,8 @@
             <option value="melipona">Melipona — Vault Builders</option>
             <option value="polyergus">Polyergus — Brood Parasites</option>
             <option value="crematogaster">Crematogaster — Volatile Mutators</option>
+            <option value="mycelia">Mycelia — Saprotrophic Web</option>
+            <option value="myxococcus">Myxococcus — Cooperative Pack</option>
           </select>
         </label>
         <label class="field-lbl"><span>World size <strong class="num" id="valSize">1.0×</strong></span><input id="cfgSize" type="range" min="0.7" max="1.6" step="0.1" value="1.0" /></label>
@@ -1464,6 +1468,15 @@
         <label class="audio-row">
           <span class="audio-meta"><span>Effects</span><strong class="num" id="valMenuSfxVol">85%</strong></span>
           <input id="menuSfxVol" type="range" min="0" max="100" step="5" value="85" aria-label="Effects volume" />
+        </label>
+        <label class="field-lbl">
+          <span>Colorblind palette</span>
+          <select id="cfgColorblind" class="field-select" aria-label="Colorblind palette">
+            <option value="normal" selected>Normal</option>
+            <option value="deuteranopia">Deuteranopia</option>
+            <option value="protanopia">Protanopia</option>
+            <option value="tritanopia">Tritanopia</option>
+          </select>
         </label>
         <button type="button" class="btn-secondary" id="btnMenuDebug" aria-pressed="false">Performance Readout: Off</button>
         <button type="button" class="btn-secondary" id="btnMenuWorld">World Parameters</button>

@@ -216,6 +216,10 @@ export const combatMethods = {
               const foeBase = this.cat[j] === CAT_SOLDIER ? 16 : 16 * offCap;
               let myDmg = myBase * myCM * (1 + (tier - 1) * 0.28) * myFrontMult * stalemateMult * dt;
               let foeDmg = foeBase * foeCM * (1 + (this.tier[j] - 1) * 0.28) * foeFrontMult * stalemateMult * dt;
+              if (this.m25 && this.m25.enabled && typeof this._m25AvatarAspectAt === 'function') {
+                if (fac === 0 && this._m25AvatarAspectAt(pxI, pyI) === 1) myDmg *= 1.25;
+                if (fJ === 0 && this._m25AvatarAspectAt(px[j], py[j]) === 1) foeDmg *= 1.25;
+              }
 
               // R30 Safety Valve 3: 1.5x Home-Field Defense inside own Core radius
               const homeDef = GAME.antiSnowball?.homeDefenseMult ?? 1.5;

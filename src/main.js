@@ -1,7 +1,7 @@
 // Monolith (C) zero-chrome gameplay controller for No More Beyond (Milestone 1).
 import { TOKENS, VOICE } from './tokens.js';
 import { GAME } from './catalog.js';
-import { NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS } from './sim.js';
+import { NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
@@ -1089,11 +1089,14 @@ export function bootNMB() {
       pick: () => { m25Hud?.recordInput('manifestAvatar', radialWorld.x, radialWorld.y); return engine.manifestAvatar(radialWorld.x, radialWorld.y) >= 0; } },
     { id: 'm25:reabsorb', name: 'Reabsorb Avatar', meta: 'Avatar returns to the hivemind and frees its Memory',
       pick: () => { m25Hud?.recordInput('reabsorbAvatar'); return Boolean(engine.reabsorbPlayerAvatar()); } },
+    { id: 'm25:avstance', name: 'Avatar Stance', meta: 'Cycle Avatar stance: Anchor, Patrol, or Follow',
+      pick: () => { return engine.cyclePlayerAvatarStance() >= 0; } },
     { id: 'm25:chain', name: 'Living Chain', meta: 'Probes climb from the nearest bivouac toward orbit',
       pick: () => { m25Hud?.recordInput('livingChain', radialWorld.x, radialWorld.y); return engine.growLivingChain(radialWorld.x, radialWorld.y) >= 0; } },
     { id: 'm25:sling', name: 'Whip-Sling', meta: 'The longest chain flings its top links into orbit',
       pick: () => { m25Hud?.recordInput('whipSling'); return engine.triggerPlayerWhipSling(); } }
   ];
+  const AV_STANCE_NAMES = ['Anchor', 'Patrol', 'Follow'];
   // R49 hover-ring preview: recomputed when the menu point moves or once per second of sim ticks
   let avPreview = null;
   let avPreviewX = NaN;
@@ -1152,6 +1155,12 @@ export function bootNMB() {
         status = st.avAlive ? AVATAR_ASPECTS[st.avAspect].name : 'none';
         cost = st.avAlive ? `Frees ${st.avLock} Memory` : 'No Avatar';
         disabled = !st.avAlive;
+      } else if (it.id === 'm25:avstance') {
+        const stName = AV_STANCE_NAMES[st.avStance | 0] || 'Anchor';
+        on = st.avAlive === 1 && (st.avStance | 0) > 0;
+        status = st.avAlive ? stName : 'none';
+        cost = st.avAlive ? 'Select to cycle Anchor / Patrol / Follow' : 'No Avatar';
+        disabled = !inAcc || !st.avAlive;
       } else if (it.id === 'm25:chain') {
         on = st.chains > 0;
         status = `${st.chainLinks} links`;
@@ -1190,6 +1199,64 @@ export function bootNMB() {
         : (cd > 0 ? `${Math.ceil(cd)}s cd` : (canAfford ? `${g.duration}s` : `${exoNeed} Exotic`));
       rec.statusEl.textContent = status;
       rec.statusEl.style.color = active > 0 ? 'var(--solar)' : (canAfford ? 'var(--mist-quiet)' : 'var(--rose)');
+    }
+    // R23: Active Vortex Lure radial action when unlocked
+    const lureUnlocked = Boolean(engine.mods && engine.mods.vortexLure);
+    const lureRec = overrideBtnMap.get('r23:vortex_lure') || (lureUnlocked ? makeOverrideRow(
+      'r23:vortex_lure', 'Vortex Lure', 'Pull nearby rival probes into a 12 s spiral', '30 s cooldown',
+      () => engine.castVortexLure(radialWorld.x, radialWorld.y, 0) >= 0
+    ) : null);
+    if (lureRec) {
+      lureRec.btn.hidden = !lureUnlocked;
+      if (lureUnlocked) {
+        const lureCd = engine.m2?.swarm?.lureCooldown || 0;
+        lureRec.btn.disabled = engine.phase !== 'accumulation' || lureCd > 0.01;
+        lureRec.btn.setAttribute('aria-pressed', 'false');
+        lureRec.statusEl.textContent = lureCd > 0.01 ? `${Math.ceil(lureCd)}s cd` : 'Ready (12s)';
+        lureRec.statusEl.style.color = lureCd > 0.01 ? 'var(--mist-quiet)' : 'var(--solar)';
+      }
+    }
+    // R26: Manual Quarantine Smelter upgrade when clicking near an un-upgraded player Field Cache
+    let nearCacheIdx = -1;
+    let nearCacheD2 = 0.0144; // 0.12 world units
+    if (engine.caches && engine.caches.length > 0) {
+      for (let c = 0; c < engine.caches.length; c++) {
+        const ca = engine.caches[c];
+        if (!ca || ca.isQuarantine) continue;
+        let dx = ca.x - radialWorld.x;
+        if (dx > 1.0) dx -= 2.0;
+        else if (dx < -1.0) dx += 2.0;
+        const dy = ca.y - radialWorld.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < nearCacheD2) { nearCacheD2 = d2; nearCacheIdx = c; }
+      }
+    }
+    const qRec = overrideBtnMap.get('r26:quarantine') || (nearCacheIdx >= 0 ? makeOverrideRow(
+      'r26:quarantine', 'Quarantine Smelter', 'Upgrade this Field Cache for safe 0.5x salvage', '12 Common · 4 Uncommon',
+      () => {
+        let bestIdx = -1, bestD2 = 0.0144;
+        for (let c = 0; c < (engine.caches?.length || 0); c++) {
+          const ca = engine.caches[c];
+          if (!ca || ca.isQuarantine) continue;
+          let dx = ca.x - radialWorld.x;
+          if (dx > 1.0) dx -= 2.0;
+          else if (dx < -1.0) dx += 2.0;
+          const dy = ca.y - radialWorld.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) { bestD2 = d2; bestIdx = c; }
+        }
+        return bestIdx >= 0 && engine.upgradeCacheToQuarantine(bestIdx);
+      }
+    ) : null);
+    if (qRec) {
+      qRec.btn.hidden = nearCacheIdx < 0;
+      if (nearCacheIdx >= 0) {
+        const canQ = (engine.resources?.common || 0) >= 12 && (engine.resources?.uncommon || 0) >= 4;
+        qRec.btn.disabled = engine.phase !== 'accumulation' || !canQ;
+        qRec.btn.setAttribute('aria-pressed', 'false');
+        qRec.statusEl.textContent = canQ ? 'Upgrade' : '12C · 4U';
+        qRec.statusEl.style.color = canQ ? 'var(--solar)' : 'var(--rose)';
+      }
     }
     if (m25Menu) renderM25RadialEntries();
   }
@@ -1640,9 +1707,53 @@ export function bootNMB() {
       audio.playUiClick?.();
     });
   });
+  const elDoctrineWaveStatus = document.getElementById('doctrineWaveStatus');
+  const btnRawCorruptOverride = document.getElementById('btnRawCorruptOverride');
+  const DOC_RISK_LABELS = ['Conservative', 'Measured', 'Bold'];
+  const DOC_PRIO_LABELS = ['Archive', 'Autonomy', 'Field'];
   function syncDoctrineUI() {
-    document.querySelectorAll('[data-risk]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-risk')) === engine.riskIdx)));
-    document.querySelectorAll('[data-prio]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-prio')) === engine.priorityIdx)));
+    const pr = engine.m25?.enabled ? engine.m25.presence : null;
+    const curTick = engine.m25 ? (engine.m25.tick | 0) : 0;
+    const pend = pr ? pr.docPending[0] : 255;
+    const pendRisk = pend < 9 ? Math.floor(pend / 3) : -1;
+    const pendPrio = pend < 9 ? (pend % 3) : -1;
+    document.querySelectorAll('[data-risk]').forEach(b => {
+      const v = Number(b.getAttribute('data-risk'));
+      b.setAttribute('aria-pressed', String(v === engine.riskIdx));
+      if (v === pendRisk) b.setAttribute('data-pending', 'true');
+      else b.removeAttribute('data-pending');
+    });
+    document.querySelectorAll('[data-prio]').forEach(b => {
+      const v = Number(b.getAttribute('data-prio'));
+      b.setAttribute('aria-pressed', String(v === engine.priorityIdx));
+      if (v === pendPrio) b.setAttribute('data-pending', 'true');
+      else b.removeAttribute('data-pending');
+    });
+    if (elDoctrineWaveStatus) {
+      const lockRem = pr && pr.docLockout[0] > curTick ? Math.ceil((pr.docLockout[0] - curTick) / 10) : 0;
+      if (lockRem > 0) {
+        const qTxt = pend < 9 ? ` · Queued: ${DOC_RISK_LABELS[pendRisk]} / ${DOC_PRIO_LABELS[pendPrio]}` : '';
+        elDoctrineWaveStatus.textContent = `Lockout: ${lockRem}s${qTxt}`;
+        elDoctrineWaveStatus.style.color = 'var(--solar)';
+      } else {
+        elDoctrineWaveStatus.textContent = 'Wave: Ready';
+        elDoctrineWaveStatus.style.color = 'var(--mist-quiet)';
+      }
+    }
+    if (btnRawCorruptOverride) {
+      const rawOn = Boolean(engine.m2?.swarm?.allowRawCorruptOverride);
+      btnRawCorruptOverride.setAttribute('aria-pressed', String(rawOn));
+      btnRawCorruptOverride.textContent = `Raw Corrupt Override: ${rawOn ? 'On' : 'Off'}`;
+    }
+  }
+  if (btnRawCorruptOverride) {
+    btnRawCorruptOverride.addEventListener('click', () => {
+      unlockAudio();
+      const next = !Boolean(engine.m2?.swarm?.allowRawCorruptOverride);
+      engine.setAllowRawCorruptOverride(next);
+      syncDoctrineUI();
+      audio.playUiClick?.();
+    });
   }
 
   // Astronomical Altitude Scale Bar & Unified Tilt Presets + Eased Home (m9, Polish #4)
@@ -1866,13 +1977,26 @@ export function bootNMB() {
         return;
       }
       clearStartWorldArm();
-      const rawSeed = Number(document.getElementById('cfgSeed').value);
-      startNewWorld((Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : (Date.now() >>> 0)) || 1);
+      const rawStr = String(document.getElementById('cfgSeed').value || '').trim();
+      let parsedSeed = 0;
+      let mutatorSeedStr = '';
+      if (/^nmb-/i.test(rawStr)) {
+        const parsed = parseMutatorSeed(rawStr);
+        parsedSeed = parsed.seed >>> 0;
+        if (parsed.valid) mutatorSeedStr = rawStr.toUpperCase();
+      } else {
+        const rawSeed = Number(rawStr);
+        parsedSeed = (Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : (Date.now() >>> 0)) || 1;
+      }
+      startNewWorld(parsedSeed, mutatorSeedStr);
       audio.playUiClick?.();
     });
   }
   // A new world from the World Parameters values. seed 0 = a new random seed (Esc menu "New Game").
-  function startNewWorld(seed) {
+  function startNewWorld(seed, mutatorSeed = '') {
+    const checkedMuts = Array.from(document.querySelectorAll('#modalWorld input[data-mutator]:checked'))
+      .map(cb => String(cb.getAttribute('data-mutator') || '').toUpperCase())
+      .filter(Boolean);
     const cfg = {
       worldSize: Number(document.getElementById('cfgSize').value),
       rivalAggression: Number(document.getElementById('cfgAggro').value),
@@ -1882,8 +2006,25 @@ export function bootNMB() {
       decayRate: Number(document.getElementById('cfgDecay').value),
       playerSpecies: document.getElementById('cfgSpecies').value || 'myrmidon'
     };
+    if (checkedMuts.length > 0) cfg.mutators = checkedMuts;
+    if (mutatorSeed) cfg.mutatorSeed = mutatorSeed;
     const liveCfg = liveWorldConfig(cfg);
     bindEngine(new NMBEngine(seed || (Date.now() >>> 0) || 1, m25Hud ? m25Hud.newWorldConfig(liveCfg) : liveCfg), { resetIntro: true });
+  }
+
+  // R85: Colorblind-safe shader palette selector persisted in localStorage
+  const UI_COLORBLIND_KEY = 'nmb-colorblind-mode-v1';
+  const elCfgColorblind = document.getElementById('cfgColorblind');
+  let savedCbMode = 'normal';
+  try { savedCbMode = localStorage.getItem(UI_COLORBLIND_KEY) || 'normal'; } catch {}
+  const appliedCbMode = renderer.setColorblindMode ? renderer.setColorblindMode(savedCbMode) : 'normal';
+  if (elCfgColorblind) {
+    elCfgColorblind.value = appliedCbMode;
+    elCfgColorblind.addEventListener('change', () => {
+      const m = renderer.setColorblindMode ? renderer.setColorblindMode(elCfgColorblind.value) : 'normal';
+      try { localStorage.setItem(UI_COLORBLIND_KEY, m); } catch {}
+      audio.playUiClick?.();
+    });
   }
 
   // Esc menu (the Maintainer, 2026-12-12): Resume, New Game, Settings, Field Manual. The sim pauses while it is open.
@@ -1904,6 +2045,7 @@ export function bootNMB() {
   function syncMenuSettings() {
     if (elMenuMusicVol && elCfgMusicVol) elMenuMusicVol.value = elCfgMusicVol.value;
     if (elMenuSfxVol && elCfgSfxVol) elMenuSfxVol.value = elCfgSfxVol.value;
+    if (elCfgColorblind && renderer.colorblindMode) elCfgColorblind.value = renderer.colorblindMode;
     const mv = document.getElementById('valMenuMusicVol');
     const sv = document.getElementById('valMenuSfxVol');
     if (mv && elMenuMusicVol) mv.textContent = `${elMenuMusicVol.value}%`;
@@ -2481,6 +2623,29 @@ export function bootNMB() {
       setSimSpeed(2);
     } else if (e.key === '3' || e.key === '4') {
       setSimSpeed(4);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      const orbitStep = 0.14;
+      if (e.key === 'ArrowLeft') {
+        renderer.targetLon = (Number.isFinite(renderer.targetLon) ? renderer.targetLon : renderer.camLon) - orbitStep;
+      } else if (e.key === 'ArrowRight') {
+        renderer.targetLon = (Number.isFinite(renderer.targetLon) ? renderer.targetLon : renderer.camLon) + orbitStep;
+      } else if (e.key === 'ArrowUp') {
+        const curLat = Number.isFinite(renderer.targetLat) ? renderer.targetLat : renderer.camLat;
+        renderer.targetLat = Math.max(-1.25, Math.min(1.25, curLat + orbitStep));
+      } else if (e.key === 'ArrowDown') {
+        const curLat = Number.isFinite(renderer.targetLat) ? renderer.targetLat : renderer.camLat;
+        renderer.targetLat = Math.max(-1.25, Math.min(1.25, curLat - orbitStep));
+      } else if (e.key === '+' || e.key === '=') {
+        const curZ = Number.isFinite(renderer.targetZoom) ? renderer.targetZoom : renderer.zoom;
+        renderer.targetZoom = Math.max(0.0, curZ - 0.14);
+      } else if (e.key === '-' || e.key === '_') {
+        const curZ = Number.isFinite(renderer.targetZoom) ? renderer.targetZoom : renderer.zoom;
+        const maxZ = engine.space && engine.space.unlocked ? 1.55 : 0.95;
+        renderer.targetZoom = Math.min(maxZ, curZ + 0.14);
+      }
     }
   });
 
@@ -3418,7 +3583,7 @@ export function bootNMB() {
       }
       elEventLog.style.opacity = (now - lastEventTs) > 9500 ? '0.45' : '1';
 
-      if (chronicleOpen) renderChronicle();
+      if (chronicleOpen) { renderChronicle(); syncDoctrineUI(); }
       if (radialOpen) {
         syncRadialFocus();
         if (radialSubMode === 'overrides') renderRadialOverrides();

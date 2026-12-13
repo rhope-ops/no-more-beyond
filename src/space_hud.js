@@ -477,6 +477,18 @@ export function createSpaceHud(opts) {
       }
     }, Boolean(prev?.occluded)));
     cTel.appendChild(orderRow);
+    // R40: Director-led Autonomous Seed Vessel Expedition launcher
+    const expRow = el('div', 'space-inline-row');
+    expRow.appendChild(makeBtn('btnSpaceLaunchExpedition', `LAUNCH SEED VESSEL · 20C 2E`, '', () => {
+      const res = eng.launchSeedVesselExpedition?.(bodyId, { standingOrder: state.standingOrder });
+      if (res && res.ok) {
+        clickSfx();
+        setFeedback(`SEED VESSEL #${res.expedition.id} LAUNCHED (${Math.round(res.transitSec || 0)}S)`, 'ok');
+      } else {
+        setFeedback(`EXPEDITION: ${String(res?.reason || 'BLOCKED').toUpperCase()}`, 'warn');
+      }
+    }, false));
+    cTel.appendChild(expRow);
     frag.appendChild(cTel);
 
     // Card 2: O2S Warfare (R38)
@@ -759,10 +771,20 @@ export function createSpaceHud(opts) {
       cPat.appendChild(rList);
     }
 
-    // Active expeditions readout (if any)
-    const exps = Array.isArray(rel?.expeditions) ? rel.expeditions : [];
+    // Active Seed Vessel expeditions readout (R40)
+    const exps = Array.isArray(rel?.expeditions) ? rel.expeditions.filter(e => e && e.alive) : [];
     if (exps.length > 0) {
       cPat.appendChild(makeKvRow('ACTIVE EXPEDITIONS', String(exps.length), 'tone-seaglass'));
+      for (let i = 0; i < exps.length; i++) {
+        const ex = exps[i];
+        const pct = Math.round((ex.progress || 0) * 100);
+        const stLbl = ex.status === 'in_transit' ? `${pct}% TRANSIT` : String(ex.status || 'ACTIVE').toUpperCase();
+        cPat.appendChild(makeKvRow(
+          `SEED #${ex.id} → ${String(ex.targetName || ex.targetBodyId).toUpperCase()}`,
+          `${stLbl} · ${String(ex.standingOrder || 'expand').toUpperCase()}`,
+          ex.status === 'completed' ? 'tone-seaglass' : 'tone-solar'
+        ));
+      }
     }
     frag.appendChild(cPat);
 
