@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK } from './m4.js';
+import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -430,7 +430,15 @@ export const economyMethods = {
           const capBase = Math.max(1, typeof this.getEffectiveCapacity === 'function' ? this.getEffectiveCapacity() : (this.capacityBase || 100));
           const usedCap = typeof this.getArchiveUsed === 'function' ? this.getArchiveUsed() : 0;
           const freeRatio = Math.max(0, (capBase - usedCap) / capBase);
-          stepArchiveInterestWindow(this.m25.presence, 0, freeRatio);
+          const prevA = this.m25.presence.archiveInterest[0] || 0;
+          const nextA = stepArchiveInterestWindow(this.m25.presence, 0, freeRatio);
+          if (this.m4 && this.m4.enabled && nextA > prevA) {
+            const core = this.bivouacs && this.bivouacs[0];
+            const coldArch = coldCognitionAt(getFluxAtWorld(this, core ? core.x : 0, core ? core.y : 0)).archiveBonus;
+            if (coldArch > 0) {
+              this.m25.presence.archiveInterest[0] = Math.min(0.20, prevA + (nextA - prevA) * (1 + coldArch));
+            }
+          }
           clearPlasmidsOnRecession(this.m25.presence);
         }
         if (this.m25.engines) {
@@ -1198,6 +1206,9 @@ export const economyMethods = {
         this.fxRipples.push({ x: homeX, y: homeY, r: 0.002, maxR: 0.026, color: '#7dd3fc', ttl: 1.4, maxTtl: 1.4 });
       }
       const sw = this.m2 && this.m2.swarm;
+      const coldArchMult = (this.m4 && this.m4.enabled)
+        ? (1 + coldCognitionAt(getFluxAtWorld(this, homeX, homeY)).archiveBonus)
+        : 1.0;
       // R24: Artery haul bonus (+15% * D fed through R28 soft-cap k=0.60)
       let arteryHaulMul = 1.0;
       if (sw && sw.routeEdge[i] >= 0) {
@@ -1236,7 +1247,7 @@ export const economyMethods = {
           this.cargoType[i] = 0;
         } else {
           const repCost = this._getRepCost(wTier, wCat, wCat === CAT_DIRECTOR);
-          this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0);
+          this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
           if (canQuarantine) {
             // R26 Path A: Quarantine Smelter — 0.5x safe refine, queue cap 64, 0 Chaos, 0 infection
             homeCache.qQueue = (homeCache.qQueue || 0) + 1;
@@ -1285,7 +1296,7 @@ export const economyMethods = {
         const fragMulE = m25FragE > 0 ? Math.max(0.1, 1 - m25FragE) : 1.0;
         const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult * fragMulE;
         this.energy = Math.min(this.energyCap, this.energy + eGain);
-        this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult;
+        this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * coldArchMult;
       } else {
         const tierIdx = Math.min(4, this.cargoType[i]);
         const resId = GAME.resources[tierIdx].id;
@@ -1349,7 +1360,7 @@ export const economyMethods = {
           }
         }
         if (tierIdx === 1 && this.energyCap < 180) this.energyCap = Math.min(180, this.energyCap + gain * 0.35);
-        this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0);
+        this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
       }
     } else if (fac > 0 && fac < 255 && rv && rv.alive) {
       const rvFrag = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag && fac < 16) ? this.m25.engines.myceliaFrag[fac] : 0;

@@ -82,7 +82,24 @@ export const GAME = Object.freeze({
     condensedFidelityBonus: 0.08, // +0.08 Fidelity bonus under Condensed scale (R94)
     condensedDriftMult: 0.60, // -40% Drift under Condensed scale (R94)
     condensedNightSolarMult: 0.65, // -35% nightside solar draw per unit mass under Condensed (R94)
-    legacySwarmHeadcountThreshold: 64 // Legacy Balanced -> Swarm if >= 64 probes else Condensed (E103)
+    legacySwarmHeadcountThreshold: 64, // Legacy Balanced -> Swarm if >= 64 probes else Condensed (E103)
+    // Wave C2: Solar Ecology & Flux-Coupled World (R97, R98, E97-E102)
+    fluxCols: 64,
+    fluxRows: 48,
+    nightSolarDrop: 0.70, // -70% local solar at Flux = 0 (R97)
+    twilightSec: 15, // 15 s rolling Twilight warning (R98)
+    maxHeliostatsPerFaction: 8, // <= 8 Heliostat Mirror modules per faction (R97)
+    solarBurningMinBeams: 3, // >= 3 beams trigger Solar Burning (R97)
+    heliostatAfterglowSec: 10, // 10 s capacitor afterglow on destruction (R97, E101)
+    heliostatWreckRefundShare: 0.50, // 50% refund rebuildable Deposit wreck (R97, E101)
+    dustOcclusion: 0.45, // Dust storm moving Flux occluder (R97)
+    solarStormLStarBonus: 0.40, // +40% L_star during Solar Storm (R97)
+    coldFluxThreshold: 0.25, // Flux < 0.25 triggers Cold-as-Cognition (R98)
+    coldDriftMult: 0.80, // -20% Drift in cold sectors (R98)
+    coldCognitionBonus: 0.25, // +25% Revelation/Archive consolidation in cold sectors (R98)
+    frostCargoShare: 0.50, // 50% unhauled cargo converts to FLAG_FROST at terminator (R98, E99)
+    duskAttritionMin: 0.15, // Bounded dusk hull attrition min (R98, E102)
+    duskAttritionMax: 0.25 // Bounded dusk hull attrition max (R98, E102)
   }),
   m25x: Object.seal({
     flow: true,

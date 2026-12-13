@@ -93,11 +93,16 @@ test('A85-07', 'Fault Quake moves existing crust mass (0 minted) and severs Arte
 
 test('A85-08', 'window-boundary mass delta === 0 (ledger)', 'C2', ['massLedger'], (M4) => {
   const eng = new NMBEngine(60606, { m4: true });
+  eng.autoCycle = true;
   for (let w = 0; w < 3; w++) {
     const before = M4.massLedger(eng);
     let guard = 0;
     const w0 = eng.windowNum;
-    while (eng.windowNum === w0 && guard++ < 20000) eng.step(0.1);
+    while (eng.windowNum === w0 && guard++ < 20000) {
+      if (eng.miraclePrompt) eng.resolveMiracleChoice('codify');
+      if (eng.collapsePrompt) eng.resolveCollapseChoice('assimilate');
+      eng.step(0.1);
+    }
     const after = M4.massLedger(eng);
     assert.equal(after.total - before.total, after.income - before.income, `window ${w0}: delta === 0 once income is netted`);
     assert.equal(after.deleted, before.deleted, 'no mass deleted');
@@ -158,8 +163,11 @@ exploit(7, 'Zero-scout intel cheese: tags and tells need live intelPct >= 50', '
 
 test('A90-08', 'finite mass ledger delta === 0 across every window boundary of a full soak', 'C2', ['massLedger'], (M4) => {
   const eng = new NMBEngine(90210, { m4: true });
+  eng.autoCycle = true;
   let prev = M4.massLedger(eng), w = eng.windowNum, boundaries = 0;
   for (let i = 0; i < 30000 && boundaries < 10; i++) {
+    if (eng.miraclePrompt) eng.resolveMiracleChoice('codify');
+    if (eng.collapsePrompt) eng.resolveCollapseChoice('assimilate');
     eng.step(0.1);
     if (eng.windowNum !== w) {
       const cur = M4.massLedger(eng);
@@ -169,6 +177,135 @@ test('A90-08', 'finite mass ledger delta === 0 across every window boundary of a
     }
   }
   assert.ok(boundaries >= 3, 'soak crossed window boundaries');
+});
+
+test('A85-05b', 'Heliostat & afterglow reflector flux stays constant across 12 staggered updateM4SolarGrid ticks (no 6x sawtooth)', 'C2', ['placeHeliostat', 'destroyHeliostat', 'updateM4SolarGrid'], (M4) => {
+  const eng = new NMBEngine(42, { m4: true });
+  // Prime full grid so directFluxGrid[1500] is initialized to its true nightside direct value (0)
+  for (let t = 0; t < 6; t++) M4.updateM4SolarGrid(eng, 0);
+  const targetSec = 1500;
+  const baseDirect = eng.m4.directFluxGrid[targetSec];
+  const relay = M4.placeHeliostat(eng, { faction: 0, sourceSunlit: true, sector: 100, targetSector: targetSec });
+  const expected = Math.min(2.5, baseDirect + 0.35);
+  for (let t = 0; t < 12; t++) {
+    M4.updateM4SolarGrid(eng, 0.1);
+    assert.ok(near(eng.m4.fluxGrid[targetSec], expected, 1e-5), `tick ${t}: expected ${expected}, got ${eng.m4.fluxGrid[targetSec]}`);
+  }
+  // Destroy Heliostat -> 10s capacitor afterglow adds +0.25 (constant, no over-accumulation), then resets to direct on expiry
+  M4.destroyHeliostat(relay, eng);
+  const expectedAfterglow = Math.min(2.5, baseDirect + 0.25);
+  for (let t = 0; t < 8; t++) {
+    M4.updateM4SolarGrid(eng, 0.1);
+    assert.ok(near(eng.m4.fluxGrid[targetSec], expectedAfterglow, 1e-5), `afterglow tick ${t}: expected ${expectedAfterglow}, got ${eng.m4.fluxGrid[targetSec]}`);
+  }
+  // Advance past 10s afterglow expiry -> resets cleanly back to baseDirect
+  M4.updateM4SolarGrid(eng, 11.0);
+  assert.ok(near(eng.m4.fluxGrid[targetSec], baseDirect, 1e-5), `post-afterglow reset: expected ${baseDirect}, got ${eng.m4.fluxGrid[targetSec]}`);
+});
+
+// ---- A94 C2 sub-checks: E102 lone-probe dusk survival + R98 Cold-as-Cognition ----
+test('A94-02', 'E102 lone 1-probe full-HP hive survives dusk; R98 Cold-as-Cognition (Flux < 0.25 -> -20% Drift, +25% Rev/Archive live)', 'C2', ['settleDuskAttrition', 'coldCognitionAt', 'worldToFluxSector'], (M4) => {
+  const lone = M4.settleDuskAttrition({ hp: 15, hpMax: 15, scale: 'swarm', sheltered: false, exempt: false, hiveLiveCount: 1 });
+  assert.ok(lone.survived && lone.hp > 0, 'E102: lone full-HP probe survives dusk');
+  const lowLone = M4.settleDuskAttrition({ hp: 2, hpMax: 15, scale: 'swarm', sheltered: false, exempt: false, hiveLiveCount: 1 });
+  assert.ok(lowLone.survived && lowLone.hp > 0, 'E102: lone 1-probe hive never killed by dusk attrition');
+  const exempt = M4.settleDuskAttrition({ hp: 15, hpMax: 15, scale: 'swarm', sheltered: false, exempt: true, hiveLiveCount: 20 });
+  assert.equal(exempt.damage, 0, 'E97: stationed MAT/CHAIN exempt from dusk attrition');
+  const cond = M4.settleDuskAttrition({ hp: 20, hpMax: 20, scale: 'condensed', sheltered: false, exempt: false, hiveLiveCount: 20 });
+  const swrm = M4.settleDuskAttrition({ hp: 20, hpMax: 20, scale: 'swarm', sheltered: false, exempt: false, hiveLiveCount: 20 });
+  assert.ok(near(cond.damage, swrm.damage * 0.5, 1e-9), 'Condensed takes half dusk attrition');
+
+  const cold = M4.coldCognitionAt(0.10);
+  assert.equal(cold.cold, true);
+  assert.ok(near(cold.driftMult, 0.80, 1e-9), '-20% Drift when Flux < 0.25');
+  assert.ok(near(cold.revelationBonus, 0.25, 1e-9), '+25% Revelation odds when Flux < 0.25');
+  assert.ok(near(cold.archiveBonus, 0.25, 1e-9), '+25% Archive consolidation when Flux < 0.25');
+  const warm = M4.coldCognitionAt(0.50);
+  assert.equal(warm.cold, false);
+  assert.equal(warm.driftMult, 1.0);
+  assert.equal(warm.revelationBonus, 0);
+
+  // Live-engine Archive consolidation verification (+25% schemaXp in cold sector vs warm & flag-off)
+  const runDelivery = (m4On, fluxVal) => {
+    const e = new NMBEngine(77, { m4: m4On });
+    if (m4On) {
+      e.m4.fluxGrid.fill(fluxVal);
+      if (e.m4.directFluxGrid) e.m4.directFluxGrid.fill(fluxVal);
+    }
+    const core = e.bivouacs[0];
+    const pIdx = 0;
+    e.alive[pIdx] = 1;
+    e.faction[pIdx] = 0;
+    e.cargoType[pIdx] = 0;
+    e.cargo[pIdx] = 10;
+    e.xpCarry[pIdx] = 20;
+    const beforeXp = e.schemaXp;
+    const dir = { id: 'consolidation', schemaMult: 1.0, salvageMult: 1.0 };
+    const prio = { schemaXpMult: 1.0 };
+    e._deliverProbeCargo(pIdx, 0, 0, dir, prio, {}, null, null, null, core.x, core.y, null);
+    return e.schemaXp - beforeXp;
+  };
+  const xpWarm = runDelivery(true, 0.80);
+  const xpCold = runDelivery(true, 0.10);
+  const xpOff = runDelivery(false, 0.10);
+  assert.ok(xpWarm > 0, 'warm delivery grants schemaXp');
+  assert.ok(near(xpCold, xpWarm * 1.25, 1e-6), `cold sector live archive consolidation +25% (${xpCold} vs ${xpWarm * 1.25})`);
+  assert.ok(near(xpOff, xpWarm, 1e-6), 'flag-off archive consolidation untouched');
+
+  // Live-engine Revelation odds verification (+25% revMult in cold sector vs warm & flag-off)
+  const countRevs = (m4On, fluxVal) => {
+    let revs = 0;
+    const e = new NMBEngine(1234, { m4: m4On });
+    if (m4On) {
+      e.m4.fluxGrid.fill(fluxVal);
+      if (e.m4.directFluxGrid) e.m4.directFluxGrid.fill(fluxVal);
+    }
+    e.windowNum = 2; // apexUnlocked = true
+    e.resources.common = 500000;
+    e.resources.uncommon = 500000;
+    e.resources.rare = 500000;
+    e.energy = e.energyCap;
+    const pIdx = 0;
+    e.alive[pIdx] = 1;
+    e.faction[pIdx] = 0;
+    const dir = { id: 'consolidation', schemaMult: 1.0, improvMult: 2.0 };
+    const risk = { fidelityMod: 1.0, aberrMod: 1.0, improvMod: 2.0 };
+    const prio = { id: 'consolidate', schemaXpMult: 1.0, emergenceMod: 2.0 };
+    for (let trial = 0; trial < 1200; trial++) {
+      e.repChannel[pIdx] = 0;
+      e.repDuration[pIdx] = 0;
+      e.repTimer[pIdx] = 0;
+      e.repPendingOut[pIdx] = 0;
+      e.energy = e.energyCap;
+      e._tickPlayerReplication(pIdx, 0.1, 0, 1, false, 0, dir, risk, prio, 1.0);
+      if (e.repPendingOut[pIdx] === 2) revs++;
+    }
+    return revs;
+  };
+  const rWarm = countRevs(true, 0.80);
+  const rCold = countRevs(true, 0.10);
+  const rOff = countRevs(false, 0.10);
+  assert.ok(rWarm > 0, `warm sector produces live revelations (${rWarm})`);
+  assert.ok(rCold > rWarm, `cold sector live revelations (${rCold}) > warm (${rWarm})`);
+  assert.equal(rOff, rWarm, `flag-off live revelations (${rOff}) identical to warm (${rWarm})`);
+
+  // Live-engine Archive Interest window step verification (+25% gain in cold sector vs warm)
+  const stepArchInt = (m4On, fluxVal) => {
+    const e = new NMBEngine(88, { m25: true, m4: m4On });
+    if (m4On) {
+      e.m4.fluxGrid.fill(fluxVal);
+      if (e.m4.directFluxGrid) e.m4.directFluxGrid.fill(fluxVal);
+    }
+    if (e.m25?.presence) e.m25.presence.archiveInterest[0] = 0;
+    e._enterIntrospection({ isBanked: false });
+    return e.m25?.presence ? e.m25.presence.archiveInterest[0] : 0;
+  };
+  const aWarm = stepArchInt(true, 0.80);
+  const aCold = stepArchInt(true, 0.10);
+  const aOff = stepArchInt(false, 0.10);
+  assert.ok(aWarm > 0, `warm archiveInterest gain (${aWarm}) > 0`);
+  assert.ok(near(aCold, aWarm * 1.25, 1e-6), `cold archiveInterest gain +25% (${aCold} vs ${aWarm * 1.25})`);
+  assert.ok(near(aOff, aWarm, 1e-6), `flag-off archiveInterest untouched (${aOff} vs ${aWarm})`);
 });
 
 run();
