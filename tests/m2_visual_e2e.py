@@ -314,8 +314,10 @@ def run_m2v_01_boot_and_save(page: Page, harness: M2VisualHarness) -> None:
     page.evaluate(
         """() => {
           const e = window.__nmb.getEngine();
-          if (e.phase === 'intro') e.skipIntro();
+          if (e.phase === 'intro' || e.phase === 'orientation') e.skipIntro();
           for (let i = 0; i < 40 && e.phase === 'contemplation'; i++) e.step(0.1);
+          const md = document.getElementById('modalDirective');
+          if (md) md.hidden = true;
           e.step(0.1);
           if (typeof window.__nmb.saveNow === 'function') window.__nmb.saveNow();
         }"""

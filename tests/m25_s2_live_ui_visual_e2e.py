@@ -158,13 +158,6 @@ def run(headed):
         page.evaluate("""() => {
           const e = window.__nmb.getEngine();
           if (e.phase === 'introspection') {
-            for (const p of ['accumulation', 'hivemind', 'blueprint']) {
-              const list = e.introspectionPools?.[p] || [];
-              const picks = e.introspectionPicks?.[p] || [];
-              for (let i = 0; i < list.length && picks.length < Math.min(2, list.length); i++) {
-                if (!picks.includes(i)) e.pickPoolCard(p, i);
-              }
-            }
             e.confirmIntrospectionPools();
             const m = document.getElementById('modalIntrospection');
             if (m) m.hidden = true;

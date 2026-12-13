@@ -370,14 +370,23 @@ def enter_planet_accumulation(page: Page, harness: M25VisualHarness) -> None:
       const api = window.__nmb;
       if (!api || !api.getEngine) return;
       const e = api.getEngine();
-      if (e.phase === 'intro') {
+      if (e.phase === 'intro' || e.phase === 'orientation') {
         for (let i = 0; i < 60; i++) e.step(0.1);
         if (typeof e.skipIntro === 'function') e.skipIntro();
+        const md = document.getElementById('modalDirective');
+        if (md) md.hidden = true;
       }
       if (e.phase === 'contemplation' && typeof e.chooseDirective === 'function') {
         e.chooseDirective('collection');
         for (let i = 0; i < 60 && e.phase === 'contemplation'; i++) e.step(0.1);
       }
+      if (e.phase === 'introspection' && typeof e.confirmIntrospectionPools === 'function') {
+        e.confirmIntrospectionPools();
+        const mi = document.getElementById('modalIntrospection');
+        if (mi) mi.hidden = true;
+      }
+      const md2 = document.getElementById('modalDirective');
+      if (md2) md2.hidden = true;
       for (let i = 0; i < 15; i++) e.step(0.1);
     }"""
     )
