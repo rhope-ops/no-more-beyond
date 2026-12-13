@@ -3004,7 +3004,10 @@ export const probesMethods = {
     const pRatchetExp = this.mods.ratchetExp;
     const pRingExp = GAME.synergy.ringelmannExponent;
     const rvEffBp = 1.0 + Math.min(1.2, Math.max(0, this.windowNum - 1) * 0.12);
-    const pAppXpMul = 0.22 * prio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
+    const m4On = Boolean(this.m4 && this.m4.enabled);
+    const pAppXpMul = m4On
+      ? (0.22 * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0))
+      : (0.22 * prio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0));
     const pBridgeDepth = this.mods.bridgeSpan ? -0.20 : -0.14;
     const maxMinPassH = pBridgeDepth > -0.05 ? pBridgeDepth : -0.05;
     const aspectLut = pkGetAspectLut(SIM_COS_LAT, SIM_X_ASPECT, SIM_GEO_H);
@@ -3242,8 +3245,18 @@ export const probesMethods = {
               else if (nd.owner !== fac) nd.contested = true;
               if (fac === 0) {
                 const avXpMul = avAspH === 4 ? 1.25 : 1.0; // R49 Oracle Catalyst
-                this.appliedXp += pulled * pAppXpMul * avXpMul;
-                xpCarry[i] += pulled * 0.12 * avXpMul;
+                if (m4On) {
+                  if (prio.id === 'self') {
+                    const xpInPlace = pulled * pAppXpMul * avXpMul;
+                    this.appliedXp += xpInPlace;
+                    this.m4.volatileXp = (this.m4.volatileXp || 0) + xpInPlace;
+                  } else {
+                    xpCarry[i] += pulled * (0.12 + 0.22) * avXpMul;
+                  }
+                } else {
+                  this.appliedXp += pulled * pAppXpMul * avXpMul;
+                  xpCarry[i] += pulled * 0.12 * avXpMul;
+                }
                 if (pulled > 0) this._emitAudio('harvest', pxI, pyI, 0.5 + nd.tier * 0.1, nd.tier, 0.55);
               }
               handledWork = true;

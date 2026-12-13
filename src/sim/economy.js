@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld } from './m4.js';
+import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -1106,7 +1106,13 @@ export const economyMethods = {
     // Assign fresh trial-and-error Blueprint for next Contemplation
     if (this.activeTrials.length < GAME.memory.maxActiveTrials) {
       const nextTier = Math.min(5, 1 + Math.floor(this.windowNum / 3));
-      this.activeTrials.push(this._createBlueprint(nextTier, Math.floor(this.rng.improv() * 6), 'TRIAL'));
+      const bp = this._createBlueprint(nextTier, Math.floor(this.rng.improv() * 6), 'TRIAL');
+      this.activeTrials.push(bp);
+      if (this.m4 && this.m4.enabled) {
+        const site = this.bivouacs[this.bivouacs.length - 1] || this.bivouacs[0] || { x: 0, y: 0 };
+        const st = startSitedTrial(this, { id: bp.id, siteKind: 'planet', x: site.x, y: site.y, owner: 0 });
+        if (st) st.odds = evaluateSitedTrialAt(this, { x: site.x, y: site.y });
+      }
     }
 
     // Rivals ACTUALLY play Introspection between windows: personality-aware Directive + real optimizations!
@@ -1296,7 +1302,26 @@ export const economyMethods = {
         const fragMulE = m25FragE > 0 ? Math.max(0.1, 1 - m25FragE) : 1.0;
         const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult * fragMulE;
         this.energy = Math.min(this.energyCap, this.energy + eGain);
-        this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * coldArchMult;
+        if (this.m4 && this.m4.enabled) {
+          const xpInc = eGain * 0.08;
+          const rawXp = (this.xpCarry[i] + xpInc) * dir.schemaMult * this.mods.xpGainMult * coldArchMult;
+          const routed = routeXp(this, { id: i, x: homeX, y: homeY, xp: rawXp, faction: 0 }, prio?.id);
+          const core0 = this.bivouacs[0];
+          const atCore = !core0 || (((homeX - core0.x) * (homeX - core0.x) + (homeY - core0.y) * (homeY - core0.y)) < 0.0009);
+          if (atCore) {
+            this.schemaXp += rawXp;
+            this.xpCarry[i] = 0;
+          } else if (routed.bankAt === 'core') {
+            this.xpCarry[i] += xpInc;
+          } else {
+            this.schemaXp += rawXp * routed.schemaShare;
+            this.appliedXp += rawXp * routed.appliedShare;
+            if (routed.volatile) this.m4.volatileXp = (this.m4.volatileXp || 0) + rawXp * routed.appliedShare;
+            this.xpCarry[i] = 0;
+          }
+        } else {
+          this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * coldArchMult;
+        }
       } else {
         const tierIdx = Math.min(4, this.cargoType[i]);
         const resId = GAME.resources[tierIdx].id;
@@ -1360,7 +1385,26 @@ export const economyMethods = {
           }
         }
         if (tierIdx === 1 && this.energyCap < 180) this.energyCap = Math.min(180, this.energyCap + gain * 0.35);
-        this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
+        if (this.m4 && this.m4.enabled) {
+          const xpInc = gain * 0.18;
+          const rawXp = (this.xpCarry[i] + xpInc) * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
+          const routed = routeXp(this, { id: i, x: homeX, y: homeY, xp: rawXp, faction: 0 }, prio?.id);
+          const core0 = this.bivouacs[0];
+          const atCore = !core0 || (((homeX - core0.x) * (homeX - core0.x) + (homeY - core0.y) * (homeY - core0.y)) < 0.0009);
+          if (atCore) {
+            this.schemaXp += rawXp;
+            this.xpCarry[i] = 0;
+          } else if (routed.bankAt === 'core') {
+            this.xpCarry[i] += xpInc;
+          } else {
+            this.schemaXp += rawXp * routed.schemaShare;
+            this.appliedXp += rawXp * routed.appliedShare;
+            if (routed.volatile) this.m4.volatileXp = (this.m4.volatileXp || 0) + rawXp * routed.appliedShare;
+            this.xpCarry[i] = 0;
+          }
+        } else {
+          this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
+        }
       }
     } else if (fac > 0 && fac < 255 && rv && rv.alive) {
       const rvFrag = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag && fac < 16) ? this.m25.engines.myceliaFrag[fac] : 0;
@@ -1383,7 +1427,9 @@ export const economyMethods = {
       if (homeCache) homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + rvGain);
     }
     this.cargo[i] = 0;
-    this.xpCarry[i] = 0;
+    if (!(this.m4 && this.m4.enabled && fac === 0 && this.xpCarry[i] > 0)) {
+      this.xpCarry[i] = 0;
+    }
     this._goalF[i] = 0;
     this._pickNeedTarget(i, fac, cat, homeX, homeY);
   },
@@ -1646,8 +1692,18 @@ export const economyMethods = {
       if (nd.owner === -1) nd.owner = fac;
       else if (nd.owner !== fac) nd.contested = true;
       if (fac === 0) {
-        this.appliedXp += pulled * 0.22 * this._curPrio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
-        this.xpCarry[i] += pulled * 0.12;
+        if (this.m4 && this.m4.enabled) {
+          if (this._curPrio?.id === 'self') {
+            const xpInPlace = pulled * 0.22 * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
+            this.appliedXp += xpInPlace;
+            this.m4.volatileXp = (this.m4.volatileXp || 0) + xpInPlace;
+          } else {
+            this.xpCarry[i] += pulled * (0.12 + 0.22);
+          }
+        } else {
+          this.appliedXp += pulled * 0.22 * this._curPrio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
+          this.xpCarry[i] += pulled * 0.12;
+        }
         if (pulled > 0) this._emitAudio('harvest', this.px[i], this.py[i], 0.5 + nd.tier * 0.1, nd.tier, 0.55);
       }
     }

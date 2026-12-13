@@ -26,6 +26,19 @@ import {
   faultQuake,
   attachM4SolarProbes
 } from './m4_solar.js';
+import {
+  routeXp,
+  trialOutcomeOdds,
+  startSitedTrial,
+  abortTrialAtSector,
+  evaluateSitedTrialAt,
+  applyStarLifting,
+  applyDysonCoverage,
+  M4_SEAM_SCALARS,
+  dehydrateM4,
+  rehydrateM4,
+  spaceExtrasEnabled
+} from './m4_trials.js';
 
 export {
   seedSky,
@@ -49,7 +62,18 @@ export {
   destroyHeliostat,
   applyWeatherToFlux,
   faultQuake,
-  attachM4SolarProbes
+  attachM4SolarProbes,
+  routeXp,
+  trialOutcomeOdds,
+  startSitedTrial,
+  abortTrialAtSector,
+  evaluateSitedTrialAt,
+  applyStarLifting,
+  applyDysonCoverage,
+  M4_SEAM_SCALARS,
+  dehydrateM4,
+  rehydrateM4,
+  spaceExtrasEnabled
 };
 
 export const M4_VERSION = 1;
@@ -232,6 +256,11 @@ export function initM4State(seed = 20261209, config = {}) {
     lStar: 1.0,
     lStarBase: 1.0,
     sysOcclusion: 0.0,
+    shadeOcclusion: 0.0,
+    capacitorReserve: 0.0,
+    lightIndependence: 0.0,
+    volatileXp: 0.0,
+    spaceFluxGate: { dysonWiredToFlux: false, starLiftingWiredToFlux: false, waveC3Green: true },
     faultForecast: null,
     _forcedEclipse: null,
     _frostVisualBoost: 0,
@@ -317,6 +346,13 @@ function _m4ComputeNonProbeMass(eng) {
   const pool = eng.m4?.depositPool;
   if (pool) {
     for (let i = 0; i < pool.count; i++) sum += pool.mass[i] || 0;
+  }
+  const sited = eng.m4?.sitedTrials;
+  if (Array.isArray(sited)) {
+    for (let i = 0; i < sited.length; i++) {
+      const em = sited[i]?.escrowMass || 0;
+      if (em > 0) sum += em;
+    }
   }
   return sum;
 }

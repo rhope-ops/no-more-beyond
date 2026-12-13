@@ -297,6 +297,7 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
   const lStar = lStarBase * (1 + solarBonus);
   m.lStar = lStar;
   const sysOcc = _m4sClamp(m.sysOcclusion || 0, 0, 1);
+  const shadeOcc = _m4sClamp(m.shadeOcclusion || 0, 0, 1);
 
   const lStorm = w && w.localStorm && w.localStorm.active ? w.localStorm : null;
   const dustActive = Boolean(lStorm && lStorm.kind === 'dust');
@@ -330,9 +331,9 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
     m._boostedSectorCount = 0;
   }
 
-  // Staggered row update (8 rows per tick -> full 64x48 refresh every 6 ticks = 0.6s, < 0.005 ms/step)
-  const strideRows = 8;
-  const startRow = ((m._fluxRowCursor || 0) % _M4S_FLUX_ROWS);
+  // Prime all 48 rows when dt === 0 (reset/probe); otherwise staggered 8 rows/tick (< 0.005 ms/step)
+  const strideRows = dt === 0 ? _M4S_FLUX_ROWS : 8;
+  const startRow = dt === 0 ? 0 : ((m._fluxRowCursor || 0) % _M4S_FLUX_ROWS);
   m._fluxRowCursor = (startRow + strideRows) % _M4S_FLUX_ROWS;
   const dustX = dustActive ? (lStorm.x || 0) : 0;
   const dustY = dustActive ? (lStorm.y || 0) : 0;
@@ -352,7 +353,7 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
       const pz = Math.cos(lon) * cLat;
       const ndotl = px * sx + py * sy + pz * sz;
       const sunGeom = ndotl > 0 ? ndotl : 0;
-      let occ = 0;
+      let occ = shadeOcc;
       if (umbActive) {
         const uDot = px * umbX + py * umbY + pz * umbZ;
         if (uDot >= cosUmb) occ += 0.85;
@@ -966,7 +967,7 @@ export function attachM4SolarProbes(eng) {
     m._forcedEclipse = savedForced;
     updateM4SolarGrid(eng, 0);
     return {
-      minEnergy: Math.max(0, minEnergy),
+      minEnergy,
       pathAsymmetry,
       steps,
       peakUmbraRadius
