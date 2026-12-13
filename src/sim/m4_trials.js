@@ -273,7 +273,7 @@ export function abortTrialAtSector(eng, {
       m.sitedTrials.splice(idx, 1);
       if (trialOwner === 0 && m.interruptBus && eng.phase === 'accumulation') {
         m.interruptBus.offer(
-          { scope: t.siteKind === 'planet' ? 'planet' : 'space', priority: 3, eventId: 300 + Math.round((eng.totalTime || 0) * 10), coord: tx, label: 'SITED TRIAL RAIDED' },
+          { scope: t.siteKind === 'planet' ? 'planet' : 'space', priority: 3, eventId: 300 + Math.round((eng.totalTime || 0) * 10), coord: tx, coordY: ty, label: 'SITED TRIAL RAIDED' },
           Math.round((eng.totalTime || 0) * 10),
           { autoCycle: Boolean(eng.autoCycle), modalOpen: Boolean(eng._uiModalOpen) }
         );

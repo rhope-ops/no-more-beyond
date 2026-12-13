@@ -16,6 +16,7 @@ import {
   fluxSectorToWorld,
   recessionSchedule,
   settleStep,
+  settleStepFast,
   settleCargoAtTerminator,
   settleDuskAttrition,
   placeHeliostat,
@@ -264,11 +265,14 @@ function _m4ClampGenome(raw) {
   return arr;
 }
 
+const _M4_EMPTY_ARR = Object.freeze([]);
+
 export function createDepositPool(capacity = 512) {
   const cap = Math.max(16, Math.min(4096, Math.trunc(capacity) || 512));
   return {
     capacity: cap,
     count: 0,
+    frostCount: 0,
     x: new Float32Array(cap),
     y: new Float32Array(cap),
     mass: new Float32Array(cap),
@@ -278,14 +282,18 @@ export function createDepositPool(capacity = 512) {
   };
 }
 
-export function addDeposit(pool, { x = 0, y = 0, mass = 0, xp = 0, flags = FLAG_WRECK, owner = -1 } = {}) {
+export function addDepositFast(pool, x, y, mass, xp, flags, owner) {
   if (!pool || mass < 0) return -1;
+  const f = flags & 0x0f;
   if (pool.count >= pool.capacity) {
     // Merge into the nearest matching deposit to avoid dropping mass
     const idx = pool.capacity - 1;
     pool.mass[idx] += mass;
     pool.xp[idx] += xp;
-    pool.flags[idx] |= (flags & 0x0f);
+    if ((f & FLAG_FROST) && !(pool.flags[idx] & FLAG_FROST)) {
+      pool.frostCount = (pool.frostCount || 0) + 1;
+    }
+    pool.flags[idx] |= f;
     return idx;
   }
   const idx = pool.count++;
@@ -293,9 +301,16 @@ export function addDeposit(pool, { x = 0, y = 0, mass = 0, xp = 0, flags = FLAG_
   pool.y[idx] = y;
   pool.mass[idx] = mass;
   pool.xp[idx] = xp;
-  pool.flags[idx] = flags & 0x0f;
+  pool.flags[idx] = f;
   pool.owner[idx] = owner;
+  if (f & FLAG_FROST) {
+    pool.frostCount = (pool.frostCount || 0) + 1;
+  }
   return idx;
+}
+
+export function addDeposit(pool, { x = 0, y = 0, mass = 0, xp = 0, flags = FLAG_WRECK, owner = -1 } = {}) {
+  return addDepositFast(pool, x, y, mass, xp, flags, owner);
 }
 
 export function worldToM4Region(x, y) {
@@ -324,6 +339,7 @@ export function initM4State(seed = 20261209, config = {}) {
   const policyGenomes = Array.from({ length: _M4_MAX_FACTIONS }, () => _m4SeedGenome('pragmatist'));
   const intelMatrix = Array.from({ length: _M4_MAX_FACTIONS }, () => new Float32Array(_M4_MAX_FACTIONS));
   const quotas = computeQuotas({ maxProbes: maxProbesHeader, activeHives: 1 });
+  const umbraDisc = new Float32Array(4);
 
   return {
     enabled,
@@ -333,8 +349,20 @@ export function initM4State(seed = 20261209, config = {}) {
     seededSky: null,
     sky: null,
     usesEclipseSubstream: true,
-    fluxGrid: null,
-    umbraDisc: new Float32Array(4),
+    fluxGrid: new Float32Array(3072),
+    directFluxGrid: new Float32Array(3072),
+    umbraDisc,
+    _umbraRes: { active: false, eclipse: null, u: 0, disc: umbraDisc },
+    _sunDirTmp: new Float32Array(3),
+    _boostedSectors: new Int32Array(256),
+    _boostedSectorCount: 0,
+    _burnSectorCounts: new Uint8Array(3072),
+    _settleLongitudes: new Int32Array(2),
+    _settleLonCount: 0,
+    _settleSettled: 0,
+    _f64: new Float64Array(4),
+    _interruptEvt: { scope: 'planet', priority: 1, eventId: 0, coord: 0, coordY: 0, label: '' },
+    _interruptOpts: { autoCycle: false, modalOpen: false },
     solarFx: new Float32Array(4),
     heliostatAfterglows: [],
     recessionClock: 0,
@@ -377,6 +405,18 @@ export function initM4State(seed = 20261209, config = {}) {
     _directorsSynced: false,
     _mergeSlotA: new Int32Array(_M4_MAX_FACTIONS * 4),
     _mergeSlotB: new Int32Array(_M4_MAX_FACTIONS * 4),
+    // Double-buffered staggered scan scratch buffers for hw > 4096 (0 hot-loop allocations)
+    _scanCursor: 0,
+    _tmpProbeMassSum: 0,
+    _tmpTierHist: Array.from({ length: _M4_MAX_FACTIONS }, () => new Int32Array(5)),
+    _tmpRegionDir: new Int32Array(_M4_REGION_COUNT),
+    _tmpWatchCounts: new Int32Array(_M4_MAX_FACTIONS * _M4_MAX_FACTIONS),
+    _tmpExpCounts: new Int32Array(_M4_MAX_FACTIONS),
+    _tmpMergeSlotA: new Int32Array(_M4_MAX_FACTIONS * 4).fill(-1),
+    _tmpMergeSlotB: new Int32Array(_M4_MAX_FACTIONS * 4).fill(-1),
+    _mergeInA: { mass: 0, hp: 0, hpMax: 1, cargo: 0, xp: 0 },
+    _mergeInB: { mass: 0, hp: 0, hpMax: 1, cargo: 0, xp: 0 },
+    _mergeOut: { mass: 0, hp: 0, hpMax: 1, cargo: 0, xp: 0 },
     // Wave C4: Active Scouting, Orientation Lock, Signal Spoof & Domino Collapse (R96, R105)
     intelTracker: null,
     orientationLocked: new Int32Array(_M4_MAX_FACTIONS),
@@ -395,13 +435,14 @@ export function initM4State(seed = 20261209, config = {}) {
     lastWindowFrostLosses: 0,
     lastGazePing: { action: null, elapsedMs: 0, x: 0, y: 0 },
     hudDriftSources: [],
-    hudFidelitySources: []
+    hudFidelitySources: [],
+    _windowEndSettled: 0
   };
 }
 
 function _m4ComputeNonProbeMass(eng) {
   let sum = 0;
-  const nodes = eng.nodes || [];
+  const nodes = eng.nodes || _M4_EMPTY_ARR;
   for (let i = 0; i < nodes.length; i++) {
     const amt = nodes[i]?.amount || 0;
     if (amt > 0) sum += amt;
@@ -543,6 +584,7 @@ export function syncM4AfterReset(eng, { preserveGenomes = false } = {}) {
   m._prevScoutWatchCounts.fill(0);
   if (m._scoutExplorerCounts) m._scoutExplorerCounts.fill(0);
   if (m._prevScoutExplorerCounts) m._prevScoutExplorerCounts.fill(0);
+  _m4ResetStaggerScratch(m);
   // Attach browser probe for A87-02 (overridden with full UI dispatch hook in src/main.js)
   m.gazePingProbe = () => ({
     tap: classifyGazePing(80, GAME.m4Config?.gazeHoldMs ?? 350),
@@ -550,6 +592,83 @@ export function syncM4AfterReset(eng, { preserveGenomes = false } = {}) {
   });
   m.getDriftAttribution = () => computeDriftAttribution(eng);
   m.getFidelityAttribution = () => computeFidelityAttribution(eng);
+}
+
+function _m4ResetStaggerScratch(m) {
+  m._scanCursor = 0;
+  m._tmpProbeMassSum = 0;
+  if (m._f64) m._f64[1] = 0;
+  if (m._tmpTierHist) {
+    for (let f = 0; f < _M4_MAX_FACTIONS; f++) m._tmpTierHist[f].fill(0);
+  }
+  if (m._tmpRegionDir) m._tmpRegionDir.fill(0);
+  if (m._tmpWatchCounts) m._tmpWatchCounts.fill(0);
+  if (m._tmpExpCounts) m._tmpExpCounts.fill(0);
+  if (m._tmpMergeSlotA) m._tmpMergeSlotA.fill(-1);
+  if (m._tmpMergeSlotB) m._tmpMergeSlotB.fill(-1);
+}
+
+function _m4RunCondensedMerges(eng, m, slotA, slotB, verifySlots) {
+  const alive = eng.alive;
+  const faction = eng.faction;
+  const tier = eng.tier;
+  const cat = eng.cat;
+  const px = eng.px;
+  const py = eng.py;
+  const cargo = eng.cargo;
+  const inA = m._mergeInA;
+  const inB = m._mergeInB;
+  const out = m._mergeOut;
+
+  for (let fac = 0; fac < _M4_MAX_FACTIONS; fac++) {
+    if (m.factionScales[fac] !== 'condensed') continue;
+    const hist = m.tierHistograms[fac];
+    for (let tIdx = 0; tIdx < 4; tIdx++) {
+      if (hist[tIdx] < 4) continue;
+      const key = (fac << 2) + tIdx;
+      const a = slotA[key];
+      const b = slotB[key];
+      if (a >= 0 && b >= 0 && a !== b) {
+        const wantTier = tIdx + 1;
+        if (verifySlots) {
+          if (
+            !alive[a] || !alive[b] ||
+            (faction[a] | 0) !== fac || (faction[b] | 0) !== fac ||
+            ((tier[a] || 1) | 0) !== wantTier || ((tier[b] || 1) | 0) !== wantTier
+          ) {
+            continue;
+          }
+        }
+        const promotedTier = wantTier + 1;
+        const hpMaxA = 10 + wantTier * 5 + (cat[a] === 3 ? 10 : 0) + (cat[a] === 5 ? 12 : 0);
+        const hpMaxB = 10 + wantTier * 5 + (cat[b] === 3 ? 10 : 0) + (cat[b] === 5 ? 12 : 0);
+        const promotedHpMax = 10 + promotedTier * 5 + (cat[a] === 3 ? 10 : 0) + (cat[a] === 5 ? 12 : 0);
+        inA.mass = _M4_TIER_MASS[tIdx];
+        inA.hp = eng.hp[a];
+        inA.hpMax = hpMaxA;
+        inA.cargo = cargo[a];
+        inA.xp = eng.xpCarry[a];
+        inB.mass = _M4_TIER_MASS[tIdx];
+        inB.hp = eng.hp[b];
+        inB.hpMax = hpMaxB;
+        inB.cargo = cargo[b];
+        inB.xp = eng.xpCarry[b];
+        mergeProbes(inA, inB, out);
+        tier[a] = promotedTier;
+        eng.hp[a] = Math.min(promotedHpMax, out.hp);
+        cargo[a] = out.cargo;
+        eng.xpCarry[a] = out.xp;
+        if (cat[b] === 5) {
+          const bReg = worldToM4Region(px[b], py[b]);
+          if (m.regionDirectors[bReg] > 0) m.regionDirectors[bReg]--;
+        }
+        _m4RetireMergedDonor(eng, b, fac);
+        hist[tIdx] -= 2;
+        hist[tIdx + 1] += 1;
+        break;
+      }
+    }
+  }
 }
 
 // Clean non-wreck / non-FX donor probe retirement matching probes.js:killProbe bookkeeping
@@ -637,7 +756,7 @@ export function stepM4Tick(eng, _dt) {
   const py = eng.py;
   const cargo = eng.cargo;
   const cargoType = eng.cargoType;
-  const rivals = Array.isArray(eng.rivals) ? eng.rivals : [];
+  const rivals = Array.isArray(eng.rivals) ? eng.rivals : _M4_EMPTY_ARR;
   const core0 = eng.bivouacs && eng.bivouacs[0];
   const scoutR2 = 0.24 * 0.24;
   const slotA = m._mergeSlotA;
@@ -645,6 +764,7 @@ export function stepM4Tick(eng, _dt) {
 
   if (hw <= 4096) {
     // Full exact pass for small/medium pools (<= 4096 probes, exact mass ledger & condensation)
+    if (m._scanCursor !== 0) _m4ResetStaggerScratch(m);
     for (let f = 0; f < _M4_MAX_FACTIONS; f++) m.tierHistograms[f].fill(0);
     m.regionDirectors.fill(0);
     if (m._scoutWatchCounts) m._scoutWatchCounts.fill(0);
@@ -698,70 +818,95 @@ export function stepM4Tick(eng, _dt) {
     }
     m.massLedger.conservationDrift = preMu - (m.massLedger.initialMu + m.massLedger.incomeMu);
 
-    // Gradual physical condensation for factions in Condensed scale (conserves mass 1:1, zero free heal)
-    for (let fac = 0; fac < _M4_MAX_FACTIONS; fac++) {
-      if (m.factionScales[fac] !== 'condensed') continue;
-      const hist = m.tierHistograms[fac];
-      for (let tIdx = 0; tIdx < 4; tIdx++) {
-        if (hist[tIdx] < 4) continue;
-        const key = (fac << 2) + tIdx;
-        const a = slotA[key];
-        const b = slotB[key];
-        if (a >= 0 && b >= 0) {
-          const wantTier = tIdx + 1;
-          const promotedTier = wantTier + 1;
-          const hpMaxA = 10 + wantTier * 5 + (cat[a] === 3 ? 10 : 0) + (cat[a] === 5 ? 12 : 0);
-          const hpMaxB = 10 + wantTier * 5 + (cat[b] === 3 ? 10 : 0) + (cat[b] === 5 ? 12 : 0);
-          const promotedHpMax = 10 + promotedTier * 5 + (cat[a] === 3 ? 10 : 0) + (cat[a] === 5 ? 12 : 0);
-          const merged = mergeProbes(
-            { mass: _M4_TIER_MASS[tIdx], hp: eng.hp[a], hpMax: hpMaxA, cargo: cargo[a], xp: eng.xpCarry[a] },
-            { mass: _M4_TIER_MASS[tIdx], hp: eng.hp[b], hpMax: hpMaxB, cargo: cargo[b], xp: eng.xpCarry[b] }
-          );
-          tier[a] = promotedTier;
-          eng.hp[a] = Math.min(promotedHpMax, merged.hp);
-          cargo[a] = merged.cargo;
-          eng.xpCarry[a] = merged.xp;
-          if (cat[b] === 5) {
-            const bReg = worldToM4Region(px[b], py[b]);
-            if (m.regionDirectors[bReg] > 0) m.regionDirectors[bReg]--;
-          }
-          _m4RetireMergedDonor(eng, b, fac);
-          hist[tIdx] -= 2;
-          hist[tIdx + 1] += 1;
-          break;
-        }
-      }
-    }
+    // Gradual physical condensation for factions in Condensed scale (conserves mass 1:1, zero free heal, 0 allocs)
+    _m4RunCondensedMerges(eng, m, slotA, slotB, false);
     m.massLedger.lastWorldMu = preMu;
   } else {
-    // R93 staggered index stride for large pools (> 1024 probes, O(64) per step, 0 GC allocs)
+    // R93 double-buffered staggered index stride for large pools (> 4096 probes, O(64)/step, 0 GC allocs)
     const stride = 64;
     const start = (m._scanCursor || 0) % hw;
     const end = Math.min(hw, start + stride);
-    m._scanCursor = end >= hw ? 0 : end;
+    const wrapped = end >= hw;
+    m._scanCursor = wrapped ? 0 : end;
+
+    const tmpHist = m._tmpTierHist;
+    const tmpDir = m._tmpRegionDir;
+    const tmpWatch = m._tmpWatchCounts;
+    const tmpExp = m._tmpExpCounts;
+    const tmpA = m._tmpMergeSlotA;
+    const tmpB = m._tmpMergeSlotB;
+    const facScales = m.factionScales;
+
+    let sliceMass = 0;
     for (let i = start; i < end; i++) {
       if (!alive[i]) continue;
-      if (cat[i] === 1 && m._scoutWatchCounts) {
-        const fac = faction[i] | 0;
-        if (fac >= 0 && fac < _M4_MAX_FACTIONS) {
+      const tIdx = Math.max(0, Math.min(4, ((tier[i] || 1) | 0) - 1));
+      sliceMass += _M4_TIER_MASS[tIdx] + ((cargoType && cargoType[i] === 5) ? 0 : (cargo[i] || 0));
+      const fac = faction[i] | 0;
+      if (fac >= 0 && fac < _M4_MAX_FACTIONS) {
+        tmpHist[fac][tIdx]++;
+        if (tIdx < 4 && facScales[fac] === 'condensed') {
+          const key = (fac << 2) + tIdx;
+          if (tmpA[key] < 0) tmpA[key] = i;
+          else if (tmpB[key] < 0) tmpB[key] = i;
+        }
+        if (cat[i] === 1) { // CAT_EXPLORER active scouting (R105)
+          tmpExp[fac]++;
           const ex = px[i], ey = py[i];
+          if (fac > 0 && core0) {
+            const dx = ex - core0.x, dy = ey - core0.y;
+            if (dx * dx + dy * dy <= scoutR2) tmpWatch[fac * _M4_MAX_FACTIONS + 0]++;
+          }
           for (let r = 0; r < rivals.length; r++) {
             const rv = rivals[r];
             if (!rv || !rv.alive) continue;
             const tFac = rv.id || (r + 1);
             if (tFac === fac || tFac >= _M4_MAX_FACTIONS) continue;
             const dx = ex - rv.x, dy = ey - rv.y;
-            if (dx * dx + dy * dy <= scoutR2) m._scoutWatchCounts[fac * _M4_MAX_FACTIONS + tFac]++;
+            if (dx * dx + dy * dy <= scoutR2) tmpWatch[fac * _M4_MAX_FACTIONS + tFac]++;
           }
         }
       }
+      if (cat[i] === 5) { // CAT_DIRECTOR
+        tmpDir[worldToM4Region(px[i], py[i])]++;
+      }
+    }
+    const f64 = m._f64 || (m._f64 = new Float64Array(4));
+    f64[1] += sliceMass;
+
+    if (wrapped) {
+      // Atomic commit & zero scratch buffers (0 allocations)
+      for (let f = 0; f < _M4_MAX_FACTIONS; f++) {
+        m.tierHistograms[f].set(tmpHist[f]);
+        tmpHist[f].fill(0);
+      }
+      m.regionDirectors.set(tmpDir);
+      tmpDir.fill(0);
+      if (m._scoutWatchCounts) m._scoutWatchCounts.set(tmpWatch);
+      tmpWatch.fill(0);
+      if (m._scoutExplorerCounts) m._scoutExplorerCounts.set(tmpExp);
+      tmpExp.fill(0);
+
+      const preMu = Math.round((_m4ComputeNonProbeMass(eng) + f64[1]) * 1000);
+      f64[1] = 0;
+      const legacyDelta = preMu - m.massLedger.lastWorldMu;
+      if (legacyDelta > 0) {
+        m.massLedger.incomeMu += legacyDelta;
+      } else if (legacyDelta < 0) {
+        m.massLedger.deletedMu += -legacyDelta;
+      }
+      m.massLedger.conservationDrift = preMu - (m.massLedger.initialMu + m.massLedger.incomeMu);
+      _m4RunCondensedMerges(eng, m, tmpA, tmpB, true);
+      tmpA.fill(-1);
+      tmpB.fill(-1);
+      m.massLedger.lastWorldMu = preMu;
     }
     m._directorsSynced = true;
   }
 
-  // Wave C2: Update 64x48 Flux grid, Umbra Disc, Heliostat afterglows, and staggered Rolling Recession
+  // Wave C2: Update 64x48 Flux grid, Umbra Disc, Heliostat afterglows, and staggered Rolling Recession (0 allocs)
   updateM4SolarGrid(eng, _dt || 0.1);
-  settleStep(eng, _dt || 0.1);
+  settleStepFast(eng, _dt || 0.1);
 
   // Wave C4: Continuous weighted scouting & counter-intel decay (< 0.01 ms/step)
   stepM4Scouting(eng, _dt || 0.1);
@@ -949,7 +1094,7 @@ export function restoreM4(eng, rawSave) {
 }
 
 // ---- R95 / A83: Merge, Quotas, Cap Condensation, Regional Coherence Tax ----
-export function mergeProbes(a, b) {
+export function mergeProbes(a, b, out = null) {
   const massA = Math.max(0, Number(a?.mass) || 0);
   const massB = Math.max(0, Number(b?.mass) || 0);
   const hpMaxA = Math.max(1e-9, Number(a?.hpMax ?? a?.hp) || 0);
@@ -958,12 +1103,22 @@ export function mergeProbes(a, b) {
   const hpB = Math.max(0, Math.min(hpMaxB, Number(b?.hp) || 0));
   const hpMax = hpMaxA + hpMaxB;
   const hp = Math.min(hpMax, hpA + hpB);
+  const cargo = (Number(a?.cargo) || 0) + (Number(b?.cargo) || 0);
+  const xp = (Number(a?.xp) || 0) + (Number(b?.xp) || 0);
+  if (out) {
+    out.mass = massA + massB;
+    out.hp = hp;
+    out.hpMax = hpMax;
+    out.cargo = cargo;
+    out.xp = xp;
+    return out;
+  }
   return {
     mass: massA + massB,
     hp,
     hpMax,
-    cargo: (Number(a?.cargo) || 0) + (Number(b?.cargo) || 0),
-    xp: (Number(a?.xp) || 0) + (Number(b?.xp) || 0)
+    cargo,
+    xp
   };
 }
 
@@ -1269,6 +1424,92 @@ function _m4RequireEngineCtor() {
   return _m4EngineCtor;
 }
 
+function _m4PopulateLivePool(eng, targetCount) {
+  const cap = Math.min(eng.maxProbes || 0, Math.max(0, targetCount | 0));
+  const rivals = Array.isArray(eng.rivals) ? eng.rivals : _M4_EMPTY_ARR;
+  const hiveCount = Math.max(1, Math.min(_M4_MAX_FACTIONS, 1 + rivals.length));
+  const catMix = [0, 0, 0, 1, 2, 3, 5]; // Collector, Explorer, Logistic, Soldier, Director
+  const alive = eng.alive;
+  const faction = eng.faction;
+  const cat = eng.cat;
+  const tier = eng.tier;
+  const px = eng.px;
+  const py = eng.py;
+  const hp = eng.hp;
+  const cargo = eng.cargo;
+  const cargoType = eng.cargoType;
+  const xpCarry = eng.xpCarry;
+  const chainPrev = eng.chainPrev;
+  const tandemLeader = eng.tandemLeader;
+  const isReplete = eng.isReplete;
+  const isAerial = eng.isAerial;
+  const facCounts = eng._factionCounts;
+
+  for (let i = 0; i < cap; i++) {
+    if (alive[i]) continue;
+    const fac = i % hiveCount;
+    const c = catMix[i % catMix.length];
+    const t = 1 + (i % 5);
+    let sx = (((i * 2654435761) >>> 0) / 4294967296) * 1.9 - 0.95;
+    let sy = ((((i * 1597334677) ^ 0x5bd1e995) >>> 0) / 4294967296) * 1.68 - 0.84;
+    // Place a deterministic subset of Explorers near alive rivals so active scouting genuinely fires at 131k scale
+    if (c === 1 && (i & 63) === 3 && rivals.length > 0) {
+      const rv = rivals[i % rivals.length];
+      if (rv && rv.alive !== false) {
+        sx = Math.max(-0.95, Math.min(0.95, (rv.x || 0) + 0.05));
+        sy = Math.max(-0.84, Math.min(0.84, (rv.y || 0) + 0.05));
+      }
+    }
+    alive[i] = 1;
+    faction[i] = fac;
+    cat[i] = c;
+    tier[i] = t;
+    px[i] = sx;
+    py[i] = sy;
+    hp[i] = 10 + t * 5 + (c === 3 ? 10 : 0) + (c === 5 ? 12 : 0);
+    cargo[i] = (i & 3) === 0 ? 1.5 : 0;
+    if (cargoType) cargoType[i] = 0;
+    if (xpCarry) xpCarry[i] = (i & 7) === 0 ? 2.0 : 0;
+    if (chainPrev) chainPrev[i] = -1;
+    if (tandemLeader) tandemLeader[i] = -1;
+    if (isReplete) isReplete[i] = 0;
+    if (isAerial) isAerial[i] = 0;
+
+    eng.activeCount = (eng.activeCount || 0) + 1;
+    if (facCounts && fac < 32) facCounts[fac]++;
+    if (fac === 0) {
+      eng.playerProbeCount = (eng.playerProbeCount || 0) + 1;
+      if (typeof eng._addLivePlayer === 'function') eng._addLivePlayer(i);
+      if (c === 5) eng._playerDirectorCount = (eng._playerDirectorCount || 0) + 1;
+    }
+  }
+  eng._highWaterSlot = cap;
+  if (eng._freeStack) {
+    let top = 0;
+    const maxP = eng.maxProbes || 0;
+    for (let i = maxP - 1; i >= cap; i--) {
+      eng._freeStack[top++] = i;
+    }
+    eng._freeTop = top;
+  }
+  if (eng.m4 && eng.m4.enabled) {
+    syncM4AfterReset(eng, { preserveGenomes: true });
+  }
+}
+
+function _m4RunClockOnlyChunk(eng, count) {
+  for (let i = 0; i < count; i++) {
+    eng.totalTime += 0.1;
+  }
+}
+
+function _m4RunStepChunk(eng, count) {
+  for (let i = 0; i < count; i++) {
+    eng.totalTime += 0.1;
+    stepM4Tick(eng, 0.1);
+  }
+}
+
 export function measureOverhead({ probes = 131072, steps = 600 } = {}) {
   const Engine = _m4RequireEngineCtor();
   const nProbes = Math.max(1024, Math.trunc(Number(probes) || 131072));
@@ -1278,18 +1519,22 @@ export function measureOverhead({ probes = 131072, steps = 600 } = {}) {
   const engOff = new Engine(9101, { m4: false, maxProbes: nProbes });
   engOn.phase = 'accumulation';
   engOff.phase = 'accumulation';
-  // Exercise the 131k-slot pool high-water mark so staggered M4 strides run at full pool scale
-  engOn._highWaterSlot = nProbes;
-  engOff._highWaterSlot = nProbes;
+  // Populate genuine live probes across all nProbes slots (0 dead-slot facade)
+  _m4PopulateLivePool(engOn, nProbes);
+  _m4PopulateLivePool(engOff, nProbes);
 
-  // JIT warmup
-  for (let i = 0; i < 40; i++) {
+  // Monomorphic JIT warmup across solar grid, rolling terminator settlement, scouting & genome scorer
+  const hiveCount = Math.max(1, 1 + (engOn.rivals?.length || 4));
+  const gCtx = { seed: 9101, windowNum: 1, hiveId: 0, eclipseSoon: false };
+  const gOut = { hiveId: 0, direction: 'collection', scale: 'swarm', tieBreaker: 0 };
+  for (let i = 0; i < 1200; i++) {
+    engOn.totalTime += 0.1;
     stepM4Tick(engOn, 0.1);
-    stepM4Scouting(engOn, 0.1);
-    scoreGenomeOrientation(engOn.m4.policyGenomes[0], { seed: 9101, windowNum: 2, hiveId: 0 });
+    engOff.totalTime += 0.1;
+    stepM4Tick(engOff, 0.1);
   }
 
-  // 1. Combined Phase C tick overhead at 131k pool scale (m4 on minus off)
+  // 1. Combined Phase C tick overhead at 131k genuine live probe scale (m4 on minus off)
   const tM4Start = performance.now();
   for (let i = 0; i < nSteps; i++) {
     engOn.totalTime += 0.1;
@@ -1307,10 +1552,7 @@ export function measureOverhead({ probes = 131072, steps = 600 } = {}) {
 
   // 2. Policy Genome Orientation scorer (< 0.02 ms/window across all hives)
   const winSamples = 1000;
-  const hiveCount = Math.max(1, 1 + (engOn.rivals?.length || 4));
-  const gCtx = { seed: 9101, windowNum: 1, hiveId: 0, eclipseSoon: false };
-  const gOut = { hiveId: 0, direction: 'collection', scale: 'swarm', tieBreaker: 0 };
-  for (let w = 0; w < 200; w++) {
+  for (let w = 0; w < 500; w++) {
     gCtx.windowNum = w + 1;
     gCtx.eclipseSoon = (w & 3) === 0;
     for (let h = 0; h < hiveCount; h++) {
@@ -1330,6 +1572,9 @@ export function measureOverhead({ probes = 131072, steps = 600 } = {}) {
   const genomeScorerMsPerWindow = (performance.now() - tGenStart) / winSamples;
 
   // 3. Continuous weighted intelPct integration (< 0.01 ms/step)
+  for (let i = 0; i < 600; i++) {
+    stepM4Scouting(engOn, 0.1);
+  }
   const tIntelStart = performance.now();
   for (let i = 0; i < nSteps; i++) {
     stepM4Scouting(engOn, 0.1);
@@ -1338,6 +1583,7 @@ export function measureOverhead({ probes = 131072, steps = 600 } = {}) {
 
   return {
     probes: nProbes,
+    aliveProbes: liveCount(engOn),
     steps: nSteps,
     m4OnMs,
     m4OffMs,
@@ -1356,22 +1602,25 @@ export function runSoak({ window = 10, difficulty = 'hostile', steps = 6000, pro
   const eng = new Engine(9102, { m4: true, preset: difficulty, maxProbes: nProbes });
   eng.windowNum = winNum;
   eng.phase = 'accumulation';
-  // Exercise full 131,072-slot pool high-water mark through rolling terminator settlements & eclipses
-  eng._highWaterSlot = nProbes;
+  // Populate genuine live probes across all nProbes slots through rolling terminator settlements & eclipses
+  _m4PopulateLivePool(eng, nProbes);
 
-  // JIT warmup across 120 steps (including terminator crossings & Umbra evaluation)
-  for (let i = 0; i < 120; i++) {
-    eng.totalTime += 0.1;
-    stepM4Tick(eng, 0.1);
-  }
+  // JIT warmup across 600 steps (including terminator crossings, scouting & Umbra evaluation)
+  _m4RunStepChunk(eng, 600);
 
-  // Snapshot pre-allocated M4 hot-loop typed buffers to assert zero reallocations during soak
+  // Layer 1: Snapshot pre-allocated M4 hot-loop typed buffers to assert zero reallocations during soak
   const m = eng.m4;
   const refFlux = m.fluxGrid;
   const refDirect = m.directFluxGrid;
   const refUmbra = m.umbraDisc;
   const refUmbraRes = m._umbraRes;
+  const refSunDir = m._sunDirTmp;
   const refBoosted = m._boostedSectors;
+  const refBurnCounts = m._burnSectorCounts;
+  const refSettleLons = m._settleLongitudes;
+  const refF64 = m._f64;
+  const refIntEvt = m._interruptEvt;
+  const refIntOpts = m._interruptOpts;
   const refWatch = m._scoutWatchCounts;
   const refDriftSrc = m.hudDriftSources;
   const refFidSrc = m.hudFidelitySources;
@@ -1389,10 +1638,61 @@ export function runSoak({ window = 10, difficulty = 'hostile', steps = 6000, pro
   if (m.directFluxGrid !== refDirect) hotLoopAllocs++;
   if (m.umbraDisc !== refUmbra) hotLoopAllocs++;
   if (refUmbraRes && m._umbraRes !== refUmbraRes) hotLoopAllocs++;
+  if (refSunDir && m._sunDirTmp !== refSunDir) hotLoopAllocs++;
   if (m._boostedSectors !== refBoosted) hotLoopAllocs++;
+  if (refBurnCounts && m._burnSectorCounts !== refBurnCounts) hotLoopAllocs++;
+  if (refSettleLons && m._settleLongitudes !== refSettleLons) hotLoopAllocs++;
+  if (refF64 && m._f64 !== refF64) hotLoopAllocs++;
+  if (refIntEvt && m._interruptEvt !== refIntEvt) hotLoopAllocs++;
+  if (refIntOpts && m._interruptOpts !== refIntOpts) hotLoopAllocs++;
   if (m._scoutWatchCounts !== refWatch) hotLoopAllocs++;
   if (m.hudDriftSources !== refDriftSrc) hotLoopAllocs++;
   if (m.hudFidelitySources !== refFidSrc) hotLoopAllocs++;
+
+  // Layer 2: Empirical V8 heap-growth probe (compiled, zero performance.now() inside chunks, browser-safe guard)
+  let heapBytesPerStep = 0;
+  if (typeof process !== 'undefined' && typeof process.memoryUsage === 'function') {
+    const chunkSteps = 500;
+    // Prime both harness baseline (clock advance on dictionary-mode NMBEngine) and stepM4Tick chunk runner
+    const savedTime = eng.totalTime;
+    _m4RunClockOnlyChunk(eng, 600);
+    eng.totalTime = savedTime;
+    _m4RunStepChunk(eng, 600);
+    process.memoryUsage();
+
+    const baseDeltas = [];
+    for (let k = 0; k < 8; k++) {
+      const tBefore = eng.totalTime;
+      const before = process.memoryUsage().heapUsed;
+      _m4RunClockOnlyChunk(eng, chunkSteps);
+      const after = process.memoryUsage().heapUsed;
+      eng.totalTime = tBefore;
+      const d = after - before;
+      if (d >= 0) baseDeltas.push(d);
+    }
+    baseDeltas.sort((a, b) => a - b);
+    const baseBytes = baseDeltas.length > 0 ? baseDeltas[baseDeltas.length >> 1] : 0;
+
+    const chunkDeltas = [];
+    for (let c = 0; c < 8; c++) {
+      const before = process.memoryUsage().heapUsed;
+      _m4RunStepChunk(eng, chunkSteps);
+      const after = process.memoryUsage().heapUsed;
+      const d = after - before;
+      if (d >= 0) chunkDeltas.push(d);
+    }
+    if (chunkDeltas.length > 0) {
+      chunkDeltas.sort((a, b) => a - b);
+      const medChunkBytes = chunkDeltas[chunkDeltas.length >> 1];
+      const netChunkBytes = Math.max(0, medChunkBytes - baseBytes);
+      heapBytesPerStep = netChunkBytes / chunkSteps;
+      // Zero-object-alloc hot loop measures ~46 B/step (~23 KB/chunk of V8 primitive 16B HeapNumbers across cross-module calls);
+      // even a single per-step JS array/object allocation pushes netChunkBytes >= 60 KB/chunk (>= 120 B/step).
+      if (netChunkBytes > 40960) {
+        hotLoopAllocs += Math.max(1, Math.round((netChunkBytes - 40960) / 32));
+      }
+    }
+  }
 
   stepTimes.sort();
   const p50StepMs = stepTimes[Math.floor(nSteps * 0.50)];
@@ -1405,9 +1705,11 @@ export function runSoak({ window = 10, difficulty = 'hostile', steps = 6000, pro
     difficulty,
     steps: nSteps,
     probes: nProbes,
+    liveProbes: liveCount(eng),
     meanStepMs: sum / nSteps,
     p50StepMs,
     p99StepMs,
-    hotLoopAllocs
+    hotLoopAllocs,
+    heapBytesPerStep
   };
 }

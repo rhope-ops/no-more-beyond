@@ -459,6 +459,11 @@ export class InterruptBus {
     this.lastDisposition = 'idle';
     this.tickerFallbacks = [];
     this.history = [];
+    this._activeSlot = { scope: 'planet', priority: 1, eventId: 0, coord: 0, coordY: 0, step: 0, label: '' };
+    this._tickerPool = Array.from({ length: 8 }, () => ({ scope: 'planet', priority: 1, eventId: 0, coord: 0, coordY: 0, step: 0, label: '' }));
+    this._tickerCursor = 0;
+    this._historyPool = Array.from({ length: 32 }, () => ({ step: 0, priority: 1, scope: 'planet', cooldownDelta: null }));
+    this._historyCursor = 0;
   }
 
   resetWindow() {
@@ -495,15 +500,21 @@ export class InterruptBus {
     // E100: Blocking modal degrades prompt cleanly to Threat Ticker without sticking at 0.1x
     if (opts.modalOpen) {
       this.lastDisposition = 'threat-ticker';
-      this.tickerFallbacks.push({
-        scope,
-        priority: prio,
-        eventId: event.eventId ?? curStep,
-        coord: event.coord ?? 0,
-        step: curStep,
-        label: event.label || `PRIORITY ${prio} ALERT`
-      });
-      if (this.tickerFallbacks.length > 8) this.tickerFallbacks.shift();
+      const slot = this._tickerPool[this._tickerCursor];
+      this._tickerCursor = (this._tickerCursor + 1) & 7;
+      slot.scope = scope;
+      slot.priority = prio;
+      slot.eventId = event.eventId ?? curStep;
+      slot.coord = event.coord ?? 0;
+      slot.coordY = event.coordY ?? 0;
+      slot.step = curStep;
+      slot.label = event.label || `PRIORITY ${prio} ALERT`;
+      if (this.tickerFallbacks.length < 8) {
+        this.tickerFallbacks.push(slot);
+      } else {
+        for (let i = 0; i < 7; i++) this.tickerFallbacks[i] = this.tickerFallbacks[i + 1];
+        this.tickerFallbacks[7] = slot;
+      }
       return false;
     }
 
@@ -522,17 +533,28 @@ export class InterruptBus {
     this.lastFiredStep = curStep;
     this.dilatedStepsRemaining = this.maxDilatedSteps;
     this.dilatedStepsUsed = 0;
-    this.activeEvent = {
-      scope,
-      priority: prio,
-      eventId: event.eventId ?? curStep,
-      coord: event.coord ?? 0,
-      step: curStep,
-      label: event.label || `TACTICAL INTERRUPT P${prio}`
-    };
+    const act = this._activeSlot;
+    act.scope = scope;
+    act.priority = prio;
+    act.eventId = event.eventId ?? curStep;
+    act.coord = event.coord ?? 0;
+    act.coordY = event.coordY ?? 0;
+    act.step = curStep;
+    act.label = event.label || `TACTICAL INTERRUPT P${prio}`;
+    this.activeEvent = act;
     this.lastDisposition = 'fired';
-    this.history.push({ step: curStep, priority: prio, scope, cooldownDelta });
-    if (this.history.length > 32) this.history.shift();
+    const hSlot = this._historyPool[this._historyCursor];
+    this._historyCursor = (this._historyCursor + 1) & 31;
+    hSlot.step = curStep;
+    hSlot.priority = prio;
+    hSlot.scope = scope;
+    hSlot.cooldownDelta = cooldownDelta;
+    if (this.history.length < 32) {
+      this.history.push(hSlot);
+    } else {
+      for (let i = 0; i < 31; i++) this.history[i] = this.history[i + 1];
+      this.history[31] = hSlot;
+    }
     return true;
   }
 

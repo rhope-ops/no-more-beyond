@@ -473,4 +473,102 @@ test('A96-01', 'R93/R102 Ship Gate: GAME.m4 === true default, m4Version:1 9-fiel
   }
 });
 
+test('A96-02', 'M4 window-end settlement settles player/rival Exhaustion, Mastery XP, and Near-Orbit floor on both forceDormancy() and normal step()->orientation->introspection without double-settlement', 'C6', ['commitOrientation'], (M4) => {
+  // Subtest A: forceDormancy() under M4
+  const eng = new NMBEngine(9602, { m4: true });
+  eng.phase = 'accumulation';
+  eng.windowDirective = 'aggression';
+  eng.exhaustion = 0;
+  eng.aggressionStreak = 0;
+  eng.m2.overshootIntegral = 50.0;
+  eng.m2.windowElapsed = 10.0;
+  eng.rivals[0].alive = true;
+  eng.rivals[0].directive = 'aggression';
+  eng.rivals[0].exhaustion = 0;
+  eng.rivals[0].aggressionStreak = 0;
+  eng.rivals[0].overshootIntegral = 50.0;
+  eng.rivals[0].windowElapsed = 10.0;
+  eng.nearOrbitUnlocked = true;
+  eng.resources.nevenite = 0;
+  eng.m2.nearOrbitNeveniteThisWindow = 1.5;
+  eng._internal.windowXpStart = 0;
+  eng.schemaXp = 1000;
+  eng.directiveMastery.aggression = 0;
+
+  assert.equal(eng.forceDormancy(), true, 'forceDormancy succeeds during accumulation');
+  assert.equal(eng.windowNum, 2, 'windowNum advances to 2');
+  assert.equal(eng.phase, 'introspection', 'forceDormancy enters introspection');
+  const wantX = Math.min(1.0, GAME.antiSnowball.exhaustion.gainCoeff * (50.0 / 10.0));
+  assert.ok(wantX > 0, 'expected exhaustion > 0');
+  assert.ok(Math.abs(eng.exhaustion - wantX) < 1e-6, `player exhaustion settled (${eng.exhaustion} vs ${wantX})`);
+  assert.equal(eng.aggressionStreak, 1, 'player aggressionStreak incremented');
+  assert.equal(eng.m2.windowExhaustion, eng.exhaustion, 'm2.windowExhaustion snapshots settled exhaustion');
+  assert.ok(Math.abs(eng.rivals[0].exhaustion - wantX) < 1e-6, `rival exhaustion settled (${eng.rivals[0].exhaustion} vs ${wantX})`);
+  assert.equal(eng.rivals[0].aggressionStreak, 1, 'rival aggressionStreak incremented');
+  assert.equal(eng.rivals[0].windowExhaustion, eng.rivals[0].exhaustion, 'rival windowExhaustion snapshots settled exhaustion');
+  assert.equal(eng.resources.nevenite, 0, 'no spurious extra Near-Orbit Nevenite floor grant when >= 1.0 harvested');
+  assert.ok(eng.directiveMastery.aggression >= 38, `directiveMastery.aggression includes windowXpDelta (${eng.directiveMastery.aggression})`);
+  assert.equal(eng.m2.overshootIntegral, 0, 'overshootIntegral reset after settlement');
+  assert.equal(eng.m2.windowElapsed, 0, 'windowElapsed reset after settlement');
+
+  // Subtest B: Normal window end step() -> orientation -> commitOrientation(collection) -> _enterIntrospection()
+  const eng2 = new NMBEngine(9603, { m4: true });
+  eng2.phase = 'accumulation';
+  eng2.windowDirective = 'aggression';
+  eng2.exhaustion = 0;
+  eng2.aggressionStreak = 0;
+  eng2.m2.overshootIntegral = 50.0;
+  eng2.m2.windowElapsed = 10.0;
+  eng2.directiveMastery.aggression = 0;
+  eng2.directiveMastery.collection = 0;
+  eng2.phaseTime = eng2.getWindowDuration() - 0.05;
+
+  eng2.step(0.1);
+  assert.equal(eng2.phase, 'orientation', 'normal window end transitions to orientation');
+  assert.equal(eng2.windowNum, 2, 'windowNum advances to 2');
+  assert.ok(eng2.exhaustion > 0, `normal window end settles player exhaustion > 0 (got ${eng2.exhaustion})`);
+  assert.equal(eng2.m2.windowExhaustion, eng2.exhaustion, 'windowExhaustion matches settled exhaustion');
+  const settledX = eng2.exhaustion;
+  const settledMasteryAgg = eng2.directiveMastery.aggression;
+  assert.ok(settledMasteryAgg > 0, 'aggression mastery accrued on window end');
+
+  M4.commitOrientation(eng2, 0, { direction: 'collection', scale: 'swarm' });
+  eng2._enterIntrospection();
+  assert.equal(eng2.exhaustion, settledX, 'no double-settlement or spurious non-aggro decay on _enterIntrospection');
+  assert.equal(eng2.directiveMastery.aggression, settledMasteryAgg, 'aggression mastery not double-counted');
+  assert.equal(eng2.directiveMastery.collection, 0, 'W2 collection mastery not prematurely credited');
+});
+
+test('A96-03', 'hw > 4096 double-buffered staggered scan resets _scoutWatchCounts after Explorer death + full wrap and keeps histograms/directors/condensation accurate', 'C6', ['stepM4Tick', 'setScale'], (M4) => {
+  const e = new NMBEngine(9604, { m4: true, maxProbes: 8192 });
+  e.phase = 'accumulation';
+  const rv0 = e.rivals[0];
+  assert.ok(rv0 && rv0.alive, 'rival 0 alive');
+
+  // Place 1 player Explorer watching rival 0 at slot 10 and force hw = 5000 (> 4096)
+  const expSlot = e.spawnProbe(rv0.x + 0.02, rv0.y + 0.02, 1, 1, 0, 0);
+  assert.ok(expSlot >= 0, 'spawned player Explorer');
+  e._highWaterSlot = 5000;
+  e.m4._scanCursor = 0;
+
+  // Step enough ticks for >= 1 full wrap (ceil(5000 / 64) = 79 ticks)
+  for (let i = 0; i < 80; i++) {
+    e.totalTime += 0.1;
+    M4.stepM4Tick(e, 0.1);
+  }
+  const tFac = rv0.id || 1;
+  assert.ok(e.m4._scoutWatchCounts[0 * 5 + tFac] >= 1, `watch count populated after full wrap (got ${e.m4._scoutWatchCounts[tFac]})`);
+  const expCountBefore = e.m4._scoutExplorerCounts[0];
+  assert.ok(expCountBefore >= 1, `explorer count populated after full wrap (got ${expCountBefore})`);
+
+  // Kill the Explorer and step 2 full wraps (finishes any in-progress pass + completes a full clean pass)
+  e.killProbe(expSlot);
+  for (let i = 0; i < 160; i++) {
+    e.totalTime += 0.1;
+    M4.stepM4Tick(e, 0.1);
+  }
+  assert.equal(e.m4._scoutWatchCounts[0 * 5 + tFac], 0, 'watch count resets to 0 after Explorer death + full wrap');
+  assert.equal(e.m4._scoutExplorerCounts[0], expCountBefore - 1, 'explorer count decrements cleanly after Explorer death + full wrap');
+});
+
 run();

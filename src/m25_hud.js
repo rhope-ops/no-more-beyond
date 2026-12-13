@@ -656,7 +656,7 @@ export function createM25Hud(opts) {
             sev,
             label: bus.activeEvent ? `${m4Evt.label} · 0.1x` : m4Evt.label,
             x: Number.isFinite(m4Evt.coord) ? Math.max(-1, Math.min(1, m4Evt.coord)) : 0,
-            y: 0
+            y: Number.isFinite(m4Evt.coordY) ? Math.max(-0.85, Math.min(0.85, m4Evt.coordY)) : 0
           };
           st.threatTicker = [chip, ...st.threatTicker].slice(0, 4);
         }

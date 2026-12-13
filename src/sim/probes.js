@@ -13,7 +13,7 @@ import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
 import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim, isMarineCapableProbe } from './swarm64k.js';
 import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 import { m25OnProbeSpawn } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK, getFluxAtWorld, solarGeneration, coreSolarFloor, coldCognitionAt } from './m4.js';
+import { addDeposit, addDepositFast, FLAG_WRECK, getFluxAtWorld, solarGeneration, coreSolarFloor, coldCognitionAt } from './m4.js';
 import {
   PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
   pkGetAspectLut, pkMarkContestedFast
@@ -398,7 +398,7 @@ export const probesMethods = {
       const cMass = (this.cargoType && this.cargoType[idx] === CARGO_ENERGY) ? 0 : (this.cargo[idx] || 0);
       const remMass = (hullMass + cMass) - m4DroppedMass;
       if (remMass > 0) {
-        addDeposit(this.m4.depositPool, { x: this.px[idx], y: this.py[idx], mass: remMass, flags: FLAG_WRECK, owner: f });
+        addDepositFast(this.m4.depositPool, this.px[idx], this.py[idx], remMass, 0, FLAG_WRECK, f);
       }
     }
     if (sw) {
