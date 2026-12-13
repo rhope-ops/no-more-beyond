@@ -13,7 +13,7 @@ import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
 import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim, isMarineCapableProbe } from './swarm64k.js';
 import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 import { m25OnProbeSpawn } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK, getFluxAtWorld, solarGeneration, coreSolarFloor } from './m4.js';
+import { addDeposit, FLAG_WRECK, getFluxAtWorld, solarGeneration, coreSolarFloor, coldCognitionAt } from './m4.js';
 import {
   PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
   pkGetAspectLut, pkMarkContestedFast
@@ -2078,7 +2078,10 @@ export const probesMethods = {
           }
           // Conditional Volatile Overdrive bonus applies ONLY when volatileBuffer holds an unarchived discovery (M4)
           const condVolRev = this.volatileBuffer.length > 0 ? (this.mods.volatileRevBonus || 0) : 0;
-          const revMult = (1 + this.mods.revBonus + condVolRev) * (this.activeGambits.unfiltered_mut > 0 ? 3.5 : 1.0);
+          const coldRevMult = (this.m4 && this.m4.enabled)
+            ? (1 + coldCognitionAt(getFluxAtWorld(this, this.px[i], this.py[i])).revelationBonus)
+            : 1.0;
+          const revMult = (1 + this.mods.revBonus + condVolRev) * coldRevMult * (this.activeGambits.unfiltered_mut > 0 ? 3.5 : 1.0);
           const apexUnlocked = this.windowNum >= 2 || (this.totalTime >= 65 && this.playerProbeCount >= 40) || this.activeGambits.unfiltered_mut > 0;
           if (apexUnlocked && this.rng.improv() < improvChance * 0.038 * revMult) {
             pOut = OUT_REVELATION;

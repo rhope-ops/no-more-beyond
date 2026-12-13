@@ -255,6 +255,13 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
   if (!m.fluxGrid || m.fluxGrid.length !== _M4S_SECTOR_COUNT) {
     m.fluxGrid = new Float32Array(_M4S_SECTOR_COUNT);
   }
+  if (!m.directFluxGrid || m.directFluxGrid.length !== _M4S_SECTOR_COUNT) {
+    m.directFluxGrid = new Float32Array(_M4S_SECTOR_COUNT);
+  }
+  if (!m._boostedSectors) {
+    m._boostedSectors = new Int32Array(256);
+    m._boostedSectorCount = 0;
+  }
   if (!m.umbraDisc || m.umbraDisc.length !== 4) {
     m.umbraDisc = new Float32Array(4);
   }
@@ -309,11 +316,24 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
     }
   }
 
+  const fluxGrid = m.fluxGrid;
+  const directFluxGrid = m.directFluxGrid;
+
+  // Reset previously reflector/afterglow-boosted sectors back to direct flux (O(boosted), zero GC)
+  const prevBoosted = m._boostedSectorCount || 0;
+  if (prevBoosted > 0) {
+    const boosted = m._boostedSectors;
+    for (let i = 0; i < prevBoosted; i++) {
+      const sec = boosted[i];
+      fluxGrid[sec] = directFluxGrid[sec];
+    }
+    m._boostedSectorCount = 0;
+  }
+
   // Staggered row update (8 rows per tick -> full 64x48 refresh every 6 ticks = 0.6s, < 0.005 ms/step)
   const strideRows = 8;
   const startRow = ((m._fluxRowCursor || 0) % _M4S_FLUX_ROWS);
   m._fluxRowCursor = (startRow + strideRows) % _M4S_FLUX_ROWS;
-  const fluxGrid = m.fluxGrid;
   const dustX = dustActive ? (lStorm.x || 0) : 0;
   const dustY = dustActive ? (lStorm.y || 0) : 0;
   const dustR2 = dustActive ? ((lStorm.r || 0.18) * (lStorm.r || 0.18)) : 0;
@@ -344,12 +364,17 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
         if (ddx * ddx + ddy * ddy <= dustR2) occ += dustOccVal;
       }
       const direct = lStar * (1 - sysOcc) * sunGeom * Math.max(0, 1 - occ);
-      fluxGrid[rowOff + cx] = direct > 0 ? direct : 0;
+      const dVal = direct > 0 ? direct : 0;
+      const idx = rowOff + cx;
+      directFluxGrid[idx] = dVal;
+      fluxGrid[idx] = dVal;
     }
   }
 
   // Add Heliostat reflectors & check 3-beam Solar Burning (O(relays), <= 8 per faction)
   let burnX = 0, burnY = 0, burnIntensity = 0;
+  let boostCount = 0;
+  let boostedSectors = m._boostedSectors;
   const relays = m.modularRelays;
   if (Array.isArray(relays) && relays.length > 0) {
     const targetCounts = m._burnSectorCounts || (m._burnSectorCounts = new Map());
@@ -358,11 +383,18 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
       const r = relays[i];
       if (!r || r.destroyed || r.module !== 'heliostat mirror' || !r.sourceSunlit) continue;
       if (r.targetSector !== null && r.targetSector !== undefined && r.targetSector >= 0 && r.targetSector < _M4S_SECTOR_COUNT) {
-        fluxGrid[r.targetSector] = Math.min(2.5, fluxGrid[r.targetSector] + 0.35);
-        const cnt = (targetCounts.get(r.targetSector) || 0) + 1;
-        targetCounts.set(r.targetSector, cnt);
+        const tSec = r.targetSector;
+        fluxGrid[tSec] = Math.min(2.5, fluxGrid[tSec] + 0.35);
+        if (boostCount >= boostedSectors.length) {
+          const grown = new Int32Array(boostedSectors.length * 2);
+          grown.set(boostedSectors);
+          boostedSectors = m._boostedSectors = grown;
+        }
+        boostedSectors[boostCount++] = tSec;
+        const cnt = (targetCounts.get(tSec) || 0) + 1;
+        targetCounts.set(tSec, cnt);
         if (cnt >= (GAME.m4Config?.solarBurningMinBeams ?? 3) && cnt > burnIntensity * 3) {
-          const pos = fluxSectorToWorld(r.targetSector);
+          const pos = fluxSectorToWorld(tSec);
           burnX = r.targetX ?? pos.x;
           burnY = r.targetY ?? pos.y;
           burnIntensity = Math.min(1.0, (cnt - 2) * 0.5 + 0.5);
@@ -374,9 +406,17 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
   for (let i = 0; i < m.heliostatAfterglows.length; i++) {
     const ag = m.heliostatAfterglows[i];
     if (ag.sector >= 0 && ag.sector < _M4S_SECTOR_COUNT) {
-      fluxGrid[ag.sector] = Math.min(2.5, fluxGrid[ag.sector] + 0.25);
+      const aSec = ag.sector;
+      fluxGrid[aSec] = Math.min(2.5, fluxGrid[aSec] + 0.25);
+      if (boostCount >= boostedSectors.length) {
+        const grown = new Int32Array(boostedSectors.length * 2);
+        grown.set(boostedSectors);
+        boostedSectors = m._boostedSectors = grown;
+      }
+      boostedSectors[boostCount++] = aSec;
     }
   }
+  m._boostedSectorCount = boostCount;
 
   // Frost visibility flag for renderer uSolarFx.w
   let frostCount = 0;
@@ -460,6 +500,14 @@ export function settleDuskAttrition({
   };
 }
 
+function _m4sWrapDist2(x1, y1, x2, y2) {
+  let dx = x1 - x2;
+  if (dx > 1.0) dx -= 2.0;
+  else if (dx < -1.0) dx += 2.0;
+  const dy = y1 - y2;
+  return dx * dx + dy * dy;
+}
+
 function _m4sIsPointSheltered(eng, x, y) {
   const r2 = 0.085 * 0.085;
   // Cores / Bivouacs
@@ -468,8 +516,16 @@ function _m4sIsPointSheltered(eng, x, y) {
     for (let i = 0; i < bivs.length; i++) {
       const b = bivs[i];
       if (!b) continue;
-      const dx = x - b.x, dy = y - b.y;
-      if (dx * dx + dy * dy <= r2) return true;
+      if (_m4sWrapDist2(x, y, b.x, b.y) <= r2) return true;
+    }
+  }
+  // Rival Cores
+  const rivals = eng.rivals;
+  if (Array.isArray(rivals)) {
+    for (let i = 0; i < rivals.length; i++) {
+      const rv = rivals[i];
+      if (!rv || rv.alive === false) continue;
+      if (_m4sWrapDist2(x, y, rv.x, rv.y) <= r2) return true;
     }
   }
   // Thermal Vents
@@ -478,18 +534,26 @@ function _m4sIsPointSheltered(eng, x, y) {
     for (let i = 0; i < vents.length; i++) {
       const v = vents[i];
       if (!v) continue;
-      const dx = x - v.x, dy = y - v.y;
-      if (dx * dx + dy * dy <= r2) return true;
+      if (_m4sWrapDist2(x, y, v.x, v.y) <= r2) return true;
     }
   }
-  // Powered Modular Relays / Sunlit Heliostats
+  // Powered Modular Relays & Sunlit Heliostat Target Sectors
   const relays = eng.m4?.modularRelays;
+  const sec = worldToFluxSector(x, y);
   if (Array.isArray(relays)) {
     for (let i = 0; i < relays.length; i++) {
       const r = relays[i];
       if (!r || r.destroyed || r.powered === false) continue;
-      const dx = x - (r.x || 0), dy = y - (r.y || 0);
-      if (dx * dx + dy * dy <= r2) return true;
+      if (_m4sWrapDist2(x, y, r.x || 0, r.y || 0) <= r2) return true;
+      if (r.module === 'heliostat mirror' && r.sourceSunlit && r.targetSector === sec) return true;
+    }
+  }
+  // Active Heliostat Capacitor Afterglows (10s shelter grace, E101)
+  const afterglows = eng.m4?.heliostatAfterglows;
+  if (Array.isArray(afterglows)) {
+    for (let i = 0; i < afterglows.length; i++) {
+      const ag = afterglows[i];
+      if (ag && ag.remainingSec > 0 && ag.sector === sec) return true;
     }
   }
   return false;
@@ -550,7 +614,7 @@ export function settleStep(eng, dt = 0.1) {
       const hiveLive = (eng._factionCounts && fac >= 0 && fac < 32) ? eng._factionCounts[fac] : 1;
 
       if (!sheltered) {
-        // Bounded hull attrition (E102 keeps lone 1-probe hive alive)
+        // Bounded hull attrition (E102 keeps lone 1-probe hive alive; non-lone casualties drop wreck cleanly)
         const attr = settleDuskAttrition({
           hp: eng.hp[i],
           hpMax,
@@ -559,8 +623,15 @@ export function settleStep(eng, dt = 0.1) {
           exempt,
           hiveLiveCount: hiveLive
         });
-        // Keep probe alive above 0 in staggered terminator pass (combat/starvation handles kills)
-        eng.hp[i] = Math.max(1, attr.hp);
+        if (hiveLive <= 1) {
+          eng.hp[i] = Math.max(1, attr.hp);
+        } else if (attr.hp <= 0) {
+          eng.hp[i] = 0;
+          if (typeof eng.killProbe === 'function') eng.killProbe(i);
+          continue;
+        } else {
+          eng.hp[i] = attr.hp;
+        }
 
         // E99: 50% of unhauled mineral cargo outside shelter converts into FLAG_FROST Deposit (0 mass deleted)
         const c = eng.cargo[i] || 0;
@@ -720,11 +791,14 @@ export function destroyHeliostat(relayOrOpts, eng = null) {
 // ---- R97: Flux-Coupled Weather ----
 export function applyWeatherToFlux(eng, sector, weatherKind = null) {
   const m = eng?.m4;
-  const sec = Math.max(0, Math.min(_M4S_SECTOR_COUNT - 1, Math.trunc(sector) || 0));
-  const reg = Math.max(0, Math.min(_M4S_REGION_COUNT - 1, Math.trunc(sector) || 0));
+  const rawSec = Math.trunc(sector) || 0;
+  const sec = Math.max(0, Math.min(_M4S_SECTOR_COUNT - 1, rawSec));
   const sysOcclusion = _m4sClamp(m?.sysOcclusion || 0, 0, 1);
   // Compute un-occluded baseline geometry for this sector (never read back weather-mutated fluxGrid)
   const pos = fluxSectorToWorld(sec);
+  const reg = rawSec >= _M4S_REGION_COUNT
+    ? _m4sWorldToRegion(pos.x, pos.y)
+    : Math.max(0, Math.min(_M4S_REGION_COUNT - 1, rawSec));
   const sky = m?.sky || seedSky(eng?.seed || 20261209, eng);
   const sun = computeSunDirFromSky(sky, eng?.totalTime || 0);
   const lat = pos.y * 1.626245;
@@ -736,12 +810,14 @@ export function applyWeatherToFlux(eng, sector, weatherKind = null) {
     const occ = GAME.m4Config?.dustOcclusion ?? 0.45;
     const f = fluxAt({ lStar: 1, sysOcclusion, sunGeom: baseGeom, occluders: [occ] });
     if (m?.fluxGrid) m.fluxGrid[sec] = f;
+    if (m?.directFluxGrid) m.directFluxGrid[sec] = f;
     return f;
   }
   if (weatherKind === 'solar') {
     const bonus = GAME.m4Config?.solarStormLStarBonus ?? 0.40;
     const f = fluxAt({ lStar: 1 + bonus, sysOcclusion, sunGeom: baseGeom, occluders: [] });
     if (m?.fluxGrid) m.fluxGrid[sec] = f;
+    if (m?.directFluxGrid) m.directFluxGrid[sec] = f;
     return f;
   }
   if (weatherKind === 'ion') {
