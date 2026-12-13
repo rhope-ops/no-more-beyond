@@ -349,6 +349,7 @@ def run_m2v_02_interactive_flows(page: Page, harness: M2VisualHarness) -> None:
           e.windowDuration = e.getWindowDuration(e.windowNum);
           e.phaseTime = e.windowDuration;
           e.step(0.1);
+          if (e.phase === 'orientation' && typeof e._enterIntrospection === 'function') e._enterIntrospection();
           const inIntro = e.phase === 'introspection';
           const pools = e.introspectionPools || {};
           const accLen = (pools.accumulation || []).length;
