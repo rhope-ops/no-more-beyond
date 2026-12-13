@@ -646,6 +646,21 @@ export function createM25Hud(opts) {
     if (st.slowAccum >= 0.25) {
       st.slowAccum = 0;
       st.threatTicker = HS.selectTickerChips(HS.snapshotThreats(engine));
+      if (engine && engine.m4 && engine.m4.enabled && engine.m4.interruptBus) {
+        const bus = engine.m4.interruptBus;
+        const m4Evt = bus.activeEvent || (bus.tickerFallbacks.length > 0 ? bus.tickerFallbacks[bus.tickerFallbacks.length - 1] : null);
+        if (m4Evt) {
+          const sev = m4Evt.priority <= 1 ? 3 : (m4Evt.priority <= 2 ? 2 : 1);
+          const chip = {
+            key: `m4int:${m4Evt.eventId}:${m4Evt.step}`,
+            sev,
+            label: bus.activeEvent ? `${m4Evt.label} · 0.1x` : m4Evt.label,
+            x: Number.isFinite(m4Evt.coord) ? Math.max(-1, Math.min(1, m4Evt.coord)) : 0,
+            y: 0
+          };
+          st.threatTicker = [chip, ...st.threatTicker].slice(0, 4);
+        }
+      }
       renderTicker(view.tickerHidden ? [] : st.threatTicker);
       renderM4ThinkingOverlay(engine);
       const r = CX.updateCodexTracker(st.codex, CX.detectCodexEncounters(engine), modalOpen);

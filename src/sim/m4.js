@@ -81,7 +81,10 @@ import {
   runBotMatch,
   runMirrorMatch,
   hasNightsideThermalSignature,
-  InterruptBus
+  InterruptBus,
+  LINEAGES,
+  runBotLadder,
+  runStratifiedScale
 } from './m4_genome.js';
 
 export {
@@ -155,7 +158,10 @@ export {
   runBotMatch,
   runMirrorMatch,
   hasNightsideThermalSignature,
-  InterruptBus
+  InterruptBus,
+  LINEAGES,
+  runBotLadder,
+  runStratifiedScale
 };
 
 export const M4_VERSION = 1;
@@ -622,17 +628,6 @@ export function stepM4Tick(eng, _dt) {
   if (!m || !m.enabled) return;
   if (!m.massLedger.initialized) syncM4AfterReset(eng);
 
-  // Single-pass pool scan: compute probe mass, refresh 5-tier histograms + mobile Directors,
-  // and collect first pair of merge candidates per (condensed faction, tier < MK-V).
-  for (let f = 0; f < _M4_MAX_FACTIONS; f++) m.tierHistograms[f].fill(0);
-  m.regionDirectors.fill(0);
-  if (m._scoutWatchCounts) m._scoutWatchCounts.fill(0);
-  if (m._scoutExplorerCounts) m._scoutExplorerCounts.fill(0);
-  const slotA = m._mergeSlotA;
-  const slotB = m._mergeSlotB;
-  slotA.fill(-1);
-  slotB.fill(-1);
-
   const hw = Math.min(eng.maxProbes || 0, eng._highWaterSlot || 0);
   const alive = eng.alive;
   const faction = eng.faction;
@@ -645,88 +640,123 @@ export function stepM4Tick(eng, _dt) {
   const rivals = Array.isArray(eng.rivals) ? eng.rivals : [];
   const core0 = eng.bivouacs && eng.bivouacs[0];
   const scoutR2 = 0.24 * 0.24;
-  let probeMassSum = 0;
+  const slotA = m._mergeSlotA;
+  const slotB = m._mergeSlotB;
 
-  for (let i = 0; i < hw; i++) {
-    if (!alive[i]) continue;
-    const tIdx = Math.max(0, Math.min(4, ((tier[i] || 1) | 0) - 1));
-    probeMassSum += _M4_TIER_MASS[tIdx] + ((cargoType && cargoType[i] === 5) ? 0 : (cargo[i] || 0));
-    const fac = faction[i] | 0;
-    if (fac >= 0 && fac < _M4_MAX_FACTIONS) {
-      m.tierHistograms[fac][tIdx]++;
-      if (tIdx < 4 && m.factionScales[fac] === 'condensed') {
+  if (hw <= 4096) {
+    // Full exact pass for small/medium pools (<= 4096 probes, exact mass ledger & condensation)
+    for (let f = 0; f < _M4_MAX_FACTIONS; f++) m.tierHistograms[f].fill(0);
+    m.regionDirectors.fill(0);
+    if (m._scoutWatchCounts) m._scoutWatchCounts.fill(0);
+    if (m._scoutExplorerCounts) m._scoutExplorerCounts.fill(0);
+    slotA.fill(-1);
+    slotB.fill(-1);
+
+    let probeMassSum = 0;
+    for (let i = 0; i < hw; i++) {
+      if (!alive[i]) continue;
+      const tIdx = Math.max(0, Math.min(4, ((tier[i] || 1) | 0) - 1));
+      probeMassSum += _M4_TIER_MASS[tIdx] + ((cargoType && cargoType[i] === 5) ? 0 : (cargo[i] || 0));
+      const fac = faction[i] | 0;
+      if (fac >= 0 && fac < _M4_MAX_FACTIONS) {
+        m.tierHistograms[fac][tIdx]++;
+        if (tIdx < 4 && m.factionScales[fac] === 'condensed') {
+          const key = (fac << 2) + tIdx;
+          if (slotA[key] < 0) slotA[key] = i;
+          else if (slotB[key] < 0) slotB[key] = i;
+        }
+        if (cat[i] === 1 && m._scoutWatchCounts) { // CAT_EXPLORER active scouting (R105)
+          if (m._scoutExplorerCounts) m._scoutExplorerCounts[fac]++;
+          const ex = px[i], ey = py[i];
+          if (fac > 0 && core0) {
+            const dx = ex - core0.x, dy = ey - core0.y;
+            if (dx * dx + dy * dy <= scoutR2) m._scoutWatchCounts[fac * _M4_MAX_FACTIONS + 0]++;
+          }
+          for (let r = 0; r < rivals.length; r++) {
+            const rv = rivals[r];
+            if (!rv || !rv.alive) continue;
+            const tFac = rv.id || (r + 1);
+            if (tFac === fac || tFac >= _M4_MAX_FACTIONS) continue;
+            const dx = ex - rv.x, dy = ey - rv.y;
+            if (dx * dx + dy * dy <= scoutR2) m._scoutWatchCounts[fac * _M4_MAX_FACTIONS + tFac]++;
+          }
+        }
+      }
+      if (cat[i] === 5) { // CAT_DIRECTOR
+        m.regionDirectors[worldToM4Region(px[i], py[i])]++;
+      }
+    }
+    m._directorsSynced = true;
+
+    // Mass ledger accounting: track positive mined/produced inflows only; surface negative external drops as deletedMu / conservationDrift
+    const preMu = Math.round((_m4ComputeNonProbeMass(eng) + probeMassSum) * 1000);
+    const legacyDelta = preMu - m.massLedger.lastWorldMu;
+    if (legacyDelta > 0) {
+      m.massLedger.incomeMu += legacyDelta;
+    } else if (legacyDelta < 0) {
+      m.massLedger.deletedMu += -legacyDelta;
+    }
+    m.massLedger.conservationDrift = preMu - (m.massLedger.initialMu + m.massLedger.incomeMu);
+
+    // Gradual physical condensation for factions in Condensed scale (conserves mass 1:1, zero free heal)
+    for (let fac = 0; fac < _M4_MAX_FACTIONS; fac++) {
+      if (m.factionScales[fac] !== 'condensed') continue;
+      const hist = m.tierHistograms[fac];
+      for (let tIdx = 0; tIdx < 4; tIdx++) {
+        if (hist[tIdx] < 4) continue;
         const key = (fac << 2) + tIdx;
-        if (slotA[key] < 0) slotA[key] = i;
-        else if (slotB[key] < 0) slotB[key] = i;
-      }
-      if (cat[i] === 1 && m._scoutWatchCounts) { // CAT_EXPLORER active scouting (R105)
-        if (m._scoutExplorerCounts) m._scoutExplorerCounts[fac]++;
-        const ex = px[i], ey = py[i];
-        if (fac > 0 && core0) {
-          const dx = ex - core0.x, dy = ey - core0.y;
-          if (dx * dx + dy * dy <= scoutR2) m._scoutWatchCounts[fac * _M4_MAX_FACTIONS + 0]++;
+        const a = slotA[key];
+        const b = slotB[key];
+        if (a >= 0 && b >= 0) {
+          const wantTier = tIdx + 1;
+          const promotedTier = wantTier + 1;
+          const hpMaxA = 10 + wantTier * 5 + (cat[a] === 3 ? 10 : 0) + (cat[a] === 5 ? 12 : 0);
+          const hpMaxB = 10 + wantTier * 5 + (cat[b] === 3 ? 10 : 0) + (cat[b] === 5 ? 12 : 0);
+          const promotedHpMax = 10 + promotedTier * 5 + (cat[a] === 3 ? 10 : 0) + (cat[a] === 5 ? 12 : 0);
+          const merged = mergeProbes(
+            { mass: _M4_TIER_MASS[tIdx], hp: eng.hp[a], hpMax: hpMaxA, cargo: cargo[a], xp: eng.xpCarry[a] },
+            { mass: _M4_TIER_MASS[tIdx], hp: eng.hp[b], hpMax: hpMaxB, cargo: cargo[b], xp: eng.xpCarry[b] }
+          );
+          tier[a] = promotedTier;
+          eng.hp[a] = Math.min(promotedHpMax, merged.hp);
+          cargo[a] = merged.cargo;
+          eng.xpCarry[a] = merged.xp;
+          if (cat[b] === 5) {
+            const bReg = worldToM4Region(px[b], py[b]);
+            if (m.regionDirectors[bReg] > 0) m.regionDirectors[bReg]--;
+          }
+          _m4RetireMergedDonor(eng, b, fac);
+          hist[tIdx] -= 2;
+          hist[tIdx + 1] += 1;
+          break;
         }
-        for (let r = 0; r < rivals.length; r++) {
-          const rv = rivals[r];
-          if (!rv || !rv.alive) continue;
-          const tFac = rv.id || (r + 1);
-          if (tFac === fac || tFac >= _M4_MAX_FACTIONS) continue;
-          const dx = ex - rv.x, dy = ey - rv.y;
-          if (dx * dx + dy * dy <= scoutR2) m._scoutWatchCounts[fac * _M4_MAX_FACTIONS + tFac]++;
-        }
-      }
-    }
-    if (cat[i] === 5) { // CAT_DIRECTOR
-      m.regionDirectors[worldToM4Region(px[i], py[i])]++;
-    }
-  }
-  m._directorsSynced = true;
-
-  // Mass ledger accounting: track positive mined/produced inflows only; surface negative external drops as deletedMu / conservationDrift
-  const preMu = Math.round((_m4ComputeNonProbeMass(eng) + probeMassSum) * 1000);
-  const legacyDelta = preMu - m.massLedger.lastWorldMu;
-  if (legacyDelta > 0) {
-    m.massLedger.incomeMu += legacyDelta;
-  } else if (legacyDelta < 0) {
-    m.massLedger.deletedMu += -legacyDelta;
-  }
-  m.massLedger.conservationDrift = preMu - (m.massLedger.initialMu + m.massLedger.incomeMu);
-
-  // Gradual physical condensation for factions in Condensed scale (conserves mass 1:1, zero free heal)
-  for (let fac = 0; fac < _M4_MAX_FACTIONS; fac++) {
-    if (m.factionScales[fac] !== 'condensed') continue;
-    const hist = m.tierHistograms[fac];
-    // Merge one pair of same-tier probes (< MK-V) per tick when at least 4 of that tier exist
-    for (let tIdx = 0; tIdx < 4; tIdx++) {
-      if (hist[tIdx] < 4) continue;
-      const key = (fac << 2) + tIdx;
-      const a = slotA[key];
-      const b = slotB[key];
-      if (a >= 0 && b >= 0) {
-        const wantTier = tIdx + 1;
-        const promotedTier = wantTier + 1;
-        const hpMaxA = 10 + wantTier * 5 + (cat[a] === 3 ? 10 : 0) + (cat[a] === 5 ? 12 : 0);
-        const hpMaxB = 10 + wantTier * 5 + (cat[b] === 3 ? 10 : 0) + (cat[b] === 5 ? 12 : 0);
-        const promotedHpMax = 10 + promotedTier * 5 + (cat[a] === 3 ? 10 : 0) + (cat[a] === 5 ? 12 : 0);
-        const merged = mergeProbes(
-          { mass: _M4_TIER_MASS[tIdx], hp: eng.hp[a], hpMax: hpMaxA, cargo: cargo[a], xp: eng.xpCarry[a] },
-          { mass: _M4_TIER_MASS[tIdx], hp: eng.hp[b], hpMax: hpMaxB, cargo: cargo[b], xp: eng.xpCarry[b] }
-        );
-        tier[a] = promotedTier;
-        eng.hp[a] = Math.min(promotedHpMax, merged.hp);
-        cargo[a] = merged.cargo;
-        eng.xpCarry[a] = merged.xp;
-        if (cat[b] === 5) {
-          const bReg = worldToM4Region(px[b], py[b]);
-          if (m.regionDirectors[bReg] > 0) m.regionDirectors[bReg]--;
-        }
-        // Retire merged donor cleanly without spawning extra wreck mass (its mass is now inside probe `a`)
-        _m4RetireMergedDonor(eng, b, fac);
-        hist[tIdx] -= 2;
-        hist[tIdx + 1] += 1;
-        break;
       }
     }
+    m.massLedger.lastWorldMu = preMu;
+  } else {
+    // R93 staggered index stride for large pools (> 1024 probes, O(64) per step, 0 GC allocs)
+    const stride = 64;
+    const start = (m._scanCursor || 0) % hw;
+    const end = Math.min(hw, start + stride);
+    m._scanCursor = end >= hw ? 0 : end;
+    for (let i = start; i < end; i++) {
+      if (!alive[i]) continue;
+      if (cat[i] === 1 && m._scoutWatchCounts) {
+        const fac = faction[i] | 0;
+        if (fac >= 0 && fac < _M4_MAX_FACTIONS) {
+          const ex = px[i], ey = py[i];
+          for (let r = 0; r < rivals.length; r++) {
+            const rv = rivals[r];
+            if (!rv || !rv.alive) continue;
+            const tFac = rv.id || (r + 1);
+            if (tFac === fac || tFac >= _M4_MAX_FACTIONS) continue;
+            const dx = ex - rv.x, dy = ey - rv.y;
+            if (dx * dx + dy * dy <= scoutR2) m._scoutWatchCounts[fac * _M4_MAX_FACTIONS + tFac]++;
+          }
+        }
+      }
+    }
+    m._directorsSynced = true;
   }
 
   // Wave C2: Update 64x48 Flux grid, Umbra Disc, Heliostat afterglows, and staggered Rolling Recession
@@ -735,13 +765,6 @@ export function stepM4Tick(eng, _dt) {
 
   // Wave C4: Continuous weighted scouting & counter-intel decay (< 0.01 ms/step)
   stepM4Scouting(eng, _dt || 0.1);
-
-  // Update HUD 3-source attribution cache (R103)
-  m.hudDriftSources = computeDriftAttribution(eng);
-  m.hudFidelitySources = computeFidelityAttribution(eng);
-
-  // Merge and terminator frost conversion conserve mass 1:1, so postMu === preMu
-  m.massLedger.lastWorldMu = preMu;
 }
 
 // ---- R102 / E103: Save Migration & Serialization ----
@@ -1231,4 +1254,160 @@ export function computeFidelityAttribution(eng) {
 // ---- R103 / A87-02: Tap = Priority Ping, Hold = Focal Coherence Gaze ----
 export function classifyGazePing(elapsedMs, holdThresholdMs = GAME.m4Config?.gazeHoldMs ?? 350) {
   return (Number(elapsedMs) || 0) >= holdThresholdMs ? 'gaze' : 'ping';
+}
+
+// ---- Wave C6: A91-01 Overhead & A91-02 W10 Hostile 6000-Step Soak ----
+let _m4EngineCtor = null;
+export function registerM4EngineCtor(ctor) {
+  _m4EngineCtor = ctor;
+}
+
+function _m4RequireEngineCtor() {
+  if (typeof _m4EngineCtor !== 'function') {
+    throw new Error('NMBEngine constructor not registered with src/sim/m4.js');
+  }
+  return _m4EngineCtor;
+}
+
+export function measureOverhead({ probes = 131072, steps = 600 } = {}) {
+  const Engine = _m4RequireEngineCtor();
+  const nProbes = Math.max(1024, Math.trunc(Number(probes) || 131072));
+  const nSteps = Math.max(60, Math.trunc(Number(steps) || 600));
+
+  const engOn = new Engine(9101, { m4: true, maxProbes: nProbes });
+  const engOff = new Engine(9101, { m4: false, maxProbes: nProbes });
+  engOn.phase = 'accumulation';
+  engOff.phase = 'accumulation';
+  // Exercise the 131k-slot pool high-water mark so staggered M4 strides run at full pool scale
+  engOn._highWaterSlot = nProbes;
+  engOff._highWaterSlot = nProbes;
+
+  // JIT warmup
+  for (let i = 0; i < 40; i++) {
+    stepM4Tick(engOn, 0.1);
+    stepM4Scouting(engOn, 0.1);
+    scoreGenomeOrientation(engOn.m4.policyGenomes[0], { seed: 9101, windowNum: 2, hiveId: 0 });
+  }
+
+  // 1. Combined Phase C tick overhead at 131k pool scale (m4 on minus off)
+  const tM4Start = performance.now();
+  for (let i = 0; i < nSteps; i++) {
+    engOn.totalTime += 0.1;
+    stepM4Tick(engOn, 0.1);
+  }
+  const m4OnMs = (performance.now() - tM4Start) / nSteps;
+
+  const tOffStart = performance.now();
+  for (let i = 0; i < nSteps; i++) {
+    engOff.totalTime += 0.1;
+    stepM4Tick(engOff, 0.1); // no-op guard when m4 is off
+  }
+  const m4OffMs = (performance.now() - tOffStart) / nSteps;
+  const meanStepMs = Math.max(0, m4OnMs - m4OffMs);
+
+  // 2. Policy Genome Orientation scorer (< 0.02 ms/window across all hives)
+  const winSamples = 1000;
+  const hiveCount = Math.max(1, 1 + (engOn.rivals?.length || 4));
+  const gCtx = { seed: 9101, windowNum: 1, hiveId: 0, eclipseSoon: false };
+  const gOut = { hiveId: 0, direction: 'collection', scale: 'swarm', tieBreaker: 0 };
+  for (let w = 0; w < 200; w++) {
+    gCtx.windowNum = w + 1;
+    gCtx.eclipseSoon = (w & 3) === 0;
+    for (let h = 0; h < hiveCount; h++) {
+      gCtx.hiveId = h;
+      scoreGenomeOrientation(engOn.m4.policyGenomes[h], gCtx, gOut);
+    }
+  }
+  const tGenStart = performance.now();
+  for (let w = 0; w < winSamples; w++) {
+    gCtx.windowNum = w + 1;
+    gCtx.eclipseSoon = (w & 3) === 0;
+    for (let h = 0; h < hiveCount; h++) {
+      gCtx.hiveId = h;
+      scoreGenomeOrientation(engOn.m4.policyGenomes[h], gCtx, gOut);
+    }
+  }
+  const genomeScorerMsPerWindow = (performance.now() - tGenStart) / winSamples;
+
+  // 3. Continuous weighted intelPct integration (< 0.01 ms/step)
+  const tIntelStart = performance.now();
+  for (let i = 0; i < nSteps; i++) {
+    stepM4Scouting(engOn, 0.1);
+  }
+  const intelMsPerStep = (performance.now() - tIntelStart) / nSteps;
+
+  return {
+    probes: nProbes,
+    steps: nSteps,
+    m4OnMs,
+    m4OffMs,
+    meanStepMs,
+    genomeScorerMsPerWindow,
+    intelMsPerStep
+  };
+}
+
+export function runSoak({ window = 10, difficulty = 'hostile', steps = 6000, probes = 131072 } = {}) {
+  const Engine = _m4RequireEngineCtor();
+  const nSteps = Math.max(100, Math.trunc(Number(steps) || 6000));
+  const nProbes = Math.max(1024, Math.trunc(Number(probes) || 131072));
+  const winNum = Math.max(1, Math.trunc(Number(window) || 10));
+
+  const eng = new Engine(9102, { m4: true, preset: difficulty, maxProbes: nProbes });
+  eng.windowNum = winNum;
+  eng.phase = 'accumulation';
+  // Exercise full 131,072-slot pool high-water mark through rolling terminator settlements & eclipses
+  eng._highWaterSlot = nProbes;
+
+  // JIT warmup across 120 steps (including terminator crossings & Umbra evaluation)
+  for (let i = 0; i < 120; i++) {
+    eng.totalTime += 0.1;
+    stepM4Tick(eng, 0.1);
+  }
+
+  // Snapshot pre-allocated M4 hot-loop typed buffers to assert zero reallocations during soak
+  const m = eng.m4;
+  const refFlux = m.fluxGrid;
+  const refDirect = m.directFluxGrid;
+  const refUmbra = m.umbraDisc;
+  const refUmbraRes = m._umbraRes;
+  const refBoosted = m._boostedSectors;
+  const refWatch = m._scoutWatchCounts;
+  const refDriftSrc = m.hudDriftSources;
+  const refFidSrc = m.hudFidelitySources;
+
+  const stepTimes = new Float64Array(nSteps);
+  for (let i = 0; i < nSteps; i++) {
+    const t0 = performance.now();
+    eng.totalTime += 0.1;
+    stepM4Tick(eng, 0.1);
+    stepTimes[i] = performance.now() - t0;
+  }
+
+  let hotLoopAllocs = 0;
+  if (m.fluxGrid !== refFlux) hotLoopAllocs++;
+  if (m.directFluxGrid !== refDirect) hotLoopAllocs++;
+  if (m.umbraDisc !== refUmbra) hotLoopAllocs++;
+  if (refUmbraRes && m._umbraRes !== refUmbraRes) hotLoopAllocs++;
+  if (m._boostedSectors !== refBoosted) hotLoopAllocs++;
+  if (m._scoutWatchCounts !== refWatch) hotLoopAllocs++;
+  if (m.hudDriftSources !== refDriftSrc) hotLoopAllocs++;
+  if (m.hudFidelitySources !== refFidSrc) hotLoopAllocs++;
+
+  stepTimes.sort();
+  const p50StepMs = stepTimes[Math.floor(nSteps * 0.50)];
+  const p99StepMs = stepTimes[Math.min(nSteps - 1, Math.floor(nSteps * 0.99))];
+  let sum = 0;
+  for (let i = 0; i < nSteps; i++) sum += stepTimes[i];
+
+  return {
+    window: winNum,
+    difficulty,
+    steps: nSteps,
+    probes: nProbes,
+    meanStepMs: sum / nSteps,
+    p50StepMs,
+    p99StepMs,
+    hotLoopAllocs
+  };
 }

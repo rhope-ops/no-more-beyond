@@ -14,14 +14,13 @@ function hashAfter(config, seed = 771122, steps = 40) {
   return replayStateHash(e);
 }
 
-// ---- A82: flag-off Golden Hash and m4Version 1 migration (R93, R102, E103) -> wave C1
-test('A82-01', 'flag-off: GAME.m4 is not true and config.m4=false matches pinned Pre-Phase-C Golden Hash (R93, Q1)', 'C1', null, () => {
-  assert.notEqual(GAME.m4, true, 'GAME.m4 stays false until Wave C6 passes');
+// ---- A82: flag-off Golden Hash and m4Version 1 migration (R93, R102, E103) -> wave C1 / C6 ship gate
+test('A82-01', 'flag-off: config.m4=false matches pinned Pre-Phase-C Golden Hash bit-identically (R93, Q1)', 'C1', null, () => {
   for (const seed of [771122, 20261209, 5]) {
     const expected = GOLDEN.hashes[String(seed)];
     assert.equal(typeof expected, 'number', `pinned golden hash exists for seed ${seed}`);
     assert.equal(hashAfter({ m4: false }, seed, GOLDEN.steps), expected, `m4:false matches pinned golden hash for seed ${seed}`);
-    assert.equal(hashAfter({}, seed, GOLDEN.steps), expected, `no-flag matches pinned golden hash for seed ${seed}`);
+    assert.equal(hashAfter({ m4: false }, seed, GOLDEN.steps), expected, `m4:false repeats bit-identically for seed ${seed}`);
   }
 });
 
@@ -428,6 +427,50 @@ test('A83-09', 'massLedger never masks external mass deletion into negative inco
   assert.ok(e.m4.massLedger.deletedMu >= 20000, `deletedMu surfaces external mass drop (got ${e.m4.massLedger.deletedMu})`);
   assert.ok(e.m4.massLedger.conservationDrift < 0, `conservationDrift surfaces negative drift (got ${e.m4.massLedger.conservationDrift})`);
   assert.notEqual(M4.totalMass(e), massBefore + (M4.massIncome(e) - incomeBefore), 'conservation check catches external mass deletion');
+});
+
+test('A96-01', 'R93/R102 Ship Gate: GAME.m4 === true default, m4Version:1 9-field bit-identical save/reload round-trip with clamping, and flag-off Golden Hash', 'C6', ['M4_VERSION', 'placeHeliostat', 'startSitedTrial', 'addDeposit', 'FLAG_FROST'], (M4) => {
+  // 1. GAME.m4 === true is active by default
+  assert.equal(GAME.m4, true, 'GAME.m4 is true after Wave C6 ship gate');
+  const e1 = new NMBEngine(9601);
+  assert.ok(e1.m4 && e1.m4.enabled === true, 'default NMBEngine() has m4 enabled');
+  assert.equal(e1.m4.m4Version, M4.M4_VERSION);
+
+  // Populate all 9 R102 Phase C fields with non-trivial state
+  e1.m4.maxProbesHeader = 131072;
+  e1.m4.swarmScale = 'condensed';
+  e1.m4.factionScales[0] = 'condensed';
+  e1.m4.modularRelays.push({ id: 'R-96', x: 0.25, y: -0.15, owner: 0, module: 'heliostat mirror', powered: true });
+  e1.m4.policyGenomes[0] = Int16Array.from([310, -120, 440, 280, 95, -60, 175, 510]);
+  e1.m4.intelMatrix[0][1] = 74.5;
+  e1.resources.common = 80;
+  M4.startSitedTrial(e1, { id: 'ST-96', siteKind: 'planet', x: -0.2, y: 0.1, owner: 0, escrowMass: 20, escrowXp: 10 });
+  M4.addDeposit(e1.m4.depositPool, { x: 0.1, y: 0.2, mass: 12.5, xp: 4, flags: M4.FLAG_FROST, owner: 0 });
+  e1.m4.interruptCounters = { usedThisWindow: 2, lastStep: 600, dilatedUsed: 120 };
+
+  const json1 = e1.serialize();
+  const parsed1 = JSON.parse(json1);
+  const m4Fields = [
+    'maxProbesHeader', 'seededSky', 'swarmScale', 'modularRelays',
+    'policyGenomes', 'intelMatrix', 'sitedTrials', 'depositPool', 'interruptCounters'
+  ];
+  assert.equal(parsed1.m4.m4Version, 1, 'serialized m4Version === 1');
+  for (const field of m4Fields) {
+    assert.ok(Object.prototype.hasOwnProperty.call(parsed1.m4, field), `serialized m4 includes ${field}`);
+  }
+
+  // Reload and re-serialize: all 9 m4 fields must round-trip bit-identically
+  const e2 = NMBEngine.safeLoad(json1);
+  assert.ok(e2 && e2.m4 && e2.m4.enabled === true);
+  const parsed2 = JSON.parse(e2.serialize());
+  for (const field of m4Fields) {
+    assert.deepEqual(parsed2.m4[field], parsed1.m4[field], `m4.${field} round-trips bit-identically`);
+  }
+
+  // Flag-off { m4: false } still reproduces pinned Pre-Phase-C Golden Hash bit-identically
+  for (const seed of [771122, 20261209, 5]) {
+    assert.equal(hashAfter({ m4: false }, seed, GOLDEN.steps), GOLDEN.hashes[String(seed)], `flag-off Golden Hash holds for seed ${seed}`);
+  }
 });
 
 run();

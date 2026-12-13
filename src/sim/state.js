@@ -1313,6 +1313,11 @@ export const stateMethods = {
       this.logEvent(`${this.playerSpecies.name} UNIT #0001 ONLINE · CONTEMPLATION`);
       return true;
     }
+    if (this.m4 && this.m4.enabled && this.phase === 'orientation') {
+      this.phase = 'contemplation';
+      this.phaseTime = 0;
+      return true;
+    }
     return false;
   },
 

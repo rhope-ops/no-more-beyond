@@ -499,10 +499,12 @@ export const economyMethods = {
         this.m2.nearOrbitNeveniteThisWindow = 1.0;
       }
 
-      // Wave A4: Window-end Metabolic Singularity consolidated mass share evaluation (R33.2)
-      this._evaluateWindowConvergence();
-      // S5 (M2.5): truce frontier, Spire decay and the window dominance share (after the R33.2 shares)
-      if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldWindowEnd();
+      if (!(this.m4 && this.m4.enabled && this.m4._windowEndSettled === this.windowNum)) {
+        // Wave A4: Window-end Metabolic Singularity consolidated mass share evaluation (R33.2)
+        this._evaluateWindowConvergence();
+        // S5 (M2.5): truce frontier, Spire decay and the window dominance share (after the R33.2 shares)
+        if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldWindowEnd();
+      }
 
       // Equal-Parity Convex Exhaustion End-of-Window Settlement (R31, E13)
       const exCfg = GAME.antiSnowball.exhaustion;
@@ -1068,6 +1070,15 @@ export const economyMethods = {
       return;
     }
     if (this.m4 && this.m4.enabled) {
+      this.observedFunctions.fill(0);
+      this.observedCategories.fill(0);
+      this.observedAberrations = 0;
+      this.windowTelemetry.harvested = 0;
+      this.windowTelemetry.replications = 0;
+      this.windowTelemetry.insights = 0;
+      this.windowTelemetry.revelations = 0;
+      this.windowTelemetry.anomalies = 0;
+      this.windowTelemetry.aberrations = 0;
       this.phase = 'accumulation';
       this.phaseTime = 0;
       return;
@@ -1096,6 +1107,11 @@ export const economyMethods = {
   },
 
   _advanceNextWindow() {
+    if (this.m4 && this.m4.enabled) {
+      this._evaluateWindowConvergence();
+      if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldWindowEnd();
+      this.m4._windowEndSettled = this.windowNum + 1;
+    }
     // Prepare next window (unlock fresh Window Directive choice for next Contemplation)
     this.windowNum++;
     this.directiveLocked = false;
@@ -1114,15 +1130,17 @@ export const economyMethods = {
       this.m2.convergence.rivalWindowMass = Object.create(null);
     }
     this._internal.windowXpStart = this.schemaXp + this.appliedXp;
-    this.observedFunctions.fill(0);
-    this.observedCategories.fill(0);
-    this.observedAberrations = 0;
-    this.windowTelemetry.harvested = 0;
-    this.windowTelemetry.replications = 0;
-    this.windowTelemetry.insights = 0;
-    this.windowTelemetry.revelations = 0;
-    this.windowTelemetry.anomalies = 0;
-    this.windowTelemetry.aberrations = 0;
+    if (!(this.m4 && this.m4.enabled)) {
+      this.observedFunctions.fill(0);
+      this.observedCategories.fill(0);
+      this.observedAberrations = 0;
+      this.windowTelemetry.harvested = 0;
+      this.windowTelemetry.replications = 0;
+      this.windowTelemetry.insights = 0;
+      this.windowTelemetry.revelations = 0;
+      this.windowTelemetry.anomalies = 0;
+      this.windowTelemetry.aberrations = 0;
+    }
 
     // Assign fresh trial-and-error Blueprint for next Contemplation
     if (this.activeTrials.length < GAME.memory.maxActiveTrials) {

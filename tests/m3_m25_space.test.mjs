@@ -221,6 +221,7 @@ test('A65: Asteroid shepherding Hohmann transfer & Kinetic Impactor deflection m
 // ============================================================================
 test('A66: Lagrange Jammer lag increase, Avatar lag-piercing & E75 jammer destruction', () => {
   const eng = createSpaceEngine(50006, true);
+  eng._tickSpaceDyson(0.1);
   const targetBody = eng.space.bodies[1];
   const jam = eng.deployLagrangeJammer({
     x: targetBody.x,
@@ -250,6 +251,7 @@ test('A66: Lagrange Jammer lag increase, Avatar lag-piercing & E75 jammer destru
 // ============================================================================
 test('A67: Feral Berserker Reef (E76) & Rogue Interstellar Visitor whip-sling (E77)', () => {
   const eng = createSpaceEngine(50007, true);
+  eng._tickSpaceDyson(0.1);
   const sp = eng.space;
   assert.equal(sp.feralReef.active, true);
   assert.equal(sp.feralReef.provoked, false, 'E76: Feral Reef starts unprovoked in quarantine');

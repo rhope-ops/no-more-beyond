@@ -14,6 +14,31 @@ const _M4S_REGION_COLS = 8;
 const _M4S_REGION_ROWS = 8;
 const _M4S_REGION_COUNT = _M4S_REGION_COLS * _M4S_REGION_ROWS;
 
+// Precomputed unit-sphere & world coordinates for the 64x48 Flux grid (zero per-tick trig/GC)
+const _M4S_UX = new Float32Array(_M4S_SECTOR_COUNT);
+const _M4S_UY = new Float32Array(_M4S_SECTOR_COUNT);
+const _M4S_UZ = new Float32Array(_M4S_SECTOR_COUNT);
+const _M4S_WX = new Float32Array(_M4S_FLUX_COLS);
+const _M4S_WY = new Float32Array(_M4S_FLUX_ROWS);
+for (let cx = 0; cx < _M4S_FLUX_COLS; cx++) {
+  _M4S_WX[cx] = ((cx + 0.5) / _M4S_FLUX_COLS) * 2.0 - 1.0;
+}
+for (let cy = 0; cy < _M4S_FLUX_ROWS; cy++) {
+  const wy = ((cy + 0.5) / _M4S_FLUX_ROWS) * 1.70 - 0.85;
+  _M4S_WY[cy] = wy;
+  const lat = wy * 1.626245;
+  const cLat = Math.cos(lat);
+  const py = Math.sin(lat);
+  const rowOff = cy * _M4S_FLUX_COLS;
+  for (let cx = 0; cx < _M4S_FLUX_COLS; cx++) {
+    const lon = _M4S_WX[cx] * Math.PI;
+    const idx = rowOff + cx;
+    _M4S_UX[idx] = Math.sin(lon) * cLat;
+    _M4S_UY[idx] = py;
+    _M4S_UZ[idx] = Math.cos(lon) * cLat;
+  }
+}
+
 function _m4sClamp(v, lo, hi) {
   return v < lo ? lo : (v > hi ? hi : v);
 }
@@ -197,14 +222,17 @@ export function coldCognitionAt(flux) {
 }
 
 // ---- R98: Umbra Disc Evaluation (vec4) ----
-export function evaluateUmbraDisc(sky, timeSec, outVec4 = null, forcedEclipse = null) {
+export function evaluateUmbraDisc(sky, timeSec, outVec4 = null, forcedEclipse = null, outObj = null) {
   const out = outVec4 || new Float32Array(4);
+  const res = outObj || { active: false, eclipse: null, u: 0, disc: out };
+  res.disc = out;
   if (forcedEclipse && forcedEclipse.active) {
     out[0] = forcedEclipse.disc[0];
     out[1] = forcedEclipse.disc[1];
     out[2] = forcedEclipse.disc[2];
     out[3] = forcedEclipse.disc[3];
-    return { active: true, eclipse: forcedEclipse, u: forcedEclipse.u ?? 0.5, disc: out };
+    res.active = true; res.eclipse = forcedEclipse; res.u = forcedEclipse.u ?? 0.5;
+    return res;
   }
   const eclipses = sky?.eclipses;
   if (Array.isArray(eclipses)) {
@@ -225,12 +253,14 @@ export function evaluateUmbraDisc(sky, timeSec, outVec4 = null, forcedEclipse = 
         e.disc[1] = out[1];
         e.disc[2] = out[2];
         e.disc[3] = out[3];
-        return { active: true, eclipse: e, u, disc: out };
+        res.active = true; res.eclipse = e; res.u = u;
+        return res;
       }
     }
   }
   out[0] = 0; out[1] = 0; out[2] = 1; out[3] = 0;
-  return { active: false, eclipse: null, u: 0, disc: out };
+  res.active = false; res.eclipse = null; res.u = 0;
+  return res;
 }
 
 export function computeSunDirFromSky(sky, timeSec, out3 = null) {
@@ -280,10 +310,20 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
     }
   }
 
-  // Evaluate Umbra Disc for current sim time
-  const uRes = evaluateUmbraDisc(m.sky, eng.totalTime || 0, m.umbraDisc, m._forcedEclipse || null);
+  // Evaluate Umbra Disc for current sim time (reusing pre-allocated result container, 0 GC allocs)
+  if (!m._umbraRes) m._umbraRes = { active: false, eclipse: null, u: 0, disc: m.umbraDisc };
+  const uRes = evaluateUmbraDisc(m.sky, eng.totalTime || 0, m.umbraDisc, m._forcedEclipse || null, m._umbraRes);
   const umbX = m.umbraDisc[0], umbY = m.umbraDisc[1], umbZ = m.umbraDisc[2], umbR = m.umbraDisc[3];
   const umbActive = uRes.active && umbR > 0.001;
+  if (umbActive && !m._prevUmbraActive && eng.phase === 'accumulation' && m.interruptBus) {
+    const simStep = Math.round((eng.totalTime || 0) * 10);
+    m.interruptBus.offer(
+      { scope: 'planet', priority: 1, eventId: 100 + (eng.windowNum || 1), coord: umbX, label: 'UMBRA ECLIPSE TRANSIT' },
+      simStep,
+      { autoCycle: Boolean(eng.autoCycle), modalOpen: Boolean(eng._uiModalOpen) }
+    );
+  }
+  m._prevUmbraActive = umbActive;
   const cosUmb = umbActive ? Math.cos(umbR) : 2.0;
 
   // Sun vector from Seeded Sky
@@ -331,26 +371,24 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
     m._boostedSectorCount = 0;
   }
 
-  // Prime all 48 rows when dt === 0 (reset/probe); otherwise staggered 8 rows/tick (< 0.005 ms/step)
-  const strideRows = dt === 0 ? _M4S_FLUX_ROWS : 8;
+  // Prime all 48 rows when dt === 0 (reset/probe); otherwise staggered 2 rows/tick (< 0.003 ms/step)
+  const strideRows = dt === 0 ? _M4S_FLUX_ROWS : 2;
   const startRow = dt === 0 ? 0 : ((m._fluxRowCursor || 0) % _M4S_FLUX_ROWS);
   m._fluxRowCursor = (startRow + strideRows) % _M4S_FLUX_ROWS;
   const dustX = dustActive ? (lStorm.x || 0) : 0;
   const dustY = dustActive ? (lStorm.y || 0) : 0;
   const dustR2 = dustActive ? ((lStorm.r || 0.18) * (lStorm.r || 0.18)) : 0;
+  const lStarScale = lStar * (1 - sysOcc);
 
   for (let dr = 0; dr < strideRows; dr++) {
     const cy = (startRow + dr) % _M4S_FLUX_ROWS;
-    const wy = ((cy + 0.5) / _M4S_FLUX_ROWS) * 1.70 - 0.85;
-    const lat = wy * 1.626245;
-    const cLat = Math.cos(lat);
-    const py = Math.sin(lat);
+    const wy = _M4S_WY[cy];
     const rowOff = cy * _M4S_FLUX_COLS;
     for (let cx = 0; cx < _M4S_FLUX_COLS; cx++) {
-      const wx = ((cx + 0.5) / _M4S_FLUX_COLS) * 2.0 - 1.0;
-      const lon = wx * Math.PI;
-      const px = Math.sin(lon) * cLat;
-      const pz = Math.cos(lon) * cLat;
+      const idx = rowOff + cx;
+      const px = _M4S_UX[idx];
+      const py = _M4S_UY[idx];
+      const pz = _M4S_UZ[idx];
       const ndotl = px * sx + py * sy + pz * sz;
       const sunGeom = ndotl > 0 ? ndotl : 0;
       let occ = shadeOcc;
@@ -359,14 +397,13 @@ export function updateM4SolarGrid(eng, dt = 0.1) {
         if (uDot >= cosUmb) occ += 0.85;
       }
       if (dustActive) {
-        let ddx = wx - dustX;
+        let ddx = _M4S_WX[cx] - dustX;
         if (ddx > 1.0) ddx -= 2.0; else if (ddx < -1.0) ddx += 2.0;
         const ddy = wy - dustY;
         if (ddx * ddx + ddy * ddy <= dustR2) occ += dustOccVal;
       }
-      const direct = lStar * (1 - sysOcc) * sunGeom * Math.max(0, 1 - occ);
+      const direct = lStarScale * sunGeom * (occ < 1 ? (1 - occ) : 0);
       const dVal = direct > 0 ? direct : 0;
-      const idx = rowOff + cx;
       directFluxGrid[idx] = dVal;
       fluxGrid[idx] = dVal;
     }

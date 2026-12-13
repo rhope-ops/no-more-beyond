@@ -511,7 +511,7 @@ test('S2-12 save: Focal Coherence, assembly slots and the Avatar survive a reloa
 
 // ---------- flag-off contract ----------
 test('S2-13 flag-off: no S2 state, menu methods refuse, numbers match the pre-S2 run of the same seed', () => {
-  const f = new NMBEngine(20261209, { m25: false });
+  const f = new NMBEngine(20261209, { m25: false, m4: false });
   f.step(0.05); f.phase = 'accumulation'; f.directiveLocked = true; f.directivePrompt = false;
   const b = f.bivouacs[0];
   assert.equal(f.activateFocalCoherence(b.x, b.y), false);

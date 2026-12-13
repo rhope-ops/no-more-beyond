@@ -714,7 +714,14 @@ export function stepM4Scouting(eng, dt) {
       if (prevWatch > 0 && curWatch < prevWatch && (!hasExpTracking || expLost > 0)) {
         const rawDrop = Math.max(1, Math.floor((prevWatch - curWatch + 1) / 2));
         const lostClusters = hasExpTracking ? Math.min(expLost, rawDrop) : rawDrop;
-        killScouts(tracker, obs, tgt, { clusters: lostClusters });
+        const afterKill = killScouts(tracker, obs, tgt, { clusters: lostClusters });
+        if (obs === 0 && afterKill < (GAME.m4Config?.intelPartialMin ?? 35) && eng.phase === 'accumulation' && m.interruptBus) {
+          m.interruptBus.offer(
+            { scope: 'planet', priority: 4, eventId: 400 + tgt, coord: tgt, label: 'SCOUT NETWORK COMPROMISED' },
+            Math.round((eng.totalTime || 0) * 10),
+            { autoCycle: Boolean(eng.autoCycle), modalOpen: Boolean(eng._uiModalOpen) }
+          );
+        }
       }
       const nextVal = _stepIntelFast(tracker, obs, tgt, curWatch, curWatch > 0 ? 0.5 : 0, stepDt, isExpansion, false);
       if (row && tgt < row.length) {
