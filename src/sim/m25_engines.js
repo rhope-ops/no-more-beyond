@@ -10,7 +10,8 @@
 import { GAME } from '../catalog.js';
 import { M25_VERSION, M25_FLOW_W, M25_FLOW_H, TEL, m25TelemetryRoll, requestM25FlowGoal } from './m25.js';
 import { packPlasmid, unpackPlasmid, tryTransferPlasmid, stepQuorumLockdownNode, clearPlasmidsOnRecession } from './m25_presence.js';
-import { attemptPhageInjection } from './m25_coop_avatar.js';
+import { attemptPhageInjection, applyBehaviouralPlasmid } from './m25_coop_avatar.js';
+import { applyPhageScrambleToEngine, schismChildGenome } from './m4_genome.js';
 
 export const ENDOSPORE_MAX = 256;
 export const SPORE_FREE = 0;
@@ -836,6 +837,9 @@ function stepImprovisation(engine, eng, m) {
         eng.phageInjections = (eng.phageInjections || 0) + 1;
         eng.phageMillBudget = MB.phageMillCap;
         infectVictimProbes(engine, pr, rv.id, rl.x, rl.y, Math.min(MB.phageInfectCap, res.maxInfected));
+        if (engine.m4 && engine.m4.enabled) {
+          applyPhageScrambleToEngine(engine, rv.id, engine.m4.phageTargetAxis ?? 0, 1);
+        }
       }
     }
   }
@@ -906,6 +910,9 @@ export function m25OnTrophallaxis(engine, srcIdx, dstIdx) {
     const dxp = pr.plasWindowXp[0] - xp0; // 0.2 Applied XP per transfer (<= 15 per window)
     if (dxp > 0) engine.appliedXp += dxp * engine.mods.xpGainMult;
     m.engines.plasmidTransfers = (m.engines.plasmidTransfers || 0) + 1;
+    if (engine.m4 && engine.m4.enabled && engine.faction) {
+      applyBehaviouralPlasmid(engine, engine.faction[srcIdx] | 0, engine.faction[dstIdx] | 0, ((engine.seed || 1) ^ (m.tick || 0) ^ srcIdx) >>> 0);
+    }
   }
   return ok;
 }
@@ -1085,6 +1092,11 @@ export function m25StepRogueSchism(engine) {
       if (slotIdx === engine.rivals.length) engine.rivals.push(splinter);
       else engine.rivals[slotIdx] = splinter;
       eng.schismTargetFac[0] = newId & 15;
+      if (engine.m4 && engine.m4.enabled && engine.m4.policyGenomes && newId < engine.m4.policyGenomes.length) {
+        engine.m4.policyGenomes[newId] = schismChildGenome(engine.m4.policyGenomes[0], {
+          seed: ((engine.seed || 1) ^ (newId * 2654435761) ^ (engine.windowNum || 1)) >>> 0
+        });
+      }
       if (m.swarm64k) {
         m.swarm64k.activeHives = Math.min(16, m.swarm64k.activeHives + 1);
         m.swarm64k.lineageOfFaction[newId] = m.swarm64k.lineageOfFaction[0];

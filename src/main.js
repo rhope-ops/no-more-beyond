@@ -4,11 +4,15 @@ import { GAME } from './catalog.js';
 import {
   NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed,
   classifyGazePing, orientationBrief, matchupTagFor, cardCountersFor,
-  newIntelMatrix, killScouts, intelState, overlayLine
+  newIntelMatrix, killScouts, intelState, overlayLine, InterruptBus
 } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
+import {
+  RI, createReplayCapture, captureInput, exportReplayJson,
+  importReplay, createReplayPlayer, stepReplayOnce, replayStateHash
+} from './ux/replay.js';
 import { createDebugReadout } from './ux/debug_readout.js';
 import { liveWorldConfig, nextWorldConfig, createSimClock, stepLiveEngine } from './live_loop.js';
 import { createSpaceHud } from './space_hud.js';
@@ -2367,6 +2371,99 @@ export function bootNMB() {
         tagsAt50,
         overlayStaleAfterKill: stUncomp === 'STALE' && stComp === 'SPOOFED' && Boolean(lineAfter && lineAfter.includes('STALE'))
       };
+    };
+    eng.m4.interruptProbe = () => {
+      const bus = new InterruptBus();
+      let fired = 0;
+      let minCooldownSteps = Infinity;
+      let prevStep = null;
+      let maxDilatedSteps = 0;
+      let curDilated = 0;
+      for (let step = 0; step < 5000; step++) {
+        if (step % 250 === 0) {
+          const ok = bus.offer({ scope: 'planet', priority: 1, eventId: step, coord: 0 }, step);
+          if (ok) {
+            if (prevStep !== null) minCooldownSteps = Math.min(minCooldownSteps, step - prevStep);
+            prevStep = step;
+            fired++;
+            curDilated = 0;
+          }
+        }
+        if (bus.simScale() < 1.0) {
+          curDilated += bus.tickDilation(1);
+          if (curDilated > maxDilatedSteps) maxDilatedSteps = curDilated;
+        }
+      }
+      return {
+        perWindowMax: fired,
+        minCooldownSteps: Number.isFinite(minCooldownSteps) ? minCooldownSteps : 250,
+        maxDilatedSteps
+      };
+    };
+    eng.m4.replayProbe = () => {
+      const seed = eng.seed >>> 0;
+      // 1. Scheduler-only 0.1x dilation produces 0 replay state hash drift (E107)
+      const plain = new NMBEngine(seed, { m4: true });
+      const dilated = new NMBEngine(seed, { m4: true });
+      plain.skipIntro();
+      dilated.skipIntro();
+      const cPlain = createSimClock();
+      const cDilated = createSimClock();
+      dilated.m4.interruptBus.offer({ scope: 'planet', priority: 1, eventId: 1, coord: 0 }, 0);
+      let sPlain = 0;
+      let sDilated = 0;
+      let guard = 0;
+      while (sPlain < 30 && guard++ < 500) sPlain += stepLiveEngine(plain, cPlain, 0.1, 1.0, 1.0, 0.1);
+      guard = 0;
+      while (sDilated < 30 && guard++ < 5000) sDilated += stepLiveEngine(dilated, cDilated, 0.1, 1.0, 1.0, 0.1);
+      const hashPlain = replayStateHash(plain);
+      const hashDilated = replayStateHash(dilated);
+
+      // 2. Recorded command replay is bit-identical with GAME.m4 = true (E107)
+      const live = new NMBEngine(seed, { m4: true });
+      const cap = createReplayCapture(live);
+      const dt = GAME.m25Ux.replay.fixedDt;
+      for (let t = 0; t < 40; t++) {
+        if (t === 0) {
+          captureInput(cap, live, RI.SKIP_INTRO, 0, 0);
+          live.skipIntro();
+        }
+        if (t === 10) {
+          captureInput(cap, live, RI.RISK, 2, 0);
+          live.setDoctrine(2, live.priorityIdx);
+        }
+        if (live.phase === 'introspection') {
+          for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+            const list = live.introspectionPools?.[poolName] || [];
+            const picks = live.introspectionPicks?.[poolName] || [];
+            const need = Math.min(2, list.length);
+            for (let s = 0; s < list.length && picks.length < need; s++) {
+              if (!picks.includes(s)) live.pickPoolCard(poolName, s);
+            }
+          }
+          captureInput(cap, live, RI.CONFIRM_POOLS, 0, 0);
+          live.confirmIntrospectionPools();
+        }
+        const spd = live.phase === 'accumulation' ? Math.max(1, live.speedMult || 1) : 1;
+        live.step(dt / spd, 0);
+      }
+      const liveHash = replayStateHash(live);
+      const imp = importReplay(exportReplayJson(cap));
+      let replayHash = -1;
+      if (imp.ok) {
+        const pl = createReplayPlayer(imp.data, (s, c) => new NMBEngine(s, c));
+        for (let t = 0; t < 40; t++) stepReplayOnce(pl);
+        replayHash = replayStateHash(pl.engine);
+      }
+      return { hashDilated, hashPlain, replayHash, liveHash };
+    };
+    eng.m4.interruptModalProbe = () => {
+      const bus = new InterruptBus();
+      const autoCycleFired = bus.offer({ scope: 'planet', priority: 1, eventId: 1, coord: 0 }, 100, { autoCycle: true });
+      bus.offer({ scope: 'planet', priority: 2, eventId: 2, coord: 0 }, 400, { modalOpen: true });
+      const modalFallback = bus.lastDisposition;
+      const reducedMotionCrossfadeMs = bus.focusTransitionMs(true);
+      return { autoCycleFired, modalFallback, reducedMotionCrossfadeMs };
     };
   }
   attachM4Probes(engine);

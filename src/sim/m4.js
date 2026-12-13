@@ -67,6 +67,23 @@ import {
   stepM4Scouting
 } from './m4_intel.js';
 
+import {
+  GENOME_AXES,
+  ARCHETYPE_SEEDS,
+  tieBreak,
+  genomeFor,
+  scoreGenomeOrientation,
+  commitAllHives,
+  transferPlasmid,
+  schismChildGenome,
+  phageScramble,
+  applyPhageScrambleToEngine,
+  runBotMatch,
+  runMirrorMatch,
+  hasNightsideThermalSignature,
+  InterruptBus
+} from './m4_genome.js';
+
 export {
   seedSky,
   fluxAt,
@@ -124,7 +141,21 @@ export {
   buildDraftPool,
   buildThinkingOverlayLines,
   evaluateDominoCollapse,
-  stepM4Scouting
+  stepM4Scouting,
+  GENOME_AXES,
+  ARCHETYPE_SEEDS,
+  tieBreak,
+  genomeFor,
+  scoreGenomeOrientation,
+  commitAllHives,
+  transferPlasmid,
+  schismChildGenome,
+  phageScramble,
+  applyPhageScrambleToEngine,
+  runBotMatch,
+  runMirrorMatch,
+  hasNightsideThermalSignature,
+  InterruptBus
 };
 
 export const M4_VERSION = 1;
@@ -165,17 +196,17 @@ const _M4_REGION_COUNT = _M4_REGION_COLS * _M4_REGION_ROWS;
 const _M4_MAX_FACTIONS = 16;
 const _M4_GENOME_AXES = 8;
 
-// 9 legacy personality archetypes -> deterministic 8-axis Int16Array seed rows (range [-1000, 1000])
+// 9 legacy personality archetypes -> deterministic 8-axis Int16Array seed rows (single home: ARCHETYPE_SEEDS)
 const _M4_PERSONALITY_SEEDS = Object.freeze({
-  hoarder: [200, -100, 350, 300, 150, 100, -50, 350],
-  expansionist: [100, 450, -50, -250, 100, 50, 200, -100],
-  zealot: [450, 100, -200, 150, 250, 400, 150, -150],
-  opportunist: [200, 200, 50, -100, 200, 150, 450, 50],
-  sentinel: [-150, -150, 400, 400, 50, 250, -100, 300],
-  erratic: [150, 250, -100, 0, 450, 200, 350, 150],
-  curious: [-50, 300, 150, 100, 350, -50, 250, 400],
-  pragmatist: [50, 100, 200, 100, 150, 100, 150, 200],
-  desperate: [350, 150, -300, -200, 400, 350, 400, -200]
+  hoarder: ARCHETYPE_SEEDS[0],
+  expansionist: ARCHETYPE_SEEDS[1],
+  zealot: ARCHETYPE_SEEDS[2],
+  opportunist: ARCHETYPE_SEEDS[3],
+  sentinel: ARCHETYPE_SEEDS[4],
+  erratic: ARCHETYPE_SEEDS[5],
+  curious: ARCHETYPE_SEEDS[6],
+  pragmatist: ARCHETYPE_SEEDS[7],
+  desperate: ARCHETYPE_SEEDS[8]
 });
 
 const _M4_CASTE_TO_CAT = Object.freeze({
@@ -351,6 +382,10 @@ export function initM4State(seed = 20261209, config = {}) {
     _prevScoutWatchCounts: new Int32Array(_M4_MAX_FACTIONS * _M4_MAX_FACTIONS),
     _scoutExplorerCounts: new Int32Array(_M4_MAX_FACTIONS),
     _prevScoutExplorerCounts: new Int32Array(_M4_MAX_FACTIONS),
+    // Wave C5: Policy Genome Scrambles & Scoped Priority Interrupt Bus (R99, R100)
+    interruptBus: new InterruptBus(),
+    activePhageScrambles: new Array(_M4_MAX_FACTIONS).fill(null),
+    phageTargetAxis: 0,
     lastWindowFrostLosses: 0,
     lastGazePing: { action: null, elapsedMs: 0, x: 0, y: 0 },
     hudDriftSources: [],
@@ -470,10 +505,16 @@ export function syncM4AfterReset(eng, { preserveGenomes = false } = {}) {
   m.quotas = computeQuotas({ maxProbes: m.maxProbesHeader, activeHives });
   m.quotaRecomputedPhases = ['orientation'];
   if (!preserveGenomes && Array.isArray(eng.rivals)) {
+    const pKeys = Object.keys(_M4_PERSONALITY_SEEDS);
+    m.policyGenomes[0] = genomeFor(eng.seed, 7);
     for (let i = 0; i < eng.rivals.length && i + 1 < _M4_MAX_FACTIONS; i++) {
-      m.policyGenomes[i + 1] = _m4SeedGenome(eng.rivals[i]?.personality);
+      const pKey = String(eng.rivals[i]?.personality || 'pragmatist').toLowerCase();
+      const idx = pKeys.indexOf(pKey);
+      m.policyGenomes[i + 1] = genomeFor((eng.seed ^ ((i + 1) * 2654435761)) >>> 0, idx >= 0 ? idx : (i % ARCHETYPE_SEEDS.length));
     }
   }
+  if (m.interruptBus) m.interruptBus.resetWindow();
+  if (m.activePhageScrambles) m.activePhageScrambles.fill(null);
   _m4RefreshHistogramsAndDirectors(eng);
   const mu = _m4ComputeWorldMassMu(eng);
   m.massLedger.initialized = true;

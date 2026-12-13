@@ -1650,6 +1650,7 @@ uniform vec3 uCamBack;
 uniform vec3 uHivePal[16];
 uniform sampler2D uFogTex;
 uniform sampler2D uGeoTex;
+uniform int uThermalMask; // R100 Wave C5: bitmask of Condensed factions emitting Nightside Thermal Signatures (W4+)
 
 out vec3 vNorm;
 out vec3 vColor;
@@ -1658,6 +1659,7 @@ out float vEmissive;
 out vec3 vLocal;  // unmorphed mesh position: spectrum angle and cross lines (probe look "Blend")
 out vec3 vWorld;  // world position: flat facet normal in PROBE_FS
 out float vDanger; // phage danger flash weight, applied after the style A spectrum (red stays the danger cue)
+out float vThermal; // R100 Wave C5: Nightside Thermal Signature glow for MK-IV/MK-V Condensed elites
 
 vec3 worldToSphere(vec2 w) {
   float lon = w.x * 3.14159265;
@@ -1709,7 +1711,9 @@ void main() {
   }
 
   vec2 geoUV = vec2((pWorld.x + 1.0) * 0.5, clamp((pWorld.y + 0.85) / 1.70, 0.0, 1.0));
-  if (faction != 0u && texture(uFogTex, geoUV).g < 0.08) {
+  float sunDot = dot(sphereN, normalize(uSun));
+  bool thermalSig = (uThermalMask != 0) && (((uThermalMask >> int(faction)) & 1) != 0) && (tier >= 3u) && (sunDot < 0.05);
+  if (faction != 0u && !thermalSig && texture(uFogTex, geoUV).g < 0.08) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     return;
   }
@@ -1770,10 +1774,11 @@ void main() {
   if (phage != 0u) baseCol = mix(baseCol, vec3(0.98, 0.28, 0.44), 0.45 + 0.25 * sin(uTime * 8.0));
   else if (plasmid != 0u) baseCol = mix(baseCol, vec3(0.82, 0.56, 1.0), 0.35);
 
-  float nightBoost = 1.0 + 0.45 * smoothstep(0.15, -0.25, dot(sphereN, normalize(uSun)));
+  float nightBoost = 1.0 + 0.45 * smoothstep(0.15, -0.25, sunDot);
   vColor = baseCol;
   vMat = aMat;
-  vEmissive = ((isChain != 0u || role == 6u) ? 1.35 : 1.0) * nightBoost;
+  vThermal = thermalSig ? (0.72 + 0.28 * sin(uTime * 5.0 + float(faction))) : 0.0;
+  vEmissive = ((isChain != 0u || role == 6u || thermalSig) ? 1.45 : 1.0) * nightBoost;
   vLocal = silLocal;
   vWorld = worldPos;
   vDanger = (phage != 0u) ? (0.45 + 0.25 * sin(uTime * 8.0)) : 0.0;
@@ -1792,6 +1797,7 @@ in float vEmissive;
 in vec3 vLocal;
 in vec3 vWorld;
 in float vDanger;
+in float vThermal;
 uniform vec3 uSun;
 uniform vec3 uKiteLight;    // probe rebuild: light from the screen's upper left, as in the preview's facet shade
 uniform float uProbeLook;   // 0 = style A, 1 = style E (outline)
@@ -1812,7 +1818,9 @@ void main() {
   float rimPx = (2.0 - vMat) / max(fwidth(vMat), 1e-4);
   if (uProbeLook > 0.5) {
     if (rimPx > max(1.0, 0.9 * uRenderScale)) discard;
-    fragColor = vec4(vColor * 0.85, 1.0);
+    vec3 outCol = vColor * 0.85;
+    if (vThermal > 0.01) outCol = mix(outCol, vec3(1.0, 0.44, 0.14), vThermal * 0.82);
+    fragColor = vec4(outCol, 1.0);
     return;
   }
   vec3 N = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
@@ -1829,6 +1837,7 @@ void main() {
     col = mix(col, KITE_LINE, crossA * 0.5);
   }
   col = mix(col, vec3(0.98, 0.28, 0.44), vDanger);
+  if (vThermal > 0.01) col = mix(col, vec3(1.0, 0.44, 0.14), vThermal * 0.75);
   float rimW = max(1.0, 1.2 * uRenderScale);
   col = mix(col, KITE_LINE, 1.0 - smoothstep(rimW - 0.5, rimW + 0.5, rimPx));
   fragColor = vec4(col, 1.0);
@@ -2583,7 +2592,8 @@ export class NMBRenderer {
       uGeoTex:           gl.getUniformLocation(this._progProbe, 'uGeoTex'),
       uProbeLook:        gl.getUniformLocation(this._progProbe, 'uProbeLook'),
       uProbeCross:       gl.getUniformLocation(this._progProbe, 'uProbeCross'),
-      uRenderScale:      gl.getUniformLocation(this._progProbe, 'uRenderScale')
+      uRenderScale:      gl.getUniformLocation(this._progProbe, 'uRenderScale'),
+      uThermalMask:      gl.getUniformLocation(this._progProbe, 'uThermalMask')
     };
     this._uShadow = {
       uViewProj: gl.getUniformLocation(this._progShadow, 'uViewProj')
@@ -3118,6 +3128,13 @@ export class NMBRenderer {
     gl.uniform1f(this._uProbe.uRenderScale, this.renderScale || 1);
     gl.uniform1iv(this._uProbe.uLineageOfFaction, this._uLineageOfFacBuf);
     gl.uniform3fv(this._uProbe.uHivePal, this._uHivePalBuf);
+    let thermalMask = 0;
+    if (engine.m4 && engine.m4.enabled && (engine.windowNum || 1) >= 4 && Array.isArray(engine.m4.factionScales)) {
+      for (let f = 0; f < engine.m4.factionScales.length && f < 16; f++) {
+        if (engine.m4.factionScales[f] === 'condensed') thermalMask |= (1 << f);
+      }
+    }
+    gl.uniform1i(this._uProbe.uThermalMask, thermalMask);
 
     // Probe rebuild (2026-12-12): every probe draws on its own at every zoom; the per-cell cluster icons (R61) are gone.
 
