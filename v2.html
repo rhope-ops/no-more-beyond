@@ -1084,6 +1084,72 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
+    /* Live Sandbox & Preview Inspector Drawer (zero GPU draw calls) */
+    .sandbox-drawer {
+      position: fixed; top: 64px; right: 14px; width: 320px; max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 110px); z-index: 120; display: flex; flex-direction: column;
+      background: rgba(12, 16, 22, 0.90); border: 1px solid rgba(154, 174, 194, 0.42);
+      border-radius: 6px; backdrop-filter: blur(12px); color: #e2e8f0; overflow: hidden;
+      font: 12px/1.4 var(--font-ui, system-ui, sans-serif);
+    }
+    .sandbox-drawer[hidden] { display: none; }
+    .sb-head {
+      padding: 7px 10px; border-bottom: 1px solid rgba(154, 174, 194, 0.22);
+      background: rgba(8, 11, 16, 0.72); display: flex; flex-direction: column; gap: 3px;
+    }
+    .sb-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #d8a657; }
+    .sb-stats { font: 500 10.5px/1.25 var(--font-mono, monospace); font-variant-numeric: tabular-nums; color: #cbd5e1; }
+    .sb-tabs { display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 1px solid rgba(154, 174, 194, 0.22); }
+    .sb-tab {
+      min-height: 28px; padding: 4px 2px; border: 0; border-bottom: 2px solid transparent;
+      background: transparent; color: #94a3b8; font-size: 10px; font-weight: 500; cursor: pointer;
+    }
+    .sb-tab[aria-selected="true"] { color: #f8fafc; border-bottom-color: #d8a657; background: rgba(216, 166, 87, 0.12); }
+    .sb-body { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .sb-sec { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; margin-top: 2px; }
+    .sb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sb-btn {
+      min-height: 28px; padding: 5px 8px; border-radius: 3px;
+      border: 1px solid rgba(154, 174, 194, 0.34); background: rgba(22, 29, 38, 0.85);
+      color: #e2e8f0; font-size: 11px; font-weight: 500; cursor: pointer; text-align: center;
+    }
+    .sb-btn:hover { border-color: #d8a657; background: rgba(34, 44, 58, 0.92); }
+    .sb-btn.primary, .sb-btn[aria-pressed="true"] { border-color: #d8a657; background: rgba(216, 166, 87, 0.20); color: #fef3c7; }
+    /* Wave F5 (Fable 5.2 CSS-only): Style 1 hairline HUD + Hybrid Photoreal Pick 2/5 Draft cards */
+    .hud-top .phase-anchor, .hud-top .res-cluster {
+      background: rgba(12, 16, 22, 0.72);
+      border-top: 1px solid rgba(176, 196, 214, 0.34);
+      border-bottom: 1px solid rgba(154, 174, 194, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 5px 10px;
+      border-radius: 3px;
+    }
+    .intro-card {
+      position: relative;
+      background: rgba(13, 17, 22, 0.88) !important;
+      border: 1px solid rgba(154, 174, 194, 0.42) !important;
+      border-radius: 6px !important;
+      backdrop-filter: blur(10px);
+    }
+    .intro-card::after {
+      content: "";
+      position: absolute;
+      top: 38px; right: 14px;
+      width: 30px; height: 2px;
+      background: #d8a657;
+      pointer-events: none;
+    }
+    .intro-card:hover {
+      border-color: rgba(216, 166, 87, 0.75) !important;
+      background: rgba(18, 23, 30, 0.94) !important;
+      transform: none !important;
+    }
+    .intro-card[aria-pressed="true"] {
+      border-color: #d8a657 !important;
+      background: rgba(22, 28, 36, 0.96) !important;
+      outline: 1px solid rgba(216, 166, 87, 0.52);
+      outline-offset: -2px;
+    }
   </style>
 </head>
 <body>
@@ -1136,6 +1202,7 @@
             <circle cx="9.2" cy="10" r="1.6" fill="currentColor"/>
           </svg>
         </button>
+        <button type="button" class="speed-btn" id="btnSandboxToggle" aria-expanded="false" aria-controls="sandboxDrawer" aria-pressed="false" title="Open Live Sandbox &amp; Preview Inspector">SBX</button>
       </div>
     </div>
   </header>
@@ -1723,6 +1790,22 @@
       </div>
     </div>
   </section>
+
+  <aside id="sandboxDrawer" class="sandbox-drawer" hidden aria-label="Live Engine Sandbox Inspector">
+    <div class="sb-head">
+      <span class="sb-title">Live Engine Sandbox (Real WebGL2)</span>
+      <span class="sb-stats" id="sandboxStats">Loading telemetry…</span>
+    </div>
+    <div class="sb-tabs" role="tablist" aria-label="Sandbox categories">
+      <button type="button" class="sb-tab" role="tab" aria-selected="true" data-tab="probes">Probes</button>
+      <button type="button" class="sb-tab" role="tab" aria-selected="false" data-tab="monoliths">Struct</button>
+      <button type="button" class="sb-tab" role="tab" aria-selected="false" data-tab="swarm">Swarm</button>
+      <button type="button" class="sb-tab" role="tab" aria-selected="false" data-tab="hive">Hive</button>
+      <button type="button" class="sb-tab" role="tab" aria-selected="false" data-tab="world">World</button>
+      <button type="button" class="sb-tab" role="tab" aria-selected="false" data-tab="space">Space</button>
+    </div>
+    <div class="sb-body" id="sandboxBody"></div>
+  </aside>
 
   <script type="module">
     import { bootNMB } from './src/main.js';

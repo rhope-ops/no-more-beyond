@@ -1684,7 +1684,7 @@ void main() {
 
   int instIdx = gl_InstanceID * max(1, uRenderStride);
   int sliceIdx = clamp(instIdx / max(1, uBlockSize), 0, 15);
-  float age = uSliceAge[sliceIdx] + uSubTickDt;
+  float age = clamp(uSliceAge[sliceIdx] + uSubTickDt, 0.0, 0.35);
 
   bool isElevated = (airborne != 0u) || (isChain != 0u);
   vec2 pWorld = aInstFloat.xy;
@@ -3210,7 +3210,8 @@ export class NMBRenderer {
   resize() {
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    const devDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rawDpr = window.devicePixelRatio || 1;
+    const devDpr = Math.min(rawDpr, 1.0);
     this.w = rect.width;
     this.h = rect.height;
     const st = this._scaleState;
@@ -3225,7 +3226,7 @@ export class NMBRenderer {
     }
     this.renderScale = st.scale;
     this.dpr = devDpr * st.scale;
-    this.hudDpr = devDpr;
+    this.hudDpr = Math.min(rawDpr, 2);
     const tw = Math.max(1, Math.round(this.w * this.dpr));
     const th = Math.max(1, Math.round(this.h * this.dpr));
     if (this.canvas.width !== tw || this.canvas.height !== th) {
@@ -4643,8 +4644,19 @@ export class NMBRenderer {
       const roll = isSky ? Math.sin(t * 2.2 + i) * 0.24 : 0.0;
       const finalScale = probeScale * sMult;
 
+      // Wave F2 (Fable 5.2): render-only smooth kinematic melee lunge/recoil arc (0 hash drift, 0 new draws)
+      let drawPx = pxW, drawPy = pyW, drawPitch = pitch;
+      if (engine.action && engine.action[i] === ACT_FIGHT && !this.reducedMotion) {
+        const mPh = (t * 2.4 + i * 1.618034) % 6.283185;
+        const sPh = Math.sin(mPh);
+        const lunge = sPh > 0 ? (sPh * sPh * sPh * 0.0022) : -(sPh * sPh * 0.0007);
+        drawPx = pxW + Math.sin(yaw) * lunge;
+        drawPy = pyW + Math.cos(yaw) * lunge * 0.68;
+        drawPitch = pitch + lunge * 52.0;
+      }
+
       // Contact AO shadow (Sky-Scouts cast a wider softer elevated ground shadow)
-      this._surfacePosInto(pxW, pyW, 0.00022, sB);
+      this._surfacePosInto(drawPx, drawPy, 0.00022, sB);
       this._pushShadowOrScar(
         sB[0], sB[1], sB[2],
         isSky ? finalScale * 1.55 : finalScale * 1.15,
@@ -4653,12 +4665,12 @@ export class NMBRenderer {
         0, 0, 0, yaw
       );
 
-      this._surfacePosInto(pxW, pyW, altOff, sA);
+      this._surfacePosInto(drawPx, drawPy, altOff, sA);
       this._pushMeshInst(
         meshId,
         sA[0], sA[1], sA[2], finalScale,
         sA[3], sA[4], sA[5], yaw,
-        pitch, roll, hScale, tierNorm,
+        drawPitch, roll, hScale, tierNorm,
         hr, hg, hb, state,
         ar, ag, ab, i * 0.73
       );
@@ -4779,16 +4791,17 @@ export class NMBRenderer {
       // Per-probe Harvest, Siphon, Living Chains & Tandem Filaments (gated inside live loop!)
       if (engine.phase === 'accumulation' && this.zoom < 0.48) {
         const act = engine.action ? engine.action[i] : 0;
+        const contactMaxD = (engine.m25 && engine.m25.enabled) ? 0.0045 : 0.014;
         if (act === ACT_HARVEST && engine.targetNode && engine.targetNode[i] >= 0) {
           const nd = engine.nodes[engine.targetNode[i]];
-          if (nd && nd.amount > 0.1 && Math.hypot(nd.x - pxW, nd.y - pyW) < 0.045) {
+          if (nd && nd.amount > 0.1 && Math.hypot(nd.x - pxW, nd.y - pyW) <= contactMaxD) {
             const p1 = this._surfacePos(pxW, pyW, altOff + probeScale * 0.45);
             const p2 = this._surfacePos(nd.x, nd.y, 0.0012);
             pushLine(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], 0.28, 0.86, 0.76, 0.75);
           }
         } else if (act === ACT_SIPHON && engine.targetVent && engine.targetVent[i] >= 0) {
           const vt = engine.vents[engine.targetVent[i]];
-          if (vt && Math.hypot(vt.x - pxW, vt.y - pyW) < 0.045) {
+          if (vt && Math.hypot(vt.x - pxW, vt.y - pyW) <= contactMaxD) {
             const p1 = this._surfacePos(pxW, pyW, altOff + probeScale * 0.45);
             const p2 = this._surfacePos(vt.x, vt.y, 0.0012);
             pushLine(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], 0.98, 0.78, 0.28, 0.80);

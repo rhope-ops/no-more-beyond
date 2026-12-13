@@ -18,6 +18,7 @@ import {
 import { createDebugReadout } from './ux/debug_readout.js';
 import { liveWorldConfig, nextWorldConfig, archiveM25SaveIfDisabled, createSimClock, stepLiveEngine } from './live_loop.js';
 import { createSpaceHud } from './space_hud.js';
+import { createSandboxDrawer } from './ux/sandbox_drawer.js';
 
 const RES_SVGS = {
   common: '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" stroke="#9aa4b2" stroke-width="1.2"/></svg>',
@@ -4073,9 +4074,16 @@ export function bootNMB() {
     openSeedLaunchModal: () => openEndModal('seed_launch'),
     isBlockingModalOpen: () => BLOCKING_MODALS.some((m) => !m.hidden)
   });
+  const sandboxDrawer = createSandboxDrawer({
+    getEngine: () => engine,
+    renderer,
+    openIntrospectionModal,
+    saveNow
+  });
   window.__nmb = {
     m25Hud,
     spaceHud,
+    sandboxDrawer,
     getEngine: () => engine,
     renderer,
     audio,
