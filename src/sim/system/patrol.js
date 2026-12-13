@@ -4,6 +4,7 @@
 import { GAME } from '../../catalog.js';
 import { computeHohmannWindow, computeHyperbolicPos } from './orbits.js';
 import { allocateTransitSlot, writeTransitSlot, clearTransitSlot } from './state.js';
+import { spaceExtrasEnabled } from '../m4.js';
 
 const VALID_PATROL_RULES = new Set(['engage', 'escort', 'retreat']);
 const _wpScratch = { x: 0, y: 0, valid: false };
@@ -927,6 +928,9 @@ export const spacePatrolMethods = {
    */
   harvestFeralReef() {
     const sp = this.space;
+    if (this.m4 && this.m4.enabled && !spaceExtrasEnabled(this.m4.spaceFluxGate).feralReef) {
+      return { ok: false, reason: 'space_extras_frozen' };
+    }
     if (!sp || !sp.feralReef || !sp.feralReef.active) return { ok: false, reason: 'reef_inactive' };
     sp.feralReef.provoked = true;
     sp.feralReef.schemasHarvested++;
@@ -941,6 +945,9 @@ export const spacePatrolMethods = {
 
   shatterFeralReef(damage = 100) {
     const sp = this.space;
+    if (this.m4 && this.m4.enabled && !spaceExtrasEnabled(this.m4.spaceFluxGate).feralReef) {
+      return { ok: false, reason: 'space_extras_frozen' };
+    }
     if (!sp || !sp.feralReef || !sp.feralReef.active) return { ok: false, reason: 'reef_inactive' };
     sp.feralReef.reefStrength = Math.max(0, sp.feralReef.reefStrength - Math.max(0, damage));
     if (sp.feralReef.reefStrength <= 0) {
@@ -955,6 +962,9 @@ export const spacePatrolMethods = {
    */
   spawnRogueVisitor() {
     const sp = this.space;
+    if (this.m4 && this.m4.enabled && !spaceExtrasEnabled(this.m4.spaceFluxGate).rogueVisitor) {
+      return { ok: false, reason: 'space_extras_frozen' };
+    }
     if (!sp || !sp.rogueVisitor) return { ok: false, reason: 'space_locked' };
     const rv = sp.rogueVisitor;
     rv.state = 'transiting';
@@ -973,6 +983,9 @@ export const spacePatrolMethods = {
 
   whipSlingToVisitor(probeCount = 10, hitchhike = false) {
     const sp = this.space;
+    if (this.m4 && this.m4.enabled && !spaceExtrasEnabled(this.m4.spaceFluxGate).rogueVisitor) {
+      return { ok: false, reason: 'space_extras_frozen' };
+    }
     if (!sp || !sp.rogueVisitor || sp.rogueVisitor.state !== 'transiting') {
       return { ok: false, reason: 'visitor_not_transiting' };
     }
@@ -996,9 +1009,10 @@ export const spacePatrolMethods = {
   _tickCosmicHazards(dt) {
     const sp = this.space;
     if (!sp) return;
+    const m4Extras = (this.m4 && this.m4.enabled) ? spaceExtrasEnabled(this.m4.spaceFluxGate) : null;
     // R78 / E76: Feral Reef outer-belt quarantine (r >= 0.75 * R_sys unless provoked)
     const fr = sp.feralReef;
-    if (fr && fr.active) {
+    if (fr && fr.active && (!m4Extras || m4Extras.feralReef)) {
       const rCur = Math.hypot(fr.x, fr.y);
       if (!fr.provoked && rCur < fr.radiusMin) {
         const scale = fr.radiusMin / Math.max(0.01, rCur);
@@ -1025,9 +1039,11 @@ export const spacePatrolMethods = {
 
     // R78 / E77: Rogue Interstellar Visitor deterministic 600s hyperbolic transit
     // S5 (M2.5 only): the visitor spawns once per system at a seeded time in late 2a
-    if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldSpaceTick(dt);
+    if (this.m25 && this.m25.enabled && this.m25.world && (!m4Extras || m4Extras.rogueVisitor)) {
+      this._m25WorldSpaceTick(dt);
+    }
     const rv = sp.rogueVisitor;
-    if (rv && rv.state === 'transiting') {
+    if (rv && rv.state === 'transiting' && (!m4Extras || m4Extras.rogueVisitor)) {
       rv.elapsedSec += dt;
       if (rv.elapsedSec >= rv.durationSec) {
         rv.elapsedSec = rv.durationSec;

@@ -209,6 +209,20 @@ test('A84-04', 'Sited Trial odds read sector Flux/heat/Drift; E109 raid drops 50
   assert.equal(r.refund.xp + r.deposit.xp, 20, 'zero XP deleted');
 });
 
+test('A84-05', 'live Sited Trial escrow + E109 abort conserves total world mass (0 drift) and records FLAG_BLACKBOX in depositPool', 'C3', ['startSitedTrial', 'abortTrialAtSector', 'totalMass', 'FLAG_BLACKBOX'], (M4) => {
+  const eng = new NMBEngine(8405, { m4: true });
+  eng.resources.common = 100;
+  const mass0 = M4.totalMass(eng);
+  const trial = M4.startSitedTrial(eng, { id: 'ST-LIVE', siteKind: 'planet', x: 0.1, y: 0.1, owner: 0, escrowMass: 40, escrowXp: 20 });
+  assert.ok(trial && trial.escrowMass === 40);
+  assert.equal(M4.totalMass(eng), mass0, 'escrowing mass into sited trial conserves world mass');
+  const res = M4.abortTrialAtSector(eng, { trialId: 'ST-LIVE', reason: 'captured', raider: 1 });
+  assert.equal(res.deposit.mass, 20);
+  assert.equal(res.refund.mass, 20);
+  assert.equal(res.deposit.flags & M4.FLAG_BLACKBOX, M4.FLAG_BLACKBOX);
+  assert.equal(M4.totalMass(eng), mass0, 'aborting sited trial conserves 100% of world mass (50% deposit + 50% refund)');
+});
+
 // ---- A94 / A95 C1 sub-checks (R94 Consolidation + Mycelia hubs, R103 3-source HUD cap)
 test('A94-01', 'R94 Consolidation bonuses (fresh-inflow Archive, repair-only Exhaustion) and Mycelia Condensed hub thickening (0 deleted links)', 'C1', ['consolidationEffects', 'condenseMyceliaHubs'], (M4) => {
   const c = M4.consolidationEffects({

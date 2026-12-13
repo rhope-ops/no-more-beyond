@@ -28,7 +28,7 @@ import { m25PlayerMethods } from './m25_player.js';
 import { m25WorldMethods } from './m25_world.js';
 import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration, resolveRegionalEcotype, m25StepRogueSchism } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
-import { stepM4Tick, coldCognitionAt, getFluxAtWorld } from './m4.js';
+import { stepM4Tick, coldCognitionAt, getFluxAtWorld, routeXp } from './m4.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -499,8 +499,15 @@ export class NMBEngine {
       this.resources.exotic += pulled * 0.025;
       this.resources.nevenite += pulled * 0.005;
       const prio = GAME.doctrine.priorities[this.priorityIdx];
-      this.schemaXp += pulled * 0.10 * prio.schemaXpMult * this.mods.xpGainMult;
-      this.appliedXp += pulled * 0.10 * prio.appliedXpMult * this.mods.xpGainMult;
+      if (this.m4 && this.m4.enabled) {
+        const routed = routeXp(this, { xp: pulled * 0.20 * this.mods.xpGainMult, faction: 0 }, prio.id);
+        this.schemaXp += routed.xp * routed.schemaShare;
+        this.appliedXp += routed.xp * routed.appliedShare;
+        if (routed.volatile) this.m4.volatileXp = (this.m4.volatileXp || 0) + routed.xp * routed.appliedShare;
+      } else {
+        this.schemaXp += pulled * 0.10 * prio.schemaXpMult * this.mods.xpGainMult;
+        this.appliedXp += pulled * 0.10 * prio.appliedXpMult * this.mods.xpGainMult;
+      }
       const completedWindow = this.windowNum;
       this.windowNum += 1;
       this.totalTime += windowLen;

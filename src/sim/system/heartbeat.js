@@ -6,6 +6,7 @@ import { GAME } from '../../catalog.js';
 import { createRng } from '../rng.js';
 import { lutPow18 } from '../swarm.js';
 import { CAT_COLLECTOR, CAT_SOLDIER, CAT_DIRECTOR, OUT_NORMAL } from '../state.js';
+import { dehydrateM4, rehydrateM4, regionalTax, fluxAt, coherenceCapacityAt, tierHistogram } from '../m4.js';
 
 const CONVERGENCE_CODES = Object.freeze({
   contested: 0,
@@ -459,6 +460,21 @@ export function dehydratePlanet(engine, planetId) {
     chk: 0
   };
   rec.chk = computePlanetRecordChecksum(rec);
+  if (engine.m4 && engine.m4.enabled) {
+    const m = engine.m4;
+    const th = tierHistogram(engine, 0);
+    const seamDry = dehydrateM4({
+      scale: m.swarmScale === 'condensed' ? 1 : 0,
+      tierHist: th,
+      capacitorReserve: m.capacitorReserve || 0,
+      lightIndependence: m.lightIndependence || 0,
+      sysOcclusion: m.sysOcclusion || 0,
+      lStar: m.lStarBase ?? 1.0,
+      coherenceCapacity: coherenceCapacityAt(engine, 0),
+      quota: m.quotas?.reservePerHive ?? m.maxProbesHeader ?? 131072
+    });
+    rec.m4Seam = Array.from(seamDry);
+  }
 
   if (sp && sp.planets) {
     sp.planets[pid] = rec;
@@ -511,6 +527,19 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
   engine.coreHp = safeNum(rec.coreHp, 0, engine.coreMaxHp, Math.min(Number.isFinite(engine.coreHp) ? Math.max(0, engine.coreHp) : 100, engine.coreMaxHp));
   engine.exhaustion = safeNum(rec.exhaustion, 0, 1, 0);
   engine.aggressionStreak = Math.round(safeNum(rec.aggressionStreak, 0, 1000, 0));
+
+  if (engine.m4 && engine.m4.enabled && rec.m4Seam) {
+    const seam = rehydrateM4(rec.m4Seam);
+    engine.m4.swarmScale = seam.scale ? 'condensed' : 'swarm';
+    if (engine.m4.factionScales) engine.m4.factionScales[0] = engine.m4.swarmScale;
+    engine.m4.capacitorReserve = seam.capacitorReserve;
+    engine.m4.lightIndependence = seam.lightIndependence;
+    engine.m4.sysOcclusion = seam.sysOcclusion;
+    engine.m4.lStarBase = seam.lStar;
+    if (engine.m4.tierHistograms && engine.m4.tierHistograms[0]) {
+      for (let t = 0; t < 5; t++) engine.m4.tierHistograms[0][t] = seam.tierHist[t];
+    }
+  }
 
   if (engine.m2 && engine.m2.convergence && engine.m2.convergence.massDriverRing) {
     engine.m2.convergence.massDriverRing.built = rec.massDriverBuilt === 1;
@@ -841,6 +870,28 @@ export function stepCompressedHeartbeat(rec, dt, globalCtx) {
       rec.energy = Math.min(rec.energyCap || 100, (rec.energy || 0) + 15);
     }
     rec.aspectCharge = chg;
+  }
+
+  // 7. R102 / R104 Phase C (M4) 8-Scalar Seam: identical Regional Coherence Tax & Dyson/Shade Flux
+  if (rec.m4Seam && rec.m4Seam.length >= 12) {
+    const seam = rehydrateM4(rec.m4Seam);
+    rec.m4RegionalTax = regionalTax({
+      tierCount: seam.tierHist,
+      quota: seam.quota,
+      coherenceCapacity: seam.coherenceCapacity
+    });
+    const shadeOcc = rec.shadeTimer > 0 ? (GAME.space?.o2s?.tools?.shade_array?.supplyDrop ?? 0.5) : 0;
+    const dryFlux = fluxAt({
+      lStar: seam.lStar,
+      sysOcclusion: seam.sysOcclusion,
+      sunGeom: 0.5,
+      occluders: shadeOcc > 0 ? [shadeOcc] : [],
+      reflectors: []
+    });
+    rec.m4Flux = dryFlux;
+    const solarShare = clamp(1 - seam.lightIndependence, 0, 1);
+    const fluxScale = (1 - solarShare) + solarShare * clamp(0.30 + 0.70 * dryFlux, 0.30, 1.5);
+    rec.energy = clamp((rec.energy || 0) * (1 - 0.05 * Math.min(1, dt)) + (rec.energyCap || 100) * 0.05 * fluxScale * Math.min(1, dt), 0, rec.energyCap || 100);
   }
 
   rec.rngCursor = _s >>> 0;

@@ -5,6 +5,7 @@ import { GAME } from '../../catalog.js';
 import { OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION } from '../state.js';
 import { createRng } from '../rng.js';
 import { createSystemBodies, syncSystemRecords } from './state.js';
+import { applyStarLifting, applyDysonCoverage, trialOutcomeOdds, startSitedTrial } from '../m4.js';
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : (v > hi ? hi : v);
@@ -165,12 +166,26 @@ export const spaceDysonMethods = {
     }
     const cfg = GAME.space.dyson;
     const r = this.rng.space();
-    const revBonus = Math.max(0, Math.min(0.25, (this.mods?.revBonus || 0) * 0.25));
-    const aberrRisk = Math.max(0, Math.min(0.25, (this.mods?.aberrRisk || 0) * 0.35));
-
-    const revCut = 0.22 + revBonus;
-    const insCut = revCut + 0.36;
-    const anomCut = insCut + Math.max(0.10, 0.24 - aberrRisk * 0.5);
+    let revCut, insCut, anomCut;
+    if (this.m4 && this.m4.enabled) {
+      const odds = trialOutcomeOdds({
+        flux: this.m4.lStar ?? sp.star?.luminosity ?? 1.0,
+        heat: clamp(1 - (sp.starLift?.solarStability ?? 1.0), 0, 1),
+        drift: clamp((this.m2?.windowExhaustion || 0) * 0.4, 0, 1),
+        contested: Boolean(dys.solarStormTimer > 0),
+        revBonus: (this.mods?.revBonus || 0) * 0.25,
+        aberrRisk: (this.mods?.aberrRisk || 0) * 0.35
+      });
+      revCut = odds.revelation;
+      insCut = revCut + odds.insight;
+      anomCut = insCut + odds.anomaly;
+    } else {
+      const revBonus = Math.max(0, Math.min(0.25, (this.mods?.revBonus || 0) * 0.25));
+      const aberrRisk = Math.max(0, Math.min(0.25, (this.mods?.aberrRisk || 0) * 0.35));
+      revCut = 0.22 + revBonus;
+      insCut = revCut + 0.36;
+      anomCut = insCut + Math.max(0.10, 0.24 - aberrRisk * 0.5);
+    }
 
     let outcome = OUT_ABERRATION;
     if (r < revCut) outcome = OUT_REVELATION;
@@ -184,6 +199,9 @@ export const spaceDysonMethods = {
       outcome
     };
     dys.activeTrial = trial;
+    if (this.m4 && this.m4.enabled) {
+      startSitedTrial(this, { id: trial.id, siteKind: 'dyson', x: 0, y: 0, owner: 0, duration: trial.duration });
+    }
     this.logEvent(`DYSON LATTICE TRIAL STARTED (${trial.id})`);
     return { ok: true, trial };
   },
@@ -1083,5 +1101,35 @@ export const spaceDysonMethods = {
     }
 
     this.getDysonScoreSummary();
+
+    // R104 / A92-03: Live Solar-Coupled Star-Lifting (L_star) & Dyson Coverage (sysOcclusion per world)
+    if (this.m4 && this.m4.enabled) {
+      const liftedFrac = dys.starTargetMass > 0 ? clamp((dys.starLiftedMass || 0) / dys.starTargetMass, 0, 1) : 0;
+      const liftedStar = applyStarLifting({ lStar: 1.0 }, { lifted: liftedFrac });
+      if (sp.star) sp.star.luminosity = liftedStar.lStar;
+      this.m4.lStarBase = liftedStar.lStar;
+
+      const covFrac = clamp((dys.dysonCoveragePct || 0) / 100, 0, 1);
+      const bodies = sp.bodies || [];
+      const focusedId = sp.focusedPlanetId | 0;
+      let focusedOcc = covFrac;
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        if (!b) continue;
+        const arcWeight = Number.isFinite(b.dysonArcWeight) ? b.dysonArcWeight : 1.0;
+        const occObj = applyDysonCoverage({ sysOcclusion: 0 }, { coverage: covFrac, arcWeight });
+        b.sysOcclusion = occObj.sysOcclusion;
+        if (sp.planets && sp.planets[b.id] && sp.planets[b.id].m4Seam && sp.planets[b.id].m4Seam.length >= 12) {
+          sp.planets[b.id].m4Seam[8] = occObj.sysOcclusion;
+          sp.planets[b.id].m4Seam[9] = liftedStar.lStar;
+        }
+        if ((b.id | 0) === focusedId) focusedOcc = occObj.sysOcclusion;
+      }
+      this.m4.sysOcclusion = focusedOcc;
+      if (this.m4.spaceFluxGate) {
+        this.m4.spaceFluxGate.dysonWiredToFlux = true;
+        this.m4.spaceFluxGate.starLiftingWiredToFlux = true;
+      }
+    }
   }
 };

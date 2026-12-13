@@ -15,6 +15,7 @@ import {
 } from './m25_coop_avatar.js';
 import { harvestAbyssalVent } from './m25_engines.js';
 import { CHAIN_MAX_SLOTS } from './m25_chains.js';
+import { startSitedTrial, abortTrialAtSector, evaluateSitedTrialAt } from './m4.js';
 
 const FAC_COUNT = new Uint16Array(32); // per-faction probe counts of one grid scan (reused)
 const STORM_DRIFT = 0.015; // events.js local storm drift (world units per s, +x)
@@ -360,6 +361,19 @@ export const m25WorldMethods = {
     w.spireTouched = 1;
     if (player && rival) return; // E66: contested: progress holds on the Spire
     const fac = player ? 0 : rivalFac;
+    if (this.m4 && this.m4.enabled) {
+      const trials = this.m4.sitedTrials || [];
+      let spireTrial = trials.find((t) => t && t.siteKind === 'spire' && t.active !== false);
+      if (fac === 0 && !spireTrial) {
+        spireTrial = startSitedTrial(this, { id: 'SPIRE-1', siteKind: 'spire', x, y, owner: 0 });
+      }
+      if (spireTrial) {
+        spireTrial.odds = evaluateSitedTrialAt(this, { x, y, contested: w.spireContested === 1 });
+        if (fac !== 0 && spireTrial.owner === 0) {
+          abortTrialAtSector(this, { trialId: spireTrial.id, x, y, reason: 'captured', owner: 0, raider: fac });
+        }
+      }
+    }
     w.spireAcc += 1000 / (cfg.spireDecodeWindows * this.getWindowDuration());
     const add = Math.floor(w.spireAcc);
     w.spireAcc -= add;

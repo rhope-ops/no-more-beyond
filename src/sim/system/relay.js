@@ -4,6 +4,7 @@
 import { GAME } from '../../catalog.js';
 import { isSolarOccluded } from './orbits.js';
 import { allocateTransitSlot, writeTransitSlot, clearTransitSlot } from './state.js';
+import { spaceExtrasEnabled } from '../m4.js';
 
 const MAX_RELAY_NODES = 64;
 const _dDist = new Float64Array(MAX_RELAY_NODES);
@@ -675,6 +676,9 @@ export const spaceRelayMethods = {
    */
   deployLagrangeJammer({ x = 0, y = 0, radius = 0.22, jamLagSec = 25, faction = 1, targetBodyId = -1 } = {}) {
     const sp = this.space;
+    if (this.m4 && this.m4.enabled && !spaceExtrasEnabled(this.m4.spaceFluxGate).lagrangeJammers) {
+      return { ok: false, reason: 'space_extras_frozen' };
+    }
     if (!sp || !sp.jammers) return { ok: false, reason: 'space_locked' };
     const jm = {
       id: sp.jammers.nextJammerId++,
