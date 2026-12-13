@@ -673,9 +673,17 @@ export function createM25Hud(opts) {
     return handled;
   }
 
+  function getM4Attribution(engine = getEngine()) {
+    const m = engine && engine.m4 && engine.m4.enabled ? engine.m4 : null;
+    if (!m) return { drift: [], fidelity: [] };
+    const drift = typeof m.getDriftAttribution === 'function' ? m.getDriftAttribution() : (m.hudDriftSources || []);
+    const fidelity = typeof m.getFidelityAttribution === 'function' ? m.getFidelityAttribution() : (m.hudFidelitySources || []);
+    return { drift: drift.slice(0, 3), fidelity: fidelity.slice(0, 3) };
+  }
+
   return {
     frame, onKey, onEscape, simScale, replayActive, replayFrame, startReplay, exitReplay, recordInput,
-    newWorldConfig, markFreshWorld, onIntrospectionOpen, onEndOpen, toggleTheater,
+    newWorldConfig, markFreshWorld, onIntrospectionOpen, onEndOpen, toggleTheater, getM4Attribution,
     isActive: () => st.active,
     state: st
   };

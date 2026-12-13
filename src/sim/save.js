@@ -4,6 +4,7 @@ import {
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION
 } from './state.js';
 import { serializeM25, restoreM25, isM25On } from './m25.js';
+import { isM4On, serializeM4, restoreM4, migrateM4Save } from './m4.js';
 import { resolveDoctrineCells } from './m25_presence.js';
 import { spawnSwarm64kProbe } from './swarm64k.js';
 
@@ -469,7 +470,8 @@ export const saveMethods = {
       rivals: rivalState,
       probeHist,
       introspectionPending,
-      m25: (this.m25 && this.m25.enabled) ? serializeM25(this) : null
+      m25: (this.m25 && this.m25.enabled) ? serializeM25(this) : null,
+      m4: (this.m4 && this.m4.enabled) ? serializeM4(this) : null
     });
   }
 };
@@ -505,6 +507,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
           ? { systemSize: numClamp(rawCfg.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize) }
           : {}),
         ...(typeof rawCfg.m25 === 'boolean' ? { m25: rawCfg.m25 } : {}),
+        ...(typeof rawCfg.m4 === 'boolean' ? { m4: rawCfg.m4 } : {}),
         ...(typeof rawCfg.maxProbes === 'number' && Number.isFinite(rawCfg.maxProbes)
           ? { maxProbes: Math.round(numClamp(rawCfg.maxProbes, 1024, GAME.m25Config?.stretchMaxProbes || 524288, GAME.m25Config?.maxProbes || 262144)) }
           : {}),
@@ -515,6 +518,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
         // A42 (M2.5 only): prefers-reduced-motion captured at world creation (chain sway 0, static sun)
         ...(isM25On(rawCfg) && rawCfg.reducedMotion === true ? { reducedMotion: true } : {})
       };
+      if (isM4On(safeCfg)) migrateM4Save(data);
       const eng = new EngineClass(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
       eng.scaleTier = Math.round(numClamp(data.scaleTier, 0, 3, 0));
@@ -1783,6 +1787,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
       // R45: each cell gets the doctrine of the latest restored wave front that reached it
       if (eng.m25?.presence) resolveDoctrineCells(eng.m25.presence, 0, eng.m25.tick | 0);
       restoreSwarmExtra(eng, data.m25);
+      if (eng.m4 && eng.m4.enabled) restoreM4(eng, data);
       return eng;
     } catch (_) {
       return null;

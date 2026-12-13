@@ -7,6 +7,7 @@ import { initM25PresenceState, rebuildDoctrineDistanceField, emitDoctrineWave } 
 import { initM25CoopState } from './m25_coop_avatar.js';
 import { initM25EnginesState, seedAbyssalThermalVents, parseMutatorSeed, resolveConfigMutators } from './m25_engines.js';
 import { initM25ChainsState, onSwarmProbeSwapped } from './m25_chains.js';
+import { initM4State, syncM4AfterReset } from './m4.js';
 
 function _speciesToLineageIdx(sp) {
   if (!sp || !sp.id) return 0;
@@ -602,6 +603,8 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.space = initSpaceState(this.seed, this.config);
     // Phase A.5 (M2.5): single top-level m25 container (Object.keys(engine) === 260 <= 268)
     this.m25 = initM25State(this.seed, this.config);
+    // Phase C (M4): single top-level m4 container (Object.keys(engine) === 261 <= 268)
+    this.m4 = initM4State(this.seed, this.config);
 
     this.resetWorld(true);
   }
@@ -1111,6 +1114,10 @@ export const stateMethods = {
     if (typeof this._rebuildArteryGraph === 'function') this._rebuildArteryGraph();
     if (this.m25.enabled) {
       this._initM25Subsystems();
+    }
+    this.m4 = initM4State(this.seed, this.config);
+    if (this.m4.enabled) {
+      syncM4AfterReset(this);
     }
   },
 

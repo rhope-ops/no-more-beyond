@@ -7,6 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
+import { addDeposit, FLAG_WRECK } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -129,6 +130,9 @@ export const economyMethods = {
     if (winX > 0) fid -= exhPen * winX * Math.sqrt(winX);
     const sw = this.m2 && this.m2.swarm;
     if (sw && sw.chaosSpike > 0) fid -= sw.chaosSpike;
+    if (this.m4 && this.m4.enabled && this.m4.swarmScale === 'condensed') {
+      fid += GAME.m4Config?.condensedFidelityBonus ?? 0.08;
+    }
     return Math.max(0.03, Math.min(0.95, fid));
   },
 
@@ -177,6 +181,9 @@ export const economyMethods = {
       while (done < want && (this.m2.transmutedThisWindow || 0) < cap && (this.resources.common || 0) >= cost) {
         this.resources.common -= cost;
         this.resources.uncommon = (this.resources.uncommon || 0) + 1;
+        if (this.m4 && this.m4.enabled && cost > 1) {
+          addDeposit(this.m4.depositPool, { x: this.bivouacs?.[0]?.x || 0, y: this.bivouacs?.[0]?.y || 0, mass: cost - 1, flags: FLAG_WRECK, owner: 0 });
+        }
         this.discoveredResources.uncommon = true;
         this.m2.transmutedThisWindow = (this.m2.transmutedThisWindow || 0) + 1;
         done++;
@@ -189,6 +196,9 @@ export const economyMethods = {
     while (done < want && (rv.transmutedThisWindow || 0) < cap && (rv.res.common || 0) >= cost) {
       rv.res.common -= cost;
       rv.res.uncommon = (rv.res.uncommon || 0) + 1;
+      if (this.m4 && this.m4.enabled && cost > 1) {
+        addDeposit(this.m4.depositPool, { x: rv.x || 0, y: rv.y || 0, mass: cost - 1, flags: FLAG_WRECK, owner: factionId });
+      }
       rv.transmutedThisWindow = (rv.transmutedThisWindow || 0) + 1;
       done++;
     }
@@ -1356,6 +1366,9 @@ export const economyMethods = {
       const rvTierIdx = Math.min(4, Math.max(0, this.cargoType[i] < 5 ? this.cargoType[i] : 0));
       const rvResId = GAME.resources[rvTierIdx].id;
       rv.res[rvResId] = (rv.res[rvResId] || 0) + rvGain;
+      if (this.m4 && this.m4.enabled && rvGain < this.cargo[i]) {
+        addDeposit(this.m4.depositPool, { x: homeX, y: homeY, mass: this.cargo[i] - rvGain, flags: FLAG_WRECK, owner: fac });
+      }
       if (homeCache) homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + rvGain);
     }
     this.cargo[i] = 0;
@@ -1382,7 +1395,9 @@ export const economyMethods = {
         this.resources.common -= 42;
         this.resources.uncommon -= 10;
         this.resources.rare -= 6;
-        this.bivouacs.push({ x: pxI, y: pyI, hp: 100, kind: 'relay' });
+        const biv = { x: pxI, y: pyI, hp: 100, kind: 'relay' };
+        if (this.m4 && this.m4.enabled) biv.mass = 58;
+        this.bivouacs.push(biv);
         this.revealFog(pxI, pyI, 0.044);
         this._buildStructCd = 9.0;
         const prevX = this.exhaustion || 0;
@@ -1403,10 +1418,13 @@ export const economyMethods = {
           if (dcx * dcx + dcy * dcy < 0.001296) return;
         }
         if (!this._isDryLandPos(pxI, pyI, 0.02, 0.44)) return;
-        if (this.resources.common >= 8) this.resources.common -= 8;
+        let cachePaid = 4;
+        if (this.resources.common >= 8) { this.resources.common -= 8; cachePaid = 8; }
         else this.resources.uncommon -= 4;
         const isQ = Boolean(this.mods.quarantineSmelt);
-        this.caches.push({ x: pxI, y: pyI, stored: 0, cap: 120, faction: 0, isQuarantine: isQ, qQueue: 0, qProgress: 0 });
+        const cacheObj = { x: pxI, y: pyI, stored: 0, cap: 120, faction: 0, isQuarantine: isQ, qQueue: 0, qProgress: 0 };
+        if (this.m4 && this.m4.enabled) cacheObj.mass = cachePaid;
+        this.caches.push(cacheObj);
         this.revealFog(pxI, pyI, 0.028);
         this._buildStructCd = this.mods.bridgeSpan ? 3.0 : 5.0;
         this._pushFloater(pxI, pyI, isQ ? '+ Quarantine Smelter' : '+ Resource Cache', isQ ? '#38d9c0' : '#d8a657');
@@ -1499,11 +1517,15 @@ export const economyMethods = {
     if (!resObj || !GAME.soldierRepCostExtra) return;
     const extra = GAME.soldierRepCostExtra[Math.min(4, Math.max(0, tIdx))];
     if (!extra) return;
-    if (extra.common) resObj.common = Math.max(0, (resObj.common || 0) - extra.common);
-    if (extra.uncommon) resObj.uncommon = Math.max(0, (resObj.uncommon || 0) - extra.uncommon);
-    if (extra.rare) resObj.rare = Math.max(0, (resObj.rare || 0) - extra.rare);
-    if (extra.exotic) resObj.exotic = Math.max(0, (resObj.exotic || 0) - extra.exotic);
-    if (extra.nevenite) resObj.nevenite = Math.max(0, (resObj.nevenite || 0) - extra.nevenite);
+    let spent = 0;
+    if (extra.common) { const d = Math.min(resObj.common || 0, extra.common); resObj.common = (resObj.common || 0) - d; spent += d; }
+    if (extra.uncommon) { const d = Math.min(resObj.uncommon || 0, extra.uncommon); resObj.uncommon = (resObj.uncommon || 0) - d; spent += d; }
+    if (extra.rare) { const d = Math.min(resObj.rare || 0, extra.rare); resObj.rare = (resObj.rare || 0) - d; spent += d; }
+    if (extra.exotic) { const d = Math.min(resObj.exotic || 0, extra.exotic); resObj.exotic = (resObj.exotic || 0) - d; spent += d; }
+    if (extra.nevenite) { const d = Math.min(resObj.nevenite || 0, extra.nevenite); resObj.nevenite = (resObj.nevenite || 0) - d; spent += d; }
+    if (this.m4 && this.m4.enabled && spent > 0) {
+      addDeposit(this.m4.depositPool, { x: this.bivouacs?.[0]?.x || 0, y: this.bivouacs?.[0]?.y || 0, mass: spent, flags: FLAG_WRECK, owner: resObj === this.resources ? 0 : -1 });
+    }
   },
 
   _canAffordRepTier(tIdx, isDirector = false, isSoldier = false) {
@@ -1530,11 +1552,15 @@ export const economyMethods = {
     const effIdx = Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx));
     const cost = table[effIdx];
     if (!cost) return;
-    if (cost.common) this.resources.common -= cost.common;
-    if (cost.uncommon) this.resources.uncommon -= cost.uncommon;
-    if (cost.rare) this.resources.rare -= cost.rare;
-    if (cost.exotic) this.resources.exotic -= cost.exotic;
-    if (cost.nevenite) this.resources.nevenite -= cost.nevenite;
+    let spent = 0;
+    if (cost.common) { this.resources.common -= cost.common; spent += cost.common; }
+    if (cost.uncommon) { this.resources.uncommon -= cost.uncommon; spent += cost.uncommon; }
+    if (cost.rare) { this.resources.rare -= cost.rare; spent += cost.rare; }
+    if (cost.exotic) { this.resources.exotic -= cost.exotic; spent += cost.exotic; }
+    if (cost.nevenite) { this.resources.nevenite -= cost.nevenite; spent += cost.nevenite; }
+    if (this.m4 && this.m4.enabled && spent > 0) {
+      addDeposit(this.m4.depositPool, { x: this.bivouacs?.[0]?.x || 0, y: this.bivouacs?.[0]?.y || 0, mass: spent, flags: FLAG_WRECK, owner: 0 });
+    }
     if (isSoldier) this._spendSoldierExtra(tIdx, this.resources);
   },
 
@@ -1571,6 +1597,10 @@ export const economyMethods = {
     if (needR) this.resources.rare -= needR;
     if (needE) this.resources.exotic -= needE;
     if (needN) this.resources.nevenite -= needN;
+    const spent = needC + needU + needR + needE + needN;
+    if (this.m4 && this.m4.enabled && spent > 0) {
+      addDeposit(this.m4.depositPool, { x: this.bivouacs?.[0]?.x || 0, y: this.bivouacs?.[0]?.y || 0, mass: spent, flags: FLAG_WRECK, owner: 0 });
+    }
   },
 
   _harvestProbeNode(i, fac, cat, tier) {

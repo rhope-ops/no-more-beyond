@@ -13,6 +13,7 @@ import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
 import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim, isMarineCapableProbe } from './swarm64k.js';
 import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 import { m25OnProbeSpawn } from './m25_engines.js';
+import { addDeposit, FLAG_WRECK } from './m4.js';
 import {
   PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
   pkGetAspectLut, pkMarkContestedFast
@@ -182,6 +183,7 @@ export const probesMethods = {
     this.vx[slot] = 0;
     this.vy[slot] = 0;
     this.ang[slot] = 0;
+    if (this.m4 && this.m4.enabled && catIdx === CAT_ARCHITECT) catIdx = CAT_LOGISTIC;
     this.hp[slot] = 10 + tier * 5 + (catIdx === CAT_SOLDIER ? 10 : 0) + (catIdx === CAT_DIRECTOR ? 12 : 0);
     this.cargo[slot] = 0;
     this.cargoType[slot] = 0;
@@ -1687,8 +1689,12 @@ export const probesMethods = {
           if (dcx * dcx + dcy * dcy < 0.001296) { tooClose = true; break; }
         }
         if (!tooClose && this._isDryLandPos(nextX, nextY, 0.02, 0.44)) {
-          if (this.resources.common >= 8) this.resources.common -= 8; else this.resources.uncommon -= 4;
-          this.caches.push({ x: nextX, y: nextY, stored: 0, cap: 120, faction: 0 });
+          let cachePaid = 4;
+          if (this.resources.common >= 8) { this.resources.common -= 8; cachePaid = 8; }
+          else this.resources.uncommon -= 4;
+          const cacheObj = { x: nextX, y: nextY, stored: 0, cap: 120, faction: 0 };
+          if (this.m4 && this.m4.enabled) cacheObj.mass = cachePaid;
+          this.caches.push(cacheObj);
           this.revealFog(nextX, nextY, 0.028);
           this._emitAudio('build_cache', nextX, nextY, 0.85, this.caches.length, 0.25);
           this.stuckTimer[i] = 0;
@@ -1711,10 +1717,22 @@ export const probesMethods = {
     if (!droppedCache && this.stuckTimer[i] >= 1.2) {
       if (fac === 0) {
         const tid = Math.min(4, this.cargoType[i]);
-        if (this.cargoType[i] === CARGO_ENERGY) this.energy = Math.min(this.energyCap, this.energy + this.cargo[i] * 1.8);
-        else if (this.cargoType[i] < 5) this.resources[GAME.resources[tid].id] += this.cargo[i] * 0.80;
+        if (this.cargoType[i] === CARGO_ENERGY) {
+          this.energy = Math.min(this.energyCap, this.energy + this.cargo[i] * 1.8);
+          if (this.m4 && this.m4.enabled && this.cargo[i] > 0) {
+            addDeposit(this.m4.depositPool, { x: nextX, y: nextY, mass: this.cargo[i], flags: FLAG_WRECK, owner: 0 });
+          }
+        } else if (this.cargoType[i] < 5) {
+          this.resources[GAME.resources[tid].id] += this.cargo[i] * 0.80;
+          if (this.m4 && this.m4.enabled && this.cargo[i] > 0) {
+            addDeposit(this.m4.depositPool, { x: nextX, y: nextY, mass: this.cargo[i] * 0.20, flags: FLAG_WRECK, owner: 0 });
+          }
+        }
       } else if (rv && rv.alive) {
         rv.mass = (rv.mass || 0) + this.cargo[i] * 0.80;
+        if (this.m4 && this.m4.enabled && this.cargo[i] > 0) {
+          addDeposit(this.m4.depositPool, { x: nextX, y: nextY, mass: this.cargo[i], flags: FLAG_WRECK, owner: fac });
+        }
       }
       this.cargo[i] = 0;
       this.xpCarry[i] = 0;
