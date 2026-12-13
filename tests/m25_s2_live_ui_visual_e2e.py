@@ -155,6 +155,21 @@ def run(headed):
         page.keyboard.press("Space")
         page.wait_for_selector("#directiveGrid button", state="visible", timeout=30000)
         page.click("#directiveGrid button >> nth=0")
+        page.evaluate("""() => {
+          const e = window.__nmb.getEngine();
+          if (e.phase === 'introspection') {
+            for (const p of ['accumulation', 'hivemind', 'blueprint']) {
+              const list = e.introspectionPools?.[p] || [];
+              const picks = e.introspectionPicks?.[p] || [];
+              for (let i = 0; i < list.length && picks.length < Math.min(2, list.length); i++) {
+                if (!picks.includes(i)) e.pickPoolCard(p, i);
+              }
+            }
+            e.confirmIntrospectionPools();
+            const m = document.getElementById('modalIntrospection');
+            if (m) m.hidden = true;
+          }
+        }""")
         page.wait_for_function("() => window.__nmb.getEngine().phase === 'accumulation'", timeout=30000)
         st = engine_state(page)
         check("live world runs with M2.5 on", st["m25"], str(st))

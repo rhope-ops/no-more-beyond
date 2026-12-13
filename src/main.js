@@ -184,7 +184,9 @@ export function bootNMB() {
 
   // Safe load or new world (E6 / E18: archive v1 saves to .v1-backup-<ts> and corrupt payloads to .corrupt-<ts>)
   const urlParams = (typeof window !== 'undefined' && window.location) ? new URLSearchParams(window.location.search) : null;
-  const urlM4 = urlParams ? (urlParams.get('m4') === '1' || urlParams.get('m4') === 'true') : false;
+  const urlM4Param = urlParams ? urlParams.get('m4') : null;
+  const urlM4 = urlM4Param === '1' || urlM4Param === 'true';
+  const urlM4Off = urlM4Param === '0' || urlM4Param === 'false';
   const urlSeedRaw = urlParams ? Number(urlParams.get('seed')) : NaN;
   const urlSeed = (Number.isFinite(urlSeedRaw) && urlSeedRaw > 0) ? (urlSeedRaw >>> 0) : null;
   const dynSeed = urlSeed ?? ((Math.floor(Math.random() * 900000000) + 100000000) >>> 0);
@@ -198,9 +200,10 @@ export function bootNMB() {
       reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     });
     if (urlM4) cfg.m4 = true;
+    else if (urlM4Off) cfg.m4 = false;
     return cfg;
   };
-  const loadRes = urlM4
+  const loadRes = (urlM4 || urlM4Off)
     ? { engine: new NMBEngine(dynSeed, bootCfg()), status: 'fresh_m4', backupKey: null, raw: null }
     : NMBEngine.loadFromStorage(bootStorage, {
       saveKey: GAME.saveKey,

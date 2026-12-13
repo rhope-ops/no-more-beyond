@@ -64,9 +64,27 @@ def main(argv=None):
             page = ctx.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
+            def finish_m4_intro():
+                page.evaluate("""() => {
+                  const e = window.__nmb.getEngine();
+                  if (e.phase === 'introspection') {
+                    for (const p of ['accumulation', 'hivemind', 'blueprint']) {
+                      const list = e.introspectionPools?.[p] || [];
+                      const picks = e.introspectionPicks?.[p] || [];
+                      for (let i = 0; i < list.length && picks.length < Math.min(2, list.length); i++) {
+                        if (!picks.includes(i)) e.pickPoolCard(p, i);
+                      }
+                    }
+                    e.confirmIntrospectionPools();
+                    const m = document.getElementById('modalIntrospection');
+                    if (m) m.hidden = true;
+                  }
+                }""")
+
             page.goto(base + "/v2.html", timeout=60_000)
             page.wait_for_function("() => { const m = document.getElementById('modalDirective'); return m && !m.hidden; }", timeout=60_000)
             page.click("#directiveGrid > *")
+            finish_m4_intro()
             page.wait_for_function("() => window.__nmb.getEngine().phase === 'accumulation'", timeout=30_000)
             page.mouse.click(640, 360)
             page.keyboard.press("Escape")
@@ -137,6 +155,7 @@ def main(argv=None):
 
             page.wait_for_function("() => { const m = document.getElementById('modalDirective'); return m && !m.hidden; }", timeout=30_000)
             page.click("#directiveGrid > *")
+            finish_m4_intro()
             page.wait_for_function("() => window.__nmb.getEngine().phase === 'accumulation'", timeout=30_000)
             page.keyboard.press("w")
             opened = shown(page, "#modalWorld")
