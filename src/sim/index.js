@@ -103,10 +103,12 @@ export {
 } from './m25_chains.js';
 export {
   isM4On, classifyGazePing, capAttributionSources,
+  placeHeliostat, worldToFluxSector, getFluxAtWorld,
   orientationBrief, buildDraftPool, commitOrientation,
   newIntelMatrix, stepIntel, killScouts, intelState,
   overlayLine, buildThinkingOverlayLines, matchupTagFor, tellsFor,
   cardCountersFor, progressiveDisclosureStage,
+  isSignalSpoofUnlocked, spoofUsesLeft, activateSignalSpoof,
   InterruptBus, hasNightsideThermalSignature
 } from './m4.js';
 

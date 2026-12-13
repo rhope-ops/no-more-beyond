@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
-import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas, commitAllHives } from './m4.js';
+import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas, commitAllHives, activateSignalSpoof, isSignalSpoofUnlocked } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -1230,6 +1230,23 @@ export const economyMethods = {
       this.m4.quotas = computeQuotas({ maxProbes: this.m4.maxProbesHeader, activeHives });
       this.m4.quotaRecomputedPhases.push('orientation');
       commitAllHives(this);
+      if (isSignalSpoofUnlocked(this) && Array.isArray(this.rivals)) {
+        const spoofDirs = ['collection', 'expansion', 'aggression', 'consolidation'];
+        for (let rIdx = 0; rIdx < this.rivals.length; rIdx++) {
+          const rv = this.rivals[rIdx];
+          if (!rv || !rv.alive || rv.disposition === 'vassal' || rv.disposition === 'merged') continue;
+          const g = this.m4.policyGenomes?.[rv.id];
+          const deceptive = rv.personality === 'paranoid' || rv.personality === 'architect' || rv.personality === 'ascetic'
+            || Boolean(g && (g[2] >= 250 || g[6] >= 250));
+          if (!deceptive) continue;
+          const curIdx = spoofDirs.indexOf(rv.directive || 'collection');
+          const offset = ((this.windowNum + rv.id) % 3) + 1;
+          const shownDirection = spoofDirs[(curIdx >= 0 ? curIdx + offset : offset) % spoofDirs.length];
+          const realScale = this.m4.factionScales?.[rv.id] || 'swarm';
+          const shownScale = realScale === 'swarm' ? 'condensed' : 'swarm';
+          activateSignalSpoof(this, rv.id, { shownDirection, shownScale });
+        }
+      }
       this.phase = 'orientation';
       this.phaseTime = 0;
       return true;
