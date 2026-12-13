@@ -277,6 +277,9 @@ export const economyMethods = {
 
   forceDormancy() {
     if (this.phase === 'accumulation') {
+      if (this.m4 && this.m4.enabled) {
+        this._advanceNextWindow();
+      }
       this._enterIntrospection();
       return true;
     }
@@ -410,7 +413,86 @@ export const economyMethods = {
     return out;
   },
 
+  _settleAccumulationWindowEnd() {
+    // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
+    const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._internal.windowXpStart || 0));
+    const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
+    const prevRank = this.getDirectiveRank(this.windowDirective);
+    const curMastery = this.directiveMastery[this.windowDirective] || 0;
+    const rankCaps = [104, 209, 359, 99999, 99999]; // prevents skipping more than +1 rank per window (thresholds: 35, 105, 210, 360)
+    const nextCap = rankCaps[Math.min(4, Math.max(0, prevRank - 1))];
+    this.directiveMastery[this.windowDirective] = Math.min(nextCap, curMastery + masteryGain);
+    const newRank = this.getDirectiveRank(this.windowDirective);
+    if (newRank > prevRank) {
+      this.logEvent(`DIRECTIVE RANK UP: ${this.windowDirective.toUpperCase()} REACHED RANK ${['I','II','III','IV','V'][newRank - 1]}`);
+    }
+
+    // Safety Valve 4 (R17): 1d Near-Orbit >= 1 Nevenite/window floor
+    if (this.nearOrbitUnlocked && (this.m2.nearOrbitNeveniteThisWindow || 0) < 1.0) {
+      let floorGrant = 1.0 - (this.m2.nearOrbitNeveniteThisWindow || 0);
+      if (this.m25 && this.m25.enabled) {
+        // R44: the floor moves Nevenite out of the finite Nevenite (tier 4) orbital rocks; it never mints.
+        // The rockMassMu ledger covers rocks 0..7 only, and the Nevenite rock is outside it, so debit the rock itself.
+        const orbs = this.orbitalNodes || [];
+        let want = floorGrant;
+        for (let r = 0; r < orbs.length && want > 0; r++) {
+          const on = orbs[r];
+          if (!on || on.tier !== 4 || !(on.amount > 0)) continue;
+          const take = Math.min(want, on.amount);
+          on.amount -= take;
+          want -= take;
+        }
+        floorGrant -= want;
+      }
+      this.resources.nevenite = (this.resources.nevenite || 0) + floorGrant;
+      this.discoveredResources.nevenite = true;
+      this.m2.nearOrbitNeveniteThisWindow = 1.0;
+    }
+
+    // Wave A4: Window-end Metabolic Singularity consolidated mass share evaluation (R33.2)
+    this._evaluateWindowConvergence();
+    // S5 (M2.5): truce frontier, Spire decay and the window dominance share (after the R33.2 shares)
+    if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldWindowEnd();
+
+    // Equal-Parity Convex Exhaustion End-of-Window Settlement (R31, E13)
+    const exCfg = GAME.antiSnowball.exhaustion;
+    const settleExhaustion = (curX, curStreak, directive, overshootIntegral, elapsed, facId) => {
+      const prevX = curX || 0;
+      let streak = directive === 'aggression' ? (curStreak || 0) + 1 : 0;
+      const meanO = elapsed > 0.1 ? (overshootIntegral / elapsed) : 0;
+      const streakMult = Math.min(exCfg.streakMax, 1 + exCfg.streakStep * Math.max(0, streak - 1));
+      const deltaX = exCfg.gainCoeff * meanO * streakMult;
+      let nextX = prevX;
+      if (deltaX > 0) nextX = Math.min(1.0, nextX + deltaX);
+      if (directive !== 'aggression') {
+        nextX = Math.max(0, exCfg.nonAggroDecayMult * nextX - exCfg.nonAggroDecayFlat);
+      } else if (meanO <= 1e-6) {
+        nextX = Math.max(0, exCfg.safeAggroDecayMult * nextX);
+      }
+      if (nextX - prevX >= 0.04) this._emitExhaustionPulse(facId, 'overextended');
+      else if (prevX - nextX >= 0.03) this._emitExhaustionPulse(facId, 'recovered');
+      return { x: nextX, streak };
+    };
+    const pRes = settleExhaustion(
+      this.exhaustion, this.aggressionStreak, this.windowDirective,
+      this.m2.overshootIntegral || 0, this.m2.windowElapsed || 0, 0
+    );
+    this.exhaustion = pRes.x;
+    this.aggressionStreak = pRes.streak;
+    for (let r = 0; r < this.rivals.length; r++) {
+      const rv = this.rivals[r];
+      if (!rv.alive) continue;
+      const rRes = settleExhaustion(
+        rv.exhaustion || 0, rv.aggressionStreak || 0, rv.directive,
+        rv.overshootIntegral || 0, rv.windowElapsed || 0, rv.id
+      );
+      rv.exhaustion = rRes.x;
+      rv.aggressionStreak = rRes.streak;
+    }
+  },
+
   _enterIntrospection(opts = {}) {
+    const prevPhase = this.phase;
     this.currentDraftEra = opts.era || this.getEraForWindow(this.windowNum);
     this._internal.currentDraftIsBanked = Boolean(opts.isBanked);
     this.m2.swapsUsedThisIntrospection = 0;
@@ -447,19 +529,6 @@ export const economyMethods = {
         }
       }
 
-      // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
-      const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._internal.windowXpStart || 0));
-      const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
-      const prevRank = this.getDirectiveRank(this.windowDirective);
-      const curMastery = this.directiveMastery[this.windowDirective] || 0;
-      const rankCaps = [104, 209, 359, 99999, 99999]; // prevents skipping more than +1 rank per window (thresholds: 35, 105, 210, 360)
-      const nextCap = rankCaps[Math.min(4, Math.max(0, prevRank - 1))];
-      this.directiveMastery[this.windowDirective] = Math.min(nextCap, curMastery + masteryGain);
-      const newRank = this.getDirectiveRank(this.windowDirective);
-      if (newRank > prevRank) {
-        this.logEvent(`DIRECTIVE RANK UP: ${this.windowDirective.toUpperCase()} REACHED RANK ${['I','II','III','IV','V'][newRank - 1]}`);
-      }
-
       // E7 Stalemate Escalation: track multi-window contested veins
       for (let n = 0; n < this.nodes.length; n++) {
         const nd = this.nodes[n];
@@ -477,67 +546,14 @@ export const economyMethods = {
       for (const bp of this.volatileBuffer) bp.decay -= decayRate;
       this.volatileBuffer = this.volatileBuffer.filter(bp => bp.decay > 0.05);
 
-      // Safety Valve 4 (R17): 1d Near-Orbit >= 1 Nevenite/window floor
-      if (this.nearOrbitUnlocked && (this.m2.nearOrbitNeveniteThisWindow || 0) < 1.0) {
-        let floorGrant = 1.0 - (this.m2.nearOrbitNeveniteThisWindow || 0);
-        if (this.m25 && this.m25.enabled) {
-          // R44: the floor moves Nevenite out of the finite Nevenite (tier 4) orbital rocks; it never mints.
-          // The rockMassMu ledger covers rocks 0..7 only, and the Nevenite rock is outside it, so debit the rock itself.
-          const orbs = this.orbitalNodes || [];
-          let want = floorGrant;
-          for (let r = 0; r < orbs.length && want > 0; r++) {
-            const on = orbs[r];
-            if (!on || on.tier !== 4 || !(on.amount > 0)) continue;
-            const take = Math.min(want, on.amount);
-            on.amount -= take;
-            want -= take;
-          }
-          floorGrant -= want;
-        }
-        this.resources.nevenite = (this.resources.nevenite || 0) + floorGrant;
-        this.discoveredResources.nevenite = true;
-        this.m2.nearOrbitNeveniteThisWindow = 1.0;
-      }
-
-      // Wave A4: Window-end Metabolic Singularity consolidated mass share evaluation (R33.2)
-      this._evaluateWindowConvergence();
-      // S5 (M2.5): truce frontier, Spire decay and the window dominance share (after the R33.2 shares)
-      if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldWindowEnd();
-
-      // Equal-Parity Convex Exhaustion End-of-Window Settlement (R31, E13)
-      const exCfg = GAME.antiSnowball.exhaustion;
-      const settleExhaustion = (curX, curStreak, directive, overshootIntegral, elapsed, facId) => {
-        const prevX = curX || 0;
-        let streak = directive === 'aggression' ? (curStreak || 0) + 1 : 0;
-        const meanO = elapsed > 0.1 ? (overshootIntegral / elapsed) : 0;
-        const streakMult = Math.min(exCfg.streakMax, 1 + exCfg.streakStep * Math.max(0, streak - 1));
-        const deltaX = exCfg.gainCoeff * meanO * streakMult;
-        let nextX = prevX;
-        if (deltaX > 0) nextX = Math.min(1.0, nextX + deltaX);
-        if (directive !== 'aggression') {
-          nextX = Math.max(0, exCfg.nonAggroDecayMult * nextX - exCfg.nonAggroDecayFlat);
-        } else if (meanO <= 1e-6) {
-          nextX = Math.max(0, exCfg.safeAggroDecayMult * nextX);
-        }
-        if (nextX - prevX >= 0.04) this._emitExhaustionPulse(facId, 'overextended');
-        else if (prevX - nextX >= 0.03) this._emitExhaustionPulse(facId, 'recovered');
-        return { x: nextX, streak };
-      };
-      const pRes = settleExhaustion(
-        this.exhaustion, this.aggressionStreak, this.windowDirective,
-        this.m2.overshootIntegral || 0, this.m2.windowElapsed || 0, 0
+      const alreadySettledM4 = Boolean(
+        this.m4 && this.m4.enabled && (
+          this.m4._windowEndSettled === this.windowNum ||
+          (prevPhase === 'orientation' && !(this.m2 && this.m2.windowElapsed > 0))
+        )
       );
-      this.exhaustion = pRes.x;
-      this.aggressionStreak = pRes.streak;
-      for (let r = 0; r < this.rivals.length; r++) {
-        const rv = this.rivals[r];
-        if (!rv.alive) continue;
-        const rRes = settleExhaustion(
-          rv.exhaustion || 0, rv.aggressionStreak || 0, rv.directive,
-          rv.overshootIntegral || 0, rv.windowElapsed || 0, rv.id
-        );
-        rv.exhaustion = rRes.x;
-        rv.aggressionStreak = rRes.streak;
+      if (!alreadySettledM4) {
+        this._settleAccumulationWindowEnd();
       }
     }
 
@@ -1068,6 +1084,15 @@ export const economyMethods = {
       return;
     }
     if (this.m4 && this.m4.enabled) {
+      this.observedFunctions.fill(0);
+      this.observedCategories.fill(0);
+      this.observedAberrations = 0;
+      this.windowTelemetry.harvested = 0;
+      this.windowTelemetry.replications = 0;
+      this.windowTelemetry.insights = 0;
+      this.windowTelemetry.revelations = 0;
+      this.windowTelemetry.anomalies = 0;
+      this.windowTelemetry.aberrations = 0;
       this.phase = 'accumulation';
       this.phaseTime = 0;
       return;
@@ -1096,6 +1121,10 @@ export const economyMethods = {
   },
 
   _advanceNextWindow() {
+    if (this.m4 && this.m4.enabled) {
+      this._settleAccumulationWindowEnd();
+      this.m4._windowEndSettled = this.windowNum + 1;
+    }
     // Prepare next window (unlock fresh Window Directive choice for next Contemplation)
     this.windowNum++;
     this.directiveLocked = false;
@@ -1114,15 +1143,17 @@ export const economyMethods = {
       this.m2.convergence.rivalWindowMass = Object.create(null);
     }
     this._internal.windowXpStart = this.schemaXp + this.appliedXp;
-    this.observedFunctions.fill(0);
-    this.observedCategories.fill(0);
-    this.observedAberrations = 0;
-    this.windowTelemetry.harvested = 0;
-    this.windowTelemetry.replications = 0;
-    this.windowTelemetry.insights = 0;
-    this.windowTelemetry.revelations = 0;
-    this.windowTelemetry.anomalies = 0;
-    this.windowTelemetry.aberrations = 0;
+    if (!(this.m4 && this.m4.enabled)) {
+      this.observedFunctions.fill(0);
+      this.observedCategories.fill(0);
+      this.observedAberrations = 0;
+      this.windowTelemetry.harvested = 0;
+      this.windowTelemetry.replications = 0;
+      this.windowTelemetry.insights = 0;
+      this.windowTelemetry.revelations = 0;
+      this.windowTelemetry.anomalies = 0;
+      this.windowTelemetry.aberrations = 0;
+    }
 
     // Assign fresh trial-and-error Blueprint for next Contemplation
     if (this.activeTrials.length < GAME.memory.maxActiveTrials) {

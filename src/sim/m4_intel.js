@@ -183,20 +183,21 @@ export function newIntelMatrix(eng) {
   };
 }
 
-function _stepIntelFast(matrix, o, t, scouts, dens, stepDt, isExpansion, ionBlocked) {
+const _M4I_EMPTY_ARR = Object.freeze([]);
+
+function _stepIntelFast(matrix, o, t, scouts, dens, stepDt, isExpansion, ionBlocked, expMult, decayRate) {
   const idx = o * matrix.size + t;
   const cur = matrix.data[idx];
   let next = cur;
   if (scouts > 0 && !ionBlocked) {
-    const expMult = isExpansion ? (GAME.m4Config?.expansionIntelMult ?? 1.35) : 1.0;
-    const gain = scouts * (0.4 + 0.6 * dens) * 2.5 * expMult * stepDt;
+    const mult = isExpansion ? expMult : 1.0;
+    const gain = scouts * (0.4 + 0.6 * dens) * 2.5 * mult * stepDt;
     next = Math.min(100, cur + gain);
     matrix.contacted[idx] = 1;
     matrix.recentlyLostScouts[idx] = 0;
     matrix.lastObservedAt[idx] += stepDt;
   } else {
     // Q8: -8 percentage points/s while unmonitored on [0, 100]
-    const decayRate = GAME.m4Config?.intelDecayPerSec ?? 8;
     next = Math.max(0, cur - decayRate * stepDt);
   }
   matrix.data[idx] = next;
@@ -218,7 +219,20 @@ export function stepIntel(matrix, observer, target, {
   const scouts = Math.max(0, Number(explorersWatching) || 0);
   const dens = Math.max(0, Math.min(1, Number(sectorDensity) || 0));
   const isExpansion = String(direction || '').toLowerCase() === 'expansion';
-  return _stepIntelFast(matrix, o, t, scouts, dens, stepDt, isExpansion, Boolean(ionBlocked));
+  const cfg = GAME.m4Config;
+  const expMult = cfg?.expansionIntelMult ?? 1.35;
+  const decayRate = cfg?.intelDecayPerSec ?? 8;
+  return _stepIntelFast(matrix, o, t, scouts, dens, stepDt, isExpansion, Boolean(ionBlocked), expMult, decayRate);
+}
+
+function _killScoutsFast(matrix, o, t, lostClusters, killDropPts) {
+  if (!matrix || o < 0 || o >= matrix.size || t < 0 || t >= matrix.size) return 0;
+  const idx = o * matrix.size + t;
+  const lost = lostClusters > 0 ? lostClusters : 0;
+  const next = Math.max(0, matrix.data[idx] - lost * killDropPts);
+  matrix.data[idx] = next;
+  if (lost > 0) matrix.recentlyLostScouts[idx] = 1;
+  return next;
 }
 
 export function killScouts(matrix, observer, target, { clusters = 1 } = {}) {
@@ -226,14 +240,10 @@ export function killScouts(matrix, observer, target, { clusters = 1 } = {}) {
   const o = Math.trunc(Number(observer) || 0);
   const t = Math.trunc(Number(target) || 0);
   if (o < 0 || o >= matrix.size || t < 0 || t >= matrix.size) return 0;
-  const idx = o * matrix.size + t;
   const lost = Math.max(0, Math.trunc(Number(clusters) || 0));
   // Q8: -20 percentage points per lost scout cluster on [0, 100], clamped >= 0
-  const dropPts = lost * (GAME.m4Config?.intelKillDropPts ?? 20);
-  const next = Math.max(0, matrix.data[idx] - dropPts);
-  matrix.data[idx] = next;
-  if (lost > 0) matrix.recentlyLostScouts[idx] = 1;
-  return next;
+  const dropPts = GAME.m4Config?.intelKillDropPts ?? 20;
+  return _killScoutsFast(matrix, o, t, lost, dropPts);
 }
 
 // Q9: LIVE >= 70, PARTIAL 35-69, STALE < 35, SPOOFED when compromised / spoofed
@@ -687,7 +697,7 @@ export function evaluateDominoCollapse(eng, {
 export function stepM4Scouting(eng, dt) {
   const m = eng?.m4;
   if (!m || !m.enabled || !m.intelTracker) return;
-  const rivals = Array.isArray(eng.rivals) ? eng.rivals : [];
+  const rivals = Array.isArray(eng.rivals) ? eng.rivals : _M4I_EMPTY_ARR;
   if (rivals.length === 0) return;
   const watch = m._scoutWatchCounts;
   const prev = m._prevScoutWatchCounts;
@@ -696,6 +706,11 @@ export function stepM4Scouting(eng, dt) {
   const prevExpCounts = m._prevScoutExplorerCounts;
   const tracker = m.intelTracker;
   const stepDt = Math.max(0, Number(dt) || 0);
+  const cfg = GAME.m4Config;
+  const expMult = cfg?.expansionIntelMult ?? 1.35;
+  const decayRate = cfg?.intelDecayPerSec ?? 8;
+  const partialMin = cfg?.intelPartialMin ?? 35;
+  const killDropPts = cfg?.intelKillDropPts ?? 20;
 
   const hiveCount = Math.min(_M4I_MAX_FACTIONS, 1 + rivals.length);
   for (let obs = 0; obs < hiveCount; obs++) {
@@ -714,9 +729,25 @@ export function stepM4Scouting(eng, dt) {
       if (prevWatch > 0 && curWatch < prevWatch && (!hasExpTracking || expLost > 0)) {
         const rawDrop = Math.max(1, Math.floor((prevWatch - curWatch + 1) / 2));
         const lostClusters = hasExpTracking ? Math.min(expLost, rawDrop) : rawDrop;
-        killScouts(tracker, obs, tgt, { clusters: lostClusters });
+        const afterKill = _killScoutsFast(tracker, obs, tgt, lostClusters, killDropPts);
+        if (obs === 0 && afterKill < partialMin && eng.phase === 'accumulation' && m.interruptBus) {
+          const tgtRival = tgt > 0 ? rivals[tgt - 1] : null;
+          const rx = Number.isFinite(tgtRival?.x) ? tgtRival.x : 0;
+          const ry = Number.isFinite(tgtRival?.y) ? tgtRival.y : 0;
+          const evt = m._interruptEvt || (m._interruptEvt = { scope: 'planet', priority: 4, eventId: 0, coord: 0, coordY: 0, label: '' });
+          evt.scope = 'planet';
+          evt.priority = 4;
+          evt.eventId = 400 + tgt;
+          evt.coord = rx;
+          evt.coordY = ry;
+          evt.label = 'SCOUT NETWORK COMPROMISED';
+          const iOpts = m._interruptOpts || (m._interruptOpts = { autoCycle: false, modalOpen: false });
+          iOpts.autoCycle = Boolean(eng.autoCycle);
+          iOpts.modalOpen = Boolean(eng._uiModalOpen);
+          m.interruptBus.offer(evt, Math.round((eng.totalTime || 0) * 10), iOpts);
+        }
       }
-      const nextVal = _stepIntelFast(tracker, obs, tgt, curWatch, curWatch > 0 ? 0.5 : 0, stepDt, isExpansion, false);
+      const nextVal = _stepIntelFast(tracker, obs, tgt, curWatch, curWatch > 0 ? 0.5 : 0, stepDt, isExpansion, false, expMult, decayRate);
       if (row && tgt < row.length) {
         row[tgt] = nextVal;
       }

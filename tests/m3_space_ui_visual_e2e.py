@@ -112,12 +112,12 @@ def run_suite(screenshots_dir: Path | None = None) -> dict[str, Any]:
             page.evaluate("""() => {
                 const nmb = window.__nmb;
                 const eng = nmb.getEngine();
-                if (eng.phase === 'intro') {
+                if (eng.phase === 'intro' || eng.phase === 'orientation') {
                     eng.phaseTime = 99;
                     eng.skipIntro();
                 }
                 if (eng.phase === 'contemplation') eng.chooseDirective('collection');
-                for (const id of ['modalIntro', 'modalDirective', 'modalWorld', 'modalGuide', 'modalMenu', 'modalEnd']) {
+                for (const id of ['modalIntro', 'modalIntrospection', 'modalDirective', 'modalWorld', 'modalGuide', 'modalMenu', 'modalEnd']) {
                     const m = document.getElementById(id);
                     if (m) m.hidden = true;
                 }

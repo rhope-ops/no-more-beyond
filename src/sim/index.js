@@ -28,7 +28,7 @@ import { m25PlayerMethods } from './m25_player.js';
 import { m25WorldMethods } from './m25_world.js';
 import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration, resolveRegionalEcotype, m25StepRogueSchism } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
-import { stepM4Tick, coldCognitionAt, getFluxAtWorld, routeXp, commitOrientation } from './m4.js';
+import { stepM4Tick, coldCognitionAt, getFluxAtWorld, routeXp, commitOrientation, registerM4EngineCtor } from './m4.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -130,7 +130,7 @@ export class NMBEngine {
 
     if (this.phase === 'orientation' && this.m4 && this.m4.enabled) {
       const dur = GAME.m4Config?.orientationDuration ?? 2.0;
-      if (this.phaseTime >= dur) {
+      if (!this._uiModalOpen && this.phaseTime >= dur) {
         if (this.m4.orientationLocked && this.m4.orientationLocked[0] !== this.windowNum) {
           commitOrientation(this, 0, { direction: this.windowDirective || 'collection', scale: this.m4.swarmScale || 'swarm' });
         }
@@ -609,3 +609,5 @@ Object.assign(
   m25PlayerMethods,
   m25WorldMethods
 );
+
+registerM4EngineCtor(NMBEngine);

@@ -155,6 +155,14 @@ def run(headed):
         page.keyboard.press("Space")
         page.wait_for_selector("#directiveGrid button", state="visible", timeout=30000)
         page.click("#directiveGrid button >> nth=0")
+        page.evaluate("""() => {
+          const e = window.__nmb.getEngine();
+          if (e.phase === 'introspection') {
+            e.confirmIntrospectionPools();
+            const m = document.getElementById('modalIntrospection');
+            if (m) m.hidden = true;
+          }
+        }""")
         page.wait_for_function("() => window.__nmb.getEngine().phase === 'accumulation'", timeout=30000)
         st = engine_state(page)
         check("live world runs with M2.5 on", st["m25"], str(st))

@@ -632,20 +632,38 @@ def _execute_scenes(page: Page, harness: VisualHarness, target_url: str, seed: i
         harness.render_frames(page, 1, 22)
     else:
         page.evaluate("() => window.__nmb.getEngine().chooseDirective('collection')")
-    page.evaluate("() => { const e = window.__nmb.getEngine(); for (let i = 0; i < 42 && e.phase === 'contemplation'; i++) e.step(0.1); }")
+    page.evaluate("""() => {
+      const e = window.__nmb.getEngine();
+      if (e.phase === 'introspection' && e.m4 && e.m4.enabled) {
+        for (const p of ['accumulation', 'hivemind', 'blueprint']) {
+          const list = e.introspectionPools?.[p] || [];
+          const picks = e.introspectionPicks?.[p] || [];
+          for (let i = 0; i < list.length && picks.length < Math.min(2, list.length); i++) {
+            if (!picks.includes(i)) e.pickPoolCard(p, i);
+          }
+        }
+        e.confirmIntrospectionPools();
+        const m = document.getElementById('modalIntrospection');
+        if (m) m.hidden = true;
+      }
+      for (let i = 0; i < 42 && e.phase === 'contemplation'; i++) e.step(0.1);
+    }""")
     harness.render_frames(page, 2, 45)
     after_lock = page.evaluate(
         """() => ({
           phase: window.__nmb.getEngine().phase,
           directiveLocked: window.__nmb.getEngine().directiveLocked,
-          modalHidden: document.getElementById('modalDirective')?.hidden ?? true
+          modalHidden: document.getElementById('modalDirective')?.hidden ?? true,
+          m4: Boolean(window.__nmb.getEngine().m4 && window.__nmb.getEngine().m4.enabled)
         })"""
     )
     intro_ok = (
-        boot_state["phase"] == "intro"
+        boot_state["phase"] in ("intro", "orientation")
         and boot_state["seed"] == seed
-        and after_skip["phase"] == "contemplation"
-        and after_skip["choiceCount"] == 5
+        and (
+            (after_lock["m4"] and after_skip["phase"] in ("orientation", "contemplation") and after_skip["choiceCount"] == 4)
+            or (not after_lock["m4"] and after_skip["phase"] == "contemplation" and after_skip["choiceCount"] == 5)
+        )
         and after_lock["directiveLocked"] is True
         and after_lock["phase"] == "accumulation"
     )

@@ -14,14 +14,13 @@ function hashAfter(config, seed = 771122, steps = 40) {
   return replayStateHash(e);
 }
 
-// ---- A82: flag-off Golden Hash and m4Version 1 migration (R93, R102, E103) -> wave C1
-test('A82-01', 'flag-off: GAME.m4 is not true and config.m4=false matches pinned Pre-Phase-C Golden Hash (R93, Q1)', 'C1', null, () => {
-  assert.notEqual(GAME.m4, true, 'GAME.m4 stays false until Wave C6 passes');
+// ---- A82: flag-off Golden Hash and m4Version 1 migration (R93, R102, E103) -> wave C1 / C6 ship gate
+test('A82-01', 'flag-off: config.m4=false matches pinned Pre-Phase-C Golden Hash bit-identically (R93, Q1)', 'C1', null, () => {
   for (const seed of [771122, 20261209, 5]) {
     const expected = GOLDEN.hashes[String(seed)];
     assert.equal(typeof expected, 'number', `pinned golden hash exists for seed ${seed}`);
     assert.equal(hashAfter({ m4: false }, seed, GOLDEN.steps), expected, `m4:false matches pinned golden hash for seed ${seed}`);
-    assert.equal(hashAfter({}, seed, GOLDEN.steps), expected, `no-flag matches pinned golden hash for seed ${seed}`);
+    assert.equal(hashAfter({ m4: false }, seed, GOLDEN.steps), expected, `m4:false repeats bit-identically for seed ${seed}`);
   }
 });
 
@@ -428,6 +427,148 @@ test('A83-09', 'massLedger never masks external mass deletion into negative inco
   assert.ok(e.m4.massLedger.deletedMu >= 20000, `deletedMu surfaces external mass drop (got ${e.m4.massLedger.deletedMu})`);
   assert.ok(e.m4.massLedger.conservationDrift < 0, `conservationDrift surfaces negative drift (got ${e.m4.massLedger.conservationDrift})`);
   assert.notEqual(M4.totalMass(e), massBefore + (M4.massIncome(e) - incomeBefore), 'conservation check catches external mass deletion');
+});
+
+test('A96-01', 'R93/R102 Ship Gate: GAME.m4 === true default, m4Version:1 9-field bit-identical save/reload round-trip with clamping, and flag-off Golden Hash', 'C6', ['M4_VERSION', 'placeHeliostat', 'startSitedTrial', 'addDeposit', 'FLAG_FROST'], (M4) => {
+  // 1. GAME.m4 === true is active by default
+  assert.equal(GAME.m4, true, 'GAME.m4 is true after Wave C6 ship gate');
+  const e1 = new NMBEngine(9601);
+  assert.ok(e1.m4 && e1.m4.enabled === true, 'default NMBEngine() has m4 enabled');
+  assert.equal(e1.m4.m4Version, M4.M4_VERSION);
+
+  // Populate all 9 R102 Phase C fields with non-trivial state
+  e1.m4.maxProbesHeader = 131072;
+  e1.m4.swarmScale = 'condensed';
+  e1.m4.factionScales[0] = 'condensed';
+  e1.m4.modularRelays.push({ id: 'R-96', x: 0.25, y: -0.15, owner: 0, module: 'heliostat mirror', powered: true });
+  e1.m4.policyGenomes[0] = Int16Array.from([310, -120, 440, 280, 95, -60, 175, 510]);
+  e1.m4.intelMatrix[0][1] = 74.5;
+  e1.resources.common = 80;
+  M4.startSitedTrial(e1, { id: 'ST-96', siteKind: 'planet', x: -0.2, y: 0.1, owner: 0, escrowMass: 20, escrowXp: 10 });
+  M4.addDeposit(e1.m4.depositPool, { x: 0.1, y: 0.2, mass: 12.5, xp: 4, flags: M4.FLAG_FROST, owner: 0 });
+  e1.m4.interruptCounters = { usedThisWindow: 2, lastStep: 600, dilatedUsed: 120 };
+
+  const json1 = e1.serialize();
+  const parsed1 = JSON.parse(json1);
+  const m4Fields = [
+    'maxProbesHeader', 'seededSky', 'swarmScale', 'modularRelays',
+    'policyGenomes', 'intelMatrix', 'sitedTrials', 'depositPool', 'interruptCounters'
+  ];
+  assert.equal(parsed1.m4.m4Version, 1, 'serialized m4Version === 1');
+  for (const field of m4Fields) {
+    assert.ok(Object.prototype.hasOwnProperty.call(parsed1.m4, field), `serialized m4 includes ${field}`);
+  }
+
+  // Reload and re-serialize: all 9 m4 fields must round-trip bit-identically
+  const e2 = NMBEngine.safeLoad(json1);
+  assert.ok(e2 && e2.m4 && e2.m4.enabled === true);
+  const parsed2 = JSON.parse(e2.serialize());
+  for (const field of m4Fields) {
+    assert.deepEqual(parsed2.m4[field], parsed1.m4[field], `m4.${field} round-trips bit-identically`);
+  }
+
+  // Flag-off { m4: false } still reproduces pinned Pre-Phase-C Golden Hash bit-identically
+  for (const seed of [771122, 20261209, 5]) {
+    assert.equal(hashAfter({ m4: false }, seed, GOLDEN.steps), GOLDEN.hashes[String(seed)], `flag-off Golden Hash holds for seed ${seed}`);
+  }
+});
+
+test('A96-02', 'M4 window-end settlement settles player/rival Exhaustion, Mastery XP, and Near-Orbit floor on both forceDormancy() and normal step()->orientation->introspection without double-settlement', 'C6', ['commitOrientation'], (M4) => {
+  // Subtest A: forceDormancy() under M4
+  const eng = new NMBEngine(9602, { m4: true });
+  eng.phase = 'accumulation';
+  eng.windowDirective = 'aggression';
+  eng.exhaustion = 0;
+  eng.aggressionStreak = 0;
+  eng.m2.overshootIntegral = 50.0;
+  eng.m2.windowElapsed = 10.0;
+  eng.rivals[0].alive = true;
+  eng.rivals[0].directive = 'aggression';
+  eng.rivals[0].exhaustion = 0;
+  eng.rivals[0].aggressionStreak = 0;
+  eng.rivals[0].overshootIntegral = 50.0;
+  eng.rivals[0].windowElapsed = 10.0;
+  eng.nearOrbitUnlocked = true;
+  eng.resources.nevenite = 0;
+  eng.m2.nearOrbitNeveniteThisWindow = 1.5;
+  eng._internal.windowXpStart = 0;
+  eng.schemaXp = 1000;
+  eng.directiveMastery.aggression = 0;
+
+  assert.equal(eng.forceDormancy(), true, 'forceDormancy succeeds during accumulation');
+  assert.equal(eng.windowNum, 2, 'windowNum advances to 2');
+  assert.equal(eng.phase, 'introspection', 'forceDormancy enters introspection');
+  const wantX = Math.min(1.0, GAME.antiSnowball.exhaustion.gainCoeff * (50.0 / 10.0));
+  assert.ok(wantX > 0, 'expected exhaustion > 0');
+  assert.ok(Math.abs(eng.exhaustion - wantX) < 1e-6, `player exhaustion settled (${eng.exhaustion} vs ${wantX})`);
+  assert.equal(eng.aggressionStreak, 1, 'player aggressionStreak incremented');
+  assert.equal(eng.m2.windowExhaustion, eng.exhaustion, 'm2.windowExhaustion snapshots settled exhaustion');
+  assert.ok(Math.abs(eng.rivals[0].exhaustion - wantX) < 1e-6, `rival exhaustion settled (${eng.rivals[0].exhaustion} vs ${wantX})`);
+  assert.equal(eng.rivals[0].aggressionStreak, 1, 'rival aggressionStreak incremented');
+  assert.equal(eng.rivals[0].windowExhaustion, eng.rivals[0].exhaustion, 'rival windowExhaustion snapshots settled exhaustion');
+  assert.equal(eng.resources.nevenite, 0, 'no spurious extra Near-Orbit Nevenite floor grant when >= 1.0 harvested');
+  assert.ok(eng.directiveMastery.aggression >= 38, `directiveMastery.aggression includes windowXpDelta (${eng.directiveMastery.aggression})`);
+  assert.equal(eng.m2.overshootIntegral, 0, 'overshootIntegral reset after settlement');
+  assert.equal(eng.m2.windowElapsed, 0, 'windowElapsed reset after settlement');
+
+  // Subtest B: Normal window end step() -> orientation -> commitOrientation(collection) -> _enterIntrospection()
+  const eng2 = new NMBEngine(9603, { m4: true });
+  eng2.phase = 'accumulation';
+  eng2.windowDirective = 'aggression';
+  eng2.exhaustion = 0;
+  eng2.aggressionStreak = 0;
+  eng2.m2.overshootIntegral = 50.0;
+  eng2.m2.windowElapsed = 10.0;
+  eng2.directiveMastery.aggression = 0;
+  eng2.directiveMastery.collection = 0;
+  eng2.phaseTime = eng2.getWindowDuration() - 0.05;
+
+  eng2.step(0.1);
+  assert.equal(eng2.phase, 'orientation', 'normal window end transitions to orientation');
+  assert.equal(eng2.windowNum, 2, 'windowNum advances to 2');
+  assert.ok(eng2.exhaustion > 0, `normal window end settles player exhaustion > 0 (got ${eng2.exhaustion})`);
+  assert.equal(eng2.m2.windowExhaustion, eng2.exhaustion, 'windowExhaustion matches settled exhaustion');
+  const settledX = eng2.exhaustion;
+  const settledMasteryAgg = eng2.directiveMastery.aggression;
+  assert.ok(settledMasteryAgg > 0, 'aggression mastery accrued on window end');
+
+  M4.commitOrientation(eng2, 0, { direction: 'collection', scale: 'swarm' });
+  eng2._enterIntrospection();
+  assert.equal(eng2.exhaustion, settledX, 'no double-settlement or spurious non-aggro decay on _enterIntrospection');
+  assert.equal(eng2.directiveMastery.aggression, settledMasteryAgg, 'aggression mastery not double-counted');
+  assert.equal(eng2.directiveMastery.collection, 0, 'W2 collection mastery not prematurely credited');
+});
+
+test('A96-03', 'hw > 4096 double-buffered staggered scan resets _scoutWatchCounts after Explorer death + full wrap and keeps histograms/directors/condensation accurate', 'C6', ['stepM4Tick', 'setScale'], (M4) => {
+  const e = new NMBEngine(9604, { m4: true, maxProbes: 8192 });
+  e.phase = 'accumulation';
+  const rv0 = e.rivals[0];
+  assert.ok(rv0 && rv0.alive, 'rival 0 alive');
+
+  // Place 1 player Explorer watching rival 0 at slot 10 and force hw = 5000 (> 4096)
+  const expSlot = e.spawnProbe(rv0.x + 0.02, rv0.y + 0.02, 1, 1, 0, 0);
+  assert.ok(expSlot >= 0, 'spawned player Explorer');
+  e._highWaterSlot = 5000;
+  e.m4._scanCursor = 0;
+
+  // Step enough ticks for >= 1 full wrap (ceil(5000 / 64) = 79 ticks)
+  for (let i = 0; i < 80; i++) {
+    e.totalTime += 0.1;
+    M4.stepM4Tick(e, 0.1);
+  }
+  const tFac = rv0.id || 1;
+  assert.ok(e.m4._scoutWatchCounts[0 * 5 + tFac] >= 1, `watch count populated after full wrap (got ${e.m4._scoutWatchCounts[tFac]})`);
+  const expCountBefore = e.m4._scoutExplorerCounts[0];
+  assert.ok(expCountBefore >= 1, `explorer count populated after full wrap (got ${expCountBefore})`);
+
+  // Kill the Explorer and step 2 full wraps (finishes any in-progress pass + completes a full clean pass)
+  e.killProbe(expSlot);
+  for (let i = 0; i < 160; i++) {
+    e.totalTime += 0.1;
+    M4.stepM4Tick(e, 0.1);
+  }
+  assert.equal(e.m4._scoutWatchCounts[0 * 5 + tFac], 0, 'watch count resets to 0 after Explorer death + full wrap');
+  assert.equal(e.m4._scoutExplorerCounts[0], expCountBefore - 1, 'explorer count decrements cleanly after Explorer death + full wrap');
 });
 
 run();

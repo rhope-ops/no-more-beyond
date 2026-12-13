@@ -32,8 +32,12 @@ function endWindow(e) {
   clearPrompts(e);
   e.phaseTime = e.getWindowDuration();
   e.step(0.1);
-  assert.equal(e.phase, 'introspection', 'window ended in the loop');
-  e.phase = 'accumulation'; e.phaseTime = 0; e.windowNum++;
+  assert.ok(e.phase === 'introspection' || (e.m4?.enabled && e.phase === 'orientation'), 'window ended in the loop');
+  if (e.phase === 'orientation') {
+    e.phase = 'accumulation'; e.phaseTime = 0;
+  } else {
+    e.phase = 'accumulation'; e.phaseTime = 0; e.windowNum++;
+  }
   e.directiveLocked = true; e.directivePrompt = false;
 }
 function stepTo1Hz(e) { do { hold(e); e.step(0.1); } while ((e.m25.tick % GAME.m25Config.worldEveryTicks) !== 0); }
@@ -458,7 +462,7 @@ test('S5-11 save round-trip keeps the S5 state', () => {
 
 // ---------- Flag-off ----------
 function flagOffRun() {
-  const f = new NMBEngine(20261209, { m25: false });
+  const f = new NMBEngine(20261209, { m25: false, m4: false });
   f.step(0.05); f.phase = 'accumulation'; f.directiveLocked = true; f.directivePrompt = false;
   f.windowNum = 4;
   let ends = 0;

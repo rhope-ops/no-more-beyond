@@ -4,10 +4,10 @@ import { createRunner, assert, GAME } from './m4_harness.mjs';
 
 const { test, run } = createRunner('tests/m3_m4_seam.test.mjs');
 
-test('A92-00', 'M3 seam default: Phase B space API still exports and GAME.m4 is not true (0 regression baseline)', 'C3', null, async () => {
+test('A92-00', 'M3 seam default: Phase B space API still exports with GAME.m4 = true (0 regression baseline)', 'C3', null, async () => {
   const sys = await import('../src/sim/system/state.js');
   assert.equal(typeof sys.computeSystemRecordHash, 'function');
-  assert.notEqual(GAME.m4, true);
+  assert.equal(GAME.m4, true);
 });
 
 test('A92-01', 'all 8 reserved M3 scalars (7 single values + tierHist[5], Q11) round-trip bit-identically through dehydrate and rehydrate', 'C3', ['M4_SEAM_SCALARS', 'dehydrateM4', 'rehydrateM4'], (M4) => {

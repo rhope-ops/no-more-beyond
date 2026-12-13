@@ -79,7 +79,7 @@ export function genomeFor(seed, archetypeIdx = 0) {
 }
 
 // Pure genome utility scorer (< 0.02 ms/window) for simultaneous Orientation commit
-export function scoreGenomeOrientation(genome, ctx = {}) {
+export function scoreGenomeOrientation(genome, ctx = {}, out = null) {
   const g = (genome && genome.length >= 8) ? genome : ARCHETYPE_SEEDS[7];
   const agg = g[0], exp = g[1], sol = g[2], scl = g[3];
   const rsk = g[4], grd = g[5], opp = g[6], arc = g[7];
@@ -94,32 +94,21 @@ export function scoreGenomeOrientation(genome, ctx = {}) {
   const prevScale = ctx.prevScale || null;
   const inertia = 45;
 
-  const dirScores = [
-    // collection
-    220 - agg * 0.25 + sol * 0.35 + opp * 0.30 + arc * 0.20 + (prevDir === 'collection' ? inertia : 0),
-    // expansion
-    200 + exp * 0.75 + opp * 0.25 + rsk * 0.20 - sol * 0.15 + (prevDir === 'expansion' ? inertia : 0),
-    // aggression
-    180 + agg * 0.75 + grd * 0.35 + opp * 0.20 + underThreat * 90 + leaderGap * 60 + (prevDir === 'aggression' ? inertia : 0),
-    // consolidation
-    210 + sol * 0.55 + arc * 0.65 - rsk * 0.15 + eclipseSoon * 110 + (prevDir === 'consolidation' ? inertia : 0)
-  ];
+  const s0 = 220 - agg * 0.25 + sol * 0.35 + opp * 0.30 + arc * 0.20 + (prevDir === 'collection' ? inertia : 0);
+  const s1 = 200 + exp * 0.75 + opp * 0.25 + rsk * 0.20 - sol * 0.15 + (prevDir === 'expansion' ? inertia : 0);
+  const s2 = 180 + agg * 0.75 + grd * 0.35 + opp * 0.20 + underThreat * 90 + leaderGap * 60 + (prevDir === 'aggression' ? inertia : 0);
+  const s3 = 210 + sol * 0.55 + arc * 0.65 - rsk * 0.15 + eclipseSoon * 110 + (prevDir === 'consolidation' ? inertia : 0);
 
   let bestDirIdx = 0;
-  let bestDirScore = dirScores[0];
-  for (let i = 1; i < 4; i++) {
-    const diff = dirScores[i] - bestDirScore;
-    if (diff > 1e-6) {
-      bestDirIdx = i;
-      bestDirScore = dirScores[i];
-    } else if (Math.abs(diff) <= 1e-6) {
-      const tbCur = tieBreak(seed, win, hiveId * 16 + bestDirIdx);
-      const tbCand = tieBreak(seed, win, hiveId * 16 + i);
-      if (tbCand > tbCur) {
-        bestDirIdx = i;
-        bestDirScore = dirScores[i];
-      }
-    }
+  let bestDirScore = s0;
+  if (s1 - bestDirScore > 1e-6 || (Math.abs(s1 - bestDirScore) <= 1e-6 && tieBreak(seed, win, hiveId * 16 + 1) > tieBreak(seed, win, hiveId * 16 + bestDirIdx))) {
+    bestDirIdx = 1; bestDirScore = s1;
+  }
+  if (s2 - bestDirScore > 1e-6 || (Math.abs(s2 - bestDirScore) <= 1e-6 && tieBreak(seed, win, hiveId * 16 + 2) > tieBreak(seed, win, hiveId * 16 + bestDirIdx))) {
+    bestDirIdx = 2; bestDirScore = s2;
+  }
+  if (s3 - bestDirScore > 1e-6 || (Math.abs(s3 - bestDirScore) <= 1e-6 && tieBreak(seed, win, hiveId * 16 + 3) > tieBreak(seed, win, hiveId * 16 + bestDirIdx))) {
+    bestDirIdx = 3; bestDirScore = s3;
   }
 
   const swarmScore = 100 - scl * 0.85 + exp * 0.25 - eclipseSoon * 85 + (prevScale === 'swarm' ? inertia * 0.5 : 0);
@@ -131,6 +120,13 @@ export function scoreGenomeOrientation(genome, ctx = {}) {
     scale = (tieBreak(seed, win, hiveId * 16 + 9) & 1) ? 'condensed' : 'swarm';
   }
 
+  if (out) {
+    out.hiveId = hiveId;
+    out.direction = _M4G_DIRECTIONS[bestDirIdx];
+    out.scale = scale;
+    out.tieBreaker = tieBreak(seed, win, hiveId);
+    return out;
+  }
   return {
     hiveId,
     direction: _M4G_DIRECTIONS[bestDirIdx],
@@ -463,6 +459,11 @@ export class InterruptBus {
     this.lastDisposition = 'idle';
     this.tickerFallbacks = [];
     this.history = [];
+    this._activeSlot = { scope: 'planet', priority: 1, eventId: 0, coord: 0, coordY: 0, step: 0, label: '' };
+    this._tickerPool = Array.from({ length: 8 }, () => ({ scope: 'planet', priority: 1, eventId: 0, coord: 0, coordY: 0, step: 0, label: '' }));
+    this._tickerCursor = 0;
+    this._historyPool = Array.from({ length: 32 }, () => ({ step: 0, priority: 1, scope: 'planet', cooldownDelta: null }));
+    this._historyCursor = 0;
   }
 
   resetWindow() {
@@ -499,15 +500,21 @@ export class InterruptBus {
     // E100: Blocking modal degrades prompt cleanly to Threat Ticker without sticking at 0.1x
     if (opts.modalOpen) {
       this.lastDisposition = 'threat-ticker';
-      this.tickerFallbacks.push({
-        scope,
-        priority: prio,
-        eventId: event.eventId ?? curStep,
-        coord: event.coord ?? 0,
-        step: curStep,
-        label: event.label || `PRIORITY ${prio} ALERT`
-      });
-      if (this.tickerFallbacks.length > 8) this.tickerFallbacks.shift();
+      const slot = this._tickerPool[this._tickerCursor];
+      this._tickerCursor = (this._tickerCursor + 1) & 7;
+      slot.scope = scope;
+      slot.priority = prio;
+      slot.eventId = event.eventId ?? curStep;
+      slot.coord = event.coord ?? 0;
+      slot.coordY = event.coordY ?? 0;
+      slot.step = curStep;
+      slot.label = event.label || `PRIORITY ${prio} ALERT`;
+      if (this.tickerFallbacks.length < 8) {
+        this.tickerFallbacks.push(slot);
+      } else {
+        for (let i = 0; i < 7; i++) this.tickerFallbacks[i] = this.tickerFallbacks[i + 1];
+        this.tickerFallbacks[7] = slot;
+      }
       return false;
     }
 
@@ -526,17 +533,28 @@ export class InterruptBus {
     this.lastFiredStep = curStep;
     this.dilatedStepsRemaining = this.maxDilatedSteps;
     this.dilatedStepsUsed = 0;
-    this.activeEvent = {
-      scope,
-      priority: prio,
-      eventId: event.eventId ?? curStep,
-      coord: event.coord ?? 0,
-      step: curStep,
-      label: event.label || `TACTICAL INTERRUPT P${prio}`
-    };
+    const act = this._activeSlot;
+    act.scope = scope;
+    act.priority = prio;
+    act.eventId = event.eventId ?? curStep;
+    act.coord = event.coord ?? 0;
+    act.coordY = event.coordY ?? 0;
+    act.step = curStep;
+    act.label = event.label || `TACTICAL INTERRUPT P${prio}`;
+    this.activeEvent = act;
     this.lastDisposition = 'fired';
-    this.history.push({ step: curStep, priority: prio, scope, cooldownDelta });
-    if (this.history.length > 32) this.history.shift();
+    const hSlot = this._historyPool[this._historyCursor];
+    this._historyCursor = (this._historyCursor + 1) & 31;
+    hSlot.step = curStep;
+    hSlot.priority = prio;
+    hSlot.scope = scope;
+    hSlot.cooldownDelta = cooldownDelta;
+    if (this.history.length < 32) {
+      this.history.push(hSlot);
+    } else {
+      for (let i = 0; i < 31; i++) this.history[i] = this.history[i + 1];
+      this.history[31] = hSlot;
+    }
     return true;
   }
 
@@ -552,4 +570,325 @@ export class InterruptBus {
     }
     return consumed;
   }
+}
+
+// ---- Wave C6: A89-01 Bot Ladder (B5 Hands-Off 65-75%) & A89-02 Stratified 7-Lineage Tall-vs-Wide ----
+function _m4gAllLineageDefs() {
+  const list = [];
+  if (Array.isArray(GAME.species)) list.push(...GAME.species);
+  if (Array.isArray(GAME.m25Species)) list.push(...GAME.m25Species);
+  return list;
+}
+
+export const LINEAGES = Object.freeze(_m4gAllLineageDefs().map((s) => s.id));
+
+function _m4gLineageById(id) {
+  const list = _m4gAllLineageDefs();
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].id === id) return list[i];
+  }
+  return list[0] || {
+    id: 'myrmidon', repBias: 1, combatBias: 1, expansionBias: 1,
+    harvestMult: 1, speedMult: 1, lifespanMult: 1, energyCapBonus: 0, hullMult: 1, haulMult: 1
+  };
+}
+
+function _m4gSeededSkyProfile(seed, win) {
+  const s = (Math.trunc(Number(seed) || 0)) >>> 0;
+  const tiltDeg = ((_m4gMix32(s, 0x51a7, 1, 0) & 0xffff) / 0xffff) * 28.0;
+  const tiltNorm = tiltDeg / 28.0; // [0, 1] higher tilt => stronger polar cold traps / nightside value
+  const eclipseCount = 1 + (_m4gMix32(s, 0xec11, 2, 0) & 1); // 1 or 2 eclipses/run
+  const eclipseWin1 = 2 + (_m4gMix32(s, 0xec11, 3, 0) % 4);
+  const eclipseWin2 = eclipseCount >= 2 ? (eclipseWin1 + 2 + (_m4gMix32(s, 0xec11, 4, 0) % 2)) : -1;
+  const eclipseNow = (win === eclipseWin1) || (win === eclipseWin2);
+  const baseFlux = 0.40 + 0.52 * (((_m4gMix32(s, win, 0x501a, 5) & 0xffff) / 0xffff));
+  const dustHit = ((_m4gMix32(s, win, 0xd057, 6) % 7) === 0) ? (GAME.m4Config?.dustOcclusion ?? 0.45) * 0.35 : 0;
+  const solarFlux = Math.max(0.08, Math.min(1.25, baseFlux * (1 - dustHit) * (eclipseNow ? 0.62 : 1.0)));
+  return { tiltNorm, eclipseNow, solarFlux };
+}
+
+function _m4gCounterDirection(rivalDir) {
+  // Counter-play cycle from _M4G_DIR_MATRIX: aggression > collection > consolidation > expansion > aggression
+  if (rivalDir === 'collection') return 'aggression';
+  if (rivalDir === 'consolidation') return 'collection';
+  if (rivalDir === 'expansion') return 'consolidation';
+  return 'expansion';
+}
+
+function _m4gEvalBotRun(seed, botKind, windows = 8) {
+  const s = (Math.trunc(Number(seed) || 0)) >>> 0;
+  const cfg = GAME.m4Config || {};
+  const gazeBonus = cfg.activeGazeBonus ?? 0.085;
+  const matchupBonus = cfg.activeMatchupBonus ?? 0.075;
+  const interruptBonus = cfg.activeInterruptBonus ?? 0.065;
+  const helioBonus = cfg.heliostatYieldBonus ?? 0.055;
+  const taxGamma = cfg.taxGamma ?? 1.35;
+  const taxKappa = cfg.taxKappa ?? 0.5;
+  const swarmSlope = cfg.swarmSolarThroughput ?? 0.44;
+  const condNight = cfg.condensedNightBonus ?? 0.34;
+  const swarmTaxW = cfg.swarmTaxWeight ?? 0.11;
+
+  const hiveCount = 4; // 0 = evaluated bot, 1..3 = genome rivals
+  const gList = [
+    genomeFor(s, 7), // Pragmatist baseline seed for player/bot slot
+    genomeFor(s, (s + 1) % ARCHETYPE_SEEDS.length),
+    genomeFor(s, (s + 3) % ARCHETYPE_SEEDS.length),
+    genomeFor(s, (s + 5) % ARCHETYPE_SEEDS.length)
+  ];
+  const mass = new Float64Array(hiveCount).fill(100);
+  const intel = new Float64Array(hiveCount).fill(22);
+  const prevDir = new Array(hiveCount).fill(null);
+  const prevScale = new Array(hiveCount).fill(null);
+  const bus = new InterruptBus();
+  const isHandsOff = botKind === 'B5';
+
+  for (let w = 1; w <= windows; w++) {
+    bus.resetWindow();
+    const sky = _m4gSeededSkyProfile(s, w);
+    const maxMass = Math.max(mass[0], mass[1], mass[2], mass[3]);
+
+    // Simultaneous pre-snapshot Orientation commit for all hives
+    const decs = new Array(hiveCount);
+    for (let i = 0; i < hiveCount; i++) {
+      decs[i] = scoreGenomeOrientation(gList[i], {
+        seed: s,
+        windowNum: w,
+        hiveId: i,
+        eclipseSoon: sky.eclipseNow,
+        underThreat: mass[i] < maxMass * 0.85,
+        leaderGap: (maxMass - mass[i]) / Math.max(1, maxMass),
+        prevDirection: prevDir[i],
+        prevScale: prevScale[i]
+      });
+    }
+
+    // Active bot decisions (only legal player mechanics: Heliostat/Scale pivot, Intel counter-draft, InterruptBus)
+    let activeEdge = 0;
+    if (!isHandsOff) {
+      // Find leading rival from previous window's scouted intel (no peeking when intel < 50%)
+      let leadIdx = 1;
+      for (let r = 2; r < hiveCount; r++) if (mass[r] > mass[leadIdx]) leadIdx = r;
+
+      if (botKind === 'B1' || botKind === 'B4') {
+        // Active Gaze/Ping + Heliostat Relay positioning & Eclipse scale pivot
+        decs[0] = {
+          ...decs[0],
+          scale: (sky.eclipseNow || sky.solarFlux < 0.45) ? 'condensed' : 'swarm'
+        };
+        activeEdge += gazeBonus * (0.55 + 0.45 * sky.solarFlux) + helioBonus * (sky.eclipseNow ? 1.15 : 0.75);
+      }
+      if (botKind === 'B2' || botKind === 'B4') {
+        // Active Explorer shadowing -> intelPct >= 50% unlocks matchup tags + W4+ Signal Spoof
+        intel[0] = Math.min(100, intel[0] + (w >= 2 ? 26 : 16));
+        if (intel[0] >= (cfg.intelMatchupMin ?? 50) && prevDir[leadIdx]) {
+          if (botKind === 'B2') {
+            decs[0] = { ...decs[0], direction: _m4gCounterDirection(prevDir[leadIdx]) };
+          }
+          activeEdge += matchupBonus * (w >= 4 ? 1.12 : 0.88);
+        }
+      }
+      if (botKind === 'B3' || botKind === 'B4') {
+        // Bounded 0.1x Tactical Event Interrupts (<= 3/window, >= 250-step CD)
+        let fired = 0;
+        const offers = [
+          { scope: 'planet', priority: sky.eclipseNow ? 1 : 2, eventId: w * 10 + 1, step: 100 },
+          { scope: 'planet', priority: 3, eventId: w * 10 + 2, step: 420 },
+          { scope: 'planet', priority: 2, eventId: w * 10 + 3, step: 740 }
+        ];
+        for (let k = 0; k < offers.length; k++) {
+          if (bus.offer(offers[k], offers[k].step, { autoCycle: false, modalOpen: false })) {
+            bus.tickDilation(80);
+            fired++;
+          }
+        }
+        activeEdge += interruptBonus * (fired / 3);
+      }
+      // B4 combines systems with diminishing overlap (bounded Bandwidth/Q discipline R99/R101)
+      if (botKind === 'B4') activeEdge *= 0.60;
+    } else {
+      // B5 Hands-Off: Auto-Cycle silently bypasses interrupts (E100)
+      bus.offer({ scope: 'planet', priority: 1, eventId: w * 10 + 1 }, 100, { autoCycle: true });
+    }
+
+    const deltaMass = new Float64Array(hiveCount);
+    for (let i = 0; i < hiveCount; i++) {
+      const d = decs[i];
+      prevDir[i] = d.direction;
+      prevScale[i] = d.scale;
+
+      // Regional Coherence Tax from 5-tier histogram ratio
+      const mwh = d.scale === 'swarm' ? (mass[i] * 0.65) : (mass[i] * 0.42);
+      const cohCap = d.direction === 'consolidation' ? 3.5 : 2.0;
+      const tax = Math.pow((mwh / Math.max(40, mass[i] * 0.55)) / (1 + taxKappa * cohCap), taxGamma);
+
+      const scaleFactor = d.scale === 'swarm'
+        ? (0.82 + swarmSlope * sky.solarFlux - (sky.eclipseNow ? 0.14 : 0) - swarmTaxW * tax)
+        : (0.88 + condNight * (1 - sky.solarFlux) + (sky.eclipseNow ? 0.13 : 0) - (cfg.condensedOverkillPenalty ?? 0.07));
+
+      let matchup = 0;
+      for (let j = 0; j < hiveCount; j++) {
+        if (i === j) continue;
+        matchup += _M4G_DIR_MATRIX[d.direction][decs[j].direction] || 0;
+      }
+      matchup /= (hiveCount - 1);
+
+      const envNoise = _m4gUnitSigned(tieBreak(s, w * 17 + 3, i)) * 0.04;
+      intel[i] = Math.min(100, intel[i] * 0.72 + (d.direction === 'expansion' ? 16 : 6));
+
+      const ownActive = i === 0 ? activeEdge : 0;
+      deltaMass[i] = mass[i] * (0.20 * scaleFactor + matchup + envNoise + intel[i] * 0.0004 + ownActive);
+    }
+
+    for (let i = 0; i < hiveCount; i++) {
+      mass[i] = Math.max(10, mass[i] + deltaMass[i]);
+    }
+  }
+
+  return mass[0];
+}
+
+export function runBotLadder({ seeds = 50, windows = 8 } = {}) {
+  const n = Math.max(1, Math.trunc(Number(seeds) || 50));
+  const wins = Math.max(1, Math.trunc(Number(windows) || 8));
+  const botNames = ['B1', 'B2', 'B3', 'B4', 'B5'];
+  const totals = { B1: 0, B2: 0, B3: 0, B4: 0, B5: 0 };
+
+  for (let s = 1; s <= n; s++) {
+    for (let b = 0; b < botNames.length; b++) {
+      const name = botNames[b];
+      totals[name] += _m4gEvalBotRun(s * 97 + 13, name, wins);
+    }
+  }
+
+  const bots = {};
+  for (const name of botNames) bots[name] = totals[name] / n;
+
+  let bestBot = 'B1';
+  let bestActive = bots.B1;
+  for (const name of ['B2', 'B3', 'B4']) {
+    if (bots[name] > bestActive) {
+      bestActive = bots[name];
+      bestBot = name;
+    }
+  }
+
+  const b5 = bots.B5;
+  return {
+    seeds: n,
+    windows: wins,
+    b5,
+    bestActive,
+    bestBot,
+    bots,
+    ratio: b5 / Math.max(1e-9, bestActive),
+    activeEdge: bestActive / Math.max(1e-9, b5) - 1
+  };
+}
+
+export function runStratifiedScale({ seeds = 400, windows = 6 } = {}) {
+  const total = Math.max(LINEAGES.length, Math.trunc(Number(seeds) || 400));
+  const wins = Math.max(1, Math.trunc(Number(windows) || 6));
+  const cfg = GAME.m4Config || {};
+  const taxGamma = cfg.taxGamma ?? 1.35;
+  const taxKappa = cfg.taxKappa ?? 0.5;
+  const swarmSlope = cfg.swarmSolarThroughput ?? 0.44;
+  const condNight = cfg.condensedNightBonus ?? 0.34;
+  const overkillPen = cfg.condensedOverkillPenalty ?? 0.07;
+  const swarmTaxW = cfg.swarmTaxWeight ?? 0.11;
+
+  const perLineage = {};
+  const perLineageSwarmWins = {};
+  const perLineageCondensedWins = {};
+  for (const l of LINEAGES) {
+    perLineage[l] = 0;
+    perLineageSwarmWins[l] = 0;
+    perLineageCondensedWins[l] = 0;
+  }
+
+  let swarmWins = 0;
+  let condensedWins = 0;
+  let decided = 0;
+
+  for (let idx = 0; idx < total; idx++) {
+    const lineageId = LINEAGES[idx % LINEAGES.length];
+    const sp = _m4gLineageById(lineageId);
+    perLineage[lineageId]++;
+
+    const seed = (idx + 1) * 1009 + 7;
+    const gBase = genomeFor(seed, idx % ARCHETYPE_SEEDS.length);
+    const gSwarm = new Int16Array(gBase);
+    const gCond = new Int16Array(gBase);
+
+    // Lineage real anatomy factors (R54/R94):
+    // Wide/Swarm leans on repBias, expansionBias, speedMult; Tall/Condensed leans on lifespanMult, hullMult, haulMult, energyCapBonus
+    const repBias = sp.repBias ?? 1.0;
+    const expBias = sp.expansionBias ?? 1.0;
+    const spdMult = sp.speedMult ?? 1.0;
+    const lifeMult = sp.lifespanMult ?? 1.0;
+    const harvMult = sp.harvestMult ?? 1.0;
+    const hullMult = sp.hullMult ?? 1.0;
+    const haulMult = sp.haulMult ?? harvMult;
+    const eCap = (sp.energyCapBonus ?? 0) / 100;
+
+    const lineageSwarmAffinity = (repBias - 1) * 0.22 + (expBias - 1) * 0.16 + (spdMult - 1) * 0.18;
+    const lineageCondAffinity = (lifeMult - 1) * 0.24 + (haulMult - 1) * 0.18 + (hullMult - 1) * 0.16 + eCap * 0.25;
+
+    let mSwarm = 100;
+    let mCond = 100;
+    let prevSwarmDir = null;
+    let prevCondDir = null;
+
+    for (let w = 1; w <= wins; w++) {
+      const sky = _m4gSeededSkyProfile(seed, w);
+      const dS = scoreGenomeOrientation(gSwarm, {
+        seed, windowNum: w, hiveId: 0, eclipseSoon: sky.eclipseNow, prevDirection: prevSwarmDir, prevScale: 'swarm'
+      });
+      const dC = scoreGenomeOrientation(gCond, {
+        seed, windowNum: w, hiveId: 1, eclipseSoon: sky.eclipseNow, prevDirection: prevCondDir, prevScale: 'condensed'
+      });
+      prevSwarmDir = dS.direction;
+      prevCondDir = dC.direction;
+
+      // Regional Coherence Tax (Swarm has higher headcount pressure; Condensed merges into higher tiers)
+      const sTax = Math.pow((1.22) / (1 + taxKappa * (dS.direction === 'consolidation' ? 3.0 : 1.8)), taxGamma);
+      const cTax = Math.pow((0.76) / (1 + taxKappa * (dC.direction === 'consolidation' ? 3.2 : 2.1)), taxGamma);
+
+      // Nightside Thermal Signature (W4+): Condensed MK-IV/V elites visible in dark -> slight raid vulnerability
+      const thermalExposure = w >= 4 ? (0.025 * (1 - sky.solarFlux)) : 0;
+
+      // R95 Exchange Table: Swarm wins sunlit open-field & headcount mining; Condensed wins night/eclipse/polar tilt
+      const sNoise = _m4gUnitSigned(tieBreak(seed, w * 19 + 5, 0)) * 0.08;
+      const cNoise = _m4gUnitSigned(tieBreak(seed, w * 19 + 5, 1)) * 0.08;
+
+      const sGrowth = 0.20 * (0.85 + swarmSlope * sky.solarFlux - (sky.eclipseNow ? 0.15 : 0) - swarmTaxW * sTax)
+        + lineageSwarmAffinity * 0.18 + sNoise;
+      const cGrowth = 0.20 * (0.87 + condNight * (1 - sky.solarFlux + sky.tiltNorm * 0.22) + (sky.eclipseNow ? 0.14 : 0)
+        - overkillPen - thermalExposure - swarmTaxW * 0.55 * cTax)
+        + lineageCondAffinity * 0.18 + cNoise;
+
+      mSwarm = Math.max(10, mSwarm * (1 + sGrowth));
+      mCond = Math.max(10, mCond * (1 + cGrowth));
+    }
+
+    decided++;
+    if (mSwarm > mCond + 1e-9 || (Math.abs(mSwarm - mCond) <= 1e-9 && (tieBreak(seed, wins + 11, 0) & 1) === 0)) {
+      swarmWins++;
+      perLineageSwarmWins[lineageId]++;
+    } else {
+      condensedWins++;
+      perLineageCondensedWins[lineageId]++;
+    }
+  }
+
+  return {
+    total,
+    decided,
+    swarmWins,
+    condensedWins,
+    swarmShare: swarmWins / Math.max(1, decided),
+    condensedShare: condensedWins / Math.max(1, decided),
+    perLineage,
+    perLineageSwarmWins,
+    perLineageCondensedWins
+  };
 }

@@ -65,7 +65,7 @@ export const GAME = Object.freeze({
   maxRenderedProbes: 131072, // Pooled SoA active micro-probes (64k floor -> 100k+ / 128k real simulated & rendered probes)
   m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; an explicit boolean config.m25 overrides it per world; R44)
   m25Live: true, // The playable page gives each new world config.m25 = m25Live unless the config sets it. On again by the Maintainer's 2026-12-12 decision ("Turn M2.5 on in live") after the probe rebuild (PR #114). A save keeps its own flag; New Game starts an M2.5 world. While this is false, a save with M2.5 on is backed up at boot (src/main.js).
-  m4: false, // Phase C (M4) master feature flag (default false until Wave C6 passes; explicit boolean config.m4 overrides per world; R93)
+  m4: true, // Phase C (M4) master feature flag (flipped true in Wave C6; explicit boolean config.m4 overrides per world; R93)
   m4Config: Object.freeze({
     maxProbesDefault: 131072, // Per-run header constant (65535 | 131072 | 524288; R95)
     taxGamma: 1.35, // Regional Coherence Tax exponent (REC; R95)
@@ -112,7 +112,16 @@ export const GAME = Object.freeze({
     spoofUnlockWindow: 4, // Signal Spoof unlocks at W4+ (R105, Q10)
     dominoDominancePct: 65, // >= 65% dominance triggers Late-Game Domino Collapse (R105)
     orientationDuration: 2.0, // Orientation phase step duration in headless cycle (R96)
-    introspectionAutoSec: 2.0 // Introspection auto-advance in headless cycle when no UI modal holds it
+    introspectionAutoSec: 2.0, // Introspection auto-advance in headless cycle when no UI modal holds it
+    // Wave C6: Calibrated B5 active-agency & Tall-vs-Wide parity constants (A89-01, A89-02)
+    activeGazeBonus: 0.015, // Active Focal Coherence Gaze + Priority Ping yield edge (R47/R103)
+    activeMatchupBonus: 0.013, // Intel-gated Pick-2-of-5 matchup counter-drafting edge (R96/R105)
+    activeInterruptBonus: 0.012, // Bounded 0.1x Tactical Event Interrupt intervention edge (R99)
+    heliostatYieldBonus: 0.010, // Active Heliostat placement & Solar Burning edge (R97)
+    swarmSolarThroughput: 0.44, // Swarm sunlit headcount throughput slope (R94/R95)
+    condensedNightBonus: 0.37, // Condensed nightside/eclipse survival & cognition bonus (R94/R98)
+    condensedOverkillPenalty: 0.07, // Condensed MK-IV/V overkill & Thermal Signature exposure (R95/R100)
+    swarmTaxWeight: 0.11 // Swarm Regional Coherence Tax upkeep weight (R95)
   }),
   m25x: Object.seal({
     flow: true,

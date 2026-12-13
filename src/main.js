@@ -3,7 +3,7 @@ import { TOKENS, VOICE } from './tokens.js';
 import { GAME } from './catalog.js';
 import {
   NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed,
-  classifyGazePing, orientationBrief, matchupTagFor, cardCountersFor,
+  classifyGazePing, orientationBrief, commitOrientation, matchupTagFor, cardCountersFor,
   newIntelMatrix, killScouts, intelState, overlayLine, InterruptBus
 } from './sim.js';
 import { NMBRenderer } from './renderer.js';
@@ -184,7 +184,9 @@ export function bootNMB() {
 
   // Safe load or new world (E6 / E18: archive v1 saves to .v1-backup-<ts> and corrupt payloads to .corrupt-<ts>)
   const urlParams = (typeof window !== 'undefined' && window.location) ? new URLSearchParams(window.location.search) : null;
-  const urlM4 = urlParams ? (urlParams.get('m4') === '1' || urlParams.get('m4') === 'true') : false;
+  const urlM4Param = urlParams ? urlParams.get('m4') : null;
+  const urlM4 = urlM4Param === '1' || urlM4Param === 'true';
+  const urlM4Off = urlM4Param === '0' || urlM4Param === 'false';
   const urlSeedRaw = urlParams ? Number(urlParams.get('seed')) : NaN;
   const urlSeed = (Number.isFinite(urlSeedRaw) && urlSeedRaw > 0) ? (urlSeedRaw >>> 0) : null;
   const dynSeed = urlSeed ?? ((Math.floor(Math.random() * 900000000) + 100000000) >>> 0);
@@ -198,9 +200,10 @@ export function bootNMB() {
       reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     });
     if (urlM4) cfg.m4 = true;
+    else if (urlM4Off) cfg.m4 = false;
     return cfg;
   };
-  const loadRes = urlM4
+  const loadRes = (urlM4 || urlM4Off)
     ? { engine: new NMBEngine(dynSeed, bootCfg()), status: 'fresh_m4', backupKey: null, raw: null }
     : NMBEngine.loadFromStorage(bootStorage, {
       saveKey: GAME.saveKey,
@@ -2841,6 +2844,8 @@ export function bootNMB() {
   function openDirectiveModal() {
     closeRadial();
     closeAudioPopover();
+    const orientWrap = document.getElementById('m4OrientWrap');
+    if (orientWrap) orientWrap.hidden = true;
     elDirHeading.textContent = `Awakening Directive — Window ${toRoman(engine.windowNum)}`;
     elDirGrid.innerHTML = '';
     for (const d of GAME.directives) {
@@ -2864,6 +2869,105 @@ export function bootNMB() {
           closeDialog(modalDirective);
           updateTutorial(true);
         }
+      });
+      elDirGrid.appendChild(b);
+    }
+    openDialog(modalDirective);
+    renderTutorialCard();
+  }
+
+  // Phase C (R96 / R105): Orientation Phase Modal (Orientation Intel Brief + Binary Scale + 4 Concrete Directions)
+  function openOrientationModal() {
+    closeRadial();
+    closeAudioPopover();
+    elDirHeading.textContent = `Orientation — Window ${toRoman(engine.windowNum)}`;
+    elDirGrid.innerHTML = '';
+
+    // Mount Orientation Intel Brief + Scale toggle as a sibling before elDirGrid so #directiveGrid > * stays strictly Direction buttons
+    let orientWrap = document.getElementById('m4OrientWrap');
+    if (!orientWrap && elDirGrid && elDirGrid.parentNode) {
+      orientWrap = document.createElement('div');
+      orientWrap.id = 'm4OrientWrap';
+      elDirGrid.parentNode.insertBefore(orientWrap, elDirGrid);
+    }
+    if (orientWrap) {
+      orientWrap.hidden = false;
+      orientWrap.innerHTML = '';
+    }
+
+    // Orientation Intel Brief header (E105: W1 shows no rival intel; W2+ shows scouted rivals + top-2 tells)
+    const brief = orientationBrief(engine);
+    const briefBox = document.createElement('div');
+    briefBox.className = 'm4-orient-brief';
+    const rivalLines = brief.rivals.length === 0
+      ? `<div class="m4-think-line tier-STALE">${engine.windowNum <= 1 ? 'W1 — NO RIVAL INTEL (E105) · COMMIT ORIENTATION FROM SEEDED SKY' : 'NO CONTACTED RIVALS · DEPLOY EXPLORERS FOR INTEL'}</div>`
+      : brief.rivals.slice(0, 2).map((rv) => {
+          const tellsTxt = rv.tells && rv.tells.length > 0
+            ? ` · TELLS: ${rv.tells.map((x) => x.label).join(', ')}`
+            : ' · TELLS: INTEL INSUFFICIENT (<50%)';
+          return `<div class="m4-think-line tier-${UI_escapeHtml(rv.state)}">${UI_escapeHtml(rv.name)} [INTEL ${rv.intelPct}% · ${UI_escapeHtml(rv.state)}] · ${UI_escapeHtml(String(rv.direction).toUpperCase())} / ${UI_escapeHtml(String(rv.scale).toUpperCase())}${UI_escapeHtml(tellsTxt)}</div>`;
+        }).join('');
+    briefBox.innerHTML = `<div class="m4-orient-brief-head">ORIENTATION INTEL BRIEF · WINDOW ${toRoman(engine.windowNum)}</div>${rivalLines}`;
+    if (orientWrap) orientWrap.appendChild(briefBox);
+
+    // Binary Tall-vs-Wide Scale toggle (Swarm vs Condensed, R94/R95)
+    let selectedScale = (engine.m4 && engine.m4.swarmScale === 'condensed') ? 'condensed' : 'swarm';
+    const scaleRow = document.createElement('div');
+    scaleRow.className = 'm4-scale-toggle';
+    scaleRow.style.cssText = 'display:flex;gap:8px;margin:6px 0 8px;';
+    const scaleBtns = {};
+    const updateScaleBtns = () => {
+      for (const sKey of ['swarm', 'condensed']) {
+        const sb = scaleBtns[sKey];
+        const active = selectedScale === sKey;
+        sb.setAttribute('aria-pressed', String(active));
+        sb.style.opacity = active ? '1' : '0.6';
+        sb.style.borderColor = active ? 'var(--accent, #58b8a8)' : '';
+      }
+    };
+    for (const [sKey, sLabel, sDesc] of [
+      ['swarm', 'SWARM (Wide)', 'Max headcount, fast vein stripping & scouting'],
+      ['condensed', 'CONDENSED (Tall)', 'MK-II..V elites, -35% night solar, -40% Drift']
+    ]) {
+      const sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'choice-row';
+      sb.style.cssText = 'flex:1;padding:8px 10px;';
+      sb.innerHTML = `<div><span class="choice-title">${sLabel}</span><span class="choice-desc">${sDesc}</span></div>`;
+      sb.addEventListener('click', () => {
+        selectedScale = sKey;
+        audio.playUiClick?.();
+        updateScaleBtns();
+      });
+      scaleBtns[sKey] = sb;
+      scaleRow.appendChild(sb);
+    }
+    updateScaleBtns();
+    if (orientWrap) orientWrap.appendChild(scaleRow);
+
+    // 4 Concrete Map Directions (R94: retired improvisation excluded)
+    const dirs = GAME.directives.filter((d) => d.id !== 'improvisation');
+    for (const d of dirs) {
+      const rank = engine.getDirectiveRank(d.id);
+      const scalePct = Math.round((1 + (rank - 1) * 0.35) * 100);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice-row';
+      b.innerHTML = `
+        <div>
+          <span class="choice-title">${d.name} <span style="color:var(--mist);font-weight:400;">· ${d.tag}</span></span>
+          <span class="choice-desc">${d.summary}</span>
+        </div>
+        <span class="choice-yield num" style="color:${d.color};">Rank ${toRoman(rank)} · ${scalePct}%</span>
+      `;
+      b.addEventListener('click', () => {
+        unlockAudio();
+        m25Hud?.recordInput('directive', d.id);
+        commitOrientation(engine, 0, { direction: d.id, scale: selectedScale });
+        audio.playDirectiveLock?.();
+        closeDialog(modalDirective);
+        engine._enterIntrospection();
+        updateTutorial(true);
       });
       elDirGrid.appendChild(b);
     }
@@ -3470,7 +3574,7 @@ export function bootNMB() {
     }
     prevInDecision = inDecision;
 
-    engine._uiModalOpen = !modalIntro.hidden;
+    engine._uiModalOpen = !modalIntro.hidden || !modalDirective.hidden;
     if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden) && (!modalMenu || modalMenu.hidden)) {
       // R27: fixed 0.1 s (10 Hz) sim steps at every speed, max 4 per rendered frame (src/live_loop.js)
       const simT0 = performance.now();
@@ -3490,6 +3594,16 @@ export function bootNMB() {
     if (!engine.collapsePrompt && !modalCollapse.hidden) {
       closeDialog(modalCollapse);
       renderTutorialCard();
+    }
+
+    // Phase C (R96): Trigger Orientation modal at start of Orientation phase (auto-commit if autoCycle is active)
+    if (engine.m4 && engine.m4.enabled && engine.phase === 'orientation' && modalDirective.hidden && modalIntro.hidden && modalWorld.hidden) {
+      if (engine.autoCycle) {
+        commitOrientation(engine, 0, { direction: engine.windowDirective || 'collection', scale: engine.m4.swarmScale || 'swarm' });
+        engine._enterIntrospection();
+      } else {
+        openOrientationModal();
+      }
     }
 
     // Trigger Awakening Directive at start of Contemplation (C2: auto-pick when autoCycle is active!)
