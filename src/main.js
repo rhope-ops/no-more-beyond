@@ -3066,10 +3066,14 @@ export function bootNMB() {
         openIntrospectionModal();
       } else {
         closeDialog(modalIntro);
+        engine._uiModalOpen = false;
       }
       applyDisclosure();
       updateTutorial(true);
       saveNow();
+    } else if (engine.phase !== 'introspection') {
+      closeDialog(modalIntro);
+      engine._uiModalOpen = false;
     }
   });
 
@@ -3146,6 +3150,7 @@ export function bootNMB() {
     elIntroTele.textContent = `Window ${toRoman(engine.windowNum)} dormant · ${Math.round(t.harvested || 0).toLocaleString()} harvested · ${t.replications || 0} replicated`;
     renderIntroObsBreakdown(t);
     renderIntroPools();
+    engine._uiModalOpen = true;
     openDialog(modalIntro);
     renderTutorialCard();
   }
@@ -3368,6 +3373,7 @@ export function bootNMB() {
     }
     prevInDecision = inDecision;
 
+    engine._uiModalOpen = !modalIntro.hidden;
     if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden) && (!modalMenu || modalMenu.hidden)) {
       // R27: fixed 0.1 s (10 Hz) sim steps at every speed, max 4 per rendered frame (src/live_loop.js)
       const simT0 = performance.now();

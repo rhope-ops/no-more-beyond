@@ -97,4 +97,42 @@ test('A95-02', 'R105 Progressive Disclosure Ladder (W1-W4+) & R96 card rewrite p
   assert.equal(audit.fillerCount, 0, `0 bare +X% filler cards (offenders: ${JSON.stringify(audit.offenders)})`);
 });
 
+test('A93-08', 'M4 introspection confirm persists string rarity labels (non-numeric) into appliedCards and m2.passiveSchemas', 'C4', ['buildDraftPool'], () => {
+  const eng = new NMBEngine(99, { m4: true });
+  eng._enterIntrospection();
+  assert.equal(eng.phase, 'introspection', 'entered M4 introspection');
+  for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+    const list = eng.introspectionPools[poolName] || [];
+    assert.equal(list.length, 5, `${poolName} pool offers 5 cards`);
+    // Ensure at least one schema card in blueprint pool is picked if offered
+    const schemaIdx = poolName === 'blueprint' ? list.findIndex((c) => c.bpKind === 'schema') : -1;
+    if (schemaIdx >= 0) {
+      eng.pickPoolCard(poolName, schemaIdx);
+      const secondIdx = schemaIdx === 0 ? 1 : 0;
+      eng.pickPoolCard(poolName, secondIdx);
+    } else {
+      eng.pickPoolCard(poolName, 0);
+      eng.pickPoolCard(poolName, 1);
+    }
+  }
+  assert.equal(eng.confirmIntrospectionPools(), true, 'confirmIntrospectionPools succeeds');
+  assert.ok(eng.appliedCards.length > 0, 'appliedCards populated');
+  for (const c of eng.appliedCards) {
+    assert.equal(typeof c.rarity, 'string', `appliedCard ${c.id} rarity must be string`);
+    assert.ok(!/^\d+$/.test(c.rarity), `appliedCard ${c.id} rarity "${c.rarity}" must not be numeric`);
+  }
+  // Explicitly verify passiveSchemas too (force a schema card if random draft had none)
+  if (eng.m2.passiveSchemas.length === 0) {
+    const schemaCard = eng.introspectionPools.blueprint.find((c) => c.bpKind === 'schema') || {
+      id: 'bp_test_schema', pool: 'blueprint', bpKind: 'schema', title: 'Test Schema', era: 'early', rarity: 2, rarityLabel: 'Specialized', tag: 'Schema'
+    };
+    eng._applyCard(schemaCard);
+  }
+  assert.ok(eng.m2.passiveSchemas.length > 0, 'passiveSchemas populated');
+  for (const s of eng.m2.passiveSchemas) {
+    assert.equal(typeof s.rarity, 'string', `passiveSchema ${s.id} rarity must be string`);
+    assert.ok(!/^\d+$/.test(s.rarity), `passiveSchema ${s.id} rarity "${s.rarity}" must not be numeric`);
+  }
+});
+
 run();

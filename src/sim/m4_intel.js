@@ -183,28 +183,12 @@ export function newIntelMatrix(eng) {
   };
 }
 
-export function stepIntel(matrix, observer, target, {
-  explorersWatching = 0,
-  sectorDensity = 0.5,
-  dt = 0.1,
-  direction = null,
-  ionBlocked = false
-} = {}) {
-  if (!matrix) return 0;
-  const o = Math.trunc(Number(observer) || 0);
-  const t = Math.trunc(Number(target) || 0);
-  if (o < 0 || o >= matrix.size || t < 0 || t >= matrix.size) return 0;
+function _stepIntelFast(matrix, o, t, scouts, dens, stepDt, isExpansion, ionBlocked) {
   const idx = o * matrix.size + t;
   const cur = matrix.data[idx];
-  const stepDt = Math.max(0, Number(dt) || 0);
-  const scouts = Math.max(0, Number(explorersWatching) || 0);
-
   let next = cur;
   if (scouts > 0 && !ionBlocked) {
-    const dens = Math.max(0, Math.min(1, Number(sectorDensity) || 0));
-    const expMult = String(direction || '').toLowerCase() === 'expansion'
-      ? (GAME.m4Config?.expansionIntelMult ?? 1.35)
-      : 1.0;
+    const expMult = isExpansion ? (GAME.m4Config?.expansionIntelMult ?? 1.35) : 1.0;
     const gain = scouts * (0.4 + 0.6 * dens) * 2.5 * expMult * stepDt;
     next = Math.min(100, cur + gain);
     matrix.contacted[idx] = 1;
@@ -217,6 +201,24 @@ export function stepIntel(matrix, observer, target, {
   }
   matrix.data[idx] = next;
   return next;
+}
+
+export function stepIntel(matrix, observer, target, {
+  explorersWatching = 0,
+  sectorDensity = 0.5,
+  dt = 0.1,
+  direction = null,
+  ionBlocked = false
+} = {}) {
+  if (!matrix) return 0;
+  const o = Math.trunc(Number(observer) || 0);
+  const t = Math.trunc(Number(target) || 0);
+  if (o < 0 || o >= matrix.size || t < 0 || t >= matrix.size) return 0;
+  const stepDt = Math.max(0, Number(dt) || 0);
+  const scouts = Math.max(0, Number(explorersWatching) || 0);
+  const dens = Math.max(0, Math.min(1, Number(sectorDensity) || 0));
+  const isExpansion = String(direction || '').toLowerCase() === 'expansion';
+  return _stepIntelFast(matrix, o, t, scouts, dens, stepDt, isExpansion, Boolean(ionBlocked));
 }
 
 export function killScouts(matrix, observer, target, { clusters = 1 } = {}) {
@@ -494,7 +496,20 @@ export function buildDraftPool(eng, poolName = 'accumulation', { direction, scal
   const source = Array.isArray(GAME[catalogKey]) ? GAME[catalogKey] : GAME.accumulationPool;
   const rngFn = typeof eng?.rng?.draft === 'function' ? eng.rng.draft : Math.random;
 
-  const remaining = source.slice();
+  const ownedUnique = eng?.ownedUniqueIds;
+  const cardRanks = eng?.m2?.cardRanks;
+  const eligible = (ownedUnique || cardRanks)
+    ? source.filter((c) => {
+        if (!c) return false;
+        if (c.unique && ownedUnique && ownedUnique.has(c.id)) return false;
+        if (cardRanks) {
+          const maxRank = c.maxRank || (c.unique ? 1 : 3);
+          if ((cardRanks[c.id] || 0) >= maxRank) return false;
+        }
+        return true;
+      })
+    : source;
+  const remaining = (eligible.length >= 5 ? eligible : source).slice();
   const offered = [];
 
   // Top scouted rival for live matchup tags
@@ -502,12 +517,15 @@ export function buildDraftPool(eng, poolName = 'accumulation', { direction, scal
   const topRival = brief.rivals[0] || null;
 
   // 1. 4 weighted slots modestly favoring (Direction, Scale)
+  const dirOnlyWeight = 1.0 + (orientationWeight - 1.0) * 0.75;
+  const scaleOnlyWeight = 1.0 + (orientationWeight - 1.0) * 0.35;
   for (let slot = 0; slot < 4 && remaining.length > 0; slot++) {
     const weights = remaining.map((c) => {
       const dirMatch = _m4iCardMatchesDirection(c, dir);
       const scaleMatch = _m4iCardMatchesScale(c, scl);
       if (dirMatch && scaleMatch) return orientationWeight;
-      if (dirMatch) return orientationWeight;
+      if (dirMatch) return dirOnlyWeight;
+      if (scaleMatch) return scaleOnlyWeight;
       return 1.0;
     });
     const pickIdx = _m4iWeightedPickOne(remaining, weights, rngFn);
@@ -674,29 +692,36 @@ export function stepM4Scouting(eng, dt) {
   const watch = m._scoutWatchCounts;
   const prev = m._prevScoutWatchCounts;
   if (!watch || !prev) return;
+  const expCounts = m._scoutExplorerCounts;
+  const prevExpCounts = m._prevScoutExplorerCounts;
+  const tracker = m.intelTracker;
+  const stepDt = Math.max(0, Number(dt) || 0);
 
   const hiveCount = Math.min(_M4I_MAX_FACTIONS, 1 + rivals.length);
   for (let obs = 0; obs < hiveCount; obs++) {
     const obsDir = obs === 0 ? (eng.windowDirective || 'collection') : (rivals[obs - 1]?.directive || 'collection');
+    const isExpansion = obsDir === 'expansion' || obsDir === 'EXPANSION';
+    const curExp = expCounts ? expCounts[obs] : 0;
+    const prevExp = prevExpCounts ? prevExpCounts[obs] : 0;
+    const hasExpTracking = Boolean(expCounts && prevExpCounts);
+    const expLost = (hasExpTracking && prevExp > 0 && curExp < prevExp) ? (prevExp - curExp) : 0;
+    const row = m.intelMatrix[obs];
     for (let tgt = 0; tgt < hiveCount; tgt++) {
       if (obs === tgt) continue;
       const key = obs * _M4I_MAX_FACTIONS + tgt;
       const curWatch = watch[key];
       const prevWatch = prev[key];
-      if (prevWatch > 0 && curWatch < prevWatch) {
-        const lostClusters = Math.max(1, Math.floor((prevWatch - curWatch + 1) / 2));
-        killScouts(m.intelTracker, obs, tgt, { clusters: lostClusters });
+      if (prevWatch > 0 && curWatch < prevWatch && (!hasExpTracking || expLost > 0)) {
+        const rawDrop = Math.max(1, Math.floor((prevWatch - curWatch + 1) / 2));
+        const lostClusters = hasExpTracking ? Math.min(expLost, rawDrop) : rawDrop;
+        killScouts(tracker, obs, tgt, { clusters: lostClusters });
       }
-      const nextVal = stepIntel(m.intelTracker, obs, tgt, {
-        explorersWatching: curWatch,
-        sectorDensity: curWatch > 0 ? 0.5 : 0,
-        dt,
-        direction: obsDir
-      });
-      if (m.intelMatrix[obs] && tgt < m.intelMatrix[obs].length) {
-        m.intelMatrix[obs][tgt] = nextVal;
+      const nextVal = _stepIntelFast(tracker, obs, tgt, curWatch, curWatch > 0 ? 0.5 : 0, stepDt, isExpansion, false);
+      if (row && tgt < row.length) {
+        row[tgt] = nextVal;
       }
       prev[key] = curWatch;
     }
+    if (prevExpCounts) prevExpCounts[obs] = curExp;
   }
 }

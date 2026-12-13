@@ -638,26 +638,29 @@ export const economyMethods = {
       blueprint: []
     };
     // R28: If eligible < 6, disable reroll (-1); else guarantee 1 reroll slot per pool
-    const bpVolatileCount = bpOffers.filter(c => c.kind === 'blueprint_gamble').length;
-    const bpRerollIdx = (availBp.length + bpVolatileCount < 6 || bpOffers.length === 0)
+    const activeAcc = this.introspectionPools.accumulation;
+    const activeHiv = this.introspectionPools.hivemind;
+    const activeBp = this.introspectionPools.blueprint;
+    const bpVolatileCount = activeBp.filter(c => c.kind === 'blueprint_gamble').length;
+    const bpRerollIdx = (availBp.length + bpVolatileCount < 6 || activeBp.length === 0)
       ? -1
-      : (bpOffers.length > bpVolatileCount
-        ? bpVolatileCount + Math.floor(this.rng.draft() * (bpOffers.length - bpVolatileCount))
-        : Math.floor(this.rng.draft() * bpOffers.length));
+      : (activeBp.length > bpVolatileCount
+        ? bpVolatileCount + Math.floor(this.rng.draft() * (activeBp.length - bpVolatileCount))
+        : Math.floor(this.rng.draft() * activeBp.length));
     this.introspectionRerolls = {
-      accumulation: (availAcc.length >= 6 && accOffers.length > 0) ? Math.floor(this.rng.draft() * accOffers.length) : -1,
-      hivemind: (availHiv.length >= 6 && hivOffers.length > 0) ? Math.floor(this.rng.draft() * hivOffers.length) : -1,
+      accumulation: (availAcc.length >= 6 && activeAcc.length > 0) ? Math.floor(this.rng.draft() * activeAcc.length) : -1,
+      hivemind: (availHiv.length >= 6 && activeHiv.length > 0) ? Math.floor(this.rng.draft() * activeHiv.length) : -1,
       blueprint: bpRerollIdx
     };
 
     // Compatibility alias for existing single-pick headless tests
-    this.introspectionOffers = [bpOffers[0], hivOffers[0], accOffers[0]];
+    this.introspectionOffers = [activeBp[0], activeHiv[0], activeAcc[0]];
 
     if (this.autoCycle) {
       this.introspectionPicks = {
-        accumulation: accOffers.length >= 2 ? [0, 1] : (accOffers.length === 1 ? [0] : []),
-        hivemind: hivOffers.length >= 2 ? [0, 1] : (hivOffers.length === 1 ? [0] : []),
-        blueprint: bpOffers.length >= 2 ? [0, 1] : (bpOffers.length === 1 ? [0] : [])
+        accumulation: activeAcc.length >= 2 ? [0, 1] : (activeAcc.length === 1 ? [0] : []),
+        hivemind: activeHiv.length >= 2 ? [0, 1] : (activeHiv.length === 1 ? [0] : []),
+        blueprint: activeBp.length >= 2 ? [0, 1] : (activeBp.length === 1 ? [0] : [])
       };
       this.confirmIntrospectionPools();
     }
@@ -955,7 +958,7 @@ export const economyMethods = {
           id: card.id,
           title: card.title,
           era: card.era || 'early',
-          rarity: card.rarity || 'Core',
+          rarity: card.rarityLabel || (typeof card.rarity === 'string' ? card.rarity : 'Core'),
           tag: card.tag || 'Schema',
           rank: nextRank
         });
@@ -1024,7 +1027,7 @@ export const economyMethods = {
       title: card.title,
       pool: card.pool || 'core',
       tag: card.bpType || card.tag || 'Core',
-      rarity: card.rarity || 'Core',
+      rarity: card.rarityLabel || (typeof card.rarity === 'string' ? card.rarity : 'Core'),
       rank: nextRank
     });
 

@@ -349,6 +349,8 @@ export function initM4State(seed = 20261209, config = {}) {
     rivalCollapseWindows: new Int32Array(_M4_MAX_FACTIONS),
     _scoutWatchCounts: new Int32Array(_M4_MAX_FACTIONS * _M4_MAX_FACTIONS),
     _prevScoutWatchCounts: new Int32Array(_M4_MAX_FACTIONS * _M4_MAX_FACTIONS),
+    _scoutExplorerCounts: new Int32Array(_M4_MAX_FACTIONS),
+    _prevScoutExplorerCounts: new Int32Array(_M4_MAX_FACTIONS),
     lastWindowFrostLosses: 0,
     lastGazePing: { action: null, elapsedMs: 0, x: 0, y: 0 },
     hudDriftSources: [],
@@ -492,6 +494,8 @@ export function syncM4AfterReset(eng, { preserveGenomes = false } = {}) {
   m.rivalCollapseWindows.fill(0);
   m._scoutWatchCounts.fill(0);
   m._prevScoutWatchCounts.fill(0);
+  if (m._scoutExplorerCounts) m._scoutExplorerCounts.fill(0);
+  if (m._prevScoutExplorerCounts) m._prevScoutExplorerCounts.fill(0);
   // Attach browser probe for A87-02 (overridden with full UI dispatch hook in src/main.js)
   m.gazePingProbe = () => ({
     tap: classifyGazePing(80, GAME.m4Config?.gazeHoldMs ?? 350),
@@ -582,6 +586,7 @@ export function stepM4Tick(eng, _dt) {
   for (let f = 0; f < _M4_MAX_FACTIONS; f++) m.tierHistograms[f].fill(0);
   m.regionDirectors.fill(0);
   if (m._scoutWatchCounts) m._scoutWatchCounts.fill(0);
+  if (m._scoutExplorerCounts) m._scoutExplorerCounts.fill(0);
   const slotA = m._mergeSlotA;
   const slotB = m._mergeSlotB;
   slotA.fill(-1);
@@ -614,6 +619,7 @@ export function stepM4Tick(eng, _dt) {
         else if (slotB[key] < 0) slotB[key] = i;
       }
       if (cat[i] === 1 && m._scoutWatchCounts) { // CAT_EXPLORER active scouting (R105)
+        if (m._scoutExplorerCounts) m._scoutExplorerCounts[fac]++;
         const ex = px[i], ey = py[i];
         if (fac > 0 && core0) {
           const dx = ex - core0.x, dy = ey - core0.y;
