@@ -1,17 +1,20 @@
 # Rule conflict check: item 2a (plugin skills), 2026-12-14
 
-Procedure: `.claude/skills/rule-change/SKILL.md` "Conflict check". Reviewer: fresh `reviewer` subagent, model tier opus, given only the changed lines, AGENTS.md, docs/DECISIONS.md and the standard brief.
+Procedure: `.claude/skills/rule-change/SKILL.md` "Conflict check". Reviewer: fresh `nmb-reviewer` subagent, model tier opus, given only the changed lines, AGENTS.md, docs/DECISIONS.md and the standard brief.
 
-## Changed lines
+## Changed lines (option A: audit stays local)
 
-AGENTS.md "Handoff", "Caps and audit" and "Agents": the audit, delegate and handoff skills come from the plugin (`anthropic-skills:*`), with the repo PROJECT.md files. Exact texts approved by the Maintainer on 2026-12-14.
+AGENTS.md "Handoff" and "Agents": the handoff and delegate skills come from the plugin (`anthropic-skills:handoff`, `:delegate`), with the repo PROJECT.md files. Exact texts approved by the Maintainer on 2026-12-14. "Caps and audit" is as on main: the first round of this PR found that the plugin audit skill lacks about 40 NMB lines, and the Maintainer chose option A (keep audit local) through the coordinator.
 
-## Findings: 0 MAJOR, 3 MINOR
+## Findings: 0 MAJOR, 4 MINOR
 
 | # | Finding | Result |
 |---|---|---|
-| 1 | Output and comments point to the deleted `.claude/skills/audit/SKILL.md`; the plugin may lack "The archive step". | Fixed in tracked files (check.sh, session_checkin.sh, pre-push, deliver SKILL.md, code-standard.md). A compare showed the plugin lacks the archive step and some delegate and handoff steps: moved word for word into the PROJECT.md files. Left: `scripts/bloat_check.py` and `scripts/bloat_check_timing.py` messages still name the old path; they are written by the kit package (untracked), so they cannot change here. |
-| 2 | "Skills" already says PROJECT.md wins; the three lines repeat "with PROJECT.md". | Not changed: the Maintainer approved the exact texts. |
-| 3 | No order for a host without the plugin (for example a claude.ai chat): no repo file is left to read. | Open: report to the Maintainer. |
+| 1 | Archive: handoff/PROJECT.md says "never archive a session yourself"; the plugin delegate skill lets a coordinator archive a predecessor or child, and delegate/PROJECT.md says nothing. | Open: one line in delegate/PROJECT.md needs the Maintainer. `.claude/skills/deliver/SKILL.md` now points to handoff/PROJECT.md for step 6. |
+| 2 | The plugin routing table allows a haiku reviewer for a small change; AGENTS.md "Fresh review", delegate/PROJECT.md and D3 (2026-11-19) say opus. | Settled by the order of authority (PROJECT.md wins); no change. |
+| 3 | Plugin "start every worker at the same time" and plugin handoff step 5 differ from PROJECT.md ("one at a time", "handoff alone is lane A"). | Settled: PROJECT.md wins. |
+| 4 | A host with no plugin (a claude.ai chat) has no file for "Handoff" and "Agents". | Open: report to the Maintainer. |
 
-rule-conflict-check: d3b5ad4461d2
+Review MINOR (not rule conflicts): rule tests 19 and 29 do not check that the agent reads PROJECT.md; some old text ("RESUMED line", the tier table "Hooks" column) is in neither file, and AGENTS.md "Start of session" covers the check-in.
+
+rule-conflict-check: 49534e3ccb2c
