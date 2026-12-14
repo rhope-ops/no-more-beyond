@@ -13,7 +13,9 @@ import argparse
 import functools
 import http.server
 import re
+import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
 
@@ -60,8 +62,27 @@ def run_live(args: argparse.Namespace) -> int:
     from browser import launch  # tools/browser.py: flags keep canvas on the software GPU
     from playwright.sync_api import sync_playwright
 
-    srv, port = serve()
+    srv = None
+    tmp_dir = None
+    if args.target == "bundle":
+        tmp_dir = tempfile.TemporaryDirectory(prefix="m4_bundle_")
+        bundle_path = Path(tmp_dir.name) / "nmb_m4_bundle.html"
+        subprocess.run(
+            [sys.executable, str(ROOT / "tools/build_v2_bundle.py"), "--out", str(bundle_path)],
+            cwd=str(ROOT),
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        target_url = f"{bundle_path.as_uri()}?m4=1&seed={args.seed}"
+    else:
+        srv, port = serve()
+        target_url = f"http://127.0.0.1:{port}/v2.html?m4=1&seed={args.seed}"
+
+    passes = 0
+    skips = 0
     fails = 0
+    console_errors: list[str] = []
+    page_errors: list[str] = []
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -113,23 +134,35 @@ def run_live(args: argparse.Namespace) -> int:
         with sync_playwright() as pw:
             browser = launch(pw.chromium)
             page = browser.new_page(viewport={"width": 1280, "height": 720})
-            page.goto(f"http://127.0.0.1:{port}/v2.html?m4=1&seed={args.seed}", wait_until="domcontentloaded", timeout=45000)
+            page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda err: page_errors.append(str(err)))
+            page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
             page.wait_for_function("() => window.__nmb && window.__nmb.getEngine && window.__nmb.getEngine()", timeout=30000)
             for cid, name, wave in CHECKS:
                 probe = PROBES[cid]
                 if not js(page, "(n) => { const m = window.__nmb.getEngine().m4; return !!m && n in m; }", probe):
                     print(f"[SKIP] {cid} {name} (pending: {wave}; no m4.{probe})")
+                    skips += 1
                     continue
                 try:
                     bodies[cid](page)
                     print(f"[PASS] {cid} {name}")
+                    passes += 1
                 except Exception as exc:  # report every check, then fail once
                     print(f"[FAIL] {cid} {name}: {exc}")
                     page.screenshot(path=str(out / f"{cid}.png"))
                     fails += 1
             browser.close()
     finally:
-        srv.shutdown()
+        if srv is not None:
+            srv.shutdown()
+        if tmp_dir is not None:
+            tmp_dir.cleanup()
+
+    if console_errors or page_errors:
+        print(f"[FAIL] console/page errors: console={console_errors} page={page_errors}")
+        fails += 1
+    print(f"tests/m4_visual_e2e.py ({args.target}): {passes} PASS, {skips} SKIP, {fails} FAIL")
     return 1 if fails else 0
 
 
@@ -143,10 +176,6 @@ def main() -> int:
         for cid, name, wave in CHECKS:
             print(f"[SKIP] {cid} {name} (pending: {wave})")
         print(f"tests/m4_visual_e2e.py: 0 PASS, {len(CHECKS)} SKIP, 0 FAIL")
-        return 0
-    if args.target == "bundle":
-        # TODO(open question Q13): no M4 bundle path is defined; only the server target is checked.
-        print("[SKIP] bundle target is not defined for M4 (pending: C6)")
         return 0
     return run_live(args)
 

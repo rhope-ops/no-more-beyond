@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict';
 import { NMBEngine } from '../src/sim.js';
 import { GAME } from '../src/catalog.js';
-import { liveWorldConfig, nextWorldConfig, createSimClock, planSimSteps, stepLiveEngine } from '../src/live_loop.js';
+import { liveWorldConfig, nextWorldConfig, archiveM25SaveIfDisabled, createSimClock, planSimSteps, stepLiveEngine } from '../src/live_loop.js';
 import { HW_TIERS } from '../src/hw_probe.js';
 import { renderStartScale, readScaleOverride, adaptRenderScaleState } from '../src/ux/render_scale.js';
 
@@ -202,9 +202,9 @@ function interpRun(scale, frames) {
   return { eligible, moved, subTickGrew, stepFrames };
 }
 
-for (const scale of [1, 0.1]) {
+for (const scale of [1, 0.1, 4]) {
   test(`render interpolation at ${scale}x: the drawn probe moves on frames between sim steps`, () => {
-    const r = interpRun(scale, scale === 1 ? 60 : 240);
+    const r = interpRun(scale, scale === 0.1 ? 240 : 60);
     console.log(`  ${scale}x: stepFrames=${r.stepFrames} eligible=${r.eligible} moved=${r.moved} subTickGrew=${r.subTickGrew}`);
     assert.ok(r.stepFrames > 0, 'some frames step');
     assert.ok(r.eligible > 50, `eligible=${r.eligible}`);
@@ -269,6 +269,54 @@ test('lag fix: render scale starts at the 1920x1080 pixel budget and adapts in s
   assert.equal(readScaleOverride(store('1')), 1);
   assert.equal(readScaleOverride(store('0.1')), null);
   assert.equal(readScaleOverride(store(null)), null);
+});
+
+test('M1 boot backup: archives M2.5 save when m25Live=false, keeps original on write failure, leaves untouched when m25Live=true', () => {
+  const m25Eng = new NMBEngine(20261216, { ...GAME.presets.standard, m25: true });
+  const rawM25 = m25Eng.serialize();
+  const loadRes = { engine: m25Eng, status: 'loaded', raw: rawM25, backupKey: null };
+
+  // (a) m25Live=false + M2.5 save -> backs up to <saveKey>.m25-backup-<ts> and starts fresh M2.5-off world
+  const st1 = memStorage({ [GAME.saveKey]: rawM25 });
+  const r1 = archiveM25SaveIfDisabled(loadRes, st1, {
+    saveKey: GAME.saveKey,
+    createFresh: () => new NMBEngine(20261217, { ...GAME.presets.standard, m25: false }),
+    m25Live: false,
+    now: () => 1700000000000
+  });
+  assert.equal(r1.archived, true);
+  assert.equal(r1.backupKey, `${GAME.saveKey}.m25-backup-1700000000000`);
+  assert.equal(st1.getItem(r1.backupKey), rawM25, 'backup key holds exact original raw M2.5 save');
+  assert.equal(r1.engine.m25.enabled, false, 'fresh world starts with M2.5 off');
+  assert.ok(st1.getItem(GAME.saveKey) !== rawM25, 'main save key replaced with fresh M2.5-off save');
+
+  // (b) storage.setItem throws -> keeps original engine with zero data loss
+  const throwStorage = {
+    getItem: () => rawM25,
+    setItem: () => { throw new Error('QuotaExceededError'); }
+  };
+  const r2 = archiveM25SaveIfDisabled(loadRes, throwStorage, {
+    saveKey: GAME.saveKey,
+    createFresh: () => new NMBEngine(20261217, { ...GAME.presets.standard, m25: false }),
+    m25Live: false,
+    now: () => 1700000000001
+  });
+  assert.equal(r2.archived, false);
+  assert.equal(r2.backupKey, null);
+  assert.equal(r2.engine, m25Eng, 'original M2.5 engine preserved when backup write throws');
+
+  // (c) m25Live=true -> loads M2.5 save untouched
+  const st3 = memStorage({ [GAME.saveKey]: rawM25 });
+  const r3 = archiveM25SaveIfDisabled(loadRes, st3, {
+    saveKey: GAME.saveKey,
+    createFresh: () => new NMBEngine(20261217, { ...GAME.presets.standard, m25: false }),
+    m25Live: true,
+    now: () => 1700000000002
+  });
+  assert.equal(r3.archived, false);
+  assert.equal(r3.backupKey, null);
+  assert.equal(r3.engine, m25Eng);
+  assert.equal(st3.getItem(GAME.saveKey), rawM25);
 });
 
 console.log(`\n${passed} passed`);

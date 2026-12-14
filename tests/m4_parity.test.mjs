@@ -47,6 +47,36 @@ test('A88-03', 'Plasmid copies 1 weighted genome row; Schism child inherits a mu
   assert.notEqual(sc.genome[3], g0[3]);
 });
 
+test('A88-03-rollover', '1-window targeted Phage scramble applied in Window 1 stays active during Window 2 rollover/commitAllHives and clears on Window 3 rollover', 'C5', ['applyPhageScrambleToEngine', 'commitAllHives', 'scoreGenomeOrientation'], (M4) => {
+  const eng = new NMBEngine(95, { m4: true });
+  eng.skipIntro();
+  assert.equal(eng.windowNum, 1, 'starts in Window 1');
+
+  // Give rival 1 a strongly aggressive base genome so inverting axis 0 flips its committed direction
+  eng.m4.policyGenomes[1] = Int16Array.from([850, 0, 0, 0, 0, 0, 0, 0]);
+  const sc = M4.applyPhageScrambleToEngine(eng, 1, 0, 1);
+  assert.ok(sc, 'scramble applied');
+  assert.equal(sc.untilWindow, 2, '1-window scramble targets Window 2');
+  assert.ok(sc.genome[0] < 0, 'axis 0 inverted into negative territory');
+
+  // Rollover W1 -> W2: scramble must remain active and be used by commitAllHives(eng)
+  eng._advanceNextWindow();
+  assert.equal(eng.windowNum, 2, 'advanced to Window 2');
+  assert.ok(eng.m4.activePhageScrambles[1] !== null, 'scramble stays active during Window 2');
+  assert.equal(eng.m4.activePhageScrambles[1].untilWindow, 2);
+  assert.notEqual(eng.m4.factionDirections[1], 'aggression', 'Window 2 commitAllHives used scrambled genome');
+
+  // Verify direct commitAllHives in Window 2 matches scrambled genome decision
+  const decW2 = M4.commitAllHives(eng)[1];
+  assert.notEqual(decW2.direction, 'aggression', 'commitAllHives at Window 2 honors active scramble');
+
+  // Rollover W2 -> W3: scramble expires and rival reverts to base aggressive genome
+  eng._advanceNextWindow();
+  assert.equal(eng.windowNum, 3, 'advanced to Window 3');
+  assert.equal(eng.m4.activePhageScrambles[1], null, 'scramble clears on Window 3 rollover');
+  assert.equal(eng.m4.factionDirections[1], 'aggression', 'Window 3 commitAllHives reverts to base genome');
+});
+
 test('A88-04', '50-seed bit-identical hash with 0 cheats (two runs per seed)', 'C5', ['runBotMatch'], (M4) => {
   for (let seed = 1; seed <= 50; seed++) {
     const a = M4.runBotMatch({ seed, windows: 3 }), b = M4.runBotMatch({ seed, windows: 3 });
@@ -61,6 +91,44 @@ test('A88-05', 'mirrored genomes win within 50 +- 7%', 'C5', ['runMirrorMatch'],
   const share = wins / n;
   assert.ok(Math.abs(share - 0.5) <= 0.07, `mirror win share ${share}`);
   // TODO(open question Q6): mirror match count is not in the spec; 200 is a placeholder (A89 uses 400 seeds).
+});
+
+test('A95-03', 'R95/R96/R100/R103/R105 full A95: Thermal Signature (MK-IV/MK-V Condensed nightside, 0 extra draws), HUD <=3 cap, W1-W4+ ladder, 0 filler cards', 'C5', ['hasNightsideThermalSignature', 'capAttributionSources', 'progressiveDisclosureStage', 'auditCardCatalogForFiller', 'applyPhageScrambleToEngine'], (M4) => {
+  // Nightside Thermal Signature: MK-IV/MK-V Condensed elites glow through fog on nightside at W4+
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 4, scale: 'condensed', sunDot: -0.2, windowNum: 4, m4Enabled: true }), true);
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'condensed', sunDot: -0.5, windowNum: 6, m4Enabled: true }), true);
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 3, scale: 'condensed', sunDot: -0.2, windowNum: 4, m4Enabled: true }), false, 'MK-III does not emit thermal signature');
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'swarm', sunDot: -0.2, windowNum: 4, m4Enabled: true }), false, 'Swarm stays diffuse and cool');
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'condensed', sunDot: 0.4, windowNum: 4, m4Enabled: true }), false, 'Dayside does not trigger nightside thermal signature');
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'condensed', sunDot: -0.2, windowNum: 3, m4Enabled: true }), false, 'Locked before W4+ progressive disclosure');
+  assert.equal(M4.hasNightsideThermalSignature({ tier: 5, scale: 'condensed', sunDot: -0.2, windowNum: 4, m4Enabled: false }), false, 'Gated on m4Enabled');
+
+  // HUD <= 3 attribution cap (R103)
+  const capped = M4.capAttributionSources([
+    { name: 'Exhaustion', value: 0.2 },
+    { name: 'Solar Storm', value: 0.3 },
+    { name: 'Regional Tax', value: 0.5 },
+    { name: 'Condensed Scale', value: -0.4 },
+    { name: 'Drift Cut', value: -0.1 }
+  ]);
+  assert.equal(capped.length, 3, 'HUD attribution caps at <= 3 named sources');
+
+  // W1-W4+ progressive disclosure ladder (R105)
+  assert.equal(M4.progressiveDisclosureStage(1).thinkingOverlay, false);
+  assert.equal(M4.progressiveDisclosureStage(2).thinkingOverlay, true);
+  assert.equal(M4.progressiveDisclosureStage(3).modularRelays, true);
+  assert.equal(M4.progressiveDisclosureStage(4).thermalSignatures, true);
+
+  // Card catalog audit: 0 bare +X% filler cards (R96)
+  const audit = M4.auditCardCatalogForFiller();
+  assert.equal(audit.fillerCount, 0, '0 bare +X% filler cards');
+
+  // Live engine Phage scramble expires after 1 window
+  const eng = new NMBEngine(95, { m4: true });
+  const origAxis2 = eng.m4.policyGenomes[1][2];
+  const sc = M4.applyPhageScrambleToEngine(eng, 1, 2, 1);
+  assert.ok(sc && sc.genome[2] !== origAxis2, 'Phage scrambles targeted rival axis');
+  assert.equal(sc.untilWindow, (eng.windowNum || 1) + 1, 'Phage scramble lasts 1 window');
 });
 
 // ---- A89: stratified 5-bot parity, B5, Tall-vs-Wide (R94, R99, R100) -> wave C6

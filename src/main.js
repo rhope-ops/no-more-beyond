@@ -1,12 +1,23 @@
 // Monolith (C) zero-chrome gameplay controller for No More Beyond (Milestone 1).
 import { TOKENS, VOICE } from './tokens.js';
 import { GAME } from './catalog.js';
-import { NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS } from './sim.js';
+import {
+  NMBEngine, CAT_DIRECTOR, isOverrideAllowedM25, AVATAR_ASPECTS, parseMutatorSeed,
+  classifyGazePing, orientationBrief, commitOrientation, matchupTagFor, cardCountersFor,
+  newIntelMatrix, killScouts, intelState, overlayLine, InterruptBus,
+  placeHeliostat, worldToFluxSector, getFluxAtWorld, progressiveDisclosureStage,
+  isSignalSpoofUnlocked, spoofUsesLeft, activateSignalSpoof
+} from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 import { createM25Hud } from './m25_hud.js';
+import {
+  RI, createReplayCapture, captureInput, exportReplayJson,
+  importReplay, createReplayPlayer, stepReplayOnce, replayStateHash
+} from './ux/replay.js';
 import { createDebugReadout } from './ux/debug_readout.js';
-import { liveWorldConfig, nextWorldConfig, createSimClock, stepLiveEngine } from './live_loop.js';
+import { liveWorldConfig, nextWorldConfig, archiveM25SaveIfDisabled, createSimClock, stepLiveEngine } from './live_loop.js';
+import { createSpaceHud } from './space_hud.js';
 
 const RES_SVGS = {
   common: '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" stroke="#9aa4b2" stroke-width="1.2"/></svg>',
@@ -174,33 +185,39 @@ export function bootNMB() {
   const debugReadout = createDebugReadout({ renderer, getEngine: () => engine, version: GAME.version });
 
   // Safe load or new world (E6 / E18: archive v1 saves to .v1-backup-<ts> and corrupt payloads to .corrupt-<ts>)
-  const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
+  const urlParams = (typeof window !== 'undefined' && window.location) ? new URLSearchParams(window.location.search) : null;
+  const urlM4Param = urlParams ? urlParams.get('m4') : null;
+  const urlM4 = urlM4Param === '1' || urlM4Param === 'true';
+  const urlM4Off = urlM4Param === '0' || urlM4Param === 'false';
+  const urlSeedRaw = urlParams ? Number(urlParams.get('seed')) : NaN;
+  const urlSeed = (Number.isFinite(urlSeedRaw) && urlSeedRaw > 0) ? (urlSeedRaw >>> 0) : null;
+  const dynSeed = urlSeed ?? ((Math.floor(Math.random() * 900000000) + 100000000) >>> 0);
   let bootPendingIntro = false;
   let bootPendingTerminal = false;
   const bootStorage = typeof localStorage !== 'undefined' ? localStorage : null;
-  const bootCfg = () => liveWorldConfig(GAME.presets.standard, {
-    hwProfile: renderer.hwProfile,
-    storage: bootStorage,
-    reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  });
-  const loadRes = NMBEngine.loadFromStorage(bootStorage, {
+  const bootCfg = () => {
+    const cfg = liveWorldConfig(GAME.presets.standard, {
+      hwProfile: renderer.hwProfile,
+      storage: bootStorage,
+      reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    });
+    if (urlM4) cfg.m4 = true;
+    else if (urlM4Off) cfg.m4 = false;
+    return cfg;
+  };
+  const loadRes = (urlM4 || urlM4Off)
+    ? { engine: new NMBEngine(dynSeed, bootCfg()), status: 'fresh_m4', backupKey: null, raw: null }
+    : NMBEngine.loadFromStorage(bootStorage, {
+      saveKey: GAME.saveKey,
+      createFresh: () => new NMBEngine(dynSeed, bootCfg())
+    });
+  const archiveRes = archiveM25SaveIfDisabled(loadRes, bootStorage, {
     saveKey: GAME.saveKey,
-    createFresh: () => new NMBEngine(dynSeed, bootCfg())
+    createFresh: () => new NMBEngine(dynSeed, bootCfg()),
+    m25Live: Boolean(GAME.m25Live)
   });
-  let engine = loadRes.engine || new NMBEngine(dynSeed, bootCfg());
-  // While GAME.m25Live is false, a save with M2.5 on is copied to a backup key
-  // and a new M2.5-off world starts. If the copy fails, the save loads unchanged (no data loss).
-  let m25Archived = false;
-  if (loadRes.status === 'loaded' && loadRes.raw && !GAME.m25Live && engine.m25 && engine.m25.enabled) {
-    try {
-      bootStorage.setItem(`${GAME.saveKey}.m25-backup-${Date.now()}`, loadRes.raw);
-      engine = new NMBEngine(dynSeed, bootCfg());
-      bootStorage.setItem(GAME.saveKey, engine.serialize());
-      m25Archived = true;
-    } catch (_) {
-      engine = loadRes.engine;
-    }
-  }
+  let engine = archiveRes.engine || new NMBEngine(dynSeed, bootCfg());
+  const m25Archived = archiveRes.archived;
   if (m25Archived) {
     engine.logEvent('M2.5 swarm world archived; new world started');
   } else if (loadRes.status === 'v1_backed_up') {
@@ -260,6 +277,7 @@ export function bootNMB() {
   // M2.5 M4 (A5.3d): UX layer (glass HUD, theaterMode, threatTicker, chaseCam, timeLapse, codex, missionChronicle,
   // pipCanvas mini-globe + equatorialRail, replay). Built in src/m25_hud.js; inert unless GAME.m25x.ux && engine.m25.enabled.
   let m25Hud = null;
+  let spaceHud = null;
   const replayActive = () => Boolean(m25Hud && m25Hud.replayActive());
 
   function saveNow() {
@@ -296,6 +314,7 @@ export function bootNMB() {
   const elChronSub = document.getElementById('chronSub');
   const elChronLog = document.getElementById('chronLog');
   const elMemStats = document.getElementById('memoryStats');
+  const elM4AttrStats = document.getElementById('m4AttributionStats');
   const elBpList = document.getElementById('blueprintList');
   const railDocSec = document.getElementById('railDoctrineSec');
   const railMemSec = document.getElementById('railMemorySec');
@@ -338,6 +357,7 @@ export function bootNMB() {
   const elIntroStageHint = document.getElementById('introStageHint');
   const elIntroCardDeck = document.getElementById('introCardDeck');
   const elIntroTele = document.getElementById('introTelemetry');
+  const elIntroObsBreakdown = document.getElementById('introObsBreakdown');
   const elIntroSummary = document.getElementById('introSummary');
   const elIntroStatus = document.getElementById('introPoolStatus');
   const btnPrevIntro = document.getElementById('btnPrevIntro');
@@ -1086,11 +1106,14 @@ export function bootNMB() {
       pick: () => { m25Hud?.recordInput('manifestAvatar', radialWorld.x, radialWorld.y); return engine.manifestAvatar(radialWorld.x, radialWorld.y) >= 0; } },
     { id: 'm25:reabsorb', name: 'Reabsorb Avatar', meta: 'Avatar returns to the hivemind and frees its Memory',
       pick: () => { m25Hud?.recordInput('reabsorbAvatar'); return Boolean(engine.reabsorbPlayerAvatar()); } },
+    { id: 'm25:avstance', name: 'Avatar Stance', meta: 'Cycle Avatar stance: Anchor, Patrol, or Follow',
+      pick: () => { return engine.cyclePlayerAvatarStance() >= 0; } },
     { id: 'm25:chain', name: 'Living Chain', meta: 'Probes climb from the nearest bivouac toward orbit',
       pick: () => { m25Hud?.recordInput('livingChain', radialWorld.x, radialWorld.y); return engine.growLivingChain(radialWorld.x, radialWorld.y) >= 0; } },
     { id: 'm25:sling', name: 'Whip-Sling', meta: 'The longest chain flings its top links into orbit',
       pick: () => { m25Hud?.recordInput('whipSling'); return engine.triggerPlayerWhipSling(); } }
   ];
+  const AV_STANCE_NAMES = ['Anchor', 'Patrol', 'Follow'];
   // R49 hover-ring preview: recomputed when the menu point moves or once per second of sim ticks
   let avPreview = null;
   let avPreviewX = NaN;
@@ -1149,6 +1172,12 @@ export function bootNMB() {
         status = st.avAlive ? AVATAR_ASPECTS[st.avAspect].name : 'none';
         cost = st.avAlive ? `Frees ${st.avLock} Memory` : 'No Avatar';
         disabled = !st.avAlive;
+      } else if (it.id === 'm25:avstance') {
+        const stName = AV_STANCE_NAMES[st.avStance | 0] || 'Anchor';
+        on = st.avAlive === 1 && (st.avStance | 0) > 0;
+        status = st.avAlive ? stName : 'none';
+        cost = st.avAlive ? 'Select to cycle Anchor / Patrol / Follow' : 'No Avatar';
+        disabled = !inAcc || !st.avAlive;
       } else if (it.id === 'm25:chain') {
         on = st.chains > 0;
         status = `${st.chainLinks} links`;
@@ -1188,7 +1217,139 @@ export function bootNMB() {
       rec.statusEl.textContent = status;
       rec.statusEl.style.color = active > 0 ? 'var(--solar)' : (canAfford ? 'var(--mist-quiet)' : 'var(--rose)');
     }
+    // R23: Active Vortex Lure radial action when unlocked
+    const lureUnlocked = Boolean(engine.mods && engine.mods.vortexLure);
+    const lureRec = overrideBtnMap.get('r23:vortex_lure') || (lureUnlocked ? makeOverrideRow(
+      'r23:vortex_lure', 'Vortex Lure', 'Pull nearby rival probes into a 12 s spiral', '30 s cooldown',
+      () => engine.castVortexLure(radialWorld.x, radialWorld.y, 0) >= 0
+    ) : null);
+    if (lureRec) {
+      lureRec.btn.hidden = !lureUnlocked;
+      if (lureUnlocked) {
+        const lureCd = engine.m2?.swarm?.lureCooldown || 0;
+        lureRec.btn.disabled = engine.phase !== 'accumulation' || lureCd > 0.01;
+        lureRec.btn.setAttribute('aria-pressed', 'false');
+        lureRec.statusEl.textContent = lureCd > 0.01 ? `${Math.ceil(lureCd)}s cd` : 'Ready (12s)';
+        lureRec.statusEl.style.color = lureCd > 0.01 ? 'var(--mist-quiet)' : 'var(--solar)';
+      }
+    }
+    // R26: Manual Quarantine Smelter upgrade when clicking near an un-upgraded player Field Cache
+    let nearCacheIdx = -1;
+    let nearCacheD2 = 0.0144; // 0.12 world units
+    if (engine.caches && engine.caches.length > 0) {
+      for (let c = 0; c < engine.caches.length; c++) {
+        const ca = engine.caches[c];
+        if (!ca || ca.isQuarantine) continue;
+        let dx = ca.x - radialWorld.x;
+        if (dx > 1.0) dx -= 2.0;
+        else if (dx < -1.0) dx += 2.0;
+        const dy = ca.y - radialWorld.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < nearCacheD2) { nearCacheD2 = d2; nearCacheIdx = c; }
+      }
+    }
+    const qRec = overrideBtnMap.get('r26:quarantine') || (nearCacheIdx >= 0 ? makeOverrideRow(
+      'r26:quarantine', 'Quarantine Smelter', 'Upgrade this Field Cache for safe 0.5x salvage', '12 Common · 4 Uncommon',
+      () => {
+        let bestIdx = -1, bestD2 = 0.0144;
+        for (let c = 0; c < (engine.caches?.length || 0); c++) {
+          const ca = engine.caches[c];
+          if (!ca || ca.isQuarantine) continue;
+          let dx = ca.x - radialWorld.x;
+          if (dx > 1.0) dx -= 2.0;
+          else if (dx < -1.0) dx += 2.0;
+          const dy = ca.y - radialWorld.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) { bestD2 = d2; bestIdx = c; }
+        }
+        return bestIdx >= 0 && engine.upgradeCacheToQuarantine(bestIdx);
+      }
+    ) : null);
+    if (qRec) {
+      qRec.btn.hidden = nearCacheIdx < 0;
+      if (nearCacheIdx >= 0) {
+        const canQ = (engine.resources?.common || 0) >= 12 && (engine.resources?.uncommon || 0) >= 4;
+        qRec.btn.disabled = engine.phase !== 'accumulation' || !canQ;
+        qRec.btn.setAttribute('aria-pressed', 'false');
+        qRec.statusEl.textContent = canQ ? 'Upgrade' : '12C · 4U';
+        qRec.statusEl.style.color = canQ ? 'var(--solar)' : 'var(--rose)';
+      }
+    }
     if (m25Menu) renderM25RadialEntries();
+
+    // Phase C (R97 / R105): Modular Heliostat placement (W3+) & Signal Spoof (W4+) when M4 is enabled (progressive disclosure)
+    const m4On = Boolean(engine.m4 && engine.m4.enabled);
+    const helioUnlocked = m4On && Boolean(progressiveDisclosureStage(engine.windowNum || 1).modularRelays);
+    const helioRec = overrideBtnMap.get('m4:heliostat') || (helioUnlocked ? makeOverrideRow(
+      'm4:heliostat', 'Place Heliostat', 'Mirror sunlight from a sunlit site toward your Core', 'Sunlit site · relays solar beam to Core',
+      () => {
+        if (!engine.m4?.enabled || !progressiveDisclosureStage(engine.windowNum || 1).modularRelays) return false;
+        const flux = getFluxAtWorld(engine, radialWorld.x, radialWorld.y);
+        if (flux <= 0.05) return false;
+        const core = engine.bivouacs?.[0] || { x: radialWorld.x, y: radialWorld.y };
+        try {
+          placeHeliostat(engine, {
+            faction: 0,
+            sourceSunlit: true,
+            sector: worldToFluxSector(radialWorld.x, radialWorld.y),
+            targetSector: worldToFluxSector(core.x, core.y),
+            x: radialWorld.x,
+            y: radialWorld.y,
+            targetX: core.x,
+            targetY: core.y
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    ) : null);
+    if (helioRec) {
+      helioRec.btn.hidden = !helioUnlocked;
+      if (helioUnlocked) {
+        const relays = Array.isArray(engine.m4.modularRelays) ? engine.m4.modularRelays : [];
+        let activeHelios = 0;
+        for (let i = 0; i < relays.length; i++) {
+          const r = relays[i];
+          if (r && !r.destroyed && r.module === 'heliostat mirror' && r.faction === 0) activeHelios++;
+        }
+        const cap = GAME.m4Config?.maxHeliostatsPerFaction ?? 8;
+        const sunlit = getFluxAtWorld(engine, radialWorld.x, radialWorld.y) > 0.05;
+        helioRec.btn.disabled = engine.phase !== 'accumulation' || activeHelios >= cap || !sunlit;
+        helioRec.btn.setAttribute('aria-pressed', 'false');
+        helioRec.statusEl.textContent = sunlit ? `${activeHelios}/${cap}` : 'Nightside';
+        helioRec.statusEl.style.color = (activeHelios >= cap || !sunlit) ? 'var(--mist-quiet)' : 'var(--solar)';
+        helioRec.costEl.textContent = sunlit ? `Cap ${cap} · relays solar beam to Core` : 'Select a sunlit site';
+      }
+    }
+
+    const spoofUnlocked = m4On && isSignalSpoofUnlocked(engine);
+    const spoofRec = overrideBtnMap.get('m4:spoof') || (spoofUnlocked ? makeOverrideRow(
+      'm4:spoof', 'Signal Spoof', 'Broadcast a false Orientation and Scale to rival scouts', '1/window · masks Orientation & Scale',
+      () => {
+        if (!engine.m4?.enabled || !isSignalSpoofUnlocked(engine) || spoofUsesLeft(engine, 0) <= 0) return false;
+        const dirs = ['collection', 'expansion', 'aggression', 'consolidation'];
+        const curDir = engine.windowDirective || 'collection';
+        const idx = dirs.indexOf(curDir);
+        const shownDirection = dirs[(idx >= 0 ? idx + 1 : 0) % dirs.length];
+        const curScale = engine.m4.swarmScale || 'swarm';
+        const shownScale = curScale === 'swarm' ? 'condensed' : 'swarm';
+        const res = activateSignalSpoof(engine, 0, { shownDirection, shownScale });
+        return Boolean(res && res.ok);
+      }
+    ) : null);
+    if (spoofRec) {
+      spoofRec.btn.hidden = !spoofUnlocked;
+      if (spoofUnlocked) {
+        const usesLeft = spoofUsesLeft(engine, 0);
+        const activeSpoof = engine.m4.activeSpoofs?.[0] || null;
+        spoofRec.btn.disabled = engine.phase !== 'accumulation' || usesLeft <= 0;
+        spoofRec.btn.setAttribute('aria-pressed', String(Boolean(activeSpoof)));
+        spoofRec.statusEl.textContent = activeSpoof ? `Spoofing ${activeSpoof.shownDirection}` : `${usesLeft}/1 left`;
+        spoofRec.statusEl.style.color = activeSpoof ? 'var(--solar)' : (usesLeft <= 0 ? 'var(--mist-quiet)' : 'var(--solar)');
+        spoofRec.costEl.textContent = activeSpoof ? 'Pierced at 85% rival intel or contact' : '1/window · masks Orientation & Scale';
+      }
+    }
   }
 
   function openRadialAt(clientX, clientY) {
@@ -1339,6 +1500,19 @@ export function bootNMB() {
       const schemaCnt = engine.m2?.passiveSchemas ? engine.m2.passiveSchemas.length : 0;
       const schemaCap = engine.getSchemaCap ? engine.getSchemaCap() : (4 + (engine.hivemindLevel || 1));
       elMemStats.textContent = `Memory ${used} / ${cap}${frag > 0 ? ` (${frag} frag)` : ''} · Core ${coreCnt}/${maxCore} · Schemas ${schemaCnt}/${schemaCap} · L${engine.hivemindLevel}`;
+      if (elM4AttrStats) {
+        if (engine.m4?.enabled && m25Hud?.getM4Attribution) {
+          const attr = m25Hud.getM4Attribution(engine);
+          const fmtAttr = (arr) => arr.length
+            ? arr.map((s) => `${s.name} ${s.value >= 0 ? '+' : ''}${Math.round(s.value * 100)}%`).join(' · ')
+            : 'Baseline';
+          elM4AttrStats.textContent = `Drift: ${fmtAttr(attr.drift)} | Fidelity: ${fmtAttr(attr.fidelity)}`;
+          elM4AttrStats.hidden = false;
+        } else {
+          elM4AttrStats.textContent = '';
+          elM4AttrStats.hidden = true;
+        }
+      }
       const bpLines = [];
       for (const bp of engine.activeTrials) {
         const diagPct = Math.min(100, Math.max(0, Math.round((bp.diagProgress || 0) * 100)));
@@ -1637,9 +1811,53 @@ export function bootNMB() {
       audio.playUiClick?.();
     });
   });
+  const elDoctrineWaveStatus = document.getElementById('doctrineWaveStatus');
+  const btnRawCorruptOverride = document.getElementById('btnRawCorruptOverride');
+  const DOC_RISK_LABELS = ['Conservative', 'Measured', 'Bold'];
+  const DOC_PRIO_LABELS = ['Archive', 'Autonomy', 'Field'];
   function syncDoctrineUI() {
-    document.querySelectorAll('[data-risk]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-risk')) === engine.riskIdx)));
-    document.querySelectorAll('[data-prio]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-prio')) === engine.priorityIdx)));
+    const pr = engine.m25?.enabled ? engine.m25.presence : null;
+    const curTick = engine.m25 ? (engine.m25.tick | 0) : 0;
+    const pend = pr ? pr.docPending[0] : 255;
+    const pendRisk = pend < 9 ? Math.floor(pend / 3) : -1;
+    const pendPrio = pend < 9 ? (pend % 3) : -1;
+    document.querySelectorAll('[data-risk]').forEach(b => {
+      const v = Number(b.getAttribute('data-risk'));
+      b.setAttribute('aria-pressed', String(v === engine.riskIdx));
+      if (v === pendRisk) b.setAttribute('data-pending', 'true');
+      else b.removeAttribute('data-pending');
+    });
+    document.querySelectorAll('[data-prio]').forEach(b => {
+      const v = Number(b.getAttribute('data-prio'));
+      b.setAttribute('aria-pressed', String(v === engine.priorityIdx));
+      if (v === pendPrio) b.setAttribute('data-pending', 'true');
+      else b.removeAttribute('data-pending');
+    });
+    if (elDoctrineWaveStatus) {
+      const lockRem = pr && pr.docLockout[0] > curTick ? Math.ceil((pr.docLockout[0] - curTick) / 10) : 0;
+      if (lockRem > 0) {
+        const qTxt = pend < 9 ? ` · Queued: ${DOC_RISK_LABELS[pendRisk]} / ${DOC_PRIO_LABELS[pendPrio]}` : '';
+        elDoctrineWaveStatus.textContent = `Lockout: ${lockRem}s${qTxt}`;
+        elDoctrineWaveStatus.style.color = 'var(--solar)';
+      } else {
+        elDoctrineWaveStatus.textContent = 'Wave: Ready';
+        elDoctrineWaveStatus.style.color = 'var(--mist-quiet)';
+      }
+    }
+    if (btnRawCorruptOverride) {
+      const rawOn = Boolean(engine.m2?.swarm?.allowRawCorruptOverride);
+      btnRawCorruptOverride.setAttribute('aria-pressed', String(rawOn));
+      btnRawCorruptOverride.textContent = `Raw Corrupt Override: ${rawOn ? 'On' : 'Off'}`;
+    }
+  }
+  if (btnRawCorruptOverride) {
+    btnRawCorruptOverride.addEventListener('click', () => {
+      unlockAudio();
+      const next = !Boolean(engine.m2?.swarm?.allowRawCorruptOverride);
+      engine.setAllowRawCorruptOverride(next);
+      syncDoctrineUI();
+      audio.playUiClick?.();
+    });
   }
 
   // Astronomical Altitude Scale Bar & Unified Tilt Presets + Eased Home (m9, Polish #4)
@@ -1863,13 +2081,26 @@ export function bootNMB() {
         return;
       }
       clearStartWorldArm();
-      const rawSeed = Number(document.getElementById('cfgSeed').value);
-      startNewWorld((Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : (Date.now() >>> 0)) || 1);
+      const rawStr = String(document.getElementById('cfgSeed').value || '').trim();
+      let parsedSeed = 0;
+      let mutatorSeedStr = '';
+      if (/^nmb-/i.test(rawStr)) {
+        const parsed = parseMutatorSeed(rawStr);
+        parsedSeed = parsed.seed >>> 0;
+        if (parsed.valid) mutatorSeedStr = rawStr.toUpperCase();
+      } else {
+        const rawSeed = Number(rawStr);
+        parsedSeed = (Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : (Date.now() >>> 0)) || 1;
+      }
+      startNewWorld(parsedSeed, mutatorSeedStr);
       audio.playUiClick?.();
     });
   }
   // A new world from the World Parameters values. seed 0 = a new random seed (Esc menu "New Game").
-  function startNewWorld(seed) {
+  function startNewWorld(seed, mutatorSeed = '') {
+    const checkedMuts = Array.from(document.querySelectorAll('#modalWorld input[data-mutator]:checked'))
+      .map(cb => String(cb.getAttribute('data-mutator') || '').toUpperCase())
+      .filter(Boolean);
     const cfg = {
       worldSize: Number(document.getElementById('cfgSize').value),
       rivalAggression: Number(document.getElementById('cfgAggro').value),
@@ -1879,8 +2110,25 @@ export function bootNMB() {
       decayRate: Number(document.getElementById('cfgDecay').value),
       playerSpecies: document.getElementById('cfgSpecies').value || 'myrmidon'
     };
+    if (checkedMuts.length > 0) cfg.mutators = checkedMuts;
+    if (mutatorSeed) cfg.mutatorSeed = mutatorSeed;
     const liveCfg = liveWorldConfig(cfg);
     bindEngine(new NMBEngine(seed || (Date.now() >>> 0) || 1, m25Hud ? m25Hud.newWorldConfig(liveCfg) : liveCfg), { resetIntro: true });
+  }
+
+  // R85: Colorblind-safe shader palette selector persisted in localStorage
+  const UI_COLORBLIND_KEY = 'nmb-colorblind-mode-v1';
+  const elCfgColorblind = document.getElementById('cfgColorblind');
+  let savedCbMode = 'normal';
+  try { savedCbMode = localStorage.getItem(UI_COLORBLIND_KEY) || 'normal'; } catch {}
+  const appliedCbMode = renderer.setColorblindMode ? renderer.setColorblindMode(savedCbMode) : 'normal';
+  if (elCfgColorblind) {
+    elCfgColorblind.value = appliedCbMode;
+    elCfgColorblind.addEventListener('change', () => {
+      const m = renderer.setColorblindMode ? renderer.setColorblindMode(elCfgColorblind.value) : 'normal';
+      try { localStorage.setItem(UI_COLORBLIND_KEY, m); } catch {}
+      audio.playUiClick?.();
+    });
   }
 
   // Esc menu (the Maintainer, 2026-12-12): Resume, New Game, Settings, Field Manual. The sim pauses while it is open.
@@ -1901,6 +2149,7 @@ export function bootNMB() {
   function syncMenuSettings() {
     if (elMenuMusicVol && elCfgMusicVol) elMenuMusicVol.value = elCfgMusicVol.value;
     if (elMenuSfxVol && elCfgSfxVol) elMenuSfxVol.value = elCfgSfxVol.value;
+    if (elCfgColorblind && renderer.colorblindMode) elCfgColorblind.value = renderer.colorblindMode;
     const mv = document.getElementById('valMenuMusicVol');
     const sv = document.getElementById('valMenuSfxVol');
     if (mv && elMenuMusicVol) mv.textContent = `${elMenuMusicVol.value}%`;
@@ -2000,7 +2249,35 @@ export function bootNMB() {
     const elBonuses = document.getElementById('endRouteBonuses');
     const btnCont = document.getElementById('btnContinuePlanet');
     const btnEndLaunch = document.getElementById('btnEndLaunch');
-    if (mode === 'launched' && engine.spaceTransition) {
+    const btnEndNgPlus = document.getElementById('btnEndNgPlus');
+    if (btnEndNgPlus) btnEndNgPlus.hidden = true;
+    if (mode === 'seed_launch') {
+      const ds = engine.getDysonScoreSummary?.() || {
+        coverageDisplay: '—',
+        optimumDisplay: '—',
+        activeEfficiencyMult: 1,
+        seedLaunchReason: 'dyson_threshold'
+      };
+      const ledger = ds.ledger || engine.getMassLedgerSnapshot?.();
+      const routeSpec = GAME.convergence?.routeBonuses?.[engine.convergenceRoute || 'hegemony'];
+      elTitle.textContent = 'Interstellar Seed Launched';
+      elBody.textContent = `Your Dyson Coverage: ${ds.coverageDisplay} vs. Predetermined Optimum: ${ds.optimumDisplay} (Efficiency η ${(ds.activeEfficiencyMult || 1).toFixed(2)}× · Route: ${routeSpec?.label || 'Hegemony'}).`;
+      if (elBonuses) {
+        elBonuses.hidden = false;
+        const rows = [
+          `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">Dyson Efficiency Score</span><span class="num">${UI_escapeHtml(ds.coverageDisplay)} / OPT ${UI_escapeHtml(ds.optimumDisplay)}</span></div><span class="chron-reason">Unlock reason: ${UI_escapeHtml(String(ds.seedLaunchReason || 'dyson_threshold').toUpperCase())}</span></div>`
+        ];
+        if (ledger) {
+          rows.push(
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Finite Mass Ledger</span><span class="num">Budget ${Math.round(ledger.totalSystemMassBudget || 0).toLocaleString()}</span></div><span class="chron-reason">Dyson ${Math.round(ledger.dysonInvestedMass || 0).toLocaleString()} · Star-Lifted ${Math.round(ledger.starLiftedMass || 0).toLocaleString()} · War Burned ${Math.round(ledger.terrestrialWarBurnedMass || 0).toLocaleString()} · Kinetic Rod ${Math.round(ledger.kineticRodBurnedMass || 0).toLocaleString()} · Corsair Raided ${Math.round(ledger.corsairRaidedMass || 0).toLocaleString()} · Override Burned ${Math.round(ledger.overrideMassBurned || 0).toLocaleString()} · Remaining ${Math.round(ledger.remainingAccessibleMass || 0).toLocaleString()}</span></div>`
+          );
+        }
+        elBonuses.innerHTML = rows.join('');
+      }
+      if (btnCont) btnCont.hidden = false;
+      if (btnEndLaunch) btnEndLaunch.hidden = true;
+      if (btnEndNgPlus) btnEndNgPlus.hidden = false;
+    } else if (mode === 'launched' && engine.spaceTransition) {
       const st = engine.spaceTransition;
       elTitle.textContent = 'Launch committed';
       elBody.textContent = `Phase A orbital handoff recorded (${st.routeBonus?.label || 'Orbital Launch'}). Crust remaining: ${st.crustRemainingPct.toFixed(1)}%.`;
@@ -2071,6 +2348,26 @@ export function bootNMB() {
       audio.playVictoryFanfare?.();
     }
   });
+  document.getElementById('btnEndNgPlus')?.addEventListener('click', () => {
+    unlockAudio();
+    const relic = Array.isArray(engine.memory) && engine.memory.length > 0
+      ? { id: engine.memory[0].id || 'bp_0', name: String(engine.memory[0].name || 'ARCHIVED CORE SCHEMA').toUpperCase() }
+      : { id: 'archived_core_schema', name: 'ARCHIVED CORE SCHEMA' };
+    const res = engine.startNewGamePlus?.({
+      relicSchema: relic,
+      inheritedTraits: [
+        { id: 'solar_efficiency', value: 1.0, min: 0.25, max: 2.5 },
+        { id: 'swarm_metabolism', value: 1.0, min: 0.25, max: 2.5 }
+      ]
+    });
+    if (res && res.ok) {
+      saveNow();
+      closeDialog(modalEnd);
+      spaceHud?.selectBody(0);
+      spaceHud?.syncNow(true);
+      audio.playVictoryFanfare?.();
+    }
+  });
   document.getElementById('btnContinuePlanet')?.addEventListener('click', () => {
     unlockAudio();
     engine.continueOnPlanet?.();
@@ -2091,7 +2388,171 @@ export function bootNMB() {
   // Canvas interactions:
   // Left-drag pans 1:1 across the 3D globe; Right-drag rotates (360° yaw) and tilts (pitch) in 3D;
   // Click Core -> Chronicle, click probe -> follow; Press Q -> Priority Ping Radial (scroll LOW/MEDIUM/HIGH, click or Q to lock)
-  let dragging = false, dragMoved = false, downX = 0, downY = 0, downBtn = 0, lastX = 0, lastY = 0, dragOrbit = false;
+  let dragging = false, dragMoved = false, downX = 0, downY = 0, downBtn = 0, downTime = 0, lastX = 0, lastY = 0, dragOrbit = false;
+  function dispatchM4GazePing(wx, wy, elapsedMs) {
+    const holdMs = GAME.m4Config?.gazeHoldMs ?? 350;
+    const action = classifyGazePing(elapsedMs, holdMs);
+    if (action === 'gaze') {
+      m25Hud?.recordInput('focal', wx, wy);
+      engine.toggleFocalCoherence?.(wx, wy);
+    } else {
+      m25Hud?.recordInput('ping', wx, wy, dialedTier);
+      engine.placePriorityPing?.(wx, wy, dialedTier);
+    }
+    if (engine.m4) {
+      engine.m4.lastGazePing = { action, elapsedMs, x: wx, y: wy };
+    }
+    return action;
+  }
+  function attachM4Probes(eng) {
+    if (!eng || !eng.m4 || !eng.m4.enabled) return;
+    eng.m4.gazePingProbe = () => {
+      const c = eng.bivouacs?.[0] || { x: 0, y: 0 };
+      const tap = dispatchM4GazePing(c.x, c.y, 80);
+      const hold = dispatchM4GazePing(c.x, c.y, 600);
+      return { tap, hold };
+    };
+    eng.m4.overlayProbe = () => {
+      const tSec = performance.now() / 1000;
+      renderer.draw(eng, tSec);
+      const drawsBefore = renderer.lastDrawCalls || 0;
+      const lines = m25Hud ? m25Hud.renderM4ThinkingOverlay(eng) : 0;
+      renderer.draw(eng, tSec);
+      const drawsAfter = renderer.lastDrawCalls || 0;
+      const overlayEl = document.getElementById('m4ThinkingOverlay');
+      const domLines = overlayEl ? overlayEl.querySelectorAll('.m4-think-line').length : lines;
+      const wasTheater = document.body.classList.contains('theater-mode');
+      const openModals = BLOCKING_MODALS.filter((mEl) => !mEl.hidden);
+      for (const mEl of openModals) mEl.hidden = true;
+      m25Hud?.toggleTheater(true);
+      const hiddenInTheater = overlayEl ? (window.getComputedStyle(overlayEl).display === 'none') : true;
+      m25Hud?.toggleTheater(wasTheater);
+      for (const mEl of openModals) mEl.hidden = false;
+      return {
+        extraDraws: Math.max(0, drawsAfter - drawsBefore),
+        lines: domLines,
+        hiddenInTheater
+      };
+    };
+    eng.m4.matchupProbe = () => {
+      const sampleCards = (GAME.accumulationPool || []).slice(0, 5);
+      let tagsAt49 = 0;
+      let tagsAt50 = 0;
+      for (let i = 0; i < sampleCards.length; i++) {
+        const counters = cardCountersFor(sampleCards[i]);
+        const t49 = matchupTagFor({ intelPct: 49, scale: 'swarm', rival: 'ECITON-02', cardCounters: counters });
+        const t50 = matchupTagFor({ intelPct: 50, scale: 'swarm', rival: 'ECITON-02', cardCounters: counters });
+        if (t49.visible && t49.text !== 'INTEL INSUFFICIENT') tagsAt49++;
+        if (t50.visible && t50.text !== 'INTEL INSUFFICIENT') tagsAt50++;
+      }
+      const m = newIntelMatrix(eng);
+      m.set(0, 1, 80);
+      killScouts(m, 0, 1, { clusters: 4 });
+      const pctAfter = m.get(0, 1);
+      const stUncomp = intelState(pctAfter, { recentlyLostScouts: false });
+      const stComp = intelState(pctAfter, { recentlyLostScouts: true });
+      const lineAfter = overlayLine({ rival: 'ECITON-02', intelPct: pctAfter, contacted: true, recentlyLostScouts: false });
+      return {
+        tagsAt49,
+        tagsAt50,
+        overlayStaleAfterKill: stUncomp === 'STALE' && stComp === 'SPOOFED' && Boolean(lineAfter && lineAfter.includes('STALE'))
+      };
+    };
+    eng.m4.interruptProbe = () => {
+      const bus = new InterruptBus();
+      let fired = 0;
+      let minCooldownSteps = Infinity;
+      let prevStep = null;
+      let maxDilatedSteps = 0;
+      let curDilated = 0;
+      for (let step = 0; step < 5000; step++) {
+        if (step % 250 === 0) {
+          const ok = bus.offer({ scope: 'planet', priority: 1, eventId: step, coord: 0 }, step);
+          if (ok) {
+            if (prevStep !== null) minCooldownSteps = Math.min(minCooldownSteps, step - prevStep);
+            prevStep = step;
+            fired++;
+            curDilated = 0;
+          }
+        }
+        if (bus.simScale() < 1.0) {
+          curDilated += bus.tickDilation(1);
+          if (curDilated > maxDilatedSteps) maxDilatedSteps = curDilated;
+        }
+      }
+      return {
+        perWindowMax: fired,
+        minCooldownSteps: Number.isFinite(minCooldownSteps) ? minCooldownSteps : 250,
+        maxDilatedSteps
+      };
+    };
+    eng.m4.replayProbe = () => {
+      const seed = eng.seed >>> 0;
+      // 1. Scheduler-only 0.1x dilation produces 0 replay state hash drift (E107)
+      const plain = new NMBEngine(seed, { m4: true });
+      const dilated = new NMBEngine(seed, { m4: true });
+      plain.skipIntro();
+      dilated.skipIntro();
+      const cPlain = createSimClock();
+      const cDilated = createSimClock();
+      dilated.m4.interruptBus.offer({ scope: 'planet', priority: 1, eventId: 1, coord: 0 }, 0);
+      let sPlain = 0;
+      let sDilated = 0;
+      let guard = 0;
+      while (sPlain < 30 && guard++ < 500) sPlain += stepLiveEngine(plain, cPlain, 0.1, 1.0, 1.0, 0.1);
+      guard = 0;
+      while (sDilated < 30 && guard++ < 5000) sDilated += stepLiveEngine(dilated, cDilated, 0.1, 1.0, 1.0, 0.1);
+      const hashPlain = replayStateHash(plain);
+      const hashDilated = replayStateHash(dilated);
+
+      // 2. Recorded command replay is bit-identical with GAME.m4 = true (E107)
+      const live = new NMBEngine(seed, { m4: true });
+      const cap = createReplayCapture(live);
+      const dt = GAME.m25Ux.replay.fixedDt;
+      for (let t = 0; t < 40; t++) {
+        if (t === 0) {
+          captureInput(cap, live, RI.SKIP_INTRO, 0, 0);
+          live.skipIntro();
+        }
+        if (t === 10) {
+          captureInput(cap, live, RI.RISK, 2, 0);
+          live.setDoctrine(2, live.priorityIdx);
+        }
+        if (live.phase === 'introspection') {
+          for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+            const list = live.introspectionPools?.[poolName] || [];
+            const picks = live.introspectionPicks?.[poolName] || [];
+            const need = Math.min(2, list.length);
+            for (let s = 0; s < list.length && picks.length < need; s++) {
+              if (!picks.includes(s)) live.pickPoolCard(poolName, s);
+            }
+          }
+          captureInput(cap, live, RI.CONFIRM_POOLS, 0, 0);
+          live.confirmIntrospectionPools();
+        }
+        const spd = live.phase === 'accumulation' ? Math.max(1, live.speedMult || 1) : 1;
+        live.step(dt / spd, 0);
+      }
+      const liveHash = replayStateHash(live);
+      const imp = importReplay(exportReplayJson(cap));
+      let replayHash = -1;
+      if (imp.ok) {
+        const pl = createReplayPlayer(imp.data, (s, c) => new NMBEngine(s, c));
+        for (let t = 0; t < 40; t++) stepReplayOnce(pl);
+        replayHash = replayStateHash(pl.engine);
+      }
+      return { hashDilated, hashPlain, replayHash, liveHash };
+    };
+    eng.m4.interruptModalProbe = () => {
+      const bus = new InterruptBus();
+      const autoCycleFired = bus.offer({ scope: 'planet', priority: 1, eventId: 1, coord: 0 }, 100, { autoCycle: true });
+      bus.offer({ scope: 'planet', priority: 2, eventId: 2, coord: 0 }, 400, { modalOpen: true });
+      const modalFallback = bus.lastDisposition;
+      const reducedMotionCrossfadeMs = bus.focusTransitionMs(true);
+      return { autoCycleFired, modalFallback, reducedMotionCrossfadeMs };
+    };
+  }
+  attachM4Probes(engine);
   canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault();
   });
@@ -2114,6 +2575,7 @@ export function bootNMB() {
     downX = lastX = e.clientX;
     downY = lastY = e.clientY;
     downBtn = e.button;
+    downTime = performance.now();
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -2124,26 +2586,42 @@ export function bootNMB() {
     const sy = e.clientY - rect.top;
     renderer.hoverWorld = renderer.screenToWorld(sx, sy);
     if (!dragging && !radialOpen && elHoverTip) {
-      const limbHit = renderer.pickLimbPulseAt?.(sx, sy);
-      if (limbHit) {
-        renderer.hoveredProbeIdx = -1;
-        canvas.style.cursor = 'pointer';
-        elHoverTip.hidden = false;
-        elHoverTip.textContent = `${limbHit.label || 'Off-hemisphere alert'} · Click to spin globe`;
-        elHoverTip.style.borderColor = limbHit.color || '';
-        elHoverTip.style.left = `${Math.min(window.innerWidth - 320, Math.max(8, e.clientX))}px`;
-        elHoverTip.style.top = `${Math.max(48, e.clientY)}px`;
-      } else {
-        canvas.style.cursor = '';
-        elHoverTip.style.borderColor = '';
-        const label = renderer.pickEntityAt(sx, sy, engine);
-        if (label) {
+      if (spaceHud && spaceHud.isSpaceView()) {
+        const spTip = spaceHud.handleCanvasHover(sx, sy);
+        if (spTip) {
+          renderer.hoveredProbeIdx = -1;
+          canvas.style.cursor = spaceHud.state.placementMode ? 'crosshair' : 'pointer';
           elHoverTip.hidden = false;
-          elHoverTip.textContent = label;
+          elHoverTip.textContent = spTip;
+          elHoverTip.style.borderColor = '';
           elHoverTip.style.left = `${Math.min(window.innerWidth - 320, Math.max(8, e.clientX))}px`;
           elHoverTip.style.top = `${Math.max(48, e.clientY)}px`;
         } else {
+          canvas.style.cursor = spaceHud.state.placementMode ? 'crosshair' : '';
           elHoverTip.hidden = true;
+        }
+      } else {
+        const limbHit = renderer.pickLimbPulseAt?.(sx, sy);
+        if (limbHit) {
+          renderer.hoveredProbeIdx = -1;
+          canvas.style.cursor = 'pointer';
+          elHoverTip.hidden = false;
+          elHoverTip.textContent = `${limbHit.label || 'Off-hemisphere alert'} · Click to spin globe`;
+          elHoverTip.style.borderColor = limbHit.color || '';
+          elHoverTip.style.left = `${Math.min(window.innerWidth - 320, Math.max(8, e.clientX))}px`;
+          elHoverTip.style.top = `${Math.max(48, e.clientY)}px`;
+        } else {
+          canvas.style.cursor = '';
+          elHoverTip.style.borderColor = '';
+          const label = renderer.pickEntityAt(sx, sy, engine);
+          if (label) {
+            elHoverTip.hidden = false;
+            elHoverTip.textContent = label;
+            elHoverTip.style.left = `${Math.min(window.innerWidth - 320, Math.max(8, e.clientX))}px`;
+            elHoverTip.style.top = `${Math.max(48, e.clientY)}px`;
+          } else {
+            elHoverTip.hidden = true;
+          }
         }
       }
     }
@@ -2178,12 +2656,14 @@ export function bootNMB() {
       const rect = canvas.getBoundingClientRect();
       const sx = e.clientX - rect.left;
       const sy = e.clientY - rect.top;
-      // 0. In Star System view (zoom >= 1.15), clicking a body switches deterministic focus
+      // 0. In Star System view (zoom >= 1.15), delegate placement & body selection to spaceHud
       if (engine.space && engine.space.unlocked && renderer.zoom >= (GAME.space?.zoomSystemFull ?? 1.15)) {
-        const hitBody = renderer.pickSpaceBodyAt?.(sx, sy, engine);
-        if (hitBody) {
-          engine.requestPlanetFocus?.(hitBody.id);
-          audio.playUiClick?.();
+        if (!spaceHud || !spaceHud.handleCanvasClick(sx, sy)) {
+          const hitBody = renderer.pickSpaceBodyAt?.(sx, sy, engine);
+          if (hitBody) {
+            engine.requestPlanetFocus?.(hitBody.id);
+            audio.playUiClick?.();
+          }
         }
         dragging = false;
         dragOrbit = false;
@@ -2226,6 +2706,11 @@ export function bootNMB() {
         dragOrbit = false;
         return;
       }
+      // 4. Phase C (R103): Tap = Priority Ping, Hold = Focal Coherence Gaze
+      if (engine.m4 && engine.m4.enabled && engine.phase === 'accumulation') {
+        const w = renderer.screenToWorld(sx, sy);
+        if (w) dispatchM4GazePing(w.x, w.y, performance.now() - downTime);
+      }
     }
     dragging = false;
     dragOrbit = false;
@@ -2244,7 +2729,7 @@ export function bootNMB() {
       (modalGuide && !modalGuide.hidden) ||
       !modalDirective.hidden ||
       !modalEnd.hidden ||
-      (e.target && e.target.closest && e.target.closest('.chronicle-rail, .spatial-sheet, #audioPopover, #tutorialCard'))
+      (e.target && e.target.closest && e.target.closest('.chronicle-rail, .spatial-sheet, #audioPopover, #tutorialCard, .space-dock, .space-drawer'))
     ) return;
     e.preventDefault();
     unlockAudio();
@@ -2273,7 +2758,8 @@ export function bootNMB() {
   // Keyboard shortcuts (M12: native Tab preserved; A toggles Attention; Space/Enter preserved on interactive elements)
   window.addEventListener('keydown', (e) => {
     // Esc still works on the menu's own sliders (the Settings view focuses the first slider).
-    const inMenu = Boolean(modalMenu && e.target && modalMenu.contains && modalMenu.contains(e.target));
+    // A key event sent to window has a non-Node target; Node.contains would throw and drop the key.
+    const inMenu = Boolean(modalMenu && e.target instanceof Node && modalMenu.contains(e.target));
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && !(e.key === 'Escape' && inMenu)) return;
     if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button, a, [role="tab"]')) {
       return;
@@ -2291,7 +2777,7 @@ export function bootNMB() {
         audio.playUiClick?.();
         return;
       }
-      const hudHandled = m25Hud?.onEscape();
+      const hudHandled = Boolean(spaceHud?.onEscape()) || Boolean(m25Hud?.onEscape());
       const releasedFollow = modalMiracle.hidden && renderer.followedProbeIdx >= 0;
       if (!hadOverlay && !hudHandled && !releasedFollow) {
         openMenu();
@@ -2343,6 +2829,8 @@ export function bootNMB() {
     }
     // M2.5 M4: H = Theater Mode, V = Probe-Eye chaseCam, P = PiP mini-globe, K = field codex (flag-on only)
     if (m25Hud && m25Hud.isActive() && m25Hud.onKey(e)) return;
+    // Phase 4b: Space-only hotkeys (G = drawer, [ / ] = cycle body, B = deploy relay, J = deploy jammer)
+    if (spaceHud && spaceHud.onKey(e)) return;
 
     if (e.key === 'a' || e.key === 'A') {
       renderer.lensAttention = !renderer.lensAttention;
@@ -2409,6 +2897,29 @@ export function bootNMB() {
       setSimSpeed(2);
     } else if (e.key === '3' || e.key === '4') {
       setSimSpeed(4);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      const orbitStep = 0.14;
+      if (e.key === 'ArrowLeft') {
+        renderer.targetLon = (Number.isFinite(renderer.targetLon) ? renderer.targetLon : renderer.camLon) - orbitStep;
+      } else if (e.key === 'ArrowRight') {
+        renderer.targetLon = (Number.isFinite(renderer.targetLon) ? renderer.targetLon : renderer.camLon) + orbitStep;
+      } else if (e.key === 'ArrowUp') {
+        const curLat = Number.isFinite(renderer.targetLat) ? renderer.targetLat : renderer.camLat;
+        renderer.targetLat = Math.max(-1.25, Math.min(1.25, curLat + orbitStep));
+      } else if (e.key === 'ArrowDown') {
+        const curLat = Number.isFinite(renderer.targetLat) ? renderer.targetLat : renderer.camLat;
+        renderer.targetLat = Math.max(-1.25, Math.min(1.25, curLat - orbitStep));
+      } else if (e.key === '+' || e.key === '=') {
+        const curZ = Number.isFinite(renderer.targetZoom) ? renderer.targetZoom : renderer.zoom;
+        renderer.targetZoom = Math.max(0.0, curZ - 0.14);
+      } else if (e.key === '-' || e.key === '_') {
+        const curZ = Number.isFinite(renderer.targetZoom) ? renderer.targetZoom : renderer.zoom;
+        const maxZ = engine.space && engine.space.unlocked ? 1.55 : 0.95;
+        renderer.targetZoom = Math.min(maxZ, curZ + 0.14);
+      }
     }
   });
 
@@ -2416,6 +2927,8 @@ export function bootNMB() {
   function openDirectiveModal() {
     closeRadial();
     closeAudioPopover();
+    const orientWrap = document.getElementById('m4OrientWrap');
+    if (orientWrap) orientWrap.hidden = true;
     elDirHeading.textContent = `Awakening Directive — Window ${toRoman(engine.windowNum)}`;
     elDirGrid.innerHTML = '';
     for (const d of GAME.directives) {
@@ -2439,6 +2952,105 @@ export function bootNMB() {
           closeDialog(modalDirective);
           updateTutorial(true);
         }
+      });
+      elDirGrid.appendChild(b);
+    }
+    openDialog(modalDirective);
+    renderTutorialCard();
+  }
+
+  // Phase C (R96 / R105): Orientation Phase Modal (Orientation Intel Brief + Binary Scale + 4 Concrete Directions)
+  function openOrientationModal() {
+    closeRadial();
+    closeAudioPopover();
+    elDirHeading.textContent = `Orientation — Window ${toRoman(engine.windowNum)}`;
+    elDirGrid.innerHTML = '';
+
+    // Mount Orientation Intel Brief + Scale toggle as a sibling before elDirGrid so #directiveGrid > * stays strictly Direction buttons
+    let orientWrap = document.getElementById('m4OrientWrap');
+    if (!orientWrap && elDirGrid && elDirGrid.parentNode) {
+      orientWrap = document.createElement('div');
+      orientWrap.id = 'm4OrientWrap';
+      elDirGrid.parentNode.insertBefore(orientWrap, elDirGrid);
+    }
+    if (orientWrap) {
+      orientWrap.hidden = false;
+      orientWrap.innerHTML = '';
+    }
+
+    // Orientation Intel Brief header (E105: W1 shows no rival intel; W2+ shows scouted rivals + top-2 tells)
+    const brief = orientationBrief(engine);
+    const briefBox = document.createElement('div');
+    briefBox.className = 'm4-orient-brief';
+    const rivalLines = brief.rivals.length === 0
+      ? `<div class="m4-think-line tier-STALE">${engine.windowNum <= 1 ? 'W1 — NO RIVAL INTEL (E105) · COMMIT ORIENTATION FROM SEEDED SKY' : 'NO CONTACTED RIVALS · DEPLOY EXPLORERS FOR INTEL'}</div>`
+      : brief.rivals.slice(0, 2).map((rv) => {
+          const tellsTxt = rv.tells && rv.tells.length > 0
+            ? ` · TELLS: ${rv.tells.map((x) => x.label).join(', ')}`
+            : ' · TELLS: INTEL INSUFFICIENT (<50%)';
+          return `<div class="m4-think-line tier-${UI_escapeHtml(rv.state)}">${UI_escapeHtml(rv.name)} [INTEL ${rv.intelPct}% · ${UI_escapeHtml(rv.state)}] · ${UI_escapeHtml(String(rv.direction).toUpperCase())} / ${UI_escapeHtml(String(rv.scale).toUpperCase())}${UI_escapeHtml(tellsTxt)}</div>`;
+        }).join('');
+    briefBox.innerHTML = `<div class="m4-orient-brief-head">ORIENTATION INTEL BRIEF · WINDOW ${toRoman(engine.windowNum)}</div>${rivalLines}`;
+    if (orientWrap) orientWrap.appendChild(briefBox);
+
+    // Binary Tall-vs-Wide Scale toggle (Swarm vs Condensed, R94/R95)
+    let selectedScale = (engine.m4 && engine.m4.swarmScale === 'condensed') ? 'condensed' : 'swarm';
+    const scaleRow = document.createElement('div');
+    scaleRow.className = 'm4-scale-toggle';
+    scaleRow.style.cssText = 'display:flex;gap:8px;margin:6px 0 8px;';
+    const scaleBtns = {};
+    const updateScaleBtns = () => {
+      for (const sKey of ['swarm', 'condensed']) {
+        const sb = scaleBtns[sKey];
+        const active = selectedScale === sKey;
+        sb.setAttribute('aria-pressed', String(active));
+        sb.style.opacity = active ? '1' : '0.6';
+        sb.style.borderColor = active ? 'var(--accent, #58b8a8)' : '';
+      }
+    };
+    for (const [sKey, sLabel, sDesc] of [
+      ['swarm', 'SWARM (Wide)', 'Max headcount, fast vein stripping & scouting'],
+      ['condensed', 'CONDENSED (Tall)', 'MK-II..V elites, -35% night solar, -40% Drift']
+    ]) {
+      const sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'choice-row';
+      sb.style.cssText = 'flex:1;padding:8px 10px;';
+      sb.innerHTML = `<div><span class="choice-title">${sLabel}</span><span class="choice-desc">${sDesc}</span></div>`;
+      sb.addEventListener('click', () => {
+        selectedScale = sKey;
+        audio.playUiClick?.();
+        updateScaleBtns();
+      });
+      scaleBtns[sKey] = sb;
+      scaleRow.appendChild(sb);
+    }
+    updateScaleBtns();
+    if (orientWrap) orientWrap.appendChild(scaleRow);
+
+    // 4 Concrete Map Directions (R94: retired improvisation excluded)
+    const dirs = GAME.directives.filter((d) => d.id !== 'improvisation');
+    for (const d of dirs) {
+      const rank = engine.getDirectiveRank(d.id);
+      const scalePct = Math.round((1 + (rank - 1) * 0.35) * 100);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice-row';
+      b.innerHTML = `
+        <div>
+          <span class="choice-title">${d.name} <span style="color:var(--mist);font-weight:400;">· ${d.tag}</span></span>
+          <span class="choice-desc">${d.summary}</span>
+        </div>
+        <span class="choice-yield num" style="color:${d.color};">Rank ${toRoman(rank)} · ${scalePct}%</span>
+      `;
+      b.addEventListener('click', () => {
+        unlockAudio();
+        m25Hud?.recordInput('directive', d.id);
+        commitOrientation(engine, 0, { direction: d.id, scale: selectedScale });
+        audio.playDirectiveLock?.();
+        closeDialog(modalDirective);
+        engine._enterIntrospection();
+        updateTutorial(true);
       });
       elDirGrid.appendChild(b);
     }
@@ -2512,13 +3124,43 @@ export function bootNMB() {
       sp.classList.toggle('step-done', sIdx !== introStageIdx && sPicks >= Math.min(2, sList.length));
     });
 
+    // Phase C Wave C4 (R96 / R105): Orientation Intel Brief banner & top rival for matchup tags
+    let m4TopRival = null;
+    let briefEl = document.getElementById('m4OrientationBrief');
+    if (engine.m4 && engine.m4.enabled) {
+      const brief = orientationBrief(engine);
+      m4TopRival = brief.rivals && brief.rivals.length > 0 ? brief.rivals[0] : null;
+      if (!briefEl && elIntroCardDeck && elIntroCardDeck.parentNode) {
+        briefEl = document.createElement('div');
+        briefEl.id = 'm4OrientationBrief';
+        briefEl.className = 'm4-orient-brief';
+        elIntroCardDeck.parentNode.insertBefore(briefEl, elIntroCardDeck);
+      }
+      if (briefEl) {
+        briefEl.hidden = false;
+        const dirUp = (engine.windowDirective || 'collection').toUpperCase();
+        const scaleUp = (engine.m4.swarmScale || 'swarm').toUpperCase();
+        const rivalLines = brief.rivals.length === 0
+          ? `<div class="m4-think-line tier-STALE">${engine.windowNum <= 1 ? 'W1 — NO RIVAL INTEL (E105) · COMMIT ORIENTATION FROM SEEDED SKY' : 'NO CONTACTED RIVALS · DEPLOY EXPLORERS FOR INTEL'}</div>`
+          : brief.rivals.slice(0, 2).map((rv) => {
+              const tellsTxt = rv.tells && rv.tells.length > 0
+                ? ` · TELLS: ${rv.tells.map((x) => x.label).join(', ')}`
+                : ' · TELLS: INTEL INSUFFICIENT (<50%)';
+              return `<div class="m4-think-line tier-${UI_escapeHtml(rv.state)}">${UI_escapeHtml(rv.name)} [INTEL ${rv.intelPct}% · ${UI_escapeHtml(rv.state)}] · ${UI_escapeHtml(String(rv.direction).toUpperCase())} / ${UI_escapeHtml(String(rv.scale).toUpperCase())}${UI_escapeHtml(tellsTxt)}</div>`;
+            }).join('');
+        briefEl.innerHTML = `<div class="m4-orient-brief-head">ORIENTATION INTEL BRIEF · WINDOW ${toRoman(engine.windowNum)} · ${UI_escapeHtml(dirUp)} / ${UI_escapeHtml(scaleUp)}</div>${rivalLines}`;
+      }
+    } else if (briefEl) {
+      briefEl.hidden = true;
+    }
+
     elIntroCardDeck.innerHTML = '';
     list.forEach((card, idx) => {
       const on = picks.includes(idx);
       const slot = document.createElement('div');
       slot.className = 'card-slot';
 
-      const rarity = UI_normalizeRarity(card, null);
+      const rarity = UI_normalizeRarity(card.rarityLabel ? { ...card, rarity: card.rarityLabel } : card, null);
       const raritySlug = UI_RARITY_META[rarity] || 'core';
       const tag = card.bpType || card.tag || UI_POOL_LABELS[st.key] || st.key;
       const emblemSvg = UI_cardEmblemSvg(card, st.key, 20);
@@ -2591,6 +3233,15 @@ export function bootNMB() {
         }
       }
       const metaHtml = metaItems ? `<div class="card-meta-row">${metaItems}</div>` : '';
+      let matchupHtml = '';
+      if (engine.m4 && engine.m4.enabled) {
+        const counters = card.cardCounters || cardCountersFor(card);
+        const mTag = m4TopRival
+          ? matchupTagFor({ intelPct: m4TopRival.intelPct, scale: m4TopRival.scale, direction: m4TopRival.direction, rival: m4TopRival.name, cardCounters: counters })
+          : matchupTagFor({ intelPct: 0 });
+        const mCls = !mTag.visible ? 'matchup-insufficient' : (mTag.effective ? 'matchup-effective' : 'matchup-ineffective');
+        matchupHtml = `<span class="card-matchup-tag ${mCls}">${UI_escapeHtml(mTag.text)}</span>`;
+      }
       const tradeCls = card.kind === 'blueprint_gamble' ? 'card-cost cost-gamble' : 'card-cost';
       const tradeHtml = liveTradeoff ? `<span class="${tradeCls}">${UI_escapeHtml(liveTradeoff)}</span>` : '';
 
@@ -2607,6 +3258,7 @@ export function bootNMB() {
           <span class="card-title">${UI_escapeHtml(card.title)}</span>
           ${metaHtml}
           <span class="card-effect">${UI_escapeHtml(card.desc)}</span>
+          ${matchupHtml}
         </div>
         ${tradeHtml}
       `;
@@ -2698,12 +3350,74 @@ export function bootNMB() {
         openIntrospectionModal();
       } else {
         closeDialog(modalIntro);
+        engine._uiModalOpen = false;
       }
       applyDisclosure();
       updateTutorial(true);
       saveNow();
+    } else if (engine.phase !== 'introspection') {
+      closeDialog(modalIntro);
+      engine._uiModalOpen = false;
     }
   });
+
+  function renderIntroObsBreakdown(t) {
+    if (!elIntroObsBreakdown) return;
+    const domFunc = String(t.dominantFunction || 'COLLECTION').toUpperCase();
+    const domCat = String(t.dominantCategory || 'COLLECTOR').toUpperCase();
+
+    const domGrp = document.createElement('div');
+    domGrp.className = 'intro-obs-group';
+    const domLbl = document.createElement('span');
+    domLbl.className = 'intro-obs-lbl';
+    domLbl.textContent = 'OBSERVED FOCUS';
+    const domVal = document.createElement('span');
+    domVal.className = 'intro-obs-dom';
+    domVal.textContent = domFunc;
+    const domSep = document.createElement('span');
+    domSep.className = 'intro-obs-lbl';
+    domSep.textContent = '·';
+    const catVal = document.createElement('span');
+    catVal.className = 'intro-obs-cat';
+    catVal.textContent = domCat;
+    domGrp.append(domLbl, domVal, domSep, catVal);
+
+    const fnNames = ['COLLECTION', 'EXPANSION', 'AGGRESSION', 'CONSOLIDATION', 'IMPROVISATION'];
+    const fnShort = ['COL', 'EXP', 'AGG', 'CON', 'IMP'];
+    const obs = Array.isArray(engine.observedFunctions) || ArrayBuffer.isView(engine.observedFunctions)
+      ? engine.observedFunctions
+      : [0, 0, 0, 0, 0];
+    let obsSum = 0;
+    for (let i = 0; i < 5; i++) obsSum += Math.max(0, Number(obs[i]) || 0);
+    const fnGrp = document.createElement('div');
+    fnGrp.className = 'intro-obs-group num';
+    for (let i = 0; i < 5; i++) {
+      const pct = obsSum > 0 ? Math.round((Math.max(0, Number(obs[i]) || 0) / obsSum) * 100) : 20;
+      const sp = document.createElement('span');
+      sp.className = fnNames[i] === domFunc ? 'intro-obs-fn is-dom' : 'intro-obs-fn';
+      sp.title = `${fnNames[i]}: ${pct}%`;
+      sp.textContent = `${fnShort[i]} ${pct}%`;
+      fnGrp.appendChild(sp);
+    }
+
+    const outGrp = document.createElement('div');
+    outGrp.className = 'intro-obs-group num';
+    const outcomes = [
+      ['INSIGHTS', Math.max(0, Math.round(Number(t.insights) || 0)), 'intro-obs-out-ins'],
+      ['REVELATIONS', Math.max(0, Math.round(Number(t.revelations) || 0)), 'intro-obs-out-rev'],
+      ['ANOMALIES', Math.max(0, Math.round(Number(t.anomalies) || 0)), 'intro-obs-out-anom'],
+      ['ABERRATIONS', Math.max(0, Math.round(Number(t.aberrations) || 0)), 'intro-obs-out-aberr']
+    ];
+    for (let i = 0; i < outcomes.length; i++) {
+      const [label, count, cls] = outcomes[i];
+      const sp = document.createElement('span');
+      sp.className = cls;
+      sp.textContent = `${label} ${count}`;
+      outGrp.appendChild(sp);
+    }
+
+    elIntroObsBreakdown.replaceChildren(domGrp, fnGrp, outGrp);
+  }
 
   function openIntrospectionModal() {
     closeRadial();
@@ -2712,10 +3426,15 @@ export function bootNMB() {
     clearDormancyArm();
     introStageIdx = 0;
     lastRerolledSlotKey = '';
-    const t = engine.windowTelemetry || { harvested: 0, replications: 0, dominantFunction: 'COLLECTION' };
+    const t = engine.windowTelemetry || {
+      harvested: 0, replications: 0, insights: 0, revelations: 0, anomalies: 0, aberrations: 0,
+      dominantFunction: 'COLLECTION', dominantCategory: 'COLLECTOR'
+    };
     m25Hud?.onIntrospectionOpen();
     elIntroTele.textContent = `Window ${toRoman(engine.windowNum)} dormant · ${Math.round(t.harvested || 0).toLocaleString()} harvested · ${t.replications || 0} replicated`;
+    renderIntroObsBreakdown(t);
     renderIntroPools();
+    engine._uiModalOpen = true;
     openDialog(modalIntro);
     renderTutorialCard();
   }
@@ -2876,8 +3595,7 @@ export function bootNMB() {
   });
 
   // Main 100 FPS loop with instant 0.02x breathing pause on Apex / Rival Collapse
-  // Frame-time cap for the sim; localStorage 'nmb.maxFrameDt' (0.02..0.5 s) overrides it. The visual e2e tests set 0.05, the old cap,
-  // because their luma and palette limits were calibrated on software GL, where the old cap ran the sim in slow motion.
+  // Frame-time cap for the sim; localStorage 'nmb.maxFrameDt' (0.02..0.5 s) overrides it (a debug override; no test sets it).
   const simMaxDt = (() => {
     try {
       const v = Number(localStorage.getItem('nmb.maxFrameDt'));
@@ -2939,6 +3657,7 @@ export function bootNMB() {
     }
     prevInDecision = inDecision;
 
+    engine._uiModalOpen = !modalIntro.hidden || !modalDirective.hidden;
     if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden) && (!modalMenu || modalMenu.hidden)) {
       // R27: fixed 0.1 s (10 Hz) sim steps at every speed, max 4 per rendered frame (src/live_loop.js)
       const simT0 = performance.now();
@@ -2958,6 +3677,18 @@ export function bootNMB() {
     if (!engine.collapsePrompt && !modalCollapse.hidden) {
       closeDialog(modalCollapse);
       renderTutorialCard();
+    }
+
+    // Phase C (R96): Trigger Orientation modal at start of Orientation phase (auto-commit if autoCycle is active)
+    if (engine.m4 && engine.m4.enabled && engine.phase === 'orientation' && modalDirective.hidden && modalIntro.hidden && modalWorld.hidden) {
+      if (engine.autoCycle) {
+        if (!engine.m4.orientationLocked || engine.m4.orientationLocked[0] !== engine.windowNum) {
+          commitOrientation(engine, 0, { direction: engine.windowDirective || 'collection', scale: engine.m4.swarmScale || 'swarm' });
+        }
+        engine._enterIntrospection();
+      } else {
+        openOrientationModal();
+      }
     }
 
     // Trigger Awakening Directive at start of Contemplation (C2: auto-pick when autoCycle is active!)
@@ -3078,6 +3809,7 @@ export function bootNMB() {
 
     // M2.5 M4 UX layer: theater, chase cam, ticker, PiP, codex, acoustics, history (no-op when flag-off)
     if (m25Hud) m25Hud.frame(now, rawDt);
+    if (spaceHud) spaceHud.frame(now, rawDt);
 
     // Render live WebGL2 3D canvas + drive spatially-filtered audio, adaptive music & sim SFX (M11)
     renderer.draw(engine, now / 1000);
@@ -3176,7 +3908,7 @@ export function bootNMB() {
       const remSec = engine.phase === 'accumulation' ? Math.max(0, winDur - engine.phaseTime) : 0;
       const inRecession = engine.phase === 'accumulation' && remSec <= GAME.pacing.twilightDuration;
 
-      const phaseNames = { intro: 'Arrival', contemplation: 'Contemplation', accumulation: inRecession ? 'Recession' : 'Accumulation', introspection: 'Introspection', victory: 'Orbital', core_reset: 'Dormant' };
+      const phaseNames = { intro: 'Arrival', orientation: 'Orientation', contemplation: 'Contemplation', accumulation: inRecession ? 'Recession' : 'Accumulation', introspection: 'Introspection', victory: 'Orbital', core_reset: 'Dormant' };
       elPhase.textContent = `Window ${toRoman(engine.windowNum)} · ${phaseNames[engine.phase] || engine.phase}`;
       elClock.textContent = engine.phase === 'accumulation' ? fmtClock(remSec) : fmtClock(engine.phaseTime);
       elClock.classList.toggle('recession', inRecession);
@@ -3284,7 +4016,7 @@ export function bootNMB() {
       }
       elEventLog.style.opacity = (now - lastEventTs) > 9500 ? '0.45' : '1';
 
-      if (chronicleOpen) renderChronicle();
+      if (chronicleOpen) { renderChronicle(); syncDoctrineUI(); }
       if (radialOpen) {
         syncRadialFocus();
         if (radialSubMode === 'overrides') renderRadialOverrides();
@@ -3333,8 +4065,17 @@ export function bootNMB() {
       storage: typeof localStorage !== 'undefined' ? localStorage : null
     });
   }
+  spaceHud = createSpaceHud({
+    renderer,
+    audio,
+    getEngine: () => engine,
+    saveNow,
+    openSeedLaunchModal: () => openEndModal('seed_launch'),
+    isBlockingModalOpen: () => BLOCKING_MODALS.some((m) => !m.hidden)
+  });
   window.__nmb = {
     m25Hud,
+    spaceHud,
     getEngine: () => engine,
     renderer,
     audio,
@@ -3342,7 +4083,8 @@ export function bootNMB() {
     applyDisclosure,
     openRadialAt,
     openChronicle,
-    openGuide
+    openGuide,
+    openEndModal
   };
   requestAnimationFrame(frame);
 }

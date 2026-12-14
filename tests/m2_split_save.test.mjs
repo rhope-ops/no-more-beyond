@@ -41,11 +41,12 @@ const GOLDEN_SEEDS = [20261209, 424242, 991133];
 const GOLDEN_TICKS = 3000;
 const SNAPSHOT_TICKS = new Set([1000, 2000, 3000]);
 
-// Re-baselined Wave A5/A7 Golden Hashes (Phase A R25 killProbe sink-ball dissolution & R26 fixes)
+// Re-baselined Golden Hashes after PR #129 (M1 partials: R6 off-caste combat cap, R8 3-lane traffic &
+// Trophallaxis XP relay, R22 fast-path cadence) + Phase 5 equal-parity 0.30 off-caste deployedAggro weighting.
 const FROZEN_GOLDEN_HASHES = Object.freeze({
-  20261209: 'd9a90aaccdc345e9eae10c5283d95c0a71ac7bb802b76d41d9e6d250b34dbd7d',
-  424242: '1f728498be93e21bc9124d051a68436ced37463e980d938cdbe334cce97353b9',
-  991133: '3cf86d27f64ab52b198b8212c1ada09c8574169215746ec9f58767544bbc68d7'
+  20261209: '5805d56e2543866fea1d6fbcaf3c5bf4e31f6202c73b9aaff13cb1a4dcbed77a',
+  424242: '6e45bb89161cc43e354c631a786b564a8b07c0c31e34c1a0c1c77c9fd44fdd1f',
+  991133: 'f5ecccfa0318758b6b290fea96fc908bbfa1c65e369cdfaeb82fc7c23ed33ac1'
 });
 
 function createBinaryHasher() {
@@ -228,7 +229,7 @@ function hashEngineSnapshot(h, e, tick) {
 // A20 Golden Hashes are the Phase A (flag-off) contract (spec: flag-off reproduces A20 bit-identically), so the
 // harness keeps its worlds flag-off whatever GAME.m25 defaults to.
 function runGoldenSeed(seed) {
-  const e = new NMBEngine(seed, { ...GAME.presets.standard, m25: false });
+  const e = new NMBEngine(seed, { ...GAME.presets.standard, m25: false, m4: false });
   e.skipIntro();
   e.chooseDirective('collection');
   e.phase = 'accumulation';

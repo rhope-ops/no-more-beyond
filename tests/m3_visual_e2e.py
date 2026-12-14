@@ -288,8 +288,10 @@ def run_m3v_01_boot_planet(page: Page, harness: M3VisualHarness) -> None:
     page.evaluate(
         """() => {
           const e = window.__nmb.getEngine();
-          if (e.phase === 'intro' && typeof e.skipIntro === 'function') e.skipIntro();
+          if ((e.phase === 'intro' || e.phase === 'orientation') && typeof e.skipIntro === 'function') e.skipIntro();
           for (let i = 0; i < 80 && e.phase === 'contemplation'; i++) e.step(0.1);
+          const md = document.getElementById('modalDirective');
+          if (md) md.hidden = true;
           e.phase = 'accumulation';
           e.step(0.1);
         }"""

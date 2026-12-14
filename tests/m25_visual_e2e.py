@@ -370,14 +370,23 @@ def enter_planet_accumulation(page: Page, harness: M25VisualHarness) -> None:
       const api = window.__nmb;
       if (!api || !api.getEngine) return;
       const e = api.getEngine();
-      if (e.phase === 'intro') {
+      if (e.phase === 'intro' || e.phase === 'orientation') {
         for (let i = 0; i < 60; i++) e.step(0.1);
         if (typeof e.skipIntro === 'function') e.skipIntro();
+        const md = document.getElementById('modalDirective');
+        if (md) md.hidden = true;
       }
       if (e.phase === 'contemplation' && typeof e.chooseDirective === 'function') {
         e.chooseDirective('collection');
         for (let i = 0; i < 60 && e.phase === 'contemplation'; i++) e.step(0.1);
       }
+      if (e.phase === 'introspection' && typeof e.confirmIntrospectionPools === 'function') {
+        e.confirmIntrospectionPools();
+        const mi = document.getElementById('modalIntrospection');
+        if (mi) mi.hidden = true;
+      }
+      const md2 = document.getElementById('modalDirective');
+      if (md2) md2.hidden = true;
       for (let i = 0; i < 15; i++) e.step(0.1);
     }"""
     )
@@ -386,7 +395,8 @@ def enter_planet_accumulation(page: Page, harness: M25VisualHarness) -> None:
 
 def run_visual_matrix(page: Page, harness: M25VisualHarness) -> None:
     """Execute all 9 M2.5 visual golden-frame checks + global invariants."""
-    enter_planet_accumulation(page, harness)
+    # Since PR #111 the live start has M2.5 off, so the matrix binds an M2.5 world explicitly, like the M4 rows do.
+    bind_m25_engine(page, harness)
     harness.check_overflow(page, "baseline")
 
     # 1. Baseline Planet Frame
@@ -528,6 +538,18 @@ def run_visual_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
     # 4. 64k+ Real Probes (R62) & Quarry Pockets (R65)
+    # Software GL auto-detects the Low tier (16,384 probes, R62-HW). The 64k pool needs the Mid tier, which a player
+    # picks in the New World dialog; do the same, bind a fresh world, then set the dialog back to AUTO for later rows.
+    page.evaluate("() => document.getElementById('btnNewWorld').click()")
+    harness.render_frames(page, count=2, min_step_ms=20)
+    page.select_option("#cfgHwTier", "Mid")
+    page.evaluate("() => document.getElementById('btnCancelWorld').click()")
+    bind_m25_engine(page, harness)
+    page.evaluate("() => document.getElementById('btnNewWorld').click()")
+    harness.render_frames(page, count=2, min_step_ms=20)
+    page.select_option("#cfgHwTier", "AUTO")
+    page.evaluate("() => document.getElementById('btnCancelWorld').click()")
+    harness.render_frames(page, count=2, min_step_ms=20)
     swarm_info = page.evaluate(
         """() => {
       const api = window.__nmb;
@@ -654,6 +676,11 @@ def run_visual_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
     # 7. Theater Mode (R80, H key) & Corner PiP (R92, E95) & >= 88% unobstructed canvas
+    # Decision D2 (2026-12-12): R80 applies to the persistent HUD; first-run tutorial card is exempt.
+    page.evaluate(
+        "() => { const c = document.getElementById('tutorialCard'), b = document.getElementById('btnTutHideAll'); if (c && !c.hidden && b) b.click(); }"
+    )
+    harness.render_frames(page, count=2, min_step_ms=15)
     canvas_coverage = page.evaluate(
         """() => {
       const c = document.getElementById('gameCanvas');
@@ -828,7 +855,7 @@ def bind_m25_engine(page: Page, harness: M25VisualHarness, seed: int = 424242) -
     )
     harness.render_frames(page, count=8, min_step_ms=20)
     enter_planet_accumulation(page, harness)
-    page.wait_for_function("() => document.body.classList.contains('m25-glass')", timeout=15000)
+    page.wait_for_function("() => document.body.classList.contains('m25-glass')", polling=50, timeout=15000)
 
 
 def m4_unobstructed(page: Page) -> dict[str, Any]:
@@ -892,6 +919,10 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     bind_m25_engine(page, harness)
 
     # ---- A69: glass HUD >= 88 % unobstructed at 1280x720 and 1440 px, theater H, E79, ticker <= 3 chips.
+    # Decision D2 (2026-12-12): R80 applies to the persistent HUD; first-run tutorial card is exempt.
+    page.evaluate(
+        "() => { const c = document.getElementById('tutorialCard'), b = document.getElementById('btnTutHideAll'); if (c && !c.hidden && b) b.click(); }"
+    )
     fractions: dict[str, Any] = {}
     for width in (1280, 1440):
         page.set_viewport_size({"width": width, "height": 720 if width == 1280 else 900})
@@ -942,7 +973,15 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
     # ---- A81: rail in line batch (0 new draws), PiP on Canvas 2D hidden in theater, ripples/dust.
-    page.evaluate("() => { const r = window.__nmb.renderer; r.zoom = r.targetZoom = 0.10; }")
+    # The reference frame already has one ping: its spire cone is the existing batched pass #18 (skipped while no
+    # ping exists). A second ping then adds only juice (shock ripple, quarry dust), which must add 0 draws.
+    page.evaluate(
+        """() => {
+      const r = window.__nmb.renderer; r.zoom = r.targetZoom = 0.10;
+      const e = window.__nmb.getEngine(); const core = e.bivouacs[0];
+      e.placePing(core.x - 0.02, core.y);
+    }"""
+    )
     harness.render_frames(page, count=8, min_step_ms=20)
     draws_ref = get_renderer_stats(page).get("drawCalls", -1)
     pip_vis = page.evaluate("() => !document.getElementById('pipCanvas').hidden")
@@ -972,6 +1011,9 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
     # ---- A77 (M4 part): F9 profiler adds 0 draws, shows tier, GPU N/A fallback, audio voices.
+    # Freeze sim stepping across the 3 snapshots so unrelated entity spawns cannot race with draw equality.
+    page.evaluate("() => { const e = window.__nmb.getEngine(); e.__e2eOrigStep = e.step; e.step = () => {}; }")
+    harness.render_frames(page, count=2, min_step_ms=20)
     draws_closed = get_renderer_stats(page).get("drawCalls", -1)
     page.evaluate("() => window.__e2eClearHudTexts()")
     page.keyboard.press("F9")
@@ -981,6 +1023,7 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     page.keyboard.press("F9")
     harness.render_frames(page, count=4, min_step_ms=20)
     draws_closed2 = get_renderer_stats(page).get("drawCalls", -1)
+    page.evaluate("() => { const e = window.__nmb.getEngine(); if (e.__e2eOrigStep) { e.step = e.__e2eOrigStep; delete e.__e2eOrigStep; } }")
     gpu_line = next((t for t in texts if "GPU:" in t), "")
     tier_line = next((t for t in texts if t.startswith("TIER ")), "")
     voice_line = next((t for t in texts if "/14 VOICES" in t), "")
@@ -1026,10 +1069,21 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
     page.evaluate(
         """async () => {
       const e = window.__nmb.getEngine();
+      // 300 s of sim crosses the window end. A player answers the decisions that pause the sim (miracle, collapse: R36d)
+      // and the Introspection dialog; Auto-Cycle (the player toggle) does the Introspection part. Without this, a dialog
+      // stays open and blocks V.
+      document.getElementById('btnAutoCycle').click();
       for (let k = 0; k < 20; k++) {
-        for (let i = 0; i < 150; i++) e.step(0.1);
+        for (let i = 0; i < 150; i++) {
+          if (e.miraclePrompt) e.resolveMiracleChoice('archive');
+          if (e.collapsePrompt) e.resolveCollapseChoice('assimilate');
+          e.step(0.1);
+        }
         await window.__e2eRenderFrames(1, 16);
       }
+      await window.__e2eRenderFrames(3, 16);
+      document.getElementById('btnAutoCycle').click();
+      await window.__e2eRenderFrames(3, 16);
     }"""
     )
     tl = page.evaluate(
@@ -1152,10 +1206,46 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
         disc["orbit"] and disc["voicesMax"] <= 14
         and abs(disc["scaleBirth"] - 0.10) < 1e-9 and disc["scaleAfter"] == 1
     )
+    # R58 causal telemetry: the 4 lines render ALL CAPS, one line each, with 0 px overflow at 1280 and 1440 px.
+    # The sheet is shown by hand and the HUD hook run directly, so the sim phase and window stay untouched.
+    tele = {}
+    for width in (1280, 1440):
+        page.set_viewport_size({"width": width, "height": 720 if width == 1280 else 900})
+        tele[width] = page.evaluate(
+            """() => {
+          const modal = document.getElementById('modalIntrospection');
+          const wasHidden = modal.hidden;
+          modal.hidden = false;
+          window.__nmb.m25Hud.onIntrospectionOpen();
+          const items = [...document.querySelectorAll('#m25IntroTele li')];
+          const ul = document.getElementById('m25IntroTele');
+          const out = {
+            ids: items.map((li) => li.dataset.tele),
+            texts: items.map((li) => li.textContent),
+            upper: items.every((li) => li.textContent === li.textContent.toUpperCase()),
+            oneLine: items.every((li) => li.getBoundingClientRect().height <= 18),
+            clean: items.every((li) => !/NaN|UNDEFINED|INFINITY/i.test(li.textContent)),
+            overflowPx: Math.max(
+              0,
+              document.documentElement.scrollWidth - window.innerWidth,
+              ul ? ul.scrollWidth - ul.clientWidth : 0,
+              modal.scrollWidth - modal.clientWidth
+            )
+          };
+          modal.hidden = wasHidden;
+          return out;
+        }"""
+        )
+    page.set_viewport_size({"width": 1280, "height": 720})
+    tele_ok = all(
+        t["ids"] == ["coherence", "choirs", "engines", "avatar"] and t["upper"] and t["oneLine"]
+        and t["clean"] and t["overflowPx"] == 0
+        for t in tele.values()
+    )
     harness.record(
         "M4-A47-DISCLOSURE-LOD-BIRTH",
-        ok47,
-        f"{disc} (Introspection telemetry lines not built in M4)",
+        ok47 and tele_ok,
+        f"{disc} telemetry={tele}",
     )
 
     # ---- A61-HW / R62-HW: 5-tier selector persisted in localStorage, config, save and replay.
@@ -1210,7 +1300,9 @@ def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
         """() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); } return out; }"""
     )
     page.set_input_files("#replayFile", replay_path)
-    page.wait_for_function("() => window.__nmb.m25Hud.replayActive()", timeout=10000)
+    # polling=50: make_init_script pauses window.requestAnimationFrame, so Playwright's default
+    # polling="raf" deadlocks whenever File.text().then(startReplay) finishes after the first check.
+    page.wait_for_function("() => window.__nmb.m25Hud.replayActive()", polling=50, timeout=10000)
     hashes = page.evaluate(
         """async () => {
       const hud = window.__nmb.m25Hud;
@@ -1367,13 +1459,12 @@ def main() -> int:
             browser = pw.chromium.launch(headless=True, args=browser_args)
             context = browser.new_context(viewport={"width": 1280, "height": 720}, accept_downloads=True)
             context.add_init_script(make_init_script(args.seed))
-            # Lag fix 2026-12-12: the limits below were calibrated with the old 0.05 s sim frame cap (slow motion on software GL) and
-            # at full render scale; pin both so the measured look stays the one the Maintainer approved.
-            context.add_init_script("localStorage.setItem('nmb.renderScale', '1'); localStorage.setItem('nmb.maxFrameDt', '0.05');")
+            # No nmb.renderScale / nmb.maxFrameDt pins (S4, 2026-12-12): the rows run at the game's own adaptive render scale
+            # and frame cap; measured max biome centre luma 0.246 (limit 0.34), same pass set as with the pins.
             page = context.new_page()
             attach_listeners(page, harness, allowed_origin)
             page.goto(url, wait_until="domcontentloaded", timeout=45000)
-            page.wait_for_function("() => Boolean(window.__nmb && window.__nmb.renderer)", timeout=30000)
+            page.wait_for_function("() => Boolean(window.__nmb && window.__nmb.renderer)", polling=50, timeout=30000)
             harness.render_frames(page, count=6, min_step_ms=20)
             try:
                 if args.suite in ("all", "matrix"):

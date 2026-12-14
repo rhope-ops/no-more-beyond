@@ -27,6 +27,7 @@ function test(name, fn) {
 function makeSpaceEngine(seed = 20261211, m25Enabled = true) {
   const eng = new NMBEngine(seed, { systemSize: 1.0 });
   if (eng.m25) eng.m25.enabled = m25Enabled;
+  if (eng.m4 && eng.m4.enabled) eng.m4.spaceFluxGate = { dysonWiredToFlux: true, starLiftingWiredToFlux: true, waveC3Green: true };
   eng.unlockSpaceSystem();
   return eng;
 }
@@ -121,7 +122,13 @@ test('A37 R57: 64-scalar planet record binary contract, SystemRecord[32] hash & 
   const keys = Object.keys(r0);
   assert.ok(keys.length >= 64, `expected >= 64 scalars, got ${keys.length}`);
   for (const k of keys) {
-    assert.ok(Number.isFinite(r0[k]), `scalar ${k} must be finite, got ${r0[k]}`);
+    if (Array.isArray(r0[k])) {
+      for (let j = 0; j < r0[k].length; j++) {
+        assert.ok(Number.isFinite(r0[k][j]), `array ${k}[${j}] must be finite, got ${r0[k][j]}`);
+      }
+    } else {
+      assert.ok(Number.isFinite(r0[k]), `scalar ${k} must be finite, got ${r0[k]}`);
+    }
   }
 
   const packed = packPlanetRecord64(r0);
@@ -757,7 +764,7 @@ test('Iter 3 Regressions: 524,288 tier hydration, mods/phaseB restore, Cycle 0 m
   assert.equal(eM2.space.phaseB.foreignBlueprintsCount, 4);
 
   // (c) Cycle 0 mid-game rng.space restore (!sp.unlocked) -> 500 subsequent ticks bit-exact
-  const eC1 = new NMBEngine(777001, { systemSize: 1.0 });
+  const eC1 = new NMBEngine(777001, { systemSize: 1.0, m4: false });
   eC1.m25.enabled = true;
   eC1.unlockSpaceSystem();
   eC1.deployLagrangeJammer({ x: 0.25, y: 0.0, faction: 1, radius: 0.25, jamLagSec: 30 });
@@ -770,7 +777,7 @@ test('Iter 3 Regressions: 524,288 tier hydration, mods/phaseB restore, Cycle 0 m
     eC1._tickSpaceDyson(0.1);
   }
   const snapC = JSON.parse(JSON.stringify(eC1.serializeSpaceState()));
-  const eC2 = new NMBEngine(777001, { systemSize: 1.0 });
+  const eC2 = new NMBEngine(777001, { systemSize: 1.0, m4: false });
   eC2.m25.enabled = true;
   eC2.totalTime = eC1.totalTime;
   eC2.rng.space.setState(eC1.rng.space.getState()); // simulate safeLoadEngine restoring mid-game rng.space

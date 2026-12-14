@@ -7,6 +7,7 @@
 import { GAME } from './catalog.js';
 import { HW_TIERS } from './hw_probe.js';
 import { isM25On } from './sim/m25.js';
+import { formatMutatorSeed } from './sim/m25_engines.js';
 import * as TL from './ux/timelapse.js';
 import * as CC from './ux/chase_cam.js';
 import * as HS from './ux/hud_state.js';
@@ -16,6 +17,8 @@ import * as RP from './ux/replay.js';
 import * as HT from './ux/hw_tier_pref.js';
 import * as AC from './ux/acoustics.js';
 import * as SJ from './ux/surface_juice.js';
+import { buildIntroTelemetryLines } from './ux/intro_telemetry.js';
+import { buildThinkingOverlayLines } from './sim/m4.js';
 
 const LAT_K = (Math.PI * 0.44) / 0.85; // renderer world-y -> latitude scale
 
@@ -104,7 +107,8 @@ export function createM25Hud(opts) {
       + '<button type="button" class="m25-chip" data-replay-act="pause">PAUSE</button>'
       + '<button type="button" class="m25-chip" data-replay-act="exit">EXIT REPLAY</button>'
       + '<span class="m25-replay-time num" id="m25ReplayTime">0 S</span>';
-    for (const n of [d.ticker, d.alertDot, d.pip, d.codexBtn, d.codex, d.toast, d.replayBar]) document.body.appendChild(n);
+    d.thinkingOverlay = el('div', { id: 'm4ThinkingOverlay', class: 'm4-thinking-overlay', role: 'status', 'aria-label': 'HIVEMIND THINKING OVERLAY', hidden: true });
+    for (const n of [d.ticker, d.alertDot, d.pip, d.codexBtn, d.codex, d.toast, d.replayBar, d.thinkingOverlay]) document.body.appendChild(n);
 
     d.codexBtn.addEventListener('click', () => toggleCodex());
     d.pip.addEventListener('click', (e) => {
@@ -146,7 +150,18 @@ export function createM25Hud(opts) {
     if (!sheet) return;
     const d = st.dom;
     const sec = el('div', { class: 'm25-settings', id: 'm25Settings' });
-    sec.innerHTML = '<label class="field-lbl"><span>PROBE TIER</span><select id="cfgHwTier" class="field-select"></select></label>'
+    const mutDefs = [
+      { id: 'TIDAL', label: 'Tidal Lock' },
+      { id: 'ARCH', label: 'Archipelago' },
+      { id: 'BOMB', label: 'Bombardment' },
+      { id: 'PANTHEON', label: 'Pantheon' },
+      { id: 'SANDBOX', label: 'Sandbox' }
+    ];
+    const mutHtml = mutDefs.map(m => `<label class="m25-mut-chip" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;margin-right:8px;cursor:pointer;"><input type="checkbox" id="cfgMut_${m.id}" data-mutator="${m.id}" /><span>${m.label}</span></label>`).join('');
+    sec.innerHTML = '<div id="m25Mutators" style="margin-bottom:8px;"><span style="display:block;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--mist-quiet);margin-bottom:4px;">WORLD MUTATORS</span>'
+      + `<div style="display:flex;flex-wrap:wrap;gap:4px;">${mutHtml}</div>`
+      + '<p class="m25-note" id="mutatorSeedPreview"></p></div>'
+      + '<label class="field-lbl"><span>PROBE TIER</span><select id="cfgHwTier" class="field-select"></select></label>'
       + '<p class="m25-note" id="hwTierNote"></p>'
       + '<div class="m25-replay-row"><button type="button" class="btn-ghost" id="btnReplayExport">EXPORT REPLAY</button>'
       + '<label class="btn-ghost m25-file-btn">LOAD REPLAY<input type="file" id="replayFile" accept=".json,application/json" hidden></label></div>'
@@ -154,6 +169,19 @@ export function createM25Hud(opts) {
     const foot = sheet.querySelector('.intro-foot');
     sheet.insertBefore(sec, foot || null);
     d.settings = sec;
+    d.mutPreview = sec.querySelector('#mutatorSeedPreview');
+    const syncMutPreview = () => {
+      if (!d.mutPreview) return;
+      const checked = Array.from(sec.querySelectorAll('input[data-mutator]:checked')).map(cb => cb.getAttribute('data-mutator'));
+      const rawSeedEl = document.getElementById('cfgSeed');
+      const rawStr = rawSeedEl ? String(rawSeedEl.value || '').trim() : '';
+      const numMatch = rawStr.match(/\d+/);
+      const baseNum = numMatch ? (Number(numMatch[0]) >>> 0) : 20261209;
+      d.mutPreview.textContent = checked.length ? `SEED CODE: ${formatMutatorSeed(baseNum, checked)}` : '';
+    };
+    sec.querySelectorAll('input[data-mutator]').forEach(cb => cb.addEventListener('change', syncMutPreview));
+    const cfgSeedEl = document.getElementById('cfgSeed');
+    if (cfgSeedEl) cfgSeedEl.addEventListener('input', syncMutPreview);
     d.tierSel = sec.querySelector('#cfgHwTier');
     d.tierNote = sec.querySelector('#hwTierNote');
     d.replayNotice = sec.querySelector('#replayNotice');
@@ -211,6 +239,9 @@ export function createM25Hud(opts) {
     st.chaseCam = CC.createChaseCam();
     st.threatTicker = [];
     st.threatKey = '';
+    st.toastUntil = 0;
+    if (st.dom.toast) st.dom.toast.hidden = true;
+    if (st.dom.ticker) st.dom.ticker.innerHTML = '';
     // Record only a world that started fresh through bindEngine (resetWorld(true)); the replay rebuilds it from the seed.
     st.capture = m25UxActive(engine) && engine === st.freshEngine
       ? RP.createReplayCapture(engine, { hwTier: engine.config && engine.config.hwTier, maxProbes: engine.config && engine.config.maxProbes })
@@ -317,11 +348,18 @@ export function createM25Hud(opts) {
       d.alertDot.hidden = !v.alertDot;
       d.alertDot.classList.toggle('critical', v.alertCritical);
     }
+    if (d.pip && st.active && !st.player) {
+      d.pip.hidden = !SJ.pipVisible(renderer.zoom, v.pipHidden, st.pipPref);
+    }
     return v;
   }
 
-  function toggleTheater() {
-    HS.toggleTheater(st.theater);
+  function toggleTheater(force) {
+    if (typeof force === 'boolean') {
+      if (st.theater.on !== force) HS.toggleTheater(st.theater);
+    } else {
+      HS.toggleTheater(st.theater);
+    }
     syncTheater();
   }
 
@@ -335,12 +373,12 @@ export function createM25Hud(opts) {
     const target = CC.pickChaseTarget(engine, pref);
     if (!target) return;
     st.chaseCam.reducedMotion = reducedMotion();
-    CC.engageChaseCam(st.chaseCam, target, CC.resolveChaseTarget(engine, target), { zoom: renderer.targetZoom, tilt: renderer.targetTilt });
+    CC.engageChaseCam(st.chaseCam, target, CC.resolveChaseTarget(engine, target, renderer.simInterp), { zoom: renderer.targetZoom, tilt: renderer.targetTilt });
   }
 
   function applyChase(engine, rawDt) {
     if (st.chaseCam.mode === CC.CHASE_OFF) return;
-    const res = st.chaseCam.mode === CC.CHASE_TRACK ? CC.resolveChaseTarget(engine, st.chaseCam.target) : null;
+    const res = st.chaseCam.mode === CC.CHASE_TRACK ? CC.resolveChaseTarget(engine, st.chaseCam.target, renderer.simInterp) : null;
     const out = CC.stepChaseCam(st.chaseCam, rawDt, res);
     if (!out) return;
     renderer.panToWorld(out.x, out.y, out.zoom);
@@ -451,6 +489,9 @@ export function createM25Hud(opts) {
     }
     box.innerHTML = '<figure class="m25-fig"><canvas id="timeLapseCanvas" width="200" height="200" aria-label="PLANET HISTORY TIME-LAPSE" role="img"></canvas><figcaption>PLANET HISTORY</figcaption></figure>'
       + `<figure class="m25-fig">${CH.buildPhylogenySvg(CH.countEcotypes(engine.m25.swarm64k, 0))}<figcaption>SWARM PHYLOGENY</figcaption></figure>`;
+    // R58 causal telemetry: 4 one-line rows, full width of the extras box; long rows wrap instead of overflowing.
+    const rows = buildIntroTelemetryLines(engine.m25).map((l) => `<li data-tele="${l.id}">${l.text}</li>`).join('');
+    box.insertAdjacentHTML('beforeend', `<ul id="m25IntroTele" aria-label="CAUSAL TELEMETRY" style="flex:1 1 100%;min-width:0;margin:0;padding:0;list-style:none;font:600 11px ui-monospace,monospace;letter-spacing:0.04em;color:var(--mist);overflow-wrap:anywhere">${rows}</ul>`);
     st.tlStart = performance.now();
   }
 
@@ -516,9 +557,34 @@ export function createM25Hud(opts) {
         d.alertDot.hidden = true;
         d.codex.hidden = true;
         d.toast.hidden = true;
+        if (d.thinkingOverlay) d.thinkingOverlay.hidden = true;
       }
       if (d.settings) d.settings.hidden = !on;
     }
+  }
+
+  function renderM4ThinkingOverlay(engine = getEngine()) {
+    if (!st.built) build();
+    const box = st.dom.thinkingOverlay;
+    if (!box) return 0;
+    const m = engine && engine.m4 && engine.m4.enabled ? engine.m4 : null;
+    if (!m) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return 0;
+    }
+    const lines = buildThinkingOverlayLines(engine).slice(0, 3);
+    box.hidden = lines.length === 0;
+    const key = lines.map((l) => `${l.tier}:${l.text}`).join('|');
+    if (key !== st.m4ThinkKey) {
+      st.m4ThinkKey = key;
+      box.innerHTML = '';
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        box.appendChild(el('div', { class: `m4-think-line tier-${l.tier}`, text: l.text }));
+      }
+    }
+    return lines.length;
   }
 
   // Sim-speed multiplier for E55 First-Avatar Birth Focus (1 when inactive).
@@ -535,6 +601,7 @@ export function createM25Hud(opts) {
       birthScale = 1;
       if (renderer.m25ux) renderer.m25ux.audioVoices = 0;
       audio.updateSpatialAcoustics?.(null);
+      if (engine && engine.m4 && engine.m4.enabled) renderM4ThinkingOverlay(engine);
       return;
     }
     if (engine !== st.boundEngine) onEngineBound(engine);
@@ -579,7 +646,23 @@ export function createM25Hud(opts) {
     if (st.slowAccum >= 0.25) {
       st.slowAccum = 0;
       st.threatTicker = HS.selectTickerChips(HS.snapshotThreats(engine));
+      if (engine && engine.m4 && engine.m4.enabled && engine.m4.interruptBus) {
+        const bus = engine.m4.interruptBus;
+        const m4Evt = bus.activeEvent || (bus.tickerFallbacks.length > 0 ? bus.tickerFallbacks[bus.tickerFallbacks.length - 1] : null);
+        if (m4Evt) {
+          const sev = m4Evt.priority <= 1 ? 3 : (m4Evt.priority <= 2 ? 2 : 1);
+          const chip = {
+            key: `m4int:${m4Evt.eventId}:${m4Evt.step}`,
+            sev,
+            label: bus.activeEvent ? `${m4Evt.label} · 0.1x` : m4Evt.label,
+            x: Number.isFinite(m4Evt.coord) ? Math.max(-1, Math.min(1, m4Evt.coord)) : 0,
+            y: Number.isFinite(m4Evt.coordY) ? Math.max(-0.85, Math.min(0.85, m4Evt.coordY)) : 0
+          };
+          st.threatTicker = [chip, ...st.threatTicker].slice(0, 4);
+        }
+      }
       renderTicker(view.tickerHidden ? [] : st.threatTicker);
+      renderM4ThinkingOverlay(engine);
       const r = CX.updateCodexTracker(st.codex, CX.detectCodexEncounters(engine), modalOpen);
       if (r.toast) showToast(r.toast, now); // E86: null while a modal is open
       if (r.newIds.length && st.codexOpen) toggleCodex(true);
@@ -622,6 +705,10 @@ export function createM25Hud(opts) {
       toggleCodex();
       return true;
     }
+    if (k === 'l' || k === 'L') {
+      renderer.cycleLensMode();  // R81: Normal -> Flow -> Substrata -> Threat
+      return true;
+    }
     return false;
   }
 
@@ -634,9 +721,18 @@ export function createM25Hud(opts) {
     return handled;
   }
 
+  function getM4Attribution(engine = getEngine()) {
+    const m = engine && engine.m4 && engine.m4.enabled ? engine.m4 : null;
+    if (!m) return { drift: [], fidelity: [] };
+    const drift = typeof m.getDriftAttribution === 'function' ? m.getDriftAttribution() : (m.hudDriftSources || []);
+    const fidelity = typeof m.getFidelityAttribution === 'function' ? m.getFidelityAttribution() : (m.hudFidelitySources || []);
+    return { drift: drift.slice(0, 3), fidelity: fidelity.slice(0, 3) };
+  }
+
   return {
     frame, onKey, onEscape, simScale, replayActive, replayFrame, startReplay, exitReplay, recordInput,
-    newWorldConfig, markFreshWorld, onIntrospectionOpen, onEndOpen, toggleTheater,
+    newWorldConfig, markFreshWorld, onIntrospectionOpen, onEndOpen, toggleTheater, getM4Attribution,
+    renderM4ThinkingOverlay,
     isActive: () => st.active,
     state: st
   };

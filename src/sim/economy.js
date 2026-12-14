@@ -7,6 +7,7 @@ import {
 } from './state.js';
 import { isOverrideAllowedM25, stepArchiveInterestWindow, clearPlasmidsOnRecession } from './m25_presence.js';
 import { resetMycelialLeachWindow, m25MicrobialWindowEnd } from './m25_engines.js';
+import { addDeposit, FLAG_WRECK, coldCognitionAt, getFluxAtWorld, routeXp, startSitedTrial, evaluateSitedTrialAt, buildDraftPool, evaluateDominoCollapse, computeQuotas, commitAllHives, commitOrientation, activateSignalSpoof, isSignalSpoofUnlocked } from './m4.js';
 
 export function softCap(x, k) {
   if (!Number.isFinite(x) || x <= k || k <= 0) return x;
@@ -129,6 +130,9 @@ export const economyMethods = {
     if (winX > 0) fid -= exhPen * winX * Math.sqrt(winX);
     const sw = this.m2 && this.m2.swarm;
     if (sw && sw.chaosSpike > 0) fid -= sw.chaosSpike;
+    if (this.m4 && this.m4.enabled && this.m4.swarmScale === 'condensed') {
+      fid += GAME.m4Config?.condensedFidelityBonus ?? 0.08;
+    }
     return Math.max(0.03, Math.min(0.95, fid));
   },
 
@@ -177,6 +181,9 @@ export const economyMethods = {
       while (done < want && (this.m2.transmutedThisWindow || 0) < cap && (this.resources.common || 0) >= cost) {
         this.resources.common -= cost;
         this.resources.uncommon = (this.resources.uncommon || 0) + 1;
+        if (this.m4 && this.m4.enabled && cost > 1) {
+          addDeposit(this.m4.depositPool, { x: this.bivouacs?.[0]?.x || 0, y: this.bivouacs?.[0]?.y || 0, mass: cost - 1, flags: FLAG_WRECK, owner: 0 });
+        }
         this.discoveredResources.uncommon = true;
         this.m2.transmutedThisWindow = (this.m2.transmutedThisWindow || 0) + 1;
         done++;
@@ -189,6 +196,9 @@ export const economyMethods = {
     while (done < want && (rv.transmutedThisWindow || 0) < cap && (rv.res.common || 0) >= cost) {
       rv.res.common -= cost;
       rv.res.uncommon = (rv.res.uncommon || 0) + 1;
+      if (this.m4 && this.m4.enabled && cost > 1) {
+        addDeposit(this.m4.depositPool, { x: rv.x || 0, y: rv.y || 0, mass: cost - 1, flags: FLAG_WRECK, owner: factionId });
+      }
       rv.transmutedThisWindow = (rv.transmutedThisWindow || 0) + 1;
       done++;
     }
@@ -267,6 +277,9 @@ export const economyMethods = {
 
   forceDormancy() {
     if (this.phase === 'accumulation') {
+      if (this.m4 && this.m4.enabled) {
+        this._advanceNextWindow();
+      }
       this._enterIntrospection();
       return true;
     }
@@ -400,7 +413,86 @@ export const economyMethods = {
     return out;
   },
 
+  _settleAccumulationWindowEnd() {
+    // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
+    const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._internal.windowXpStart || 0));
+    const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
+    const prevRank = this.getDirectiveRank(this.windowDirective);
+    const curMastery = this.directiveMastery[this.windowDirective] || 0;
+    const rankCaps = [104, 209, 359, 99999, 99999]; // prevents skipping more than +1 rank per window (thresholds: 35, 105, 210, 360)
+    const nextCap = rankCaps[Math.min(4, Math.max(0, prevRank - 1))];
+    this.directiveMastery[this.windowDirective] = Math.min(nextCap, curMastery + masteryGain);
+    const newRank = this.getDirectiveRank(this.windowDirective);
+    if (newRank > prevRank) {
+      this.logEvent(`DIRECTIVE RANK UP: ${this.windowDirective.toUpperCase()} REACHED RANK ${['I','II','III','IV','V'][newRank - 1]}`);
+    }
+
+    // Safety Valve 4 (R17): 1d Near-Orbit >= 1 Nevenite/window floor
+    if (this.nearOrbitUnlocked && (this.m2.nearOrbitNeveniteThisWindow || 0) < 1.0) {
+      let floorGrant = 1.0 - (this.m2.nearOrbitNeveniteThisWindow || 0);
+      if (this.m25 && this.m25.enabled) {
+        // R44: the floor moves Nevenite out of the finite Nevenite (tier 4) orbital rocks; it never mints.
+        // The rockMassMu ledger covers rocks 0..7 only, and the Nevenite rock is outside it, so debit the rock itself.
+        const orbs = this.orbitalNodes || [];
+        let want = floorGrant;
+        for (let r = 0; r < orbs.length && want > 0; r++) {
+          const on = orbs[r];
+          if (!on || on.tier !== 4 || !(on.amount > 0)) continue;
+          const take = Math.min(want, on.amount);
+          on.amount -= take;
+          want -= take;
+        }
+        floorGrant -= want;
+      }
+      this.resources.nevenite = (this.resources.nevenite || 0) + floorGrant;
+      this.discoveredResources.nevenite = true;
+      this.m2.nearOrbitNeveniteThisWindow = 1.0;
+    }
+
+    // Wave A4: Window-end Metabolic Singularity consolidated mass share evaluation (R33.2)
+    this._evaluateWindowConvergence();
+    // S5 (M2.5): truce frontier, Spire decay and the window dominance share (after the R33.2 shares)
+    if (this.m25 && this.m25.enabled && this.m25.world) this._m25WorldWindowEnd();
+
+    // Equal-Parity Convex Exhaustion End-of-Window Settlement (R31, E13)
+    const exCfg = GAME.antiSnowball.exhaustion;
+    const settleExhaustion = (curX, curStreak, directive, overshootIntegral, elapsed, facId) => {
+      const prevX = curX || 0;
+      let streak = directive === 'aggression' ? (curStreak || 0) + 1 : 0;
+      const meanO = elapsed > 0.1 ? (overshootIntegral / elapsed) : 0;
+      const streakMult = Math.min(exCfg.streakMax, 1 + exCfg.streakStep * Math.max(0, streak - 1));
+      const deltaX = exCfg.gainCoeff * meanO * streakMult;
+      let nextX = prevX;
+      if (deltaX > 0) nextX = Math.min(1.0, nextX + deltaX);
+      if (directive !== 'aggression') {
+        nextX = Math.max(0, exCfg.nonAggroDecayMult * nextX - exCfg.nonAggroDecayFlat);
+      } else if (meanO <= 1e-6) {
+        nextX = Math.max(0, exCfg.safeAggroDecayMult * nextX);
+      }
+      if (nextX - prevX >= 0.04) this._emitExhaustionPulse(facId, 'overextended');
+      else if (prevX - nextX >= 0.03) this._emitExhaustionPulse(facId, 'recovered');
+      return { x: nextX, streak };
+    };
+    const pRes = settleExhaustion(
+      this.exhaustion, this.aggressionStreak, this.windowDirective,
+      this.m2.overshootIntegral || 0, this.m2.windowElapsed || 0, 0
+    );
+    this.exhaustion = pRes.x;
+    this.aggressionStreak = pRes.streak;
+    for (let r = 0; r < this.rivals.length; r++) {
+      const rv = this.rivals[r];
+      if (!rv.alive) continue;
+      const rRes = settleExhaustion(
+        rv.exhaustion || 0, rv.aggressionStreak || 0, rv.directive,
+        rv.overshootIntegral || 0, rv.windowElapsed || 0, rv.id
+      );
+      rv.exhaustion = rRes.x;
+      rv.aggressionStreak = rRes.streak;
+    }
+  },
+
   _enterIntrospection(opts = {}) {
+    const prevPhase = this.phase;
     this.currentDraftEra = opts.era || this.getEraForWindow(this.windowNum);
     this._internal.currentDraftIsBanked = Boolean(opts.isBanked);
     this.m2.swapsUsedThisIntrospection = 0;
@@ -420,26 +512,21 @@ export const economyMethods = {
           const capBase = Math.max(1, typeof this.getEffectiveCapacity === 'function' ? this.getEffectiveCapacity() : (this.capacityBase || 100));
           const usedCap = typeof this.getArchiveUsed === 'function' ? this.getArchiveUsed() : 0;
           const freeRatio = Math.max(0, (capBase - usedCap) / capBase);
-          stepArchiveInterestWindow(this.m25.presence, 0, freeRatio);
+          const prevA = this.m25.presence.archiveInterest[0] || 0;
+          const nextA = stepArchiveInterestWindow(this.m25.presence, 0, freeRatio);
+          if (this.m4 && this.m4.enabled && nextA > prevA) {
+            const core = this.bivouacs && this.bivouacs[0];
+            const coldArch = coldCognitionAt(getFluxAtWorld(this, core ? core.x : 0, core ? core.y : 0)).archiveBonus;
+            if (coldArch > 0) {
+              this.m25.presence.archiveInterest[0] = Math.min(0.20, prevA + (nextA - prevA) * (1 + coldArch));
+            }
+          }
           clearPlasmidsOnRecession(this.m25.presence);
         }
         if (this.m25.engines) {
           resetMycelialLeachWindow(this.m25.engines);
           m25MicrobialWindowEnd(this);
         }
-      }
-
-      // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
-      const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._internal.windowXpStart || 0));
-      const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
-      const prevRank = this.getDirectiveRank(this.windowDirective);
-      const curMastery = this.directiveMastery[this.windowDirective] || 0;
-      const rankCaps = [104, 209, 359, 99999, 99999]; // prevents skipping more than +1 rank per window (thresholds: 35, 105, 210, 360)
-      const nextCap = rankCaps[Math.min(4, Math.max(0, prevRank - 1))];
-      this.directiveMastery[this.windowDirective] = Math.min(nextCap, curMastery + masteryGain);
-      const newRank = this.getDirectiveRank(this.windowDirective);
-      if (newRank > prevRank) {
-        this.logEvent(`DIRECTIVE RANK UP: ${this.windowDirective.toUpperCase()} REACHED RANK ${['I','II','III','IV','V'][newRank - 1]}`);
       }
 
       // E7 Stalemate Escalation: track multi-window contested veins
@@ -459,65 +546,14 @@ export const economyMethods = {
       for (const bp of this.volatileBuffer) bp.decay -= decayRate;
       this.volatileBuffer = this.volatileBuffer.filter(bp => bp.decay > 0.05);
 
-      // Safety Valve 4 (R17): 1d Near-Orbit >= 1 Nevenite/window floor
-      if (this.nearOrbitUnlocked && (this.m2.nearOrbitNeveniteThisWindow || 0) < 1.0) {
-        let floorGrant = 1.0 - (this.m2.nearOrbitNeveniteThisWindow || 0);
-        if (this.m25 && this.m25.enabled) {
-          // R44: the floor moves Nevenite out of the finite Nevenite (tier 4) orbital rocks; it never mints.
-          // The rockMassMu ledger covers rocks 0..7 only, and the Nevenite rock is outside it, so debit the rock itself.
-          const orbs = this.orbitalNodes || [];
-          let want = floorGrant;
-          for (let r = 0; r < orbs.length && want > 0; r++) {
-            const on = orbs[r];
-            if (!on || on.tier !== 4 || !(on.amount > 0)) continue;
-            const take = Math.min(want, on.amount);
-            on.amount -= take;
-            want -= take;
-          }
-          floorGrant -= want;
-        }
-        this.resources.nevenite = (this.resources.nevenite || 0) + floorGrant;
-        this.discoveredResources.nevenite = true;
-        this.m2.nearOrbitNeveniteThisWindow = 1.0;
-      }
-
-      // Wave A4: Window-end Metabolic Singularity consolidated mass share evaluation (R33.2)
-      this._evaluateWindowConvergence();
-
-      // Equal-Parity Convex Exhaustion End-of-Window Settlement (R31, E13)
-      const exCfg = GAME.antiSnowball.exhaustion;
-      const settleExhaustion = (curX, curStreak, directive, overshootIntegral, elapsed, facId) => {
-        const prevX = curX || 0;
-        let streak = directive === 'aggression' ? (curStreak || 0) + 1 : 0;
-        const meanO = elapsed > 0.1 ? (overshootIntegral / elapsed) : 0;
-        const streakMult = Math.min(exCfg.streakMax, 1 + exCfg.streakStep * Math.max(0, streak - 1));
-        const deltaX = exCfg.gainCoeff * meanO * streakMult;
-        let nextX = prevX;
-        if (deltaX > 0) nextX = Math.min(1.0, nextX + deltaX);
-        if (directive !== 'aggression') {
-          nextX = Math.max(0, exCfg.nonAggroDecayMult * nextX - exCfg.nonAggroDecayFlat);
-        } else if (meanO <= 1e-6) {
-          nextX = Math.max(0, exCfg.safeAggroDecayMult * nextX);
-        }
-        if (nextX - prevX >= 0.04) this._emitExhaustionPulse(facId, 'overextended');
-        else if (prevX - nextX >= 0.03) this._emitExhaustionPulse(facId, 'recovered');
-        return { x: nextX, streak };
-      };
-      const pRes = settleExhaustion(
-        this.exhaustion, this.aggressionStreak, this.windowDirective,
-        this.m2.overshootIntegral || 0, this.m2.windowElapsed || 0, 0
+      const alreadySettledM4 = Boolean(
+        this.m4 && this.m4.enabled && (
+          this.m4._windowEndSettled === this.windowNum ||
+          (prevPhase === 'orientation' && !(this.m2 && this.m2.windowElapsed > 0))
+        )
       );
-      this.exhaustion = pRes.x;
-      this.aggressionStreak = pRes.streak;
-      for (let r = 0; r < this.rivals.length; r++) {
-        const rv = this.rivals[r];
-        if (!rv.alive) continue;
-        const rRes = settleExhaustion(
-          rv.exhaustion || 0, rv.aggressionStreak || 0, rv.directive,
-          rv.overshootIntegral || 0, rv.windowElapsed || 0, rv.id
-        );
-        rv.exhaustion = rRes.x;
-        rv.aggressionStreak = rRes.streak;
+      if (!alreadySettledM4) {
+        this._settleAccumulationWindowEnd();
       }
     }
 
@@ -585,6 +621,7 @@ export const economyMethods = {
         fidelityPct
       });
     }
+    const volBpOffers = bpOffers.slice();
     const staticSlots = Math.max(0, 5 - bpOffers.length);
     const staticBps = this._sampleEraPool(availBp, Math.min(staticSlots, availBp.length), effRank, cardWeight);
     for (const sbp of staticBps) bpOffers.push(sbp);
@@ -599,7 +636,25 @@ export const economyMethods = {
       }
     }
 
-    this.introspectionPools = {
+    const m4BpBase = (this.m4 && this.m4.enabled)
+      ? buildDraftPool(this, 'blueprint', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered
+      : null;
+    const m4BpOffered = m4BpBase
+      ? (volBpOffers.length > 0
+        ? (m4BpBase.length >= 5
+          ? [...volBpOffers, ...m4BpBase.slice(0, Math.max(0, 4 - volBpOffers.length)), m4BpBase[m4BpBase.length - 1]]
+          : [...volBpOffers, ...m4BpBase.slice(0, Math.max(0, 5 - volBpOffers.length))])
+        : m4BpBase)
+      : null;
+    const m4Pools = (this.m4 && this.m4.enabled)
+      ? {
+          accumulation: buildDraftPool(this, 'accumulation', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered,
+          hivemind: buildDraftPool(this, 'hivemind', { direction: this.windowDirective, scale: this.m4.swarmScale }).offered,
+          blueprint: m4BpOffered
+        }
+      : null;
+
+    this.introspectionPools = m4Pools || {
       accumulation: accOffers,
       hivemind: hivOffers,
       blueprint: bpOffers
@@ -610,26 +665,29 @@ export const economyMethods = {
       blueprint: []
     };
     // R28: If eligible < 6, disable reroll (-1); else guarantee 1 reroll slot per pool
-    const bpVolatileCount = bpOffers.filter(c => c.kind === 'blueprint_gamble').length;
-    const bpRerollIdx = (availBp.length + bpVolatileCount < 6 || bpOffers.length === 0)
+    const activeAcc = this.introspectionPools.accumulation;
+    const activeHiv = this.introspectionPools.hivemind;
+    const activeBp = this.introspectionPools.blueprint;
+    const bpVolatileCount = activeBp.filter(c => c.kind === 'blueprint_gamble').length;
+    const bpRerollIdx = (availBp.length + bpVolatileCount < 6 || activeBp.length === 0)
       ? -1
-      : (bpOffers.length > bpVolatileCount
-        ? bpVolatileCount + Math.floor(this.rng.draft() * (bpOffers.length - bpVolatileCount))
-        : Math.floor(this.rng.draft() * bpOffers.length));
+      : (activeBp.length > bpVolatileCount
+        ? bpVolatileCount + Math.floor(this.rng.draft() * (activeBp.length - bpVolatileCount))
+        : Math.floor(this.rng.draft() * activeBp.length));
     this.introspectionRerolls = {
-      accumulation: (availAcc.length >= 6 && accOffers.length > 0) ? Math.floor(this.rng.draft() * accOffers.length) : -1,
-      hivemind: (availHiv.length >= 6 && hivOffers.length > 0) ? Math.floor(this.rng.draft() * hivOffers.length) : -1,
+      accumulation: (availAcc.length >= 6 && activeAcc.length > 0) ? Math.floor(this.rng.draft() * activeAcc.length) : -1,
+      hivemind: (availHiv.length >= 6 && activeHiv.length > 0) ? Math.floor(this.rng.draft() * activeHiv.length) : -1,
       blueprint: bpRerollIdx
     };
 
     // Compatibility alias for existing single-pick headless tests
-    this.introspectionOffers = [bpOffers[0], hivOffers[0], accOffers[0]];
+    this.introspectionOffers = [activeBp[0], activeHiv[0], activeAcc[0]];
 
     if (this.autoCycle) {
       this.introspectionPicks = {
-        accumulation: accOffers.length >= 2 ? [0, 1] : (accOffers.length === 1 ? [0] : []),
-        hivemind: hivOffers.length >= 2 ? [0, 1] : (hivOffers.length === 1 ? [0] : []),
-        blueprint: bpOffers.length >= 2 ? [0, 1] : (bpOffers.length === 1 ? [0] : [])
+        accumulation: activeAcc.length >= 2 ? [0, 1] : (activeAcc.length === 1 ? [0] : []),
+        hivemind: activeHiv.length >= 2 ? [0, 1] : (activeHiv.length === 1 ? [0] : []),
+        blueprint: activeBp.length >= 2 ? [0, 1] : (activeBp.length === 1 ? [0] : [])
       };
       this.confirmIntrospectionPools();
     }
@@ -927,7 +985,7 @@ export const economyMethods = {
           id: card.id,
           title: card.title,
           era: card.era || 'early',
-          rarity: card.rarity || 'Core',
+          rarity: card.rarityLabel || (typeof card.rarity === 'string' ? card.rarity : 'Core'),
           tag: card.tag || 'Schema',
           rank: nextRank
         });
@@ -996,7 +1054,7 @@ export const economyMethods = {
       title: card.title,
       pool: card.pool || 'core',
       tag: card.bpType || card.tag || 'Core',
-      rarity: card.rarity || 'Core',
+      rarity: card.rarityLabel || (typeof card.rarity === 'string' ? card.rarity : 'Core'),
       rank: nextRank
     });
 
@@ -1022,6 +1080,11 @@ export const economyMethods = {
         this._advanceNextWindow();
         return;
       }
+      if (this.m4 && this.m4.enabled) {
+        this.phase = 'accumulation';
+        this.phaseTime = 0;
+        return;
+      }
       this.directiveLocked = false;
       this.directivePrompt = true;
       this.phase = 'contemplation';
@@ -1029,6 +1092,20 @@ export const economyMethods = {
       if (this.autoCycle) {
         this.chooseDirective(this.windowDirective);
       }
+      return;
+    }
+    if (this.m4 && this.m4.enabled) {
+      this.observedFunctions.fill(0);
+      this.observedCategories.fill(0);
+      this.observedAberrations = 0;
+      this.windowTelemetry.harvested = 0;
+      this.windowTelemetry.replications = 0;
+      this.windowTelemetry.insights = 0;
+      this.windowTelemetry.revelations = 0;
+      this.windowTelemetry.anomalies = 0;
+      this.windowTelemetry.aberrations = 0;
+      this.phase = 'accumulation';
+      this.phaseTime = 0;
       return;
     }
     this._advanceNextWindow();
@@ -1055,6 +1132,10 @@ export const economyMethods = {
   },
 
   _advanceNextWindow() {
+    if (this.m4 && this.m4.enabled) {
+      this._settleAccumulationWindowEnd();
+      this.m4._windowEndSettled = this.windowNum + 1;
+    }
     // Prepare next window (unlock fresh Window Directive choice for next Contemplation)
     this.windowNum++;
     this.directiveLocked = false;
@@ -1073,20 +1154,28 @@ export const economyMethods = {
       this.m2.convergence.rivalWindowMass = Object.create(null);
     }
     this._internal.windowXpStart = this.schemaXp + this.appliedXp;
-    this.observedFunctions.fill(0);
-    this.observedCategories.fill(0);
-    this.observedAberrations = 0;
-    this.windowTelemetry.harvested = 0;
-    this.windowTelemetry.replications = 0;
-    this.windowTelemetry.insights = 0;
-    this.windowTelemetry.revelations = 0;
-    this.windowTelemetry.anomalies = 0;
-    this.windowTelemetry.aberrations = 0;
+    if (!(this.m4 && this.m4.enabled)) {
+      this.observedFunctions.fill(0);
+      this.observedCategories.fill(0);
+      this.observedAberrations = 0;
+      this.windowTelemetry.harvested = 0;
+      this.windowTelemetry.replications = 0;
+      this.windowTelemetry.insights = 0;
+      this.windowTelemetry.revelations = 0;
+      this.windowTelemetry.anomalies = 0;
+      this.windowTelemetry.aberrations = 0;
+    }
 
     // Assign fresh trial-and-error Blueprint for next Contemplation
     if (this.activeTrials.length < GAME.memory.maxActiveTrials) {
       const nextTier = Math.min(5, 1 + Math.floor(this.windowNum / 3));
-      this.activeTrials.push(this._createBlueprint(nextTier, Math.floor(this.rng.improv() * 6), 'TRIAL'));
+      const bp = this._createBlueprint(nextTier, Math.floor(this.rng.improv() * 6), 'TRIAL');
+      this.activeTrials.push(bp);
+      if (this.m4 && this.m4.enabled) {
+        const site = this.bivouacs[this.bivouacs.length - 1] || this.bivouacs[0] || { x: 0, y: 0 };
+        const st = startSitedTrial(this, { id: bp.id, siteKind: 'planet', x: site.x, y: site.y, owner: 0 });
+        if (st) st.odds = evaluateSitedTrialAt(this, { x: site.x, y: site.y });
+      }
     }
 
     // Rivals ACTUALLY play Introspection between windows: personality-aware Directive + real optimizations!
@@ -1134,6 +1223,50 @@ export const economyMethods = {
     if (this.playerProbeCount === 0 && this.coreHp > 0 && this.bivouacs[0]) {
       this.spawnProbe(this.bivouacs[0].x + 0.004, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
       this.logEvent('CORE RESERVES DEPLOYED · SEED PROBE AWAKENED', this.bivouacs[0].x, this.bivouacs[0].y);
+    }
+
+    if (this.m4 && this.m4.enabled) {
+      this.m4.spoofUsed.fill(0);
+      this.m4.activeSpoofs.fill(null);
+      this.m4.orientationLocked.fill(0);
+      if (this.m4.interruptBus) this.m4.interruptBus.resetWindow();
+      if (Array.isArray(this.m4.activePhageScrambles)) {
+        for (let i = 0; i < this.m4.activePhageScrambles.length; i++) {
+          const sc = this.m4.activePhageScrambles[i];
+          if (sc && sc.untilWindow < this.windowNum) this.m4.activePhageScrambles[i] = null;
+        }
+      }
+      evaluateDominoCollapse(this);
+      const activeHives = 1 + (Array.isArray(this.rivals) ? this.rivals.filter((r) => r && r.alive !== false).length : 0);
+      this.m4.quotas = computeQuotas({ maxProbes: this.m4.maxProbesHeader, activeHives });
+      this.m4.quotaRecomputedPhases.push('orientation');
+      commitAllHives(this);
+      if (isSignalSpoofUnlocked(this) && Array.isArray(this.rivals)) {
+        const spoofDirs = ['collection', 'expansion', 'aggression', 'consolidation'];
+        for (let rIdx = 0; rIdx < this.rivals.length; rIdx++) {
+          const rv = this.rivals[rIdx];
+          if (!rv || !rv.alive || rv.disposition === 'vassal' || rv.disposition === 'merged') continue;
+          const g = this.m4.policyGenomes?.[rv.id];
+          const deceptive = rv.personality === 'paranoid' || rv.personality === 'architect' || rv.personality === 'ascetic'
+            || Boolean(g && (g[2] >= 250 || g[6] >= 250));
+          if (!deceptive) continue;
+          const curIdx = spoofDirs.indexOf(rv.directive || 'collection');
+          const offset = ((this.windowNum + rv.id) % 3) + 1;
+          const shownDirection = spoofDirs[(curIdx >= 0 ? curIdx + offset : offset) % spoofDirs.length];
+          const realScale = this.m4.factionScales?.[rv.id] || 'swarm';
+          const shownScale = realScale === 'swarm' ? 'condensed' : 'swarm';
+          activateSignalSpoof(this, rv.id, { shownDirection, shownScale });
+        }
+      }
+      this.phase = 'orientation';
+      this.phaseTime = 0;
+      if (this.autoCycle) {
+        if (!this.m4.orientationLocked || this.m4.orientationLocked[0] !== this.windowNum) {
+          commitOrientation(this, 0, { direction: this.windowDirective || 'collection', scale: this.m4.swarmScale || 'swarm' });
+        }
+        this._enterIntrospection();
+      }
+      return true;
     }
 
     this.phase = 'contemplation';
@@ -1186,6 +1319,9 @@ export const economyMethods = {
         this.fxRipples.push({ x: homeX, y: homeY, r: 0.002, maxR: 0.026, color: '#7dd3fc', ttl: 1.4, maxTtl: 1.4 });
       }
       const sw = this.m2 && this.m2.swarm;
+      const coldArchMult = (this.m4 && this.m4.enabled)
+        ? (1 + coldCognitionAt(getFluxAtWorld(this, homeX, homeY)).archiveBonus)
+        : 1.0;
       // R24: Artery haul bonus (+15% * D fed through R28 soft-cap k=0.60)
       let arteryHaulMul = 1.0;
       if (sw && sw.routeEdge[i] >= 0) {
@@ -1224,7 +1360,7 @@ export const economyMethods = {
           this.cargoType[i] = 0;
         } else {
           const repCost = this._getRepCost(wTier, wCat, wCat === CAT_DIRECTOR);
-          this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0);
+          this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
           if (canQuarantine) {
             // R26 Path A: Quarantine Smelter — 0.5x safe refine, queue cap 64, 0 Chaos, 0 infection
             homeCache.qQueue = (homeCache.qQueue || 0) + 1;
@@ -1269,13 +1405,36 @@ export const economyMethods = {
         }
       } else if (this.cargoType[i] === CARGO_ENERGY) {
         const eMult = dir.id === 'consolidation' ? 1.30 : 1.0;
-        const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult;
+        const m25FragE = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag) ? this.m25.engines.myceliaFrag[0] : 0;
+        const fragMulE = m25FragE > 0 ? Math.max(0.1, 1 - m25FragE) : 1.0;
+        const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * arteryHaulMul * eMult * fragMulE;
         this.energy = Math.min(this.energyCap, this.energy + eGain);
-        this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult;
+        if (this.m4 && this.m4.enabled) {
+          const xpInc = eGain * 0.08;
+          const rawXp = (this.xpCarry[i] + xpInc) * dir.schemaMult * this.mods.xpGainMult * coldArchMult;
+          const routed = routeXp(this, { id: i, x: homeX, y: homeY, xp: rawXp, faction: 0 }, prio?.id);
+          const core0 = this.bivouacs[0];
+          const atCore = !core0 || (((homeX - core0.x) * (homeX - core0.x) + (homeY - core0.y) * (homeY - core0.y)) < 0.0009);
+          if (atCore) {
+            this.schemaXp += rawXp;
+            this.xpCarry[i] = 0;
+          } else if (routed.bankAt === 'core') {
+            this.xpCarry[i] += xpInc;
+          } else {
+            this.schemaXp += rawXp * routed.schemaShare;
+            this.appliedXp += rawXp * routed.appliedShare;
+            if (routed.volatile) this.m4.volatileXp = (this.m4.volatileXp || 0) + rawXp * routed.appliedShare;
+            this.xpCarry[i] = 0;
+          }
+        } else {
+          this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * coldArchMult;
+        }
       } else {
         const tierIdx = Math.min(4, this.cargoType[i]);
         const resId = GAME.resources[tierIdx].id;
-        const gain = this.cargo[i] * this.mods.haulMult * arteryHaulMul * (sp.harvestMult || 1.0) * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0);
+        const m25Frag = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag) ? this.m25.engines.myceliaFrag[0] : 0;
+        const fragMul = m25Frag > 0 ? Math.max(0.1, 1 - m25Frag) : 1.0;
+        const gain = this.cargo[i] * this.mods.haulMult * arteryHaulMul * (sp.harvestMult || 1.0) * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0) * fragMul;
         this.resources[resId] += gain;
         this.discoveredResources[resId] = true;
         this.windowTelemetry.harvested += gain;
@@ -1295,14 +1454,69 @@ export const economyMethods = {
           }
         }
         if (dir.id === 'collection') {
-          this.resources.common += gain * 0.15;
-          if (tierIdx >= 1) this.resources.uncommon += gain * 0.10;
+          if (this.m25 && this.m25.enabled && this.m25.traceMu) {
+            // R44 Option A: debit Collection trace bonus (integer milli-units) from probe's 16x12 traceMu block (0 minted)
+            const traceMu = this.m25.traceMu;
+            let nx = (this.px[i] + 1.0) * 0.5;
+            nx = nx - Math.floor(nx);
+            const bx = Math.max(0, Math.min(15, (nx * 16) | 0));
+            const by = Math.max(0, Math.min(11, (((this.py[i] + 0.85) / 1.70) * 12) | 0));
+            const baseOff = (by * 16 + bx) * 3;
+            let wantMu = Math.floor(gain * 0.15 * 1000);
+            if (wantMu > 0) {
+              const prefT = tierIdx >= 4 ? 2 : (tierIdx >= 3 ? 1 : 0);
+              for (let k = 0; k < 3 && wantMu > 0; k++) {
+                const tIdx = (prefT + k) % 3;
+                const off = baseOff + tIdx;
+                const avail = traceMu[off];
+                if (avail <= 0) continue;
+                const takeMu = avail < wantMu ? avail : wantMu;
+                traceMu[off] = avail - takeMu;
+                wantMu -= takeMu;
+                const addAmt = takeMu / 1000;
+                if (tIdx === 0) {
+                  this.resources.rare += addAmt;
+                  this.discoveredResources.rare = true;
+                } else if (tIdx === 1) {
+                  this.resources.exotic += addAmt;
+                  this.discoveredResources.exotic = true;
+                } else {
+                  this.resources.nevenite += addAmt;
+                  this.discoveredResources.nevenite = true;
+                }
+              }
+            }
+          } else {
+            this.resources.common += gain * 0.15;
+            if (tierIdx >= 1) this.resources.uncommon += gain * 0.10;
+          }
         }
         if (tierIdx === 1 && this.energyCap < 180) this.energyCap = Math.min(180, this.energyCap + gain * 0.35);
-        this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0);
+        if (this.m4 && this.m4.enabled) {
+          const xpInc = gain * 0.18;
+          const rawXp = (this.xpCarry[i] + xpInc) * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
+          const routed = routeXp(this, { id: i, x: homeX, y: homeY, xp: rawXp, faction: 0 }, prio?.id);
+          const core0 = this.bivouacs[0];
+          const atCore = !core0 || (((homeX - core0.x) * (homeX - core0.x) + (homeY - core0.y) * (homeY - core0.y)) < 0.0009);
+          if (atCore) {
+            this.schemaXp += rawXp;
+            this.xpCarry[i] = 0;
+          } else if (routed.bankAt === 'core') {
+            this.xpCarry[i] += xpInc;
+          } else {
+            this.schemaXp += rawXp * routed.schemaShare;
+            this.appliedXp += rawXp * routed.appliedShare;
+            if (routed.volatile) this.m4.volatileXp = (this.m4.volatileXp || 0) + rawXp * routed.appliedShare;
+            this.xpCarry[i] = 0;
+          }
+        } else {
+          this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0) * coldArchMult;
+        }
       }
     } else if (fac > 0 && fac < 255 && rv && rv.alive) {
-      const rvGain = this.cargo[i] * (rv.mods?.haulMult || 1.0) * (rvSp?.harvestMult || 1.0) * (rvDir?.id === 'collection' ? 1.15 : 1.0);
+      const rvFrag = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag && fac < 16) ? this.m25.engines.myceliaFrag[fac] : 0;
+      const rvFragMul = rvFrag > 0 ? Math.max(0.1, 1 - rvFrag) : 1.0;
+      const rvGain = this.cargo[i] * (rv.mods?.haulMult || 1.0) * (rvSp?.harvestMult || 1.0) * (rvDir?.id === 'collection' ? 1.15 : 1.0) * rvFragMul;
       rv.mass = (rv.mass || 0) + rvGain;
       if (this.m2?.convergence) {
         const rvPhys = Math.max(1, rv.id < 32 ? (this._factionCounts[rv.id] || 1) : 1);
@@ -1314,10 +1528,15 @@ export const economyMethods = {
       const rvTierIdx = Math.min(4, Math.max(0, this.cargoType[i] < 5 ? this.cargoType[i] : 0));
       const rvResId = GAME.resources[rvTierIdx].id;
       rv.res[rvResId] = (rv.res[rvResId] || 0) + rvGain;
+      if (this.m4 && this.m4.enabled && rvGain < this.cargo[i]) {
+        addDeposit(this.m4.depositPool, { x: homeX, y: homeY, mass: this.cargo[i] - rvGain, flags: FLAG_WRECK, owner: fac });
+      }
       if (homeCache) homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + rvGain);
     }
     this.cargo[i] = 0;
-    this.xpCarry[i] = 0;
+    if (!(this.m4 && this.m4.enabled && fac === 0 && this.xpCarry[i] > 0)) {
+      this.xpCarry[i] = 0;
+    }
     this._goalF[i] = 0;
     this._pickNeedTarget(i, fac, cat, homeX, homeY);
   },
@@ -1340,7 +1559,9 @@ export const economyMethods = {
         this.resources.common -= 42;
         this.resources.uncommon -= 10;
         this.resources.rare -= 6;
-        this.bivouacs.push({ x: pxI, y: pyI, hp: 100, kind: 'relay' });
+        const biv = { x: pxI, y: pyI, hp: 100, kind: 'relay' };
+        if (this.m4 && this.m4.enabled) biv.mass = 58;
+        this.bivouacs.push(biv);
         this.revealFog(pxI, pyI, 0.044);
         this._buildStructCd = 9.0;
         const prevX = this.exhaustion || 0;
@@ -1361,10 +1582,13 @@ export const economyMethods = {
           if (dcx * dcx + dcy * dcy < 0.001296) return;
         }
         if (!this._isDryLandPos(pxI, pyI, 0.02, 0.44)) return;
-        if (this.resources.common >= 8) this.resources.common -= 8;
+        let cachePaid = 4;
+        if (this.resources.common >= 8) { this.resources.common -= 8; cachePaid = 8; }
         else this.resources.uncommon -= 4;
         const isQ = Boolean(this.mods.quarantineSmelt);
-        this.caches.push({ x: pxI, y: pyI, stored: 0, cap: 120, faction: 0, isQuarantine: isQ, qQueue: 0, qProgress: 0 });
+        const cacheObj = { x: pxI, y: pyI, stored: 0, cap: 120, faction: 0, isQuarantine: isQ, qQueue: 0, qProgress: 0 };
+        if (this.m4 && this.m4.enabled) cacheObj.mass = cachePaid;
+        this.caches.push(cacheObj);
         this.revealFog(pxI, pyI, 0.028);
         this._buildStructCd = this.mods.bridgeSpan ? 3.0 : 5.0;
         this._pushFloater(pxI, pyI, isQ ? '+ Quarantine Smelter' : '+ Resource Cache', isQ ? '#38d9c0' : '#d8a657');
@@ -1457,11 +1681,15 @@ export const economyMethods = {
     if (!resObj || !GAME.soldierRepCostExtra) return;
     const extra = GAME.soldierRepCostExtra[Math.min(4, Math.max(0, tIdx))];
     if (!extra) return;
-    if (extra.common) resObj.common = Math.max(0, (resObj.common || 0) - extra.common);
-    if (extra.uncommon) resObj.uncommon = Math.max(0, (resObj.uncommon || 0) - extra.uncommon);
-    if (extra.rare) resObj.rare = Math.max(0, (resObj.rare || 0) - extra.rare);
-    if (extra.exotic) resObj.exotic = Math.max(0, (resObj.exotic || 0) - extra.exotic);
-    if (extra.nevenite) resObj.nevenite = Math.max(0, (resObj.nevenite || 0) - extra.nevenite);
+    let spent = 0;
+    if (extra.common) { const d = Math.min(resObj.common || 0, extra.common); resObj.common = (resObj.common || 0) - d; spent += d; }
+    if (extra.uncommon) { const d = Math.min(resObj.uncommon || 0, extra.uncommon); resObj.uncommon = (resObj.uncommon || 0) - d; spent += d; }
+    if (extra.rare) { const d = Math.min(resObj.rare || 0, extra.rare); resObj.rare = (resObj.rare || 0) - d; spent += d; }
+    if (extra.exotic) { const d = Math.min(resObj.exotic || 0, extra.exotic); resObj.exotic = (resObj.exotic || 0) - d; spent += d; }
+    if (extra.nevenite) { const d = Math.min(resObj.nevenite || 0, extra.nevenite); resObj.nevenite = (resObj.nevenite || 0) - d; spent += d; }
+    if (this.m4 && this.m4.enabled && spent > 0) {
+      addDeposit(this.m4.depositPool, { x: this.bivouacs?.[0]?.x || 0, y: this.bivouacs?.[0]?.y || 0, mass: spent, flags: FLAG_WRECK, owner: resObj === this.resources ? 0 : -1 });
+    }
   },
 
   _canAffordRepTier(tIdx, isDirector = false, isSoldier = false) {
@@ -1488,11 +1716,15 @@ export const economyMethods = {
     const effIdx = Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx));
     const cost = table[effIdx];
     if (!cost) return;
-    if (cost.common) this.resources.common -= cost.common;
-    if (cost.uncommon) this.resources.uncommon -= cost.uncommon;
-    if (cost.rare) this.resources.rare -= cost.rare;
-    if (cost.exotic) this.resources.exotic -= cost.exotic;
-    if (cost.nevenite) this.resources.nevenite -= cost.nevenite;
+    let spent = 0;
+    if (cost.common) { this.resources.common -= cost.common; spent += cost.common; }
+    if (cost.uncommon) { this.resources.uncommon -= cost.uncommon; spent += cost.uncommon; }
+    if (cost.rare) { this.resources.rare -= cost.rare; spent += cost.rare; }
+    if (cost.exotic) { this.resources.exotic -= cost.exotic; spent += cost.exotic; }
+    if (cost.nevenite) { this.resources.nevenite -= cost.nevenite; spent += cost.nevenite; }
+    if (this.m4 && this.m4.enabled && spent > 0) {
+      addDeposit(this.m4.depositPool, { x: this.bivouacs?.[0]?.x || 0, y: this.bivouacs?.[0]?.y || 0, mass: spent, flags: FLAG_WRECK, owner: 0 });
+    }
     if (isSoldier) this._spendSoldierExtra(tIdx, this.resources);
   },
 
@@ -1529,6 +1761,10 @@ export const economyMethods = {
     if (needR) this.resources.rare -= needR;
     if (needE) this.resources.exotic -= needE;
     if (needN) this.resources.nevenite -= needN;
+    const spent = needC + needU + needR + needE + needN;
+    if (this.m4 && this.m4.enabled && spent > 0) {
+      addDeposit(this.m4.depositPool, { x: this.bivouacs?.[0]?.x || 0, y: this.bivouacs?.[0]?.y || 0, mass: spent, flags: FLAG_WRECK, owner: 0 });
+    }
   },
 
   _harvestProbeNode(i, fac, cat, tier) {
@@ -1563,8 +1799,18 @@ export const economyMethods = {
       if (nd.owner === -1) nd.owner = fac;
       else if (nd.owner !== fac) nd.contested = true;
       if (fac === 0) {
-        this.appliedXp += pulled * 0.22 * this._curPrio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
-        this.xpCarry[i] += pulled * 0.12;
+        if (this.m4 && this.m4.enabled) {
+          if (this._curPrio?.id === 'self') {
+            const xpInPlace = pulled * 0.22 * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
+            this.appliedXp += xpInPlace;
+            this.m4.volatileXp = (this.m4.volatileXp || 0) + xpInPlace;
+          } else {
+            this.xpCarry[i] += pulled * (0.12 + 0.22);
+          }
+        } else {
+          this.appliedXp += pulled * 0.22 * this._curPrio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
+          this.xpCarry[i] += pulled * 0.12;
+        }
         if (pulled > 0) this._emitAudio('harvest', this.px[i], this.py[i], 0.5 + nd.tier * 0.1, nd.tier, 0.55);
       }
     }
