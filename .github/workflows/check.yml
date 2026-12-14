@@ -4,6 +4,7 @@ name: checks
 # A private repo skips the pull-request run (Actions minutes; its merge gate is the local full lane, AGENTS.md "Checks"); a manual run still works.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +16,9 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # The pull request label acceptance-change lets one change edit tests/acceptance/ and a game file (tools/check.py lock rule).
+      NMB_ACCEPTANCE_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'acceptance-change') && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

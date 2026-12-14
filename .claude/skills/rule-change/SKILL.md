@@ -15,7 +15,7 @@ AGENTS.md "Rule text" holds the gate: the Maintainer approves the exact text. Th
 4. It is personal style for every chat: the Maintainer's account preferences. You cannot change them; give the full text to paste.
 5. It applies to one task or thing: a row in docs/DECISIONS.md. That is a record, not a rule.
 
-This project owns its whole AGENTS.md (AGENTS.md "Kit origin"): a change to "Hard rules" or "Defaults" follows the steps below here, then a relock of AGENTS.md (`.claude/skills/kit-update/SKILL.md`).
+This project owns its whole AGENTS.md (AGENTS.md "Kit origin"): a change outside "Commands" and "Project rules" follows the steps below here, then a relock of AGENTS.md (`python3 scripts/check_lock.py --relock "AGENTS.md (kit sections)"`).
 
 Before a new rule, check or stricter cap: list what it would fail today in every fleet repo, with a fix plan, in `docs/reviews/YYYY-MM-DD-<topic>-debt.md`, with the line `debt-check: <hash>` for the hash that `python3 scripts/bloat_check.py --rules` prints (T5).
 
