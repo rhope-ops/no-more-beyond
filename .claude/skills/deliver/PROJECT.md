@@ -1,6 +1,6 @@
 # Deliver: what No More Beyond adds
 
-Read with `.claude/skills/deliver/SKILL.md`; this file wins over it (AGENTS.md "Kit files").
+Read with `.claude/skills/deliver/SKILL.md`; this file wins over it (AGENTS.md "Skills").
 
 ## Git safety
 On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks force-pushes to `main`. Other agents' work lives on shared branches, so:

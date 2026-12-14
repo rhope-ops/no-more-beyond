@@ -1,6 +1,6 @@
 # Handoff: what No More Beyond adds
 
-Read with `.claude/skills/handoff/SKILL.md`; this file wins over it (AGENTS.md "Kit files"). docs/NEXT_PROMPT.md is the short index of the files below.
+Read with `.claude/skills/handoff/SKILL.md`; this file wins over it (AGENTS.md "Skills"). docs/NEXT_PROMPT.md is the short index of the files below.
 
 ## Start every session
 1. Pull `main` and read every file in `docs/status/` (one file per open workstream).
