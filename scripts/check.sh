@@ -614,7 +614,7 @@ wall=$(( $(now) - t0 ))
 timeline="TIME  $lane lane $(secs "$wall") s wall; slowest: ${slow%, }"
 echo "$timeline"
 [ "$lane" = full ] && items=("check=$(secs "$wall")" ${items[@]+"${items[@]}"})
-if [ -f scripts/bloat_check.py ] && [ "${#items[@]}" -gt 0 ]; then  # warn only: .claude/skills/audit/SKILL.md "A slow run"
+if [ -f scripts/bloat_check.py ] && [ "${#items[@]}" -gt 0 ]; then  # warn only: the audit skill "A slow run"
   rec=""; [ "$record" = 1 ] && [ "$fail" -eq 0 ] && rec=--record
   python3 scripts/bloat_check.py --compare "${items[@]}" $rec 2>&1 | tail -n 1
 fi
