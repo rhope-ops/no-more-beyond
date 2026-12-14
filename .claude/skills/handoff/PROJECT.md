@@ -1,6 +1,6 @@
 # Handoff: what No More Beyond adds
 
-Read with `.claude/skills/handoff/SKILL.md`; this file wins over it (AGENTS.md "Skills"). docs/NEXT_PROMPT.md is the short index of the files below.
+Read with the `handoff` skill (plugin `anthropic-skills:handoff`); this file wins over it (AGENTS.md "Skills"). docs/NEXT_PROMPT.md is the short index of the files below.
 
 ## Start every session
 1. Pull `main` and read every file in `docs/status/` (one file per open workstream).
@@ -17,3 +17,9 @@ Commit what passes before your context or usage runs out; uncommitted work is lo
 
 ## Current task
 Status is one file per open workstream in `docs/status/` (rules in "Handoff" above). Read all of them at session start; `python3 tools/branches.py` lists branches not on `main`.
+
+## Kept from the repo copy of 2026-12-14 (not in the plugin skill; these win over it)
+
+- Approved plan: A plan made from a source plan first lists every source item as in, out or later, with a count table; the Maintainer approves that list before the plan; `python3 scripts/log_check.py --coverage <file>` fails on an unmarked or "ask" row or a count mismatch (T7).
+- 5. Deliver it like any change (`.claude/skills/deliver/SKILL.md`): a handoff alone is lane A.
+- Session names, step 6. Archive (the Maintainer, 2026-12-14): never archive the Maintainer's own top-level session. A coordinator archives a child session it started only when every pull request of that child is merged or closed, its checks were green, a fresh review passed, nothing the child started is pending, and nothing waits on the Maintainer; it lists each archived session in its turn summary. For a top-level session, write in the turn summary that it is ready for the Maintainer to review and archive, and leave it open.

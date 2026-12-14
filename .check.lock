@@ -4,12 +4,10 @@
   ".claude/agents/reviewer.md": "c9f6f4117a52883f44abaa637f7a37c7da60254e9b8065218d9184b5e12f236a",
   ".claude/agents/scout.md": "977d957d96b90c3b8c9d9793456d57401952810b9aa17cb25c34955381771e2d",
   ".claude/agents/worker.md": "c8c1bb3bfc51bc2aff5b52ea90afb07e9b0eddc0572313a4e2e879a436b5397f",
-  ".claude/rule-tests.md": "3fcccba71976c8d4f65cd651396e4bf44a4557ecf5ecbe5204e31322d31d1ff1",
+  ".claude/rule-tests.md": "2cac3d90f6c8e9daddb7d9ac7992f5b6ca260869e08bb02cd2aacaaef8d5159c",
   ".claude/skills/audit/SKILL.md": "b597d2e6d10579c06c55b1c818115e234d37179463e9cbcab7321fb65b4892d9",
   ".claude/skills/data-change/SKILL.md": "cba4f8e2f9a8148d0c8dbc8b227666c9fb7de89e5fa5b707678fc18314136695",
-  ".claude/skills/delegate/SKILL.md": "09cf13b5741ff407844fa1f389c123606bfc4f84fc0566efefda5c4dcf6dffb4",
-  ".claude/skills/deliver/SKILL.md": "ea4cf2d0ce2c1da5e6dfbb35cb3e0f325da8414d6f90575861f8f2314875af12",
-  ".claude/skills/handoff/SKILL.md": "0fd9671607969a9b1d519b4ccb3d090d5b56ffa8d742aa11c91b8e470d9bc189",
+  ".claude/skills/deliver/SKILL.md": "84076d9933a1a1ceeddff74f33b4b705566c4530e8aab1a42f759c11bc09f4b2",
   ".claude/skills/instructions/SKILL.md": "b298e4f42dc8d0eeb87a5fb56ea6dcf20c0c2471195d03c874256ae8e74488aa",
   ".claude/skills/personal-data/SKILL.md": "b7a80d586c8f9212bb7d77f6b33e039b6c9d7f76af504323e050ec630eabfc85",
   ".claude/skills/project-log/SKILL.md": "ab979c9a3fc6a51b66fd876f65fd5008e1e6611f78827019c884e4d286a5f9b0",
@@ -18,7 +16,7 @@
   ".claude/skills/verify/measure.mjs": "7558802e88715bd8624ff2252280ef6c088b70d995422be88d3d8829935eb102",
   ".github/workflows/check.yml": "670492dd12ebfe290442eea404998f2406896de9aee23e2a0983447075941a76",
   ".pylintrc": "4bee6da564b476989e6b2234be187032c81c0d8b9c664558d6ffc67599c3fe98",
-  "AGENTS.md (kit sections)": "3266a51355426d849cd80293c857267e87f95ca055ce4bd1c682a54e88847c9b",
+  "AGENTS.md (kit sections)": "83607156d5712a3d3949adbb895c7651f3928b7b133e8bd13871ffb9cb86f39a",
   "docs/brand/fulcrum.css": "58953ec99a252954ddecfe4ef232e844582cd59f39e8d75b8be0fb6d85d5cc7e",
   "docs/brand/fulcrum.json": "e8ada71c83455d5e789f430dc96ba4b299ba56be3205f7b35413ec6fa3711e6d",
   "docs/code-standard.md": "aae1e8c64ad52a517edc10d5244dbb4104bc3f1381ee1fefa88a77187fbae756",
@@ -69,7 +67,7 @@
   "scripts/git-hooks/pre-push": "170ca31be142d559d3fa2137c42325fad55f7f57d743222cc8dc888b7659e3f1",
   "scripts/log_check.py": "9d6746631d9bc0a6cfa9b087a039677156bd6c3ffb9cfcd9c2e4752a7939a026",
   "scripts/log_check_plan.py": "57b3bcd43815430f485dafaa7327e1baf0d801a93f624788aa57620bdef1f842",
-  "scripts/session_checkin.sh": "6fd886079591ccbadd1900ef04a20cad0c323f9c8a363a58b370efba8130e741",
+  "scripts/session_checkin.sh": "d31f3ef14b8421df428908a54c5c0196901ab10a0e4755648bd840fc21fb7ae9",
   "scripts/skill_use.py": "182f1199f0c9d8d632bd9eb12d242d7ecef85b3504f08615607f36dfeef4414d",
   "scripts/stop_check.py": "55195a5a01e5ceaa502605a2fd5f341abd7c0178bcffcb988c87f752d896c6b2",
   "scripts/timeline.py": "a1cfb13087d27243fb3c19603402c754032a5f77d59c52bfe93841305249af47",
@@ -81,12 +79,13 @@
  "overrides": [
   ".claude/rule-tests.md",
   ".claude/skills/audit/SKILL.md",
-  ".claude/skills/handoff/SKILL.md",
+  ".claude/skills/deliver/SKILL.md",
   ".claude/skills/project-log/SKILL.md",
   ".claude/skills/rule-change/SKILL.md",
   ".github/workflows/check.yml",
   "AGENTS.md (kit sections)",
-  "scripts/check.sh"
+  "scripts/check.sh",
+  "scripts/session_checkin.sh"
  ],
  "version": "13.1.1"
 }
