@@ -17,7 +17,7 @@ AGENTS.md "Rule text" holds the gate: the Maintainer approves the exact text. Th
 
 This project owns its whole AGENTS.md (AGENTS.md "Kit origin"): a change outside "Commands" and "Project rules" follows the steps below here, then a relock of AGENTS.md (`python3 scripts/check_lock.py --relock "AGENTS.md (kit sections)"`).
 
-Before a new rule, check or stricter cap: list what it would fail today in every fleet repo, with a fix plan, in `docs/reviews/YYYY-MM-DD-<topic>-debt.md`, with the line `debt-check: <hash>` for the hash that `python3 scripts/bloat_check.py --rules` prints (T5).
+Before a new rule, check or stricter cap: list what it would fail today in this repo, with a fix plan, in `docs/reviews/YYYY-MM-DD-<topic>-debt.md`, with the line `debt-check: <hash>` for the hash that `python3 scripts/bloat_check.py --rules` prints (T5).
 
 ## Suggest (end-of-turn summary)
 
