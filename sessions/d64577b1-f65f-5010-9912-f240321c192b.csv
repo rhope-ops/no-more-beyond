@@ -1,0 +1,5 @@
+message_id,timestamp,turn,session_id,repo,model,source,agent,agent_id,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,cache_write_1h_tokens,speed,web_search_requests,inference_geo,skill_use
+msg_011Ci1tQjagykYbXrEK8ZKDm,2026-12-14T15:53:01.977Z,1,d64577b1-f65f-5010-9912-f240321c192b,no-more-beyond,claude-opus-5-5,main,main,,2,31171,63978,1116,31171,standard,0,global,
+msg_011Ci1tRXRUkLUJmH8KMpBV6,2026-12-14T15:53:13.026Z,1,d64577b1-f65f-5010-9912-f240321c192b,no-more-beyond,claude-opus-5-5,main,main,,2,1504,95149,289,1504,standard,0,global,
+msg_011Ci1tS7RsN5M6ttngtiAHP,2026-12-14T15:53:21.480Z,1,d64577b1-f65f-5010-9912-f240321c192b,no-more-beyond,claude-opus-5-5,main,main,,4,477,96653,147,477,standard,0,global,
+msg_011Ci1tSYkd6zv7x28f9WuFN,2026-12-14T15:53:29.174Z,1,d64577b1-f65f-5010-9912-f240321c192b,no-more-beyond,claude-opus-5-5,main,main,,2,164,97130,199,164,standard,0,global,
