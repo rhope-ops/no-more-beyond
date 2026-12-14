@@ -482,7 +482,7 @@ const REND_OUTCOME_RGB = [
   [0.98, 0.34, 0.48]  // OUT_ABERRATION
 ];
 
-const REND_INTENT_COL = ['#38d9c0', '#38d9c0', '#f5be41', '#e2ecf8', '#7dd3fc', '#fb7185', '#38bdf8'];
+const REND_INTENT_COL = [TOKENS.insight, TOKENS.insight, TOKENS.revelation, TOKENS.intentReturn, TOKENS.ionStorm, TOKENS.threat, TOKENS.normalOut];
 const REND_ACT_NAMES = ['Idle', 'Harvesting', 'Siphoning energy', 'Returning', 'Charting', 'Engaging', 'Replicating'];
 const REND_CARGO_NAMES = ['Common', 'Uncommon', 'Rare', 'Exotic', 'Nevenite', 'Energy', 'Salvage'];
 
@@ -1211,6 +1211,8 @@ uniform float uTime;
 uniform float uRenderScale; // back-buffer pixels per device pixel (lag fix 2026-12-12); keeps screen-pixel line widths
 uniform float uRecession;
 uniform vec4 uQuakeInfo;
+uniform vec4 uUmbra;
+uniform vec4 uSolarFx;
 out vec4 fragColor;
 
 float hash31(vec3 p) {
@@ -1358,6 +1360,29 @@ void main() {
   float twi = exp(-pow((ndotl + 0.04) * 5.0, 2.0)) * (0.11 + 0.13 * uRecession);
   vec3 twiCol = mix(vec3(0.14, 0.42, 0.78), vec3(0.84, 0.48, 0.22), uRecession * 0.78);
   litCol += twiCol * twi;
+
+  // Phase C (M4) R98: Umbra Track Eclipse Disc (vec4 uUmbra: xyz=sphere dir, w=angular radius, 0 new draws)
+  if (uUmbra.w > 0.001) {
+    float uAng = acos(clamp(dot(P, normalize(uUmbra.xyz)), -1.0, 1.0));
+    float umbraCore = 1.0 - smoothstep(uUmbra.w * 0.52, uUmbra.w, uAng);
+    float penumbra = smoothstep(uUmbra.w * 0.48, uUmbra.w * 0.88, uAng) * (1.0 - smoothstep(uUmbra.w * 0.88, uUmbra.w * 1.24, uAng));
+    litCol *= (1.0 - 0.76 * umbraCore);
+    litCol += vec3(0.98, 0.46, 0.18) * penumbra * 0.34 * max(0.25, day);
+  }
+  // Phase C (M4) R97/R98: 3-beam Solar Burning scorch (uSolarFx.xyz) + Rolling Terminator Frost glint (uSolarFx.w)
+  if (uSolarFx.z > 0.01) {
+    vec2 bd = vec2(wx - uSolarFx.x, wy - uSolarFx.y);
+    bd.x -= 2.0 * round(bd.x * 0.5);
+    float bDist = length(bd);
+    float burnCore = (1.0 - smoothstep(0.012, 0.068, bDist)) * uSolarFx.z;
+    float burnRing = smoothstep(0.040, 0.068, bDist) * (1.0 - smoothstep(0.068, 0.105, bDist)) * uSolarFx.z;
+    litCol += vec3(1.0, 0.76, 0.28) * burnCore * 0.72 + vec3(1.0, 0.36, 0.12) * burnRing * 0.40;
+  }
+  if (uSolarFx.w > 0.01) {
+    float frostBand = smoothstep(0.18, -0.22, ndotl) * (1.0 - isWater * 0.65) * revealed;
+    float crystal = pow(max(0.0, noise3(P * 92.0)), 2.8);
+    litCol += vec3(0.48, 0.84, 1.0) * frostBand * (0.12 + 0.28 * crystal) * uSolarFx.w;
+  }
 
   if (uLensTerritory > 0.01 && revealed > 0.05) {
     float gLon = 1.0 - smoothstep(0.0, 0.030, abs(fract(wx * 9.0) - 0.5));
@@ -1625,6 +1650,7 @@ uniform vec3 uCamBack;
 uniform vec3 uHivePal[16];
 uniform sampler2D uFogTex;
 uniform sampler2D uGeoTex;
+uniform int uThermalMask; // R100 Wave C5: bitmask of Condensed factions emitting Nightside Thermal Signatures (W4+)
 
 out vec3 vNorm;
 out vec3 vColor;
@@ -1633,6 +1659,7 @@ out float vEmissive;
 out vec3 vLocal;  // unmorphed mesh position: spectrum angle and cross lines (probe look "Blend")
 out vec3 vWorld;  // world position: flat facet normal in PROBE_FS
 out float vDanger; // phage danger flash weight, applied after the style A spectrum (red stays the danger cue)
+out float vThermal; // R100 Wave C5: Nightside Thermal Signature glow for MK-IV/MK-V Condensed elites
 
 vec3 worldToSphere(vec2 w) {
   float lon = w.x * 3.14159265;
@@ -1684,7 +1711,9 @@ void main() {
   }
 
   vec2 geoUV = vec2((pWorld.x + 1.0) * 0.5, clamp((pWorld.y + 0.85) / 1.70, 0.0, 1.0));
-  if (faction != 0u && texture(uFogTex, geoUV).g < 0.08) {
+  float sunDot = dot(sphereN, normalize(uSun));
+  bool thermalSig = (uThermalMask != 0) && (((uThermalMask >> int(faction)) & 1) != 0) && (tier >= 3u) && (sunDot < 0.05);
+  if (faction != 0u && !thermalSig && texture(uFogTex, geoUV).g < 0.08) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     return;
   }
@@ -1715,14 +1744,12 @@ void main() {
     lp.z *= 1.65; lp.x *= 1.15;
   } else if (role == 6u) {
     lp *= 2.35;
-  } else {
-    lp.y *= 1.55; lp.x *= 1.25; lp.z *= 0.45; // Cluster Glyph chevron
   }
 
   lp.z *= uLineageScale[linIdx].z;
 
   float tierSc = 1.0 + float(tier) * 0.11;
-  float sc = uProbeScale * tierSc * ((role == 7u) ? 1.85 : 1.0);
+  float sc = uProbeScale * tierSc;
   if (repMorph > 0u) sc *= (0.35 + 0.65 * m);
 
   // Probe rebuild: the silhouette stands facing the camera with its foot on the ground and its nose up, as in the
@@ -1747,10 +1774,11 @@ void main() {
   if (phage != 0u) baseCol = mix(baseCol, vec3(0.98, 0.28, 0.44), 0.45 + 0.25 * sin(uTime * 8.0));
   else if (plasmid != 0u) baseCol = mix(baseCol, vec3(0.82, 0.56, 1.0), 0.35);
 
-  float nightBoost = 1.0 + 0.45 * smoothstep(0.15, -0.25, dot(sphereN, normalize(uSun)));
+  float nightBoost = 1.0 + 0.45 * smoothstep(0.15, -0.25, sunDot);
   vColor = baseCol;
   vMat = aMat;
-  vEmissive = ((isChain != 0u || role == 6u || role == 7u) ? 1.35 : 1.0) * nightBoost;
+  vThermal = thermalSig ? (0.72 + 0.28 * sin(uTime * 5.0 + float(faction))) : 0.0;
+  vEmissive = ((isChain != 0u || role == 6u || thermalSig) ? 1.45 : 1.0) * nightBoost;
   vLocal = silLocal;
   vWorld = worldPos;
   vDanger = (phage != 0u) ? (0.45 + 0.25 * sin(uTime * 8.0)) : 0.0;
@@ -1769,6 +1797,7 @@ in float vEmissive;
 in vec3 vLocal;
 in vec3 vWorld;
 in float vDanger;
+in float vThermal;
 uniform vec3 uSun;
 uniform vec3 uKiteLight;    // probe rebuild: light from the screen's upper left, as in the preview's facet shade
 uniform float uProbeLook;   // 0 = style A, 1 = style E (outline)
@@ -1789,7 +1818,9 @@ void main() {
   float rimPx = (2.0 - vMat) / max(fwidth(vMat), 1e-4);
   if (uProbeLook > 0.5) {
     if (rimPx > max(1.0, 0.9 * uRenderScale)) discard;
-    fragColor = vec4(vColor * 0.85, 1.0);
+    vec3 outCol = vColor * 0.85;
+    if (vThermal > 0.01) outCol = mix(outCol, vec3(1.0, 0.44, 0.14), vThermal * 0.82);
+    fragColor = vec4(outCol, 1.0);
     return;
   }
   vec3 N = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
@@ -1806,6 +1837,7 @@ void main() {
     col = mix(col, KITE_LINE, crossA * 0.5);
   }
   col = mix(col, vec3(0.98, 0.28, 0.44), vDanger);
+  if (vThermal > 0.01) col = mix(col, vec3(1.0, 0.44, 0.14), vThermal * 0.75);
   float rimW = max(1.0, 1.2 * uRenderScale);
   col = mix(col, KITE_LINE, 1.0 - smoothstep(rimW - 0.5, rimW + 0.5, rimPx));
   fragColor = vec4(col, 1.0);
@@ -2028,9 +2060,12 @@ void main() {
       // Charge-up (vState above its 0.5 rest level) adds accent colour and light; scale so no channel clips, so the hue
       // (the owner tint, the gold sling charge) survives.
       float charge = clamp(vState - 0.5, 0.0, 1.0);
+      // Core mandala rings carry XP in vTier as 2 + xp (other rings: vTier <= 1, xp 0): brighter and lighter with XP
+      float xp = vTier >= 2.0 ? clamp(vTier - 2.0, 0.0, 1.0) : 0.0;
       col = mix(kLine, vAccent, 0.5 + 0.35 * charge) * (mt == 2 ? 1.15 : 0.72 + 0.28 * sunDiff)
-          * clamp(aMax * 1.6, 0.15, 1.0) * (1.0 + charge * 0.5);
+          * clamp(aMax * 1.6, 0.15, 1.0) * (1.0 + charge * 0.5) * (1.0 + 0.35 * xp);
       col /= max(1.0, max(col.r, max(col.g, col.b)));
+      col = mix(col, kLine, 0.30 * xp);
     } else if (mt == 2) {
       float pulse = 0.92 + 0.12 * sin(uTime * 3.0 + vPhase);
       col = mix(vAccent, kLine, 0.5) * (1.05 + max(0.0, vState) * 0.4) * pulse;
@@ -2053,8 +2088,9 @@ void main() {
     else col = mix(col, vec3(0.22, 0.18, 0.16), sen * 0.26);
   }
 
-  // Hover / Followed / Apex / Emergence highlight pulse (vState > 0.75)
-  if (vState > 0.75) {
+  // Hover / Followed / Apex / Emergence highlight pulse (vState > 0.75). Not on style A rings: their charge-up above
+  // already brightens them with the hue kept, and this Fresnel add turned their grazing edges pale.
+  if (vState > 0.75 && uKite < 1.5) {
     float sel = clamp((vState - 0.75) * 1.4, 0.0, 1.0);
     float sp = 0.65 + 0.35 * sin(uTime * 5.2);
     col += mix(vAccent, vec3(1.0, 0.92, 0.68), 0.45) * fres * sel * sp * 0.85;
@@ -2514,7 +2550,9 @@ export class NMBRenderer {
       uTime:          gl.getUniformLocation(this._progPlanet, 'uTime'),
       uRenderScale:   gl.getUniformLocation(this._progPlanet, 'uRenderScale'),
       uRecession:     gl.getUniformLocation(this._progPlanet, 'uRecession'),
-      uQuakeInfo:     gl.getUniformLocation(this._progPlanet, 'uQuakeInfo')
+      uQuakeInfo:     gl.getUniformLocation(this._progPlanet, 'uQuakeInfo'),
+      uUmbra:         gl.getUniformLocation(this._progPlanet, 'uUmbra'),
+      uSolarFx:       gl.getUniformLocation(this._progPlanet, 'uSolarFx')
     };
     this._uSunLoc = this._uPlanet.uSun;
     this._uAtmo = {
@@ -2554,7 +2592,8 @@ export class NMBRenderer {
       uGeoTex:           gl.getUniformLocation(this._progProbe, 'uGeoTex'),
       uProbeLook:        gl.getUniformLocation(this._progProbe, 'uProbeLook'),
       uProbeCross:       gl.getUniformLocation(this._progProbe, 'uProbeCross'),
-      uRenderScale:      gl.getUniformLocation(this._progProbe, 'uRenderScale')
+      uRenderScale:      gl.getUniformLocation(this._progProbe, 'uRenderScale'),
+      uThermalMask:      gl.getUniformLocation(this._progProbe, 'uThermalMask')
     };
     this._uShadow = {
       uViewProj: gl.getUniformLocation(this._progShadow, 'uViewProj')
@@ -3072,7 +3111,11 @@ export class NMBRenderer {
     gl.uniform3f(this._uProbe.uSun, sunX, sunY, sunZ);
     gl.uniform1f(this._uProbe.uTime, t);
     gl.uniform1f(this._uProbe.uZoom, this.zoom);
-    gl.uniform1f(this._uProbe.uProbeScale, probeScale);
+    const szKnee = GAME.m25Config?.swarmSizeKnee ?? 16384;
+    const szFloor = GAME.m25Config?.swarmSizeFloor ?? 0.55;
+    const szExp = GAME.m25Config?.swarmSizeExp ?? 0.16;
+    const densityScale = active > szKnee ? Math.max(szFloor, Math.pow(szKnee / active, szExp)) : 1.0;
+    gl.uniform1f(this._uProbe.uProbeScale, probeScale * densityScale);
     // Probe rebuild: camera basis for the standing silhouettes, and the preview's upper-left facet light in world space
     const vM = this._view;
     const rx = vM[0], ry = vM[4], rz = vM[8], ux = vM[1], uy = vM[5], uz = vM[9], bx = vM[2], by = vM[6], bz = vM[10];
@@ -3089,6 +3132,13 @@ export class NMBRenderer {
     gl.uniform1f(this._uProbe.uRenderScale, this.renderScale || 1);
     gl.uniform1iv(this._uProbe.uLineageOfFaction, this._uLineageOfFacBuf);
     gl.uniform3fv(this._uProbe.uHivePal, this._uHivePalBuf);
+    let thermalMask = 0;
+    if (engine.m4 && engine.m4.enabled && (engine.windowNum || 1) >= 4 && Array.isArray(engine.m4.factionScales)) {
+      for (let f = 0; f < engine.m4.factionScales.length && f < 16; f++) {
+        if (engine.m4.factionScales[f] === 'condensed') thermalMask |= (1 << f);
+      }
+    }
+    gl.uniform1i(this._uProbe.uThermalMask, thermalMask);
 
     // Probe rebuild (2026-12-12): every probe draws on its own at every zoom; the per-cell cluster icons (R61) are gone.
 
@@ -3501,6 +3551,11 @@ export class NMBRenderer {
     return this.spaceRenderer.pickBodyAt(sx, sy, engine, this.w, this.h, this.zoom);
   }
 
+  screenToSpaceWorld(sx, sy) {
+    if (!this.spaceRenderer) return null;
+    return this.spaceRenderer.screenToWorld(sx, sy);
+  }
+
   _getMiracleWorldPos(engine) {
     const mp = engine && engine.miraclePrompt;
     if (!mp) return null;
@@ -3719,6 +3774,9 @@ export class NMBRenderer {
       const a = this._sunAngleOverride;
       sunX = Math.sin(a) * 0.92; sunY = 0.36; sunZ = Math.cos(a) * 0.92;
       this._sunAngle = a;
+    } else if (engine.m4?.enabled && engine.m4._sunDirTmp) {
+      sunX = engine.m4._sunDirTmp[0]; sunY = engine.m4._sunDirTmp[1]; sunZ = engine.m4._sunDirTmp[2];
+      this._sunAngle = Math.atan2(sunX, sunZ);
     } else if (engine.m25?.enabled && engine.m25.sunVec) {
       sunX = engine.m25.sunVec.x; sunY = engine.m25.sunVec.y; sunZ = engine.m25.sunVec.z;
       this._sunAngle = engine.m25.sunVec.angle || 0;
@@ -3833,6 +3891,18 @@ export class NMBRenderer {
     } else {
       gl.uniform4f(this._uPlanet.uQuakeInfo, 0.0, 0.0, 0.0, 0.0);
     }
+    const m4Umbra = (engine.m4 && engine.m4.enabled && engine.m4.umbraDisc) ? engine.m4.umbraDisc : null;
+    if (m4Umbra && m4Umbra[3] > 0.001) {
+      gl.uniform4f(this._uPlanet.uUmbra, m4Umbra[0], m4Umbra[1], m4Umbra[2], m4Umbra[3]);
+    } else {
+      gl.uniform4f(this._uPlanet.uUmbra, 0.0, 0.0, 1.0, 0.0);
+    }
+    const m4Fx = (engine.m4 && engine.m4.enabled && engine.m4.solarFx) ? engine.m4.solarFx : null;
+    if (m4Fx) {
+      gl.uniform4f(this._uPlanet.uSolarFx, m4Fx[0], m4Fx[1], m4Fx[2], m4Fx[3]);
+    } else {
+      gl.uniform4f(this._uPlanet.uSolarFx, 0.0, 0.0, 0.0, 0.0);
+    }
     gl.bindVertexArray(this._planetVao);
     gl.drawElements(gl.TRIANGLES, this._planetIndexCount, gl.UNSIGNED_INT, 0);
     drawCalls++;
@@ -3926,7 +3996,7 @@ export class NMBRenderer {
     if (engine.pings) {
       for (let pi = 0; pi < engine.pings.length; pi++) {
         const p = engine.pings[pi];
-        const rgb = hexToRgb01(p.color || '#d8a657');
+        const rgb = hexToRgb01(p.color || TOKENS.nevenite);
         const pH = 0.024 + (p.tierIdx || 0) * 0.014;
         this._surfacePosInto(p.x, p.y, 0.0008, sA);
         this._pushCone(sA[0], sA[1], sA[2], coreScale * 0.44, sA[3], sA[4], sA[5], pH, rgb[0], rgb[1], rgb[2], 0.48, 0.20, 4.0, pi * 1.1);
@@ -3970,12 +4040,43 @@ export class NMBRenderer {
       }
     }
 
+    // Phase C (M4) Wave C2: Heliostat beams, 3-beam Solar Burning rings & FLAG_FROST Deposit markers (existing Line batch -> 0 new draws)
+    if (engine.m4 && engine.m4.enabled) {
+      const m4Relays = engine.m4.modularRelays;
+      if (Array.isArray(m4Relays) && m4Relays.length > 0) {
+        for (let k = 0; k < m4Relays.length; k++) {
+          const r = m4Relays[k];
+          if (!r || r.destroyed || r.module !== 'heliostat mirror' || !r.sourceSunlit) continue;
+          const tx = r.targetX ?? r.x ?? 0;
+          const ty = r.targetY ?? r.y ?? 0;
+          pushConduitArc(r.x || 0, r.y || 0, tx, ty, 1.0, 0.84, 0.34, 0.92, k * 1.1);
+          _rendPushGeodesicRing(this, pushLine, r.x || 0, r.y || 0, 0.014, 0.0020, 16, false, 1.0, 0.88, 0.42, 0.85, 0);
+        }
+        if (engine.m4.solarFx && engine.m4.solarFx[2] > 0.01) {
+          _rendPushGeodesicRing(this, pushLine, engine.m4.solarFx[0], engine.m4.solarFx[1], 0.042, 0.0024, 24, false, 1.0, 0.48, 0.14, 0.95, 0);
+          _rendPushGeodesicRing(this, pushLine, engine.m4.solarFx[0], engine.m4.solarFx[1], 0.022, 0.0032, 16, false, 1.0, 0.86, 0.32, 0.95, 0);
+        }
+      }
+      const dPool = engine.m4.depositPool;
+      if (dPool && dPool.count > 0) {
+        const capFrost = Math.min(dPool.count, 128);
+        for (let d = 0; d < capFrost; d++) {
+          if ((dPool.flags[d] & 4) === 0) continue; // FLAG_FROST
+          const fx = dPool.x[d], fy = dPool.y[d];
+          const p0 = this._surfacePos(fx, fy, 0.0012);
+          const p1 = this._surfacePos(fx, fy, 0.012);
+          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 0.56, 0.92, 1.0, 0.92);
+          _rendPushGeodesicRing(this, pushLine, fx, fy, 0.012, 0.0016, 12, false, 0.48, 0.86, 1.0, 0.85, 0);
+        }
+      }
+    }
+
     if (engine.fxPillars) {
       for (let k = 0; k < engine.fxPillars.length; k++) {
         const pl = engine.fxPillars[k];
         if (!_rendIsRevealed(engine, pl.x, pl.y)) continue;
         const fade = Math.max(0, Math.min(1, pl.ttl / Math.max(0.01, pl.maxTtl || 2.0)));
-        const rgb = hexToRgb01(pl.color || '#f5be41');
+        const rgb = hexToRgb01(pl.color || TOKENS.revelation);
         const pH = 0.044 + this.zoom * 0.075;
         this._surfacePosInto(pl.x, pl.y, 0.0008, sA);
         this._pushCone(sA[0], sA[1], sA[2], (0.0038 + this.zoom * 0.012) * (0.6 + 0.4 * fade), sA[3], sA[4], sA[5], pH, rgb[0], rgb[1], rgb[2], 0.55 * fade, 1.25, 5.5, k);
@@ -4174,7 +4275,7 @@ export class NMBRenderer {
           REND_MESH_RING,
           sB[0], sB[1], sB[2], coreScale * rs.scM,
           sB[3], sB[4], sB[5], t * gyroSpd * rs.spdM,
-          rs.p, rs.r, 1.0, 0.55,
+          rs.p, rs.r, 1.0, 2.0 + xpBoost, // tierNorm 2 + xp: the ring shader's XP channel (REND_MESH_FS, uKite 2)
           0.048, 0.068, 0.102, 0.18 + xpBoost * 0.42,
           rs.col[0], rs.col[1], rs.col[2], 0.5 + rk * 1.7
         );
@@ -4197,6 +4298,82 @@ export class NMBRenderer {
         );
         if (core0) {
           pushConduitArc(rl.x, rl.y, core0.x, core0.y, 0.30, 0.88, 0.82, 0.44, b * 0.9);
+        }
+      }
+    }
+
+    // R49: Living Player Avatar — scaled monolith + aspect-tinted mandala ring (0 new draw calls)
+    if (engine.m25 && engine.m25.enabled && engine.m25.coop && engine.m25.coop.avAlive[0] === 1 && engine.m25.player) {
+      const pl = engine.m25.player;
+      const asp = Math.max(0, Math.min(4, engine.m25.coop.avAspect[0] | 0));
+      const avCols = [
+        [0.92, 0.74, 0.34], // 0: Quarry Sovereign
+        [0.96, 0.42, 0.48], // 1: Vanguard Monolith
+        [0.34, 0.88, 0.80], // 2: Wayfinder Engine
+        [0.42, 0.86, 0.96], // 3: Nexus Loom
+        [0.76, 0.62, 0.94]  // 4: Oracle Catalyst
+      ];
+      const ac = avCols[asp];
+      this._surfacePosInto(pl.avX, pl.avY, 0.0003, sA);
+      this._pushShadowOrScar(sA[0], sA[1], sA[2], coreScale * 1.12, sA[3], sA[4], sA[5], 0.48, 0, 0, 0, 3.1);
+      this._pushMeshInst(
+        REND_MESH_CORE,
+        sA[0], sA[1], sA[2], coreScale * 0.68,
+        sA[3], sA[4], sA[5], t * 0.14,
+        0, 0, 1.0, 0.78,
+        0.052, 0.068, 0.104, 0.36,
+        ac[0], ac[1], ac[2], 1.7 + asp
+      );
+      this._surfacePosInto(pl.avX, pl.avY, 0.0003 + coreScale * 0.88, sB);
+      this._pushMeshInst(
+        REND_MESH_RING,
+        sB[0], sB[1], sB[2], coreScale * 1.15,
+        sB[3], sB[4], sB[5], t * gyroSpd * 1.15,
+        0.34, -0.26, 1.0, 2.35,
+        0.048, 0.068, 0.102, 0.38,
+        ac[0], ac[1], ac[2], 2.1 + asp
+      );
+    }
+
+    // R45: Visible Cognitive Propagation Waves radiating from Core + live Forward Relays (<= 16 ring instances, spherical-cap placement, 0 new draw calls)
+    if (engine.m25 && engine.m25.enabled && engine.m25.presence && engine.bivouacs && engine.bivouacs.length > 0) {
+      const pr = engine.m25.presence;
+      const curTick = engine.m25.tick | 0;
+      const wCnt = pr.wvCount[0] | 0;
+      const reduced = Boolean(this.reducedMotion || engine.config?.reducedMotion);
+      const maxEmitters = Math.min(4, engine.bivouacs.length);
+      const dMaxSpan = Math.max(0.28, Math.min(1.25, (pr.docDMax[0] || 18) * 0.028));
+      const rSurf = 1.012;
+      let waveInstances = 0;
+      for (let s = 0; s < wCnt && waveInstances < 16; s++) {
+        const emitT = pr.wvEmit[s];
+        const wT = pr.wvT[s] || 60;
+        const age = curTick - emitT;
+        if (age < 0 || age > wT) continue;
+        let u = age / Math.max(1, wT);
+        if (reduced) u = Math.round(u * 4) * 0.25;
+        const theta = Math.min(1.35, 0.045 + u * dMaxSpan);
+        const cTh = Math.cos(theta);
+        const sTh = Math.sin(theta);
+        const fade = Math.max(0.08, 1.0 - u * 0.88);
+        const docRisk = ((pr.wvDoc[s] || 0) / 3) | 0;
+        const wCol = docRisk === 2 ? [0.95, 0.56, 0.38] : (docRisk === 0 ? [0.38, 0.88, 0.82] : [0.46, 0.86, 0.98]);
+        for (let b = 0; b < maxEmitters && waveInstances < 16; b++) {
+          const em = engine.bivouacs[b];
+          if (!em) continue;
+          this._surfacePosInto(em.x, em.y, 0, sA);
+          const ux = sA[3], uy = sA[4], uz = sA[5];
+          const cr = rSurf * cTh;
+          const ringRad = rSurf * sTh;
+          this._pushMeshInst(
+            REND_MESH_RING,
+            ux * cr, uy * cr, uz * cr, ringRad,
+            ux, uy, uz, 0,
+            0, 0, 1.0, 2.0 + fade,
+            0.04, 0.07, 0.11, fade * 0.65,
+            wCol[0], wCol[1], wCol[2], s * 1.1 + b * 0.4
+          );
+          waveInstances++;
         }
       }
     }
@@ -4243,7 +4420,7 @@ export class NMBRenderer {
       for (let ri = 0; ri < engine.rivals.length; ri++) {
         const rv = engine.rivals[ri];
         if (!rv.alive) continue;
-        const rRgb = hexToRgb01(rv.species?.rivalColor || '#d96b6b');
+        const rRgb = hexToRgb01(rv.species?.rivalColor || TOKENS.rivalA);
         const coreRev = _rendIsRevealed(engine, rv.x, rv.y);
         const coreLive = coreRev && _rendIsLive(engine, rv.x, rv.y);
 
@@ -4406,7 +4583,7 @@ export class NMBRenderer {
       if (isAberr) { ar = 0.98; ag = 0.28; ab = 0.44; }
       else if (isRev || isMiracleProbe) { ar = 0.98; ag = 0.80; ab = 0.30; }
       else if (!isPlayer) {
-        const rRgb = hexToRgb01(engine.rivals && engine.rivals[fac - 1]?.species?.rivalColor || '#d96b6b');
+        const rRgb = hexToRgb01(engine.rivals && engine.rivals[fac - 1]?.species?.rivalColor || TOKENS.rivalA);
         ar = rRgb[0]; ag = rRgb[1]; ab = rRgb[2];
       }
       else if (isSky) { ar = 0.56; ag = 0.88; ab = 1.0; }
@@ -4860,7 +5037,7 @@ export class NMBRenderer {
           const rRad = typeof engine.getTerritoryRadius === 'function'
             ? engine.getTerritoryRadius(rv.id, !isLive)
             : 0.085;
-          const rRgb = hexToRgb01(rv.species?.rivalColor || '#d96b6b');
+          const rRgb = hexToRgb01(rv.species?.rivalColor || TOKENS.rivalA);
           _rendPushGeodesicRing(this, pushLine, rv.x, rv.y, rRad, 0.0022, 32, true, rRgb[0], rRgb[1], rRgb[2], (isLive ? 0.74 : 0.38) * tF, -t * 0.06);
           if (rv.relays) {
             for (let rb = 0; rb < rv.relays.length; rb++) {
@@ -4923,7 +5100,7 @@ export class NMBRenderer {
       if (engine.pings) {
         for (let pi = 0; pi < engine.pings.length; pi++) {
           const p = engine.pings[pi];
-          const rgb = hexToRgb01(p.color || '#d8a657');
+          const rgb = hexToRgb01(p.color || TOKENS.nevenite);
           // M9: Authoritative sim pull radius (matches geodesic sim check 1:1!)
           const pullR = typeof engine.getPingPullRadius === 'function'
             ? engine.getPingPullRadius(p)
@@ -4953,8 +5130,11 @@ export class NMBRenderer {
         const di = dIds[k];
         if (!engine.alive[di] || engine.faction[di] !== 0) continue;
         dShown++;
-        _rendPushGeodesicRing(this, pushLine, engine.px[di], engine.py[di], dRad, 0.0022, 20, true, 0.96, 0.78, 0.36, 0.44 * aF, t * 0.3);
-        _rendPushGeodesicRing(this, pushLine, engine.px[di], engine.py[di], 0.024, 0.0028, 12, false, 0.35, 0.90, 0.84, 0.78 * aF, -t * 0.4);
+        const dip = this.simInterp ? this.simInterp.at(engine, di) : null;
+        const dx = dip ? dip[0] : engine.px[di];
+        const dy = dip ? dip[1] : engine.py[di];
+        _rendPushGeodesicRing(this, pushLine, dx, dy, dRad, 0.0022, 20, true, 0.96, 0.78, 0.36, 0.44 * aF, t * 0.3);
+        _rendPushGeodesicRing(this, pushLine, dx, dy, 0.024, 0.0028, 12, false, 0.35, 0.90, 0.84, 0.78 * aF, -t * 0.4);
       }
     }
 
@@ -5059,7 +5239,7 @@ export class NMBRenderer {
       for (let k = 0; k < engine.fxShots.length; k++) {
         const sh = engine.fxShots[k];
         if (!_rendIsLive(engine, sh.x1, sh.y1) && !_rendIsLive(engine, sh.x2, sh.y2)) continue;
-        const rgb = hexToRgb01(sh.color || '#fb7185');
+        const rgb = hexToRgb01(sh.color || TOKENS.threat);
         if (cleanFx) {
           // R64: Animated tapered tracer bolts clamped to <= 0.018 max length
           let dx = sh.x2 - sh.x1, dy = sh.y2 - sh.y1;
@@ -5081,7 +5261,7 @@ export class NMBRenderer {
       for (let k = 0; k < engine.fxBursts.length; k++) {
         const bu = engine.fxBursts[k];
         if (!_rendIsLive(engine, bu.x, bu.y)) continue;
-        const rgb = hexToRgb01(bu.color || '#fbbf24');
+        const rgb = hexToRgb01(bu.color || TOKENS.vent);
         const fade = Math.max(0, Math.min(1, bu.ttl / Math.max(0.01, bu.maxTtl || 0.4)));
         if (cleanFx) {
           // R64: Compact geodesic impact ring replacing 3-spoke sticks
@@ -5102,8 +5282,8 @@ export class NMBRenderer {
         const cf = engine.conflicts[k];
         if (!_rendIsLive(engine, cf.x, cf.y)) continue;
         const span = 0.005 + this.zoom * 0.012;
-        const colA = hexToRgb01(cf.colA || '#8ab5db');
-        const colB = hexToRgb01(cf.colB || '#fb7185');
+        const colA = hexToRgb01(cf.colA || TOKENS.rare);
+        const colB = hexToRgb01(cf.colB || TOKENS.threat);
         const p1 = this._surfacePos(cf.x - span, cf.y - span * 0.85, 0.0045);
         const p2 = this._surfacePos(cf.x + span, cf.y + span * 0.85, 0.0045);
         const p3 = this._surfacePos(cf.x - span, cf.y + span * 0.85, 0.0045);
@@ -5117,7 +5297,7 @@ export class NMBRenderer {
       for (let k = 0; k < engine.fxWaves.length; k++) {
         const w = engine.fxWaves[k];
         const u = 1.0 - Math.max(0, Math.min(1, w.ttl / Math.max(0.01, w.maxTtl || 1.5)));
-        const rgb = hexToRgb01(w.color || '#38d9c0');
+        const rgb = hexToRgb01(w.color || TOKENS.insight);
         if (w.x1 !== undefined && w.x2 !== undefined) {
           if (!_rendIsRevealed(engine, w.x1, w.y1) && !_rendIsRevealed(engine, w.x2, w.y2)) continue;
           const a = worldToUnitSphere(w.x1, w.y1);
@@ -5155,7 +5335,7 @@ export class NMBRenderer {
         if (!_rendIsLive(engine, rp.x, rp.y)) continue;
         const fade = Math.max(0, Math.min(1, rp.ttl / Math.max(0.01, rp.maxTtl || 1.0)));
         const rad = Math.max(0.002, rp.r || (rp.maxR || 0.03) * (1.0 - fade));
-        const rgb = hexToRgb01(rp.color || '#38d9c0');
+        const rgb = hexToRgb01(rp.color || TOKENS.insight);
         _rendPushGeodesicRing(this, pushLine, rp.x, rp.y, rad, 0.0022, 16, false, rgb[0], rgb[1], rgb[2], fade * 0.85, 0);
         if (rad > 0.012) {
           _rendPushGeodesicRing(this, pushLine, rp.x, rp.y, rad * 0.65, 0.0022, 12, false, rgb[0], rgb[1], rgb[2], fade * 0.38, 0.3);
@@ -5168,7 +5348,7 @@ export class NMBRenderer {
         if (!_rendIsLive(engine, pl.x1, pl.y1)) continue;
         const p1 = this._surfacePos(pl.x1, pl.y1, 0.0024);
         const p2 = this._surfacePos(pl.x2, pl.y2, 0.0024);
-        const rgb = hexToRgb01(pl.color || '#58b8a8');
+        const rgb = hexToRgb01(pl.color || TOKENS.vein);
         const al = Math.min(1, (pl.ttl / Math.max(0.01, pl.maxTtl || 0.6)) * 1.1);
         pushLine(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], rgb[0], rgb[1], rgb[2], al);
       }
@@ -5445,10 +5625,10 @@ export class NMBRenderer {
       ctxP.setTransform(this.hudDpr, 0, 0, this.hudDpr, 0, 0);
       ctxP.fillStyle = 'rgba(6, 10, 18, 0.86)';
       ctxP.fillRect(10, this.h - boxH - 46, 330, boxH);
-      ctxP.strokeStyle = drawCalls > maxDraws ? '#ef4444' : 'rgba(125, 211, 252, 0.45)';
+      ctxP.strokeStyle = drawCalls > maxDraws ? TOKENS.alertRed : 'rgba(125, 211, 252, 0.45)';
       ctxP.strokeRect(10.5, this.h - boxH - 45.5, 329, boxH - 1);
       ctxP.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      const cols = ['#e2e8f0', '#7dd3fc', '#a7f3d0', '#fde68a', '#f5d0fe', '#cbd5e1'];
+      const cols = [TOKENS.intentReturn, TOKENS.ionStorm, TOKENS.insight, TOKENS.storm, TOKENS.exotic, TOKENS.swarm];
       for (let li = 0; li < lines.length; li++) {
         ctxP.fillStyle = cols[li % cols.length];
         ctxP.fillText(lines[li], 18, this.h - boxH - 46 + 18 + li * 16);
@@ -5472,18 +5652,18 @@ export class NMBRenderer {
       ctxP.setTransform(this.hudDpr, 0, 0, this.hudDpr, 0, 0);
       ctxP.fillStyle = 'rgba(6, 10, 18, 0.86)';
       ctxP.fillRect(10, this.h - 104, 296, 94);
-      ctxP.strokeStyle = drawCalls > maxD ? '#ef4444' : 'rgba(125, 211, 252, 0.45)';
+      ctxP.strokeStyle = drawCalls > maxD ? TOKENS.alertRed : 'rgba(125, 211, 252, 0.45)';
       ctxP.strokeRect(10.5, this.h - 103.5, 295, 93);
       ctxP.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctxP.fillStyle = '#e2e8f0';
+      ctxP.fillStyle = TOKENS.intentReturn;
       ctxP.fillText(`F9 PROFILER · DRAWS ${drawCalls}/${maxD} · PROBES ${probes}`, 18, this.h - 86);
-      ctxP.fillStyle = '#7dd3fc';
+      ctxP.fillStyle = TOKENS.ionStorm;
       ctxP.fillText(`FRAME p50 ${p50.toFixed(2)}  p95 ${p95.toFixed(2)}  p99 ${p99.toFixed(2)} ms`, 18, this.h - 70);
-      ctxP.fillStyle = '#a7f3d0';
+      ctxP.fillStyle = TOKENS.insight;
       ctxP.fillText(`SIM ${simMs.toFixed(2)} ms · STRIDE ${this.e59Stride}x · BFS ${engine.m25?.perf?.lastBfsCells || 0}`, 18, this.h - 54);
-      ctxP.fillStyle = '#fde68a';
+      ctxP.fillStyle = TOKENS.storm;
       ctxP.fillText(`HW ${hwTier} (CAP ${hwCap}) · FOG ${this._lastFogUploadMs.toFixed(2)}ms · TERR ${this._lastTerrUploadMs.toFixed(2)}ms`, 18, this.h - 38);
-      ctxP.fillStyle = '#cbd5e1';
+      ctxP.fillStyle = TOKENS.swarm;
       ctxP.fillText(`M2.5 ${engine.m25?.enabled ? 'ON' : 'OFF'} · LENS ${this.lensMode} · VIOLATIONS ${engine.m25?.perf?.drawAssertViolations || 0}`, 18, this.h - 22);
       ctxP.restore();
     }
@@ -5526,8 +5706,8 @@ export class NMBRenderer {
         ctx.moveTo(vx - 190, vy);
         ctx.lineTo(vx - 16, vy);
         ctx.stroke();
-        ctx.fillStyle = '#0c131d';
-        ctx.strokeStyle = '#94c5e8';
+        ctx.fillStyle = TOKENS.crustDark;
+        ctx.strokeStyle = TOKENS.limbBright;
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(vx + 22, vy);
@@ -5624,12 +5804,12 @@ export class NMBRenderer {
         const capRatio = Math.max(0.02, Math.min(1, engine.getArchiveUsed() / Math.max(1, engine.getEffectiveCapacity())));
         ctx.save();
         ctx.lineWidth = 1.1;
-        ctx.strokeStyle = engine.energyBrownout ? '#fb7185' : '#d8a657';
+        ctx.strokeStyle = engine.energyBrownout ? TOKENS.threat : TOKENS.nevenite;
         ctx.globalAlpha = 0.52 * hudFade;
         ctx.beginPath();
         ctx.ellipse(cp.x, cp.y, ringR, ringR * 0.54, 0, -Math.PI / 2, -Math.PI / 2 + REND_TWO_PI * eRatio);
         ctx.stroke();
-        ctx.strokeStyle = '#38d9c0';
+        ctx.strokeStyle = TOKENS.insight;
         ctx.globalAlpha = 0.40 * hudFade;
         ctx.beginPath();
         ctx.ellipse(cp.x, cp.y, ringR * 1.16, ringR * 0.63, 0, -Math.PI / 2, -Math.PI / 2 + REND_TWO_PI * capRatio);
@@ -5645,7 +5825,7 @@ export class NMBRenderer {
           const attnUsed = typeof engine.getGlobalAttentionUsed === 'function' ? engine.getGlobalAttentionUsed() : 0;
           ctx.save();
           ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillStyle = '#d8a657';
+          ctx.fillStyle = TOKENS.nevenite;
           ctx.fillText(`ATTENTION ${Math.round(attnUsed * 100)}% · AUTONOMY +${Math.round((1 - attnUsed) * 35)}%`, cpTop.x, cpTop.y - 4);
           ctx.restore();
         }
@@ -5667,7 +5847,7 @@ export class NMBRenderer {
           : (ls ? ls.hpPct : Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100))));
         ctx.save();
         ctx.globalAlpha = (isLive ? 0.96 : 0.62) * hudFade;
-        ctx.fillStyle = rv.species?.rivalColor || '#fb7185';
+        ctx.fillStyle = rv.species?.rivalColor || TOKENS.rivalA;
         const rvExh = isLive ? (rv.exhaustion || 0) : (ls ? (ls.exhaustion || 0) : 0);
         const exhTag = rvExh >= 0.05 ? ` · Exh ${Math.round(rvExh * 100)}%` : '';
         const dispTag = (rv.disposition && rv.disposition !== 'hostile') ? ` [${rv.disposition.toUpperCase()}]` : '';
@@ -5693,7 +5873,7 @@ export class NMBRenderer {
         const p = engine.pings[i];
         const sp = this.worldToScreen(p.x, p.y, 0.004);
         if (!sp.visible) continue;
-        const col = p.color || '#d8a657';
+        const col = p.color || TOKENS.nevenite;
         const r = 18 + (p.tierIdx || 0) * 6 + Math.sin(t * 4 + i) * 2;
         ctx.strokeStyle = col;
         ctx.lineWidth = 1.4;
@@ -5724,11 +5904,12 @@ export class NMBRenderer {
       let dTag = 0;
       ctx.save();
       ctx.font = '600 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillStyle = '#f5be41';
+      ctx.fillStyle = TOKENS.revelation;
       for (let k = 0; k < engine._directorIds.length && dTag < 6; k++) {
         const di = engine._directorIds[k];
         if (!engine.alive[di] || engine.faction[di] !== 0) continue;
-        const dp = this.worldToScreen(engine.px[di], engine.py[di], 0.004);
+        const dip = this.simInterp ? this.simInterp.at(engine, di) : null;
+        const dp = this.worldToScreen(dip ? dip[0] : engine.px[di], dip ? dip[1] : engine.py[di], 0.004);
         if (!dp.visible) continue;
         dTag++;
         ctx.fillText('DIR AURA', dp.x, dp.y - 14);
@@ -5743,14 +5924,14 @@ export class NMBRenderer {
       if (qp.visible) {
         const pr = 11 + Math.sin(t * 6.0) * 2.5;
         ctx.save();
-        ctx.strokeStyle = '#fb923c';
+        ctx.strokeStyle = TOKENS.quake;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(qp.x, qp.y - pr); ctx.lineTo(qp.x + pr, qp.y);
         ctx.lineTo(qp.x, qp.y + pr); ctx.lineTo(qp.x - pr, qp.y);
         ctx.closePath();
         ctx.stroke();
-        ctx.fillStyle = '#fdba74';
+        ctx.fillStyle = TOKENS.quakeText;
         ctx.fillText('TECTONIC QUAKE', qp.x, qp.y - pr - 6);
         ctx.restore();
       }
@@ -5760,7 +5941,7 @@ export class NMBRenderer {
       const sp = this.worldToScreen(lStorm.x, lStorm.y, 0.012);
       if (sp.visible) {
         ctx.save();
-        ctx.fillStyle = lStorm.kind === 'ion' ? '#7dd3fc' : '#d8a657';
+        ctx.fillStyle = lStorm.kind === 'ion' ? TOKENS.ionStorm : TOKENS.nevenite;
         ctx.globalAlpha = 0.78 * hudFade;
         ctx.fillText(lStorm.kind === 'ion' ? 'ION STORM' : 'DUST STORM', sp.x, sp.y - 10);
         ctx.restore();
@@ -5825,16 +6006,17 @@ export class NMBRenderer {
       for (let idx = 0; idx < loopLen; idx += stride) {
         const i = useActiveIds ? activeIds[idx] : idx;
         if (!engine.alive[i] || engine.faction[i] !== 0) continue;
-        const sp = this.worldToScreen(engine.px[i], engine.py[i], 0.003);
+        const ip = this.simInterp ? this.simInterp.at(engine, i) : null;
+        const sp = this.worldToScreen(ip ? ip[0] : engine.px[i], ip ? ip[1] : engine.py[i], 0.003);
         if (!sp.visible) continue;
         const repProg = (engine.repChannel && engine.repDuration) ? (engine.repChannel[i] / Math.max(0.5, engine.repDuration[i] || 2.5)) : 0;
         if (repProg > 0.02) {
           const pOut = engine.repPendingOut ? engine.repPendingOut[i] : OUT_NORMAL;
           if (this.zoom < 0.16 || pOut !== OUT_NORMAL) {
-            const repCol = pOut === OUT_REVELATION ? '#f5be41'
-              : pOut === OUT_INSIGHT ? '#38d9c0'
-              : pOut === OUT_ABERRATION ? '#fb7185'
-              : pOut === OUT_ANOMALY ? '#d8a657' : '#38bdf8';
+            const repCol = pOut === OUT_REVELATION ? TOKENS.revelation
+              : pOut === OUT_INSIGHT ? TOKENS.insight
+              : pOut === OUT_ABERRATION ? TOKENS.aberration
+              : pOut === OUT_ANOMALY ? TOKENS.anomaly : TOKENS.normalOut;
             const pulseSpd = pOut === OUT_REVELATION ? 8.5 : (pOut === OUT_ABERRATION ? 11.0 : (pOut === OUT_INSIGHT ? 6.0 : 2.5));
             const rad = 16 + (pOut !== OUT_NORMAL ? Math.sin(t * pulseSpd + i) * 1.8 : 0);
             ctx.strokeStyle = repCol;
@@ -5876,7 +6058,7 @@ export class NMBRenderer {
       for (const cl of this._intentClusters.values()) {
         const gx = cl.x / cl.s;
         const gy = (cl.y / cl.s) - 15;
-        const col = REND_INTENT_COL[cl.act] || '#38d9c0';
+        const col = REND_INTENT_COL[cl.act] || TOKENS.insight;
         ctx.strokeStyle = col;
         ctx.lineWidth = cl.n > 1 ? 1.35 : 1.1;
         ctx.beginPath();
@@ -5927,7 +6109,7 @@ export class NMBRenderer {
             const np = this.worldToScreen(nd.x, nd.y, 0.003);
             if (!np.visible || !canPlaceLbl(np.x, np.y)) continue;
             drawnVeins++;
-            const col = tierCols[wantTier] || '#cbd5e1';
+            const col = tierCols[wantTier] || TOKENS.common;
             // Diamond tier pip
             ctx.fillStyle = col;
             ctx.beginPath();
@@ -5972,7 +6154,7 @@ export class NMBRenderer {
           const vp = this.worldToScreen(vt.x, vt.y, 0.003);
           if (!vp.visible || !canPlaceLbl(vp.x, vp.y)) continue;
           drawnVents++;
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = TOKENS.vent;
           ctx.fillText(`VENT +${vt.output.toFixed(1)}E/s`, vp.x + 10, vp.y + 3);
         }
       }
@@ -6017,7 +6199,7 @@ export class NMBRenderer {
         if (!fp.visible) continue;
         const u = 1 - Math.max(0, fl.ttl / Math.max(0.01, fl.maxTtl || 1.5));
         ctx.globalAlpha = Math.min(1, (1 - u) * 1.4);
-        ctx.fillStyle = fl.color || '#f0eee9';
+        ctx.fillStyle = fl.color || TOKENS.hudText;
         ctx.fillText(fl.text, fp.x, fp.y - 18 - u * 26);
       }
       ctx.globalAlpha = hudFade;
@@ -6050,7 +6232,7 @@ export class NMBRenderer {
         ctx.save();
         ctx.translate(sp.x, sp.y);
         ctx.rotate(t * 0.22);
-        ctx.strokeStyle = '#f5be41';
+        ctx.strokeStyle = TOKENS.revelation;
         ctx.lineWidth = 1.85;
         ctx.shadowColor = 'rgba(5, 8, 13, 0.88)';
         ctx.shadowBlur = 4;
@@ -6079,7 +6261,7 @@ export class NMBRenderer {
         ctx.fillStyle = 'rgba(6, 10, 16, 0.86)';
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-        ctx.fillStyle = '#f5e1b5';
+        ctx.fillStyle = TOKENS.neveniteHot;
         ctx.textAlign = 'center';
         ctx.fillText(badgeText, sp.x, by + 13.5);
         ctx.restore();
@@ -6110,19 +6292,19 @@ export class NMBRenderer {
     };
 
     if (mpPos) {
-      pushCand(100, mpPos.wx, mpPos.wy, '#f5be41', 'APEX', 'apex');
+      pushCand(100, mpPos.wx, mpPos.wy, TOKENS.revelation, 'APEX', 'apex');
     }
     if (engine.collapsePrompt && Number.isFinite(engine.collapsePrompt.x) && Number.isFinite(engine.collapsePrompt.y)) {
-      pushCand(95, engine.collapsePrompt.x, engine.collapsePrompt.y, '#fb7185', (engine.collapsePrompt.name || 'COLLAPSE').toUpperCase(), 'collapse');
+      pushCand(95, engine.collapsePrompt.x, engine.collapsePrompt.y, TOKENS.threat, (engine.collapsePrompt.name || 'COLLAPSE').toUpperCase(), 'collapse');
     }
     if (quake) {
-      pushCand(85, quake.x, quake.y, '#fb923c', 'QUAKE', 'quake');
+      pushCand(85, quake.x, quake.y, TOKENS.quake, 'QUAKE', 'quake');
     }
     if (engine.limbAlerts) {
       for (let i = 0; i < engine.limbAlerts.length; i++) {
         const al = engine.limbAlerts[i];
         if ((al.ttl !== undefined ? al.ttl : 1) <= 0) continue;
-        pushCand(75, al.x, al.y, al.color || '#d8a657', (al.label || al.kind || 'ALERT').toUpperCase(), al.kind || 'alert');
+        pushCand(75, al.x, al.y, al.color || TOKENS.nevenite, (al.label || al.kind || 'ALERT').toUpperCase(), al.kind || 'alert');
       }
     }
     if (engine.conflicts) {
@@ -6131,20 +6313,20 @@ export class NMBRenderer {
         const cf = engine.conflicts[i];
         if (!_rendIsLive(engine, cf.x, cf.y)) continue;
         cAdded++;
-        pushCand(65, cf.x, cf.y, '#fb7185', 'SKIRMISH', 'conflict');
+        pushCand(65, cf.x, cf.y, TOKENS.threat, 'SKIRMISH', 'conflict');
       }
     }
     if (engine.blackBoxes) {
       for (let i = 0; i < engine.blackBoxes.length && i < 2; i++) {
         const bb = engine.blackBoxes[i];
         if (!_rendIsRevealed(engine, bb.x, bb.y)) continue;
-        pushCand(60, bb.x, bb.y, '#f5be41', 'BLACK BOX', 'blackbox');
+        pushCand(60, bb.x, bb.y, TOKENS.revelation, 'BLACK BOX', 'blackbox');
       }
     }
     if (engine.pings) {
       for (let i = 0; i < engine.pings.length; i++) {
         const p = engine.pings[i];
-        pushCand(50, p.x, p.y, p.color || '#d8a657', `${(p.label || 'PING').toUpperCase()} PING`, 'ping');
+        pushCand(50, p.x, p.y, p.color || TOKENS.nevenite, `${(p.label || 'PING').toUpperCase()} PING`, 'ping');
       }
     }
     if (this.zoom >= 0.45 && engine.rivals) {
@@ -6152,7 +6334,7 @@ export class NMBRenderer {
         const rv = engine.rivals[i];
         if (!rv.alive || !_rendIsLive(engine, rv.x, rv.y)) continue;
         if (rv.hp < (rv.maxHp || 100) * 0.85) {
-          pushCand(40, rv.x, rv.y, rv.species?.rivalColor || '#d96b6b', (rv.name || 'RIVAL').toUpperCase(), 'rival');
+          pushCand(40, rv.x, rv.y, rv.species?.rivalColor || TOKENS.rivalA, (rv.name || 'RIVAL').toUpperCase(), 'rival');
         }
       }
     }
@@ -6327,7 +6509,7 @@ export class NMBRenderer {
       ctx.strokeStyle = ev.color;
       ctx.lineWidth = 1.0;
       ctx.strokeRect(lxPill - bw * 0.5 + 0.5, lyPill - bh * 0.5 + 0.5, bw - 1, bh - 1);
-      ctx.fillStyle = '#f0eee9';
+      ctx.fillStyle = TOKENS.hudText;
       ctx.textAlign = 'center';
       ctx.fillText(ev.label, lxPill, lyPill + 3.2);
       ctx.restore();
@@ -6383,7 +6565,8 @@ export class NMBRenderer {
       // STRICT 3-state Fog gating: never reveal or hover invisible enemies in Collapsed Dim Memory!
       if (engine.faction[i] !== 0 && !_rendIsLive(engine, engine.px[i], engine.py[i])) continue;
       const pAlt = (engine.isAerial && engine.isAerial[i] === 1) ? 0.014 : 0.002;
-      const p = this.worldToScreen(engine.px[i], engine.py[i], pAlt);
+      const ip = this.simInterp ? this.simInterp.at(engine, i) : null;
+      const p = this.worldToScreen(ip ? ip[0] : engine.px[i], ip ? ip[1] : engine.py[i], pAlt);
       if (!p.visible) continue;
       const d = Math.hypot(p.x - sx, p.y - sy);
       if (d < bestD) { bestD = d; bestIdx = i; }

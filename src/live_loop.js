@@ -22,6 +22,29 @@ export function nextWorldConfig(engine) {
   return { ...engine.config, m25: Boolean(engine.m25 && engine.m25.enabled) };
 }
 
+// While GAME.m25Live is false, a save with M2.5 on is copied to a backup key and a fresh M2.5-off world starts.
+// If the backup write fails, the loaded engine stays untouched (zero data loss).
+export function archiveM25SaveIfDisabled(loadRes, storage, {
+  saveKey = GAME.saveKey,
+  createFresh,
+  m25Live = Boolean(GAME.m25Live),
+  now = Date.now
+} = {}) {
+  let engine = loadRes && loadRes.engine ? loadRes.engine : null;
+  if (!loadRes || loadRes.status !== 'loaded' || !loadRes.raw || m25Live || !engine || !engine.m25 || !engine.m25.enabled) {
+    return { engine, archived: false, backupKey: null };
+  }
+  const backupKey = `${saveKey}.m25-backup-${now()}`;
+  try {
+    storage.setItem(backupKey, loadRes.raw);
+    const fresh = createFresh();
+    storage.setItem(saveKey, fresh.serialize());
+    return { engine: fresh, archived: true, backupKey };
+  } catch (_) {
+    return { engine: loadRes.engine, archived: false, backupKey: null };
+  }
+}
+
 // Render interpolation state (read by src/renderer.js as renderer.simInterp; read-only for the sim, so every step
 // stays bit-identical). Regular probes are drawn between their position before the frame's last step (px/py,
 // stamped with seq) and the current one; swarm64k probes extrapolate in PROBE_VS by subTick game seconds.
@@ -115,8 +138,10 @@ export function stepLiveEngine(engine, clock, frameSec, dilatedScale = 1, m25Sca
   if (ip.engine !== engine) invalidateInterp(ip);
   const phase = engine.phase;
   const spd = phase === 'accumulation' ? Math.max(1, engine.speedMult || 1) : 1;
+  const m4Bus = (engine.m4 && engine.m4.enabled && engine.m4.interruptBus) ? engine.m4.interruptBus : null;
+  const m4Scale = m4Bus ? m4Bus.simScale() : 1;
   const stepSec = GAME.pacing.simStepSec;
-  const n = planSimSteps(clock, rawDt, dilatedScale * m25Scale * spd, stepSec);
+  const n = planSimSteps(clock, rawDt, dilatedScale * m25Scale * m4Scale * spd, stepSec);
   let done = 0;
   while (done < n) {
     if (engine.phase !== phase || engine.miraclePrompt || engine.collapsePrompt) {
@@ -126,6 +151,7 @@ export function stepLiveEngine(engine, clock, frameSec, dilatedScale = 1, m25Sca
     }
     if (done === n - 1) snapshotProbes(ip, engine);
     engine.step(stepSec / spd, 0);
+    if (m4Bus && m4Bus.dilatedStepsRemaining > 0) m4Bus.tickDilation(1);
     done++;
   }
   if (ip.engine === engine) {

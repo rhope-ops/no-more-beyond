@@ -10,9 +10,10 @@ import {
 import { SIM_COS_LAT, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 import { softCap } from './economy.js';
 import { M25_UNREACHABLE, sampleM25Flow, worldToFlowCell } from './m25.js';
-import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim } from './swarm64k.js';
+import { spawnSwarm64kProbe, debitSwarm64kProbe, getSwarm64kExtraCount, isPointNightside, applyNightsideSolarTrim, isMarineCapableProbe } from './swarm64k.js';
 import { canContactHarvest, excavateQuarryCell } from './m25_presence.js';
 import { m25OnProbeSpawn } from './m25_engines.js';
+import { addDeposit, addDepositFast, FLAG_WRECK, getFluxAtWorld, solarGeneration, coreSolarFloor, coldCognitionAt } from './m4.js';
 import {
   PK_FACTION_BIT_LUT, PK_WEAVE_DIST2_THRESH, PK_HIGH_DENSITY_THRESHOLD,
   pkGetAspectLut, pkMarkContestedFast
@@ -27,6 +28,7 @@ const _m25FlowOut = { dx: 0, dy: 0, dist: 0 };
 const M25_CORE_KEYS = Array.from({ length: 16 }, (_, f) => `core:${f}`);
 const _RING_EXP = GAME.synergy.ringelmannExponent;
 const _RING_LUT = Float64Array.from({ length: 65 }, (_, c) => (c <= 1 ? 1.0 : Math.pow(c, _RING_EXP - 1)));
+const _rivalSoldierCounts = new Uint16Array(32);
 
 export const probesMethods = {
   _m25CanContactHarvest(d2, nd) {
@@ -37,6 +39,7 @@ export const probesMethods = {
     if (qRes.traceExtractedMu > 0 && fac === 0) {
       this.resources.rare += qRes.traceExtractedMu / 1000;
     }
+    if (fac === 0 && this.m25.world) this._m25WorldQuarry(nd.x, nd.y, qRes.depth); // S5 R90 rift siphon quake
   },
   // R44/R62: a legacy probe of faction f (< 16) left the physical pool; its swarm mirror leaves too.
   _m25SwarmDebit(f) {
@@ -56,8 +59,9 @@ export const probesMethods = {
     let want = m.swarmRepAcc | 0;
     m.swarmRepAcc -= want;
     const t = Math.max(0, (tier | 0) - 1);
+    const marine = isMarineCapableProbe(catIdx, tier, this.playerSpecies?.id || '');
     while (want > 0 && pool.activeCount < pool.maxProbes) {
-      if (spawnSwarm64kProbe(pool, x, y, 0, catIdx, t, 0) === pool.nullSentinel) break;
+      if (spawnSwarm64kProbe(pool, x, y, 0, catIdx, t, 0, marine, 1) === pool.nullSentinel) break;
       want--;
     }
     if (want > 0) {
@@ -126,7 +130,9 @@ export const probesMethods = {
     }
     if (this._freeTop <= 0) {
       if (this.m25?.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k && this.m25.swarm64k.activeCount < this.m25.swarm64k.maxProbes) {
-        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0);
+        const spId = faction === 0 ? (this.playerSpecies?.id || '') : (this.rivals?.[faction - 1]?.species?.id || '');
+        const marine = isMarineCapableProbe(catIdx, tier, spId);
+        spawnSwarm64kProbe(this.m25.swarm64k, x, y, faction, catIdx, Math.max(0, (tier | 0) - 1), 0, marine, parentIdx >= 0 ? 1 : 0);
         return -1;
       }
       if (faction === 0) {
@@ -177,6 +183,7 @@ export const probesMethods = {
     this.vx[slot] = 0;
     this.vy[slot] = 0;
     this.ang[slot] = 0;
+    if (this.m4 && this.m4.enabled && catIdx === CAT_ARCHITECT) catIdx = CAT_LOGISTIC;
     this.hp[slot] = 10 + tier * 5 + (catIdx === CAT_SOLDIER ? 10 : 0) + (catIdx === CAT_DIRECTOR ? 12 : 0);
     this.cargo[slot] = 0;
     this.cargoType[slot] = 0;
@@ -320,7 +327,9 @@ export const probesMethods = {
       if (catIdx === CAT_DIRECTOR) this._playerDirectorCount++;
     }
     if (this.m25 && this.m25.enabled && GAME.m25x.realSwarm64k && this.m25.swarm64k) {
-      spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0);
+      const spId = faction === 0 ? (this.playerSpecies?.id || '') : (this.rivals?.[faction - 1]?.species?.id || '');
+      const marine = isMarineCapableProbe(catIdx, tier, spId);
+      spawnSwarm64kProbe(this.m25.swarm64k, this.px[slot], this.py[slot], faction & 15, catIdx & 7, Math.max(0, (tier | 0) - 1), 0, marine, parentIdx >= 0 ? 1 : 0);
     }
     if (this.m25 && this.m25.enabled && this.m25.presence && this.m25.engines && GAME.m25x.engines) m25OnProbeSpawn(this, slot, faction, outcome);
     return slot;
@@ -349,9 +358,11 @@ export const probesMethods = {
     }
     if (this._archiveRecall) this._archiveRecall[idx] = 0;
     // Necrophoresis: expired/fallen player probes add recyclable husk mass to the Scrap Cairn!
+    let m4DroppedMass = 0;
     if (f === 0 && this.cairns && this.cairns.length > 0) {
       this.cairns[0].mass += 2.6;
       this.cairns[0].husks++;
+      m4DroppedMass += 2.6;
     }
     const sw = this.m2 && this.m2.swarm;
     // Drop physical Salvage Wreck when an enemy/aberrant probe is destroyed (Aggression recycling reward + R26 corruption)
@@ -367,17 +378,28 @@ export const probesMethods = {
       } else if (this.tier[idx] >= 3 && this.conflicts && this.conflicts.length >= 4) {
         corrupt = swRand() < 0.45 ? (64 + Math.floor(swRand() * 160)) : 0;
       }
+      const wreckAlloy = 4 + this.tier[idx] * 2.5;
       this.wrecks.push({
         id: this.wreckSeq++,
         x: this.px[idx],
         y: this.py[idx],
-        alloy: 4 + this.tier[idx] * 2.5,
+        alloy: wreckAlloy,
         tier: this.tier[idx],
         cat: this.cat[idx],
         corrupt,
         ttl: GAME.swarm.wreckDecaySec
       });
+      m4DroppedMass += wreckAlloy;
       if (corrupt === 0 && sw) sw.hasCleanWreck = true;
+    }
+    if (this.m4 && this.m4.enabled) {
+      const tIdx = Math.max(0, Math.min(4, ((this.tier[idx] || 1) | 0) - 1));
+      const hullMass = 1 << tIdx;
+      const cMass = (this.cargoType && this.cargoType[idx] === CARGO_ENERGY) ? 0 : (this.cargo[idx] || 0);
+      const remMass = (hullMass + cMass) - m4DroppedMass;
+      if (remMass > 0) {
+        addDepositFast(this.m4.depositPool, this.px[idx], this.py[idx], remMass, 0, FLAG_WRECK, f);
+      }
     }
     if (sw) {
       if (sw.millId[idx] !== 255) this._releaseSwarmPool(idx);
@@ -640,7 +662,9 @@ export const probesMethods = {
     const m2 = this.m2;
     const highDensPrep = this.activeCount >= PK_HIGH_DENSITY_THRESHOLD;
     const covMask = highDensPrep ? 15 : 3;
-    const doCovTally = this.windowNum <= 1 || this._tickSeq <= 4 || (this._tickSeq & covMask) === 0;
+    const doCovTally = (this.windowNum <= 1 && this.activeCount < 200) || this._tickSeq <= 4 || (this._tickSeq & covMask) === 0;
+    const rSolCounts = _rivalSoldierCounts;
+    rSolCounts.fill(0);
     if (doCovTally) {
       m2.deployedAggroCount = 0;
       m2.garrisonSoldierCount = 0;
@@ -680,7 +704,8 @@ export const probesMethods = {
           if (isAggP || c === CAT_SOLDIER) {
             const inCov = this._isInsideFriendlyCoverage(0, px[i], py[i]);
             const w = highDensPrep ? 4 : 1;
-            if (isAggP && !inCov) m2.deployedAggroCount += w;
+            const offW = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
+            if (isAggP && !inCov) m2.deployedAggroCount += (c === CAT_SOLDIER ? w : w * offW);
             else if (c === CAT_SOLDIER && inCov) m2.garrisonSoldierCount += w;
           }
         }
@@ -711,14 +736,18 @@ export const probesMethods = {
             }
           }
         }
-      } else if (doCovTally && f > 0 && f < 32 && (!highDensPrep || (i & 3) === 0)) {
+      } else if (f > 0 && f < 32) {
         const cR = catArr[i];
-        const isAggR = roleArr[i] === ROLE_AGGRESSION || (cR === CAT_SOLDIER && actArr[i] === ACT_FIGHT);
-        if (isAggR || cR === CAT_SOLDIER) {
-          const inCovR = this._isInsideFriendlyCoverage(f, px[i], py[i]);
-          const wR = highDensPrep ? 4 : 1;
-          if (isAggR && !inCovR) m2.rivalDeployedAggro[f] += wR;
-          else if (cR === CAT_SOLDIER && inCovR) m2.rivalGarrisonSoldiers[f] += wR;
+        if (cR === CAT_SOLDIER) rSolCounts[f]++;
+        if (doCovTally && (!highDensPrep || (i & 3) === 0)) {
+          const isAggR = roleArr[i] === ROLE_AGGRESSION || (cR === CAT_SOLDIER && actArr[i] === ACT_FIGHT);
+          if (isAggR || cR === CAT_SOLDIER) {
+            const inCovR = this._isInsideFriendlyCoverage(f, px[i], py[i]);
+            const wR = highDensPrep ? 4 : 1;
+            const offW = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
+            if (isAggR && !inCovR) m2.rivalDeployedAggro[f] += (cR === CAT_SOLDIER ? wR : wR * offW);
+            else if (cR === CAT_SOLDIER && inCovR) m2.rivalGarrisonSoldiers[f] += wR;
+          }
         }
       }
     }
@@ -753,13 +782,25 @@ export const probesMethods = {
     const pWinX = m2.windowExhaustion || 0;
     const exhaustEnergyMult = Math.max(0.65, 1 - exhEnPen * pWinX * Math.sqrt(pWinX));
     this.energyIn = (1.65 * solarMult + passiveThermal + infraEnergy) * exhaustEnergyMult;
-    if (this.m25 && this.m25.enabled && this.m25.sunVec) {
+    if (this.m4 && this.m4.enabled) {
+      const core = this.bivouacs && this.bivouacs[0];
+      const coreFlux = getFluxAtWorld(this, core ? core.x : 0, core ? core.y : 0);
+      const coreTier = Math.max(1, Math.min(5, (this.scaleTier || 0) + 1));
+      const solarBase = Math.max(coreSolarFloor(coreTier), solarGeneration({ flux: coreFlux, base: 1.65 * solarMult }));
+      this.energyIn = Math.max(coreSolarFloor(coreTier), (solarBase + passiveThermal + infraEnergy) * exhaustEnergyMult);
+    } else if (this.m25 && this.m25.enabled && this.m25.sunVec) {
       const core = this.bivouacs && this.bivouacs[0];
       const isNight = isPointNightside(core ? core.x : 0, core ? core.y : 0, this.m25.sunVec);
       this.energyIn = applyNightsideSolarTrim(this.energyIn, isNight, Boolean(this.mods.nightImmune));
     }
     const depRatio = m2.deployedAggroCount / Math.max(1, this.playerProbeCount);
     let probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
+    if (this.m4 && this.m4.enabled && this.m4.swarmScale === 'condensed') {
+      const core = this.bivouacs && this.bivouacs[0];
+      if (getFluxAtWorld(this, core ? core.x : 0, core ? core.y : 0) < 0.25) {
+        probeUpkeep *= (GAME.m4Config?.condensedNightSolarMult ?? 0.65);
+      }
+    }
     // 5A (M2.5): the swarm pays part of the upkeep; its part = its share of the player's income x the probe upkeep
     if (this.m25 && this.m25.enabled) probeUpkeep += probeUpkeep * this.getM25SwarmIncomeShare();
     this.energyOut = 0.62 + probeUpkeep + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
@@ -900,7 +941,8 @@ export const probesMethods = {
         rv._repSpeed = (rMods ? rMods.repMult : 1.0) * (rSp ? rSp.repBias : 1.0) * rPers.repMult;
         rv._speedMult = (rSp ? rSp.speedMult : 1.0) * (1 + (rMods ? rMods.speedBonus : 0));
         rv._haulCapMult = rDir.haulCapMult + (rMods ? (rMods.haulCapFlat || 0) : 0);
-        rv._dirHarvestMult = rDir.harvestMult + (rMods ? rMods.harvestFlat : 0);
+        const rvFrag = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag && rv.id < 16) ? this.m25.engines.myceliaFrag[rv.id] : 0;
+        rv._dirHarvestMult = (rDir.harvestMult + (rMods ? rMods.harvestFlat : 0)) * (rvFrag > 0 ? Math.max(0.1, 1 - rvFrag) : 1.0);
         const rMass = rv.mass || 0;
         const rCaches = rv.caches;
         const rRelays = rv.relays;
@@ -914,7 +956,12 @@ export const probesMethods = {
         const rGar = rv.id < 32 ? m2.rivalGarrisonSoldiers[rv.id] : 0;
         const rDepRatio = rDep / rPhys;
         rv.energyIn = (1.65 * solarMult + rRelLen * 1.25 + rCacLen * 0.15) * rExhMul;
-        if (this.m25 && this.m25.enabled && this.m25.sunVec) {
+        if (this.m4 && this.m4.enabled) {
+          const rvFlux = getFluxAtWorld(this, rv.x || 0, rv.y || 0);
+          const rvTier = Math.max(1, Math.min(5, Math.ceil((rv.level || 1) / 3)));
+          const rvSolar = Math.max(coreSolarFloor(rvTier), solarGeneration({ flux: rvFlux, base: 1.65 * solarMult }));
+          rv.energyIn = Math.max(coreSolarFloor(rvTier), (rvSolar + rRelLen * 1.25 + rCacLen * 0.15) * rExhMul);
+        } else if (this.m25 && this.m25.enabled && this.m25.sunVec) {
           const rvNight = isPointNightside(rv.x || 0, rv.y || 0, this.m25.sunVec);
           rv.energyIn = applyNightsideSolarTrim(rv.energyIn, rvNight, Boolean(rv.mods?.nightImmune));
         }
@@ -1672,8 +1719,12 @@ export const probesMethods = {
           if (dcx * dcx + dcy * dcy < 0.001296) { tooClose = true; break; }
         }
         if (!tooClose && this._isDryLandPos(nextX, nextY, 0.02, 0.44)) {
-          if (this.resources.common >= 8) this.resources.common -= 8; else this.resources.uncommon -= 4;
-          this.caches.push({ x: nextX, y: nextY, stored: 0, cap: 120, faction: 0 });
+          let cachePaid = 4;
+          if (this.resources.common >= 8) { this.resources.common -= 8; cachePaid = 8; }
+          else this.resources.uncommon -= 4;
+          const cacheObj = { x: nextX, y: nextY, stored: 0, cap: 120, faction: 0 };
+          if (this.m4 && this.m4.enabled) cacheObj.mass = cachePaid;
+          this.caches.push(cacheObj);
           this.revealFog(nextX, nextY, 0.028);
           this._emitAudio('build_cache', nextX, nextY, 0.85, this.caches.length, 0.25);
           this.stuckTimer[i] = 0;
@@ -1696,10 +1747,22 @@ export const probesMethods = {
     if (!droppedCache && this.stuckTimer[i] >= 1.2) {
       if (fac === 0) {
         const tid = Math.min(4, this.cargoType[i]);
-        if (this.cargoType[i] === CARGO_ENERGY) this.energy = Math.min(this.energyCap, this.energy + this.cargo[i] * 1.8);
-        else if (this.cargoType[i] < 5) this.resources[GAME.resources[tid].id] += this.cargo[i] * 0.80;
+        if (this.cargoType[i] === CARGO_ENERGY) {
+          this.energy = Math.min(this.energyCap, this.energy + this.cargo[i] * 1.8);
+          if (this.m4 && this.m4.enabled && this.cargo[i] > 0) {
+            addDeposit(this.m4.depositPool, { x: nextX, y: nextY, mass: this.cargo[i], flags: FLAG_WRECK, owner: 0 });
+          }
+        } else if (this.cargoType[i] < 5) {
+          this.resources[GAME.resources[tid].id] += this.cargo[i] * 0.80;
+          if (this.m4 && this.m4.enabled && this.cargo[i] > 0) {
+            addDeposit(this.m4.depositPool, { x: nextX, y: nextY, mass: this.cargo[i] * 0.20, flags: FLAG_WRECK, owner: 0 });
+          }
+        }
       } else if (rv && rv.alive) {
         rv.mass = (rv.mass || 0) + this.cargo[i] * 0.80;
+        if (this.m4 && this.m4.enabled && this.cargo[i] > 0) {
+          addDeposit(this.m4.depositPool, { x: nextX, y: nextY, mass: this.cargo[i], flags: FLAG_WRECK, owner: fac });
+        }
       }
       this.cargo[i] = 0;
       this.xpCarry[i] = 0;
@@ -1815,6 +1878,7 @@ export const probesMethods = {
       dirX = dirX * 0.15 + (chargeX / cl) * 0.85;
       dirY = dirY * 0.15 + (chargeY / cl) * 0.85;
       this.action[i] = ACT_FIGHT;
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_AGGRESSION;
       if (sepX !== 0 || sepY !== 0) {
         const sepScale = dist < 0.018 ? 6.0 : 14.0;
         let sxF = sepX * sepScale, syF = sepY * sepScale;
@@ -1824,6 +1888,7 @@ export const probesMethods = {
         dirY += syF;
       }
     } else {
+      const baseDX = dirX, baseDY = dirY;
       const weaveAmp = dist < 0.018 ? 0.04 : 0.10;
       const wIdx = (((this.totalTime * 2.1 + i * 1.73) * SIM_RAD_TO_LUT) | 0) & 255;
       const weave = SIM_SIN_LUT[wIdx] * weaveAmp;
@@ -1846,6 +1911,14 @@ export const probesMethods = {
       if (bLen > 0.40) { bx *= 0.40 / bLen; by *= 0.40 / bLen; }
       dirX += bx;
       dirY += by;
+      // R8 3-Lane Traffic Streams: outbound unloaded (+1 right), laden hauler (0 center), returning/fast scout (-1 left)
+      const lane = (haulingHome && this.cargo[i] > 0.5) ? 0 : ((haulingHome || cat === CAT_EXPLORER || this.action[i] === ACT_EXPLORE) ? -1 : 1);
+      if (lane !== 0 && dist > 0.018 && ridgeF <= 0.15 && this.stuckTimer[i] < 0.3) {
+        const crowdN = aliN < 6 ? aliN : 6;
+        const lat = lane * (0.04 + crowdN * 0.022);
+        dirX += -baseDY * lat;
+        dirY += baseDX * lat;
+      }
       this._boidX[i] = bx;
       this._boidY[i] = by;
     }
@@ -1929,7 +2002,9 @@ export const probesMethods = {
     let repSpeed = Math.min(3.0, this.mods.repMult * (nearDir ? 1.28 : 1.0) * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0));
     // R47 Focal Coherence (M2.5 only): +0.30 * kappa * s * g replication speed inside the circle
     const fcB = (this.m25 && this.m25.player) ? this._m25FcBonusAt(this.px[i], this.py[i]) : 0;
+    const avAspRep = (this.m25 && this.m25.enabled && typeof this._m25AvatarAspectAt === 'function') ? this._m25AvatarAspectAt(this.px[i], this.py[i]) : -1;
     if (fcB > 0) repSpeed = Math.min(3.0, repSpeed * (1 + GAME.m25Config.fcRepBonus * fcB));
+    if (avAspRep === 3) repSpeed = Math.min(3.0, repSpeed * 1.20); // R49 Nexus Loom
     const geoGrid = this._geoGrid;
     if (this.repChannel[i] > 0) {
       this.repChannel[i] += dt * Math.max(0.6, repSpeed);
@@ -1967,6 +2042,7 @@ export const probesMethods = {
 
         let fidelity = Math.max(0.03, this.getFidelityFor(tier, cat, nearDir) - senescence * 0.38);
         if (fcB > 0) fidelity += GAME.m25Config.fcFidBonus * fcB; // R47: Fidelity +0.10 * kappa * s * g
+        if (avAspRep === 3) fidelity += 0.08; // R49 Nexus Loom
         const stormBoost = this.weather.solarStormTimer > 0 ? 1.85 : 1.0;
         const improvChance = 0.14 * risk.improvMod * prio.emergenceMod * dir.improvMult * autonomyBoost * stormBoost * this.config.volatility;
         const roll = this.rng.improv();
@@ -2002,7 +2078,10 @@ export const probesMethods = {
           }
           // Conditional Volatile Overdrive bonus applies ONLY when volatileBuffer holds an unarchived discovery (M4)
           const condVolRev = this.volatileBuffer.length > 0 ? (this.mods.volatileRevBonus || 0) : 0;
-          const revMult = (1 + this.mods.revBonus + condVolRev) * (this.activeGambits.unfiltered_mut > 0 ? 3.5 : 1.0);
+          const coldRevMult = (this.m4 && this.m4.enabled)
+            ? (1 + coldCognitionAt(getFluxAtWorld(this, this.px[i], this.py[i])).revelationBonus)
+            : 1.0;
+          const revMult = (1 + this.mods.revBonus + condVolRev) * coldRevMult * (this.activeGambits.unfiltered_mut > 0 ? 3.5 : 1.0);
           const apexUnlocked = this.windowNum >= 2 || (this.totalTime >= 65 && this.playerProbeCount >= 40) || this.activeGambits.unfiltered_mut > 0;
           if (apexUnlocked && this.rng.improv() < improvChance * 0.038 * revMult) {
             pOut = OUT_REVELATION;
@@ -2214,7 +2293,10 @@ export const probesMethods = {
         // Equal-parity Soldier budget & Uncommon/Rare alloy sink + Core Transmutation auto-valve (R30, R31)
         if (pCat === CAT_SOLDIER) {
           const rPhysNow = Math.max(1, rv.id < 32 ? this._factionCounts[rv.id] : 1);
-          const curMil = rv.id < 32 ? (this.m2.rivalDeployedAggro[rv.id] + this.m2.rivalGarrisonSoldiers[rv.id]) : 0;
+          const curMil = Math.max(
+            rv.id < 32 ? (this.m2.rivalDeployedAggro[rv.id] + this.m2.rivalGarrisonSoldiers[rv.id]) : 0,
+            rv.id < 32 ? _rivalSoldierCounts[rv.id] : 0
+          );
           const effSMult = this.windowNum === 1 ? Math.min(sMult, 0.85) : sMult;
           if ((this.windowNum === 1 && rPhysNow < 10) || (effSMult <= 1.0 && curMil + 1 > Math.floor(Math.max(rPhysNow, 0.75 * (rv.peakProbesThisWindow || rPhysNow)) * rvSafe * effSMult))) {
             pCat = CAT_COLLECTOR;
@@ -2436,7 +2518,7 @@ export const probesMethods = {
           this._homeCacheIdx = this._homeCacheId[i];
         }
       }
-      this.role[i] = ROLE_CONSOLIDATION;
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_CONSOLIDATION;
       this.action[i] = ACT_HAUL;
       tx = isArchiveRecall ? homeX : (homeX + SIM_SLOT_COS[i] * 0.0042);
       ty = isArchiveRecall ? homeY : (homeY + SIM_SLOT_SIN[i] * 0.0028);
@@ -2476,7 +2558,7 @@ export const probesMethods = {
         const sh = geoGrid[this._geoIndex(tx, ty)];
         if (sh < -0.05 || sh > 0.48) { tx = vt.x; ty = vt.y; }
       }
-      this.role[i] = ROLE_COLLECTION;
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_COLLECTION;
       this.action[i] = ACT_SIPHON;
       stopRad = 0.0065;
       const dvx = vt.x - pxI, dvy = vt.y - pyI;
@@ -2732,7 +2814,7 @@ export const probesMethods = {
         this._pickNeedTarget(i, fac, cat, this._homeX, this._homeY);
         nIdx = this.targetNode[i];
       } else {
-        this.role[i] = cat === CAT_EXPLORER ? ROLE_EXPANSION : ROLE_COLLECTION;
+        this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : (this.targetNode[i] < 0 || cat === CAT_EXPLORER || this.windowDirective === 'expansion' ? ROLE_EXPANSION : ROLE_COLLECTION);
         this.action[i] = ACT_EXPLORE;
         this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.012; this._goalFlags = 2;
         return;
@@ -2747,6 +2829,7 @@ export const probesMethods = {
         const sh = geoGrid[this._geoIndex(tx, ty)];
         if (sh < -0.05 || sh > 0.48) { tx = vt.x; ty = vt.y; }
       }
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_COLLECTION;
       this.action[i] = ACT_SIPHON;
       const dvx = vt.x - pxI, dvy = vt.y - pyI;
       this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.0065;
@@ -2756,9 +2839,27 @@ export const probesMethods = {
 
     if (nIdx >= 0 && nIdx < nodesLen && nodes[nIdx].amount > 0.1) {
       const nd = nodes[nIdx];
-      if (fac === 0 && cat === CAT_EXPLORER && this.isRevealed(nd.x, nd.y) && (this.windowDirective === 'expansion' || (i & 1) === 1)) {
+      const dnx0 = nd.x - pxI, dny0 = nd.y - pyI;
+      const ndD2 = dnx0 * dnx0 + dny0 * dny0;
+      const improvActive = this.improvTimer[i] > 0;
+      if (fac === 0 && cat === CAT_EXPLORER && this.isRevealed(nd.x, nd.y)) {
+        // R6 Universal Plasticity: Explorers harvest/haul when near an active vein and reserves/directive/improv call for collection
+        const wantCollect = this.resources.common < 22 || improvActive || (this.windowDirective === 'collection' && (i & 1) === 0);
+        const nearVein = ndD2 <= 0.0144;
+        if (!(wantCollect && nearVein) && (this.windowDirective === 'expansion' || (i & 1) === 1)) {
+          this._assignExplorerFrontier(i);
+          this.role[i] = improvActive ? ROLE_IMPROVISATION : ROLE_EXPANSION;
+          this.action[i] = ACT_EXPLORE;
+          this._goalTx = this.patrolX[i]; this._goalTy = this.patrolY[i]; this._goalStopRad = 0.012; this._goalFlags = 2;
+          return;
+        }
+      }
+      // R6 Universal Plasticity: Collectors/Directors/Logistics/Architects explore uncharted edges under Expansion or Improvisation when reserves are healthy
+      if (fac === 0 && cat !== CAT_EXPLORER && cat !== CAT_SOLDIER && (this.windowDirective === 'expansion' || improvActive)
+          && this.resources.common >= 30 && ((i & 7) === 0 || (improvActive && (i & 3) === 0))) {
         this._assignExplorerFrontier(i);
-        this.role[i] = ROLE_EXPANSION; this.action[i] = ACT_EXPLORE;
+        this.role[i] = improvActive ? ROLE_IMPROVISATION : ROLE_EXPANSION;
+        this.action[i] = ACT_EXPLORE;
         this._goalTx = this.patrolX[i]; this._goalTy = this.patrolY[i]; this._goalStopRad = 0.012; this._goalFlags = 2;
         return;
       }
@@ -2769,20 +2870,20 @@ export const probesMethods = {
         const sh = geoGrid[this._geoIndex(tx, ty)];
         if (sh < -0.05 || sh > 0.48) { tx = nd.x; ty = nd.y; }
       }
-      this.role[i] = cat === CAT_SOLDIER ? ROLE_AGGRESSION : (cat === CAT_EXPLORER ? ROLE_EXPANSION : ROLE_COLLECTION);
       stopRad = Math.max(0.0055, Math.min(0.010, 0.0055 * (nd.size || 1.0)));
-      const dnx = nd.x - pxI, dny = nd.y - pyI;
       const dReach = stopRad + 0.0025;
-      const atNode = (dnx * dnx + dny * dny <= dReach * dReach);
-      this.action[i] = (cat === CAT_EXPLORER && !atNode) ? ACT_EXPLORE : ACT_HARVEST;
+      const atNode = (ndD2 <= dReach * dReach);
+      this.role[i] = improvActive ? ROLE_IMPROVISATION : (atNode || cat !== CAT_EXPLORER || this.windowDirective === 'collection' ? ROLE_COLLECTION : ROLE_EXPANSION);
+      this.action[i] = (cat === CAT_EXPLORER && !atNode && this.windowDirective !== 'collection' && !improvActive) ? ACT_EXPLORE : ACT_HARVEST;
       this._goalTx = tx; this._goalTy = ty; this._goalStopRad = stopRad;
       this._goalFlags = atNode ? 1 : 0;
       return;
     }
 
-    if (fac === 0 && cat === CAT_EXPLORER) {
+    if (fac === 0) {
       this._assignExplorerFrontier(i);
-      this.role[i] = ROLE_EXPANSION; this.action[i] = ACT_EXPLORE;
+      this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_EXPANSION;
+      this.action[i] = ACT_EXPLORE;
       this._goalTx = this.patrolX[i]; this._goalTy = this.patrolY[i]; this._goalStopRad = 0.012; this._goalFlags = 2;
       return;
     }
@@ -2870,6 +2971,7 @@ export const probesMethods = {
     const probeGx = this._probeGx, probeGy = this._probeGy, probeCell = this._probeCell;
     const goalX = this._goalX, goalY = this._goalY, goalR = this._goalR, goalF = this._goalF;
     const boidX = this._boidX, boidY = this._boidY;
+    const gridHead = this._gridHead, gridNext = this._gridNext;
     const gridContested = this._gridContested, trailGrid = this._trailGrid;
     const geoGrid = this._geoGrid, geoRidgeF = this._geoRidgeFactor, geoRidgeNX = this._geoRidgeNX, geoRidgeNY = this._geoRidgeNY;
     const rivals = this.rivals, rivalDirs = this._rivalDirs, nodeCounts = this._nodeCounts;
@@ -2896,12 +2998,16 @@ export const probesMethods = {
     const specTiers = GAME.specTiers;
     const gameRes = GAME.resources;
     const resources = this.resources;
-    const pDirHarv = Math.min(3.0, dir.harvestMult * (1 + this.mods.harvestFlat));
+    const pFrag = (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaFrag) ? this.m25.engines.myceliaFrag[0] : 0;
+    const pDirHarv = Math.min(3.0, dir.harvestMult * (1 + this.mods.harvestFlat)) * (pFrag > 0 ? Math.max(0.1, 1 - pFrag) : 1.0);
     const pRatchet = this.mods.ratchetUnlock;
     const pRatchetExp = this.mods.ratchetExp;
     const pRingExp = GAME.synergy.ringelmannExponent;
     const rvEffBp = 1.0 + Math.min(1.2, Math.max(0, this.windowNum - 1) * 0.12);
-    const pAppXpMul = 0.22 * prio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
+    const m4On = Boolean(this.m4 && this.m4.enabled);
+    const pAppXpMul = m4On
+      ? (0.22 * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0))
+      : (0.22 * prio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0));
     const pBridgeDepth = this.mods.bridgeSpan ? -0.20 : -0.14;
     const maxMinPassH = pBridgeDepth > -0.05 ? pBridgeDepth : -0.05;
     const aspectLut = pkGetAspectLut(SIM_COS_LAT, SIM_X_ASPECT, SIM_GEO_H);
@@ -2925,7 +3031,7 @@ export const probesMethods = {
     const highDensity = aLen >= PK_HIGH_DENSITY_THRESHOLD;
     const hdParity = tickSeq & 1;
     const stepDt = highDensity ? dt * 2 : dt;
-    const cadenceMask = highDensity ? 31 : 7;
+    const cadenceMask = highDensity ? 31 : (aLen >= 900 ? 15 : 7);
     const buildMask = highDensity ? 31 : 15;
     const scaLimit = highDensity ? 2.4 : 0.6;
     if (highDensity) f64[0] = stepDt;
@@ -3102,7 +3208,7 @@ export const probesMethods = {
 
       // 4. Inline Stationary Harvester ultra-fast-path (~25 ns/probe — zero method call overhead!)
       let handledWork = false;
-      if (!haulingHome && !siphoningVent && action[i] === ACT_HARVEST && (cat !== CAT_SOLDIER) && (cat !== CAT_EXPLORER || fac > 0)) {
+      if (!haulingHome && !siphoningVent && action[i] === ACT_HARVEST && (cat !== CAT_SOLDIER || fac > 0)) {
         const tn = targetNode[i];
         if (tn >= 0 && tn < nodesLen) {
           const nd = nodes[tn];
@@ -3120,7 +3226,9 @@ export const probesMethods = {
               const chainBonus = isLinkedRatchet ? 1.10 : 1.0;
               const dirHarv = fac === 0 ? pDirHarv : (rv ? rv._dirHarvestMult : 1.0);
               const effBp = fac === 0 ? bpEff : rvEffBp;
-              const rate = gameRes[nd.tier].baseYield * tMult * statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * (outcomeArr[i] === OUT_ANOMALY ? 0.65 : 1.0);
+              const avAspH = (fac === 0 && (m25Flags & 1) !== 0 && typeof this._m25AvatarAspectAt === 'function') ? this._m25AvatarAspectAt(pxI, pyI) : -1;
+              const avHarvMul = avAspH === 0 ? 1.25 : 1.0; // R49 Quarry Sovereign
+              const rate = gameRes[nd.tier].baseYield * tMult * statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * avHarvMul * (outcomeArr[i] === OUT_ANOMALY ? 0.65 : 1.0);
               const pulled = nd.amount < rate * stepDt ? nd.amount : rate * stepDt;
               nd.amount -= pulled;
               const prevMass = this.remainingPlanetMass;
@@ -3136,8 +3244,19 @@ export const probesMethods = {
               if (nd.owner === -1) nd.owner = fac;
               else if (nd.owner !== fac) nd.contested = true;
               if (fac === 0) {
-                this.appliedXp += pulled * pAppXpMul;
-                xpCarry[i] += pulled * 0.12;
+                const avXpMul = avAspH === 4 ? 1.25 : 1.0; // R49 Oracle Catalyst
+                if (m4On) {
+                  if (prio.id === 'self') {
+                    const xpInPlace = pulled * pAppXpMul * avXpMul;
+                    this.appliedXp += xpInPlace;
+                    this.m4.volatileXp = (this.m4.volatileXp || 0) + xpInPlace;
+                  } else {
+                    xpCarry[i] += pulled * (0.12 + 0.22) * avXpMul;
+                  }
+                } else {
+                  this.appliedXp += pulled * pAppXpMul * avXpMul;
+                  xpCarry[i] += pulled * 0.12 * avXpMul;
+                }
                 if (pulled > 0) this._emitAudio('harvest', pxI, pyI, 0.5 + nd.tier * 0.1, nd.tier, 0.55);
               }
               handledWork = true;
@@ -3219,14 +3338,16 @@ export const probesMethods = {
           const ridgeNX = aerial ? 0 : geoRidgeNX[pGeoIdx];
           const ridgeNY = aerial ? 0 : geoRidgeNY[pGeoIdx];
           const gh = !aerial ? geoGrid[pGeoIdx] : 0.1;
-          const geoDrag = (gh < -0.04 || gh > 0.48) ? 0.72 : 1.0;
+          const marineCapable = (m25Flags & 1) !== 0 && isMarineCapableProbe(cat, tier, fac === 0 ? (this.playerSpecies?.id || '') : (rv?.species?.id || ''));
+          const geoDrag = ((gh < -0.04 && !marineCapable) || gh > 0.48) ? 0.72 : 1.0;
+          const avSpdMul = (fac === 0 && (m25Flags & 1) !== 0 && typeof this._m25AvatarAspectAt === 'function' && this._m25AvatarAspectAt(pxI, pyI) === 2) ? 1.20 : 1.0; // R49 Wayfinder Engine
           const baseSpeed = (0.0112 + (cat === CAT_EXPLORER ? 0.0038 : 0) + (cat === CAT_LOGISTIC ? 0.0024 : 0) + (cat === CAT_SOLDIER ? 0.0018 : 0))
-            * speedMod * expSpeedBoost * improvBoost * trailBoost * spModSpeed * (1 - ridgeF * 0.28) * geoDrag * statSpeed[i] * vortexSlow;
+            * speedMod * expSpeedBoost * improvBoost * trailBoost * spModSpeed * (1 - ridgeF * 0.28) * geoDrag * statSpeed[i] * vortexSlow * avSpdMul;
 
           // 6. Clean-Room Hyper-Optimized Open-Land Uncontested Fast-Mover (sqrt-free weave, LUT aspect, reciprocal scale)
           const isCont = gridContested[cell] === 1;
           const scaNext = stuckCheckAge[i] + stepDt;
-          if (!isCont && stuckTimer[i] < 0.8 && ((i + tickSeq) & cadenceMask) !== 0 && scaNext < scaLimit) {
+          if (!isCont && stuckTimer[i] < 0.8 && ((i + tickSeq) & cadenceMask) !== 0) {
             const lutOff = ggy << 1;
             const xAspect = aspectLut[lutOff];
             const invXAspect = aspectLut[lutOff + 1];
@@ -3245,8 +3366,22 @@ export const probesMethods = {
             }
             const weaveAmp = dist2 < PK_WEAVE_DIST2_THRESH ? 0.04 : 0.10;
             const weave = SIM_SIN_LUT[(((timeWeaveBase + i * 1.73) * SIM_RAD_TO_LUT) | 0) & 255] * weaveAmp;
-            const wx = dirX - dirY * weave + boidX[i];
-            const wy = dirY + dirX * weave + boidY[i];
+            // R8 3-Lane Traffic Streams: outbound unloaded (+1 right), laden hauler (0 center), returning/fast scout (-1 left)
+            let laneX = 0, laneY = 0;
+            const lane = (haulingHome && cargo[i] > 0.5) ? 0 : ((haulingHome || cat === CAT_EXPLORER || action[i] === ACT_EXPLORE) ? -1 : 1);
+            if (lane !== 0 && dist2 > 0.000324 && ridgeF <= 0.15 && stuckTimer[i] < 0.3) {
+              let crowdN = 0;
+              let cj = gridHead[cell];
+              while (cj !== -1 && crowdN < 6) {
+                if (cj !== i) crowdN++;
+                cj = gridNext[cj];
+              }
+              const lat = lane * (0.04 + crowdN * 0.022);
+              laneX = -dirY * lat;
+              laneY = dirX * lat;
+            }
+            const wx = dirX - dirY * weave + boidX[i] + laneX;
+            const wy = dirY + dirX * weave + boidY[i] + laneY;
             const normRaw = Math.sqrt(wx * wx + wy * wy);
             const invNorm = normRaw === 0 ? 1.0 : (1.0 / normRaw);
             dirX = wx * invNorm; dirY = wy * invNorm;
@@ -3278,7 +3413,24 @@ export const probesMethods = {
             px[i] = nextX; py[i] = nextY;
             const aCl = vxi * xAspect * 8.5;
             ang[i] = aCl < -0.12 ? -0.12 : (aCl > 0.12 ? 0.12 : aCl);
-            stuckCheckAge[i] = scaNext;
+            if (scaNext >= scaLimit) {
+              const mdx = (nextX - prevCheckX[i]) * xAspect, mdy = nextY - prevCheckY[i];
+              const minMove = baseSpeed * scaNext * 0.35;
+              const mm = minMove > 0.0020 ? minMove : 0.0020;
+              let nst;
+              if (mdx * mdx + mdy * mdy < mm * mm) nst = stuckTimer[i] + scaNext;
+              else { nst = stuckTimer[i] - scaNext * 1.5; if (nst < 0) nst = 0; }
+              stuckTimer[i] = nst;
+              prevCheckX[i] = nextX;
+              prevCheckY[i] = nextY;
+              stuckCheckAge[i] = 0;
+              if (nst >= 1.2) {
+                f64[10] = nextX; f64[11] = nextY;
+                this._recoverStuckProbe(i, fac, cat, (haulingHome ? 1 : 0) | (isSiegeMove ? 2 : 0));
+              }
+            } else {
+              stuckCheckAge[i] = scaNext;
+            }
           } else {
             f64[1] = dx; f64[2] = dy; f64[3] = Math.sqrt(dist2); f64[4] = baseSpeed;
             f64[5] = ridgeF; f64[6] = ridgeNX; f64[7] = ridgeNY;
@@ -3307,6 +3459,10 @@ export const probesMethods = {
           action[i] = ACT_SIPHON;
           const vt = vents[targetVent[i]];
           if (cat === CAT_ARCHITECT || this.mods.autoVentRelay) vt.activeRelay = true;
+          if (m4On && cargo[i] > 0 && cargoType[i] !== CARGO_ENERGY) {
+            addDeposit(this.m4.depositPool, { x: pxI, y: pyI, mass: cargo[i], xp: 0, flags: FLAG_WRECK, owner: fac });
+            cargo[i] = 0;
+          }
           const pulled = vt.output * this.mods.ventMult * tMult * statYield[i] * bpEff * stepDt;
           cargo[i] += pulled;
           cargoType[i] = CARGO_ENERGY;
@@ -3321,9 +3477,7 @@ export const probesMethods = {
           this.observedFunctions[this.role[i]] += localFocus * stepDt;
           this.observedCategories[cat] += localFocus * stepDt;
         }
-        if (hasSynergyWork && (highDensity
-          ? (((i + tickSeq) & 15) === 0)
-          : (((i + tickSeq) & 3) === 0 || (((i + tickSeq) & 1) === 0 && ((this.wrecks.length > 0 && (sw.allowRawCorruptOverride || sw.hasCleanWreck)) || this.blackBoxes.length > 0))))) {
+        if (hasSynergyWork && (highDensity ? (((i + tickSeq) & 15) === 0) : (((i + tickSeq) & 3) === 0))) {
           f64[8] = localFocus;
           this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0, pRisk);
         }

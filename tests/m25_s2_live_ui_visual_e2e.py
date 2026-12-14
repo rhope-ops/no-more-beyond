@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402  pylint: disable=wrong-import-position
 
-S2_ROWS = ["Focal Coherence", "Quorum Call", "Manifest Avatar", "Reabsorb Avatar", "Living Chain", "Whip-Sling"]
+S2_ROWS = ["Focal Coherence", "Quorum Call", "Manifest Avatar", "Reabsorb Avatar", "Avatar Stance", "Living Chain", "Whip-Sling"]
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -139,13 +139,9 @@ def run(headed):
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        # M2.5 is off in the live game (GAME.m25Live false, the Maintainer 2026-12-12) and S2 stays behind the flag.
-        # Test setup only: serve the catalog with m25Live true, so the live page itself builds an M2.5 world.
+        # The live page builds an M2.5 world because GAME.m25Live is true (the Maintainer, 2026-12-12, PR #117).
         catalog = (ROOT / "src" / "catalog.js").read_text(encoding="utf-8")
-        assert "m25Live: false," in catalog, "catalog flag text changed; update this test setup"
-        catalog_on = catalog.replace("m25Live: false,", "m25Live: true,", 1)
-        page.route("**/src/catalog.js", lambda route: route.fulfill(
-            status=200, content_type="text/javascript", body=catalog_on))
+        assert "m25Live: true," in catalog, "S2 needs the live page to start with M2.5 on (GAME.m25Live)"
         page.goto(f"http://127.0.0.1:{srv.server_port}/v2.html", wait_until="domcontentloaded", timeout=45000)
         page.wait_for_function("() => Boolean(window.__nmb && window.__nmb.renderer)", timeout=30000)
 
@@ -159,6 +155,14 @@ def run(headed):
         page.keyboard.press("Space")
         page.wait_for_selector("#directiveGrid button", state="visible", timeout=30000)
         page.click("#directiveGrid button >> nth=0")
+        page.evaluate("""() => {
+          const e = window.__nmb.getEngine();
+          if (e.phase === 'introspection') {
+            e.confirmIntrospectionPools();
+            const m = document.getElementById('modalIntrospection');
+            if (m) m.hidden = true;
+          }
+        }""")
         page.wait_for_function("() => window.__nmb.getEngine().phase === 'accumulation'", timeout=30000)
         st = engine_state(page)
         check("live world runs with M2.5 on", st["m25"], str(st))
@@ -172,7 +176,8 @@ def run(headed):
 
         open_overrides(page)
         names = page.evaluate(
-            "() => [...document.querySelectorAll('#radialOverrideSub .sub-item .sub-row span:first-child')].map(s => s.textContent)"
+            "() => [...document.querySelectorAll('#radialOverrideSub .sub-item')].filter(b => !b.hidden)"
+            ".map(b => b.querySelector('.sub-row span:first-child')?.textContent || '')"
         )
         strategic = [n for n in names if n not in S2_ROWS]
         check("menu lists exactly 2 Strategic Overrides", strategic == ["Cannibalize Infrastructure", "Decapitation Strike"], str(names))

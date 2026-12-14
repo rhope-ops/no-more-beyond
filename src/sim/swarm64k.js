@@ -10,8 +10,18 @@ export const SWARM64K_NULL = 0xFFFFFFFF;    // Uint32 null sentinel for pools > 
 export const SWARM64K_BLOCK_TARGET = 32768; // Max contiguous probes integrated per tick (D72-K)
 export const SWARM64K_MAX_FACTIONS = 16;
 
+// Zero-branch 32x32 L1-normalized 16-sector heading LUT (1 KB, L1d-resident; matches PROBE_VS atan(-vx, vy))
+const _SWARM_H16_LUT = new Uint8Array(1024);
+for (let iy = 0; iy < 32; iy++) {
+  const dy = iy - 16;
+  for (let ix = 0; ix < 32; ix++) {
+    const dx = ix - 16;
+    _SWARM_H16_LUT[(iy << 5) | ix] = Math.round(Math.atan2(-dx, dy) * (8 / Math.PI)) & 15;
+  }
+}
+
 // Frozen 32-bit packedRoleTierFactionState bit layout (0 spare; lineage via uLineageOfFaction[16]; P1/B1)
-// Bits  0-2 : role (0..5, 6=Avatar, 7=cluster glyph)
+// Bits  0-2 : role (0..5, 6=Avatar; 7 unused since the per-cell cluster glyphs were removed, PR #114)
 // Bits  3-5 : tier (0..4)
 // Bits  6-9 : faction (0..15)
 // Bits 10-13: state (0..15)
@@ -172,7 +182,16 @@ export function getFactionSlotQuota(pool) {
   return (pool.maxProbes / hives) | 0;
 }
 
-export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, goalIdx = 0) {
+export function isMarineCapableProbe(cat, tier, speciesId = '') {
+  // R89 Hydro-Gliders: MK-III+ Explorers/Collectors, or MK-II+ for Mycelia/Crematogaster
+  if (cat !== 0 && cat !== 1) return false;
+  const t = tier | 0;
+  if (t >= 3) return true;
+  if (t >= 2 && (speciesId === 'mycelia' || speciesId === 'crematogaster')) return true;
+  return false;
+}
+
+export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, goalIdx = 0, marine = false, repMorph = 0) {
   const freeSlots = pool.maxProbes - pool.activeCount;
   if (freeSlots <= 0) return pool.nullSentinel;
   const fac = faction & 15;
@@ -202,7 +221,7 @@ export function spawnSwarm64kProbe(pool, px, py, faction, role = 0, tier = 0, go
   pool.vboFloat[off + 1] = sy;
   pool.vboFloat[off + 2] = 0;
   pool.vboFloat[off + 3] = 0;
-  pool.vboPacked[idx] = packProbeWord(role, tier, fac, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+  pool.vboPacked[idx] = packProbeWord(role, tier, fac, 0, 0, 0, repMorph & 15, 0, marine ? 1 : 0, 0, 0, 0, 0);
   pool.factionCounts[fac]++;
   return idx;
 }
@@ -333,6 +352,21 @@ export function refreshSwarmDocGoals(engine, ds) {
     _docVeinXY[k * 2 + 1] = nd.y;
   }
   setSwarmDocGoal(ds, 1, n > 0 ? requestM25FlowGoalMulti(engine, 'doc:veins', _docVeinXY, n) : 0);
+
+  // R89: Marine flow goal toward nearest active Abyssal Thermal Vent for Hydro-Glider probes
+  const vents = engine.m25?.world?.abyssalVents;
+  let mvIdx = 0;
+  if (Array.isArray(vents) && vents.length > 0) {
+    let bestV = null, bestVD = Infinity;
+    for (let i = 0; i < vents.length; i++) {
+      const vt = vents[i];
+      if (!vt || (vt.amount !== undefined && vt.amount <= 0.1)) continue;
+      const d = docDist2(vt.x, vt.y, cx, cy);
+      if (d < bestVD) { bestVD = d; bestV = vt; }
+    }
+    if (bestV) mvIdx = requestM25FlowGoal(engine, 'marine:vent', bestV.x, bestV.y, true, -1);
+  }
+  ds.marineGoal = mvIdx > 0 ? mvIdx : 0;
 }
 
 // Pillar 1 + 2 + 3: Dense Contiguous K-Block Integration (D72-K), L1d Faction-Major Lanchester Combat, Backward Swap-Remove Casualties
@@ -484,7 +518,7 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
 
   // Pillar 1: Tight contiguous branchless integration + cell binning (0 dead-slot branches, 0 sqrt, 0 GC)
   for (let i = sliceStart; i < sliceEnd; i++) {
-    const w = vboP[i];
+    const w = vboP[i] | 0;
     if (w & 0x08800000) continue; // skip locked CHAIN & AIRBORNE probes
 
     const off = i << 2;
@@ -507,9 +541,13 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
     let gId = goalSlot[i];
     let spd = 1.0;
     if (docCell !== null && gId === 0 && (w & 0x3C0) === 0) {
-      const dc = docCell[cell];
-      gId = docGoal[dc];
-      spd = docSpeed[dc];
+      if ((w & 0x01000000) !== 0 && docSteer.marineGoal > 0) {
+        gId = docSteer.marineGoal;
+      } else {
+        const dc = docCell[cell];
+        gId = docGoal[dc];
+        spd = docSpeed[dc];
+      }
     }
     if (hasMultiGoal) {
       if (gId !== 0) {
@@ -536,6 +574,20 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
     vboF[off + 2] = vx;
     vboF[off + 3] = vy;
 
+    // Zero-branch 16-sector heading via 1 KB L1-normalized LUT (matches PROBE_VS atan(-vx, vy)) + repMorph advance
+    let wNext = w;
+    const m = Math.abs(vx) + Math.abs(vy);
+    if (m > 1e-5) {
+      const inv = 15.0 / m;
+      const h16 = _SWARM_H16_LUT[((((vy * inv) | 0) + 16) << 5) | (((vx * inv) | 0) + 16)];
+      wNext = (wNext & 0x0FFFFFFF) | (h16 << 28);
+    }
+    if ((wNext & 0x00780000) !== 0) {
+      const nextRm = ((wNext >>> 19) & 15) + K;
+      wNext = (wNext & 0xFF87FFFF) | ((nextRm >= 16 ? 0 : nextRm) << 19);
+    }
+    vboP[i] = wNext;
+
     const fac = (w >>> 6) & 15;
     const prevTot = cellTot[cell];
     if (prevTot === 0) dirtyCells[dirtyCount++] = cell;
@@ -554,6 +606,7 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
   const contested = pool.contestedCells;
   if (activeF > 1 && sliceIdx === K - 1) {
     const docLoss = docCell !== null ? docSteer.loss : null;
+    const lanRate = GAME.m25Config?.swarmLanchesterRate ?? 0.04;
     contestedCnt = 0;
     for (let d = 0; d < dirtyCount; d++) {
       const c = dirtyCells[d];
@@ -575,7 +628,8 @@ export function stepSwarm64k(pool, flowSlots, dt, onSwap = null, docSteer = null
         if (mine <= 0) continue;
         const foe = totalPow - mine;
         const lossMul = (f === 0 && docLoss !== null) ? docLoss[docCell[c]] : 1.0;
-        const loss = (foe * 0.08 * effDt * lossMul + (foe > (mine << 1) ? 1 : 0)) | 0;
+        const outnum = (foe > (mine << 1) && lossMul >= 0.75) ? 1 : 0;
+        const loss = (foe * lanRate * effDt * lossMul + outnum) | 0;
         if (loss > 0) {
           const capped = loss < mine ? loss : mine;
           const prevQ = cellCas[fOff];

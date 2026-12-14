@@ -232,6 +232,9 @@ export const spaceO2SMethods = {
       const dur = toolCfg.durationSec;
       o2s.activeShades[body.id] = { factionId: targetFaction, timer: dur };
       if (isHydrated) {
+        if (this.m4 && this.m4.enabled) {
+          this.m4.shadeOcclusion = toolCfg.supplyDrop;
+        }
         if (meta) meta.shadeTimer = Math.max(meta.shadeTimer || 0, dur);
         if (rec) rec.shadeTimer = Math.max(rec.shadeTimer || 0, dur);
         if (Array.isArray(this.rivals)) {
@@ -651,6 +654,10 @@ export const spaceO2SMethods = {
       const s = o2s.activeShades[k];
       if (s.timer > dt) s.timer -= dt;
       else delete o2s.activeShades[k];
+    }
+    if (this.m4 && this.m4.enabled) {
+      const focusedShade = o2s.activeShades[sp.focusedPlanetId | 0];
+      this.m4.shadeOcclusion = (focusedShade && focusedShade.timer > 0) ? (cfg.tools?.shade_array?.supplyDrop ?? 0.5) : 0;
     }
     const jamKeys = Object.keys(o2s.activeJams);
     for (let i = 0; i < jamKeys.length; i++) {

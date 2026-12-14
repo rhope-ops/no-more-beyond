@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SAVE_KEY = "nmb-von-neumann-v1"
-LOAD_CALL = "NMBEngine.loadFromStorage(typeof localStorage !== 'undefined' ? localStorage : null, {"
+LOAD_CALL = "const bootStorage = typeof localStorage !== 'undefined' ? localStorage : null;"
 SEARCH = ("A benchmark page for the No More Beyond browser game. It loads a fixed late-game scene, holds set counts of "
           "regular and swarm probes, and measures simulation, drawing and frame times at the screen refresh rate. "
           "A dark results panel over the live 3D game shows a table and a Copy results button.")
@@ -51,9 +51,12 @@ def build(out_dir: Path) -> None:
         base = (tmp / "base.html").read_text(encoding="utf-8")
         scene = (tmp / "scene.json").read_text(encoding="utf-8")
     if base.count(LOAD_CALL) != 1 or base.count("<script>") != 1:
-        raise SystemExit("bundle layout changed: expected one inline script and one loadFromStorage call in src/main.js")
-    base = base.replace(LOAD_CALL, LOAD_CALL.replace("typeof localStorage", "window.__NMB_BENCH_STORAGE || (typeof localStorage", 1)
-                        .replace("localStorage : null,", "localStorage : null),", 1))
+        raise SystemExit("bundle layout changed: expected one inline script and one bootStorage line in src/main.js")
+    base = base.replace(
+        LOAD_CALL,
+        "const bootStorage = window.__NMB_BENCH_STORAGE || (typeof localStorage !== 'undefined' ? localStorage : null);",
+        1,
+    )
     i = base.index("<script>")
     j = base.index("</script>", i)
     game = base[i + len("<script>"):j]

@@ -24,7 +24,9 @@ export function createRngStreams(seed) {
     // Phase A.5 (M2.5) named RNG streams appended after Phase A's 7 streams (R44)
     myco: createRng((base ^ 0x517CC1B7) >>> 0),
     spore: createRng((base ^ 0x7F4A7C15) >>> 0),
-    plasmid: createRng((base ^ 0x94D049BB) >>> 0)
+    plasmid: createRng((base ^ 0x94D049BB) >>> 0),
+    // Phase C (M4) dedicated eclipse RNG substream (R97: leaves rng.world untouched)
+    eclipse: createRng((base ^ 0xA5A5F00D) >>> 0)
   };
 }
 
