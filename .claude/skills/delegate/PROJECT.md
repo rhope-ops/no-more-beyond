@@ -13,6 +13,7 @@ Read with the `delegate` skill (plugin `anthropic-skills:delegate`); this file w
 | Worker: one delegated code task | Sonnet subagent `.claude/agents/nmb-worker.md`, started by the orchestrator | Only what its brief allows, on its own branch |
 
 ### Delegation (the Administrator, Nov 7)
+Archive a child session only as `.claude/skills/handoff/PROJECT.md` "Session names, step 6" says (the Maintainer, 2026-12-14).
 This file holds the project additions to the kit delegate skill; other project files point here. The orchestrator may start `nmb-worker`, `nmb-scout` and `nmb-reviewer` subagents without asking; `nmb-worker` takes `WORKER` rows in the master plan.
 
 **Model routing (the Administrator, 2026-11-10).** Pass a model on the Agent call only where this table says so. The orchestrator stays on Opus.
