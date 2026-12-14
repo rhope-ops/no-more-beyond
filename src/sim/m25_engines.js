@@ -8,9 +8,10 @@
 // Zero circular imports; zero hot-loop GC allocations.
 
 import { GAME } from '../catalog.js';
-import { M25_VERSION, M25_FLOW_W, M25_FLOW_H } from './m25.js';
+import { M25_VERSION, M25_FLOW_W, M25_FLOW_H, TEL, m25TelemetryRoll, requestM25FlowGoal } from './m25.js';
 import { packPlasmid, unpackPlasmid, tryTransferPlasmid, stepQuorumLockdownNode, clearPlasmidsOnRecession } from './m25_presence.js';
-import { attemptPhageInjection } from './m25_coop_avatar.js';
+import { attemptPhageInjection, applyBehaviouralPlasmid } from './m25_coop_avatar.js';
+import { applyPhageScrambleToEngine, schismChildGenome } from './m4_genome.js';
 
 export const ENDOSPORE_MAX = 256;
 export const SPORE_FREE = 0;
@@ -318,6 +319,26 @@ export function parseMutatorSeed(str) {
   return { seed: seedNum >>> 0, mutators: muts, valid: true, warning: null };
 }
 
+export function resolveConfigMutators(config) {
+  const out = [];
+  if (!config || typeof config !== 'object') return out;
+  if (typeof config.mutatorSeed === 'string' && config.mutatorSeed.length > 0) {
+    const parsed = parseMutatorSeed(config.mutatorSeed);
+    if (parsed.valid && Array.isArray(parsed.mutators)) {
+      for (let i = 0; i < parsed.mutators.length; i++) {
+        if (!out.includes(parsed.mutators[i])) out.push(parsed.mutators[i]);
+      }
+    }
+  }
+  if (Array.isArray(config.mutators)) {
+    for (let i = 0; i < config.mutators.length; i++) {
+      const tok = String(config.mutators[i] || '').toUpperCase();
+      if (VALID_MUTATORS.has(tok) && !out.includes(tok)) out.push(tok);
+    }
+  }
+  return out;
+}
+
 // --- R87: Deterministic .nmb-replay.json Input-Log Recorder & Validator (E87/E88) ---
 export function createReplayRecorder(seed, mutators = []) {
   return {
@@ -610,6 +631,7 @@ function stepMatsAndLeach(engine, eng, m) {
         else if (tIdx === 1) res.exotic += takeMu / 1000;
         else res.nevenite += takeMu / 1000;
         eng.leachedMu = (eng.leachedMu || 0) + takeMu;
+        if (m.telemetry) m.telemetry.v[TEL.LEACH_MU] += Math.round(takeMu); // R58
       }
     }
   }
@@ -709,6 +731,7 @@ function stepExpansion(engine, eng, m) {
         engine.energy -= MB.sporeEnergy;
         eng.spWin[slot] = engine.windowNum & 0xFFFF;
         eng.sporesLaunched = (eng.sporesLaunched || 0) + 1;
+        if (m.telemetry) m.telemetry.v[TEL.SPORES_LAUNCHED]++; // R58
       }
     }
   }
@@ -720,7 +743,10 @@ function stepExpansion(engine, eng, m) {
         const idx = engine.spawnProbe(eng.spX[i], eng.spY[i], eng.spCaste[i], 1, 0);
         eng.spState[i] = SPORE_FREE;
         eng.lastSporeWakeTick = tick;
-        if (idx >= 0) eng.sporesWoken = (eng.sporesWoken || 0) + 1;
+        if (idx >= 0) {
+          eng.sporesWoken = (eng.sporesWoken || 0) + 1;
+          if (m.telemetry) m.telemetry.v[TEL.SPORES_WOKEN]++; // R58
+        }
         break;
       }
     }
@@ -805,11 +831,15 @@ function stepImprovisation(engine, eng, m) {
         if (engine.resources.common < phageCost) continue; // R53: cost + the carrier
         const res = attemptPhageInjection(coop, 0, rv.id, tick, rv.probes | 0, engine.phase !== 'accumulation', false);
         if (!res.ok) continue;
+        engine._m25WorldHostile(rv.id); // S5 R71/E67: a Phage spore breaks a truce on this tick
         engine.resources.common -= phageCost; // PROVISIONAL unit: 12 common stands in for 12 mass
         engine.killProbe(carrierIdx); // the carrier is consumed
         eng.phageInjections = (eng.phageInjections || 0) + 1;
         eng.phageMillBudget = MB.phageMillCap;
         infectVictimProbes(engine, pr, rv.id, rl.x, rl.y, Math.min(MB.phageInfectCap, res.maxInfected));
+        if (engine.m4 && engine.m4.enabled) {
+          applyPhageScrambleToEngine(engine, rv.id, engine.m4.phageTargetAxis ?? 0, 1);
+        }
       }
     }
   }
@@ -880,6 +910,9 @@ export function m25OnTrophallaxis(engine, srcIdx, dstIdx) {
     const dxp = pr.plasWindowXp[0] - xp0; // 0.2 Applied XP per transfer (<= 15 per window)
     if (dxp > 0) engine.appliedXp += dxp * engine.mods.xpGainMult;
     m.engines.plasmidTransfers = (m.engines.plasmidTransfers || 0) + 1;
+    if (engine.m4 && engine.m4.enabled && engine.faction) {
+      applyBehaviouralPlasmid(engine, engine.faction[srcIdx] | 0, engine.faction[dstIdx] | 0, ((engine.seed || 1) ^ (m.tick || 0) ^ srcIdx) >>> 0);
+    }
   }
   return ok;
 }
@@ -915,6 +948,7 @@ export function stepM25Microbial(engine) {
     if (eng.lastWindow >= 0) resetMycelialLeachWindow(eng);
     eng.lastWindow = engine.windowNum;
   }
+  m25TelemetryRoll(engine); // R58: roll the per-window counters even when Focal Coherence is not stepping
   stepImprovisation(engine, eng, m); // plasmid TTL decay runs wherever plasmids can exist; phage inside is gated
   if (!m25MidEra(engine)) return;
   stepMatsAndLeach(engine, eng, m);
@@ -953,4 +987,180 @@ export function m25TryMyceliaMigration(engine) {
   }
   engine.logEvent('MYCELIA CORE MIGRATED · NEW CORE AT RELAY ' + res.newCoreId);
   return true;
+}
+
+// R91: 10 Hz Rogue Schism telegraph, splinter promotion (E94/P9), and 8-tick probe re-tag slice.
+export function m25StepRogueSchism(engine) {
+  const m = engine.m25;
+  const eng = m && m.engines;
+  const pr = m && m.presence;
+  if (!eng || !pr) return;
+
+  const activeHives = m.swarm64k ? m.swarm64k.activeHives : (1 + (engine.rivals ? engine.rivals.filter(r => r && r.alive).length : 0));
+  const bvs = engine.bivouacs;
+  const hasAnchor = Boolean(bvs && bvs.length > 1);
+  const curFid = typeof engine.getFidelityFor === 'function' ? engine.getFidelityFor(1, 0, false) : 1.0;
+  const res = stepRogueSchismCheck(eng, 0, pr.lastLambda, curFid, hasAnchor, activeHives);
+
+  if (res.status === 'telegraph' && res.timer === 1) {
+    engine.logEvent('ROGUE SCHISM TELEGRAPH · LOW FIDELITY & OVEREXTENDED LAMBDA');
+  } else if (res.status === 'schism_spawned' && bvs && bvs.length > 1) {
+    // Pick the owned non-Core bivouac farthest from the Core to promote into a Rogue Splinter
+    const c0 = bvs[0];
+    let bestB = 1;
+    let bestD2 = -1;
+    for (let b = 1; b < bvs.length; b++) {
+      const dx = bvs[b].x - c0.x;
+      const dy = bvs[b].y - c0.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > bestD2) { bestD2 = d2; bestB = b; }
+    }
+    const anchor = bvs[bestB];
+    bvs.splice(bestB, 1);
+
+    // Allocate rival slot in 1..15 (reuse dead slot if rivals.length >= 15 so id stays <= 15)
+    let slotIdx = -1;
+    if (engine.rivals.length < 15) {
+      slotIdx = engine.rivals.length;
+    } else {
+      for (let r = 0; r < 15; r++) {
+        if (!engine.rivals[r] || !engine.rivals[r].alive) { slotIdx = r; break; }
+      }
+    }
+    if (slotIdx >= 0) {
+      const newId = slotIdx + 1;
+      const sp = engine.playerSpecies || GAME.species[0];
+      const splinter = {
+        id: newId,
+        name: `${sp.name}-SCHISM-${newId}`,
+        species: sp,
+        archetype: sp,
+        personality: 'erratic',
+        directive: 'aggression',
+        x: anchor.x,
+        y: anchor.y,
+        hp: 160,
+        maxHp: 160,
+        probes: 8,
+        logicalMultiplier: 1.0,
+        senescenceAccum: 0,
+        power: 1.0 * (engine.config?.rivalAggression || 1.0) * (sp.combatBias || 1.0),
+        mass: 18,
+        repAccum: 0,
+        buildStructCd: 6,
+        alive: true,
+        dismantled: false,
+        assimilatedBy: -1,
+        isRogueSchism: true,
+        bountyOnReconquest: 0,
+        schemaOnReconquest: 0,
+        imprintOnReconquest: 0,
+        relays: [],
+        caches: [],
+        mods: {
+          harvestFlat: 0, combatMult: 1.0, speedBonus: 0, repMult: 1.0,
+          haulCapFlat: 0, haulMult: 1.0, lifespanMult: 1.0, chokeBonus: 0
+        },
+        _repSpeed: 1.0,
+        _speedMult: 1.0,
+        _haulCapMult: 1.0,
+        _dirHarvestMult: 1.0,
+        _canBuild: false,
+        raidTarget: null,
+        raidTimer: 12,
+        drives: { hunger: 55, caution: 30, plasticity: 75, voracity: 55, paranoia: 30 },
+        chronicle: [{ w: engine.windowNum, t: Math.round(engine.totalTime || 0), delta: 'Schism', reason: 'Splintered via Rogue Schism (P9)' }],
+        lastSeen: null,
+        res: { common: 18, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 },
+        energy: 43,
+        energyCap: 60,
+        energyIn: 1.6,
+        energyOut: 1.0,
+        supplyFactor: 1.0,
+        exhaustion: 0,
+        windowExhaustion: 0,
+        aggressionStreak: 0,
+        peakProbesThisWindow: 8,
+        overshootIntegral: 0,
+        windowElapsed: 0,
+        coreBesieged: false,
+        transmutedThisWindow: 0,
+        coreHpLossThisWindow: 0,
+        level: 1,
+        lastExhaustPulse: null
+      };
+      if (slotIdx === engine.rivals.length) engine.rivals.push(splinter);
+      else engine.rivals[slotIdx] = splinter;
+      eng.schismTargetFac[0] = newId & 15;
+      if (engine.m4 && engine.m4.enabled && engine.m4.policyGenomes && newId < engine.m4.policyGenomes.length) {
+        engine.m4.policyGenomes[newId] = schismChildGenome(engine.m4.policyGenomes[0], {
+          seed: ((engine.seed || 1) ^ (newId * 2654435761) ^ (engine.windowNum || 1)) >>> 0
+        });
+      }
+      if (m.swarm64k) {
+        m.swarm64k.activeHives = Math.min(16, m.swarm64k.activeHives + 1);
+        m.swarm64k.lineageOfFaction[newId] = m.swarm64k.lineageOfFaction[0];
+      }
+      requestM25FlowGoal(engine, `core:${newId}`, splinter.x, splinter.y, false, newId);
+      engine.logEvent(`ROGUE SCHISM SPAWNED · ${splinter.name} SPLINTERED`, splinter.x, splinter.y);
+    } else {
+      eng.schismRetagSlice[0] = -1;
+      eng.schismTargetFac[0] = -1;
+    }
+  }
+
+  // Execute the 8-tick probe re-tag slice (P9)
+  const slice = eng.schismRetagSlice[0];
+  if (slice >= 0 && slice < 8) {
+    const tFac = eng.schismTargetFac[0];
+    const rv = (tFac > 0 && tFac <= engine.rivals.length) ? engine.rivals[tFac - 1] : null;
+    if (rv && rv.alive) {
+      const rx = rv.x;
+      const ry = rv.y;
+      const r2 = 0.18 * 0.18;
+      // Physical pool slice (leave at least 1 player probe alive)
+      const hw = Math.min(engine.maxProbes, engine._highWaterSlot | 0);
+      for (let i = slice; i < hw; i += 8) {
+        if (!engine.alive[i] || engine.faction[i] !== 0) continue;
+        if (engine.playerProbeCount <= 1) break;
+        const dx = engine.px[i] - rx;
+        const dy = engine.py[i] - ry;
+        if (dx * dx + dy * dy <= r2) {
+          engine.faction[i] = tFac;
+          if (engine._factionCounts[0] > 0) engine._factionCounts[0]--;
+          if (tFac < 32) engine._factionCounts[tFac]++;
+          if (engine.playerProbeCount > 0) engine.playerProbeCount--;
+          if (typeof engine._removeLivePlayer === 'function') engine._removeLivePlayer(i);
+          engine.targetNode[i] = -1;
+          rv.probes++;
+        }
+      }
+      // Swarm64k pool slice
+      const pool = m.swarm64k;
+      if (pool && pool.activeCount > 0) {
+        const vboF = pool.vboFloat;
+        const vboP = pool.vboPacked;
+        const active = pool.activeCount;
+        for (let i = slice; i < active; i += 8) {
+          const w = vboP[i];
+          if (((w >>> 6) & 15) !== 0) continue;
+          const off = i << 2;
+          const dx = vboF[off] - rx;
+          const dy = vboF[off + 1] - ry;
+          if (dx * dx + dy * dy <= r2) {
+            vboP[i] = ((w & 0xFFFFFC3F) | ((tFac & 15) << 6)) >>> 0;
+            if (pool.factionCounts[0] > 0) pool.factionCounts[0]--;
+            pool.factionCounts[tFac]++;
+            pool.goalSlot[i] = tFac & 63;
+          }
+        }
+      }
+    }
+    if (slice + 1 >= 8) {
+      eng.schismRetagSlice[0] = -1;
+      eng.schismTargetFac[0] = -1;
+    } else {
+      eng.schismRetagSlice[0] = slice + 1;
+    }
+  }
 }

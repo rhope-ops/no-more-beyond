@@ -2,12 +2,14 @@ import { GAME } from '../catalog.js';
 import {
   CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION,
+  ROLE_AGGRESSION, ROLE_IMPROVISATION,
   ACT_IDLE, ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
 import { SIM_LAT_SCALE, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
 import { worldToFlowCell } from './m25.js';
 import { CELLFX_QUARRY_COVER } from './m25_presence.js';
+import { destroyHeliostat } from './m4.js';
 
 // Single M2.5 defender-advantage clamp: defAdv = min(4.0, product of all defensive multipliers)
 export function computeM25ClampedDefAdv(
@@ -115,6 +117,7 @@ export const combatMethods = {
     const pxI = px[i], pyI = py[i];
     const geoGrid = this._geoGrid, geoChoke = this._geoChoke;
     const useM25DefClamp = Boolean(this.m25 && this.m25.enabled && this.m25.presence);
+    const isZen = Boolean(this.m25 && this.m25.enabled && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('ZEN'));
 
     for (let oy = -1; oy <= 1; oy++) {
       const ny = cgy + oy;
@@ -131,9 +134,11 @@ export const combatMethods = {
           if (j !== i && this.alive[j] && this.faction[j] !== fac) {
             const fJ0 = this.faction[j];
             if (fac === 0 && fJ0 > 0 && fJ0 < 255) {
+              if (isZen) { j = gridNext[j]; continue; }
               const rvJ = this.rivals[fJ0 - 1];
               if (rvJ && (rvJ.disposition === 'vassal' || rvJ.disposition === 'merged')) { j = gridNext[j]; continue; }
             } else if (fJ0 === 0 && fac > 0 && fac < 255) {
+              if (isZen) { j = gridNext[j]; continue; }
               if (rv && (rv.disposition === 'vassal' || rv.disposition === 'merged')) { j = gridNext[j]; continue; }
             }
             cellChecks++;
@@ -142,6 +147,8 @@ export const combatMethods = {
             if (d2 < er2) {
               this.action[i] = ACT_FIGHT;
               this.action[j] = ACT_FIGHT;
+              this.role[i] = this.improvTimer[i] > 0 ? ROLE_IMPROVISATION : ROLE_AGGRESSION;
+              this.role[j] = this.improvTimer[j] > 0 ? ROLE_IMPROVISATION : ROLE_AGGRESSION;
               const isMelee = d2 < 0.000256;
               const midX = (pxI + px[j]) * 0.5;
               const midY = (pyI + py[j]) * 0.5;
@@ -210,6 +217,10 @@ export const combatMethods = {
               const foeBase = this.cat[j] === CAT_SOLDIER ? 16 : 16 * offCap;
               let myDmg = myBase * myCM * (1 + (tier - 1) * 0.28) * myFrontMult * stalemateMult * dt;
               let foeDmg = foeBase * foeCM * (1 + (this.tier[j] - 1) * 0.28) * foeFrontMult * stalemateMult * dt;
+              if (this.m25 && this.m25.enabled && typeof this._m25AvatarAspectAt === 'function') {
+                if (fac === 0 && this._m25AvatarAspectAt(pxI, pyI) === 1) myDmg *= 1.25;
+                if (fJ === 0 && this._m25AvatarAspectAt(px[j], py[j]) === 1) foeDmg *= 1.25;
+              }
 
               // R30 Safety Valve 3: 1.5x Home-Field Defense inside own Core radius
               const homeDef = GAME.antiSnowball?.homeDefenseMult ?? 1.5;
@@ -309,6 +320,12 @@ export const combatMethods = {
                 }
               }
 
+              if (this.m25 && this.m25.enabled && this.m25.engines && this.m25.engines.myceliaExposedTicks) {
+                const expT = this.m25.engines.myceliaExposedTicks;
+                if (fJ < 16 && expT[fJ] > 0) myDmg *= 1.25;
+                if (fac < 16 && expT[fac] > 0) foeDmg *= 1.25;
+              }
+
               this.hp[j] -= myDmg;
               this.hp[i] -= foeDmg;
               if (this.hp[j] <= 0) this.killProbe(j);
@@ -349,9 +366,11 @@ export const combatMethods = {
     loser.hp = 0;
     loser.assimilatedBy = winner.id;
     const maxRvP = GAME.convergence?.rivalMaxProbes ?? 360000;
-    winner.probes = Math.min(maxRvP, Math.round(winner.probes + Math.round(loser.probes * 0.6)));
-    winner.mass = (winner.mass || 0) + (loser.mass || 0) * 0.5;
-    winner.power = Math.min(8.0, winner.power * 1.25);
+    if (!loser.isRogueSchism) {
+      winner.probes = Math.min(maxRvP, Math.round(winner.probes + Math.round(loser.probes * 0.6)));
+      winner.mass = (winner.mass || 0) + (loser.mass || 0) * 0.5;
+      winner.power = Math.min(8.0, winner.power * 1.25);
+    }
     winner.personality = 'hegemon';
     const aLoad = GAME.antiSnowball?.exhaustion?.assimilateLoad ?? 0.12;
     winner.exhaustion = Math.min(1.0, (winner.exhaustion || 0) + aLoad);
@@ -411,6 +430,11 @@ export const combatMethods = {
     const siegeCnt = this._internal.siegeCnt;
     const siegePow = this._internal.siegePow;
     const soldierMult = this.mods.soldierCombatMult || 1.0;
+    const w25 = Boolean(this.m25 && this.m25.enabled && this.m25.world); // S5 truce / apex hooks (M2.5 only)
+    const m25Muts = (this.m25 && this.m25.enabled && Array.isArray(this.m25.mutators)) ? this.m25.mutators : null;
+    const isZen = Boolean(m25Muts && m25Muts.includes('ZEN'));
+    const isSandbox = Boolean(m25Muts && m25Muts.includes('SANDBOX'));
+    const expTicks = (this.m25 && this.m25.enabled && this.m25.engines) ? this.m25.engines.myceliaExposedTicks : null;
 
     for (let a = 0; a < numRivals; a++) {
       const rA = this.rivals[a];
@@ -493,7 +517,9 @@ export const combatMethods = {
 
       // Coordinated Rival Raiding Columns (geodesic distances; W2+ aggressive rivals can raid player border/Core!)
       const rAIsFriendly = rA.disposition === 'vassal' || rA.disposition === 'merged';
-      if (rAIsFriendly) {
+      if (isZen) {
+        rA.raidTarget = null;
+      } else if (rAIsFriendly) {
         if (rA.raidTarget && rA.raidTarget.rivalId === 0) rA.raidTarget = null;
       } else if (this.convergenceState === 'sabotage' && rA.disposition === 'saboteur' && !this.m2?.convergence?.sabotagePaused) {
         const sTgt = this._getSabotageTarget(this.convergenceRoute, rA.x, rA.y);
@@ -524,6 +550,11 @@ export const combatMethods = {
               const d2 = _simGeoDist2(nd.x, nd.y, rA.x, rA.y);
               if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: nd.x, y: nd.y }; }
             }
+          }
+          if (w25) {
+            // S5 R71: apex pivot re-aims a weaker rival's raid; a raid on the player breaks a truce (E67, E68)
+            bestTgt = this._m25WorldApexTarget(rA, bestTgt);
+            if (bestTgt && bestTgt.rivalId === 0) this._m25WorldHostile(rA.id);
           }
           rA.raidTarget = bestTgt;
         }
@@ -598,6 +629,7 @@ export const combatMethods = {
 
       let underSiege = false;
       const rLogM = Math.max(1.0, rA.logicalMultiplier || 1.0);
+      if (w25 && nearbyPlayerTotal >= GAME.m25Config.truceCrowdProbes) this._m25WorldCrowd(rA.id); // S5 R71 border crowding
 
       // 1) Physical Rival-vs-Rival Siege (M6: requires >= 3 real attacking rival probes at rA's Core — no distance-only drain!)
       let topAttId = -1, topAttScore = 0;
@@ -626,6 +658,7 @@ export const combatMethods = {
             rawDmg = Math.min(rawDmg, allow);
             rA.coreHpLossThisWindow = (rA.coreHpLossThisWindow || 0) + rawDmg;
           }
+          if (expTicks && rA.id < 16 && expTicks[rA.id] > 0) rawDmg *= 1.25;
           rA.hp -= rawDmg;
           if (this.conflicts && this.conflicts.length < 16 && this.rng.combat() < 0.14) {
             const mx = rA.x, my = rA.y;
@@ -662,6 +695,7 @@ export const combatMethods = {
         const ratio = localPower / rivalDefense;
         if (ratio > 1.15) {
           underSiege = true;
+          if (w25) this._m25WorldHostile(rA.id); // S5 R71/E67: a player siege is a raid; the truce breaks
           // C1 / R36d: Never damage past 1 HP or auto-resolve while any collapsePrompt or miraclePrompt is open!
           if (this.collapsePrompt || this.miraclePrompt) {
             rA.hp = Math.max(1, rA.hp);
@@ -676,9 +710,26 @@ export const combatMethods = {
             rawDmg = Math.min(rawDmg, allow);
             rA.coreHpLossThisWindow = (rA.coreHpLossThisWindow || 0) + rawDmg;
           }
+          if (expTicks && rA.id < 16 && expTicks[rA.id] > 0) rawDmg *= 1.25;
           rA.hp -= rawDmg;
           if (rA.hp <= rA.maxHp * 0.22) {
-            if (this.interactiveCollapse) {
+            if (rA.isRogueSchism) {
+              // P9: Reconquest of a Rogue Schism grants 0 bounty, 0 schema, 0 imprint
+              rA.alive = false;
+              rA.hp = 0;
+              rA.assimilatedBy = 0;
+              rA.dismantled = false;
+              for (let p = 0; p < this._highWaterSlot; p++) {
+                if (this.alive[p] && this.faction[p] === rA.id) this.killProbe(p);
+              }
+              for (let n = 0; n < this.nodes.length; n++) {
+                if (this.nodes[n].owner === rA.id) this.nodes[n].owner = 0;
+              }
+              this.bivouacs.push({ x: rA.x, y: rA.y, hp: 100, kind: 'relay' });
+              this.logEvent(`${rA.name} reconquered — Rogue Schism reintegrated (0 bounty/schema/imprint)`, rA.x, rA.y);
+              continue;
+            }
+            if (this.interactiveCollapse && !isSandbox) {
               rA.hp = Math.max(1, rA.hp);
               this.collapsePrompt = {
                 rivalId: rA.id,
@@ -775,7 +826,7 @@ export const combatMethods = {
         }
       }
       let pBesieged = false;
-      if (enemyTotal >= 3) {
+      if (!isZen && enemyTotal >= 3) {
         const homeDefMult = GAME.antiSnowball?.homeFieldDefenseMult ?? 1.5;
         const coreGarrison = Math.min(20, this.getLogicalPlayerProbes() * 0.008) * Math.max(1, pEconM || 1);
         const playerDef = Math.max(12, (defPower + coreGarrison) * homeDefMult * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0)));
@@ -789,15 +840,66 @@ export const combatMethods = {
             rawDmg = Math.min(rawDmg, allow);
             this.m2.coreHpLossThisWindow = (this.m2.coreHpLossThisWindow || 0) + rawDmg;
           }
-          this.coreHp = Math.max(0, this.coreHp - rawDmg);
+          if (expTicks && expTicks[0] > 0) rawDmg *= 1.25;
+          const minCoreHp = isSandbox ? 1 : 0;
+          this.coreHp = Math.max(minCoreHp, this.coreHp - rawDmg);
           core.hp = this.coreHp;
           this._pushLimbAlert(core.x, core.y, '#d96b6b', 'Core under siege', 'skirmish', 6.5);
         }
-      } else if (enemyTotal === 0 && this.coreHp > 0 && this.coreHp < 100) {
+      } else if ((isZen || enemyTotal === 0) && this.coreHp > 0 && this.coreHp < 100) {
         this.coreHp = Math.min(100, this.coreHp + 0.35 * dt);
         core.hp = this.coreHp;
       }
       if (this.m2) this.m2.playerCoreBesieged = pBesieged;
+      }
+    }
+
+    // R97 / A85: Rival raid/siege hits on active player modular relays (heliostats) when M4 is enabled
+    if (this.m4 && this.m4.enabled && Array.isArray(this.m4.modularRelays) && this.m4.modularRelays.length > 0 && !isZen) {
+      const relays = this.m4.modularRelays;
+      const gridMask = this._gridMask;
+      const playerMask = (1 << 0) | (1 << 30);
+      const hitR2 = 0.08 * 0.08;
+      for (let rIdx = 0; rIdx < relays.length; rIdx++) {
+        const relay = relays[rIdx];
+        if (!relay || relay.destroyed || relay.faction !== 0) continue;
+        const rgx = Math.max(0, Math.min(gW - 1, ((relay.x + 1.0) * 0.5 * gW) | 0));
+        const rgy = Math.max(0, Math.min(gH - 1, ((relay.y + 0.85) / 1.70 * gH) | 0));
+        const uR = relay.y * SIM_LAT_SCALE;
+        const uR2 = uR * uR;
+        const cosLatR = Math.max(0.28, 1.0 - 0.5 * uR2 + 0.0416667 * uR2 * uR2);
+        const rxR = Math.min(4, Math.ceil(0.08 / (cosLatR * SIM_X_ASPECT * (2.0 / gW))) + 1);
+        const ryR = Math.min(3, Math.ceil(0.08 / (1.70 / gH)) + 1);
+        let hit = false;
+        for (let oy = -ryR; oy <= ryR && !hit; oy++) {
+          const ny = rgy + oy;
+          if (ny < 0 || ny >= gH) continue;
+          const rowOff = ny * gW;
+          for (let ox = -rxR; ox <= rxR && !hit; ox++) {
+            const nx = ((rgx + ox) % gW + gW) % gW;
+            if ((gridMask[rowOff + nx] & ~playerMask) === 0) continue;
+            let i = this._gridHead[rowOff + nx];
+            while (i !== -1) {
+              if (this.alive[i]) {
+                const f = this.faction[i];
+                if (f > 0 && f < 255) {
+                  const rvE = this.rivals[f - 1];
+                  if (rvE && rvE.alive && rvE.disposition !== 'vassal' && rvE.disposition !== 'merged') {
+                    if (_simGeoDist2(this.px[i], this.py[i], relay.x, relay.y) < hitR2) {
+                      hit = true;
+                      break;
+                    }
+                  }
+                }
+              }
+              i = this._gridNext[i];
+            }
+          }
+        }
+        if (hit) {
+          destroyHeliostat(relay, this);
+          this._pushLimbAlert(relay.x, relay.y, '#d96b6b', 'Heliostat destroyed', 'skirmish', 5.0);
+        }
       }
     }
 
@@ -936,6 +1038,7 @@ export const combatMethods = {
     };
 
     this.m2.rivalCounterRaiders.fill(0);
+    if (this.m25 && this.m25.enabled && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('ZEN')) return;
     for (let h = 0; h <= numRivals; h++) {
       const coreH = getCorePos(h);
       if (!coreH) continue;

@@ -538,7 +538,7 @@ import { GAME } from '../src/catalog.js';
       if (eng.collapsePrompt) eng.resolveCollapseChoice('assimilate');
       eng.step(0.1);
     }
-    assert.equal(eng.phase, 'introspection', `Seed ${seed}: reached W1 introspection`);
+    assert.ok(eng.phase === 'introspection' || eng.phase === 'orientation', `Seed ${seed}: reached W1 window end (got ${eng.phase})`);
     const maxRvExh = Math.max(0, ...eng.rivals.filter(r => r.alive).map(r => r.exhaustion || 0));
     assert.equal(maxRvExh, 0, `Seed ${seed}: expected 0 W1 rival self-exhaustion, got ${maxRvExh}`);
   }

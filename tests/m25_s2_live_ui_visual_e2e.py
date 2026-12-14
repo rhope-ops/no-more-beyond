@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402  pylint: disable=wrong-import-position
 
-S2_ROWS = ["Focal Coherence", "Quorum Call", "Manifest Avatar", "Reabsorb Avatar", "Living Chain", "Whip-Sling"]
+S2_ROWS = ["Focal Coherence", "Quorum Call", "Manifest Avatar", "Reabsorb Avatar", "Avatar Stance", "Living Chain", "Whip-Sling"]
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -155,6 +155,14 @@ def run(headed):
         page.keyboard.press("Space")
         page.wait_for_selector("#directiveGrid button", state="visible", timeout=30000)
         page.click("#directiveGrid button >> nth=0")
+        page.evaluate("""() => {
+          const e = window.__nmb.getEngine();
+          if (e.phase === 'introspection') {
+            e.confirmIntrospectionPools();
+            const m = document.getElementById('modalIntrospection');
+            if (m) m.hidden = true;
+          }
+        }""")
         page.wait_for_function("() => window.__nmb.getEngine().phase === 'accumulation'", timeout=30000)
         st = engine_state(page)
         check("live world runs with M2.5 on", st["m25"], str(st))
@@ -168,7 +176,8 @@ def run(headed):
 
         open_overrides(page)
         names = page.evaluate(
-            "() => [...document.querySelectorAll('#radialOverrideSub .sub-item .sub-row span:first-child')].map(s => s.textContent)"
+            "() => [...document.querySelectorAll('#radialOverrideSub .sub-item')].filter(b => !b.hidden)"
+            ".map(b => b.querySelector('.sub-row span:first-child')?.textContent || '')"
         )
         strategic = [n for n in names if n not in S2_ROWS]
         check("menu lists exactly 2 Strategic Overrides", strategic == ["Cannibalize Infrastructure", "Decapitation Strike"], str(names))

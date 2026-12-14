@@ -1,5 +1,6 @@
 import { GAME } from '../catalog.js';
 import { markAllM25FlowDirty } from './m25.js';
+import { faultQuake } from './m4.js';
 
 export const eventsMethods = {
   _pushFloater(x, y, text, color = '#7dd3fc') {
@@ -176,6 +177,8 @@ export const eventsMethods = {
     if (w.localStorm.active) {
       w.localStorm.timer -= dt;
       w.localStorm.x += 0.015 * dt;
+      // S5 R90 (M2.5 only): a steered storm also moves across its track (steerVy is never set flag-off)
+      if (w.localStorm.steerVy) w.localStorm.y = Math.max(-0.8, Math.min(0.8, w.localStorm.y + w.localStorm.steerVy * dt));
       if (w.localStorm.timer <= 0) {
         w.localStorm.active = false;
         w.nextLocalStorm = (36 + this.rng.weather() * 28) / Math.max(0.2, this.config.stormRate);
@@ -228,6 +231,17 @@ export const eventsMethods = {
     w.quake = { active: true, x: qx, y: qy, r: qRad, timer: maxT, maxTimer: maxT };
     w.nextQuake = (70 + this.rng.weather() * 50) / Math.max(0.2, this.config.stormRate);
     if (!found) return;
+
+    // R97: Under M4, replace mass-minting Tectonic Quake with mass-conserving Seeded Fault Quake (0 minted, severs crossing links)
+    if (this.m4 && this.m4.enabled) {
+      faultQuake(this, { seedFault: true });
+      if (this.fxRipples) this.fxRipples.push({ x: qx, y: qy, r: 0.005, maxR: qRad, color: '#d8a657', ttl: 2.4, maxTtl: 2.4 });
+      this._pushLimbAlert(qx, qy, '#d8a657', 'Fault Quake · Crust shifted', 'quake', 9.0);
+      this._emitAudio('tectonic_quake', qx, qy, 1.0, 2, 0);
+      this.logEvent('Fault quake shifted crust mass & severed crossing links', qx, qy);
+      if (this.m25 && this.m25.enabled && GAME.m25x.flow) markAllM25FlowDirty(this);
+      return;
+    }
 
     // Spawn fresh Rare (tier 2) or Exotic (tier 3) vein on dry land and register in _nodeGrid (do NOT alter remainingPlanetMass!)
     const tier = (this.windowNum >= 2 && this.rng.weather() < 0.42) ? 3 : 2;

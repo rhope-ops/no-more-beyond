@@ -283,7 +283,7 @@ check('A17-05 Calibrated Hivemind Level curve (p95 W3 <= 6 across 10 seeds, mono
   const seeds = [20261209, 424242, 991133, 1001, 2002, 3003, 4004, 5005, 6006, 7007];
   const w3Levels = [];
   for (const s of seeds) {
-    const e = new NMBEngine(s, GAME.presets.standard);
+    const e = new NMBEngine(s, { ...GAME.presets.standard, m4: false });
     advanceToAccumulation(e, 'collection');
     for (let w = 1; w <= 3; w++) {
       const ticks = Math.ceil(e.getWindowDuration() * 10) + 5;
@@ -308,8 +308,9 @@ check('A17-05 Calibrated Hivemind Level curve (p95 W3 <= 6 across 10 seeds, mono
 // A17-06: Era Gating, Level 5/9 Bypass, >= 2 Current-Era Guarantee & Exhaustion Fallback
 // ============================================================================
 check('A17-06 Era gating, Level 5/9 bypass, >=2 current-Era guarantee & <6/<2 exhaustion fallback', () => {
+  const phaseACfg = { ...GAME.presets.standard, m4: false };
   // W1-W3 with Level < 5: only Early cards offered
-  const e1 = new NMBEngine(170601, GAME.presets.standard);
+  const e1 = new NMBEngine(170601, phaseACfg);
   e1.windowNum = 2;
   e1.schemaXp = 0;
   e1.appliedXp = 0;
@@ -321,7 +322,7 @@ check('A17-06 Era gating, Level 5/9 bypass, >=2 current-Era guarantee & <6/<2 ex
   }
 
   // W3 with Level >= 5: Mid Era unlocked early with >= 2 Mid cards per pool
-  const e2 = new NMBEngine(170602, GAME.presets.standard);
+  const e2 = new NMBEngine(170602, phaseACfg);
   e2.windowNum = 3;
   e2.schemaXp = GAME.memory.levelThresholds[4] + 100; // Level 5
   e2._enterIntrospection();
@@ -333,7 +334,7 @@ check('A17-06 Era gating, Level 5/9 bypass, >=2 current-Era guarantee & <6/<2 ex
   }
 
   // W6 with Level >= 9: Late Era unlocked early with >= 2 Late cards per pool
-  const e3 = new NMBEngine(170603, GAME.presets.standard);
+  const e3 = new NMBEngine(170603, phaseACfg);
   e3.windowNum = 6;
   e3.schemaXp = GAME.memory.levelThresholds[8] + 100; // Level 9
   e3._enterIntrospection();
@@ -344,7 +345,7 @@ check('A17-06 Era gating, Level 5/9 bypass, >=2 current-Era guarantee & <6/<2 ex
   }
 
   // Pool exhaustion fallback: max out all but 1 Early Accumulation card -> reroll disabled (-1) & +15 Schema XP granted
-  const e4 = new NMBEngine(170604, GAME.presets.standard);
+  const e4 = new NMBEngine(170604, phaseACfg);
   e4.windowNum = 1;
   const earlyAcc = GAME.accumulationPool.filter(c => c.era === 'early');
   for (let i = 1; i < earlyAcc.length; i++) {
@@ -370,7 +371,7 @@ check('A17-06 Era gating, Level 5/9 bypass, >=2 current-Era guarantee & <6/<2 ex
 // A17-07: 10-Window Run + 5 Banked Drafts Never Exhausts or Deadlocks
 // ============================================================================
 check('A17-07 10-window run + 5 banked drafts (90 picks) never exhausts/deadlocks; 12 Core BP & schemaCap enforced', () => {
-  const e = new NMBEngine(170701, GAME.presets.standard);
+  const e = new NMBEngine(170701, { ...GAME.presets.standard, m4: false });
   advanceToAccumulation(e, 'collection');
   // Seed 5 banked Era-stamped drafts
   e.bankedDraftQueue = [

@@ -20,13 +20,15 @@ import {
   isM25On, initM25State, initM25MassLedgers, buildM25Passability, markAllM25FlowDirty,
   requestM25FlowGoal, stepM25FlowField, sampleM25Flow, worldToFlowCell
 } from './m25.js';
-import { stepSwarm64k, computeSunVector, createSwarmDocSteer, refreshSwarmDocGoals } from './swarm64k.js';
+import { stepSwarm64k, computeSunVector, isPointNightside, createSwarmDocSteer, refreshSwarmDocGoals } from './swarm64k.js';
 import {
   stepFocalCoherenceTick, stepDoctrinePropagation, stepDoctrineFieldRebuild, emitDoctrineWave, M25_DOC_CORE_MOVE_TICKS
 } from './m25_presence.js';
 import { m25PlayerMethods } from './m25_player.js';
-import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration } from './m25_engines.js';
+import { m25WorldMethods } from './m25_world.js';
+import { stepRogueSchismCheck, stepM25Microbial, m25TryMyceliaMigration, resolveRegionalEcotype, m25StepRogueSchism } from './m25_engines.js';
 import { stepM25Chains } from './m25_chains.js';
+import { stepM4Tick, coldCognitionAt, getFluxAtWorld, routeXp, commitOrientation, registerM4EngineCtor } from './m4.js';
 
 export { createRng, createRngStreams } from './rng.js';
 export {
@@ -99,6 +101,16 @@ export {
   initM25ChainsState, createLivingChain, attachProbeToChain, markChainAnchorConquered,
   breakLivingChain, triggerWhipSling, onSwarmProbeSwapped, stepM25Chains, countOrphanChainProbes
 } from './m25_chains.js';
+export {
+  isM4On, classifyGazePing, capAttributionSources,
+  placeHeliostat, worldToFluxSector, getFluxAtWorld,
+  orientationBrief, buildDraftPool, commitOrientation,
+  newIntelMatrix, stepIntel, killScouts, intelState,
+  overlayLine, buildThinkingOverlayLines, matchupTagFor, tellsFor,
+  cardCountersFor, progressiveDisclosureStage,
+  isSignalSpoofUnlocked, spoofUsesLeft, activateSignalSpoof,
+  InterruptBus, hasNightsideThermalSignature
+} from './m4.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
@@ -117,6 +129,35 @@ export class NMBEngine {
 
     this.totalTime += dt;
     this.phaseTime += dt;
+
+    if (this.phase === 'orientation' && this.m4 && this.m4.enabled) {
+      const dur = GAME.m4Config?.orientationDuration ?? 2.0;
+      if (!this._uiModalOpen && this.phaseTime >= dur) {
+        if (this.m4.orientationLocked && this.m4.orientationLocked[0] !== this.windowNum) {
+          commitOrientation(this, 0, { direction: this.windowDirective || 'collection', scale: this.m4.swarmScale || 'swarm' });
+        }
+        this._enterIntrospection();
+      }
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
+      return;
+    }
+
+    if (this.phase === 'introspection' && this.m4 && this.m4.enabled) {
+      const dur = GAME.m4Config?.introspectionAutoSec ?? 2.0;
+      if (!this._uiModalOpen && this.phaseTime >= dur) {
+        for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+          const list = this.introspectionPools?.[poolName] || [];
+          const picks = this.introspectionPicks?.[poolName] || [];
+          const need = Math.min(2, list.length);
+          for (let s = 0; s < list.length && picks.length < need; s++) {
+            if (!picks.includes(s)) this.pickPoolCard(poolName, s);
+          }
+        }
+        this.confirmIntrospectionPools();
+      }
+      if (m25On) this.m25.perf.simMs = performance.now() - _t0;
+      return;
+    }
 
     if (this.phase === 'intro') {
       if (this.phaseTime >= GAME.pacing.introDuration) {
@@ -188,7 +229,14 @@ export class NMBEngine {
     if (pings.length > 0) {
       const driftPen = GAME.antiSnowball?.exhaustion?.driftPenalty ?? 0.15;
       const exhDriftMult = 1 + driftPen * (this.m2 ? (this.m2.windowExhaustion || 0) : 0);
-      const driftStep = GAME.delegation.baseDriftPerSec * (this.activeGambits.volatile_compress > 0 ? 1.5 : 1.0) * (1 - this.mods.driftCut) * exhDriftMult * dt;
+      let m4DriftMult = 1.0;
+      if (this.m4 && this.m4.enabled) {
+        const core = this.bivouacs && this.bivouacs[0];
+        const cold = coldCognitionAt(getFluxAtWorld(this, core ? core.x : 0, core ? core.y : 0));
+        m4DriftMult *= cold.driftMult;
+        if (this.m4.swarmScale === 'condensed') m4DriftMult *= (GAME.m4Config?.condensedDriftMult ?? 0.60);
+      }
+      const driftStep = GAME.delegation.baseDriftPerSec * (this.activeGambits.volatile_compress > 0 ? 1.5 : 1.0) * (1 - this.mods.driftCut) * exhDriftMult * m4DriftMult * dt;
       const stormScramble = this.weather.solarStormTimer > 0 && !this.mods.stormImmune;
       for (let k = pings.length - 1; k >= 0; k--) {
         let nd = pings[k].delegation + driftStep;
@@ -326,7 +374,11 @@ export class NMBEngine {
     }
 
     // Check Core Overrun Reset (E1 / R22)
-    if (this.coreHp <= 0 && m25On && GAME.m25x.engines && m25TryMyceliaMigration(this)) {
+    if (this.coreHp <= 0 && m25On && Array.isArray(this.m25.mutators) && this.m25.mutators.includes('SANDBOX')) {
+      // R82 SANDBOX: observer-safe mode prevents collapse loss
+      this.coreHp = 100;
+      if (this.bivouacs && this.bivouacs[0]) this.bivouacs[0].hp = 100;
+    } else if (this.coreHp <= 0 && m25On && GAME.m25x.engines && m25TryMyceliaMigration(this)) {
       // R54: Mycelia acentric Core migration replaces the overrun reset
     } else if (this.coreHp <= 0) {
       this.metaInsights.resets++;
@@ -341,7 +393,14 @@ export class NMBEngine {
 
     // Check window end (solar terminator sweep complete; hold while a blocking decision prompt awaits player choice)
     if (this.phaseTime >= this.getWindowDuration() && !this.miraclePrompt && !this.collapsePrompt) {
-      this._enterIntrospection();
+      if (this.m4 && this.m4.enabled) {
+        this._advanceNextWindow();
+      } else {
+        this._enterIntrospection();
+      }
+    }
+    if (this.m4 && this.m4.enabled) {
+      stepM4Tick(this, dt);
     }
     if (m25On) this.m25.perf.simMs = performance.now() - _t0;
   }
@@ -371,6 +430,32 @@ export class NMBEngine {
         }
       }
       stepSwarm64k(m.swarm64k, m.flow.slots, dt, m._swapCb || null, ds);
+      // R91 Regional Ecotypes: staggered slice updates bits 14-15 of vboPacked (zero per-tick allocations)
+      const pool = m.swarm64k;
+      const active = pool.activeCount;
+      if (active > 0) {
+        const maxSlice = 2048;
+        const sliceCount = active <= maxSlice ? 1 : Math.ceil(active / maxSlice);
+        const s0 = (m.tick % sliceCount) * maxSlice;
+        const s1 = s0 + maxSlice < active ? s0 + maxSlice : active;
+        const vboF = pool.vboFloat;
+        const vboP = pool.vboPacked;
+        const qDepthArr = m.presence ? m.presence.quarryDepth : null;
+        const passMask = m.flow ? m.flow.passMask : null;
+        const sunVec = m.sunVec;
+        for (let i = s0; i < s1; i++) {
+          const off = i << 2;
+          const px = vboF[off];
+          const py = vboF[off + 1];
+          const cell = worldToFlowCell(px, py);
+          const w = vboP[i];
+          const qd = qDepthArr ? qDepthArr[cell] : 0;
+          const isNight = sunVec ? isPointNightside(px, py, sunVec) : false;
+          const isMarine = ((w >>> 24) & 1) !== 0 || (passMask ? (passMask[cell] & 4) !== 0 : false);
+          const eco = resolveRegionalEcotype(qd, isNight, isMarine);
+          vboP[i] = ((w & 0xFFFF3FFF) | ((eco & 3) << 14)) >>> 0;
+        }
+      }
     }
     if (GAME.m25x.presence && m.presence) {
       const pingSum = typeof this.getGlobalAttentionUsed === 'function' ? this.getGlobalAttentionUsed() : 0;
@@ -382,17 +467,22 @@ export class NMBEngine {
       if (m.coop) this._tickM25Player(dt, fcRes);
     }
     if (GAME.m25x.engines && m.engines) {
-      stepM25Microbial(this);
-      if (m.tick % 10 === 0 && m.presence) {
-        const activeHives = m.swarm64k ? m.swarm64k.activeHives : 1;
-        const hasAnchor = (this.bivouacs && this.bivouacs.length > 1) || (this.relays && this.relays.length > 0);
-        const curFid = typeof this.getFidelityFor === 'function' ? this.getFidelityFor(1, 0, false) : 1.0;
-        stepRogueSchismCheck(m.engines, 0, m.presence.lastLambda, curFid, Boolean(hasAnchor), activeHives);
+      // R54: decrement Mycelia migration Exposed vulnerability ticks at 10 Hz
+      const expTicks = m.engines.myceliaExposedTicks;
+      if (expTicks) {
+        for (let f = 0; f < expTicks.length; f++) {
+          if (expTicks[f] > 0) expTicks[f]--;
+        }
       }
+      stepM25Microbial(this);
+      // R91: Rogue Schism runs at 10 Hz (600 ticks = 60 s telegraph)
+      if (m.presence) m25StepRogueSchism(this);
     }
     if (GAME.m25x.chains && m.chains) {
       stepM25Chains(this, dt);
     }
+    // S5 world events: bolides, Precursor Spire, apex pivot, storm steering, abyssal vents (1 Hz passes)
+    if (m.world) this._tickM25World();
   }
 
   // R45: keep the player's docQ field current (Core + live Forward Relays), fire pending clicks after the
@@ -415,7 +505,13 @@ export class NMBEngine {
     }
     // Doctrine changed outside setDoctrine (e.g. Apex disposition) -> it propagates like a click
     const want = this.riskIdx * 3 + this.priorityIdx;
-    if (want !== pr.docBase[0] && pr.docPending[0] === 255) emitDoctrineWave(this, 0, want, tick);
+    if (pr.docPending[0] !== 255) {
+      if (this.priorityIdx !== (pr.docBase[0] % 3)) {
+        pr.docPending[0] = ((pr.docPending[0] / 3) | 0) * 3 + this.priorityIdx;
+      }
+    } else if (want !== pr.docBase[0]) {
+      emitDoctrineWave(this, 0, want, tick);
+    }
     const d = stepDoctrinePropagation(this, 0, tick);
     if (d >= 0) {
       this.riskIdx = (d / 3) | 0;
@@ -451,8 +547,15 @@ export class NMBEngine {
       this.resources.exotic += pulled * 0.025;
       this.resources.nevenite += pulled * 0.005;
       const prio = GAME.doctrine.priorities[this.priorityIdx];
-      this.schemaXp += pulled * 0.10 * prio.schemaXpMult * this.mods.xpGainMult;
-      this.appliedXp += pulled * 0.10 * prio.appliedXpMult * this.mods.xpGainMult;
+      if (this.m4 && this.m4.enabled) {
+        const routed = routeXp(this, { xp: pulled * 0.20 * this.mods.xpGainMult, faction: 0 }, prio.id);
+        this.schemaXp += routed.xp * routed.schemaShare;
+        this.appliedXp += routed.xp * routed.appliedShare;
+        if (routed.volatile) this.m4.volatileXp = (this.m4.volatileXp || 0) + routed.xp * routed.appliedShare;
+      } else {
+        this.schemaXp += pulled * 0.10 * prio.schemaXpMult * this.mods.xpGainMult;
+        this.appliedXp += pulled * 0.10 * prio.appliedXpMult * this.mods.xpGainMult;
+      }
       const completedWindow = this.windowNum;
       this.windowNum += 1;
       this.totalTime += windowLen;
@@ -511,5 +614,8 @@ Object.assign(
   spacePatrolMethods,
   spaceO2SMethods,
   spaceDysonMethods,
-  m25PlayerMethods
+  m25PlayerMethods,
+  m25WorldMethods
 );
+
+registerM4EngineCtor(NMBEngine);

@@ -34,14 +34,15 @@ export function flowCellCenter(cell) {
 }
 
 // Resolve a chase target against live engine state. Returns { alive, x, y }; never NaN.
-export function resolveChaseTarget(engine, target) {
+export function resolveChaseTarget(engine, target, interp = null) {
   const dead = { alive: false, x: NaN, y: NaN };
   if (!engine || !target) return dead;
   if (target.kind === 'probe') {
     const i = target.id | 0;
     if (!engine.alive || i < 0 || i >= engine.alive.length || !engine.alive[i]) return dead;
-    const x = engine.px[i];
-    const y = engine.py[i];
+    const ip = interp ? interp.at(engine, i) : null;
+    const x = ip ? ip[0] : engine.px[i];
+    const y = ip ? ip[1] : engine.py[i];
     return (Number.isFinite(x) && Number.isFinite(y)) ? { alive: true, x, y } : dead;
   }
   const m = engine.m25;
