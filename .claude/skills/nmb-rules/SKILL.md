@@ -5,7 +5,7 @@ description: Use before you change game code, tools, design.md, art, audio, card
 
 # No More Beyond: game and tool rules
 
-Moved word for word from the old CLAUDE.md by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); AGENTS.md "Project rules" points here. Background and decisions gotten wrong before: `docs/claude-context.md`.
+AGENTS.md "Project rules" points here. Background and decisions gotten wrong before: `docs/claude-context.md`.
 
 ## Sources of truth
 - `CODEMAP.md`: where each system lives. `card-art.js` is huge; search it, don't read it whole.

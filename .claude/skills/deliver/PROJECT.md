@@ -1,6 +1,6 @@
 # Deliver: what No More Beyond adds
 
-Read with `.claude/skills/deliver/SKILL.md`; this file wins over it (AGENTS.md "Skills"). Moved word for word from the old AGENTS.md and CLAUDE.md by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed.
+Read with `.claude/skills/deliver/SKILL.md`; this file wins over it (AGENTS.md "Skills").
 
 ## Git safety
 On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks force-pushes to `main`. Other agents' work lives on shared branches, so:
@@ -24,7 +24,7 @@ A session is not done until its work is on `main` (or waits for the Administrato
    - **Hold** when (a) the Administrator said hold, (b) the work is one of two or more alternatives he must choose between, (c) checks fail and you cannot fix them, or (d) the Administrator did not answer the question. A held branch is pushed and gets `docs/status/<topic>.md` with the line `AWAITING MERGE OK: <branch> — <what to decide>`; the next session asks again.
 5. **Status**: create, update or delete your `docs/status/<topic>.md`; set master-plan rows. Merge and push again if this changed files.
 6. **Confirm**: `python3 tools/branches.py --session` prints SESSION DONE, or HELD with the status line from step 4.
-7. **Close report** to the Administrator: the end-of-turn summary in the Administrator's personal preferences (Decide, Copy, Resume prompt, then the table). Put the commits and the merge commit on main in the Status row, and add an Artifacts row (name, old → new version) (the Administrator, 2026-11-10).
+7. **Close report** to the Administrator: the end-of-turn summary in the Administrator's personal preferences. Name in it the commits and the merge commit on main, and each changed artifact with its old → new version (the Administrator, 2026-11-10).
 Near the usage cap, do steps 1, 4, 5 and 7 first with what passes. In Claude Code a Stop hook (`.claude/settings.json`) blocks the first stop while work is uncommitted, unpushed, or off `main` without an `AWAITING MERGE OK` line. Git terms for the Administrator: `docs/git-basics.md`.
 
 ## Artifacts (claude.ai; Claude only)
