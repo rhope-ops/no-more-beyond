@@ -4,6 +4,7 @@
 import { GAME } from '../../catalog.js';
 import { isSolarOccluded } from './orbits.js';
 import { allocateTransitSlot, writeTransitSlot, clearTransitSlot } from './state.js';
+import { spaceExtrasEnabled } from '../m4.js';
 
 const MAX_RELAY_NODES = 64;
 const _dDist = new Float64Array(MAX_RELAY_NODES);
@@ -675,6 +676,9 @@ export const spaceRelayMethods = {
    */
   deployLagrangeJammer({ x = 0, y = 0, radius = 0.22, jamLagSec = 25, faction = 1, targetBodyId = -1 } = {}) {
     const sp = this.space;
+    if (this.m4 && this.m4.enabled && !spaceExtrasEnabled(this.m4.spaceFluxGate).lagrangeJammers) {
+      return { ok: false, reason: 'space_extras_frozen' };
+    }
     if (!sp || !sp.jammers) return { ok: false, reason: 'space_locked' };
     const jm = {
       id: sp.jammers.nextJammerId++,
@@ -877,6 +881,71 @@ export const spaceRelayMethods = {
     return (b && b.directorAlive !== false) ? b : null;
   },
 
+  // R40: Launch a Director-led Autonomous Seed Vessel carrying Blueprint Payloads + standing orders
+  launchSeedVesselExpedition(targetBodyId, opts = {}) {
+    const sp = this.space;
+    if (!sp || !sp.unlocked || !sp.relays) return { ok: false, reason: 'space_locked' };
+    const rel = sp.relays;
+    const dstIdx = sp.bodies ? sp.bodies.findIndex(b => b.id === (targetBodyId | 0)) : -1;
+    if (dstIdx < 0) return { ok: false, reason: 'invalid_body' };
+    const targetBody = sp.bodies[dstIdx];
+    const srcBodyId = sp.avatar ? (sp.avatar.bodyId | 0) : (sp.focusedPlanetId | 0);
+    if (targetBody.id === srcBodyId) return { ok: false, reason: 'same_body' };
+    const srcIdx = sp.bodies.findIndex(b => b.id === srcBodyId);
+    const sx = srcIdx >= 0 ? sp.bodyX[srcIdx] : 0;
+    const sy = srcIdx >= 0 ? sp.bodyY[srcIdx] : 0;
+    const dx = sp.bodyX[dstIdx];
+    const dy = sp.bodyY[dstIdx];
+
+    if (!Array.isArray(rel.expeditions)) rel.expeditions = [];
+    const maxExps = 6;
+    const activeCount = rel.expeditions.filter(e => e && e.alive && e.status !== 'completed').length;
+    if (activeCount >= maxExps) return { ok: false, reason: 'expedition_cap' };
+
+    if (!opts.free) {
+      const commonCost = 20;
+      const exoticCost = 2;
+      if ((this.resources?.common || 0) < commonCost || (this.resources?.exotic || 0) < exoticCost) {
+        return { ok: false, reason: 'insufficient_resources' };
+      }
+      this.resources.common -= commonCost;
+      this.resources.exotic -= exoticCost;
+    }
+
+    const dist = Math.max(0.5, Math.hypot(dx - sx, dy - sy));
+    const speed = Math.max(0.25, (GAME.space?.relay?.lightSpeedUnitsPerSec || 4.0) * 0.18);
+    const transitSec = Math.max(8, Math.min(120, Math.round(dist / speed)));
+    const validOrders = ['expand', 'fortify', 'conserve', 'harvest'];
+    const standingOrder = validOrders.includes(opts.standingOrder) ? opts.standingOrder : 'expand';
+    const bpList = Array.isArray(opts.blueprintPayload) && opts.blueprintPayload.length > 0
+      ? opts.blueprintPayload.slice(0, 4)
+      : (this.archivedBlueprints || []).slice(0, 3).map(b => (typeof b === 'string' ? b : (b?.id || 'bp')));
+    const expId = (rel.nextExpeditionId = (rel.nextExpeditionId || 0) + 1);
+    const exp = {
+      id: expId,
+      srcBodyId,
+      targetBodyId: targetBody.id,
+      targetName: targetBody.name || `Body-${targetBody.id}`,
+      x: sx,
+      y: sy,
+      targetX: dx,
+      targetY: dy,
+      progress: 0,
+      elapsedSec: 0,
+      transitSec,
+      status: 'in_transit',
+      standingOrder,
+      blueprintPayload: bpList,
+      hasDirector: true,
+      alive: true,
+      launchTick: rel.tick | 0,
+      autonomousExecTicks: 0
+    };
+    rel.expeditions.push(exp);
+    this.logEvent(`Seed Vessel #${exp.id} launched to ${exp.targetName} (${standingOrder})`, 0, 0);
+    return { ok: true, expedition: exp, transitSec };
+  },
+
   _applySpaceCommand(cmd, target) {
     if (!target) return;
     target.lastCommandId = cmd.id;
@@ -989,6 +1058,59 @@ export const spaceRelayMethods = {
                 this.resources.common += pulled;
                 if (sp.ledger) sp.ledger.surfaceExtractedMass = (sp.ledger.surfaceExtractedMass || 0) + pulled;
               }
+            }
+          }
+        }
+      }
+
+      // R40: Tick autonomous Director-led Seed Vessel expeditions
+      if (Array.isArray(rel.expeditions) && rel.expeditions.length > 0 && sp.bodies) {
+        for (let i = 0; i < rel.expeditions.length; i++) {
+          const exp = rel.expeditions[i];
+          if (!exp || !exp.alive) continue;
+          const dstIdx = sp.bodies.findIndex(b => b.id === exp.targetBodyId);
+          if (dstIdx < 0) { exp.alive = false; continue; }
+          const tb = sp.bodies[dstIdx];
+          exp.targetX = sp.bodyX[dstIdx];
+          exp.targetY = sp.bodyY[dstIdx];
+          if (exp.status === 'in_transit') {
+            exp.elapsedSec += tickStep;
+            const p = Math.max(0, Math.min(1, exp.elapsedSec / Math.max(1, exp.transitSec)));
+            exp.progress = p;
+            const srcIdx = sp.bodies.findIndex(b => b.id === exp.srcBodyId);
+            const sx = srcIdx >= 0 ? sp.bodyX[srcIdx] : exp.x;
+            const sy = srcIdx >= 0 ? sp.bodyY[srcIdx] : exp.y;
+            exp.x = sx + (exp.targetX - sx) * p;
+            exp.y = sy + (exp.targetY - sy) * p;
+            if (p >= 1) {
+              exp.status = 'executing';
+              exp.x = exp.targetX;
+              exp.y = exp.targetY;
+              tb.standingOrder = exp.standingOrder;
+              tb.directorAlive = true;
+              if (tb.owner === -1 || tb.owner === undefined) {
+                tb.owner = 0;
+                tb.probes = Math.max(tb.probes || 0, 12 + (exp.blueprintPayload?.length || 0) * 4);
+              } else if (tb.owner === 0) {
+                tb.probes = (tb.probes || 0) + 8 + (exp.blueprintPayload?.length || 0) * 3;
+              }
+              if (sp.planets && sp.planets[tb.id]) {
+                sp.planets[tb.id].owner = tb.owner;
+                sp.planets[tb.id].standingOrder = tb.standingOrder;
+              }
+              this.logEvent(`Seed Vessel #${exp.id} arrived at ${exp.targetName} — executing ${exp.standingOrder}`, 0, 0);
+            }
+          } else if (exp.status === 'executing') {
+            exp.x = exp.targetX;
+            exp.y = exp.targetY;
+            exp.autonomousExecTicks = (exp.autonomousExecTicks || 0) + 1;
+            if (exp.autonomousExecTicks % 10 === 0 && tb.owner === 0) {
+              tb.autonomousTicks = (tb.autonomousTicks || 0) + 1;
+              if (exp.standingOrder === 'expand') tb.probes = (tb.probes || 0) + 1;
+              else if (exp.standingOrder === 'fortify') tb.defense = Math.min(2.0, (tb.defense || 1.0) + 0.02);
+            }
+            if (exp.autonomousExecTicks >= 100) {
+              exp.status = 'completed';
             }
           }
         }

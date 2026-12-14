@@ -423,6 +423,15 @@ export class SpaceRenderer {
     };
   }
 
+  screenToWorld(sx, sy) {
+    const ndcX = (sx / Math.max(1, this._lastW)) * 2 - 1;
+    const ndcY = 1 - (sy / Math.max(1, this._lastH)) * 2;
+    return {
+      wx: (ndcX / Math.max(1e-6, this._lastScaleX)) - this.panX,
+      wy: (ndcY / Math.max(1e-6, this._lastScaleY)) - this.panY
+    };
+  }
+
   pickBodyAt(sx, sy, engine, w, h, zoom) {
     const sp = engine && engine.space;
     if (!sp || !sp.unlocked || !sp.bodies) return null;
@@ -1081,6 +1090,39 @@ export class SpaceRenderer {
         ctx.arc(pos.sx, pos.sy, radPx, 0, Math.PI * 2);
         ctx.stroke();
       }
+    }
+
+    // Selected body reticle + Relay/Jammer placement ghost ring (pure 2D #hudCanvas, 0 GPU draws)
+    if (typeof this.selectedBodyId === 'number' && this.selectedBodyId >= 0) {
+      for (let j = 0; j < hudBodyCount; j++) {
+        if (bodies[j].id === this.selectedBodyId) {
+          const spos = this.worldToScreen(sp.bodyX[j], sp.bodyY[j]);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(216, 166, 87, 0.92)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(spos.sx, spos.sy, 19, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          break;
+        }
+      }
+    }
+    if (this.placementMode && this.placementHover && Number.isFinite(this.placementHover.wx) && Number.isFinite(this.placementHover.wy)) {
+      const gpos = this.worldToScreen(this.placementHover.wx, this.placementHover.wy);
+      const isJammer = this.placementMode === 'jammer';
+      ctx.save();
+      ctx.strokeStyle = isJammer ? 'rgba(240, 118, 128, 0.90)' : 'rgba(88, 212, 198, 0.90)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(gpos.sx, gpos.sy, isJammer ? 24 : 16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = isJammer ? 'rgba(240, 142, 142, 0.92)' : 'rgba(130, 236, 224, 0.92)';
+      ctx.fillText(isJammer ? 'DEPLOY JAMMER' : 'DEPLOY RELAY', gpos.sx, gpos.sy - (isJammer ? 28 : 20));
+      ctx.restore();
     }
 
     ctx.restore();

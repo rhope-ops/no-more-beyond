@@ -4,6 +4,7 @@ import {
   OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION
 } from './state.js';
 import { serializeM25, restoreM25, isM25On } from './m25.js';
+import { isM4On, serializeM4, restoreM4, migrateM4Save } from './m4.js';
 import { resolveDoctrineCells } from './m25_presence.js';
 import { spawnSwarm64kProbe } from './swarm64k.js';
 
@@ -301,6 +302,7 @@ export const saveMethods = {
           nextNodeId: Math.max(0, Math.round(this.space.relays.nextNodeId || 0)),
           cmdSeq: Math.max(1, Math.round(this.space.relays.cmdSeq || 1)),
           executedCount: Math.max(0, Math.round(this.space.relays.executedCount || 0)),
+          nextExpeditionId: Math.max(0, Math.round(this.space.relays.nextExpeditionId || 0)),
           nodes: this.space.relays.nodes.slice(0, GAME.space.relay.maxNodes).map(n => ({
             id: n.id | 0,
             kind: n.kind,
@@ -335,8 +337,20 @@ export const saveMethods = {
             bodyId: e.bodyId | 0,
             nodeId: e.nodeId | 0,
             faction: e.faction | 0,
+            srcBodyId: e.srcBodyId !== undefined ? (e.srcBodyId | 0) : 0,
+            targetBodyId: e.targetBodyId !== undefined ? (e.targetBodyId | 0) : (e.bodyId | 0),
+            targetName: typeof e.targetName === 'string' ? e.targetName.slice(0, 48) : '',
             x: e.x || 0,
             y: e.y || 0,
+            targetX: e.targetX || 0,
+            targetY: e.targetY || 0,
+            progress: Number.isFinite(e.progress) ? e.progress : 0,
+            elapsedSec: Number.isFinite(e.elapsedSec) ? e.elapsedSec : 0,
+            transitSec: Number.isFinite(e.transitSec) ? e.transitSec : 8,
+            status: typeof e.status === 'string' ? e.status : 'in_transit',
+            blueprintPayload: Array.isArray(e.blueprintPayload) ? e.blueprintPayload.slice(0, 4).map(bp => String(bp).slice(0, 48)) : [],
+            launchTick: e.launchTick | 0,
+            autonomousExecTicks: e.autonomousExecTicks | 0,
             alive: Boolean(e.alive),
             hasDirector: e.hasDirector !== false,
             standingOrder: typeof e.standingOrder === 'string' ? e.standingOrder : 'harvest'
@@ -456,7 +470,8 @@ export const saveMethods = {
       rivals: rivalState,
       probeHist,
       introspectionPending,
-      m25: (this.m25 && this.m25.enabled) ? serializeM25(this) : null
+      m25: (this.m25 && this.m25.enabled) ? serializeM25(this) : null,
+      m4: (this.m4 && this.m4.enabled) ? serializeM4(this) : null
     });
   }
 };
@@ -492,6 +507,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
           ? { systemSize: numClamp(rawCfg.systemSize, 0.7, 1.3, GAME.space.defaultSystemSize) }
           : {}),
         ...(typeof rawCfg.m25 === 'boolean' ? { m25: rawCfg.m25 } : {}),
+        ...(typeof rawCfg.m4 === 'boolean' ? { m4: rawCfg.m4 } : {}),
         ...(typeof rawCfg.maxProbes === 'number' && Number.isFinite(rawCfg.maxProbes)
           ? { maxProbes: Math.round(numClamp(rawCfg.maxProbes, 1024, GAME.m25Config?.stretchMaxProbes || 524288, GAME.m25Config?.maxProbes || 262144)) }
           : {}),
@@ -502,6 +518,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
         // A42 (M2.5 only): prefers-reduced-motion captured at world creation (chain sway 0, static sun)
         ...(isM25On(rawCfg) && rawCfg.reducedMotion === true ? { reducedMotion: true } : {})
       };
+      if (isM4On(safeCfg)) migrateM4Save(data);
       const eng = new EngineClass(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
       eng.scaleTier = Math.round(numClamp(data.scaleTier, 0, 3, 0));
@@ -963,6 +980,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
           dr.nextNodeId = Math.round(numClamp(sr.nextNodeId, 0, 100000, eng.space.bodies.length));
           dr.cmdSeq = Math.round(numClamp(sr.cmdSeq, 1, 1e9, 1));
           dr.executedCount = Math.round(numClamp(sr.executedCount, 0, 1e9, 0));
+          dr.nextExpeditionId = Math.round(numClamp(sr.nextExpeditionId, 0, 100000, 0));
 
           const validNodeKinds = new Set(['home', 'body', 'relay']);
           if (Array.isArray(sr.nodes) && sr.nodes.length > 0) {
@@ -1044,19 +1062,36 @@ export function safeLoadEngine(EngineClass, rawJson) {
                 })
             : [];
 
+          const validExpStatuses = new Set(['in_transit', 'executing', 'completed']);
+          const validExpOrders = new Set(['expand', 'fortify', 'conserve', 'harvest']);
           dr.expeditions = Array.isArray(sr.expeditions)
             ? sr.expeditions.slice(0, 64).filter(e => e && typeof e === 'object').map(e => ({
                 id: Math.round(numClamp(e.id, 0, 100000, 0)),
                 bodyId: Math.round(numClamp(e.bodyId, -1, 64, -1)),
                 nodeId: Math.round(numClamp(e.nodeId, 0, 100000, 0)),
                 faction: Math.round(numClamp(e.faction, -1, 32, 0)),
+                srcBodyId: Math.round(numClamp(e.srcBodyId, -1, 64, 0)),
+                targetBodyId: Math.round(numClamp(e.targetBodyId !== undefined ? e.targetBodyId : e.bodyId, -1, 64, -1)),
+                targetName: typeof e.targetName === 'string' ? e.targetName.slice(0, 48) : '',
                 x: numClamp(e.x, -5, 5, 0),
                 y: numClamp(e.y, -5, 5, 0),
+                targetX: numClamp(e.targetX, -5, 5, 0),
+                targetY: numClamp(e.targetY, -5, 5, 0),
+                progress: numClamp(e.progress, 0, 1, 0),
+                elapsedSec: numClamp(e.elapsedSec, 0, 3600, 0),
+                transitSec: numClamp(e.transitSec, 1, 3600, 8),
+                status: validExpStatuses.has(e.status) ? e.status : 'in_transit',
+                blueprintPayload: Array.isArray(e.blueprintPayload) ? e.blueprintPayload.slice(0, 4).map(bp => String(bp).slice(0, 48)) : [],
+                launchTick: Math.round(numClamp(e.launchTick, 0, 1e9, 0)),
+                autonomousExecTicks: Math.round(numClamp(e.autonomousExecTicks, 0, 10000, 0)),
                 alive: Boolean(e.alive),
                 hasDirector: e.hasDirector !== false,
-                standingOrder: typeof e.standingOrder === 'string' ? e.standingOrder.slice(0, 24) : 'harvest'
+                standingOrder: validExpOrders.has(e.standingOrder) ? e.standingOrder : 'harvest'
               }))
             : [];
+          for (let i = 0; i < dr.expeditions.length; i++) {
+            if (dr.expeditions[i].id > dr.nextExpeditionId) dr.nextExpeditionId = dr.expeditions[i].id;
+          }
 
           dr.graphDirty = true;
           if (typeof eng.recomputeRelayGraph === 'function') {
@@ -1752,6 +1787,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
       // R45: each cell gets the doctrine of the latest restored wave front that reached it
       if (eng.m25?.presence) resolveDoctrineCells(eng.m25.presence, 0, eng.m25.tick | 0);
       restoreSwarmExtra(eng, data.m25);
+      if (eng.m4 && eng.m4.enabled) restoreM4(eng, data);
       return eng;
     } catch (_) {
       return null;
@@ -1766,27 +1802,28 @@ function restoreSwarmExtra(eng, rawM25) {
   const st = rawM25 && typeof rawM25 === 'object' ? rawM25.swarm64kStats : null;
   if (!pool || !st || !Array.isArray(st.extra) || st.extra.length !== 16) return;
   const hw = Math.min(eng.maxProbes, eng._highWaterSlot);
+  const byFac = Array.from({ length: 16 }, () => []);
+  for (let p = 0; p < hw; p++) {
+    if (!eng.alive[p]) continue;
+    const f = eng.faction[p] | 0;
+    if (f >= 0 && f < 16) byFac[f].push(p);
+  }
   for (let f = 0; f < 16; f++) {
     const v = Number(st.extra[f]);
     let want = Number.isFinite(v) ? Math.min(pool.maxProbes, Math.max(0, Math.round(v))) : 0;
     if (want <= 0) continue;
     const home = f === 0 ? eng.bivouacs[0] : (eng.rivals[f - 1] || null);
-    let p = 0;
-    let found = false;
-    let scanned = false;
+    const list = byFac[f];
+    const len = list.length;
+    if (len === 0 && !home) continue;
+    let cursor = 0;
     while (want > 0 && pool.activeCount < pool.maxProbes) {
-      // next live legacy probe of faction f (wraps; falls back to the Core when there is none)
       let x = home ? home.x : 0, y = home ? home.y : 0, cat = 0, tier = 0;
-      for (let k = 0; k < hw && (found || !scanned); k++, p = (p + 1) % Math.max(1, hw)) {
-        if (eng.alive[p] && eng.faction[p] === f) {
-          x = eng.px[p]; y = eng.py[p]; cat = eng.cat[p] & 7; tier = Math.max(0, (eng.tier[p] | 0) - 1);
-          found = true;
-          p = (p + 1) % Math.max(1, hw);
-          break;
-        }
+      if (len > 0) {
+        const p = list[cursor];
+        cursor = cursor + 1 < len ? cursor + 1 : 0;
+        x = eng.px[p]; y = eng.py[p]; cat = eng.cat[p] & 7; tier = Math.max(0, (eng.tier[p] | 0) - 1);
       }
-      scanned = true;
-      if (!found && !home) break;
       if (spawnSwarm64kProbe(pool, x, y, f, cat, tier, 0) === pool.nullSentinel) break;
       want--;
     }

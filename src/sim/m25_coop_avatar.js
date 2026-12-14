@@ -7,7 +7,8 @@
 // - S1-S8 Strain Supplement Cards (flag-gated on GAME.m25)
 // Zero circular imports; zero hot-loop GC allocations.
 
-import { M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_SEA_LEVEL, M25_QUARRY_FLOOR_MIN, worldToFlowCell } from './m25.js';
+import { TEL, M25_FLOW_W, M25_FLOW_H, M25_FLOW_CELLS, M25_SEA_LEVEL, M25_QUARRY_FLOOR_MIN, worldToFlowCell } from './m25.js';
+import { transferPlasmid } from './m4_genome.js';
 
 export const ASM_SLOTS_PER_FAC = 16;
 export const ASM_FREE = 0;
@@ -112,6 +113,7 @@ export function openCooperativeAssembly(coop, faction, cell, tier, posture, curT
   const need = getHelpersNeeded(tier, isDirector, isAvatar);
   coop.asmCell[freeSlot] = cell;
   coop.asmState[freeSlot] = need === 0 ? ASM_ASSEMBLE : ASM_GATHER;
+  if (need === 0 && f === 0 && coop.telV) coop.telV[TEL.CHOIR_DONE]++; // R58: a choir that needs no helpers is complete at once
   coop.asmTier[freeSlot] = tier & 7;
   coop.asmNeed[freeSlot] = need;
   coop.asmHave[freeSlot] = 0;
@@ -139,6 +141,7 @@ export function contributeAssemblyHelper(coop, slotIdx, logicalMult = 1, isArchi
   coop.asmHave[slotIdx] = have + add;
   if (coop.asmHave[slotIdx] >= need) {
     coop.asmState[slotIdx] = ASM_ASSEMBLE;
+    if (coop.telV && ((slotIdx / ASM_SLOTS_PER_FAC) | 0) === 0) coop.telV[TEL.CHOIR_DONE]++; // R58: choir gathered in time
   }
   return add;
 }
@@ -151,6 +154,7 @@ export function resolveAssemblyTimeout(coop, slotIdx, curTick) {
   const posture = coop.asmPosture[slotIdx];
   const need = coop.asmNeed[slotIdx];
   const have = coop.asmHave[slotIdx];
+  if (f === 0 && coop.telV) coop.telV[TEL.CHOIR_TIMEOUT]++; // R58: every deadline miss counts once, whatever the posture does next
 
   if (posture === 0 || (posture === 1 && have < Math.ceil(need / 2))) {
     // Conservative (or Measured with < half): pack Portable Seed Pattern (<= 2 Seeds/faction; E52)
@@ -236,6 +240,7 @@ export function reabsorbAvatar(coop, faction, curTick, forcedByGambleLoss = fals
   const off = f * 5 + aspect;
   const prev = coop.avImprintRaw[off];
   coop.avImprintRaw[off] = Math.min(0.40, prev + gain);
+  if (f === 0 && coop.telV) coop.telV[TEL.AV_IMPRINT_PM] += Math.round((coop.avImprintRaw[off] - prev) * 1000); // R58: permille
   return { reabsorbed: true, imprintGain: coop.avImprintRaw[off] - prev };
 }
 
@@ -257,6 +262,18 @@ export function attemptPhageInjection(coop, attackerFac, victimFac, curTick, vic
   coop.crisprUntil[vic] = curTick + 1800; // 180 s faction-wide victim CRISPR immunity
   const maxInfected = Math.min(78, Math.floor(victimProbeCount * 0.10));
   return { ok: true, maxInfected, minVictimFloor: 40, fidelityFloor: 0.55 };
+}
+
+// --- R100 (Wave C5): Behavioural Plasmid copies 1 weighted genome row between hives (m4-gated) ---
+export function applyBehaviouralPlasmid(engine, donorFac, recipientFac, seed = 1) {
+  const m = engine && engine.m4;
+  if (!m || !m.enabled || !m.policyGenomes) return null;
+  const d = donorFac & 15;
+  const r = recipientFac & 15;
+  if (d === r || !m.policyGenomes[d] || !m.policyGenomes[r]) return null;
+  const out = transferPlasmid(m.policyGenomes[d], m.policyGenomes[r], { seed });
+  m.policyGenomes[r] = out.genome;
+  return out;
 }
 
 // --- R69: Orbital Bolide Impact & Dormant Precursor Spire ---
