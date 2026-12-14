@@ -63,7 +63,7 @@
   "scripts/fleet_harvest_parse.py": "a70338a0497ed8c14326f4aa5a536142652476bb3b966ebd9a468cdf67edfd6a",
   "scripts/fleet_harvest_test.py": "7b0a9f9b3dacdcb12908cc23a254a08fda33bc0284d65b8f7f8ad2f709dd3212",
   "scripts/fulcrum_palette.py": "044c4c7039f10362a8d6f7b857e4f82f1eddba0d985dde783eb754466f39e30c",
-  "scripts/git-hooks/pre-push": "170ca31be142d559d3fa2137c42325fad55f7f57d743222cc8dc888b7659e3f1",
+  "scripts/git-hooks/pre-push": "7b7b007433e7724752e8a5da0c8cbf7276b213346a4e3292ddef72fafc065754",
   "scripts/log_check.py": "9d6746631d9bc0a6cfa9b087a039677156bd6c3ffb9cfcd9c2e4752a7939a026",
   "scripts/log_check_plan.py": "57b3bcd43815430f485dafaa7327e1baf0d801a93f624788aa57620bdef1f842",
   "scripts/session_checkin.sh": "b7c8d8370b18aad3b071830ad5351fb50853c733de4cffa7f517639cc50560d5",
@@ -83,6 +83,7 @@
   "AGENTS.md (kit sections)",
   "docs/code-standard.md",
   "scripts/check.sh",
+  "scripts/git-hooks/pre-push",
   "scripts/session_checkin.sh"
  ],
  "version": "13.1.1"

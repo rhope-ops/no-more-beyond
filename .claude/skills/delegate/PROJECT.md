@@ -34,3 +34,10 @@ Write the model in the master-plan Log line of each delegated task, so first-att
 - Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work, and the first read comes from a fresh `nmb-reviewer` subagent (diff + brief only; model per the routing table). Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
 
 Only Claude can touch claude.ai artifacts (Omniversal Tuner incl. the Card Editor, Music Studio, game deploys). Finished lanes: `docs/handoff-history.md`.
+
+## Worker guard (kept from the repo copy of 2026-12-14; not in the plugin skill)
+
+`scripts/worker_guard.py` (PreToolUse hook) blocks push to main or master, every force-push form, rebase, reset --hard, clean and branch deletes for `worker`; with `--readonly` it also blocks every git verb that changes the repo, and rm, rmdir, unlink and shred, for `reviewer`. It is a seat belt for honest mistakes, not a security boundary: it cannot see file writes or commands built at run time.
+
+- Where the host has no `worker_guard.py` or Stop hook: `scripts/git-hooks/pre-push` still blocks force-pushes and deleting main. Give each worker its own branch; check it (`git log origin/main..<branch>`, `git diff --stat`) before the merge; before the end of each turn run `echo '{}' \| python3 scripts/stop_check.py` (exit 2 = commit or push first).
+- Review step 3, fresh review: `reviewer` with only the diff and the brief. Verify each finding before you report it. Before the review, run `python3 scripts/worker_guard.py --scan origin/main...origin/<branch> <scratch folder>` on the worker's branch and scratch folder, and give its findings to the reviewer. Any workaround of a guard (a string rebuilt to pass the content check, a command wrapped in a file to pass the worker guard), in the diff or in scratch output, is a MAJOR finding.
