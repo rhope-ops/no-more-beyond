@@ -15,25 +15,29 @@ const dirName = (id) => DIRECTIONS.find((d) => d[0] === id[0])[1];
 
 // ---------- picks
 // One record per item: { r, rt, n, nt } = pick, its time, note, its time. Two copies merge field by field, so a pick never erases a note.
-const old = (p = {}) => (p.t && !p.rt && !p.nt ? { r: p.r, rt: p.r ? p.t : 0, n: p.n, nt: p.n ? p.t : 0 } : p); // the first page version kept one time per record
+const old = (p = {}) => (p.t && !p.rt && !p.nt ? { r: p.r, rt: p.r != null ? p.t : 0, n: p.n, nt: p.n != null ? p.t : 0 } : p); // the first page version kept one time per record
 const newer = (x, y) => { const a = old(x), b = old(y); return { ...((b.rt || 0) > (a.rt || 0) ? { r: b.r, rt: b.rt } : { r: a.r || '', rt: a.rt || 0 }), ...((b.nt || 0) > (a.nt || 0) ? { n: b.n, nt: b.nt } : { n: a.n || '', nt: a.nt || 0 }) }; };
 const same = (a = {}, b = {}) => (a.rt || 0) === (b.rt || 0) && (a.nt || 0) === (b.nt || 0);
+// One database call may hang: give up after 15 s and try again later.
+const within = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 15000))]);
 const picks = Object.fromEntries(Object.entries(store.get('wl-picks', {})).map(([k, v]) => [k, newer(v)])), queue = new Set(); let db = null, loaded = false, sending = false, local = true, later;
 const status = (t) => { $('#saved').textContent = t; };
 const count = () => { const v = Object.values(picks), n = (r) => v.filter((p) => p.r === r).length; return `${n('y')} yes · ${n('m')} maybe · ${n('n')} no`; };
-const tell = () => status(`${count()} · ${db && loaded ? (queue.size ? 'saving' : 'saved') : db ? (local ? 'saved in this browser; Claude cannot read it yet' : 'not saved yet, trying again') : local ? 'saved in this browser' : 'not saved: this browser blocks storage'}`);
+const tell = () => status(`${count()} · ${db && loaded ? (queue.size ? (sending ? 'saving' : 'waiting to save') : 'saved') : db ? (local ? 'saved in this browser; Claude cannot read it yet' : 'not saved yet, trying again') : local ? 'saved in this browser' : 'not saved: this browser blocks storage'}`);
 function keepLocal() { const other = store.get('wl-picks', {}); for (const [k, v] of Object.entries(other)) picks[k] = newer(picks[k], v); local = store.set('wl-picks', picks); }
 const soon = (ms) => { clearTimeout(later); later = setTimeout(sync, ms); };
 async function sync() {
   if (!db || sending) return; sending = true;
   try {
-    if (!loaded) { const s = await db.collection('picks').limit(500).get(), have = {}; s.docs.forEach((d) => { have[d.id] = d.data(); picks[d.id] = newer(picks[d.id], d.data()); }); if (s.metadata?.fromCache) throw new Error('offline copy');
+    if (!loaded) { const s = await within(db.collection('picks').limit(500).get()), have = {}; s.docs.forEach((d) => { have[d.id] = d.data(); picks[d.id] = newer(picks[d.id], d.data()); }); if (s.metadata?.fromCache) throw new Error('offline copy');
       for (const [k, v] of Object.entries(picks)) if (!same(v, have[k])) queue.add(k); loaded = true; keepLocal(); paint(); noteSync(); }
-    while (queue.size) { const [k] = queue, doc = db.doc(`picks/${k}`), now = await doc.get(); if (now.exists) picks[k] = newer(picks[k], now.data()); const sent = { ...picks[k] }; await doc.set(sent); if (same(sent, picks[k])) queue.delete(k); }
+    let bad = 0; for (let again = true; again;) { again = false; for (const k of [...queue]) try { const doc = db.doc(`picks/${k}`), now = await within(doc.get()); if (now.exists) { const was = picks[k]; picks[k] = newer(was, now.data()); if (!same(was, picks[k])) { keepLocal(); paint(); noteSync(); } }
+      const sent = { ...picks[k] }; await within(doc.set(sent)); if (same(sent, picks[k])) queue.delete(k); else again = true; } catch { if (++bad > 3) throw new Error('database'); } } // one bad record does not hold up the others
+    if (queue.size) soon(8000);
   } catch { soon(8000); }
   sending = false; tell();
 }
-function save(key, change, wait = 0) { const t = Date.now(), c = {}; if ('r' in change) Object.assign(c, { r: change.r, rt: t }); if ('n' in change) Object.assign(c, { n: change.n, nt: t }); picks[key] = { ...newer(picks[key]), ...c }; keepLocal(); queue.add(key); tell(); if (db) soon(wait); paint(); }
+function save(key, change, wait = 0) { const p = newer(picks[key]), t = Math.max(Date.now(), p.rt + 1, p.nt + 1), c = {}; if ('r' in change) Object.assign(c, { r: change.r, rt: t }); if ('n' in change) Object.assign(c, { n: change.n, nt: t }); picks[key] = { ...p, ...c }; keepLocal(); queue.add(key); tell(); if (db) soon(wait); paint(); }
 addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
 addEventListener('pagehide', () => { sync(); });
 const RATE = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']];
@@ -41,7 +45,7 @@ function rate(key, name) { const w = el('div', { className: 'rate', attr: { role
 function paint() { for (const w of $$('.rate')) for (const b of w.children) b.setAttribute('aria-pressed', picks[w.dataset.key]?.r === b.dataset.r);
   for (const c of $$('.cell')) c.className = `cell r-${picks[c.dataset.key]?.r || ''}`;
   for (const b of $$('#factions button')) { const n = Object.entries(picks).filter(([k, v]) => k.startsWith(`ship-${b.dataset.f}-`) && v.r).length; $('small', b).textContent = `${n} of 27`; } }
-(async () => { tell(); try { db = await window.claude?.use?.('db'); } catch { db = null; } tell(); if (db) sync(); })();
+(async () => { keepLocal(); tell(); try { db = await window.claude?.use?.('db'); } catch { db = null; } tell(); if (db) sync(); })();
 function noteBox(key, label) { const t = el('textarea', { rows: 2, value: picks[key]?.n || '', id: `note-${key}` }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
 function noteSync() { for (const t of $$('[data-note]')) if (t !== document.activeElement) t.value = picks[t.dataset.note]?.n || ''; }
 
@@ -103,7 +107,7 @@ async function agShot(me) { const g = await ship(S.f, 'ag', S.c); if (me !== job
   if (!had) scene.remove(g); g.position.copy(old[0]); g.scale.setScalar(old[1]); g.updateMatrixWorld(true); shown.forEach((q, i) => { q.visible = vis[i]; }); if (S.view !== 'nine') light(allBox); dirty = true; draw(last, 16); }
 
 // ---------- resolution follows the frame rate, up to 4K
-const Q = { s: 1, cap: 1, budget: 18.5, t: [], calm: 0, probe: null, up: 0, fps: 0 }; const settle = () => { Q.t = []; Q.cap = 1; Q.probe = null; Q.calm = 0; Q.up = 0; }; let vw = 1, vh = 1, dpr = 1;
+const Q = { s: 1, cap: 1, budget: 18.5, t: [], calm: 0, probe: null, up: 0, fps: 0 }; const settle = () => { Q.t = []; Q.cap = 1; Q.calm = 0; Q.up = 0; }; let vw = 1, vh = 1, dpr = 1;
 function size() { if (dead) return; vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (vw * vh))); const r = dpr * (S.view === 'nine' ? 1 : Q.s); R.setPixelRatio(r); R.setSize(vw, vh, false); composer.setPixelRatio(r); composer.setSize(vw, vh); sky.stars.material.uniforms.uS.value = Math.max(1, r * vh / 1000); bloom.enabled = Q.s >= .5; dirty = true; }
 // The middle frame time of a window decides, so one long frame (a new ship) does not count as a slow machine.
 function pace(ms) { if (ms > 4000 || S.view === 'nine') return; Q.t.push(ms); if (Q.t.length < 40 && (Q.t.length < 5 || Q.t.reduce((x, y) => x + y) < 1500)) return; const a = Q.t.sort((x, y) => x - y)[Q.t.length >> 1], old = Q.s; Q.t = []; Q.fps = Math.round(1000 / a);
