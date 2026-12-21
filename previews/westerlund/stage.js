@@ -10,6 +10,22 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+7.1;a
 float vor(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),r=g+h33(i+g)-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 `;
 
+// The hull reads its noise from one tiling volume (r, b, a: three soft fractal noises, g: plain noise). Computed noise cost most of each frame.
+const HULL_NOISE = `
+uniform highp sampler3D uN;
+float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+float vn(vec3 p){return texture(uN,p/12.).g;}
+float fbm(vec3 p){return texture(uN,p/12.).r+texture(uN,p*.6167+.37).r*.125;}
+float vor(vec3 p){vec3 i=floor(p-.5);float a=9.,b=9.;for(int k=0;k<8;k++){vec3 g=i+vec3(k&1,(k>>1)&1,k>>2),r=g+.12+.76*h33(g)-p;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+`;
+let volume; function noiseVolume() { if (volume) return volume; const N = 96, P = 12, d = new Uint8Array(N * N * N * 4), rnd = (() => { let q = 9176; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })();
+  const add = (ch, per, amp) => { const L = Float32Array.from({ length: per ** 3 }, rnd), ix = new Int32Array(N * 2), w = new Float32Array(N); for (let i = 0; i < N; i++) { const x = i * per / N, f = x - Math.floor(x); ix[i * 2] = Math.floor(x); ix[i * 2 + 1] = (Math.floor(x) + 1) % per; w[i] = f * f * (3 - 2 * f); }
+    for (let z = 0, o = 0; z < N; z++) { const z0 = ix[z * 2] * per * per, z1 = ix[z * 2 + 1] * per * per, wz = w[z]; for (let y = 0; y < N; y++) { const y0 = ix[y * 2] * per, y1 = ix[y * 2 + 1] * per, wy = w[y]; for (let x = 0; x < N; x++, o++) { const a = ix[x * 2], b = ix[x * 2 + 1], wx = w[x], m = (r) => L[r + a] + (L[r + b] - L[r + a]) * wx, p = m(z0 + y0), q = m(z0 + y1), r = m(z1 + y0), t = m(z1 + y1), e = p + (q - p) * wy, f = r + (t - r) * wy; d[o * 4 + ch] += (e + (f - e) * wz) * amp * 255; } } } };
+  add(1, P, .998); for (const ch of [0, 2, 3]) { add(ch, P, .5); add(ch, P * 2, .25); add(ch, P * 4, .125); }
+  const t = new THREE.Data3DTexture(d, N, N, N); t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return (volume = t); }
+
 // Blurred occupancy volume of the mesh, sampled per pixel as ambient occlusion.
 function occlusion(geo) {
   const N = [96, 48, 48], b = geo.boundingBox, s = b.getSize(new THREE.Vector3()), pad = Math.max(s.x / 96, s.y / 48, s.z / 48) * 3, lo = b.min.clone().subScalar(pad), sz = s.clone().addScalar(pad * 2);
@@ -21,15 +37,18 @@ function occlusion(geo) {
   const t = new THREE.Data3DTexture(Uint8Array.from(v, (q) => Math.min(255, q * 255)), ...N); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return { t, lo, sz };
 }
 
+const DRIFT = 'if(mat.w>3.5&&mat.w<4.5&&uDrift>0.)transformed+=uDrift*vec3(sin(position.z*uK+uTime*.31),sin(position.x*uK*.8+uTime*.23)+.6*sin(position.z*uK*1.3-uTime*.17),sin(position.x*uK*.7-uTime*.27));';
 export function hullMaterial(geo, o = {}) {
   const ao = occlusion(geo), L = geo.boundingBox.getSize(new THREE.Vector3()).x;
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 2.6 });
-  const u = { uAO: { value: ao.t }, uLo: { value: ao.lo }, uSz: { value: ao.sz }, uP: { value: o.panel || THREE.MathUtils.clamp(Math.pow(L, .62) * .19, 2.6, 16) }, uWear: { value: o.wear ?? .35 }, uIri: { value: new THREE.Color(o.iri || '#5b6cff') }, uHaz: { value: new THREE.Color(o.haz || '#c98a1b') }, uTime: { value: 0 }, uSeed: { value: o.seed || 1 }, uDrift: { value: (o.drift || 0) * L }, uK: { value: 9 / L }, uTint: { value: new THREE.Color(o.tint || '#ffffff') } };
+  const u = { uN: { value: noiseVolume() }, uAO: { value: ao.t }, uLo: { value: ao.lo }, uSz: { value: ao.sz }, uP: { value: o.panel || THREE.MathUtils.clamp(Math.pow(L, .62) * .19, 2.6, 16) }, uWear: { value: o.wear ?? .35 }, uIri: { value: new THREE.Color(o.iri || '#5b6cff') }, uHaz: { value: new THREE.Color(o.haz || '#c98a1b') }, uTime: { value: 0 }, uSeed: { value: o.seed || 1 }, uDrift: { value: (o.drift || 0) * L }, uK: { value: 9 / L }, uTint: { value: new THREE.Color(o.tint || '#ffffff') } };
   m.userData.u = u;
+  // Depth first: hidden parts then cost no surface work. Same position math as the hull, so the depths are equal.
+  m.userData.first = new THREE.ShaderMaterial({ uniforms: { uTime: u.uTime, uDrift: u.uDrift, uK: u.uK }, colorWrite: false, vertexShader: `invariant gl_Position;attribute vec4 mat;uniform float uTime,uDrift,uK;void main(){vec3 transformed=vec3(position);${DRIFT}vec4 mvPosition=vec4(transformed,1.0);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}`, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 mat;varying vec4 vMat;varying vec3 vO,vON;uniform float uTime,uDrift,uK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat=mat;vO=position;vON=normal;if(mat.w>3.5&&mat.w<4.5&&uDrift>0.)transformed+=uDrift*vec3(sin(position.z*uK+uTime*.31),sin(position.x*uK*.8+uTime*.23)+.6*sin(position.z*uK*1.3-uTime*.17),sin(position.x*uK*.7-uTime*.27));');
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed;varying vec4 vMat;varying vec3 vO,vON;${NOISE}
+    s.vertexShader = s.vertexShader.replace('#include <common>', 'invariant gl_Position;\n#include <common>\nattribute vec4 mat;varying vec4 vMat;varying vec3 vO,vON;uniform float uTime,uDrift,uK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat=mat;vO=position;vON=normal;' + DRIFT);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed;varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
 vec3 gA;float gR,gM,gOcc;vec3 gE,gB;
 float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}
 void hull(){
@@ -52,7 +71,7 @@ void hull(){
  if(det>1.5&&det<2.5&&an.x<.8){vec2 W=vec2(2.6,3.9),g=uv/W;vec2 c=floor(g),f=fract(g);float deck=step(.5,h12(vec2(c.y,uSeed))),run=step(.52,vn(vec3(c.x*.13,c.y*1.7,uSeed))),on=step(.42,h12(c+uSeed))*deck*run,fade=clamp(1.4-px/1.5,0.,1.);
   float b=step(.25,f.x)*step(f.x,.75)*step(.3,f.y)*step(f.y,.68);vec3 lc=mix(vec3(1.,.72,.4),vec3(.75,.88,1.),step(.72,h12(c*1.7)));gE+=lc*on*mix(.075*deck*run,b,fade)*1.5;gA=mix(gA,vec3(.02),b*deck*run*fade);gR=mix(gR,.1,b*deck*run*fade);}
  if(det>2.5&&det<3.5){float a=vor(vO/uP*3.2),b=fbm(vO/uP*5.);gB=(h33(floor(vO/uP*5.+b*2.))-.5)*.5;gA*=.8+.35*b;gR=clamp(gR+.25*(b-.5)+.2*(1.-smoothstep(0.,.1,a)),.08,1.);}
- if(det>3.5&&det<4.5){vec3 p=vO/uP*vec3(.55,1.,1.)*.8;p+=1.3*(fbm(p*.7+uSeed)-.5);float a=vor(p),f=fbm(p*2.2),v=1.-smoothstep(.0,.07,a);gA*=.62+.75*f;v*=smoothstep(.34,.6,fbm(p*.9+3.))*step(vMat.x,.9);gA=mix(gA,gA*.34,v*.8);gR=clamp(gR+.35*(f-.5)-.12*v,.06,1.);float d=fbm(p*6.);gB=vec3(d,fbm(p*6.+9.),fbm(p*6.+19.))-.5;gB*=.55;
+ if(det>3.5&&det<4.5){vec3 p=vO/uP*vec3(.55,1.,1.)*.8;p+=1.3*(fbm(p*.7+uSeed)-.5);float a=vor(p),f=fbm(p*2.2),v=1.-smoothstep(.0,.07,a);gA*=.62+.75*f;v*=smoothstep(.34,.6,fbm(p*.9+3.))*step(vMat.x,.9);gA=mix(gA,gA*.34,v*.8);gR=clamp(gR+.35*(f-.5)-.12*v,.06,1.);gB=(texture(uN,p*.5).rba*1.14-.5)*.55;
   float fr=pow(max(0.,1.-abs(dot(normalize(vViewPosition),normalize(vNormal)))),2.);gA+=uIri*fr*.5*(.4+f)+uIri.brg*fr*.25*sin(f*14.);gE+=uIri*v*.035*(.5+.5*sin(uTime*.35+f*20.));}
  if(det>4.5){float s=step(.5,fract((uv.x+uv.y)/uP*1.1));gA=mix(vec3(.02),uHaz,s)*(.75+.4*w);gA=mix(gA,vec3(.1,.085,.07),wear);}
  if(vMat.z>0.){gE+=vColor.rgb*vMat.z*(det<.5?(vMat.x>.95?1.5:mix(.35,1.5,pow(max(0.,1.-abs(dot(normalize(vViewPosition),normalize(vNormal)))),1.5))):1.);if(vMat.x>.95)gA=vec3(0.);}

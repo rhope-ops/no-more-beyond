@@ -74,7 +74,7 @@ async function ship(f, id, c) {
     for (let k = 0; k < n; k++) M.set([.5, .5, d.glow[k] / 255, 0], k * 4);
     geo = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['mat', M, 4]]) geo.setAttribute(k, new THREE.BufferAttribute(a, s)); geo.computeBoundingBox(); geo.computeBoundingSphere(); geo.userData = { engines: [], marks: {}, tris: n / 3 }; info = { name: 'AG’s ship' };
   } else { const m = await loadMod(f), [name, role, , fn] = m.ships[id][c], k = new Kit(m.pal, ids.indexOf(id) * 7 + 'fcb'.indexOf(c) + 3); fn(k); geo = k.build(); look = { ...m.look, ...(m.looks?.[id] || {}) }; info = { name, role }; }
-  const mesh = new THREE.Mesh(geo, hullMaterial(geo, { ...look, seed: ids.indexOf(id) * 3 + 2 })); mesh.castShadow = mesh.receiveShadow = true; G.add(mesh);
+  const mesh = new THREE.Mesh(geo, hullMaterial(geo, { ...look, seed: ids.indexOf(id) * 3 + 2 })); mesh.castShadow = mesh.receiveShadow = true; G.add(mesh); const first = new THREE.Mesh(geo, mesh.material.userData.first); first.renderOrder = -.5; G.add(first);
   if (geo.userData.engines.length) { const p = plumes(geo, look.plume); G.add(p); G.userData.plume = p; }
   Object.assign(G.userData, { mesh, box: geo.boundingBox, marks: geo.userData.marks, tris: geo.userData.tris, len: geo.boundingBox.getSize(new THREE.Vector3()).x, ...info }); cache.set(key, G); trim(); return G;
 }
@@ -106,29 +106,34 @@ async function agShot(me) { const g = await ship(S.f, 'ag', S.c); if (me !== job
   const c = el('canvas', { width: w, height: h }), k = R.getPixelRatio(); R.setSize(w / k, h / k, false); R.render(scene, cam); c.getContext('2d').drawImage(canvas, 0, 0, w, h); box.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .9)})`; size();
   if (!had) scene.remove(g); g.position.copy(old[0]); g.scale.setScalar(old[1]); g.updateMatrixWorld(true); shown.forEach((q, i) => { q.visible = vis[i]; }); if (S.view !== 'nine') light(allBox); dirty = true; draw(last, 16); }
 
-// ---------- resolution follows the frame rate, up to 4K
-const Q = { s: 1, cap: 1, budget: 18.5, t: [], calm: 0, probe: null, up: 0, fps: 0 }; const settle = () => { Q.t = []; Q.cap = 1; Q.calm = 0; Q.up = 0; }; let vw = 1, vh = 1, dpr = 1;
-function size() { if (dead) return; vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (vw * vh))); const r = dpr * (S.view === 'nine' ? 1 : Q.s); R.setPixelRatio(r); R.setSize(vw, vh, false); composer.setPixelRatio(r); composer.setSize(vw, vh); sky.stars.material.uniforms.uS.value = Math.max(1, r * vh / 1000); bloom.enabled = Q.s >= .5; dirty = true; }
-// The middle frame time of a window decides, so one long frame (a new ship) does not count as a slow machine.
-function pace(ms) { if (ms > 4000 || S.view === 'nine') return; Q.t.push(ms); if (Q.t.length < 40 && (Q.t.length < 5 || Q.t.reduce((x, y) => x + y) < 1500)) return; const a = Q.t.sort((x, y) => x - y)[Q.t.length >> 1], old = Q.s; Q.t = []; Q.fps = Math.round(1000 / a);
+// ---------- resolution follows the frame rate, up to 4K. A slow machine draws only on a change: light while the ship turns, sharp when it stops.
+const LOW = .3, Q = { s: 1, cap: 1, budget: 18.5, t: [], calm: 0, probe: null, up: 0, fps: 0, slow: false, cost: 0, now: 1 }, settle = () => { Q.t = []; Q.cap = 1; Q.calm = 0; Q.up = 0; };
+const card3d = (() => { if (dead) return ''; const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''); })(), noCard = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(card3d);
+if (noCard) { Q.slow = true; Q.s = .5; $('#nocard').hidden = false; }
+let vw = 1, vh = 1, dpr = 1, movedAt = 0, drawnLast = false; const touch = () => { movedAt = performance.now(); dirty = true; };
+function size() { if (dead) return; vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (vw * vh))); const r = dpr * Q.now; R.setPixelRatio(r); R.setSize(vw, vh, false); composer.setPixelRatio(r); composer.setSize(vw, vh); sky.stars.material.uniforms.uS.value = Math.max(1, r * vh / 1000); bloom.enabled = Q.now >= .5; for (const x of [composer.renderTarget1, composer.renderTarget2]) x.samples = Q.now >= .75 ? 4 : Q.now >= .5 ? 2 : 0; dirty = true; }
+const still = () => (Q.slow ? Math.max(Q.s, Math.min(1, Math.sqrt(500 / (Q.cost || vw * vh * dpr * dpr * 3e-4)))) : 1); // one sharp picture may take about half a second
+function pace(ms) { if (ms > 4000) return; Q.t.push(ms); if (Q.t.length < 40 && (Q.t.length < 4 || Q.t.reduce((x, y) => x + y) < 700)) return; const a = Q.t.sort((x, y) => x - y)[Q.t.length >> 1], old = Q.s; Q.t = []; Q.fps = Math.round(1000 / a); Q.cost = a / (old * old);
   if (a > Q.budget) { Q.calm = 0;
     if (Q.up) { Q.cap = Q.s = Q.up; Q.up = 0; } // the last step up was too much: stay below it for this ship
-    else if (Q.s > .4) { Q.probe ??= { s: Q.s, a }; Q.s = Math.max(.4, Q.s * Math.max(.7, Math.min(.92, Math.sqrt(16 / a)))); }
+    else if (Q.s > LOW) { Q.probe ??= { s: Q.s, a }; Q.s = Math.max(LOW, Q.s * Math.max(.5, Math.min(.92, Math.sqrt(16 / a)))); }
+    else if (a > 45) Q.slow = true;
     else if (Q.probe && a > Q.probe.a * .93) { Q.s = Q.probe.s; Q.budget = a * 1.12; Q.probe = null; } // fewer pixels did not help: the screen sets this rate, so keep the sharp picture
-  } else { Q.probe = null; Q.up = 0; if (Q.s < Q.cap && ++Q.calm > 1) { Q.up = Q.s; Q.s = Math.min(Q.cap, Q.s * 1.15); Q.calm = 0; } }
-  if (Q.s !== old) size();
-  $('#perf').textContent = `${Q.fps} FPS · ${Math.round(vw * dpr * Q.s)} × ${Math.round(vh * dpr * Q.s)}`; }
+  } else { if (Q.s >= .5 && !noCard) Q.slow = false; Q.probe = null; Q.up = 0; if (Q.s < Q.cap && ++Q.calm > 1) { Q.up = Q.s; Q.s = Math.min(Q.cap, Q.s * 1.15); Q.calm = 0; } }
+  $('#perf').textContent = `${Q.fps} FPS · ${Math.round(vw * dpr * Q.now)} × ${Math.round(vh * dpr * Q.now)}`; $('#perf').title = card3d; }
 let last = 0;
 function frame(t) {
   requestAnimationFrame(frame); if (S.tab !== 'ships' || !shown.length || document.hidden) { last = t; return; } const dt = t - last; last = t; draw(t, dt);
 }
-function draw(t, dt) { const T = t / 1000;
+function draw(t, dt) { const T = Q.slow ? 0 : t / 1000, nine = S.view === 'nine', turning = orbit.turn && !calm && !Q.slow && S.view === 'one', moving = ptr.size > 0 || performance.now() - movedAt < Math.max(250, Math.min(1500, dt * 2.5)), live = turning || moving || (!nine && !calm && !Q.slow);
+  const want = live ? Q.s : still(); if (!live && !dirty && Math.abs(want - Q.now) < .02 && !(nine && hover >= 0 && !Q.slow && !calm)) { drawnLast = false; return; }
+  if (Math.abs(want - Q.now) >= .02) { Q.now = want; size(); }
   for (const g of shown) { g.userData.mesh.material.userData.u.uTime.value = calm ? 0 : T; if (g.userData.plume) g.userData.plume.userData.u.uT.value = T; }
   if (S.view === 'nine') {
     const only = dirty || !(hover >= 0) ? null : hover; if (!dirty && only == null) return; const w = vw / 3, h = vh / 3; R.setScissorTest(true); R.shadowMap.enabled = true;
-    shown.forEach((g, i) => { if (only != null && i !== only) return; const x = 'cla'.indexOf(ids[i][0]), y = +ids[i][1] - 1; g.visible = true; light(g.userData.box); place(g.userData.box, w / h, { pad: 1.2 }); R.setViewport(x * w, vh - (y + 1) * h, w, h); R.setScissor(x * w, vh - (y + 1) * h, w, h); R.render(scene, cam); g.visible = false; }); R.setScissorTest(false); R.setViewport(0, 0, vw, vh); dirty = false; return; }
-  if (orbit.turn && !calm && S.view === 'one') orbit.yaw += dt * .00006; if (shown.some((g) => g.userData.mesh.material.userData.u.uDrift.value) && !calm && (t % 200 < dt)) R.shadowMap.needsUpdate = true;
-  place(allBox, vw / vh, { zoom: orbit.zoom, pad: S.view === 'one' ? 1.14 : 1.3, ...(S.view === 'size' ? { yaw: orbit.yaw - .6, pit: orbit.pit - .12 } : {}), shift: S.view === 'one' && vw > 900 ? -.13 : 0, lift: S.view === 'size' ? .07 : 0 }); composer.render(dt / 1000); tags(); pace(dt);
+    shown.forEach((g, i) => { if (only != null && i !== only) return; const x = 'cla'.indexOf(ids[i][0]), y = +ids[i][1] - 1; g.visible = true; light(g.userData.box); place(g.userData.box, w / h, { pad: 1.2 }); R.setViewport(x * w, vh - (y + 1) * h, w, h); R.setScissor(x * w, vh - (y + 1) * h, w, h); R.render(scene, cam); g.visible = false; }); R.setScissorTest(false); R.setViewport(0, 0, vw, vh); if (moving && drawnLast) pace(dt); drawnLast = moving; dirty = false; return; }
+  if (turning) orbit.yaw += dt * .00006; if (shown.some((g) => g.userData.mesh.material.userData.u.uDrift.value) && !calm && !Q.slow && (t % 200 < dt)) R.shadowMap.needsUpdate = true;
+  place(allBox, vw / vh, { zoom: orbit.zoom, pad: S.view === 'one' ? 1.14 : 1.3, ...(S.view === 'size' ? { yaw: orbit.yaw - .6, pit: orbit.pit - .12 } : {}), shift: S.view === 'one' && vw > 900 ? -.13 : 0, lift: S.view === 'size' ? .07 : 0 }); composer.render(dt / 1000); tags(); dirty = false; if (live && drawnLast) pace(dt); drawnLast = live;
 }
 
 // ---------- thin tactical lines
@@ -162,11 +167,11 @@ addEventListener('hashchange', () => { const t = location.hash.slice(1); if (['s
 const ptr = new Map(); let moved = 0;
 const cellAt = (e) => { const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * 3), y = Math.floor((e.clientY - b.top) / b.height * 3); return ids.indexOf('cla'[x] + (y + 1)); };
 canvas.addEventListener('pointerdown', (e) => { hover = cellAt(e); ptr.set(e.pointerId, e); moved = 0; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { const p = ptr.get(e.pointerId); if (!p) { hover = cellAt(e); return; } const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY; moved += Math.abs(dx) + Math.abs(dy); ptr.set(e.pointerId, e); orbit.turn = false; orbit.yaw -= dx * .006; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + dy * .005)); dirty = true; });
+canvas.addEventListener('pointermove', (e) => { const p = ptr.get(e.pointerId); if (!p) { hover = cellAt(e); return; } const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY; moved += Math.abs(dx) + Math.abs(dy); ptr.set(e.pointerId, e); orbit.turn = false; orbit.yaw -= dx * .006; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + dy * .005)); touch(); });
 for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { ptr.delete(e.pointerId); if (n === 'pointerup' && S.view === 'nine' && moved < 5 && ids[hover]) go({ view: 'one', id: ids[hover] }); });
 canvas.addEventListener('pointerleave', () => { hover = null; });
-canvas.addEventListener('wheel', (e) => { if (S.view === 'nine') return; e.preventDefault(); orbit.zoom = Math.max(.16, Math.min(2.2, orbit.zoom * Math.exp(e.deltaY * .0011))); }, { passive: false });
-addEventListener('keydown', (e) => { if (S.tab !== 'ships' || /TEXTAREA|INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.target === canvas && S.view !== 'nine') { const k = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key], z = { '+': .88, '=': .88, '-': 1.14 }[e.key]; if (k || z) { e.preventDefault(); orbit.turn = false; if (k) { orbit.yaw += k[0]; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + k[1])); } if (z) orbit.zoom = Math.max(.16, Math.min(2.2, orbit.zoom * z)); return; } }
+canvas.addEventListener('wheel', (e) => { if (S.view === 'nine') return; e.preventDefault(); orbit.zoom = Math.max(.16, Math.min(2.2, orbit.zoom * Math.exp(e.deltaY * .0011))); touch(); }, { passive: false });
+addEventListener('keydown', (e) => { if (S.tab !== 'ships' || /TEXTAREA|INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.target === canvas && S.view !== 'nine') { const k = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key], z = { '+': .88, '=': .88, '-': 1.14 }[e.key]; if (k || z) { e.preventDefault(); orbit.turn = false; if (k) { orbit.yaw += k[0]; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + k[1])); } if (z) orbit.zoom = Math.max(.16, Math.min(2.2, orbit.zoom * z)); touch(); return; } }
   const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && S.view !== 'nine') go({ id: ids[(ids.indexOf(S.id) + d + 9) % 9], ag: false }); if (e.key === 'Escape' && S.view !== 'nine') go({ view: 'nine', ag: false }); const r = { 1: 'y', 2: 'm', 3: 'n' }[e.key]; if (r && S.view === 'one') save(shipKey(S.f, S.id, S.c), { r }); });
 
 // ---------- audio
@@ -178,4 +183,5 @@ fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replace
 fetch('audio/sfx.json').then((r) => r.json()).then((X) => { $('#fx').replaceChildren(...[...new Set(X.map((x) => x.sound))].map((s) => { const L = X.filter((x) => x.sound === s), ag = L.find((x) => x.world === 'AG'), t = L[0].title; return el('div', { className: 'fx' }, el('h3', { textContent: t }), el('div', { className: 'world' }, el('h4', { textContent: 'AG' }), ag ? player(`audio/sfx/${ag.file}`, 'Play', '', `${t}, AG’s version`) : el('p', { textContent: 'None' })), ...[['A', 'Your hull'], ['B', 'Film']].map(([w, wn]) => el('div', { className: 'world' }, el('h4', { textContent: wn }), ...L.filter((x) => x.world === w).map((x) => { const key = `sfx-${s}-${w}${x.version}`; return el('div', { className: 'v' }, player(`audio/sfx/${x.file}`, x.idea.split(/[:;]/)[0], '', `${t}, ${wn}, version ${x.version}: ${x.idea}`), rate(key, `${t} ${wn} ${x.version}`)); })))); })); paint(); }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
 $('#verdicts').append(el('table', {}, el('tbody', {}, ...TAKE.flatMap(([g, n, v, t], i) => [i === 0 || TAKE[i - 1][0] !== g ? el('tr', { className: 'g' }, el('td', { colSpan: 3, textContent: g })) : null, el('tr', {}, el('td', { textContent: n }), el('td', { textContent: v }), el('td', { textContent: t }))]).filter(Boolean))));
 
-new ResizeObserver(size).observe(stage); tab(S.tab); paint(); if (!dead) requestAnimationFrame(frame); window.wl = { S, go, orbit, Q, pace, settle, picks };
+new ResizeObserver(size).observe(stage); tab(S.tab); paint(); if (!dead) requestAnimationFrame(frame);
+window.wl = { R, scene, cam, composer, bloom, size, get shown() { return shown; }, S, go, orbit, Q, pace, settle, picks };
