@@ -8,5 +8,6 @@ AWAITING MERGE OK: claude/loving-turing-ahimfn — pick the ships, music and sou
 - Page: https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo (private). It holds AG's ship meshes (`ag-ships.json`, not in git).
 - Audio: on the page, not in git. `tools/music/westerlund_music.py` (needs numba) and `tools/music/westerlund_sfx.py` make it again in `previews/westerlund/audio/`; AG's 12 sounds are only on the page. The Maintainer approved the `.check` skip line for that folder on 2026-12-21.
 - Upload: at most about 2.6 MB per publish call, because the hook counts each file three times.
-- Not checked: nobody has listened to the audio, and the frame rate is not measured on a graphics card.
+- Notes in the picks (the Maintainer, 2026-12-21) ask for new factions: the Jovian Systems Navy (JSN), the Martian Combine, and metahuman accelerationists who seek an alliance with the Xenoforms. The notes name the ship designs that belong to each.
+- Known limits of the page: a note typed while the database does not answer replaces a stored note; no frame rate is measured at 4K on a graphics card; the in-app view is slower than a browser.
 - Next: read the picks, then slice 2 (combat elements), slice 3 (world), slice 4 (interface). Manual combat rules and the economy each need their own interview.
