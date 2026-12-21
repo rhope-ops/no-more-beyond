@@ -35,6 +35,20 @@ Source material: Antigravity's `westerlund_impeccable.html`, `westerlund_combat_
 | 26 | Music amount | The four old tracks plus exploration, turn planning, fleet battle and Xenoform; three versions each (24 short pieces); picks become full tracks | |
 | 27 | Sound in space | Show both: A) heard through your own hull; B) film style. Three versions of each | |
 
+## Round 2: ship design language (the Maintainer, 2026-12-21, after the first picks)
+
+These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel cartoonish"; the axes and spears are "silly".
+
+- Each faction has one unified language for engine, hull shape, colors and habitat. Compare 2 complete languages per faction, then pick one.
+- Rotating habitats are common on larger ships. Habitats really turn, and modules move too.
+- Very large ships carry cargo containers, as the Spacers do. When the ship is destroyed, the containers can be salvaged.
+- Modules have one unified shape language: it is obvious what each one is. Exceptions: the Jovian Systems Navy (JSN), sleek black monoliths whose weapons come out of the hull only in a fight; the Xenoforms, which nobody can read; and the metahuman accelerationists, who mimic the Xenoforms but have tells.
+- The Exun are the inner planets: Earth, Mars, Luna and Mercury. Pirates are not a faction: any faction's ship can turn up stolen, with a repaint and added guns.
+- Every faction also needs stations in 3 sizes.
+- Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. So each ship is built from sections that meet at junctions.
+- First proof: Spacers, Exun and JSN. The other factions follow after the Maintainer approves the realism.
+- Assumption (confidence medium): JSN, metahuman and Xenoform ships show no containers.
+
 ## Rules the visuals must show (the Maintainer, answers 15, 20 and 21)
 
 - Modules, components and ship frameworks are bought from factions; diplomacy controls access.
@@ -46,6 +60,7 @@ Source material: Antigravity's `westerlund_impeccable.html`, `westerlund_combat_
 ## Open questions
 
 - The rules of manual combat (separate interview) · blocks the final combat screen, not slice 1.
+- Is the Martian Combine Mars's own fleet inside the Exun, or a separate faction? · blocks the full roster, not the proof.
 - The economy of towing, refit, crew and diplomacy (separate interview) · blocks no visual slice.
 
 ## Assumptions
