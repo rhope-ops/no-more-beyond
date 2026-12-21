@@ -51,9 +51,10 @@ function rate(key, name) { const w = el('div', { className: 'rate', attr: { role
 function paint() { for (const w of $$('.rate')) for (const b of w.children) b.setAttribute('aria-pressed', picks[w.dataset.key]?.r === b.dataset.r);
   for (const c of $$('.cell')) c.className = `cell r-${picks[c.dataset.key]?.r || ''}`;
   for (const b of $$('#factions button')) { const n = Object.entries(picks).filter(([k, v]) => k.startsWith(`ship-${b.dataset.f}-`) && v.r).length; $('small', b).textContent = `${n} of 27`; } }
-(async () => { keepLocal(); tell(); try { db = await within(Promise.resolve(window.claude?.use?.('db'))); } catch { db = null; } if (!db) { ready = true; noteSync(); } tell(); if (db) sync(); })();
+(async () => { keepLocal(); tell(); const free = setTimeout(() => { ready = true; noteSync(); }, 15000); try { db = await window.claude?.use?.('db'); } catch { db = null; } clearTimeout(free); if (!db) { ready = true; noteSync(); } tell(); if (db) sync(); })();
 function noteBox(key, label) { const t = el('textarea', { rows: 2, value: picks[key]?.n || '', id: `note-${key}`, readOnly: !ready }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
-function noteSync() { const p = pend(); for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = picks[t.dataset.note]?.n || ''; if (!p[t.dataset.note]?.n && t.value !== n) t.value = n; } }
+// Each key press is stored before anything else runs, so the stored text is always the newest: also in a box that has the focus, and in a second tab.
+function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = picks[t.dataset.note]?.n || ''; if (t.value !== n) t.value = n; } }
 
 // ---------- state
 const S = { tab: 'ships', f: 'nmb', c: 'c', view: 'nine', id: 'c1', lines: true, ag: false, ...store.get('wl-state', {}) };
@@ -168,7 +169,7 @@ function dom() { dirty = true;
         el('div', { className: 'row' }, S.view === 'one' ? rate(key, name) : el('div', { className: 'row' }, ...RATE.map(([r, t]) => el('button', { textContent: `${t} to all three`, onclick: () => { for (const [c] of CLASSES) save(shipKey(f, S.id, c), { r }); } })))), S.view === 'one' ? noteBox(key, `Note on ${name}`) : null].filter(Boolean)); if (at) $$('button', card).find((b) => b.textContent === at)?.focus(); }
     paint(); });
 }
-function go(ch) { const nine = S.view; Object.assign(S, ch); if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard) Q.slow = false; settle(); size(); } keep(); rebuild(); }
+function go(ch) { const nine = S.view; Object.assign(S, ch); if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
 function tab(t) { S.tab = t; keep(); for (const id of ['ships', 'music', 'sounds', 'take']) $(`#${id}`).hidden = id !== t; for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (t === 'ships') { size(); if (!shown.length) rebuild(); } }
 $('#factions').append(...FACTIONS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f, ag: false }) }, n, el('small')); b.dataset.f = f; return b; }));
 $('#classes').append(...CLASSES.map(([c, n]) => { const b = el('button', { textContent: n === 'Capital ship' ? 'Capital' : n, onclick: () => go({ c }) }); b.dataset.c = c; return b; }));
@@ -195,6 +196,6 @@ fetch('audio/sfx.json').then((r) => r.json()).then((X) => { $('#fx').replaceChil
 $('#verdicts').append(el('table', {}, el('tbody', {}, ...TAKE.flatMap(([g, n, v, t], i) => [i === 0 || TAKE[i - 1][0] !== g ? el('tr', { className: 'g' }, el('td', { colSpan: 3, textContent: g })) : null, el('tr', {}, el('td', { textContent: n }), el('td', { textContent: v }), el('td', { textContent: t }))]).filter(Boolean))));
 
 // The screen's own rate, from about 12 empty frames before the first ship is built
-if (!dead && !document.hidden) await Promise.race([new Promise((r) => setTimeout(r, 700)), new Promise((r) => { const g = []; let l = 0; const f = (t) => { if (l) g.push(t - l); l = t; if (g.length < 12) requestAnimationFrame(f); else { Q.refresh = Math.max(4, Math.min(34, g.sort((x, y) => x - y)[3])); settle(); r(); } }; requestAnimationFrame(f); })]);
+if (!dead && !document.hidden) await new Promise((r) => { const g = []; let l = 0, over = false; setTimeout(() => { over = true; r(); }, 700); const f = (t) => { if (over) return; if (l) g.push(t - l); l = t; if (g.length < 12) requestAnimationFrame(f); else { Q.refresh = Math.max(4, Math.min(34, g.sort((x, y) => x - y)[3])); settle(); r(); } }; requestAnimationFrame(f); });
 new ResizeObserver(size).observe(stage); tab(S.tab); paint(); if (!dead) requestAnimationFrame(frame);
 window.wl = { R, scene, cam, composer, bloom, size, get shown() { return shown; }, S, go, orbit, Q, pace, settle, picks };
