@@ -9,26 +9,40 @@ import { FACTIONS, CLASSES, DIRECTIONS, IDEAS, CUES, DIR_SLUG, TAKE } from './da
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const [k, v] of Object.entries(props.attr || {})) e.setAttribute(k, v); e.append(...kids.filter((x) => x != null)); return e; };
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window: the database still saves */ } } };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
 const ids = Object.keys(IDEAS), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dirName = (id) => DIRECTIONS.find((d) => d[0] === id[0])[1];
 
 // ---------- picks
-const picks = store.get('wl-picks', {}); let db = null; const queue = new Map(); let sending = false;
+// One record per item: { r, rt, n, nt } = pick, its time, note, its time. Two copies merge field by field, so a pick never erases a note.
+const old = (p = {}) => (p.t && !p.rt && !p.nt ? { r: p.r, rt: p.r ? p.t : 0, n: p.n, nt: p.n ? p.t : 0 } : p); // the first page version kept one time per record
+const newer = (x, y) => { const a = old(x), b = old(y); return { ...((b.rt || 0) > (a.rt || 0) ? { r: b.r, rt: b.rt } : { r: a.r || '', rt: a.rt || 0 }), ...((b.nt || 0) > (a.nt || 0) ? { n: b.n, nt: b.nt } : { n: a.n || '', nt: a.nt || 0 }) }; };
+const same = (a = {}, b = {}) => (a.rt || 0) === (b.rt || 0) && (a.nt || 0) === (b.nt || 0);
+const picks = Object.fromEntries(Object.entries(store.get('wl-picks', {})).map(([k, v]) => [k, newer(v)])), queue = new Set(); let db = null, loaded = false, sending = false, local = true, later;
 const status = (t) => { $('#saved').textContent = t; };
 const count = () => { const v = Object.values(picks), n = (r) => v.filter((p) => p.r === r).length; return `${n('y')} yes · ${n('m')} maybe · ${n('n')} no`; };
-async function flush() { if (!db || sending) return; sending = true;
-  while (queue.size) { const [k, v] = queue.entries().next().value; queue.delete(k); try { await db.doc(`picks/${k}`).set(v); } catch { queue.set(k, v); status(`${count()} · saved in this browser only; Claude cannot read it yet`); sending = false; return; } }
-  sending = false; status(`${count()} · saved`); }
-function save(key, change) { picks[key] = { ...(picks[key] || {}), ...change, t: Date.now() }; store.set('wl-picks', picks); queue.set(key, picks[key]); status(`${count()} · saving`); if (db) flush(); else status(`${count()} · saved in this browser`); paint(); }
+const tell = () => status(`${count()} · ${db && loaded ? (queue.size ? 'saving' : 'saved') : db ? (local ? 'saved in this browser; Claude cannot read it yet' : 'not saved yet, trying again') : local ? 'saved in this browser' : 'not saved: this browser blocks storage'}`);
+function keepLocal() { const other = store.get('wl-picks', {}); for (const [k, v] of Object.entries(other)) picks[k] = newer(picks[k], v); local = store.set('wl-picks', picks); }
+const soon = (ms) => { clearTimeout(later); later = setTimeout(sync, ms); };
+async function sync() {
+  if (!db || sending) return; sending = true;
+  try {
+    if (!loaded) { const s = await db.collection('picks').limit(500).get(), have = {}; s.docs.forEach((d) => { have[d.id] = d.data(); picks[d.id] = newer(picks[d.id], d.data()); }); if (s.metadata?.fromCache) throw new Error('offline copy');
+      for (const [k, v] of Object.entries(picks)) if (!same(v, have[k])) queue.add(k); loaded = true; keepLocal(); paint(); noteSync(); }
+    while (queue.size) { const [k] = queue, doc = db.doc(`picks/${k}`), now = await doc.get(); if (now.exists) picks[k] = newer(picks[k], now.data()); const sent = { ...picks[k] }; await doc.set(sent); if (same(sent, picks[k])) queue.delete(k); }
+  } catch { soon(8000); }
+  sending = false; tell();
+}
+function save(key, change, wait = 0) { const t = Date.now(), c = {}; if ('r' in change) Object.assign(c, { r: change.r, rt: t }); if ('n' in change) Object.assign(c, { n: change.n, nt: t }); picks[key] = { ...newer(picks[key]), ...c }; keepLocal(); queue.add(key); tell(); if (db) soon(wait); paint(); }
+addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
+addEventListener('pagehide', () => { sync(); });
 const RATE = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']];
 function rate(key, name) { const w = el('div', { className: 'rate', attr: { role: 'group', 'aria-label': `Your pick for ${name}` } }); w.dataset.key = key; for (const [r, t] of RATE) w.append(el('button', { textContent: t, onclick: () => save(key, { r: picks[key]?.r === r ? '' : r }), attr: { 'data-r': r } })); return w; }
 function paint() { for (const w of $$('.rate')) for (const b of w.children) b.setAttribute('aria-pressed', picks[w.dataset.key]?.r === b.dataset.r);
   for (const c of $$('.cell')) c.className = `cell r-${picks[c.dataset.key]?.r || ''}`;
   for (const b of $$('#factions button')) { const n = Object.entries(picks).filter(([k, v]) => k.startsWith(`ship-${b.dataset.f}-`) && v.r).length; $('small', b).textContent = `${n} of 27`; } }
-(async () => { status(count()); try { db = await window.claude?.use?.('db'); } catch { db = null; } if (!db) { status(`${count()} · saved in this browser`); return; }
-  try { const s = await db.collection('picks').limit(500).get(); s.docs.forEach((d) => { const v = d.data(), k = d.id; if (!picks[k] || (v.t || 0) > (picks[k].t || 0)) picks[k] = { ...v }; }); const have = new Map(s.docs.map((d) => [d.id, d.data().t || 0])); for (const [k, v] of Object.entries(picks)) if ((v.t || 0) > (have.get(k) ?? -1)) queue.set(k, v); store.set('wl-picks', picks); paint(); noteSync(); flush(); if (!queue.size) status(`${count()} · saved`); } catch { status(`${count()} · saved in this browser only`); } })();
-function noteBox(key, label) { const t = el('textarea', { rows: 2, value: picks[key]?.n || '', id: `note-${key}` }); let h; t.dataset.note = key; t.addEventListener('input', () => { clearTimeout(h); h = setTimeout(() => save(key, { n: t.value }), 500); }); t.addEventListener('blur', () => { if (t.value !== (picks[key]?.n || '')) { clearTimeout(h); save(key, { n: t.value }); } }); return el('label', {}, label, t); }
+(async () => { tell(); try { db = await window.claude?.use?.('db'); } catch { db = null; } tell(); if (db) sync(); })();
+function noteBox(key, label) { const t = el('textarea', { rows: 2, value: picks[key]?.n || '', id: `note-${key}` }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
 function noteSync() { for (const t of $$('[data-note]')) if (t !== document.activeElement) t.value = picks[t.dataset.note]?.n || ''; }
 
 // ---------- state
@@ -74,13 +88,13 @@ let shown = [], job = 0, dirty = true, allBox = new THREE.Box3(), hover = null;
 const clear = () => { for (const g of shown) { scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
 const breathe = () => new Promise((r) => setTimeout(r));
 async function rebuild() {
-  if (dead) return; const me = ++job, L = $('#load'); L.hidden = false; dom(); clear(); dirty = true;
+  if (dead) return; const me = ++job, L = $('#load'); L.hidden = false; dom(); clear(); dirty = true; settle();
   try {
     if (S.view === 'nine') { const got = []; for (const id of ids) { L.textContent = `Building the ships: ${got.length} of 9`; await breathe(); if (me !== job) return; got.push(await ship(S.f, id, S.c)); if (me !== job) return; } clear(); shown = got; for (const g of got) { g.visible = false; scene.add(g); } }
     else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.ag ? 'ag' : S.id, S.c); if (me !== job) return; clear(); shown = [g]; scene.add(g); allBox.copy(g.userData.box); }
     else { const g = []; for (const src of [S.id, 'ag']) for (const c of 'fcb') { L.textContent = `Building the ships: ${g.length} of 6`; await breathe(); if (me !== job) return; g.push(await ship(S.f, src, c)); } if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
       const k = g[2].userData.len / g[5].userData.len, W = Math.max(...g.slice(0, 3).map((q) => q.userData.len)), gap = W * .16; [0, 3].forEach((o) => { let y = 0; for (const i of [2, 1, 0]) { const q = g[o + i], s = o ? k : 1, b = q.userData.box; q.scale.setScalar(s); const h = (b.max.y - b.min.y) * s; q.position.set(o ? gap / 2 - b.min.x * s : -gap / 2 - W - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); y += h + W * .055; scene.add(q); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); } }); }
-    if (S.view !== 'nine') light(allBox); L.hidden = true; agShot(me);
+    if (S.view !== 'nine') light(allBox); L.hidden = true; await agShot(me); settle();
   } catch (e) { console.error(e); if (me === job) L.textContent = 'A ship did not load. Choose the faction again, or reload the page.'; }
 }
 async function agShot(me) { const g = await ship(S.f, 'ag', S.c); if (me !== job) return; const box = $('#agcell'), w = 480, h = 300; $('#agtext').textContent = `AG’s ${CLASSES.find((c) => c[0] === S.c)[1].toLowerCase()} in the same light: ${g.userData.tris.toLocaleString()} triangles.`;
@@ -89,10 +103,16 @@ async function agShot(me) { const g = await ship(S.f, 'ag', S.c); if (me !== job
   if (!had) scene.remove(g); g.position.copy(old[0]); g.scale.setScalar(old[1]); g.updateMatrixWorld(true); shown.forEach((q, i) => { q.visible = vis[i]; }); if (S.view !== 'nine') light(allBox); dirty = true; draw(last, 16); }
 
 // ---------- resolution follows the frame rate, up to 4K
-const Q = { s: 1, cap: 1, n: 0, sum: 0, hold: 0, fps: 0 }; let vw = 1, vh = 1, dpr = 1;
-function size() { if (dead) return; vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (vw * vh))); const r = dpr * (S.view === 'nine' ? 1 : Q.s); R.setPixelRatio(r); R.setSize(vw, vh, false); composer.setPixelRatio(r); composer.setSize(vw, vh); sky.stars.material.uniforms.uS.value = Math.max(1, r * vh / 1000); dirty = true; }
-function pace(ms) { if (ms > 4000 || S.view === 'nine') return; Q.sum += ms; if (++Q.n < 40 && (Q.n < 3 || Q.sum < 900)) return; const a = Q.sum / Q.n; Q.n = Q.sum = 0; Q.fps = Math.round(1000 / a);
-  if (a > 18.5 && Q.s > .4) { Q.cap = Q.s; Q.s = Math.max(.4, Q.s * Math.max(.75, 16 / a)); Q.hold = 15; size(); if (Q.s < .5) bloom.enabled = false; } else if (a < 17.4 && Q.s < 1 && --Q.hold < 0) { Q.s = Math.min(1, Q.s * 1.1); Q.hold = 6; size(); }
+const Q = { s: 1, cap: 1, budget: 18.5, t: [], calm: 0, probe: null, up: 0, fps: 0 }; const settle = () => { Q.t = []; Q.cap = 1; Q.probe = null; Q.calm = 0; Q.up = 0; }; let vw = 1, vh = 1, dpr = 1;
+function size() { if (dead) return; vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (vw * vh))); const r = dpr * (S.view === 'nine' ? 1 : Q.s); R.setPixelRatio(r); R.setSize(vw, vh, false); composer.setPixelRatio(r); composer.setSize(vw, vh); sky.stars.material.uniforms.uS.value = Math.max(1, r * vh / 1000); bloom.enabled = Q.s >= .5; dirty = true; }
+// The middle frame time of a window decides, so one long frame (a new ship) does not count as a slow machine.
+function pace(ms) { if (ms > 4000 || S.view === 'nine') return; Q.t.push(ms); if (Q.t.length < 40 && (Q.t.length < 5 || Q.t.reduce((x, y) => x + y) < 1500)) return; const a = Q.t.sort((x, y) => x - y)[Q.t.length >> 1], old = Q.s; Q.t = []; Q.fps = Math.round(1000 / a);
+  if (a > Q.budget) { Q.calm = 0;
+    if (Q.up) { Q.cap = Q.s = Q.up; Q.up = 0; } // the last step up was too much: stay below it for this ship
+    else if (Q.s > .4) { Q.probe ??= { s: Q.s, a }; Q.s = Math.max(.4, Q.s * Math.max(.7, Math.min(.92, Math.sqrt(16 / a)))); }
+    else if (Q.probe && a > Q.probe.a * .93) { Q.s = Q.probe.s; Q.budget = a * 1.12; Q.probe = null; } // fewer pixels did not help: the screen sets this rate, so keep the sharp picture
+  } else { Q.probe = null; Q.up = 0; if (Q.s < Q.cap && ++Q.calm > 1) { Q.up = Q.s; Q.s = Math.min(Q.cap, Q.s * 1.15); Q.calm = 0; } }
+  if (Q.s !== old) size();
   $('#perf').textContent = `${Q.fps} FPS · ${Math.round(vw * dpr * Q.s)} × ${Math.round(vh * dpr * Q.s)}`; }
 let last = 0;
 function frame(t) {
@@ -101,7 +121,7 @@ function frame(t) {
 function draw(t, dt) { const T = t / 1000;
   for (const g of shown) { g.userData.mesh.material.userData.u.uTime.value = calm ? 0 : T; if (g.userData.plume) g.userData.plume.userData.u.uT.value = T; }
   if (S.view === 'nine') {
-    const only = dirty ? null : hover; if (!dirty && only == null) return; const w = vw / 3, h = vh / 3; R.setScissorTest(true); R.shadowMap.enabled = true;
+    const only = dirty || !(hover >= 0) ? null : hover; if (!dirty && only == null) return; const w = vw / 3, h = vh / 3; R.setScissorTest(true); R.shadowMap.enabled = true;
     shown.forEach((g, i) => { if (only != null && i !== only) return; const x = 'cla'.indexOf(ids[i][0]), y = +ids[i][1] - 1; g.visible = true; light(g.userData.box); place(g.userData.box, w / h, { pad: 1.2 }); R.setViewport(x * w, vh - (y + 1) * h, w, h); R.setScissor(x * w, vh - (y + 1) * h, w, h); R.render(scene, cam); g.visible = false; }); R.setScissorTest(false); R.setViewport(0, 0, vw, vh); dirty = false; return; }
   if (orbit.turn && !calm && S.view === 'one') orbit.yaw += dt * .00006; if (shown.some((g) => g.userData.mesh.material.userData.u.uDrift.value) && !calm && (t % 200 < dt)) R.shadowMap.needsUpdate = true;
   place(allBox, vw / vh, { zoom: orbit.zoom, pad: S.view === 'one' ? 1.14 : 1.3, ...(S.view === 'size' ? { yaw: orbit.yaw - .6, pit: orbit.pit - .12 } : {}), shift: S.view === 'one' && vw > 900 ? -.13 : 0, lift: S.view === 'size' ? .07 : 0 }); composer.render(dt / 1000); tags(); pace(dt);
@@ -123,9 +143,10 @@ function dom() {
   loadMod(S.f).then((m) => { if (S.f !== f) return;
     if (S.view === 'nine') { grid.replaceChildren(...[1, 2, 3].flatMap((r) => ['c', 'l', 'a'].map((d) => { const id = d + r, [name, role] = m.ships[id][S.c], key = shipKey(f, id, S.c), c = el('div', { className: 'cell' }); c.dataset.key = key; c.append(el('div', { className: 'top' }, el('button', { className: 'open', textContent: name, onclick: () => go({ view: 'one', id }) }), el('span', { className: `idea d-${d}`, textContent: r === 1 ? `${dirName(id)}: ${IDEAS[id][0]}` : IDEAS[id][0] })), el('p', { className: 'sub', textContent: role }), rate(key, name)); return c; }))); }
     else { const [name, role] = m.ships[S.id][S.c], key = shipKey(f, S.id, S.c), step = (n) => go({ id: ids[(ids.indexOf(S.id) + n + 9) % 9], ag: false });
+      const at = card.contains(document.activeElement) ? document.activeElement.textContent : null;
       card.replaceChildren(...[el('div', {}, el('p', { className: `d-${S.id[0]}`, textContent: `${dirName(S.id)}: ${IDEAS[S.id][0]}` }), el('h3', { textContent: S.view === 'size' ? `${m.ships[S.id].f[0]}, ${m.ships[S.id].c[0]}, ${m.ships[S.id].b[0]}` : name }), el('p', { className: 'meta', textContent: S.view === 'size' ? 'Mine on the left, AG’s on the right, each group at true relative scale.' : S.f === 'xft' ? `${role}.` : `${role}. ${IDEAS[S.id][1]}` })),
         el('div', { className: 'row' }, el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), S.view === 'one' ? el('button', { textContent: 'AG’s version', onclick: () => go({ ag: !S.ag }), attr: { 'aria-pressed': S.ag } }) : null, S.view === 'one' ? el('button', { textContent: 'Lines', onclick: () => { S.lines = !S.lines; keep(); dom(); }, attr: { 'aria-pressed': S.lines } }) : null),
-        el('div', { className: 'row' }, S.view === 'one' ? rate(key, name) : el('div', { className: 'row' }, ...RATE.map(([r, t]) => el('button', { textContent: `${t} to all three`, onclick: () => { for (const [c] of CLASSES) save(shipKey(f, S.id, c), { r }); } })))), S.view === 'one' ? noteBox(key, `Note on ${name}`) : null].filter(Boolean)); }
+        el('div', { className: 'row' }, S.view === 'one' ? rate(key, name) : el('div', { className: 'row' }, ...RATE.map(([r, t]) => el('button', { textContent: `${t} to all three`, onclick: () => { for (const [c] of CLASSES) save(shipKey(f, S.id, c), { r }); } })))), S.view === 'one' ? noteBox(key, `Note on ${name}`) : null].filter(Boolean)); if (at) $$('button', card).find((b) => b.textContent === at)?.focus(); }
     paint(); });
 }
 function go(ch) { const nine = S.view; Object.assign(S, ch); if (ch.view && ch.view !== nine) { orbit.zoom = 1; size(); } keep(); rebuild(); }
@@ -135,12 +156,14 @@ $('#classes').append(...CLASSES.map(([c, n]) => { const b = el('button', { textC
 for (const b of $$('#views button')) b.onclick = () => go({ view: b.dataset.view, ag: false }); for (const b of $$('#tabs button')) b.onclick = () => tab(b.dataset.tab);
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (['ships', 'music', 'sounds', 'take'].includes(t)) tab(t); });
 const ptr = new Map(); let moved = 0;
-canvas.addEventListener('pointerdown', (e) => { ptr.set(e.pointerId, e); moved = 0; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { const p = ptr.get(e.pointerId); if (!p) { const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * 3), y = Math.floor((e.clientY - b.top) / b.height * 3); hover = ids.indexOf('cla'[x] + (y + 1)); return; } const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY; moved += Math.abs(dx) + Math.abs(dy); ptr.set(e.pointerId, e); orbit.turn = false; orbit.yaw -= dx * .006; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + dy * .005)); dirty = true; });
-for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { ptr.delete(e.pointerId); if (n === 'pointerup' && S.view === 'nine' && moved < 5 && hover >= 0) go({ view: 'one', id: ids[hover] }); });
+const cellAt = (e) => { const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * 3), y = Math.floor((e.clientY - b.top) / b.height * 3); return ids.indexOf('cla'[x] + (y + 1)); };
+canvas.addEventListener('pointerdown', (e) => { hover = cellAt(e); ptr.set(e.pointerId, e); moved = 0; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', (e) => { const p = ptr.get(e.pointerId); if (!p) { hover = cellAt(e); return; } const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY; moved += Math.abs(dx) + Math.abs(dy); ptr.set(e.pointerId, e); orbit.turn = false; orbit.yaw -= dx * .006; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + dy * .005)); dirty = true; });
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { ptr.delete(e.pointerId); if (n === 'pointerup' && S.view === 'nine' && moved < 5 && ids[hover]) go({ view: 'one', id: ids[hover] }); });
 canvas.addEventListener('pointerleave', () => { hover = null; });
 canvas.addEventListener('wheel', (e) => { if (S.view === 'nine') return; e.preventDefault(); orbit.zoom = Math.max(.16, Math.min(2.2, orbit.zoom * Math.exp(e.deltaY * .0011))); }, { passive: false });
-addEventListener('keydown', (e) => { if (S.tab !== 'ships' || /TEXTAREA|INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && S.view !== 'nine') go({ id: ids[(ids.indexOf(S.id) + d + 9) % 9], ag: false }); if (e.key === 'Escape' && S.view !== 'nine') go({ view: 'nine', ag: false }); const r = { 1: 'y', 2: 'm', 3: 'n' }[e.key]; if (r && S.view === 'one') save(shipKey(S.f, S.id, S.c), { r }); });
+addEventListener('keydown', (e) => { if (S.tab !== 'ships' || /TEXTAREA|INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.target === canvas && S.view !== 'nine') { const k = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key], z = { '+': .88, '=': .88, '-': 1.14 }[e.key]; if (k || z) { e.preventDefault(); orbit.turn = false; if (k) { orbit.yaw += k[0]; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + k[1])); } if (z) orbit.zoom = Math.max(.16, Math.min(2.2, orbit.zoom * z)); return; } }
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && S.view !== 'nine') go({ id: ids[(ids.indexOf(S.id) + d + 9) % 9], ag: false }); if (e.key === 'Escape' && S.view !== 'nine') go({ view: 'nine', ag: false }); const r = { 1: 'y', 2: 'm', 3: 'n' }[e.key]; if (r && S.view === 'one') save(shipKey(S.f, S.id, S.c), { r }); });
 
 // ---------- audio
 const au = $('#au'); let on = null; const stop = () => { if (on) { on.setAttribute('aria-pressed', 'false'); $('i', on).style.width = 0; } on = null; };
@@ -151,4 +174,4 @@ fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replace
 fetch('audio/sfx.json').then((r) => r.json()).then((X) => { $('#fx').replaceChildren(...[...new Set(X.map((x) => x.sound))].map((s) => { const L = X.filter((x) => x.sound === s), ag = L.find((x) => x.world === 'AG'), t = L[0].title; return el('div', { className: 'fx' }, el('h3', { textContent: t }), el('div', { className: 'world' }, el('h4', { textContent: 'AG' }), ag ? player(`audio/sfx/${ag.file}`, 'Play', '', `${t}, AG’s version`) : el('p', { textContent: 'None' })), ...[['A', 'Your hull'], ['B', 'Film']].map(([w, wn]) => el('div', { className: 'world' }, el('h4', { textContent: wn }), ...L.filter((x) => x.world === w).map((x) => { const key = `sfx-${s}-${w}${x.version}`; return el('div', { className: 'v' }, player(`audio/sfx/${x.file}`, x.idea.split(/[:;]/)[0], '', `${t}, ${wn}, version ${x.version}: ${x.idea}`), rate(key, `${t} ${wn} ${x.version}`)); })))); })); paint(); }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
 $('#verdicts').append(el('table', {}, el('tbody', {}, ...TAKE.flatMap(([g, n, v, t], i) => [i === 0 || TAKE[i - 1][0] !== g ? el('tr', { className: 'g' }, el('td', { colSpan: 3, textContent: g })) : null, el('tr', {}, el('td', { textContent: n }), el('td', { textContent: v }), el('td', { textContent: t }))]).filter(Boolean))));
 
-new ResizeObserver(size).observe(stage); tab(S.tab); paint(); if (!dead) requestAnimationFrame(frame); window.wl = { S, go, orbit, Q };
+new ResizeObserver(size).observe(stage); tab(S.tab); paint(); if (!dead) requestAnimationFrame(frame); window.wl = { S, go, orbit, Q, pace, settle, picks };

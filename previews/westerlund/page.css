@@ -6,7 +6,7 @@ h1,h2,h3,button,.tag{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
 h1{font-size:22px;font-weight:600;margin:0}h2{font-size:15px;font-weight:600;margin:0 0 6px}h3{font-size:18px;font-weight:600;margin:0}p{margin:0}
 [hidden]{display:none!important}
 button{font-size:15px;font-weight:500;color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;min-height:32px;padding:4px 12px;cursor:pointer}
-button:hover{border-color:#6b7177}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#gl:focus-visible{outline-offset:-2px}button:hover{border-color:#6b7177}button:focus-visible,textarea:focus-visible,canvas:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:#0b0c0e;border-color:var(--ink)}
 header{display:flex;align-items:center;gap:28px;padding:8px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
 nav{display:flex;gap:4px}nav button{border-color:transparent;min-height:36px}
