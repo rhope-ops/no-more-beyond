@@ -138,8 +138,8 @@ def main(argv=None):
 
             seed0 = page.evaluate("() => { const e = window.__nmb.getEngine(); e.windowNum = 3; return e.seed; }")
             page.keyboard.press("Escape")
-            # The game keeps the button armed for 3 s of performance.now(). Freeze that clock over the two clicks, so
-            # a slow machine cannot let the arm expire between them.
+            # The game keeps the button armed for 3 s of performance.now(). Freeze that clock over the two clicks and
+            # move it by 1 s between them: a slow machine cannot let the arm expire, and a much shorter arm still fails.
             page.evaluate("() => { const t = performance.now(); performance.now = () => t; }")
             try:
                 page.click("#btnMenuNewGame")
@@ -147,6 +147,7 @@ def main(argv=None):
                 first = page.evaluate("() => { const e = window.__nmb.getEngine(); return { seed: e.seed, win: e.windowNum }; }")
                 still = first == {"seed": seed0, "win": 3} and shown(page, "#modalMenu")
                 if still:
+                    page.evaluate("() => { const t = performance.now() + 1000; performance.now = () => t; }")
                     page.click("#btnMenuNewGame")
             finally:
                 page.evaluate("() => { delete performance.now; }")
