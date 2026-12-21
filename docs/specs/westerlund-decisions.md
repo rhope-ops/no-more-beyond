@@ -45,7 +45,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Modules have one unified shape language: it is obvious what each one is. Exceptions: the Jovian Systems Navy (JSN), sleek black monoliths whose weapons come out of the hull only in a fight; the Xenoforms, which nobody can read; and the metahuman accelerationists, who mimic the Xenoforms but have tells.
 - The Exun are the inner planets: Earth, Mars, Luna and Mercury. Pirates are not a faction: any faction's ship can turn up stolen, with a repaint and added guns.
 - Every faction also needs stations in 3 sizes.
-- Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. So each ship is built from sections that meet at junctions.
+- Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. Only haulers and smaller ships have weak, visible junctions. Assumption (confidence medium): large warships have a continuous armored hull; explosions tear outer parts off them, but there is no weak junction to target.
 - First proof: Spacers, Exun and JSN. The other factions follow after the Maintainer approves the realism.
 - Assumption (confidence medium): JSN, metahuman and Xenoform ships show no containers.
 
