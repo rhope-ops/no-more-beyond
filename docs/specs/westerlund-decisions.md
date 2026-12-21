@@ -44,6 +44,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Very large ships carry cargo containers, as the Spacers do. When the ship is destroyed, the containers can be salvaged.
 - Modules have one unified shape language: it is obvious what each one is. Exceptions: the Jovian Systems Navy (JSN), sleek black monoliths whose weapons come out of the hull only in a fight; the Xenoforms, which nobody can read; and the metahuman accelerationists, who mimic the Xenoforms but have tells.
 - The Exun are the inner planets: Earth, Mars, Luna and Mercury. Pirates are not a faction: any faction's ship can turn up stolen, with a repaint and added guns.
+- The factions (7): NMB Corp, Golden Federation, Exun, Spacers, Xenoforms, Jovian Systems Navy (the black ships of the first round), metahuman accelerationists (the ribbed NMB designs Quiet Clause and Fiduciary). There is no Martian Combine; a pick note that names it is out of date.
 - Every faction also needs stations in 3 sizes.
 - Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. Only haulers and smaller ships have weak, visible junctions. Assumption (confidence medium): large warships have a continuous armored hull; explosions tear outer parts off them, but there is no weak junction to target.
 - First proof: Spacers, Exun and JSN. The other factions follow after the Maintainer approves the realism.
@@ -60,7 +61,6 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 ## Open questions
 
 - The rules of manual combat (separate interview) · blocks the final combat screen, not slice 1.
-- Is the Martian Combine Mars's own fleet inside the Exun, or a separate faction? · blocks the full roster, not the proof.
 - The economy of towing, refit, crew and diplomacy (separate interview) · blocks no visual slice.
 
 ## Assumptions
