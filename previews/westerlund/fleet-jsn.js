@@ -2,7 +2,7 @@
 import { M } from './kit.js';
 import { guide } from './yard.js';
 export const pal = { hull: '#1b1e24', hull2: '#282c33', dark: '#08090b', trim: '#30343a', rad: '#15171a', tank: '#1a1d21', truss: '#24272c', window: '#cfe2ff', bay: '#d8e6ff', engine: '#dfe9ff', fold: '#b8d4ff', beacon: '#cfe2ff', lens: '#3a5a8a', hot: '#3a1c14', gun: '#4a4f57', c1: '#1d2025', c2: '#24272c', c3: '#1d2025' };
-export const look = { wear: .02, haz: '#3a3f46', iri: '#141a26', plume: '#cfe0ff', panel: 22, rim: '#1a2130' };
+export const look = { wear: .02, haz: '#3a3f46', iri: '#141a26', plume: '#cfe0ff', panel: 22, rim: '#35425c' };
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], B = [.4, .45, 0, 1], S = [.32, .5, 0, 0];
 const slab = (k, x, y, z, l, h, w, o) => k.box(x, y, z, l, h, w, 'hull', B, { bevel: Math.min(l, h, w) * .02, ...o });
 // a weapon behind two flush doors. It is built below the surface and rises when the ship decides to fight. d = depth it needs

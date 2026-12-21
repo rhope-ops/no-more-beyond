@@ -38,19 +38,24 @@ function occlusion(geo) {
 }
 
 const DRIFT = 'if(mat.w>3.5&&mat.w<4.5&&uDrift>0.)transformed+=uDrift*vec3(sin(position.z*uK+uTime*.31),sin(position.x*uK*.8+uTime*.23)+.6*sin(position.z*uK*1.3-uTime*.17),sin(position.x*uK*.7-uTime*.27));';
+const BURN = `gH=vec3(0.);if(!gl_FrontFacing){gA=mix(gA,vec3(.05),.75)*(.5+.5*w);gR=.9;gM*=.4;gE*=.15;}
+for(int i=0;i<16;i++){float R=uHit[i].w;if(R<=0.)break;vec3 d=vO-uHit[i].xyz;float l=length(d)/R+(w-.5)*1.1;float c=1.-smoothstep(.5,1.7,l);gA*=mix(vec3(1.),vec3(.1,.085,.08),c);gR=mix(gR,.95,c);gM*=1.-c*.6;gE*=1.-.9*c;
+float a=uAge[i];float g=exp(-a*.3)*smoothstep(1.05,.5,l)*smoothstep(.5,.78,vn(vO/uP*1.9)*.55+vn(vO/uP*7.+3.)*.45+.05);gH+=vec3(1.,.1+.36*g,.02+.12*g*g)*g*3.4;gH+=gA*vec3(1.,.8,.55)*46.*exp(-a*3.2)/(1.+l*l*2.)*(.35+.65*max(0.,dot(n,-normalize(d+vec3(1e-4)))));}`;
 // shared: the uniforms of another part of the same ship. The new material then differs only in uLive (1 = powered, 0 = dark)
 export function hullMaterial(geo, o = {}, shared) {
   const ao = !shared && occlusion(geo), L = shared ? 1 : geo.boundingBox.getSize(new THREE.Vector3()).x;
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 2.6 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 2.6, ...(o.burn ? { side: THREE.DoubleSide, shadowSide: THREE.BackSide } : {}) });
   const u = shared ? { ...shared } : { uN: { value: noiseVolume() }, uAO: { value: ao.t }, uLo: { value: ao.lo }, uSz: { value: ao.sz }, uP: { value: o.panel || THREE.MathUtils.clamp(Math.pow(L, .62) * .19, 2.6, 16) }, uWear: { value: o.wear ?? .35 }, uIri: { value: new THREE.Color(o.iri || '#5b6cff') }, uHaz: { value: new THREE.Color(o.haz || '#c98a1b') }, uTime: { value: 0 }, uSeed: { value: o.seed || 1 }, uDrift: { value: (o.drift || 0) * L }, uK: { value: 9 / L }, uTint: { value: new THREE.Color(o.tint || '#ffffff') } };
   u.uLive = { value: 1 }; u.uRim ??= { value: new THREE.Color(o.rim || '#000000') };
-  m.userData.u = u;
+  // burn: this hull can break. Marks of the last hits, in rest space; the inside of an open hull is dark
+  if (o.burn) { u.uHit ??= { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }; u.uAge ??= { value: new Float32Array(16) }; }
+  m.customProgramCacheKey = () => (o.burn ? 'burn' : 'hull'); m.userData.u = u;
   // Depth first: hidden parts then cost no surface work. Same position math as the hull, so the depths are equal.
-  m.userData.first = new THREE.ShaderMaterial({ uniforms: { uTime: u.uTime, uDrift: u.uDrift, uK: u.uK }, colorWrite: false, vertexShader: `invariant gl_Position;attribute vec4 mat;uniform float uTime,uDrift,uK;void main(){vec3 transformed=vec3(position);${DRIFT}vec4 mvPosition=vec4(transformed,1.0);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}`, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
+  m.userData.first = new THREE.ShaderMaterial({ uniforms: { uTime: u.uTime, uDrift: u.uDrift, uK: u.uK }, colorWrite: false, side: o.burn ? THREE.DoubleSide : THREE.FrontSide, vertexShader: `invariant gl_Position;attribute vec4 mat;uniform float uTime,uDrift,uK;void main(){vec3 transformed=vec3(position);${DRIFT}vec4 mvPosition=vec4(transformed,1.0);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}`, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', 'invariant gl_Position;\n#include <common>\nattribute vec4 mat;varying vec4 vMat;varying vec3 vO,vON;uniform float uTime,uDrift,uK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat=mat;vO=position;vON=normal;' + DRIFT);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;${o.burn ? 'uniform vec4 uHit[16];uniform float uAge[16];vec3 gH;' : ''}varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
 vec3 gA;float gR,gM,gOcc;vec3 gE,gB;
 float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}
 void hull(){
@@ -77,12 +82,12 @@ void hull(){
   float fr=pow(max(0.,1.-abs(dot(normalize(vViewPosition),normalize(vNormal)))),2.);gA+=uIri*fr*.5*(.4+f)+uIri.brg*fr*.25*sin(f*14.);gE+=uIri*v*.035*(.5+.5*sin(uTime*.35+f*20.));}
  if(det>4.5){float s=step(.5,fract((uv.x+uv.y)/uP*1.1));gA=mix(vec3(.02),uHaz,s)*(.75+.4*w);gA=mix(gA,vec3(.1,.085,.07),wear);}
  if(vMat.z>0.){gE+=vColor.rgb*vMat.z*(det<.5?(vMat.x>.95?1.5:mix(.35,1.5,pow(max(0.,1.-abs(dot(normalize(vViewPosition),normalize(vNormal)))),1.5))):1.);if(vMat.x>.95)gA=vec3(0.);}
-}
+${o.burn ? BURN : ''}}
 void main() {`)
       .replace('#include <color_fragment>', 'hull();diffuseColor.rgb=gA;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+gB*.55);')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=gE*uLive+uRim*pow(1.-clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),1.6)*gOcc;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=gE*uLive' + (o.burn ? '+gH' : '') + '+uRim*pow(1.-clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),1.6)*gOcc;')
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n// one invalid pixel would turn the whole frame black in the bloom pass\nif(!(dot(gl_FragColor.rgb,vec3(1.))<1e4))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,60.);')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gOcc;reflectedLight.indirectSpecular*=gOcc*gOcc;reflectedLight.directDiffuse*=mix(.5,1.,gOcc);reflectedLight.directSpecular*=mix(.4,1.,gOcc);');
   };

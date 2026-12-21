@@ -48,6 +48,9 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Every faction also needs stations in 3 sizes.
 - Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. Only haulers and smaller ships have weak, visible junctions. Assumption (confidence medium): large warships have a continuous armored hull; explosions tear outer parts off them, but there is no weak junction to target.
 - Simulation is the key goal. Damage is organic: a junction is not guaranteed to break, and a piece is not always salvageable. Explosions rupture ships apart. Enemies can jettison cargo or parts, abandon ship and launch escape pods. The damage model is granular (per section, joint and container).
+- Chained explosions (2026-12-21): as a ship breaks apart, fire spreads through each section and the sections explode further. How far a chain goes is simulated, so some hits start none.
+- Living system (2026-12-21): a heavy simulation. Ships dock, trade and leave. On small stations the crew moves containers and supplies back and forth; bigger stations have large umbilicals and cranes that move containers automatically. The player should feel immersed in a living system.
+- Code (2026-12-21): modular and flexible. Rules of the simulation, numbers and drawing stay in separate files, so that the game can reuse the rules without the page.
 - First proof: Spacers, Exun and JSN. The other factions follow after the Maintainer approves the realism.
 - Assumption (confidence medium): JSN, metahuman and Xenoform ships show no containers.
 

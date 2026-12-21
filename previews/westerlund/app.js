@@ -2,6 +2,7 @@
 import { THREE, hullMaterial, makeSky, addLights, fitSun, plumes } from './stage.js';
 import { Kit } from './kit.js';
 import { Yard, assemble } from './yard.js';
+import { WEAPONS, STATES } from './sim.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -64,7 +65,7 @@ if (!store.get('wl-state', {}).kind) Object.assign(S, { f: 'f2-spc', view: 'nine
 if (![...FACTIONS, ...FLEETS].some((x) => x[0] === S.f)) S.f = 'f2-spc'; if (!KINDS.some((k) => k[0] === S.kind)) S.kind = 'ship'; if (!'AB'.includes(S.lang)) S.lang = 'A'; if (!'123'.includes(S.n)) S.n = '3';
 if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page decides from the frame rate and the reduced-motion setting
 const fleet = () => FLEETS.find((x) => x[0] === S.f), I = () => (fleet() ? S.lang : S.id), K3 = () => (fleet() ? (S.kind === 'mod' ? 'mod' : S.kind + S.n) : S.c);
-if (S.kind === 'mod') S.view = 'one';
+if (S.kind === 'mod' && fleet()) S.view = 'one'; if (!WEAPONS[S.gun]) S.gun = 'missile';
 const cells = () => (fleet() ? ['A', 'B'].flatMap((id, y) => ['1', '2', '3'].map((n, x) => ({ id, c: S.kind + n, n, x, y }))) : ids.map((id) => ({ id, c: S.c, x: 'cla'.indexOf(id[0]), y: +id[1] - 1 })));
 S.ag = false; if (['ships', 'music', 'sounds', 'take'].includes(location.hash.slice(1))) S.tab = location.hash.slice(1);
 const keep = () => store.set('wl-state', { tab: S.tab, f: S.f, c: S.c, view: S.view, id: S.id, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, motion: S.motion, gun: S.gun });
@@ -87,7 +88,7 @@ const weight = () => [...cache.values()].reduce((n, g) => n + (g.userData.tris |
 function trim() { for (const [k, g] of [...cache].slice(0, -9)) { if (cache.size <= 48 && weight() < 1.6e6) break; if (g.parent) continue; cache.delete(k); g.userData.mend?.(); g.traverse((o) => { o.geometry?.dispose(); o.material?.userData?.u?.uAO?.value.dispose(); o.material?.userData?.first?.dispose(); o.material?.dispose?.(); }); } }
 async function ship(f, id, c) {
   const key = id === 'ag' ? `ag-${f}${c}` : `${f}-${id}${c}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
-  if (f.startsWith('f2-') && id !== 'ag') { const m = await loadMod(f), [name, role, fn] = m.models[id][c], k = new Yard(m.pal, 'AB'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, m.look, 'AB'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1); Object.assign(G.userData, { name, role, about: m.langs[id] }); cache.set(key, G); trim(); return G; }
+  if (f.startsWith('f2-') && id !== 'ag') { const m = await loadMod(f), [name, role, fn] = m.models[id][c], k = new Yard(m.pal, 'AB'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, m.look, 'AB'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), c.startsWith('station')); Object.assign(G.userData, { name, role, about: m.langs[id] }); cache.set(key, G); trim(); return G; }
   let geo, look = {}, info; const G = new THREE.Group();
   if (id === 'ag') { const d = (await agLoad()).find((x) => x.ship === f + c), n = d.glow.length, P = Float32Array.from(d.position), N = Float32Array.from(d.normal, (x) => x / 127), C = Float32Array.from(d.color, (x) => (x / 255) ** 2), M = new Float32Array(n * 4);
     for (let k = 0; k < n; k++) M.set([.5, .5, d.glow[k] / 255, 0], k * 4);
@@ -100,10 +101,10 @@ async function ship(f, id, c) {
 
 // ---------- camera: exact fit of a box from any angle
 const orbit = { yaw: .74, pit: .27, zoom: 1, turn: !calm }; const v3 = () => new THREE.Vector3();
-function place(box, aspect, { yaw = orbit.yaw, pit = orbit.pit, zoom = 1, pad = 1.12, shift = 0, lift = 0 } = {}) {
+function place(box, aspect, { yaw = orbit.yaw, pit = orbit.pit, zoom = 1, pad = 1.12, shift = 0, lift = 0, deep = 1.3 } = {}) {
   const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)), r = v3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), u = v3().crossVectors(d, r), c = box.getCenter(v3()), tv = Math.tan(cam.fov * Math.PI / 360) / pad, th = tv * aspect; let D = 1;
   for (let i = 0; i < 8; i++) { const p = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(c); D = Math.max(D, p.dot(d) + Math.abs(p.dot(r)) / th, p.dot(d) + Math.abs(p.dot(u)) / tv); }
-  D *= zoom; const rad = box.getSize(v3()).length() / 2; cam.aspect = aspect; cam.position.copy(c).addScaledVector(d, D); cam.up.set(0, 1, 0); cam.lookAt(c); cam.near = Math.max(D * .004, D - rad * 1.3); cam.far = 4e5; if (shift || lift) cam.setViewOffset(1000 * aspect, 1000, shift * 1000 * aspect, lift * 1000, 1000 * aspect, 1000); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+  D *= zoom; const rad = box.getSize(v3()).length() / 2; cam.aspect = aspect; cam.position.copy(c).addScaledVector(d, D); cam.up.set(0, 1, 0); cam.lookAt(c); cam.near = Math.max(D * .004, D - rad * deep); cam.far = 4e5; if (shift || lift) cam.setViewOffset(1000 * aspect, 1000, shift * 1000 * aspect, lift * 1000, 1000 * aspect, 1000); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 function light(box) { const c = box.getCenter(v3()), r = box.getSize(v3()).length() / 2 * 1.02; fitSun(lights.sun, r); lights.sun.position.add(c); lights.sun.target.position.copy(c); lights.sun.target.updateMatrixWorld(); R.shadowMap.needsUpdate = true; }
 
 // ---------- scene per view
@@ -114,7 +115,7 @@ async function rebuild() {
   if (dead) return; const me = ++job, L = $('#load'); L.hidden = false; dom(); clear(); dirty = true; settle();
   try {
     if (S.view === 'nine') { const got = [], all = cells(); for (const q of all) { L.textContent = `Building: ${got.length} of ${all.length}`; await breathe(); if (me !== job) return; got.push(await ship(S.f, q.id, q.c)); if (me !== job) return; } clear(); shown = got; for (const g of got) { g.visible = false; scene.add(g); } }
-    else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.ag ? 'ag' : I(), K3()); if (me !== job) return; clear(); shown = [g]; scene.add(g); allBox.copy(g.userData.box); }
+    else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.ag ? 'ag' : I(), K3()); if (me !== job) return; clear(); if (g.userData.fleet && S.kind !== 'mod') { g.userData.arm(); g.userData.fresh = true; } shown = [g]; scene.add(g); allBox.copy(g.userData.box); }
     else { const g = [], fl = fleet(); for (const src of fl ? ['A', 'B'] : [S.id, 'ag']) for (const c of fl ? ['1', '2', '3'].map((n) => S.kind + n) : 'fcb') { L.textContent = `Building the ships: ${g.length} of 6`; await breathe(); if (me !== job) return; g.push(await ship(S.f, src, c)); } if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
       const k = fl ? 1 : g[2].userData.len / g[5].userData.len, W = Math.max(...g.slice(0, 3).map((q) => q.userData.len)), gap = W * .16; [0, 3].forEach((o) => { let y = 0; for (const i of [2, 1, 0]) { const q = g[o + i], s = o ? k : 1, b = q.userData.box; q.scale.setScalar(s); const h = (b.max.y - b.min.y) * s; q.position.set(o ? gap / 2 - b.min.x * s : -gap / 2 - W - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); y += h + W * .055; scene.add(q); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); } }); }
     if (S.view !== 'nine') light(allBox); L.hidden = true; if (fleet() && S.view === 'one') dom(); if (!fleet()) await agShot(me); settle();
@@ -163,7 +164,7 @@ function draw(t, dt) { const T = Q.slow ? 0 : t / 1000, nine = S.view === 'nine'
     const only = dirty || !(hover >= 0) ? null : hover, at = cells(), rows = fleet() ? 2 : 3; if (!dirty && only == null) return; const w = vw / 3, h = vh / rows; R.setScissorTest(true); R.shadowMap.enabled = true;
     shown.forEach((g, i) => { if (only != null && i !== only) return; const { x, y } = at[i]; if (only != null && g.userData.fleet) g.userData.step(Math.min(dt, 100) / 1000, true); g.visible = true; light(g.userData.box); place(g.userData.box, w / h, { pad: 1.2 }); R.setViewport(x * w, vh - (y + 1) * h, w, h); R.setScissor(x * w, vh - (y + 1) * h, w, h); R.render(scene, cam); g.visible = false; }); R.setScissorTest(false); R.setViewport(0, 0, vw, vh); if (moving && drawnLast && only == null) pace(dt); drawnLast = moving && only == null; dirty = false; return; }
   if (turning) orbit.yaw += dt * .00006; if (shown.some((g) => g.userData.mesh?.material.userData.u.uDrift.value) && !calm && !Q.slow && (t % 200 < dt)) R.shadowMap.needsUpdate = true;
-  place(allBox, vw / vh, { zoom: orbit.zoom, pad: S.view === 'one' ? 1.14 : 1.3, ...(S.view === 'size' ? { yaw: orbit.yaw - .6, pit: orbit.pit - .12 } : {}), shift: S.view === 'one' && vw > 900 ? -.13 : 0, lift: S.view === 'size' ? .07 : S.view === 'one' && fleet() ? -.04 : 0 }); composer.render(dt / 1000); tags(); dirty = false; if (live && drawnLast) pace(dt); drawnLast = live;
+  place(allBox, vw / vh, { zoom: orbit.zoom, deep: shown[0].userData.fight ? 3.2 : 1.3, pad: S.view === 'one' ? (fleet() && S.kind === 'mod' ? 1.5 : 1.14) : 1.3, ...(S.view === 'size' ? { yaw: orbit.yaw - .6, pit: orbit.pit - .12 } : {}), shift: S.view === 'one' && vw > 900 ? (fleet() && S.kind === 'mod' ? -.1 : -.13) : 0, lift: S.view === 'size' ? .07 : S.view === 'one' && fleet() ? -.04 : 0 }); composer.render(dt / 1000); tags(); dirty = false; if (live && drawnLast) pace(dt); drawnLast = live;
 }
 
 // ---------- thin tactical lines
@@ -180,7 +181,7 @@ function fleetTags(u, box, svg) {
   const list = u.labels(S.lines, S.kind === 'mod'), key = list.map((q) => `${q.id}${q.text}${q.sub}`).join('|');
   if (box.dataset.k !== key) { box.dataset.k = key; const had = document.activeElement?.dataset?.aim; box.replaceChildren(...list.map((q) => el('div', { className: `tag${q.aim ? ' act' : ''}` }, q.aim ? el('button', { textContent: q.text, onclick: () => fire(q.aim), attr: { 'data-aim': q.id } }) : q.text, q.sub ? el('span', { textContent: q.sub }) : null))); if (had) $(`[data-aim="${had}"]`, box)?.focus(); svg.replaceChildren(...list.map(() => document.createElementNS('http://www.w3.org/2000/svg', 'path'))); }
   const v = v3(), at = list.map((q) => { v.copy(q.at).project(cam); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh]; }), top = list.map((_, i) => i).filter((i) => !list[i].aim && !list[i].near).sort((a, b) => at[a][0] - at[b][0]), low = list.map((_, i) => i).filter((i) => list[i].aim).sort((a, b) => at[a][0] - at[b][0]);
-  top.forEach((i, n) => { const [x, y] = at[i]; place2(svg, box, i, x, y, Math.min(vw - 250, Math.max(20, x + (n - (top.length - 1) / 2) * 190)), Math.max(48, vh * .1 + (n % 2) * 52), 36); });
+  const bench = S.kind === 'mod', rows = vw < 700 ? 4 : 2; top.forEach((i, n) => { const [x, y] = at[i]; if (bench) return place2(svg, box, i, x, y, 20 + n * (vw - 150) / Math.max(1, top.length - 1), 40 + (n % rows) * 40, 26); place2(svg, box, i, x, y, Math.min(vw - 250, Math.max(20, x + (n - (top.length - 1) / 2) * 190)), Math.max(48, vh * .1 + (n % 2) * 52), 36); });
   const floor = vh - 64; low.forEach((i, n) => { const [x, y] = at[i], X = Math.min(vw - 210, Math.max(430, x + (n - (low.length - 1) / 2) * 60)), Y = Math.min(floor, Math.max(y + 60, vh * .66) + (n % 3) * 38); box.children[i].style.transform = `translate(${X}px,${Y}px)`; svg.children[i].setAttribute('d', `M${X + 12} ${Y}L${x} ${y}`); });
   list.forEach((q, i) => { if (q.near) place2(svg, box, i, 0, 0, at[i][0] + 10, at[i][1] - 34); });
 }
@@ -209,6 +210,27 @@ function fleetDom(m, grid, card) {
     el('div', {}, el('p', { className: 'facts', textContent: `Language ${S.lang}: ${m.langs[S.lang][0]}` }), el('h3', { textContent: name }), el('p', { className: 'meta', textContent: `${role}. ${u?.fleet ? `${Math.round(u.len).toLocaleString()} m.` : ''}` })),
     el('div', { className: 'row' }, el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), tog('Lines', S.lines, () => { S.lines = !S.lines; keep(); dom(); }), tog('Motion', run(), () => { S.motion = !run(); keep(); dom(); })),
     ...(S.kind === 'mod' ? [] : [battle(u, tog)]), el('div', { className: 'row' }, rate(key, name)), noteBox(key, `Note on ${name}`), vote(S.lang)])); if (at) $$('button', card).find((b) => b.textContent === at)?.focus(); paint(); if (u?.fleet) logs(u); }
+// The battle panel: weapon, target, orders, what happened and what is left
+const fightNow = () => (S.view === 'one' && shown[0]?.userData.sim ? shown[0].userData : null), ray = new THREE.Raycaster();
+function fire(j) { const u = fightNow(); if (!u) return; u.shoot(S.gun, j.j, new THREE.Vector3(...j.at).sub(cam.position).normalize().toArray()); after(u); }
+function aimAt(e) { const u = fightNow(); if (!u) return; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); shown[0].updateMatrixWorld(true); const h = ray.intersectObject(shown[0], true).find((x) => x.object.material.userData?.u?.uLive && seen(x.object)); if (!h) return status('No hit: click on the hull.'); u.shoot(S.gun, h.point.toArray(), ray.ray.direction.toArray()); after(u); }
+const seen = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function after(u) { dirty = true; logs(u); }
+// a shot without a mouse: a random place on the side that faces the camera
+function salvo(u) { const l = u.sim.chunks.filter((c) => !c.bit && c.cells.length), c = l[Math.floor(Math.random() * l.length)]; if (!c) return; let p = null, b = Infinity; for (let i = 0; i < 6; i++) { const q = u.sim.place(c, c.u.cells[c.cells[Math.floor(Math.random() * c.cells.length)]]), d = cam.position.distanceTo(new THREE.Vector3(...q)); if (d < b) { b = d; p = q; } } u.shoot(S.gun, p, new THREE.Vector3(...p).sub(cam.position).normalize().toArray()); after(u); }
+function battle(u, tog) {
+  const u2 = () => fightNow(), act = (id, text, fn) => el('button', { textContent: text, id, onclick: () => { const q = u2(); if (q) { fn(q); after(q); } } });
+  return el('div', { id: 'battle' }, el('p', { className: 'facts', textContent: u?.kit ? (u.hides ? `Hidden inside: ${u.kit.join(', ')}.` : `${u.kit.join(', ')}.`) : '' }),
+    el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Weapon' } }, ...Object.entries(WEAPONS).map(([k, w]) => tog(w.name, S.gun === k, () => { S.gun = k; keep(); dom(); }))),
+    el('p', { className: 'facts', textContent: 'Click the hull to shoot there. The result is simulated, so the same shot can end in a different way.' }),
+    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), u?.hides ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
+    el('ol', { id: 'log', attr: { 'aria-label': 'What happened', 'aria-live': 'polite' } }), el('div', { id: 'left' }));
+}
+function logs(u) {
+  const L = $('#log'), D = $('#left'); if (!L || !u.fleet) return; const l = u.log || [], key = `${u.name}${l.length}${l.at(-1)?.t}`; const g = $('#b-guns'); if (g) g.setAttribute('aria-pressed', !!u.st.want); $('#b-new').disabled = !u.fight;
+  if (L.dataset.k !== key) { L.dataset.k = key; L.hidden = !l.length; L.replaceChildren(...l.slice(-7).map((x) => el('li', { className: `k-${x.kind}`, textContent: `${x.t.toFixed(0)} s  ${x.text}` }))); }
+  const r = u.fight && u.report, text = r ? [...r.list.slice(0, 6).map((x) => `${x.name}|${STATES[x.state]}`), ...(r.cans.all ? [`Containers|${r.cans.good} of ${r.cans.all} intact, ${r.cans.adrift} adrift`] : []), ...(r.pods ? [`Escape pods|${r.pods} away`] : [])] : []; const t = text.join('/'); if (D.dataset.k === t) return; D.dataset.k = t; D.replaceChildren(...(r ? [el('h3', { textContent: 'Salvage' }), ...(text.length ? text.map((x) => { const [a, b] = x.split('|'); return el('p', {}, a, el('span', { textContent: b })); }) : [el('p', { textContent: 'Nothing large enough to tow.' })])] : []));
+}
 function go(ch) { const nine = S.view; Object.assign(S, ch); if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
 function tab(t) { S.tab = t; keep(); for (const id of ['ships', 'music', 'sounds', 'take']) $(`#${id}`).hidden = id !== t; for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (t === 'ships') { size(); if (!shown.length) rebuild(); } }
 $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f, ag: false }) }, n, el('small')); b.dataset.f = f; return b; }));
