@@ -6,6 +6,14 @@ export const FACTIONS = [
   ['spc', 'Spacers', 'Families who built their own fleet: faded containers, gold foil, patched cloth, ice.'],
   ['xft', 'Xenoforms', 'Grown machines. No windows, no engines, no guns, no front. Their parts drift.'],
 ];
+// Second round: one language per faction, two to choose from. The models live in fleet-*.js.
+export const FLEETS = [
+  ['f2-spc', 'Spacers', 'Working haulers owned by families. Standard parts, clamped on where they are needed.', 'spc'],
+  ['f2-exu', 'Exun', 'The navy of the inner planets: Earth, Mars, Luna and Mercury.', 'exu'],
+  ['f2-jsn', 'Jovian Systems Navy', 'Black and silent. The weapons stay behind doors until the fight starts.', 'jsn'],
+];
+export const KINDS = [['ship', 'Ships'], ['station', 'Stations'], ['mod', 'Modules']];
+export const SIZES = { ship: ['Small', 'Large', 'Very large'], station: ['Outpost', 'Base', 'City'] };
 export const CLASSES = [['f', 'Frigate'], ['c', 'Cruiser'], ['b', 'Capital ship']];
 export const DIRECTIONS = [
   ['c', 'Cold Frontier', 'Lonely, quiet, real'],

@@ -47,6 +47,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - The factions (7): NMB Corp, Golden Federation, Exun, Spacers, Xenoforms, Jovian Systems Navy (the black ships of the first round), metahuman accelerationists (the ribbed NMB designs Quiet Clause and Fiduciary). There is no Martian Combine; a pick note that names it is out of date.
 - Every faction also needs stations in 3 sizes.
 - Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. Only haulers and smaller ships have weak, visible junctions. Assumption (confidence medium): large warships have a continuous armored hull; explosions tear outer parts off them, but there is no weak junction to target.
+- Simulation is the key goal. Damage is organic: a junction is not guaranteed to break, and a piece is not always salvageable. Explosions rupture ships apart. Enemies can jettison cargo or parts, abandon ship and launch escape pods. The damage model is granular (per section, joint and container).
 - First proof: Spacers, Exun and JSN. The other factions follow after the Maintainer approves the realism.
 - Assumption (confidence medium): JSN, metahuman and Xenoform ships show no containers.
 
