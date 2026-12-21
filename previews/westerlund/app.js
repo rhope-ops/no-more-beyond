@@ -109,6 +109,7 @@ async function agShot(me) { const g = await ship(S.f, 'ag', S.c); if (me !== job
 // ---------- resolution follows the frame rate, up to 4K. A slow machine draws only on a change: light while the ship turns, sharp when it stops.
 const LOW = .3, Q = { s: 1, cap: 1, budget: 18.5, t: [], calm: 0, probe: null, up: 0, fps: 0, slow: false, cost: 0, now: 1 }, settle = () => { Q.t = []; Q.cap = 1; Q.calm = 0; Q.up = 0; };
 const card3d = (() => { if (dead) return ''; const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''); })(), noCard = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(card3d);
+const cardName = (/^ANGLE \([^,]*, (?:ANGLE Metal Renderer: )?(.*?)(?: \(0x| Direct3D|, |\)$)/.exec(card3d)?.[1] || card3d || 'card name hidden').slice(0, 60);
 if (noCard) { Q.slow = true; Q.s = .5; $('#nocard').hidden = false; }
 let vw = 1, vh = 1, dpr = 1, movedAt = 0, drawnLast = false; const touch = () => { movedAt = performance.now(); dirty = true; };
 function size() { if (dead) return; vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (vw * vh))); const r = dpr * Q.now; R.setPixelRatio(r); R.setSize(vw, vh, false); composer.setPixelRatio(r); composer.setSize(vw, vh); sky.stars.material.uniforms.uS.value = Math.max(1, r * vh / 1000); bloom.enabled = Q.now >= .5; for (const x of [composer.renderTarget1, composer.renderTarget2]) x.samples = Q.now >= .75 ? 4 : Q.now >= .5 ? 2 : 0; dirty = true; }
@@ -120,7 +121,7 @@ function pace(ms) { if (ms > 4000) return; Q.t.push(ms); if (Q.t.length < 40 && 
     else if (a > 45) Q.slow = true;
     else if (Q.probe && a > Q.probe.a * .93) { Q.s = Q.probe.s; Q.budget = a * 1.12; Q.probe = null; } // fewer pixels did not help: the screen sets this rate, so keep the sharp picture
   } else { if (Q.s >= .5 && !noCard) Q.slow = false; Q.probe = null; Q.up = 0; if (Q.s < Q.cap && ++Q.calm > 1) { Q.up = Q.s; Q.s = Math.min(Q.cap, Q.s * 1.15); Q.calm = 0; } }
-  $('#perf').textContent = `${Q.fps} FPS · ${Math.round(vw * dpr * Q.now)} × ${Math.round(vh * dpr * Q.now)}`; $('#perf').title = card3d; }
+  $('#perf').textContent = `${Q.fps} FPS · ${Math.round(vw * dpr * Q.now)} × ${Math.round(vh * dpr * Q.now)} · ${cardName}`; }
 let last = 0;
 function frame(t) {
   requestAnimationFrame(frame); if (S.tab !== 'ships' || !shown.length || document.hidden) { last = t; return; } const dt = t - last; last = t; draw(t, dt);
