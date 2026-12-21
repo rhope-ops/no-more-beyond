@@ -1,0 +1,54 @@
+// The living port: every number and every word, no rules. All values are placeholders for the game (metres, seconds, credits).
+
+// Goods. way: how it moves. A "load" is one container frame of the station size (see SIZES.box)
+export const GOODS = {
+  food: { name: 'Food', way: 'box', base: 60, col: '#6f8f5a' },
+  ore: { name: 'Ore', way: 'box', base: 35, col: '#8a5a3c' },
+  parts: { name: 'Machine parts', way: 'box', base: 110, col: '#56708a' },
+  supplies: { name: 'Crew supplies', way: 'crate', base: 20, col: '#b8b0a0' },
+  water: { name: 'Water', way: 'line', base: 12, col: '#5f8fae' },
+  fuel: { name: 'Fuel', way: 'line', base: 24, col: '#b08a3a' },
+};
+
+// Station sizes. crew works by hand; cranes and drones work alone. gap: free width that a berth needs
+export const SIZES = {
+  1: { berths: 2, gap: 90, classes: [6, 0, 0], ships: 7, hold: 2, next: [35, 110], pace: .45,
+    box: { l: 12, s: 3, cans: 1 }, deck: { rows: 3, cols: 3 }, lines: 1, flow: .25, lift: 7,
+    workers: [['pair', 2], ['hand', 2]], cap: 30 },
+  2: { berths: 4, gap: 170, classes: [4, 5, 0], ships: 12, hold: 3, next: [14, 45], pace: 1.6,
+    box: { l: 24, s: 6, cans: 8 }, deck: { rows: 3, cols: 4 }, lines: 2, flow: .8, lift: 5,
+    workers: [['crane', 1], ['pair', 1], ['hand', 2]], cap: 60 },
+  3: { berths: 6, gap: 340, classes: [2, 6, 2], ships: 18, hold: 4, next: [8, 30], pace: 5,
+    box: { l: 48, s: 12, cans: 64 }, deck: { rows: 4, cols: 5 }, lines: 3, flow: 2.2, lift: 3,
+    workers: [['crane', 2], ['drone', 3]], cap: 140 },
+};
+
+// Who moves cargo. speed in m/s, grab: seconds to take or set down, does: the kinds of goods, stuck: chance that a clamp sticks
+export const WORKERS = {
+  pair: { name: 'Two crew', speed: 2.6, push: 1.2, grab: 3, does: ['box'], stuck: .05 },
+  hand: { name: 'One crew', speed: 3, push: 1.6, grab: 1.5, does: ['crate'], stuck: 0 },
+  crane: { name: 'Crane', speed: 16, push: 7, grab: 2.5, does: ['box', 'crate'], stuck: .03 },
+  drone: { name: 'Drone', speed: 22, push: 9, grab: 2, does: ['crate', 'box'], stuck: .02 },
+};
+
+// Ship classes: hold in loads, tank, top speed and thrust, seconds before the captain has had enough
+export const CLASSES = [
+  { hold: 6, tank: 3, top: 26, push: 2.2, turn: 9, wait: [150, 320] },
+  { hold: 14, tank: 7, top: 60, push: 3, turn: 16, wait: [200, 420] },
+  { hold: 30, tank: 16, top: 120, push: 3.6, turn: 30, wait: [260, 520] },
+];
+
+// What a station makes and uses, in loads per minute, times pace of the size
+export const WORK = {
+  spc: { makes: { ore: .9, water: .6 }, uses: { food: .5, parts: .4, supplies: .3, fuel: .3 } },
+  exu: { makes: { parts: .8, food: .5 }, uses: { ore: .8, water: .5, supplies: .4, fuel: .6 } },
+  jsn: { makes: { fuel: 1.2 }, uses: { food: .4, parts: .5, supplies: .4, water: .3 } },
+};
+// What ships of a fleet like to bring
+export const HABIT = { spc: ['ore', 'water', 'supplies'], exu: ['parts', 'food', 'supplies'], jsn: ['fuel', 'parts'] };
+
+export const NAMES = {
+  spc: ['Second Mortgage', 'Plenty Left', 'Aunt Sela', 'Good Neighbour', 'Late Again', 'Six Cousins', 'Cash Only', 'Warm Kettle', 'Long Way Round', 'No Refunds', 'Patchwork', 'Half Share'],
+  exu: ['Valles', 'Tranquility', 'Caloris', 'Hellas', 'Meridiani', 'Procellarum', 'Atacama', 'Baikal', 'Rembrandt Basin', 'Elysium', 'Serenity', 'Ganges'],
+  jsn: ['Thebe', 'Leda', 'Elara', 'Carme', 'Ananke', 'Sinope', 'Lysithea', 'Pasiphae', 'Themisto', 'Iocaste', 'Kalyke', 'Megaclite'],
+};

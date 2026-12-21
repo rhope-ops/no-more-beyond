@@ -4,10 +4,11 @@ AWAITING MERGE OK: claude/loving-turing-ahimfn — pick the ships, music and sou
 
 - Goal: a new look and sound for the 2499 direction, as an experiment. The current game does not change. Decisions: `docs/specs/westerlund-decisions.md`.
 - Slice 1 (built): `previews/westerlund/`, one page with 135 ships (5 factions × 9 designs × 3 classes), 24 music pieces and 84 combat sounds, next to AG's versions.
-- Picks: the page saves them in its own database, collection `picks`; keys `ship-<faction>-<design>-<class>`, `music-<cue>-<direction>`, `sfx-<sound>-<world><version>`.
+- Picks: the page saves them in its own database, collection `picks`; keys `ship-<faction>-<design>-<class>`, `music-<cue>-<direction>`, `sfx-<sound>-<world><version>`; round 2: `fleet2-<faction>-<language>-<ship1..3, station1..3, mod or all>`.
 - Page: https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo (private). It holds AG's ship meshes (`ag-ships.json`, not in git).
 - Audio: on the page, not in git. `tools/music/westerlund_music.py` (needs numba) and `tools/music/westerlund_sfx.py` make it again in `previews/westerlund/audio/`; AG's 12 sounds are only on the page. The Maintainer approved the `.check` skip line for that folder on 2026-12-21.
 - Upload: at most about 2.6 MB per publish call, because the hook counts each file three times.
 - Two new factions (the Maintainer, 2026-12-21): the Jovian Systems Navy (JSN) and the metahuman accelerationists. Round 2 rules, roster and first proof: `docs/specs/westerlund-decisions.md`, "Round 2".
 - Known limits of the page: a note typed while the database does not answer replaces a stored note; no frame rate is measured at 4K on a graphics card; the in-app view is slower than a browser.
-- Next: the round 2 proof (Spacers, Exun, JSN), then the other factions, then slice 2 (combat elements), slice 3 (world), slice 4 (interface). Manual combat rules and the economy each need their own interview.
+- Round 2 (on the page): Spacers, Exun and JSN, 36 models and a module guide for each; damage rules in `sim.js`, tests `sim.test.mjs`. The living port (`port-data.js`, `port.js`, `port.test.mjs`): rules only, not on the page yet.
+- Next: the living port drawing; then the other factions after the Maintainer's yes, then slice 2 (combat elements), slice 3 (world), slice 4 (interface). Manual combat rules and the economy each need their own interview.
