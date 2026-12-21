@@ -222,7 +222,7 @@ def case_hook_named_files(check):
         d, away = os.path.join(top, "repo"), os.path.join(top, "away")
         for folder in ("page/audio", "data", "../away"):
             os.makedirs(os.path.join(d, folder))
-        pathlib.Path(d, ".check").write_text("skip: page/audio/**\nblock: data/\n")
+        pathlib.Path(d, ".check").write_text("skip: page/audio/**\nblock: data/\nblock: *.csv\n")
         for name in ("page/audio/in.mp3", "page/out.mp3", "../away/far.mp3"):
             pathlib.Path(d, name).write_bytes(b"ID3\0\0")
         for name in ("data/x.txt", "../away/plain.txt", "ok.txt"):
@@ -231,6 +231,7 @@ def case_hook_named_files(check):
         os.symlink("data/x.txt", os.path.join(d, "alias.txt"))
         os.symlink(os.path.join(away, "plain.txt"), os.path.join(d, "data", "to-away.txt"))
         os.symlink(os.path.join(d, "page", "out.mp3"), os.path.join(d, "page", "audio", "to-out.mp3"))
+        os.symlink(os.path.join(away, "plain.txt"), os.path.join(away, "list.csv"))
         for name, cwd, path, want in (
             ("a relative skip line covers a relative path", d, "page/audio/in.mp3", 0),
             ("a relative skip line covers a full path", d, os.path.join(d, "page/audio/in.mp3"), 0),
@@ -238,6 +239,7 @@ def case_hook_named_files(check):
             ("an MP3 outside the skipped folder blocks", d, "page/out.mp3", 1),
             ("a link in the skipped folder to a file outside it blocks", d, "page/audio/to-out.mp3", 1),
             ("an MP3 outside the repo blocks", d, os.path.join(away, "far.mp3"), 1),
+            ("a link outside the repo with a blocked file name blocks", d, os.path.join(away, "list.csv"), 1),
             ("a clean text outside the repo passes", d, os.path.join(away, "plain.txt"), 0),
             ("a relative block line covers a relative path", d, "data/x.txt", 1),
             ("a relative block line covers a full path", d, os.path.join(d, "data/x.txt"), 1),

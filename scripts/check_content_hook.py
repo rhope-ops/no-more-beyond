@@ -214,14 +214,16 @@ def named_files(paths, top):
 
     Returns:
         {real path relative to top: the names relative to top that a `block:` line can match}. The names are the real
-        path and the path as the call gives it below the repo root, so a link hides a file on neither side. A `skip:`
+        path and the path as the call gives it, also through a symlink to the repo; a link between the two (a link to
+        a link) is not a name. A `skip:`
         line sees only the real path (scan_files): a link in a skipped folder must not hide a file outside it.
     """
     out = {}
     for path in filter(os.path.isfile, paths):
         real = os.path.relpath(os.path.realpath(path), top).replace(os.sep, "/")
-        names = out.setdefault(real, {real})
         given = head = os.path.abspath(path)
+        names = out.setdefault(real, {real})
+        names.add(os.path.relpath(given, top).replace(os.sep, "/"))
         while head != os.path.dirname(head):
             head = os.path.dirname(head)
             if os.path.realpath(head) == top:  # also a repo folder that the call reaches through a symlink
