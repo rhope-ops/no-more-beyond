@@ -11,19 +11,25 @@ come in from the lowest to the highest. No sound here has a voice, a breath or a
   python3 tools/music/westerlund_congress.py --score                                checks the notes of the theme only (seconds, no sound)
 
 The sounds add rows to sfx-new.json and the theme writes music-new.json, never sfx.json or music.json. Measure the sounds with
-westerlund_sfx_world.py --measure. What the numbers of the theme mean: westerlund_themes.py. No number says that a piece sounds good.
-The sounds need numpy, scipy and ffmpeg; the theme also needs numba and pyloudnorm. Native tools only.
+westerlund_sfx_world.py --measure. Numbers of the theme: rub = two parts a semitone apart on a beat, drums included; line_over_rest = the
+sung and bowed line over all the rest between 180 and 2500 Hz, dB, in 12 parts of the piece; biggest_step = the largest step from one
+sample to the next (a click is near 1); octaves = level in each octave, dB. No number says that a piece sounds good.
+Needs numpy, scipy and ffmpeg. Voices, drum, room and mixer are made here and in westerlund_sfx.py; nothing comes from the first game.
 """
 import argparse
 import json
+import subprocess
 import sys
+import zlib
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from scipy.signal import butter, sosfiltfilt
 
-from westerlund_sfx import SR, G_bp, N, T, blast, crack, curve, db, lo, shaped, st, sub, wide
+from westerlund_sfx import SR, G_bp, N, T, blast, crack, curve, db, kweight, limit, space, st, sub, tone
 from westerlund_sfx_arms import air, blow, env, fall, tones
-from westerlund_sfx_world import bend, bump, chord, far, glow, hull, run, wash
+from westerlund_sfx_world import bend, bump, buzz, chord, decode, far, glow, run, wash
 
 SOUNDS = {}
 SPIRE = (73.4, 146.8, 220, 293.7, 440, 587.3, 880)  # D and A only: one voice in many heights
@@ -279,57 +285,180 @@ def dock_leave(m, r):
     n = N(2.8); u = np.clip((T(n) - .4) / 1.8, 0, 1); m.add(tones(r, n, [(293.7 * 2 ** (-u * 7 / 12), 1)], .0003, 1, .1).mean(axis=0) * env(n, .15, 1.4, 1.2), (0, 0), 0, -.5); m.add(tones(r, n, [(293.7 * 2 ** (u * 7 / 12), .7)], .0003, 1, .1).mean(axis=0) * env(n, .15, 1.4, 1.2), (0, 0), 0, .5); m.add(bump(r, 52, .25, 1), (3, 2), .3); return m.out((2.6, 4600, -6), (6, 1400), 3.2, fade=.8)
 
 
-# ================================================================ the theme
-def congress():
-    """One line, and never a second one: each time it returns, it stands one octave taller. Each sentence ends on the major third, like a smile."""
-    import westerlund_themes as X
-    from westerlund_themes import S, bow, cello, choir, ice, near, organ, seq, sub as low, tune, voicing
-    p = X.Piece(66, 192, 'C minor; each sentence ends in C major', 'Many minds speak as one, very politely: the same calm line stands one octave taller each time, until the only human voice in the room sings it too.',
-                scales=[(0, 192, 'C harmonic', ('E',))], carries='Motif: C G, D C B-flat: two fifths that stand on each other.')
-    p.stem('one', -17, 'nave', .5, lead=True); p.stem('tower', -19, 'nave', .5, lead=True); p.stem('person', -18, 'hall', .4, lead=True)
-    p.stem('organ', -23, 'nave', .45, auto=[(0, -4), (16, -2), (48, 0), (80, -5), (108, -3), (112, 0), (144, 2), (174, 1), (180, -6), (192, -6)]); p.stem('sub', -21); p.stem('pulse', -29, 'hall', .35, auto=[(0, -8), (48, -2), (80, -6), (112, 0), (192, -5)])
-    p.stem('glass', -27, 'void', .6); p.stem('drum', -20, 'nave', .35)
+# ================================================================ the theme: notes
+# Everything below is made here: no voice, drum, mixer or tune of the first game (the owner, 2026-12-22).
+BPM, BEATS = 66, 192
+STEPS = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
+SCALE = {0, 2, 3, 4, 5, 7, 8, 10, 11}  # C minor with both sevenths, and the E of the last chord of each sentence
+hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+at_least = lambda pc, low: low + (pc - low) % 12
+
+
+def pitch(s):
+    """'Eb4' -> 63"""
+    return STEPS[s[0]] + s.count('#') - s.count('b') + 12 * (int(s[-1]) + 1)
+
+
+def line(text, at, v=1.0, shift=0):
+    """'C4:2 .:1' -> [(beat, midi, beats, level)]. '.' is a rest, '|' only helps the eye."""
+    out = []
+    for w in text.replace('|', ' ').split():
+        n, d = w.split(':'); d = float(d)
+        if n != '.':
+            out.append((at, pitch(n) + shift, d, v))
+        at += d
+    return out
+
+
+def harmony(text, at):
+    """'Cm/G:4' -> [(beat, beats, bass, (root, third, fifth))]"""
+    out = []
+    for w in text.replace('|', ' ').split():
+        n, d = w.split(':'); head, _, bass = n.partition('/'); minor = head.endswith('m'); root = pitch(head.rstrip('m') + '4') % 12
+        out.append((at, float(d), pitch(bass + '4') % 12 if bass else root, (root, (root + (3 if minor else 4)) % 12, (root + 7) % 12))); at += float(d)
+    return out
+
+
+def score():
+    """{part: [(beat, midi, beats, level, how)]} and the chords."""
+    P = {k: [] for k in ('one', 'tower', 'person', 'pipes', 'floor', 'pulse', 'glass', 'gate')}
+    add = lambda part, notes, how='': P[part].extend((*n, how) for n in notes)
     H = 'Cm:4 | Gm:4 | Ab:4 | Eb:4 | Fm:4 | Cm/G:4 | G:4 | C:4'
     TT = 'C4:2 G4:2 | D5:2 C5:1 Bb4:1 | C5:3 Eb5:1 | Bb4:3 G4:1 | Ab4:2 Bb4:1 C5:1 | G5:2 F5:1 Eb5:1 | D5:3 B4:1 | C5:1 D5:1 E5:2'
-    ch = {b: p.chords(t, b) for b, t in ((0, 'Cm:16'), (16, H), (48, H), (80, 'Ab:4 | Eb/G:4 | Fm:4 | C/E:4 | Ab:4 | Eb/G:4 | G:4 | C:4'), (112, H), (144, H), (176, 'C:16'))}
-    flat = lambda vow, k: choir(vow, k, .12, .9, .25)  # hardly any vibrato: many throats, one will
-    for b, m, v in ((0, 36, .7), (3, 43, .6), (6, 48, .6), (9, 55, .5), (12, 60, .5)):  # the spire stands up
-        p.n('one', [(b, m, 15.5 - b, v)], flat('oo', 5))
-    p.n('one', tune(TT, 16, .8, -12), flat('oo', 7))
-    p.n('one', tune(TT, 48, .9, -12), flat('oh', 7)); p.n('tower', tune(TT, 48, .6), flat('oo', 6))
+    ch = {b: harmony(t, b) for b, t in ((0, 'Cm:16'), (16, H), (48, H), (80, 'Ab:4 | Eb/G:4 | Fm:4 | C/E:4 | Ab:4 | Eb/G:4 | G:4 | C:4'), (112, H), (144, H), (176, 'C:16'))}
+    add('one', [(b, m, 15.5 - b, v) for b, m, v in ((0, 48, .8), (3, 60, .7), (6, 67, .6), (9, 72, .6), (12, 79, .5))], 'oo')  # the spire stands up. No sung fifth below middle C: it would buzz
+    for at, parts in ((16, (('one', -12, .8, 'oo'),)), (48, (('one', -12, .9, 'oh'), ('tower', 0, .6, 'oo'))), (112, (('one', -24, .7, 'oh'), ('one', -12, 1, 'ah'), ('tower', 0, .8, 'ah'))),
+                      (144, (('one', -24, .8, 'oh'), ('one', -12, 1, 'ah'), ('tower', 0, 1, 'ah'), ('tower', 12, .4, 'oo'), ('person', -12, .8, '')))):  # one octave taller each time
+        for part, shift, v, how in parts:
+            add(part, line(TT, at, v, shift), how)
     # the talk: a person asks in broken phrases, and the answer comes at once, complete and kind
-    p.n('person', tune('.:1 Eb4:1.5 D4:.5 C4:1 | .:4 | .:1 Ab4:1.5 G4:.5 F4:1 | .:4 | .:1 C5:1.5 Bb4:.5 Ab4:1 | .:4 | .:1 G4:1 F4:1 D4:1 | .:4', 80, .8), cello(.9, .15), -.2)
-    p.n('one', tune('.:4 | Bb3:2 Eb4:2 | .:4 | C4:2 E4:2 | .:4 | Bb3:2 Eb4:2 | .:4 | C4:2 E4:2', 80, .7), flat('oo', 7)); p.n('tower', tune('.:4 | .:4 | .:4 | C5:2 E5:2 | .:4 | Bb4:2 Eb5:2 | .:4 | C5:2 E5:2', 80, .5), flat('oo', 6))
-    p.n('one', tune(TT, 112, 1, -12), flat('ah', 7)); p.n('one', tune(TT, 112, .7, -24), flat('oh', 6)); p.n('tower', tune(TT, 112, .8), flat('ah', 7))
-    p.n('one', tune(TT, 144, 1, -12), flat('ah', 8)); p.n('one', tune(TT, 144, .8, -24), flat('oh', 6)); p.n('tower', tune(TT, 144, 1), flat('ah', 8)); p.n('tower', tune(TT, 144, .45, 12), bow(.12, .8)); p.n('person', tune(TT, 144, .8, -12), cello(1.0, .12), -.2)
-    for m, d in ((36, 6), (48, 8), (60, 10), (67, 12), (76, 14)):  # it goes from the bottom to the top. The smile is last
-        p.n('one' if m < 60 else 'tower', [(176, m, d, .6)], flat('oo', 6))
-    drum, skin = S.taiko(1.6, 65.4, 8), S.taiko(1.1, 98.0, 5)
+    add('person', line('.:1 Eb4:1.5 D4:.5 C4:1 | .:4 | .:1 Ab4:1.5 G4:.5 F4:1 | .:4 | .:1 C5:1.5 Bb4:.5 Ab4:1 | .:4 | .:1 G4:1 F4:1 D4:1 | .:4', 80, .9))
+    add('one', line('.:4 | Bb3:2 Eb4:2 | .:4 | C4:2 E4:2 | .:4 | Bb3:2 Eb4:2 | .:4 | C4:2 E4:2', 80, .8), 'oo'); add('tower', line('.:4 | .:4 | .:4 | C5:2 E5:2 | .:4 | Bb4:2 Eb5:2 | .:4 | C5:2 E5:2', 80, .5), 'oo')
+    for m, d in ((48, 6), (60, 8), (67, 10), (72, 12), (76, 14)):  # it goes from the bottom to the top. The smile is last
+        add('one' if m < 60 else 'tower', [(176, m, d, .7)], 'oo')
     for b0, c in ch.items():
-        for (b, d, name, root, bass, pcs), notes in zip(c, voicing(c, 50, 67)):
-            p.n('sub', [(b, near(bass, 28), d - .1, 1)], low); p.n('organ', [(b, near(bass, 40), d, .8)] + [(b, m, d, .7) for m in notes if b0], organ('principal' if b0 in (112, 144) else 'flute', .2, 1.3))
-            if b0 in (48, 112, 144):  # exact, quiet, always the same: the notes of the chord from the lowest to the highest
-                order = [near(pcs[0], 48), near(pcs[2], 55), near(pcs[0], 60), near(pcs[1], 63)]
-                p.n('pulse', [(b + s * .5, order[s % 4], .3, 1 if s % 4 == 0 else .6) for s in range(int(d * 2))], seq, .25)
+        for b, d, bass, pcs in c:
+            add('floor', [(b, at_least(bass, 28), d - .1, 1)]); add('pipes', [(b, at_least(bass, 40), d, .9)], 'low')
+            if b0:
+                add('pipes', [(b, at_least(q, 58), d, .7) for q in pcs], 'full' if b0 in (112, 144) else '')
+            if b0 in (48, 112, 144):  # exact, quiet, always the same: up the chord
+                up = [at_least(pcs[0], 48), at_least(pcs[2], 55), at_least(pcs[0], 60), at_least(pcs[1], 63)]
+                add('pulse', [(b + i / 2, up[i % 4], .4, .6 if i % 4 else 1) for i in range(int(d * 2))])
             if b0 in (80, 112, 144) and int(b) % 8 == 4:
-                p.n('glass', [(b + 2, near(pcs[2], 79), 2, .7)], ice(.05, 2), .3)
-    # the drum: a gate that shuts. It plays C or G, and only where the chord holds that note
-    for b0, g in ((48, .6), (112, .9), (144, 1)):
-        for q in (0, 20, 28):
-            p.drum('drum', drum, [b0 + q], g, tone=36)
-        for q in (4, 12, 24):
-            p.drum('drum', skin, [b0 + q], g * .7, tone=43)
-    p.air, p.glue = 2.5, .2
-    return p
+                add('glass', [(b + 2, at_least(pcs[2], 79), 2, .7)])
+    for b0, g in ((48, .6), (112, .9), (144, 1)):  # the gate shuts. Its skin is tuned to C or G, and it plays only where the chord holds that note
+        add('gate', [(b0 + q, 36, .5, g) for q in (0, 20, 28)] + [(b0 + q, 43, .5, g * .7) for q in (4, 12, 24)])
+    return P, [c for l in ch.values() for c in l]
 
 
-def theme(out, score):
-    import westerlund_themes as X
-    X.PIECES = {'theme-congress': ('The Congress', congress)}  # make() of the other themes: the same voices, mix, loudness, checks and MP3 settings
-    rows, m = X.make('theme-congress', out, '', score)
-    X.show(m)
-    if rows:
-        path = Path(out) / 'music-new.json'; path.write_text(json.dumps(rows, indent=1, ensure_ascii=False) + '\n'); print(f'{len(rows)} row in {path}')
+def check(P, chords):
+    """What the notes say, without sound."""
+    notes = [(k, b, m, d) for k, l in P.items() for b, m, d, *_ in l]; rub = []
+    for t in range(BEATS):
+        now = [(k, m) for k, b, m, d in notes if b <= t + .01 and b + d > t + .24]
+        rub += [(t, *x, *y) for i, x in enumerate(now) for y in now[i + 1:] if abs(x[1] - y[1]) % 12 in (1, 11)]
+    full = sum(set(q) <= {m % 12 for _, x, m, l in notes if x < b + d - .1 and x + l > b + .1} for b, d, _, q in chords)
+    return dict(notes=len(notes), rub=rub, out_of_scale=[n for n in notes if n[2] % 12 not in SCALE], full_chords=f'{full} of {len(chords)}')
+
+
+# ================================================================ the theme: voices. Each one gets (midi, seconds, how, random numbers) and gives stereo
+VOWEL = dict(oo=((310, 1, .45), (800, .22, .3), (2500, .02, .3)), oh=((440, 1, .45), (820, .5, .3), (2600, .05, .3)), ah=((690, 1, .4), (1120, .7, .3), (2700, .16, .25), (3500, .08, .25)))
+
+
+def wave(f, level, top=7000):
+    """One turn of a sound with the harmonics level(frequency, number), as a table."""
+    h = np.arange(1, max(2, int(top / f)) + 1); a = level(f * h, h); ph = h * h * 2.4  # spread phases: no sharp peak in the turn
+    return np.sum(a[:, None] * np.sin(2 * np.pi * h[:, None] * np.arange(2048) / 2048 + ph[:, None]), axis=0) / np.sqrt((a ** 2).sum())
+
+
+def turn(table, f):
+    """Plays a table at the frequency f (a curve)."""
+    x = np.cumsum(f) / SR % 1 * 2048; i = x.astype(int); return table[i] + (table[(i + 1) % 2048] - table[i]) * (x - i)
+
+
+def drift(r, n, cents, rate):
+    return 2 ** (cents / 1200 * np.interp(np.linspace(0, n / SR * rate + 2, n), np.arange(int(n / SR * rate) + 4), r.standard_normal(int(n / SR * rate) + 4)))
+
+
+def many(m, d, how, r):
+    """Seven throats with one will: they start together, hardly waver, and stop together."""
+    n = N(d + .7); f = hz(m); t = wave(f, lambda q, h: h ** -.9 * (.02 + sum(a * G_bp(q, c, w) for c, a, w in VOWEL[how]))); y = np.zeros((2, n))
+    for i in range(7):
+        y += st(turn(t, f * 2 ** (r.normal(0, 4) / 1200) * drift(r, n, 3, 3)), (i - 3) / 4)
+    return y * env(n, .16, d - .16, .66)
+
+
+def pipe(m, d, how, r):
+    n = N(d + .9); f = hz(m); a = {'low': {1: 1, 2: .3}, '': {1: 1, 2: .5, 4: .22, 8: .06}, 'full': {1: 1, 2: .8, 3: .4, 4: .5, 6: .2, 8: .25, 12: .06}}[how]
+    t = wave(f, lambda q, h: np.array([a.get(int(k), 0) for k in h])); return np.stack([turn(t, f * 2 ** (c / 1200) * drift(r, n, 1, 1)) for c in (-2, 2)]) * env(n, .22, d - .2, .85)
+
+
+def person(m, d, how, r):
+    """One bowed string, played by a hand: it leans into the note, it trembles late, and it is never quite still."""
+    n = N(d + .45); x = T(n); f = hz(m) * (1 - .012 * np.exp(-x / .05)) * (1 + .005 * np.clip((x - .25) / .5, 0, 1) * np.sin(2 * np.pi * 5.3 * x + r.random() * 6)) * drift(r, n, 5, 4)
+    t = wave(hz(m), lambda q, h: h ** -1.1 * (.35 + G_bp(q, 240, .5) + .8 * G_bp(q, 520, .4) + .5 * G_bp(q, 1500, .5))); y = turn(t, f) * (1 + .1 * drift(r, n, 600, 5)); return st(y, -.2) * env(n, .13, d - .12, .4) + .04 * air(r, n, 1800, .6) * env(n, .05, d - .05, .3)
+
+
+def floor(m, d, how, r):
+    n = N(d + .15); x = 2 * np.pi * hz(m) * T(n); return st(np.sin(x) + .25 * np.sin(2 * x) + .07 * np.sin(3 * x)) * env(n, .03, d, .1)
+
+
+def pulse(m, d, how, r):
+    n = N(.6); f = hz(m); return st(sum(np.sin(2 * np.pi * f * h * T(n)) * np.exp(-T(n) * h / .16) / h ** 1.3 for h in range(1, 7)), .25) * np.minimum(1, T(n) / .004) * env(n, .001, .4, .19)
+
+
+def glass(m, d, how, r):
+    return tones(r, N(4), [(hz(m), 1), (hz(m) * 2.76, .12)], .0003, 1, .5) * fall(N(4), 1.1, .03)
+
+
+def gate(m, d, how, r):
+    """A skin as wide as a door: its pitch settles on the note, and there is felt between the stick and the skin."""
+    n = N(1.8); x = T(n); f = hz(m); y = sum(a * np.sin(2 * np.pi * np.cumsum(f * k * (1 + .35 * np.exp(-x / .018))) / SR) * np.exp(-x / q) for k, a, q in ((1, 1, .42), (1.594, .35, .2), (2.136, .22, .13), (2.653, .12, .09)))
+    return st(y) * np.minimum(1, x / .003) + .5 * air(r, n, 420, .8) * np.exp(-x / .03) * np.minimum(1, x / .004)
+
+
+# part: (voice, level in dB, room in dB, {beat: dB})
+PARTS = dict(one=(many, 0, -5, {}), tower=(many, -2.5, -4, {}), person=(person, -1, -9, {}), pipes=(pipe, -8, -6, {0: -4, 16: -2, 48: 0, 80: -4, 108: -3, 112: 0, 144: 2, 174: 1, 180: -6, 192: -6}), floor=(floor, -5, None, {}),
+             pulse=(pulse, -13, -8, {0: -8, 48: -2, 80: -6, 112: 0, 192: -4}), glass=(glass, -12, -1, {}), gate=(gate, -4, -7, {}))
+
+
+def play(k, notes):
+    """One part on a ring as long as the piece: what rings after the end is heard at the start, so the piece can repeat."""
+    voice, level, wet, auto = PARTS[k]; L = N(BEATS * 60 / BPM); y, r, made = np.zeros((2, L)), np.random.default_rng(zlib.crc32(k.encode())), {}
+    for b, m, d, v, how in notes:
+        q = (m, d, how)
+        if q not in made:
+            x = voice(m, d * 60 / BPM, how, r); made[q] = x / np.sqrt((x ** 2).mean(axis=0).max() + 1e-9) if voice in (pulse, glass, gate) else x / (x.std() + 1e-9)
+        x = made[q]; i = N(b * 60 / BPM) if b else 0; e = min(L - i, x.shape[1]); y[:, i:i + e] += v * x[:, :e]
+        if e < x.shape[1]:
+            y[:, :x.shape[1] - e] += v * x[:, e:]
+    y *= db(level) * (db(np.interp(np.arange(L) * BPM / 60 / SR, list(auto), list(auto.values()))) if auto else 1)
+    return y if wet is None else y + db(wet) * np.fft.irfft(np.fft.rfft(y) * np.fft.rfft(space(np.random.default_rng(5), 4.2, 3800, .03, 4.6), L), L)
+
+
+def loudness(y):
+    """Integrated loudness, ITU-R BS.1770 with both gates."""
+    p = (kweight(y) ** 2).sum(axis=0); c = np.concatenate([[0], np.cumsum(p)]); i = np.arange(0, len(p) - N(.4), N(.1)); q = (c[i + N(.4)] - c[i]) / N(.4); f = lambda z: -.691 + 10 * np.log10(z.mean()); q = q[q > 10 ** (-6.9309)]; return f(q[q > 10 ** ((f(q) - 10 + .691) / 10)])
+
+
+def theme(out, notes_only):
+    P, chords = score(); m = check(P, chords)
+    if not notes_only:
+        with ProcessPoolExecutor(4) as ex:
+            parts = dict(zip(P, ex.map(play, P, P.values())))
+        y = sum(parts.values()); y = tone(y - y.mean(axis=1, keepdims=True), (45, -6, -1), (1500, 4, 1))
+        for _ in range(3):
+            y = limit(y * db(-18 - loudness(y)), db(-3))
+        path = Path(out) / 'music' / 'theme-congress.mp3'; path.parent.mkdir(parents=True, exist_ok=True); title = 'The Congress'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-ar', '44100', '-c:a', 'libmp3lame', '-abr', '1', '-b:a', '80k', '-metadata', f'title={title}', path], input=y.T.astype('<f4').tobytes(), check=True)
+        z = decode(path); lead = parts['one'] + parts['tower'] + parts['person']; band = lambda q: (sosfiltfilt(butter(2, (180, 2500), 'band', fs=SR, output='sos'), q) ** 2).mean(axis=0); a, c = band(lead), band(sum(parts.values()) - lead); jump = np.abs(np.diff(z, axis=1)).max(axis=0)
+        m |= dict(seconds=round(y.shape[1] / SR, 2), mb=round(path.stat().st_size / 1e6, 2), lufs=round(float(loudness(z)), 1), peak=round(float(20 * np.log10(np.abs(z).max())), 1), clipped=int((np.abs(z) >= .999).sum()), biggest_step=round(float(jump.max()), 3), buzz=[round(q, 2) for q in buzz(z)],
+                  line_over_rest=[round(float(10 * np.log10(p.mean() / q.mean())), 1) for p, q in zip(np.array_split(a, 12), np.array_split(c, 12))], level_12=[round(float(10 * np.log10((q ** 2).mean())), 1) for q in np.array_split(z, 12, axis=1)],
+                  octaves={f: round(float(10 * np.log10((sosfiltfilt(butter(2, (f / 1.41, f * 1.41), 'band', fs=SR, output='sos'), z) ** 2).mean())), 1) for f in (45, 90, 180, 360, 720, 1440, 2880, 5760)})
+        row = dict(cue='theme-congress', title=title, direction='cold-frontier', form='full', file='music/theme-congress.mp3', bpm=BPM, key='C minor; each sentence ends in C major', seconds=m['seconds'], combat=False,
+                   idea='Many minds speak as one, very politely: the same calm line stands one octave taller each time, until the only human voice in the room plays it too.', carries='Motif: C G, D C B-flat: two fifths that stand on each other.')
+        (Path(out) / 'music-new.json').write_text(json.dumps([row], indent=1, ensure_ascii=False) + '\n')
+    print('\n'.join(f'{k}: {v}' for k, v in m.items()))
 
 
 if __name__ == '__main__':

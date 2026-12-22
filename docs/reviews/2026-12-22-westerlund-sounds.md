@@ -9,8 +9,14 @@ Present files measured for comparison, not changed: tether-strain B1 reads buzz 
 
 ## Theme of The Congress
 
-`python3 tools/music/westerlund_congress.py --theme DIR`: 66 beats per minute, C minor (each sentence ends in C major), 176.3 s, 1.74 MB, MP3 of about 78 kbps. Loudness -18.0 LUFS, true peak -3.2 dBFS, 0 clipped samples, 0 clicks.
-Notes (`--score`): 0 pairs of parts a semitone apart on a beat, the drums (tuned to C and G) included; 0 melody notes outside the scale; 98 % of the bars sound their complete chord (the first bar has no third on purpose). Melody over the rest: 3.8 to 12.0 dB in each eighth of the piece.
+Made again after the order of the owner of 2026-12-22 ("do not use any carryover themes/music/effects from the twinstick NMB music"). The first form used voices of the old music tools. This form has its own voices, drum, room and mixer; melody and chords were written for The Congress and stay.
+`python3 tools/music/westerlund_congress.py --theme DIR`: 66 beats per minute, C minor (each sentence ends in C major), 174.5 s, 1.68 MB, 44.1 kHz stereo MP3. Loudness -18.4 LUFS, peak -4.1 dBFS, 0 clipped samples, largest step between two samples 0.06 (no click).
+Notes (`--score`): 0 pairs of parts a semitone apart on a beat, the drum (tuned to C and G) included; 0 notes outside the scale; 41 of 42 bars or longer chords are complete (the first one has no third on purpose). The line stands 6.6 to 18.0 dB over the rest.
+Buzz in parts of 15 s: 0.01 at the start, then 0.10 to 0.35. In music this value also counts the normal beating of a chord and of a note that rings into the next one, so it cannot tell harmony from a fault. The first form had 0.06 to 0.32.
+
+## Old game: did an effect of `westerlund_sfx.py` or `westerlund_sfx_arms.py` take a recipe?
+
+None found. The two files import nothing of the old tools. Their functions share no run of more than 7 pieces of 14 code words with `claude_*.py`, and those are general lines (a running phase, stereo, the command line). No function has the set of numbers of an old effect; common values such as 1.2 or 1500 occur in both. This compares code, not sound.
 
 ## Group 1: seven elements, beds, armor hit
 

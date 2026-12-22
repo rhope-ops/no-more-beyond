@@ -29,8 +29,8 @@ import numpy as np
 from scipy.signal import butter, hilbert, sosfiltfilt
 
 import westerlund_sfx_arms as arms
-from westerlund_sfx import SR, G_bp, N, T, blast, crack, curve, db, lo, loud, norm, ring, shaped, st, sub, wide
-from westerlund_sfx_arms import air, blow, env, fall, key, panel, tones
+from westerlund_sfx import SR, G_bp, N, T, blast, crack, curve, db, lo, loud, ring, shaped, st, sub, wide
+from westerlund_sfx_arms import air, blow, env, fall, panel, tones
 
 ROUND, SOUNDS = 8, {}
 FILMS = 'c1 c2 c3 l1 l2 l3 a1 a2 a3'.split()
