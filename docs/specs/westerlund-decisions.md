@@ -134,3 +134,15 @@ This is the core of the game; slice 3 and the economy build on it. Nothing of it
 ## Next step
 
 Build slice 1 as a private comparison page and review it with the Maintainer.
+
+## Feedback of 2026-12-22, round 4
+
+- Docking: a large ship lined up with nothing, hooks hung from nothing, and cranes went through large containers to pull out small ones. Move the large containers themselves; take small containers for real; ships have bays that open.
+- Many models clip, and turning parts cut through others.
+- Each faction gets its own docking mechanism, in shape and style.
+- New structures: shipyards in 4 sizes (small, medium, large, and a unique, massive one for Sovereigns) and defensive structures.
+- Construction: resources are collected and brought in, and construction ships and crews build the structures. The next part of the simulation builds structures across the system as empires fight. Capital colonies are never built; everything else can be.
+- Mining suits are mechanical exoskeletons, 2 to 3 times the size of a person, not something wrapped round a person.
+- System maps: not understood as shown.
+- Picks: all ships are approved unless marked No. Later message, same day: change only the items marked No, and remove nothing else.
+- Open question to the Maintainer: may clipping be fixed on ships that are not marked No?
