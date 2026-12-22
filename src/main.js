@@ -1761,7 +1761,7 @@ export function bootNMB() {
   });
 
   // Confirm buttons (End Window, Seed New World, New Game): the second press counts while the button shows its confirm
-  // label. Only endExpiredArms() ends the arm on time, together with the label, so a slow frame cannot make a visible confirm refuse a press.
+  // label. Only endExpiredArms() ends the arm on time, together with the label, so a press that waits behind a slow frame still counts.
   let dormancyArmedUntil = 0;
   function clearDormancyArm() {
     dormancyArmedUntil = 0;

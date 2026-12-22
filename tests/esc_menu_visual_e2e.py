@@ -141,9 +141,14 @@ def main(argv=None):
 
             seed0 = page.evaluate("() => { const e = window.__nmb.getEngine(); e.windowNum = 3; return e.seed; }")
             page.keyboard.press("Escape")
-            page.click("#btnMenuNewGame")
-            asked = page.inner_text("#btnMenuNewGame")
-            page.evaluate("() => { const t = performance.now() + 3100; performance.now = () => t; }")
+            # Click, read the label and move the clock in one browser task: a slow frame cannot end the confirm in between.
+            asked = page.evaluate("""() => {
+              const b = document.getElementById('btnMenuNewGame');
+              b.click();
+              const label = b.textContent, t = performance.now() + 3100;
+              performance.now = () => t;
+              return label;
+            }""")
             try:
                 page.wait_for_function("() => document.getElementById('btnMenuNewGame').textContent === 'New Game'", timeout=15_000)
             except PlaywrightTimeout:
