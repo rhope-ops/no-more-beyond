@@ -146,3 +146,16 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 - System maps: not understood as shown.
 - Picks: all ships are approved unless marked No. Later message, same day: change only the items marked No, and remove nothing else.
 - Open question to the Maintainer: may clipping be fixed on ships that are not marked No?
+
+## Feedback of 2026-12-22, round 5
+
+- Xenoform technology in human hands: the shield "Scales" (shields a2) is the model for a family of technology to explore. NMB copies it to a fair degree: it has the most success in salvaging Xenoform technology, and its ships show that, but stay clearly human and keep their colors. Perdition's Reach copies it poorly, does not care, and has taken over the bone style.
+- More weapons like the black hole of the Xenoforms. Every faction covets that power.
+- Drones: they still look as if a person sits inside. Make them sleeker, like darts.
+- Wanted next: the ship builder screen, with examples of placing modules.
+- Stars, skies and worlds are liked as they are.
+- A system view with the capital colony at the center and its world below, full of activity: construction, ships that come and go.
+- Precursor Gates are rare: each star system has only a few (random weight). A gate takes the player almost anywhere, free and at incredible speed. All other travel across a system uses the Folder engine, which costs nevenite and is slower. Smaller engines are less efficient and need several hops.
+- Assumption (confidence medium): "Precursor Gates" are the gates that earlier notes call Folder Gates.
+- Assumption (confidence medium): the black hole weapon means the family of guns a1, guns a2 and blasts a1.
+
