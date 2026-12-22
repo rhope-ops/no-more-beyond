@@ -14,7 +14,9 @@ async function hull(f, l, k) {
   if (!h) { h = { used: true }; hulls.set(id, h); try { const m = await import(`./fleet-${f}.js`), y = new Yard(m.pal, 'AB'.indexOf(l) * 31 + k.length * 7 + +k.slice(-1) + 3); m.models[l][k][2](y); h.G = assemble(y, m.look, 'AB'.indexOf(l) * 3 + +k.slice(-1) + 1, f); h.u = h.G.userData; h.u.arm(); } catch (e) { hulls.delete(id); throw e; } }
   h.used = true; hulls.delete(id); hulls.set(id, h); return h;
 }
-function giveBack(h) { h.u.reset(); h.G.removeFromParent(); h.G.position.set(0, 0, 0); h.G.quaternion.identity(); h.used = false; for (const [k, o] of [...hulls]) { if (hulls.size <= KEEP) break; if (o.used || !o.u) continue; hulls.delete(k); o.u.mend(); o.G.traverse((x) => { x.geometry?.dispose(); const u = x.material?.userData?.u; u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); } }
+function giveBack(h) { h.u.reset(); h.G.removeFromParent(); h.G.position.set(0, 0, 0); h.G.quaternion.identity(); h.used = false; trim(KEEP); }
+function trim(keep) { for (const [k, o] of [...hulls]) { if (hulls.size <= keep) break; if (o.used || !o.u) continue; hulls.delete(k); o.u.mend(); o.G.traverse((x) => { x.geometry?.dispose(); const u = x.material?.userData?.u; u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); } }
+const purge = () => trim(0); // the show room calls this when it closes
 
 const T0 = V(), T1 = V(), Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion();
 class Actor {
@@ -63,16 +65,16 @@ const ball = (o) => { const a = R() * 6.2832, z = R() * 2 - 1, s = Math.sqrt(1 -
 // ---------- one film
 export class Film {
   constructor(ctx, { loop = 14, still = 8, sky = {}, rate = null, sun = 1, fill = 1, fov = 32 } = {}) {
-    Object.assign(this, { ctx, loop, still, rate, t: 0, w: 0, ships: [], extras: [], ev: [], next: 0, turn: [0, 0, 1], trash: [] }); this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(fov, 16 / 9, 1, 4e5); this.stars = ctx.sky(this.scene, sky).stars; this.lights = addLights(this.scene, ctx.small ? 1024 : 2048); this.lights.sun.intensity *= sun; this.lights.fill.intensity *= fill; this.lights.back.intensity *= fill; this.air = new Air(); this.scene.add(this.air.o);
+    Object.assign(this, { ctx, loop, still, rate, t: 0, w: 0, ships: [], extras: [], ev: [], next: 0, turn: [0, 0, 1], trash: [], loose: [] }); ctx.purge?.(purge); this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(fov, 16 / 9, 1, 4e5); this.stars = ctx.sky(this.scene, sky).stars; this.lights = addLights(this.scene, ctx.small ? 1024 : 2048); this.lights.sun.intensity *= sun; this.lights.fill.intensity *= fill; this.lights.back.intensity *= fill; this.air = new Air(); this.scene.add(this.air.o);
     this.lamp = new THREE.PointLight('#fff0dc', 0, 0, 2); this.scene.add(this.lamp); this.fl = { at: -9, p: 0, l: 1 }; this.rods = []; this.eye = V(); this.aim = V(); this.el = null;
   }
-  async ship(f, l, k, { p, yaw = 0, roll = 0, pit = 0, set } = {}) { const a = new Actor(await hull(f, l, k)); a.set = set; if (p) a.G.position.set(...p); a.G.rotation.set(roll, yaw, pit); a.G.updateMatrixWorld(true); this.scene.add(a.G); this.ships.push(a); a.reset(); return a; }
+  async ship(f, l, k, { p, yaw = 0, roll = 0, pit = 0, set } = {}) { const h = await hull(f, l, k); this.ctx.undo?.(() => giveBack(h)); const a = new Actor(h); a.set = set; if (p) a.G.position.set(...p); a.G.rotation.set(roll, yaw, pit); a.G.updateMatrixWorld(true); this.scene.add(a.G); this.ships.push(a); a.reset(); return a; }
   // a ship that only plays a part: a light copy
   async extra(f, l, k, { p, yaw = 0, roll = 0, pit = 0, burn = .8, s = 1 } = {}) { const c = await this.ctx.ship(f, l, k); if (p) c.g.position.set(...p); c.g.rotation.set(roll, yaw, pit); c.g.scale.setScalar(s); c.power = burn; this.scene.add(c.g); this.extras.push(c); return c; }
   light(p, r) { fitSun(this.lights.sun, r); this.lights.sun.position.add(p); this.lights.sun.target.position.copy(p); this.lights.sun.target.updateMatrixWorld(); }
   on(w, fn) { this.ev.push([w, fn]); this.ev.sort((a, b) => a[0] - b[0]); return this; }
   flash(p, power, l = .5, color = '#ffe9cf') { this.fl.at = this.w; this.fl.p = power; this.fl.l = l; this.lamp.color.set(color); this.lamp.position.copy(p); }
-  mesh(geo, mat, parent = this.scene) { const m = new THREE.Mesh(geo, mat); this.trash.push(geo, mat); parent.add(m); return m; }
+  mesh(geo, mat, parent = this.scene) { const m = new THREE.Mesh(geo, mat); this.trash.push(geo, mat); parent.add(m); this.loose.push(m); return m; }
   // a straight thin light: a beam or the path of a slug
   rod(color = '#ffffff', gain = 6) { this.rodGeo ??= (this.trash.push(this.rodGeo = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true)), this.rodGeo); const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(gain), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), m = new THREE.Mesh(this.rodGeo, mat); this.trash.push(mat); m.visible = false; m.frustumCulled = false; m.renderOrder = 7; this.scene.add(m); this.rods.push(m);
     m.show = (a, b, r, k = 1) => { m.visible = k > .003; if (!m.visible) return; const l = T0.subVectors(b, a).length(); m.position.addVectors(a, b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(UP, T0.multiplyScalar(1 / l)); m.scale.set(r, l, r); mat.opacity = k; }; return m; }
@@ -91,7 +93,7 @@ export class Film {
     this.go(t - this.t); this.t = t; for (const a of this.ships) a.pose(); for (const c of this.extras) c.burn?.(c.power, this.w); const f = this.w - this.fl.at; this.lamp.intensity = f >= 0 ? this.fl.p * Math.exp(-f / this.fl.l) : 0; this.air.send(this.w); this.shot?.(t, this.w, dt);
   }
   view() { const v = { scene: this.glass?.scene || this.scene, cam: this.glass?.cam || this.cam, loop: this.loop, still: this.still, step: (t, dt) => this.step(t, dt), drag: (x, y) => { this.turn[0] -= x * 4; this.turn[1] = Math.max(-1.3, Math.min(1.3, this.turn[1] + y * 2.5)); }, zoom: (k) => { this.turn[2] = Math.max(.3, Math.min(3, this.turn[2] * k)); }, dispose: () => this.free() }; if (this.el) v.el = this.el; return v; }
-  free() { for (const a of this.ships) giveBack(a.h); for (const c of this.extras) c.free(); for (const x of this.trash) x.dispose(); this.air.free(); this.glass?.free(); for (const l of Object.values(this.lights)) l.dispose?.(); this.lamp.dispose(); this.scene.clear(); }
+  free() { for (const m of this.loose) m.removeFromParent(); for (const a of this.ships) giveBack(a.h); for (const c of this.extras) c.free(); for (const x of this.trash) x.dispose(); this.air.free(); this.glass?.free(); for (const l of Object.values(this.lights)) l.dispose?.(); this.lamp.dispose(); this.scene.clear(); }
   // ---------- a glass before the camera: the scene is drawn into a picture first, and `body` (GLSL: vec2 uv -> vec3 c) reads it with S(uv)
   lens(body, uniforms = {}, views = null) {
     const R0 = this.ctx.R, rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4 }), u = { uT: { value: rt.texture }, uA: { value: 16 / 9 }, uS: { value: 0 }, ...uniforms }, scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), geo = new THREE.PlaneGeometry(2, 2), names = Object.entries(uniforms).map(([k, v]) => `uniform ${v.value.isVector4 ? 'vec4' : v.value.isVector3 || v.value.isColor ? 'vec3' : v.value.isVector2 ? 'vec2' : 'float'} ${k};`).join('');

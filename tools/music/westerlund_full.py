@@ -3,8 +3,8 @@
 
   python3 tools/music/westerlund_full.py [--only syzygy.full,perihelion.cold2] [--out DIR] [--list]
 
-Writes OUT/<cue>.full.mp3 or OUT/<cue>.<direction>.2.mp3 (44.1 kHz stereo; full tracks 90 kbps on average, so that the content
-check can scan one before an upload; new sketches 128 kbps) and OUT/measure/<piece>.json.
+Writes OUT/<cue>.full.mp3 or OUT/<cue>.<direction>.2.mp3 (44.1 kHz stereo; full tracks at most 1.9 MB, 66 to 79 kbps on
+average, so that the content check can scan one before an upload; new sketches 128 kbps) and OUT/measure/<piece>.json.
 Voices, engine and mastering come from westerlund_music.py. A full track is one ring buffer, so its end runs into its start.
 measure: level, peak and balance as westerlund_music.measure, plus `clash` (share of the melody's sounding time, in notes of one
 beat or more, that is a semitone from a chord note without being a chord note itself), `gaps` (silences over 1.5 s: [start, length])
@@ -754,7 +754,7 @@ def make(name, out):
     x, info, _ = p.render()
     path = Path(out) / file
     path.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', *(['-abr', '1', '-b:a', '90k'] if path.name.endswith('.full.mp3') else ['-b:a', '128k']), '-metadata', f'title={title}', str(path)], input=x.T.astype('<f4').tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', *(['-abr', '1', '-b:a', f'{int(15000 / (x.shape[1] / SR))}k'] if kind == 'full' else ['-b:a', '128k']), '-metadata', f'title={title}', str(path)], input=x.T.astype('<f4').tobytes(), check=True)
     y = W.decode(path)
     if 20 * np.log10(W.peaks4(y).max()) > -1 and W.CEILING > -3.5:  # the encoder can overshoot: once more with more room
         W.CEILING -= 1.2
