@@ -66,7 +66,7 @@ if (!store.get('wl-state', {}).kind) Object.assign(S, { f: 'f2-spc', view: 'nine
 if (![...FACTIONS, ...FLEETS].some((x) => x[0] === S.f)) S.f = 'f2-spc'; if (!KINDS.some((k) => k[0] === S.kind)) S.kind = 'ship'; if (!'AB'.includes(S.lang)) S.lang = 'A'; if (!(SIZES[S.kind] || [1, 2, 3]).some((_, i) => String(i + 1) === S.n)) S.n = '1';
 if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page decides from the frame rate and the reduced-motion setting
 const fleet = () => FLEETS.find((x) => x[0] === S.f), I = () => (fleet() ? S.lang : S.id), K3 = () => (fleet() ? (S.kind === 'mod' ? 'mod' : (S.kind === 'port' ? 'station' : S.kind) + S.n) : S.c), alone = () => fleet() && (S.kind === 'mod' || S.kind === 'port'), inPort = () => fleet() && S.kind === 'port' && port.on;
-if (alone()) S.view = 'one'; if (!WEAPONS[S.gun]) S.gun = 'missile';
+if (fleet()?.[4] && alone()) Object.assign(S, { kind: 'ship', view: 'nine' }); if (alone()) S.view = 'one'; if (!WEAPONS[S.gun]) S.gun = 'missile';
 const NS = (kind = S.kind) => (SIZES[kind] || []).map((_, i) => String(i + 1)), wide = () => (fleet() ? NS().length : 3); // sizes of this kind
 const cells = () => (fleet() ? ['A', 'B'].flatMap((id, y) => NS().map((n, x) => ({ id, c: S.kind + n, n, x, y }))) : ids.map((id) => ({ id, c: S.c, x: 'cla'.indexOf(id[0]), y: +id[1] - 1 })));
 S.ag = false; if (['ships', 'music', 'sounds', 'take'].includes(location.hash.slice(1))) S.tab = location.hash.slice(1);
@@ -126,7 +126,7 @@ async function rebuild() {
 }
 // the living port: the station in view, and the ships that visit it
 async function openPort(me, g, L) {
-  const home = S.f, size = +S.n, list = PortPage.guests(home, size, FLEETS.map((x) => x[0])), ships = new Map(), m = await loadMod(home); let i = 0;
+  const home = S.f, size = +S.n, list = PortPage.guests(home, size), ships = new Map(), m = await loadMod(home); let i = 0;
   for (const q of list) { L.textContent = `Building the ships that visit: ${i++} of ${list.length}`; await breathe(); if (me !== job) return; const s = await ship(q.f, q.lang, q.key); if (me !== job) return; ships.set(`${q.f}${q.lang}${q.key}`, { u: s.userData, fleet: q.f.slice(3), cls: q.cls, mines: q.mines, ride: q.ride }); }
   L.textContent = 'Opening the port'; await breathe(); if (me !== job) return; clear(); for (const s of ships.values()) s.u.reset?.(); shown = [g]; scene.add(g); scene.add(port.open(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look })); allBox.copy(port.box());
 }
@@ -149,7 +149,7 @@ function pace(ms) { if (ms > 4000) return; Q.t.push(ms); if (Q.t.length < 40 && 
     else if (Q.s > (Q.slow ? LOW : .5)) { Q.probe ??= { s: Q.s, a }; Q.s = Math.max(Q.slow ? LOW : .5, Q.s * Math.max(.5, Math.min(.92, Math.sqrt(16 / a)))); }
     else if (Q.slow) { /* already the lightest picture */ }
     else if (Q.probe && a > Q.probe.a * .93 && a <= 45) { Q.s = Q.probe.s; Q.budget = a * 1.12; Q.probe = null; } // fewer pixels did not help: the screen sets this rate, so keep the sharp picture
-    else if (++Q.over > 1) Q.slow = true; // half size is still too much: no constant motion, a light picture while it moves and a sharp one at rest
+    else if ((a > 90 || !shown[0]?.userData.fight) && ++Q.over > 1) Q.slow = true; // half size is still too much: no constant motion, a light picture while it moves and a sharp one at rest
   } else { if (Q.s >= .6 && !noCard) Q.slow = false; Q.probe = null; Q.up = Q.over = 0; if (Q.s < Q.cap && ++Q.calm > 1) { Q.up = Q.s; Q.s = Math.min(Q.cap, Q.s * 1.15); Q.calm = 0; } }
   $('#perf').textContent = `${Q.fps} FPS · ${Math.round(vw * dpr * Q.now)} × ${Math.round(vh * dpr * Q.now)} · ${cardName}`; }
 let last = 0;
@@ -160,7 +160,7 @@ function frame(t) {
 let tick = 0; const run = () => S.motion ?? (!calm && !Q.slow);
 function act(dt) {
   if (S.view === 'nine' || !shown[0]?.userData.fleet) return false; if (inPort()) return actPort(dt); let go = false; const sec = Math.min(dt, 250) / 1000, on = run();
-  for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (u.fresh && jump) dirty = true; u.fresh = false; }
+  for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
   if (S.view === 'one') { const b = shown[0].userData.box, d = Math.max(b.min.distanceTo(allBox.min), b.max.distanceTo(allBox.max)); if (d > .5) { const k = on ? 1 - Math.exp(-sec * 2.6) : 1; allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (d < 1) allBox.copy(b); light(allBox); dirty = true; } }
   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
 }
@@ -201,7 +201,7 @@ function fleetTags(u, box, svg) {
 }
 // ---------- page parts
 function dom() { dirty = true;
-  stage.className = `v-${S.view}`; const [f, fname, about] = [...FLEETS, ...FACTIONS].find((x) => x[0] === S.f); $('#about').textContent = about; const fl = fleet(), mod = fl && S.kind === 'mod'; stage.classList.toggle('v-fleet', !!fl); stage.style.setProperty('--cols', wide()); $('#kindbox').hidden = !fl; $('#sizebox').hidden = !!mod || (fl && S.view !== 'one'); $('#agbox').hidden = !!fl; for (const b of $$('#kinds button')) b.setAttribute('aria-pressed', b.dataset.k === S.kind); for (const b of $$('#fleets button')) b.setAttribute('aria-pressed', b.dataset.f === f);
+  stage.className = `v-${S.view}`; const [f, fname, about] = [...FLEETS, ...FACTIONS].find((x) => x[0] === S.f); $('#about').textContent = about; const fl = fleet(), mod = fl && S.kind === 'mod'; stage.classList.toggle('v-fleet', !!fl); stage.style.setProperty('--cols', wide()); $('#kindbox').hidden = !fl; $('#sizebox').hidden = !!mod || (fl && S.view !== 'one'); $('#agbox').hidden = !!fl; for (const b of $$('#kinds button')) { b.setAttribute('aria-pressed', b.dataset.k === S.kind); b.hidden = !!fl?.[4] && (b.dataset.k === 'mod' || b.dataset.k === 'port'); } for (const b of $$('#fleets button')) b.setAttribute('aria-pressed', b.dataset.f === f);
   for (const b of $$('#factions button')) b.setAttribute('aria-pressed', b.dataset.f === f); $$('#classes button').forEach((b, i) => { b.setAttribute('aria-pressed', fl ? S.n === String(i + 1) : b.dataset.c === S.c); b.textContent = (fl ? SIZES[S.kind] || SIZES.ship : ['Frigate', 'Cruiser', 'Capital'])[i] || ''; b.hidden = !b.textContent; }); for (const b of $$('#views button')) b.setAttribute('aria-pressed', b.dataset.view === S.view); for (const b of $$('#views button')) b.disabled = !!alone() && b.dataset.view !== 'one';
   const grid = $('#grid'), card = $('#card'); grid.hidden = S.view !== 'nine'; card.hidden = S.view === 'nine'; $('#tags').replaceChildren(); delete $('#tags').dataset.k; $('#lines').replaceChildren();
   loadMod(S.f).then((m) => { if (S.f !== f) return; if (fl) return fleetDom(m, grid, card);
@@ -234,10 +234,10 @@ function after(u) { dirty = true; logs(u); }
 function salvo(u) { const l = u.sim.chunks.filter((c) => !c.bit && c.cells.length), c = l[Math.floor(Math.random() * l.length)]; if (!c) return; let p = null, b = Infinity; for (let i = 0; i < 6; i++) { const q = u.sim.place(c, c.u.cells[c.cells[Math.floor(Math.random() * c.cells.length)]]), d = cam.position.distanceTo(new THREE.Vector3(...q)); if (d < b) { b = d; p = q; } } u.shoot(S.gun, p, new THREE.Vector3(...p).sub(cam.position).normalize().toArray()); after(u); }
 function battle(u, tog) {
   const u2 = () => fightNow(), act = (id, text, fn) => el('button', { textContent: text, id, onclick: () => { const q = u2(); if (q) { fn(q); after(q); } } });
-  return el('div', { id: 'battle' }, el('p', { className: 'facts', textContent: u?.kit ? (u.hides ? `Hidden inside: ${u.kit.join(', ')}.` : `${u.kit.join(', ')}.`) : '' }),
+  return el('div', { id: 'battle' }, el('p', { className: 'facts', textContent: S.f === 'f2-xft' ? 'Nobody can tell what is inside.' : u?.kit ? (u.hides ? `Hidden inside: ${u.kit.join(', ')}.` : `${u.kit.join(', ')}.`) : '' }),
     el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Weapon' } }, ...Object.entries(WEAPONS).map(([k, w]) => tog(w.name, S.gun === k, () => { S.gun = k; keep(); dom(); }))),
     el('p', { className: 'facts', textContent: 'Click the hull to shoot there. The result is simulated, so the same shot can end in a different way.' }),
-    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), u?.hides ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
+    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), u?.hides ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
     el('ol', { id: 'log', attr: { 'aria-label': 'What happened', 'aria-live': 'polite' } }), el('div', { id: 'left' }));
 }
 function logs(u) {
@@ -246,7 +246,7 @@ function logs(u) {
   const r = u.fight && u.report, text = r ? [...r.list.slice(0, 6).map((x) => `${x.name}|${STATES[x.state]}`), ...(r.cans.all ? [`Containers|${r.cans.good} of ${r.cans.all} intact, ${r.cans.adrift} adrift`] : []), ...(r.pods ? [`Escape pods|${r.pods} away`] : [])] : []; const t = text.join('/'); if (D.dataset.k === t) return; D.dataset.k = t; D.replaceChildren(...(r ? [el('h3', { textContent: 'Salvage' }), ...(text.length ? text.map((x) => { const [a, b] = x.split('|'); return el('p', {}, a, el('span', { textContent: b })); }) : [el('p', { textContent: 'Nothing large enough to tow.' })])] : []));
 }
 const fits = () => { const n = NS(); if (n.length && !n.includes(S.n)) S.n = n[n.length - 1]; }; // a kind with fewer sizes
-function go(ch) { const nine = S.view; Object.assign(S, ch); fits(); if (alone()) S.view = 'one'; if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
+function go(ch) { const nine = S.view; Object.assign(S, ch); if (fleet()?.[4] && alone()) Object.assign(S, { kind: 'ship', view: 'nine' }); fits(); if (alone()) S.view = 'one'; if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
 function tab(t) { S.tab = t; keep(); for (const id of ['ships', 'music', 'sounds', 'take']) $(`#${id}`).hidden = id !== t; for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (t === 'ships') { size(); if (!shown.length) rebuild(); } }
 $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f, ag: false }) }, n, el('small')); b.dataset.f = f; return b; }));
 $('#kinds').append(...KINDS.map(([k, n]) => { const b = el('button', { textContent: n, onclick: () => go({ kind: k, ...(k === 'mod' || k === 'port' ? { view: 'one' } : alone() ? { view: 'nine' } : {}) }) }); b.dataset.k = k; return b; }));

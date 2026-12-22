@@ -2,7 +2,7 @@
 import { Port, TICK } from './port.js';
 import { PortView, STATE } from './port-view.js';
 import { berths, measure, racks } from './port-site.js';
-import { GOODS, SIZES, WORKERS } from './port-data.js';
+import { GOODS, GUESTS, SIZES, WORKERS } from './port-data.js';
 
 const VIEWS = [['all', 'Station'], ['berth', 'Berth'], ['work', 'Work'], ['ship', 'Ship'], ['crew', 'Shuttle']], SPEEDS = [1, 4, 16];
 const WARM = 420;                                                   // seconds that a new port has already lived when it opens
@@ -12,8 +12,8 @@ export class PortPage {
   constructor({ el, change }) { this.el = el; this.change = change; this.kept = new Map(); this.look = 'berth'; this.index = 0; this.speed = 1; this.acc = 0; }
   get on() { return !!this.view; }
 
-  // which ships come here: both languages of the home fleet, and guests of the other fleets
-  static guests(home, size, all) { const need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home ? ['A', 'B'] : n < 3 ? ['A'] : []).map((lang) => ({ f, lang, key: `ship${n}`, cls: n - 1 })))), ...['A', 'B'].flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }])]; }
+  // which ships come here: both languages of the home fleet, and two fleets that trade with it
+  static guests(home, size) { const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home ? ['A', 'B'] : n < 3 ? ['A'] : []).map((lang) => ({ f, lang, key: `ship${n}`, cls: n - 1 })))), ...['A', 'B'].flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }])]; }
 
   // station: the built model. ships: Map id -> { userData, fleet, cls }
   open(key, station, fleet, size, ships, paint) {
@@ -25,9 +25,9 @@ export class PortPage {
   run(port, seconds) { for (let i = 0; i < seconds / TICK; i++) port.step(); port.fx.length = 0; }
 
   // sec: time on the screen. Returns the box to look at
-  step(sec, height) { this.port.pace = this.speed; this.acc = Math.min(this.acc + sec * this.speed, 6); while (this.acc >= TICK) { this.port.step(); this.acc -= TICK; } for (const s of this.ships.values()) if (s.u !== this.station) s.u.step(sec, true); this.view.update(sec, height); }
-  skip(seconds, height) { this.run(this.port, seconds); this.view.update(9, height); }
-  draw(height) { this.view.update(9, height); } // no motion: doors, gates and turns are at their end
+  step(sec, height) { this.port.pace = this.speed; this.acc = Math.min(this.acc + sec * this.speed, 6); while (this.acc >= TICK) { this.port.step(); this.acc -= TICK; } for (const s of this.ships.values()) if (s.u !== this.station) s.u.step(sec, true); this.view.f = this.acc / TICK; this.view.update(sec, height); }
+  skip(seconds, height) { this.view.f = 1; this.run(this.port, seconds); this.view.update(9, height); }
+  draw(height) { this.view.f = 1; this.view.update(9, height); } // no motion: doors, gates and turns are at their end
   box() { return this.view.focus(this.look, this.index); }
   labels() { return this.look === 'work' ? [] : this.view.labels(); }
   see(what) { const n = { ship: this.port.here, crew: this.port.shuttles }[what]?.length ?? this.port.berths.length; this.index = this.look === what && n ? (this.index + 1) % n : what === 'all' ? this.index : Math.min(this.index, Math.max(0, n - 1)); this.look = what; }

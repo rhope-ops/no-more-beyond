@@ -1,5 +1,5 @@
 // Connection check: does every part of every round-2 model touch the rest of it? A model fails when a piece longer than 3 % of it touches nothing.
-// Usage: node connect.mjs <folder of the npm package three> <spc|exu|jsn> [A|B] [text in the model key]. Exit 1 when a piece is loose.
+// Usage: node connect.mjs <folder of the npm package three> <fleet, for example spc> [A|B] [text in the model key]. Exit 1 when a piece is loose.
 // It fills the triangles into a grid of 260 steps, so it does not see gaps below about 0.8 % of the length. Fleets with doors are checked closed and open.
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';

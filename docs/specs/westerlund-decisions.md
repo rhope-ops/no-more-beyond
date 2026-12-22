@@ -68,6 +68,10 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Ships that hide their cargo open doors, and the containers physically move in and out. Stations do the same; those with cargo outside, such as the Spacers and some Exun, move containers along the outside.
 - Spacer ships and stations have clear greenhouses: terrestrial life in the far corners of space.
 - The simulation tests run in the full lane (`scripts/check.local.sh`).
+- Variants (2026-12-22): all variants of languages A and B stay, except those marked "no" on the page: Odd Job (Spacers, A, small ship) and the Spacers Sovereign of language A.
+- Destruction (2026-12-22): it must not cost frame rate. A fight keeps the hull mesh, the materials and the draw calls near those of the whole ship.
+- Cargo (2026-12-22): containers move without stutter, have more than one color on each ship, and do not go through hulls or each other.
+- The other 4 factions (2026-12-22): built now, 2 languages each. NMB Corp: Clean Room, Long Haul. Golden Federation: Line of State, Regalia. Accelerationists: Ribcage, Second Skin. Xenoforms: Accretion, Absent Body. Assumption (confidence medium): the Xenoforms have no port, no module guide and no crew messages, because nobody can tell what they are.
 
 ## The living war (the Maintainer, 2026-12-21)
 

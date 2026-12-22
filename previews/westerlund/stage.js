@@ -1,5 +1,6 @@
 // Westerlund stage: hull shader, sky, star light, engine plumes. All procedural.
 import * as THREE from 'three';
+import { SKIN, skinOff } from './skin.js';
 
 const NOISE = `
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -39,23 +40,26 @@ function occlusion(geo) {
 
 const DRIFT = 'if(mat.w>3.5&&mat.w<4.5&&uDrift>0.)transformed+=uDrift*vec3(sin(position.z*uK+uTime*.31),sin(position.x*uK*.8+uTime*.23)+.6*sin(position.z*uK*1.3-uTime*.17),sin(position.x*uK*.7-uTime*.27));';
 const BURN = `gH=vec3(0.);if(!gl_FrontFacing){gA=mix(gA,vec3(.05),.75)*(.5+.5*w);gR=.9;gM*=.4;gE*=.15;}
+float ember=uHit[0].w>0.?smoothstep(.5,.78,vn(vO/uP*1.9)*.55+vn(vO/uP*7.+3.)*.45+.05):0.;
 for(int i=0;i<16;i++){float R=uHit[i].w;if(R<=0.)break;vec3 d=vO-uHit[i].xyz;float l=length(d)/R+(w-.5)*1.1;float c=1.-smoothstep(.5,1.7,l);gA*=mix(vec3(1.),vec3(.1,.085,.08),c);gR=mix(gR,.95,c);gM*=1.-c*.6;gE*=1.-.9*c;
-float a=uAge[i];float g=exp(-a*.3)*smoothstep(1.05,.5,l)*smoothstep(.5,.78,vn(vO/uP*1.9)*.55+vn(vO/uP*7.+3.)*.45+.05);gH+=vec3(1.,.1+.36*g,.02+.12*g*g)*g*3.4;gH+=gA*vec3(1.,.8,.55)*46.*exp(-a*3.2)/(1.+l*l*2.)*(.35+.65*max(0.,dot(n,-normalize(d+vec3(1e-4)))));}`;
+if(l>1.7)continue;float a=uAge[i];float g=a>30.?0.:exp(-a*.3)*smoothstep(1.05,.5,l)*ember;gH+=vec3(1.,.1+.36*g,.02+.12*g*g)*g*3.4;gH+=gA*vec3(1.,.8,.55)*46.*exp(-a*3.2)/(1.+l*l*2.)*(.35+.65*max(0.,dot(n,-normalize(d+vec3(1e-4)))));}`;
+// skin: this material draws a hull that can come apart (skin.js)
 // shared: the uniforms of another part of the same ship. The new material then differs only in uLive (1 = powered, 0 = dark)
-export function hullMaterial(geo, o = {}, shared) {
+export function hullMaterial(geo, o = {}, shared, skin) {
   const ao = !shared && occlusion(geo), L = shared ? 1 : geo.boundingBox.getSize(new THREE.Vector3()).x;
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 2.6, ...(o.burn ? { side: THREE.DoubleSide, shadowSide: THREE.BackSide } : {}) });
   const u = shared ? { ...shared } : { uN: { value: noiseVolume() }, uAO: { value: ao.t }, uLo: { value: ao.lo }, uSz: { value: ao.sz }, uP: { value: o.panel ? Math.min(o.panel, L * .2) : THREE.MathUtils.clamp(Math.pow(L, .62) * .19, o.fine ? 1 : 2.6, 16) }, uWear: { value: o.wear ?? .35 }, uIri: { value: new THREE.Color(o.iri || '#5b6cff') }, uHaz: { value: new THREE.Color(o.haz || '#c98a1b') }, uTime: { value: 0 }, uSeed: { value: o.seed || 1 }, uDrift: { value: (o.drift || 0) * L }, uK: { value: 9 / L }, uTint: { value: new THREE.Color(o.tint || '#ffffff') } };
   u.uLive = { value: 1 }; u.uRim ??= { value: new THREE.Color(o.rim || '#000000') };
   // burn: this hull can break. Marks of the last hits, in rest space; the inside of an open hull is dark
-  if (o.burn) { u.uHit ??= { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 0, 0)) }; u.uAge ??= { value: new Float32Array(16) }; }
+  if (o.burn) { u.uHit ??= { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 0, 0)) }; u.uAge ??= { value: new Float32Array(16) }; Object.assign(u, skin ? skin.u : skinOff()); }
   m.customProgramCacheKey = () => (o.burn ? 'burn' : 'hull'); m.userData.u = u;
-  // Depth first: hidden parts then cost no surface work. Same position math as the hull, so the depths are equal.
-  m.userData.first = new THREE.ShaderMaterial({ uniforms: { uTime: u.uTime, uDrift: u.uDrift, uK: u.uK }, colorWrite: false, side: o.burn ? THREE.DoubleSide : THREE.FrontSide, vertexShader: `invariant gl_Position;attribute vec4 mat;uniform float uTime,uDrift,uK;void main(){vec3 transformed=vec3(position);${DRIFT}vec4 mvPosition=vec4(transformed,1.0);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}`, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
+  // Depth first: hidden parts then cost no surface work. Same position math as the hull, so the depths are equal. A skin moves its cells with rounding, so there the first pass lies a little deeper.
+  m.userData.first = new THREE.ShaderMaterial({ uniforms: { uTime: u.uTime, uDrift: u.uDrift, uK: u.uK, ...(o.burn ? { uSkin: u.uSkin, uCell: u.uCell, uPiece: u.uPiece } : {}) }, colorWrite: false, ...(skin ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 } : {}), side: o.burn ? THREE.DoubleSide : THREE.FrontSide, vertexShader: `invariant gl_Position;attribute vec4 mat;uniform float uTime,uDrift,uK;${o.burn ? SKIN : ''}void main(){vec3 transformed=vec3(position);${DRIFT}${o.burn ? 'skin();transformed=skinP(transformed);' : ''}vec4 mvPosition=vec4(transformed,1.0);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}`, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', 'invariant gl_Position;\n#include <common>\nattribute vec4 mat;varying vec4 vMat;varying vec3 vO,vON;uniform float uTime,uDrift,uK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat=mat;vO=position;vON=normal;' + DRIFT);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;${o.burn ? 'uniform vec4 uHit[16];uniform float uAge[16];vec3 gH;' : ''}varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
+    s.vertexShader = s.vertexShader.replace('#include <common>', 'invariant gl_Position;\n#include <common>\nattribute vec4 mat;varying vec4 vMat;varying vec3 vO,vON;uniform float uTime,uDrift,uK;' + (o.burn ? 'varying float vLive;' + SKIN : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat=mat;vO=position;vON=normal;' + DRIFT + (o.burn ? 'transformed=skinP(transformed);vLive=kL;' : ''));
+    if (o.burn) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nskin();objectNormal=skinN(objectNormal);');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;${o.burn ? 'uniform vec4 uHit[16];uniform float uAge[16];varying float vLive;vec3 gH;' : ''}varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
 vec3 gA;float gR,gM,gOcc;vec3 gE,gB;
 float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}
 void hull(){
@@ -87,7 +91,7 @@ void main() {`)
       .replace('#include <color_fragment>', 'hull();diffuseColor.rgb=gA;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+gB*.55);')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=gE*uLive' + (o.burn ? '+gH' : '') + '+uRim*pow(1.-clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),1.6)*gOcc;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=gE*uLive' + (o.burn ? '*vLive+gH' : '') + '+uRim*pow(1.-clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),1.6)*gOcc;')
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n// one invalid pixel would turn the whole frame black in the bloom pass\nif(!(dot(gl_FragColor.rgb,vec3(1.))<1e4))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,60.);')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gOcc;reflectedLight.indirectSpecular*=gOcc*gOcc;reflectedLight.directDiffuse*=mix(.5,1.,gOcc);reflectedLight.directSpecular*=mix(.4,1.,gOcc);');
   };

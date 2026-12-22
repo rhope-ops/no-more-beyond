@@ -9,44 +9,67 @@ const len = (a) => Math.hypot(a[0], a[1], a[2]);
 const mix = (a, b, t) => add(a, sub(b, a), t);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const near = (x, to, step) => (x < to ? Math.min(to, x + step) : Math.max(to, x - step));
-const split = (i, n, cols) => { const l = []; for (let c = 0; c < cols; c++) if (Math.min(n - 1, Math.floor(c * n / cols)) === i % n) l.push(c); return l.length ? l : [i % cols]; };
 const zero = () => Object.fromEntries(Object.keys(GOODS).map((g) => [g, 0]));
 const dice = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 // ---------- movement along a line of points, with a soft start and stop. One mover serves ships and workers
 export class Mover {
-  constructor(p) { this.p = [...p]; this.way = []; this.v = 0; }
+  constructor(p) { this.p = this.was = [...p]; this.way = []; this.v = 0; }
   go(...points) { this.way = points.map((q) => [...q]); this.v = 0; return this; }
   get still() { return !this.way.length; }
-  step(dt, top, push) {
-    if (this.still) return;
+  // turn: speed at a corner of the line. was: the place one tick ago, so that the page can draw between two ticks
+  step(dt, top, push, turn = Infinity) {
+    this.was = this.p; if (this.still) return;
     let left = len(sub(this.way[0], this.p)); for (let i = 1; i < this.way.length; i++) left += len(sub(this.way[i], this.way[i - 1]));
-    this.v = Math.min(top, this.v + push * dt, Math.sqrt(2 * push * left) + .15);
+    this.v = Math.min(top, this.v + push * dt, Math.sqrt(2 * push * left) + .15, this.way.length > 1 ? Math.sqrt(2 * push * len(sub(this.way[0], this.p))) + turn : Infinity);
     for (let d = this.v * dt; d > 0 && this.way.length;) { const gap = len(sub(this.way[0], this.p)); if (gap <= d) { this.p = this.way.shift(); d -= gap; } else { this.p = mix(this.p, this.way[0], d / gap); d = 0; } }
     if (this.still) this.v = 0;
   }
 }
+
+// the middle of a column of the deck, measured from the dock. Hatches of ships lie under the same lines (port-site.js)
+export const column = (S, c) => S.tube + S.box.l * (.75 + c * 1.2);
 
 // ---------- a berth: dock ring, cargo deck on a mast, workers and lines. Its own frame: a = out from the station, u = up, s = to the side
 class Berth {
   constructor(port, spec, id) {
     const S = port.size, { l, s } = S.box; Object.assign(this, spec, { port, id, ship: null, line: 0, guest: null, door: 0, hauls: [], last: 'out' });
     this.side = [0, -spec.up[2], spec.up[1]];                       // side = x axis cross up
-    this.slots = []; for (let r = 0; r < S.deck.rows; r++) for (let c = 0; c < S.deck.cols; c++) this.slots.push({ at: [l * .9 + c * l * 1.2, 0, l * .8 + r * s * 1.7], load: null, kept: false, col: c });
-    this.long = l * (S.deck.cols * 1.2 + .6); this.wide = [l * .55, l * .8 + (S.deck.rows - .4) * s * 1.7]; this.top = spec.clear + s * 4; this.deck = this.top; this.lift = 0;
-    this.workers = S.workers.flatMap(([kind, n]) => Array.from({ length: n }, (_, i) => ({ kind, ...WORKERS[kind], home: [l * (.5 + i * 1.5), s * (kind === 'crane' ? 3 : 2), this.wide[1] + s * (kind === 'crane' ? -2 : 1 + i)], load: null, job: null, wait: 0, cols: split(i, n, S.deck.cols) })));
+    this.slots = []; for (let r = 0; r < S.deck.rows; r++) for (let c = 0; c < S.deck.cols; c++) this.slots.push({ at: [column(S, c), 0, l * .87 + r * s * 1.7], load: null, kept: false, col: c, row: r });
+    this.long = column(S, S.deck.cols - 1) + l * .65; this.wide = [l * .62, l * .87 + (S.deck.rows - .4) * s * 1.7]; this.high = s * 3; this.top = spec.clear + s * 4; this.deck = this.top; this.lift = 0;
+    // one worker for each column. It never leaves the plane of its column, so workers and their loads never meet
+    this.workers = []; for (let k = 0, go = true; go; k++) { go = false; for (const [kind, n] of S.workers) if (k < n) { go = true; const col = this.workers.length, crane = kind === 'crane'; this.workers.push({ kind, ...WORKERS[kind], grab: WORKERS[kind].grab * S.slow, col, home: [column(S, col), crane ? this.high : s * .6, this.wide[1] + s * (crane ? -1.1 : 1.6)], load: null, job: null, wait: 0, low: null, asks: null }); } }
     for (const w of this.workers) w.move = new Mover(w.home);        // worker positions are relative to the deck height
   }
   world([a, u, s]) { return [this.p[0] + a, this.p[1] + this.up[1] * u + this.side[1] * s, this.p[2] + this.up[2] * u + this.side[2] * s]; }
-  // the hull under a worker, relative to the deck. Each worker has its own columns, so two cranes never pass each other
-  hatch(w) { const h = this.ship.model.hatches[w.cols[0]]; return [this.port.size.tube + h.a, h.u - this.deck, 0]; }
-  free(test, w) { return this.slots.find((q) => !q.kept && (!w || w.cols.includes(q.col)) && test(q)); }
+  // the hatch of the ship under a column, relative to the deck
+  hatch(w) { return [column(this.port.size, w.col), this.ship.model.hatches[w.col].u - this.deck, 0]; }
+  serves(ship, col, g) { return ship.model.hatches[col].ok && this.workers[col].does.includes(GOODS[g].way); }
+  free(test, w) { return this.slots.find((q) => !q.kept && (!w || w.col === q.col) && test(q)); }
   // the way of a load between its slot and the stores, relative to the deck. Closed stations: straight back through a gate behind the deck.
   // Open stations: across to the frame in front of the mast and down the outside to the intake beside the dock
-  path(q) { const { l, s } = this.port.size.box, up = s * 1.2, [a, , c] = q.at; return this.port.spec.open ? [q.at, [a, up, c], [s * .75, up, 0], [s * .75, this.r * 1.05 + s * .3 - this.deck, 0]] : [q.at, [a, up, c], [-l * .3, up, c]]; }
+  path(q) { const { l, s } = this.port.size.box, up = s * 1.2, [a, , c] = q.at, e = s * .75; return this.port.spec.open ? [q.at, [a, up, c], [e, up, c], [e, up, 0], [e, this.r * 1.05 + s * .3 - this.deck, 0]] : [q.at, [a, up, c], [-l * .3, up, c]]; }
+  // place of a load on that way, t seconds after its start: steady speed, soft start and end, round corners (the mean of the last SOFT seconds). turn: 0 along the deck, 1 across it
+  haulAt(h, t = h.t) {
+    const P = this.path(h.slot), v = this.port.size.haul, x = h.way === 'in' ? t : h.T - t, o = [0, 0, 0], n = 12;
+    for (let k = 0; k < n; k++) { let d = Math.max(0, x - SOFT * k / (n - 1)) * v, i = 0, g; while (i < P.length - 2 && d > (g = len(sub(P[i + 1], P[i])))) { d -= g; i++; } g = len(sub(P[i + 1], P[i])); const f = Math.min(1, d / g); for (let e = 0; e < 3; e++) o[e] += (P[i][e] + (P[i + 1][e] - P[i][e]) * f) / n; }
+    const { tube, box: { s } } = this.port.size; return { p: o, turn: this.port.spec.open ? clamp((tube - o[0]) / (tube - s * .75), 0, 1) : 0 };
+  }
+  // does the way of slot h lead over slot q? On open stations a load turns beside the first column, so there it also sweeps the next rows
+  beside(q, h) { return q.row === h.row || (this.port.spec.open && !q.col && Math.abs(q.row - h.row) < 2); }
+  // half sizes of a load along a and s
+  half(h, turn) { const { l, s } = this.port.size.box, k = GOODS[h.load.good].way === 'crate' ? [s * .37, s * .3] : [l / 2, s / 2], c = Math.cos(turn * Math.PI / 2), z = Math.sin(turn * Math.PI / 2); return [k[0] * c + k[1] * z, k[0] * z + k[1] * c]; }
+  // may a load start on its way? Never through a worker that is down in the same row, never into another load that is under way
+  may(h) {
+    if (this.workers.some((w) => { const q = w.low || w.asks; return q && this.beside(q, h.slot) && q.col <= h.slot.col; })) return false; const s = this.port.size.box.s;
+    for (const o of this.hauls) for (let t = 0; t < Math.min(h.T, o.T - o.t); t += .4) { const x = this.haulAt(h, t), y = this.haulAt(o, o.t + t), a = this.half(h, x.turn), b = this.half(o, y.turn); if (Math.abs(x.p[1] - y.p[1]) < s * 1.15 && Math.abs(x.p[0] - y.p[0]) < (a[0] + b[0]) * 1.08 && Math.abs(x.p[2] - y.p[2]) < (a[1] + b[1]) * 1.08) return false; } return true;
+  }
+  // may a worker go down to a slot? Not while a load still has to pass there
+  quiet(q) { const l = this.port.size.box.l * 1.15; return !this.hauls.some((h) => { if (!this.beside(q, h.slot) || h.slot.col < q.col) return false; const a = this.haulAt(h).p[0]; return h.way === 'in' ? a > q.at[0] - l : a < q.at[0] + l || h.slot === q; }); }
   get idle() { return this.workers.every((w) => !w.job); }
 }
 
+const SOFT = 1.4;
 const AT_BERTH = new Set(['dock', 'connect', 'work', 'release']);
 
 // ---------- a crew shuttle: takes people between landing pads and the ships that wait outside
@@ -86,7 +109,7 @@ class Shuttle {
   // it never enters the path that a moving ship still has to fly. A ship starts only when its path is empty (see Port.empty)
   blocked() {
     const { port, move } = this, p = move.p, d = sub(move.way[0], p), n = len(d) || 1, far = Math.min(n, 30 + move.v ** 2 / SHUTTLE.push[port.spec.size - 1]);
-    for (const s of port.here) { if (s === this.to?.ship || (!s.want && s.move.still && AT_BERTH.has(s.state))) continue; const way = s.want || s.move.way, now = port.gap(s, way, p); for (const k of [.33, .66, 1]) { const g = port.gap(s, way, add(p, d, far * k / n)); if (g < 1 && g < now - 1e-9) { this.by = s; return true; } } } return false;
+    for (const s of port.here) { if (s === this.to?.ship || (!s.want && s.move.still && AT_BERTH.has(s.state))) continue; for (const way of len(sub(s.move.p, p)) < s.model.len + port.space(s) + far ? [s.want || s.move.way, []] : [s.want || s.move.way]) { const now = port.gap(s, way, p); for (const k of [.33, .66, 1]) { const g = port.gap(s, way, add(p, d, far * k / n)); if (g < 1 && g < now - 1e-9) { this.by = s; return true; } } } } return false; // the path, and the ship itself: a way out of the path must not lead through the hull
   }
   // two shuttles: the one with the higher number stops when they would come too near in the next seconds, but never in the path of the other
   yields() {
@@ -99,7 +122,7 @@ class Shuttle {
 // ---------- the port
 export class Port {
   constructor(spec, seed = 1) {
-    this.r = dice(seed); this.spec = spec; this.size = SIZES[spec.size]; this.t = 0; this.log = []; this.fx = []; this.shuttles = []; this.pace = 1; this.cash = 5000 * spec.size ** 2;
+    this.r = dice(seed); this.spec = spec; this.size = SIZES[spec.size]; this.t = 0; this.count1 = 1; this.log = []; this.fx = []; this.shuttles = []; this.pace = 1; this.cash = 5000 * spec.size ** 2;
     this.berths = spec.berths.map((b, i) => new Berth(this, b, i));
     const cap = this.size.cap; this.cap = cap; this.stock = zero(); for (const g in GOODS) this.stock[g] = Math.round(cap * this.rand(.25, .75));
     this.open = { ...this.stock }; this.book = { arrived: zero(), left: zero(), made: zero(), used: zero() };
@@ -194,39 +217,42 @@ export class Port {
   }
   // the next job for a worker: bring a sold load off the ship, or put a bought load on it
   find(ship, b, w) {
+    if (!ship.model.hatches[w.col].ok) return false;
     for (const g of [...w.does.flatMap((k) => Object.keys(GOODS).filter((x) => GOODS[x].way === k))].sort((x, y) => (ship.hold[y] - ship.hold[x]) || 0)) {
-      if (ship.hold[g] >= 1 && !ship.buys.includes(g)) { const q = b.free((x) => !x.load, w); if (q && this.deal(ship, g, 'in')) { ship.hold[g]--; q.kept = true; w.out = { good: g, way: 'in' }; return this.send(w, { way: 'in', good: g, slot: q, from: b.hatch(w), to: q.at }, b); } }
+      if (ship.hold[g] >= 1 && !ship.buys.includes(g)) { const q = b.free((x) => !x.load, w); if (q && this.deal(ship, g, 'in')) { ship.hold[g]--; q.kept = true; return this.send(w, { way: 'in', good: g, slot: q, from: b.hatch(w), to: q.at, load: { id: this.count1++, good: g, way: 'in' } }, b); } }
       const q = b.free((x) => x.load?.good === g && x.load.way === 'out' && x.load.ship === ship, w); if (q) { q.kept = true; return this.send(w, { way: 'out', good: g, slot: q, from: q.at, to: b.hatch(w) }, b); }
     }
     return false;
   }
-  send(w, job, b) { w.job = job; w.phase = 'fetch'; w.move.go(...this.route(w, w.move.p, job.from)); if (job.way === 'in') { job.load = w.out; w.out = null; } w.wait = 0; w.b = b; return true; }
-  // cranes lift, cross and lower; others fly past the deck edge
-  route(w, a, z) { const h = this.size.box.s * (w.kind === 'crane' ? 3 : w.kind === 'drone' ? 2.6 : 1.5); return [[a[0], Math.max(a[1], h), a[2]], [z[0], Math.max(z[1], h), z[2]], z]; }
+  send(w, job, b) { w.job = job; w.phase = 'fetch'; w.b = b; w.wait = 0; this.hover(w, job.from); return true; }
+  // up, across, and wait over the place. Then down, when the way is free (toil)
+  hover(w, z) { const h = w.b.high, p = w.move.p; w.over = z; w.move.go(...(p[1] < h ? [[p[0], h, p[2]]] : []), [z[0], h, z[2]]); }
   toil(b, w, dt) {
-    const j = w.job; w.move.step(dt, w.speed, w.push); if (!w.move.still) return; if (w.wait > 0) { w.wait = Math.max(0, w.wait - dt); return; } if (!j) return;
+    const j = w.job; w.move.step(dt, w.speed, w.push, w.push * .12); if (w.low && w.move.p[1] > b.high * .9 && w.move.p[1] > w.move.was[1]) w.low = null; if (!w.move.still) return; w.last = w.wait; if (w.wait > 0) { w.wait = Math.max(0, w.wait - dt); return; } if (!j) return;
+    if (w.over) { const slot = w.over === j.slot.at; if (slot && !b.quiet(j.slot)) { w.asks = j.slot; return; } w.asks = null; if (slot) w.low = j.slot; w.move.go(w.over); w.over = null; return; }
     switch (w.phase) {
-      case 'fetch': w.phase = 'grab'; w.wait = w.grab; if (this.r() < w.stuck) { w.wait += this.rand(6, 16); this.say('trouble', `Berth ${b.id + 1}: a clamp sticks`); } return;
-      case 'grab': if (j.way === 'out') { j.load = j.slot.load; j.slot.load = null; j.slot.kept = false; } w.load = j.load; w.phase = 'carry'; w.move.go(...this.route(w, w.move.p, j.to)); return;
-      case 'carry': w.phase = 'set'; w.wait = w.grab; return;
-      case 'set': if (j.way === 'in') { j.slot.load = w.load; j.slot.kept = false; } else { b.ship.hold[j.good]++; b.ship.due--; } w.load = null; w.job = null; if (!b.ship || b.ship.state !== 'work' || this.t > b.ship.until) w.move.go(w.home); return;
+      case 'fetch': w.phase = 'grab'; w.wait = w.last = w.grab; if (this.r() < w.stuck) { w.wait = w.last += this.rand(6, 16); this.say('trouble', `Berth ${b.id + 1}: a clamp sticks`); } return;
+      case 'grab': if (j.way === 'out') { j.load = j.slot.load; j.slot.load = null; j.slot.kept = false; } w.load = j.load; w.phase = 'carry'; this.hover(w, j.to); return;
+      case 'carry': w.phase = 'set'; w.wait = w.last = w.grab; return;
+      case 'set': if (j.way === 'in') { j.slot.load = w.load; j.slot.kept = false; } else { b.ship.hold[j.good]++; b.ship.due--; } w.load = null; w.job = null; w.phase = ''; { const p = w.move.p, up = [p[0], b.high, p[2]]; if (!b.ship || b.ship.state !== 'work' || this.t > b.ship.until) w.move.go(up, [w.home[0], b.high, w.home[2]], w.home); else w.move.go(up); } return; // never stay down where loads pass
     }
   }
   // ---- loads between the deck and the stores. They go one behind the other, and all in one direction at a time, so they never meet
   store(b, dt) {
     for (const h of b.hauls) if ((h.t += dt) >= h.T) { h.over = true; if (h.way === 'in') this.stock[h.load.good]++; else { h.slot.load = h.load; h.slot.kept = false; } } if (b.hauls.some((h) => h.over)) b.hauls = b.hauls.filter((h) => !h.over);
-    if ((b.lift -= dt) > 0) return; const s = b.ship, back = b.free((x) => x.load && (x.load.way === 'in' || x.load.ship !== s || s.state !== 'work'));
-    const sells = s?.state === 'work' && this.t < s.until - 25 && b.slots.filter((x) => x.load || x.kept).length <= b.slots.length * .6, g = sells && s.buys.filter((x) => this.wants(s, x)).sort((x, y) => this.price(x) / GOODS[x].base - this.price(y) / GOODS[y].base)[0], e = g && b.free((x) => !x.load), out = !!e, busy = b.hauls[0]?.way;
-    const way = busy || (back && out ? (b.last === 'in' ? 'out' : 'in') : back ? 'in' : 'out'); if (busy && b.run >= 5 && (busy === 'in' ? out : back)) return; const q = way === 'in' ? back : e; if (!q) return;
-    const P = b.path(q), d = P.slice(1).map((p, i) => len(sub(p, P[i]))), v = this.size.haul, T = d.reduce((a, x) => a + x, 0) / v, meet = way === 'in' ? this.t + (d[0] + d[1]) / v : 0, gap = this.size.lift * .8; if (b.hauls.some((h) => Math.abs(h.meet - meet) < gap)) { if (way === 'in') return; }
-    if (way === 'in') { if (q.load.way === 'out') { q.load.ship.cash += q.load.paid; this.cash -= q.load.paid; q.load.ship.due--; } b.hauls.push({ load: q.load, way, slot: q, t: 0, T, meet }); q.load = null; }
-    else { const paid = this.price(g); if (!this.deal(s, g, 'out')) return; this.stock[g]--; s.due++; q.kept = true; b.hauls.push({ load: { good: g, way: 'out', ship: s, paid }, way, slot: q, t: 0, T, meet: -this.t }); }
+    if ((b.lift -= dt) > 0) return; const s = b.ship, busy = b.hauls[0]?.way, make = (q, load, way) => { const P = b.path(q), h = { load, way, slot: q, t: 0 }; h.T = P.slice(1).reduce((n, p, i) => n + len(sub(p, P[i])), 0) / this.size.haul + SOFT; return b.may(h) ? h : null; };
+    const backs = b.slots.filter((x) => !x.kept && x.load && (x.load.way === 'in' || x.load.ship !== s || s.state !== 'work')), sells = s?.state === 'work' && this.t < s.until - 25 && b.slots.filter((x) => x.load || x.kept).length <= b.slots.length * .6;
+    const wish = sells ? s.buys.filter((x) => this.wants(s, x)).sort((x, y) => this.price(x) / GOODS[x].base - this.price(y) / GOODS[y].base) : [], outs = wish.flatMap((g) => b.slots.filter((x) => !x.kept && !x.load && b.serves(s, x.col, g)).map((q) => [q, g])), back = backs.length, out = outs.length;
+    const way = busy || (back && out ? (b.last === 'in' ? 'out' : 'in') : back ? 'in' : 'out'); if (busy && b.run >= 5 && (busy === 'in' ? out : back)) return;
+    let h = null; if (way === 'in') for (const q of backs) { if ((h = make(q, q.load, way))) break; } else for (const [q, g] of outs) { if ((h = make(q, { id: this.count1, good: g, way: 'out', ship: s, paid: this.price(g) }, way))) break; } if (!h) { if (back || out) b.lift = .5; return; } const q = h.slot;
+    if (way === 'in') { if (q.load.way === 'out') { q.load.ship.cash += q.load.paid; this.cash -= q.load.paid; q.load.ship.due--; } q.load = null; } else { if (!this.deal(s, h.load.good, 'out')) return; this.count1++; this.stock[h.load.good]--; s.due++; q.kept = true; }
+    b.hauls.push(h);
     b.run = b.last === way ? b.run + 1 : 1; b.last = way; b.lift = this.size.lift * this.rand(.8, 1.3);
   }
   live(dt) { const w = WORK[this.spec.fleet], k = this.size.pace * dt / 60; for (const g in w.makes) { const n = Math.min(w.makes[g] * k, Math.max(0, this.cap - this.stock[g] - this.coming(g))); this.stock[g] += n; this.book.made[g] += n; } for (const g in w.uses) { const n = Math.min(w.uses[g] * k, this.stock[g]); this.stock[g] -= n; this.book.used[g] += n; this.cash += n * GOODS[g].base * 1.1; } }
 
   step(dt = TICK) {
-    this.t += dt; this.live(dt); if ((this.next -= dt) <= 0) { this.next = this.rand(...this.size.next); this.arrive(); }
+    this.t += dt; for (const b of this.berths) { b.deck0 = b.deck; b.line0 = b.line; b.door0 = b.door; } this.live(dt); if ((this.next -= dt) <= 0) { this.next = this.rand(...this.size.next); this.arrive(); }
     for (const s of [...this.here]) this.fly(s, dt);
     for (const s of this.shuttles) s.step(dt);
     for (const b of this.berths) { for (const w of b.workers) this.toil(b, w, dt); this.store(b, dt); this.iris(b, dt); }

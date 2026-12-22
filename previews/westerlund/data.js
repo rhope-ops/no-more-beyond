@@ -6,11 +6,15 @@ export const FACTIONS = [
   ['spc', 'Spacers', 'Families who built their own fleet: faded containers, gold foil, patched cloth, ice.'],
   ['xft', 'Xenoforms', 'Grown machines. No windows, no engines, no guns, no front. Their parts drift.'],
 ];
-// Second round: one language per faction, two to choose from. The models live in fleet-*.js.
+// Second round: one language per faction, two to choose from. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
 export const FLEETS = [
   ['f2-spc', 'Spacers', 'Working haulers owned by families. Standard parts, clamped on where they are needed.', 'spc'],
   ['f2-exu', 'Exun', 'The navy of the inner planets: Earth, Mars, Luna and Mercury.', 'exu'],
   ['f2-jsn', 'Jovian Systems Navy', 'Black and silent. The weapons stay behind doors until the fight starts.', 'jsn'],
+  ['f2-nmb', 'NMB Corp', 'Corporate money: white ceramic, black glass, one saffron line. The guns are a line in the budget.', 'nmb'],
+  ['f2-gfd', 'Golden Federation', 'An old state that still parades, with old guns in good order.', 'gfd'],
+  ['f2-mma', 'Accelerationists', 'People who leave the human body behind. They copy the Xenoforms, but the copy has tells.', 'mma'],
+  ['f2-xft', 'Xenoforms', 'Machines that build themselves. Nobody can tell what a part does.', 'xft', true],
 ];
 export const KINDS = [['ship', 'Ships'], ['craft', 'Small craft'], ['station', 'Stations'], ['port', 'Port'], ['mod', 'Modules']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
