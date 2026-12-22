@@ -9,7 +9,8 @@ What is scanned, by tool:
     Bash                        the command, only when it can send something out (outgoing(): a client in
                                 CLIENTS, a URL, or a git verb in GIT_OUT). A local command passes
                                 unread. Limit: a payload that a script or an interpreter builds at run time.
-    every other tool            every string of the input, and the files it names.
+    every other tool            every string of the input, and the files it names: each real file once, against the
+                                `skip:` and `block:` lines by its path relative to the repo root (named_files()).
 Output: exit 0 lets the tool call run; exit 2 blocks it, and the masked findings go to stderr. Any error blocks: also
 a project's own finders (scripts/check_content_local.py) that cannot be loaded block every call that is scanned.
 Run: check_content.py imports it for --hook; not run alone.
@@ -192,12 +193,42 @@ def _hook(stdin_text):
     found += [f for f in scan_text("\n".join(recipients), "mail recipients", deny, allow, dod, terms) if f[2] != "email"]
     found += [(p, 0, "unscanned", "named file missing or unreadable") for p in strict
               if not (os.path.isfile(full(p)) and os.access(full(p), os.R_OK))]
-    files = [full(p) for p in paths if os.path.isfile(full(p))]
-    if sum(os.path.getsize(f) for f in files) > HOOK_MAX_BYTES:
+    top = os.path.realpath(root)
+    files = named_files([full(p) for p in paths], top)
+    stopped = [rel for rel, names in files.items() if any(blocked(n, allow) for n in names)]
+    found += [(rel, 0, "blocked", BLOCKED) for rel in stopped]
+    if sum(os.path.getsize(os.path.join(top, rel)) for rel in files) > HOOK_MAX_BYTES:
         found.append(("named files", 0, "unscanned", f"over {HOOK_MAX_BYTES} bytes in total: send fewer files per call"))
     else:
-        found += scan_files(files, root, deny, allow, dod, named=True, terms=terms)
+        found += scan_files([rel for rel in files if rel not in stopped], top, deny, allow, dod, named=True, terms=terms)
     return verdict(found, name or "tool")
+
+
+def named_files(paths, top):
+    """The files a call names, each real file once: a publish call names one file in up to four fields (file_path,
+    file_paths, files, mcp_call), and the size limit must count it once.
+
+    Args:
+        paths: the full paths the call names; a path that is not a file is left out.
+        top: the real path of the repo root.
+
+    Returns:
+        {real path relative to top: the names relative to top that a `block:` line can match}. The names are the real
+        path and the path as the call gives it, also through a symlink to the repo; a link between the two (a link to
+        a link) is not a name. A `skip:`
+        line sees only the real path (scan_files): a link in a skipped folder must not hide a file outside it.
+    """
+    out = {}
+    for path in filter(os.path.isfile, paths):
+        real = os.path.relpath(os.path.realpath(path), top).replace(os.sep, "/")
+        given = head = os.path.abspath(path)
+        names = out.setdefault(real, {real})
+        names.add(os.path.relpath(given, top).replace(os.sep, "/"))
+        while head != os.path.dirname(head):
+            head = os.path.dirname(head)
+            if os.path.realpath(head) == top:  # also a repo folder that the call reaches through a symlink
+                names.add(os.path.relpath(given, head).replace(os.sep, "/"))
+    return out
 
 
 def scan_write(name, tool_input, full, root, deny, allow, dod, terms):

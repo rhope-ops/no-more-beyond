@@ -34,12 +34,12 @@
   "scripts/check_blocks.py": "c48ca75113c3cc223f3e5e3f14d20be8652fc4ed697141512d0560aecacf6569",
   "scripts/check_content.py": "efafb44178b1bf3e28ad0089fd76b40e23a3b714c48766ca02c4c03148946c4f",
   "scripts/check_content_finders.py": "9392028385a2ee47fc8f76c2742d5206ec1a4b40c28b9dd22548d52082683034",
-  "scripts/check_content_hook.py": "69af73d6f6ad29d24b8651da3b0ed065aac46001a84820c0374fe8e5adee9963",
+  "scripts/check_content_hook.py": "768dcba25be75e0005c8cf4d62bb5c1c048cd211a4235dad9d214f2a4b90952b",
   "scripts/check_content_scan.py": "d8e3cace15f2e3d58406a090ecf4aa1b7655fabfc0242aec3abfa2c806a97e49",
   "scripts/check_content_scan_settings.py": "633d9e24bc9f22d182484df1f9cd599a8cccff53dc546dc10108aa0e1cc93193",
   "scripts/check_content_scan_words.py": "608ff53b1e83e8c4ec749b02f375118885de3fd440cb9671876674770d2a24fc",
   "scripts/check_content_test.py": "518b0afc8fd207b1cbd251136fc28104dc9ac2ba39fc97219d047d7de3a96071",
-  "scripts/check_content_test_blocks.py": "a04a0d9ffbeff5eb938ccadd1221a608d30cc0a7a0cbc4a10593f737f62dccf8",
+  "scripts/check_content_test_blocks.py": "3d5356bbfbfe83f451f82be7f75b41ffb74cb3745828185b07db91ed82b539c7",
   "scripts/check_content_test_cli.py": "f41b9269e7eeaffc3900acbab6c555957c97881d6ecfc2c5e226a063ade8c2c2",
   "scripts/check_content_test_local.py": "b889bb80a3719beeed2adbf1177dd1b1fedea0ccbf3adb92d36a97eccd94751d",
   "scripts/check_instructions.py": "6e231101adc76d759cb8ce8d6493cea46b8c4922cf890b1d59d67f382825e11d",
@@ -85,6 +85,8 @@
   ".github/workflows/check.yml",
   "AGENTS.md (kit sections)",
   "scripts/check.sh",
+  "scripts/check_content_hook.py",
+  "scripts/check_content_test_blocks.py",
   "scripts/session_checkin.sh"
  ],
  "version": "13.1.1"
