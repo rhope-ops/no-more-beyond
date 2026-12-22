@@ -269,6 +269,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 
 - "the Reach integrate living hulls with their mechanical ships ... i want to imagine Reach ships as being: the pilot is the ship itself, with the brain being transferrable into a "new" body. they'll need to be reworked; the metahumans that form the Reach are often barely recognizable as human anymore."
 - Working text for the builders: one mind and no crew, so no windows, bridge or crew ring; the brain core is the only escape pod; tissue only where it does work; no skeleton or animal figures.
+- "Reach likes to work in medium to large size fleets" (the Maintainer, 2026-12-22).
 - DEC (the Maintainer, 2026-12-22, "Yes, minds return"): a Reach mind can escape a lost fight in its core and come back later in a new body. Working text: the same mind keeps its name and remembers the player; only the loss of the core kills it for good.
 
 ### New faction: the Congress (the Maintainer, 2026-12-22)
