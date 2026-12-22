@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Westerlund sounds, round 4: weapons, defenses, boarding, places and interface. Original synthesis, numpy and scipy only.
 
-The methods (plates, blasts, rooms, mix, master) come from westerlund_sfx.py. Each sound has three ideas, each idea
+The methods (plates, blasts, rooms, mix, master) come from westerlund_sfx.py. Each sound has three ideas (two have two), each idea
 two worlds: A = what the crew hears through the hull or in the cabin, B = the film version. Rules of the Maintainer: no rattle
 (no bouncing parts, no loose plates, no ticking tails, no random clicks; each blow is one blow) and nothing like a cartoon
 (Perdition's Reach is tissue under load: tendons, a slow pulse; no monster voices and no screams).
@@ -21,12 +21,14 @@ from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
+from scipy.signal import butter, sosfilt, sosfiltfilt
 
 from westerlund_sfx import (MEMBRANE, PEAK, SR, WRONG, G_bp, G_lp, Mix, N, T, blast, conv, crack, curve, db, jet, lo, master,
-                            mp3_peak, norm, plate, pulse, ring, scrape, shaped, smooth_noise, st, sub, voice, wide)
+                            mp3_peak, norm, plate, pulse, ring, scrape, shaped, smooth_noise, st, sub, wide)
 
 ROUND, SOUNDS = 4, {}
-KBPS = {'A': '96k', 'B': '128k'}  # the hull world has little above 2 kHz, so it needs less
+KBPS = {'A': '64k', 'B': '112k'}  # the hull world has little above 2 kHz, so it needs less
+MID = -11  # dB: a small speaker plays only what is above 200 Hz, so that part must not be weaker than this against the whole
 
 
 def sound(name, title, group, loudness=(-15, -12)):
@@ -120,9 +122,9 @@ def charge_bank(m, r):
 @_s
 def charge_field(m, r):
     """Union magnet: two notes that do not agree come closer until the beating between them stops."""
-    n = N(3.2); g = curve(n, (0, 9), (2.9, .4), (3.2, .2)); e = env(n, 2.2, .8, .2)
-    m.add(tones(r, n, [(62, 1), (62 + g, 1), (124, .5), (124 + 2 * g, .5), (248, .3), (248 + 3 * g, .3)], .001) * e, 0)
-    m.add(tones(r, n, [(744 + 5 * g, .5), (744, .5), (1116 + 7 * g, .25)], .001) * e ** 2, (None, -12))
+    n = N(3.2); g = curve(n, (0, 3.4), (2.9, .3), (3.2, .2)); e = env(n, 2.2, .8, .2)
+    m.add(tones(r, n, [(62, 1), (62 + g, 1), (124, .5), (124 + 2 * g, .5), (248, .3), (248 + g, .2)], .001) * e, 0)
+    m.add(tones(r, n, [(744 + g, .3), (744, .5), (1116, .25)], .001) * e ** 2, (None, -12))
     return m.out((2.4, 4500, -7), (5, 1000), 3.2, fade=.1)
 
 
@@ -131,7 +133,7 @@ def charge_reactor(m, r):
     """Particle beam: the drive goes quiet to feed it, a hollow note of vacuum pumps falls while a pressure rises."""
     n = N(3.2); e = env(n, 2.6, .4, .2)
     m.add(hum(r, n, curve(n, (0, 196), (3, 92)), 5, 1.3) * curve(n, (0, .7), (2.2, .5), (3.1, 0)), (-6, -5))
-    m.add(air(r, n, curve(n, (0, 90), (3, 260)), .5) * e, (0, 0))
+    m.add(air(r, n, curve(n, (0, 90), (3, 260)), .5) * e, (0, 0)); m.add(air(r, n, 2400 + 900 * e, .8) * e, (None, -11))
     m.add(tones(r, n, [(51, 1), (76.5, .5)], .002) * e, (2, 0))
     return m.out((2.0, 3000, -9), (7, 900), 3.2, fade=.1)
 
@@ -169,7 +171,7 @@ def spine_bell(m, r):
         m.add(blow(r, m.ab(31, 66), 3, 3.4, 2.4, m.ab(1200, 5200), .25, 600), (2 + d, 3 + d), t)
         m.add(sub(r, 2.2, 34, .5), (2, -1), t)
     m.add(blast(r, 1.2, 7000, 110, .06, .3, .3, 4), (-12, 1), .055)
-    n = N(3.4); m.add(tones(r, n, [(65, 1), (98, .6), (131, .3), (196, .15)], .002) * fall(n, 1.1, .03), (-5, -7), .08)
+    n = N(3.4); m.add(tones(r, n, [(65, 1), (98, .8), (196, .6), (294, .4)], .002) * fall(n, 1.3, .03), (1, -1), .08)
     return m.out((3.0, 4200, -6), (8, 1000), 3.8, fade=.8)
 
 
@@ -197,8 +199,8 @@ def pdl_sweep(m, r):
 
 @_s
 def pdl_quiet(m, r):
-    """Cold laser: almost only the pumps, a wide soft pressure that breathes four times a second."""
-    n = N(3.4); b = beat(n, 4.2, .55, 1)
+    """Cold laser: almost only the pumps, a wide soft pressure that breathes slowly."""
+    n = N(3.4); b = beat(n, 1.4, .4, 1)
     m.add(air(r, n, 420, .9) * b, (-2, 0)); m.add(tones(r, n, [(88, 1), (132, .6), (176, .4), (1410, .12)], .003) * (.5 + .5 * b), (1, 0))
     return m.out((1.4, 5000, -12), (5, 900), 3.4, fade=.1)
 
@@ -222,8 +224,8 @@ def lance_choir(m, r):
     """Federation, five ports: five notes of one low organ chord start one after the other and burn together."""
     n = N(3.4)
     for i, f in enumerate((55, 82.4, 110, 164.8, 246.9)):
-        k = n - N(i * .11); m.add(hum(r, k, f, 7, .8) * env(k, .05, 1.8, .9), (-1 - i, -2 - i), i * .11, (i - 2) * .3)
-    e = env(n, .5, 1.6, 1.0); m.add(jet(r, n, 900, .3, 1.5) * e, (-14, -2)); m.add(sub(r, 1.6, 30, .5), (1, 0))
+        k = n - N(i * .11); m.add(hum(r, k, f, 7, .8) * env(k, .05, 1.8, .9), (1 - i * .5, 1 - i * .5), i * .11, (i - 2) * .3)
+    e = env(n, .5, 1.6, 1.0); m.add(jet(r, n, 1300, .3, 1.0) * e, (-16, -9)); m.add(sub(r, 1.6, 30, .5), (1, 0))
     return m.out((3.4, 5000, -5), (8, 1100), 3.9, fade=.6)
 
 
@@ -289,16 +291,6 @@ def beam_water(m, r):
     m.add(air(r, n, curve(n, (0, 900), (.6, 180), (3.8, 90)), .7) * fall(n, .7, .06), (0, 0))
     m.add(tones(r, n, [(311, 1), (467, .6), (838, .4), (1245, .25)], .002, 2, .8) * e, (-5, -2)); m.add(sub(r, 2.4, 27, .9, .1, .3), (1, -2))
     return m.out((3.2, 4200, -4), (4, 1600), 4.0, fade=.9)
-
-
-@_s
-def beam_inside(m, r):
-    """In the head (bed): a tone that seems to rise for ever, and under it the slow beat of the pumps."""
-    n = N(4.4); t = T(n); y = np.zeros(n)
-    for k in range(7):  # a rising tone with no end: seven octaves, each louder in the middle of the range
-        q = (t / 4.4 + k / 7) % 1; f = 55 * 2 ** (q * 7); y += np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * q) ** 4 * (f / 200 + 1) ** -.7
-    m.add(y, (-2, 0)); m.add(tones(r, n, [(38, 1), (57, .5)], .003) * beat(n, 1.1, .7, 2), (1, -1)); m.add(air(r, n, 3000, .5), (None, -20))
-    return m.out((2.0, 4000, -10), (5, 1500), 4.4, fade=.15)
 
 
 def _s(f):
@@ -452,14 +444,6 @@ def collapse_silence(m, r):
     return m.alien((2.6, 3600, -9), 3000, 3.2, .3)
 
 
-@_s
-def collapse_burn(m, r):
-    """It burns out: a wall of white noise folds down into a rumble that rolls under the ship for three seconds."""
-    n = N(3.8); m.add(shaped(wide(n, r, .7), lambda ff, t: G_lp(ff, 90 + 5200 * np.exp(-t / .28), 1.5), 1024) * fall(n, 1.1, .03), (-1, 3))
-    m.add(sub(r, 3.2, 24, 1.3, .6, .15), (4, 2)); m.add(jet(r, n, 120, .3, .9) * fall(n, 1.5, .5), (0, -1))
-    return m.out((3.8, 2600, -6), (10, 700), 4.3, fade=1.2)
-
-
 def _s(f):
     return sound('mine', 'Mine', 'weapons', (-14, -11))(f)
 
@@ -509,7 +493,7 @@ def take_gone(m, r):
 def take_black_line(m, r):
     """The black line: a thin note, too pure, passes from side to side, and everything that it touched stops sounding."""
     n = N(1.8); e = env(n, .4, .7, .5); q = curve(n, (0, -.9), (1.8, .9))
-    m.add(st(tones(r, n, [(1244, .5), (1249, .5)], .0003, 2, 0).mean(axis=0) * e, q), (-8, -3)); m.add(tones(r, n, [(41, 1), (62.5, .5)], .002) * e, (2, 2))
+    m.add(st(tones(r, n, [(1244, .5), (1244.7, .5)], .0003, 2, 0).mean(axis=0) * e, q), (-8, -3)); m.add(tones(r, n, [(41, 1), (62.5, .5)], .002) * e, (2, 2))
     m.add(sub(r, 2.0, 25, .8, .3, .2), (3, 2), 1.15); m.add(air(r, N(1.4), 260, .5) * fall(N(1.4), .4, .02), (-2, 1), 1.15)
     return m.alien((4.2, 5000, -4), 3400, 3.4, .9)
 
@@ -555,31 +539,31 @@ def _s(f):
     return sound('flak-battery', 'Flak battery (bed)', 'defenses', (-18, -16))(f)
 
 
-def flak_shot(r, f, top, tau=.09):
-    n = N(.5); y = st(np.sin(2 * np.pi * np.cumsum(f * (1 + .9 * np.exp(-T(n) / .02))) / SR) * fall(n, tau, .006))
-    return norm(y) + .55 * norm(shaped(wide(n, r, .4), lambda q, t: G_lp(q, 90 + top * np.exp(-t / .035), 1.6)) * fall(n, tau * .8, .010))
+def flak_shot(r, f, top, tau=.09, up=.010):
+    n = N(.8); y = st(np.sin(2 * np.pi * np.cumsum(f * (1 + .9 * np.exp(-T(n) / .02))) / SR) * fall(n, tau, .006))
+    return norm(y) + .55 * norm(shaped(wide(n, r, .4), lambda q, t: G_lp(q, 90 + top * np.exp(-t / .035), 1.6)) * fall(n, tau * .8, up))
 
 
 @_s
 def flak_four(m, r):
-    """Four guns, seven rounds a second: soft heavy thumps, evenly spread over the hull, that roll like a drum."""
-    for i in range(28):
-        m.add(flak_shot(r, (62, 55, 68, 58)[i % 4], m.ab(500, 1500)) * r.uniform(.8, 1), (0, 0), i / 7 + r.uniform(0, .008))
+    """Four guns that share one slow rhythm: broad soft pushes from bow to stern that flow into each other."""
+    for i in range(12):
+        m.add(st((flak_shot(r, (52, 46, 56, 49)[i % 4], m.ab(420, 1100), .17, .045)).mean(axis=0), (i % 4 - 1.5) * .4), (0, 0), i / 3)
     m.add(lo(wide(N(4.2), r, .5), 220, 2), (-8, -9)); return m.out((1.4, 3000, -10), (6, 900), 4.2, fade=.12)
 
 
 @_s
 def flak_heavy(m, r):
-    """Two large guns take turns, three rounds a second: a deep one and a deeper one, with a bark of gas on top."""
-    for i in range(12):
-        m.add(flak_shot(r, (47, 39)[i % 2], m.ab(420, 2000), .15), (1, 1), i / 3)
+    """Two large guns take turns, two rounds a second: a deep one and a deeper one, with a bark of gas on top."""
+    for i in range(8):
+        m.add(flak_shot(r, (47, 39)[i % 2], m.ab(420, 2000), .19), (1, 1), i / 2)
     m.add(lo(wide(N(4.2), r, .4), 160, 2), (-10, -11)); return m.out((2.0, 2800, -8), (7, 900), 4.2, fade=.12)
 
 
 @_s
 def flak_saw(m, r):
     """One fast gun: sixty rounds a second are no longer rounds, they are one brown, smooth, tearing note."""
-    n = N(4.0); b = beat(n, 61 * (1 + .01 * smooth_noise(n, 4, r)), .85, 1.6); top = m.ab(450, 1900)
+    n = N(4.0); b = beat(n, 61 * (1 + .01 * smooth_noise(n, 4, r)), .3, 1); top = m.ab(450, 1900)
     m.add(shaped(wide(n, r, .4), lambda f, t: G_lp(f, top, 1.4)) * b, (0, 0)); m.add(hum(r, n, 61, 6, .7, .006), (2, -1)); return m.out((1.3, 3600, -11), (5, 1000), 4.0, fade=.12)
 
 
@@ -590,7 +574,7 @@ def _s(f):
 @_s
 def intercept_puff(m, r):
     """Far out: a round dull burst with no edge, and its own short echo from the hull."""
-    m.add(blast(r, 1.2, 1900, 100, .09, .22, .2, 3, attack=.004), (-2, 1)); m.add(sub(r, 1.2, 46, .28), (2, 0)); return m.out((2.0, 2600, -7), (6, 900), 1.9, fade=.5)
+    m.add(blast(r, 1.2, 1300, 100, .12, .16, .2, 3, attack=.004), (-2, 1)); m.add(sub(r, 1.2, 46, .28), (2, 0)); return m.out((2.0, 2600, -7), (6, 900), 1.9, fade=.5)
 
 
 @_s
@@ -602,9 +586,9 @@ def intercept_near(m, r):
 
 @_s
 def intercept_two(m, r):
-    """Two at one time: one left and high, one right and low, a quarter of a second apart."""
-    for t, f, q in ((0, 52, -.6), (.26, 40, .6)):
-        m.add(blast(r, 1.2, 60 * f, 100, .08, .24, .2, 3.5, attack=.002), (-2, 1), t); m.add(st(sub(r, 1.2, f, .3), q), (2, 0), t)
+    """Two at one time: one left and high, one right and low, less than half a second apart."""
+    for t, f, q in ((0, 58, -.6), (.42, 34, .6)):
+        m.add(blast(r, 1.2, m.ab(30, 75) * (f - 20), 100, .08, .3, .2, 3.5, attack=.002), (-2, 1), t); m.add(st(sub(r, 1.2, f, .3), q), (2, 0), t)
     return m.out((2.4, 3200, -7), (6, 950), 2.2, fade=.6)
 
 
@@ -705,7 +689,7 @@ def scalehit_tile(m, r):
 @_s
 def scalehit_bone(m, r):
     """Bone plate: it bends before it breaks. One thick dull break, with the weight of the round behind it."""
-    n = N(.5); m.add(shaped(wide(n, r, .5), lambda f, t: G_bp(f, 900 * np.exp(-t / .16) + 160, .8)) * fall(n, .12, .006), (-3, 3)); m.add(blow(r, m.ab(54, 88), 8, .9, .3, 1500, .6, 300), (2, 1)); m.add(sub(r, 1.2, 39, .32), (3, 1)); return m.out((1.6, 3000, -9), (6, 900), 1.8, fade=.5)
+    k = N(.42); m.add(groan(r, k, curve(k, (0, 46), (.4, 118)), plate(r, 97, .4, .3, 1.5, 1400, .5, 450), .8) * env(k, .3, .08, .04), (0, 0)); n = N(.5); m.add(shaped(wide(n, r, .5), lambda f, t: G_bp(f, 900 * np.exp(-t / .16) + 160, .8)) * fall(n, .12, .006), (-3, 3), .38); m.add(blow(r, m.ab(54, 88), 8, .9, .3, 1500, .6, 300), (2, 1), .38); m.add(sub(r, 1.2, 39, .32), (3, 1), .38); return m.out((1.6, 3000, -9), (6, 900), 1.8, fade=.5)
 
 
 def _s(f):
@@ -740,7 +724,7 @@ def _s(f):
 @_s
 def overload_break(m, r):
     """The field note climbs, splits in two, and tears. Then the mains hum of the ship is all that is left."""
-    n = N(1.5); u = T(n) / 1.5; f = 110 * 2 ** (1.6 * u ** 1.5); m.add(tones(r, n, [(f * k * (1 + s * .02 * u), k ** -.7) for k in (1, 2, 3, 5) for s in (-1, 1)], .002) * (.25 + .75 * u) * (1 - u ** 20), (0, 0))
+    n = N(1.5); u = T(n) / 1.5; f = 110 * 2 ** (1.6 * u ** 1.5); m.add(tones(r, n, [(f * k * (1 + s * .003 * u), k ** -.7) for k in (1, 2, 3, 5) for s in (-1, 1)], .002) * (.25 + .75 * u) * (1 - u ** 20), (0, 0))
     m.add(blast(r, 1.6, 7600, 130, .07, .35, .3, 5), (-6, 3), 1.45); m.add(sub(r, 1.8, 37, .5), (3, 1), 1.45); k = N(1.8); m.add(hum(r, k, 50, 5, .9) * fall(k, .9, .05), (-6, -9), 1.5); return m.out((2.4, 5000, -7), (5, 1300), 3.5, fade=.7)
 
 
@@ -796,7 +780,7 @@ def over_hard(m, r):
 @_s
 def over_full(m, r):
     """The store is full: slow waves of heat run round the shield, faster each time, until they join."""
-    n = N(2.8); u = T(n) / 2.8; m.add(jet(r, n, 420 + 300 * u, .25, .8) * beat(n, 2 + 14 * u ** 2, .85 - .5 * u, 1.3) * env(n, .2, 2.2, .35), (-3, 1)); m.add(hum(r, n, 55 * (1 + .5 * u), 6, .8) * env(n, .3, 2.1, .35), (1, -1)); return m.out((2.2, 4000, -8), (5, 1100), 3.0, fade=.4)
+    n = N(2.8); u = T(n) / 2.8; m.add(jet(r, n, 420 + 300 * u, .25, .8) * beat(n, 1.4 + 4 * u ** 2, .7 - .5 * u, 1) * env(n, .2, 2.2, .35), (-3, 1)); m.add(hum(r, n, 55 * (1 + .5 * u), 6, .8) * env(n, .3, 2.1, .35), (1, -1)); return m.out((2.2, 4000, -8), (5, 1100), 3.0, fade=.4)
 
 
 @_s
@@ -902,7 +886,7 @@ def ram_line(m, r):
 def ram_room(m, r):
     """In the room next to it: the wall itself is the loudspeaker. Paint, plate and air move at one time, then your ears ring."""
     m.add(blast(r, 1.4, m.ab(1400, 6500), 100, .08, .25, .2, 5), (0, 3)); m.add(blow(r, m.ab(52, 112), 4, 1.6, .7, m.ab(1500, 5200), .3, 700), (3, 3)); m.add(sub(r, 1.8, 37, .5), (4, 2)); n = N(2.4)
-    m.add(tones(r, n, [(2637, 1), (2643, .6)], .0002) * env(n, .5, .4, 1.4), (-24, -20), .2); return m.out((.9, 4000, -10), (3, 2800), 2.9, fade=.7)
+    m.add(tones(r, n, [(2637, 1), (2637.6, .5)], .0002) * env(n, .5, .4, 1.4), (-24, -20), .2); return m.out((.9, 4000, -10), (3, 2800), 2.9, fade=.7)
 
 
 def _s(f):
@@ -989,7 +973,7 @@ def hatch_charge(m, r):
 def hatch_wheel(m, r):
     """Opened by hand from outside: a wheel turns, heavy grease and steel, three long pulls, and the bolts draw back as one."""
     for i in range(3):
-        n = N(.62); m.add(groan(r, n, 60 + 14 * i, plate(r, 118, .4, .25, 1.5, 1700, .5, 700), .5) * env(n, .2, .15, .25), (-1, -1), i * .66)
+        n = N(.62); m.add(groan(r, n, 98 + 20 * i, plate(r, 168, .4, .25, 1.5, 2200, .4, 900), .5) * env(n, .2, .15, .25), (-1, -1), i * .66)
     m.add(blow(r, m.ab(62, 124), 7, 1.2, .5, m.ab(1400, 2800), .5, 600), (3, 3), 2.0); m.add(sub(r, .9, 44, .18), (1, -1), 2.0); return m.out((1.3, 3600, -10), (3, 1500), 3.1, fade=.5)
 
 
@@ -1140,7 +1124,7 @@ def collide_glance(m, r):
 @_s
 def collide_debris(m, r):
     """A wreck part hits: one dead mass against a living hull. It does not bounce; it leans, turns and goes away."""
-    m.add(blow(r, m.ab(48, 85), 10, 1.8, .8, m.ab(1100, 2600), .45, 420), (3, 3)); m.add(sub(r, 1.6, 36, .4), (3, 1)); n = N(1.4); m.add(groan(r, n, curve(n, (0, 52), (1.4, 33)), plate(r, 66, .6, .4, 1.6, 1000, .5, 350), .6) * env(n, .15, .3, .9), (-3, -2), .15); return m.out((2.2, 2800, -7), (7, 950), 2.5, fade=.7)
+    m.add(blow(r, m.ab(73, 118), 6, 1.4, .5, m.ab(1500, 3000), .35, 700), (4, 4)); m.add(sub(r, 1.6, 40, .3), (3, 1)); n = N(1.4); m.add(groan(r, n, curve(n, (0, 52), (1.4, 33)), plate(r, 66, .6, .4, 1.6, 1000, .5, 350), .6) * env(n, .15, .3, .9), (-3, -2), .15); return m.out((2.2, 2800, -7), (7, 950), 2.5, fade=.7)
 
 
 def _s(f):
@@ -1185,7 +1169,7 @@ def bay_vacuum(m, r):
 def bay_hand(m, r):
     """By hand: a big gun or a door is turned with a crank. Four slow strokes, each one ends in the same tooth."""
     for i in range(4):
-        n = N(.6); m.add(groan(r, n, curve(n, (0, 44), (.6, 66)), plate(r, 92, .5, .3, 1.6, 1200, .5, 450), .5) * env(n, .2, .2, .18), (0, 0), i * .72); m.add(blow(r, m.ab(71, 106), 9, .6, .2, 1200, .6, 350), (0, 0), i * .72 + .56)
+        n = N(.6); m.add(groan(r, n, curve(n, (0, 44), (.6, 66)), plate(r, 92, .5, .3, 1.6, 1200, .5, 450), .5) * env(n, .2, .2, .18), (0, 0), i * .72); m.add(blow(r, m.ab(96, 142), 5, .6, .2, 1700, .4, 600), (2, 2), i * .72 + .56)
     return m.out((1.6, 2600, -9), (4, 1000), 3.4, fade=.5)
 
 
@@ -1484,14 +1468,14 @@ def near_dark(m, r):
 @_s
 def near_flock(m, r):
     """The flock turns: four hundred bodies, one movement. A wide dark wing goes over the ship and comes back."""
-    n = N(3.4); e = .15 + np.exp(-((T(n) - .9) / .4) ** 2) + .8 * np.exp(-((T(n) - 2.3) / .5) ** 2); m.add(shaped(wide(n, r, .95), lambda f, t: G_bp(f, 420 + 500 * np.exp(-((t - .9) / .4) ** 2) + 350 * np.exp(-((t - 2.3) / .5) ** 2), .5)) * e * beat(n, 19, .35, 1) * env(n, .2, 2.5, .7), (-2, 1)); m.add(tones(r, n, [(47 * w, w ** -1) for w in WRONG[:4]], .01, 5) * e, (1, -1)); return m.alien((3.6, 4200, -5), 2600, 3.7, .8)
+    n = N(3.4); e = .15 + np.exp(-((T(n) - .9) / .4) ** 2) + .8 * np.exp(-((T(n) - 2.3) / .5) ** 2); m.add(shaped(wide(n, r, .95), lambda f, t: G_bp(f, 420 + 500 * np.exp(-((t - .9) / .4) ** 2) + 350 * np.exp(-((t - 2.3) / .5) ** 2), 1.0)) * e * env(n, .2, 2.5, .7), (-2, 1)); m.add(tones(r, n, [(47 * w, w ** -1) for w in WRONG[:4]], .01, 5) * e, (1, -1)); return m.alien((3.6, 4200, -5), 2600, 3.7, .8)
 
 
 @_s
 def near_mend(m, r):
     """It mends: parts find each other again in the dark. Slow low contacts, and each one makes the wrong chord more complete."""
     for i in range(5):
-        m.add(sub(r, 1.2, 34 + 2 * i, .3, .15, .2), (2, 1), i * .7); n = N(4.2 - i * .7); m.add(tones(r, n, [(39 * WRONG[i], 1), (78 * WRONG[i], .3)], .003, 2, .9) * env(n, .25, max(.1, 2.6 - i * .7), 1.1), (-1 - i * .5, -1 - i * .5), i * .7)
+        m.add(sub(r, 1.2, 34 + 2 * i, .3, .15, .2), (2, 1), i * .7); n = N(4.2 - i * .7); m.add(tones(r, n, [(39 * WRONG[i], 1), (78 * WRONG[i], .6), (234 * WRONG[i], .5), (390 * WRONG[i], .2)], .003, 2, .9) * env(n, .25, max(.1, 2.6 - i * .7), 1.1), (-1 - i * .5, -1 - i * .5), i * .7)
     return m.alien((3.8, 3000, -4), 2000, 4.6, .9)
 
 
@@ -1651,13 +1635,38 @@ def ui_research_c(m, r):
 
 
 # ================================================================ files
+def above(y, f, order=2):
+    return sosfiltfilt(butter(order, f, 'high', fs=SR, output='sos'), y)
+
+
+def trim(y):
+    """Cut the end where the tail is 30 dB under the loudest part and nobody hears it, with a round fade."""
+    w = N(.05); e = np.sqrt(np.convolve((y ** 2).mean(axis=0), np.ones(w) / w, 'same')); last = np.flatnonzero(e > e.max() * db(-30))[-1]
+    k = N(.25); y = y[:, :last + k].copy(); k = min(k, y.shape[1]); y[:, -k:] *= np.cos(np.linspace(0, np.pi / 2, k)) ** 2
+    return y
+
+
+def place(y, world, group):
+    """A comes through steel: narrow and dark. The interface in A comes from the small speaker of the console. B is wide."""
+    mid, side = y.mean(axis=0), (y[0] - y[1]) / 2; side = side * (.5 if world == 'A' else 1.15); y = np.stack([mid + side, mid - side])
+    if world == 'B':
+        return y
+    return above(sosfilt(butter(1, 2600, fs=SR, output='sos'), y), 230, 1) if group == 'interface' else sosfilt(butter(1, 1900, fs=SR, output='sos'), y)
+
+
 def render(name, world, version, ceil=PEAK):
-    _, loudness, ideas, group = SOUNDS[name]
+    title, loudness, ideas, group = SOUNDS[name]
     rng = np.random.default_rng(zlib.crc32(f'arms.{name}.{world}.{version}'.encode()))
-    y = ideas[version - 1](Mix(world, rng), rng)
-    if world == 'A':
-        return master(y, loudness[0], 1.1, ((62, -6, -1), (110, 2, 1)), ceil)
-    return master(y, loudness[1], 1.35, ((70, -5, -1), (1300, 3, 1)), ceil)
+    y = place(ideas[version - 1](Mix(world, rng), rng), world, group)
+    if '(bed)' not in ideas[version - 1].__doc__ + title:
+        y = trim(y)
+    for _ in range(3):
+        z = master(y, loudness[0], 1.1, ((62, -6, -1), (110, 2, 1)), ceil) if world == 'A' else master(y, loudness[1], 1.35, ((70, -5, -1), (1300, 3, 1)), ceil)
+        lack = MID - 10 * np.log10((above(z, 200) ** 2).sum() / (z ** 2).sum())
+        if lack < .5:
+            break
+        y = y + (db(min(lack, 9)) - 1) * above(y, 200)
+    return z
 
 
 def job(a):
