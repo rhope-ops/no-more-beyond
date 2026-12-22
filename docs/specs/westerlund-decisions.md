@@ -348,3 +348,21 @@ How the builders apply it (working text, not a decision of the Maintainer):
   - The Congress: prefers machine bodies, but has nothing against biological humans. It dislikes AI: "it doesnt think it has a soul, and they do". So a digital human controls every body, drone and gun; no AI is on board.
   - Perdition's Reach: forces humans into its collective biomass and uses any tool to do so, but has no robots inside its ships.
   - No More Beyond: xenohumans, robots and AI, each with its own purpose.
+
+## Kinds of crew: one strength, one price (the Maintainer, 2026-12-22)
+
+- DEC, the principles: "1. baseline humans are more susceptible to effects than others 2. xenohumans are apex humans 3. metahumans are adapted to space environments, and can tolerate g-forces and heat better 4. cybernetic humans are adapted to spaceships, with less tolerance for heat 5. robots are all-rounders".
+- DEC, on three choices: "1rec 2slower, dont gain proficiency over time at skills. 3rec". So:
+  - Xenohumans have no weak side in the body. Their limit is number and cost: few, and hard to replace.
+  - Robots do every job, but slower, and they never get better at a skill. All other kinds learn from service.
+  - Metahumans take very high g for a short time, then their living parts are hurt. The Congress has no such limit.
+- Start values, 1 (poor) to 5 (best). They are the builder's proposal and tests may change them; the order between the kinds stays.
+
+| Kind | G-force | Heat | Radiation | Electric pulse | Skill at start | Speed of work | Learns | Easy to replace |
+|---|---|---|---|---|---|---|---|---|
+| Baseline human | 1 | 2 | 1 | 5 | 3 | 3 | yes | 5 |
+| Xenohuman | 3 | 3 | 3 | 5 | 5 | 4 | yes | 1 |
+| Metahuman (the Reach) | 4 | 4 | 4 | 3 | 4 | 3 | yes | 2 |
+| Cybernetic human | 3 | 1 | 2 | 2 | 5 at a station, 3 elsewhere | 5 at a station, 3 elsewhere | yes | 2 |
+| Robot | 4 | 3 | 5 | 1 | 3 | 2 | no | 4 |
+| Digital human (The Congress) | 5 | 2 | 5 | 1 | 4 | 4 | yes | 3 |
