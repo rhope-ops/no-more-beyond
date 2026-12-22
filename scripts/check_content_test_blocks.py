@@ -204,6 +204,86 @@ def case_hook_tools(check):
             os.unlink(d + "-link")
 
 
+def publish_event(*files):
+    """The tool_input that Claude Code gives a project hook for a publish_files call (captured 2026-12-21): each file
+    is named in file_paths, in files and in mcp_call, and a single file also in file_path."""
+    one = {"file_path": files[0]} if len(files) == 1 else {}
+    return {"action": "publish", "title": "T", "file_paths": list(files), **one, "files": {"a/" + os.path.basename(f): f for f in files},
+            "mcp_call": {"tool_name": "publish_files", "tool_input": {"files": [{"as": "a/" + os.path.basename(f), "path": f} for f in files]}}}
+
+
+def case_hook_named_files(check):
+    """The files a tool call names, against the repo-relative `skip:` and `block:` lines, and each counted once.
+
+    Args:
+        check: prints one result line and remembers a failure (label, good).
+    """
+    with tempfile.TemporaryDirectory() as top:
+        d, away = os.path.join(top, "repo"), os.path.join(top, "away")
+        for folder in ("page/audio", "data", "../away"):
+            os.makedirs(os.path.join(d, folder))
+        pathlib.Path(d, ".check").write_text("skip: page/audio/**\nblock: data/\nblock: *.csv\n")
+        for name in ("page/audio/in.mp3", "page/out.mp3", "../away/far.mp3"):
+            pathlib.Path(d, name).write_bytes(b"ID3\0\0")
+        for name in ("data/x.txt", "../away/plain.txt", "ok.txt"):
+            pathlib.Path(d, name).write_text("clean\n")
+        os.symlink(d, d + "-link")
+        os.symlink("data/x.txt", os.path.join(d, "alias.txt"))
+        os.symlink(os.path.join(away, "plain.txt"), os.path.join(d, "data", "to-away.txt"))
+        os.symlink(os.path.join(d, "page", "out.mp3"), os.path.join(d, "page", "audio", "to-out.mp3"))
+        os.symlink(os.path.join(away, "plain.txt"), os.path.join(away, "list.csv"))
+        for name, cwd, path, want in (
+            ("a relative skip line covers a relative path", d, "page/audio/in.mp3", 0),
+            ("a relative skip line covers a full path", d, os.path.join(d, "page/audio/in.mp3"), 0),
+            ("a relative skip line holds with a cwd in a subfolder", os.path.join(d, "page"), "audio/in.mp3", 0),
+            ("an MP3 outside the skipped folder blocks", d, "page/out.mp3", 1),
+            ("a link in the skipped folder to a file outside it blocks", d, "page/audio/to-out.mp3", 1),
+            ("an MP3 outside the repo blocks", d, os.path.join(away, "far.mp3"), 1),
+            ("a link outside the repo with a blocked file name blocks", d, os.path.join(away, "list.csv"), 1),
+            ("a clean text outside the repo passes", d, os.path.join(away, "plain.txt"), 0),
+            ("a relative block line covers a relative path", d, "data/x.txt", 1),
+            ("a relative block line covers a full path", d, os.path.join(d, "data/x.txt"), 1),
+            ("a relative block line holds with a symlinked cwd", d + "-link", "data/x.txt", 1),
+            ("a relative block line holds for a full path through a symlink", d, os.path.join(d + "-link", "data/x.txt"), 1),
+            ("a link to a blocked file blocks", d, "alias.txt", 1),
+            ("a link in a blocked folder blocks, wherever it points", d, "data/to-away.txt", 1),
+            ("a link in a blocked folder blocks, with a symlinked cwd", d + "-link", "data/to-away.txt", 1),
+            ("a link in a blocked folder blocks, by a full path through a symlink", d, os.path.join(d + "-link", "data/to-away.txt"), 1),
+        ):
+            code, out = hook_output(d, cwd, "Artifact", publish_event(path))
+            check(f"hook: {name} (exit {code})", code == 2 * want and out.count("check hook: ") == 2 * want)
+        size, cap = os.path.getsize(os.path.join(d, "ok.txt")), check_content_hook.HOOK_MAX_BYTES
+        try:
+            for limit, want in ((size, 0), (size - 1, 2)):
+                check_content_hook.HOOK_MAX_BYTES = limit
+                code, _ = hook_output(d, d, "Artifact", publish_event("ok.txt"))
+                check(f"hook: a file named four times, limit {limit} bytes for {size}: counted once (exit {code})", code == want)
+        finally:
+            check_content_hook.HOOK_MAX_BYTES = cap
+
+
+def hook_output(project, cwd, tool, tool_input):
+    """Run the hook in this process for one tool call; return (exit code, stderr text).
+
+    Args:
+        project: the project folder (CLAUDE_PROJECT_DIR for this run).
+        cwd: the folder of the call.
+        tool: the tool name.
+        tool_input: the tool_input object.
+
+    Returns:
+        (exit code, stderr text).
+    """
+    err, old = io.StringIO(), os.environ.get("CLAUDE_PROJECT_DIR")
+    os.environ["CLAUDE_PROJECT_DIR"] = project
+    try:
+        with contextlib.redirect_stderr(err):
+            code = check_content_hook.hook(json.dumps({"tool_name": tool, "cwd": cwd, "tool_input": tool_input}))
+    finally:
+        os.environ.pop("CLAUDE_PROJECT_DIR") if old is None else os.environ.__setitem__("CLAUDE_PROJECT_DIR", old)
+    return code, err.getvalue()
+
+
 def case_setting_lines(check):
     """The `code-` and `audit-` lines of `.check` (scripts/check_settings.py reads them): option lines, never allowed
     values and never tier lines; every other line keeps its meaning, and the tier line still fails closed.
@@ -332,6 +412,6 @@ def case_pool(check):
 
 def run(check):
     """Run the cases of this file; check(label, good) prints and records each result."""
-    for case in (case_terms, case_block_lines, case_check_file, case_setting_lines, case_hook_tools, case_gates,
+    for case in (case_terms, case_block_lines, case_check_file, case_setting_lines, case_hook_tools, case_hook_named_files, case_gates,
                  case_pool):
         case(check)
