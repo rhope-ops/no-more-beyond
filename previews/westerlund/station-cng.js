@@ -83,7 +83,7 @@ import * as THREE from 'three';
 const S = make(THREE);
 export const models = { P: {
   station1: ['Standing Committee', 'Station: fourteen fused blades. A ship takes the place of a missing one. 14,800 m tall', S.curtain],
-  station2: ['Ayes and Noes', 'Station: one kite, split from the top. Ships stand between the halves. 12,500 m tall', S.split],
+  station2: ['Ayes and Noes', 'Station: one kite, split from the top. Ships stand between the halves. 11,600 m tall', S.split],
   station3: ['Vacant Seat', 'Station: one thin blade. Each opening has the outline of one ship. 14,000 m tall', S.sheet],
 } };
 
