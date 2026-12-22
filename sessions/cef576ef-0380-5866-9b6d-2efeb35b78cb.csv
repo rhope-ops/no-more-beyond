@@ -1,5 +1,5 @@
 message_id,timestamp,turn,session_id,repo,model,source,agent,agent_id,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,cache_write_1h_tokens,speed,web_search_requests,inference_geo,skill_use
-msg_011CiHNeyCwwC79y91pjZT6x,2026-12-22T20:12:19.358Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,48459,61231,589,48459,standard,0,global,
+msg_011CiHNeyCwwC79y91pjZT6x,2026-12-22T20:12:19.358Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,48459,61231,589,48459,standard,0,global,"{""nmb-rules"":{""slice"":1}}"
 msg_011CiHNgAXMqssF29wz2VR15,2026-12-22T20:12:35.839Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,20203,109690,778,20203,standard,0,global,
 msg_011CiHNh2DaHiefE7otVNdnJ,2026-12-22T20:12:47.388Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,10342,129893,545,10342,standard,0,global,
 msg_011CiHNpdrtHLu7duqVScFcR,2026-12-22T20:14:32.293Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,12186,140235,1991,12186,standard,0,global,
@@ -36,3 +36,13 @@ msg_011CiHRNbRv7mDufiPhXKE2g,2026-12-22T20:47:57.332Z,1,cef576ef-0380-5866-9b6d-
 msg_011CiHRNqzmNcmF33KnQUhiR,2026-12-22T20:48:13.329Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,subagent,nmb-reviewer,ab52e887e2aee559a,2,23421,25544,1953,0,standard,0,global,
 msg_011CiHRQHVDSLwbqK8QFcH8X,2026-12-22T20:48:21.250Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,subagent,nmb-reviewer,ab52e887e2aee559a,2,7472,48965,768,0,standard,0,global,
 msg_011CiHRQsJCsUN5fwm3mnRCD,2026-12-22T20:48:27.788Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,467,312412,69,467,standard,0,global,
+msg_011CiHRQqNcbW9msESPjTNCF,2026-12-22T20:48:38.744Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,subagent,nmb-reviewer,ab52e887e2aee559a,2,7650,56437,1588,0,standard,0,global,
+msg_011CiHRRybFRWjoKaZn3d9JU,2026-12-22T20:48:43.646Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,subagent,nmb-reviewer,ab52e887e2aee559a,2,6779,64087,1002,0,standard,0,global,
+msg_011CiHRSjkLdW4rRVwS5uUPA,2026-12-22T20:48:56.685Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,1508,312879,617,1508,standard,0,global,
+msg_011CiHRTF4wq8R5iea639MRu,2026-12-22T20:48:59.919Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,1,1779,314387,1641,1779,standard,0,global,
+msg_011CiHRXLQ3B3jYckfrw7FcY,2026-12-22T20:49:56.360Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,3365,316166,2671,3365,standard,0,global,
+msg_011CiHRaNfYR9wZyCxkTz5Am,2026-12-22T20:50:37.215Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,subagent,nmb-reviewer,ab56dc0b96e99955c,2,9538,6497,244,0,standard,0,global,
+msg_011CiHRac1yHSk58uei2ZzNU,2026-12-22T20:50:40.284Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,3407,319531,160,3407,standard,0,global,
+msg_011CiHRabWi6zUhNcp4uuGWX,2026-12-22T20:50:40.644Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,subagent,nmb-reviewer,ab56dc0b96e99955c,2,11108,16035,574,0,standard,0,global,
+msg_011CiHRatZ8nqebJBD4SFkCN,2026-12-22T20:50:44.285Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,2,1790,322938,251,1790,standard,0,global,
+msg_011CiHRb8hvubgjUAPfjM3SM,2026-12-22T20:50:47.263Z,1,cef576ef-0380-5866-9b6d-2efeb35b78cb,no-more-beyond,claude-opus-5-6,main,main,,1,1873,324728,111,1873,standard,0,global,
