@@ -1,6 +1,6 @@
 # Plan: shipyards, defences and construction (rounds 4.9 and 4.10)
 
-Status: draft, before the fresh review, 2026-12-22. Request: `docs/specs/westerlund-decisions.md` lines 143 and 144.
+Status: reviewed on 2026-12-22 (9 MAJOR, 7 MINOR, all accepted). Step 1 is next. The part "After the review" at the end wins over the text before it. Request: `docs/specs/westerlund-decisions.md` lines 143 and 144.
 
 Paths are in `previews/westerlund/`. **[M]** = I measured it on 2026-12-22 in node, with real models. **[G]** = guess or sample. The tree holds uncommitted work of others (yard.js, port*.js, parts.js, battle.js), so line numbers can move. No fact here comes from memory.
 
@@ -63,3 +63,16 @@ Paths are in `previews/westerlund/`. **[M]** = I measured it on 2026-12-22 in no
 3. *What does a new Sovereign cost after a loss?* (open in the decisions, line 126) **REC:** its true mass and nevenite, a standing Sovereign yard, one at a time. Else: never again in that run.
 
 Assumptions: one version of each yard and defence at first, more later (medium). "Everything else" includes normal and crescent colonies (high, decisions line 144); their land and glass appear last (medium).
+
+## After the review (this part wins)
+
+1. **Ledger.** Each good has its own balance: initial + dug + made = stock + in flight + standing + wreck + used + lost. Every good has a recipe or a named outside source. Ore gives plate, parts, slag and nevenite; ice gives fuel and supplies. A faction starts with one refinery and one store at a station that stands. No craft leaves without fuel for the way back, and the store keeps the fuel of one trip, so nothing can lock.
+2. **Numbers.** Freighters carry plate: Way Post needs 14 trips of 1,680 t, Capital Roads about 3,100 trips of 3,600 t. Tests use these.
+3. **Sections by class.** A small ship or defense has about 20 to 40 sections, an outpost or small yard 40 to 80, larger ones up to 300. Mass sets the number of lifts for each section. "Stops at 40%" means within one section.
+4. **Order.** Cut by unit, then into slabs along its long axis, then into pieces inside a slab. Take off the piece that cuts nothing off and has a free straight way (contact tolerance: 0.5% of the model's length). If none is free, a piece that cuts nothing off goes in by hand as loose plates, and it says so. `build-fit.mjs` prints that share; the limit is 15%. First proof: three models.
+5. **Blueprint.** Section data only, no cells in the file: cells come from the mesh when it loads. It gives for each cell: section, unit, kg; and for each module: its cell. `Sim` gets the kg of each cell, so site and damage agree. A plan file stays below 100 KB for each faction. Ships need a blueprint too.
+6. **Shared edits first.** `clip.mjs` and `connect.mjs` take sets Y and D and fail on a broken or empty set (done on 2026-12-22). `sim.js` takes a partial set of standing cells and kg for each cell; `yard.js` opens its skin: the builder of step 1 makes these edits, after the port work is saved.
+7. **Defenses.** Only one with a law in `battle.js` holds an area: rail, laser, lance, beam, emp, missiles, flak, rams, cutters. The others are models that hold 0 km2 until a law exists. A turning mount or gyro aims a fort. Range: the distance at which half of the shots hit a cruiser that turns away, or at which the spot is as wide as a module. Hunter (Reach) is the one defense with drives.
+8. **Sizes.** Yard V fits each faction's own Sovereign (NMB about 1.5 km, the others 2.9 to 3.7 km). A finished wheel turns: standing hull has one piece for each unit. The cost limit counts shadow passes, measured in the page.
+
+**Steps.** (1) One slice: the Union with an outpost, yard S, one small ship from that yard and one rail fort; full ledger, one stop, one attack, one film. At the same time: yard S and one defense with a law for all 7 factions as models, compared side by side. (2) Yards M, L, V and the other defenses. (3) Cities and colonies. (4) The page: Shipyards and Defenses in the Ships tab. Who decides what to build where stays open until the interview on the war.

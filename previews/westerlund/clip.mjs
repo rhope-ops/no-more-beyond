@@ -1,14 +1,15 @@
 // Clipping check. 1: a habitat or other steady turning part sweeps through a fixed part, or through a part that turns another way. 2: a cargo container has other parts inside it.
-// Usage: node clip.mjs <folder of the npm package three> <fleet, for example spc> [set letters, for example ABRK] [text in the model key]. Exit 1 when something clips.
+// Usage: node clip.mjs <folder of the npm package three> <fleet, for example spc> [set letters, for example ABRK; Y yards and D defenses from works-<fleet>.js] [text in the model key]. Exit 1 when something clips.
 // 1 works in a grid of distance along the axis and distance from it, because a full turn sweeps the whole circle. A wheel must touch its axle, and a round axle can turn in a hub without a collision.
 // So at each step along the axis the fixed parts have a round core: the largest circle that they fill in every direction. A meeting inside that core (and SKIN of the wheel past it) is a bearing. A meeting farther out is a cut.
 // Not here: guns, cranes and doors (they move only a part of a turn), and the port against a ship (port-fit.mjs).
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
 const [dir, f, lang = 'ABRK', only = ''] = process.argv.slice(2); if (!dir || !f) { console.error('usage: node clip.mjs <three folder> <fleet> [sets] [key]'); process.exit(2); }
 registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s, c) });
-const SETS = 'ABRKYD', THREE = await import('three'), { Yard, assemble } = await import('./yard.js'), none = () => ({}), m = await import(`./fleet-${f}.js`), w = await import(`./works-${f}.js`).catch(none);
+const SETS = 'ABRKYD', THREE = await import('three'), { Yard, assemble } = await import('./yard.js'), m = await import(`./fleet-${f}.js`), w = existsSync(new URL(`./works-${f}.js`, import.meta.url)) ? await import(`./works-${f}.js`) : {};
 const sets = { ...m.models, R: (await import(`./roles-${f}.js`)).roles, K: (await import(`./colony-${f}.js`)).colonies, Y: w.yards || {}, D: w.defences || {} }, SKIN = .05, STEPS = 320, WAYS = 48; let bad = 0;
 const spinOf = (p) => { while (p && p.kind !== 'spin') p = p.parent; return p; }, loose = (p) => { while (p) { if (['sweep', 'open', 'haul'].includes(p.kind)) return true; p = p.parent; } return false; };
 const v = [0, 1, 2].map(() => new THREE.Vector3()), q = new THREE.Vector3();
@@ -31,6 +32,7 @@ function cargo(u) {
   M.forEach((a, i) => { for (let j = i + 1; j < M.length; j++) { const b = M[j]; if (a.p.distanceTo(b.p) > S * 1.5) continue; d.copy(b.p).sub(a.p); if (Math.abs(d.dot(a.x)) < (a.c.l + b.c.l) * .44 && Math.abs(d.dot(a.y)) < (a.c.s + b.c.s) * .36 && Math.abs(d.dot(a.z)) < (a.c.s + b.c.s) * .36) out.set('another container', (out.get('another container') || new Set()).add(a)); } });
   return [...out].map(([n, s]) => `${s.size} of ${units.length} containers meet "${n}"`);
 }
+for (const L of lang) if (!Object.keys(sets[L] || {}).length) { bad++; console.log(`${f} ${L}: no models in this set`); }
 for (const L of lang) for (const [c, [name, , fn]] of Object.entries(sets[L] || {})) {
   if (c === 'mod' || !c.includes(only)) continue; const k = new Yard(m.pal, SETS.indexOf(L) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const u = assemble(k, m.look, 3, f, /^(station|colony|yard|def)/.test(c)).userData, say = [...turning(u), ...cargo(u)]; bad += say.length; console.log(`${f} ${L} ${c} ${name}: ${say.join('; ') || 'clear'}`);
 }
