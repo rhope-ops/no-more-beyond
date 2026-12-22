@@ -91,7 +91,7 @@ export const COMBAT = {
     act: (s, verb, val) => { if (verb === 'end') { s.end = +val; s.plan = ENDS[s.end][2].map(([to, hold]) => ({ to, hold })); s.sel = 3; } } })],
 };
 const ENDS = [
-  ['It goes blind', 'Everything into the emitter. It drifts, whole.', [['emit', .3], ['emit', 0], ['emit', .3], ['emit', .5], ['emit', .7], ['pits', .2]]],
+  ['It goes blind', 'Nearly everything into the emitter, one blow into the pits.', [['emit', .3], ['emit', 0], ['emit', .3], ['emit', .5], ['emit', .7], ['pits', .2]]],
   ['It cannot follow', 'Hurt what bends space, then leave.', [['emit', .3], ['emit', 0], ['bends', .3], ['bends', .4], ['emit', .6], ['bends', .3]]],
   ['The light goes out', 'Break the centre. Nobody has seen this twice.', [['emit', .3], ['emit', 0], ['emit', .3], ['heat', .5], ['pits', .5], ['heat', .3]]],
 ];
