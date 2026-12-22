@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Westerlund shipyard</title>
+<meta name="claude:search" content="A comparison room for the No More Beyond game. It shows spaceships, space stations and colonies in three dimensions, with simulated battle damage and working docks. It also shows nine versions of each combat effect, sky, planet, map and screen of the game, and it plays music and combat sounds. The viewer turns the ships, marks each design yes, maybe or no and adds notes. Dark, full-screen, with one large space scene.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500&display=swap">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="show.css">
+<link rel="stylesheet" href="show-charts.css">
+<link rel="stylesheet" href="show-panels.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1>Westerlund shipyard</h1>
+  <nav id="tabs" aria-label="Sections">
+    <button data-tab="ships">Ships</button><button data-tab="combat">Combat</button><button data-tab="world">World</button><button data-tab="interface">Interface</button><button data-tab="music">Music</button><button data-tab="sounds">Sounds</button><button data-tab="take">My view of AG’s version</button>
+  </nav>
+  <p id="saved" role="status"></p>
+</header>
+<main>
+  <section id="ships">
+    <aside>
+      <p id="nocard" hidden>This browser draws without your graphics card, so the page is slow. In the browser settings, search for “graphics acceleration”, turn it on, then restart the browser.</p>
+      <h2>New fleets</h2><div id="fleets" class="list"></div>
+      <h2>First round</h2><div id="factions" class="list"></div><p id="about"></p>
+      <div id="kindbox"><h2>Show</h2><div id="kinds" class="seg"></div></div>
+      <div id="sizebox"><h2>Size</h2><div id="classes" class="seg"></div></div>
+      <h2>View</h2><div id="views" class="seg"><button data-view="nine">All</button><button data-view="one">One</button><button data-view="size">Sizes</button></div>
+      <div id="agbox"><h2>AG’s version</h2><div id="agcell"></div><p id="agtext"></p></div>
+    </aside>
+    <div id="stage">
+      <canvas id="gl" tabindex="0" role="img" aria-label="Three-dimensional ships. Drag or use the arrow keys to turn, scroll or use plus and minus to zoom."></canvas>
+      <div id="grid"></div>
+      <svg id="lines" aria-hidden="true"></svg><div id="tags"></div>
+      <div id="card"></div>
+      <p id="load" role="status">Building the ships…</p>
+      <p id="perf"></p>
+    </div>
+  </section>
+  <section id="show" hidden></section>
+  <section id="music" class="page" hidden><div class="intro"><h2>Eight cues: three sketches and one full track each</h2><p>Each full track grew from the sketch that you liked best. A second version of a sketch answers a note that you wrote. Combat pieces are fast; the others are slow.</p></div><div id="cues"></div></section>
+  <section id="sounds" class="page" hidden><div class="intro"><h2>Combat sounds</h2><p><b>Your hull</b>: only what you would hear and feel through your own ship. <b>Film</b>: you hear everything, close up. <b>New</b>: made to replace a sound that you marked No.</p></div><div id="fx"></div></section>
+  <section id="take" class="page" hidden><div class="intro"><h2>AG built good systems and one look, used everywhere</h2><p>I ran both files and read their code. My test machine has no graphics card, so I did not judge the frame rate.</p></div><div id="verdicts"></div></section>
+</main>
+<audio id="au" preload="none"></audio>
+<script type="module" src="app.js"></script>
+</body>
+</html>
