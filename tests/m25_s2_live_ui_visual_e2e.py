@@ -212,7 +212,13 @@ def run(headed):
             "() => [...document.querySelectorAll('#radialOverrideSub .sub-item')].filter(b => !b.hidden)"
             ".map(b => b.querySelector('.sub-row span:first-child')?.textContent || '')"
         )
-        strategic = [n for n in names if n not in S2_ROWS]
+        # R26: the menu also offers Quarantine Smelter when an un-upgraded Field Cache is within 0.12 of the menu point (the
+        # Core). The probes can build one before this line on a slow machine; without such a cache the row is a failure.
+        near_cache = page.evaluate(
+            """() => { const e = window.__nmb.getEngine(), c = e.bivouacs[0];
+              return (e.caches || []).some(k => k && !k.isQuarantine && Math.hypot(((k.x - c.x + 3) % 2) - 1, k.y - c.y) < 0.13); }"""
+        )
+        strategic = [n for n in names if n not in S2_ROWS and not (near_cache and n == "Quarantine Smelter")]
         check("menu lists exactly 2 Strategic Overrides", strategic == ["Cannibalize Infrastructure", "Decapitation Strike"], str(names))
         check("menu lists every S2 row", all(n in names for n in S2_ROWS), str(names))
 
