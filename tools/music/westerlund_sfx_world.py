@@ -421,7 +421,7 @@ def map_c2(m, r):
 @_map
 def map_c3(m, r):
     """You step back: the ship, the planet and the system slide away below you, and the room gets wider."""
-    n = N(3.4); e = env(n, 1.3, .8, 1.3); x = shaped(wide(n, r, .9), lambda f, t: G_bp(f, 180 * 2 ** (1.7 * np.clip(t / 3.0, 0, 1)), .7), 2048); m.add(x / x.std() * e, (-2, -2)); m.add(bend(r, 3.4, [(0, 146.8), (2.8, 73.4), (3.4, 73.4)], ((1, 1), (2, .4), (3, .2))) * e, (0, 0)); return far(m, 3.7, -4, 3)
+    n = N(3.4); e = env(n, 1.3, .8, 1.3); x = shaped(wide(n, r, .9), lambda f, t: G_bp(f, 180 * 2 ** (1.7 * np.clip(t / 3.0, 0, 1)), .7), 2048); m.add(x / x.std() * e, (-2, -2)); m.add(bend(r, 3.4, [(0, 146.8), (2.8, 73.4), (3.4, 73.4)], ((1, 1), (2, .4), (3, .2))) * e, (0, 0)); return far(m, 3.7, -11, 2)
 
 
 @_map
@@ -599,12 +599,12 @@ def buzz(y):
     """(depth, rate) of the strongest regular pulse of 15 to 60 Hz above 200 Hz."""
     x = sosfiltfilt(butter(3, 200, 'high', fs=SR, output='sos'), y, axis=-1); e = np.sqrt((np.abs(hilbert(x, axis=-1)) ** 2).mean(axis=0))
     low = lambda q, f: sosfiltfilt(butter(2, f, fs=SR, output='sos'), q)
-    e = np.maximum(low(e, 90), 0)[::240]; slow = np.maximum(sosfiltfilt(butter(2, 7, fs=200, output='sos'), e), 0); live = slow > slow.max() * db(-30); d = np.where(live, e / (slow + 1e-9) - 1, 0)
-    w = min(200, len(d)); h = np.hanning(w); best = (0.0, 0.0)
+    e = np.maximum(low(low(e, 90), 90), 0)[::120]; slow = np.maximum(sosfiltfilt(butter(2, 7, fs=400, output='sos'), e), 0); live = slow > slow.max() * db(-30); d = np.where(live, e / (slow + 1e-9) - 1, 0)
+    w = min(400, len(d)); h = np.hanning(w); best = (0.0, 0.0)
     for a in range(0, len(d) - w + 1, max(1, w // 4)):
         if live[a:a + w].mean() < .7:
             continue
-        q = d[a:a + w]; s = 2 * np.abs(np.fft.rfft((q - q.mean()) * h, 800)) / h.sum(); f = np.fft.rfftfreq(800, 1 / 200); k = (f >= 15) & (f <= 60); i = np.argmax(np.where(k, s, 0))
+        q = d[a:a + w]; s = 2 * np.abs(np.fft.rfft((q - q.mean()) * h, 1600)) / h.sum(); f = np.fft.rfftfreq(1600, 1 / 400); k = (f >= 15) & (f <= 60); i = np.argmax(np.where(k, s, 0))
         if s[i] > 5 * np.median(s[k]) and s[i] > best[0]:
             best = (float(s[i]), float(f[i]))
     return best
@@ -640,10 +640,10 @@ def job(a):
     return arms.job((name, world, version, out))
 
 
-def run(doc, module):
+def run(doc, module, more=''):
     """The command line of this file and of westerlund_congress.py. module: the name of the module that holds SOUNDS."""
     sounds = sys.modules[module].SOUNDS
-    ap = argparse.ArgumentParser(description=doc.split('\n')[0])
+    ap = argparse.ArgumentParser(description=doc.split('\n')[0], epilog=more)
     ap.add_argument('--out', help='folder for the MP3 files; the rows go into sfx-new.json in its parent')
     ap.add_argument('--only', default='', help='comma list: sky or sky.A or sky.A.2')
     ap.add_argument('--jobs', type=int, default=1, help='parallel processes (default 1)')

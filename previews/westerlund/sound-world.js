@@ -1,12 +1,22 @@
-// The sounds of the seven elements that had none: sky, planets, endless space, hex grid, system map, Ship Hub, station dock. Data and one small helper.
-// The files: tools/music/westerlund_sfx_world.py (list audio/sfx-new.json). sound-cues.js takes WORLD, WORLD_FILMS and WORLD_LEAD into its own lists; the words of a line are explained there.
+// The sounds of the seven elements that had none (sky, planets, endless space, hex grid, system map, Ship Hub, station dock) and of The Congress. Data and one small helper.
+// The files: tools/music/westerlund_sfx_world.py (list audio/sfx-new.json). sound-cues.js takes WORLD, WORLD_FILMS, WORLD_LEAD and WORLD_SHIPS into its own lists; the words of a line are explained there.
 // Each film has its own sound, with the name of the film: sky-c1, hex-a3. A bed lies under it. '~': heard inside the hull.
 // A film whose clock can jump (a click sets it back) cannot use seconds from the start, so it says itself what happens: ear() for the clock of the film.
 const ELEMENTS = ['sky', 'planets', 'wild', 'hex', 'map', 'hub', 'dock'], NINE = ['c1', 'c2', 'c3', 'l1', 'l2', 'l3', 'a1', 'a2', 'a3'];
 const BEDS = { cab: 'bed-ship', con: 'bed-console', far: 'bed-far' };
 
 // name -> [sound.version, level]
-export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]]))]);
+// The Congress (tools/music/westerlund_congress.py). cng-weapon is the whole act: it fills at 0, the slit opens at 1.35, the shot is at 2.62, it is shut at 5.0 seconds. A third value: seconds of one beat
+const CONGRESS = {
+  'cng-weapon': ['congress-weapon.1'], 'cng-weapon2': ['congress-weapon.2'], 'cng-weapon3': ['congress-weapon.3'], 'cng-charge': ['congress-charge.1'], 'cng-charge2': ['congress-charge.2'], 'cng-charge3': ['congress-charge.3'],
+  'cng-open': ['congress-slit.1'], 'cng-shut': ['congress-slit.2'], 'cng-mouth': ['congress-slit.3'], 'cng-shot': ['congress-shot.1'], 'cng-slug': ['congress-shot.2'], 'cng-rays': ['congress-shot.3'],
+  'cng-pulse': ['congress-pulse.1'], 'cng-pulse2': ['congress-pulse.2'], 'cng-pulse3': ['congress-pulse.3'], 'cng-relay': ['congress-relay.1'], 'cng-pass': ['congress-relay.2'], 'cng-limp': ['congress-relay.3'],
+  'cng-drive': ['congress-drive.1', .8], 'cng-tower': ['congress-drive.2', .8], 'cng-sprint': ['congress-drive.3', .8], 'cng-march': ['congress-bodies.1', 1, .8], 'cng-wake': ['congress-bodies.2'], 'cng-turn': ['congress-bodies.3'],
+  'cng-dock': ['congress-dock.1'], 'cng-cross': ['congress-dock.2'], 'cng-leave': ['congress-dock.3'], heavy: ['armor-hit-new.1'],
+};
+// what a ship of The Congress does in the Ships tab: [name, level, shortest pause in seconds]
+export const WORLD_SHIPS = { 'cng-mouth': ['cng-mouth', .9, .5], 'cng-shut': ['cng-shut', .9, .5] };
+export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]])), ...Object.entries(CONGRESS)]);
 export const WORLD_LEAD = { 'planets.6': .5, 'sky.8': .7, 'wild.7': 1.9, 'sky.5': 1.5 };
 
 // the same words again every `step` seconds, for a film without an end (ten minutes)
