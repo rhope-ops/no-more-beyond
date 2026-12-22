@@ -14,9 +14,15 @@ const CONGRESS = {
   'cng-drive': ['congress-drive.1', .8], 'cng-tower': ['congress-drive.2', .8], 'cng-sprint': ['congress-drive.3', .8], 'cng-march': ['congress-bodies.1', 1, .8], 'cng-wake': ['congress-bodies.2'], 'cng-turn': ['congress-bodies.3'],
   'cng-dock': ['congress-dock.1'], 'cng-cross': ['congress-dock.2'], 'cng-leave': ['congress-dock.3'], heavy: ['armor-hit-new.1'],
 };
-// what a ship of The Congress does in the Ships tab: [name, level, shortest pause in seconds]
-export const WORLD_SHIPS = { 'cng-mouth': ['cng-mouth', .9, .5], 'cng-shut': ['cng-shut', .9, .5] };
-export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]])), ...Object.entries(CONGRESS)]);
+// Fighters, machines and the lids of the Navy (tools/music/westerlund_sfx_crews.py). fly-launch1: 1 a pilot (Union, Navy, Spacers), 2 robots (Golden Federation), 3 bodies (The Congress), 4 a brood (Perdition's Reach). NMB flies all of them
+const CREWS = {
+  ...Object.fromEntries(['launch', 'pass', 'swarm', 'land'].flatMap((k) => [1, 2, 3, 4].map((i) => [`fly-${k}${i}`, [`fighter-${k === 'land' ? 'landing' : k}.${i}`]]))),
+  'grip-rock': ['legs-grip.1'], 'grip-hull': ['legs-grip.2'], 'grip-flesh': ['legs-grip.3'], 'cut-rock': ['crew-laser.1', .8], 'cut-plate': ['crew-laser.2', .8], 'cut-pack': ['crew-laser.3', .8], 'torn-pulled': ['module-torn.1'], 'torn-cut': ['module-torn.2'], 'torn-eaten': ['module-torn.3'],
+  'jsn-lid': ['navy-lid-open.1'], 'jsn-slit': ['navy-lid-open.2'], 'jsn-open': ['navy-lid-open.3'], 'jsn-lid-shut': ['navy-lid-shut.1'], 'jsn-slit-shut': ['navy-lid-shut.2'], 'jsn-shut': ['navy-lid-shut.3'],
+};
+// the hidden weapons of The Congress and of the Navy in the Ships tab: [name, level, shortest pause in seconds]
+export const WORLD_SHIPS = { 'cng-mouth': ['cng-mouth', .9, .5], 'cng-shut': ['cng-shut', .9, .5], 'jsn-open': ['jsn-open', .9, .5], 'jsn-shut': ['jsn-shut', .9, .5] };
+export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]])), ...Object.entries(CONGRESS), ...Object.entries(CREWS)]);
 export const WORLD_LEAD = { 'planets.6': .5, 'sky.8': .7, 'wild.7': 1.9, 'sky.5': 1.5 };
 
 // the same words again every `step` seconds, for a film without an end (ten minutes)

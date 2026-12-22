@@ -16,15 +16,15 @@ export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: e
 export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], more: ['Siege ship'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'], yard: ['Small', 'Medium', 'Large', 'Sovereign'], def: ['Defense 1', 'Defense 2', 'Defense 3', 'Defense 4'] };
 // How many extra ships (set C), shipyards and defenses each fleet has now. A fleet that is not here has none yet, and its buttons say so
 export const WORKS = { exu: { more: 1, def: 1 }, jsn: { def: 1 } };
-// New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js and waits for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
+// New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js, set S (mining and boarding rigs) from rig-<fleet>.js; both wait for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
 export const NEWS = {
-  cng: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Cruiser'], ['C', 'ship1', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['P', 'station1', 'Station'], ['P', 'station2', 'Station'], ['P', 'station3', 'Station']],
-  nmb: [['P', 'ship1', 'Small'], ['P', 'ship3', 'Sovereign']],
+  cng: [['C', 'fighter1', 'Fighter'], ['A', 'ship1', 'Small'], ['A', 'ship2', 'Cruiser'], ['C', 'ship1', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['C', 'carrier1', 'Carrier'], ['R', 'role2', 'Radiation ship'], ['R', 'role9', 'Boarding ship'], ['R', 'role8', 'Siege ship'], ['R', 'role6', 'Tender'], ['R', 'role11', 'Drones'], ['R', 'role13', 'Probe'], ['P', 'station1', 'Station'], ['P', 'station2', 'Station'], ['P', 'station3', 'Station']],
+  nmb: [['P', 'fighter1', 'Fighter'], ['P', 'drone1', 'Escort robot'], ['P', 'carrier1', 'Carrier'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship4', 'Capital'], ['P', 'ship3', 'Sovereign']],
   mma: [['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['P', 'ship5', 'Small B'], ['P', 'ship6', 'Large B'], ['P', 'ship7', 'Capital B'], ['P', 'ship8', 'Sovereign B']],
   exu: [['P', 'fighter1', 'Fighter'], ['P', 'role7', 'Fighter carrier'], ['Y', 'yard3', 'Shipyard'], ['P', 'role10', 'Sovereign'], ['P', 'role1', 'Gunboat'], ['P', 'role3', 'Frigate'], ['P', 'role4', 'Missile ship'], ['P', 'role5', 'Cruiser'], ['P', 'role6', 'Freighter'], ['P', 'role8', 'Siege ship'], ['P', 'role9', 'Salvage ship'], ['P', 'role13', 'Probe']],
-  gfd: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['B', 'ship1', 'Small'], ['B', 'ship2', 'Large'], ['B', 'ship3', 'Capital'], ['B', 'ship4', 'Sovereign']],
+  gfd: [['B', 'fighter1', 'Fighter'], ['B', 'fighter2', 'Robot fighter'], ['B', 'carrier1', 'Carrier'], ['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['B', 'ship1', 'Small'], ['B', 'ship2', 'Large'], ['B', 'ship3', 'Capital'], ['B', 'ship4', 'Sovereign']],
   jsn: [['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['D', 'def1', 'Defense']],
-  spc: [['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony']],
+  spc: [['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig'], ['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony']],
 };
 const NEW_ONLY = ['cng']; // a faction that has only new designs
 export const MADE = (f, kind) => { const k = f.replace('f2-', ''); return kind === 'new' ? NEWS[k]?.length || 0 : NEW_ONLY.includes(k) ? 0 : ['more', 'yard', 'def'].includes(kind) ? WORKS[k]?.[kind] || 0 : Infinity; };

@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 from scipy.ndimage import maximum_filter1d, uniform_filter1d
-from scipy.signal import butter, fftconvolve, istft, sosfilt, sosfiltfilt, stft
+from scipy.signal import butter, fftconvolve, hilbert, istft, sosfilt, sosfiltfilt, stft
 
 SR = 48000
 PEAK = 10 ** (-2.6 / 20)  # room for the MP3 encoder's overshoot under -1 dBFS
@@ -435,6 +435,50 @@ def master(y, target, drive, shelves, ceil=PEAK):
     y[:, :n] *= np.linspace(0, 1, n)
     y[:, -N(0.02):] *= np.linspace(1, 0, N(0.02))
     return np.pad(y, ((0, 0), (N(0.006), 0)))  # MP3 smears the first samples; give them somewhere to go
+
+
+# ---------------------------------------------------------------- no rattle: measure it, and take it out
+def buzz(y):
+    """(depth, rate) of the strongest regular pulse of 15 to 60 Hz above 200 Hz."""
+    x = sosfiltfilt(butter(3, 200, 'high', fs=SR, output='sos'), y, axis=-1); e = np.sqrt((np.abs(hilbert(x, axis=-1)) ** 2).mean(axis=0))
+    low = lambda q, f: sosfiltfilt(butter(2, f, fs=SR, output='sos'), q)
+    e = np.maximum(low(low(e, 90), 90), 0)[::120]; slow = np.maximum(sosfiltfilt(butter(2, 7, fs=400, output='sos'), e), 0); live = slow > slow.max() * db(-30); d = np.where(live, e / (slow + 1e-9) - 1, 0)
+    w = min(400, len(d)); h = np.hanning(w); best = (0.0, 0.0)
+    for a in range(0, len(d) - w + 1, max(1, w // 4)):
+        if live[a:a + w].mean() < .7:
+            continue
+        q = d[a:a + w]; s = 2 * np.abs(np.fft.rfft((q - q.mean()) * h, 1600)) / h.sum(); f = np.fft.rfftfreq(1600, 1 / 400); k = (f >= 15) & (f <= 60); i = np.argmax(np.where(k, s, 0))
+        if s[i] > 5 * np.median(s[k]) and s[i] > best[0]:
+            best = (float(s[i]), float(f[i]))
+    return best
+
+
+def grains(y):
+    """Loose small hits after the main hit: the level in 2 to 8 kHz jumps up by 9 dB inside 15 ms, to at most 36 dB under the loudest moment of the whole sound."""
+    w = N(.004); level = lambda q: 10 * np.log10(np.convolve((q ** 2).mean(axis=0), np.ones(w) / w, 'same')[::48] + 1e-12)
+    e, top = level(sosfiltfilt(butter(3, (2000, 8000), 'band', fs=SR, output='sos'), y, axis=-1)), level(y).max()
+    n, i = 0, int(np.argmax(e > e.max() - 3)) + 60
+    while i < len(e):
+        if e[i] > top - 36 and e[i] - e[max(0, i - 15):i].min() > 9:
+            n += 1; i += 15
+        i += 1
+    return n
+
+
+def calm(y, ceil=PEAK):
+    """Take a regular buzz or loose small hits out of a finished sound (the owner: no rattle in any sound). A sound that has neither is
+    returned as it is. In each band the fast part of the level (15 to 60 Hz; above 2 kHz also the single small hits) is evened out; the
+    slow shape, the pitch and each large blow with its first 60 ms stay. The deep part below 200 Hz is not touched."""
+    level = lambda q, sec: np.sqrt(np.maximum(uniform_filter1d((q ** 2).mean(axis=0), N(sec), mode='nearest'), 0)) + 1e-5
+    for turn in range(8):
+        if buzz(y)[0] < .12 and grains(y) < 8:
+            break
+        e = level(y, .008); before = np.concatenate([np.full(N(.05), 1e-7), level(y, .03)[:-N(.05)]]); blow = (e > 2.5 * before) & (e > e.max() * db(-12)); keep = uniform_filter1d(maximum_filter1d(np.pad(blow, (N(.03), 0))[:len(blow)].astype(float), N(.06)), N(.01))
+        low = [sosfiltfilt(butter(2, f, fs=SR, output='sos'), y, axis=-1) for f in (200, 700, 2000)]; bands = [low[1] - low[0], low[2] - low[1], y - low[2]]; out = low[0]
+        for q, fast in zip(bands, (.012, .012, .005) if turn < 3 else (.006, .006, .005)):
+            g = np.clip(level(q, .11) / level(q, fast), .25, 2.2); g = uniform_filter1d(g, N(.004)); out = out + q * (g * (1 - keep) + keep)
+        y = out
+    return y if np.abs(y).max() <= ceil else limit(y, ceil)
 
 
 # ---------------------------------------------------------------- the sounds
@@ -1393,7 +1437,7 @@ def job(a):
     f = f'{name}.{world}.{version}.mp3'
     ceil = PEAK
     for _ in range(4):  # the encoder can overshoot: lower the limiter until the decoded file peaks at -1.2 dBFS or less
-        y = render(name, world, version, ceil=ceil)
+        y = calm(render(name, world, version, ceil=ceil), ceil)
         encode(y, Path(out) / f)
         over = mp3_peak(Path(out) / f) / db(-1.2)
         if over <= 1:

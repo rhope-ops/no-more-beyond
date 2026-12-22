@@ -10,6 +10,7 @@ import { Sound, rows as soundRows, bytes } from './show-sound.js';
 import { Show, GROUPS } from './show.js';
 import { dress, UNIT } from './colony.js';
 import { makeWorld, setting } from './world.js';
+import { OwnFire } from './own-fire.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -71,7 +72,7 @@ function noteBox(key, label) { const t = el('textarea', { rows: 2, value: picks[
 function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = picks[t.dataset.note]?.n || ''; if (t.value !== n) t.value = n; } }
 
 // ---------- state
-const S = { tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kind: 'ship', lang: 'A', n: '3', motion: null, gun: 'missile', place: 0, ...store.get('wl-state', {}) };
+const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kind: 'ship', lang: 'A', n: '3', motion: null, gun: 'missile', place: 0, ...store.get('wl-state', {}) };
 if (!store.get('wl-state', {}).kind) Object.assign(S, { f: 'f2-spc', view: 'nine' }); // first visit since the new fleets: start there
 if (S.fresh !== 3) Object.assign(S, { fresh: 3, kind: 'new', view: 'nine', n: '1' }); // the first visit since the New designs exist opens them
 if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng'; const base = () => (MADE(S.f, 'ship') ? 'ship' : 'new'); if (!KINDS.some((k) => k[0] === S.kind) || !MADE(S.f, S.kind)) S.kind = base(); if (!SETS(S.kind).includes(S.lang)) S.lang = SETS(S.kind)[0]; if (S.kind !== 'new' && !(SIZES[S.kind] || [1, 2, 3]).some((_, i) => String(i + 1) === S.n)) S.n = '1';
@@ -101,7 +102,7 @@ const mods = {}, cache = new Map();
 // metres in one pixel at the middle of the box; h: height of the picture in pixels, unit: metres in one unit of the model
 const mpp = (box, h, unit = 1) => cam.position.distanceTo(box.getCenter(new THREE.Vector3())) * 2 * Math.tan(cam.fov * Math.PI / 360) / h * unit;
 // a fleet and its later parts: roles and colonies have their own files
-const fleetMod = async (f) => { const none = (e) => { console.error(e); return {}; }, whole = MADE(f, 'ship'), [m, r, k, w, p] = await Promise.all([import(`./fleet-${f}.js`), whole ? import(`./roles-${f}.js`).catch(none) : {}, whole ? import(`./colony-${f}.js`).catch(none) : {}, WORKS[f] ? import(`./works-${f}.js`).catch(none) : {}, NEWS[f]?.some((q) => q[0] === 'P') ? import(`./new-${f}.js`).catch(none) : {}]); return { ...m, next: p, models: { ...m.models, P: p.models?.P || {}, R: r.roles || {}, K: k.colonies || {}, Y: w.yards || {}, D: w.defences || {} } }; };
+const fleetMod = async (f) => { const none = (e) => { console.error(e); return {}; }, whole = MADE(f, 'ship'), [m, r, k, w, p, s] = await Promise.all([import(`./fleet-${f}.js`), whole || NEWS[f]?.some((q) => q[0] === 'R') ? import(`./roles-${f}.js`).catch(none) : {}, whole ? import(`./colony-${f}.js`).catch(none) : {}, WORKS[f] ? import(`./works-${f}.js`).catch(none) : {}, NEWS[f]?.some((q) => q[0] === 'P') ? import(`./new-${f}.js`).catch(none) : {}, NEWS[f]?.some((q) => q[0] === 'S') ? import(`./rig-${f}.js`).catch(none) : {}]); return { ...m, next: p, rig: s, models: { ...m.models, P: p.models?.P || {}, S: s.models?.P || {}, R: r.roles || {}, K: k.colonies || {}, Y: w.yards || {}, D: w.defences || {} } }; };
 const loadMod = async (f) => { const m = (mods[f] ??= await fleetMod(f.slice(3))), C = m.models.C; if (C && !C.more1) Object.values(C).forEach((e, i) => { C[`more${i + 1}`] = e; }); m.models.N ??= Object.fromEntries((NEWS[f.slice(3)] || []).map(([s, k], i) => [`new${i + 1}`, m.models[s]?.[k]])); return m; }; // the extra ships: more1, more2 in their order
 const weight = () => [...cache.values()].reduce((n, g) => n + (g.userData.tris || 0), 0);
 // the oldest models go first, by number and by size; the last thirteen built are in use
@@ -117,7 +118,7 @@ async function atWork(G, m, c, k, f) {
 async function ship(f, id, c) {
   [id, c] = real(f, id, c);
   const key = `${f}-${id}${c}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
-  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name, role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = (id === 'P' && m.next.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (id === 'Y') await (k.info.finish ? k.info.finish(THREE, G, calm) : atWork(G, m, c, k, f)); cache.set(key, G); trim(); return G;
+  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name, role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = (id === 'P' && m.next.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (id === 'Y') await (k.info.finish ? k.info.finish(THREE, G, calm) : atWork(G, m, c, k, f)); cache.set(key, G); trim(); return G;
 }
 
 // ---------- combat, world and interface: nine versions of each element
@@ -141,7 +142,8 @@ const port = new PortPage({ el, change: () => { dirty = true; dom(); }, aim: (d)
 let world = null; const colony = () => S.kind === 'colony', far = (u) => (u.unit ? `${(u.len * u.unit / 1000).toFixed(1)} km` : `${Math.round(u.len).toLocaleString()} m`);
 function settleIn(g) { world?.userData.free(); world = null; if (g && colony() && S.view === 'one') { world = makeWorld(setting(S.f.slice(3), S.n, S.place), g.userData); scene.add(world); } dirty = true; }
 let guests = []; const letGo = (l) => { for (const u of l) u.held--; }; // the models of the open port stay in memory
-const clear = () => { port.close(); letGo(guests); guests = []; settleIn(null); for (const g of shown) { g.userData.reset?.(); scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
+let own = null; // the weapons of the ship in view, see own-fire.js
+const clear = () => { own?.free(); own = null; port.close(); letGo(guests); guests = []; settleIn(null); for (const g of shown) { g.userData.reset?.(); scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
 const breathe = () => new Promise((r) => setTimeout(r));
 async function rebuild() {
   if (dead) return; const me = ++job, L = $('#load'); L.hidden = false; dom(); clear(); dirty = true; settle();
@@ -194,6 +196,7 @@ function act(dt) {
   if (S.view === 'nine' || !shown[0]?.userData.fleet) return false; if (inPort()) return actPort(dt); let go = hot;
   for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
   if (S.view === 'one') { const b = shown[0].userData.box, d = Math.max(b.min.distanceTo(allBox.min), b.max.distanceTo(allBox.max)); if (d > .5) { const k = on ? 1 - Math.exp(-sec * 2.6) : 1; allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (d < 1) allBox.copy(b); light(allBox); dirty = true; } }
+  if (own && on && own.step(sec)) { go = true; dirty = true; }
   if (world && on) world.userData.step(shown[0].userData.st.t);
   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
 }
@@ -255,15 +258,18 @@ const fightNow = () => (S.view === 'one' && !alone() && !suit() && shown[0]?.use
 function fire(j) { const u = fightNow(); if (!u) return; u.shoot(S.gun, j.j, new THREE.Vector3(...j.at).sub(cam.position).normalize().toArray()); after(u); }
 function aimAt(e) { const u = fightNow(); if (!u) return; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); shown[0].updateMatrixWorld(true); const h = ray.intersectObject(shown[0], true).find((x) => x.object.material.userData?.u?.uLive && seen(x.object)); if (!h) return status('No hit: click on the hull.'); u.shoot(S.gun, h.point.toArray(), ray.ray.direction.toArray()); after(u); }
 const seen = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+// the ship in view fires its own weapons at the point of the click
+function ownShot(e) { const g = shown[0]; if (!g?.userData.fleet || inPort()) return; if (!run()) return status('Turn motion on to see the weapons fire.'); const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); if (own?.g !== g) { own?.free(); own = new OwnFire(scene, g); } const l = own.at(own.pick(ray.ray)); status(l.length ? '' : 'No weapon of this ship can point there now. Click another place.'); sound.warm?.(); dirty = true; }
 function after(u) { sound.shot(u, S.gun); dirty = true; logs(u); }
 // a shot without a mouse: a random place on the side that faces the camera
 function salvo(u) { const l = u.sim.chunks.filter((c) => !c.bit && c.cells.length), c = l[Math.floor(Math.random() * l.length)]; if (!c) return; let p = null, b = Infinity; for (let i = 0; i < 6; i++) { const q = u.sim.place(c, c.u.cells[c.cells[Math.floor(Math.random() * c.cells.length)]]), d = cam.position.distanceTo(new THREE.Vector3(...q)); if (d < b) { b = d; p = q; } } u.shoot(S.gun, p, new THREE.Vector3(...p).sub(cam.position).normalize().toArray()); after(u); }
 function battle(u, tog) {
   const u2 = () => fightNow(), act = (id, text, fn) => el('button', { textContent: text, id, onclick: () => { const q = u2(); if (q) { fn(q); after(q); } } });
   return el('div', { id: 'battle' }, el('p', { className: 'facts', textContent: S.f === 'f2-xft' ? 'Nobody can tell what is inside.' : u?.kit?.length ? (u.hides ? `Hidden inside: ${u.kit.join(', ')}.` : `${u.kit.join(', ')}.`) : '' }),
-    el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Weapon' } }, ...Object.entries(WEAPONS).map(([k, w]) => tog(w.name, S.gun === k, () => { S.gun = k; keep(); dom(); }))),
-    el('p', { className: 'facts', textContent: 'Click the hull to shoot there. The result is simulated, so the same shot can end in a different way.' }),
-    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), sound.button(el), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); if (S.f === 'f2-cng') sound.cue(q.st.want ? 'cng-mouth' : 'cng-shut'); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
+    el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Who fires' } }, tog('This ship fires', !!S.own, () => { S.own = true; dom(); }), tog('Shoot at this ship', !S.own, () => { S.own = false; dom(); })),
+    S.own ? null : el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Weapon' } }, ...Object.entries(WEAPONS).map(([k, w]) => tog(w.name, S.gun === k, () => { S.gun = k; keep(); dom(); }))),
+    el('p', { className: 'facts', textContent: S.own ? 'Click a point beside the ship. Each weapon that can point there fires.' : 'Click the hull to shoot there. The result is simulated, so the same shot can end in a different way.' }),
+    el('div', { className: 'row' }, S.own ? null : act('b-shot', 'Shoot at random', salvo), sound.button(el), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); if (S.f === 'f2-cng') sound.cue(q.st.want ? 'cng-mouth' : 'cng-shut'); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
     el('ol', { id: 'log', attr: { 'aria-label': 'What happened', 'aria-live': 'polite' } }), el('div', { id: 'left' }));
 }
 function logs(u) {
@@ -286,7 +292,7 @@ const ptr = new Map(); let moved = 0;
 const cellAt = (e) => { const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * wide()), y = Math.floor((e.clientY - b.top) / b.height * rows()); return cells().findIndex((q) => q.x === x && q.y === y); };
 canvas.addEventListener('pointerdown', (e) => { hover = cellAt(e); ptr.set(e.pointerId, e); moved = 0; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons) ptr.delete(e.pointerId); const p = ptr.get(e.pointerId); if (!p) { hover = cellAt(e); return; } const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY; moved += Math.abs(dx) + Math.abs(dy); ptr.set(e.pointerId, e); orbit.turn = false; orbit.yaw -= dx * .006; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + dy * .005)); touch(); });
-for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { ptr.delete(e.pointerId); if (n !== 'pointerup' || moved >= 5) return; const q = S.view === 'nine' && cells()[hover]; if (q) go({ view: 'one', lang: q.id, n: q.n }); else if (S.view === 'one') aimAt(e); });
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { ptr.delete(e.pointerId); if (n !== 'pointerup' || moved >= 5) return; const q = S.view === 'nine' && cells()[hover]; if (q) go({ view: 'one', lang: q.id, n: q.n }); else if (S.view === 'one') (S.own ? ownShot : aimAt)(e); });
 canvas.addEventListener('lostpointercapture', (e) => { ptr.delete(e.pointerId); });
 canvas.addEventListener('pointerleave', () => { hover = null; });
 canvas.addEventListener('wheel', (e) => { if (S.view === 'nine') return; e.preventDefault(); orbit.zoom = Math.max(colony() ? .05 : .16, Math.min(3, orbit.zoom * Math.exp(e.deltaY * .0011))); touch(); }, { passive: false });
