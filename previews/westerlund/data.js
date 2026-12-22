@@ -1,0 +1,73 @@
+// Names and words for the comparison page. The ships live in ships-*.js.
+export const FACTIONS = [
+  ['nmb', 'NMB Corp', 'Corporate money and no visible effort: white ceramic, black glass, one saffron line.'],
+  ['gfd', 'Golden Federation', 'An old state that still parades: midnight navy, aged brass, white enamel, spires.'],
+  ['exu', 'Exun', 'Raiders in other people’s ships: bare blackened steel, rams, chains, oxblood paint.'],
+  ['spc', 'Spacers', 'Families who built their own fleet: faded containers, gold foil, patched cloth, ice.'],
+  ['xft', 'Xenoforms', 'Grown machines. No windows, no engines, no guns, no front. Their parts drift.'],
+];
+// Second round: one language per faction, two to choose from. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
+export const FLEETS = [
+  ['f2-spc', 'Spacers', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
+  ['f2-exu', 'Extrasolar Union', '“The Union”. In their own eyes, the rightful rulers of Sol and of all that is beyond it. Everybody else is a pretender.', 'exu'],
+  ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. Diplomats who build alliances. Their weapons stay behind doors until talk has failed.', 'jsn'],
+  ['f2-nmb', 'No More Beyond Corp.', 'Xenohumans without a world, with a trace of Xenoform DNA. They sell what others dare not collect. Few ships, small ships, terrible power.', 'nmb'],
+  ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire on Saturn, rich from its rings and moons. You are a friend or an enemy, and nothing else.', 'gfd'],
+  ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
+  ['f2-xft', 'Xenoform Threats', 'They guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
+];
+export const KINDS = [['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small craft'], ['station', 'Stations'], ['colony', 'Colonies'], ['port', 'Port'], ['mod', 'Modules']];
+// The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
+export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
+export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'] };
+// The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies. Every set of a faction can appear in a game: a new game picks at random
+export const SETS = (kind) => ({ role: ['R'], colony: ['K'] })[kind] || ['A', 'B'];
+export const CLASSES = [['f', 'Frigate'], ['c', 'Cruiser'], ['b', 'Capital ship']];
+export const DIRECTIONS = [
+  ['c', 'Cold Frontier', 'Lonely, quiet, real'],
+  ['l', 'Line of Battle', 'Heavy naval power'],
+  ['a', 'The Aberrant', 'Alien dread'],
+];
+export const IDEAS = {
+  c1: ['Long Haul', 'The crew lives far from everything that is hot.'],
+  c2: ['Behind the Shield', 'A sacrificial face takes the dust; the ship hides behind it.'],
+  c3: ['Wheelhouse', 'Gravity is a machine that turns, and people live in it.'],
+  l1: ['Broadside', 'Slabs, belts and rows of guns.'],
+  l2: ['Spinal Lance', 'The gun came first; the ship is built round it.'],
+  l3: ['Citadel', 'A tower or a fortress under way.'],
+  a1: ['Ribcage', 'An open skeleton round something that glows.'],
+  a2: ['Absence', 'A black shape with a piece missing.'],
+  a3: ['Bloom', 'One part repeated until it becomes a ship.'],
+};
+export const CUES = [
+  ['perihelion', 'Perihelion', 'Track from the first game'], ['the-long-fall', 'The Long Fall', 'Track from the first game'],
+  ['no-more-beyond', 'No More Beyond', 'Track from the first game'], ['syzygy', 'Syzygy', 'Track from the first game'],
+  ['exploration', 'Exploration', 'New'], ['turn-planning', 'Turn planning', 'New: time has stopped'],
+  ['fleet-battle', 'Fleet battle', 'New: combat'], ['xenoform', 'Xenoform encounter', 'New: dread'],
+];
+export const DIR_SLUG = { 'cold-frontier': 'c', 'line-of-battle': 'l', 'the-aberrant': 'a' };
+// My view of AG's 20 elements: [group, element, verdict, what I would do]. Checked by running both files and reading their code.
+export const TAKE = [
+  ['Units', 'Ships', 'Rebuild', 'You were right. Four of the five factions use one hull at three sizes: ×0.78, ×1.04 and ×1.48. NMB has 676 triangles at every size. Only the Xenoforms add parts.'],
+  ['Units', 'Stations', 'Rebuild', 'One mast with a ring, recoloured per faction. They should be places: a yard, a customs house, a town. In my test they also looked see-through.'],
+  ['Units', 'Modules on the hull', 'Keep the idea', 'Eight real parts that fire, burn and break off is the best idea in the file. The parts are too small to read in a fight.'],
+  ['Combat', 'Camera', 'Keep the idea', 'Cutting from the gun bay to the shot to the impact works. The wide shot leaves most of the screen empty.'],
+  ['Combat', 'Railguns', 'Rework', 'A bright streak. The weight is missing: recoil, a long silent wait, then metal coming off the target.'],
+  ['Combat', 'Lasers', 'Rework', 'Four coloured beams read as neon. In a vacuum you would see only the lens and the metal that boils where it lands.'],
+  ['Combat', 'Missiles', 'Rework', 'The salvo reads well. Give each missile a burn, a coast and a last turn, and let point defence answer it.'],
+  ['Combat', 'Shields', 'Rebuild', 'An egg of hexagons, always on, hides the ship. Show a shield only where and when something hits it.'],
+  ['Combat', 'Damage', 'Keep and extend', 'Parts break off cleanly. You asked for slow and physical, so add bent frames, leaking air, fires that die, and wrecks that stay.'],
+  ['Combat', 'Folder Drive breach', 'Rebuild', 'It fills the screen with white, so you see nothing. The rare huge event should bend the view, go quiet and leave a hole.'],
+  ['World', 'Folder Gates', 'Rebuild', 'A tilted ring with blue jets is a familiar film gate. You want old, huge, still and wrong, so nothing should light up to welcome you.'],
+  ['World', 'Planets and moons', 'Keep and improve', 'The scale beside the drydock is the strongest image in either file. The gas giant bands need weather.'],
+  ['World', 'The hex plane', 'Keep', 'The angled grid under real bodies does what you asked. Thinner lines near the ship would help.'],
+  ['World', 'System map', 'Keep the layout', 'Orbits, a list and a detail panel are clear. It could be any star; Westerlund 1 should glare.'],
+  ['World', 'Nebula and stars', 'Rework', 'The same brown and blue cloud is behind everything, so no place has its own sky.'],
+  ['Interface', 'Title screen', 'Rework', 'The opening text is good. Two of the four big buttons are locked, and the picture says nothing about the game.'],
+  ['Interface', 'Flight display', 'Rework', 'Small spaced capitals and many boxes. You asked for a quiet instrument panel that shows detail when you select something.'],
+  ['Interface', 'Dock and ship menus', 'Rework', 'Hexagon buttons take the space that prices and choices need. Large parts of the panel are empty.'],
+  ['Sound', 'Music', 'Replace', 'Drone and pulse with no tune and no change. Your four tracks have real melodies, so I built on those.'],
+  ['Sound', 'Sound effects', 'Replace', 'Short synth blips with no weight, room or distance.'],
+];
+// the size of each role, for the label in the grid
+export const ROLE_SIZE = ['small', 'small', 'small', 'large', 'large', 'large', 'capital', 'capital', 'large', '', '', ''];
