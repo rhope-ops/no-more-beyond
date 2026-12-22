@@ -1,7 +1,7 @@
 // The living port on the page: opens a port for a station, runs the clock, gives the panel. Rules: port.js. Drawing: port-view.js.
 import { Port, TICK } from './port.js';
 import { PortView, STATE } from './port-view.js';
-import { berths, measure, racks } from './port-site.js';
+import { berths, fitted, measure, racks } from './port-site.js';
 import { CLASSES, GOODS, GUESTS, SIZES, WORKERS } from './port-data.js';
 
 const VIEWS = [['all', 'Station'], ['berth', 'Berth'], ['work', 'Work'], ['ship', 'Ship'], ['crew', 'Shuttle']], SPEEDS = [1, 4, 16];
@@ -18,7 +18,7 @@ export class PortPage {
   // station: the built model. ships: Map id -> { userData, fleet, cls }
   open(key, station, fleet, size, ships, paint) {
     this.close(); let k = this.kept.get(key);
-    if (!k) { const site = berths(station, size), models = [...ships].filter(([, s]) => !s.ride).map(([id, s]) => { const m = measure(s.u, size, CLASSES[s.cls].hold); return m && { id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...m }; }).filter(Boolean); k = { site, port: new Port({ size, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)) }; this.kept.set(key, k); this.run(k.port, WARM); }
+    if (!k) { const guests = [...ships].filter(([, s]) => !s.ride), S = fitted(size, guests.map(([, s]) => s)), models = guests.map(([id, s]) => { const m = measure(s.u, size, CLASSES[s.cls].hold, S); return m && { id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...m }; }).filter(Boolean); S.fit = Math.max(S.fit, ...models.map((m) => m.wide)); const site = berths(station, size, S); k = { site, port: new Port({ size, fitted: S, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)) }; this.kept.set(key, k); this.run(k.port, WARM); }
     this.port = k.port; this.ships = ships; this.view = new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }

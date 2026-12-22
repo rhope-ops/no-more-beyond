@@ -153,7 +153,7 @@ class Shuttle {
 // ---------- the port
 export class Port {
   constructor(spec, seed = 1) {
-    this.r = dice(seed); this.spec = spec; this.size = SIZES[spec.size]; this.t = 0; this.count1 = 1; this.log = []; this.fx = []; this.shuttles = []; this.pace = 1; this.cash = 5000 * spec.size ** 2;
+    this.r = dice(seed); this.spec = spec; this.size = spec.fitted || SIZES[spec.size]; this.t = 0; this.count1 = 1; this.log = []; this.fx = []; this.shuttles = []; this.pace = 1; this.cash = 5000 * spec.size ** 2;
     this.berths = spec.berths.map((b, i) => new Berth(this, b, i));
     const cap = this.size.cap; this.cap = cap; this.stock = zero(); for (const g in GOODS) this.stock[g] = Math.round(cap * this.rand(.25, .75));
     this.open = { ...this.stock }; this.book = { arrived: zero(), left: zero(), made: zero(), used: zero() };

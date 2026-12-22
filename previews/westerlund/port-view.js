@@ -38,7 +38,7 @@ const SHAPES = {
   disc: () => { const g = new THREE.CircleGeometry(1, 48); g.rotateY(Math.PI / 2); return g; },
   mast: (pal, S, b) => make(pal, (k) => { const s = S.box.s, H = b.top + s * 2; for (const z of [b.wide[0] + s * .6, b.wide[1] - s * .6]) k.at(-s * .4, -b.r * .2, z, (q) => q.truss(0, H, s * .6), 0, 0, Math.PI / 2); k.box(-s * .5, 0, b.wide[1] / 2, s * .9, s * .9, b.wide[1], 'hull2', M.hull); k.cyl(-s * 2, 0, b.r * .5, b.r * .7, 0, 0, 'hull2', M.hull); k.ring(0, b.r * .86, b.r * .14, b.r * .1, 'trim', M.haz, { n: 28 });
     if (b.port.spec.open) { const y = b.r * 1.05, l = S.box.l, T = b.top + s * 2.6; for (const z of [-.36, .36]) k.strut([s * .1, y, l * z], [s * .1, T, l * z], s * .11, 'truss', M.bare, 6); k.row(Math.ceil((T - y) / (s * 3)) + 1, y, T, (v) => k.box(s * .1, v, 0, s * .12, s * .16, l * .76, 'truss', M.bare)); k.box(s * .3, y - s * .1, 0, s * 2.2, s * 1.5, l * 1.16, 'hull', M.hull); k.box(s * .75, y + s * .68, 0, s * 1.2, s * .1, l * 1.02, 'dark', M.dark); for (const z of [-.54, .54]) k.box(s * .75, y + s * .7, l * z, s * 1.3, s * .16, s * .14, 'trim', M.haz); } }), // open stations: the frame that carries loads down the outside
-  beam: (pal, S, b) => make(pal, (k) => { const s = S.box.s, z0 = -s * 1.6, z1 = b.wide[1] + s * .3, h = s * 6.6; k.at(0, h, 0, (q) => q.at(0, 0, 0, (p) => p.truss(-z1, -z0, s * .5), 0, Math.PI / 2, 0)); for (const z of [b.wide[0], b.wide[1]]) for (const x of [-.5, .5]) k.strut([x * s * 1.6, s * .1, z], [x * s * .5, h, z], s * .1, 'hull', M.hull, 6); for (const z of [b.wide[0], b.wide[1]]) k.box(0, s * .14, z, s * 2, s * .22, s * .3, 'trim', M.haz); }),
+  beam: (pal, S, b) => make(pal, (k) => { const s = S.box.s, z0 = -Math.max(s * 1.6, hang(b.port) + s * .8), z1 = b.wide[1] + s * .3, h = s * 6.6; k.at(0, h, 0, (q) => q.at(0, 0, 0, (p) => p.truss(-z1, -z0, s * .5), 0, Math.PI / 2, 0)); for (const z of [b.wide[0], b.wide[1]]) for (const x of [-.5, .5]) k.strut([x * s * 1.6, s * .1, z], [x * s * .5, h, z], s * .1, 'hull', M.hull, 6); for (const z of [b.wide[0], b.wide[1]]) k.box(0, s * .14, z, s * 2, s * .22, s * .3, 'trim', M.haz); }),
   trolley: (pal, S) => make(pal, (k) => { const s = S.box.s; k.box(0, s * 6.3, 0, s * .9, s * .45, s * .9, 'hull', M.hull); }),
   hook: (pal, S) => make(pal, (k) => { const { l, s } = S.box; k.box(0, s * .12, 0, l * .82, s * .12, s * .16, 'trim', M.haz); for (const x of [-.4, .4]) k.box(l * x, s * .06, 0, s * .16, s * .2, s * .98, 'hull2', M.hull); }),
   pier: (pal, S, b, pier) => make(pal, (k) => { const s = S.box.s * 1.6; k.truss(pier.from, pier.x, s * 1.2); k.cyl(pier.x - s * 2.5, pier.x + s * .5, s * 1.7, s * 1.7, 0, 0, 'hull', M.win, 'oct'); for (let i = 0; i < pier.arms; i++) { const t = (i + (pier.arms > 2 ? .5 : 0)) / pier.arms * Math.PI * 2, c = Math.cos(t), z = Math.sin(t); k.at(0, 0, 0, (q) => { q.at(pier.x - s, 0, 0, (p) => p.truss(0, pier.reach, s), 0, 0, Math.PI / 2); q.strut([pier.x - s * 8, 0, 0], [pier.x - s, pier.reach * .6, 0], s * .13, 'truss', M.bare, 6); q.box(pier.x - s * .8, pier.reach, 0, s * 1.8, s * 1.8, s * 1.8, 'hull', M.win); }, t); } }),
@@ -120,13 +120,13 @@ export class PortView {
   doors(s, v, dt) {
     if (s.model.kind !== 'door') return; const lid = this.lids.get(s) || this.lids.set(s, []).get(s), b = s.berth, tone = DOOR[s.model.fleet] || DOOR.spc, nose = s.model.mid + s.model.len / 2;
     s.model.cols.forEach(({ spots: [q] }, i) => { const w = b?.workers[i], j = w?.job, o = lid[i] ??= { on: 0 }, on = b?.ship === s && j && (j.way === 'in' ? w.phase === 'grab' || w.phase === 'fetch' && !w.over : w.phase === 'set' || w.phase === 'carry' && !w.over); o.on = near(o.on, on ? 1 : 0, dt * this.port.pace / 1.4); if (!o.on) return;
-      const F = (this.m2 ??= new THREE.Matrix4()).makeTranslation(nose - q.a, q.u, q.z).premultiply(v.g.matrix), h = q.s, l = h * 4.3, e = o.on * o.on * (3 - 2 * o.on);
+      const F = (this.m2 ??= new THREE.Matrix4()).makeTranslation(nose - q.a, q.u, -q.z).premultiply(v.g.matrix), h = q.s, l = h * 4.3, e = o.on * o.on * (3 - 2 * o.on);
       this.slab(F, 0, h * .02, 0, l * .985, h * .03, h * 1.27, BLACK); for (const k of [-1, 1]) this.slab(F, 0, h * .07, k * h * (.32 + .62 * e), l * .985, h * .06, h * .63, tone[0]); });
   }
   // containers that hang outside: those that the port can move are taken out of the model (rackless) and drawn one by one, so every container that leaves is the one that was there
   racks(s, v) {
     if (!v.bare) { v.bare = true; const own = this.bare.get(s.model.id) || this.bare.set(s.model.id, rackless(this.model(s.model.id), s.model)).get(s.model.id); v.g.traverse((x) => { const g = x.isMesh && x.userData.rack && own.get(x.geometry); if (g) x.geometry = g; }); }
-    const nose = s.model.mid + s.model.len / 2, m = new THREE.Matrix4(), [l, h] = s.model.dim; for (const col of s.rack) for (const q of col) if (q.good) { m.makeScale(l, h, h).setPosition(nose - q.a, q.u, q.z).premultiply(v.g.matrix); this.put('box', m, this.tint(q)); }
+    const m = new THREE.Matrix4(), units = this.model(s.model.id).info.units; for (const col of s.rack) for (const q of col) if (q.good) { seat(units[q.id], m).premultiply(v.g.matrix); this.put('box', m, this.tint(q)); }
   }
   // ---- two arms and a gangway hold a ship and let people on board. They reach from the edge of the deck to free places on the hull
   arms(q) {
@@ -140,7 +140,7 @@ export class PortView {
     const { port } = this, seen = new Set(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), p = V(0, 0, 0);
     for (const s of port.here) {
       seen.add(s); let v = this.ships.get(s); if (!v) { const u = this.model(s.model.id); v = u.instance(); v.g.matrixAutoUpdate = false; this.g.add(v.g); this.ships.set(s, v); v.up = null; }
-      const up = s.berth ? s.berth.up : [0, 1, 0], U = V(...up), dir = V(-Math.cos(s.yaw), 0, 0).addScaledVector(V(0, 0, 0).crossVectors(U, V(1, 0, 0)), Math.sin(s.yaw)); q.setFromRotationMatrix(m.makeBasis(dir, U, V(0, 0, 0).crossVectors(dir, U)));
+      stance(s, q);
       if (!v.q || dt > 3) v.q = q.clone(); else v.q.slerp(q, 1 - Math.exp(-dt * port.pace * .25)); v.g.matrix.compose(p.set(...this.at(s.move)), v.q, ONE).multiply(m.makeTranslation(-s.model.mid, 0, 0)); v.g.updateMatrixWorld(true);
       if (s.model.kind === 'rack') this.racks(s, v); else this.doors(s, v, dt);
       v.burn(s.state === 'burn' ? 1 : s.state === 'cross' ? .25 : 0, this.t);
@@ -205,10 +205,21 @@ export class PortView {
 const UP = V(0, 1, 0), lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), b0 = (q) => q.b.ship?.model, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), near = (x, to, step) => (x < to ? Math.min(to, x + step) : Math.max(to, x - step)), BLACK = new THREE.Color('#020203');
 const DOOR = { jsn: [new THREE.Color('#07090c'), new THREE.Color('#12151b')], spc: [new THREE.Color('#77756d'), new THREE.Color('#a9741f')], exu: [new THREE.Color('#6a7076'), new THREE.Color('#b08a2c')], nmb: [new THREE.Color('#d9d8d2'), new THREE.Color('#c98a1e')], gfd: [new THREE.Color('#1a2440'), new THREE.Color('#9a7a3a')], mma: [new THREE.Color('#34303a'), new THREE.Color('#cfc6b2')] }; // plates and frame
 const ARM = ['#8b8d8c', '#d9d8d2', '#3a3d41'].map((c) => new THREE.Color(c));
+// how far the cranes reach past the middle line of a ship, away from the deck: as far as the containers of the visitors
+export const hang = (port) => Math.max(0, ...port.spec.models.flatMap((m) => m.cols.flatMap((c) => c.spots.map((q) => -q.z))));
+// How a ship lies in space. At a berth it also rolls, so that its cargo faces the deck: see lie() in port-site.js
+export function stance(s, q = new THREE.Quaternion()) {
+  const U = V(...(s.berth ? s.berth.up : [0, 1, 0])), dir = V(-Math.cos(s.yaw), 0, 0).addScaledVector(V(0, 0, 0).crossVectors(U, V(1, 0, 0)), Math.sin(s.yaw)); q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir, U, V(0, 0, 0).crossVectors(dir, U)));
+  return s.berth && s.model.turn ? q.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), s.model.turn)) : q;
+}
+// A container of a model, from its own axes: the matrix that draws it (seat), and whether a point of the model belongs to it (inside)
+const across = ({ way: w, up: u }) => [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
+export const seat = (q, m) => m.makeBasis(V(...q.way).multiplyScalar(q.l), V(...q.up).multiplyScalar(q.s), V(...across(q)).multiplyScalar(q.s)).setPosition(...q.p.map((x, i) => x - q.up[i] * q.s / 2));
+const inside = (q, a, j) => { const d = [a[j] - q.p[0], a[j + 1] - q.p[1], a[j + 2] - q.p[2]], on = (e) => Math.abs(d[0] * e[0] + d[1] * e[1] + d[2] * e[2]); return on(q.way) <= q.l / 2 + .01 && on(q.up) <= q.s * .505 && on(across(q)) <= q.s * .505; };
 // The meshes of a model without the containers that the port moves: Map mesh geometry -> the same geometry with a shorter index. The attributes belong to the model
 function rackless(u, model) {
   const units = model.cols.flatMap((c) => c.spots.map((q) => u.info.units[q.id])), out = new Map(); for (const p of u.parts) { if (p.kind !== 'loose' || !p.geo) continue; const b = p.geo.boundingBox || (p.geo.computeBoundingBox(), p.geo.boundingBox), mine = units.filter((q) => b.containsPoint(V(...q.p))); if (!mine.length) continue;
-    const a = p.geo.attributes.position.array, ix = p.geo.index?.array, n = ix ? ix.length : a.length / 3, keep = []; for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map((k) => (ix ? ix[i + k] : i + k)); if (!mine.some((q) => v.every((j) => Math.abs(a[j * 3] - q.p[0]) <= q.l / 2 + .01 && Math.abs(a[j * 3 + 1] - q.p[1]) <= q.s * .505 && Math.abs(a[j * 3 + 2] - q.p[2]) <= q.s * .505))) keep.push(...v); }
+    const a = p.geo.attributes.position.array, ix = p.geo.index?.array, n = ix ? ix.length : a.length / 3, keep = []; for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map((k) => (ix ? ix[i + k] : i + k)); if (!mine.some((q) => v.every((j) => inside(q, a, j * 3)))) keep.push(...v); }
     const g = new THREE.BufferGeometry(); for (const k in p.geo.attributes) g.setAttribute(k, p.geo.attributes[k]); g.setIndex(keep); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox; out.set(p.geo, g); } return out;
 }
 const S0 = (s) => s * 1.5, port1 = (port, i) => port.here[Math.min(i, port.here.length - 1)];
