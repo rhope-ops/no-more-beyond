@@ -19,7 +19,7 @@ export const WORKS = { exu: { more: 1, yard: 1, def: 1 }, jsn: { def: 1 } };
 // New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js and waits for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
 export const NEWS = {
   cng: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Cruiser'], ['C', 'ship1', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['P', 'station1', 'Station'], ['P', 'station2', 'Station'], ['P', 'station3', 'Station']],
-  nmb: [['P', 'ship1', 'Small'], ['P', 'ship3', 'Capital']],
+  nmb: [['P', 'ship1', 'Small'], ['P', 'ship3', 'Sovereign']],
   mma: [['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign']],
   exu: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['R', 'role2', 'Gunship'], ['C', 'more1', 'Siege ship']],
   gfd: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['B', 'ship1', 'Small'], ['B', 'ship2', 'Large'], ['B', 'ship3', 'Capital'], ['B', 'ship4', 'Sovereign']],

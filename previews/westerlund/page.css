@@ -82,3 +82,8 @@ label{font-size:14px;color:var(--dim);display:grid;gap:4px}
 table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line)}td:nth-child(1){width:190px;font-weight:500}td:nth-child(2){width:150px}td:nth-child(3){max-width:75ch;color:#c8cacc}
 @media(max-width:900px){#ships{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,1fr);overflow:auto}.cue,.fx{grid-template-columns:1fr}header{flex-wrap:wrap;gap:8px}#card{width:auto;right:20px}}
 #fx h2{margin:36px 0 12px}
+/* the known object that shows the scale */
+.ref{position:absolute;display:grid;gap:4px;justify-items:start;color:#c3c6c9;font-size:13px;text-shadow:0 0 6px #000;pointer-events:none}.ref[hidden]{display:none}.ref svg{overflow:visible}
+#ref{right:24px;bottom:24px;justify-items:end;font-size:15px}.v-nine #ref{display:none}.v-size #ref{bottom:auto;top:20px}
+.cell .ref{left:14px;top:40px}
+.v-size #card{flex-wrap:wrap}.v-size #card>:first-child{min-width:230px}
