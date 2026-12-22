@@ -225,3 +225,9 @@ Content, approved by the Maintainer on 2026-12-22 as "good starting strategies";
 
 - No rattle: the layer of small bouncing metal pieces behind many sounds is removed from every effect that had it, and new sounds do not get one.
 - The new weapons and effects need sounds of their own.
+- The preview plays sound effects when it shows visual effects.
+
+## Structures and debris (the Maintainer, 2026-12-22)
+
+- The first Union shipyard and fort are rejected: uninspired and uninteresting. A defensive structure must have a clear visual language of its own and must not look like a ship.
+- Debris has collision geometry: it bounces off itself, ships and anything else, with real physics.
