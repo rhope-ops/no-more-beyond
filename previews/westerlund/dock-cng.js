@@ -10,7 +10,7 @@ export const TICK = .1, FAR = 14000;
 // seconds in each state. free and work are chosen again for each visit
 export const TIME = { approach: 90, slide: 45, open: 5, close: 5, back: 45, leave: 90 }, STATE = { approach: 'on approach', slide: 'moving into its place', open: 'opening', work: 'bodies cross', close: 'closing', back: 'moving out', leave: 'leaving', wait: 'waiting outside' };
 const NEXT = { free: 'approach', approach: 'slide', slide: 'open', open: 'work', work: 'close', close: 'back', back: 'leave', leave: 'free' }, OUTSIDE = { free: 'approach', approach: 'wait', wait: 'open', open: 'work', work: 'close', close: 'leave', leave: 'free' };
-const NAMES = { ship1: 'Point of Order', ship2: 'Casting Vote', ship3: 'Joint Session', ship4: 'Plenary', heavy: 'Second Reading', carrier: 'Delegation' };
+const NAMES = { ship1: 'Point of Order', ship2: 'Casting Vote', ship3: 'Joint Session', heavy: 'Second Reading', carrier: 'Delegation' };
 // a group: 3 by 6 bodies. SPEED: metres per second. GAP: seconds between two groups. BEAT: seconds for one block from one body to the next. LINK: metres between two bodies of the chain
 export const GROUP = { wide: 3, long: 6, side: 4.6, step: 5.4 }, SPEED = 4.5, GAP = 13, BEAT = 1.7, LINK = 8;
 export class Dock {
@@ -31,7 +31,7 @@ export class Dock {
   groups(q) { if (q.state !== 'work') return []; const out = [], long = this.cross(q), last = q.long - long; for (let i = max(0, floor((q.t - long) / GAP)); i * GAP <= q.t; i++) { const a = q.t - i * GAP; if (a > long || i * GAP > last) continue; out.push({ i, back: i % 2 === 1, s: a * SPEED, turn: soft((a - (q.path * .5 + GROUP.step * GROUP.long * .5) / SPEED) / .8) }); } return out; }
   // the chain that passes blocks stands from the start of the work to its end. 0: all inside, 1: all in their places
   chain(q) { if (q.state !== 'work') return 0; const n = q.path / SPEED + 2; return soft(q.t / n) * (1 - soft((q.t - q.long + n) / n)); }
-  block(q, beat) { if (q.ship === 'ship4') return false; /* the Sovereign is only for war: it stands at home here, and nothing is loaded */ const n = q.path / SPEED + 2, links = floor(q.path / LINK) + 1, b0 = Math.ceil(n / BEAT); return beat >= b0 && (beat - b0) % 3 === 0 && (beat + links + 2) * BEAT < q.long - n; } // does a new block start at this beat
+  block(q, beat) { const n = q.path / SPEED + 2, links = floor(q.path / LINK) + 1, b0 = Math.ceil(n / BEAT); return beat >= b0 && (beat - b0) % 3 === 0 && (beat + links + 2) * BEAT < q.long - n; } // does a new block start at this beat
   // the shuttle of the guest: 0 at the ship, 1 at the small lock
   ride(q) { return q.guest && q.state === 'work' ? soft((q.t - 12) / 38) * (1 - soft((q.t - q.long + 52) / 38)) : 0; }
   // fighters: wings of 6 leave the wall and come home again. How far wing i is out, 0 (in its seats) to 1 (gone)
@@ -41,9 +41,9 @@ export class Dock {
 
 // ---------- drawing. Limits: one draw call for all bodies, one for all blocks, one for all slits
 const MOST = { body: 330, block: 90, slit: 60, still: 170, fly: 48 }, WING = 6, WINGS = 8;
-const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [44, 122], z: .82, w: 3.4 }, ship3: { y: [-600, -500], z: .87, w: 4.6 }, ship4: { y: [-790, -660], z: .9, w: 6 }, heavy: { y: [40, 128], z: .85, w: 3 }, carrier: { y: [400, 500], z: .85, w: 4 } }; // the slit on a ship, near its side corner. z: share of the half width there
-const DEEP = { ship1: 60, ship2: 370, ship3: 450, ship4: 840, heavy: 280, carrier: 225 }, KEY = { ship1: 'f2-cngAship1', ship2: 'f2-cngAship2', ship3: 'f2-cngAship3', ship4: 'f2-cngAship4', heavy: 'f2-cngCship1', carrier: 'f2-cngCcarrier1', proxy: 'f2-cngCfighter1', guest: 'f2-spcAship1', shuttle: 'f2-spcAcraft1' }; // the key of each model in the list of the page
-const OUTER = [null, [-4500, 640, -120], [500, 640, -120], [700, 720, -120], [-700, 66, -20, 70]]; // the place of the guest: height and side, by station, how far to the side of it the lock is, and how far up
+const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [44, 122], z: .82, w: 3.4 }, ship3: { y: [-600, -500], z: .87, w: 4.6 }, heavy: { y: [40, 128], z: .85, w: 3 }, carrier: { y: [-300, -190], z: .85, w: 3 } }; // the slit on a ship, near its side corner. z: share of the half width there
+const DEEP = { ship1: 60, ship2: 370, ship3: 450, heavy: 280, carrier: 225 }, KEY = { ship1: 'f2-cngAship1', ship2: 'f2-cngAship2', ship3: 'f2-cngAship3', heavy: 'f2-cngCship1', carrier: 'f2-cngCcarrier1', proxy: 'f2-cngCfighter1', guest: 'f2-spcAship1', shuttle: 'f2-spcAcraft1' }; // the key of each model in the list of the page
+const OUTER = [null, [2240, 1500, -120], [500, 640, -120], [700, 720, -120], [-700, 66, -20, 70], [-2300, 560, -120]]; // the place of the guest: height and side, by station, how far to the side of it the lock is, and how far up
 let T, Kit, M, C, Site; const load = async () => { if (!T) [T, { Kit, M }, C, Site] = await Promise.all([import('three'), import('./kit.js'), import('./fleet-cng.js'), import('./station-cng.js')]); };
 
 const slitMaterial = () => new T.ShaderMaterial({ side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
@@ -68,7 +68,7 @@ export class CongressPort {
   constructor({ el, change, aim }) { this.el = el; this.change = change; this.aim = aim; this.kept = new Map(); this.look = 'berth'; this.index = 0; this.speed = 1; this.acc = 0; }
   get on() { return !!this.g; }
   // the ships that come here, one ship of humans that stays outside, and its shuttle. need: the places that each station has
-  static guests(home, size) { const need = [null, ['ship1', 'ship2', 'ship3', 'ship4'], ['ship1', 'ship2'], ['ship1', 'ship2', 'heavy', 'ship3', 'carrier', 'proxy'], ['ship2']][size]; return [...need, 'guest', 'shuttle'].map((k) => { const [, f, lang, key] = /^(f2-...)(.)(.+)$/.exec(KEY[k]); return { f, lang, key, cls: 0, ride: k === 'shuttle' || k === 'proxy' }; }); }
+  static guests(home, size) { const need = [null, ['ship1', 'ship2', 'ship3'], ['ship1', 'ship2'], ['ship1', 'ship2', 'heavy', 'ship3', 'carrier', 'proxy'], ['ship2'], ['ship2']][size]; return [...need, 'guest', 'shuttle'].map((k) => { const [, f, lang, key] = /^(f2-...)(.)(.+)$/.exec(KEY[k]); return { f, lang, key, cls: 0, ride: k === 'shuttle' || k === 'proxy' }; }); }
   async ready() { await load(); }
 
   open(key, station, fleet, size, ships) {
@@ -93,8 +93,8 @@ export class CongressPort {
     const F = new T.Matrix4().makeRotationY(q.ry).setPosition(...q.p), turn = new T.Matrix4().extractRotation(F), I = F.clone().invert(), X = q.slit || SLIT[q.ship], u = this.models[q.ship], sides = [];
     for (const e of [-1, 1]) { const at = X.y.map((y) => meet(u.parts, V(3000, y, e * Site.half(q.ship, y) * X.z), V(-1, 0, 0))); if (!at[0] || !at[1]) continue;
       const A = frame(at[0].p, at[1].p, at[0].n), way = V(0, 0, e), hit = at.map((h) => meet(this.station.parts, h.p.clone().addScaledVector(h.n, 2).applyMatrix4(F), way.clone().transformDirection(F))); if (!hit[0] || !hit[1]) continue;
-      const n = hit[0].n.clone().transformDirection(I), a = hit[0].p.clone().applyMatrix4(I), b = hit[1].p.clone().applyMatrix4(I); b.addScaledVector(n, -b.clone().sub(a).dot(n)); if (a.distanceTo(at[0].p) > 320) continue; const B = frame(a, b, n); B.l = A.l = min(A.l, B.l); sides.push({ e, A, B, w: X.w, lane: lane(B, A, V(1, 0, 0)) }); }
-    return { ...q, F, turn, sides, path: max(20, ...sides.map((s) => s.lane.L)), stage: DEEP[q.ship] * 2 + 500 };
+      const n = hit[0].n.clone().transformDirection(I), a = hit[0].p.clone().applyMatrix4(I), b = hit[1].p.clone().applyMatrix4(I); b.addScaledVector(n, -b.clone().sub(a).dot(n)); if (a.distanceTo(at[0].p) > 320) continue; const B = frame(a, b, n); B.l = A.l = min(A.l, B.l); sides.push({ e, A, B, w: X.w, lane: lane(B, A, q.way === 'up' ? V(0, -1, 0) : V(1, 0, 0)) }); }
+    return { ...q, F, turn, sides, path: max(20, ...sides.map((s) => s.lane.L)), stage: q.way === 'up' ? Site.OUT[q.ship][0][1] * 2 + 700 : DEEP[q.ship] * 2 + 500, dir: q.way === 'up' ? V(0, -1, 0) : V(1, 0, 0) }; // dir: the way out of the place
   }
   // the place of the guest: beside its lane no ship of The Congress comes near
   outside(size) { const u = this.models.guest, [y, z] = OUTER[size]; if (!u) return null; const h = meet(this.station.parts, V(9000, y, z), V(-1, 0, 0)); if (!h) return null; const half = max(abs(u.box.min.z), u.box.max.z), top = V(0, 1, 0).addScaledVector(h.n, -h.n.y).normalize(), c = u.box.getCenter(V());
@@ -104,7 +104,7 @@ export class CongressPort {
   // ---- each frame
   update() {
     const { port, seats } = this, m = new T.Matrix4(), w = new T.Matrix4(), flip = new T.Matrix4(), n = { body: 0, block: 0, slit: 0 }, put = (name, mesh, x) => { if (n[name] < MOST[name]) mesh.setMatrixAt(n[name]++, x); }, order = seats.map((_, i) => i).sort((a, b) => (b === this.index) - (a === this.index) || !!seats[b].guest - !!seats[a].guest); // the place in view gets its bodies first
-    for (const i of order) { const s = seats[i], q = port.seats[i], here = q.state !== 'free'; s.v.g.visible = here; if (!here) continue; const { far, near } = port.way(q); s.v.g.matrix.copy(s.F).multiply(w.makeTranslation(near * s.stage, 0, 0)).premultiply(m.makeTranslation(far * FAR, 0, 0)); s.v.g.matrixWorldNeedsUpdate = true;
+    for (const i of order) { const s = seats[i], q = port.seats[i], here = q.state !== 'free'; s.v.g.visible = here; if (!here) continue; const { far, near } = port.way(q); s.v.g.matrix.copy(s.F).multiply(w.makeTranslation(...(s.dir ? s.dir.toArray().map((v) => v * near * s.stage) : [0, 0, 0]))).premultiply(m.makeTranslation(far * FAR, 0, 0)); s.v.g.matrixWorldNeedsUpdate = true;
       const open = port.open(q); if (open <= 0) continue; const base = s.world ? null : s.F, set = (name, mesh, x) => put(name, mesh, base ? x.premultiply(base) : x), k = port.chain(q), G = port.groups(q), K = port.blocks(q), run = GROUP.step * GROUP.long;
       for (const { A, B, w: wide, lane: L, e } of s.sides) {
         for (const c of [A, B]) if (c && n.slit < MOST.slit) { this.size.setXYZ(n.slit, c.l, wide, open); set('slit', this.slits, m.makeBasis(c.u, c.n, V().crossVectors(c.u, c.n)).setPosition(c.p.clone().addScaledVector(c.n, .4))); }
@@ -113,7 +113,7 @@ export class CongressPort {
         for (const x of K) if (x < L.L + 3) { L.at(x, -l * .5, m); set('block', this.block, m); } } }
     if (this.still) { let a = 0, b = 0; this.homes.forEach((h, i) => { const wing = floor(i / 12) * 2 + floor((i % 12) / WING), w0 = wing % 3 ? -1 : wing / 3 % WINGS, out = w0 < 0 ? 0 : port.wing(w0); if (out >= 1) return; if (out <= 0) return this.still.setMatrixAt(a++, h); if (b >= MOST.fly) return; const d = out * 5200; m.copy(h).multiply(w.makeTranslation(d, min(d * .12, 300) + (i % 3) * min(d * .02, 9), (i % WING - 2.5) * min(d * .02, 14))); this.fly.setMatrixAt(b++, m); }); this.still.count = a; this.fly.count = b; this.still.instanceMatrix.needsUpdate = this.fly.instanceMatrix.needsUpdate = true; }
     if (this.van) { const { v, seat, line, turn } = this.van, q = port.seats[seat]; v.g.visible = q.state !== 'free' && port.way(q).far === 0; if (v.g.visible) { v.g.matrix.compose(line.getPoint(port.ride(q)), turn, V(1, 1, 1)); v.g.matrixWorldNeedsUpdate = true; } }
-    { const s = seats[this.index], L = s.sides[0]?.lane, o = port.open(port.seats[this.index]); this.lamp.intensity = L && !s.world ? 20 * o * Math.sqrt(L.L) : 0; if (L && o) { this.lamp.position.setFromMatrixPosition(L.at(L.L * .5, 0, m)).applyMatrix4(s.F); this.lamp.position.addScaledVector(V(1, 0, 0).transformDirection(s.F), 70); } }
+    { const s = seats[this.index], L = s.sides[0]?.lane, o = port.open(port.seats[this.index]); this.lamp.intensity = L && !s.world ? 20 * o * Math.sqrt(L.L) : 0; if (L && o) { this.lamp.position.setFromMatrixPosition(L.at(L.L * .5, 0, m)).applyMatrix4(s.F); this.lamp.position.addScaledVector((s.dir || V(1, 0, 0)).clone().transformDirection(s.F), s.way ? 40 : 70); } }
     this.body.count = n.body; this.block.count = n.block; this.slits.count = n.slit; for (const x of [this.body, this.block, this.slits]) x.instanceMatrix.needsUpdate = true; this.size.needsUpdate = true; this.count = n;
   }
   step(sec) { this.acc = min(this.acc + sec * this.speed, 6); while (this.acc >= TICK) { this.port.step(); this.acc -= TICK; } this.update(); }
@@ -122,8 +122,8 @@ export class CongressPort {
 
   // ---- camera, names, panel
   side() { const s = this.seats[this.index], q = s.sides[0], e = q?.e ?? 1, down = q?.A && q.A.n.y < 0 ? -1 : 1; if (s.guest) return V(.5, .35, .8).normalize(); // looks along the gap from the front. In a deep bay the walls hide that place, so it takes the first direction that nothing of the station is in
-    const gap = this.look === 'work' && q, from = gap ? q.lane.at(q.lane.L / 2, 0, new T.Matrix4()) : new T.Matrix4().makeTranslation(DEEP[s.ship] * .5, 0, 0), p = V().setFromMatrixPosition(from).applyMatrix4(s.F), far = gap ? max(44, q.lane.L * .62) * 3 : s.tall * 6, ways = [[.72, .34 * down, -.6 * e], [.86, .3 * down, -.4 * e], [.94, .26 * down, -.2 * e], [.97, .2 * down, 0], [.95, .2 * down, .24 * e]].map((w) => V(...w).normalize().transformDirection(s.F));
-    const wide = gap ? [0] : [-.92, 0, .92].map((k) => k * Math.max(...Site.OUT[s.ship].map((q) => q[0]))), z = V(0, 0, 1).transformDirection(s.F); return ways.find((w) => wide.every((k) => { const a = p.clone().addScaledVector(z, k), h = meet(this.station.parts, a, w); return !h || h.p.distanceTo(a) > far; })) || ways[3]; }
+    const gap = this.look === 'work' && q, from = gap ? q.lane.at(q.lane.L / 2, 0, new T.Matrix4()) : new T.Matrix4().makeTranslation(DEEP[s.ship] * .5, 0, 0), p = V().setFromMatrixPosition(from).applyMatrix4(s.F), far = gap ? max(44, q.lane.L * .62) * 3 : s.tall * 6, low = [[.72, -.4, -.56 * e], [.6, -.66, -.45 * e], [.45, -.82, -.34 * e], [.5, -.8, .3 * e], [.3, -.93, .22 * e], [.2, -.97, -.14 * e], [.3, -.95, 0], [.62, -.78, 0], [.12, -.98, .12 * e]], ways = (s.way === 'up' ? low : [[.72, .34 * down, -.6 * e], [.86, .3 * down, -.4 * e], [.94, .26 * down, -.2 * e], [.97, .2 * down, 0], [.95, .2 * down, .24 * e]]).map((w) => V(...w).normalize().transformDirection(s.F));
+    const back = s.F.clone().invert(), wide = gap ? [0] : [-.92, 0, .92].map((k) => k * Math.max(...Site.OUT[s.ship].map((q) => q[0]))), z = V(0, 0, 1).transformDirection(s.F); return ways.find((w) => wide.every((k) => { const a = p.clone().addScaledVector(z, k), h = meet(this.station.parts, a, w), b = gap && meet(this.models[s.ship].parts, a.clone().applyMatrix4(back), w.clone().transformDirection(back)); return (!h || h.p.distanceTo(a) > far) && !b; })) || ways[3]; }
   box() { const s = this.seats[this.index], b = new T.Box3(), around = (p, r) => b.setFromCenterAndSize(p, V(r, r, r)); if (this.look === 'wall' && this.homes) return around(V().setFromMatrixPosition(this.homes[90]), 170); if (this.look === 'all') return b.copy(this.station.box);
     if (this.look === 'work' && s.sides[0]) { const { lane: L } = s.sides[0], m = L.at(L.L / 2, 0, new T.Matrix4()); if (!s.world) m.premultiply(s.F); return around(V().setFromMatrixPosition(m), max(44, L.L * .62)); }
     return around(V(...s.p), s.guest ? 240 : s.tall * 2.1); }
