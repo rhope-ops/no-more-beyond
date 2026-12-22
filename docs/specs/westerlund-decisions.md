@@ -274,6 +274,8 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ### New faction: the Congress (the Maintainer, 2026-12-22)
 
 - "The "Congress". It's composed of digital humans that can inhabit machine bodies at will. the stronger the consciousness, the more bodies it can possess. unlike the Reach, where a pilot is the whole ship, the Congress' pilots take on as many bodies as they can to act like crew. they are not artificial intelligences and undergo a transfer process that takes their minds from flesh to machine. their ships are smooth, spherical typically, and incompatible with normal humans. while Reach has adjusted life support mechanisms, Congress ships have almost none. both Reach and Congress ships should support unusual weapons platforms that normal human ships could not due to their unique internal conditions."
+- DEC (the Maintainer, 2026-12-22): one mind, no copies: a mind spreads over many bodies but stays one person, and it dies with its core. Polite, but it converts: it trades and talks, offers the transfer to anyone, and offers prisoners the same choice. Its minds can take over drones, turrets and ships with a dead bridge when a body gets on board; the counter is to cut links or hit the relay.
+- DEC, main way to fight: "all 3": beams from the whole hull, a swarm of machine bodies that boards, and radiation weapons that kill the crew and leave the ship whole. Working text: they are one plan in that order (strip, empty, take); the shared counter is electromagnetic weapons and hits on the relays, because then many bodies go limp at one time.
 - Id in the code: `cng`. The first picture goes to the Maintainer before the fleet is built.
 
 ## Finish of the visuals (2026-12-22)
