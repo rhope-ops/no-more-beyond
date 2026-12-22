@@ -15,14 +15,14 @@ export const KINDS = [['new', 'New designs'], ['ship', 'Ships'], ['role', 'Roles
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
 export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], more: ['Siege ship'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'], yard: ['Small', 'Medium', 'Large', 'Sovereign'], def: ['Defense 1', 'Defense 2', 'Defense 3', 'Defense 4'] };
 // How many extra ships (set C), shipyards and defenses each fleet has now. A fleet that is not here has none yet, and its buttons say so
-export const WORKS = { exu: { more: 1, yard: 1, def: 1 }, gfd: { yard: 1 }, jsn: { def: 1 } };
+export const WORKS = { exu: { more: 1, yard: 1, def: 1 }, jsn: { def: 1 } };
 // New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js and waits for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
 export const NEWS = {
   cng: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Cruiser'], ['C', 'ship1', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign']],
   nmb: [['P', 'ship1', 'Small'], ['P', 'ship3', 'Capital']],
   mma: [['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign']],
   exu: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['R', 'role2', 'Gunship'], ['C', 'more1', 'Siege ship']],
-  gfd: [['Y', 'yard1', 'Small shipyard'], ['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign']],
+  gfd: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign']],
   jsn: [['D', 'def1', 'Defense']],
   spc: [['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony']],
 };
