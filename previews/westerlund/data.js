@@ -110,7 +110,13 @@ export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 e
 
 // New shapes: pictures of designs in work, for a Yes before a model changes. [key of the pick, name, what is different, picture]. The newest first; a new round of a design gets a new key.
 export const FORMS = [
-  ['form-exu-ship2-1', 'Extrasolar Union: Resolution, 586 m', 'Left: now. Right: new. One armored wedge around its railgun. The crew drums, the reactor and the radiators lie behind the wide shoulder, so an enemy ahead sees only sloped armor. The rows of windows and the loose boxes are gone.', 'stills/new/exu-ship2-1.jpg'],
+  ['form-exu-ship1-2', 'Extrasolar Union: Picket 14, frigate, 172 m', 'Left: now. Right: new. An arrowhead. The nose is sloped armor, and the missile drums sit behind it, out of the line of fire.', 'stills/new/exu-ship1-2.jpg'],
+  ['form-exu-ship2-2', 'Extrasolar Union: Resolution, line cruiser, 586 m', 'Left: now. Right: new. A chisel around its railgun. The bow is closed except for the muzzle. Armored slats cover the crew drums, and only a few windows are lit.', 'stills/new/exu-ship2-2.jpg'],
+  ['form-exu-ship3-2', 'Extrasolar Union: Inner Planets, carrier, 1,404 m', 'Left: now. Right: new. Long and flat. The hangars open to the side, behind the shoulder of the bow.', 'stills/new/exu-ship3-2.jpg'],
+  ['form-gfd-ship1-2', 'Golden Federation: Colour Party, frigate, 181 m', 'Left: now. Right: new. A tall blade. From ahead it is thin, so it is hard to hit. The missile rows are on both sides.', 'stills/new/gfd-ship1-2.jpg'],
+  ['form-gfd-ship2-2', 'Golden Federation: Long Parade, line cruiser, 594 m', 'Left: now. Right: new. A tall blade with gun decks. Weak point: the bow is almost the same as on the frigate.', 'stills/new/gfd-ship2-2.jpg'],
+  ['form-gfd-ship3-2', 'Golden Federation: Commonweal, carrier, 1,481 m', 'Left: now. Right: new. The crew drums sit between two keel beams, with buttresses outside. Weak point: its outline is still close to that of the cruiser.', 'stills/new/gfd-ship3-2.jpg'],
+  ['form-gfd-ship4-2', 'Golden Federation: Perpetual Union, Sovereign, 3,042 m', 'Left: now. Right: new. Two blades with the crew between them. Weak point: the long side is still plain.', 'stills/new/gfd-ship4-2.jpg'],
 ];
 
 // Groups of the Sounds tab in their order: [group in sfx.json, heading]. A group with no rows does not show
