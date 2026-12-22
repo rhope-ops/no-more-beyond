@@ -17,7 +17,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { DIRECTIONS } from './data.js';
+import { DIRECTIONS, OUT } from './data.js';
 
 const PARTS = ['weapons', 'damage', 'sky', 'charts', 'panels'], IDS = ['c1', 'l1', 'a1', 'c2', 'l2', 'a2', 'c3', 'l3', 'a3'], W = 1920, H = 1080;
 export const GROUPS = { combat: 'Combat', world: 'World', interface: 'Interface' };
@@ -30,6 +30,7 @@ const WEAK = {
   menu: 'New game opens its pages, but no game starts. Two plates in {l2} hide the last ships.', flight: 'Labels can cross the rocks.', combat: 'The enemy ship in {c2} is small and crowded.' };
 // the name of a column: a direction, or what the element calls it (dirs)
 const label = (e, id) => e.dirs?.[id[0]] || DIRECTIONS.find((d) => d[0] === id[0])[1];
+const live = (e, i) => e.versions[i] && !OUT.has(`el-${e.id}-${i}`); // a version that is not taken out
 let all; const load = () => (all ??= Promise.all(PARTS.map((p) => import(`./show-${p}.js`).then((m) => m.ELEMENTS, (e) => { console.error(p, e); return []; }))).then((l) => l.flat()));
 
 export class Show {
@@ -52,7 +53,7 @@ export class Show {
 
   // ---------- nine stills
   grid() {
-    const { el, e } = this; this.drop(); const me = ++this.job; this.stage.className = 'showstage nine'; this.stage.replaceChildren(...IDS.filter((i) => e.versions[i]).map((id) => { const [name, line] = e.versions[id], key = `el-${e.id}-${id}`, pic = el('canvas', { width: 960, height: 540 }), face = el('div', { className: 'face' }, pic, el('p', { className: 'wait', textContent: 'Waiting' })); face.dataset.id = id;
+    const { el, e } = this; this.drop(); const me = ++this.job; this.stage.className = 'showstage nine'; this.stage.replaceChildren(...IDS.filter((i) => live(e, i)).map((id) => { const [name, line] = e.versions[id], key = `el-${e.id}-${id}`, pic = el('canvas', { width: 960, height: 540 }), face = el('div', { className: 'face' }, pic, el('p', { className: 'wait', textContent: 'Waiting' })); face.dataset.id = id;
       const c = el('div', { className: 'cell shot' }, el('button', { className: 'pic', onclick: () => this.pick(id), attr: { 'aria-label': `Open ${name}` } }, face), el('div', { className: 'cap' }, el('div', {}, el('b', { textContent: name }), el('span', { className: `d-${id[0]}`, textContent: label(this.e, id) }), el('p', { textContent: line })), this.rate(key, name))); c.dataset.key = key; return c; }));
     (async () => { for (const id of IDS) { const face = this.stage.querySelector(`[data-id=${id}]`); if (!face) continue; const k = `${e.id}-${id}`; try { if (this.pictures && !this.bare.has(e.id) && !this.stills.has(k)) { const img = await picture(`stills/${k}.jpg`); if (me !== this.job) return; if (img) this.stills.set(k, { img }); else this.bare.add(e.id); } if (!this.stills.has(k)) { face.querySelector('.wait').textContent = 'Drawing'; await new Promise((r) => setTimeout(r, 30)); if (me !== this.job) return; const v = await this.start(e.versions[id][2], true); if (me !== this.job) { v.dispose?.(); return; } try { const at = v.still ?? 0; if (v.el) { v.el.style.visibility = 'hidden'; face.append(v.el); } v.step(0, 0); v.step(at, 1 / 60); let img = null; if (v.scene) { this.draw(v, 960, 540, 1); img = document.createElement('canvas'); img.width = 960; img.height = 540; img.getContext('2d').drawImage(this.R.domElement, 0, 0, 960, 540); } this.stills.set(k, { img, el: v.el?.cloneNode(true) }); copyCanvas(v.el, this.stills.get(k).el); if (v.el) this.stills.get(k).el.style.visibility = ''; } finally { v.el?.remove(); v.dispose?.(); } }
       const s = this.stills.get(k), g = face.firstChild.getContext('2d'); g.fillStyle = '#050608'; g.fillRect(0, 0, 960, 540); if (s.img) g.drawImage(s.img, 0, 0, 960, 540); if (s.el) { s.el.className += ' flat'; s.el.inert = true; face.append(s.el); this.fit(s.el, face); } face.querySelector('.wait')?.remove(); face.classList.add('done'); } catch (x) { if (me !== this.job) return; console.error(k, x); face.querySelector('.wait')?.remove(); face.append(this.el('p', { className: 'bad', textContent: 'This version did not start.' })); } } this.onready?.(); })();
@@ -62,7 +63,7 @@ export class Show {
   // ---------- one version in motion
   pick(id) { this.id = id; this.one(); }
   async one() {
-    const { el, e, id } = this; this.drop(); const me = ++this.job, [name, line, make] = e.versions[id], key = `el-${e.id}-${id}`, face = el('div', { className: 'face big' }, el('p', { className: 'wait', textContent: 'Starting' })), step = (d) => { const l = IDS.filter((i) => e.versions[i]); this.pick(l[(l.indexOf(id) + d + l.length) % l.length]); };
+    const { el, e, id } = this; this.drop(); const me = ++this.job, [name, line, make] = e.versions[id], key = `el-${e.id}-${id}`, face = el('div', { className: 'face big' }, el('p', { className: 'wait', textContent: 'Starting' })), step = (d) => { const l = IDS.filter((i) => live(e, i)); this.pick(l[(l.indexOf(id) + d + l.length) % l.length]); };
     const go = el('button', { textContent: this.play ? 'Pause' : 'Play', onclick: () => { this.play = !this.play; go.textContent = this.play ? 'Pause' : 'Play'; } }), card = el('div', { className: 'showcard' }, el('div', {}, el('h3', { textContent: name }), el('p', { className: 'meta' }, el('span', { className: `d-${id[0]}`, textContent: label(this.e, id) }), ` ${line}`)), el('div', { className: 'row' }, el('button', { textContent: 'All versions', onclick: () => { this.id = null; this.grid(); } }), el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), go, el('button', { textContent: 'Replay', onclick: () => { this.t = 0; this.play = true; go.textContent = 'Pause'; } })), this.rate(key, name), this.note(key, `Note on ${name}`));
     this.face = face; this.stage.className = 'showstage solo'; this.stage.replaceChildren(face, card); this.onready?.(); let v; try { v = await this.start(make, false); } catch (x) { if (me !== this.job) return; console.error(key, x); face.replaceChildren(el('p', { className: 'bad', textContent: 'This version did not start. Reload the page, or choose another one.' })); return; } if (me !== this.job) { v.dispose?.(); return; }
     this.view = v; this.t = 0; face.replaceChildren(); if (v.scene) { face.append(this.gl().domElement); } if (v.el) { face.append(v.el); this.fit(v.el, face); } this.dirty = true; this.settle(); try { v.step(this.t = this.play ? 0 : v.still ?? 0, 0); } catch (x) { this.fail(key, x); return; }

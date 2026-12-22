@@ -21,7 +21,7 @@ export const KINDS = [['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small cra
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
 export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'], yard: ['Small', 'Medium', 'Large', 'Sovereign'], def: ['Defense 1', 'Defense 2', 'Defense 3', 'Defense 4'] };
 // How many shipyards and defenses each fleet has now (works-<fleet>.js). A fleet that is not here has none yet, and its buttons say so
-export const WORKS = { exu: { yard: 1, def: 1 } };
+export const WORKS = { exu: { yard: 1 } };
 export const MADE = (f, kind) => (kind === 'yard' || kind === 'def' ? WORKS[f.replace('f2-', '')]?.[kind] || 0 : Infinity);
 // The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies, Y the shipyards, D the defenses. Every set of a faction can appear in a game: a new game picks at random
 export const SETS = (kind) => ({ role: ['R'], colony: ['K'], yard: ['Y'], def: ['D'] })[kind] || ['A', 'B'];
@@ -74,3 +74,29 @@ export const TAKE = [
 ];
 // the size of each role, for the label in the grid
 export const ROLE_SIZE = ['small', 'small', 'small', 'large', 'large', 'large', 'capital', 'capital', 'large', '', '', ''];
+// Taken off the page: the Maintainer's No of 2026-12-22. The first part of the key, then the last parts
+export const OUT = new Set(Object.entries({
+  'ship-nmb': 'l1-f a1-f l3-f l3-c l3-b l1-b a2-f a3-b',
+  'ship-exu': 'l3-f a3-f a1-f c3-f c2-c c3-c l3-c l2-c l1-c a3-c a2-c',
+  'ship-spc': 'c1-b c2-b c3-b',
+  'ship-xft': 'c1-b c3-b l3-b a2-b a3-b',
+  'ship-gfd': 'l3-f c3-f c2-f c1-f a3-f l3-c a1-c a3-b',
+  'music-perihelion': 'a c',
+  'music-syzygy': 'a',
+  'music-fleet-battle': 'a',
+  'sfx-laser-beam': 'B1',
+  'sfx-missile-launch': 'A2',
+  'el-shields': 'c3 c1',
+  'el-modules': 'a2',
+  'el-blasts': 'a3',
+  'el-camera': 'a3',
+  'el-hub': 'c1 a1 c3',
+  'el-dock': 'c3 l1 c2 a2',
+  'el-gravity': 'a2',
+  'el-scales': 'c2',
+  'el-hold': 'a3',
+  'el-smash': 'c3 l3',
+  'el-board': 'c1',
+}).flatMap(([k, v]) => v.split(' ').map((x) => `${k}-${x}`)));
+// Made again after a pick: a pick older than this time is about the version before, so the page does not show it. The database keeps it
+export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));

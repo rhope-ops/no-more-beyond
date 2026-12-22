@@ -15,10 +15,15 @@ export class PortPage {
   // which ships come here: both languages of the home fleet, and two fleets that trade with it
   static guests(home, size) { const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home ? ['A', 'B'] : n < 3 ? ['A'] : []).map((lang) => ({ f, lang, key: `ship${n}`, cls: n - 1 })))), ...['A', 'B'].flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }]), ...all.filter((f) => need[f === 'f2-spc' ? 2 : 1] && (size > 2 || f === home)).map((f) => ({ f, lang: 'R', key: 'role6', cls: f === 'f2-spc' ? 2 : 1 }))]; } // role6: the freighters. The one of the Spacers is as long as a capital ship
 
-  // station: the built model. ships: Map id -> { userData, fleet, cls }
+  // station: the built model. ships: Map id -> { userData, fleet, cls }. survey: the slow part, in steps of some tens of milliseconds. ready() rests after each step, so that the page still draws; open() does what is left at once
+  *survey(key, station, fleet, size, ships) {
+    if (this.kept.has(key)) return; const guests = [...ships].filter(([, s]) => !s.ride), S = fitted(size, guests.map(([, s]) => s), fleet), models = [];
+    for (const [id, s] of guests) { const m = measure(s.u, size, CLASSES[s.cls].hold, S); if (m) models.push({ id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...m }); yield; } S.fit = Math.max(S.fit, ...models.map((m) => m.wide)); const site = berths(station, size, S); yield;
+    const port = new Port({ size, fitted: S, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)); for (let t = 0; t < WARM; t += 60) { this.run(port, 60); yield; } this.kept.set(key, { site, port });
+  }
+  async ready(...a) { for (const _ of this.survey(...a)) await new Promise((r) => setTimeout(r)); }
   open(key, station, fleet, size, ships, paint) {
-    this.close(); let k = this.kept.get(key);
-    if (!k) { const guests = [...ships].filter(([, s]) => !s.ride), S = fitted(size, guests.map(([, s]) => s)), models = guests.map(([id, s]) => { const m = measure(s.u, size, CLASSES[s.cls].hold, S); return m && { id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...m }; }).filter(Boolean); S.fit = Math.max(S.fit, ...models.map((m) => m.wide)); const site = berths(station, size, S); k = { site, port: new Port({ size, fitted: S, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)) }; this.kept.set(key, k); this.run(k.port, WARM); }
+    this.close(); for (const _ of this.survey(key, station, fleet, size, ships)); const k = this.kept.get(key);
     this.port = k.port; this.ships = ships; this.view = new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }

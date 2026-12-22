@@ -65,13 +65,55 @@ export class Yard extends Kit {
     }
     for (const e of [-.5, .5]) this.box(x + l * e, y, z, s * .08, s * 1.03, s * 1.03, 'dark', M.dark, { bevel: s * .02 }); return this;
   }
-  // The place where a ship keeps cargo inside: n doors in a row on its upper side. Each door is two leaves in a low frame, flush with the hull. At a port the leaves slide apart and the cargo comes out here.
+  // The place where a ship keeps cargo inside: n doors in a row on its upper side. Each door is two leaves in a low frame, flush with the hull. Behind it lies a real room, see bore(). At a port the leaves open and the cargo comes out here.
   // x: middle of the row, y: height of the hull there, s: height of one container (a door is 4.3 s long and 1.3 s wide), z: to the side, d: how far the hold house goes down, where the hull is not flat
   hold(x, y, n = 3, s = 3, z = 0, d = 0) {
     const l = s * 4.3, P = l * 1.16, t = s * .1, X = (i) => x + (i - (n - 1) / 2) * P;
     if (d) this.box(x, y - d / 2, z, P * n + s * .1, d, s * 1.5, 'hull', M.hull, { bevel: s * .06 }); this.box(x, y + t * .2, z, P * n + s * .3, t * 1.6, s * 1.62, 'dark', M.dark, { bevel: s * .02 });
-    for (let i = 0; i < n; i++) { for (const e of [-1, 1]) { this.box(X(i), y + t, z + e * s * .325, l * .985, t, s * .63, 'hull2', M.hull, { bevel: s * .02 }); this.box(X(i), y + t * 1.1, z + e * s * .73, l * .98, t * 1.3, s * .1, 'trim', M.haz, { bevel: s * .01 }); } (this.info.holds ??= []).push({ p: V(X(i), y + t * 1.5, z).applyMatrix4(this.m).toArray(), l: l * .93, s }); }
+    const row = this.rows = (this.rows || 0) + 1; for (let i = 0; i < n; i++) { const b = { m: this.m.clone().multiply(new THREE.Matrix4().makeTranslation(X(i), y, z)), s, l: l * .985, t, row, part: this.cur, leaves: [], id: (this.info.holds || []).length }; (this.bays ??= []).push(b);
+      for (const e of [-1, 1]) { const from = this.pos.length / 3; this.box(X(i), y + t, z + e * s * .325, l * .985, t, s * .63, 'hull2', M.hull, { bevel: s * .02 }); b.leaves.push({ e, from, to: this.pos.length / 3 }); this.box(X(i), y + t * 1.1, z + e * s * .73, l * .98, t * 1.3, s * .1, 'trim', M.haz, { bevel: s * .01 }); } (this.info.holds ??= []).push({ p: V(X(i), y + t * 1.5, z).applyMatrix4(this.m).toArray(), l: l * .93, s }); }
     return this;
+  }
+  // Makes the rooms behind the doors: cuts the opening through every fixed part, lines it with walls and a floor, and gives the leaves to a part of kind 'door' on the hull that was cut. No random numbers here.
+  // A hull that is too thin for one container, or that has a turning part or a gun under the door, keeps the closed hatch as it was, and info.holds has no room for it
+  bore() {
+    const fixed = (p) => { for (; p; p = p.parent) if (p.kind !== 'root' && p.kind !== 'section') return false; return true; }, still = this.all.filter((p) => p.pos.length && fixed(p)), rest = this.all.filter((p) => p.pos.length && !fixed(p)), out = [], v = V(0, 0, 0), sets = new Map(), was = [this.m, this.cur];
+    for (const b of this.bays) { const h = this.info.holds[b.id]; const deep = this.depth(b, still, rest); if (deep >= b.s * 1.02) { b.deep = Math.min(deep, b.s * 1.3); out.push(b); } }
+    for (const p of new Set(out.map((b) => b.part))) { const own = out.filter((b) => b.part === p).flatMap((b) => b.leaves).sort((a, c) => c.from - a.from); for (const q of own) for (const [k, n] of [['pos', 3], ['nor', 3], ['col', 3], ['mat', 4]]) q[k] = p[k].splice(q.from * n, (q.to - q.from) * n); }
+    for (const b of out) {
+      const { s, l, t, deep } = b, inv = b.m.clone().invert(), [X, Z] = [l / 2 + s * .005, s * .642], most = { area: 0, p: b.part }; for (const p of still) { const area = this.carve(p, inv, [-X, -deep, -Z], [X, t * 2, Z]); if (area > most.area) Object.assign(most, { area, p }); } b.own = most.p;
+      // the room: its size inside is one container and a hand of air. Ribs, a lit line under the edge, rails on the floor
+      this.use(b.own); this.m = b.m; const w = s * .05, D = deep - w, y0 = t * .45, H = D + y0, c = y0 - H / 2, light = this.pal.window ? 'window' : '#ffe2b0', bv = { bevel: s * .004 };
+      for (const e of [-1, 1]) { this.box(0, c, e * (Z - w / 2), l, H, w, 'hull2', M.hull, bv); this.box(e * (X - w / 2), c, 0, w, H, Z * 2 - w * 2, 'hull2', M.hull, bv); this.box(0, y0 - s * .13, e * (Z - w * 1.15), l * .9, s * .035, s * .02, light, M.glow, { bevel: .001 }); this.box(0, w * .25 - D, e * s * .3, l * .94, w * .5, s * .1, 'trim', M.haz, { bevel: .001 }); this.row(6, -l * .42, l * .42, (x) => this.box(x, c - s * .1, e * (Z - w * 1.3), s * .07, H - s * .22, w * .6, 'dark', M.dark, { bevel: .001 })); }
+      this.box(0, -D - w / 2, 0, l, w, Z * 2, 'dark', M.dark, bv); const h = this.info.holds[b.id]; h.room = D - w * .5; h.floor = v.set(0, w * .5 - D, 0).applyMatrix4(b.m).toArray(); h.up = v.set(0, 1, 0).transformDirection(b.m).toArray();
+      const key = `${b.row}:${b.own.id}`, d = sets.get(key) || sets.set(key, Object.assign(this.fresh('door', b.own, { name: 'Cargo doors', leaves: [] }), { at: V(0, 0, 0).applyMatrix4(b.m) })).get(key);
+      for (const q of b.leaves) { d.o.leaves.push({ hold: b.id, from: d.pos.length / 3, n: q.to - q.from, at: v.set(0, t * 1.8, q.e * s * .645).applyMatrix4(b.m).toArray(), axis: v.set(1, 0, 0).transformDirection(b.m).multiplyScalar(q.e * (b.m.determinant() < 0 ? -1 : 1)).toArray(), up: v.set(0, t * 1.5, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(b.m)).toArray(), side: v.set(0, 0, q.e * s * .66).applyMatrix3(new THREE.Matrix3().setFromMatrix4(b.m)).toArray() }); for (const k of ['pos', 'nor', 'col', 'mat']) for (const x of q[k]) d[k].push(x); }
+    }
+    this.m = was[0]; this.use(was[1]); for (const d of sets.values()) { d.id = this.all.length; this.all.push(d); }
+  }
+  // how deep a room can go under a door: down to the skin on the other side, and not into anything that turns or aims
+  depth(b, still, rest) {
+    const { s, l } = b, inv = b.m.clone().invert(), want = s * 1.3, X = l / 2, Z = s * .64, P = []; for (const x of [-.98, -.5, 0, .5, .98]) for (const z of [-.98, 0, .98]) P.push([x * X, z * Z, 0]); let deep = want + s * .1; const T = [0, 1, 2].map(() => V(0, 0, 0));
+    const each = (p, fn) => { const a = p.pos; for (let i = 0; i < a.length; i += 9) { for (let k = 0; k < 3; k++) T[k].set(a[i + k * 3], a[i + k * 3 + 1], a[i + k * 3 + 2]).applyMatrix4(inv); if (Math.min(T[0].x, T[1].x, T[2].x) < X && Math.max(T[0].x, T[1].x, T[2].x) > -X && Math.min(T[0].z, T[1].z, T[2].z) < Z && Math.max(T[0].z, T[1].z, T[2].z) > -Z) fn(...T); } };
+    for (const p of still) each(p, (A, B, C) => { const d = (B.z - C.z) * (A.x - C.x) + (C.x - B.x) * (A.z - C.z); if (Math.abs(d) < 1e-9) return; for (const q of P) { const u = ((B.z - C.z) * (q[0] - C.x) + (C.x - B.x) * (q[1] - C.z)) / d, w = ((C.z - A.z) * (q[0] - C.x) + (A.x - C.x) * (q[1] - C.z)) / d; if (u >= 0 && w >= 0 && u + w <= 1) q[2] = Math.min(q[2], u * A.y + w * B.y + (1 - u - w) * C.y); } });
+    for (const q of P) deep = Math.min(deep, -q[2]);
+    for (const p of rest) { if (p.kind === 'loose') { each(p, (A, B, C) => { const y = Math.max(A.y, B.y, C.y); if (y < 0) deep = Math.min(deep, -y); }); continue; } let q = p; while (q && q.kind !== 'spin') q = q.parent; if (!q) { each(p, (A, B, C) => { const y = Math.max(A.y, B.y, C.y); if (y < b.t) deep = Math.min(deep, Math.max(0, -y)); }); continue; }
+      const O = q.at.clone().applyMatrix4(inv), ax = q.axis.clone().transformDirection(inv); if (Math.abs(ax.x) < .99) { each(p, (A, B, C) => { deep = Math.min(deep, Math.max(0, -Math.max(A.y, B.y, C.y))); }); continue; } // a wheel on the long axis: the ring that it sweeps
+      const a = p.pos; for (let i = 0; i < a.length; i += 9) { let lo = Infinity, hi = -Infinity, far = 0; for (let k = 0; k < 3; k++) { T[k].set(a[i + k * 3], a[i + k * 3 + 1], a[i + k * 3 + 2]).applyMatrix4(inv); lo = Math.min(lo, T[k].x); hi = Math.max(hi, T[k].x); far = Math.max(far, Math.hypot(T[k].y - O.y, T[k].z - O.z)); } if (hi > -X && lo < X) deep = Math.min(deep, Math.max(0, -(O.y + far))); } }
+    return deep - s * .08;
+  }
+  // cuts a box out of a part. m: from the ship to the axes of the box. Returns the area that went away
+  carve(p, m, lo, hi) {
+    const { pos } = p, n = pos.length / 9, e = m.elements, q = new Float64Array(9), hits = []; let area = 0;
+    for (let i = 0; i < n; i++) { const o = i * 9; let out = false; for (let k = 0; k < 9; k += 3) { const x = pos[o + k], y = pos[o + k + 1], z = pos[o + k + 2]; for (let a = 0; a < 3; a++) q[k + a] = e[a] * x + e[a + 4] * y + e[a + 8] * z + e[a + 12]; } for (let a = 0; a < 3 && !out; a++) out = Math.max(q[a], q[a + 3], q[a + 6]) <= lo[a] || Math.min(q[a], q[a + 3], q[a + 6]) >= hi[a]; if (!out) hits.push([i, [0, 3, 6].map((k) => [q[k], q[k + 1], q[k + 2]])]); } if (!hits.length) return 0;
+    const W = [['pos', 3], ['nor', 3], ['col', 3], ['mat', 4]], more = { pos: [], nor: [], col: [], mat: [] }, mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t), put = (f) => { for (let k = 1; k + 1 < f.length; k++) for (const [, at] of [f[0], f[k], f[k + 1]]) { let o = 0; for (const [name, w] of W) { for (let i = 0; i < w; i++) more[name].push(at[o + i]); o += w; } } };
+    for (const [i, L] of hits) {
+      let f = [0, 1, 2].map((k) => [L[k], W.flatMap(([name, w]) => p[name].slice((i * 3 + k) * w, (i * 3 + k + 1) * w))]); // [place in the box, all values of the vertex]
+      for (let a = 0; a < 3 && f.length; a++) for (const [d, sign] of [[lo[a], 1], [hi[a], -1]]) { const A = [], B = []; for (let k = 0; k < f.length; k++) { const P = f[k], Q = f[(k + 1) % f.length], x = (P[0][a] - d) * sign, y = (Q[0][a] - d) * sign; (x >= 0 ? A : B).push(P); if ((x >= 0) !== (y >= 0)) { const t = x / (x - y), c = [mix(P[0], Q[0], t), mix(P[1], Q[1], t)]; A.push(c); B.push(c); } } if (B.length > 2) put(B); f = A.length > 2 ? A : []; if (!f.length) break; }
+      for (let k = 1; k + 1 < f.length; k++) area += V(...f[k][0]).sub(V(...f[0][0])).cross(V(...f[k + 1][0]).sub(V(...f[0][0]))).length() / 2;
+    }
+    // the triangles that were cut go out, the pieces outside of the box go to the end
+    for (const [name, w] of W) { const a = p[name], s = 3 * w; let to = hits[0][0] * s; hits.forEach(([i], h) => { const end = (hits[h + 1]?.[0] ?? n) * s; for (let k = (i + 1) * s; k < end; k++) a[to++] = a[k]; }); a.length = to; for (const x of more[name]) a.push(x); } return area;
   }
   // ---- mining: big lasers break the rock, small tugs bring the pieces, and crew cut them up in an open bay
   rock(x, y, z, r, col = 'dark') { const n = 6, S = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 2 - 1, q = Math.max(.12, Math.sqrt(1 - t * t * .97)) * r; return [x + t * r * this.rand(.95, 1.05), q * this.rand(.78, 1.08), q * this.rand(.78, 1.08), y + r * this.rand(-.07, .07), z + r * this.rand(-.07, .07)]; }); return this.loft(S, 'hexv', col, M.plain, { smooth: false }); }
@@ -108,6 +150,7 @@ export class Yard extends Kit {
 
   // ---- finish: one geometry per part, plus a merged one for the occlusion volume
   model() {
+    if (this.bays) this.bore();
     const geo = (p) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', 'pos', 3], ['normal', 'nor', 3], ['color', 'col', 3], ['mat', 'mat', 4]]) g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(p[a]), n)); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { engines: p.engines }; return g; };
     const pos = new Float32Array(this.all.reduce((s, p) => s + p.pos.length, 0)); let o = 0; for (const p of this.all) { pos.set(p.pos, o); o += p.pos.length; } const whole = new THREE.BufferGeometry(); whole.setAttribute('position', new THREE.BufferAttribute(pos, 3)); whole.computeBoundingBox();
     for (const p of this.all) { p.geo = p.pos.length ? geo(p) : null; p.pts = extremes(p.pos); for (const k of ['pos', 'nor', 'col', 'mat']) p[k] = null; } return { whole, tris: o / 9 };
@@ -149,6 +192,12 @@ function motion(p, st, out) {
   if (p.axis) Qn.setFromAxisAngle(p.axis, ang); else Qn.identity();
   A.compose(off ? p.at.clone().add(off) : p.at, Qn, ONE); return out.multiplyMatrices(A, B.makeTranslation(-p.at.x, -p.at.y, -p.at.z));
 }
+// A leaf of a cargo door, 0 closed to 1 open. It folds up and out like the door of a cargo bay, or (slide) it lifts and slides to the side
+export function leaf(q, e, slide, out) {
+  if (!slide) { A.compose(P0.set(...q.at), Qn.setFromAxisAngle(P2.set(...q.axis), e * 1.66), ONE); return out.multiplyMatrices(A, B.makeTranslation(-q.at[0], -q.at[1], -q.at[2])); }
+  const a = Math.min(1, e * 4), b = Math.max(0, e * 4 - 1) / 3; return out.makeTranslation(q.up[0] * a + q.side[0] * b, q.up[1] * a + q.side[1] * b, q.up[2] * a + q.side[2] * b);
+}
+const P0 = V(0, 0, 0), P2 = V(0, 0, 0);
 // Cuts long triangles so that a break can run through a flat plate. Two neighbours cut a shared edge at the same point, so no cracks appear.
 function dice(p, max) {
   const n = p.length / 9, big = [], q = max * max, D = (a, i, j) => (a[i] - a[j]) ** 2 + (a[i + 1] - a[j + 1]) ** 2 + (a[i + 2] - a[j + 2]) ** 2; for (let i = 0; i < n; i++) { const o = i * 9; if (D(p, o, o + 3) > q || D(p, o + 3, o + 6) > q || D(p, o + 6, o) > q) big.push(i); }
@@ -266,8 +315,13 @@ export function assemble(k, look, seed, fleet = 'exu', station = false) {
   L.reset = () => { if (L.hides && (st.want || st.open)) { st.want = st.open = 0; L.fresh = true; if (!L.fight) L.box = rest(); } st.alert = 0; if (!sim || !L.fight) { pose(); return; } for (const v of view) if (v) { if (v.own) v.node.removeFromParent(); else v.node.visible = true; } for (const p of k.all) { p.stop = undefined; if (p.home !== p) { p.node.visible = true; if (p.mount && p.node.parent !== p.home.node) { p.home.node.add(p.node); } if (p.mount) wear(p, base); } if (p.plume) { p.plume.visible = true; p.plume.userData.u.uG.value = 1; for (const x of p.plume.children) x.visible = true; } }
     for (const h of base.userData.u.uHit.value) h.set(0, 0, 0, 0); hitN = 0; fx.clear(); sim = null; view = []; L.sim = null; L.fight = false; L.log = []; L.report = null; seen = seenBox = 0; arm(); L.box = rest(); L.fresh = true; pose(); }; // posed at once: a port may show this ship next, without a step
   // one more of the same ship, for a port: own place and flames, shared hull, shared movement of the parts
-  L.instance = () => { const g = new THREE.Group(), at = new Map(), jets = []; for (const p of k.all) { const n = new THREE.Group(); n.matrixAutoUpdate = false; n.matrix = p.node.matrix; at.set(p, n); (p.home === p ? g : at.get(p.parent)).add(n); if (p.geo) { const l = mesh(p.geo, p.home.mat); if (p.kind === 'loose') for (const x of l) x.userData.rack = p.o.cans; n.add(...l); } if (p.engines.length) { const f = plumes({ userData: { engines: p.engines } }, look.plume); n.add(f); jets.push(f); } }
-    L.held = (L.held || 0) + 1; let gone = false; return { g, burn: (gain, t) => { for (const f of jets) { f.visible = gain > .01; f.userData.u.uG.value = gain; f.userData.u.uT.value = t; } }, free: () => { if (gone) return; gone = true; L.held--; g.removeFromParent(); for (const f of jets) f.traverse((x) => { x.geometry?.dispose(); x.material?.dispose(); }); } }; };
+  // door(hold, e): moves the leaves of one cargo door (its number in info.holds). All doors are one mesh; only while one is open each leaf is a mesh of its own
+  L.instance = () => { const g = new THREE.Group(), at = new Map(), jets = [], gates = []; for (const p of k.all) { const n = new THREE.Group(); n.matrixAutoUpdate = false; n.matrix = p.node.matrix; at.set(p, n); (p.home === p ? g : at.get(p.parent)).add(n); if (p.geo) { const l = mesh(p.geo, p.home.mat); if (p.kind === 'loose') for (const x of l) x.userData.rack = p.o.cans; n.add(...l); if (p.kind === 'door') gates.push({ p, n, l, own: null, e: new Map() }); } if (p.engines.length) { const f = plumes({ userData: { engines: p.engines } }, look.plume); n.add(f); jets.push(f); } }
+    L.held = (L.held || 0) + 1; let gone = false; const shut = (d) => { for (const o of d.own || []) for (const x of o.l) { x.removeFromParent(); for (const k in x.geometry.attributes) x.geometry.deleteAttribute(k); x.geometry.dispose(); } d.own = null; };
+    const door = (hold, e) => { for (const d of gates) { if (!d.p.o.leaves.some((q) => q.hold === hold) || (d.e.get(hold) || 0) === e) continue; d.e.set(hold, e); const any = [...d.e.values()].some((x) => x > 0); for (const x of d.l) x.visible = !any; if (!any) { shut(d); continue; }
+      d.own ??= d.p.o.leaves.map((q) => { const f = new THREE.BufferGeometry(); for (const k in d.p.geo.attributes) f.setAttribute(k, d.p.geo.attributes[k]); f.setDrawRange(q.from, q.n); f.boundingBox = d.p.geo.boundingBox; f.boundingSphere = d.p.geo.boundingSphere; const l = mesh(f, d.p.home.mat); d.n.add(...l); return { q, l }; });
+      for (const { q, l } of d.own) if (q.hold === hold) for (const x of l) { leaf(q, ease(e), fleet === 'jsn' || fleet === 'nmb', x.matrix); x.matrixWorldNeedsUpdate = true; } } };
+    return { g, door, burn: (gain, t) => { for (const f of jets) { f.visible = gain > .01; f.userData.u.uG.value = gain; f.userData.u.uT.value = t; } }, free: () => { if (gone) return; gone = true; L.held--; for (const d of gates) shut(d); g.removeFromParent(); for (const f of jets) f.traverse((x) => { x.geometry?.dispose(); x.material?.dispose(); }); } }; };
   L.mend = () => { L.reset(); fx?.free(); fx = null; dead.dispose(); dim.dispose(); skin?.free(); };
   const count = (name) => k.mods.filter((m) => m.name === name).length; L.kit = [['Railgun', 'railguns'], ['Spine railgun', 'spine railguns'], ['Spine beam', 'spine beams'], ['Laser', 'lasers'], ['Mining laser', 'mining lasers'], ['Point defence', 'point defence guns'], ['Shield emitter', 'shield emitters'], ['Sensor', 'sensors']].map(([a, b]) => [count(a), b]).filter((x) => x[0]).map(([n, b]) => `${n} ${n === 1 ? b.replace(/s$/, '') : b}`); const mis = k.mods.reduce((s, m) => s + (m.n || 0), 0), cans = k.all.reduce((s, p) => s + (p.o.cans || 0), 0); if (mis) L.kit.push(`${mis} missile cells`); if (cans) L.kit.push(`${cans} containers`); L.cans = cans;
   // place in the ship now, for a tag: rest point q of unit p
