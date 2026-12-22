@@ -203,3 +203,11 @@ Content, approved by the Maintainer on 2026-12-22 as "good starting strategies";
 - No installing of Xenoform modules. Players can bring them back to their home faction for research and development, and so unlock new modules or improvements.
 - Follows from it: the ship builder version with found Xenoform parts is replaced; a human copy (scale shield, gravity weapon) comes only from research; the earlier rule stays that NMB copies well and the Reach poorly.
 - Assumption (confidence medium): each faction makes something else from the same part, in its own style, and a part is used up or damaged by some kinds of research.
+
+## Hazards, sensors and hiding (the Maintainer, 2026-12-22)
+
+- Environmental hazards and debris affect gameplay.
+- Sensors are obscured inside certain areas or zones, and by asteroid fields: a ship needs a line of sight.
+- Bodies that can be mined block vision and some weapons.
+- Some factions can use this to hide and attack the player or enemies.
+- The preview page gets all ready work for review while the work goes on.
