@@ -2,6 +2,7 @@
 // sections break away with everything on them (sim.js decides when). All positions stay in the ship's rest space; a part only adds its own motion.
 import { Kit, M } from './kit.js';
 import { ARMS } from './arms.js';
+import { panel } from './panels.js';
 import { Skin } from './skin.js';
 import { THREE, hullMaterial, plumes } from './stage.js';
 import { Sim, STEP, STATES, WEAPONS, lattice } from './sim.js';
@@ -41,8 +42,7 @@ export class Yard extends Kit {
     const S = (a) => a.map(([q, k]) => [x - q * l, r * k, r * k, y, z]); this.loft(S([[-.35, .8], [0, .84], [.12, .98], [.75, 1], [1, .9]]), 'box', 'hull2', M.hull, { open: true }); this.loft(S([[1, .82], [.7, .74], [.2, .5], [.1, .3]]), 'box', 'dark', M.hot, { open: true }); this.box(x - l * .16, y, z, r * .1, r * .7, r * .7, 'engine', M.glow);
     for (const s of [-1, 1]) for (const e of [.3, .52, .74]) this.box(x - l * e, y + s * r * .99, z, l * .09, r * .07, r * 1.5, 'dark', M.dark); return this.exhaust(x - l * .72, y, z, r * .8); }
   folder(x, y, z, r, o) { this.mod('folder', 'Folder engine', x, y + r, z, r); return super.folder(x, y, z, r, o); }
-  heat(x, y, z, l, w, o = {}) { this.mod('radiator', 'Radiator', x, y, z, l); // radiator: a flat finned panel on a hinged boom, dull red near the root
-    return this.at(x, y, z, (k) => { k.strut([0, 0, 0], [0, 0, w * 1.02], Math.min(l, w) * .03, 'dark', M.bare, 6); const n = o.n || 4; for (let i = 0; i < n; i++) { const a = w * (.1 + .9 * i / n), h = w * .9 / n * .93; for (const s of [-1, 1]) { k.box(s * l * .26, 0, a + h / 2, l * .47, Math.max(.25, l * .012), h, 'rad', M.plain, { bevel: .05 }); k.row(5, s * l * .07, s * l * .45, (q) => k.box(q, Math.max(.2, l * .01), a + h / 2, l * .012, Math.max(.25, l * .012), h * .96, i === 0 ? 'hot' : 'dark', i === 0 ? [.9, 0, .1, 1] : M.bare, { bevel: .02 })); } } }, o.rx || 0, o.ry || 0, 0); }
+  heat(x, y, z, l, w, o = {}) { this.mod('radiator', 'Radiator', x, y, z, l); return this.at(x, y, z, (k) => panel(k, [-l / 2, l / 2], [-l / 2, l / 2], w, o), o.rx || 0, o.ry || 0, 0); } // radiator: each faction has its own (panels.js)
   capsule(x, y, z, r, l, col = 'tank', mat) { this.mod('tank', 'Tank', x, y + r, z, r); this.tank(x, y, z, r, l, col, mat); for (const e of [-.42, 0, .42]) this.ring(x + l * e, r * 1.02, r * .035, r * .05, 'dark', M.bare, { y, z, n: 24 }); return this; }
   // weapons and sensors: every fleet has its own shapes (arms.js). They stay parked and only turn in a fight
   arm(job, name, x, y, z, s, o, still) { const fn = (k) => ARMS[k.pal.arms || 'exu'][job](k, s, o); this.mod('gun', name, x, y, z, s, still ? 0 : 1); return still ? this.at(x, y, z, fn, o.rx || 0, o.ry || 0, o.rz || 0) : this.track(x, y, z, fn, o); }

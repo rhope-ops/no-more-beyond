@@ -1,0 +1,18 @@
+// Golden Federation, the blade: a tall wedge that stands on its edge. Shared by the fleet and its roles
+// Why tall: a line of state fights with its side to the enemy, all guns on one bearing. The sides lean in above and below the widest strake, so a shot meets the plate at an angle, and the narrow bow shows little to a ship ahead.
+import { M } from './kit.js';
+import { sect, SQ, warren, bar, vane, conn, jets, hull } from './form.js';
+const U = Math.PI * 2; export const B = [.52, .8, 0, 1], E = [.42, .1, 0, 1];
+// half of the section, from the keel up: a sharp keel, the widest place low, a long lean up to a narrow deck
+export const BLADE = [[.12, -1], [.62, -.52], [1, -.12], [.9, .16], [.76, .44], [.6, .72], [.3, 1]];
+// a web frame: a bronze triangle, with a hole so that it is light. a, b, c: [x, y] corners, z: place, t: thickness
+export const web = (k, p, t, z = 0, col = 'brass2') => { const C = [0, 1].map((i) => (p[0][i] + p[1][i] + p[2][i]) / 3), q = p.map((a) => a.map((v, i) => v + (C[i] - v) * .34)); for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; k.fin([p[i], p[j], q[j], q[i]], t, col, B, z); } };
+// backbone above and below a drum: a keel beam on triangles, from one hull to the next. It takes the thrust past the turning part
+export const spineBeam = (k, x0, x1, y, h, w, n, col = 'hull') => { for (const e of [-1, 1]) { const P = e > 0 ? [[1, -1], [.36, 1], [-.36, 1], [-1, -1]] : [[1, 1], [-1, 1], [-.36, -1], [.36, -1]]; k.loft([[x0, w, h, y * e], [x1, w, h, y * e]], P, col, M.hull, { smooth: false }); for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * (i + .5) / n, d = (x1 - x0) / n * .3; bar(k, x - d * .12, x + d * .12, y * e, 0, h * 2.12, w * 1.4, 'brass2', B); } } };
+// buttress: a tapered arm on two triangles. It carries a load that stands off the hull: A on the hull (long root), T at the load
+export const buttress = (k, A, T, root, r, col = 'hull') => { const V = (p) => new k.V(...p), a0 = [A[0] - root, A[1], A[2]], a1 = [A[0] + root, A[1], A[2]]; k.strut(a0, T, r, col, M.hull, 4); k.strut(a1, T, r, col, M.hull, 4); for (const t of [.3, .6]) { const p = V(a0).lerp(V(T), t).toArray(), q = V(a1).lerp(V(T), t).toArray(); k.strut(p, q, r * .7, 'brass2', B, 4); } };
+// the bow of a blade: height stays, width goes to an edge. The stem is raked, so the edge meets a shot at an angle. h: half height at the root, y1: height of the tip, d: length
+export const edge = (k, x, w, h, y, d, o = {}) => { const P = [...BLADE, ...BLADE.slice().reverse().map(([a, b]) => [-a, b])], n = o.n || 4, S = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [x + d * t, w * (1 - t) + w * .05, h * (1 - t * (o.fall ?? .8)), y + (o.rise ?? -.8) * h * t]; }); k.loft(S, P, 'hull', M.hull, { smooth: false }); const s = sect(S); for (const e of [-1, 1]) for (let i = 0; i < n; i++) { const a = s(S[i][0]), b = s(S[i + 1][0]); k.strut([S[i][0], a[2] + e * a[1] * .99, 0], [S[i + 1][0], b[2] + e * b[1] * .99, 0], w * .07, 'brass2', B, 4); } const m = s(x + d * .3), q = s(x + d * .42); if (o.band !== 0) k.loft([[x + d * .3, m[0] * 1.03, m[1] * 1.008, m[2]], [x + d * .36, m[0] * 1.03 - (m[0] - q[0]) * .5, (m[1] + q[1]) / 2 * 1.008, (m[2] + q[2]) / 2]], P, 'enamel', E, { smooth: false }); k.strut([x + d, S[n][3] - S[n][2], 0], [x + d, S[n][3] + S[n][2], 0], w * .09, 'brass', B, 4); };
+// radiators of the state: two wings that hang from the keel in a steep V. Both gun sides stay free, and the wings see each other only at a flat angle. The front edge is a spar, the back edge runs to the reactor
+export const wings = (k, x, y, z, root, tip, w, o = {}) => vane(k, x, y, z, root, tip, w, { rx: o.rx ?? 1.08, ...o });
+export { M, U, sect, SQ, warren, bar, vane, conn, jets, hull };

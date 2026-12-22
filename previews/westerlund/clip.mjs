@@ -1,13 +1,14 @@
-// Clipping check. 1: a habitat or other steady turning part sweeps through a fixed part, or through a part that turns another way. 2: a cargo container has other parts inside it.
+// Clipping check. 1: a habitat or other steady turning part sweeps through a fixed part, or through a part that turns another way. 2: a cargo container has other parts inside it. 3: guns meet when they turn.
 // Usage: node clip.mjs <folder of the npm package three> <fleet, for example spc> [set letters, for example ABRK; Y yards and D defenses from works-<fleet>.js] [text in the model key]. Exit 1 when something clips.
 // 1 works in a grid of distance along the axis and distance from it, because a full turn sweeps the whole circle. A wheel must touch its axle, and a round axle can turn in a hub without a collision.
 // So at each step along the axis the fixed parts have a round core: the largest circle that they fill in every direction. A meeting inside that core (and SKIN of the wheel past it) is a bearing. A meeting farther out is a cut.
-// Not here: guns, cranes and doors (they move only a part of a turn), and the port against a ship (port-fit.mjs).
+// 3: two guns or cranes meet somewhere in their turning ranges. --guns: only this check
+// Not here: a gun against the hull, doors, and the port against a ship (port-fit.mjs).
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
-const [dir, f, lang = 'ABRK', only = ''] = process.argv.slice(2); if (!dir || !f) { console.error('usage: node clip.mjs <three folder> <fleet> [sets] [key]'); process.exit(2); }
+const gunsOnly = process.argv.includes('--guns'), [dir, f, lang = 'ABRK', only = ''] = process.argv.slice(2).filter((a) => a !== '--guns'); if (!dir || !f) { console.error('usage: node clip.mjs <three folder> <fleet> [sets] [key]'); process.exit(2); }
 registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s, c) });
 const SETS = 'ABRKYD', THREE = await import('three'), { Yard, assemble } = await import('./yard.js'), m = await import(`./fleet-${f}.js`), w = existsSync(new URL(`./works-${f}.js`, import.meta.url)) ? await import(`./works-${f}.js`) : {};
 const sets = { ...m.models, R: (await import(`./roles-${f}.js`)).roles, K: (await import(`./colony-${f}.js`)).colonies, Y: w.yards || {}, D: w.defences || {} }, SKIN = .05, STEPS = 320, WAYS = 48; let bad = 0;
@@ -32,8 +33,23 @@ function cargo(u) {
   M.forEach((a, i) => { for (let j = i + 1; j < M.length; j++) { const b = M[j]; if (a.p.distanceTo(b.p) > S * 1.5) continue; d.copy(b.p).sub(a.p); if (Math.abs(d.dot(a.x)) < (a.c.l + b.c.l) * .44 && Math.abs(d.dot(a.y)) < (a.c.s + b.c.s) * .36 && Math.abs(d.dot(a.z)) < (a.c.s + b.c.s) * .36) out.set('another container', (out.get('another container') || new Set()).add(a)); } });
   return [...out].map(([n, s]) => `${s.size} of ${units.length} containers meet "${n}"`);
 }
+// 3: two mounts that aim (guns, cranes) meet somewhere in their turning ranges. Each one turns by itself, so any angle of one can meet any angle of the other: compare the space that each one sweeps, in cubes of R / FINE
+const FINE = 36, SWEPT = 5, mountOf = (p) => { let m = null; while (p) { if (p.kind === 'sweep') m = p; p = p.parent; } return m; };
+function guns(u, k) {
+  const of = new Map(); for (const p of u.parts) { const m = p.geo && mountOf(p); if (m) (of.get(m) || of.set(m, []).get(m)).push(p); }
+  const G = [...of].map(([m, list]) => { const X = m.axis.clone().normalize(), at = m.at.clone(), move = new THREE.Vector3(); let R = 0; for (let p = m.parent; p; p = p.parent) if (p.kind === 'open' && p.slide) move.add(p.slide); at.add(move); for (const p of list) walk(p, 1e9, (c) => { R = Math.max(R, c.clone().add(move).distanceTo(at)); });
+    const i = u.parts.indexOf(m), name = k.mods.find((q) => q.move && k.all[q.move] === m)?.name || m.o.name || 'mount'; return { m, list, X, at, move, R, name, i }; }), out = [];
+  // the solid cubes of a mount round its axis: along it, out from it, and the angle. T: for each ring (height, distance) the angles that the mount covers in its turn
+  const cubes = (g, h) => { const S = new Map(), d = new THREE.Vector3(); for (const p of g.list) walk(p, h, (c) => { d.copy(c).add(g.move).sub(g.at); const n = (Math.round(d.x / h) + 512) * 1048576 + (Math.round(d.y / h) + 512) * 1024 + Math.round(d.z / h) + 512; if (!S.has(n)) S.set(n, d.clone()); }); return [...S.values()]; };
+  const N = 256, frame = (g) => { const U = Math.abs(g.X.x) < .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1); U.addScaledVector(g.X, -U.dot(g.X)).normalize(); return [U, g.X.clone().cross(U)]; };
+  for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) { const a = G[i], b = G[j]; if (a.name === 'mount' || b.name === 'mount') continue; if (a.at.distanceTo(b.at) > a.R + b.R) continue; const h = Math.min(a.R, b.R) / FINE, [U, W] = frame(a), T = new Map(), amp = a.m.o.amp || 0, key = (d) => { const y = d.dot(a.X), u = d.dot(U), w = d.dot(W); return [Math.round(y / h) * 4096 + Math.round(Math.hypot(u, w) / h), Math.atan2(w, u) / Math.PI / 2 * N]; };
+    for (const c of cubes(a, h)) { const [n, t] = key(c), row = T.get(n) || T.set(n, new Uint8Array(N)).get(n), w = Math.min(N / 2, amp / Math.PI / 2 * N); for (let s = Math.floor(t - w); s <= Math.ceil(t + w); s++) row[(s + N * 2) % N] = 1; }
+    const amb = b.m.o.amp || 0, n = Math.max(1, Math.ceil(2 * amb * b.R / h / 1.5)), off = b.at.clone().sub(a.at), e = new THREE.Vector3(), near = cubes(b, h), hit = new Set(); for (let s = 0; s <= n && hit.size <= SWEPT; s++) for (const c of near) { e.copy(c).applyAxisAngle(b.X, amb * (s / n * 2 - 1)).add(off); if (e.lengthSq() > a.R * a.R) continue; const [r, t] = key(e); if (T.get(r)?.[(Math.round(t) + N * 2) % N]) hit.add(r); }
+    if (hit.size > SWEPT) out.push(`${a.name} at ${a.at.toArray().map(Math.round)} and ${b.name} at ${b.at.toArray().map(Math.round)} meet when they turn`); }
+  return out;
+}
 for (const L of lang) if (!Object.keys(sets[L] || {}).length) { bad++; console.log(`${f} ${L}: no models in this set`); }
 for (const L of lang) for (const [c, [name, , fn]] of Object.entries(sets[L] || {})) {
-  if (c === 'mod' || !c.includes(only)) continue; const k = new Yard(m.pal, SETS.indexOf(L) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const u = assemble(k, m.look, 3, f, /^(station|colony|yard|def)/.test(c)).userData, say = [...turning(u), ...cargo(u)]; bad += say.length; console.log(`${f} ${L} ${c} ${name}: ${say.join('; ') || 'clear'}`);
+  if (c === 'mod' || !c.includes(only)) continue; const k = new Yard(m.pal, SETS.indexOf(L) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const u = assemble(k, m.look, 3, f, /^(station|colony|yard|def)/.test(c)).userData, say = [...(gunsOnly ? [] : [...turning(u), ...cargo(u)]), ...guns(u, k)]; bad += say.length; console.log(`${f} ${L} ${c} ${name}: ${say.join('; ') || 'clear'}`);
 }
 process.exit(bad ? 1 : 0);

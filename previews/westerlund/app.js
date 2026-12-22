@@ -56,7 +56,7 @@ async function sync() {
 function save(key, change, wait = 0) { const p = newer(picks[key]), t = Math.max(Date.now(), ...FIELDS.map((f) => p[`${f}t`] + 1)), c = {}; for (const f in change) Object.assign(c, { [f]: change[f], [`${f}t`]: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
 addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
 addEventListener('pagehide', () => { sync(); });
-const TABS = ['ships', 'shapes', 'combat', 'world', 'interface', 'music', 'sounds'];
+const TABS = ['ships', ...(FORMS.length ? ['shapes'] : []), 'combat', 'world', 'interface', 'music', 'sounds'];
 const RATE = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']], GRADE = [['1', 'Rework'], ['2', 'Needs some improvement'], ['3', 'Perfect']];
 function rate(key, name) { const w = el('div', { className: 'rate', attr: { role: 'group', 'aria-label': `Your pick for ${name}` } }); w.dataset.key = key; for (const [r, t] of RATE) w.append(el('button', { textContent: t, onclick: () => save(key, { r: pick(key) === r ? '' : r }), attr: { 'data-r': r } }));
   const g = el('div', { className: 'grade', attr: { role: 'group', 'aria-label': `Finish of ${name}` } }), mine = RANKS[key]; for (const [q, t] of GRADE) g.append(el('button', { textContent: q, title: `${q}: ${t}`, onclick: () => save(key, { q: grade(key) === q ? '' : q }), attr: { 'data-q': q, 'aria-label': `${q}: ${t}` } }));
@@ -96,7 +96,7 @@ try {
 const mods = {}, cache = new Map();
 // a fleet and its later parts: roles and colonies have their own files
 const fleetMod = async (f) => { const none = (e) => { console.error(e); return {}; }, [m, r, k, w] = await Promise.all([import(`./fleet-${f}.js`), import(`./roles-${f}.js`).catch(none), import(`./colony-${f}.js`).catch(none), WORKS[f] ? import(`./works-${f}.js`).catch(none) : {}]); return { ...m, models: { ...m.models, R: r.roles || {}, K: k.colonies || {}, Y: w.yards || {}, D: w.defences || {} } }; };
-const loadMod = async (f) => (mods[f] ??= await fleetMod(f.slice(3)));
+const loadMod = async (f) => { const m = (mods[f] ??= await fleetMod(f.slice(3))), C = m.models.C; if (C && !C.more1) Object.values(C).forEach((e, i) => { C[`more${i + 1}`] = e; }); return m; }; // the extra ships: more1, more2 in their order
 const weight = () => [...cache.values()].reduce((n, g) => n + (g.userData.tris || 0), 0);
 // the oldest models go first, by number and by size; the last thirteen built are in use
 function trim() { for (const [k, g] of [...cache].slice(0, -13)) { if (cache.size <= 48 && weight() < 1.6e6) break; if (g.parent || g.userData.held) continue; cache.delete(k); g.userData.mend?.(); g.traverse((o) => { o.geometry?.dispose(); o.material?.userData?.u?.uAO?.value.dispose(); o.material?.userData?.first?.dispose(); o.material?.dispose?.(); }); } }
@@ -272,7 +272,7 @@ function tab(t) { S.tab = t; keep(); for (const id of ['ships', 'shapes', 'music
 $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f }) }, n, el('small')); b.dataset.f = f; return b; }));
 $('#kinds').append(...KINDS.map(([k, n]) => { const b = el('button', { textContent: n, onclick: () => go({ kind: k, ...(k === 'mod' || k === 'port' ? { view: 'one' } : alone() ? { view: 'nine' } : {}) }) }); b.dataset.k = k; return b; }));
 $('#classes').append(...Array.from({ length: 13 }, (_, i) => el('button', { onclick: () => go({ n: String(i + 1) }) })));
-for (const b of $$('#views button')) b.onclick = () => go({ view: b.dataset.view }); for (const b of $$('#tabs button')) b.onclick = () => tab(b.dataset.tab);
+for (const b of $$('#views button')) b.onclick = () => go({ view: b.dataset.view }); for (const b of $$('#tabs button')) { b.onclick = () => tab(b.dataset.tab); if (b.dataset.tab === 'shapes') b.hidden = !FORMS.length; }
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.includes(t)) tab(t); });
 const ptr = new Map(); let moved = 0;
 const cellAt = (e) => { const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * wide()), y = Math.floor((e.clientY - b.top) / b.height * rows()); return cells().findIndex((q) => q.x === x && q.y === y); };
@@ -301,5 +301,5 @@ for (const [key, name, line, src] of FORMS) $('#forms').append(el('figure', { id
 
 // The screen's own rate, from about 12 empty frames before the first ship is built
 if (!dead && !document.hidden) await new Promise((r) => { const g = []; let l = 0, over = false; setTimeout(() => { over = true; r(); }, 700); const f = (t) => { if (over) return; if (l) g.push(t - l); l = t; if (g.length < 12) requestAnimationFrame(f); else { Q.refresh = Math.max(4, Math.min(34, g.sort((x, y) => x - y)[3])); settle(); r(); } }; requestAnimationFrame(f); });
-new ResizeObserver(size).observe(stage); tab(S.tab); paint(); if (!dead) requestAnimationFrame(frame);
+new ResizeObserver(size).observe(stage); tab(TABS.includes(S.tab) ? S.tab : 'ships'); paint(); if (!dead) requestAnimationFrame(frame);
 window.wl = { show, R, scene, cam, composer, bloom, size, get shown() { return shown; }, S, go, orbit, Q, pace, settle, picks };

@@ -12,6 +12,7 @@ import { hotHull } from './fx-fire.js';
 import { Pane } from './fx-pane.js';
 import { finer } from './fx-fine.js';
 import { skin } from './fx-shield.js';
+import { rod } from './fx-beam.js';
 
 const A = V(), B = V(), C = V(), D = V(), N0 = V(), M = new THREE.Matrix4(), NONE = {}, AIR = [.8, .88, 1], ROT = new THREE.Quaternion();
 export class FX {
@@ -67,6 +68,7 @@ export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, 
   air.put = (x, y, z, vx, vy, vz, life, size, grow, r, g, b, k, q = NONE) => { if (q.soft === false && size < 30) fx.motes.spark(x, y, z, vx, vy, vz, life, size * .55, 1.7 + Math.min(1.2, g / (r + .01)), Math.min(3, r * .4), 0); else put(x, y, z, vx, vy, vz, life, size, grow, r, g, b, k, q); };
   air.clear = () => { fx.clear(); leaks.length = 0; clear(); }; f.start = () => { fx.hook(); start?.(); }; f.tick = (dw, h) => { tick?.(dw, h); fx.tick(dw); }; air.send = (w) => { fx.step(w); send(w); }; f.free = () => { fx.free(); free(); };
   for (const x of f.trash) if (x.pm && x.sa) finer(x, { vfx: fx }); // effects of show-weapons-kit.js in the same film
+  for (const m of f.rods || []) { rod(m, fx.clock); f.trash.push(m.beam); }
   for (const x of f.trash) if (x.u?.uHit && x.mat && x.geo) skin(x, fx);
   // a film with its own glass looks at the pane; a film without one gets the pane as its glass
   if (f.glass) { const m = f.glass.scene.children[0], old = m.onBeforeRender, { scene, cam } = f; m.onBeforeRender = (...q) => { f.scene = fx.pane.scene; f.cam = fx.pane.cam; try { old(...q); } finally { f.scene = scene; f.cam = cam; } }; } else f.glass = { scene: fx.pane.scene, cam: fx.pane.cam, free: () => {} };

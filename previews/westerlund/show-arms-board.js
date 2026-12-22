@@ -83,6 +83,7 @@ class Ram {
     const j = 1 - ease(this.tau, this.tau + 1.1, a); if (j > .01) for (let i = 0; i < 30; i++) { const u = (a * 2.2 + rnd(i + 40)) % 1, b = i / 30 * 6.283 + rnd(i) * .4, R = this.kit.ram.r + .4 + u * 11, y = Math.cos(b) * R, z = Math.sin(b) * R; T0.set(0, y, z).applyQuaternion(this.q).addScaledVector(this.out, .6 + u * 5).applyQuaternion(this.a.G.quaternion).add(p); const q = j * (1 - u) ** 1.5; fx.puff(T0.x, T0.y, T0.z, .7 + u * 4, .17 * q, .175 * q, .19 * q, .2 * q, 1, rnd(i + 9)); } }
 }
 // ---------- point defence. guns: places on the ship (rest space); each shoots short bursts at a point
+const JET = { n: 1, s: 2, v: 66, wide: .25, life: 1.2, dur: 1.4, k: .4, grow: 4 };
 const BACK = V(0, 0, -1), FORE = V(0, 0, 1), DOWN = V(0, -.6, -.8), YP = V(0, 1, 0), YN = V(0, -1, 0), OFF = V(-.2, .5, 0), AX3 = V(.7, .1, .7).normalize(), DOWN2 = V(0, -1, .2), AX1 = V(.35, .9, .2).normalize(), AX2 = V(.6, .7, .2).normalize(); // fixed directions
 const PD = { n: 34, rate: 40, v: 620, wide: .02, w: .09, f: 1.6 };
 class Guard { constructor(a, l) { this.g = l.map((p) => ({ muzzle: a.world(p) })); } fire(fx, i, to, t, on) { burst(fx, this.g[i % this.g.length], to, t + i * .13, on, PD); } }
@@ -202,7 +203,7 @@ async function returned(ctx) {
     const o = w - U; R.step(Math.min(w, U)); R.mess(Math.min(w, T + 8.9)); jolt(f, w); kit.open(w < T ? 0 : Math.min(R.opened(w), kit.ram.stop + .1 * (1 - ease(U - .6, U, w))) * (o > 0 ? 1 - ease(0, .5, o) : 1), w);
     // it leaves along its own hole, and starts to turn only when the nose is free
     if (o > 0) { const s = 34 * (o - (1 - Math.exp(-o * 1.6)) / 1.6), free = Math.max(0, s - R.go), k = 3 * (1 - Math.exp(-free / 102)); R.g.position.addScaledVector(R.out, s); if (o > 3.2) R.g.position.addScaledVector(R.out, 34 * (3.2 - o) * .82); R.g.quaternion.premultiply(Q1.setFromAxisAngle(AX1, k * .42)); R.c.burn(0, w); R.now.copy(R.g.position); f.jolt = U; jolt(f, w, .008);
-      if (o < 4) for (let i = 0; i < 60; i++) { const u = (o * 1.3 + rnd(i)) % 1; if (o * 1.3 < u) continue; const q = (1 - u) ** 2 * Math.exp(-Math.max(0, o - .5) * 1.7) * .55, l = u * 66, b = rnd(i + 70) * 6.28, z = (.4 + l * .2) * Math.sqrt(rnd(i + 140)) + (o < .25 ? 1.9 : .3); fx.puff(hot.x + Math.cos(b) * z, hot.y + Math.sin(b) * z, hot.z + l, .7 + l * .16, q, q * 1.03, q * 1.1, q * .4, 1, rnd(i + 30)); } if (o < 3) { PX2.seed = 21; fx.plates(hot, FORE, o, PX2); } }
+      fx.gas(hot, FORE, o, JET); if (o < 3) { PX2.seed = 21; fx.plates(hot, FORE, o, PX2); } }
     // before it: thin air at the seam, more and more
     if (w > 11 && w < U) { const k = ease(11, U, w); for (let i = 0; i < 26; i++) { const u = (w * 1.9 + rnd(i)) % 1, b = rnd(i + 5) * 6.28, r = 2 + u * (3 + 8 * k), q = .3 * k * (1 - u); fx.puff(hot.x + Math.cos(b) * r, hot.y + Math.sin(b) * r, hot.z + .3 + u * 1.6, .25 + u * 1.3, q, q, q * 1.08, q * .3, 1, rnd(i)); } R.g.position.x += Math.sin(w * 60) * .03 * k; }
     B.forEach((q, i) => { const d = w - q.o.lost; q.step(Math.min(w, q.o.lost)); if (d > 0) { q.g.visible = !i && d < 9; if (!i) { q.g.position.addScaledVector(q.D, d * 40).addScaledVector(OFF, d * 26); q.g.quaternion.setFromAxisAngle(AX2, d * 2.1).multiply(q.q); q.c.burn(0, w); } popped(fx, q.now, BACK, d, i ? .6 : .35, 6 + i); } });
@@ -277,7 +278,7 @@ const VERSIONS = {
   c3: ['Spare Key', 'Spacers. Old rockets and people who know every hatch. The guns get one. The cargo leaves, the ship and its crew keep all their lights.', spareKey],
   l1: ['Ten at one second', 'Federation. A demand, then ten rams in one line. Three are lost. Seven stay on the hull with their flag lamps on, and the crew is taken in its own pods.', tenAtOnce],
   l2: ['Forlorn Hope', 'Union. Two armored rams close round the bridge, one from above, one from below. The crew gives up with its lamps, and lives.', toTheBridge],
-  l3: ['Nobody Left Out', 'Perdition’s Reach. Three spears of bone. The lights go out one section after the other. No pods, no call.', nobodyLeft],
+  l3: ['Nobody Left Out', 'Perdition’s Reach. One mind sends three spears with bodies in them. The lights go out one section after the other. No pods, no call.', nobodyLeft],
   a1: ['One Room More', 'Xenoforms. It lies on the hull for eleven minutes and goes. Nobody knows if this was a boarding. The ship now has a room that nobody built.', oneRoomMore],
   a2: ['The shut hold', 'A boarding that fails. Guns stop two rams. The third is in, but every door is shut, and then the air of the hold pushes it out through its own hole. Strong: it needs no weapon. Weak: the hold and its cargo are lost.', returned],
   a3: ['Store room 6', 'The same seconds from the inside. The nose comes through the wall, the air runs out, the ring closes. Then the front opens, and seven marines go past two people on the deck.', inside],
