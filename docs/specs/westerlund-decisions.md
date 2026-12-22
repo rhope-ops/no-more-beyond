@@ -1,0 +1,205 @@
+# Decisions: Westerlund visuals and audio
+
+Date: 2026-12-21 · By: the Maintainer (interview, 27 questions, one session) · Scope: the Westerlund experiment only; the live game does not change.
+
+Source material: Antigravity's `westerlund_impeccable.html`, `westerlund_combat_previewer.html` and `westerlund-handoff-2026-12-21.md` (the Maintainer's Drive, not in this repo). In the tables, "AG" is Antigravity.
+
+| # | Question | Answer | Reason or addition (the Maintainer's) |
+|---|---|---|---|
+| 1 | What is Westerlund to NMB? | An experiment; decide after seeing these versions | |
+| 2 | What should the player feel? | Small, alone and competent in a huge, cold place, plus alien dread | The player can seek out frequent combat and feel mighty |
+| 3 | How real? | Real light, materials and scale, with thin tactical lines (Falling Frontier) | |
+| 4 | Which of AG's "locked" rules are the Maintainer's? | Photoreal 2499 hard sci-fi; angled hex plane; "Neven" only for a star. The other rules are AG's and can change | |
+| 4a | Freedom from AG's look (added after the interview) | Entirely unconstrained in approach: AG's visual style is not a starting point. The `impeccable` design pack runs only when the Maintainer asks | "it only refined AG's initial visual style" |
+| 5 | What was asked for on ships? | Each size is a different ship with its own job, shape, engines and weapons, and many types at many sizes | "like in real life naval combat" |
+| 6 | "3x of each" | Three art directions × three design ideas = 9 per element | "i love variety here" |
+| 7 | Elements | All 20, in order: units, combat, world, interface | |
+| 8 | Review form | One live 3D comparison page with AG's version, pick buttons and notes, released in slices | |
+| 9 | Target | Desktop 4K at 60 FPS, with intelligent scaling from resolution and measured FPS | |
+| 10 | The three directions | Cold Frontier (lonely, quiet, real); Line of Battle (heavy naval power); The Aberrant (alien dread). Picks can be mixed | |
+| 11 | Ships before a direction is picked | 3 key ships per faction in all 9 designs (135), then the full fleet in the chosen ones | |
+| 12 | Full fleet | 12 types: corvette, frigate, destroyer, cruiser, battleship, carrier, missile ship, support ship, fighter, stealth raider, dreadnought, civilian hauler | |
+| 13 | AG's faction summary | Correct | NMB is the employer only if the player's chosen background says so |
+| 14 | Xenoforms | Self-replicating machines that look grown: no windows, engines or visible guns; parts float and rearrange | |
+| 15 | What the player commands | One ship that grows from frigate to capital ship; each fitted module shows on the hull | The player also hires pilots who control ships the player builds: an "empire" in whatever form the player chooses |
+| 16 | Battle size | As big as needed | Auto battle exists; to win at scale, manual combat is needed |
+| 17 | Damage and death | Slow and physical; a wreck stays. A Folder Drive breach is the rare, huge exception | |
+| 18 | Weapons and blasts | Real for human weapons, unreal for Xenoform and Folder technology | |
+| 19 | Manual combat now | Design the screen in 9 designs with sample numbers; a separate interview settles the rules | |
+| 20 | A manual turn | Time stops for planning; then both sides play in one 3D sequence, ordered by pilot and module stats | Target modules with any weapon combination and stagger them: shield breakers, disablers and piercers go first |
+| 21 | Own fleet look | Ships keep the look of their builder; the player adds colors, emblem and wear; pilots add small marks | See "Rules the visuals must show" |
+| 22 | Interface feel | A ship's instrument panel: quiet, precise, few panels, detail on selection; it can differ per direction | |
+| 23 | Folder Gates | Built by unknown aliens: old, huge, still and wrong | |
+| 24 | Music that carries over | Perihelion, The Long Fall, No More Beyond, Syzygy | |
+| 25 | Music style | A slow, dark space score; the old melodies slow down | Combat needs slick synthwave and drum-and-bass energy; Xenoform encounters must sound terrifying and dreadful |
+| 26 | Music amount | The four old tracks plus exploration, turn planning, fleet battle and Xenoform; three versions each (24 short pieces); picks become full tracks | |
+| 27 | Sound in space | Show both: A) heard through your own hull; B) film style. Three versions of each | |
+
+## Round 2: ship design language (the Maintainer, 2026-12-21, after the first picks)
+
+These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel cartoonish"; the axes and spears are "silly".
+
+- Each faction has one unified language for engine, hull shape, colors and habitat. Compare 2 complete languages per faction, then pick one.
+- Rotating habitats are common on larger ships. Habitats really turn, and modules move too.
+- Very large ships carry cargo containers, as the Spacers do. When the ship is destroyed, the containers can be salvaged.
+- Modules have one unified shape language: it is obvious what each one is. Exceptions: the Jovian Systems Navy (JSN), sleek black monoliths whose weapons come out of the hull only in a fight; the Xenoforms, which nobody can read; and the metahuman accelerationists, who mimic the Xenoforms but have tells.
+- The Exun are the inner planets: Earth, Mars, Luna and Mercury. Pirates are not a faction: any faction's ship can turn up stolen, with a repaint and added guns.
+- The factions (7): NMB Corp, Golden Federation, Exun, Spacers, Xenoforms, Jovian Systems Navy (the black ships of the first round), metahuman accelerationists (the ribbed NMB designs Quiet Clause and Fiduciary). There is no Martian Combine; a pick note that names it is out of date.
+- Every faction also needs stations in 3 sizes.
+- Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. Only haulers and smaller ships have weak, visible junctions. Assumption (confidence medium): large warships have a continuous armored hull; explosions tear outer parts off them, but there is no weak junction to target.
+- Simulation is the key goal. Damage is organic: a junction is not guaranteed to break, and a piece is not always salvageable. Explosions rupture ships apart. Enemies can jettison cargo or parts, abandon ship and launch escape pods. The damage model is granular (per section, joint and container).
+- Chained explosions (2026-12-21): as a ship breaks apart, fire spreads through each section and the sections explode further. How far a chain goes is simulated, so some hits start none.
+- Living system (2026-12-21): a heavy simulation. Ships dock, trade and leave. On small stations the crew moves containers and supplies back and forth; bigger stations have large umbilicals and cranes that move containers automatically. The player should feel immersed in a living system.
+- Sovereign (2026-12-21): a ship class above capital. Each faction has only one at a time, and it is exclusively for war: it does not haul, trade or dock at a port. Assumption (confidence high): no containers and no weak junctions.
+- Small craft (2026-12-21): each faction also has a small ship that carries crew between ships and stations, and a mining ship. The Navy's miner digs rock too (changed on 2026-12-22; the earlier gas skimmer is withdrawn).
+- Code (2026-12-21): modular and flexible. Rules of the simulation, numbers and drawing stay in separate files, so that the game can reuse the rules without the page.
+- First proof: Spacers, Exun and JSN. The other factions follow after the Maintainer approves the realism.
+- Assumption (confidence medium): JSN, metahuman and Xenoform ships show no containers.
+
+## Feedback on round 2 (the Maintainer, 2026-12-21 and 2026-12-22)
+
+- Each faction has its own unified language; the factions do not share one. Weapons look different in each faction. Guns do not swivel all the time: they stay parked and turn only in a fight.
+- Sensors do not spin. They are small: some antennas, or none, by the size of the ship.
+- Shuttles do not fly into nothing at a port: each berth has a small hangar with an iris and a force field.
+- Every part of a ship or station is physically connected (check: `previews/westerlund/connect.mjs`).
+- Railguns and beams are often built into the spine of larger ships, some as a ship wrapped round its gun. Smaller guns sit on hardpoints. Not every ship has one.
+- Mining: no physical rock breakers. Large lasers break a rock into chunks; crew, also in mining suits, process the chunks. Small ships catch chunks with a net or several small hooks (changed on 2026-12-22) and tow them to the larger ship.
+- JSN: both languages stay. Language A: the small and the large ship are flat; the capital ship is 4 slabs and the Sovereign 6 slabs, fused radially round the long axis, so that slabs are rolled 90 degrees and not all flat. Language B changes little.
+- Ships that hide their cargo open doors, and the containers physically move in and out. Stations do the same; those with cargo outside, such as the Spacers and some Exun, move containers along the outside.
+- Spacer ships and stations have clear greenhouses: terrestrial life in the far corners of space.
+- The simulation tests run in the full lane (`scripts/check.local.sh`).
+- Variants (2026-12-22): all variants of languages A and B stay, except those marked "no" on the page: Odd Job (Spacers, A, small ship) and the Spacers Sovereign of language A.
+- Destruction (2026-12-22): it must not cost frame rate. A fight keeps the hull mesh, the materials and the draw calls near those of the whole ship.
+- Cargo (2026-12-22): containers move without stutter, have more than one color on each ship, and do not go through hulls or each other.
+- The other 4 factions (2026-12-22): built now, 2 languages each. NMB Corp: Clean Room, Long Haul. Golden Federation: Line of State, Regalia. Accelerationists: Ribcage, Second Skin. Xenoforms: Accretion, Absent Body. Assumption (confidence medium): the Xenoforms have no port, no module guide and no crew messages, because nobody can tell what they are.
+
+## Feedback of 2026-12-22, second message (the Maintainer)
+
+- The violet nevenite glow of NMB stays.
+- Docking: the inner cylinder and the blue force field that cover the nose of a big ship go away. An iris and a field are only for small transport ships that fly in and out.
+- Cargo: no colored box that rises out of a hull. Each ship loads at a logical place, where it stores cargo. Ships with cargo outside: crews with small thrusters, or cranes, carry the containers back and forth.
+- Versions: each game picks at random from all versions of a faction and size. Every size of every faction gets more versions than A and B. New versions are added; they replace nothing.
+- Ten ships of round 1 come back in the language of round 2, in the faction that fits their shape: Final Offer, Compound Interest, Needle, Stylus, Canticle, Blank Icon, Veil, Jackal, The Long Knife, The Co-op. They can be re-imagined.
+- Archetypes: every faction gets ship roles: missile ships, frigates, freighters, gunships, gunboats, drone carriers and others, and also drone swarms and mining suits.
+- Space colonies: every faction has them. They usually orbit a habitable planet, and a space elevator can connect them to it; both are random, not certain. Three types: capital (the largest structure that humans can build, millions of people, one per faction; only Xenoform and Precursor structures can be larger), normal (about a million people), crescent (not finished; a few hundred thousand people who build it).
+
+## Who the factions are (the Maintainer, 2026-12-22)
+
+| Faction | Names | Who they are |
+|---|---|---|
+| Golden Federation | Enemies: "Feddies", "Golden Fuckers" | Saturnians. Imperialists: friend or foe, nothing else. Massive resources from the rings and moons of Saturn |
+| No More Beyond Corporation (NMB) | | Worldless xenohumans, genefused with trace Xenoform DNA. Exotic technologies and ultra-rare resources from Xenoform territory. Apolitical, only credits. Smaller ships, smaller fleets, terrifying power |
+| Jovian Systems Navy (JSN) | Enemies: "Jupes" | Benevolent alliance-builders, diplomatic |
+| Extrasolar Union (before: Exun) | Themselves: "The Union" | In their own eyes the rightful rulers of Sol and beyond. They despise the Golden Federation and all other "pretenders" to the empire of men |
+| Spacers | | Nomadic humans who never set foot on a world. Traders, scavengers, dealers of information. Peaceful unless provoked |
+| Xenoform Threats (XFT) | | Enigmatic, all-powerful, unknowable. Goals unknown. Guardians of nevenite |
+| Perdition's Reach (before: metahuman accelerationists) | "Reachers" | They believe that only submission to the Xenoforms saves the human race, so they destroy human colonies and fleets. Unpredictable, dangerous |
+
+- Assumption (confidence medium): the Union keeps the inner planets (Earth, Mars, Luna and Mercury; decision of 2026-12-21).
+- Assumption (confidence medium): the Union and the Federation do not trade with each other, NMB trades with both, and nobody trades with Perdition's Reach.
+- Small mining craft have no harpoon: they deploy a net, or several small hooks at the same time, to hold a rock. Language A has the net, language B the hooks.
+
+## The living war (the Maintainer, 2026-12-21)
+
+This is the core of the game; slice 3 and the economy build on it. Nothing of it is built yet.
+
+- War drives the economy. The factions fight constantly for control of the system, through the major bodies from which they project power over an area.
+- The factions consume asteroids and planetary resources to grow their fleets.
+- The Xenoforms appear briefly and do enormous damage. Even when they are not hostile, human factions attack them to get their technology.
+- The player can scavenge the wrecks of a battle, or take a side in it and cause political turmoil.
+- Mining is a first-person experience, in two ways: point a mining laser that is fitted to the ship at an asteroid, break it apart and mine it; or wear a suit and walk on the surface of a minor body.
+- Some systems have planets that a faction controls and that are the source of its strength. Not always: it is random.
+- Each run feels different, as the player finds a way through a living space simulation.
+
+## Rules the visuals must show (the Maintainer, answers 15, 20 and 21)
+
+- Modules, components and ship frameworks are bought from factions; diplomacy controls access.
+- A defeated ship that is salvageable can be towed to a station, repaired and refitted.
+- The reactor, then the bridge, limits a ship's maximum size in parts and modules.
+- More mass needs more or bigger Folder engines (they make travel between systems possible).
+- Some modules are AI-controlled. Others need an interfacer: hired crew, machine or human.
+
+## Open questions
+
+- The rules of manual combat (separate interview) · blocks the final combat screen, not slice 1.
+- The economy of towing, refit, crew and diplomacy (separate interview; "The living war" settles its driver) · blocks no visual slice.
+- What the Xenoforms want, how a run ends, and what a new Sovereign costs after a loss · blocks the war simulation, not the visuals.
+
+## Assumptions
+
+- REC (the Maintainer did not choose): slice 1 = the 135 key ships, the 24 music pieces and the main combat sounds. The other elements follow in the order of answer 7.
+- REC: the 3 key ships are frigate, cruiser and carrier or battleship, whichever suits the faction · confidence medium.
+- Music uses the native tools only (nmb-rules "Music") · source: the rule of Nov 9 · confidence high.
+
+## Next step
+
+Build slice 1 as a private comparison page and review it with the Maintainer.
+
+## Feedback of 2026-12-22, round 4
+
+- Docking: a large ship lined up with nothing, hooks hung from nothing, and cranes went through large containers to pull out small ones. Move the large containers themselves; take small containers for real; ships have bays that open.
+- Many models clip, and turning parts cut through others.
+- Each faction gets its own docking mechanism, in shape and style.
+- New structures: shipyards in 4 sizes (small, medium, large, and a unique, massive one for Sovereigns) and defensive structures.
+- Construction: resources are collected and brought in, and construction ships and crews build the structures. The next part of the simulation builds structures across the system as empires fight. Capital colonies are never built; everything else can be.
+- Mining suits are mechanical exoskeletons, 2 to 3 times the size of a person, not something wrapped round a person.
+- System maps: not understood as shown.
+- Picks: all ships are approved unless marked No. Later message, same day: change only the items marked No, and remove nothing else.
+
+## Feedback of 2026-12-22, round 5
+
+- Xenoform technology in human hands: the shield "Scales" (shields a2) is the model for a family of technology to explore. NMB copies it to a fair degree: it has the most success in salvaging Xenoform technology, and its ships show that, but stay clearly human and keep their colors. Perdition's Reach copies it poorly, does not care, and has taken over the bone style.
+- More weapons like the black hole of the Xenoforms. Every faction covets that power.
+- Drones: they still look as if a person sits inside. Make them sleeker, like darts.
+- Wanted next: the ship builder screen, with examples of placing modules.
+- Stars, skies and worlds are liked as they are.
+- A system view with the capital colony at the center and its world below, full of activity: construction, ships that come and go.
+- Precursor Gates are rare: each star system has only a few (random weight). A gate takes the player almost anywhere, free and at incredible speed. All other travel across a system uses the Folder engine, which costs nevenite and is slower. Smaller engines are less efficient and need several hops.
+- Assumption (confidence medium): "Precursor Gates" are the gates that earlier notes call Folder Gates.
+- Assumption (confidence medium): the black hole weapon means the family of guns a1, guns a2 and blasts a1.
+
+- Diversity (same day): as much of the visuals as possible comes from a generator, so that no game feels like the last one: a massive range, as in real space. The ringed world with rocks everywhere is the model; more like it: comets, ice, astral phenomena.
+- Tags (same day): all content carries tags that describe it, so that quests can be made by hand and by a generator.
+- Weapons (same day): build all nine new categories: electromagnetic, boarding, mines, decoys and jamming, particle beam, plasma, tethers, cutter swarms, thrown asteroids.
+- Clipping (same day): parts that cut through each other are fixed on every ship, also on those not marked No. The look of an approved ship stays.
+- Combat and defense (same day): ship design considers armor around vulnerable spots, and shields as a general deterrent against incoming fire. Ships also need flak weapons, screens and other defensive options. Manual combat gives the player the chance to assault a ship in a clever way and defeat it with carefully targeted and timed attacks. An overwhelmed shield is off for a window of time, perhaps through overheating. It must be a real simulation with real mechanics, not a pretended one.
+- Resources (same day): collecting a resource makes it physically smaller until it is exhausted. Food and water are goods to trade. The player and ships do not consume them; mostly colonies need them.
+- Heat weapon (same day): a weapon that vents the waste heat of the ship as a laser.
+- Components and modules (same day): a ship has two classes of parts. Components: armor, smaller sensors, radiators and similar. Some components become a module on a bigger ship: size decides. The module version is much more efficient and powerful, but much bigger, and needs much more power. Armor can do this too.
+- Crew (same day): some weapons kill only the crew or disable it, so that a ship can be acquired with minimal damage. Crew can be killed when a module is damaged or destroyed.
+
+## Campaign mode (the Maintainer, 2026-12-22)
+
+One background for now: No More Beyond Corporation.
+
+1. The player goes on several missions and learns the basic mechanics of the game and of combat.
+2. The first ship is a small craft for one person, launched from a carrier.
+3. After these missions there is a massive fight against a Xenoform. For excellence and bravery the player is promoted, and gets a ship of the "starting ship" class with a small crew. Then the game shows how to customize it further.
+
+- Assumption (confidence medium): nobody expects one small craft to beat the Xenoform; the player's own deed in the fight (measured, not scripted) earns the promotion, and the fight ends in a way that the player can influence.
+- Assumption (confidence medium): the small craft for one person has a cockpit. The rule "no cockpit look" is for drones.
+- Decision (same day): a player who does badly in the Xenoform fight is still promoted, but it costs: a worse ship, fewer crew or a debt to NMB. The result rewards cleverness, the right use of weapons and other moves. For the best result the player must use everything from the earlier missions properly.
+- Decision (same day): ships have active defensive measures, such as overcharging the shield, or flak.
+
+## Boarding and faction strategy (the Maintainer, 2026-12-22)
+
+- Some boarding actions use craft like rockets that pierce the hull and empty their crew into it. Each faction boards in a different style and has its own idea of victory. Some are more graceful; the accelerationists, for example, kill everyone.
+- Each faction embraces a dominant strategy. It has every kind of ship, but tends to play around a few weapon types, so that the player knows at once what counterplay generally works well. No single approach works against all.
+
+Content, approved by the Maintainer on 2026-12-22 as "good starting strategies"; the numbers and details can still change:
+
+| Faction | Plays around | Boards how, and wants what | What generally works against it |
+|---|---|---|---|
+| Golden Federation | Mass: missile salvos and drones from many ships | Ten rams at one time, a formal demand to surrender; wants the ship and prisoners under its flag | Flak, decoys, sand; kill the launchers first |
+| Extrasolar Union | Railguns in the spine behind thick plate, in a line | Two armored rams, trained marines straight to the bridge; wants the command, spares those who give up | Do not stay in front: flank, roll, crack one tile and hit it again |
+| Jovian Systems Navy | Surprise: hidden lasers and electromagnetic strikes, a short fight | A silent seal on the hull, the air is changed, all sleep; wants no dead, gives the crew back | Survive the first minute and make the fight long: its heat has no way out |
+| No More Beyond Corporation | Few ships, scale shield, gravity weapons from salvage | Machines cut exactly and take the key systems; wants the asset whole, offers the crew a contract | Many small threats at one time; hit when the capacitors are empty |
+| Spacers | Nets, tethers, mines, cutters: they hold a ship and strip it | Second-hand rocket craft and people who know every hatch; want cargo and parts, let the crew go | Stay away and keep speed; sweep mines, shoot tethers early |
+| Perdition's Reach | Close range: plasma and particle beams, a fast attack | Spears of bone go right through the plate; nobody is left alive | Distance; stop the engines before they arrive; shelter and sealed doors |
+| Xenoform Threats | Unknown, and it changes | Not known whether it is boarding at all | What was learned the last time, in part |
+
+## Xenoform parts are for research (the Maintainer, 2026-12-22)
+
+- No installing of Xenoform modules. Players can bring them back to their home faction for research and development, and so unlock new modules or improvements.
+- Follows from it: the ship builder version with found Xenoform parts is replaced; a human copy (scale shield, gravity weapon) comes only from research; the earlier rule stays that NMB copies well and the Reach poorly.
+- Assumption (confidence medium): each faction makes something else from the same part, in its own style, and a part is used up or damaged by some kinds of research.

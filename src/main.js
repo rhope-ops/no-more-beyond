@@ -1760,6 +1760,8 @@ export function bootNMB() {
     });
   });
 
+  // Confirm buttons (End Window, Seed New World, New Game): the second press counts while the button shows its confirm
+  // label. Only endExpiredArms() ends the arm on time, together with the label, so a press that waits behind a slow frame still counts.
   let dormancyArmedUntil = 0;
   function clearDormancyArm() {
     dormancyArmedUntil = 0;
@@ -1771,14 +1773,13 @@ export function bootNMB() {
     unlockAudio();
     closeRadial();
     closeAudioPopover();
-    const nowMs = performance.now();
-    if (dormancyArmedUntil > nowMs) {
+    if (dormancyArmedUntil > 0) {
       clearDormancyArm();
       // C2 / m3: Only flip engine phase; frame() phase-change branch opens Introspection & plays chime once!
       m25Hud?.recordInput('dormancy');
       return Boolean(engine.forceDormancy());
     }
-    dormancyArmedUntil = nowMs + 2000;
+    dormancyArmedUntil = performance.now() + 2000;
     if (btnDormancy) {
       btnDormancy.classList.remove('confirm-armed');
       void btnDormancy.offsetWidth;
@@ -2070,9 +2071,8 @@ export function bootNMB() {
   if (btnStartWorld) {
     btnStartWorld.addEventListener('click', () => {
       unlockAudio();
-      const nowMs = performance.now();
-      if (engine.windowNum > 1 && startWorldArmedUntil <= nowMs) {
-        startWorldArmedUntil = nowMs + 2000;
+      if (engine.windowNum > 1 && startWorldArmedUntil === 0) {
+        startWorldArmedUntil = performance.now() + 2000;
         btnStartWorld.classList.remove('confirm-armed');
         void btnStartWorld.offsetWidth;
         btnStartWorld.classList.add('confirm-armed');
@@ -2189,9 +2189,8 @@ export function bootNMB() {
     document.getElementById('btnMenuClose').addEventListener('click', () => { closeMenu(); audio.playUiClick?.(); });
     document.getElementById('btnMenuResume').addEventListener('click', () => { closeMenu(); audio.playUiClick?.(); });
     btnMenuNewGame.addEventListener('click', () => {
-      const nowMs = performance.now();
-      if (engine.windowNum > 1 && newGameArmedUntil <= nowMs) {
-        newGameArmedUntil = nowMs + 3000;
+      if (engine.windowNum > 1 && newGameArmedUntil === 0) {
+        newGameArmedUntil = performance.now() + 3000;
         btnMenuNewGame.classList.add('confirm-armed');
         btnMenuNewGame.textContent = 'Confirm New Game?';
         audio.playUiClick?.();
@@ -3630,7 +3629,15 @@ export function bootNMB() {
     return dx * dx + dy * dy;
   }
 
+  // Ends each expired confirm together with its label (performance.now() is the clock the arms are set with).
+  function endExpiredArms() {
+    if (dormancyArmedUntil > 0 && performance.now() >= dormancyArmedUntil) clearDormancyArm();
+    if (startWorldArmedUntil > 0 && performance.now() >= startWorldArmedUntil) clearStartWorldArm();
+    if (newGameArmedUntil > 0 && performance.now() >= newGameArmedUntil) clearNewGameArm();
+  }
+
   function frame(now) {
+    endExpiredArms(); // before the replay return below, so no confirm stays armed during a replay
     const frameSec = Math.max(0, (now - lastTs) / 1000);
     // rawDt (max 0.05 s) smooths visuals, audio and timers; the sim gets frameSec (stepLiveEngine caps it at GAME.pacing.maxFrameDtSec) so a low FPS does not slow the game.
     const rawDt = Math.min(0.05, frameSec);
@@ -3900,9 +3907,6 @@ export function bootNMB() {
     uiAccum += rawDt;
     if (uiAccum >= 0.125) {
       uiAccum = 0;
-      if (dormancyArmedUntil > 0 && now >= dormancyArmedUntil) clearDormancyArm();
-      if (startWorldArmedUntil > 0 && now >= startWorldArmedUntil) clearStartWorldArm();
-
       const winDur = engine.getWindowDuration();
       const prog = engine.phase === 'accumulation' ? Math.min(1, engine.phaseTime / winDur) : 0;
       const remSec = engine.phase === 'accumulation' ? Math.max(0, winDur - engine.phaseTime) : 0;

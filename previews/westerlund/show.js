@@ -1,0 +1,100 @@
+// The show room: the elements that are not ships (combat, world, interface). Nine versions of each: three directions, three ideas in each.
+// The versions live in show-<part>.js. This file knows only the frame: a grid of nine stills, one version in motion, the picks.
+//
+// A part exports ELEMENTS: [{ id, group: 'combat' | 'world' | 'interface', name, brief, ag (one sentence about AG's version), versions: { c1: [name, line, make], ... a3 }, dirs: { c, l, a } (optional: other names for the three columns) }]
+// make(ctx) returns (or promises) a view: {
+//   scene, cam       a three.js scene and camera, or nothing for a flat screen
+//   el               an HTML element on top, drawn for 1920 x 1080 and scaled to fit, or nothing
+//   loop             seconds after which the film starts again (0: endless), still: the second that the grid shows
+//   step(t, dt)      puts everything where it is at second t. t can jump back to 0, or to `still` at once
+//   drag(dx, dy), zoom(k)   optional: the mouse in the large view (screen parts; k > 1 is away)
+//   dispose()        frees what it made }
+// ctx: { THREE, R, small: true for a grid still, calm: true for reduced motion,
+//   ship(fleet, set, key)   a promise of a copy of a real model: { g, step?, burn(power, t), free(), box, len, marks, info, u }
+//   sky(scene, look)        background, stars and surroundings light: like makeSky, but each look is made only once. Do not dispose of it }
+import { THREE, makeSky } from './stage.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { DIRECTIONS } from './data.js';
+
+const PARTS = ['weapons', 'damage', 'sky', 'charts', 'panels'], IDS = ['c1', 'l1', 'a1', 'c2', 'l2', 'a2', 'c3', 'l3', 'a3'], W = 1920, H = 1080;
+export const GROUPS = { combat: 'Combat', world: 'World', interface: 'Interface' };
+// what is not good enough yet, said on the page. {a1}: the name of that version
+const WEAK = {
+  guns: '{a1} is too dark.', missiles: '{c2} is too dark.', shields: 'The dust of {c3} is always visible.', modules: '{c3} is too dark.', camera: 'Time in {a1} makes small jumps.',
+  planets: '{c1}, {l1} and {c3} make a short pause when they open.', gates: '{a3} is dark before the gate opens. The ships in {l3} look small, and a dotted line shows on one blade.', mining: 'The rock in {l3} goes through the cargo at the end.',
+  hex: 'Some courses in {c2} have hard corners.', map: 'The names in {l1} are crowded. {a1} needs the most computer time.',
+  build: 'Only {l1} has the large frame. Armor thickness is a sample and becomes much larger with the real combat rules.', scales: '{a2} is too dark. The bone plates in {l3} look a little like leaves from far away.',
+  menu: 'New game opens its pages, but no game starts. Two plates in {l2} hide the last ships.', flight: 'Labels can cross the rocks.', combat: 'The enemy ship in {c2} is small and crowded.' };
+// the name of a column: a direction, or what the element calls it (dirs)
+const label = (e, id) => e.dirs?.[id[0]] || DIRECTIONS.find((d) => d[0] === id[0])[1];
+let all; const load = () => (all ??= Promise.all(PARTS.map((p) => import(`./show-${p}.js`).then((m) => m.ELEMENTS, (e) => { console.error(p, e); return []; }))).then((l) => l.flat()));
+
+export class Show {
+  // el, rate, note: makers of page parts. ship: see ctx. root: the section of the page
+  constructor({ root, el, rate, note, ship, calm, state, keep }) { Object.assign(this, { root, el, rate, note, ship, calm, S: state, keep }); this.job = 0; this.stills = new Map(); this.skies = new Map(); this.purges = new Set(); this.t = 0; this.play = !calm; this.size = 1; this.times = []; this.pictures = true; this.bare = new Set(); /* elements with no picture files */ this.settle(); new ResizeObserver(() => { for (const x of this.root.querySelectorAll('.flat')) this.fit(x, x.parentNode); }).observe(root); }
+
+  async open(group) {
+    this.group = group; this.on = true; const list = (await load()).filter((e) => e.group === group); if (!this.on || this.group !== group) return; this.list = list; const s = (this.S.show ??= {}); this.e = list.find((e) => e.id === s[group]) || list[0]; this.id = null; this.build();
+  }
+  close() { this.on = false; this.job++; this.drop(); for (const f of this.purges) f(); this.clean(); if (this.R) { this.k = null; this.C.setSize(4, 4); this.R.setSize(4, 4, false); } }
+  clean() { for (const q of this.skies.values()) q.free(); this.skies.clear(); }
+  settle() { this.times = []; this.cap = 1; this.budget = 20; this.up = 0; this.probe = null; this.good = 0; }
+  drop() { this.view?.el?.remove(); this.view?.dispose?.(); this.view = null; if (this.skies.size > 5) this.clean(); }
+
+  build() {
+    const { el, root, e } = this; if (!e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing here yet. This part is still in work.' })); return; }
+    const stage = el('div', { className: 'showstage' }); this.stage = stage; const tab = (x) => el('button', { textContent: x.name, onclick: () => { this.e = x; this.id = null; this.S.show[this.group] = x.id; this.keep(); this.build(); }, attr: { 'aria-pressed': x === e } });
+    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), e.ag ? el('p', { className: 'agline' }, el('b', { textContent: 'AG’s version: ' }), e.ag) : null, WEAK[e.id] ? el('p', { className: 'agline' }, el('b', { textContent: 'Weak points: ' }), WEAK[e.id].replace(/{(\w\d)}/g, (_, i) => `“${e.versions[i]?.[0] ?? i}”`)) : null, e.ag && !this.id ? this.theirs(e) : null), stage); this.id ? this.one() : this.grid();
+  }
+
+  // ---------- nine stills
+  grid() {
+    const { el, e } = this; this.drop(); const me = ++this.job; this.stage.className = 'showstage nine'; this.stage.replaceChildren(...IDS.filter((i) => e.versions[i]).map((id) => { const [name, line] = e.versions[id], key = `el-${e.id}-${id}`, pic = el('canvas', { width: 960, height: 540 }), face = el('div', { className: 'face' }, pic, el('p', { className: 'wait', textContent: 'Waiting' })); face.dataset.id = id;
+      const c = el('div', { className: 'cell shot' }, el('button', { className: 'pic', onclick: () => this.pick(id), attr: { 'aria-label': `Open ${name}` } }, face), el('div', { className: 'cap' }, el('div', {}, el('b', { textContent: name }), el('span', { className: `d-${id[0]}`, textContent: label(this.e, id) }), el('p', { textContent: line })), this.rate(key, name))); c.dataset.key = key; return c; }));
+    (async () => { for (const id of IDS) { const face = this.stage.querySelector(`[data-id=${id}]`); if (!face) continue; const k = `${e.id}-${id}`; try { if (this.pictures && !this.bare.has(e.id) && !this.stills.has(k)) { const img = await picture(`stills/${k}.jpg`); if (me !== this.job) return; if (img) this.stills.set(k, { img }); else this.bare.add(e.id); } if (!this.stills.has(k)) { face.querySelector('.wait').textContent = 'Drawing'; await new Promise((r) => setTimeout(r, 30)); if (me !== this.job) return; const v = await this.start(e.versions[id][2], true); if (me !== this.job) { v.dispose?.(); return; } try { const at = v.still ?? 0; if (v.el) { v.el.style.visibility = 'hidden'; face.append(v.el); } v.step(0, 0); v.step(at, 1 / 60); let img = null; if (v.scene) { this.draw(v, 960, 540, 1); img = document.createElement('canvas'); img.width = 960; img.height = 540; img.getContext('2d').drawImage(this.R.domElement, 0, 0, 960, 540); } this.stills.set(k, { img, el: v.el?.cloneNode(true) }); copyCanvas(v.el, this.stills.get(k).el); if (v.el) this.stills.get(k).el.style.visibility = ''; } finally { v.el?.remove(); v.dispose?.(); } }
+      const s = this.stills.get(k), g = face.firstChild.getContext('2d'); g.fillStyle = '#050608'; g.fillRect(0, 0, 960, 540); if (s.img) g.drawImage(s.img, 0, 0, 960, 540); if (s.el) { s.el.className += ' flat'; s.el.inert = true; face.append(s.el); this.fit(s.el, face); } face.querySelector('.wait')?.remove(); face.classList.add('done'); } catch (x) { if (me !== this.job) return; console.error(k, x); face.querySelector('.wait')?.remove(); face.append(this.el('p', { className: 'bad', textContent: 'This version did not start.' })); } } this.onready?.(); })();
+  }
+  fit(x, box) { const k = Math.min(box.clientWidth / W, box.clientHeight / H); Object.assign(x.style, { position: 'absolute', width: `${W}px`, height: `${H}px`, left: `${(box.clientWidth - W * k) / 2}px`, top: `${(box.clientHeight - H * k) / 2}px`, transformOrigin: '0 0', transform: `scale(${k})` }); }
+
+  // ---------- one version in motion
+  pick(id) { this.id = id; this.one(); }
+  async one() {
+    const { el, e, id } = this; this.drop(); const me = ++this.job, [name, line, make] = e.versions[id], key = `el-${e.id}-${id}`, face = el('div', { className: 'face big' }, el('p', { className: 'wait', textContent: 'Starting' })), step = (d) => { const l = IDS.filter((i) => e.versions[i]); this.pick(l[(l.indexOf(id) + d + l.length) % l.length]); };
+    const go = el('button', { textContent: this.play ? 'Pause' : 'Play', onclick: () => { this.play = !this.play; go.textContent = this.play ? 'Pause' : 'Play'; } }), card = el('div', { className: 'showcard' }, el('div', {}, el('h3', { textContent: name }), el('p', { className: 'meta' }, el('span', { className: `d-${id[0]}`, textContent: label(this.e, id) }), ` ${line}`)), el('div', { className: 'row' }, el('button', { textContent: 'All nine', onclick: () => { this.id = null; this.grid(); } }), el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), go, el('button', { textContent: 'Replay', onclick: () => { this.t = 0; this.play = true; go.textContent = 'Pause'; } })), this.rate(key, name), this.note(key, `Note on ${name}`));
+    this.face = face; this.stage.className = 'showstage solo'; this.stage.replaceChildren(face, card); this.onready?.(); let v; try { v = await this.start(make, false); } catch (x) { if (me !== this.job) return; console.error(key, x); face.replaceChildren(el('p', { className: 'bad', textContent: 'This version did not start. Reload the page, or choose another one.' })); return; } if (me !== this.job) { v.dispose?.(); return; }
+    this.view = v; this.t = 0; face.replaceChildren(); if (v.scene) { face.append(this.gl().domElement); } if (v.el) { face.append(v.el); this.fit(v.el, face); } this.dirty = true; this.settle(); try { v.step(this.t = this.play ? 0 : v.still ?? 0, 0); } catch (x) { this.fail(key, x); return; }
+    let hold = null; face.onpointerdown = (q) => { if (q.target.closest('button,input,a,[data-live]')) return; hold = [q.clientX, q.clientY]; face.setPointerCapture(q.pointerId); }; face.onpointermove = (q) => { if (!hold) return; v.drag?.((q.clientX - hold[0]) / face.clientWidth, (q.clientY - hold[1]) / face.clientHeight); hold = [q.clientX, q.clientY]; this.dirty = true; }; face.onpointerup = face.onpointercancel = () => { hold = null; }; face.onwheel = (q) => { if (!v.zoom) return; q.preventDefault(); v.zoom(Math.exp(q.deltaY * .001)); this.dirty = true; }; face.onclick = () => { this.dirty = true; };
+  }
+
+  // makes a version. When it fails part way, or the visitor has left, everything that it took goes back
+  async start(make, small) { const undo = []; try { return await make(this.ctx(small, undo)); } catch (x) { undo.over = true; for (const f of undo.splice(0)) f(); throw x; } }
+  ctx(small, undo) { const job = this.job, late = () => { if (undo.over || job !== this.job) throw Error('closed'); }; return { THREE, R: this.gl(), small, calm: this.calm, undo: (f) => { if (undo.over) f(); else undo.push(f); late(); }, purge: (f) => this.purges.add(f), ship: async (...q) => { const s = await this.ship(...q), f = () => s.free(); if (undo.over) f(); else undo.push(f); late(); return s; }, sky: (scene, look = {}) => { late(); const k = JSON.stringify(look); let q = this.skies.get(k); if (!q) { const tmp = new THREE.Scene(), { stars, free } = makeSky(this.gl(), tmp, { size: 768, ...look }); this.skies.set(k, q = { bg: tmp.background, env: tmp.environment, stars, free }); } scene.background = q.bg; scene.environment = q.env; const st = new THREE.Points(q.stars.geometry, q.stars.material); st.frustumCulled = false; st.renderOrder = -1; scene.add(st); return { stars: st }; } }; }
+  gl() {
+    if (this.R) return this.R; const R = this.R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.domElement.className = 'showgl';
+    this.C = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.pass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera()); this.C.addPass(this.pass); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82); const hp = this.bloom.materialHighPassFilter, tx = 'vec4 texel = texture2D( tDiffuse, vUv );'; hp.fragmentShader = hp.fragmentShader.replace(tx, `${tx} if (!(dot(abs(texel.rgb), vec3(1.)) < 1e3)) texel = vec4(0., 0., 0., 1.);`); this.C.addPass(this.bloom); this.C.addPass(new OutputPass()); return R;
+  }
+  draw(v, w, h, ratio) { const R = this.gl(), k = `${w}x${h}x${ratio}`; if (this.k !== k) { this.k = k; R.setPixelRatio(ratio); R.setSize(w, h, false); this.C.setPixelRatio(ratio); this.C.setSize(w, h); } if (v.cam.isPerspectiveCamera && Math.abs(v.cam.aspect - w / h) > 1e-3) { v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); } this.pass.scene = v.scene; this.pass.camera = v.cam; this.C.render(); }
+  // a picture of AG's version, small beside the text. A click makes it large
+  theirs(e) { const b = this.el('button', { type: 'button', className: 'theirs', hidden: true, title: 'AG’s version: click to change the size', onclick: () => b.classList.toggle('wide') }), i = new Image(); i.alt = `AG’s version of ${e.name}`; i.onload = () => { b.hidden = false; }; i.src = `stills/${e.id}-ag.jpg`; b.append(i); return b; }
+  fail(key, x) { console.error(key, x); this.drop(); this.face.replaceChildren(this.el('p', { className: 'bad', textContent: 'This version stopped. Choose it again, or choose another one.' })); }
+  // the page calls this on every picture of the screen
+  frame(ms) { try { this.tick(ms); } catch (x) { this.fail(`el-${this.e?.id}-${this.id}`, x); } }
+  tick(ms) {
+    if (!this.on || document.hidden) return; const v = this.view; if (!v) return; const dt = Math.min(ms, 100) / 1000, w = this.face.clientWidth, h = this.face.clientHeight; if (!w) return;
+    if (this.w !== w || this.h !== h) { this.w = w; this.h = h; if (v.el) this.fit(v.el, this.face); this.dirty = true; } if (this.play) { this.t += dt; if (v.loop && this.t > v.loop) this.t = 0; v.step(this.t, dt); } else if (!this.dirty) return; else v.step(this.t, 0); this.dirty = false;
+    // the picture keeps its 16:9 shape. Fewer pixels when the screen cannot follow, at most 4K
+    if (v.scene) { const s = Math.min(w / 16, h / 9), a = Math.floor(s * 16), b = Math.floor(s * 9), dpr = Math.min(devicePixelRatio || 1, 3840 / a); Object.assign(this.R.domElement.style, { width: `${a}px`, height: `${b}px`, left: `${(w - a) / 2}px`, top: `${(h - b) / 2}px` }); this.draw(v, a, b, dpr * this.size); }
+    this.times.push(ms); if (this.times.length < 40) return; const m = this.times.sort((x, y) => x - y)[20]; this.times = [];
+    if (m > this.budget) { this.good = 0; if (this.up) { this.cap = this.size = this.up; this.up = 0; } // the last step up was too much: stay below it
+      else if (this.probe && m > this.probe.m * .93 && m < 45) { this.size = this.probe.size; this.budget = m * 1.12; this.probe = null; } // fewer pixels did not help: the screen sets this rate
+      else if (this.size > .35) { this.probe ??= { size: this.size, m }; this.size = Math.max(.35, this.size * .75); } }
+    else { this.probe = null; this.up = 0; if (this.size < this.cap && ++this.good > 1) { this.up = this.size; this.size = Math.min(this.cap, this.size * 1.15); this.good = 0; } }
+  }
+}
+// a still that was made before (stills/), or nothing: then the page draws it itself
+const picture = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+// a copy of an element loses what was drawn in its canvases
+function copyCanvas(from, to) { if (!from) return; const a = from.querySelectorAll('canvas'), b = to.querySelectorAll('canvas'); a.forEach((c, i) => { try { b[i].getContext('2d').drawImage(c, 0, 0); } catch { /* a 3D canvas has no copy */ } }); }

@@ -11,3 +11,6 @@ __pycache__/
 audio/music/**/*.flac
 CLAUDE.local.md
 .env.*
+
+# Westerlund page audio: made by tools/music/westerlund_music.py and westerlund_sfx.py, held by the page's artifact
+previews/westerlund/audio/
