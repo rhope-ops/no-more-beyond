@@ -4,7 +4,7 @@
   var QUICK = /quick/.test(location.hash);
   var WARM_S = QUICK ? 0.5 : 2;
   var RUN_S = QUICK ? 6 : 10;
-  var STORE_KEY = 'nmb-bench-results-v3';
+  var STORE_KEY = 'nmb-bench-results-v3'; // gitleaks:allow (a storage key name, not a secret; the Maintainer, 2026-12-21)
   var CASES = [
     { reg: 650, sw: 43000, kind: 'regular' },
     { reg: 1300, sw: 43000, kind: 'regular' },
