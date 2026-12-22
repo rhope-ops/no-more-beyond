@@ -1,0 +1,603 @@
+#!/usr/bin/env python3
+"""Westerlund score, second edition: every piece written new, on the sound engine in westerlund_voices.py.
+
+  python3 tools/music/westerlund_score.py --only last-beacon,knife-range [--out DIR]   render, measure, add to DIR/music.json
+  python3 tools/music/westerlund_score.py --score [--only NAME] [--pics DIR]           check the notes only (seconds, no sound)
+  python3 tools/music/westerlund_score.py --check                                      compare each melody with every older theme in the repo
+  python3 tools/music/westerlund_score.py --list
+
+Writes DIR/music/<piece>.mp3 (44.1 kHz stereo, under 1.8 MB) and replaces or adds the rows of these files in DIR/music.json; other
+rows stay. DIR is previews/westerlund/audio (git ignores it). --pics writes a piano roll, a spectrogram and measure.json there.
+Needs numpy, scipy, numba, pyloudnorm, Pillow, matplotlib (only for --pics) and ffmpeg. A piece takes about 20 to 40 s on 4 cores.
+
+How music is written here: `tune` text is NOTE:beats with `r` for silence and `|` at each bar line (a wrong bar length is an error).
+Chord text is SYMBOL:beats. voices() leads the chord notes from one chord to the next with the least movement, keeps them below the
+melody and away from its semitones. Each track has a level in dB that holds while it plays (K-weighted), so the numbers in a piece
+are the balance; `auto` moves a track by bar. A piece is a ring: its end runs into its start.
+
+Score check: `rub` = two parts a semitone or a minor ninth apart on a beat for half a beat or more, unless both notes belong to the
+chord; `out` = melody notes outside the scale; `strong` = share of melody notes on beats 1 and 3 that belong to the chord; `leap` =
+largest melody step in semitones; `range` = lowest and highest melody note. Sound check, from the decoded MP3: `lufs`, `tp` (true
+peak), `seam` (jump from the last to the first sample, in units of the 99.9th percentile step), `clicks` (single steps that stand far
+out of their surroundings), `bands` (share of the energy in dB: sub <60, low <200, mid <800, high <3000, air above), `mel` (melody
+against all other tracks inside the melody's band, dB, in eight parts of the piece), `arc` (loudness in 16 parts). These numbers show
+level, balance and mistakes. They do not show that a piece sounds good.
+"""
+import argparse, itertools, json, os, re, subprocess, sys, zlib
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import numpy as np
+from scipy import fft as sf
+from scipy.ndimage import median_filter, uniform_filter1d
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import westerlund_voices as V
+
+SR, amp, Ctl = V.SR, V.amp, V.Ctl
+ROOT = Path(__file__).resolve().parents[2]
+PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
+NAMES = ('C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B')
+SCALES = {'minor': (0, 2, 3, 5, 7, 8, 10), 'harmonic': (0, 2, 3, 5, 7, 8, 10, 11), 'dorian': (0, 2, 3, 5, 7, 9, 10), 'phrygian': (0, 1, 3, 5, 7, 8, 10), 'major': (0, 2, 4, 5, 7, 9, 11),
+          'lydian': (0, 2, 4, 6, 7, 9, 11), 'mixolydian': (0, 2, 4, 5, 7, 9, 10)}
+QUAL = {'': (0, 4, 7), 'm': (0, 3, 7), '5': (0, 7), 'maj7': (0, 4, 7, 11), 'm7': (0, 3, 7, 10), '7': (0, 4, 7, 10), 'maj9': (0, 4, 7, 11, 2), 'm9': (0, 3, 7, 10, 2), 'add9': (0, 4, 7, 2), 'madd9': (0, 3, 7, 2),
+        '6': (0, 4, 7, 9), 'm6': (0, 3, 7, 9), 'sus4': (0, 5, 7), 'sus2': (0, 2, 7), '7sus4': (0, 5, 7, 10), 'maj7#11': (0, 4, 6, 11), '#11': (0, 4, 7, 6), 'mmaj7': (0, 3, 7, 11), 'dim': (0, 3, 6), 'dim7': (0, 3, 6, 9),
+        'm7b5': (0, 3, 6, 10), 'aug': (0, 4, 8), '7b9': (0, 4, 7, 10, 1), '9': (0, 4, 7, 10, 2), 'mb6': (0, 3, 7, 8)}
+
+
+# ============================================================ text to notes
+def pc(s):
+    return (PC[s[0]] + s.count('#') - s[1:].count('b')) % 12
+
+
+def midi(s):
+    m = re.fullmatch(r'([A-G][#b]*)(-?\d)', s)
+    return PC[m[1][0]] + m[1].count('#') - m[1][1:].count('b') + 12 * int(m[2]) + 12
+
+
+def tune(text, bar=0, v=.8, up=0, beats=4):
+    """'F#3:1 B3:2 | ...' -> [(beat, beats, midi, vel)]. `!.5` sets a loudness factor."""
+    out, t = [], 0.0
+    for k, part in enumerate(text.split('|')):
+        for tok in part.split():
+            name, rest = tok.split(':')
+            d, _, w = rest.partition('!')
+            if name != 'r':
+                out.append((bar * beats + t, float(d), midi(name) + up, v * float(w or 1)))
+            t += float(d)
+        if abs(t / beats - round(t / beats)) > 1e-6:
+            raise ValueError(f'bar line {k + 1} of "{text[:40]}..." stands at beat {t}')
+    return out
+
+
+def chords(text, bar=0, beats=4):
+    """'Bm:4 | G/B:4' -> [(beat, beats, bass pitch class, pitch classes, symbol)]"""
+    out, t = [], 0.0
+    for part in text.split('|'):
+        for tok in part.split():
+            s, d = tok.rsplit(':', 1)
+            m = re.fullmatch(r'([A-G][#b]?)([^/]*)(?:/([A-G][#b]?))?', s)
+            r = pc(m[1])
+            out.append((bar * beats + t, float(d), pc(m[3]) if m[3] else r, tuple((r + q) % 12 for q in QUAL[m[2]]), s))
+            t += float(d)
+        if abs(t / beats - round(t / beats)) > 1e-6:
+            raise ValueError(f'chord bar line in "{text[:40]}" stands at beat {t}')
+    return out
+
+
+def near(p, m):
+    """The note of pitch class p that is nearest to m."""
+    return min((p + 12 * o for o in range(10)), key=lambda x: (abs(x - m), x))
+
+
+def voices(ch, lo, hi, n=4, mel=(), start=None):
+    """Voice leading: n parts through the chords. Returns one list of notes for each part; a note that stays is held."""
+    states = []
+    for b, d, _, pcs, s in ch:
+        pool = [m for m in range(lo, hi + 1) if m % 12 in pcs]
+        heard = [m for t, e, m, _ in mel if t < b + d and t + e > b and e >= .9]
+        low = min(heard) if heard else 200
+        opts = []
+        for c in itertools.combinations(pool, n):
+            g = np.diff(c)
+            if len(g) and (g.min() < 2 or g[1:].max(initial=0) > 9 or g[0] > 14 or (c[0] < 50 and g[0] < 6)):
+                continue
+            have = {m % 12 for m in c}
+            cost = 5 * (min(n, len(pcs)) - len(have)) + (6 if len(pcs) > 2 and pcs[1] not in have else 0) + (3 if len(pcs) > 3 and pcs[3] not in have else 0)
+            cost += 1.5 * int((g < 3).sum()) + sum(7 for m in c for h in heard if abs(m - h) in (1, 11, 13)) + sum(5 for m in c if m > low) + .08 * abs(sum(c) / n - (lo + hi) / 2)
+            opts.append((cost, c))
+        if not opts:
+            raise ValueError(f'no voicing of {s} with {n} parts in {lo}..{hi}')
+        states.append(sorted(opts)[:160])
+    cost, back = [np.array([c + (sum(abs(a - b) for a, b in zip(v, start)) if start else 0) for c, v in states[0]])], []
+    for s0, s1 in zip(states, states[1:]):
+        A, B = np.array([v for _, v in s0]), np.array([v for _, v in s1])
+        mv = B[:, None] - A[None]
+        w = np.abs(mv).sum(2) + 2.0 * np.clip(np.abs(mv) - 4, 0, None).sum(2)
+        for i, j in itertools.combinations(range(n), 2):  # parallel fifths and octaves
+            iv = (A[:, j] - A[:, i]) % 12
+            same = ((B[:, j] - B[:, i]) % 12)[:, None] == iv[None]
+            w = w + 6 * (same & np.isin(iv, (0, 7))[None] & (mv[:, :, i] == mv[:, :, j]) & (mv[:, :, i] != 0))
+        tot = w + cost[-1][None] + np.array([c for c, _ in s1])[:, None]
+        back.append(tot.argmin(1)); cost.append(tot.min(1))
+    k, path = int(cost[-1].argmin()), []
+    for i in range(len(states) - 1, -1, -1):
+        path.append(states[i][k][1])
+        k = int(back[i - 1][k]) if i else 0
+    path.reverse()
+    parts = []
+    for q in range(n):
+        line = []
+        for (b, d, *_), v in zip(ch, path):
+            if line and line[-1][2] == v[q] and abs(line[-1][0] + line[-1][1] - b) < 1e-6:
+                line[-1][1] += d
+            else:
+                line.append([b, d, v[q], .8])
+        parts.append([tuple(x) for x in line])
+    return parts
+
+
+def bass(ch, around, every=None, hold=1.0, v=.8):
+    """Bass notes under the chords: held, or struck again each `every` beats."""
+    return [(b + k, min(every or d, d - k) * hold, near(r, around), v) for b, d, r, *_ in ch for k in (np.arange(0, d, every) if every else (0,))]
+
+
+def run(ch, order, step, lo, hi, vel=(1,), hold=.9):
+    """A figure over the chord notes between lo and hi; `order` picks them by number."""
+    out, k = [], 0
+    for b, d, _, pcs, _ in ch:
+        pool = [m for m in range(lo, hi + 1) if m % 12 in pcs]
+        for i in range(int(round(d / step))):
+            q = order[i % len(order)]
+            if q is not None:
+                out.append((b + i * step, step * hold, pool[q % len(pool)], vel[i % len(vel)]))
+    return out
+
+
+# ============================================================ a piece
+class Piece:
+    def __init__(self, name, title, bpm, bars, key, scale, idea, combat=False, beats=4, carries='', target=-16.0, air=0.0, kind=None):
+        self.name, self.title, self.key, self.idea, self.combat, self.carries, self.target, self.air = name, title, key, idea, combat, carries, target, air
+        self.bar, self.bars, self.beats, self.scale = beats, bars, bars * beats, scale  # scale: [(from bar, 'F#', 'minor'), ...]
+        self.n = sf.next_fast_len(int(self.beats * 60 / bpm * SR), real=True)
+        self.spb = self.n / self.beats
+        self.bpm, self.sec, self.kind = bpm, self.spb / SR, kind or ('line-of-battle' if combat else 'cold-frontier')
+        self.tracks, self.harm, self.order, self.dry_run, self.cuts, self.rows = {}, [], [], False, [], None
+
+    def track(self, name, db, inst=None, pan=0.0, room='hall', wet=-12, echo=None, auto=None, eq=(), duck=0.0, melody=False, sweep=None, chorus=False, width=1.0, drum=False, loose=.008, sat=0.0, bend=None, **kw):
+        """bend: options for the phrase curves (attack, release, glide, dip, swell, vib_wait, scoop, fall). kw goes to the instrument."""
+        self.tracks[name] = dict(db=db, inst=inst, pan=pan, room=room, wet=wet, echo=echo, auto=auto, eq=eq, duck=duck, melody=melody, sweep=sweep, chorus=chorus, width=width, drum=drum, loose=loose, sat=sat, bend=bend or {}, kw=kw, notes=[])
+        return name
+
+    def play(self, track, notes, v=1.0):
+        self.tracks[track]['notes'] += [(b % self.beats, d, m, q * v) for b, d, m, q in notes]
+
+    def parts(self, track, lines, v=1.0):
+        """Several lines on one track, each a voice of its own."""
+        for ln in lines:
+            self.play(track, ln, v)
+            self.tracks[track].setdefault('split', []).append([(b % self.beats, d, m, q * v) for b, d, m, q in ln])
+
+    def harmony(self, text, bar=0):
+        c = chords(text, bar, self.bar)
+        self.harm += c
+        return c
+
+    def steps(self, track, bars, pattern, note, v=1.0, per=4):
+        """Drum steps: 'x..o' with X 1.0, x .8, o .5, `-` .3, `.` nothing; one character for each step, `per` steps to the beat."""
+        vel = {'X': 1.0, 'x': .8, 'o': .5, '-': .3}
+        pats = pattern if isinstance(pattern, (list, tuple)) else [pattern]
+        for i, bar in enumerate(bars):
+            s = pats[i % len(pats)].replace(' ', '')
+            self.play(track, [(bar * self.bar + k / per, .2, note, vel[c] * v) for k, c in enumerate(s) if c in vel])
+
+    # -------------------------------------------------------- sound
+    def _track(self, name):
+        t, inst = self.tracks[name], self.tracks[name]['inst']
+        out, r = np.zeros((2, self.n), np.float32), np.random.default_rng(zlib.crc32(f'{self.name}/{name}'.encode()))
+        jobs = []
+        if getattr(inst, 'line', False):
+            for ln in t.get('split') or [t['notes']]:
+                phrase = []
+                for x in sorted(ln) + [None]:
+                    if phrase and (x is None or abs(phrase[-1][0] + phrase[-1][1] - x[0]) > .02):
+                        b0 = phrase[0][0]
+                        jobs.append((b0, [((b - b0) * self.sec, d * self.sec, m, v) for b, d, m, v in phrase]))
+                        phrase = []
+                    if x:
+                        phrase.append(x)
+            make = lambda j, s: inst(Ctl(j[1], **t['bend']), s, **t['kw'])
+        else:
+            jobs = [(b, (m, d * self.sec, v)) for b, d, m, v in sorted(t['notes'])]
+            make = lambda j, s: inst(*j[1], s, **t['kw'])
+        seeds, late = r.integers(1, 1 << 30, len(jobs)), r.normal(0, t['loose'], len(jobs)).clip(-.02, .02)
+        with ThreadPoolExecutor(4) as ex:
+            for (b, _), lag, x in zip(jobs, late, ex.map(make, jobs, map(int, seeds))):
+                i, k = int(b * self.spb + lag * SR) % self.n, 0
+                while k < x.shape[1]:
+                    m = min(self.n - i, x.shape[1] - k)
+                    out[:, i:i + m] += x[:, k:k + m]
+                    i, k = 0, k + m
+        return out
+
+    def curve(self, pts):
+        """[(bar, value), ...] as a curve on the ring."""
+        b = np.array([p[0] for p in pts], float) * self.bar * self.spb
+        return np.interp(np.arange(0, self.n, 64), b, [p[1] for p in pts], period=self.n + 1).repeat(64)[:self.n].astype(np.float32)
+
+    def _finish(self, name, x, pump):
+        t = self.tracks[name]
+        if t['eq']:
+            x = V.ring_eq(x, *t['eq'])
+        if t['sat']:
+            x = V.drive(x / (np.abs(x).max() + 1e-9), t['sat'])
+        if t['sweep']:
+            pre = SR
+            f = np.exp(self.curve([(b, np.log(h)) for b, h in t['sweep']])).astype(np.float64)
+            x = V._svf(np.concatenate([x[:, -pre:], x], 1), np.concatenate([f[-pre:], f]), .8, 0)[:, pre:]
+        if t['chorus']:
+            x = V._chorus(x, .45, 130.0, 260.0, len(name))
+        if t['width'] != 1:
+            m, s = x.mean(0), (x[0] - x[1]) / 2 * t['width']
+            x = np.stack([m + s, m - s])
+        x = x * np.array([[np.cos((t['pan'] + 1) * np.pi / 4)], [np.sin((t['pan'] + 1) * np.pi / 4)]], np.float32) * 1.414
+        x = x * amp(t['db'] - V.loudness(x))
+        if t['auto']:
+            x = x * (10 ** (self.curve(t['auto']) / 20)).astype(np.float32)
+        if t['duck']:
+            x = x * (1 - t['duck'] * pump)
+        return x.astype(np.float32)
+
+    def render(self):
+        """Returns the mastered ring and the finished tracks (dry plus room), for the measurement."""
+        pump = np.zeros(self.n, np.float32)
+        for b, _, _, v in self.tracks.get('kick', {}).get('notes', []):
+            i, w = int(b * self.spb), int(.24 * SR)
+            k = np.arange(i, i + w) % self.n
+            pump[k] = np.maximum(pump[k], min(1, v * 1.1) * (np.linspace(1, 0, w) ** 1.5))
+        pump = uniform_filter1d(pump, 180, mode='wrap')
+        sends = {}
+        def one(name):
+            t = self.tracks[name]
+            x = self._finish(name, self._track(name), pump)
+            return x + amp(t['echo'][1]) * V.echo(x, int(t['echo'][0] * self.spb)) if t['echo'] else x
+        live = [k for k, t in self.tracks.items() if t['notes']]
+        with ThreadPoolExecutor(3) as ex:
+            done = dict(zip(live, ex.map(one, live)))
+        for name in live:
+            if self.tracks[name]['wet'] is not None:
+                sends.setdefault(self.tracks[name]['room'], {})[name] = amp(self.tracks[name]['wet'])
+        mel = [k for k in done if self.tracks[k]['melody']]
+        wet, own = {}, {}  # the room of the melody belongs to the melody
+        for room, s in sends.items():
+            for keep, dst in ((False, wet), (True, own)):
+                part = [done[k] * g for k, g in s.items() if (k in mel) == keep]
+                if part:
+                    dst[room] = V.convolve(sum(part), room)
+        lead = sum(done[k] for k in mel) + sum(own.values()) if mel else None
+        if mel:  # the other pitched tracks step back while the melody sounds
+            e = np.maximum(uniform_filter1d((lead ** 2).sum(0).astype(np.float64), int(.25 * SR), mode='wrap'), 0)
+            back = np.clip(np.sqrt(e / (np.percentile(e[::100], 90) + 1e-12)), 0, 1).astype(np.float32)
+            for k in done:
+                if k not in mel and not self.tracks[k]['drum']:
+                    done[k] = done[k] * (1 - .26 * back)
+            for k in wet:
+                wet[k] = wet[k] * (1 - .2 * back)
+        rest = sum([done[k] for k in done if k not in mel] + list(wet.values()))
+        mix = rest + (lead if mel else 0)
+        for a, z in self.cuts:  # silence written into the piece, in bars
+            i, j, f = int(a * self.bar * self.spb), int(z * self.bar * self.spb), int(.012 * SR)
+            g = np.ones(self.n, np.float32)
+            g[i:j] = 0
+            mix = mix * uniform_filter1d(g, f, mode='wrap')
+        self.lead, self.rest, self.stems = lead, rest, done
+        return V.master(mix.astype(np.float32), self.target + .4,  # the MP3 encoder takes .4 dB off
+                         air=self.air)
+
+    def in_scale(self, b, m):
+        s = [x for x in self.scale if x[0] * self.bar <= b + 1e-6]
+        return not s or not s[-1][2] or (m - pc(s[-1][1])) % 12 in SCALES[s[-1][2]]
+
+
+# ============================================================ checks
+def score(p):
+    mel = sorted((b, d, m, k) for k, t in p.tracks.items() if t['melody'] for b, d, m, _ in t['notes'])
+    log = [(b, d, m, k) for k, t in p.tracks.items() if not t['drum'] for b, d, m, _ in t['notes'] if d >= .45]
+    at = lambda t: next((set(c[3]) | {c[2]} for c in p.harm if c[0] <= t + .01 < c[0] + c[1]), set())
+    rub, seen = [], set()
+    for t in np.arange(0, p.beats, 1.0):
+        now = [(m, k) for b, d, m, k in log if b <= t + .01 and b + d >= t + .49]
+        cs = at(t)
+        for (m1, k1), (m2, k2) in itertools.combinations(now, 2):
+            g = abs(m1 - m2)
+            if g % 12 in (1, 11) and g < 26 and not (m1 % 12 in cs and m2 % 12 in cs) and (t, m1 % 12, m2 % 12) not in seen:
+                seen.add((t, m1 % 12, m2 % 12)); seen.add((t, m2 % 12, m1 % 12))
+                rub.append(f'{int(t // p.bar)}.{t % p.bar + 1:g}:{k1}/{NAMES[m1 % 12]}{m1 // 12 - 1}-{k2}/{NAMES[m2 % 12]}{m2 // 12 - 1}')
+    out = [f'{int(b // p.bar)}.{b % p.bar + 1:g}:{NAMES[m % 12]}{m // 12 - 1}' for b, _, m, _ in mel if not p.in_scale(b, m)]
+    strong = [m % 12 in at(b) for b, d, m, _ in mel if abs(b % (p.bar / 2 if p.bar == 4 else p.bar)) < .01]
+    leap = 0
+    for k, t in p.tracks.items():
+        if t['melody']:
+            s = sorted(t['notes'])
+            leap = max([leap] + [abs(y[2] - x[2]) for x, y in zip(s, s[1:]) if abs(x[0] + x[1] - y[0]) < .02])
+    return dict(piece=p.name, rub=rub, out=out, strong=round(float(np.mean(strong)), 2) if strong else None, leap=int(leap), range=f'{min(m for *_, m, _ in mel)}..{max(m for *_, m, _ in mel)}' if mel else None, notes=len(mel))
+
+
+def decode(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, '<f4').reshape(-1, 2).T.copy()
+
+
+def db(x):
+    return 10 * np.log10(np.maximum(x, 1e-14))
+
+
+def sound(p, y):
+    d = np.abs(np.diff(y, axis=1)).max(0)
+    step = np.percentile(d, 99.9)
+    base = median_filter(d[::1], 441)
+    clicks = int(((d > 12 * base + .02) & (np.concatenate([[0], d[:-1]]) < .25 * d) & (np.concatenate([d[1:], [0]]) < .25 * d)).sum())
+    S = (np.abs(np.fft.rfft(y.mean(0))) ** 2)
+    fr = np.fft.rfftfreq(y.shape[1], 1 / SR)
+    edges = (20, 60, 200, 800, 3000, 16000)
+    e = np.array([S[(fr >= a) & (fr < b)].sum() for a, b in zip(edges, edges[1:])])
+    arc = [round(float(db((q ** 2).mean())), 1) for q in np.array_split(V._k_weight(y), 16, axis=1)]
+    m = dict(lufs=round(V.lufs(y), 2), tp=round(V.true_peak(y), 2), seam=round(float(np.abs(y[:, 0] - y[:, -1]).max() / step), 2), clicks=clicks, dc=round(float(np.abs(y.mean(1)).max()), 5),
+             bands=dict(zip(('sub', 'low', 'mid', 'high', 'air'), np.round(db(e / e.sum()), 1).tolist())), arc=arc, seconds=round(y.shape[1] / SR, 2), corr=round(float(np.corrcoef(y)[0, 1]), 2))
+    if p.lead is not None:
+        L, R = [], []
+        w, h = 8192, 4096
+        k = np.fft.rfftfreq(w, 1 / SR)
+        notes = [(b * p.spb, d * p.spb, V.hz(m)) for t in p.tracks.values() if t['melody'] for b, d, m, _ in t['notes'] if d * p.sec > .15]
+        parts = [[] for _ in range(8)]
+        for b, d, f in notes:
+            i = int(b + min(d * .3, .1 * SR)) % (p.n - w)
+            q = (k > f * .9) & (k < f * 4.5)
+            a, z = [(np.abs(np.fft.rfft(x[:, i:i + w].mean(0) * np.hanning(w)))[q] ** 2).sum() for x in (p.lead, p.rest)]
+            parts[int(b / p.n * 8) % 8].append(db(a) - db(z))
+        m['mel'] = [round(float(np.median(x)), 1) if x else None for x in parts]
+    m['stems'] = {k: round(float(V.loudness(x)), 1) for k, x in p.stems.items()}
+    return m
+
+
+def pictures(p, y, folder):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    folder.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(2 if y is not None else 1, 1, figsize=(20, 11 if y is not None else 6), squeeze=False)
+    a = ax[0, 0]
+    for i, (k, t) in enumerate((k, t) for k, t in p.tracks.items() if not t['drum']):
+        c = 'black' if t['melody'] else plt.cm.tab20(i % 20)
+        for b, d, m, v in t['notes']:
+            a.plot([b / p.bar, (b + d) / p.bar], [m, m], color=c, lw=3 if t['melody'] else 1.6, alpha=min(1, .3 + .7 * v), solid_capstyle='butt')
+        a.plot([], [], color=c, label=k)
+    a.legend(ncol=8, fontsize=8); a.set_xlim(0, p.bars); a.set_xticks(range(0, p.bars + 1, 4)); a.grid(alpha=.3); a.set_title(f'{p.title} ({p.name})')
+    if y is not None:
+        ax[1, 0].specgram(y.mean(0) + 1e-9, NFFT=4096, Fs=SR, noverlap=1024, vmin=-140, vmax=-40, cmap='magma'); ax[1, 0].set_yscale('symlog', linthresh=200); ax[1, 0].set_ylim(20, 18000)
+    fig.tight_layout(); fig.savefig(folder / f'{p.name}.png', dpi=70); plt.close(fig)
+
+
+def originality(names):
+    """Each melody against every theme of the older scripts. They are read for their notes only."""
+    import claude_tracks as T, originality as O, westerlund_music as W, westerlund_themes as H
+    refs = {f'{s}/{k}': [(int(round(b * 4)), int(m)) for b, m, *_ in v] for s, fn in T.originality_lines().items() for k, v in fn().items()}
+    for k, cells in (('long-fall', W.LFM), ('no-more-beyond', (W.NM, W.NM2)), ('exploration', W.EX), ('turn-planning', (W.TP, W.TP2)), ('fleet-battle', W.FB)):
+        refs[k] = [(i * 32 + s, m) for i, c in enumerate(cells) for s, m, _ in c]
+    for k, v in H.MOTIF.items():
+        refs[f'motif/{k}'] = [(int(round(b * 4)), m) for b, m, *_ in H.tune(v[1])]
+    iv = lambda ev: [y - x for (_, x), (_, y) in zip(ev, ev[1:])]
+    fail = False
+    for n in names:
+        p = PIECES[n]()
+        for k, t in p.tracks.items():
+            if t['melody'] and len(t['notes']) > 6:
+                ev = [(int(round(b * 4)), m) for b, _, m, _ in sorted(t['notes'])]
+                got, where = max((O.longest_common_run(iv(ev), iv(sorted(r))), q) for q, r in refs.items())
+                both, w2 = max((max(x['both'] for x in O.compare(ev, r)), q) for q, r in refs.items() if O.windows(r)) if O.windows(ev) else (0, '')
+                run = next((f'{ev[i][0] // (4 * p.bar)}' for i in range(len(ev) - got) if any(iv(ev)[i:i + got] == iv(sorted(refs[where]))[j:j + got] for j in range(len(refs[where])))), '')
+                bad = got >= 6 or both >= 4
+                fail |= bad
+                print(f'{n:16} {k:8} {len(ev):3} notes, {len(refs)} old lines | longest shared run of intervals {got} (bar {run}, {where}) | pitch and rhythm together {both} ({w2}) | {"FAIL" if bad else "PASS"}')
+    return fail
+
+
+# ============================================================ the pieces
+PIECES = {}
+
+
+def piece(fn):
+    PIECES[fn.__name__.replace('_', '-')] = fn
+    return fn
+
+
+@piece
+def last_beacon():
+    """Main menu. One beacon sounds the same note every four beats while the harmony under it moves, so the note never changes and always
+    means something else. The tune climbs one step further each time; it reaches the beacon's note, then passes it, and the beacon is behind us."""
+    p = Piece('last-beacon', 'Last Beacon', 64, 40, 'B minor', [(0, 'B', 'harmonic'), (20, 'free', ''), (24, 'B', 'harmonic')],
+              'One beacon at the edge of the map keeps calling the same note. A lone tune climbs toward it, a step further each time, and then goes past it.', air=2)
+    H = [p.harmony('Bm:16', 0), p.harmony('Bm:4 | Gmaj7:4 | D/F#:4 | A:4 | Bm:4 | Gmaj7:4 | Em9:4 | F#sus4:4', 4), p.harmony('D:4 | F#m7:4 | Gmaj7:4 | A:4 | Bm:4 | Gmaj7:4 | Em9:4 | F#sus4:2 F#:2', 12),
+         p.harmony('Cmaj7#11:8 | Gmmaj7:4 | F#sus4:4', 20), p.harmony('Bm:4 | Gmaj7:4 | D:4 | A:4 | Bm:4 | Gmaj7:4 | Em9:4 | D/F#:4 | Em9:4 | F#sus4:2 F#:2', 24), p.harmony('Bm:4 | Gmaj7:4 | Em9:4 | Bm:12', 34)]
+    A1 = 'F#3:1 B3:2 C#4:1 | D4:3 B3:1 | A3:3 D4:1 | C#4:4 | F#3:1 B3:2 C#4:1 | D4:2 E4:1 F#4:1 | G4:2 F#4:1 E4:1 | F#4:3.5 r:.5'
+    A2 = 'A3:1 D4:2 E4:1 | F#4:3 E4:1 | D4:2 E4:1 F#4:1 | E4:3.5 r:.5 | F#4:1 B4:2 C#5:1 | D5:3 C#5:.5 B4:.5 | B4:2 G4:2 | B4:2 A#4:2'
+    C = 'F#4:1 B4:2 C#5:1 | D5:2 E5:1 F#5:1 | A5:3 F#5:1 | E5:3 C#5:1 | F#5:1 B5:2 A5:1 | B5:2 A5:1 G5:1 | F#5:2 G5:1 E5:1 | F#5:3 D5:1 | E5:2 D5:2 | C#5:4'
+    cello, horn, high, keys = tune(A1, 4), tune(A2, 12), tune(C, 24), tune('F#4:1 B4:2 C#5:1 | D5:4 | B4:4 | r:4 | F#4:1 B4:3', 34, .55)
+    p.track('beacon', -27, V.ping, .25, 'void', -4, (1.5, -9), [(0, 2), (4, 0), (20, 2), (24, 0), (33, 1), (34, -3)], loose=0, tail=5.0)
+    p.play('beacon', [(b, 3, 78, .8) for b in range(0, 136, 4)])
+    p.track('cello', -16, V.solo, -.1, 'hall', -9, melody=True, low=True, wood=8, bright=.42, eq=[('hs', 3800, -5)], bend=dict(attack=.22, release=.7, glide=.09, swell=.3))
+    p.play('cello', cello + tune('r:4 | G3:1 C4:2 D4:1 | D4:3 Bb3:1 | C#4:4', 20, .95))
+    p.track('horn', -15.5, V.horns, .15, 'nave', -8, melody=True, players=3, bright=.75, bend=dict(attack=.16, release=.6, glide=.05, swell=.3), eq=[('hs', 3000, -2)])
+    p.play('horn', horn)
+    p.track('violins', -14, V.strings, -.15, 'hall', -8, melody=True, players=12, bright=1.0, bend=dict(attack=.2, release=.8, glide=.07, swell=.25))
+    p.play('violins', high)
+    p.track('horns8', -22.5, V.horns, .3, 'nave', -8, players=5, bright=.9, bend=dict(attack=.2, release=.7, swell=.3))
+    p.play('horns8', [(b, d, m - 12, v) for b, d, m, v in high])
+    p.track('piano', -18, V.piano, 0, 'hall', -7, (1.5, -14), melody=True, felt=.8)
+    p.play('piano', keys)
+    p.track('keys', -26, V.piano, -.2, 'hall', -6, felt=.9)
+    p.play('keys', [(b + o, 4 - o, near(q, m), .5) for c in H[1] + H[2] for b, q5 in ((c[0], c[3]),) for o, q, m in ((.0, c[2], 42), (1, q5[2 % len(q5)], 52), (2.5, q5[1], 57)) if c[1] == 4])
+    p.track('strings', -25, V.strings, .1, 'hall', -7, auto=[(4, -5), (8, -2), (12, 0), (20, -2), (24, 3), (33, 3), (35, -3), (37, -5), (40, -8)], players=8, bright=.5, vib=7, mute=True, bend=dict(attack=.7, release=4, glide=.12, dip=.2, swell=.2))
+    mel = cello + horn + high
+    p.parts('strings', voices(H[1] + H[2] + H[3] + H[4] + H[5][:3], 50, 69, 4, mel))
+    p.track('basses', -21, V.strings, 0, 'hall', -10, auto=[(4, -3), (12, 0), (24, 3), (34, 0)], players=5, bright=.5, vib=5, bend=dict(attack=.5, release=1.4, glide=.1, dip=.25))
+    p.play('basses', bass(H[1] + H[2] + H[3] + H[4] + H[5][:3], 38))
+    p.track('hull', -22, V.drone, 0, 'void', -10, auto=[(0, 0), (12, -3), (20, 1), (24, -2), (34, 0)], dark=1.25, bend=dict(attack=3, release=4, swell=0))
+    p.play('hull', [(0, 76, 35, .8), (76, 4, 30, .8), (80, 8, 36, .9), (88, 4, 31, .9), (92, 4, 30, .9), (96, 36, 35, .8), (132, 4, 30, .8), (136, 24, 35, .8)])
+    p.track('choir', -24, V.choir, 0, 'nave', -5, auto=[(20, 0), (24, 1), (29, 3), (34, -4)], vowel='oo', to='ah', bend=dict(attack=1.0, release=2.0, glide=.15, dip=.15))
+    p.parts('choir', voices(H[3] + H[4], 55, 72, 3, mel))
+    p.track('arp', -29, V.pluck, -.35, 'hall', -8, (.75, -8), auto=[(12, -6), (16, 0), (20, -10), (24, 1), (32, 1), (34, -8)], sweep=[(12, 500), (20, 1400), (24, 1200), (32, 3200), (34, 700)], cut=4, dec=.3, res=.15)
+    p.play('arp', run(H[2] + H[4], (0, 2, 4, 3, 5, 3, 4, 2), .5, 47, 74, (.9, .5, .7, .5)))
+    p.track('drum', -20, V.drum, 0, 'nave', -6, auto=[(20, -4), (24, 0)], drum=True, length=1.6)
+    p.play('drum', [(80, 1, 31, .6), (88, 1, 31, .6), (94, 1, 31, .5), (95, 1, 31, .7)] + [(b + o, 1, 35, v) for b in range(96, 136, 4) for o, v in ((0, 1), (2.5, .45), (3, .6))][:-2])
+    p.track('fall', -19, V.boom, 0, 'void', -8, drum=True)
+    p.play('fall', [(80, 1, 24, .7), (96, 1, 35 - 12, 1), (136, 1, 35 - 12, .8)])
+    return p
+
+
+BREAK = ('X.........X.....', 'X.........XX....', 'X.........X.....', 'X......X..X.....')
+
+
+def dnb(p, bars, fills=(), kick_=33, shell=54, hats=1.0, ride=False):
+    """Two-step drums. The kick is on 1 and on the second half of 3; the melodies of a piece are written around these places."""
+    bars = list(bars)
+    p.steps('kick', bars, BREAK, kick_)
+    p.steps('snare', [b for b in bars if b not in fills], '....X.......X...', shell)
+    p.steps('snare', [b for b in bars if b in fills], '....X..o.oxoX.xx', shell)
+    p.steps('ghost', bars, ('.......-.-.....-', '..-....-.-...-..'), shell + 2)
+    p.steps('hats', bars, 'x-o-x-o-x-o-x-ox', 60, hats)
+    if ride:
+        p.steps('ride', bars, 'x...x...x...x...', 60)
+
+
+def drum_kit(p, k=-13.5, s=-14.5, h=-28, auto=None):
+    p.track('kick', k, V.kick, 0, 'cabin', -22, drum=True, loose=0, auto=auto)
+    p.track('snare', s, V.snare, 0, 'room', -12, drum=True, loose=.001, auto=auto)
+    p.track('ghost', s - 14, V.snare, .15, 'cabin', -12, drum=True, loose=.003, crack=.8, length=.06, auto=auto)
+    p.track('hats', h, V.hat, .2, 'cabin', -16, drum=True, loose=.002, auto=auto)
+    p.track('ride', h - 1, V.hat, -.25, 'room', -14, drum=True, loose=.002, length=.11, auto=auto)
+    p.track('crash', -24, V.crash, -.1, 'hall', -12, drum=True, loose=0)
+
+
+@piece
+def knife_range():
+    """The duel. Two voices: a bright lead (you) and a hollow, driven one (the other ship). They trade phrases of four bars, then two, then one,
+    as the distance closes; at the end both speak at once, in contrary motion. Each phrase starts with the same thrust: a jump on one-and-a-half beats, then a step."""
+    p = Piece('knife-range', 'Knife Range', 172, 104, 'F-sharp minor', [(0, 'F#', 'harmonic')],
+              'Two ships, two voices, one knife fight. They answer each other in four bars, then two, then one, until both speak at the same time.', True, air=1.5)
+    HI = p.harmony('F#m:32', 0)
+    HA = p.harmony('F#m:8 | D:8 | Bm:8 | C#sus4:4 C#:4 | F#m:8 | D:8 | Bm:8 | C#sus4:4 C#7:4', 8)
+    HB = p.harmony('A:8 | E/G#:8 | F#m:8 | D:4 E:4 | A:8 | E/G#:8 | F#m:8 | D:4 C#:4', 24)
+    HK = p.harmony('Dmaj7:8 | A:8 | Bm:8 | C#sus4:4 C#:4 | Bm:16 | C#sus4:8 | C#:8', 40)
+    HC = p.harmony('F#m:8 | D:8 | Bm:8 | C#:8 | F#m:8 | A:8 | D:8 | C#:8', 56)
+    HD = p.harmony('F#m:8 | D:8 | A:8 | E:8 | Bm:8 | F#m/A:8 | D:8 | C#sus4:4 C#:4 | Bm:8 | D:8 | E:8 | C#:8', 72)
+    HO = p.harmony('F#m:32', 96)
+    p.track('you', -16, V.lead, .12, 'hall', -13, (.75, -13), melody=True, bend=dict(attack=.012, release=.16, glide=.035, dip=.35, swell=.1, vib_wait=.28))
+    p.track('other', -16.5, V.growl, -.18, 'hall', -14, (.75, -15), melody=True, bend=dict(attack=.02, release=.18, glide=.07, dip=.4, swell=.1), rate=1.43)
+    you = tune('C#5:1.5 F#5:1.5 E5:1 | C#5:2.5 B4:.5 A4:1 | A4:1.5 D5:1.5 C#5:1 | A4:3 r:1', 8) + tune('C#5:1.5 F#5:1.5 G#5:1 | A5:2.5 G#5:.5 F#5:1 | F#5:1.5 E5:1.5 D5:1 | A5:3 r:1', 16)
+    other = tune('F#4:1.5 B3:1.5 C#4:1 | D4:2.5 E4:.5 F#4:1 | G#4:1.5 F#4:1.5 G#4:1 | E#4:3 r:1', 12) + tune('F#4:1.5 B3:1.5 D4:1 | F#4:2.5 E4:.5 D4:1 | C#4:1.5 F#4:1.5 G#4:1 | B4:3 r:1', 20)
+    you += tune('E5:1.5 A5:1.5 G#5:1 | E5:3 r:1', 24) + tune('C#5:1.5 F#5:1.5 G#5:1 | A5:3 r:1', 28) + tune('A5:1.5 E5:1.5 F#5:1 | C#5:3 r:1', 32) + tune('F#5:1.5 C#5:1.5 B4:1 | A4:3 r:1', 36)
+    other += tune('B3:1.5 E4:1.5 F#4:1 | G#4:3 r:1', 26) + tune('F#4:1.5 A4:1.5 F#4:1 | E4:3 r:1', 30) + tune('G#4:1.5 E4:1.5 F#4:1 | B3:3 r:1', 34) + tune('F#4:1.5 D4:1.5 F#4:1 | E#4:3 r:1', 38)
+    you += tune('C#5:3 F#5:3 E5:2 | C#5:6 B4:2 | D5:3 B4:3 A4:2 | G#4:7 r:1', 40, .7)
+    other += tune('F#4:3 B3:3 E4:2 D4:6 r:2 | G#4:3 C#4:3 F#4:2 E#4:5 r:3', 48, .7)
+    g = lambda a, b, c: f'{a}:.75 {b}:.75 {c}:1.5 r:1'
+    you += [n for i, x in enumerate((('C#5', 'F#5', 'A5'), ('A4', 'D5', 'F#5'), ('B4', 'D5', 'F#5'), ('G#4', 'C#5', 'E#5'), ('F#5', 'C#5', 'A5'), ('E5', 'A5', 'C#6'), ('D5', 'A5', 'F#5'), ('C#5', 'E#5', 'G#5'))) for n in tune(g(*x), 56 + 2 * i)]
+    other += [n for i, x in enumerate((('F#4', 'C#4', 'A3'), ('F#4', 'D4', 'A3'), ('F#4', 'D4', 'B3'), ('G#4', 'E#4', 'C#4'), ('C#4', 'F#4', 'A4'), ('E4', 'C#4', 'A4'), ('F#4', 'A4', 'D4'), ('E#4', 'C#4', 'G#4'))) for n in tune(g(*x), 57 + 2 * i)]
+    you += tune('C#5:1.5 F#5:1.5 G#5:1 | A5:3 G#5:1 | F#5:1.5 A5:1.5 B5:1 | A5:3 D5:1 | E5:1.5 A5:1.5 B5:1 | C#6:3 A5:1 | B5:1.5 G#5:1.5 F#5:1 | E5:3 r:1 | '
+                'D5:1.5 F#5:1.5 G#5:1 | B5:3 A5:1 | A5:1.5 F#5:1.5 G#5:1 | C#5:3 r:1 | D5:1.5 A5:1.5 G#5:1 | F#5:3 E5:1 | F#5:1.5 G#5:1.5 F#5:1 | E#5:3 r:1 | '
+                'B4:1.5 F#5:1.5 E5:1 | D5:3 C#5:1 | D5:1.5 A5:1.5 G#5:1 | F#5:3 F#5:1 | G#5:1.5 B5:1.5 A5:1 | G#5:3 F#5:1 | G#5:4 | E#5:3 r:1', 72)
+    other += tune('A4:1.5 F#4:1.5 E4:1 | C#4:3 E4:1 | D4:1.5 A3:1.5 G#3:1 | A3:3 D4:1 | C#4:1.5 A3:1.5 G#3:1 | A3:3 C#4:1 | G#3:1.5 B3:1.5 C#4:1 | E4:3 r:1 | '
+                  'F#4:1.5 D4:1.5 C#4:1 | B3:3 C#4:1 | C#4:1.5 F#4:1.5 E4:1 | A4:3 r:1 | F#4:1.5 D4:1.5 E4:1 | A4:3 G#4:1 | C#4:1.5 F#4:1.5 G#4:1 | G#4:3 r:1 | '
+                  'D4:1.5 B3:1.5 C#4:1 | F#4:3 E4:1 | F#4:1.5 D4:1.5 E4:1 | A3:3 A3:1 | B3:1.5 G#3:1.5 A3:1 | B3:3 C#4:1 | C#4:4 | G#3:3 r:1', 72, .75)
+    p.play('you', you); p.play('other', other)
+    drum_kit(p)
+    drop = [*range(8, 40), *range(56, 96)]
+    dnb(p, drop, (15, 23, 31, 39, 63, 71, 79, 87, 95), ride=False)
+    p.steps('ride', range(72, 96), 'x...x...x...x...', 60)
+    p.steps('hats', range(4, 8), '..o...o...o...o.', 60, .8); p.steps('kick', range(4, 8), 'X.......X.......', 33, .8)
+    p.steps('kick', range(48, 55), 'X...............', 33, .8); p.steps('snare', range(52, 54), 'o...o...o...o...', 54, .5); p.steps('snare', [54], 'o.o.o.o.o.o.o.o.', 54, .8); p.steps('snare', [55], 'xxxxxxxx........', 54, .9)
+    p.steps('kick', range(96, 100), 'X.........X.....', 33, .8); p.steps('hats', range(96, 102), '..o...o...o...o.', 60, .7)
+    p.play('crash', [(b * 4, 1, 60, 1) for b in (8, 24, 40, 56, 72, 88, 96)])
+    body_ = HA + HB + HC + HD
+    p.track('sub', -18.5, V.sub, 0, 'cabin', None, duck=.65, bend=dict(attack=.012, release=.06, glide=.03, dip=.2, swell=0))
+    p.track('reese', -20, V.reese, 0, 'room', -20, duck=.6, auto=[(8, 0), (24, 1), (40, -6), (56, 0), (72, 2), (96, -4)], bend=dict(attack=.012, release=.08, glide=.04, dip=.3, swell=0), sat=1.3)
+    cell = lambda c, lo, v: [(b + q + o, d, near(r, lo), v * w) for b, n, r, *_ in c for q in range(0, int(n), 4) for o, d, w in ((0, 1.4, 1), (1.5, .9, .8), (2.5, 1.4, 1))]
+    p.play('sub', cell(body_, 31, .9)); p.play('reese', cell(body_, 43, .9))
+    p.play('sub', bass(HK, 31, None, .98, .6) + [(b, 3.5, 30, .6) for b in (*range(16, 32, 4), *range(384, 408, 4))]); p.play('reese', bass(HK[-4:], 43, None, .95, .7))
+    allh = HI + body_ + HK + HO
+    p.track('arp', -25, V.pluck, .3, 'hall', -13, (.75, -10), duck=.35, auto=[(0, 0), (8, 0), (40, -3), (48, 0), (56, 1), (96, 1), (104, 0)], chorus=True,
+            sweep=[(0, 350), (7.9, 5000), (8, 3000), (24, 5000), (40, 900), (55, 7000), (56, 4000), (72, 8000), (96, 4000), (104, 350)], cut=7, dec=.13)
+    p.play('arp', run(allh, (0, 2, 4, 1, 3, 5, 2, 4, 0, 3, 5, 1, 4, 2, 3, 5), .25, 54, 78, (1, .5, .6, .95, .5, .6, .95, .5, .6, .95, .5, .6, .95, .5, .8, .6)))
+    p.track('pad', -25, V.pad, 0, 'nave', -9, duck=.4, auto=[(8, -4), (24, -1), (40, 3), (56, -2), (72, 1), (96, -6)], cut=1500, bend=dict(attack=.25, release=.8, glide=.05, dip=.15, swell=.1), eq=[('hp', 180)])
+    p.parts('pad', voices(HA + HB + HK + HC + HD + HO[:1], 54, 71, 4, you))
+    p.track('stab', -22, V.stab, 0, 'hall', -11, (.75, -13), duck=.3, eq=[('hp', 200)])
+    for ln in voices(HB + HD, 57, 74, 3, you):
+        p.play('stab', [(b + q + o, .5, m, v) for b, d, m, _ in ln for q in range(0, int(d), 4) for o, v in ((0, .9), (1.5, .7), (3.5, .6))])
+    p.track('rise', -20, V.rise, 0, 'hall', -10, drum=True)
+    p.play('rise', [(28, 4, 54, .5), (212, 8, 49, .9), (212, 8, 56, .8), (92, 4, 54, .4)])
+    p.track('drop', -17, V.boom, 0, 'hall', -14, drum=True)
+    p.play('drop', [(b * 4, 1, 30, 1) for b in (8, 40, 56, 72)])
+    p.cuts = [(55.5, 55.98)]
+    return p
+
+
+# ============================================================ files
+def encode(x, path, title):
+    """MP3 at the highest average rate that keeps the file under 1.8 MB, at most 160 kbps; the level goes down until the true peak is under -1."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rate = min(160, int(1.74e6 * 8 / 1000 / (x.shape[1] / SR)))
+    for drop in (0, .4, .8, 1.3, 2):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-abr', '1', '-b:a', f'{rate}k', '-metadata', f'title={title}', str(path)],
+                       input=(x * amp(-drop)).T.astype('<f4').tobytes(), check=True)
+        y = decode(path)
+        if V.true_peak(y) < -1.05:
+            break
+    return y
+
+
+def merge(out, rows):
+    """Replace or add these rows in music.json, by file. Every other row stays as it is."""
+    path = Path(out) / 'music.json'
+    old = {r['file']: r for r in json.loads(path.read_text())} if path.exists() else {}
+    old.update({r['file']: r for r in rows})
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(list(old.values()), indent=1, ensure_ascii=False) + '\n')
+    os.replace(tmp, path)
+
+
+def make(name, out, pics):
+    p = PIECES[name]()
+    m = score(p)
+    path = Path(out) / 'music' / f'{name}.mp3'
+    y = encode(p.render(), path, p.title)
+    m.update(sound(p, y), mb=round(path.stat().st_size / 1e6, 2), extra=y.shape[1] - p.n)
+    merge(out, [dict(cue=name, title=p.title, direction=p.kind, form='full', file=f'music/{name}.mp3', bpm=p.bpm, key=p.key, seconds=round(p.n / SR, 2), combat=p.combat, idea=p.idea, carries=p.carries)])
+    if pics:
+        pictures(p, y, Path(pics))
+        (Path(pics) / f'{name}.json').write_text(json.dumps(m, default=float) + '\n')
+    return m
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    a.add_argument('--only', default='', help='comma-separated piece names'); a.add_argument('--out', default=str(ROOT / 'previews' / 'westerlund' / 'audio')); a.add_argument('--pics', default='')
+    a.add_argument('--score', action='store_true', help='check the notes only'); a.add_argument('--check', action='store_true', help='compare the melodies with the older themes'); a.add_argument('--list', action='store_true')
+    a = a.parse_args()
+    names = a.only.split(',') if a.only else list(PIECES)
+    if set(names) - set(PIECES):
+        sys.exit(f'No such piece: {", ".join(sorted(set(names) - set(PIECES)))}. Pieces: {", ".join(PIECES)}')
+    if a.list:
+        return print('\n'.join(f'{n:18} {PIECES[n]().title}' for n in PIECES))
+    if a.check:
+        sys.exit(1 if originality(names) else 0)
+    for n in names:
+        if a.score:
+            p = PIECES[n]()
+            m = score(p)
+            if a.pics:
+                pictures(p, None, Path(a.pics))
+        else:
+            m = make(n, a.out, a.pics)
+        print('\n'.join(f'  {k}: {v}' for k, v in m.items()), flush=True)
+
+
+if __name__ == '__main__':
+    main()
