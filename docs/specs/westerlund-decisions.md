@@ -186,7 +186,7 @@ One background for now: No More Beyond Corporation.
 - Some boarding actions use craft like rockets that pierce the hull and empty their crew into it. Each faction boards in a different style and has its own idea of victory. Some are more graceful; the accelerationists, for example, kill everyone.
 - Each faction embraces a dominant strategy. It has every kind of ship, but tends to play around a few weapon types, so that the player knows at once what counterplay generally works well. No single approach works against all.
 
-First proposal for the content (not yet approved in detail):
+Content, approved by the Maintainer on 2026-12-22 as "good starting strategies"; the numbers and details can still change:
 
 | Faction | Plays around | Boards how, and wants what | What generally works against it |
 |---|---|---|---|
