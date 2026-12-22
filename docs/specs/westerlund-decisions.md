@@ -50,9 +50,23 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Simulation is the key goal. Damage is organic: a junction is not guaranteed to break, and a piece is not always salvageable. Explosions rupture ships apart. Enemies can jettison cargo or parts, abandon ship and launch escape pods. The damage model is granular (per section, joint and container).
 - Chained explosions (2026-12-21): as a ship breaks apart, fire spreads through each section and the sections explode further. How far a chain goes is simulated, so some hits start none.
 - Living system (2026-12-21): a heavy simulation. Ships dock, trade and leave. On small stations the crew moves containers and supplies back and forth; bigger stations have large umbilicals and cranes that move containers automatically. The player should feel immersed in a living system.
+- Sovereign (2026-12-21): a ship class above capital. Each faction has only one at a time, and it is exclusively for war: it does not haul, trade or dock at a port. Assumption (confidence high): no containers and no weak junctions.
+- Small craft (2026-12-21): each faction also has a small ship that carries crew between ships and stations, and a mining ship. Assumption (confidence medium): the Navy mines gas from Jupiter, so its miner is a skimmer.
 - Code (2026-12-21): modular and flexible. Rules of the simulation, numbers and drawing stay in separate files, so that the game can reuse the rules without the page.
 - First proof: Spacers, Exun and JSN. The other factions follow after the Maintainer approves the realism.
 - Assumption (confidence medium): JSN, metahuman and Xenoform ships show no containers.
+
+## The living war (the Maintainer, 2026-12-21)
+
+This is the core of the game; slice 3 and the economy build on it. Nothing of it is built yet.
+
+- War drives the economy. The factions fight constantly for control of the system, through the major bodies from which they project power over an area.
+- The factions consume asteroids and planetary resources to grow their fleets.
+- The Xenoforms appear briefly and do enormous damage. Even when they are not hostile, human factions attack them to get their technology.
+- The player can scavenge the wrecks of a battle, or take a side in it and cause political turmoil.
+- Mining is a first-person experience, in two ways: point a mining laser that is fitted to the ship at an asteroid, break it apart and mine it; or wear a suit and walk on the surface of a minor body.
+- Some systems have planets that a faction controls and that are the source of its strength. Not always: it is random.
+- Each run feels different, as the player finds a way through a living space simulation.
 
 ## Rules the visuals must show (the Maintainer, answers 15, 20 and 21)
 
@@ -65,7 +79,8 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 ## Open questions
 
 - The rules of manual combat (separate interview) · blocks the final combat screen, not slice 1.
-- The economy of towing, refit, crew and diplomacy (separate interview) · blocks no visual slice.
+- The economy of towing, refit, crew and diplomacy (separate interview; "The living war" settles its driver) · blocks no visual slice.
+- What the Xenoforms want, how a run ends, and what a new Sovereign costs after a loss · blocks the war simulation, not the visuals.
 
 ## Assumptions
 

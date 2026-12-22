@@ -12,14 +12,14 @@ export const GOODS = {
 
 // Station sizes. crew works by hand; cranes and drones work alone. gap: free width that a berth needs
 export const SIZES = {
-  1: { berths: 2, gap: 90, classes: [6, 0, 0], ships: 7, hold: 2, next: [35, 110], pace: .45,
-    box: { l: 12, s: 3, cans: 1 }, deck: { rows: 3, cols: 3 }, lines: 1, flow: .25, lift: 7,
+  1: { berths: 2, pier: { least: 2, arms: 2, reach: 75 }, gap: 90, classes: [6, 0, 0], ships: 7, hold: 2, next: [35, 110], pace: .45,
+    box: { l: 12, s: 3, cans: 1 }, deck: { rows: 3, cols: 3 }, lines: 1, flow: .25, lift: 7, tube: 8, miners: 2, shuttles: 1,
     workers: [['pair', 2], ['hand', 2]], cap: 30 },
-  2: { berths: 4, gap: 170, classes: [4, 5, 0], ships: 12, hold: 3, next: [14, 45], pace: 1.6,
-    box: { l: 24, s: 6, cans: 8 }, deck: { rows: 3, cols: 4 }, lines: 2, flow: .8, lift: 5,
+  2: { berths: 4, pier: { least: 3, arms: 4, reach: 250 }, gap: 180, classes: [4, 5, 0], ships: 12, hold: 3, next: [14, 45], pace: 1.6,
+    box: { l: 24, s: 6, cans: 8 }, deck: { rows: 3, cols: 4 }, lines: 2, flow: .8, lift: 5, tube: 16, miners: 3, shuttles: 3,
     workers: [['crane', 1], ['pair', 1], ['hand', 2]], cap: 60 },
-  3: { berths: 6, gap: 340, classes: [2, 6, 2], ships: 18, hold: 4, next: [8, 30], pace: 5,
-    box: { l: 48, s: 12, cans: 64 }, deck: { rows: 4, cols: 5 }, lines: 3, flow: 2.2, lift: 3,
+  3: { berths: 6, pier: { least: 4, arms: 4, reach: 660 }, gap: 420, classes: [2, 6, 2], ships: 18, hold: 4, next: [8, 30], pace: 5,
+    box: { l: 48, s: 12, cans: 64 }, deck: { rows: 4, cols: 5 }, lines: 3, flow: 2.2, lift: 3, tube: 30, miners: 4, shuttles: 5,
     workers: [['crane', 2], ['drone', 3]], cap: 140 },
 };
 
@@ -31,12 +31,18 @@ export const WORKERS = {
   drone: { name: 'Drone', speed: 22, push: 9, grab: 2, does: ['crate', 'box'], stuck: .02 },
 };
 
-// Ship classes: hold in loads, tank, top speed and thrust, seconds before the captain has had enough
+// Ship classes: hold in loads for the three station sizes (a load is bigger at a big station), crew, tank, top speed and thrust, seconds before the captain has had enough
 export const CLASSES = [
-  { hold: 6, tank: 3, top: 26, push: 2.2, turn: 9, wait: [150, 320] },
-  { hold: 14, tank: 7, top: 60, push: 3, turn: 16, wait: [200, 420] },
-  { hold: 30, tank: 16, top: 120, push: 3.6, turn: 30, wait: [260, 520] },
+  { hold: [6, 3, 1], crew: 14, tank: 3, top: 26, push: 2.2, turn: 9, wait: [150, 320] },
+  { hold: [14, 14, 6], crew: 90, tank: 7, top: 60, push: 3, turn: 16, wait: [200, 420] },
+  { hold: [30, 30, 30], crew: 600, tank: 16, top: 120, push: 3.6, turn: 30, wait: [260, 520] },
 ];
+
+// Crew shuttles: seats, speed, seconds at a hatch, seconds of rest between trips. bay: free space round a landing pad
+export const SHUTTLE = { seats: 12, top: [16, 34, 70], push: [1.6, 3, 6], board: [14, 30], rest: [8, 40], bay: 9 };
+// Mining ships: what they dig, and it is all that they bring
+export const MINES = { spc: 'ore', exu: 'ore', jsn: 'fuel' };
+export const MINER_NAMES = { spc: ['Pay Dirt', 'Rust Bucket', 'Hard Luck', 'Gravel Tooth'], exu: ['Anorthite', 'Olivine', 'Basalt', 'Troilite'], jsn: ['Adrastea', 'Harpalyke', 'Euporie', 'Kore'] };
 
 // What a station makes and uses, in loads per minute, times pace of the size
 export const WORK = {
