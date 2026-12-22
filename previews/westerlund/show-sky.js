@@ -1,4 +1,4 @@
-// The world part of the show room: skies, planets, Folder Gates, mining. Each element has its own file.
+// The world part of the show room: skies, planets, Precursor Gates, mining. Each element has its own file.
 import { sky } from './show-sky-skies.js';
 import { planets } from './show-sky-planets.js';
 import { gates } from './show-sky-gates.js';
