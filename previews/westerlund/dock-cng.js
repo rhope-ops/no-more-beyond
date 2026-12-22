@@ -10,7 +10,7 @@ export const TICK = .1, FAR = 14000;
 // seconds in each state. free and work are chosen again for each visit
 export const TIME = { approach: 90, slide: 45, open: 5, close: 5, back: 45, leave: 90 }, STATE = { approach: 'on approach', slide: 'moving into its place', open: 'opening', work: 'bodies cross', close: 'closing', back: 'moving out', leave: 'leaving', wait: 'waiting outside' };
 const NEXT = { free: 'approach', approach: 'slide', slide: 'open', open: 'work', work: 'close', close: 'back', back: 'leave', leave: 'free' }, OUTSIDE = { free: 'approach', approach: 'wait', wait: 'open', open: 'work', work: 'close', close: 'leave', leave: 'free' };
-const NAMES = { ship1: 'Point of Order', ship2: 'Casting Vote', ship3: 'Joint Session' };
+const NAMES = { ship1: 'Point of Order', ship2: 'Casting Vote', ship3: 'Joint Session', ship4: 'Plenary', heavy: 'Second Reading' };
 // a group: 3 by 6 bodies. SPEED: metres per second. GAP: seconds between two groups. BEAT: seconds for one block from one body to the next. LINK: metres between two bodies of the chain
 export const GROUP = { wide: 3, long: 6, side: 4.6, step: 5.4 }, SPEED = 4.5, GAP = 13, BEAT = 1.7, LINK = 8;
 export class Dock {
@@ -31,15 +31,17 @@ export class Dock {
   groups(q) { if (q.state !== 'work') return []; const out = [], long = this.cross(q), last = q.long - long; for (let i = max(0, floor((q.t - long) / GAP)); i * GAP <= q.t; i++) { const a = q.t - i * GAP; if (a > long || i * GAP > last) continue; out.push({ i, back: i % 2 === 1, s: a * SPEED, turn: soft((a - (q.path * .5 + GROUP.step * GROUP.long * .5) / SPEED) / .8) }); } return out; }
   // the chain that passes blocks stands from the start of the work to its end. 0: all inside, 1: all in their places
   chain(q) { if (q.state !== 'work') return 0; const n = q.path / SPEED + 2; return soft(q.t / n) * (1 - soft((q.t - q.long + n) / n)); }
-  block(q, beat) { const n = q.path / SPEED + 2, links = floor(q.path / LINK) + 1, b0 = Math.ceil(n / BEAT); return beat >= b0 && (beat - b0) % 3 === 0 && (beat + links + 2) * BEAT < q.long - n; } // does a new block start at this beat
+  block(q, beat) { if (q.ship === 'ship4') return false; /* the Sovereign is only for war: it stands at home here, and nothing is loaded */ const n = q.path / SPEED + 2, links = floor(q.path / LINK) + 1, b0 = Math.ceil(n / BEAT); return beat >= b0 && (beat - b0) % 3 === 0 && (beat + links + 2) * BEAT < q.long - n; } // does a new block start at this beat
+  // the shuttle of the guest: 0 at the ship, 1 at the small lock
+  ride(q) { return q.guest && q.state === 'work' ? soft((q.t - 12) / 38) * (1 - soft((q.t - q.long + 52) / 38)) : 0; }
   blocks(q) { const out = []; if (q.state !== 'work') return out; const links = floor(q.path / LINK) + 1, now = q.t / BEAT, b = floor(now); for (let k = 0; k <= links; k++) if (this.block(q, b - k)) out.push(min(q.path, max(0, (k - 1 + soft((now - b) * 1.7)) * LINK + LINK * .5))); return out; }
 }
 
 // ---------- drawing. Limits: one draw call for all bodies, one for all blocks, one for all slits
-const MOST = { body: 520, block: 90, slit: 60 };
-const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [44, 122], z: .82, w: 3.4 }, ship3: { y: [-600, -500], z: .87, w: 4.6 } }; // the slit on a ship, near its side corner. z: share of the half width there
-const DEEP = { ship1: 60, ship2: 370, ship3: 450 };
-const OUTER = [null, [-600, -540, 50], [500, 640, -120], [700, 720, -120]]; // the place of the guest: height and side, by station, and how far to the side of it the lock is
+const MOST = { body: 330, block: 90, slit: 60 };
+const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [44, 122], z: .82, w: 3.4 }, ship3: { y: [-600, -500], z: .87, w: 4.6 }, ship4: { y: [-790, -660], z: .9, w: 6 }, heavy: { y: [40, 128], z: .85, w: 3 } }; // the slit on a ship, near its side corner. z: share of the half width there
+const DEEP = { ship1: 60, ship2: 370, ship3: 450, ship4: 840, heavy: 280 }, KEY = { ship1: 'f2-cngAship1', ship2: 'f2-cngAship2', ship3: 'f2-cngAship3', ship4: 'f2-cngAship4', heavy: 'f2-cngCship1', guest: 'f2-spcAship1', shuttle: 'f2-spcAcraft1' }; // the key of each model in the list of the page
+const OUTER = [null, [-600, -1040, 12, 62], [500, 640, -120], [700, 720, -120], [-700, 66, -20, 70]]; // the place of the guest: height and side, by station, how far to the side of it the lock is, and how far up
 let T, Kit, M, C, Site; const load = async () => { if (!T) [T, { Kit, M }, C, Site] = await Promise.all([import('three'), import('./kit.js'), import('./fleet-cng.js'), import('./station-cng.js')]); };
 
 const slitMaterial = () => new T.ShaderMaterial({ side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
@@ -63,29 +65,29 @@ function lane(A, B, ahead) { const d = A.p.distanceTo(B.p), out = (q) => (ahead 
 export class CongressPort {
   constructor({ el, change, aim }) { this.el = el; this.change = change; this.aim = aim; this.kept = new Map(); this.look = 'berth'; this.index = 0; this.speed = 1; this.acc = 0; }
   get on() { return !!this.g; }
-  // the ships that come here: three classes of The Congress, and one ship of humans that stays outside
-  static guests(home) { return [...['ship1', 'ship2', 'ship3'].map((key, cls) => ({ f: home, lang: 'A', key, cls })), { f: 'f2-spc', lang: 'A', key: 'ship1', cls: 0 }]; }
+  // the ships that come here, one ship of humans that stays outside, and its shuttle. need: the places that each station has
+  static guests(home, size) { const need = [null, ['ship1', 'ship2', 'heavy', 'ship3', 'ship4'], ['ship1', 'ship2'], ['ship1', 'ship2', 'heavy', 'ship3'], ['ship2']][size]; return [...need, 'guest', 'shuttle'].map((k) => { const [, f, lang, key] = /^(f2-...)(.)(.+)$/.exec(KEY[k]); return { f, lang, key, cls: 0, ride: k === 'shuttle' }; }); }
   async ready() { await load(); }
 
   open(key, station, fleet, size, ships) {
-    this.close(); this.ships = ships; this.station = station; this.g = new T.Group(); this.models = {}; for (const s of ships.values()) s.fleet === 'cng' ? this.models[`ship${s.cls + 1}`] = s.u : this.models.guest = s.u;
+    this.close(); this.ships = ships; this.station = station; this.g = new T.Group(); this.models = Object.fromEntries(Object.entries(KEY).filter(([, id]) => ships.has(id)).map(([k, id]) => [k, ships.get(id).u]));
     const seats = (station.info.seats || []).filter((q) => this.models[q.ship]).map((q) => this.survey(q)); const out = this.outside(size); if (out) seats.push(out);
     let port = this.kept.get(key); if (!port) this.kept.set(key, port = new Dock(seats.map(({ ship, guest, name, path }) => ({ ship, guest, name, path })), [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)));
     this.port = port; this.seats = seats; const pool = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.count = 0; this.g.add(m); return m; };
     this.body = pool(model((k) => C.bodies.worker(k, false, true)), plain(), MOST.body); this.block = pool(model((k) => { k.box(0, 0, 0, 5, 3, 3, 'cer', M.plain, { bevel: .12 }); for (const e of [-1.2, 1.2]) k.box(e, 0, 0, .16, 3.06, 3.06, 'hull', M.plain, { bevel: .02 }); }), plain(), MOST.block); for (const m of [this.body, this.block]) m.castShadow = m.receiveShadow = true;
     const q = new T.PlaneGeometry(2, 2).rotateX(-PI / 2); this.size = new T.InstancedBufferAttribute(new Float32Array(MOST.slit * 3), 3); q.setAttribute('aS', this.size); this.slits = pool(q, slitMaterial(), MOST.slit);
     for (const s of seats) { const u = this.models[s.guest ? 'guest' : s.ship]; s.v = u.instance(); s.v.g.matrixAutoUpdate = false; this.g.add(s.v.g); s.tall = (u.box.max.y - u.box.min.y) / 2; }
-    const [oy, oz, away] = OUTER[size], f = out && meet(this.station.parts, V(9000, oy + 10, oz + away), V(-1, 0, 0)); if (f) { const lock = new T.Mesh(model((k) => { k.cyl(-3, 7, 4.2, 4.2, 0, 0, 'hull3', M.plain); k.cyl(7, 8.4, 4.2, 2.6, 0, 0, 'hull3', M.plain); k.ring(8.4, 2.3, .3, .35, 'trim', M.plain, { n: 28 }); k.cyl(8.3, 8.5, 2, 2, 0, 0, 'dark', M.dark); k.box(3, 4.3, 0, 5, .25, .5, 'engine', M.glow, { bevel: .02 }); }), plain()); lock.quaternion.setFromUnitVectors(V(1, 0, 0), f.n); lock.position.copy(f.p); lock.castShadow = lock.receiveShadow = true; this.g.add(lock); this.lock = lock; } // the one small room with air, for a human guest. It stands outside on the skin, far from the places of the ships
+    const [oy, oz, away, up = 10] = OUTER[size], f = out && meet(this.station.parts, V(9000, oy + up, oz + away), V(-1, 0, 0)); if (f) { const lock = new T.Mesh(model((k) => { k.cyl(-3, 7, 4.2, 4.2, 0, 0, 'hull3', M.plain); k.cyl(7, 8.4, 4.2, 2.6, 0, 0, 'hull3', M.plain); k.ring(8.4, 2.3, .3, .35, 'trim', M.plain, { n: 28 }); k.cyl(8.3, 8.5, 2, 2, 0, 0, 'dark', M.dark); k.box(3, 4.3, 0, 5, .25, .5, 'engine', M.glow, { bevel: .02 }); }), plain()); lock.quaternion.setFromUnitVectors(V(1, 0, 0), f.n); lock.position.copy(f.p); lock.castShadow = lock.receiveShadow = true; this.g.add(lock); this.lock = lock; if (this.models.shuttle) { const u = this.models.shuttle, v = u.instance(), hull = V(...out.p).add(V(-30, 46, 0)), nose = u.box.max.x + 9.2; v.g.matrixAutoUpdate = false; this.g.add(v.g); this.van = { v, seat: seats.length - 1, line: new T.CubicBezierCurve3(hull, hull.clone().add(V(-20, 45, 0)), f.p.clone().addScaledVector(f.n, nose + 60), f.p.clone().addScaledVector(f.n, nose)), turn: new T.Quaternion().setFromUnitVectors(V(1, 0, 0), f.n.clone().negate()) }; } } // the one small room with air, for a human guest. It stands outside on the skin, far from the places of the ships
     this.index = min(this.index, seats.length - 1); if (port.seats[this.index].state === 'free') this.index = max(0, port.seats.findIndex((x) => x.state === 'work')); this.update(); if (this.look === 'work') this.aim(this.side()); return this.g;
   }
-  close() { if (!this.g) return; for (const m of [this.body, this.block, this.slits, this.lock]) { m?.geometry.dispose(); m?.material.dispose(); m?.dispose?.(); } this.lock = null; this.g.removeFromParent(); this.g = null; }
+  close() { if (!this.g) return; for (const m of [this.body, this.block, this.slits, this.lock]) { m?.geometry.dispose(); m?.material.dispose(); m?.dispose?.(); } this.lock = this.van = null; this.g.removeFromParent(); this.g = null; }
 
   // finds the two faces on each side of a place and puts a slit in each
   survey(q) {
-    const F = new T.Matrix4().makeRotationY(q.ry).setPosition(...q.p), turn = new T.Matrix4().extractRotation(F), I = F.clone().invert(), X = SLIT[q.ship], u = this.models[q.ship], sides = [];
+    const F = new T.Matrix4().makeRotationY(q.ry).setPosition(...q.p), turn = new T.Matrix4().extractRotation(F), I = F.clone().invert(), X = q.slit || SLIT[q.ship], u = this.models[q.ship], sides = [];
     for (const e of [-1, 1]) { const at = X.y.map((y) => meet(u.parts, V(3000, y, e * Site.half(q.ship, y) * X.z), V(-1, 0, 0))); if (!at[0] || !at[1]) continue;
       const A = frame(at[0].p, at[1].p, at[0].n), way = V(0, 0, e), hit = at.map((h) => meet(this.station.parts, h.p.clone().addScaledVector(h.n, 2).applyMatrix4(F), way.clone().transformDirection(F))); if (!hit[0] || !hit[1]) continue;
-      const n = hit[0].n.clone().transformDirection(I), a = hit[0].p.clone().applyMatrix4(I), b = hit[1].p.clone().applyMatrix4(I); b.addScaledVector(n, -b.clone().sub(a).dot(n)); if (a.distanceTo(at[0].p) > 260) continue; const B = frame(a, b, n); B.l = A.l = min(A.l, B.l); sides.push({ e, A, B, w: X.w, lane: lane(B, A, V(1, 0, 0)) }); }
+      const n = hit[0].n.clone().transformDirection(I), a = hit[0].p.clone().applyMatrix4(I), b = hit[1].p.clone().applyMatrix4(I); b.addScaledVector(n, -b.clone().sub(a).dot(n)); if (a.distanceTo(at[0].p) > 320) continue; const B = frame(a, b, n); B.l = A.l = min(A.l, B.l); sides.push({ e, A, B, w: X.w, lane: lane(B, A, V(1, 0, 0)) }); }
     return { ...q, F, turn, sides, path: max(20, ...sides.map((s) => s.lane.L)), stage: DEEP[q.ship] * 2 + 500 };
   }
   // the place of the guest: beside its lane no ship of The Congress comes near
@@ -103,6 +105,7 @@ export class CongressPort {
         const l = B.l; for (const g of G) for (let a = 0; a < GROUP.long; a++) { let x = g.s - a * GROUP.step; if (x < -4 || x > L.L + 4) continue; if (g.back) x = L.L - x; for (let b = 0; b < GROUP.wide; b++) { L.at(x, l * (g.back ? .12 : .6) + (b - (GROUP.wide - 1) / 2) * min(GROUP.side, l * .15), m); m.multiply(flip.makeRotationY((g.back ? PI : 0) + g.turn * PI)); set('body', this.body, m); } }
         const links = floor(L.L / LINK) + 1; if (k > 0) for (let a = 0; a < links; a++) { L.at(min(L.L, a * LINK) * k, -l * .5, m); m.multiply(flip.makeRotationY(a % 2 ? PI / 2 : -PI / 2)).multiply(flip.makeTranslation(-3.4, 0, 0)); set('body', this.body, m); }
         for (const x of K) if (x < L.L + 3) { L.at(x, -l * .5, m); set('block', this.block, m); } } }
+    if (this.van) { const { v, seat, line, turn } = this.van, q = port.seats[seat]; v.g.visible = q.state !== 'free' && port.way(q).far === 0; if (v.g.visible) { v.g.matrix.compose(line.getPoint(port.ride(q)), turn, V(1, 1, 1)); v.g.matrixWorldNeedsUpdate = true; } }
     this.body.count = n.body; this.block.count = n.block; this.slits.count = n.slit; for (const x of [this.body, this.block, this.slits]) x.instanceMatrix.needsUpdate = true; this.size.needsUpdate = true; this.count = n;
   }
   step(sec) { this.acc = min(this.acc + sec * this.speed, 6); while (this.acc >= TICK) { this.port.step(); this.acc -= TICK; } this.update(); }
