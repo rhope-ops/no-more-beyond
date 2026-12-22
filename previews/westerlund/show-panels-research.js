@@ -16,7 +16,7 @@ export const HOMES = {
   exu: { name: 'Extrasolar Union', short: 'The Union', speed: .8, odds: .7, cap: 75, need: 50, say: 'They take one solid lesson from it.' },
   jsn: { name: 'Jovian Systems Navy', short: 'Jovian Navy', speed: .9, odds: .5, cap: 80, need: 50, say: 'They learn to see it coming.' },
   gfd: { name: 'Golden Federation', short: 'The Federation', speed: .8, odds: 1, cap: 70, need: 50, say: 'They make what they have larger.' },
-  spc: { name: 'Spacers', short: 'Spacers', speed: .9, odds: .8, cap: 65, need: 50, say: 'They mend old things with it.' },
+  spc: { name: 'Spacers Guild', short: 'Spacers Guild', speed: .9, odds: .8, cap: 65, need: 50, say: 'They mend old things with it.' },
 };
 // what each part tells, and how much must be learned first. The last line answers nothing
 export const FINDS = {

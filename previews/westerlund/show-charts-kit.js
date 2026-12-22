@@ -5,7 +5,7 @@ export { THREE };
 export const W = 1920, H = 1080, TAU = Math.PI * 2;
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, span = (t, a, b) => clamp((t - a) / (b - a)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const rng = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-export const FAC = { gfd: ['Golden Federation', '#dcb45c'], exu: ['Extrasolar Union', '#8cc09a'], jsn: ['Jovian Systems Navy', '#6b9ce0'], nmb: ['No More Beyond Corp.', '#e8e6df'], spc: ['Spacers', '#cf8f5a'], mma: ['Perdition’s Reach', '#b58ba6'], xft: ['Xenoforms', '#b184ff'] };
+export const FAC = { gfd: ['Golden Federation', '#dcb45c'], exu: ['Extrasolar Union', '#8cc09a'], jsn: ['Jovian Systems Navy', '#6b9ce0'], nmb: ['No More Beyond Corp.', '#e8e6df'], spc: ['Spacers Guild', '#cf8f5a'], mma: ['Perdition’s Reach', '#b58ba6'], xft: ['Xenoforms', '#b184ff'] };
 export const num = (n) => Math.round(n).toLocaleString('en-US');
 
 const css = () => { if (document.getElementById('wch-css')) return; const l = document.createElement('link'); l.id = 'wch-css'; l.rel = 'stylesheet'; l.href = new URL('./show-charts.css', import.meta.url).href; document.head.append(l); };

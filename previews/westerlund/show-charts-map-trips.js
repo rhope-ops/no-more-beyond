@@ -29,7 +29,7 @@ const row = (ctx) => chart(ctx, { cls: 'row', look: { a: '#04060a', b: '#15181d'
       const word = i === e.me && !busy ? 'You are here' : n ? (n.hops ? many(n.hops, 'hop') : 'Free, by gate') : ''; lab.put(x, y, s.name, `nm${k}`); lab.put(x, y + 31, holderShort(s), `ow${k}`, tint(s)); if (!busy) lab.put(x, y + 60, word, `hp${k}`, n && n.cost > e.tank ? '#8f9aa1' : '#fff'); if (s.bad) { e.warn(side ? x - 20 : x, y - 24); lab.put(x, y + 94, i === 8 ? 'Xenoforms seen' : 'Attacks all ships', `dg${k}`); } });
     const q = e.ship; e.P(q.x, q.up * (q.gate ? 0 : q.k) * e.lift, q.z); e.y -= e.trip && e.g_ > 0 && e.g_ < 1 ? 0 : 62; you(e);
   } });
-const holderShort = (s) => ({ gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'NMB Corporation', spc: 'Spacers', mma: 'Perdition’s Reach' })[s.own];
+const holderShort = (s) => ({ gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'NMB Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach' })[s.own];
 
 // the name of a place and a second line, on the side where there is room
 const SIDE = { 6: 'b', 7: 'l', 10: 'l', 12: 't' };

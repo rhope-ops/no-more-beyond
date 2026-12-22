@@ -1,7 +1,7 @@
 // Nine main menus. Same four choices (continue, new game, background and crew, settings), nine first pictures.
 import { panel, world, rocks, Glow, THREE, V, btn, ease } from './show-panels-kit.js';
 const BACK = [
-  { name: 'Clan trader', side: 'Spacers', text: 'You were born between two stations and have never walked on a world.', ship: 'Three Brothers, 146 m trader', crew: 'Five crew, all family', money: '12,000 credits', at: [1180, 300] },
+  { name: 'Clan trader', side: 'Spacers Guild', text: 'You were born between two stations and have never walked on a world.', ship: 'Three Brothers, 146 m trader', crew: 'Five crew, all family', money: '12,000 credits', at: [1180, 300] },
   { name: 'Company contractor', side: 'No More Beyond Corp.', text: 'You fly their ship, and they own most of what you find.', ship: 'Advance Notice, 99 m scout', crew: 'Two crew', money: '4,000 credits of debt', at: [820, 640] },
   { name: 'Fleet veteran', side: 'Extrasolar Union', text: 'You commanded a patrol ship. You know what a battle costs.', ship: 'Lunar Mail, 162 m courier', crew: 'Three old shipmates', money: '6,500 credits', at: [640, 380] },
   { name: 'Envoy', side: 'Jovian Systems Navy', text: 'You carried messages between enemies. Both sides remember you.', ship: 'Amalthea, 160 m escort', crew: 'Four crew and one spy', money: '9,000 credits', at: [1010, 820] },

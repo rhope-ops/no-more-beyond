@@ -1,23 +1,35 @@
 // Names and words for the comparison page.
 // The factions, with two design languages each. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
 export const FLEETS = [
-  ['f2-spc', 'Spacers', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
+  ['f2-spc', 'Spacers Guild', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
   ['f2-exu', 'Extrasolar Union', '“The Union”. In their own eyes, the rightful rulers of Sol and of all that is beyond it. Everybody else is a pretender.', 'exu'],
   ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. Diplomats who build alliances. Their weapons stay behind doors until talk has failed.', 'jsn'],
   ['f2-nmb', 'No More Beyond Corp.', 'Xenohumans without a world, with a trace of Xenoform DNA. They sell what others dare not collect. Few ships, small ships, terrible power.', 'nmb'],
   ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire on Saturn, rich from its rings and moons. You are a friend or an enemy, and nothing else.', 'gfd'],
   ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
+  ['f2-cng', 'The Congress', 'Digital humans. One mind lives in many machine bodies, and makes no copies of itself. Polite, but they convert. Their ships stand upright and have no crew.', 'cng'],
   ['f2-xft', 'Xenoform Threats', 'They guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
 ];
-export const KINDS = [['ship', 'Ships'], ['more', 'Extra ships'], ['role', 'Roles'], ['craft', 'Small craft'], ['station', 'Stations'], ['colony', 'Colonies'], ['yard', 'Shipyards'], ['def', 'Defenses'], ['port', 'Port'], ['mod', 'Modules']];
+export const KINDS = [['new', 'New designs'], ['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small craft'], ['station', 'Stations'], ['colony', 'Colonies'], ['yard', 'Shipyards'], ['def', 'Defenses'], ['port', 'Port'], ['mod', 'Modules']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
 export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], more: ['Siege ship'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'], yard: ['Small', 'Medium', 'Large', 'Sovereign'], def: ['Defense 1', 'Defense 2', 'Defense 3', 'Defense 4'] };
 // How many extra ships (set C), shipyards and defenses each fleet has now. A fleet that is not here has none yet, and its buttons say so
-export const WORKS = { exu: { more: 1, yard: 1, def: 1 } };
-export const MADE = (f, kind) => (['more', 'yard', 'def'].includes(kind) ? WORKS[f.replace('f2-', '')]?.[kind] || 0 : Infinity);
+export const WORKS = { exu: { more: 1, yard: 1, def: 1 }, gfd: { yard: 1 }, jsn: { def: 1 } };
+// New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js and waits for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
+export const NEWS = {
+  cng: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Cruiser'], ['C', 'ship1', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign']],
+  nmb: [['P', 'ship1', 'Small'], ['P', 'ship3', 'Capital']],
+  mma: [['P', 'ship2', 'Large']],
+  exu: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['R', 'role2', 'Gunship'], ['C', 'more1', 'Siege ship']],
+  gfd: [['Y', 'yard1', 'Small shipyard'], ['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign']],
+  jsn: [['D', 'def1', 'Defense']],
+  spc: [['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony']],
+};
+const NEW_ONLY = ['cng']; // a faction that has only new designs
+export const MADE = (f, kind) => { const k = f.replace('f2-', ''); return kind === 'new' ? NEWS[k]?.length || 0 : NEW_ONLY.includes(k) ? 0 : ['more', 'yard', 'def'].includes(kind) ? WORKS[k]?.[kind] || 0 : Infinity; };
 // The sets of models of a kind, one letter each: A and B are the two languages, C the extra ships, R the roles, K the colonies, Y the shipyards, D the defenses. Every set of a faction can appear in a game: a new game picks at random
-export const SETS = (kind) => ({ more: ['C'], role: ['R'], colony: ['K'], yard: ['Y'], def: ['D'] })[kind] || ['A', 'B'];
+export const SETS = (kind) => ({ new: ['N'], more: ['C'], role: ['R'], colony: ['K'], yard: ['Y'], def: ['D'] })[kind] || ['A', 'B'];
 export const DIRECTIONS = [
   ['c', 'Cold Frontier', 'Lonely, quiet, real'],
   ['l', 'Line of Battle', 'Heavy naval power'],
@@ -28,7 +40,7 @@ export const CUES = [
   ['theme-federation', 'Golden Federation', 'New: faction theme'],
   ['theme-navy', 'Jovian Systems Navy', 'New: faction theme'],
   ['theme-corporation', 'No More Beyond Corporation', 'New: faction theme'],
-  ['theme-spacers', 'Spacers', 'New: faction theme'],
+  ['theme-spacers', 'Spacers Guild', 'New: faction theme'],
   ['theme-reach', 'Perdition’s Reach', 'New: faction theme'],
   ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
   ['battle-two-factions', 'Battle of two factions', 'New: Federation against Union, a first test'],
@@ -64,12 +76,7 @@ export const OUT = new Set(Object.entries({
   'el-board': 'c1',
 }).flatMap(([k, v]) => v.split(' ').map((x) => `${k}-${x}`)));
 // Made again after a pick: a pick older than this time is about the version before, so the page does not show it. The database keeps it
-export const AGAIN = Object.fromEntries([['el-scales-l1 el-scales-l2 el-scales-l3 el-disable-a1 el-disable-c2 el-disable-l2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3', 1797975076331], ['fleet2-exu-A-ship1 fleet2-exu-A-ship2 fleet2-exu-A-ship3 fleet2-exu-A-ship4 fleet2-gfd-A-ship1 fleet2-gfd-A-ship2 fleet2-gfd-A-ship3 fleet2-gfd-A-ship4 fleet2-exu-R-role2', 1797974077346], ['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-gates-c1 el-gates-c2 el-gates-a1 el-gates-a2', 1797966547523], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180], ['el-disable-a1 el-disable-c2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3 fleet2-exu-Y-yard1', 1797968529015], ['sfx-xenoform-attack-A2 sfx-xenoform-attack-B2 sfx-ship-death-A2 sfx-ship-death-B2 sfx-autocannon-burst-A1 sfx-autocannon-burst-B1 sfx-autocannon-burst-A3 sfx-autocannon-burst-B3', 1797971050343], ['el-gravity-a3 el-gravity-c1 el-gravity-c3 el-gravity-l1 el-gravity-l3 el-blasts-c3 el-blasts-l2', 1797972426838]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
-
-// New shapes: pictures of designs in work, for a Yes before a model changes. [key of the pick, name, what is different, picture]. The newest first; a new round of a design gets a new key.
-export const FORMS = [
-  ['form-nmb-1', 'No More Beyond Corporation: Force Majeure, capital ship, 1,488 m, and Due Diligence, picket, 102 m', 'Old and new side by side. A white wedge with a skin of scales. The scales at the rear lift and give off the heat. The dark violet scales are real Xenoform scales from salvage, and white clamps hold a Xenoform splinter in the open bay. A Yes gives this shape to all No More Beyond ships.', 'stills/new/nmb-1.jpg'],
-];
+export const AGAIN = Object.fromEntries([['el-dock-c1 el-dock-l2 fleet2-spc-K-colony1 fleet2-spc-K-colony2 fleet2-exu-C-more1', 1797975680336], ['el-scales-l1 el-scales-l2 el-scales-l3 el-disable-a1 el-disable-c2 el-disable-l2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3', 1797975076331], ['fleet2-exu-A-ship1 fleet2-exu-A-ship2 fleet2-exu-A-ship3 fleet2-exu-A-ship4 fleet2-gfd-A-ship1 fleet2-gfd-A-ship2 fleet2-gfd-A-ship3 fleet2-gfd-A-ship4 fleet2-exu-R-role2', 1797974077346], ['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-gates-c1 el-gates-c2 el-gates-a1 el-gates-a2', 1797966547523], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180], ['el-disable-a1 el-disable-c2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3 fleet2-exu-Y-yard1', 1797968529015], ['sfx-xenoform-attack-A2 sfx-xenoform-attack-B2 sfx-ship-death-A2 sfx-ship-death-B2 sfx-autocannon-burst-A1 sfx-autocannon-burst-B1 sfx-autocannon-burst-A3 sfx-autocannon-burst-B3', 1797971050343], ['el-gravity-a3 el-gravity-c1 el-gravity-c3 el-gravity-l1 el-gravity-l3 el-blasts-c3 el-blasts-l2', 1797972426838]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
 
 // Groups of the Sounds tab in their order: [group in sfx.json, heading]. A group with no rows does not show
 export const SOUNDS = [['weapons', 'New: weapons'], ['defenses', 'New: defenses'], ['boarding', 'New: boarding'], ['world', 'New: places'], ['interface', 'New: interface'], ['', 'First list']];

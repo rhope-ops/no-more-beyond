@@ -3,7 +3,7 @@ import { THREE, TAU, clamp, mix, V, rng, FAC, num, sheet, $, tap, pen, wipe, say
 import { DAYS, BODY, WAR, FS, at, now, tripAt, total, story, when } from './show-charts-war.js';
 import { TRIPS } from './show-charts-map-trips.js';
 
-const LOOP = 54, col = (f) => FAC[f][1], short = { gfd: 'Federation', exu: 'Union', jsn: 'Jovian Navy', nmb: 'NMB Corp.', spc: 'Spacers', mma: 'Reach' };
+const LOOP = 54, col = (f) => FAC[f][1], short = { gfd: 'Federation', exu: 'Union', jsn: 'Jovian Navy', nmb: 'NMB Corp.', spc: 'Spacers Guild', mma: 'Reach' };
 const ownerText = (s, b) => (s.raid?.b === b ? 'Xenoforms are here' : s.fights.find((f) => f.b === b) ? `${short[s.fights.find((f) => f.b === b).a]} against ${short[s.own[b]]}` : FAC[s.own[b]][0]);
 // one body in words: used by every version, each in its own place
 const words = (s, b) => ({ col: s.raid?.b === b ? FAC.xft[1] : col(s.own[b]), name: BODY[b][0], kind: BODY[b][1], owner: ownerText(s, b), ships: `${num(s.str[b])} warships`, ore: s.ore[b] < .06 ? 'Nothing left to mine' : `${num(s.ore[b] * 100)}% of the ore is left`, wreck: s.wrecks.filter((w) => w.b === b).reduce((n, w) => n + w.n, 0), });

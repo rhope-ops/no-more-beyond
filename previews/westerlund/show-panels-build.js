@@ -10,7 +10,7 @@
 // size: sections that a reactor feeds. parts: parts that a bridge commands. lift, burn: Folder engine (t, and kg of nevenite for 1,000 t in one hop).
 // hp: how much of a part still works, in %, as [low, high]. No hp: the part is whole. low and high differ until somebody looks inside
 export const S = 12, SIDES = ['core', 'top', 'right side', 'bottom', 'left side'], TRIP = 60, REACH = 24, BUDGET = 140000, FRAME = { mass: 38, cost: 6000 }, FRAMES = { small: { name: 'Small frame', min: 8, max: 18, money: 140000 }, large: { name: 'Large frame', min: 34, max: 40, money: 900000 } };
-export const MAKERS = { exu: ['Extrasolar Union', 3], spc: ['Spacers', 4], nmb: ['No More Beyond Corp.', 3], jsn: ['Jovian Systems Navy', 2], gfd: ['Golden Federation', 1] };
+export const MAKERS = { exu: ['Extrasolar Union', 3], spc: ['Spacers Guild', 4], nmb: ['No More Beyond Corp.', 3], jsn: ['Jovian Systems Navy', 2], gfd: ['Golden Federation', 1] };
 const m = (group, name, from, seat, len, mass, cost, o, say) => ({ group, name, from, seat, len, mass, cost, mw: 0, heat: 0, ...o, say });
 export const MODS = {
   drive2: m('Drive', 'Twin drive', 'exu', 'stern', 2, 340, 34000, { kind: 'drive', mw: 8, heat: 20, thrust: 14, crew: 1 }, 'Two armoured nozzles.'),

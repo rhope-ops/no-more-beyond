@@ -59,6 +59,6 @@ async function allOfIt(ctx) {
 }
 
 export const heat = { id: 'heat', group: 'combat', name: 'Heat lance', brief: 'In a fight a ship gets hot. This weapon sends the heat out as a beam. The hotter the ship, the stronger the shot, and everybody can see it wait.', dirs: { c: 'One shot', l: 'Shield heat', a: 'Against the law' }, versions: {
-  c1: ['Fever', 'Spacers. A small ship holds its heat until the last degree. Good for: one surprise at the end of a fight. Weak: only about 15% of the heat leaves as beam, and then the ship is blind and slow. Beat it: shoot the hot radiators first', oneShot],
+  c1: ['Fever', 'Spacers Guild. A small ship holds its heat until the last degree. Good for: one surprise at the end of a fight. Weak: only about 15% of the heat leaves as beam, and then the ship is blind and slow. Beat it: shoot the hot radiators first', oneShot],
   l1: ['Paid back', 'The Golden Federation. The shield of a capital ship turns each hit into heat, and five ports send it back. Good for: a ship that takes much fire. Weak: the shield is down until the hull is cold. Beat it: stop shooting', giveBack],
   a1: ['The cold after', 'Xenoforms, with nevenite. All of the heat leaves and the hull goes to 4 K, with frost. No heat engine can do that. Good for: a second fight at once. Beat it: no known way, but it cannot fire if it is cold', allOfIt] } };

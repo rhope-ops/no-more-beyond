@@ -275,7 +275,7 @@ const pieces = (fx, p, a, o) => { for (let i = 0; i < o.n; i++) { const s = o.se
 
 const VERSIONS = {
   c2: ['Fair Value', 'NMB. One exact circle, the plate goes aside, six machines go in. The systems change owner one by one. The crew gets a contract.', fairValue],
-  c3: ['Spare Key', 'Spacers. Old rockets and people who know every hatch. The guns get one. The cargo leaves, the ship and its crew keep all their lights.', spareKey],
+  c3: ['Spare Key', 'Spacers Guild. Old rockets and people who know every hatch. The guns get one. The cargo leaves, the ship and its crew keep all their lights.', spareKey],
   l1: ['Ten at one second', 'Federation. A demand, then ten rams in one line. Three are lost. Seven stay on the hull with their flag lamps on, and the crew is taken in its own pods.', tenAtOnce],
   l2: ['Forlorn Hope', 'Union. Two armored rams close round the bridge, one from above, one from below. The crew gives up with its lamps, and lives.', toTheBridge],
   l3: ['Nobody Left Out', 'Perdition’s Reach. One mind sends three spears with bodies in them. The lights go out one section after the other. No pods, no call.', nobodyLeft],
