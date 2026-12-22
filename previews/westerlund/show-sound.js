@@ -9,13 +9,13 @@ import { BEAT, CUES, SHIP, one, read } from './sound-cues.js';
 const NONE = { c: [], l: [] }, VOICES = 12, KEEP = 70, LATE = .35, SAME = .08; // voices at one time, decoded files kept, seconds after which a missed cue stays silent, shortest pause between two equal sounds
 const DRIFT = [1, .965, 1.03, .985, 1.045, .95], near = (x, a, b) => Math.min(b, Math.max(a, x)), pick = (l) => (Array.isArray(l) ? l[Math.floor(Math.random() * l.length)] : l);
 
-// The versions of one sound lie one after the other in one file (tools/music/westerlund_pack.py). rows(): the list. bytes(): one version, cut out of its file
+// Several sounds lie one after the other in one file (tools/music/westerlund_pack.py). rows(): the list. bytes(): one version, cut out of its file
 const got = async (url) => { const r = await fetch(url); if (!r.ok) throw Error(`${url} ${r.status}`); return r; }, packs = new Map(); let list = null;
 export const rows = () => (list ??= got('audio/pack.json').then((r) => r.json()).catch((e) => { list = null; throw e; }));
 export async function bytes(file) {
   const r = (await rows()).find((x) => x.file === file); if (!r) throw Error(`no sound ${file}`);
-  if (!packs.get(r.sound)) packs.set(r.sound, got(`audio/pack/${r.sound}.mp3`).then((x) => x.arrayBuffer()).catch((e) => { packs.set(r.sound, null); throw e; }));
-  return (await packs.get(r.sound)).slice(r.at[0], r.at[0] + r.at[1]);
+  if (!packs.get(r.pack)) packs.set(r.pack, got(`audio/pack/${r.pack}.mp3`).then((x) => x.arrayBuffer()).catch((e) => { packs.set(r.pack, null); throw e; }));
+  return (await packs.get(r.pack)).slice(r.at[0], r.at[0] + r.at[1]);
 }
 
 export class Sound {

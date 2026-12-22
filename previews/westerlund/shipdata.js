@@ -1,7 +1,7 @@
 // Plain ship data for battle.js from a built ship: what each module is, where it really sits, the plate round the vital parts, the crew. The page calls shipOf(yard, built).
 // Ship: { id, name, fleet, len, cls, tonnes, parts: [{ part, kind, arm, name, p, r, share, run, seats, plate, sim }], crew: [{ kind, at, p }], citadel, fit, spec }. p and r in m, in the rest space of the model
 // To write battle-ships.js again: node shipdata.js <folder of the npm package three>
-import { PARTS, FIT, VITAL, cls } from './parts.js'; import { cleanSpec } from './sim.js';
+import { PARTS, FIT, VITAL, cls } from './parts.js'; import { cleanSpec } from './sim.js'; import { STAFF } from './doctrine.js';
 // module name -> [slot in FIT, weight]. A crane, a sensor and a mining laser are registered as a gun, so the name decides. A new name stops the work, so nothing slips through as a gun
 const NAMED = {
   Railgun: ['rail', 1], 'Spine railgun': ['rail', 2], 'Spine gun': ['rail', 2], 'Drone gun': ['rail', 1], Drone: ['rail', 1], 'Broadside gun': ['rail', .25], Laser: ['laser', 1], 'Nose laser': ['laser', 1], 'Spine beam': ['laser', 2], 'Missile cells': ['missiles', 1], 'Launch tubes': ['missiles', 1], 'Point defence': ['flak', 1], 'Shield emitter': ['shield', 1],
@@ -9,11 +9,10 @@ const NAMED = {
   Crane: ['=crane'], 'Mining laser': ['=cutter'], 'Hand laser': ['=cutter'], 'Rock thrower': ['=rocks'], 'Power pack': ['=bank'], 'Power cell': ['=bank'], 'Suit power cell': ['=bank'],
 };
 const LEAST = { reactor: [6, 12, 26], bridge: [5, 9, 16] }; // m: a model that only marks the place gives no size
-const MACHINES = { spc: 0, exu: .3, jsn: .5, nmb: .3, gfd: .1, mma: 0 }; // sample: share of the stations that a machine works
 const at = (v) => (Array.isArray(v) ? v : [v.x, v.y, v.z]).map((x) => Math.round(x * 10) / 10), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const plate = (kind, r, t) => (VITAL[kind] ? { t: t * VITAL[kind], half: [r + 1, r + 1, r + 1] } : null); // a box of plate with 1 m of air
-// mods: [{ name, p, r, sim: [unit, module] }]. machines: share, or nothing for the habit of the fleet. beam: put a particle beam (default) or an electromagnetic weapon in the second laser place
-export function shipFrom({ id, name, fleet, len, mods, folder, spec }, { machines = MACHINES[fleet] ?? 0, second = 'beam', belt = fleet === 'gfd', tonnes } = {}) {
+// mods: [{ name, p, r, sim: [unit, module] }]. beam: put a particle beam (default) or an electromagnetic weapon in the second laser place
+export function shipFrom({ id, name, fleet, len, mods, folder, spec }, { second = 'beam', belt = fleet === 'gfd', tonnes } = {}) {
   const c = cls(len), F = FIT[c], parts = [], n = {}, seen = {}; const list = mods.map((m) => { const w = NAMED[m.name]; if (!w) throw new Error(`${id}: the module "${m.name}" has no line in NAMED.`); return { ...m, slot: w[0], w: w[1] || 1 }; });
   if (!list.some((m) => m.slot === 'folder') && folder) list.push({ name: 'Folder engine', p: folder, r: 8, slot: 'folder', w: 1 }); // some Navy ships only mark the place
   const br = list.find((m) => m.slot === 'bridge') || list.find((m) => m.slot === 'reactor'), re = list.find((m) => m.slot === 'reactor') || br, mid = at(br.p), put = (name, slot, p, r) => list.push({ name, slot, p, r, w: 1 }); // parts that every ship has inside, and the model does not name
@@ -23,11 +22,8 @@ export function shipFrom({ id, name, fleet, len, mods, folder, spec }, { machine
   for (const m of list) n[m.slot] = (n[m.slot] || 0) + m.w;
   for (const m of list) { const fix = m.slot[0] === '=', key = fix ? m.slot.slice(1) : F[m.slot][0], P = PARTS[key], share = fix ? 1 : F[m.slot][1] * m.w / n[m.slot], r = Math.max(LEAST[m.slot]?.[c] ?? 2, Math.min(m.r || 5, [9, 24, 60][c])); seen[m.name] = (seen[m.name] || 0) + 1;
     parts.push({ part: key, kind: P.kind, arm: P.arm, name: list.filter((q) => q.name === m.name).length > 1 ? `${m.name} ${seen[m.name]}` : m.name, p: at(m.p), r: Math.round(r * 10) / 10, share: Math.round(share * 1000) / 1000, run: P.run || '', seats: P.seats ? Math.max(1, Math.round(P.seats * Math.min(1, share))) : 0, plate: plate(P.kind, r, F.plate), ...(m.sim ? { sim: m.sim } : {}) }); }
-  // people: first the stations in the order in which a captain fills them, then the reserve in the citadel behind the bridge
-  const ORDER = ['bridge', 'reactor', 'gun', 'shield', 'drive', 'sensor', 'tool'], crew = []; const jobs = parts.map((q, i) => [q, i]).filter(([q]) => q.run === 'inter').sort((a, b) => ORDER.indexOf(a[0].kind) - ORDER.indexOf(b[0].kind)); let m = 0;
-  const add = (i, p) => { m += machines; const robot = m >= 1 - 1e-9; if (robot) m--; crew.push({ kind: robot ? 'machine' : 'person', at: i, p }); }; for (let k = 0; k < 9; k++) for (const [q, i] of jobs) if (k < q.seats && (!k || crew.length < F.crew)) add(i, q.p); // one for each station first, also when that is more than the usual crew: a drive without its interfacer does not run
-  const citadel = mid.map((x, k) => Math.round((x + (at(re.p)[k] - x) * .12) * 10) / 10); while (crew.length < Math.max(F.crew, jobs.length + 2)) add(-1, citadel);
-  return { id, name, fleet, len: Math.round(len), cls: c, tonnes: tonnes ?? F.tonnes, parts, crew, citadel, fit: { loop: F.loop, roll: F.roll, turn: F.turn, push: F.push, dv: F.dv, pods: F.pods, sand: fleet === 'spc' ? 6 : 3, decoy: fleet === 'spc' ? 12 : 6 }, spec: spec && { ...cleanSpec(spec), tonnes: tonnes ?? F.tonnes } };
+  const citadel = mid.map((x, k) => Math.round((x + (at(re.p)[k] - x) * .12) * 10) / 10);
+  return staff({ id, name, fleet, len: Math.round(len), cls: c, tonnes: tonnes ?? F.tonnes, parts, crew: [], citadel, fit: { loop: F.loop, roll: F.roll, turn: F.turn, push: F.push, dv: F.dv, pods: F.pods, sand: fleet === 'spc' ? 6 : 3, decoy: fleet === 'spc' ? 12 : 6 }, spec: spec && { ...cleanSpec(spec), tonnes: tonnes ?? F.tonnes } }, STAFF[fleet]);
 }
 // y: the Yard, after assemble() (it adds drives, reactor and bridge). built: what assemble() gave
 export function shipOf(y, built, id, name, o) { const L = built.userData; L.joints(); const where = new Map(); L.spec.units.forEach((u, i) => u.mods.forEach((m, k) => where.set(m.m, [i, k]))); return shipFrom({ id, name, fleet: L.spec.fleet, len: L.len, mods: y.mods.map((m) => ({ name: m.name, p: at(m.p), r: m.r, sim: where.get(m) })), folder: y.marks.folder, spec: L.spec }, o); }
@@ -41,7 +37,16 @@ export function armed(ship, D, r = () => 0) {
   const mix = (q) => ['gun', 'missiles', 'flak', 'shield'].includes(q.kind), kg = (q) => (PARTS[q.part]?.mass || 0) * (q.share || 0), sum = (l, f) => l.reduce((n, q) => n + f(q), 0), skin = (q) => { if (!q.plate) return 0; const [a, b, c] = q.plate.half; return 8 * (a * b + b * c + a * c) * q.plate.t * 7.85; }; // t of steel
   const extra = sum(parts.slice(ship.parts.length), kg), have = sum(parts.slice(0, ship.parts.length).filter(mix), kg), f = have ? Math.max(0, sum(ship.parts.filter(mix), kg) * (D.mass || 1) - extra) / have : 1; parts.forEach((q, i) => { if (i < ship.parts.length && mix(q)) parts[i] = { ...q, share: Math.round(q.share * f * 1000) / 1000 }; });
   const dead = (l) => sum(l.filter((q) => !mix(q)), kg) + sum(l, skin), tonnes = ship.tonnes + Math.round(dead(parts) - dead(ship.parts));
-  return { ...ship, tonnes: Math.max(ship.tonnes, tonnes), parts, cutters: !!D.cutters, board: D.board && { ...D.board }, fit: { ...ship.fit, pods: D.board?.count ?? ship.fit.pods, ...(F.decoy && { decoy: F.decoy }) } };
+  const out = { ...ship, tonnes: Math.max(ship.tonnes, tonnes), parts, cutters: !!D.cutters, board: D.board && { ...D.board }, fit: { ...ship.fit, pods: D.board?.count ?? ship.fit.pods, ...(F.decoy && { decoy: F.decoy }) } }; return D.staff ? staff(out, D.staff) : out;
+}
+// The people of a ship. First each station in the order in which a captain fills them, then the second seats, then the reserve in the citadel behind the bridge. W: a line of STAFF. Without AI each gun, flak battery, magazine, shield and sensor becomes a station and brings one more hand (sample), and valves run what is left (tanks, radiators, batteries, the belt)
+const HANDS = new Set(['gun', 'missiles', 'flak', 'pd', 'shield', 'sensor', 'sand', 'decoy']), ORDER = ['bridge', 'reactor', 'gun', 'flak', 'shield', 'missiles', 'drive', 'sensor', 'tool'];
+export function staff(ship, W) {
+  let more = 0; const parts = ship.parts.map((q) => { const own = PARTS[q.part]?.run; if (q.kind === 'none') return q; if (W.ai) return own === 'ai' ? { ...q, run: 'ai', seats: 0 } : q; if (own !== 'ai' && q.run !== 'ai') return q; if (!HANDS.has(q.kind)) return { ...q, run: '', seats: 0 }; more++; return { ...q, run: 'inter', seats: 1 }; });
+  const all = FIT[ship.cls].crew + more, crew = [], owe = Object.fromEntries(Object.keys(W.crew).map((k) => [k, 0])), jobs = parts.map((q, i) => [q, i]).filter(([q]) => q.run === 'inter').sort((a, b) => ORDER.indexOf(a[0].kind) - ORDER.indexOf(b[0].kind));
+  const next = () => { for (const k in owe) owe[k] += W.crew[k]; const k = Object.keys(owe).reduce((a, b) => (owe[b] > owe[a] + 1e-9 ? b : a)); owe[k]--; return k; }, add = (i, p) => crew.push({ kind: W.at?.[parts[i]?.kind] || next(), at: i, p });
+  for (let k = 0; k < 9; k++) for (const [q, i] of jobs) if (k < q.seats && (!k || crew.length < all)) add(i, q.p); // one for each station first, also when that is more than the usual crew: a drive without its interfacer does not run
+  while (crew.length < Math.max(all, jobs.length + 2)) add(-1, ship.citadel); return { ...ship, ai: W.ai, parts, crew };
 }
 export const crewed = (ship, kind) => ({ ...ship, crew: ship.crew.map((c) => ({ ...c, kind })) });
 // The damage model, short: places with 1 decimal. Neighbours follow from the places (a cell stays inside its own box of the lattice in sim.js), so only the struts to parts that float are kept

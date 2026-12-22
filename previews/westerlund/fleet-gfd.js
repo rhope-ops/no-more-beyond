@@ -350,3 +350,5 @@ export const models = {
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [-62, 14.7, 2, 1.9, 0, 1.4], Aship2: [-212, 47.4, 2, 4.2, 0, 3], Aship3: [-556, 117.6, 3, 8.4, 0, 6], Acraft2: [-18, 22.2, 1, 2.8, 0, 3], Bship1: [-68, 9.7, 1, 2.1, 0, 2], Bship2: [-206, 31.8, 2, 4.2, 0, 3], Bship3: [-525, 76.5, 2, 8.4, 0, 9], Bcraft2: [15, 25.1, 1, 2.8, 0, 3.2] });
 fits('gfd', models);
+// shared with roles-gfd.js
+export { DEC, EDGE, G1, G2, G3, KEEN, LINE, PLAN, RIDGE, TOPA, V, annulus, array, back, blade, both, bottle, brim, broad, bx, cheeks, column, cutA, deck, drum, flange, frames, gilt, hoop, house, metal, onFlange, petals, plate, ram, seat, shell, slat, spots, stem, stern, stow, vault };
