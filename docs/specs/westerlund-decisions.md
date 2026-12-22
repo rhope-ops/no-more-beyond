@@ -260,6 +260,16 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - Approved: the Union wedges (Picket 14, Resolution, Inner Planets, Sol Invictus, Monitor 31, and the extra siege ship Meridian Line) and the Federation blades (Colour Party, Long Parade, Commonweal, Perpetual Union), as in `previews/westerlund/stills/new/*-2.jpg`.
 - Not approved in them: the panels. "panels in terms of color/aesthetic/layout should be different for everyone": radiators and solar panels differ for each faction.
 
+### Yards, forts and tone (the Maintainer, 2026-12-22)
+
+- Refused: the first small yards and forts of the six factions other than the Union. "those yards and forts look really silly. especially the cathedral like one and the ribcage one. be considerate of the tone of the game; they look hyperstylized and cartoonish and not what you'd expect from interstellar spacefarers."
+- Working text for the builders: a structure starts from its work, never from a metaphor or a figure. A faction shows in how it builds (proportions, joints, plates, material, panels, weapons).
+
+### Perdition's Reach: the pilot is the ship (the Maintainer, 2026-12-22)
+
+- "the Reach integrate living hulls with their mechanical ships ... i want to imagine Reach ships as being: the pilot is the ship itself, with the brain being transferrable into a "new" body. they'll need to be reworked; the metahumans that form the Reach are often barely recognizable as human anymore."
+- Working text for the builders: one mind and no crew, so no windows, bridge or crew ring; the brain core is the only escape pod; tissue only where it does work; no skeleton or animal figures.
+
 ## Finish of the visuals (2026-12-22)
 
 - The skies, the worlds and the wormholes set the level. Each other effect must reach it. Each item on the page has a rating of its finish: 1 rework, 2 needs some improvement, 3 perfect (field `q` of a pick). It is separate from Yes, Maybe and No. The rating of the owner wins over the rating of Claude (`previews/westerlund/ranks.js`).
