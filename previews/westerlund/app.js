@@ -96,9 +96,17 @@ async function agLoad() { return (agData ??= await fetch('ag-ships.json').then((
 const weight = () => [...cache.values()].reduce((n, g) => n + (g.userData.tris || 0), 0);
 // the oldest models go first, by number and by size; the last thirteen built are in use
 function trim() { for (const [k, g] of [...cache].slice(0, -13)) { if (cache.size <= 48 && weight() < 1.6e6) break; if (g.parent || g.userData.held) continue; cache.delete(k); g.userData.mend?.(); g.traverse((o) => { o.geometry?.dispose(); o.material?.userData?.u?.uAO?.value.dispose(); o.material?.userData?.first?.dispose(); o.material?.dispose?.(); }); } }
+// a yard at work: a ship that is not finished, in the slip, with the lamps of the yard on it (works-<fleet>.js says which ship)
+async function atWork(G, m, c, k, f) {
+  const s = k.info.slip, w = m.inSlip?.[c] || { set: 'A', key: 'ship1', done: .6 }, e = m.models[w.set]?.[w.key]; if (!s || !e) return;
+  const { unfinished } = await import('./works-exu.js'), q = new Yard(m.pal, 5); e[2](q); unfinished(q, w.done); const h = assemble(q, m.look, 4, f.slice(3), false), hull = h.userData, o = hull.box.getCenter(new THREE.Vector3()), x = new THREE.Vector3(...s.way).normalize(), y = new THREE.Vector3(...s.up).normalize(), pose = new THREE.Group();
+  h.position.copy(o).negate(); pose.add(h); pose.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y))); pose.position.set(...s.p); G.add(pose); G.userData.tris += hull.tris || 0;
+  const z = new THREE.Vector3().crossVectors(x, y), lamps = k.info.lamps || [-1, 0, 1].map((i) => ({ p: new THREE.Vector3(...s.p).addScaledVector(x, i * s.l * .33).addScaledVector(y, s.h * .42).addScaledVector(z, (i || 1) * s.w * .3).toArray() }));
+  for (const { p, color = '#ffeccd', intensity = 900, decay = 1.2 } of lamps.slice(0, 3)) { const l = new THREE.PointLight(color, intensity, 0, decay); l.position.set(...p); G.add(l); }
+}
 async function ship(f, id, c) {
   const key = id === 'ag' ? `ag-${f}${c}` : `${f}-${id}${c}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
-  if (f.startsWith('f2-') && id !== 'ag') { const m = await loadMod(f), [name, role, fn] = m.models[id][c], k = new Yard(m.pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, m.look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name, role, about: m.langs[id] }); if (id === 'K') dress(G); cache.set(key, G); trim(); return G; }
+  if (f.startsWith('f2-') && id !== 'ag') { const m = await loadMod(f), [name, role, fn] = m.models[id][c], k = new Yard(m.pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, m.look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name, role, about: m.langs[id] }); if (id === 'K') dress(G); if (id === 'Y') await atWork(G, m, c, k, f); cache.set(key, G); trim(); return G; }
   let geo, look = {}, info; const G = new THREE.Group();
   if (id === 'ag') { const d = (await agLoad()).find((x) => x.ship === f + c), n = d.glow.length, P = Float32Array.from(d.position), N = Float32Array.from(d.normal, (x) => x / 127), C = Float32Array.from(d.color, (x) => (x / 255) ** 2), M = new Float32Array(n * 4);
     for (let k = 0; k < n; k++) M.set([.5, .5, d.glow[k] / 255, 0], k * 4);
