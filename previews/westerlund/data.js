@@ -20,7 +20,7 @@ export const KINDS = [['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small cra
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
 export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'], yard: ['Small', 'Medium', 'Large', 'Sovereign'], def: ['Defense 1', 'Defense 2', 'Defense 3', 'Defense 4'] };
-// How many shipyards and defenses each fleet has now (works-<fleet>.js). A fleet that is not here has none yet, and its buttons stay hidden
+// How many shipyards and defenses each fleet has now (works-<fleet>.js). A fleet that is not here has none yet, and its buttons say so
 export const WORKS = { exu: { yard: 1, def: 1 } };
 export const MADE = (f, kind) => (kind === 'yard' || kind === 'def' ? WORKS[f.replace('f2-', '')]?.[kind] || 0 : Infinity);
 // The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies, Y the shipyards, D the defenses. Every set of a faction can appear in a game: a new game picks at random
