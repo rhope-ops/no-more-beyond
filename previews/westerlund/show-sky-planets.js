@@ -7,7 +7,7 @@ const cc = (a, b, c, d) => ({ uA: { value: col(a) }, uB: { value: col(b) }, uD: 
 function field(S, n, geo, mat, put) { const m = new THREE.InstancedMesh(geo, mat, n), x = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V(), s = V(1, 1, 1), a = V(), r = rnd(n + 5); for (let i = 0; i < n; i++) { const k = put(r, p, i); q.setFromAxisAngle(a.set(r() - .5, r() - .5, r() - .5).normalize(), r() * 6); s.set(k * (.6 + r() * .7), k * (.6 + r() * .5), k * (.6 + r() * .7)); m.setMatrixAt(i, x.compose(p, q, s)); } m.own = true; m.frustumCulled = false; S.scene.add(m); return m; }
 
 export const planets = {
-  id: 'planets', group: 'world', name: 'Planets and moons', brief: 'Bodies with weather, ground and a history. The fleets fight over them, and some of them lose.', ag: 'The scale beside the drydock is the strongest image in either file, but the gas giant bands have no weather.',
+  id: 'planets', group: 'world', name: 'Planets and moons', brief: 'Bodies with weather, ground and a history. The fleets fight over them, and some of them lose.',
   versions: {
     c1: ['Cold giant', 'A pale gas giant with slow storms. Its small moon is the only place to stand.', async (ctx) => {
       const S = stage(ctx, { fov: 34 }), sun = V(-.86, .30, .18).normalize(), o = orbit(S); S.sky(DARK('vec3(.022,.024,.034)')); S.pts(stars({ n: 4500, seed: 5 })); S.sun(sun, '#eef4ff', 3.4, 120); S.sun(V(.6, .1, .3), '#6f9cc0', .5);

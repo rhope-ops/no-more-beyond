@@ -8,7 +8,7 @@ const film = (S, o, loop, still, step) => ({ scene: S.scene, cam: S.cam, loop, s
 const CL = V(-.72, .22, -.66).normalize();
 
 export const sky = {
-  id: 'sky', group: 'world', name: 'Sky', brief: 'Westerlund 1 is a young star cluster behind heavy dust. Each place has its own sky, so you always know where you are.', ag: 'The same brown and blue cloud is behind everything, so no place has its own sky.',
+  id: 'sky', group: 'world', name: 'Sky', brief: 'Westerlund 1 is a young star cluster behind heavy dust. Each place has its own sky, so you always know where you are.',
   versions: {
     c1: ['Seen from outside', 'The whole cluster fits behind your thumb. Between you and it there is only dust.', async (ctx) => {
       const S = stage(ctx, { fov: 34 }), C = V(-.35, .02, -1).normalize(), o = orbit(S);

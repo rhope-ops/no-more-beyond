@@ -5,7 +5,7 @@ import { DARK, film, X4, QT, P1, P2, S0, ZERO, UP, AX, V1, at, after, pulse, wor
 import { needles, aperture, corridor, slit } from './show-sky-gate-ways.js';
 
 export const gates = {
-  id: 'gates', group: 'world', name: 'Precursor Gates', brief: 'Unknown aliens built the gates before there were people. Each star system has only a few. A gate takes a ship almost anywhere, free and at incredible speed. All other travel uses the Folder engine of the ship: it burns nevenite, and a small engine needs many hops.', ag: 'A tilted ring with blue jets is a familiar film gate, and it lights up when you come.',
+  id: 'gates', group: 'world', name: 'Precursor Gates', brief: 'Unknown aliens built the gates before there were people. Each star system has only a few. A gate takes a ship almost anywhere, free and at incredible speed. All other travel uses the Folder engine of the ship: it burns nevenite, and a small engine needs many hops.',
   versions: {
     c1: aperture,
     l1: ['The spear', 'Twenty-six kilometres of shut blades. They open for the fleet, one ship after the other. No ship comes out at the other end.', async (ctx) => {

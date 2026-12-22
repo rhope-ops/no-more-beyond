@@ -66,4 +66,4 @@ const M9 = {
   // ---------- a1, a3, c2, c3, l2: maps on which you travel (show-charts-map-trips.js)
   ...TRIPS,
 };
-export const MAP = { id: 'map', group: 'world', name: 'System map', brief: 'Nine maps of one star system in the living war. Click a world to read about it. In five of the maps you travel: click a world to see the course and the cost, then press Go. The war and all numbers are samples.', ag: 'clear orbits, a list and a detail panel, but nothing happens on it, and it could be any star.', versions: M9 };
+export const MAP = { id: 'map', group: 'world', name: 'System map', brief: 'Nine maps of one star system in the living war. Click a world to read about it. In five of the maps you travel: click a world to see the course and the cost, then press Go. The war and all numbers are samples.', versions: M9 };

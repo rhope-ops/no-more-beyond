@@ -3,10 +3,10 @@
 Part 1 is on main (PR #146, 2026-12-22). In work: round 5 on claude/loving-turing-ahimfn, its merge waits for the Maintainer's yes.
 
 - Goal: a new look and sound for the 2499 direction, as an experiment. The current game does not change. Decisions: `docs/specs/westerlund-decisions.md`.
-- Slice 1 (built): `previews/westerlund/`, one page with 135 ships (5 factions × 9 designs × 3 classes), 24 music pieces and 84 combat sounds, next to AG's versions.
+- Slice 1 (built): `previews/westerlund/`, one page with 135 ships (5 factions × 9 designs × 3 classes), 24 music pieces and 84 combat sounds. The 135 ships and AG's versions left the page on 2026-12-22; the code is in the git history.
 - Picks: the page saves them in its own database, collection `picks`; keys `ship-<faction>-<design>-<class>`, `music-<cue>-<direction>`, `sfx-<sound>-<world><version>`; round 2: `fleet2-<faction>-<language>-<ship1..4, craft1..3, station1..3, port1..3, mod or all>`; round 3: `fleet2-<faction>-R-role<n>`, `fleet2-<faction>-K-colony<n>`, `el-<element>-<version>`, `music-<cue>-full`, `music-<cue>-<direction>-2`.
 - Page: https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo (private).
-- Audio: on the page, not in git. `tools/music/westerlund_music.py` (needs numba) and `tools/music/westerlund_sfx.py` make it again in `previews/westerlund/audio/`; AG's 12 sounds are only on the page. The Maintainer approved the `.check` skip line for that folder on 2026-12-21.
+- Audio: on the page, not in git. `tools/music/westerlund_music.py` (needs numba) and `tools/music/westerlund_sfx.py` make it again in `previews/westerlund/audio/`. The Maintainer approved the `.check` skip line for that folder on 2026-12-21.
 - Upload: the content check blocks more than 8 MB per publish call and counts a file up to four times, so send at most about 1.9 MB. It cannot read pictures: `stills/` is in git and on the page; the Maintainer approved the `.check` skip line for that folder on 2026-12-22. An element with no picture file is drawn by the page itself (5 to 20 s in software, less on a graphics card).
 - Two new factions (the Maintainer, 2026-12-21): the Jovian Systems Navy (JSN) and Perdition's Reach (the metahuman accelerationists). Who each faction is, Round 2 rules, roster and first proof: `docs/specs/westerlund-decisions.md`, "Round 2".
 - Known limits of the page: a note typed while the database does not answer replaces a stored note; no frame rate is measured at 4K on a graphics card; the in-app view is slower than a browser.

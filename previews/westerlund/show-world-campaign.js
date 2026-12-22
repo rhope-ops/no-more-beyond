@@ -221,7 +221,7 @@ else { const u = ease(43.4, 54, t); f.sun(P.set(0, 0, 0), 62); f.look(mix(40, 9,
   }; return f.view();
 }
 
-export const campaign = { id: 'campaign', group: 'world', name: 'The first campaign', brief: 'Your first days with the No More Beyond Corporation: a small craft, a large fight, and a ship of your own.', ag: '', dirs: { c: 'First launch', l: 'The fight', a: 'Your own ship' }, versions: {
+export const campaign = { id: 'campaign', group: 'world', name: 'The first campaign', brief: 'Your first days with the No More Beyond Corporation: a small craft, a large fight, and a ship of your own.', dirs: { c: 'First launch', l: 'The fight', a: 'Your own ship' }, versions: {
   c1: ['One Seat', 'The clamp opens. Then you see how large the carrier is, and how large everything else is.', launch],
   l1: ['The Unworn', 'One Xenoform against a fleet, from the smallest craft in it. Each moment asks for one thing that you learned.', fight],
   a1: ['Vested Interest', 'Four people wait beside a ship with empty places. You choose what comes in first.', promotion],

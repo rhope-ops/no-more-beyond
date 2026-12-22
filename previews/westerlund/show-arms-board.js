@@ -282,4 +282,4 @@ const VERSIONS = {
   a2: ['The shut hold', 'A boarding that fails. Guns stop two rams. The third is in, but every door is shut, and then the air of the hold pushes it out through its own hole. Strong: it needs no weapon. Weak: the hold and its cargo are lost.', returned],
   a3: ['Store room 6', 'The same seconds from the inside. The nose comes through the wall, the air runs out, the ring closes. Then the front opens, and seven marines go past two people on the deck.', inside],
 };
-export const board = { id: 'board', group: 'combat', name: 'Boarding by faction', brief: 'Each faction gets in its own way, and each has its own idea of victory. The end of a film shows it.', ag: '', dirs: { c: 'Take it whole', l: 'By force', a: 'Not what you expect' }, versions: VERSIONS };
+export const board = { id: 'board', group: 'combat', name: 'Boarding by faction', brief: 'Each faction gets in its own way, and each has its own idea of victory. The end of a film shows it.', dirs: { c: 'Take it whole', l: 'By force', a: 'Not what you expect' }, versions: VERSIONS };

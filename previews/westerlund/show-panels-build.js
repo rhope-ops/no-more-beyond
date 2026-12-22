@@ -494,7 +494,7 @@ async function prize(ctx) {
   B.start(); return view;
 }
 
-export const build = { id: 'build', group: 'interface', name: 'Ship builder', brief: 'Take a part, see where it fits on the ship, and put it there. Every number answers at once. The parts, the prices and all numbers are samples.', ag: '', dirs: { c: 'In the dock', l: 'On paper', a: 'Not what you expect' },
+export const build = { id: 'build', group: 'interface', name: 'Ship builder', brief: 'Take a part, see where it fits on the ship, and put it there. Every number answers at once. The parts, the prices and all numbers are samples.', dirs: { c: 'In the dock', l: 'On paper', a: 'Not what you expect' },
   versions: { c1: ['The crane', 'A free hand on the ship itself. Free places glow, and a crane presses each part home.', crane],
     l1: ['The yard drawing', 'The ship cut open from the side and from the top, 12 m to a square. The list says what gives way first, on a small frame and on a large one.', drawing],
     a1: ['The prize', 'A captured warship in the hangar of your carrier, and 30 hours. Look inside, repair, cut out, or trust it. Then switch the power on.', prize] } };

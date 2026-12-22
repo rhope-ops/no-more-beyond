@@ -18,7 +18,7 @@ const family = (kind, seed, still, ships) => async (ctx) => {
   view.go = go; view.el = ui?.el; go(seed); return view; };
 
 export const wild = {
-  id: 'wild', group: 'world', name: 'Endless space', brief: 'One generator makes all of these. Each number is a whole place, and the same number always gives the same place. Press “Another place” to travel.', ag: '', dirs: { c: 'Stone and ice', l: 'Fire and weather', a: 'Deep sky' },
+  id: 'wild', group: 'world', name: 'Endless space', brief: 'One generator makes all of these. Each number is a whole place, and the same number always gives the same place. Press “Another place” to travel.', dirs: { c: 'Stone and ice', l: 'Fire and weather', a: 'Deep sky' },
   versions: {
     c1: ['Inside the rings', 'Stone and ice on all sides, and the ring below you. The moons keep the gaps clear.', family('ring', '25', 12, [['spc', 'A', 'craft2'], ['nmb', 'A', 'ship1'], ['spc', 'B', 'ship1']])],
     l1: ['Torn worlds', 'Too close to something heavy. The near side falls faster than the far side, so the world comes apart.', family('tide', '4', 12, [['exu', 'B', 'ship1'], ['gfd', 'A', 'ship1'], ['spc', 'B', 'ship2']])],

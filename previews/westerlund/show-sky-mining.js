@@ -29,7 +29,7 @@ const burst = (n, at, size, seed, o = {}) => { const r = rnd(seed), L = []; for 
 const sparks = (n, at, out, seed, o = {}) => { const r = rnd(seed), L = []; for (let i = 0; i < n; i++) { const d = V(r() - .5, r() - .5, r() - .5).normalize().multiplyScalar(o.wide ?? .7).add(out).normalize(); L.push([at, d.multiplyScalar((o.v ?? 2) * (.15 + r() * r())), -r() * (o.every ?? 1.5), (o.life ?? 1.3) * (.3 + r()), (o.s ?? .01) * (.5 + r()), r() < .3 ? '#ffffff' : '#ffc27a']); } return dust(L, { every: o.every ?? 1.5, g: o.g, gain: o.gain ?? 3, cool: true }); };
 
 export const mining = {
-  id: 'mining', group: 'world', name: 'Mining, first person', brief: 'You break the rock yourself: with a laser from the pilot’s seat, or in a suit with a tool in your hands. Nevenite glows violet.', ag: 'AG has no mining scene.',
+  id: 'mining', group: 'world', name: 'Mining, first person', brief: 'You break the rock yourself: with a laser from the pilot’s seat, or in a suit with a tool in your hands. Nevenite glows violet.',
   versions: {
     c1: ['One seat', 'A small cockpit, one laser and one rock. You hold the light on one spot until the rock gives up.', async (ctx) => {
       const S = stage(ctx, { fov: 58, near: .08 }), o = head(S, { wide: 1.3, tall: .7 }), sun = V(-.66, .42, .55); S.sky(DARK('vec3(.034,.030,.036)')); S.pts(stars({ n: 4500, seed: 201 })); const l = S.sun(sun, '#f4f1ea', 3.8, 90); l.aim(V(0, 4, -150)); S.sun(V(.6, -.2, .3), '#4f6686', .45);

@@ -145,5 +145,5 @@ class Fight {
   free() { if (this.dead) return; this.dead = true; this.panel?.free(); this.stage?.free(); this.film.free(); }
 }
 const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
-export const field = { id: 'field', group: 'combat', name: 'The fight', brief: 'A real fight in turns of 10 seconds. You aim each weapon at a part and set its second. Then time runs, and the rules decide what you see.', ag: 'A plan and a film with a fixed end.',
+export const field = { id: 'field', group: 'combat', name: 'The fight', brief: 'A real fight in turns of 10 seconds. You aim each weapon at a part and set its second. Then time runs, and the rules decide what you see.',
   versions: { c1: ['In the open', 'A Union cruiser and no cover. Fill its shield, then let the missiles land.', make('c1')], l1: ['Between the rocks', 'A Spacer cruiser that knows the rocks. A rock stops shots, light and sight.', make('l1')], a1: ['The ambush', 'A Jovian cruiser hides near you. One rock is too warm.', make('a1')] } };

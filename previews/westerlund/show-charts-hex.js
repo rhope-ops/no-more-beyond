@@ -76,4 +76,4 @@ const V9 = {
   // ---------- c1, c2: a choice in each turn (show-charts-hex-turns.js)
   ...TURNS,
 };
-export const HEX = { id: 'hex', group: 'world', name: 'Hex grid', brief: 'You plan a move on an angled plane of cells, under real ships and planets. Click a cell to change the target. All numbers are samples.', ag: 'an angled grid under real bodies, which works; the lines are as strong near the ship as far away.', versions: V9 };
+export const HEX = { id: 'hex', group: 'world', name: 'Hex grid', brief: 'You plan a move on an angled plane of cells, under real ships and planets. Click a cell to change the target. All numbers are samples.', versions: V9 };

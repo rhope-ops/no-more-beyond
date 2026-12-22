@@ -230,7 +230,7 @@ async function night(ctx) {
   reset(); return view;
 }
 
-export const research = { id: 'research', group: 'interface', name: 'Xenoform research', brief: 'Bring a part of a wreck home. Your faction studies it, and learns to build something of its own. You choose what to risk. All numbers are samples.', ag: '', dirs: { c: 'One at a time', l: 'On paper', a: 'In the dark' },
+export const research = { id: 'research', group: 'interface', name: 'Xenoform research', brief: 'Bring a part of a wreck home. Your faction studies it, and learns to build something of its own. You choose what to risk. All numbers are samples.', dirs: { c: 'One at a time', l: 'On paper', a: 'In the dark' },
   versions: { c1: ['Room five', 'One part in a round room. Watch it, give it power, or cut it open and lose it. The human copy grows on the bench beside it.', room],
     l1: ['The year plan', 'Five parts, three teams, 52 weeks. Set the work, see the risk, and compare what six factions make of the same part.', paper],
     a1: ['The night watch', 'Five parts, one lamp, ten nights. What the lamp shows does not move. What nobody sees moves, and that is how you learn.', night] } };

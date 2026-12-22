@@ -12,9 +12,9 @@ import { heat } from './show-arms-heat.js';
 import { field } from './show-field.js';
 export const ELEMENTS = [
   { ...field, versions: { c1: field.versions.c1 } }, // l1 and a1 are not checked yet
-  { id: 'guns', group: 'combat', name: 'Guns and lasers', brief: 'A railgun shot and a thin beam in every film. Human weapons are real: a short flash, a long wait, metal that comes off. Alien weapons are not.', ag: 'A bright streak and four coloured beams. No recoil, no wait, and little metal leaves the target.', versions: guns },
-  { id: 'missiles', group: 'combat', name: 'Missiles', brief: 'Every missile has a burn, a dark flight and a last turn. The other ship shoots back at it.', ag: 'A good-looking salvo, but each missile burns all the way and nothing tries to stop it.', versions: missiles },
-  { id: 'shields', group: 'combat', name: 'Shields', brief: 'You see a shield only where something touches it, and only for a moment. The rest of the time you see the ship.', ag: 'An egg of hexagons that is always on, so it hides the ship.', versions: shields },
+  { id: 'guns', group: 'combat', name: 'Guns and lasers', brief: 'A railgun shot and a thin beam in every film. Human weapons are real: a short flash, a long wait, metal that comes off. Alien weapons are not.', versions: guns },
+  { id: 'missiles', group: 'combat', name: 'Missiles', brief: 'Every missile has a burn, a dark flight and a last turn. The other ship shoots back at it.', versions: missiles },
+  { id: 'shields', group: 'combat', name: 'Shields', brief: 'You see a shield only where something touches it, and only for a moment. The rest of the time you see the ship.', versions: shields },
   scales,
   gravity,
   disable,
