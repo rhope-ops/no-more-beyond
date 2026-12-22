@@ -10,6 +10,8 @@ Status: reviewed twice; the corrections are in. Build started 2026-12-22.
 
 **One table.** `parts.js` holds every part for the ship builder and the battle: mass, power, heat, forms. The builder's own numbers move there. A *component* sits on the hull and takes no module place. A *module* takes a place inside, much more power, and an AI or an interfacer. Some parts have both forms; the module form needs a frame over 400 m. The nine approved combat screens stay as they are.
 
+Xenoform parts are never installed: they go to the home faction for research, which unlocks new parts or better values.
+
 **The laws** (each constant marked `law` or `sample`)
 - *Guns*: slug energy = gun power × charge time × efficiency; mass follows from energy and speed, length from mass and shape. Long-rod penetration = length × √(density ratio); speed does not change it. Slugs steer at the end: 1 m spread. A thin outer skin breaks up small slugs before the plate.
 - *Armor component*: a box of brittle 4 m tiles round one vital part, at its true place and size (as warships do; the models give module places, not hull plates). Path = thickness / cos(angle). A laser or a hit cracks a whole tile, so "thin it, then shoot there" works. Mass = area × thickness × density. Radiators and nozzles stay bare.

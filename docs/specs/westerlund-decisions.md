@@ -197,3 +197,9 @@ Content, approved by the Maintainer on 2026-12-22 as "good starting strategies";
 | Spacers | Nets, tethers, mines, cutters: they hold a ship and strip it | Second-hand rocket craft and people who know every hatch; want cargo and parts, let the crew go | Stay away and keep speed; sweep mines, shoot tethers early |
 | Perdition's Reach | Close range: plasma and particle beams, a fast attack | Spears of bone go right through the plate; nobody is left alive | Distance; stop the engines before they arrive; shelter and sealed doors |
 | Xenoform Threats | Unknown, and it changes | Not known whether it is boarding at all | What was learned the last time, in part |
+
+## Xenoform parts are for research (the Maintainer, 2026-12-22)
+
+- No installing of Xenoform modules. Players can bring them back to their home faction for research and development, and so unlock new modules or improvements.
+- Follows from it: the ship builder version with found Xenoform parts is replaced; a human copy (scale shield, gravity weapon) comes only from research; the earlier rule stays that NMB copies well and the Reach poorly.
+- Assumption (confidence medium): each faction makes something else from the same part, in its own style, and a part is used up or damaged by some kinds of research.
