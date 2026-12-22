@@ -377,7 +377,7 @@ check('A20-04 v1 save archives to <saveKey>.v1-backup-<ts> & initializes clean v
     createFresh: () => new NMBEngine(55556, GAME.presets.standard)
   });
   assert.equal(cRes.status, 'corrupt_backed_up');
-  assert.equal(cRes.backupKey, 'nmb-von-neumann-v1.corrupt-1733850001111');
+  assert.equal(cRes.backupKey, 'nmb-von-neumann-v1.corrupt-1733850001111'); // gitleaks:allow (a storage key name, not a secret; the Maintainer, 2026-12-21)
   assert.equal(corruptStorage.getItem(cRes.backupKey), '{bad json');
   assert.ok(cRes.engine instanceof NMBEngine);
   assert.equal(JSON.parse(corruptStorage.getItem(GAME.saveKey)).v, 2);

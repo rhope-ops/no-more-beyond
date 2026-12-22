@@ -453,7 +453,7 @@ def run_m2v_04_exhaustion_and_floaters(page: Page, harness: M2VisualHarness) -> 
           window.__nmb.openChronicle({ type: 'player' });
         }"""
     )
-    harness.render_frames(page, 5)
+    harness.render_frames(page, 10)  # at least 200 ms: the HUD refreshes every 125 ms (src/main.js, uiAccum)
     gauge = page.evaluate(
         """() => {
           const hudBtns = Array.from(document.querySelectorAll('#hudResources button'));
