@@ -26,10 +26,9 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import butter, hilbert, sosfiltfilt
 
 import westerlund_sfx_arms as arms
-from westerlund_sfx import SR, G_bp, N, T, blast, crack, curve, db, lo, loud, ring, shaped, st, sub, wide
+from westerlund_sfx import buzz, grains, SR, G_bp, N, T, blast, crack, curve, lo, loud, ring, shaped, st, sub, wide
 from westerlund_sfx_arms import air, blow, env, fall, panel, tones
 
 ROUND, SOUNDS = 8, {}
@@ -593,33 +592,6 @@ def armor_mass(m, r):
 def decode(path):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ar', str(SR), '-ac', '2', '-f', 'f32le', '-'], check=True, capture_output=True).stdout
     return np.frombuffer(raw, '<f4').reshape(-1, 2).T.astype(float)
-
-
-def buzz(y):
-    """(depth, rate) of the strongest regular pulse of 15 to 60 Hz above 200 Hz."""
-    x = sosfiltfilt(butter(3, 200, 'high', fs=SR, output='sos'), y, axis=-1); e = np.sqrt((np.abs(hilbert(x, axis=-1)) ** 2).mean(axis=0))
-    low = lambda q, f: sosfiltfilt(butter(2, f, fs=SR, output='sos'), q)
-    e = np.maximum(low(low(e, 90), 90), 0)[::120]; slow = np.maximum(sosfiltfilt(butter(2, 7, fs=400, output='sos'), e), 0); live = slow > slow.max() * db(-30); d = np.where(live, e / (slow + 1e-9) - 1, 0)
-    w = min(400, len(d)); h = np.hanning(w); best = (0.0, 0.0)
-    for a in range(0, len(d) - w + 1, max(1, w // 4)):
-        if live[a:a + w].mean() < .7:
-            continue
-        q = d[a:a + w]; s = 2 * np.abs(np.fft.rfft((q - q.mean()) * h, 1600)) / h.sum(); f = np.fft.rfftfreq(1600, 1 / 400); k = (f >= 15) & (f <= 60); i = np.argmax(np.where(k, s, 0))
-        if s[i] > 5 * np.median(s[k]) and s[i] > best[0]:
-            best = (float(s[i]), float(f[i]))
-    return best
-
-
-def grains(y):
-    """Loose small hits after the main hit: the level in 2 to 8 kHz jumps up by 9 dB inside 15 ms, to at most 36 dB under the loudest moment of the whole sound."""
-    w = N(.004); level = lambda q: 10 * np.log10(np.convolve((q ** 2).mean(axis=0), np.ones(w) / w, 'same')[::48] + 1e-12)
-    e, top = level(sosfiltfilt(butter(3, (2000, 8000), 'band', fs=SR, output='sos'), y, axis=-1)), level(y).max()
-    n, i = 0, int(np.argmax(e > e.max() - 3)) + 60
-    while i < len(e):
-        if e[i] > top - 36 and e[i] - e[max(0, i - 15):i].min() > 9:
-            n += 1; i += 15
-        i += 1
-    return n
 
 
 def measure(path):

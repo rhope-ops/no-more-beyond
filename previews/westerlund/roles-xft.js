@@ -1,4 +1,5 @@
 // Xenoforms, round 2: nine more forms. Same parts and helpers as fleet-xft.js. Nobody knows what any of them is for, and the texts do not guess.
+import { fits } from './gun-fit.js';
 import { ST, SK, DK, lit, rule, hoop, post } from './arms-xft.js';
 import { ARMS } from './arms.js';
 const U = Math.PI * 2, Q = Math.PI / 2, PHI = 2.39996, X = [1, 0, 0], O3 = [0, 0, 0];
@@ -119,3 +120,4 @@ export const roles = {
     for (const [i, R] of [[0, 1.15], [1, 1.6], [2, 2.1]]) { const x = -.25 - i * .42; k.at(0, 0, 0, (q) => { shell(q, (u, v) => { const t = v * U, r = R * (.62 + .38 * u) * (1 + .1 * Math.cos(2 * t)), c = R * (1 + .16 * u * Math.cos(2 * t)); return new q.V(x + u * u * .75 * R - .35 * R * Math.cos(t) ** 2, Math.cos(t) * c * r / R, Math.sin(t) * r * .82); }, 6, 44, .07, { loop: true, ph: i }); q.radial(3, (p) => rod(p, [x - .3, 0, 0], [x + .16 * R - .1, R * .8, 0], .05)); }, i * .52); }
     k.radial(5, (q, i) => q.tube([[-1.4, .1, 0], [-2.1, .5 + i * .05, 0], [-3.1 - i * .22, .24, 0]], (t) => .07 * (1 - t * .8), 'ink', DK, { n: 10, k: 5 }), .3); k.mod('gun', ODD.guard, .8, 0, 0, .3); })],
 };
+fits('xft', { R: roles });

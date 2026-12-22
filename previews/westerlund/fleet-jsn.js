@@ -1,4 +1,5 @@
 // Jovian Systems Navy, round 2. A black slab tells you nothing. Everything that could name the ship is behind a door.
+import { fits } from './gun-fit.js';
 import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 export const pal = { arms: 'jsn', suit: '#8f959c', ore: '#3a3430', hull: '#1b1e24', hull2: '#282c33', dark: '#08090b', trim: '#30343a', rad: '#15171a', tank: '#1a1d21', truss: '#24272c', window: '#cfe2ff', bay: '#d8e6ff', engine: '#dfe9ff', fold: '#b8d4ff', beacon: '#cfe2ff', lens: '#3a5a8a', hot: '#3a1c14', gun: '#4a4f57', c1: '#1d2025', c2: '#24272c', c3: '#1d2025' };
@@ -128,3 +129,4 @@ export const models = {
 };
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [-57.8, 8.5, 2, 2.8, 0, .6], Aship2: [-220.6, 22.1, 3, 4.2, 0, 1.4], Aship3: [104.8, 168, 3, 8.4, 0, 1], Acraft2: [-34.2, 14.8, 1, 2.8, 0, 2.4], Bship1: [18, 11.5, 2, 2.1, 0, 2.3], Bship2: [-44.8, 37.9, 2, 5.6, 0, 6], Bship3: [-160, 97.9, 3, 8.4, 0, 9], Bcraft2: [11.2, 17, 3, 2.8, 0, 3] });
+fits('jsn', models);

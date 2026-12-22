@@ -23,7 +23,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt, sosfiltfilt
 
-from westerlund_sfx import (MEMBRANE, PEAK, SR, WRONG, G_bp, G_lp, Mix, N, T, blast, conv, crack, curve, db, jet, lo, master,
+from westerlund_sfx import (MEMBRANE, PEAK, SR, WRONG, G_bp, G_lp, Mix, N, T, blast, calm, conv, crack, curve, db, jet, lo, master,
                             mp3_peak, norm, plate, pulse, ring, scrape, shaped, smooth_noise, st, sub, wide)
 
 ROUND, SOUNDS = 4, {}
@@ -1112,7 +1112,7 @@ def _s(f):
 @_s
 def collide_slow(m, r):
     """Slow and unstoppable: bow meets side. The blow is low and wide, and the steel goes on giving way long after it."""
-    m.add(blow(r, m.ab(27, 49), 16, 3.2, 1.8, m.ab(900, 2400), .4, 350), (3, 3)); m.add(sub(r, 2.8, 27, .9), (4, 2)); m.add(blast(r, 1.8, 2600, 80, .2, .5, .3, 3, attack=.01), (-8, 0)); n = N(3.2); m.add(groan(r, n, curve(n, (0, 83), (3.2, 24)), plate(r, m.ab(39, 61), 1.2, .9, 1.7, 1600, .4, 450), 1.0) * fall(n, 1.2, .1), (1, 2), .1); return m.out((3.6, 2800, -5), (10, 900), 4.3, fade=1.0)
+    m.add(blow(r, m.ab(27, 49), 16, 3.2, 1.8, m.ab(900, 2400), .4, 350), (3, 3)); m.add(sub(r, 2.8, 27, .9), (4, 2)); m.add(blast(r, 1.8, 2600, 80, .2, .5, .3, 3, attack=.01), (-8, 0)); n = N(3.2); m.add(groan(r, n, curve(n, (0, 83), (3.2, 66)), plate(r, m.ab(39, 61), 1.2, .9, 1.7, 1600, .4, 450), 1.0) * fall(n, 1.2, .1), (1, 2), .1); return m.out((3.6, 2800, -5), (10, 900), 4.3, fade=1.0)
 
 
 @_s
@@ -1674,7 +1674,7 @@ def job(a):
     path = Path(out) / f'{name}.{world}.{version}.mp3'
     ceil = PEAK
     for _ in range(4):  # the encoder can overshoot: lower the limiter until the decoded file peaks at -1.2 dBFS or less
-        y = render(name, world, version, ceil)
+        y = calm(render(name, world, version, ceil), ceil)
         with tempfile.TemporaryDirectory() as d:
             wavfile.write(Path(d) / 'x.wav', SR, y.T.astype(np.float32))
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', Path(d) / 'x.wav', '-c:a', 'libmp3lame', '-b:a', KBPS[world],
