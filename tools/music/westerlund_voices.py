@@ -345,7 +345,7 @@ def creature(c, seed, size=.8, rough=.5, under=.6, vowel='oh', to='ah'):
     y = unison(c.f / 2, c.von, seed + 1, 2, 14, .5, 10, 3.3, 14.0)
     t = np.arange(c.n) / SR
     fl = 1 - rough * np.clip(c.a, 0, 1) * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(23 + 6 * np.sin(2 * np.pi * .7 * t + seed)) / SR))
-    x = drive((x + under * y) * fl.astype(F32) * .7, 1.6) + .05 * breath(c.n, seed, 400, 5000)
+    x = drive((x + under * y) * fl.astype(F32) * .7, 1.6) + .02 * breath(c.n, seed, 400, 5000)
     u = np.clip(np.linspace(-.2, 1.2, c.n), 0, 1).astype(F32)
     y = sum((1 - u) * amp(g) * eq(x, ('bp', f * size, 0, q * .6)) for f, g, q in VOWEL[vowel]) + sum(u * amp(g) * eq(x, ('bp', f * size, 0, q * .6)) for f, g, q in VOWEL[to])
     return y * 2.2 * c.a.astype(F32)

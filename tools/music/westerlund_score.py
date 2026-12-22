@@ -392,11 +392,12 @@ def originality(names):
             if t['melody'] and len(t['notes']) > 6:
                 ev = [(int(round(b * 4)), m) for b, _, m, _ in sorted(t['notes'])]
                 got, where = max((O.longest_common_run(iv(ev), iv(sorted(r))), q) for q, r in refs.items())
-                both, w2 = max((max(x['both'] for x in O.compare(ev, r)), q) for q, r in refs.items() if O.windows(r)) if O.windows(ev) else (0, '')
+                both, w2 = max((max((x['both'], f'bar {2 * i} of its windows,') for i, x in enumerate(O.compare(ev, r))), q) for q, r in refs.items() if O.windows(r)) if O.windows(ev) else ((0, ''), '')
+                both, w3 = both
                 run = next((f'{ev[i][0] // (4 * p.bar)}' for i in range(len(ev) - got) if any(iv(ev)[i:i + got] == iv(sorted(refs[where]))[j:j + got] for j in range(len(refs[where])))), '')
                 bad = got >= 6 or both >= 4
                 fail |= bad
-                print(f'{n:16} {k:8} {len(ev):3} notes, {len(refs)} old lines | longest shared run of intervals {got} (bar {run}, {where}) | pitch and rhythm together {both} ({w2}) | {"FAIL" if bad else "PASS"}')
+                print(f'{n:16} {k:8} {len(ev):3} notes, {len(refs)} old lines | longest shared run of intervals {got} (bar {run}, {where}) | pitch and rhythm together {both} ({w3} {w2}) | {"FAIL" if bad else "PASS"}')
     return fail
 
 
@@ -536,6 +537,137 @@ def knife_range():
     p.track('drop', -17, V.boom, 0, 'hall', -14, drum=True)
     p.play('drop', [(b * 4, 1, 30, 1) for b in (8, 40, 56, 72)])
     p.cuts = [(55.5, 55.98)]
+    return p
+
+
+@piece
+def theme_reach():
+    """Perdition's Reach: dread, and few parts. A heart, a hull and one voice that knows two notes. The heart beats every eight beats, then four, two,
+    one: something closes the distance. The voice becomes a crowd that sings the same two notes. It stops dead; one heart starts again, in a new body."""
+    p = Piece('theme-reach', "Perdition's Reach", 54, 36, 'D Phrygian', [(0, 'D', 'phrygian'), (24, 'free', '')],
+              'A slow heart in the dark, and one voice that was human once. The heart beats twice as fast each time you look. Then the voice is not alone.', air=3)
+    v1 = tune('D3:4 | Eb3:3 D3:1 | D3:3 r:1', 4, .6) + tune('D3:4 | Eb3:3 D3:1 | F3:3 Eb3:1 | D3:3 r:1 | D3:4 | Eb3:3 F3:1 | Ab3:3 G3:1 | D3:3 r:1', 8, .8)
+    v2 = tune('D3:3 Eb3:1 | F3:3 Eb3:1 | G3:3 F3:1 | D3:3 r:1 | D3:3 Eb3:1 | F3:2 G3:2 | Ab3:3 G3:1 | A3:3 r:1', 16, .95)
+    v3 = tune('D4:3 Eb4:1 | F4:3 Eb4:1 | D4:3 C4:1 | Eb4:3 F4:1 | F4:3 G4:1 | Ab4:3 G4:1 | Bb4:2 G4:2 | A4:2 r:2', 24)
+    end = tune('D3:4 | Eb3:3 D3:1 | D3:3 r:1', 32, .5)
+    p.harmony('D5:64', 0); H2 = p.harmony('Dm:4 | Dm:4 | Gm/D:4 | D5:4 | Dm:4 | Bb/D:4 | Ab/D:4 | A5:4', 16)
+    H3 = p.harmony('Dm:4 | Bb:4 | Gm:4 | Cm/Eb:4 | Bb/D:4 | Ab/C:4 | Gm/Bb:4 | A:4', 24); p.harmony('D5:16', 32)
+    beat = [b for a, z, s in ((0, 32, 8), (32, 64, 4), (64, 96, 2), (96, 126, 1), (128, 144, 8)) for b in range(a, z, s)]
+    grow = lambda b: .6 if b < 32 or b >= 128 else .7 + .3 * min(1, (b - 32) / 64)
+    p.track('heart', -15, V.drum, 0, 'hall', -14, drum=True, loose=0, length=.9, skin=.10, sag=2.5, auto=[(0, 5), (8, 4), (16, 1), (24, 0), (31.9, 0), (32, 5)])
+    p.play('heart', [(b, 1, 36, grow(b)) for b in beat] + [(b + (.42 if b < 64 or b >= 128 else .33), 1, 33, .7 * grow(b)) for b in beat])
+    p.track('hull', -23, V.drone, 0, 'void', -9, auto=[(0, -2), (8, 0), (24, -3), (31.4, -3), (32, -3)], dark=1.4, partials=10, bend=dict(attack=2.5, release=2.0, swell=0))
+    p.play('hull', [(0, 96, 38 - 12, .8), (128, 16, 26, .7)])
+    p.track('voice', -15.5, V.creature, 0, 'nave', -7, melody=True, bend=dict(attack=.35, release=1.1, glide=.4, dip=.12, swell=.35, scoop=1.2, fall=1.5, vib_wait=1.2), rough=.35, size=.82, eq=[('hs', 1500, 7)], auto=[(0, 0), (16, 0), (24, -3), (31.9, -3), (32, 0)])
+    p.play('voice', v1 + v2 + v3 + end)
+    p.track('crowd', -19, V.choir, 0, 'nave', -6, melody=True, vowel='oh', to='ah', players=14, size=.86, cents=20, eq=[('hs', 1500, 5)], bend=dict(attack=.4, release=.9, glide=.3, dip=.15, swell=.3), auto=[(16, -3), (22, 0), (24, 2), (31, 4)])
+    p.parts('crowd', [v2, [(b, d, m - 12, v) for b, d, m, v in v2], v3, [(b, d, m - 12, v) for b, d, m, v in v3]])
+    p.track('men', -23.5, V.choir, 0, 'nave', -7, vowel='oo', to='oh', players=8, size=.85, bend=dict(attack=.8, release=1.2, glide=.25, dip=.15), auto=[(16, -3), (24, 1), (31, 2)])
+    p.parts('men', voices(H2[:3], 48, 65, 2, v2) + voices(H2[4:7], 48, 65, 2, v2) + voices(H3, 50, 68, 3, v3))
+    p.track('low', -18, V.horns, 0, 'nave', -9, formant=560, players=4, bright=.8, edge=1.5, bend=dict(attack=.3, release=.7, glide=.12, dip=.3, swell=.4), auto=[(24, -4), (30, 2)])
+    p.play('low', bass(H3, 38))
+    p.track('deep', -21, V.sub, 0, 'cabin', None, bend=dict(attack=.2, release=.6, glide=.15, dip=.1, swell=.1))
+    p.play('deep', bass(H3, 30))
+    p.track('plate', -21, V.bronze, .2, 'void', -4, drum=True, hard=.35, tail=9)
+    p.play('plate', [(b, 8, 38, v) for b, v in ((64, .6), (80, .7), (96, 1), (112, 1))])
+    p.cuts = [(31.5, 31.97)]
+    return p
+
+
+@piece
+def no_carrier():
+    """The loss. A steady radio tone lies under a falling tune. The tune is whole on the piano, then whole and warm with the strings. The tone stops.
+    The tune comes back with notes missing, and the gaps stay open; the last time only the first and the last notes are left."""
+    p = Piece('no-carrier', 'No Carrier', 56, 36, 'C minor', [(0, 'C', 'harmonic')],
+              'A radio tone holds while a tune falls. Then the tone stops. The tune comes back with notes missing, and nobody fills the gaps.')
+    CH = 'Cm:4 | Gm/Bb:4 | Abmaj7:4 | Eb/G:4 | Fm9:4 | Cm/Eb:4 | G7sus4/D:4 | Gsus4:2 G:2'
+    T = 'G5:2.5 Eb5:.5 F5:1 | D5:3 Bb4:1 | Eb5:1 C5:1 G5:2 | F5:1 Eb5:1 Bb4:2 | Ab4:1.5 C5:.5 Eb5:2 | D5:1 C5:3 | F5:1.5 Eb5:.5 D5:1 C5:1 | C5:2 B4:2'
+    T3 = 'G5:2.5 r:.5 F5:1 | D5:3 r:1 | r:2 G5:2 | r:2 Bb4:2 | Ab4:1.5 C5:.5 r:2 | r:1 C5:3 | F5:1.5 r:.5 D5:1 r:1 | C5:2 B4:2'
+    T4 = 'G5:3 r:1 | r:4 | r:2 G5:2 | r:4 | Ab4:3 r:1 | r:4 | r:4 | r:2 B4:2'
+    p.harmony('Cm:8', 0); A, B = p.harmony(CH, 2), p.harmony(CH, 10); p.harmony('Cm:8', 18); C, D = p.harmony(CH, 20), p.harmony(CH, 28)
+    p.track('carrier', -29, V.sub, 0, 'room', -14, warm=.12, bend=dict(attack=1.5, release=.05, swell=0, vib_wait=99), auto=[(0, 0), (10, 2), (18, 3)])
+    p.play('carrier', [(0, 72, 79, .7)])
+    p.track('piano', -17, V.piano, .05, 'hall', -8, melody=True, felt=.7, loose=.012)
+    p.play('piano', tune(T, 2, .62) + tune(T4, 28, .5))
+    p.track('left', -23, V.piano, -.15, 'hall', -8, felt=.85, loose=.014)
+    for c, fig in ((A, (0, 1, 2, 3, 4, 3, 2, 1)), (B, (0, 2, 3, 4, 5, 4, 3, 2)), (C, (0, None, 2, None, None, None, 3, None)), (D, (0, None, None, None, None, None, None, None))):
+        for x in c:
+            pool = [near(x[2], 43)]
+            pool += [m for m in range(pool[0] + 5, 68) if m % 12 in x[3]][:5]
+            p.play('left', [(x[0] + i * .5, min(x[1] - i * .5, 2.5), pool[k % len(pool)], .62 if i == 0 else .42) for i, k in enumerate(fig[:int(x[1] * 2)]) if k is not None])
+    solo_, gone = tune(T, 10, .9), tune(T3, 20, .7)
+    p.track('violin', -15.5, V.solo, .1, 'hall', -8, melody=True, wood=21, bright=.55, eq=[('hs', 4500, -4)], bend=dict(attack=.16, release=.6, glide=.10, dip=.3, swell=.35, vib_wait=.25))
+    p.play('violin', solo_)
+    p.track('cello', -16.5, V.solo, -.1, 'nave', -8, melody=True, low=True, wood=8, bright=.42, eq=[('hs', 3800, -5)], bend=dict(attack=.2, release=.9, glide=.1, dip=.3, swell=.4))
+    p.play('cello', [(b, d, m - 12, v) for b, d, m, v in gone])
+    p.track('strings', -23, V.strings, 0, 'hall', -7, players=9, bright=.55, vib=8, mute=True, bend=dict(attack=.6, release=2.0, glide=.12, dip=.2, swell=.25), auto=[(6, -9), (10, 0), (15, 3), (17.9, 3), (18, -2), (20, -3), (28, -6)])
+    p.parts('strings', voices(A[4:] + B, 52, 70, 4, solo_ + [(0, 72, 79, .7)])); p.parts('strings', voices(C, 48, 67, 3, [(b, d, m - 12, v) for b, d, m, v in gone]))
+    p.track('basses', -22, V.strings, 0, 'hall', -10, players=5, bright=.45, vib=5, bend=dict(attack=.5, release=1.8, glide=.1, dip=.25), auto=[(10, 0), (17, 2), (20, -2), (28, -4)])
+    p.play('basses', bass(B + C + D, 36))
+    p.track('horn', -22, V.horns, .25, 'nave', -7, players=2, bright=.6, bend=dict(attack=.4, release=1.0, swell=.4))
+    p.play('horn', voices(B[4:], 55, 67, 1, solo_)[0])
+    p.track('fall', -22, V.boom, 0, 'void', -6, drum=True, length=4.5)
+    p.play('fall', [(72, 1, 24, .9)])
+    return p
+
+
+@piece
+def every_engine_lit():
+    """The great fight. The bass climbs one step in each bar, eight steps to the octave, and starts again: engines that light one after another.
+    Each round lights one more part. In the middle the drums stop and a choir sings the tune at half speed; the last round is a minor third higher."""
+    p = Piece('every-engine-lit', 'Every Engine Lit', 118, 72, 'E minor, then G minor', [(0, 'E', 'harmonic'), (24, 'E', 'harmonic'), (56, 'G', 'harmonic'), (64, 'E', 'harmonic')],
+              'Dreadnoughts at full burn. The bass climbs one step in each bar and never stops climbing, and every round lights another engine.', True, air=1.0)
+    G = 'Em:4 | D/F#:4 | G:4 | Am7:4 | Em/B:4 | C:4 | D:4 | B/D#:4'
+    GU = 'Gm:4 | F/A:4 | Bb:4 | Cm7:4 | Gm/D:4 | Eb:4 | F:4 | D/F#:4'
+    T = 'E4:2.5 F#4:.5 G4:1 | A4:3 D4:1 | B4:2.5 A4:.5 G4:1 | E4:3 r:1 | G4:2.5 A4:.5 B4:1 | E5:3 C5:1 | D5:2.5 C5:.5 A4:1 | B4:2 D#5:1.5 r:.5'
+    TB = 'G5:3 E5:1 | D5:4 | F#5:3 D5:1 | B4:3 r:1 | E5:2 G5:2 | B5:3 A5:1 | C6:2 A5:2 | B5:3 r:1'
+    H0, H1, H2 = (p.harmony(G, b) for b in (0, 8, 16)); H3 = p.harmony('C:4 | G/B:4 | D/A:4 | Em:4 | C:4 | G/B:4 | Am7:4 | B:4', 24)
+    H4 = p.harmony('Em:8 | D/F#:8 | G:8 | Am7:8 | Em/B:8 | C:8 | D:8 | B/D#:8', 32); H6, H7, H8 = p.harmony(G, 48), p.harmony(GU, 56), p.harmony(G, 64)
+    a1, a2, a6, a7 = tune(T, 8, .85), tune(T, 16, .95), tune(T, 48), tune(T, 56, 1, 3)
+    slow = tune('E4:5 F#4:1 G4:2 | A4:6 D4:2 | B4:5 A4:1 G4:2 | E4:7 r:1', 32, .8) + tune('G4:5 A4:1 B4:2 | E5:6 C5:2 | D5:5 C5:1 A4:2 | B4:4 D#5:3 r:1', 40, .95)
+    brass_ = dict(bend=dict(attack=.05, release=.3, glide=.04, dip=.4, swell=.25))
+    p.track('horns', -15.5, V.horns, -.1, 'hall', -10, melody=True, players=6, bright=1.05, formant=480, **brass_)
+    p.play('horns', a1 + a2 + a6 + a7 + tune('r:4 | r:4 | r:4 | r:4 | E4:2.5 F#4:.5 G4:1 | A4:4 | r:4 | r:4', 64, .6))
+    p.track('high', -15.5, V.lead, .1, 'hall', -11, (.75, -14), melody=True, cut=4, bite=.7, square=.3, bend=dict(attack=.03, release=.25, glide=.06, dip=.3, swell=.2))
+    p.play('high', tune(TB, 24) + [(b, d, m + 12, v) for b, d, m, v in a6 + a7])
+    p.track('violins', -17.5, V.strings, .2, 'hall', -9, melody=True, players=12, bright=1.1, bend=dict(attack=.10, release=.4, glide=.05, swell=.2))
+    p.play('violins', tune(TB, 24, .8) + slow[-9:] + [(b, d, m + 12, v) for b, d, m, v in a6 + a7])
+    p.track('choir', -16, V.choir, 0, 'nave', -7, melody=True, vowel='oh', to='ah', players=14, bend=dict(attack=.25, release=.9, glide=.12, dip=.2, swell=.3))
+    p.play('choir', slow); p.track('choir8', -20, V.choir, 0, 'nave', -7, vowel='oh', to='ah', players=10, size=.88, bend=dict(attack=.25, release=.9, glide=.12, dip=.2, swell=.3))
+    p.play('choir8', [(b, d, m - 12, v) for b, d, m, v in slow])
+    mel = a1 + a2 + a6 + a7 + slow + tune(TB, 24)
+    p.track('trombones', -20, V.horns, -.25, 'hall', -12, players=3, bright=1.1, formant=600, edge=1.4, duck=.25, **brass_, auto=[(16, -3), (24, 0), (48, 2), (64, -6)])
+    p.parts('trombones', voices(H2 + H3 + H6 + H7, 48, 66, 3, mel))
+    p.track('crowd', -21, V.choir, 0, 'nave', -8, vowel='ah', players=12, duck=.2, bend=dict(attack=.2, release=.7, glide=.08, dip=.2))
+    p.parts('crowd', voices(H6 + H7, 57, 76, 4, mel))
+    p.track('pad', -24, V.pad, 0, 'nave', -9, duck=.45, cut=1300, eq=[('hp', 170)], bend=dict(attack=.2, release=.8, glide=.05, dip=.15), auto=[(8, -3), (24, 0), (32, 1), (48, 1), (64, -5), (68, -20)])
+    p.parts('pad', voices(H1 + H2 + H3 + H4 + H6 + H7 + H8[:4], 52, 71, 4, mel))
+    p.track('engine', -19, V.pluck, 0, 'cabin', -18, duck=.5, cut=6, dec=.14, res=.2, square=.8, loose=.001, sat=1.5, width=.4,
+            sweep=[(0, 160), (7.9, 2600), (8, 1500), (24, 2600), (32, 350), (44, 700), (47.9, 5000), (48, 3500), (64, 3000), (72, 160)], auto=[(0, 3), (8, 0), (32, -4), (47, 0), (64, 0), (72, 3)])
+    def climb(cells, lo):
+        out = []
+        for i, (b, d, r, *_) in enumerate(cells):
+            m = near(r, lo) if i % 8 == 0 or cells is H3 else out[-1][2] + (r - out[-1][2]) % 12
+            out.append((b, d, m))
+        return out
+    p.play('engine', [(b + i / 4, .2, m + (12 if i % 8 in (3, 6) else 0), 1 if i % 4 == 0 else .72) for c in (H0, H1, H2, H3, H4, H6, H7, H8) for b, d, m in climb(c, 40) for i in range(int(d * 4))])
+    p.track('sub', -19, V.sub, 0, 'cabin', None, duck=.6, bend=dict(attack=.015, release=.08, glide=.03, dip=.2, swell=0), auto=[(0, -6), (8, 0), (32, -3), (48, 0), (64, -2), (72, -6)])
+    p.play('sub', [(b + k, 3.88, m, .8) for c in (H0, H1, H2, H3, H4, H6, H7, H8) for b, d, m in climb(c, 28) for k in range(0, int(d), 4)])
+    p.track('bows', -24, V.spicc, .3, 'hall', -12, duck=.2, bright=1.1, loose=.006, auto=[(16, -2), (24, 0), (32, -20), (40, -4), (48, 1), (64, -30)])
+    p.play('bows', run(H2 + H3, (0, 3, 2, 3, 1, 3, 2, 3), .25, 55, 76, (1, .5, .6, .5, .85, .5, .6, .5)) + run(H4[4:] + H6 + H7, (0, 2, 4, 2, 5, 2, 4, 2), .25, 57, 81, (1, .5, .6, .5, .85, .5, .6, .5)))
+    p.track('kick', -14, V.kick, 0, 'cabin', -20, drum=True, loose=0, length=.36, top=200); p.track('snare', -14, V.snare, 0, 'hall', -11, drum=True, loose=.001, length=.24, body_=1.0, crack=1.1)
+    p.track('hats', -29, V.hat, .2, 'cabin', -15, drum=True, loose=.002); p.track('toms', -20, V.drum, 0, 'hall', -10, drum=True, loose=.004, length=.7, skin=.3); p.track('war', -16, V.drum, 0, 'nave', -8, drum=True, loose=.004, length=1.6)
+    p.track('crash', -23, V.crash, .1, 'hall', -10, drum=True, loose=0, length=2.2)
+    drums = [*range(8, 32), *range(48, 68)]
+    p.steps('kick', drums, ('X.....x...X.....', 'X.....x...X..x..'), 29); p.steps('snare', [b for b in drums if b % 8 != 7], '....X.......X...', 52); p.steps('snare', [b for b in drums if b % 8 == 7], '....X.....o.X.xX', 52)
+    p.steps('hats', drums, 'x.o.x.o.x.o.x.oo', 60)
+    for k, pat in ((45, '......o......o..'), (41, '.......o......x.'), (36, '..............-x')):
+        p.steps('toms', [*range(16, 32), *range(48, 64)], pat, k)
+    p.steps('war', [*range(0, 8, 2), *range(32, 40, 2), *range(40, 48), 48, 52, 56, 60, 64, 68], 'X...............', 31); p.steps('war', range(33, 40, 2), '............o.x.', 31); p.steps('war', range(40, 47), '......o.....o.x.', 33, .8)
+    p.steps('snare', [44, 45], 'o...o...o...o...', 52, .5); p.steps('snare', [46], 'o.o.o.o.x.x.x.x.', 52, .7); p.steps('snare', [47], 'xxxxxxxxxxxx....', 52, .9)
+    p.play('crash', [(b * 4, 1, 60, 1) for b in (8, 24, 32, 48, 56, 64)])
+    p.track('drop', -17, V.boom, 0, 'hall', -12, drum=True); p.play('drop', [(b * 4, 1, m, 1) for b, m in ((8, 28), (32, 28), (48, 28), (56, 31))])
+    p.track('rise', -21, V.rise, 0, 'hall', -10, drum=True); p.play('rise', [(184, 7.5, 47, .9), (184, 7.5, 54, .8), (28, 4, 47, .5)])
     return p
 
 
