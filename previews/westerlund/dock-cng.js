@@ -1,4 +1,4 @@
-// The Congress, docking. No person goes in, so there is no tube, no collar, no crane and no air lock. A ship comes in upright and slides into its place; the faces stay some metres apart and never touch.
+// The Congress, docking. The ships have no people, so there is no tube, no collar and no crane. One small air lock for a human guest stands on the skin, apart from everything else. A ship comes in upright and slides into its place; the faces stay some metres apart and never touch.
 // Then slits open on both sides and machine bodies cross in ordered groups. Few minds move them, so a whole group turns at the same moment. Cargo is sealed blocks that go from body to body. The slits close and leave no trace.
 // A ship of humans waits outside, and the bodies come out to it.
 // The class CongressPort has the same methods as PortPage (port-page.js), so the page can use it in the same way. The rules (Dock) need no library, so they can run in a test. The places are info.seats of the station (station-cng.js).
@@ -37,10 +37,10 @@ export class Dock {
 
 // ---------- drawing. Limits: one draw call for all bodies, one for all blocks, one for all slits
 const MOST = { body: 520, block: 90, slit: 60 };
-const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [12, 96], z: .82, w: 3.4 }, ship3: { y: [-325, -205], z: .87, w: 4.6 } }; // the slit on a ship, near its side corner. z: share of the half width there
-const HALF = { ship1: (y) => 28.1 * (1 - abs(y) / 160), ship2: (y) => 182.2 * (1 - abs(y) / 300), ship3: (y) => 459.9 * (268.6 - y) / 610.3 }, DEEP = { ship1: 60, ship2: 370, ship3: 450 };
-const OUTER = [null, [-900, 40], [500, 640], [700, 720]]; // the place of the guest: height and side, by station
-let T, Kit, M, C; const load = async () => { if (!T) [T, { Kit, M }, C] = await Promise.all([import('three'), import('./kit.js'), import('./fleet-cng.js')]); };
+const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [44, 122], z: .82, w: 3.4 }, ship3: { y: [-600, -500], z: .87, w: 4.6 } }; // the slit on a ship, near its side corner. z: share of the half width there
+const DEEP = { ship1: 60, ship2: 370, ship3: 450 };
+const OUTER = [null, [-600, -540, 50], [500, 640, -120], [700, 720, -120]]; // the place of the guest: height and side, by station, and how far to the side of it the lock is
+let T, Kit, M, C, Site; const load = async () => { if (!T) [T, { Kit, M }, C, Site] = await Promise.all([import('three'), import('./kit.js'), import('./fleet-cng.js'), import('./station-cng.js')]); };
 
 const slitMaterial = () => new T.ShaderMaterial({ side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
   vertexShader: 'attribute vec3 aS;varying vec3 vP,vR,vS;void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position*vec3(aS.x,1.,aS.y),1.);vP=position*vec3(aS.x,1.,aS.y);vR=transpose(mat3(m))*(w.xyz-cameraPosition);vS=aS;gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -75,14 +75,15 @@ export class CongressPort {
     this.body = pool(model((k) => C.bodies.worker(k, false, true)), plain(), MOST.body); this.block = pool(model((k) => { k.box(0, 0, 0, 5, 3, 3, 'cer', M.plain, { bevel: .12 }); for (const e of [-1.2, 1.2]) k.box(e, 0, 0, .16, 3.06, 3.06, 'hull', M.plain, { bevel: .02 }); }), plain(), MOST.block); for (const m of [this.body, this.block]) m.castShadow = m.receiveShadow = true;
     const q = new T.PlaneGeometry(2, 2).rotateX(-PI / 2); this.size = new T.InstancedBufferAttribute(new Float32Array(MOST.slit * 3), 3); q.setAttribute('aS', this.size); this.slits = pool(q, slitMaterial(), MOST.slit);
     for (const s of seats) { const u = this.models[s.guest ? 'guest' : s.ship]; s.v = u.instance(); s.v.g.matrixAutoUpdate = false; this.g.add(s.v.g); s.tall = (u.box.max.y - u.box.min.y) / 2; }
+    const [oy, oz, away] = OUTER[size], f = out && meet(this.station.parts, V(9000, oy + 10, oz + away), V(-1, 0, 0)); if (f) { const lock = new T.Mesh(model((k) => { k.cyl(-3, 7, 4.2, 4.2, 0, 0, 'hull3', M.plain); k.cyl(7, 8.4, 4.2, 2.6, 0, 0, 'hull3', M.plain); k.ring(8.4, 2.3, .3, .35, 'trim', M.plain, { n: 28 }); k.cyl(8.3, 8.5, 2, 2, 0, 0, 'dark', M.dark); k.box(3, 4.3, 0, 5, .25, .5, 'engine', M.glow, { bevel: .02 }); }), plain()); lock.quaternion.setFromUnitVectors(V(1, 0, 0), f.n); lock.position.copy(f.p); lock.castShadow = lock.receiveShadow = true; this.g.add(lock); this.lock = lock; } // the one small room with air, for a human guest. It stands outside on the skin, far from the places of the ships
     this.index = min(this.index, seats.length - 1); if (port.seats[this.index].state === 'free') this.index = max(0, port.seats.findIndex((x) => x.state === 'work')); this.update(); if (this.look === 'work') this.aim(this.side()); return this.g;
   }
-  close() { if (!this.g) return; for (const m of [this.body, this.block, this.slits]) { m.geometry.dispose(); m.material.dispose(); m.dispose(); } this.g.removeFromParent(); this.g = null; }
+  close() { if (!this.g) return; for (const m of [this.body, this.block, this.slits, this.lock]) { m?.geometry.dispose(); m?.material.dispose(); m?.dispose?.(); } this.lock = null; this.g.removeFromParent(); this.g = null; }
 
   // finds the two faces on each side of a place and puts a slit in each
   survey(q) {
     const F = new T.Matrix4().makeRotationY(q.ry).setPosition(...q.p), turn = new T.Matrix4().extractRotation(F), I = F.clone().invert(), X = SLIT[q.ship], u = this.models[q.ship], sides = [];
-    for (const e of [-1, 1]) { const at = X.y.map((y) => meet(u.parts, V(3000, y, e * HALF[q.ship](y) * X.z), V(-1, 0, 0))); if (!at[0] || !at[1]) continue;
+    for (const e of [-1, 1]) { const at = X.y.map((y) => meet(u.parts, V(3000, y, e * Site.half(q.ship, y) * X.z), V(-1, 0, 0))); if (!at[0] || !at[1]) continue;
       const A = frame(at[0].p, at[1].p, at[0].n), way = V(0, 0, e), hit = at.map((h) => meet(this.station.parts, h.p.clone().addScaledVector(h.n, 2).applyMatrix4(F), way.clone().transformDirection(F))); if (!hit[0] || !hit[1]) continue;
       const n = hit[0].n.clone().transformDirection(I), a = hit[0].p.clone().applyMatrix4(I), b = hit[1].p.clone().applyMatrix4(I); b.addScaledVector(n, -b.clone().sub(a).dot(n)); if (a.distanceTo(at[0].p) > 260) continue; const B = frame(a, b, n); B.l = A.l = min(A.l, B.l); sides.push({ e, A, B, w: X.w, lane: lane(B, A, V(1, 0, 0)) }); }
     return { ...q, F, turn, sides, path: max(20, ...sides.map((s) => s.lane.L)), stage: DEEP[q.ship] * 2 + 500 };
@@ -109,14 +110,14 @@ export class CongressPort {
   draw() { this.update(); }
 
   // ---- camera, names, panel
-  side() { const s = this.seats[this.index], e = s.sides[0]?.e ?? 1; return (s.guest ? V(.5, .35, .8) : V(.72, .34, -.6 * e).transformDirection(s.F)).normalize(); } // looks along the gap from the front
+  side() { const s = this.seats[this.index], e = s.sides[0]?.e ?? 1; return (s.guest ? V(.5, .35, .8) : V(.72, s.sides[0]?.A.n.y < 0 ? -.34 : .34, -.6 * e).transformDirection(s.F)).normalize(); } // looks along the gap from the front
   box() { const s = this.seats[this.index], b = new T.Box3(), around = (p, r) => b.setFromCenterAndSize(p, V(r, r, r)); if (this.look === 'all') return b.copy(this.station.box);
     if (this.look === 'work' && s.sides[0]) { const { lane: L } = s.sides[0], m = L.at(L.L / 2, 0, new T.Matrix4()); if (!s.world) m.premultiply(s.F); return around(V().setFromMatrixPosition(m), max(44, L.L * .62)); }
     return around(V(...s.p), s.guest ? 240 : s.tall * 2.1); }
   labels() { if (this.look === 'work') return []; return this.port.seats.flatMap((q, i) => { const s = this.seats[i]; if (q.state === 'free') return []; return [{ id: `s${i}`, text: q.name ?? NAMES[q.ship], sub: STATE[q.state], at: V(0, s.tall, 0).add(V().setFromMatrixPosition(s.v.g.matrix)), near: true }]; }); }
   see(what) { const n = this.seats.length, g = this.seats.findIndex((s) => s.guest); if (what === 'guest') { this.index = max(0, g); this.look = 'berth'; } else { this.index = this.look === what && what !== 'all' ? (this.index + 1) % n : this.index; this.look = what; } if (what === 'work' || what === 'guest') this.aim(this.side()); }
   panel() { const { el } = this, press = (text, on, fn) => el('button', { textContent: text, onclick: () => { fn(); this.change(); }, attr: { 'aria-pressed': on } }), guest = !!this.seats[this.index].guest;
-    return el('div', { id: 'port' }, el('p', { className: 'facts', textContent: `${this.seats.filter((s) => !s.guest).length} places for ships. No person goes in. The faces do not touch: machine bodies cross the gap, and sealed blocks go from body to body.` }),
+    return el('div', { id: 'port' }, el('p', { className: 'facts', textContent: `${this.seats.filter((s) => !s.guest).length} places for ships. The ships have no air lock and do not touch the station: machine bodies cross the gap, and sealed blocks go from body to body. One small lock outside is for human guests.` }),
       el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Camera' } }, press('Station', this.look === 'all', () => this.see('all')), press('Place', this.look === 'berth' && !guest, () => this.see('berth')), press('Gap', this.look === 'work', () => this.see('work')), press('Guest', this.look === 'berth' && guest, () => this.see('guest'))),
       el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Speed' } }, ...[1, 4, 16].map((x) => press(`${x}×`, this.speed === x, () => { this.speed = x; })), el('button', { textContent: 'Skip 1 minute', onclick: () => { this.skip(60); this.change(); } })),
       el('p', { className: 'facts', textContent: 'Press Place or Gap again to see the next one.' }), el('div', { id: 'p-berths' }), el('ol', { id: 'p-log', attr: { 'aria-label': 'What happens in the port' } })); }

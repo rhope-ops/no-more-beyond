@@ -39,6 +39,9 @@ const SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 const rowOf = (k, THREE, a, n, u, count, step, s = 1) => { u = unit(u); const w = cross(u, n); for (let i = 0; i < count; i++) { k.st.push(k.m.clone()); k.m.multiply(new THREE.Matrix4().makeBasis(V(k, u), V(k, n), V(k, w)).setPosition(...a.map((v, j) => v + u[j] * step * i + n[j] * 1.1 * s))).multiply(new THREE.Matrix4().makeScale(s, s, s));
   k.loft([[-1, .45, .28], [1, .4, .22]], SQ, 'body', BODY); for (const e of [-1, 1]) for (const g of [-.8, .8]) { k.strut([g, 0, e * .4], [g * 1.4, .35, e * 1.1], .13, 'body2', BODY, 3); k.strut([g * 1.4, .35, e * 1.1], [g * 1.6, -1.15, e * 1.3], .1, 'body2', BODY, 3); } k.m = k.st.pop(); } };
 
+// the outlines of the ships from the front, right half: [side, height] from the upper tip to the lower tip. dock-cng.js uses them too, and dock-cng-fit.mjs compares them with the real ships
+export const OUT = { ship1: [[0, 160], [28.1, 0], [0, -160]], ship2: [[0, 300], [182.2, 0], [0, -300]], ship3: [[0, 957], [409, 328], [434, 284], [439, 250], [429, 225], [397, 175], [332, 75], [306, 25], [293, -25], [296, -75], [314, -125], [345, -175], [402, -250], [438, -300], [452, -337], [444, -375], [427, -400], [0, -958]] };
+export const half = (ship, y) => { const P = OUT[ship]; for (let i = 1; i < P.length; i++) if (y >= P[i][1]) { const [a, b] = [P[i - 1], P[i]]; return Math.max(0, a[0] + (b[0] - a[0]) * (a[1] - y) / (a[1] - b[1])); } return 0; };
 export const make = (THREE) => {
   // ---- 1. a curtain of blades. All blades are fused at the waist, and each tall blade is a knife to the front. Where a blade is short, the place above it is for a ship: then the row is complete
   const curtain = (k) => { // [middle, half width, lower tip, waist, upper tip, depth]
@@ -47,9 +50,9 @@ export const make = (THREE) => {
     for (const [i, b] of B.entries()) { const a = b[0] / R; k.at(R - R * cos(a), 0, R * sin(a), (q) => { const S = diamond(b[2], b[3], b[4], b[1], b[5], b[5] * .8); folds(q, S, 2.6); for (const f of S) { const hs = [], up = f.p.some((p) => p[1] === b[4]), H = b[4] - b[3];
         if (f.tag === 'front' && up && H > 3000) hs.push(column(f, b[3] + H * .06, b[3] + H * (.62 + .05 * (i % 3)), f.n[2] > 0 ? .06 : .94, f.n[2] > 0 ? .1 : .9, 4, 16)); if (f.tag === 'back' && up && H > 3000) hs.push(column(f, b[3] + H * .05, b[3] + H * .7, .5, .5, 9, 34)); if (f.tag === 'back' && !up && b[2] < -3400) hs.push(column(f, b[3] - 1500, b[3] - 200, .5, .5, 9, 34)); if (f.tag === 'front' && up && [3, 5, 7, 10].includes(i)) { const y = i > 5 ? 900 : 1900, c = across(f, y, f.n[2] > 0 ? .9 : .1), e = across(f, y + 400, f.n[2] > 0 ? .9 : .1); rowOf(q, THREE, c, f.n, sub(e, c), 26, 15, 1.4); } plane(q, THREE, f, f.tag === 'front' ? FRONT : BACK, hs.filter(Boolean)); } }, 0, a); }
     // a seat is where the free width between two tall blades is the width of the ship and a few metres
-    const seat = (l, r, ship, w, gap) => { const low = ship === 'ship3' ? 342 : 0; // the widest corner of the ship is lower than its middle
+    const seat = (l, r, ship, w, gap) => { const low = ship === 'ship3' ? 337 : 0; // the widest corner of the ship is lower than its middle
       const L = B[l], Q = B[r]; let lo = max(L[3], Q[3]), hi = min(L[4], Q[4]); for (let i = 0; i < 40; i++) { const y = (lo + hi) / 2, free = 2 * R * sin((Q[0] - L[0]) / R / 2) - (W(L, y) + W(Q, y)) * cos((Q[0] - L[0]) / R / 2); free < w + gap * 2 ? lo = y : hi = y; } const m = (L[0] + W(L, lo) + Q[0] - W(Q, lo)) / 2 / R; place(k, [R - R * cos(m), lo + low, R * sin(m)], m, ship, gap); return lo; };
-    for (const q of [[3, 5, 'ship2', 366, 9], [7, 10, 'ship3', 923, 12], [6, 7, 'ship1', 57, 6], [11, 12, 'ship1', 57, 6], [1, 2, 'ship1', 57, 6]]) seat(...q);
+    for (const q of [[3, 5, 'ship2', 366, 9], [7, 10, 'ship3', 904, 12], [6, 7, 'ship1', 57, 6], [11, 12, 'ship1', 57, 6], [1, 2, 'ship1', 57, 6]]) seat(...q);
     k.mod('bridge', 'First mind store', 60, -1000, -640, 200); k.marks.bridge = [60, -1000, -640]; k.mod('reactor', 'Reactor', 200, -1200, 1470, 200); k.marks.reactor = [200, -1200, 1470]; };
 
   // ---- 2. one kite, split from the top. The two halves do not have the same height: the side that wins stands higher. The split is wide for cruisers above and narrow for escorts below
@@ -64,7 +67,6 @@ export const make = (THREE) => {
     k.mod('bridge', 'Mind store', 300, 900, 900, 300); k.marks.bridge = [300, 900, 900]; k.mod('reactor', 'Reactor', 0, -4700, 0, 260); k.marks.reactor = [0, -4700, 0]; };
 
   // ---- 3. one blade, 14 km tall and thin like a sheet. Each opening has the outline of one ship and a few metres of air. An empty seat shows the stars, a full seat closes the wall
-  const OUT = { ship1: [[0, 160], [28.1, 0], [0, -160]], ship2: [[0, 300], [182.2, 0], [0, -300]], ship3: [[0, 949.9], [441.6, 260], [241.8, -52.2], [459.9, -341.7], [0, -949.9]] };
   const outline = (ship, gap) => { const P = OUT[ship], full = [...P, ...P.slice(1, -1).reverse().map(([z, y]) => [-z, y])], n = full.length; return full.map((p, i) => { const a = full[(i + n - 1) % n], b = full[(i + 1) % n], N = (u, v) => { const d = [v[0] - u[0], v[1] - u[1]], l = hypot(...d); return [-d[1] / l, d[0] / l]; }, n1 = N(a, p), n2 = N(p, b), s = 1 / (1 + n1[0] * n2[0] + n1[1] * n2[1]); return [p[0] + (n1[0] + n2[0]) * s * gap, p[1] + (n1[1] + n2[1]) * s * gap]; }); };
   const sheet = (k) => { const Y0 = -9000, YM = 1500, Y1 = 5000, w = 1150, T = 280, S = diamond(Y0, YM, Y1, w, T, T), GAP = { ship1: 6, ship2: 9, ship3: 12 }, end = (y) => (y > YM ? (y - YM) / (Y1 - YM) : (YM - y) / (YM - Y0)), D = (y, z) => T * (1 - end(y) - abs(z) / w);
     // the seats stand on the middle line, from the largest to the smallest. So each face of the blade has its half of each outline in its inner border
