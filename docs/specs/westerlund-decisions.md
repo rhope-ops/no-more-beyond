@@ -231,3 +231,26 @@ Content, approved by the Maintainer on 2026-12-22 as "good starting strategies";
 
 - The first Union shipyard and fort are rejected: uninspired and uninteresting. A defensive structure must have a clear visual language of its own and must not look like a ship.
 - Debris has collision geometry: it bounces off itself, ships and anything else, with real physics.
+- The Union moon fort with a gun on top is rejected (looks comical). The barrel pierces the moon or is part of it. All designs must be serious.
+
+## Picks and comments (the Maintainer, 2026-12-22, 18:00 UTC)
+
+- Everything marked No is removed from the page; everything marked Maybe is reworked; every comment is applied.
+- Gravity weapons do not hurt the ship that fires them. One exception, the suicide attack, must destroy the firing ship completely. Contact with a gravity weapon gives very large explosions.
+- The scale shield of Perdition's Reach is not bone: like the Xenoform scales in shape and direction, less human than the NMB version, and somewhat effective, less than NMB.
+- Close-range fighting is only for Perdition's Reach.
+- Deception of sensors is good, but with holograms, projectors or scales, not with silly dummies.
+- Perdition's Reach uses flesh and biological components, above all in the attack that tethers its ship to an enemy ship. Explore it where possible. No design goes too far into the cartoonish.
+
+## Form follows function (the Maintainer, 2026-12-22; all products)
+
+The order: "that comic and cartoonish applies to all products. many ship elements feel like they emphasize form over function and have silly parts that a real space craft would not. you have a lot of boxy shapes and not enough wedges and triangles"
+
+How the builders apply it (working text, not a decision of the Maintainer):
+
+- Each visible part has a job that one sentence can name: thrust, heat, power, armor, sensing, crew, cargo, load path, docking, weapon. A part with no job goes.
+- Wedges and triangles come from function: sloped armor turns shots away and doubles its thickness; a wedge shows a small front to the enemy; radiators taper inside the shadow cone of the reactor shield; frames are triangles because only a triangle is stiff; tanks are round because pressure wants it.
+- A box is allowed where a box is the best shape: containers, modules in a standard frame, launch cells. A hull is not a stack of boxes.
+- Few colors, few stripes, few large numbers. No part is large only to be seen. Real proportions: engines, tanks and radiators are large, windows and people are small.
+- The approved shapes and identity of each faction stay: a model changes in place, with a picture before and after.
+- An orbital weapon or defense platform is a thin spire or a pushpin (the Maintainer: "think cloud city. draw on famous scifi here. you can adjust existing craft and make more").
