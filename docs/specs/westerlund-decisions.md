@@ -73,6 +73,16 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Cargo (2026-12-22): containers move without stutter, have more than one color on each ship, and do not go through hulls or each other.
 - The other 4 factions (2026-12-22): built now, 2 languages each. NMB Corp: Clean Room, Long Haul. Golden Federation: Line of State, Regalia. Accelerationists: Ribcage, Second Skin. Xenoforms: Accretion, Absent Body. Assumption (confidence medium): the Xenoforms have no port, no module guide and no crew messages, because nobody can tell what they are.
 
+## Feedback of 2026-12-22, second message (the Maintainer)
+
+- The violet nevenite glow of NMB stays.
+- Docking: the inner cylinder and the blue force field that cover the nose of a big ship go away. An iris and a field are only for small transport ships that fly in and out.
+- Cargo: no colored box that rises out of a hull. Each ship loads at a logical place, where it stores cargo. Ships with cargo outside: crews with small thrusters, or cranes, carry the containers back and forth.
+- Versions: each game picks at random from all versions of a faction and size. Every size of every faction gets more versions than A and B. New versions are added; they replace nothing.
+- Ten ships of round 1 come back in the language of round 2, in the faction that fits their shape: Final Offer, Compound Interest, Needle, Stylus, Canticle, Blank Icon, Veil, Jackal, The Long Knife, The Co-op. They can be re-imagined.
+- Archetypes: every faction gets ship roles: missile ships, frigates, freighters, gunships, gunboats, drone carriers and others, and also drone swarms and mining suits.
+- Space colonies: every faction has them. They usually orbit a habitable planet, and a space elevator can connect them to it; both are random, not certain. Three types: capital (the largest structure that humans can build, millions of people, one per faction; only Xenoform and Precursor structures can be larger), normal (about a million people), crescent (not finished; a few hundred thousand people who build it).
+
 ## Who the factions are (the Maintainer, 2026-12-22)
 
 | Faction | Names | Who they are |
