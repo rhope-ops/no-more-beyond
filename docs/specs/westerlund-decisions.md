@@ -273,6 +273,8 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - "Reach likes to work in medium to large size fleets" (the Maintainer, 2026-12-22).
 - DEC (the Maintainer, 2026-12-22, "Yes, minds return"): a Reach mind can escape a lost fight in its core and come back later in a new body. Working text: the same mind keeps its name and remembers the player; only the loss of the core kills it for good.
 
+- DEC, armor of the Reach (the Maintainer, 2026-12-22): "for the Reach, yes there's living tissue but the "bone-like" ribs should cover over it. it's their version of armor. there can be thicker bone plating over sensitive areas." So from inside to outside: machine and core, living tissue, bone-like ribs, thicker bone plates over the core, the reactor and other sensitive parts. The scale shield is a different thing and stays "not bone".
+
 ### New faction: the Congress (the Maintainer, 2026-12-22)
 
 - "The "Congress". It's composed of digital humans that can inhabit machine bodies at will. the stronger the consciousness, the more bodies it can possess. unlike the Reach, where a pilot is the whole ship, the Congress' pilots take on as many bodies as they can to act like crew. they are not artificial intelligences and undergo a transfer process that takes their minds from flesh to machine. their ships are smooth, spherical typically, and incompatible with normal humans. while Reach has adjusted life support mechanisms, Congress ships have almost none. both Reach and Congress ships should support unusual weapons platforms that normal human ships could not due to their unique internal conditions."
@@ -280,7 +282,8 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - DEC, main way to fight: "all 3": beams from the whole hull, a swarm of machine bodies that boards, and radiation weapons that kill the crew and leave the ship whole. Working text: they are one plan in that order (strip, empty, take); the shared counter is electromagnetic weapons and hits on the relays, because then many bodies go limp at one time.
 - "the congress believes that cooperation with the XFTs is necessary for humanity to take the next step, but like the reach, they don't believe in excessive force to do so. they're quite technologically advanced, rivalling only the NMBC in terms of power. they like to work in small groups" (the Maintainer, 2026-12-22). Reading, told to the Maintainer: "unlike the Reach" on force, because the Reach leaves nobody alive.
 - DEC, shape (the Maintainer, 2026-12-22): "B", diamonds; this replaces "spherical typically". The question was: "i do feel that spheres are overdone in scifi--give me 2 proposals: A is spheres, B is diamonds like the original NMB main character style." and "not the original ship, the twinstick shooter diamond": the player diamond of `neon-art.js` (`bakePlayer`).
-- Id in the code: `cng`. The first picture goes to the Maintainer before the fleet is built.
+- DEC, the Navy gives its set B to the Congress (the Maintainer, 2026-12-22, on the first picture of the diamonds): "too similar to the diamond-like shapes of the JSN. i think it makes more sense to keep the JSN as the square/monolithic styles of A and give the B shapes over to the congress. fuse the two; your proposal above and the B styles. show me". So the Navy is square monoliths only, and set B (Amalthea, Callisto, Great Red, Cronus, their craft and stations) leaves the Navy when the fused fleet has the Maintainer's yes. Until then set B stays on the page as it is, with its picks.
+- Id in the code: `cng`. The fused picture goes to the Maintainer before the fleet is built.
 
 ## Finish of the visuals (2026-12-22)
 
