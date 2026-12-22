@@ -30,4 +30,4 @@ Everything is on the one private page. Elements 2 to 4 have 9 versions each (3 a
 - [x] 3. World: sky, planets and moons, hex grid, system map (with a sample of the living war), Folder Gates. Mining scene: ship laser, chunk, tow, bay, and a suit on a small body.
 - [x] 4. Interface: main menu, flight HUD, combat HUD (manual turn: targets, weapon order, one timeline), Ship Hub, station dock.
 - [x] 5. Audio: one full-length track for each of the 8 cues from the picks; new Perihelion version of Cold Frontier (its melody clashes with the drums); a new version of each sound marked "no".
-- [ ] 6. Tests, fresh review, page update and read back, pull request text. Anything that is not finished is named on the page and in the report.
+- [x] 6. Tests, fresh review, page update and read back, pull request text. Anything that is not finished is named on the page and in the report.

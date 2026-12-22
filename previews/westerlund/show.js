@@ -21,6 +21,12 @@ import { DIRECTIONS } from './data.js';
 
 const PARTS = ['weapons', 'damage', 'sky', 'charts', 'panels'], IDS = ['c1', 'l1', 'a1', 'c2', 'l2', 'a2', 'c3', 'l3', 'a3'], W = 1920, H = 1080;
 export const GROUPS = { combat: 'Combat', world: 'World', interface: 'Interface' };
+// what is not good enough yet, said on the page. {a1}: the name of that version
+const WEAK = {
+  guns: '{a1} is too dark.', missiles: '{c2} is too dark.', shields: 'The dust of {c3} is always visible.', modules: '{c3} is too dark.', camera: 'Time in {a1} makes small jumps.',
+  planets: '{c1}, {l1} and {c3} make a short pause when they open.', gates: 'The weakest element. The stone shows a repeated pattern, most of all in {l1}, and the lens in {c2} is faint.', mining: 'The rock in {l3} goes through the cargo at the end.',
+  hex: 'Some courses in {c2} have hard corners.', map: 'The names in {l1} are crowded. {a1} needs the most computer time.',
+  menu: 'New game opens its pages, but no game starts. Two plates in {l2} hide the last ships.', flight: 'Labels can cross the rocks.', combat: 'The enemy ship in {c2} is small and crowded.' };
 let all; const load = () => (all ??= Promise.all(PARTS.map((p) => import(`./show-${p}.js`).then((m) => m.ELEMENTS, (e) => { console.error(p, e); return []; }))).then((l) => l.flat()));
 
 export class Show {
@@ -38,7 +44,7 @@ export class Show {
   build() {
     const { el, root, e } = this; if (!e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing here yet. This part is still in work.' })); return; }
     const stage = el('div', { className: 'showstage' }); this.stage = stage; const tab = (x) => el('button', { textContent: x.name, onclick: () => { this.e = x; this.id = null; this.S.show[this.group] = x.id; this.keep(); this.build(); }, attr: { 'aria-pressed': x === e } });
-    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), e.ag ? el('p', { className: 'agline' }, el('b', { textContent: 'AG’s version: ' }), e.ag) : null, e.ag && !this.id ? this.theirs(e) : null), stage); this.id ? this.one() : this.grid();
+    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), e.ag ? el('p', { className: 'agline' }, el('b', { textContent: 'AG’s version: ' }), e.ag) : null, WEAK[e.id] ? el('p', { className: 'agline' }, el('b', { textContent: 'Weak points: ' }), WEAK[e.id].replace(/{(\w\d)}/g, (_, i) => e.versions[i]?.[0] ?? i)) : null, e.ag && !this.id ? this.theirs(e) : null), stage); this.id ? this.one() : this.grid();
   }
 
   // ---------- nine stills
