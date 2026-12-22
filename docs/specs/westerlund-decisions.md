@@ -166,3 +166,16 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 - Resources (same day): collecting a resource makes it physically smaller until it is exhausted. Food and water are goods to trade. The player and ships do not consume them; mostly colonies need them.
 - Heat weapon (same day): a weapon that vents the waste heat of the ship as a laser.
 - Components and modules (same day): a ship has two classes of parts. Components: armor, smaller sensors, radiators and similar. Some components become a module on a bigger ship: size decides. The module version is much more efficient and powerful, but much bigger, and needs much more power. Armor can do this too.
+- Crew (same day): some weapons kill only the crew or disable it, so that a ship can be acquired with minimal damage. Crew can be killed when a module is damaged or destroyed.
+
+## Campaign mode (the Maintainer, 2026-12-22)
+
+One background for now: No More Beyond Corporation.
+
+1. The player goes on several missions and learns the basic mechanics of the game and of combat.
+2. The first ship is a small craft for one person, launched from a carrier.
+3. After these missions there is a massive fight against a Xenoform. For excellence and bravery the player is promoted, and gets a ship of the "starting ship" class with a small crew. Then the game shows how to customize it further.
+
+- Assumption (confidence medium): nobody expects one small craft to beat the Xenoform; the player's own deed in the fight (measured, not scripted) earns the promotion, and the fight ends in a way that the player can influence.
+- Assumption (confidence medium): the small craft for one person has a cockpit. The rule "no cockpit look" is for drones.
+- Open: what happens when the player fails in the Xenoform fight.
