@@ -178,4 +178,5 @@ One background for now: No More Beyond Corporation.
 
 - Assumption (confidence medium): nobody expects one small craft to beat the Xenoform; the player's own deed in the fight (measured, not scripted) earns the promotion, and the fight ends in a way that the player can influence.
 - Assumption (confidence medium): the small craft for one person has a cockpit. The rule "no cockpit look" is for drones.
-- Open: what happens when the player fails in the Xenoform fight.
+- Decision (same day): a player who does badly in the Xenoform fight is still promoted, but it costs: a worse ship, fewer crew or a debt to NMB. The result rewards cleverness, the right use of weapons and other moves. For the best result the player must use everything from the earlier missions properly.
+- Decision (same day): ships have active defensive measures, such as overcharging the shield, or flak.

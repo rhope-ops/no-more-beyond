@@ -17,6 +17,7 @@ Status: reviewed twice; the corrections are in. Build started 2026-12-22.
 - *Laser*: spot from wavelength, mirror and distance; burn-through time from power, area, density and heat of ablation.
 - *Missile*: burn, coast, shaped charge. *Flak*: bursts per second and a limited number of targets tracked at one time, so 10 fail and 60 at the same second get through.
 - *Shield*: stores GJ, sheds them as heat, goes off when full, returns at 40%. Ships of 150 m mostly have none; they live by plate, flak and turning.
+- *Active defense*: orders with a start second, each with a price. Overcharge: the shield takes about 50% more for some seconds, empties the capacitors, makes heat, and stays off longer if it still breaks. Flak barrage: more bursts, then an empty magazine. Sand screen, decoys, roll, drop the shield early, vent coolant (cold at once, one time only).
 - *Heat*: sinks, and radiators by εσAT⁴. JSN ships have no radiators outside: a large cold store inside, strong for a short fight, then finished.
 - *Heat lance*: a heat engine from the hot sink to a cold store drives a laser. About 15% of the heat that it draws leaves as light (1,600 K to 800 K); the rest fills the cold store. So it gives a burst that radiators cannot, not a better radiator. Xenoform and NMB nevenite versions break this law, and the table says so.
 - *Power*: reactor, batteries and capacitors. A ship without its reactor fights on until the batteries are empty, so the reactor is not always the best target.
