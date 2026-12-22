@@ -71,8 +71,8 @@ const DRESS = { hull: '#2c2740', hull2: '#1c1926', nacre: '#453d5e', heart: '#8f
 const bench = (k, list) => { list.forEach(([name, fn], i) => { const x = -144 + (i % 5) * 72, z = i < 5 ? -46 : 46; k.marks[name] = [x, 0, z]; k.at(x, 0, z, fn); }); k.box(0, -15, -46, 356, 6, 26, 'dark', DK); k.box(0, -15, 46, 356, 6, 26, 'dark', DK); for (const x of [-140, 0, 140]) k.box(x, -15, 0, 14, 5, 80, 'dark', DK); };
 
 export const langs = {
-  A: ['Accretion', 'One small part, repeated and turned by one exact rule until it is a ship. The order is perfect, and nobody has found its purpose. Something glows faintly at the bottom of each hollow.'],
-  B: ['Absent Body', 'Dark plates with an oil sheen lie round a shape that is not there. The gaps between them are too thin to build. In a fight the plates move apart, and there is still nothing inside.'],
+  A: ['Accretion', 'One small part, turned by one exact rule until it is a ship. Nobody has found its purpose.'],
+  B: ['Absent Body', 'Dark plates round a shape that is not there. In a fight they move apart, and there is nothing inside.'],
 };
 export const models = {
   A: {
