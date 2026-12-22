@@ -160,3 +160,4 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 - Assumption (confidence medium): the black hole weapon means the family of guns a1, guns a2 and blasts a1.
 
 - Diversity (same day): as much of the visuals as possible comes from a generator, so that no game feels like the last one: a massive range, as in real space. The ringed world with rocks everywhere is the model; more like it: comets, ice, astral phenomena.
+- Tags (same day): all content carries tags that describe it, so that quests can be made by hand and by a generator.
