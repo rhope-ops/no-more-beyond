@@ -25,15 +25,17 @@ export function berths(u, size) {
   const good = all.filter((b) => b.free - margin >= 40).sort((a, b) => b.own - a.own || Math.min(b.free, S.gap * 2) - Math.min(a.free, S.gap * 2) || b.p[0] - a.p[0]); let best = [];
   const far = (a, b) => Math.hypot(a.p[1] - b.p[1], a.p[2] - b.p[2]);
   for (const k of [2.2, 1.6, 1.2, 1]) { const l = []; for (const b of good) if (l.length < S.berths && l.every((q) => far(q, b) >= S.gap * k)) l.push(b); if (l.length > best.length) best = l; if (best.length >= S.berths * .6) break; }
-  // too few places for this size: the station gets a pier, a boom on the axis with docking arms, past everything else
-  let pier = null; if (best.length < S.pier.least) { const { arms, reach } = S.pier, x = u.box.max.x + reach * .25, axis = all.find((b) => !b.own && b.p[1] === 0 && b.p[2] === 0); pier = { from: axis ? axis.p[0] : 0, x, arms, reach }; best = Array.from({ length: arms }, (_, i) => { const t = (i + (arms > 2 ? .5 : 0)) / arms * Math.PI * 2; return { p: [x, Math.cos(t) * reach, Math.sin(t) * reach], r: ring, own: false, free: 900 }; }); }
+  // too few places for this size, or none for the widest ships: the station gets a pier, a boom on the axis with docking arms, past everything else
+  let pier = null; if (best.length < S.pier.least || Math.max(...best.map((b) => Math.min(b.free, ...best.map((q) => (q === b ? Infinity : far(q, b) / 2))))) - margin < S.fit) { const { arms, reach } = S.pier, x = u.box.max.x + reach * .25, axis = all.find((b) => !b.own && b.p[1] === 0 && b.p[2] === 0); pier = { from: axis ? axis.p[0] : 0, x, arms, reach }; best = Array.from({ length: arms }, (_, i) => { const t = (i + (arms > 2 ? .5 : 0)) / arms * Math.PI * 2; return { p: [x, Math.cos(t) * reach, Math.sin(t) * reach], r: ring, own: false, free: 900 }; }); }
   const list = best.map((b, i) => { const near = Math.min(...best.map((q) => (q === b ? Infinity : far(q, b) / 2))), r = Math.hypot(b.p[1], b.p[2]), up = r > 5 ? [0, b.p[1] / r, b.p[2] / r] : [0, 1, 0]; return { p: b.p, r: b.r, own: b.own, up, clear: Math.min(b.free, near, 900) - margin, id: i }; });
   return { list, pier, front: Math.max(u.box.max.x, pier ? pier.x : 0) };
 }
 
+export const racks = (u) => u.parts.some((p) => p.kind === 'loose');
 // A ship for the port: length, half width and the height of its hull under the cranes. a counts from the nose to the back
 export function measure(u, size) {
   const S = SIZES[size], b = u.box, T = project(u.parts, 1, 0, 2, false), wide = Math.max(b.max.y, -b.min.y, b.max.z, -b.min.z), len = b.max.x - b.min.x, hatches = [];
   for (let c = 0; c < S.deck.cols; c++) { const a = Math.min(S.box.l * (.9 + c * 1.2) - S.tube, len * .8), x = b.max.x - Math.max(len * .06, a); let top = 0; for (let i = 0; i < T.length; i += 7) if (T[i + 6] > top && gap(T, i, x, 0) === 0) top = T[i + 6]; hatches.push({ a: b.max.x - x, u: top }); }
-  return { len, wide, hatches, mid: (b.max.x + b.min.x) / 2 };
+  return { len, wide, hatches, mid: (b.max.x + b.min.x) / 2, open: racks(u) }; // open: the cargo hangs outside. Other ships need doors
+
 }

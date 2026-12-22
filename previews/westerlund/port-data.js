@@ -10,16 +10,17 @@ export const GOODS = {
   fuel: { name: 'Fuel', way: 'line', base: 24, col: '#b08a3a' },
 };
 
-// Station sizes. crew works by hand; cranes and drones work alone. gap: free width that a berth needs
+// haul: speed of a load between the deck and the stores (m/s), lift: seconds between two of them
+// Station sizes. crew works by hand; cranes and drones work alone. gap: free width that a berth needs, fit: half width of the widest ship that must find a berth
 export const SIZES = {
-  1: { berths: 2, pier: { least: 2, arms: 2, reach: 75 }, gap: 90, classes: [6, 0, 0], ships: 7, hold: 2, next: [35, 110], pace: .45,
-    box: { l: 12, s: 3, cans: 1 }, deck: { rows: 3, cols: 3 }, lines: 1, flow: .25, lift: 7, tube: 8, miners: 2, shuttles: 1,
+  1: { berths: 2, pier: { least: 2, arms: 2, reach: 75 }, gap: 90, fit: 50, classes: [6, 0, 0], ships: 7, hold: 2, next: [35, 110], pace: .45,
+    box: { l: 12, s: 3, cans: 1 }, deck: { rows: 3, cols: 3 }, lines: 1, flow: .25, lift: 7, haul: 3, tube: 8, miners: 2, shuttles: 1,
     workers: [['pair', 2], ['hand', 2]], cap: 30 },
-  2: { berths: 4, pier: { least: 3, arms: 4, reach: 250 }, gap: 180, classes: [4, 5, 0], ships: 12, hold: 3, next: [14, 45], pace: 1.6,
-    box: { l: 24, s: 6, cans: 8 }, deck: { rows: 3, cols: 4 }, lines: 2, flow: .8, lift: 5, tube: 16, miners: 3, shuttles: 3,
+  2: { berths: 4, pier: { least: 3, arms: 4, reach: 250 }, gap: 180, fit: 137, classes: [4, 5, 0], ships: 12, hold: 3, next: [14, 45], pace: 1.6,
+    box: { l: 24, s: 6, cans: 8 }, deck: { rows: 3, cols: 4 }, lines: 2, flow: .8, lift: 5, haul: 8, tube: 16, miners: 3, shuttles: 3,
     workers: [['crane', 1], ['pair', 1], ['hand', 2]], cap: 60 },
-  3: { berths: 6, pier: { least: 4, arms: 4, reach: 660 }, gap: 420, classes: [2, 6, 2], ships: 18, hold: 4, next: [8, 30], pace: 5,
-    box: { l: 48, s: 12, cans: 64 }, deck: { rows: 4, cols: 5 }, lines: 3, flow: 2.2, lift: 3, tube: 30, miners: 4, shuttles: 5,
+  3: { berths: 6, pier: { least: 4, arms: 4, reach: 660 }, gap: 420, fit: 377, classes: [2, 6, 2], ships: 18, hold: 4, next: [8, 30], pace: 5,
+    box: { l: 48, s: 12, cans: 64 }, deck: { rows: 4, cols: 5 }, lines: 3, flow: 2.2, lift: 3, haul: 24, tube: 30, miners: 4, shuttles: 5,
     workers: [['crane', 2], ['drone', 3]], cap: 140 },
 };
 
@@ -38,10 +39,10 @@ export const CLASSES = [
   { hold: [30, 30, 30], crew: 600, tank: 16, top: 120, push: 3.6, turn: 30, wait: [260, 520] },
 ];
 
-// Crew shuttles: seats, speed, seconds at a hatch, seconds of rest between trips. bay: free space round a landing pad
-export const SHUTTLE = { seats: 12, top: [16, 34, 70], push: [1.6, 3, 6], board: [14, 30], rest: [8, 40], bay: 9 };
+// Crew shuttles: seats, speed, seconds at a hatch, seconds of rest between trips. bay: middle of a parked shuttle, door: the iris at the mouth of its hangar, ready: seconds from the first light to the start, room: clear space between two shuttles
+export const SHUTTLE = { seats: 12, top: [16, 34, 70], push: [1.6, 3, 6], board: [14, 30], rest: [8, 40], bay: 11, door: 24, ready: 3.5, room: 13 };
 // Mining ships: what they dig, and it is all that they bring
-export const MINES = { spc: 'ore', exu: 'ore', jsn: 'fuel' };
+export const MINES = { spc: 'ore', exu: 'ore', jsn: 'ore' };
 export const MINER_NAMES = { spc: ['Pay Dirt', 'Rust Bucket', 'Hard Luck', 'Gravel Tooth'], exu: ['Anorthite', 'Olivine', 'Basalt', 'Troilite'], jsn: ['Adrastea', 'Harpalyke', 'Euporie', 'Kore'] };
 
 // What a station makes and uses, in loads per minute, times pace of the size

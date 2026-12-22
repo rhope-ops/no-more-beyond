@@ -1,7 +1,7 @@
 // The living port on the page: opens a port for a station, runs the clock, gives the panel. Rules: port.js. Drawing: port-view.js.
 import { Port, TICK } from './port.js';
 import { PortView, STATE } from './port-view.js';
-import { berths, measure } from './port-site.js';
+import { berths, measure, racks } from './port-site.js';
 import { GOODS, SIZES, WORKERS } from './port-data.js';
 
 const VIEWS = [['all', 'Station'], ['berth', 'Berth'], ['work', 'Work'], ['ship', 'Ship'], ['crew', 'Shuttle']], SPEEDS = [1, 4, 16];
@@ -18,7 +18,7 @@ export class PortPage {
   // station: the built model. ships: Map id -> { userData, fleet, cls }
   open(key, station, fleet, size, ships, paint) {
     this.close(); let k = this.kept.get(key);
-    if (!k) { const site = berths(station, size), models = [...ships].filter(([, s]) => !s.ride).map(([id, s]) => ({ id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...measure(s.u, size) })); k = { site, port: new Port({ size, fleet, front: site.front, models, berths: site.list }, key.length * 7 + size) }; this.kept.set(key, k); this.run(k.port, WARM); }
+    if (!k) { const site = berths(station, size), models = [...ships].filter(([, s]) => !s.ride).map(([id, s]) => ({ id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...measure(s.u, size) })); k = { site, port: new Port({ size, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)) }; this.kept.set(key, k); this.run(k.port, WARM); }
     this.port = k.port; this.ships = ships; this.view = new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }
@@ -27,7 +27,7 @@ export class PortPage {
   // sec: time on the screen. Returns the box to look at
   step(sec, height) { this.port.pace = this.speed; this.acc = Math.min(this.acc + sec * this.speed, 6); while (this.acc >= TICK) { this.port.step(); this.acc -= TICK; } for (const s of this.ships.values()) if (s.u !== this.station) s.u.step(sec, true); this.view.update(sec, height); }
   skip(seconds, height) { this.run(this.port, seconds); this.view.update(9, height); }
-  draw(height) { this.view.update(0, height); }
+  draw(height) { this.view.update(9, height); } // no motion: doors, gates and turns are at their end
   box() { return this.view.focus(this.look, this.index); }
   labels() { return this.look === 'work' ? [] : this.view.labels(); }
   see(what) { const n = { ship: this.port.here, crew: this.port.shuttles }[what]?.length ?? this.port.berths.length; this.index = this.look === what && n ? (this.index + 1) % n : what === 'all' ? this.index : Math.min(this.index, Math.max(0, n - 1)); this.look = what; }

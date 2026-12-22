@@ -165,7 +165,7 @@ function act(dt) {
   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
 }
 function actPort(dt) {
-  const sec = Math.min(dt, 250) / 1000, on = run(), tall = vh * dpr * Q.now; if (on) { shown[0].userData.step(sec, true); port.step(sec, tall); } else if (dirty) port.draw(tall);
+  const sec = Math.min(dt, 250) / 1000, on = run(), tall = vh * dpr * Q.now; if (on) { shown[0].userData.step(sec, true); port.step(sec, tall); } else if (dirty) { for (const s of [shown[0].userData, ...[...port.ships.values()].map((q) => q.u)]) s.step(9, false, true); port.draw(tall); } // no motion: every model in its last state
   const b = port.box(), k = on ? 1 - Math.exp(-sec * 2.2) : 1, far = b.min.distanceTo(allBox.min) + b.max.distanceTo(allBox.max); if (far > .01) { allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (!on) { light(allBox); dirty = true; } }
   if (on && ++tick % 2 === 0) light(allBox); if (on ? tick % 20 === 0 : dirty) port.refresh($('#card')); return on;
 }
