@@ -50,6 +50,7 @@ export const CUES = [
   ['theme-spacers', 'Spacers', 'New: faction theme'],
   ['theme-reach', 'Perdition’s Reach', 'New: faction theme'],
   ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
+  ['battle-two-factions', 'Battle of two factions', 'New: Federation against Union, a first test'],
   ['perihelion', 'Perihelion', 'Track from the first game'], ['the-long-fall', 'The Long Fall', 'Track from the first game'],
   ['no-more-beyond', 'No More Beyond', 'Track from the first game'], ['syzygy', 'Syzygy', 'Track from the first game'],
   ['exploration', 'Exploration', 'New'], ['turn-planning', 'Turn planning', 'New: time has stopped'],

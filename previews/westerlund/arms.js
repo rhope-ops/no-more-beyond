@@ -47,7 +47,10 @@ export const ARMS = {
     shield(k, s) { // a flat coil on four legs
       for (let i = 0; i < 4; i++) { const a = i * Q + .78; k.strut([Math.cos(a) * s * .5, 0, Math.sin(a) * s * .5], [Math.cos(a) * s * .8, s * .55, Math.sin(a) * s * .8], s * .05, 'truss', M.bare, 5); } up(k, 0, 0, 0, (q) => { q.ring(s * .58, s * .86, s * .1, s * .09, 'rust', M.bare, { n: 28 }); for (const r of [.62, .4, .2]) q.ring(s * .58, s * r, s * .05, s * .05, r === .4 ? 'fold' : 'hull2', r === .4 ? M.glow : M.bare, { n: 24 }); q.radial(4, (w) => w.box(s * .55, s * .44, 0, s * .05, s * .84, s * .07, 'truss', M.bare)); });
     },
-    sensor(k, s) { whips(k, s, s < 3 ? 2 : 4); if (s > 7) k.at(-s * .45, 0, 0, (q) => { q.strut([0, 0, 0], [0, s * .42, 0], s * .05, 'truss', M.bare, 6); q.dish(0, s * .5, 0, s * .3, 0, .5, .5); }); },
+    sensor(k, s) { // flat arrays from different ships, bolted to one post, and a few whips. Small mounts get one panel, large ones three
+      whips(k, s, 2, { h: s < 3 ? 1.5 : 1.25 }); if (s < 3) return; const big = s > 7, H = big ? .62 : .4;
+      const panel = (q, x, y, z, h, w, col, ry, tilt) => q.at(x * s, y * s, z * s, (p) => { p.box(0, 0, 0, s * .07, s * h, s * w, col, M.hull, { bevel: s * .012 }); const n = Math.round(w / .15), m = Math.round(h / .15); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) p.box(s * .04, s * h * .9 * ((j + .5) / m - .5), s * w * .9 * ((i + .5) / n - .5), s * .02, s * h * .78 / m, s * w * .78 / n, 'dark', M.glass, { bevel: 0 }); p.box(-s * .06, 0, 0, s * .06, s * h * .5, s * w * .4, 'hull2', M.bare, { bevel: s * .01 }); }, 0, ry, tilt);
+      k.at(-s * .42, 0, 0, (q) => { q.box(0, s * .04, 0, s * .3, s * .08, s * .3, 'hull2', M.bare, { bevel: s * .015 }); q.strut([0, 0, 0], [0, s * H, 0], s * .045, 'truss', M.bare, 6); panel(q, .1, H, 0, big ? .46 : .3, big ? .6 : .45, 'bone', 0, .16); if (big) { panel(q, -.06, H - .02, .12, .32, .46, 'rust', -Q * 1.35, .1); panel(q, -.06, H - .02, -.12, .32, .46, 'teal', Q * 1.35, .1); } }); },
   },
 
   // Exun: warship guns from a state yard. Closed armour, turrets with barrels in rows
