@@ -60,6 +60,12 @@ const WORDS = {
 for (const [id, [name, from, cost, say]] of Object.entries(WORDS)) Object.assign(PARTS[id], { name, from, cost, say });
 // A Xenoform part is never fitted. A player brings it home, the faction studies it, and then it can build these. by: who can
 for (const [id, by] of [['scales', ['nmb']], ['lancex', ['nmb']]]) Object.assign(PARTS[id], { needs: 'research', by });
+// Three tiers (the Maintainer, 2026-12-22): basic, complex, advanced. Only the advanced tier has nevenite in it. Which part is in which tier, and the 1 kg for each tonne, are samples
+export const TIERS = ['basic', 'complex', 'advanced'], NEVENITE = 1;
+const TIER = { basic: 'reactor1 bank rad1 rad2 sink rail laser cells plate flak guard sand decoy drive2 tank bridge1 berths wheel cargo green sensor cutter crane',
+  complex: 'reactor2 reactor3 bank2 bank3 rad3 cold cold3 rail2 rail3 spine laser2 lance beam beam2 emp emp2 shield score belt belt3 drive4 drive8 bridge2 bridge3 array rocks',
+  advanced: 'folder1 folder2 scales lancex reactor4 laser3 lance3 beam3 emp3 score3' };
+for (const [tier, ids] of Object.entries(TIER)) for (const id of ids.split(' ')) Object.assign(PARTS[id], { tier, nev: tier === 'advanced' ? PARTS[id].mass * NEVENITE : 0 });
 // The usual fit of a ship by size, 150 / 600 / 1,500 m: how many parts of which kind the whole ship has. A model with other numbers of modules shares the same total, so two ships of one mass are a fair pair
 export const FIT = [
   { tonnes: 4000, plate: .40, rail: ['rail', 2], laser: ['laser', 1], beam: ['beam', 1], emp: ['emp', 1], shield: ['shield', 1], missiles: ['cells', 8 / 9], flak: ['flak', 1], reactor: ['reactor1', 1], bank: ['bank', 1], radiator: ['rad2', 1.7], cold: ['sink', 5], drive: ['drive2', 1], folder: ['folder1', 1], bridge: ['bridge1', 1], belt: ['belt', 0], loop: 3, crew: 8, pods: 2, roll: .30, turn: .10, push: 6, dv: 900 },
