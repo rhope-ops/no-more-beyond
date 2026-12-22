@@ -180,3 +180,20 @@ One background for now: No More Beyond Corporation.
 - Assumption (confidence medium): the small craft for one person has a cockpit. The rule "no cockpit look" is for drones.
 - Decision (same day): a player who does badly in the Xenoform fight is still promoted, but it costs: a worse ship, fewer crew or a debt to NMB. The result rewards cleverness, the right use of weapons and other moves. For the best result the player must use everything from the earlier missions properly.
 - Decision (same day): ships have active defensive measures, such as overcharging the shield, or flak.
+
+## Boarding and faction strategy (the Maintainer, 2026-12-22)
+
+- Some boarding actions use craft like rockets that pierce the hull and empty their crew into it. Each faction boards in a different style and has its own idea of victory. Some are more graceful; the accelerationists, for example, kill everyone.
+- Each faction embraces a dominant strategy. It has every kind of ship, but tends to play around a few weapon types, so that the player knows at once what counterplay generally works well. No single approach works against all.
+
+First proposal for the content (not yet approved in detail):
+
+| Faction | Plays around | Boards how, and wants what | What generally works against it |
+|---|---|---|---|
+| Golden Federation | Mass: missile salvos and drones from many ships | Ten rams at one time, a formal demand to surrender; wants the ship and prisoners under its flag | Flak, decoys, sand; kill the launchers first |
+| Extrasolar Union | Railguns in the spine behind thick plate, in a line | Two armored rams, trained marines straight to the bridge; wants the command, spares those who give up | Do not stay in front: flank, roll, crack one tile and hit it again |
+| Jovian Systems Navy | Surprise: hidden lasers and electromagnetic strikes, a short fight | A silent seal on the hull, the air is changed, all sleep; wants no dead, gives the crew back | Survive the first minute and make the fight long: its heat has no way out |
+| No More Beyond Corporation | Few ships, scale shield, gravity weapons from salvage | Machines cut exactly and take the key systems; wants the asset whole, offers the crew a contract | Many small threats at one time; hit when the capacitors are empty |
+| Spacers | Nets, tethers, mines, cutters: they hold a ship and strip it | Second-hand rocket craft and people who know every hatch; want cargo and parts, let the crew go | Stay away and keep speed; sweep mines, shoot tethers early |
+| Perdition's Reach | Close range: plasma and particle beams, a fast attack | Spears of bone go right through the plate; nobody is left alive | Distance; stop the engines before they arrive; shelter and sealed doors |
+| Xenoform Threats | Unknown, and it changes | Not known whether it is boarding at all | What was learned the last time, in part |
