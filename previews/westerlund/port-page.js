@@ -9,7 +9,7 @@ const WARM = 420;                                                   // seconds t
 const cr = (n) => `${Math.round(n).toLocaleString()} cr`;
 
 export class PortPage {
-  constructor({ el, change }) { this.el = el; this.change = change; this.kept = new Map(); this.look = 'berth'; this.index = 0; this.speed = 1; this.acc = 0; }
+  constructor({ el, change, aim }) { this.el = el; this.change = change; this.aim = aim; this.kept = new Map(); this.look = 'berth'; this.index = 0; this.speed = 1; this.acc = 0; }
   get on() { return !!this.view; }
 
   // which ships come here: both languages of the home fleet, and two fleets that trade with it
@@ -30,7 +30,7 @@ export class PortPage {
   draw(height) { this.view.f = 1; this.view.update(9, height); } // no motion: doors, gates and turns are at their end
   box() { return this.view.focus(this.look, this.index); }
   labels() { return this.look === 'work' ? [] : this.view.labels(); }
-  see(what) { const n = { ship: this.port.here, crew: this.port.shuttles }[what]?.length ?? this.port.berths.length; this.index = this.look === what && n ? (this.index + 1) % n : what === 'all' ? this.index : Math.min(this.index, Math.max(0, n - 1)); this.look = what; }
+  see(what) { const n = { ship: this.port.here, crew: this.port.shuttles }[what]?.length ?? this.port.berths.length; this.index = this.look === what && n ? (this.index + 1) % n : what === 'all' ? this.index : Math.min(this.index, Math.max(0, n - 1)); this.look = what; if (what === 'work') this.aim(this.view.side(this.index)); }
 
   // ---------- panel
   panel() {

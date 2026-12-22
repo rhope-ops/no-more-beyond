@@ -112,7 +112,7 @@ function light(box) { const c = box.getCenter(v3()), r = box.getSize(v3()).lengt
 
 // ---------- scene per view
 let shown = [], job = 0, dirty = true, allBox = new THREE.Box3(), hover = null;
-const port = new PortPage({ el, change: () => { dirty = true; dom(); } });
+const port = new PortPage({ el, change: () => { dirty = true; dom(); }, aim: (d) => { orbit.yaw = Math.atan2(d.x, d.z); orbit.pit = Math.max(-1.35, Math.min(1.35, Math.asin(d.y))); } });
 const clear = () => { port.close(); for (const g of shown) { g.userData.reset?.(); scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
 const breathe = () => new Promise((r) => setTimeout(r));
 async function rebuild() {
@@ -170,7 +170,7 @@ function actPort(dt) {
   const b = port.box(), k = on ? 1 - Math.exp(-sec * 2.2) : 1, far = b.min.distanceTo(allBox.min) + b.max.distanceTo(allBox.max); if (far > .01) { allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (!on) { light(allBox); dirty = true; } }
   if (on && ++tick % 2 === 0) light(allBox); if (on ? tick % 20 === 0 : dirty) port.refresh($('#card')); return on;
 }
-function draw(t, dt) { const T = Q.slow ? 0 : t / 1000, nine = S.view === 'nine', parts = act(dt), turning = orbit.turn && !calm && !Q.slow && S.view === 'one', moving = (ptr.size > 0 && !nine) || performance.now() - movedAt < Math.max(250, Math.min(1500, Q.gap * 2.5)), live = turning || moving || parts || (!nine && !calm && !Q.slow);
+function draw(t, dt) { const T = Q.slow ? 0 : t / 1000, nine = S.view === 'nine', parts = act(dt), turning = orbit.turn && !(inPort() && port.look === 'work') && !calm && !Q.slow && S.view === 'one', moving = (ptr.size > 0 && !nine) || performance.now() - movedAt < Math.max(250, Math.min(1500, Q.gap * 2.5)), live = turning || moving || parts || (!nine && !calm && !Q.slow);
   const want = live ? Q.s : still(); if (!live && !dirty && Math.abs(want - Q.now) < .02 && !(nine && hover >= 0 && !Q.slow && !calm)) { drawnLast = false; return; }
   if (Math.abs(want - Q.now) >= .02) { Q.now = want; size(); }
   if (live && drawnLast) Q.gap = dt; // never the gap after a sharp picture: it would count as motion

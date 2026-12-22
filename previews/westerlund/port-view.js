@@ -178,6 +178,8 @@ export class PortView {
   }
 
   // ---- what the camera can look at
+  // from the open side of a berth: above the deck, a little out and to the side. From other sides the hull of the station can hide the work
+  side(i) { return V(.5, .75, .45).transformDirection(this.berths[Math.min(i, this.berths.length - 1)].frame); }
   focus(what, i = 0) {
     const box = new THREE.Box3(), q = this.berths[Math.min(i, this.berths.length - 1)], b = q.b, { l, s } = this.S.box, wide = b.ship ? Math.min(b.ship.model.wide, b.clear) : b.clear * .5, near = (a, u, c, r) => { const p = V(a, u, c).applyMatrix4(q.frame); box.min.copy(p).addScalar(-r); box.max.copy(p).addScalar(r); return box; };
     if (what === 'berth') { const e = V(0, 0, 0); for (const a of [-S0(s), b.long + l * .5]) for (const u of [-Math.min(wide, b.deck), b.deck + s * 5]) for (const c of [-wide, Math.max(wide, b.wide[1])]) box.expandByPoint(e.set(a, u, c).applyMatrix4(q.frame)); return box; }
