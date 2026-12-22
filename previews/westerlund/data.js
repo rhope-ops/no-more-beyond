@@ -16,10 +16,12 @@ export const FLEETS = [
   ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
   ['f2-xft', 'Xenoform Threats', 'They guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
 ];
-export const KINDS = [['ship', 'Ships'], ['craft', 'Small craft'], ['station', 'Stations'], ['port', 'Port'], ['mod', 'Modules']];
+export const KINDS = [['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small craft'], ['station', 'Stations'], ['colony', 'Colonies'], ['port', 'Port'], ['mod', 'Modules']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
-export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'] };
+export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'] };
+// The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies. Every set of a faction can appear in a game: a new game picks at random
+export const SETS = (kind) => ({ role: ['R'], colony: ['K'] })[kind] || ['A', 'B'];
 export const CLASSES = [['f', 'Frigate'], ['c', 'Cruiser'], ['b', 'Capital ship']];
 export const DIRECTIONS = [
   ['c', 'Cold Frontier', 'Lonely, quiet, real'],
@@ -67,3 +69,5 @@ export const TAKE = [
   ['Sound', 'Music', 'Replace', 'Drone and pulse with no tune and no change. Your four tracks have real melodies, so I built on those.'],
   ['Sound', 'Sound effects', 'Replace', 'Short synth blips with no weight, room or distance.'],
 ];
+// the size of each role, for the label in the grid
+export const ROLE_SIZE = ['small', 'small', 'small', 'large', 'large', 'large', 'capital', 'capital', 'large', '', '', ''];

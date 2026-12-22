@@ -637,6 +637,25 @@ def laser_strain(m, r):
     return m.out((1.3, 5000, -12), (3, 1300), 2.7)
 
 
+@_laser
+def laser_burn(m, r):
+    """Slow burn: a heavy shutter opens, one low tone leans in and climbs, the metal at the far end sings and ticks, and the shutter drops."""
+    n = N(1.9)
+    t = T(n)
+    e = curve(n, (0, 0), (.10, 0), (.16, .7), (1.0, .85), (1.62, 1), (1.64, 0), (1.9, 0))
+    ph = 2 * np.pi * np.cumsum(curve(n, (0, 58), (.5, 60), (1.62, 87)) * (1 + .002 * smooth_noise(n, 5, r))) / SR
+    hum = sum(a * np.sin(k * ph + r.random() * 6) for k, a in ((1, 1), (2, .8), (3, .5), (4, .32), (6, .2), (9, .1))) * (1 + .12 * smooth_noise(n, 11, r))
+    m.add(sat(hum * e, 2), (4, 2), 0, 0, True)
+    sing = conv(r.standard_normal(n) * e, plate(r, m.ab(310, 420), .9, .7, 1.9, m.ab(2200, 5200), .2, 2600))[:, :n]
+    m.add(shaped(sing, lambda f, t: G_bp(f, 700 * 2 ** (1.3 * np.clip(t, 0, 1.7)), .8)) * e, (-10, -4), .03)
+    m.add(crackle(r, N(2.4), curve(N(2.4), (0, 0), (.15, 120), (1.6, 520), (1.7, 160), (2.4, 6)), (1500, 7500), 1.6, 1.8), (-18, -10))
+    m.add(conv(train(N(.1), (0, .035), (1, .6), 1.6, r), plate(r, 96, .7, .4, 1.8, 4200)), (2, 0))
+    m.add(conv(pulse(2.2, r, .4), plate(r, 71, 1.1, .7, 1.6, 3500)), (3, 2), 1.63)
+    m.add(sub(r, .9, 38, .18), (1, 1), 1.63)
+    m.add(grains(r, 1.0, 14, lambda q: q.gamma(1.3, .22), (1800, 5200), (.05, .2), hard=.6), (-22, -15), 1.7)  # the target cools and ticks
+    return m.out((1.6, 5200, -10), (4, 1250), 3.0, fade=.5)
+
+
 # ---- missile launch
 def _launch(f):
     return sound('missile-launch', 'Missile launch', (-16, -12))(f)
@@ -693,6 +712,30 @@ def launch_ripple(m, r):
         m.add(sub(r, .5, 50 + 4 * k, .1), (-3, -6), at + .05)
         m.add(blast(r, .3, m.ab(800, 5000), 200, .03, .05, .3, 3), (-4, -1), at + .05, p)
     return m.out((2.2, 4500, -10), (6, 1100), 2.9)
+
+
+@_launch
+def launch_rail(m, r):
+    """Catapult: magnets grab the missile one after another, faster and faster along the tube past you, a short nothing, then its motor catches far outside."""
+    at, gap = 0.0, .105
+    hits = []
+    while gap > .016:
+        hits.append(at)
+        at, gap = at + gap, gap * .855
+    for k, a in enumerate(hits):
+        u = k / (len(hits) - 1)
+        m.add(conv(pulse(3.2 - 1.6 * u, r, .3), plate(r, 62 + 60 * u, .5, .22, 1.7, m.ab(1500, 4200), .2, 1100)), (-6 + 7 * u, -7 + 6 * u), a, -.8 + 1.6 * u)
+    n = N(at + .06)
+    m.add(scrape(r, n, plate(r, 104, .4, .2, 2.6, 4200), 90, 1400) * curve(n, (0, .05), (at, 1), (at + .06, 0)), (-6, -6), 0, curve(n, (0, -.8), (at, .8)))
+    m.add(blast(r, .5, m.ab(420, 2600), 70, .05, .12, .3, 3), (2, 2), at, .5)
+    m.add(sub(r, 1.0, 34, .24), (4, 2), at)
+    b = at + .42
+    k = N(2.3)
+    t = T(k)
+    mot = jet(r, k, curve(k, (0, 900), (.25, 700), (2.3, 190)), 1.1, 1.3) * np.minimum(1, t / .03) * (np.exp(-t / .45) + .35 * np.exp(-t / 1.2))
+    m.add(shaped(mot, lambda f, t: G_lp(f, 350 + 6500 * np.exp(-t / .5))), (-9, 3), b, curve(k, (0, .3), (2.0, .95)))
+    m.add(sub(r, .9, 29, .3), (-3, -1), b)
+    return m.out((2.8, 4500, -8), (5, 1150), 3.7, fade=.7)
 
 
 # ---- missile impact
@@ -794,6 +837,20 @@ def armor_crush(m, r):
     m.add(conv(pulse(7, r, .3), plate(r, 63, .4, .16, 1.6, 900, .3, 900)), (3, -4))
     m.add(grains(r, 1.5, 85, lambda q: .10 + q.gamma(1.6, .17), (700, 6000), (.006, .03), np.array([1, 1.83, 2.61, 3.9]), hard=1.0), (-9, -9))
     return m.out((.7, 5000, -15), (3, 1400), 1.7)
+
+
+@_armor
+def armor_buckle(m, r):
+    """Two beats: the slug lands with a flat, heavy knock, the plate holds for a moment, then a frame behind it bends and lets go."""
+    m.add(crack(r, 4, 1800), (None, 0))
+    m.add(conv(pulse(m.ab(5, 2), r, .3), plate(r, m.ab(52, 78), .8, .4, 1.6, m.ab(1300, 5200), .3, 900)), (4, 4))
+    m.add(sub(r, .9, 42, .16), (4, 2))
+    m.add(blast(r, .25, m.ab(900, 4500), 200, .02, .05, .2, 4), (-3, 0))
+    n = N(.5)
+    m.add(scrape(r, n, plate(r, 91, .7, .4, 1.5, 3200, .3, 900), 46, 700) * curve(n, (0, 0), (.1, .4), (.42, 1), (.5, 0)), (0, -4), .22, curve(n, (0, -.3), (.5, .3)))
+    m.add(conv(train(N(.1), (0, .03), (1, .4), 2.2, r), plate(r, 58, 1.6, 1.1, 1.45, 3000, .3, 700)), (2, 0), .70, .3)
+    m.add(grains(r, 1.2, 28, lambda q: q.gamma(1.5, .16), (600, 4500), (.02, .09), hard=.8), (-15, -9), .74)
+    return m.out((1.6, 5000, -12), (4, 1300), 2.7, fade=.5)
 
 
 # ---- shield hit

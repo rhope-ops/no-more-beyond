@@ -1,0 +1,18 @@
+#show{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.showbar{padding:12px 20px;border-bottom:1px solid var(--line);display:grid;gap:4px}.showbar p{color:#c8cacc;max-width:110ch}.showbar .agline{color:var(--dim);font-size:14px}.showbar .agline b{font-weight:500}
+.showtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.showstage{min-height:0;overflow:auto}
+.showstage.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;padding:16px 20px;align-content:start}
+.shot{border:0}.shot .pic{display:block;width:100%;padding:0;border-radius:0;border-color:transparent;overflow:hidden}.shot .pic:hover{border-color:#6b7177}
+.shot.r-y{box-shadow:none}.shot.r-y .pic{border-color:var(--ink)}.shot.r-n{background:none;opacity:.5}
+.face{position:relative;overflow:hidden;background:#050608;aspect-ratio:16/9;color:var(--ink);text-align:left;font-weight:400}.face>canvas{width:100%;height:100%;display:block}
+.face.big{aspect-ratio:auto;height:100%;touch-action:none}.face.big>.showgl{position:absolute;width:auto;height:auto}
+.shot .cap{display:flex;justify-content:space-between;gap:12px;padding:8px 0 0;align-items:start}.shot .cap b{font:600 17px "Barlow Semi Condensed",sans-serif;margin-right:10px}.shot .cap span{font-size:14px}.shot .cap p{font-size:14px;color:#c3c6c9}
+.shot .rate{position:static;flex:none}
+.showstage.solo{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.showcard{display:grid;grid-template-columns:minmax(220px,1.3fr) auto auto minmax(200px,1fr);gap:20px;align-items:center;padding:10px 20px;background:var(--panel);border-top:1px solid var(--line)}.showcard .meta{font-size:14px;color:#c8cacc}.showcard .row{display:flex;gap:6px}.showcard textarea{height:36px}
+.bad,.wait,.empty{padding:16px;font-size:15px;color:#c8cacc}
+@media(max-width:900px){.showstage.nine{grid-template-columns:1fr}.showcard{grid-template-columns:1fr}.showcard .row{flex-wrap:wrap}.showstage.solo{overflow:auto;grid-template-rows:56vw auto}}
+.pieces{display:grid;gap:18px;align-content:start}.whole{grid-column:2/-1;border-top:1px dashed var(--line);padding-top:14px}
+.fx .v.new{position:relative;padding-top:18px}.fx .v.new::before{content:"New";position:absolute;top:0;left:0;font-size:12px;color:var(--ink)}
+@media(max-width:900px){.whole{grid-column:auto}}

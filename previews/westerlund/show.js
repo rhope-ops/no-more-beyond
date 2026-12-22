@@ -1,0 +1,77 @@
+// The show room: the elements that are not ships (combat, world, interface). Nine versions of each: three directions, three ideas in each.
+// The versions live in show-<part>.js. This file knows only the frame: a grid of nine stills, one version in motion, the picks.
+//
+// A part exports ELEMENTS: [{ id, group: 'combat' | 'world' | 'interface', name, brief, ag (one sentence about AG's version), versions: { c1: [name, line, make], ... a3 } }]
+// make(ctx) returns (or promises) a view: {
+//   scene, cam       a three.js scene and camera, or nothing for a flat screen
+//   el               an HTML element on top, drawn for 1920 x 1080 and scaled to fit, or nothing
+//   loop             seconds after which the film starts again (0: endless), still: the second that the grid shows
+//   step(t, dt)      puts everything where it is at second t. t can jump back to 0, or to `still` at once
+//   drag(dx, dy), zoom(k)   optional: the mouse in the large view (screen parts; k > 1 is away)
+//   dispose()        frees what it made }
+// ctx: { THREE, R, small: true for a grid still, calm: true for reduced motion,
+//   ship(fleet, set, key)   a promise of a copy of a real model: { g, step?, burn(power, t), free(), box, len, marks, info, u }
+//   sky(scene, look)        background, stars and surroundings light: like makeSky, but each look is made only once. Do not dispose of it }
+import { THREE, makeSky } from './stage.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { DIRECTIONS } from './data.js';
+
+const PARTS = ['weapons', 'damage', 'sky', 'charts', 'panels'], IDS = ['c1', 'l1', 'a1', 'c2', 'l2', 'a2', 'c3', 'l3', 'a3'], W = 1920, H = 1080;
+export const GROUPS = { combat: 'Combat', world: 'World', interface: 'Interface' };
+let all; const load = () => (all ??= Promise.all(PARTS.map((p) => import(`./show-${p}.js`).then((m) => m.ELEMENTS, (e) => { console.error(p, e); return []; }))).then((l) => l.flat()));
+
+export class Show {
+  // el, rate, note: makers of page parts. ship: see ctx. root: the section of the page
+  constructor({ root, el, rate, note, ship, calm, state, keep }) { Object.assign(this, { root, el, rate, note, ship, calm, S: state, keep }); this.job = 0; this.stills = new Map(); this.skies = new Map(); this.t = 0; this.play = !calm; this.size = 1; this.times = []; }
+
+  async open(group) {
+    this.group = group; this.on = true; const list = (await load()).filter((e) => e.group === group); if (!this.on || this.group !== group) return; this.list = list; const s = (this.S.show ??= {}); this.e = list.find((e) => e.id === s[group]) || list[0]; this.id = null; this.build();
+  }
+  close() { this.on = false; this.job++; this.drop(); }
+  drop() { this.view?.el?.remove(); this.view?.dispose?.(); this.view = null; }
+
+  build() {
+    const { el, root, e } = this; if (!e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing here yet. This part is still in work.' })); return; }
+    const stage = el('div', { className: 'showstage' }); this.stage = stage; const tab = (x) => el('button', { textContent: x.name, onclick: () => { this.e = x; this.id = null; this.S.show[this.group] = x.id; this.keep(); this.build(); }, attr: { 'aria-pressed': x === e } });
+    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), e.ag ? el('p', { className: 'agline' }, el('b', { textContent: 'AG’s version: ' }), e.ag) : null), stage); this.id ? this.one() : this.grid();
+  }
+
+  // ---------- nine stills
+  grid() {
+    const { el, e } = this; this.drop(); const me = ++this.job; this.stage.className = 'showstage nine'; this.stage.replaceChildren(...IDS.filter((i) => e.versions[i]).map((id) => { const [name, line] = e.versions[id], key = `el-${e.id}-${id}`, pic = el('canvas', { width: 640, height: 360 }), face = el('div', { className: 'face' }, pic); face.dataset.id = id;
+      const c = el('div', { className: 'cell shot' }, el('button', { className: 'pic', onclick: () => this.pick(id), attr: { 'aria-label': `Open ${name}` } }, face), el('div', { className: 'cap' }, el('div', {}, el('b', { textContent: name }), el('span', { className: `d-${id[0]}`, textContent: DIRECTIONS.find((d) => d[0] === id[0])[1] }), el('p', { textContent: line })), this.rate(key, name))); c.dataset.key = key; return c; }));
+    (async () => { for (const id of IDS) { const face = this.stage.querySelector(`[data-id=${id}]`); if (!face) continue; const k = `${e.id}-${id}`; try { if (!this.stills.has(k)) { await new Promise((r) => setTimeout(r)); if (me !== this.job) return; const v = await e.versions[id][2](this.ctx(true)); if (me !== this.job) { v.dispose?.(); return; } const at = v.still ?? 0; v.step(0, 0); v.step(at, 1 / 60); let img = null; if (v.scene) { this.draw(v, 960, 540, 1); img = document.createElement('canvas'); img.width = 640; img.height = 360; img.getContext('2d').drawImage(this.R.domElement, 0, 0, 640, 360); } this.stills.set(k, { img, el: v.el?.cloneNode(true) }); copyCanvas(v.el, this.stills.get(k).el); v.dispose?.(); }
+      const s = this.stills.get(k), g = face.firstChild.getContext('2d'); g.fillStyle = '#050608'; g.fillRect(0, 0, 640, 360); if (s.img) g.drawImage(s.img, 0, 0); if (s.el) { s.el.className += ' flat'; s.el.inert = true; face.append(s.el); this.fit(s.el, face); } face.classList.add('done'); } catch (x) { console.error(k, x); face.append(this.el('p', { className: 'bad', textContent: 'This version did not start.' })); } } this.onready?.(); })();
+  }
+  fit(x, box) { const k = Math.min(box.clientWidth / W, box.clientHeight / H); Object.assign(x.style, { position: 'absolute', width: `${W}px`, height: `${H}px`, left: `${(box.clientWidth - W * k) / 2}px`, top: `${(box.clientHeight - H * k) / 2}px`, transformOrigin: '0 0', transform: `scale(${k})` }); }
+
+  // ---------- one version in motion
+  pick(id) { this.id = id; this.one(); }
+  async one() {
+    const { el, e, id } = this; this.drop(); const me = ++this.job, [name, line, make] = e.versions[id], key = `el-${e.id}-${id}`, face = el('div', { className: 'face big' }, el('p', { className: 'wait', textContent: 'Starting' })), step = (d) => { const l = IDS.filter((i) => e.versions[i]); this.pick(l[(l.indexOf(id) + d + l.length) % l.length]); };
+    const go = el('button', { textContent: this.play ? 'Pause' : 'Play', onclick: () => { this.play = !this.play; go.textContent = this.play ? 'Pause' : 'Play'; } }), card = el('div', { className: 'showcard' }, el('div', {}, el('h3', { textContent: name }), el('p', { className: 'meta' }, el('span', { className: `d-${id[0]}`, textContent: DIRECTIONS.find((d) => d[0] === id[0])[1] }), ` ${line}`)), el('div', { className: 'row' }, el('button', { textContent: 'All nine', onclick: () => { this.id = null; this.grid(); } }), el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), go, el('button', { textContent: 'Replay', onclick: () => { this.t = 0; this.play = true; go.textContent = 'Pause'; } })), this.rate(key, name), this.note(key, `Note on ${name}`));
+    this.face = face; this.stage.className = 'showstage solo'; this.stage.replaceChildren(face, card); this.onready?.(); let v; try { v = await make(this.ctx(false)); } catch (x) { console.error(key, x); if (me === this.job) face.replaceChildren(el('p', { className: 'bad', textContent: 'This version did not start. Reload the page, or choose another one.' })); return; } if (me !== this.job) { v.dispose?.(); return; }
+    this.view = v; this.t = 0; face.replaceChildren(); if (v.scene) { face.append(this.gl().domElement); } if (v.el) { face.append(v.el); this.fit(v.el, face); } v.step(this.t = this.play ? 0 : v.still ?? 0, 0); this.dirty = true;
+    let hold = null; face.onpointerdown = (q) => { if (q.target.closest('button,input,a,[data-live]')) return; hold = [q.clientX, q.clientY]; face.setPointerCapture(q.pointerId); }; face.onpointermove = (q) => { if (!hold) return; v.drag?.((q.clientX - hold[0]) / face.clientWidth, (q.clientY - hold[1]) / face.clientHeight); hold = [q.clientX, q.clientY]; this.dirty = true; }; face.onpointerup = face.onpointercancel = () => { hold = null; }; face.onwheel = (q) => { if (!v.zoom) return; q.preventDefault(); v.zoom(Math.exp(q.deltaY * .001)); this.dirty = true; }; face.onclick = () => { this.dirty = true; };
+  }
+
+  ctx(small) { return { THREE, R: this.gl(), small, calm: this.calm, ship: this.ship, sky: (scene, look = {}) => { const k = JSON.stringify(look); let q = this.skies.get(k); if (!q) { const tmp = new THREE.Scene(), { stars } = makeSky(this.gl(), tmp, { size: 768, ...look }); this.skies.set(k, q = { bg: tmp.background, env: tmp.environment, stars }); } scene.background = q.bg; scene.environment = q.env; const st = new THREE.Points(q.stars.geometry, q.stars.material); st.frustumCulled = false; st.renderOrder = -1; scene.add(st); return { stars: st }; } }; }
+  gl() {
+    if (this.R) return this.R; const R = this.R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.domElement.className = 'showgl';
+    this.C = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.pass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera()); this.C.addPass(this.pass); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82); const hp = this.bloom.materialHighPassFilter, tx = 'vec4 texel = texture2D( tDiffuse, vUv );'; hp.fragmentShader = hp.fragmentShader.replace(tx, `${tx} if (!(dot(abs(texel.rgb), vec3(1.)) < 1e3)) texel = vec4(0., 0., 0., 1.);`); this.C.addPass(this.bloom); this.C.addPass(new OutputPass()); return R;
+  }
+  draw(v, w, h, ratio) { const R = this.gl(), k = `${w}x${h}x${ratio}`; if (this.k !== k) { this.k = k; R.setPixelRatio(ratio); R.setSize(w, h, false); this.C.setPixelRatio(ratio); this.C.setSize(w, h); } if (v.cam.isPerspectiveCamera && Math.abs(v.cam.aspect - w / h) > 1e-3) { v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); } this.pass.scene = v.scene; this.pass.camera = v.cam; this.C.render(); }
+  // the page calls this on every picture of the screen
+  frame(ms) {
+    if (!this.on || document.hidden) return; const v = this.view; if (!v) return; const dt = Math.min(ms, 100) / 1000, w = this.face.clientWidth, h = this.face.clientHeight; if (!w) return;
+    if (this.w !== w || this.h !== h) { this.w = w; this.h = h; if (v.el) this.fit(v.el, this.face); this.dirty = true; } if (this.play) { this.t += dt; if (v.loop && this.t > v.loop) this.t = 0; v.step(this.t, dt); } else if (!this.dirty) return; else v.step(this.t, 0); this.dirty = false;
+    // the picture keeps its 16:9 shape. Fewer pixels when the screen cannot follow, at most 4K
+    if (v.scene) { const s = Math.min(w / 16, h / 9), a = Math.floor(s * 16), b = Math.floor(s * 9), dpr = Math.min(devicePixelRatio || 1, 3840 / a); Object.assign(this.R.domElement.style, { width: `${a}px`, height: `${b}px`, left: `${(w - a) / 2}px`, top: `${(h - b) / 2}px` }); this.draw(v, a, b, dpr * this.size); }
+    this.times.push(ms); if (this.times.length >= 40) { const m = this.times.sort((x, y) => x - y)[20]; this.times = []; if (m > 21) this.size = Math.max(.35, this.size * .82); else if (m < 17.5 && this.size < 1) this.size = Math.min(1, this.size * 1.08); }
+  }
+}
+// a copy of an element loses what was drawn in its canvases
+function copyCanvas(from, to) { if (!from) return; const a = from.querySelectorAll('canvas'), b = to.querySelectorAll('canvas'); a.forEach((c, i) => { try { b[i].getContext('2d').drawImage(c, 0, 0); } catch { /* a 3D canvas has no copy */ } }); }

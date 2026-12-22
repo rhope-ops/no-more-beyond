@@ -17,7 +17,7 @@ aside{background:var(--panel);border-right:1px solid var(--line);padding:16px;ov
 aside h2{margin-top:16px}aside h2:first-child{margin-top:0}#kindbox h2,#sizebox h2{margin-top:16px}
 .list{display:grid;gap:4px}.list button{text-align:left;display:flex;justify-content:space-between}
 .list small{font-size:13px;opacity:.7}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}#kinds{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);row-gap:4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}#classes.many{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);row-gap:4px}#kinds{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);row-gap:4px}
 .seg button{padding:4px 2px;border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:3px 0 0 3px;margin:0}.seg button:last-child{border-radius:0 3px 3px 0}
 #about,#agtext{color:var(--dim);font-size:14px;margin-top:8px}
 #agbox{margin-top:auto;padding-top:16px}#agbox h2{margin-top:0}
@@ -25,7 +25,7 @@ aside h2{margin-top:16px}aside h2:first-child{margin-top:0}#kindbox h2,#sizebox 
 #stage{position:relative;overflow:hidden;background:#030405;touch-action:none}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}#gl:active{cursor:grabbing}
 #grid{position:absolute;inset:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));pointer-events:none}
-.v-fleet #grid{grid-template:repeat(2,minmax(0,1fr))/none;grid-auto-flow:row;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.v-fleet #grid{grid-template:repeat(var(--rows,2),minmax(0,1fr))/none;grid-auto-flow:row;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
 .cell{position:relative;border-right:1px solid #ffffff14;border-bottom:1px solid #ffffff14}
 .cell .top{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;gap:12px;text-shadow:0 0 6px #000}
 .cell .open{pointer-events:auto;border:0;padding:0;min-height:24px;text-align:left;font-size:18px;font-weight:600}
@@ -34,6 +34,7 @@ aside h2{margin-top:16px}aside h2:first-child{margin-top:0}#kindbox h2,#sizebox 
 .cell .rate{position:absolute;right:12px;bottom:10px}
 .cell .sub{position:absolute;left:14px;bottom:12px;font-size:14px;color:#c3c6c9;text-shadow:0 0 6px #000;right:176px}
 .v-fleet .cell .sub{bottom:52px;right:14px}
+.v-fleet #grid.many .top{flex-direction:column;gap:0}.v-fleet #grid.many .open{font-size:16px}@media(max-height:1300px),(max-width:1900px){.v-fleet #grid.many .sub{display:none}}
 .cell.r-n{background:#030405b0}.cell.r-y{box-shadow:inset 0 0 0 2px var(--ink)}
 .rate{display:flex;pointer-events:auto}.rate button{background:#0b0c0ecc;border-radius:0;margin-left:-1px;padding:2px 10px;min-height:28px;font-size:14px}.rate button[aria-pressed=true]{background:var(--ink)}
 .d-c{color:var(--c)}.d-l{color:var(--l)}.d-a{color:var(--a)}
