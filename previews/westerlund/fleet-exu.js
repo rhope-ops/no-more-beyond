@@ -1,6 +1,6 @@
 // Extrasolar Union, round 2 (key exu, the former Exun). It holds Earth, Mars, Luna and Mercury, and claims the rest. Old money, big yards, long service lives.
 import { M } from './kit.js';
-import { guide } from './yard.js';
+import { guide, holds } from './yard.js';
 export const pal = { arms: 'exu', suit: '#c4c6c2', ore: '#5f4a3c', hull: '#6b7276', hull2: '#454b50', dark: '#1a1d20', trim: '#b9bab3', rad: '#4a5055', tank: '#83888a', truss: '#555b5f', window: '#ffe2b0', bay: '#ffe7c0', engine: '#ffd2a0', fold: '#8fd0ff', beacon: '#ffffff', lens: '#1c2c3a', hot: '#6a2a14', earth: '#2d4a66', mars: '#7a4630', luna: '#a8a79f', mercury: '#3a3632', white: '#a9aaa3', c1: '#4a555c', c2: '#5d5f52', c3: '#2d4a66' };
 export const look = { wear: .3, haz: '#b9a04a', iri: '#2a3a4a', plume: '#ffd9b0' };
 const U = Math.PI * 2, OCT = [[1, .42], [.62, 1], [-.62, 1], [-1, .42], [-1, -.5], [-.7, -1], [.7, -1], [1, -.5]], CG = ['c1', 'c2', 'c1', 'white', 'c1', 'c3'];
@@ -112,3 +112,5 @@ export const models = {
     mod: ['Union modules', 'What each part of a ship does. The weapons are Union work', (k) => { k.engine = function (x, y, z, r) { bells(this, x, r, 1); }; guide(k); }],
   },
 };
+// where each ship keeps its cargo: see Yard.hold
+holds(models, { Aship1: [-49, 11.5, 3, 2.8, 0, 3], Aship2: [-222, 29.1, 2, 5.6, 0, 6.2], Aship3: [-481, 74.5, 3, 8.4, 0, 7], Acraft2: [-45, 11.6, 2, 2.8, 0, 2.5], Bship1: [-26, 10.1, 2, 2.1, 0, 1.5], Bship2: [-10, 17.5, 3, 5.6, 0, 1.5], Bship3: [-75, 43.3, 4, 8.4, 0, 2.2], Bcraft2: [-50, 9.3, 2, 2.1, 0, 1] });

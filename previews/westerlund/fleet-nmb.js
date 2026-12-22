@@ -1,7 +1,7 @@
 // NMB Corp, round 2. A company without a world: small crews, small ships, guns that are too large for them. White ceramic with exact gaps, black glass, one saffron line.
 // Each hull holds one sealed core of Xenoform matter. It shows only through thin slots, in the colour of nevenite (the NVN gauge in nevenite.js). Nothing else has that colour.
 import { M } from './kit.js';
-import { guide } from './yard.js';
+import { guide, holds } from './yard.js';
 import './arms-nmb.js';
 export const pal = { arms: 'nmb', suit: '#d6d6d0', ore: '#5d5148', hull: '#c9cac5', hull2: '#71787c', dark: '#181b1f', trim: '#e08a12', rad: '#3a4046', tank: '#bfc1bd', truss: '#4c5256', window: '#ffe0b0', bay: '#ffe6c4', engine: '#bcd4ff', fold: '#7fffd0', beacon: '#ffd9a0', glassy: '#07090c', lens: '#1a2f45', hot: '#6a2a14', nev: '#b99cf2', scuff: '#85847c', c1: '#c4c5c0', c2: '#8e9496', c3: '#c4781a', c4: '#34393e', c5: '#46596b' };
 export const look = { iri: '#26324a', wear: .08, haz: '#8b9093', plume: '#a9c6ff' };
@@ -205,3 +205,5 @@ export const models = {
     mod: ['NMB modules', 'What each part of a ship does. You can buy the weapons, but not the core', (k) => { k.engine = function (x, y, z, r) { boat(this, x, y, z, r); }; guide(k); }],
   },
 };
+// where each ship keeps its cargo: see Yard.hold
+holds(models, { Aship1: [-24, 7.5, 1, 2.1, 0, 2.2], Aship2: [78, 20.4, 1, 4.2, 0, 2], Aship3: [-20, 31.5, 4, 6.3, 0, 1], Acraft2: [11, 21.4, 2, 2.8, 0, .6], Bship1: [-20, 5.3, 1, 2.8, 0, 3.1], Bship2: [8, 17.5, 1, 4.2, 0, 2.7], Bship3: [-60, 12.5, 1, 5.6, 0, 2.5], Bcraft2: [55, 15.6, 2, 2.8, 0, 1] });

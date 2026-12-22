@@ -1,6 +1,6 @@
 // Jovian Systems Navy, round 2. A black slab tells you nothing. Everything that could name the ship is behind a door.
 import { M } from './kit.js';
-import { guide } from './yard.js';
+import { guide, holds } from './yard.js';
 export const pal = { arms: 'jsn', suit: '#8f959c', ore: '#3a3430', hull: '#1b1e24', hull2: '#282c33', dark: '#08090b', trim: '#30343a', rad: '#15171a', tank: '#1a1d21', truss: '#24272c', window: '#cfe2ff', bay: '#d8e6ff', engine: '#dfe9ff', fold: '#b8d4ff', beacon: '#cfe2ff', lens: '#3a5a8a', hot: '#3a1c14', gun: '#4a4f57', c1: '#1d2025', c2: '#24272c', c3: '#1d2025' };
 export const look = { wear: .02, haz: '#3a3f46', iri: '#141a26', plume: '#cfe0ff', panel: 22, rim: '#35425c' };
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], B = [.4, .45, 0, 1], S = [.32, .5, 0, 0];
@@ -107,3 +107,5 @@ export const models = {
     mod: ['Jovian modules, doors open', 'The Navy’s own weapons. In flight, all of this is hidden', (k) => { k.engine = function (x, y, z, r) { slit(this, x, y, z, r * 1.8, r * .6); }; G(guide)(k); }],
   },
 };
+// where each ship keeps its cargo: see Yard.hold
+holds(models, { Aship1: [-55, 8.5, 2, 2.8, 0, .6], Aship2: [-208, 22.1, 3, 4.2, 0, 1.4], Aship3: [130, 168, 3, 8.4, 0, 1], Acraft2: [-7, 14.8, 3, 2.8, 0, 2.4], Bship1: [18, 11.5, 2, 2.1, 0, 2.3], Bship2: [56, 37.9, 2, 5.6, 0, 6], Bship3: [-160, 97.9, 3, 8.4, 0, 9], Bcraft2: [0, 17, 3, 2.8, 0, 3] });

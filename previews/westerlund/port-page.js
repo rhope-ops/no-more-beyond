@@ -2,7 +2,7 @@
 import { Port, TICK } from './port.js';
 import { PortView, STATE } from './port-view.js';
 import { berths, measure, racks } from './port-site.js';
-import { GOODS, GUESTS, SIZES, WORKERS } from './port-data.js';
+import { CLASSES, GOODS, GUESTS, SIZES, WORKERS } from './port-data.js';
 
 const VIEWS = [['all', 'Station'], ['berth', 'Berth'], ['work', 'Work'], ['ship', 'Ship'], ['crew', 'Shuttle']], SPEEDS = [1, 4, 16];
 const WARM = 420;                                                   // seconds that a new port has already lived when it opens
@@ -18,7 +18,7 @@ export class PortPage {
   // station: the built model. ships: Map id -> { userData, fleet, cls }
   open(key, station, fleet, size, ships, paint) {
     this.close(); let k = this.kept.get(key);
-    if (!k) { const site = berths(station, size), models = [...ships].filter(([, s]) => !s.ride).map(([id, s]) => ({ id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...measure(s.u, size) })); k = { site, port: new Port({ size, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)) }; this.kept.set(key, k); this.run(k.port, WARM); }
+    if (!k) { const site = berths(station, size), models = [...ships].filter(([, s]) => !s.ride).map(([id, s]) => { const m = measure(s.u, size, CLASSES[s.cls].hold); return m && { id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...m }; }).filter(Boolean); k = { site, port: new Port({ size, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)) }; this.kept.set(key, k); this.run(k.port, WARM); }
     this.port = k.port; this.ships = ships; this.view = new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }
@@ -36,7 +36,7 @@ export class PortPage {
   panel() {
     const { el } = this, S = this.port.size, people = this.port.berths.length, crew = S.workers.map(([k, n]) => `${n * people} ${n * people > 1 ? { pair: 'pairs of crew', hand: 'single crew', crane: 'cranes', drone: 'drones' }[k] : WORKERS[k].name.toLowerCase()}`).join(', ');
     const press = (text, on, fn, id) => el('button', { id: id || '', textContent: text, onclick: () => { fn(); this.change(); }, attr: { 'aria-pressed': on } });
-    return el('div', { id: 'port' }, el('p', { className: 'facts', textContent: `${people} berths. ${crew}. ${S.box.cans === 1 ? 'One container at a time.' : `Each lift is a frame of ${S.box.cans} containers.`}` }),
+    return el('div', { id: 'port' }, el('p', { className: 'facts', textContent: `${people} berths. ${crew}. The deck moves along each ship to the place where its cargo is.` }),
       el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Camera' } }, ...VIEWS.map(([k, n]) => press(n, this.look === k, () => this.see(k), `p-${k}`))),
       el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Speed' } }, ...SPEEDS.map((x) => press(`${x}×`, this.speed === x, () => { this.speed = x; })), el('button', { id: 'p-skip', textContent: 'Skip 1 minute', onclick: () => { this.skip(60); this.change(); } })),
       el('p', { className: 'facts', textContent: 'Press a camera again to see the next one.' }), el('div', { id: 'p-berths' }), el('div', { id: 'p-stock' }), el('ol', { id: 'p-log', attr: { 'aria-label': 'What happens in the port' } }));

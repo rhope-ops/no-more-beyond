@@ -56,9 +56,23 @@ export class Yard extends Kit {
   spine(x, y, z, l, r, o = {}) { return this.at(x, y, z, (k) => { k.mod('gun', o.beam ? 'Spine beam' : 'Spine railgun', l * .5, 0, 0, Math.min(l * .16, r * 3)); ARMS[k.pal.arms || 'exu'].spine(k, l, r, o.beam); }, o.rx || 0, o.ry || 0, o.rz || 0); }
   crane(x, y, z, s, o = {}) { return this.mod('gun', 'Crane', x, y, z, s, 1).track(x, y, z, (k) => { k.at(0, 0, 0, (q) => q.cyl(0, s * .3, s * .3, s * .26, 0, 0, 'dark', M.bare), 0, 0, Math.PI / 2); k.truss(0, s * 2.4, s * .22, s * .5); k.box(-s * .5, s * .5, 0, s * .8, s * .4, s * .4, 'trim', M.haz); k.strut([s * 2.3, s * .5, 0], [s * 2.9, s * 1.3, 0], s * .06, 'dark', M.bare); for (const e of [-1, 1]) k.strut([s * 2.9, s * 1.3, 0], [s * 3.2, s * 1.2, e * s * .22], s * .05, 'trim', M.haz); }, { amp: 1, slow: 1, ...o }); } // crane: hazard counterweight, lattice arm, claw
   dock(x, y, z, s) { (this.info.docks ??= []).push({ p: V(x, y, z).applyMatrix4(this.m), d: V(1, 0, 0).transformDirection(this.m), s }); this.cyl(x, x + s * .5, s, s, y, z, 'hull2', M.hull); this.ring(x + s * .5, s * .86, s * .14, s * .1, 'trim', M.haz, { y, z, n: 28 }); this.cyl(x + s * .5, x + s * .53, s * .6, s * .6, y, z, 'dark', M.dark); return this.radial(4, () => this.box(x + s * .56, y + s * .86, z, s * .1, s * .1, s * .1, 'beacon', M.glow)); }
-  can(x, y, z, l, s, col) { // cargo container: ribs, corner frame, doors
-    if (this.cur.kind === 'loose') this.cur.o.cans++;
-    this.box(x, y, z, l, s, s, col, M.hull, { bevel: s * .02 }); for (const e of [-.5, .5]) this.box(x + l * e, y, z, s * .1, s * 1.05, s * 1.05, 'dark', M.dark, { bevel: s * .02 }); this.row(4, x - l * .3, x + l * .3, (q) => this.box(q, y, z, s * .07, s * 1.03, s * 1.03, col, M.hull, { bevel: s * .01 })); return this; }
+  // cargo containers: a bundle of four long ones, each with ribs and corner frames. One of the four is one load at a port, so each has a place in info.units (see port-site.js)
+  can(x, y, z, l, s, col) {
+    const h = s / 2; if (this.cur.kind === 'loose') this.cur.o.cans += 4; let q = this.cur, still = true; while (q) { if (q.kind === 'spin') still = false; q = q.parent; }
+    for (const a of [-.5, .5]) for (const b of [-.5, .5]) {
+      const Y = y + a * h, Z = z + b * h, w = h * .97; this.box(x, Y, Z, l, w, w, col, M.hull, { bevel: h * .03 }); this.row(4, x - l * .32, x + l * .32, (u) => this.box(u, Y, Z, h * .12, h * .995, h * .995, col, M.hull, { bevel: 0 }));
+      if (still && this.cur.kind === 'loose') (this.info.units ??= []).push({ p: V(x, Y, Z).applyMatrix4(this.m).toArray(), up: V(0, 1, 0).transformDirection(this.m).toArray(), way: V(1, 0, 0).transformDirection(this.m).toArray(), l, s: h, tint: [...this.c(col)].slice(0, 3) });
+    }
+    for (const e of [-.5, .5]) this.box(x + l * e, y, z, s * .08, s * 1.03, s * 1.03, 'dark', M.dark, { bevel: s * .02 }); return this;
+  }
+  // The place where a ship keeps cargo inside: n doors in a row on its upper side. Each door is two leaves in a low frame, flush with the hull. At a port the leaves slide apart and the cargo comes out here.
+  // x: middle of the row, y: height of the hull there, s: height of one container (a door is 4.3 s long and 1.3 s wide), z: to the side, d: how far the hold house goes down, where the hull is not flat
+  hold(x, y, n = 3, s = 3, z = 0, d = 0) {
+    const l = s * 4.3, P = l * 1.16, t = s * .1, X = (i) => x + (i - (n - 1) / 2) * P;
+    if (d) this.box(x, y - d / 2, z, P * n + s * .1, d, s * 1.5, 'hull', M.hull, { bevel: s * .06 }); this.box(x, y + t * .2, z, P * n + s * .3, t * 1.6, s * 1.62, 'dark', M.dark, { bevel: s * .02 });
+    for (let i = 0; i < n; i++) { for (const e of [-1, 1]) { this.box(X(i), y + t, z + e * s * .325, l * .985, t, s * .63, 'hull2', M.hull, { bevel: s * .02 }); this.box(X(i), y + t * 1.1, z + e * s * .73, l * .98, t * 1.3, s * .1, 'trim', M.haz, { bevel: s * .01 }); } (this.info.holds ??= []).push({ p: V(X(i), y + t * 1.5, z).applyMatrix4(this.m).toArray(), l: l * .93, s }); }
+    return this;
+  }
   // ---- mining: big lasers break the rock, small tugs bring the pieces, and crew cut them up in an open bay
   rock(x, y, z, r, col = 'dark') { const n = 6, S = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 2 - 1, q = Math.max(.12, Math.sqrt(1 - t * t * .97)) * r; return [x + t * r * this.rand(.95, 1.05), q * this.rand(.78, 1.08), q * this.rand(.78, 1.08), y + r * this.rand(-.07, .07), z + r * this.rand(-.07, .07)]; }); return this.loft(S, 'hexv', col, M.plain, { smooth: false }); }
   cutter(x, y, z, s, o = {}) { this.mod('gun', 'Mining laser', x, y, z, s * 1.3, 1); return this.track(x, y, z, (k) => ARMS[k.pal.arms || 'exu'].cut(k, s), { amp: .25, slow: 1, ...o }); }
@@ -99,6 +113,8 @@ export class Yard extends Kit {
     for (const p of this.all) { p.geo = p.pos.length ? geo(p) : null; p.pts = extremes(p.pos); for (const k of ['pos', 'nor', 'col', 'mat']) p[k] = null; } return { whole, tris: o / 9 };
   }
 }
+// the cargo places of a fleet, one line for each model: { Aship1: [x, y, n, s, z, d] }, see Yard.hold
+export const holds = (models, list) => { for (const [at, h] of Object.entries(list)) { const m = models[at[0]][at.slice(1)], fn = m[2]; m[2] = (k) => { fn(k); k.hold(...h); }; } return models; };
 export const guide = (k) => { // the module guide: every module once, on one bench
   const T = (name, x, z, fn) => k.at(x, 0, z, (q) => { q.marks[name] = [x, 0, z]; fn(q); }), a = -150, d = 60;
   k.at(0, -14, 0, (q) => { q.truss(-190, 190, 10, 0, -45); q.truss(-190, 190, 10, 0, 45); q.row(7, -180, 180, (x) => q.box(x, 0, 0, 5, 4, 100, 'dark', M.dark)); });

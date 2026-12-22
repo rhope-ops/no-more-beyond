@@ -1,6 +1,6 @@
 // Golden Federation, round 2. An old state that still parades. Its ships are laid down like liners: frames first, then armour in overlapping strakes.
 import { M } from './kit.js';
-import { guide } from './yard.js';
+import { guide, holds } from './yard.js';
 import './arms-gfd.js';
 export const pal = { arms: 'gfd', suit: '#c9c3b0', ore: '#5b4636', hull: '#20293b', hull2: '#171d2b', hull3: '#2a3448', dark: '#121419', trim: '#8f7440', brass: '#927543', brass2: '#6f6040', verd: '#666b4e', enamel: '#cbc5b4', gun: '#4b4f55', rad: '#3a3a40', tank: '#b9b3a2', truss: '#6b5a38', window: '#ffc878', bay: '#ffd08a', engine: '#ffd0a0', fold: '#ffc070', beacon: '#ff7a50', lens: '#1a2230', hot: '#6a2a14', navy: '#2b3c62', ivory: '#b8b2a0', ochre: '#94712f', green: '#2f5f48', ox: '#6a2226', c1: '#2b3c62', c2: '#94712f', c3: '#6a2226' };
 export const look = { wear: .34, haz: '#a8843f', iri: '#2c2a22', plume: '#ffc896' };
@@ -164,3 +164,5 @@ export const models = {
     mod: ['Federation modules', 'What each part of a ship does. The weapons come from the state arsenal', (k) => { k.engine = function (x, y, z, r) { annulus(this, x, y, z, r); }; guide(k); }],
   },
 };
+// where each ship keeps its cargo: see Yard.hold
+holds(models, { Aship1: [-54, 15.3, 2, 2.1, 0, 2.4], Aship2: [255, 28.3, 2, 4.2, 0, 5.3], Aship3: [448, 59.4, 3, 8.4, 0, 3.4], Acraft2: [-18, 22.2, 1, 2.8, 0, 3], Bship1: [43, 13.5, 1, 2.8, 0, 3.4], Bship2: [-171, 39.3, 2, 5.6, 0, 7.6], Bship3: [-60, 66.8, 4, 8.4, 0, 9.2], Bcraft2: [15, 25.1, 1, 2.8, 0, 3.2] });

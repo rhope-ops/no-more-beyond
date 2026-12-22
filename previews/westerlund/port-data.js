@@ -1,6 +1,6 @@
 // The living port: every number and every word, no rules. All values are placeholders for the game (metres, seconds, credits).
 
-// Goods. way: how it moves. A "load" is one container frame of the station size (see SIZES.box)
+// Goods. way: how it moves. A "load" is one container or one stack of crates. Its size comes from the ship that carries it (see port-site.js)
 export const GOODS = {
   food: { name: 'Food', way: 'box', base: 60, col: '#6f8f5a' },
   ore: { name: 'Ore', way: 'box', base: 35, col: '#8a5a3c' },
@@ -11,17 +11,17 @@ export const GOODS = {
 };
 
 // Every column of the deck has one worker. slow: heavy loads take longer to clamp
-// haul: speed of a load between the deck and the stores (m/s), lift: seconds between two of them
+// haul: speed of a load on the deck (m/s; on the boom behind the deck it is faster), lift: seconds between two of them, off: free space between the middle of a ship and the deck, box: the biggest container that the deck can take
 // Station sizes. crew works by hand; cranes and drones work alone. gap: free width that a berth needs, fit: half width of the widest ship that must find a berth
 export const SIZES = {
   1: { berths: 2, pier: { least: 2, arms: 2, reach: 75 }, gap: 90, fit: 50, classes: [6, 0, 0], ships: 7, hold: 2, next: [35, 110], pace: .45,
-    box: { l: 12, s: 3, cans: 1 }, deck: { rows: 3, cols: 4 }, slow: 1, lines: 1, flow: .25, lift: 7, haul: 3, tube: 8, miners: 2, shuttles: 1,
+    box: { l: 14, s: 3 }, off: 3, deck: { rows: 3, cols: 4 }, slow: 1, lines: 1, flow: .25, lift: 7, haul: 3, tube: 8, miners: 2, shuttles: 1,
     workers: [['pair', 2], ['hand', 2]], cap: 30 },
   2: { berths: 4, pier: { least: 3, arms: 4, reach: 250 }, gap: 180, fit: 137, classes: [4, 5, 0], ships: 12, hold: 3, next: [14, 45], pace: 1.6,
-    box: { l: 24, s: 6, cans: 8 }, deck: { rows: 3, cols: 4 }, slow: 1.2, lines: 2, flow: .8, lift: 5, haul: 8, tube: 16, miners: 3, shuttles: 3,
+    box: { l: 30.5, s: 6.4 }, off: 8, deck: { rows: 3, cols: 4 }, slow: 1.2, lines: 2, flow: .8, lift: 5, haul: 8, tube: 16, miners: 3, shuttles: 3,
     workers: [['crane', 1], ['pair', 1], ['hand', 2]], cap: 60 },
   3: { berths: 6, pier: { least: 4, arms: 4, reach: 660 }, gap: 420, fit: 377, classes: [2, 6, 2], ships: 18, hold: 4, next: [8, 30], pace: 5,
-    box: { l: 48, s: 12, cans: 64 }, deck: { rows: 4, cols: 5 }, slow: 1.7, lines: 3, flow: 2.2, lift: 3, haul: 24, tube: 30, miners: 4, shuttles: 5,
+    box: { l: 51, s: 12 }, off: 20, deck: { rows: 4, cols: 5 }, slow: 1.7, lines: 3, flow: 2.2, lift: 3, haul: 24, tube: 30, miners: 4, shuttles: 5,
     workers: [['crane', 2], ['drone', 3]], cap: 140 },
 };
 
@@ -33,11 +33,11 @@ export const WORKERS = {
   drone: { name: 'Drone', speed: 22, push: 9, grab: 2, does: ['crate', 'box'], stuck: .02 },
 };
 
-// Ship classes: hold in loads for the three station sizes (a load is bigger at a big station), crew, tank, top speed and thrust, seconds before the captain has had enough
+// Ship classes: hold in loads, crew, tank, top speed and thrust, seconds before the captain has had enough
 export const CLASSES = [
-  { hold: [6, 3, 1], crew: 14, tank: 3, top: 26, push: 2.2, turn: 9, wait: [150, 320] },
-  { hold: [14, 14, 6], crew: 90, tank: 7, top: 60, push: 3, turn: 16, wait: [200, 420] },
-  { hold: [30, 30, 30], crew: 600, tank: 16, top: 120, push: 3.6, turn: 30, wait: [260, 520] },
+  { hold: 6, crew: 14, tank: 3, top: 26, push: 2.2, turn: 9, wait: [150, 320] },
+  { hold: 14, crew: 90, tank: 7, top: 60, push: 3, turn: 16, wait: [200, 420] },
+  { hold: 30, crew: 600, tank: 16, top: 120, push: 3.6, turn: 30, wait: [260, 520] },
 ];
 
 // Crew shuttles: seats, speed, seconds at a hatch, seconds of rest between trips. bay: middle of a parked shuttle, door: the iris at the mouth of its hangar, ready: seconds from the first light to the start, room: clear space between two shuttles
@@ -50,7 +50,7 @@ export const MINER_NAMES = { spc: ['Pay Dirt', 'Rust Bucket', 'Hard Luck', 'Grav
 
 // What a station makes and uses, in loads per minute, times pace of the size
 export const WORK = {
-  spc: { makes: { ore: .9, water: .6 }, uses: { food: .5, parts: .4, supplies: .3, fuel: .3 } },
+  spc: { makes: { parts: .7, water: .6 }, uses: { ore: .8, food: .5, supplies: .3, fuel: .3 } },
   exu: { makes: { parts: .8, food: .5 }, uses: { ore: .8, water: .5, supplies: .4, fuel: .6 } },
   jsn: { makes: { fuel: 1.2 }, uses: { food: .4, parts: .5, supplies: .4, water: .3 } },
   nmb: { makes: { parts: .9, supplies: .5 }, uses: { ore: .8, food: .4, water: .3, fuel: .5 } },

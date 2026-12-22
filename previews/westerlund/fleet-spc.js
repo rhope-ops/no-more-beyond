@@ -1,6 +1,6 @@
 // Spacers, round 2. Working haulers owned by families: everything is a standard part, clamped on where it is needed, and paid for twice.
 import { M } from './kit.js';
-import { guide } from './yard.js';
+import { guide, holds } from './yard.js';
 export const pal = { arms: 'spc', soil: '#3a2a1c', g1: '#3f6b2c', g2: '#5d8a35', g3: '#2c5230', g4: '#86a046', bloom: '#c98a9a', grow: '#ffd6c0', suit: '#c9a05a', ore: '#6b4a34', hull: '#8b867b', hull2: '#56524b', dark: '#24231f', trim: '#c08a2a', rad: '#5d6266', tank: '#938d80', truss: '#6e6a60', window: '#ffcf8a', bay: '#ffd9a0', engine: '#cfe0ff', fold: '#ffe08a', beacon: '#59ff9c', lens: '#20303a', hot: '#6a2a14', foil: '#8a6a34', rust: '#6d3f2c', teal: '#38504e', ochre: '#77613a', navy: '#33414f', bone: '#8f8878', olive: '#4e513c', c1: '#6d3f2c', c2: '#38504e', c3: '#77613a' };
 export const look = { wear: .62, haz: '#c9922a', iri: '#3a4a50', plume: '#b6cfff' };
 const C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'rust'], U = Math.PI * 2;
@@ -122,3 +122,5 @@ export const models = {
     mod: ['Spacer modules', 'What each part of a ship does. The weapons are Spacer work', guide],
   },
 };
+// where each ship keeps its cargo: see Yard.hold
+holds(models, { Aship1: [51, 8.3, 1, 2.8, 0, 2.6], Aship2: [255, 17.6, 1, 4.2, 0, 4.5], Aship3: [607, 121.3, 2, 8.4, 0, 8], Acraft2: [48, 14.7, 1, 2.8, 0, 3], Bship1: [51, 7.6, 1, 2.1, 0, 7], Bship2: [-42, 46.6, 1, 4.2, 0, 5], Bship3: [430, 135.5, 1, 8.4, 0, 6], Bcraft2: [36, 15, 1, 2.8, 0, 3] });
