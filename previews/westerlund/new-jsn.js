@@ -3,6 +3,7 @@
 // Deep grooves part the slabs. In them lie the keel and the cold plates, with a slab of armour on both sides. No crew ring: a warship makes its own gravity. From ahead each ship is one black square with grooves. In a fight the slabs move apart, then the doors open. A ship that loses a slab still has the others.
 import { M } from './kit.js';
 import { pal, look } from './fleet-jsn.js';
+import { wing, carrier } from './wing-jsn.js';
 export { pal, look };
 const U = Math.PI * 2, B = [.4, .45, 0, 1], EDGE = [.3, .6, 0, 0];
 const G = (fn) => (k) => { const h = k.pal; k.pal = { ...h, hull: h.gun, hull2: '#33373d' }; fn(k); k.pal = h; };
@@ -12,6 +13,9 @@ const hatch = (k, x, y, z, l, w, d, fn, o = {}) => k.at(x, y, z, (q) => { const 
 const nose = (k, x, L, r, d, o = {}) => hatch(k, x, 0, 0, r * 2.5, r * 2.9, d, G((g) => g.spine(0, d * .92 - L, 0, L, r, { rz: U / 4, beam: o.beam })), { rz: -U / 4, bare: 1, from: o.from ?? .3 });
 // a line of engine light across the back end of a slab
 const slit = (k, x, w, h) => { k.box(x + h * .4, 0, 0, h * 1.4, h * 1.7, w * 1.06, 'dark', M.dark, { bevel: h * .1 }); k.box(x - h * .32, 0, 0, h * .1, h * .8, w * .96, 'engine', M.glow, { bevel: .02 }); const n = Math.max(1, Math.round(w / h / 2)); for (let i = 0; i < n; i++) k.exhaust(x - h * .3, 0, (i - (n - 1) / 2) * w / n, h * .75, w / n / h * .6); };
+// Lights of a true size, on the side of a slab: a hatch of 2 m is a thin cold frame, a lamp of .4 m stands beside it, and a deck is 3 m high. A small ship has a few, a large ship has hundreds. n: decks
+const pins = (k, x, y, z, l, n) => { const p = (a, b, w, h, c, m) => k.quad(new k.V(a - w / 2, b - h / 2, z + .06), new k.V(a + w / 2, b - h / 2, z + .06), new k.V(a + w / 2, b + h / 2, z + .06), new k.V(a - w / 2, b + h / 2, z + .06), k.c(c), m), c = Math.max(2, Math.min(40, Math.round(l / 14))); let q = Math.round(l * 7 + x * x) % 9973 + 1; const r = () => (q = (q * 16807 + 11) % 2147483647) / 2147483647;
+  for (let j = 0; j < n; j++) for (let i = 0; i < c; i++) { const a = x + (i + .5 - c / 2) * l / c + r() * 4, b = y - j * 3, d = r(); if (d < .35) { for (const e of [-1, 1]) { p(a + e * .6, b, .1, 2.1, 'fold', [1, 0, .7, 0]); p(a, b + e, 1.3, .1, 'fold', [1, 0, .7, 0]); } p(a + 1.4, b + .8, .4, .4, 'fold', M.glow); } else if (d < .75) for (let e = 0; e < 3; e++) p(a + e * 2.2, b, .8, .5, 'window', [.2, 0, .8, 0]); } };
 // The slab. Its edges carry a thin strip of polished metal: the outline that you see against black space
 const slab = (k, l, h, w) => { const b = h * .035; k.box(0, 0, 0, l, h, w, 'hull', B, { bevel: b }); for (const y of [-1, 1]) { for (const z of [-1, 1]) k.box(0, y * (h / 2 - b * .55), z * (w / 2 - b * .55), l - b * 2, b * .8, b * .8, '#6a7480', EDGE, { bevel: b * .2 }); for (const x of [-1, 1]) k.box(x * (l / 2 - b * .55), y * (h / 2 - b * .55), 0, b * .8, b * .8, w - b * 2, '#6a7480', EDGE, { bevel: b * .2 }); } for (const z of [-1, 1]) for (const x of [-1, 1]) k.box(x * (l / 2 - b * .55), 0, z * (w / 2 - b * .55), b * .8, h - b * 2, b * .8, '#6a7480', EDGE, { bevel: b * .2 }); };
 // Keel and slabs. o.at: slabs from the top down, [name, x of the middle, y, thickness, way that it moves in a fight, length]. w: width, core: half the side of the keel.
@@ -19,7 +23,7 @@ const slab = (k, l, h, w) => { const b = h * .035; k.box(0, 0, 0, l, h, w, 'hull
 const stack = (k, o, arm) => { const A = o.at, n = A.length, y0 = A[0][2], y1 = A[n - 1][2]; k.box(0, (y0 + y1) / 2, 0, o.core * 2, y0 - y1, o.core * 2, 'hull2', B); k.marks.folder = [0, A[o.fold ?? 0][2], 0];
   for (let i = 0; i + 1 < n; i++) { const [, xa, ya, ha, , la] = A[i], [, xb, yb, hb, , lb] = A[i + 1], f = Math.max(xa - la / 2, xb - lb / 2), e = Math.min(xa + la / 2, xb + lb / 2), top = ya - ha / 2, bot = yb + hb / 2, y = (top + bot) / 2, H = top - bot + o.sink * 2, m = H * .5 + 4;
     { const a = f + m, b = e - m; k.box((a + b) / 2, y, 0, b - a, H, o.w * .42, 'dark', M.dark, { bevel: 1 }); const c = Math.max(2, Math.round((b - a) / (o.w * .11))); for (let j = 0; j < c; j++) k.box(a + (b - a) * (j + .5) / c, y, 0, (b - a) / c * .34, H, o.w * .84, 'hull2', B, { bevel: .3 }); } } // cold plates: they stand across the groove and carry the slabs
-  A.forEach(([name, x, y, h, up, l], i) => k.sec(name, [0, y, 0], [.1, Math.sign(y) || .2, .1], (q) => q.open({ slide: [0, up, 0], from: 0, to: .35 }, (g) => g.at(x, y, 0, (p) => { slab(p, l, h, o.w); arm(p, i, h, l); })), { dist: o.dist })); };
+  A.forEach(([name, x, y, h, up, l], i) => k.sec(name, [0, y, 0], [.1, Math.sign(y) || .2, .1], (q) => q.open({ slide: [0, up, 0], from: 0, to: .35 }, (g) => g.at(x, y, 0, (p) => { slab(p, l, h, o.w); p.mir((v) => { for (const e of [-1, 1]) pins(v, e * l * .02, h * (e > 0 ? .44 : -.4), o.w / 2, l * .86, Math.max(1, Math.round(h / 60))); }); arm(p, i, h, l); })), { dist: o.dist })); };
 // sides of a slab: one weapon on port and one on starboard
 const side = (k, w, x, l, h, d, fn, from) => k.mir((q) => hatch(q, x, 0, w / 2, l, h, d, G(fn), { rx: U / 4, from }));
 const rail = (s) => (v) => v.rail(-s, 0, 0, s, { wait: 1 }), laser = (s) => (v) => v.laser(-s * .9, 0, 0, s, { wait: 1 }), guard = (s) => (v) => v.guard(0, 0, 0, s, { wait: 1 });
@@ -58,6 +62,8 @@ const sovereign = (k) => { const W = 700;
 
 export const langs = { P: ['Echelon', 'Square slabs, each a step from the next. Every slab has its own long gun, and the step gives it a free mouth.'] };
 export const models = { P: {
+  ...wing,
+  carrier1: ['Kallichore', 'Carrier: twenty pilots behind four rows of closed doors. You see them when it is too late', (k) => carrier(k, { G, hatch, nose, slit, stack, side, deck, rail, laser, guard, pins })],
   ship1: ['Aitne', 'Scout: two slabs, one step', scout],
   ship2: ['Eukelade', 'Guard cruiser: three slabs on edge', cruiser],
   ship3: ['Hegemone', 'Capital ship: four slabs in a stair, and a long gun in each', capital],
