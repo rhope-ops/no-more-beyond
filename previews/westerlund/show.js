@@ -44,7 +44,7 @@ export class Show {
   build() {
     const { el, root, e } = this; if (!e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing here yet. This part is still in work.' })); return; }
     const stage = el('div', { className: 'showstage' }); this.stage = stage; const tab = (x) => el('button', { textContent: x.name, onclick: () => { this.e = x; this.id = null; this.S.show[this.group] = x.id; this.keep(); this.build(); }, attr: { 'aria-pressed': x === e } });
-    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), e.ag ? el('p', { className: 'agline' }, el('b', { textContent: 'AG’s version: ' }), e.ag) : null, WEAK[e.id] ? el('p', { className: 'agline' }, el('b', { textContent: 'Weak points: ' }), WEAK[e.id].replace(/{(\w\d)}/g, (_, i) => e.versions[i]?.[0] ?? i)) : null, e.ag && !this.id ? this.theirs(e) : null), stage); this.id ? this.one() : this.grid();
+    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), e.ag ? el('p', { className: 'agline' }, el('b', { textContent: 'AG’s version: ' }), e.ag) : null, WEAK[e.id] ? el('p', { className: 'agline' }, el('b', { textContent: 'Weak points: ' }), WEAK[e.id].replace(/{(\w\d)}/g, (_, i) => `“${e.versions[i]?.[0] ?? i}”`)) : null, e.ag && !this.id ? this.theirs(e) : null), stage); this.id ? this.one() : this.grid();
   }
 
   // ---------- nine stills
