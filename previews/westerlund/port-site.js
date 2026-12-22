@@ -40,7 +40,9 @@ export const racks = (u) => u.parts.some((p) => p.kind === 'loose');
 // A ship for the port: length, half width and the height of its hull under the cranes. a counts from the nose to the back
 export function measure(u, size) {
   const S = SIZES[size], b = u.box, at = roof(u.parts), wide = Math.max(b.max.y, -b.min.y, b.max.z, -b.min.z), len = b.max.x - b.min.x, hatches = [];
-  for (let c = 0; c < S.deck.cols; c++) { const a = Math.min(S.box.l * (.9 + c * 1.2) - S.tube, len * .8), x = b.max.x - Math.max(len * .06, a); const e = S.box.l * .5, h = at(x), nose = at(x + e), back = at(x - e), flat = Math.min(Math.abs(nose - h), Math.abs(back - h)) > S.box.s; hatches.push({ a: b.max.x - x, u: h, tilt: flat ? 0 : Math.max(-.6, Math.min(.6, Math.atan((back - nose) / 2 / e))) }); }
+  const first = Math.max(len * .06, S.box.l * .9 - S.tube); let a = first;
+  for (let c = 0; c < S.deck.cols; c++) { const next = first + c * S.box.l * 1.2; if (next < len * .8) a = next; const x = b.max.x - a; // a short ship: the last columns share one hatch
+    const e = S.box.l * .5, h = at(x), nose = at(x + e), back = at(x - e), flat = Math.min(Math.abs(nose - h), Math.abs(back - h)) > S.box.s; hatches.push({ a: b.max.x - x, u: h, tilt: flat ? 0 : Math.max(-.6, Math.min(.6, Math.atan((back - nose) / 2 / e))) }); }
   return { len, wide, hatches, mid: (b.max.x + b.min.x) / 2, open: racks(u) }; // open: the cargo hangs outside. Other ships need doors
 
 }

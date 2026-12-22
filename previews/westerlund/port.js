@@ -126,10 +126,11 @@ export class Port {
 
   // ---- prices: a full store pays little, an empty one pays much
   price(g) { return GOODS[g].base * (1.9 - 1.5 * clamp(this.stock[g] / this.cap, 0, 1)); }
+  wants(ship, g) { const p = this.price(g); return this.stock[g] >= 1 && p <= GOODS[g].base * ship.most && ship.cash >= p && this.room(ship) >= 1; } // would the ship buy one load now
   deal(ship, g, way) { // way 'in': the ship sells one load; 'out': it buys one. true when both sides agree
     const p = this.price(g), base = GOODS[g].base;
     if (way === 'in') { if (ship.hold[g] < 1 || p < base * ship.least || this.cash < p || this.stock[g] + this.coming(g) + 1 > this.cap) return false; ship.cash += p; this.cash -= p; }
-    else { if (this.stock[g] < 1 || p > base * ship.most || ship.cash < p || this.room(ship) < 1) return false; ship.cash -= p; this.cash += p; }
+    else { if (!this.wants(ship, g)) return false; ship.cash -= p; this.cash += p; }
     return true;
   }
   coming(g) { let n = 0; for (const b of this.berths) { for (const q of b.slots) if (q.load?.good === g) n++; for (const w of b.workers) if (w.job?.good === g && w.job.way === 'in') n++; for (const h of b.hauls) if (h.load.good === g) n++; } return n; }
@@ -215,7 +216,7 @@ export class Port {
   store(b, dt) {
     for (const h of b.hauls) if ((h.t += dt) >= h.T) { h.over = true; if (h.way === 'in') this.stock[h.load.good]++; else { h.slot.load = h.load; h.slot.kept = false; } } if (b.hauls.some((h) => h.over)) b.hauls = b.hauls.filter((h) => !h.over);
     if ((b.lift -= dt) > 0) return; const s = b.ship, back = b.free((x) => x.load && (x.load.way === 'in' || x.load.ship !== s || s.state !== 'work'));
-    const sells = s?.state === 'work' && this.t < s.until - 25 && b.slots.filter((x) => x.load || x.kept).length <= b.slots.length * .6, g = sells && s.buys.filter((x) => this.stock[x] >= 1).sort((x, y) => this.price(x) / GOODS[x].base - this.price(y) / GOODS[y].base)[0], e = g && b.free((x) => !x.load), out = !!e, busy = b.hauls[0]?.way;
+    const sells = s?.state === 'work' && this.t < s.until - 25 && b.slots.filter((x) => x.load || x.kept).length <= b.slots.length * .6, g = sells && s.buys.filter((x) => this.wants(s, x)).sort((x, y) => this.price(x) / GOODS[x].base - this.price(y) / GOODS[y].base)[0], e = g && b.free((x) => !x.load), out = !!e, busy = b.hauls[0]?.way;
     const way = busy || (back && out ? (b.last === 'in' ? 'out' : 'in') : back ? 'in' : 'out'); if (busy && b.run >= 5 && (busy === 'in' ? out : back)) return; const q = way === 'in' ? back : e; if (!q) return;
     const P = b.path(q), d = P.slice(1).map((p, i) => len(sub(p, P[i]))), v = this.size.haul, T = d.reduce((a, x) => a + x, 0) / v, meet = way === 'in' ? this.t + (d[0] + d[1]) / v : 0, gap = this.size.lift * .8; if (b.hauls.some((h) => Math.abs(h.meet - meet) < gap)) { if (way === 'in') return; }
     if (way === 'in') { if (q.load.way === 'out') { q.load.ship.cash += q.load.paid; this.cash -= q.load.paid; q.load.ship.due--; } b.hauls.push({ load: q.load, way, slot: q, t: 0, T, meet }); q.load = null; }

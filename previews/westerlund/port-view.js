@@ -112,7 +112,7 @@ export class PortView {
   // ---- cargo doors of a ship that hides its cargo: a low frame, a dark shaft and two leaves that slide apart
   doors(s, v, dt) {
     const { l, s: h } = this.S.box, lid = this.lids.get(s) || this.lids.set(s, []).get(s), work = s.berth && ['connect', 'work'].includes(s.state), tone = DOOR[s.model.fleet], top = s.model.mid + s.model.len / 2; let was = -1;
-    s.model.hatches.forEach((q, i) => { if (Math.abs(q.a - was) < l * 1.15 && was >= 0) return; was = q.a; const on = work && s.berth.workers.some((w) => w.job && w.cols[0] === i), o = lid[i] = near(lid[i] || 0, on ? 1 : 0, dt * this.port.pace / 2.2); if (i && s.hold0 < s.model.hatches.length && !o) return; const x = 0, y = 0, F = (this.m2 ??= new THREE.Matrix4()).makeRotationZ(-q.tilt).setPosition(top - q.a, q.u, 0).premultiply(v.g.matrix);
+    s.model.hatches.forEach((q, i) => { if (q.a === was) return; was = q.a; const on = work && s.berth.workers.some((w) => w.job && s.model.hatches[w.cols[0]].a === q.a), o = lid[i] = near(lid[i] || 0, on ? 1 : 0, dt * this.port.pace / 2.2); if (i && s.hold0 < s.model.hatches.length && !o) return; const x = 0, y = 0, F = (this.m2 ??= new THREE.Matrix4()).makeRotationZ(-q.tilt).setPosition(top - q.a, q.u, 0).premultiply(v.g.matrix);
       this.slab(F, x, y - h * .5, 0, l * 1.12, h * 1.1, h * 1.3, tone[0]); if (o > .01) this.slab(F, x, y + h * .03, 0, l * 1.02, h * .08, h * 1.1, BLACK); for (const e of [-1, 1]) { this.slab(F, x + e * l * .54, y + h * .06, 0, h * .1, h * .16, h * 1.3, tone[1]); this.slab(F, x, y + h * .12, e * h * (.29 + .57 * o), l * 1.05, h * .07, h * .58, tone[0]); } });
   }
   // racks of a ship that carries its cargo outside show what is in the hold. The last containers go first
