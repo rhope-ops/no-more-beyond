@@ -38,7 +38,7 @@ export class Show {
   build() {
     const { el, root, e } = this; if (!e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing here yet. This part is still in work.' })); return; }
     const stage = el('div', { className: 'showstage' }); this.stage = stage; const tab = (x) => el('button', { textContent: x.name, onclick: () => { this.e = x; this.id = null; this.S.show[this.group] = x.id; this.keep(); this.build(); }, attr: { 'aria-pressed': x === e } });
-    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), e.ag ? el('p', { className: 'agline' }, el('b', { textContent: 'AG’s version: ' }), e.ag) : null), stage); this.id ? this.one() : this.grid();
+    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), e.ag ? el('p', { className: 'agline' }, el('b', { textContent: 'AG’s version: ' }), e.ag) : null, e.ag && !this.id ? this.theirs(e) : null), stage); this.id ? this.one() : this.grid();
   }
 
   // ---------- nine stills
@@ -66,6 +66,8 @@ export class Show {
     this.C = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.pass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera()); this.C.addPass(this.pass); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82); const hp = this.bloom.materialHighPassFilter, tx = 'vec4 texel = texture2D( tDiffuse, vUv );'; hp.fragmentShader = hp.fragmentShader.replace(tx, `${tx} if (!(dot(abs(texel.rgb), vec3(1.)) < 1e3)) texel = vec4(0., 0., 0., 1.);`); this.C.addPass(this.bloom); this.C.addPass(new OutputPass()); return R;
   }
   draw(v, w, h, ratio) { const R = this.gl(), k = `${w}x${h}x${ratio}`; if (this.k !== k) { this.k = k; R.setPixelRatio(ratio); R.setSize(w, h, false); this.C.setPixelRatio(ratio); this.C.setSize(w, h); } if (v.cam.isPerspectiveCamera && Math.abs(v.cam.aspect - w / h) > 1e-3) { v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); } this.pass.scene = v.scene; this.pass.camera = v.cam; this.C.render(); }
+  // a picture of AG's version, small beside the text. A click makes it large
+  theirs(e) { const b = this.el('button', { type: 'button', className: 'theirs', hidden: true, title: 'AG’s version: click to change the size', onclick: () => b.classList.toggle('wide') }), i = new Image(); i.alt = `AG’s version of ${e.name}`; i.onload = () => { b.hidden = false; }; i.src = `stills/${e.id}-ag.jpg`; b.append(i); return b; }
   fail(key, x) { console.error(key, x); this.drop(); this.face.replaceChildren(this.el('p', { className: 'bad', textContent: 'This version stopped. Choose it again, or choose another one.' })); }
   // the page calls this on every picture of the screen
   frame(ms) { try { this.tick(ms); } catch (x) { this.fail(`el-${this.e?.id}-${this.id}`, x); } }

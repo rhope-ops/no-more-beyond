@@ -1,5 +1,6 @@
 // One planned exchange, filmed in nine ways. The player planned it while time stood still: the pilot and module numbers decide who fires first.
 import { Film, THREE, V, ball, ease, mix, plate, rnd } from './show-damage-kit.js';
+import { room as crewRoom } from './show-damage-crew.js';
 
 const D = V(), P = V(), Q = V(), U = V(), STREAK = { soft: false }, TAIL = { drag: .4 };
 const FAR = [2150, 190, -620];                 // where the enemy is. Our ship is at 0, 0, 0 and looks along +x
@@ -52,10 +53,15 @@ export async function order(ctx) {
 
 // a1. The other side has eyes too
 export async function theirEyes(ctx) {
-  const f = await exchange(ctx, { target: 'xft', still: 5.4, sky: { a: '#06050c', b: '#4a2c5a', c: '#1f4a50', dust: .9 } });
-  f.lens(`vec2 q=(uv-.5)*vec2(uA,1.);float l=length(q);float sc=mix(7.,1.25,exp(-l*l*6.));vec2 g=q*sc,ip=floor(g),fp=fract(g);float m1=9.,m2=9.;vec2 id=vec2(0.),ce=vec2(0.);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(float(x),float(y));vec2 h=vec2(hash(ip+o+3.),hash(ip+o+17.));vec2 r=o+.5+.36*sin(uS*.25+6.283*h)-fp;float d=dot(r,r);if(d<m1){m2=m1;m1=d;id=ip+o;ce=r;}else if(d<m2)m2=d;}
-    float ed=smoothstep(.0,.05,sqrt(m2)-sqrt(m1));vec2 off=(vec2(hash(id+7.),hash(id+29.))-.5)*.16*smoothstep(.08,.6,l);vec2 p=(q*(1.-.1*l)+ce/sc*.32*smoothstep(.05,.4,l)+off)/vec2(uA,1.)+.5;c=S(p);float v=dot(c,vec3(.3,.5,.2));v=1.-exp(-v*3.2);float w1=fract(v*5.);vec3 cold=mix(vec3(.012,.008,.03),vec3(.30,.13,.52),smoothstep(0.,.45,v)),hot=mix(cold,vec3(.80,.93,.82),smoothstep(.4,.95,v));c=hot*(.82+.18*smoothstep(.0,.12,w1));c=mix(vec3(.0),c,.25+.75*ed);c*=1.-smoothstep(.55,1.05,l);`);
-  f.shot = (t, w) => { f.show(w); lightAt(f, 0, 0, 0, 640); const k = ease(0, 14, t); f.look(FAR[0] - 620, 150 + 30 * Math.sin(t * .3), FAR[2] + 330 + k * 60, 0, 10 + 20 * Math.sin(t * .23), 60, 30 - 9 * ease(3, 9, t)); f.shake(.002 + .03 * Math.exp(-Math.max(0, w - f.j) * 2)); }; return f.view();
+  const f = await exchange(ctx, { target: 'xft', still: 12, sky: { a: '#06050c', b: '#4a2c5a', c: '#1f4a50', dust: .9 } });
+  const eye = f.lens(`vec2 q=(uv-.5)*vec2(uA,1.);float l=length(q);float sc=mix(7.,1.25,exp(-l*l*6.));vec2 g=q*sc,ip=floor(g),fp=fract(g);float m1=9.,m2=9.;vec2 id=vec2(0.),ce=vec2(0.);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(float(x),float(y));vec2 h=vec2(hash(ip+o+3.),hash(ip+o+17.));vec2 r=o+.5+.36*sin(uS*.25+6.283*h)-fp;float d=dot(r,r);if(d<m1){m2=m1;m1=d;id=ip+o;ce=r;}else if(d<m2)m2=d;}
+    float ed=smoothstep(.0,.05,sqrt(m2)-sqrt(m1));vec2 off=(vec2(hash(id+7.),hash(id+29.))-.5)*.16*smoothstep(.2,.7,l);vec2 p=(q*(1.-.1*l)+ce/sc*.32*smoothstep(.22,.6,l)+off)/vec2(uA,1.)+.5;c=S(p);float v=dot(c,vec3(.3,.5,.2));v=1.-exp(-v*3.2);float w1=fract(v*5.);vec3 cold=mix(vec3(.012,.008,.03),vec3(.30,.13,.52),smoothstep(0.,.45,v)),hot=mix(cold,vec3(.80,.93,.82),smoothstep(.4,.95,v));c=hot*(.82+.18*smoothstep(.0,.12,w1));c=mix(vec3(.0),c,.25+.75*ed);c*=1.-smoothstep(.55,1.05,l);c*=smoothstep(uL-.12,uL+.02,1.-abs(q.y+.06*q.x*q.x)*2.);`, { uL: { value: 0 } });
+  // The last shot takes the body apart: its big pieces drift away from the hole, and turn
+  const a = f.foe; f.on(T.slug + .05, () => { const S = a.sim, n = () => S.bodies.filter((b) => b.chunks.size && b.m > S.whole * .06).length, c = a.snap(80, 0, { e: 1.4, r: 70 }) || S.main.p; for (const j of S.joints.filter((q) => q.ok).sort((p, r) => Math.abs(p.u.at[0] - 80) - Math.abs(r.u.at[0] - 80))) { if (n() > 2) break; j.ok = false; S.split(c, { e: 1.4, r: 70 }); } }); const calmly = a.tick; a.tick = (h) => { calmly(h); if (f.w > T.slug + .1) for (const b of a.sim.bodies) if (b.chunks.size && b.m > a.sim.whole * .03) { const s = Math.max(-1, Math.min(1, (b.com[0] - 10) / 90)), k = Math.min(1, h * 2.5); b.v[0] += (s * 44 - b.v[0]) * k; b.v[1] += (s * s * 16 * (b.id % 2 ? 1 : -1) - b.v[1]) * k; b.o[2] += (s * .09 - b.o[2]) * k; b.o[0] += (s * .12 - b.o[0]) * k; } };
+  // Many bodies, one mind: first this body looks at us, then other bodies look at it while it dies. A lid closes between two eyes
+  const CUT = [3.45, 7.35, 8.75];
+  f.shot = (t, w) => { f.show(w); const n = CUT.filter((c) => w > c).length, own = n % 2; let lid = 0; for (const c of CUT) lid = Math.max(lid, 1 - Math.abs(w - c) / .22); eye.uL.value = lid > 0 ? lid * 1.2 : -.1;
+    if (own) { lightAt(f, ...FAR, 520); const s = n === 1 ? w - 3.4 : w - 8.7, a = n === 1 ? 2.35 + s * .035 : 2.75 + s * .05, L = n === 1 ? 960 : 1080 + 14 * s; f.look(FAR[0] + Math.sin(a) * -L * .75, FAR[1] + (n === 1 ? 190 : 120), FAR[2] - Math.cos(a) * L, ...FAR, 42); } else { lightAt(f, 60, 0, 0, 460); const s = n ? w - 7.3 : w; f.look(900 - s * 22, 170 + 16 * Math.sin(t * .4), n ? 430 : 330, 60, 10, 0, 40); } f.shake(.002 + .02 * Math.exp(-Math.max(0, w - (own ? f.j : f.mine)) * 2)); }; return f.view();
 }
 
 // c2. Somebody watches from very far away
@@ -81,14 +87,9 @@ export async function wreckEye(ctx) {
 
 // c3. From the bridge
 export async function bridge(ctx) {
-  const f = await exchange(ctx, { still: 9.7 }), room = new THREE.Group(); f.scene.add(room); const dark = new THREE.MeshStandardMaterial({ color: '#23262a', roughness: .75, metalness: .3, envMapIntensity: .15 }), cloth = new THREE.MeshStandardMaterial({ color: '#17181a', roughness: 1, envMapIntensity: .1 }), glow = new THREE.MeshBasicMaterial({ color: '#7fb4c9' }), amber = new THREE.MeshBasicMaterial({ color: '#c99a4e' }); f.trash.push(dark, cloth, glow, amber); const bg = new THREE.BoxGeometry(1, 1, 1), sg = new THREE.SphereGeometry(1, 20, 14), cg = new THREE.CapsuleGeometry(1, 1, 4, 14); f.trash.push(bg, sg, cg);
-  const put = (g, m, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); room.add(o); return o; };
-  put(bg, dark, 0, 1.72, -3, 7.4, .5, .5); put(bg, dark, 0, -1.5, -2.9, 7.4, .7, 1); for (const x of [-3.3, -1.15, 1.15, 3.3]) put(bg, dark, x, .2, -3, .13, 3, .3, 0, 0, x * -.035); put(bg, dark, -3.9, 0, -1.6, .4, 4, 3.4); put(bg, dark, 3.9, 0, -1.6, .4, 4, 3.4); put(bg, dark, 0, 2.15, -1.2, 8, .4, 4);
-  // Two high seats with a head in each, seen from behind
-  for (const [x, s] of [[-.98, 1], [1.02, .95]]) { put(sg, cloth, x, -.42 * s, -2.02, .1, .13, .11); put(cg, cloth, x, -.68, -2, .13, .16, .11, 0, 0, Math.PI / 2); put(bg, dark, x, -.55, -1.9, .24, .13, .06, -.1); put(bg, dark, x, -.95, -1.86, .42, .56, .09, -.1); for (const q of [-.27, .27]) put(bg, dark, x + q, -1, -2.05, .06, .06, .42); put(bg, dark, x, -1.08, -2.55, 1.5, .1, .5, .5); }
-  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1.6 : -1.55, q = (i * 37 % 13) / 13, m = i % 5 ? glow : amber; put(bg, m, s - .6 + q * 1.2, -1.0 + (i * 11 % 5) * .028, -2.47 - (i * 11 % 5) * .045, .05 + q * .1, .012, .012, .5); } const lampIn = f.lamp; let j = 0;
-  f.shot = (t, w) => { f.show(w); lightAt(f, 700, 60, -200, 1500); f.look(330, 74, 0, FAR[0], FAR[1] - 150, FAR[2] + 80, 58); const k = w - f.fl.at; if (k > .9 || k < 0) { lampIn.color.set('#86b7cc'); lampIn.position.set(0, -.6, -1.9).applyMatrix4(f.cam.matrixWorld); lampIn.intensity = 1.1; } else if (f.fl.at < T.answer - .2 || f.fl.at > T.answer + .2) { lampIn.color.set('#ffd9b0'); lampIn.position.set(1, 1.1, -9).applyMatrix4(f.cam.matrixWorld); lampIn.intensity = 460 * Math.exp(-k * 3); } else { lampIn.position.set(-3, 1, -5).applyMatrix4(f.cam.matrixWorld); lampIn.intensity = 900 * Math.exp(-k * 5); }
-    j = Math.exp(-Math.max(0, w - f.mine) * 2.2) * (f.mine > 0 ? 1 : 0); room.position.copy(f.cam.position); room.quaternion.copy(f.cam.quaternion); room.updateMatrixWorld(); f.shake(.0009 + j * .02); f.cam.near = .05; f.cam.updateProjectionMatrix(); }; return f.view();
+  const f = await exchange(ctx, { still: 9.7 }), room = crewRoom(f), lampIn = f.lamp; let j = 0;
+  f.shot = (t, w) => { f.show(w); lightAt(f, 700, 60, -200, 1500); f.look(330, 74, 0, FAR[0], FAR[1] - 150, FAR[2] + 80, 58); const k = w - f.fl.at; if (k > .9 || k < 0) { lampIn.color.set('#86b7cc'); lampIn.position.set(0, -.6, -1.9).applyMatrix4(f.cam.matrixWorld); lampIn.intensity = 1.1; } else if (f.fl.at < T.answer - .2 || f.fl.at > T.answer + .2) { lampIn.color.set('#ffd9b0'); lampIn.position.set(1, 1.1, -9).applyMatrix4(f.cam.matrixWorld); lampIn.intensity = 460 * Math.exp(-k * 3); } else { lampIn.position.set(-3, 1, -5).applyMatrix4(f.cam.matrixWorld); lampIn.intensity = 240 * Math.exp(-k * 5); }
+    j = Math.exp(-Math.max(0, w - f.mine) * 2.2) * (f.mine > 0 ? 1 : 0); room.G.position.copy(f.cam.position); room.G.quaternion.copy(f.cam.quaternion); room.move(t, j, k >= 0 ? Math.exp(-k * 2.6) * (f.fl.at > 0 ? 1 : 0) : 0); room.G.updateMatrixWorld(); f.shake(.0009 + j * .02); f.cam.near = .05; f.cam.updateProjectionMatrix(); }; return f.view();
 }
 
 // l3. From the plan to the hull, and back
