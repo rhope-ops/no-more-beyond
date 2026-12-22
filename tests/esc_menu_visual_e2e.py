@@ -42,7 +42,7 @@ def main(argv=None):
     if args.target != "server":
         print("[SKIP] esc menu: runs on the server target")
         return 0
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -138,16 +138,30 @@ def main(argv=None):
 
             seed0 = page.evaluate("() => { const e = window.__nmb.getEngine(); e.windowNum = 3; return e.seed; }")
             page.keyboard.press("Escape")
-            page.click("#btnMenuNewGame")
-            armed = page.inner_text("#btnMenuNewGame")
-            still = page.evaluate("() => window.__nmb.getEngine().seed") == seed0
-            page.wait_for_timeout(50)
-            page.click("#btnMenuNewGame")
-            page.wait_for_timeout(1500)
+            # The game keeps the button armed for 3 s of performance.now(). Freeze that clock over the two clicks and
+            # move it by 1 s between them: a slow machine cannot let the arm expire, and a much shorter arm still fails.
+            page.evaluate("() => { const t = performance.now(); performance.now = () => t; }")
+            try:
+                page.click("#btnMenuNewGame")
+                armed = page.inner_text("#btnMenuNewGame")
+                first = page.evaluate("() => { const e = window.__nmb.getEngine(); return { seed: e.seed, win: e.windowNum }; }")
+                still = first == {"seed": seed0, "win": 3} and shown(page, "#modalMenu")
+                if still:
+                    page.evaluate("() => { const t = performance.now() + 1000; performance.now = () => t; }")
+                    page.click("#btnMenuNewGame")
+            finally:
+                page.evaluate("() => { delete performance.now; }")
+            if still:
+                try:
+                    page.wait_for_function("""seed0 => { const e = window.__nmb.getEngine();
+                      return e.seed !== seed0 && e.windowNum === 1 && document.getElementById('modalMenu').hidden; }""",
+                                           arg=seed0, timeout=30_000)
+                except PlaywrightTimeout:
+                    pass  # the check below reports the state it stopped in
             ng = page.evaluate("() => { const e = window.__nmb.getEngine(); return { seed: e.seed, win: e.windowNum }; }")
             check("New Game confirms, then starts a new world",
                   armed.lower().startswith("confirm") and still and ng["seed"] != seed0 and ng["win"] == 1 and not shown(page, "#modalMenu"),
-                  f"label {armed!r}, {ng}")
+                  f"label {armed!r}, first click only arms {still}, {ng}")
 
             z = page.evaluate("""() => { const zi = id => Number(getComputedStyle(document.getElementById(id)).zIndex);
               return { menu: zi('modalMenu'), world: zi('modalWorld'), draft: zi('modalIntrospection') }; }""")
