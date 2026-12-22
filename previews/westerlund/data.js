@@ -15,13 +15,13 @@ export const KINDS = [['new', 'New designs'], ['ship', 'Ships'], ['role', 'Roles
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
 export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], more: ['Siege ship'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'], yard: ['Small', 'Medium', 'Large', 'Sovereign'], def: ['Defense 1', 'Defense 2', 'Defense 3', 'Defense 4'] };
 // How many extra ships (set C), shipyards and defenses each fleet has now. A fleet that is not here has none yet, and its buttons say so
-export const WORKS = { exu: { more: 1, yard: 1, def: 1 }, jsn: { def: 1 } };
+export const WORKS = { exu: { more: 1, def: 1 }, jsn: { def: 1 } };
 // New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js and waits for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
 export const NEWS = {
   cng: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Cruiser'], ['C', 'ship1', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['P', 'station1', 'Station'], ['P', 'station2', 'Station'], ['P', 'station3', 'Station']],
   nmb: [['P', 'ship1', 'Small'], ['P', 'ship3', 'Sovereign']],
-  mma: [['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign']],
-  exu: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['R', 'role2', 'Gunship'], ['C', 'more1', 'Siege ship']],
+  mma: [['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['P', 'ship5', 'Small B'], ['P', 'ship6', 'Large B'], ['P', 'ship7', 'Capital B'], ['P', 'ship8', 'Sovereign B']],
+  exu: [['P', 'fighter1', 'Fighter'], ['P', 'role7', 'Fighter carrier'], ['Y', 'yard3', 'Shipyard'], ['P', 'role10', 'Sovereign'], ['P', 'role1', 'Gunboat'], ['P', 'role3', 'Frigate'], ['P', 'role4', 'Missile ship'], ['P', 'role5', 'Cruiser'], ['P', 'role6', 'Freighter'], ['P', 'role8', 'Siege ship'], ['P', 'role9', 'Salvage ship'], ['P', 'role13', 'Probe']],
   gfd: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['B', 'ship1', 'Small'], ['B', 'ship2', 'Large'], ['B', 'ship3', 'Capital'], ['B', 'ship4', 'Sovereign']],
   jsn: [['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['D', 'def1', 'Defense']],
   spc: [['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony']],
@@ -42,6 +42,7 @@ export const CUES = [
   ['theme-corporation', 'No More Beyond Corporation', 'New: faction theme'],
   ['theme-spacers', 'Spacers Guild', 'New: faction theme'],
   ['theme-reach', 'Perdition’s Reach', 'New: faction theme'],
+  ['theme-congress', 'The Congress', 'New: faction theme'],
   ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
   ['battle-two-factions', 'Battle of two factions', 'New: Federation against Union, a first test'],
   ['scene-gate', 'Precursor gate', 'New: scene, with three loops'],
