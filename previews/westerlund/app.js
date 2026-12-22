@@ -4,6 +4,7 @@ import { Kit } from './kit.js';
 import { Yard, assemble } from './yard.js';
 import { WEAPONS, STATES } from './sim.js';
 import { PortPage } from './port-page.js';
+import { Sound } from './show-sound.js';
 import { Show, GROUPS } from './show.js';
 import { dress, UNIT } from './colony.js';
 import { makeWorld, setting } from './world.js';
@@ -11,7 +12,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { FACTIONS, FLEETS, KINDS, SETS, WORKS, MADE, ROLE_SIZE, SIZES, SOVEREIGN, CLASSES, DIRECTIONS, IDEAS, CUES, DIR_SLUG, TAKE, OUT, AGAIN } from './data.js';
+import { FACTIONS, FLEETS, KINDS, SETS, WORKS, MADE, ROLE_SIZE, SIZES, SOVEREIGN, CLASSES, DIRECTIONS, IDEAS, CUES, DIR_SLUG, TAKE, OUT, FORMS, AGAIN } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const [k, v] of Object.entries(props.attr || {})) e.setAttribute(k, v); e.append(...kids.filter((x) => x != null)); return e; };
@@ -53,7 +54,7 @@ async function sync() {
 function save(key, change, wait = 0) { const p = newer(picks[key]), t = Math.max(Date.now(), p.rt + 1, p.nt + 1), c = {}; if ('r' in change) Object.assign(c, { r: change.r, rt: t }); if ('n' in change) Object.assign(c, { n: change.n, nt: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
 addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
 addEventListener('pagehide', () => { sync(); });
-const TABS = ['ships', 'combat', 'world', 'interface', 'music', 'sounds', 'take'];
+const TABS = ['ships', 'shapes', 'combat', 'world', 'interface', 'music', 'sounds', 'take'];
 const RATE = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']];
 function rate(key, name) { const w = el('div', { className: 'rate', attr: { role: 'group', 'aria-label': `Your pick for ${name}` } }); w.dataset.key = key; for (const [r, t] of RATE) w.append(el('button', { textContent: t, onclick: () => save(key, { r: pick(key) === r ? '' : r }), attr: { 'data-r': r } })); return w; }
 function paint() { for (const w of $$('.rate')) for (const b of w.children) b.setAttribute('aria-pressed', pick(w.dataset.key) === b.dataset.r);
@@ -77,7 +78,7 @@ const NS = (kind = S.kind) => ((kind === S.kind ? sizes() : SIZES[kind]) || []).
 const cells = () => (fleet() ? SETS(S.kind).flatMap((id, y) => NS().map((n, i) => ({ id, c: S.kind + n, n, x: i % wide(), y: y + Math.floor(i / wide()) }))) : left().map((id, i) => ({ id, c: S.c, x: i % 3, y: Math.floor(i / 3) })));
 const left = (c = S.c) => ids.filter((id) => !OUT.has(`ship-${S.f}-${id}-${c}`)); // first round: the designs that are not taken out
 S.ag = false; if (TABS.includes(location.hash.slice(1))) S.tab = location.hash.slice(1);
-const keep = () => store.set('wl-state', { tab: S.tab, f: S.f, c: S.c, view: S.view, id: S.id, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, motion: S.motion, gun: S.gun, place: S.place, show: S.show });
+const keep = () => store.set('wl-state', { tab: S.tab, f: S.f, c: S.c, view: S.view, id: S.id, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound });
 const rows = () => (fleet() ? Math.max(1, ...cells().map((q) => q.y + 1)) : 3), half = () => (fleet() && SETS(S.kind).length < 2 && shown.length < 6 ? shown.length : Math.ceil(shown.length / 2)); // half: models in the left column of the view of true sizes
 const shipKey = (f, id, c) => (f.startsWith('f2-') ? `fleet2-${f.slice(3)}-${id}-${c}` : `ship-${f}-${id}-${c}`);
 
@@ -121,7 +122,8 @@ async function ship(f, id, c) {
 
 // ---------- combat, world and interface: nine versions of each element
 // A film gets a copy of a model. The copy shares its geometry with the model of the Ships tab, so that model stays in memory while a copy lives (instance() counts them)
-const show = new Show({ root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key) => { const g = await ship(`f2-${f}`, set, key), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
+const sound = new Sound(S, keep);
+const show = new Show({ sound, root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key) => { const g = await ship(`f2-${f}`, set, key), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
 show.onready = () => { paint(); noteSync(); };
 
 // ---------- camera: exact fit of a box from any angle
@@ -197,6 +199,7 @@ function act(dt) {
   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
 }
 function actPort(dt) {
+  sound.port(port.port);
   const sec = Math.min(dt, 250) / 1000, on = run(), tall = vh * dpr * Q.now; if (on) { shown[0].userData.step(sec, true); port.step(sec, tall); } else if (dirty) { for (const s of [shown[0].userData, ...[...port.ships.values()].map((q) => q.u)]) s.step(9, false, true); port.draw(tall); } // no motion: every model in its last state
   const b = port.box(), k = on ? 1 - Math.exp(-sec * 2.2) : 1, far = b.min.distanceTo(allBox.min) + b.max.distanceTo(allBox.max); if (far > .01) { allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (!on) { light(allBox); dirty = true; } }
   if (on && ++tick % 2 === 0) light(allBox); if (on ? tick % 20 === 0 : dirty) port.refresh($('#card')); return on;
@@ -262,7 +265,7 @@ const fightNow = () => (S.view === 'one' && !alone() && !suit() && shown[0]?.use
 function fire(j) { const u = fightNow(); if (!u) return; u.shoot(S.gun, j.j, new THREE.Vector3(...j.at).sub(cam.position).normalize().toArray()); after(u); }
 function aimAt(e) { const u = fightNow(); if (!u) return; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); shown[0].updateMatrixWorld(true); const h = ray.intersectObject(shown[0], true).find((x) => x.object.material.userData?.u?.uLive && seen(x.object)); if (!h) return status('No hit: click on the hull.'); u.shoot(S.gun, h.point.toArray(), ray.ray.direction.toArray()); after(u); }
 const seen = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-function after(u) { dirty = true; logs(u); }
+function after(u) { sound.shot(u, S.gun); dirty = true; logs(u); }
 // a shot without a mouse: a random place on the side that faces the camera
 function salvo(u) { const l = u.sim.chunks.filter((c) => !c.bit && c.cells.length), c = l[Math.floor(Math.random() * l.length)]; if (!c) return; let p = null, b = Infinity; for (let i = 0; i < 6; i++) { const q = u.sim.place(c, c.u.cells[c.cells[Math.floor(Math.random() * c.cells.length)]]), d = cam.position.distanceTo(new THREE.Vector3(...q)); if (d < b) { b = d; p = q; } } u.shoot(S.gun, p, new THREE.Vector3(...p).sub(cam.position).normalize().toArray()); after(u); }
 function battle(u, tog) {
@@ -270,10 +273,11 @@ function battle(u, tog) {
   return el('div', { id: 'battle' }, el('p', { className: 'facts', textContent: S.f === 'f2-xft' ? 'Nobody can tell what is inside.' : u?.kit?.length ? (u.hides ? `Hidden inside: ${u.kit.join(', ')}.` : `${u.kit.join(', ')}.`) : '' }),
     el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Weapon' } }, ...Object.entries(WEAPONS).map(([k, w]) => tog(w.name, S.gun === k, () => { S.gun = k; keep(); dom(); }))),
     el('p', { className: 'facts', textContent: 'Click the hull to shoot there. The result is simulated, so the same shot can end in a different way.' }),
-    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
+    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), sound.button(el), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
     el('ol', { id: 'log', attr: { 'aria-label': 'What happened', 'aria-live': 'polite' } }), el('div', { id: 'left' }));
 }
 function logs(u) {
+  sound.ship(u);
   const L = $('#log'), D = $('#left'); if (!L || !D || !u.fleet) return; const l = u.log || [], key = `${u.name}${l.length}${l.at(-1)?.t}`; const g = $('#b-guns'); if (g) g.setAttribute('aria-pressed', !!u.st.want); $('#b-new').disabled = !u.fight;
   if (L.dataset.k !== key) { L.dataset.k = key; L.hidden = !l.length; L.replaceChildren(...l.slice(-7).map((x) => el('li', { className: `k-${x.kind}`, textContent: `${x.t.toFixed(0)} s  ${x.text}` }))); }
   const r = u.fight && u.report, text = r ? [...r.list.slice(0, 6).map((x) => `${x.name}|${STATES[x.state]}`), ...(r.cans.all ? [`Containers|${r.cans.good} of ${r.cans.all} intact, ${r.cans.adrift} adrift`] : []), ...(r.pods ? [`Escape pods|${r.pods} away`] : [])] : []; const t = text.join('/'); if (D.dataset.k === t) return; D.dataset.k = t; D.replaceChildren(...(r ? [el('h3', { textContent: 'Salvage' }), ...(text.length ? text.map((x) => { const [a, b] = x.split('|'); return el('p', {}, a, el('span', { textContent: b })); }) : [el('p', { textContent: 'Nothing large enough to tow.' })])] : []));
@@ -281,7 +285,7 @@ function logs(u) {
 const few = () => fleet() && MADE(S.f, S.kind) < 2; // one model alone has nothing to compare with
 const fits = () => { if (fleet() && !MADE(S.f, S.kind)) S.kind = 'ship'; if (S.view === 'size' && few()) S.view = 'nine'; if (!SETS(S.kind).includes(S.lang)) S.lang = SETS(S.kind)[0]; const n = NS(); if (n.length && !n.includes(S.n)) S.n = n[n.length - 1]; if (!fleet() && S.view === 'one' && !left().includes(S.id)) S.id = left()[0]; }; // a kind with fewer sizes
 function go(ch) { const nine = S.view; Object.assign(S, ch); if (fleet()?.[4] && alone()) Object.assign(S, { kind: 'ship', view: 'nine' }); fits(); if (alone()) S.view = 'one'; if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
-function tab(t) { S.tab = t; keep(); for (const id of ['ships', 'music', 'sounds', 'take']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); if (GROUPS[t]) show.open(t); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (t === 'ships') { size(); if (!shown.length) rebuild(); } }
+function tab(t) { S.tab = t; keep(); for (const id of ['ships', 'shapes', 'music', 'sounds', 'take']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); if (GROUPS[t]) show.open(t); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (t === 'ships') { size(); if (!shown.length) rebuild(); } }
 $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f, ag: false }) }, n, el('small')); b.dataset.f = f; return b; }));
 $('#kinds').append(...KINDS.map(([k, n]) => { const b = el('button', { textContent: n, onclick: () => go({ kind: k, ...(k === 'mod' || k === 'port' ? { view: 'one' } : alone() ? { view: 'nine' } : {}) }) }); b.dataset.k = k; return b; }));
 $('#factions').append(...FACTIONS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f, ag: false }) }, n, el('small')); b.dataset.f = f; return b; }));
@@ -306,8 +310,9 @@ au.addEventListener('timeupdate', () => { if (on) $('i', on).style.width = `${au
 const secs = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 // form: 'full' is a complete track, without it the piece is a sketch. version 2 was made after the notes on version 1, which stays beside it
 function piece(m, title, label, d) { const n = m.version > 1 ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`), el('p', { textContent: `${m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }
-fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replaceChildren(...CUES.map(([id, title, sub]) => el('div', { className: 'cue' }, el('div', {}, el('h3', { textContent: title }), el('p', { textContent: sub })), ...DIRECTIONS.map(([d, dn]) => { return el('div', { className: 'pieces' }, ...M.filter((x) => x.cue === id && x.form !== 'full' && DIR_SLUG[x.direction] === d && !OUT.has(`music-${id}-${d}${x.version > 1 ? `-${x.version}` : ''}`)).map((m) => piece(m, title, dn, d))); }), ...M.filter((x) => x.cue === id && x.form === 'full').map((m) => el('div', { className: 'whole' }, piece(m, title, 'Full track', 'full')))))); paint(); noteSync(); }).catch(() => { $('#cues').textContent = 'The music is not on this page yet.'; });
+fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replaceChildren(...CUES.map(([id, title, sub]) => el('div', { className: 'cue' }, el('div', {}, el('h3', { textContent: title }), el('p', { textContent: sub })), ...(M.some((x) => x.cue === id && x.form !== 'full') ? DIRECTIONS : []).map(([d, dn]) => { return el('div', { className: 'pieces' }, ...M.filter((x) => x.cue === id && x.form !== 'full' && DIR_SLUG[x.direction] === d && !OUT.has(`music-${id}-${d}${x.version > 1 ? `-${x.version}` : ''}`)).map((m) => piece(m, title, dn, d))); }), ...M.filter((x) => x.cue === id && x.form === 'full').map((m) => el('div', { className: 'whole' }, piece(m, title, 'Full track', 'full')))))); paint(); noteSync(); }).catch(() => { $('#cues').textContent = 'The music is not on this page yet.'; });
 fetch('audio/sfx.json').then((r) => r.json()).then((X) => { $('#fx').replaceChildren(...[...new Set(X.map((x) => x.sound))].map((s) => { const L = X.filter((x) => x.sound === s), ag = L.find((x) => x.world === 'AG'), t = L[0].title; return el('div', { className: 'fx' }, el('h3', { textContent: t }), el('div', { className: 'world' }, el('h4', { textContent: 'AG' }), ag ? player(`audio/sfx/${ag.file}`, 'Play', '', `${t}, AG’s version`) : el('p', { textContent: 'None' })), ...[['A', 'Your hull'], ['B', 'Film']].map(([w, wn]) => el('div', { className: 'world' }, el('h4', { textContent: wn }), ...L.filter((x) => x.world === w && !OUT.has(`sfx-${s}-${w}${x.version}`)).map((x) => { const key = `sfx-${s}-${w}${x.version}`; return el('div', { className: x.round > 1 ? 'v new' : 'v' }, player(`audio/sfx/${x.file}`, x.idea.split(/[:;]/)[0], '', `${t}, ${wn}, version ${x.version}: ${x.idea}`), rate(key, `${t} ${wn} ${x.version}`)); })))); })); paint(); }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
+for (const [key, name, line, src] of FORMS) $('#forms').append(el('figure', {}, el('a', { href: src, target: '_blank', rel: 'noopener' }, el('img', { src, alt: `${name}. ${line}`, loading: 'lazy' })), el('figcaption', {}, el('h3', { textContent: name }), el('p', { textContent: line }), rate(key, name), noteBox(key, `Note on ${name}`))));
 $('#verdicts').append(el('table', {}, el('tbody', {}, ...TAKE.flatMap(([g, n, v, t], i) => [i === 0 || TAKE[i - 1][0] !== g ? el('tr', { className: 'g' }, el('td', { colSpan: 3, textContent: g })) : null, el('tr', {}, el('td', { textContent: n }), el('td', { textContent: v }), el('td', { textContent: t }))]).filter(Boolean))));
 
 // The screen's own rate, from about 12 empty frames before the first ship is built

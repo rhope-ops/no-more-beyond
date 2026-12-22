@@ -35,7 +35,7 @@ let all; const load = () => (all ??= Promise.all(PARTS.map((p) => import(`./show
 
 export class Show {
   // el, rate, note: makers of page parts. ship: see ctx. root: the section of the page
-  constructor({ root, el, rate, note, ship, calm, state, keep }) { Object.assign(this, { root, el, rate, note, ship, calm, S: state, keep }); this.job = 0; this.stills = new Map(); this.skies = new Map(); this.purges = new Set(); this.t = 0; this.play = !calm; this.size = 1; this.times = []; this.pictures = true; this.bare = new Set(); /* elements with no picture files */ this.settle(); new ResizeObserver(() => { for (const x of this.root.querySelectorAll('.flat')) this.fit(x, x.parentNode); }).observe(root); }
+  constructor({ root, el, rate, note, ship, calm, state, keep, sound }) { Object.assign(this, { sound, root, el, rate, note, ship, calm, S: state, keep }); this.job = 0; this.stills = new Map(); this.skies = new Map(); this.purges = new Set(); this.t = 0; this.play = !calm; this.size = 1; this.times = []; this.pictures = true; this.bare = new Set(); /* elements with no picture files */ this.settle(); new ResizeObserver(() => { for (const x of this.root.querySelectorAll('.flat')) this.fit(x, x.parentNode); }).observe(root); }
 
   async open(group) {
     this.group = group; this.on = true; const list = (await load()).filter((e) => e.group === group); if (!this.on || this.group !== group) return; this.list = list; const s = (this.S.show ??= {}); this.e = list.find((e) => e.id === s[group]) || list[0]; this.id = null; this.build();
@@ -43,7 +43,7 @@ export class Show {
   close() { this.on = false; this.job++; this.drop(); for (const f of this.purges) f(); this.clean(); if (this.R) { this.k = null; this.C.setSize(4, 4); this.R.setSize(4, 4, false); } }
   clean() { for (const q of this.skies.values()) q.free(); this.skies.clear(); }
   settle() { this.times = []; this.cap = 1; this.budget = 20; this.up = 0; this.probe = null; this.good = 0; }
-  drop() { this.view?.el?.remove(); this.view?.dispose?.(); this.view = null; if (this.skies.size > 5) this.clean(); }
+  drop() { this.sound?.stop(); this.view?.el?.remove(); this.view?.dispose?.(); this.view = null; if (this.skies.size > 5) this.clean(); }
 
   build() {
     const { el, root, e } = this; if (!e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing here yet. This part is still in work.' })); return; }
@@ -64,9 +64,9 @@ export class Show {
   pick(id) { this.id = id; this.one(); }
   async one() {
     const { el, e, id } = this; this.drop(); const me = ++this.job, [name, line, make] = e.versions[id], key = `el-${e.id}-${id}`, face = el('div', { className: 'face big' }, el('p', { className: 'wait', textContent: 'Starting' })), step = (d) => { const l = IDS.filter((i) => live(e, i)); this.pick(l[(l.indexOf(id) + d + l.length) % l.length]); };
-    const go = el('button', { textContent: this.play ? 'Pause' : 'Play', onclick: () => { this.play = !this.play; go.textContent = this.play ? 'Pause' : 'Play'; } }), card = el('div', { className: 'showcard' }, el('div', {}, el('h3', { textContent: name }), el('p', { className: 'meta' }, el('span', { className: `d-${id[0]}`, textContent: label(this.e, id) }), ` ${line}`)), el('div', { className: 'row' }, el('button', { textContent: 'All versions', onclick: () => { this.id = null; this.grid(); } }), el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), go, el('button', { textContent: 'Replay', onclick: () => { this.t = 0; this.play = true; go.textContent = 'Pause'; } })), this.rate(key, name), this.note(key, `Note on ${name}`));
+    const go = el('button', { textContent: this.play ? 'Pause' : 'Play', onclick: () => { this.play = !this.play; go.textContent = this.play ? 'Pause' : 'Play'; } }), card = el('div', { className: 'showcard' }, el('div', {}, el('h3', { textContent: name }), el('p', { className: 'meta' }, el('span', { className: `d-${id[0]}`, textContent: label(this.e, id) }), ` ${line}`)), el('div', { className: 'row' }, el('button', { textContent: 'All versions', onclick: () => { this.id = null; this.grid(); } }), el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), go, el('button', { textContent: 'Replay', onclick: () => { this.t = 0; this.play = true; go.textContent = 'Pause'; } }), ...(this.sound ? [this.sound.button(el)] : [])), this.rate(key, name), this.note(key, `Note on ${name}`));
     this.face = face; this.stage.className = 'showstage solo'; this.stage.replaceChildren(face, card); this.onready?.(); let v; try { v = await this.start(make, false); } catch (x) { if (me !== this.job) return; console.error(key, x); face.replaceChildren(el('p', { className: 'bad', textContent: 'This version did not start. Reload the page, or choose another one.' })); return; } if (me !== this.job) { v.dispose?.(); return; }
-    this.view = v; this.t = 0; face.replaceChildren(); if (v.scene) { face.append(this.gl().domElement); } if (v.el) { face.append(v.el); this.fit(v.el, face); } this.dirty = true; this.settle(); try { v.step(this.t = this.play ? 0 : v.still ?? 0, 0); } catch (x) { this.fail(key, x); return; }
+    this.view = v; this.t = 0; this.sound?.film(`${e.id}-${id}`, v); face.replaceChildren(); if (v.scene) { face.append(this.gl().domElement); } if (v.el) { face.append(v.el); this.fit(v.el, face); } this.dirty = true; this.settle(); try { v.step(this.t = this.play ? 0 : v.still ?? 0, 0); } catch (x) { this.fail(key, x); return; }
     let hold = null; face.onpointerdown = (q) => { if (q.target.closest('button,input,a,[data-live]')) return; hold = [q.clientX, q.clientY]; face.setPointerCapture(q.pointerId); }; face.onpointermove = (q) => { if (!hold) return; v.drag?.((q.clientX - hold[0]) / face.clientWidth, (q.clientY - hold[1]) / face.clientHeight); hold = [q.clientX, q.clientY]; this.dirty = true; }; face.onpointerup = face.onpointercancel = () => { hold = null; }; face.onwheel = (q) => { if (!v.zoom) return; q.preventDefault(); v.zoom(Math.exp(q.deltaY * .001)); this.dirty = true; }; face.onclick = () => { this.dirty = true; };
   }
 
@@ -84,7 +84,7 @@ export class Show {
   // the page calls this on every picture of the screen
   frame(ms) { try { this.tick(ms); } catch (x) { this.fail(`el-${this.e?.id}-${this.id}`, x); } }
   tick(ms) {
-    if (!this.on || document.hidden) return; const v = this.view; if (!v) return; const dt = Math.min(ms, 100) / 1000, w = this.face.clientWidth, h = this.face.clientHeight; if (!w) return;
+    if (!this.on || document.hidden) return; const v = this.view; if (!v) return; this.sound?.at(this.t, this.play); const dt = Math.min(ms, 100) / 1000, w = this.face.clientWidth, h = this.face.clientHeight; if (!w) return;
     if (this.w !== w || this.h !== h) { this.w = w; this.h = h; if (v.el) this.fit(v.el, this.face); this.dirty = true; } if (this.play) { this.t += dt; if (v.loop && this.t > v.loop) this.t = 0; v.step(this.t, dt); } else if (!this.dirty) return; else v.step(this.t, 0); this.dirty = false;
     // the picture keeps its 16:9 shape. Fewer pixels when the screen cannot follow, at most 4K
     if (v.scene) { const s = Math.min(w / 16, h / 9), a = Math.floor(s * 16), b = Math.floor(s * 9), dpr = Math.min(devicePixelRatio || 1, 3840 / a); Object.assign(this.R.domElement.style, { width: `${a}px`, height: `${b}px`, left: `${(w - a) / 2}px`, top: `${(h - b) / 2}px` }); this.draw(v, a, b, dpr * this.size); }
