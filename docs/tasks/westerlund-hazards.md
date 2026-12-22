@@ -1,6 +1,6 @@
 # Plan: cover, hazards and sensors (ordered by the Maintainer, 2026-12-22)
 
-Status: draft, not reviewed. Paths are in `previews/westerlund/`. **[M]** = I measured or calculated it today from the numbers in the code. **[G]** = guess or sample. Line numbers can move, because other agents edit this tree. No fact here comes from memory notes.
+Status: reviewed on 2026-12-22 (6 MAJOR, all accepted). The part "After the review" at the end wins over the text before it. Paths are in `previews/westerlund/`. **[M]** = I measured or calculated it today from the numbers in the code. **[G]** = guess or sample. Line numbers can move, because other agents edit this tree. No fact here comes from memory notes.
 
 **1. Outcome.** Where a ship stands decides what it sees, what can hit it, and who shoots first. **Done:** all tests in table E pass. A Jovian ship that starts in cover fires first without an answer in 70% of 200 fights or more; the right counter cuts that to 30% or less. Two elements on the previewer page run on the real rules, not on a script.
 
@@ -159,3 +159,16 @@ Decoy: a burning load of 2 t at 5 MJ/kg gives 500 MW for 20 s, enough to look li
 - previews/westerlund/space-gen.js
 - previews/westerlund/show-charts-hex.js
 - previews/westerlund/show.js
+
+## After the review (this part wins)
+
+1. **Slugs.** An error in range lies along the path of the slug. What counts is the miss to the side: angle error × distance, plus crossing speed × range error / slug speed. So a ship with a free line can shoot at normal distances without a ping.
+2. **No lookalikes at fight range.** At 30 km a 600 m ship is about 1,700 pixels long for such a sensor: its shape gives it away. A ship hides behind a body or inside a cloud, never as "one more rock". Lookalikes stay for long range (thousands of km), before a fight. Ambush signs at fight range: a warm glow on the ice, gas at the edge of a rock, a star that goes dark, a missing echo.
+3. **Cover that works.** Fights at cover start at rest relative to a rock, 200 to 500 m from its edge. Rocks stand in dense clusters, 150 to 300 m in radius. Orders to move are in metres: "step out", "step back", "go round". The hex cells show the place; they are not the step.
+4. **A blind side cannot aim.** Without a line, `obey`, `send` and `shine` refuse the order; missiles can go to a remembered place. A test proves it: today a side with an empty list of targets still hits.
+5. **One truth.** Positions and speeds are the only state; `d` and `drift` are read from them. A burn has a direction and books its heat and propellant. Tests: a straight empty field gives the same log as `Battle`, and a sideways burn has its own test by hand.
+6. **The bridge comes first.** No page file uses `battle.js` yet. The first job draws one real duel on the hex plane, with real plans, and the player gives the orders.
+7. **Smaller corrections.** 625 km, not 480 km, for a hull at 50 K; a missile needs about 22 s for 30 km; slugs and lasers break rock by one rule; the film shows a small rock that breaks or a hole, not a big rock cut in two; the view of a side is an allow-list for each state, so that a new field in `look` cannot leak. Fights in the test files are fixed scenes; statistics (200 fights and more) run by hand.
+8. **Decided by the Maintainer (2026-12-22):** the 3D fight does not show an enemy that your ship cannot see (what it can sense still shows: launches, flashes, incoming fire), and a replay shows it later. A big rock can outlast a fight.
+
+**First slice, one builder:** (1) the bridge; (2) positions, a burn with a direction, one `block()` for the rules and the sign; (3) one cluster of 5 to 8 large rocks, both ships start near cover; (4) rocks stop light, slugs and sight, with the signs "Blocked" and black cells; (5) one Jovian ambush and its counter, playable on the page. Then the comet jet, then wrecks, then the rest of table B.

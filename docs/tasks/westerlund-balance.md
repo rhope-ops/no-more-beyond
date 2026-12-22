@@ -1,6 +1,6 @@
 # Combat balance, round 3: why timing does not pay, and the plan
 
-Status: written on 2026-12-22 by the builder, before its fresh review. Laws: `docs/tasks/westerlund-battle.md`. Code: `previews/westerlund/`.
+Status: reviewed on 2026-12-22 (5 MAJOR, all accepted). The part "After the review" at the end wins over the text before it. Laws: `docs/tasks/westerlund-battle.md`. Code: `previews/westerlund/`.
 
 Part 1: measurements and plan. No live file is changed (the 7 core files are byte-identical to round2-final). All probes ran in scratch (`scratch folder `: `measure`, `m-old`, `m-gun`, `m-gunold`, `m-guard`), with new seeds: 12001+, 12101+, 12201+, 12301+, 13001+. "Points" = wins minus losses in %, with a 2-sigma error. Equal ships, 60,000 t, hull on. My first guesses (slower cooling, wrong beam aim, a gap in the guard rule) were all wrong; the controls showed it.
 
@@ -64,3 +64,16 @@ Part 1: measurements and plan. No live file is changed (the 7 core files are byt
 **Questions for the reviewer**
 - Is "land it while the flak reloads" the timed attack that the owner means? The window alone gives nothing to time. All damage still needs the shield off.
 - Should the half "nobody defends" stay as a red goal, or is it a wrong question? I do not remove it myself.
+
+## After the review (this part wins)
+
+Reviewer's runs: new seeds, both sides, 2 sigma in brackets.
+
+1. **The red tests stay as they are.** The timing test keeps `full` and `stagger` and its limit of 20 points. `timed` gets its own test, "attack the flak reload", with a control in which the flak never reloads. Only the Maintainer removes a red goal or changes its limit.
+2. **B1 (charge store for the beam) is dropped.** It costs the ship about 27 points against people (+28 to +2). The beam that moves on to the next gun at 200 Gy stays: it does no harm (+29).
+3. **New first step: the pulse weapon at the shield cores.** It cannot reach them through a live shield; after the overload it stuns them for 30 s. Measured against a pulse at the flak: +23 (19) with `full`, +30 (18) with `stagger`. This is the order that the Maintainer asked for: a shield breaker first, then a weapon that disables, then the killers. It loses to `swarm` by 40, so it is no best plan. It needs a test for the order and a counter (plate on the cores, or a spare core).
+4. **The shield numbers are samples, and line 15 did not test them fairly.** A store of 4,400 MJ with the same 80 MW of cooling makes waiting pay when nobody defends (+28 (18)), but `full` then loses against defenses (-53 (15)). Sweep the store alone from 2,200 to 4,400 MJ, find the cause of that loss, then choose. The Maintainer wants the shield as a real deterrent, so a stronger store is welcome if both halves hold.
+5. **Limits before step 1**, measured first and written down: wins of `careful`, whole captures, the faction counters, and `swarm` against each plan. Stop if one of the first three falls below its limit, or if `swarm` (or `timed`) beats every other plan by more than 20 points.
+6. **Statistics.** 400 fights or more for each pair (about 10 points of error), pass rule stated before the run, confirmation once on seeds from 20001. Long statistics run by hand; the tests of each push stay short.
+
+**Order:** limits (5); pulse at the cores (3); `timed` with the flak guard (1); sweep of the store (4); everything measured again.
