@@ -1,12 +1,5 @@
-// Names and words for the comparison page. The ships live in ships-*.js.
-export const FACTIONS = [
-  ['nmb', 'NMB Corp', 'Corporate money and no visible effort: white ceramic, black glass, one saffron line.'],
-  ['gfd', 'Golden Federation', 'An old state that still parades: midnight navy, aged brass, white enamel, spires.'],
-  ['exu', 'Extrasolar Union', 'Raiders in other people’s ships: bare blackened steel, rams, chains, oxblood paint.'],
-  ['spc', 'Spacers', 'Families who built their own fleet: faded containers, gold foil, patched cloth, ice.'],
-  ['xft', 'Xenoforms', 'Grown machines. No windows, no engines, no guns, no front. Their parts drift.'],
-];
-// Second round: one language per faction, two to choose from. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
+// Names and words for the comparison page.
+// The factions, with two design languages each. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
 export const FLEETS = [
   ['f2-spc', 'Spacers', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
   ['f2-exu', 'Extrasolar Union', '“The Union”. In their own eyes, the rightful rulers of Sol and of all that is beyond it. Everybody else is a pretender.', 'exu'],
@@ -25,23 +18,11 @@ export const WORKS = { exu: { yard: 1, def: 1 } };
 export const MADE = (f, kind) => (kind === 'yard' || kind === 'def' ? WORKS[f.replace('f2-', '')]?.[kind] || 0 : Infinity);
 // The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies, Y the shipyards, D the defenses. Every set of a faction can appear in a game: a new game picks at random
 export const SETS = (kind) => ({ role: ['R'], colony: ['K'], yard: ['Y'], def: ['D'] })[kind] || ['A', 'B'];
-export const CLASSES = [['f', 'Frigate'], ['c', 'Cruiser'], ['b', 'Capital ship']];
 export const DIRECTIONS = [
   ['c', 'Cold Frontier', 'Lonely, quiet, real'],
   ['l', 'Line of Battle', 'Heavy naval power'],
   ['a', 'The Aberrant', 'Alien dread'],
 ];
-export const IDEAS = {
-  c1: ['Long Haul', 'The crew lives far from everything that is hot.'],
-  c2: ['Behind the Shield', 'A sacrificial face takes the dust; the ship hides behind it.'],
-  c3: ['Wheelhouse', 'Gravity is a machine that turns, and people live in it.'],
-  l1: ['Broadside', 'Slabs, belts and rows of guns.'],
-  l2: ['Spinal Lance', 'The gun came first; the ship is built round it.'],
-  l3: ['Citadel', 'A tower or a fortress under way.'],
-  a1: ['Ribcage', 'An open skeleton round something that glows.'],
-  a2: ['Absence', 'A black shape with a piece missing.'],
-  a3: ['Bloom', 'One part repeated until it becomes a ship.'],
-};
 export const CUES = [
   ['theme-union', 'Extrasolar Union', 'New: faction theme'],
   ['theme-federation', 'Golden Federation', 'New: faction theme'],
@@ -88,11 +69,6 @@ export const TAKE = [
 export const ROLE_SIZE = ['small', 'small', 'small', 'large', 'large', 'large', 'capital', 'capital', 'large', '', '', ''];
 // Taken off the page: the Maintainer's No of 2026-12-22. The first part of the key, then the last parts
 export const OUT = new Set(Object.entries({
-  'ship-nmb': 'l1-f a1-f l3-f l3-c l3-b l1-b a2-f a3-b',
-  'ship-exu': 'l3-f a3-f a1-f c3-f c2-c c3-c l3-c l2-c l1-c a3-c a2-c',
-  'ship-spc': 'c1-b c2-b c3-b',
-  'ship-xft': 'c1-b c3-b l3-b a2-b a3-b',
-  'ship-gfd': 'l3-f c3-f c2-f c1-f a3-f l3-c a1-c a3-b',
   'music-perihelion': 'a c',
   'music-syzygy': 'a',
   'music-fleet-battle': 'a',
@@ -111,7 +87,7 @@ export const OUT = new Set(Object.entries({
   'el-board': 'c1',
 }).flatMap(([k, v]) => v.split(' ').map((x) => `${k}-${x}`)));
 // Made again after a pick: a pick older than this time is about the version before, so the page does not show it. The database keeps it
-export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-gates-c1 el-gates-c2 el-gates-a1 el-gates-a2', 1797966547523], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180], ['el-disable-a1 el-disable-c2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3 fleet2-exu-Y-yard1', 1797968529015], ['sfx-xenoform-attack-A2 sfx-xenoform-attack-B2 sfx-ship-death-A2 sfx-ship-death-B2 sfx-autocannon-burst-A1 sfx-autocannon-burst-B1 sfx-autocannon-burst-A3 sfx-autocannon-burst-B3', 1797971050343]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
+export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-gates-c1 el-gates-c2 el-gates-a1 el-gates-a2', 1797966547523], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180], ['el-disable-a1 el-disable-c2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3 fleet2-exu-Y-yard1', 1797968529015], ['sfx-xenoform-attack-A2 sfx-xenoform-attack-B2 sfx-ship-death-A2 sfx-ship-death-B2 sfx-autocannon-burst-A1 sfx-autocannon-burst-B1 sfx-autocannon-burst-A3 sfx-autocannon-burst-B3', 1797971050343], ['el-gravity-a3 el-gravity-c1 el-gravity-c3 el-gravity-l1 el-gravity-l3 el-blasts-c3 el-blasts-l2', 1797972426838]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
 
 // New shapes: pictures of designs in work, for a Yes before a model changes. [key of the pick, name, what is different, picture]. The newest first; a new round of a design gets a new key.
 export const FORMS = [

@@ -290,3 +290,18 @@ How the builders apply it (working text, not a decision of the Maintainer):
 
 - The skies, the worlds and the wormholes set the level. Each other effect must reach it. Each item on the page has a rating of its finish: 1 rework, 2 needs some improvement, 3 perfect (field `q` of a pick). It is separate from Yes, Maybe and No. The rating of the owner wins over the rating of Claude (`previews/westerlund/ranks.js`).
 - Fix a weak effect one time in a shared module (`fx-*.js`), then use it in all films.
+
+## Clean-up of the page and the next designs (2026-12-22)
+
+- DEC (the Maintainer, 2026-12-22): "start cleaning up the artifact and remove round 1 content that didnt transfer over (i think i approved everything) and then decide what other factions need their designs updated." So the first-round ships, their list and the comparison with AG's ships leave the page. The code stays in the git history, and the picks stay in the database. The designs that had a Yes are source shapes for the new designs.
+- Working decision, from the audit of all 228 models (two scores of 1 to 5: would a real engineer build it; wedge against box), the picks and the ratings. Each change needs a before and after picture and the Maintainer's Yes first:
+
+| Fleet | Scores | Decision |
+|---|---|---|
+| NMB, set A | 1.8, 1.0 | New shapes, first in line. Then roles 1, 2, 7, 9, 10, then the hoops and blunt noses of set B. The overlapped ceramic scales of Compound Interest are the skin of the fleet |
+| Perdition's Reach, all | 2.2 to 2.9, 1.8 to 2.5 | New shapes: living tissue below ribs and plates of bone |
+| Golden Federation, set B and roles | 2.4, 1.2 to 1.6 | New shapes in the language of the four approved blades |
+| Extrasolar Union, roles | 2.6, 1.6 | New shapes for roles 1, 3, 4, 7, 8, 10 in the language of the approved chisels. Set B stays |
+| Jovian Systems Navy | A 2.6, 1.1; B 3.5, 4.2 | Set A stays square. A second square set replaces set B, which goes to the Congress |
+| Spacers | 3.5, 1.3 | Shapes stay: the Maintainer rated set A 3, and boxes and trusses are what they are. Only the solar panels change |
+| Xenoform Threats | 2.9 to 3.4, 1.7 to 3.9 | No change |

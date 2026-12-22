@@ -2,6 +2,7 @@
 import { THREE, addLights, fitSun, SUN } from './stage.js';
 import { Yard, assemble } from './yard.js';
 import { STEP } from './sim.js';
+import { better } from './fx-kit.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.random;
 export const ease = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -92,7 +93,7 @@ export class Film {
     if (t < this.t - 1e-4 || t - this.t > .5 || !this.begun) { this.begun = true; this.t = this.w = this.next = 0; this.fl.at = -9; this.air.clear(); for (const r of this.rods) r.visible = false; for (const a of this.ships) a.reset(); this.start?.(); }
     this.go(t - this.t); this.t = t; for (const a of this.ships) a.pose(); for (const c of this.extras) c.burn?.(c.power, this.w); const f = this.w - this.fl.at; this.lamp.intensity = f >= 0 ? this.fl.p * Math.exp(-f / this.fl.l) : 0; this.air.send(this.w); this.shot?.(t, this.w, dt);
   }
-  view() { const v = { scene: this.glass?.scene || this.scene, cam: this.glass?.cam || this.cam, loop: this.loop, still: this.still, step: (t, dt) => this.step(t, dt), drag: (x, y) => { this.turn[0] -= x * 4; this.turn[1] = Math.max(-1.3, Math.min(1.3, this.turn[1] + y * 2.5)); }, zoom: (k) => { this.turn[2] = Math.max(.3, Math.min(3, this.turn[2] * k)); }, dispose: () => this.free() }; if (this.el) v.el = this.el; return v; }
+  view() { better(this); const v = { scene: this.glass?.scene || this.scene, cam: this.glass?.cam || this.cam, loop: this.loop, still: this.still, step: (t, dt) => this.step(t, dt), drag: (x, y) => { this.turn[0] -= x * 4; this.turn[1] = Math.max(-1.3, Math.min(1.3, this.turn[1] + y * 2.5)); }, zoom: (k) => { this.turn[2] = Math.max(.3, Math.min(3, this.turn[2] * k)); }, dispose: () => this.free() }; if (this.el) v.el = this.el; return v; }
   free() { for (const m of this.loose) m.removeFromParent(); for (const a of this.ships) giveBack(a.h); for (const c of this.extras) c.free(); for (const x of this.trash) x.dispose(); this.air.free(); this.glass?.free(); for (const l of Object.values(this.lights)) l.dispose?.(); this.lamp.dispose(); this.scene.clear(); }
   // ---------- a glass before the camera: the scene is drawn into a picture first, and `body` (GLSL: vec2 uv -> vec3 c) reads it with S(uv)
   lens(body, uniforms = {}, views = null) {
