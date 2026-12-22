@@ -5,7 +5,7 @@ Format: 48 kHz stereo MP3, A 64 kbps, B 112 kbps, as the files of `westerlund_sf
 Test of the measure: noise with a 30 Hz pulse of half depth reads 0.49, plain noise 0; 30 loose hits added to a clean tone read 26, the clean tone 0. For comparison, the present armor-hit B3 reads 12 loose hits.
 A small count in `grains` on a soft wash is chance in quiet noise: the code of those sounds has no small hits.
 
-Present files measured for comparison, not changed: tether-strain B1 reads buzz 0.51 at 53 Hz, autocannon-burst B2 0.21 at 32 Hz, armor-hit A1 0.25 at 25 Hz.
+Before `calm()` the present files read: tether-strain B1 0.51 at 53 Hz, autocannon-burst B2 0.21 at 32 Hz, armor-hit A1 0.25 at 25 Hz.
 
 ## Theme of The Congress
 
@@ -18,6 +18,123 @@ Buzz in parts of 15 s: 0.01 at the start, then 0.10 to 0.35. In music this value
 
 None found. The two files import nothing of the old tools. Their functions share no run of more than 7 pieces of 14 code words with `claude_*.py`, and those are general lines (a running phase, stereo, the command line). No function has the set of numbers of an old effect; common values such as 1.2 or 1500 occur in both. This compares code, not sound.
 
+## All present effects: the rattle is out
+
+All 446 files of `westerlund_sfx.py` and `westerlund_sfx_arms.py` were measured. 80 read 0.15 or more in buzz and 19 had ten or more loose small hits. The new step `calm()` in `westerlund_sfx.py` evens out only the fast part of the level and works only on a sound that needs it; ship-collision 1 also got a groan that stops at 66 slips a second and not at 24. 109 files changed; the other 337 are the same, byte for byte.
+After it: no file above 0.15, and none with ten or more loose hits. In the 107 files that `calm()` changed, the largest change of one octave is 0.3 dB in the middle file; the largest of all is 8.6 dB, in the quiet range above 500 Hz of gravity-fire A2. The slow shape of each file agrees with the old one (0.96 or better of 1), and no length changed. A low note below 60 Hz can still sound rough: only its pulsing level is gone.
+
+| file | buzz before | at Hz | after | loose hits before | after |
+|---|---|---|---|---|---|
+| armor-hit.A.1.mp3 | 0.25 | 25 | 0.12 | 0 | 0 |
+| armor-hit.A.3.mp3 | 0.0 | - | 0.0 | 10 | 5 |
+| armor-hit.B.1.mp3 | 0.2 | 18 | 0.1 | 0 | 0 |
+| armor-hit.B.3.mp3 | 0.0 | - | 0.0 | 12 | 4 |
+| autocannon-burst.A.2.mp3 | 0.19 | 24 | 0.0 | 0 | 0 |
+| autocannon-burst.B.2.mp3 | 0.21 | 32 | 0.0 | 33 | 3 |
+| bay-door.A.1.mp3 | 0.42 | 49 | 0.09 | 0 | 0 |
+| bay-door.B.3.mp3 | 0.26 | 15 | 0.0 | 0 | 0 |
+| boots-inside.B.2.mp3 | 0.21 | 15 | 0.0 | 3 | 3 |
+| capacitor-charge.A.1.mp3 | 0.29 | 57 | 0.11 | 0 | 0 |
+| capacitor-charge.B.1.mp3 | 0.26 | 48 | 0.11 | 0 | 0 |
+| crane-cargo.A.1.mp3 | 0.21 | 21 | 0.11 | 0 | 0 |
+| crane-cargo.B.1.mp3 | 0.19 | 25 | 0.08 | 0 | 0 |
+| emergency-power.A.2.mp3 | 0.3 | 34 | 0.08 | 0 | 0 |
+| emergency-power.A.3.mp3 | 0.46 | 28 | 0.11 | 0 | 0 |
+| emergency-power.B.3.mp3 | 0.45 | 28 | 0.1 | 0 | 0 |
+| first-power.A.1.mp3 | 0.27 | 24 | 0.09 | 0 | 0 |
+| first-power.B.1.mp3 | 0.14 | 25 | 0.07 | 0 | 0 |
+| flak-battery.B.1.mp3 | 0.0 | - | 0.0 | 15 | 4 |
+| flak-battery.B.2.mp3 | 0.0 | - | 0.0 | 14 | 5 |
+| folder-drive-breach.A.3.mp3 | 0.0 | - | 0.0 | 29 | 0 |
+| folder-drive-breach.B.3.mp3 | 0.0 | - | 0.0 | 28 | 1 |
+| folder-large.A.3.mp3 | 0.28 | 58 | 0.05 | 0 | 0 |
+| folder-large.B.3.mp3 | 0.36 | 58 | 0.1 | 0 | 0 |
+| folder-small.A.1.mp3 | 0.17 | 55 | 0.0 | 1 | 0 |
+| folder-small.B.3.mp3 | 0.15 | 15 | 0.03 | 0 | 0 |
+| gate-open.A.1.mp3 | 0.25 | 30 | 0.1 | 0 | 0 |
+| gate-open.A.2.mp3 | 0.47 | 31 | 0.04 | 0 | 0 |
+| gate-open.B.2.mp3 | 0.29 | 30 | 0.09 | 0 | 0 |
+| gravity-charge.A.2.mp3 | 0.2 | 50 | 0.08 | 0 | 0 |
+| gravity-charge.B.2.mp3 | 0.2 | 48 | 0.11 | 0 | 0 |
+| gravity-fire.A.2.mp3 | 0.38 | 56 | 0.15 | 0 | 0 |
+| gravity-fire.B.1.mp3 | 0.21 | 16 | 0.0 | 2 | 1 |
+| gravity-fire.B.2.mp3 | 0.23 | 37 | 0.09 | 0 | 0 |
+| hatch-blown.B.2.mp3 | 0.13 | 21 | 0.07 | 0 | 0 |
+| heat-lance.A.2.mp3 | 0.24 | 28 | 0.1 | 0 | 0 |
+| heat-lance.A.3.mp3 | 0.19 | 33 | 0.12 | 2 | 0 |
+| hull-breach-venting.A.1.mp3 | 0.0 | - | 0.0 | 7 | 1 |
+| hull-breach-venting.B.1.mp3 | 0.0 | - | 0.0 | 8 | 1 |
+| hull-cutter.A.1.mp3 | 0.0 | - | 0.0 | 13 | 2 |
+| laser-beam.A.2.mp3 | 0.24 | 57 | 0.12 | 4 | 0 |
+| laser-beam.A.3.mp3 | 0.16 | 47 | 0.09 | 1 | 0 |
+| laser-beam.A.4.mp3 | 0.18 | 60 | 0.12 | 0 | 0 |
+| mine.A.1.mp3 | 0.28 | 18 | 0.0 | 0 | 0 |
+| mine.B.2.mp3 | 0.15 | 47 | 0.07 | 0 | 0 |
+| mining-laser.A.3.mp3 | 0.25 | 59 | 0.07 | 2 | 0 |
+| missile-impact.B.3.mp3 | 0.16 | 15 | 0.0 | 3 | 2 |
+| module-break.A.2.mp3 | 0.16 | 50 | 0.09 | 0 | 0 |
+| plasma.A.2.mp3 | 0.39 | 15 | 0.0 | 0 | 0 |
+| plasma.B.2.mp3 | 0.24 | 17 | 0.0 | 0 | 0 |
+| plate-set.A.3.mp3 | 0.13 | 15 | 0.0 | 0 | 0 |
+| point-defense-laser.A.1.mp3 | 0.48 | 60 | 0.12 | 0 | 0 |
+| point-defense-laser.A.2.mp3 | 0.12 | 18 | 0.05 | 0 | 0 |
+| point-defense-laser.B.1.mp3 | 0.47 | 60 | 0.09 | 161 | 2 |
+| power-failure.A.1.mp3 | 0.14 | 60 | 0.11 | 0 | 0 |
+| power-failure.A.2.mp3 | 0.23 | 60 | 0.06 | 0 | 0 |
+| power-failure.A.3.mp3 | 0.36 | 51 | 0.1 | 0 | 0 |
+| pulse-antenna.A.1.mp3 | 0.17 | 52 | 0.09 | 0 | 0 |
+| railgun-fire.B.1.mp3 | 0.23 | 24 | 0.1 | 6 | 3 |
+| reactor-cold.A.1.mp3 | 0.22 | 36 | 0.09 | 0 | 1 |
+| scale-close.A.1.mp3 | 0.39 | 47 | 0.09 | 2 | 0 |
+| scale-close.B.1.mp3 | 0.24 | 46 | 0.11 | 1 | 0 |
+| scale-fail.A.3.mp3 | 0.24 | 41 | 0.09 | 0 | 0 |
+| scale-fail.B.3.mp3 | 0.13 | 39 | 0.07 | 0 | 0 |
+| scale-hit.A.1.mp3 | 0.25 | 52 | 0.11 | 1 | 0 |
+| scale-hit.B.1.mp3 | 0.21 | 52 | 0.11 | 0 | 0 |
+| shield-collapse.B.3.mp3 | 0.21 | 15 | 0.0 | 1 | 1 |
+| shield-hit.B.3.mp3 | 0.0 | - | 0.0 | 10 | 4 |
+| shield-overload.A.1.mp3 | 0.53 | 51 | 0.12 | 0 | 0 |
+| shield-overload.A.3.mp3 | 0.25 | 60 | 0.07 | 47 | 5 |
+| shield-overload.B.3.mp3 | 0.0 | - | 0.0 | 52 | 1 |
+| shield-return.A.1.mp3 | 0.35 | 36 | 0.08 | 0 | 0 |
+| shield-return.B.1.mp3 | 0.22 | 37 | 0.1 | 0 | 0 |
+| ship-collision.A.1.mp3 | 0.18 | 15 | 0.06 | 1 | 0 |
+| ship-collision.B.1.mp3 | 0.0 | - | 0.0 | 0 | 0 |
+| ship-death.A.1.mp3 | 0.2 | 34 | 0.11 | 0 | 0 |
+| silent-seal.A.2.mp3 | 0.0 | - | 0.0 | 6 | 1 |
+| silent-seal.A.3.mp3 | 0.26 | 54 | 0.11 | 0 | 0 |
+| silent-seal.B.3.mp3 | 0.22 | 55 | 0.12 | 0 | 0 |
+| space-fold.A.3.mp3 | 0.12 | 26 | 0.0 | 0 | 0 |
+| space-fold.B.3.mp3 | 0.15 | 21 | 0.0 | 0 | 0 |
+| spine-railgun.A.1.mp3 | 0.51 | 52 | 0.13 | 0 | 0 |
+| spine-railgun.A.3.mp3 | 0.12 | 30 | 0.03 | 0 | 0 |
+| spine-railgun.B.3.mp3 | 0.48 | 26 | 0.08 | 0 | 0 |
+| tether-strain.A.1.mp3 | 0.49 | 53 | 0.11 | 0 | 0 |
+| tether-strain.A.2.mp3 | 0.35 | 38 | 0.12 | 0 | 0 |
+| tether-strain.B.1.mp3 | 0.51 | 53 | 0.09 | 0 | 0 |
+| tether-strain.B.2.mp3 | 0.15 | 58 | 0.12 | 0 | 0 |
+| ui-fitted.A.3.mp3 | 0.17 | 47 | 0.1 | 0 | 0 |
+| ui-fitted.B.3.mp3 | 0.17 | 47 | 0.1 | 0 | 0 |
+| ui-removed.A.3.mp3 | 0.26 | 50 | 0.08 | 0 | 0 |
+| ui-research.A.1.mp3 | 0.2 | 36 | 0.08 | 0 | 0 |
+| ui-research.A.3.mp3 | 0.16 | 41 | 0.09 | 0 | 0 |
+| ui-research.B.1.mp3 | 0.14 | 36 | 0.06 | 0 | 0 |
+| ui-warning.B.2.mp3 | 0.0 | - | 0.0 | 25 | 6 |
+| weld.A.1.mp3 | 0.0 | - | 0.0 | 27 | 7 |
+| weld.A.2.mp3 | 0.17 | 16 | 0.0 | 23 | 6 |
+| weld.B.2.mp3 | 0.0 | - | 0.0 | 8 | 5 |
+| weld.B.3.mp3 | 0.01 | 38 | 0.01 | 12 | 3 |
+| xenoform-attack.A.1.mp3 | 0.0 | - | 0.0 | 10 | 2 |
+| xenoform-attack.A.2.mp3 | 0.18 | 29 | 0.07 | 1 | 1 |
+| xenoform-attack.A.3.mp3 | 0.25 | 56 | 0.1 | 67 | 3 |
+| xenoform-attack.B.1.mp3 | 0.22 | 50 | 0.12 | 3 | 1 |
+| xenoform-attack.B.2.mp3 | 0.21 | 26 | 0.04 | 0 | 0 |
+| xenoform-attack.B.3.mp3 | 0.23 | 55 | 0.11 | 85 | 2 |
+| xenoform-presence.A.3.mp3 | 0.13 | 30 | 0.07 | 0 | 0 |
+| xenoform-presence.B.3.mp3 | 0.14 | 52 | 0.08 | 0 | 0 |
+| xenoform-take.A.3.mp3 | 0.45 | 42 | 0.12 | 0 | 0 |
+| xenoform-take.B.3.mp3 | 0.34 | 35 | 0.08 | 0 | 0 |
+
 ## Group 1: seven elements, beds, armor hit
 
 | file | s | kB | peak dBFS | loud LUFS | clipped | buzz | at Hz | grains |
@@ -27,7 +144,7 @@ None found. The two files import nothing of the old tools. Their functions share
 | bed-console.A.1.mp3 | 11.01 | 89 | -19.0 | -25.4 | 0 | 0.0 | - | 0 |
 | bed-console.A.2.mp3 | 11.01 | 89 | -16.5 | -25.4 | 0 | 0.0 | - | 0 |
 | bed-console.A.3.mp3 | 11.01 | 89 | -19.5 | -25.4 | 0 | 0.0 | - | 0 |
-| bed-console.B.1.mp3 | 11.01 | 155 | -17.3 | -23.4 | 0 | 0.0 | - | 12 |
+| bed-console.B.1.mp3 | 11.01 | 155 | -17.6 | -23.5 | 0 | 0.0 | - | 1 |
 | bed-console.B.2.mp3 | 11.01 | 155 | -15.7 | -23.4 | 0 | 0.0 | - | 0 |
 | bed-console.B.3.mp3 | 11.01 | 155 | -17.8 | -23.4 | 0 | 0.0 | - | 0 |
 | bed-far.A.1.mp3 | 15.01 | 121 | -21.1 | -25.4 | 0 | 0.0 | - | 0 |
@@ -132,7 +249,7 @@ None found. The two files import nothing of the old tools. Their functions share
 | planets.B.7.mp3 | 4.94 | 70 | -8.9 | -17.4 | 0 | 0.0 | - | 0 |
 | planets.B.8.mp3 | 5.61 | 79 | -10.3 | -17.4 | 0 | 0.0 | - | 1 |
 | planets.B.9.mp3 | 4.32 | 62 | -11.4 | -17.4 | 0 | 0.02 | 17 | 0 |
-| sky.A.1.mp3 | 5.89 | 48 | -15.3 | -21.4 | 0 | 0.0 | - | 7 |
+| sky.A.1.mp3 | 5.89 | 48 | -14.9 | -21.5 | 0 | 0.0 | - | 2 |
 | sky.A.2.mp3 | 5.45 | 44 | -13.6 | -21.4 | 0 | 0.0 | - | 3 |
 | sky.A.3.mp3 | 3.49 | 28 | -16.4 | -21.4 | 0 | 0.0 | 17 | 0 |
 | sky.A.4.mp3 | 5.98 | 48 | -16.3 | -21.4 | 0 | 0.0 | - | 5 |
@@ -150,9 +267,9 @@ None found. The two files import nothing of the old tools. Their functions share
 | sky.B.7.mp3 | 5.51 | 78 | -12.1 | -18.4 | 0 | 0.0 | - | 0 |
 | sky.B.8.mp3 | 2.83 | 40 | -12.3 | -18.4 | 0 | 0.0 | - | 0 |
 | sky.B.9.mp3 | 4.57 | 65 | -13.9 | -18.4 | 0 | 0.02 | 15 | 0 |
-| wild.A.1.mp3 | 4.47 | 36 | -13.8 | -21.4 | 0 | 0.0 | - | 10 |
+| wild.A.1.mp3 | 4.47 | 36 | -14.1 | -21.6 | 0 | 0.0 | - | 3 |
 | wild.A.2.mp3 | 4.74 | 38 | -17.1 | -21.4 | 0 | 0.02 | 15 | 0 |
-| wild.A.3.mp3 | 4.88 | 40 | -17.3 | -21.4 | 0 | 0.0 | - | 12 |
+| wild.A.3.mp3 | 4.88 | 40 | -17.4 | -21.5 | 0 | 0.0 | - | 2 |
 | wild.A.4.mp3 | 3.84 | 31 | -13.2 | -21.4 | 0 | 0.0 | - | 0 |
 | wild.A.5.mp3 | 5.87 | 47 | -11.4 | -21.4 | 0 | 0.0 | - | 0 |
 | wild.A.6.mp3 | 4.62 | 37 | -12.6 | -21.4 | 0 | 0.0 | - | 1 |
@@ -161,7 +278,7 @@ None found. The two files import nothing of the old tools. Their functions share
 | wild.A.9.mp3 | 4.54 | 37 | -16.9 | -21.4 | 0 | 0.0 | - | 0 |
 | wild.B.1.mp3 | 4.48 | 64 | -11.7 | -18.4 | 0 | 0.0 | - | 5 |
 | wild.B.2.mp3 | 5.26 | 74 | -14.4 | -18.4 | 0 | 0.03 | 15 | 0 |
-| wild.B.3.mp3 | 4.93 | 70 | -13.2 | -18.4 | 0 | 0.0 | - | 9 |
+| wild.B.3.mp3 | 4.93 | 70 | -13.4 | -18.5 | 0 | 0.02 | 59 | 0 |
 | wild.B.4.mp3 | 4.01 | 57 | -12.1 | -18.4 | 0 | 0.0 | - | 0 |
 | wild.B.5.mp3 | 5.91 | 84 | -11.0 | -18.4 | 0 | 0.0 | - | 1 |
 | wild.B.6.mp3 | 4.61 | 66 | -9.9 | -18.4 | 0 | 0.0 | - | 0 |
@@ -170,8 +287,6 @@ None found. The two files import nothing of the old tools. Their functions share
 | wild.B.9.mp3 | 4.74 | 67 | -11.6 | -18.4 | 0 | 0.0 | - | 3 |
 
 ## Group 2: The Congress
-
-The 15 Hz values of congress-weapon are one moment where the slit glides over the held notes, at the lowest edge of the range.
 
 | file | s | kB | peak dBFS | loud LUFS | clipped | buzz | at Hz | grains |
 |---|---|---|---|---|---|---|---|---|
@@ -223,9 +338,78 @@ The 15 Hz values of congress-weapon are one moment where the slit glides over th
 | congress-slit.B.1.mp3 | 1.78 | 26 | -10.1 | -16.4 | 0 | 0.0 | - | 0 |
 | congress-slit.B.2.mp3 | 1.5 | 22 | -11.3 | -16.5 | 0 | 0.0 | - | 1 |
 | congress-slit.B.3.mp3 | 2.29 | 33 | -10.4 | -16.4 | 0 | 0.04 | 15 | 0 |
-| congress-weapon.A.1.mp3 | 5.55 | 45 | -3.0 | -13.4 | 0 | 0.13 | 15 | 0 |
+| congress-weapon.A.1.mp3 | 5.55 | 45 | -3.0 | -13.3 | 0 | 0.11 | 16 | 0 |
 | congress-weapon.A.2.mp3 | 5.57 | 45 | -3.3 | -13.4 | 0 | 0.0 | - | 0 |
 | congress-weapon.A.3.mp3 | 5.49 | 44 | -6.6 | -13.4 | 0 | 0.03 | 53 | 0 |
 | congress-weapon.B.1.mp3 | 5.83 | 83 | -1.8 | -11.5 | 0 | 0.0 | - | 1 |
 | congress-weapon.B.2.mp3 | 5.85 | 83 | -1.6 | -11.5 | 0 | 0.0 | - | 0 |
 | congress-weapon.B.3.mp3 | 5.77 | 82 | -5.5 | -11.4 | 0 | 0.12 | 15 | 0 |
+
+## Group 3: fighters, machines, lids of the Navy
+
+Made by `tools/music/westerlund_sfx_crews.py`. Fighter versions: 1 a pilot, 2 robots, 3 machine bodies, 4 a living brood.
+
+| file | s | kB | peak dBFS | loud LUFS | clipped | buzz | at Hz | grains |
+|---|---|---|---|---|---|---|---|---|
+| crew-laser.A.1.mp3 | 6.01 | 49 | -13.6 | -20.4 | 0 | 0.0 | - | 0 |
+| crew-laser.A.2.mp3 | 6.01 | 49 | -16.1 | -20.4 | 0 | 0.0 | - | 2 |
+| crew-laser.A.3.mp3 | 6.01 | 49 | -12.1 | -20.4 | 0 | 0.0 | - | 6 |
+| crew-laser.B.1.mp3 | 6.01 | 85 | -10.8 | -18.4 | 0 | 0.0 | - | 0 |
+| crew-laser.B.2.mp3 | 6.01 | 85 | -12.9 | -18.4 | 0 | 0.0 | - | 2 |
+| crew-laser.B.3.mp3 | 6.01 | 85 | -11.5 | -18.4 | 0 | 0.0 | - | 2 |
+| fighter-landing.A.1.mp3 | 2.23 | 18 | -11.7 | -17.4 | 0 | 0.0 | - | 0 |
+| fighter-landing.A.2.mp3 | 2.6 | 21 | -11.8 | -17.4 | 0 | 0.05 | 60 | 0 |
+| fighter-landing.A.3.mp3 | 2.54 | 21 | -11.8 | -17.4 | 0 | 0.08 | 15 | 0 |
+| fighter-landing.A.4.mp3 | 2.78 | 23 | -7.7 | -17.4 | 0 | 0.0 | - | 0 |
+| fighter-landing.B.1.mp3 | 2.77 | 40 | -5.9 | -15.4 | 0 | 0.0 | - | 0 |
+| fighter-landing.B.2.mp3 | 2.83 | 40 | -9.2 | -15.4 | 0 | 0.0 | - | 0 |
+| fighter-landing.B.3.mp3 | 2.82 | 40 | -11.3 | -15.4 | 0 | 0.08 | 15 | 0 |
+| fighter-landing.B.4.mp3 | 2.8 | 40 | -4.7 | -15.4 | 0 | 0.0 | - | 0 |
+| fighter-launch.A.1.mp3 | 2.55 | 21 | -9.3 | -16.4 | 0 | 0.0 | - | 1 |
+| fighter-launch.A.2.mp3 | 2.38 | 20 | -12.2 | -16.4 | 0 | 0.0 | - | 2 |
+| fighter-launch.A.3.mp3 | 2.49 | 20 | -10.9 | -16.4 | 0 | 0.1 | 18 | 2 |
+| fighter-launch.A.4.mp3 | 2.73 | 22 | -9.1 | -16.5 | 0 | 0.0 | - | 0 |
+| fighter-launch.B.1.mp3 | 2.75 | 39 | -4.7 | -13.4 | 0 | 0.0 | - | 0 |
+| fighter-launch.B.2.mp3 | 2.57 | 37 | -6.9 | -13.4 | 0 | 0.0 | - | 0 |
+| fighter-launch.B.3.mp3 | 2.6 | 37 | -7.2 | -13.4 | 0 | 0.1 | 17 | 1 |
+| fighter-launch.B.4.mp3 | 2.77 | 40 | -5.2 | -13.4 | 0 | 0.0 | - | 0 |
+| fighter-pass.A.1.mp3 | 1.68 | 14 | -8.8 | -17.4 | 0 | 0.0 | - | 0 |
+| fighter-pass.A.2.mp3 | 1.52 | 13 | -7.8 | -17.5 | 0 | 0.0 | - | 0 |
+| fighter-pass.A.3.mp3 | 1.96 | 16 | -8.8 | -17.4 | 0 | 0.0 | - | 2 |
+| fighter-pass.A.4.mp3 | 1.77 | 15 | -9.1 | -17.4 | 0 | 0.0 | - | 0 |
+| fighter-pass.B.1.mp3 | 1.98 | 29 | -5.6 | -13.4 | 0 | 0.0 | - | 0 |
+| fighter-pass.B.2.mp3 | 1.67 | 24 | -4.9 | -13.4 | 0 | 0.0 | - | 1 |
+| fighter-pass.B.3.mp3 | 2.21 | 32 | -6.7 | -13.5 | 0 | 0.0 | - | 0 |
+| fighter-pass.B.4.mp3 | 1.85 | 27 | -5.4 | -13.4 | 0 | 0.0 | - | 0 |
+| fighter-swarm.A.1.mp3 | 4.22 | 34 | -7.3 | -15.5 | 0 | 0.0 | - | 5 |
+| fighter-swarm.A.2.mp3 | 3.54 | 29 | -9.7 | -16.2 | 0 | 0.09 | 15 | 0 |
+| fighter-swarm.A.3.mp3 | 4.12 | 33 | -6.6 | -15.5 | 0 | 0.0 | - | 1 |
+| fighter-swarm.A.4.mp3 | 4.46 | 36 | -8.3 | -15.4 | 0 | 0.0 | - | 0 |
+| fighter-swarm.B.1.mp3 | 4.31 | 61 | -4.0 | -12.4 | 0 | 0.0 | - | 2 |
+| fighter-swarm.B.2.mp3 | 3.75 | 53 | -2.8 | -12.5 | 0 | 0.12 | 16 | 0 |
+| fighter-swarm.B.3.mp3 | 4.38 | 62 | -7.2 | -12.4 | 0 | 0.0 | - | 0 |
+| fighter-swarm.B.4.mp3 | 4.65 | 66 | -3.0 | -12.4 | 0 | 0.0 | - | 2 |
+| legs-grip.A.1.mp3 | 2.35 | 19 | -5.5 | -16.4 | 0 | 0.04 | 17 | 0 |
+| legs-grip.A.2.mp3 | 2.43 | 20 | -8.9 | -16.4 | 0 | 0.0 | 17 | 0 |
+| legs-grip.A.3.mp3 | 2.12 | 17 | -8.9 | -16.4 | 0 | 0.0 | - | 0 |
+| legs-grip.B.1.mp3 | 2.41 | 35 | -3.3 | -14.4 | 0 | 0.0 | - | 2 |
+| legs-grip.B.2.mp3 | 2.43 | 35 | -4.4 | -14.4 | 0 | 0.04 | 15 | 0 |
+| legs-grip.B.3.mp3 | 2.17 | 31 | -6.3 | -14.4 | 0 | 0.0 | - | 0 |
+| module-torn.A.1.mp3 | 3.07 | 25 | -4.2 | -14.4 | 0 | 0.01 | 15 | 4 |
+| module-torn.A.2.mp3 | 2.37 | 19 | -6.8 | -14.4 | 0 | 0.0 | 16 | 0 |
+| module-torn.A.3.mp3 | 3.42 | 28 | -7.9 | -14.4 | 0 | 0.0 | - | 0 |
+| module-torn.B.1.mp3 | 3.29 | 47 | -2.6 | -11.5 | 0 | 0.02 | 20 | 0 |
+| module-torn.B.2.mp3 | 2.43 | 35 | -3.7 | -11.4 | 0 | 0.04 | 20 | 0 |
+| module-torn.B.3.mp3 | 3.56 | 51 | -3.8 | -11.4 | 0 | 0.0 | - | 0 |
+| navy-lid-open.A.1.mp3 | 2.68 | 22 | -11.7 | -17.4 | 0 | 0.0 | - | 0 |
+| navy-lid-open.A.2.mp3 | 1.25 | 11 | -11.1 | -17.4 | 0 | 0.0 | - | 2 |
+| navy-lid-open.A.3.mp3 | 3.26 | 27 | -11.1 | -17.4 | 0 | 0.07 | 48 | 0 |
+| navy-lid-open.B.1.mp3 | 2.74 | 39 | -10.0 | -15.4 | 0 | 0.0 | - | 0 |
+| navy-lid-open.B.2.mp3 | 1.81 | 26 | -9.8 | -15.4 | 0 | 0.0 | - | 0 |
+| navy-lid-open.B.3.mp3 | 3.46 | 49 | -9.7 | -15.4 | 0 | 0.04 | 49 | 0 |
+| navy-lid-shut.A.1.mp3 | 2.11 | 17 | -12.6 | -18.4 | 0 | 0.0 | - | 0 |
+| navy-lid-shut.A.2.mp3 | 1.22 | 10 | -9.9 | -18.4 | 0 | 0.0 | - | 0 |
+| navy-lid-shut.A.3.mp3 | 3.24 | 26 | -13.7 | -18.4 | 0 | 0.0 | - | 0 |
+| navy-lid-shut.B.1.mp3 | 2.34 | 34 | -10.3 | -16.4 | 0 | 0.0 | - | 0 |
+| navy-lid-shut.B.2.mp3 | 1.49 | 22 | -13.2 | -16.4 | 0 | 0.0 | - | 0 |
+| navy-lid-shut.B.3.mp3 | 3.18 | 45 | -10.4 | -16.4 | 0 | 0.0 | - | 0 |
