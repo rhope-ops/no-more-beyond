@@ -79,7 +79,7 @@ const fleet = () => FLEETS.find((x) => x[0] === S.f), K3 = () => (S.kind === 'mo
 if (fleet()[4] && alone()) Object.assign(S, { kind: 'ship', view: 'nine' }); if (alone()) S.view = 'one'; if (!WEAPONS[S.gun]) S.gun = 'missile';
 const news = () => NEWS[S.f.slice(3)] || [];
 const sizes = () => (S.kind === 'new' ? news().map((q) => q[2]) : S.f === 'f2-xft' && (S.kind === 'craft' || S.kind === 'role') ? SIZES[S.kind].slice(0, S.kind === 'role' ? 10 : 3).map((_, i) => `Form ${i + 1}`) : (SIZES[S.kind] || SIZES.ship).slice(0, MADE(S.f, S.kind))); // nobody can tell what a Xenoform is for
-const NS = (kind = S.kind) => ((kind === S.kind ? sizes() : SIZES[kind]) || []).map((_, i) => String(i + 1)), wide = () => (S.kind === 'role' ? Math.ceil(NS().length / 3) : S.kind === 'new' && NS().length > 4 ? 3 : NS().length); // sizes of this kind
+const NS = (kind = S.kind) => ((kind === S.kind ? sizes() : SIZES[kind]) || []).map((_, i) => String(i + 1)), wide = () => (S.kind === 'role' ? Math.ceil(NS().length / 3) : S.kind === 'new' && NS().length > 3 ? (NS().length > 4 ? 3 : 2) : NS().length); // sizes of this kind
 const cells = () => SETS(S.kind).flatMap((id, y) => NS().map((n, i) => ({ id, c: S.kind + n, n, x: i % wide(), y: y + Math.floor(i / wide()) })));
 if (TABS.includes(location.hash.slice(1))) S.tab = location.hash.slice(1);
 const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound });

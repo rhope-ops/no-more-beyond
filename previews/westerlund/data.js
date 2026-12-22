@@ -20,7 +20,7 @@ export const WORKS = { exu: { more: 1, yard: 1, def: 1 }, gfd: { yard: 1 }, jsn:
 export const NEWS = {
   cng: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Cruiser'], ['C', 'ship1', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign']],
   nmb: [['P', 'ship1', 'Small'], ['P', 'ship3', 'Capital']],
-  mma: [['P', 'ship2', 'Large']],
+  mma: [['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign']],
   exu: [['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['R', 'role2', 'Gunship'], ['C', 'more1', 'Siege ship']],
   gfd: [['Y', 'yard1', 'Small shipyard'], ['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign']],
   jsn: [['D', 'def1', 'Defense']],
