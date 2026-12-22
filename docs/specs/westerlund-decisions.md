@@ -263,6 +263,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ### Yards, forts and tone (the Maintainer, 2026-12-22)
 
 - Refused: the first small yards and forts of the six factions other than the Union. "those yards and forts look really silly. especially the cathedral like one and the ribcage one. be considerate of the tone of the game; they look hyperstylized and cartoonish and not what you'd expect from interstellar spacefarers."
+- No fort in a rock or moon, for any faction: "they wouldnt build defenses into small asteroids. free-floating, like defense 1, which is great." (the Maintainer, 2026-12-22, on the Union moon fort)
 - Working text for the builders: a structure starts from its work, never from a metaphor or a figure. A faction shows in how it builds (proportions, joints, plates, material, panels, weapons).
 
 ### Perdition's Reach: the pilot is the ship (the Maintainer, 2026-12-22)
