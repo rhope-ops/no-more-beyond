@@ -1119,6 +1119,20 @@ export const economyMethods = {
       }
     }
     this._finishIntrospectionConfirmation();
+    if (this.playerProbeCount === 0 && this.bivouacs && this.bivouacs[0]) {
+      const c0 = this.bivouacs[0];
+      const idx = this.spawnProbe(c0.x + 0.003, c0.y + 0.002, 0, 1, 0, 0);
+      if (idx >= 0) {
+        this.repChannel[idx] = 0.05;
+        this.repDuration[idx] = 1.6;
+        this.repChildX[idx] = c0.x + 0.005;
+        this.repChildY[idx] = c0.y + 0.003;
+      }
+      if (this.fxRipples) {
+        this.fxRipples.push({ x: c0.x, y: c0.y, r: 0.004, maxR: 0.042, life: 1.4, maxLife: 1.4, color: '#84d8ff' });
+      }
+      this.logEvent?.('CORE REPLICATED UNIT #0001 — AUTONOMOUS WORK BEGUN', c0.x, c0.y);
+    }
     return true;
   },
 

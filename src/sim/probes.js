@@ -188,7 +188,8 @@ export const probesMethods = {
     this.cargo[slot] = 0;
     this.cargoType[slot] = 0;
     this.xpCarry[slot] = 0;
-    this.repTimer[slot] = 4.2 + this.rng.swarm() * 3.0;
+    const m4EarlyPlayer = Boolean(this.m25 && this.m25.enabled && this.m4 && this.m4.enabled && faction === 0 && this.playerProbeCount < 16);
+    this.repTimer[slot] = m4EarlyPlayer ? (2.2 + this.rng.swarm() * 1.4) : (4.2 + this.rng.swarm() * 3.0);
     this.repChannel[slot] = 0;
     this.cat[slot] = catIdx;
     this.tier[slot] = Math.max(1, Math.min(5, tier));
@@ -265,7 +266,12 @@ export const probesMethods = {
     this.patrolY[slot] = 99;
     const skyProb = (faction === 0 && this.mods.skyScoutBoost) ? 0.44 : 0.22;
     const isOrbitalSoldier = catIdx === CAT_SOLDIER && (faction === 0 ? this.windowNum >= 7 : (tier >= 2 && this.windowNum >= 9));
-    this.isAerial[slot] = ((catIdx === CAT_EXPLORER && (tier >= 2 || (this.playerProbeCount >= 10 && this.rng.swarm() < skyProb))) || isOrbitalSoldier) ? 1 : 0;
+    const groundRivalsEarly = Boolean((this.m25 && this.m25.enabled) || (this.m4 && this.m4.enabled));
+    if (groundRivalsEarly && faction > 0) {
+      this.isAerial[slot] = ((catIdx === CAT_EXPLORER && this.windowNum >= 3 && tier >= 2 && this.rng.swarm() < 0.12) || isOrbitalSoldier) ? 1 : 0;
+    } else {
+      this.isAerial[slot] = ((catIdx === CAT_EXPLORER && (tier >= 2 || (this.playerProbeCount >= 10 && this.rng.swarm() < skyProb))) || isOrbitalSoldier) ? 1 : 0;
+    }
     if (faction === 0 && !this.isAerial[slot] && this.playerProbeCount >= 2 && this.rng.swarm() < 0.45) {
       const gW = this._gridW, gH = this._gridH;
       const cgx = Math.max(0, Math.min(gW - 1, ((x + 1.0) * 0.5 * gW) | 0));
@@ -1134,8 +1140,10 @@ export const probesMethods = {
 
     if (fac > 0) {
       const rvDir = fac <= this.rivals.length ? this._rivalDirs[fac - 1] : null;
-      const rivalRange = cat === CAT_SOLDIER ? 0.65 : (cat === CAT_EXPLORER ? 0.55 : 0.42);
+      const earlyIsolate = Boolean(this.m25 && this.m25.enabled && this.m4 && this.m4.enabled && this.windowNum <= 2);
+      const rivalRange = earlyIsolate ? 0.18 : (cat === CAT_SOLDIER ? 0.65 : (cat === CAT_EXPLORER ? 0.55 : 0.42));
       const rivalRange2 = rivalRange * rivalRange;
+      const pCore = earlyIsolate && this.bivouacs && this.bivouacs[0] ? this.bivouacs[0] : null;
       const aggrDir = rvDir && rvDir.id === 'aggression';
       const distWt = (rvDir && rvDir.id === 'collection') ? 4.4 : 3.8;
       let bestN = -1, bestScore = -1e9;
@@ -1158,6 +1166,7 @@ export const probesMethods = {
                 const nd = nodes[n];
                 if (nd.amount > 0.1) {
                   if (pass === 1 && capFar && ++checked >= 24) break;
+                  if (pCore && _simGeoDist2(nd.x, nd.y, pCore.x, pCore.y) < 0.0676) { n = next[n]; continue; }
                   const dyH = nd.y - homeY;
                   if (dyH * dyH <= rivalRange2 && _simGeoDist2(nd.x, nd.y, homeX, homeY) <= rivalRange2) {
                     const dSelf = Math.sqrt(_simGeoDist2(nd.x, nd.y, px0, py0));
@@ -2123,7 +2132,8 @@ export const probesMethods = {
 
     if (this.repChannel[i] >= this.repDuration[i] && this.repDuration[i] > 0) {
       this.repChannel[i] = 0;
-      this.repTimer[i] = 12.5 + this.rng.improv() * 6.5;
+      const m4EarlyRep = Boolean(this.m25 && this.m25.enabled && this.m4 && this.m4.enabled && this.playerProbeCount < 16);
+      this.repTimer[i] = m4EarlyRep ? (5.2 + this.rng.improv() * 2.8) : (12.5 + this.rng.improv() * 6.5);
       this.windowTelemetry.replications++;
 
       const cx = this.repChildX[i], cy = this.repChildY[i];
@@ -2863,15 +2873,16 @@ export const probesMethods = {
         this._goalTx = this.patrolX[i]; this._goalTy = this.patrolY[i]; this._goalStopRad = 0.012; this._goalFlags = 2;
         return;
       }
-      const rSlot = 0.0026 * (nd.size || 1.0);
+      const m25Flush = Boolean(this.m25 && this.m25.enabled);
+      const rSlot = (m25Flush ? 0.0014 : 0.0026) * (nd.size || 1.0);
       tx = nd.x + SIM_SLOT_COS[i] * rSlot;
       ty = nd.y + SIM_SLOT_SIN[i] * (rSlot * 0.68);
       if (!this.isAerial[i] && geoGrid) {
         const sh = geoGrid[this._geoIndex(tx, ty)];
         if (sh < -0.05 || sh > 0.48) { tx = nd.x; ty = nd.y; }
       }
-      stopRad = Math.max(0.0055, Math.min(0.010, 0.0055 * (nd.size || 1.0)));
-      const dReach = stopRad + 0.0025;
+      stopRad = m25Flush ? 0.0028 : Math.max(0.0055, Math.min(0.010, 0.0055 * (nd.size || 1.0)));
+      const dReach = m25Flush ? (this.action[i] === ACT_HARVEST ? 0.0062 : 0.0044) : (stopRad + 0.0025);
       const atNode = (ndD2 <= dReach * dReach);
       this.role[i] = improvActive ? ROLE_IMPROVISATION : (atNode || cat !== CAT_EXPLORER || this.windowDirective === 'collection' ? ROLE_COLLECTION : ROLE_EXPANSION);
       this.action[i] = (cat === CAT_EXPLORER && !atNode && this.windowDirective !== 'collection' && !improvActive) ? ACT_EXPLORE : ACT_HARVEST;
@@ -3294,7 +3305,7 @@ export const probesMethods = {
           } else if (cat !== CAT_SOLDIER && targetNode[i] >= 0 && targetNode[i] < nodesLen) {
             const ndC = nodes[targetNode[i]];
             const dnx = ndC.x - pxI, dny = ndC.y - pyI;
-            const dReach = stopRad + 0.0025;
+            const dReach = (m25Flags & 1) !== 0 ? (action[i] === ACT_HARVEST ? 0.0062 : 0.0044) : (stopRad + 0.0025);
             if (dnx * dnx + dny * dny <= dReach * dReach) gFlags |= 1;
           }
         } else {
