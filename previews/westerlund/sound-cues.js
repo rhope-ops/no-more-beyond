@@ -3,6 +3,7 @@
 // A film that brings its own list (view.cues, see show-sound.js) does not use the line here.
 // Rule: one sound for a whole salvo, never one for each round. Many small sounds close together make a rattle, and no sound here may rattle.
 
+import { WORLD, WORLD_FILMS, WORLD_LEAD, WORLD_SHIPS } from './sound-world.js';
 // name -> file (sound.version), level of this file
 const FILE = {
   // first list: tools/music/westerlund_sfx.py
@@ -168,6 +169,8 @@ const SHIPS = {
 
 // seconds from the start of a file to its main moment. A cue names the moment, so the player starts these files earlier (not xeno3: that cue names the start)
 const LEAD = { 'gravity-fire.1': .6, 'gravity-fire.2': 1.7, 'gravity-fire.3': 2.6, 'gravity-collapse.1': .9, 'world-impact.1': .9, 'space-fold.2': 1.45, 'gate-pass.1': 1.95, 'folder-small.1': .7, 'folder-large.1': 1.55, 'boarding-ram.1': .48, 'docking-clamp.1': .84, 'shield-overload.1': 1.45, 'tether-cut.3': .9, 'xenoform-take.1': .2, 'scale-hit.3': .38 };
+
+Object.assign(FILE, WORLD); Object.assign(FILMS, WORLD_FILMS); Object.assign(LEAD, WORLD_LEAD); Object.assign(SHIPS, WORLD_SHIPS);
 
 // ---------- text -> lists for the player. A name without a file is left out
 const file = (n) => { const a = n.endsWith('~'), q = FILE[a ? n.slice(0, -1) : n]; if (!q) return null; const [s, v] = q[0].split('.'); return [`${s}.${a ? 'A' : 'B'}.${v}`, q[1] ?? 1]; };

@@ -13,8 +13,8 @@ function panel(go) {
 const family = (kind, seed, still, ships) => async (ctx) => {
   const lab = makeLab(K, ctx), hangar = []; let now = null, t = 0, gone = false; const free = () => { if (gone) return; gone = true; now?.free(); for (const s of hangar) s.free(); lab.free(); }; ctx.undo?.(free);
   for (const q of ctx.small ? [ships[Math.floor(place(seed, kind).ship.pick * ships.length)]] : ships) hangar.push(await ctx.ship(...q));
-  const view = { loop: 0, still, step: (s) => { t = s; now.step(s); }, drag: (x, y) => now.drag(x, y), zoom: (k) => now.zoom(k), dispose: free };
-  const go = (s) => { const p = place(s, kind), old = now; now = build(p, { K, lab, R: ctx.R, small: ctx.small, ships: hangar }); view.scene = now.scene; view.cam = now.cam; view.place = p; now.step(t); old?.free(); ui?.show(p); return p; }, ui = ctx.small ? null : panel(go);
+  const view = { heard: [], loop: 0, still, step: (s) => { t = s; now.step(s); }, drag: (x, y) => now.drag(x, y), zoom: (k) => now.zoom(k), dispose: free };
+  const go = (s) => { const p = place(s, kind), old = now; now = build(p, { K, lab, R: ctx.R, small: ctx.small, ships: hangar }); view.scene = now.scene; view.cam = now.cam; view.place = p; now.step(t); if (old) view.heard.push(['jump1', .4]); old?.free(); ui?.show(p); return p; }, ui = ctx.small ? null : panel(go);
   view.go = go; view.el = ui?.el; go(seed); return view; };
 
 export const wild = {

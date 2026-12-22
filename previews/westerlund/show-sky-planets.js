@@ -1,5 +1,6 @@
 // Nine worlds. A ship or a station stands in front of each one, so that the eye has a size to hold on to.
 import { THREE, V, col, stage, orbit, stars, suns, planet, GAS, PITS, rnd, ease, dust, stone, rockAt, rockGeo } from './show-sky-kit.js';
+import { JOVE, CLOUDS } from './fx-planet.js';
 const DARK = (a, b) => `vec4 at(vec3 d){float x=fbm(d*2.2+1.3*fbm(d*1.7+3.)),l=dot(d,normalize(vec3(.3,.92,.2)));return vec4(vec3(.004,.005,.008)+${a}*exp(-l*l*8.)*smoothstep(.38,.64,x)*(1.-.8*smoothstep(.5,.62,fbm(d*5.))),1.);}`;
 const film = (S, o, loop, still, step) => ({ scene: S.scene, cam: S.cam, loop, still, step, drag: o.drag, zoom: o.zoom, dispose: S.free });
 const cc = (a, b, c, d) => ({ uA: { value: col(a) }, uB: { value: col(b) }, uD: { value: col(c) }, uE: { value: col(d || c) } });
@@ -10,15 +11,15 @@ export const planets = {
   id: 'planets', group: 'world', name: 'Planets and moons', brief: 'Bodies with weather, ground and a history. The fleets fight over them, and some of them lose.',
   versions: {
     c1: ['Cold giant', 'A pale gas giant with slow storms. Its small moon is the only place to stand.', async (ctx) => {
-      const S = stage(ctx, { fov: 34 }), sun = V(-.86, .30, .18).normalize(), o = orbit(S); S.sky(DARK('vec3(.022,.024,.034)')); S.pts(stars({ n: 4500, seed: 5 })); S.sun(sun, '#eef4ff', 3.4, 120); S.sun(V(.6, .1, .3), '#6f9cc0', .5);
-      const g = planet(S, { at: V(5e4, 6e3, -1.35e5), R: 5.2e4, sun, lum: 2.1, map: GAS({ bands: 13, steps: ctx.small ? 14 : 22, swirl: .0135, storm: '.35,-.30,.85' }), uniforms: cc('#9fb9c4', '#5f8297', '#dfe6e2', '#f2efe4'), wrap: .10, atm: .5, air: '#9cc4dc', bump: 0, turn: [.1, .3, .32], dark: .55 });
+      const S = stage(ctx, { fov: 34 }), sun = V(-.86, .30, .18).normalize(), o = orbit(S); S.sky(DARK('vec3(.022,.024,.034)')); S.pts(stars({ n: 4500, seed: 5 })); S.sun(sun, '#eef4ff', 3.4, 120); S.sun(V(.6, .1, .3), '#8fb0c8', 1.8);
+      const g = planet(S, { at: V(5e4, 6e3, -1.35e5), R: 5.2e4, sun, lum: 1.45, surf: CLOUDS, map: JOVE({ bands: 13, steps: ctx.small ? 14 : 22, swirl: .0135, storm: '.35,-.30,.85' }), uniforms: cc('#8fabb8', '#456a82', '#cfd8d6', '#e6e0cf'), wrap: .10, atm: .5, air: '#9cc4dc', bump: 0, turn: [.1, .3, .32], dark: .55 });
       planet(S, { at: V(-3.0e4, 1.35e4, -9e4), R: 3.4e3, sun, lum: 3, order: -.8, map: `${PITS}vec4 at(vec3 d){float h=cr(d)*.5+fbm(d*6.)*.3;return vec4(vec3(.52,.53,.55)*(.55+.8*fbm(d*3.+2.)),h);}`, bump: .10, turn: [.4, 1, 0] });
       const s = await S.ship('spc', 'B', 'ship1', V(), V(1, .04, -.35)); return film(S, o, 60, 12, (t) => { g.turn(.1, .3 + t * .0016, .32); s.burn(.6, t); o.set(V(40, 24, 0), -.10 + t * .003, .05, 720); });
     }],
     l1: ['Storm king', 'The Federation line crosses a storm that is wider than Earth. Lightning works on the night side.', async (ctx) => {
-      const S = stage(ctx, { fov: 38, near: 2 }), sun = V(.80, .30, -.30).normalize(), o = orbit(S); S.sky(DARK('vec3(.030,.022,.018)')); S.pts(stars({ n: 3000, seed: 6 })); S.sun(sun, '#fff0da', 4.6, 1500); S.sun(V(.1, -1, .1), '#c98f5a', 1.1);
-      const g = planet(S, { at: V(0, -1.30e5, -8.4e4), R: 1.25e5, sun, lum: 3.2, size: 1200, map: GAS({ bands: 17, steps: ctx.small ? 14 : 24, swirl: .013, storm: '.16,-.36,.92', tight: '16.' }), uniforms: cc('#c9925c', '#74371f', '#f0dcb4', '#b8482a'), wrap: .06, atm: .5, air: '#d8b48a', bump: 0, turn: [-1.25, 0, .12], dark: .25,
-        live: { uF: { value: new THREE.Vector4(0, 0, 0, 0) } }, head: 'uniform vec4 uF;', surf: 'float fl=exp(-sq(length(p-uF.xyz)*26.))*uF.w;g+=vec3(.75,.82,1.)*fl*(.3+2.*T(p*40.).r)*smoothstep(.15,-.05,dot(n,uSun));' });
+      const S = stage(ctx, { fov: 38, near: 2 }), sun = V(.80, .30, -.30).normalize(), o = orbit(S); S.sky(DARK('vec3(.030,.022,.018)')); S.pts(stars({ n: 3000, seed: 6 })); S.sun(sun, '#fff0da', 4.6, 1500); S.sun(V(-.15, -.55, .8), '#e0b080', 2.6);
+      const g = planet(S, { at: V(0, -1.30e5, -8.4e4), R: 1.25e5, sun, lum: 2.3, size: 1200, map: JOVE({ bands: 17, steps: ctx.small ? 14 : 24, swirl: .013, storm: '-.02,.03,1.', tight: '90.' }), uniforms: cc('#c9925c', '#74371f', '#f0dcb4', '#b9683f'), wrap: .06, atm: .5, air: '#d8b48a', bump: 0, turn: [-1.25, 0, .12], dark: .25,
+        live: { uF: { value: new THREE.Vector4(0, 0, 0, 0) } }, head: 'uniform vec4 uF;', surf: CLOUDS + 'float fl=exp(-sq(length(p-uF.xyz)*26.))*uF.w;g+=vec3(.75,.82,1.)*fl*(.3+2.*T(p*40.).r)*smoothstep(.15,-.05,dot(n,uSun));' });
       const w = V(1, 0, -.25), a = await S.ship('gfd', 'A', 'ship3', V(0, 0, 0), w), b = await S.ship('gfd', 'A', 'ship2', V(-1700, 130, 380), w), c = await S.ship('gfd', 'A', 'ship2', V(1750, -40, -520), w), F = Array.from({ length: 24 }, (_, i) => { const r = rnd(i + 3); for (let k = 0; k < 3; k++) r(); return V(-.4 - .6 * r(), .72 + .3 * r(), .75 * r()).normalize(); });
       return film(S, o, 60, 12, (t) => { g.turn(-1.25, t * .0009, .12); const k = Math.floor(t / .9), f = t / .9 - k, u = g.u.uF.value; u.set(F[k % 24].x, F[k % 24].y, F[k % 24].z, f < .4 ? 2.6 * Math.exp(-f * 9) * (.5 + .5 * Math.cos(f * 60)) : 0); for (const x of [a, b, c]) x.burn(1, t); o.set(V(-200 + t * 8, -260, 0), -.05 + t * .002, .17, 4000); });
     }],

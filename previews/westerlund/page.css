@@ -30,7 +30,7 @@ aside h2{margin-top:16px}aside h2:first-child{margin-top:0}#kindbox h2,#sizebox 
 .cell .idea{font-size:14px;white-space:nowrap}
 .cell .rate{position:absolute;right:12px;bottom:10px}
 .cell .sub{position:absolute;left:14px;bottom:12px;font-size:14px;color:#c3c6c9;text-shadow:0 0 6px #000;right:176px}
-.cell{container-type:inline-size}.cell .sub{bottom:52px;right:14px}@container (max-width:340px){.cell .sub{bottom:84px}}
+.cell{container-type:size}.cell .sub{bottom:52px;right:14px}@container (max-width:340px){.cell .sub{bottom:84px}}@container (max-height:290px){.cell .sub{display:none}}
 #grid.many .top{flex-direction:column;gap:0}#grid.many .open{font-size:16px}@media(max-height:1300px),(max-width:1900px){#grid.many .sub{display:none}}
 .cell.r-n{background:#030405b0}.cell.r-y{box-shadow:inset 0 0 0 2px var(--ink)}
 .rate{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;pointer-events:auto}.grade{display:flex;align-items:center;margin-left:10px}.grade::before{content:"Finish";margin-right:7px;font-size:14px;color:var(--dim)}.cue .grade,#forms .grade{margin-left:0}h1,nav button{white-space:nowrap}.grade span{margin-left:8px;font-size:13px;color:var(--dim);cursor:help;white-space:nowrap}.rate button{background:#0b0c0ecc;border-radius:0;margin-left:-1px;padding:2px 10px;min-height:28px;font-size:14px}.rate button[aria-pressed=true]{background:var(--ink)}
@@ -82,3 +82,9 @@ label{font-size:14px;color:var(--dim);display:grid;gap:4px}
 table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line)}td:nth-child(1){width:190px;font-weight:500}td:nth-child(2){width:150px}td:nth-child(3){max-width:75ch;color:#c8cacc}
 @media(max-width:900px){#ships{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,1fr);overflow:auto}.cue,.fx{grid-template-columns:1fr}header{flex-wrap:wrap;gap:8px}#card{width:auto;right:20px}}
 #fx h2{margin:36px 0 12px}
+/* the known object that shows the scale */
+.ref{position:absolute;display:grid;gap:4px;justify-items:start;color:#c3c6c9;font-size:13px;text-shadow:0 0 6px #000;pointer-events:none}.ref[hidden]{display:none}.ref svg{overflow:visible}
+#ref{right:24px;bottom:24px;justify-items:end;font-size:15px}.v-nine #ref{display:none}.v-size #ref{bottom:auto;top:20px}
+.cell .ref{left:14px;top:40px}
+.v-size #card{flex-wrap:wrap}.v-size #card>:first-child{min-width:230px}
+@container (max-width:300px){.cell .ref{top:62px}}

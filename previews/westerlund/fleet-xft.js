@@ -1,6 +1,7 @@
 // Xenoforms, round 2. Machines that copy themselves and look grown. No window, no engine, no gun, no front. Nobody can read them.
 // A: one small part, repeated and turned by one exact rule. B: smooth plates that follow a shape that is not there.
 // Every size comes from index math, never from chance: the order is exact, and it has no reason.
+import { fits } from './gun-fit.js';
 import { ST, SK, DK, lit, rule, hoop, post } from './arms-xft.js';
 import { ARMS } from './arms.js';
 const U = Math.PI * 2, Q = Math.PI / 2, PHI = 2.39996, X = [1, 0, 0], O3 = [0, 0, 0];
@@ -182,3 +183,4 @@ export const models = {
       ['Five frames (weapon?)', (q) => q.at(-14, -12, 0, (p) => ARMS.xft.rail(p, 13))], ['Three leaves (weapon?)', (q) => q.at(-8, -12, 0, (p) => ARMS.xft.laser(p, 15))], ['Full pits', (q) => q.at(0, -12, 0, (p) => ARMS.xft.cells(p, 9, 4, 4))], ['Stack (field source?)', (q) => q.at(0, -12, 0, (p) => ARMS.xft.shield(p, 17))], ['Grazing comb', (q) => q.at(-8, -12, 0, (p) => ARMS.xft.cut(p, 13))]]))],
   },
 };
+fits('xft', models);
