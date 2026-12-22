@@ -1,4 +1,5 @@
 // Jovian Systems Navy, the roles: ships for one job each. In flight they are closed black slabs and blades; what the job is shows only in the outline, and the tools of the job are behind doors. The small helpers are repeated here because the fleet file does not export them.
+import { fits } from './gun-fit.js';
 import { M } from './kit.js';
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], B = [.4, .45, 0, 1], S = [.32, .5, 0, 0];
 const slab = (k, x, y, z, l, h, w, o) => k.box(x, y, z, l, h, w, 'hull', B, { bevel: Math.min(l, h, w) * .02, ...o });
@@ -99,7 +100,7 @@ export const roles = {
     const P = []; for (const y of [0, -8, 8]) for (const z of [-4.6, 4.6, -13.8, 13.8]) P.push([-Math.abs(y) * .5 - Math.abs(z) * .5, y, z + y * .2]); k.info.free = P.length; k.marks.reactor = [-4, 0, -4.6];
     const half = [[1, 0], [.05, .96], [.05, -.96]], bar = (q, x0, x1, y, h, w, col, mat, z = 0) => q.loft([[x0, w / 2, h / 2, y, z], [x1, w / 2, h / 2, y, z]], SQ, col, mat);
     const one = (q) => { q.mod('gun', 'Spine railgun', 1.6, 0, 0, 1); facet(q, [[-4.1, .3, .36], [-3.4, .42, .52], [-.72, .56, .7], [-.62, .5, .62]]); slit(q, -4.16, 0, 0, .46, .4);
-      G((p) => { for (const e of [-1, 1]) bar(p, -.7, 4.3, e * .085, .1, .15, 'hull', B); })(q); bar(q, -.7, 4.24, 0, .08, .05, 'fold', M.glow); for (const x of [.1, 1.5, 2.9]) bar(q, x - .06, x + .06, 0, .12, .76 - x * .16, 'hull2', B); // the gun, and the arms that carry the two halves of the bow
+      G((p) => { for (const e of [-1, 1]) bar(p, -.7, 4.3, e * .085, .1, .15, 'hull', B); })(q); bar(q, -.7, 4.24, 0, .08, .05, 'fold', M.glow); q.mouth('spine', 4.3, 0, 0, .06); for (const x of [.1, 1.5, 2.9]) bar(q, x - .06, x + .06, 0, .12, .76 - x * .16, 'hull2', B); // the gun, and the arms that carry the two halves of the bow
       q.mir((p) => { p.open({ slide: [0, 0, .2], from: .1, to: .7 }, (g) => { g.loft([[-.58, .56, .7], [5.2, .03, .04]], half, 'hull', B, { smooth: false }); g.strut([-.58, .672, .034], [4.9, .07, .008], .011, 'fold', M.glow, 3); }); for (const x of [-3, -1.2]) bar(p, x - .12, x + .12, .3, .05, .05, 'void', M.void, .25); });
       for (const e of [-1, 1]) { bar(q, -3.9, -1.3, e * .84, .2, .03, 'hull2', B); for (const x of [-3.5, -1.7]) bar(q, x - .05, x + .05, e * .6, .4, .05, 'hull2', B); } bar(q, -3.9, -1.3, .946, .012, .02, 'fold', [1, 0, .7, 0]); }; // two thin panes give off the heat
     P.forEach(([x, y, z], i) => { i ? k.sec(`Drone ${i + 1}`, [x, y, z], [-.2, y / 10, z / 14], (q) => q.at(x, y, z, one), { tear: 1, dist: 12 }) : k.at(x, y, z, one); }); }],
@@ -130,3 +131,4 @@ export const roles = {
       q.open({ slide: [0, 0, .62], from: .35, to: .9 }, (g) => { g.box(.15, 0, .6, 1.3, .3, .9, 'hull2', B, { bevel: .015 }); for (const [x, r] of [[-.25, .12], [.12, .09], [.42, .07]]) g.at(x, 0, 1.05, (p) => { p.cyl(-.02, .07, r, r, 0, 0, 'gun', M.bare); p.cyl(.07, .08, r * .8, r * .8, 0, 0, 'lens', M.glass); }, 0, -U / 4); g.box(.15, .152, .8, 1.1, .01, .02, 'fold', M.glow, { bevel: .002 }); }); });
     k.mir((q) => q.open({ slide: [0, 0, .4], from: 0, to: .4 }, (g) => g.box(.15, .625, .2, 1.5, .05, .4, 'hull', B, { bevel: .008 }))); k.open({ slide: [0, .62, 0], from: .35, to: .9 }, (g) => { g.box(.15, .2, 0, .9, .76, .3, 'hull2', B, { bevel: .015 }); for (const x of [-.12, .15, .42]) g.box(x, .3, 0, .04, .6, .26, 'gun', S, { bevel: .005 }); }); }],
 };
+fits('jsn', { R: roles });

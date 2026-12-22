@@ -42,6 +42,13 @@ export class Kit {
   mirY(fn) { fn(this, 1); this.at(0, 0, 0, () => fn(this, -1), 0, 0, 0, [1, -1, 1]); return this; }         // dorsal + ventral
   radial(n, fn, a0 = 0) { for (let i = 0; i < n; i++) this.at(0, 0, 0, () => fn(this, i), a0 + (i / n) * Math.PI * 2); return this; } // about x
   row(n, x0, x1, fn) { for (let i = 0; i < n; i++) fn(n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), i); return this; }
+  // ---- mouths: the places where shots, missiles, beams and mines leave (read them with mouths.js). kind: rail, spine, laser, beam, cut, guard, cell, tube, bay, mine, tether, gravity
+  // r: radius of the opening. o.d: the way out, +x if not given. o.lid: the number that lid() gave. o.in: how deep the round lies before it goes. o.bore: draws the black hole of the barrel. o.name: the module it belongs to, if that is not the last one that mod() made
+  mouth(kind, x, y, z, r, o = {}) {
+    if (o.bore) this.cyl(x, x + r * .06, r, r, y, z, 'void', M.void, 'oct');
+    const n = this.count = (this.count ?? -1) + 1; if (this.shut?.has(n)) return this; // no free way out: see gun-fit.js
+    (this.mouths ??= []).push({ n, kind, p: V(x, y, z).applyMatrix4(this.m), d: V(...(o.d || [1, 0, 0])).transformDirection(this.m), r: r * Math.cbrt(Math.abs(this.m.determinant())), lid: o.lid ?? null, part: this.cur || null, mod: this.mods?.length ? this.mods.length - 1 : -1, name: o.name, depth: (o.in ?? r * 2) * Math.cbrt(Math.abs(this.m.determinant())) }); return this; }
+  lid(o, fn) { fn(this); return null; } // a door over a mouth. A ship (yard.js) can open it, a loose machine only shows it
   // ---- raw triangles
   tri(a, b, c, col, mat, na, nb, nc) {
     const p = [a, b, c].map((q) => q.clone().applyMatrix4(this.m));

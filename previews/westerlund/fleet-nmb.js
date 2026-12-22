@@ -1,5 +1,6 @@
 // NMB Corp, round 2. A company without a world: small crews, small ships, guns that are too large for them. White ceramic with exact gaps, black glass, one saffron line.
 // Each hull holds one sealed core of Xenoform matter. It shows only through thin slots, in the colour of nevenite (the NVN gauge in nevenite.js). Nothing else has that colour.
+import { fits as gunFits } from './gun-fit.js';
 import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 import './arms-nmb.js';
@@ -223,3 +224,4 @@ export const models = {
 };
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [-24, 7.5, 1, 2.1, 0, 2.2], Aship2: [78, 20.4, 1, 4.2, 0, 2], Aship3: [-20, 31.5, 4, 6.3, 0, 1], Acraft2: [11, 21.4, 2, 2.8, 0, .6], Bship1: [-20, 5.3, 1, 2.8, 0, 3.1], Bship2: [8, 17.5, 1, 4.2, 0, 2.7], Bship3: [-60, 12.5, 1, 5.6, 0, 2.5], Bcraft2: [55, 15.6, 2, 2.8, 0, 1] });
+gunFits('nmb', models);
