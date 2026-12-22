@@ -339,3 +339,11 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - DEC, crew and ship design: "gravity, personal and interior space, and recreation inside a ship affect the crew significantly, and force the player to make compromises as they design a ship." These rules hold for human crews. The Congress has no human crew; the Reach has living needs of its own.
 - DEC, mining suits: the present ones are refused ("comical silly spacemen robots or goofy, like the JSN one"). "mining suits must be efficient and utility driven and so might have multiple legs for clinging to difficult surfaces. there should be overlap between the suit's style and the offensive boarding one". Spacers land on an enemy ship in such a suit, cut off modules and flee. NMB: "a gleaming oversuit with gravity boots and a powerful backpack laser". One platform per faction in two fits, mining and boarding.
 - DEC, NMB: "ok, i like the 2 new designs of the NMB preview. scale is very hard to tell though." The rest of the NMB fleet follows this shape. The page and the hulls must show scale.
+- DEC (the Maintainer, 2026-12-22): who flies and who works, per faction. It decides fighters, carriers, drones, crews, boarding and small craft.
+  - Extrasolar Union: humans everywhere. No robots and no AI. A fighter always has a human pilot. No drones.
+  - Golden Federation: prefers robots and uses AI heavily, because machines were the first colonists of Saturn.
+  - Jovian Systems Navy: almost all are cybernetic humans. No robot does work that a person can do.
+  - Spacers Guild: prefers people to machines.
+  - The Congress: prefers machine bodies, but has nothing against biological humans. It dislikes AI: "it doesnt think it has a soul, and they do". So a digital human controls every body, drone and gun; no AI is on board.
+  - Perdition's Reach: forces humans into its collective biomass and uses any tool to do so, but has no robots inside its ships.
+  - No More Beyond: xenohumans, robots and AI, each with its own purpose.
