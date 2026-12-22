@@ -211,3 +211,11 @@ Content, approved by the Maintainer on 2026-12-22 as "good starting strategies";
 - Bodies that can be mined block vision and some weapons.
 - Some factions can use this to hide and attack the player or enemies.
 - The preview page gets all ready work for review while the work goes on.
+- DEC (2026-12-22): the 3D fight does not show an enemy that the player's ship cannot see; a replay after the fight shows where it was.
+- DEC (2026-12-22): a big rock can outlast a fight (true energy). Cover is lost when ships move, when small rocks break, and by later mining.
+
+## Resources (the Maintainer, 2026-12-22)
+
+- Nevenite is so highly valued and coveted because the Folder Engine needs it.
+- It is very rare, but a deposit is large when one is found.
+- The other resources are needed in various amounts for typical construction.
