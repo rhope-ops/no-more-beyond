@@ -228,7 +228,7 @@ export function assemble(k, look, seed, fleet = 'exu', station = false) {
   const sync = () => {
     const seenU = new Set(); for (const c of sim.changed) { seenU.add(c.u); todo.add(c); } for (const u of seenU) skin.cells(units[u.id].base, u.own); for (const p of units) p.node.visible = sim.chunks[p.unit].cells.length > 0;
     for (const p of k.all) if (p.mount && seenU.has(sim.units[p.home.unit])) { const o = sim.units[p.home.unit].own[p.cell]; p.node.visible = o >= 0; if (o < 0) continue; let v = view[o]; if (!v) { const node = new THREE.Group(); node.matrixAutoUpdate = false; G.add(node); v = view[o] = { node, own: true, p: p.home }; } if (p.node.parent !== v.node) v.node.add(p.node); }
-    for (const u of sim.units) for (const m of u.mods) { if (m.out && m.m.move) k.all[m.m.move].stop ??= st.t; if (m.m.jet != null && (m.out || m.m.part.home === m.m.part && u.own[m.cell] !== u.id)) m.m.part.plume.children[m.m.jet].visible = false; } // a flame stays with its own piece
+    for (const u of sim.units) for (const m of u.mods) { if (m.out && m.m.move && k.all[m.m.move]) k.all[m.m.move].stop ??= st.t; if (m.m.jet != null && (m.out || m.m.part.home === m.m.part && u.own[m.cell] !== u.id)) m.m.part.plume.children[m.m.jet].visible = false; } // a flame stays with its own piece
     sim.changed.clear();
   };
   const wear = (p, m) => { p.now = m; for (const q of p.kin) if (q.mesh) q.mesh[0].material = m; };

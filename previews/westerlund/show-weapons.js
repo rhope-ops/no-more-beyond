@@ -1,1 +1,9 @@
-export const ELEMENTS = [];
+// Combat films for the show room: guns and lasers, missiles, shields. Nine versions of each. See show-weapons-kit.js for the tools
+import { guns } from './show-weapons-guns9.js';
+import { missiles } from './show-weapons-missiles.js';
+import { shields } from './show-weapons-shields.js';
+export const ELEMENTS = [
+  { id: 'guns', group: 'combat', name: 'Guns and lasers', brief: 'A railgun shot and a thin beam in every film. Human weapons are real: a short flash, a long wait, metal that comes off. Alien weapons are not.', ag: 'A bright streak and four coloured beams. No recoil, no wait, and little metal leaves the target.', versions: guns },
+  { id: 'missiles', group: 'combat', name: 'Missiles', brief: 'Every missile has a burn, a dark flight and a last turn. The other ship shoots back at it.', ag: 'A good-looking salvo, but each missile burns all the way and nothing tries to stop it.', versions: missiles },
+  { id: 'shields', group: 'combat', name: 'Shields', brief: 'You see a shield only where something touches it, and only for a moment. The rest of the time you see the ship.', ag: 'An egg of hexagons that is always on, so it hides the ship.', versions: shields },
+];

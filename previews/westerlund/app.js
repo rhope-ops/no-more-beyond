@@ -90,7 +90,7 @@ try {
 } catch { dead = true; $('#load').textContent = 'This browser could not start 3D graphics. Turn on hardware acceleration in the browser settings, then open the page again.'; }
 const mods = {}, cache = new Map(); let agData;
 // a fleet and its later parts: roles and colonies have their own files
-const fleetMod = async (f) => { const [m, r, k] = await Promise.all([import(`./fleet-${f}.js`), import(`./roles-${f}.js`), import(`./colony-${f}.js`)]); return { ...m, models: { ...m.models, R: r.roles, K: k.colonies } }; };
+const fleetMod = async (f) => { const none = (e) => { console.error(e); return {}; }, [m, r, k] = await Promise.all([import(`./fleet-${f}.js`), import(`./roles-${f}.js`).catch(none), import(`./colony-${f}.js`).catch(none)]); return { ...m, models: { ...m.models, R: r.roles || {}, K: k.colonies || {} } }; };
 const loadMod = async (f) => (mods[f] ??= f.startsWith('f2-') ? await fleetMod(f.slice(3)) : await import(`./ships-${f}.js`));
 async function agLoad() { return (agData ??= await fetch('ag-ships.json').then((r) => { if (!r.ok) throw new Error('AG ships did not load'); return r.json(); })); }
 const weight = () => [...cache.values()].reduce((n, g) => n + (g.userData.tris || 0), 0);
@@ -110,8 +110,8 @@ async function ship(f, id, c) {
 }
 
 // ---------- combat, world and interface: nine versions of each element
-// A film gets a copy of a model. The copy shares its geometry with the model of the Ships tab, so that model stays in memory (held)
-const show = new Show({ root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key) => { const g = await ship(`f2-${f}`, set, key), u = g.userData; u.held = true; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
+// A film gets a copy of a model. The copy shares its geometry with the model of the Ships tab, so that model stays in memory while a copy lives (instance() counts them)
+const show = new Show({ root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key) => { const g = await ship(`f2-${f}`, set, key), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
 show.onready = () => { paint(); noteSync(); };
 
 // ---------- camera: exact fit of a box from any angle
@@ -128,7 +128,8 @@ const port = new PortPage({ el, change: () => { dirty = true; dom(); }, aim: (d)
 // colonies: the planet and the elevator of the place in view, and lengths in kilometres
 let world = null; const colony = () => fleet() && S.kind === 'colony', far = (u) => (u.unit ? `${(u.len * u.unit / 1000).toFixed(1)} km` : `${Math.round(u.len).toLocaleString()} m`);
 function settleIn(g) { world?.userData.free(); world = null; if (g && colony() && S.view === 'one') { world = makeWorld(setting(S.f.slice(3), S.n, S.place), g.userData); scene.add(world); } dirty = true; }
-const clear = () => { port.close(); settleIn(null); for (const g of shown) { g.userData.reset?.(); scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
+let guests = []; const letGo = (l) => { for (const u of l) u.held--; }; // the models of the open port stay in memory
+const clear = () => { port.close(); letGo(guests); guests = []; settleIn(null); for (const g of shown) { g.userData.reset?.(); scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
 const breathe = () => new Promise((r) => setTimeout(r));
 async function rebuild() {
   if (dead) return; const me = ++job, L = $('#load'); L.hidden = false; dom(); clear(); dirty = true; settle();
@@ -144,9 +145,11 @@ async function rebuild() {
 }
 // the living port: the station in view, and the ships that visit it
 async function openPort(me, g, L) {
-  const home = S.f, size = +S.n, list = PortPage.guests(home, size), ships = new Map(), m = await loadMod(home); let i = 0;
-  for (const q of list) { L.textContent = `Building the ships that visit: ${i++} of ${list.length}`; await breathe(); if (me !== job) return; const s = await ship(q.f, q.lang, q.key); if (me !== job) return; ships.set(`${q.f}${q.lang}${q.key}`, { u: s.userData, fleet: q.f.slice(3), cls: q.cls, mines: q.mines, ride: q.ride }); }
-  L.textContent = 'Opening the port'; await breathe(); if (me !== job) return; clear(); for (const s of ships.values()) s.u.reset?.(); shown = [g]; scene.add(g); scene.add(port.open(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look })); allBox.copy(port.box());
+  const home = S.f, size = +S.n, list = PortPage.guests(home, size), ships = new Map(), m = await loadMod(home), mine = []; let i = 0; const hold = (u) => { u.held = (u.held || 0) + 1; mine.push(u); }; hold(g.userData);
+  try {
+  for (const q of list) { L.textContent = `Building the ships that visit: ${i++} of ${list.length}`; await breathe(); if (me !== job) return; if (!(await loadMod(q.f)).models[q.lang][q.key]) continue; const s = await ship(q.f, q.lang, q.key); hold(s.userData); if (me !== job) return; ships.set(`${q.f}${q.lang}${q.key}`, { u: s.userData, fleet: q.f.slice(3), cls: q.cls, mines: q.mines, ride: q.ride }); }
+  L.textContent = 'Opening the port'; await breathe(); if (me !== job) return; clear(); guests = mine.splice(0); for (const s of ships.values()) s.u.reset?.(); shown = [g]; scene.add(g); scene.add(port.open(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look })); allBox.copy(port.box());
+  } finally { letGo(mine); }
 }
 async function agShot(me) { const g = await ship(S.f, 'ag', S.c); if (me !== job) return; const box = $('#agcell'), w = 480, h = 300; $('#agtext').textContent = `AG’s ${CLASSES.find((c) => c[0] === S.c)[1].toLowerCase()} in the same light: ${g.userData.tris.toLocaleString()} triangles.`;
   const vis = shown.map((q) => q.visible), had = g.parent; shown.forEach((q) => { q.visible = false; }); const old = [g.position.clone(), g.scale.x]; g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; if (!had) scene.add(g); g.updateMatrixWorld(true); light(g.userData.box); place(g.userData.box, w / h, { yaw: .74, pit: .27 });
@@ -230,21 +233,22 @@ function dom() { dirty = true;
       card.replaceChildren(...[el('div', {}, el('p', { className: `d-${S.id[0]}`, textContent: `${dirName(S.id)}: ${IDEAS[S.id][0]}` }), el('h3', { textContent: S.view === 'size' ? `${m.ships[S.id].f[0]}, ${m.ships[S.id].c[0]}, ${m.ships[S.id].b[0]}` : name }), el('p', { className: 'meta', textContent: S.view === 'size' ? 'Mine on the left, AG’s on the right, each group at true relative scale.' : S.f === 'xft' ? `${role}.` : `${role}. ${IDEAS[S.id][1]}` })),
         el('div', { className: 'row' }, el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), S.view === 'one' ? el('button', { textContent: 'AG’s version', onclick: () => go({ ag: !S.ag }), attr: { 'aria-pressed': S.ag } }) : null, S.view === 'one' ? el('button', { textContent: 'Lines', onclick: () => { S.lines = !S.lines; keep(); dom(); }, attr: { 'aria-pressed': S.lines } }) : null),
         el('div', { className: 'row' }, S.view === 'one' ? rate(key, name) : el('div', { className: 'row' }, ...RATE.map(([r, t]) => el('button', { textContent: `${t} to all three`, onclick: () => { for (const [c] of CLASSES) save(shipKey(f, S.id, c), { r }); } })))), S.view === 'one' ? noteBox(key, `Note on ${name}`) : null].filter(Boolean)); if (at) $$('button', card).find((b) => b.textContent === at)?.focus(); }
-    paint(); });
+    paint(); }).catch((e) => console.error(e));
 }
 // The page parts of a new fleet
 const STEPS = () => SETS(S.kind === 'port' ? 'station' : S.kind).flatMap((lang) => (S.kind === 'mod' ? [{ lang }] : NS().map((n) => ({ lang, n }))));
 function fleetDom(m, grid, card) {
   const f = S.f, vote = (id) => el('div', { className: 'row' }, el('span', { className: 'facts', textContent: `Language ${id}, as a whole` }), rate(shipKey(f, id, 'all'), `language ${id}`));
-  if (S.view === 'nine') { grid.classList.toggle('many', cells().length > 9); grid.replaceChildren(...cells().map((q) => { const [name, role] = m.models[q.id][q.c], key = shipKey(f, q.id, q.c), c = el('div', { className: 'cell' }); c.dataset.key = key; c.append(el('div', { className: 'top' }, el('button', { className: 'open', textContent: name, onclick: () => go({ view: 'one', lang: q.id, n: q.n }) }), el('span', { className: 'idea', textContent: q.id === 'R' && ROLE_SIZE[+q.n - 1] && S.f !== 'f2-xft' ? `${sizes()[+q.n - 1]}, ${ROLE_SIZE[+q.n - 1]}` : sizes()[+q.n - 1] })), q.x === 0 && m.langs[q.id] ? el('p', { className: 'lang', textContent: `${q.id}: ${m.langs[q.id][0]}. ${m.langs[q.id][1]}` }) : '', el('p', { className: 'sub', textContent: role }), rate(key, name)); return c; })); return paint(); }
+  if (S.view === 'nine') { grid.classList.toggle('many', cells().length > 9); grid.replaceChildren(...cells().map((q) => { const [name, role] = m.models[q.id][q.c] || ['Not loaded', 'Reload the page to try again.'], key = shipKey(f, q.id, q.c), c = el('div', { className: 'cell' }); c.dataset.key = key; c.append(el('div', { className: 'top' }, el('button', { className: 'open', textContent: name, onclick: () => go({ view: 'one', lang: q.id, n: q.n }) }), el('span', { className: 'idea', textContent: q.id === 'R' && ROLE_SIZE[+q.n - 1] && S.f !== 'f2-xft' ? `${sizes()[+q.n - 1]}, ${ROLE_SIZE[+q.n - 1]}` : sizes()[+q.n - 1] })), q.x === 0 && m.langs[q.id] ? el('p', { className: 'lang', textContent: `${q.id}: ${m.langs[q.id][0]}. ${m.langs[q.id][1]}` }) : '', el('p', { className: 'sub', textContent: role }), rate(key, name)); return c; })); return paint(); }
   const [name, role] = m.models[S.lang][K3()], key = shipKey(f, S.lang, S.kind === 'port' ? `port${S.n}` : K3()), at = card.contains(document.activeElement) ? document.activeElement.textContent : null, u = shown[0]?.userData, all = STEPS(), here = all.findIndex((q) => q.lang === S.lang && (!q.n || q.n === S.n)), step = (d) => go(all[(here + d + all.length) % all.length]), size = S.view === 'size';
   const tog = (text, on, fn) => el('button', { textContent: text, onclick: fn, attr: { 'aria-pressed': on } });
   card.replaceChildren(...(size ? [el('div', {}, el('h3', { textContent: SETS(S.kind).length > 1 ? 'A on the left, B on the right' : `All ${shown.length || ''} together` }), el('p', { className: 'meta', textContent: S.kind === 'colony' ? 'All at true relative scale. The City station and the Sovereign are there to compare.' : 'All at true relative scale.' })), ...(SETS(S.kind).length > 1 ? [vote('A'), vote('B')] : [])] : [
     el('div', {}, el('p', { className: 'facts', textContent: m.langs[S.lang] ? `Language ${S.lang}: ${m.langs[S.lang][0]}` : sizes()[+S.n - 1] }), el('h3', { textContent: name }), el('p', { className: 'meta', textContent: `${role}. ${u?.fleet ? `${far(u)}.` : ''}` }), S.kind === 'ship' && S.n === SOVEREIGN.n ? el('p', { className: 'facts', textContent: SOVEREIGN.text }) : null),
     el('div', { className: 'row' }, el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), tog('Lines', S.lines, () => { S.lines = !S.lines; keep(); dom(); }), tog('Motion', run(), () => { S.motion = !run(); keep(); dom(); })),
-    ...(S.kind === 'mod' ? [] : S.kind === 'port' ? (port.on ? [port.panel()] : []) : S.kind === 'colony' ? [el('p', { className: 'facts', textContent: setting(S.f.slice(3), S.n, S.place).text }), el('div', { className: 'row' }, el('button', { textContent: 'Another place', onclick: () => { S.place++; keep(); settleIn(shown[0]); dom(); } }))] : [battle(u, tog)]), el('div', { className: 'row' }, rate(key, name)), noteBox(key, `Note on ${name}`), m.langs[S.lang] ? vote(S.lang) : null].filter(Boolean))); if (at) $$('button', card).find((b) => b.textContent === at)?.focus(); paint(); if (inPort()) port.refresh(card); else if (u?.fleet) logs(u); }
+    ...(S.kind === 'mod' ? [] : S.kind === 'port' ? (port.on ? [port.panel()] : []) : S.kind === 'colony' ? [el('p', { className: 'facts', textContent: setting(S.f.slice(3), S.n, S.place).text }), el('div', { className: 'row' }, el('button', { textContent: 'Another place', onclick: () => { S.place++; keep(); settleIn(shown[0]); dom(); } }))] : suit() ? [] : [battle(u, tog)]), el('div', { className: 'row' }, rate(key, name)), noteBox(key, `Note on ${name}`), m.langs[S.lang] ? vote(S.lang) : null].filter(Boolean))); if (at) $$('button', card).find((b) => b.textContent === at)?.focus(); paint(); if (inPort()) port.refresh(card); else if (u?.fleet) logs(u); }
 // The battle panel: weapon, target, orders, what happened and what is left
-const fightNow = () => (S.view === 'one' && !alone() && shown[0]?.userData.sim ? shown[0].userData : null), ray = new THREE.Raycaster();
+const suit = () => S.kind === 'role' && S.n === '12' && S.f !== 'f2-xft'; // a person in a suit is no target
+const fightNow = () => (S.view === 'one' && !alone() && !suit() && shown[0]?.userData.sim ? shown[0].userData : null), ray = new THREE.Raycaster();
 function fire(j) { const u = fightNow(); if (!u) return; u.shoot(S.gun, j.j, new THREE.Vector3(...j.at).sub(cam.position).normalize().toArray()); after(u); }
 function aimAt(e) { const u = fightNow(); if (!u) return; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); shown[0].updateMatrixWorld(true); const h = ray.intersectObject(shown[0], true).find((x) => x.object.material.userData?.u?.uLive && seen(x.object)); if (!h) return status('No hit: click on the hull.'); u.shoot(S.gun, h.point.toArray(), ray.ray.direction.toArray()); after(u); }
 const seen = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
