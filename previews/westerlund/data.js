@@ -2,7 +2,7 @@
 export const FACTIONS = [
   ['nmb', 'NMB Corp', 'Corporate money and no visible effort: white ceramic, black glass, one saffron line.'],
   ['gfd', 'Golden Federation', 'An old state that still parades: midnight navy, aged brass, white enamel, spires.'],
-  ['exu', 'Exun', 'Raiders in other people’s ships: bare blackened steel, rams, chains, oxblood paint.'],
+  ['exu', 'Extrasolar Union', 'Raiders in other people’s ships: bare blackened steel, rams, chains, oxblood paint.'],
   ['spc', 'Spacers', 'Families who built their own fleet: faded containers, gold foil, patched cloth, ice.'],
   ['xft', 'Xenoforms', 'Grown machines. No windows, no engines, no guns, no front. Their parts drift.'],
 ];
@@ -16,12 +16,15 @@ export const FLEETS = [
   ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
   ['f2-xft', 'Xenoform Threats', 'They guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
 ];
-export const KINDS = [['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small craft'], ['station', 'Stations'], ['colony', 'Colonies'], ['port', 'Port'], ['mod', 'Modules']];
+export const KINDS = [['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small craft'], ['station', 'Stations'], ['colony', 'Colonies'], ['yard', 'Shipyards'], ['def', 'Defenses'], ['port', 'Port'], ['mod', 'Modules']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
-export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'] };
-// The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies. Every set of a faction can appear in a game: a new game picks at random
-export const SETS = (kind) => ({ role: ['R'], colony: ['K'] })[kind] || ['A', 'B'];
+export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'], yard: ['Small', 'Medium', 'Large', 'Sovereign'], def: ['Defense 1', 'Defense 2', 'Defense 3', 'Defense 4'] };
+// How many shipyards and defenses each fleet has now (works-<fleet>.js). A fleet that is not here has none yet, and its buttons stay hidden
+export const WORKS = { exu: { yard: 1, def: 1 } };
+export const MADE = (f, kind) => (kind === 'yard' || kind === 'def' ? WORKS[f.replace('f2-', '')]?.[kind] || 0 : Infinity);
+// The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies, Y the shipyards, D the defenses. Every set of a faction can appear in a game: a new game picks at random
+export const SETS = (kind) => ({ role: ['R'], colony: ['K'], yard: ['Y'], def: ['D'] })[kind] || ['A', 'B'];
 export const CLASSES = [['f', 'Frigate'], ['c', 'Cruiser'], ['b', 'Capital ship']];
 export const DIRECTIONS = [
   ['c', 'Cold Frontier', 'Lonely, quiet, real'],
