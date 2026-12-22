@@ -94,10 +94,10 @@ export const make = (THREE) => {
 import * as THREE from 'three';
 const S = make(THREE);
 export const models = { P: {
-  station1: ['Front Bench', 'Station: one block with a front of deep, equal bays. Ships stand in them, one above the other. 11,600 m tall', S.bench],
-  station2: ['Ayes and Noes', 'Station: one kite, split from the top. Ships stand between the halves. 11,600 m tall', S.split],
-  station3: ['Vacant Seat', 'Station: one thin blade. Each opening has the outline of one ship. 14,000 m tall', S.sheet],
-  station4: ['Point of Information', 'Outpost: a relay for minds and messages. A needle, broken in the middle; a ship completes it. 3,600 m tall', S.relay],
+  station1: ['Front Bench', 'Station: one block with a front of deep, equal bays. Ships stand in them, one above the other', S.bench],
+  station2: ['Ayes and Noes', 'Station: one kite, split from the top. Ships stand between the halves', S.split],
+  station3: ['Vacant Seat', 'Station: one thin blade. Each opening has the outline of one ship', S.sheet],
+  station4: ['Point of Information', 'Outpost: a relay for minds and messages. A needle, broken in the middle; a ship completes it', S.relay],
 } };
 
 // ---- the surface: the mineral of the ships, and over it the structure of something much larger. Tall strips in three sizes; the small ones only show near by, so the eye can read the distance. A few joints carry light
