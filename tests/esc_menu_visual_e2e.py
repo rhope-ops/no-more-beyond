@@ -11,6 +11,8 @@ Checks, in a headless browser on a local server:
   5. Esc goes back from Settings to the menu (also with a slider focused), ? does not open the Field Manual under
      the menu, and Esc again closes the menu; the sim runs again;
   5b. M still mutes with the menu open, and the 5 bottom HUD buttons stay visible at 1280x720;
+  5c. the New Game confirm ends with its label: after 3 s the button says New Game again, and a click only arms it
+     (the label stayed, and the click it asked for did nothing);
   6. New Game asks to confirm after window 1, then starts a new world at window 1 with a new seed;
   7. the menu sits above the card draft and World Parameters sits above the card draft;
   8. Esc with World Parameters open closes it and does not open the menu.
@@ -138,6 +140,17 @@ def main(argv=None):
 
             seed0 = page.evaluate("() => { const e = window.__nmb.getEngine(); e.windowNum = 3; return e.seed; }")
             page.keyboard.press("Escape")
+            page.click("#btnMenuNewGame")
+            asked = page.inner_text("#btnMenuNewGame")
+            page.evaluate("() => { const t = performance.now() + 3100; performance.now = () => t; }")
+            try:
+                page.wait_for_function("() => document.getElementById('btnMenuNewGame').textContent === 'New Game'", timeout=15_000)
+            except PlaywrightTimeout:
+                pass  # the check below reports the label it stopped at
+            page.evaluate("() => { delete performance.now; }")
+            ended = page.inner_text("#btnMenuNewGame")
+            check("the New Game confirm ends with its label", asked.lower().startswith("confirm") and ended.lower() == "new game",
+                  f"{asked!r} -> {ended!r}")
             # The game keeps the button armed for 3 s of performance.now(). Freeze that clock over the two clicks and
             # move it by 1 s between them: a slow machine cannot let the arm expire, and a much shorter arm still fails.
             page.evaluate("() => { const t = performance.now(); performance.now = () => t; }")
@@ -181,7 +194,7 @@ def main(argv=None):
         finally:
             browser.close()
             srv.shutdown()
-    print(f"\n{'FAIL' if fails else 'PASS'}: esc menu {10 - len(fails)}/10")
+    print(f"\n{'FAIL' if fails else 'PASS'}: esc menu {11 - len(fails)}/11")
     return 1 if fails else 0
 
 
