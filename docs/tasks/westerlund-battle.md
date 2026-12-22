@@ -1,5 +1,7 @@
 # Plan, version 2: a physical combat core and resources that run out (ordered by the Maintainer, 2026-12-22)
 
+Status: reviewed twice; the corrections are in. Build started 2026-12-22.
+
 **Outcome.** Mass, speed, thickness, energy, heat and time decide a fight, not hit points. The player wins by aim and timing. Done: the tests below pass, and one playable fight on the page uses the core. Version 1 failed its review (10 MAJOR, worked with numbers); this version takes in all 12 findings.
 
 **Problem.** `sim.js` breaks hulls apart for real, but a shot is two invented numbers. Armor, shield, heat, power, flight time and defense do not exist.
@@ -23,8 +25,12 @@
 
 **Damage.** New `sim.strike(path, joules)`: damage = energy / (cell mass × J per kg) along the path, one call for each penetration, no effect on morale unless it goes in. `sim.hit()` stays for the older films. Swept hits, because a slug crosses 133 m in one step. Every fight clones its ship first.
 
+**People in `sim.js`.** Per station: fit, hurt, down, dead. A ship whose crew is down does not fight fires, dump cargo, launch pods or scuttle, so it can be taken; capture must come before the crew leaves.
+
+**Start values** (sample): plate round vital parts 0.40 / 0.55 / 0.85 m for 150 / 600 / 1500 m; at 600 m: slug 9 kg through 0.28 m, shield 2.2 GJ, 30 missiles, tile strength 100 / 70 / 45% after 0 / 1 / 2 hits, particle beam 40 MW. Dose: 30 to 80 Gy down within about 5 minutes, 200 Gy within one turn. The rest: the review table in `docs/reviews/westerlund-battle-plan.md`.
+
 **A turn.** 10 s at 10 to 60 km; a fight takes about 8 to 15 turns. Both sides plan at the same time, then the clock runs. Flight time is real, so launch order is not arrival order. Pilot skill changes spread, reaction and the number of orders.
 
 **Resources.** `deposit.js`: a body has mass, density and parts by mass. Laser energy / 2 kJ per kg (breaking rock, not boiling it) × efficiency = kg mined; the body loses what the hold gains, its size follows, and at zero it is gone. The miners in the port take from a deposit too. Food and water: demand from people on colonies, a little from stations, none from ships.
 
-**Test.** Laws against hand-worked values. Scaling: double speed = 4 × energy, same depth. One whole fight worked by hand. Energy balance within 1%. Same seed, same fight. Stagger (shield, then its off window, then the vital part) beats the same shots at once by 20 points or more over 500 fights; **with one law switched off, its advantage must go away** (shield limit, tile cracking, radiators, flak channels). Equal-mass ships; a search for the best answer to each plan finds no plan that wins above 65% against all. Each part form tested against each threat. The careful attack (shield down, particle beam, boarding) takes a ship with 80% or more of its modules alive, and the brutal one does not. Every loss of crew has a cause in the log. kg mined = kg lost.
+**Test.** Laws against hand-worked values. Scaling: double speed = 4 × energy, same depth. One whole fight worked by hand. Energy balance within 1%. Same seed, same fight. Stagger (missiles timed for the off window of the shield; guns do not wait) beats the same shots at once by 20 points or more over 500 fights. Each law has its own prediction when it is off: no shield limit, and stagger falls to about 50%; no tile cracking, and slugs never go through plate; no flak channels, and a full salvo is no better than a thin one. Each plan has a *different* plan that holds it to 65% or less (against stagger: drop your own shield early, which is an order). Beam only: 65% or less against human crews, almost never against machines. Each part form tested against each threat. The careful attack (shield down, particle beam, boarding) takes a ship with 80% or more of its modules alive, and the brutal one does not. Every loss of crew has a cause in the log. kg mined = kg lost.
