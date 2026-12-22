@@ -1,11 +1,65 @@
-# Plan: shipyards, defences and construction' in l:
-  def walk(o):
-    if isinstance(o,str):
-      if '# Plan: shipyards, defences and construction' in o and 'Critical Files' in o: yield o
-    elif isinstance(o,dict):
-      for v in o.values(): yield from walk(v)
-    elif isinstance(o,list):
-      for v in o: yield from walk(v)
-  for t in walk(json.loads(l)): best=t
-t=best[best.index('# Plan: shipyards'):]
-t=t[:t.index('
+# Plan: shipyards, defences and construction (rounds 4.9 and 4.10)
+
+Status: draft, before the fresh review, 2026-12-22. Request: `docs/specs/westerlund-decisions.md` lines 143 and 144.
+
+Paths are in `previews/westerlund/`. **[M]** = I measured it on 2026-12-22 in node, with real models. **[G]** = guess or sample. The tree holds uncommitted work of others (yard.js, port*.js, parts.js, battle.js), so line numbers can move. No fact here comes from memory.
+
+**1. Outcome.** A faction digs rock, refines it, carries it to a site, and crews join a real model section by section. A finished yard builds ships, and a finished defence holds an area. **Done:** 7 factions have 4 yards and 4 defences each (56 models), all clear in `clip.mjs` and `connect.mjs`; every test in part 7 passes; one page film shows an Outpost from first beam to working station, with one stop for lack of plate and one attack.
+
+**2. Problem.** Structures appear whole. The one build we have is a timetable: `builds(t)` (show-sky-capital.js:154) moves sections by the clock, and no mass is counted. No structure or Sovereign has a mass (`FIT`, parts.js:64-67, has ships of 150, 600 and 1,500 m only).
+- *Use again, logic:* hull cells and neighbours `lattice()` (sim.js:24-34); damage in joules `strike()` (sim.js:93); wreck list `salvage()` (sim.js:176); bodies that lose what the hold gains, `mine`, `split`, `work` (deposit.js:13-26); kg in a load (port.js:37); mining light 40 MW (port.js:38); module masses `PARTS` (parts.js:8-38).
+- *Use again, picture:* a cell without an owner is not drawn (skin.js:7), and a piece has its own place (skin.js:23). So an unbuilt cell and a flying section need no new mesh, shader or draw call. Tugs, miners, freighters and suits exist as models.
+- *Measured [M]:* Way Post (307 m): 1,403 cells, 0.19 km² of plate. Phobos Yard (1.3 km): 6,021 cells, 4.0 km². Capital Roads (3.3 km): 12,011 cells, 93 km². Every model tested has one root unit. Five of six stations are one touching group; Second Nature (mma B) has 7, of which 6 are tiny. First preparation of a model takes 0.3 to 4.5 s.
+- *Gaps:* `books()` counts loads, not kg; `LOAD` has no kg for parts, supplies and fuel; a station makes parts from nothing (port.js:330).
+
+**3. Designs.** (1) *Timetable:* extend show-sky-capital: cheap, but a pretended sim, which the order forbids. (2) *Damage in reverse:* the cells of `sim.js` come back one by one, paid for in kg, on an event clock. (3) *Every plate and its stress:* too slow, and nobody sees the difference. **Choice: 2.** It is step 10 of `docs/tasks/westerlund-4.md`, and one set of cells then serves build, damage, repair and wreck.
+- **Site** = place, owner, blueprint, stock in kg, crews, craft, and for each section: absent, reserved, in flight, in welding, standing, damaged. Blueprint = plain data of a model: sections with kg, middle, seam length, touching neighbours, modules, way in.
+- **Bill.** Hull kg = plate area × 120 kg/m² [G]. Source: `FIT` tonnes over measured area gives 68 to 247 kg/m² [M]. Module kg = `PARTS` mass. Ships keep their `FIT` tonnes; a Sovereign goes by area. Colony models are in units of 10 m (colony.js:6), so area × 100. Goods: `plate` (new, from ore), `parts` (modules), `supplies` (welding), `fuel` (craft), `nevenite` (Folder engines; the tag exists, tags.js:16).
+- **Goods arrive for real.** Deposit → miner → refinery (50% plate, 50% slag [G]) → store → freighter → site. Nothing enters a site except from a hold that docked. Trip time follows from thrust, mass and distance (law: burn, turn, brake) and costs fuel. A lost freighter leaves its load as a wreck.
+- **By hand.** One miner breaks 40 MW × 0.3 / 2 kJ/kg = 6 t/s. Way Post: 23,300 t of plate = 46,600 t of ore = 2.2 h for one miner, 28 freighter trips of 1,680 t. Capital Roads: 11.2 Mt of plate = 22.4 Mt of ore = one rock of 126 m radius, 26 h for 40 miners, 6,200 trips of 3,600 t. The largest port rock is 305,000 t, so a war map needs larger bodies.
+- **Crews and ships.** A construction ship brings the first crew, power and cranes. A tug or crane lifts at most 2,000 t [G]; a heavier section takes several lifts and stands after the last one. Weld time = seam length / (gangs × 0.02 m/s) [G]. Gangs need beds, power and `supplies`, so more gangs help only up to a limit.
+- **Order.** The blueprint tool takes the model apart from outside: it removes only a section that has a free straight way out and whose loss cuts nothing off. The reverse is the build order, so each section touches what stands and never flies through it. Where no way is free, plates go in by hand, slower. A wheel turns only when its unit is complete.
+- **Stops.** A section starts only when its goods are reserved. If not, the site says what is missing and crews repair or wait. The next delivery wakes it.
+- **Damage, repair, wreck.** On an attack the site gives its standing cells to `Sim` and takes back what is left. Repair costs plate = damage × cell kg and comes before new work. What broke off becomes a `deposit()` with parts plate, parts and scrap, so miners and salvage ships cut it up with the same law and it gets smaller.
+- **Joins the war.** `gives(site)` returns facts only. *Yard:* slip length, lifts, gangs; a ship on the slip is again a site. *Defence:* a ship record for `battle.js` without drives; its area = the range at which its own weapons work by the laws there, and it is zero without power, crew or ammunition. Who decides *what to build where* stays outside, behind `order(faction, what, place)`.
+- **Clock.** Events, not frames: `run(until)` jumps from event to event and the page draws between two of them. One clock speed serves mining, flight and welding alike.
+- **Xenoforms** use the same ledger with other rules: no crew, no goods, no scaffold. Any rock or wreck that they touch loses the mass that they gain.
+
+**4. Sections and picture.** No list by hand: `blueprint.js` takes the triangles by cell, splits a cell into pieces that touch (grid of length / 260, as in `connect.mjs`), and joins neighbours up to the lift limit. It uses real contact, not `near`, because `lattice()` adds invented struts to parts that float (sim.js:30-32). A loose piece under 3% goes with its nearest section. Results are written to `plan-<f>.js` with a fingerprint of the mesh; a stale plan is refused. Guns and dishes appear with the cell that carries them. *Picture:* standing hull = piece 0, at most 32 sections in flight = pieces 1 to 32; scaffold, cranes, craft and suits = one instanced draw each, only round the open edge; weld light = one draw of points at real seams in work, no lamps. Each faction has its own scaffold, crane and construction ship.
+
+**5. Files.** First fix the blueprint format in 20 lines at the top of `blueprint.js`; then 4 builders work at the same time.
+- **Job A, logic:** `build-data.js` (numbers, goods, recipes), `build.js` (site, crews, ledger, clock, `gives`), `build.test.mjs`. No import of kit, yard or colony (they load three). Starts with a small blueprint made by hand.
+- **Job B, cutting and drawing:** `blueprint.js` (pure), `blueprint.test.mjs`, `plan-models.mjs` (tool, needs three; writes `plan-<f>.js` and the small `plan-sample.js` for tests), `build-fit.mjs` (check by hand), `build-view.js`, `build-gear.js` (scaffold, crane, 6 construction ships), `build-page.js` (film and panel).
+- **Job C, models 1:** `works-spc.js`, `works-exu.js`, `works-jsn.js`. **Job D, models 2:** `works-nmb.js`, `works-gfd.js`, `works-mma.js`, `works-xft.js`. Contract, already in clip.mjs:11-12: exports `yards` (`yard1` to `yard4`) and `defences` (`def1` to `def4`), each `[name, role, fn]`. Builders report every new module name and edit nothing shared.
+- **Integration, one job, last:** `data.js` KINDS, SIZES, SETS (:19-24: `yard` → Y, `def` → D); `app.js` `fleetMod` (:93), and in :101 the seed letters `'ABRK'` → `'ABRKYD'` and the station pattern; the same two edits in `connect.mjs`:19 (its sets: :11) and `tag-models.mjs`:51 (sets: :50), else Y and D get seed -1 and the checked model is not the shown one; `clip.mjs` and `connect.mjs` also take the construction ships; `tag-models.mjs` KEYS, MODULE, fingerprint; `tags.js` new sizes and roles (`state:building` exists, :18); a new `content.js`; `shipdata.js` NAMED; `sim.js`: `Sim` takes the set of cells that stand; `yard.js`: one door to its private skin (:262); `port.js`: `take(good, loads)` that also writes the book; `show.js`; docs/status. Tests run by themselves (check.local.sh:14). Picks save under `fleet2-<f>-Y-yard1` with no new code.
+
+**6. Table.** Yards: S small, M large, L capital, V Sovereign (unique, about 4 to 5 km [G]). Each slip fits the longest ship of its class with 5% room. Stations that already have a dry dock (Phobos Yard, Old Arsenal) stay as they are; a new yard is only slip, cranes and stores.
+
+| Faction | Yard, 4 sizes | Defences |
+|---|---|---|
+| Golden Federation | S: one brass slip, frames first like a liner. M: twin slips on a parade spine. L: a colonnade of four slips, for ships in series. V: the Nave, enamel ribs and state doors that open once in a reign | 1 Rampart: 100 missile cells in tiers. 2 Barracks: a drone tower. 3 Toll pylons: they mark targets for all launchers. 4 Flak bastion that guards the launchers |
+| Extrasolar Union | S: graving box, plate on five sides. M: two boxes back to back, one wall shared. L: armoured trench with a rolling gantry. V: four arcs, one from each world, closed round one rail spine | 1 Long gun: one spine railgun behind a face plate. 2 Breakwater: a slanted wall with gun ports. 3 Picket blocks, one gun each, in a line. 4 Plated range post that aims for the line |
+| Jovian Systems Navy | S: one black slab that splits. M: three slabs that open like a book. L: a black frame with shutters, no light outside. V: six slabs round one axis; the ship leaves from the dark middle | 1 Sleeper: a slab with lasers behind doors. 2 Quiet buoy: one electromagnetic strike, then empty. 3 Ice bastion: a cold store that lets lasers fire longer. 4 Relay mirror: bends a friendly beam round a moon |
+| No More Beyond | S: a sealed white capsule. M: three capsules on a carbon rail. L: a ceramic clamshell, machines only. V: a sealed ball that opens in petals along exact gaps | 1 Scale projector: a shield over its neighbours. 2 Gravity post, one salvaged core. 3 Recovery kennel: machines that board and take. 4 Capacitor vault: refills the other three after a volley |
+| Spacers | S: a cradle between two old haulers. M: a ring of container stacks with a greenhouse. L: the Street: one side breaks wrecks, the other builds from them. V: the Raft: families moor their own hulls round the job and leave after it | 1 Mine tender: lays and moves a field. 2 Tether tower: catches and holds. 3 Net curtain across a lane. 4 Cutter hive: swarms that strip what is held |
+| Perdition's Reach | S: an open rib cradle bolted to a stolen gantry. M: two rows of ribs that close like hands. L: a bone trough grown over a painted-out dock. V: the Womb: sixty ribs round an old human drum | 1 Thorn: plasma at close range. 2 The Eye: a particle beam that kills crews. 3 Spear rack: boarding spears. 4 Hunter: a fort with drives that goes to its enemy |
+| Xenoforms | No yard, they multiply. S: a seed on a rock that buds. M: a lattice that copies itself part by part. L: a skin round an asteroid that shrinks while forms leave. V: thousands of parts gather, stop, and are a Sovereign | Use unknown, never named: 1 plates that turn to face you. 2 A knot near which paths bend. 3 An empty ring in which ships lose power. 4 One that is different each time |
+
+**7. Tests.** *Node, no three:*
+- Mass: after every event, ore dug = plate + parts + slag + waste + stock + in flight + standing + wreck + lost, error under 1e-9 of the total, over 200 seeds with attacks.
+- By hand: Way Post needs 46,600 t of ore, 7,770 s of one miner and 28 trips, each within 1%.
+- No floating section: at every event each standing section reaches the first one through real contacts; 0 failures in all plans of 3 factions (outpost, base, city, normal and crescent colony, yard, defence).
+- Stop: with 40% of the plate the site stops at 40% ± one section, uses nothing for 10 days, goes on within one event after a delivery, and ends with the same mass.
+- Seed: same result in one jump or in 1,000 slices. Twice the miners never makes it slower; twice the gangs without goods changes nothing.
+- Repair returns 100% of the cells for exactly the kg lost. A wreck gives back 40 to 90% of its kg and ends at zero. A defence without power holds 0 km². A site of a capital colony is refused.
+- *By hand, with three:* `build-fit.mjs` runs the `connect.mjs` check on 20 partial builds of each model (limit 3%), sweeps each flying section against what stands (0 hits), and drives the finished ship out of its slip.
+- *Cost:* 50 sites and 500 craft under 1 ms for each frame at normal clock speed; at most 8 more draw calls than the finished model; cell table sent only on a change (about 48 KB for a City); preparation behind the loading text, never in a frame. 60 FPS at 4K needs a graphics card and a person: I cannot measure it here.
+
+**8. What can go wrong.** Another agent changes a hull and its plan is stale (the fingerprint refuses it; write plans last). Cell edges look torn (scaffold and frames cover the open edge; look at pictures). A City takes thousands of lifts, so near ones are shown and far ones are counted. A crater blocks the way in (the site falls back to work by hand). Every site starves (the panel names the shortest good). The port and the site count one load twice (`take()` is the only door). 56 models look alike (compare one picture of all S yards before M to V are built). Plan files get large (split by faction, load on demand).
+
+**9. The Maintainer decides.**
+1. *Who chooses what to build and where?* The status file (line 18) asks for an interview before the war simulation and the economy. **REC:** build sites, yards and defences now behind `order()`, and settle the choice in that interview. Else: a simple greedy faction now, replaced later.
+2. *How long may a City take in play?* The mechanics give days of ship time. **REC:** real times and one clock that the player speeds up for everything. Else: larger lifts and lasers, so all builds are faster.
+3. *What does a new Sovereign cost after a loss?* (open in the decisions, line 126) **REC:** its true mass and nevenite, a standing Sovereign yard, one at a time. Else: never again in that run.
+
+Assumptions: one version of each yard and defence at first, more later (medium). "Everything else" includes normal and crescent colonies (high, decisions line 144); their land and glass appear last (medium).
