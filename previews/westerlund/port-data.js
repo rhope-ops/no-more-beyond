@@ -44,7 +44,7 @@ export const CLASSES = [
 export const SHUTTLE = { seats: 12, top: [16, 34, 70], push: [1.6, 3, 6], board: [14, 30], rest: [8, 40], bay: 11, door: 24, ready: 3.5, room: 13 };
 // Mining ships: what they dig, and it is all that they bring
 export const MINES = { spc: 'ore', exu: 'ore', jsn: 'ore', nmb: 'ore', gfd: 'ore', mma: 'ore' };
-// Which fleets trade at a station of this fleet. The Union and the Federation are enemies, the Corporation trades with everybody, and Perdition's Reach and the Xenoforms trade with nobody
+// Which fleets trade at a station of this fleet. The Union and the Federation are enemies, the Corporation sells to both of them, and Perdition's Reach and the Xenoforms trade with nobody
 export const GUESTS = { spc: ['exu', 'nmb'], exu: ['spc', 'nmb'], jsn: ['spc', 'exu'], nmb: ['spc', 'gfd'], gfd: ['nmb', 'spc'], mma: [] };
 export const MINER_NAMES = { spc: ['Pay Dirt', 'Rust Bucket', 'Hard Luck', 'Gravel Tooth'], exu: ['Anorthite', 'Olivine', 'Basalt', 'Troilite'], jsn: ['Adrastea', 'Harpalyke', 'Euporie', 'Kore'], nmb: ['Cost Centre', 'Yield Curve', 'Raw Input', 'Write-Off'], gfd: ['Good Hope', 'Old Reliable', 'Saint Barbara', 'Deep Vein'], mma: ['Marrow', 'First Tooth', 'Appetite', 'Soft Tissue'] };
 

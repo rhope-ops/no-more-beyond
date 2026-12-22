@@ -109,7 +109,7 @@ class Shuttle {
     const { port, move } = this, p = move.p, s = port.here.find((q) => q !== this.to?.ship && (q.want || !AT_BERTH.has(q.state)) && port.gap(q, q.want || q.move.way, p) < 1.02) || (this.by?.state === 'hold' && this.by.move.still ? this.by : null); this.held = 0; this.by = null; if (!s || this.close) return;
     const home = port.pad(this.from); if (p[0] < port.gate() - 1 && Math.hypot(p[1] - home[1], p[2] - home[2]) < 1) { if (this.to.ship) this.to.ship.guest = null; if (this.pad !== this.from) this.take(this.from); this.to = { pad: this.pad }; this.state = 'land'; move.go(home); return; }
     const c = s.move.p, d = [0, p[1] - c[1], p[2] - c[2]], n = len(d), w = port.space(s) * 1.15; this.side = this.state === 'aside' ? -this.side : 1; const u = n > 1 ? d.map((x) => x / n) : [0, 1, 0], away = this.side > 0 ? u : [0, -u[2], u[1]];
-    const go = add(p, away, Math.max(20, w - (this.side > 0 ? n : 0))), asks = port.here.filter((q) => q.want), open = (to) => !this.bars(to, len(sub(to, p))) && asks.every((q) => port.gap(q, q.want, to) >= 1.02);
+    const go = add(p, away, Math.max(20, w - (this.side > 0 ? n : 0))), asks = port.here.filter((q) => q.want), open = (to) => ((n) => !this.bars(to, n) && !this.bars(to, Math.min(n, 30)))(len(sub(to, p))) && asks.every((q) => port.gap(q, q.want, to) >= 1.02);
     let to = open(go) ? go : null; for (const m of [1, 1.7, 2.6]) for (let i = 0; i < 10 && !to; i++) { const a = i / 8 * Math.PI * 2, q = add(p, i < 8 ? [0, Math.cos(a), Math.sin(a)] : [i === 8 ? 1 : -1, 0, 0], w * m); if (open(q)) to = q; } // the usual way out is closed: the shortest open one of ten
     this.state = 'aside'; move.go(to || go);
   }
@@ -281,7 +281,7 @@ export class Port {
   }
   // the iris of a hangar follows its shuttle. Nothing waits for it
   iris(b, dt) { const g = b.guest, z = this.spec.size - 1, on = g && g.state !== 'rest' && len(sub(g.move.p, this.pad(b))) < 30 + SHUTTLE.top[z] * .4 * 4; b.door = near(b.door, on ? 1 : 0, dt / 2.5); }
-  empty(ship, ...way) { const ok = this.shuttles.every((q) => q.state === 'rest' || q.ready > 0 || this.gap(ship, way, q.move.p) >= 1); ship.want = ok ? null : way; return ok; } // want: the path that a waiting ship asks for
+  empty(ship, ...way) { const ok = this.shuttles.every((q) => q.state === 'rest' || q.ready > 0 || this.gap(ship, way, q.move.p) >= 1); ship.asked = ok ? null : ship.asked ?? this.t; ship.want = ok || (this.t - ship.asked) % 80 > 40 ? null : way; return ok; } // want: the path that a waiting ship asks for. After 40 s without success it lets the shuttles go first for 40 s, so they cannot hold each other for ever
   pad(b) { return b.world([SHUTTLE.bay, -(b.clear + this.size.box.s * 2.5), 0]); }                 // under the berth, clear of the widest ship that fits
   gate() { return this.spec.front + this.size.tube + this.reach + 60; }                            // the plane past every docked ship
   lift(ship) { return ship.berth ? ship.berth.up : [0, 1, 0]; }
