@@ -5,6 +5,7 @@ import { shields } from './show-weapons-shields.js';
 import { scales } from './show-xeno-scales.js';
 import { disable } from './show-arms-disable.js';
 import { gravity } from './show-xeno-gravity.js';
+import { board } from './show-arms-board.js';
 import { hold } from './show-arms-hold.js';
 import { smash } from './show-arms-break.js';
 import { heat } from './show-arms-heat.js';
@@ -18,4 +19,5 @@ export const ELEMENTS = [
   hold,
   smash,
   heat,
+  board,
 ];
