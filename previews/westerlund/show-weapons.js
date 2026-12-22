@@ -4,6 +4,7 @@ import { missiles } from './show-weapons-missiles.js';
 import { shields } from './show-weapons-shields.js';
 import { scales } from './show-xeno-scales.js';
 import { disable } from './show-arms-disable.js';
+import { gravity } from './show-xeno-gravity.js';
 import { hold } from './show-arms-hold.js';
 import { smash } from './show-arms-break.js';
 import { heat } from './show-arms-heat.js';
@@ -12,6 +13,7 @@ export const ELEMENTS = [
   { id: 'missiles', group: 'combat', name: 'Missiles', brief: 'Every missile has a burn, a dark flight and a last turn. The other ship shoots back at it.', ag: 'A good-looking salvo, but each missile burns all the way and nothing tries to stop it.', versions: missiles },
   { id: 'shields', group: 'combat', name: 'Shields', brief: 'You see a shield only where something touches it, and only for a moment. The rest of the time you see the ship.', ag: 'An egg of hexagons that is always on, so it hides the ship.', versions: shields },
   scales,
+  gravity,
   disable,
   hold,
   smash,
