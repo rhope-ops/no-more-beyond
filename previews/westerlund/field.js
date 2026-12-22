@@ -39,7 +39,9 @@ export function spotFor(F, S, from, want, far = 1100) {
 }
 // to hide: also from the places to which the other ship can step in a turn or two, 350 m to each side
 export function hide(F, S, from) { const d = [from[0] - S.at[0], from[2] - S.at[1]], l = Math.hypot(...d) || 1, a = [from[0] - d[1] / l * STEP, 0, from[2] + d[0] / l * STEP], b = [from[0] + d[1] / l * STEP, 0, from[2] - d[0] / l * STEP]; return spotFor(F, S, from, (x, at) => x === 0 && shown(F, S, a, at) === 0 && shown(F, S, b, at) === 0); }
-export const step = (F, S, from) => spotFor(F, S, from, (x) => x >= .7);
+// to shoot: the hull is out of the shadow, and so are the guns. A ship can show most of its hull while its best gun still looks at the rock, so 70% of the power of its guns needs a line
+export const clear = (F, S, from) => (x, at) => { if (x < .7) return false; let n = 0, all = 0; for (const p of S.P) if (p.arm && p.ok) { all += p.mw; if (!block(F, world(S, p.p, at, A), from)) n += p.mw; } return n >= all * .7; };
+export const step = (F, S, from) => spotFor(F, S, from, clear(F, S, from));
 
 // A missile steers to the side while it flies, so it can come round a rock that is far enough in front of its target. Gives the place from which its last straight line starts, or null when no way is free
 export function round(F, from, to) {

@@ -80,7 +80,7 @@ const fleet = () => FLEETS.find((x) => x[0] === S.f), K3 = () => (S.kind === 'mo
 if (fleet()[4] && alone()) Object.assign(S, { kind: 'ship', view: 'nine' }); if (alone()) S.view = 'one'; if (!WEAPONS[S.gun]) S.gun = 'missile';
 const news = () => NEWS[S.f.slice(3)] || [];
 const sizes = () => (S.kind === 'new' ? news().map((q) => q[2]) : S.f === 'f2-xft' && (S.kind === 'craft' || S.kind === 'role') ? SIZES[S.kind].slice(0, S.kind === 'role' ? 10 : 3).map((_, i) => `Form ${i + 1}`) : (SIZES[S.kind] || SIZES.ship).slice(0, MADE(S.f, S.kind))); // nobody can tell what a Xenoform is for
-const NS = (kind = S.kind) => ((kind === S.kind ? sizes() : SIZES[kind]) || []).map((_, i) => String(i + 1)), wide = () => (S.kind === 'role' ? Math.ceil(NS().length / 3) : S.kind === 'new' && NS().length > 3 ? (NS().length > 4 ? 3 : 2) : NS().length); // sizes of this kind
+const NS = (kind = S.kind) => ((kind === S.kind ? sizes() : SIZES[kind]) || []).map((_, i) => String(i + 1)), wide = () => (S.kind === 'role' ? Math.ceil(NS().length / 3) : S.kind === 'new' && NS().length > 3 ? (NS().length > 9 ? 4 : NS().length > 4 ? 3 : 2) : NS().length); // sizes of this kind
 const cells = () => SETS(S.kind).flatMap((id, y) => NS().map((n, i) => ({ id, c: S.kind + n, n, x: i % wide(), y: y + Math.floor(i / wide()) })));
 if (TABS.includes(location.hash.slice(1))) S.tab = location.hash.slice(1);
 const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound });
@@ -117,7 +117,7 @@ async function atWork(G, m, c, k, f) {
 async function ship(f, id, c) {
   [id, c] = real(f, id, c);
   const key = `${f}-${id}${c}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
-  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name, role, about: m.langs[id] }); if (id === 'K') dress(G); if (m.dress) { G.userData.arm?.(); m.dress(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (id === 'Y') await atWork(G, m, c, k, f); cache.set(key, G); trim(); return G;
+  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name, role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = (id === 'P' && m.next.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (id === 'Y') await (k.info.finish ? k.info.finish(THREE, G, calm) : atWork(G, m, c, k, f)); cache.set(key, G); trim(); return G;
 }
 
 // ---------- combat, world and interface: nine versions of each element
@@ -263,7 +263,7 @@ function battle(u, tog) {
   return el('div', { id: 'battle' }, el('p', { className: 'facts', textContent: S.f === 'f2-xft' ? 'Nobody can tell what is inside.' : u?.kit?.length ? (u.hides ? `Hidden inside: ${u.kit.join(', ')}.` : `${u.kit.join(', ')}.`) : '' }),
     el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Weapon' } }, ...Object.entries(WEAPONS).map(([k, w]) => tog(w.name, S.gun === k, () => { S.gun = k; keep(); dom(); }))),
     el('p', { className: 'facts', textContent: 'Click the hull to shoot there. The result is simulated, so the same shot can end in a different way.' }),
-    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), sound.button(el), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
+    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), sound.button(el), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); if (S.f === 'f2-cng') sound.cue(q.st.want ? 'cng-mouth' : 'cng-shut'); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
     el('ol', { id: 'log', attr: { 'aria-label': 'What happened', 'aria-live': 'polite' } }), el('div', { id: 'left' }));
 }
 function logs(u) {

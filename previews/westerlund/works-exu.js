@@ -1,6 +1,7 @@
 // Extrasolar Union: shipyards and defenses. A defense is a place, a shipyard is about birth.
 // Here are also the parts that the works of all fleets share: row, bar, lamp, slip, moon (a rock to build on) and unfinished (a ship that is still in work).
 // info.slip = the free room for one ship: { p: middle, way: the direction in which it leaves, up, l, h, w }. Nothing of the yard stands in it or before it.
+import { yards as big } from './works-yard.js';
 import { M } from './kit.js';
 const U = Math.PI * 2;
 export const row = (n, a, b, fn) => { for (let i = 0; i < n; i++) fn(n < 2 ? (a + b) / 2 : a + (b - a) * i / (n - 1), i); };
@@ -85,6 +86,7 @@ const arm = (k, x, z, r, on) => k.track(x, 0, z, (q) => { const t = r * .066; q.
 export const inSlip = { yard1: { set: 'B', key: 'ship1', done: .7 } };
 
 export const yards = {
+  yard3: big.yard3,
   yard1: ['By the Numbers', 'Small shipyard: four lattice gantries on rails, and a ship that moves from one to the next', (k) => {
     const Z = 70, Y = 56; slip(k, [40, 0, 0], [1, 0, 0], [0, 1, 0], 196, 61, 105);
     // a gantry ring: four lattice girders round the free place. Triangles carry the load, so most of it is open and the ship stays in view. Pipes for gas and current run on the outer side, lamps on the inner side. It rides on the four corner rails
