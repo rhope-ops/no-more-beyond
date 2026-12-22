@@ -19,7 +19,7 @@ export class PortPage {
   open(key, station, fleet, size, ships, paint) {
     this.close(); let k = this.kept.get(key);
     if (!k) { const site = berths(station, size), models = [...ships].filter(([, s]) => !s.ride).map(([id, s]) => ({ id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...measure(s.u, size) })); k = { site, port: new Port({ size, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)) }; this.kept.set(key, k); this.run(k.port, WARM); }
-    this.port = k.port; this.ships = ships; this.view = new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); return this.view.g;
+    this.port = k.port; this.ships = ships; this.view = new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }
   run(port, seconds) { for (let i = 0; i < seconds / TICK; i++) port.step(); port.fx.length = 0; }

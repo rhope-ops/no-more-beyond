@@ -193,7 +193,7 @@ export class Port {
   holdAt(i) { const n = this.size.hold, a = (i + .5) / n * Math.PI * 2, R = Math.max(this.reach * 1.5, ...this.berths.map((b) => Math.hypot(b.p[1], b.p[2]) * (this.f ??= this.fan()) + this.reach * 1.3)); return [this.edge() + this.reach * 1.6, Math.cos(a) * R * (n < 3 ? .8 : 1), Math.sin(a) * R]; }
 
   fly(ship, dt) {
-    const m = ship.move, b = ship.berth; m.step(dt, ship.top, ship.push);
+    const m = ship.move, b = ship.berth; if (!ship.heard) ship.want = ship.asked = null; ship.heard = false; m.step(dt, ship.top, ship.push); // a path that it no longer asks for is free
     switch (ship.state) {
       case 'hold': {
         if (!m.still || ship.guest?.close) return; const free = this.berths.filter((q) => !q.ship && q.deck >= q.top - .01 && ship.model.wide <= q.clear).sort((x, y) => x.clear - y.clear)[0];
@@ -281,7 +281,7 @@ export class Port {
   }
   // the iris of a hangar follows its shuttle. Nothing waits for it
   iris(b, dt) { const g = b.guest, z = this.spec.size - 1, on = g && g.state !== 'rest' && len(sub(g.move.p, this.pad(b))) < 30 + SHUTTLE.top[z] * .4 * 4; b.door = near(b.door, on ? 1 : 0, dt / 2.5); }
-  empty(ship, ...way) { const ok = this.shuttles.every((q) => q.state === 'rest' || q.ready > 0 || this.gap(ship, way, q.move.p) >= 1); ship.asked = ok ? null : ship.asked ?? this.t; ship.want = ok || (this.t - ship.asked) % 80 > 40 ? null : way; return ok; } // want: the path that a waiting ship asks for. After 40 s without success it lets the shuttles go first for 40 s, so they cannot hold each other for ever
+  empty(ship, ...way) { ship.heard = true; const ok = this.shuttles.every((q) => q.state === 'rest' || q.ready > 0 || this.gap(ship, way, q.move.p) >= 1); ship.asked = ok ? null : ship.asked ?? this.t; ship.want = ok || (this.t - ship.asked) % 80 > 40 ? null : way; return ok; } // want: the path that a waiting ship asks for. After 40 s without success it lets the shuttles go first for 40 s, so they cannot hold each other for ever
   pad(b) { return b.world([SHUTTLE.bay, -(b.clear + this.size.box.s * 2.5), 0]); }                 // under the berth, clear of the widest ship that fits
   gate() { return this.spec.front + this.size.tube + this.reach + 60; }                            // the plane past every docked ship
   lift(ship) { return ship.berth ? ship.berth.up : [0, 1, 0]; }
