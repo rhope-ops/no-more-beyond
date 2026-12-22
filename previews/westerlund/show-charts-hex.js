@@ -1,6 +1,7 @@
 // The hex plane: nine ways to plan a move in space.
 import { THREE, W, TAU, clamp, mix, ease, span, V, rng, FAC, sheet, tap, pen, wipe, Labels, spot, space, planet, glare, Hex, Clock, DIRS, dist, near, ray, rgb, twin, $ } from './show-charts-kit.js';
 import { TURNS } from './show-charts-hex-turns.js';
+import { ear } from './sound-world.js';
 
 const key = (c) => c[0] * 1000 + c[1];
 function route(a, b, shut) { const from = new Map([[key(a), null]]), l = [a]; for (let i = 0; i < l.length && i < 4000; i++) { const c = l[i]; if (c[0] === b[0] && c[1] === b[1]) { const p = [c]; for (let q = from.get(key(c)); q; q = from.get(key(q))) p.unshift(q); return p; } const near = DIRS.map((d) => [c[0] + d[0], c[1] + d[1]]).sort((p, q) => dist(p, b) - dist(q, b)); for (const n of near) if (!from.has(key(n)) && !shut(n) && dist(n, a) < 16) { from.set(key(n), c); l.push(n); } } return ray(a, b); }
@@ -16,8 +17,8 @@ async function view(ctx, o) {
   const shut = (x) => o.shut?.(x, env) || false, plan = () => { path = o.path ? o.path(env) : route(o.me, st.target, shut); }; plan();
   tap(el, (x, y) => { const q = h.hit(S.cam, x, y); if (q && dist(q, o.me) > 0 && dist(q, o.me) <= o.range && !shut(q)) { st.target = q; plan(); clock.from(o.back ?? 3); } });
   const cam = (t) => { const yaw = c.yaw + (ctx.calm ? 0 : Math.sin(t / L * TAU) * (o.cam.sway ?? .03)), p = S.cam.position; p.set(Math.sin(yaw) * Math.cos(c.pit), Math.sin(c.pit), Math.cos(yaw) * Math.cos(c.pit)).multiplyScalar(c.d).add(at); S.cam.up.set(o.cam.roll || 0, 1, 0).normalize(); S.cam.lookAt(at); S.cam.updateMatrixWorld(); };
-  return { scene: S.scene, cam: S.cam, el, loop: 0, still: o.still ?? 5.6, drag(x, y) { c.yaw -= x * 2.4; c.pit = clamp(c.pit + y * 1.6, .12, 1.45); }, zoom(k) { c.d = clamp(c.d * k, o.cam.d * .45, o.cam.d * 1.9); }, dispose() { S.free(); },
-    step(t0, dt) { const t = clock.at(t0), ph = { grow: ease(span(t, .8, 2.8)), line: ease(span(t, 3, 5)), go: ease(span(t, 7, 12)) }; cam(t0); S.turn(dt); wipe(g); lab.begin(); h.clear(); if (o.still$) plan(); o.draw({ ...env, t, t0, ph, path, cam: S.cam }); h.u.uT.value = t0; h.send(); lab.end(); } };
+  const heard = [], hear = ear(`hex-${o.cls}`); return { heard, scene: S.scene, cam: S.cam, el, loop: 0, still: o.still ?? 5.6, drag(x, y) { c.yaw -= x * 2.4; c.pit = clamp(c.pit + y * 1.6, .12, 1.45); }, zoom(k) { c.d = clamp(c.d * k, o.cam.d * .45, o.cam.d * 1.9); }, dispose() { S.free(); },
+    step(t0, dt) { const t = clock.at(t0); hear(t, heard); const ph = { grow: ease(span(t, .8, 2.8)), line: ease(span(t, 3, 5)), go: ease(span(t, 7, 12)) }; cam(t0); S.turn(dt); wipe(g); lab.begin(); h.clear(); if (o.still$) plan(); o.draw({ ...env, t, t0, ph, path, cam: S.cam }); h.u.uT.value = t0; h.send(); lab.end(); } };
 }
 const spin = (p, t, k = .01) => { p.userData.u.uSpin.value = t * k; };
 

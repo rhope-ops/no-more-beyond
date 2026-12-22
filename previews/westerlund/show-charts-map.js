@@ -2,6 +2,8 @@
 import { TAU, clamp, mix, V, rng, FAC, num, sheet, $, tap, pen, wipe, say, Labels, space, Clock } from './show-charts-kit.js';
 import { DAYS, BODY, WAR, now, story, when } from './show-charts-war.js';
 import { TRIPS } from './show-charts-map-trips.js';
+// the news between two days, as sounds: a raid always, the rest at most one in 1.5 s
+const news = (key) => { let was = 1e9, rest = 0; return (d, t, heard) => { if (d > was && d - was < 3) { const l = WAR.news.filter((q) => q.d > was && q.d <= d); if (l.some((q) => q.k === 'raid')) heard.push(['map-a2', .9]); else if (l.length && Math.abs(t - rest) > 1.5) { heard.push([key, .6, Math.cos(l[0].b) * .4]); rest = t; } } was = d; }; };
 import { WAYS } from './show-charts-map-ways.js';
 
 const LOOP = 54, col = (f) => FAC[f][1], short = { gfd: 'Federation', exu: 'Union', jsn: 'Jovian Navy', nmb: 'NMB Corp.', spc: 'Spacers Guild', mma: 'Reach' };
@@ -15,7 +17,7 @@ async function map(ctx, o) {
   const el = sheet(`map ${o.cls}`, o.html || ''), e = { ctx, el, st: { sel: o.sel ?? 1 }, clock: new Clock(LOOP), small: ctx.small }; e.g = pen(el, ctx.small); e.lab = new Labels(el); let S = null; if (o.space) { S = e.S = space(ctx, o.look, o.space); }
   await o.build?.(e); let pts = [], last = -1; tap(el, (x, y) => { let b = null, d = o.reach || 90; for (const [i, px, py] of pts) { const q = Math.hypot(px - x, py - y); if (q < d) { d = q; b = i; } } if (b != null) { e.st.sel = b; last = -1; } });
   const c = { yaw: o.cam?.yaw || 0, pit: o.cam?.pit || .5, d: o.cam?.d || 1 };
-  const v = { el, loop: 0, still: o.day / DAYS * LOOP, step(t0, dt) { const d = e.clock.at(t0) / LOOP * DAYS, s = now(d); if (S) { S.turn(dt); const p = S.cam.position, y = c.yaw + (ctx.calm ? 0 : t0 * (o.cam.turn || 0)); p.set(Math.sin(y) * Math.cos(c.pit), Math.sin(c.pit), Math.cos(y) * Math.cos(c.pit)).multiplyScalar(c.d); p.add(V(...(o.cam.at || [0, 0, 0]))); S.cam.lookAt(...(o.cam.at || [0, 0, 0])); S.cam.updateMatrixWorld(); } wipe(e.g); e.lab.begin(); pts = o.draw(e, s, t0) || pts; e.lab.end(); const k = Math.floor(d * 2) * 100 + e.st.sel; if (k !== last) { last = k; o.text?.(e, s, words(s, e.st.sel)); } }, dispose() { S?.free(); } };
+  const tell = news(o.cls === 'a2' ? 'map-l3' : `map-${o.cls}`), v = { heard: [], el, loop: 0, still: o.day / DAYS * LOOP, step(t0, dt) { const d = e.clock.at(t0) / LOOP * DAYS, s = now(d); tell(d, t0, v.heard); if (S) { S.turn(dt); const p = S.cam.position, y = c.yaw + (ctx.calm ? 0 : t0 * (o.cam.turn || 0)); p.set(Math.sin(y) * Math.cos(c.pit), Math.sin(c.pit), Math.cos(y) * Math.cos(c.pit)).multiplyScalar(c.d); p.add(V(...(o.cam.at || [0, 0, 0]))); S.cam.lookAt(...(o.cam.at || [0, 0, 0])); S.cam.updateMatrixWorld(); } wipe(e.g); e.lab.begin(); pts = o.draw(e, s, t0) || pts; e.lab.end(); const k = Math.floor(d * 2) * 100 + e.st.sel; if (k !== last) { last = k; o.text?.(e, s, words(s, e.st.sel)); } }, dispose() { S?.free(); } };
   if (S) Object.assign(v, { scene: S.scene, cam: S.cam, drag(x, y) { c.yaw -= x * 2.4; c.pit = clamp(c.pit + y * 1.5, .06, 1.5); }, zoom(k) { c.d = clamp(c.d * k, o.cam.d * .4, o.cam.d * 1.7); } }); return v;
 }
 const disc = (g, x, y, r, f) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = f; g.fill(); }, seg = (g, a, b, c, d, f, w = 2) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.strokeStyle = f; g.lineWidth = w; g.stroke(); };

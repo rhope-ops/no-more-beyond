@@ -7,7 +7,7 @@
 import { Battle, TICK, TURN, SHIFT, plan, slugTime, habit } from './battle.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
-import { field, block, world, centre, wear, round, gap, hide, step, spotFor } from './field.js';
+import { field, block, world, centre, wear, round, gap, hide, step, spotFor, clear } from './field.js';
 import { sight, sees, remember, signs } from './sight.js';
 import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, CRUISE, FLEE, PATIENT } from './field-data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), LIGHT = new Set(['laser', 'lance', 'beam', 'emp']), turnTo = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
@@ -125,6 +125,6 @@ export function captain(b, k, { style, cover, wait = 0, gives = false } = {}, le
     const near = guess && place[0] === guess[0] ? b.rocks.bodies.find((q) => q.balls[0].c === guess)?.balls[0].r * 1.6 || 0 : 0, face = sub(S.at, place), from = [place[0] + face[0] / len(face) * near, 0, place[1] + face[1] / len(face) * near], alive = v.foe.parts.some((p) => p.ok && p.arm), hidden = v.seen !== 'now', weak = S.shields.length > 0 && !S.on || S.hot, go = (to) => { if (to && len(sub(to, S.at)) > 30) { l = l.filter((o) => o.do !== 'burn'); l.unshift({ t: 0, do: 'go', to }); } };
     if (cover === 'ambush' && b.turns < wait) { l = l.filter((o) => o.do !== 'burn' && o.do !== 'missiles'); return { v, orders: l }; } // silent and cold
     S.waits = weak && hidden ? (S.waits || 0) + 1 : 0; if (gives && S.waits > PATIENT && !S.party.n) { l.unshift({ t: 0, do: 'flee' }); return { v, orders: l }; } // it does not get cold any more: a longer wait helps only the other ship
-    if (weak && alive) { if (!hidden && !S.go) go(hide(b.rocks, S, from)); else l = l.filter((o) => o.do !== 'burn'); } else if (hidden) { S.lost = (S.lost || 0) + 1; if (S.lost > 2 && !S.go) { S.lost = 0; const u = sub(place, S.at), n = len(u), r = [-u[1] / n * 700, u[0] / n * 700], at = place, f = (q) => [at[0] + r[0] * q, 0, at[1] + r[1] * q]; go(spotFor(b.rocks, S, f(b.turns % 2 ? 1 : -1), (x) => x >= .7, 1800)); } else if (!S.go) go(step(b.rocks, S, from)); } else S.lost = 0; }
+    if (weak && alive) { if (!hidden && !S.go) go(hide(b.rocks, S, from)); else l = l.filter((o) => o.do !== 'burn'); } else if (hidden) { S.lost = (S.lost || 0) + 1; if (S.lost > 2 && !S.go) { S.lost = 0; const u = sub(place, S.at), n = len(u), r = [-u[1] / n * 700, u[0] / n * 700], at = place, f = (q) => [at[0] + r[0] * q, 0, at[1] + r[1] * q]; const see = f(b.turns % 2 ? 1 : -1); go(spotFor(b.rocks, S, see, clear(b.rocks, S, see), 1800)); } else if (!S.go) go(step(b.rocks, S, from)); } else S.lost = 0; }
   return { v, orders: l.sort((x, y) => (x.t || 0) - (y.t || 0)) };
 }

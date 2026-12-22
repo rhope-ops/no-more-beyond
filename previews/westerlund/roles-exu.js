@@ -1,6 +1,6 @@
 // Extrasolar Union, round 3: one ship for each role. Both languages of the fleet (fleet-exu.js): armoured slabs, and launch stages with ring frames
 import { M } from './kit.js';
-import { seat, vane, warren, hull as armour } from './hull-exu.js';
+import { seat, vane, warren, hull as armour, eye } from './hull-exu.js';
 const U = Math.PI * 2, OCT = [[1, .42], [.62, 1], [-.62, 1], [-1, .42], [-1, -.5], [-.7, -1], [.7, -1], [1, -.5]], CG = ['c1', 'c2', 'c1', 'white', 'c1', 'c3'];
 const W = ['earth', 'mars', 'luna', 'mercury'];
 // armoured hull: eight-sided slab with a belt of bolted plates and a deck line
@@ -65,7 +65,7 @@ export const roles = {
     k.cyl(-34, -10, 6, 6, 0, 0, 'dark', M.bare); k.folder(-22, -1, 0, 9.4); armour(k, G, GP, { t: .5, in: 2.6, n: (j) => [6, 6, 6, 0, 3, 0][j], col: (j, i) => (i % 5 === 3 ? '#646b6f' : 'hull') });
     k.hold(-34, 18.4, 2, 2.8, 0, 2.4); for (const [x, y] of [[-16, 16], [7, 14.85], [30, 13.7]]) k.rail(x, y, 0, 4.4, { amp: .4 }); k.mir((q) => { for (const x of [-38, 14]) seat(q, G, GP, 0, x, .5, (w) => w.guard(0, 0, 0, 2.1)); seat(q, G, GP, 0, -14, .5, (w) => w.laser(0, 0, 0, 3)); warren(q, [[-46, 6, 11], [14, 6, 11]], [[-46, -5, 11], [14, -5, 11]], 4, .7); q.strut([-46, -5, 0], [-46, -5, 21], .8, 'hull2', M.bare); q.strut([10, -5, 0], [10, -5, 21], .8, 'hull2', M.bare); });
     k.at(0, 0, 0, (q) => q.cells(4, 9.4, 0, 6, 4, 2.4), Math.PI);
-    k.sec('Crew stage', [-9, 0, 0], [1, .06, .1], (q) => { q.collar(-9, 9); stage(q, -8, 34, 9, 'earth', { n: 0, mat: M.hull }); q.loft([[34, 9, 9], [50, 6.4, 6.4], [60, 2.2, 2.2]], 'oct', 'hull', M.hull, { smooth: false }); q.loft([[44, 7.6, 7.6], [47, 7.1, 7.1]], 'oct', 'glassy', M.glass, { smooth: false }); q.marks.bridge = [45, 0, 0]; q.dock(59.6, 0, 0, 2.3); q.at(0, 0, 0, (p) => p.guard(26, 9.2, 0, 2.1), Math.PI); }, { weak: 1, dist: 50 });
+    k.sec('Crew stage', [-9, 0, 0], [1, .06, .1], (q) => { q.collar(-9, 9); stage(q, -8, 34, 9, 'earth', { n: 0, mat: M.hull }); q.loft([[34, 9, 9], [50, 6.4, 6.4], [60, 2.2, 2.2]], 'oct', 'hull', M.hull, { smooth: false }); q.loft([[44, 7.6, 7.6], [47, 7.1, 7.1]], 'oct', 'glassy', M.glass, { smooth: false }); q.marks.bridge = [45, 0, 0]; q.dock(59.6, 0, 0, 2.3); q.at(0, 0, 0, (p) => { p.guard(26, 9.2, 0, 2.1); eye(p, 10, 9, 2.8); }, Math.PI); }, { weak: 1, dist: 50 });
     k.sec('Drive stage', [-34, 0, 0], [-1, 0, 0], (q) => { q.collar(-35, 9); stage(q, -72, -36, 9.4, 'earth', { mat: M.hull, n: 0 }); q.marks.reactor = [-60, 0, 0]; q.mod('reactor', 'Reactor', -60, 9, 0, 8); q.cyl(-75, -72, 7, 9.4, 0, 0, 'hull2', M.bare); q.bell(-74, 0, 0, 5.4, { len: 9 }); }, { weak: 1, dist: 50 });
     k.mir((q, m) => q.sec(m > 0 ? 'Starboard stage' : 'Port stage', [-20, 0, 21], [0, 0, 1], (p) => p.at(0, -1, 22, (w) => { stage(w, -68, 12, 8, m > 0 ? 'mars' : 'luna', { mat: M.hull, n: 0 }); w.loft([[12, 8, 8], [26, 5.6, 5.6], [34, 4, 4]], 'oct', 'hull', M.hull, { smooth: false }); w.cyl(33.8, 34.4, 3.4, 3.4, 0, 0, 'lens', M.glass, 'oct'); w.radial(4, (v) => v.fin([[27, 5], [34.8, 3.6], [34.8, 4.6], [30, 5.6]], .6, 'hull2', M.hull), .4); w.mod('gun', 'Nose laser', 30, 0, 0, 4); w.bell(-68, 0, 0, 5, { len: 8 }); vane(w, -52, 0, 8, [-14, 14], [2, 11], 17); }), { weak: 1, dist: 45 })); }],
 
