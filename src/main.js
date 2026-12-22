@@ -1761,7 +1761,7 @@ export function bootNMB() {
   });
 
   // Confirm buttons (End Window, Seed New World, New Game): the second press counts while the button shows its confirm
-  // label. Only frame() ends the arm, together with the label, so a slow frame cannot make a visible confirm refuse a press.
+  // label. Only endExpiredArms() ends the arm on time, together with the label, so a slow frame cannot make a visible confirm refuse a press.
   let dormancyArmedUntil = 0;
   function clearDormancyArm() {
     dormancyArmedUntil = 0;
@@ -3629,7 +3629,15 @@ export function bootNMB() {
     return dx * dx + dy * dy;
   }
 
+  // Ends each expired confirm together with its label (performance.now() is the clock the arms are set with).
+  function endExpiredArms() {
+    if (dormancyArmedUntil > 0 && performance.now() >= dormancyArmedUntil) clearDormancyArm();
+    if (startWorldArmedUntil > 0 && performance.now() >= startWorldArmedUntil) clearStartWorldArm();
+    if (newGameArmedUntil > 0 && performance.now() >= newGameArmedUntil) clearNewGameArm();
+  }
+
   function frame(now) {
+    endExpiredArms(); // before the replay return below, so no confirm stays armed during a replay
     const frameSec = Math.max(0, (now - lastTs) / 1000);
     // rawDt (max 0.05 s) smooths visuals, audio and timers; the sim gets frameSec (stepLiveEngine caps it at GAME.pacing.maxFrameDtSec) so a low FPS does not slow the game.
     const rawDt = Math.min(0.05, frameSec);
@@ -3899,11 +3907,6 @@ export function bootNMB() {
     uiAccum += rawDt;
     if (uiAccum >= 0.125) {
       uiAccum = 0;
-      const armNow = performance.now(); // the clock the arms are set with
-      if (dormancyArmedUntil > 0 && armNow >= dormancyArmedUntil) clearDormancyArm();
-      if (startWorldArmedUntil > 0 && armNow >= startWorldArmedUntil) clearStartWorldArm();
-      if (newGameArmedUntil > 0 && armNow >= newGameArmedUntil) clearNewGameArm();
-
       const winDur = engine.getWindowDuration();
       const prog = engine.phase === 'accumulation' ? Math.min(1, engine.phaseTime / winDur) : 0;
       const remSec = engine.phase === 'accumulation' ? Math.max(0, winDur - engine.phaseTime) : 0;

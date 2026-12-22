@@ -83,7 +83,7 @@ def grant_at_click(page):
 
 
 def wait_ui(page, what, expr, frames=120):
-    """Wait until a page expression holds, for at most `frames` drawn frames; fails with the UI state.
+    """Wait until a page expression holds, for at most `frames` drawn frames (or 60 s); fails with the UI state.
 
     The limit counts frames, not seconds. The software GPU of a CI runner blocks the page for 4 to 7 s in one frame
     soon after load, so a 5 s limit ended before the page could answer although Q had already opened the menu.
@@ -91,7 +91,8 @@ def wait_ui(page, what, expr, frames=120):
     done = page.evaluate(
         """async ([expr, frames]) => {
       const test = new Function('return (' + expr + ')');
-      for (let i = 0; i < frames && !test(); i++) await new Promise(requestAnimationFrame);
+      const end = performance.now() + 60000;
+      for (let i = 0; i < frames && performance.now() < end && !test(); i++) await new Promise(requestAnimationFrame);
       return Boolean(test());
     }""",
         [expr, frames],
@@ -101,7 +102,7 @@ def wait_ui(page, what, expr, frames=120):
             """() => ({ phase: window.__nmb.getEngine().phase, radial: document.getElementById('radial').className,
               dialogs: [...document.querySelectorAll('[id^=modal]')].filter(m => !m.hidden).map(m => m.id) })"""
         )
-        raise AssertionError(f"{what}: not true after {frames} frames; {state}")
+        raise AssertionError(f"{what}: not true after {frames} frames or 60 s; {state}")
 
 
 def core_screen(page):
