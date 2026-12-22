@@ -145,7 +145,6 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 - Mining suits are mechanical exoskeletons, 2 to 3 times the size of a person, not something wrapped round a person.
 - System maps: not understood as shown.
 - Picks: all ships are approved unless marked No. Later message, same day: change only the items marked No, and remove nothing else.
-- Open question to the Maintainer: may clipping be fixed on ships that are not marked No?
 
 ## Feedback of 2026-12-22, round 5
 
@@ -161,3 +160,5 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 
 - Diversity (same day): as much of the visuals as possible comes from a generator, so that no game feels like the last one: a massive range, as in real space. The ringed world with rocks everywhere is the model; more like it: comets, ice, astral phenomena.
 - Tags (same day): all content carries tags that describe it, so that quests can be made by hand and by a generator.
+- Weapons (same day): build all nine new categories: electromagnetic, boarding, mines, decoys and jamming, particle beam, plasma, tethers, cutter swarms, thrown asteroids.
+- Clipping (same day): parts that cut through each other are fixed on every ship, also on those not marked No. The look of an approved ship stays.
