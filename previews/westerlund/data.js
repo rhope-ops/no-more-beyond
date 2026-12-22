@@ -22,9 +22,9 @@ export const NEWS = {
   nmb: [['P', 'fighter1', 'Fighter'], ['P', 'drone1', 'Escort robot'], ['P', 'carrier1', 'Carrier'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship4', 'Capital'], ['P', 'ship3', 'Sovereign']],
   mma: [['P', 'fighter1', 'Fighter'], ['P', 'carrier1', 'Carrier'], ['P', 'taker1', 'Taker'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['P', 'ship5', 'Small B'], ['P', 'ship6', 'Large B'], ['P', 'ship7', 'Capital B'], ['P', 'ship8', 'Sovereign B']],
   exu: [['P', 'fighter1', 'Fighter'], ['P', 'role7', 'Fighter carrier'], ['Y', 'yard3', 'Shipyard'], ['P', 'role11', 'Attack boats'], ['P', 'role10', 'Sovereign'], ['P', 'role1', 'Gunboat'], ['P', 'role3', 'Frigate'], ['P', 'role4', 'Missile ship'], ['P', 'role5', 'Cruiser'], ['P', 'role6', 'Freighter'], ['P', 'role8', 'Siege ship'], ['P', 'role9', 'Salvage ship'], ['P', 'craft1', 'Crew shuttle'], ['P', 'craft3', 'Tug'], ['P', 'craft4', 'Cargo tender'], ['P', 'role13', 'Probe']],
-  gfd: [['B', 'fighter1', 'Fighter'], ['B', 'fighter2', 'Robot fighter'], ['B', 'carrier1', 'Carrier'], ['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['B', 'ship1', 'Small'], ['B', 'ship2', 'Large'], ['B', 'ship3', 'Capital'], ['B', 'ship4', 'Sovereign']],
+  gfd: [['B', 'fighter1', 'Fighter'], ['B', 'fighter2', 'Robot fighter'], ['B', 'carrier1', 'Carrier'], ['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['B', 'ship1', 'Small'], ['B', 'ship2', 'Large'], ['B', 'ship3', 'Capital'], ['B', 'ship4', 'Sovereign'], ['R', 'role3', 'Frigate'], ['R', 'role4', 'Missile ship'], ['R', 'role5', 'Cruiser'], ['R', 'role8', 'Siege ship'], ['R', 'role10', 'Sovereign']],
   jsn: [['P', 'fighter1', 'Fighter'], ['P', 'carrier1', 'Carrier'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['D', 'def1', 'Defense']],
-  spc: [['P', 'fighter1', 'Fighter'], ['P', 'carrier1', 'Carrier'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig'], ['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony']],
+  spc: [['P', 'fighter1', 'Fighter'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['P', 'carrier1', 'Carrier'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig'], ['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony']],
 };
 const NEW_ONLY = ['cng']; // a faction that has only new designs
 export const MADE = (f, kind) => { const k = f.replace('f2-', ''); return kind === 'new' ? NEWS[k]?.length || 0 : NEW_ONLY.includes(k) ? (kind === 'port' ? 3 : kind === 'colony' ? NEWS[k].filter((q) => q[0] === 'K').length : 0) : ['more', 'yard', 'def'].includes(kind) ? WORKS[k]?.[kind] || 0 : Infinity; };
@@ -48,7 +48,6 @@ export const CUES = [
   ['theme-reach', 'Perdition’s Reach', 'New: made again after your No'],
   ['theme-congress', 'The Congress', 'New: faction theme'],
   ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
-  ['battle-two-factions', 'Battle of two factions', 'New: Federation against Union, a first test'],
   ['scene-gate', 'Precursor gate', 'New: scene, with three loops'],
   ['scene-capital', 'Capital', 'New: scene'],
   ['scene-boarding', 'Boarding', 'New: scene'],

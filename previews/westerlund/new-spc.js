@@ -3,6 +3,7 @@
 import { M } from './kit.js';
 import { pal, look } from './fleet-spc.js';
 import { carrierBay, bayBox, stamp } from './carrier-bay.js';
+import { hulls } from './spc-hulls.js';
 import { gallery, lock, walk } from './true-size.js';
 export { pal, look };
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], OCT = Array.from({ length: 8 }, (_, i) => [Math.cos((i + .5) * U / 8), Math.sin((i + .5) * U / 8)]), C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'olive'], PANE = [.1, .3, .05, 0];
@@ -52,8 +53,9 @@ const carrier = (k) => { const { W, H, L } = bayBox(RACK), S = 15, B = S / 2 + 2
   k.sec('Drive block', [-74, 0, 0], [-1, .05, -.2], (q) => { const x = -76, d = 12; q.collar(-74, 10); q.truss(x - d * 4.6, x, d * .8); q.drum(x - d * 4.4, d, d * 1.5); q.radial(4, (p, i) => p.capsule(x - d * 1.6, d * 1.3, 0, d * .74, d * 1.4, i % 2 ? 'foil' : 'rust', i % 2 ? M.foil : M.hull), .4); q.mir((p) => p.heat(x - d * 3.6, 0, d * .8, d * 2, d * 3.6)); q.box(x - d * 5.4, 0, 0, d * .5, d * 2.2, d * 2.2, 'hull2', M.bare); q.radial(4, (p, i) => p.coil(x - d * 6.1, d * 1.02, 0, d * (i % 3 === 1 ? .6 : .72)), .5); }, { weak: 1, dist: 130 }); };
 
 export const craft = CRAFT;
-export const langs = { P: ['Night Shift', 'Work craft with guns, and the hauler that they sleep on. Everything can be mended by hand.'] };
+export const langs = { P: ['Family Yard', 'Wedges of patched plate and trusses of triangles. The real parts stay outside, where people can reach them: cargo, tanks, gardens.'] };
 export const models = { P: {
+  ...hulls,
   fighter1: ['Side Hustle', 'Fighter: a dock tug with one seat, one stolen gun and four rockets in a fruit crate', fighter],
   carrier1: ['Full House', 'Carrier: a hauler with racks for twenty-two tugs, a ring for the families, and still some cargo', carrier],
 } };
