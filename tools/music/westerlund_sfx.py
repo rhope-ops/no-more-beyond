@@ -15,8 +15,9 @@ Versions 1 to 3 are different source models and gestures.
 
 Original synthesis only: numpy and scipy, no samples, no numba (so it does not import claude_synth). Methods: modal
 banks with stiffened-plate mode ratios and per-mode damping, contact-force exciters, stick-slip friction trains,
-dispersive bending-wave paths, skewed jet noise, debris grains, a glottal source with free formants, and noise
+dispersive bending-wave paths, skewed jet noise, a glottal source with free formants, and noise
 impulse responses with frequency-dependent decay. Output is deterministic: each file has its own seed.
+No rattle (the Maintainer, 2026-12-22): no rain of small bouncing metal pieces behind a sound, no loose plates.
 """
 import argparse, json, subprocess, sys, tempfile, zlib
 from concurrent.futures import ProcessPoolExecutor
@@ -243,27 +244,6 @@ def jet(rng, n, f, skew=1.0, octaves=1.3, side=0.7):
     x = x - x.mean()
     x = shaped(x, lambda ff, t: G_bp(ff, np.interp(t, T(n)[::480], np.broadcast_to(f, (n,))[::480]), octaves), 1024)
     return x / x.std()
-
-
-def grains(rng, dur, count, when, f=(300, 4000), t60=(0.03, 0.25), ratios=BEAM, spread=0.95, tilt=0.6, hard=0.25):
-    """Debris: many small struck pieces, each with its own size, damping, place and tumbling re-hits.
-    when(rng) returns one time in seconds; small pieces are quieter."""
-    y = np.zeros((2, N(dur)))
-    for _ in range(count):
-        f0 = np.exp(rng.uniform(np.log(f[0]), np.log(f[1])))
-        d = np.exp(rng.uniform(np.log(t60[0]), np.log(t60[1])))
-        k = rng.integers(2, len(ratios) + 1)
-        fr = f0 * ratios[:k] * (1 + 0.04 * rng.standard_normal(k))
-        g = ring(fr, d / (1 + np.arange(k) * 0.5), rng.uniform(.3, 1, k) / (1 + np.arange(k)) ** 0.4, d * 1.2)
-        m = min(len(g), N(0.004))
-        g[:m] += hard * rng.standard_normal(m) * np.linspace(1, 0, m)
-        g *= (f0 / f[0]) ** -tilt * rng.uniform(.25, 1)
-        p, t0 = rng.uniform(-spread, spread), when(rng)
-        for j, tj in enumerate(chatter(t0, rng.uniform(.03, .16), 0.72, rng.integers(1, 5))):
-            i = int(tj * SR)
-            if 0 <= i < y.shape[1]:
-                y[:, i:i + len(g)] += (st(g, p) * 0.6 ** j)[:, :y.shape[1] - i]
-    return y
 
 
 def scrape(rng, n, body, grit=120, f=1800):
@@ -525,7 +505,7 @@ def _auto(f):
 
 @_auto
 def auto_slow(m, r):
-    """Five heavy rounds, slow enough to count: each has its own bolt slam, muzzle blow and a big case that falls on deck plate."""
+    """Five heavy rounds, slow enough to count: each has its own bolt slam and muzzle blow."""
     bolt, big = plate(r, 180, .5, .3, 2.2, 7000, .2, 1500), plate(r, 58, 1.0, .5, 1.6, 3500, .4, 500)
     for k, t in enumerate(np.arange(5) * .152 + np.r_[0, r.normal(0, .005, 4)]):
         g = -1.2 + .3 * k
@@ -534,7 +514,6 @@ def auto_slow(m, r):
         m.add(conv(pulse(m.ab(3, 1.5), r, .5), big), (2 + g, -3 + g), t)
         m.add(sub(r, .5, 43, .11), (4 + g, 2 + g), t)
         m.add(conv(train(N(.05), (0, .03), (1, .6), .8, r), bolt), (-5 + g, -7 + g), t + .055, .25)
-    m.add(grains(r, 1.6, 9, lambda q: .25 + q.uniform(0, .8), (900, 2200), (.08, .25), hard=.1), (-14, -13), .05)
     return m.out((1.6, 5000, -10), (5, 1300), 2.4)
 
 
@@ -559,7 +538,7 @@ def auto_rotary(m, r):
 
 @_auto
 def auto_twin(m, r):
-    """Twin mounts answer each other left and right in a limping rhythm; each barrel is a tube that honks, and the belt rattles between shots."""
+    """Twin mounts answer each other left and right in a limping rhythm; each barrel is a tube that honks."""
     def tube(f, q):
         d = int(SR / f)
         ir = np.zeros(N(.25))
@@ -575,7 +554,6 @@ def auto_twin(m, r):
         m.add(sub(r, .25, 61 if left else 53, .04), (-4, -6), t)
         m.add(conv(pulse(2, r, .5), plate(r, 188 if left else 141, .5, .25, 1.5, 3000, .3, 900)), (-2, -8), t)
         t += gap
-    m.add(grains(r, 1.5, 70, lambda q: q.uniform(0, 1.15), (1100, 5200), (.015, .05), hard=.6), (-12, -8))
     return m.out((2.4, 3800, -7), (7, 900), 2.5)
 
 
@@ -619,7 +597,7 @@ def laser_ablate(m, r):
 
 @_laser
 def laser_strain(m, r):
-    """Transformer strain: the emitter's coils buzz against their mounts, the load swells until loose plates rattle, then a breaker cuts it dead."""
+    """Transformer strain: the emitter's coils buzz against their mounts, the load swells, then a breaker cuts it dead."""
     n = N(1.75)
     e = curve(n, (0, .35), (.12, .5), (.9, .75), (1.7, 1.1), (1.712, 0), (1.75, 0))
     t = T(n)
@@ -628,8 +606,6 @@ def laser_strain(m, r):
     buzz = np.diff(buzz, prepend=0) * (1 + .3 * smooth_noise(n, 35, r))
     core = conv(buzz, plate(r, 119, .25, .12, 1.4, 5500, .1, 1800))[:, :n]
     m.add(shaped(core, lambda f, t: G_lp(f, m.ab(230, 500) + m.ab(700, 2600) * np.clip(t / 1.7, 0, 1) ** 1.5)) * e, (3, 4), 0, 0, True)
-    slap = friction(n, np.full(n, 47.0), r, .05) * (r.random(n) < np.clip(t / 1.7, .15, .9)) * e
-    m.add(conv(slap, plate(r, 260, .2, .1, 2.7, 8000, .1, 2500)), (-7, -3))
     m.add(conv(pulse(1.5, r, .5), plate(r, 128, .6, .3, 2.1, 5000)), (-1, -1))
     m.add(crackle(r, n, 500 * e ** 3, (1500, 9000), 1.5, 1.3), (None, -13))
     m.add(conv(train(N(.12), (0, .02), (1, .5), 1.2, r), plate(r, 74, 1.2, .8, 1.7, 5000)), (2, 2), 1.705)
@@ -639,7 +615,7 @@ def laser_strain(m, r):
 
 @_laser
 def laser_burn(m, r):
-    """Slow burn: a heavy shutter opens, one low tone leans in and climbs, the metal at the far end sings and ticks, and the shutter drops."""
+    """Slow burn: a heavy shutter opens, one low tone leans in and climbs, the metal at the far end sings, and the shutter drops."""
     n = N(1.9)
     t = T(n)
     e = curve(n, (0, 0), (.10, 0), (.16, .7), (1.0, .85), (1.62, 1), (1.64, 0), (1.9, 0))
@@ -652,7 +628,6 @@ def laser_burn(m, r):
     m.add(conv(train(N(.1), (0, .035), (1, .6), 1.6, r), plate(r, 96, .7, .4, 1.8, 4200)), (2, 0))
     m.add(conv(pulse(2.2, r, .4), plate(r, 71, 1.1, .7, 1.6, 3500)), (3, 2), 1.63)
     m.add(sub(r, .9, 38, .18), (1, 1), 1.63)
-    m.add(grains(r, 1.0, 14, lambda q: q.gamma(1.3, .22), (1800, 5200), (.05, .2), hard=.6), (-22, -15), 1.7)  # the target cools and ticks
     return m.out((1.6, 5200, -10), (4, 1250), 3.0, fade=.5)
 
 
@@ -745,7 +720,7 @@ def _boom(f):
 
 @_boom
 def boom_jet(m, r):
-    """Shaped charge: one razor crack, a molten jet punches the plate, and sparks of liquid metal spray and tick as they freeze."""
+    """Shaped charge: one razor crack, a molten jet punches the plate, and liquid metal sprays."""
     m.add(crack(r, 3, 3500), (-12, 5))
     m.add(conv(pulse(m.ab(1.5, .5), r, .6), plate(r, 92, 2.2, 1.4, 1.9, m.ab(2500, 9000), .1, 1300)), (2, 0))
     m.add(blast(r, .5, 12000, 300, .025, .06, .3, 5), (-9, 3))
@@ -753,19 +728,17 @@ def boom_jet(m, r):
     n = N(.55)
     m.add(jet(r, n, curve(n, (0, 6500), (.55, 1800)), .8, .6) * np.exp(-T(n) / .13), (-20, -1), .012)
     m.add(crackle(r, N(1.8), 1500 * np.exp(-T(N(1.8)) / .35), (2500, 13000), .8, 1.6), (None, -5), .04)
-    m.add(grains(r, 2.2, 45, lambda q: .08 + q.exponential(.4), (1500, 7500), (.02, .12), hard=.2), (-15, -8))
     return m.out((1.7, 7500, -11), (4, 1500), 2.8)
 
 
 @_boom
 def boom_fireball(m, r):
-    """Fireball: a slow, wide pressure wave that rolls and tears for seconds, sags in pitch, then lets wreckage rain down."""
+    """Fireball: a slow, wide pressure wave that rolls and tears for seconds, and sags in pitch."""
     m.add(crack(r, 12, 500), (-8, 1))
     m.add(blast(r, 3.6, m.ab(260, 2400), 50, .45, 1.1, 1.1, 5), (1, 4))
     m.add(blast(r, 2.4, m.ab(180, 1800), 60, .3, .6, .9, 4), (1, 0), .13)
     m.add(sub(r, 3.4, 23, 1.1, 1.3, .16), (5, 5))
     m.add(conv(pulse(9, r, .3), plate(r, 24, 3, 2.2, 1.4, 400, .7, 200)), (6, -4), .02)
-    m.add(grains(r, 3.6, 70, lambda q: .7 + q.gamma(2.2, .45), (350, 3500), (.03, .2), hard=.4), (-13, -9))
     return m.out((4.0, 2800, -5), (6, 420), 4.6, fade=.8)
 
 
@@ -784,8 +757,6 @@ def boom_inside(m, r):
         m.add(conv(x.mean(axis=0) * .1, box), (2 + g, 4 + g), at)
         m.add(conv(x.mean(axis=0) * .1, plate(r, m.ab(140, 190) * r.uniform(.85, 1.2), .8, .4, 2.3, 4000, 0, 1500)), (1 + g, 2 + g), at)
         m.add(sub(r, 1.3, 33 + 40 * (at - .27), .28), (0 + g, -4 + g), at)
-        m.add(conv(train(N(.15), chatter(0, .02, 1.3, 5), r.uniform(.4, 1, 5), .8, r), plate(r, 230, .4, .25, 2.6, 6000)), (-8 + g, -5 + g), at + .03, r.uniform(-.7, .7))
-    m.add(grains(r, 2.6, 34, lambda q: .5 + q.gamma(2, .4), (250, 1800), (.05, .3)), (-12, -10))
     return m.out((2.2, 3500, -9), (5, 1000), 3.6, fade=.5)
 
 
@@ -827,7 +798,7 @@ def armor_skid(m, r):
 
 @_armor
 def armor_crush(m, r):
-    """Crushed ceramic: the tile powders and swallows the blow, dry and close with no ring; spall patters on the inside wall."""
+    """Crushed ceramic: the tile powders and swallows the blow, dry and close with no ring."""
     n = N(.45)
     t = T(n)
     m.add(blast(r, .35, m.ab(1200, 6000), 150, .03, .045, .2, 6), (-1, 3))
@@ -835,7 +806,6 @@ def armor_crush(m, r):
     crunch = crackle(r, n, 3200 * np.exp(-t / .07) + 250 * np.exp(-t / .2), (350, 6500), 2.2, 1.2)
     m.add(sat(crunch, 4), (-3, 2), .003)
     m.add(conv(pulse(7, r, .3), plate(r, 63, .4, .16, 1.6, 900, .3, 900)), (3, -4))
-    m.add(grains(r, 1.5, 85, lambda q: .10 + q.gamma(1.6, .17), (700, 6000), (.006, .03), np.array([1, 1.83, 2.61, 3.9]), hard=1.0), (-9, -9))
     return m.out((.7, 5000, -15), (3, 1400), 1.7)
 
 
@@ -849,7 +819,6 @@ def armor_buckle(m, r):
     n = N(.5)
     m.add(scrape(r, n, plate(r, 91, .7, .4, 1.5, 3200, .3, 900), 46, 700) * curve(n, (0, 0), (.1, .4), (.42, 1), (.5, 0)), (0, -4), .22, curve(n, (0, -.3), (.5, .3)))
     m.add(conv(train(N(.1), (0, .03), (1, .4), 2.2, r), plate(r, 58, 1.6, 1.1, 1.45, 3000, .3, 700)), (2, 0), .70, .3)
-    m.add(grains(r, 1.2, 28, lambda q: q.gamma(1.5, .16), (600, 4500), (.02, .09), hard=.8), (-15, -9), .74)
     return m.out((1.6, 5000, -12), (4, 1300), 2.7, fade=.5)
 
 
@@ -921,7 +890,7 @@ def _coll(f):
 
 @_coll
 def coll_glass(m, r):
-    """Frozen dome: the field sets hard as glass, cracks run across it, and the whole dome drops in sheets of heavy shards."""
+    """Frozen dome: the field sets hard as glass, cracks run across it, and the whole dome gives way in one long, falling glass tone."""
     glass = np.array([1, 2.32, 4.25, 6.63, 9.38])
     n = N(.5)
     run = train(n, chatter(0, .11, .74, 12), np.linspace(.6, 1, 12), .35, r, 1)
@@ -930,8 +899,9 @@ def coll_glass(m, r):
     m.add(crack(r, 4, 2500), (-12, 3), .42)
     m.add(blast(r, .9, m.ab(900, 9000), 150, .06, .15, .5, 4), (0, 1), .42)
     m.add(sub(r, 1.5, 33, .4), (4, 2), .42)
-    m.add(grains(r, 2.8, 230, lambda q: .42 + q.gamma(1.5, .28), (700, 7000), (.03, .3), glass, hard=.5, tilt=.45), (-9, 2))
-    m.add(grains(r, 2.6, 26, lambda q: .45 + q.gamma(1.5, .3), (210, 800), (.08, .4), glass, hard=.6), (-2, -3))
+    k = N(2.6)
+    fall = r.standard_normal(k) * curve(k, (0, 1), (.25, .7), (1.2, .22), (2.6, 0)) * np.minimum(1, T(k) / .02)
+    m.add(conv(fall, ring(np.outer((830, 1170, 1610), glass).ravel(), 1.4 / (1 + np.arange(15) % 5), 1 / (1 + np.arange(15) % 5), 1.6))[:, :k], (-10, 0), .43)
     return m.out((2.8, 7500, -9), (5, 1400), 3.6, fade=.6)
 
 
@@ -991,7 +961,6 @@ def mod_shear(m, r):
     m.add(conv(friction(n, f, r, .16) * e, plate(r, 104, .6, .4, 2.6, 5000, 0, 1500)), (1, 3), .1)
     m.add(blast(r, 1.0, m.ab(700, 4500), 110, .08, .2, .5, 5), (0, 2), 1.04)
     m.add(sub(r, 1.4, 34, .3), (3, 2), 1.04)
-    m.add(grains(r, 2.6, 34, lambda q: 1.08 + q.gamma(1.6, .3), (220, 2600), (.05, .4)), (-8, -5))
     return m.out((2.0, 5500, -10), (5, 1300), 3.4, fade=.5)
 
 
@@ -1058,7 +1027,6 @@ def vent_blowout(m, r):
     x = shaped(x, lambda f, t: G_lp(f, 180 + 9000 * np.exp(-t / 1.1), 1.5) / (1 + (90 * (1 + 2 * np.clip(t, 0, 9)) / np.maximum(f, 5)) ** 2))
     m.add(x, (-2, 4))
     m.add(lo(wide(n, r), 90, 3) * press ** 2 * np.exp(.8 * smooth_noise(n, 8, r)), (4, 3))
-    m.add(grains(r, 2.6, 26, lambda q: .1 + q.exponential(.5), (250, 2200), (.04, .2)), (-7, -7))
     return m.out((1.1, 5000, -14), (3, 1500), 4.3, fade=.7)
 
 
@@ -1128,13 +1096,12 @@ def death_keel(m, r):
     m.add(conv(tear, plate(r, 58, 1.0, .7, 2.4, 3500, .1, 900)), (0, 3), 2.6, .2)
     for at in (3.1, 3.75, 4.7):
         m.add(blast(r, 1.2, m.ab(300, 1800), 60, .15, .3, .6, 4), (-5, -4), at, r.uniform(-.6, .6))
-    m.add(grains(r, 4.5, 60, lambda q: 2.4 + q.gamma(2, .55), (180, 2400), (.05, .5)), (-14, -9))
     return m.out((4.5, 3000, -7), (30, 950), 7.5, remote=True, fade=1.5)
 
 
 @_death
 def death_chain(m, r):
-    """Magazine chain: small thuds walk along the ship, faster and closer, until they merge in one blast and the wreck rains."""
+    """Magazine chain: small thuds walk along the ship, faster and closer, until they merge in one blast."""
     at = chatter(0, .52, .78, 9)
     for k, t in enumerate(at):
         g, p = -7 + .8 * k, np.interp(k, (0, 8), (-.9, .5))
@@ -1148,7 +1115,6 @@ def death_chain(m, r):
     m.add(blast(r, 4.0, m.ab(400, 8000), 65, .35, .9, 1.0, 6), (2, 5), end)
     m.add(blast(r, 2.0, m.ab(300, 2500), 60, .3, .5, 1.0, 5), (-2, 1), end + .19)
     m.add(sub(r, 3.6, 24, 1.1, 1.5, .15), (5, 4), end)
-    m.add(grains(r, 4.6, 120, lambda q: .5 + q.gamma(2.2, .55), (300, 5000), (.03, .25), hard=.5), (-14, -6), end)
     m.add(crackle(r, N(3), 260 * np.exp(-T(N(3)) / 1.1), (500, 6000), 3, 1.5), (None, -8), end + .2)
     return m.out((3.8, 3800, -8), (36, 330), 7.0, remote=True, fade=1.3)
 
@@ -1199,16 +1165,13 @@ def _breach(f):
 
 @_breach
 def breach_reverse(m, r):
-    """Tail first: the wreck's long echo and rain of fragments play before the blast that causes them, suck together into it, and nothing comes after."""
+    """Tail first: the wreck's long echo plays before the blast that causes it, sucks together into it, and nothing comes after."""
     rng = np.random.default_rng(r.integers(1 << 30))
     hall = space(rng, 3.4, 3500, 0)
     seed = blast(rng, .5, 9000, m.ab(80, 300), .08, .12, .5, 5)
     pre = back(conv(seed, hall))[:, -N(3.0):]
     k = N(3.0)
     m.add(pre * (T(k) / 3.0) ** 1.2, (1, 3), 0, 0, True)
-    stone = np.array([1, 1.41, 1.73, 2.89])
-    g = back(grains(r, 2.6, 170, lambda q: q.gamma(1.5, .45), (180, 3800), (.03, .3), stone, hard=.3))
-    m.add(g, (-1, 3), .4, 0, True)
     m.add(cluster(r, k, 74, WRONG, lambda j, t: 2 ** (-1.4 * (1 - t / 3) * (1 + .22 * j))) * (T(k) / 3) ** 2.4, (-1, 0), 0, 0, True)
     m.add(back(sub(r, 2.6, 27, .9, 1.0, .3)), (1, -6), .4, 0, True)
     m.add(crack(r, 6, 800), (-6, 4), 3.0)
@@ -1494,6 +1457,8 @@ def main():
     manifest = out.parent / 'sfx.json'
     old = json.loads(manifest.read_text()) if manifest.exists() else []
     new = {(x['sound'], x['world'], x['version']) for x in rows}
+    for x in rows:  # a mark that the page put on a row (round) stays
+        x.update({k: v for o in old if (o['sound'], o['world'], o['version']) == (x['sound'], x['world'], x['version']) for k, v in o.items() if k not in x})
     rows += [x for x in old if (x['sound'], x['world'], x['version']) not in new]
     order = list(SOUNDS)
     rows.sort(key=lambda x: (order.index(x['sound']), x['world'] == 'AG', x['world'], x['version']))

@@ -220,3 +220,8 @@ Content, approved by the Maintainer on 2026-12-22 as "good starting strategies";
 - It is very rare, but a deposit is large when one is found.
 - The other resources are needed in various amounts for typical construction.
 - Modules have three tiers: "basic", "complex" and "advanced". Advanced modules need nevenite too, not only the Folder Engine.
+
+## Sounds (the Maintainer, 2026-12-22)
+
+- No rattle: the layer of small bouncing metal pieces behind many sounds is removed from every effect that had it, and new sounds do not get one.
+- The new weapons and effects need sounds of their own.
