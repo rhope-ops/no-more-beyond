@@ -1,9 +1,7 @@
-// Spacers Guild, the new shapes: ships that families put together from what they could buy. The same form as new-nmb.js: set P, pal and look are those of fleet-spc.js.
+// Spacers Guild, the new shapes: ships that families put together from what they could buy. It gives `hulls` (ship1 to ship4) to new-spc.js, which joins them with the fighter and the carrier. The colours are names from pal in fleet-spc.js.
 // The language: triangles that carry load (three-sided trusses, roof frames, wedge prows of patched plate), with the real parts outside where a hand can reach them: containers, tanks, gardens, engines from different ships.
 import { M } from './kit.js';
-import { pal, look } from './fleet-spc.js';
 import { PRONG, seat, spot, bar, warren, sect, tripod, hull, lid } from './hull-exu.js';
-export { pal, look };
 const U = Math.PI * 2, V = (k, x, y, z) => new k.V(x, y, z), under = (k, fn) => k.at(0, 0, 0, fn, U / 2);
 const C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'rust'], SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 // a roof with a flat floor: hits slide off the two slopes, and the floor is a place to work. Faces: 0 starboard roof, 1 ridge, 2 port roof, 3 port side, 4 floor, 5 starboard side
@@ -37,7 +35,7 @@ const ring = (k, x, R, n, r, g, way = 1, spokes = 3) => k.spin(x, R, g, (q) => {
 // a flat frame of triangles between two points in the plane of the deck, two layers deep
 const wing = (k, a, b, wa, wb, h, n, r) => { for (const e of [-1, 1]) warren(k, [[a[0] - wa, a[1] + e * h, a[2]], [b[0] - wb, b[1] + e * h * .5, b[2]]], [[a[0] + wa, a[1] + e * h, a[2]], [b[0] + wb, b[1] + e * h * .5, b[2]]], n, r, 'truss'); for (const s of [-1, 1]) warren(k, [[a[0] + s * wa, a[1] - h, a[2]], [b[0] + s * wb, b[1] - h * .5, b[2]]], [[a[0] + s * wa, a[1] + h, a[2]], [b[0] + s * wb, b[1] + h * .5, b[2]]], n, r * .8, 'truss'); };
 
-const ship = {
+export const hulls = {
   // a kite: the prow and the two engines are the corners, and a three-sided truss joins them. Each side of the truss carries one thing: cargo, garden, tanks
   ship1: ['Fair Share', 'Family trader: one garden, one row of cargo and a gun for the bad days', (k) => {
     const H = [[22, 14, 7.6, -.4], [32, 16.5, 9, 1], [84, 1.7, 1.2, -6.8]];
@@ -89,5 +87,4 @@ const ship = {
     k.sec('Drive frame', [-1000, 0, 0], [-1, .04, -.1], (q) => { q.torn(-1006, 90, 90); q.drum(-1080, 110, 150); q.marks.reactor = [-1080, 0, 0]; q.mir((p, m) => { for (const y of [-60, 60]) warren(p, [[-1200, y, 60], [-1040, y, 60]], [[-1200, y, 400], [-1040, y, 400]], 3, 11, 'truss'); motor(p, -1260, 0, 120, 330, 84, m > 0 ? 'teal' : 'ochre', { n: 5, s: 4 }); motor(p, -1200, 0, 330, 330, 76, m > 0 ? 'rust' : 'navy', { n: 5, s: 7 }); p.rail(-1230, 92, 330, 24, { ry: Math.PI, amp: .4 }); p.guard(-1130, 86, 330, 13); under(p, (w) => w.rail(-1230, 74, 330, 24, { ry: Math.PI, amp: .4 })); p.capsule(-1100, 0, 218, 46, 90, m > 0 ? 'foil' : 'tank', m > 0 ? M.foil : M.hull);
         for (const e of [-1, 1]) p.heat(-1190, e * 40, 400, 190, 300, { rx: -e * .5, n: 5 }); }); }, { dist: 420 }); }],
 };
-export const langs = { P: ['Family Yard', 'Wedges of patched plate and trusses of triangles. The real parts stay outside, where people can reach them: cargo, tanks, gardens.'] };
-export const models = { P: ship };
+export const lang = ['Family Yard', 'Wedges of patched plate and trusses of triangles. The real parts stay outside, where people can reach them: cargo, tanks, gardens.'];
