@@ -33,6 +33,8 @@ from browser import launch  # noqa: E402  pylint: disable=wrong-import-position
 
 S2_ROWS = ["Focal Coherence", "Quorum Call", "Manifest Avatar", "Reabsorb Avatar", "Avatar Stance", "Living Chain", "Whip-Sling"]
 
+RADIAL_OPEN = "document.getElementById('radial').classList.contains('open')"
+
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     """Static files from the repo root, no request log."""
@@ -62,15 +64,45 @@ def engine_state(page):
     )
 
 
-def grant(page):
-    """Grant resources, Energy and the Low-Orbit unlock; keep the window open (test setup only)."""
-    page.evaluate(
-        """() => {
+GRANT_JS = """() => {
       const e = window.__nmb.getEngine();
       Object.assign(e.resources, { common: 400, uncommon: 80, rare: 40, exotic: 40, nevenite: 20 });
       e.energy = e.energyCap; e.lowOrbitUnlocked = true; e.phaseTime = Math.min(e.phaseTime, 5);
     }"""
+
+
+def grant(page):
+    """Grant resources, Energy and the Low-Orbit unlock; keep the window open (test setup only)."""
+    page.evaluate(GRANT_JS)
+
+
+def grant_at_click(page):
+    """Grant now and again in the same browser task as the next click, so no sim step can spend it in between."""
+    grant(page)
+    page.evaluate(f"() => window.addEventListener('click', {GRANT_JS}, {{ capture: true, once: true }})")
+
+
+def wait_ui(page, what, expr, frames=120):
+    """Wait until a page expression holds, for at most `frames` drawn frames (or 60 s); fails with the UI state.
+
+    The limit counts frames, not seconds. The software GPU of a CI runner blocks the page for 4 to 7 s in one frame
+    soon after load, so a 5 s limit ended before the page could answer although Q had already opened the menu.
+    """
+    done = page.evaluate(
+        """async ([expr, frames]) => {
+      const test = new Function('return (' + expr + ')');
+      const end = performance.now() + 60000;
+      for (let i = 0; i < frames && performance.now() < end && !test(); i++) await new Promise(requestAnimationFrame);
+      return Boolean(test());
+    }""",
+        [expr, frames],
     )
+    if not done:
+        state = page.evaluate(
+            """() => ({ phase: window.__nmb.getEngine().phase, radial: document.getElementById('radial').className,
+              dialogs: [...document.querySelectorAll('[id^=modal]')].filter(m => !m.hidden).map(m => m.id) })"""
+        )
+        raise AssertionError(f"{what}: not true after {frames} frames or 60 s; {state}")
 
 
 def core_screen(page):
@@ -87,23 +119,24 @@ def core_screen(page):
 
 def open_overrides(page):
     """Open the radial menu with Q at the Core and its Overrides sub-menu with the mouse."""
-    if page.evaluate("() => document.getElementById('radial').classList.contains('open')"):
+    if page.evaluate(f"() => {RADIAL_OPEN}"):
         if page.is_visible("#radialOverrideSub"):
             return
         page.keyboard.press("Space")  # close, then reopen at the Core
+        wait_ui(page, "Space closes the radial menu", f"!({RADIAL_OPEN})")
     pos = core_screen(page)
     page.mouse.move(pos["x"], pos["y"])
     page.keyboard.press("q")
-    page.wait_for_function("() => document.getElementById('radial').classList.contains('open')", timeout=5000)
+    wait_ui(page, "Q opens the radial menu", RADIAL_OPEN)
     page.click("#radial [data-rad='overrides']")
-    page.wait_for_selector("#radialOverrideSub .sub-item", state="visible", timeout=5000)
+    wait_ui(page, "the Overrides sub-menu shows its rows", "document.querySelector('#radialOverrideSub .sub-item')?.checkVisibility()")
 
 
 def click_row(page, name, before=None):
     """Click one sub-menu row by its name (waits until it is enabled); `before(page)` runs just before the click."""
     open_overrides(page)
     row = page.locator("#radialOverrideSub .sub-item", has_text=name).first
-    row.wait_for(state="visible", timeout=5000)
+    wait_ui(page, f"row {name}", f"[...document.querySelectorAll('#radialOverrideSub .sub-item')].some(b => b.textContent.includes({name!r}) && b.checkVisibility())")
     page.wait_for_function(
         """(n) => [...document.querySelectorAll('#radialOverrideSub .sub-item')]
           .some(b => b.textContent.includes(n) && !b.disabled)""",
@@ -179,7 +212,13 @@ def run(headed):
             "() => [...document.querySelectorAll('#radialOverrideSub .sub-item')].filter(b => !b.hidden)"
             ".map(b => b.querySelector('.sub-row span:first-child')?.textContent || '')"
         )
-        strategic = [n for n in names if n not in S2_ROWS]
+        # R26: the menu also offers Quarantine Smelter when an un-upgraded Field Cache is within 0.12 of the menu point (the
+        # Core). The probes can build one before this line on a slow machine; without such a cache the row is a failure.
+        near_cache = page.evaluate(
+            """() => { const e = window.__nmb.getEngine(), c = e.bivouacs[0];
+              return (e.caches || []).some(k => k && !k.isQuarantine && Math.hypot(((k.x - c.x + 3) % 2) - 1, k.y - c.y) < 0.13); }"""
+        )
+        strategic = [n for n in names if n not in S2_ROWS and not (near_cache and n == "Quarantine Smelter")]
         check("menu lists exactly 2 Strategic Overrides", strategic == ["Cannibalize Infrastructure", "Decapitation Strike"], str(names))
         check("menu lists every S2 row", all(n in names for n in S2_ROWS), str(names))
 
@@ -206,8 +245,8 @@ def run(headed):
           const row = [...document.querySelectorAll('#radialOverrideSub button')].find(b => b.textContent.includes('Quorum Call'));
           return { afford: [1, 2, 3, 4].map(t => e._canAffordRepTier(t)), rowDisabled: row ? row.disabled : 'none',
                    radialOpen: document.getElementById('radial').classList.contains('open'), res: { ...e.resources } }; }""")
-        # The 200 test probes spend Common on replication within about 1 s: refill right before the click.
-        click_row(page, "Quorum Call", before=grant)
+        # The 200 test probes spend Common on replication within about 1 s: refill in the click itself.
+        click_row(page, "Quorum Call", before=grant_at_click)
         n_after = page.evaluate("() => window.__nmb.getEngine().events.filter(v => /^QUORUM CALL .* ASSEMBLY OPEN$/.test(v.msg)).length")
         st = engine_state(page)
         check("Quorum Call opens an assembly", n_after == n_before + 1, f"open events {n_before} -> {n_after}; before click {diag}; {st}")

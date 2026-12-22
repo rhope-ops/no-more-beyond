@@ -11,7 +11,10 @@ Checks, in a headless browser on a local server:
   5. Esc goes back from Settings to the menu (also with a slider focused), ? does not open the Field Manual under
      the menu, and Esc again closes the menu; the sim runs again;
   5b. M still mutes with the menu open, and the 5 bottom HUD buttons stay visible at 1280x720;
+  5c. the New Game confirm ends with its label: after 3 s the button says New Game again, and a click only arms it
+     (the label stayed, and the click it asked for did nothing);
   6. New Game asks to confirm after window 1, then starts a new world at window 1 with a new seed;
+  6b. a slow frame: a click later than 3 s still confirms while the button shows its confirm label;
   7. the menu sits above the card draft and World Parameters sits above the card draft;
   8. Esc with World Parameters open closes it and does not open the menu.
 Exit 0 only when every check passes. --out-dir is accepted for the CI loop over tests/*_visual_e2e.py; this check
@@ -138,6 +141,22 @@ def main(argv=None):
 
             seed0 = page.evaluate("() => { const e = window.__nmb.getEngine(); e.windowNum = 3; return e.seed; }")
             page.keyboard.press("Escape")
+            # Click, read the label and move the clock in one browser task: a slow frame cannot end the confirm in between.
+            asked = page.evaluate("""() => {
+              const b = document.getElementById('btnMenuNewGame');
+              b.click();
+              const label = b.textContent, t = performance.now() + 3100;
+              performance.now = () => t;
+              return label;
+            }""")
+            try:
+                page.wait_for_function("() => document.getElementById('btnMenuNewGame').textContent === 'New Game'", timeout=15_000)
+            except PlaywrightTimeout:
+                pass  # the check below reports the label it stopped at
+            page.evaluate("() => { delete performance.now; }")
+            ended = page.inner_text("#btnMenuNewGame")
+            check("the New Game confirm ends with its label", asked.lower().startswith("confirm") and ended.lower() == "new game",
+                  f"{asked!r} -> {ended!r}")
             # The game keeps the button armed for 3 s of performance.now(). Freeze that clock over the two clicks and
             # move it by 1 s between them: a slow machine cannot let the arm expire, and a much shorter arm still fails.
             page.evaluate("() => { const t = performance.now(); performance.now = () => t; }")
@@ -163,6 +182,20 @@ def main(argv=None):
                   armed.lower().startswith("confirm") and still and ng["seed"] != seed0 and ng["win"] == 1 and not shown(page, "#modalMenu"),
                   f"label {armed!r}, first click only arms {still}, {ng}")
 
+            # The clock moves past the 3 s and the click comes in the same browser task, before a frame can end the label.
+            late = page.evaluate("""() => {
+              const e = window.__nmb.getEngine(), b = document.getElementById('btnMenuNewGame');
+              e.windowNum = 3;
+              window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+              b.click();
+              const label = b.textContent, t = performance.now() + 3100;
+              performance.now = () => t;
+              try { b.click(); } finally { delete performance.now; }
+              const n = window.__nmb.getEngine();
+              return { label, started: n !== e && n.windowNum === 1 };
+            }""")
+            check("a late click on a visible confirm label still confirms", late["label"].startswith("Confirm") and late["started"], str(late))
+
             z = page.evaluate("""() => { const zi = id => Number(getComputedStyle(document.getElementById(id)).zIndex);
               return { menu: zi('modalMenu'), world: zi('modalWorld'), draft: zi('modalIntrospection') }; }""")
             check("menu and World Parameters sit above the card draft", z["menu"] > z["draft"] and z["world"] > z["draft"], str(z))
@@ -181,7 +214,7 @@ def main(argv=None):
         finally:
             browser.close()
             srv.shutdown()
-    print(f"\n{'FAIL' if fails else 'PASS'}: esc menu {10 - len(fails)}/10")
+    print(f"\n{'FAIL' if fails else 'PASS'}: esc menu {12 - len(fails)}/12")
     return 1 if fails else 0
 
 
