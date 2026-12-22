@@ -44,6 +44,6 @@ export function live(crew, t, dt, { jobs = [], shelter = false, citadel = [0, 0,
 export function brawl(crew, party, t, dt, sealed, r, cause, say) {
   const D = crew.filter(able); if (!D.length) return party.n > 0 ? 'taken' : 'lost'; let here = D.filter((m) => Math.abs(m.p[0] - party.x) < party.far / 2);
   if (!here.length) { if (party.next == null) party.next = t + (sealed ? 25 : 5); if (t < party.next) return 'fight'; party.next = null; const m = D.reduce((a, b) => (Math.abs(b.p[0] - party.x) < Math.abs(a.p[0] - party.x) ? b : a)); party.x = m.p[0]; here = D.filter((q) => Math.abs(q.p[0] - party.x) < party.far / 2); } party.next = null;
-  party.n = Math.max(0, party.n - here.reduce((n, m) => n + (m.kind === 'machine' ? .03 : .02), 0) * (party.robots ? .6 : 1) * dt); party.owe = (party.owe || 0) + party.n * .05 * dt;
+  party.n = Math.max(0, party.n - here.reduce((n, m) => n + (m.kind === 'machine' ? .03 : .02), 0) * (party.robots ? .6 : 1) * dt); party.owe = (party.owe || 0) + party.n * .05 * (here.length ? here.reduce((n, m) => n + (m.kind === 'machine' ? .6 : 1), 0) / here.length : 1) * dt; // a machine is 40% harder to stop, on both sides
   while (party.owe >= 1 && here.length) { party.owe--; const m = here.splice(Math.floor(r() * here.length), 1)[0]; sink(m, r() < party.dead ? 'dead' : 'down', cause, say); if (m.kind === 'machine') m.wake = Infinity; } return party.n < .5 ? 'lost' : 'fight';
 }
