@@ -8,7 +8,7 @@
 .face{position:relative;overflow:hidden;background:#050608;aspect-ratio:16/9;color:var(--ink);text-align:left;font-weight:400}.face>canvas{width:100%;height:100%;display:block}
 .face.big{aspect-ratio:auto;height:100%;touch-action:none}.face.big>.showgl{position:absolute;width:auto;height:auto}
 .shot .cap{display:flex;justify-content:space-between;gap:12px;padding:8px 0 0;align-items:start}.shot .cap b{font:600 17px "Barlow Semi Condensed",sans-serif;margin-right:10px}.shot .cap span{font-size:14px}.shot .cap p{font-size:14px;color:#c3c6c9}
-.shot .rate{position:static;flex:none}
+.shot .rate{position:static;flex:none;width:190px}.shot .grade,.showcard .grade{margin-left:0}.showcard .rate{width:190px}
 .showstage.solo{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
 .showcard{display:grid;grid-template-columns:minmax(220px,1.3fr) auto auto minmax(200px,1fr);gap:20px;align-items:center;padding:10px 20px;background:var(--panel);border-top:1px solid var(--line)}.showcard .meta{font-size:14px;color:#c8cacc}.showcard .row{display:flex;gap:6px}.showcard textarea{height:36px}
 .bad,.wait,.empty{padding:16px;font-size:15px;color:#c8cacc}

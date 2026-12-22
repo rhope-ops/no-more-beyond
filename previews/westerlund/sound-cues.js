@@ -5,11 +5,22 @@
 
 // name -> file (sound.version), level of this file
 const FILE = {
-  // first list
-  rail: ['railgun-fire.1'], rail2: ['railgun-fire.2'], rail3: ['railgun-fire.3'], auto: ['autocannon-burst.3', .8], laser: ['laser-beam.4', .5], launch: ['missile-launch.2'], cold: ['missile-launch.1'], volley: ['missile-launch.4'],
-  boom: ['missile-impact.2'], boom2: ['missile-impact.1'], inside: ['missile-impact.3'], hit: ['armor-hit.4'], slab: ['armor-hit.1'], glance: ['armor-hit.2', .8], shield: ['shield-hit.1'], shield2: ['shield-hit.3'], down: ['shield-collapse.1'], down2: ['shield-collapse.3'],
-  shear: ['module-break.1'], snap: ['module-break.3'], seize: ['module-break.2'], vent: ['hull-breach-venting.1'], leak: ['hull-breach-venting.2'], buckle: ['hull-breach-venting.3'], broken: ['ship-death.1'], chain: ['ship-death.2'], reactor: ['ship-death.3'],
-  breach: ['folder-drive-breach.1'], breach2: ['folder-drive-breach.2'], breach3: ['folder-drive-breach.3'], jump: ['folder-jump.2'], xeno: ['xenoform-attack.1'], xeno2: ['xenoform-attack.2'], xeno3: ['xenoform-attack.3'],
+  // first list. The calm versions; missile-impact 1 is not used, because its spray of metal has many small clicks
+  rail: ['railgun-fire.1'], rail2: ['railgun-fire.2'], rail3: ['railgun-fire.3'], auto: ['autocannon-burst.3', .8], laser: ['laser-beam.1', .6], launch: ['missile-launch.2'], cold: ['missile-launch.1'], volley: ['missile-launch.4'],
+  boom: ['missile-impact.2'], boom2: ['missile-impact.3'], inside: ['missile-impact.3', .9], hit: ['armor-hit.4'], slab: ['armor-hit.1'], glance: ['armor-hit.2', .8], shield: ['shield-hit.1'], shield2: ['shield-hit.3'], down: ['shield-collapse.1'], down2: ['shield-collapse.3'],
+  shear: ['module-break.1'], snap: ['module-break.3'], seize: ['power-failure.3'], vent: ['hull-breach-venting.1'], leak: ['hull-breach-venting.2'], buckle: ['hull-breach-venting.3'], broken: ['ship-death.1'], chain: ['mine.3'], reactor: ['ship-death.3'],
+  breach: ['folder-drive-breach.1'], breach2: ['folder-drive-breach.2'], breach3: ['folder-drive-breach.3'], jump: ['folder-jump.2'], xeno: ['xenoform-attack.1'], xeno2: ['xenoform-take.3'], xeno3: ['gravity-fire.3'],
+  // second list: tools/music/westerlund_sfx_arms.py. A third value is the beat of a bed in seconds, so that its loop keeps time
+  charge: ['capacitor-charge.1'], fieldup: ['capacitor-charge.2'], beamup: ['capacitor-charge.3'], hot: ['capacitor-charge.2', .8], spine: ['spine-railgun.1'], pd: ['point-defense-laser.1', .6], heat: ['heat-lance.1'], heat2: ['heat-lance.2'], heatx: ['heat-lance.3'], lance: ['plasma.1', .8], plasma: ['plasma.2'], plasma2: ['plasma.3'],
+  particle: ['particle-beam.1', .9], particle2: ['particle-beam.2'], pulse: ['pulse-antenna.1'], emp: ['pulse-antenna.1'], pulse2: ['pulse-antenna.2'], gcharge: ['gravity-charge.1'], gcharge2: ['gravity-charge.2'], gcharge3: ['gravity-charge.3'], gfire: ['gravity-fire.1'], gfire2: ['gravity-fire.2'], gfirex: ['gravity-fire.3'], xenofire: ['gravity-fire.3'],
+  gpull: ['gravity-pull.1', .8], bend: ['gravity-pull.2', .8], gpullx: ['gravity-pull.3', .8], collapse: ['gravity-collapse.1'], mine: ['mine.1'], needles: ['mine.2'], take: ['xenoform-take.1'], xtake2: ['xenoform-take.2'], takeoffx: ['space-fold.3'], worldhit: ['world-impact.1'], rumble: ['world-impact.3', .7],
+  flak: ['flak-battery.1', .7, 1.3333], flak2: ['flak-battery.2', .7, 1], pop: ['intercept.1'], pop2: ['intercept.2'], sand: ['sand-screen.1'], spray: ['sand-screen.2'], scales: ['scale-close.1'], scales2: ['scale-close.2'], bone: ['scale-close.3'], scalehit: ['scale-hit.1'], scalehit2: ['scale-hit.2'], scalehit3: ['scale-hit.3'], scaleout: ['scale-fail.2'],
+  overload: ['shield-overload.1'], over: ['shield-overcharge.1'], back: ['shield-return.1'], harpoon: ['tether-hit.1'], spring: ['tether-hit.2'], dart: ['tether-hit.3'], strain: ['tether-strain.1', .8], strain2: ['tether-strain.2', .8], strain3: ['tether-strain.3', .9, 1.2], strain1: ['tether-strain.1'], cut: ['tether-cut.1'], cut2: ['tether-cut.2'], cord: ['tether-cut.3'],
+  ram: ['boarding-ram.1'], ram2: ['boarding-ram.2'], seal: ['silent-seal.1'], knockx: ['silent-seal.3'], cutter: ['hull-cutter.1', .8], cutter2: ['hull-cutter.2', .8, 1.4286], bonecut: ['hull-cutter.3', .9, 1.2], bonecut1: ['hull-cutter.3'], spear: ['bone-spear.1'], hatch: ['hatch-blown.1'], hatchturn: ['hatch-blown.2'], boots: ['boots-inside.1'], fight: ['boots-inside.2'], boot: ['boots-inside.3'], step1: ['boots-inside.3'],
+  frost: ['reactor-cold.3'], power: ['power-failure.1'], power2: ['power-failure.2'], emergency: ['emergency-power.1'], start: ['emergency-power.3'], crank: ['emergency-power.2'], first: ['first-power.1'], bendhull: ['hull-bend.1'], rain: ['hull-bend.3'], collide: ['ship-collision.1'], clamp: ['docking-clamp.1'], clampoff: ['docking-clamp.2'], pods: ['docking-clamp.3'], thunk: ['docking-clamp.1'], bay: ['bay-door.1'], crane: ['crane-cargo.1'],
+  gate: ['gate-idle.1'], gatehum: ['gate-idle.1'], gatehum2: ['gate-idle.3', 1, 1.5], gateopen: ['gate-open.1'], gateopen2: ['gate-open.2'], gateshut: ['gate-open.3'], notch: ['plate-set.1', .6], pass: ['gate-pass.1'], foldfail: ['folder-small.2'], foldfail2: ['folder-small.2'], foldup: ['folder-small.3'], jump1: ['folder-small.1'], jumpbig: ['folder-large.1'], strange: ['space-fold.1'], strange2: ['space-fold.2'],
+  mlaser: ['mining-laser.1'], mlaser2: ['mining-laser.2'], handcut: ['mining-laser.3'], drill: ['rock-break.2', .7], rockcrack: ['rock-break.1'], bendrock: ['rock-break.2'], rock: ['rock-break.1'], weld: ['weld.1'], plate: ['plate-set.1'], dark: ['xenoform-presence.1'], hotx: ['xenoform-presence.1'], swarm: ['xenoform-presence.2'], mendx: ['xenoform-presence.3'],
+  push: ['missile-launch.2', .5], air: ['hull-breach-venting.2', .4], select: ['ui-select.1'], ack: ['ui-confirm.1'], cannot: ['ui-cannot.1'], warn: ['ui-warning.1'], fitted: ['ui-fitted.1'], removed: ['ui-removed.1'], research: ['ui-research.1'], decoy: ['decoys.1'], flares: ['decoys.2'], falseecho: ['decoys.3'],
 };
 
 const FILMS = {
@@ -51,7 +62,7 @@ const FILMS = {
   'gravity-l2': '1.4 cold .7; 5.72 clampoff .7 .4; 7.2 gfire2 .9; 8.97 broken .8',
   'gravity-c3': '1-11.2 bend .8; 2.4 strange .3 -.3; 5 strange2 .3 .3; 8 strange .3; 11.2 overload .9; 12.45 shear .8; 12.6 hit .5',
   // ---------- weapons that disable
-  'disable-c1': '1.8-4.4 fieldup .8 -.2; 4.55 pulse 1; 5.3 power .8 .1; 9.5 crank .8; 12.7 start .7 .2',
+  'disable-c1': '1.8 fieldup .8 -.2; 4.55 pulse 1; 5.3 power .8 .1; 9.5 crank .8; 12.7 start .7 .2',
   'disable-l1': '1.7-3.5 flak .5 .3; 3.53 pop .5 -.2; 4.95 ram .6 .1; 5.65-9.2 cutter .7; 9.3 hatch .9; 10.3 boots .8; 12.4 power .5',
   'disable-l2': '2.77 bone .8 -.4; 3.9 bone .6 .1; 5.4-11.8 bonecut .7; 9.15 vent .7; 9.75 leak .5 .2; 13 power .7',
   'disable-a2': '2 rail~ .9 .5; 4.13 rail~ .8 .5; 6.6 cannot .6; 13.97 rail3 .8; 14.37 hit .7',
@@ -63,12 +74,12 @@ const FILMS = {
   'hold-l1': '1.3 harpoon .9; 2.2 clamp .5; 6-15.4 strain .7; 10.4 buckle .5; 15.9 foldfail .9; 18.2 power .7',
   'hold-a1': '.4-15.6 cutter .35 .1; 3.4 clamp .3; 7.6 snap .3; 11.2 clamp .3 -.1',
   'hold-c2': '2.2 bay .8; 5 clampoff .6; 8.73-10.1 flak .5; 9.47 pop .6 .4; 10.57 boom 1 .2; 11.13 boom2 1; 12.07 chain .9 -.2',
-  'hold-l2': '1 spring .8; 8.6-15.6 strain .7; 9.97 slab .5 -.1; 11.7 slab .4; 13.2 buckle .5 -.1; 15.9 foldfail2 .9; 18.4 power .7',
+  'hold-l2': '1 spring .8; 8.6-15.6 strain2 .7; 9.97 slab .5 -.1; 11.7 slab .4; 13.2 buckle .5 -.1; 15.9 foldfail2 .9; 18.4 power .7',
   'hold-a2': '2.5-3.7 flak .5 .1; 3.1 pop .5; 4-5.3 flak .5 .1; 4.8 dart .9; 5.5-12 bonecut .8; 8.2 xeno2 .6 .2; 12.13 inside .9; 12.73 shear .7; 14 vent .5',
   'hold-c3': '1 seize .4; 4.4 charge .9; 8.7 spine .9 .1; 10.47 inside 1 .4; 11.17 snap .8 .2; 12.17 shear .6',
-  'hold-l3': '2 dart .8; 4.4-14.4 strain .8; 7.4 cord .6; 8.6 cord .5 .2; 9.93 buckle .7 -.2; 11.3 cord .6; 11.83 shear .6 -.1; 13.23 snap .6; 14.33 shear .7 .1; 15 power .6',
+  'hold-l3': '2 dart .8; 4.4-14.4 strain3 .8; 7.4 cord .6; 8.6 cord .5 .2; 9.93 buckle .7 -.2; 11.3 cord .6; 11.83 shear .6 -.1; 13.23 snap .6; 14.33 shear .7 .1; 15 power .6',
   // ---------- weapons that break
-  'smash-c1': '1 beamup .7; 4.6-11.4 particle .9; 5.2 warn~ .4; 14.4 power .6; 17.4 start .5',
+  'smash-c1': '1 beamup .7; 4.6-11.4 particle .9; 5.2 warn~ .4; 11.4 particle2 .5; 14.4 power .6; 17.4 start .5',
   'smash-l1': '3.5 charge .6; 5.3-9.5 lance .9; 7.33 boom .7 .2; 8.23 vent .6 .1; 9.05 boom2 .7; 10.33 boom .8 -.1; 10.73 broken .9; 12.33 boom2 .7 -.2',
   'smash-a1': '.6 launch .6; 10.35 worldhit 1; 11.03 chain .7 .2; 12.93 worldhit .8; 13.53 broken .8; 15.5 chain .6 -.2',
   'smash-c2': '1 beamup .7; 3.9 thunk .8; 5-8 warn~ .3; 8.1 particle2~ 1; 8.6 power2~ .7; 15.4 start~ .5',
@@ -83,7 +94,7 @@ const FILMS = {
   'board-l1': '3 volley .6; 4.6-10 flak .5; 6.33 pop .5 .2; 8.13 pop2 .5 -.2; 10.1 ram 1 .3; 10.6 ram2 .8 -.2; 15.3 power .6; 17.4 pods .6',
   'board-a1': '1 dark~ .5; 5.6-15.4 knockx~ .7; 6 power2~ .4; 16 takeoffx~ .7; 20.2 strange2 .4',
   'board-c2': '4.4 clamp .8; 5.3-10.1 cutter2 .8; 10.23 thunk 1; 12.2 bay .5; 13.7 boots .6; 14.4 power2 .6; 18.6 start .6; 20 ack .4',
-  'board-l2': '1.4-6.4 flak .6; 2.6 glance .4; 4.3 glance .5; 6.8 ram 1; 7.2 vent .4; 9.2-14 fight .7; 16.8 start .4',
+  'board-l2': '1.4-6.4 flak .6; 2.6 glance .4; 4.3 glance .5; 6.8 ram 1; 7.2 vent .4; 9.2 fight .7; 12 fight .5; 16.8 start .4',
   'board-c3': '2.6-6.4 flak .5 .1; 4.63 pop .5 .2; 7.25 ram .7; 8.6 clamp .7 -.4; 9.7 boots .6; 12.03 clampoff .8; 12.4 crane .5; 16 clampoff .5',
   'board-l3': '3.6-9.5 flak .5 .3; 6.23 pop .4 -.2; 8.27 spear 1; 10.7 spear .8 -.4; 12.1 spear .6 -.3; 12.8 leak .5; 14 power .7; 17 xeno3 .3; 20.5 power2 .7',
   // ---------- module damage
@@ -131,24 +142,42 @@ const FILMS = {
   'campaign-c1': '4.4 crank~ .3; 6.7 crane~ .6; 11.6 clamp~ .5; 12.2 clampoff~ 1; 15.5 push~ .4; 28.6 push .7',
   'campaign-l1': '7.6 warn~ .3; 8 rail2 .4 .3; 9.6 rail2 .35 -.3; 11.4 rail2 .4 .2; 13 rail2 .35 -.2; 14.6 broken .7; 16 warn~ .5; 21 xenofire .9; 25.2 hit~ 1; 26 power~ .8; 28.8 emergency~ .7; 31.4-35.5 mlaser~ .8; 35.6 snap~ .6; 40 over .7; 43.4 overload 1; 50 xtake2 1; 51.4 scales .7; 56 push .4; 63 clamp~ .7',
   'campaign-a1': '32.4 clamp~ .7; 34.6 crane~ .7; 38 crane~ .5; 41.6 plate~ .9; 43 weld~ .5; 45 fitted .7; 49 start .6; 54 ack .5',
+  // ---------- films that were made again
+  'camera-l1': '2-3.1 laser .8; 2.95 down .8; 4.1 volley .8; 6.43 boom2 .9; 6.97 boom .7; 7.73 hit 1 .1; 9.35 rail .8; 9.53 inside 1 .1; 10.33 boom .7; 11 snap .6 .1; 11.83 chain .7',
+  'camera-l3': '.3 select .4; 2-3.1 laser .8; 2.95 down .8; 4.1 volley .8; 6.43 boom2 .9; 6.97 boom .7 -.1; 7.73 slab .5 .5; 9.35 rail .7; 9.53 inside 1; 10.33 boom .7; 11.83 chain .7 -.1; 13.4 ack .4',
+  'camera-a1': '1 xeno3 .3; 2-3.1 laser .8; 2.95 down2 .7; 4.1 volley .5; 6.43 boom2 .8; 6.97 boom .7 .1; 7.73 hit .8; 9.53 inside 1; 9.7 xeno .5; 10.33 boom .7; 11.83 chain .7 -.2',
+  'gravity-c1': '1.4 gcharge .9; 6.1 gfire 1 .1; 7-11.9 gpull .8; 9.17 shear .5 .1; 10.23 snap .4; 11.93 collapse 1',
+  'gravity-l3': '.2 gcharge3 .9; 4.4 gfire2 .9; 5-14.4 gpull .8; 5.47 shear .6 -.4; 7.43 snap .5 .4; 9.5 shear .5 .3; 12.1 buckle .5 .2; 14.55 collapse 1',
+  'gravity-a3': '2.4-11.4 gpullx .8; 3 xeno3 .4; 8.8 boom .8 -.2; 9.37 boom2 .8 .2; 9.93 slab .7; 10.57 boom .7 .1; 11.17 reactor 1',
+  'scales-l1': '1.9 bone .8 -.2; 2.93 hit .9 -.2; 4.7 bone .7 .2; 5.63 scalehit3 1 .2; 8.3 bone .4 .2; 9.23 hit 1 .2; 9.3 inside .7 .2',
+  'scales-l2': '1.9-3.4 laser .6 -.2; 2.6 cord .6; 3.4 vent .5; 4.1-8.3 strain3 1; 8.2 bone .5; 10.23-11.2 laser .6 -.2; 10.7 cord .8; 11.1 vent .8 .2',
+  'scales-l3': '0-14 strain3 .3; 1 launch .4 -.4; 3.43 pop .6 .3; 4.1 pop2 .5 -.2; 4.8 pop .6 -.3; 6.17 pop2 .5; 6.87 pop .5 .3; 8.13 boom2 .9 -.2; 9.23 boom 1; 9.7 cord .8',
+  'disable-a1': '1.7 rail2 .3; 1.8 strange2 .4 .2; 3.7 rail2 .3; 7.2 rail2 .5; 7.3 strange .7; 12.3 rail .8 .4; 14.23-15.9 flak .3 -.4; 14.53-15.9 laser .6; 14.87 slab .8',
+  'disable-c2': '1.03-2.2 flak .4 -.5; 2.2 pop .6 .4; 3.43 slab .5; 4.2 power .6; 6.03 slab .5; 6.8 power2 .6; 8.93 slab .5; 10 power .6; 14.2 ack .5',
+  'board-a2': '1.6-6.9 flak~ .7 .3; 3.93 pop .5 -.3; 5.03 pop .6 -.1; 6.97 ram 1 .1; 11.4-14.5 air~ 1; 11.6 bendhull~ .7; 14.57 hatch 1 .1; 14.7 vent .8 .2',
+  'board-a3': '2.42 slab~ .4 .5; 4.2 slab~ .5 -.4; 6.5 ram~ 1; 6.8-9.2 air~ 1.6; 9.2 seal~ .7; 10 power~ .7; 11.6 hatchturn~ .9; 14.6 boots~ 1; 17.6 boots~ .5',
 };
 
 // ---------- ships under fire and living ports: one sound for each thing that the simulation reports. rest: shortest pause in seconds between two of them
 const SHIPS = {
   rail: ['rail', .9, .12], missile: ['launch', .7, .25], torpedo: ['cold', .8, .3], siege: ['launch', .9, .3],
-  pop: ['boom2 inside hit boom', .7, .22], tank: ['boom', .85, .4], magazine: ['chain', .9, .8], reactor: ['reactor', 1, 2], breach: ['breach2', 1, 2], death: ['broken', .95, 1.5], part: ['shear snap', .8, .5], bend: ['bendhull', .55, 1.6], mod: ['seize', .45, .7],
+  pop: ['boom inside hit', .7, .22], tank: ['boom', .85, .4], magazine: ['chain', .9, .8], reactor: ['reactor', 1, 2], breach: ['breach2', 1, 2], death: ['broken', .95, 1.5], part: ['shear snap', .8, .5], bend: ['bendhull', .55, 1.6], mod: ['seize', .45, .7],
   cargo: ['clampoff', .8, .8], alarm: ['warn', .5, 3], dark: ['power', .8, 2], vent: ['vent leak', .5, 1.4], pod: ['pods', .5, .7],
   fold: ['jump1', .45, 2], clamp: ['clamp', .5, .6], unclamp: ['clampoff', .45, .6], stuck: ['cannot', .3, 1], shuttle: ['thunk', .3, 1],
 };
+
+// seconds from the start of a file to its main moment. A cue names the moment, so the player starts these files earlier (not xeno3: that cue names the start)
+const LEAD = { 'gravity-fire.1': .6, 'gravity-fire.2': 1.7, 'gravity-fire.3': 2.6, 'gravity-collapse.1': .9, 'world-impact.1': .9, 'space-fold.2': 1.45, 'gate-pass.1': 1.95, 'folder-small.1': .7, 'folder-large.1': 1.55, 'boarding-ram.1': .48, 'docking-clamp.1': .84, 'shield-overload.1': 1.45, 'tether-cut.3': .9, 'xenoform-take.1': .2, 'scale-hit.3': .38 };
 
 // ---------- text -> lists for the player. A name without a file is left out
 const file = (n) => { const a = n.endsWith('~'), q = FILE[a ? n.slice(0, -1) : n]; if (!q) return null; const [s, v] = q[0].split('.'); return [`${s}.${a ? 'A' : 'B'}.${v}`, q[1] ?? 1]; };
 export const NAMES = () => { const seen = new Set(Object.values(FILMS).flatMap((l) => l.split(';').map((x) => x.trim().split(' ')[1].replace('~', '')))); for (const [f] of Object.values(SHIPS)) f.split(' ').forEach((n) => seen.add(n)); return { used: [...seen], free: [...seen].filter((n) => !FILE[n]), idle: Object.keys(FILE).filter((n) => !seen.has(n)) }; };
 export const read = (line) => {
   const c = [], l = [];
-  for (const x of line.split(';')) { const [w, n = '', level = '1', ...r] = x.trim().split(/\s+/), q = file(n); if (!q) continue; const [a, b] = w.split('-').map(Number), end = r.find((y) => y[0] === '<'), pan = Number(r.find((y) => y[0] !== '<') || 0), v = Number(level) * q[1]; if (b) l.push([a, b, q[0], v, pan]); else c.push([a, q[0], v, pan, end ? Number(end.slice(1)) : 0]); }
+  for (const x of line.split(';')) { const [w, n = '', level = '1', ...r] = x.trim().split(/\s+/), q = file(n); if (!q) continue; const [a, b] = w.split('-').map(Number), end = r.find((y) => y[0] === '<'), pan = Number(r.find((y) => y[0] !== '<') || 0), v = Number(level) * q[1]; if (b) l.push([a, b, q[0], v, pan]); else c.push([Math.max(0, a - (/^xeno3/.test(n) ? 0 : LEAD[q[0].replace(/\.[AB]\./, '.')] || 0)), q[0], v, pan, end ? Number(end.slice(1)) : 0]); }
   return { c: c.sort((p, q) => p[0] - q[0]), l };
 };
 export const one = (name) => file(name);
 export const CUES = Object.fromEntries(Object.entries(FILMS).map(([k, line]) => [k, read(line)]));
 export const SHIP = Object.fromEntries(Object.entries(SHIPS).map(([k, [names, level, rest]]) => [k, { f: names.split(' ').map(file).filter(Boolean).map((q) => q[0]), level, rest }]).filter(([, q]) => q.f.length));
+export const BEAT = Object.fromEntries(Object.values(FILE).filter((q) => q[2]).map((q) => [q[0], q[2]]));

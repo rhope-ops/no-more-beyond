@@ -46,6 +46,10 @@ export const CUES = [
   ['theme-union', 'Extrasolar Union', 'New: faction theme'],
   ['theme-federation', 'Golden Federation', 'New: faction theme'],
   ['theme-navy', 'Jovian Systems Navy', 'New: faction theme'],
+  ['theme-corporation', 'No More Beyond Corporation', 'New: faction theme'],
+  ['theme-spacers', 'Spacers', 'New: faction theme'],
+  ['theme-reach', 'Perdition’s Reach', 'New: faction theme'],
+  ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
   ['perihelion', 'Perihelion', 'Track from the first game'], ['the-long-fall', 'The Long Fall', 'Track from the first game'],
   ['no-more-beyond', 'No More Beyond', 'Track from the first game'], ['syzygy', 'Syzygy', 'Track from the first game'],
   ['exploration', 'Exploration', 'New'], ['turn-planning', 'Turn planning', 'New: time has stopped'],
@@ -102,9 +106,12 @@ export const OUT = new Set(Object.entries({
   'el-board': 'c1',
 }).flatMap(([k, v]) => v.split(' ').map((x) => `${k}-${x}`)));
 // Made again after a pick: a pick older than this time is about the version before, so the page does not show it. The database keeps it
-export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
+export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-gates-c1 el-gates-c2 el-gates-a1 el-gates-a2', 1797966547523], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
 
 // New shapes: pictures of designs in work, for a Yes before a model changes. [key of the pick, name, what is different, picture]. The newest first; a new round of a design gets a new key.
 export const FORMS = [
   ['form-exu-ship2-1', 'Extrasolar Union: Resolution, 586 m', 'Left: now. Right: new. One armored wedge around its railgun. The crew drums, the reactor and the radiators lie behind the wide shoulder, so an enemy ahead sees only sloped armor. The rows of windows and the loose boxes are gone.', 'stills/new/exu-ship2-1.jpg'],
 ];
+
+// Groups of the Sounds tab in their order: [group in sfx.json, heading]. A group with no rows does not show
+export const SOUNDS = [['weapons', 'New: weapons'], ['defenses', 'New: defenses'], ['boarding', 'New: boarding'], ['world', 'New: places'], ['interface', 'New: interface'], ['', 'First list']];

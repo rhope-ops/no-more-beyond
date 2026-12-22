@@ -48,7 +48,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Every faction also needs stations in 3 sizes.
 - Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. Only haulers and smaller ships have weak, visible junctions. Assumption (confidence medium): large warships have a continuous armored hull; explosions tear outer parts off them, but there is no weak junction to target.
 - Simulation is the key goal. Damage is organic: a junction is not guaranteed to break, and a piece is not always salvageable. Explosions rupture ships apart. Enemies can jettison cargo or parts, abandon ship and launch escape pods. The damage model is granular (per section, joint and container).
-- Chained explosions (2026-12-21): as a ship breaks apart, fire spreads through each section and the sections explode further. How far a chain goes is simulated, so some hits start none.
+- Chained explosions (2026-12-21): as a ship breaks apart, fire spreads through each section and the sections explode further. How far a chain goes is simulated and random. There is no rule that some fights must have none (2026-12-22).
 - Living system (2026-12-21): a heavy simulation. Ships dock, trade and leave. On small stations the crew moves containers and supplies back and forth; bigger stations have large umbilicals and cranes that move containers automatically. The player should feel immersed in a living system.
 - Sovereign (2026-12-21): a ship class above capital. Each faction has only one at a time, and it is exclusively for war: it does not haul, trade or dock at a port. Assumption (confidence high): no containers and no weak junctions.
 - Small craft (2026-12-21): each faction also has a small ship that carries crew between ships and stations, and a mining ship. The Navy's miner digs rock too (changed on 2026-12-22; the earlier gas skimmer is withdrawn).
@@ -254,3 +254,8 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - Few colors, few stripes, few large numbers. No part is large only to be seen. Real proportions: engines, tanks and radiators are large, windows and people are small.
 - The approved shapes and identity of each faction stay: a model changes in place, with a picture before and after.
 - An orbital weapon or defense platform is a thin spire or a pushpin (the Maintainer: "think cloud city. draw on famous scifi here. you can adjust existing craft and make more").
+
+## Finish of the visuals (2026-12-22)
+
+- The skies, the worlds and the wormholes set the level. Each other effect must reach it. Each item on the page has a rating of its finish: 1 rework, 2 needs some improvement, 3 perfect (field `q` of a pick). It is separate from Yes, Maybe and No. The rating of the owner wins over the rating of Claude (`previews/westerlund/ranks.js`).
+- Fix a weak effect one time in a shared module (`fx-*.js`), then use it in all films.

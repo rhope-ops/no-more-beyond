@@ -4,7 +4,8 @@ import { Kit } from './kit.js';
 import { Yard, assemble } from './yard.js';
 import { WEAPONS, STATES } from './sim.js';
 import { PortPage } from './port-page.js';
-import { Sound } from './show-sound.js';
+import { RANKS } from './ranks.js';
+import { Sound, rows as soundRows, bytes } from './show-sound.js';
 import { Show, GROUPS } from './show.js';
 import { dress, UNIT } from './colony.js';
 import { makeWorld, setting } from './world.js';
@@ -12,7 +13,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { FACTIONS, FLEETS, KINDS, SETS, WORKS, MADE, ROLE_SIZE, SIZES, SOVEREIGN, CLASSES, DIRECTIONS, IDEAS, CUES, DIR_SLUG, TAKE, OUT, FORMS, AGAIN } from './data.js';
+import { FACTIONS, FLEETS, KINDS, SETS, WORKS, MADE, ROLE_SIZE, SIZES, SOVEREIGN, CLASSES, DIRECTIONS, IDEAS, CUES, DIR_SLUG, TAKE, OUT, FORMS, AGAIN, SOUNDS } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const [k, v] of Object.entries(props.attr || {})) e.setAttribute(k, v); e.append(...kids.filter((x) => x != null)); return e; };
@@ -21,24 +22,25 @@ const ids = Object.keys(IDEAS), calm = matchMedia('(prefers-reduced-motion: redu
 const dirName = (id) => DIRECTIONS.find((d) => d[0] === id[0])[1];
 
 // ---------- picks
-// One record per item: { r, rt, n, nt } = pick, its time, note, its time. Two copies merge field by field, so a pick never erases a note.
+// One record per item: { r, rt, n, nt, q, qt } = pick, its time, note, its time, finish (1 rework, 2 improve, 3 perfect), its time. Two copies merge field by field, so a pick never erases a note.
 const old = (p = {}) => (p.t && !p.rt && !p.nt ? { r: p.r, rt: p.r != null ? p.t : 0, n: p.n, nt: p.n != null ? p.t : 0 } : p); // the first page version kept one time per record
-const newer = (x, y) => { const a = old(x), b = old(y); return { ...((b.rt || 0) > (a.rt || 0) ? { r: b.r, rt: b.rt } : { r: a.r || '', rt: a.rt || 0 }), ...((b.nt || 0) > (a.nt || 0) ? { n: b.n, nt: b.nt } : { n: a.n || '', nt: a.nt || 0 }) }; };
-const same = (a = {}, b = {}) => (a.rt || 0) === (b.rt || 0) && (a.nt || 0) === (b.nt || 0);
+const FIELDS = ['r', 'n', 'q'], newer = (x, y) => { const a = old(x), b = old(y); return Object.fromEntries(FIELDS.flatMap((f) => { const t = `${f}t`, s = (b[t] || 0) > (a[t] || 0) ? b : a; return [[f, s[f] || ''], [t, s[t] || 0]]; })); };
+const same = (a = {}, b = {}) => FIELDS.every((f) => (a[`${f}t`] || 0) === (b[`${f}t`] || 0));
 // One database call may hang: give up after 15 s and try again later.
 const within = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 15000))]);
 const picks = Object.fromEntries(Object.entries(store.get('wl-picks', {})).map(([k, v]) => [k, newer(v)])), queue = new Set(); let db = null, loaded = false, sending = false, local = true, later, ready = false;
 const pick = (k) => ((picks[k]?.rt || 0) < (AGAIN[k] || 0) ? '' : picks[k]?.r || ''); // the pick to show: none for a version made again since
+const grade = (k) => ((picks[k]?.qt || 0) < (AGAIN[k] || 0) ? '' : picks[k]?.q || ''); // the finish, by the same rule
 const status = (t) => { $('#saved').textContent = t; };
-const count = () => { const v = Object.keys(picks).map(pick), n = (r) => v.filter((p) => p === r).length; return `${n('y')} yes · ${n('m')} maybe · ${n('n')} no`; };
+const count = () => { const v = Object.keys(picks).map(pick), n = (r) => v.filter((p) => p === r).length; return `${n('y')} yes · ${n('m')} maybe · ${n('n')} no · ${Object.keys(picks).filter(grade).length} rated`; };
 const tell = () => status(`${count()} · ${db && loaded ? (queue.size ? (sending ? 'saving' : 'waiting to save') : 'saved') : db ? (local ? 'saved in this browser; Claude cannot read it yet' : 'not saved yet, trying again') : local ? 'saved in this browser' : 'not saved: this browser blocks storage'}`);
 function keepLocal() { const other = store.get('wl-picks', {}); for (const [k, v] of Object.entries(other)) picks[k] = newer(picks[k], v); local = store.set('wl-picks', picks); }
 // Edits made in this browser and not stored yet: { key: { r: edit id, n: edit id } }. Such a field wins over the database whatever the clocks say.
 let mem = {}; const pend = () => (mem = store.get('wl-pend', mem)), setPend = (p) => { mem = p; store.set('wl-pend', p); };
 const flag = (k, f) => { const p = pend(); (p[k] ??= {})[f] = Math.random().toString(36).slice(2); setPend(p); };
-const unflag = (k, sent) => { const p = pend(), e = p[k]; if (!e) return true; for (const f of ['r', 'n']) if (sent[f] && e[f] === sent[f]) delete e[f]; const free = !e.r && !e.n; if (free) delete p[k]; setPend(p); return free; };
+const unflag = (k, sent) => { const p = pend(), e = p[k]; if (!e) return true; for (const f of FIELDS) if (sent[f] && e[f] === sent[f]) delete e[f]; const free = !FIELDS.some((f) => e[f]); if (free) delete p[k]; setPend(p); return free; };
 // The record to keep: a waiting edit from here with a later time than the database has, else the newer of the two. Returns the edits it holds.
-function merge(k, data) { const mine = { ...pend()[k] }; keepLocal(); const a = newer(picks[k]), b = newer(data), m = newer(a, b), now = Date.now(); for (const f of ['r', 'n']) if (mine[f]) { m[f] = a[f]; m[`${f}t`] = Math.max(now, a[`${f}t`], b[`${f}t`] + 1); } picks[k] = m; keepLocal(); return mine; }
+function merge(k, data) { const mine = { ...pend()[k] }; keepLocal(); const a = newer(picks[k]), b = newer(data), m = newer(a, b), now = Date.now(); for (const f of FIELDS) if (mine[f]) { m[f] = a[f]; m[`${f}t`] = Math.max(now, a[`${f}t`], b[`${f}t`] + 1); } picks[k] = m; keepLocal(); return mine; }
 const soon = (ms) => { clearTimeout(later); later = setTimeout(sync, ms); };
 async function sync() {
   if (!db || sending) return; sending = true;
@@ -51,13 +53,15 @@ async function sync() {
   } catch { soon(8000); }
   sending = false; if (!ready) { ready = true; noteSync(); } tell();
 }
-function save(key, change, wait = 0) { const p = newer(picks[key]), t = Math.max(Date.now(), p.rt + 1, p.nt + 1), c = {}; if ('r' in change) Object.assign(c, { r: change.r, rt: t }); if ('n' in change) Object.assign(c, { n: change.n, nt: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
+function save(key, change, wait = 0) { const p = newer(picks[key]), t = Math.max(Date.now(), ...FIELDS.map((f) => p[`${f}t`] + 1)), c = {}; for (const f in change) Object.assign(c, { [f]: change[f], [`${f}t`]: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
 addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
 addEventListener('pagehide', () => { sync(); });
 const TABS = ['ships', 'shapes', 'combat', 'world', 'interface', 'music', 'sounds', 'take'];
-const RATE = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']];
-function rate(key, name) { const w = el('div', { className: 'rate', attr: { role: 'group', 'aria-label': `Your pick for ${name}` } }); w.dataset.key = key; for (const [r, t] of RATE) w.append(el('button', { textContent: t, onclick: () => save(key, { r: pick(key) === r ? '' : r }), attr: { 'data-r': r } })); return w; }
-function paint() { for (const w of $$('.rate')) for (const b of w.children) b.setAttribute('aria-pressed', pick(w.dataset.key) === b.dataset.r);
+const RATE = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']], GRADE = [['1', 'Rework'], ['2', 'Needs some improvement'], ['3', 'Perfect']];
+function rate(key, name) { const w = el('div', { className: 'rate', attr: { role: 'group', 'aria-label': `Your pick for ${name}` } }); w.dataset.key = key; for (const [r, t] of RATE) w.append(el('button', { textContent: t, onclick: () => save(key, { r: pick(key) === r ? '' : r }), attr: { 'data-r': r } }));
+  const g = el('div', { className: 'grade', attr: { role: 'group', 'aria-label': `Finish of ${name}` } }), mine = RANKS[key]; for (const [q, t] of GRADE) g.append(el('button', { textContent: q, title: `${q}: ${t}`, onclick: () => save(key, { q: grade(key) === q ? '' : q }), attr: { 'data-q': q, 'aria-label': `${q}: ${t}` } }));
+  if (mine) g.append(el('span', { textContent: `Claude: ${mine[0]}`, title: mine[1] })); w.append(g); return w; }
+function paint() { for (const w of $$('.rate')) for (const b of w.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.q ? grade(w.dataset.key) === b.dataset.q : pick(w.dataset.key) === b.dataset.r);
   for (const c of $$('.cell')) c.className = `cell${c.classList.contains('shot') ? ' shot' : ''} r-${pick(c.dataset.key)}`;
   for (const b of $$('#factions button')) { const at = `ship-${b.dataset.f}-`, all = CLASSES.flatMap(([c]) => ids.map((i) => `${at}${i}-${c}`)).filter((k) => !OUT.has(k)); $('small', b).textContent = `${all.filter(pick).length} of ${all.length}`; }
   for (const b of $$('#fleets button')) { const n = Object.entries(picks).filter(([k, v]) => k.startsWith(`fleet2-${b.dataset.f.slice(3)}-`) && /\d$/.test(k) && v.r).length; $('small', b).textContent = `${n} of ${Object.entries(SIZES).reduce((n, [k, v]) => n + (MADE(b.dataset.f, k) < 9 ? MADE(b.dataset.f, k) : b.dataset.f !== 'f2-xft' ? SETS(k).length * v.length : k === 'port' ? 0 : k === 'role' ? 10 : SETS(k).length * v.length), 0)}`; } }
@@ -301,17 +305,18 @@ canvas.addEventListener('lostpointercapture', (e) => { ptr.delete(e.pointerId); 
 canvas.addEventListener('pointerleave', () => { hover = null; });
 canvas.addEventListener('wheel', (e) => { if (S.view === 'nine') return; e.preventDefault(); orbit.zoom = Math.max(colony() ? .05 : .16, Math.min(3, orbit.zoom * Math.exp(e.deltaY * .0011))); touch(); }, { passive: false });
 addEventListener('keydown', (e) => { if (S.tab !== 'ships' || /TEXTAREA|INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.target === canvas && S.view !== 'nine') { const k = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key], z = { '+': .88, '=': .88, '-': 1.14 }[e.key]; if (k || z) { e.preventDefault(); orbit.turn = false; if (k) { orbit.yaw += k[0]; orbit.pit = Math.max(-1.35, Math.min(1.35, orbit.pit + k[1])); } if (z) orbit.zoom = Math.max(colony() ? .05 : .16, Math.min(3, orbit.zoom * z)); touch(); return; } }
-  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && S.view !== 'nine' && fleet()) { const all = STEPS(), i = all.findIndex((q) => q.lang === S.lang && (!q.n || q.n === S.n)); go(all[(i + d + all.length) % all.length]); } else if (d && S.view !== 'nine') { const l = left(); go({ id: l[(l.indexOf(S.id) + d + l.length) % l.length], ag: false }); } if (e.key === 'Escape' && S.view !== 'nine' && !alone()) go({ view: 'nine', ag: false }); const r = { 1: 'y', 2: 'm', 3: 'n' }[e.key]; if (r && S.view === 'one') save(shipKey(S.f, I(), fleet() && S.kind === 'port' ? `port${S.n}` : K3()), { r }); });
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && S.view !== 'nine' && fleet()) { const all = STEPS(), i = all.findIndex((q) => q.lang === S.lang && (!q.n || q.n === S.n)); go(all[(i + d + all.length) % all.length]); } else if (d && S.view !== 'nine') { const l = left(); go({ id: l[(l.indexOf(S.id) + d + l.length) % l.length], ag: false }); } if (e.key === 'Escape' && S.view !== 'nine' && !alone()) go({ view: 'nine', ag: false }); const r = { y: 'y', m: 'm', n: 'n' }[e.key], q = '123'.includes(e.key) && e.key; if ((r || q) && S.view === 'one') save(shipKey(S.f, I(), fleet() && S.kind === 'port' ? `port${S.n}` : K3()), r ? { r } : { q }); });
 
 // ---------- audio
 const au = $('#au'); let on = null; const stop = () => { if (on) { on.setAttribute('aria-pressed', 'false'); $('i', on).style.width = 0; } on = null; };
-function player(file, label, right, name) { const b = el('button', { className: 'play', attr: { 'aria-pressed': 'false', 'aria-label': `Play ${name}` } }, el('span', { textContent: label }), right ? el('span', { textContent: right }) : null, el('i')); b.onclick = () => { if (on === b) { au.pause(); stop(); return; } stop(); on = b; b.setAttribute('aria-pressed', 'true'); au.src = file; au.play().catch((e) => { if (e.name !== 'AbortError') { stop(); status('That sound did not load. Reload the page and try again.'); } }); }; return b; }
+const cut = (file) => { let u; return async () => (u ??= URL.createObjectURL(new Blob([await bytes(file)], { type: 'audio/mpeg' }))); }; // one version as an address for the player
+function player(file, label, right, name) { const b = el('button', { className: 'play', attr: { 'aria-pressed': 'false', 'aria-label': `Play ${name}` } }, el('span', { textContent: label }), right ? el('span', { textContent: right }) : null, el('i')); b.onclick = () => { if (on === b) { au.pause(); stop(); return; } stop(); on = b; b.setAttribute('aria-pressed', 'true'); Promise.resolve(file.call ? file() : file).then((src) => { if (on !== b) return null; au.src = src; return au.play(); }).catch((e) => { if (e.name !== 'AbortError') { stop(); status('That sound did not load. Reload the page and try again.'); } }); }; return b; }
 au.addEventListener('timeupdate', () => { if (on) $('i', on).style.width = `${au.currentTime / (au.duration || 1) * 100}%`; }); au.addEventListener('ended', stop);
 const secs = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 // form: 'full' is a complete track, without it the piece is a sketch. version 2 was made after the notes on version 1, which stays beside it
 function piece(m, title, label, d) { const n = m.version > 1 ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`), el('p', { textContent: `${m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }
 fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replaceChildren(...CUES.map(([id, title, sub]) => el('div', { className: 'cue' }, el('div', {}, el('h3', { textContent: title }), el('p', { textContent: sub })), ...(M.some((x) => x.cue === id && x.form !== 'full') ? DIRECTIONS : []).map(([d, dn]) => { return el('div', { className: 'pieces' }, ...M.filter((x) => x.cue === id && x.form !== 'full' && DIR_SLUG[x.direction] === d && !OUT.has(`music-${id}-${d}${x.version > 1 ? `-${x.version}` : ''}`)).map((m) => piece(m, title, dn, d))); }), ...M.filter((x) => x.cue === id && x.form === 'full').map((m) => el('div', { className: 'whole' }, piece(m, title, 'Full track', 'full')))))); paint(); noteSync(); }).catch(() => { $('#cues').textContent = 'The music is not on this page yet.'; });
-fetch('audio/sfx.json').then((r) => r.json()).then((X) => { $('#fx').replaceChildren(...[...new Set(X.map((x) => x.sound))].map((s) => { const L = X.filter((x) => x.sound === s), ag = L.find((x) => x.world === 'AG'), t = L[0].title; return el('div', { className: 'fx' }, el('h3', { textContent: t }), el('div', { className: 'world' }, el('h4', { textContent: 'AG' }), ag ? player(`audio/sfx/${ag.file}`, 'Play', '', `${t}, AG’s version`) : el('p', { textContent: 'None' })), ...[['A', 'Your hull'], ['B', 'Film']].map(([w, wn]) => el('div', { className: 'world' }, el('h4', { textContent: wn }), ...L.filter((x) => x.world === w && !OUT.has(`sfx-${s}-${w}${x.version}`)).map((x) => { const key = `sfx-${s}-${w}${x.version}`; return el('div', { className: x.round > 1 ? 'v new' : 'v' }, player(`audio/sfx/${x.file}`, x.idea.split(/[:;]/)[0], '', `${t}, ${wn}, version ${x.version}: ${x.idea}`), rate(key, `${t} ${wn} ${x.version}`)); })))); })); paint(); }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
+soundRows().then((X) => { $('#fx').replaceChildren(...SOUNDS.flatMap(([g, head]) => { const l = [...new Set(X.filter((x) => (x.group || '') === g).map((x) => x.sound))]; return l.length ? [el('h2', { textContent: head }), ...l] : []; }).map((s) => { if (s instanceof Node) return s; const L = X.filter((x) => x.sound === s), ag = L.find((x) => x.world === 'AG'), t = L[0].title.replace(' (bed)', ', continuous'); return el('div', { className: 'fx' }, el('h3', { textContent: t }), L[0].group ? el('div') : el('div', { className: 'world' }, el('h4', { textContent: 'AG' }), ag ? player(cut(ag.file), 'Play', '', `${t}, AG’s version`) : el('p', { textContent: 'None' })), ...[['A', 'Your hull'], ['B', 'Film']].map(([w, wn]) => el('div', { className: 'world' }, el('h4', { textContent: wn }), ...L.filter((x) => x.world === w && !OUT.has(`sfx-${s}-${w}${x.version}`)).map((x) => { const key = `sfx-${s}-${w}${x.version}`; return el('div', { className: x.round > 1 ? 'v new' : 'v' }, player(cut(x.file), x.idea.split(/[:;]/)[0], '', `${t}, ${wn}, version ${x.version}: ${x.idea}`), rate(key, `${t} ${wn} ${x.version}`)); })))); })); paint(); }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
 for (const [key, name, line, src] of FORMS) $('#forms').append(el('figure', {}, el('a', { href: src, target: '_blank', rel: 'noopener' }, el('img', { src, alt: `${name}. ${line}`, loading: 'lazy' })), el('figcaption', {}, el('h3', { textContent: name }), el('p', { textContent: line }), rate(key, name), noteBox(key, `Note on ${name}`))));
 $('#verdicts').append(el('table', {}, el('tbody', {}, ...TAKE.flatMap(([g, n, v, t], i) => [i === 0 || TAKE[i - 1][0] !== g ? el('tr', { className: 'g' }, el('td', { colSpan: 3, textContent: g })) : null, el('tr', {}, el('td', { textContent: n }), el('td', { textContent: v }), el('td', { textContent: t }))]).filter(Boolean))));
 

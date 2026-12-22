@@ -4,10 +4,19 @@
 //   view.cues = '1.5 rail .9 -.2; 7.1 hit .5; 10-13 laser .7'   the seconds are known: second or from-to, name, level, place left -1 to right 1. It replaces the line in sound-cues.js.
 //   view.heard = []; then view.heard.push(['boom', .8, .2]) at the moment when it happens (name, level, place). The player empties the list on each picture.
 // A browser gives no sound before the first click or key. After that sound is on, and the button "Sound" switches it off; the page keeps the choice.
-import { CUES, SHIP, one, read } from './sound-cues.js';
+import { BEAT, CUES, SHIP, one, read } from './sound-cues.js';
 
-const NONE = { c: [], l: [] }, DIR = 'audio/sfx/', VOICES = 12, KEEP = 70, LATE = .35, SAME = .08; // voices at one time, decoded files kept, seconds after which a missed cue stays silent, shortest pause between two equal sounds
+const NONE = { c: [], l: [] }, VOICES = 12, KEEP = 70, LATE = .35, SAME = .08; // voices at one time, decoded files kept, seconds after which a missed cue stays silent, shortest pause between two equal sounds
 const DRIFT = [1, .965, 1.03, .985, 1.045, .95], near = (x, a, b) => Math.min(b, Math.max(a, x)), pick = (l) => (Array.isArray(l) ? l[Math.floor(Math.random() * l.length)] : l);
+
+// The versions of one sound lie one after the other in one file (tools/music/westerlund_pack.py). rows(): the list. bytes(): one version, cut out of its file
+const got = async (url) => { const r = await fetch(url); if (!r.ok) throw Error(`${url} ${r.status}`); return r; }, packs = new Map(); let list = null;
+export const rows = () => (list ??= got('audio/pack.json').then((r) => r.json()).catch((e) => { list = null; throw e; }));
+export async function bytes(file) {
+  const r = (await rows()).find((x) => x.file === file); if (!r) throw Error(`no sound ${file}`);
+  if (!packs.get(r.sound)) packs.set(r.sound, got(`audio/pack/${r.sound}.mp3`).then((x) => x.arrayBuffer()).catch((e) => { packs.set(r.sound, null); throw e; }));
+  return (await packs.get(r.sound)).slice(r.at[0], r.at[0] + r.at[1]);
+}
 
 export class Sound {
   // state: the settings of the page (state.sound: false = off). keep: saves them
@@ -30,7 +39,7 @@ export class Sound {
   // ---------- files: fetched when a film opens, decoded one time, the oldest go first
   get(f) {
     let q = this.files.get(f); if (q) { this.files.delete(f); this.files.set(f, q); return q; } q = { b: null, late: null }; this.files.set(f, q);
-    fetch(`${DIR}${f}.mp3`).then((r) => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then((d) => this.ctx.decodeAudioData(d)).then((b) => { q.b = b; const w = q.late; q.late = null; if (w && this.ctx.currentTime - w[0] < LATE) this.play(...w[1]); }, () => { q.bad = true; });
+    bytes(`${f}.mp3`).then((d) => this.ctx.decodeAudioData(d)).then((b) => { q.b = b; const w = q.late; q.late = null; if (w && this.ctx.currentTime - w[0] < LATE) this.play(...w[1]); }, () => { q.bad = true; });
     if (this.files.size > KEEP) for (const k of this.files.keys()) { if (this.files.size <= KEEP) break; if (this.files.get(k).b) this.files.delete(k); } return q;
   }
   load() { const c = this.ctx && this.on && this.list; if (c) for (const x of [...(c.c || []).map((q) => q[1]), ...(c.l || []).map((q) => q[2])]) this.get(x); }
@@ -39,7 +48,7 @@ export class Sound {
   play(f, level = 1, pan = 0, { until = 0, loop = false, rate } = {}) {
     const c = this.ctx; if (!c || !this.on) return null; const q = this.get(f); if (!q.b) { if (!loop) q.late = [c.currentTime, [f, level, pan, { until, rate }]]; return null; } const now = c.currentTime, was = this.last.get(f) ?? -9; if (!loop && now - was < SAME) return null; if (!loop) this.last.set(f, now);
     if (this.voices.length >= VOICES) { const o = this.voices.find((v) => !v.loop); if (!o) return null; this.fade(o, .04); }
-    const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), v = { s, g, loop, f }; s.buffer = loop ? (q.ring ??= ring(c, q.b)) : q.b; s.loop = loop; s.playbackRate.value = rate ?? (loop || now - was > 6 ? 1 : DRIFT[this.turn++ % DRIFT.length]); p.pan.value = near(pan, -.85, .85); const L = level * (now - was < .3 ? .75 : 1);
+    const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), v = { s, g, loop, f }; s.buffer = loop ? (q.ring ??= ring(c, q.b, BEAT[f.replace(/\.[AB]\./, '.')])) : q.b; s.loop = loop; s.playbackRate.value = rate ?? (loop || now - was > 6 ? 1 : DRIFT[this.turn++ % DRIFT.length]); p.pan.value = near(pan, -.85, .85); const L = level * (now - was < .3 ? .75 : 1);
     if (loop) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(L, now + .25); } else g.gain.value = L; s.connect(g).connect(p).connect(this.out); s.onended = () => { this.voices = this.voices.filter((x) => x !== v); p.disconnect(); }; s.start(); this.voices.push(v); if (until) this.fade(v, .12, until); return v;
   }
   fade(v, sec, after = 0) { const t = this.ctx.currentTime + after, g = v.g.gain; if (!after) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); this.voices = this.voices.filter((x) => x !== v); } else g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec); try { v.s.stop(t + sec + .01); } catch { /* it has stopped already */ } }
@@ -76,7 +85,8 @@ const PORT = [['traffic', /arrives|is back|leaves/, 'fold'], ['dock', /docks/, '
 const ORDER = ['breach', 'reactor', 'death', 'magazine', 'tank', 'part', 'dark', 'alarm', 'vent', 'mod', 'pod', 'cargo', 'pop', 'bend'];
 
 // the middle of a sound as a ring: the end runs into the start with a slow change, so a loop has no gap and no click
-function ring(c, b) {
-  const R = b.sampleRate, a = Math.floor(b.length * .12), n0 = Math.floor(b.length * .84) - a, x = Math.min(Math.floor(R * 1.2), Math.floor(n0 * .35)), n = n0 - x, o = c.createBuffer(b.numberOfChannels, n, R);
+// beat: seconds of one beat; the ring is then a whole number of beats long
+function ring(c, b, beat) {
+  const R = b.sampleRate, a = Math.floor(b.length * .12), n0 = Math.floor(b.length * .84) - a, w = beat && Math.floor((n0 / R - .25) / beat), n = w ? Math.round(w * beat * R) : n0 - Math.min(Math.floor(R * 1.2), Math.floor(n0 * .35)), x = Math.min(n0 - n, n), o = c.createBuffer(b.numberOfChannels, n, R);
   for (let k = 0; k < b.numberOfChannels; k++) { const s = b.getChannelData(k), d = o.getChannelData(k); for (let i = 0; i < n; i++) { const u = i < x ? i / x * Math.PI / 2 : 0; d[i] = i < x ? s[a + i] * Math.sin(u) + s[a + n + i] * Math.cos(u) : s[a + i]; } } return o;
 }
