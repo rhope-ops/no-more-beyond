@@ -160,7 +160,7 @@ class Piece:
         self.n = sf.next_fast_len(int(self.beats * 60 / bpm * SR), real=True)
         self.spb = self.n / self.beats
         self.bpm, self.sec, self.kind = bpm, self.spb / SR, kind or ('line-of-battle' if combat else 'cold-frontier')
-        self.tracks, self.harm, self.order, self.dry_run, self.cuts, self.rows = {}, [], [], False, [], None
+        self.tracks, self.harm, self.cuts, self.hull, self.row = {}, [], [], None, {}
 
     def track(self, name, db, inst=None, pan=0.0, room='hall', wet=-12, echo=None, auto=None, eq=(), duck=0.0, melody=False, sweep=None, chorus=False, width=1.0, drum=False, loose=.008, sat=0.0, bend=None, **kw):
         """bend: options for the phrase curves (attack, release, glide, dip, swell, vib_wait, scoop, fall). kw goes to the instrument."""
@@ -175,6 +175,10 @@ class Piece:
         for ln in lines:
             self.play(track, ln, v)
             self.tracks[track].setdefault('split', []).append([(b % self.beats, d, m, q * v) for b, d, m, q in ln])
+
+    def raw(self, track, beat, fn):
+        """A sound that is not a note of an instrument: fn(seed) returns it."""
+        self.tracks[track].setdefault('raw', []).append((beat % self.beats, fn))
 
     def harmony(self, text, bar=0):
         c = chords(text, bar, self.bar)
@@ -194,7 +198,9 @@ class Piece:
         t, inst = self.tracks[name], self.tracks[name]['inst']
         out, r = np.zeros((2, self.n), np.float32), np.random.default_rng(zlib.crc32(f'{self.name}/{name}'.encode()))
         jobs = []
-        if getattr(inst, 'line', False):
+        if t.get('raw'):
+            jobs, make = t['raw'], lambda j, s: j[1](s)
+        elif getattr(inst, 'line', False):
             for ln in t.get('split') or [t['notes']]:
                 phrase = []
                 for x in sorted(ln) + [None]:
@@ -259,7 +265,7 @@ class Piece:
             t = self.tracks[name]
             x = self._finish(name, self._track(name), pump)
             return x + amp(t['echo'][1]) * V.echo(x, int(t['echo'][0] * self.spb)) if t['echo'] else x
-        live = [k for k, t in self.tracks.items() if t['notes']]
+        live = [k for k, t in self.tracks.items() if t['notes'] or t.get('raw')]
         with ThreadPoolExecutor(3) as ex:
             done = dict(zip(live, ex.map(one, live)))
         for name in live:
@@ -283,6 +289,9 @@ class Piece:
                 wet[k] = wet[k] * (1 - .2 * back)
         rest = sum([done[k] for k in done if k not in mel] + list(wet.values()))
         mix = rest + (lead if mel else 0)
+        if self.hull:  # the whole mix through a wall: [(bar, Hz), ...]
+            f = np.exp(self.curve([(b, np.log(h)) for b, h in self.hull])).astype(np.float64)
+            mix = V._svf(np.concatenate([mix[:, -SR:], mix], 1).astype(np.float32), np.concatenate([f[-SR:], f]), .7, 0)[:, SR:]
         for a, z in self.cuts:  # silence written into the piece, in bars
             i, j, f = int(a * self.bar * self.spb), int(z * self.bar * self.spb), int(.012 * SR)
             g = np.ones(self.n, np.float32)
@@ -671,6 +680,149 @@ def every_engine_lit():
     return p
 
 
+@piece
+def exploration():
+    """Exploration. You call into the dark and your own echo comes back, two bars later, from far away. After the warm middle you call again, and
+    the echo has one wrong note. The next one starts before you have finished."""
+    p = Piece('exploration', 'Exploration', 66, 40, 'A Dorian', [(0, 'free', ''), (4, 'A', 'dorian'), (12, 'A', 'minor'), (20, 'free', '')],
+              'You call into the dark and only your echo answers. Later you call again, and the echo has one wrong note.', air=2)
+    H = p.harmony('Am9:16', 0) + p.harmony('Am9:16 | D/F#:16 | Fmaj7:16 | Em7:16', 4)
+    M = p.harmony('Am:4 | Em/G:4 | D/F#:4 | Fmaj7:4 | C/E:4 | D:4 | Dm7/F:4 | Esus4:2 E:2', 20)
+    R_ = p.harmony('Am9:12 | Bbmaj7/A:4 | D/F#:4 | Ddim/F:4', 28); p.harmony('A5:24', 34)
+    calls = [('E4:2 A4:2 | B4:3 r:1', 4), ('D4:2 A4:2 | F#4:3 r:1', 8), ('E4:1 A4:1 C5:2 | B4:1 A4:2 r:1', 12), ('G4:2 B4:2 | D5:3 r:1', 16)]
+    call, back = [n for t, b in calls for n in tune(t, b, .8)], [n for t, b in calls for n in tune(t, b + 2, .7)]
+    call += tune('E4:2 A4:2 | B4:3 r:1', 28, .8) + tune('D4:2 A4:2', 32, .75)
+    wrong = tune('E4:2 A4:2 | Bb4:3 r:1', 30, .85) + tune('D4:2 Ab4:2 | F4:2 r:2', 33, .95)
+    mid = tune('C5:2 B4:1 A4:1 | B4:3 G4:1 | A4:2 D5:2 | C5:3 A4:1 | G4:2 C5:1 E5:1 | D5:3 A4:1 | F5:2 E5:1 D5:1 | E5:2 B4:2', 20, .85)
+    bow = dict(attack=.2, release=.8, glide=.1, dip=.3, swell=.35)
+    p.track('call', -16, V.solo, .05, 'hall', -9, melody=True, wood=21, bright=.5, eq=[('hs', 4200, -4)], bend=bow)
+    p.play('call', call)
+    p.track('echo', -19, V.solo, -.3, 'void', 1, melody=True, wood=21, bright=.35, eq=[('hp', 260), ('lp', 2600)], bend=bow)
+    p.play('echo', back + wrong)
+    p.track('violins', -16, V.strings, .1, 'hall', -8, melody=True, players=10, bright=.75, bend=dict(attack=.25, release=1.0, glide=.08, swell=.3))
+    p.play('violins', mid)
+    p.track('strings', -22, V.strings, 0, 'hall', -6, players=8, bright=.45, vib=7, mute=True, bend=dict(attack=1.0, release=2.4, glide=.15, dip=.15), auto=[(4, -8), (12, -4), (20, 1), (27, 1), (29, -5), (34, -10)])
+    p.parts('strings', voices(H[1:] + M + R_, 50, 68, 4, call + mid + back + wrong))
+    p.track('basses', -22, V.strings, 0, 'hall', -10, players=4, bright=.4, vib=4, bend=dict(attack=.8, release=2, glide=.15, dip=.2), auto=[(8, -4), (20, 1), (28, -2)])
+    p.play('basses', bass(H[1:] + M + R_, 38))
+    p.track('hull', -21, V.drone, 0, 'void', -10, dark=1.3, bend=dict(attack=3, release=4, swell=0), auto=[(0, 1), (8, -3), (20, -8), (28, -3), (33, 2), (40, 1)])
+    p.play('hull', [(0, 32, 33, .8), (112, 12, 33, .8), (124, 36, 33, .9)])
+    p.track('stars', -29, V.piano, .2, 'void', -3, (1.5, -9), felt=.75, auto=[(0, 2), (20, 0), (30, 0), (36, 2)])
+    p.play('stars', [(b * 4 + o, 3, m, v) for b, o, m, v in ((0, 0, 76, .6), (1, 2, 71, .4), (3, 1, 83, .4), (6, 3, 76, .4), (10, 3, 78, .4), (14, 3, 76, .4), (18, 3, 79, .4), (37, 0, 76, .5), (38, 2, 71, .4))])
+    p.track('arp', -30, V.pluck, -.25, 'hall', -7, (.75, -8), cut=3.5, dec=.35, res=.12, auto=[(8, -8), (14, 0), (28, 0), (31, -20)])
+    p.play('arp', run([(b, min(d, 16), *x) for b, d, *x in H[2:] + M + R_[:1]], (0, 3, 1, None, 4, 2, None, 3), .5, 52, 76, (.9, .5, .7, .5)))
+    p.track('dark', -20, V.boom, 0, 'void', -5, drum=True, length=4.5)
+    p.play('dark', [(124, 1, 33 - 12, .7), (134, 1, 29 - 5, 1)])
+    return p
+
+
+@piece
+def turn_planning():
+    """Turn planning: time has stopped. Eight notes turn like a clock that does not move on; every two bars one of the eight changes. The chords
+    lean forward and do not arrive. It must be easy to think over."""
+    p = Piece('turn-planning', 'Turn Planning', 80, 48, 'F minor', [(0, 'free', '')],
+              'Time has stopped. Eight notes turn in place, and every few seconds one of them changes. Think as long as you like.', air=5)
+    H = p.harmony('Fm9:16 | Dbmaj9:16 | Abmaj7/C:16 | Bbm9:16 | Fm9:16 | Gbmaj7#11:16 | Eb7sus4:16 | C7sus4:16 | Fm9:16 | Dbmaj9:16 | Bbm9:16 | C7sus4:8 C7:8', 0)
+    seq, wheel = [0, 2, 4, 3, 5, 4, 2, 3], []
+    for k in range(24):
+        c = next(x for x in H if x[0] <= k * 8 < x[0] + x[1])
+        seq[(k * 5) % 8] = (seq[(k * 5) % 8] + 1 + k % 3) % 7
+        wheel += run([(k * 8, 8, *c[2:])], tuple(seq), .5, 56, 80, (.9, .55, .7, .55, .85, .55, .7, .55))
+    p.track('wheel', -20, V.pluck, .2, 'hall', -9, (.75, -11), cut=3.2, dec=.22, res=.12, square=.8, chorus=True, sweep=[(0, 1500), (16, 2600), (24, 1300), (36, 3000), (48, 1500)])
+    p.play('wheel', wheel)
+    p.track('tick', -31, V.ping, -.3, 'room', -8, tail=.12, metal=.6, loose=0)
+    p.play('tick', [(b, .2, 96 if b % 4 else 101, .8 if b % 4 == 0 else .5) for b in range(192)])
+    line = tune('r:8 | Ab4:6 Eb5:2 | F5:12 r:4 | Eb5:6 C5:2 | G4:8 | C5:6 Db5:2 | C5:7 r:1 | r:8 | C5:4 Eb5:4 | F5:6 Gb5:2 | F5:4 C5:4 | Bb4:12 r:4 | F5:8 | G5:7 r:1 | Ab5:6 G5:2 | F5:4 C5:4 | Eb5:12 r:4 | Db5:6 C5:2 | F5:8 | F5:8 | E5:7 r:1', 0, .7)
+    p.track('line', -19, V.pad, -.05, 'nave', -5, melody=True, cut=2600, voices=3, cents=6, spread=.4, bend=dict(attack=.5, release=1.6, glide=.2, dip=.2, swell=.3), eq=[('hp', 200)])
+    p.play('line', line)
+    p.track('pad', -23, V.pad, 0, 'nave', -7, cut=800, bend=dict(attack=1.2, release=2.5, glide=.3, dip=.1), eq=[('hp', 120)])
+    p.parts('pad', voices(H, 51, 69, 4, line))
+    p.track('low', -20, V.sub, 0, 'cabin', None, warm=.5, bend=dict(attack=.3, release=.8, glide=.1, dip=.3))
+    p.play('low', bass(H, 33, 8, .75))
+    p.track('heart', -24, V.drum, 0, 'hall', -12, drum=True, length=.7, skin=.08)
+    p.play('heart', [(b, 1, 29 + 12, .7) for b in range(0, 192, 8)] + [(b + .5, 1, 36, .4) for b in range(4, 192, 16)])
+    return p
+
+
+@piece
+def fleet_battle():
+    """Fleet battle. The first round is heard through your own hull, dull and far. Then the hatch opens. Synthwave: a straight kick, bass on the
+    off-beats, one long tune over quick chords; brass takes the answer when the big guns arrive."""
+    p = Piece('fleet-battle', 'Fleet Battle', 136, 80, 'G minor', [(0, 'G', 'harmonic')],
+              'You hear the battle through your own hull, dull and far. Then the hatch opens and it is all around you.', True, air=1.0)
+    A_, B_ = 'Gm:8 | Ebmaj7:8 | Cm7:8 | Dsus4:4 D:4', 'Eb:4 | F:4 | Gm:4 | Bb/D:4 | Eb:4 | Cm7:4 | Dsus4:4 | D/F#:4'
+    H0, H1, H2, H3 = p.harmony(A_, 0), p.harmony(A_, 8), p.harmony(A_, 16), p.harmony(B_, 24)
+    HB = p.harmony('Cm7:8 | Gm/Bb:8 | Ebmaj7:8 | Dsus4:4 D:4', 32); H4, H5, H6, H7 = p.harmony(B_, 40), p.harmony(A_, 48), p.harmony(B_, 56), p.harmony(B_, 64); H8 = p.harmony(A_, 72)
+    T = 'D5:3 C5:.5 Bb4:.5 | G4:3 r:1 | G4:1.5 Bb4:1.5 D5:1 | Bb4:3 r:1 | C5:3 D5:.5 Eb5:.5 | G5:3 Eb5:1 | D5:2 G4:2 | F#4:3 r:1'
+    U = 'G5:2 Eb5:1 F5:1 | A5:2 F5:2 | D5:2 G5:1 A5:1 | Bb5:3 F5:1 | G5:2 Bb5:1 G5:1 | Eb5:2 C5:2 | D5:2 G5:2 | F#5:3 r:1'
+    ans = 'r:4 | r:2 D4:1 G4:1 | F4:3 r:1 | r:2 G4:1 Bb4:1 | G4:3 r:1 | r:2 C4:1 Eb4:1 | A4:3 r:1 | r:2 F#4:1 A4:1'
+    a, u = tune(T, 8, .85) + tune(T, 16) + tune(T, 48), tune(U, 24, .95) + tune(U, 56) + tune(U, 64)
+    slow = tune('G4:4 Eb5:4 | D5:6 C5:2 | Bb4:4 D5:4 | A4:7 r:1', 32, .75)
+    horn = [n for b in (16, 48) for n in tune(ans, b, .8)] + [(b, d, m - 12, .8) for b, d, m, v in tune(U, 64)]
+    p.track('lead', -14.5, V.lead, .1, 'hall', -12, (.75, -13), melody=True, cut=4.5, bend=dict(attack=.015, release=.22, glide=.05, dip=.35, swell=.15))
+    p.play('lead', a + u)
+    p.track('horns', -16, V.horns, -.2, 'nave', -10, melody=True, players=6, bright=1.05, formant=500, bend=dict(attack=.06, release=.35, glide=.04, swell=.3))
+    p.play('horns', horn + slow + tune('D4:3 C4:.5 Bb3:.5 | G3:4', 0, .7) + tune('D4:3 C4:.5 Bb3:.5 | G3:4', 72, .7))
+    up = a + u + slow
+    p.track('pad', -23, V.pad, 0, 'nave', -9, duck=.5, cut=1700, eq=[('hp', 180)], bend=dict(attack=.15, release=.7, glide=.05, dip=.15), auto=[(0, 1), (8, -2), (24, 0), (32, 3), (40, 0), (72, 0)])
+    p.parts('pad', voices(H0 + H1 + H2 + H3 + HB + H4 + H5 + H6 + H7 + H8, 53, 71, 4, up))
+    p.track('bass', -19.5, V.pluck, 0, 'cabin', -20, duck=.55, cut=7, dec=.15, res=.22, square=.7, loose=.001, sat=1.5, width=.4, sweep=[(0, 900), (31, 3500), (32, 500), (40, 1200), (47.9, 6000), (48, 3500), (72, 2500), (80, 900)])
+    p.play('bass', [(b + i / 4, .2, near(r, 40) + (12 if i % 4 == 2 else 0), .95 if i % 4 == 2 else .6) for b, d, r, *_ in p.harm for i in range(int(d * 4)) if i % 4])
+    p.track('sub', -20, V.sub, 0, 'cabin', None, duck=.7, bend=dict(attack=.015, release=.08, glide=.02, dip=.2, swell=0)); p.play('sub', bass(p.harm, 32, 4, .97))
+    p.track('arp', -26, V.pluck, .35, 'hall', -12, (.75, -10), duck=.3, chorus=True, cut=7, dec=.12, auto=[(8, -4), (24, 0), (32, -20), (40, -4), (48, 0), (72, -3), (80, -8)])
+    p.play('arp', run(p.harm, (0, 2, 4, 5, 3, 4, 2, 3), .25, 58, 82, (.95, .5, .7, .5)))
+    p.track('stab', -21, V.stab, -.1, 'hall', -11, (.75, -13), duck=.3, eq=[('hp', 200)])
+    for ln in voices(H3 + H6 + H7, 57, 74, 3, up):
+        p.play('stab', [(b + q, .4, m, v) for b, d, m, _ in ln for q0 in range(0, int(d), 4) for q, v in ((q0, .9), (q0 + 1.5, .7), (q0 + 3, .75))])
+    p.track('crowd', -21, V.choir, 0, 'nave', -8, vowel='ah', players=12, duck=.2, bend=dict(attack=.15, release=.7, glide=.07, dip=.2)); p.parts('crowd', voices(H7, 58, 76, 4, up))
+    drum_kit(p, -13.5, -14, -27.5); p.tracks['snare']['kw'] = dict(length=.2, crack=1.05, body_=.95); p.tracks['snare']['room'], p.tracks['snare']['wet'] = 'hall', -12
+    on = [*range(0, 32), *range(48, 76)]
+    p.steps('kick', on, 'X...X...X...X...', 31); p.steps('snare', [b for b in on if b % 8 != 7], '....X.......X...', 53); p.steps('snare', [b for b in on if b % 8 == 7], '....X...o.x.X.xx', 53)
+    p.steps('hats', on, ('o.x-o.x-o.x-o.xo', 'o.x-o.x-o.xoo.x-'), 60); p.steps('ride', [*range(24, 32), *range(56, 72)], '..x...x...x...x.', 60)
+    p.track('toms', -18.5, V.drum, 0, 'hall', -9, drum=True, length=.8, skin=.3); p.steps('toms', [7, 15, 23, 55, 63], '..........x.x.x.', 43); p.steps('toms', range(32, 40, 2), 'X.....x.........', 36); p.steps('toms', range(40, 47), 'x..x..x.x..x..x.', 38, .8)
+    p.steps('snare', range(44, 46), 'o...o...o...o...', 53, .5); p.steps('snare', [46], 'o.o.o.o.x.x.x.x.', 53, .7); p.steps('snare', [47], 'xxxxxxxx........', 53, .9)
+    p.play('crash', [(b * 4, 1, 60, 1) for b in (8, 16, 24, 32, 48, 56, 64, 72)])
+    p.track('drop', -17, V.boom, 0, 'hall', -12, drum=True); p.play('drop', [(b * 4, 1, 31, 1) for b in (8, 32, 48, 64)])
+    p.track('rise', -21, V.rise, 0, 'hall', -10, drum=True); p.play('rise', [(184, 6, 50, .9), (184, 6, 57, .8), (28, 4, 50, .6)])
+    p.hull = [(0, 260), (6, 420), (7.8, 1200), (8, 19000), (74, 19000), (79, 400), (80, 260)]
+    p.cuts = [(47.55, 47.98)]
+    return p
+
+
+HUMAN, STEEL = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10), (1, 2.13, 3.41, 4.02, 5.61, 6.27, 7.83, 9.1, 10.9, 12.7)
+
+
+@piece
+def xenoform():
+    """Xenoform encounter. People sing one clean fifth. Something sings it back: the first answer is almost right, each later one is nearer, louder
+    and more wrong, until the people stop. Silence is used as a part. No drums keep time, because nothing here keeps time."""
+    p = Piece('xenoform', 'Xenoform Encounter', 60, 36, 'none; one fifth on D, sung back wrong', [(0, 'free', '')],
+              'People sing one clean interval. Something sings it back, and each time it is nearer, louder and more wrong. Then the people stop.', kind='the-aberrant', air=5)
+    p.track('people', -22, V.choir, 0, 'nave', -5, vowel='oo', to='oh', players=9, bend=dict(attack=1.4, release=2.0, glide=.3, dip=.1, vib_wait=1))
+    p.parts('people', [[(0, 7, 50, .8), (32, 6, 50, .8), (60, 5, 50, .7), (84, 3.2, 50, .9)], [(0, 7, 57, .8), (32, 6, 57, .8), (60, 5, 57, .7), (84, 3.2, 57, .9)]])
+    p.track('answer', -17, None, 0, 'void', -5)
+    for b, d, gap, warp, v, far in ((14, 11, 7.0, .15, .45, 26), (43, 11, 6.55, .45, .65, 14), (69, 10, 6.2, .8, .85, 7), (88, 10, 5.6, 1.0, 1.0, 3)):
+        r1 = [h * (1 - warp) + s * warp for h, s in zip(HUMAN, STEEL)]
+        for k, m in enumerate((50, 50 + gap)):
+            p.raw('answer', b, lambda s, m=m, d=d, r1=r1, v=v, k=k, w=warp: V.spectrum(m, m - (1.5 + 2 * k) * w, d, s, HUMAN, r1, a=1.2, r=1.5, tilt=1.15 - .5 * w, shiver=.8 * w, v=v))
+    p.track('sink', -24, None, 0, 'void', -8, eq=[('lp', 900)], auto=[(0, -14), (2, -14), (6, 0), (7.5, -12), (10, -12), (13, 1), (15, -10), (17, -6), (19, 2), (21, -8), (22, 3), (31, 5), (32, 2), (36, -14)])
+    for i in range(18):  # tones that sink all the time and never get lower
+        p.raw('sink', i * 8, lambda s, i=i: V.spectrum(62, 26, 40, s, (1, 1.006, 2.0), a=14, r=14, tilt=.7, v=.7))
+    p.track('teeth', -20.5, None, 0, 'hall', -8, auto=[(0, 0), (22, 0), (31, 4)])
+    for b, d, a0, a1, n in ((26, 5, 88, 76, 9), (55, 6, 91, 74, 12), (99, 11, 98, 71, 22), (118, 8, 74, 97, 22)):
+        for k in range(n):
+            q = (k * .618) % 1
+            p.raw('teeth', b + q * d * .3, lambda s, a0=a0, a1=a1, q=q, d=d: V.spectrum(a0 + 9 * (q - .5), a1 + .9 * (q - .5), d * (.95 - .3 * q), s, (1, 2.03, 3.3), a=d * .55, r=.12, tilt=1.6, shiver=.5, v=.5))
+    p.track('throat', -16, V.creature, 0, 'nave', -8, size=.62, rough=.8, under=1.0, eq=[('hs', 1500, 6)], bend=dict(attack=.5, release=.8, glide=1.2, dip=.05, swell=.6, scoop=5, fall=7))
+    p.play('throat', [(50, 5, 33, .5), (77, 6, 31, .75), (100, 5, 36, .9), (105, 5, 29, 1.0), (127, 4, 27, 1.0)])
+    p.track('blow', -14, V.boom, 0, 'void', -7, drum=True, length=4.5); p.play('blow', [(25, 1, 22, .5), (54, 1, 23, .7), (87.4, 1, 24, .9), (110, 1, 22, 1), (126.5, 1, 21, 1)])
+    p.track('brass', -16, V.horns, 0, 'nave', -8, formant=640, players=3, bright=1.3, edge=2.2, bend=dict(attack=.9, release=.25, glide=.5, dip=.1, swell=.7, fall=2))
+    p.parts('brass', [[(87.4, 5, m, .8), (110, 6, m - 1, 1.0), (126.5, 4, m + 1, 1.0)] for m in (38, 39, 45, 51.5, 56)])
+    p.track('step', -18, V.drum, 0, 'hall', -10, drum=True, loose=0, length=1.0, skin=.12, sag=3); p.play('step', [(b, 1, 31, v) for b, v in ((28, .5), (30.7, .55), (57, .6), (58.4, .65), (60.9, .6), (79, .7), (80.2, .75), (81.1, .8), (82.6, .8), (95, .9), (96.1, .9), (96.9, .95), (97.5, 1), (97.9, 1))])
+    p.cuts = [(24.35, 24.75), (31.1, 31.6), (33.2, 33.9)]
+    return p
+
+
 # ============================================================ files
 def encode(x, path, title):
     """MP3 at the highest average rate that keeps the file under 1.8 MB, at most 160 kbps; the level goes down until the true peak is under -1."""
@@ -701,7 +853,7 @@ def make(name, out, pics):
     path = Path(out) / 'music' / f'{name}.mp3'
     y = encode(p.render(), path, p.title)
     m.update(sound(p, y), mb=round(path.stat().st_size / 1e6, 2), extra=y.shape[1] - p.n)
-    merge(out, [dict(cue=name, title=p.title, direction=p.kind, form='full', file=f'music/{name}.mp3', bpm=p.bpm, key=p.key, seconds=round(p.n / SR, 2), combat=p.combat, idea=p.idea, carries=p.carries)])
+    merge(out, [dict(cue=name, title=p.title, direction=p.kind, form='full', file=f'music/{name}.mp3', bpm=p.bpm, key=p.key, seconds=round(p.n / SR, 2), combat=p.combat, idea=p.idea, carries=p.carries) | p.row])
     if pics:
         pictures(p, y, Path(pics))
         (Path(pics) / f'{name}.json').write_text(json.dumps(m, default=float) + '\n')

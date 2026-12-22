@@ -428,6 +428,22 @@ def piano(m, d, v, seed, felt=.6, t=1.0):
     return fade((x * e + thump) * .5, .0015, .05)
 
 
+def gut(m, d, v, seed, pos=.21, bright=1.0, length=1.0):
+    """A plucked string on a small wooden box, near the listener."""
+    f0, r = float(hz(m)), RNG(seed)
+    k = np.arange(1, int(min(30, 8500 / f0)) + 1)
+    f = k * f0 * np.sqrt(1 + 6e-5 * k * k)
+    a = np.abs(np.sin(np.pi * k * (pos + r.uniform(-.02, .02)))) / k * np.exp(-f / (900 + 3200 * v * bright))
+    t60 = length * 5.5 * 2 ** (-(m - 45) / 18) / (1 + (f / 900) ** 1.2) + .06
+    n = int(min(d + .5, 6) * SR)
+    x = _modes(n, np.concatenate([f, f * 1.0006]), np.concatenate([a, .5 * a]) * v, np.concatenate([t60, t60 * .7]), np.zeros(2 * len(k)), np.full(2 * len(k), 1.05), np.full(2 * len(k), .95))
+    x += _modes(n, np.array([104., 196, 392]), np.array([.12, .10, .05]) * v, np.array([.14, .1, .06]), np.zeros(3), np.ones(3), np.ones(3))
+    g = int(d * SR)
+    if g < n:
+        x[:, g:] *= np.exp(-np.arange(n - g) / (.07 * SR)).astype(F32)
+    return fade(x * .9, .001, .03)
+
+
 def ping(m, d, v, seed, tail=4.0, metal=.25):
     """The beacon: a clean tone with a trace of glass."""
     f0 = float(hz(m))
@@ -647,7 +663,7 @@ def master(x, target=-16.0, ceiling=-1.9, glue=2.0, air=0.0):
 
 def selftest():
     lines = dict(strings=strings, solo=solo, horns=horns, choir=choir, creature=creature, pad=pad, lead=lead, growl=growl, reese=reese, sub=sub, drone=drone)
-    hits = dict(piano=piano, ping=ping, pluck=pluck, stab=stab, spicc=spicc, bronze=bronze, kick=kick, snare=snare, hat=hat, crash=crash, drum=drum, boom=boom, rise=rise)
+    hits = dict(piano=piano, gut=gut, ping=ping, pluck=pluck, stab=stab, spicc=spicc, bronze=bronze, kick=kick, snare=snare, hat=hat, crash=crash, drum=drum, boom=boom, rise=rise)
     bad = 0
     for name, fn in {**lines, **hits}.items():
         m = 57 if name not in ('kick', 'drum', 'boom', 'sub') else 33
