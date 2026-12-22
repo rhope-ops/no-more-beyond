@@ -63,7 +63,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Shuttles do not fly into nothing at a port: each berth has a small hangar with an iris and a force field.
 - Every part of a ship or station is physically connected (check: `previews/westerlund/connect.mjs`).
 - Railguns and beams are often built into the spine of larger ships, some as a ship wrapped round its gun. Smaller guns sit on hardpoints. Not every ship has one.
-- Mining: no physical rock breakers. Large lasers break a rock into chunks; crew, also in mining suits, process the chunks. Small ships shoot anchors into chunks and tow them to the larger ship.
+- Mining: no physical rock breakers. Large lasers break a rock into chunks; crew, also in mining suits, process the chunks. Small ships catch chunks with a net or several small hooks (changed on 2026-12-22) and tow them to the larger ship.
 - JSN: both languages stay. Language A: the small and the large ship are flat; the capital ship is 4 slabs and the Sovereign 6 slabs, fused radially round the long axis, so that slabs are rolled 90 degrees and not all flat. Language B changes little.
 - Ships that hide their cargo open doors, and the containers physically move in and out. Stations do the same; those with cargo outside, such as the Spacers and some Exun, move containers along the outside.
 - Spacer ships and stations have clear greenhouses: terrestrial life in the far corners of space.
@@ -72,6 +72,22 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Destruction (2026-12-22): it must not cost frame rate. A fight keeps the hull mesh, the materials and the draw calls near those of the whole ship.
 - Cargo (2026-12-22): containers move without stutter, have more than one color on each ship, and do not go through hulls or each other.
 - The other 4 factions (2026-12-22): built now, 2 languages each. NMB Corp: Clean Room, Long Haul. Golden Federation: Line of State, Regalia. Accelerationists: Ribcage, Second Skin. Xenoforms: Accretion, Absent Body. Assumption (confidence medium): the Xenoforms have no port, no module guide and no crew messages, because nobody can tell what they are.
+
+## Who the factions are (the Maintainer, 2026-12-22)
+
+| Faction | Names | Who they are |
+|---|---|---|
+| Golden Federation | Enemies: "Feddies", "Golden Fuckers" | Saturnians. Imperialists: friend or foe, nothing else. Massive resources from the rings and moons of Saturn |
+| No More Beyond Corporation (NMB) | | Worldless xenohumans, genefused with trace Xenoform DNA. Exotic technologies and ultra-rare resources from Xenoform territory. Apolitical, only credits. Smaller ships, smaller fleets, terrifying power |
+| Jovian Systems Navy (JSN) | Enemies: "Jupes" | Benevolent alliance-builders, diplomatic |
+| Extrasolar Union (before: Exun) | Themselves: "The Union" | In their own eyes the rightful rulers of Sol and beyond. They despise the Golden Federation and all other "pretenders" to the empire of men |
+| Spacers | | Nomadic humans who never set foot on a world. Traders, scavengers, dealers of information. Peaceful unless provoked |
+| Xenoform Threats (XFT) | | Enigmatic, all-powerful, unknowable. Goals unknown. Guardians of nevenite |
+| Perdition's Reach (before: metahuman accelerationists) | "Reachers" | They believe that only submission to the Xenoforms saves the human race, so they destroy human colonies and fleets. Unpredictable, dangerous |
+
+- Assumption (confidence medium): the Union keeps the inner planets (Earth, Mars, Luna and Mercury; decision of 2026-12-21).
+- Assumption (confidence medium): the Union and the Federation do not trade with each other, NMB trades with both, and nobody trades with Perdition's Reach.
+- Small mining craft have no harpoon: they deploy a net, or several small hooks at the same time, to hold a rock. Language A has the net, language B the hooks.
 
 ## The living war (the Maintainer, 2026-12-21)
 

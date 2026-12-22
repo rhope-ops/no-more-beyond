@@ -38,7 +38,7 @@ class Berth {
     this.slots = []; for (let r = 0; r < S.deck.rows; r++) for (let c = 0; c < S.deck.cols; c++) this.slots.push({ at: [column(S, c), 0, l * .87 + r * s * 1.7], load: null, kept: false, col: c, row: r });
     this.long = column(S, S.deck.cols - 1) + l * .65; this.wide = [l * .62, l * .87 + (S.deck.rows - .4) * s * 1.7]; this.high = s * 3; this.top = spec.clear + s * 4; this.deck = this.top; this.lift = 0;
     // one worker for each column. It never leaves the plane of its column, so workers and their loads never meet
-    this.workers = []; for (let k = 0, go = true; go; k++) { go = false; for (const [kind, n] of S.workers) if (k < n) { go = true; const col = this.workers.length, crane = kind === 'crane'; this.workers.push({ kind, ...WORKERS[kind], grab: WORKERS[kind].grab * S.slow, col, home: [column(S, col), crane ? this.high : s * .6, this.wide[1] + s * (crane ? -1.1 : 1.6)], load: null, job: null, wait: 0, low: null, asks: null }); } }
+    this.workers = []; for (let k = 0, go = true; go; k++) { go = false; for (const [kind, n] of S.workers) if (k < n) { go = true; const col = this.workers.length, crane = kind === 'crane'; this.workers.push({ kind, trade: kind, ...WORKERS[kind], grab: WORKERS[kind].grab * S.slow, col, home: [column(S, col), crane ? this.high : s * .6, this.wide[1] + s * (crane ? -1.1 : 1.6)], load: null, job: null, wait: 0, low: null, asks: null }); } }
     for (const w of this.workers) w.move = new Mover(w.home);        // worker positions are relative to the deck height
   }
   world([a, u, s]) { return [this.p[0] + a, this.p[1] + this.up[1] * u + this.side[1] * s, this.p[2] + this.up[2] * u + this.side[2] * s]; }
@@ -66,6 +66,11 @@ class Berth {
   }
   // may a worker go down to a slot? Not while a load still has to pass there
   quiet(q) { const l = this.port.size.box.l * 1.15; return !this.hauls.some((h) => { if (!this.beside(q, h.slot) || h.slot.col < q.col) return false; const a = this.haulAt(h).p[0]; return h.way === 'in' ? a > q.at[0] - l : a < q.at[0] + l || h.slot === q; }); }
+  // the hatches of a ship can all lie under workers who do not move a kind of goods. Then the crew at an open hatch moves it too: a single worker gets a second one for a container
+  suit(ship, w) {
+    if (w.trade !== 'pair' && w.trade !== 'hand') return; const can = (way) => this.workers.some((v) => ship.model.hatches[v.col].ok && WORKERS[v.trade].does.includes(way)), box = can('box'), kind = box ? w.trade : 'pair';
+    if (w.kind !== kind) Object.assign(w, WORKERS[kind], { kind, grab: WORKERS[kind].grab * this.port.size.slow }); w.does = box && can('crate') ? WORKERS[kind].does : ['box', 'crate'];
+  }
   get idle() { return this.workers.every((w) => !w.job); }
 }
 
@@ -104,12 +109,16 @@ class Shuttle {
     const { port, move } = this, p = move.p, s = port.here.find((q) => q !== this.to?.ship && (q.want || !AT_BERTH.has(q.state)) && port.gap(q, q.want || q.move.way, p) < 1.02) || (this.by?.state === 'hold' && this.by.move.still ? this.by : null); this.held = 0; this.by = null; if (!s || this.close) return;
     const home = port.pad(this.from); if (p[0] < port.gate() - 1 && Math.hypot(p[1] - home[1], p[2] - home[2]) < 1) { if (this.to.ship) this.to.ship.guest = null; if (this.pad !== this.from) this.take(this.from); this.to = { pad: this.pad }; this.state = 'land'; move.go(home); return; }
     const c = s.move.p, d = [0, p[1] - c[1], p[2] - c[2]], n = len(d), w = port.space(s) * 1.15; this.side = this.state === 'aside' ? -this.side : 1; const u = n > 1 ? d.map((x) => x / n) : [0, 1, 0], away = this.side > 0 ? u : [0, -u[2], u[1]];
-    this.state = 'aside'; move.go(add(p, away, Math.max(20, w - (this.side > 0 ? n : 0))));
+    const go = add(p, away, Math.max(20, w - (this.side > 0 ? n : 0))), asks = port.here.filter((q) => q.want), open = (to) => !this.bars(to, len(sub(to, p))) && asks.every((q) => port.gap(q, q.want, to) >= 1.02);
+    let to = open(go) ? go : null; for (const m of [1, 1.7, 2.6]) for (let i = 0; i < 10 && !to; i++) { const a = i / 8 * Math.PI * 2, q = add(p, i < 8 ? [0, Math.cos(a), Math.sin(a)] : [i === 8 ? 1 : -1, 0, 0], w * m); if (open(q)) to = q; } // the usual way out is closed: the shortest open one of ten
+    this.state = 'aside'; move.go(to || go);
   }
   // it never enters the path that a moving ship still has to fly. A ship starts only when its path is empty (see Port.empty)
-  blocked() {
-    const { port, move } = this, p = move.p, d = sub(move.way[0], p), n = len(d) || 1, far = Math.min(n, 30 + move.v ** 2 / SHUTTLE.push[port.spec.size - 1]);
-    for (const s of port.here) { if (s === this.to?.ship || (!s.want && s.move.still && AT_BERTH.has(s.state))) continue; for (const way of len(sub(s.move.p, p)) < s.model.len + port.space(s) + far ? [s.want || s.move.way, []] : [s.want || s.move.way]) { const now = port.gap(s, way, p); for (const k of [.33, .66, 1]) { const g = port.gap(s, way, add(p, d, far * k / n)); if (g < 1 && g < now - 1e-9) { this.by = s; return true; } } } } return false; // the path, and the ship itself: a way out of the path must not lead through the hull
+  blocked() { const to = this.move.way[0], n = len(sub(to, this.move.p)); const s = this.bars(to, Math.min(n, 30 + this.move.v ** 2 / SHUTTLE.push[this.port.spec.size - 1])); if (s) this.by = s; return !!s; }
+  // the ship that closes the first `far` metres of the way to a place, or null. The path counts, and the ship itself: a way out of the path must not lead through the hull
+  bars(to, far) {
+    const { port } = this, p = this.move.p, d = sub(to, p), n = len(d) || 1;
+    for (const s of port.here) { if (s === this.to?.ship || (!s.want && s.move.still && AT_BERTH.has(s.state))) continue; for (const way of len(sub(s.move.p, p)) < s.model.len + port.space(s) + far ? [s.want || s.move.way, []] : [s.want || s.move.way]) { const now = port.gap(s, way, p); for (const k of [.33, .66, 1]) { const g = port.gap(s, way, add(p, d, far * k / n)); if (g < 1 && g < now - 1e-9) return s; } } } return null;
   }
   // two shuttles: the one with the higher number stops when they would come too near in the next seconds, but never in the path of the other
   yields() {
@@ -217,7 +226,7 @@ export class Port {
   }
   // the next job for a worker: bring a sold load off the ship, or put a bought load on it
   find(ship, b, w) {
-    if (!ship.model.hatches[w.col].ok) return false;
+    if (!ship.model.hatches[w.col].ok) return false; b.suit(ship, w);
     for (const g of [...w.does.flatMap((k) => Object.keys(GOODS).filter((x) => GOODS[x].way === k))].sort((x, y) => (ship.hold[y] - ship.hold[x]) || 0)) {
       if (ship.hold[g] >= 1 && !ship.buys.includes(g)) { const q = b.free((x) => !x.load, w); if (q && this.deal(ship, g, 'in')) { ship.hold[g]--; q.kept = true; return this.send(w, { way: 'in', good: g, slot: q, from: b.hatch(w), to: q.at, load: { id: this.count1++, good: g, way: 'in' } }, b); } }
       const q = b.free((x) => x.load?.good === g && x.load.way === 'out' && x.load.ship === ship, w); if (q) { q.kept = true; return this.send(w, { way: 'out', good: g, slot: q, from: q.at, to: b.hatch(w) }, b); }

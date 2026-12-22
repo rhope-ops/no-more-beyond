@@ -8,18 +8,18 @@ export const FACTIONS = [
 ];
 // Second round: one language per faction, two to choose from. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
 export const FLEETS = [
-  ['f2-spc', 'Spacers', 'Working haulers owned by families. Standard parts, clamped on where they are needed.', 'spc'],
-  ['f2-exu', 'Exun', 'The navy of the inner planets: Earth, Mars, Luna and Mercury.', 'exu'],
-  ['f2-jsn', 'Jovian Systems Navy', 'Black and silent. The weapons stay behind doors until the fight starts.', 'jsn'],
-  ['f2-nmb', 'NMB Corp', 'Corporate money: white ceramic, black glass, one saffron line. The guns are a line in the budget.', 'nmb'],
-  ['f2-gfd', 'Golden Federation', 'An old state that still parades, with old guns in good order.', 'gfd'],
-  ['f2-mma', 'Accelerationists', 'People who leave the human body behind. They copy the Xenoforms, but the copy has tells.', 'mma'],
-  ['f2-xft', 'Xenoforms', 'Machines that build themselves. Nobody can tell what a part does.', 'xft', true],
+  ['f2-spc', 'Spacers', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
+  ['f2-exu', 'Extrasolar Union', '“The Union”. In their own eyes, the rightful rulers of Sol and of all that is beyond it. Everybody else is a pretender.', 'exu'],
+  ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. Diplomats who build alliances. Their weapons stay behind doors until talk has failed.', 'jsn'],
+  ['f2-nmb', 'No More Beyond Corp.', 'Xenohumans without a world, with a trace of Xenoform DNA. They sell what others dare not collect. Few ships, small ships, terrible power.', 'nmb'],
+  ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire on Saturn, rich from its rings and moons. You are a friend or an enemy, and nothing else.', 'gfd'],
+  ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
+  ['f2-xft', 'Xenoform Threats', 'They guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
 ];
 export const KINDS = [['ship', 'Ships'], ['craft', 'Small craft'], ['station', 'Stations'], ['port', 'Port'], ['mod', 'Modules']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
-export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Anchor tug'] };
+export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'] };
 export const CLASSES = [['f', 'Frigate'], ['c', 'Cruiser'], ['b', 'Capital ship']];
 export const DIRECTIONS = [
   ['c', 'Cold Frontier', 'Lonely, quiet, real'],

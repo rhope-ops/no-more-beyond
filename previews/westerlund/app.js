@@ -54,7 +54,7 @@ function rate(key, name) { const w = el('div', { className: 'rate', attr: { role
 function paint() { for (const w of $$('.rate')) for (const b of w.children) b.setAttribute('aria-pressed', picks[w.dataset.key]?.r === b.dataset.r);
   for (const c of $$('.cell')) c.className = `cell r-${picks[c.dataset.key]?.r || ''}`;
   for (const b of $$('#factions button')) { const n = Object.entries(picks).filter(([k, v]) => k.startsWith(`ship-${b.dataset.f}-`) && v.r).length; $('small', b).textContent = `${n} of 27`; }
-  for (const b of $$('#fleets button')) { const n = Object.entries(picks).filter(([k, v]) => k.startsWith(`fleet2-${b.dataset.f.slice(3)}-`) && /\d$/.test(k) && v.r).length; $('small', b).textContent = `${n} of ${2 * Object.values(SIZES).flat().length}`; } }
+  for (const b of $$('#fleets button')) { const n = Object.entries(picks).filter(([k, v]) => k.startsWith(`fleet2-${b.dataset.f.slice(3)}-`) && /\d$/.test(k) && v.r).length; $('small', b).textContent = `${n} of ${2 * Object.entries(SIZES).filter(([k]) => k !== 'port' || b.dataset.f !== 'f2-xft').flatMap(([, v]) => v).length}`; } }
 (async () => { keepLocal(); tell(); const free = setTimeout(() => { ready = true; noteSync(); }, 15000); try { db = await window.claude?.use?.('db'); } catch { db = null; } clearTimeout(free); if (!db) { ready = true; noteSync(); } tell(); if (db) sync(); })();
 function noteBox(key, label) { const t = el('textarea', { rows: 2, value: picks[key]?.n || '', id: `note-${key}`, readOnly: !ready }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
 // Each key press is stored before anything else runs, so the stored text is always the newest: also in a box that has the focus, and in a second tab.
@@ -238,7 +238,7 @@ function battle(u, tog) {
   return el('div', { id: 'battle' }, el('p', { className: 'facts', textContent: S.f === 'f2-xft' ? 'Nobody can tell what is inside.' : u?.kit ? (u.hides ? `Hidden inside: ${u.kit.join(', ')}.` : `${u.kit.join(', ')}.`) : '' }),
     el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Weapon' } }, ...Object.entries(WEAPONS).map(([k, w]) => tog(w.name, S.gun === k, () => { S.gun = k; keep(); dom(); }))),
     el('p', { className: 'facts', textContent: 'Click the hull to shoot there. The result is simulated, so the same shot can end in a different way.' }),
-    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), u?.hides ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
+    el('div', { className: 'row' }, act('b-shot', 'Shoot at random', salvo), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
     el('ol', { id: 'log', attr: { 'aria-label': 'What happened', 'aria-live': 'polite' } }), el('div', { id: 'left' }));
 }
 function logs(u) {

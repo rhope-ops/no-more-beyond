@@ -9,8 +9,8 @@ export const WEAPONS = {
 };
 // how much a joint takes before it can fail, and how each navy acts under fire
 const HOLD = { loose: .8, weak: 2, tear: 1.6, hab: 4.5, frame: 9 };
-export const DOCTRINE = { spc: { nerve: [.25, .8], dump: .8, scuttle: .04 }, exu: { nerve: [.5, 1.1], dump: .35, scuttle: .1 }, jsn: { nerve: [.6, 1.3], dump: 0, scuttle: .45 },
-  nmb: { nerve: [.2, .6], dump: .6, scuttle: .15 }, gfd: { nerve: [.8, 1.6], dump: .1, scuttle: .25 }, mma: { nerve: [.7, 1.5], dump: .15, scuttle: .3 }, xft: { nerve: [9, 9], dump: 0, scuttle: 0 } };
+export const DOCTRINE = { spc: { nerve: [.25, .8], dump: .8, scuttle: .04 }, exu: { nerve: [.5, 1.1], dump: .35, scuttle: .1 }, jsn: { nerve: [.5, 1.1], dump: 0, scuttle: .2 },
+  nmb: { nerve: [.2, .6], dump: .6, scuttle: .15 }, gfd: { nerve: [.8, 1.6], dump: .1, scuttle: .25 }, mma: { nerve: [1.2, 2], dump: 0, scuttle: .5 }, xft: { nerve: [9, 9], dump: 0, scuttle: 0 } };
 // Xenoforms: no crew, and nobody can tell what a part is. The log says only what a person can see
 const ODD = { reactor: 'The light inside changes', blast: 'A discharge. The cause is not known', mod: 'Some of the parts stop moving', fire: 'Something burns. It is not fuel', joint: 'The parts bend, but they hold', part: 'A piece comes away', crew: '', cargo: '', pod: '' };
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], len = (a) => Math.hypot(a[0], a[1], a[2]);
