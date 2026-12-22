@@ -271,6 +271,11 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - Working text for the builders: one mind and no crew, so no windows, bridge or crew ring; the brain core is the only escape pod; tissue only where it does work; no skeleton or animal figures.
 - DEC (the Maintainer, 2026-12-22, "Yes, minds return"): a Reach mind can escape a lost fight in its core and come back later in a new body. Working text: the same mind keeps its name and remembers the player; only the loss of the core kills it for good.
 
+### New faction: the Congress (the Maintainer, 2026-12-22)
+
+- "The "Congress". It's composed of digital humans that can inhabit machine bodies at will. the stronger the consciousness, the more bodies it can possess. unlike the Reach, where a pilot is the whole ship, the Congress' pilots take on as many bodies as they can to act like crew. they are not artificial intelligences and undergo a transfer process that takes their minds from flesh to machine. their ships are smooth, spherical typically, and incompatible with normal humans. while Reach has adjusted life support mechanisms, Congress ships have almost none. both Reach and Congress ships should support unusual weapons platforms that normal human ships could not due to their unique internal conditions."
+- Id in the code: `cng`. The first picture goes to the Maintainer before the fleet is built.
+
 ## Finish of the visuals (2026-12-22)
 
 - The skies, the worlds and the wormholes set the level. Each other effect must reach it. Each item on the page has a rating of its finish: 1 rework, 2 needs some improvement, 3 perfect (field `q` of a pick). It is separate from Yes, Maybe and No. The rating of the owner wins over the rating of Claude (`previews/westerlund/ranks.js`).
