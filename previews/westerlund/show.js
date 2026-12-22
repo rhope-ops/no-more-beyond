@@ -26,6 +26,7 @@ const WEAK = {
   guns: '{a1} is too dark.', missiles: '{c2} is too dark.', shields: 'The dust of {c3} is always visible.', modules: '{c3} is too dark.', camera: 'Time in {a1} makes small jumps.',
   planets: '{c1}, {l1} and {c3} make a short pause when they open.', gates: '{a3} is dark before the gate opens. The ships in {l3} look small, and a dotted line shows on one blade.', mining: 'The rock in {l3} goes through the cargo at the end.',
   hex: 'Some courses in {c2} have hard corners.', map: 'The names in {l1} are crowded. {a1} needs the most computer time.',
+  build: 'Only {l1} has the large frame. Armor thickness is a sample and becomes much larger with the real combat rules.', scales: '{a2} is too dark. The bone plates in {l3} look a little like leaves from far away.',
   menu: 'New game opens its pages, but no game starts. Two plates in {l2} hide the last ships.', flight: 'Labels can cross the rocks.', combat: 'The enemy ship in {c2} is small and crowded.' };
 // the name of a column: a direction, or what the element calls it (dirs)
 const label = (e, id) => e.dirs?.[id[0]] || DIRECTIONS.find((d) => d[0] === id[0])[1];
