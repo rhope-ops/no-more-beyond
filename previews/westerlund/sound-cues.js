@@ -5,7 +5,7 @@
 
 // name -> file (sound.version), level of this file
 const FILE = {
-  // first list. The calm versions; missile-impact 1 is not used, because its spray of metal has many small clicks
+  // first list: tools/music/westerlund_sfx.py
   rail: ['railgun-fire.1'], rail2: ['railgun-fire.2'], rail3: ['railgun-fire.3'], auto: ['autocannon-burst.3', .8], laser: ['laser-beam.1', .6], launch: ['missile-launch.2'], cold: ['missile-launch.1'], volley: ['missile-launch.4'],
   boom: ['missile-impact.2'], boom2: ['missile-impact.3'], inside: ['missile-impact.3', .9], hit: ['armor-hit.4'], slab: ['armor-hit.1'], glance: ['armor-hit.2', .8], shield: ['shield-hit.1'], shield2: ['shield-hit.3'], down: ['shield-collapse.1'], down2: ['shield-collapse.3'],
   shear: ['module-break.1'], snap: ['module-break.3'], seize: ['power-failure.3'], vent: ['hull-breach-venting.1'], leak: ['hull-breach-venting.2'], buckle: ['hull-breach-venting.3'], broken: ['ship-death.1'], chain: ['mine.3'], reactor: ['ship-death.3'],

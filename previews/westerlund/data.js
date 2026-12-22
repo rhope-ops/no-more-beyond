@@ -21,7 +21,7 @@ export const KINDS = [['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small cra
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
 export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'], yard: ['Small', 'Medium', 'Large', 'Sovereign'], def: ['Defense 1', 'Defense 2', 'Defense 3', 'Defense 4'] };
 // How many shipyards and defenses each fleet has now (works-<fleet>.js). A fleet that is not here has none yet, and its buttons say so
-export const WORKS = { exu: { yard: 1, def: 1 } };
+export const WORKS = { exu: { yard: 1, def: 2 } };
 export const MADE = (f, kind) => (kind === 'yard' || kind === 'def' ? WORKS[f.replace('f2-', '')]?.[kind] || 0 : Infinity);
 // The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies, Y the shipyards, D the defenses. Every set of a faction can appear in a game: a new game picks at random
 export const SETS = (kind) => ({ role: ['R'], colony: ['K'], yard: ['Y'], def: ['D'] })[kind] || ['A', 'B'];
@@ -51,6 +51,10 @@ export const CUES = [
   ['theme-reach', 'Perdition’s Reach', 'New: faction theme'],
   ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
   ['battle-two-factions', 'Battle of two factions', 'New: Federation against Union, a first test'],
+  ['scene-gate', 'Precursor gate', 'New: scene, with three loops'],
+  ['scene-capital', 'Capital', 'New: scene'],
+  ['scene-boarding', 'Boarding', 'New: scene'],
+  ['scene-hiding', 'Hiding', 'New: scene, with three layers to add'],
   ['perihelion', 'Perihelion', 'Track from the first game'], ['the-long-fall', 'The Long Fall', 'Track from the first game'],
   ['no-more-beyond', 'No More Beyond', 'Track from the first game'], ['syzygy', 'Syzygy', 'Track from the first game'],
   ['exploration', 'Exploration', 'New'], ['turn-planning', 'Turn planning', 'New: time has stopped'],
@@ -107,13 +111,16 @@ export const OUT = new Set(Object.entries({
   'el-board': 'c1',
 }).flatMap(([k, v]) => v.split(' ').map((x) => `${k}-${x}`)));
 // Made again after a pick: a pick older than this time is about the version before, so the page does not show it. The database keeps it
-export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-gates-c1 el-gates-c2 el-gates-a1 el-gates-a2', 1797966547523], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
+export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-gates-c1 el-gates-c2 el-gates-a1 el-gates-a2', 1797966547523], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180], ['el-disable-a1 el-disable-c2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3 fleet2-exu-Y-yard1 fleet2-exu-D-def2', 1797968529015]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
 
 // New shapes: pictures of designs in work, for a Yes before a model changes. [key of the pick, name, what is different, picture]. The newest first; a new round of a design gets a new key.
 export const FORMS = [
   ['form-exu-ship1-2', 'Extrasolar Union: Picket 14, frigate, 172 m', 'Left: now. Right: new. An arrowhead. The nose is sloped armor, and the missile drums sit behind it, out of the line of fire.', 'stills/new/exu-ship1-2.jpg'],
   ['form-exu-ship2-2', 'Extrasolar Union: Resolution, line cruiser, 586 m', 'Left: now. Right: new. A chisel around its railgun. The bow is closed except for the muzzle. Armored slats cover the crew drums, and only a few windows are lit.', 'stills/new/exu-ship2-2.jpg'],
   ['form-exu-ship3-2', 'Extrasolar Union: Inner Planets, carrier, 1,404 m', 'Left: now. Right: new. Long and flat. The hangars open to the side, behind the shoulder of the bow.', 'stills/new/exu-ship3-2.jpg'],
+  ['form-exu-ship4-2', 'Extrasolar Union: Sol Invictus, Sovereign, 3,646 m', 'Left: now. Right: new. Three arrowheads. The two side hulls stand clear of the main hull, and the spine railgun ends in the bow.', 'stills/new/exu-ship4-2.jpg'],
+  ['form-exu-role2-2', 'Extrasolar Union: Monitor 31, gunship, 159 m', 'Left: now. Right: new. One sloped plate covers the three drive tubes and carries all the guns.', 'stills/new/exu-role2-2.jpg'],
+  ['form-exu-new-ship-2', 'Extrasolar Union, new ship: Meridian Line, siege ship, 1,690 m', 'A needle around one gun. The crew and the reactor sit at opposite ends of the barrel. This ship does not replace another one.', 'stills/new/exu-new-ship-2.jpg'],
   ['form-gfd-ship1-2', 'Golden Federation: Colour Party, frigate, 181 m', 'Left: now. Right: new. A tall blade. From ahead it is thin, so it is hard to hit. The missile rows are on both sides.', 'stills/new/gfd-ship1-2.jpg'],
   ['form-gfd-ship2-2', 'Golden Federation: Long Parade, line cruiser, 594 m', 'Left: now. Right: new. A tall blade with gun decks. Weak point: the bow is almost the same as on the frigate.', 'stills/new/gfd-ship2-2.jpg'],
   ['form-gfd-ship3-2', 'Golden Federation: Commonweal, carrier, 1,481 m', 'Left: now. Right: new. The crew drums sit between two keel beams, with buttresses outside. Weak point: its outline is still close to that of the cruiser.', 'stills/new/gfd-ship3-2.jpg'],

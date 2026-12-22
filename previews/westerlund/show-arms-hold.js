@@ -1,4 +1,4 @@
-// Weapons that hold: mines close an area, tethers hold a ship, cutter swarms take a hull apart. Nine films.
+// Weapons that hold: mines close an area, tethers hold a ship, cutter swarms take a hull apart. Eight films.
 // The ships that fail here run the damage simulation (show-damage-kit.js). Cables and nets are masses and links that are solved 120 times a second, so slack, whip and swing come from the solver. Scripted: the flight of the pads and cords to the hull, the wires of the net that catch on it, and the damping of the ships.
 import { Film, THREE, V, ball, ease, mix, plate } from './show-damage-kit.js';
 import { Fx, rnd, sat, burst, popped } from './show-weapons-kit.js';
@@ -373,31 +373,6 @@ async function stillAlive(ctx) {
   return f.view();
 }
 
-const BLK = [.2, 1, 0, 0], CUT = [.9, .7, 2.4];
-// a3. Black mirrors that move in equal steps. They take the ship apart round one cabin and leave the light on
-async function oneCabin(ctx) {
-  const dp = V(), dn = V();
-  const f = await open(ctx, { loop: 24, still: 15.5, fov: 30, sky: { a: '#040408', b: '#2a2146', c: '#10323a', dust: .5 }, sun: 1, fill: 1.5 }), st = await style('xft'), a = await f.ship('nmb', 'B', 'ship1', { set: quiet }), fx = f.fx, g = girth(a), N = 27, BEAT = .42, T0 = 3.4, P = V(), P2 = V(), d = V(), e = V(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(); bones(f, a, g, await style('nmb'));
-  const chip = new Flock(f, st, N, (k) => { k.loft([[-5.6, .02, .02], [-1.4, .55, .16], [.4, .62, .18], [6.4, .015, .015]], 'dia', 'void', BLK); k.loft([[-3.2, .02, .02], [-1.9, .2, .9], [-.9, .02, .02]], 'dia', 'void', BLK); }, { pal: { void: '#57526e' } });
-  const all = skin(a).filter((c) => c.kind !== 'loose'), hab = all.filter((c) => c.hab), eye = a.u.marks.bridge ? V(...a.u.marks.bridge) : hab.length ? hab.reduce((p, c) => p.addScaledVector(c.p, 1 / hab.length), V()) : V(26, 4, 0), keep = 13, axis = V(.12, .3, .95).normalize(), J = sheets(a, all.filter((c) => c.p.distanceTo(eye) > keep).sort((p, u) => u.s - p.s), 3, 8).sort((p, u) => p.p.distanceTo(eye) - u.p.distanceTo(eye)).reverse(), c0 = V(eye.x, 0, 0).addScaledVector(axis, 26), AX = V(0, 1, 0).cross(axis).normalize(), AY = V().crossVectors(axis, AX), M_ = J.length;
-  // the places: a sunflower, the smallest plates in the middle, all faces to the cabin
-  const order = J.map((j, i) => [j.s, i]).sort((p, u) => p[0] - u[0]); order.forEach(([, i], n) => { const w = n * 2.399963, r = 6.4 * Math.sqrt(n + 5), z = -r * r / 330; J[i].slot = V().copy(c0).addScaledVector(AX, Math.cos(w) * r).addScaledVector(AY, Math.sin(w) * r).addScaledVector(axis, z - 8); J[i].face = V().copy(c0).addScaledVector(axis, 70).sub(J[i].slot).normalize(); J[i].q1 = new THREE.Quaternion().setFromUnitVectors(J[i].n, J[i].face); }); for (const j of J) j.r = Math.min(5, Math.max(1.4, j.s * .5));
-  // time goes in steps: a quick move, then nothing
-  const beat = (t) => { const x = (t - T0) / BEAT, n = Math.floor(x); return n + ease(0, .34, x - n); }, ROUNDS = Math.ceil(M_ / N), LAST = ROUNDS * 3 + 2, HOME = Array.from({ length: N }, (_, i) => V((i % 9 - 4) * 17 + 3, (Math.floor(i / 9) - 1) * 34, i % 2 ? 46 : -46));
-  const spot = (i, x, o, n) => { const c = Math.floor(x / 3), k = x - c * 3, m = i + c * N, hold_ = (mm, z) => { if (mm < 0 || mm >= M_ || z < 0) { o.copy(HOME[i]); n.set(-HOME[i].x * .2, -HOME[i].y, -HOME[i].z).normalize(); return; } const j = J[mm]; if (z <= 1) { o.copy(j.p).addScaledVector(j.n, 8.5); n.copy(j.n).negate(); } else { o.copy(j.slot).addScaledVector(j.face, 9); n.copy(j.face).negate(); } }; if (x < 0) { hold_(-1, -1); return -1; } const s = Math.floor(k), fr = k - s; if (s === 0) { hold_(m - N, c ? 2 : -1); P2.copy(o); e.copy(n); hold_(m, 0); } else if (s === 1) { hold_(m, 0); return m < M_ ? m : -1; } else { hold_(m, 1); P2.copy(o); e.copy(n); hold_(m, 2); } if (m >= M_ && s) { hold_(-1, -1); return -1; } o.lerpVectors(P2, o, fr); n.lerpVectors(e, n, fr).normalize(); return s === 2 ? m : -1; };
-  f.start = () => { for (const j of J) j.b = null; };
-  f.tick = () => { const x = beat(f.t), S = a.sim; S.main.v = [0, 0, 0]; S.main.o = [0, 0, 0]; for (let m = 0; m < M_; m++) { const j = J[m], b = x - Math.floor(m / N) * 3 - 2; if (b <= 0) break; if (!j.b) j.b = lift(a, j); const spin = Math.max(0, (x - LAST - 6) / 5), sn = Math.floor(spin), an = (sn + ease(0, .12, spin - sn)) * .16; if (!j.b || (j.done === j.b && an === j.an)) continue; const k = Math.min(1, b); P2.set(...j.b.home).lerp(j.slot, k).addScaledVector(j.n, 16 * Math.sin(k * PI)); q.set(...j.b.turn).slerp(j.q1, k); if (k >= 1 && an) { q2.setFromAxisAngle(axis, an); P2.sub(c0).applyQuaternion(q2).add(c0); q.premultiply(q2); } j.an = an; place(j.b, P2, q); if (k >= 1) j.done = j.b; } };
-  
-  f.draw = (t, w) => {
-    f.light(P.set(8, 0, 10), 190); throttle(a, t < T0 ? .5 : 0); const x = beat(t), gone = t > T0 + (LAST + 5) * BEAT ? 1 : 0, y = (t - T0) / BEAT; chip.begin();
-    if (!gone) for (let i = 0; i < N; i++) { if (t < 1.4 + (i % 3) * BEAT) continue; const o = dp, n = dn, m = spot(i, Math.max(-1, x), o, n); chip.aim(o, n, i * .7, 1.35); if (m >= 0 && Math.floor(x) % 3 === 1) { const j = J[m], k = sat((y - Math.floor(y)) * 1.15); P2.copy(o).addScaledVector(n, 6.3); seam(f, j.p, j.n, j.r, k, P2, CUT, .55, m); } } chip.end();
-    // the light that stays on
-    const l = .85 + .05 * Math.sin(w * 2.3); P.copy(eye); P.x += 7; P.y += 1.6; P.z += 8.5; fx.puff(P.x, P.y, P.z, 8, .42 * l, .29 * l, .14 * l);
-    if (t < 4.4) { const k = t / 4.4; f.look(mix(92, 82, k), mix(20, 24, k), mix(112, 122, k), 6, 0, 0, 42); } else if (t < 8.6) { const k = (t - 4.4) / 4.2; f.look(mix(-52, -40, k), mix(26, 30, k), mix(72, 82, k), -12, 0, 6, 44); } else { const k = ease(0, 1, (t - 8.6) / 11); f.look(mix(-130, -8, k), mix(56, 44, k), mix(196, 252, k), mix(-6, eye.x + 6, ease(0, .5, k)), 0, 12, 42); }
-  };
-  return f.view();
-}
-
 export const hold = { id: 'hold', group: 'combat', name: 'Weapons that hold', brief: 'Three new kinds of weapon. Mines close an area. Tethers hold a ship so that it cannot run or jump. Cutter swarms take a hull apart, plate by plate. Each version is from a different faction, and each one can be beaten. All numbers are samples.', dirs: { c: 'Mines', l: 'Tethers', a: 'Cutter swarms' }, versions: {
   c1: ['Three warnings', 'Jovian Systems Navy. Black stones wait for years, warn three times and then fire needles. Good: the speed of the ship does the damage, so a fast ship dies. Beaten by: a slow ship, or a probe that goes first.', threeWarnings],
   c2: ['Out the back', 'Spacers. A trader in a chase pushes old fuel tanks out of its cargo door. Good: stops a hunter that is too close to turn. Beaten by: distance, or guns that shoot the tanks early.', outTheBack],
@@ -407,5 +382,4 @@ export const hold = { id: 'hold', group: 'combat', name: 'Weapons that hold', br
   l3: ['Sinew', 'Perdition\u2019s Reach. Fifty cords grow out of the ribs, take hold and pull in turns. Good: when some tear, the others pull harder. Beaten by: heat, or a drive flame across the cords.', sinew],
   a1: ['By the book', 'NMB Corp, a legal crew on a dead ship. Cargo first, then each plate to its own place in a list. Good: nothing is lost. Beaten by: time. It takes 26 hours, and one live gun stops the work.', byTheBook],
   a2: ['Still alive', 'Perdition\u2019s Reach. Bone darts cut a ship while the crew is on board. Good: too many targets for a few big guns. Beaten by: many small guns, or a ship that moves faster than the darts.', stillAlive],
-  a3: ['One cabin', 'Xenoforms. Black mirrors move in equal steps. They take the ship apart and leave one cabin with its light on. Good: they do not miss, and nothing slows them down. Beaten by: a ship that throws one part away first. The count is then wrong, and they stop.', oneCabin],
 } };

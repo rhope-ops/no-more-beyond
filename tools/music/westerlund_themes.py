@@ -6,7 +6,7 @@
   python3 tools/music/westerlund_themes.py --motifs                                                     the table of motifs, and how alike they are
   python3 tools/music/westerlund_themes.py --list
 
-Writes DIR/music/<piece>.mp3 (44.1 kHz stereo, at most 1.9 MB so that the content check can scan it) and replaces or adds the rows of
+Writes DIR/music/<piece>.mp3 (44.1 kHz stereo, under 2 MB so that the content check can scan it) and replaces or adds the rows of
 these files in DIR/music.json; other rows stay. DIR is previews/westerlund/audio (git ignores it). --pics writes a piano roll, a
 spectrogram and measure.json to that folder. Voices, engine and mastering come from westerlund_music.py and westerlund_full.py.
 
@@ -234,10 +234,10 @@ def motifs():
 def union():
     """The leap in the motif reaches for the octave and gets the seventh. In the last statement it arrives, once."""
     p = Piece(84, 208, 'E minor', 'An old power walks through its own halls: a lone horn reaches for the top note and misses, until the whole fleet lifts it there once.', scales=[(0, 208, 'E harmonic')], carries='Motif: E F# G D, C A B.')
-    sw = [(0, -8), (14, -8), (18, -3), (46, 0), (80, 1), (84, -4), (112, -2), (116, -3), (142, 1), (146, 1), (174, 2), (180, -8), (208, -8)]
-    p.stem('horn', -17, 'nave', .35, lead=True); p.stem('top', -19, 'hall', .4, lead=True); p.stem('cello', -18, 'hall', .4, lead=True)
+    sw = [(0, -8), (14, -8), (18, -3), (46, 0), (80, 1), (84, -4), (112, -2), (116, -3), (142, 0), (146, -2), (174, -1), (180, -8), (208, -8)]
+    p.stem('horn', -17, 'nave', .35, lead=True); p.stem('top', -17.5, 'hall', .35, lead=True); p.stem('cello', -18, 'hall', .4, lead=True)
     p.stem('low', -21, 'hall', .25, auto=sw); p.stem('pad', -25, 'nave', .4, auto=sw); p.stem('counter', -25, 'hall', .45); p.stem('sub', -23, auto=sw)
-    p.stem('steel', -27, 'nave', .5); p.stem('drum', -20, 'hall', .35); p.stem('field', -29, 'hall', .35); p.stem('choir', -24, 'nave', .5)
+    p.stem('steel', -27, 'nave', .5); p.stem('drum', -20, 'hall', .35); p.stem('field', -29, 'hall', .35); p.stem('choir', -26, 'nave', .5)
     A = 'Em:4 | Am:2 Bm:2 | C:4 | G:2 D:2 | G:4 | Am:4 | B7:4 | Em:4'
     B = 'C:4 | D:4 | Bm:4 | Em:4 | Am:4 | G/B:4 | Am/C:4 | B7:4'
     TA = 'E4:.5 F#4:.5 G4:1 D5:2 | C5:1.5 A4:.5 B4:2 | E4:.5 F#4:.5 G4:1 D5:1 C5:1 | B4:1.5 G4:.5 A4:2 | G4:.5 A4:.5 B4:1 D5:1.5 C5:.5 | C5:1.5 B4:.5 A4:2 | F#4:.5 G4:.5 A4:1 D#5:2! | '
@@ -401,9 +401,9 @@ def corporation():
     """Expensive, quiet, exact. In the middle the same five notes come back at half speed with the weight of a collapsing star."""
     p = Piece(76, 192, 'C-sharp minor with a raised seventh', 'Cold luxury: a glass of something rare in a room with no windows; then the people who own the room show what they can do.',
               scales=[(0, 192, 'C# harmonic', ('B', 'F', 'D'))], carries='Motif: E D# B# C#, G#.')
-    p.stem('glass', -18, 'nave', .5, lead=True, echo=(1.5, .3, .22)); p.stem('voice', -19, 'nave', .5, lead=True); p.stem('mass', -15, 'hall', .35, lead=True)
+    p.stem('glass', -18, 'nave', .5, lead=True, echo=(1.5, .3, .22)); p.stem('voice', -17, 'nave', .45, lead=True); p.stem('mass', -12.5, 'hall', .35, lead=True)
     p.stem('pad', -25, 'nave', .45, duck=.45, auto=[(0, -6), (16, -2), (48, 0), (80, -8), (96, 1), (144, 0), (176, -4), (192, -6)]); p.stem('pluck', -27, 'hall', .35, echo=(.75, .35, .25)); p.stem('sub', -18, duck=.5)
-    p.stem('reese', -19, duck=.6, lp=3200); p.stem('fall', -17, 'hall', .25); p.stem('kick', -14); p.stem('snare', -20, 'hall', .3); p.stem('hats', -33, 'dry', .3); p.stem('bow', -22, 'hall', .4); p.stem('choir', -23, 'nave', .5)
+    p.stem('reese', -22, duck=.6, lp=2200); p.stem('fall', -17, 'hall', .25); p.stem('kick', -14); p.stem('snare', -20, 'hall', .3); p.stem('hats', -33, 'dry', .3); p.stem('bow', -22, 'hall', .4); p.stem('choir', -27, 'nave', .5)
     H = 'C#mM7:3 C#m:5 | AM7:3 A:5 | F#mM7:3 F#m:5 | G#7:8'
     TT = 'E5:1.5 D#5:.5 B#4:1 C#5:1 | G#4:4 | C#5:1.5 B4:.5 G#4:1 A4:1 | E4:4 | A5:1.5 G#5:.5 E#5:1 F#5:1 | C#5:4 | F#5:1.5 E5:.5 D#5:1 B#4:1 | D#5:2 B#4:2'
     ch = {b: p.chords(t, b) for b, t in ((0, 'C#mM7:11 C#m:5'), (16, H), (48, H), (80, 'C#mM7:10 C#m:6'), (96, 'C#mM7:6 C#m:2 | DM7:6 D:2 | F#mM7:6 F#m:2 | G#7:8 | C#mM7:6 C#m:2 | D:4 G#7:4'), (144, H), (176, 'C#mM7:3 C#m:5 | AM7:3 A:5'))}
@@ -453,7 +453,7 @@ def spacers():
     """Three-time, plucked by hand, sung with a closed mouth. It walks; it does not march."""
     p = Piece(108, 252, 'G major', 'People who were born between the stars sing an old walking song in a greenhouse, far from any ground to walk on.', bar=3, scales=[(0, 252, 'G major')], carries='Motif: D E, G B, A E.')
     p.stem('string', -18, 'hall', .3, lead=True); p.stem('fiddle', -18, 'hall', .4, lead=True); p.stem('hum', -19, 'nave', .4, lead=True); p.stem('cello', -19, 'hall', .4, lead=True)
-    p.stem('hand', -23, 'hall', .3, auto=[(0, -4), (12, -1), (60, 0), (108, -3), (156, 2), (204, -2), (252, -4)]); p.stem('bass', -21, 'room', .3); p.stem('reed', -27, 'hall', .4); p.stem('drum', -24, 'room', .4); p.stem('leaf', -31, 'nave', .6); p.stem('under', -24, 'hall', .4)
+    p.stem('hand', -23, 'hall', .3, auto=[(0, -4), (12, -1), (60, 0), (108, -3), (156, 2), (204, -2), (252, -4)]); p.stem('bass', -21, 'room', .3); p.stem('reed', -27, 'hall', .4); p.stem('drum', -22, 'room', .4); p.stem('leaf', -31, 'nave', .6); p.stem('under', -24, 'hall', .4)
     H = 'G:3 | Am:3 | C:3 | D:3 | G:3 | G/B:3 | Am:3 | D:3 | Em:3 | C:3 | G/B:3 | D:3 | Em:3 | Am:3 | D:3 | G:3'
     TT = 'D4:.5 E4:.5 | G4:1 B4:2 | A4:2 E4:1 | G4:1 E4:2 | D4:2 D4:.5 E4:.5 | G4:1 B4:2 | D5:2 B4:1 | C5:1 A4:2 | A4:2 B4:.5 C5:.5 | D5:1 E5:2 | E5:1 C5:2 | D5:1 B4:2 | A4:2 D4:.5 E4:.5 | G4:1 B4:2 | A4:2 C5:1 | A4:1 F#4:2 | G4:2'
     T2 = 'D4:.5 E4:.5 | G4:1 B4:2 | A4:2 E4:1 | G4:1 E4:1 G4:1 | D4:2 D4:.5 E4:.5 | G4:1 B4:2 | D5:2 E5:.5 D5:.5 | C5:1 A4:2 | A4:2 B4:.5 C5:.5 | D5:1 E5:2 | G5:1 E5:1 C5:1 | D5:1 B4:2 | A4:2 D4:.5 E4:.5 | G4:1 B4:2 | A4:1.5 B4:.5 C5:1 | A4:1 F#4:2 | G4:2'
@@ -490,7 +490,7 @@ def spacers():
     for b0 in list(range(2, 12, 5)) + list(range(108, 156, 6)) + list(range(206, 250, 7)):
         c = next(h for h in p.harm if h[0] <= b0 < h[0] + h[1])
         p.n('leaf', [(b0 + float(rng.uniform(0, .6)), near(c[5][int(rng.integers(0, 3))], 79), .24, .8)], water, float(rng.uniform(-.7, .7)))
-    p.air, p.glue = 2.5, .15
+    p.air, p.glue = 4.5, .15
     return p
 
 
@@ -527,7 +527,7 @@ def reach():
               scales=[(352, 416, 'A phrygian'), (0, 448, 'F# phrygian')], carries='Motif: F# A G F#, C# B.')
     act = [(0, -10), (30, -2), (32, 0), (448, -8)]
     p.stem('kick', -11.5); p.stem('snare', -14.5, 'room', .25); p.stem('tops', -26, 'dry', .2); p.stem('sub', -14, duck=.6); p.stem('flesh', -17, duck=.6, auto=act)
-    p.stem('lead', -15, 'hall', .3, lead=True); p.stem('cry', -17, 'nave', .35, lead=True); p.stem('chant', -18, 'nave', .4, lead=True); p.stem('run', -24, 'room', .25, duck=.3); p.stem('pad', -25, 'nave', .4, duck=.4)
+    p.stem('lead', -14, 'hall', .3, lead=True); p.stem('cry', -17, 'nave', .35, lead=True); p.stem('chant', -18, 'nave', .4, lead=True); p.stem('run', -25.5, 'room', .25, duck=.3); p.stem('pad', -26, 'nave', .4, duck=.4)
     p.stem('heart', -17, 'room', .2); p.stem('breath', -30, 'hall', .3); p.stem('hook', -18, 'hall', .3); p.stem('hit', -16, 'nave', .4)
     H, HU = 'F#m:8 | G:8 | D:8 | Em:4 C#dim:4', 'Am:8 | Bb:8 | F:8 | Gm:4 Edim:4'  # the last 16 bars stand a minor third higher
     TT = 'F#4:.75 A4:.75 G4:.5 F#4:2 | C#5:.75 B4:1.25 A4:2 | G4:.75 B4:.75 A4:.5 G4:2 | D5:.75 B4:1.25 G4:2 | F#4:.75 A4:.75 G4:.5 F#4:2 | D5:.75 B4:1.25 A4:2 | E4:.75 G4:.75 F#4:.5 E4:2 | C#5:.75 E5:1.25 G4:2'
@@ -658,7 +658,7 @@ def xenoform():
     knocks(136.5, 3, .55)
     p.raw('near', lambda: creature(np.linspace(37.4, 45.9, 8), 3.4, 5, 7, 1.0, .45, 1.45, 1.7, .02), 141.6, 1.0); p.raw('near', lambda: swarm([38 + .55 * k for k in range(9)], [44 + 1.3 * k for k in range(9)], 3.4, 8, 'bow', 2.2, .02), 141.6, .7)
     p.raw('press', lambda: pressure(36.7, 37.4, 7, 3.5, 3), 148.5)
-    p.cuts = [(68.0, 76.0, -75), (112.0, 112.5, -75), (145.0, 148.2, -75)]
+    p.cuts = [(68.0, 76.0, -34), (112.0, 112.5, -75), (145.0, 148.2, -75)]
     return p
 
 
@@ -686,8 +686,8 @@ def gate_stems(p, auto=None):
 
 def gate_idle(p, o=0):
     """48 seconds. It has been here for longer than anyone: a floor tone, overtones that wake and sleep, and a call that nobody taught it."""
-    p.raw('floor', lambda: pressure(S.hz(GATE - 12), S.hz(GATE - 12) + .11, 41, 6, 6) * .9, o + .5)
-    for b, n, d, v in ((2, 3, 14, .7), (9, 5, 13, .5), (14, 7, 13, .55), (19, 4, 16, .6), (24, 9, 12, .4), (30, 6, 12, .55), (33, 11, 9, .35)):
+    p.raw('floor', lambda: pressure(S.hz(GATE - 12), S.hz(GATE - 12) + .11, 48, 6, 6) * .9, o)  # 54 seconds: the end lies under the start of the next part, or of the loop
+    for b, n, d, v in ((2, 3, 14, .7), (9, 5, 13, .5), (14, 7, 13, .55), (19, 4, 16, .6), (24, 9, 12, .4), (30, 6, 12, .55), (33, 11, 9, .35), (17, 16, 12, .3), (39, 20, 9, .22)):
         p.n('halo', [(o + b, over(n) + (12 if n < 5 else 0), d - 4, v)], ice(3.5, 4.0), .6 * (-1) ** n)
     p.n('call', [(o + 11 + b, over(n), d, .8) for b, n, d in GATE_CALL], tolls); p.n('call', [(o + 33 + b, over(n), d, .5) for b, n, d in GATE_CALL[:3]], tolls)
     p.n('body', [(o + 6, over(1), 6, .8), (o + 27, over(1.5), 6, .6)], lambda m, d, v, i: spectral(m, d, i, 1.0, 2.0, 3.0, 2.6, 1.5, 14))
@@ -726,14 +726,14 @@ def swell(x, at=.5):
     return x * (.25 + .75 * np.clip(u / at, 0, 1) ** 1.5).astype(np.float32)
 
 
-def gate_passage(p, o=0):
+def gate_passage(p, o=0, leave=False):
     """64 seconds at two steps to a second. Inside: immense speed that you do not feel, and a choir that you do."""
     base = (GATE, GATE - 4, GATE + 3, GATE - 2, GATE, GATE - 4, GATE + 5, GATE + 7 - 12)  # the floor moves by human steps, the notes above it do not
     tune_ = (((0, 6, 1.5), (1.5, 9, 1.5), (3, 8, 1), (4, 10, 4)), ((0, 10, 1.5), (1.5, 12, 1.5), (3, 9, 1), (4, 8, 4)), ((0, 6, 1.5), (1.5, 8, 1.5), (3, 9, 1), (4, 10, 2), (6, 9, 2)), ((0, 8, 3), (3, 9, 1), (4, 11, 4)),
              ((0, 9, 1.5), (1.5, 12, 1.5), (3, 10, 1), (4, 9, 4)), ((0, 10, 1.5), (1.5, 12, 1.5), (3, 15, 1), (4, 12, 4)), ((0, 9, 1.5), (1.5, 10, 1.5), (3, 9, 1), (4, 8, 4)), ((0, 8, 1.5), (1.5, 9, 1.5), (3, 8, 1), (4, 6, 3)))
     ks = S.kick(1.1, .4, 58, .3, 1.8)
     for k, f in enumerate(base):
-        b, last = o + 8 * k, k == 7
+        b, last = o + 8 * k, leave and k == 7
         n = 8 if not last else 6
         p.n('body', [(b, over(q, f), n - .1, v) for q, v in ((2, .9), (3, .7), (4, .5))], lambda m, d, v, i: spectral(m, d, i, 1.0, .3, .5, 2.2, 1.1, 12))
         pat = (8, 12, 10, 16, 9, 12, 10, 15) if k % 2 == 0 else (8, 10, 12, 9, 16, 12, 9, 10)
@@ -751,12 +751,14 @@ def gate_passage(p, o=0):
             p.n('call', [(b, over(4, f), 4, .8)], tolls)
 
 
-def gate_part(fn, beats, idea):
+def gate_part(fn, beats, version, trim, idea):  # the page needs a version for each file of one cue
+    part = fn.__name__.split('_')[1].capitalize()
+    idea = f'{part}, a loop. {idea}'
     def build():
-        p = Piece(60, beats, 'overtones of B-flat', idea, cue='scene-gate', form='part', part=fn.__name__.split('_')[1].capitalize())
+        p = Piece(60, beats, 'overtones of B-flat', idea, cue='scene-gate', form='full', part=part, version=version)
         gate_stems(p)
         fn(p)
-        p.air, p.solo = 1.5, True
+        p.air, p.solo, p.trim = 1.5, True, trim  # the loops keep the levels that they have in the full track
         return p
     return build
 
@@ -764,7 +766,7 @@ def gate_part(fn, beats, idea):
 def gate():
     p = Piece(60, 152, 'overtones of B-flat, in no human scale', 'Something older than people stands in the dark and hums to itself; it wakes one overtone at a time; then you are inside, and moving.', carries='Three parts: idle (0:00), opening (0:48), passage (1:28). Each is also a loop of its own.')
     gate_stems(p)
-    gate_idle(p); gate_opening(p, 48); gate_passage(p, 88)
+    gate_idle(p); gate_opening(p, 48); gate_passage(p, 88, True)
     p.air, p.glue = 1.5, .15
     return p
 
@@ -790,7 +792,7 @@ def capital():
     p.n('song', tune(C2, 160, 1), bow(.06, 1.2)); p.n('song', tune(C2, 160, .9, -12), brass(1.4, .05)); p.n('glow', tune(C2, 160, .8), choir('ah', 7, .1, .9)); p.n('song', tune(C2, 160, .5, -24), brass(.8, .05))
     p.n('glow', tune('E5:4 | C5:2 A4:2 | G4:2 C5:2 | B4:4 | C5:2 Ab4:2 | F4:2 Ab4:2 | Db5:2 F5:2 | Eb5:4', 192, .7), choir('oo', 4, .3, 1.2)); p.n('song', tune('.:16 | C5:4 | Ab4:4 | F4:4 | G4:4', 192, .4, -12), horn(.5, .4, 1.2))
     p.n('song', tune(M2, 224, .9), bow(.07, 1.0)); p.n('song', tune(M2, 224, .7, -12), horn(.9, .1, .9)); p.n('glow', tune(M2, 224, .5), choir('ah', 6, .1, .9))
-    keys, hands, bows, bass, saws, air = felt(.8, .5), wire(.7, 4.5, 1.1, .12), bow(.012, 1.0), lambda m, d, v, i: F.round_bass(m, d, 'analog', i), pad(1300), ice(.8, 1.6)
+    keys, hands, bows, walk, saws, air = felt(.8, .5), wire(.7, 4.5, 1.1, .12), bow(.012, 1.0), lambda m, d, v, i: F.round_bass(m, d, 'analog', i), pad(1300), ice(.8, 1.6)
     for b0, c in ch.items():
         for (b, d, name, r, bass, pcs), v3, v4 in zip(c, voicing(c, 55, 70), voicing(c, 62, 79)):
             still, g = b0 == 192, 1
@@ -804,7 +806,7 @@ def capital():
                 if (int(t * 2) % 5 in (0, 2)) and (b0 >= 32 or t >= 8) and not still:
                     p.n('hands', [(t, v4[int(t * 2) % 3], .4, .9)], hands, .5)
                 if b0 >= 64 and not still:
-                    p.n('low', [(t, near(bass, 39) + (12 if s % 8 in (3, 6) else 0), .42, 1 if s % 4 == 0 else .7)], bass)
+                    p.n('low', [(t, near(bass, 39) + (12 if s % 8 in (3, 6) else 0), .42, 1 if s % 4 == 0 else .7)], walk)
             if b0 in (64, 96, 128, 160, 224) or b0 == 0 and b >= 16:
                 p.n('bows', [(b + s / 4, (v4[0], v4[1], v4[2], v4[1], v4[0], v4[2])[s % 6], .2, 1 if s % 4 == 0 else .5) for s in range(n * 4)], bows, -.4)
             if still:
@@ -822,7 +824,7 @@ def capital():
     for b in list(range(3, 32, 4)) + list(range(194, 224, 3)) + list(range(130, 190, 6)):  # windows that light up
         c = next(h for h in p.harm if h[0] <= b < h[0] + h[1])
         p.n('spark', [(b + .5 * int(rng.integers(0, 2)), near(c[5][int(rng.integers(0, 3))], 80), .5, .8)], lamp, float(rng.uniform(-.8, .8)))
-    p.air, p.glue = 3.0, .25
+    p.air, p.glue = 4.5, .25
     return p
 
 
@@ -830,7 +832,7 @@ def capital():
 def boarding():
     """Everything is one arm's length away: almost no room on the drums, short notes, and one stop where you hear your own blood."""
     p = Piece(160, 384, 'F minor', 'Your side of the door, their side of the door: dry drums in a steel corridor, a lamp that turns, and a tune that runs with you.', True, scales=[(0, 384, 'F harmonic')], carries='')
-    p.stem('kick', -11.5); p.stem('snare', -14.5, 'dry', .3); p.stem('tops', -25, 'dry', .2); p.stem('bass', -16, duck=.6, lp=4200); p.stem('sub', -15, duck=.6); p.stem('stab', -21, 'dry', .3, duck=.3)
+    p.stem('kick', -11.5); p.stem('snare', -16, 'dry', .3); p.stem('tops', -26.5, 'dry', .2, auto=[(0, 0), (271, 0), (272, -9), (287, -9), (304, 0), (384, 0)]); p.stem('bass', -16, duck=.6, lp=4200, auto=[(0, -4), (48, -3), (80, 0), (271, 0), (272, -7), (303, -2), (304, 1), (384, 0)]); p.stem('sub', -15, duck=.6); p.stem('stab', -21, 'dry', .3, duck=.3)
     p.stem('lead', -15, 'room', .3, lead=True, echo=(.75, .3, .15)); p.stem('horns', -16, 'room', .35, lead=True); p.stem('bows', -22, 'room', .25, auto=[(0, -6), (80, 0), (384, 0)]); p.stem('lamp', -29, 'room', .5); p.stem('heart', -16, 'dry', .2); p.stem('keys', -20, 'room', .4, lead=True)
     p.stem('metal', -20, 'hall', .35); p.stem('pad', -26, 'hall', .4, duck=.4)
     H = 'Fm:8 | Db:8 | Bbm:8 | C7:8'
@@ -841,10 +843,10 @@ def boarding():
     lead = lambda m, d, v, i: saw_lead(m, d, i, .75)
     hard = brass(1.5, .02)
     p.n('horns', tune(LOW, 48, .8), hard); p.n('lead', tune(TT, 80, .9), lead); p.n('lead', tune(TT, 112), lead); p.n('horns', tune(LOW, 112, .7), hard)
-    p.n('keys', tune('.:4 F4:.75 Ab4:.75 C5:5.5 | .:4 F4:.75 Ab4:.75 Db5:3.5 | .:3 C5:1 Bb4:1 G4:1 E4:2', 145, .7), felt(.5, 1.5))
+    p.n('keys', tune('.:4 F4:.75 Ab4:.75 C5:5.5 | .:4 F4:.75 Ab4:.75 Db5:3.5 | .:3 C5:1 Bb4:1 G4:1 E4:2', 145, .7), lambda m, d, v, i, make=felt(.5, 1.5): soft_start(make(m, d, v, i)))
     p.n('horns', tune(LOW, 176, .9), hard); p.n('lead', tune(TT, 208), lead)
     p.n('lead', tune(T2, 240), lead); p.n('horns', tune(T2, 240, .7, -12), hard)
-    p.n('horns', tune(LOW, 272, .9), hard); p.n('lead', tune('.:4 | F5:.5 Eb5:.5 C5:1 Ab4:2 | .:4 | F5:.5 Eb5:.5 Db5:1 Ab4:2 | .:4 | F5:.5 Db5:.5 Bb4:1 F4:2 | .:4 | G5:.5 E5:.5 Db5:.5 C5:.5 G4:2', 272, .9), lead)
+    p.n('horns', tune(LOW, 272, .9), hard); p.n('lead', tune('.:4 | F5:.5 Eb5:.5 C5:1 Ab4:2 | .:4 | F5:.5 Eb5:.5 Db5:1 Ab4:2 | .:4 | F5:.5 Db5:.5 Bb4:1 F4:2 | .:4 | G5:.5 E5:.5 C5:1 G4:2', 272, .9), lead)
     p.n('lead', tune(TT, 304), lead); p.n('horns', tune(TT, 304, .8, -12), hard); p.n('lead', tune(T2, 336), lead); p.n('horns', tune(T2, 336, .8, -12), hard); p.n('horns', tune(T2, 336, .5, -24), brass(.9, .02))
     drive = lambda m, d, v, i: T.bass_note(p, m, d / p.beat, 1, i, 480, 2000, 2.6)
     stab, saws, run = lambda m, d, v, i: F.stab_chord([m], d, 1, i, 3600), pad(1000), bow(.006, 1.1)
@@ -869,7 +871,7 @@ def boarding():
     v = ((0, 6, 10), (0, 3, 10), (0, 6, 10, 11), (0, 7, 10))
     two_step(p, range(16, 48, 4), ((0, 10), (0, 10)), 233.1, (44,), .7)
     for a in (48, 80, 112, 176, 208, 240, 272, 304, 336):
-        two_step(p, range(a, a + 32, 4), v if a % 64 else ((0, 10), (0, 10, 11), (0, 6, 10), (0, 7, 10)), 233.1, (a + 28,))
+        two_step(p, range(a, a + 32, 4), ((0,), (0, 10)) if a == 272 else v if a % 64 else ((0, 10), (0, 10, 11), (0, 6, 10), (0, 7, 10)), 233.1, (a + 28,))
     p.bd('kick', S.kick(**KICK), [0, 4, 8, 12, 368, 372, 376, 380], .7)
     p.drum('heart', S.lp(S.heartbeat(.7, 14), 340), [b for b in range(144, 160, 2)] + [b for b in np.arange(160, 176, 1.5)] + [370, 374, 378, 382], 1)
     beam = lambda m, d, v, i: (np.sin(2 * np.pi * np.cumsum(S.hz(m) * (1 + .12 * np.sin(np.linspace(0, np.pi, int(d * SR)))) / SR)) * env(int(d * SR), .12, .2)).astype(np.float32)
@@ -890,14 +892,14 @@ def hiding():
     """160 seconds at 60 beats a minute. Safe: you, the rock and your breath. Near: their engine goes by. Seen: they turn."""
     p = Piece(60, 160, 'G minor', 'Lights off, engines cold, a rock between you and them. Safe, then near, then seen, and then, if you are lucky, safe again.', scales=[(0, 160, 'G harmonic')],
               carries='The full file walks through the layers: safe, near (0:36), seen (1:20), near (1:56), safe (2:20). Each layer is also a loop of its own; add them.')
-    p.stem('floor', -21); p.stem('glass', -27, 'void', .6); p.stem('keys', -20, 'void', .5, lead=True); p.stem('air', -35, 'dry', .3); p.stem('wall', -28, 'nave', .5)
-    p.stem('pulse', -20, 'dry', .3); p.stem('trem', -26, 'hall', .4); p.stem('cello', -21, 'hall', .4); p.stem('clock', -33, 'room', .4); p.stem('engine', -21)
-    p.stem('drum', -16, 'hall', .3); p.stem('run', -22, 'hall', .25); p.stem('brass', -17, 'hall', .35); p.stem('cry', -23, 'nave', .5); p.stem('deep', -18, lp=2600); p.stem('alarm', -27, 'hall', .4)
+    p.stem('floor', -21); p.stem('glass', -27, 'void', .6); p.stem('keys', -24.5, 'void', .45, lead=True); p.stem('air', -35, 'dry', .3); p.stem('wall', -28, 'nave', .5)
+    p.stem('pulse', -16, 'dry', .3); p.stem('trem', -22, 'hall', .4); p.stem('cello', -16.5, 'hall', .4); p.stem('clock', -31, 'room', .4); p.stem('engine', -18)
+    p.stem('drum', -12, 'hall', .3); p.stem('run', -19, 'hall', .25); p.stem('brass', -12, 'hall', .35); p.stem('cry', -21, 'nave', .5); p.stem('deep', -15, lp=2600); p.stem('alarm', -27, 'hall', .4)
     H = 'Gm:8 | Eb:8 | Cm:8 | D7:8 | Gm:8 | Bb/F:8 | Cm/Eb:8 | D:8 |'
     ch = p.chords(H + H + 'Gm:8 | Eb:8 | Cm:8 | D7:8')
     A, B = 'D5:1 C5:1 Bb4:4', 'C5:1 F#4:1 A4:4'
     p.n('keys', [e for b, t, v in ((2, A, .8), (10, 'Bb4:1 F4:1 G4:4', .6), (26, B, .7), (34, 'D5:1 C5:1 D5:4', .8), (42, 'F5:1 C5:1 D5:4', .6), (58, 'A4:1 C5:1 D5:4', .7), (66, A, .8), (82, 'C5:1 G4:1 Eb5:4', .6), (90, B, .7), (98, 'D5:1 G4:1 Bb4:4', .7), (114, 'Eb5:1 G4:1 C5:4', .6),
-                                      (122, 'D5:1 C5:1 A4:4', .6), (130, A, .8), (138, 'Bb4:1 F4:1 G4:4', .6), (154, 'C5:1 F#4:1 A4:3', .6)) for e in tune(t, b, v)], felt(.45, 3))
+                                      (122, 'D5:1 C5:1 A4:4', .6), (130, A, .8), (138, 'Bb4:1 F4:1 G4:4', .6), (154, 'C5:1 F#4:1 A4:3', .6)) for e in tune(t, b, v)], lambda m, d, v, i, make=felt(.45, 3): soft_start(make(m, d, v, i)))
     line = ('G3:3.5 A3:.5 Bb3:4 | G3:6 F3:2 | Eb3:3 F3:1 G3:4 | A3:4 F#3:4 | Bb3:3.5 A3:.5 G3:4 | F3:3 G3:1 Bb3:4 | C4:3 Bb3:1 G3:4 | A3:4 D4:4 | ')
     p.n('cello', tune(line + line + 'G3:3.5 A3:.5 Bb3:4 | G3:6 F3:2 | Eb3:3 F3:1 G3:4 | A3:4 F#3:4', 0, .8), cello(.8, .3), -.1)
     war = 'G3:.5 G3:.5 Bb3:1 D4:2 C4:1 Bb3:1 A3:2 | G3:.5 G3:.5 Bb3:1 Eb4:2.5 D4:.5 Bb3:1 G3:2 | C4:.5 C4:.5 Eb4:1 G4:2 F4:1 Eb4:1 C4:2 | D4:.5 D4:.5 F#4:1 A4:2.5 G4:.5 F#4:1 D4:2 | '
@@ -956,14 +958,14 @@ def make_hiding(p, out, title):
     t = np.arange(p.loop_n) / SR / p.beat
     walk = sum(x * db(np.interp(t, *zip(*rise[k]))).astype(np.float32) for k, x in lay.items())
     every = sum(lay.values())
-    g = min(db(-15 - W.lufs(every)), db(-2.4) / float(W.peaks4(every).max()), db(-2.4) / float(W.peaks4(walk).max()))
+    g = min(db(-15 - W.lufs(every)), db(-2.4) / float(W.peaks4(every).max()), db(-5.4) / float(W.peaks4(walk).max()))  # the walk is a demo and stands 3 dB higher
     rows, got = [], {}
     base = dict(cue='scene-hiding', title=title, direction='cold-frontier', bpm=p.bpm, key=p.key, seconds=round(p.loop_n / SR, 2), combat=False)
-    for k, x in (('full', walk), *lay.items()):
+    for i, (k, x) in enumerate((('full', walk), *lay.items())):
         file = 'scene-hiding.mp3' if k == 'full' else f'scene-hiding.{k}.mp3'
-        got[k] = encode(x * g, Path(out) / 'music' / file, title)
+        got[k] = encode(x * g * db(3 if k == 'full' else 0), Path(out) / 'music' / file, title)
         rows.append(base | (dict(form='full', file=f'music/{file}', idea=p.idea) | p.more if k == 'full' else
-                            dict(form='part', part=k.capitalize(), layer=True, file=f'music/{file}', idea={'safe': 'You, the rock, and your own breath.', 'near': 'Add this when they come close: their engine goes past, and your pulse.', 'seen': 'Add this when they turn toward you.'}[k])))
+                            dict(form='full', version=i + 1, part=k.capitalize(), layer=True, file=f'music/{file}', idea=f'{k.capitalize()}, a layer to add. ' + {'safe': 'You, the rock, and your own breath.', 'near': 'Add this when they come close: their engine goes past, and your pulse.', 'seen': 'Add this when they turn toward you.'}[k])))
     lv = {k: (round(float(W.lufs(v)), 1), round(float(20 * np.log10(W.peaks4(v).max())), 1)) for k, v in got.items()}
     for k, v in (('safe + near', got['safe'] + got['near']), ('all three', got['safe'] + got['near'] + got['seen'])):
         lv[k] = (round(float(W.lufs(v)), 1), round(float(20 * np.log10(W.peaks4(v).max())), 1))
@@ -975,8 +977,8 @@ def battle():
     """The proof: both motifs at the same time, over one set of chords. The Federation holds where the Union moves."""
     p = Piece(140, 144, 'D minor', 'The Federation comes in heavy steps, the Union climbs over it, and then both tunes are in the air at once and neither gives way.', True,
               scales=[(0, 144, 'D harmonic', ('C', 'C#'))], cue='battle-two-factions', carries='Federation motif in low brass; Union motif in the high lead; together from 0:35.')
-    p.stem('kick', -11); p.stem('snare', -15, 'hall', .3); p.stem('hats', -28); p.stem('tops', -27, 'dry', .2); p.stem('bass', -15.5, duck=.75, lp=5000); p.stem('sub', -15, duck=.6); p.stem('organ', -24, 'nave', .4, duck=.3)
-    p.stem('fed', -15, 'hall', .35, lead=True); p.stem('uni', -16, 'hall', .3, lead=True, echo=(.75, .3, .15)); p.stem('arp', -26, 'room', .25, echo=(.75, .4, .3)); p.stem('choir', -22, 'nave', .5); p.stem('hit', -16, 'nave', .5); p.stem('taiko', -18, 'hall', .4)
+    p.stem('kick', -11); p.stem('snare', -15, 'hall', .3); p.stem('hats', -28); p.stem('tops', -27, 'dry', .2); p.stem('bass', -15.5, duck=.75, lp=5000); p.stem('sub', -15, duck=.6); p.stem('organ', -26, 'nave', .4, duck=.3)
+    p.stem('fed', -14.5, 'hall', .35, lead=True); p.stem('uni', -15.5, 'hall', .3, lead=True, echo=(.75, .3, .15)); p.stem('arp', -26, 'room', .25, echo=(.75, .4, .3)); p.stem('choir', -25, 'nave', .5); p.stem('hit', -16, 'nave', .5); p.stem('taiko', -18, 'hall', .4)
     H = 'Dm:4 | Bb:2 F/A:2 | A7:4 | Dm:4 | F:4 | Gm:4 | A7:4 | Dm:4'
     FED = 'D4:1 A4:3! | Bb4:1 F4:3! | G4:1 A4:3! | F4:1 D4:3 | F4:1 C5:3! | D5:1 Bb4:3! | C#5:1 E5:3! | D5:4'
     UNI = 'D5:.5 E5:.5 F5:1 C6:2 | Bb5:1.5 G5:.5 A5:2 | E5:.5 F5:.5 G5:1 C#6:2 | D6:1.5 A5:.5 F5:2 | F5:.5 G5:.5 A5:1 C6:2 | Bb5:1.5 G5:.5 D5:2 | E5:.5 F5:.5 G5:1 A5:2 | F5:1.5 E5:.5 D5:2'
@@ -1025,12 +1027,55 @@ def drive_bass(p):
     return p.memo['drive']
 
 
+def soft_start(x, sec=.004):
+    """The piano sample starts at full height, which is a click when nothing else sounds."""
+    n = int(sec * SR)
+    x = x.copy()
+    x[..., :n] *= np.sin(np.linspace(0, np.pi / 2, n)) ** 2
+    return x
+
+
+# ============================================================ 13. Perihelion, cold frontier: version 2, repaired
+def perihelion_cold():
+    """The round 2 sketch without the faults that a note check found in it: C over the B of the pad with a kick under it, D sharp held
+    against E, and an echo of three beats that carried each phrase into the next chord. Same tune, tempo, form and beat."""
+    p = Piece(170, 128, 'A minor', 'The same lonely string, now in step: the drums strike in the holes of the melody, then vanish and leave it alone.', True, scales=[(0, 128, 'A harmonic')],
+              cue='perihelion', direction='cold-frontier', version=2)
+    p.stem('kick', -13); p.stem('snare', -17, 'room', .3); p.stem('tops', -27, 'dry', .2); p.stem('sub', -17.5, duck=.5); p.stem('pad', -27, 'nave', .6)
+    p.stem('hook', -16.5, 'nave', .3, lead=True, echo=(1.5, .16, .15)); p.stem('piano', -18.5, 'nave', .45, lead=True)
+    sn, gh = X.drum_kit(p, 164.81)
+    ks, ch, oh = S.kick(1.15, .34, 55, .9, 2.4), S.hat(.04, 5, 10000, .3), S.hat(.2, 4, 8000, .5)
+    for b in list(range(16, 64, 8)) + list(range(96, 128, 8)):
+        p.bd('kick', ks, [b, b + 3, b + 6.5] if b % 16 == 0 else [b, b + 3, b + 7]); p.drum('snare', sn, [b + 4], tone=52)
+        for s, v in ((7, .3), (11, .25), (18, .4), (23, .3), (29, .45), (31, .3)):
+            p.drum('tops', gh[s % 3], [b + s / 4], v * .7, .3 * np.sin(s))
+        p.drum('tops', ch, [b + s / 2 for s in range(16)], [.9, .4, .6, .4]); p.drum('tops', oh, [b + 5.5], .4, .2)
+    p.bd('kick', ks, [0, 3, 8, 11]); p.drum('tops', ch, [k + .5 for k in range(16)], .6, .2)
+    A, Fr, G, E = ('E5:1.5 A5:1.5 B5:1 .:1 C6:1.5 B5:1.5 | A5:1.5 E5:2 .:4.5', 'E5:1.5 A5:1.5 C6:1 .:1 E6:1.5 D6:1.5 | C6:1.5 A5:1.5 G5:1 .:.5 A5:1 C6:2.5',
+                   'D5:1.5 G5:1.5 A5:1 .:1 B5:1.5 A5:1.5 | G5:1.5 D5:2 .:4.5', 'E5:1.5 G#5:1.5 B5:1 .:1 D6:1.5 C6:1.5 | B5:3 G#5:1 .:.5 B5:1 G#5:1 E5:1.5')
+    voice = lambda m, d, v, i: S.mix(ebow(m, d, i, .012, .35), string_pluck(m, min(d + .6, 3), i, 1.5, .19, 1.1) * .9)
+    keys = lambda m, d, v, i: soft_start(F.piano([m], d + .8, 1, i, bright=.6))
+    for b, t in ((0, A), (16, Fr), (32, G), (48, E), (96, G), (112, E)):
+        p.n('hook', tune(t, b, .9), voice)
+    p.n('piano', tune(A, 64, .8, -12), keys); p.n('piano', tune(Fr, 80, .8, -12), keys)
+    p.n('piano', tune('.:12.5 D5:.5 E5:1 .:.5 G5:.5 E5:1', 0, .5), keys); p.n('piano', tune('.:12.5 C5:.5 D5:1 .:.5 F5:.5 D5:1', 32, .5), keys)
+    c = p.chords('Am:16 | FM7:16 | G:16 | E:16 | Am:16 | FM7:16 | G:16 | E:16')
+    held = {'Am': (69, 76), 'FM7': (69, 72), 'G': (67, 74), 'E': (68, 76)}  # two notes that agree with every long note of the tune
+    for i, (b, d, name, r, bass, pcs) in enumerate(c):
+        if i not in (4, 5):
+            for q, l in ((0, 2.8), (3, 3.3), (6.5, 1.3), (8, 2.8), (11, 4.6)):
+                p.n('sub', [(b + q, near(bass, 28), l, 1)], lambda m, d, v, i: T.sub_note(p, m, d / p.beat))
+        p.n('pad', [(b, m, 15.5, 1) for m in held[name]], lambda m, d, v, i: glass(m, d, i))
+    p.glue, p.drive = .35, .5
+    return p
+
+
 PIECES = {  # name -> (title, function)
     'theme-union': ('Extrasolar Union', union), 'theme-federation': ('Golden Federation', federation), 'theme-navy': ('Jovian Systems Navy', navy),
     'theme-corporation': ('No More Beyond Corporation', corporation), 'theme-spacers': ('Spacers', spacers), 'theme-reach': ("Perdition's Reach", reach), 'theme-xenoform': ('Xenoform Threats', xenoform),
-    'scene-gate': ('Precursor Gate', gate), 'scene-gate.idle': ('Precursor Gate', gate_part(gate_idle, 48, 'It hums to itself. Nobody is here.')), 'scene-gate.opening': ('Precursor Gate', gate_part(gate_opening, 40, 'One overtone after another wakes, faster and faster, and then it is open.')),
-    'scene-gate.passage': ('Precursor Gate', gate_part(gate_passage, 64, 'Inside, at a speed that has no name.')), 'scene-capital': ('Capital', capital), 'scene-boarding': ('Boarding', boarding), 'scene-hiding': ('Hiding', hiding),
-    'battle-two-factions': ('Battle of two factions', battle),
+    'scene-gate': ('Precursor Gate', gate), 'scene-gate.idle': ('Precursor Gate', gate_part(gate_idle, 48, 2, -5, 'It hums to itself. Nobody is here.')), 'scene-gate.opening': ('Precursor Gate', gate_part(gate_opening, 40, 3, -1, 'One overtone after another wakes, faster and faster, and then it is open.')),
+    'scene-gate.passage': ('Precursor Gate', gate_part(gate_passage, 64, 4, 0, 'Inside, at a speed that has no name.')), 'scene-capital': ('Capital', capital), 'scene-boarding': ('Boarding', boarding), 'scene-hiding': ('Hiding', hiding),
+    'battle-two-factions': ('Battle of two factions', battle), 'perihelion.cold-frontier.2': ('Perihelion', perihelion_cold),
 }
 
 
@@ -1135,9 +1180,9 @@ def sound(p, y, st):
 
 # ============================================================ write files
 def encode(x, path, title):
-    """MP3 at the highest average rate that keeps the file under 1.9 MB, never over 192 kbps."""
+    """MP3 at the highest average rate that keeps the file under 2 MB, never over 192 kbps."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    for drop in (0, 1.2, 2.4):
+    for drop in (0, .4, .8, 1.2, 1.8, 2.4):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-abr', '1', '-b:a', f'{min(184, int(14800 / (x.shape[1] / SR)))}k',
                         '-metadata', f'title={title}', str(path)], input=(x * db(-drop)).T.astype('<f4').tobytes(), check=True)
         y = W.decode(path)
@@ -1179,7 +1224,7 @@ def make(name, out, pics, score_only):
         m |= extra
     else:
         x, info, st = p.render()
-        y = encode(x, path, title)
+        y = encode(x * db(getattr(p, 'trim', 0)), path, title)
     m |= {**info, **W.measure(y), **sound(p, y, st), 'extra_samples': y.shape[1] - p.loop_n, 'mb': round(path.stat().st_size / 1e6, 2)}
     if pics:
         spectrum_picture(y, f'{pics}/{name}.spec.png')

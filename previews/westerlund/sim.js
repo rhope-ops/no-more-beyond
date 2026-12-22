@@ -3,6 +3,7 @@
 // Unit: a structure that can come away whole (hull root, section, cargo block, habitat). Each unit is a cloud of hull cells a few metres wide.
 // Chunk: the cells of one unit that still hang together. Body: chunks that are still joined; it drifts and tumbles as one rigid thing.
 // Nothing here is scripted. A shot damages cells and strains joints. What no longer hangs together, by flood fill, becomes its own body.
+import { World } from './collide.js';
 export const STEP = 1 / 30;
 export const WEAPONS = {
   rail: { name: 'Railgun', r: 7, e: 1.5, line: true }, missile: { name: 'Missile', r: 15, e: 1.5 }, torpedo: { name: 'Torpedo', r: 60, e: 2.2 }, siege: { name: 'Siege torpedo', r: 220, e: 2.8 },
@@ -38,17 +39,20 @@ export function lattice(pos, s) {
 // Every fight takes its own copy: a Sim writes on the modules of its spec, and a module of a built ship carries a link to its model. Cells and neighbours are only read, so they are shared
 export const cleanSpec = (spec) => ({ ...spec, units: spec.units.map((u) => ({ ...u, mods: u.mods.map(({ m, out, gone, ...x }) => x) })) });
 const BREAK = 2000; // sample: J for each kg of a hull cell until it comes apart. Fragments cut frames long before the mean heat matters
+// part (optional): a structure that is not finished, or that has lost something: { up: [for each unit: 1 for each cell that stands], kg: [for each unit: kg of each cell] }. What is not up is not there
 export class Sim {
-  constructor(spec, seed = 1) {
-    this.spec = spec; this.r = dice(seed * 7919 + 13); this.t = 0; this.log = []; this.fx = []; this.pods = []; this.queue = []; this.bodies = []; this.chunks = []; this.changed = new Set(); this.hits = 0; this.quiet = 0; this.fires = new Map(); this.bangs = 0; const D = DOCTRINE[spec.fleet] || DOCTRINE.exu;
+  constructor(spec, seed = 1, part = null, { solid = true, drag = true } = {}) {
+    this.crush = BREAK; this.drag = drag; this.world = null; if (solid) new World([this], { solo: true }); // solid: the pieces collide (collide.js). sim.world = null stops it
+    this.spec = spec; this.kg = part?.kg || null; const up = (u, i) => !part?.up || !!part.up[u.id][i]; this.r = dice(seed * 7919 + 13); this.t = 0; this.log = []; this.fx = []; this.pods = []; this.queue = []; this.bodies = []; this.chunks = []; this.changed = new Set(); this.hits = 0; this.quiet = 0; this.fires = new Map(); this.bangs = 0; const D = DOCTRINE[spec.fleet] || DOCTRINE.exu;
     this.nerve = this.rand(...D.nerve) * (spec.station ? 1.15 : 1); this.dumps = this.r() < D.dump; this.scuttles = this.r() < D.scuttle; this.odd = spec.fleet === 'xft'; this.crew = this.odd ? 'gone' : 'fight'; this.reactor = { state: 'ok', until: 0 }; this.power = 1; this.sail = clamp(Math.round(spec.len / 28), 4, 32) * (spec.station ? 1 : .7) | 0; this.podsLeft = Math.max(2, this.sail); this.podsLost = 0;
     this.units = spec.units.map((u, i) => { const n = u.cells.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const c of u.cells) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], c[k]); hi[k] = Math.max(hi[k], c[k]); } const d = sub(hi, lo), ax = d[0] >= d[1] && d[0] >= d[2] ? 0 : d[1] >= d[2] ? 1 : 2, U = { ...u, id: i, n, dmg: new Float32Array(n), own: new Int32Array(n), tough: Float32Array.from({ length: n }, () => this.rand(.7, 1.35)), ax, lo, bin: null, full: new Map(), cuts: new Set(), ang: 0, w: u.w || 0, mass: u.s ** 3 * .22 };
-      U.bin = Int16Array.from(u.cells, (c) => Math.floor((c[ax] - lo[ax]) / (u.s * 1.5))); for (const b of U.bin) U.full.set(b, (U.full.get(b) || 0) + 1);
+      U.bin = Int16Array.from(u.cells, (c) => Math.floor((c[ax] - lo[ax]) / (u.s * 1.5))); U.bin.forEach((b, q) => { if (up(U, q)) U.full.set(b, (U.full.get(b) || 0) + 1); });
       // what can still go off in each cell: propellant lines, capacitors, ammunition. More of it round the machinery, little in cargo and habitats
       U.fuel = Float32Array.from({ length: n }, () => (this.r() < (u.kind === 'loose' ? .02 : u.kind === 'hab' ? .03 : .07) ? this.rand(.3, 1) : 0)); for (const m of u.mods) if (m.kind !== 'bridge' && m.cell >= 0) for (const q of [m.cell, ...u.near[m.cell]]) if (this.r() < .3) U.fuel[q] = this.rand(.4, 1); return U; });
-    const B = this.body(); for (const u of this.units) this.chunk(u, Array.from({ length: u.n }, (_, i) => i), B); this.joints = this.units.filter((u) => u.parent != null).map((u) => { const P = this.units[u.parent], pick = (q) => { const l = q.cells.map((c, i) => [len(sub(c, u.at)), i]).sort((a, b) => a[0] - b[0]), R = Math.max((l[0]?.[0] || 0) + q.s, u.r * 1.1); return l.filter((x) => x[0] <= R).slice(0, 14).map((x) => x[1]); }; return { u, P, a: pick(u), b: pick(P), hold: HOLD[u.hold] * this.rand(.8, 1.25), stress: 0, ok: true, bend: 0 }; });
+    const B = this.body(); for (const u of this.units) { u.own.fill(-1); if (part?.up) for (const m of u.mods) if (!up(u, m.cell)) m.out = true; this.chunk(u, Array.from({ length: u.n }, (_, i) => i).filter((i) => up(u, i)), B); } this.joints = this.units.filter((u) => u.parent != null).map((u) => { const P = this.units[u.parent], pick = (q) => { const l = q.cells.map((c, i) => [len(sub(c, u.at)), i]).filter((x) => up(q, x[1])).sort((a, b) => a[0] - b[0]), R = Math.max((l[0]?.[0] || 0) + q.s, u.r * 1.1); return l.filter((x) => x[0] <= R).slice(0, 14).map((x) => x[1]); }; return { u, P, a: pick(u), b: pick(P), hold: HOLD[u.hold] * this.rand(.8, 1.25), stress: 0, ok: true, bend: 0 }; });
     for (const j of this.joints) if (j.u.hold === 'frame') for (const [u, l] of [[j.u, j.a], [j.P, j.b]]) for (const i of l) u.tough[i] = Math.max(u.tough[i], 2); // a warship's frame is tougher than its plating
-    this.whole = this.units.reduce((s, u) => s + u.n * u.mass, 0); this.settle(B); this.main = B; this.changed.clear();
+    if (part?.up) for (const j of this.joints) if (!j.a.length || !j.b.length) j.ok = false;
+    this.whole = this.units.reduce((s, u) => s + (part?.up ? this.chunks[u.id].cells.length : u.n) * u.mass, 0); this.settle(B); this.main = B; this.changed.clear();
   }
   rand(a, b) { return a + (b - a) * this.r(); }
   say(kind, text) { if (this.odd) { text = ODD[kind] ?? text; if (!text || this.log.at(-1)?.text === text) return; } this.log.push({ t: this.t, kind, text }); this.quiet = 0; }
@@ -93,7 +97,7 @@ export class Sim {
   strike({ from, dir, depth = Infinity }, joules, ruined = []) {
     const F = unit(dir), on = [], touched = new Set(), lost = []; let sum = 0; this.hits ||= 1; this.quiet = 0; this.struck = this.t;
     for (const c of this.main.chunks) { if (c.bit) continue; for (const i of c.cells) { const d = sub(c.u.cells[i], from), a = dot(d, F); if (a < -c.u.s * .6 || a > depth + c.u.s * .6) continue; const w = 1 - len(sub(d, mul(F, a))) / c.u.s; if (w > .1) { on.push([c, i, w]); sum += w; } } }
-    for (const [c, i, w] of on) { const u = c.u, kg = u.mass / this.whole * (this.spec.tonnes || this.whole) * 1000, d = joules * w / sum / (kg * BREAK) / u.tough[i]; u.dmg[i] += d; touched.add(c); if (u.dmg[i] >= 1) { lost.push([c, i]); u.own[i] = -1; } else if (this.r() < d * (u.fuel[i] ? 4 : 1)) this.light(u, i); }
+    for (const [c, i, w] of on) { const u = c.u, kg = this.kg ? this.kg[u.id][i] : u.mass / this.whole * (this.spec.tonnes || this.whole) * 1000, d = joules * w / sum / (kg * BREAK) / u.tough[i]; u.dmg[i] += d; touched.add(c); if (u.dmg[i] >= 1) { lost.push([c, i]); u.own[i] = -1; } else if (this.r() < d * (u.fuel[i] ? 4 : 1)) this.light(u, i); }
     for (const [q, k] of ruined) { const u = this.units[q], m = u.mods[k]; if (m.out || m.cell < 0 || u.own[m.cell] < 0) continue; u.dmg[m.cell] = Math.max(u.dmg[m.cell], .6); touched.add(this.chunks[u.own[m.cell]]); }
     for (const c of touched) { const n = c.cells.length; c.cells = c.cells.filter((i) => c.u.own[i] === c.id); if (c.cells.length !== n) this.changed.add(c); } this.modules(touched, from);
     if (lost.length) { this.shatter(lost, from, { r: 3, e: .1 }); for (const c of touched) this.snap(c); this.split(from, { r: 3, e: .1 }); } return { cells: on.length, lost: lost.length };
@@ -159,10 +163,11 @@ export class Sim {
 
   // one fixed step. The page and the tests use the same step, so the result does not depend on the frame rate
   step() {
-    const h = STEP; this.t += h; this.quiet += h; const drag = Math.exp(-h / 26); // the drag is not physics: it keeps the wreck in view
+    const h = STEP; this.t += h; this.quiet += h; const drag = this.drag ? Math.exp(-h / 26) : 1; // the drag is not physics: it keeps the wreck in view
     for (const u of this.units) if (u.w && u.kind === 'hab') u.ang += u.w * h;
-    for (const b of this.bodies) { if (!b.chunks.size) continue; if (b.vent > 0) { b.vent -= h; const a = Math.min(1.4, 5e4 / b.m + .12); b.v = add(b.v, b.gas, a * h); b.o = add(b.o, cross(b.gas, [.3, .5, -.4]), a / b.R * h * .5); } if (this.hits || this.dumped) { b.v = mul(b.v, drag); b.o = mul(b.o, b.R > 60 ? drag : 1); } b.p = add(b.p, b.v, h); const w = len(b.o); if (w > 1e-6) { b.q = qmul(about(mul(b.o, 1 / w), w * h), b.q); const l = Math.hypot(...b.q); b.q = b.q.map((x) => x / l); } }
-    for (const q of this.pods) if (q.ok) { if (q.burn > 0) { q.burn -= h; q.v = add(q.v, q.d, 3 * h); } q.v = mul(q.v, drag); q.p = add(q.p, q.v, h); }
+    for (const b of this.bodies) { if (!b.chunks.size) continue; if (b.vent > 0) { b.vent -= h; const a = Math.min(1.4, 5e4 / b.m + .12); b.v = add(b.v, b.gas, a * h); b.o = add(b.o, cross(b.gas, [.3, .5, -.4]), a / b.R * h * .5); } if (this.hits || this.dumped) { b.v = mul(b.v, drag); b.o = mul(b.o, b.R > 60 ? drag : 1); } if (this.world) continue; b.p = add(b.p, b.v, h); const w = len(b.o); if (w > 1e-6) { b.q = qmul(about(mul(b.o, 1 / w), w * h), b.q); const l = Math.hypot(...b.q); b.q = b.q.map((x) => x / l); } }
+    for (const q of this.pods) if (q.ok) { if (q.burn > 0) { q.burn -= h; q.v = add(q.v, q.d, 3 * h); } q.v = mul(q.v, drag); if (!this.world) q.p = add(q.p, q.v, h); }
+    if (this.world?.solo) this.world.step(h); // it moves the bodies and the pods. A World with several ships in it is called by its owner, after all of them
     for (let i = 0; i < this.queue.length; i++) if (this.queue[i].t <= this.t) { const [e] = this.queue.splice(i--, 1), [u, k, was] = e.at, o = u.own[k], c = this.chunks[o]; this.hit(c && c.cells.length ? this.place(c, u.cells[k]) : was, e.w, null, e.text); }
     this.tick = (this.tick || 0) + 1; if (this.tick % 7 === 0 && this.fires.size) this.burn();
     if (this.hits) { this.heart(); this.captain(); }

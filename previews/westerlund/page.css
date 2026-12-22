@@ -19,7 +19,7 @@ aside h2{margin-top:16px}aside h2:first-child{margin-top:0}#kindbox h2,#sizebox 
 .list small{font-size:13px;opacity:.7}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}#classes.many{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);row-gap:4px}#kinds{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);row-gap:4px}
 .seg button{padding:4px 2px;border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:3px 0 0 3px;margin:0}.seg button:last-child{border-radius:0 3px 3px 0}
-#about,#agtext{color:var(--dim);font-size:14px;margin-top:8px}
+#newforms{width:100%;margin-top:10px;min-height:40px;text-align:left;border-color:var(--ink)}#about,#agtext{color:var(--dim);font-size:14px;margin-top:8px}
 #agbox{margin-top:auto;padding-top:16px}#agbox h2{margin-top:0}
 #agcell{aspect-ratio:16/10;border:1px solid var(--line);background:#050608 center/cover}
 #stage{position:relative;overflow:hidden;background:#030405;touch-action:none}
@@ -33,7 +33,7 @@ aside h2{margin-top:16px}aside h2:first-child{margin-top:0}#kindbox h2,#sizebox 
 .cell .idea{font-size:14px;white-space:nowrap}
 .cell .rate{position:absolute;right:12px;bottom:10px}
 .cell .sub{position:absolute;left:14px;bottom:12px;font-size:14px;color:#c3c6c9;text-shadow:0 0 6px #000;right:176px}
-.v-fleet .cell .sub{bottom:52px;right:14px}
+.cell{container-type:inline-size}.cell .sub{bottom:52px;right:14px}@container (max-width:340px){.cell .sub{bottom:84px}}
 .v-fleet #grid.many .top{flex-direction:column;gap:0}.v-fleet #grid.many .open{font-size:16px}@media(max-height:1300px),(max-width:1900px){.v-fleet #grid.many .sub{display:none}}
 .cell.r-n{background:#030405b0}.cell.r-y{box-shadow:inset 0 0 0 2px var(--ink)}
 .rate{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;pointer-events:auto}.grade{display:flex;align-items:center;margin-left:10px}.grade::before{content:"Finish";margin-right:7px;font-size:14px;color:var(--dim)}.cue .grade,#forms .grade{margin-left:0}h1,nav button{white-space:nowrap}.grade span{margin-left:8px;font-size:13px;color:var(--dim);cursor:help;white-space:nowrap}.rate button{background:#0b0c0ecc;border-radius:0;margin-left:-1px;padding:2px 10px;min-height:28px;font-size:14px}.rate button[aria-pressed=true]{background:var(--ink)}

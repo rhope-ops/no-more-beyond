@@ -7,11 +7,12 @@ const WHY = {
   plain: 'The surfaces near the camera are plain. They need wear, small parts and changes in the shine.', dark: 'Too dark to read: the subject has no light on its edge.', bone: 'The plates look like soft lumps. They need hard scales in clean rows.', boxes: 'The loose parts are simple boxes. They need torn plates, frames and cables.', cells2: 'The violet cells are flat lines with no thickness.', shards: 'The violet shards are flat, with one color.', type: 'Text is small, or lies on top of other text.', good: '',
 };
 const ALL = {
+  field: 'c1 1 cells',
   guns: 'a1 1 dark a2 1 beam a3 1 shards c1 3 good c2 2 smoke c3 2 dark l1 2 smoke l2 3 good l3 3 good', missiles: 'a1 1 dark a2 1 rings a3 1 rings c1 3 good c2 1 dark c3 2 plain l1 3 good l2 3 good l3 1 dark',
   shields: 'a1 1 rings a2 2 plain a3 1 rings c1 1 cells c2 2 beam c3 1 smoke l1 1 cells l2 3 good l3 1 cells', scales: 'a1 3 good a2 2 dark a3 3 good c1 2 plain c2 2 plain c3 2 plain l1 1 bone l2 1 bone l3 1 bone',
-  gravity: 'a1 3 good a2 2 plain a3 2 plain c1 2 plain c2 3 good c3 2 plain l1 3 good l2 3 good l3 3 good', disable: 'a1 2 marble a2 2 type a3 1 dark c1 3 good c2 2 plain c3 2 marble l1 1 plain l2 2 plain l3 1 dark',
-  hold: 'a1 1 boxes a2 2 boxes a3 1 boxes c1 1 dark c2 1 smoke c3 2 plain l1 1 plain l2 2 plain l3 2 plain', smash: 'a1 2 fire a2 1 smoke a3 2 plain c1 2 plain c2 3 good c3 2 dark l1 2 beam l2 2 beam l3 1 beam',
-  heat: 'a1 1 plain c1 2 plain l1 1 beam', board: 'a1 1 plain a2 1 smoke a3 2 plain c1 2 dark c2 2 plain c3 2 plain l1 2 smoke l2 1 smoke l3 1 dark', modules: 'a1 2 dark a2 2 plain a3 2 plain c1 1 smoke c2 1 fire c3 1 dark l1 2 fire l2 2 dark l3 1 fire',
+  gravity: 'a1 3 good a2 2 plain a3 2 plain c1 2 plain c2 3 good c3 2 plain l1 3 good l2 3 good l3 3 good', disable: 'a1 2 plain a2 2 type a3 1 dark c1 3 good c2 2 plain c3 2 marble l1 1 plain l2 2 plain l3 2 plain',
+  hold: 'a1 1 boxes a2 2 boxes c1 1 dark c2 1 smoke c3 2 plain l1 1 plain l2 2 plain l3 2 plain', smash: 'a1 2 fire a2 1 smoke a3 2 plain c1 2 plain c2 3 good l1 2 beam l2 2 beam',
+  heat: 'a1 1 plain c1 2 plain l1 1 beam', board: 'a1 1 plain a2 1 smoke a3 2 plain c2 2 plain c3 2 plain l1 2 smoke l2 1 smoke l3 1 dark', modules: 'a1 2 dark a2 2 plain a3 2 plain c1 1 smoke c2 1 fire c3 1 dark l1 2 fire l2 2 dark l3 1 fire',
   blasts: 'a1 2 plain a2 1 bubble a3 2 plain c1 2 plain c2 1 bubble c3 1 bubble l1 2 fire l2 1 bubble l3 1 fire', camera: 'a1 1 cells2 a2 1 fire a3 2 fire c1 3 good c2 2 beam c3 2 dark l1 2 beam l2 2 beam l3 2 type',
   sky: 'a1 3 good a2 2 beam a3 1 cells2 c1 3 good c2 3 good c3 1 dark l1 3 good l2 3 good l3 3 good', planets: 'a1 2 fire a2 3 good a3 1 cells2 c1 1 marble c2 2 plain c3 3 good l1 1 marble l2 3 good l3 2 fire', wild: 'a1 2 smoke a2 3 good a3 3 good c1 3 good c2 3 good c3 3 good l1 2 fire l2 3 good l3 3 good',
   gates: 'a1 3 good a2 2 plain c1 3 good c2 3 good', mining: 'a1 2 plain a2 1 plain a3 2 plain c1 2 plain c2 3 good c3 2 plain l1 1 dark l2 2 plain l3 1 dark', flight: 'c1 1 marble c2 2 type c3 1 plain l1 2 plain l2 2 type l3 2 type a1 2 type a2 2 type a3 1 dark',
