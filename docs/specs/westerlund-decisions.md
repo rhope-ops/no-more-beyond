@@ -51,10 +51,23 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Chained explosions (2026-12-21): as a ship breaks apart, fire spreads through each section and the sections explode further. How far a chain goes is simulated, so some hits start none.
 - Living system (2026-12-21): a heavy simulation. Ships dock, trade and leave. On small stations the crew moves containers and supplies back and forth; bigger stations have large umbilicals and cranes that move containers automatically. The player should feel immersed in a living system.
 - Sovereign (2026-12-21): a ship class above capital. Each faction has only one at a time, and it is exclusively for war: it does not haul, trade or dock at a port. Assumption (confidence high): no containers and no weak junctions.
-- Small craft (2026-12-21): each faction also has a small ship that carries crew between ships and stations, and a mining ship. Assumption (confidence medium): the Navy mines gas from Jupiter, so its miner is a skimmer.
+- Small craft (2026-12-21): each faction also has a small ship that carries crew between ships and stations, and a mining ship. The Navy's miner digs rock too (changed on 2026-12-22; the earlier gas skimmer is withdrawn).
 - Code (2026-12-21): modular and flexible. Rules of the simulation, numbers and drawing stay in separate files, so that the game can reuse the rules without the page.
 - First proof: Spacers, Exun and JSN. The other factions follow after the Maintainer approves the realism.
 - Assumption (confidence medium): JSN, metahuman and Xenoform ships show no containers.
+
+## Feedback on round 2 (the Maintainer, 2026-12-21 and 2026-12-22)
+
+- Each faction has its own unified language; the factions do not share one. Weapons look different in each faction. Guns do not swivel all the time: they stay parked and turn only in a fight.
+- Sensors do not spin. They are small: some antennas, or none, by the size of the ship.
+- Shuttles do not fly into nothing at a port: each berth has a small hangar with an iris and a force field.
+- Every part of a ship or station is physically connected (check: `previews/westerlund/connect.mjs`).
+- Railguns and beams are often built into the spine of larger ships, some as a ship wrapped round its gun. Smaller guns sit on hardpoints. Not every ship has one.
+- Mining: no physical rock breakers. Large lasers break a rock into chunks; crew, also in mining suits, process the chunks. Small ships shoot anchors into chunks and tow them to the larger ship.
+- JSN: both languages stay. Language A: the small and the large ship are flat; the capital ship is 4 slabs and the Sovereign 6 slabs, fused radially round the long axis, so that slabs are rolled 90 degrees and not all flat. Language B changes little.
+- Ships that hide their cargo open doors, and the containers physically move in and out. Stations do the same; those with cargo outside, such as the Spacers and some Exun, move containers along the outside.
+- Spacer ships and stations have clear greenhouses: terrestrial life in the far corners of space.
+- The simulation tests run in the full lane (`scripts/check.local.sh`).
 
 ## The living war (the Maintainer, 2026-12-21)
 
