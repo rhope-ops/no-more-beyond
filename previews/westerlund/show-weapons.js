@@ -1,9 +1,10 @@
-// Combat films for the show room: guns and lasers, missiles, shields, scale shields, weapons that disable or break, the heat lance. Nine versions of each. See show-weapons-kit.js for the tools
+// Combat films for the show room: guns and lasers, missiles, shields, scale shields, weapons that disable, hold or break, the heat lance. Nine versions of each. See show-weapons-kit.js for the tools
 import { guns } from './show-weapons-guns9.js';
 import { missiles } from './show-weapons-missiles.js';
 import { shields } from './show-weapons-shields.js';
 import { scales } from './show-xeno-scales.js';
 import { disable } from './show-arms-disable.js';
+import { hold } from './show-arms-hold.js';
 import { smash } from './show-arms-break.js';
 import { heat } from './show-arms-heat.js';
 export const ELEMENTS = [
@@ -12,6 +13,7 @@ export const ELEMENTS = [
   { id: 'shields', group: 'combat', name: 'Shields', brief: 'You see a shield only where something touches it, and only for a moment. The rest of the time you see the ship.', ag: 'An egg of hexagons that is always on, so it hides the ship.', versions: shields },
   scales,
   disable,
+  hold,
   smash,
   heat,
 ];
