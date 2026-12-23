@@ -98,6 +98,7 @@ All of it is built as recommended; an answer changes one value each.
 | 31 | The laws: 9 crimes for 9 factions (table in docs/tasks/westerlund-pirates.md, branch claude/westerlund-pirates). Examples: the Golden Federation does not punish holding people, the Spacers Guild does not punish smuggling | A accept as a start (REC) · B go through it row by row |
 | 32 | How many pirate ships in one star system | A 0 to 7, as built (REC, "a handful") · B about twice as many · C fewer, a rare event |
 | 33 | The player leads pirates | A in the campaign and in the sandbox, and is an outlaw then (REC, as built) · B only in the sandbox, as with faction leaders |
+| 35 | Pirates demand "a person": who may go | A only a volunteer, people are never a payment (REC, as built) · B the player can order somebody, with a heavy price in mood, law and standing |
 
 ## Demiurges (added 2026-12-23)
 
