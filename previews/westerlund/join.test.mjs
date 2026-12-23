@@ -6,10 +6,12 @@ import run from './join-run.js';
 import quests from './join-quests.js';
 import { sampleWorld } from './quest-world.js';
 import { random } from './quests.js';
+import { HULLS } from './intel-data.js';
+const BIG = Object.keys(HULLS).find((h) => HULLS[h].cls === 3);
 
 const freeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
 function core(seed, mine, hold = {}) {
-  const s = sampleWorld(seed), places = {}, ships = { me: { hull: 'x', own: 'me', crew: 8, hold, state: 'ok' } }, log = [], events = [];
+  const s = sampleWorld(seed), places = {}, ships = { me: { hull: BIG, own: 'me', crew: 8, hold, state: 'ok' } }, log = [], events = [];
   for (const t of s.things) { if (t.tags.includes('kind:place')) places[t.id] = { name: t.name, tags: t.tags }; else if (t.tags.includes('kind:ship')) ships[t.id] = { own: t.faction, at: t.place, state: 'ok' }; }
   const w = { seed, day: 0, me: { ship: 'me', at: 'place/0', faction: 'nmb' }, places: freeze(places), ships, standing: {}, sys: { ...mine } };
   const r = random(`core/${seed}`), tool = (name) => (...a) => { log.push([name, ...a]); return true; };
@@ -40,7 +42,9 @@ test('the hunt starts when word comes home, and stops after a gift', () => {
   days(c, run, my, 9); assert.deepEqual(run.view(c.w, my).hunters, ['exu']); assert.ok(c.log.some((e) => e[0] === 'stand' && e[1] === 'exu'));
   assert.ok(run.acts.give(c.w, my, c.x, { to: 'gfd', thing: 'latch' }).ok); days(c, run, my, 20); assert.deepEqual(run.view(c.w, my).hunters, []); plain(my);
 });
-const stub = (seed) => core(seed, {}, { food: 1e9, ore: 1e9, water: 1e9, supplies: 1e9, fuel: 1e9, parts: 1e9, rare: 1e9, gas: 1e9, electronics: 1e9, salvage: 1e9, nevenite: 1e9, xenotech: 1e9 }); // a full hold, so the stand-in never refuses a load
+// a ship with some of each good, and places that have all of them, so the stand-in never refuses a load
+const ALL = ['food', 'ore', 'supplies', 'fuel', 'parts', 'rare', 'gas', 'electronics', 'salvage', 'nevenite', 'xenotech'];
+const stub = (seed) => { const c = core(seed, {}, Object.fromEntries(ALL.map((g) => [g, g === 'nevenite' ? 4000 : 2e6]))), stock = Object.fromEntries(ALL.map((g) => [g, 1e9])); c.w.places = Object.fromEntries(Object.entries(c.w.places).map(([k, p]) => [k, { ...p, store: stock }])); return c; };
 test('quests of the world can be taken and played to their end through the tools, and defeating the target finishes the task', () => {
   let done = 0, taken = 0;
   for (let seed = 0; seed < 30; seed++) {
@@ -74,4 +78,11 @@ test('when the leaders say who knows, their list is the truth and the rung of a 
   const c = core(3); let list = [{ f: 'exu' }]; c.x.ask = (to, what) => (to === 'leaders' && what === 'hunts' ? list : null);
   const my = run.start(c.w, c.x); run.on['demi.taken'](c.w, my, c.x, { id: 'piece' }); days(c, run, my, 1); assert.deepEqual(run.view(c.w, my).hunters, ['exu']);
   run.acts.refuse(c.w, my, c.x, { f: 'exu' }); list = []; days(c, run, my, 1); assert.deepEqual(run.view(c.w, my).hunters, []); list = [{ f: 'exu' }]; days(c, run, my, 1); assert.equal(run.asks.acts(c.w, my, { f: 'exu' })[0], 'line');
+});
+test('the campaign hands over a work, and its last choice ends or keeps the run', () => {
+  const c = core(3), my = run.start(c.w, c.x); run.on['story.work'](c.w, my, c.x, { work: 'give', faction: 'gfd' }); assert.deepEqual(my.hunt.holds, []); assert.equal(my.hunt.friend, 'gfd');
+  run.on['story.work'](c.w, my, c.x, { work: 'leave' }); assert.deepEqual(my.hunt.holds, []); run.on['story.work'](c.w, my, c.x, { work: 'keep' }); assert.equal(my.hunt.holds.length, 1);
+  my.state.mode = 'campaign'; run.on['story.end'](c.w, my, c.x, { end: 'leave' }); assert.ok(!my.state.ended, 'no end before the home world is found');
+  for (let i = 0; i < 400 && !run.view(c.w, my).home; i++) { c.w.me.at = run.view(c.w, my).leads[0].at; run.acts.search(c.w, my, c.x); }
+  const other = JSON.parse(JSON.stringify(my)); run.on['story.end'](c.w, my, c.x, { end: 'stay' }); assert.equal(my.state.mode, 'sandbox'); run.on['story.end'](c.w, other, c.x, { end: 'leave' }); assert.ok(other.state.ended);
 });
