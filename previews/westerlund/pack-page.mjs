@@ -10,6 +10,7 @@
 //   shared-<factions>: what those factions need together (shared-many: MANY or more). shared-show, shared: of no
 //   faction. A module in a shared file imports only modules that
 //   the same factions or more need, so no two files can import each other in a ring.
+// --page=game packs one other page, game.html with game.js and game-worker.js, in place of the shipyard.
 // --no-bench leaves the speed test page out (the shipyard does not need it). With an old output folder, the tool
 // prints what a publish must send ("changed:", "new:") and remove ("gone:").
 import { createRequire } from 'node:module';
@@ -17,10 +18,10 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const HERE = dirname(fileURLToPath(import.meta.url)), BENCH = !process.argv.includes('--no-bench');
-const ENTRIES = ['app', ...(BENCH ? ['fleet-bench'] : []), 'fleet-worker', 'play-worker'], MOST = 45, SIZE = 1.9e6, MANY = 7;
+const HERE = dirname(fileURLToPath(import.meta.url)), PAGE = process.argv.find((a) => a.startsWith('--page='))?.slice(7), BENCH = !PAGE && !process.argv.includes('--no-bench');
+const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])], ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = 7;
 const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
-const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench');
+const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench' && !a.startsWith('--page='));
 if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder> [old output folder] [--no-bench]'); process.exit(2); }
 const out = resolve(outArg);
 if (existsSync(out) && readdirSync(out).length) { console.error(`${out} is not empty`); process.exit(2); }
@@ -67,9 +68,9 @@ function group(id, { getModuleInfo, getModuleIds }) {
     }
     for (const [x, set] of doors) {
       if (getModuleInfo(x).isEntry) continue;
-      const worker = set.has('fleet-worker') || set.has('play-worker'), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
+      const worker = WORKERS.some((q) => set.has(q)), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
       let key;
-      if (set.has('app')) key = worker ? 'core-sim' : 'core';
+      if (set.has(MAIN)) key = worker ? 'core-sim' : 'core';
       else if (worker) key = 'sim';
       else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|plans$)/.test(one) ? one : 'extra';
       else if (fans.length) key = fans.length >= MANY ? 'shared-many' : `shared-${fans.join('-')}`;
@@ -97,17 +98,17 @@ for (const c of files.values()) {
   for (const [, what] of c.code.matchAll(/(?<![\w.$])import\((?!\s*['"])([^)]*)\)/g)) if (!/^\s*$/.test(what)) wrong.push(`${c.fileName} has import(${what}), a path made at run time`);
 }
 const closure = (name, seen = new Set()) => { if (!seen.has(name) && files.has(name)) { seen.add(name); for (const i of files.get(name).imports) closure(i, seen); } return seen; };
-for (const w of ['fleet-worker.js', 'play-worker.js']) for (const n of closure(w)) if (files.get(n).imports.some((i) => i.startsWith('three'))) wrong.push(`${w} gets ${n}, which imports three: a worker has no import map`);
+for (const w of WORKERS.map((q) => `${q}.js`)) for (const n of closure(w)) if (files.get(n).imports.some((i) => i.startsWith('three'))) wrong.push(`${w} gets ${n}, which imports three: a worker has no import map`);
 if (files.size > MOST) wrong.push(`${files.size} code files: the limit of the copy is ${MOST}`);
 for (const c of files.values()) if (Buffer.byteLength(c.code) > SIZE) wrong.push(`${c.fileName} has ${Buffer.byteLength(c.code)} bytes: the limit of one file is ${SIZE}`);
 if (wrong.length) { console.error([...new Set(wrong)].join('\n')); process.exit(1); }
 
 mkdirSync(out, { recursive: true });
 for (const c of files.values()) writeFileSync(join(out, c.fileName), c.code);
-for (const f of readdirSync(HERE)) if (/\.(html|css)$/.test(f) && (BENCH || f !== 'fleet-bench.html')) writeFileSync(join(out, f), readFileSync(join(HERE, f)));
+for (const f of readdirSync(HERE)) if (PAGE ? f === `${PAGE}.html` || f.endsWith('.css') : /\.(html|css)$/.test(f) && (BENCH || f !== 'fleet-bench.html')) writeFileSync(join(out, f), readFileSync(join(HERE, f)));
 for (const d of ['stills', 'audio']) if (existsSync(join(HERE, d))) cpSync(join(HERE, d), join(out, d), { recursive: true, filter: (f) => !/\.(py|mjs|md)$/.test(f) });
 if (!existsSync(join(HERE, 'audio'))) console.warn('NOTE: there is no audio folder here, so the copy has no sound files. Keep the ones of the artifact.');
-const start = [...closure('app.js')];
+const start = [...closure(`${MAIN}.js`)];
 console.log(`${files.size} code files, ${[...files.values()].reduce((a, c) => a + Buffer.byteLength(c.code), 0)} bytes of code; the start takes ${start.length} files, ${start.reduce((a, n) => a + Buffer.byteLength(files.get(n).code), 0)} bytes`);
 
 if (oldArg) {

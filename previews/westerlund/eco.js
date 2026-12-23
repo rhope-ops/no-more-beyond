@@ -3,7 +3,7 @@
 //   e.price('jsn', 'gas')                               cr for 1 kg there, now. e.need('jsn', 'gas'): kg for each day. e.cover('jsn', 'gas'): days that the stock lasts
 //   const p = e.trader(5000); e.buy(p, 'exu', 'food', 1000); e.sell(p, 'jsn', 'food', 1000)   the player, or anybody with a purse and a hold. e.quote(f, good, kg): kg > 0 the trader buys, < 0 it sells
 //   e.part('exu', 'laser')                              what a finished part costs there today. e.scrap(id): the kg that come out of it
-//   e.take(place, by), e.block(f, by, days), e.sink(f, cls)   what a battle outside decides. e.short('jsn'): what it lacks, 0 to 1. habit(f, short): how it fights then, in the words of doctrine.js
+//   e.take(place, by), e.block(f, by, days), e.sink(f, cls)   what a battle outside decides. e.short('jsn'): what it lacks, 0 to 1. e.sail('jsn'): the share of its fleet that can leave
 //   e.own(p, 'Tern/gas')      a trader can own places too (e.found(...) makes a new one): the yield goes into its hold. e.pay(from, to, cr): pay, tribute, a prize. from, to: a faction or a trader
 // Laws that the tests hold: each kg has a place, for each good (in a linked war: the old goods in the two ledgers together). The credits of all purses together never change. Mass in a recipe = mass out.
 // Price = BASE x (wanted / stock)^k x h(purse). A deal moves the stock and the purse, and pays the integral along that way: H(purse) + V(stock) stays the same. So one large deal equals many small ones, and who brings all stocks back to where they were has lost the fees.
@@ -22,15 +22,9 @@ const { k: K, least: LO, most: HI } = MARKET, X0 = HI ** (-1 / K), X1 = LO ** (-
 export const phi = (x) => (x <= X0 ? HI : x >= X1 ? LO : x ** -K), PHI = (x) => (x <= X0 ? HI * x : HI * X0 + (x >= X1 ? I(X1) - I(X0) + LO * (x - X1) : I(x) - I(X0)));
 const { least: A, most: B } = PURSE, M0 = A * A, M1 = B * B, H0 = M0 / A, H1 = H0 + 2 * (B - A);
 export const h = (m) => clamp(Math.sqrt(Math.max(0, m)), A, B), H = (m) => (m <= M0 ? m / A : m <= M1 ? H0 + 2 * (Math.sqrt(m) - A) : H1 + (m - M1) / B), back = (v) => (v <= H0 ? v * A : v <= H1 ? (A + (v - H0) / 2) ** 2 : M1 + (v - H1) * B);
-// ---------- how a faction fights with what it lacks. short: { gas, arms (electronics and rare metals), nevenite }, each 0 (enough) to 1 (nothing). The answer is a line of HABITS that armed() in shipdata.js understands
-// what each tonne of its ship still gives: times the level of strength.js. A reactor on low fire feeds everything less
-// SOFT: how much of a shortage reaches the ship. Real fights are steep: with all of it a ship without gas won 1 to 3% against its equal, and the coordinator wants about 15 to 25%: half power, not a wreck
-const SOFT = { gas: .55, arms: .45 };
-export const vigour = (short = {}) => (1 - .06 * SOFT.gas * (short.gas || 0)) * (1 - .05 * SOFT.arms * (short.arms || 0));
-export function habit(f, short = {}) {
-  const D = HABITS[f], g = (short.gas || 0) * SOFT.gas, a = (short.arms || 0) * SOFT.arms, n = short.nevenite || 0; if (!(g > .05 || a > .05 || n > .05)) return D; const light = (1 - .35 * a) * (1 - .25 * g), coil = (1 - .1 * a) * (1 - .07 * g), iron = 1 + .15 * Math.max(a, g), fit = (F) => { const o = { ...F }, set = (k, was, x) => { o[k] = +(((o[k] ?? was) || 0) * x).toFixed(3); }; set('laser', 1, light); set('beam', 1, light ** .25); set('shield', 1, coil); if (o.emp != null) set('emp', 1, light); for (const k of ['rail', 'missiles']) set(k, 1, iron); return o; }; // a hull without guns or cells (The Congress) only gets weaker, its beams less than its light
-  const o = { ...D, mass: +((D.mass || 1) * (1 - .06 * a) * (1 - .03 * g)).toFixed(3), plan: { ...D.plan } }; if (D.any) o.any = { ...D.any, fit: D.any.fit.map(fit) }; if (D.fit) o.fit = fit(D.fit); if (a > .5) o.add = (D.add || []).filter((id) => PARTS[id]?.tier === 'basic'); if (g > .5) { o.thrust = (D.thrust || 1) * .85; delete o.plan.fast; o.leaves = Math.max(.3, D.leaves || 0); } return o;
-}
+// ---------- a shortage acts where the thing is used. Each ship that sails has full stores and its full strength. Who has little gas sends fewer ships, and a ship that waits for spare electronics stays in the dock
+export const SAIL = { gas: .65, spare: .3 };                             // sample: share of a fleet that stays at home without any gas, and without any electronics
+export const sail = (lit = 1, spare = 1) => (1 - SAIL.gas * (1 - lit)) * (1 - SAIL.spare * (1 - spare));
 
 export class Economy {
   // factions: a list. wild: that many more places out of space-gen.js that nobody owns: pass descriptions of place(seed). war: false = nobody attacks. trade: false = no convoys. link: the stores of the building war (eco-war.js)
@@ -118,7 +112,7 @@ export class Economy {
       P.lit = slow(P.lit, eat('gas', P.needs.gas), .1); if (!this.link) { eat('supplies', mass * CREWS); eat('fuel', mass * .001); } P.spare = slow(P.spare ?? 1, eat('electronics', mass * SPARE), .1); if (this.lab) { this.lab.step(f, eat); const n = Math.round(this.lab.level(f)), v = Number.isFinite(n) ? clamp(n, 1, 3) : P.level; if (v !== P.level) { P.level = v; this.say('level', { f, level: v }); this.link?.level(f, v); } continue; } const s = P.labs * eat('salvage', P.labs), up = LAB.level[P.level]; if (P.level < 3) { P.study += s; if (P.study >= up) { P.level++; P.study = 0; this.say('level', { f, level: P.level }); this.link?.level(f, P.level); } } else P.lead = (P.lead + s) * (1 - LAB.fade); }
   }
   short(f) { const P = this.F[f], few = (g) => clamp(1 - this.stock(f, g) / (this.need(f, g) * 8 + 1e-9), 0, 1); return { gas: clamp((1 - P.lit) * 1.2, 0, 1), arms: Math.max(few('electronics'), few('rare') * .6), nevenite: few('nevenite'), food: 1 - P.fed }; }
-  habit(f) { return habit(f, this.short(f)); }
+  sail(f) { return sail(this.F[f].lit, this.F[f].spare ?? 1); }
 
   // ---------- trade between factions. Each day each good finds its best pairs, and a carrier takes a quarter of what evens it out
   tie(a, b) { return this.ties?.(a, b) || this.ties?.(b, a) || null; } // one word for both directions: a lord and its vassal are tied from both sides
@@ -145,7 +139,7 @@ export class Economy {
 
   // ---------- ships. A ship keeps the fit of the day on which it was built
   ship(f, c, plain = false) { const P = this.F?.[f]; return { id: ++this.n, c, plain, q: (plain ? PLAIN : 1) * (this.lab ? 1 : 1 + LEVEL * ((P?.level || 1) - 1)), at: null }; }
-  might(f, l) { const P = this.F[f]; return sum(l, (s) => STRENGTH[f].worth * MATCH ** (s.c - 1) * s.q) * (.45 + .55 * P.lit) * (.8 + .2 * (P.spare ?? 1)) * (this.lab ? clamp(this.lab.lead(f) || 1, 1, 1.05) : 1 + LAB.edge * P.lead / (P.lead + LAB.half)); } // in large ships of the Union (strength.js). Without gas shields and guns are weak
+  might(f, l) { const P = this.F[f]; return sum(l, (s) => STRENGTH[f].worth * MATCH ** (s.c - 1) * s.q) * (this.lab ? clamp(this.lab.lead(f) || 1, 1, 1.05) : 1 + LAB.edge * P.lead / (P.lead + LAB.half)); } // in large ships of the Union (strength.js). A shortage at home changes no ship: sail() says how many go
   pool(f) { return this.F[f].ships.filter((s) => !s.at); }
   free(p) { for (const s of p.guard) s.at = null; p.guard = []; }
   watch(p) { if (p.guard.length || !this.F[p.by]) return; const l = this.pool(p.by), out = this.F[p.by].ships.length - l.length; if (l.length < 2 || out >= this.F[p.by].ships.length * ARMY.guard) return; const s = l.sort((a, b) => a.c - b.c || a.id - b.id)[0]; s.at = p.id; p.guard.push(s); }
@@ -164,8 +158,8 @@ export class Economy {
   hops(f, site) { return this.hop[this.home[f]][site] ?? 9; }
   // what a faction would fight for now, best first: [{ p, score, odds }]
   goals(f, force = null) {
-    const P = this.F[f], S = STYLE[f], l = this.pool(f), out = force || l.sort((a, b) => b.c - a.c || a.id - b.id).slice(0, Math.min(S.fleet[1], Math.floor(l.length * (1 - ARMY.keep)))), A = this.might(f, out), far = P.lit < .5 ? 1 : 9, o = []; if (!out.length) return o;
-    for (const p of this.places) { if (p.by === f || (p.by && !this.foes[f].has(p.by)) || p.how === 'wreck' || (S.peace || f === 'spc') && p.by && p.was !== f && !(this.day - P.hit.get(p.by) < 30)) continue; const n = this.hops(f, p.site); if (n > far) continue; if (p.was !== f && this.lack(f, p.good) < ARMY.want) continue; const D = this.guards(p), odds = A * A / (A * A + D * D + 1e-9), v = this.worth(f, p) * odds / (1 + n * .4); if (odds >= S.courage && v > 0) o.push({ p, score: v, odds, out }); } return o.sort((a, b) => b.score - a.score || (a.p.id < b.p.id ? -1 : 1));
+    const P = this.F[f], S = STYLE[f], l = this.pool(f), out = force || l.sort((a, b) => b.c - a.c || a.id - b.id).slice(0, Math.min(S.fleet[1], Math.floor(l.length * (1 - ARMY.keep) * this.sail(f)))), A = this.might(f, out), o = []; if (!out.length) return o;
+    for (const p of this.places) { if (p.by === f || (p.by && !this.foes[f].has(p.by)) || p.how === 'wreck' || (S.peace || f === 'spc') && p.by && p.was !== f && !(this.day - P.hit.get(p.by) < 30)) continue; const n = this.hops(f, p.site); if (p.was !== f && this.lack(f, p.good) < ARMY.want) continue; const D = this.guards(p), odds = A * A / (A * A + D * D + 1e-9), v = this.worth(f, p) * odds / (1 + n * .4); if (odds >= S.courage && v > 0) o.push({ p, score: v, odds, out }); } return o.sort((a, b) => b.score - a.score || (a.p.id < b.p.id ? -1 : 1));
   }
   guards(p) { if (!p.by) return ARMY.fort * .5; if (!this.F[p.by]) return ARMY.fort * p.works + (p.guns || 0); /* a trader: what it put there, in large ships of the Union */ const f = p.by, n = this.hops(f, p.site); return this.might(f, p.guard) + this.might(f, this.pool(f)) * (n === 0 ? .7 : n === 1 ? .35 : .1) + (n === 0 ? ARMY.home : ARMY.fort) * p.works * Math.sqrt(STRENGTH[f].worth); } // the ships at the place, some of those at home, and its guns
   strike(f) {
@@ -178,7 +172,7 @@ export class Economy {
   }
   take(p, by) { if (typeof p === 'string') p = this.places.find((q) => q.id === p); if (!p || p.by === by) return false; const was = p.by; this.free(p); p.by = by; p.works = Math.min(p.works, was ? ARMY.take : .3); if (this.F[by]) { this.F[by].took++; this.watch(p); } this.say('take', { f: by, from: was, place: p.id, good: p.good }); return true; }
   // no place is worth it, but an enemy is weak: ships before its capital. Nothing goes in or out
-  siege(f) { const S = STYLE[f]; if (S.peace || f === 'spc') return; const A = this.might(f, this.pool(f)) * (1 - ARMY.keep), foe = [...this.foes[f]].filter((x) => this.F[x] && !this.F[x].blocked && this.might(x, this.F[x].ships) * 1.3 < A && this.hops(f, this.home[x]) <= (this.F[f].lit < .5 ? 1 : 9)); if (!foe.length) return; const x = this.pick(foe); this.F[f].rest = this.day + ARMY.rest * 2; this.block(x, f, ARMY.hold); }
+  siege(f) { const S = STYLE[f]; if (S.peace || f === 'spc') return; const A = this.might(f, this.pool(f)) * (1 - ARMY.keep) * this.sail(f), foe = [...this.foes[f]].filter((x) => this.F[x] && !this.F[x].blocked && this.might(x, this.F[x].ships) * 1.3 < A); if (!foe.length) return; const x = this.pick(foe); this.F[f].rest = this.day + ARMY.rest * 2; this.block(x, f, ARMY.hold); }
   block(f, by, days) { this.F[f].blocked = { by, until: this.day + days }; if (by) this.F[f].hit.set(by, this.day); this.say('block', { f, by, days }); this.link?.block?.(f); }
   // the Xenoforms: nobody knows why they come
   guests() { if (this.r() >= XFT.chance) return; const p = this.pick(this.places.filter((q) => q.how !== 'wreck')); if (!p) return; p.works *= XFT.works; let n = 0; if (this.F[p.by]) for (const s of [...p.guard, ...this.pool(p.by)].slice(0, XFT.ships)) { this.sink(p.by, s, p.site); n++; } const dead = this.r() < XFT.dies; if (dead) this.wreck(p.site, STUDY.xft, p.by); this.say('xeno', { f: p.by, place: p.id, lost: n, dead }); }

@@ -6,6 +6,7 @@ import { SITES, HULLS, HOPDAYS } from './intel-data.js';
 import { NEV } from './play-choice.js';
 import { starSystem, radius, nature, hexes, CLASS, share } from './game-stars.js';
 import { sight, facts } from './game-sight.js';
+import supply from './join-supply.js';
 import { EDGE, hexAt, centre, content, scene, seenAs, chart, isHex, real, WORD, fieldOf, bodyOf, apart, hidden, flat, round, open, outside, deep, free, sun, placesAt, parse } from './game-hex.js';
 import { looksOf, skyAt, skyOf } from './sky-of.js';
 import { rel } from './game-core.js';
@@ -38,7 +39,10 @@ const edge = (w, f, pos) => { const B = bodyOf(w, `${f}:0,0`), s = sun(B), a = M
 // between stars: from gate to gate. First which systems, then for each step the gate that is reached first
 const stars = (w, a, b) => { const from = { [a]: null }, open = [a]; for (const y of open) { if (y === b) break; for (const p of Object.values(w.places)) if (p.system === y && linked(p)) { const n = w.places[p.link].system; if (!(n in from)) { from[n] = y; open.push(n); } } } if (!(b in from)) return null; const l = [b]; while (l[0] !== a) l.unshift(from[l[0]]); return l; };
 export const GATE = 1;                                                                                            // days for the way through a gate
-export function way(w, s, to) {
+// a ship of the player with empty tanks needs longer (join-supply.js)
+const slowly = (w, s, q) => { const k = !q.no && w.sys?.supply?.ships && s === w.ships[w.me.ship] ? supply.asks.state(w, w.sys.supply, {})?.slow || 1 : 1; return k === 1 ? q : { ...q, days: Math.ceil(q.days * k), stops: q.stops.map((t) => ({ ...t, day: Math.ceil(t.day * k) })) }; };
+export const way = (w, s, to) => slowly(w, s, road(w, s, to));
+function road(w, s, to) {
   if (!w.places[to] && !(isHex(to) && real(w, to) && parse(to).b !== 'o') || s.at == null) return local(w, s, to); const a = parse(hexAt(w, s.at)).y, b = parse(hexAt(w, to)).y; if (a === b) return local(w, s, to); const Y = stars(w, a, b); if (!Y) return { no: 'No gate leads there.' }; const all = { to, stops: [], hops: 0, days: 0, kg: 0, danger: 0, gates: [] }; let at = s.at, safe = 1;
   const add = (q) => { all.stops.push(...q.stops.map((k) => ({ ...k, day: k.day + all.days }))); all.hops += q.hops; all.kg = Math.round((all.kg + q.kg) * 10) / 10; all.days += q.days; safe *= 1 - q.danger; };
   for (let i = 1; i < Y.length; i++) { let best = null; for (const g in w.places) { const P = w.places[g]; if (P.system !== Y[i - 1] || !linked(P) || w.places[P.link].system !== Y[i]) continue; const q = g === at ? { stops: [], hops: 0, days: 0, kg: 0, danger: 0 } : local(w, { ...s, at }, g); if (q.no) return q; if (!best || q.days < best.q.days) best = { g, q }; } add(best.q); const h = w.places[best.g].link; all.days += GATE; all.stops.push({ at: h, hex: w.places[h].hex, pos: w.places[h].pos, day: all.days, what: 'gate', gate: best.g }); all.gates.push([best.g, h]); at = h; }
@@ -51,6 +55,10 @@ function local(w, s, to) {
   else { const A = centre(w, h0), B = sun(bodyOf(w, h1)), out = parse(h0).b === 'o' ? h0 : edge(w, f0, B); if (out !== h0) l = fly(w, s, h0, out, 0, seen(w, out)[0] || out); const beacon = lets(w, w.places[to]), land = beacon ? h1 : edge(w, f1, A), P = centre(w, out), Q = centre(w, land), n = Math.max(1, Math.ceil(far(P, Q) / range(s) - 1e-9)), day = l.at(-1)?.day || 0; hops = n; for (let i = 1; i <= n; i++) { const k = i === n ? land : open(y, P.map((v, j) => v + (Q[j] - v) * i / n)); l.push({ at: i === n ? (beacon ? to : seen(w, k)[0] || k) : k, hex: k, day: day + i * HOPDAYS, what: 'hop' }); } if (land !== h1) l.push(...fly(w, s, land, h1, l.at(-1).day, to)); }
   for (const q of l) q.pos = centre(w, q.hex); const risk = f0 === f1 ? danger(w, f0) * .6 : 1 - (1 - danger(w, f0) * .4) * (1 - danger(w, f1) * .7); return { to, stops: l, hops, days: l.at(-1).day, kg: Math.round(hops * burn(s) * 10) / 10, danger: Math.round(risk * 100) / 100 };
 }
+
+// where a ship is today, also on its way: from the field where it began, over open space, into the field of its goal. Pure. null: between two stars
+export function whereabouts(w, s) { const S = w.ships[s]; if (!S) return null; if (S.at != null) return hexAt(w, S.at); const a = hexAt(w, S.from), b = hexAt(w, S.to); if (!a || !b) return null; const A = parse(a), B = parse(b), t = Math.max(0, Math.min(1, (w.day - (S.since ?? S.due)) / Math.max(1, S.due - (S.since ?? S.due)))); if (A.y !== B.y) return null; const on = (p, q, u) => { const [x, z] = flat(p), [i, j] = flat(q), f = fieldOf(p), k = round(f, x + (i - x) * u, z + (j - z) * u); return A.b === 'o' && B.b === 'o' ? k : outside(w, k); }; if (A.f === B.f) return on(a, b, t);
+  const P = centre(w, a), Q = centre(w, b), out = A.b === 'o' ? a : edge(w, A.f, Q), land = B.b === 'o' ? b : edge(w, B.f, P); if (t < .25 && A.b !== 'o') return on(a, out, t * 4); if (t > .75 && B.b !== 'o') return on(land, b, t * 4 - 3); const u = Math.max(0, Math.min(1, (t - .25) * 2)); return open(A.y, P.map((v, i) => v + (Q[i] - v) * u)); }
 
 // ---- the part of the map in the world: it makes the systems and their places. They have no other home
 export default {

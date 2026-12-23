@@ -11,6 +11,8 @@ const K = 1000 / EDGE, INK = '#e9eef0', RED = '#ff8d7d', TAU = Math.PI * 2, hash
 export const tint = (own) => FAC[own]?.[1] || '#b7c0c6';
 // The sky, the worlds, the ring and their colours come from sky-of.js, for the maps and for the view from the ship
 const OPEN = SPACE * K, SUN_OF = { red: '#ffb08a', orange: '#ffcf9c', yellow: '#fff0c8', white: '#e8f0ff', blue: '#bcd4ff' }, fail = (e) => { if (e.message !== 'closed') console.error('sky', e); };
+// only for the preview of the interface (one-scene.js). The maps and the ship view take their colours from sky-of.js
+export const LOOK = { rock: [{ kind: 'rock', a: '#51504e', b: '#8d857a' }, { kind: 'rock', a: '#5a3a28', b: '#a8744c' }], lava: [{ kind: 'rock', a: '#3a2420', b: '#8a4a30' }], sea: [{ kind: 'sea', a: '#0e3850', b: '#5f6f48', c: '#e8eef0', air: '#6db8e6', lights: 1 }], ice: [{ kind: 'ice', a: '#6e7c84', b: '#bcc8cc' }], gas: [{ kind: 'gas', a: '#8a6446', b: '#dcc09a', c: '#b2573a', air: '#c79a70' }, { kind: 'gas', a: '#4c6a86', b: '#a9c3d4', c: '#dfe8ee', air: '#86b4d8' }, { kind: 'gas', a: '#7a5f4c', b: '#c7a987', c: '#a35a40', air: '#b98f70' }] };
 const PLAIN = { gas: 'gas', ice: 'ice', ocean: 'sea' }, small = (q) => ({ kind: PLAIN[q.type] || 'rock', a: q.colours[1], b: q.colours[0], c: q.colours[2], air: ['gas', 'ocean'].includes(q.type) ? q.air : undefined }); // a world on the map of the star system: a small ball in its true colours
 // the hexes of a field have the colours of what lies there
 const fills = ({ p }) => ({ rocks: '#8d857a2e', ice: `${p.ring?.ice ? p.ring.colours[0] : '#a9d4e6'}33`, dust: `${p.world.colours[p.world.type === 'gas' ? 1 : 0]}44`, gas: `${p.world.colours[0]}3a`, ring: `${p.ring?.colours[0] || '#d8c8a0'}26` });

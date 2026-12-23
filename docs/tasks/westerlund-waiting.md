@@ -132,3 +132,12 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 - The hub of the ship, first head: previews/westerlund/hub.html on branch claude/westerlund-hub, pictures stills/hub2-*.jpg (three rooms cut open, people at work, a person moves by drag).
 - The interface: previews/westerlund/one.html on branch claude/westerlund-interface (One line, The sill, In the place; ten peoples to talk with).
 - The battlefields in rings and rocks: stills/new/field-ring-ice.jpg, field-ring-rust.jpg, field-ring-game.jpg.
+
+**Added 2026-12-23, 1:35 PM (no answer needed now; Antigravity builds the REC)**
+
+| Nr. | Question | Options |
+|---|---|---|
+| 44 | May a faction end for good in the great war? | A yes, but seldom, and never the one of the player's story (REC) · B no, it always comes back · C yes, as the war goes |
+| 45 | Nevenite lance: a large ship with one of them wins against each other ship of its size, also against No More Beyond | A keep its force, make it rare and dear, and show it in the forecast (REC) · B make it weaker |
+| 46 | Price on the head of the player | A it starts at a middle guilt and grows by 9,000 credits a step (REC, as built) · B sooner and higher |
+| 47 | Home world of the Demiurges: with or without leaves beside the ring | A the ring alone, as you said (REC) · B with leaves |
