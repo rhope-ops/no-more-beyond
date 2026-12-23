@@ -1,5 +1,6 @@
 // The kilo structures: numbers and words. No logic. The order and the plan: docs/tasks/westerlund-kilo.md. Every number is a sample, if the line does not say who decided it
 // kg, days, credits. The bill is for the whole structure; SHAPE says how much of it each stage takes
+export const SIZE = .95;                                                  // times each bill. The one lever for how many finish: measure again with kilo-long.mjs when the war or the economy changes
 export const STAGES = ['drawings', 'hidden yards', 'frame', 'organs', 'first light'];
 export const DAYS = [130, 190, 280, 280, 240];                           // the least days of each stage: 1,120 together, so nobody finishes before year 3
 export const SHAPE = { heavy: [.02, .13, .45, .3, .1], fine: [.05, .1, .15, .35, .35] };
@@ -13,26 +14,26 @@ export const FALSE = 15;                                                 // good
 export const STRIKE = { hull: .22, rest: 150, jam: 60, dead: .15, falls: 3, again: .6, records: .5, most: 8, least: 2 };
 export const RAIDED = { hull: .03, rest: 10, floor: .4 };                // what a raid of the war on the capital does to it
 export const MEND = .003, MENDS = 4e6;                                   // share of the hull in a day, and kg of plate for it
-export const VOICE = .003, WAIT = 365;                                   // share of the worth that gives the player the results. Days until a robbed or broken builder starts again
+export const VOICE = .006, WAIT = 365;                                   // share of the worth that gives the player the results. Days until a robbed or broken builder starts again
 export const TAKES = [150, 450];                                         // people that the Reach takes in one raid
 // noise: how much a fight nearby disturbs it. bill: kg to build. run: kg for each day of thinking. people: only the Reach
 export const KILO = {
-  gfd: { name: 'The Crown', kind: 'sensor array', noise: .5, bill: { plate: 1.3e10, parts: 1.1e9, electronics: 2.9e7, gas: 1.1e5 }, run: { gas: 60 } },
-  nmb: { name: 'The Due Date', kind: 'temporal window', noise: .6, bill: { plate: 6.5e9, parts: 2.1e9, electronics: 1.2e8, nevenite: 6.5e5, salvage: 2.5e5 }, run: { nevenite: 20, gas: 40 } },
-  uic: { name: 'Open Question', kind: 'telescope', noise: .6, bill: { plate: 1.2e10, electronics: 1.2e8, rare: 1.8e7, salvage: 4.6e4 }, run: { supplies: 1e5, electronics: 5e3 } },
-  jsn: { name: 'The Long Watch', kind: 'listening device', noise: 1, bill: { plate: 8.3e9, electronics: 5.4e7, rare: 8.3e6, gas: 8.3e4 }, run: { gas: 60 } },
-  exu: { name: 'The Meridian', kind: 'line of telescopes', noise: .5, bill: { plate: 9.5e9, parts: 1.4e9, food: 2.4e8, electronics: 2.4e7 }, run: { food: 2e5 } },
-  cng: { name: 'Quorum', kind: 'sensor array of minds', noise: 1, bill: { plate: 1.1e10, electronics: 1.7e8, rare: 2.6e7, gas: 4.4e4 }, run: { electronics: 1e4, gas: 20 } },
-  mma: { name: 'First Nerve', kind: 'living listener', noise: .25, bill: { plate: 9.8e8, supplies: 1.6e8, food: 5.2e6, people: 5.2e4 }, run: { supplies: 1e5 } },
+  gfd: { name: 'The Crown', kind: 'sensor array', noise: .5, bill: { plate: 1.1e10, parts: 9.2e8, electronics: 2.4e7, gas: 9.2e4 }, run: { gas: 60 } },
+  nmb: { name: 'The Due Date', kind: 'temporal window', noise: .6, bill: { plate: 5.5e9, parts: 1.8e9, electronics: 1e8, nevenite: 5.5e5, salvage: 2.1e5 }, run: { nevenite: 20, gas: 40 } },
+  uic: { name: 'Open Question', kind: 'telescope', noise: .6, bill: { plate: 1e10, electronics: 1e8, rare: 1.5e7, salvage: 3.9e4 }, run: { supplies: 1e5, electronics: 5e3 } },
+  jsn: { name: 'The Long Watch', kind: 'listening device', noise: 1, bill: { plate: 6.9e9, electronics: 4.5e7, rare: 6.9e6, gas: 6.9e4 }, run: { gas: 60 } },
+  exu: { name: 'The Meridian', kind: 'telescope', noise: .5, bill: { plate: 8e9, parts: 1.2e9, food: 2e8, electronics: 2e7 }, run: { food: 2e5 } },
+  cng: { name: 'Quorum', kind: 'listening device', noise: 1, bill: { plate: 9.2e9, electronics: 1.5e8, rare: 2.2e7, gas: 3.7e4 }, run: { electronics: 1e4, gas: 20 } },
+  mma: { name: 'First Nerve', kind: 'listening device, grown', noise: .25, bill: { plate: 8.2e8, supplies: 1.4e8, food: 4.4e6, people: 4.4e4 }, run: { supplies: 1e5 } },
 };
-export const ALLY = { each: 90, stay: 180, help: 1.25, share: .02 };     // the Spacers Guild: days between two choices, least days with one ally, how much faster the ally builds, share of their spare goods in 5 days
+export const ALLY = { each: 90, stay: 180, help: 1.25, share: .1, load: 1.2e7 };     // the Spacers Guild: days between two choices, least days with one ally, how much faster the ally builds, share of their spare goods in one load, and kg of a freighter
 export const RULES = { exu: 'break', gfd: 'break', mma: 'break', nmb: 'break', cng: 'break', jsn: 'jam', asi: 'take' }; // what a strike wants. UIC and Spacers Guild: no strike
-export const PRICE = { notes: 60000, buy: 80000, hijack: 300000 };
+export const PRICE = { notes: 38000, buy: 80000, hijack: 300000 };
 export const ACT = { spy: { days: 3, ok: .7, seen: .15, hate: -6 }, steal: { days: 3, ok: .5, seen: .35, hate: -20 }, sabotage: { days: 3, ok: .5, seen: .4, hate: -30 }, wait: 30 };
 export const HINT = { sold: .05, xeno: .02, most: .2 };                  // share of the way: notes of a rival, 1,000 kg of Xenoform technology, and the most of both together
 
-// ground that the player finds for a builder. gives: kg that the miners of the builder take out of it in `days`. look: days to measure it. share: of its worth that counts as the part of the player
-export const CLAIM = { days: 200, look: 4, most: 8, share: .25, gives: { moon: { plate: 1e9, parts: 2e8, rare: 2e6, nevenite: 6e4 }, rocks: { plate: 5e8, parts: 1e8, rare: 1e6 }, ring: { supplies: 5e7, plate: 2e8 }, ice: { supplies: 1e8 }, gas: { gas: 2e4 }, wreck: { salvage: 3e4, electronics: 1e7 } } };
+// ground that the player finds for a builder. gives: kg that the miners of the builder take out of it in `days`. look: days to measure it. share: of its worth that counts as the part of the player. word: credits of help that the builder thanks for
+export const CLAIM = { days: 200, look: 4, most: 8, share: .02, word: 1e5, gives: { moon: { plate: 1e9, parts: 2e8, rare: 2e6, nevenite: 6e4 }, rocks: { plate: 5e8, parts: 1e8, rare: 1e6 }, ring: { supplies: 5e7, plate: 2e8 }, ice: { supplies: 1e8 }, gas: { gas: 2e4 }, wreck: { salvage: 3e4, electronics: 1e7 } } };
 
 // what the leaders say. No line tells what the makers or the Xenoforms are: nobody knows
 export const WORDS = {
