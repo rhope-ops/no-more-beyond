@@ -72,5 +72,24 @@ World: the joined head 3036d6fb plus the repairs of part A. 9 trades x 6 seeds x
 **What stops them.** The Navy and others ask for money at a wreck; a ship on loan may not be cut; a port that is hostile buys no news; a captured or lost ship costs a rescue.
 **Two findings about numbers.**
 1. *To mend a module before its sale does not pay.* With mending (salvager, seeds 1 and 2) the yards took 917,000 credits, and the sales brought 833,000. Without it all of the sale is profit.
-2. *The news of a module brings more than the module.* Each saved module is news worth up to 14,000 credits, and it can be told to each faction. More than half of the income of a salvager is such news. A question for the leaders session: is that wanted?
+2. *The news of a module brings more than the module.* Each saved module is news worth up to 14,000 credits, and it can be told to each faction. About 64 % of the income of a salvager is news, of modules and of kills together. A question for the leaders session: is that wanted?
 **Not tested.** Nobody installs a module in the own ship (`yard.fill`), and nobody studied one: the players do not know these ways. A person flies better or worse than the odds.
+
+## With the new prices of the economy (2026-12-23, evening)
+
+World: the same, plus claude/westerlund-construction 32d9fb85 (a sale of the player presses the price six times, and that fades in about 40 days; stores of the ship). The players fill the stores. 54 games, no crash. Middle of 6 seeds:
+
+| Player | Day 90 | Day 730 | Lowest, highest of 6 | Fights (6 games) |
+|---|---|---|---|---|
+| Trader | 67,000 | 674,000 | 64,000 to 1,144,000 | 1 |
+| Salvager | 136,000 | 668,000 | 175,000 to 1,288,000 | 102 |
+| Quester | 194,000 | 621,000 | 448,000 to 1,031,000 | 38 |
+| Fighter | 54,000 | 546,000 | 197,000 to 666,000 | 90 |
+| Pirate | 77,000 | 442,000 | 0 to 996,000 | 123 |
+| Miner | 101,000 | 438,000 | 169,000 to 682,000 | 0 |
+| Builder | 120,000 | 255,000 | 22,000 to 631,000 | 1 |
+| Joiner | 51,000 | 152,000 | 0 to 215,000 | 6 |
+| Seeker | 47,000 | 0 | 0 to 0 | 1 |
+
+**Against the plan.** Met: day 90 (the trader is under the middle of all trades; limit 3 times); day 730 (each of the six trades that live from money is above 222,500, and the richest has 2.6 times the poorest; limit 5); the fighter lost its ship in 17 of 90 fights (goal 5 to 20 %). Not met: the fighter has 11 to 23 fights, in the middle 13 (goal 15); the joiner takes the first step to an office in 2 of 6 games (goal 3); the seeker has no income. Not measured: how many quests with a fight end well.
+
