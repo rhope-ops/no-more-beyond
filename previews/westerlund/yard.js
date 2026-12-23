@@ -70,7 +70,7 @@ export class Yard extends Kit {
   can(x, y, z, l, s, col) {
     const h = s / 2; if (this.cur.kind === 'loose') this.cur.o.cans += 4; let q = this.cur, still = true; while (q) { if (q.kind === 'spin') still = false; q = q.parent; }
     for (const a of [-.5, .5]) for (const b of [-.5, .5]) {
-      const Y = y + a * h, Z = z + b * h, w = h * .97; this.box(x, Y, Z, l, w, w, col, M.hull, { bevel: h * .03 }); this.row(4, x - l * .32, x + l * .32, (u) => this.box(u, Y, Z, h * .12, h * .995, h * .995, col, M.hull, { bevel: 0 }));
+      const Y = y + a * h, Z = z + b * h, w = h * .97; this.box(x, Y, Z, l, w, w, col, M.box, { bevel: h * .03 }); this.row(4, x - l * .32, x + l * .32, (u) => this.box(u, Y, Z, h * .12, h * .995, h * .995, col, M.box, { bevel: 0 }));
       if (still && this.cur.kind === 'loose') (this.info.units ??= []).push({ p: V(x, Y, Z).applyMatrix4(this.m).toArray(), up: V(0, 1, 0).transformDirection(this.m).toArray(), way: V(1, 0, 0).transformDirection(this.m).toArray(), l, s: h, tint: [...this.c(col)].slice(0, 3) });
     }
     for (const e of [-.5, .5]) this.box(x + l * e, y, z, s * .08, s * 1.03, s * 1.03, 'dark', M.dark, { bevel: s * .02 }); return this;
