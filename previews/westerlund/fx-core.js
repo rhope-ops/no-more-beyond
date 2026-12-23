@@ -71,6 +71,8 @@ export function plateGeo(light) { const N = light ? 7 : 11, P = [], at = (i, k, 
 export function frameGeo(light) { const L = [], bar = (x0, y0, z0, x1, y1, z1, w) => { const a = V(x0, y0, z0), b = V(x1, y1, z1), l = a.distanceTo(b), g = new THREE.BoxGeometry(l, w, w * .6, light ? 1 : 2, 1, 1); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), b.sub(a).normalize()), V(1, 1, 1))); L.push([g, (x) => Math.max(0, Math.abs(x) - .7) * 3]); };
   bar(-1, .22, 0, .9, .27, .05, .07); bar(-.8, -.25, .02, 1, -.2, 0, .07); bar(-.7, -.24, 0, -.2, .24, .02, .045); bar(-.2, .24, .02, .3, -.22, 0, .045); bar(.3, -.22, 0, .75, .26, .04, .045); if (!light) bar(-.75, .22, 0, -.95, -.1, .2, .045); return weld(L); }
 export function pipeGeo(light) { const L = []; for (let k = 0; k < (light ? 2 : 4); k++) { const c = new THREE.CatmullRomCurve3([V(-1 + k * .1, k * .07, k * .06), V(-.4, .1 * k - .1, .1), V(.2, -.12 + .06 * k, -.05 * k), V(.7 - k * .12, .25 * Math.sin(k * 2.1), .3 * Math.cos(k * 1.7))]); L.push([new THREE.TubeGeometry(c, light ? 5 : 10, .03 + .012 * (k % 2), light ? 3 : 5), (x) => Math.max(0, x - .35) * 2.4]); } return weld(L); }
+// how large the flash of a hit starts. The cloud grows to about four times that, so on a ship under 60 m it starts smaller: it then does not hide the ship
+export const flashOf = (r, len) => (len < 60 ? Math.min(r, len * .22) : r);
 export class Scrap {
   constructor(scene, max = 90, color = '#7b7f82') {
     this.solids = new Solids(); // what the pieces bounce off
@@ -79,11 +81,20 @@ export class Scrap {
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=tw(normal/vec3(1.,iS.y,1.));').replace('#include <begin_vertex>', 'float age=uW-iP.w,old=age+iL.y;vQ=position+iS.w*7.;vH=vec4(edge,old,iS.z,step(0.,age)*step(age,iL.x)*step(old,iV.w));vec3 transformed=iP.xyz+iV.xyz*age+tw(position*vec3(1.,iS.y,1.)*iS.x*smoothstep(iV.w,iV.w*.8,old))*vH.w;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vH;varying vec3 vQ;${NOISE}${HEAT}`).replace('#include <color_fragment>', 'if(vH.w<.5)discard;float nq=fbm(vQ*2.6),nr=T(vQ*.9).a;if(vH.x+(T(vQ*1.5).a-.6)*2.4>1.02)discard;float soot=smoothstep(.62,.3,nq);diffuseColor.rgb*=mix(1.,.16,soot)*(.7+.6*nr);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness+.4*soot-.3*(nr-.5),.2,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metalness*(1.-.7*soot);')
         .replace('#include <emissivemap_fragment>', 'float Tq=vH.z*exp(-vH.y*.32)*(.42+.62*smoothstep(0.,1.,vH.x+(nq-.5)*.9));totalEmissiveRadiance+=heat(Tq)*1.5*smoothstep(.72,1.,Tq);'); };
+    this.scene = scene; this.max = max; this.glass = null; /* set for the pieces of one hit: they are black glass, see shards() */
     this.k = [plateGeo(), frameGeo(), pipeGeo()].map((g, i) => { const n = [max, max >> 1, max >> 2][i], r = new Ring(g, n, { iP: 4, iV: 4, iS: 4, iX: 4, iL: 3 }), m = new THREE.Mesh(g, this.mat); m.frustumCulled = false; scene.add(m); return { r, m }; });
   }
+  // a fleet whose hulls do not tear as metal gives its own form: { P: corners, E: 1 on the rim } (the Congress: long shards of black glass, and each sixth piece a bronze rod from the inside). One more draw, made only when such a ship takes part
+  shards({ P, E }) { if (this.k[3]) return; const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('edge', new THREE.Float32BufferAttribute(E, 1)); g.scale(.55, .55, .55); g.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ color: '#0d1113', roughness: .2, metalness: .25, side: THREE.DoubleSide, envMapIntensity: 2.2 }), base = this.mat.onBeforeCompile; mat.customProgramCacheKey = () => 'fx-shard';
+    mat.onBeforeCompile = (s) => { base(s); s.vertexShader = s.vertexShader.replace('varying vec3 vQ;', 'varying vec3 vQ;varying float vRod;varying vec3 vUp;').replace('vec3 transformed=iP.xyz', 'vUp=objectNormal;vRod=step(iS.w,.1667);vec3 rod=mix(vec3(1.),vec3(.6,.9,.2),vRod);vec3 transformed=iP.xyz').replace('tw(position*vec3(1.,iS.y,1.)', 'tw(position*rod*vec3(1.,iS.y,1.)');
+      s.fragmentShader = s.fragmentShader.replace('varying vec3 vQ;', 'varying vec3 vQ;varying float vRod;varying vec3 vUp;').replace(/if\(vH\.w<\.5\)discard;[^]*?diffuseColor\.rgb\*=mix[^;]*;/, 'if(vH.w<.5)discard;float nq=.5,nr=.5,soot=0.;if(vRod>.5)diffuseColor.rgb=vec3(.40,.26,.15);').replace('smoothstep(0.,1.,vH.x+', 'smoothstep(.55,1.,vH.x+').replace('float Tq=', 'float up=clamp(vUp.y*(gl_FrontFacing?.5:-.5)+.5,0.,1.);totalEmissiveRadiance+=vec3(.10,.145,.165)*up*up*(1.-vRod);/* black glass shows only what it mirrors: the light from above */float Tq='); };
+    const r = new Ring(g, this.max, { iP: 4, iV: 4, iS: 4, iX: 4, iL: 3 }), m = new THREE.Mesh(g, mat); m.frustumCulled = false; this.scene.add(m); this.k[3] = { r, m }; }
+  // which pool a piece goes to. x: 0 to 1
+  pool(x, glass = this.glass) { return this.k[glass && this.k[3] ? 3 : x < .62 ? 0 : x < .88 ? 1 : 2].r; }
   // size: half of its length. T: heat of its torn edge
   // A piece bounces off ships and off other large pieces: its way is a few straight legs (fx-bounce.js), and each leg is one instance that shows from its own time on. iL: when the leg ends, how old the piece was at its start, how far it had turned
-  put(x, y, z, vx, vy, vz, size, T = 1.7, life = 40) { const k = rn(), r = this.k[k < .62 ? 0 : k < .88 ? 1 : 2].r; ball(B0); const w = this.u.uW.value, o = { r, w, life, at: [], S: [size, .6 + rn() * .9, T * (.75 + rn() * .4), rn()], X: [B0.x, B0.y, B0.z, .3 + rn() * 3.4] };
+  put(x, y, z, vx, vy, vz, size, T = 1.7, life = 40) { const r = this.pool(rn()); ball(B0); const w = this.u.uW.value, o = { r, w, life, at: [], S: [size, .6 + rn() * .9, T * (.75 + rn() * .4), rn()], X: [B0.x, B0.y, B0.z, .3 + rn() * 3.4] };
     const q = this.solids.piece([x, y, z], [vx, vy, vz], size * .5, life, w, o, (p) => this.legs(p)); this.legs(q); if (q.legs[1]) bounced(q.legs[1].t, size); }
   // an explosion takes the pieces with it that fly already: the push of blast.js, when its front arrives. lit(p): the shadow of a hull. What a piece would have done after that does not come
   push(p, r, e, lit) { const w = this.u.uW.value; for (const o of this.solids.live) { const l = leg(o.legs, w), at = (k, t) => k.p.map((x, i) => x + k.v[i] * (t - k.t)), q = at(l, w), d = Math.hypot(q[0] - p.x, q[1] - p.y, q[2] - p.z) + .01, t = w + d / FRONT.speed; if (d > r * FRONT.reach || t >= o.end) continue; const top = FRONT.gas * 1.4, v = top * (1 - Math.exp(-load(d, r, e) / (.22 * Math.max(.6, o.r)) / top)) * lit(q) * (.6 + rn() * .8); if (v < .3) continue;
@@ -93,7 +104,7 @@ export class Scrap {
   legs({ legs, tag: o }) { let turned = 0; for (let i = 0; i < legs.length; i++) { const l = legs[i], end = legs[i + 1] ? legs[i + 1].t - l.t : 1e9, spin = l.w ?? o.X[3] * (i % 2 ? -.6 : 1); let s = o.at[i]; if (s && o.r.n - s.n > o.r.max) return; const A = o.r.a; if (s) { if (s.end !== end) { s.end = end; A.iL.setX(s.i, end); o.r.touch(s.i); } } else { const n = o.r.n, j = o.r.next(); o.at[i] = { i: j, n, end }; A.iP.setXYZW(j, l.p[0], l.p[1], l.p[2], l.t); A.iV.setXYZW(j, l.v[0], l.v[1], l.v[2], o.life); A.iS.setXYZW(j, ...o.S); A.iX.setXYZW(j, o.X[0], o.X[1], o.X[2], spin); A.iL.setXYZ(j, end, l.t - o.w, turned); } turned += spin * Math.min(end, o.life); } }
   send() { touches(this.u.uW.value); for (const q of this.k) q.r.send(); }
   clear() { this.solids.clear(); for (const q of this.k) q.r.clear(); }
-  free() { for (const q of this.k) { q.m.removeFromParent(); q.m.geometry.dispose(); } this.mat.dispose(); }
+  free() { for (const q of this.k) { q.m.removeFromParent(); q.m.geometry.dispose(); q.m.material.dispose(); } }
 }
 const B0 = V();
 

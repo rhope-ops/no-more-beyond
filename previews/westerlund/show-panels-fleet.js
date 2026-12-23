@@ -3,8 +3,8 @@ import { PARTS } from './parts.js';
 import { SHIPS } from './battle-ships.js';
 
 export const OWN = [ // the first one is the ship that you fly
-  { id: 'nmb-A-ship3', set: ['nmb', 'P', 'ship4'], top: .62, pilot: 'You', note: 'Your own ship.', skill: 7, job: 'with' },
-  { id: 'exu-A-ship2', set: ['exu', 'P', 'ship2'], name: 'Standing Order', pilot: 'Cmdr. Adeyemi', note: 'Careful. Keeps the shield between you and them.', skill: 8, job: 'with' },
+  { id: 'nmb-P-role5', set: ['nmb', 'P', 'role5'], top: .62, pilot: 'You', note: 'Your own ship.', skill: 7, job: 'with' },
+  { id: 'exu-P-ship2', set: ['exu', 'P', 'ship2'], pilot: 'Cmdr. Adeyemi', note: 'Careful. Keeps the shield between you and them.', skill: 8, job: 'with' },
   { id: 'spc-R-role1', set: ['spc', 'R', 'role1'], pilot: 'Ruta Oyelaran', note: 'Knows every buyer in the belt.', skill: 5, job: 'trade' },
   { id: 'gfd-R-role1', set: ['gfd', 'R', 'role1'], pilot: 'Warden 4', note: 'A machine. It never asks why.', skill: 4, job: 'guard' },
 ];

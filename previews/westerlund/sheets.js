@@ -6,6 +6,7 @@ export const SHEETS = {
   'camera': 'c1 l1 a1 c2 l2 a2 c3 l3',
   'campaign': 'c1 l1 a1',
   'capital': 'c1 l1 a1',
+  'choice': 'l1',
   'combat': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'crew': 'c1',
   'dig': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
@@ -28,7 +29,7 @@ export const SHEETS = {
   'modules': 'c1 l1 a1 c2 l2 c3 l3 a3',
   'planets': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'pulse': 'c1',
-  'raid': 'c1 l1 a1 c2 l2 a2 c3 a3',
+  'raid': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'reach': 'c1 l1 a1',
   'research': 'c1 l1 a1',
   'scales': 'c1 l1 a1 l2 a2 c3 l3 a3',
@@ -36,5 +37,5 @@ export const SHEETS = {
   'sky': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'smash': 'c1 l1 a1 c2 l2 a2 a3',
   'wild': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
-  'works': 'c1 l1 a1',
+  'works': 'c1 l1 a1 c2',
 };

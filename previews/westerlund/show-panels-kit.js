@@ -5,7 +5,7 @@ export { THREE, SUN };
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 if (!document.querySelector('link[data-panels]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('show-panels.css', import.meta.url).href; l.dataset.panels = '1'; document.head.append(l); }
 
-// o: { cls, sky, ships: [{ id: 'exu-A-ship2', at, yaw, roll, burn, scale }], light: index of the ship that casts shadows, cam: { yaw, pit, dist, at, fov, x, y }, points: { name: Vector3 },
+// o: { cls, sky, ships: [{ id: 'exu-P-ship2', at, yaw, roll, burn, scale }], light: index of the ship that casts shadows, cam: { yaw, pit, dist, at, fov, x, y }, points: { name: Vector3 },
 //      state, html(s), act(s, verb, value), make(scene, view), frame(s, t, dt, view), rests(s, t): true while nothing moves, then nothing is drawn, still, loop, held: true when the mouse does not turn the view }
 export async function panel(ctx, o) {
   const base = o.place && await o.place(ctx), scene = base?.scene || new THREE.Scene(), stars = base ? null : ctx.sky(scene, o.sky || {}).stars; if (base) for (const x of scene.children) if (x.isGroup) x.visible = false; /* place: a film of the World tab. Its ships go, its worlds and its light stay */

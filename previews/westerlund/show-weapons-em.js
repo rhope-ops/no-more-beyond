@@ -3,9 +3,9 @@ import { V, film, cued, rnd, sat, mix, ramp, WHITE } from './show-weapons-kit.js
 import { Grid } from './show-arms-disable.js';
 
 const ICE = [.5, .82, 1.25], O = V(), P = V(), Q = V(), D = V();
-export const emAttack = ['Live wire', 'Jovians. Pulses close a field round a ship, and the current runs to both ends. Good at: machines sleep for 30 seconds, and nothing breaks. Beaten by: a shield that is still up.', cued(film({ loop: 15.5, still: 6.72, sky: { a: '#04060a', b: '#1c2e38', c: '#143a4a', dust: .4 }, sun: 240, light: [1, .5, .4], fx: { streaks: 3200 }, ships: [['A', 'exuAship1', 0, 0, 0, 0, 0, 0], ['B', 'jsnAship1', 470, -34, 560, 2.25, 0, .1]],
-  shots: [[0, { p: [585, 34, 560], q: [566, 28, 536], l: [345, -26, 400], m: [320, -22, 366], f: 44 }], [3.35, { p: [66, 60, 206], q: [22, 54, 214], l: [0, 1, 0], f: 40 }], [9.3, { p: [-104, 30, 128], q: [-84, 26, 136], l: [-6, 0, 0], f: 40 }]] }, (api) => {
-  const { A, B, fx } = api, HX = 116, HR = 46, N = 64, L = [], G = new Grid(api, A, { jit: 18 }); G.u.uArc.value.set(1.2, 2, 3.4);
+export const emAttack = ['Live wire', 'Jovians. Pulses close a field round a ship, and the current runs to both ends. Good at: machines sleep for 30 seconds, and nothing breaks. Beaten by: a shield that is still up.', cued(film({ loop: 15.5, still: 6.72, sky: { a: '#04060a', b: '#1c2e38', c: '#143a4a', dust: .4 }, sun: 240, light: [1, .5, .4], fx: { streaks: 3200 }, ships: [['A', 'exuPship1', 0, 0, 0, 0, 0, 0], ['B', 'jsnAship1', 470, -34, 560, 2.25, 0, .1]],
+  shots: [[0, { p: [585, 34, 560], q: [566, 28, 536], l: [345, -26, 400], m: [320, -22, 366], f: 44 }], [3.35, { p: [80, 70, 246], q: [26, 63, 256], l: [0, 1, 0], f: 40 }], [9.3, { p: [-124, 36, 156], q: [-100, 31, 165], l: [-6, 0, 0], f: 40 }]] }, (api) => {
+  const { A, B, fx } = api, HX = 138, HR = 56, N = 64, L = [], G = new Grid(api, A, { jit: 18 }); G.u.uArc.value.set(1.2, 2, 3.4);
   for (let i = 0; i < N; i++) L.push({ a: i * 2.39996, l: .6 + .75 * rnd(i * 3), late: rnd(i * 3 + 1) });
   // a place on a field line. sq: how tight the field sits
   const at = (o, k, sq, p) => { const th = mix(.16, Math.PI - .16, k), s = Math.sin(th); return p.set(Math.cos(th) * HX * (.62 + .38 * o.l) * mix(1, .92, sq), Math.cos(o.a) * s * s * HR * o.l * mix(1, .62, sq) + 1, Math.sin(o.a) * s * s * HR * o.l * mix(1, .62, sq)); };

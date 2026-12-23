@@ -107,6 +107,46 @@ class Heavy:
             x = st(x, pan); x = x / (np.abs(x).max() + 1e-9) * db(level); k = min(N(.05), x.shape[1] // 3); x[:, -k:] *= np.linspace(1, 0, k) ** 2; self.l.append((x, N(at) if at else 0))
         return self
 
+    # ---- short words for the second set (westerlund_heavy_rest.py). pts: ((second, Hz or factor), ...), its last second is the length. env: ((second, 0 to 1), ...)
+    def _pan(self, x, pan):
+        """(from, to): it crosses the room."""
+        a = (np.linspace(*pan, x.shape[-1]) if isinstance(pan, tuple) else pan); x = x if x.ndim == 2 else np.stack([x, x]); return x * np.stack([np.sqrt(1 - .9 * np.asarray(a) * np.ones(x.shape[1])), np.sqrt(1 + .9 * np.asarray(a) * np.ones(x.shape[1]))])
+
+    def _env(self, n, env):
+        return uniform_filter1d(curve(n, *env), N(.006)) if env else np.minimum(1, (n - np.arange(n)) / N(.05))
+
+    def hit(self, at=0., f=90, big=1., lev=0., edge=2., high=7500, mach=None):
+        """One blow: the shock, the chest, the falling floor, and, if wanted, a heavy part that lands."""
+        r = self.r; v = r.uniform(.96, 1.04); self.add(attack(r, 3 * big ** .5, high), lev + edge, at).add(body(r, f * v, .16 * big, .9 * big, 6), lev, at).add(drop(r, 78 / big ** .3 * v, 28 / big ** .3, .33 * big, .07 * big, 1.5 * big), lev, at)
+        return self if mach is None else self.add(machine(r, 56 / big ** .4, 7), lev + mach, at + .004)
+
+    def step(self, at=0., f=70, lev=0., tau=.12):
+        """A heavy thing is set down with care: weight, no edge."""
+        r = self.r; return self.add(weight(r, f * .62, tau * 1.2), lev, at).add(body(r, f * 1.25, tau * .7, .6, 3), lev - 3, at).add(machine(r, f * .8, 9, .9, .5), lev - 5, at)
+
+    def mass(self, pts, at=0., lev=0., env=None, parts=((1, 1), (2.01, .7), (3.02, .45)), d=3., wob=.004, pan=0.):
+        """Low tones driven until they are one body. The pitch goes from point to point."""
+        n = N(pts[-1][0]); k = np.exp(curve(n, *((t, np.log(f)) for t, f in pts))) * (1 + wob * smooth_noise(n, 4, self.r)); ph = 2 * np.pi * np.cumsum(k) / SR
+        x = drive(sum(a * np.sin(q * ph + i * 1.3) for i, (q, a) in enumerate(parts)), d) * self._env(n, env); return self.add(self._pan(lo(x, 1100, 2), pan), lev, at)  # no hard edge on each wave: that would be a buzz
+
+    def wind(self, pts, at=0., lev=-4., env=None, w=.7, pan=0., d=2.6):
+        """A mass of air or dust on its way."""
+        n = N(pts[-1][0]); g = [p[0] for p in pts]; k = [np.log(p[1]) for p in pts]; x = shaped(wide(n, self.r, .6), lambda q, s: G_bp(q, np.exp(np.interp(s, g, k)), w), 1024); x = drive(x / x.std() * .5, d) * self._env(n, env)
+        return self.add(self._pan(x, pan), lev, at)
+
+    def cry(self, pts, at=0., lev=-4., env=None, pitch=90, rough=1., d=3.4, pan=0.):
+        """The roar with its own shape in time."""
+        x = roar(self.r, pts[-1][0], pts, .004, .1, pts[-1][0], rough, d, pitch); return self.add(self._pan(x * self._env(x.shape[1], env), pan), lev, at)
+
+    def groan(self, pts, at=0., lev=-3., env=None, form=300, d=2.4, rough=.03, pan=0.):
+        """Steel, bone or stone under load: a slow rough bow stroke through a body as large as a deck."""
+        n = N(pts[-1][0]); k = np.exp(curve(n, *((t, np.log(f)) for t, f in pts)) + rough * smooth_noise(n, 5, self.r)); ph = np.cumsum(k) / SR; x = sum(g * drive(sum(np.sin(2 * np.pi * ph * q * i + q) / i ** .8 for i in range(1, 14)), d) for q, g in ((1, 1), (1.414, .7), (1.83, .4))); m = pts[-1][0]  # three voices that never meet: no even pulse
+        return self.add(shaped(self._pan(x, pan), lambda q, s: .5 / (1 + q / 160) + .9 * G_bp(q, form * (1 + .5 * np.sin(3 * s / m)), .4) + .4 * G_bp(q, form * 3.2, .4), 2048) * self._env(n, env), lev, at)
+
+    def draw(self, end, dur=.6, lev=-6., low=110, high=700):
+        """All air is drawn in; it ends at the second `end`."""
+        n = N(dur); u = T(n) / dur; return self.add(shaped(wide(n, self.r, .7), lambda q, s: G_bp(q, low * (high / low) ** (s / dur), .6), 1024) * u ** 2.5, lev, end - dur).add(lo(chord_(self.r, (55, 110, 165), dur, 9), 170, 3) * u ** 2, lev - 1, end - dur)
+
     def sum(self, dur):
         y = np.zeros((2, N(dur)))
         for x, i in self.l:
@@ -491,9 +531,11 @@ def render(name, world, version):
     title, group, level, f, kind, _ = SOUNDS[name]; r = np.random.default_rng(zlib.crc32(f'heavy.{name}.{world}.{version}'.encode())); h = Heavy(world, r)
     y = f(h, r, hold=kind == 'hold')
     if world == 'B' and name != 'heavy-charge' and group != 'interface':
-        y = balance(y)
+        y = balance(y, **getattr(f, 'shares', {}))
+    if getattr(f, 'soft', 0):  # only tones: what is above came from the overload, as loose ticks
+        y = lo(y, f.soft, 3)
     if kind == 'far':  # kilometres away: the top is gone, the hit is round, the end is long
-        m = y.mean(axis=0); m = hi(lo(np.pad(m, (0, N(1.2))), 800, 1), 150, 1); k = np.hanning(N(.009)); m = np.convolve(m, k / k.sum(), 'same'); w = conv(m, space(r, 4.2, 900, .06)).mean(axis=0)[:len(m)]; y = st(m / np.abs(m).max() + db(-4) * w / np.abs(w).max())
+        m = y.mean(axis=0); m = hi(lo(np.pad(m, (0, N(1.2))), 800, 1), 150, 1); m = lo(m, f.far_low, 2) if hasattr(f, 'far_low') else m; k = np.hanning(N(.009)); m = np.convolve(m, k / k.sum(), 'same'); w = conv(m, space(r, 4.2, 900, .06)).mean(axis=0)[:len(m)]; y = st(m / np.abs(m).max() + db(-4) * w / np.abs(w).max())
         y = y[:, N(.004):]
     if kind != 'hold':
         w = N(.05); e = np.sqrt(np.convolve((y ** 2).mean(axis=0), np.ones(w) / w, 'same')); y = y[:, :np.flatnonzero(e > e.max() * db(-46))[-1] + 1]; k = min(N(.35), y.shape[1] // 2); y[:, -k:] *= np.cos(np.linspace(0, np.pi / 2, k)) ** 2

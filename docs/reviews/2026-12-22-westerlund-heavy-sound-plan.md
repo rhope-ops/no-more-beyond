@@ -205,3 +205,70 @@ A second fresh review (2026-12-22) found 1 major and 4 minor points: interceptio
 | heavy-vent.B.1.mp3 | 3.4 | -2.1 | -12.9 | 6.7 | 30.2 | 48/31/20/1 | -14.9 | 0.0 | 3 |
 
 A third fresh review (2026-12-22) found 1 major and 4 minor points: a comment in the page patch switched off the shortest pause between equal sounds, jump and reactor came 0.5 to 0.7 s late when an event plays them, a small leak played the sound of a large one, two claims in this file were wrong. All are corrected and the pause is now in the player test.
+
+## Results, fourth part (2026-12-23): all other sounds
+
+607 files, 27 MB, for 293 names: the 144 older sounds of the films and all names outside the films (fighters, orders, screens, charts, UIC, ASI, The Congress, debris). `tools/music/westerlund_heavy_rest.py` has one line for each. No film uses an older sound now. Not listened to.
+
+| film version, without loops | old (278 files) | new (493 files) |
+|---|---|---|
+| energy at 25 to 120 Hz, median | 34% | 54% |
+| files with less than 20% there | 85 | 0 |
+| files with more than 45% above 600 Hz (tinny) | 36 | 0 |
+
+- Buzz 0.12 or less in all files but three quiet far versions that no film uses now (collapse 0.29, asistrike 0.19, xtake2 0.17). More than 8 loose hits in 5 of 607 (9 or 10 each: cngmarch, cngpulse3, jsnslit, planetsl3, mlaser-hold).
+- Kinds have their own loudness: blow -12.3 LUFS, machine -14.3, tool -15.8, sky and presence -16.3, screen and chart -19.2 (the signals of a fight 2 to 4 dB more), bed -23.
+- Each sound differs: in 453 of 454 files the other version of the same sound is the nearest one. The closest pairs of different sounds are short screen taps (1.4 dB apart); the median is 5.1 dB.
+- One or two versions for each sound, not four: they come seldom. Far away they use a common far version (impact, plate or drive); the 22 sounds with a late blow and a film version have their own.
+- `previews/westerlund/sound-heavy.js` is made by the tool (`--page`): names, priority, versions, second of the main blow. The films are not changed.
+
+A fresh review (2026-12-23) found 1 major and 5 minor points: xenofire came 2.6 s late, far versions with a late blow, a quiet engine that became a far blast, a cutter that ran on over its pauses, an old row in this table. They are corrected. Not changed: some doors (bay, gateshut, jsn-open, jsn-shut) now have their strongest moment at the end, when they stop.
+
+In the page (Chromium, copy with all files): 84 films in 27 elements, 0 page errors, 18 voices at most in the fight.
+
+| file | s | peak | loud | hit dB | attack ms | 25-120/-600/-4k/over % | small | buzz | grains |
+|---|---|---|---|---|---|---|---|---|---|
+| heavy-asistrike.B.1.mp3 | 3.8 | -1.3 | -11.3 | 8.0 | 24.9 | 57/26/16/1 | -13.1 | 0.11 | 0 |
+| heavy-auto.B.1.mp3 | 2.5 | -2.0 | -12.7 | 7.6 | 35.7 | 53/31/14/1 | -14.9 | 0.0 | 5 |
+| heavy-bay.B.1.mp3 | 4.1 | -2.9 | -14.8 | 6.4 | 12.2 | 52/41/7/0 | -17.0 | 0.09 | 2 |
+| heavy-breach2.B.1.mp3 | 5.6 | -1.3 | -11.2 | 7.9 | 242.5 | 54/24/21/1 | -12.5 | 0.0 | 6 |
+| heavy-cngshot.B.1.mp3 | 1.9 | -3.0 | -12.7 | 8.2 | 126.6 | 56/22/21/1 | -14.5 | 0.0 | 0 |
+| heavy-collapse.B.1.mp3 | 3.9 | -3.3 | -11.5 | 7.4 | 20.7 | 56/26/17/1 | -12.6 | 0.11 | 1 |
+| heavy-collide.B.1.mp3 | 3.6 | -2.1 | -11.7 | 7.3 | 151.5 | 55/18/25/1 | -13.0 | 0.0 | 6 |
+| heavy-conc.B.1.mp3 | 13.0 | -11.3 | -23.4 | 7.9 | 64.7 | 51/46/3/0 | -26.5 | 0.12 | 0 |
+| heavy-cord.B.1.mp3 | 2.8 | -2.6 | -12.7 | 6.8 | 38.9 | 57/21/21/1 | -14.7 | 0.0 | 2 |
+| heavy-cutter.B.1.mp3 | 1.2 | -6.7 | -16.2 | 7.0 | 82.5 | 48/31/20/1 | -18.3 | 0.0 | 0 |
+| heavy-dark.B.1.mp3 | 4.8 | -6.1 | -16.7 | 9.4 | 260.0 | 56/31/13/0 | -19.3 | 0.0 | 3 |
+| heavy-flypass1.B.1.mp3 | 2.1 | -4.3 | -13.7 | 6.0 | 450.0 | 55/20/24/1 | -15.2 | 0.0 | 4 |
+| heavy-gateshut.B.1.mp3 | 4.8 | -1.5 | -12.4 | 10.1 | 33.9 | 54/25/19/1 | -14.2 | 0.0 | 0 |
+| heavy-hexl1.B.1.mp3 | 2.2 | -3.7 | -17.6 | 7.4 | 20.5 | 58/40/2/0 | -20.9 | 0.11 | 1 |
+| heavy-orderdodge.B.1.mp3 | 1.8 | -4.1 | -14.8 | 8.6 | 52.6 | 57/30/12/1 | -17.1 | 0.0 | 2 |
+| heavy-pass.B.1.mp3 | 4.6 | -1.8 | -11.9 | 7.0 | 142.2 | 55/25/17/1 | -12.9 | 0.0 | 6 |
+| heavy-planetsl3.B.1.mp3 | 3.4 | -2.7 | -13.8 | 6.8 | 31.4 | 60/31/8/0 | -17.5 | 0.0 | 10 |
+| heavy-scales.B.1.mp3 | 3.0 | -2.1 | -13.7 | 9.1 | 12.5 | 55/25/20/1 | -14.8 | 0.0 | 0 |
+| heavy-skyl2.B.1.mp3 | 5.4 | -4.1 | -15.7 | 8.8 | 207.4 | 51/41/6/0 | -17.5 | 0.0 | 1 |
+| heavy-strain-hold.B.1.mp3 | 6.2 | -7.4 | -16.2 | 6.8 | 59.6 | 55/40/4/0 | -19.2 | 0.09 | 0 |
+| heavy-tapbuild.B.1.mp3 | 0.8 | -4.6 | -19.6 | 10.1 | 34.3 | 61/36/3/0 | -23.6 | 0.0 | 0 |
+| heavy-wildl3.B.1.mp3 | 4.7 | -5.6 | -16.7 | 8.2 | 91.3 | 49/46/5/0 | -18.6 | 0.11 | 2 |
+| heavy-worldhit.B.1.mp3 | 4.5 | -3.0 | -11.6 | 6.2 | 24.8 | 53/24/21/1 | -13.5 | 0.0 | 3 |
+| heavy-xeno.B.1.mp3 | 3.6 | -3.9 | -11.7 | 6.8 | 3.6 | 33/24/41/1 | -12.1 | 0.0 | 1 |
+
+## Proposal: free recordings as layers (only if the synthetic sounds are not heavy enough)
+
+Nothing is downloaded. The Maintainer decides. As of 2026-12-22 (Central). A recording never plays alone: it gives the first edge, the body or the tail, and our own drop, roar and mix stay, so each faction keeps its character.
+
+| # | recording | licence shown | size, form | layer for |
+|---|---|---|---|---|
+| 1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library), Jaszczak, Nelson, Heras, Nanney: 22 real guns, near and mid distance | CC0 | 194 MB (7z) | edge and first echo of railgun, spine gun, flak, point defence, hull hit |
+| 2 | [M777 Howitzer 1](https://freesound.org/people/Logicogonist/sounds/685279/), Logicogonist | CC0 | 2.1 MB, 12.5 s, 44.1 kHz 16 bit | body and tail of spine gun, impact, ship explosion |
+| 3 | [Afterburner sound](https://freesound.org/people/StoneyJ/sounds/104883/), StoneyJ: F-4 jet at full power | CC0 | 6.7 MB, 39.8 s, 44.1 kHz 16 bit | roar of launch, siege beam, drives |
+| 4 | [Rocket Launch Rumble at Canaveral](https://freesound.org/people/felix.blume/sounds/613855/), felix.blume, about 20 km away | CC0 | 146.6 MB, 4 min 25 s, 96 kHz 24 bit | far versions, tail of reactor blast |
+| 5 | [workers with flamethrower](https://freesound.org/people/Yuval/sounds/194794/), Yuval | CC0 | 105.8 MB, 6 min 25 s, 48 kHz 24 bit | laser, plasma, cutters |
+| 6 | [Metallic Groan](https://freesound.org/people/johnzwick45/sounds/496836/), hinchinbrook: a bunker door | CC0 | not found | keel, broken module, clamps |
+| 7 | [Bloop and other ice sounds](https://pmel.noaa.gov/acoustics/sounds/bloop.html), NOAA PMEL | "public information ... may be distributed freely"; NOAA asks for its name and the page address | 162 kB each, sped up 16 times | keel, gravity gun, Xenoforms |
+
+- **REC:** start with 1, 2 and 3 (about 203 MB to download). Only short cuts go into the sounds; the size of the page changes little. Try them on railgun, impact and launch first, and compare old, synthetic and mixed side by side.
+- **Confidence:** medium. Licences and sizes come from search results that quote the pages. This environment cannot open Freesound, OpenGameArt, NOAA or NASA, so each page must be read again, and its licence text and date kept, before a download.
+- **Doubts:** 2 does not say who recorded it; 3 does not say how. If the origin stays unclear, leave the file out: a CC0 label is worth nothing when the uploader did not own the sound.
+- **Left out:** files that ask for a name or forbid sale (05520 cannon explosion, Quarry blasting, Deep Metal Impact 37), files with two different licence notes (qubodup 161343 and 182794), mixes of other sounds, paid libraries. NASA launch sounds have their own usage rules and are not CC0.
+- **Needed after a yes:** the Maintainer allows opengameart.org and freesound.org in the environment, or puts the files into the project. Freesound needs an account for a download. The recordings do not go into git; the repo keeps a list with address, author, licence and checksum.

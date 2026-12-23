@@ -5,7 +5,7 @@
 //   fx.flame(p, d, { r, dur }), fx.sparks(p, d, { n, v })
 //   fx.follow(ship)                         a ship with a damage simulation: its hits, fires, vents and broken metal use these effects, and the old ones are hidden
 //   fx.step(w), fx.clear(), fx.free()
-import { THREE, V, rn, ball, seedFx, Motes, Scrap, Lamps, EASE } from './fx-core.js';
+import { THREE, V, rn, ball, seedFx, Motes, Scrap, Lamps, EASE, flashOf } from './fx-core.js';
 import { Gas } from './fx-gas.js';
 import { Blasts } from './fx-blast.js';
 import { hotHull } from './fx-fire.js';
@@ -36,7 +36,7 @@ export class FX {
   // a reactor: a hard white-blue heart, a fast uneven shell, then a red cloud that stays for a long time. r: about half of the width of the ship's hull, 80 to 200
   reactor(p, r, o = NONE) { this.blast(p, r, { grow: 6.5, life: 9, heat: 2.8, shell: 1.7, dust: 1.7, gain: .9, pace: 3, cool: 2.6, glare: 1.1, tint: [1, .95, .9], sparks: 420, scrap: 40, ...o }); this.blasts.spawn(p, r * .62, { heat: 3.6, grow: 3.4, life: 2, dust: 0, gas: .8, shell: .4, cool: 2.6, tint: [.5, .7, 1.25] }); }
   // ---------- a ship of show-damage-kit.js (Actor: u, G, sim, now, cell, world)
-  follow(a) { this.ships.push({ a, sim: null, ev: [], jets: [], t: 0 }); this.solids.add(solidShip(a.G, a.u, true)); hotHull(a.G); return this; }
+  follow(a, dressed) { const L = a.G.userData; L.dressed = !!dressed; if (L.shard) this.scrap.shards(L.shard()); this.ships.push({ a, sim: null, ev: [], jets: [], t: 0 }); this.solids.add(solidShip(a.G, a.u, true)); hotHull(a.G); return this; }
   // what flying pieces bounce off. A ship that only plays a part: solids.add(solidShip(group, userData of the model))
   get solids() { return this.scrap.solids; }
   // a new round of the simulation: listen to it from its first shot on
@@ -59,20 +59,20 @@ export class FX {
     this.blasts.step(w, this.lamps); this.gas.step(w); this.lamps.end(); this.motes.r.send(); this.scrap.send(); }
   ship(s, dw) { const { a } = s, S = a.sim, w = this.w;
     this.shade = S.front && ((q) => S.front.lit(a.G.worldToLocal(SH.fromArray(q)).toArray()));
-    for (const e of s.ev) { a.world(e.p, B); if (e.kind === 'blast') { D.set(e.p[0] - S.main.p[0], (e.p[1] - S.main.p[1]) * 2, (e.p[2] - S.main.p[2]) * 2); D.x *= .3; if (D.lengthSq() < 1) D.set(0, 1, 0); D.normalize(); N0.copy(D).applyQuaternion(a.G.getWorldQuaternion(ROT)); if (e.line) { this.sparks(B, N0, { n: 80, v: 120, size: .12 }); this.blast(B, e.r * .55, { n: N0, scrap: 4, sparks: 30 }); } else if (e.r >= 90) this.reactor(B, e.r * .8); else this.blast(B, e.r, { n: N0, v: e.v ? C.set(...e.v) : null });
+    this.scrap.glass = a.G.userData.shard; for (const e of s.ev) { a.world(e.p, B); if (e.kind === 'blast') { const r = flashOf(e.r, a.G.userData.len); D.set(e.p[0] - S.main.p[0], (e.p[1] - S.main.p[1]) * 2, (e.p[2] - S.main.p[2]) * 2); D.x *= .3; if (D.lengthSq() < 1) D.set(0, 1, 0); D.normalize(); N0.copy(D).applyQuaternion(a.G.getWorldQuaternion(ROT)); if (e.line) { this.sparks(B, N0, { n: 80, v: 120, size: .12 }); this.blast(B, r * .55, { n: N0, scrap: 4, sparks: 30 }); } else if (r >= 90) this.reactor(B, r * .8); else this.blast(B, r, { n: N0, v: e.v ? C.set(...e.v) : null });
         for (let i = 0; i < (e.line ? 1 : 3); i++) { ball(A); const c = a.cell(e.p[0] + A.x * e.r * 1.05, e.p[1] + A.y * e.r * 1.05, e.p[2] + A.z * e.r * 1.05); if (!c || s.jets.length > 9) continue; const q = V(A.x, A.y, A.z).addScaledVector(N0, .8).normalize(), o = i === 0 ? this.flame(B, q, { r: Math.max(.35, e.r * .05), dur: 1.5 + rn() * 3 }) : this.leak(B, q, { r: Math.max(.3, e.r * .035), v: 30 + e.r * 1.6, dur: 2.5 + rn() * 4 }); s.jets.push({ o, c, at: o.at }); } }
       else { const n = Math.min(10, e.kind === 'debris' ? 3 : 8); for (let i = 0; i < n; i++) { ball(C); const q = e.r * (.08 + rn() ** 2 * .9); this.scrap.put(B.x + C.x * e.r * .3, B.y + C.y * e.r * .3, B.z + C.z * e.r * .3, C.x * q + (e.v?.[0] || 0), C.y * q + (e.v?.[1] || 0), C.z * q + (e.v?.[2] || 0), Math.max(.5, e.r * (.03 + .1 * rn() ** 3)), 1.35); } } }
-    s.ev.length = 0; this.shade = null;
+    s.ev.length = 0; this.shade = this.scrap.glass = null;
     // the cells that burn: the simulation says which. A few get a flame and a lamp
     if (dw > 0 && S.fires.size && w - s.t > .22) { s.t = w; const L = this.out; L.length = 0; for (const f of S.fires.values()) L.push(f); const f = L[(rn() * L.length) | 0]; let n = 0; for (const j of s.jets) if (j.o.kind === 'fire') n++; const c = S.chunks[f.u.own[f.i]]; if (n < 9 && c) { const p = S.place(c, f.u.cells[f.i]); ball(A); const q = V((p[0] - c.body.p[0]) * .3, p[1] - c.body.p[1], p[2] - c.body.p[2]).normalize().addScaledVector(A, .8).normalize().applyQuaternion(a.G.getWorldQuaternion(ROT)), o = this.flame(a.world(p, B), q, { r: f.u.s * (.1 + rn() * .12), dur: 1 + rn() * 2.4, T: 2.1 + rn() * .6 }); s.jets.push({ o, c: { u: f.u, i: f.i }, at: o.at }); this.sparks(B, q, { n: 7, v: 26, size: .1, T: 2.2 }); } }
     for (let i = s.jets.length - 1; i >= 0; i--) { const j = s.jets[i], o = j.o, p = o.on && o.at === j.at && w - o.at < o.dur && a.now(j.c); if (p) { a.world(p, o.p); continue; } if (o.on && o.at === j.at) this.gas.shut(o); s.jets[i] = s.jets[s.jets.length - 1]; s.jets.pop(); } }
   wipe() { seedFx(77); this.load = 0; this.lit = undefined; this.motes.r.clear(); this.scrap.clear(); this.gas.clear(); this.blasts.clear(); }
   clear() { this.wipe(); for (const s of this.ships) { s.sim = null; s.jets.length = s.ev.length = 0; } }
-  free() { for (const k of [this.motes, this.gas, this.blasts, this.folds, this.scrap, this.lamps, this.pane]) k.free(); }
+  free() { for (const { a } of this.ships) a.G.userData.dressed = false; for (const k of [this.motes, this.gas, this.blasts, this.folds, this.scrap, this.lamps, this.pane]) k.free(); }
 }
 
 // makes a film of show-damage-kit.js (Film) use these effects. Call it last, before f.view(). The names boom, leak and air.put keep their form
-export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, fx = f.vfx = new FX(f.scene, f.cam, { sun: f.lights.sun, clock: air.m.uniforms.uW, ...o }), leaks = []; for (const a of f.ships) fx.follow(a); for (const c of f.extras || []) if (c.u?.parts) fx.solids.add(solidShip(c.g, c.u)); for (const m of f.loose) if (m.userData.rock) fx.solids.add(solidMesh(m)); // a loose rock too
+export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, fx = f.vfx = new FX(f.scene, f.cam, { sun: f.lights.sun, clock: air.m.uniforms.uW, ...o }), leaks = []; for (const a of f.ships) fx.follow(a, true); /* true: a film hides the sparks and boxes of yard.js in each picture, so yard.js does not make them. On the Ships tab its sparks show */ for (const c of f.extras || []) if (c.u?.parts) fx.solids.add(solidShip(c.g, c.u)); for (const m of f.loose) if (m.userData.rock) fx.solids.add(solidMesh(m)); // a loose rock too
   f.boom = (p, r, q = NONE) => r >= 80 ? fx.reactor(p, r, { v: q.v }) : fx.blast(p, r, { v: q.v, sparks: Math.min(420, 40 + (q.embers ?? 60) * 1.3) });
   // the old call comes once for each step, so a call near the same place is the same jet
   f.leak = (p, d, n, { v = 40, s = 1.2, wide = .09, k = .11 } = NONE) => { let b = null, m = 36; for (const l of leaks) { if (!l.o.on || l.o.at !== l.at) continue; const q = l.o.p.distanceToSquared(p); if (q < m) { m = q; b = l.o; } } if (!b) { b = fx.leak(p, d, { r: s * .55, v: v * 1.6, angle: .16 + wide * 1.6, life: 2.4, amount: 34 * k * Math.min(2, .6 + n * .2) }); leaks.push({ o: b, at: b.at }); if (leaks.length > 26) leaks.shift(); } b.p.copy(p); b.d.copy(d).normalize(); b.dur = fx.w - b.at + .15; };

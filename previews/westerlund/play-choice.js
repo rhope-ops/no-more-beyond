@@ -1,6 +1,6 @@
 // Fight, auto or flee: what each one costs before the fight. Pure. The numbers come from small fights with the real rules, not from a table.
 // The rules are those of battle.js: auto() is the crew without its captain, LEAVE_IN the seconds of an escape. odds() and flee() there know no rocks and no hidden parts, so the page runs the same crew in the place of the fight. sample: free to change
-import { match } from './field-battle.js';
+import { match, start } from './field-battle.js';
 import { sight } from './sight.js';
 import { Eyes } from './play-plan.js';
 import { auto, HOLDS, SHIFT, SHIELD, JETS, slugTime } from './battle.js';
@@ -29,3 +29,5 @@ export function defenses(b, k = 0) {
   put('roll', !agile ? 'no drive' : b.t <= S.rollEnd + .5 || S.batt >= turn ? '' : 'no battery'); put('overcharge', !S.on ? 'shield is off' : charge < .1 * SHIELD.more * b.cap(S) / HOLDS ? 'guns are empty' : ''); put('barrage', !S.flaks.some((p) => b.runs(S, p)) ? 'no flak' : load >= 9.5 ? `loads ${Math.ceil(load)} s` : '', load ? Math.ceil(load * 2 + .2) / 2 : 0);
   const hands = b.hands(S) ? '' : 'no crew'; put('decoy', S.decoys < 3 ? 'none left' : hands); put('sand', !S.sands ? 'none left' : hands); put('vent', S.vented ? 'used' : ''); put('drop', S.on ? '' : 'it is off'); put('raise', b.jumps(S) ? 'the jump needs it off' : S.on ? 'it is on' : S.why !== 'order' ? 'it must cool' : S.shields.some((p) => p.ok) ? '' : 'no shield'); put('seal', S.sealed ? 'done' : ''); return D;
 }
+// what the small fights of the choice screen need to know about the fight that it shows: { seed: the first one, at: where that fight starts, skill }. own: a ship from the builder. The worker and the timer of show-field.js use this one
+export const asked = (id, seed, games, own) => ({ seed: 7000 + games, at: start(id, seed), ...(own && { skill: [.7 + own.skill, .6] }) });
