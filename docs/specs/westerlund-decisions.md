@@ -611,3 +611,9 @@ Assumptions (the builder's, easy to change):
 - Order: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
 - So "Precursor" and "Demiurge" are the same builders. The gates keep the name Precursor Gates until the Maintainer says more. What the Xenoforms are stays open in every text.
 - Proposal, not decided: the form language The Opening, the crew member Keeper, the 12 technologies and the rule for their use. Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.
+
+## Hexes hold places, and the fight takes its field from them (the Maintainer, 2026-12-23)
+
+- "so I want the player to navigate across hexes and encounter things there. are you making it so hexes can contain places where combat happens on a semi random field that's thematically tied to the content of the hex?"
+- So: the player travels over hexes and meets things there. Each hex can hold a place. A fight in a hex takes place on a field that a seed makes from the content of that hex: a ring gives ring rocks, a dead fleet gives wrecks, a gas giant gives clouds. The same hex keeps its place; what stands there changes with the war.
+- State before this order: the places of the playable fight are made by hand, one by one, and no hex leads to them.
