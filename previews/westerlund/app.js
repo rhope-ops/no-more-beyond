@@ -93,7 +93,7 @@ const NS = () => (alone() ? sizes().map((_, i) => String(i + 1)) : inType().map(
 const cells = () => NS().map((n, i) => ({ id: SETS_(S.kind)[0], c: key(n), n, x: i % wide(), y: Math.floor(i / wide()) }));
 
 const COUNT = { 'f2-mma': ['kills', 'Confirmed kills', 'A ship of the Reach gets warpaint only after a confirmed kill in combat: one ring round the body for each kill. From 5 kills on it has the full paint of its pilot', [0, 1, 4, 12, 38]], 'f2-spc': ['raids', 'Ships robbed', 'The Spacers paint one small ship for each ship that they robbed or took, in the shape and color of its faction', [0, 1, 4, 11, 27]] };
-const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids });
+const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite });
 const rows = () => Math.max(1, ...cells().map((q) => q.y + 1)), half = () => (shown.length < 6 ? shown.length : Math.ceil(shown.length / 2)); // half: models in the left column of the view of true sizes
 const real = (f, id, c) => { const q = id === 'N' && catalog(f.slice(3))[c.slice(3) - 1]; return q ? [q.set, q.key] : [id, c]; }; // the model behind a number of the catalog
 const shipKey = (f, id, c) => { const [s, k] = real(f, id, c); return `fleet2-${f.slice(3)}-${s}-${k}`; };

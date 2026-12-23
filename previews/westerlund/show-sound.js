@@ -69,6 +69,7 @@ export class Sound {
   hush(sec = .05) { this.beds.clear(); for (const q of this.files.values()) q.late = null; this.bus?.calm(sec); }
 
   // ---------- films. The show room calls film() when a version opens, at() on every picture, stop() when it closes
+  fresh() { clearTouches(); } // the test run before a film makes bounces that nobody may hear
   film(key, view = {}) { this.stop(); this.key = key; this.view = view; this.list = view.cues ? read(view.cues) : CUES[key]; clearTouches(); this.pin.clear(); this.t = -1; this.next = 0; this.run = true; this.load(); this.power(); }
   stop() { this.key = this.list = this.view = null; this.hush(); this.run = true; this.power(); }
   at(t, play) {

@@ -63,8 +63,6 @@ const M0 = new THREE.Matrix4(), M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4
 const seat = (a, q) => { A0.copy(a.e).addScaledVector(a.n, -a.e.dot(a.n)); if (A0.lengthSq() < .05) A0.set(1, 0, 0).addScaledVector(a.n, -a.n.x); if (A0.lengthSq() < .05) A0.set(0, 0, 1).addScaledVector(a.n, -a.n.z); A0.normalize(); return q.setFromRotationMatrix(M2.makeBasis(A0, a.n, A1.crossVectors(A0, a.n))); };
 const facing = (f, up, q) => { A0.crossVectors(f, up); if (A0.lengthSq() < 1e-4) A0.set(0, 0, 1); A0.normalize(); A1.crossVectors(A0, f); return q.setFromRotationMatrix(M2.makeBasis(f, A1, A0)); };
 
-// how a person stands at a point of a seam: y out of the plate, x to the side of the seam. Between two points the whole frame turns, so nobody flips over
-const seat = (a, q) => { A0.copy(a.e).addScaledVector(a.n, -a.e.dot(a.n)); if (A0.lengthSq() < .05) A0.set(1, 0, 0).addScaledVector(a.n, -a.n.x); if (A0.lengthSq() < .05) A0.set(0, 0, 1).addScaledVector(a.n, -a.n.z); A0.normalize(); return q.setFromRotationMatrix(M2.makeBasis(A0, a.n, A1.crossVectors(A0, a.n))); };
 
 export class SiteView {
   constructor(S, m, { works, site, raft = null, at = V(), fleet, glints, ghost = false, visit = null, close = false }) {
