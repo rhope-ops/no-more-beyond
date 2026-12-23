@@ -108,6 +108,11 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 |---|---|---|
 | 34 | The direction of the three ships (branch claude/westerlund-demiurge, previews/westerlund/stills/new/demi-ship-iris.jpg, -bud.jpg, -knot.jpg; soon also a picture of each beside its Xenoform relative) | A all three, the knot repaired first (REC) · B only some · C none |
 | 36 | The three ruins (same folder: demi-ruin-well.jpg, a shaft into the sky of a million years ago; demi-ruin-sea.jpg, water falls up into a hanging sea; demi-ruin-bridge.jpg, stone leaves lie down before a walking person) | A all three (REC) · B only some · C none |
+| 37 | A faction finds the Demiurge home world before the player | A it waits at the closed gate and wants the keys of the player (REC) · B the game ends for the player · C it goes through and leaves the war |
+| 38 | Can a kilo structure also find the keys to the last gate? | A no, only knowledge (REC) · B yes, everything |
+| 39 | How often does a faction finish its structure in 20 years without the player? | A a third to a half of the games (REC) · B almost always, a race against time · C almost never |
+| 40 | Names: The Crown (Golden Federation), The Due Date (No More Beyond), Open Question (UIC), The Long Watch (Navy), The Meridian (Union), Quorum (The Congress), First Nerve (Reach) | A as here (REC) · B other names |
+| 41 | Size of planets in the sky | A as large as on the map, about 5 times true size, so map and sky agree (REC) · B true size, small in the sky |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
