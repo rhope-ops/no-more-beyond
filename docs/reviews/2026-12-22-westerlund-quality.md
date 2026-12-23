@@ -2,6 +2,24 @@
 
 Head of the batch: `c14dde2` (PR #149). Independent review: two fresh read-only reviewers. No code of the batch was changed in the first round.
 
+## Third round: `d6f40d8..cb37747` (2026-12-22, late)
+
+`cb37747` is merged into `claude/westerlund-quality`. Three new fresh reviewers. Paths are in `previews/westerlund/`.
+
+Repaired: MAJOR, `show-arms-raid.js:192`, a `//` comment swallowed the room cleanup of three raid films (they grew by 2 geometries and 3 textures on each open; now flat). MINOR: screen tap sounds of a paused film no longer queue. The Congress "City" button was already repaired here.
+
+Open, MINOR:
+
+| Where | Fault | Fix |
+|---|---|---|
+| `plating.js` `volumeOf`, `app.js` `trim()` | shading data grew to 11 MB for one model; the cache of 48 models does not count it | count `uAO.value.image.data.byteLength` in the limit, or lower the 144 grid cap |
+| `roles-new-nmb.js` Carriage Paid | 2 grips at the No More Beyond Base, needs 5 | more fixed surface along the deck side |
+| `fleet-uic.js` Long Study | 48 containers outside, the port uses a door | move them clear, or the Maintainer lists it as armoured |
+| Odd Job at the No More Beyond Base | 2.7 loads for each visit, needs 3 | containers within crane reach |
+| Heat c1 after Disable or Hold | shader error `'vO' : redefinition` (also at `d6f40d8`) | rename one of the two declarations |
+
+Not checked: audio with real files, a real graphics card, keyboard on the new screens.
+
 ## Repairs ordered by the coordinator (2026-12-22, late)
 
 - The patrol ship at Vacant Seat (first MAJOR below): already repaired in the batch at `858d7d6`; `dock-cng-fit.mjs` says "fits".
