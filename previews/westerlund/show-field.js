@@ -7,7 +7,7 @@ import { signs, forecast, eyes } from './sight.js';
 import { block, world, hide, step as stepOut, shown, shadow } from './field.js';
 import { PLACES } from './field-data.js';
 import { shipFrom } from './shipdata.js';
-import { TICK } from './battle.js';
+import { TICK, LEAVE_IN, BARE } from './battle.js';
 import { defenses, TRIALS, autoOrders, fleeOrders, jump, trial as sample, add, empty, range, heat, NEV } from './play-choice.js';
 import { Eyes, ARMS, keep, orders as strikeList, onTarget, split, join, budget, late, guess, best, scans } from './play-plan.js';
 import { FAC } from './show-charts-kit.js';
@@ -17,7 +17,7 @@ const NOTE = { auto: 'The crew fights alone. Press C to take command.', flee: 'Y
 const GROUPS = [['rail', 'Railguns', (p) => p.arm === 'rail'], ['beams', 'Laser', (p) => p.kind === 'gun' && p.arm !== 'rail'], ['cells', 'Missile cells', (p) => p.kind === 'missiles'], ['flak', 'Point defence', (p) => p.kind === 'flak'], ['shield', 'Shield', (p) => p.kind === 'shield'], ['bridge', 'Bridge', (p) => p.kind === 'bridge'], ['reactor', 'Reactor', (p) => p.kind === 'reactor'], ['battery', 'Battery', (p) => p.kind === 'battery'], ['folder', 'Folder engine', (p) => p.kind === 'folder'], ['relay', 'Relays', (p) => p.kind === 'relay'], ['drive', 'Drives', (p) => p.kind === 'drive']];
 const NAMES = { rail: 'Railguns', laser: 'Laser', lance: 'Heat lance', beam: 'Particle beam', emp: 'Pulse', missiles: 'Missiles' }, ARM = new Set(ARMS), copy = (x) => JSON.parse(JSON.stringify(x));
 const GUARDS = [ // [order, name, price in a few words, what it does]
-  ['dodge', 'Dodge', 'propellant', 'Slugs miss for 6 s, and your own guns spread wider'], ['roll', 'Roll', 'battery', 'Each hit meets fresh plate, and your own guns spread wider'],
+  ['dodge', 'Dodge', 'propellant, guns wait', 'For 4 s slugs land beside their aim. Your guns wait, then the jets rest 20 s'], ['roll', 'Roll', 'battery', 'Each hit meets fresh plate, and your own guns spread wider'],
   ['overcharge', 'Overcharge', 'gun charge', 'The shield takes 50% more for 5 s. If it fails, it stays off longer'], ['barrage', 'Flak barrage', '20 s empty', 'The flak fires 2.5 times faster for 6 s, then it must load'],
   ['decoy', 'Decoys', 'guns silent 6 s', 'About half of the missiles follow the decoys'], ['sand', 'Sand', 'your light too', 'A cloud takes three quarters of all light for 8 s'],
   ['vent', 'Vent heat', 'coolant, one time', 'Most of the heat goes at once. Later it cools less well'], ['drop', 'Shield down', 'no shield', 'It cools without a load. Shield up brings it back'],
@@ -53,7 +53,7 @@ class Fight {
     this.panel.brief({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${WHO[v.foe.fleet]} ${SIZE[this.b.sides[1].ship.cls]}, ${km(v.d)} away. Time stands still.` : 'A ship can be near. Time stands still.', me: `<b>${S.ship.name}</b>, your ship: ${S.guns.filter((p) => p.ok).length} guns, ${this.stock()} missiles.`, home: !!this.own, cards: [
       ['fight', 'Fight', 'You decide', ['You aim each weapon and set its second.', 'Your timing decides, and you can flee later.']],
       ['auto', 'Auto', pc('Wins', a), ['The crew fights without a captain: few orders, late, at any part.', a.n < 4 ? '' : `Your ship loses ${few(a.lost / a.n)}.`]],
-      ['flee', 'Flee', pc('Escapes', f), [`The jump costs ${jump(this.b, this.burn)} kg of nevenite now, and more later.`, f.n < 4 ? '' : `Heat goes up to ${Math.round(Math.min(1, f.hot / f.n) * 100)}%. On the way out your ship loses ${few(f.lost / f.n)}.`]]] });
+      ['flee', 'Flee', pc('Escapes', f), [`The jump costs ${jump(this.b, this.burn)} kg of nevenite now, and more later.`, f.n < 4 ? '' : `For the last ${BARE} s your ship has no shield. Heat goes up to ${Math.round(Math.min(1, f.hot / f.n) * 100)}%. Your ship loses ${few(f.lost / f.n)}.`]]] });
   }
   get burn() { return this.own?.burn || NEV; }
 
@@ -138,7 +138,7 @@ class Fight {
       return { title: P.watch != null ? `${name}: wait for ${this.rock(P.watch)}` : o.on && what ? `${name}: ${what}` : `${name}: hold`, what: `${does} ${o.on && q.long ? q.long : v.seen === 'now' ? 'Click a part of the ship to aim.' : ''}`, chips: [['on', o.on && at != null ? 'Hold fire' : 'Fire', false, at == null && !v.foe.parts.length], ...T(o.on && at != null), ...more, ...(w && arm === 'rail' ? [[`watch:${w.body}`, `Aim at ${w.name}`, P.watch === w.body]] : [])] }; }
     if (row === 'guard') { const g = P.guard.at(-1), d = GUARDS.find((q) => q[0] === g?.do), has = (k) => P.guard.some((q) => q.do === k), D = defenses(b0), no = (k) => (k === 'raise' && has('drop') ? '' : D[k].no), left = { decoy: `, ${Math.floor(S.decoys / 3)} left`, sand: `, ${S.sands} left` };
       return { def: true, title: d ? `${d[1]} at ${sec(g.t || 0)}` : 'Defense', what: d ? `${d[3]}.` : 'Each one has a price. Choose one, then set its second.', chips: [...GUARDS.map(([k, t, cost]) => [`guard:${k}`, t, has(k), !!no(k) && !has(k), no(k) || `${cost}${left[k] || ''}`]), ...T(!!g)] }; }
-    const m = P.move, rocks = this.b.rocks.bodies.length > 0, chips = ['hold', ...(rocks ? ['hide', 'out'] : ['near', 'far']), 'flee'].map((k) => [`move:${k}`, MOVES[k], m.what === k]); return { title: MOVES[m.what] || 'On its way', what: m.no || { hold: 'The ship stays where it is.', hide: 'The rock stops shots, light and sight. Your shield can cool there.', out: 'Your guns get a free line, and so do theirs.', near: 'Shots and missiles arrive sooner, for both ships.', far: 'Shots and missiles need more time, for both ships.', flee: `You leave the fight. It takes three turns. The jump costs ${jump(b0, this.burn)} kg of nevenite now, and more with each turn and with heat.` }[m.what] || 'The ship goes on to its place.', chips };
+    const m = P.move, rocks = this.b.rocks.bodies.length > 0, chips = ['hold', ...(rocks ? ['hide', 'out'] : ['near', 'far']), 'flee'].map((k) => [`move:${k}`, MOVES[k], m.what === k]); return { title: MOVES[m.what] || 'On its way', what: m.no || { hold: 'The ship stays where it is.', hide: 'The rock stops shots, light and sight. Your shield can cool there.', out: 'Your guns get a free line, and so do theirs.', near: 'Shots and missiles arrive sooner, for both ships.', far: 'Shots and missiles need more time, for both ships.', flee: `The jump needs ${LEAVE_IN} s, your drives and your Folder engine. For the last ${BARE} s you have no shield. The jump costs ${jump(b0, this.burn)} kg of nevenite now, and more with each turn and with heat.` }[m.what] || 'The ship goes on to its place.', chips };
   }
   map(L) {
     const { v, b } = this, S = b.sides[0]; this.dark = shadow(b.rocks, eyes(b, S), this.cells, this.dark); const col = FAC, rocks = b.rocks.bodies, ships = [{ at: S.at, yaw: S.yaw, len: S.ship.len, col: '#ffffff' }], names = [['You', S.at, 'up']]; if (v.place) { ships.push({ at: v.place, yaw: v.seen === 'now' ? b.sides[1].yaw : Math.PI, len: 560, col: col[v.foe.fleet]?.[1] || '#c9b38a', old: v.seen !== 'now' }); names.push([v.seen === 'now' ? v.foe.name : 'Last place', v.place, 'up']); }

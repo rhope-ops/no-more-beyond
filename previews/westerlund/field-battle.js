@@ -4,7 +4,7 @@
 // It joins battle.js only by this subclass. An empty place gives the same fight as Battle (field.test.mjs); if a method changes its name there, that test turns red.
 //   const b = new FieldBattle(ships, { at: [[x, z], [x, z]], rocks: [{ balls }], seed, yaw }); b.turn([orders0, orders1]) or, step by step: b.begin(orders); while (b.tock()); b.end();
 // More orders than Battle has: go { to: [x, z] }, burn { dir: [x, z], dur }, stop, watch { body }, flee.
-import { Battle, LEAVE_IN, TICK, TURN, SHIFT, plan, slugTime, habit } from './battle.js';
+import { Battle, TICK, TURN, SHIFT, plan, slugTime, habit } from './battle.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
 import { field, block, world, centre, wear, round, gap, hide, step, spotFor, clear } from './field.js';
@@ -73,7 +73,7 @@ export class FieldBattle extends Battle {
       case 'go': S.go = { to: [...o.to] }; S.dir = null; S.thrust = 1; this.tell('order', S.k, { do: 'go', to: S.go.to }); return;
       case 'stop': S.go = { stop: true }; S.dir = null; S.thrust = 1; return;
       case 'watch': S.watch = o.body; S.track = null; for (const p of S.guns) p.aim = null; this.tell('order', S.k, { do: 'watch', body: o.body }); return;
-      case 'flee': S.flee ||= 1; S.go = S.dir = null; return super.obey(S, { do: 'burn', way: 1 });
+      case 'flee': S.go = S.dir = null; return super.obey(S, o);
       case 'burn': S.go = null; S.dir = null; if (o.dir) { const l = len(o.dir); S.dir = [o.dir[0] / l, o.dir[1] / l]; S.burnEnd = this.t + (o.dur ?? 99); S.thrust = 1; this.tell('order', S.k, { do: 'burn', dir: S.dir }); return; }
     } return super.obey(S, o);
   }
@@ -100,8 +100,6 @@ export class FieldBattle extends Battle {
   tock() { if (this.left <= 0 || this.over) return false; this.left--; this.tick(); return this.left > 0 && !this.over; }
   end() { this.turns++; this.field(); return { t0: this.t0, t1: this.t, events: this.log.slice(this.from), frames: this.frames, over: this.over, state: this.state() }; }
   tick() { for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
-  // a ship that has burned away for some turns is gone, if its drives work and no boarders are in it
-  field() { if (!this.over) for (const S of this.sides) if (S.flee && this.push(S) > 0 && !(S.party.n > 0) && S.flee++ >= LEAVE_IN) return this.finish(1 - S.k, 'leaves', `${S.ship.name} breaks off and leaves`); return super.field(); }
   frame() { const f = super.frame(); f.s.forEach((s, k) => { const S = this.sides[k]; s.at = [...S.at]; s.sees = S.sees; }); return f; }
 }
 const len3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) || 1;
