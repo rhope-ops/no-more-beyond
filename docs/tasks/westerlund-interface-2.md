@@ -35,7 +35,7 @@ Then: No More Beyond (a ledger that both sign, its clock costs credits), UIC (tw
 
 1. **Money.** The rules have two purses (`C.me.money`, `w.money.me`). `talk.js` joins them in one place, `onCourt()`; the core pays, tested.
 2. **The door.** Nobody shows what he thinks before you are in: a talk that costs says its price first (Congress 8,000 cr, throne 20,000 cr). A closed door says why. After that, copies are asked. The hook of the law session (`source.pardon`) is shut off in a copy, tested.
-3. **Congress.** Today one mind can give a leave alone. The talk asks for more: that mind and more than half of the House (`HOUSE`). An open choice, below.
+3. **Votes.** Today one leader can give a leave alone. In a talk, four peoples who decide by a vote (Congress, Union, Navy, Combine) ask for more: that leader and more than half of the weight (`HOUSE`). An open choice, below.
 4. **Throne.** How far you come is the Emperor's answer and nothing else. The ranks at the side show only their own opinion.
 5. **Goods.** The price is the quote of the economy. One sample rule on top (`GRUDGE`): the family that looks after a good ties its cord up to 15 % sooner or later than the price; what is above the price is a gift. The table shows the real amount of the day, tried on a copy, so half a deal cannot happen.
 6. **Keys.** Arrows choose and change, Enter puts one step or takes it away, F fills up with credits until they agree, Space closes, R brings the last deal back. A word, a loan, a treaty and the Form ask one time more. Keys of a talk do not reach the page around it.
@@ -62,6 +62,8 @@ Map of all screens: star system, world (hexes), ship and crew, talk, fight are t
 | # | Question | Options, REC first |
 |---|---|---|
 | 1 | Which proposal for the whole interface | One line (REC) · The sill · In the place · parts of two |
-| 2 | The Congress: who gives a leave | the House votes, more than half (REC) · one mind is enough, as in `leaders-talk.js` now |
+| 2 | Congress, Union, Navy, Combine: who gives a leave | all of them vote, more than half (REC) · one leader is enough, as in `leaders-talk.js` now |
 | 3 | A family that likes or hates you moves the price of goods by up to 15 % | yes (REC) · no, only its cord shows it |
 | 4 | The Form takes things that are not goods: days, a name, a memory, one night of your cook | keep, with a real effect for each (REC, needs the crew and world sessions) · only goods and days |
+| 5 | The ASI: silence raises its offer by half each time, and after 2 to 5 times it takes nothing any more | yes (REC) · one fixed price |
+| 6 | Opinion that the talks start with in the preview | only in `one.js`, so that each talk can be seen; the game uses the real opinion (told, not asked) |
