@@ -1,4 +1,4 @@
-// The Keeper: the only crew member that comes from the Demiurges, and only as the reward of a quest (demi-lore.js). Nobody knows if it is one of them, a tool of theirs, or a suit with nobody in it.
+// The Keeper: the only crew member that comes from the Demiurges, and only as the reward of a quest (demi-lore.js). It is a mind that the Demiurges made, found asleep in a ruin.
 // It is made as the works are made. At rest it is one standing stone, taller than a person, with an opening through its top. The cuts through that stone are its arms and legs: you see them only when it moves.
 // No eye, no lamp, no mark. Dark rods inside carry the blocks. Three forms: keeper (an opening with three sides), porter (four, broad), warden (a slot, tall)
 import { Maker } from './body-suit.js';

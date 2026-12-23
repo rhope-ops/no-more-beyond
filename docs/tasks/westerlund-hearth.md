@@ -33,4 +33,4 @@
 
 **After the fresh review (2026-12-23): 11 MAJOR, all taken in.** The row of seven worlds is gone (it was gate a1 again), Hearth is the end and the door, the choice comes before the door, the search has a way, no text tells what is behind, and the faults of physics are gone or are named by the crew.
 
-**State (2026-12-23).** All three films are built. Not built: the old marks of a landing and the third trace before the door; the Xenoform stands there. The rules of the search and of the choice are in `run.js` (run session). The words "Leave" and "Stay" do nothing yet.
+**State (2026-12-23).** All three films are built. Not built: the old marks of a landing and the third trace before the door; the Xenoform stands there. The rules of the search and of the choice are in `run.js` (run session). The words "Leave" and "Stay" do nothing yet. "At most one mind in a run" is only data in `KEEPER.most`: the state of the run must hold it.

@@ -2,7 +2,7 @@
 //   TECH      twelve technologies. part: the fields of parts.js. strength / price / risk: one each. study: what a human laboratory can make from it, always weaker
 //   KEEPER    the crew member: a mind that the Demiurges made, only as the reward of a quest. row: the fields of KINDS in crew.js
 //   KNOWN     what every scholar can prove. BELIEFS[faction]: how that faction sees them. Each line has a speaker, so it is never the truth of the game
-//   WANTS[faction]  why this faction wants a work or the mind, how it tries to take it, and what it says. The rules of the hunt are in hunt.js
+//   WANTS[faction]  why this faction wants a work or the mind, how it tries to take it, and what it says. The rules of the hunt are not here: the run session has them
 //   NAMES     the home world, its gate, and the words for works
 //   line(faction, seed, about)   one line for a quest. hint(seed): what the Xenoforms do near a work in this run: it is different in each run, and no text explains it
 import { random, WORD } from './demi-form.js';
