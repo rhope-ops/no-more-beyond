@@ -12,7 +12,7 @@ import { ways, next, take, questStep, seat, could, stay, bindings, trades } from
 import { begin, step, sign, rule, accept, offers, hunts, treaties, turn } from './leaders-war.js';
 import { CAMPAIGN, DEEDS, ASKS, GATES, PROMISE, FAVOUR } from './leaders-data.js';
 import { pass, buy, charge } from './leaders-gates.js';
-import { hold, pass as tellNews, bar, kept, told, gone, visit, list, HOW } from './leaders-news.js';
+import { hold, pass as tellNews, bar, bid, wait, part, kept, told, gone, visit, list, HOW } from './leaders-news.js';
 import { wish, heard as built } from './leaders-kilo.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
 const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
@@ -36,7 +36,7 @@ const TELL = { treaty: (e) => ({ a: e.f, b: e.who, what: e.text.split('sign: ')[
 // somebody else in the world changed the side of the player (a story): the old one is betrayed, the new one gets an oath
 function turned(w, my, C, war) { const f = w.me.faction, old = C.me.sworn, at = capital(war, f); if (!C.fs.includes(f)) return; C.me.sworn = f; if (old && old !== f) deed(C, war, { kind: 'betray', size: 2.5, to: old, site: at }); deed(C, war, { kind: 'oath', to: f, site: at }); }
 // what the rules want the world to hear. In an event `kind` is the name of the event, so the kind of the news is `what`
-const aloud = (C, x) => { for (const [k, { kind, ...d }] of C.out || []) x.say(k, kind ? { what: kind, ...d } : d); delete C.out; };
+const aloud = (C, x) => { for (const [k, { kind, ...d }] of C.out || []) if (k !== 'news.trade' || x.pay(d.to, d.from, d.credits, 'news')) x.say(k, kind ? { what: kind, ...d } : d); delete C.out; };
 // everything that uses the rules goes through here: world -> rules -> world. f: the faction that gets or gives the money
 function run(w, my, x, f, fn) {
   const C = renew(my.C), war = warOf(w, my, x), was = wallet(w, C, x), mode = w.sys.story && x.ask('story', 'mode', {}); if (mode) C.mode = mode; for (const t of Object.values(C.ties)) if (w.sys.story && x.ask('story', 'peace', { a: t.a, b: t.b }) === true) t.fixed = true; else delete t.fixed; C.out = []; const last = C.log.at(-1), before = new Set(C.fs.flatMap((a) => [...war.foes[a]].map((b) => pair(a, b)))); C.day = w.day; if (w.me.faction !== my.side) turned(w, my, C, war); const out = fn(C, war); if (C.me.sworn && C.me.sworn !== w.me.faction && C.fs.includes(C.me.sworn)) x.set('me', { faction: C.me.sworn }); my.side = w.me.faction ?? null; settle(w, C, x, was, f);
@@ -79,7 +79,7 @@ export default {
     'crime.known'(w, my, x, e) { run(w, my, x, null, (C, war) => report(C, war, { ...e, day: e.on ?? e.day })); }, 'rescue.fact'(w, my, x, e) { run(w, my, x, null, (C, war) => report(C, war, e)); },
     'hunt.given'(w, my, x, e) { if (e.by !== 'leaders' && knows(my, e.to)) run(w, my, x, e.to, (C, war) => { if (!C.me.holds.length) C.me.holds = [e.thing ?? 'thing']; give(C, war, e.to); }); },
     'gate.debt'(w, my, x, e) { if (knows(my, e.faction) && e.credits > 0) { my.C.me.money = 0; charge(my.C, e.faction, e.credits); } },
-    'gate.paid'(w, my, x, e) { const D = knows(my, e.faction) ? my.C.debts[e.faction] : null; if (D && e.credits > 0) { D.sum = Math.max(0, Math.round(D.sum - e.credits)); if (!D.sum) delete my.C.debts[e.faction]; } }, // the money went by x.pay already
+    'gate.paid'(w, my, x, e) { const D = knows(my, e.faction) ? my.C.tolls[e.faction] : null; if (D && e.credits > 0) { D.sum = Math.max(0, Math.round(D.sum - e.credits)); if (!D.sum) delete my.C.tolls[e.faction]; } }, // the money went by x.pay already
     // the campaigns
     'story.begin'(w, my, x, e) { const C = my.C; if (KIND[e.body]) C.me.body = KIND[e.body]; if (e.leaders) C.start = { ...C.start, ...e.leaders }; if (!C.fs.includes(e.faction)) { C.me.of = C.me.sworn = null; my.side = w.me.faction ?? null; return; } C.me.of = C.me.sworn = my.side = e.faction; },
     'story.end'(w, my, x, e) { if (e.end === 'stay') stay(my.C); }, // from here on the routes of the sandbox are open
@@ -89,7 +89,8 @@ export default {
   },
   // no act gives a step of a story, a seat of a story or a deed: those come as events (story.seat, story.end, rescue.fact ...) from the system that has seen them happen
   acts: {
-    ...Object.fromEntries(HOW.map((how) => [how, act((C, war, o, x, w) => { const stop = bar(C, war, { id: o.id, to: o.to, how, at: o.at }); if (stop) return stop; const it = C.hand.find((q) => q.id === o.id), R = it?.kind === 'drawing' && w.sys.research ? x.ask('research', 'worth', { topic: it.ref, to: o.to }) : null; if (R?.fresh === false) return { ok: false, why: R.why || 'They know that already.' }; return tellNews(C, war, { id: o.id, to: o.to, how, at: o.at, base: Number.isFinite(R?.credits) ? R.credits : null, purse: w.money[o.to] || 0 }); }, (o) => o.to ?? null)])),
+    hold: act((C, war, o) => wait(C, war, o)), part: act((C, war, o, x, w) => part(C, war, { f: o.f, n: o.n ?? 1, at: o.at, purse: w.money[o.f] || 0 })),
+    ...Object.fromEntries(HOW.map((how) => [how, act((C, war, o, x, w) => { const stop = bar(C, war, { id: o.id, to: o.to, how, at: o.at, less: o.less === true, claim: o.claim ?? null }); if (stop) return stop; const it = C.hand.find((q) => q.id === o.id), R = it?.kind === 'drawing' && w.sys.research ? x.ask('research', 'worth', { topic: it.ref, to: o.to }) : null; if (R?.fresh === false) return { ok: false, why: R.why || 'They know that already.' }; return tellNews(C, war, { id: o.id, to: o.to, how, at: o.at, less: o.less === true, claim: o.claim ?? null, base: Number.isFinite(R?.credits) ? R.credits : null, purse: w.money[o.to] || 0 }); }, (o) => o.to ?? null)])),
     passage: act((C, war, o) => buy(C, war, o.f, o)),
     call: act((C, war, o) => audience(C, war, o.id, o)), ask: act((C, war, o) => (Object.hasOwn(ASKS, o.what ?? '') ? ask(C, war, o.id, o.what, o) : { ok: false, why: 'There is no such question.' })), gift: act((C, war, o) => gift(C, war, o.f, o.money)), repay: act((C, war, o) => repay(C, o.f)), buyOff: act((C, war, o) => buyOff(C, o.f)),
     take: act((C, war, o) => { const r = take(C, war, o.f, o.route, o); return r.needs ? { ...r, needs: seen(r.needs) } : r; }), decree: act((C, war, o) => rule(C, war, o), (o, C) => C.office?.f ?? null), accept: act((C, war, o) => accept(C, war, o.i), (o, C) => C.office?.f ?? null),
@@ -98,8 +99,10 @@ export default {
   asks: Object.fromEntries(Object.entries({
     // how the liking changes a price at a port: .85 (a friend) to 1.4 (disliked), in steps of .05, so that it tells no exact opinion. at: 'me' or a place, or f: a faction. good: for the Spacers the family that looks after it. null: no such faction there
     favour: (w, my, q) => { const at = q.at === 'me' ? w.me.at : q.at, f = q.f ?? w.places[at]?.own; if (!knows(my, f)) return null; const C = my.C, v = C.office?.f === f && C.office.how !== 'apart' ? 100 : stance(C, f, { family: f === 'spc' && Object.hasOwn(FAVOUR.care, q.good ?? '') ? FAVOUR.care[q.good] : null }).value; return Math.round((1 - (v > 0 ? FAVOUR.friend : FAVOUR.cold) * clamp(v / FAVOUR.full, -1, 1)) * 20) / 20; },
-    // what the player owes to the faction f: { sum, by: the last day, loan } or null. Without f: all of them, { f: … }. This is the only book of debts
-    debt: (w, my, q) => { const d = (D) => (D ? { sum: D.sum, by: D.by, loan: !!D.loan } : null); return q.f != null ? d(knows(my, q.f) ? my.C.debts[q.f] : null) : Object.fromEntries(Object.entries(my.C.debts).map(([f, D]) => [f, d(D)])); },
+    // what the player owes: { sum, by: the last day, loan: { sum, by } or null, toll: { sum, by } or null } for the faction f, or null. Without f: all of them, { f: … }
+    debt: (w, my, q) => { const C = my.C, one = (D) => (D ? { sum: D.sum, by: D.by } : null), d = (f) => { const a = one(C.debts[f]), b = one(C.tolls[f]); return a || b ? { sum: (a?.sum || 0) + (b?.sum || 0), by: Math.min(a?.by ?? Infinity, b?.by ?? Infinity), loan: a, toll: b } : null; }; return q.f != null ? (knows(my, q.f) ? d(q.f) : null) : Object.fromEntries([...new Set([...Object.keys(C.debts), ...Object.keys(C.tolls)])].map((f) => [f, d(f)])); },
+    // what the ASI pays for Xenoform parts now: { each, left, why }. null: another faction
+    bid: (w, my, q) => bid(my.C, q.f),
     // what the crew could tell the faction f: [{ id, kind, d, matters, secret }]. Only what the player knows, held back on an earlier visit
     kept: (w, my, q) => (knows(my, q.f) ? kept(renew(my.C), warOf(w, my, { ask: () => null, near: () => null }), q.f) : null),
     // the great structures: { will, spare, aim, shares, by }, and likes for the Spacers. A wish of the leaders. null: they are not here
@@ -117,7 +120,7 @@ export default {
   // what the player may know: who leads, how a faction treats the player, and what the player did, was told or decides. Never the values or the plans of a leader
   view(w, my) {
     const C = my.C, H = Object.fromEntries(C.fs.map((f) => [f, w.sys.war?.home[f] ?? null])), war = { F: Object.fromEntries(C.fs.map((f) => [f, { home: H[f] }])) }, o = { at: w.me.at };
-    return { day: w.day, hand: list(renew(C), { ...war, foes: Object.fromEntries(C.fs.map((f) => [f, new Set(C.fs.filter((g) => g !== f && rel(w, f, g) === 'war'))])) }, C.fs.includes(w.places[w.me.at]?.own) ? w.places[w.me.at].own : null), office: bindings(C), kilo: C.office && C.office.how !== 'apart' ? wish(C, C.office.f) : null, offers: offers(C), hunts: hunts(C).map(({ f, how }) => ({ f, how })), promises: C.promises.filter((p) => !p.done).map(({ who, f, by, do: d, not, to }) => ({ who, f, by, do: d, not, to, ...(d && { prove: by + PROMISE.grace }) })), debts: C.debts, visitors: C.office ? [] : visitors(C), news: C.log.slice(-20).map(({ d, f, kind, text }) => ({ d, f, kind, text })),
+    return { day: w.day, hand: list(renew(C), { ...war, foes: Object.fromEntries(C.fs.map((f) => [f, new Set(C.fs.filter((g) => g !== f && rel(w, f, g) === 'war'))])) }, C.fs.includes(w.places[w.me.at]?.own) ? w.places[w.me.at].own : null), office: bindings(C), kilo: C.office && C.office.how !== 'apart' ? wish(C, C.office.f) : null, offers: offers(C), hunts: hunts(C).map(({ f, how }) => ({ f, how })), promises: C.promises.filter((p) => !p.done).map(({ who, f, by, do: d, not, to }) => ({ who, f, by, do: d, not, to, ...(d && { prove: by + PROMISE.grace }) })), debts: C.debts, tolls: C.tolls, claims: C.claims.map((q) => ({ ...q })), visitors: C.office ? [] : visitors(C), news: C.log.slice(-20).map(({ d, f, kind, text }) => ({ d, f, kind, text })),
       factions: Object.fromEntries(C.fs.map((f) => { const s = stance(C, f); return [f, { word: s.word, value: s.value, capital: capital(war, f), doors: Object.fromEntries(['dock', 'trade', 'missions', 'crew', 'modules', 'frames', 'protection'].map((g) => [g, open(C, f, g).ok])), sides: sides(C, f).map(({ id, name }) => ({ id, name })), leaders: leaders(C, f).map((L) => { const r = reach(C, war, L.id, o); return { id: L.id, name: L.name, seat: L.seat, family: L.family ?? null, me: isMe(L), likes: isMe(L) ? null : opinion(C, L).value > 25 ? 'yes' : opinion(C, L).value < -25 ? 'no' : 'not sure', call: r.ok, cost: r.cost ?? 0, why: r.why ?? null }; }), ways: ways(C, f).map((id) => { const n = next(C, war, f, id, o); return { id, ok: n.ok, step: n.step ?? null, text: n.text ?? null, price: n.price ?? null, needs: n.needs ? seen(n.needs) : null, why: n.why ?? null }; }) }]; })) };
   },
 };
