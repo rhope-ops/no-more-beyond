@@ -4,9 +4,9 @@ import { registerHooks } from 'node:module'; import { pathToFileURL } from 'node
 const [dir, home, only, hrs = '2'] = process.argv.slice(2); if (!dir || !home) { console.error('usage: node port-fit.mjs <three folder> <fleet> [size] [hours]'); process.exit(2); }
 registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s.startsWith('three/addons/') ? pathToFileURL(resolve(dir, 'examples/jsm', s.slice(13))).href : s, c) });
 const THREE = await import('three'), { Yard, assemble } = await import('./yard.js'), { PortPage } = await import('./port-page.js'), { measure, berths, fitted, racks, lie } = await import('./port-site.js'), { hang, stance, seat } = await import('./port-view.js'), { Port, TICK } = await import('./port.js'), { CLASSES } = await import('./port-data.js');
-const ARMOURED = new Set(['Forward Contract', 'Long Position']); // containers behind armour from every side, by design: these load through a bay
-const CAGED = new Set(['Ways and Means', 'Economies of Scale']); // containers in a cage or under straps: a crane gets only a few of them out, so these ships too load through their bays
-const SHUT = new Set(['Limited Liability', 'Forward Contract', 'Long Position']); // no room behind the hatch: a gun or a weapon hatch is in the way. The model must move its hold (see Yard.bore)
+const ARMOURED = new Set(['Long Position']); // containers behind armour from every side, by design: these load through a bay
+const CAGED = new Set(['Ways and Means']); // containers in a cage or under straps: a crane gets only a few of them out, so these ships too load through their bays
+const SHUT = new Set([]); // no room behind the hatch: a gun or a weapon hatch is in the way. The model must move its hold (see Yard.bore)
 const FEW = new Set([]);                                        // ships that may show fewer containers than LEAST
 const LEAST = .3, VISIT = [[2, 5, 5], [3, 5, 5], [3, 5, 5]];                            // share of the hold that the port must be able to reach, and loads for each visit with a berth, by size of the station (small ones work by hand) and class of the ship
 const fleets = new Map(), made = new Map(), fleet = async (f) => fleets.get(f) || fleets.set(f, { ...await import(`./fleet-${f}.js`), roles: (await import(`./roles-${f}.js`)).roles }).get(f);

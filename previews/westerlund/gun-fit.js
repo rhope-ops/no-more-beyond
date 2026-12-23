@@ -2,6 +2,12 @@
 // The table comes from clip.mjs --fit. One line for each ship. Name@x,y,z is a gun as the model file places it. up: height of the foot in sizes of the gun. amp: how far it turns, in radians. s: size. shut: numbers of the mouths that have no free way
 // After a change of a model run clip.mjs --guns again. A line for a gun that is no longer there does nothing
 export const FIT = {
+  'nmb A ship3': {'Point defence@262,26,12': {up: 0.25, amp: 1.22}, 'Point defence@262,26,-12': {up: 0.25, amp: 1.22}},
+  'nmb A ship4': {'Point defence@-584,84,58': {up: 0.38}, 'Point defence@-584,84,-58': {up: 0.38}},
+  'nmb B ship4': {'Missile cells@-478,62,107': {up: 0.3}, 'Missile cells@-478,-124,0': {up: 0.3}, 'Missile cells@-478,62,-107': {up: 0.3}},
+  'nmb R role5': {'Point defence@66,12,21': {up: 0.45, amp: 0.7}, 'Point defence@66,-24,0': {up: 0.45, amp: 0.7}, 'Point defence@66,12,-21': {up: 0.45, amp: 0.7}},
+  'nmb R role8': {'Missile cells@60,-34,58': {up: 1.5}, 'Missile cells@60,-34,-58': {up: 1.5}, shut: '9-12,21-24'},
+  'nmb R role10': {'Point defence@620,122,110': {up: 0.25}, 'Point defence@620,122,-110': {up: 0.25}, 'Point defence@620,-122,110': {up: 0.25}, 'Point defence@620,-122,-110': {up: 0.25}, 'Missile cells@420,154,0': {up: 0.3}, 'Missile cells@420,-154,0': {up: 0.3}},
   'spc A ship1': {'Crane@33,-4,0': {up: 0.56}},
   'spc A ship3': {'Point defence@476,68,0': {up: 1.8}, 'Point defence@476,-68,0': {up: 1.8}, 'Railgun@540,66,0': {up: 1.5}, 'Railgun@540,-66,0': {up: 1.5}},
   'spc A ship4': {'Railgun@760,231,231': {up: 0.9}, 'Railgun@634,-231,231': {up: 0.9}, 'Railgun@508,-231,-231': {up: 0.9}, 'Railgun@382,231,-231': {up: 0.9}},
