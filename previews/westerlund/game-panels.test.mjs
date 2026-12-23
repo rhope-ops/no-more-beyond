@@ -2,11 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, open, SYSTEMS } from './game-systems.js';
-import { TABS, PAGE, NONE, pod, contact, tug, revolt, talk, gang, data, redo, said } from './game-panels.js';
+import { TABS, PAGE, NONE, pod, contact, tug, revolt, talk, gang, asked, around, data, redo, said } from './game-panels.js';
 import { ASKS } from './leaders-data.js';
 import { load } from './ship-rules.js';
 const all = SYSTEMS.flatMap((s) => Object.keys(s.acts || {}).map((a) => `${s.id}.${a}`));
-const text = (v, ui) => `${TABS.map((t) => t.html(v, ui)).join('\n')}${v.rescue.call ? pod(v) : ''}${v.trade.goods ? contact(v) : ''}${tug(v, ui)}${revolt(v)}${talk(v)}${gang(v, ui)}`;
+const text = (v, ui) => `${TABS.map((t) => t.html(v, ui)).join('\n')}${v.rescue.call ? pod(v) : ''}${v.trade.goods ? contact(v) : ''}${tug(v, ui)}${revolt(v)}${talk(v)}${gang(v, ui)}${asked(v)}${around(v)}`;
 // what stands on the page: orders, and the first value of each field, as a browser gives it
 const controls = (html) => { const form = {}; for (const [, n, v] of html.matchAll(/<input name="([^"]+)"[^>]*value="([^"]*)"/g)) form[n] = v; for (const [, n, body] of html.matchAll(/<select name="([^"]+)">(.*?)<\/select>/gs)) form[n] = (body.match(/value="([^"]*)" selected/) || body.match(/value="([^"]*)"/) || [])[1]; return [...html.matchAll(/data-do="x\|([^|]+)\|([^|]+)\|([^"]*)"( disabled)?/g)].map(([, sys, act, t, off]) => ({ id: `${sys}.${act}`, sys, act, o: data(sys, act, t, form), off: !!off })); };
 const ui = (o = {}) => ({ form: {}, ...o });
@@ -20,6 +20,7 @@ function scenes() {
   { const g = port(5); const s = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'exu' && g.w.ships[k].state !== 'wreck'); g.w.ships[s].at = g.w.me.at; x(g).lose(s, 'a test'); g.drain(); add('wreck', g); g.act('salvage', 'survey', { ship: s }); g.w.sys.me.meet = null; add('known wreck', g); g.w.ships[s].own = 'me'; add('own wreck', g); }
   { const g = port(2), at = Object.keys(g.w.places).find((k) => g.w.places[k].own === 'asi'); if (at) { g.w.ships[g.w.me.ship].at = at; g.w.me.at = at; add('at the machine', g, ui({ f: 'asi' })); } }
   { const g = port(3), k = 'y1.b1:3,0', s = g.w.me.ship; g.w.ships[s].at = k; g.w.me.at = k; for (const q of ['gas', 'fuel', 'supplies']) x(g).use(s, q, g.w.ships[s].hold[q] || 0); g.days(1); g.w.sys.me.meet = null; add('empty tanks in space', g); }
+  { const g = port(1); let k = 0; g.act('life', 'watch', { level: 'all' }); while (k++ < 200 && !g.w.sys.life.ask) { g.w.sys.me.meet = null; if (g.w.sys.pirates.talk) g.w.sys.pirates.talk = null; if (g.w.fight) g.auto(); if (g.w.sys.me.trip) { if (!g.act('me', 'on').ok) g.act('me', 'stop'); continue; } const l = Object.entries(g.view().me.ways || {}).filter(([, q]) => q.can); if (!l.length || !g.act('me', 'go', { to: l[k % l.length][0] }).ok) g.act('me', 'work'); } if (g.w.sys.life.ask) add('contact', g); }
   { const g = port(7); g.w.ships[g.w.me.ship].crew; x(g).ship({ hull: 'yard:small', own: 'me', at: g.w.me.at, crew: 8, name: 'Second' }); g.drain(); add('crew', g); }
   for (const seed of [1, 2, 3, 5]) { const g = port(seed), at = g.w.me.at, P = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'pir' && g.w.ships[k].state === 'fit'); if (!P) continue; g.w.ships[P].at = at; g.w.sys.me.meet = { ship: P, f: 'pir', n: 1, foe: true, at, size: 0 }; x(g).say('meet', { ship: P, at }); g.drain(); add(`pirates ${seed}`, g); }
   { const g = port(6); const id = g.w.me.ship; x(g).lose(id, 'a test', { pods: true }); g.drain(); add('pod', g); }

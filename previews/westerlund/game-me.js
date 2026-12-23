@@ -3,7 +3,7 @@ import { STYLE, HULLS, NAMES } from './intel-data.js';
 import { way, burn, cls, mass } from './game-map.js';
 import { rel } from './game-core.js';
 import { pass, linked, SHUT, SLIP } from './game-gates.js';
-import { hexAt, apart, content, seenAs } from './game-hex.js';
+import { hexAt, apart, content, seenAs, centre } from './game-hex.js';
 import { field } from './game-sight.js';
 import { load, toShip } from './ship-rules.js';
 import { ROT } from './game-war.js';
@@ -57,7 +57,10 @@ export default {
   on: {
     // the talk of the pirates is over (join-pirates.js)
     'meet.end'(w, my, x, e) { if (my.meet?.ship === e.ship) my.meet = null; },
-    arrive(w, my, x, e) { if (e.ship !== w.me.ship) return; const t = my.trip, fly = t?.stops[t.n]?.what === 'fly'; if (t) t.n++; const over = !t || t.n >= t.stops.length; if (over) my.trip = null; if (over && w.places[e.at]) x.say('dock', { ship: e.ship, at: e.at }); if (enter(w, my, x, e.at, fly)) return; if (over) x.stop('arrive'); else hop(w, my, x); },
+    arrive(w, my, x, e) { if (e.ship !== w.me.ship) return; const t = my.trip, fly = t?.stops[t.n]?.what === 'fly'; if (t) t.n++; const over = !t || t.n >= t.stops.length; if (over) my.trip = null; if (over && w.places[e.at]) x.say('dock', { ship: e.ship, at: e.at }); if (enter(w, my, x, e.at, fly)) return; /* somebody is near: the player answers before the ship flies on (game-life.js) */ const hex = hexAt(w, e.at); if (!w.places[e.at]?.own && x.ask('life', 'stops', { hex })) { x.say('contact.now', { hex }); return; } if (over) x.stop('arrive'); else hop(w, my, x); },
+    // the player turns aside to a hex of the same field, and flies on from there later
+    'contact.aside'(w, my, x, e) { const S = mine(w), at = Object.keys(w.places).find((p) => w.places[p].hex === e.hex && !w.places[p].tags.includes('state:hidden')) || e.hex, day = w.day + e.days, stop = { at, pos: centre(w, e.hex), hex: e.hex, what: 'fly', gate: null, day }; if (S?.at == null) return; my.find = null; if (my.trip) { const t = my.trip; for (const q of t.stops.slice(t.n)) q.day += e.days * 2; t.due += e.days * 2; t.stops.splice(t.n, 0, stop); resume(w, my, x); } else { my.trip = { to: at, from: S.at, toll: false, day0: w.day, due: day, kg: 0, n: 0, stops: [stop] }; hop(w, my, x); } },
+    'contact.meet'(w, my, x, e) { const S = w.ships[e.ship]; if (!my.meet && S?.state === 'fit' && mine(w)?.at != null) face(w, my, x, { ship: e.ship, f: S.own, n: 1 }, mine(w).at); },
     // who has a debt at a gate pays at each port: half of the money goes there
     dock(w, my, x, e) { if (e.ship === w.me.ship && w.places[e.at]?.kind !== 'gate') settle(w, my, x, .5); },
     'fight.end'(w, my, x, e) {
@@ -73,7 +76,7 @@ export default {
   },
   acts: {
     go(w, my, x, { to, toll = false }) { const s = mine(w); if (!s) return { ok: false, why: 'You have no ship.' }; if (my.meet) return FIRST; if (s.state === 'yard') return { ok: false, why: 'Your ship is in the yard. Wait until the work is done.' }; const q = way(w, s, to); if (q.no) return { ok: false, why: q.no }; if ((s.hold.nevenite || 0) < q.kg) return { ok: false, why: `The jumps need ${q.kg} kg of nevenite. You have ${Math.floor(s.hold.nevenite || 0)} kg.` }; x.use(w.me.ship, 'nevenite', q.kg, 'jump'); my.find = null; my.trip = { to, from: s.at, toll, day0: w.day, due: w.day + q.days, kg: q.kg, n: 0, stops: q.stops.map((k) => ({ at: k.at, pos: k.pos, hex: k.hex, what: k.what, gate: k.gate ?? null, day: w.day + k.day })) }; hop(w, my, x); return { ok: true, days: q.days }; },
-    on(w, my, x) { if (my.meet) return FIRST; const t = my.trip, s = mine(w); if (!t || !s) return { ok: false, why: 'You are not on your way.' }; if (my.gate) return { ok: false, why: 'First settle the gate.' }; if (s.at != null) resume(w, my, x); return { ok: true, days: t.due - w.day }; },
+    on(w, my, x) { if (my.meet) return FIRST; const t = my.trip, s = mine(w); if (!t || !s) return { ok: false, why: 'You are not on your way.' }; if (my.gate) return { ok: false, why: 'First settle the gate.' }; if (x.ask('life', 'open', {})) return { ok: false, why: 'First answer what your sensors show.' }; if (s.at != null) resume(w, my, x); return { ok: true, days: t.due - w.day }; },
     stop(w, my) { if (!my.trip || mine(w)?.at == null) return { ok: false, why: 'Not now.' }; my.trip = null; my.gate = null; return { ok: true }; },
     // a closed gate, or a toll: five ways. how: pay (also as a debt), ask, slip, join (a fleet that breaks through). The fifth, to take the gate, comes with own fleets
     gate(w, my, x, { how }) {
