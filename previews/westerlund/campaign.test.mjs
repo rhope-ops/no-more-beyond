@@ -10,7 +10,10 @@ import { RELATIONS } from './quests.js';
 import { sampleWorld } from './quest-world.js';
 import { newRun, start, steps, open, found, failed, lose, wrecked } from './run.js';
 import { fresh, next as nextRun } from './runsave.js';
-import { searchLinks } from './campaign-search.js';
+import { searchLinks, seatLink, settle } from './campaign-search.js';
+import { newHunt, holding } from './hunt.js';
+import { game } from './leaders-try.mjs';
+import { isMe, head } from './leaders.js';
 
 const FACTIONS = VOCAB.faction.filter((f) => f !== 'xft'), ALL = Object.values(STORIES).flatMap((s) => Object.values(s.missions)), OWN = Object.keys(BACKGROUNDS).filter((k) => BACKGROUNDS[k].faction);
 const nexts = (m) => [m.next].flat(1).map((x) => (Array.isArray(x) ? x[1] : x)).filter(Boolean), opts = (m) => choice(m)?.options || [];
@@ -130,3 +133,10 @@ test('the texts keep the secret, and do not use worn words', () => {
   const trail = ALL.filter((m) => m.act === 'trail'); for (const m of ALL.filter((x) => x.act === 'home')) for (const o of opts(m)) if (o.end === 'leave') assert.ok(!/behind the gate (is|are|there)/.test(o.then), m.id); assert.equal(trail.length, 2 * FACTIONS.length);
   const seen = new Map(); for (const m of ALL) for (const o of opts(m)) { assert.ok(!seen.has(o.then), `${m.id} and ${seen.get(o.then)} say the same`); seen.set(o.then, m.id); }
 });
+test('the real leaders give the seat: for the own faction, for a newcomer and for the splinter', () => {
+  const at = Object.fromEntries(FACTIONS.map((f) => [f, Object.values(STORIES[f].missions).find((m) => opts(m).some((o) => o.seat)).id])), body = { mma: 'meta', cng: 'digital', jsn: 'cyber', asi: 'machine' };
+  const sit = (bg, f, i) => { const { C, war } = game({ seed: 3, of: BACKGROUNDS[bg].faction, mode: 'campaign' }).day(3), s = finish({ ...begin({ bg }), at: at[f], of: f, claim: 9, body: body[f] || begin({ bg }).body }, { choice: i }, { ...LINKS, ...seatLink(C, war) }); assert.equal(s.leads, f, `${bg} in ${f}`); assert.equal(C.office?.f, f); return C; };
+  for (const f of FACTIONS) { const n = opts(mission(at[f])).findIndex((o) => o.seat), bg = f === 'asi' ? 'asi.splinter' : OWN.find((k) => BACKGROUNDS[k].faction === f); sit(bg, f, n); if (f !== 'asi') sit(OWN.find((k) => opts(mission(at[BACKGROUNDS[k].faction])) && Object.values(STORIES[BACKGROUNDS[k].faction].missions).some((m) => opts(m).some((o) => o.go === `${f}.join`))), f, n); }
+  assert.ok(isMe(head(sit('asi.splinter', 'asi', 0), 'asi'))); assert.ok(!isMe(head(sit('asi.splinter', 'asi', 1), 'asi')));
+});
+test('what the player did with the work of the trail reaches the hunt', () => { for (const [work, holds] of [['keep', true], ['give', false], ['leave', false]]) { const H = newHunt(); settle(H, { work, of: 'uic' }, 'door', 9); assert.equal(holding(H), holds); assert.equal(H.friend, work === 'give' ? 'uic' : null); } });

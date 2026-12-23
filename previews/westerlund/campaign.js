@@ -37,7 +37,7 @@ export const ACCEPTS = {
 // everything that this file asks of other sessions. A stand-in says yes
 export const LINKS = {
   thread: () => true,                          // is this thread of the search complete? run.js: searchLinks()
-  seat: () => ({ ok: true }),                  // leaders: { faction, how, own, body, claim } -> { ok, why? }
+  seat: () => ({ ok: true }),                  // leaders: { faction, how, own, body, claim } -> { ok, why? }. The real one: seatLink() in campaign-search.js
 };
 // measures that training.js does not have. For the playable fights
 export const MORE_MEASURES = { heat: 'per cent of the heat that your ship can hold', seen: '1 when the enemy sees you', held: 'seconds that your net holds the actor', angle: 'degrees between your bow and the actor', fired: 'shots that you fired in this step', salvo: 'per cent of your salvo that landed while its shield was off', able: 'people of the actor who can still fight', bodies: 'your own drones or machine bodies that work' };
@@ -102,7 +102,7 @@ function effects(s, o, links) {
   if (o.ship) z.hull = 100;
   for (const k of ['war', 'peace']) for (const [a, b] of o[k] || []) z.pairs = { ...z.pairs, [pair(a, b)]: k };
   if (o.go) { const to = o.go.split('.')[0]; if (to !== z.of) z = { ...z, of: to, turned: true, claim: 0 }; }
-  if (o.seat) { const r = links.seat({ faction: z.of, how: 'campaign', own: z.of === z.own, body: z.body, claim: z.claim }); if (r.ok) z.leads = z.of; else z.set = { ...z.set, refused: true }; }
+  if (o.seat) { const r = links.seat({ faction: z.of, how: o.seat === true ? 'campaign' : o.seat, own: z.of === z.own, body: z.body, claim: z.claim }); if (r.ok) z.leads = z.of; else z.set = { ...z.set, refused: true }; }
   if (o.end) { z.end = o.end; z.mode = o.end === 'stay' ? 'sandbox' : 'ended'; }
   return z;
 }
