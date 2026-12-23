@@ -52,7 +52,7 @@ export class Sound {
     const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), v = { s, g, loop, f }; s.buffer = loop ? (q.ring ??= ring(c, q.b, BEAT[f.replace(/\.[AB]\./, '.')])) : q.b; s.loop = loop; s.playbackRate.value = rate ?? (loop || now - was > 6 ? 1 : DRIFT[this.turn++ % DRIFT.length]); p.pan.value = near(pan, -.85, .85); const L = level * (now - was < .3 ? .75 : 1);
     if (loop) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(L, now + .25); } else g.gain.value = L; s.connect(g).connect(p).connect(this.out); s.onended = () => { this.voices = this.voices.filter((x) => x !== v); p.disconnect(); }; s.start(); this.voices.push(v); if (until) this.fade(v, .12, until); return v;
   }
-  say(name, level = 1, pan = 0) { const f = one(name); if (f) this.play(f[0], level * f[1], pan); }
+  say(name, level = 1, pan = 0) { if (!this.run) return; /* a paused film would keep the sounds and play them together */ const f = one(name); if (f) this.play(f[0], level * f[1], pan); }
   fade(v, sec, after = 0) { const t = this.ctx.currentTime + after, g = v.g.gain; if (!after) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); this.voices = this.voices.filter((x) => x !== v); } else g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec); try { v.s.stop(t + sec + .01); } catch { /* it has stopped already */ } }
   hush(sec = .05) { this.beds.clear(); for (const q of this.files.values()) q.late = null; if (this.ctx) for (const v of [...this.voices]) this.fade(v, sec); }
 
