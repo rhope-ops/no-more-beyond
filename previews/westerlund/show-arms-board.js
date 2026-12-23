@@ -6,7 +6,8 @@ import { hullMaterial, fitSun } from './stage.js';
 import { Yard, assemble } from './yard.js';
 import { M } from './kit.js';
 import { board as CRAFT } from './board-craft.js';
-import { Grid, Kin, suit, SUIT } from './show-arms-disable.js';
+import { Gang } from './body.js';
+import { ready, run as runs, float, stand, blend } from './body-move.js';
 
 const X = V(1, 0, 0), T0 = V(), T1 = V(), T2 = V(), P = V(), Q1 = new THREE.Quaternion(), NAMES = [['position', 3], ['normal', 3], ['color', 3], ['mat', 4]];
 
@@ -213,26 +214,15 @@ async function returned(ctx) {
 }
 const PX2 = { n: 22, wide: .35, v: 34, s: .5, seed: 21 };
 
-// a Union marine, 2 m: plates like wedges that turn a round away, a helmet with a sloped front, a short gun with both hands. Three parts, so the legs can run. +x: forward
-const E1 = new THREE.Euler(), UNI = { hull: '#6d7780', hull2: '#39424b', cloth: '#23282e', dark: '#15181b', lens: '#1b2733', trim: '#3f6ea8' };
-const trunk = (k) => {
-  k.loft([[-.19, .2, .25, 1.24], [.03, .25, .29, 1.24], [.17, .2, .24, 1.24]], 'soft', 'cloth', M.cloth); k.loft([[-.15, .19, .1, .98], [.15, .19, .1, .98]], 'soft', 'hull2', M.hull);
-  k.loft([[.1, .25, .2, 1.33], [.2, .22, .17, 1.33], [.31, .05, .11, 1.31]], 'hex', 'hull', M.hull); k.loft([[-.46, .13, .2, 1.36], [-.38, .22, .3, 1.36], [-.16, .24, .3, 1.36]], 'hex', 'hull', M.hull); k.mir((q) => q.cyl(-.44, -.2, .055, .055, 1.06, .1, 'dark', M.bare));
-  k.loft([[-.17, .1, .12, 1.78], [-.06, .15, .17, 1.77], [.08, .14, .15, 1.75], [.2, .05, .07, 1.71]], 'hex', 'hull', M.hull); k.loft([[.075, .125, .045, 1.795], [.165, .07, .03, 1.76]], 'hex', 'lens', M.glass); k.box(.02, 1.9, .13, .13, .05, .05, 'dark', M.bare);
-  k.mir((q, s) => { q.loft([[-.15, .06, .06, 1.52, .3], [0, .11, .1, 1.53, .33], [.14, .05, .05, 1.49, .31]], 'hex', 'hull', M.hull); q.tube(s > 0 ? [[0, 1.46, .31], [.1, 1.17, .37], [.34, 1.2, .16]] : [[0, 1.46, .31], [.2, 1.18, .38], [.52, 1.24, .1]], (u) => .075 * (1 - .25 * u), 'cloth', M.cloth, { n: 10, k: 8 }); q.box(s > 0 ? .11 : .2, 1.18, .38, .16, .1, .06, 'hull', M.hull); }); k.box(0, 1.54, -.41, .12, .1, .02, 'trim', M.plain);
-  k.loft([[.1, .03, .07, 1.25], [.34, .035, .075, 1.26], [.62, .025, .04, 1.27]], 'hex', 'dark', M.bare); k.cyl(.6, .84, .014, .014, 1.28, 0, 'dark', M.bare); k.box(.34, 1.15, 0, .07, .16, .035, 'dark', M.bare); };
-const thigh = (k) => { k.tube([[0, 0, 0], [.02, -.44, 0]], (u) => .115 * (1 - .25 * u), 'cloth', M.cloth, { n: 6, k: 10 }); k.loft([[.05, .09, .15, -.2], [.13, .05, .12, -.2]], 'hex', 'hull', M.hull); }, shin = (k) => { k.tube([[0, 0, 0], [-.02, -.44, 0]], (u) => .09 * (1 - .2 * u), 'cloth', M.cloth, { n: 6, k: 10 }); k.loft([[.03, .085, .2, -.2], [.12, .035, .17, -.18]], 'hex', 'hull', M.hull); k.loft([[-.13, .055, .05, -.46], [.02, .065, .065, -.45], [.19, .045, .03, -.48]], 'hex', 'dark', M.bare); };
+const E1 = new THREE.Euler();
+// Union marines with a carbine (body-exu.js). ready: a promise, the film waits for it. put() keeps its form for the films
 class Marines {
-  constructor(api, n) { const l = { panel: .5, wear: .35 }; this.k = [new Kin(api, n, trunk, UNI, l), new Kin(api, n * 2, thigh, UNI, l), new Kin(api, n * 2, shin, UNI, l)]; this.q = new THREE.Quaternion(); this.w = new THREE.Quaternion(); this.z = V(0, 0, 1); this.p = V(); this.o = V(); }
-  begin() { for (const k of this.k) k.begin(); }
-  end() { for (const k of this.k) k.end(); }
-  // yaw: 0 is +x. step: number of double steps so far. run: 0 stands, 1 runs. lamp: gets the place of the lamp
-  put(x, y, z, yaw, step, run, lamp) {
-    const { q, w, p, o } = this, f = step * 6.283, dy = .05 * run * Math.abs(Math.sin(f)); q.setFromAxisAngle(YP, yaw); p.set(x, y + dy - .05 * run, z);
-    for (const s of [-1, 1]) { const a = f + (s > 0 ? 3.1416 : 0), hip = run * (.62 * Math.sin(a) + .2) + .06, knee = -run * (.35 + .75 * Math.max(0, Math.cos(a))) - .1; o.set(0, .95, .12 * s).applyQuaternion(q).add(p); w.setFromAxisAngle(this.z, hip); w.premultiply(q); this.k[1].put(o, w); T1.set(.02, -.44, 0).applyQuaternion(w); o.add(T1); w.setFromAxisAngle(this.z, hip + knee).premultiply(q); this.k[2].put(o, w); }
-    w.setFromAxisAngle(this.z, -.2 * run).premultiply(q); o.set(-.16 * run, .02, 0).applyQuaternion(q).add(p); this.k[0].put(o, w); lamp.set(.09, 1.9, .13).applyQuaternion(w).add(o); return true;
-  }
+  constructor(api, n) { const o = { clips: ['stand'] }; this.g = new Gang(api.scene, 'exu', n, { ...o, name: 'marine', tool: 'rifle' }); this.ready = this.g.ready; api.keep(this); this.q = new THREE.Quaternion(); this.v = V(); }
+  begin() { this.g.begin(); } end() { this.g.end(); } dispose() { this.g.dispose(); }
+  // yaw: 0 is +x. step: double steps so far (one is RUN.way() metres). run: 0 stands with the weapon ready, 1 runs, -1 flies free with legs together. lamp: gets the place of the lamp
+  put(x, y, z, yaw, step, run, lamp) { const men = this.g.men; this.v.set(x, y, z); if (!men) { lamp.copy(this.v).y += 1.75; return true; } const t = step * .3 + x * .05 + yaw, a = ready(t), b = run < 0 ? float(t) : runs(step - Math.floor(step)); b.hand = a.hand.map((h) => ({ ...h, p: [h.p[0] + b.hip[0] - a.hip[0] + (run < 0 ? .06 : .1), h.p[1] + b.hip[1] - a.hip[1], h.p[2]] })); const pose = blend(a, b, sat(Math.abs(run))); this.q.setFromAxisAngle(YP, yaw); men.put(this.v, this.q, pose); this.g.tools.put(this.v, this.q, pose); const l = men.fig.lamps.lampR; lamp.set(...men.fig.rig.world(l.bone, l.p)).applyQuaternion(this.q).add(this.v); return true; }
 }
+
 
 // the store room, 36 x 10 x 17 m
 const store = (k) => {
@@ -255,7 +245,7 @@ async function inside(ctx) {
   const lamps = [-8, 8].map((x) => { const l = new THREE.PointLight('#ffe0b4', 0, 0, 2); l.position.set(x, 4, 0); f.scene.add(l); return l; }), beam = new THREE.SpotLight('#eaf2ff', 0, 60, .42, .55, 2), mouth = new THREE.PointLight('#dfe8f5', 0, 40, 1.6); mouth.position.set(1.2, -2.6, -1); f.scene.add(mouth); beam.castShadow = true; beam.shadow.mapSize.set(1024, 1024); beam.shadow.bias = -.002; f.scene.add(beam, beam.target); f.trash.push(...lamps, beam, mouth);
   const say = caption(f, [[0, 'Store room 6, Colour Party', 'Two people are at their post. Something hits the hull twice.'], [6.1, '', ''], [9.1, 'The ring closes', 'The air stops. Only the small lamps are left.'], [14.4, 'Union marines', 'They do not stop here. They want the bridge.'], [20.6, 'Forty seconds later', 'The lamps are on. The two get up. The ship has a new owner.']]);
   const Sh = [[0, { p: [-13.5, -1.4, -2.6], q: [-12, -1.4, -2.2], l: [1, -.5, 4], f: 56 }], [6.1, { p: [-8.6, -2.2, -1.4], q: [-7.6, -2.1, -1.2], l: [1.6, -.6, 5.4], f: 54 }], [9.1, { p: [-8.8, .4, -3.2], q: [-6.4, .1, -4], l: [1.4, -.7, 3], f: 52, e: 1 }], [14.4, { p: [8.4, -3, -3.4], q: [6.4, -2.9, -4.2], l: [1.4, -.8, 5], f: 56, e: 1 }], [20.6, { p: [14.6, 2.2, -2.4], q: [15.6, 2.8, -2.4], l: [0, -1.6, 2], f: 54 }]];
-  const kin = { scene: f.scene, keep: (o) => (f.trash.push(o), o) }, men = new Marines(kin, 7), crew = new Kin(kin, 2, suit(false), { ...SUIT, hull: '#2a3a5a', hull2: '#8d6d3c', cloth: '#3a4152' }, { panel: .5, wear: .3 }), CREW = [[-4.2, -1.9, -.2, .5, .02], [-6.6, 2.2, -.5, -.9, .12]];
+  const kin = { scene: f.scene, keep: (o) => (f.trash.push(o), o) }, men = new Marines(kin, 7), crew = new Gang(f.scene, 'gfd', 2, { name: 'officer', clips: ['stand'] }), CREW = [[-4.2, -1.9, -.2, .5, .02], [-6.6, 2.2, -.5, -.9, .12]]; f.trash.push(crew); await Promise.all([men.ready, crew.ready]);
   let had = 99; const LA = V(), LB = V(); const back = () => { u.reset(); quiet(u.sim); R.reset(); R.hole.rest.visible = false; }; f.light(V(0, 0, 0), 24); f.lights.fill.castShadow = false;
   const SI = { n: 90, wide: .75, life: .9, v: 26, w: .025, tail: .05, seed: 4 }, SP = { n: 60, wide: .8, v: 13, s: .42, hot: 1, seed: 31 }, DUI = { n: 30, life: 7, wide: 1.1, v: 7.5, s: .5, grow: .9, k: .22, c: [.2, .19, .17], end: 1.2, seed: 8 };
   f.draw = (t, w) => { say(t); if (w < had - 1e-6 && u.fight) back(); had = w; if (w >= T && !R.in) { R.reset(); } u.step(0, false); R.step(w); const n = cuts(f, t, Sh, 27), s = w - T; f.jolt = s >= 0 ? T : w > 4.2 ? 4.2 : 2.4; jolt(f, w, s >= 0 ? .03 : .006);
@@ -268,9 +258,9 @@ async function inside(ctx) {
       const j = 1 - ease(1, 1.9, s); if (j > .01) for (let i = 0; i < 30; i++) { const v = (s * 2.4 + rnd(i)) % 1, b = i / 30 * 6.283, r = 6 - v * 3.7, q = .14 * j * v; fx.puff(P1.x + Math.cos(b) * r, P1.y + Math.sin(b) * r * .8, 5.6 + v * 1.9, .5 + (1 - v) * .8, q, q * 1.05, q * 1.15, q * .5, 1, rnd(i + 4)); } }
     // lamps of the marines behind the open front
     const op = ease(R.end + 2.6, R.end + 4.4, w), sw = Math.sin(w * .9) * .42 + Math.sin(w * 2.3) * .08, off = 1 - ease(19, 20.4, w); beam.intensity = 3000 * op * off; mouth.intensity = 90 * op * off; beam.position.set(1.5, -.6, 7.4); beam.target.position.set(1.5 + sw * 14, -1.6 + Math.cos(w * 1.1) * 1.2, -7); beam.target.updateMatrixWorld(); // the marines: out of the ram, down to the deck, and past, to the door. Each has one lamp on the helmet
-    men.begin();    for (let i = 0; i < 7; i++) { const u = (w - R.end - 3 - i * .8) / 4.6; if (u <= 0 || u >= 1) continue; const a = ease(0, .3, u), b = ease(.22, 1, u), k = Math.min(1, u * 9, (1 - u) * 7), bob = Math.abs(Math.sin(u * 22 + i)) * .1 * sat(b * 6); LA.set(mix(1.5 + (i % 3 - 1) * .35, 17.2, b), mix(-.9, -2.75, a) + bob, mix(mix(5.6, .6, a), -1 + (i % 2) * .7, b)); LB.set(LA.x + mix(.4, 5.5, b), LA.y - .5 + Math.sin(w * 1.7 + i * 2) * .5, LA.z - mix(5.5, .2, b) + Math.sin(w * 1.3 + i) * .8); const h = LA.x < 16.6 ? men.put(LA.x, LA.y - bob - 1.66, LA.z, mix(Math.PI / 2, Math.atan2(1 - (i % 2) * .7 + .001, 15), ease(.2, .34, u)), b > 0 ? b * 5.6 + i * .37 : 0, sat(b * 8), LA) : 0; if (!h) continue; T0.copy(LB).sub(LA).setLength(3.4).add(LA); dot(fx, LA, .22, WHITE, .3 * k); dot(fx, LA, .045, WHITE, 4 * k); fx.line(LA.x, LA.y, LA.z, T0.x, T0.y, T0.z, .04, .5, .05 * k, .055 * k, .062 * k); } men.end();
+    men.begin();    for (let i = 0; i < 7; i++) { const u = (w - R.end - 3 - i * .8) / 4.6; if (u <= 0 || u >= 1) continue; const a = ease(0, .3, u), b = ease(.22, 1, u), k = Math.min(1, u * 9, (1 - u) * 7), bob = Math.abs(Math.sin(u * 22 + i)) * .1 * sat(b * 6); LA.set(mix(1.5 + (i % 3 - 1) * .35, 17.2, b), mix(-.9, -2.75, a) + bob, mix(mix(5.6, .6, a), -1 + (i % 2) * .7, b)); LB.set(LA.x + mix(.4, 5.5, b), LA.y - .5 + Math.sin(w * 1.7 + i * 2) * .5, LA.z - mix(5.5, .2, b) + Math.sin(w * 1.3 + i) * .8); const h = LA.x < 16.6 ? men.put(LA.x, LA.y - bob - 1.66, LA.z, mix(Math.PI / 2, Math.atan2(1 - (i % 2) * .7 + .001, 15), ease(.2, .34, u)), b > 0 ? b * 7 + i * .37 : 0, sat(b * 8), LA) : 0; if (!h) continue; T0.copy(LB).sub(LA).setLength(3.4).add(LA); dot(fx, LA, .22, WHITE, .3 * k); dot(fx, LA, .045, WHITE, 4 * k); fx.line(LA.x, LA.y, LA.z, T0.x, T0.y, T0.z, .04, .5, .05 * k, .055 * k, .062 * k); } men.end();
     // the two people of this room. The blow throws them down; they stay down until the marines are gone
-    crew.begin(); CREW.forEach(([x, z, a0, a1, d], i) => { const k = ease(d, d + .55, s) - ease(20.8 + i * .7, 22.6 + i * .7, t), a = mix(a0, a1, ease(d, d + .4, s)); T0.set(x + .5 * k, -4.34 + .19 * k, z); Q1.setFromEuler(E1.set(0, a, -1.5 * k, 'YXZ')); crew.put(T0, Q1); }); crew.end(); };
+    crew.begin(); CREW.forEach(([x, z, a0, a1, d], i) => { const k = ease(d, d + .55, s) - ease(20.8 + i * .7, 22.6 + i * .7, t), a = mix(a0, a1, ease(d, d + .4, s)); T0.set(x + .5 * k, -4.34 + .19 * k, z); Q1.setFromEuler(E1.set(0, a, -1.5 * k, 'YXZ')); crew.men?.put(T0, Q1, blend(stand(t * .12 + i * .4), float(t * .09 + i * .5), k)); }); crew.end(); };
   return f.view();
 }
 // plates of the wall: they fly, hit the far side, and lie on the deck

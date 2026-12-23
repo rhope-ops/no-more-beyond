@@ -1,7 +1,7 @@
 // Golden Federation: robots work, a few officers command. The robot of all trades of Saturn: it was made for the yards of the rings, where there is no up. Four equal limbs on a short frame; each one ends in a gripper that is a foot and a hand.
 // Nothing on it copies a person: no head and no face. The sensors sit in one bar over the frame. Dark enamel on the covers, gold only on the edges, as on the ships.
 import { Maker, S, hoop, patch } from './body.js';
-import { heads } from './body-suit.js';
+import { heads, pressure, tool, rifle } from './body-suit.js';
 import { HUMAN, add, sub, mul, unit, clamp, smooth, mix, cross, len, dot, stand, magnetWalk, work, float, B } from './body-move.js';
 const { sin, cos, PI, min, max, abs } = Math, TAU = PI * 2;
 const PAL = { hull: '#1b2648', hull2: '#10131c', dark: '#16181c', cast: '#53585f', steel: '#a4a8ac', gold: '#d3a144', brass: '#96732f', cable: '#1a1b1d', cable2: '#5d3a1e', rubber: '#1d1c1b', lens: '#0d1826', lamp: '#fff0d4', lit: '#ffb84a', enamel: '#c9c2ae' };
@@ -46,4 +46,7 @@ export function steward() {
   mk.far = 760; return mk.build();
 }
 const idx = (n) => B[n];
-export const bodies = { steward };
+// the few people of the Federation wear the suit of an officer: navy cloth, a dark shell, gold on the rings only
+const OFFICER = { suit: '#2c3654', suit2: '#1b2238', white: '#1d2747', hull: '#1b2648', hull2: '#10131c', steel: '#c99a42', visor: '#c08a3a', glove: '#2a2c36', boot: '#15171d', strap: '#0f1118', red: '#d3a144', lit: '#ffb84a' };
+const officer = () => pressure(OFFICER, { look: { grime: .25, tint: [.66, .46, .16] } });
+export const bodies = { steward, officer, rifle: () => tool(HUMAN, OFFICER, rifle) };

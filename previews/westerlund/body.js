@@ -5,10 +5,10 @@
 // A figure is made in this order: a body surface from a distance field (cloth or skin, with folds), then hard parts that are fitted on it, then shade and wear for each point, then the coarser levels.
 import { THREE, noiseVolume } from './stage.js';
 import { Kit } from './kit.js';
-import { Rig, HUMAN, B, NB, stand, float, magnetWalk, run, lope, work, clamp, smooth, add, sub, mul, dot, cross, len, unit, mix } from './body-move.js';
+import { Rig, HUMAN, B, NB, stand, float, magnetWalk, run, lope, work, ready, carry, push, clamp, smooth, add, sub, mul, dot, cross, len, unit, mix } from './body-move.js';
 const { sin, cos, PI, min, max, abs, hypot, floor, sqrt, sign, exp } = Math, TAU = PI * 2;
-// what a surface is. [roughness, metal, light, kind]. Kind: 0 plain, 1 cloth, 2 painted shell, 3 bare metal, 4 rubber, 5 glass, 6 living tissue, 7 ceramic, 8 bone, 9 skin
-export const S = { plain: [.5, 0, 0, 0], cloth: [.86, 0, 0, 1], shell: [.42, .05, 0, 2], metal: [.34, 1, 0, 3], dark: [.5, .7, 0, 3], rubber: [.74, 0, 0, 4], glass: [.04, .9, 0, 5], tissue: [.36, 0, 0, 6], ceramic: [.2, .1, 0, 7], bone: [.5, 0, 0, 8], skin: [.55, 0, 0, 9], lamp: [1, 0, 1, 0], sign: [.5, 0, .35, 0] };
+// what a surface is. [roughness, metal, light, kind]. Kind: 0 plain, 1 cloth, 2 painted shell, 3 bare metal, 4 rubber, 5 glass, 6 living tissue, 7 ceramic, 8 bone, 9 skin, 10 pearl (No More Beyond)
+export const S = { plain: [.5, 0, 0, 0], cloth: [.86, 0, 0, 1], shell: [.42, .05, 0, 2], metal: [.34, 1, 0, 3], dark: [.5, .7, 0, 3], rubber: [.74, 0, 0, 4], glass: [.04, .9, 0, 5], tissue: [.36, 0, 0, 6], ceramic: [.2, .1, 0, 7], bone: [.5, 0, 0, 8], skin: [.5, 0, 0, 9], pearl: [.2, .35, 0, 10], lamp: [1, 0, 1, 0], sign: [.5, 0, .35, 0] };
 
 // ---------- the field. A tube is a line with stations [t, half depth (forward), half width (side), shift forward, shift to the side]; t in metres from its start
 const N0 = 48;
@@ -108,6 +108,7 @@ export class Maker {
     this.shade(); const { MeshoptSimplifier: Q } = await import('three/addons/libs/meshopt_simplifier.module.js'); await Q.ready; const P = new Float32Array(this.P);
     // hard parts of the middle and the far mesh: parts that are too small to see go, large ones lose points
     for (const [l, n, err] of [[1, this.mid || 3800, .02], [2, this.far || 380, .05]]) if (this.level[l].length > n * 3) this.level[l] = [...Q.simplify(Uint32Array.from(this.level[l]), P, 3, n * 3, err, ['Prune', 'ErrorAbsolute'])[0]];
+    if (this.level[2].length > 3 * 1.25 * (this.far || 380)) this.level[2] = [...Q.simplifySloppy(Uint32Array.from(this.level[2]), P, 3, null, 3 * (this.far || 380), .1)[0]]; // many small closed parts: they melt together
     for (const s of this.soft || []) { const I = new Uint32Array(s.i), cut = (share, err) => Q.simplify(I, P, 3, max(12, floor(I.length * share / 3) * 3), err)[0], put = (l, I2) => { for (const v of I2) this.level[l].push(v); }; put(0, cut(s.near[2], .0012)); put(1, cut(s.near[0], .02)); put(2, cut(s.near[1], .2)); }
     const g = new THREE.BufferGeometry(), at = (n, a, s, norm) => g.setAttribute(n, new THREE.BufferAttribute(a, s, norm)), u8 = (a, k = 255) => Uint8Array.from(a, (v) => clamp(Math.round(v * k), 0, 255)); at('position', P, 3); at('normal', Int8Array.from(this.N, (v) => Math.round(clamp(v, -1, 1) * 127)), 3, true); at('color', new Uint16Array(this.C.map((v) => clamp(v) * 65535)), 3, true); const M = Uint8Array.from(this.M, (v, i) => i % 4 === 3 ? v : clamp(Math.round(v * (i % 4 === 2 ? 60 : 255)), 0, 255)); at('mat', M, 4); at('aux', u8(this.A), 4, true); at('bone', Uint8Array.from(this.J), 4); at('share', u8(this.W), 4, true);
     const geos = this.level.map((l) => { const s = this.trim(g, l); s.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.6); return s; }); return new Figure(this, geos); }
@@ -139,6 +140,7 @@ void figure(){
  else if(det==7.){gA*=.965+.07*a.b;gR=clamp(gR+.10*(a.a-.5),.05,1.);gA=mix(gA,gA*.55,vAux.y*.25*smoothstep(.5,.65,b.r));dirt*=.35;}
  else if(det==8.){float f=nz(p*vec3(34.,9.,34.)).r;gA*=.66+.6*f;gA=mix(gA,gA*vec3(.5,.42,.36),smoothstep(.56,.7,a.r)*.6);gR=clamp(gR+.3*(b.r-.5),.2,1.);gB=(nz(p*vec3(80.,16.,80.)).rba-.5)*.35;}
  else if(det==9.){gA*=.88+.22*a.r;gA*=mix(vec3(1.),vec3(1.12,.93,.9),smoothstep(.5,.7,a.b));gR=clamp(gR+.25*(b.r-.5),.25,.9);gB=(c.rba-.5)*.22*fine+(b.rba-.5)*.06;gSheen=.05;}
+ else if(det==10.){float fr=dot(normalize(vViewPosition),normalize(vNormal)),q=fr*2.6+a.a*.5+p.y*.35;vec3 film=.5+.5*cos(6.2832*(q+vec3(0.,.33,.67)));gA=mix(gA,gA*(.62+.85*film),.42*smoothstep(1.,.25,fr)+.12);gR=clamp(gR+.08*(a.a-.5),.06,1.);gA=mix(gA,gA*.6,vAux.y*.2*smoothstep(.5,.65,b.r));dirt*=.2;}
  if(gE<=0.){gA=mix(gA,uDust*(.7+.6*b.a),dirt*.72);gR=mix(gR,.93,dirt*.8);gM*=1.-dirt*.8;}
 }
 `;
@@ -155,25 +157,35 @@ export function figureMaterial(pal, o = {}) {
 }
 
 // ---------- a finished figure: three meshes, a skeleton, baked cycles. It has no place in a scene; a Crew has
-export const CLIPS = { stand: [16, stand], float: [16, float], walk: [32, magnetWalk], run: [24, run], lope: [32, lope], work: [16, work] };
+export const CLIPS = { stand: [16, stand], float: [16, float], walk: [32, magnetWalk], run: [24, run], lope: [32, lope], work: [16, work], ready: [16, ready], carry: [16, carry], push: [16, push] };
 export class Figure { constructor(mk, geos) { this.geos = geos; this.spec = mk.spec; this.rig = mk.rig; this.lamps = mk.lamps; this.look = mk.look || {}; this.tris = geos.map((g) => g.index.count / 3); this.clips = { ...CLIPS, ...(mk.clips || {}) }; } dispose() { for (const g of this.geos) g.dispose(); } }
-const T0 = new THREE.Vector3(), M0 = new THREE.Matrix4(), S0 = new THREE.Vector3(1, 1, 1);
+const Z2 = new THREE.Vector2(), T0 = new THREE.Vector3(), M0 = new THREE.Matrix4(), S0 = new THREE.Vector3(1, 1, 1);
 export class Crew {
   // o.levels: which meshes this crew can use, 'nmf'. o.clips: the cycles that are baked (all if not given)
   constructor(scene, fig, n = 1, o = {}) { this.fig = fig; this.n = n; this.o = o; const names = o.clips || Object.keys(fig.clips); this.row = {}; let r = n; for (const c of names) { this.row[c] = [r, fig.clips[c][0]]; r += fig.clips[c][0]; } this.data = new Float32Array(NB * 12 * r); for (const c of names) { const [r0, k] = this.row[c]; for (let i = 0; i < k; i++) fig.rig.solve(fig.clips[c][1](i / k, fig.spec), this.data, (r0 + i) * NB * 12); }
     this.tex = new THREE.DataTexture(this.data, NB * 3, r, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.mat = figureMaterial(this.tex, { ...fig.look, ...o.look }); this.g = new THREE.Group(); const use = o.levels || 'nmf';
-    this.meshes = fig.geos.map((g, i) => { if (!use.includes('nmf'[i])) return null; const c = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) c.setAttribute(k, a); c.setIndex(g.index); c.boundingSphere = g.boundingSphere; c.setAttribute('aRow', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); c.setAttribute('aLook', new THREE.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4)); const m = new THREE.InstancedMesh(c, this.mat, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = this.mat.userData.depth; m.customDistanceMaterial = this.mat.userData.far; m.count = 0; this.g.add(m); return m; });
+    this.meshes = fig.geos.map((g, i) => { if (!use.includes('nmf'[i])) return null; const c = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) c.setAttribute(k, a); c.setIndex(g.index); c.boundingSphere = g.boundingSphere; c.setAttribute('aRow', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); c.setAttribute('aLook', new THREE.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4)); const m = new THREE.InstancedMesh(c, this.mat, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = this.mat.userData.depth; m.customDistanceMaterial = this.mat.userData.far; m.count = 0; m.onBeforeRender = (r, s, cam) => { if (!cam.isPerspectiveCamera) return; const t = r.getRenderTarget(); this.level(cam, t ? t.height : r.getDrawingBufferSize(Z2).y); }; this.g.add(m); return m; });
     this.list = []; this.k = 0; this.lv = use.indexOf('n') === 0 ? 0 : use[0] === 'm' ? 1 : 2; scene?.add(this.g); }
   begin() { this.k = 0; for (const m of this.meshes) if (m) m.count = 0; this.moved = false; return this; }
-  // q2: a pose, or { clip, at } (at: phase 0 to 1). o.level: 0 near, 1 middle, 2 far. o.tint: [r, g, b] of the marked parts, o.dirt, o.size
+  // q2: a pose, { clip, at } (at: phase 0 to 1), or { still: 1 }: a thing without a skeleton. o.level: 0 near, 1 middle, 2 far. o.tint: [r, g, b] of the marked parts, o.dirt, o.size
   put(p, q, q2, o = {}) {
     if (this.k >= this.n) return false; const i = this.k++, m = this.meshes[o.level ?? this.pick(p)] || this.meshes.find(Boolean), j = m.count++, R = m.geometry.attributes.aRow, L = m.geometry.attributes.aLook, s = o.size || 1; m.setMatrixAt(j, M0.compose(p, q, S0.set(s, s, s))); m.instanceMatrix.needsUpdate = R.needsUpdate = L.needsUpdate = true;
-    if (q2.clip) { const [r, k] = this.row[q2.clip], x = (q2.at - floor(q2.at)) * k, a = floor(x) % k; R.setXYZ(j, r + a, r + (a + 1) % k, x - floor(x)); } else { this.fig.rig.solve(q2, this.data, i * NB * 12); R.setXYZ(j, i, i, 0); this.moved = true; } const t = o.tint || this.fig.look.tint || [1, 1, 1]; L.setXYZW(j, t[0], t[1], t[2], o.dirt ?? 1); return true; }
+    if (q2.clip) { const [r, k] = this.row[q2.clip], x = (q2.at - floor(q2.at)) * k, a = floor(x) % k; R.setXYZ(j, r + a, r + (a + 1) % k, x - floor(x)); } else { if (q2.still) for (let c = 0; c < NB; c++) for (let e = 0; e < 12; e++) this.data[i * NB * 12 + c * 12 + e] = e % 5 ? 0 : 1; else this.fig.rig.solve(q2, this.data, i * NB * 12); R.setXYZ(j, i, i, 0); this.moved = true; } const t = o.tint || this.fig.look.tint || [1, 1, 1]; L.setXYZW(j, t[0], t[1], t[2], o.dirt ?? 1); return true; }
   // the camera decides the level of the next copies. px: height of the picture in pixels
   level(cam, px) { this.eye = cam.getWorldPosition(this.eye || new THREE.Vector3()); this.per = px * .9 / Math.tan(cam.fov * PI / 360); return this; }
   pick(p) { if (!this.eye) return this.lv; const h = this.per / max(.1, this.eye.distanceTo(p)); return h > 420 ? 0 : h > 90 ? 1 : 2; }
   end() { if (this.moved) this.tex.needsUpdate = true; for (const m of this.meshes) if (m) m.visible = m.count > 0; return this; }
   dispose() { this.g.removeFromParent(); for (const m of this.meshes) if (m) { m.dispose(); m.geometry.dispose(); } this.tex.dispose(); this.mat.userData.depth.dispose(); this.mat.userData.far.dispose(); this.mat.dispose(); }
+}
+// who works outside in each fleet, and the tool in the hand. Nobody works for the Xenoform Threats
+export const WHO = { exu: 'suit', spc: 'suit', jsn: 'suit', uic: 'suit', nmb: 'oversuit', gfd: 'steward', cng: 'member', mma: 'reacher' };
+// A crew that comes when its mesh is ready; until then it draws nothing. at(matrix, clip, phase, o) puts one figure. o.tool: with the tool in its hand
+export class Gang {
+  constructor(scene, fleet, n, o = {}) { this.list = []; this.gone = false; this.g = new THREE.Group(); scene.add(this.g); const name = o.name || WHO[fleet], add = (k, f) => { if (!this.gone) this[k] = new Crew(this.g, f, n, o); }; this.on = false; this.ready = !name ? Promise.resolve() : Promise.all([figure(fleet, name).then((f) => add('men', f)), o.tool && figure(fleet, o.tool).then((f) => add('tools', f))]); this.p = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.s = new THREE.Vector3(); }
+  begin() { this.men?.begin(); this.tools?.begin(); }
+  at(m, clip, at = 0, o = {}) { if (!this.men) return; m.decompose(this.p, this.q, this.s); const pose = typeof clip === 'string' ? { clip, at } : clip; o = { size: this.s.x, ...o }; this.men.put(this.p, this.q, pose, o); if (o.tool) this.tools?.put(this.p, this.q, pose, o); }
+  end() { this.men?.end(); this.tools?.end(); }
+  dispose() { this.gone = true; this.men?.dispose(); this.tools?.dispose(); this.g.removeFromParent(); }
 }
 const made = new Map();
 // each figure is made one time for a session of the page

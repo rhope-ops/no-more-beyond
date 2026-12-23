@@ -1,6 +1,7 @@
 // Fleet round 2: ships and stations built as a tree of real parts. A part is its own mesh, so habitats turn, guns track, doors open and
 // sections break away with everything on them (sim.js decides when). All positions stay in the ship's rest space; a part only adds its own motion.
 import { spot } from './gun-fit.js';
+import { man } from './rig-kit.js';
 import { Kit, M } from './kit.js';
 import { ARMS } from './arms.js';
 import { panel } from './panels.js';
@@ -127,7 +128,7 @@ export class Yard extends Kit {
   // ---- mining: big lasers break the rock, small tugs bring the pieces, and crew cut them up in an open bay
   rock(x, y, z, r, col = 'dark') { const n = 6, S = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 2 - 1, q = Math.max(.12, Math.sqrt(1 - t * t * .97)) * r; return [x + t * r * this.rand(.95, 1.05), q * this.rand(.78, 1.08), q * this.rand(.78, 1.08), y + r * this.rand(-.07, .07), z + r * this.rand(-.07, .07)]; }); return this.loft(S, 'hexv', col, M.plain, { smooth: false }); }
   cutter(x, y, z, s, o = {}) { this.mod('gun', 'Mining laser', x, y, z, s * 1.3, 1); return this.seat('Mining laser', x, y, z, s, { amp: .25, slow: 1, ...o }, (k, s) => ARMS[k.pal.arms || 'exu'].cut(k, s)); }
-  suit(x, y, z, a = 0) { return this.at(x, y, z, (k) => { k.at(0, .95, 0, (q) => q.cyl(-.36, .36, .27, .3, 0, 0, 'suit', M.cloth), 0, 0, Math.PI / 2); k.ball(.02, 1.55, 0, .21, 'suit', M.plain, 1, 6); k.ball(.1, 1.56, 0, .16, 'lens', M.glass, 1, 6); k.box(-.32, 1.1, 0, .28, .72, .5, 'hull2', M.plain); for (const z of [-.2, .2]) { k.strut([.02, .62, z * .6], [-.08, .05, z], .11, 'suit', M.cloth, 5); k.strut([0, 1.25, z * 1.4], [.5, 1.12, z * 1.5], .085, 'suit', M.cloth, 5); } }, 0, a, 0); } // a crew member in a mining suit, 1.8 m
+  suit(x, y, z, a = 0) { return this.at(x, y, z, (k) => man(k, { hip: [-.03, .93, 0], neck: [.05, 1.48, 0], head: [.09, 1.68, 0], look: [1, -.25, 0], E: [.02, 1.13, .3], H: [.27, 1.06, .16], N: [.1, .5, .13], F: [-.02, .1, .15], l: { E: [.06, 1.14, -.29], H: [.36, 1.1, -.1], N: [.14, .5, -.12], F: [.1, .1, -.14] } }), 0, a, 0); } // a crew member at work, 1.85 m
   // the open bay of a miner: a lit deck with a frame round it, a piece of rock in work, suited crew with hand cutters. x0..x1 long, w wide, h high, the deck at y
   bay(x0, x1, y, h, w, o = {}) {
     const c = (x0 + x1) / 2, l = x1 - x0; this.mod('tank', 'Processing bay', c, y + h * .3, 0, Math.min(l, w) * .4); this.info.bay = V(c, y, 0).applyMatrix4(this.m).toArray(); this.box(c, y - .5, 0, l, 1, w, 'hull2', M.hull); this.box(c, y + .06, 0, l * .94, .1, w * .9, 'dark', M.dark); for (const s of [-1, 1]) this.box(c, y + .15, s * w * .47, l, .3, .7, 'trim', M.haz);
