@@ -9,8 +9,8 @@ export { THREE, volume, NOISE };
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // ---------- chance with a seed: the same film gives the same picture each time
-let seed = 1; export const seedFx = (s) => { seed = s | 0 || 1; };
-export const rn = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const SEED = new Int32Array([1]); /* a list, because a variable with such a large number makes new memory at each change */ export const seedFx = (s) => { SEED[0] = s | 0 || 1; };
+export const rn = () => { const seed = SEED[0] = SEED[0] + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export const ball = (o) => { const a = rn() * 6.2832, z = rn() * 2 - 1, s = Math.sqrt(1 - z * z); return o.set(Math.cos(a) * s, z, Math.sin(a) * s); };
 
 // ---------- the light of a hot body, in linear light with no upper limit. T: thousands of kelvin. The hue is that of a real black body (Wien); the range is pressed together, as film does it
@@ -33,8 +33,8 @@ export const OVER = { transparent: true, depthWrite: false, blending: THREE.Cust
 export class Ring {
   constructor(geo, max, names) { this.g = geo; this.max = max; this.n = 0; this.from = 0; this.dirty = 0; this.old = []; this.a = {}; for (const [k, n] of Object.entries(names)) geo.setAttribute(k, this.a[k] = new THREE.InstancedBufferAttribute(new Float32Array(max * n), n).setUsage(THREE.DynamicDrawUsage)); geo.instanceCount = 0; this.list = Object.values(this.a); }
   next() { this.dirty++; return this.n++ % this.max; }
-  touch(i) { this.old.push(i); } // an instance that is on the card already has a new value
-  send() { if (!this.dirty && !this.old.length) return; const { max, list } = this, d = Math.min(this.dirty, max), b = this.n - d; for (const a of list) { const z = a.itemSize; a.clearUpdateRanges(); const s = b % max, l = Math.min(d, max - s); if (l) a.addUpdateRange(s * z, l * z); if (l < d) a.addUpdateRange(0, (d - l) * z); for (const i of this.old) a.addUpdateRange(i * z, z); a.needsUpdate = true; } this.old.length = 0; this.g.instanceCount = Math.min(this.n, max); this.dirty = 0; }
+  touch(i) { this.old.push(i); } // an instance that is on the card already has a new end (iL)
+  send() { if (!this.dirty && !this.old.length) return; const { max, list } = this, d = Math.min(this.dirty, max), b = this.n - d; for (const a of list) { const z = a.itemSize; a.clearUpdateRanges(); const s = b % max, l = Math.min(d, max - s); if (l) a.addUpdateRange(s * z, l * z); if (l < d) a.addUpdateRange(0, (d - l) * z); if (a === this.a.iL) for (const i of this.old) a.addUpdateRange(i * z, z); if (this.dirty || a === this.a.iL) a.needsUpdate = true; } this.old.length = 0; this.g.instanceCount = Math.min(this.n, max); this.dirty = 0; }
   clear() { this.n = this.dirty = this.old.length = 0; this.g.instanceCount = 0; }
 }
 
@@ -55,6 +55,9 @@ export class Motes {
   put(k, x, y, z, vx, vy, vz, life, late, a, b, c, size, drag, z2, sd) { const i = this.r.next(), A = this.r.a; A.iP.setXYZW(i, x, y, z, this.u.uW.value + late); A.iV.setXYZW(i, vx, vy, vz, life); A.iC.setXYZW(i, a, b, c, k); A.iS.setXYZW(i, size, drag, z2, sd); }
   // T: heat at birth (thousands of kelvin). len: how long the trail is, in seconds of flight
   spark(x, y, z, vx, vy, vz, life, size, T = 2.4, gain = 2, late = 0, len = .035) { this.put(0, x, y, z, vx, vy, vz, life, late, T, gain, 0, size, 0, len, 0); }
+  // n sparks from one place, written straight into the lists: put() for each would make 200 bytes of new memory for each spark. d: direction or null, by wide off it. The order of the calls to rn() is part of the look of each film
+  fan(p, d, n, v, wide, size, life, T, gain, late, vel) { const { iP, iV, iC, iS } = this.r.a, P = iP.array, F = iV.array, C = iC.array, S = iS.array, w = this.u.uW.value, dx = d ? d.x : 0, dy = d ? d.y : 0, dz = d ? d.z : 0, ux = vel ? vel.x : 0, uy = vel ? vel.y : 0, uz = vel ? vel.z : 0, px = p.x, py = p.y, pz = p.z;
+    for (let i = 0; i < n; i++) { const a = rn() * 6.2832, h = rn() * 2 - 1, q = Math.sqrt(1 - h * h); let x = Math.cos(a) * q * wide + dx, y = h * wide + dy, z = Math.sin(a) * q * wide + dz; const s = v * (.12 + .88 * rn() ** 2.2) / (Math.sqrt(x * x + y * y + z * z) || 1), j = this.r.next() * 4; P[j] = px; P[j + 1] = py; P[j + 2] = pz; F[j] = x * s + ux; F[j + 1] = y * s + uy; F[j + 2] = z * s + uz; F[j + 3] = life * (.25 + rn() * .75); S[j] = size * (.35 + 1.2 * rn() ** 3); S[j + 1] = 0; C[j] = T * (.72 + rn() * .43); C[j + 1] = gain; C[j + 2] = C[j + 3] = 0; P[j + 3] = w + late * rn(); S[j + 2] = .012 + .04 * rn(); S[j + 3] = 0; } }
   ice(x, y, z, vx, vy, vz, life, size, gain = 1, late = 0, drag = 0) { this.put(1, x, y, z, vx, vy, vz, life, late, gain, 0, 0, size, drag, .25 + rn() * 1.3, rn()); }
   // fall: how fast the glare dies, per second
   glare(p, size, r, g, b, fall = 9, life = 1.2) { this.put(2, p.x, p.y, p.z, 0, 0, 0, life, 0, r, g, b, size, 0, fall, 0); }
@@ -101,7 +104,7 @@ export class Scrap {
       const k = leg(o.legs, t), i = o.legs.indexOf(k), P = at(k, t), n = [q[0] - p.x, q[1] - p.y, q[2] - p.z], V1 = k.v.map((x, j) => x + n[j] / d * v), S = this.solids, more = S.fresh++ < LIMITS.picture ? S.path(P, V1, o.r, o.end - t) : [{ t: 0, p: P, v: V1 }], T = o.tag, A = T.r.a; for (const s of T.at.splice(i + 1)) if (T.r.n - s.n <= T.r.max) { A.iL.setX(s.i, -1); T.r.touch(s.i); }
       o.legs.length = i + 1; for (const m of more) o.legs.push({ ...m, t: m.t + t }); o.legs[i + 1].w = Math.min(14, T.X[3] + v * .25 / Math.max(.6, o.r)); this.legs(o); } }
   // writes the legs of a piece. A leg that is already on the card only gets a new end
-  legs({ legs, tag: o }) { let turned = 0; for (let i = 0; i < legs.length; i++) { const l = legs[i], end = legs[i + 1] ? legs[i + 1].t - l.t : 1e9, spin = l.w ?? o.X[3] * (i % 2 ? -.6 : 1); let s = o.at[i]; if (s && o.r.n - s.n > o.r.max) return; const A = o.r.a; if (s) { if (s.end !== end) { s.end = end; A.iL.setX(s.i, end); o.r.touch(s.i); } } else { const n = o.r.n, j = o.r.next(); o.at[i] = { i: j, n, end }; A.iP.setXYZW(j, l.p[0], l.p[1], l.p[2], l.t); A.iV.setXYZW(j, l.v[0], l.v[1], l.v[2], o.life); A.iS.setXYZW(j, ...o.S); A.iX.setXYZW(j, o.X[0], o.X[1], o.X[2], spin); A.iL.setXYZ(j, end, l.t - o.w, turned); } turned += spin * Math.min(end, o.life); } }
+  legs({ legs, tag: o }) { let turned = 0; for (let i = 0; i < legs.length; i++) { const l = legs[i], end = legs[i + 1] ? legs[i + 1].t - l.t : 1e9, spin = l.w ?? o.X[3] * (i % 2 ? -.6 : 1); let s = o.at[i]; if (s && o.r.n - s.n > o.r.max) return; const A = o.r.a; if (s) { if (s.end !== end) { s.end = end; A.iL.setX(s.i, end); o.r.touch(s.i); } } else { const n = o.r.n, j = o.r.next(), k = j * 4, P = A.iP.array, F = A.iV.array, S = A.iS.array, X = A.iX.array, L = A.iL.array; o.at[i] = { i: j, n, end }; for (let c = 0; c < 3; c++) { P[k + c] = l.p[c]; F[k + c] = l.v[c]; S[k + c] = o.S[c]; X[k + c] = o.X[c]; } P[k + 3] = l.t; F[k + 3] = o.life; S[k + 3] = o.S[3]; X[k + 3] = spin; L[j * 3] = end; L[j * 3 + 1] = l.t - o.w; L[j * 3 + 2] = turned; } turned += spin * Math.min(end, o.life); } }
   send() { touches(this.u.uW.value); for (const q of this.k) q.r.send(); }
   clear() { this.solids.clear(); for (const q of this.k) q.r.clear(); }
   free() { for (const q of this.k) { q.m.removeFromParent(); q.m.geometry.dispose(); q.m.material.dispose(); } }

@@ -55,8 +55,10 @@ export function newRun(seed) {
   const total = LEAST + Math.floor(r() * (MOST - LEAST + 1)), size = { where: 2, open: 2, arrive: 2 }, names = Object.keys(size);
   for (let n = 6; n < total;) { const k = names[Math.floor(r() * names.length)]; if (size[k] < 4) { size[k]++; n++; } }
   const where = mix(systems, r), at = (s, families) => { const family = families[Math.floor(r() * families.length)], p = place(s.seed, family); return { system: s.i, family, seed: s.seed, place: p.name }; };
+  // the gate always needs a key that is carried: what only looks and listens (a kilo structure) can never do the whole search
+  const pick = (t, n) => { const l = mix(STEPS[t], r), out = l.slice(0, n); if (t === 'open' && !out.some((s) => s.carried)) out[n - 1] = l.find((s) => s.carried); return out; };
   let k = 0, c = 0; const ideas = mix(Object.keys(IDEAS), r);
-  const threads = Object.fromEntries(names.map((t) => [t, mix(STEPS[t], r).slice(0, size[t]).map((s) => ({ ...s, thread: t, idea: ideas[c++ % ideas.length], ...at(where[k++], s.families) }))]));
+  const threads = Object.fromEntries(names.map((t) => [t, pick(t, size[t]).map((s) => ({ ...s, thread: t, idea: ideas[c++ % ideas.length], ...at(where[k++], s.families) }))]));
   return { seed, systems, threads, home: at(where[k], ['hole', 'rogue', 'tide']) };
 }
 export const steps = (run) => Object.values(run.threads).flat();
@@ -74,12 +76,15 @@ export function lose(run, state, id) {
   if (!step(run, id).carried || !state.done.includes(id) || state.ended) return state;
   return { ...state, done: state.done.filter((x) => x !== id), tries: { ...state.tries, [id]: (state.tries[id] || 0) + 1 } };
 }
-export function wrecked(run, state) {
+export function wrecked(run, state, days = POD_DAYS) { // days: what the rescue really took
   if (state.ended) return state;
   const s = steps(run).reduce((a, x) => lose(run, a, x.id), state);
-  return { ...s, day: s.day + POD_DAYS, wrecks: s.wrecks + 1 };
+  return { ...s, day: s.day + days, wrecks: s.wrecks + 1 };
 }
-export const home = (run, state) => (steps(run).every((s) => state.done.includes(s.id)) ? { ...run.home, name: NAMES.home } : null);
+// once the player has stayed, the gate stays: a key that is lost later does not hide it
+export const home = (run, state) => (state.stayed || steps(run).every((s) => state.done.includes(s.id)) ? { ...run.home, name: NAMES.home } : null);
 // at the home world: leave ends the run (in the campaign: New Game+, runsave.js). stay keeps the same world as a sandbox, and the gate stays there
 export const leave = (run, state) => (home(run, state) && !state.ended ? { ...state, ended: true } : state);
-export const stay = (run, state) => (home(run, state) && !state.ended && state.mode === 'campaign' ? { ...state, mode: 'sandbox' } : state);
+export const stay = (run, state) => (home(run, state) && !state.ended && state.mode === 'campaign' ? { ...state, mode: 'sandbox', stayed: true } : state);
+// did this run belong to a campaign? A campaign that stayed and left later still counts (New Game+, runsave.js)
+export const ofCampaign = (state) => state.mode === 'campaign' || !!state.stayed;

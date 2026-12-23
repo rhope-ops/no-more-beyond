@@ -1,0 +1,8 @@
+// The scene that measures the work of fx-bounce.js: 40 flying pieces against 4 ships. The test bounds its looks (fx-bounce.test.mjs), the speed runner reports its time (fleet-bench.mjs)
+import { Solids, LOOKS } from './fx-bounce.js';
+// a closed box as triangles
+export const box = (X, Y, Z) => { const v = (i) => [i & 1 ? X : -X, i & 2 ? Y : -Y, i & 4 ? Z : -Z], out = []; for (const [a, b, c, d] of [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]]) out.push(...v(a), ...v(b), ...v(c), ...v(a), ...v(c), ...v(d)); return out; };
+// round(k): 40 new pieces at second k. Returns the number of looks into boxes. The first six rounds have run already: in them the engine compiles the code
+export function scene() { let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, solids = new Solids(); for (let i = 0; i < 4; i++) solids.add({ key: {}, lists: () => [box(150, 20, 20)], matrix: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, i * 90, 0, 1] }); solids.path([0, 0, 0], [1, 0, 0], 1, 1); const round = (k) => { const n = LOOKS.n; for (let i = 0; i < 40; i++) solids.piece([r() * 200 - 100, 45, 0], [r() * 40 - 20, r() * 80 - 40, r() * 40 - 20], 1, 40, k, i); return LOOKS.n - n; }; for (let k = -99; k < -93; k++) round(k); return { solids, round }; }
+// time of the processor for one round, ms: the middle of ten. Not of the clock, so other programs on the same computer count less
+export function time() { const { round } = scene(), T = []; let looks = 0; for (let k = 0; k < 10; k++) { const a = process.cpuUsage(); looks = Math.max(looks, round(k)); const c = process.cpuUsage(a); T.push((c.user + c.system) / 1e3); } return { ms: T.sort((a, b) => a - b)[5], looks }; }
