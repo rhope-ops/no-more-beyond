@@ -10,7 +10,7 @@ import { rnd, clamp, sum, best, leaders, head, say, isMe, tell, source } from '.
 
 // ---- the truth, and who saw it
 export function deed(C, war, d) {
-  const D = DEEDS[d.kind]; if (!D) throw new Error(`No deed "${d.kind}" in leaders-data.js.`); const same = C.truth.filter((x) => x.d === C.day && x.kind === d.kind && x.to === (d.to ?? null) && x.site === (d.site ?? null)).length, t = { key: `${C.day}/${d.kind}/${d.to ?? '-'}/${d.site ?? '-'}/${same}`, d: C.day, kind: d.kind, to: d.to ?? null, for: d.for ?? null, site: d.site ?? null, size: d.size ?? 1, left: d.left ?? true, hid: !!d.hid, near: d.near || [], family: d.family ?? null, power: Math.round(C.me.power * 100) / 100, body: C.me.body, robots: C.me.robots, sworn: C.me.sworn };
+  const D = DEEDS[d.kind]; if (!D) throw new Error(`No deed "${d.kind}" in leaders-data.js.`); const same = C.truth.filter((x) => x.d === C.day && x.kind === d.kind && x.to === (d.to ?? null) && x.site === (d.site ?? null)).length, t = { key: `${C.day}/${d.kind}/${d.to ?? '-'}/${d.site ?? '-'}/${same}`, d: C.day, kind: d.kind, to: d.to ?? null, for: d.for ?? null, site: d.site ?? null, size: Math.round((d.size ?? 1) * 100) / 100, left: d.left ?? true, hid: !!d.hid, near: d.near || [], family: d.family ?? null, power: Math.round(C.me.power * 100) / 100, body: C.me.body, robots: C.me.robots, sworn: C.me.sworn };
   if (d.kind === 'discover') C.me.found = (C.me.found || 0) + 1; C.truth.push(t); if (C.truth.length > KEEP.truth) C.truth.splice(0, C.truth.length - KEEP.truth); news(C, war, t); return t.key;
 }
 // the same news on two ways to the same faction: only the way that is better or sooner stays

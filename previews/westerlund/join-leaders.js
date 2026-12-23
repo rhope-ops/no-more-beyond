@@ -40,7 +40,8 @@ function run(w, my, x, f, fn) {
 }
 const act = (fn, whose = (o) => o.f ?? null) => (w, my, x, o = {}) => { const L = my.C.L[o.id], r = run(w, my, x, L?.f ?? whose(o, my.C), (C, war) => fn(C, war, { at: w.me.at, ...o }, x)); return r === true ? { ok: true } : r === false || r == null ? { ok: false, why: 'That is not possible now.' } : { ok: r.ok ?? r.yes ?? true, ...r }; };
 // a fact about the player, at the place where the player is
-const fact = (w, my, x, d) => run(w, my, x, null, (C, war) => deed(C, war, { site: w.me.at ?? null, ...d })), knows = (my, f) => my.C.fs.includes(f);
+// only the news starts here, so nothing else has to be worked out: who hears it changes the standing on the next day
+const fact = (w, my, x, d) => { const C = my.C; wallet(w, C, x); C.day = w.day; deed(C, warOf(w, my, x), { site: w.me.at ?? null, ...d }); }, knows = (my, f) => my.C.fs.includes(f);
 const SAID = ['you fought them', 'the enemy of an enemy', 'your employer', 'leaders']; // changes that others ask for, and that the leaders work out for themselves
 
 export default {
