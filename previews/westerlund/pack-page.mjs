@@ -1,21 +1,26 @@
 // Makes a copy of this page for the artifact with few code files. The source stays as it is; local use needs no build.
 // Usage:  mkdir /tmp/pack && npm --prefix /tmp/pack install rollup@5.2.1
-//         node pack-page.mjs /tmp/pack <empty or new output folder>
+//         node pack-page.mjs /tmp/pack <empty or new output folder> [old output folder] [--no-bench]
 // Rollup is a tool only. It is not a dependency of the repository.
 // Exit code 0: the copy is complete. It stops with an error when the copy would be broken.
 //
-// How it groups: each module gets the set of "doors" that need it. A door is the start, a worker, the files of
-// one faction, one part of the show room, or one other file that the page loads later. Modules with the same set
-// go into one file. So a file never brings code that its door does not need, and a faction loads when it is opened.
+// How it groups: the file names stay the same from one build to the next, so a publish names only what changed.
+//   core: what the start needs (core-sim: the part that a worker needs too, with no three). sim: more for a worker.
+//   f-<faction>, show-<part>, plans, bodies, data-*: what only that one "door" needs, so a faction loads when it is opened.
+//   shared-fleet, shared-show, shared: what two or more doors need. A module in a shared file imports only modules that
+//   the same doors or more need, so no two files can import each other in a ring.
+// --no-bench leaves the speed test page out (the shipyard does not need it). With an old output folder, the tool
+// prints what a publish must send ("changed:", "new:") and remove ("gone:").
 import { createRequire } from 'node:module';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const HERE = dirname(fileURLToPath(import.meta.url)), ENTRIES = ['app', 'fleet-bench', 'fleet-worker', 'play-worker'];
-const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft'];
-const [tools, outArg] = process.argv.slice(2);
-if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder>'); process.exit(2); }
+const HERE = dirname(fileURLToPath(import.meta.url)), BENCH = !process.argv.includes('--no-bench');
+const ENTRIES = ['app', ...(BENCH ? ['fleet-bench'] : []), 'fleet-worker', 'play-worker'], MOST = 45, SIZE = 1.9e6;
+const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
+const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench');
+if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder> [old output folder] [--no-bench]'); process.exit(2); }
 const out = resolve(outArg);
 if (existsSync(out) && readdirSync(out).length) { console.error(`${out} is not empty`); process.exit(2); }
 const need = createRequire(join(resolve(tools), 'package.json')), get = async (p) => import(pathToFileURL(need.resolve(p)));
@@ -36,36 +41,31 @@ const plain = {
   },
 };
 
-const door = (file) => {
-  let m = file.match(/^(?:fleet|roles|colony|works|new|livery|plan|plan-big)-(\w+)\.js$/);
-  if (m && FACTIONS.includes(m[1])) return `${file.startsWith('plan') ? 'plan' : 'f'}-${m[1]}`;
-  m = file.match(/^show-([a-z]+)/);
-  return m ? `show-${m[1]}` : file.replace('.js', '');
+// the group that a file belongs to, by its name alone: a faction, a part of the show room, or a kind of plain data
+const owner = (file) => {
+  const own = [[/^plan-/, 'plans'], [/^body-/, 'bodies'], [/^battle-ships\./, 'data-battle'], [/^intel-hulls\./, 'data-intel']].find(([r]) => r.test(file));
+  if (own) return own[1];
+  let m = file.match(/^show-([a-z]+)/);
+  if (m) return `show-${m[1]}`;
+  m = file.match(/(?:^|-)([a-z]{3})(?=[-.])/g)?.map((x) => x.replace('-', '')).find((x) => FACTIONS.includes(x));
+  return m ? `f-${m}` : null;
 };
+const door = (file) => owner(file) ?? file.replace('.js', '');
 
 let groups;
 function group(id, { getModuleInfo, getModuleIds }) {
   if (!groups) {
     groups = new Map();
-    const own = [...getModuleIds()].filter((i) => !getModuleInfo(i).isExternal), doors = new Map();
+    const own = [...getModuleIds()].filter((i) => !getModuleInfo(i).isExternal), doors = new Map(), name = (i) => i.split('/').pop();
+    const walk = (root, visit) => { const seen = new Set(), todo = [root]; while (todo.length) { const x = todo.pop(); if (seen.has(x) || getModuleInfo(x).isExternal) continue; seen.add(x); visit(x); todo.push(...getModuleInfo(x).importedIds); } return seen; };
     for (const root of own) {
       const info = getModuleInfo(root);
-      if (!info.isEntry && !info.dynamicImporters.length) continue;
-      const name = door(root.split('/').pop()), seen = new Set(), todo = [root];
-      while (todo.length) {
-        const x = todo.pop();
-        if (seen.has(x) || getModuleInfo(x).isExternal) continue;
-        seen.add(x);
-        if (!doors.has(x)) doors.set(x, new Set());
-        doors.get(x).add(name);
-        todo.push(...getModuleInfo(x).importedIds);
-      }
+      if (info.isEntry || info.dynamicImporters.length) walk(root, (x) => (doors.get(x) ?? doors.set(x, new Set()).get(x)).add(door(name(root))));
     }
     for (const [x, set] of doors) {
-      // what the start needs is split only by who else needs it: a worker must not get a file that imports three
-      const list = set.has('app') ? ['start', ...[...set].filter((v) => ENTRIES.includes(v) && v !== 'app').sort()] : [...set].sort();
-      const key = list.join('.');
-      groups.set(x, key.length > 48 ? `${list[0]}.${list.length}-${[...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0).toString(36)}` : key);
+      if (getModuleInfo(x).isEntry) continue;
+      const worker = set.has('fleet-worker') || set.has('play-worker'), one = set.size === 1 && [...set][0], all = (re) => [...set].every((d) => re.test(d));
+      groups.set(x, set.has('app') ? (worker ? 'core-sim' : 'core') : worker ? 'sim' : one ? (/^(f-|show-|data-|plans$|bodies$)/.test(one) ? one : 'extra') : all(/^f-/) ? 'shared-fleet' : all(/^show-/) ? 'shared-show' : 'shared');
     }
   }
   return groups.get(id);
@@ -79,7 +79,7 @@ const bundle = await rollup({
   // cycles are in the source already; the browser run of the copy is the proof that the order is right
   onwarn: (w) => { if (!['CIRCULAR_DEPENDENCY', 'CIRCULAR_CHUNK', 'EMPTY_MANUAL_CHUNK'].includes(w.code)) throw new Error(`${w.code}: ${w.message}`); },
 });
-const { output } = await bundle.generate({ format: 'es', manualChunks: group, onlyExplicitManualChunks: true, entryFileNames: '[name].js', chunkFileNames: 'c-[name].js', hoistTransitiveImports: false });
+const { output } = await bundle.generate({ format: 'es', manualChunks: group, onlyExplicitManualChunks: true, entryFileNames: '[name].js', chunkFileNames: '[name].js', hoistTransitiveImports: false });
 
 // checks of the output, before anything is written
 const files = new Map(output.map((c) => [c.fileName, c])), wrong = [];
@@ -89,13 +89,22 @@ for (const c of files.values()) {
 }
 const closure = (name, seen = new Set()) => { if (!seen.has(name) && files.has(name)) { seen.add(name); for (const i of files.get(name).imports) closure(i, seen); } return seen; };
 for (const w of ['fleet-worker.js', 'play-worker.js']) for (const n of closure(w)) if (files.get(n).imports.some((i) => i.startsWith('three'))) wrong.push(`${w} gets ${n}, which imports three: a worker has no import map`);
-if ([...files.keys()].length > 120) wrong.push(`${files.size} code files: the limit of the copy is 120`);
+if (files.size > MOST) wrong.push(`${files.size} code files: the limit of the copy is ${MOST}`);
+for (const c of files.values()) if (Buffer.byteLength(c.code) > SIZE) wrong.push(`${c.fileName} has ${Buffer.byteLength(c.code)} bytes: the limit of one file is ${SIZE}`);
 if (wrong.length) { console.error([...new Set(wrong)].join('\n')); process.exit(1); }
 
 mkdirSync(out, { recursive: true });
 for (const c of files.values()) writeFileSync(join(out, c.fileName), c.code);
-for (const f of readdirSync(HERE)) if (/\.(html|css)$/.test(f)) writeFileSync(join(out, f), readFileSync(join(HERE, f)));
+for (const f of readdirSync(HERE)) if (/\.(html|css)$/.test(f) && (BENCH || f !== 'fleet-bench.html')) writeFileSync(join(out, f), readFileSync(join(HERE, f)));
 for (const d of ['stills', 'audio']) if (existsSync(join(HERE, d))) cpSync(join(HERE, d), join(out, d), { recursive: true, filter: (f) => !/\.(py|mjs|md)$/.test(f) });
 if (!existsSync(join(HERE, 'audio'))) console.warn('NOTE: there is no audio folder here, so the copy has no sound files. Keep the ones of the artifact.');
 const start = [...closure('app.js')];
 console.log(`${files.size} code files, ${[...files.values()].reduce((a, c) => a + Buffer.byteLength(c.code), 0)} bytes of code; the start takes ${start.length} files, ${start.reduce((a, n) => a + Buffer.byteLength(files.get(n).code), 0)} bytes`);
+
+if (oldArg) {
+  const all = (dir) => new Map(readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => [relative(dir, join(e.parentPath, e.name)), join(e.parentPath, e.name)]));
+  const now = all(out), was = all(resolve(oldArg)), say = (word, l) => console.log(`${word}: ${l.sort().join(' ') || '-'}`);
+  say('changed', [...now.keys()].filter((f) => was.has(f) && !readFileSync(now.get(f)).equals(readFileSync(was.get(f)))));
+  say('new', [...now.keys()].filter((f) => !was.has(f)));
+  say('gone', [...was.keys()].filter((f) => !now.has(f)));
+}
