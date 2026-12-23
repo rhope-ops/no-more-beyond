@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FieldBattle, outfit, match } from './field-battle.js';
 import { HULLS } from './play-ships.js';
-import { trial, add, empty, jump, range } from './play-choice.js';
+import { defenses, trial, add, empty, jump, range } from './play-choice.js';
 import { sight, forecast } from './sight.js';
 import { Eyes, orders, strikes, split, join, budget, guess, scans, best, keep, onTarget } from './play-plan.js';
 import { SHIPS } from './battle-ships.js';
@@ -43,3 +43,7 @@ test('one order stops all split guns, and the pilot has enough orders for it', (
 test('auto wins much less than a crew with timing, an escape costs more with each turn', () => {
   const ships = outfit('c1', HULLS), n = 16, t = empty(); let good = 0; for (let i = 0; i < n; i++) { const g = trial('c1', ships, 'auto', { seed: 900 + i * 13 }); let q; do q = g.next(); while (!q.done); add(t, q.value); const m = match('c1', ships, { seed: 900 + i * 13, sims: false, style: 'full' }); for (let k = 0; k < 25 && !m.b.over; k++) { m.next(); m.b.turn([m.own, m.enemy]); } if (m.b.over?.winner === 0) good++; } assert.ok(good - t.good >= n * .3, `timing ${good}, auto ${t.good} of ${n}`);
   const b = fight(1), a = jump(b); b.turn([[{ t: 0, do: 'flee' }], []]); assert.ok(b.sides[0].flee); assert.ok(jump(b) > a); b.turn([[{ t: 0, do: 'stop' }], []]); assert.equal(b.sides[0].flee, 0); const [lo, hi] = range(3, 12); assert.ok(lo < .25 && hi > .25 && lo > 0 && hi < 1); });
+test('a defense that the page offers works, and one that it refuses would do nothing', () => {
+  const done = (b, o, log) => ({ dodge: () => log.some((e) => e.kind === 'miss' && e.by === 'dodge'), roll: () => log.some((e) => e.do === 'roll' && !e.failed), overcharge: () => log.some((e) => e.do === 'overcharge'), barrage: () => log.some((e) => e.do === 'barrage') })[o](), seen = { dodge: [0, 0], roll: [0, 0], overcharge: [0, 0], barrage: [0, 0] };
+  for (const o of Object.keys(seen)) for (const set of [(b) => b, (b) => { b.sides[0].batt = 0; }, (b) => { b.sides[0].guns.forEach((p) => { p.cap = 0; }); }, (b) => { b.sides[0].reload = 24; }, (b) => { b.sides[0].reload = 4; }]) for (const d of [15000, 90000]) { const b = fight(3, { d }); set(b); const D = defenses(b)[o], F = b.sides[1]; F.P.forEach((p) => { if (p.arm === 'rail') { p.aim = [part(b, () => true)[0]]; p.cap = p.need; } }); const n = b.log.length; b.turn([[{ t: D.no ? 0 : D.from, do: o, dur: 10 }], []]); if (o === 'dodge') b.turn([[], []]); const ok = done(b, o, b.log.slice(n)); seen[o][D.no ? 1 : 0]++; if (o === 'dodge' && b.sides[0].batt <= 0) continue; assert.equal(ok, !D.no, `${o} at ${d} m: ${D.no || 'offered'}`); }
+  for (const [o, [yes, no]] of Object.entries(seen)) assert.ok(yes && no, `${o}: both cases must occur`); });
