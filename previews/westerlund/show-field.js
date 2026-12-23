@@ -2,11 +2,11 @@
 // The page plays the turn while the rules calculate it, tick by tick. The other captain plans with plan() and the habit of its faction, from what its own ship can see.
 import { Film, Stage, V } from './show-field-kit.js';
 import { Panel } from './show-field-view.js';
-import { match, outfit } from './field-battle.js';
+import { match, outfit, placeOf } from './field-battle.js';
 import { signs, forecast, eyes } from './sight.js';
 import { block, world, hide, step as stepOut, shadow, middle } from './field.js';
 import { clearAt, route, surge, trip } from './field-move.js';
-import { PLACES, MOVE, COUCH } from './field-data.js';
+import { MOVE, COUCH } from './field-data.js';
 import { shipFrom } from './shipdata.js';
 import { TICK } from './battle.js';
 import { defenses, TRIALS, autoOrders, fleeOrders, jump, trial as sample, add, empty, range, heat, NEV, asked } from './play-choice.js';
@@ -31,7 +31,7 @@ const HIGH = 100, MOVES = { hold: 'Stay', hide: 'Hide', out: 'Step out', over: '
 const hull = (id, name, u) => shipFrom({ id, name, fleet: u.spec.fleet, len: u.len, mods: u.spec.units.flatMap((q, i) => q.mods.map((m, k) => ({ name: m.m.name, p: [m.m.p.x, m.m.p.y, m.m.p.z], r: m.m.r, sim: [i, k] }))), folder: u.marks.folder, spec: u.spec });
 
 class Fight {
-  constructor(ctx, id, own = null) { Object.assign(this, { ctx, id, own, place: PLACES[id], mode: 'plan', idle: 0, touched: false, games: 0, clock: 0, acc: 0, hold: 0, who: 0, lines: [], sel: 0, last: 0, stamp: 0, cost: { rules: [], frame: [] } }); this.ear = new FightEar(); this.film = new Film(ctx, { sky: this.place.sky, sun: 1.05, fill: 1.15, fov: 38 }); }
+  constructor(ctx, id, own = null) { Object.assign(this, { ctx, id, own, place: placeOf(id), mode: 'plan', idle: 0, touched: false, games: 0, clock: 0, acc: 0, hold: 0, who: 0, lines: [], sel: 0, last: 0, stamp: 0, cost: { rules: [], frame: [] } }); this.ear = new FightEar(); this.film = new Film(ctx, { sky: this.place.sky, sun: 1.05, fill: 1.15, fov: 38 }); }
   async load() {
     const names = {}; for (const [f, l, k] of this.place.ships.map((s) => s.split('-'))) { if (f === 'own') { this.film.lend(this.own.G); continue; } await this.film.ship(f, l, k); names[`${f}-${l}-${k}`] = (await (l === 'P' ? import(`./new-${f}.js`) : import(`./fleet-${f}.js`))).models[l][k][0]; await pause(); }
     this.hulls = Object.fromEntries(this.place.ships.map((s, k) => [s, s === 'own' ? this.own.ship : hull(s, names[s], this.film.ships[k].u)])); this.stage = new Stage(this.film, this.film.ships); await pause(); this.film.wrecks = []; for (const q of this.place.rocks) if (q.thin) { const n = q.balls.length >> 1; /* two halves of a hull lie end to end, so a cut can part them */ for (const [l, side] of [[q.balls.slice(0, n), 1], [q.balls.slice(n), -1]]) { const a = l[0], z = l.at(-1), w = await this.film.extra('spc', 'B', 'ship2', { burn: 0 }); w.g.rotation.set(1.1 * side, -Math.atan2(z[2] - a[2], z[0] - a[0]) + (side < 0 ? Math.PI : 0), 0, 'YXZ'); w.g.scale.setScalar((Math.hypot(z[0] - a[0], z[2] - a[2]) + a[3]) / w.len); w.burn?.(0, 0); this.char(w); this.film.wrecks.push(w.g); await pause(); } } this.panel = new Panel((a, x) => this.act(a, x), this.place.rocks.length > 0, this.place.look); this.begin();
@@ -76,7 +76,7 @@ class Fight {
   stock() { return this.b.sides[0].P.reduce((n, p) => n + (p.ok ? p.stock : 0), 0); }
   all() { return this.v.foe.parts.filter((p) => p.ok).sort((a, b) => !!b.arm - !!a.arm).map((p) => p.i); }
   // the place that the plan is against: the ship, its last place, or the rock that is too warm
-  from() { const v = this.v; if (v.place) return [v.place[0], v.place[2] || 0, v.place[1]]; const w = this.warm[0]; if (!w) return [12000, 0, 0]; const { c, r } = this.b.rocks.bodies.find((q) => q.id === w.body).balls[0], a = this.b.sides[0].at, x = a[0] - c[0], z = a[1] - c[2], k = r * 1.6 / Math.hypot(x, z); return [c[0] + x * k, c[1], c[2] + z * k]; } // in front of the warm rock: its centre is always blocked
+  from() { const v = this.v; if (v.place) return [v.place[0], v.place[2] || 0, v.place[1]]; const w = this.warm[0]; if (!w) return [12000, 0, 0]; if (this.b.rocks.bodies.find((q) => q.id === w.body).balls[0].r > 1000) return [...w.p]; const { c, r } = this.b.rocks.bodies.find((q) => q.id === w.body).balls[0], a = this.b.sides[0].at, x = a[0] - c[0], z = a[1] - c[2], k = r * 1.6 / Math.hypot(x, z); return [c[0] + x * k, c[1], c[2] + z * k]; } // in front of the warm rock: its centre is always blocked
   orders() { const P = this.P, S = this.b.sides[0], l = strikeList(S, P.S.filter((s) => (P.watch == null || s.arm === 'missiles') && !(P.cut != null && (s.arm === 'laser' || s.arm === 'lance'))), late(this.b)); if (P.watch != null) l.push({ t: 0, do: 'watch', body: P.watch }); if (P.scan) l.push({ t: 0, do: 'scan' }); if (P.cut !== undefined) l.push({ t: 0, do: 'cut', body: P.cut }); if (P.couch) l.push({ t: 0, do: 'couches' }); for (const g of P.guard) l.push(g); const m = P.move; if (m.what === 'go on') { /* it is on its way: no new order */ } else if (m.to) l.push({ t: 0, do: 'go', to: m.to, ...(m.hard && { hard: true }) }); else if (m.way) { if (S.thrust !== m.way || S.go || S.flee) l.push({ t: 0, do: 'burn', way: m.way }); } else if (m.what === 'flee') { if (!S.flee) l.push({ t: 0, do: 'flee' }); } else if (m.what === 'hold' && (S.go || S.thrust)) l.push({ t: 0, do: 'stop' }); return l.sort((x, y) => (x.t || 0) - (y.t || 0)); }
 
   // the line of a gun: the same test that the rules use when it shoots
@@ -156,7 +156,7 @@ class Fight {
   trip(m) { const S = this.b.sides[0], p = this.b.push(S), q = trip(S, p, m.to, m.hard); return !(p > 0) ? 'No drive works. The ship cannot move.' : !(q.time < 600) ? 'Too little propellant is left for this way.' : `It needs about ${Math.round(q.time)} s, and ${Math.round(q.cost)} of ${Math.round(S.dv)} m/s of propellant.`; }
   map(L) {
     const { v, b } = this, S = b.sides[0], G = this.goal(); for (const c of this.cells) c[1] = G[2]; this.dark = shadow(b.rocks, eyes(b, S), this.cells, this.dark); const col = FAC, rocks = b.rocks.bodies, ships = [{ at: [...S.at, S.y], yaw: S.yaw, len: S.ship.len, col: '#ffffff' }], names = [['You', [...S.at, S.y], 'up']]; if (v.place) { ships.push({ at: v.place, yaw: v.seen === 'now' ? b.sides[1].yaw : Math.PI, len: 560, col: col[v.foe.fleet]?.[1] || '#c9b38a', old: v.seen !== 'now' }); names.push([v.seen === 'now' ? v.foe.name : 'Last place', v.place, 'up']); }
-    for (const w of this.warm.slice(0, 1)) { const q = rocks.find((r) => r.id === w.body).balls[0].c; names.push(['Too warm', [q[0], q[2], q[1]], 'r']); } if (L?.body && v.place) names.push([`Blocked by ${L.body.name}`, [L.a[0] + (L.b[0] - L.a[0]) * L.at / 13000, 300], 'r']); this.panel.draw({ far: this.far, cells: this.cells, r: this.cellR, dark: this.dark, rocks, ships, warm: this.warm.slice(0, 1), line: v.seen === 'now' || v.place ? L : null, goal: this.P.move.to && G, names, ring: !!b.rocks.sheet, note: `${this.P.move.to ? 'Your goal' : 'Your ship'}: height ${this.high(G[2])}. ${b.rocks.sheet ? 'The ring lies at height 0. ' : ''}At this height you see nothing in the black cells.<br>The chart draws heights larger than they are. The numbers are true.` });
+    for (const w of this.warm.slice(0, 1)) { const q = rocks.find((r) => r.id === w.body).balls[0].c; names.push(['Too warm', [q[0], q[2], q[1]], 'r']); } if (L?.body && v.place) names.push([`Blocked by ${L.body.name}`, [L.a[0] + (L.b[0] - L.a[0]) * L.at / 13000, 300], 'r']); this.panel.draw({ far: this.far, height: G[2], cells: this.cells, r: this.cellR, dark: this.dark, rocks, ships, warm: this.warm.slice(0, 1), line: v.seen === 'now' || v.place ? L : null, goal: this.P.move.to && G, names, ring: !!b.rocks.sheet, note: `${this.P.move.to ? 'Your goal' : 'Your ship'}: height ${this.high(G[2])}. ${b.rocks.sheet ? 'The ring lies at height 0. ' : ''}At this height you see nothing in the black cells.<br>The chart draws heights larger than they are. The numbers are true.` });
   }
 
   // ---------- what the player does. Every touch ends the demonstration
@@ -227,6 +227,8 @@ class Fight {
   free() { if (this.dead) return; this.dead = true; for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.panel?.free(); this.stage?.free(); this.film.free(); }
 }
 const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
+// a fight in a field of makeField() (field-make.js), for the hexes of the map
+export const inField = (place) => make(place);
 // a ship from the builder in a fight: own = { G, ship, skill, burn, back } (yard-ship.js)
 export const trial = async (ctx, own) => { const f = new Fight(ctx, own.ship.cls ? 'yard2' : 'yard1', own); f.touched = true; try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
 export const field = { id: 'field', group: 'combat', name: 'The fight', brief: 'A real fight in turns of 10 seconds. You aim each weapon at a part and set its second. Your ship shows only what it can see: scan to find the parts inside. Then time runs, and the rules decide what happens.',

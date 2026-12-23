@@ -35,3 +35,12 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 
 **Tests.** Same input, same field · 200 seeds of each kind: fair by the rules above, no body in a hull, plain data (JSON there and back) · 10 seeds of each kind with 8 fights: auto 20 to 35%, by hand 65 to 85%, each kind printed · `war` comes back as cover · the hand-made places do not change · page: one field of each kind opens and plays two turns without errors, pictures.
 **Order.** 1 module and fair test · 2 enemy rule and measures · 3 page and pictures · 4 second step · 5 third step. Report after 3.
+
+## After the review (6 MAJOR, 4 MINOR, all accepted; this part wins)
+
+- **A stock of tested fields.** Where the rocks stand decides more than the mass (12 belts with one mass: by hand 0 to 87%). So `field-make.js` lays a field from a kind and a number, and `field-stock.mjs` (by hand, some minutes) plays fights in many of them: it searches the mass at which auto wins 20 to 35%, then the plan of a good player that wins 65 to 88%, and keeps only fields that hold both in fights on new seeds. The table goes to `field-stock.js`. A hex takes one entry by its seed. When balance changes, the script runs again. Pilot first: 12 belts.
+- The start distance differs by up to 10%, and the enemy's cover moves with it. An entry is true for its pair of ships. For other ships the field is the same, `fair` is false, and the page shows the odds.
+- Fair for each kind: cover for both, or, in open space, for nobody.
+- Every function takes a place as an object, also the worker. The statistics run by hand with 200 fights or more for each kind; the suite has a small test.
+- `after(fight).left` is plain JSON: { kind, pos, yaw, len }. Over 12 bodies the smallest go first.
+- Moon: aim at the warm point, not at the middle. Ice has no cloud in the first step. Comet, storm, tide, pair, pulsar, hole: they get the kind that `content.kind` says, else quiet.
