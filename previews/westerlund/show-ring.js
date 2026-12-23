@@ -1,10 +1,10 @@
 // The ring of the Demiurges on the page: from space, and four places on it. Nobody is there.
 import { HEROES as FAR } from './ring-demis.js';
 import { HEROES as NEAR } from './near-demis.js';
-import { first, view } from './show-stored.js';
+import { first, free, view } from './show-stored.js';
 
 export const ring = {
-  id: 'ring', group: 'world', name: 'The ring', brief: 'The home world of the Demiurges, if it was their home. All of it works. Nobody is there. Drag to look round.', first: (id) => first(`ring/${id}`), dirs: { c: 'From space', l: 'Land and water', a: 'Their works' },
+  id: 'ring', group: 'world', name: 'The ring', brief: 'The home world of the Demiurges, if it was their home. All of it works. Nobody is there. Drag to look round.', free, first: (id) => first(`ring/${id}`), dirs: { c: 'From space', l: 'Land and water', a: 'Their works' },
   versions: {
     c1: ['A ring round a living world', 'The band is as wide as a continent. Its inner side has seas, weather and forests of its own.', view('ring/c1', FAR.ring)],
     l1: ['The coast', 'Leaves of stone stand in the sea, each 900 metres high. The wind behind them never stops.', view('ring/l1', NEAR.coast)],
