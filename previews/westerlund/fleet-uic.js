@@ -14,7 +14,7 @@ export const langs = {
 export const models = {
   A: again(old.A, {
     ship1: ['First Principles', 'Patrol ship: nine people who watch over a survey. Two guns, and orders to use them last'],
-    ship2: ['Common Knowledge', 'Research cruiser: forty people, two laboratories, four long guns that point away until somebody attacks'],
+    ship2: ['Shared Findings', 'Research cruiser: forty people, two laboratories, four long guns that point away until somebody attacks'],
     ship3: ['Open Archive', 'Sample carrier: twelve sealed vaults. What is learned from them goes to every world, free'],
     ship4: ['Last Resort', 'Sovereign: a great beam that has two hundred keepers. They would rather talk'],
     craft1: ['Guest Lecture', 'Crew shuttle: fourteen seats, for guests of every kind of human'],
