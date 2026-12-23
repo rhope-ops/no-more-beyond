@@ -33,5 +33,5 @@ Built: `ship-rules.js`, `ship-yard.js`, `research.js`, `xeno-lab.js` (the rules 
 - Hulls of the factions: 43 of 53 pass. Too heavy for the Folder engine: `exu-P-role1`, `exu-P-role3`. No Folder engine: all six ASI hulls. No cooling in a fight (a fault in `shipdata.js`, told to the balance session): the two small Navy hulls and the two small ASI hulls.
 - Four plans of research in 120 runs: better parts 12 wins, counters 44, Xenoform copies 30, Demiurges 34.
 - Stand-ins: `insideOf()` until `eco-data.js` is merged; the ids in `DEMI` until `demi-lore.js` is merged; in the war of `intel-run.js` five new ships count as one structure.
-- Code review (2026-12-23, fresh reviewer): 4 MAJOR, 8 MINOR, all fixed, each with a test. The builder screen keeps its stricter stop for power and heat until the Maintainer decides.
+- Code review (2026-12-23, fresh reviewer): 4 MAJOR, 8 MINOR, all fixed. Review of the fixes (another fresh reviewer): 2 MAJOR, 3 MINOR, all fixed with tests; these last five fixes have only a self-review. The builder screen keeps its stricter stop for power and heat until the Maintainer decides.
 - Not built: a save of a complete `LabWar` (the war of `intel-run.js` has none; `World.save()` keeps the research), a screen for the web, the buttons of the player's own laboratory, and salvage from the rescue branch.
