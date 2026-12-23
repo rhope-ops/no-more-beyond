@@ -7,7 +7,7 @@
 //   fair(T)                                 fills up with credits until they agree, or as far as it goes
 //   close(T)                                the deal, all of it or nothing: { ok, why, said }
 //   again(T), leave(T)                      the last deal of this kind lies on the table again; the end without a deal
-// Goods: quote, buy and sell of join-economy.js. Everything else: call, ask, passage and gift of join-leaders.js. Its own rules are samples: STILL (the Forms), GRUDGE (the families), HOUSE (the Congress), and one subject without a home, ransom
+// Goods: quote, buy and sell of join-economy.js. Everything else: call, ask, passage and gift of join-leaders.js. Its own rules are samples: STILL (the Forms), HOUSE (the Congress), and one subject without a home, ransom
 import { create, open as load } from './game-systems.js';
 import { rel } from './game-core.js';
 import { newShip, TANK } from './game-me.js';
@@ -15,9 +15,9 @@ import { cls } from './game-map.js';
 import { head, say as deciders, leaders, rnd, source } from './leaders.js';
 import { opinion, liaison, stance } from './leaders-know.js';
 import { reach, ask, value } from './leaders-talk.js';
-import { ASKS, FACTION, GIFT } from './leaders-data.js';
+import { ASKS, FACTION, FAVOUR, GIFT } from './leaders-data.js';
 import { CLAIMS, ODDS } from './pirates-talk-data.js';
-import { SUBJECT, PEOPLE, CARE, GRUDGE, HOUSE, STILL, BID } from './talk-data.js';
+import { SUBJECT, PEOPLE, HOUSE, STILL, BID } from './talk-data.js';
 const PART = 1000; // kg of one Xenoform part (join-leaders.js)
 const clip = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sum = (l, f = (x) => x) => l.reduce((n, x) => n + f(x), 0), nice = (n) => { const p = 10 ** Math.floor(Math.log10(n)), q = n / p; return (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * p; };
 const copy = (o) => JSON.parse(JSON.stringify(o)), no = (why) => ({ ok: false, why }), purse = (R) => R.g.w.money.me || 0;
@@ -107,8 +107,8 @@ function deal(g, T) {
 // the price of a passage, asked on a copy with an empty hand; then with what lies there
 const way = (T) => { const g = load(T.R.g.save()), a = g.act('leaders', 'passage', { f: T.who, money: 0 }), c = T.mine.credits || 0; return { price: a.price ?? null, ok: a.ok || (a.price != null && c >= a.price && purse(T.R) >= c), why: a.why }; };
 function trial(T) {
-  const { R } = T, g = load(R.g.save()); g.x('leaders').pay(null, 'me', 1e9, 'copy'); /* on the copy your purse does not end, so the price of a deal that you cannot pay is true too */ const q = deal(g, T), mine = q.got + (T.mine.credits || 0), theirs = q.paid + (T.theirs.credits || 0), r = theirs ? mine / theirs : mine ? 2 : 0, cared = (id) => CARE[id] || 'Halloran', on = new Set([...Object.keys(T.mine), ...Object.keys(T.theirs)].filter((k) => k !== 'credits').map(cared));
-  const F = FACTION[T.who], parts = leaders(R.C, T.who).filter((L) => !F.families || L.family).map((L) => { const v = opinion(R.C, L).value, need = on.has(L.family) ? 1 - GRUDGE * clip(v / 60, -1, 1) : 1; return { id: L.id, name: L.name, family: L.family, seat: L.family ? `${L.family} family` : L.seat, need, near: clip(r / need), yes: r >= need - 1e-9 && r > 0, feel: clip(v / 60, -1, 1), weight: on.has(L.family) ? 1 : .4 }; });
+  const { R } = T, g = load(R.g.save()); g.x('leaders').pay(null, 'me', 1e9, 'copy'); /* on the copy your purse does not end, so the price of a deal that you cannot pay is true too */ const q = deal(g, T), mine = q.got + (T.mine.credits || 0), theirs = q.paid + (T.theirs.credits || 0), r = theirs ? mine / theirs : mine ? 2 : 0, lots = [...new Set([...Object.keys(T.mine), ...Object.keys(T.theirs)])].filter((k) => k !== 'credits'), on = (L) => lots.filter((k) => (FAVOUR.care[k] || 'Halloran') === L.family);
+  const F = FACTION[T.who], parts = leaders(R.C, T.who).filter((L) => !F.families || L.family).map((L) => { const v = opinion(R.C, L).value, hers = on(L), need = hers.length ? Math.max(...hers.map((good) => R.g.ask('leaders', 'favour', { f: T.who, at: T.at, good }) ?? 1)) : 1; /* what is more than the price is a gift */ return { id: L.id, name: L.name, family: L.family, seat: L.family ? `${L.family} family` : L.seat, need, near: clip(r / need), yes: r >= need - 1e-9 && r > 0, feel: clip(v / 60, -1, 1), weight: hers.length ? 1 : .4 }; });
   const poor = (T.mine.credits || 0) > purse(R), can = !q.why && !poor && theirs > 0 && r >= 1 - 1e-9 && (!F.families || parts.every((p) => p.yes)); return { cap: q.cap, near: clip(can ? 1 : Math.min(...(F.families ? parts.map((p) => p.near) : [1]), r)) * (can ? 1 : .995), over: Math.max(0, r - Math.max(1, ...parts.map((p) => p.need))), can, why: q.why || T.short || (poor ? 'You do not have so many credits.' : ''), feel: parts.length ? sum(parts, (p) => p.feel) / parts.length : 0, parts, mine, theirs, sums: [['Your side is worth, cr', mine], ['Their side is worth, cr', theirs], ['The gift in it, cr', Math.max(0, mine - theirs)]] };
 }
 // credits until they agree: the short way for a deal that you know

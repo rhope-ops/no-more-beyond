@@ -37,7 +37,7 @@ Then: No More Beyond (a ledger that both sign, its clock costs credits), UIC (tw
 2. **The door.** Nobody shows what he thinks before you are in: a talk that costs says its price first (Congress 8,000 cr, throne 20,000 cr). A closed door says why. After that, copies are asked. The hook of the law session (`source.pardon`) is shut off in a copy, tested.
 3. **Votes.** Today one leader can give a leave alone. In a talk, four peoples who decide by a vote (Congress, Union, Navy, Combine) ask for more: that leader and more than half of the weight (`HOUSE`). An open choice, below.
 4. **Throne.** How far you come is the Emperor's answer and nothing else. The ranks at the side show only their own opinion.
-5. **Goods.** The price is the quote of the economy. One sample rule on top (`GRUDGE`): the family that looks after a good ties its cord up to 15 % sooner or later than the price; what is above the price is a gift. The table shows the real amount of the day, tried on a copy, so half a deal cannot happen.
+5. **Goods.** The price is the quote of the economy. One rule on top (`favour` of the leaders): the family that looks after a good ties its cord sooner or later than the price; what is above the price is a gift. The table shows the real amount of the day, tried on a copy, so half a deal cannot happen.
 6. **Keys.** Arrows choose and change, Enter puts one step or takes it away, F fills up with credits until they agree, Space closes, R brings the last deal back. A word, a loan, a treaty and the Form ask one time more. Keys of a talk do not reach the page around it.
 7. **Every people can do every subject that its rules allow:** goods, leave, protection, peace, pardon, loan, work, votes; passage and ransom are samples until the gates (`westerlund-star-systems.md`) and the rescue have a rule.
 
@@ -63,7 +63,7 @@ Map of all screens: star system, world (hexes), ship and crew, talk, fight are t
 - Built: three proposals on five screens; talks with all eleven peoples. Pirates use `pirates-talk.js` by the act `answer`: each answer shows its price and its odds in words, and the voice in the noise is as clear as the odds are good.
 - Three rounds of criticism with pictures, two code reviews (6 MAJOR in pushed code, 1 in work in progress; all corrected, with tests). The corrections after round 3 and the pirates had no look by a fresh critic.
 - Kept against the critic: the white selected row (the Maintainer said yes to it in the ship hub l2), flat lists in the talks of proposal 3 (tilted ones were hard to read).
-- Samples without a rule: ransom, the Form, `GRUDGE`, `HOUSE`, `BID`. The own ship is a stand-in model until the session of the ship hub delivers.
+- Samples without a rule: ransom, the Form, `HOUSE`, `BID` (the leaders session makes acts for `BID`). `GRUDGE` is gone: the leaders answer `favour`. Modules: the ship screen has a second list, one module in one model (`moduleModel` in `one-scene.js`: maker, level, what it does better, what it costs); four invented samples until the yard answers `ask('yard', 'module', { id })`. The own ship is a stand-in model until the session of the ship hub delivers.
 - NOT RUN: a real graphics card, Firefox.
 
 ## Open choices
@@ -72,7 +72,7 @@ Map of all screens: star system, world (hexes), ship and crew, talk, fight are t
 |---|---|---|
 | 1 | Which proposal for the whole interface | One line (REC) · The sill · In the place · parts of two |
 | 2 | Congress, Union, Navy, Combine: who gives a leave | all of them vote, more than half (REC) · one leader is enough, as in `leaders-talk.js` now |
-| 3 | A family that likes or hates you moves the price of goods by up to 15 % | yes (REC) · no, only its cord shows it |
+| 3 | A family of the Spacers moves the price of its goods: 15 % less at most for a friend, 40 % more at most for one that it hates (`favour` of the leaders). What is above the price is a gift; below the price nobody sells | yes (REC) · no, only its cord shows it |
 | 4 | The Form takes things that are not goods: days, a name, a memory, one night of your cook | keep, with a real effect for each (REC, needs the crew and world sessions) · only goods and days |
 | 5 | The ASI: silence raises its offer by half each time, and after 2 to 5 times it takes nothing any more | yes (REC) · one fixed price |
 | 6 | Opinion that the talks start with in the preview | only in `one.js`, so that each talk can be seen; the game uses the real opinion (told, not asked) |

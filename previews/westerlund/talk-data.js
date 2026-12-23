@@ -19,8 +19,6 @@ export const SUBJECT = {
   still: { name: 'What it costs', kind: 'still' },
 };
 // what each family of the Spacers Guild looks after at the table (leaders-data.js, families). Every other good: the haulers
-export const CARE = { food: 'Adeyemi', supplies: 'Adeyemi', ice: 'Adeyemi', gas: 'Adeyemi', salvage: 'Varga', electronics: 'Varga', rare: 'Varga', plate: 'Castellane', parts: 'Castellane' };
-export const GRUDGE = .15; // a family that hates you wants up to this much more than the price, one that loves you takes that much less. What is more than the price is a gift
 export const HOUSE = ['cng', 'exu', 'jsn', 'uic']; // who decides by a vote (rule most or weight in leaders-data.js) votes in a talk too, also on a leave that one leader could give. In leaders-talk.js one leader is enough: an open choice
 const say = (far, some, near, almost, yes, much, no, bye) => ({ far, some, near, almost, yes, much, no, bye });
 export const PEOPLE = {
