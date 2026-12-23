@@ -4,18 +4,20 @@ import { newRun, start, steps, open, found, failed, wrecked, lose, home, leave, 
 import { newHunt, hold, sight, deliver, drop, give, act, refuse, knows, holding, HUNTERS, MIND } from './hunt.js';
 
 const HATE = -100, FIND = .7; // the chance that a source gives what it has (sample)
-// each step and the home world at a different place of this system. A world with too few places shares them
-function bind(w, run, x) {
-  const rest = Object.keys(w.places).sort(), all = [...rest], take = () => (rest.length ? rest : [...all]).splice(Math.floor(x.r() * (rest.length || all.length)), 1)[0];
-  return { ...Object.fromEntries(steps(run).map((s) => [s.id, take()])), home: take() };
+// each step and the home world at a place. A world with many star systems (place.system) gives each its own system.
+// A world with one system, the first playable version, gives each its own place there, as far as there are enough
+function picker(places, x) {
+  const all = Object.keys(places).sort(); let rest = [...all];
+  return () => { if (!rest.length) rest = [...all]; const id = rest[Math.floor(x.r() * rest.length)], sys = places[id].system; rest = rest.filter((p) => p !== id); const other = rest.filter((p) => places[p].system !== sys); if (sys !== undefined && other.length) rest = other; return id; };
 }
+function bind(w, run, x) { const take = picker(w.places, x); return { ...Object.fromEntries(steps(run).map((s) => [s.id, take()])), home: take() }; }
 const here = (w) => w.me.at;
 const pair = (w, x) => (a, b) => x.rel(a, b) === 'ally';
 // a faction that knows is at war with the player; when it stops, it gets back what this took
 function hate(w, my, x) {
-  for (const f of HUNTERS) {
+  for (const f of HUNTERS.filter((f) => f !== 'xft')) { // a Xenoform is not at war: it comes, and no reason is known
     const on = knows(my.hunt, f), was = my.hated[f];
-    if (on && was === undefined) { const before = w.standing[[f, 'me'].sort().join('|')] ?? 0; if (x.stand(f, 'me', HATE - before, 'demiurge')) { my.hated[f] = HATE - before; x.say('standing', { a: f, b: 'me', change: HATE - before, why: 'demiurge' }); } }
+    if (on && was === undefined) { const before = w.standing[[f, 'me'].sort().join('|')] ?? 0; my.hated[f] = x.stand(f, 'me', HATE - before, 'demiurge') ? HATE - before : 0; }
     else if (!on && was !== undefined) { if (x.stand(f, 'me', -was, 'demiurge')) delete my.hated[f]; }
   }
 }
@@ -26,11 +28,17 @@ export default {
   start: (w, x) => { const run = newRun(w.seed); return { run, state: start(w.sys.campaigns ? 'campaign' : 'sandbox'), hunt: newHunt(), at: bind(w, run, x), hated: {} }; },
   step(w, my, x) { deliver(my.hunt, w.day, pair(w, x), x.r); hate(w, my, x); },
   on: {
-    meet(w, my, x, e) { const f = w.ships[e.ship]?.own; if (holding(my.hunt) && HUNTERS.includes(f)) sight(my.hunt, 'scan', f, { day: w.day, r: x.r }); },
+    meet(w, my, x, e) { const s = w.ships[e.ship], f = s?.own; if (s?.at === here(w) && holding(my.hunt) && HUNTERS.includes(f)) sight(my.hunt, 'scan', f, { day: w.day, r: x.r }); },
     'ship.lost'(w, my, x, e) {
       if (e.ship !== w.me.ship) return;
       my.state = wrecked(my.run, my.state, x.ask('rescue', 'days', {}) ?? undefined);
       for (const t of my.hunt.holds.filter((t) => t !== MIND)) drop(my.hunt, t, { day: w.day }); // the piece stays with the ship; the mind goes with the pod (assumption)
+    },
+    // a place that is gone: what was there shows itself at another one
+    'place.lost'(w, my, x, e) {
+      const left = Object.fromEntries(Object.entries(w.places).filter(([id]) => id !== e.place && !Object.values(my.at).includes(id)));
+      const spare = Object.keys(left).length ? left : Object.fromEntries(Object.entries(w.places).filter(([id]) => id !== e.place));
+      for (const [k, id] of Object.entries(my.at)) if (id === e.place && Object.keys(spare).length) my.at[k] = picker(spare, x)();
     },
     'demi.found'(w, my, x, e) { hold(my.hunt, e.thing); },
     'demi.seen'(w, my, x, e) { sight(my.hunt, e.how, e.by, { day: w.day, away: e.away, r: x.r }); },

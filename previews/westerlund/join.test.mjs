@@ -8,8 +8,8 @@ import { sampleWorld } from './quest-world.js';
 import { random } from './quests.js';
 
 const freeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
-function core(seed, mine) {
-  const s = sampleWorld(seed), places = {}, ships = { me: { hull: 'x', own: 'me', crew: 8, hold: {}, state: 'ok' } }, log = [], events = [];
+function core(seed, mine, hold = {}) {
+  const s = sampleWorld(seed), places = {}, ships = { me: { hull: 'x', own: 'me', crew: 8, hold, state: 'ok' } }, log = [], events = [];
   for (const t of s.things) { if (t.tags.includes('kind:place')) places[t.id] = { name: t.name, tags: t.tags }; else if (t.tags.includes('kind:ship')) ships[t.id] = { own: t.faction, at: t.place, state: 'ok' }; }
   const w = { seed, day: 0, me: { ship: 'me', at: 'place/0', faction: 'nmb' }, places: freeze(places), ships, standing: {}, sys: { ...mine } };
   const r = random(`core/${seed}`), tool = (name) => (...a) => { log.push([name, ...a]); return true; };
@@ -40,20 +40,33 @@ test('the hunt starts when word comes home, and stops after a gift', () => {
   days(c, run, my, 9); assert.deepEqual(run.view(c.w, my).hunters, ['exu']); assert.ok(c.log.some((e) => e[0] === 'stand' && e[1] === 'exu'));
   assert.ok(run.acts.give(c.w, my, c.x, { to: 'gfd', thing: 'latch' }).ok); days(c, run, my, 20); assert.deepEqual(run.view(c.w, my).hunters, []); plain(my);
 });
-test('quests of the world can be taken and played to their end through the tools', () => {
+const stub = (seed) => core(seed, {}, { food: 1e9, ore: 1e9, water: 1e9, supplies: 1e9, fuel: 1e9, parts: 1e9, rare: 1e9, gas: 1e9, electronics: 1e9, salvage: 1e9, nevenite: 1e9, xenotech: 1e9 }); // a full hold, so the stand-in never refuses a load
+test('quests of the world can be taken and played to their end through the tools, and defeating the target finishes the task', () => {
   let done = 0, taken = 0;
   for (let seed = 0; seed < 30; seed++) {
-    const c = core(seed), my = quests.start(c.w, c.x); days(c, quests, my, 1); assert.ok(my.offers.length, `seed ${seed}`);
+    const c = stub(seed), my = quests.start(c.w, c.x); days(c, quests, my, 1); assert.ok(my.offers.length, `seed ${seed}`);
     for (const o of quests.view(c.w, my).offers) { assert.ok(quests.acts.take(c.w, my, c.x, { key: o.key }).ok); taken++; }
     for (let i = 0; i < 40 && my.run.length; i++) for (const q of [...quests.view(c.w, my).running]) {
-      c.w.me.at = q.at; const s = my.run.find((m) => m.key === q.key); if (!s) continue;
-      if (q.verb === 'destroy' || q.verb === 'disable') quests.on['ship.lost'](c.w, my, c.x, { ship: s.cast[s.steps[s.i].role].id });
-      if (my.run.includes(s)) { c.w.me.at = quests.view(c.w, my).running.find((m) => m.key === q.key).at; quests.acts.do(c.w, my, c.x, { key: q.key, option: 0 }); }
+      const m = my.run.find((r) => r.key === q.key); if (!m) continue; c.w.me.at = q.at;
+      if (q.verb === 'destroy' || q.verb === 'disable') quests.on['ship.lost'](c.w, my, c.x, { ship: m.cast[m.steps[m.i].role].id, by: 'me' });
+      else assert.ok(quests.acts.do(c.w, my, c.x, { key: q.key, option: 0 }).ok, `${m.id}, step ${m.i + 1}: ${q.step}`);
     }
-    done += Object.keys(my.done).length; plain(my);
+    assert.equal(my.run.length, 0, `seed ${seed}`); done += Object.keys(my.done).length; plain(my);
   }
-  assert.ok(done > taken / 2, `${done} of ${taken}`);
+  assert.ok(done > 30, `${done} of ${taken}`);
 });
-test('the view of a quest shows no cost that comes later', () => {
+test('a dropped freight gives the load back, and a role that is gone does not leave its step open', () => {
+  const c = stub(2), my = quests.start(c.w, c.x), cast = { from: { id: 'a', name: 'A', at: 'place/0', faction: 'spc' }, to: { id: 'b', name: 'B', at: 'place/1' } };
+  my.run.push({ key: 'k', id: 'freight', pay: 0, cast, i: 0, gone: [], loaded: 0, said: '', lost: { from: { then: 'skip', text: 'gone' } }, steps: [{ do: 'carry', role: 'from', to: 'to', goods: 'ore', count: 5 }] });
+  assert.ok(quests.acts.do(c.w, my, c.x, { key: 'k' }).ok); assert.ok(quests.acts.drop(c.w, my, c.x, { key: 'k' }).ok); assert.equal(c.log.filter((e) => e[0] === 'move').length, 2);
+  my.run.push({ key: 's', id: 's', pay: 0, cast, i: 0, gone: [], loaded: 0, said: '', lost: { from: { then: 'skip', text: 'gone' } }, steps: [{ do: 'talk', role: 'from' }, { do: 'go', role: 'to' }] });
+  quests.on['person.gone'](c.w, my, c.x, { person: 'a' }); assert.equal(my.run.at(-1).i, 1);
+});
+test('the view of a quest shows the price of a choice and nothing that comes later', () => {
   const c = core(1), my = quests.start(c.w, c.x); days(c, quests, my, 1); assert.ok(!JSON.stringify(quests.view(c.w, my)).includes('later'));
+});
+test('a place that is gone does not end the run, many star systems get one step each, and a Xenoform is not a hunter in the view', () => {
+  const c = core(5), my = run.start(c.w, c.x), lead = run.view(c.w, my).leads[0]; run.on['place.lost'](c.w, my, c.x, { place: lead.at }); assert.notEqual(run.view(c.w, my).leads[0].at, lead.at);
+  const many = { seed: 9, sys: {}, places: Object.fromEntries(Array.from({ length: 72 }, (_, i) => [`p${i}`, { system: i % 24 }])) }, m = run.start(many, c.x), at = Object.values(m.at); assert.equal(new Set(at.map((id) => many.places[id].system)).size, at.length);
+  run.on['demi.found'](c.w, my, c.x, { thing: 'piece' }); run.on['demi.seen'](c.w, my, c.x, { how: 'use', by: 'xft', away: true }); days(c, run, my, 2); assert.deepEqual(run.view(c.w, my).hunters, []);
 });
