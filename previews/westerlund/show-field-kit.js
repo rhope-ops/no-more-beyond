@@ -1,5 +1,6 @@
 // The stage of a fight with cover (show-field.js): the rules draw the picture. Rocks have the shape that the rules test, ships stand where field-battle.js has them, and each shot is one entry of its log.
 // Scale 1: one unit is one metre. The effects are three draw calls (Fx), each shield is one.
+import { solidMesh } from './fx-bounce.js';
 import { Film, THREE, V } from './show-damage-kit.js';
 import { Fx, Shield, HOT, WHITE, rnd } from './show-weapons-kit.js';
 import { stone, fb } from './show-sky-kit.js';
@@ -29,7 +30,7 @@ export class Stage {
   begin(b) {
     this.b = b; this.log = 0; this.byId.clear(); this.ways?.clear(); this.guns = []; for (const q of this.items) q.on = false; for (const s of this.shields) for (const h of s.hits) h.t = -99; this.cut.who = -1;
     b.sides.forEach((S, k) => { const a = this.ships[k], u = a.u; u.fight = true; u.reset(); u.fight = true; u.sim.held = true; let inside = false; const sim = u.sim; sim.step = function () { if (inside) return Sim.prototype.step.call(this); inside = true; u.step(STEP + 1e-9, true); inside = false; }; S.sim = sim; if (u.hides) u.st.want = u.st.open = 1; });
-    if (!this.mat) { this.mat = stone({ scale: 70, color: '#7a7065', color2: '#37322d', bump: .8 }); } for (const r of this.rocks) { r.removeFromParent(); r.geometry.dispose(); } this.rocks = b.rocks.bodies.map((q) => { const m = rockMesh(q, this.mat); this.scene.add(m); return m; }); this.mark(); this.mark(); this.pose(1);
+    if (!this.mat) { this.mat = stone({ scale: 70, color: '#7a7065', color2: '#37322d', bump: .8 }); } for (const r of this.rocks) { r.removeFromParent(); r.geometry.dispose(); } this.rocks = b.rocks.bodies.map((q) => { const m = rockMesh(q, this.mat); this.scene.add(m); m.updateMatrixWorld(true); return m; }); { const L = this.vfx.solids; L.drop(this.stones ?? new Set()); this.stones = new Set(this.rocks.map((m) => m.geometry)); for (const m of this.rocks) L.add(solidMesh(m)); } this.mark(); this.mark(); this.pose(1);
   }
   mark() { this.b.sides.forEach((S, k) => { const p = this.prev[k], c = this.cur[k]; for (let i = 0; i < 4; i++) p[i] = c[i]; c[0] = S.at[0]; c[1] = S.at[1]; c[2] = S.yaw; c[3] = S.roll; }); }
   pose(x) { for (let k = 0; k < 2; k++) { const p = this.prev[k], c = this.cur[k], G = this.ships[k].G; G.position.set(p[0] + (c[0] - p[0]) * x, 0, p[1] + (c[1] - p[1]) * x); G.rotation.set(p[3] + (c[3] - p[3]) * x, p[2] + (c[2] - p[2]) * x, 0, 'YXZ'); G.updateMatrixWorld(true); this.ships[k].u.step(0, false); for (const o of this.guns || []) if (o.k === k && this.b.t - o.t < 3) point(o.m, o.to); const S = this.b.sides[k]; this.ships[k].dark(S.thrust && S.dv > 0 ? 1 : 0); } } // a ship at rest burns nothing
