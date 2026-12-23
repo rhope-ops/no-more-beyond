@@ -113,6 +113,7 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 39 | How often does a faction finish its structure in 20 years without the player? | A a third to a half of the games (REC) · B almost always, a race against time · C almost never |
 | 40 | Names: The Crown (Golden Federation), The Due Date (No More Beyond), Open Question (UIC), The Long Watch (Navy), The Meridian (Union), Quorum (The Congress), First Nerve (Reach) | A as here (REC) · B other names |
 | 41 | Size of planets in the sky | A as large as on the map, about 5 times true size, so map and sky agree (REC) · B true size, small in the sky |
+| 42 | A campaign takes about 400 days, a kilo structure over 1,400. What does the player see of it in a campaign? | A only the building; the sandbox shows the rest · B the structures are years old when a campaign starts, so the player sees first light and leads (REC, in work) · C longer campaigns |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
