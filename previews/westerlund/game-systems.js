@@ -1,7 +1,7 @@
 // The systems that are joined to the world, in no order (`after` decides). A new system is one line here. The contract: docs/tasks/westerlund-world.md
 import map from './game-map.js';
 import war, { clash } from './game-war.js';
-import pirates from './game-pirates.js'; // stand-in
+import pirates from './join-pirates.js';
 import me, { fieldOf } from './game-me.js';
 import trade from './join-economy.js';
 import rescue from './join-rescue.js';
