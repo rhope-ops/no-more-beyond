@@ -10,6 +10,7 @@ import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
 import { ranked } from './strength.js';
 import { duel } from './battle.js';
+import { News } from './eco-news.js';
 const dice = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${m} ${a} is not ${b}`), FS = Object.keys(FACTION), avg = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 const books = (e, all) => { const b = e.balance(); for (const g in b) near(b[g].off / Math.max(1, b[g].in), 0, 1e-9, g); near(e.credits(), all, 1e-9, 'credits'); }, at = (e, id) => e.places.find((p) => p.id === id);
 
@@ -59,3 +60,6 @@ test('salvage comes from wrecks: a lost ship leaves some, laboratories turn it i
 test('food: people in colonies eat, ships and machines never do, and a hungry colony gets smaller', () => { const e = still(1); assert.equal(e.need('cng', 'food'), 0); assert.equal(e.need('asi', 'food'), 0); const a = e.need('nmb', 'food'); e.F.nmb.ships.length = 1; e.wants(); assert.equal(e.need('nmb', 'food'), a); e.block('jsn', null, 200); e.F.jsn.s.food = 0; e.run(60); assert.ok(e.F.jsn.fed < .1 && e.F.jsn.people < e.F.jsn.full * .85); });
 test('the same seed gives the same story, in one jump and in single days, also with places of the generator', () => { const wild = [3, 8, 21, 40].map((i) => place(i)), go = (n) => { const e = new Economy({ seed: 9, wild }); for (let i = 0; i < 150; i += n) e.run(n); return JSON.stringify([e.log, e.credits(), FS.map((f) => e.view(f)), e.places.map((p) => [p.id, p.by, p.left])]); }; assert.equal(go(150), go(1)); });
 test('it is cheap: a day of nine factions in 2 ms', () => { const e = new Economy({ seed: 3 }), t = performance.now(); e.run(300); const ms = (performance.now() - t) / 300; console.log(`# ${ms.toFixed(2)} ms for a day`); assert.ok(ms < 2 && e.log.length < 4001 && e.places.length < 60 && e.moving.length < 400, `${ms}`); });
+
+// ---------- what a trader knows
+test('news: only places visited or with contacts, with the true age, and nothing gets through a blockade', () => { const e = still(2), n = new News(e, 'exu'); assert.equal(n.known('jsn', 'gas'), null); assert.equal(n.best('gas'), null); n.visit('jsn'); const p = e.price('jsn', 'gas'); for (let d = 0; d < 10; d++) { e.step(); n.step(); } assert.deepEqual(n.known('jsn', 'gas'), { price: p, day: 0, age: 10, how: 'visit' }); assert.equal(n.known('spc', 'gas'), null); n.contact('spc'); const seen = {}; for (let d = 0; d < 20; d++) { e.step(); seen[e.day] = e.price('spc', 'gas'); n.step(); } const k = n.known('spc', 'gas'), way = n.way('spc'); assert.ok(way >= 1 && k.age === way && k.how === 'contact', JSON.stringify([k, way])); assert.equal(k.price, seen[k.day]); e.block('spc', null, 30); for (let d = 0; d < 20; d++) { e.step(); n.step(); } assert.ok(n.known('spc', 'gas').age >= 19); const b = n.best('gas'); assert.ok(b.buy.price <= b.sell.price); });
