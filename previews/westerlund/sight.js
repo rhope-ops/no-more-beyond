@@ -3,18 +3,18 @@
 // seen: 'now' (a free line), 'memory' (the last place and the last look) or 'never'. The result is an allow-list: each field is written down here by name, so a new field in look() cannot leak.
 import { look, windows, slugTime, flightTime, jet, lanceShare, GUN, SHIELD, WORK } from './battle.js';
 import { block, world, centre } from './field.js';
-import { WARM } from './field-data.js';
+import { WARM, MOVE } from './field-data.js'; import { warmth } from './field-move.js';
 const SIGMA = 5.67e-8, dot = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // where a ship looks from: each sensor and each gun sight that works, else the middle of the ship
 export const eyes = (b, S) => { const l = S.P.filter((p) => (p.kind === 'sensor' || p.kind === 'gun') && b.runs(S, p)); return l.length ? l.map((p) => world(S, p.p)) : [world(S, S.ship.citadel)]; };
 export function sees(b, k) { const F = b.sides[1 - k], q = [0, 0, 0]; for (const e of eyes(b, b.sides[k])) for (const p of F.P) if (p.kind !== 'none' && !block(b.rocks, e, world(F, p.p, F.at, q))) return true; return false; }
-const part = (p, free) => ({ i: p.i, kind: p.kind, arm: p.arm, name: p.name, p: p.p, seats: p.seats, run: p.run, open: p.open && free, line: free, plate: p.plate, mw: p.mw, kg: p.kg, ok: p.ok, hurt: p.hurt, people: p.people });
+const part = (p, free) => ({ i: p.i, kind: p.kind, arm: p.arm, name: p.name, p: p.p, seats: p.seats, run: p.run, open: p.open && free, line: free, plate: p.plate, mw: p.mw, kg: p.kg, ok: p.ok, hurt: p.hurt, alien: p.alien, special: p.special, people: p.people });
 const shield = (s) => ({ has: s.has, on: s.on, cap: s.cap, Q: s.Q, cool: s.cool, broke: s.broke, stun: s.stun || 0 }), flak = (f) => ({ barrage: f?.barrage || 0, silent: f?.silent || 0 });
-const NOBODY = { fleet: null, name: null, parts: [], citadel: null, shield: { has: false, on: false, cap: 0, Q: 0, cool: 0, broke: false, stun: 0 }, hot: false, flak: { barrage: 0, silent: 0 } };
+const NOBODY = { fleet: null, name: null, only: false, notable: false, bridge: true, parts: [], citadel: null, shield: { has: false, on: false, cap: 0, Q: 0, cool: 0, broke: false, stun: 0 }, hot: false, flak: { barrage: 0, silent: 0 } };
 export function sight(b, k, plan = null) {
   const S = b.sides[k], F = b.sides[1 - k], T = S.track, L = look(b, k, S.sees ? plan : null), E = eyes(b, S), missiles = b.fly.filter((m) => m.side !== k && m.kind !== 'slug' && b.canSee(k, m)).map((m) => ({ kind: m.kind, eta: m.t1 - b.t })).sort((x, y) => x.eta - y.eta);
   const own = { k, push: L.push, t: b.t, turn: b.turns, q: L.q, own: S, missiles, mine: b.fly.filter((m) => m.side === k).map((m) => ({ kind: m.kind, eta: m.t1 - b.t, J: m.J || 0 })), signs: signs(b, k) };
-  if (S.sees) return { ...own, seen: 'now', age: 0, place: [...F.at], d: L.d, drift: L.drift, c: L.c, leaks: L.leaks, foe: { fleet: L.foe.fleet, name: L.foe.name, flees: L.foe.flees, parts: L.foe.parts.map((p) => part(p, E.some((e) => !block(b.rocks, e, world(F, F.P[p.i].p))))), citadel: L.foe.citadel, shield: shield(L.foe.shield), hot: L.foe.hot, wide: L.foe.wide, soft: L.foe.soft, trips: L.foe.trips, flak: flak(L.foe.flak) } };
+  if (S.sees) return { ...own, seen: 'now', age: 0, place: [...F.at], d: L.d, drift: L.drift, c: L.c, leaks: L.leaks, foe: { fleet: L.foe.fleet, name: L.foe.name, only: L.foe.only, notable: L.foe.notable, bridge: L.foe.bridge, flees: L.foe.flees, parts: L.foe.parts.map((p) => part(p, E.some((e) => !block(b.rocks, e, world(F, F.P[p.i].p))))), citadel: L.foe.citadel, shield: shield(L.foe.shield), hot: L.foe.hot, wide: L.foe.wide, soft: L.foe.soft, trips: L.foe.trips, flak: flak(L.foe.flak) } };
   if (T) return { ...own, seen: 'memory', age: b.t - T.t, place: [...T.at], d: Math.max(3000, dot(S.at, T.at)), drift: 0, c: 0, leaks: [], foe: { ...T.foe, parts: T.foe.parts.map((p) => ({ ...p, line: false })), shield: { ...T.foe.shield }, flak: { ...T.foe.flak } } };
   return { ...own, seen: 'never', age: null, place: null, d: 15000, drift: 0, c: 0, leaks: [], foe: NOBODY }; // 15 km: a word for "near", so that plan() has a number
 }
@@ -23,11 +23,12 @@ export function remember(b, k) { const v = sight(b, k); if (v.seen === 'now') b.
 
 // The heat of a ship behind a rock falls on the other rocks near it. The warmest point of each rock that this side can see: { body, name, kelvin (how much too warm), p }.
 // law: flux = power / (4 pi r2), and eps sigma T^4 on both sides. The hull has the temperature of the rocks and gives off the heat of an idle reactor, 3% of its power (sample). A ship with a cold store keeps that heat in it, until it opens its doors
+const SKINS = [0, .6, -.6, .95, -.95].flatMap((y) => Array.from({ length: y ? Math.abs(y) > .9 ? 6 : 16 : 24 }, (_, i, r = Math.sqrt(1 - y * y)) => [Math.cos(i / (y ? Math.abs(y) > .9 ? 6 : 16 : 24) * Math.PI * 2) * r, y, Math.sin(i / (y ? Math.abs(y) > .9 ? 6 : 16 : 24) * Math.PI * 2) * r])); // directions from the middle of a rock: a ship can hide above or below it too
 export function signs(b, k) {
-  const S = b.sides[k], F = b.sides[1 - k], l = []; if (S.sees || !b.rocks.bodies.length) return l; const from = centre(F), P = WARM.skin * WARM.eps * SIGMA * WARM.rock ** 4 + (F.cold ? (F.wide ? F.cold.glow : 0) : F.reactors.reduce((n, p) => n + (p.ok ? p.T.out * p.share * .03 * 1e6 : 0), 0)), E = eyes(b, S), far = [0, 0, 0], p = [0, 0, 0];
+  const S = b.sides[k], F = b.sides[1 - k], l = []; if (S.sees || !b.rocks.bodies.length) return l; const from = centre(F), P = WARM.skin * WARM.eps * SIGMA * WARM.rock ** 4 + (F.cold ? (F.wide ? F.cold.glow : 0) : F.reactors.reduce((n, p) => n + (p.ok ? p.T.out * p.share * .03 * 1e6 : 0), 0)) + (F.thrust && F.dv > 0 ? MOVE.glow * warmth(F.k1 || 1) : 0), E = eyes(b, S), far = [0, 0, 0], p = [0, 0, 0];
   for (const q of b.rocks.bodies) { const { c, r } = q.balls[0]; let best = 0, at = null;
-    for (let i = 0; i < 24; i++) { const x = Math.cos(i / 24 * Math.PI * 2), z = Math.sin(i / 24 * Math.PI * 2); far[0] = c[0] + x * r * 3; far[1] = c[1]; far[2] = c[2] + z * r * 3; if (block(b.rocks, far, c) !== q) continue; const out = 3 * r - b.rocks.at + 2; p[0] = c[0] + x * out; p[1] = c[1]; p[2] = c[2] + z * out; // the skin of the rock on this side
-      const d = Math.hypot(from[0] - p[0], from[1] - p[1], from[2] - p[2]), cos = (x * (from[0] - p[0]) + z * (from[2] - p[2])) / d; if (cos <= .05 || block(b.rocks, from, p) || E.every((e) => block(b.rocks, e, p))) continue; const T = (q.kelvin ** 4 + P * cos / (4 * Math.PI * d * d) / (WARM.eps * SIGMA)) ** .25 - q.kelvin; if (T > best) { best = T; at = [...p]; } }
+    for (const [x, y, z] of SKINS) { far[0] = c[0] + x * r * 3; far[1] = c[1] + y * r * 3; far[2] = c[2] + z * r * 3; if (block(b.rocks, far, c) !== q) continue; const out = 3 * r - b.rocks.at + 2; p[0] = c[0] + x * out; p[1] = c[1] + y * out; p[2] = c[2] + z * out; // the skin of the rock on this side
+      const d = Math.hypot(from[0] - p[0], from[1] - p[1], from[2] - p[2]), cos = (x * (from[0] - p[0]) + y * (from[1] - p[1]) + z * (from[2] - p[2])) / d; if (cos <= .05 || block(b.rocks, from, p) || E.every((e) => block(b.rocks, e, p))) continue; const T = (q.kelvin ** 4 + P * cos / (4 * Math.PI * d * d) / (WARM.eps * SIGMA)) ** .25 - q.kelvin; if (T > best) { best = T; at = [...p]; } }
     if (best > WARM.see) l.push({ body: q.id, name: q.name, kelvin: best, p: at }); } return l.sort((x, y) => y.kelvin - x.kelvin);
 }
 
@@ -44,7 +45,7 @@ export function forecast(v, orders, { secs = 26, line = () => true } = {}) {
       else if (p.arm === 'lance') { if (free) { const L = p.T, odd = !!L.breaks, k = odd ? .5 : lanceShare(T, 700 + 400 * p.store / (L.cold * p.share * MJ)), q = Math.min(L.draw * p.share * MJ * H, S.C * Math.max(0, T - S.T0)); T -= q / S.C; W += q * k / H; lance.set(p.i, (lance.get(p.i) || 0) + q * k); lit.set(p.i, (lit.get(p.i) || 0) + H); } }
       else if (free && !hot && t >= lock.get(p.i)) { const e = p.mw * MJ * (1 - p.hurt), x = p.light * MJ * (1 - p.hurt); load += e; heat += (e - x) * S.power; W += x * S.power; } }
     if (mine > 0) { const e = Math.min(mine, cool * H); mine -= e; heat += e / H; } T += (heat + Math.min(most, load) * waste) * H / S.C; const more = S.C * Math.max(0, T - S.T0); T -= Math.min(more, S.cold ? (S.cold.left > 0 && S.cold.p.ok ? more * .15 * H : 0) : shed * (T / S.K) ** 4 * H) / S.C; hot = hot ? T > S.Tmax - S.K * .05 : T > S.Tmax;
-    if (s.has) { let e = W * H; for (const q of land) if (q[0] > (n - 1) * H && q[0] <= t) e += q[1]; Q = Math.max(0, Q + (on ? e : 0) - s.cool * H); if (on && Q >= s.cap) { on = false; from = t; } else if (!on && (s.on || s.broke || from > 0) && Q <= SHIELD.back * s.cap) { on = true; if (from != null) off.push([from, t]); from = null; } } if (n % 5 === 0) fill.push(on ? Q / Math.max(1, s.cap) : -1); }
+    if (s.has) { let e = W * H; for (const q of land) if (q[0] > (n - 1) * H && q[0] <= t) e += q[1]; Q = Math.max(0, Q + (on ? e : 0) - s.cool * H); if (on && Q >= s.cap) { on = false; from = t; } else if (!on && (s.on || s.broke || from > 0) && Q <= SHIELD.back * s.cap && t >= (s.stun || 0)) { on = true; if (from != null) off.push([from, t]); from = null; } } if (n % 5 === 0) fill.push(on ? Q / Math.max(1, s.cap) : -1); }
   for (const [i, J] of lance) lance.set(i, J / lit.get(i)); if (from != null) off.push([from, secs]); return { lance, fill, off, slugs: slugs.filter((t) => t > 0).sort((a, b) => a - b), shots, salvo, fly, fall };
 }
 export { windows, GUN };
