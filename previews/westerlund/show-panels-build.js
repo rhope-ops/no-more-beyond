@@ -1,6 +1,7 @@
 // The ship builder: one set of rules and one set of 3D parts, and three ways to build with them.
 // The first part of this file is pure rules (no page, no 3D), so that a test can import it. The kits load when a version starts.
 
+import { rests } from './show-rest.js';
 import { PARTS as TABLE } from './parts.js';
 import { ship as living, word, FIELD } from './yard-life.js';
 
@@ -412,7 +413,7 @@ async function crane(ctx) {
     drag(x, y) { u.yaw = clamp(u.yaw - x * 2.4, -1, 1.15); u.pit = clamp(u.pit + y * 1.5, -.7, .8); }, zoom(k) { u.z = clamp(u.z * k, .5, 1.35); }, dispose() { off(); B.free3d(); shop.free(); L.sun.shadow.map?.dispose(); L.sun.dispose(); e.remove(); } };
   let hops = 0; function draw(t, dt) { wipe(g); lab.begin(); const n = B.trip?.hops || 0, x0 = 604, x1 = 1284, y = 1034; hops = !dt ? n : mix(hops, n, 1 - Math.exp(-dt * 9)); g.lineWidth = 2; g.strokeStyle = '#ffffff40'; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); if (n) { const w = (x1 - x0) / Math.max(1, hops); g.strokeStyle = '#c9b4f4'; g.lineWidth = 2.4; g.beginPath(); for (let i = 0; i < Math.ceil(hops - .02); i++) { const a = x0 + i * w, b = Math.min(x1, a + w); g.moveTo(a, y); g.quadraticCurveTo((a + b) / 2, y - 46, b, y); } g.stroke(); const f = (t * .22) % 1 * n, i = Math.floor(f), q = f - i, ww = (x1 - x0) / n; g.fillStyle = '#fff'; for (let j = 0; j <= n; j++) { g.beginPath(); g.arc(x0 + j * ww, y, 4, 0, TAU); g.fill(); } g.beginPath(); g.arc(x0 + (i + q) * ww, y - 23 * 4 * q * (1 - q), 5, 0, TAU); g.fill(); }
     const it = !B.hand && B.b.get(B.sel); if (it && !out) { const p = spot2(B.mid(it.id, it.x, it.t, B.nodes.get(it.uid)?.[0].p.out ?? 13)), q = [1470, 66]; g.strokeStyle = '#ffffffb0'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0], Math.min(p[1] - 20, 210)); g.lineTo(q[0] - 60, 210); g.lineTo(q[0], q[1]); g.stroke(); g.beginPath(); g.arc(p[0], p[1], 5, 0, TAU); g.fillStyle = '#fff'; g.fill(); } lab.end(); }
-  B.start(); return rooms(view, scene, cam);
+  B.start(); const room = rooms(view, scene, cam); return rests(room, { hold: 9, busy: () => room.fight || job || out || queue.length, hover: true });
 }
 
 // ---------- L1: the yard drawing. A cut through the ship from the side and from the top, 12 m to a square. Each part is a block that you put in with the mouse
@@ -463,7 +464,7 @@ async function drawing(ctx) {
     if (B.ghost && B.over) for (let v = 0; v < 2; v++) B.ghost[v].g.visible = !(MODS[B.hand].seat === 'side' && B.over.t === (v ? 0 : 1));
     for (const [uid, l] of B.nodes) for (let v = 0; v < 2; v++) { const n = l[v], i = n.it; if (MODS[i.id].seat === 'side' && i.t === (v ? 0 : 1)) n.g.visible = false; const q = just?.uid === uid ? 1 - ease((t - just.t) / .38) : 0; if (q || n.up) { n.up = q; const R = MODS[i.id].seat; for (let h = 0; h < 2; h++) { n.half[h].position.y = R === 'side' ? q * 16 : R === 'ring' || R === 'belt' ? q * (h ? -16 : 16) : 0; n.half[h].position.z = R === 'pair' ? q * (h ? -16 : 16) : 0; } B.fresh = true; } }
     if (dirty || B.fresh || !dt) { run(); L.sun.shadow.needsUpdate = true; ink(); dirty = 0; B.fresh = false; } }, dispose() { off(); B.free3d(); shop.free(); L.sun.shadow.map?.dispose(); L.sun.dispose(); e.remove(); } };
-  B.start(); return rooms(view, scene, cam);
+  B.start(); const room = rooms(view, scene, cam); return rests(room, { hold: 9, busy: () => room.fight, hover: true });
 }
 
 // ---------- A1: the prize. A captured warship stands in the hangar of a carrier. Nobody knows what still works. A look, a repair and a cut all take hours, and the carrier jumps in 30
@@ -531,7 +532,7 @@ async function prize(ctx) {
   // over each damaged part: how much of it works. A hatched piece is what nobody knows
   function draw(t) { wipe(g); if (!wake && !B.hand) for (const [uid, [n]] of B.nodes) { const it = n.it; if (!it.hp || fly.has(uid)) continue; const d = MODS[it.id], r = d.seat === 'ring' ? 23 : d.seat === 'pair' ? 0 : d.seat === 'side' ? Math.min(n.p.out + 2, 21) : 12, v = B.mid(it.id, it.x, it.t, r); if (d.seat !== 'side') v.y += r; if (d.seat === 'pair') v.z = 34; const p = spot2(v), [a, b] = it.hp, w = 46, x = p[0] - w / 2, y = p[1] - 9, on = uid === B.sel, dead = !b; g.globalAlpha = on ? 1 : .8; g.fillStyle = '#0a0c0fd0'; g.fillRect(x - 3, y - 3, w + 6, 12); g.fillStyle = dead ? '#5d5a55' : '#f3e7d2'; if (dead) { g.fillRect(x, y + 2, w, 2); } else { g.fillRect(x, y, w * a / 100, 6); g.fillStyle = `rgba(255,190,96,${.45 + .2 * Math.sin(t * 2 + uid)})`; g.fillRect(x + w * a / 100, y, w * (b - a) / 100, 6); } if (on) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - 5, y - 5, w + 10, 16); } } g.globalAlpha = 1;
     const it = !B.hand && B.b.get(B.sel); if (it && !wake) { const p = spot2(B.mid(it.id, it.x, it.t, B.nodes.get(it.uid)?.[0].p.out ?? 13)), y = Math.min(p[1] - 40, 330); g.strokeStyle = '#ffffffb0'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0], y); g.lineTo(1420, y); g.lineTo(1454, 70); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(p[0], p[1], 5, 0, TAU); g.fill(); } }
-  B.start(); return view;
+  B.start(); return rests(view, { hold: 14, busy: () => !!(job || wake || hush || gone.length || fly.size), hover: true });
 }
 
 export const build = { id: 'build', group: 'interface', name: 'Ship builder', brief: 'Take a part, see where it fits on the ship, and put it there. Every number answers at once. The parts, the prices and all numbers are samples.', dirs: { c: 'In the dock', l: 'On paper', a: 'Not what you expect' },

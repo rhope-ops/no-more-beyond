@@ -59,7 +59,7 @@ export async function open(ctx) {
   const GO = { kind: 'human', n: 14, pull: 'none', sel: 2, rooms: ['bunks', 'bunks', 'mess', 'hold', 'hold', 'cabin', 'green', 'hold', 'hold', 'hold'] };
   const show = (s) => { s.rooms.forEach((id, i) => { const c = cells[i]; if (c.id === id) return; c.m?.removeFromParent(); c.id = id; c.m = mesh(`room-${id}`, FIT[id]); c.m.position.set(...at(i), 0); b.scene.add(c.m); }); };
   const bar = (n, max, name, say) => `<p><span>${name}</span><em>${say}</em></p><i class="bar"><u style="width:${clamp(n / max) * 100}%"${n < 0 ? ' class="neg"' : ''}></u></i>`;
-  const v = over({ cls: 'cw sp-c', scene: b.scene, cam, still: 2, state: GO, drag: () => {}, zoom: () => {}, free: () => { shop.free(); b.dispose(); }, restart: (x) => { Object.assign(x.S, structuredClone(GO)); show(x.S); x.paint(); },
+  const v = over({ hold: 8, cls: 'cw sp-c', scene: b.scene, cam, still: 2, state: GO, drag: () => {}, zoom: () => {}, free: () => { shop.free(); b.dispose(); }, restart: (x) => { Object.assign(x.S, structuredClone(GO)); show(x.S); x.paint(); },
     pin: (n, w) => { const [x, y] = at(+n); const p = onSheet(cam, q.set(x - W0 / 2 + .25, y + H0 - .25, 0)), z = onSheet(cam, q.set(x + W0 / 2 - .1, y - .05, 0)), e = w.el.querySelector(`[data-at="${n}"] button`); if (e) { e.style.width = `${(z[0] - p[0]).toFixed(1)}px`; e.style.height = `${(z[1] - p[1]).toFixed(1)}px`; } return p; },
     act(s, k, x) { if (k === 'room') s.sel = +x; else if (k === 'fit') s.rooms[s.sel] = x; else if (k === 'kind') s.kind = x; else if (k === 'pull') s.pull = x; else if (k === 'n') s.n = clamp(s.n + +x, 4, 24); show(s); },
     step(t, dt, s) {

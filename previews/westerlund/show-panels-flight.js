@@ -1,4 +1,5 @@
 // Nine flight displays. Your ship is small and far from everything. Detail appears only for the thing that you select.
+import { rests } from './show-rest.js';
 import { cockpit } from './show-panels-cockpit.js';
 import { planet } from './show-sky-kit.js';
 import { place } from './show-place.js';
@@ -21,7 +22,7 @@ const giant = (v, at, R) => { const c = (x) => ({ value: new THREE.Color(x) }), 
 const flight = (d) => (ctx) => { let seen = 0; const pts = { ...DIRS, ...d.dirs };
   return panel(ctx, { still: 3, ...d, cls: `fl ${d.cls}`, points: { me: V(), ...Object.fromEntries(ids.map((k) => [k, pts[k].clone()])), ...d.points }, state: { sel: 'gate', done: '', ...d.state }, act: (s, v, x, view) => { if (v === 'sel') { s.sel = s.sel === x ? '' : x; s.done = s.ok = ''; } else if (v === 'do') s.done = s.sel; else d.act?.(s, v, x, view); },
     make: (sc, v) => { const g = new Glow(8); v.add(g.mesh); g.start(); g.put(...pts.gate, 70, 1.3, 1.25, 1.1); g.put(...pts.aid, 46, 1.5, 1, .6); if (d.odd !== false) g.put(...pts.odd, 60, .5, .3, .8); g.end(); const q = pts.rock; if (d.rock !== false) v.add(rocks({ n: 26, place: (r, i) => (i ? V(q.x + (r() - .5) * 1100, q.y + (r() - .5) * 300, q.z + (r() - .5) * 1100) : q.clone()), size: (r, i) => (i ? 4 + r() * r() * 26 : 62), fine: v.ctx.small ? 12 : 30 })); d.build?.(sc, v); },
-    frame: (s, t, dt, v) => { const n = Math.floor(t * 4); if (n !== seen) { seen = n; for (const e of v.root.querySelectorAll('[data-v]')) { const x = LIVE[e.dataset.v](t); if (e.textContent !== String(x)) e.textContent = x; } } const m = d.move?.(s, t, dt, v); if (d.sway !== 0) { v.c.pit = (v.c.base ??= v.c.pit) + Math.sin(t * .17) * (d.sway ?? .006); return true; } return !!m; } }).then((v) => { const drag = v.drag; v.drag = (x, y) => { v.c.base = clamp((v.c.base ?? v.c.pit) + y * 1.2, -1, 1); drag(x, 0); }; v.pinned = () => d.pinned?.(v.S, v); v.touch(); v.step(0, 0); return v; }); };
+    frame: (s, t, dt, v) => { const n = Math.floor(t * 4); if (n !== seen) { seen = n; for (const e of v.root.querySelectorAll('[data-v]')) { const x = LIVE[e.dataset.v](t); if (e.textContent !== String(x)) e.textContent = x; } } const m = d.move?.(s, t, dt, v); if (d.sway !== 0) { v.c.pit = (v.c.base ??= v.c.pit) + Math.sin(t * .17) * (d.sway ?? .006); return true; } return !!m; } }).then((v) => { const drag = v.drag; v.drag = (x, y) => { v.c.base = clamp((v.c.base ?? v.c.pit) + y * 1.2, -1, 1); drag(x, 0); }; v.pinned = () => d.pinned?.(v.S, v); v.touch(); v.step(0, 0); return rests(v, { hold: d.hold || 8 }); }); };
 const mark = (s, k, cls = 'mk', inner = '<i></i>') => `<div class="at" data-at="${k}">${btn(`sel:${k}`, `${inner}<span>${C[k].name}</span>`, `${cls} t-${k}`, s.sel === k)}</div>`;
 const LOW = { dim: .75, back: .75 };
 
