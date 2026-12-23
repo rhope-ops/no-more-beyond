@@ -55,10 +55,12 @@ export class Big {
     for (const i of L.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { const p = L[i], d = p.clone().sub(L[0]), q = o.n ? o.n[i] : n; this.P.push(p.x, p.y, p.z); this.N.push(q.x, q.y, q.z); this.T.push(t.x, t.y, t.z); const uv = o.uv ? o.uv[i] : [d.dot(t) * UNIT, d.dot(b) * UNIT]; this.U.push(uv[0] + at[0], uv[1] + at[1]); this.K.push(k, this.id, 0); }
     this.tris += L.length - 2; }
   // a closed body from loops with the same number of corners. k: kind, or a function (side, step) => kind. caps: kind of the two ends
-  loft(loops, k = 0, caps = k) { const n = loops[0].length, kk = typeof k === 'function' ? k : () => k, c = V(); let m = 0; for (const l of loops) for (const p of l) { c.add(p); m++; } c.multiplyScalar(1 / m);
+  loft(loops, k = 0, caps = k) { const from = this.P.length, n = loops[0].length, kk = typeof k === 'function' ? k : () => k, c = V(); let m = 0; for (const l of loops) for (const p of l) { c.add(p); m++; } c.multiplyScalar(1 / m);
     let up = 0; for (let j = 0; j + 1 < loops.length; j++) { const A = loops[j], B = loops[j + 1]; for (let i = 0; i < n; i++) { const L = [A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]], q = L.filter((p, z) => p.distanceToSquared(L[(z + 1) % 4]) > 1e-6); if (q.length < 3) continue; this.face(q, kk(i, j), { at: [this.id * 377 + i * 5100, this.id * 911 + up] }); } up += A[0].distanceTo(B[0]) * UNIT; }
     if (caps != null) for (const [l, e] of [[loops[0], 1], [loops[loops.length - 1], 0]]) { const mid = l.reduce((s, p) => s.add(p), V()).multiplyScalar(1 / n); if (l.some((p) => p.distanceToSquared(mid) > 1e-6)) for (let i = 0; i < n; i++) { const L = [l[i], l[(i + 1) % n], mid]; this.face(e ? L.reverse() : L, caps); } }
-    return this; }
+    if (caps != null) this.outward(from, c); return this; }
+  // a closed body looks outward, else it stands in its own shadow
+  outward(from, c) { const { P, N, U } = this; let v = 0; for (let i = from; i < P.length; i += 9) { const [a, b, d] = [0, 3, 6].map((q) => V(P[i + q] - c.x, P[i + q + 1] - c.y, P[i + q + 2] - c.z)); v += a.dot(b.cross(d)); } if (v >= 0) return; for (let i = from; i < P.length; i += 9) { for (let q = 0; q < 3; q++) [P[i + 3 + q], P[i + 6 + q]] = [P[i + 6 + q], P[i + 3 + q]]; for (let q = 0; q < 9; q++) N[i + q] *= -1; const u = i / 3 * 2; for (let q = 0; q < 2; q++) [U[u + 2 + q], U[u + 4 + q]] = [U[u + 4 + q], U[u + 2 + q]]; } }
   // a beam from a to b with a square section; w, h in units
   beam(a, b, w, h = w, k = 0, up = V(0, 1, 0)) { const d = b.clone().sub(a).normalize(), s = d.clone().cross(Math.abs(d.dot(up)) > .98 ? V(1, 0, 0) : up).normalize().multiplyScalar(w / 2), t = s.clone().cross(d).normalize().multiplyScalar(h / 2), R = (p) => [p.clone().add(s).add(t), p.clone().sub(s).add(t), p.clone().sub(s).sub(t), p.clone().add(s).sub(t)]; return this.loft([R(a), R(b)], k, k); }
   // a turned part: profile [[r, y], ...], n sides, from the turn a0 over arc
