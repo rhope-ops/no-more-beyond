@@ -26,7 +26,7 @@
 - Screen: "Go on" only. It names lost parts, people who are down and missiles used. Who is dead decides the crew system later.
 - Open, with the economy session: a ship that has only railguns and no slug left counts as having no weapon, so it loses the fight and becomes a wreck.
 
-**Then: the chance that an order is followed**, with `loyal.js`: see `westerlund-group.md`. The own crew first, because a world fight has one ship on each side.
+**Then: the chance that an order is followed**, with `loyal.js`: see `westerlund-group.md`, the battle of several ships.
 
 **What can go wrong.** An improved ship makes fights easier: measure auto and by hand for the start ship against each pirate hull before and after, report, do not tune · a save without a `join-fight` part gets an empty one · a large crew: measure the frame · the page dies in a fight: the save holds the state before it.
 
