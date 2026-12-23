@@ -53,7 +53,7 @@ const sink = (m, state, cause, say) => { if (m.state === state || m.state === 'd
 // A hit in part i. frac: energy that stayed in it / energy that destroys it. through: a plate was pierced, so fragments fly even when the part still works
 export function wound(crew, i, frac, through, r, cause, say) {
   const dead = 1 - Math.exp(-2 * Math.min(frac, 3)) + (through ? .05 : 0), hurt = dead + (through ? .15 : 0) + .3 * Math.min(1, frac); // sample: a destroyed part kills 86% of those in it
-  for (const m of crew) if (m.at === i && !m.go && !m.out /* outside: spill.js */ && m.state !== 'dead') { const x = r(); if (x < dead) sink(m, 'dead', cause, say); else if (x < hurt && m.state === 'fit') sink(m, 'hurt', cause, say); }
+  for (const m of crew) if (m.at === i && !m.go && !m.out /* outside: adrift.js */ && m.state !== 'dead') { const x = r(); if (x < dead) sink(m, 'dead', cause, say); else if (x < hurt && m.state === 'fit') sink(m, 'hurt', cause, say); }
 }
 // joules for each m2 at the skin, and what stands in the way for each member: kg/m2 of metal. Water of the citadel comes on top
 export function radiate(crew, list, flux, dt, cause) { for (const [m, metal] of list) { if (m.state === 'dead' || m.out) continue; const tank = m.at === -1 && !m.go ? TANK : 0; m.dose += flux * dt * passes(metal, tank) * GRAY; m.ray = cause; m.harm = HARM; } }

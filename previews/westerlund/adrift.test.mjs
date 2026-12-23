@@ -1,7 +1,7 @@
-// People who go out of an opened ship (spill.js), and the Reach that hunts them.
+// People who go out of an opened ship (adrift.js), and the Reach that hunts them.
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { Battle, duel, habit, look, plan } from './battle.js'; import { FieldBattle } from './field-battle.js'; import { sight } from './sight.js'; import { HABITS } from './doctrine.js'; import { armed } from './shipdata.js'; import { SHIPS } from './battle-ships.js';
-import { aftermath, will, captain, full, offers, known, LEAN, AIR, SUIT, SHOOT, BOAT, HOLD } from './spill.js';
+import { aftermath, will, captain, full, offers, known, LEAN, AIR, SUIT, SHOOT, BOAT, HOLD } from './adrift.js';
 const R = SHIPS[2], dice = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return ((s ^ (s >>> 15)) >>> 0) / 4294967296; }, ship = (f, r = dice(5), more = {}) => ({ ...armed({ ...R, fleet: f }, HABITS[f], r), ...more });
 const war = (a, b, i, o = {}) => { const r = dice(i * 7 + 1), A = ship(a, r), B = ship(b, r); return duel(A, B, [habit(HABITS[a], r), habit(HABITS[b], r)], { seed: 900 + i, d: 10000 + i % 50 * 1000, sims: false, record: true, ...o }); };
 const FIGHTS = [['mma', 'exu'], ['exu', 'gfd'], ['gfd', 'nmb'], ['spc', 'asi'], ['uic', 'cng']].flatMap(([a, b]) => Array.from({ length: 30 }, (_, i) => war(a, b, i)));

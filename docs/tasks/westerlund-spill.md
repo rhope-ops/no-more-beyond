@@ -4,7 +4,7 @@
 
 **Problem.** `wound()` marks people in a destroyed part as dead or hurt. Nobody goes out, nobody can be saved, and the Reach takes people only through a boarding.
 
-**Design.** A new file `spill.js` holds all rules, with its own dice; `battle.js` calls it (law `spill`, a test can switch it off). Refused: the rules inside `battle.js` (two sessions work there), and only a table after the fight (no choice in the fight). The first review of the plan found 8 MAJOR; all are worked in below.
+**Design.** A new file `adrift.js` holds all rules, with its own dice; `battle.js` calls it (law `spill`, a test can switch it off). Refused: the rules inside `battle.js` (two sessions work there), and only a table after the fight (no choice in the fight). The first review of the plan found 8 MAJOR; all are worked in below.
 
 **1. Who goes out.** Every half second the engine looks at the parts that were lost since the last look, whatever broke them. Those who died there or lie there go out with chance .85. Half of those who just died live, outside. Who can still act stays in the ship. So the count of hands does not change, and the fight changes little. No new state word: `m.out` holds the person, `m.state` stays `down` or `dead`. In the mood of a crew somebody outside counts as lost.
 Air: person 90 s (law), xenohuman 180 s, metahuman 10 min, cyborg 20 min, robot and Congress body 6 h (battery). Four of five wear a suit: 30 min more.

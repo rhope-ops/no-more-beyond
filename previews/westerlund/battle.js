@@ -5,7 +5,7 @@
 // order: { t: second in the turn, do, ... }  fire { arm | gun, at }, hold { arm | gun }, missiles { n, at }, board { n }, overcharge, barrage, sand, decoy, roll { dur }, dodge { dur }, turn { yaw }, burn { way: -1 closer, 1 away }, flee, seal, take { what: ship | arms | kill }, drop, raise, vent, scan, shelter, stations
 // at: index of a part of the other ship, a list of them (the first that still works; missiles share the list out), or -1 for the citadel.
 import { PARTS, FIT, better } from './parts.js'; import { Sim, STEP, cleanSpec } from './sim.js';
-import { muster, able, manned, roll as folk, wound, radiate, stun, live, brawl, count, soft, trips, KINDS, pace, craft } from './crew.js'; import { STAFF } from './doctrine.js'; import * as spill from './spill.js';
+import { muster, able, manned, roll as folk, wound, radiate, stun, live, brawl, count, soft, trips, KINDS, pace, craft } from './crew.js'; import { STAFF } from './doctrine.js'; import * as spill from './adrift.js';
 export const LONG = 20; // sample: turns
 export const LEAVE_IN = 20, BARE = 5; // an escape: seconds of running until the jump, and seconds without a shield at its end (samples)
 export const TURN = 10, TICK = .1, SUB = Math.round(TICK / STEP);
@@ -52,7 +52,7 @@ export const WORK = { lock: 1.5, mend: .002, calm: 5, keep: .1 };
 // sample: share of a team factor that counts when guns load and coolant flows (gunners, engineers). It is small because a fight is a race: 5% less fire for one side changes who wins. Table of measured wins: docs/tasks/westerlund-crew.md
 export const TEAM = .1;
 export const HOT = 1.1; // sample: the guns stop when the coolant is this much hotter than the design temperature of the radiators. A whole ship stays under it with all guns, one that has lost half of them does not
-export const LAWS = { limit: true, crack: true, channels: true, heat: true, flight: true, reload: true, store: true, crew: true, relay: true, spill: true }; // a test switches one off. store: a full cold store slows the ship and opens its doors. crew: speed and skill of the hands count. relay: a body that has lost its relay stands still. spill: people go out of an opened part, boats pick them up, flak shoots at them (spill.js). limit: a shield can fill up. flight: slugs and missiles need time
+export const LAWS = { limit: true, crack: true, channels: true, heat: true, flight: true, reload: true, store: true, crew: true, relay: true, spill: true }; // a test switches one off. store: a full cold store slows the ship and opens its doors. crew: speed and skill of the hands count. relay: a body that has lost its relay stands still. spill: people go out of an opened part, boats pick them up, flak shoots at them (adrift.js). limit: a shield can fill up. flight: slugs and missiles need time
 
 // ---- the laws, one by one, so that a test can check each with pencil and paper
 export const gunShot = (mw, sec = GUN.charge, speed = GUN.speed) => { const J = mw * MJ * sec * GUN.eff, kg = 2 * J / speed ** 2; return { J, kg, long: slugLong(kg) }; }; // law: kinetic energy
@@ -146,7 +146,7 @@ export class Battle {
     if (spent > 0 && S.sim && in0) S.sim.strike({ from: in0, dir, depth: S.ship.len * .1 }, spent, S.ruin); S.ruin = null; return { plates, hit, spent };
   }
   // what a live shield takes. True: it stopped here
-  absorb(S, J, cause, salvo = false) { if (salvo) this.salvoAt(S, J); if (!S.on || S.open > this.t /* a hole for a boat (spill.js) */) return false; S.Q += J; S.ins += J; const c = this.cap(S); if (S.Q >= c) { if (this.laws.limit) this.fail(S, cause); else { S.outs += S.Q - c; S.Q = c; } } return true; }
+  absorb(S, J, cause, salvo = false) { if (salvo) this.salvoAt(S, J); if (!S.on || S.open > this.t /* a hole for a boat (adrift.js) */) return false; S.Q += J; S.ins += J; const c = this.cap(S); if (S.Q >= c) { if (this.laws.limit) this.fail(S, cause); else { S.outs += S.Q - c; S.Q = c; } } return true; }
   // one missile of a salvo arrives, at a live shield or at an open one
   salvoAt(S, J) { const t = this.t; S.blow = (S.blow || []).filter((m) => t - m.t <= TIMED.sec); S.blow.push({ t, J, ripe: S.on ? S.Q >= TIMED.ripe * this.cap(S) : S.why === 'full' && S.burst }); if (!S.on && S.why === 'full') this.quench(S); }
   // the store of all emitters that are whole, also when a pulse put them to sleep. A shield that its captain dropped is not hot, so it does not count
