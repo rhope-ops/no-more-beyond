@@ -6,7 +6,7 @@ import { spot, dice, hash, might } from './intel.js';
 import { STYLE, HOPDAYS } from './intel-data.js';
 import { NEWS, FACTION, DEEDS, GATES, CUTS, WORDS, GOOD, BAD, BOUNTY, HUNT, PROMISE, KEEP, NAMES } from './leaders-data.js';
 import { heard, feels, link } from './leaders-sides.js';
-import { hold, shares } from './leaders-news.js';
+import { hold, shares, hides } from './leaders-news.js';
 import { rnd, clamp, sum, best, leaders, head, say, isMe, tell, source } from './leaders.js';
 
 // ---- the truth, and who saw it
@@ -57,7 +57,7 @@ export function arrive(C, war, m) {
   spread(C, war, m, n);
 }
 function spread(C, war, m, n) {
-  if (!pass[m.src] || !war) return; if (STYLE[m.f].shares) for (const g of C.fs) if (g !== m.f && !war.foes[m.f]?.has(g)) queue(C, { f: g, src: 'shared', conf: m.conf * .9, due: C.day + 1, note: { ...n } });
+  if (!pass[m.src] || !war) return; if (STYLE[m.f].shares) for (const g of C.fs) if (g !== m.f && !war.foes[m.f]?.has(g) && !hides(C, m.f, g, n)) queue(C, { f: g, src: 'shared', conf: m.conf * .9, due: C.day + 1, note: { ...n } });
   for (const g of C.fs) if (g !== m.f && C.ties[pair(m.f, g)]?.kind === 'alliance' && shares(C, m.f, g, n)) queue(C, { f: g, src: 'ally', conf: m.conf * .9, due: C.day + 2, note: { ...n } });
 }
 export const pair = (a, b) => [a, b].sort().join('|');
