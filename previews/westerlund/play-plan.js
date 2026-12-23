@@ -27,16 +27,21 @@ export class Eyes {
 export const budget = (b, k = 0) => 3 + Math.round(8 * b.wit(b.sides[k])); // the same count as take() in battle.js
 export const late = (b, k = 0) => (1 - b.wit(b.sides[k])) * 1.5;            // s: the longest delay of this pilot
 const same = (a, b) => a != null && JSON.stringify(a) === JSON.stringify(b), full = (S, arm) => S.guns.filter((p) => p.arm === arm && p.ok).map((p) => p.i);
+// salvo() shares the missiles out over its list and drops dead parts. Seven of eight go to the chosen part, and the salvo has another target when that part is lost before the launch
+export const SHARE = 7;
+const aimed = (at) => (at.length > 1 ? [...Array(SHARE).fill(at[0]), at[1]] : at);
+export const onTarget = (n, at) => (at.length > 1 ? n - Math.floor(n / (SHARE + 1)) : n);
 // a gun keeps its aim from turn to turn, so an order that changes nothing is not sent and costs nothing. All guns of one kind are one order, else each gun is one
 // slow: late(b). The hold and the shot each start late by chance, so the shot must come after the latest hold
 export function strikeOrders(S, s, slow = 0) {
-  if (s.arm === 'missiles') return s.on && s.at.length ? [{ t: s.t, do: 'missiles', at: s.at.slice(0, 1), /* salvo() shares missiles out over a list, so all of them go to one part */ ...(s.n && { n: s.n }) }] : [];
+  if (s.arm === 'missiles') return s.on && s.at.length ? [{ t: s.t, do: 'missiles', at: aimed(s.at), ...(s.n && { n: s.n }) }] : [];
   const guns = s.guns.filter((i) => S.P[i].ok), all = full(S, s.arm), one = guns.length === all.length, fire = s.on && s.at.length, moot = (i) => (fire ? s.t === 0 && same(S.P[i].aim, s.at) : S.P[i].aim == null); if (!guns.length || guns.every(moot)) return [];
   const early = fire && s.t > 0 && guns.some((i) => S.P[i].aim != null); // it waits for its second, and does not shoot until then
   const o = (w) => (fire ? { t: early ? Math.max(s.t, slow + .1) : s.t, do: 'fire', ...w, at: s.at } : { t: 0, do: 'hold', ...w });
   const l = (w) => [...(early ? [{ t: 0, do: 'hold', ...w }] : []), o(w)]; return one ? l({ arm: s.arm }) : guns.filter((i) => !moot(i)).flatMap((i) => l({ gun: i }));
 }
-export const orders = (S, P, slow) => P.flatMap((s) => strikeOrders(S, s, slow));
+// when all guns of a kind that shoot must stop first, one order stops them
+export function orders(S, P, slow) { let l = P.flatMap((s) => strikeOrders(S, s, slow)); for (const arm of ARMS) { const live = S.guns.filter((p) => p.arm === arm && p.ok && p.aim != null).map((p) => p.i), stop = l.filter((o) => o.do === 'hold' && o.gun != null && live.includes(o.gun)); if (stop.length > 1 && stop.length === live.length) l = [{ t: 0, do: 'hold', arm }, ...l.filter((o) => !stop.includes(o))]; } return l; }
 // the strikes of a new turn. was: those of the last turn. A kind of weapon that the player changed (own) keeps its groups and targets; the crew plans the others
 export function keep(S, was = []) { return strikes(S).flatMap((s) => { const l = was.filter((q) => q.arm === s.arm); if (!l.some((q) => q.own)) return [s]; return l.map((q) => ({ ...q, t: 0, own: true, guns: q.guns.filter((i) => S.P[i].ok) })).filter((q) => q.guns.length); }); }
 export const strikes = (S) => ARMS.map((arm) => ({ arm, guns: full(S, arm), on: false, t: 0, at: [] })).filter((s) => s.guns.length);

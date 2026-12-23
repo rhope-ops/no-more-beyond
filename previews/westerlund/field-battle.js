@@ -66,6 +66,7 @@ export class FieldBattle extends Battle {
   // ---- orders
   obey(S, o) {
     const no = (why) => this.tell('order', S.k, { do: o.do, failed: true, blind: true }, why);
+    if (!S.k && (o.do === 'go' || o.do === 'stop' || o.do === 'burn')) S.flee = 0; // a player can change the mind
     switch (o.do) {
       case 'fire': if (!S.sees && !S.track) return void no('No target: nobody has seen the other ship'); return super.obey(S, o); // with a last place the guns point there and wait for a line
       case 'missiles': case 'board': if (!S.sees && !(S.track && this.t - S.track.t < KEEP)) return void no('No target for the missiles'); return super.obey(S, o);
@@ -112,7 +113,7 @@ export const outfit = (id, hulls) => PLACES[id].ships.map((s, k) => { const q = 
 // The fight of one version: the place, two ships, and for each turn first the plan of the other captain, then the plan of the player's own crew. The page and the hand trials use this one
 export function match(id, ships, { seed, style, see, ...o } = {}) {
   const L = PLACES[id], b = new FieldBattle(ships, { seed: seed ?? L.seed, at: L.at, yaw: L.yaw, roll: [.12, -.1], rocks: L.rocks, knows: L.enemy.knows ? [1] : [], skill: [.7, .6], ...o }), D = ships.map((s) => habit(HABITS[s.fleet], b.r));
-  return { id, place: L, b, D, enemy: null, next() { this.enemy = captain(b, 1, { ...L.enemy, style: L.enemy.style === 'habit' ? D[1] : L.enemy.style }).orders; const own = captain(b, 0, { style: style || 'full', cover: L.rocks.length ? 'peek' : null, see }, this.enemy); this.view = own.v; this.own = own.orders; return this; } };
+  return { id, place: L, b, D, enemy: null, next() { this.enemy = captain(b, 1, { ...L.enemy, style: L.enemy.style === 'habit' ? D[1] : L.enemy.style }).orders; const own = style === null ? { v: (see || ((x) => x))(sight(b, 0, this.enemy), b), orders: [] } /* a player: nobody plans for this side */ : captain(b, 0, { style: style || 'full', cover: L.rocks.length ? 'peek' : null, see }, this.enemy); this.view = own.v; this.own = own.orders; return this; } };
 }
 
 // ---- the captain: plan() of battle.js with what this side knows, then what the place asks for. Call it once for each side and turn: plan() writes into the memory of its own ship

@@ -48,3 +48,5 @@ Status: reviewed on 2026-12-23 (9 MAJOR, 3 MINOR, all accepted). "After the revi
 ## State, 2026-12-23
 
 Steps 1 to 5 are built. Step 6 (groups) waits for its own design. Code: `play-plan.js`, `yard-life.js`, `yard-ship.js`, `show-field*.js`, `show-panels-build.js`; tests: `play.test.mjs`, `yard.test.mjs`. The code review of commit 557d02d found 4 MAJOR and 7 MINOR; all are fixed, and the fixes have no fresh review yet. Not measured: the frame rate on a graphics card.
+
+Added on 2026-12-23 (the owner's order of 2026-12-22, relayed): Fight, Auto or Flee before the battle, with numbers from small fights with the real rules (`play-choice.js`, a stand-in until `battle.js` has `auto`, `odds` and `flee`); the page fills in no winning plan any more; ten defenses in one group with their prices. The second review (1 MAJOR, 4 MINOR) is worked in; this last part has no fresh review yet.

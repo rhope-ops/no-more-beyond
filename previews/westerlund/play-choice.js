@@ -1,0 +1,19 @@
+// Fight, auto or flee: what each one costs before the fight. Pure. The numbers come from small fights with the real rules, not from a table.
+// A stand-in until battle.js has auto(), odds() and flee(): then autoOrders and trials go away. sample: free to change
+import { captain, match } from './field-battle.js';
+export const TRIALS = 24;                       // sample: fights for each number
+export const NEV = 2.4, HASTE = .15;            // NEV: kg of nevenite for 1,000 t in one hop (folder2 in parts.js). HASTE: sample, a jump in a fight costs this share more for each turn that has passed, and the heat of the ship comes on top
+// an automatic crew: guns at the drives, missiles in small groups as they come, no timing, no defense, no scan. That is why it wins less than a player who thinks. sample, measured with the real hulls
+const CREW = { missiles: 'crumbs', rail: 'drives', laser: 'flak' };
+export const autoOrders = (b, see) => captain(b, 0, { style: CREW, see }).orders;
+export const fleeOrders = (b) => (b.sides[0].flee ? [] : [{ t: 0, do: 'flee' }]);
+export const heat = (S) => Math.max(0, (S.T - S.T0) / (S.Tmax - S.T0));
+// what the hop out costs now, in kg
+export const jump = (b, burn = NEV) => { const S = b.sides[0]; return Math.round(burn * S.ship.tonnes / 1000 * (1 + HASTE * b.turns + heat(S))); };
+// one fight to its end, one turn for each next(), so that the page never waits long. how: 'auto' | 'flee'. { good: won, or got away. lost: parts, hot: the most heat on the way }
+export function* trial(id, ships, how, o) { const m = match(id, ships, { ...o, style: null, sims: false }), b = m.b; let hot = 0; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'flee' ? fleeOrders(b) : autoOrders(b), m.enemy]); hot = Math.max(hot, heat(b.sides[0])); yield; } return { good: how === 'flee' ? b.over?.how === 'leaves' && b.over.winner === 1 : b.over?.winner === 0, lost: b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length, hot, kg: jump(b) }; }
+// law: Wilson interval, 80%. A few fights give a wide range, and the screen shows the range
+export const range = (k, n) => { if (!n) return [0, 1]; const z = 1.28, p = k / n, d = 1 + z * z / n, c = p + z * z / 2 / n, w = z * Math.sqrt(p * (1 - p) / n + z * z / 4 / n / n); return [Math.max(0, (c - w) / d), Math.min(1, (c + w) / d)]; };
+// adds one fight to a table { n, good, lost, hot }, so that the page can make one between two pictures
+export const add = (t, r) => { t.n++; t.good += r.good; t.lost += r.lost; t.hot += r.hot; t.kg = Math.max(t.kg || 0, r.kg); return t; };
+export const empty = () => ({ n: 0, good: 0, lost: 0, hot: 0, kg: 0 });
