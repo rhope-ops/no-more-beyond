@@ -159,7 +159,7 @@ export default {
       next(w, my, x, m); return { ok: true, ...(days && { days }) };
     },
   },
-  asks: { running: (w, my) => my.run.map((m) => m.id) },
+  asks: { running: (w, my) => my?.run?.map((m) => m.id) ?? [] },
   fight() {},
   view: (w, my) => ({ offers: my.offers.map((m) => ({ key: m.key, title: m.title, pay: m.pay, first: m.steps[0].text })), running: my.run.map((m) => { const s = m.steps[m.i]; return { key: m.key, title: m.title, pay: m.pay, step: s.text, verb: s.do, ...((c) => ({ at: c.at, seen: c.seen }))(s.to && m.loaded ? m.cast[s.to] : m.cast[s.role]), /* the last known place and its day */ options: s.options?.map((o) => ({ text: o.text, cost: o.cost })), /* never what comes later */ said: m.said }; }) }),
 };

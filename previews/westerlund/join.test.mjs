@@ -86,3 +86,7 @@ test('the campaign hands over a work, and its last choice ends or keeps the run'
   for (let i = 0; i < 400 && !run.view(c.w, my).home; i++) { c.w.me.at = run.view(c.w, my).leads[0].at; run.acts.search(c.w, my, c.x); }
   const other = JSON.parse(JSON.stringify(my)); run.on['story.end'](c.w, my, c.x, { end: 'stay' }); assert.equal(my.state.mode, 'sandbox'); run.on['story.end'](c.w, other, c.x, { end: 'leave' }); assert.ok(other.state.ended);
 });
+test('a question before the start gets an empty answer and does not throw', () => {
+  for (const sys of [run, quests]) for (const [name, ask] of Object.entries(sys.asks)) for (const my of [undefined, {}]) assert.doesNotThrow(() => ask({}, my, { f: 'exu' }), `${sys.id} ${name}`);
+  assert.deepEqual(run.asks.holds({}, undefined), []);
+});
