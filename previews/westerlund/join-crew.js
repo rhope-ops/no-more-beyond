@@ -53,7 +53,7 @@ export default {
   step(w, my, x) {
     for (const s in w.ships) if (w.ships[s].own === 'me') board(w, my, x, s); if (my.rebels && w.day > my.rebels.day) answer(w, my, x, 'fight'); // who does not decide has to fight
     for (const s in my.crews) { const S = w.ships[s], c = read(my, s); if (!S || S.own !== 'me' || S.state === 'wreck') { lostShip(my, s, c, w.me.ship === s || !w.me.ship); continue; }
-      const news = worked(c, { cls: cls(S), parts: [], crew: { length: S.crew }, home: S.home }, EVERY, { fits: Math.max(-1, Math.min(1, x.ask('leaders', 'fits', {}) || 0)), player: player(my) }); hear(w, my, x, s, c, news); keep(w, my, x, s, c); const K = my.captains[s]; if (K?.do && S.at && s !== w.me.ship && my.rebels?.ship !== s && (K.days += EVERY) >= 30) { K.days = 0; report(w, my, x, s, c); } }
+      const news = worked(c, { cls: cls(S), parts: [], crew: { length: S.crew }, home: S.home }, EVERY, { fits: Math.max(-1, Math.min(1, (x.ask('leaders', 'stance', { f: c.faction })?.value || 0) / 100)), /* what their faction thinks of the deeds of the player */ player: player(my) }); hear(w, my, x, s, c, news); keep(w, my, x, s, c); const K = my.captains[s]; if (K?.do && S.at && s !== w.me.ship && my.rebels?.ship !== s && (K.days += EVERY) >= 30) { K.days = 0; report(w, my, x, s, c); } }
     if (my.cells.length) { const food = my.cells.length * EVERY * CELL; const fed = my.kind && x.pay('me', payee(w, w.me.ship), food, 'prisoners'); if (fed) my.hungry = false; else if (my.kind && !my.hungry) { my.hungry = true; tell(w, my, { say: 'There is no money for the prisoners.' }); } for (const H of my.cells) hold(H, EVERY, fed ? 1 : .2); } },
   on: {
     'ship.made'(w, my, x, e) { if (e.own === 'me') board(w, my, x, e.ship); },
