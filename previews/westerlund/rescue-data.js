@@ -71,6 +71,7 @@ export const MIND = {
 };
 export const RACE = { spc: .3, asi: .2, nmb: .15, uic: .1, exu: .06, gfd: .12, jsn: .05, cng: .06, mma: .12, own: .4, winner: .35 }; // chance that a ship that sees the field comes for the wreck
 export const JOB = { gang: 6, move: 1.2e5, hand: 2e4, seam: 5e4, eff: .3, safe: { reactor: 1, ammo: .5 }, blow: { reactor: .35, ammo: .05 }, hot: .3, hours: 1 / 8, fight: .04 }; // gang: people. move: kg of modules for each gang and day. hand: kg of hull without a cutter. seam: J of light for each kg of wreck that comes off. eff: share of the light that does work. safe: days to make it safe. blow: chance for each day while it is not. hot: share of the work that people can do near an open reactor. hours: longest step, days
+export const KEEP = { slow: .4, fail: .08, hurt: .35, rash: .2, more: [.15, .4] }; // to save a whole module: share of the usual speed. chance that a try fails: at least, more by its damage, more without care. more: the damage that a failed try adds
 export const STRAY = { share: .5, days: .1 };        // share of the loose pieces that a crew can still catch, less for each day: they drift away
 export const XENO = { kg: 60, day: 4, wakes: .05 };  // research goods that people can take out of a dead Xenoform: kg in all for 60,000 t, kg for each gang and day, chance for each day that something in it moves
 export const BACK = CUT.back;                       // share of each good that comes back
