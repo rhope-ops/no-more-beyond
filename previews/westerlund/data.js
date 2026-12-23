@@ -46,6 +46,7 @@ const OTHER = {
   'cng-P-station1': ['Huge', 'Shipyard and station'], 'spc-P-role7': ['Capital', 'Home ship'], 'cng-P-station2': ['Large', 'Station'], 'cng-P-station3': ['Large', 'Station'], 'cng-P-station4': ['Small', 'Outpost'],
 };
 const ARCHIVE = { mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships that the owner took off the page. The models stay in their files
+export const shownSet = (f, set, key) => (ARCHIVE[f]?.test(set + key) ? 'P' : set); // the set that stands in for an archived ship: the new hull with the same key
 export const NEW_ONLY = ['cng']; // a faction that has only new designs
 const seq = (set, key, n) => Array.from({ length: n }, (_, i) => [set, `${key}${i + 1}`]), shelf = {};
 // [{ set, key, sec: ship | struct, size, type, fresh, no: number of the variant in its type }], the new designs first

@@ -3,6 +3,7 @@ import { Port, TICK } from './port.js';
 import { PortView, STATE } from './port-view.js';
 import { berthing, fitted, measuring, racks } from './port-site.js';
 import { CLASSES, GOODS, GUESTS, SIZES, WORKERS } from './port-data.js';
+import { shownSet } from './data.js';
 
 const VIEWS = [['all', 'Station'], ['berth', 'Berth'], ['work', 'Work'], ['ship', 'Ship'], ['crew', 'Shuttle']], SPEEDS = [1, 4, 16];
 const WARM = 420;                                                   // seconds that a new port has already lived when it opens
@@ -14,7 +15,7 @@ export class PortPage {
   get on() { return !!this.view; }
 
   // which ships come here: both languages of the home fleet, and two fleets that trade with it
-  static guests(home, size) { const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home ? ['A', 'B'] : n < 3 ? ['A'] : []).map((lang) => ({ f, lang, key: `ship${n}`, cls: n - 1 })))), ...['A', 'B'].flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }]), ...all.filter((f) => need[f === 'f2-spc' ? 2 : 1] && (size > 2 || f === home)).map((f) => ({ f, lang: 'R', key: 'role6', cls: f === 'f2-spc' ? 2 : 1 }))]; } // role6: the freighters. The one of the Spacers is as long as a capital ship
+  static guests(home, size) { const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; const list = [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home ? ['A', 'B'] : n < 3 ? ['A'] : []).map((lang) => ({ f, lang, key: `ship${n}`, cls: n - 1 })))), ...['A', 'B'].flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }]), ...all.filter((f) => need[f === 'f2-spc' ? 2 : 1] && (size > 2 || f === home)).map((f) => ({ f, lang: 'R', key: 'role6', cls: f === 'f2-spc' ? 2 : 1 }))]; const seen = new Set(); return list.map((q) => ({ ...q, lang: shownSet(q.f.slice(3), q.lang, q.key) })).filter((q) => { const id = `${q.f}${q.lang}${q.key}${q.ride ? 'r' : ''}`; return !seen.has(id) && seen.add(id); }); } // role6: the freighters. The one of the Spacers is as long as a capital ship
 
   // station: the built model. ships: Map id -> { userData, fleet, cls }. survey: the slow part, in steps of some tens of milliseconds. ready() rests between the steps, so that the page still draws; open() does what is left at once
   *survey(key, station, fleet, size, ships) {

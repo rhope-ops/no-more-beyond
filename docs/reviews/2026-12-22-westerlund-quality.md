@@ -2,6 +2,14 @@
 
 Head of the batch: `c14dde2` (PR #149). Independent review: two fresh read-only reviewers. No code of the batch was changed in the first round.
 
+## Repairs ordered by the coordinator (2026-12-22, late)
+
+- The patrol ship at Vacant Seat (first MAJOR below): already repaired in the batch at `858d7d6`; `dock-cng-fit.mjs` says "fits".
+- Ports and the true-size view now show the new Union and Reach hulls in place of the archived ones. `port-fit.mjs` says "fits" for exu, spc, jsn and mma with no traffic. With 2 h of traffic at Union station 3, `Standing Order` moves 4.6 loads for each visit (the check needs 5); the old hull passed. Owner: Port.
+- Films, war data and the ship builder still use the archived hulls: each film is set by hand on its hull, so a new hull needs a new set-up. The Maintainer decides.
+- Port names "Kite" and "Blade" are now "Split station" and "Thin station".
+- News lines wrap (two lines of news, not three). The focus stays on the enemy tab and returns to "Fight with it". Undo gives the ship its old name back.
+
 ## Second round: `24c8ba7..d6f40d8` (2026-12-22, evening)
 
 Two new fresh reviewers. The sections below "Full lane" describe the older head `c14dde2`.
