@@ -4,51 +4,78 @@
 import { registerHooks } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { check } from './tags.js';
-const HERE = dirname(fileURLToPath(import.meta.url)), FLEETS = ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'xft'];
-export const fingerprint = () => { const h = createHash('sha256'); for (const f of readdirSync(HERE).filter((f) => /^(fleet|roles|colony|arms)-\w+\.js$|^(yard|kit|arms|colony)\.js$|^tag-models\.mjs$/.test(f)).sort()) h.update(f).update(readFileSync(resolve(HERE, f))); return h.digest('hex').slice(0, 16); };
+import { catalog } from './data.js';
+const HERE = dirname(fileURLToPath(import.meta.url)), FLEETS = ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'xft'];
+const entries = (f) => catalog(f).map((q) => ({ id: `${f}/${q.set}/${q.key}`, set: q.set, key: q.key, size: q.size, type: q.type }));
+// the folder of the model files of one set. P and S use their own paint (pal, look)
+const FILE = { A: 'fleet', B: 'fleet', C: 'fleet', P: 'new', S: 'rig', R: 'roles', K: 'colony', Y: 'works', D: 'works' }, NAME = { R: 'roles', K: 'colonies', Y: 'yards', D: 'defences' };
+// every file that a model is built from: the files of the sets in the catalog and all that they import
+function sources() {
+  const seen = new Set(), add = (f) => { if (seen.has(f) || !existsSync(resolve(HERE, f))) return; seen.add(f); for (const [, g] of readFileSync(resolve(HERE, f), 'utf8').matchAll(/(?:from|import)\s*\(?\s*'\.\/([\w.-]+\.js)'/g)) add(g); };
+  for (const f of FLEETS) for (const q of catalog(f)) add(`${FILE[q.set]}-${f}.js`);
+  add('yard.js'); return [...seen].sort();
+}
+export const fingerprint = () => { const h = createHash('sha256'); for (const f of sources()) h.update(f).update(readFileSync(resolve(HERE, f))); h.update(JSON.stringify(FLEETS.map(entries))).update(readFileSync(fileURLToPath(import.meta.url))); return h.digest('hex').slice(0, 16); };
 
-// key -> [kind, size, role, what it can do because of its job]
-const KEYS = {
-  ship1: ['ship', 'small', 'line'], ship2: ['ship', 'large', 'line'], ship3: ['ship', 'capital', 'line'], ship4: ['ship', 'sovereign', 'sovereign'],
-  craft1: ['ship', 'tiny', 'shuttle', 'ferry'], craft2: ['ship', 'small', 'miner', 'mine'], craft3: ['ship', 'tiny', 'tug', 'tow'],
-  role1: ['ship', 'small', 'gunboat'], role2: ['ship', 'small', 'gunship'], role3: ['ship', 'small', 'frigate'], role4: ['ship', 'large', 'missiles'], role5: ['ship', 'large', 'cruiser'], role6: ['ship', 'large', 'freighter', 'carry'], role7: ['ship', 'capital', 'carrier', 'launch'], role8: ['ship', 'capital', 'siege'], role9: ['ship', 'large', 'salvage', 'salvage', 'tow'], role10: ['ship', 'sovereign', 'sovereign'], role11: ['ship', 'tiny', 'drones'], role12: ['ship', 'tiny', 'suit', 'mine'], role13: ['ship', 'tiny', 'probe', 'scout'],
-  station1: ['station', 'outpost', 'port'], station2: ['station', 'base', 'port', 'repair'], station3: ['station', 'city', 'port', 'repair'], colony1: ['colony', 'seat', 'home'], colony2: ['colony', 'normal', 'home'], colony3: ['colony', 'crescent', 'home'],
+// the type of the catalog (data.js) -> [kind, role, what it can do because of its job]. The size comes from the catalog too
+const TYPES = {
+  'Patrol ship': ['ship', 'patrol'], Cruiser: ['ship', 'cruiser'], Flagship: ['ship', 'flagship'], Sovereign: ['ship', 'sovereign'], Gunboat: ['ship', 'gunboat'], Gunship: ['ship', 'gunship'], Frigate: ['ship', 'frigate'], 'Missile ship': ['ship', 'missiles'], 'Siege ship': ['ship', 'siege'],
+  Freighter: ['ship', 'freighter', 'carry'], Trader: ['ship', 'trader', 'carry', 'trade'], 'Clan ship': ['ship', 'clan', 'carry'], Carrier: ['ship', 'carrier', 'launch'], 'Salvage ship': ['ship', 'salvage', 'salvage', 'tow'], Tender: ['ship', 'tender', 'repair'], 'Boarding ship': ['ship', 'boarding', 'board'], 'Radiation ship': ['ship', 'radiation'],
+  Fighter: ['ship', 'fighter'], Drones: ['ship', 'drones'], 'Attack boats': ['ship', 'attack'], Probe: ['ship', 'probe', 'scout'], Shuttle: ['ship', 'shuttle', 'ferry'], 'Guest shuttle': ['ship', 'shuttle', 'ferry'], 'Mining ship': ['ship', 'miner', 'mine'], Tug: ['ship', 'tug', 'tow'], 'Cargo tender': ['ship', 'tender', 'tow', 'ferry'],
+  'Mining suit': ['suit', 'suit', 'mine'], 'Boarding suit': ['suit', 'suit', 'board'],
+  Outpost: ['station', 'port'], Base: ['station', 'port', 'repair'], City: ['station', 'port', 'repair'], Station: ['station', 'port', 'repair'], Shipyard: ['station', 'yard', 'repair', 'build'], Defense: ['station', 'defense'],
+  'Capital colony': ['colony', 'home'], Colony: ['colony', 'home'], 'Colony under construction': ['colony', 'home'], Form: ['ship', 'unknown'],
 };
+const SIZE = { ship: { Craft: 'tiny', Small: 'small', Large: 'large', Capital: 'capital', Sovereign: 'sovereign' }, station: { Small: 'outpost', Medium: 'base', Large: 'city', Huge: 'city' } };
+const COLONY = { 'Capital colony': 'seat', Colony: 'normal', 'Colony under construction': 'crescent' };
 // module name -> tag. '' = nothing worth a tag. A name that is not here stops the tool, so a new module cannot slip through as a gun
 const MODULE = {
   Railgun: 'arms:rail', 'Spine railgun': 'arms:rail', 'Spine gun': 'arms:rail', Drone: 'arms:rail', 'Drone gun': 'arms:rail', 'Broadside gun': 'arms:cannon', Laser: 'arms:laser', 'Nose laser': 'arms:laser', 'Spine beam': 'arms:beam', 'Missile cells': 'arms:missiles', 'Launch tubes': 'arms:missiles', 'Point defence': 'arms:flak', 'Rock thrower': 'arms:rocks',
   'Unknown emitter': 'arms:unknown', 'Small unknown emitter': 'arms:unknown', 'The empty line': 'arms:unknown', 'Full pits': 'arms:unknown', 'Field source (?)': 'has:shield', 'Bends space (?)': 'has:folder', 'Heat source (?)': '', 'Grazing comb': '',
   'Shield emitter': 'has:shield', Sensor: 'has:sensors', Telescope: 'has:sensors', 'Survey head': 'has:sensors', Crane: 'has:crane', 'Mining laser': 'has:cutter', 'Hand laser': 'has:cutter', 'Processing bay': 'has:bay', 'Processing cage': 'has:bay', Greenhouse: 'has:greenhouse', 'Cargo hold': 'cargo:hold', 'Folder engine': 'has:folder',
+  'Spine blade': 'arms:beam', 'Reactor lance': 'arms:beam', 'Missile tube': 'arms:missiles', 'Missile tubes': 'arms:missiles', 'Missile rail': 'arms:missiles', 'Rocket box': 'arms:missiles', 'Cold launcher': 'arms:missiles', 'Wing gun': 'arms:cannon', Tether: 'has:tether', 'Beam organ': 'has:cutter',
+  'Fighter slot': 'has:hangar', 'Carrier bay': 'has:hangar', 'Crew rings': 'has:habitat', 'Crew quarters': 'has:habitat', 'Cold store': 'cargo:hold', Magazine: '', Ammunition: '', 'Fighter magazine': '', 'Mind core': '', 'Mind cells': '', Core: '', 'Xenoform core': '', Cab: '', Cockpit: '', 'Pilot pod': '', 'Yard reactor': '', 'Reactor pack': '', 'Power unit': '', 'Gyro housing': '',
+  'Dart slits': 'arms:missiles', 'Missile slits': 'arms:missiles', 'Fighter slits': 'has:hangar', 'Hull blade': 'arms:beam', 'Upper blade': 'arms:beam', 'Lower blade': 'arms:beam', 'Long blade': 'arms:beam', Beam: 'has:cutter', 'Cutting blade': 'has:cutter', 'X-ray slits': '', 'Cold stores': 'cargo:hold', Ore: 'cargo:hold', Voice: 'has:sensors', 'Guest cabin': 'has:habitat',
+  'Mind store': '', 'First mind store': '', 'Shared mind': '', 'Second mind core': '', 'Second reactor': '', Cell: '',
   Tank: '', 'Air and gas': '', Radiator: '', Drive: '', Reactor: '', Bridge: '', 'Power pack': '', 'Power cell': '', 'Suit power cell': '',
 };
 // what the model cannot say about itself. Only for things that a story can hang on
 const TOLD = {
   'spc/R/role6': ['mood:homely', 'story:family'], 'spc/R/role7': ['mood:homely', 'story:family'], 'spc/R/role9': ['story:spoils'], 'spc/K/colony1': ['mood:homely', 'story:family'], 'spc/K/colony2': ['mood:calm'],
   'exu/R/role9': ['story:spoils'], 'exu/K/colony1': ['mood:grand'], 'gfd/K/colony1': ['mood:grand'], 'gfd/R/role10': ['mood:grand'], 'gfd/R/role9': ['story:spoils'], 'jsn/K/colony1': ['mood:calm'],
-  'nmb/R/role9': ['story:relic', 'story:secret'], 'nmb/K/colony1': ['story:secret', 'story:debt'], 'nmb/R/role13': ['story:secret'], 'mma/K/colony1': ['mood:wrong', 'story:faith'], 'mma/K/colony3': ['mood:wrong', 'story:faith'], 'mma/R/role10': ['mood:wrong', 'story:faith'], 'xft/K/colony1': ['mood:wrong', 'story:relic'], 'xft/K/colony2': ['mood:wrong', 'story:relic'],
+  'nmb/R/role9': ['story:relic', 'story:secret'], 'nmb/K/colony1': ['story:secret', 'story:debt'], 'nmb/R/role13': ['story:secret'], 'mma/K/colony1': ['mood:wrong', 'story:faith'], 'mma/K/colony3': ['mood:wrong', 'story:faith'], 'mma/R/role10': ['mood:wrong', 'story:faith'], 'xft/R/role10': ['mood:wrong', 'story:relic'],
 };
 // `?` = the player cannot see it: everything about a Xenoform but its size, and the weapons of the Navy, which stay behind doors
 const secret = (f, t) => f === 'xft' ? !/^(kind|faction|size|mood|role):/.test(t) : f === 'jsn' && t.startsWith('arms:');
 
-export function modelTags(f, id, key, y, u) {
-  const K = KEYS[key]; if (!K) throw new Error(`No entry for the key ${key}.`); const [kind, size, role, ...can] = K, x = f === 'xft', T = new Set([`kind:${kind}`, `faction:${f}`]);
-  T.add(`size:${x && kind === 'ship' && key !== 'ship4' ? (u.len < 60 ? 'tiny' : u.len < 300 ? 'small' : u.len < 900 ? 'large' : 'capital') : size}`); T.add(`role:${x ? 'unknown' : role}`); if (!x) can.forEach((c) => T.add(`can:${c}`));
-  for (const m of y.mods) { const t = MODULE[m.name]; if (t === undefined) throw new Error(`${id}: the module "${m.name}" has no line in MODULE.`); if (t) T.add(t); }
+export function modelTags(f, q, y) {
+  const x = f === 'xft', T0 = TYPES[q.type]; if (!T0) throw new Error(`${q.id}: the type "${q.type}" has no line in TYPES.`);
+  let [kind, role, ...can] = T0; if (x && /^station/.test(q.key)) kind = 'station'; // a Form has no type that says it
+  const size = kind === 'colony' ? COLONY[q.type] : SIZE[kind === 'station' ? 'station' : 'ship'][q.size]; if (!size) throw new Error(`${q.id}: no size for ${q.size}.`);
+  const T = new Set([`kind:${kind}`, `faction:${f}`, `size:${size}`, `role:${x ? 'unknown' : role}`]); if (!x) can.forEach((c) => T.add(`can:${c}`));
+  for (const m of y.mods) { const t = MODULE[m.name]; if (t === undefined) throw new Error(`${q.id}: the module "${m.name}" has no line in MODULE.`); if (t) T.add(t); }
   if (y.marks.folder) T.add('has:folder'); if (!x && y.all.some((p) => p.o?.hab)) T.add('has:habitat');
   if (y.info.units?.length) T.add('cargo:containers'); else if (y.info.holds?.length || y.info.cans) T.add('cargo:hold');
-  if ([...T].some((t) => t.startsWith('arms:') && t !== 'arms:flak')) T.add('can:fight'); if (!x && [...T].some((t) => t.startsWith('cargo:'))) T.add('can:carry');
-  if (!x && kind !== 'ship') { T.add('can:dock'); if (f !== 'mma') T.add('can:trade'); }
-  for (const t of TOLD[id] || []) T.add(t); return [...T].map(check).sort().map((t) => (secret(f, t) ? `${t}?` : t));
+  if (role === 'sovereign') { T.delete('cargo:containers'); T.delete('cargo:hold'); }
+  if (role === 'sovereign' || [...T].some((t) => t.startsWith('arms:') && t !== 'arms:flak')) T.add('can:fight'); if (!x && [...T].some((t) => t.startsWith('cargo:'))) T.add('can:carry');
+  if (!x && (kind === 'colony' || role === 'port' || role === 'yard')) { T.add('can:dock'); if (f !== 'mma') T.add('can:trade'); }
+  for (const t of TOLD[q.id] || []) T.add(t); return [...T].map(check).sort().map((t) => (secret(f, t) ? `${t}?` : t));
 }
 // one fleet in one process, so that three fleets build at the same time
 async function build(dir, f) {
   registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s, c) });
-  const { Yard, assemble } = await import('./yard.js'), rows = [], m = await import(`./fleet-${f}.js`), sets = { ...m.models, R: (await import(`./roles-${f}.js`)).roles, K: (await import(`./colony-${f}.js`)).colonies };
-  for (const [L, set] of Object.entries(sets)) for (const [key, [name, , fn]] of Object.entries(set)) { if (key === 'mod') continue; const id = `${f}/${L}/${key}`, y = new Yard(m.pal, 'ABRK'.indexOf(L) * 31 + key.length * 7 + (+key.slice(-1) || 0) + 3); fn(y); const u = assemble(y, m.look, 1, f, /^(station|colony)/.test(key)).userData; rows.push([id, name, modelTags(f, id, key, y, u).join(' ')]); }
+  const { Yard, assemble } = await import('./yard.js'), rows = [], mods = {};
+  const load = async (set) => (mods[FILE[set]] ??= await import(`./${FILE[set]}-${f}.js`));
+  for (const q of entries(f)) {
+    const m = await load(q.set), set = NAME[q.set] ? m[NAME[q.set]] : m.models[q.set === 'S' ? 'P' : q.set], entry = set?.[q.key]; if (!entry) throw new Error(`${q.id}: the catalog names it, and ${FILE[q.set]}-${f}.js does not have it.`);
+    const paint = q.set === 'P' || q.set === 'S' ? m : await import(`./fleet-${f}.js`), [name, , fn] = entry, c = q.key;
+    const y = new Yard(paint.pal, 'ABRKYD'.indexOf(q.set) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(y);
+    assemble(y, paint.look, 1, f, /^(station|colony|yard|def)/.test(c)); rows.push([q.id, name, modelTags(f, q, y).join(' ')]);
+  }
   process.stdout.write(JSON.stringify(rows), () => process.exit(0));
 }
 async function main(dir, only) {
