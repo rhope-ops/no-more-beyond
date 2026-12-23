@@ -677,3 +677,36 @@ This changes the reading above:
 - The next message (the Maintainer, 2026-12-23): "let's be more specific: there can be modules at any size ship for producing processed materials from raw materials, but they're less efficient the smaller they are and it's generally not possible to have a self sufficient small ship without giving up other types of weapons and modules. understand? it should be more desirable for a smaller ship to resuuolt then to try and do it on its own" ("resuuolt": resupply)
 
 So: making modules exist for every size of ship. The smaller the module, the more it wastes. No rule forbids a self-sufficient small ship: the room, power, heat and crew do it, because it then has no place for weapons and other modules. For a small ship a dock is the cheaper way, in credits and in days, in the usual case.
+
+## Gates cost no fuel, sandbox first (the Maintainer, 2026-12-23, word for word)
+
+- "gates cost nothing to travel in terms of fuel but a faction can charge a ship to use them". So: a trip through a gate burns nothing. Who holds the gate can ask for a toll. This settles row 43 of the waiting list.
+- "don't worry too much about the campaign yet; get these sandbox sim components and functions working and wired together". So: the sandbox with all systems joined comes first; new campaign work waits.
+
+## Recovered modules, and the crew at the resources (the Maintainer, 2026-12-23, word for word)
+
+- "ok so trying not to destroy an advanced ship now has an incentive beyond resources if a salvageable module can be recovered and repaired. not only does the player "keep it" (at the size it is) the players section gets a significant progress towards the research needed to unlock the technology to make more."
+- "resources: the nature of the crew interacting it with it affects how much is earned or used. veterans of war eat less than a fresh crew member. xeno and cyber humans might eat more. you might want robots working in an electronics module, for instance."
+
+What follows:
+
+1. How a fight was fought decides what is left: a module that was not hit can be recovered whole, a damaged one can be repaired, a destroyed one is scrap. A recovered module keeps its size and tier and fits only a ship with the room for it.
+2. Recovering one gives the research of the player a large step toward making it. One time for each kind and tier: a second one of the same kind teaches little. "the players section" is the player's own research. Nothing goes to a faction by itself. The Maintainer, 2026-12-23: "no, the player can decide to keep the knowledge to themselves, give the module to another faction, their own faction, sell it, etc. many options".
+3. Xenoform modules still cannot be installed: they teach only (earlier decision). A Demiurge piece keeps its own rules.
+4. Who works at a module changes its yield, speed and waste: kind, skill and traits. Robots are good at electronics. Who eats: a veteran less than a recruit, xenohumans and cyborgs more.
+
+## The ship hub shows the real ship and its crew at work (the Maintainer, 2026-12-23, word for word)
+
+- "the ship hub/management screen needs to show every category of ship modules and in real time go to each where crew are so they can be moved/swapped to better optimize their work. show them working, too. just like the shipyard/builder actually adds and removes modules so the player sees their ship as it really is"
+
+## Leaders know only what is reported (the Maintainer, 2026-12-23, word for word)
+
+- "correct, intelligence must be passed back to a faction. if the player salvages a module or gets kills and doesn't tell its leaders, they're blind. there must be an incentive to do withhold info. selling or giving it to another faction might yield rewards"
+
+What follows: kills, finds, recovered modules, places and enemy fleets seen are pieces of news in the hands of the player. For each one the player chooses: report it, keep it, sell or give it to another faction. No credit, trust or bounty without a report. Keeping it has its own gain (an own lead in technology, a find not shared, no blame, a better price elsewhere) and its own risk (it comes out through crew, witnesses or spies).
+
+## Loyalty of the crew (the Maintainer, 2026-12-23, word for word)
+
+- "give crew a loyalty modifier for the captain and their original faction vs current faction (if they were rescued or hired for instance) that affects their performance. if a player withholds information at a station but their crew are loyal to the faction more than their captain they might share what they know"
+
+What follows: each person has three loyalties: to the captain, to the faction they come from, to the faction they serve now. They change how well that person works and fights, most of all against their own people. At a station each person who knows a withheld thing and is more loyal to the faction there than to the captain can tell it. The player can see the risk first (who, how likely) and act: pay, trust, leave them on board, send them away, or report it.
