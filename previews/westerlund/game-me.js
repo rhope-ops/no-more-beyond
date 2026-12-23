@@ -7,6 +7,7 @@ import { hexAt, apart, content, seenAs } from './game-hex.js';
 import { field } from './game-sight.js';
 import { load, toShip } from './ship-rules.js';
 import { ROT } from './game-war.js';
+import { tankOf } from './join-supply.js';
 // every number is a sample
 export const HOLD = [3e5, 3e6, 2e7, 5e7], TANK = [260, 1500, 6000, 9000];  // kg by size of the ship: goods, and nevenite in its own vault
 export const REPAIR = { credits: 14000, days: 16 }, SHIP = 'yard:small';                    // for a small ship that is broken completely. The larger sizes cost 4 times more each
@@ -16,7 +17,8 @@ export const FIRST = { ok: false, why: 'First answer the ship in front of you.' 
 export const START = { credits: 40000, nevenite: 200 };
 const CAP = { yard: 'Second Shift' }, clip = (n, a, b) => Math.max(a, Math.min(b, n));
 export const nameOf = (s) => s.name || HULLS[s.hull]?.name || CAP[s.hull.split(':')[0]] || 'A ship';
-export const room = (s) => HOLD[cls(s)] - Object.entries(s.hold).reduce((n, [g, kg]) => n + (g === 'nevenite' ? 0 : kg), 0);
+// what fits into the tanks and magazines (join-supply.js) takes no space of the cargo
+export const room = (s) => { const T = tankOf(s); return HOLD[cls(s)] - Object.entries(s.hold).reduce((n, [g, kg]) => n + (g === 'nevenite' ? 0 : Math.max(0, kg - (T[g] || 0))), 0); };
 export const fieldOf = (w, at) => { const hex = hexAt(w, at); return hex ? field(w, hex, !!w.places[at]?.tags.includes('war:front')) : null; };
 export const newShip = (x, at, hull = SHIP) => x.ship({ hull, own: 'me', at, crew: CREW, name: 'Second Shift', tags: ['can:fight', 'can:carry'] });
 export const welcome = (w, at) => { const own = w.places[at]?.kind === 'gate' ? null : w.places[at]?.own; return !!own && (own === 'free' || own === w.me.faction || !['war', 'cold'].includes(rel(w, 'me', own))); }; // the employer always deals with you
@@ -43,7 +45,7 @@ export const FIND = { wreck: { act: 'search', days: 2 }, cache: { act: 'search',
 // pirates with a talk of their own answer there, not here
 const talks = (x, m) => m.f === 'pir' && x.ask('pirates', 'talks', { ship: m.ship }) === true, THEIRS = { ok: false, why: 'Use the talk of the pirates.' };
 // what the player owes for tolls: { faction: credits }. With the leaders in the game it stands in their book, beside their loans
-const tolls = (w, my) => { const D = w.sys.leaders?.C?.debts; return D ? Object.fromEntries(Object.entries(D).filter(([, d]) => !d.loan && d.sum > 0).map(([f, d]) => [f, d.sum])) : my.owe; };
+const tolls = (w, my) => { const C = w.sys.leaders?.C, D = C?.tolls || C?.debts; return D ? Object.fromEntries(Object.entries(D).filter(([, d]) => !d.loan && d.sum > 0).map(([f, d]) => [f, d.sum])) : my.owe; };
 // pays a share of the money for it. Gives the sum
 function settle(w, my, x, share) { let n = 0; const D = tolls(w, my); for (const f in D) { const k = Math.floor(Math.min(D[f], (w.money.me || 0) * share)); if (!(k > 0) || !x.pay('me', f, k, 'gate debt')) continue; n += k; if (D !== my.owe) x.say('gate.paid', { faction: f, credits: k }); else if (!(my.owe[f] -= k)) delete my.owe[f]; } return n; }
 // broken or in the hands of somebody else: the player is in a pod
