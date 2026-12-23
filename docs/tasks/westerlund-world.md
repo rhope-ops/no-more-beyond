@@ -16,7 +16,7 @@
 - **Gates** (`game-gates.js`): places of the kind `gate` with `link`, the gate at the other end; the only way between stars. The holder of the far end decides: `x.ask('gates', 'pass', { from, to, who })` gives { ok, toll, why, by }, and the answer of `leaders.pass` counts first. A gate changes its holder by a raid and is never razed. Free ports: owner `free`, one in each star system, for everybody. Events: `gate.debt` { faction, credits } `thieves` { at, credits }.
 - **Far star systems:** do your work for the star system of the player each day, and for the others each 30th day in one step, so that a day costs the same with 24 of them.
 
-**A system** is one new file, `join-<id>.js`, without drawing. Your rules stay in your own files. Do not edit `game-*.js`: I add your line to the list.
+**A system** is one new file, `join-<id>.js`, without drawing. Your rules stay in your own files. Do not edit `game-*.js`: I add your line to the list. Each act needs a control in `game-panels.js`, or a reason there.
 ```js
 export default { id: 'rescue', v: 1, up: {}, after: ['war'], every: 1,  // v: version of your part; up: { 1: (old) => new } brings version 1 to 2. after: who runs first. every: days between steps, from day 0 (0: only events)
   start: (w, x) => ({ calls: [] }),                                     // also called when an old save has no part of yours: do not assume day 0
