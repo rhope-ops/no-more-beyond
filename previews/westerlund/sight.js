@@ -11,11 +11,13 @@ export function sees(b, k) { const F = b.sides[1 - k], q = [0, 0, 0]; for (const
 const part = (p, free) => ({ i: p.i, kind: p.kind, arm: p.arm, name: p.name, p: p.p, seats: p.seats, run: p.run, open: p.open && free, line: free, plate: p.plate, mw: p.mw, kg: p.kg, ok: p.ok, hurt: p.hurt, people: p.people });
 const shield = (s) => ({ has: s.has, on: s.on, cap: s.cap, Q: s.Q, cool: s.cool, broke: s.broke, stun: s.stun || 0 }), flak = (f) => ({ barrage: f?.barrage || 0, silent: f?.silent || 0 });
 const NOBODY = { fleet: null, name: null, parts: [], citadel: null, shield: { has: false, on: false, cap: 0, Q: 0, cool: 0, broke: false, stun: 0 }, hot: false, flak: { barrage: 0, silent: 0 } };
-export function sight(b, k, plan = null) {
+// with the height: place is [x, z, y]. The height of a ship that is not seen is the one of its last place
+export function sight(b, k, plan = null) { const v = known(b, k, plan), S = b.sides[k]; if (v.seen === 'now') v.place[2] = b.sides[1 - k].y || 0; else if (v.place) v.d = Math.max(3000, Math.hypot(dot(S.at, v.place), (S.y || 0) - (v.place[2] || 0))); return v; }
+function known(b, k, plan) {
   const S = b.sides[k], F = b.sides[1 - k], T = S.track, L = look(b, k, S.sees ? plan : null), E = eyes(b, S), missiles = b.fly.filter((m) => m.side !== k && m.kind !== 'slug' && b.canSee(k, m)).map((m) => ({ kind: m.kind, eta: m.t1 - b.t })).sort((x, y) => x.eta - y.eta);
   const own = { k, push: L.push, t: b.t, turn: b.turns, q: L.q, own: S, missiles, mine: b.fly.filter((m) => m.side === k).map((m) => ({ kind: m.kind, eta: m.t1 - b.t, J: m.J || 0 })), signs: signs(b, k) };
-  if (S.sees) return { ...own, seen: 'now', age: 0, place: [F.at[0], F.at[1], F.y || 0], d: L.d, drift: L.drift, c: L.c, leaks: L.leaks, foe: { fleet: L.foe.fleet, name: L.foe.name, flees: L.foe.flees, parts: L.foe.parts.map((p) => part(p, E.some((e) => !block(b.rocks, e, world(F, F.P[p.i].p))))), citadel: L.foe.citadel, shield: shield(L.foe.shield), hot: L.foe.hot, wide: L.foe.wide, soft: L.foe.soft, trips: L.foe.trips, flak: flak(L.foe.flak) } };
-  if (T) return { ...own, seen: 'memory', age: b.t - T.t, place: [...T.at], d: Math.max(3000, Math.hypot(dot(S.at, T.at), (S.y || 0) - (T.at[2] || 0))), drift: 0, c: 0, leaks: [], foe: { ...T.foe, parts: T.foe.parts.map((p) => ({ ...p, line: false })), shield: { ...T.foe.shield }, flak: { ...T.foe.flak } } };
+  if (S.sees) return { ...own, seen: 'now', age: 0, place: [...F.at], d: L.d, drift: L.drift, c: L.c, leaks: L.leaks, foe: { fleet: L.foe.fleet, name: L.foe.name, flees: L.foe.flees, parts: L.foe.parts.map((p) => part(p, E.some((e) => !block(b.rocks, e, world(F, F.P[p.i].p))))), citadel: L.foe.citadel, shield: shield(L.foe.shield), hot: L.foe.hot, wide: L.foe.wide, soft: L.foe.soft, trips: L.foe.trips, flak: flak(L.foe.flak) } };
+  if (T) return { ...own, seen: 'memory', age: b.t - T.t, place: [...T.at], d: Math.max(3000, dot(S.at, T.at)), drift: 0, c: 0, leaks: [], foe: { ...T.foe, parts: T.foe.parts.map((p) => ({ ...p, line: false })), shield: { ...T.foe.shield }, flak: { ...T.foe.flak } } };
   return { ...own, seen: 'never', age: null, place: null, d: 15000, drift: 0, c: 0, leaks: [], foe: NOBODY }; // 15 km: a word for "near", so that plan() has a number
 }
 // what stays in the memory when the line is lost
