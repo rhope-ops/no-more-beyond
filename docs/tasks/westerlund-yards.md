@@ -46,10 +46,10 @@
 | yard5 Lead Time | 2.2 km | 12,800 / 6,700 | 2 | 1 MB |
 | yard6 Work in Progress | 5.7 km | 29,800 / 9,500 | 3 | 3 MB |
 | yard7 Economies of Scope | 11.1 km | 53,200 / 20,500 | 5 | 7 MB |
-| yard8 Critical Path | 21.0 km | 74,200 / 25,900 | 6 | 14 MB |
+| yard8 Critical Path | 21.0 km | 74,200 / 25,900 | 6 | 19 MB |
 | def5 Exclusion Clause | 5.7 km | 23,200 / 0 | 0 | 14 MB |
 
 - Surface: that of `works-form.js` and the pearl of the fleet, which adds 2 reads of the noise volume for each pixel. Light cells: `info.cell` in metres.
-- Test: `THREE_DIR=... node --test works-nmb.test.mjs`: each ship can leave its dock with about 10 m free on all sides (its own dock walls swing out first), triangle limits, archive. The clip and connect checks are clear.
+- Test: `THREE_DIR=... node --test works-nmb.test.mjs`: each complete ship can leave its dock with about 10 m free on all sides (only the walls of its own dock swing out first), triangle limits, archive. The clip and connect checks are clear.
 - Open: 62 of 1,890 test missiles (3 %) touch the fort when the target is on the other side, because a salvo uses all magazines in turn (`own-fire.js`).
 - Not measured: frame rate on a graphics card.
