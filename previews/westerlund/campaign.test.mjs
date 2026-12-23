@@ -1,11 +1,11 @@
 // Tests of the nine campaigns and the 20 backgrounds. No three.js. Run: node --test campaign.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { begin, current, waiting, options, choice, finish, stage, show, asPlay, play, tick, sample, faults, fight, holds, names, read, mission, isShip, ACCEPTS, ACTS, SKILLS, NEED, LINKS, HITS } from './campaign.js';
+import { begin, current, waiting, options, choice, finish, stage, show, asPlay, play, tick, sample, faults, fight, holds, names, read, mission, isShip, ACCEPTS, ACTS, SKILLS, NEED, LINKS, HITS, POWERS } from './campaign.js';
 import { BACKGROUNDS, SANDBOX_ONLY } from './backgrounds.js';
 import { STORIES } from './campaigns.js';
 import { MISSIONS, PLAY } from './training.js';
-import { VOCAB, fits } from './tags.js';
+import { fits } from './tags.js';
 import { RELATIONS } from './quests.js';
 import { sampleWorld } from './quest-world.js';
 import { newRun, start, steps, open, found, failed, lose, wrecked } from './run.js';
@@ -16,7 +16,7 @@ import { game } from './leaders-try.mjs';
 import { isMe, head } from './leaders.js';
 import { FACTION } from './leaders-data.js';
 
-const FACTIONS = VOCAB.faction.filter((f) => f !== 'xft'), ALL = Object.values(STORIES).flatMap((s) => Object.values(s.missions)), OWN = Object.keys(BACKGROUNDS).filter((k) => BACKGROUNDS[k].faction);
+const FACTIONS = POWERS.filter((f) => f !== 'xft'), ALL = Object.values(STORIES).flatMap((s) => Object.values(s.missions)), OWN = Object.keys(BACKGROUNDS).filter((k) => BACKGROUNDS[k].faction);
 const nexts = (m) => [m.next].flat(1).map((x) => (Array.isArray(x) ? x[1] : x)).filter(Boolean), opts = (m) => choice(m)?.options || [];
 // each way that a player can end a mission
 const results = (s) => { const m = current(s); if (m.moments) { const n = m.moments.filter((x) => !x.only || x.only === s.bg).length; return m.results.map((r) => ({ moments: Array.from({ length: n }, (_, i) => i < r.from) })); } const c = options(s).filter((o) => o.open); return [...(choice(m) ? c.map((o) => ({ choice: o.i })) : [{}]), { ok: false }]; };
@@ -43,7 +43,7 @@ test('20 backgrounds: 9 factions with 2 each and 2 only for a sandbox, and each 
   assert.equal(Object.keys(BACKGROUNDS).length, 20); assert.equal(SANDBOX_ONLY.length, 2); for (const f of FACTIONS) assert.equal(OWN.filter((k) => BACKGROUNDS[k].faction === f).length, 2, f);
   for (const [k, b] of Object.entries(BACKGROUNDS)) {
     assert.ok(isShip(b.ship), `${k}: ${b.ship}`); assert.ok(b.name && b.who && b.reason && b.place && b.strength.text && b.burden.text && Object.keys(b.mods).length >= 2, k); assert.ok(b.money >= 0 && b.debt >= 0 && b.crew >= 0, k);
-    for (const x of Object.keys(b.skills)) assert.ok(SKILLS.includes(x), `${k}: ${x}`); for (const f of Object.keys(b.standing)) assert.ok(VOCAB.faction.includes(f), `${k}: ${f}`); for (const x of [b, ...Object.values(b.families || {})].flatMap((q) => Object.keys(q.leaders))) { const [f, q] = x.split('/'), G = FACTION[f]; assert.ok(G.seats.some(([id]) => id === q) || Object.keys(G.families || {}).some((n) => n.toLowerCase() === q), `${k}: ${x}`); } if (b.faction) assert.ok(ACCEPTS[b.faction].includes(b.body), k);
+    for (const x of Object.keys(b.skills)) assert.ok(SKILLS.includes(x), `${k}: ${x}`); for (const f of Object.keys(b.standing)) assert.ok(POWERS.includes(f), `${k}: ${f}`); for (const x of [b, ...Object.values(b.families || {})].flatMap((q) => Object.keys(q.leaders))) { const [f, q] = x.split('/'), G = FACTION[f]; assert.ok(G.seats.some(([id]) => id === q) || Object.keys(G.families || {}).some((n) => n.toLowerCase() === q), `${k}: ${x}`); } if (b.faction) assert.ok(ACCEPTS[b.faction].includes(b.body), k);
     for (const x of Object.values(b.families || {})) assert.ok(isShip(x.ship) && Object.keys(x.leaders).length, k);
   }
 });
@@ -88,7 +88,7 @@ test('leadership comes only by the certain choices, and once at most a change of
   assert.ok(NEED.own > NEED.other); const no = { ...LINKS, seat: () => ({ ok: false, why: 'Not today.' }) }; let s = { ...begin({ bg: 'nmb.pilot' }), at: 'nmb.general-meeting', claim: 9 }; assert.equal(finish(s, { choice: 0 }).leads, 'nmb'); const was = s; s = finish(s, { choice: 0 }, no); assert.deepEqual(s, { ...was, refused: { true: 'Not today.' } }); assert.ok(!options(s)[0].open && options(s)[0].why === 'Not today.' && options(s)[1].open); assert.equal(finish(s, { choice: 0 }), s); let z = { ...begin({ bg: 'asi.splinter' }), at: 'asi.one', claim: 9 }; z = finish(z, { choice: 0 }, { ...LINKS, seat: ({ how }) => ({ ok: how === 'apart', why: 'No.' }) }); assert.ok(!options(z)[0].open && options(z)[1].open, 'one refusal does not close the other way'); assert.equal(finish(z, { choice: 1 }).leads, 'asi');
 });
 test('a change of faction works for each body that can make it', () => {
-  const pairs = new Set(); for (const k of OWN) for (const s of walk(k).missions.values()) for (const [i, o] of opts(current(s)).entries()) if (o.go) { const n = finish({ ...s, turned: false, set: { ...s.set }, skills: Object.fromEntries(SKILLS.map((x) => [x, 9])), standing: Object.fromEntries(VOCAB.faction.map((f) => [f, 5])) }, { choice: i }); if (n.at !== o.go) continue; assert.ok(ACCEPTS[n.of].includes(n.body), `${k} with a ${n.body} body goes to ${n.of}`); assert.equal(n.claim, 0); pairs.add(`${s.of}>${n.of}`); }
+  const pairs = new Set(); for (const k of OWN) for (const s of walk(k).missions.values()) for (const [i, o] of opts(current(s)).entries()) if (o.go) { const n = finish({ ...s, turned: false, set: { ...s.set }, skills: Object.fromEntries(SKILLS.map((x) => [x, 9])), standing: Object.fromEntries(POWERS.map((f) => [f, 5])) }, { choice: i }); if (n.at !== o.go) continue; assert.ok(ACCEPTS[n.of].includes(n.body), `${k} with a ${n.body} body goes to ${n.of}`); assert.equal(n.claim, 0); pairs.add(`${s.of}>${n.of}`); }
   const to = new Set([...pairs].map((p) => p.split('>')[1])); for (const f of FACTIONS) if (f !== 'asi') assert.ok(to.has(f), `nobody can go over to ${f}`); assert.ok(!to.has('asi'));
   for (const k of OWN) for (const l of walk(k).led) { const [f, body] = l.split('/'), must = { mma: 'meta', cng: 'digital', jsn: 'cyber', asi: 'machine' }[f]; assert.ok(!must || must === body, `${k} leads ${f} in a ${body} body`); }
   console.log(`# ways to another faction: ${[...pairs].sort().join(', ')}`);
@@ -143,7 +143,7 @@ test('the real leaders give the seat: for the own faction, for a newcomer and fo
 test('what the player did with the work of the trail reaches the hunt', () => { for (const [work, holds] of [['keep', true], ['give', false], ['leave', false]]) { const H = newHunt(); settle(H, { work, of: 'uic' }, 'door', 9); assert.equal(holding(H), holds); assert.equal(H.friend, work === 'give' ? 'uic' : null); } });
 test('each effect that an option can write changes the state, and a war of the story stays after every result', () => {
   const kinds = { crew: (a, b, o) => b.crew === o.crew, ship: (a, b, o) => b.ship === o.ship && b.hull === 100, body: (a, b, o) => b.body === o.body, work: (a, b, o) => b.work === o.work, claim: (a, b, o) => b.claim === a.claim + o.claim, set: (a, b, o) => [o.set].flat().every((k) => b.set[k]), learn: (a, b, o) => Object.keys(o.learn).every((k) => b.skills[k] > a.skills[k]), end: (a, b, o) => b.end === o.end, seat: (a, b) => b.leads === b.of, go: (a, b, o) => b.at === o.go && b.turned, war: (a, b, o) => o.war.every((p) => b.pairs[[...p].sort().join('|')] === 'war'), peace: (a, b, o) => o.peace.every((p) => b.pairs[[...p].sort().join('|')] === 'peace') }, seen = new Set();
-  for (const m of ALL) for (const [i, o] of opts(m).entries()) { const bg = OWN.find((k) => [o.if].flat(2).includes(k)) || OWN.find((k) => BACKGROUNDS[k].faction === m.faction), a = { ...begin({ bg }), at: m.id, claim: 5, body: { mma: 'meta', cng: 'digital', jsn: 'cyber', asi: 'machine' }[m.faction] || 'baseline', set: Object.fromEntries(names(o.if).filter((n) => JSON.stringify(o.if).includes(n) && !JSON.stringify(o.if).includes(`!${n}`)).map((n) => [n, true])), skills: Object.fromEntries(SKILLS.map((k) => [k, 5])), standing: Object.fromEntries(VOCAB.faction.map((f) => [f, 5])) }, b = finish(a, { choice: i }); assert.notEqual(b, a, `${m.id}/${i}`); for (const [k, good] of Object.entries(kinds)) if (o[k] !== undefined) { seen.add(k); assert.ok(good(a, b, o), `${m.id}/${i}: ${k}`); } }
+  for (const m of ALL) for (const [i, o] of opts(m).entries()) { const bg = OWN.find((k) => [o.if].flat(2).includes(k)) || OWN.find((k) => BACKGROUNDS[k].faction === m.faction), a = { ...begin({ bg }), at: m.id, claim: 5, body: { mma: 'meta', cng: 'digital', jsn: 'cyber', asi: 'machine' }[m.faction] || 'baseline', set: Object.fromEntries(names(o.if).filter((n) => JSON.stringify(o.if).includes(n) && !JSON.stringify(o.if).includes(`!${n}`)).map((n) => [n, true])), skills: Object.fromEntries(SKILLS.map((k) => [k, 5])), standing: Object.fromEntries(POWERS.map((f) => [f, 5])) }, b = finish(a, { choice: i }); assert.notEqual(b, a, `${m.id}/${i}`); for (const [k, good] of Object.entries(kinds)) if (o[k] !== undefined) { seen.add(k); assert.ok(good(a, b, o), `${m.id}/${i}: ${k}`); } }
   assert.deepEqual([...seen].sort(), Object.keys(kinds).sort());
   for (const m of ALL) if (m.war) for (const r of [{ ok: false }, { moments: [] }]) if (!!m.moments === !!r.moments) { const s = finish({ ...begin({ bg: OWN.find((k) => BACKGROUNDS[k].faction === m.faction) }), at: m.id }, r); for (const p of m.war) assert.equal(s.pairs[[...p].sort().join('|')], 'war', m.id); }
 });

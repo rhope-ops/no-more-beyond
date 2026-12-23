@@ -2,16 +2,15 @@
 // The rules are in campaign.js. Here: money, crew, standing and the ship live in the world, so each result reads them there first and changes them only through the tools.
 //   acts    begin { bg, family, save }   once, for a new game        end { ok, choice, moments, ship }   the result of the mission of now (as in finish())
 //   events  story.begin { bg, faction, body, leaders } · story.mission { id, how } · story.war { a, b } · story.peace { a, b } · story.turn { to } · story.seat { faction, how, body, claim } · story.work { work, faction } · story.end { end }
-import { begin, current, waiting, options, price, finish, show, holds, fight as gets, asPlay, LINKS, mission, pair } from './campaign.js';
+import { begin, current, waiting, options, price, finish, show, holds, fight as gets, asPlay, LINKS, mission, pair, POWERS } from './campaign.js';
 import { BACKGROUNDS } from './backgrounds.js';
 import { searchLinks } from './campaign-search.js';
-import { VOCAB } from './tags.js';
 import { CONTENT } from './content.js';
 import { HULLS } from './intel-data.js';
 import { burn, way, cls } from './game-map.js';
 import { TANK } from './game-me.js';
 
-const F = VOCAB.faction, TEN = 10, CREW = { tiny: 2, small: 14, large: 60, capital: 200, sovereign: 600 }; // CREW: sample, for a hull that the fights do not know
+const F = POWERS, TEN = 10, CREW = { tiny: 2, small: 14, large: 60, capital: 200, sovereign: 600 }; // CREW: sample, for a hull that the fights do not know
 const TAGS = new Map(CONTENT.map(([id, name, t]) => [id.replaceAll('/', '-'), { model: id, name, tags: t.replaceAll('?', '').split(' ') }])), hull = (model) => model.replaceAll('/', '-');
 const STOCK = { nevenite: 2000, parts: 2e6, plate: 2e6, fuel: 1e6, food: 2e6 }; // sample: kg in a port that the story makes, so that nobody is stuck there. Nevenite: the economy session asked for 2,000, more would halve the price
 const key = (f) => [f, 'me'].sort().join('|'), mine = (w) => w.ships[w.me.ship], stands = (w, f) => w.standing[key(f)] ?? 0;

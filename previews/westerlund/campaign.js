@@ -17,7 +17,7 @@
 //   work          'keep' | 'give' | 'leave': what happens to the work of the Demiurges that the trail found (hunt.js)
 //   moments       of the battle: { skill, moment, test, well, badly, only? }; results: { from, tier, title, text, ship, crew, debt }
 // state: plain data, so a save can hold it as it is
-import { VOCAB, parse, fits, change, wreck, now } from './tags.js';
+import { parse, fits, change, wreck, now } from './tags.js';
 import { CONTENT } from './content.js';
 import { place, placeTags } from './space-gen.js';
 import { COSTS, RELATIONS, make, faults as questFaults, random } from './quests.js';
@@ -26,6 +26,7 @@ import { BACKGROUNDS } from './backgrounds.js';
 import { STORIES } from './campaigns.js';
 import { ngPlus } from './runsave.js';
 
+export const POWERS = ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'uic', 'asi', 'xft']; // who can have a view of the player. The makers (dem in tags.js) are not there to have one
 export const ACTS = ['open', 'battle', 'rise', 'war', 'join', 'lead', 'trail', 'home'];
 export const SKILLS = ['gunnery', 'helm', 'engineering', 'command', 'trade', 'science', 'diplomacy'];
 export const NEED = { own: 4, other: 3 }; // of the claim (votes, shares ...), before the last step to leadership
@@ -66,7 +67,7 @@ export function begin({ bg, seed = 0, family, save } = {}) {
   const kin = b.families && b.families[family || Object.keys(b.families)[0]]; if (family && !kin) throw new Error(`No family "${family}".`);
   const run = save?.run || 1, ng = ngPlus(run, seed), skills = Object.fromEntries(SKILLS.map((k) => [k, (b.skills[k] || 0) + (kin?.skills[k] || 0)]));
   return { v: 1, seed, run, points: save?.points || 0, bg, family: kin ? family || Object.keys(b.families)[0] : null, own: b.faction, of: b.faction, mode: b.faction ? 'campaign' : 'sandbox', at: b.faction ? STORIES[b.faction].open[bg] : null,
-    ship: kin?.ship || b.ship, crew: b.crew, money: b.money, debt: b.debt, hull: 100, days: 0, body: b.body, skills, standing: Object.fromEntries(VOCAB.faction.map((f) => [f, b.standing[f] || 0])), leaders: { ...b.leaders, ...kin?.leaders }, bonds: [],
+    ship: kin?.ship || b.ship, crew: b.crew, money: b.money, debt: b.debt, hull: 100, days: 0, body: b.body, skills, standing: Object.fromEntries(POWERS.map((f) => [f, b.standing[f] || 0])), leaders: { ...b.leaders, ...kin?.leaders }, bonds: [],
     claim: b.mods.claim || 0, tier: null, turned: false, leads: null, work: null, set: {}, refused: {}, pairs: Object.fromEntries(ng.wars.map(([x, y]) => [pair(x, y), 'war'])), strength: ng.strength, events: ng.events, log: [], end: null };
 }
 export const current = (s) => (s.end ? null : mission(s.at));
@@ -193,7 +194,7 @@ export function sample(until, fail = []) {
 // ---------- every mistake that a writer can make in a mission, as text
 const EFFECTS = ['text', 'cost', 'then', 'gain', 'if', 'why', 'set', 'claim', 'learn', 'go', 'body', 'ship', 'crew', 'seat', 'war', 'peace', 'work', 'end', 'later'];
 export function faults(m) {
-  const out = questFaults(m), no = (t) => out.push(t), known = (c, where) => names(c).forEach((n) => { if (n.includes('.')) { const [g, k] = n.split('.'); if (!(g === 'skill' && SKILLS.includes(k)) && !(g === 'standing' && VOCAB.faction.includes(k))) no(`${where}: no value "${n}"`); } }), roles = Object.keys(m.needs);
+  const out = questFaults(m), no = (t) => out.push(t), known = (c, where) => names(c).forEach((n) => { if (n.includes('.')) { const [g, k] = n.split('.'); if (!(g === 'skill' && SKILLS.includes(k)) && !(g === 'standing' && POWERS.includes(k))) no(`${where}: no value "${n}"`); } }), roles = Object.keys(m.needs);
   const text = (t, where) => { for (const [, k] of (t || '').matchAll(/\{(\w+)(?:\.at)?\}/g)) if (!roles.includes(k)) no(`${where}: no role "${k}"`); }, to = (id, where) => { if (!mission(id)) no(`${where}: no mission "${id}"`); };
   if (!ACTS.includes(m.act)) no(`no act "${m.act}"`); if (!m.place) no('no place');
   if (m.act !== 'home') { const l = ways(m.next); l.forEach(([c, id]) => { known(c, 'next'); to(id, 'next'); }); if (l.at(-1)[0] !== undefined) no('next: the last way needs no condition'); }
