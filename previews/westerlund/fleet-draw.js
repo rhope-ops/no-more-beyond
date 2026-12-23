@@ -10,7 +10,7 @@ import { SKIN } from './skin.js';
 import { motionTo as motion } from './yard.js';
 import { bounced } from './sound-fight.js';
 import { hotHull } from './fx-fire.js';
-import { HEAT, volume, rn } from './fx-core.js';
+import { HEAT, volume, rn, flashOf } from './fx-core.js';
 import { mould, LEVELS } from './fleet-class.js';
 import { Host, STEP, PIECE, POD, RIB, HEAD, SPHERES, stepAt } from './fleet-host.js';
 export const DELAY = STEP * 1.6;
@@ -123,7 +123,7 @@ export class Fleet {
     const v = this.vfx, B = this.v2; if (e.k === 'plate') { const own = s.T.plates ??= new Array(1024).fill(null); let o = own[e.id & 1023]; /* each thread counts its own plates */ if (e.look) { const l = e.look, k = l[0], r = v.scrap.k[k < .62 ? 0 : k < .88 ? 1 : 2].r, a = l[1] * 6.2832, z = l[2] * 2 - 1, q = sqrt(1 - z * z); o = own[e.id & 1023] = { id: e.id, r, w: e.t, life: 40, at: [], S: [e.size, .6 + l[3] * .9, e.T * (.75 + l[4] * .4), l[5]], X: [cos(a) * q, z, sin(a) * q, .3 + l[6] * 3.4] }; } if (o?.id === e.id) { if (e.cut) for (const q of o.at.splice(e.cut)) if (o.r.n - q.n <= o.r.max) { o.r.a.iL.setX(q.i, -1); o.r.touch(q.i); } v.scrap.legs({ legs: e.legs, tag: o }); if (e.look && e.legs[1]) bounced(e.legs[1].t, e.size); } return; }
     if (e.k === 'out') { const m = s.C.mods.find((q) => q.unit === e.unit && q.mod === e.mod); if (m.stop >= 0 && s.stop[m.stop] < 0) s.stop[m.stop] = e.t; if (m.jet >= 0) s.jets[m.jet] = 0; return; }
     B.set(e.p[0], e.p[1], e.p[2]); const N = this.v1.set(e.n[0], e.n[1], e.n[2]);
-    if (e.k === 'blast') { if (e.rest) { const i = s.hits++ % 16; s.u.uHit.value[i].set(e.rest[0], e.rest[1], e.rest[2], e.r * (e.line ? 1 : 1.15)); s.marks[i] = e.t; } if (e.line) { v.sparks(B, N, { n: 80, v: 120, size: .12 }); v.blast(B, e.r * .55, { n: N, scrap: 0, sparks: 30 }); } else if (e.r >= 90) v.reactor(B, e.r * .8, { scrap: 0 }); else v.blast(B, e.r, { n: N, scrap: 0 });
+    if (e.k === 'blast') { if (e.rest) { const i = s.hits++ % 16; s.u.uHit.value[i].set(e.rest[0], e.rest[1], e.rest[2], e.r * (e.line ? 1 : 1.15)); s.marks[i] = e.t; } const r = flashOf(e.r, s.len); if (e.line) { v.sparks(B, N, { n: 80, v: 120, size: .12 }); v.blast(B, r * .55, { n: N, scrap: 0, sparks: 30 }); } else if (r >= 90) v.reactor(B, r * .8, { scrap: 0 }); else v.blast(B, r, { n: N, scrap: 0 });
       e.jets.forEach(([cell, d], i) => { if (this.jets.length > 60) return; const q = V(d[0], d[1], d[2]), o = i === 0 ? v.flame(B, q, { r: max(.35, e.r * .05), dur: 1.5 + rn() * 3 }) : v.leak(B, q, { r: max(.3, e.r * .035), v: 30 + e.r * 1.6, dur: 2.5 + rn() * 4 }); this.jets.push({ s, o, cell, at: o.at }); }); }
     else if (e.k === 'fire' && this.jets.length < 60) { const q = N.clone(), o = v.flame(B, q, { r: e.s * (.1 + rn() * .12), dur: 1 + rn() * 2.4, T: 2.1 + rn() * .6 }); this.jets.push({ s, o, cell: e.cell, at: o.at }); v.sparks(B, q, { n: 7, v: 26, size: .1, T: 2.2 }); }
   }
