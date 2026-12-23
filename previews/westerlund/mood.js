@@ -60,7 +60,7 @@ export function worked(crew, ship, days, { fits = 0, player = null } = {}) {
   if (crew.brew > 0) news.push({ kind: crew.brew >= WARN ? 'mutiny' : 'brewing', say: crew.brew >= WARN ? 'The crew takes the ship.' : `${crew.name(head(crew))} speaks against you, and people listen.` }); if (bill) news.push({ kind: 'payday', due: bill, say: `Payday. The crew gets ${bill.toLocaleString('en-US')} credits.` }); return news;
 }
 // at a dock. What they still had to get is lost for them: unpaid says how much, and their faction hears of it
-export function dock(crew) { crew.away = 0; const l = here(crew).filter((i) => angry(crew, i)); if (!l.length) return { left: [], unpaid: 0 }; const n = here(crew).length, share = Math.round(crew.debt * l.length / n), unpaid = Math.round(share + sum(l, (i) => owed(crew, i))), left = l.map((i) => ({ ...crew.who(i), name: crew.name(i) })); crew.debt -= share; crew.drop(new Set(l)); succeed(crew); crew.brew = 0; return { left, unpaid }; }
+export function dock(crew, more = []) { crew.away = 0; const l = here(crew).filter((i) => angry(crew, i) || more.includes(i)); if (!l.length) return { left: [], unpaid: 0 }; const n = here(crew).length, share = Math.round(crew.debt * l.length / n), unpaid = Math.round(share + sum(l, (i) => owed(crew, i))), left = l.map((i) => ({ ...crew.who(i), name: crew.name(i) })); crew.debt -= share; crew.drop(new Set(l)); succeed(crew); crew.brew = 0; return { left, unpaid }; }
 
 // ---- mutiny: a real event, some stay loyal. The Maintainer: talk, pay, fight with the marines, or give up the ship
 export const AGAIN = 90; // days until rebels listen to a second talk
