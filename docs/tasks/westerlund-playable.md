@@ -62,10 +62,10 @@ Rules of 2026-12-23 (order of the coordinator, all in `battle.js`; `play-choice.
 | open (c1) | 69 to 88% | 28 to 45% | about 55 to 65% |
 | rocks (l1) | 65 to 83% | 27 to 39% | 60 to 70% |
 | ambush (a1) | 80 to 83% | 21 to 31% | 35 to 45% |
-| start ship (yard1) | 100% | 30 to 33% | 36 to 44% |
-| large ship (yard2) | 74 to 83% | 15 to 18% | 57 to 80% |
+| start ship (yard1) | 78 to 81% | 21 to 29%, mean 26% | about 60% |
+| large ship (yard2) | 75 to 81% | 23 to 27%, mean 25% | about 57% |
 
-The start ship has one laser and no shield: against the usual Union outfit it lost all 40 fights, also at a twentieth of the arms. So its first enemy has few arms, aims at vital parts, sends no boarders and leaves early (`RAIDER`). With one laser there is no enemy that gives both goals: where auto wins 30%, a good plan wins all; where a good plan wins 75%, auto wins nothing. For a first fight the first one is chosen. In the open and in both yard places the start distance changes by up to 25% from game to game (`vary`; the first game has the distance of the place), and the choice screen counts its trials at the distance of the fight that it shows. Reason: without it a small change of the enemy flipped most fights. At one fixed distance an escape is often all or nothing.
+The start ship has one laser and, since 2026-12-23, a small shield. Its first enemy has a fifth of the usual arms, aims at the drives, sends no boarders and leaves early (`RAIDER`). Before the shield no enemy gave both goals. The numbers of the shield, and why auto in yard2 was at 15 to 18% before, are in `westerlund-small-shield.md`. In the open and in both yard places the start distance changes by up to 25% (yard1: 40%) from game to game (`vary`; the first game has the distance of the place), and the choice screen counts its trials at the distance of the fight that it shows. Reason: without it a small change of the enemy flipped most fights. At one fixed distance an escape is often all or nothing.
 - Price: the usual plan of a good captain wins 85% against the Federation and 81% against the Reach (47 and 53% before). Their own habits must get stronger, not their mass.
 
 Not done: small groups, the frame rate on a graphics card, a test with a person.
