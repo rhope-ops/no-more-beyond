@@ -10,7 +10,7 @@ import { deed, report, stance, opinion, open, priceOf, fits, bounty } from './le
 import { reach, audience, ask, weigh, gift, repay, buyOff, give, visitors, capital } from './leaders-talk.js';
 import { ways, next, take, questStep, seat, could, stay, bindings, trades } from './leaders-rise.js';
 import { begin, step, sign, rule, accept, offers, hunts, treaties, turn } from './leaders-war.js';
-import { CAMPAIGN, DEEDS, ASKS, GATES, PROMISE } from './leaders-data.js';
+import { CAMPAIGN, DEEDS, ASKS, GATES, PROMISE, FAVOUR } from './leaders-data.js';
 import { pass, buy, charge } from './leaders-gates.js';
 import { hold, pass as tellNews, bar, kept, told, gone, visit, list, HOW } from './leaders-news.js';
 import { wish, heard as built } from './leaders-kilo.js';
@@ -96,6 +96,8 @@ export default {
     back: act((C, war, o) => back(C, o.f, o.side, o)), dig: act((C, war, o) => dig(C, o.f, o.side)), expose: act((C, war, o) => expose(C, o.f, o.side)), incite: act((C, war, o) => incite(C, o.f, o.a, o.b, o)),
   },
   asks: Object.fromEntries(Object.entries({
+    // how the liking changes a price at a port: .85 (a friend) to 1.4 (disliked), in steps of .05, so that it tells no exact opinion. at: 'me' or a place, or f: a faction. good: for the Spacers the family that looks after it. null: no such faction there
+    favour: (w, my, q) => { const at = q.at === 'me' ? w.me.at : q.at, f = q.f ?? w.places[at]?.own; if (!knows(my, f)) return null; const C = my.C, v = C.office?.f === f && C.office.how !== 'apart' ? 100 : stance(C, f, { family: f === 'spc' && Object.hasOwn(FAVOUR.care, q.good ?? '') ? FAVOUR.care[q.good] : null }).value; return Math.round((1 - (v > 0 ? FAVOUR.friend : FAVOUR.cold) * clamp(v / FAVOUR.full, -1, 1)) * 20) / 20; },
     // what the player owes to the faction f: { sum, by: the last day, loan } or null. Without f: all of them, { f: … }. This is the only book of debts
     debt: (w, my, q) => { const d = (D) => (D ? { sum: D.sum, by: D.by, loan: !!D.loan } : null); return q.f != null ? d(knows(my, q.f) ? my.C.debts[q.f] : null) : Object.fromEntries(Object.entries(my.C.debts).map(([f, D]) => [f, d(D)])); },
     // what the crew could tell the faction f: [{ id, kind, d, matters, secret }]. Only what the player knows, held back on an earlier visit
