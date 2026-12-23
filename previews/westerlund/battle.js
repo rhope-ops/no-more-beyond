@@ -30,9 +30,9 @@ export const podTime = (d, c = 0) => d / (POD.speed + c) + POD.slow;
 export const JETS = { eff: .5 };                       // sample: share of the electric power that turns the ship. The rest is heat. A ship turns only with a drive that works: its side jets are fed from there
 export const CUTTER = { speed: 600, kill: .5, rate: .012, stay: 25 };  // sample: m/s, chance of a burst, damage for each second to a part of 100 t, s until it is used up
 // when a crew leaves its ship. Each term is a thing that the crew knows; the sum is held against the nerve of the faction for stay seconds. wait: a person who is down counts half, because nobody carries him to a pod: a captain does not leave him. sample: all of it. The Union and the Reach stay long, the Spacers go early, JSN counts lives first
-export const LEAVE = { dark: .25, flat: .3, air: 1.2, people: .7, wait: .5, arms: .25, engine: .2, danger: .3, stay: 6, nerve: { exu: 1.05, gfd: .85, mma: 1.6, jsn: .65, nmb: .75, uic: .5, spc: .55, cng: .9 } };
+export const LEAVE = { dark: .25, flat: .3, air: 1.2, people: .7, wait: .5, arms: .25, engine: .2, danger: .3, stay: 6, nerve: { asi: 1.8, exu: 1.05, gfd: .85, mma: 1.6, jsn: .65, nmb: .75, uic: .5, spc: .55, cng: .9 } };
 // boarders for each sailor who can still act, at which a crew gives up. Nobody gives up to people who leave no survivors
-export const YIELD = { exu: 3, gfd: 2.5, mma: Infinity, jsn: 1, nmb: 1.5, uic: 1, spc: 1.2, cng: 2 };
+export const YIELD = { asi: Infinity, exu: 3, gfd: 2.5, mma: Infinity, jsn: 1, nmb: 1.5, uic: 1, spc: 1.2, cng: 2 };
 export const HOLDS = 1.5; // law: a field at its limit holds the pressure p = B2 / 2 mu0, and plasma of that pressure holds 3/2 p V of heat. So 1 J of field, from the guns, holds 1.5 J of what hits the shield
 const VENT = { left: .85, shed: .92 }; // left: sample, share of the coolant that stays. shed: what the radiators still do with it. By hand: coolant gives off 20% of its temperature on its way through the panels (sample). With .85 of the flow that is 23.5%, so the mean panel is at .8825 and not at .9, and (.8825 / .9)^4 = .92
 export const DOSED = 200; // sample: Gy after which the beam goes to the next crew. These people fall in 10 s (FALL in crew.js), and a machine feels nothing of it
