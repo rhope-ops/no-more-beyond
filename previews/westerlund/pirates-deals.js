@@ -135,20 +135,23 @@ export const dealActs = {
     const n = Math.floor(Math.min(kg, h.kg, S.hold[good] || 0));
     if (!(n > 0)) return no('You have none of that good on board.');
     const baseVal = n * (BASE[good] || .1);
-    const taken = drainHot(D, ship, good, n);
+    const portOwn = w.places[S.at]?.own;
     if (how === 'return') {
-      const owner = Object.keys(taken)[0];
+      const owner = Object.keys(h.owners)[0];
+      if (!owner || owner === 'me') return no('Cannot return goods to yourself.');
       if (my.me.group) return no('Pirates cannot claim a finder share.');
-      const key = `${owner}|${good}|${n}`;
+      const key = `${owner}|${good}`;
       if (D.claimed.includes(key)) return no('Finder share already claimed for this lot.');
+      drainHot(D, ship, good, n);
       D.claimed.push(key); if (D.claimed.length > 40) D.claimed.shift();
       const share = Math.round(Math.min(baseVal * DEALS.findShare, Math.floor(w.money[owner] || 0)));
       if (share > 0) x.pay(owner, 'me', share, 'finder share');
       x.use(ship, good, n, 'returned');
-      x.stand('me', owner, 4, 'returned stolen goods');
+      if (n >= 1000) x.stand('me', owner, 4, 'returned stolen goods');
       return { ok: true, credits: share, kg: n, said: `Returned ${n} kg to ${owner} for ${share} credits.` };
     }
     if (how === 'fence') {
+      drainHot(D, ship, good, n);
       const rate = DEALS.fenceMin + (DEALS.fenceMax - DEALS.fenceMin) * x.r('fence');
       const paid = Math.round(Math.min(baseVal * rate, Math.floor(w.money.pir || w.money.free || 0)));
       const src = (w.money.pir || 0) >= paid ? 'pir' : 'free';
@@ -156,22 +159,24 @@ export const dealActs = {
       x.use(ship, good, n, 'fenced');
       return { ok: true, credits: paid, kg: n, said: `Fenced ${n} kg safely for ${paid} credits.` };
     }
-    // market: full value if clean, else seized and crime logged
-    const portOwn = w.places[S.at]?.own;
-    const risk = portOwn && taken[portOwn] ? clip(.25 + n / 2e5, .25, .85) : portOwn && FS.includes(portOwn) && rel(w, portOwn, Object.keys(taken)[0]) === 'ally' ? .35 : .1;
+    // market: require a real port with an owner; full value if clean, else seized and crime logged
+    if (!portOwn) return no('Dock at a port before selling on the open market.');
+    const taken = drainHot(D, ship, good, n);
+    const victim = Object.keys(taken)[0];
+    const risk = portOwn && taken[portOwn] ? clip(.25 + n / 2e5, .25, .85) : FS.includes(portOwn) && rel(w, portOwn, victim) === 'ally' ? .35 : .1;
     if (x.r('market') < risk) {
       x.use(ship, good, n, 'seized');
-      x.say('crime', { crime: 'robbery', by: 'me', victim: Object.keys(taken)[0], at: S.at, worth: Math.round(baseVal) });
+      x.say('crime', { crime: 'robbery', by: 'me', victim, at: S.at, worth: Math.round(baseVal) });
       return { ok: true, credits: 0, seized: true, said: 'Port inspectors seized the stolen cargo.' };
     }
     const paid = Math.round(Math.min(baseVal, Math.floor(w.money[portOwn] || 0)));
-    if (paid > 0 && portOwn) x.pay(portOwn, 'me', paid, 'market sale');
+    if (paid > 0) x.pay(portOwn, 'me', paid, 'market sale');
     x.use(ship, good, n, 'market sale');
     return { ok: true, credits: paid, kg: n, said: `Sold ${n} kg on the open market for ${paid} credits.` };
   },
   den(w, my, x, { group, how = 'trade' } = {}) {
     const D = ensureDeals(my), d = D.dens[group];
-    if (!d) return no('No such pirate den is known.');
+    if (!d || !d.known) return no('No such pirate den is known.');
     if (!['take', 'sell', 'trade'].includes(how)) return no('Choose take, sell, or trade.');
     const S = w.ships[w.me.ship]; if (!S) return no('You have no ship.');
     if (how === 'sell') {
@@ -179,12 +184,13 @@ export const dealActs = {
       const portOwn = w.places[S.at]?.own, buyer = FS.includes(portOwn) ? portOwn : FS.find((f) => rel(w, 'me', f) !== 'war');
       if (!buyer) return no('No buyer wants that location.');
       const paid = Math.round(Math.min(DEALS.sellDenBase, Math.floor(w.money[buyer] || 0)));
-      d.sold = true; d.known = true;
+      d.sold = true;
       if (paid > 0) x.pay(buyer, 'me', paid, 'den tip');
       x.stand('me', buyer, 5, 'sold pirate den location');
       delete D.dens[group];
       return { ok: true, credits: paid, said: `Sold den coordinates to ${buyer} for ${paid} credits.` };
     }
+    if (!S.at || hexAt(w, w.me.ship) !== d.hex) return no('Fly to the den hex first.');
     if (how === 'take') {
       const denShip = w.ships[d.ship];
       if (!denShip) { delete D.dens[group]; return no('The den ship is gone.'); }
@@ -205,6 +211,7 @@ export const dealActs = {
     if (!g) return no('No such pirate group.');
     if (!['pay', 'refuse', 'inform'].includes(how)) return no('Choose pay, refuse, or inform.');
     if (how === 'refuse') return { ok: true, said: 'You refused protection.' };
+    if (D.protect[group]?.until >= w.day) return no('You already have protection from this group.');
     if (!x.pay('me', 'pir', DEALS.protectCost, 'protection')) return no(`Protection costs ${DEALS.protectCost} credits.`);
     D.protect[group] = { until: w.day + DEALS.protectDays, informed: how === 'inform' };
     if (how === 'inform') {
@@ -246,6 +253,8 @@ export const dealActs = {
       r.carried = true;
       return { ok: true, said: 'You carry the faction ransom toward the group.' };
     } else {
+      const g = my.P.groups.find((q) => q.id === r.group && !q.over);
+      if (g && (!w.me.ship || !w.ships[w.me.ship]?.at || hexAt(w, w.me.ship) !== hexAt(w, g.at))) return no('Fly to the pirate group before freeing captives by force.');
       x.stand('me', r.faction, 4, 'freed captives by force');
     }
     D.ransoms = D.ransoms.filter((q) => q.id !== r.id);
@@ -256,7 +265,9 @@ export const dealActs = {
     if (!g) return no('No such pirate group.');
     if (!['true', 'betray'].includes(how)) return no('Choose true or betray.');
     const f = FS.includes(faction) ? faction : w.me.faction;
+    if (D.amnesties.some((a) => a.group === group && a.faction === f)) return no('An amnesty offer was already carried to this group.');
     D.amnesties.push({ id: `a${w.day}_${group}`, group, faction: f, offered: true });
+    if (D.amnesties.length > 40) D.amnesties.shift();
     if (how === 'true') {
       x.stand('me', f, 3, 'carried amnesty');
       return { ok: true, said: 'You carried the amnesty offer truthfully.' };
@@ -269,7 +280,9 @@ export const dealActs = {
     const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over);
     if (!g) return no('No such pirate group.');
     if (!['help', 'use', 'refuse'].includes(how)) return no('Choose help, use, or refuse.');
+    if (D.wishes.some((q) => q.group === group)) return no('You already answered their wish.');
     D.wishes.push({ id: `w${w.day}_${group}`, group, how });
+    if (D.wishes.length > 40) D.wishes.shift();
     if (how === 'help') {
       if (D.dens[group]) D.dens[group].known = true;
       return { ok: true, den: !!D.dens[group], said: D.dens[group] ? 'They thank you and share the location of their den.' : 'They owe you one job without pay.' };

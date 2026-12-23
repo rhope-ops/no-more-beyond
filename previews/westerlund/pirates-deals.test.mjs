@@ -96,12 +96,25 @@ test('dens, protect, ransom, amnesty, wish, and player policy work with no secre
   stepDeals(g.w, my, g.x('test'));
   assert.ok(D.dens[grp.id], 'den should exist for old group with 2+ ships');
   assert.equal(g.view().pirates.deals.dens.length, 0, 'undiscovered den must stay hidden');
+  assert.equal(g.act('pirates', 'den', { group: grp.id, how: 'sell' }).ok, false, 'cannot sell undiscovered den');
+  assert.equal(g.act('pirates', 'den', { group: grp.id, how: 'take' }).ok, false, 'cannot take undiscovered den');
   assert.ok(g.act('pirates', 'wish', { group: grp.id, how: 'help' }).ok);
+  assert.equal(g.act('pirates', 'wish', { group: grp.id, how: 'help' }).ok, false, 'cannot repeat wish');
   assert.equal(g.view().pirates.deals.dens.length, 1, 'wish reveals den');
+  assert.equal(g.act('pirates', 'den', { group: grp.id, how: 'take' }).ok, false, 'cannot take den remotely');
   assert.ok(g.act('pirates', 'protect', { group: grp.id, how: 'pay' }).ok);
+  assert.equal(g.act('pirates', 'protect', { group: grp.id, how: 'pay' }).ok, false, 'cannot stack protection');
   assert.ok(g.act('pirates', 'amnesty', { group: grp.id, faction: 'exu', how: 'true' }).ok);
+  assert.equal(g.act('pirates', 'amnesty', { group: grp.id, faction: 'exu', how: 'betray' }).ok, false, 'cannot pump amnesty');
   D.ransoms.push({ id: 'r1', group: grp.id, faction: 'exu', people: 2, cr: 1000, until: g.w.day + 60 });
   assert.ok(g.act('pirates', 'ransom', { id: 'r1', how: 'pay' }).ok);
   assert.ok(g.act('pirates', 'den', { group: grp.id, how: 'sell' }).ok);
+  // refused dispose must keep hot tag intact
+  g.x('test').make(g.w.me.ship, 'parts', 5000, 'test');
+  markHot(D, g.w.me.ship, 'parts', 'exu', 5000);
+  const wasGroup = my.me.group; my.me.group = grp.id;
+  assert.equal(g.act('pirates', 'dispose', { good: 'parts', kg: 5000, how: 'return' }).ok, false);
+  assert.equal(g.ask('pirates', 'hot', { ship: g.w.me.ship, good: 'parts' }).kg, 5000, 'hot tag must stay after refusal');
+  my.me.group = wasGroup;
   assert.ok(g.balance() < 1e-9);
 });
