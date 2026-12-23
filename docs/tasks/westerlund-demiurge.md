@@ -13,7 +13,7 @@ Order and decisions: `docs/specs/westerlund-decisions.md`, "The Demiurges". Home
 | 7 quests, 1 gives the mind | `quests-demi.js` |
 | Part of the one world: ruins, one piece, one mind | `join-demis.js` (contract: `westerlund-world.md` of the world session) |
 
-In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps the reactor at work. Still Door and As It Was work outside a fight. The other seven do nothing yet (`NOT_YET` in `join-demis.js`). Some texts still speak of "the opening" of a work: they change when a new look is chosen.
+In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps the reactor at work. Still Door and As It Was work outside a fight. The other seven do nothing yet (`NOT_YET` in `join-demis.js`). The texts name no form of the refused look now. `join-demis.js` runs on the true core (contract 2, 60 seeds with its write guard: search, study, take, the mind, save and load, the door, a sold ship).
 
 **Direction** (the Maintainer, 2026-12-23, words in `westerlund-decisions.md`): a home world with a giant structure, ships that recall the Xenoforms, ruins that still work and seem like magic. It replaces the four directions A to D (drafts: `hero-demis.js`, not on the page; their light and material are used again).
 

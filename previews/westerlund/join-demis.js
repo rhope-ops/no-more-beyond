@@ -19,17 +19,19 @@ export const IN_FIGHT = {
 };
 export const OUTSIDE = ['door', 'mend'], NOT_YET = TECH.map((t) => t.id).filter((id) => !IN_FIGHT[id] && !OUTSIDE.includes(id));
 
+const systemOf = (w, at) => w.places[at]?.system ?? (typeof at === 'string' && at.includes('.') ? at.split('.')[0] : null); // at: a place, or a hex 'y1.b3:4,-2' (game-hex.js)
 const lose = (w, my, x, what, why) => { if (what === 'piece' && my.piece) { const { id } = my.piece; my.piece = null; x.say('demi.gone', { id, why }); return true; } if (what === 'mind' && my.mind) { x.gone(my.mind.person, why); my.mind = null; x.say('demi.gone', { id: KEEPER.id, why }); return true; } return false; };
 // the piece and the mind stay with their ship: a ship that is gone, a wreck or not yours any more has them, not you
 const mine = (w, q) => !!q && w.ships[q.ship]?.own === 'me' && w.ships[q.ship].state !== 'wreck';
 const check = (w, my, x) => { for (const what of ['piece', 'mind']) if (my[what] && !mine(w, my[what])) lose(w, my, x, what, 'the ship is not yours any more'); if (my.piece && !w.ships[my.piece.ship].mods.includes(mod(my.piece.id))) lose(w, my, x, 'piece', 'it was taken off the ship'); if (my.mind && !w.people[my.mind.person]) my.mind = null; };
 const act = (f) => (w, my, x, q = {}) => { check(w, my, x); return f(w, my, x, q); };
 
-export default { id: 'demis', v: 1, up: {}, after: [], every: 1,
+export default { id: 'demis', v: 1, up: {}, after: ['map'], every: 1,
   start(w, x) {
-    const far = Math.max(1, ...Object.values(w.places).map((p) => Math.hypot(...p.pos))), my = { hidden: [], ruins: {}, tries: 0, piece: null, mind: null, woken: false }, n = 2 + (x.r() < .5), ids = TECH.map((t) => t.id);
-    for (let i = 0; i < n; i++) { const seed = Math.floor(x.r() * 1e6), a = x.r() * 6.2832, d = far * (.4 + 1.1 * x.r()), it = ruin(seed, i ? {} : { state: 'dormant' }), spec = { name: it.name, kind: 'ruin', pos: [Math.round(Math.cos(a) * d), Math.round((x.r() - .5) * .1 * d), Math.round(Math.sin(a) * d)], own: null, store: {}, tags: it.tags, seed };
-      my.hidden.push({ spec, piece: i < 2 ? ids.splice(Math.floor(x.r() * ids.length), 1)[0] : null }); }
+    // a ruin lies near a place that people know, and nobody has looked there: the first two in the system where the run starts, the third one anywhere
+    const my = { hidden: [], ruins: {}, tries: 0, piece: null, mind: null, woken: false }, n = 2 + (x.r() < .5), ids = TECH.map((t) => t.id), all = Object.keys(w.places), home = systemOf(w, w.me.at ?? here(w)), in1 = all.filter((id) => systemOf(w, id) === home), pick = (l) => l[Math.floor(x.r() * l.length)];
+    if (!all.length) return my;
+    for (let i = 0; i < n; i++) { const seed = Math.floor(x.r() * 1e6), it = ruin(seed, i ? {} : { state: 'dormant' }); my.hidden.push({ spec: { name: it.name, kind: 'ruin', near: pick(i < 2 && in1.length ? in1 : all), own: null, tags: it.tags, seed }, piece: i < 2 ? ids.splice(Math.floor(x.r() * ids.length), 1)[0] : null }); }
     return my; },
   step(w, my, x) {
     if (my.piece?.rest > 0) my.piece.rest--;
@@ -41,7 +43,7 @@ export default { id: 'demis', v: 1, up: {}, after: [], every: 1,
   },
   acts: {
     // looks for a ruin from the place where the ship is. Each search without a result makes the next one better
-    search: act((w, my, x) => { if (!here(w)) return no('Your ship must be at a place.'); if (!my.hidden.length) return no('No instrument shows anything more in this system.'); my.tries++; if (x.r() < .2 + .1 * my.tries) { const i = Math.floor(x.r() * my.hidden.length), id = x.place(my.hidden[i].spec); if (id) { my.ruins[id] = { piece: my.hidden[i].piece, study: 0 }; my.hidden.splice(i, 1); my.tries = 0; x.say('demi.found', { place: id }); } } return { ok: true, days: SEARCH }; }),
+    search: act((w, my, x) => { if (!here(w)) return no('Your ship must be at a place.'); const y = systemOf(w, here(w)), near = my.hidden.filter((h) => systemOf(w, h.spec.near) === y); if (!near.length) return no('No instrument shows anything more in this system.'); my.tries++; if (x.r() < .2 + .1 * my.tries) { const i = my.hidden.indexOf(near[Math.floor(x.r() * near.length)]), id = x.place(my.hidden[i].spec); if (id) { my.ruins[id] = { piece: my.hidden[i].piece, study: 0 }; my.hidden.splice(i, 1); my.tries = 0; x.say('demi.found', { place: id }); } } return { ok: true, days: SEARCH }; }),
     study: act((w, my, x) => { const R = my.ruins[here(w)]; if (!R) return no('There is no ruin here.'); if (R.study >= DEEP) return no('You know all that a crew can learn here.'); R.study++; return { ok: true, days: STUDY }; }),
     take: act((w, my, x) => { const at = here(w), R = my.ruins[at], s = w.ships[w.me.ship]; if (!R?.study) return no('Study the ruin first.'); if (!R.piece) return no('There is no piece that comes loose.'); if (my.piece) return no(`A ship carries only ${RULE.most === 1 ? 'one' : RULE.most} piece.`); if (!x.fit(w.me.ship, [...s.mods, mod(R.piece)])) return no('It does not fit on this ship.'); my.piece = { id: R.piece, ship: w.me.ship, rest: 0 }; R.piece = null; x.say('demi.taken', { ship: w.me.ship, id: my.piece.id, place: at }); return { ok: true, days: 1 }; }),
     drop: act((w, my, x, q) => { if (q.what === 'piece' && my.piece && !x.fit(my.piece.ship, w.ships[my.piece.ship].mods.filter((m) => m !== mod(my.piece.id)))) return no('It does not come off here.'); return lose(w, my, x, q.what, q.why || 'you let it go') ? { ok: true } : no('You do not have it.'); }),
