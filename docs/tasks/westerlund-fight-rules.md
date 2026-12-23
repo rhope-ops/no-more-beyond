@@ -1,6 +1,6 @@
 # Westerlund: fight rules after the owner's answers (2026-12-23)
 
-**Status:** built on `claude/westerlund-boarding`. Plan reviewed (8 MAJOR, worked in), code reviewed (2 MAJOR, repaired; the repairs had no second review).
+**Status:** built on `claude/westerlund-boarding`. Plan reviewed (8 MAJOR, worked in), code reviewed two times (2 and 3 MAJOR, all repaired). The last repairs and the fix in `sight.js` have tests, but no third review.
 
 **Problem.** The Maintainer answered the open questions of `westerlund-red-tests.md`; words: `docs/specs/westerlund-decisions.md`, "Open questions of all sessions, answered". The engine did something else. No hull data, no fight length and no strength number changed.
 
@@ -25,16 +25,19 @@
 
 | | Before | After |
 |---|---|---|
-| Machine ships taken, plan careful, of 400 | 103 | 0 |
+| Machine ships taken, plan careful | 26% (400 fights) | 4% (1,200) |
 | Beam plan, wins against people minus against machines | 17 points (400 fights) | 21 points (1,200) |
-| Plan timed against a hasty ship that defends, wins of 400 | 349 | 360 |
-| Auto battle, mean of nine factions | 26.3% | 25.6% (22 to 31%) |
-| Union sends boarders against auto | 1 of 100 | 132 of 300 |
+| Plan timed against a hasty ship that defends, wins | 87% (400) | 91% (1,200) |
+| Auto battle, mean of nine factions | 26.3% | 25.8% (22 to 31%) |
+| Union sends boarders against auto | 1 of 100 | 101 of 300 |
 | Strength table, large ships (goal 50%) | not run with this count | 42 to 63% |
+
+**Tests, last run on this code.** Long (`balance.hand.mjs`): 20 pass, 6 red; before 16 and 10. Red: 3, 8, 10 (24 fights are too few: 8 points there, 21 with 1,200), 12 (fight length, the Maintainer plays first), 24 (`screen` wins 11 of 16 against No More Beyond, the limit is 10), 25. Short: 408 pass, 11 red. Three were red before (two in `intel-pair.test.mjs`, `content.js`), eight compare the stored campaign films and odds with the present rules.
 
 **Proposed test texts, not changed** (`balance.hand.mjs`):
 1. Test 3, timing alone: compare `timed` with the hasty ship, not `full`. `full` is misled when the other ship drops its shield early, and flak stops 26 of its 30 missiles, so no shield rule reaches it.
 2. Test 8, the prize: remove "80% of the other parts are whole", as the Maintainer's words say.
-3. Test 25, boarding in 15% of fights: No More Beyond only against ships with something interesting; Union and Federation against auto and not against the best counter.
+3. Test 25, boarding in 15% of fights: No More Beyond only against ships with something interesting. Today: Federation 12 of 32, Union 6 of 32, No More Beyond 0 of 80, because the ship of the test has nothing that it wants.
+4. Test 10, the beam: the same limit with 400 fights in place of 24.
 
 **Open.** After the merge of `claude/westerlund-intelligence`: write `intel-film.js` and `intel-odds.js` again, and measure `strength.js` one time. `raid-c1` shows the Navy boarding, against the new words: the coordinator decides.
