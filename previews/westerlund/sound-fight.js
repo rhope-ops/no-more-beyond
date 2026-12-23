@@ -12,19 +12,20 @@ const BEAM = { laser: ['laser', .5], lance: ['heat', .7], beam: ['particle2', .7
 
 export class FightEar {
   // the files that the page loads before the fight starts, so that no first shot is silent
-  static names = ['rail', 'launch', 'pop', 'pop2', 'shield', 'shield2', 'slab', 'glance', 'hit', 'shear', 'snap', 'down', 'back', 'laser', 'warn', 'in-sight', 'time-runs', 'time-stops', 'go-fight', 'go-auto', 'go-flee', 'tap-combat', 'victory', 'defeat', ...[...ORDER].map((k) => `order-${k}`)];
+  static names = ['rail', 'launch', 'pop', 'pop2', 'shield', 'shield2', 'slab', 'glance', 'hit', 'shear', 'snap', 'down', 'back', 'laser', 'heat', 'particle2', 'emp', 'rock', 'bendhull', 'broken', 'ram', 'power', 'power2', 'warn', 'in-sight', 'time-runs', 'time-stops', 'go-fight', 'go-auto', 'go-flee', 'tap-combat', 'victory', 'defeat', ...[...ORDER].map((k) => `order-${k}`)];
   constructor(clock = now) { this.heard = []; this.last = new Map(); this.clock = clock; }
-  say(name, level = 1, pan = 0) { const t = this.clock(); if (t - (this.last.get(name) ?? -99) < (REST[name] ?? .25)) return; this.last.set(name, t); this.heard.push([name, level, pan]); if (this.heard.length > 8) this.heard.shift(); }
+  say(name, level = 1, pan = 0, dist) { const t = this.clock(); if (t - (this.last.get(name) ?? -99) < (REST[name] ?? .25)) return; this.last.set(name, t); this.heard.push([name, level, pan, dist]); if (this.heard.length > 8) this.heard.shift(); }
   log(e) {
-    const mine = e.side === 0, near = mine ? 1 : .5, pan = mine ? -.15 : .3;
-    if (e.kind === 'launch') e.what === 'slug' ? this.say('rail', .75 * near, pan) : this.say('launch', .7 * near, pan);
-    else if (e.kind === 'flak') this.say('pop', .5 * near, pan); else if (e.kind === 'decoyed') this.say('pop2', .5 * near, pan);
-    else if (e.kind === 'stopped') this.say(mine ? 'shield' : 'shield2', .8 * near, pan); else if (e.kind === 'plate') this.say(mine ? 'slab' : 'glance', .7 * near, pan); else if (e.kind === 'hit') this.say('hit', .8 * near, pan); else if (e.kind === 'rock') this.say('rock', .4, pan);
-    else if (e.kind === 'lost') this.say(mine ? 'shear' : 'snap', mine ? .9 : .6, pan); else if (e.kind === 'hull') this.say('bendhull', .5 * near, pan); else if (e.kind === 'ship') this.say('broken', near, pan);
-    else if (e.kind === 'shield') this.say(e.on ? 'back' : e.why === 'full' ? 'down' : 'power', near * .9, pan);
-    else if (e.kind === 'beam' && e.on) this.say(...(BEAM[e.arm] || BEAM.laser).map((v, i) => (i ? v * near : v)), pan);
-    else if (e.kind === 'heat' && e.hot && mine) this.say('warn', .6); else if (e.kind === 'stun') this.say('power2', .6 * near, pan); else if (e.kind === 'aboard' && !e.lost) this.say('ram', near, pan);
-    else if (e.kind === 'sight' && e.on && mine) this.say('in-sight', .8); else if (e.kind === 'order' && ORDER.has(e.do) && !e.failed) this.say(`order-${e.do}`, mine ? 1 : .3, pan);
+    const mine = e.side === 0, near = mine ? 1 : .7, pan = mine ? -.15 : .3, far = mine ? 0 : .5; // the enemy is some kilometres away: darker and a little late
+    const say = (n, v, p) => this.say(n, v, p, far);
+    if (e.kind === 'launch') e.what === 'slug' ? say('rail', .75 * near, pan) : say('launch', .7 * near, pan);
+    else if (e.kind === 'flak') say('pop', .5 * near, pan); else if (e.kind === 'decoyed') say('pop2', .5 * near, pan);
+    else if (e.kind === 'stopped') say(mine ? 'shield' : 'shield2', .8 * near, pan); else if (e.kind === 'plate') say(mine ? 'slab' : 'glance', .7 * near, pan); else if (e.kind === 'hit') say('hit', .8 * near, pan); else if (e.kind === 'rock') say('rock', .4, pan);
+    else if (e.kind === 'lost') say(mine ? 'shear' : 'snap', mine ? .9 : .6, pan); else if (e.kind === 'hull') say('bendhull', .5 * near, pan); else if (e.kind === 'ship') say('broken', near, pan);
+    else if (e.kind === 'shield') say(e.on ? 'back' : e.why === 'full' ? 'down' : 'power', near * .9, pan);
+    else if (e.kind === 'beam' && e.on) say(...(BEAM[e.arm] || BEAM.laser).map((v, i) => (i ? v * near : v)), pan);
+    else if (e.kind === 'heat' && e.hot && mine) say('warn', .6); else if (e.kind === 'stun') say('power2', .6 * near, pan); else if (e.kind === 'aboard' && !e.lost) say('ram', near, pan);
+    else if (e.kind === 'sight' && e.on && mine) say('in-sight', .8); else if (e.kind === 'order' && ORDER.has(e.do) && !e.failed) say(`order-${e.do}`, mine ? 1 : .3, pan);
   }
   order(k, q) { if (k === 'choose') this.say(`go-${q}`, .9); else if (k === 'go') return; else if (k === 'move' && q === 'flee') this.say('go-flee', .8); else this.say('tap-combat', k === 'guard' ? .9 : .7); }
   mode(m) { if (m === 'film') this.say('time-runs', .8); else if (m === 'plan' && !['go-fight', 'go-auto', 'go-flee'].some((n) => this.clock() - (this.last.get(n) ?? -99) < 1)) this.say('time-stops', .8); }
