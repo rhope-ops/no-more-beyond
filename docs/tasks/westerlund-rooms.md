@@ -1,25 +1,23 @@
-# Westerlund: parts for making, laboratory, medical and hangar (plan, version 1, 2026-12-23)
+# Westerlund: parts for making, laboratory, medical and hangar (plan, version 2, 2026-12-23)
 
 **Order.** The Maintainer: "modules at any size ... less efficient the smaller", and the hub "needs to show every category of ship modules". The coordinator: these parts are the work of this session. The rules of supply: `docs/tasks/westerlund-supply.md` (reviewed), numbers in `eco-supply.js`.
 **Problem.** `parts.js` has no part that makes something, and none for a laboratory, a sickbay or a hangar. So no design can choose them, and the hub has four empty categories.
 **Designs.** A. One part "workshop" with a setting for what it makes: few parts, but size, room and heat do not differ. **B (chosen). A part for each work, in forms by size, as the reactors have.** C. Free size in tonnes: exact, but the builder, the check, the save and the fight know only whole parts.
 
-**The parts** (in `parts.js` and `SEATS`; no picture work, every number a sample)
+**The parts** (in `parts.js` and `SEATS`; no picture work, every number a sample). All sit in the core, so they take the length of the ship: that is the real limit of a small one.
 | id | makes | small, any frame | medium, over 400 m | large, over 1000 m |
 |---|---|---|---|---|
-| `refine` | refinery | 110 t, 2 people | 700 t, 5 | 4,000 t, 12 |
-| `icer` | ice | the same | the same | the same |
-| `farm` | farm | the same | the same | the same |
-| `fab` | electronics | the same | the same | the same |
-| `arms` | missiles or slugs, the player chooses | the same | the same | the same |
-| `lab`, `med` | - | 60 t, 2 people | 300 t, 6 | - |
-| `hangar` | - | 90 t, 1 person | 900 t, 4 | - |
-1. The medium form is `<id>2`, the large one `<id>3`. `makes: [steps]` (names of STEPS), `form`: 0, 1, 2. The yield, the speed and the gas come only from `eco-supply.js`: a part says step, form and mass, never a yield. Power .03 MW for each t, heat the `gw` of the step.
-2. No size is forbidden. Room, power, heat, beds and lift are the only limits, by the present `check()`. A part that nobody runs makes nothing (`run: 'inter'`, stations as in the table; a robot counts).
-3. New kinds: `maker`, `lab`, `med`, `hangar`. They stop no shot and shoot nothing; in a fight they are mass, room and targets. No model yet: a plain housing.
-4. Tiers: small forms basic, medium complex, large advanced (with nevenite, as all). So the player can buy the small ones at once, and the others come by trust or research. Makers: `refine` exu, `icer` gfd, `farm` spc, `fab` nmb, `arms` jsn, `lab` uic, `med` jsn, `hangar` exu. Better technology is a share of the loss (`TECH` in `eco-supply.js`), not another part.
-5. What they do: makers work in `join-supply.js` (economy session), which asks `yard` `makers { ship }` -> [{ id, step, form, tonnes, seat: 'part.x.t' }]. `lab`: the ship counts as an own laboratory for the study of a module (2 days, not 5). `med` and `hangar`: only data (`heals`, `bays`), for the crew session and for the fight.
-6. `check(design).n` gets `days` for each store and what each maker makes and needs in a day, from `use`, `tanks` and `make` of `eco-supply.js`, so the player sees it before the price.
-**What can go wrong.** New parts move old results: the research web of each faction gets topics, `START` and the prices of the war change. So the new parts have no topic and no place in `FIT`, until a balance run says that they may (flag `civil: 1`; the web, `START` and the doctrine leave them out, the yards sell them). · A small ship lives alone for nothing: then it has no room for guns, see the test. · A pump: only through `make`, which never gives more than goes in.
-**Test.** Each part fits a small or a large frame, and the check names the limit when it does not · results of research and war for one seed are the same as before, byte for byte · a small ship that makes all it needs (about 770 t) loses to its armed sister in 9 of 10 fights · two ships of one mass with and without makers: days in space, room and cost differ · the larger form gives more for each kg · `makers` leaves out a part without people and a part that is gone.
-**Asks of others.** Economy: `makes` is a list; the numbers of the table. Hub: categories by kind. World and crew: none now.
+| `refine` `icer` `farm` `fab` `rockets` `slugs` | refinery, ice, farm, electronics, missiles, slugs | 110 t, 1 section, 2 people, 24,000 cr | 700 t, 3, 5, 150,000 cr | 4,000 t, 8, 12, 850,000 cr |
+| `lab` `med` | - | 60 t, 1, 2, 30,000 cr | 300 t, 2, 6, 140,000 cr | - |
+| `hangar` | - | 90 t, 1, 1, 15,000 cr | 900 t, 4, 4, 140,000 cr | - |
+1. The medium form is `<id>2`, the large one `<id>3`. `makes: '<step>'` (a name of STEPS), `form`: 0, 1, 2. Yield, speed and gas come only from `eco-supply.js`: a part says step, form and mass. Power .03 MW for each t. Heat .06 MW for each t, all day: `measure()` counts it for the kinds `maker` and `lab` with the guns silent, so it needs radiators.
+2. No size is forbidden: room, power, heat, beds and lift are the only limits. A part that nobody runs makes nothing (`run: 'inter'`). A machine can run it, for 1 MW at each seat (today 1 MW for the whole part: that stays for guns).
+3. New kinds: `maker`, `lab`, `med`, `hangar`. In a fight they are mass and targets, and they stop a shot by their mass like each other part.
+4. `civil: 1`: these parts have no topic in the research web yet, so research does not open them. Each faction has all of them in `START`, so a yard can build them. Tiers: small basic, medium complex, large advanced: the player gets the larger ones by trust, or saves them from a wreck when ships of factions have them. Makers: `refine` exu, `icer` gfd, `farm` spc, `fab` nmb, `rockets` jsn, `slugs` exu, `lab` uic, `med` jsn, `hangar` exu.
+5. What they do: makers work in `join-supply.js` (economy session), which asks `yard` `makers { ship }` -> [{ step, form, tonnes, seat: 'part.x.t', op }]. `lab` on the ship with somebody at it: a module is studied in 2 days, not 5. `med` (`heals`) and `hangar` (`bays`) are data for the crew session and the fight.
+6. Second step, when `eco-supply.js` is in the joined branch: `check(design).n.days` for each store, with the gas that the makers burn, and what each maker needs and makes in a day, so the player sees it before the price.
+**What can go wrong.** New parts move old results: the web and its dice. So `civil` parts are out of the web, and a test compares. · A pump: only through `make`, which never gives more than goes in. · A ship that lives for ever: nobody makes rare metals and nobody scoops gas on board, so each ship needs a port in the end; the text of the check says what is still missing.
+**Test.** Each part fits a frame of its size, and the check names the limit when it does not · the web and the first 1,500 days of research for 3 seeds are the same as before · power and heat of a maker are counted, also with a machine at it · two ships of one mass: the one with 7 makers loses to its sister with guns in 9 of 10 fights · 7 small makers do not all fit the start ship with its berths and hold · the larger form gives more for each kg · `makers` leaves out a part without people · a yard of a faction builds the medium form for a friend, and refuses a stranger · an old design loads as before.
+**Asks of others.** Economy: names of steps. Hub: categories by the four new kinds in its table, and the plain housing for a part without a shape (its plan has it). World and crew: none now.
+
+**Review of version 1** (fresh reviewer): 5 MAJOR, 5 MINOR, all taken in.
