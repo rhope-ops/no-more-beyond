@@ -40,6 +40,7 @@ Paths are in `previews/westerlund/`. Rules of cover: `westerlund-hazards.md`. **
 ## State, 2026-12-23
 
 Built: `field-move.js` (hull, way, search, hard burn), `field-ring.js` (picture of the ring), changes in `field.js`, `field-battle.js`, `field-data.js`, `sight.js`, `play-choice.js`, `show-field*.js`; tests in `move.test.mjs`. `battle.js` is not changed. Keys: H hide, O over, U under, Page Up and Page Down (or the wheel on the chart) height, R hard burn; a click on a hex is the goal.
-- *Round rocks do not hide a 600 m ship*, so l1 and a1 have long rocks (`ridge()`). A Union ship against a stronger Jovian ship between two long rocks, 24 fights: hits 4.2 on the plane, 2.5 with height; damage 5.4 and 3.9; wins 1 and 18.
-- *Win rates* (by hand / auto): l1 63 to 71% / 28 to 46%, a1 83 to 90% / 17 to 23%, c2 (the ring) about 60% / 29% (few fights). Small changes of `mass` still move them much.
+- *Round rocks do not hide a 600 m ship*, so l1 and a1 have long rocks (`ridge()`). A Union ship against a stronger Jovian ship between two long rocks: `move.test.mjs` prints the numbers for 60 fights.
+- *Win rates* (by hand / auto): l1 63 to 71% / 28 to 46%, a1 83 to 90% / 17 to 23%, c2 (the ring) 81 to 96% / about 31%. They are not all at the goal, and small changes of `mass` move them much.
+- *Code review*: 4 MAJOR, 6 MINOR, all worked in; these repairs have no fresh review yet. The search for one plan takes up to 93 ms in c2 (the plan said 10 ms).
 - *Not built:* a laser that cuts a wreck open; weapons of the ring; pieces of a broken ship as cover. *Not measured:* frames on a graphics card, a person who plays.
