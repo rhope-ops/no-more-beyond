@@ -3,6 +3,7 @@ import { fits as gunFits } from './gun-fit.js';
 import { M } from './kit.js';
 import { ARMS } from './arms.js';
 import './arms-gfd.js';
+import { spc as forts } from './works-pins.js';
 import { slip, row, bar, lamp, light, weld, boulder, cool, SQ } from './works-exu.js';
 const U = Math.PI * 2, C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'rust'], LEAF = [.95, 0, .07, 0];
 const pick = (k, a) => a[Math.floor(k.r() * a.length)];
@@ -52,7 +53,7 @@ export const yards = {
   }],
 };
 
-export const defences = {
+export const defences = { ...forts,
   def1: ['Neighbourhood Watch', 'Tether web: thirteen knots across the lane, and a gun at each one', (k) => {
     // Cables are cheap and rocks are free. A web 1 km wide has no heart that one shot can hit, and a ship that wants to pass must cut its way through the guns. People live at the knots, so somebody is always awake
     const K = [[0, 0, 0]], n = 5, m = 7; for (let i = 0; i < n; i++) { const a = .3 + i / n * U, r = 205 + (i % 2) * 34; K.push([k.rand(-46, 20), Math.cos(a) * r, Math.sin(a) * r]); } for (let i = 0; i < m; i++) { const a = .05 + i / m * U, r = 430 + (i * 3 % 5) * 26; K.push([k.rand(-90, 30), Math.cos(a) * r, Math.sin(a) * r]); }

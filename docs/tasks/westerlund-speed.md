@@ -32,3 +32,23 @@ Goal (the Maintainer, 2026-12-22): massive fleet battles with debris and explosi
 - Long runs break wrecks, not ships: the benchmark puts a new ship in the place of a broken one, which also tests that places are used again.
 
 **Test**: `fleet.test.mjs` fails on counts: draws, triangles, bytes, programs made in the fight, new memory a picture, memory after a long run, same events with messages 0, 1 and 3 steps late. Script time (median, 99 %, worst in the waves) and Worker backlog are in the runner report, not in the test, because the clock flickers. "100 FPS at 4K" stays NOT PROVED until the owner runs `fleet-bench.html`.
+
+## Round 3: a broken ship draws only the cells that it still has (2026-12-23)
+
+**Problem, measured** (owner's test 4, and the same setup here: 60 ships, 4 threads, 1859 x 935). Two causes of the growth are repaired: the upload of the tables (Firefox copied up to 51 MB a picture) and the wrong distance to a ship in pieces. What stays: a ship that nobody hit draws the hull before the cut. From its first hit on it draws the hull cut into cells, 2 to 3 times the triangles. Cells that are gone go to the card too, and the corner program throws them away. The median hit ship has lost 45 % of its cells after 10 s and 74 % after 22 s.
+
+**Designs** (thousand triangles of the visible hulls after 6 / 14 / 26 s, counted by the plan review in the real battle; today 1,621 / 2,112 / 2,428)
+1. Coarser copies for far broken ships. Tried (ae61e88): they lost 7 to 85 % of their outline. No.
+2. The uncut hull where all its cells still belong to the largest piece of the unit, the cut one elsewhere: 1,572 / 2,112 / 2,428. My first plan. The review refused it: the ships here break too much.
+3. The cut hull without the cells that are gone: 1,288 / 1,146 / 885. The picture is the same by construction, because these triangles had no area. **Choice.**
+4. As 3, with uncut triangles where all cells share one piece: 711 / 743 / 647. More gain, but two surfaces meet (cracks), and new corners. Only if 3 is not enough on the laptop.
+
+**How**
+- `fleet-live.js` (new, no three.js, tested in Node): the triangles of a cut hull lie in the order of their cells, so each cell is one run in the index list. `runs()` finds the runs; `live()` copies those whose cell is still there. Guns and wheels have such a number too, so they go in the same way.
+- `fleet-draw.js`: a ship gets such a list for each level that it uses (picture, shadow) when at least 12 % of what it draws is gone. Cells never come back, so an old list is never wrong: no wait, no swap in a break.
+- A list goes to the card in parts of at most 256 KB a picture into a new buffer, and the ship changes to it when it is complete. The corners stay shared; a list is freed without them.
+- Depth pass and picture pass always take the same list.
+
+**Test**: random damage: each triangle of a cell that is there is in the list one time, none of a cell that is gone. Picture pairs with and without lists: equal. Counts of the battle before and after; upload under 1,024 KB; memory.
+
+**Then**: the governor drives the battle (so far only the films have one). At the light level 30 pictures a second are good enough: it does not give up resolution to chase 60. Replayed with the owner's numbers in `fleet.test.mjs`. Speed test 5: each part starts from the same moment of the same fight, and one run shows what the governor does.
