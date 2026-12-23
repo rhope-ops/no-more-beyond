@@ -1,21 +1,21 @@
 // Fight by hand, let the crew do it, or leave: what each one costs, before the first shot.
 // The numbers are not written here. The page runs 24 fights for each way with the real rules (play-choice.js, field-battle.js), one small step at a time, and counts what happens.
-import { match, outfit } from './field-battle.js';
+import { match, outfit, start } from './field-battle.js';
 import { autoOrders, fleeOrders, jump, range } from './play-choice.js';
 import { Eyes } from './play-plan.js';
 import * as B from './battle.js';
-import { HULLS } from './intel-hulls.js'; import { HULLS as OWN } from './play-ships.js'; // OWN: the player's ship
+import { HULLS } from './intel-hulls.js';
 import { panel, rocks, V, btn } from './show-panels-kit.js';
 import { place } from './show-place.js';
 
-const N = 24, WAIT = 12, ID = { ...OWN, ...Object.fromEntries(HULLS.map((h) => [h.id, h])) }; // N: fights for each way. WAIT: ms of work in one step, so that the picture stays smooth
+const N = 24, WAIT = 12, ID = Object.fromEntries(HULLS.map((h) => [h.id, h])); // N: fights for each way. WAIT: ms of work in one step, so that the picture stays smooth
 const SPOT = {
   c1: { place: 'Open', who: 'Union cruiser', say: 'It blocks your way, and there is nothing to hide behind.' },
   l1: { place: 'Rocks', who: 'Spacer cruiser', say: 'It waits between the rocks, and it knows them. A rock stops shots, light and sight.' },
   a1: { place: 'Ambush', who: 'Jovian cruiser', say: 'It hides behind one of these rocks. It knows where you are, and you do not see it.' },
 };
 // one fight to its end, one turn for each step. hand: the usual plan of a captain, the same planner as the enemy. auto and flee: the crew alone, and it knows no more than the real one
-function* run(id, ships, how, seed) { const eyes = new Eyes(), see = (v, b) => eyes.see(v, b), m = match(id, ships, { seed, sims: false, ...(how === 'hand' ? {} : { style: null, see }) }), b = m.b; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'hand' ? m.own : how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see), m.enemy]); yield false; }
+function* run(id, ships, how, seed) { const eyes = new Eyes(), see = (v, b) => eyes.see(v, b), m = match(id, ships, { seed, at: start(id), sims: false, ...(how === 'hand' ? {} : { style: null, see }) }), b = m.b; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'hand' ? m.own : how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see), m.enemy]); yield false; }
   const o = b.over || {}, lost = b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length; return { good: how === 'flee' ? o.how === 'leaves' && o.winner === 1 : o.winner === 0, end: o.winner === 0 ? '' : o.how === 'capture' ? 'taken' : o.how === 'arms' ? 'arms' : 'off', lost, kg: jump(b) }; }
 const empty = () => ({ n: 0, good: 0, lost: 0, kg: 0, taken: 0, arms: 0, off: 0 }), add = (t, q) => { t.n++; t.good += q.good; t.lost += q.lost; t.kg = Math.max(t.kg, q.kg); if (!q.good && q.end) t[q.end]++; };
 // how a fight goes wrong, in words and with its count
