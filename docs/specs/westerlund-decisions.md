@@ -529,3 +529,22 @@ Batch 2 (the Maintainer, 2026-12-23, "All A"):
 | 18 | Where crew comes from | Stations of factions that like the player, rescue pods, prisoners who are won over, quests |
 | 19 | What stays between runs | The player's own level and perks, partly: a new run starts with a share of the points, plus what was unlocked. Ships, crew and money start new |
 | 20 | Skill lines of the player | Seven: Gunnery, Helm, Engineering, Command, Trade and industry, Salvage and science, Diplomacy |
+
+Batch 3 (the Maintainer, 2026-12-23): "All A, except: having Demi technology/modules/crew makes you the most hated in the game and all factions want to claim it for themselves, and Sandbox ends if you find the Demi home world in westerlund and travel out of the galaxy using its gate".
+
+| # | Question | Answer |
+|---|---|---|
+| 21 | Demiurge technology on the player's ship | Yes, one piece per ship; each has a strength, a price and a risk. Xenoform modules stay research only. **Whoever has Demiurge technology, modules or crew is the most hated in the game, and all factions want to claim it for themselves** |
+| 22 | A Demiurge crew member | A mind that the Demiurges made, found asleep in a ruin. At most one per run, after a long quest. It cannot be hired or replaced. The same hatred follows it |
+| 23 | Is the mystery ever solved? | Never. There is good evidence for all three ideas, and it stays open |
+| 24 | Prices | They follow local stock, need, war and distance. The player knows only the prices of places visited or with contacts |
+| 25 | Hired captains | Crew members with their own ship and traits. They take orders (escort, trade, mine, guard) and carry them out in their own way. They can fail, die or leave |
+| 26 | A fight with several own ships | The player commands the own ship by hand and gives each captain a target and a style each turn |
+| 27 | Size of the empire | Command skill and title limit the number of ships. Later the player can own stations and hold territory, and factions treat the player as a power |
+| 28 | End of a sandbox run | **When the player finds the home world of the Demiurges in Westerlund and travels out of the galaxy through its gate.** After losing everything the player can start again from the escape pod in the same world |
+| 29 | New Game+ in the campaign | The same story line, but stronger enemies, different wars and different events. The player keeps a share of the points |
+
+Assumptions (the builder's, easy to change):
+- The player can still retire from a sandbox run at any time, but only the gate is the real ending · confidence medium.
+- Factions hunt the player once they know: a scan, a fight in which it was used, or a witness tells them. Giving the thing to one faction ends the hunt by the others and wins that faction · confidence low, ask before the final balance.
+- What lies behind the gate is not told, because of answer 23 · confidence high.
