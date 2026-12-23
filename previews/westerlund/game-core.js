@@ -31,7 +31,9 @@ export class Game {
     if (fresh) this.drain();
   }
   // in a test each system gets a world that it cannot write to, except its own part
-  see(id) { if (!this.guard) return this.w; const lock = (o, p) => new Proxy(o, { get: (t, k) => { const q = t[k]; return q && typeof q === 'object' && typeof k === 'string' ? (p === 'w.sys' && k === id ? q : lock(q, `${p}.${k}`)) : q; }, set: (t, k) => { throw new Error(`${id} writes ${p}.${String(k)}`); }, deleteProperty: (t, k) => { throw new Error(`${id} deletes ${p}.${String(k)}`); } }); return lock(this.w, 'w'); }
+  // the guard: a view of the world that throws when a system writes outside its own part. One view for each object and each reader, so that w.places is w.places, as without the guard
+  see(id) { if (!this.guard) return this.w; const all = (this.locks ??= new Map()); let seen = all.get(id); if (!seen) all.set(id, seen = new WeakMap());
+    const lock = (o, up, key) => { let v = seen.get(o); if (v) return v; const at = () => (up ? `${up()}.${key}` : key); v = new Proxy(o, { get: (t, k) => { const q = t[k]; return q !== null && typeof q === 'object' && typeof k === 'string' ? (k === id && t === this.w.sys ? q : lock(q, at, k)) : q; }, set: (t, k) => { throw new Error(`${id} writes ${at()}.${String(k)}`); }, deleteProperty: (t, k) => { throw new Error(`${id} deletes ${at()}.${String(k)}`); }, defineProperty: (t, k) => { throw new Error(`${id} writes ${at()}.${String(k)}`); } }); seen.set(o, v); return v; }; return lock(this.w, null, 'w'); }
   my(id) { return this.w.sys[id]; }
   id(kind) { return `${kind}${++this.w.n}`; }
   // where goods can be: a place, a ship or null (outside)

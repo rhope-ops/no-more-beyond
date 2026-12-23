@@ -1,11 +1,11 @@
 # Report of AG
 
-Base: `7eda4fe86913b706f2096664088aff4ef7fd2228` (`origin/claude/loving-turing-ahimfn`). Last commit: AG-A2 merge 8/9 (`d0a7a17a`). Time: 2026-12-23 15:30 CST (America/Chicago).
+Base: `7eda4fe86913b706f2096664088aff4ef7fd2228` (`origin/claude/loving-turing-ahimfn`). Last commit: AG-A2 merge 9/9 (`bff3ae43`). Time: 2026-12-23 15:40 CST (America/Chicago).
 
 | Task | State | Commits | Command | Result, copied from the output | Not done, not proved |
 |---|---|---|---|---|---|
 | AG-A1 | done | `e4fadf55` | `node previews/westerlund/run-tests.mjs --jobs=4` (batches across all 109 files); `python3 tools/check.py --lint`; `node previews/westerlund/run-tests.mjs --jobs=3 game.test game-panels join-supply` (also matched `join-game.test.mjs`); `game-desk.mjs`; `game-meet.mjs`; `game-play.mjs`; browser `supply.work` toggle | Baseline: 96 green, 13 red/no-end, 1484 ok (109 files). After AG-A1: `CHECK PASS: lint ok`; `green 80 s game.test.mjs 49 ok`; `green 81 s join-game.test.mjs 19 ok`; `green 25 s game-panels.test.mjs 3 ok`; `RED 165 s join-supply.test.mjs 21 ok \| not ok 3`. Browser `supply.work`: `SUPPLY.WORK BROWSER CHECK PASS` (`Start` -> `Stop` -> `Start`, saved `on: [ 'refine.4.0' ]`). `game-desk.mjs`: `35 works 15, broken 0`. | `game-desk.mjs` screenshot timed out at 30000 ms under SwiftShader after `works 15, broken 0`. `game-play.mjs` exited at `pace('star map')` (`r.mid` undefined because SwiftShader rendered only 1 frame in 4 s). `join-economy.test.mjs` #2 re-ran green in AG-A2 merge 1/9. |
-| AG-A2 | part | `a5738db3` (1/9), `ee2a21fb` (2/9), `7f3c16b9` (3/9), `403eea6e` (4/9), `355fbf37` (5/9), `dc82c9cd` (6/9), `136a0343` (7/9), merge 8/9 (`d0a7a17a`) | 1–7/9 as above; 8/9: `d0a7a17a` (`join-kilo`, `game.test`, `game-panels`, `game-desk.mjs`). | 1/9: `5/5 green`. 2/9: `5/6 green`. 3/9: `6/8 green`. 4/9: `pirates-talk` fixed; `join-pirates` NO END, `join-leaders` red 12, 28. 5/9: `game-panels` 3 ok; `sandbox-attack` red 7, 13. 6/9: `7/7 green`. 7/9: `6/6 green`. 8/9: conflict in `game-systems.js` (kept full list + appended `kilo`); added `Structures` tab in `game-panels.js` for all 12 `join-kilo` acts, `CODEMAP.md` entries, `kilo` scene in `game-panels.test.mjs`; `CHECK PASS: lint ok`; green: `game-panels` 3, `game.test` 49, `join-game` 19; red: `join-kilo` 31 ok, red 27; `game-desk.mjs`: `47 works 18, broken 0` (`me.patrol` and `kilo.spy` pressed live). | Merge 9 pending; red tests queued for AG-A3; `game-desk.mjs` screenshot timed out at 30000 ms under SwiftShader. |
+| AG-A2 | done | `a5738db3` (1/9), `ee2a21fb` (2/9), `7f3c16b9` (3/9), `403eea6e` (4/9), `355fbf37` (5/9), `dc82c9cd` (6/9), `136a0343` (7/9), `95e19751` (8/9), merge 9/9 (`bff3ae43`) | All 9 exact SHAs merged in order; lint + affected tests + `game.test` + `game-panels` at every merge; `game-desk.mjs` after 8/9 and 9/9. | 9/9: conflicts in `battle.js` (fast monomorphic fields, `whole()`, `live()` object `jobs` format, `COMES`, plus `crafted`, `slugs`, `spill`, `armed` slug check), `join-leaders.js` (`relation`, `direct`, `frozen`, `tolls`, `claims`, `bid`), `leaders-know.js` (`memory(C, L, all)` + `m.law && L.settled`). Guarded `join-supply.js` `repair()` against no-op writes so read-only proxy asks from `bff3ae43` never throw (`me writes w.sys.supply.on`). `CHECK PASS: lint ok`; green: `adrift` 15, `battle` 64, `game-panels` 3, `game.test` 49, `join-game` 19; `game-desk.mjs`: `51 works 18, broken 0`; red: `join-leaders` 38 ok red 12, 28 (same as 4/9), `melee` 0 ok (hashes changed by 7/9 `spill` rules). | `game-desk.mjs` screenshot timed out at 30000 ms under SwiftShader. `melee-old.json` needs regeneration decision (see `Needed from Claude`). Red tests queued for AG-A3. |
 | AG-A3 | not started | — | — | — | — |
 | AG-A4 | not started | — | — | — | — |
 | AG-A5 | not started | — | — | — | — |
@@ -109,7 +109,7 @@ Green at baseline though flagged in §4 old tree: `join-rescue.test.mjs` (18 ok,
 
 ## Needed from Claude
 
-None yet.
+- `melee-old.json` (`melee.test.mjs`): merge 7/9 (`0556616a`, `adrift.js` / `spill`) changed battle rules (`spill.step`, `spill.wishes`, `mood` lost count of spilled crew, `Y.home` dv reserve), so `melee.test.mjs` hashes no longer match the pre-`spill` `melee-old.json` (e.g., `spc-R-role1 mma-P-ship1: leaves 6 -> leaves 5`). `melee-old.json` was not regenerated per rule L6. Confirm whether to regenerate `melee-old.json` (`node melee-old.mjs write`) after `AG-A3`.
 
 ## Faults that I found and did not repair
 
