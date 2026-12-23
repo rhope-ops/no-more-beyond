@@ -59,3 +59,5 @@ Rules of 2026-12-23 (order of the coordinator, all in `battle.js`; `play-choice.
 - Price: the usual plan of a good captain wins 85% against the Federation and 81% against the Reach (47 and 53% before). Their own habits must get stronger, not their mass.
 
 Not done: small groups, the frame rate on a graphics card, a test with a person.
+
+Known: a ship from the yard with one Folder engine and thin armor often cannot escape (0 of 30 for the start ship and the large ship), and a better one always can: the design decides, and the card shows it. Red: `intel.test.mjs` 7 (a true report must win .05 more than no report). With 96 fights for each pair it was .04 and .05 with the old rules, and it is .02 and .04 now, so its margin was luck; it needs its owner.
