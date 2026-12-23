@@ -26,14 +26,16 @@
 | | Before | After |
 |---|---|---|
 | Machine ships taken, plan careful | 26% (400 fights) | 4% (1,200) |
-| Beam plan, wins against people minus against machines | 17 points (400 fights) | 21 points (1,200) |
+| Beam plan, wins against people minus against machines | 17 points (400 fights); hull model 14 (400) | 21 points (1,200); hull model 17 (400), the goal is 20 |
 | Plan timed against a hasty ship that defends, wins | 87% (400) | 91% (1,200) |
 | Auto battle, mean of nine factions | 26.3% | 25.8% (22 to 31%) |
 | Union sends boarders against auto | 1 of 100 | 101 of 300 |
 | Strength table, large ships (goal 50%) | not run with this count | 42 to 63% |
 
-**Tests, last run on this code.** Long (`balance.hand.mjs`): 20 pass, 6 red; before 16 and 10. Red: 3, 8, 10 (24 fights are too few: 8 points there, 21 with 1,200), 12 (fight length, the Maintainer plays first), 24 (`screen` wins 11 of 16 against No More Beyond, the limit is 10), 25. Short: 408 pass, 11 red. Three were red before (two in `intel-pair.test.mjs`, `content.js`), eight compare the stored campaign films and odds with the present rules.
+**Tests, last run on `aa907717`.** Long (`balance.hand.mjs`): 23 pass, 4 red; before 16 and 10. Red: "nobody defends" (14 won, 22 lost), the beam (64% against people, 47% against machines, so 17 points of 20), fight length (the Maintainer plays first), and "no plan above 65%" (`screen` wins 11 of 16 against No More Beyond, the limit is 10). Short: 414 pass, 10 red. Two were red before (`intel-pair.test.mjs`), eight compare the stored campaign films and odds with the present rules.
 
 **New test texts** (`balance.hand.mjs`, allowed by the Maintainer on 2026-12-23, no limit changed): 3 compares `timed`; its second half (nobody defends) is a test of its own with the old text, still red; 8 without "80% of the other parts are whole"; 10 with 400 fights; 25 with a special person on board for No More Beyond. Before that 16, 17 and 24.
+
+**Found.** The beam: more than `HARM` 2 changes almost nothing (3 gives one point more), because the number of crews that the beam reaches is the limit. `DOSED` 200 Gy keeps it on each crew longer than it needs now; a lower number breaks the hand-calculated test "the beam goes to the next crew after 200 Gy". The nevenite lance: the test ship with one lance wins 100 of 100 close fights against No More Beyond, without it 1 of 100. Nothing changed there.
 
 **Open.** After the merge of `claude/westerlund-intelligence`: write `intel-film.js` and `intel-odds.js` again, and measure `strength.js` one time. `raid-c1` (the Navy boards) is out of the list; its code stays in `show-arms-raid.js`, `ARCHIVED`. The picture sheet `stills/sheets/raid.jpg` must be written again (`sheets.py`).
