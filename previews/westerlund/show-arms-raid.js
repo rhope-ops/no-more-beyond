@@ -3,6 +3,7 @@
 import { THREE, V, plate, ease, mix } from './show-damage-kit.js';
 import { popped, rnd, sat, HOT, WHITE } from './show-weapons-kit.js';
 import { open, cuts, caption, slow, quiet, slices, power, uniformsOf, Hole, craft, Ram, jolt } from './show-arms-board.js';
+import { lean } from './show-lean.js';
 import { people } from './show-people.js';
 import { float } from './body-move.js';
 import { hold, wornAll } from './show-rooms.js';
@@ -21,7 +22,8 @@ async function place(ctx, o) {
   const pt = (p) => W(...p).toArray(), shots = o.shots.map(([t, c]) => [t, { ...c, p: pt(c.p), l: pt(c.l), ...(c.q ? { q: pt(c.q) } : {}), ...(c.m ? { m: pt(c.m) } : {}) }]), say = caption(f, o.say); f.light(W(0, 0, 0), o.shade || 24); let was = -1;
   // the ship that is boarded has eyes: guns of the model. A gun shoots from its own mouth
   const guns = mouths({ u: a.u, G: a.G }, 'pd'), lamp = new THREE.PointLight('#ffb070', 0, 26, 1.8); f.scene.add(lamp); f.trash.push(lamp); f.lights.back.intensity *= .3; f.lights.fill.intensity *= .1; const sky = new THREE.HemisphereLight('#a9bfe6', '#5a4634', o.sky ?? .9); f.scene.add(sky); f.trash.push(sky); // the low side light makes a white spot on a flat hull
-  const S = { f, a, deck, W, add, fx: f.fx, lamp, zero, N: deck.way(0, 1, 0), suits: async (fl, k, n) => { const s = await suits(add, fl, k, n); f.trash.push(s); return s; }, cam: (t) => { say(t); const n = cuts(f, t, shots, o.film.loop); if (n !== was) { was = n; const r = shots[n][1].s || o.shade || 24; f.light(shots[n][1].c ? W(...shots[n][1].c) : W(0, 0, 0), r); } return n; }, y: (x, z, r) => deck.plane(x, z, r)[0] - zero,
+  const sun = (n) => { const c = shots[n][1]; f.light(c.c ? W(...c.c) : W(0, 0, 0), c.s || o.shade || 24); }, thin = o.lean && lean(f, a.u, a.G, shots.length, (i, k) => { const t0 = shots[i][0], t1 = shots[i + 1]?.[0] ?? o.film.loop; cuts(f, mix(t0, t1 - .001, k), shots, o.film.loop); sun(i); }, deck.way(0, 1, 0));
+  const S = { f, a, deck, W, add, fx: f.fx, lamp, zero, N: deck.way(0, 1, 0), suits: async (fl, k, n) => { const s = await suits(add, fl, k, n); f.trash.push(s); return s; }, cam: (t) => { say(t); const n = cuts(f, t, shots, o.film.loop); if (n !== was) { was = n; sun(n); } if (thin) { thin(n); cuts(f, t, shots, o.film.loop); sun(n); } return n; }, y: (x, z, r) => deck.plane(x, z, r)[0] - zero,
     // the same model part several times or one part made for the film
     part: (key, pal, fn, look = {}) => { const y = new Yard(pal, 9); fn(y); const G = assemble(y, { panel: .8, ...look }, 4, key); add(G); f.trash.push({ dispose: () => { G.userData.mend(); G.traverse((x) => { x.geometry?.dispose(); x.material?.userData?.u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); } }); return G; },
     gun: (to, i = 0) => { let b = null, m = 1e9; for (const g of guns) { const q = g.now().p.distanceTo(to) + ((g.i || 0) + i) % 3; if (q < m) { m = q; b = g; } } return b; } }; f.vfx0 = 1; return S;
@@ -115,7 +117,7 @@ async function softLanding(ctx) {
 
 // ====================================================================== THE UNION: plate in front, a square door, people
 async function assault(ctx) {
-  const S = await place(ctx, { ship: ['nmb', 'A', 'ship2'], at: [-75, 0, 0], shade: 18, sky: .32, film: { loop: 31, still: 21.6, sky: { a: '#0a0a0c', b: '#3a3026', c: '#20303c', dust: .7 }, sun: .5, fill: .8 },
+  const S = await place(ctx, { ship: ['nmb', 'A', 'ship2'], at: [-75, 0, 0], shade: 18, sky: .32, lean: 1, film: { loop: 31, still: 21.6, sky: { a: '#0a0a0c', b: '#3a3026', c: '#20303c', dust: .7 }, sun: .5, fill: .8 },
     say: [[0, 'Four minutes after the ram', 'Three carriers walk to the bridge. A person drives each one.'], [6, 'The crew shoots back', 'The plate in front is 9 cm thick, and it stands at an angle.'], [11, 'Pattern 9 Assault', 'A square frame, four cutters, one door.'], [18.6, 'Four people go in', 'No robots. The Union asks no machine to decide who lives.'], [25, 'The lamp goes on and off', 'That means: we give up. The shooting stops in the same second.']],
     shots: [[0, { p: [6.4, .9, 5], q: [5, .9, 4.4], l: [-6, 1.6, -1], m: [-4, 1.4, -1], f: 46 }], [6, { p: [-9.6, 2.7, 2.6], q: [-7.6, 2.5, 2.8], l: [3, 1, -1], m: [5, .8, -1], f: 46 }], [11, { p: [3.6, 1.1, 3.2], q: [3.2, 1.3, 2.4], l: [.1, .6, 0], m: [0, .5, 0], f: 42, s: 8 }], [18.6, { p: [3.6, 1.7, 3.9], q: [4.4, 2.2, 3.6], l: [-.6, .8, 0], m: [-.4, .7, 0], f: 46, s: 9 }], [25, { p: [-6.4, 2.2, 5.6], q: [-8, 3, 7], l: [3, 1, -1], m: [4, 1, -1.6], f: 44 }]] });
   const { f, fx, deck, W, a } = S, s = await S.suits('exu', 'rig2', 3), foe = await S.suits('nmb', 'rig2', 2), hole = holeAt(S, 0, 0, .5, 3), kit = await craft(f, 'exu'), men = await people(f, 'exu', 'suit', 4, { gun: true }), H = V(), G = V(), tilt = new THREE.Quaternion(), ram = kit.list[0].g, T1 = 12, T2 = 17.6; s.open(1); foe.open(1); kit.open(1, 0); f.scene.add(ram); W(-19, 7.2, -3, ram.position); ram.quaternion.setFromUnitVectors(X, V(.12, -1, .05).normalize());
@@ -163,7 +165,7 @@ async function birth(ctx) {
 
 // ====================================================================== THE CONGRESS: one mind, many bodies. It asks, and it does not lose anybody
 async function dissentingVote(ctx) {
-  const n = 9, S = await place(ctx, { ship: ['exu', 'B', 'ship2'], at: [168, 0, 0], R: 24, shade: 18, slices: 30, film: { loop: 34, still: 13.4, sky: { a: '#07090c', b: '#26323c', c: '#3a3f4c', dust: .5 }, sun: 1.45, fill: 1.4 },
+  const n = 9, S = await place(ctx, { ship: ['exu', 'B', 'ship2'], at: [168, 0, 0], R: 24, shade: 18, slices: 30, lean: 1, film: { loop: 34, still: 13.4, sky: { a: '#07090c', b: '#26323c', c: '#3a3f4c', dust: .5 }, sun: 1.45, fill: 1.4 },
     say: [[0, 'The hull of a Union battleship', 'Seven bodies. One person.'], [6.6, 'One line of light', 'Each body takes it and gives it on. The last one cuts.'], [13.8, 'The marines answer', 'One body less. Nobody less.'], [19.4, 'Dissenting Vote', 'It walks in and asks each of them. It waits for the answer.'], [26.6, 'Six went in. Eight come out', 'Two said yes. The others keep their ship, their names and their lungs.']],
     shots: [[0, { p: [7.6, .8, 6.4], q: [6.2, .9, 5.6], l: [-3, 2, -1], m: [-2.4, 1.8, -1], f: 48 }], [6.6, { p: [4.4, 2.6, 4.6], q: [3.6, 1.8, 5.2], l: [-2.6, 1.4, -.6], m: [-2, 1.2, -.4], f: 50 }], [13.8, { p: [6.4, 1.7, 3], q: [5.8, 1.5, 3.6], l: [-1, 1.7, -.6], m: [-1, 2, -.4], f: 48 }], [19.4, { p: [5, 3.6, 5.4], q: [3.4, 4.6, 4.8], l: [0, .4, 0], m: [0, .1, 0], f: 46, s: 10 }], [26.6, { p: [6.4, .8, 6.6], q: [8.4, 1.1, 8.4], l: [-1, 1.7, 0], m: [-1.4, 1.8, 0], f: 48 }]] });
   const { f, fx, deck, W, a } = S, s = await S.suits('cng', 'rig2', n), R = 1.3, hole = holeAt(S, 0, 0, R, 6), ring = ringOf(S, 0, 0, R, 90, .015), C0 = 8.4, C1 = 15, H = V(), G = V(), K = V(), men = await people(f, 'exu', 'suit', 3, { gun: true }), tilt = new THREE.Quaternion(), AX = V(.4, .2, .9).normalize(); s.open(0);
