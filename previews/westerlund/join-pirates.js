@@ -19,7 +19,7 @@ import { newMe, choices, act, demand, leave, shareOf, tellFor, crewSays, takeSha
 export const WAGE = 2500, FOOD = 90, NEAR = 6, CR = { plate: .03, parts: .22, supplies: .12, fuel: .04, nevenite: 45, xenotech: 300 }, LAIRS = 16, FIRST = 3, FLOW = .03, LATE = .18, MANY = 8, BACK = { pardon: .6, prison: .8 };
 const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), known = (s) => s && HULLS[s.hull] && s.state !== 'wreck', FS = Object.keys(LAW), hash = (s, n = 7) => { for (const c of String(s)) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0; n = Math.imul(n ^ (n >>> 15), 2246822519) >>> 0; return (n ^ (n >>> 13)) >>> 0; };
 const price = (x, good, at) => x.ask('trade', 'price', { at, good }) ?? CR[good] ?? .02, mine = (w, id) => w.ships[id]?.own === 'pir' && w.ships[id].state !== 'wreck';
-const space = (s, good) => (!s ? 0 : good === 'nevenite' ? Math.max(0, TANK[cls(s)] - (s.hold.nevenite || 0)) : Math.max(0, room(s))); // kg that still fit into a ship
+const space = (s, good) => (!s ? 0 : good === 'nevenite' ? Math.max(0, TANK[cls(s)] - (s.hold.nevenite || 0)) : room(s, good)); // kg that still fit into a ship
 const value = (x, goods, at) => sum(Object.entries(goods || {}), ([k, n]) => n * price(x, k, at));
 const COVER = new Set(['rocks', 'ice', 'dust', 'gas', 'ring', 'moon']), hides = (w, k) => { const c = content(w, k); return COVER.has(c.kind) ? .4 + .6 * c.dust : .1; }; // where a ship is hard to see: rocks, rings and clouds of a body, and the back of a moon
 const turn = (w, j) => Math.floor((w.day + hash(j) % 6) / 6); // the number of the convoy that flies from this outpost now

@@ -14,7 +14,7 @@ const load = (s) => (s.count || 0) * (PER[good(s.goods)] || KG); // kg of a step
 const holder = (w, c) => (w.ships[c.id] ? c.id : c.at);
 const live = (w, c) => (w.ships[c.id] ? (w.places[w.ships[c.id].at] ? w.ships[c.id].at : null) : c.at);
 const is = (c, id) => c.id === id || c.id.split('#')[0] === id; // a station or a person that the quests made goes with its place
-const free = (w, g) => { const s = w.ships[w.me.ship]; return !s ? 0 : g === 'nevenite' ? TANK[cls(s)] - (s.hold.nevenite || 0) : room(s); };
+const free = (w, g) => { const s = w.ships[w.me.ship]; return !s ? 0 : g === 'nevenite' ? TANK[cls(s)] - (s.hold.nevenite || 0) : room(s, g); };
 // offered only when the giver has the goods now and the ship of the player has room for them
 const can = (w, m, cast) => m.steps.every((s) => !((s.do === 'carry' && s.to) || ((s.do === 'mine' || s.do === 'salvage') && s.goods))
   || (load(s) <= free(w, good(s.goods)) && (s.do !== 'carry' || ((w.places[holder(w, cast[s.role])]?.store || w.ships[cast[s.role].id]?.hold || {})[good(s.goods)] || 0) >= load(s))));
