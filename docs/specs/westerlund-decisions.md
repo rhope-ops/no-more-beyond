@@ -630,3 +630,24 @@ Assumptions (the builder's, easy to change):
 - Baseline, the first version: size class 1 (dwarf planet) to 7 (brown dwarf), field radius = class x 5 hexes: 84, 324, 702, 1,242, 1,914, 2,754, 3,720 free hexes; none to 10 moons; deposits by distance from the star. There, each body had a gate; that changes.
 - This replaces the one sheet of 265 hexes for a star system, which was a choice of the builder.
 - "gates only way between stars, yes": there is no other way in or out of a star system. A blockade can lock a player in; the game must always leave something to do then.
+
+## The home world of the Demiurges (the Maintainer, 2026-12-23)
+
+- Shown: a ring with its own land and weather, a shell of slow leaves, a woven chain that holds a moon. The answer: "Ring". The ring alone; the other two stay drafts.
+
+## The search for the home world, the kilo structures, negotiation and one interface (the Maintainer, 2026-12-23, word for word)
+
+- "was your audit successful and removed all toys plus pointless geometries and shapes? if you have doubt tag it for later review."
+- "all factions have their own way of finding the Demi home world. their primary goal is to accumulate enough resources to do so."
+- "they're all attempting to build a "kilo structure" which is a listening device, or telescope, or sensor array, or a "temporal window""
+- "The Reach is trying to grow one. The other factions are building their version of it. The Spacers are content to ally with whoever will take them to the next frontier. The ASI wants to hijack whatever is built. Not only does a faction have to finish it, they have to let it "think/run" until it finds something."
+- "I really like the bartering system previewed for speaking with the XFTs with the tether that moves and want to see some kind of similar idea for negotiation with every faction so it's different from just a generic screen with "trade buttons". still must have a cohesive unified UI. I do want to see better proposals for that unified UI." (The preview: "What it costs", station dock a3, show-charts-dock.js.)
+- "I can't approve visuals until later. stop asking. I want you to keep notes and we can go over all visual questions when prompted."
+
+What follows (the builder's reading): the first goal of every faction in the war is its kilo structure: stock, build, guard, run. The Spacers Guild build none and choose an ally; the ASI builds none and takes one. A structure that runs can be attacked, starved or stolen before it finds the home world.
+
+## A place looks like what it is (the Maintainer, 2026-12-23, word for word)
+
+- "one thing I must stress: procgen content is amazing but ensure it matches the skybox of the major body and the star system behind it. like fighting in the rings of a gas giant sounds amazing and the hex should match what the player is seeing. do you understand?"
+
+What follows: one description of a place, made from the seed of its star system, body and hex. The map hex, the field of the fight, the sky, the light, the station view and the words all read it, and none of them invents its own. The body has its true size in the sky for the distance of the hex, the ring lies in its true plane, moons and the star stand where the map has them, and the background of a star system is the same in all its fights and different from that of the next system. Test: from a picture of a fight a person can point to its hex kind and its body on the map.
