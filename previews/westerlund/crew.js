@@ -24,7 +24,6 @@ export const KINDS = {
   body: { one: 'One machine body', hand: .03, tough: .6, g: [Infinity, Infinity, Infinity, ''], hot: .45, hard: HARD, pulse: 2, skill: 4, best: 6, work: 1.2, cost: 4 },
   tissue: { one: 'One piece of living tissue', hand: .025, tough: .8, g: [9, 25, 8, 'tears'], hot: .15, hard: 2000, pulse: .33, skill: 4, best: 6, work: 1, cost: 6 },
 };
-export const LEARN = .1; // sample: share of what is left to learn that one fight teaches
 const is = (m) => KINDS[m.kind] || KINDS.person;
 export const soft = (m) => !is(m).hard, trips = (m) => !!is(m).pulse; // a particle beam works on it. a pulse works on it
 export const TAKE = 20; // sample: s until a person who was taken fights for the Reach
@@ -34,8 +33,6 @@ export const post = (m) => m.at >= 0 && m.at === m.job;
 const own = (m) => (m.skill ?? is(m).skill) + (is(m).away && !post(m) ? is(m).away.skill : 0);
 export const craft = (m) => own(m) * (m.team ?? 1);
 export const pace = (m, fever = 0) => (is(m).away && !post(m) ? is(m).away.work : is(m).work) * (.7 + .1 * own(m)) * (m.team ?? 1) * (1 - is(m).hot * fever) * (m.state === 'hurt' ? .5 : 1);
-// after a fight: who lives learns, who died is replaced by a beginner of the same kind. crew: Side.crew. Gives the crew for ship.crew, and what the new ones cost in baseline humans
-export const service = (crew) => { let cost = 0; return { crew: crew.map((m) => { const k = is(m), s = m.skill ?? k.skill; if (m.state === 'dead') cost += k.cost; return { kind: m.kind, at: m.job, p: [...(m.home || m.p)], skill: m.state === 'dead' ? k.skill : s + LEARN * (k.best - s) }; }), cost }; };
 // g on a body for dt seconds. Under what it bears all day it recovers. At its highest load it lasts so many seconds, above that a shorter time in proportion. Then a person faints, tissue tears (hurt, then out), a machine breaks. Large ships never reach 1 g, so this is for fighters
 export function press(m, g, t, dt, cause, say) { const [day, top, sec, end] = is(m).g; if (m.state === 'dead' || day === Infinity) return; m.load = Math.max(0, (m.load || 0) + dt / sec * (g > day ? (g - day) / (top - day) : -.5)); if (m.load < 1) return; m.load = 0;
   if (end === 'faints') { if (able(m)) { m.was = m.state; sink(m, 'down', cause, say); m.wake = t + 12; } } else if (m.state === 'fit' && end === 'tears') sink(m, 'hurt', cause, say); else { sink(m, 'down', cause, say); m.wake = Infinity; } }
