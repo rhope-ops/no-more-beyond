@@ -11,23 +11,23 @@ Paths are in `previews/westerlund/`. The Maintainer's words: "The player learns 
 2. *A new part "Small shield"* in `parts.js`: 80 MJ, cools 6 MW, 25 t, uses 6 MW, makes 4 MW of heat, 14,000 credits, tier complex. Full after three slugs of the first enemy, then off for about 8 s, the time that the missions name already. It has no larger form, so the player replaces it with the emitter later.
 3. *Only a value on the ship (extra hit points).* It has no power, no heat and no place, so the builder cannot show it. Refused: the order asks for a real module.
 
-**Choice: 2.** One line in `parts.js` feeds the builder, the fight and the forecast. `battle.js` does not change.
+**Choice: 2,** with two changes after the plan review (5 MAJOR, 3 MINOR, all accepted). `battle.js` does not change.
 
-**Work.**
-- *Builder:* the part in `MODS` and in the tray and bay lists, a shape (a disc about half as wide as the emitter), and in `START` at section 9, right under the frame, so the places of the two demonstrations stay free. The text of "Second Shift" names it.
-- *Craft:* one emitter disc of about 0.5 m on the back of `craft4`, clear of the two grips of the launch clamp.
-- *Film "One Seat":* in the near shot after the launch a flake of ice hits the shield, which shows for about one second, with the bubble shader that the file has already, and two short sentences. No light and no new draw call in the rest of the film.
-- *Mission 1* (`training.js`): the step "Fly round the carrier" gets the same two sentences: "Your small shield stops the first hits. When it is full, it is off for 8 seconds."
-- *First enemy* (`yard1`): `mass` .025 to .1725, start at 18,500 m, `vary` .3, `jump` [22, 3].
-- *Large ship* (`yard2`, part 3 of the order): `mass` .388 to .37, start at 20,500 m, `jump` [24.5, 3].
+**What the review changed.**
+- *One mistake must not be the end.* With the first enemy of the plan the shield came back in 12% of the auto fights in which it had failed: the enemy aimed at the reactor, and the next slug won. Now the first enemy (`RAIDER`) aims at the drives, because it wants to stop a freighter. The shield comes back in 35 to 40% of these fights, and in all fights by hand in which it failed.
+- *8 seconds must be true.* An overload burns out 12% of the coils, so 6 MW gave 10 s. The part cools 7.4 MW, a test measures the seconds in a fight, and the builder counts the lost coils for every shield (the emitter shows 12 s now, not 10).
+- *No knife edge.* From a mass of .208 to .210 the numbers of yard1 stay the same. Outside they still step (.207: auto 45%, .211: 19%), because one slug more or less decides. A wider flat part was not found.
+- *Text where a person sees it.* The film says the two sentences. `training.js` has them too, for the later screen.
 
-**Measured in a copy, light model, 400 fights for each set of seeds (yard1), 120 to 200 (yard2):**
+**Built.** `parts.js` (80 MJ, cools 7.4 MW, 25 t, uses 6 MW, makes 4 MW of heat, 14,000 credits), builder (lists, shape, start ship: right side of section 10), `craft4` (one black disc on each side behind the seat), film "One Seat" (a piece of ice hits the shield at second 24.6), mission 1, `field-data.js`.
+
+**Measured, light model, three sets of seeds, 400 fights each (yard1) and 300 each (yard2; before: two sets of 400):**
 
 | Place | Before: auto, hand, escape | After: auto, hand, escape |
 |---|---|---|
-| yard1 | 27 to 33%, 100%, 47% | 24 to 27%, 81 to 82%, 40% |
-| yard2 | 16 to 18%, 76 to 78%, 60% | 20 to 32%, 77 to 89%, about 50% |
+| yard1 | 27 and 33%, 100%, 47% | 27, 29, 21% (mean 26), 78 to 81%, 60% |
+| yard2 | 18 and 16%, 76 and 78%, 60% | 27, 25, 23% (mean 25), 75 to 81%, 57% |
 
-**What can go wrong.** Auto in yard1 has steps: at a mass of .1720 it is about 36%, at .1728 about 14%, because one more slug before the laser is through decides. So the number holds for this ship and enemy only, and each change of a rule asks for a new count · the player changes the ship before the fight, so the odds of the choice screen count, not this table · the emitter touches the clamp in the film (look at the picture) · the part list of another file misses the new part (all tests that read `parts.js` run).
+**Why auto in yard2 was at 15 to 18%.** The start was near, at 16 km. There the result by hand falls from 98% to 77% between a mass of .375 and .388, and auto falls from 30% to 17%. So the mass that gave the hand goal gave auto too little. At 20.5 km more slugs miss, and at a mass of .37 both goals hold.
 
-**Test.** New: the start ship has a small shield that uses power, makes heat, stops the first slug and comes back after it was full; yard1 and yard2 by hand and auto stay in wide bounds round the goals; mission 1 names the shield. Existing: play, yard, battle, field, training, build. Browser, with pictures: builder, film at the flash, choice screen and fight of the start ship.
+**Open.** The intelligence session changes `exu-P-role5` and perhaps `exu-P-role1`, the two enemies: count both places again after that. `craft5` and `craft6` use a shield in later missions and still show no emitter.
