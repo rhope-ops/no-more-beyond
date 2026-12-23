@@ -90,3 +90,13 @@ test('a question before the start gets an empty answer and does not throw', () =
   for (const sys of [run, quests]) for (const [name, ask] of Object.entries(sys.asks)) for (const my of [undefined, {}]) assert.doesNotThrow(() => ask({}, my, { f: 'exu' }), `${sys.id} ${name}`);
   assert.deepEqual(run.asks.holds({}, undefined), []);
 });
+test('a report of a kilo structure does knowledge steps only, and never ends the search alone', () => {
+  for (let seed = 0; seed < 20; seed++) {
+    const c = core(seed), my = run.start(c.w, c.x); run.on['kilo.report'](c.w, my, c.x, { to: 'exu', all: true }); assert.deepEqual(my.state.done, []);
+    run.on['kilo.report'](c.w, my, c.x, { to: 'me', all: true }); for (let i = 0; i < 40; i++) run.on['kilo.report'](c.w, my, c.x, { to: 'me', all: false });
+    const carried = Object.values(my.run.threads).flat().filter((s) => s.carried); assert.ok(carried.length && carried.every((s) => !my.state.done.includes(s.id)));
+    assert.equal(run.view(c.w, my).home, null, `seed ${seed}`);
+    for (let i = 0; i < 200 && !run.view(c.w, my).home; i++) { c.w.me.at = run.view(c.w, my).leads[0].at; run.acts.search(c.w, my, c.x); days(c, run, my, 1); }
+    assert.ok(run.view(c.w, my).home, `seed ${seed}: the reports that wait are used and the search still ends`); plain(my);
+  }
+});
