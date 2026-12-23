@@ -54,7 +54,7 @@ const OTHER = {
 export const ARCHIVE = { nmb: /^([ABR](ship|craft|role)|Yyard[1-4]|Ddef[1-4])/, mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships, yards and forts that the owner took off the page. The models stay in their files
 // Ships that went to another faction: the pick of the new key starts as the pick of the old one. The white ships of No More Beyond belong to the UIC now
 export const wasKey = (k) => (/^fleet2-uic-[ABR]-(ship|craft|role)/.test(k) ? k.replace('-uic-', '-nmb-') : '');
-export const NEW_ONLY = ['cng', 'asi']; // a faction that has only new designs
+export const NEW_ONLY = ['cng', 'asi', 'dem']; // a faction that has only new designs
 const seq = (set, key, n) => Array.from({ length: n }, (_, i) => [set, `${key}${i + 1}`]), shelf = {};
 // [{ set, key, sec: ship | struct, size, type, fresh, no: number of the variant in its type }], the new designs first
 export function catalog(f) { if (shelf[f]) return shelf[f]; const fresh = (NEWS[f] || []).map(([s, k]) => [s, k, 1]), have = new Set(fresh.map((q) => `${q[0]}${q[1]}`)), w = WORKS[f] || {};
@@ -104,7 +104,9 @@ export const OUT = new Set(Object.entries({
   'el-blasts': 'a3',
   'el-camera': 'a3',
   'el-hub': 'c1 c3',
-  'el-dock': 'c3 l1 c2 a2',
+  'el-dock': 'c3 l1 c2 a2 l3',
+  'el-map': 'l1',
+  'el-gates': 'a1 a2 a3 c1 c3 l1 l2 l3',
   'el-gravity': 'a2',
   'el-scales': 'c2',
   'el-hold': 'a3',
