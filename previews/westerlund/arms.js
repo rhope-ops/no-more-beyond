@@ -9,6 +9,14 @@ const whips = (k, s, n, o = {}) => { for (let i = 0; i < n; i++) { const x = (i 
 // muzzle to breech along +x, from 0 to l. r is the half width of the gun. A ship is built round one of these
 const along = (l, step, fn) => { const n = Math.max(2, Math.round(l / step)); for (let i = 0; i < n; i++) fn(l * (i + .5) / n, i, n); };
 
+// What the eye cannot see costs no triangles: a bevel under 3 % of the size of the gun goes (a box with a bevel has 64 triangles, without it 16), and a thin tube gets 12 sides in place of 28. Mining lasers and shields stay as they are: a ship has few, and people see them near. Every faction puts its arms through this
+const TUBE = Array.from({ length: 12 }, (_, i) => [Math.cos(i / 6 * Math.PI), Math.sin(i / 6 * Math.PI)]);
+const sparing = (k, s, fn) => { const own = ['box', 'cyl'].map((n) => [n, Object.hasOwn(k, n), k[n]]), [box, cyl] = own.map((q) => q[2]);
+  k.box = (x, y, z, l, h, w, col, mat, o) => box.call(k, x, y, z, l, h, w, col, mat, (o?.bevel ?? Math.min(l, h, w) * .09) < s * .03 ? { ...o, bevel: 0 } : o);
+  k.cyl = (x0, x1, r0, r1 = r0, y, z, col, mat, prof = 'round', o) => (prof === 'round' && Math.max(r0, r1) < s * .2 ? cyl.call(k, x0, x1, r0, r1, y, z, col, mat, TUBE, { smooth: true, ...o }) : cyl.call(k, x0, x1, r0, r1, y, z, col, mat, prof, o));
+  try { return fn(); } finally { for (const [n, had, f] of own) if (had) k[n] = f; else delete k[n]; } };
+export const spare = (A) => Object.fromEntries(Object.entries(A).map(([job, fn]) => [job, job === 'cut' || job === 'shield' ? fn : (k, s, ...a) => sparing(k, job === 'spine' ? a[0] : s, () => fn(k, s, ...a))]));
+
 export const ARMS = {
   // Spacers: welded from what there was. Open frames, coils, drums, a container as a breech
   spc: {
@@ -96,3 +104,4 @@ export const ARMS = {
     sensor(k, s) { k.box(0, s * .1, 0, s * .8, s * .2, s * .5, 'hull2', BK); k.row(3, -s * .25, s * .25, (x, i) => k.box(x, s * (.6 + i * .16), 0, s * .06, s * (1 + i * .32), s * .3, 'hull', BK, { bevel: .01 })); },                                                                                                                            // three thin blades
   },
 };
+for (const f in ARMS) ARMS[f] = spare(ARMS[f]);

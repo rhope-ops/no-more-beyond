@@ -1,6 +1,6 @@
 // Golden Federation, the tugs: a blade of a ship that never touches the load. Flat wedge drones lie along its edges and make them whole. They leave, lie down on the rock, and push together. The ship only gives the orders.
 import { M } from './kit.js';
-import { G1, G2, G3, HEXA, V, array, bx, dirk, fan, vent, wide } from './fleet-gfd.js';
+import { G1, G3, V, array, bx, dirk, fan, vent, wide } from './fleet-gfd.js';
 import { stone, flat } from './tow-rock.js';
 const U = Math.PI * 2, H4 = [[1, 0], [.5, 1], [-.5, 1], [-1, 0], [-.5, -1], [.5, -1]];
 // one drone, 3.4 m: a flat wedge. The belly is a dark pad with six short pins that go into the stone. p: only what shows when it lies in its bed

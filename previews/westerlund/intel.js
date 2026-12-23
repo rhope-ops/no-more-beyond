@@ -11,7 +11,7 @@
 // Fleet: { id, f, ships: [ship] }. Ship: { id, hull, packs: [one doctrine of PACKS, or none], wear: null | what the last fight left }. A fight always uses the true ships, a decision always the believed ones.
 // All fights run without the hull model (sims: false), in the odds and in the war, so both mean the same thing.
 import { Battle, plan, look, habit, STYLES, jet, power } from './battle.js';
-import { armed } from './shipdata.js';
+import { armed, staff } from './shipdata.js';
 import { able } from './crew.js';
 import { PARTS, FIT } from './parts.js';
 import { block, field } from './field.js';
@@ -28,13 +28,14 @@ const made = new Map();
 export function dress(hull, packs = [], r = null) {
   const h = HULLS[hull], H = HABIT[h.fleet]; if (h.fleet === 'any') return h; if (H.any) return armed(h, H, r || (() => 0)); // nobody refits a Xenoform ship, and it is another one in each fight
   const key = `${hull}|${[...packs].sort()}`; if (made.has(key)) return made.get(key);
-  const D = { ...H, fit: { ...H.fit }, add: [...(H.add || [])] }; for (const id of packs) { const P = PACKS[id]; for (const [k, v] of Object.entries(P.fit || {})) D.fit[k] = v; if (P.plate) D.plate = (D.plate || 1) * P.plate; if (P.thrust) D.thrust = (D.thrust || 1) * P.thrust; if (P.radiator && !D.cold) D.fit.radiator = (D.fit.radiator || 1) * P.radiator; if (P.decoy) D.fit.decoy = P.decoy; if (P.add && !D.add.includes(P.add)) D.add.push(P.add); }
-  const s = armed(h, D); made.set(key, s); return s;
+  const P = PACKS[packs[0]], D = P?.add && !H.add?.includes(P.add) ? { ...H, add: [...(H.add || []), P.add] } : H, a = armed(h, D); let s = a, added = 0;
+  if (P) { const parts = a.parts.map((q, i) => { const b = h.parts[i], m = b && (P.more[b.arm] ?? P.more[b.kind]); if (!m) return q; const share = Math.max(q.share || 0, b.share * .7) * m; added += (PARTS[b.part].mass || 0) * (share - (q.share || 0)); return q.kind === 'none' ? { ...b, share } : { ...q, share }; }); s = { ...a, parts, added, tonnes: a.tonnes + Math.round(added), fit: { ...a.fit, ...(P.decoy && { decoy: P.decoy }) } }; if (H.staff) s = { ...staff(s, H.staff), added }; } // new guns bring their hands with them
+  made.set(key, s); return s;
 }
 export const size = (ship) => HULLS[ship.hull].cls;
 export const tonnes = (ship) => dress(ship.hull, ship.packs).tonnes;
 // which packs a hull can take in this style. A pack is not offered where the part is not there to grow
-export const offers = (f, hull, S = STYLE[f]) => Object.keys(PACKS).filter((p) => !S.never.includes(p) && HULLS[hull].cls >= (PACKS[p].least || 0) && !(PACKS[p].add && HABIT[f].add?.includes(PACKS[p].add)) && !(p === 'cold' && HABIT[f].cold) && Object.entries(PACKS[p].fit).every(([k, v]) => v <= 1 || [hull, type(hull)].every((h) => HULLS[h].parts.some((q) => q.arm === k || q.kind === k)))); // also not where the type that the staff tests has no such part
+export const offers = (f, hull, S = STYLE[f]) => Object.keys(PACKS).filter((p) => !S.never.includes(p) && HULLS[hull].cls >= (PACKS[p].least || 0) && !(PACKS[p].add && HABIT[f].add?.includes(PACKS[p].add)) && !(p === 'cold' && HABIT[f].cold) && Object.keys(PACKS[p].more).filter((k) => k !== 'radiator').every((k) => [hull, type(hull)].every((h) => HULLS[h].parts.some((q) => q.arm === k || q.kind === k)))); // also not where the type that the staff tests has no such part
 
 // ---- one duel. The wear of an earlier fight is set before the first turn; heat and batteries recover between two fights
 const wearOf = (S) => ({ parts: S.P.map((p) => [p.ok, p.hurt, p.stock, p.tiles && [...p.tiles]]), crew: S.crew.map((m) => (m.state === 'dead' ? 2 : m.state === 'hurt' || m.state === 'down' && m.wake === Infinity ? 1 : 0)), pods: S.pods });
@@ -123,15 +124,15 @@ export function picture(K, foe, day) { const l = K.about[foe] || [], all = sum(l
 
 // ---- the answer of the staff and the yard. Which enemy counts most: the one that hurt us last
 export const threat = (K, foes, day) => Object.fromEntries(foes.map((f) => [f, .15 + sum(K.about[f] || [], (n) => weight(n, day) * (sum(Object.values(n.obs?.broke || {}), (x) => x) ? 1.5 : 1))]));
-export const price = (ship) => { const s = dress(ship.hull, ship.packs); return { metal: s.tonnes * COST.tonne, nev: sum(s.parts, (p) => (PARTS[p.part]?.nev || 0) * (p.share || 0)) / 1000 }; };
+export const price = (ship) => { const s = dress(ship.hull, ship.packs); return { metal: s.tonnes * COST.tonne + (s.added || 0) * COST.arms, nev: sum(s.parts, (p) => (PARTS[p.part]?.nev || 0) * (p.share || 0)) / 1000 }; };
 export const work = (f, ship, fresh) => Math.max(1, Math.round((fresh ? COST.build : COST.work)[size(ship)] / STYLE[f].fast));
 // ship: the ship that gets a refit, or null for a new one of size cls. purse: { metal, nev }. style: another taste than that of the faction (a test). Gives { hull, packs, metal, nev, days, says } or null: nothing is better, or nothing can be paid
 export function answer(K, { ship = null, cls = null, foes, day, purse, r, style = STYLE[K.f], tries = 4, draws = 5 }) {
   const f = K.f, T = threat(K, foes, day), c = ship ? size(ship) : cls, against = Array.from({ length: draws }, () => { const e = draw(foes, (x) => T[x], r); return { e, ...believed(K, e, day, r, c) }; }).filter((x) => HULLS[x.hull].cls === c); if (!against.length) return null;
   const hulls = ship ? [ship.hull] : usual(f, c), opts = []; for (const h of hulls) { const l = offers(f, h, style); opts.push({ hull: h, packs: ship ? ship.packs : [] }); for (const p of l) if (!ship?.packs.includes(p)) opts.push({ hull: h, packs: [p], p }); }
-  const keep = opts.shift(), some = []; for (let i = 0; i < tries && opts.length; i++) { const q = draw(opts, (o) => .15 + (style.likes[o.p] || 0), r); opts.splice(opts.indexOf(q), 1); some.push(q); } // the staff has time for a few drawings only
-  const full = price(keep), score = (o) => { const p = price(o), more = ship ? p.metal * COST.refit + Math.max(0, p.metal - full.metal) : p.metal; o.win = sum(against, (e) => odds(o, { hull: e.hull, packs: e.packs })) / against.length; o.metal = more; o.nev = ship ? Math.max(0, p.nev - full.nev) : p.nev; return o.win + .15 * (style.likes[o.p] || 0) + .1 * r() - .3 * Math.max(0, p.metal / full.metal - 1); };
-  const base = score(keep) + (ship ? .08 : 0), l = [...(ship ? [] : [[keep, base]]), ...some.map((o) => [o, score(o)])].filter(([o, s]) => o.metal <= purse.metal && o.nev <= purse.nev && (!ship || s > base)).sort((a, b) => b[1] - a[1]); if (!l.length) return null; const [best] = l[0], main = draw(against, () => 1, r).e;
+  const known = against.filter((e) => e.from != null).length / against.length, keep = opts.shift(), some = []; for (let i = 0; i < tries + Math.round(known * 3) && opts.length; i++) { const q = draw(opts, (o) => .15 + (style.likes[o.p] || 0), r); opts.splice(opts.indexOf(q), 1); some.push(q); } // the staff has time for a few drawings only. With good reports it wastes less of it: more drawings, and less guesswork below
+  const full = price(keep), score = (o) => { const p = price(o), more = ship ? p.metal * COST.refit + Math.max(0, p.metal - full.metal) : p.metal; o.win = sum(against, (e) => odds(o, { hull: e.hull, packs: e.packs })) / against.length; o.metal = more; o.nev = ship ? Math.max(0, p.nev - full.nev) : p.nev; return o.win + .15 * (style.likes[o.p] || 0) + .1 * (1 - .8 * known) * r() - .06 * Math.max(0, p.metal / full.metal - 1); };
+  const base = score(keep) + (ship ? .04 : 0), l = [...(ship ? [] : [[keep, base]]), ...some.map((o) => [o, score(o)])].filter(([o, s]) => o.metal <= purse.metal && o.nev <= purse.nev && (!ship || s > base)).sort((a, b) => b[1] - a[1]); if (!l.length) return null; const [best] = l[0], main = draw(against, () => 1, r).e;
   return { hull: best.hull, packs: best.packs, pack: best.p || null, metal: best.metal, nev: best.nev, days: work(f, best, !ship), win: best.win, was: keep.win, foe: main, from: [...new Set(against.map((x) => x.from).filter(Boolean))] };
 }
 // ---- sensors. eye: { sees: m of its sensor (parts.js), at: [x, z] m from the middle of the site }. The range holds for a ship that gives off LOOK.warm; law: it goes with the root of the heat. A ship with ice in place of radiators keeps its heat, so it is seen from much nearer

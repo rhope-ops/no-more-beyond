@@ -1,6 +1,7 @@
 // Spacers Guild, the new shapes: a fighter for one person and the hauler that carries it. pal and look are those of fleet-spc.js.
 // The fighter is a dock tug, and on most days it still works as one. For the bad days it has one real gun under the frame, out of a wreck. All that breaks can be reached from outside with a hand tool: open frame, tanks on straps, bolted plates. The Guild flies no drones.
 import { M } from './kit.js';
+import { lean } from './lean.js';
 import { fits as gunFits } from './gun-fit.js';
 import { pal, look } from './fleet-spc.js';
 import { carrierBay, bayBox, stamp } from './carrier-bay.js';
@@ -66,3 +67,5 @@ export const models = { P: {
   carrier1: ['Full House', 'Carrier: a hauler with racks for twenty-two tugs, a ring for the families, and still some cargo', carrier],
 } };
 gunFits('spc', models);
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Pship1: 157, Pship2: 573, Pship3: 1677, Pship4: 3275, Prole1: 172, Prole3: 201, Prole4: 585, Prole5: 575, Prole6: 1599, Prole2: 178, Prole7: 1551, Prole8: 1573, Prole9: 553, Prole10: 2870, Prole13: 5, Pcraft1: 16, Pcraft3: 15, Pcraft4: 31, Pfighter1: 16, Pcarrier1: 364 });

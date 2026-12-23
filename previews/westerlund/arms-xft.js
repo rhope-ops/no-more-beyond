@@ -1,7 +1,7 @@
 // Xenoform emitters. No barrel, no lens, no mount: an ordered set of small parts with an empty line through it. In a fight the line points at you.
 // Same jobs and signatures as the other fleets in arms.js. fleet-xft.js names them for the labels, because nobody can read them.
 import { M } from './kit.js';
-import { ARMS } from './arms.js';
+import { ARMS, spare } from './arms.js';
 const Q = Math.PI / 2;
 export const ST = [.92, .3, 0, 4], SK = [.22, .72, 0, 4], DK = [.7, .3, 0, 0]; // dull grown stone (rough enough that the shader draws no veins), smooth skin, the dark inside
 export const lit = (e) => [.7, 0, e, 0];                                        // faint light: brighter at a flat angle, never a lamp
@@ -11,14 +11,16 @@ export const rule = (i) => { let n = 0; for (i = Math.abs(i) + 1; i % 2 === 0 &&
 export const hoop = (k, x0, x1, n, R, r, rot = 0, col = 'hull2', mat = ST, o = {}) => {
   const c = k.c(col), f = 1 / Math.cos(Math.PI / n), P = (x, q, j) => { const a = rot + (j + .5) / n * Math.PI * 2; return new k.V(x, Math.cos(a) * q * f + (o.y || 0), Math.sin(a) * q * f + (o.z || 0)); };
   for (let j = 0; j < n; j++) { const [A, B, C, D] = [P(x0, R, j), P(x1, R, j), P(x1, R, j + 1), P(x0, R, j + 1)], [a, b, d, e] = [P(x0, r, j), P(x1, r, j), P(x1, r, j + 1), P(x0, r, j + 1)]; k.quad(A, D, C, B, c, mat); k.quad(a, b, d, e, o.in ? k.c(o.in) : c, o.inMat || mat); k.quad(B, C, d, b, c, mat); k.quad(A, a, e, D, c, mat); } };
-// the small part: a post on +y with a cut top edge. r = half width of a flat side, sl = how much lower the +x end is
+// the small part: a blade on +y. It is thickest a third of the way up, gets thin to the top, and leans, as a grown crystal does. A flat base part (h under 1.2 r) stays a plain post. r = half width of a flat side, sl = how much lower the +x end is
 export const post = (k, x, y, z, r, h, col = 'hull', o = {}) => {
-  const n = o.n || 4, f = 1 / Math.cos(Math.PI / n), c = k.c(col), w = r * (o.t ?? 1), b = Math.min(r * .22, h * .3), m = o.mat || ST, P = (q, v, j) => { const a = (j + .5) / n * Math.PI * 2 + (o.rot || 0), u = Math.cos(a); return new k.V(x + u * q * f * (o.sx || 1), y + (v > 0 && o.sl ? v * (1 - o.sl * (.5 + .5 * Math.sign(u))) : v), z + Math.sin(a) * q * f * (o.sz || 1)); }, T = [];
-  for (let j = 0; j < n; j++) { const s = P(r, 0, j), t = P(r, 0, j + 1), S = P(w, h - b, j), U = P(w, h - b, j + 1), A = P(w - b, h, j), B = P(w - b, h, j + 1); k.quad(s, S, U, t, c, m); k.quad(S, A, B, U, c, m); T.push(A); }
+  const blade = !o.n && h > r * 1.2, n = o.n || 4, f = 1 / Math.cos(Math.PI / n), c = k.c(col), w = r * (o.t ?? 1) * (blade ? 1.04 : 1), b = blade ? w * .62 : Math.min(r * .22, h * .3), low = blade ? h * .42 : h - b, m = o.mat || ST, bow = blade ? Math.min(h * .16, r * .8) : 0, P = (q, v, j) => { const a = (j + .5) / n * Math.PI * 2 + (o.rot || 0), u = Math.cos(a); return new k.V(x + u * q * f * (o.sx || 1) + bow * (v / h) ** 2, y + (v > 0 && o.sl ? v * (1 - o.sl * (.5 + .5 * Math.sign(u))) : v), z + Math.sin(a) * q * f * (o.sz || 1)); }, T = [];
+  for (let j = 0; j < n; j++) { const s = P(r, 0, j), t = P(r, 0, j + 1), S = P(w, low, j), U = P(w, low, j + 1), A = P(w - b, h, j), B = P(w - b, h, j + 1); k.quad(s, S, U, t, c, m); k.quad(S, A, B, U, c, m); T.push(A); }
   for (let j = 1; j < n - 1; j++) k.tri(T[0], T[j + 1], T[j], c, m); };
+// one plate of a column: four points with drawn-in sides, wider at the front, so that each plate laps over the next like a scale. No back face: the plate behind covers it
+export const slab = (k, x0, x1, R, rot, col, mat = ST, back = true) => { const c = k.c(col), P = (x, j, g) => { const a = rot + (j + 1) / 8 * Q * 4, q = R * g * (j % 2 ? .93 : Math.SQRT2 * .98); return new k.V(x, Math.cos(a) * q, Math.sin(a) * q); }, m = new k.V(x1, 0, 0), b = new k.V(x0, 0, 0); for (let j = 0; j < 8; j++) { k.quad(P(x0, j, .86), P(x0, j + 1, .86), P(x1, j + 1, 1), P(x1, j, 1), c, mat); k.tri(m, P(x1, j, 1), P(x1, j + 1, 1), c, mat); if (back) k.tri(b, P(x0, j + 1, .86), P(x0, j, .86), c, mat); } };
 const front = (k, x, fn) => k.at(x, 0, 0, fn, 0, 0, -Q);
 
-ARMS.xft = {
+ARMS.xft = spare({
   spine(k, l, r, beam) { // a corridor of frames, each turned a little more than the last. beam: eight sides, and light on every inner face
     const n = Math.max(5, Math.round(l / (r * (beam ? 1.5 : 1.1)))), s = l / n, m = beam ? 8 : 4; for (let i = 0; i < n; i++) { const q = r * (.82 + .1 * rule(i)); hoop(k, i * s, (i + .72) * s, m, q, r * .5, i * (beam ? .07 : .13), i % 4 === 3 ? 'nacre' : 'hull2', ST, { in: 'heart', inMat: lit(beam ? .32 : .16) }); hoop(k, (i + .7) * s, (i + 1.02) * s, 8, r * .66, r * .56, 0, 'dark', DK); } k.mouth(beam ? 'beam' : 'spine', (n + .02) * s, 0, 0, r * .5); },
   cut(k, s) { // comb: many thin plates with light between them. It takes rock apart, it does not break it
@@ -34,4 +36,4 @@ ARMS.xft = {
   shield(k, s) { // flat frames in a stack, each one turned
     post(k, 0, 0, 0, s * .5, s * .3, 'dark'); k.at(0, 0, 0, (q) => { for (let i = 0; i < 5; i++) hoop(q, s * (.2 + i * .17), s * (.34 + i * .17), 4, s * (.95 - i * .13), s * (.6 - i * .11), i * .26, i % 2 ? 'nacre' : 'hull2', ST, { in: 'heart', inMat: lit(.2) }); }, 0, 0, Q); },
   sensor(k, s) { post(k, 0, 0, 0, s * .4, s * .14, 'dark'); for (let i = -1; i < 2; i++) k.box(0, s * (.5 + .12 * i), i * s * .2, s * .5, s * (.9 + .24 * i), s * .06, 'hull2', ST); }, // three plates. Perhaps it listens
-};
+});

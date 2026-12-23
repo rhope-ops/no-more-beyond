@@ -9,7 +9,8 @@ Written by the builder of the first hulls. Files: `previews/westerlund/` star-cn
 - `diamond(H, W, D, { at, wide, mid })` gives a diamond. Without the last part it has eight faces. With it, it gets a straight middle, a narrow middle or a broad leaf.
 - `hull(k, C, edge, { front, back })` makes one closed skin and cuts all slits in it. Kinds: `drive`, `jet`, `gun` (two leaves and a blade), `cell` (missile), `ray`, `bay` (`load`, and `hold: 1` for fighters), `pane` (dark window). `up()` and `side()` give places in the points; `row` puts many slits in one module.
 - A long gun slit is a row of leaves (`info.waves`). `dress()` opens it from the middle to both points. Engine slits have plates across them (`vanes`), so the eye can see their size.
-- The joints of the cast are in the skin (`FACE` in fleet-cng.js), in real metres. Do not add lines to a hull as geometry.
+- The joints of the cast are in the skin (`mineral()` in fleet-cng.js), in real metres. Do not add lines to a hull as geometry.
+- Stations and colonies have the same glass: `dress()` in station-cng.js gives `mineral()` in fleet-cng.js larger blocks, some lit joints and the unit of the model (10 m in a colony). Change the glass in one place only. The ball has its own values, or it looks like a small ball of chrome.
 - A leaf goes under the skin beside it, so keep about 2.3 times the half width free on the side toward the thicker part.
 - `stars` in fleet-cng.js and `outline()` in star-cng.js give the outline of each ship that docks. The stations must read them.
 - Every mouth needs a free line forward: `node clip.mjs <three> cng ACR`. Loose parts: `node connect.mjs <three> cng ACR`. Give the set letters.

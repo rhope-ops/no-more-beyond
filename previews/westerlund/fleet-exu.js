@@ -1,5 +1,7 @@
 // Extrasolar Union, round 2 (key exu, the former Exun). It holds Earth, Mars, Luna and Mercury, and claims the rest. Old money, big yards, long service lives.
+import { fitOut } from './fit-out.js';
 import { fits } from './gun-fit.js';
+import { lean } from './lean.js';
 import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 import { citadel, CH, chisel, prong, cheek, drives, gyro, seat, vane, conn, jets, bar, sect, ports, tripod, hull, lid, louvre, top, low, eye } from './hull-exu.js';
@@ -168,4 +170,9 @@ models.C = {
     k.sec('Drive', [-250, 0, 0], [-1, 0, -.04], (q) => { const A = [[-690, 44, 27], [-660, 50, 31], [-520, 66, 40], [-262, 26, 20]]; chisel(q, A, { t: 2.2, n: [7, 6, 5] }); q.marks.reactor = [-600, 0, 0]; q.mir((p, s) => { p.sec(s > 0 ? 'Starboard radiator' : 'Port radiator', [-460, 0, 56], [-.2, .1, 1], (w) => { vane(w, -500, 0, 44, [-110, 110], [-90, 60], 92); }, { tear: 1, dist: 160, ang: 1.6 }); seat(p, A, CH, 0, -540, .5, (w) => w.guard(0, 0, 0, 5)); jets(p, -668, 22, 28, 5, .7); }); q.rail(-470, 36, 0, 9, { ry: Math.PI, amp: .5 }); drives(q, -694, 43, 21, 3, 34); }, { dist: 200 }); }],
 };
 holds(models, { Aship1: [-46, 11.6, 3, 2.8, 0, 2.3], Aship2: [-181, 35.4, 2, 5.6, 0, 1.6], Aship3: [-450, 50.2, 3, 8.4, 0, 3], Acraft2: [-45, 11.6, 2, 2.8, 0, 2.5], Bship1: [-26, 10.1, 2, 2.1, 0, 1.5], Bship2: [-10, 17.5, 3, 5.6, 0, 1.5], Bship3: [-75, 43.3, 4, 8.4, 0, 2.2], Bcraft2: [-50, 9.3, 2, 2.1, 0, 1] });
+fitOut(models, { Astation1: { n: 180, s: 2.21 }, Bstation1: { n: 180, s: 2.21 }, Astation2: { n: 290, s: 4.68 }, Bstation2: { n: 290, s: 4.68 }, Astation3: { n: 385, s: 7.8 }, Bstation3: { n: 385, s: 7.8 } });
 fits('exu', models);
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Aship1: 172, Aship2: 586, Aship3: 1408, Aship4: 3646, Acraft1: 19, Acraft2: 144, Acraft3: 14, Astation1: 274, Astation2: 1312, Astation3: 3548,
+  Bship1: 162, Bship2: 525, Bcraft1: 16, Bcraft2: 169, Bcraft3: 14, Bstation1: 227, Bstation2: 1257, Bstation3: 3576,
+  Cship3: 1690 });
