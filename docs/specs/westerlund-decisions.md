@@ -710,3 +710,10 @@ What follows: kills, finds, recovered modules, places and enemy fleets seen are 
 - "give crew a loyalty modifier for the captain and their original faction vs current faction (if they were rescued or hired for instance) that affects their performance. if a player withholds information at a station but their crew are loyal to the faction more than their captain they might share what they know"
 
 What follows: each person has three loyalties: to the captain, to the faction they come from, to the faction they serve now. They change how well that person works and fights, most of all against their own people. At a station each person who knows a withheld thing and is more loyal to the faction there than to the captain can tell it. The player can see the risk first (who, how likely) and act: pay, trust, leave them on board, send them away, or report it.
+- "loyalty affects how likely another hired ship follows your orders or crew does, especially in dangerous or critical situations. their skill and level affect how well they do their orders". So these are two things: loyalty says IF an order is followed (nearly always in quiet times, less in danger), skill and level say HOW WELL.
+
+## Enormous (the Maintainer, 2026-12-23, word for word)
+
+- "I want each major body and each system to feel enormous. like there's room anywhere to discover and find fight and explore."
+
+Measured on the joined world the same day (3 seeds, a simple player, 1,000 days): 4,700 to 14,600 hexes, 25 places, 119 ships; the player makes about 70 trips, meets 4 to 9 ships, has 0 or 1 fight and stands in fewer than 1 of 200 hexes. So the size is there and the life around the player is not: that is the work.
