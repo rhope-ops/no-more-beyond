@@ -21,6 +21,6 @@ const ALL = {
   // the interface against its best three: the menus c2 and l3 and the crew deck. Judged 2026-12-23, also from the pictures only
   menu: 'c1 3 good l1 3 good a1 3 good c2 3 good l2 3 good a2 3 good c3 3 good l3 3 good a3 2 plain', research: 'c1 2 plain l1 3 good a1 3 good', crew: 'c1 3 good', fleet: 'l1 2 plain', build: 'c1 3 good l1 2 dense a1 2 dense',
   map: 'c1 2 dark l1 3 good a1 2 flat c2 3 good l2 2 flat a2 3 good c3 2 flat l3 2 flat a3 2 dark', hub: 'l1 3 good a1 3 good c2 3 good l2 2 plain a2 3 good l3 2 dark a3 2 type',
-  combat: 'c1 2 dark l1 2 flat a1 2 dark c2 3 good l2 3 good a2 2 type c3 2 flat l3 2 flat a3 2 dark', hex: 'c1 2 flat l1 2 flat a1 2 dark c2 2 flat l2 3 good a2 3 good c3 3 good l3 2 flat a3 2 flat', dock: 'c1 2 dense a1 2 dark l2 3 good l3 3 good a3 2 dark',
+  combat: 'c1 2 dark l1 2 flat a1 2 dark c2 3 good l2 3 good a2 2 type c3 2 flat l3 2 flat a3 2 dark', hex: 'c1 3 good l1 2 flat a1 2 dark c2 2 flat l2 3 good a2 3 good c3 3 good l3 2 flat a3 2 flat', dock: 'c1 2 dense a1 2 dark l2 3 good l3 3 good a3 2 dark',
 };
 export const RANKS = Object.fromEntries(Object.entries(ALL).flatMap(([e, s]) => s.match(/\w+ \d \w+/g).map((x) => { const [id, n, why] = x.split(' '); return [`el-${e}-${id}`, [+n, WHY[why]]]; })));
