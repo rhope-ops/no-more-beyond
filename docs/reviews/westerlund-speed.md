@@ -98,10 +98,15 @@ Measured here. Firefox 162 is the owner's version, on a computer without a graph
 | | Before | After |
 |---|---|---|
 | Firefox: 30 rows of a table to the card, ms | 3.8 (rows 0 to 29), 24.5 (rows 98 to 127) | 0.4 |
-| Firefox: draw script after 6 / 12 / 18 / 24 / 30 s, ms | 5.2 / 13.9 / 11.3 / 9.5 / 8.2 | 2.9 / 3.4 / 2.9 / 2.4 / 2.4 |
-| Triangles a picture after 6 / 12 / 24 / 48 s, million | 2.10 / 3.41 / 3.99 / 4.67 | 1.96 / 2.80 / 2.25 / 2.18 |
-| Script, 60 ships, 3,000 pictures, 3 runs: median / 99 % / worst, ms (Chrome) | 3.8 / 11.5 / 25 (one run at fb11a86, fewer pictures) | 1.8 to 1.9 / 6.4 to 6.6 / 13.4 to 16.0 |
+| Firefox, all script (move and draw) after 6 / 12 / 18 / 24 s, ms, old and new in turns, 2 runs each | 10.8 / 24.6 / 19.6 / 19.1 and 10.2 / 27.3 / 18.3 / 17.5 | 9.3 / 16.8 / 13.9 / 13.1 and 9.8 / 19.1 / 11.7 / 10.3 |
+| Triangles a picture after 6 / 12 / 24 / 48 s, million | 2.10 / 3.41 / 3.99 / 4.67 | 1.96 / 2.81 / 2.39 / 2.26 |
+| Chrome, script without the calls to the card, in turns, 3 runs each: median, ms | 4.2, 3.8, 4.5 | 4.5, 4.7, 4.9 |
+| The same: 99 %, ms | 11.1, 11.1, 11.7 | 13.0, 13.1, 13.1 |
 | Memory of the page (JavaScript), MB | 135 | 176 (the index lists stay on the page) |
+
+**Correction.** The commit e007e22 says that the script budgets (4 / 7 / 16 ms) are met: 1.8 / 6.4 / 13.4 to 16.0. That was a fast hour of this computer. The same commit took 2.9 to 3.8 ms two hours later. So script times count only when old and new run in turns, and the budgets for 99 % and worst are NOT secured. In Chrome the new code is 0.3 to 1.0 ms slower in this number; the gain is in Firefox and on the card.
+
+**Fault found by the review, repaired.** In 7d31146 the boxes of the pieces never reached the page, so the distance was that to the box of the whole ship. A wreck that flew to the camera got a hull that was too coarse (433 of 24,513 ship-pictures). Now a test reads the packets as the page does, and the level, worked out again after each picture, differs in 50 of 64,770.
 
 Pictures, old code against new code, eight ship classes 5 s after a siege hit: 16 of 16 pairs equal to the pixel (near and far). Four classes at three distances, full and light level: 24 of 24 equal. The battle at 44 and 48 s differs by its smoke, as two runs of the old code do.
 
@@ -115,4 +120,4 @@ Not proved: pictures a second on the laptop (test 5 tells), and that fewer trian
 
 All parts: 144 pictures a second (6.9 ms, 13.9 at 99 %), worst pause 20.8 ms, 0 of 4,415 pictures over 50 ms. So 100 a second for 60 ships at 4K is proved on this one computer, and its full picture stays as it is.
 
-One test was slower: light hulls, 72 (13.9 ms), with 10 ms of script. That is over the 6.9 ms of one picture, so the script set the pace. Cause: the moment of the fight, not the light step (high confidence for the script). It was the second test, 6 to 12 s, when the first wave breaks. The old code in Firefox here, script in the middle after 6 / 12 / 18 s: light hulls 13.1 / 25.3 / 13.8 ms, full hulls 10.0 / 21.2 / 15.9. With the new code: 4.6 / 6.9 / 5.4 and 5.6 / 9.0 / 6.1. Not proved: what the light shader costs on that card. Test 5 tells, because all its parts start from the same moment.
+One test was slower: light hulls, 72 (13.9 ms), with 10 ms of script. That is over the 6.9 ms of one picture, so the script set the pace. Cause: the moment of the fight, not the light step (high confidence for the script). It was the second test, 6 to 12 s, when the first wave breaks. The old code in Firefox here (a fast hour), script in the middle after 6 / 12 / 18 s: light hulls 13.1 / 25.3 / 13.8 ms, full hulls 10.0 / 21.2 / 15.9. With the new code in the same hour (e007e22): 4.6 / 6.9 / 5.4 and 5.6 / 9.0 / 6.1. Not proved: what the light shader costs on that card. Test 5 tells, because all its parts start from the same moment.
