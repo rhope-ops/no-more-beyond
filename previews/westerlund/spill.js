@@ -58,7 +58,7 @@ export class Spill {
     const from = held ? add(at, o, 3 + r() * 6) : at; v = held ? wreck : add(wreck, unit3(add(o, rnd(), .5)), GAS[0] + r() * r() * (GAS[1] - GAS[0]));
     let late = held ? 0 : r() * STREAM, from2 = from, g; // they come out one after another, not all in one moment
     // the Reach stays together: those of one hole go out at one time and one way, so their threads hold
-    if (kind === 'tissue') { g = `${u.id}:${Math.floor(S.t)}`; const G = this.groups.get(g) ?? this.groups.set(g, { late, v, at: from }).get(g); late = G.late; v = add(G.v, rnd(), .25); from2 = add(G.at, rnd(), 4); }
+    if (kind === 'tissue') { const key = `${u.id}:${Math.floor(S.t)}`; let k = 0; g = key; while (this.groups.has(g) && len3(sub(from, this.groups.get(g).at)) > 20) g = `${key}:${++k}`; /* another hole of the same part */ const G = this.groups.get(g) ?? this.groups.set(g, { late, v, at: from }).get(g); late = G.late; v = add(G.v, rnd(), .25); from2 = add(G.at, rnd(), 4); }
     return { g, hole, w: wreck, id: `${this.fleet}-${this.n}`, kind, fleet: this.fleet, unit: u.id, suit, alive, air: alive ? Math.round(600 + r() * 3000) : 0, t: S.t + late, p: add(from2, wreck, late), v, spin: unit3(rnd()), rate: (.2 + r() * 1.4) * (kind === 'tissue' || held ? .2 : 1), phase: r() * 6.2832 };
   }
 }
