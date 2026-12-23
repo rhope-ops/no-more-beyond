@@ -2,7 +2,6 @@
 // The table comes from clip.mjs --fit. One line for each ship. Name@x,y,z is a gun as the model file places it. up: height of the foot in sizes of the gun. amp: how far it turns, in radians. s: size. shut: numbers of the mouths that have no free way
 // After a change of a model run clip.mjs --guns again. A line for a gun that is no longer there does nothing
 export const FIT = {
-  'spc A ship3': {'Point defence@476,68,0': {up: 1.8}, 'Point defence@476,-68,0': {up: 1.8}, 'Railgun@516,66,0': {up: 2.25, amp: 0.29, s: 0.85}, 'Railgun@516,-66,0': {up: 2.25, amp: 0.29, s: 0.85}},
   'exu D def1': {'Railgun@-190,1,51': {amp: 0.3}, 'Railgun@139,1,139': {amp: 0.3}, 'Railgun@51,1,-190': {amp: 0.3}},
   'jsn D def1': {'Point defence@-9,-420,0': {amp: 0.79}, 'Point defence@-8,-68,0': {amp: 0.79}, 'Point defence@-7,160,0': {amp: 0.79}, 'Point defence@0,-420,9': {amp: 0.79}, 'Point defence@0,160,7': {amp: 0.79}, 'Point defence@9,-420,0': {amp: 0.79}, 'Point defence@8,-68,0': {amp: 0.79}, 'Point defence@7,160,0': {amp: 0.79}, 'Point defence@0,-420,-9': {amp: 0.79}, 'Point defence@0,160,-7': {amp: 0.79}},
   'spc D def1': {'Mining laser@-50,-407,-231': {amp: 0.05}},

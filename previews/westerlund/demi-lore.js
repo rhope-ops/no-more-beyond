@@ -28,10 +28,10 @@ export const TECH = [
 // Decided (the Maintainer, 2026-12-23): a mind that the Demiurges made, found asleep in a ruin, at most one in a run, after a long quest. Nobody can hire or replace it
 export const KEEPER = {
   id: 'demi-mind', name: 'The Keeper', only: 'reward',
-  what: 'A mind that the Demiurges made. It was asleep in a ruin. Its body is made as the works are made: at rest it is one standing stone, taller than a person, with an opening in its top. It chooses a station and works there. It does not speak, eat or sleep. It has never answered the question what it was made for.',
+  what: 'A mind that the Demiurges made. It was asleep in a ruin. On a ship it chooses a station and works there. It does not speak, eat or sleep. It has never answered the question what it was made for.',
   row: { one: 'The Keeper', hand: 0, tough: .3, g: [Infinity, Infinity, Infinity, ''], hot: 0, hard: Infinity, skill: 7, best: 7, work: 1.4, cost: Infinity },
   strength: 'The station where it stands never stops, also when the part is damaged.', price: 'It works at no weapon, and it defends nobody.', risk: 'All factions want it, and one time in each run it leaves its station without a reason that you can find.',
-  most: 1, forms: ['keeper', 'porter', 'warden'],
+  most: 1,
 };
 export const NAMES = { home: 'Hearth', gate: 'the Last Door', works: [...WORD] };
 

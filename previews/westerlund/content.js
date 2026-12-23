@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = '95dcb73c5d8a3a73';
+export const SOURCE = 'fb2b17a98e3cc71e';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -394,9 +394,4 @@ export const CONTENT = [
   ["xft/B/station2","The Attendance","arms:unknown? can:fight? faction:xft has:shield? kind:station role:unknown size:base"],
   ["xft/A/station3","City of No One","arms:unknown? can:fight? faction:xft has:folder? kind:station role:unknown size:city"],
   ["xft/B/station3","What the City Follows","arms:unknown? can:fight? faction:xft has:folder? kind:station role:unknown size:city"],
-  ["dem/A/ship1","Sill","demi:ruin faction:dem has:folder? kind:work mood:wrong role:sleeper size:large state:dormant story:relic"],
-  ["dem/A/ship2","Lintel","demi:ruin faction:dem has:folder? kind:work mood:wrong role:sleeper size:capital state:awake story:relic"],
-  ["dem/A/station1","Latch","demi:ruin faction:dem kind:work mood:wrong role:ruin size:large state:awake story:relic"],
-  ["dem/A/station2","Embrasure","demi:ruin faction:dem kind:work mood:wrong role:ruin size:capital state:awake story:relic"],
-  ["dem/A/station3","Keep","demi:ruin faction:dem kind:work mood:wrong role:ruin size:capital state:dormant story:relic"],
 ];

@@ -1,4 +1,4 @@
-// The Demiurges: are the forms exact, different from each other and inside their limits? No three.js. Run: node --test demi.test.mjs
+// The Demiurges: names, tags, technologies, beliefs, the mind and the quests. No three.js. Run: node --test demi.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TECH, KEEPER, KNOWN, BELIEFS, WANTS, NAMES, RULE, line, hint } from './demi-lore.js';
@@ -8,16 +8,11 @@ import { FLEETS } from './data.js';
 import { QUESTS, cast, make, play, offers, REWARDS } from './quests.js';
 import { sampleWorld } from './quest-world.js';
 import { known, fits } from './tags.js';
-import { work, workTags, volume, overlap, put, radii, clear, signature, describe, STATES, SIZES, MASS } from './demi-form.js';
-const LIST = Array.from({ length: 2000 }, (_, i) => work(i)), near = (a, b, e, t) => assert.ok(Math.abs(a - b) <= e * Math.abs(b), `${t}: ${a} and ${b}`);
+import { ruin, STATES } from './demi-form.js';
+const LIST = Array.from({ length: 2000 }, (_, i) => ruin(i));
 
-test('2,000 works: shut, the blocks fill the mass exactly', () => { for (const w of LIST) { const all = work(w.seed, { state: 'awake' }); assert.equal(all.lost, 0); near(all.blocks.reduce((s, b) => s + volume(b.S0), 0), volume(all.S), 1e-6, w.seed); } });
-test('no two blocks go through each other: shut, on the way and open', () => { let deep = 0; for (const w of LIST.slice(0, 500)) for (const k of [0, .4, 1]) { const R = radii(w, k), B = w.blocks.map((b) => [put(b, w, R[b.j]), b]); for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { if (Math.abs(B[i][1].j - B[j][1].j) > 1 && !B[i][1].drift && !B[j][1].drift) continue; deep = Math.max(deep, overlap(B[i][0], B[j][0], w.len * 1e-8) / w.len); } } assert.ok(deep < 1e-6, `${deep}`); });
-test('an open work is free on its middle line', () => { for (const w of LIST) { if (w.state !== 'awake') continue; assert.ok(clear(w), w.seed); for (const r of radii(w, 1)) assert.ok(r > w.thick * .2); /* a bar opens .22 to .42 of its half width, the other shapes more */ } });
-test('limits of the form: few blocks, thick, blunt', () => { for (const w of LIST) { assert.ok(w.blocks.length <= 72 && w.blocks.length + w.lost >= 2, `${w.seed}: ${w.blocks.length}`); assert.ok(w.thick > w.len * .035, `${w.seed}: thin`); assert.ok(w.len >= SIZES[w.size][0] && w.len <= SIZES[w.size][1] * 1.0001); } });
-test('many different works, and the same seed gives the same one', () => { const n = new Set(LIST.map(signature)).size; assert.ok(n > 1300, `${n} of 2,000`); for (const m of Object.keys(MASS)) assert.ok(LIST.filter((w) => w.mass === m).length > 250); for (const s of STATES) assert.ok(LIST.filter((w) => w.state === s).length > 500); assert.deepEqual(work(77), work(77)); for (const w of LIST) assert.ok(!/undefined|NaN/.test(describe(w))); });
 
-test('tags of a work are known, and no search for ships or stations finds one', () => { for (const w of LIST) { const x = { tags: workTags(w) }; for (const g of x.tags) assert.ok(known(g), g); for (const q of ['kind:ship', 'kind:station', 'kind:suit', 'kind:gate', 'can:trade', 'can:fight']) assert.ok(!fits(x, q)); } });
+test('tags of a work are known, and no search for ships or stations finds one', () => { for (const w of LIST) { const x = { tags: w.tags }; for (const g of x.tags) assert.ok(known(g), g); for (const q of ['kind:ship', 'kind:station', 'kind:suit', 'kind:gate', 'can:trade', 'can:fight']) assert.ok(!fits(x, q)); } });
 test('old quests keep their cast in 200 systems', () => { let n = 0; for (let i = 0; i < 200; i++) { const w = sampleWorld(i), bare = { ...w, things: w.things.filter((t) => t.faction !== 'dem') }; n += w.things.length - bare.things.length; for (const q of QUESTS.filter((x) => x.faction !== 'dem')) { const a = cast(q, w), b = cast(q, bare); assert.equal(a.ok, b.ok, q.id); if (a.ok) assert.deepEqual(Object.values(a.cast).map((t) => t.id), Object.values(b.cast).map((t) => t.id), q.id); } } assert.ok(n > 50, `${n} works`); });
 test('twelve technologies: the fields of parts.js, one strength, one price, one risk, and a weaker human copy', () => {
   const kinds = new Set(Object.values(PARTS).map((p) => p.kind)), fields = new Set([...Object.values(PARTS).flatMap(Object.keys), 'side', 'late', 'reach']); assert.equal(TECH.length, 12); assert.equal(new Set(TECH.map((t) => t.id)).size, 12);
@@ -33,3 +28,4 @@ test('every faction has a view, the three ideas have the same weight, and each l
 test('every faction wants a work, says why and how, and nobody knows why a Xenoform comes', () => { assert.deepEqual(Object.keys(WANTS).sort(), [...FLEETS.map((r) => r[3]).filter((f) => f !== 'dem')].sort()); for (const [f, x] of Object.entries(WANTS)) if (f !== 'xft') for (const k of ['why', 'how', 'say']) assert.ok(x[k].length > 30, `${f} ${k}`); assert.equal(WANTS.xft.why, 'Not known.'); assert.ok(NAMES.home && NAMES.gate && NAMES.works.length >= 18); assert.ok(!/board/.test(WANTS.jsn.how.replace('does not board', '')) && !/board/.test(WANTS.uic.how), 'the Navy and the UIC never board'); });
 // This finds the plain cases only. A fresh person must read new lines too
 test('no plain sentence settles what the Xenoforms are, or what is behind the Last Door', () => { const text = [...KNOWN, KEEPER.what, ...TECH.flatMap((t) => [t.strength, t.price, t.risk, t.study]), ...QUESTS.filter((q) => q.faction === 'dem').flatMap((q) => [q.title, ...q.steps.flatMap((x) => [x.text, ...(x.options || []).map((o) => o.text)]), ...Object.values(q.lost).map((l) => l.text)])]; const bad = /(xenoforms?|the forms?|great ones?) (are|were|is|was|come from|serve|obey|made|built)\b|(behind|beyond|through) (the last door|hearth)[^.]*\b(is|are|lies|waits)\b/i; for (const t of text) assert.ok(!bad.test(t), t); assert.ok(bad.test('The Xenoforms are their weapons.') && bad.test('Behind the Last Door is a garden.')); });
+test('ruins: the same seed gives the same one, each state turns up, and many names', () => { assert.deepEqual(ruin(77), ruin(77)); for (const s of STATES) assert.ok(LIST.filter((w) => w.state === s).length > 500); assert.ok(new Set(LIST.map((w) => w.name)).size > 250); });
