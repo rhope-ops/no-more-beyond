@@ -1,11 +1,12 @@
 // Tests of rescue in the one world, with the real core and its guard. Run: node --test join-rescue.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, open } from './game-systems.js';
+import { create as whole, open as again } from './game-systems.js';
 import { finite } from './game-core.js';
 import { content, hexAt } from './game-hex.js';
 import rescue, { harbour } from './join-rescue.js';
-import { BASIC } from './join-test-kit.js';
+import { BASIC, PLAIN } from './join-test-kit.js';
+const create = (o) => whole({ systems: PLAIN, ...o }), open = (t) => again(t, { systems: PLAIN });
 
 const { sink, my, at, still, hexes } = BASIC;
 test('a lost ship: the player always comes to a ship at a port that takes them, by every way on, called or silent, and the world stays plain and in balance', () => {
