@@ -8,3 +8,9 @@ test('rock runs out: each place only gets smaller, then the miners go to another
 test('every ship can bring water or fuel in a tank of its own, also one with containers outside', () => { let n = 0; all((z, f, s) => hours(new Port(spec(z, f), s), 1, () => {}).roster.forEach((q) => { if (q.model.kind === 'rack' && q.hold && (q.hold.water > 0 || q.hold.fuel > 0)) n++; })); assert.ok(n > 5, `${n}`); });
 test('crew work by hand on small stations, machines on big ones', () => { const kinds = (z) => new Set(SIZES[z].workers.map((w) => w[0])); assert.deepEqual([...kinds(1)].sort(), ['hand', 'pair']); assert.ok(!kinds(3).has('pair') && !kinds(3).has('hand') && kinds(3).has('crane')); for (const z of [1, 3]) { const p = hours(new Port(spec(z), 2), 1); assert.ok(p.log.length > 5); } });
 test('the Union and the UIC have no robots: a person drives what is a drone elsewhere', () => { for (const f of ['exu', 'uic']) for (const text of DRIVEN[f]) assert.match(text, /with a driver/); assert.equal(DRIVEN.gfd, undefined); });
+test('a ship waits for a load that it has bought and that is still on its way, but not longer than its time', () => {
+  const p = new Port(spec(2), 5), at = () => p.berths.find((b) => b.ship?.state === 'work' && b.ship.model.kind === 'rack'); for (let i = 0; i < 200000 && !at(); i++) p.step(); const b = at(), s = b.ship;
+  const quiet = () => { s.state = 'work'; s.calm = 60; s.hold = Object.fromEntries(Object.keys(s.hold).map((g) => [g, 0])); s.tank = s.room; for (const w of b.workers) w.job = null; for (const q of b.slots) { q.load = null; q.kept = false; } }; // nobody has anything to do
+  quiet(); s.until = p.t + 500; s.due = 1; p.trade(s, b, .1); assert.equal(s.state, 'work', 'it leaves its load behind');
+  quiet(); s.due = 0; p.trade(s, b, .1); assert.equal(s.state, 'release', 'nothing is on its way, so it goes');
+  quiet(); s.due = 1; s.until = p.t - 1; p.trade(s, b, .1); assert.equal(s.state, 'release', 'its time is over'); });
