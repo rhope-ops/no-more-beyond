@@ -164,7 +164,7 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 - Weapons (same day): build all nine new categories: electromagnetic, boarding, mines, decoys and jamming, particle beam, plasma, tethers, cutter swarms, thrown asteroids.
 - Clipping (same day): parts that cut through each other are fixed on every ship, also on those not marked No. The look of an approved ship stays.
 - Combat and defense (same day): ship design considers armor around vulnerable spots, and shields as a general deterrent against incoming fire. Ships also need flak weapons, screens and other defensive options. Manual combat gives the player the chance to assault a ship in a clever way and defeat it with carefully targeted and timed attacks. An overwhelmed shield is off for a window of time, perhaps through overheating. It must be a real simulation with real mechanics, not a pretended one.
-- Resources (same day): collecting a resource makes it physically smaller until it is exhausted. Food and water are goods to trade. The player and ships do not consume them; mostly colonies need them.
+- Resources (same day): collecting a resource makes it physically smaller until it is exhausted. Food and water are goods to trade. The player and ships do not consume them; mostly colonies need them. (The part about the player and ships is replaced on 2026-12-23: crews eat now, see "Supply, ammunition and the chain of goods".)
 - Heat weapon (same day): a weapon that vents the waste heat of the ship as a laser.
 - Components and modules (same day): a ship has two classes of parts. Components: armor, smaller sensors, radiators and similar. Some components become a module on a bigger ship: size decides. The module version is much more efficient and powerful, but much bigger, and needs much more power. Armor can do this too.
 - Crew (same day): some weapons kill only the crew or disable it, so that a ship can be acquired with minimal damage. Crew can be killed when a module is damaged or destroyed.
@@ -664,3 +664,16 @@ What follows (the builder's reading): a shortage acts only where the thing is us
 4. A large ship with a foundry, or a factory ship of its own, digs, refines and makes ammunition on the way. Electronics and reactor gas it cannot make: so the time in space becomes longer, never endless.
 5. Raw to processed is a trade of its own: each step adds worth, and the player can own the steps.
 6. Each faction does some steps badly (waste, slow, or not at all) and must trade for them or learn them.
+
+- The next message (the Maintainer, 2026-12-23): "let's start considering food. and no, bigger ships and better modules can produce stuff like electronics. it's why NMB and UIC is so powerful; their technology is ahead and they've got mastery of these things. the scale and efficiency of local production can't match what's made at faction structures, obviously. XFT tech does this almost magically, and Demi tech is actually magical and incredibly over efficient--get more than you put in."
+
+This changes the reading above:
+
+- Point 2: crews eat now. Food is one of the stores of a ship. This replaces the decision of 2026-12-21 that the player and ships do not consume food. Who eats: people, cyborgs and xenohumans; the Reach by its own way; machine bodies and robots do not.
+- Point 4: large ships and better modules make electronics too, and grow food. No More Beyond and UIC are the masters of it. Making it on board is slower and wastes more than a station or a yard of a faction.
+- Knowledge from Xenoforms makes it almost without waste (human copies from research; a Xenoform part itself is still never installed). A Demiurge piece gives more than goes in: the only thing in the game that breaks the law of mass, and the books say so.
+- Nobody stays out for ever, also with all of this (the builder's proposal): the raw materials must be found, wear needs a dock, and the crew wants land, pay and other people.
+
+- The next message (the Maintainer, 2026-12-23): "let's be more specific: there can be modules at any size ship for producing processed materials from raw materials, but they're less efficient the smaller they are and it's generally not possible to have a self sufficient small ship without giving up other types of weapons and modules. understand? it should be more desirable for a smaller ship to resuuolt then to try and do it on its own" ("resuuolt": resupply)
+
+So: making modules exist for every size of ship. The smaller the module, the more it wastes. No rule forbids a self-sufficient small ship: the room, power, heat and crew do it, because it then has no place for weapons and other modules. For a small ship a dock is the cheaper way, in credits and in days, in the usual case.
