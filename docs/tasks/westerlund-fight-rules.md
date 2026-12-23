@@ -36,6 +36,18 @@
 
 **New test texts** (`balance.hand.mjs`, allowed by the Maintainer on 2026-12-23, no limit changed): 3 compares `timed`; its second half (nobody defends) is a test of its own with the old text, still red; 8 without "80% of the other parts are whole"; 10 with 400 fights; 25 with a special person on board for No More Beyond. Before that 16, 17 and 24.
 
-**Found.** The beam: more than `HARM` 2 changes almost nothing (3 gives one point more), because the number of crews that the beam reaches is the limit. `DOSED` 200 Gy keeps it on each crew longer than it needs now; a lower number breaks the hand-calculated test "the beam goes to the next crew after 200 Gy". The nevenite lance: the test ship with one lance wins 100 of 100 close fights against No More Beyond, without it 1 of 100. Nothing changed there.
+**The beam, stronger** (the Maintainer, 2026-12-23: "strengthen the beam"). 20% more light for all three sizes, with as much less heat; power and mass stay. Gap between people and machines, hull model, 400 fights for each number, goal 20:
+
+| Light of the large beam | Seeds 9001 (long test) | 201 | 40001 | Mean |
+|---|---|---|---|---|
+| 40 MW, before | 16.8 | 12.8 | 14.3 | 14.6 |
+| 46 MW | 20.8 | 12.5 | not run | |
+| **48 MW, now** | 26.0 | 21.3 | 18.3 | 21.9 |
+| 50 MW | 29.5 | 17.3 | 19.3 | 22.0 |
+| 54 MW | 32.0 | 24.2 | not run | |
+
+More dose on each person (`HARM` 3 and 6) and an earlier change of the crew (`DOSED` 75 to 150) did almost nothing: the gun crews sit behind 0.36 m of steel.
+
+**Found.** The nevenite lance: the test ship with one lance wins 100 of 100 close fights against No More Beyond, without it 1 of 100. Nothing changed there.
 
 **Open.** After the merge of `claude/westerlund-intelligence`: write `intel-film.js` and `intel-odds.js` again, and measure `strength.js` one time. `raid-c1` (the Navy boards) is out of the list; its code stays in `show-arms-raid.js`, `ARCHIVED`. The picture sheet `stills/sheets/raid.jpg` must be written again (`sheets.py`).
