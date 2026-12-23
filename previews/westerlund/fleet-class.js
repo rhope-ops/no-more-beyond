@@ -1,6 +1,7 @@
 // One class of ships for a fleet battle: the mould. assemble() (yard.js) builds one ship; this file takes its parts and makes one geometry of them, so a ship is one draw and not one for each part.
 //   const C = await mould(['exu', 'P', 'role5']);
 //   C.cut[l], C.whole[l]   geometry at level l (0 near, 1, 2 far). cut: the hull in cells, for a ship that is hit. whole: before the cut, a third of the triangles, for a ship that nobody hit. The surface is the same one
+//   C.runs[l]              where the triangles of each cell are in the list of cut[l] (fleet-live.js)
 //   C.error[l]             how far a corner may lie from its true place at that level, in metres. The drawing takes a level only when this is about one pixel
 //   C.parts                what moves by itself (guns, dishes, wheels, doors): { at, axis, kind, o, up, cell }. up: number of the part that carries it, or -1: the hull at its cell
 //   C.spec, C.mods         for the damage simulation (plain data, so a Worker can take it), and what the picture must know about each module
@@ -10,6 +11,7 @@ import { Yard, assemble } from './yard.js';
 import { cleanSpec } from './sim.js';
 import { EDGE_DATA } from './plating.js';
 import { isSmall } from './small.js';
+import { runs } from './fleet-live.js';
 const KEEP = [['position', 3], ['normal', 3], ['color', 3], ['mat', 4], ['cid', 1], ...Object.entries(EDGE_DATA)], mods = {};
 export const LEVELS = [0, 1 / 320, 1 / 110]; // size of a cluster as a share of the length
 const load = async ([f, set, key]) => { const base = mods[f] ??= await import(`./fleet-${f}.js`), m = set === 'A' || set === 'B' || set === 'C' ? base : mods[f + set] ??= await import(`./new-${f}.js`); return { fn: m.models[set][key][2], pal: m.pal || base.pal, look: m.look || base.look, dress: m.dress || base.dress }; };
@@ -46,7 +48,7 @@ async function make(id) {
   C.spec = cleanSpec(L.spec); C.mods = L.spec.units.flatMap((u, i) => u.mods.map((m, j) => ({ unit: i, mod: j, cell: units[i].base + m.cell, stop: m.m.move && no.has(parts[m.m.move]) ? no.get(parts[m.m.move]) : -1, jet: m.m.jet == null ? -1 : C.engines.findIndex((e) => e.from === m.m.part && e.i === m.m.jet) }))); for (const e of C.engines) delete e.from;
   // the hull material that can break, with what the fleet does to it; each ship makes its own from it (fleet-draw.js)
   C.o = { ...look, seed: 3, burn: true, fine: true }; const m = hulls[0].mesh[0].material; C.u = m.userData.u; C.dress = dress; C.shard = L.shard; C.sheet = more?.jet ? { geometry: more.jet.geometry, material: more.jet.material, cell: sheetCell(more.jet.geometry, units) } : null; /* an exhaust that is one flat sheet and no row of flames */ { const g = C.whole[2], ix = g.index.array, P = g.attributes.position.array; C.hull2 = new Float32Array(ix.length * 3); for (let i = 0; i < ix.length; i++) for (let c = 0; c < 3; c++) C.hull2[i * 3 + c] = P[ix[i] * 3 + c]; }
-  const n = (g) => g.index.count / 3; C.tris = { cut: C.cut.map(n), whole: C.whole.map(n) }; for (const p of parts) p.geo?.dispose(); for (const g of [...C.cut, ...C.whole]) for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(drop); /* no closure may stay on C: it would keep every list of this function in memory */ return C;
+  C.runs = C.cut.map((g) => runs(g.index.array, g.attributes.cid.array, cells + own.length)); const n = (g) => g.index.count / 3; C.tris = { cut: C.cut.map(n), whole: C.whole.map(n) }; for (const p of parts) p.geo?.dispose(); for (const g of [...C.cut, ...C.whole]) for (const a of [...Object.values(g.attributes), ...(C.cut.includes(g) ? [] : [g.index])]) a.onUpload(drop); /* the lists of the cut hull stay: a broken ship makes its own from them */ /* no closure may stay on C: it would keep every list of this function in memory */ return C;
 }
 function drop() { this.array = null; } // the card has it now
 const nearest = (at, p) => { let b = Infinity, k = 0; at.forEach((c, i) => { const d = (c[0] - p.x) ** 2 + (c[1] - p.y) ** 2 + (c[2] - p.z) ** 2; if (d < b) { b = d; k = i; } }); return k; };

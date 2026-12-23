@@ -3,6 +3,7 @@
 //              { k: 'ship', id, key, seed, m, v, t0, phase, own } m: 16 numbers, where the ship is at time t0. v: its speed. phase: 0 to 1, so that the ships do not all step at one moment. own: false when another thread has the damage of this ship
 //              { k: 'hit', id, w, r, d, step }                    a weapon goes in at this step. r: 0 to 1 picks the hull cell. The cell is picked here, so a late message never changes the fight: pieces, cells, blasts and fires. Only the way of a flying plate can differ, because a plate sees the broken ships of its own thread and the others as whole
 //              { k: 'drop', id }                                  the ship leaves the battle
+//              { k: 'clear' }                                     no plate flies any more: a new fight begins
 // Out (run):   one packet { f, n, ev } for all steps up to time t. f and n are flat lists, so they move between threads without a copy; give() takes them back. The page reads them with read()
 // A ship that nobody has hit has no simulation at all: the page turns its wheels and guns by itself.
 import { Sim, STEP, WEAPONS, cleanSpec } from './sim.js';
@@ -27,6 +28,7 @@ export class Host {
   take(o) {
     if (o.k === 'class') { this.kinds.set(o.key, { ...o, lists: [o.hull] }); return; }
     if (o.k === 'ship') { const K = this.kinds.get(o.key), s = { ...o, K, m0: o.m, m: Float64Array.from(o.m), sim: null, n: 0, at: 0, hits: [], held: null, r: dice(o.seed * 31 + 7), r2: dice(o.seed * 17 + 3), /* for things that depend on which plates fly now: they must not move the numbers of the fires */ walls: [] }; this.ships.set(o.id, s); s.solid = { key: K, lists: () => K.lists, matrix: () => s.m, sim: () => (s.live ? s.sim : null) }; this.solids.add(s.solid); this.move(s, this.t); return; }
+    if (o.k === 'clear') { this.solids.clear(); return; }
     const s = this.ships.get(o.id); if (!s) return; if (o.k === 'hit') { s.hits.push(o); if (s.hits.length > 1) s.hits.sort((a, b) => a.step - b.step); } else if (o.k === 'drop') { this.ships.delete(o.id); this.solids.list = this.solids.list.filter((q) => q.matrix !== s.solid.matrix); }
   }
   move(s, t) { for (let k = 0; k < 3; k++) s.m[12 + k] = s.m0[12 + k] + s.v[k] * (t - (s.t0 || 0)); }

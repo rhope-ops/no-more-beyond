@@ -82,3 +82,31 @@ Laptop, integrated AMD graphics, Firefox 162, 60 Hz, 1859 x 935: 15 FPS median, 
 - 60 ships, `--mute --alone`: script 3.5 ms median, 10.4 ms 99 %, 15.5 ms worst (one run; the runs of this day go from 3.2 to 4.6, 9.7 to 16.8 and 14.1 to 35.9).
 - Openings of 17 to 31 s in the sweep were a fault of the measurement: two browsers at one time, and Combat opened while the Ships tab was still drawing. With one browser and a page at rest for 20 s, build and preparation of the first film: disable c1 2.0 s, disable l1 (second film) 0.7 s, hold l3 2.7 s, gravity c3 2.4 s; the same film again 0.2 to 0.8 s.
 - The debris of a Congress ship is now its own black glass and bronze on the Ships tab and in the fleet battle (`Scrap.shards`, one more draw), and not metal plates. A film builds its ships without `dress()`, so a Congress ship there would still give metal plates; no film has one as a target now. Known: on the Ships tab the first hit on a Congress ship makes one shader program. 60 ships after the merge of 1d86d33: 1,706 (median) and 3,863 (most) thousand triangles, 157 draw calls at most, 1,006 KB sent in the worst picture (limit 1,024).
+
+## Round 3: after the owner's speed test 4 (2026-12-23, laptop, Firefox 162, 60 Hz)
+
+What the test said, and what the cause was:
+
+| Guess | Result |
+|---|---|
+| The nine tests are not one scene | True: triangles 2.0 to 4.4 million, script 14 to 28 ms in one run. Test 5 starts each part from the same moment; 60 of 60 ships are equal after a restart |
+| Something grows | True, three causes. (1) Uploads: for each changed row three.js hands over the whole table, and Firefox copies all rows before it: up to 51 MB a picture. (2) The distance to a ship in pieces was that to a ball round all pieces; the ball swallowed the camera, so wrecks got the finest hull: 5 ships at 6 s, 19 at 48 s. (3) Cells that are gone still went through the card |
+| Script of 24 to 28 ms has a cause of its own | It is cause (1). In "All of these off" the script (18 ms) was the limit: 191 pictures in 4.5 s are 42 a second in the mean, not the 60 of the middle value |
+
+Measured here. Firefox 162 is the owner's version, on a computer without a graphics card, so the drawing itself is left out.
+
+| | Before | After |
+|---|---|---|
+| Firefox: 30 rows of a table to the card, ms | 3.8 (rows 0 to 29), 24.5 (rows 98 to 127) | 0.4 |
+| Firefox: draw script after 6 / 12 / 18 / 24 / 30 s, ms | 5.2 / 13.9 / 11.3 / 9.5 / 8.2 | 2.9 / 3.4 / 2.9 / 2.4 / 2.4 |
+| Triangles a picture after 6 / 12 / 24 / 48 s, million | 2.10 / 3.41 / 3.99 / 4.67 | 1.96 / 2.80 / 2.25 / 2.18 |
+| Script, 60 ships, 3,000 pictures, 3 runs: median / 99 % / worst, ms (Chrome) | 3.8 / 11.5 / 25 (one run at fb11a86, fewer pictures) | 1.8 to 1.9 / 6.4 to 6.6 / 13.4 to 16.0 |
+| Memory of the page (JavaScript), MB | 135 | 176 (the index lists stay on the page) |
+
+Pictures, old code against new code, eight ship classes 5 s after a siege hit: 16 of 16 pairs equal to the pixel (near and far). Four classes at three distances, full and light level: 24 of 24 equal. The battle at 44 and 48 s differs by its smoke, as two runs of the old code do.
+
+The governor with the owner's numbers (a model: 48 ms full, 28.5 ms light): before, it reached the light level after 2.1 s and 45 % resolution after 6.1 s, because it wanted 60 pictures a second. Now 30 are enough at the light level: light after 2.1 s with all pixels, and it stays there when the fight costs up to 20 % more. At 40 to 60 % more it takes 80 to 50 % resolution.
+
+Late steps of the damage on the laptop (3,024 of about 97,000): not repaired, cause not proved. One hit holds a thread for up to 77 ms here.
+
+Not proved: pictures a second on the laptop (test 5 tells), and that fewer triangles make the card faster there by the estimate of 15 ms for each million.
