@@ -630,3 +630,7 @@ Assumptions (the builder's, easy to change):
 - Baseline, the first version: size class 1 (dwarf planet) to 7 (brown dwarf), field radius = class x 5 hexes: 84, 324, 702, 1,242, 1,914, 2,754, 3,720 free hexes; none to 10 moons; deposits by distance from the star. There, each body had a gate; that changes.
 - This replaces the one sheet of 265 hexes for a star system, which was a choice of the builder.
 - "gates only way between stars, yes": there is no other way in or out of a star system. A blockade can lock a player in; the game must always leave something to do then.
+
+## The home world of the Demiurges (the Maintainer, 2026-12-23)
+
+- Shown: a ring with its own land and weather, a shell of slow leaves, a woven chain that holds a moon. The answer: "Ring". The ring alone; the other two stay drafts.
