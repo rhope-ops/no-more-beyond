@@ -4,7 +4,7 @@ import { SKIN, skinOff } from './skin.js';
 import { PAINT, paintOf } from './livery.js';
 import { SHEEN } from './sheen.js';
 import { PLATE, plateUniforms, volumeOf } from './plating.js';
-import { LITE } from './lite.js';
+import { LITE, KNEE } from './lite.js';
 
 const NOISE = `
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -59,7 +59,7 @@ export function hullMaterial(geo, o = {}, shared, skin) {
     s.fragmentShader = s.fragmentShader.replace('void main() {', `
 #ifndef LITE
 precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;uniform float uGold;${o.burn ? 'uniform vec4 uHit[16];uniform float uAge[16];varying float vLive;vec3 gH;' : ''}varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
-vec3 gA;float gR,gM,gOcc;vec3 gE,gB;
+${KNEE}vec3 gA;float gR,gM,gOcc;vec3 gE,gB;
 float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}${PLATE.head}${SHEEN.head}${PAINT.head}void hull(){
  vec3 n=normalize(vON),an=abs(n);vec2 uv=an.y>an.x&&an.y>an.z?vO.xz:(an.z>an.x?vO.xy:vO.zy);float det=vMat.w;gA=vColor.rgb*uTint;gR=vMat.x;gM=vMat.y;if(vMat.w<9.)gM*=mix(.25,1.,smoothstep(.55,.82,gM)); // paint is not metal
  gE=vec3(0.);gB=vec3(0.);
@@ -93,7 +93,7 @@ void main() {`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+gB*.55);' + PLATE.normal)
       .replace('#include <emissivemap_fragment>', '// gold (look.gold): warm metal also mirrors a bright sun and a warm sky, so that it flashes and does not go black in a dark place\nif(uGold>0.){float gd=uGold*smoothstep(.72,.9,vMat.y)*smoothstep(.35,.6,(vColor.r-vColor.b)/max(vColor.r,.01));if(gd>0.){vec3 rW=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);float gs=max(dot(rW,normalize(vec3(-.50,.74,.45))),0.),gk=1.-smoothstep(.15,.6,mix(vMat.x,gR,.3));vec3 gl=vec3(1.,.9,.74)*(.02+.5*smoothstep(-.1,.95,rW.y)+.05*smoothstep(.2,.9,-rW.y)+.26*smoothstep(-.05,1.,rW.x)*smoothstep(-.7,.1,rW.y))+vec3(1.,.93,.8)*(.3*pow(gs,5.)+gk*(.5*pow(gs,28.)+.3*exp(-pow((rW.y-.12)*6.,2.))));gE+=gA*mix(gA/max(gA.r,.01),vec3(1.),smoothstep(.1,.9,gl.r))*gd*gOcc*gl*.36/(1.+gl.r*.9);}}' + SHEEN.rim + '\ntotalEmissiveRadiance=gE*uLive' + (o.burn ? '*vLive+gH' : '') + '+uRim*pow(1.-clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),1.6)*gOcc;')
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n// one invalid pixel would turn the whole frame black in the bloom pass\nif(!(dot(gl_FragColor.rgb,vec3(1.))<1e4))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,60.);')
-      .replace('#include <aomap_fragment>', 'if(vMat.w>9.)reflectedLight.indirectDiffuse*=vec3(.9,1.35,1.5);\n#ifdef SHEEN\nif(gC.a>0.){vec3 film=mix(vec3(1.),gC.rgb*.95,gC.a);reflectedLight.directSpecular*=film;reflectedLight.indirectSpecular*=film;} // a pearl throws back its own color, not white\n#endif\nreflectedLight.indirectDiffuse*=.32+.68*gOcc;reflectedLight.indirectSpecular*=gOcc*gOcc;reflectedLight.directDiffuse*=mix(.5,1.,gOcc);reflectedLight.directSpecular*=mix(.4,1.,gOcc);{vec3 sp=reflectedLight.directSpecular*mix(.5,1.,gM);reflectedLight.directSpecular=sp/(1.+max(sp.r,max(sp.g,sp.b))*mix(.45,2.4,gM));sp=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=sp/(1.+max(sp.r,max(sp.g,sp.b))*1.8);} // a glare keeps the form under it') + '\n#else\n' + LITE.frag(o.burn) + '\n#endif\n';
+      .replace('#include <aomap_fragment>', 'if(vMat.w>9.)reflectedLight.indirectDiffuse*=vec3(.9,1.35,1.5);\n#ifdef SHEEN\nif(gC.a>0.){vec3 film=mix(vec3(1.),gC.rgb*.95,gC.a);reflectedLight.directSpecular*=film;reflectedLight.indirectSpecular*=film;} // a pearl throws back its own color, not white\n#endif\nreflectedLight.indirectDiffuse*=.32+.68*gOcc;reflectedLight.indirectSpecular*=gOcc*gOcc;reflectedLight.directDiffuse*=mix(.5,1.,gOcc);reflectedLight.directSpecular*=mix(.4,1.,gOcc);{vec3 sp=reflectedLight.directSpecular*mix(.5,1.,gM);reflectedLight.directSpecular=sp/(1.+max(sp.r,max(sp.g,sp.b))*mix(.45,2.4,gM));sp=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=sp/(1.+max(sp.r,max(sp.g,sp.b))*1.8);}{vec3 q=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;float k=knee(max(q.r,max(q.g,q.b)));reflectedLight.directDiffuse*=k;reflectedLight.indirectDiffuse*=k;} // a glare keeps the form under it') + '\n#else\n' + LITE.frag(o.burn) + '\n#endif\n';
   };
   return m;
 }

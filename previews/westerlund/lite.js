@@ -8,13 +8,15 @@ export const lite = (m, on = true) => { const ok = !!m?.userData?.u?.uPl && PLAI
 // effects that are written into the full hull: arcs and dead lamps, melting, the tide cut, hot gear, a hull that grows, plating from near, the skin of the ASI (its numbers in mat mean something else). The light hull would drop them without a word
 const OWN = /^(melt|gear|grow|grid|burn-near|burn-asi)|^(hull|burn)worn|-tide|-life3|-yard/; // other effects can add their own word after it (-fxfire)
 export const full = (m) => OWN.test(m.customProgramCacheKey());
+// Light on paint: full up to .4, then it bends to a limit just under the glow (show.js: .82). Without it a white hull glows as a whole under a strong film light, and its form goes. Used by the full hull (stage.js) too
+export const KNEE = 'float knee(float x){return x<=.4?1.:(.4+(x-.4)/(1.+(x-.4)*1.7))/x;}\n';
 export const LITE = {
   vertHead: '\n#ifdef LITE\nvarying vec3 vSu;\n#endif\n',
   // the sun in the space of the ship. A vector times a matrix is the turn back
   vert: '\n#ifdef LITE\nmat3 lm=mat3(modelMatrix);\n#ifdef USE_INSTANCING\nlm=lm*mat3(instanceMatrix);\n#endif\nvSu=normalize(vec3(-.50,.74,.45)*lm);\n#endif\n',
   frag: (burn) => `
 precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uTint,uLampC,uJetC;uniform float uP,uLive;varying vec4 vMat;varying vec3 vO,vON,vSu;${burn ? 'uniform vec4 uHit[16];uniform float uAge[16];varying float vLive;' : ''}
-void main(){
+${KNEE}void main(){
 #include <logdepthbuf_fragment>
  vec3 n=normalize(vON),N=normalize(vNormal),V=normalize(vViewPosition),a=vColor.rgb*uTint,e=vec3(0.);float m=vMat.y,r=vMat.x,live=uLive;
 #ifdef DOUBLE_SIDED
@@ -44,6 +46,7 @@ if(!gl_FrontFacing)N=-N;
 #if NUM_SPOT_LIGHTS>0
  for(int i=0;i<NUM_SPOT_LIGHTS;i++){vec3 p=spotLights[i].position+vViewPosition;float l=length(p);p/=l;L+=d*.318*max(dot(N,p),0.)*getSpotAttenuation(spotLights[i].coneCos,spotLights[i].penumbraCos,dot(p,spotLights[i].direction))*getDistanceAttenuation(l,spotLights[i].distance,spotLights[i].decay)*spotLights[i].color*(.3+.7*o);}
 #endif
+ L*=mix(knee(max(L.r,max(L.g,L.b))),1.,m);
  gl_FragColor=vec4(L+e*live${burn ? '+hot' : ''},1.);
  if(!(dot(abs(gl_FragColor.rgb),vec3(1.))<1e5))gl_FragColor=vec4(0.,0.,0.,1.); // one bad corner of a model must not become white glare in the glow
 #include <tonemapping_fragment>
