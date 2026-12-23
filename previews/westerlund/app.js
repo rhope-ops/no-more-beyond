@@ -187,7 +187,7 @@ async function openPort(me, g, L) {
 const LOW = .3, Q = { s: 1, cap: 1, refresh: 16.7, budget: 18.5, t: [], calm: 0, probe: null, up: 0, over: 0, fps: 0, slow: false, cost: 0, now: 1, gap: 17 }, settle = () => { Q.t = []; Q.cap = 1; Q.calm = Q.up = Q.over = 0; Q.probe = null; Q.budget = Math.max(18.5, Q.refresh * 1.15); };
 const card3d = (() => { if (dead) return ''; const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''); })(), noCard = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(card3d);
 const cardName = (/^ANGLE \([^,]*, (?:ANGLE Metal Renderer: )?(.*?)(?: \(0x| Direct3D|, |\)$)/.exec(card3d)?.[1] || card3d || 'card name hidden').slice(0, 60);
-show.noCard = noCard;
+show.noCard = noCard || dead;
 if (noCard) { Q.slow = true; Q.s = .5; $('#nocard').hidden = false; }
 let vw = 1, vh = 1, dpr = 1, movedAt = 0, drawnLast = false; const touch = () => { movedAt = performance.now(); dirty = true; if (wing) wing.film = false; }; // a person who turns the ship takes the camera back
 function size() { if (dead) return; vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (vw * vh))); const r = dpr * Q.now; R.setPixelRatio(r); R.setSize(vw, vh, false); composer.setPixelRatio(r); composer.setSize(vw, vh); sky.stars.material.uniforms.uS.value = Math.max(1, r * vh / 1000); bloom.enabled = Q.now >= .5; for (const x of [composer.renderTarget1, composer.renderTarget2]) x.samples = Q.now >= .75 ? 4 : Q.now >= .5 ? 2 : 0; dirty = true; }

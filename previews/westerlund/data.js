@@ -54,7 +54,7 @@ const OTHER = {
 export const ARCHIVE = { nmb: /^[ABR](ship|craft|role)/, mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships that the owner took off the page. The models stay in their files
 // Ships that went to another faction: the pick of the new key starts as the pick of the old one. The white ships of No More Beyond belong to the UIC now
 export const wasKey = (k) => (/^fleet2-uic-[ABR]-(ship|craft|role)/.test(k) ? k.replace('-uic-', '-nmb-') : '');
-export const NEW_ONLY = ['cng', 'asi']; // a faction that has only new designs
+export const NEW_ONLY = ['cng', 'asi', 'dem']; // a faction that has only new designs
 const seq = (set, key, n) => Array.from({ length: n }, (_, i) => [set, `${key}${i + 1}`]), shelf = {};
 // [{ set, key, sec: ship | struct, size, type, fresh, no: number of the variant in its type }], the new designs first
 export function catalog(f) { if (shelf[f]) return shelf[f]; const fresh = (NEWS[f] || []).map(([s, k]) => [s, k, 1]), have = new Set(fresh.map((q) => `${q[0]}${q[1]}`)), w = WORKS[f] || {};

@@ -20,7 +20,7 @@ In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps 
 | Step | State |
 |---|---|
 | 1. Home world | **"Ring"** (the Maintainer, 2026-12-23). From space: `ring-demis.js`. From near: `near-demis.js` (`coast`, `gate`: the round sea, `fall`: the inner wall, `city`). On the page: World, "The ring" (`show-ring.js`). `stills/new/demi-home-ring.jpg`, `demi-ring-*.jpg`. The leaves and the chain are drafts in `home-demis.js`, not on the page |
-| 2. Three ships: calmer, older, more whole than the Xenoforms, on the same body plan | pictures made and repaired, `ships-demis.js`: `knot` (Second Knot), `bud` (The Unworn), `iris` (The Occultation). Each beside its Xenoform relative, same light and distance, no caption: `stills/new/demi-ship-pairs.jpg`. Blind test (one fresh reviewer): relation 7, 7 and 5 of 10; it was only 55 to 60 % sure which one is older. Its one clear sign was the windows, so they are gone. No hull for the yard until the Maintainer has chosen |
+| 2. Three ships: calmer, older, more whole than the Xenoforms, on the same body plan | **Real models of two** in `fleet-dem.js`: `ship1` "Unopened" (the bud, 71,000 triangles) and `ship2` "Slow Noon" (the iris, about 27,000 without its five turning rings). On the page: World, "Sleeping ships" (`show-demi-ships.js`), `stills/new/demi-model-*.jpg`. They are not in the Ships tab, the catalog or the tags yet, and they have no weapon and no part that opens. The knot is still a picture. Pictures of all three: `ships-demis.js`, beside their Xenoform relatives: `stills/new/demi-ship-pairs.jpg`. Blind test (one fresh reviewer): relation 7, 7 and 5 of 10; only 55 to 60 % sure which one is older |
 | 3. Three ruins that do something, then more; each tied to the technologies and quests | pictures made, `ruins-demis.js`: `sea` (water falls up into a hanging sea; Lost Weight), `well` (the other end of a shaft is an old sky; Late Light), `bridge` (it makes itself under your feet; As It Was). `stills/new/demi-ruin-*.jpg`. The tie to the quests is NOT made yet |
 | Artifacts and the mind; texts that describe the refused forms | after 1 to 3 are liked |
 
@@ -28,7 +28,7 @@ In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps 
 - Each picture: three rounds beside our best planet picture with a fresh reviewer who says what looks cheap.
 - Each picture is one shader: a ray for each pixel, true depth, so ships can stand in it (`demi-field.js`). On the page such a place is worked out one time for each turn of the eye: first small, then in tiles of 64 pixels. The ships and people in front of it move at full speed; the water and the clouds stand still.
 
-**No pause without a graphics card.** Goal: no stop over 50 ms. Each view has a finished picture that is 1.25 times wider than the view (`stills/ring/<id>.jpg`). Measured on the real page on software drawing, 2026-12-23:
+**No pause without a graphics card.** Goal: no stop over 50 ms. Each view has a finished picture that is 1.25 times wider than the view (`stills/ring/<id>.jpg`, `show-stored.js`). Measured on the real page on software drawing, 2026-12-23:
 
 | | Before | After |
 |---|---|---|
@@ -44,7 +44,7 @@ In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps 
 
 **Open choices** (collected by the coordinator; the Maintainer looks at them later)
 
-1. Ships: which of the three becomes a real hull. The iris has the weakest likeness.
+1. Ships: do the two real models stay as they are, and their names "Unopened" and "Slow Noon"? What do they do when they wake?
 2. Ruins: which of the three stay. The well is the strongest, the bridge the weakest.
 3. Ring: may the water, the clouds and (without a graphics card) the ship stand still? To move them needs a new way to draw.
 4. Story: Hearth goes round a star that is on no map. Before, it was far from each star.
