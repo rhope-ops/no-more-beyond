@@ -116,6 +116,12 @@ Green at baseline though flagged in §4 old tree: `join-rescue.test.mjs` (18 ok,
 - AG-A5 #5 (seeker income after finds): not yet investigated; needs buyer/use design decision from Claude before adding new economy sinks/payouts.
 - AG-A5 #6 (joiner first step to office): `sandbox-play.mjs` `joiner` seeds 1-6 over 365 days gave `stepped: 0 of 6` (`leaders.take` never called despite 11-15 `call`s and up to 342k cr); needs design/route-gate tuning from Claude.
 
+## Wave 2 merged
+
+| Task | Branch / SHA | Merge SHA | Command | Result | Not done, not proved |
+|---|---|---|---|---|---|
+| AG-E2 + AG-E4 | `ag/westerlund-e` `580c4e7d` | `580c4e7d` (fast-forward) | `git diff --check`; `python3 tools/check.py --lint`; `run-tests.mjs --jobs=4 clear.test game.test game-panels` | Verifier-2 PASS (`#32`). `CHECK PASS: lint ok`; `4 of 4 files green` (`clear.test` 8 ok, `game-panels` 3 ok, `join-game` 19 ok, `game.test` 49 ok). | `game-desk.mjs` skipped (another `chrome-headless-shell` process active). |
+
 ## Faults that I found and did not repair
 
 - Baseline `intel.test.mjs` #1, `intel-film.test.mjs` #1–6 & #8, `intel-pair.test.mjs` #2 (left red per handoff).
