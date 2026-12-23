@@ -51,11 +51,9 @@ export const iron = ['Liquid iron', 'Iron shield, Union. A skin of molten iron r
   const { A, fx } = api, S = new Iron(api, A), hits = [], X = V(), lift = .5;
   // [place on the ship, second, radius of the skin, strength, where the round comes from]
   for (const [x, y, z, T, r, s, from] of [[50, 5, 8, 2, 8, .5, 1], [-46, 4, 8, 3.1, 12, 1.05, -.4], [44, 8, 6, 4.7, 9, .65, 1], [31, 1, 8, 5.0, 10, .8, 0], [57, 1, 8, 5.25, 8, .6, 1], [37, 7, 6, 5.5, 13, 1.15, 0]]) { const a = V(500 * from + 200, 260 + 120 * rnd(T * 9 | 0), 900), h = A.find(a, V(x, y, z)), d = h.p.clone().sub(a), far = d.length() - lift; d.normalize(); const p = a.clone().addScaledVector(d, far); hits.push({ a, d, far, p, n: h.n, o: S.at(h.p, h.n), T, r, s }); } S.spikes(hits);
-  const near = [[1.3, 0], [2.6, 1], [4.1, 5]], eye = V(); const a = V(700, 190, 620), h0 = A.find(a, V(46, 5, 6)), h1 = A.find(a, V(38, 5, 6)), TB = 8.1, TH = 9.9, TE = 11.6, o0 = S.at(h0.p, h0.n), o1 = S.at(h1.p, h1.n), o = { ...o0, q: o0.q.clone() }; A.burn(h1.p, 5, TH + .15); const p = V();
-  return (t, from, look) => {
+  const a = V(700, 190, 620), h0 = A.find(a, V(46, 5, 6)), h1 = A.find(a, V(38, 5, 6)), TB = 8.1, TH = 9.9, TE = 11.6, o0 = S.at(h0.p, h0.n), o1 = S.at(h1.p, h1.n), o = { ...o0, q: o0.q.clone() }; A.burn(h1.p, 5, TH + .15); const p = V();
+  return (t) => {
     A.step(t, .5); S.begin(t);
-    // each of the first blows is seen from beside it: the skin runs there, stands up and takes it
-    for (const [t0, k] of near) if (api.shot === 0 && t >= t0 && t < t0 + (k === 5 ? 2.4 : 1.35)) { const h = hits[k], u = (t - t0) / 2.4; eye.set(20 - 8 * u, 13 - 2 * u, 27 - 5 * u).multiplyScalar(.5 + .5 * h.s); from.copy(h.p).add(eye); look.copy(h.p); look.y += 1.5; }
     for (let i = 0; i < hits.length; i++) { const h = hits[i], b = t - h.T; S.hit(i, h.o, b, h.r, h.s); const go = b + h.far / 2600; if (go > 0 && b < 0) fx.slug(h.a, h.d, go, 2600, h.far, .3 + .3 * h.s, 1.2); if (b > 0 && b < 2) { const f = Math.exp(-b * 15); fx.glow(h.p, 6 + 7 * h.s, HOT, 3 * f * h.s); fx.glow(h.p, 1.6 + 1.6 * h.s, WHITE, 9 * f, 3); RIM.v = 60 * h.s; RIM.seed = i + 2; RIM.n = 20 + 34 * h.s | 0; fx.sparks(h.p, h.n, b, RIM); DROPS.v = 22 * h.s; DROPS.seed = i + 40; fx.sparks(h.p, h.n, b, DROPS); } }
     // the beam: the iron comes, gets hot, and then there is no more of it at this place
     const on = sat((t - TB) * 5) * sat((TE - t) * 5), k = sat((t - TB) / (TE - TB)), age = t - TB; o.q.lerpVectors(o0.q, o1.q, k); const open = 3.6 * ramp(t, TH - .9, TH + .5) * (1 - ramp(t, TE + .1, TE + .9));
