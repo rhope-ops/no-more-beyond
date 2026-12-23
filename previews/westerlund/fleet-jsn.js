@@ -1,4 +1,5 @@
 // Jovian Systems Navy, round 2. A black slab tells you nothing. Everything that could name the ship is behind a door.
+import { relief } from './draft-jsn.js';
 import { fits } from './gun-fit.js';
 import { lean } from './lean.js';
 import { M } from './kit.js';
@@ -63,7 +64,7 @@ export const models = {
       k.sec('Drive slab', [-44, 0, 0], [-1, 0, -.1], (q) => { q.torn(-45, 20, 10); q.box(-43, 0, 0, 6, 25, 41, 'hull2', B); slab(q, -58, 0, 0, 26, 28.6, 44); q.marks.reactor = [-58, 0, 0]; q.mod('reactor', 'Reactor', -58, 0, 0, 8); for (const y of [-7, 7]) slit(q, -72.4, y, 0, 36, 5); q.mir((p) => hatch(p, -58, 14.3, 12, 9, 9, 5, G((w) => w.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 })); }, { weak: 1, dist: 44 }); }],
     craft3: ['Remora', 'Tug: a cut black stone for two people. It puts its broad flat face to the rock and pushes. Eight posts shoot out of shut lids and carry the force', (k) => push(k, { slit })],
     station1: ['Listening Stone', 'Watch post: it listens first', (k) => {
-      slab(k, 0, 0, 0, 44, 300, 110); k.box(22.6, 60, 0, 1, 1.2, 70, 'window', M.glow, { bevel: .05 }); k.marks.reactor = [0, -110, 0]; k.box(22.4, -60, 0, 1.4, 22, 34, 'void', M.void, { bevel: .1 }); k.mir((q) => q.box(22.8, -60, 17.5, 1, 22, .8, 'window', M.glow, { bevel: .05 }));
+      slab(k, 0, 0, 0, 44, 300, 110); if (k.draft) for (const e of [-1, 1]) k.at(e * 22.1, 0, 0, (q) => relief(q, 292, 104, 21, 5 + e, { skip: e > 0 ? (x, z) => Math.abs(x + 60) < 14 && Math.abs(z) < 22 : null }), 0, 0, -e * U / 4); k.box(22.6, 60, 0, 1, 1.2, 70, 'window', M.glow, { bevel: .05 }); k.marks.reactor = [0, -110, 0]; k.box(22.4, -60, 0, 1.4, 22, 34, 'void', M.void, { bevel: .1 }); k.mir((q) => q.box(22.8, -60, 17.5, 1, 22, .8, 'window', M.glow, { bevel: .05 }));
       hatch(k, 0, 150, 0, 34, 60, 24, G((q) => q.sensor(0, 0, 0, 13)), {}); k.mirY((q) => q.mir((p) => hatch(p, 0, 96, 55, 34, 34, 22, G((w) => w.rail(-2, 0, 0, 7, { wait: 1 })), { rx: U / 4 }))); hatch(k, 22, 104, 0, 34, 34, 18, G((q) => q.laser(0, 0, 0, 9, { wait: 1 })), { rz: -U / 4 }); }],
     station2: ['Europa Gate', 'Naval base in a black frame', (k) => {
       const R = 520, w = 150; k.at(0, 0, 0, (q) => { for (const s of [-1, 1]) { slab(q, 0, s * R, 0, 240, w, 2 * R + w); slab(q, 0, 0, s * R, 240, 2 * R - w, w); } for (const e of [-1, 1]) { q.box(e * 84, 0, 0, 44, 2 * R - w * .6, 60, 'hull2', B); q.cyl(e * 84 - 30, e * 84 + 30, 74, 74, 0, 0, 'hull2', B, 'box'); } }); k.spin(0, 330, .8, (q) => { q.ring(0, 330, 34, 60, 'hull', S, { n: 128 }); q.ring(0, 296, 2, 40, 'hull2', M.win, { n: 128 }); q.radial(4, (p) => p.at(0, 0, 0, (v) => v.box(165, 0, 0, 300, 18, 30, 'hull2', B), 0, 0, U / 4)); q.cyl(-62, 62, 62, 62, 0, 0, 'hull', S); }); k.marks.reactor = [0, -520, 0]; k.marks.folder = [0, 0, 0];

@@ -4,7 +4,7 @@ import { M } from './kit.js';
 import { lean } from './lean.js';
 import { bay, on, pipe } from './craft-gear.js';
 import { lookout } from './spc-hulls.js';
-import { armor, four, load } from './draft-box.js';
+import { armor, load } from './draft-box.js';
 const C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'rust'], U = Math.PI * 2;
 // pressure can: the one habitat module that Spacers use everywhere
 const can = (k, x, y, z, l, r, col = 'hull') => { k.loft([[x - l / 2, r * .42, r * .42, y, z], [x - l / 2 + r * .18, r * .78, r * .78, y, z], [x - l / 2 + r * .45, r, r, y, z], [x + l / 2 - r * .45, r, r, y, z], [x + l / 2 - r * .18, r * .78, r * .78, y, z], [x + l / 2, r * .42, r * .42, y, z]], 'round', col, M.win); const n = Math.max(3, Math.min(6, Math.round(l / r / 1.1))); k.row(n, x - l / 2 + r * .5, x + l / 2 - r * .5, (q) => k.cyl(q - r * .05, q + r * .05, r * 1.035, r * 1.035, y, z, 'hull2', M.bare)); k.skin(x - l * .4, x + l * .4, r, 9, Math.min(r * .3, 9), { y, z }); };
@@ -46,7 +46,7 @@ const link = (k, a, b, S, prof, col, mat = M.hull) => { const d = b.map((v, i) =
 const bunk = (k, x, y, n, s, o = {}) => { const l = n * s * 5 + s * .8, z = o.z || 0, w = s * 2.3, h = s * (o.h || 1.9); k.mod('tank', 'Cargo hold', x, y - h / 2, z, s * 2); k.box(x, y - h / 2, z, l, h, w, o.col || 'bone', M.hull, { bevel: s * .12 }); k.row(n + 1, x - l / 2 + s * .4, x + l / 2 - s * .4, (q) => k.box(q, y - h * .52, z, s * .34, h * .98, w * 1.05, 'hull2', M.bare)); if (o.d) k.row(2, x - l * .3, x + l * .3, (q) => k.box(q, y - h - o.d / 2 + s * .1, z, s * .8, o.d + s * .4, s * 1.1, 'hull2', M.bare)); k.hold(x, y, n, s, z); };
 // containers clamped on one side of the ship, at angle a round the long axis
 // the rails are a whole number of containers long, and the containers stand on them
-const crates = (k, x0, x1, s, r, a, rows = 1, o = {}) => { const can = k.can, l = s * 2.4 * 1.06, d = s * .065; k.can = (x, y, ...b) => o.real ? four(k, x, y + d, ...b) : can.call(k, x, y + d, ...b); k.rack(x0, x0 + Math.max(1, Math.floor((x1 - x0) / l)) * l + s * 1e-4, s, C, { wall: 1, per: 1, group: 2, gap: .06, a0: a, rows, ...o, r: r - d }); k.can = can; };
+const crates = (k, x0, x1, s, r, a, rows = 1, o = {}) => { const can = k.can, l = s * 2.4 * 1.06, d = s * .065; k.can = (x, y, ...b) => can.call(k, x, y + d, ...b); k.rack(x0, x0 + Math.max(1, Math.floor((x1 - x0) / l)) * l + s * 1e-4, s, C, { wall: 1, per: 1, group: 2, gap: .06, a0: a, rows, ...o, r: r - d }); k.can = can; };
 const post = (k, a, b, r) => k.strut(a, b, r, 'hull2', M.bare);
 // the family drone: a coil gun with a gas bottle and an engine behind it, welded from what there was. No cabin. About 4 m at s = 1. whip: 0 = parked: the radiator is folded, the engine is cold and a lug on top holds it
 const TIN = Array.from({ length: 12 }, (_, i) => [Math.cos(i / 12 * U), Math.sin(i / 12 * U)]);
@@ -74,7 +74,7 @@ export const roles = {
   role3: ['Walk You Home', 'Frigate: it flies next to your ship and puts its own side in the way', (k) => {
     k.truss(-46, 50, 8); k.folder(-36, 0, 0, 14); k.folder(-29, 0, 0, 14); can(k, 6, -10, 0, 50, 5.8, 'hull'); bunk(k, 4, 13, 2, 2.8, { d: 5 }); k.capsule(-26, 9, 0, 4, 12, 'foil', M.foil);
     k.mir((q, s) => q.sec(s > 0 ? 'Starboard side wall' : 'Port side wall', [0, 0, 18], [0, .1, 1], (p) => { for (const x of [-44, -6, 34]) { post(p, [x, 3, 3], [x, 12, 21], .9); post(p, [x, -3, 3], [x, -12, 21], .9); post(p, [x, 0, 3], [x, 0, 21], 1.2); p.box(x, 0, 21.4, 2.4, 40, 1.8, 'hull2', M.bare); } for (const [y, a, b, c] of [[16, -40, 40, 'rust'], [5.4, -48, 46, 'teal'], [-5.4, -48, 46, 'bone'], [-16, -44, 34, 'ochre']]) { const own = s > 0 ? c : c === 'rust' ? 'navy' : c; if (k.draft) { for (let i = 0; i < 35; i++) k.r(); armor(p, a, b, y - 5.1, y + 5.1, 24, 1.9, s * 7 + y, own); } else p.plating(a, b, y, 23, 10.4, 7, 1.5, own); } for (const y of [-16, -5.4, 5.4, 16]) p.box(-2, y, 22.1, 88, 1.2, 1.4, 'hull2', M.bare); for (const x of [-30, 14]) { p.box(x, 22, 22, 8, 3.4, 5, 'hull2', M.hull); p.guard(x, 23.6, 22, 2.7); } p.at(0, 0, 0, (w) => { w.box(-8, 21.8, -22, 8, 3.4, 5, 'hull2', M.hull); w.rail(-8, 23.4, -22, 3.6); }, Math.PI); }, { weak: 1, dist: 48 }));
-    crates(k, -43, -11, 4.8, 4.8, Math.PI, 1, { real: k.draft }); k.sec('Crew cabin', [50, 0, 0], [1, .1, .2], (q) => { q.collar(51, 5.6); q.truss(50, 60, 7); q.shield(55, 4.4, 0, 5.4); q.at(0, 0, 0, (p) => p.cells(55, 3.6, 0, 3, 2, 2.8), Math.PI); cabin(q, 73, 6.6); q.sensor(70, 6.2, 0, 3.4); }, { weak: 1, dist: 52 });
+    crates(k, -43, -11, 4.8, 4.8, Math.PI); k.sec('Crew cabin', [50, 0, 0], [1, .1, .2], (q) => { q.collar(51, 5.6); q.truss(50, 60, 7); q.shield(55, 4.4, 0, 5.4); q.at(0, 0, 0, (p) => p.cells(55, 3.6, 0, 3, 2, 2.8), Math.PI); cabin(q, 73, 6.6); q.sensor(70, 6.2, 0, 3.4); }, { weak: 1, dist: 52 });
     k.sec('Drive block', [-46, 0, 0], [-1, 0, -.2], (q) => { q.collar(-46, 5.6); drive(q, -47, 6.2, 4, { rad: 4.8 }); }, { weak: 1, dist: 60 }); }],
   role4: ['Bulk Mail', 'Missile ship: twelve hundred parcels, and every one has an address', (k) => {
     k.truss(-150, 210, 16); k.folder(186, 0, 0, 34); arms(k, 150, 74, 2, 11, .5); bunk(k, 60, 34, 3, 5.6, { d: 18, col: 'hull' }); k.sensor(116, 14, 0, 10); k.guard(176, 10, 0, 4.4); crates(k, -140, 100, 11, 9, Math.PI, 2);
