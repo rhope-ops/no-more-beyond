@@ -3,6 +3,7 @@
 // do: the order. secs: how long it works. rest: s until it can be used again, 0 = one time in a fight. A turn is 10 s. all: every ship can do it. Else who brings it: dept with rank (the leader has at least this rank and skill 4), or line and need of the player (a free point, like a perk)
 // cause: why it works in this world. price: what it costs, in words of the fight. does: what a rule has to change; the words are those of battle.js where it has one. Every number is a sample
 const a = (name, o) => ({ name, ...o });
+import { PERKS } from './perks.js';
 export const ABILITIES = {
   couches: a('All in couches', { do: 'couches', all: true, secs: 10, rest: 30, g: 2, stops: ['manned guns', 'repairs'], hurt: { base: .01, tired: .02 }, cause: 'A body that lies flat in gel bears twice the load.', price: 'Nobody works at a gun or repairs. Some are hurt.', does: 'g limit of the crew x 2' }), // from the movement session. g: times the load at which this crew still works
   'hard-burn': a('Hard burn', { do: 'hardburn', dept: 'engineering', rank: 2, secs: 8, rest: 60, cause: 'The engineers open the injectors past the safe mark.', price: 'Twice the propellant and twice the heat of the drives. Each drive takes 5% damage.', does: 'thrust x 1.5, dv use x 2, drive heat x 2, hurt + .05' }),
@@ -22,4 +23,4 @@ export const ABILITIES = {
   'quiet-word': a('Offer terms', { do: 'offer', line: 'diplomacy', need: 4, secs: 10, rest: 0, cause: 'A captain who is losing listens.', price: 'All guns are silent for that turn.', does: 'the nerve of the enemy captain - .2 (LEAVE in battle.js), not for the Reach, the ASI and Xenoforms' }),
   'all-hands': a('With me', { do: 'withme', line: 'command', need: 4, secs: 20, rest: 0, cause: 'The captain leaves the chair and is seen.', price: 'Two orders fewer in each of these turns.', does: 'team factor of the worst department = 1' }),
 };
-export const abilities = (crew, player) => Object.keys(ABILITIES).filter((id) => { const A = ABILITIES[id]; return A.all || (A.dept ? crew.leads(A.dept, A.rank, 4) : player?.perks.includes(id)); }); // what this ship can do now
+export const abilities = (crew, player) => Object.keys(ABILITIES).filter((id) => { const A = ABILITIES[id]; return A.all || (player?.perks.some((k) => k === id || PERKS[k]?.gives === id) || !!A.dept && crew.leads(A.dept, A.rank, 4)); }); // what this ship can do now

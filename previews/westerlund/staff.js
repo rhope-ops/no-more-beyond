@@ -45,7 +45,7 @@ export const nature = (crew, i) => (crew.own && KIND[crew.kind[i]] !== 'machine'
 export const perksOf = (crew, player) => (crew.own ? [...(player?.perks || []), ...[...crew.id.keys()].filter((i) => crew.role[i] === LEADER && crew.fit(i)).map((i) => crew.more[crew.id[i]]?.perk || (RARE[crew.rare[i]] === 'expert' ? expertOf(DEPT[crew.dept[i]], crew.id[i]) : null)).filter(Boolean)] : []);
 export const SULLEN = 45, SLOW = .7; // under this mood people work slower, down to SLOW at 0
 export const will = (crew, i) => (!crew.own || KIND[crew.kind[i]] === 'machine' || crew.mood[i] >= SULLEN ? 1 : SLOW + (1 - SLOW) * crew.mood[i] / SULLEN);
-export const HANDS_ON = .03; // each step of the player in a line above the start makes its departments so much better
+export const HANDS_ON = .1; // each step of the player in a line above the start makes its departments so much better. Measured, 300 even fights, wins to losses: skill 6 in four lines 62 to 32, with all 28 perks 66 to 24 (aim of the builder: about 65%)
 // span of a list of people of one department. player: { rank, skill } when the player leads it: the leader is then the first deputy
 export function reach(crew, list, player, more = 1) {
   const by = (role) => list.filter((i) => crew.role[i] === role).map((i) => ({ rank: crew.rank[i], skill: crew.skill(i), x: nature(crew, i)?.span ?? 1 })).sort((a, b) => span1(b) - span1(a)), l = [...(player ? [player] : []), ...by(LEADER), ...by(DEPUTY)];
