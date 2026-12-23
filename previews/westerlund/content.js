@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = 'c85c944b658a6d47';
+export const SOURCE = 'db343bdaae9d9c35';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
