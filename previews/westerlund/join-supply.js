@@ -17,7 +17,8 @@ const clip = (n, a, b) => Math.max(a, Math.min(b, n)), ARMED = ['missiles', 'slu
 const memo = new Map(), arms = (S) => { const k = `${S.hull}|${S.mods?.[0]}|${S.hull.startsWith('yard:')}`; if (!memo.has(k)) { if (memo.size > 200) memo.clear(); const d = dataOf({ ...S, wear: 0, crew: null }); memo.set(k, { ...load(d), tonnes: d?.tonnes ?? HULLS[S.hull]?.tonnes ?? 4000 }); } return memo.get(k); };
 const facts = (S) => ({ tonnes: arms(S).tonnes, cls: cls(S), crew: S.crew || 0 });
 // kg that the tanks and magazines hold. Food for a ship without people: nothing
-export function tank(w, ship) { const S = w.ships[ship]; if (!S) return {}; const a = arms(S), o = tanks(facts(S)); if (a.missiles) o.missiles = a.missiles * HEAVY * ARMS.fights; if (a.slugs) o.slugs = Math.ceil(a.slugs * a.slug * ARMS.fights); return o; }
+export const tank = (w, ship) => tankOf(w.ships[ship]);
+export function tankOf(S) { if (!S) return {}; const a = arms(S), o = tanks(facts(S)); if (a.missiles) o.missiles = a.missiles * HEAVY * ARMS.fights; if (a.slugs) o.slugs = Math.ceil(a.slugs * a.slug * ARMS.fights); return o; }
 const mine = (w) => { const S = w.ships[w.me.ship]; return S?.own === 'me' && S.state !== 'wreck' ? S : null; }, port = (w, S) => !!S?.at && !!w.places[S.at]?.own && w.places[S.at].kind !== 'gate' && welcome(w, S.at), no = (why) => ({ ok: false, why });
 const day = (w, x, id) => { const S = w.ships[id], t = w.sys.me?.trip; return use({ ...facts(S), food: x?.ask('crew', 'food', { ship: id }) ?? null, moves: S.at == null && t?.stops?.[t.n]?.what !== 'gate' }); };
 // a new, a lent or an old ship gets full tanks one time. The flag stays, so nobody gets them again
