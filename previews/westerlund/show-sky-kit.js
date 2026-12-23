@@ -58,7 +58,8 @@ const PLANET = `uniform samplerCube uMap,uGlow;uniform vec3 uC,uSun,uSunC,uAir,u
 #else
 #define FINE(q) 0.
 #endif
-float ringD(float r){float x=(r-uR0)/(uR1-uR0);if(x<0.||x>1.)return 0.;float a=T(vec3(x*3.1,.2,.7)).r,b=T(vec3(x*17.,.6,.1)).g,c=T(vec3(x*83.,.35,.4)).r;float d=smoothstep(.30,.62,a)*.75+(b-.5)*.7+(c-.5)*.35;d*=smoothstep(0.,.04,x)*smoothstep(1.,.97,x);d*=1.-.95*smoothstep(.016,.010,abs(x-.62));d*=1.-.8*smoothstep(.005,.003,abs(x-.88));return clamp(d,0.,1.);}
+float RW=0.; // how much of the ring one point of the screen covers
+float ringD(float r){float x=(r-uR0)/(uR1-uR0);if(x<0.||x>1.)return 0.;float a=T(vec3(x*3.1,.2,.7)).r,b=T(vec3(x*17.,.6,.1)).g,c=T(vec3(x*83.,.35,.4)).r;float d=smoothstep(.30,.62,a)*.75+(b-.5)*.7*smoothstep(.05,.015,RW)+(c-.5)*.35*smoothstep(.010,.003,RW);d*=smoothstep(0.,.04,x)*smoothstep(1.,.97,x);d*=1.-.95*smoothstep(.016,.010,abs(x-.62));d*=1.-.8*smoothstep(.005,.003,abs(x-.88));return clamp(d,0.,1.);}
 #ifdef EXTRA
 EXTRA
 #endif
@@ -99,7 +100,7 @@ void main(){vec3 d=normalize(vR);float b=dot(uC,d),q=b*b-uCC,im=sqrt(max(dot(uC,
 #endif
   c+=air*D*(1.-cov);a=max(a,D*(1.-cov)*.9*smoothstep(-.3,0.,s));}
 #ifdef RINGS
- {float k=dot(d,uRingN),t=dot(uC,uRingN)/k;if(t>0.){vec3 P=t*d-uC;float r=length(P),D=ringD(r);float fw=fwidth(r)*30.;if(D>0.){float bs=dot(P,uSun),sh=bs<0.?smoothstep(.985,1.01,length(P-uSun*bs)):1.;float x=(r-uR0)/(uR1-uR0),tr=mix(dot(uRingN,uSun)*dot(uRingN,d)<0.?1.:.38,1.,0.);vec3 rc=mix(uRA,uRB,T(vec3(x*5.,.8,.3)).g*1.4-.2)*uSunC*.33*tr*sh*(.75+.5*T(vec3(x*140.,.1,.9)).r);float A=D*.93;if(t<tp){c=mix(c,rc,A);a=max(a,A);}else{c+=rc*A*(1.-a);a+=A*(1.-a);}}}}
+ {float k=dot(d,uRingN),t=dot(uC,uRingN)/k;if(t>0.){vec3 P=t*d-uC;float r=length(P);RW=fwidth(r);float D=ringD(r);if(D>0.){float bs=dot(P,uSun),sh=bs<0.?smoothstep(.985,1.01,length(P-uSun*bs)):1.;float x=(r-uR0)/(uR1-uR0),tr=mix(dot(uRingN,uSun)*dot(uRingN,d)<0.?1.:.38,1.,0.);vec3 rc=mix(uRA,uRB,T(vec3(x*5.,.8,.3)).g*1.4-.2)*uSunC*.33*tr*sh*(.75+.5*mix(.5,T(vec3(x*140.,.1,.9)).r,smoothstep(.006,.002,RW)));float A=D*.93;if(t<tp){c=mix(c,rc,A);a=max(a,A);}else{c+=rc*A*(1.-a);a+=A*(1.-a);}}}}
 #endif
  if(a<.002)discard;gl_FragColor=vec4(c,a);}`;
 export function planet(S, o) {

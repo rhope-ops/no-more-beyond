@@ -25,7 +25,7 @@ export const wild = {
   versions: {
     c1: ['Inside the rings', 'Stone and ice on all sides, and the ring below you. The moons keep the gaps clear.', family('ring', '25', 12, [['spc', 'A', 'craft2'], ['nmb', 'P', 'ship1'], ['spc', 'B', 'ship1']])],
     l1: ['Torn worlds', 'Too close to something heavy. The near side falls faster than the far side, so the world comes apart.', family('tide', '4', 12, [['exu', 'P', 'role1'], ['gfd', 'A', 'ship1'], ['spc', 'B', 'ship2']])],
-    a1: ['Dead lighthouses', 'A dead star turns and its beam sweeps the shell that it threw off. The light needs time, so the beam looks bent.', family('pulsar', '22', 12, [['jsn', 'B', 'ship1'], ['nmb', 'P', 'role3'], ['spc', 'A', 'craft1']])],
+    a1: ['Dead lighthouses', 'A dead star turns and its beam sweeps the shell that it threw off. The light needs time to get there, so the bright spot on the gas runs behind the beam.', family('pulsar', '22', 12, [['jsn', 'B', 'ship1'], ['nmb', 'P', 'role3'], ['spc', 'A', 'craft1']])],
     c2: ['Belts of ice', 'Far from the sun, ice is as hard as rock. Light goes through it.', family('belt', '22', 12, [['spc', 'B', 'ship1'], ['exu', 'P', 'role1'], ['spc', 'A', 'craft2']])],
     l2: ['Two suns', 'One sun eats the other. The gas falls on the path that gravity gives it.', family('pair', '42', 12, [['gfd', 'A', 'ship2'], ['nmb', 'P', 'role2'], ['jsn', 'B', 'ship1']])],
     a2: ['Where light bends', 'A black hole. You see the back of its disc above it, because the light goes round.', family('hole', '53', 12, [['nmb', 'P', 'ship1'], ['jsn', 'B', 'ship1'], ['spc', 'B', 'ship2']])],
