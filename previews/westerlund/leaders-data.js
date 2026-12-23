@@ -129,6 +129,7 @@ export const ROUTES = {
     apart: { name: 'Stay apart, as an equal', only: 'asi', rival: 'mind', splinter: 'apart', steps: [S('hide', 'Cut the last line to the one mind.', [['power', .3]], { price: { power: .1 } }), S('equal', 'Show it that a war against you costs more than you are worth.', [['power', .7]], { force: true })] },
   },
 };
+export const PACE = 85; // days between two steps on a way to an office, at the least. It makes an office take two to three times longer than the needs alone (recommended, the Maintainer has not decided)
 export const SPLINTER = ['replace', 'apart']; // which of the two ways are open
 export const SHARES = { firm: 40000000, float: .34, rise: 1.2 }; // the whole company in cr (the economy session agrees), share that is for sale at the exchange, how much the price climbs while the player buys
 export const RIVAL = { each: 30, harm: 4, most: 20, pay: 250000 }; // days between two moves, points of opinion that a move takes from the player in that faction, the most of it, cr that buys the rival off
@@ -143,7 +144,7 @@ export const DUTIES = {
 };
 export const DUES = { spc: { every: 90, taxes: .1 }, nmb: { every: 90, money: 400000 }, uic: { every: 30 }, mma: { every: 60 }, cng: { every: 30 }, exu: {}, gfd: {}, jsn: {}, asi: {} };
 // per and please went from .6 and .15 to these when a decree could no longer be repeated on one day: with fewer orders each one must weigh more, or nobody ever falls
-export const PLOT = { per: 1.1, please: .3, heal: .002, at: 1, loved: 65 }; // unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
+export const PLOT = { war: .6, per: 1.3, please: .35, heal: .002, at: 1, loved: 65 }; // war: how convinced one leader must be to vote for a war. unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
 
 // ---- between factions. signs: false = it signs no treaty (the Reach: an assumption)
 export const PACTS = { each: 5, peace: .02, ally: .42, war: -.4, turn: .02, habit: .05, weary: .045, rest: .985, vassal: .3, tribute: .15, serves: 200, bored: .4, chance: .22, signs: { mma: false } };
