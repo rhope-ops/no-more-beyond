@@ -59,23 +59,25 @@ function lamps() {
 
 export class PortView {
   // port: the rules. model(id): the built ship. pal, look: paint of the station. pier: from port-site.js
-  constructor(port, { model, pal, look, pier, home, rides }) {
+  // steps: do not build now, but give the work as this.steps, a list of small parts, so that the page can draw between them
+  constructor(port, o, steps) { this.steps = this.build(port, o); if (!steps) for (const _ of this.steps); }
+  *build(port, { model, pal, look, pier, home, rides }) {
     this.home = home; this.rides = rides; const style = this.style = gear(port.spec.fleet); this.held = new Map(); this.port = port; this.model = model; this.g = new THREE.Group(); this.S = port.size; this.ships = new Map(); this.vans = new Map(); this.puffs = []; this.trash = []; this.t = 0;
     const own = (x) => { this.trash.push(x); return x; }, S = this.S, paint = { ...PAL, ...pal }, b0 = port.berths[0], face = (b) => ({ port, r: b.r, top: b.top, clear: b.clear, wide: b.wide, long: b.long, slots: b.slots, style });
     const shape = (n, b = b0) => own(SHAPES[n](paint, S, face(b), pier)), tool = (fn) => own(make(paint, fn));
     this.plain = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .25, envMapIntensity: 2.2, emissive: '#ffffff', emissiveIntensity: .035 }));
     const hull = (g) => { const m = own(hullMaterial(g, { ...look, seed: 4, fine: true })); this.trash.push(m.userData.first, m.userData.u.uAO.value); return m; };
     const pool = (n, count, mat = this.plain) => { const m = new THREE.InstancedMesh(typeof n === 'string' ? shape(n) : own(n), mat, count); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.n = 0; this.g.add(m); own(m); return m; };
-    const N = port.berths.length, work = N * b0.workers.length, slots = N * b0.slots.length, cols = S.deck.cols, bays = Math.ceil(Math.max(0, ...port.spec.models.map((m) => m.shift)) / bayOf(S)) + 1; this.lids = new Map(); this.gates = new Map();
+    yield; const N = port.berths.length, work = N * b0.workers.length, slots = N * b0.slots.length, cols = S.deck.cols, bays = Math.ceil(Math.max(0, ...port.spec.models.map((m) => m.shift)) / bayOf(S)) + 1; this.lids = new Map(); this.gates = new Map();
     this.pool = { box: pool('box', slots + work + N * S.deck.rows * 4 + (port.size.hold + N + 1) * 32), crate: pool('crate', slots * 2 + work * 2), petal: pool('petal', N * 8), slab: pool('slab', N * (cols * 5 + S.deck.rows + 14), own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .55, envMapIntensity: 1.6 }))), disc: pool('disc', N, own(field())), bay: pool('bay', N * bays), suit: pool('suit', work * 2), rock: pool('rock', 64) };
-    // the gear of this fleet, each shape once
-    { const { l, s } = S.box, m = own(coat(style)), z0 = -Math.max(s * 1.6, hang(port) + s * .8), arms = 2, P = this.pool; for (const [k, [n, fn]] of Object.entries(style.parts)) P[`g-${k}`] = pool(tool(fn), N * n, m); P.tube = pool(tool(style.hose.tube), N * S.lines * 18, m); P.cuff = pool(tool(style.hose.cuff), N * S.lines * 2, m); P.drone = pool(tool(style.drone), work + slots, m);
+    yield; // the gear of this fleet, each shape once
+    { const { l, s } = S.box, m = own(coat(style)), z0 = -Math.max(s * 1.6, hang(port) + s * .8), arms = 2, P = this.pool; for (const [k, [n, fn]] of Object.entries(style.parts)) { P[`g-${k}`] = pool(tool(fn), N * n, m); yield; } P.tube = pool(tool(style.hose.tube), N * S.lines * 18, m); P.cuff = pool(tool(style.hose.cuff), N * S.lines * 2, m); P.drone = pool(tool(style.drone), work + slots, m); yield;
       P.beam = pool(tool((k) => style.beam(k, s, z0, b0.wide[1] + s * .3, s * 6.6, b0.wide)), work, m); P.trolley = pool(tool((k) => style.trolley(k, s)), work, m); P.hook = pool(tool((k) => style.hook(k, l, s)), work, m); P.cable = pool(tool((k) => k.strut([-.5, 0, 0], [.5, 0, 0], 1, style.rope.col, M.bare, 6)), work * style.rope.n, m); };
     { const p = this.pool.disc; p.castShadow = p.receiveShadow = false; p.renderOrder = 3; } this.berths = port.berths.map((b) => { const g = new THREE.Group(), deck = new THREE.Group(), frame = new THREE.Matrix4().makeBasis(V(1, 0, 0), V(...b.up), V(...b.side)).setPosition(...b.p); g.matrixAutoUpdate = false; g.matrix.copy(frame); g.add(deck); this.g.add(g); return { b, g, deck, frame, turn: new THREE.Quaternion().setFromRotationMatrix(frame) }; });
-    const dg = shape('deck'), dm = hull(dg), hg = port.spec.open ? null : shape('house'), hm = hg && hull(hg); for (const q of this.berths) { const mast = own(SHAPES.mast(paint, S, face(q.b))), solid = new THREE.Mesh(mast, this.plain), top = new THREE.Mesh(dg, dm); const dock = new THREE.Mesh(own(SHAPES.pad(paint, S, face(q.b))), this.plain); dock.castShadow = dock.receiveShadow = true; q.g.add(dock); for (const m of [solid, top]) m.castShadow = m.receiveShadow = true; q.g.add(solid); q.deck.add(top); if (hg) { q.house = new THREE.Mesh(hg, hm); q.house.castShadow = q.house.receiveShadow = true; q.g.add(q.house); } }
-    if (pier) { const g = shape('pier'), m = new THREE.Mesh(g, hull(g)); m.castShadow = m.receiveShadow = true; this.g.add(m); }
+    yield; const dg = shape('deck'); yield; const dm = hull(dg); yield; const hg = port.spec.open ? null : shape('house'); yield; const hm = hg && hull(hg); for (const q of this.berths) { yield; const mast = own(SHAPES.mast(paint, S, face(q.b))), solid = new THREE.Mesh(mast, this.plain), top = new THREE.Mesh(dg, dm); yield; const dock = new THREE.Mesh(own(SHAPES.pad(paint, S, face(q.b))), this.plain); dock.castShadow = dock.receiveShadow = true; q.g.add(dock); for (const m of [solid, top]) m.castShadow = m.receiveShadow = true; q.g.add(solid); q.deck.add(top); if (hg) { q.house = new THREE.Mesh(hg, hm); q.house.castShadow = q.house.receiveShadow = true; q.g.add(q.house); } }
+    yield; if (pier) { const g = shape('pier'); yield; const m = new THREE.Mesh(g, hull(g)); m.castShadow = m.receiveShadow = true; this.g.add(m); }
     this.f = 1; this.look = new Map(); this.bare = new Map(); this.tints = new Map(); this.lamps = lamps(); this.trash.push(this.lamps.pts.geometry, this.lamps.m); this.g.add(this.lamps.pts);
-    this.tone = Object.fromEntries(Object.entries(GOODS).map(([k, g]) => [k, new THREE.Color(g.col)])); this.update(0, 0);
+    this.tone = Object.fromEntries(Object.entries(GOODS).map(([k, g]) => [k, new THREE.Color(g.col)])); for (const s of port.here) { yield; if (s.model.kind === 'rack') this.shell(s.model); } yield; this.update(0, 0);
   }
 
   put(name, m, tone) { const p = this.pool[name], n = p.userData.n; if (n >= p.instanceMatrix.count) return; p.setMatrixAt(n, m); if (tone) p.setColorAt(n, tone); p.userData.n++; }
@@ -130,8 +132,9 @@ export class PortView {
       if (s.model.room) return; const h = q.s, l = h * 4.3, e = on * on * (3 - 2 * on), tone = DOOR[s.model.fleet] || DOOR.spc; this.slab(m, 0, h * .02, 0, l * .985, h * .03, h * 1.27, BLACK); for (const k of [-1, 1]) this.slab(m, 0, h * .07, k * h * (.32 + .62 * e), l * .985, h * .06, h * .63, tone[0]); });
   }
   // containers that hang outside: those that the port can move are taken out of the model (rackless) and drawn one by one, so every container that leaves is the one that was there
+  shell(m) { return this.bare.get(m.id) || this.bare.set(m.id, rackless(this.model(m.id), m)).get(m.id); }
   racks(s, v) {
-    if (!v.bare) { v.bare = true; const own = this.bare.get(s.model.id) || this.bare.set(s.model.id, rackless(this.model(s.model.id), s.model)).get(s.model.id); v.g.traverse((x) => { const g = x.isMesh && x.userData.rack && own.get(x.geometry); if (g) x.geometry = g; }); }
+    if (!v.bare) { v.bare = true; const own = this.shell(s.model); v.g.traverse((x) => { const g = x.isMesh && x.userData.rack && own.get(x.geometry); if (g) x.geometry = g; }); }
     const m = new THREE.Matrix4(), units = this.model(s.model.id).info.units; for (const col of s.rack) for (const q of col) if (q.good) { seat(units[q.id], m).premultiply(v.g.matrix); this.put('box', m, this.tint(q)); }
   }
   // ---- arms and a gangway hold a ship and let people on board. They follow the lines that the survey tested (way() in port-site.js), and their looks come from port-gear.js. A place that does not move is not computed again

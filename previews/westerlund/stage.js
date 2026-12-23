@@ -31,10 +31,11 @@ let volume; function noiseVolume() { if (volume) return volume; const N = 96, P 
 function occlusion(geo) {
   const N = [96, 48, 48], b = geo.boundingBox, s = b.getSize(new THREE.Vector3()), pad = Math.max(s.x / 96, s.y / 48, s.z / 48) * 3, lo = b.min.clone().subScalar(pad), sz = s.clone().addScalar(pad * 2);
   let v = new Float32Array(N[0] * N[1] * N[2]); const p = geo.attributes.position.array, at = (x, y, z) => x + N[0] * (y + N[1] * z), cell = [sz.x / N[0], sz.y / N[1], sz.z / N[2]], step = Math.min(...cell) * .8;
-  for (let i = 0; i < p.length; i += 9) { const A = [p[i], p[i + 1], p[i + 2]], B = [p[i + 3] - A[0], p[i + 4] - A[1], p[i + 5] - A[2]], C = [p[i + 6] - A[0], p[i + 7] - A[1], p[i + 8] - A[2]];
-    const n = Math.min(60, Math.ceil(Math.max(Math.hypot(...B), Math.hypot(...C)) / step));
-    for (let a = 0; a <= n; a++) for (let c = 0; c <= n - a; c++) { const u = a / n, w = c / n, q = [0, 1, 2].map((k) => Math.min(N[k] - 1, Math.max(0, ((A[k] + B[k] * u + C[k] * w - lo.getComponent(k)) / cell[k]) | 0))); v[at(...q)] = 1; } }
-  for (let pass = 0; pass < 3; pass++) for (const st of [1, N[0], N[0] * N[1]]) { const o = new Float32Array(v.length); for (let i = 0; i < v.length; i++) o[i] = ((v[i - st] || 0) + 2 * v[i] + (v[i + st] || 0)) / 4; v = o; }
+  const [nx, ny, nz] = N, { x: lx, y: ly, z: lz } = lo, [cx, cy, cz] = cell; // plain numbers in this loop: it runs over every triangle of a hull
+  for (let i = 0; i < p.length; i += 9) { const ax = p[i], ay = p[i + 1], az = p[i + 2], bx = p[i + 3] - ax, by = p[i + 4] - ay, bz = p[i + 5] - az, dx = p[i + 6] - ax, dy = p[i + 7] - ay, dz = p[i + 8] - az;
+    const n = Math.min(60, Math.ceil(Math.sqrt(Math.max(bx * bx + by * by + bz * bz, dx * dx + dy * dy + dz * dz)) / step)) || 1;
+    for (let a = 0; a <= n; a++) for (let c = 0; c <= n - a; c++) { const u = a / n, w = c / n; v[at(Math.min(nx - 1, Math.max(0, ((ax + bx * u + dx * w - lx) / cx) | 0)), Math.min(ny - 1, Math.max(0, ((ay + by * u + dy * w - ly) / cy) | 0)), Math.min(nz - 1, Math.max(0, ((az + bz * u + dz * w - lz) / cz) | 0)))] = 1; } }
+  let o = new Float32Array(v.length); const all = v.length; for (let pass = 0; pass < 3; pass++) for (const st of [1, N[0], N[0] * N[1]]) { for (let i = 0; i < all; i++) o[i] = ((i >= st ? v[i - st] : 0) + 2 * v[i] + (i + st < all ? v[i + st] : 0)) / 4; [v, o] = [o, v]; }
   const t = new THREE.Data3DTexture(Uint8Array.from(v, (q) => Math.min(255, q * 255)), ...N); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return { t, lo, sz };
 }
 
