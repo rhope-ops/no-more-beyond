@@ -13,7 +13,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ENTRIES = ['app', 'fleet-bench', 'fleet-worker', 'play-worker'];
-const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft'];
+const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
 const [tools, outArg] = process.argv.slice(2);
 if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder>'); process.exit(2); }
 const out = resolve(outArg);

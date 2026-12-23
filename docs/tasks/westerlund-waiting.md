@@ -14,6 +14,7 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 3 | Navy fort that evokes Jupiter | `navy-fort-forms-2.jpg`, claude/westerlund-union-roles | B The storm (guns on the back too) · A The belts · C The orbits · none |
 | 4 | Golden Federation shipyard, imperial might (more than one is possible) | `yards-round-4.jpg`, claude/westerlund-yards | Fleet Review · Seat of Power · Royal Arsenal · none |
 | 5 | Spacers Guild shipyard, ships lie flat (more than one is possible) | same picture | Sunny Side and Shade Tree · Market Street · none |
+| 5b | No More Beyond: the new outlines of the medium yard (Work in Progress) and the Sovereign yard (Critical Path); the other three are as approved | `nmb-yards-3.jpg`, claude/loving-turing-ahimfn, and the page | Good · change one (say what) |
 
 ## Sounds
 
@@ -35,5 +36,17 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 9 | Mining page: rating below the text | yes |
 | 10 | Main menus keep moving in the background | yes |
 | 11 | Price of growth in construction: 10.5 days of industry bring a city from 163 days down to 25 | keep the laws, set the price when the research tree is fixed |
+| 12 | The hunt for Demiurge things: does it end when the player gives the thing to one faction? | yes, and that faction becomes a friend |
+| 13 | Can the player retire from a sandbox run before the gate? | yes, but only the gate is the real ending |
 
 Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dialog of 6:30 AM said. The win rates in that dialog (a good player about 79 %, auto 26 %) are the measured ones for 14.5 km, so nothing changed.
+
+## The Demiurges (added 2026-12-23)
+
+All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of those Demi previews. be serious."). Four new directions with one picture each are in work; they come here. The rules, texts and quests stay.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 14 | A broken Demiurge piece on the ship | A gone for good (REC) · B a rare quest repairs it |
+| 15 | Name of the gates | A keep Precursor Gates (REC) · B Demiurge Gates |
+| 16 | How often a system holds one of their works | A 4 of 10 systems (REC) · B 1 of 10 |
