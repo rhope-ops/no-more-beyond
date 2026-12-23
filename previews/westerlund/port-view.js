@@ -211,6 +211,8 @@ export class PortView {
     w.onBeforeRender = (r, s, cam) => { if (cam.isPerspectiveCamera) { cam.getWorldPosition(this.eye ??= V(0, 0, 0)); if (this.seen && this.seen.distanceToSquared(this.eye) > 9) { clearTimeout(this.wait); this.wait = setTimeout(() => this.again?.(), 120); } } }; /* a port at rest is drawn again when the camera has moved, so that the people near it come */ }
   // who is near enough to be seen: at most 20 people in 260 m, the nearest first. Machines carry their people and their glass with them
   staff() {
+  // the worker to follow: the same one while it has a job
+  busy(b, i) { return this.eye?.job && this.eyeAt === i ? this.eye : b.workers.find((x) => x.load) || b.workers.find((x) => x.job) || b.workers[0]; }
     const w = this.glass; if (!w) return; if (this.eye) (this.seen ??= V(0, 0, 0)).copy(this.eye); let i = this.fixed; const A = this.m3 ??= new THREE.Matrix4(), B = this.m4 ??= new THREE.Matrix4(), root = B.copy(this.g.matrixWorld).invert(), eye = this.eye && this.eye.clone().applyMatrix4(root), near = [], add = (m, o) => { const p = V(0, 0, 0).setFromMatrixPosition(m), d = eye ? p.distanceTo(eye) : 1e9; if (d < 260) near.push({ d, p, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(m)), o }); };
     if (eye) for (const o of this.still) for (const x of o.geometry.userData.men || []) add(new THREE.Matrix4().multiplyMatrices(root, o.matrixWorld).multiply(x.m), x);
     for (const o of this.moving) for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, A); for (const p of o.geometry.userData.panes || []) w.setMatrixAt(i++, new THREE.Matrix4().multiplyMatrices(A, p)); if (eye) for (const x of o.geometry.userData.men || []) add(new THREE.Matrix4().multiplyMatrices(A, x.m), x); }
@@ -232,11 +234,12 @@ export class PortView {
 
   // ---- what the camera can look at
   // from the open side of a berth: above the deck, a little out and to the side. From other sides the hull of the station can hide the work
-  side(i) { return V(.5, .75, .45).transformDirection(this.berths[Math.min(i, this.berths.length - 1)].frame); }
+  // Far below the deck, at a tall ship that lies on its side, the deck would be in the way: there it looks along the deck, across the ship
+  side(i) { const q = this.berths[Math.min(i, this.berths.length - 1)], [, u, c] = this.at(this.busy(q.b, i).move); return (u < -this.S.box.s * 3 ? V(.42, .16, c < 0 ? .89 : -.89) : V(.5, .75, .45)).transformDirection(q.frame); }
   focus(what, i = 0) {
     const box = new THREE.Box3(), q = this.berths[Math.min(i, this.berths.length - 1)], b = q.b, { l, s } = this.S.box, wide = b.ship ? Math.min(b.ship.model.wide, b.clear) : b.clear * .5, near = (a, u, c, r) => { const p = V(a + b.shift, u, c).applyMatrix4(q.frame); box.min.copy(p).addScalar(-r); box.max.copy(p).addScalar(r); return box; };
     if (what === 'berth') { const e = V(0, 0, 0); for (const a of [Math.max(0, b.shift - l) - S0(s), b.shift + b.long + l * .5]) for (const u of [-Math.min(wide, b.deck), b.deck + s * 5]) for (const c of [-wide, Math.max(wide, b.wide[1])]) box.expandByPoint(e.set(a, u, c).applyMatrix4(q.frame)); return box; }
-    if (what === 'work') { const w = b.workers.find((x) => x.load) || b.workers.find((x) => x.job) || b.workers[0], hold = this.eye?.job && this.eyeAt === i ? this.eye : (this.eye = w); this.eyeAt = i; const [a, u, c] = this.at(hold.move); return near(a, q.up + u + s * .5, c, l * .62); }
+    if (what === 'work') { const w = this.eye = this.busy(b, i); this.eyeAt = i; const [a, u, c] = this.at(w.move); return near(a, q.up + u + s * .5, c, l * .62); }
     if (what === 'crew') { const s = this.port.shuttles[Math.min(i, this.port.shuttles.length - 1)], p = V(...this.at(s.move)); box.min.copy(p).addScalar(-13); box.max.copy(p).addScalar(13); return box; }
     if (what === 'ship') { const v = port1(this.port, i); if (v) { const p = V(...this.at(v.move)), r = V(v.model.len * .5, v.model.wide * .8, v.model.wide * .8); box.min.copy(p).sub(r); box.max.copy(p).add(r); return box; } }
     if (this.home) box.copy(this.home); for (const x of this.berths) box.expandByPoint(V(x.b.shift + x.b.long, 0, 0).add(V(...x.b.p))); return box; // the station with all its berths

@@ -17,13 +17,13 @@ export const PATIENT = 3;                      // sample: turns that a hot ship 
 const big = (x, z, r, a = 0, y = 0) => ({ balls: [[x, y, z, r * .82], [x + Math.cos(a) * r * .4, y + r * .1, z + Math.sin(a) * r * .4, r * .62], [x - Math.cos(a) * r * .36, y - r * .12, z - Math.sin(a) * r * .36, r * .66]] }); // r: about the outer radius
 export const PLACES = {
   // nothing in the way: to learn
-  c1: { seed: 11, ships: ['nmb-A-ship3', 'exu-A-ship2'], mass: 2.1, jump: [28.7, 12], fit: { missiles: .3, rail: .7 }, at: [[0, 0], [16000, 0]], yaw: [Math.PI / 2 - .5, Math.PI * .72], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
+  c1: { seed: 11, ships: ['nmb-P-role5', 'exu-A-ship2'], mass: 2.1, jump: [28.7, 12], fit: { missiles: .3, rail: 1.2, mass: 1.2 }, at: [[0, 0], [16000, 0]], yaw: [Math.PI / 2 - .5, Math.PI * .72], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
   // a ship from the builder ('own') against a Union ship of its size
   yard1: { seed: 5, ships: ['own', 'exu-A-ship1'], at: [[0, 0], [14000, 0]], yaw: [Math.PI / 2 - .4, Math.PI * .7], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
   yard2: { seed: 5, ships: ['own', 'exu-A-ship2'], mass: .3, at: [[0, 0], [16000, 0]], yaw: [Math.PI / 2 - .4, Math.PI * .72], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
-  l1: { look: 'l', seed: 23, ships: ['nmb-A-ship3', 'spc-B-ship2'], mass: 1.3, jump: [32, 18], fit: { mass: .75 }, at: [[0, 60], [12600, 130]], yaw: [.16, Math.PI - .2], enemy: { style: 'habit', cover: 'peek', gives: true }, sky: { a: '#080706', b: '#50464f', c: '#54382a', dust: .5 },
+  l1: { look: 'l', seed: 23, ships: ['nmb-P-role5', 'spc-B-ship2'], mass: 1.3, jump: [32, 18], fit: { mass: .8 }, at: [[0, 60], [12600, 130]], yaw: [.16, Math.PI - .2], enemy: { style: 'habit', cover: 'peek', gives: true }, sky: { a: '#080706', b: '#50464f', c: '#54382a', dust: .5 },
     rocks: [big(760, -250, 210, 1.4), big(1500, 640, 190, .4, 40), big(4600, 900, 230, .8, -90), big(7300, -760, 260, 2.2, 60), big(9400, 900, 220, .2), big(12000, 430, 215, 1.5), big(11500, -700, 230, 1.2, -40)] },
-  a1: { look: 'a', seed: 31, ships: ['nmb-A-ship3', 'jsn-A-ship2'], mass: .85, jump: [30, 15], fit: { mass: .8 }, at: [[0, 0], [12600, -235]], yaw: [.12, Math.PI + .1], enemy: { style: 'habit', cover: 'peek', knows: true }, sky: { a: '#04060a', b: '#1d2b38', c: '#28384c', dust: .45 },
+  a1: { look: 'a', seed: 31, ships: ['nmb-P-role5', 'jsn-A-ship2'], mass: .85, jump: [30, 15], fit: { mass: .88 }, at: [[0, 0], [12600, -235]], yaw: [.12, Math.PI + .1], enemy: { style: 'habit', cover: 'peek', knows: true }, sky: { a: '#04060a', b: '#1d2b38', c: '#28384c', dust: .45 },
     rocks: [big(740, 290, 215, 1.3), big(1300, -760, 180, .8, -40), big(6200, 1100, 250, .2), big(11950, -340, 225, 1.57), big(12700, -960, 260, 1.9, 40), big(13300, 500, 240, 1.1), big(9300, -1300, 220, .5, 50)] },
 };
 // what the player's ship carries in these fights: more railguns and missiles than its faction likes (sample). mass: share of the usual mass of arms
