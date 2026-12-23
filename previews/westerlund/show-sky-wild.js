@@ -9,12 +9,15 @@ function panel(go) {
   label.append(input); row.append(next, label, open); box.append(name, what, tags, row); el.append(box); next.onclick = () => go(String(1 + Math.floor(Math.random() * 99999))); open.onclick = () => go(input.value); input.onkeydown = (q) => { q.stopPropagation(); if (q.key === 'Enter') { q.preventDefault(); open.click(); } };
   return { el, show: (p) => { name.textContent = p.name; what.textContent = describe(p); tags.textContent = placeTags(p).map((t) => t.slice(t.indexOf(':') + 1)).filter((t, i, l) => t !== 'place' && l.indexOf(t) === i).join('  ·  '); input.value = p.seed; } }; }
 
+// the ring as thousands of thin rings and gaps, not as broad bands of paint
+const BANDS = 'R.a*=1.+.35*(T(vec3(rr*31.,.2,.6)).r-.5)*smoothstep(.02,.004,rw);', RINGS = 'float gr=1.+(T(vec3(rr*31.+uS.x,.2,.6)).r-.5)*2.4*smoothstep(.02,.004,rw)+(T(vec3(rr*170.+uS.x,.33,.6)).r-.5)*2.4*smoothstep(.0036,.0007,rw)+(T(vec3(rr*900.,.46,.6)).r-.5)*2.4*smoothstep(.0007,.00013,rw);R.a*=clamp(gr,.05,2.4);R.rgb*=clamp(.35+.55*gr,.2,1.3)*mix(vec3(dot(R.rgb,vec3(.33))),R.rgb,.35)*.9/max(R.rgb,vec3(.01));';
+const fine = (scene) => scene.traverse((x) => { if (x.material?.uniforms?.uRing) x.material.fragmentShader = x.material.fragmentShader.replace(BANDS, RINGS); });
 // one version. ships: the models that can stand in the picture; they are loaded once and move from place to place
 const family = (kind, seed, still, ships) => async (ctx) => {
   const lab = makeLab(K, ctx), hangar = []; let now = null, t = 0, gone = false; const free = () => { if (gone) return; gone = true; now?.free(); for (const s of hangar) s.free(); lab.free(); }; ctx.undo?.(free);
   for (const q of ctx.small ? [ships[Math.floor(place(seed, kind).ship.pick * ships.length)]] : ships) hangar.push(await ctx.ship(...q));
   const view = { heard: [], loop: 0, still, step: (s) => { t = s; now.step(s); }, drag: (x, y) => now.drag(x, y), zoom: (k) => now.zoom(k), dispose: free };
-  const go = (s) => { const p = place(s, kind), old = now; now = build(p, { K, lab, R: ctx.R, small: ctx.small, ships: hangar }); view.scene = now.scene; view.cam = now.cam; view.place = p; now.step(t); if (old) view.heard.push(['jump1', .4]); old?.free(); ui?.show(p); return p; }, ui = ctx.small ? null : panel(go);
+  const go = (s) => { const p = place(s, kind), old = now; now = build(p, { K, lab, R: ctx.R, small: ctx.small, ships: hangar }); fine(now.scene); view.scene = now.scene; view.cam = now.cam; view.place = p; now.step(t); if (old) view.heard.push(['jump1', .4]); old?.free(); ui?.show(p); return p; }, ui = ctx.small ? null : panel(go);
   view.go = go; view.el = ui?.el; go(seed); return view; };
 
 export const wild = {
