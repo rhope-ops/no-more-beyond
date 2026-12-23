@@ -24,7 +24,7 @@ export function kindAt(fleet, u, r) {
 }
 export class Spill {
   constructor(sim, { fleet = sim.spec.fleet, len = sim.spec.len, seed = 1, crew = null } = {}) {
-    Object.assign(this, { sim, fleet, r: dice(seed * 104729 + 3), n: 0, owe: 0, seen: new Set(), out: new Set(), pods: sim.podsLeft || 1 });
+    Object.assign(this, { sim, fleet, groups: new Map(), r: dice(seed * 104729 + 3), n: 0, owe: 0, seen: new Set(), out: new Set(), pods: sim.podsLeft || 1 });
     this.units = sim.units.filter((u) => u.crew); const cells = this.units.reduce((s, u) => s + u.n, 0);
     this.aboard = STAFF[fleet] && fleet !== 'asi' ? crew ?? aboard(len) : 0; this.share = cells ? this.aboard / cells : 0; this.done = new Map(sim.units.map((u) => [u.id, new Uint8Array(u.n)]));
   }
@@ -56,9 +56,11 @@ export class Spill {
     const wreck = v, suit = r() < SUITED[kind], alive = suit; // without a suit nobody lives out there
     const held = alive && kind !== 'tissue' && r() < HELD, hole = held ? add(at, o, -u.s * .3) : null; // some hold on to a line at the hole and go with the wreck
     const from = held ? add(at, o, 3 + r() * 6) : at; v = held ? wreck : add(wreck, unit3(add(o, rnd(), .5)), GAS[0] + r() * r() * (GAS[1] - GAS[0]));
-    const late = held ? 0 : r() * STREAM; // they come out one after another, not all in one moment
-    return { hole, w: wreck, id: `${this.fleet}-${this.n}`, kind, fleet: this.fleet, unit: u.id, suit, alive, air: alive ? Math.round(600 + r() * 3000) : 0, t: S.t + late, p: add(from, wreck, late), v, spin: unit3(rnd()), rate: (.2 + r() * 1.4) * (kind === 'tissue' || held ? .2 : 1), phase: r() * 6.2832 };
+    let late = held ? 0 : r() * STREAM, from2 = from, g; // they come out one after another, not all in one moment
+    // the Reach stays together: those of one hole go out at one time and one way, so their threads hold
+    if (kind === 'tissue') { g = `${u.id}:${Math.floor(S.t)}`; const G = this.groups.get(g) ?? this.groups.set(g, { late, v, at: from }).get(g); late = G.late; v = add(G.v, rnd(), .25); from2 = add(G.at, rnd(), 4); }
+    return { g, hole, w: wreck, id: `${this.fleet}-${this.n}`, kind, fleet: this.fleet, unit: u.id, suit, alive, air: alive ? Math.round(600 + r() * 3000) : 0, t: S.t + late, p: add(from2, wreck, late), v, spin: unit3(rnd()), rate: (.2 + r() * 1.4) * (kind === 'tissue' || held ? .2 : 1), phase: r() * 6.2832 };
   }
 }
 // where a person is at sim second t, and what is left of the air. rows: of Spill.scan. The list for the rescue
-export const castaways = (rows, t) => rows.map((q) => { const a = Math.max(0, t - q.t), air = q.alive ? Math.max(0, q.air - a) : 0; return { who: q.id, kind: q.kind, fleet: q.fleet, where: add(q.p, q.v, a), alive: q.alive && air > 0, air }; });
+export const castaways = (rows, t) => rows.filter((q) => !(q.hook && t >= q.pull)) /* who is collected does not drift */.map((q) => { const a = Math.max(0, t - q.t), air = q.alive ? Math.max(0, q.air - a) : 0; return { who: q.id, kind: q.kind, fleet: q.fleet, where: add(q.p, q.v, a), alive: q.alive && air > 0, air }; });

@@ -81,7 +81,7 @@ export class Film {
     if (a.spill?.sim !== sim) a.spill = new Spill(sim, { seed: this.ships.indexOf(a) + 1 });
     const rows = a.spill.scan(sim.changed); if (!rows.length) return; const G = a.G; G.updateMatrixWorld();
     const at = (p) => G.localToWorld(T0.fromArray(p)).toArray(), way = (v) => T0.fromArray(v).applyQuaternion(G.quaternion).toArray();
-    for (const q of rows) { q.p = at(q.p); q.v = way(q.v); q.spin = way(q.spin); q.w = way(q.w); if (q.hole) q.hole = at(q.hole); q.t = this.w + q.t - sim.t; q.id = `${this.ships.indexOf(a)}-${q.id}`; }
+    for (const q of rows) { q.p = at(q.p); q.v = way(q.v); q.spin = way(q.spin); q.w = way(q.w); if (q.hole) q.hole = at(q.hole); q.t = this.w + q.t - sim.t; q.ship = this.ships.indexOf(a); q.id = `${q.ship}-${q.id}`; }
     (this.people ??= new SpillDraw(this.scene)).add(rows);
   }
   light(p, r) { fitSun(this.lights.sun, r); this.lights.sun.position.add(p); this.lights.sun.target.position.copy(p); this.lights.sun.target.updateMatrixWorld(); }

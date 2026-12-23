@@ -24,3 +24,8 @@ test('the list for the rescue: they drift on, and the air runs out', () => {
   const { rows } = fight('mma'), a = castaways(rows, 10) /* the Reach: nearly all of them live */, b = castaways(rows, 1e5); assert.equal(a.length, rows.length); assert.ok(a.some((q) => q.alive)); assert.ok(b.every((q) => !q.alive && q.air === 0));
   const q = rows[0], w = castaways([q], q.t + 2)[0].where; assert.ok(Math.abs(w[0] - q.p[0] - 2 * q.v[0]) < 1e-9);
 });
+test('the Reach goes out together, so its threads hold; who is collected does not drift', () => {
+  const { rows } = fight('mma'), G = new Map(); for (const q of rows) G.set(q.g, [...(G.get(q.g) || []), q]);
+  const big = [...G.values()].filter((l) => l.length > 1); assert.ok(big.length > 0, 'no group'); for (const l of big) for (const q of l) { assert.equal(q.t, l[0].t); assert.ok(Math.hypot(...q.v.map((x, k) => x - l[0].v[k])) < 1); }
+  assert.equal(castaways([{ ...rows[0], hook: [0, 0, 0], pull: rows[0].t + 5 }], rows[0].t + 6).length, 0);
+});
