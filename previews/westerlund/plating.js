@@ -23,7 +23,7 @@ export function platePicture(big = 0) {
     else if (k < .54) { const v = r() < .5, l = low * .34; for (const o of [-3, 3]) for (let q = -l; q < l; q++) { const i = v ? cell(Math.round(cx + o), Math.round(cy + q)) : cell(Math.round(cx + q), Math.round(cy + o)); H[i] += 1.9; } } }; // two pipes
   const split = (x0, y0, x1, y1) => { const w = x1 - x0, h = y1 - y0, m = Math.max(w, h); if (m < 74 || (m < 340 && Math.min(w, h) < 230 && r() < .36)) return plate(x0, y0, x1, y1); const v = w > h * (.8 + r() * .45), q = .28 + r() * .44, c = Math.round(v ? x0 + w * q : y0 + h * q); if (v) { split(x0, y0, c, y1); split(c, y0, x1, y1); } else { split(x0, y0, x1, c); split(x0, c, x1, y1); } }; split(0, 0, N, N);
   const d = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, a = (H[cell(x + 1, y)] - H[cell(x - 1, y)]) * .5, b = (H[cell(x, y + 1)] - H[cell(x, y - 1)]) * .5, g = (r() - .5) * .05; d[i * 4] = Math.max(0, Math.min(255, (a * .5 + g) * 127.5 + 127.5)); d[i * 4 + 1] = Math.max(0, Math.min(255, (b * .5 - g) * 127.5 + 127.5)); d[i * 4 + 2] = Math.min(255, D[i] * 255); d[i * 4 + 3] = Math.max(0, Math.min(255, T[i] * 255)); }
-  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return (pictures[big] = t);
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return (pictures[big] = t);
 }
 
 // ---------- edges: for each corner, the distance to up to 4 sharp edges of its flat face (below 0: an inner corner), and the rounded normal. No new triangles
@@ -68,15 +68,23 @@ export function volumeOf(geo, info = {}) {
 const NEAR = (L) => Math.min(52, Math.max(3, L * .13));
 export const plateUniforms = (L, o) => { const T = o.tile || NEAR(L); return { uPl: { value: platePicture() }, uPb: { value: platePicture(1) }, uPs: { value: new THREE.Vector4(T, T * .55, Math.min(.22, Math.max(.008, L * .00022)), o.plate ?? 1) }, uLampC: { value: new THREE.Color(o.lamp || '#ffd6a0') }, uJetC: { value: new THREE.Color(o.plume || '#ffd9b0') } }; };
 export const PLATE = {
-  vertHead: 'attribute vec4 edg;attribute vec3 rnd;varying vec4 vEd;varying vec3 vRn;',
-  vert: (burn) => `vEd=edg;{vec3 rn=rnd;${burn ? 'rn=skinN(rn);' : ''}\n#ifdef USE_INSTANCING\nrn=mat3(instanceMatrix)*rn;\n#endif\nvRn=normalMatrix*rn;}`,
+  vertHead: '\n#ifndef FAR\nattribute vec4 edg;attribute vec3 rnd;varying vec4 vEd;varying vec3 vRn,vEye;\n#endif\n',
+  vert: (burn) => `\n#ifndef FAR\nvEd=edg;{vec3 rn=rnd;${burn ? 'rn=skinN(rn);' : ''}\n#ifdef USE_INSTANCING\nrn=mat3(instanceMatrix)*rn;\n#endif\nvRn=normalMatrix*rn;mat4 mv=modelViewMatrix;\n#ifdef USE_INSTANCING\nmv=mv*instanceMatrix;\n#endif\nvEye=-(mv[3].xyz*mat3(mv))/dot(mv[0].xyz,mv[0].xyz);}\n#endif\n`,
   head: `
-uniform sampler2D uPl,uPb;uniform vec4 uPs;uniform vec3 uLampC,uJetC;varying vec4 vEd;varying vec3 vRn;
+uniform sampler2D uPl,uPb;uniform vec4 uPs;uniform vec3 uLampC,uJetC;
+#ifndef FAR
+varying vec4 vEd;varying vec3 vRn,vEye; // vEye: the camera, in the space of the ship
+#endif
 vec2 gS=vec2(0.),gU0,gU1;vec3 gV0,gV1;float gV=0.,gEd=0.;
+#ifdef FAR
+// a ship that is small in the picture: the large blocks give the tone, the rest is under one pixel
+void plates(vec3 an,vec2 uv,float px,float k,vec4 wide){k*=clamp(2.-px/(uPs.x*.085),0.,1.);if(k<=0.)return;float T=uPs.x*4.7;vec4 b=textureLod(uPb,uv/T+uSeed*.31,log2(px*560./T));float kb=k*mix(.4,1.,smoothstep(.1,1.,px*900./T)),k1=k*mix(.22,1.,smoothstep(.40,.60,wide.b)),cv=(1.-.12*k1)*mix(1.,b.b,kb*.7);gA*=(1.+(b.a-.5)*.62*k)*(.45+.55*cv);gOcc*=.3+.7*cv;gR=clamp(gR+(b.a-.5)*.26*k+(1.-cv)*.25,.09,1.);gM*=cv;}
+vec3 room(vec2 q,vec2 c,float px,vec3 tint){return tint*.22;}
+#else
 void plates(vec3 an,vec2 uv,float px,float k,vec4 wide){
- if(px>uPs.x*.17)return; // the large plates are under 2 pixels
+ k*=clamp(2.-px/(uPs.x*.085),0.,1.);if(k<=0.)return; // the large plates are under 2 pixels
  float T=uPs.x,B=uPs.y,sd=an.y>an.x&&an.y>an.z?1.:an.z>an.x?2.:3.,row=floor(uv.y/B+sd*.37);vec2 q=vec2(uv.x/(B*(.9+1.3*h12(vec2(row,uSeed+sd))))+row*.618,row);vec3 h=h33(vec3(floor(q.x),row+uSeed*3.,sd));bool turn=h.z>.5;
- vec2 z=turn?uv.yx:uv,g0=turn?gU0.yx:gU0,g1=turn?gU1.yx:gU1;vec4 a=vec4(.502,.502,.88,.5);if(px<T*.036)a=textureGrad(uPl,z/T+h.xy,g0/T,g1/T);vec4 b=textureGrad(uPb,uv/(T*4.7)+uSeed*.31,gU0/(T*4.7),gU1/(T*4.7));
+ vec2 z=turn?uv.yx:uv;vec4 a=vec4(.502,.502,.88,.5);float lv=log2(px*560./T);if(px<T*.036)a=textureLod(uPl,z/T+h.xy,lv);vec4 b=textureLod(uPb,uv/(T*4.7)+uSeed*.31,lv-2.23);
  vec2 s=(a.xy-.502)*4.,t=(b.xy-.502)*4.;if(turn)s=s.yx;float far=clamp(1.5-px/B*6.,0.,1.);
  float kb=k*mix(.4,1.,smoothstep(.1,1.,px*900./(T*4.7)));float k1=k*mix(.22,1.,smoothstep(.40,.60,wide.b)); // calm areas and busy ones
  // every plate leans a little, so one large face is never one mirror
@@ -84,22 +92,25 @@ void plates(vec3 an,vec2 uv,float px,float k,vec4 wide){
  float cv=mix(1.,a.b,k1)*mix(1.,b.b,kb*.7);gA*=(1.+((a.a-.5)*.30*k1+(b.a-.5)*.62*k+(h.z-.5)*.10*far*k))*(.45+.55*cv);gOcc*=.3+.7*cv;gR=clamp(gR+(a.a-.5)*.36*k1+(b.a-.5)*.26*k+(1.-cv)*.25,.09,1.);gM*=cv;}
 // a room behind a window: the ray from the eye goes on through the pane to a wall, the floor or the lamp under the ceiling. q: place on the pane in metres, c: size of one room
 vec3 room(vec2 q,vec2 c,float px,vec3 tint){vec2 id=floor(q/c),f=(q/c-id)*c;float h=h12(id+uSeed*1.3),h2=h12(id*1.7+9.);vec3 lc=tint*mix(vec3(1.,.93,.84),vec3(.72,.90,1.15),step(.8,h2)),mean=lc*(h<.22?.03:.26);float near=clamp(1.6-px*14.,0.,1.);if(near<=0.)return mean;
- vec3 V=normalize(vViewPosition),N=normalize(cross(gV0,gV1));N*=sign(dot(N,V));vec3 t0=cross(gV1,N),t1=cross(N,gV0),T=normalize(t0*gU0.x+t1*gU1.x+1e-9),B=normalize(t0*gU0.y+t1*gU1.y+1e-9);vec3 d=vec3(-dot(V,T),-dot(V,B),max(.08,dot(V,N)));float D=c.y*1.25;
+ vec3 r=normalize(vO-vEye),an=abs(vON),d=an.y>an.x&&an.y>an.z?vec3(r.xz,-r.y*sign(vON.y)):an.z>an.x?vec3(r.xy,-r.z*sign(vON.z)):vec3(r.zy,-r.x*sign(vON.x));d.z=max(.08,d.z);float D=c.y*1.25;
  vec3 e=vec3(((d.x>0.?c.x:0.)-f.x)/(abs(d.x)<1e-4?1e-4:d.x),((d.y>0.?c.y:0.)-f.y)/(abs(d.y)<1e-4?1e-4:d.y),D/d.z);float t=min(e.x,min(e.y,e.z));vec3 p=vec3(f,0.)+d*t;float dep=p.z/D,s;
- vec2 g=t==e.z?p.xy:t==e.y?p.xz:p.zy;vec2 z=g*vec2(1.7,2.6);float r0=h12(vec2(floor(z.x),3.)+id);z.y+=r0;vec2 zf=min(fract(z),1.-fract(z));float k=h12(floor(z)+id*7.),seam=smoothstep(0.,.05,min(zf.x,zf.y)); // lockers, shelves and screens of about half a metre
+ vec2 g=t==e.z?p.xy:t==e.y?p.xz:p.zy;vec2 z=g*vec2(1.7,2.6);vec2 zf=min(fract(z),1.-fract(z));float k=h12(floor(z)+id*7.),seam=smoothstep(0.,.05,min(zf.x,zf.y)); // lockers, shelves and screens of about half a metre
  float lamp=exp(-2.2*length(vec2((p.x-c.x*.5)*.6,c.y-p.y)))*1.5;
- if(t==e.y&&d.y>0.)s=abs(p.x/c.x-.5)<.10?4.5:.05+.05*seam;else if(t==e.y)s=.015+.03*seam;else s=(.012+.16*k*k*k)*(.25+.75*seam)*(.35+lamp*1.6)+step(.95,k)*seam*.45;
+ if(t==e.y&&d.y>0.)s=abs(p.x/c.x-.5)<.10?4.5:.05+.05*seam;else if(t==e.y)s=.015+.03*seam;else{float u=p.y/c.y,hi=step(.42,u);s=mix(.028,.062,hi)*(.85+.3*k)*(.45+.55*seam)*(.35+lamp*1.6)+step(.88,k)*hi*step(u,.8)*seam*.2;} // dark benches below, a light wall above, some screens
  s*=1.-.35*dep;float rim=smoothstep(0.,.05,min(min(f.x,c.x-f.x),min(f.y,c.y-f.y)));return mix(mean,lc*(.022+s*2.6)*(h<.22?.12:1.)*(.3+.7*rim),near);}
 // outer edges lose their paint, inner corners keep the dirt. vEd: metres to each sharp edge
 void rim(float w,float px,float wear){if(dot(vRn,vRn)<.1)return;vec4 o=mix(vec4(1e3),vEd,step(0.,vEd)),i=mix(-vEd,vec4(1e3),step(0.,vEd));float d=min(min(o.x,o.y),min(o.z,o.w)),e=min(min(i.x,i.y),min(i.z,i.w)),bw=max(uPs.z,px*.85);gEd=(1.-smoothstep(0.,bw,min(d,e)))*min(1.,uPs.z*uPs.z*5./(px*px));
  if(vMat.z>0.)return;float r=uPs.z*(1.+5.*smoothstep(.42,.72,w)),c=(1.-smoothstep(r*.55,r+px,d))*min(1.,r*r*2./(px*px))*min(1.,.05+wear*1.6)*smoothstep(.36,.56,w);gA=mix(gA,vec3(.30,.29,.275)*(.5+.6*w)+gA*.2,c*.75);gM=mix(gM,.9,c);gR=mix(gR,.46,c);
  float g=(1.-smoothstep(0.,uPs.z*7.+px,e))*.55;gA*=1.-g*.6;gOcc*=1.-g*.5;}
+#endif
 `,
   // what the ship does to its own hull: v = drive heat, lamp light, soot (0 to 1), v.y is stored as a square root
   own: `
  {float ht=v1.g,so=v1.a*smoothstep(.25,.7,w+v1.a*.35),lm=v1.b*v1.b;if(vMat.z<=0.){float f=ht*(.6+.8*w);gA=mix(gA,gA*mix(vec3(1.25,.95,.62),vec3(.55,.60,.95),smoothstep(.35,.6,f)),smoothstep(.12,.4,f)*.75);float sk=max(smoothstep(.38,.95,f)*.8,so*.75);gA*=1.-sk*.82;gR=mix(gR,.88,sk);gM*=1.-sk*.6;gE+=gA*(uLampC*lm*3.2+uJetC*ht*ht*ht*1.5)*(.3+.7*gOcc);}}`,
   normal: `
+#ifndef FAR
 if(gEd>0.)normal=normalize(mix(normal,normalize(vRn)*faceDirection,gEd*.9));
 if(dot(gS,gS)>0.){vec3 t0=cross(gV1,normal),t1=cross(normal,gV0),T=t0*gU0.x+t1*gU1.x,B=t0*gU0.y+t1*gU1.y;float m=max(dot(T,T),dot(B,B));if(m>0.)normal=normalize(normal-(T*gS.x+B*gS.y)*inversesqrt(m)*faceDirection);}
+#endif
 `,
 };
