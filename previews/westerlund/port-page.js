@@ -10,7 +10,7 @@ const SLICE = 9;                                                    // milliseco
 const cr = (n) => `${Math.round(n).toLocaleString()} cr`;
 
 // the present ships of a fleet whose first sets are not in use any more: two small ones, the freighter and one capital ship. The hulls for war between them have no free way over the hold
-const NOW = { exu: [['role1', 'role3'], ['role6'], ['role7']], nmb: [[], ['role6'], []] }; // No More Beyond trades with one freighter only: its other hulls are for war and have no hold
+const NOW = { exu: [['role1', 'role3'], ['role6'], ['role7']], nmb: [[], ['role6'], []], mma: [['ship1', 'ship5'], ['ship2', 'role6'], ['ship3', 'ship7']] }; // No More Beyond trades with one freighter only: its other hulls are for war and have no hold
 const hulls = (f, n, both) => { const q = NOW[f.slice(3)]; return q ? q[n - 1].slice(0, both ? 2 : 1).map((key) => ({ lang: 'P', key })) : (both ? ['A', 'B'] : ['A']).map((lang) => ({ lang, key: `ship${n}` })); }, sets = (f) => (NOW[f.slice(3)] ? ['P'] : ['A', 'B']);
 
 export class PortPage {
