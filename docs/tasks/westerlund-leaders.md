@@ -52,9 +52,38 @@
 
 **Test.** Paired games with the same seed: with backing the side is stronger by at least .1 and gets more of the next free seats, in each faction; secret backing changes no opinion until it is out; a change in one faction leaves the leaders of the others the same; the harmed side acts against the player; in office, who angers the strong side falls and who balances holds two years.
 
+## Part 3: who holds the gates (the Maintainer, 2026-12-23: "gates only way between stars, yes"; "its why factions fight to control them")
+
+**Outcome.** The holder of a gate decides who passes and for how much, by the word of its leaders. Gates are matters of decrees, treaties and war aims. Done: the tests below pass in the stand-in, and in the world as soon as it has gates with a holder.
+
+**Problem.** Today a gate has no owner, a war has no aim, and a peace says nothing about a way through.
+
+**Designs.** (1) The war system decides by standing alone (friends free, neutrals pay, enemies not): simple, but no leader, side or treaty has a say. (2) A small rule for each gate, set by the leaders of its holder; one question answers for all: may this one pass, and what does it cost. (3) Bargains over each gate one by one, as a market: rich, but nobody can read it. **Choice: 2, with (1) as the rule when no leader has said more.**
+
+**Shape** (`leaders-gates.js`, table `GATE` in `leaders-data.js`, state `C.gates[id]` = only what differs from the usual rule: { toll, shut: [names], since })
+- The gate has the form of the world session: a place with `own` and `link`. Raids and forts change the holder in the world; these rules only read `own`. A new holder starts with its usual rule.
+- `pass(C, war, from, to, who)` gives { ok, toll, why, by }. The holder of the far end `to` decides, and there is one toll. A gate without a holder is free. A blockade is a fleet at the near end: it stops exits there, and it is the work of the war, not of this answer.
+- In this order: 1 the own people: free. 2 war: no. For the player "war" is a faction that hunts the player now (`hunts(C)`), or a stance below the row `pass` of the gate table. 3 shut by name: no. 4 a right of passage, an ally, a vassal or its lord: free. 5 all others: the toll.
+- **Assumption, not approved: a toll.** The decision of 2026-12-22 calls gates free; the world plan asks the Maintainer (its question 2). So the toll is one switch, `GATE.toll`; off means free for all who may pass.
+- The usual toll follows the policy of the holder: profit raises it, openness lowers it. Small numbers, so that a trip still pays.
+- Treaties: a right of passage is an own list (`C.passage[pair]` = until day). An alliance has it. It ends with `war` and `free`. Shutting a gate to somebody with that right is a breach: trust falls in all factions as in `turn()`, but no war starts (the loss of trust becomes a function of its own).
+- Decrees: `toll`, `shut`, `admit`, `passage`; the 10 days of rest count for each gate; rows in `taste()` (The Purse and Trade like traffic, The Sword and Security like shut gates) and in `vote()`. A question to a leader: `passage`, for the player and for a time.
+- A toll that the player cannot pay goes on `C.debts[f]`: the sum grows, the day stays; a new debt gets 180 days.
+- Second step, when the war of the world reads `orders`: aims (a war names a gate; when it is taken, or after a year, the will to peace rises) and blockades, both worked out from `C` each day.
+
+**What can go wrong**
+- The player is locked in by all. Then the world gives a port with work and an attempt to slip through; here a leader must be able to say yes to `passage`. So a leader who holds a gate always answers a call about passage, for a price, except the Reach and hunters.
+- Nobody can pass and trade stops: `shut` takes names only, never everybody.
+- A leak: a gate knows the player by `C.sees` and news, as each other door.
+- 24 star systems have up to 96 gates: only differences are saved.
+
+**Test.** 40 games in a stand-in with 12 gates: own people, friends and rights pass free, enemies and hunters do not; the toll is higher under leaders who love profit (paired seeds, same gate, other leaders); a new holder has its own rule on the same day; a breach costs trust and starts no war; one debt for each faction; a player whom all hate can still buy a passage in each game from at least one holder; the save stays under 100 KB with 96 gates. In the world: the adapter answers `pass`, with an empty list as long as no gate has a holder.
+
 ## State (2026-12-23)
 
 - Built: part 1 (`leaders.js`, `leaders-know.js`, `leaders-talk.js`, `leaders-rise.js`, `leaders-war.js`) and part 2 (`leaders-sides.js`). Tables: `leaders-data.js`. Tests: `leaders*.test.mjs`; `LEADERS_SEEDS=200` for the long run.
 - Other than planned: `expose()` needs proof that the player pays for (`dig()`), not a known deed. `conf` below .3 is blamed on nobody. Vassals follow their lord each day.
 - Seams that are agreed: rescue and law send facts to `report()`; the law of the pirates session gives the price on the player (`source.wanted`) and takes a pardon (`source.pardon`); the run session reads `hunts(C)` and decides what the hunters do; the campaigns session calls `questStep()` and `seat()`.
-- Open: `join-leaders.js` for the world contract (version 2 allows `x.r(key)` and gives the witnesses), names and traits of the crew session (`source.person`), and a screen. All numbers are samples.
+- `join-leaders.js` joins the leaders to the one world (contract version 2): the standing of the player, treaties, hunts, offices, and leaders as people. The world session adds its line to `game-systems.js`.
+- Open: the war of the world does not read `x.ask("leaders", "orders", { f })` yet, so an order about raids or yards has no effect there; names and traits of the crew session (`source.person`); a screen. All numbers are samples.
+- Part 3, first step, is built: `leaders-gates.js` (pass, toll, shut, passage, decrees). A toll is NOT approved: one switch, `GATE.toll`. Not built: war aims and blockades (they wait for a war that reads `orders`). Built as recommended and not decided: `PACE` (an office takes about twice as long as before), `SPLINTER`, no treaty with the Reach.
