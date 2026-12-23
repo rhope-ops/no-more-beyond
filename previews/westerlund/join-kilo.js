@@ -134,7 +134,7 @@ function quarrel(w, my, x, k) { // who holds what it lacks, and does not sell it
 function envy(w, my, x) { for (const k of live(my)) if (ready(k) && !heads(x, k.f)) for (const f of my.fs) { if (f === k.f || f === 'mma' || k.f === 'mma' || STYLE[f].peace || STYLE[f].fickle || STYLE[k.f].fickle || f === 'spc' || (w.standing[pair(f, k.f)] || 0) >= 15) continue; x.stand(f, k.f, -4, 'kilo'); } }
 function side(w, my, x) { // the Spacers Guild: who gets there first, among those who do not hate them
   if (!my.fs.includes('spc') || !home(w, 'spc')) return; const likes = heads(x, 'spc')?.likes, L = live(my).filter((k) => loud(k) && k.f !== 'asi' && rel(w, 'spc', k.f) !== 'war'), push = my.push && my.push.until > w.day ? my.push.f : null, score = (k) => (k.state === 'run' ? 6 + 2 * k.t / k.need : k.stage) + (likes?.[k.f] ?? (w.standing[pair('spc', k.f)] || 0)) / 25 + (k.f === push ? 1.5 : 0) + (k.f === my.ally ? .8 : 0), best = L.sort((a, b) => score(b) - score(a) || (a.id < b.id ? -1 : 1))[0]?.f ?? null;
-  if (best === my.ally || my.ally && holds(my, my.ally) && rel(w, 'spc', my.ally) !== 'war' && w.day - my.allied < ALLY.stay) return; const was = my.ally; my.ally = best; my.allied = w.day; x.say('kilo.ally', { b: best, was }); if (best && !likes) x.stand('spc', best, 10, 'kilo');
+  if (best === my.ally || my.ally && holds(my, my.ally) && rel(w, 'spc', my.ally) !== 'war' && w.day - my.allied < ALLY.stay) return; const was = my.ally; my.ally = best; my.allied = w.day; x.say('kilo.ally', { b: best, was }); if (best && !heads(x, 'spc')) x.stand('spc', best, 10, 'kilo');
 }
 // what the Guild has too much of goes to its ally in the hold of one of its own freighters. The economy calls the empty ship home
 function haul(w, my, x) {
