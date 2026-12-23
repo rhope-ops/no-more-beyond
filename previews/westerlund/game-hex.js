@@ -21,9 +21,12 @@ export const point = (w, id) => (isHex(id) ? centre(id) : w.places[id] ? w.place
 const MANY = [['quiet', 62], ['rocks', 12], ['ice', 7], ['dust', 7], ['wreck', 4], ['cache', 3], ['signal', 5]], SUM = MANY.reduce((n, m) => n + m[1], 0), DUST = { quiet: .02, rocks: .3, ice: .25, dust: .7, wreck: .1, cache: .05, signal: .1, place: .1 };
 export const FAMILY = { quiet: 'quiet', rocks: 'belt', ice: 'comet', dust: 'rogue', wreck: 'quiet', cache: 'quiet', signal: 'quiet' };
 export const WORD = { quiet: 'Empty space', rocks: 'Rocks', ice: 'Ice', dust: 'Dust cloud', wreck: 'An old wreck', cache: 'Drifting containers', signal: 'A call for help' };
+// what the seed put there. Kept, because it never changes
+const made = new Map(), natural = (seed, k) => { const id = `${seed}/${k}`; let v = made.get(id); if (!v) { if (made.size > 5000) made.clear(); let n = share(`${id}/what`) * SUM; for (const [q, m] of MANY) if ((n -= m) < 0) { v = q; break; } made.set(id, v); } return v; };
+const once = (n) => n === 'wreck' || n === 'cache' || n === 'signal', what = (w, k) => { const n = natural(w.systems[parse(k).y].seed, k); return w.hexes[k]?.done && once(n) ? 'quiet' : n; };
 export function content(w, k) {
-  const here = Object.keys(w.places).filter((p) => hexAt(w, p) === k), was = w.hexes[k] || {}, base = `${w.systems[parse(k).y].seed}/${k}`; let kind = 'quiet', n = share(`${base}/what`) * SUM; for (const [what, m] of MANY) if ((n -= m) < 0) { kind = what; break; }
-  const natural = kind, find = !was.done && ['wreck', 'cache', 'signal', 'rocks', 'ice'].includes(natural) ? natural : null; return { key: k, kind: here.length ? 'place' : natural === 'wreck' || natural === 'cache' || natural === 'signal' ? (was.done ? 'quiet' : natural) : natural, places: here, dust: here.length ? w.places[here[0]].dust : DUST[natural], find: here.length ? null : find, seed: hash(`${base}/field`) % 1e6 };
+  const here = Object.keys(w.places).filter((p) => hexAt(w, p) === k), seed = w.systems[parse(k).y].seed, n = natural(seed, k), find = !w.hexes[k]?.done && (once(n) || n === 'rocks' || n === 'ice');
+  return { key: k, kind: here.length ? 'place' : what(w, k), places: here, dust: here.length ? w.places[here[0]].dust : DUST[n], find: find && !here.length ? n : null, seed: hash(`${seed}/${k}/field`) % 1e6 };
 }
 // the picture and the words of a hex, from the generator of places. Only for a hex that somebody looks at
 export const scene = (w, k) => { const c = content(w, k), f = w.places[c.places[0]]?.kind === 'gate' ? 'quiet' : c.places.length ? 'ring' : FAMILY[c.kind], p = place(`${w.systems[parse(k).y].seed}.${k}`, f); return { seed: p.seed, family: f, tags: placeTags(p) }; };
@@ -32,4 +35,7 @@ export const field = (w, k, war = false) => { const c = content(w, k), left = Ob
 
 // ---- what the player knows of a hex, by distance and by friends. 2: what it is. 1: there is something. 0: nothing
 export const SENSE = { near: 2, far: 4, friend: 2 };                   // sample: hexes
-export function known(w, k, from) { if (w.hexes[k]?.seen != null) return 2; const d = from ? apart(from, k) : Infinity; if (d <= SENSE.near) return 2; for (const p in w.places) { const P = w.places[p]; if (P.own && ['trade', 'ally', 'own'].includes(rel(w, 'me', P.own)) && apart(hexAt(w, p), k) <= SENSE.friend) return 2; } return d <= SENSE.far ? 1 : 0; }
+const pals = (w) => Object.keys(w.places).filter((p) => w.places[p].own && ['trade', 'ally', 'own'].includes(rel(w, 'me', w.places[p].own))).map((p) => hexAt(w, p));
+export function known(w, k, from, friends = pals(w)) { if (w.hexes[k]?.seen != null) return 2; const d = from ? apart(from, k) : Infinity; return d <= SENSE.near || friends.some((h) => apart(h, k) <= SENSE.friend) ? 2 : d <= SENSE.far ? 1 : 0; }
+// what the map of the player shows: [key, kind], '' for an empty hex, '?' for something unknown. Places have their own list
+export function chart(w, from) { const y = from ? parse(from).y : Object.keys(w.systems)[0], near = pals(w), taken = new Set(Object.keys(w.places).map((p) => hexAt(w, p))), out = []; for (const k of grid(y)) { const n = taken.has(k) ? 0 : known(w, k, from, near); if (!n) continue; const c = what(w, k); if (n === 2) out.push([k, c === 'quiet' ? '' : c]); else if (c !== 'quiet') out.push([k, '?']); } return out; }

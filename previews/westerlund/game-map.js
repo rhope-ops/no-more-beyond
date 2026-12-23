@@ -4,7 +4,7 @@
 // Every number is a sample, if the line does not say who decided it
 import { SITES, HULLS, HOPDAYS } from './intel-data.js';
 import { NEV } from './play-choice.js';
-import { EDGE, hexOf, hexAt, point, content, scene, known, grid, isHex, WORD } from './game-hex.js';
+import { EDGE, hexOf, hexAt, point, content, scene, known, chart, isHex, WORD } from './game-hex.js';
 export { EDGE };
 export const GATES = [['West Gate', -.70, -.02], ['East Gate', .74, -.16], ['South Gate', -.36, .62]]; // the Maintainer: only a few in each system, free, very fast
 // the Maintainer, 2026-12-22: smaller engines are less efficient and need several hops. By size of the ship: share of the map in one hop, and how much more nevenite for each tonne
@@ -42,5 +42,5 @@ export default {
   // near: the hex of the player, for the sensors. The screen asks for one hex at a time, and for the way to it
   asks: { hex: (w, my, { key }) => { const from = hexAt(w, w.me.ship) ?? hexAt(w, w.me.at), k = known(w, key, from), c = content(w, key); return { key, known: k, kind: k === 2 ? c.kind : k ? 'something' : 'unknown', name: k === 2 ? (c.places.length ? w.places[c.places[0]].name : WORD[c.kind]) : k ? 'Something is there' : 'Nobody knows', places: c.places, scene: k === 2 ? scene(w, key) : null }; },
     way: (w, my, { ship, to }) => way(w, w.ships[ship], to) },
-  view: (w) => ({ system: Object.values(w.systems)[0].name, hexes: (() => { const from = hexAt(w, w.me.ship) ?? hexAt(w, w.me.at), y = from ? from.split(':')[0] : Object.keys(w.systems)[0], out = []; for (const k of grid(y)) { const n = known(w, k, from); if (!n) continue; const c = content(w, k); if (c.places.length || c.kind === 'quiet' && !w.hexes[k]?.seen) { if (n === 2 && !c.places.length) out.push([k, '']); continue; } out.push([k, n === 2 ? c.kind : '?']); } return out; })(), places: Object.fromEntries(Object.entries(w.places).filter(([, p]) => !p.tags.includes('state:hidden')).map(([id, p]) => [id, { name: p.name, kind: p.kind, pos: p.pos, own: p.own, dust: p.dust, danger: danger(w, id), hex: hexAt(w, id) }])) }),
+  view: (w) => ({ system: Object.values(w.systems)[0].name, hexes: chart(w, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)), places: Object.fromEntries(Object.entries(w.places).filter(([, p]) => !p.tags.includes('state:hidden')).map(([id, p]) => [id, { name: p.name, kind: p.kind, pos: p.pos, own: p.own, dust: p.dust, danger: danger(w, id), hex: hexAt(w, id) }])) }),
 };
