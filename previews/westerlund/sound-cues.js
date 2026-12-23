@@ -134,6 +134,7 @@ const FILMS = {
   'raid-c3': '5.2 clamp .7 -.3; 5.9 clamp .6 .3; 6.7 clamp .5; 9.9-11.25 cutter .8; 11.7-13.05 cutter .8; 13.5-14.85 cutter .8; 15.3-16.65 cutter .8; 18.8 clamp .9; 20.2 power2 .4; 22.4 takeoffx .5; 23-26 flak .5 .4',
   'raid-l1': '6.7 laser .5 .3; 8.9 laser .5 .3; 10.8 clamp .8; 12-17.3 cutter .8; 17.7 hatch .8; 19 boots .8; 26 ack .4',
   'raid-l2': '7.2 bone .8; 8.4 bone .6 -.4; 9.2 bone .6 .4; 12-16 bonecut .8; 16.3 hatch .7; 18.8 power .6; 21 xeno3 .4; 30.4 takeoffx .4',
+  'raid-l3': '1 ack~ .4; 5 ram~ 1; 6.8 bay~ .6; 9.4 boots~ .8; 11.4-19 fight~ .5; 20.6 boot~ .8; 21.4 boot~ .8; 25.6 power2~ .4',
   'raid-a1': '8-14.7 cutter2 .8; 15.1 hatch .6; 15.6-17.6 fight .6; 19.5 thunk .4; 26.4 ack .5',
   'raid-a2': '4 thunk~ .4; 20.6 beamup~ .5; 24.2 power2~ .5; 25 ack .4',
   'raid-a3': '6 knockx~ .8; 9.4-13.2 bonecut~ .8; 13.3 hatch~ .8; 14-22 fight~ .5; 25.4 start~ .5',

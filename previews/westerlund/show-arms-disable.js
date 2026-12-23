@@ -43,7 +43,7 @@ export class Grid {
 }
 // parts made for one film: one mesh, many copies, the same skin as the ships. on: they belong to this ship
 export class Kin {
-  constructor(api, n, fn, pal, look = {}, on = null) { const k = new Kit({ hull: '#8d9194', hull2: '#4b5054', dark: '#17191c', trim: '#b9bab3', lens: '#16202c', window: '#ffe2b0', engine: '#cfe0ff', ...pal }, 5); fn(k); this.geo = k.build(); this.mat = hullMaterial(this.geo, { fine: true, panel: 1.6, wear: .25, ...look, seed: 3 }); this.live = this.mat.userData.u.uLive; this.m = new THREE.InstancedMesh(this.geo, this.mat, n); this.m.frustumCulled = false; this.m.castShadow = this.m.receiveShadow = true; (on ? on.g : api.scene).add(this.m); this.begin(); if (on) { this.put(P0.set(0, 0, 0), Q0.identity()); this.end(); } api.keep(this); }
+  constructor(api, n, fn, pal, look = {}, on = null) { const k = new Kit({ hull: '#8d9194', hull2: '#4b5054', dark: '#17191c', trim: '#b9bab3', lens: '#16202c', window: '#ffe2b0', engine: '#cfe0ff', ...pal }, 5); fn(k); this.geo = k.build(); this.mat = hullMaterial(this.geo, { fine: true, panel: 1.6, wear: .25, ...look, seed: 3 }); this.live = this.mat.userData.u.uLive; this.m = new THREE.InstancedMesh(this.geo, this.mat, n); this.m.frustumCulled = false; this.m.castShadow = this.m.receiveShadow = this.m.userData.copies = true; (on ? on.g : api.scene).add(this.m); this.begin(); if (on) { this.put(P0.set(0, 0, 0), Q0.identity()); this.end(); } api.keep(this); }
   begin() { this.n = 0; }
   put(p, q, s = 1) { if (this.n < this.m.instanceMatrix.count) this.m.setMatrixAt(this.n++, M0.compose(p, q, S0.set(s, s, s))); }
   end() { this.m.count = this.n; this.m.visible = this.n > 0; this.m.instanceMatrix.needsUpdate = true; }
