@@ -50,7 +50,7 @@ export class PortPage {
 
   // ---------- panel
   panel() {
-    const { el } = this, S = this.port.size, people = this.port.berths.length, crew = S.workers.map(([k, n]) => `${n * people} ${n * people > 1 ? { pair: 'pairs of crew', hand: 'single crew', crane: 'cranes', drone: 'drones' }[k] : WORKERS[k].name.toLowerCase()}`).join(', ');
+    const { el } = this, S = this.port.size, hand = this.port.spec.fleet === 'uic' /* no robots there */, people = this.port.berths.length, crew = S.workers.map(([k, n]) => `${n * people} ${n * people > 1 ? { pair: 'pairs of crew', hand: 'single crew', crane: 'cranes', drone: hand ? 'cargo pods with a driver' : 'drones' }[k] : k === 'drone' && hand ? 'cargo pod with a driver' : WORKERS[k].name.toLowerCase()}`).join(', ');
     const press = (text, on, fn, id) => el('button', { id: id || '', textContent: text, onclick: () => { fn(); this.change(); }, attr: { 'aria-pressed': on } });
     return el('div', { id: 'port' }, el('p', { className: 'facts', textContent: `${people} berths. ${crew}. The deck moves along each ship to the place where its cargo is.` }),
       el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Camera' } }, ...VIEWS.map(([k, n]) => press(n, this.look === k, () => this.see(k), `p-${k}`))),
