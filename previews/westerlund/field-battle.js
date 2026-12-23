@@ -157,7 +157,7 @@ export { LIGHT, slugTime };
 // the ships of one version with their arms. hulls: id -> plain ship data (shipdata.js)
 // a place: the name of one in field-data.js, or a place itself (field-make.js)
 export const placeOf = (id) => (typeof id === 'string' ? PLACES[id] : id);
-export const outfit = (id, hulls) => placeOf(id).ships.map((s, k) => { const P = placeOf(id), q = hulls[s], H = HABITS[q.fleet]; if (s === 'own') return q; if (k) return armed(q, P.mass ? { ...H, mass: P.mass } : H); const { mass, ...fit } = { ...FIT, ...P.fit }; return armed(q, { ...H, mass, fit: { ...H.fit, ...fit } }); });
+export const outfit = (id, hulls) => placeOf(id).ready /* a fight of the world: its ships are finished (play-world.js) */ ?? placeOf(id).ships.map((s, k) => { const P = placeOf(id), q = hulls[s], H = HABITS[q.fleet]; if (s === 'own') return q; if (k) return armed(q, P.mass ? { ...H, mass: P.mass } : H); const { mass, ...fit } = { ...FIT, ...P.fit }; return armed(q, { ...H, mass, fit: { ...H.fit, ...fit } }); });
 // where both ships start. The first game (the seed of the place) has the distance of the place; later ones vary it (vary in field-data.js). Who counts trials for one fight on the screen gives match() the `at` of that fight
 export const start = (id, seed) => { const L = placeOf(id); if (!L.vary || seed == null || seed === L.seed) return L.at; let x = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d); x = Math.imul(x ^ (x >>> 12), 0x297a2d39); const far = 1 + L.vary * (((x ^ (x >>> 15)) >>> 0) / 2 ** 31 - 1); return [L.at[0], L.at[1].map((q, i) => (L.at[0][i] || 0) + (q - (L.at[0][i] || 0)) * far)]; };
 // style: a plan for the player's crew. Without it the crew plays the good plan of the place (plan in field-data.js). null: a person plays
