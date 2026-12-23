@@ -1,0 +1,19 @@
+// From a hex of the world to a fight and back, as plain data. Pure: no drawing, so node can test the whole way (game-arena.test.mjs). The page of the fight is game-fight.js
+import { makeField } from './field-make.js';
+import { after } from './field-battle.js';
+import { PLACES } from './field-data.js';
+// how much of its usual arms an enemy carries against the first ship: tuned so that a crew without its captain wins about 3 of 10 fights (24 fights for each step, 2026-12-23), in the open and between rocks of the old fixed fields. A raider that is not in the list: LEAST. Samples
+const LEAST = .15, ARMS = { 'gfd-R-role3': [.466, .472], 'gfd-A-ship1': [.431, .431], 'spc-R-role1': [.29, .273], 'spc-R-role2': [.296, .284], 'exu-P-role1': [.214, .214], 'exu-P-role3': [.232, .226], 'jsn-A-ship1': [.161, .15], 'jsn-R-role1': [.144, .15], 'uic-A-ship2': [.161, .167], 'uic-R-role4': [.167, .226], 'nmb-P-role1': [.519, .519], 'nmb-P-role2': [.525, .519], 'asi-A-ship1': [.425, .46], 'asi-R-role2': [.425, .425], 'mma-P-ship1': [.191, .144], 'mma-P-role1': [.478, .425] };
+// the place of the fight. setup: Game.setup(). ship: the player's ship as data for battle.js. foe: the hull of the enemy as data, when the caller has it (its size asks for larger cover)
+export function arena(setup, ship, foe = null) {
+  const FIRST = PLACES.yard1, hull = setup.sides[1][0].ship.hull, F = makeField({ seed: setup.seed, ...setup.field, ships: [ship, { ...foe, id: hull }] }), cover = F.rocks.length > 1 || !!F.sheet || !!F.clouds;
+  return { ...F, ships: ['own', hull], seed: setup.seed, mass: ARMS[hull]?.[cover ? 1 : 0] ?? LEAST, jump: FIRST.jump, enemy: { ...FIRST.enemy, ...(cover && { cover: 'peek' }) }, ...(cover && { plan: { style: 'full', cover: 'peek' } }), fair: false, ...setup.rules, vary: 0 };
+}
+export const share = (S) => { const l = S.P.filter((p) => p.kind !== 'none'); return Math.round(l.reduce((n, p) => n + (p.ok ? p.hurt * .5 : 1), 0) / Math.max(1, l.length) * 1000) / 1000; };
+// b: the finished battle. 'leaves' and 'breaks off': that ship is gone, not lost. left: all that lies in the hex now, for content.left of the next fight there. A lost ship has the id that it has in the world
+export function result(b, setup, was = [0, 0]) {
+  const id = setup.sides.map((l) => l[0].id), o = b.over || { winner: null, how: 'time' }, r = { won: o.winner ?? null, how: o.how, lost: [], fled: [], taken: [], hurt: {}, dead: {}, ships: {} };
+  if (o.winner != null) { const l = id[1 - o.winner]; if (/leaves|breaks off/.test(o.how)) r.fled.push(l); else if (o.how === 'capture') r.taken.push(l); else r.lost.push(l); } id.forEach((s, k) => { const w = Math.max(0, share(b.sides[k]) - was[k]); if (w > 0 && !r.lost.includes(s)) r.hurt[s] = Math.round(Math.min(.9, w * 1.6) * 1000) / 1000; const n = b.sides[k].crew.filter((m) => m.state === 'dead').length; if (n) r.dead[s] = n; });
+  r.left = after(b).left.filter((q) => q.side == null || r.lost.includes(id[q.side])).map(({ side, ...q }) => (side == null ? q : { ...q, id: id[side], hull: setup.sides[side][0].ship.hull })); const have = new Set(r.left.map((q) => q.id)); for (const s of r.lost) if (!have.has(s)) { const k = id.indexOf(s), S = b.sides[k]; r.left.push({ kind: 'wreck', id: s, hull: setup.sides[k][0].ship.hull, pos: place(b, S), yaw: +S.yaw.toFixed(3), len: S.ship.len }); } return r; // a ship that the crew left is lost with most of its parts whole: it lies there too
+}
+const place = (b, S) => { const { L, dx = 0, dz = 0 } = b.lay || {}, far = L?.made && S.at[0] - dx > L.at[1][0] / 2; return [S.at[0] - (far ? dx : 0), S.y, S.at[1] - (far ? dz : 0)].map(Math.round); };

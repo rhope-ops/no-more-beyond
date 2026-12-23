@@ -16,7 +16,7 @@ const size = ({ cls, t }) => (cls == null || [0, 1, 2].includes(cls)) && (t == n
 export const SCARS = 80; // hexes that keep what a fight left there
 export const RANK = [[-40, 'war'], [-10, 'cold'], [15, 'none'], [60, 'trade'], [Infinity, 'ally']];
 export const rel = (w, a, b) => (!a || !b ? 'none' : a === b ? 'own' : RANK.find(([n]) => (w.standing[pair(a, b)] || 0) < n)[1]);
-const FREE = { ship: ['crew', 'hull', 'state', 'tags', 'cls', 't', 'gone'], person: ['at', 'own', 'job'], me: ['ship', 'faction'] };
+const FREE = { ship: ['crew', 'hull', 'state', 'tags', 'gone', 'cls', 't'], person: ['at', 'own', 'job'], me: ['ship', 'faction'] };
 const good = (n) => Number.isFinite(n) && n >= 0, EPS = 1e-6;
 
 // a: after whom. The order is the same for each game: first who waits for nobody, by name

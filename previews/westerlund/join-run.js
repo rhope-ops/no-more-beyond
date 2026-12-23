@@ -12,7 +12,8 @@ function picker(places, x) {
 }
 function bind(w, run, x) { const take = picker(w.places, x); return { ...Object.fromEntries(steps(run).map((s) => [s.id, take()])), home: take() }; }
 // star systems that the world has now. When it gets more, what is not yet found spreads over them
-const count = (w) => Object.keys(w.systems || {}).length;
+// the star systems that have places: a new system can be there some days before its places are
+const count = (w) => new Set(Object.values(w.places).map((p) => p.system)).size;
 function spread(w, my, x) {
   if (count(w) <= my.systems || home(my.run, my.state)) return; // a home world that is found stays where it is
   my.systems = count(w);
@@ -22,6 +23,15 @@ const here = (w) => w.me.at;
 // while a campaign story is open, its last choice ends or keeps the run (story.end), so the two can never choose differently
 const byStory = (my, x) => my.state.mode === 'campaign' && x.ask('story', 'mode', {}) === 'campaign';
 const pair = (w, x) => (a, b) => x.rel(a, b) === 'ally';
+// what a kilo structure saw and the player checked (the kilo work): one open step that is knowledge; all: the thread "where". A key that is
+// carried is never done this way, so a structure cannot finish the search. What finds no open step waits
+function seen(my, x) {
+  for (;;) {
+    const s = open(my.run, my.state).find((q) => !q.carried && (my.sky > 0 || (my.where && q.thread === 'where'))); if (!s) return;
+    if (!(my.where && s.thread === 'where')) my.sky--;
+    my.state = found(my.run, my.state, s.id, s.source.n); x.say('run.found', { step: s.id });
+  }
+}
 // a faction that knows is at war with the player; when it stops, it gets back what this took
 function hate(w, my, x) {
   for (const f of HUNTERS.filter((f) => f !== 'xft')) { // a Xenoform is not at war: it comes, and no reason is known
@@ -39,6 +49,7 @@ export default {
     // the story system runs after this one, so the mode is asked for and not read at the start. After a stay it remains a sandbox
     if (!my.state.stayed && x.ask('story', 'mode', {}) === 'campaign') my.state.mode = 'campaign';
     spread(w, my, x);
+    seen(my, x);
     // the leaders decide who knows (their list is the truth). Without them, the reports of hunt.js run
     const list = x.ask('leaders', 'hunts', {});
     if (list) for (const f of HUNTERS) { if (holding(my.hunt) && list.some((h) => h.f === f)) told(my.hunt, f, w.day); else untold(my.hunt, f); }
@@ -46,6 +57,7 @@ export default {
     hate(w, my, x);
   },
   on: {
+    'kilo.report'(w, my, x, e) { if (e.to !== 'me') return; if (e.all) my.where = true; else my.sky = (my.sky || 0) + 1; seen(my, x); },
     meet(w, my, x, e) { const s = w.ships[e.ship], f = s?.own; if (!x.ask('leaders', 'hunts', {}) && s?.at === here(w) && holding(my.hunt) && HUNTERS.includes(f)) sight(my.hunt, 'scan', f, { day: w.day, r: x.r }); },
     'ship.lost'(w, my, x, e) {
       if (e.own !== 'me' || (w.me.ship && w.me.ship !== e.ship)) return; // `me` hears it first and takes the ship away
