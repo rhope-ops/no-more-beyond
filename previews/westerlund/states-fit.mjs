@@ -1,4 +1,4 @@
-// The laws of states.js, on real models. Run: node --test states.test.mjs. It needs three.js: THREE_DIR=<folder of the package> (as plan-models.mjs), or an installed package.
+// The laws of states.js, on real models. Run: node --test states-fit.mjs. It needs three.js: THREE_DIR=<folder of the package> (as plan-models.mjs), or an installed package.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';

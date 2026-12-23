@@ -40,6 +40,7 @@ const MODULE = {
   'Spine blade': 'arms:beam', 'Reactor lance': 'arms:beam', 'Missile tube': 'arms:missiles', 'Missile tubes': 'arms:missiles', 'Missile rail': 'arms:missiles', 'Rocket box': 'arms:missiles', 'Cold launcher': 'arms:missiles', 'Wing gun': 'arms:cannon', Tether: 'has:tether', 'Beam organ': 'has:cutter',
   'Fighter slot': 'has:hangar', 'Carrier bay': 'has:hangar', 'Crew rings': 'has:habitat', 'Crew quarters': 'has:habitat', 'Cold store': 'cargo:hold', Magazine: '', Ammunition: '', 'Fighter magazine': '', 'Mind core': '', 'Mind cells': '', Core: '', 'Xenoform core': '', Cab: '', Cockpit: '', 'Pilot pod': '', 'Yard reactor': '', 'Reactor pack': '', 'Power unit': '', 'Gyro housing': '',
   'Dart slits': 'arms:missiles', 'Missile slits': 'arms:missiles', 'Fighter slits': 'has:hangar', 'Hull blade': 'arms:beam', 'Upper blade': 'arms:beam', 'Lower blade': 'arms:beam', 'Long blade': 'arms:beam', Beam: 'has:cutter', 'Cutting blade': 'has:cutter', 'X-ray slits': '', 'Cold stores': 'cargo:hold', Ore: 'cargo:hold', Voice: 'has:sensors', 'Guest cabin': 'has:habitat',
+  'Beam lance': 'arms:beam', 'Blade gun': 'arms:beam', 'Center blade': 'arms:beam', 'Upper and lower blade': 'arms:beam', 'Rocket crate': 'arms:missiles',
   'Mind store': '', 'First mind store': '', 'Shared mind': '', 'Second mind core': '', 'Second reactor': '', Cell: '',
   Tank: '', 'Air and gas': '', Radiator: '', Drive: '', Reactor: '', Bridge: '', 'Power pack': '', 'Power cell': '', 'Suit power cell': '',
 };

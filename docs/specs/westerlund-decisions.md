@@ -406,3 +406,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - Gap: gravity weapons, plasma, mines, tethers and nets, jamming, thrown rocks and fighters exist as films only. `doctrine.js` cannot use them until the fight can calculate them.
 - Proposal, new categories: point-defense laser; a shield or flak screen that covers a second ship; repair drones; sensor probes; a Folder anchor that stops an escape (it makes "fight or flee" a real choice).
 - Proposal, auto battle: a crew without its captain. Same ship and same laws, but fewer orders, no timed salvo, late defense. Goal (sample): 25 to 30% wins in an even fight, against 65% or more for a good manual plan. Before the fight the page shows the auto chance as a range, and what an escape costs. The planner of the enemy does not get weaker.
+
+## The Congress: stars and diamonds (the Maintainer, 2026-12-22, about 7:00 PM Central)
+
+- DEC: "you took my instructions too literal; i said some congress ships could have 4 points, not all of them. change a few to be diamond-like as they were before". The split into stars and diamonds is a proposal: 8 stars (Casting Vote, Second Reading, Joint Session, Last Word, Plenary, Good Offices, Proxy, Whips) and 8 diamonds (Point of Order, Filibuster, Delegation, Cooling-Off Period, Open Letter, Visitors' Pass, Line Item, Seconder). No asymmetry and no parts at the sides, for both.

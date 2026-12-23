@@ -1,0 +1,11 @@
+// The rules of the docking of Perdition's Reach. Run: node --test dock-mma.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { Care, TICK, FOOD } from './dock-mma.js';
+const seats = () => ['ship1', 'ship2', 'ship3', 'ship5', 'taker1'].map((ship) => ({ ship })), run = (d, sec, fn) => { for (let i = 0; i < sec / TICK; i++) { d.step(); fn?.(); } };
+test('every nest goes through every state', () => { const d = new Care(seats(), 3), seen = d.seats.map(() => new Set()); run(d, 9000, () => d.seats.forEach((q, i) => seen[i].add(q.state))); for (const s of seen) assert.equal(s.size, 10); });
+test('tissue touches the ship only while it lies still in the nest, and lines only while the lips are closed', () => { const d = new Care(seats(), 5); run(d, 5000, () => { for (const q of d.seats) { const w = d.way(q); if (d.lips(q) > 0) assert.equal(w.far + w.near, 0); if (d.lines(q) > 0) assert.equal(d.lips(q), 1); if (d.mind(q) >= 0) assert.equal(d.lines(q), 1); } }); });
+test('the ship moves without a jump', () => { const d = new Care(seats(), 7), was = d.seats.map((q) => ({ ...d.way(q), state: q.state })); run(d, 5000, () => d.seats.forEach((q, i) => { const w = d.way(q); if (q.state !== 'free' && was[i].state !== 'free') assert.ok(Math.abs(w.far - was[i].far) < .01 && Math.abs(w.near - was[i].near) < .01, q.state); was[i] = { ...w, state: q.state }; })); });
+test('a mind arrives before the lines let go', () => { const d = new Care(seats(), 9); let n = 0; run(d, 20000, () => { for (const q of d.seats) if (q.state === 'part' && q.t < TICK * 1.5) { n++; assert.equal(d.mind(q), -1); } }); assert.ok(n > 20 && d.minds > 4, `${n} visits, ${d.minds} minds`); });
+test('only a taker brings people, and each ship gets its food', () => { const a = new Care([{ ship: 'ship2' }], 2), b = new Care([{ ship: 'taker1' }], 2); run(a, 6000); run(b, 6000); assert.equal(a.people, 0); assert.ok(b.people > 0 && a.fed > FOOD.ship2 * 3); });
+test('never more ships than the limit', () => { const d = new Care([...seats(), ...seats(), ...seats()], 6); run(d, 6000, () => assert.ok(d.here.length <= d.most)); });
+test('the same seed gives the same port', () => { const a = new Care(seats(), 4), b = new Care(seats(), 4); run(a, 900); run(b, 900); assert.deepEqual(a.seats, b.seats); });
