@@ -5,6 +5,7 @@ import { Kit, M } from './kit.js';
 import { ARMS } from './arms.js';
 import { panel } from './panels.js';
 import { Skin } from './skin.js';
+import { edges, EDGE_DATA } from './plating.js';
 import { THREE, hullMaterial, plumes } from './stage.js';
 import { Sim, STEP, STATES, WEAPONS, lattice } from './sim.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), ONE = V(1, 1, 1);
@@ -157,12 +158,15 @@ export class Yard extends Kit {
   torn(x, w, h, way = 1) { const n = 26; for (let i = 0; i < n; i++) { const a = this.rand(0, 6.28), q = Math.sqrt(this.r()) * .85; this.box(x + way * this.rand(-.05, .02) * h, Math.sin(a) * q * h, Math.cos(a) * q * w, this.rand(.03, .16) * h, this.rand(.06, .3) * h, this.rand(.06, .3) * w, this.r() < .8 ? 'dark' : 'hull2', M.dark); } return this; } // inside of a broken hull, hidden while the ship is whole
   plating(x0, x1, y, z, h, n, t, col = 'hull') { let x = x0; const L = (x1 - x0) / n; for (let i = 0; i < n; i++) { const l = L * this.rand(.75, .98), q = h * this.rand(.6, 1); this.box(x + L / 2, y + this.rand(-.5, .5) * (h - q), z, l, q, t * this.rand(.7, 1.3), this.r() < .75 ? col : 'hull2', M.hull, { bevel: t * .3 }); x += L; } return this; } // bolted armour, upright on +z
 
+  // what marks and lights the hull: drives, lamps (each lit triangle) and gun mouths, in the space of the ship
+  own() { const lamps = [], jets = [], muzzles = (this.mouths || []).filter((m) => /rail|spine|guard|cell|tube|laser|cut/.test(m.kind)).map((m) => ({ p: m.p, r: m.r })); for (const p of this.all) { for (const e of p.engines) jets.push({ p: e.p, r: e.r }); if (p.kind === 'haul') continue; const { pos: P, mat: M, col: C } = p; for (let i = 0; i * 9 < P.length; i++) { const z = M[i * 12 + 2]; if (z < .3) continue; const o = i * 9, a = P[o + 3] - P[o], b = P[o + 4] - P[o + 1], c = P[o + 5] - P[o + 2], d = P[o + 6] - P[o], e = P[o + 7] - P[o + 1], f = P[o + 8] - P[o + 2]; lamps.push((P[o] + P[o + 3] + P[o + 6]) / 3, (P[o + 1] + P[o + 4] + P[o + 7]) / 3, (P[o + 2] + P[o + 5] + P[o + 8]) / 3, Math.hypot(b * f - c * e, c * d - a * f, a * e - b * d) * .5 * z * Math.max(C[o], C[o + 1], C[o + 2])); } } return { lamps, jets, muzzles }; }
+
   // ---- finish: one geometry per part, plus a merged one for the occlusion volume
   model() {
     if (this.bays) this.bore();
     for (const q of this.lids || []) { const p = q.part; q.from = p.pos.length / 9; p.lidAt ??= q.from; for (const k of ['pos', 'nor', 'col', 'mat']) { for (const x of q[k]) p[k].push(x); q[k] = null; } q.to = p.pos.length / 9; } // the doors come last, so a cut of bore() does not move them
-    const geo = (p) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', 'pos', 3], ['normal', 'nor', 3], ['color', 'col', 3], ['mat', 'mat', 4]]) g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(p[a]), n)); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { engines: p.engines }; return g; };
-    const pos = new Float32Array(this.all.reduce((s, p) => s + p.pos.length, 0)); let o = 0; for (const p of this.all) { pos.set(p.pos, o); o += p.pos.length; } const whole = new THREE.BufferGeometry(); whole.setAttribute('position', new THREE.BufferAttribute(pos, 3)); whole.computeBoundingBox();
+    const geo = (p) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', 'pos', 3], ['normal', 'nor', 3], ['color', 'col', 3], ['mat', 'mat', 4]]) g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(p[a]), n)); const e = edges(g.attributes.position.array, g.attributes.normal.array, p.lidAt); for (const [k, n] of Object.entries(EDGE_DATA)) g.setAttribute(k, new THREE.BufferAttribute(e[k], n)); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { engines: p.engines }; return g; };
+    const pos = new Float32Array(this.all.reduce((s, p) => s + p.pos.length, 0)); let o = 0; for (const p of this.all) { pos.set(p.pos, o); o += p.pos.length; } const whole = new THREE.BufferGeometry(); whole.setAttribute('position', new THREE.BufferAttribute(pos, 3)); whole.computeBoundingBox(); whole.userData.own = this.own();
     for (const p of this.all) { p.geo = p.pos.length ? geo(p) : null; p.pts = extremes(p.pos); for (const k of ['pos', 'nor', 'col', 'mat']) p[k] = null; } return { whole, tris: o / 9 };
   }
 }
@@ -270,7 +274,7 @@ export function assemble(k, look, seed, fleet = 'exu', station = false) {
     L.spec = spec; sim = new Sim(spec, ++round); for (const u of sim.units) if (u.w) u.ang = u.w * st.t; view = units.map((p) => ({ node: p.node, p })); fx ??= effects(G); L.sim = sim; wrap();
   };
   const sortCells = (p, s) => {
-    const g = p.geo, a = g.attributes, N = { position: 3, normal: 3, color: 3, mat: 4 }, cut = dice(a.position.array, s * .9, p.lidAt), n0 = a.position.count / 3, skip = new Uint8Array(n0); for (const i of cut.big) skip[i] = 1; const n = n0 - cut.big.length + cut.src.length, out = {};
+    const g = p.geo, a = g.attributes, N = { position: 3, normal: 3, color: 3, mat: 4, ...EDGE_DATA }, cut = dice(a.position.array, s * .9, p.lidAt), n0 = a.position.count / 3, skip = new Uint8Array(n0); for (const i of cut.big) skip[i] = 1; const n = n0 - cut.big.length + cut.src.length, out = {};
     for (const [k2, z] of Object.entries(N)) { const from = a[k2].array, to = new Float32Array(n * 3 * z); let o = 0; for (let i = 0; i < n0; i++) if (!skip[i]) { const j = i * 3 * z; for (let q = 0; q < 3 * z; q++) to[o++] = from[j + q]; } for (let i = 0; i < cut.src.length; i++) { const j = cut.src[i] * 3 * z; for (let v = 0; v < 3; v++) { const w = i * 9 + v * 3; for (let q = 0; q < z; q++) to[o++] = from[j + q] * cut.w[w] + from[j + z + q] * cut.w[w + 1] + from[j + 2 * z + q] * cut.w[w + 2]; } } out[k2] = to; }
     const lat = lattice(out.position, s), m = lat.at.length, start = new Uint32Array(m + 1); for (const c of lat.of) start[c + 1]++; for (let i = 0; i < m; i++) start[i + 1] += start[i]; const put = start.slice(), order = new Uint32Array(n); for (let i = 0; i < n; i++) order[put[lat.of[i]]++] = i;
     if (p.lidAt != null) { const was = new Map(); let j = 0; for (let i = 0; i < n0; i++) if (!skip[i]) { if (i >= p.lidAt) was.set(j, i); j++; } const to = new Map(); for (let i = 0; i < n; i++) if (was.has(order[i])) to.set(was.get(order[i]), i); for (const q of k.lids) if (q.part === p) { q.tri = []; for (let i = q.from; i < q.to; i++) q.tri.push(to.get(i)); q.rest = null; q.e = 0; } }

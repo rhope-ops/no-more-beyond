@@ -5,7 +5,7 @@ import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 import './arms-nmb.js';
 export const pal = { arms: 'nmb', suit: '#d6d6d0', ore: '#5d5148', hull: '#c9cac5', hull2: '#71787c', dark: '#181b1f', trim: '#e08a12', rad: '#3a4046', tank: '#bfc1bd', truss: '#4c5256', window: '#ffe0b0', bay: '#ffe6c4', engine: '#bcd4ff', fold: '#7fffd0', beacon: '#ffd9a0', glassy: '#07090c', lens: '#1a2f45', hot: '#6a2a14', nev: '#b99cf2', scuff: '#85847c', c1: '#c4c5c0', c2: '#8e9496', c3: '#c4781a', c4: '#34393e', c5: '#46596b' };
-export const look = { iri: '#26324a', wear: .08, haz: '#8b9093', plume: '#a9c6ff' };
+export const look = { plate: .6, iri: '#26324a', wear: .08, haz: '#8b9093', plume: '#a9c6ff' };
 const U = Math.PI * 2, G = M.glass, CER = [.34, .08, 0, 1], CW = [.34, .08, 0, 2], SM = [.3, .08, 0, 0], CARB = [.5, .35, 0, 1], LIT = [.2, 0, .8, 0], NEV = [.7, 0, .55, 0];
 const SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], CANS = ['c1', 'c2', 'c5', 'c1', 'c2', 'c3', 'c1', 'c4', 'c2', 'c5', 'c1', 'c3', 'c2', 'c4'];
 const bar = (k, x, y, z, l, h, w, col, mat = M.plain) => k.loft([[x - l / 2, w / 2, h / 2, y, z], [x + l / 2, w / 2, h / 2, y, z]], SQ, col, mat);
