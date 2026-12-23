@@ -97,7 +97,7 @@ function lifts(u, S, most, turn) {
 }
 // ---------- the lines of the gear. One place for them: the survey tests these lines, port-fit.mjs tests them against the triangles, and port-view.js draws them
 // arm: straight from the deck, 'over' (level to a point over the grip, then down) or 'knee' (up to a joint and down again). bow: how far a hose swings to the side
-export const WAYS = { spc: { bow: .3 }, exu: { bow: .12 }, nmb: { bow: .2 }, uic: { bow: .2, arm: 'knee' }, gfd: { bow: .25, arm: 'over' }, jsn: { bow: .08, arm: 'over' }, mma: { bow: .34, arm: 'knee' } };
+export const WAYS = { spc: { bow: .3 }, exu: { bow: .12 }, nmb: { bow: .2, arm: 'over' }, uic: { bow: .2, arm: 'knee' }, gfd: { bow: .25, arm: 'over' }, jsn: { bow: .08, arm: 'over' }, mma: { bow: .34, arm: 'knee' } };
 const hold = (x, a, b) => Math.min(b, Math.max(a, x));
 // points of one line in the frame of the berth, with the deck down at its ship. m: { shift, wide, dim }, t: the place on the hull, how: hose, arm or walk
 export function way(S, m, t, how) {
@@ -121,9 +121,14 @@ function free({ roof: above, gates, turns }, S, X, path, how) {
 // A spot is used only when nothing is above it: a worker comes straight down. dim: size of one container. ties: places on the fixed hull for hoses, arms and the gangway, each with its line (path). crew: a free place for people, on a ship that waits (no roll). No place at all: null, and the ship does not trade
 // measuring() rests between its parts, so that the page can draw while it runs; measure() does all of it at once
 export const measure = (...a) => all(measuring(...a));
-export function* measuring(u, size, most = 30, S = SIZES[size]) { // most: loads that this class of ship trades at one visit
+export function* measuring(u, size, most = 30, S = SIZES[size]) {
+  // the ship rolls the other way when that side has the same cargo and more places for hoses, arms and the gangway
+  let m = yield* survey(u, size, most, S); const need = S.lines + 3, loads = (q) => q.cols.reduce((n, c) => n + c.spots.length, 0); if (m?.kind !== 'rack' || m.ties.length >= need) return m;
+  for (const t of rolls(u.info.units)) { if (Math.abs(t - m.turn) < .01) continue; const q = yield* survey(u, size, most, S, t); if (q?.kind === 'rack' && loads(q) >= loads(m) && q.ties.length > m.ties.length) m = q; if (m.ties.length >= need) break; } return m;
+}
+function* survey(u, size, most, S, only) { // only: this one turn // most: loads that this class of ship trades at one visit
   const b = u.box, X = b.max.x, len = X - b.min.x, n = S.deck.cols; let best = null, kind = 'rack';
-  for (const t of rolls(u.info.units || [])) { yield* view(u, t); const g = lifts(u, S, most, t); yield; if (g && (!best || g.loads > best.loads * 1.25)) best = g; if (best?.loads >= most * .8) break; }
+  for (const t of only === undefined ? rolls(u.info.units || []) : [only]) { yield* view(u, t); const g = lifts(u, S, most, t); yield; if (g && (!best || g.loads > best.loads * 1.25)) best = g; if (best?.loads >= most * .8) break; }
   // cargo inside: real rooms first. Also for a ship that shows containers but keeps them in a cage: a crane gets only a few of them out
   const low = S.box.l * .62 + S.off - S.box.s * 1.6, door = () => {
     const { place, roof, turns } = look(u, 0), all = (u.info.holds || []).map((h, id) => ({ ...h, id, p: place(h.p) })).filter((h) => { const [x, y, z] = h.p, s = h.s * .92; return (!h.up || h.up[1] > .99) && roof(x - h.l * .46, x + h.l * .46, z - s * .42, z + s * .42) <= y + s * .24 && turns(x - h.l / 2 - 1, x + h.l / 2 + 1) < Math.hypot(y, z) - .5 && Math.abs(z) + s / 2 <= low && h.l <= S.box.l && s <= S.box.s; }).sort((x, y) => y.p[0] - x.p[0]), rooms = all.filter((h) => h.room), d = rooms.length ? rooms : all, from = Math.max(0, Math.floor((d.length - n) / 2));

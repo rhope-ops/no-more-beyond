@@ -1,7 +1,7 @@
 // Xenoform emitters. No barrel, no lens, no mount: an ordered set of small parts with an empty line through it. In a fight the line points at you.
 // Same jobs and signatures as the other fleets in arms.js. fleet-xft.js names them for the labels, because nobody can read them.
 import { M } from './kit.js';
-import { ARMS } from './arms.js';
+import { ARMS, spare } from './arms.js';
 const Q = Math.PI / 2;
 export const ST = [.92, .3, 0, 4], SK = [.22, .72, 0, 4], DK = [.7, .3, 0, 0]; // dull grown stone (rough enough that the shader draws no veins), smooth skin, the dark inside
 export const lit = (e) => [.7, 0, e, 0];                                        // faint light: brighter at a flat angle, never a lamp
@@ -20,7 +20,7 @@ export const post = (k, x, y, z, r, h, col = 'hull', o = {}) => {
 export const slab = (k, x0, x1, R, rot, col, mat = ST, back = true) => { const c = k.c(col), P = (x, j, g) => { const a = rot + (j + 1) / 8 * Q * 4, q = R * g * (j % 2 ? .93 : Math.SQRT2 * .98); return new k.V(x, Math.cos(a) * q, Math.sin(a) * q); }, m = new k.V(x1, 0, 0), b = new k.V(x0, 0, 0); for (let j = 0; j < 8; j++) { k.quad(P(x0, j, .86), P(x0, j + 1, .86), P(x1, j + 1, 1), P(x1, j, 1), c, mat); k.tri(m, P(x1, j, 1), P(x1, j + 1, 1), c, mat); if (back) k.tri(b, P(x0, j + 1, .86), P(x0, j, .86), c, mat); } };
 const front = (k, x, fn) => k.at(x, 0, 0, fn, 0, 0, -Q);
 
-ARMS.xft = {
+ARMS.xft = spare({
   spine(k, l, r, beam) { // a corridor of frames, each turned a little more than the last. beam: eight sides, and light on every inner face
     const n = Math.max(5, Math.round(l / (r * (beam ? 1.5 : 1.1)))), s = l / n, m = beam ? 8 : 4; for (let i = 0; i < n; i++) { const q = r * (.82 + .1 * rule(i)); hoop(k, i * s, (i + .72) * s, m, q, r * .5, i * (beam ? .07 : .13), i % 4 === 3 ? 'nacre' : 'hull2', ST, { in: 'heart', inMat: lit(beam ? .32 : .16) }); hoop(k, (i + .7) * s, (i + 1.02) * s, 8, r * .66, r * .56, 0, 'dark', DK); } k.mouth(beam ? 'beam' : 'spine', (n + .02) * s, 0, 0, r * .5); },
   cut(k, s) { // comb: many thin plates with light between them. It takes rock apart, it does not break it
@@ -36,4 +36,4 @@ ARMS.xft = {
   shield(k, s) { // flat frames in a stack, each one turned
     post(k, 0, 0, 0, s * .5, s * .3, 'dark'); k.at(0, 0, 0, (q) => { for (let i = 0; i < 5; i++) hoop(q, s * (.2 + i * .17), s * (.34 + i * .17), 4, s * (.95 - i * .13), s * (.6 - i * .11), i * .26, i % 2 ? 'nacre' : 'hull2', ST, { in: 'heart', inMat: lit(.2) }); }, 0, 0, Q); },
   sensor(k, s) { post(k, 0, 0, 0, s * .4, s * .14, 'dark'); for (let i = -1; i < 2; i++) k.box(0, s * (.5 + .12 * i), i * s * .2, s * .5, s * (.9 + .24 * i), s * .06, 'hull2', ST); }, // three plates. Perhaps it listens
-};
+});

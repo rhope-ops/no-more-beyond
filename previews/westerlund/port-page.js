@@ -10,7 +10,7 @@ const SLICE = 9;                                                    // milliseco
 const cr = (n) => `${Math.round(n).toLocaleString()} cr`;
 
 // the present ships of a fleet whose first sets are not in use any more: two small ones, the freighter and one capital ship. The hulls for war between them have no free way over the hold
-const NOW = { exu: [['role1', 'role3'], ['role6'], ['role7']] };
+const NOW = { exu: [['role1', 'role3'], ['role6'], ['role7']], nmb: [[], ['role6'], []] }; // No More Beyond trades with one freighter only: its other hulls are for war and have no hold
 const hulls = (f, n, both) => { const q = NOW[f.slice(3)]; return q ? q[n - 1].slice(0, both ? 2 : 1).map((key) => ({ lang: 'P', key })) : (both ? ['A', 'B'] : ['A']).map((lang) => ({ lang, key: `ship${n}` })); }, sets = (f) => (NOW[f.slice(3)] ? ['P'] : ['A', 'B']);
 
 export class PortPage {
@@ -18,8 +18,7 @@ export class PortPage {
   get on() { return !!this.view; }
 
   // which ships come here: both languages of the home fleet, and two fleets that trade with it
-  static guests(home, size) { if (home === 'f2-nmb') return [...PortPage.guests('f2-uic', size).filter((q) => !q.ride && !q.mines), { f: home, lang: 'P', key: 'craft1', ride: true }, { f: home, lang: 'P', key: 'craft2', cls: 0, mines: true }, ...(SIZES[size].classes[1] ? [{ f: home, lang: 'P', key: 'role6', cls: 1 }] : [])]; /* its own ships are for war: the UIC brings the goods */
-    const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home || n < 3 ? hulls(f, n, f === home) : []).map((q) => ({ f, ...q, cls: n - 1 })))), ...sets(home).flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }]), ...all.filter((f) => !NOW[f.slice(3)] && need[f === 'f2-spc' ? 2 : 1] && (size > 2 || f === home)).map((f) => ({ f, lang: 'R', key: 'role6', cls: f === 'f2-spc' ? 2 : 1 }))]; } // role6: the freighters. The one of the Spacers is as long as a capital ship
+  static guests(home, size) { const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home || n < 3 ? hulls(f, n, f === home) : []).map((q) => ({ f, ...q, cls: n - 1 })))), ...sets(home).flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }]), ...all.filter((f) => !NOW[f.slice(3)] && need[f === 'f2-spc' ? 2 : 1] && (size > 2 || f === home)).map((f) => ({ f, lang: 'R', key: 'role6', cls: f === 'f2-spc' ? 2 : 1 }))]; } // role6: the freighters. The one of the Spacers is as long as a capital ship
 
   // station: the built model. ships: Map id -> { userData, fleet, cls }. survey: the slow part, in steps of some tens of milliseconds. ready() rests between the steps, so that the page still draws; open() does what is left at once
   *survey(key, station, fleet, size, ships) {

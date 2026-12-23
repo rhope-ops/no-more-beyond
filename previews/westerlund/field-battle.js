@@ -9,7 +9,7 @@ import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
 import { field, block, world, centre, wear, round, gap, hide, step, spotFor, clear } from './field.js';
 import { sight, sees, remember, signs } from './sight.js';
-import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, CRUISE, FLEE, PATIENT } from './field-data.js';
+import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, CRUISE, PATIENT } from './field-data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), LIGHT = new Set(['laser', 'lance', 'beam', 'emp']), turnTo = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 export class FieldBattle extends Battle {
@@ -66,14 +66,14 @@ export class FieldBattle extends Battle {
   // ---- orders
   obey(S, o) {
     const no = (why) => this.tell('order', S.k, { do: o.do, failed: true, blind: true }, why);
-    if (!S.k && (o.do === 'go' || o.do === 'stop' || o.do === 'burn')) S.flee = 0; // a player can change the mind
+    if (o.do === 'go' || o.do === 'stop' || o.do === 'burn') S.flee = 0; // a captain can change the mind
     switch (o.do) {
       case 'fire': if (!S.sees && !S.track) return void no('No target: nobody has seen the other ship'); return super.obey(S, o); // with a last place the guns point there and wait for a line
       case 'missiles': case 'board': if (!S.sees && !(S.track && this.t - S.track.t < KEEP)) return void no('No target for the missiles'); return super.obey(S, o);
       case 'go': S.go = { to: [...o.to] }; S.dir = null; S.thrust = 1; this.tell('order', S.k, { do: 'go', to: S.go.to }); return;
       case 'stop': S.go = { stop: true }; S.dir = null; S.thrust = 1; return;
       case 'watch': S.watch = o.body; S.track = null; for (const p of S.guns) p.aim = null; this.tell('order', S.k, { do: 'watch', body: o.body }); return;
-      case 'flee': S.flee ||= 1; S.go = S.dir = null; return super.obey(S, { do: 'burn', way: 1 });
+      case 'flee': S.go = S.dir = null; return super.obey(S, o);
       case 'burn': S.go = null; S.dir = null; if (o.dir) { const l = len(o.dir); S.dir = [o.dir[0] / l, o.dir[1] / l]; S.burnEnd = this.t + (o.dur ?? 99); S.thrust = 1; this.tell('order', S.k, { do: 'burn', dir: S.dir }); return; }
     } return super.obey(S, o);
   }
@@ -100,8 +100,6 @@ export class FieldBattle extends Battle {
   tock() { if (this.left <= 0 || this.over) return false; this.left--; this.tick(); return this.left > 0 && !this.over; }
   end() { this.turns++; this.field(); return { t0: this.t0, t1: this.t, events: this.log.slice(this.from), frames: this.frames, over: this.over, state: this.state() }; }
   tick() { for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
-  // a ship that has burned away for some turns is gone, if its drives work and no boarders are in it
-  field() { if (!this.over) for (const S of this.sides) if (S.flee && this.push(S) > 0 && !(S.party.n > 0) && S.flee++ > FLEE) return this.finish(1 - S.k, 'leaves', `${S.ship.name} breaks off and leaves`); return super.field(); }
   frame() { const f = super.frame(); f.s.forEach((s, k) => { const S = this.sides[k]; s.at = [...S.at]; s.sees = S.sees; }); return f; }
 }
 const len3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) || 1;
@@ -112,7 +110,7 @@ export { LIGHT, slugTime };
 export const outfit = (id, hulls) => PLACES[id].ships.map((s, k) => { const q = hulls[s], H = HABITS[q.fleet]; if (s === 'own') return q; if (k) return armed(q, PLACES[id].mass ? { ...H, mass: PLACES[id].mass } : H); const { mass, ...fit } = { ...FIT, ...PLACES[id].fit }; return armed(q, { ...H, mass, fit: { ...H.fit, ...fit } }); });
 // The fight of one version: the place, two ships, and for each turn first the plan of the other captain, then the plan of the player's own crew. The page and the hand trials use this one
 export function match(id, ships, { seed, style, see, ...o } = {}) {
-  const L = PLACES[id], b = new FieldBattle(ships, { seed: seed ?? L.seed, at: L.at, yaw: L.yaw, roll: [.12, -.1], rocks: L.rocks, knows: L.enemy.knows ? [1] : [], skill: [.7, .6], ...o }), D = ships.map((s) => habit(HABITS[s.fleet], b.r));
+  const L = PLACES[id], b = new FieldBattle(ships, { seed: seed ?? L.seed, at: L.at, yaw: L.yaw, roll: [.12, -.1], rocks: L.rocks, knows: L.enemy.knows ? [1] : [], ...(L.jump && { leave: L.jump[0], bare: L.jump[1] }), skill: [.7, .6], ...o }), D = ships.map((s) => habit(HABITS[s.fleet], b.r));
   return { id, place: L, b, D, enemy: null, next() { this.enemy = captain(b, 1, { ...L.enemy, style: L.enemy.style === 'habit' ? D[1] : L.enemy.style }).orders; const own = style === null ? { v: (see || ((x) => x))(sight(b, 0, this.enemy), b), orders: [] } /* a player: nobody plans for this side */ : captain(b, 0, { style: style || 'full', cover: L.rocks.length ? 'peek' : null, see }, this.enemy); this.view = own.v; this.own = own.orders; return this; } };
 }
 
@@ -122,10 +120,11 @@ export function captain(b, k, { style, cover, wait = 0, gives = false, see = (v)
   const S = b.sides[k], v = see(sight(b, k, leaks), b); let l = plan(v, style, b.mind[k]); if (k && b.placed) l = l.map((o) => (o.do === 'turn' ? { ...o, yaw: Math.PI - o.yaw } : o)); /* plan() counts the angle from +x, and for side 1 the enemy is at -x */
   if (v.seen !== 'now') l = l.filter((o) => (o.do !== 'missiles' || cover !== 'ambush' && v.seen === 'memory' && v.age + (o.t || 0) < KEEP) && o.do !== 'board' && (o.do !== 'fire' || v.seen === 'memory')); l = l.filter((o) => !Array.isArray(o.at) || o.at.length);
   const warm = v.seen === 'now' ? null : signs(b, k)[0], guess = v.seen === 'now' ? S.guess = null : (S.guess = warm ? b.rocks.bodies.find((q) => q.id === warm.body).balls[0].c : S.guess), place = guess ? [guess[0], guess[2]] : v.place; // a rock that is too warm says more than an old place
+  if (k && S.flee) return { v, orders: l.filter((o) => o.do !== 'burn') }; // it runs, and it does not change its mind
   if (cover && place) {
     const near = guess && place[0] === guess[0] ? b.rocks.bodies.find((q) => q.balls[0].c === guess)?.balls[0].r * 1.6 || 0 : 0, face = sub(S.at, place), from = [place[0] + face[0] / len(face) * near, 0, place[1] + face[1] / len(face) * near], alive = v.foe.parts.some((p) => p.ok && p.arm), hidden = v.seen !== 'now', weak = S.shields.length > 0 && !S.on || S.hot, go = (to) => { if (to && len(sub(to, S.at)) > 30) { l = l.filter((o) => o.do !== 'burn'); l.unshift({ t: 0, do: 'go', to }); } };
     if (cover === 'ambush' && b.turns < wait) { l = l.filter((o) => o.do !== 'burn' && o.do !== 'missiles'); return { v, orders: l }; } // silent and cold
-    S.waits = weak && hidden ? (S.waits || 0) + 1 : 0; if (gives && S.waits > PATIENT && !S.party.n) { l.unshift({ t: 0, do: 'flee' }); return { v, orders: l }; } // it does not get cold any more: a longer wait helps only the other ship
+    S.waits = weak && hidden ? (S.waits || 0) + 1 : 0; if (gives && S.waits > PATIENT && !S.party.n && !b.stuck(S)) return { v, orders: [{ t: 0, do: 'flee' }, ...l.filter((o) => o.do !== 'burn')] }; // it does not get cold any more: a longer wait helps only the other ship
     if (weak && alive) { if (!hidden && !S.go) go(hide(b.rocks, S, from)); else l = l.filter((o) => o.do !== 'burn'); } else if (hidden) { S.lost = (S.lost || 0) + 1; if (S.lost > 2 && !S.go) { S.lost = 0; const u = sub(place, S.at), n = len(u), r = [-u[1] / n * 700, u[0] / n * 700], at = place, f = (q) => [at[0] + r[0] * q, 0, at[1] + r[1] * q]; const see = f(b.turns % 2 ? 1 : -1); go(spotFor(b.rocks, S, see, clear(b.rocks, S, see), 1800)); } else if (!S.go) go(step(b.rocks, S, from)); } else S.lost = 0; }
   return { v, orders: l.sort((x, y) => (x.t || 0) - (y.t || 0)) };
 }

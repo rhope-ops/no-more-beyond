@@ -24,6 +24,8 @@ export const WINGS = {
   gfd: { foe: ['f2-mma', 'P', 'ship3'], form: 'ranks', out: [60, 2.4], gap: .95, lost: 6, sound: 2, fire: 'rail', flame: [1.5, 1.15, .75], pitch: 9, eye: [48, -150, 60], land: [16, -74, 36], wide: 8, say: (n, l) => `${n - l} of ${n} fighters are home, in rank. ${l} places in the rank are empty.` },
   // men and women at the stick: flights of four, nobody holds the line quite straight, and they go in closer than they should
   exu: { foe: ['f2-mma', 'P', 'ship2'], form: 'loose', near: 13, out: [60, 2.6], flight: [[0, 0, 0], [-17, 2, 19], [-15, -2, -18], [-33, 3, 37]], room: [150, 46, 120, 62], wob: 3.4, spread: 2.6, lost: 6, sound: 1, fire: 'rail', flame: [1.5, 1.2, .9], pitch: 48, eye: [120, 60, 150], land: [70, 40, 70], wide: 70, say: (n, l) => `${n - l} of ${n} pilots are home. ${l} seats are empty tonight.` },
+  // the carrier comes apart into its fighters. Nobody says a word, and nobody counts the losses
+  asi: { foe: ['f2-gfd', 'A', 'ship2'], form: 'shoal', near: 9, out: [120, 1.8], lost: 7, pace: 1.3, sound: 4, fire: 'rail', flame: [.16, .2, .3], pitch: 9, eye: [170, 40, -110], land: [150, 40, 70], wide: 90, say: (n, l) => `${n - l} of ${n} came back. The other ${l} were the weapon.` },
   // no light and no word: all leave in the same second, fly in one flat line and fire in the same second
   jsn: { foe: ['f2-gfd', 'B', 'ship2'], form: 'wedge', near: 8, out: [70, 2.2], step: { fighter1: [0, 9, 0, 14] }, lost: 2, sound: 2, fire: 'rail', flame: [.16, .22, .34], pitch: 8, eye: [90, 34, 60], land: [70, 16, 38], wide: 52, say: (n, l) => `${n - l} of ${n} are home. Nobody spoke.` },
   // a gang: everyone flies the own way, and they are friends, so nobody hits a friend
@@ -204,5 +206,5 @@ const craftOf = async (f, key) => { const l = catalog(f).filter((q) => q.key ===
 const foeOf = async ([fleet, set, key]) => { const f = fleet.slice(3); if (catalog(f).some((q) => q.set === set && q.key === key) || (await setsOf(f))[set]?.[key]) return [fleet, set, key]; const q = catalog(f).find((x) => x.type === 'Cruiser') || catalog(f)[0]; return [fleet, q.set, q.key]; };
 export async function makeWing({ scene, group, fleet, ship }) {
   const S = WINGS[fleet]; if (!S || !canLaunch(group)) return null; const craft = []; for (const type of new Set(group.userData.info.berths.map((b) => b.type))) craft.push([type, await ship(`f2-${fleet}`, ...await craftOf(fleet, type))]); const foe = await ship(...await foeOf(S.foe));
-  const w = new Wing(scene, group, fleet, craft, foe); if (fleet === 'cng') { const { dress } = await import('./fleet-cng.js'); for (const T of Object.values(w.types)) dress(THREE, { userData: { info: {} }, add() {}, traverse: (f) => f(T.m) }); } return w;
+  const w = new Wing(scene, group, fleet, craft, foe); if (fleet === 'cng' || fleet === 'asi') { const { dress } = await import(`./fleet-${fleet}.js`); for (const T of Object.values(w.types)) dress(THREE, { userData: { info: {} }, add() {}, traverse: (f) => f(T.m) }); } return w;
 }

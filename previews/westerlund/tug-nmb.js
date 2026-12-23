@@ -1,7 +1,7 @@
 // No More Beyond, the tug: it does not touch the load. Three tail blades frame a gravity well, the rock falls after the ship and never arrives. The drives look to the outside between the blades, so the wake stays cold.
 import { M } from './kit.js';
 import * as F from './scale-form.js';
-import { CER, SM, NEV, XEN, BLADE, C3, MID, bar } from './parts-nmb.js';
+import { CER, NEV, XEN, bar } from './parts-nmb.js';
 import { stone } from './tow-rock.js';
 const U = Math.PI * 2, T = F.TRI, OCT = Array.from({ length: 8 }, (_, i) => [Math.cos((i + .5) * U / 8), Math.sin((i + .5) * U / 8)]), HEX = Array.from({ length: 6 }, (_, i) => [Math.cos(i * U / 6), Math.sin(i * U / 6)]);
 // t: the shared parts of the small craft (new-nmb-craft.js): the open core, the visor and the small jets

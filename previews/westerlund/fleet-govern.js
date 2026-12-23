@@ -1,0 +1,32 @@
+// The cost governor of a fleet battle: one place decides what gives way when a picture takes too long. First what nobody can see, last the resolution.
+//   const g = new Governor(10, screen); goal and the time between two pictures of this screen, in ms: a 60 Hz screen never gives less than 16.7, and that is no reason to lower anything
+//   g.feed({ card, script, frame }) for each picture, in ms (card: null when the browser does not tell); true: g.now has changed
+//   const c = new Card(renderer); c.begin(); ...draw...; c.end(); c.ms: how long the graphics card took, some pictures late. null: this browser does not tell
+// It looks at the middle value of WINDOW pictures, so one slow picture changes nothing. A step back up waits longer each time that it did not hold, so the picture does not jump to and fro.
+export const STEPS = [
+  { name: 'full', bias: 1, shadow: 3, level: 1, scale: 1 }, { name: 'far ships simpler', bias: 1.6, shadow: 4, level: 1, scale: 1 }, { name: 'shadows less often, gas in fewer steps', bias: 2.2, shadow: 6, level: .75, scale: 1 },
+  ...[.9, .8, .7, .6, .5].map((scale) => ({ name: `resolution ${scale * 100} %`, bias: 2.2, shadow: 6, level: scale < .75 ? .5 : .75, scale })),
+];
+const WINDOW = 50, HIGH = 8.6, LOW = 5.6, mid = (l) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; }; // ms. The goal is 10 ms for one picture
+// the time between two pictures of this screen when there is nothing to do, in ms
+export const screenTime = () => new Promise((r) => { const l = []; let was = 0; const f = (t) => { if (was) l.push(t - was); was = t; if (l.length < 40) requestAnimationFrame(f); else r(l.sort((x, y) => x - y)[20]); }; requestAnimationFrame(f); setTimeout(() => r(16.7), 4000); });
+export class Governor {
+  // half: ms after which it decides; 0: after WINDOW pictures
+  constructor(goal = 10, screen = 0, half = 0) { this.half = half; this.sum = 0; this.low = Infinity; this.goal = goal; this.set(screen); this.at = 0; this.l = []; this.calm = 0; this.hold = 3; this.changes = 0; }
+  get now() { return STEPS[this.at]; }
+  set(screen) { this.screen = Math.max(this.goal, screen); this.quick = Math.max(this.goal * .85, screen * 1.05); }
+  // a pause or a new film: what was seen before does not count
+  clear() { this.l = []; this.sum = 0; }
+  feed(o) {
+    this.l.push(o); this.sum += o.frame; if (this.half ? this.sum < this.half || this.l.length < 4 : this.l.length < WINDOW) return false; this.sum = 0; const L = this.l, told = L.filter((x) => x.card != null), script = mid(L.map((x) => x.script)), frame = mid(L.map((x) => x.frame)), k = this.goal / 10, card = told.length > L.length / 2 ? mid(told.map((x) => x.card)) : null; this.l = []; this.last = { card, script, frame };
+    // without a card time: a picture that comes late although the script is short is the work of the card
+    const slow = card != null ? card > HIGH * k : frame > this.screen * 1.12 && script < frame * .6, busy = script > 7 * k, easy = script < 5 * k && (card != null ? card < LOW * k : frame < this.quick);
+    if (slow && this.at < STEPS.length - 1 || busy && this.at < 2) { if (this.up) this.hold = Math.min(40, this.hold * 2); this.up = false; this.at++; this.calm = 0; this.changes++; return true; }
+    this.calm = easy ? this.calm + 1 : 0; if (this.calm >= this.hold && this.at) { this.at--; this.calm = 0; this.up = true; this.changes++; return true; } return false;
+  }
+}
+export class Card {
+  constructor(renderer) { this.gl = renderer.getContext(); this.x = this.gl.getExtension('EXT_disjoint_timer_query_webgl2'); this.ms = null; this.wait = []; this.free = []; this.on = false; }
+  begin() { const { gl, x } = this; if (!x) return; while (this.wait.length && gl.getQueryParameter(this.wait[0], gl.QUERY_RESULT_AVAILABLE)) { const q = this.wait.shift(); if (!gl.getParameter(x.GPU_DISJOINT_EXT)) this.ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; this.free.push(q); } if (this.wait.length > 6) return; const q = this.free.pop() || gl.createQuery(); gl.beginQuery(x.TIME_ELAPSED_EXT, q); this.wait.push(q); this.on = true; }
+  end() { if (this.on) { this.gl.endQuery(this.x.TIME_ELAPSED_EXT); this.on = false; } }
+}
