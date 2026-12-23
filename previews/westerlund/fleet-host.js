@@ -11,7 +11,7 @@ import { body as rigid, LIMIT } from './collide.js';
 import { Solids, LIMITS, leg } from './fx-bounce.js';
 import { FRONT, load } from './blast.js';
 export { STEP };
-export const PIECE = 9, POD = 7, RIB = 13, HEAD = 10, SPHERES = 4; // numbers for the ball round all pieces: middle, radius. For one piece: id, turn (4), place (3), power. For one pod: place, direction, burn. For one torn frame: cell, matrix (3 x 4)
+export const PIECE = 10, POD = 7, RIB = 13, HEAD = 10, SPHERES = 4; // numbers for the ball round all pieces: middle, radius. For one piece: id, turn (4), place (3), power, speed of its fastest corner (m/s). For one pod: place, direction, burn. For one torn frame: cell, matrix (3 x 4)
 const HOT = 8, CALM = 3;              // steps after the last break in which each step looks for collisions, and how many steps one look covers after that
 LIMITS.reach = 1500; LIMIT.work = 2500;                   // half of what one ship alone may look at in a step: here many ships break together
 const RIBS = 40;                    // cells that get torn frames in one step of one ship. The flash hides the wait
@@ -43,7 +43,7 @@ export class Host {
     return p;
   }
   // nothing to do: get ONE thing ready that a first hit needs. The balls of a hull near by (one time for each class, up to 130 ms), the simulation of a ship, the code itself. False: all is ready
-  prepare(L) { for (const s of L) if (this.solids.ready(s.solid)) return true; for (const s of L) if (!s.sim && s.own !== false) { s.sim = this.fresh(s); return true; } if (this.drilled || !L.length) return false; this.drilled = true; this.drill(L[0]); return true; }
+  prepare(L) { for (const s of L) if (this.solids.ready(s.solid)) return true; for (const s of L) if (!s.sim && s.own !== false) { s.sim = this.fresh(s); return true; } if (this.drilled || !L.length || !this.thread) return false; /* on the page itself it would stop the page for most of a second */ this.drilled = true; this.drill(L[0]); return true; }
   // one time, before the fight: some hits on a ship that nobody sees, so that the browser has compiled this code when the first real hit comes
   drill({ K }) { for (let k = 0; k < 2; k++) { const S = this.fresh({ K, seed: k + 1 }); S.world.solo = false; for (let i = 0; i < 24; i++) { if (i % 8 === 0) { const c = S.main.chunks.values().next().value; if (c?.cells.length) S.hit(S.place(c, c.u.cells[c.cells[c.cells.length >> 1]]), i ? 'torpedo' : 'siege', [0, 0, 1]); } S.step(); S.world?.step(STEP); } } }
   packet() { const b = this.pool.pop(); return { f: b?.f || new Float32Array(1 << 16), n: b?.n || new Int32Array(1 << 15), nf: 0, nn: 0, ev: [] }; }
@@ -69,7 +69,7 @@ export class Host {
     let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
     for (const c of S.chunks) { if (!c.cells.length) continue; const b = c.body; let q = b.q, v; if (c.pre) { q = qmul(b.q, c.pre.q); v = [c.pre.p[0] - b.com[0], c.pre.p[1] - b.com[1], c.pre.p[2] - b.com[2]]; } else if (c.live) { const a = c.u.ang / 2, w = sin(a), h = [c.u.axis[0] * w, c.u.axis[1] * w, c.u.axis[2] * w, Math.cos(a)], g = turnBy(h, c.u.at); q = qmul(b.q, h); v = [c.u.at[0] - g[0] - b.com[0], c.u.at[1] - g[1] - b.com[1], c.u.at[2] - g[2] - b.com[2]]; } else v = [-b.com[0], -b.com[1], -b.com[2]]; v = turnBy(b.q, v); const d = c.on === 0 ? S.t - c.off : -1;
       f[o] = c.id; f[o + 1] = q[0]; f[o + 2] = q[1]; f[o + 3] = q[2]; f[o + 4] = q[3]; f[o + 5] = v[0] + b.p[0]; f[o + 6] = v[1] + b.p[1]; f[o + 7] = v[2] + b.p[2]; f[o + 8] = c.bit ? 0 : d < 0 ? 1 : d < 1.6 ? (1 - d / 1.6) * (sin(d * 41) > -.2 ? 1 : .15) : 0; 
-      const m = c.mid || [0, 0, 0], e = turnBy(q, m), R = c.R || K.spec.len, x = e[0] + f[o + 5], y = e[1] + f[o + 6], z = e[2] + f[o + 7]; x0 = min(x0, x - R); y0 = min(y0, y - R); z0 = min(z0, z - R); x1 = max(x1, x + R); y1 = max(y1, y + R); z1 = max(z1, z + R); o += PIECE; }
+      const m = c.mid || [0, 0, 0], e = turnBy(q, m), R = c.R || K.spec.len, x = e[0] + f[o + 5], y = e[1] + f[o + 6], z = e[2] + f[o + 7]; x0 = min(x0, x - R); y0 = min(y0, y - R); z0 = min(z0, z - R); x1 = max(x1, x + R); y1 = max(y1, y + R); z1 = max(z1, z + R); f[o + 9] = sqrt(b.v[0] * b.v[0] + b.v[1] * b.v[1] + b.v[2] * b.v[2]) + sqrt(b.o[0] * b.o[0] + b.o[1] * b.o[1] + b.o[2] * b.o[2]) * (sqrt((m[0] - b.com[0]) ** 2 + (m[1] - b.com[1]) ** 2 + (m[2] - b.com[2]) ** 2) + R) + (c.live && !c.pre ? Math.abs(c.u.w || 0) * R : 0); o += PIECE; }
     f[nf0] = (x0 + x1) / 2; f[nf0 + 1] = (y0 + y1) / 2; f[nf0 + 2] = (z0 + z1) / 2; f[nf0 + 3] = sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2) / 2;
     for (const q of S.pods) if (q.ok) { f[o] = q.p[0]; f[o + 1] = q.p[1]; f[o + 2] = q.p[2]; f[o + 3] = q.d[0]; f[o + 4] = q.d[1]; f[o + 5] = q.d[2]; f[o + 6] = q.burn; o += POD; }
     // who holds each cell now: only what changed
