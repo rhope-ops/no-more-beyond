@@ -1,31 +1,30 @@
 # Plan: pirates, law and crime (ordered by the Maintainer, 2026-12-23; pure modules, no pictures)
 
-**Outcome.** Crews desert real fleets with their real ship, live as small groups of pirates, and end. Each faction judges crimes by its own law, and only what it knows. The player can fight, pay, hire, join or lead them. Done = the tests below pass over many seeds, in a light world and in the real war of `intel-run.js`.
+Status: reviewed on 2026-12-23 (5 MAJOR, 7 MINOR, all accepted, worked into this text).
 
-**Problem.** "Pirates are not a faction: any faction's ship can turn up stolen." Today nobody deserts, a ship that leaves a fleet does not exist, and no deed has a law or a witness.
+**Outcome.** Crews desert real fleets with their real ship, live as small groups of pirates, and end. Each faction judges crimes by its own law, and only what it knows. The player can fight, pay, hire, join or lead them. Done = the tests below pass.
 
-**Designs, simplest first**
-1. A spawn table: every N days a group appears, scaled by war. Small, but ships come from nothing, and a victory changes nothing. Against the order.
-2. A ledger of ships with two rates: ships move between lists (fleet, pirates, wreck, sold), driven by named causes. Groups are plain data with a leader; each acts once a day through one object `W` (the world port). Law is a second module that reads reports only.
-3. Pirates as more fleets of the war (`War.fleets`, an own faction id). Reuses hunts and scouts, but the war needs a home, a yard, a purse and an owner for each fleet, and it would make them a faction.
-**Choice: 2.** Every ship has a past, thousands of days run in seconds, the war file stays as it is, and the joined game or the economy replaces one function of `W` at a time.
+**Problem.** "Any faction's ship can turn up stolen." Today nobody deserts, a ship that leaves a fleet does not exist, and no deed of a stranger has a law.
 
-**Modules** (all state is plain data, so a run can save it; each draw has its own key: seed, day, id, purpose)
-- `pirates-data.js`: numbers, traits, tactics, and the switch `FIRM = null` (later: a faction id, a name, a home; then groups help each other and have a standing. Nothing else changes).
-- `pirates.js`: `step(P, W, L)`. *Desert:* strain of a ship = no pay, low mood, lost battles, hunger, days from home, conversion (Reach), each 0 to 1; the chance is steep above a threshold, so a content fleet loses nobody. ASI and Xenoforms never. The same ship object leaves the fleet with its wear, packs and people. *Group:* 1 to 5 ships, one leader (name, kind, skill, 2 traits). Lone ships look for a group nearby. *Day:* hide, hunt, sell, move, repair with loot, quarrel (shares, losses, traits), split. *End:* caught, destroyed, amnesty (home to a fleet), sold for scrap, starved out, hired.
-- *Tactics* follow the real strength (`might`) and the believed one of the prey: threat first (most take a payment), ambush from a hiding place, engines first, take cargo or people, run from anything stronger. `styleOf()` gives the plan words of `battle.js` for a fight by hand.
-- `law-data.js`, `law.js`: nine crimes x factions: how grave, only in own space or against own people everywhere, punishment, bounty, price of a pardon, how long it is remembered. `deed()` gives the truth to nobody; `witness()` makes reports with a delay by hops, relay and pods as in the war; `arrive()` opens a case against a *look* (ship and paint), and a name only if somebody knew it. A repaint breaks that link until somebody recognises the ship. Bounties send real fleets. `opinion()`: what others think of it.
-- `pirates-player.js`: what the player can do with a group and what it costs, deserters as crew, outlaw state, `crewSays()`: opinion of each crew member from faction, traits and the deed.
-- `pirates-world.js`: `W` on the real war. `pirates-try.mjs`: `W` as a small stand-in for tests (fleets with pay, mood, hunger; traffic with real cargo; yards that build from metal).
+**Designs.** (1) A spawn table scaled by war: small, but ships come from nothing. (2) A ledger: ships move between lists (fleet, pirates, wreck, scrap) by named causes; groups are plain data that act once a day through one object `W`. (3) Pirates as fleets of `War`: needs a home, a yard and an owner, so it makes them a faction. **Choice: 2.**
 
-**What can go wrong**
-- Ships from nothing or in two lists. One function `move()` changes the list; a test counts every id each day.
-- They die out for good or flood. Inflow follows strain; outflow grows with their number (less prey each, more bounties). No hidden refill: in a rich peace there may be none for a year, and they come back with the next hard war.
-- The law knows the truth. `law.js` has no access to `P`; test: an unseen deed leaves its state byte for byte the same.
-- The war changes for tests that exist: no edit in `intel-run.js`; without a call to `step()` a war is the same.
-- Too slow: a real fight (`clash`, about 0.1 s) only where a fleet meets a group; robbery of a hauler is a rule, not a battle.
-- Goods from nothing: loot leaves the hauler, the sale goes through `W.sell()` (economy later).
-- Cartoon pirates: words, names and paint are plain: painted-over numbers, no emblem, no costume.
-- Farming by the player (hire, betray, take the bounty): each act is a deed, and the group and the law remember it.
+**Modules** (state is plain data; each draw has its own key: seed, day, id, purpose)
+- `pirates-data.js`: numbers, traits, and the switch `FIRM = null` (later a faction id, a name, a home: then groups do not fight each other, help each other, and stand under one name).
+- `pirates.js`: `step(P, W, L)`. *Mutiny* follows answers 13 and 15: only at very low mood and with an officer who supports it. Some stay loyal: the mutiny can fail; if it wins, the loyal ones go home in boats and tell. Reach: a mind that flees its conversion. ASI and Xenoforms: never. People who only leave at a dock belong to the crew session. *Group:* 1 to 5 ships, the ships of the player count too. Each ship has its captain (name, skill, 2 traits); one leads. *Day:* hide, hunt, sell, move, mend, buy guns with loot (one of `PACKS`), quarrel, split. *End:* caught, destroyed, amnesty, scrap, starved.
+- *Tactics:* demand first, ambush from a hiding place, engines first, cargo or people, run from what is stronger. `styleOf()` gives the words of `battle.js`. Strength is `might` by the faction that built each hull; `clash` takes one faction for a side, so it gets the one that is nearest to the true sum.
+- `law-data.js`, `law.js`: the table below. `tell()` makes reports (boats, stations, fleets at the place, last message) with the delays of the war; `arrive()` opens a case against a *look* (hull and paint), and against a name only if somebody knew it. For the player no second witness: `fromNews(L, C)` reads `C.news` of `leaders-know.js`; standing and the bounty on the player stay there, sentence, fine and pardon are here.
+- `pirates-player.js`: meet, pay, hire, trade, join, lead, take in deserters, inform; `crewSays()`; `outlaw()`.
+- `pirates-war.js`: `W` on the real war. `pirates-try.mjs`: `W` as a light world for many seeds.
 
-**Test** (`pirates.test.mjs`, `law.test.mjs`): 200 seeds x 3 years in the light world, 4 real wars x 120 days. War, no pay and hunger each raise the number alone; peace with pay lowers it. No group above 5; share of all ships stays under a bound; after zero they return when strain returns. Each end happens. Every ship id is in one list on every day. Same crime, different answer in the Reach, The Congress, ASI, Spacers and Union. Unseen = unknown. Save and load in the middle give the same run.
+| `W` | in the real war |
+|---|---|
+| fleets, ships, wear, wars, stations, scouts, fights (`clash`), way home, amnesty | real. `take()` refuses a ship in a yard, removes an empty fleet and writes `P.out`, so its owner misses it. `fight()` does the bookkeeping of a lost ship |
+| mood | derived: lost fights, wear, days out, metal of the owner. The crew session replaces it |
+| loads, buyers | derived: the metal that a site sends home; what is robbed is taken from its owner. The economy replaces it |
+| food | stand-in |
+
+**Law, a proposal for the Maintainer** (0 = no crime, 3 = the worst): attack / robbery / demand / killing / smuggling / slavery / desertion / robbing its dead / forbidden technology. Union 2 2 1 3 1 3 2 1 1 · Federation 2 2 1 2 2 0 3 2 1 · Navy 2 1 1 3 1 3 1 2 1 · NMB 1 2 2 1 2 1 2 2 3 · Spacers 2 2 1 3 0 3 0 3 0 · UIC 1 1 1 3 0 3 0 2 2 · Congress 1 1 0 3 0 3 1 1 2 · Reach 1 0 0 2 0 0 3 0 3 · ASI 2 2 2 0 0 0 0 0 3. Demiurge things stay with the hunt of the leaders and run sessions.
+
+**What can go wrong.** A ship in two lists: one function moves it, a test counts all each day. · No pirates for good, or a flood: inflow follows mood, outflow grows with their number; no hidden refill. · The law knows the truth: `law.js` never gets `P`. · An empty pass in the real war: a test asks for a least number of mutinies and ends. · Farming by the player: each act is a deed, and groups remember it. · Cartoon pirates: plain words, painted-over numbers, no emblem.
+
+**Test, numbers fixed before the code.** Light world, 200 seeds x 2 years: at middle strain 2 to 12 % of all ships are pirates on average, never over 20 %; at high strain never zero for more than 120 days after the first; war, no pay and hunger, each alone, raise the mean at least 1.5 times; calm: under a third of the middle. No group over 5, the player's ships counted. Each end happens. Each ship is in one list on each day. Same crime, other answer by faction. An unseen deed leaves the law the same, byte for byte. Save and load in the middle give the same run. Real war, 4 x 90 days: at least 8 mutinies, 3 ends, ledger exact.

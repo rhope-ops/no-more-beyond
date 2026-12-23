@@ -15,7 +15,7 @@ export const VOCAB = {
   cargo: ['containers', 'hold'],
   goods: ['food', 'ore', 'parts', 'supplies', 'water', 'fuel', 'nevenite', 'xenotech'],
   job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher', 'survivor', 'envoy'],
-  state: ['wreck', 'damaged', 'adrift', 'abandoned', 'besieged', 'hidden', 'building', 'intercepted', 'open', 'shut'],
+  state: ['wreck', 'damaged', 'adrift', 'abandoned', 'besieged', 'hidden', 'building', 'intercepted', 'open', 'shut', 'stolen'],
   war: ['front'], hide: ['place'], // a place where ships of enemy factions are; a place where a ship can lie hidden
   mood: ['grand', 'homely'],
   story: ['relic', 'debt', 'family', 'faith', 'spoils', 'secret'],
