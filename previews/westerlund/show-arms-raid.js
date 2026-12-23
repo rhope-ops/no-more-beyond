@@ -254,7 +254,6 @@ async function tenSeconds(ctx) {
   return f.view();
 }
 const VERSIONS = {
-  c1: ['Soft Landing', 'Jovian Systems Navy, on the hull of a Combine cruiser. First a call to stand down. Then three black slabs without a light, a seal, four small cutters and sleep. Nobody is missing.', softLanding],
   c2: ['Hostile Takeover', 'No More Beyond. Two people walk over the hull, cut one gun and one circle, and take one part. After that the ship is theirs.', hostileTakeover],
   c3: ['Light Fingers', 'Spacers Guild. Three rigs with five feet fall on a hull with cold engines, burn through four mounts, clamp a sensor drum and leave.', lightFingers],
   l1: ['Pattern 9 Assault', 'Extrasolar Union. Carriers walk through laser fire behind their own armor, burn a square door, and people go in. Who gives up, lives.', assault],
@@ -263,5 +262,9 @@ const VERSIONS = {
   a2: ['The same question', 'The Congress, from the inside. Three bodies with one voice ask each person. One person says yes, and a fourth body opens its light.', sameQuestion],
   a3: ['Store room 9', 'Perdition’s Reach, from the inside. Something walks on the roof and cuts a ring. Three people go into its mass. One is kept, to become a pilot.', storeRoom9],
   a1: ['Dissenting Vote', 'The Congress. Seven bodies, one mind and one line of light. It asks each person, and more bodies come out than went in.', dissentingVote],
+};
+// out of the list, and kept here: the Navy never boards (the Maintainer, 2026-12-23)
+export const ARCHIVED = {
+  c1: ['Soft Landing', 'Jovian Systems Navy, on the hull of a Combine cruiser. First a call to stand down. Then three black slabs without a light, a seal, four small cutters and sleep. Nobody is missing.', softLanding],
 };
 export const raid = { id: 'raid', group: 'combat', name: 'Boarding suits at work', brief: 'The new suits on a real hull, from close by. Each faction cuts in another way, and wants another thing.', dirs: { c: 'Take a thing', l: 'By force', a: 'Take the people' }, versions: VERSIONS };

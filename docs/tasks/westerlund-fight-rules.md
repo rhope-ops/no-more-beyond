@@ -40,4 +40,4 @@
 3. Test 25, boarding in 15% of fights: No More Beyond only against ships with something interesting. Today: Federation 12 of 32, Union 6 of 32, No More Beyond 0 of 80, because the ship of the test has nothing that it wants.
 4. Test 10, the beam: the same limit with 400 fights in place of 24.
 
-**Open.** After the merge of `claude/westerlund-intelligence`: write `intel-film.js` and `intel-odds.js` again, and measure `strength.js` one time. `raid-c1` shows the Navy boarding, against the new words: the coordinator decides.
+**Open.** After the merge of `claude/westerlund-intelligence`: write `intel-film.js` and `intel-odds.js` again, and measure `strength.js` one time. `raid-c1` (the Navy boards) is out of the list; its code stays in `show-arms-raid.js`, `ARCHIVED`. The picture sheet `stills/sheets/raid.jpg` must be written again (`sheets.py`). The four proposed test texts wait for the Maintainer.
