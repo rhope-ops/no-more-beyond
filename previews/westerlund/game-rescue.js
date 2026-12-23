@@ -1,5 +1,6 @@
 // Rescue, a stand-in: who is near hears the call and comes. The session "Rescue, salvage and towing" replaces this file
 import { rel } from './game-core.js';
+import { point } from './game-hex.js';
 import { newShip, START, welcome } from './game-me.js';
 export const FEE = 6000, LOAN = 25000;                          // credits. Samples. LOAN: an old ship from your employer
 export default {
@@ -12,8 +13,9 @@ export default {
     tow(w, my, x) { const s = w.ships[w.me.ship]; if (!s?.at || welcome(w, s.at)) return { ok: false, why: 'You need no tow here.' }; const to = harbour(w, s.at); if (!to) return { ok: false, why: 'Nobody answers.' }; if (!x.pay('me', w.places[to].own, FEE, 'tow')) my.debt += FEE; x.go(w.me.ship, to, 12); return { ok: true, days: 12, credits: -FEE }; },
     repay(w, my, x, { credits = Infinity } = {}) { const n = Math.floor(Math.min(credits, my.debt, w.money.me || 0)); if (n <= 0) return { ok: false, why: my.debt ? 'You have no money.' : 'You have no debt.' }; x.pay('me', w.me.faction, n, 'debt'); my.debt -= n; return { ok: true, credits: -n }; },
   },
+  asks: { days: (w, my) => my.call?.days ?? null },
   view: (w, my) => ({ call: my.call, debt: my.debt }),
 };
-const far = (w, a, b) => { const p = w.places[a]?.pos || [0, 0, 0], q = w.places[b].pos; return Math.hypot(p[0] - q[0], p[2] - q[2]); };
+const far = (w, a, b) => { const p = point(w, a) || [0, 0, 0], q = w.places[b].pos; return Math.hypot(p[0] - q[0], p[2] - q[2]); };
 // the nearest port that lets the player in. The employer always does, whatever happened
 export const harbour = (w, at) => Object.keys(w.places).filter((p) => welcome(w, p) || w.places[p].kind === 'capital' && w.places[p].own === w.me.faction).sort((a, b) => far(w, at, a) - far(w, at, b))[0];
