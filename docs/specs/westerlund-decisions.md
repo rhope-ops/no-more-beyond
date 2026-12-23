@@ -698,3 +698,9 @@ What follows:
 ## The ship hub shows the real ship and its crew at work (the Maintainer, 2026-12-23, word for word)
 
 - "the ship hub/management screen needs to show every category of ship modules and in real time go to each where crew are so they can be moved/swapped to better optimize their work. show them working, too. just like the shipyard/builder actually adds and removes modules so the player sees their ship as it really is"
+
+## Leaders know only what is reported (the Maintainer, 2026-12-23, word for word)
+
+- "correct, intelligence must be passed back to a faction. if the player salvages a module or gets kills and doesn't tell its leaders, they're blind. there must be an incentive to do withhold info. selling or giving it to another faction might yield rewards"
+
+What follows: kills, finds, recovered modules, places and enemy fleets seen are pieces of news in the hands of the player. For each one the player chooses: report it, keep it, sell or give it to another faction. No credit, trust or bounty without a report. Keeping it has its own gain (an own lead in technology, a find not shared, no blame, a better price elsewhere) and its own risk (it comes out through crew, witnesses or spies).
