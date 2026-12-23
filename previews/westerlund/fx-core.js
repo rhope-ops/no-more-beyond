@@ -15,7 +15,7 @@ export const ball = (o) => { const a = rn() * 6.2832, z = rn() * 2 - 1, s = Math
 
 // ---------- the light of a hot body, in linear light with no upper limit. T: thousands of kelvin. The hue is that of a real black body (Wien); the range is pressed together, as film does it
 // one number for slow graphics cards, .5 to 1: fewer steps through gas, and a smaller picture for it. The page can change it at any time: LEVEL.value = .7
-export const LEVEL = { value: 1 };
+export const LEVEL = { value: 1, lite: false }; // lite: a weak computer. Fewer points for each pixel in the pictures behind a glass
 // Fire must not cost frames. Each picture tells this how long it took. The calm frame time is the measure: when pictures with fire take a quarter longer than that, the gas is drawn in fewer steps (1, .75, .5). It goes back up only when the fire is out
 export class Ease {
   constructor() { this.value = 1; this.calm = 16.7; this.t = []; this.last = 0; this.out = 0; }
