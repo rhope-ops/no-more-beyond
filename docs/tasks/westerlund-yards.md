@@ -62,5 +62,5 @@
 | gfd def1 / def2 | `plan-big-gfd.js` | 98 / 85 | 7.4 % / 9.7 % | 3.5 / 3.1 Mt | 17 / 19 days |
 | spc def2 / def3 | `plan-big-spc.js` | 56 / 87 | 6.1 % / 6.7 % | 3.8 / 6.7 Mt | 18 / 25 days |
 
-  yard5 to yard8 have the slip and the gangs of yard1 to yard4 (`build-data.js`), so yard8 is the Sovereign yard and is there at the start. The large plans come only with `plansOf(list, { big: true })`. Open: the ships in the docks and the far lattices are not in a plan, so the picture of the construction does not show them. No More Beyond and the Golden Federation have no `torch` figure (`body-nmb.js`, `body-gfd.js`), which a film of their building needs.
+  yard5 to yard8 have the slip and the gangs of yard1 to yard4 (`build-data.js`), so yard8 is the Sovereign yard and is there at the start. The large plans come only with `plansOf(list, { big: true })`. The ships in the docks and the far lattices are not in a plan, but the picture of the construction shows them (`build-dock.js`): a lattice comes with the later one of the two sections that it joins, and the ships grow in the docks after the yard is complete (first keel after half a day, then one each 18 hours, 4 days for each; sample). Every crew that builds has a tool: a torch, The Congress a crystal, the metahumans a gland that lays down bone.
 - Not measured: frame rate on a graphics card.
