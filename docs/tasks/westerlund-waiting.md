@@ -107,6 +107,7 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | # | Question | Options, REC first |
 |---|---|---|
 | 34 | The direction of the three ships (branch claude/westerlund-demiurge, previews/westerlund/stills/new/demi-ship-iris.jpg, -bud.jpg, -knot.jpg; soon also a picture of each beside its Xenoform relative) | A all three, the knot repaired first (REC) · B only some · C none |
+| 36 | The three ruins (same folder: demi-ruin-well.jpg, a shaft into the sky of a million years ago; demi-ruin-sea.jpg, water falls up into a hanging sea; demi-ruin-bridge.jpg, stone leaves lie down before a walking person) | A all three (REC) · B only some · C none |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
