@@ -6,7 +6,7 @@ export const KINDS = {
   mine: { name: 'Mine', from: 'camp', need: { plate: 6e5, parts: 5e5, electronics: 1e4 }, least: 4, people: 16, beds: 24, store: 6e6, ground: ['ore', 'ice'] },
 };
 export const GROUND = { rocks: ['ore', 1.6e8, 4.2e8], moon: ['ore', 3e8, 8e8], ring: ['ice', 1.8e8, 4.8e8], ice: ['ice', 1.6e8, 4.2e8] }; // what a hex gives: rock, from kg, to kg
-export const DIG = { day: { ore: 1.5e5, ice: 1.8e5 }, yield: .68, spare: .002, hand: .35 };                 // kg of rock in a day at full work. yield: a small furnace against a refinery. spare: machine parts for each kg of rock. hand: what a camp digs without machines, share of a mine: enough for the pay, and it helps to build the mine
+export const DIG = { day: { ore: 1.5e5, ice: 1.8e5 }, yield: .68, spare: .002, hand: .35, heap: .25 };                 // kg of rock in a day at full work. yield: a small furnace against a refinery. spare: machine parts for each kg of rock. hand: what a camp digs without machines, share of a mine: enough for the pay, and it helps to build the mine. heap: share of the store at which a camp stops to dig
 export const ASSEMBLE = 1500;                                             // kg of machine parts and electronics that one person puts in place in a day. Plate: GANG in build-data.js
 export const QUIET = .7;                                                   // work of a mine that shows no light and few flights
 export const EAT = { food: 1.8, supplies: 5 }, RESERVE = 90;              // kg for each person and day (food: decisions of 2026-12-23). RESERVE: days that stay in the store when goods are sold
