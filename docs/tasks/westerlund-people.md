@@ -39,3 +39,29 @@ Done = a person who sees a still and a motion strip beside the skies and blasts 
 - The parent or another session changes the same film: only the figure calls change there; merge often.
 
 **Test** `body.test.mjs` (joins the full lane): height of the body in the suit 7.5 to 8 heads, joint limits hold in all cycles, a planted foot moves less than 5 mm, one boot is always on the deck in the magnet walk, no loose part, triangle limits for each level, faction table. Pictures by eye, near and far.
+
+**Light level** (asked 2026-12-22, for integrated graphics). On when the governor of `show.js` sets LEVEL below 1. People: middle mesh at most, no surface noise, two kinds in a mixed crew, nothing under 12 points. Rigs: no surface noise, and small parts go until half of the triangles are left, but never a part larger than .3 m (so the Reach and the No More Beyond suit keep almost all; the Congress keeps all, because the small parts are its skin). At every level all copies of a rig are one draw call for each level of detail (`show-herd.js`). Draw calls and triangles with shadows, before (abb78d2), full, light:
+
+| Film, second | Before | Full | Light |
+|---|---|---|---|
+| raid a1, 5 / 31 | 141, 302k / 169, 312k | 45, 302k / 45, 312k | 45, 270k / 45, 271k |
+| raid c1, 6 / 13 | 191, 583k / 170, 573k | 91, 538k / 70, 528k | 91, 467k / 70, 457k |
+| raid l1, 6 / 14 | 69, 412k / 66, 324k | 63, 361k / 60, 273k | 63, 288k / 60, 199k |
+| raid c2, 6 / 14 | 55, 154k / 50, 152k | 53, 142k / 48, 140k | 53, 123k / 48, 121k |
+| raid a3, 6 / 14 | 32, 279k / 34, 289k | 32, 278k / 34, 269k | 32, 276k / 34, 267k |
+| disable l3, 6 / 12 | 63, 330k / 65, 350k | 61, 316k / 61, 355k | 61, 295k / 61, 334k |
+| dig a1, 5 / 14 | 46, 639k / 51, 644k | 42, 639k / 47, 644k | 42, 634k / 47, 638k |
+| board a3, 16 | 43, 348k | 43, 310k | 43, 310k |
+| board a1, c3, 16 | 65, 86k; 81, 634k | the same | the same |
+
+After the merge with claude/westerlund-speed 640b18c (lighter hulls, step "light hulls, no shadows"), full quality and that step:
+
+| Film, second | Full | Light step |
+|---|---|---|
+| raid a1, 5 / 31 | 46, 279k / 46, 295k | 36, 197k / 36, 200k |
+| raid c1, 6 / 13 | 91, 386k / 71, 414k | 82, 209k / 64, 240k |
+| raid l1, 6 / 14 | 63, 298k / 60, 252k | 45, 144k / 50, 117k |
+| raid a3, 6 / 14 | 32, 206k / 34, 215k | 27, 168k / 29, 177k |
+| raid c2, 6 / 14 | 53, 117k / 48, 115k | 34, 61k / 34, 59k |
+
+The level is chosen in the same picture, from its own camera (`watch()` in `body.js`), so a cut, a pause or a still needs no second picture. What is left in the heavy films is ships, rooms and ground, not people.
