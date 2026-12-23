@@ -37,6 +37,7 @@ Limits that a test can measure: at most 72 blocks; a gray mass, not black; a fre
 | Artifacts, 3 films; Keeper, 3 forms | `show-demi-relics.js`, `body-dem.js` | `demi-artifacts.jpg` |
 | Ships Sill and Lintel; structures Latch, Embrasure, Keep | `fleet-dem.js` | `demi-ships.jpg` |
 | Technology, beliefs, Keeper rules | `demi-lore.js` | none |
+| Part of the one world: ruins, one piece, one mind | `join-demis.js` (contract: `westerlund-world.md` of the world session) | none |
 | 7 quests, 1 with the reward | `quests-demi.js`, faction `dem` | none |
 | Hearth, 3 versions | `show-hearth.js` | `demi-hearth.jpg` |
 
@@ -50,4 +51,4 @@ Limits that a test can measure: at most 72 blocks; a gray mass, not black; a fre
 5. Name of the gates. A: Precursor Gates stay, and people say Demis for the builders (**REC**). B: Demiurge Gates.
 6. How often. A: a work in about 4 of 10 systems (**REC**). B: in 1 of 10.
 
-**Weak points.** The two ships are plain when they are shut. The skin of the Keeper shows soft stains from near. Nothing of the technology is in the fight. Frames per second on a graphics card are not measured.
+**Weak points.** The two ships are plain when they are shut. The skin of the Keeper shows soft stains from near. In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps the reactor at work; Still Door and As It Was work outside a fight; the other seven do nothing yet (`NOT_YET` in `join-demis.js`). Frames per second on a graphics card are not measured.
