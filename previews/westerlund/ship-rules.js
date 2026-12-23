@@ -5,7 +5,8 @@
 //   save(design), load(text)  one short line of text. toShip(design): the ship for battle.js
 // Design: { v: 1, name, n: sections of 12 m, parts: [[id, x, t, op]], armor: [[index in parts, side, mm]] }. x: first section. t: face, 0 top, 1 right, 2 bottom, 3 left. op: 'person' or 'machine' at a station
 // fault: the ship does not work. note: it works, and the captain must know this. Every number is a sample, if the line does not say law or measured
-import { PARTS, better, cls, form } from './parts.js';
+import { PARTS, cls, form } from './parts.js';
+import { crafted } from './makers.js';
 import { ship as living, word, LOOP, RISE, FIELD } from './yard-life.js';
 import { HOT } from './battle.js';
 import { open, DEPARTMENTS } from './staff.js';
@@ -33,9 +34,10 @@ export const area = ({ seat, len }, side) => (side === 'sides' ? (seat === 'ring
 const people = (id, op) => (RUNS.has(PARTS[id].kind) ? PARTS[id].seats : op === 'person' && PARTS[id].run === 'inter' ? PARTS[id].seats || 1 : 0); // a part that runs alone has no station, so nobody boards for it
 // a part that the yard can really place. Only own names of the table: 'constructor' is no part
 export const real = (id) => typeof id === 'string' && Object.hasOwn(PARTS, id) && Object.hasOwn(SEATS, id);
-export function sheet(d) {
+// marks: the parts that are saved modules, by their seat 'part.x.t': Map(seat -> { maker, grade, perk, level }) (yard-modules.js)
+export function sheet(d, marks = null) {
   const rows = Array.isArray(d?.parts) ? d.parts : [], bad = !Array.isArray(d?.parts) || !Number.isInteger(d.n) || d.n < 1, plates = (Array.isArray(d?.armor) ? d.armor : []).filter(Array.isArray); d = { ...d, n: bad ? 1 : d.n, armor: plates };
-  const parts = rows.map((q) => { const [id, x, t = 0, op] = Array.isArray(q) ? q : []; return real(id) ? [id, x, t, op] : ['?', x, t, op, id == null ? 'a line without a name' : String(id)]; }).map(([id, x, t, op, what]) => ({ ...(what && { what }), id, x, t, op, n: 1, eff: 1, hand: PARTS[id]?.run !== 'inter' || RUNS.has(PARTS[id].kind) || !!op })), known = parts.filter((p) => !p.what);
+  const parts = rows.map((q) => { const [id, x, t = 0, op] = Array.isArray(q) ? q : []; return real(id) ? [id, x, t, op] : ['?', x, t, op, id == null ? 'a line without a name' : String(id)]; }).map(([id, x, t, op, what]) => ({ ...(what && { what }), ...marks?.get(`${id}.${x}.${t}`), id, x, t, op, n: 1, eff: 1, hand: PARTS[id]?.run !== 'inter' || RUNS.has(PARTS[id].kind) || !!op })), known = parts.filter((p) => !p.what);
   const armor = sum(d.armor || [], ([i, side, mm]) => (parts[i] && SEATS[parts[i].id] ? area(SEATS[parts[i].id], side) * (Number.isFinite(mm) ? mm : 0) * ARMOR.t : 0)), core = new Set(); for (const p of known) if (['core', 'ring', 'stern', 'bow'].includes(SEATS[p.id].seat)) for (let i = 0; i < SEATS[p.id].len; i++) core.add(p.x + i);
   return { from: 'design', bad, len: d.n * S, sections: d.n, tonnes: d.n * 38 + sum(known, (p) => PARTS[p.id].mass) + Math.round(armor), parts, armor: d.armor || [], placed: true, level: 1, loop: null, crew: sum(known, (p) => people(p.id, p.op)), machines: sum(known.filter((p) => p.op === 'machine' && PARTS[p.id].run === 'inter' && !RUNS.has(PARTS[p.id].kind)), (p) => (PARTS[p.id].civil ? PARTS[p.id].seats : 1)) /* MW: one body at a gun, one at each seat of a workshop */, beds: sum(known, (p) => PARTS[p.id].beds || 0), free: Math.max(0, d.n - core.size) };
 }
@@ -46,7 +48,7 @@ export const ofScreen = (s) => { const q = sheet(fromScreen(s)); q.parts.forEach
 
 // ---------- the numbers. rest: guns silent, drives on. fight: all guns fire too. The formula is that of engine() in battle.js: the reactor gives what is asked, its waste and all that the ship uses become heat, and light leaves
 export function measure(q) {
-  const P = q.parts.filter((p) => PARTS[p.id]).map((p) => { const T = better(PARTS[p.id], p.level || q.level); return { ...p, T: p.kind && p.kind !== T.kind ? { ...T, kind: p.kind } : T }; }), of = (...k) => P.filter((p) => k.includes(p.T.kind) && p.eff > 0), all = (l, k) => sum(l, (p) => (p.T[k] || 0) * p.n * p.eff), c = cls(q.len), R = of('reactor'), guns = of('gun').filter((p) => p.hand), rads = of('radiator'), ice = of('cold');
+  const P = q.parts.filter((p) => PARTS[p.id]).map((p) => { const T = crafted(PARTS[p.id], p, p.level || q.level); return { ...p, T: p.kind && p.kind !== T.kind ? { ...T, kind: p.kind } : T }; }), of = (...k) => P.filter((p) => k.includes(p.T.kind) && p.eff > 0), all = (l, k) => sum(l, (p) => (p.T[k] || 0) * p.n * p.eff), c = cls(q.len), R = of('reactor'), guns = of('gun').filter((p) => p.hand), rads = of('radiator'), ice = of('cold');
   const out = all(R, 'out'), waste = R[0] ? R[0].T.heat / R[0].T.out : 0, house = sum(P.filter((p) => !['gun', 'drive', 'folder'].includes(p.T.kind)), (p) => (p.eff ? (p.T.mw || 0) * p.n : 0)) + (q.from === 'design' && q.len > 400 ? q.sections * FIELD : 0) + (q.machines || 0), drive = of('drive').reduce((n, p) => n + p.T.mw * p.n, 0), jump = of('folder').reduce((n, p) => n + p.T.mw * p.n, 0), arms = sum(guns, (p) => p.T.mw * p.n), steady = house + drive + jump;
   const base = out * .03 + sum(of('shield', 'flak', 'belt'), (p) => p.T.mw * p.n) + drive, burn = all(of('drive'), 'heat') + all(of('maker', 'lab').filter((p) => p.hand), 'heat') /* a workshop is warm all day */, light = sum(guns.filter((p) => p.T.arm !== 'rail'), (p) => (p.T.mw - p.T.beam) * p.n), rest = Math.min(out, base) * waste + base + burn, fight = Math.min(out, base + arms) * waste + base + light + burn;
   const K = rads.length ? Math.max(...rads.map((p) => p.T.kelvin)) : 1200, shed = all(rads, 'shed'), loop = q.loop ?? (coolant(q.tonnes) + all(of('sink'), 'sink') / RISE), until = (H) => { if (ice.length) return all(ice.slice(0, 1), 'sink') / Math.max(1e-9, H); /* the fight uses the first cold store only, and no radiator beside it */ let T = K * .85, t = 0; for (; t < 600 && T < K * HOT; t += .5) T += (H - (T > K * .85 ? shed * (T / K) ** 4 : 0)) / loop * .5; return t < 600 ? t : Infinity; };
