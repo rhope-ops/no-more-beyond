@@ -367,3 +367,23 @@ How the builders apply it (working text, not a decision of the Maintainer):
 | Cybernetic human | 3 | 1 | 2 | 2 | 5 at a station, 3 elsewhere | 5 at a station, 3 elsewhere | yes | 2 |
 | Robot | 4 | 3 | 5 | 1 | 3 | 2 | no | 4 |
 | Digital human (The Congress) | 5 | 2 | 5 | 1 | 4 | 4 | yes | 3 |
+
+## Hull paint (the Maintainer, 2026-12-22)
+
+- DEC: "i want to see ships painted/colored now. JSN puts inscrutable geometric designs on their hulls, GF puts elaborate painted designs, Exun puts EXUN followed by ship designation and number like EXUN XXX9443 (XXX shorthand for ship class). Reach has unique "warpaints" designed by their pilots, Congress has nothing at all, NMB has stark lines".
+- "EXUN" is the mark on the hull. In all other visible text the name stays Extrasolar Union.
+- The Spacers Guild is not named in the order. The builder's proposal, until the owner says more: hand-made family marks over the old colors of the parts.
+
+## The Federation has too much gold (the Maintainer, 2026-12-22)
+
+- DEC: "golden federation is now too gold. should be strong accents and contrasts, not overwhelming gold". This limits the earlier order for more gold: the hull is dark, and gold is an accent on edges, bow points and frames.
+
+## Spacers bows, page layout, structures (the Maintainer, 2026-12-22)
+
+- DEC: "many of the new spacers guild ships lost their charm and look too aggressively militant now. i asked for the old version of 2 ships to be saved and want to see the noses fair share, long credit, and hundred cousins to be reverted. "enough" is perfect." So: round old bows on the new bodies of these three; Enough stays; every ship of set A stays.
+- DEC, page: "remove the "new designs" tab and instead have each faction's ships be divided up by size, then category/archetype, then variants thereof."
+- DEC, page: "for non-ships, the next tab is "structures" by size and then category/archetype and variants thereof. i should be able to click on an entry and see it in various states, like construction start to finish, death, etc."
+
+## Intelligence (the Maintainer, 2026-12-22)
+
+- DEC: "have survivors of combat report strategies and fleet compositions back to their faction for construction of new ships and modification of fleets for strategic/tactical edge in future encounters. simultaneously, surveillance of enemy fleets might push another faction to intercept/interdict a fleet if they can defeat it to current fleet comp."

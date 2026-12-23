@@ -1,4 +1,5 @@
 // Module damage: eight ways to show how a ship is hurt. Every hull is the real model with the damage simulation.
+import { nevenite } from './fx-space.js';
 import { Film, THREE, V, ball, ease, mix, plate, rnd } from './show-damage-kit.js';
 
 const D = V(), P = V(), Q = V(), quiet = (s) => { s.scuttles = false; s.nerve = 9; for (const u of s.units) u.fuel.fill(0); };
@@ -75,7 +76,7 @@ export async function damageBoard(ctx) {
 // a3. A slug cuts it in two. Then threads grow out of both open ends, find each other and pull. The loose plates fly home, and the hull closes cell by cell
 export async function mends(ctx) {
   const N = 110, SEG = 8, CUT = 10, f = new Film(ctx, { loop: 21, still: 9.4, fov: 30, sky: { a: '#050308', b: '#341d4a', c: '#12222c', dust: .55 }, sun: 1.7, fill: 1.6 }), a = await f.ship('xft', 'A', 'ship2', { yaw: .25, set: (s) => { quiet(s); s.world = null; } }); f.light(V(), 520);
-  const mat = new THREE.MeshStandardMaterial({ color: '#1a1424', roughness: .25, metalness: .5, emissive: '#6a3cff', emissiveIntensity: .13 }), rope = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true), mat, N * SEG); rope.frustumCulled = false; rope.castShadow = true; f.trash.push(rope.geometry, mat, rope); f.scene.add(rope); f.loose.push(rope);
+  const mat = new THREE.MeshStandardMaterial({ color: '#1a1424', roughness: .25, metalness: .5, emissive: '#6a3cff', emissiveIntensity: .13 }), rope = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true), mat, N * SEG); rope.frustumCulled = false; nevenite(mat, { strand: true }); rope.castShadow = true; f.trash.push(rope.geometry, mat, rope); f.scene.add(rope); f.loose.push(rope);
   const two = [], pivot = [], home = [], ends = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), E = new THREE.Euler(), A = V(), B = V(), X = V(), Y = V(), up = V(0, 1, 0), S3 = V(); let ready = false, grown = 0;
   f.start = () => { ready = false; two.length = pivot.length = home.length = ends.length = 0; rope.count = 0; grown = 0; };
   f.on(1.5, () => { const p = a.hit(CUT, 20, 130, { r: 30, e: 3 }, [0, 0, -1]); a.world(p, P); f.flash(P, 1.6e6, .5); f.boom(P, 56, { embers: 170, gas: 26 }); }); f.on(1.9, () => { const S = a.sim; for (const c of S.chunks) { if (c.bit || !c.cells.length) continue; const n = c.cells.length; for (const i of c.cells) if (Math.abs(c.u.cells[i][0] - CUT) < 15 + 9 * rnd()) c.u.own[i] = -1; c.cells = c.cells.filter((i) => c.u.own[i] === c.id); if (c.cells.length !== n) S.changed.add(c); } S.split([CUT, 0, 0], { e: 1.2, r: 60 }); S.fires.clear(); });
