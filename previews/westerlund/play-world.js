@@ -16,7 +16,7 @@ import { jump } from './play-choice.js';
 export const SOFT_ENEMIES = true;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), spread = (parts, wear) => (wear > 0 ? parts.map((p) => (p.kind === 'none' ? p : { ...p, worn: wear * HURT })) : parts.map((p) => ({ ...p })));
-export function fighter(S, { soft = SOFT_ENEMIES } = {}) {
+export function fighter(S, { soft = SOFT_ENEMIES && S.own !== 'me' /* a hull that the player took keeps its strength */ } = {}) {
   if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
   const hull = HULLS[S.hull] ? S.hull : `any-${Math.min(2, cls(S))}`, h = HULLS[hull], d = dress(hull, S.mods || []), away = new Set(S.gone || []), parts = spread(d.parts, S.wear).map((p, i) => (away.has(i) ? { ...p, kind: 'none', arm: undefined, run: '', seats: 0, plate: null, share: 0 } : p));
   // dress() adds stations for its weapons, and the world counts people by the bare hull. So the same share of them is on board. Who has a station stays first
@@ -30,15 +30,18 @@ export function tame(ship, mass, soft = SOFT_ENEMIES) {
 }
 const r3 = (x) => Math.round(x * 1000) / 1000;
 export const after = (P) => P.map((p, i) => [i, p.kind === 'none' ? 0 : p.ok ? r3(p.hurt) : 1]).filter(([, h]) => h > .005);
-// a repair takes wear away. It goes to the worst part first, and a destroyed part works again only when all of it is paid
+// a repair takes wear away. It goes to the hurt parts first, the worst one first. What is left pays destroyed parts, and such a part works again only when all of it is paid: until then the money waits
 export function kept(E, S) {
-  const cost = (h) => (h >= 1 ? 1 : h * .5), l = E.parts.map((q) => [...q]), f = E.wear > 0 ? Math.min(1, (S.wear || 0) / E.wear) : S.wear > 0 ? 1 : 0; let pay = sum(l, (q) => cost(q[1])) * (1 - f);
-  for (const q of [...l].sort((a, b) => b[1] - a[1] || a[0] - b[0])) { const c = cost(q[1]); if (f === 0 || pay >= c - 1e-9) { pay -= c; q[1] = 0; } else if (q[1] < 1) { q[1] = r3(q[1] - pay / .5); pay = 0; } } return l.filter((q) => q[1] > 0);
+  const cost = (h) => (h >= 1 ? 1 : h * .5), l = E.parts.map((q) => [...q]), f = E.wear > 0 ? Math.min(1, (S.wear || 0) / E.wear) : S.wear > 0 ? 1 : 0; if (f === 0) return []; let pay = sum(l, (q) => cost(q[1])) * (1 - f) + 1e-9;
+  for (const q of [...l].sort((a, b) => (a[1] >= 1) - (b[1] >= 1) || b[1] - a[1] || a[0] - b[0])) { const c = cost(q[1]); if (pay >= c) { pay -= c; q[1] = 0; } else if (q[1] < 1) { q[1] = r3(q[1] - pay / .5); break; } else break; } return l.filter((q) => q[1] > 0);
 }
+// new wear from something else than a fight on the page (a storm, a job): nobody knows which part, so each one that works gets the same
+export function more(E, S) { const d = (S.wear || 0) - E.wear; if (d <= 1e-9) return E; const by = new Map(E.parts); return { ...E, wear: S.wear, parts: fighter({ ...S, wear: 0 }).parts.flatMap((p, i) => { const h = by.get(i) || 0; return p.kind === 'none' ? [] : [[i, h >= 1 ? 1 : r3(Math.min(.99, h + d * HURT))]]; }) }; }
 export const fits = (E, S) => E.hull === S.hull && E.mods === JSON.stringify(S.mods || []); // a refit or another hull gives other parts
 export const apply = (ship, l) => { const by = new Map(l); return { ...ship, parts: ship.parts.map(({ worn, ...q }, i) => { void worn; return by.has(i) ? { ...q, worn: by.get(i) } : q; }) }; };
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
+  for (const q of setup.sides.map((l) => l[0])) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
   const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship))), place = arena(setup, own, enemy); if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] }; return { place, own, foe: tame(enemy, place.mass, soft) };
 }
 // all that the world hears: the result, what each system reads in the battle, and the nevenite of an escape, as the screen said it
