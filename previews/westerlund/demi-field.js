@@ -53,7 +53,8 @@ export function field(S, body, uniforms = {}, o = {}) {
     const cam = S.cam; cam.updateMatrixWorld(); const moved = !old.equals(cam.matrixWorld) || cam.projectionMatrix.elements.some((x, i) => Math.abs(x - pj.elements[i]) > .003 * Math.abs(x)); /* a window of another size changes the shape by a part of a pixel */ /* a finished picture costs nothing, so the setting changes only with the next one, and only down */ if (tier < 0) setTier(wish()); else if (moved && wish() > tier) setTier(wish()); if (moved) { old.copy(cam.matrixWorld); pj.copy(cam.projectionMatrix); look(cam); restart(); }
     // the page needs time for the rest of each picture too, so the tiles get only a share. The first steps of a film are slow for other reasons: the shortest rest of all is the true one, and nothing is decided before step 6
     const rest = performance.now() - ended, share = (r) => Math.max(BUDGET, Math.min(80, r * .5)); steps++; if (steps > 1) least = Math.min(least, rest); if (cold) warm();
-    if (steps > 5 && ask && !best) { ask = false; const T = TIERS[tier], m = share(least), need = perPixel * T.w * T.w * 9 / 16 * T.n * (m + least) / m; if (need > WAIT && tier < 2) setTier(floor = tier + 1); }
+    if (steps > 5 && ask && !best && !q.done) { ask = false; const T = TIERS[tier], m = share(least), need = perPixel * T.w * T.w * 9 / 16 * T.n * (m + least) / m; if (need > WAIT && tier < 2) setTier(floor = tier + 1); }
+    if (!q.done) R.readRenderTargetPixels(targets[0], 0, 0, 1, 1, dot); // what the card still has to do for the last picture is not the work of a tile
     let spent = 0; const most = share(rest); while (!q.done && spent < most) { if (at === 0) ask = true; spent += draw(); }
     ended = performance.now(); };
   q.all = (full) => { best = !!full; if (best) { floor = 0; if (tier !== wish()) setTier(wish()); } do q.work(); while (!q.done); }; return q; }

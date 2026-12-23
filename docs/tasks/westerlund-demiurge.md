@@ -28,19 +28,19 @@ In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps 
 - Each picture: three rounds beside our best planet picture with a fresh reviewer who says what looks cheap.
 - Each picture is one shader: a ray for each pixel, true depth, so ships can stand in it (`demi-field.js`). On the page such a place is worked out one time for each turn of the eye: first small, then in tiles of 96 pixels. The ships and people in front of it move at full speed; the water and the clouds stand still.
 
-**Three settings and the time.** Measured on software drawing (no graphics card) in this cloud computer, 2026-12-23. The page takes a lower setting by itself when a picture would need more than 6 s. A finished picture costs almost nothing. The time on a graphics card is NOT measured.
+**Three settings and the time.** Measured on software drawing (no graphics card) in this cloud computer, 2026-12-23. The page takes a lower setting by itself when a picture would need more than about 6 s on the clock (at most 8 s in a simulation). A finished picture costs almost nothing. The time on a graphics card is NOT measured.
 
 | View | Full: 1920 wide, 4 samples | Light: 1280 wide, 1 sample | On the real page, from the click to the sharp picture |
 |---|---|---|---|
-| From space | 8 s | 3 s | 14 s (it chose the middle setting: 1600 wide, 2 samples) |
+| From space | 8 s | 3 s | 12 s (it chose the middle setting: 1600 wide, 2 samples) |
 | Round sea | 39 s | 21 s | 29 s |
-| Coast | 90 s | 24 s | 33 s |
-| Fall | 218 s | 33 s | 42 s |
-| City | 222 s | 23 s | 53 s |
+| Coast | 90 s | 24 s | 29 s |
+| Fall | 218 s | 33 s | 46 s |
+| City | 222 s | 23 s | 59 s |
 
-The page stands still for up to 16 s one time, when it makes the first program of a near view on software drawing. After that the longest stop was about 1 s.
+The page stands still for up to 18 s one time, when it makes the first program of a near view on software drawing. After that the longest stop was about 1.5 s.
 
-**What a fresh reviewer said** (our best planet picture = 7): from space 7.5, fall 7, round sea 6.5, city 6, coast 5.5. After that the coast, the trees of the city, the far shore of the round sea and the mouth of the fall were repaired; no new score. Known weak points: the stone floor at the round sea is plain, the towers near the eye need openings and ledges, the river bank is too smooth.
+**What a fresh reviewer said** (our best planet picture = 7): from space 7.5, fall 7, round sea 6.5, city 6, coast 6 (last look, after three rounds). Known weak points: the trees of the coast are too equal, the stone floor at the round sea is plain, the towers near the eye need openings and ledges, the river bank is too smooth.
 
 **Open choices** (collected by the coordinator; the Maintainer looks at them later)
 
