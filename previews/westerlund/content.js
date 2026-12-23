@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = '1562834a00f37b0b';
+export const SOURCE = '89b5bd92fbef77cd';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -56,6 +56,8 @@ export const CONTENT = [
   ["spc/B/station2","Harbour Wall","can:carry can:dock can:repair can:trade cargo:containers faction:spc has:crane has:folder has:greenhouse has:habitat has:sensors kind:station role:port size:base"],
   ["spc/A/station3","Commons","can:carry can:dock can:repair can:trade cargo:containers faction:spc has:crane has:folder has:greenhouse has:habitat has:sensors kind:station role:port size:city"],
   ["spc/B/station3","Drift","can:carry can:dock can:repair can:trade cargo:containers faction:spc has:folder has:greenhouse has:habitat has:sensors kind:station role:port size:city"],
+  ["spc/D/def2","Keep Off","arms:rail can:fight faction:spc has:greenhouse has:habitat kind:station role:defense size:city"],
+  ["spc/D/def3","Second Life","arms:rail can:fight faction:spc has:greenhouse has:habitat kind:station role:defense size:city"],
   ["spc/K/colony1","The Gathering","can:dock can:trade faction:spc has:habitat kind:colony mood:homely role:home size:seat story:family"],
   ["spc/K/colony2","Slow Water","can:dock can:trade faction:spc has:habitat kind:colony mood:calm role:home size:normal"],
   ["spc/K/colony3","Seedling","can:dock can:trade faction:spc has:habitat kind:colony role:home size:crescent"],
@@ -247,6 +249,8 @@ export const CONTENT = [
   ["gfd/B/station2","Victualling Yard","arms:missiles arms:rail can:carry can:dock can:fight can:repair can:trade cargo:containers faction:gfd has:crane has:habitat has:sensors kind:station role:port size:base"],
   ["gfd/A/station3","Capital Roads","arms:flak arms:rail can:carry can:dock can:fight can:repair can:trade cargo:containers faction:gfd has:habitat has:sensors has:shield kind:station role:port size:city"],
   ["gfd/B/station3","Concourse","arms:flak arms:rail can:carry can:dock can:fight can:repair can:trade cargo:containers faction:gfd has:habitat has:sensors has:shield kind:station role:port size:city"],
+  ["gfd/D/def1","Standing Order","arms:missiles arms:rail can:fight faction:gfd kind:station role:defense size:city"],
+  ["gfd/D/def2","Royal Assent","arms:missiles arms:rail can:fight faction:gfd kind:station role:defense size:city"],
   ["gfd/K/colony1","The Diadem","can:dock can:trade faction:gfd has:habitat kind:colony mood:grand role:home size:seat"],
   ["gfd/K/colony2","Three Sisters","can:dock can:trade faction:gfd has:habitat kind:colony role:home size:normal"],
   ["gfd/K/colony3","Regent’s Arc","can:dock can:trade faction:gfd has:habitat kind:colony role:home size:crescent"],
