@@ -1,24 +1,17 @@
 // The stores of ships. Run: node --test join-supply.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create as first, open as again } from './game-systems.js';
-import map from './game-map.js';
-import war from './game-war.js';
-import me from './game-me.js';
-import gates from './game-gates.js';
-import pirates from './game-pirates.js';
-import rescue from './join-rescue.js';
-import eco from './join-economy.js';
+import { create as first, open as again, SYSTEMS } from './game-systems.js';
 import { looks, finite } from './game-core.js';
 import { play } from './game-bot.js';
 import { START, WAGE, welcome } from './game-me.js';
-import yard from './join-yard.js';
+import { dataOf } from './join-yard.js';
 import { load as design, save, put } from './ship-rules.js';
 import supply, { tank, TUG } from './join-supply.js';
 import { STORES, DAYS, use, tanks, load, make, yieldOf, rateOf, STEPS, SKILL, MISSILE, HEAVY, ARMS, FORM, DEMIURGE } from './eco-supply.js';
 import { BASE, FACTION } from './eco-data.js';
 import { HULLS } from './intel-data.js';
-const LIST = [map, war, pirates, me, gates, eco, yard, supply, rescue], /* the small world: the parts of other sessions have their own tests, and game.test.mjs has all of them */ create = (o) => first({ systems: LIST, ...o }), open = (t) => again(t, { systems: LIST }), my = (g) => g.w.sys.supply, sum = (l) => l.reduce((a, b) => a + b, 0), near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${m} ${a} is not ${b}`);
+const LIST = [...SYSTEMS.filter((s) => !['leaders', 'research', 'crew', 'supply'].includes(s.id)), supply] /* without the systems that change the crew and the ship on their own; all together: join-all.test.mjs */, create = (o) => first({ systems: LIST, ...o }), open = (t) => again(t, { systems: LIST }), my = (g) => g.w.sys.supply, sum = (l) => l.reduce((a, b) => a + b, 0), near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${m} ${a} is not ${b}`);
 const dice = (g) => { let n = 0; return () => { const t = Math.sin(g.w.day * 12.9898 + ++n * 78.233 + g.w.seed) * 43758.5453; return t - Math.floor(t); }; }, days = (g, n) => { const to = g.w.day + n; while (g.w.day < to) { g.days(to - g.w.day); if (g.w.fight) g.end({ won: null }); } };
 const out = (g) => { const f = Object.keys(g.w.places).find((p) => g.w.places[p].kind === 'field' && !g.w.places[p].own); g.w.ships[g.w.me.ship].at = f; g.w.me.at = f; return f; }, home = (g) => { const p = Object.keys(g.w.places).find((k) => g.w.places[k].kind === 'capital' && g.w.places[k].own === g.w.me.faction); g.w.ships[g.w.me.ship].at = p; g.w.me.at = p; return p; }, ship = (g) => g.w.ships[g.w.me.ship];
 const drain = (g, l = STORES) => { const x = g.x('test'), S = ship(g); for (const k of l) if (S.hold[k]) x.use(g.w.me.ship, k, S.hold[k], 'test'); };
@@ -44,8 +37,8 @@ test('a broken part of a save is put right', () => { for (const bad of [{ ships:
 
 test('ammunition: a magazine is filled for money, what is fired is gone, an empty one is empty, and a laser needs none', () => { const g = create({ seed: 1 }); days(g, 1); home(g); assert.equal(g.view().supply.ammo.missiles, null); armed(g); const S = ship(g), T = tank(g.w, g.w.me.ship), a = load(yardShip(g)); assert.ok(a.missiles >= 9 && a.slugs > 0, JSON.stringify(a)); assert.equal(T.missiles, a.missiles * HEAVY * 3); g.x('test').pay(null, 'me', 1e5); const c = g.act('supply', 'fill'); assert.ok(c.ok && c.full, JSON.stringify(c)); assert.ok(-c.credits > a.missiles * 3 * ARMS.missile, 'missiles are dear'); assert.equal(g.ask('supply', 'ammo', {}).missiles, a.missiles * 3);
   const fight = (o) => { const foe = Object.keys(g.w.ships).find((s) => g.w.ships[s].own !== 'me' && g.w.ships[s].state === 'fit'); g.x('test').fight({ sides: [[g.w.me.ship], [foe]], place: S.at }); const Q = g.setup((s) => ({ level: 1, parts: [], name: s.name })), q = Q.sides[0][0].ship; assert.equal(Q.sides[1][0].ship.ammo, undefined); const b = { sides: [{ P: [{ stock: o.stock }], ...(o.slugs != null && { slugs: o.slugs }) }, { P: [] }] }; g.end({ won: null, ...(o.seen && { ships: looks(LIST, b, Q) }) }); return q; };
-  let q = fight({ stock: a.missiles - 4, slugs: a.slugs - 10, seen: true }); assert.deepEqual(q.ammo, { missiles: a.missiles, slugs: a.slugs }); assert.deepEqual(g.ask('supply', 'ammo', {}), { missiles: a.missiles * 3 - 4, slugs: a.slugs * 3 - 10 }); fight({ stock: 0 }); assert.equal(g.ask('supply', 'ammo', {}).missiles, a.missiles * 2 - 4); drain(g, ['missiles', 'slugs', 'gas']); q = fight({ stock: 0, seen: true }); assert.deepEqual(q.ammo, { missiles: 0, slugs: 0 }); assert.equal(q.low, true); assert.equal(q.level, yardShip(g).level, 'its strength is the same'); assert.ok(g.balance() < 1e-9); });
-const yardShip = (g) => { const q = { sides: [[{ id: g.w.me.ship, ship: null }]] }; yard.fight(g.w, g.w.sys.yard, g.x('test'), q); return q.sides[0][0].ship; };
+  let q = fight({ stock: a.missiles - 4, slugs: a.slugs - 10, seen: true }); assert.deepEqual(q.ammo, { missiles: a.missiles, slugs: a.slugs }); assert.deepEqual(g.ask('supply', 'ammo', {}), { missiles: a.missiles * 3 - 4, slugs: a.slugs * 3 - 10 }); fight({ stock: 0 }); assert.equal(g.ask('supply', 'ammo', {}).missiles, a.missiles * 2 - 4); drain(g, ['missiles', 'slugs', 'gas']); q = fight({ stock: 0, seen: true }); assert.deepEqual(q.ammo, { missiles: 0, slugs: 0 }); assert.equal(q.low, true); assert.equal(q.level, 1, 'its strength is the same'); assert.ok(g.balance() < 1e-9); });
+const yardShip = (g) => dataOf(ship(g));
 test('without electronics at the port there are no missiles, but there are slugs', () => { const g = create({ seed: 1 }); days(g, 1); const H = home(g); armed(g); const x = g.x('test'); x.pay(null, 'me', 1e5); for (const p in g.w.places) if (g.w.places[p].own === g.w.places[H].own && g.w.places[p].store.electronics) x.use(p, 'electronics', g.w.places[p].store.electronics); g.act('supply', 'fill'); const n = g.ask('supply', 'ammo', {}); assert.equal(n.missiles, 0); assert.ok(n.slugs > 0); });
 
 // ---------- making on board: pure, until the builder has the modules
