@@ -47,8 +47,8 @@ const MODULE = {
 // what the model cannot say about itself. Only for things that a story can hang on
 const TOLD = {
   'spc/R/role6': ['mood:homely', 'story:family'], 'spc/R/role7': ['mood:homely', 'story:family'], 'spc/R/role9': ['story:spoils'], 'spc/K/colony1': ['mood:homely', 'story:family'], 'spc/K/colony2': ['mood:calm'],
-  'exu/R/role9': ['story:spoils'], 'exu/K/colony1': ['mood:grand'], 'gfd/K/colony1': ['mood:grand'], 'gfd/R/role10': ['mood:grand'], 'gfd/R/role9': ['story:spoils'], 'jsn/K/colony1': ['mood:calm'],
-  'nmb/R/role9': ['story:relic', 'story:secret'], 'nmb/K/colony1': ['story:secret', 'story:debt'], 'nmb/R/role13': ['story:secret'], 'mma/K/colony1': ['mood:wrong', 'story:faith'], 'mma/K/colony3': ['mood:wrong', 'story:faith'], 'mma/R/role10': ['mood:wrong', 'story:faith'], 'xft/R/role10': ['mood:wrong', 'story:relic'],
+  'exu/P/role9': ['story:spoils'], 'exu/K/colony1': ['mood:grand'], 'gfd/K/colony1': ['mood:grand'], 'gfd/R/role10': ['mood:grand'], 'gfd/R/role9': ['story:spoils'], 'jsn/K/colony1': ['mood:calm'],
+  'nmb/R/role9': ['story:relic', 'story:secret'], 'nmb/K/colony1': ['story:secret', 'story:debt'], 'nmb/R/role13': ['story:secret'], 'mma/K/colony1': ['mood:wrong', 'story:faith'], 'mma/K/colony3': ['mood:wrong', 'story:faith'], 'mma/P/role10': ['mood:wrong', 'story:faith'], 'xft/R/role10': ['mood:wrong', 'story:relic'],
 };
 // `?` = the player cannot see it: everything about a Xenoform but its size, and the weapons of the Navy, which stay behind doors
 const secret = (f, t) => f === 'xft' ? !/^(kind|faction|size|mood|role):/.test(t) : f === 'jsn' && t.startsWith('arms:');
