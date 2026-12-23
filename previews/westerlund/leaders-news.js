@@ -17,8 +17,10 @@ const subject = (q) => [q.kind, q.kind === 'module' && q.from != null ? `${q.fro
 const fresh = (C, it) => 2 ** ((it.d - C.day) / NEWS.half[it.kind]), others = (it, f) => Object.keys(it.told).filter((g) => g !== f).length;
 // a small save: what the item says itself is not written two times
 const short = ({ key, d, site, to, ...n }) => { for (const k in n) if (n[k] == null || n[k] === false) delete n[k]; return n; }, long = (it) => ({ key: it.ref, d: it.d, site: it.place, to: it.about === 'xft' ? null : it.about, for: null, family: null, robots: false, ...it.note });
+const name = (s) => (hash(s) % 2176782336).toString(36);
+export function old(C) { for (const f in C.bought) if (typeof C.bought[f][0] === 'number') C.bought[f] = [C.bought[f]]; C.had = C.had.map(([s, d]) => [s.includes('/') ? name(s) : s, d]); } // a save of the first days of this part
 export function hold(C, q) {
-  if (!Object.hasOwn(NEWS.base, q.kind ?? '')) return null; if (q.kind === 'module' && q.from != null && q.ref != null) C.wrecks = [...C.wrecks.filter(([k]) => k !== q.ref), [q.ref, q.from]].slice(-NEWS.wrecks); /* also when it is no news: the limit for one wreck needs it */ const s = (hash(subject(q)) % 2176782336).toString(36), had = !q.note && C.had.find(([k, d]) => k === s && (!NEWS.again[q.kind] || C.day - d < NEWS.again[q.kind])); if (had) return null; /* each deed is another one */ if (!q.note) C.had = [...C.had.filter(([k]) => k !== s), [s, C.day]].slice(-NEWS.had);
+  if (!Object.hasOwn(NEWS.base, q.kind ?? '')) return null; if (q.kind === 'module' && q.from != null && q.ref != null) C.wrecks = [...C.wrecks.filter(([k]) => k !== q.ref), [q.ref, q.from]].slice(-NEWS.wrecks); /* also when it is no news: the limit for one wreck needs it */ const s = name(subject(q)), had = !q.note && C.had.find(([k, d]) => k === s && (!NEWS.again[q.kind] || C.day - d < NEWS.again[q.kind])); if (had) return null; /* each deed is another one */ if (!q.note) C.had = [...C.had.filter(([k]) => k !== s), [s, C.day]].slice(-NEWS.had);
   const it = { id: `n${C.items = (C.items || 0) + 1}`, d: C.day, kind: q.kind, about: q.about ?? null, ref: q.ref ?? null, place: q.place ?? null, size: Math.round(clamp(Number.isFinite(q.size) ? q.size : 1, 0, 4) * 100) / 100, told: {}, ...(q.from != null && { from: q.from }), ...(q.secret && { secret: true }), ...(q.note && { note: short(q.note) }) };
   C.hand.push(it); if (C.hand.length > NEWS.most) { const w = (x) => NEWS.base[x.kind] * x.size * fresh(C, x) / (1 + others(x, null)); C.hand.splice(C.hand.indexOf([...C.hand].sort((a, b) => w(a) - w(b) || a.d - b.d)[0]), 1); } return it.id;
 }
@@ -31,7 +33,7 @@ const round = (n) => Math.max(0, Math.round(n / 100) * 100);
 const full = (C, war, it, f, base = null) => (base ?? NEWS.base[it.kind]) * it.size * fresh(C, it) * want(C, war, it, f);
 export const price = (C, war, it, f, base = null) => round(full(C, war, it, f, base) * NEWS.next ** others(it, f));
 export const matters = (C, war, it, f, base = null) => Math.round(clamp(full(C, war, it, f, base) / NEWS.big, 0, 1) * 100) / 100; // 0 to 1
-const knows = (C, it, f) => !!it.note && (C.news[f]?.[it.ref]?.conf >= .5 || !!it.seen?.includes(f));
+const knows = (C, it, f) => it.out?.[f] != null || !!it.note && (C.news[f]?.[it.ref]?.conf >= .5 || !!it.seen?.includes(f));
 // a deed goes into the files as itself, so its enemy is glad and its friend is not
 function file(C, war, it, f, src, conf) { if (!it.note) return; const { power, body, robots, sworn, ...n } = long(it), more = ['told'].includes(src) ? { power, body, robots, sworn } : {}, us = src === 'told' && n.to !== f && it.kind === 'kill' && foes(war, f, it.about); arrive(C, war, { f, src, conf, note: { ...n, ...more, ...(us && { for: f }) } }); }
 const passed = (C, it, to, how, credits) => say(C, 'news.passed', { id: it.id, kind: it.kind, ref: it.ref, about: it.about, place: it.place, to, how, credits }); // the world gives `kind` another name when it needs one
