@@ -16,7 +16,12 @@ export const DEEDS = {
   demi: { to: 0, seen: true }, hand: { to: 1, seen: true }, oath: { to: .6, kin: .5, open_to_all: true }, betray: { to: -1.3, kin: -.8, law: -.6, open_to_all: true }, office: { to: .2, open_to_all: true },
   kept: { to: .5, law: .4 }, broke: { to: -1, law: -.7 },
 };
-export const GOOD = ['help', 'save', 'food', 'serve', 'gift', 'spare', 'hand', 'kept', 'trade'], BAD = ['attack', 'destroy', 'rob', 'kill', 'betray', 'broke', 'sell'];
+// kinds that only other sessions report. abandon: a call for help that was heard and not answered. strip: goods taken from the dead
+Object.assign(DEEDS, { abandon: { to: -.5, mercy: -.8 }, strip: { to: -.25, law: -.3, profit: .2 } });
+// how the names of the rescue session (do) and of the law of the pirates session (crime) map to the deeds above. A name that is not here counts as `other`
+export const NAMES = { rescued: 'save', 'left-to-die': 'abandon', 'handed-over': 'sell', 'robbed-pod': 'rob', 'bodies-home': 'help', 'bodies-left': 'abandon', 'bodies-robbed': 'rob', 'stripped-wreck': 'strip', 'took-ship': 'rob', 'gave-ship-back': 'gift', 'core-returned': 'save', 'core-sold': 'sell', 'debt-paid': 'kept', 'debt-broken': 'broke', murder: 'kill', piracy: 'rob', robbery: 'rob', theft: 'rob', smuggling: 'smuggle', attack: 'attack', other: 'strip' };
+export const KEEP = { log: 150, news: 32, truth: 40, promises: 200 }; // how much a save holds: entries, news for each faction, deeds, days of old promises
+export const GOOD = ['help', 'save', 'food', 'serve', 'gift', 'spare', 'hand', 'trade'], BAD = ['attack', 'destroy', 'rob', 'kill', 'betray', 'broke', 'sell', 'abandon', 'strip'];
 
 // ---- how the factions look at each other before anybody does anything, -1 to 1. Leaders differ round it
 export const TOWARD = {
@@ -29,7 +34,7 @@ export const TOWARD = {
 // ---- the factions
 // seats: [id, title, how many, how much one counts in a decision]. rule: how a question is decided (leaders-rise.js, vote): sole | most | all | shares | weight
 // values: the middle of the faction. spread: how far one leader goes from it. start: opinion of a stranger. cuts: where shun, cold, neutral, warm and embrace part
-// lag: days until news that is home reaches this seat. feels: what known power of the player gives for a friend and for others: respect, fear, envy
+// zeal: how much more one deed counts than for others (the Reach hears little and forgives little). lag: days until news that is home reaches this seat. feels: what known power of the player gives for a friend and for others: respect, fear, envy
 // gates: the stance that opens it. A missing gate uses GATES. null: never. bodies: kinds (crew.js) that may join
 export const GATES = { dock: -25, trade: -12, missions: 0, crew: 8, modules: 18, frames: 38, protection: 50 }, CUTS = [-40, -12, 18, 50], WORDS = ['shun', 'cold', 'neutral', 'warm', 'embrace'];
 export const FACTION = {
@@ -42,7 +47,7 @@ export const FACTION = {
   nmb: { form: 'board', rule: 'shares', term: 120, seats: [['director', 'Director', 7, 1]], values: { law: .5, profit: .9, might: .2, open: -.5, kin: .1, xeno: -.1, machine: .3 }, spread: .3, start: 5, age: [38, 70], kind: 'xeno', least: .5, feels: { friend: [.7, .1, .3], other: [.4, .2, .8] }, gates: { dock: -45, trade: -40, missions: -10, crew: 12, modules: 5, frames: 28 }, bodies: ['person', 'xeno', 'cyborg', 'machine', 'body'], office: 'Chair of the board of No More Beyond' },
   uic: { form: 'peers', rule: 'most', term: 240, seats: [['fellow', 'Fellow of the Council', 5, 1]], values: { mercy: .7, law: .2, profit: -.1, might: -.7, open: .9, xeno: .2, machine: -.8 }, spread: .25, start: 12, age: [36, 72], kind: 'person', feels: { friend: [.5, .1, 0], other: [.1, .8, 0] }, gates: { dock: -60, trade: -25, missions: -10, modules: 12, frames: 32 }, bodies: ['person', 'xeno', 'cyborg', 'tissue'], office: 'Member of the Council of the Combine' },
   cng: { form: 'minds', rule: 'weight', term: 60, seats: [['mind', 'Mind of the House', 9, 1]], values: { mercy: .4, law: .4, profit: 0, might: -.2, open: .3, kin: .2, xeno: .8, machine: -.6 }, spread: .3, start: 4, age: [80, 260], kind: 'body', feels: { friend: [.5, 0, .1], other: [.4, .3, .1] }, gates: { crew: null, frames: 45 }, need: { frames: 'body' }, bodies: ['body'], office: 'Speaker of the Congress' },
-  mma: { form: 'voice', rule: 'most', seats: [['pilot', 'Oldest pilot', 5, 1]], values: { mercy: -.6, law: -.4, profit: -.4, might: .5, kin: .3, xeno: .95, machine: -.5 }, spread: .15, start: -30, age: [60, 140], kind: 'tissue', feels: { friend: [1, 0, .2], other: [.8, 0, 0] }, gates: { dock: 0, trade: null, crew: 0, missions: 0, modules: 15, frames: 30, protection: 40 }, need: Object.fromEntries(['dock', 'crew', 'missions', 'modules', 'frames', 'protection'].map((k) => [k, 'tissue'])), bodies: ['tissue'], office: 'One voice among the oldest pilots' },
+  mma: { form: 'voice', rule: 'most', seats: [['pilot', 'Oldest pilot', 5, 1]], values: { mercy: -.6, law: -.4, profit: -.4, might: .5, kin: .3, xeno: .95, machine: -.5 }, spread: .15, start: -30, zeal: 1.8, age: [60, 140], kind: 'tissue', feels: { friend: [1, 0, .2], other: [.8, 0, 0] }, gates: { dock: 0, trade: null, crew: 0, missions: 0, modules: 15, frames: 30, protection: 40 }, need: Object.fromEntries(['dock', 'crew', 'missions', 'modules', 'frames', 'protection'].map((k) => [k, 'tissue'])), bodies: ['tissue'], office: 'One voice among the oldest pilots' },
   asi: { form: 'one', rule: 'sole', seats: [['mind', 'The Intelligence', 1, 1]], values: { profit: .3, might: .3, open: -.6, xeno: -.3, machine: .6 }, spread: .3, start: -10, kind: 'machine', feels: { friend: [1, .2, 0], other: [1, .2, 0] }, gates: { crew: null, protection: null }, bodies: ['machine'], office: 'The other mind' },
 };
 export const XFT = 'Nobody knows whether the Xenoforms have leaders, and nobody can speak with them.';
@@ -64,11 +69,14 @@ export const CONTACT = {
 // ---- what the player can ask for. cost: how much the leader has to give up, in points of opinion. lasts: days. all: the faction decides together, so one leader can only speak for it
 export const ASKS = {
   pardon: { cost: 30, text: 'Forget what I did to you.' }, licence: { cost: 28, lasts: 120, text: 'Let me buy this from you, although others may not.' }, protection: { cost: 55, lasts: 60, text: 'Protect me.' }, calloff: { cost: 45, lasts: 40, text: 'Stop the hunt for me.' },
-  peace: { cost: 40, all: true, text: 'Make peace with them.' }, war: { cost: 55, all: true, text: 'Go to war with them.' }, vote: { cost: 35, lasts: 200, text: 'Give me your vote.' }, loan: { cost: 38, money: 150000, by: 180, text: 'Lend me money.' }, invite: { cost: 15, lasts: 60, text: 'Bring me before the throne.' }, mission: { cost: 5, text: 'Give me work.' },
+  peace: { cost: 40, all: true, text: 'Make peace with them.' }, war: { cost: 55, all: true, text: 'Go to war with them.' }, vote: { cost: 35, lasts: 200, text: 'Give me your vote.' }, loan: { cost: 38, money: 150000, lasts: 180, text: 'Lend me money.' }, invite: { cost: 15, lasts: 60, text: 'Bring me before the throne.' }, mission: { cost: 5, text: 'Give me work.' },
 };
 // what the player can give. for: the axis that makes it worth more to this leader
 export const OFFERS = { money: { axis: 'profit', per: 100000, points: 16 }, xenotech: { points: 14, likes: { nmb: 1.6, uic: 1.3, asi: 3, cng: .6, mma: -1, exu: 1, gfd: 1, spc: .8, jsn: .8 } }, demi: { points: 200 }, news: { axis: 'might', points: 8 }, promise: { points: 14 } };
-export const PROMISE = { grace: 20, trust: .3 }; // days that the news of a kept promise may need. How much of a leader's trust each known broken promise takes away
+// open: promises to one faction at a time. days: the shortest and longest. not: what the player can promise to leave alone. worth: how much a kept one counts
+export const LOAN = { rate: 1.15 }, GIFT = { least: 10000, full: 100000 };
+export const PROMISE = { grace: 20, trust: .3, open: 2, days: [15, 200], not: ['attack', 'destroy', 'rob', 'kill', 'smuggle', 'sell', 'xenokill', 'salvage', 'trade', 'robots'], do: ['help', 'save', 'food', 'serve', 'spare', 'publish', 'xenospare', 'attack', 'destroy'], worth: { do: 1, not: .4 } };
+export const FAITH = 60; // days after the end of a treaty in which a war still is a betrayal // days that the news of a kept promise may need. How much of a leader's trust each known broken promise takes away
 
 // ---- the hunt for a Demiurge thing. All factions, and each goes through its leaders. steps: [days after they know, how]
 // ends: the hunt for the player ends when others know that the player gave it away (not confirmed by the Maintainer, waiting list row 12). wars: days that the others fight the faction that has it now
