@@ -10,13 +10,15 @@
 
 | Faction | Kind, and how it searches | Form A (length) | Form B (length) |
 |---|---|---|---|
-| Golden Federation | Sensor array: thousands of equal receivers obey one | A three-sided fortress in steps, each side is the array, the citadel at the top (150 km). Opens: the shutters of each step | One standing wedge tower; its front is all receivers (190 km). First to break: the point |
-| No More Beyond | Temporal window: gravity from salvage holds a view of the past sky open | Two closed blades and a narrow window between them (180 km) | One heavy wedge, split by the window, with decks and radiators of people (150 km). First to break in both: a gravity core, then the window shuts |
-| UIC | Telescope for all, with laboratories | A white dish; the instruments stand over it on three masts (140 km). First to break: a mast | A cut block of clear ice in an open white frame; lines of sensors in the ice see neutrinos (90 km). Damage: the ice cracks |
-| Jovian Systems Navy | Listening device: silent, it feels waves of gravity | Two black beams at a right angle, light runs in them (2 x 160 km). One hit bends an arm and it is deaf | Three square slabs on one black spine, light in the slots (170 km) |
-| Extrasolar Union | Telescope: people look, no machine decides | An armored wedge housing with a mirror of many plates (130 km). Opens: two armor doors | One spine with a line of equal armored telescopes (220 km). Loses them one by one |
-| The Congress | Listening device: each mind hears one part of the sky | One tall, even diamond with long open slits (260 km) | An inverted pyramid, cut by deep slits: the slits are the ear (140 km). Damage: single slits go dark |
-| Perdition's Reach | Listening device, grown | A closed hull of bone plates that opens on one side over folded living tissue (120 km) | A fan of nerve cords that grows from a rock it eats, bone over the stems (130 km). Damage: it bleeds, then dries |
+| Golden Federation | Sensor array: thousands of equal receivers obey one | One hollow wall of receivers; all of it looks at one keep (170 km) | Four walls of receivers on one spine, with the keep in the middle (264 km) |
+| No More Beyond | Temporal window: gravity from salvage holds a view of the past sky open | Two closed blades and a narrow window between them (190 km) | Two arms open like a compass, the past between them (193 km) |
+| UIC | Telescope for all, with laboratories | A white dish; the instruments stand over it on three masts (143 km) | A block of clear ice under a thin deck; rows of sensors in it see neutrinos (139 km) |
+| Jovian Systems Navy | Listening device: silent, it feels waves of gravity | Two black beams at a right angle, a tall slab at each end (2 x 228 km) | Three tall slabs on one black spine, light between them (260 km) |
+| Extrasolar Union | Telescope: people look, no machine decides | One mirror in an armored wedge with two doors (127 km) | One armored hull with nine mirrors behind a sun shade (250 km) |
+| The Congress | Listening device: each mind hears one part of the sky | One tall, even diamond with four slits from tip to tip (257 km) | An inverted pyramid, cut by fourteen slits (150 km) |
+| Perdition's Reach | Listening device, grown | A living skin, stretched in a closed hull of bone (140 km) | A net of nerve that grows from a rock it eats, bone over the stems (194 km) |
+
+Changed after review 1: both Federation forms, No More Beyond B, UIC B, Union B and both Reach forms are new bodies. Sizes: measured from the models.
 
 The new order goes before the line "the capital colony is the largest structure that humans can build". The ASI enters where the power goes in: black slivers there first. The rock of the Reach is food, not a fort.
 
@@ -29,4 +31,17 @@ The new order goes before the line "the capital colony is the largest structure 
 **Steps.** 1 plan and review · 2 proof of the surface: own shadows on a mesh, and one broken body · 3 all 14, review 1 · 4 changes, review 2 · 5 changes, review 3 · 6 full pictures, table of choices, message to the coordinator.
 
 ## Choices for the Maintainer
-Empty until step 6.
+Nobody asks now; the coordinator collects this. Pictures: `previews/westerlund/stills/new/kilo-<faction>.jpg` (A left, B right) and one full picture of each REC (`kilo-<form>-near.jpg`). Three fresh reviews, the last before the final corrections. No picture reaches the ring yet: it has more fine detail at each distance.
+
+| Structure | REC | Why | Last review | What stays weak |
+|---|---|---|---|---|
+| The Crown | A | One wall that serves one keep shows command at once | at risk, B too | The hull looks a little violet; the outline of a shield |
+| The Due Date | A | Mass, wealth and a clear window | accepted (B at risk) | The far view shows a thin window |
+| Open Question | B | Nobody has it today, and its work is visible | accepted after fixes (A at risk) | One cloud band in the ice is strong |
+| The Long Watch | B | Slabs and light explain the machine without words | accepted (A at risk) | Very dark |
+| The Meridian | B | Nine mirrors give size and work | accepted (A refused: "open carton") | The plates look alike |
+| Quorum | A | The most severe and seamless form | at risk, B too | Little gives its size; the slit can look like a lamp |
+| First Nerve | B | It clearly grows | at risk (A refused: "mouth") | It can look like a sea fan |
+
+Options for each: REC · the other form · none, with a word on what to change.
+Models with all states come after the choice. A test showed that single bodies can leave a form and the rest stays whole.
