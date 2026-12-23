@@ -77,12 +77,13 @@ export const options = (s) => (choice(current(s) || { steps: [] })?.options || [
 
 const clamp = (x) => Math.max(-10, Math.min(10, x));
 const pays = (s, n) => { const left = s.money - n; return left >= 0 ? { ...s, money: left } : { ...s, money: 0, debt: s.debt - left }; }; // money that is not there becomes a debt
+const floor = (hull, by) => Math.max(Math.min(10, hull), Math.round(hull - by)); // 10: below it a ship cannot fly any more (game-map.js), and no choice may do that
 function spend(s, cost, k) {
   const m = BACKGROUNDS[s.bg].mods; let z = { ...s };
   for (const [what, v] of Object.entries(cost || {})) {
     if (what === 'money') z = pays(z, Math.round(v * (m.price || 1)));
     else if (what === 'crew') z.crew = Math.max(0, z.crew - Math.max(0, v - (m.spare || 0)));
-    else if (what === 'hull') z.hull = Math.max(Math.min(10, z.hull), Math.round(z.hull - v * (m.hull || 1))); // 10: below it a ship cannot fly any more (game-map.js), and no choice may do that
+    else if (what === 'hull') z.hull = floor(z.hull, v * (m.hull || 1));
     else if (what === 'days') z.days += Math.round(v * (m.days || 1));
     else if (what === 'standing') { z.standing = { ...z.standing }; for (const [f, n] of Object.entries(v)) z.standing[f] = clamp(z.standing[f] + n - (m.down?.[f] || 0)); }
     else if (what === 'bond') z.bonds = [...new Set([...z.bonds, k ? `${k.id}/${v}` : v])];
@@ -92,7 +93,7 @@ function spend(s, cost, k) {
 // what an option costs this player, with the strength and the burden in it. The screen shows it before the choice. What an option gives is not shown
 export function price(s, i) {
   const c = choice(current(s)).options[i].cost, m = BACKGROUNDS[s.bg].mods, out = {};
-  for (const [k, v] of Object.entries(c)) out[k] = k === 'money' ? Math.round(v * (m.price || 1)) : k === 'crew' ? Math.max(0, v - (m.spare || 0)) : k === 'hull' ? Math.round(v * (m.hull || 1)) : k === 'days' ? Math.round(v * (m.days || 1)) : k === 'standing' ? Object.fromEntries(Object.entries(v).map(([f, n]) => [f, n - (m.down?.[f] || 0)])) : v;
+  for (const [k, v] of Object.entries(c)) out[k] = k === 'money' ? Math.round(v * (m.price || 1)) : k === 'crew' ? Math.min(s.crew, Math.max(0, v - (m.spare || 0))) : k === 'hull' ? s.hull - floor(s.hull, v * (m.hull || 1)) : k === 'days' ? Math.round(v * (m.days || 1)) : k === 'standing' ? Object.fromEntries(Object.entries(v).map(([f, n]) => [f, n - (m.down?.[f] || 0)])) : v;
   if (out.money > s.money) out.debt = out.money - s.money; return out;
 }
 function gain(s, g) {
