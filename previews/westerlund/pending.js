@@ -90,15 +90,15 @@ const RULES = [
   r('menus-move', 'The main menus move in the background all the time', ['Keep', 'Stand still']),
   r('reach-fleet', 'Largest fleet of Perdition’s Reach', ['6 ships', 'Larger']),
 ];
-// the gates are scenes, and the three bodies of Perdition's Reach have changed already: these have a picture only
-const IN3D = (d) => !/^(gate|mma)-/.test(d.key);
+// the three bodies of Perdition's Reach have changed already: these have a picture only
+const IN3D = (d) => !d.key.startsWith('mma-'), end = (t) => (/[.!?]$/.test(t) ? t : `${t}.`);
 // models with no picture of their own that use the same parts as a draft of their faction: a yes can change them too
 const NAME = new Map(CONTENT.map(([id, name]) => [id.replaceAll('/', '-'), name])), group = (d) => `Models: ${FACTION[d.faction] || d.faction}`, SHIP = /^[a-z]{3}-[A-Z]-/, also = (key) => ALSO.filter((k) => k.slice(0, 4) === key.slice(0, 4)).map((k) => NAME.get(k));
 const REPAINT = { jsn: 'all other painted ships and stations of the Navy get the new paint', spc: 'the other ships with the leaves of the growers get the new paint' };
 const SHARED = Object.fromEntries(DRAFTS.filter((d) => SHIP.test(d.key)).map((d) => { const l = also(d.key), t = REPAINT[d.key.slice(0, 3)]; return [group(d), [l.length && `models that use the same parts can change too: ${l.join(', ')}`, t].filter(Boolean).join('; ')]; }).filter(([, t]) => t));
 const more = (d) => (SHIP.test(d.key) && IN3D(d) && SHARED[group(d)] ? `With a Yes in this group, ${SHARED[group(d)]}. These have no picture here.` : '');
 const KEEP = new Set(['cng-P-station1', 'asi-A-station3']); // the change is small, and the look of today has a yes: Claude would keep it
-const models = DRAFTS.map((d) => ({ ...q(group(d), `draft-${d.key}`, d.name, `Today: ${d.was} Proposal: ${d.now}${d.note ? ` ${d.note}` : ''}`, [[d.key, 'Left: today. Right: the proposal']], null, KEEP.has(d.key) ? 'n' : 'y'), key: IN3D(d) ? d.key : null, also: more(d) }));
+const models = DRAFTS.map((d) => ({ ...q(group(d), `draft-${d.key}`, d.name, `Today: ${end(d.was)} Proposal: ${end(d.now)}${d.note ? ` ${d.note}` : ''}`, [[d.key, 'Left: today. Right: the proposal']], null, KEEP.has(d.key) ? 'n' : 'y'), key: IN3D(d) ? d.key : null, also: more(d) }));
 export const PENDING = [...DESIGNS.filter((d) => ![R, S].includes(d.g)), ...models, ...DESIGNS.filter((d) => d.g === S), ...RULES];
 export const drafted = new Set(DRAFTS.filter(IN3D).map((d) => d.key));
 

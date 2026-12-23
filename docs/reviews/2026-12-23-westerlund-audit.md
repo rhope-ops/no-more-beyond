@@ -177,6 +177,8 @@ Asked by the Maintainer through the coordinator on 2026-12-23: proposals also fo
 
 ## Drafts of the Precursor gates
 
+The coordinator says that the Maintainer refused these gates (2026-12-23, 04:20 UTC) and takes them off the page. So these drafts are not in the list of proposals; the record stays.
+
 Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a draft behind the same switch, `?draft`. The metal lies in bundles of long strips with slanted ends; some strips lie deep, some have fine ribs. No doors, windows or bricks: people did not build the gates. The change is only in the shader (`draft-gate.js`), so there are no more triangles and the forms stay. From far the strips fade out softly; the aperture keeps fine rays also from far.
 
 - **Pictures:** `stills/new/gate-drafts.jpg`, today and draft side by side, same camera and same second.
