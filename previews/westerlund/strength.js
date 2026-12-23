@@ -1,9 +1,9 @@
 // How strong a ship is: the one table for the technology of each faction and for the step between two sizes. Data and one function, no drawing. Test: strength.test.mjs. Measure again: node strength.mjs
 // worth: so many Union ships match ONE ship of this faction and the same size when both sides play well (the Maintainer, 2026-12-22, docs/specs/westerlund-decisions.md). Change this number, then run strength.mjs
-// level: technology. It multiplies what each tonne of a part gives (better() in parts.js) and steadies the guns. Measured by strength.mjs, so that worth comes true. It comes out near worth itself
+// level: technology. It multiplies what each tonne of a part gives (better() in parts.js) and steadies the guns. For the four sizes: small, large, capital, Sovereign. Measured by strength.mjs, so that worth comes true. No hull to measure: Xenoform small and Sovereign, UIC Sovereign, Congress small. They have the number of the next size
 export const STRENGTH = {
-  xft: { worth: 5, level: [5.17, 5.17, 5.17, 5.17] }, nmb: { worth: 3, level: [2.43, 2.43, 2.43, 2.43] }, cng: { worth: 2.5, level: [2.72, 2.72, 2.72, 2.72] }, uic: { worth: 2.5, level: [2.5, 2.5, 2.5, 2.5] }, asi: { worth: 2, level: [1.65, 1.65, 1.65, 1.65] },
-  jsn: { worth: 1.5, level: [1.63, 1.63, 1.63, 1.63] }, gfd: { worth: 1.25, level: [1.52, 1.52, 1.52, 1.52] }, exu: { worth: 1, level: [1, 1, 1, 1] }, mma: { worth: .8, level: [.72, .72, .72, .72] }, spc: { worth: .6, level: [.68, .68, .68, .68] },
+  xft: { worth: 5, level: [5.19, 5.19, 7.79, 7.79] }, nmb: { worth: 3, level: [5.07, 3.66, 3.11, 3.66] }, cng: { worth: 2.5, level: [2.7, 2.7, 2.93, 3.74] }, uic: { worth: 2.5, level: [1.8, 2.6, 1.88, 1.88] }, asi: { worth: 2, level: [3.24, 2.34, 4.3, 5.3] },
+  jsn: { worth: 1.5, level: [2.53, 1.62, 1.91, 1.76] }, gfd: { worth: 1.25, level: [1.25, 1.66, 1.02, 1.3] }, exu: { worth: 1, level: [1, 1, 1, 1] }, mma: { worth: .8, level: [.55, .65, .6, .71] }, spc: { worth: .6, level: [.45, .68, .41, .47] },
 };
 // MATCH ships of one size match one ship of the next size. The parts of a size are in FIT (parts.js). SIZE: what a tonne of them gives, against a large ship: small, large, capital, Sovereign. Measured by strength.mjs, so that MATCH comes true
 export const MATCH = 4, SIZE = [1.42, 1, 1.35, 1.69];
