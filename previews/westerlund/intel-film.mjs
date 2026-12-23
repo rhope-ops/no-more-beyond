@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs'; import { War, view, FS } from './intel-run.js'; import { SITES, HULLS } from './intel-data.js';
 export const PICK = { lesson: { seed: 40, f: 'gfd' }, trail: { seed: 152, f: 'exu', trail: { day: 12, by: 'gfd', site: 7, to: 5, foe: 'exu' } } };
 const run = (o, days) => { const w = new War(o); while (w.day < days) w.step(); return w; };
-// a chain follows ONE ship: a lost fight -> news of it, home before the order -> an order that names this news -> the ship of this order is ready -> its first fight against the same enemy, won, still with this doctrine. The hunt is the last one of that fleet, for the very fleet that it then fights, at that place, and our own look at that fleet names the same goal
+// a chain follows ONE ship: a lost fight -> news of it, home before the order -> an order that names this news -> the ship of this order is ready -> its first fight against the same enemy after the yard, won, still with this doctrine (it may have met this enemy before). The hunt is the last one of that fleet, for the very fleet that it then fights, at that place, and our own look at that fleet names the same goal
 // between: our fights against this enemy between the defeat and that fight. Gives ids of log events, or null. Plan: docs/tasks/westerlund-intel-film.md
 export function chain(w, f) {
   const L = w.log, on = (e) => (e.a === f ? 0 : 1), ours = L.filter((e) => e.kind === 'fight' && [e.a, e.b].includes(f)), mine = (kind) => L.filter((e) => e.kind === kind && e.f === f), done = mine('done');
