@@ -6,6 +6,7 @@ import { block, world, centre, wear, crush, cut, middle, shift, spread, hide } f
 import { hullGap, route, tanks } from './field-move.js';
 import { sight, sees, remember, contacts } from './sight.js';
 import { able, count } from './crew.js';
+import { answer as loyalAnswer } from './loyal.js';
 import { MINE, MOVE, DUST, COUCH, WRECK, CROWD, KEEP, REACT, SLEW, SEEK } from './field-data.js';
 
 const SEP = 3000;
@@ -58,15 +59,40 @@ export function part(b, k, setup = null) {
   };
 }
 
+// Compute perceived fight danger (0..1) for a captain's loyalty check.
+export function fightDanger(b, S) {
+  const all = S.P.filter((p) => p.kind !== 'none');
+  const lost = all.length ? all.filter((p) => !p.ok).length / all.length : 0;
+  const foes = b.foes(S).length, allies = b.allies(S).length + 1;
+  const shieldDown = S.shields.length > 0 && !S.on ? .2 : 0;
+  return Math.min(1, Math.max(0, lost + (foes > allies ? .3 : 0) + (S.low ? .15 : 0) + shieldDown + (S.hot ? .1 : 0)));
+}
+
 // Plan orders for ship k against target ship on (defaults to nearest living hostile ship).
-export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat = false, see = (v) => v } = {}, leaks = null) {
+// Hired/escort captains (k > 0 with ship.captain.captain != null) run through loyal.js answer(); the player's own ship never does.
+export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat = false, see = (v) => v, order = null, danger = null } = {}, leaks = null) {
   const S = b.sides[k];
-  if (!S || S.end || !b.arrived(S)) return { v: null, orders: [] };
+  if (!S || S.end || !b.arrived(S)) return { v: null, orders: [], did: null };
   const F = on != null && b.sides[on] && !b.sides[on].end && b.hostile(S, b.sides[on]) ? b.sides[on] : b.mark(S);
-  if (!F) return { v: sight(b, k, null, null), orders: [] };
+  if (!F) return { v: sight(b, k, null, null), orders: [], did: null };
   S.mark = F.k;
+  let did = null;
+  let useStyle = style, extraLate = 0, holdFire = false, runAway = false;
+  if (k > 0 && !S.ship.isPlayer && S.ship.captain?.captain != null) {
+    const d = danger != null ? danger : fightDanger(b, S);
+    did = loyalAnswer(S.ship.captain, order || { style, on: F.k }, { danger: d, foe: F.ship.fleet, seed: b.seed, turn: b.turns, missed: !!S.missed });
+    S.missed = did.does !== 'order' && did.does !== 'late';
+    if (did.does === 'safer') useStyle = did.style || 'outlast';
+    else if (did.does === 'holds') holdFire = true;
+    else if (did.does === 'flees') runAway = true;
+    else if (did.does === 'late') extraLate = did.late || 0;
+    b.tell('captain', k, { does: did.does, danger: Math.round(d * 100) / 100, late: extraLate }, null);
+  }
+  if (runAway) return { v: sight(b, k, null, F.k), orders: [{ t: 0, do: 'flee' }], did };
   const v = see(sight(b, k, leaks, F.k), b);
-  let l = plan(v, style, b.mind[k]);
+  let l = plan(v, useStyle, b.mind[k]);
+  if (holdFire) l = l.filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'board');
+  if (extraLate > 0) l = l.map((o) => ({ ...o, t: Math.min(9.9, (o.t || 0) + extraLate) }));
   // Aim every fire, missiles, and board order at the chosen ship F.k
   l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' ? { ...o, on: F.k } : o));
   // Align turn yaw toward F from S's actual position
@@ -78,14 +104,14 @@ export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat
     l = l.filter((o) => (o.do !== 'missiles' || (cover !== 'ambush' && v.seen === 'memory' && v.age + (o.t || 0) < KEEP)) && o.do !== 'board' && (o.do !== 'fire' || v.seen === 'memory'));
   }
   l = l.filter((o) => !Array.isArray(o.at) || o.at.length);
-  if (S.flee) return { v, orders: l.filter((o) => o.do !== 'burn') };
+  if (S.flee) return { v, orders: l.filter((o) => o.do !== 'burn'), did };
   if (cover && b.rocks.bodies.length) {
     const oldMark = S.mark;
     S.mark = F.k;
     l = shelter(b, k, v, l, { cover, flat });
     S.mark = oldMark;
   }
-  return { v, orders: l.sort((x, y) => (x.t || 0) - (y.t || 0)) };
+  return { v, orders: l.sort((x, y) => (x.t || 0) - (y.t || 0)), did };
 }
 
 export class Melee extends FieldBattle {
@@ -124,6 +150,10 @@ export class Melee extends FieldBattle {
       if (roll && roll[k] != null) S.roll = roll[k];
       S.team = teams?.[k] ?? ships[k].team ?? (k === 0 ? 0 : 1);
       S.come = come?.[k] ?? ships[k].come ?? null;
+      if (S.come && S.come.turn <= 0) {
+        S.arrived = true;
+        if (S.come.at) S.at = [S.come.at[0], S.come.at[1], S.come.at[2] || 0];
+      }
       S.end = null;
       S.mark = null;
       S.go = S.go ?? null;
@@ -290,7 +320,7 @@ export class Melee extends FieldBattle {
     return { body, at: this.rocks.at, a, b };
   }
   line3(k, gun, i, from, to) {
-    const F = this.sides[this._aimOn ?? this.mark(this.sides[k])?.k];
+    const F = this.mark(this.sides[k]);
     if (!F) return { body: null, at: 0, a: [0, 0, 0], b: [0, 0, 0] };
     return this.line3Pair(k, F.k, gun, i, from, to);
   }
@@ -519,7 +549,7 @@ export class Melee extends FieldBattle {
         if (g > MINE.wake) continue;
         q.live = false;
         const near = S.P.reduce((b, p) => { if (p.kind === 'none' || !p.ok) return b; const d = len3(world(S, p.p), q.c); return d < b[1] ? [p.i, d] : b; }, [-1, Infinity]);
-        const from = this.mark(S)?.k ?? S.k;
+        const from = this.mark(S)?.k ?? -1; if (from < 0) continue;
         this.tell('mine', S.k, { at: [...q.c] }, 'A mine wakes');
         for (let i = 0; i < MINE.like; i++) {
           const m = { id: ++this.ids, side: from, to: S.k, kind: 'missile', mine: true, from: -1, at: near[0], t0: this.t, t1: this.t + g / MINE.speed + 1 + i * .05, c: 0, o: [...q.c], goal: null, lead: null };
@@ -607,10 +637,10 @@ export class Melee extends FieldBattle {
       return;
     }
     const teams = new Set(alive.map((S) => S.team));
-    const winner = teams.size === 1 ? [...teams][0] : alive[0].team;
-    const how = this.sides.some((S) => S.end?.how === 'capture') ? 'capture' : (this.sides.find((S) => S.end)?.end.how || 'won');
-    this.over = { winner, how, t: this.t, turn: this.turns };
-    this.tell('over', winner, { how }, `Team ${winner} holds the field`);
+    const winner = teams.size === 1 ? [...teams][0] : null;
+    const how = teams.size > 1 ? 'truce' : (this.sides.some((S) => S.end?.how === 'capture') ? 'capture' : (this.sides.find((S) => S.end)?.end.how || 'won'));
+    this.over = { winner, how, t: this.t, turn: this.turns, ...(teams.size > 1 && { surviving: [...teams].sort((a, b) => a - b) }) };
+    this.tell('over', winner ?? -1, { how }, winner == null ? `Allied teams ${[...teams].sort((a, b) => a - b).join(', ')} hold the field` : `Team ${winner} holds the field`);
   }
 
   // Combined firepower of S's team against F's shield cooling

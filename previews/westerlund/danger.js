@@ -2,7 +2,7 @@
 // Pure: no drawing, no Math.random/Date, never invents threats that are not in the world.
 import { chance, might } from './intel.js';
 import { STRENGTH } from './strength.js';
-import { HULLS } from './intel-data.js';
+import { HULLS, NAMES } from './intel-data.js';
 import { hexAt, fieldOf } from './game-hex.js';
 import { rel } from './game-core.js';
 
@@ -113,7 +113,8 @@ export function danger(w, from, to, ships = null, { me = 'me' } = {}) {
   const worst = threats[0];
   const pct = Math.round(worst.odds * 100);
   const noteGas = anyLow ? ' Your reactor gas is empty, so your shield starts at half.' : '';
-  const why = `${worst.n} hostile ${worst.f} ship${worst.n === 1 ? '' : 's'} at ${worst.name} (about ${pct}% chance to win).${noteGas}`;
+  const facName = NAMES[worst.f] || (worst.f === 'pir' ? 'pirate' : worst.f);
+  const why = `${worst.n} hostile ${facName} ship${worst.n === 1 ? '' : 's'} at ${worst.name} (about ${pct}% chance to win).${noteGas}`;
   const advice = worst.odds >= .75
     ? 'Odds favor you; stay alert.'
     : worst.odds >= .45

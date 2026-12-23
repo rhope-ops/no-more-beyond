@@ -54,7 +54,7 @@ test('danger() detects a real hostile patrol and stays calm when route is empty'
   assert.ok(hot.worst, 'detects real pirate ship');
   assert.equal(hot.worst.f, 'pir');
   assert.equal(hot.worst.at, to);
-  assert.ok(hot.why.includes('pir'));
+  assert.match(hot.why, /pirate|pir/i);
 });
 
 test('ship.low (empty reactor gas) starts shield at half capacity and gasLow() reports it', () => {
