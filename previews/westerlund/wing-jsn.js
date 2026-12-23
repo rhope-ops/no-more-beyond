@@ -28,7 +28,7 @@ const body = (k) => { leaf(k, 1.1, 1.75, -.75); leaf(k, -1.1, -1.75, .35);
   for (const [x, y] of GRIPS) { bar(k, x, 2.38, 0, .6, .76, .5, '#4a4f57', M.bare); } };
 const CRAFT = { box: [-8.8, 8, -2.7, 2.8, -2.55, 2.55], grips: GRIPS, draw: body };
 const fighter = (k) => { stamp(k, body); k.info.eye = [2.4, .95, 0]; k.info.look = [1, 0, 0]; k.info.grips = GRIPS.map(([x, y]) => [x, y, 0]); k.marks.bridge = [2, .85, 0]; k.marks.reactor = [-7, .1, 0]; k.mod('bridge', 'Pilot pod', 2, .85, 0, 1.1); k.mod('reactor', 'Reactor', -7, .1, 0, 1.2); for (const z of [-.6, .6]) k.mod('tank', 'Tank', -3.3, .15, z, .6);
-  k.mod('gun', 'Spine railgun', 1, GUN.y, 0, .8); k.mouth('spine', GUN.x + GUN.l + .02, GUN.y, 0, .1, { in: 3 }); k.mod('missiles', 'Missile tube', 5, .9, 0, .8); k.mods.at(-1).n = 2; for (const [x, y, z] of TUBE) k.mouth('tube', x + .24, y, z, .22, { in: 2.4 }); for (const y of [-.7, .9]) k.exhaust(-8.5, y, 0, .5, 1.2); };
+  k.mod('gun', 'Spine railgun', 1, GUN.y, 0, .8); k.mouth('spine', GUN.x + GUN.l + .02, GUN.y, 0, .1, { in: 3 }); k.mod('missiles', 'Missile tube', 5, .9, 0, .8); k.mods.at(-1).n = 2; for (const [x, y, z] of TUBE) k.mouth('tube', x + .32, y, z, .16, { in: 2.4 }); for (const y of [-.7, .9]) k.exhaust(-8.5, y, 0, .5, 1.2); };
 export const craft = CRAFT;
 
 // ---- the carrier: 560 m. Four slabs in a stair. The two in the middle are bays: from outside they are closed black faces like all the others

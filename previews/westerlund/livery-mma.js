@@ -4,6 +4,8 @@
 import { hullLine, hash, rng, canvas } from './livery-gfd-art.js';
 export const finish = { rough: [.9, .86], metal: 0, wear: .3 };
 export const sides = 'own';
+// Warpaint is earned (the Maintainer, 2026-12-22): a body with no confirmed kill in combat stays bare. 1 to 4 kills: one sweep of the hand. From 5 kills on: the full warpaint of the pilot. Always: one ring round the body for each kill
+export const earned = true;
 const PI = Math.PI, SOOT = ['#0b0a0a', '#1d1a18', '#040404'], IRON = ['#3f2417', '#5c3a27', '#24130c'], OCHRE = ['#8c6429', '#ab8446', '#5b3e17'], ASH = ['#b8b2a2', '#d3cdbf', '#857f72'], COLD = ['#4d7a81', '#7fa9ae', '#2c474c'], PIG = { SOOT, IRON, OCHRE, ASH, COLD };
 
 // ---- the brush: a strip of hairs for each pigment. Dense at both edges, broken in the middle, dry at the end
@@ -35,8 +37,11 @@ export function sheet(c, s) {
   let M = 0; for (let t = .3; t < .9; t += .02) M = Math.max(M, f0.half(f0.X(t))); const f = { ...f0, U: M * 2, half: (x) => Math.min(M, f0.half(x)), y: (x, v) => f0.mid(x) + v * Math.min(M, f0.half(x)) }, { U } = f, S = U * (side ? .5 : .3), w = U * who.w;
   const off = side ? (v) => -S * Math.max(0, 1 - Math.abs(v)) ** .9 : (v) => -S * (1 - Math.sqrt(Math.max(0, 1 - v * v))) ** .9, P = { c, f, U, S, side, who, art, w, at: (x, v) => [x, f.y(x, v)], rib: (x, v) => [x + off(v), f.y(x + off(v), v)], fine: Math.min(1, U / 200) };
   c.save(); c.lineCap = c.lineJoin = 'round'; const X = (t) => f.X(t);
-  HABIT[who.habit](P, X); drops(P, X); worn(P, X); c.restore();
+  if (s.kills < 5) { const r = art(1); sweep(P, X(.8), -.9, .9, who.main, r); } else { HABIT[who.habit](P, X); drops(P, X); } worn(P, X); killCount(P, s); c.restore();
 }
+// the count of the kills: a zone in the middle of the body stays bare bone, and each kill is one ring of soot round the body there, from the stern to the bow. Each fifth ring is wide. All views use the same places, so a ring closes round the hull
+function killCount(P, s) { const { c, U } = P, n = Math.min(60, s.kills), H = s.H, L = s.W, r = rng(hash('kills ' + s.seed)), units = n + Math.floor(n / 5) * 1.4 + 1, step = Math.min(L * .018, L * .34 / units), x0 = L * .36, wide = units * step, torn = (x, w, k) => { const m = 14, a = [], b = []; for (let i = 0; i <= m; i++) { const q = Math.abs(i / m - .5) * 2, y = H * i / m; a.push([x + (r() - .5) * k + q * k * .4, y]); b.push([x + w + (r() - .5) * k + q * k * .4, y]); } c.beginPath(); for (const p of [...a, ...b.reverse()]) c.lineTo(...p); c.fill(); };
+  c.save(); c.globalCompositeOperation = 'destination-out'; torn(x0 - step * 1.4, wide + step * 1.8, step * .7); c.restore(); c.fillStyle = PIG.SOOT[0]; let x = x0; for (let i = 0; i < n; i++) { const five = i % 5 === 4, w = step * (five ? 1.25 : .5); c.globalAlpha = .95; torn(x, w, Math.min(step * .16, U * .03)); x += step * (five ? 2.4 : 1); } c.globalAlpha = 1; }
 // a sweep of the hand along a rib: the fingers go together, each has its own weight
 function sweep(P, x, v0, v1, name, r, o = {}) { const { who, w, U } = P, n = o.n || who.fingers, k = o.w || w, j = r() * 6; for (let i = 0; i < n; i++) { const a = v0 + (r() - .5) * .12, b = v1 + (r() - .5) * .22 * (o.wild ?? 1), dx = (i - (n - 1) / 2) * k * 1.18; stroke(P, curve(o.m || 9, (t) => { const v = a + (b - a) * t, p = P.rib(x + dx + (o.lean || 0) * U * t + Math.sin(t * 5 + j) * k * .18 * who.shake, v); return p; }), k * (.86 + .3 * r()), name, r() * 3 | 0, .75 + .25 * r()); } }
 // a broad cover, put on with the flat of the hand: stroke next to stroke, with a torn edge

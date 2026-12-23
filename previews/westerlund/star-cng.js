@@ -19,6 +19,15 @@ export function diamond(H, W, D, o) {
   if (!o) return form(H, W, D, [[H, 0], [0, W]], [[[D, 0, 0], [0, H, 0], [0, 0, W]]], [[[0, 0], [H, 0]], [[0, 0], [0, W]]]);
   const y = o.at * H, { wide: a, mid: b } = o; return { ...form(H, W, D, [[H, 0], [y, a * W], [0, b * W]], [[[a * D, y, 0], [0, H, 0], [0, y, a * W]], [[b * D, 0, 0], [a * D, y, 0], [0, y, a * W], [0, 0, b * W]]], [[[0, 0], [y, 0], [H, 0]], ...(b > a ? [[[0, 0], [0, b * W]]] : [])]), belt: y };
 }
+// between a diamond and a star, cut like a gem. L: the outline of one quarter from the upper point to the side point, as [share of H, share of W]; each outer corner is one more point of the star
+// The faces run from one front point to the outline. t, b: at this share of the way out the hull still has this share of its depth, and there each face changes its angle
+export function gem(H, W, D, L, t = .5, b = .66) {
+  const Q = L.map(([y, z]) => [y * H, z * W]), F = [], I = Q.map((p) => p.map((v) => v * t));
+  for (let i = 1; i < Q.length; i++) F.push([[D, 0, 0], [b * D, ...I[i - 1]], [b * D, ...I[i]]], [[b * D, ...I[i - 1]], [0, ...Q[i - 1]], [0, ...Q[i]], [b * D, ...I[i]]]);
+  const tips = Q.filter((p, i) => { const q = Q[i - 1], r = Q[i + 1]; return !q || (r ? (p[1] - q[1]) * (r[0] - p[0]) - (p[0] - q[0]) * (r[1] - p[1]) < 0 : p[1] >= q[1]); });
+  return { ...form(H, W, D, Q, F, tips.map((p) => [[0, 0], p.map((v) => v * t), p])), tips, belt: H * .5, folds: I.slice(1).map((p, i) => [I[i], p]) };
+}
+export const on = (C, u, y) => [y, u * C.half(y)]; // a place at height y, u: 0 middle, 1 edge
 // H, W, D: half sizes. Q: outline of one quarter, F: its flat faces, ridges: the sharp edges from the middle of the front to each point, as places [y, z]
 function form(H, W, D, Q, F, ridges) {
   const faces = F.map((P) => { const [a, b, d] = P.map(([x, y, z]) => [x, y, z]), u = b.map((v, i) => v - a[i]), v = d.map((t, i) => t - a[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], gy = -n[1] / n[0], gz = -n[2] / n[0]; return { P: P.map((p) => [p[1], p[2]]), gy, gz, x0: a[0] - gy * a[1] - gz * a[2] }; }); // x = x0 + gy y + gz z on each face

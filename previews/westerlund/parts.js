@@ -34,6 +34,7 @@ export const PARTS = {
   bridge1: { kind: 'bridge', mass: 130, mw: 4, heat: 2, beds: 2, run: 'inter', seats: 2, parts: 12 }, bridge2: { kind: 'bridge', mass: 260, mw: 9, heat: 4, beds: 4, run: 'inter', seats: 3, parts: 20 }, bridge3: { kind: 'bridge', small: 'bridge1', over: OVER, mass: 620, mw: 20, heat: 8, beds: 10, run: 'inter', seats: 8, parts: 40 },
   berths: { kind: 'crew', mass: 90, mw: 2, heat: 1, beds: 4 }, wheel: { kind: 'crew', mass: 310, mw: 6, heat: 4, beds: 12 }, cargo: { kind: 'cargo', mass: 420, cans: 4 }, green: { kind: 'crew', mass: 120, mw: 4, heat: 3 },
   sensor: { kind: 'sensor', comp: 1, big: 'array', mass: 20, mw: 1, heat: 1, run: 'ai', sees: 90000 }, array: { kind: 'sensor', small: 'sensor', over: OVER, mass: 160, mw: 60, heat: 12, run: 'inter', seats: 1, sees: 1400000 },
+  relay: { kind: 'relay', mass: 40, mw: 4, heat: 1 }, // The Congress: through it a mind steers its bodies and guns
   cutter: { kind: 'tool', mass: 40, mw: 20, beam: 8, heat: 12, run: 'inter', seats: 1 }, crane: { kind: 'tool', mass: 50, mw: 2, heat: 1, run: 'inter', seats: 1 }, rocks: { kind: 'tool', mass: 900, mw: 30, heat: 10, run: 'inter', seats: 2 },
 };
 // What people read, and the price: [name, who makes it, price, one line]. Every price is a sample. A larger form costs about its mass times the price of a tonne of the smaller one
@@ -55,6 +56,7 @@ const WORDS = {
   folder1: ['Small Folder engine', 'spc', 44000, 'Short hops, and it wastes nevenite.'], folder2: ['Large Folder engine', 'nmb', 118000, 'Long hops. It needs a lot of power.'],
   bridge1: ['Bridge, class 1', 'exu', 22000, 'Commands 12 modules.'], bridge2: ['Bridge, class 2', 'jsn', 64000, 'Commands 20 modules.'], bridge3: ['Bridge, class 3', 'jsn', 210000, 'Commands 40 modules.'],
   berths: ['Berths', 'spc', 8000, 'Four beds, no weight on your feet.'], wheel: ['Habitat wheel', 'spc', 38000, 'Twelve beds at half of Earth gravity.'], cargo: ['Containers', 'spc', 4000, 'Four containers, full.'], green: ['Greenhouse', 'spc', 12000, 'Fresh food and clean air.'],
+  relay: ['Relay', 'cng', 30000, 'Through it a digital mind steers its bodies and its guns. Without it they stand still.'],
   sensor: ['Sensor', 'exu', 12000, 'Sees a warm ship at 90,000 km.'], array: ['Long array', 'exu', 140000, 'Sees a warm ship at 1,400,000 km.'], cutter: ['Mining laser', 'spc', 15000, 'Breaks rock and ice. The rock gets smaller until nothing is left.'], crane: ['Crane', 'spc', 9000, 'Moves containers and wreck parts.'], rocks: ['Rock thrower', 'spc', 60000, 'Throws rock, for work or for a fight.'],
 };
 for (const [id, [name, from, cost, say]] of Object.entries(WORDS)) Object.assign(PARTS[id], { name, from, cost, say });
@@ -63,7 +65,7 @@ for (const [id, by] of [['scales', ['nmb']], ['lancex', ['nmb']]]) Object.assign
 // Three tiers (the Maintainer, 2026-12-22): basic, complex, advanced. Only the advanced tier has nevenite in it. Which part is in which tier, and the 1 kg for each tonne, are samples
 export const TIERS = ['basic', 'complex', 'advanced'], NEVENITE = 1;
 const TIER = { basic: 'reactor1 bank rad1 rad2 sink rail laser cells plate flak guard sand decoy drive2 tank bridge1 berths wheel cargo green sensor cutter crane',
-  complex: 'reactor2 reactor3 bank2 bank3 rad3 cold cold3 rail2 rail3 spine laser2 lance beam beam2 emp emp2 shield score belt belt3 drive4 drive8 bridge2 bridge3 array rocks',
+  complex: 'reactor2 reactor3 bank2 bank3 rad3 cold cold3 rail2 rail3 spine laser2 lance beam beam2 emp emp2 shield score belt belt3 relay drive4 drive8 bridge2 bridge3 array rocks',
   advanced: 'folder1 folder2 scales lancex reactor4 laser3 lance3 beam3 emp3 score3' };
 for (const [tier, ids] of Object.entries(TIER)) for (const id of ids.split(' ')) Object.assign(PARTS[id], { tier, nev: tier === 'advanced' ? PARTS[id].mass * NEVENITE : 0 });
 // The usual fit of a ship by size, 150 / 600 / 1,500 m: how many parts of which kind the whole ship has. A model with other numbers of modules shares the same total, so two ships of one mass are a fair pair
