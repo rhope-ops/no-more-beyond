@@ -28,7 +28,7 @@
 
 ## State, 2026-12-23
 
-Built with tests (`mood.test.mjs` 30, `staff.test.mjs` 23, `join-crew.test.mjs` 16): `traits.js`, `perks.js`, `mood.js`, `hire.js`, `captains.js`, `abilities.js`. No page uses them yet. The plan above has the changes of its review and of the code review.
+Built with tests (`mood.test.mjs` 30, `staff.test.mjs` 23, `join-crew.test.mjs` 17): `traits.js`, `perks.js`, `mood.js`, `hire.js`, `captains.js`, `abilities.js`. No page uses them yet. The plan above has the changes of its review and of the code review.
 - **Order after a fight:** `after()`, then `earn()`, then `worked()`. `worked()` and `payday()` take the dead off the list, so older indexes are wrong after them.
 - **Pay:** 10 to 33% of a year of play for each size and people (level 1 and 8; the ASI, which has only robots, under 10%). Payday comes by itself; what is not paid is a debt after 30 days.
 - **No pay:** in the test payday in month 13, sullen and first leavers 15, a warning 18, mutiny 19.
