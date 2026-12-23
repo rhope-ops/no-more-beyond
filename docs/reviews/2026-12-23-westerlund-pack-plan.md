@@ -29,9 +29,8 @@ All tabs, 10 factions, one version of each element, one shot and the speed test 
 the source has it too: element World "intel" c1, `scenes is not iterable` (show.js, `lighten`).
 
 ## Second form (order of the coordinator: 45 files at most, fixed names)
-Groups by name (f-, show-, base-...) with faction bases made one ring of 13 files and "cannot access before
-initialization". Rule now: a file holds what only one door needs, or what two or more doors need (shared-fleet,
-so no ring can form. Result: 41 code files (42 with the speed test page), each under 1.9 MB; an opened faction
-loads about 40 KB more than in the source, a suit about 120 KB more;
-the same names and bytes in two builds; first ship 4.5 to 4.9 s, the same as the source.
-
+Groups by name (f-, show-, base-...) made one ring of 13 files and "cannot access before initialization".
+Rule now: a file holds what only one door needs, or what the same factions need (shared-<factions>; shared-many
+from 7 factions), so no ring can form. Result: 41 code files (42 with the speed test page), each under 1.9 MB,
+the same names and bytes in two builds; first ship 4.5 to 4.9 s, the same as the source. An opened faction loads
+about 40 KB more than in the source, a suit about 120 KB more.
