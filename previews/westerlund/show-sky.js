@@ -6,4 +6,5 @@ import { wild } from './show-sky-wild.js';
 import { gates } from './show-sky-gates.js';
 import { mining } from './show-sky-mining.js';
 import { campaign } from './show-world-campaign.js';
-export const ELEMENTS = [sky, planets, capital, wild, gates, mining, campaign];
+import { build } from './show-world-build.js';
+export const ELEMENTS = [sky, planets, capital, wild, gates, mining, build, campaign];
