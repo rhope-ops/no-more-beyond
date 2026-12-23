@@ -24,7 +24,8 @@ const clash = (a, b) => NEVER.some(([x, y]) => x === a && y === b || x === b && 
 export function traitsOf(id) { const r = dice(hash(id, 11)), n = r() < .3 ? 1 : r() < .65 ? 2 : 3, l = []; while (l.length < n) { const t = IDS[Math.floor(r() * IDS.length)]; if (!l.includes(t) && !l.some((q) => clash(q, t))) l.push(t); } return { all: l, hidden: l.length > 1 && r() < .45 ? l.at(-1) : null }; }
 export const known = (id, days) => { const { all, hidden } = traitsOf(id); return days >= SHOWS ? all : all.filter((t) => t !== hidden); }; // what the player can read. A hidden trait works from the first day
 const memo = new Map(), NONE = { all: 0, learn: 1, wage: 1, heal: 1, span: 1, mood: 0, near: 0, events: 1, loyal: 0, values: 1, skill: {} };
-export function sumOf(id) { let s = memo.get(id); if (s) return s; s = { ...NONE, skill: {} }; for (const t of traitsOf(id).all) { const T = TRAITS[t]; for (const k of ['all', 'mood', 'near', 'loyal']) s[k] += T[k] || 0; for (const k of ['learn', 'wage', 'heal', 'span', 'events', 'values']) s[k] *= T[k] ?? 1; for (const d in T.skill) s.skill[d] = (s.skill[d] || 0) + T.skill[d]; } if (memo.size > 2e4) memo.clear(); memo.set(id, s); return s; }
+// days: of service. Without it all traits count, with it only those that show
+export function sumOf(id, days = SHOWS) { const { all, hidden } = traitsOf(id), part = hidden && days < SHOWS, key = part ? -1 - id : id; let s = memo.get(key); if (s) return s; s = { ...NONE, skill: {} }; for (const t of part ? all.filter((q) => q !== hidden) : all) { const T = TRAITS[t]; for (const k of ['all', 'mood', 'near', 'loyal']) s[k] += T[k] || 0; for (const k of ['learn', 'wage', 'heal', 'span', 'events', 'values']) s[k] *= T[k] ?? 1; for (const d in T.skill) s.skill[d] = (s.skill[d] || 0) + T.skill[d]; } if (memo.size > 2e4) memo.clear(); memo.set(key, s); return s; }
 
 // ---- rarity
 export const ODDS = [.84, .13, .029, .001]; // ordinary, veteran, expert, legendary
