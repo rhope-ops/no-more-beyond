@@ -14,6 +14,7 @@ import { STRENGTH, MATCH } from './strength.js';
 import { PARTS, FIT } from './parts.js';
 import { CUT } from './build-data.js';
 export { GOODS, NAMES, FACTION };
+const MADE = ['plate', 'parts', 'supplies', 'fuel', 'electronics'];
 const dice = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sum = (l, f) => l.reduce((n, x, i) => n + f(x, i), 0), none = () => Object.fromEntries(GOODS.map((g) => [g, 0]));
 // ---------- the two curves. x = stock / wanted, m = purse / first purse. PHI and H are the integrals of phi and of 1 / h
@@ -68,14 +69,18 @@ export class Economy {
   value(f, g, kg) { const P = this.F[f], w = P.want[g], x = this.stock(f, g) / w, v = this.base(f, g) * w / P.purse * (PHI(x + kg / w) - PHI(x)), to = H(P.cr / P.purse) - v; return to < 0 ? Infinity : Math.abs(P.cr - back(to) * P.purse); }
   // for a trader. kg > 0: it buys from f. kg < 0: it sells to f. What it pays (+) or gets (-), with the fee
   quote(f, g, kg, p = null) { const fee = this.fee(p, f); return kg > 0 ? this.value(f, g, -kg) * (1 + fee) : -this.value(f, g, -kg) * (1 - fee); }
-  trader(cr = 0, name = 'player') { const p = { name, cr, hold: none() }; this.others.push(p); this.T[name] = p; this.foes[name] ??= new Set(); return p; }
+  trader(cr = 0, name = 'player') { if (this.F[name]) throw new Error(`${name} is a faction.`); if (this.T[name]) { let i = 2; while (this.T[`${name}-${i}`]) i++; name = `${name}-${i}`; } const p = { name, cr, hold: none() }; this.others.push(p); this.T[name] = p; this.foes[name] ??= new Set(); return p; }
   // the fee for a trader: 1% where the leaders embrace it, 3% as a rule, up to 15% where they are cold. Never a better price for the good itself: that would be a money pump
   fee(p, f) { return clamp(MARKET.fee + ((p && this.favour?.(p, f)) ?? 1) * .3 - .3, .01, .15); }
-  pay(from, to, cr) { const [a, b] = [from, to].map((x) => (typeof x === 'string' ? this.F[x] || this.T[x] : x)); if (!a || !b || !(cr >= 0) || a.cr < cr) return false; a.cr -= cr; b.cr += cr; return true; }
+  known(x) { return this.F[x.f] === x || this.T[x.name] === x; }
+  pay(from, to, cr) { const [a, b] = [from, to].map((x) => (typeof x === 'string' ? this.F[x] || this.T[x] : x)); if (!a || !b || !this.known(a) || !this.known(b) || !Number.isFinite(cr) || cr < 0 || a.cr < cr) return false; a.cr -= cr; b.cr += cr; return true; }
   // a trader takes over a place, or builds a new one: found(p, { site: 'Tern', good: 'electronics', rate: 2e4, make: 'electronics' }). make: a recipe, its inputs come out of the hold of the trader. What it costs to build is not here: the building war knows it
-  own(p, place) { return this.T[p.name] === p && this.take(place, p.name); }
-  found(p, { site, good, rate, days = 0, make = null, name = make || good }) { if (this.T[p.name] !== p || !this.at[site] || this.places.some((q) => q.id === `${site}/${p.name}/${name}`)) return null; if (make && !RECIPE[make]?.out[good]) return null; const q = this.place(site, good, rate, days, { by: p.name, make, body: 'built' }); q.id = `${site}/${p.name}/${name}`; this.places.push(q); return q; }
-  buy(p, f, g, kg) { if (!(kg > 0) || this.F[f].blocked || kg > this.have(f, g)) return null; const c = this.quote(f, g, kg, p); if (!(c <= p.cr)) return null; this.add(f, g, -kg); p.hold[g] += kg; p.cr -= c; this.F[f].cr += c; this.say('deal', { by: p.name, f, good: g, kg, cr: c }); return c; }
+  // who takes a place of a faction makes an enemy of it. The price of a place, or the fight for it, is outside
+  own(p, place) { const q = typeof place === 'string' ? this.places.find((x) => x.id === place) : place; if (this.T[p.name] !== p || !q) return false; const was = q.by, ok = this.take(q, p.name); if (ok && was && was !== p.name) this.enemy(was, p.name); return ok; }
+  found(p, { site, good, rate, days = 0, make = null, name = make || good }) { if (this.T[p.name] !== p || !this.at[site] || this.places.some((q) => q.id === `${site}/${p.name}/${name}`)) return null; if (!GOODS.includes(good) || !(rate > 0) || !Number.isFinite(rate) || !(days >= 0) || !Number.isFinite(days) || (make ? !RECIPE[make]?.out[good] : MADE.includes(good))) return null; /* nobody digs plate or electronics out of nothing */ const q = this.place(site, good, rate, days, { by: p.name, make, body: 'built' }); q.id = `${site}/${p.name}/${name}`; this.places.push(q); return q; }
+  // room: kg that the hold takes, no limit when it is not set
+  free4(p) { return Math.max(0, (p.room ?? Infinity) - sum(GOODS, (g) => p.hold[g])); }
+  buy(p, f, g, kg) { if (!(kg > 0) || kg > this.free4(p) || this.F[f].blocked || kg > this.have(f, g)) return null; const c = this.quote(f, g, kg, p); if (!(c <= p.cr)) return null; this.add(f, g, -kg); p.hold[g] += kg; p.cr -= c; this.F[f].cr += c; this.say('deal', { by: p.name, f, good: g, kg, cr: c }); return c; }
   sell(p, f, g, kg) { if (!(kg > 0) || this.F[f].blocked || kg > p.hold[g]) return null; const c = this.quote(f, g, -kg, p); if (!Number.isFinite(c)) return null; p.hold[g] -= kg; this.add(f, g, kg); p.cr -= c; this.F[f].cr += c; this.say('deal', { by: p.name, f, good: g, kg: -kg, cr: -c }); return -c; }
   // a finished part: its list price, or more when the goods in it became dear. So nobody buys parts to cut them up for their goods. The prices of ships will build on this
   part(f, id) { let c = 0; const q = this.scrap(id, 1); for (const g in q) c += q[g] * this.price(f, g); return Math.max(PARTS[id].cost * h(this.F[f].cr / this.F[f].purse), c * 1.1); }
@@ -84,12 +89,12 @@ export class Economy {
   scrap(id, share = null) { const q = inside(id), o = {}; for (const g in q) o[g] = q[g] * (share ?? (g === 'electronics' || g === 'rare' ? .5 : CUT.back[g])); return o; }
   // ---------- the clock
   run(days) { const to = this.day + days; while (this.day < to - 1e-9) this.step(); return this; }
-  step() { this.day++; if (this.ties) for (const a of this.fs) for (const b of this.fs) if (this.foes[a].has(b) && this.ties(a, b)) { this.foes[a].delete(b); this.foes[b].delete(a); } this.wants(); this.arrive(); this.dig(); this.work(); this.live(); if (this.trade) this.deals(); this.yards(); if (this.war) { this.guests(); this.fs.forEach((f, i) => { if (STYLE[f].fickle && this.day % 15 === 1) this.choose(f); if ((this.day + i) % 2 === 0) this.strike(f); }); } for (const f of this.fs) { const P = this.F[f]; if (P.blocked && P.blocked.until <= this.day) { this.say('open', { f }); P.blocked = null; } } }
+  step() { this.day++; if (this.ties) for (const a of this.fs) for (const b of [...this.foes[a]]) if (this.tie(a, b)) { this.foes[a].delete(b); this.foes[b].delete(a); } this.wants(); this.arrive(); this.dig(); this.work(); this.live(); if (this.trade) this.deals(); this.yards(); if (this.war) { this.guests(); this.fs.forEach((f, i) => { if (STYLE[f].fickle && this.day % 15 === 1) this.choose(f); if ((this.day + i) % 2 === 0) this.strike(f); }); } for (const f of this.fs) { const P = this.F[f]; if (P.blocked && P.blocked.until <= this.day) { this.say('open', { f }); P.blocked = null; } } }
   dig() {
     for (const f of this.fs) { const P = this.F[f]; for (const g in P.heart) { if (this.old(g)) continue; const kg = P.heart[g] * (g === 'gas' || g === 'food' ? this.pace(f, g) : 1); if (kg) { this.add(f, g, kg, 'dug'); P.flow[g] += kg; } } }
     for (const p of [...this.places]) {
       p.works = Math.min(1, p.works + ARMY.back); const P = this.F[p.by], own = P ? null : this.T[p.by]; if (p.dug || !P && !own || P?.blocked && p.site !== this.home[p.by]) continue;
-      const has = (g) => (P ? this.have(p.by, g) : own.hold[g]), put = (g, kg, why) => { if (P) { this.add(p.by, g, kg, why); return; } own.hold[g] += kg; this.book[g][why] += Math.abs(kg); }, room = P ? Infinity : Math.max(0, (own.room ?? Infinity) - sum(GOODS, (g) => own.hold[g])), R = this.made(p); let kg = Math.min(p.left, room, p.rate * p.works * (P ? this.pace(p.by, p.good) * (p.good === 'food' ? 1 : .5 + .5 * P.fed) : 1));
+      const has = (g) => (P ? this.have(p.by, g) : own.hold[g]), put = (g, kg, why) => { if (P) { this.add(p.by, g, kg, why); return; } own.hold[g] += kg; this.book[g][why] += Math.abs(kg); }, room = P ? Infinity : this.free4(own), R = this.made(p); let kg = Math.min(p.left, R ? Infinity : room, /* a recipe never makes the hold fuller */ p.rate * p.works * (P ? this.pace(p.by, p.good) * (p.good === 'food' ? 1 : .5 + .5 * P.fed) : 1));
       if (R) { const out = R.out[p.good]; for (const g in R.in) kg = Math.min(kg, has(g) / R.in[g] * out); for (const g in R.in) put(g, -kg * R.in[g] / out, 'used'); for (const g in R.out) if (g !== 'slag') put(g, kg * R.out[g] / out, 'made'); } else put(p.good, kg, 'dug');
       if (P) P.flow[p.good] += kg; p.left -= kg; if (p.left < 1) { this.places.splice(this.places.indexOf(p), 1); this.free(p); this.say('empty', { f: p.by, place: p.id, good: p.good }); }
     }
@@ -111,7 +116,8 @@ export class Economy {
   habit(f) { return habit(f, this.short(f)); }
 
   // ---------- trade between factions. Each day each good finds its best pairs, and a carrier takes a quarter of what evens it out
-  can(a, b) { const t = this.ties?.(a, b); return a !== b && (!this.no.has(a + b) || t === 'alliance' || t === 'vassal') && !this.foes[a].has(b) && !this.F[a].blocked && !this.F[b].blocked; }
+  tie(a, b) { return this.ties?.(a, b) || this.ties?.(b, a) || null; } // one word for both directions: a lord and its vassal are tied from both sides
+  can(a, b) { const t = this.tie(a, b); return a !== b && (!this.no.has(a + b) || t === 'alliance' || t === 'vassal') && !this.foes[a].has(b) && !this.F[a].blocked && !this.F[b].blocked; }
   carrier(a, b) { return a !== 'spc' && b !== 'spc' && this.F.spc && this.can('spc', a) && this.can('spc', b) ? 'spc' : a; }
   freight(a, b, g) { const n = this.hop[this.home[a]][this.home[b]] ?? 9, war = this.fs.some((x) => (this.foes[a].has(x) || this.foes[b].has(x)) && this.hop[this.home[x]][this.home[b]] <= 1); return { hops: n, risk: Math.min(.6, n * WAY.lost + (war ? WAY.war : 0)), cr: n * WAY.cr }; }
   deals() {
@@ -164,7 +170,7 @@ export class Economy {
   // the Xenoforms: nobody knows why they come
   guests() { if (this.r() >= XFT.chance) return; const p = this.pick(this.places.filter((q) => q.how !== 'wreck')); if (!p) return; p.works *= XFT.works; let n = 0; if (this.F[p.by]) for (const s of [...p.guard, ...this.pool(p.by)].slice(0, XFT.ships)) { this.sink(p.by, s, p.site); n++; } const dead = this.r() < XFT.dies; if (dead) this.wreck(p.site, STUDY.xft, p.by); this.say('xeno', { f: p.by, place: p.id, lost: n, dead }); }
   // a fickle faction looks at the others again: a friend has what it wants to buy, or is stronger than it
-  choose(f) { const mine = this.might(f, this.F[f].ships); for (const g of this.fs) { if (g === f || g === 'mma' || this.ties?.(f, g)) continue; const sells = this.places.some((p) => p.by === g && ['gas', 'salvage', 'nevenite'].includes(p.good)), good = (sells ? .4 : .1) + (this.might(g, this.F[g].ships) > mine ? .45 : 0), war = this.r() > good, was = this.foes[f].has(g); if (war === was) continue; if (war) this.enemy(f, g); else { this.foes[f].delete(g); this.foes[g].delete(f); } this.say('turn', { f, about: g, war }); } }
+  choose(f) { const mine = this.might(f, this.F[f].ships); for (const g of this.fs) { if (g === f || g === 'mma' || this.tie(f, g)) continue; const sells = this.places.some((p) => p.by === g && ['gas', 'salvage', 'nevenite'].includes(p.good)), good = (sells ? .4 : .1) + (this.might(g, this.F[g].ships) > mine ? .45 : 0), war = this.r() > good, was = this.foes[f].has(g); if (war === was) continue; if (war) this.enemy(f, g); else { this.foes[f].delete(g); this.foes[g].delete(f); } this.say('turn', { f, about: g, war }); } }
 
   // ---------- the books
   credits() { return sum(this.fs, (f) => this.F[f].cr) + sum(this.others, (p) => p.cr); }

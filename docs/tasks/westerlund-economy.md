@@ -1,11 +1,10 @@
 # Westerlund: the economy (2026-12-23)
 
-Status: built on 2026-12-23. Plan review (fresh agent): 13 MAJOR, 7 MINOR; the last section corrects the plan and wins over the text above it. Code review of `bc6aa6ba`: 3 MAJOR, 9 MINOR, all fixed with tests. Request: `docs/specs/westerlund-decisions.md`, "Interview: crew, experience, economy" (answer 10), "The living war", "Resources", module tiers.
+Status: built on 2026-12-23. Plan review (fresh agent): 13 MAJOR, 7 MINOR; the last section corrects the plan and wins over the text above it. Code review of `bc6aa6ba`: 3 MAJOR, 9 MINOR; of `a1ec9fda`: 4 MAJOR, 8 MINOR; all fixed with tests. Request: `docs/specs/westerlund-decisions.md`, "Interview: crew, experience, economy" (answer 10), "The living war", "Resources", module tiers.
 
 **Problem.** The building war (`build-war.js`) knows ore, ice, nevenite and what comes from them. Nobody trades, no place is worth a fight, and a faction that loses a place notices nothing. Wanted: rare metals, gas, food, electronics and salvaged technology, each with its own places and buyers.
 
 **Designs.** (1) A table of prices for each faction: small, but nothing causes a price and the war cannot react. (2) The five goods as more columns in `Works`: one ledger, but each bill, test and film changes, and a city then stops for 300 t of electronics. (3) A layer above it: a new clock of one day with its own ledger for the five goods, which reads and writes the stores of `War` for the old ones. **Choice: 3.** With the layer off, `War` gives the same numbers as today, so no old test changes.
-
 **Files.** `eco-data.js` (all numbers), `eco.js` (sources, market, days, war for places; pure, runs alone), `eco-war.js` (the link to `War`), tests beside them.
 
 **Sources.** `gives(place)` reads a place of `space-gen.js`: gas from a gas giant; rare metals from iron rock, lava and dead worlds; ore from rock, ice from ice, rings and comets; food from an ocean world and from colony farms (out of supplies); salvaged technology from wrecks, most from Xenoforms; nevenite only from a deposit. Rock, ice, rings, metal, wrecks and deposits have a mass and end. Gas and an ocean do not end in any run (a giant has 1e27 kg): there the number of scoops and boats is the limit, and war destroys those. This differs from "it runs out", and the report says so.
