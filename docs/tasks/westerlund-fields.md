@@ -92,3 +92,25 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 - Ships up to 3.3 km: cover, distance and the search of the pilot grow with the ship. Ships up to 900 m are as before.
 - `after(fight).left` is the whole list for the next fight: new and old wrecks, cuts, halves, wear. Places are those of the layout, so the start distance does not move them. A ship that left or was taken is no wreck.
 - Not built: the world, the star and the far ring behind the field (sky session); clumps of a young ring.
+- **The way from the map to the fight and back** (`game-arena.js`, pure; `game-fight.js`, the page): `arena(setup, ship)` makes the place from the hex, `result(battle, setup)` gives lost, fled, taken, hurt, dead and `left` (all that lies in the hex now, a lost ship with its id of the world). Played on `game.html` with the world branch: a ring hex and a rock hex, from the open fight to the next day of the world, no errors. The world does not store `left` yet (asked for, with the world session). The arms of an enemy (`ARMS`) were tuned in the old fixed fields: on that page auto wins 5 to 30% in the ring and 0 to 5% between rocks.
+
+## Fourth step: terrain is worth a decision (ordered 2026-12-23, plan)
+
+**Problem.** Cover exists, but most kinds give one idea (hide). The Maintainer wants 2 or 3 real choices in each field that change who wins, each with a price that the player sees before the order. Goal: a good player in the own terrain wins about 15 points more than in open space, and one who ignores it wins nothing more; the crew without a captain uses some of it, and the enemy too; and the map gives a reason to choose the place.
+
+**Designs.** (1) A bonus for each kind (+20% shield in dust): simple, but no decision and no physics. (2) New rules for each kind, one by one: rich, but nine sets of rules, and no captain knows them. (3) Four general rules that each kind uses in its own way, so one captain can weigh them all. **Choice: 3.**
+
+**The four rules**
+- *Break it:* a railgun or a laser at a rock or an ice body for one turn makes a cloud there (law: mass from the energy of the shot, ice boils at 2.6 MJ/kg; then the depth of the cloud over its size). It hides both sides for 20 to 40 s. Price: the guns do not hit the enemy, and you see nothing through it either.
+- *Crowded space:* in the plane of a ring and in dust, the pieces hit a ship: heat and small wear, by its cross-section and speed (law: energy = depth x area x density x v^2 / 2). A ship of 3 km takes about 20 times more than a frigate. Price: you take some too.
+- *Pull:* near a moon or deep in the well of the giant, a fall gives speed without burn and without heat, down only. Price: the climb back costs propellant.
+- *Bait:* a mine field, a gap in the ring and a wreck stop who follows. A player can lay mines from the own missiles into a gap (one salvo gives two mines). Price: those missiles are gone.
+- With the rules that exist: shade against a hot star, wrecks that light cuts, warm rock that betrays a ship.
+
+**Choices for each kind:** ring: dive, pull a large ship into the plane, mine the gap · ice: boil a cloud, warm-ice hunt, hide · rocks: cloud of dust, over or under, hide · dust and gas: hide and lose own sight, stay at the edge to shoot out, drift cold · moon: shade, fall behind the horizon, climb last · sun: keep the enemy in the light, share of shade, shield up late · wreck: hide, cut, bait · mines: drift, lure, clear with flak · open space: none (this is the measure).
+
+**What the player sees:** the Move and Guns rows show for each choice one line with gain and price, from the same function that the captain uses (`worth()`), before the order. The brief names the 2 or 3 choices. **The map** shows for each hex, for the own ship against a usual enemy there: good, even or bad ground, and why (large ship: not the ring).
+
+**Order.** 1. crowded space + break it (ring, ice, rocks, gas), captain and page. 2. pull (moon). 3. mines from missiles. 4. the word on the map (world session).
+**Test.** For each kind 200 fights on fixed seeds, frigate against a stronger ship: by hand with the choices, by hand without them, auto; the same pair in open space. Goal: first minus open space 10 to 20 points, second within 5 points of open space. Each law against a number by hand. Time of a plan as now or less.
+**What can go wrong.** Cloud everywhere makes fights long: a limit of one cloud for each rock. The captain wins more than the player: his skill stays. The balance changes for fields that exist: c2, l1, a1 keep the new rules off until the numbers are good.

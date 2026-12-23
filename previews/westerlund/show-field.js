@@ -231,6 +231,6 @@ const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await 
 // a fight in a field of makeField() (field-make.js), for the hexes of the map
 export const inField = (place) => make(place);
 // a ship from the builder in a fight: own = { G, ship, skill, burn, back } (yard-ship.js)
-export const trial = async (ctx, own) => { const f = new Fight(ctx, own.ship.cls ? 'yard2' : 'yard1', own); f.touched = true; try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
+export const trial = async (ctx, own, place = null) => { const f = new Fight(ctx, place || (own.ship.cls ? 'yard2' : 'yard1'), own); f.touched = true; try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
 export const field = { id: 'field', group: 'combat', name: 'The fight', brief: 'A real fight in turns of 10 seconds. You aim each weapon at a part and set its second. Your ship shows only what it can see: scan to find the parts inside. Then time runs, and the rules decide what happens.',
   versions: { c1: ['In the open', 'A Union cruiser and no cover. Fill its shield, then let the missiles land.', make('c1')], l1: ['Between the rocks', 'A Spacer cruiser that knows the rocks. Go over or under a rock: it stops shots, light and sight.', make('l1')], a1: ['The ambush', 'A Jovian cruiser hides near you. One rock is too warm.', make('a1')], c2: ['The ring', 'A Reach cruiser that turns and burns harder than any human ship. Dive through the ring to hide.', make('c2')] } };
