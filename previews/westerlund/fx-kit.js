@@ -17,7 +17,7 @@ import { Folds } from './fx-space.js';
 import { solidShip, solidMesh } from './fx-bounce.js';
 import { body as rigid } from './collide.js';
 
-const A = V(), B = V(), C = V(), D = V(), N0 = V(), M = new THREE.Matrix4(), NONE = {}, AIR = [.8, .88, 1], ROT = new THREE.Quaternion();
+const A = V(), B = V(), C = V(), D = V(), N0 = V(), M = new THREE.Matrix4(), NONE = {}, OPEN = () => 1, SH = V(), AIR = [.8, .88, 1], ROT = new THREE.Quaternion();
 export class FX {
   constructor(scene, cam, { sun, lamps = 3, motes = 3200, scrap = 90, color, clock = { value: 0 } } = {}) { this.scene = scene; this.clock = clock; /* one second hand for all parts: { value } */ this.motes = new Motes(scene, motes); this.pane = new Pane(scene, cam); this.gas = new Gas(this.pane, sun); this.blasts = new Blasts(this.pane, sun); this.folds = new Folds(this.pane, clock); this.scrap = new Scrap(scene, scrap, color); this.lamps = new Lamps(scene, lamps); this.ships = []; this.last = 0; this.out = []; this.wish = []; this.nw = 0; for (const k of [this.motes, this.scrap]) k.u.uW = k.m ? (k.m.material.uniforms.uW = clock) : clock; this.gas.clock = this.blasts.clock = clock; }
   get w() { return this.clock.value; }
@@ -30,7 +30,7 @@ export class FX {
   blast(p, r, { v, n, heat = 2.9, scrap = Math.min(40, 10 + r * .7), sparks = Math.min(420, 90 + r * 3.4), dust = 1, grow = 4.2, life, shell = 1, glare = 1, tint, gain = 1, pace, cool } = NONE) {
     // a film often calls for the blast that the simulation makes too: one of the two is enough
     const w = this.w; for (const o of this.blasts.l) if (o.on && w - o.at < .15 && o.p.distanceToSquared(p) < Math.max(r, o.r) ** 2) { if (r > o.r * 1.4) o.r = r; return; }
-    this.load = (this.load || 0) * Math.exp(-Math.max(0, w - (this.lit ?? w)) * 3) + 1; this.lit = w; const g = glare / (.55 + .45 * this.load);
+    this.scrap.push(p, r, 2, this.shade || OPEN); this.load = (this.load || 0) * Math.exp(-Math.max(0, w - (this.lit ?? w)) * 3) + 1; this.lit = w; const g = glare / (.55 + .45 * this.load);
     if (n) D.copy(n).multiplyScalar(1); else ball(D).multiplyScalar(.6); life ??= 2.2 + Math.min(4, r * .035); this.blasts.spawn(p, r, { v, d: D, heat, grow, life, dust, shell, tint, pace, cool, gas: gain }); this.motes.glare(p, r * 6 * Math.sqrt(g), 12 * g, 10 * g, 7.6 * g, 32, .5); this.motes.glare(p, r * 2.4, 2.4 * g, 1.5 * g, .7 * g, 3.4, 1.8);
     this.sparks(p, n || null, { n: sparks | 0, v: r * 11, wide: n ? .9 : 1, size: Math.min(.42, Math.max(.09, r * .008)), life: life * .9, T: 2.9, gain: 2.4, vel: v }); for (let i = 0; i < scrap; i++) { ball(C); if (n) C.addScaledVector(n, .5).normalize(); const s = r * (.12 + rn() ** 2.4 * 1.7), q = r * .35 * rn(); this.scrap.put(p.x + C.x * q, p.y + C.y * q, p.z + C.z * q, C.x * s + (v?.x || 0), C.y * s + (v?.y || 0), C.z * s + (v?.z || 0), r * (.04 + .2 * rn() ** 2.6), 2); } }
   // a reactor: a hard white-blue heart, a fast uneven shell, then a red cloud that stays for a long time. r: about half of the width of the ship's hull, 80 to 200
@@ -55,10 +55,11 @@ export class FX {
     for (const o of this.gas.l) if (o.on && o.kind === 'fire' && w - o.at < o.dur) this.lamps.want(A.copy(o.p).addScaledVector(o.d, o.r * 5), o.r * o.r * 900 * (.75 + .25 * Math.sin(w * 31 + o.seed * 40) * Math.sin(w * 19.7 + o.seed * 9)), 1, .5, .2);
     this.blasts.step(w, this.lamps); this.gas.step(w); this.lamps.end(); this.motes.r.send(); this.scrap.send(); }
   ship(s, dw) { const { a } = s, S = a.sim, w = this.w;
+    this.shade = S.front && ((q) => S.front.lit(a.G.worldToLocal(SH.fromArray(q)).toArray()));
     for (const e of s.ev) { a.world(e.p, B); if (e.kind === 'blast') { D.set(e.p[0] - S.main.p[0], (e.p[1] - S.main.p[1]) * 2, (e.p[2] - S.main.p[2]) * 2); D.x *= .3; if (D.lengthSq() < 1) D.set(0, 1, 0); D.normalize(); N0.copy(D).applyQuaternion(a.G.getWorldQuaternion(ROT)); if (e.line) { this.sparks(B, N0, { n: 80, v: 120, size: .12 }); this.blast(B, e.r * .55, { n: N0, scrap: 4, sparks: 30 }); } else if (e.r >= 90) this.reactor(B, e.r * .8); else this.blast(B, e.r, { n: N0, v: e.v ? C.set(...e.v) : null });
         for (let i = 0; i < (e.line ? 1 : 3); i++) { ball(A); const c = a.cell(e.p[0] + A.x * e.r * 1.05, e.p[1] + A.y * e.r * 1.05, e.p[2] + A.z * e.r * 1.05); if (!c || s.jets.length > 9) continue; const q = V(A.x, A.y, A.z).addScaledVector(N0, .8).normalize(), o = i === 0 ? this.flame(B, q, { r: Math.max(.35, e.r * .05), dur: 1.5 + rn() * 3 }) : this.leak(B, q, { r: Math.max(.3, e.r * .035), v: 30 + e.r * 1.6, dur: 2.5 + rn() * 4 }); s.jets.push({ o, c, at: o.at }); } }
       else { const n = Math.min(10, e.kind === 'debris' ? 3 : 8); for (let i = 0; i < n; i++) { ball(C); const q = e.r * (.08 + rn() ** 2 * .9); this.scrap.put(B.x + C.x * e.r * .3, B.y + C.y * e.r * .3, B.z + C.z * e.r * .3, C.x * q + (e.v?.[0] || 0), C.y * q + (e.v?.[1] || 0), C.z * q + (e.v?.[2] || 0), Math.max(.5, e.r * (.03 + .1 * rn() ** 3)), 1.35); } } }
-    s.ev.length = 0;
+    s.ev.length = 0; this.shade = null;
     // the cells that burn: the simulation says which. A few get a flame and a lamp
     if (dw > 0 && S.fires.size && w - s.t > .22) { s.t = w; const L = this.out; L.length = 0; for (const f of S.fires.values()) L.push(f); const f = L[(rn() * L.length) | 0]; let n = 0; for (const j of s.jets) if (j.o.kind === 'fire') n++; const c = S.chunks[f.u.own[f.i]]; if (n < 9 && c) { const p = S.place(c, f.u.cells[f.i]); ball(A); const q = V((p[0] - c.body.p[0]) * .3, p[1] - c.body.p[1], p[2] - c.body.p[2]).normalize().addScaledVector(A, .8).normalize().applyQuaternion(a.G.getWorldQuaternion(ROT)), o = this.flame(a.world(p, B), q, { r: f.u.s * (.1 + rn() * .12), dur: 1 + rn() * 2.4, T: 2.1 + rn() * .6 }); s.jets.push({ o, c: { u: f.u, i: f.i }, at: o.at }); this.sparks(B, q, { n: 7, v: 26, size: .1, T: 2.2 }); } }
     for (let i = s.jets.length - 1; i >= 0; i--) { const j = s.jets[i], o = j.o, p = o.on && o.at === j.at && w - o.at < o.dur && a.now(j.c); if (p) { a.world(p, o.p); continue; } if (o.on && o.at === j.at) this.gas.shut(o); s.jets[i] = s.jets[s.jets.length - 1]; s.jets.pop(); } }

@@ -14,7 +14,7 @@ test('every ship, station, colony and suit of a human faction can turn up', () =
   assert.ok(missing.length <= all.length * .03, `not seen: ${missing.join(', ')}`); // a second Sovereign or capital colony has no room
 });
 test('each faction has 6 quests by hand, and every choice costs something', () => {
-  for (const [, , , f] of FLEETS) if (f !== 'xft') assert.ok(HAND.filter((q) => q.faction === f).length >= 6, f);
+  for (const f of [...FLEETS.map((r) => r[3]), 'uic', 'asi']) if (f !== 'xft') assert.ok(HAND.filter((q) => q.faction === f).length >= 6, f);
   for (const q of HAND) assert.ok(q.steps.some((s) => s.do === 'choose'), `${q.id} has no choice`);
   for (const q of QUESTS) { assert.deepEqual(faults(q), [], q.id); for (const s of q.steps) for (const o of s.options || []) assert.ok(Object.keys(o.cost).every((k) => COSTS[k]) && Object.keys(o.cost).length, q.id); }
   const c = HAND[0], free = { ...c, steps: [{ do: 'choose', role: 'ship', text: 'x', options: [{ text: 'a', cost: { money: 1 } }, { text: 'b', cost: {} }] }] }; assert.ok(faults(free).length);

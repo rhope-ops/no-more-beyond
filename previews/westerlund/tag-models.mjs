@@ -8,8 +8,10 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { check } from './tags.js';
-import { catalog } from './data.js';
-const HERE = dirname(fileURLToPath(import.meta.url)), FLEETS = ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'xft'];
+import { catalog, FLEETS as FLEET_ROWS } from './data.js';
+const HERE = dirname(fileURLToPath(import.meta.url)), FLEETS = FLEET_ROWS.map((r) => r[3]);
+// The old white ships of No More Beyond are the ships of UIC (decisions, "Two new factions"). Their files and ids stay; stations and colonies stay with No More Beyond
+const owner = (f, q) => (f === 'nmb' && 'ABR'.includes(q.set) && !/^(station|colony)/.test(q.key) ? 'uic' : f);
 const entries = (f) => catalog(f).map((q) => ({ id: `${f}/${q.set}/${q.key}`, set: q.set, key: q.key, size: q.size, type: q.type }));
 // the folder of the model files of one set. P and S use their own paint (pal, look)
 const FILE = { A: 'fleet', B: 'fleet', C: 'fleet', P: 'new', S: 'rig', R: 'roles', O: 'diamond', K: 'colony', Y: 'works', D: 'works' }, NAME = { R: 'roles', K: 'colonies', Y: 'yards', D: 'defences' };
@@ -57,7 +59,7 @@ export function modelTags(f, q, y) {
   const x = f === 'xft', T0 = TYPES[q.type]; if (!T0) throw new Error(`${q.id}: the type "${q.type}" has no line in TYPES.`);
   let [kind, role, ...can] = T0; if (x && /^station/.test(q.key)) kind = 'station'; // a Form has no type that says it
   const size = kind === 'colony' ? COLONY[q.type] : SIZE[kind === 'station' ? 'station' : 'ship'][q.size]; if (!size) throw new Error(`${q.id}: no size for ${q.size}.`);
-  const T = new Set([`kind:${kind}`, `faction:${f}`, `size:${size}`, `role:${x ? 'unknown' : role}`]); if (!x) can.forEach((c) => T.add(`can:${c}`));
+  const T = new Set([`kind:${kind}`, `faction:${owner(f, q)}`, `size:${size}`, `role:${x ? 'unknown' : role}`]); if (!x) can.forEach((c) => T.add(`can:${c}`));
   for (const m of y.mods) { const t = MODULE[m.name]; if (t === undefined) throw new Error(`${q.id}: the module "${m.name}" has no line in MODULE.`); if (t) T.add(t); }
   if (y.marks.folder) T.add('has:folder'); if (!x && y.all.some((p) => p.o?.hab)) T.add('has:habitat');
   if (y.info.units?.length) T.add('cargo:containers'); else if (y.info.holds?.length || y.info.cans) T.add('cargo:hold');
