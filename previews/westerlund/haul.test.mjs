@@ -111,3 +111,28 @@ test('AI salvager stub respects buoy and never creates more mass than the wreck'
   assert.ok(warship < starter && starter < haulerT, `${warship} < ${starter} < ${haulerT}`);
   assert.ok(warship < HOLD[cls({ hull: 'exu-P-role1' })] / 1000);
 });
+
+test('partial AI salvage reduces wreck hull ledger and caps by left(ship, plate)', () => {
+  const g = create({ seed: 6 }), x = g.x('test'), at = g.w.me.at;
+  const s = wreckAtPlayer(g, 'exu-P-role4');
+  // give the salvager a small warship hull so its hold is smaller than the medium wreck
+  const salv = x.ship({ hull: 'exu-P-role1', own: 'exu', at, crew: 10, tags: ['role:salvage'] });
+  g.drain();
+  const w0 = g.ask('salvage', 'hauls', { ship: s, to: at });
+  const beforeRec = g.w.sys.salvage.wrecks[s]?.hull;
+  assert.ok(w0.length === 5);
+  // pre-fill salvager partially so left(B, 'plate') binds
+  x.make(salv, 'plate', 150000, 'test');
+  const plate0 = g.w.ships[salv].hold.plate || 0;
+  g.w.sys.salvage.ai.push({ ship: s, by: salv, due: g.w.day + 1, left: 400000 });
+  g.w.sys.me.meet = null;
+  g.days(5);
+  if (g.w.fight) g.auto();
+  const gained = (g.w.ships[salv].hold.plate || 0) - plate0;
+  assert.ok(gained > 0 && gained <= 400000, `gained ${gained}`);
+  if (g.w.ships[s]) {
+    const afterHull = g.w.sys.salvage.wrecks[s]?.hull;
+    assert.ok(afterHull != null && afterHull <= 400000 - gained + 1, `hull not persisted: ${afterHull} vs ${400000 - gained}`);
+  }
+  void beforeRec;
+});

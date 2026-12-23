@@ -14,7 +14,7 @@ import { PARTS } from './parts.js';
 import { payee } from './join-safe.js';
 import { usual, sayOf } from './makers.js';
 import { levelOf } from './strength.js';
-import { space, hauler, role, wide, REST } from './space.js';
+import { space, left, hauler, role, wide, REST } from './space.js';
 export const SEE = 3, COMES = { claim: .3, pir: .15 }, MOST = 8e4, PRIZE = 4, AGAIN = 20, HOLDS = 60; // samples. SEE: hexes at which somebody sees the work. COMES: chance for each day that such a ship comes. MOST: bytes of all ledgers in the save. PRIZE: people who bring a ship home. AGAIN: days until a ship of the same owner comes to this wreck again. HOLDS: days that a wreck holds together after the last work on it
 const plain = (o) => JSON.parse(JSON.stringify(o)), sum = (l, f) => l.reduce((n, q) => n + f(q), 0);
 const me = (w) => w.ships[w.me.ship], who = (w) => whose(w, w.sys.rescue);
@@ -114,9 +114,9 @@ function aiStep(w, my, x) {
   my.ai = (my.ai || []).filter((j) => w.ships[j.ship]?.state === 'wreck' && w.ships[j.by]?.state === 'fit' && !isHeld(w, my, j.ship));
   for (const j of my.ai) {
     if (w.day < j.due) continue;
-    const S = w.ships[j.ship], B = w.ships[j.by], roomKg = Math.floor(space(B).t * 1000 * .2);
+    const B = w.ships[j.by], roomKg = Math.floor(left(B, 'plate'));
     const takeKg = Math.min(roomKg, Math.max(0, j.left || 0));
-    if (takeKg > 1) { x.make(j.by, 'plate', takeKg, 'wreck'); j.left -= takeKg; }
+    if (takeKg > 1) { x.make(j.by, 'plate', takeKg, 'wreck'); j.left -= takeKg; ledger(w, my, j.ship).hull = Math.max(0, j.left); }
     if (j.left <= 1) { x.scrap(j.ship); delete my.wrecks[j.ship]; }
     j.due = -1;
   }
@@ -127,7 +127,7 @@ function aiStep(w, my, x) {
     const S = w.ships[s];
     if (S.state !== 'wreck' || S.own === 'me' || S.at == null || isHeld(w, my, s) || my.ai.some((j) => j.ship === s)) continue;
     const k = hexAt(w, s); if (!k) continue;
-    const salvager = Object.keys(w.ships).find((q) => { const Q = w.ships[q]; return Q.own !== 'me' && Q.own !== 'xft' && Q.state === 'fit' && Q.at != null && Q.tags?.includes('role:salvage') && apart(hexAt(w, q), k) <= 4; });
+    const salvager = Object.keys(w.ships).find((q) => { const Q = w.ships[q]; if (Q.own === 'me' || Q.own === 'xft' || Q.state !== 'fit' || Q.at == null || !Q.tags?.includes('role:salvage')) return false; const qk = hexAt(w, q); return !!qk && apart(qk, k) <= 4; });
     if (!salvager) continue;
     const rec = peek(w, my, s);
     my.ai.push({ ship: s, by: salvager, due: w.day + 5, left: Math.max(0, Math.round(rec.hull || 0)) });
