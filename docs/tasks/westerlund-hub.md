@@ -2,38 +2,34 @@
 
 Order, word for word: "the ship hub/management screen needs to show every category of ship modules and in real time go to each where crew are so they can be moved/swapped to better optimize their work. show them working, too. just like the shipyard/builder actually adds and removes modules so the player sees their ship as it really is".
 
-**Outcome.** One view, `hubView(ctx, o)`, that `game.html` opens as a screen, and `hub.html` to try it alone. **Done:** a test shows that the hub has exactly the modules of `designOf(ship)`, also after a refit; a scripted browser goes to each category of the ship, moves a person by mouse and one by keys, and the person arrives at the new module; the state that the world saves has the move; three rounds of fresh reviewers with pictures.
+**Outcome.** `hubView(ctx, o)`, a screen for `game.html`, and `hub.html` to try it alone. **Done:** a test shows exactly the modules of the design, also after a refit; a scripted browser goes to each category, moves one person by mouse and one by keys; the saved world has both moves; three rounds of fresh reviewers with pictures. Reviewed 2026-12-23 (9 MAJOR, 3 MINOR); this text has the repairs.
 
-**Problem.** The nine hubs of today show standard ships with sample names. The builder shows the real ship, but only from outside: a module has no inside. The crew system knows a department for each person, not a module. Nobody stands anywhere.
+**Problem.** The nine hubs of today show standard ships with sample names. The builder shows the real ship only from outside. The crew system knows a department for each person, not a module, and `aboard()` seats everybody again before each fight. In the game, `game-systems.js` does not have the yard and the crew yet.
 
-**Designs, simplest first**
-- A. A list with small films, one for each category. Quick, but it is not the player's ship.
-- **B (chosen). The ship of the builder, and one room that opens.** Outside: the same `Shop` and `Frame` as the yard, so what was built is there. The chosen module gets a room at its true place and size. Its hull is cut by a plane in the shader; the room has no front wall. Only this room, its people and the hull near it are drawn in full.
-- C. All rooms inside all modules at all times, one free camera. The best to look at, but hundreds of people and about 30 rooms cannot run on a laptop without a graphics card.
+**Designs, simplest first.** A. A list with small films for each category: quick, but not the player's ship. **B (chosen).** The ship from the parts of the builder; the chosen module gets a room at its true place and size, cut by a plane in the shader; only this room and its people are drawn in full. C. All rooms at all times: too much for the laptop.
 
-**Parts** (new files, none over 250 lines)
-- `hub-data.js`, pure: the categories, `modulesOf(design)`, places to work in each module, who is where, automatic choice, what a move changes. `hub-crew.js`: a small adapter to the crew session (`work()`, posts), so that their answer changes one file.
-- `hub-rooms.js`: the insides. One room for each category, with sizes from the module; each has *posts*: a point, a direction, a thing for the hands, a way of work. Surface: `worn()` of `show-rooms.js`.
-- `hub-people.js`: figures of `body.js` on the posts. Each person has an own seed for pace, order of tasks and size, so nobody moves in step. `hub-view.js`: ship, cut, camera, picking. `hub.css`, `hub.html`.
+**Input.** `o` = { design: text of `view.yard.design`, ship: { state, wear, hull, drive on or off }, people: from `view.crew`, act(name, data) }. The hub reads nothing else of the world.
+
+**Files** (new). `hub-data.js`, pure: categories, modules, places to work, moves. `hub-crew.js`: adapter to the crew session. `hub-rooms.js`: insides with posts (point, direction, thing for the hands), surface `worn()`. `hub-people.js`: figures, poses, walks. `hub-view.js`, `hub.html`, `hub.css`. Changed: `show-panels-build.js` exports `Frame`; a part of `SEATS` without a shape gets a plain housing (23 today), with a test over all of `SEATS`.
 
 **Rules**
-1. Categories: command, weapons, engines, reactor and heat, shields and armor, sensors, cargo and stores, making, laboratory, medical, crew space, hangar. The kind of the part decides. A category without a module on this ship says so, and does not open.
-2. Down: under drive the stern is down and people are in couches; without drive they float or walk on magnet soles; in a frame over 400 m the field gives weight. The world says which one it is.
-3. Kinds: person, cyborg, xenohuman, robot, body of The Congress, Reach. Tired (mood, long watch) people move slower and hold on; hurt people are in medical, or in a berth.
-4. A move: take a person (mouse, or Enter), choose a module (mouse, or arrows and Enter). Before the drop: at most five numbers, each as "now → then", for both modules. After the drop the person leaves through the hatch, goes along the trunk at 2 m/s and arrives. The work counts from the arrival.
-5. Damage: `wear` and lost modules come from the ship of the world. A damaged module has dark lamps, marks and a repair post.
-6. Large ships: a room shows at most 24 people; the leader and the people in view have names, the others are a number for each team.
+1. One table maps every `kind` of `parts.js` to a category, tested. Battery, radiator, sink, cold: reactor and heat. Tank, Folder engine: engines. Tool, relay, cargo: cargo and stores. A category without a module says so.
+2. Down: with drive on, the stern, and people are in couches. Off: they float or use magnet soles. Over 400 m: a field. In a wheel: outward, half weight, on each frame.
+3. People without a station (the start ship has 14 people and 4 stations) are off watch: in berths and other crew space, by turns; too few beds: they sleep in the bridge module. Hurt people stay in bed.
+4. A move is saved at the drop, by `post { ship, id, to: part.x.t }`. The walk (2 m/s) is only a picture, so a save in the middle loses nothing. Until the crew session has `post`, moves work in `hub.html` only, and the page says so.
+5. Numbers before the drop: only those that a rule of the world uses. Today: skill, factor of the team, will, mood. Yield, speed, waste and risk come with `work()`; until then they are not shown.
+6. Damage: the world has one `wear` for the ship, so the whole ship shows it. No module is called broken before the world saves damage for each part.
 
-**Limits.** 100 draw calls, 600,000 triangles, 4 ms of script, at 1859 x 935. No program is made after the first picture of a room. A room is built in parts of less than 8 ms.
+| Case | The hub shows |
+|---|---|
+| Hull that is not from the builder | its real model from outside and the list of people; no rooms, no moves |
+| In a yard (refit) | the old design until the work ends; no moves |
+| Pod, wreck, or no ship | one sentence and the way back |
+| 1 person | that person at the bridge; the empty stations are marked |
+| Hundreds | at most 24 in the picture; teams with leader and number |
 
-**What can go wrong.** A side module (a gun) has no place for a person inside: its room is the gun house under the turret, 3.5 m high, cut from the foot · rooms look like toys: true sizes from standards (door .8 x 2 m, rail 1.1 m, seat .45 m), and judge each picture beside a sky · a refit changes the numbers in the list, so a post is saved by part and place, not by number · the crew session chooses another form: only the adapter changes · making, laboratory, medical and hangar have no part in `parts.js` today: the room exists, and opens when the part exists.
-
-**Test.** `hub.test.mjs`: the same modules as the design, for the start ship, a refit, and a ship of 36 sections; each person is in one place; the automatic choice fills each station that needs a person; a move and its undo give the same state. `hub-play.mjs`: the browser run, with counts and script time. Not possible here: frames per second on the laptop.
-
-**Open choices**
-
-| # | Question | Options, REC first |
-|---|---|---|
-| 1 | Does the player see the ship move on while a person walks? | yes, real time, and the clock of the world stands (REC) · the walk costs time in the world |
-| 2 | A module that a machine runs alone (laser): can a person help? | yes, a small gain and fewer faults (REC) · no |
-| 3 | Parts for laboratory, medical, hangar | the supply or yard session adds them to `parts.js` (REC) · the hub shows them as rooms inside the berths |
+**Limits** at 1859 x 935: 120 draw calls, 600,000 triangles with shadows, 4 ms of script. Figures use the middle and far mesh only (about 9,000 triangles), camera 8 m or more from a face. `warm()` prepares ship, cut, rooms and figures, in full and light level; the cut has its own material and program key, for the chosen module only.
+**Assumptions.** The same shapes as the yard are "as it really is" (order, high) · 24 people are enough in one picture (measure, medium) · a gun house of 3.5 m under a turret is believable (pictures, low).
+**What can go wrong.** Rooms look like toys: true sizes (door .8 x 2 m, rail 1.1 m), each picture beside a sky · new programs in the flight: count them, also when the level changes · poses in couches and at rails do not exist yet: made with the skeleton of `body-move.js`.
+**Steps.** 0 contract with crew, yard and crew in the game (world session) · 1 data and tests · 2 first head: engines, laser, containers · 3 all categories · 4 large ships. **Test:** crews of 1, 14 and 300; start ship, refit, 36 sections, each case above. The look needs the Maintainer's yes before main; the coordinator merges.
+**Open choices.** 1. The clock while a person walks: it stands (REC), or the walk costs time. 2. A person at a module that a machine runs: a small gain (REC), or none. 3. Laboratory, medical, hangar and making have no part: the supply or yard session adds them (REC), or they are rooms in the berths.
