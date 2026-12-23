@@ -74,8 +74,9 @@ export const PLATE = {
 uniform sampler2D uPl,uPb;uniform vec4 uPs;uniform vec3 uLampC,uJetC;varying vec4 vEd;varying vec3 vRn;
 vec2 gS=vec2(0.),gU0,gU1;vec3 gV0,gV1;float gV=0.,gEd=0.;
 void plates(vec3 an,vec2 uv,float px,float k,vec4 wide){
+ if(px>uPs.x*.17)return; // the large plates are under 2 pixels
  float T=uPs.x,B=uPs.y,sd=an.y>an.x&&an.y>an.z?1.:an.z>an.x?2.:3.,row=floor(uv.y/B+sd*.37);vec2 q=vec2(uv.x/(B*(.9+1.3*h12(vec2(row,uSeed+sd))))+row*.618,row);vec3 h=h33(vec3(floor(q.x),row+uSeed*3.,sd));bool turn=h.z>.5;
- vec2 z=turn?uv.yx:uv,g0=turn?gU0.yx:gU0,g1=turn?gU1.yx:gU1;vec4 a=vec4(.502,.502,.88,.5);if(px<T*.05)a=textureGrad(uPl,z/T+h.xy,g0/T,g1/T);vec4 b=textureGrad(uPb,uv/(T*4.7)+uSeed*.31,gU0/(T*4.7),gU1/(T*4.7));
+ vec2 z=turn?uv.yx:uv,g0=turn?gU0.yx:gU0,g1=turn?gU1.yx:gU1;vec4 a=vec4(.502,.502,.88,.5);if(px<T*.036)a=textureGrad(uPl,z/T+h.xy,g0/T,g1/T);vec4 b=textureGrad(uPb,uv/(T*4.7)+uSeed*.31,gU0/(T*4.7),gU1/(T*4.7));
  vec2 s=(a.xy-.502)*4.,t=(b.xy-.502)*4.;if(turn)s=s.yx;float far=clamp(1.5-px/B*6.,0.,1.);
  float kb=k*mix(.4,1.,smoothstep(.1,1.,px*900./(T*4.7)));float k1=k*mix(.22,1.,smoothstep(.40,.60,wide.b)); // calm areas and busy ones
  // every plate leans a little, so one large face is never one mirror

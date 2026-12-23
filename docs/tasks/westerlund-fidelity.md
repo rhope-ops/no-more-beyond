@@ -63,3 +63,10 @@
 - Known limits: a room behind a window looks like patchwork from very near. The parts do not help small craft, so craft do not get them.
 - Next, worst first: Union shuttle, tender, fighter and probe (new hull shapes); Spacer shuttles and probes; Navy small boxes (deep slots); Congress stations 2 to 4 (light and scale); Reach stations of set B.
 - Fresh review of the code done: 2 MAJOR findings (parts missing on some stations, parts in parked fighters) repaired. The repairs have only a self-review.
+
+**State 2026-12-22, speed and repairs.** Pictures: `stills/fidelity/pearl.jpg`.
+- No More Beyond is dark violet, teal and blue again at all distances: the mirror light of the pearl has the color of the film.
+- The Congress: the dark skin of its own session is in force, no crystal. Mean color of a face under this light 67/85/95, in the approved commit ce2f929 71/89/99, so it did not get lighter.
+- Containers: `mat.w = 6` in `hull()` is pressed steel (from the port session). `can()` in yard.js does not use it yet.
+- Detail stops when a plate is under 2 pixels: no read of the two pictures, no bevel.
+- Cost, software, middle of 5 frames, Union cruiser. 60 ships far away: 1309 ms before the fidelity work, 1381 ms with its first part, 1119 ms now (x 0.85). One ship near: x 1.46 (Navy capital x 1.38). A graphics card is NOT MEASURED.
