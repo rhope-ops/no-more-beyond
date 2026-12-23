@@ -1,13 +1,13 @@
 // Fight, auto or flee: what each one costs before the fight. Pure. The numbers come from small fights with the real rules, not from a table.
 // The rules are those of battle.js: auto() is the crew without its captain, LEAVE_IN the seconds of an escape. odds() and flee() there know no rocks and no hidden parts, so the page runs the same crew in the place of the fight. sample: free to change
-import { match, start } from './field-battle.js';
+import { match, start, shelter } from './field-battle.js';
 import { sight } from './sight.js';
 import { Eyes } from './play-plan.js';
 import { auto, HOLDS, SHIFT, SHIELD, JETS, slugTime } from './battle.js';
 export const TRIALS = 24;                       // sample: fights for each number
 export const NEV = 2.4, HASTE = .15;            // NEV: kg of nevenite for 1,000 t in one hop (folder2 in parts.js). HASTE: sample, a jump in a fight costs this share more for each turn that has passed, and the heat of the ship comes on top
 // the orders of the crew without a captain. see: Eyes, so it knows no more than the player. Call it once for each turn
-export const autoOrders = (b, see = (v) => v) => auto(see(sight(b, 0), b), b.mind[0]).filter((o) => !Array.isArray(o.at) || o.at.length);
+export const autoOrders = (b, see = (v) => v) => { const v = see(sight(b, 0), b), l = auto(v, b.mind[0]).filter((o) => !Array.isArray(o.at) || o.at.length); return b.sides[0].flee ? l : shelter(b, 0, v, l, { calm: true }); }; // it also takes cover, over, under or behind a rock, when it is in need
 // it runs, and defends itself as well as it can alone
 export const fleeOrders = (b, see) => (b.stuck(b.sides[0]) ? autoOrders(b, see) : [...(b.sides[0].flee ? [] : [{ t: 0, do: 'flee' }]), ...autoOrders(b, see).filter((o) => o.do !== 'fire' && o.do !== 'missiles')]); // a ship that cannot jump any more has to fight
 export const heat = (S) => Math.max(0, (S.T - S.T0) / (S.Tmax - S.T0));
