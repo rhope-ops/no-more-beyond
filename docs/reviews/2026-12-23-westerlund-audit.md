@@ -8,7 +8,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 - **Crew, robots, Precursor things, ports and scenes:** see "The scenes and the people" below.
 - **How:** one judge (Claude) looked at the pictures. It is an opinion, not a measurement. Some bare shapes of the Navy, the CNG and the Xenoforms can be intended.
 - **Result:** 91 models with a doubt: 34 high, 53 medium, 4 low. 25 of them show it also from far.
-- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the models without a draft, 12 on each, the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-6.jpg`: the 67 models with a draft, today and draft side by side, same camera.
+- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the models without a draft, 12 on each, the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-7.jpg`: the 77 models with a draft, today and draft side by side, same camera.
 
 | Model | Key | What is wrong | How sure | Also from far | Draft | Sheet |
 |---|---|---|---|---|---|---|
@@ -67,8 +67,8 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Europa Gate | jsn-A-station2 | Flat faces: smooth boards round a wheel, few lamps | medium | yes | yes | audit-drafts-4 |
 | Himalia Station | jsn-B-station2 | Flat faces: plain wedges in a smooth wheel | medium |  | yes | audit-drafts-4 |
 | Metis Crown | jsn-B-station3 | Flat faces: equal plain spikes | medium |  | yes | audit-drafts-4 |
-| The Long Table | jsn-K-colony1 | Flat faces: long bare slabs | medium |  |  | audit-2 |
-| Still Water | jsn-K-colony2 | Flat faces: bare blocks with one light line | medium |  |  | audit-2 |
+| The Long Table | jsn-K-colony1 | Flat faces: long bare slabs | medium |  | yes | audit-drafts-7 |
+| Still Water | jsn-K-colony2 | Flat faces: bare blocks with one light line | medium |  | yes | audit-drafts-7 |
 | Eukelade | jsn-P-ship2 | Flat faces: bare blocks; only the paint shows on them | medium | yes | yes | audit-drafts-4 |
 | Ouranos | jsn-R-role10 | Flat faces: a bare board in a ring | medium |  | yes | audit-drafts-4 |
 | Aitne | jsn-R-role4 | Flat faces: bare steps | medium |  | yes | audit-drafts-4 |
@@ -78,12 +78,12 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Cold Call | nmb-P-role13 | Flat faces: few large faces and two plain orange bars | medium |  | yes | audit-drafts-6 |
 | Hundred Cousins | spc-A-ship3 | Repeated boxes: containers in flat colors, as The Co-op | medium |  | yes | audit-drafts-3 |
 | Enough | spc-A-ship4 | Repeated boxes: rows of equal red containers | medium |  |  | audit-2 |
-| Three Brothers | spc-B-ship1 | Flat faces: smooth barrels with one repeated leaf | medium |  |  | audit-2 |
+| Three Brothers | spc-B-ship1 | Flat faces: smooth barrels with one repeated leaf | medium |  | yes | audit-drafts-7 |
 | Market Day | spc-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | yes | audit-drafts-3 |
-| Not For Sale | spc-R-role10 | Repeated boxes: disks of equal squares | medium |  |  | audit-2 |
+| Not For Sale | spc-R-role10 | Repeated boxes: disks of equal squares | medium |  | yes | audit-drafts-7 |
 | Loud Uncle | spc-R-role2 | Repeated boxes: equal plates in two bright colors | medium |  | yes | audit-drafts-6 |
-| Family Meeting | spc-R-role5 | Repeated shapes: equal barrels with one repeated leaf | medium |  |  | audit-2 |
-| Final Notice | spc-R-role8 | Repeated boxes: equal boxes in equal steps on each ring | medium |  |  | audit-2 |
+| Family Meeting | spc-R-role5 | Repeated shapes: equal barrels with one repeated leaf | medium |  | yes | audit-drafts-7 |
+| Final Notice | spc-R-role8 | Repeated boxes: equal boxes in equal steps on each ring | medium |  | yes | audit-drafts-7 |
 | Finders Keepers | spc-R-role9 | Wrong scale: a row of very large containers on yellow posts | medium |  | yes | audit-drafts-3 |
 | Guest Lecture | uic-A-craft1 | Flat faces: a blank door as high as the hull | medium |  | yes | audit-drafts-6 |
 | Shared Findings | uic-A-ship2 | Flat faces: a large blank panel on each side | medium |  | yes | audit-drafts-6 |
@@ -95,10 +95,10 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Seed Count | xft-A-craft1 | Flat faces: large plain boards | medium | yes |  | audit-3 |
 | Second Knot | xft-A-ship1 | Repeated boxes: chains of equal boards | medium |  |  | audit-3 |
 | The Closed Sum | xft-A-station2 | Repeated boxes: equal boards in a ring | medium |  | yes | audit-drafts-4 |
-| Held Breath | xft-B-craft3 | Flat faces: a plain brown block for a rock | medium |  |  | audit-3 |
-| Uneven Pair | xft-R-role2 | Flat faces: smooth bands and balls | medium |  |  | audit-3 |
-| The Open Bracket | xft-R-role8 | Flat faces: a smooth tube with rings, like a toy track | medium |  |  | audit-3 |
-| Dust That Counts | xft-R-role9 | Repeated boxes: equal knots of plain blocks | medium |  |  | audit-3 |
+| Held Breath | xft-B-craft3 | Flat faces: a plain brown block for a rock | medium |  | yes | audit-drafts-7 |
+| Uneven Pair | xft-R-role2 | Flat faces: smooth bands and balls | medium |  | yes | audit-drafts-7 |
+| The Open Bracket | xft-R-role8 | Flat faces: a smooth tube with rings, like a toy track | medium |  | yes | audit-drafts-7 |
+| Dust That Counts | xft-R-role9 | Repeated boxes: equal knots of plain blocks | medium |  | yes | audit-drafts-7 |
 | Upper House | cng-P-station1 | Flat faces: a plain dark spike | low |  |  | audit-3 |
 | Ayes and Noes | cng-P-station2 | Flat faces: a plain dark spindle | low |  |  | audit-3 |
 | Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
@@ -110,19 +110,41 @@ The ten that look most like a toy of the 34 that had no draft. Same switch and s
 
 | Model | Key | What is new | Triangles today | Draft | Change | Time near | Time whole |
 |---|---|---|---|---|---|---|---|
-| Full Dress | gfd-R-role12 | dust, scratches and seams in the paint, dull brass, service strips, a name plate | 22,132 | 22,170 | 0.2 % | -0.7 % | -0.6 % |
+| Full Dress | gfd-R-role12 | dust, scratches and seams in the paint, dull brass, service strips, a name plate | 22,132 | 22,160 | 0.1 % | -0.7 % | -0.6 % |
 | Surveyor 40 | exu-P-role13 | dark noses, steel clamps in place of yellow blocks, lids and marks | 4,048 | 4,368 | 7.9 % | -1.7 % | -0.4 % |
 | Guest Lecture | uic-A-craft1 | a door with a seal, a window, hinges, a lever and rails | 5,548 | 5,644 | 1.7 % | +0.1 % | +0.6 % |
 | Visiting Scholar | uic-B-craft1 | the same door | 11,252 | 11,348 | 0.9 % | not measured | not measured |
 | Shared Findings | uic-A-ship2 | the lid over the gun with hinges, bolts and stripes | 23,757 | 23,853 | 0.4 % | not measured | not measured |
 | Cold Call | nmb-P-role13 | a dark clamp with a thin orange line | 1,268 | 1,280 | 0.9 % | +1.4 % | +0.3 % |
-| Lamplight | gfd-B-station1 | decks and posts behind each large window | 34,872 | 35,328 | 1.3 % | not measured | not measured |
+| Lamplight | gfd-B-station1 | floors, posts and people's things in front of the glass of each large window | 34,872 | 35,176 | 0.9 % | +1.6 % | +1.0 % |
 | Victualling Yard | gfd-B-station2 | the same | 56,768 | 59,062 | 4.0 % | +0.1 % | +1.1 % |
-| Concourse | gfd-B-station3 | the same | 73,090 | 77,612 | 6.2 % | +2.2 % | +1.7 % |
+| Concourse | gfd-B-station3 | the same | 73,090 | 77,612 | 6.2 % | +1.6 % | +1.3 % |
 | Loud Uncle | spc-R-role2 | real containers as armor on the gun beams, as on Walk You Home | 46,350 | 47,002 | 1.4 % | -3.0 % | -2.0 % |
 
-- **Time:** same method as above; about 3 % is noise. No time was measured for three models: they change by less than 1.5 % in triangles and use the same parts as a measured one, or a gun lid.
+- **Time:** same method as above; about 3 % is noise. The time of Victualling Yard is from before the repair below. No time was measured for Visiting Scholar and Shared Findings: they change by less than 1 % in triangles.
+- **Repair after the review:** the floors on one side of each wheel looked inward and stood over the round end of the window; the name plate and the scratches of Full Dress hung in the air. Now the floors have the shape of the arch, and a ray finds the surface of the suit. In the small wheel a level is 3.6 m high. The large wheels have halls with galleries, 5 m (Victualling Yard) and 15 to 19 m (Concourse) apart, because there are hundreds of windows. New test: "decks look out".
 - NOT RUN: a graphics card, Firefox.
+
+## Drafts of the medium doubts, group 2
+
+Same switch and same rules. Code: `draft-more.js`. Pictures: `stills/new/audit-drafts-7.jpg`. The leaves are the paint of all ships of the growers, so other Spacers ships get them too with the switch.
+
+| Model | Key | What is new | Triangles today | Draft | Change | Time near | Time whole |
+|---|---|---|---|---|---|---|---|
+| The Open Bracket | xft-R-role8 | lines of growth on the skin, dull ribs in place of glowing rings | 22,376 | 24,176 | 8.0 % | +2.8 % | +2.0 % |
+| Uneven Pair | xft-R-role2 | lines of growth on both bands | 15,550 | 16,798 | 8.0 % | +2.0 % | +0.1 % |
+| Dust That Counts | xft-R-role9 | crystals in place of blocks, a weaker red light | 14,472 | 15,120 | 4.5 % | 0.0 % | +0.1 % |
+| Held Breath | xft-B-craft3 | a real stone | 1,880 | 2,066 | 9.9 % | not measured | not measured |
+| Three Brothers | spc-B-ship1 | leaves painted by hand, no two are equal, old plates between them (paint) | 19,700 | 19,584 | -0.6 % | +0.4 % | -1.6 % |
+| Family Meeting | spc-R-role5 | the same | 57,510 | 57,230 | -0.5 % | not measured | not measured |
+| Final Notice | spc-R-role8 | coils, tanks and cases in place of equal boxes, some places are empty | 75,408 | 74,540 | -1.2 % | -0.4 % | +1.0 % |
+| Not For Sale | spc-R-role10 | three walls of old hull plates; about 60 % have the paint of their family | 206,486 | 215,936 | 4.6 % | -4.6 % | -10.3 % |
+| The Long Table | jsn-K-colony1 | plates, recesses and small windows on the slabs, dark as before | 32,232 | 34,536 | 7.1 % | +3.2 % | +2.2 % |
+| Still Water | jsn-K-colony2 | the same | 23,656 | 25,036 | 5.8 % | +1.3 to +1.9 % | +3.0 to +5.3 % |
+
+- **Time:** same method. Still Water is 3 to 5 % slower from far; less detail did not change that, so the cause is not known. The Open Bracket and the colonies were 5 to 9 % slower at first, and got a simpler material.
+- **No draft:** four ships and two stations of The Congress and the three ASI stations. Their smooth bodies are decisions of the Maintainer ("seamless, vertical"; "the original design was fine"). The question is row 5e of the waiting list.
+- NOT RUN: a fresh review of this group (open), a graphics card, Firefox.
 
 ## Drafts of the Precursor gates
 
