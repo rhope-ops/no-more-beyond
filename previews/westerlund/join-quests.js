@@ -39,7 +39,7 @@ function dress(w, list) {
 }
 // the world as quests.js reads it: what is in the star system of the player. A quest is local, and a search over 24 systems takes too long
 function scene(w, x) {
-  const sys = w.places[w.me.at]?.system, things = dress(w, x.things()).filter((t) => w.places[t.place] && t.id !== w.me.ship && t.faction !== 'me' // places only, never a hex; never the player
+  const sys = w.places[w.me.at]?.system, things = dress(w, x.things()).filter((t) => w.places[t.place] && t.id !== w.me.ship && t.faction !== 'me' && !w.ships[t.id]?.tags?.includes('role:trader') // places only, never a hex; never the player; never a convoy of the economy, because it is always on its way
     && (sys === undefined || (w.places[t.place].system ?? sys) === sys));
   const fs = [...new Set(things.map(factionOf).filter(Boolean))].sort(), standing = {};
   for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) { const r = x.rel(fs[i], fs[j]); standing[`${fs[i]}|${fs[j]}`] = r === 'ally' ? 'trade' : r === 'cold' ? 'none' : r; }
@@ -75,7 +75,7 @@ function giveBack(w, my, x, m) {
 }
 // a quest is done only when each of its deliveries and tows was made, also when a lost role led past one
 const made2 = (m) => (m.delivered || 0) >= m.steps.filter((s) => s.to && (s.do === 'carry' || s.do === 'tow')).length;
-const end = (w, my, x, m, how) => { if (how === 'done' && !made2(m)) how = 'failed'; if (how !== 'done') giveBack(w, my, x, m); my.run = my.run.filter((q) => q !== m); if (how === 'done') { my.done[m.id] = w.day; const p = patron(m); if (p && m.pay) x.pay(p, 'me', m.pay, 'quest'); } x.say('quest.done', { quest: m.id, how }); };
+const end = (w, my, x, m, how) => { if (how === 'done' && !made2(m)) how = 'failed'; if (how !== 'done') giveBack(w, my, x, m); my.run = my.run.filter((q) => q !== m); if (how === 'done') { my.done[m.id] = w.day; const p = patron(m); if (p && m.pay) x.pay(p, 'me', m.pay, 'quest'); } x.say('quest.done', { quest: m.id, how, faction: (!m.thanked && patron(m)) || null, pay: m.pay || 0 }); }; // faction: the giver, so the leaders can count it as a good deed. Null when a choice was that deed already
 // a load that is aboard is still delivered, also when its giver is gone
 const skipped = (m) => m.i < m.steps.length && ((!m.loaded && m.gone.includes(m.steps[m.i].role)) || m.gone.includes(m.steps[m.i].to));
 // a delivery or a tow with days has a last day
@@ -114,6 +114,8 @@ function price(w, my, x, m, cost) {
 }
 const target = (w, c) => w.ships[c.id];
 
+// where the player finds a role: a ship tells its giver where it lies, or its port and the day when it arrives. at: a place to fly to now
+const where = (w, c) => { const s = w.ships[c.id], at = live(w, c); return s && !at && w.places[s.to] ? { at: s.to, due: s.due, seen: w.day } : { at: at ?? c.at, seen: at ? w.day : c.seen }; };
 export default {
   id: 'quests', v: 1, up: {}, after: ['war', 'run'], every: 1,
   start: () => ({ offers: [], queue: [], run: [], done: {}, bonds: [], later: [], lives: 0, debts: [] }),
@@ -127,6 +129,8 @@ export default {
   },
   on: {
     'ship.lost'(w, my, x, e) { goneRole(w, my, x, e.ship, e.by === 'me'); },
+    // a target that the player took is defeated too. Another ship of a quest that has a new owner is still there
+    'ship.taken'(w, my, x, e) { if (e.own === 'me') for (const m of [...my.run]) { const s = m.steps[m.i]; if ((s.do === 'destroy' || s.do === 'disable') && m.cast[s.role].id === e.ship) next(w, my, x, m); } },
     'person.gone'(w, my, x, e) { goneRole(w, my, x, e.person); },
     'place.lost'(w, my, x, e) { goneRole(w, my, x, e.place); },
   },
@@ -163,14 +167,14 @@ export default {
         const o = Number.isInteger(q.option) ? s.options[q.option] : null; if (!o) return { ok: false, why: 'Choose one of the options.' };
         if (!price(w, my, x, m, o.cost)) return { ok: false, why: 'You cannot pay this.' };
         if (o.gain?.money && patron(m)) x.pay(patron(m), 'me', o.gain.money, 'quest choice');
-        for (const [f, n] of Object.entries(o.gain?.standing || {})) x.stand(f, 'me', n * 10, 'quest');
+        for (const [f, n] of Object.entries(o.gain?.standing || {})) { x.stand(f, 'me', n * 10, 'quest'); if (n > 0 && f === patron(m)) m.thanked = true; }
         if (o.later) my.later.push({ due: w.day + o.later.days, text: o.later.text, cost: o.later.cost, cast: m.cast });
         days = o.cost.days;
       }
       next(w, my, x, m); return { ok: true, ...(days && { days }) };
     },
   },
-  asks: { running: (w, my) => my?.run?.map((m) => m.id) ?? [] },
+  asks: { wants: (w, my, { ship }) => !!my?.run?.some((m) => { const s = m.steps[m.i]; return s && (s.do === 'destroy' || s.do === 'disable') && m.cast[s.role].id === ship; }), running: (w, my) => my?.run?.map((m) => m.id) ?? [] },
   fight() {},
-  view: (w, my) => ({ offers: my.offers.map((m) => ({ key: m.key, title: m.title, pay: m.pay, first: m.steps[0].text })), running: my.run.map((m) => { const s = m.steps[m.i]; return { key: m.key, title: m.title, pay: m.pay, step: s.text, verb: s.do, ...((c) => ({ at: c.at, seen: c.seen }))(s.to && m.loaded ? m.cast[s.to] : m.cast[s.role]), /* the last known place and its day */ options: s.options?.map((o) => ({ text: o.text, cost: o.cost })), /* never what comes later */ said: m.said }; }) }),
+  view: (w, my) => ({ offers: my.offers.map((m) => ({ key: m.key, title: m.title, pay: m.pay, first: m.steps[0].text })), running: my.run.map((m) => { const s = m.steps[m.i]; return { key: m.key, title: m.title, pay: m.pay, step: s.text, verb: s.do, ...where(w, s.to && m.loaded ? m.cast[s.to] : m.cast[s.role]), options: s.options?.map((o) => ({ text: o.text, cost: o.cost })), /* never what comes later */ said: m.said }; }) }),
 };

@@ -26,6 +26,7 @@ function scenes() {
   { const g = port(8), at = g.w.me.at, s = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'jsn' && g.w.ships[k].state !== 'wreck'); g.w.ships[s].at = at; g.w.ships[s].state = 'fit'; g.w.ships[s].wear = 0; const H = HULLS[g.w.ships[s].hull], i = H.parts.findIndex((q) => q.kind === 'gun'), q = H.parts[i]; x(g).give(s, 'me'); g.w.ships[s].gone = [i]; x(g).say('module.saved', { ship: null, at, part: q.part, share: q.share, hurt: .2, kg: 4e4, tier: 'basic', cls: 0, level: 1, fleet: 'exu', from: 'a test' }); g.drain(); add('modules', g); }
   { const g = port(6); const id = g.w.me.ship; x(g).lose(id, 'a test', { pods: true }); g.drain(); add('pod', g); }
   { const g = port(9), s = g.w.ships[g.w.me.ship], d = put(load(s.mods[0]), 'refine', 'person'); if (d) { x(g).fit(g.w.me.ship, [save(d), ...s.mods.slice(1)]); x(g).make(g.w.me.ship, 'ore', 5000); add('maker', g); } }
+  { const g = port(10), s = x(g).ship({ hull: 'exu-P-role1', own: 'exu', at: g.w.me.at, crew: 4 }); x(g).harm(s, .9); g.w.sys.me.meet = { ship: s, f: 'exu', n: 1, foe: false, yields: true, at: g.w.me.at }; add('yields', g); }
   return L;
 }
 test('every order of a joined system has a control on the page, or a reason why not', () => {
