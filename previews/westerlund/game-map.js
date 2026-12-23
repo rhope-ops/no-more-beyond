@@ -5,8 +5,8 @@
 import { SITES, HULLS, HOPDAYS } from './intel-data.js';
 import { NEV } from './play-choice.js';
 import { starSystem, radius, nature, hexes, CLASS, share } from './game-stars.js';
-import { sight } from './game-sight.js';
-import { EDGE, hexAt, centre, content, scene, known, chart, shown, isHex, real, WORD, fieldOf, bodyOf, apart, hidden, flat, round, open, outside, deep, free, sun, placesAt, parse } from './game-hex.js';
+import { sight, facts } from './game-sight.js';
+import { EDGE, hexAt, centre, content, scene, seenAs, chart, isHex, real, WORD, fieldOf, bodyOf, apart, hidden, flat, round, open, outside, deep, free, sun, placesAt, parse } from './game-hex.js';
 import { rel } from './game-core.js';
 import { linked } from './game-gates.js';
 export { EDGE };
@@ -70,13 +70,13 @@ export default {
     for (const g of mine.slice(0, 2)) { const P = w.places[g], l = Object.values(w.places).filter((p) => p.own && p.own !== 'free' && p.system === y).sort((a, b) => far(a.pos, P.pos) - far(b.pos, P.pos)); x.give(g, l.find((p) => !mine.some((q) => w.places[q].own === p.own)).own); } return {};
   },
   // the screen asks for one hex, one way, or one field at a time
-  asks: { hex: (w, my, { key }) => { const from = hexAt(w, w.me.ship) ?? hexAt(w, w.me.at), k = known(w, key, from), c = content(w, key); return { key, known: k, kind: k === 2 ? shown(w, key) : k ? 'something' : 'unknown', name: k === 2 ? (seen(w, key).length ? w.places[seen(w, key)[0]].name : c.kind === 'body' ? bodyOf(w, key).name : parse(key).b === 'o' ? 'Open space' : WORD[shown(w, key)]) : k ? 'Something is there' : 'Nobody knows', places: seen(w, key), scene: k === 2 && parse(key).b !== 'o' ? scene(w, key) : null }; },
+  asks: { hex: (w, my, { key }) => { const q = seenAs(w, key, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null), open = parse(key).b === 'o', P = seen(w, key); return { key, known: q.n, kind: q.kind, name: q.kind === 'unknown' ? 'Nobody knows' : q.kind === 'something' ? 'Something is there' : P.length ? w.places[P[0]].name : q.kind === 'body' ? bodyOf(w, key).name : open ? 'Open space' : WORD[q.kind], places: P, scene: q.n === 2 && !open ? scene(w, key, q.kind) : null }; },
     // what the player sees around a hex: the facts for the sky, the light and the words, without what is not known
-    sight: (w, my, { key }) => sight(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? key }),
+    sight: (w, my, { key }) => sight(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null }),
     way: (w, my, { ship, to }) => way(w, w.ships[ship], to), days: (w, my, { from, to }) => { const q = way(w, { hull: 'exu-P-role1', at: from }, to); return q.no ? (hexAt(w, from) === hexAt(w, to) ? 0 : null) : q.days; },
     system: (w, my, { y }) => (w.systems[y] ? look(w, y) : null),
-    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
+    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), sky: (({ body, ring, star }) => ({ body, ring, star }))(sight(w, `${f}:${radius(B)},0`)), hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
   view: (w) => look(w, parse(hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? `${Object.keys(w.systems)[0]}.o:0,0`).y),
 };
 // one star system for the screen. Its bodies and places everybody can read on a chart
-function look(w, y) { const S = w.systems[y]; return { system: S.name, id: y, star: S.star, rank: S.rank, worth: nature(S), bodies: Object.fromEntries(Object.entries(S.bodies).map(([b, B]) => [`${y}.${b}`, { name: B.name, kind: B.kind, word: CLASS[B.class], class: B.class, moons: B.moons, ring: !!B.ring, metal: B.metal, ice: B.ice, nev: B.nev, hexes: hexes(B), pos: sun(B), danger: danger(w, `${y}.${b}`) }])), places: Object.fromEntries(Object.entries(w.places).filter(([, p]) => p.system === y && !p.tags.includes('state:hidden')).map(([id, p]) => [id, { name: p.name, kind: p.kind, pos: p.pos, own: p.own, dust: p.dust, front: id in (w.sys.war?.front || {}), hex: p.hex, field: fieldOf(p.hex), ...(p.link && { link: p.link, leads: w.systems[w.places[p.link].system].name, star: w.places[p.link].system, far: w.places[p.link].own }) }])) }; }
+function look(w, y) { const S = w.systems[y]; return { system: S.name, id: y, star: S.star, rank: S.rank, worth: nature(S), bodies: Object.fromEntries(Object.entries(S.bodies).map(([b, B]) => [`${y}.${b}`, { name: B.name, kind: B.kind, word: CLASS[B.class], class: B.class, moons: B.moons, ring: !!B.ring, tone: facts(S, B, `${y}.${b}`).tone, metal: B.metal, ice: B.ice, nev: B.nev, hexes: hexes(B), pos: sun(B), danger: danger(w, `${y}.${b}`) }])), places: Object.fromEntries(Object.entries(w.places).filter(([, p]) => p.system === y && !p.tags.includes('state:hidden')).map(([id, p]) => [id, { name: p.name, kind: p.kind, pos: p.pos, own: p.own, dust: p.dust, front: id in (w.sys.war?.front || {}), hex: p.hex, field: fieldOf(p.hex), ...(p.link && { link: p.link, leads: w.systems[w.places[p.link].system].name, star: w.places[p.link].system, far: w.places[p.link].own }) }])) }; }
