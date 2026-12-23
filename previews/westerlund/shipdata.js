@@ -14,12 +14,12 @@ const at = (v) => (Array.isArray(v) ? v : [v.x, v.y, v.z]).map((x) => Math.round
 const plate = (kind, r, t) => (VITAL[kind] ? { t: t * VITAL[kind], half: [r + 1, r + 1, r + 1] } : null); // a box of plate with 1 m of air
 // what a ship of The Congress has inside, because its closed hull shows no module: [name, slot, place, m]. B: its blades, c: the mind core, r: the reactor. The relays stand at the mouth, behind each blade, and nothing covers them
 const INSIDE = { cng: (B, c, r) => [['Shield core', 'shield', [c[0] * .3 + r[0] * .7, 90, 0], 12], ['Shield core', 'shield', [c[0] * .3 + r[0] * .7, -90, 0], 12], ['Drive slit', 'drive', [r[0] - 40, 70, 0], 12], ['Drive slit', 'drive', [r[0] - 40, -70, 0], 12], ['Sensor', '=sensor', [c[0] + 20, c[1] + 40, 0], 4], ...B.map((b) => ['Relay', '=relay', [b[0] - 36, b[1] * .8, 0], 6])] };
-// What a ship has inside besides what its model shows, where the model alone makes it much weaker than its sister ship of the same size. Only the split changes: the total of each kind of part stays, and the hull stays. Found by exchange of one group of parts at a time with the sister, 32 to 48 fights each (docs/tasks/westerlund-models.md)
+// What a ship has inside besides what its model shows, where the model alone makes it much weaker than its sister ship of the same size. The total of each kind of part stays, and the hull stays. But each part of its own gets its own box of plate, as in each ship, and no ship counts the mass of these boxes: so more parts are also more armour. Found by exchange of one group of parts at a time with the sister, 32 to 48 fights each (docs/tasks/westerlund-models.md)
 // inner: [kind or arm, name, share of the total that goes inside, m, places]
 export const FITOUT = {
-  // its bow guns stand open and are shot away (38% of its guns left at the end). Four fifths of the mass are two inner guns side by side near the stern, each as large as the inner gun of its sister Baikonur. One gun was as good against No More Beyond, but it lost to small ships
+  // its bow guns stand open and are shot away (38% of its guns left at the end). Four fifths of the mass are two inner guns side by side near the stern, each with the radius of the inner gun of its sister Baikonur. One gun was as good against No More Beyond, but it lost to small ships
   'exu-P-role5': [['rail', 'Inner railgun', 4 / 5, 10, [[-170, 12, 14], [-170, 12, -14]]]],
-  // all missiles in one magazine: one hit took them all
+  // all missiles stood in one magazine. The gain is not that the missiles are apart, it is the plate round more magazines, which stops shots on their way through the ship: with the same split and no plate on them both ships lose as before (.23 and .06), with plate .52 and .41 (64 fights). Ganymede now has 6 magazines like its sister Aitne, Economies of Scale 4 (its sister 3)
   'jsn-A-ship2': [['missiles', 'Inner missile cells', 5 / 6, 12, [[-60, 0, 0], [20, 0, 20], [20, 0, -20], [60, 8, 0], [-90, 8, 0]]]],
   'uic-A-ship3': [['missiles', 'Inner missile cells', 3 / 4, 12, [[-120, 0, 0], [-20, 0, 0], [60, 0, 0]]]],
 };
