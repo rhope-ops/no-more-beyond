@@ -13,7 +13,9 @@ import { deposit, radius } from './deposit.js';
 import { rough } from './blueprint.js';
 import { STYLE, FIELD, NEVENITE, START, GANG, SITE, YARD, bill, kindOf, MIX } from './build-data.js';
 export const FACTIONS = Object.keys(STYLE);
-export const plansOf = async (list = FACTIONS) => Object.fromEntries(await Promise.all(list.map(async (f) => { let l = (await import(`./plan-${f}.js`)).PLANS; if (f === 'spc') l = [...(await import('./plan-sample.js')).PLANS, ...l]; return [f, l]; })));
+// The Ultramarine Interstellar Combine flies the old white designs of No More Beyond (set A). The Aggregate Super Intelligence has no models yet: it is in the war, but it has nothing to order until plan-asi.js exists
+const FROM = { uic: 'nmb' }, OLD = /-A-(ship|station)/, NO_PLAN = ['asi'];
+export const plansOf = async (list = FACTIONS) => Object.fromEntries(await Promise.all(list.map(async (f) => { if (NO_PLAN.includes(f)) return [f, []]; let l = (await import(`./plan-${FROM[f] || f}.js`)).PLANS; if (FROM[f]) l = l.filter((p) => OLD.test(p.id)); if (f === 'nmb') l = l.filter((p) => !/-A-ship/.test(p.id)); if (f === 'spc') l = [...(await import('./plan-sample.js')).PLANS, ...l]; return [f, l]; })));
 const dice = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const LETTER = { none: '.', jig: 'j', ready: 'r', fly: 'f', back: 'b', weld: 'w', hand: 'h', stands: '#', repair: 'x' };

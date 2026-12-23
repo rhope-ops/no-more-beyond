@@ -14,7 +14,8 @@ Writes the MP3 files and their rows in sfx-new.json in the parent of DIR (never 
 
 --measure decodes each MP3: seconds, peak (dBFS), loud (loudest 400 ms, LUFS), clip (samples at full scale), and buzz with its rate.
 buzz: the depth (0 to 1) of the strongest regular pulse between 15 and 60 Hz in what is above 200 Hz. A line counts only when it stands 5
-times over its surroundings. Below 0.10 there is no regular rattle; a 30 Hz pulse of half depth reads about 0.5. grains: how
+times over its surroundings. Below 0.10 there is no regular rattle; a 30 Hz pulse of half depth reads about 0.5. low/mid/high: share
+of the energy below 200 Hz, up to 2000 Hz and above it. grains: how
 often a small loose hit stands out after the main hit (an irregular rattle, which buzz does not see); two blows that are meant to be
 there count too, and the dark A files have little above 2 kHz to count in. No number here says that a sound is good. Needs numpy, scipy and ffmpeg.
 """
@@ -594,15 +595,20 @@ def decode(path):
     return np.frombuffer(raw, '<f4').reshape(-1, 2).T.astype(float)
 
 
+def bands(y):
+    """Share of the energy in percent: below 200 Hz, 200 to 2000 Hz, above 2000 Hz."""
+    e = (np.abs(np.fft.rfft(y)) ** 2).sum(axis=0); f = np.fft.rfftfreq(y.shape[1], 1 / SR); return '/'.join(str(round(100 * e[k].sum() / e.sum())) for k in (f < 200, (f >= 200) & (f < 2000), f >= 2000))
+
+
 def measure(path):
     y = decode(path); p = np.abs(y).max(); depth, rate = buzz(y)
-    return dict(file=Path(path).name, seconds=round(y.shape[1] / SR, 2), kb=round(Path(path).stat().st_size / 1000), peak=round(float(20 * np.log10(p + 1e-9)), 1), loud=round(float(loud(y)), 1), clip=int((np.abs(y) >= .999).sum()), buzz=round(depth, 2), rate=round(rate), grains=grains(y))
+    return dict(file=Path(path).name, seconds=round(y.shape[1] / SR, 2), kb=round(Path(path).stat().st_size / 1000), peak=round(float(20 * np.log10(p + 1e-9)), 1), loud=round(float(loud(y)), 1), clip=int((np.abs(y) >= .999).sum()), buzz=round(depth, 2), rate=round(rate), grains=grains(y), bands=bands(y))
 
 
 def table(rows):
-    print('| file | s | kB | peak dBFS | loud LUFS | clipped | buzz | at Hz | grains |\n|---|---|---|---|---|---|---|---|---|')
+    print('| file | s | kB | peak dBFS | loud LUFS | clipped | buzz | at Hz | grains | low/mid/high % |\n|---|---|---|---|---|---|---|---|---|---|')
     for m in rows:
-        print(f"| {m['file']} | {m['seconds']} | {m['kb']} | {m['peak']} | {m['loud']} | {m['clip']} | {m['buzz']} | {m['rate'] or '-'} | {m['grains']} |")
+        print(f"| {m['file']} | {m['seconds']} | {m['kb']} | {m['peak']} | {m['loud']} | {m['clip']} | {m['buzz']} | {m['rate'] or '-'} | {m['grains']} | {m['bands']} |")
 
 
 # ================================================================ files
