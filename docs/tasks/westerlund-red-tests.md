@@ -1,20 +1,29 @@
-# Westerlund: rules for the red long tests (plan, 2026-12-23)
+# Westerlund: the red long tests, and what the owner has to decide (2026-12-23)
 
-**Order** (coordinator): tests 3, 8, 10, 11, 12 and 25 of `balance.hand.mjs`. Designs only where a rule must change; build what the owner's words cover; the rest are questions. No test and no limit changes. Tests 16, 17 and 24 wait for the owner. All numbers: light model, both sides of a pair, 120 to 300 fights, if the line does not say "hull model".
+**Order** (coordinator): tests 3, 8, 10, 11, 12 and 25 of `balance.hand.mjs`. Build what the owner's words cover, ask the rest. **Result: no rule is built.** One was tried and refused, after a fresh review of the plan with 3 MAJOR (all worked in). No test and no limit changed. Tests 16, 17 and 24 are with the owner already.
 
-**Built now**
+**Tried: a boarding ram does not wait until half of the enemy flak is out** (builder's idea; the owner's words give the number and the style of the rams, not the moment). 200 fights of each faction against a player on auto, light model:
 
-*25, boarders come too late (goal: 15% of the fights of Federation, Union, No More Beyond).* A captain sends boarders when the other ship is quiet (65% of its guns are out) AND half of its flak is out. Owner's words: the Federation sends "ten rams at one time", the Union "two armored rams"; a ram already passes flak nine times in ten. Designs: A, a ram does not wait for the flak (one condition in `plan()`); B, boarders leave when the enemy is only half quiet; C, a dash in the first window, as the Reach does. **A is chosen**: it fits the words and moves no win rate (all 12 pairs within 1 point). Fights with rams of 120, against auto: Federation 55 to 81, Union 1 to 13, Spacers 0 to 35. Against a good plan: Federation 1 and 4, Union 0. The test will stay red, because in its fights a good player beats these ships before they silence a gun: see question 1.
+| | Craft sent | Boarders arrive | Ships taken | Faction wins |
+|---|---|---|---|---|
+| Federation, now | 100 | 81 | 65 | 128 |
+| Federation, rams at once | 135 | 81 | 53 | 117 |
+| Union, now | 3 | 1 | 57 | 100 |
+| Union, rams at once | 17 | 5 | 55 | 100 |
+| Spacers, now | 0 | 0 | 0 | 127 |
+| Spacers, rams at once | 54 | 27 | 6 | 110 |
 
-**Questions for the owner** (the words do not decide; my recommendation first)
+More craft leave, but not more ships are taken, and two factions win less. Three softer versions (flak is reloading, target is near, a quarter of the flak is out) change almost nothing. To build it would only move the number of the test.
 
-1. *Test 25.* When should a losing Federation or Union ship board? REC: never; count boarders only in fights that the faction wins or in fights against auto. Else design C, which makes both factions into chargers like the Reach.
-2. *Test 3, no defenses on both sides.* To fire all at once wins 54%, to wait for the window 38%; with defenses on both sides, waiting wins 25 to 15 (40 fights). REC: accept it: waiting is the lesson for ships that defend. Else: a shield that falls to timed fire stays off longer.
-3. *Test 8, prizes are wrecks.* With the hull model 32 of 48 prizes are whole (goal 80%); the bow breaks and takes the shield and the bridge with it. A captain who stops all guns when the enemy is quiet did not help (26 of 37). REC: count a prize as whole at 60% of its parts. Else: a stronger frame for all ships, which also makes fights longer (question 6).
-4. *Test 10, the beam.* Crews of people lose 60%, crews of machines 48% (goal: 20 points apart, now 12). REC: a stronger beam only together with a new measurement of the Reach, The Congress and the ASI. Else accept 12 points.
-5. *Test 11, machines on board.* A ship with machines only is taken in 31 of 120 fights, with people in 45. To let all machines come together: 27. To make them never give up: 42 of 160 in place of 45. So only numbers count. REC: machines lock the ship, so boarders must also take the bridge room and a ship of machines is worth less as a prize. Else accept.
-6. *Test 12, length of a fight.* 135 of 292 fights take 8 to 15 turns, 123 are shorter. REC: ask a person who plays it first: most short fights are plans that defend nothing. Else more plate for all, and a new measurement of all levels.
+## Questions for the owner
 
-**What can go wrong.** Spacers use rams too, so they board more often (their table says "second-hand rocket craft", so it fits) · the levels of `strength.js` and the odds table come from duels with habits: A changes who boards, so 6 group lines are measured again before the push, and the intelligence session must know it.
+Each answer marked (T) changes what a test measures or its limit, so only the owner can choose it. The first answer is my recommendation.
 
-**Test.** `battle.test.mjs`: a captain with rams and a quiet enemy with all its flak orders `board`; the same captain with pods does not. All suites, group lines for gfd, exu, spc, asi.
+1. **When does a losing ship send boarders?** Against a player on auto the Federation boards in 50% of its fights and No More Beyond in 34%. Against a good player: Federation 1%, Union 0%, No More Beyond 5%, because the good player keeps the guns that stop them. The goal is 15%. a) Never: count boarding only against weak players (T); the Union still needs work then. b) They charge early, like the Reach. That costs their own style.
+2. **Must waiting for the open shield always be better than firing all at once?** The goal says so. Today it is not: when both ships defend, it is even (284 wins to 280 in 600 fights); when nobody defends, firing at once wins 54% to 38%. This touches your idea that timing wins fights. a) Yes: we design a rule, for example a shield that is overwhelmed by a timed salvo stays off longer. b) No: timing is one way of several (T).
+3. **What is a whole prize?** When a captain wants to take a ship, 32 of 48 taken ships still have 80% of their other parts. The bow breaks and takes the shield and the bridge with it. The goal is 8 of 10 ships. a) 60% of the parts is enough (T, not measured yet). b) All ships get a stronger frame; fights get longer.
+4. **How strong is the particle beam against people?** A plan with the beam wins 60 to 65% against crews of people and 48% against crews of machines. The goal is a gap of 20 points; it is 12 to 17. a) Stronger, together with a new measurement of the Reach, The Congress and the ASI. b) Good as it is (T).
+5. **Can boarders take a ship that only machines run?** Today about as often as a ship with people (38 and 45 of 120). The goal is almost never. a) Almost never: the machines lock the ship, and boarders must reach the bridge. b) As today (T).
+6. **How long is a fight?** Of 292 fights, 135 take 8 to 15 turns and 123 are shorter. The goal is more than half. a) A person plays it first, then we decide. b) More armor for all ships, and all strengths are measured again.
+
+Also found: Spacers never board, although your table gives them "second-hand rocket craft and people who know every hatch". Should they? They win more when they stay away.
