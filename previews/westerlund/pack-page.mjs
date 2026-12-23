@@ -37,7 +37,7 @@ const plain = {
 };
 
 const door = (file) => {
-  let m = file.match(/^(?:fleet|roles|colony|works|new|livery|rig|body|plan|plan-big)-(\w+)\.js$/);
+  let m = file.match(/^(?:fleet|roles|colony|works|new|livery|plan|plan-big)-(\w+)\.js$/);
   if (m && FACTIONS.includes(m[1])) return `${file.startsWith('plan') ? 'plan' : 'f'}-${m[1]}`;
   m = file.match(/^show-([a-z]+)/);
   return m ? `show-${m[1]}` : file.replace('.js', '');
@@ -89,11 +89,13 @@ for (const c of files.values()) {
 }
 const closure = (name, seen = new Set()) => { if (!seen.has(name) && files.has(name)) { seen.add(name); for (const i of files.get(name).imports) closure(i, seen); } return seen; };
 for (const w of ['fleet-worker.js', 'play-worker.js']) for (const n of closure(w)) if (files.get(n).imports.some((i) => i.startsWith('three'))) wrong.push(`${w} gets ${n}, which imports three: a worker has no import map`);
+if ([...files.keys()].length > 120) wrong.push(`${files.size} code files: the limit of the copy is 120`);
 if (wrong.length) { console.error([...new Set(wrong)].join('\n')); process.exit(1); }
 
 mkdirSync(out, { recursive: true });
 for (const c of files.values()) writeFileSync(join(out, c.fileName), c.code);
 for (const f of readdirSync(HERE)) if (/\.(html|css)$/.test(f)) writeFileSync(join(out, f), readFileSync(join(HERE, f)));
 for (const d of ['stills', 'audio']) if (existsSync(join(HERE, d))) cpSync(join(HERE, d), join(out, d), { recursive: true, filter: (f) => !/\.(py|mjs|md)$/.test(f) });
+if (!existsSync(join(HERE, 'audio'))) console.warn('NOTE: there is no audio folder here, so the copy has no sound files. Keep the ones of the artifact.');
 const start = [...closure('app.js')];
 console.log(`${files.size} code files, ${[...files.values()].reduce((a, c) => a + Buffer.byteLength(c.code), 0)} bytes of code; the start takes ${start.length} files, ${start.reduce((a, n) => a + Buffer.byteLength(files.get(n).code), 0)} bytes`);

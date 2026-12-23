@@ -23,7 +23,7 @@ compare the same run on the source. Numbers before/after: files, bytes, requests
 without and with 40 ms delay per request. No test changes.
 
 ## Result (2026-12-23, headless Chromium, software drawing)
-Code files 82 (the page loaded 108 at the start, now 25). Code ready: about 12 to 15 s before, 11 to 15 s after;
+Code files 100 (at the start the page loaded 108, the copy 25). Bodies and rigs are their own doors (review). Code ready: about 12 to 15 s before, 11 to 15 s after;
 with 150 ms per request 13 to 14 s before, 12 s after. The time is almost all computing, not loading.
 All tabs, 10 factions, one version of each element, one shot and the speed test page ran. One error stays, and
 the source has it too: element World "intel" c1, `scenes is not iterable` (show.js, `lighten`).
