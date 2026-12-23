@@ -14,6 +14,7 @@ import { dress, UNIT } from './colony.js';
 import { paintShip, bare } from './livery.js';
 import { makeWorld, setting } from './world.js';
 import { OwnFire } from './own-fire.js';
+import { gunSound } from './sound-fight.js';
 import { canLaunch, makeWing } from './launch.js';
 import { STATES as LIFE, States } from './states.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -209,7 +210,7 @@ function act(dt) {
   if (living()) { if (on) { const n = life.s.length(life.id); if (n && life.play) { life.x = Math.min(1, life.x + sec / n); if (life.x === 1) life.play = false; life.s.at(life.x); } life.s.step(sec); if (life.play && (life.dark = (life.dark || 0) + sec) > .2) { life.dark = 0; R.shadowMap.needsUpdate = true; } go = true; } if (on || dirty) lifeLine(); }
   else for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
   if (S.view === 'one') { const b = shown[0].userData.box, d = Math.max(b.min.distanceTo(allBox.min), b.max.distanceTo(allBox.max)); if (d > .5) { const k = on ? 1 - Math.exp(-sec * 2.6) : 1; allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (d < 1) allBox.copy(b); light(allBox); dirty = true; } }
-  if (own && on && own.step(sec)) { go = true; dirty = true; }
+  if (own && on && own.step(sec)) { go = true; dirty = true; } if (own?.told.length) for (const [w, k] of own.told.splice(0)) { const q = gunSound(w, k, S.f.slice(3)); if (q) sound.say(...q); }
   if (wing && on && !wing.over) { const was = wing.line; wing.step(sec); wing.play(sound); if (wing.line !== was) status(wing.line); go = true; dirty = true; }
   if (world && on) world.userData.step(shown[0].userData.st.t);
   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
