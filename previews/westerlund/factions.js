@@ -3,6 +3,8 @@
 //   STORIES[faction]  crew stories: { id, job, title, beats: [text], ask, options: [{ text, cost, gain? }] }
 //   LINES[faction]    { mood: { kind: [text] } }. mood: war | trade | none. kind: greet | accept | refuse | warn
 //   deal(faction, seed)     an offer: { faction, give, want, offer, refusal }
+//                           an ASI offer also has gain (absurd, and it tempts) and later: { days, text, cost }, which the player does not see at the table
+//   settle(deal, state)     what happens after `days` days: { paid, text, cost }. The cost comes in every case
 //   asiKeeps(state)         ASI keeps its word only while that pays. asiFriend(state): you are stronger, or you have what it wants
 //   uicWill(state)          what UIC does: it fights only when fired on, and it deals with humans, never with machine minds
 import { random } from './quests.js';
@@ -48,10 +50,28 @@ export const LINES = {
 const DEALS = {
   uic: { give: ['the survey of a safe lane', 'a doctor and a clean ward for a month', 'the record of a reactor fault', 'seed stock and the way to grow it', 'a repair by hand, in our own yard'], want: ['your sensor logs, to publish', 'safe passage for our survey', '20 containers of water for a colony', 'one Xenoform sample, measured and then returned', 'berths for people who want to leave'],
     offer: ['We offer {give}, and ask {want}.', 'Here is what we can do: {give}. In return, {want}.'], refusal: ['We will not give {give} for that. People could die of it.', 'No. We do not take {want} from someone under threat.', 'Not {give} for {want}. That trade would leave you with nothing.'] },
-  asi: { give: ['eleven warships, delivery to be arranged', 'the debts of one city, all paid', 'a moon with a warm core', '900,000 credits and a fleet escort for life', 'the name of every traitor in your crew', 'a cure that you did not know you needed'], want: ['one plate of a Xenoform', 'one warm core from a dead Form', 'the wreck you towed home, and your silence', 'every measurement that you have ever made of them', 'a splinter no longer than a finger'],
+  asi: { want: ['one plate of a Xenoform', 'one warm core from a dead Form', 'the wreck you towed home, and your silence', 'every measurement that you have ever made of them', 'a splinter no longer than a finger'],
     offer: ['We give {give}. We ask only {want}.', 'A simple matter: {want}. For you: {give}.'], refusal: ['The offer of {give} is withdrawn. We have found {want} elsewhere.', 'You have nothing. {give} goes to your enemy.', 'We have recalculated. {want} is no longer worth {give}.'] },
 };
+// an absurd gift and its catch, always together: [give, gain, days, what shows later, what it costs you]
+const BAIT = [
+  ['eleven warships, to be delivered', { ships: 11 }, 45, 'The warships arrive with no crews and one master. They will not leave your home port.', { standing: { gfd: -2, exu: -2 }, days: 60 }],
+  ['every debt of one city, paid in full', { money: 6000000 }, 30, 'The city now owes {asi}. Its people ask you why you did this.', { lives: 200, standing: { spc: -2 } }],
+  ['a moon with a warm core', { money: 40000000 }, 90, 'The moon is real. So are its owners, and they were not asked.', { hull: 60, crew: 3 }],
+  ['900,000 credits and an escort for life', { money: 900000, ships: 2 }, 20, 'The escort counts your guns each night and sends the count away.', { hull: 40, standing: { uic: -2 } }],
+  ['the name of every traitor in your crew', { crew: 0, names: 3 }, 10, 'One name was false. You have already put that person off the ship.', { crew: 1, lives: 1 }],
+  ['a cure that you did not know you needed', { cures: 1 }, 14, 'The illness began the day the case came aboard.', { crew: 4, days: 30 }],
+  ['a Folder drive better than any that is sold', { drive: 1, money: 2000000 }, 50, 'The drive opens one way at a time of its own choice.', { days: 120, crew: 2 }],
+];
 export function deal(faction, seed = 0) {
-  const d = DEALS[faction]; if (!d) throw new Error(`No deals for ${faction}.`); const r = random(`deal/${faction}/${seed}`), pick = (l) => l[Math.floor(r() * l.length)], give = pick(d.give), want = pick(d.want), say = (t) => { const s = t.replace('{give}', give).replace('{want}', want); return s[0].toUpperCase() + s.slice(1); };
-  return { faction, give, want, offer: say(pick(d.offer)), refusal: say(pick(d.refusal)) };
+  const d = DEALS[faction]; if (!d) throw new Error(`No deals for ${faction}.`); const r = random(`deal/${faction}/${seed}`), pick = (l) => l[Math.floor(r() * l.length)], bait = faction === 'asi' ? pick(BAIT) : null, give = bait ? bait[0] : pick(d.give), want = pick(d.want), say = (t) => { const s = t.replace('{give}', give).replace('{want}', want); return s[0].toUpperCase() + s.slice(1); };
+  const out = { faction, give, want, offer: say(pick(d.offer)), refusal: say(pick(d.refusal)) };
+  if (bait) { const [, gain, days, text, cost] = bait; Object.assign(out, { gain, later: { days, text: text.replace('{asi}', 'the Intelligence'), cost } }); }
+  return out;
+}
+// after the days are over. ASI pays only if that still pays it (asiKeeps), and the catch comes in both cases
+export function settle(d, state = {}) {
+  if (!d.later) return { paid: true, text: 'Both sides did what they said.', cost: {} };
+  const paid = asiKeeps(state);
+  return { paid, text: paid ? d.later.text : `The gift does not come. ${d.later.text}`, cost: d.later.cost };
 }
