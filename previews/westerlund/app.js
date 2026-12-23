@@ -6,12 +6,16 @@ import { Yard, assemble } from './yard.js';
 import { WEAPONS, STATES } from './sim.js';
 import { PortPage } from './port-page.js';
 import { CongressPort } from './dock-cng.js';
+import { ReachPort } from './dock-mma.js';
 import { RANKS } from './ranks.js';
 import { Sound, rows as soundRows, bytes } from './show-sound.js';
 import { Show, GROUPS } from './show.js';
 import { dress, UNIT } from './colony.js';
+import { paintShip, bare } from './livery.js';
 import { makeWorld, setting } from './world.js';
 import { OwnFire } from './own-fire.js';
+import { canLaunch, makeWing } from './launch.js';
+import { STATES as LIFE, States } from './states.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -77,7 +81,7 @@ const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kin
 if (!store.get('wl-state', {}).kind) Object.assign(S, { f: 'f2-spc', view: 'nine' }); // first visit since the new fleets: start there
 if (S.fresh !== 4) Object.assign(S, { fresh: 4, kind: 'ship', lang: 'N', view: 'nine', n: '1', size: {}, type: {} }); // the first visit since the ships stand by size and type
 const list = () => catalog(S.f.slice(3)), sec = () => (S.tab === 'structures' ? 'struct' : 'ship'), hulls = () => S.tab === 'ships' || S.tab === 'structures'; // sec: ship or struct, the half of the catalog in view
-const SETS_ = (kind) => (alone(kind) ? (S.f === 'f2-cng' && kind === 'port' ? ['P'] : ['A', 'B']) : ['N']); if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng';
+const SETS_ = (kind) => (alone(kind) ? (kind === 'port' && (S.f === 'f2-cng' || S.f === 'f2-mma') ? ['P'] : ['A', 'B']) : ['N']); if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng';
 if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page decides from the frame rate and the reduced-motion setting
 const fleet = () => FLEETS.find((x) => x[0] === S.f), item = () => (alone() ? null : list()[S.n - 1]), key = (n) => (alone() ? S.kind + n : `new${n}`), K3 = () => (S.kind === 'mod' ? 'mod' : S.kind === 'port' ? `station${S.n}` : key(S.n)), inPort = () => S.kind === 'port' && port.on; function alone(kind = S.kind) { return kind === 'mod' || kind === 'port'; }
 if (!WEAPONS[S.gun]) S.gun = 'missile'; 
@@ -86,7 +90,7 @@ const sizes = () => (S.kind === 'port' ? (S.f === 'f2-cng' ? ['Shipyard', 'Kite'
 const NS = () => (alone() ? sizes().map((_, i) => String(i + 1)) : inType().map((q) => q.n)), wide = () => { const n = NS().length; return n > 16 ? 5 : n > 9 ? 4 : n > 4 ? 3 : n > 3 ? 2 : Math.max(1, n); };
 const cells = () => NS().map((n, i) => ({ id: SETS_(S.kind)[0], c: key(n), n, x: i % wide(), y: Math.floor(i / wide()) }));
 
-const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound });
+const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, paint: S.paint, coat: S.coat });
 const rows = () => Math.max(1, ...cells().map((q) => q.y + 1)), half = () => (shown.length < 6 ? shown.length : Math.ceil(shown.length / 2)); // half: models in the left column of the view of true sizes
 const real = (f, id, c) => { const q = id === 'N' && catalog(f.slice(3))[c.slice(3) - 1]; return q ? [q.set, q.key] : [id, c]; }; // the model behind a number of the catalog
 const shipKey = (f, id, c) => { const [s, k] = real(f, id, c); return `fleet2-${f.slice(3)}-${s}-${k}`; };
@@ -117,7 +121,9 @@ async function atWork(G, m, c, k, f) {
   const z = new THREE.Vector3().crossVectors(x, y), lamps = k.info.lamps || [-1, 0, 1].map((i) => ({ p: new THREE.Vector3(...s.p).addScaledVector(x, i * s.l * .33).addScaledVector(y, s.h * .42).addScaledVector(z, (i || 1) * s.w * .3).toArray() }));
   for (const { p, color = '#ffeccd', intensity = 900, decay = 1.2 } of lamps.slice(0, 3)) { const l = new THREE.PointLight(color, intensity, 0, decay); l.position.set(...p); G.add(l); }
 }
-async function ship(f, id, c) {
+// paint: small for grids, films and ports, large for the one ship in view
+async function ship(f, id, c, big = false) { const g = await make(f, id, c), [set, key] = real(f, id, c); if (S.paint === false) bare(g); else await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big }); return g; }
+async function make(f, id, c) {
   [id, c] = real(f, id, c);
   const key = `${f}-${id}${c}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
   const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name, role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = (id === 'P' && m.next.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (id === 'Y') await (k.info.finish ? k.info.finish(THREE, G, calm) : atWork(G, m, c, k, f)); cache.set(key, G); trim(); return G;
@@ -139,19 +145,21 @@ function light(box) { const c = box.getCenter(v3()), r = box.getSize(v3()).lengt
 
 // ---------- scene per view
 let shown = [], job = 0, dirty = true, allBox = new THREE.Box3(), hover = null;
-let port, ports; ports = [PortPage, CongressPort].map((P) => new P({ el, change: () => { dirty = true; dom(); }, aim: (d) => { orbit.yaw = Math.atan2(d.x, d.z); orbit.pit = Math.max(-1.35, Math.min(1.35, Math.asin(d.y))); } })); port = ports[0]; // The Congress docks in its own way
+let port, ports; ports = [PortPage, CongressPort, ReachPort].map((P) => new P({ el, change: () => { dirty = true; dom(); }, aim: (d) => { orbit.yaw = Math.atan2(d.x, d.z); orbit.pit = Math.max(-1.35, Math.min(1.35, Math.asin(d.y))); } })); port = ports[0]; // The Congress docks in its own way
 // colonies: the planet and the elevator of the place in view, and lengths in kilometres
 let world = null; const colony = () => (S.view === 'one' ? item()?.set === 'K' : !alone() && inType().some((q) => q.set === 'K')), place3 = () => item()?.key.slice(-1), far = (u) => (u.unit ? `${(u.len * u.unit / 1000).toFixed(1)} km` : `${Math.round(u.len).toLocaleString()} m`);
 function settleIn(g) { world?.userData.free(); world = null; if (g && colony() && S.view === 'one') { world = makeWorld(setting(S.f.slice(3), place3(), S.place), g.userData); scene.add(world); } dirty = true; }
 let guests = []; const letGo = (l) => { for (const u of l) u.held--; }; // the models of the open port stay in memory
 let own = null; // the weapons of the ship in view, see own-fire.js
-const clear = () => { own?.free(); own = null; port.close(); letGo(guests); guests = []; settleIn(null); for (const g of shown) { g.userData.reset?.(); scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
+let wing = null; const land = () => { wing?.free(); wing = null; cam.fov = 26; }; // the fighters of the carrier in view, see launch.js
+let life = null; const living = () => !!life && life.id !== 'work'; // the state of the structure in view, see states.js
+const clear = () => { life?.s.set('work'); life?.s.free(); life = null; own?.free(); own = null; land(); port.close(); letGo(guests); guests = []; settleIn(null); for (const g of shown) { g.userData.reset?.(); scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
 const breathe = () => new Promise((r) => setTimeout(r));
 async function rebuild() {
   if (dead) return; const me = ++job, L = $('#load'); L.hidden = false; dom(); clear(); dirty = true; settle();
   try {
     if (S.view === 'nine') { const got = [], all = cells(); for (const q of all) { L.textContent = `Building: ${got.length} of ${all.length}`; await breathe(); if (me !== job) return; got.push(await ship(S.f, q.id, q.c)); if (me !== job) return; } clear(); shown = got; for (const g of got) { g.visible = false; scene.add(g); } }
-    else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.lang, K3()); if (me !== job) return; if (S.kind === 'port') { await openPort(me, g, L); if (me !== job) return; } else { clear(); if (g.userData.fleet && S.kind !== 'mod' && !g.userData.colony) { g.userData.arm(); g.userData.fresh = true; } shown = [g]; scene.add(g); settleIn(g); allBox.copy(g.userData.box); } }
+    else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.lang, K3(), S.kind !== 'port'); if (me !== job) return; if (S.kind === 'port') { await openPort(me, g, L); if (me !== job) return; } else { clear(); if (g.userData.fleet && S.kind !== 'mod' && !g.userData.colony) { g.userData.arm(); g.userData.fresh = true; } shown = [g]; scene.add(g); settleIn(g); allBox.copy(g.userData.box); if (S.kind === 'struct' && g.userData.fleet) life = { s: new States(THREE, g, { scene, fleet: S.f.slice(3), kind: /^[a-z]+/.exec(item().key)[0], calm }), id: 'work', x: 0, play: false }; } }
     else { const g = []; for (const c of NS().map(key)) { L.textContent = `Building the ships: ${g.length} of ${NS().length}`; await breathe(); if (me !== job) return; g.push(await ship(S.f, 'N', c)); } if (colony()) for (const c of ['station3', 'ship4']) if ((await loadMod(S.f)).models.A?.[c]) g.push(await ship(S.f, 'A', c)); if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
       const H = half(), real = (q) => (colony() && !q.userData.unit ? 1 / UNIT : 1), W = Math.max(...g.slice(0, H).map((q) => q.userData.len * real(q))), gap = W * .16; (H < g.length ? [0, H] : [0]).forEach((o) => { let y = 0; for (let i = Math.min(H, g.length - o) - 1; i >= 0; i--) { const q = g[o + i], s = o ? 1 : real(q), b = q.userData.box; q.scale.setScalar(s); const h = (b.max.y - b.min.y) * s; q.position.set(o ? gap / 2 - b.min.x * s : -gap / 2 - W - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); y += h + W * .055; scene.add(q); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); } }); }
     if (S.view === 'size' && colony()) { // the capital on the left, the rest in a column beside it
@@ -161,7 +169,7 @@ async function rebuild() {
 }
 // the living port: the station in view, and the ships that visit it
 async function openPort(me, g, L) {
-  const home = S.f, size = +S.n, next = ports[+(home === 'f2-cng')], list = next.constructor.guests(home, size), ships = new Map(), m = await loadMod(home), mine = []; let i = 0; const hold = (u) => { u.held = (u.held || 0) + 1; mine.push(u); }; hold(g.userData); if (next !== port) { port.close(); port = next; }
+  const home = S.f, size = +S.n, next = ports[{ 'f2-cng': 1, 'f2-mma': 2 }[home] || 0], list = next.constructor.guests(home, size), ships = new Map(), m = await loadMod(home), mine = []; let i = 0; const hold = (u) => { u.held = (u.held || 0) + 1; mine.push(u); }; hold(g.userData); if (next !== port) { port.close(); port = next; }
   try {
   for (const q of list) { L.textContent = `Building the ships that visit: ${i++} of ${list.length}`; await breathe(); if (me !== job) return; if (!(await loadMod(q.f)).models[q.lang][q.key]) continue; const s = await ship(q.f, q.lang, q.key); hold(s.userData); if (me !== job) return; ships.set(`${q.f}${q.lang}${q.key}`, { u: s.userData, fleet: q.f.slice(3), cls: q.cls, mines: q.mines, ride: q.ride }); }
   L.textContent = 'Opening the port'; await breathe(); if (me !== job) return; await port.ready(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships); if (me !== job) return; clear(); guests = mine.splice(0); for (const s of ships.values()) s.u.reset?.(); shown = [g]; scene.add(g); scene.add(port.open(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look })); allBox.copy(port.box());
@@ -173,7 +181,7 @@ const LOW = .3, Q = { s: 1, cap: 1, refresh: 16.7, budget: 18.5, t: [], calm: 0,
 const card3d = (() => { if (dead) return ''; const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''); })(), noCard = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(card3d);
 const cardName = (/^ANGLE \([^,]*, (?:ANGLE Metal Renderer: )?(.*?)(?: \(0x| Direct3D|, |\)$)/.exec(card3d)?.[1] || card3d || 'card name hidden').slice(0, 60);
 if (noCard) { Q.slow = true; Q.s = .5; $('#nocard').hidden = false; }
-let vw = 1, vh = 1, dpr = 1, movedAt = 0, drawnLast = false; const touch = () => { movedAt = performance.now(); dirty = true; };
+let vw = 1, vh = 1, dpr = 1, movedAt = 0, drawnLast = false; const touch = () => { movedAt = performance.now(); dirty = true; if (wing) wing.film = false; }; // a person who turns the ship takes the camera back
 function size() { if (dead) return; vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (vw * vh))); const r = dpr * Q.now; R.setPixelRatio(r); R.setSize(vw, vh, false); composer.setPixelRatio(r); composer.setSize(vw, vh); sky.stars.material.uniforms.uS.value = Math.max(1, r * vh / 1000); bloom.enabled = Q.now >= .5; for (const x of [composer.renderTarget1, composer.renderTarget2]) x.samples = Q.now >= .75 ? 4 : Q.now >= .5 ? 2 : 0; dirty = true; }
 const still = () => (Q.slow ? Math.max(Q.s, .6, Math.min(1, Math.sqrt(500 / (Q.cost || vw * vh * dpr * dpr * 3e-4)))) : 1); // one sharp picture may take about half a second
 function pace(ms) { if (ms > 4000) return; Q.t.push(ms); if (Q.t.length < 40 && (Q.t.length < 4 || Q.t.reduce((x, y) => x + y) < 700)) return; const a = Q.t.sort((x, y) => x - y)[Q.t.length >> 1], old = Q.s; Q.t = []; Q.fps = Math.round(1000 / a); Q.cost = a / (old * old);
@@ -196,9 +204,11 @@ function burn(sec, g) { LEVEL.value = Q.slow ? .5 : Math.max(.5, Math.min(1, Q.n
 function act(dt) {
   const sec = Math.min(dt, 250) / 1000, on = run(), alone = S.view === 'one' && shown[0]?.userData.fleet && !inPort(), hot = burn(on ? sec : 0, on && alone ? shown[0] : null);
   if (S.view === 'nine' || !shown[0]?.userData.fleet) return false; if (inPort()) return actPort(dt); let go = hot;
-  for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
+  if (living()) { if (on) { const n = life.s.length(life.id); if (n && life.play) { life.x = Math.min(1, life.x + sec / n); if (life.x === 1) life.play = false; life.s.at(life.x); } life.s.step(sec); go = true; } if (on || dirty) lifeLine(); }
+  else for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
   if (S.view === 'one') { const b = shown[0].userData.box, d = Math.max(b.min.distanceTo(allBox.min), b.max.distanceTo(allBox.max)); if (d > .5) { const k = on ? 1 - Math.exp(-sec * 2.6) : 1; allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (d < 1) allBox.copy(b); light(allBox); dirty = true; } }
   if (own && on && own.step(sec)) { go = true; dirty = true; }
+  if (wing && on && !wing.over) { const was = wing.line; wing.step(sec); wing.play(sound); if (wing.line !== was) status(wing.line); go = true; dirty = true; }
   if (world && on) world.userData.step(shown[0].userData.st.t);
   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
 }
@@ -216,7 +226,7 @@ function draw(t, dt) { const nine = S.view === 'nine', parts = act(dt), turning 
     const only = dirty || !(hover >= 0) ? null : hover, at = cells(); if (!dirty && only == null) return; const w = vw / wide(), h = vh / rows(); if (only == null) { R.setClearColor('#020305', 1); R.clear(); } /* a cell with no model must not keep the last picture */ R.setScissorTest(true); R.shadowMap.enabled = true;
     shown.forEach((g, i) => { if (only != null && i !== only) return; const { x, y } = at[i]; if (only != null && g.userData.fleet) g.userData.step(Math.min(dt, 100) / 1000, true); g.visible = true; light(g.userData.box); place(g.userData.box, w / h, { pad: 1.2 }); R.setViewport(x * w, vh - (y + 1) * h, w, h); R.setScissor(x * w, vh - (y + 1) * h, w, h); R.render(scene, cam); g.visible = false; const c = $('#grid').children[i], u = g.userData, ref = c && $('.ref', c); if (ref && S.kind !== 'mod') { putRef(ref, mpp(u.box, h, u.unit), w * .42); const t = $('.idea', c); if (!t.dataset.len && u.len) { t.dataset.len = 1; t.textContent += ` · ${far(u)}`; } } }); R.setScissorTest(false); R.setViewport(0, 0, vw, vh); if (moving && drawnLast && only == null) pace(dt); drawnLast = moving && only == null; dirty = false; return; }
   if (turning) orbit.yaw += dt * .00006; if (shown.some((g) => g.userData.mesh?.material.userData.u.uDrift.value) && !calm && !Q.slow && (t % 200 < dt)) R.shadowMap.needsUpdate = true;
-  place(allBox, vw / vh, { zoom: orbit.zoom, deep: inPort() ? 1e6 : shown[0].userData.fight ? 3.2 : 1.3, pad: S.view === 'one' ? (S.kind === 'mod' ? 1.5 : 1.14) : 1.3, ...(S.view === 'size' ? { yaw: orbit.yaw - .6, pit: orbit.pit - .12 } : {}), shift: S.view === 'one' && vw > 900 ? (S.kind === 'mod' ? -.1 : -.13) : 0, lift: S.view === 'size' ? .07 : S.view === 'one' ? -.04 : 0 }); composer.render(dt / 1000); { const b = $('#ref'); if (S.kind === 'mod') b.hidden = true; else putRef(b, mpp(allBox, vh, S.view === 'size' && colony() ? UNIT : shown[0].userData.unit), vw * .22); } tags(); dirty = false; if (live && drawnLast) pace(dt); drawnLast = live;
+  if (wing) cam.fov = 26; place(allBox, vw / vh, { zoom: orbit.zoom, deep: inPort() || wing ? 1e6 : shown[0].userData.fight ? 3.2 : 1.3, pad: S.view === 'one' ? (S.kind === 'mod' ? 1.5 : 1.14) : 1.3, ...(S.view === 'size' ? { yaw: orbit.yaw - .6, pit: orbit.pit - .12 } : {}), shift: S.view === 'one' && vw > 900 ? (S.kind === 'mod' ? -.1 : -.13) : 0, lift: S.view === 'size' ? .07 : S.view === 'one' ? -.04 : 0 }); const film = !!wing?.view(cam); for (const id of ['#tags', '#lines']) $(id).style.visibility = film || living() ? 'hidden' : ''; composer.render(dt / 1000); { const b = $('#ref'); if (S.kind === 'mod' || film) b.hidden = true; else putRef(b, mpp(allBox, vh, S.view === 'size' && colony() ? UNIT : shown[0].userData.unit), vw * .22); } tags(); dirty = false; if (live && drawnLast) pace(dt); drawnLast = live;
 }
 
 // ---------- thin tactical lines
@@ -240,7 +250,7 @@ function fleetTags(u, box, svg) {
 function dom() { dirty = true;
   stage.className = `v-${S.view}`; const [f, , about] = fleet(); $('#about').textContent = about; const hush = fleet()[4]; stage.style.setProperty('--cols', wide()); stage.style.setProperty('--rows', rows()); shelves(); for (const b of $$('#fleets button')) b.setAttribute('aria-pressed', b.dataset.f === f);
   for (const b of $$('#views button')) b.setAttribute('aria-pressed', b.dataset.view === S.view); for (const b of $$('#views button')) b.disabled = (alone() && b.dataset.view !== 'one') || (b.dataset.view === 'size' && few());
-  const grid = $('#grid'), card = $('#card'); grid.hidden = S.view !== 'nine'; card.hidden = S.view === 'nine'; $('#tags').replaceChildren(); delete $('#tags').dataset.k; $('#lines').replaceChildren();
+  const grid = $('#grid'), card = $('#card'); grid.hidden = S.view !== 'nine'; card.hidden = S.view === 'nine'; $('#tags').replaceChildren(); delete $('#tags').dataset.k; $('#lines').replaceChildren(); $('#paint').setAttribute('aria-pressed', S.paint !== false);
   loadMod(S.f).then((m) => { if (S.f === f) fleetDom(m, grid, card); }).catch((e) => console.error(e));
 }
 // size, then type, then the variants in the grid
@@ -263,16 +273,29 @@ function fleetDom(m, grid, card) {
     el('div', {}, el('p', { className: 'facts', textContent: item() ? `${item().size}, ${sizes()[+S.n - 1].toLowerCase()}${item().fresh ? ', new' : m.langs[item().set] ? `. Style: ${m.langs[item().set][0]}` : ''}` : sizes()[+S.n - 1] || m.langs[S.lang]?.[0] || '' }), el('h3', { textContent: name }), el('p', { className: 'meta', textContent: `${role}. ${u?.fleet ? `${far(u)}.` : ''}` }), item()?.type === 'Sovereign' ? el('p', { className: 'facts', textContent: SOVEREIGN.text }) : null),
     el('div', { className: 'row' }, el('button', { textContent: 'Previous', onclick: () => step(-1) }), el('button', { textContent: 'Next', onclick: () => step(1) }), tog('Lines', S.lines, () => { S.lines = !S.lines; keep(); dom(); }), tog('Motion', run(), () => { S.motion = !run(); keep(); dom(); })),
     ...(dockable() ? [el('div', { className: 'row' }, el('button', { textContent: 'Ships dock and trade here', onclick: () => go({ kind: 'port', lang: item().set, n: item().key.slice(-1), back: S.n }) }))] : []), ...(S.kind === 'port' ? [el('div', { className: 'row' }, el('button', { textContent: 'Back to the station', onclick: () => go({ kind: sec(), lang: 'N', n: S.back || '1' }) }))] : []),
-    ...(S.kind === 'mod' ? [] : S.kind === 'port' ? (port.on ? [port.panel()] : []) : colony() ? [el('p', { className: 'facts', textContent: setting(S.f.slice(3), place3(), S.place).text }), el('div', { className: 'row' }, el('button', { textContent: 'Another place', onclick: () => { S.place++; keep(); settleIn(shown[0]); dom(); } }))] : suit() ? [] : [battle(u, tog)]), el('div', { className: 'row' }, rate(key, name)), noteBox(key, `Note on ${name}`), m.langs[S.lang] ? vote(S.lang) : null].filter(Boolean))); if (at) $$('button', card).find((b) => b.textContent === at)?.focus(); paint(); if (inPort()) port.refresh(card); else if (u?.fleet) logs(u); }
+    ...(S.kind === 'mod' ? [] : S.kind === 'port' ? (port.on ? [port.panel()] : []) : colony() ? [el('p', { className: 'facts', textContent: setting(S.f.slice(3), place3(), S.place).text }), el('div', { className: 'row' }, el('button', { textContent: 'Another place', onclick: () => { S.place++; keep(); settleIn(shown[0]); dom(); } }))] : suit() ? [] : living() ? [] : [battle(u, tog)]), ...(life && !size ? [lifeCard(tog)] : []), el('div', { className: 'row' }, rate(key, name)), noteBox(key, `Note on ${name}`), m.langs[S.lang] ? vote(S.lang) : null].filter(Boolean))); if (at) $$('button', card).find((b) => b.textContent === at)?.focus(); paint(); if (inPort()) port.refresh(card); else if (u?.fleet) logs(u); }
+// The states of a structure: construction from the first beam to the end, damage, and its death
+async function setLife(id) { const me = job, L = $('#load'); own?.free(); own = null; L.hidden = false; L.textContent = 'Preparing this state'; await breathe(); if (me !== job || !life) return; shown[0].userData.reset?.(); life.id = id; life.x = 0; life.s.set(id); life.play = !!life.s.length(id) && run(); if (life.s.length(id) && !run()) life.s.at(life.x = 1); L.hidden = true; R.shadowMap.needsUpdate = dirty = true; dom(); }
+function lifeCard(tog) {
+  const n = life.s.length(life.id), bar = el('input', { type: 'range', min: 0, max: 1000, value: Math.round(life.x * 1000), id: 'l-time', oninput: (e) => { life.play = false; life.x = e.target.value / 1000; life.s.at(life.x); R.shadowMap.needsUpdate = dirty = true; lifeLine(); }, attr: { 'aria-label': 'Time in this state' } });
+  return el('div', { id: 'life' }, el('p', { className: 'facts', textContent: 'State of this structure' }), el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'State' } }, ...LIFE.filter(([id]) => life.s.has(id)).map(([id, t]) => tog(t, life.id === id, () => setLife(id)))),
+    n ? el('div', { className: 'row' }, el('button', { id: 'l-play', textContent: 'Play', onclick: () => { if (!run()) S.motion = true; if (life.x >= 1) life.x = 0; life.play = !life.play; dirty = true; lifeLine(); } }), bar) : null, living() ? el('p', { className: 'meta', id: 'l-text', textContent: life.s.text() }) : null);
+}
+function lifeLine() { const b = $('#l-time'), t = $('#l-text'), p = $('#l-play'); if (b && document.activeElement !== b || b && life.play) b.value = Math.round(life.x * 1000); if (p) { const w = life.play ? 'Pause' : life.x >= 1 ? 'Play again' : 'Play'; if (p.textContent !== w) p.textContent = w; } if (t) { const w = life.s.text(); if (t.textContent !== w) t.textContent = w; } }
 // The battle panel: weapon, target, orders, what happened and what is left
 const suit = () => item()?.key === 'role12'; // a person in a suit is no target
-const dockable = () => /^station/.test(item()?.key || '') && !fleet()[4]; // the station has a living port
-const fightNow = () => (S.view === 'one' && !alone() && !suit() && shown[0]?.userData.sim ? shown[0].userData : null), ray = new THREE.Raycaster();
+const dockable = () => S.f !== 'f2-cng' && /* its stations do not fit the star hulls yet */ /^station/.test(item()?.key || '') && !fleet()[4] && (S.f !== 'f2-mma' || item().set === 'P'); // the station has a living port
+const fightNow = () => (S.view === 'one' && !living() && !alone() && !suit() && shown[0]?.userData.sim ? shown[0].userData : null), ray = new THREE.Raycaster();
 function fire(j) { const u = fightNow(); if (!u) return; u.shoot(S.gun, j.j, new THREE.Vector3(...j.at).sub(cam.position).normalize().toArray()); after(u); }
 function aimAt(e) { const u = fightNow(); if (!u) return; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); shown[0].updateMatrixWorld(true); const h = ray.intersectObject(shown[0], true).find((x) => x.object.material.userData?.u?.uLive && seen(x.object)); if (!h) return status('No hit: click on the hull.'); u.shoot(S.gun, h.point.toArray(), ray.ray.direction.toArray()); after(u); }
 const seen = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 // the ship in view fires its own weapons at the point of the click
-function ownShot(e) { const g = shown[0]; if (!g?.userData.fleet || inPort()) return; if (!run()) return status('Turn motion on to see the weapons fire.'); const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); if (own?.g !== g) { own?.free(); own = new OwnFire(scene, g); } const l = own.at(own.pick(ray.ray)); status(l.length ? '' : 'No weapon of this ship can point there now. Click another place.'); sound.warm?.(); dirty = true; }
+function ownShot(e) { const g = shown[0]; if (!g?.userData.fleet || living() || inPort()) return; if (!run()) return status('Turn motion on to see the weapons fire.'); const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); if (own?.g !== g) { own?.free(); own = new OwnFire(scene, g); } const l = own.at(own.pick(ray.ray)); status(l.length ? '' : 'No weapon of this ship can point there now. Click another place.'); sound.warm?.(); dirty = true; }
+// the carrier in view sends its fighters
+async function sendFighters() {
+  const g = shown[0], me = job, L = $('#load'); if (!run()) return status('Turn motion on to see the fighters.'); own?.free(); own = null; land(); L.hidden = false; L.textContent = 'Preparing the fighters'; await breathe();
+  try { const w = await makeWing({ scene, group: g, fleet: S.f.slice(3), ship }); if (me !== job || shown[0] !== g) return w?.free(); land(); wing = w; status(w.line); } catch (e) { console.error(e); status('The fighters did not load. Reload the page.'); } finally { if (me === job) L.hidden = true; dirty = true; }
+}
 function after(u) { sound.shot(u, S.gun); dirty = true; logs(u); }
 // a shot without a mouse: a random place on the side that faces the camera
 function salvo(u) { const l = u.sim.chunks.filter((c) => !c.bit && c.cells.length), c = l[Math.floor(Math.random() * l.length)]; if (!c) return; let p = null, b = Infinity; for (let i = 0; i < 6; i++) { const q = u.sim.place(c, c.u.cells[c.cells[Math.floor(Math.random() * c.cells.length)]]), d = cam.position.distanceTo(new THREE.Vector3(...q)); if (d < b) { b = d; p = q; } } u.shoot(S.gun, p, new THREE.Vector3(...p).sub(cam.position).normalize().toArray()); after(u); }
@@ -282,7 +305,7 @@ function battle(u, tog) {
     el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Who fires' } }, tog('This ship fires', !!S.own, () => { S.own = true; dom(); }), tog('Shoot at this ship', !S.own, () => { S.own = false; dom(); })),
     S.own ? null : el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Weapon' } }, ...Object.entries(WEAPONS).map(([k, w]) => tog(w.name, S.gun === k, () => { S.gun = k; keep(); dom(); }))),
     el('p', { className: 'facts', textContent: S.own ? 'Click a point beside the ship. Each weapon that can point there fires.' : 'Click the hull to shoot there. The result is simulated, so the same shot can end in a different way.' }),
-    el('div', { className: 'row' }, S.own ? null : act('b-shot', 'Shoot at random', salvo), sound.button(el), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); const lid = { 'f2-cng': ['cng-shut', 'cng-mouth'], 'f2-jsn': ['jsn-shut', 'jsn-open'] }[S.f]; if (lid) sound.cue(lid[+!!q.st.want]); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { q.reset(); allBox.copy(q.box); light(allBox); })),
+    el('div', { className: 'row' }, canLaunch(shown[0]) ? el('button', { textContent: 'Launch fighters', id: 'b-wing', onclick: sendFighters }) : null, S.own ? null : act('b-shot', 'Shoot at random', salvo), sound.button(el), u?.hides && S.f !== 'f2-xft' ? act('b-guns', 'Weapons out', (q) => { q.show(!q.st.want); const lid = { 'f2-cng': ['cng-shut', 'cng-mouth'], 'f2-jsn': ['jsn-shut', 'jsn-open'] }[S.f]; if (lid) sound.cue(lid[+!!q.st.want]); dirty = true; q.fresh = true; }) : null, u?.cans ? act('b-dump', 'Jettison cargo', (q) => q.order('jettison')) : null, S.f === 'f2-xft' ? null : act('b-leave', 'Abandon ship', (q) => q.order('abandon')), act('b-new', 'Repair all', (q) => { land(); q.reset(); allBox.copy(q.box); light(allBox); })),
     el('ol', { id: 'log', attr: { 'aria-label': 'What happened', 'aria-live': 'polite' } }), el('div', { id: 'left' }));
 }
 function logs(u) {
@@ -292,6 +315,8 @@ function logs(u) {
   const r = u.fight && u.report, text = r ? [...r.list.slice(0, 6).map((x) => `${x.name}|${STATES[x.state]}`), ...(r.cans.all ? [`Containers|${r.cans.good} of ${r.cans.all} intact, ${r.cans.adrift} adrift`] : []), ...(r.pods ? [`Escape pods|${r.pods} away`] : [])] : []; const t = text.join('/'); if (D.dataset.k === t) return; D.dataset.k = t; D.replaceChildren(...(r ? [el('h3', { textContent: 'Salvage' }), ...(text.length ? text.map((x) => { const [a, b] = x.split('|'); return el('p', {}, a, el('span', { textContent: b })); }) : [el('p', { textContent: 'Nothing large enough to tow.' })])] : []));
 }
 const few = () => alone() || NS().length < 2; // one model alone has nothing to compare with
+// the paint of the ships: on or off, and the next seed
+$('#paint').onclick = () => { S.paint = S.paint === false; keep(); rebuild(); }; $('#coat').onclick = () => { S.paint = true; S.coat = (S.coat || 1) + 1; keep(); rebuild(); };
 const fits = () => { // a choice that this faction does not have goes to the nearest one that it has
   const k = sec(); S.size ??= {}; S.type ??= {}; if (alone()) { if (fleet()[4] || (S.kind === 'mod' ? k !== 'ship' || NEW_ONLY.includes(S.f.slice(3)) : k !== 'struct')) Object.assign(S, { kind: k, view: 'nine' }); } if (!alone()) { S.kind = k; const z = SHELVES[k].filter((x) => list().some((q) => q.sec === k && q.size === x)); if (!z.includes(S.size[k])) S.size[k] = z.includes('Small') ? 'Small' : z[0]; if (!wanted().some((q) => q.type === S.type[k])) S.type[k] = ''; if (S.view === 'size' && few()) S.view = 'nine'; }
   if (!SETS_(S.kind).includes(S.lang)) S.lang = SETS_(S.kind)[0]; const n = NS(); if (n.length && !n.includes(S.n)) S.n = n[0]; if (alone()) S.view = 'one'; };

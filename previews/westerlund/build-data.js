@@ -20,7 +20,7 @@ export const REFINE = { batch: 4.2e5, rate: 6000 };                     // kg of
 export const GANG = { people: 24, place: 45, weld: .02, repair: 25 };  // a gang: people, kg/s of plate that they put in place in the jig or by hand, m/s of seam (known: heavy seams take about 1 to 5 cm/s with electron beams), kg/s of repair
 export const TIER = { basic: 1, complex: 1.5, advanced: 2.5 };          // how much longer a gang needs for the section of such a module
 export const LIFT = { kg: 2e6, speed: .25, turn: 900, fuel: 2e-3 };     // one tug moves up to 2,000 t, m/s at which a section goes in, s to take it and to bring it to its way, kg of fuel for each kg
-export const SITE = { gangs: 5, jigs: 3 };
+export const SITE = { gangs: 5, jigs: 3, shelter: 900 };                 // shelter: s after an attack in which the crews stay under cover
 export const TEAM = 1e6, LARGE = 3e7;                                     // one gang for each 1,000 t of a section, as long as gangs are free. A site heavier than LARGE gets more gangs and jigs, by the root of its mass
 export const YARD = { gangs: 8, place: 3 };                             // a yard builds in its slip: more gangs, and arms on rails put plate in place this many times faster. Nothing has to fly in                              // groups of workers and places in the jig at an outpost or on its own site. A yard adds its own
 export const CUT = { watts: 8e6, batch: 6e5, back: { plate: .8, parts: .5, nevenite: .9, supplies: .1, fuel: 0 } }; // the salvage cutter (8 MW, parts.js), kg for each batch, share of each good that comes back from a wreck
@@ -43,6 +43,17 @@ export function bill(bp, mix = MIX[kindOf(bp.id)]) {
   const inside = mods.reduce((s, m) => s + m.kg, 0), extra = mix.parts + mix.supplies + mix.fuel, plate = bp.tonnes ? Math.max(bp.tonnes * 200, (bp.tonnes * 1000 - inside) / (1 + extra)) : bp.kg, k = plate / bp.kg;
   bp.sec.forEach((s, i) => { const b = secs[i]; b.plate = s.kg * k; for (const g in mix) b[g] += b.plate * mix[g]; for (const j of s.mods) for (const g in mods[j].need) b[g] += mods[j].need[g]; }); const all = { plate: 0, parts: 0, supplies: 0, fuel: 0, nevenite: 0 }; for (const b of secs) for (const g in all) all[g] += b[g]; return { secs, mods, all, kg: Object.values(all).reduce((a, b) => a + b, 0), k };
 }
+// ---------- how each faction builds. All numbers are samples, times those of the Union. Who works: docs/specs/westerlund-decisions.md, "who flies and who works" and "Kinds of crew" (speed of work: baseline 3, robot 2, metahuman 3, cybernetic 5 at a station, digital 4)
+// place, weld, repair: speed of one gang. gangs, jigs: how many at a site. back: share that comes back from a wreck. cut: speed of the cutter. mix: goods beside plate
+export const STYLE = {
+  exu: { crew: 'people', place: 1, weld: 1, repair: 1, gangs: 1, jigs: 1, back: 1, cut: 1, mix: {}, how: 'People in suits build large sections in steel jigs. The thickest plate goes on first.' },
+  gfd: { crew: 'robots', place: .67, weld: .67, repair: .67, gangs: 2, jigs: 2, back: 1, cut: 1, mix: { supplies: .4, parts: 1.2 }, how: 'Many robots work at many sections at the same time. Each one is slow, and none of them rests.' },
+  jsn: { crew: 'cybernetic people', place: 1.67, weld: 1.67, repair: 1.2, gangs: .75, jigs: .7, back: 1, cut: 1, mix: { parts: 1.2 }, how: 'A few crews close one block completely before the next one starts. The site stays dark.' },
+  nmb: { crew: 'machines, with few people to lead them', place: 1.5, weld: 1.5, repair: 1.3, gangs: .8, jigs: 1, back: 1.05, cut: 1.2, mix: { parts: 1.5, supplies: .5 }, how: 'Machine arms place finished modules. It is fast, and it needs many machine parts.' },
+  spc: { crew: 'people', place: 1, weld: .9, repair: 1.3, gangs: 1.2, jigs: 1, back: 1.18, cut: 2, mix: { parts: .7 }, how: 'Families build from what they find. A wreck gives them more metal, and in half of the time.' },
+  mma: { crew: 'metahumans and tissue', place: 1, weld: .8, repair: 3, gangs: 1, jigs: 1, back: 1.1, cut: 1.5, mix: { supplies: 4 }, how: 'Frames come first, and tissue closes the seams. It eats supplies, and it heals damage fast.' },
+  cng: { crew: 'machine bodies', place: 1.33, weld: 1.33, repair: 1, gangs: 1.2, jigs: .8, back: 1, cut: 1, mix: { supplies: .15, parts: 1.3 }, how: 'One mind moves many bodies. Nobody there needs air, food or light.' },
+};
 // ---------- defense: a rail fort. A slug corrects 30 m at the end of its flight (battle.js); a cruiser of 600 m slips away sideways with the push of its class
 export const CRUISER = { push: FIT[1].push, half: 60 };                 // half: m, half of the width that it shows
 // ---------- the names of the outside world

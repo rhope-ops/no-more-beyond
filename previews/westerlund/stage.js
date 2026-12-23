@@ -1,6 +1,7 @@
 // Westerlund stage: hull shader, sky, star light, engine plumes. All procedural.
 import * as THREE from 'three';
 import { SKIN, skinOff } from './skin.js';
+import { PAINT, paintOf } from './livery.js';
 
 const NOISE = `
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -52,7 +53,7 @@ export function hullMaterial(geo, o = {}, shared, skin) {
   u.uLive = { value: 1 }; u.uRim ??= { value: new THREE.Color(o.rim || '#000000') };
   // burn: this hull can break. Marks of the last hits, in rest space; the inside of an open hull is dark
   if (o.burn) { u.uHit ??= { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 0, 0)) }; u.uAge ??= { value: new Float32Array(16) }; Object.assign(u, skin ? skin.u : skinOff()); }
-  m.customProgramCacheKey = () => (o.burn ? 'burn' : 'hull'); m.userData.u = u;
+  m.customProgramCacheKey = () => (o.burn ? 'burn' : 'hull'); m.userData.u = u; paintOf(m, u);
   // Depth first: hidden parts then cost no surface work. Same position math as the hull, so the depths are equal. A skin moves its cells with rounding, so there the first pass lies a little deeper.
   m.userData.first = new THREE.ShaderMaterial({ uniforms: { uTime: u.uTime, uDrift: u.uDrift, uK: u.uK, ...(o.burn ? { uSkin: u.uSkin, uCell: u.uCell, uPiece: u.uPiece } : {}) }, colorWrite: false, ...(skin ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 } : {}), side: o.burn ? THREE.DoubleSide : THREE.FrontSide, vertexShader: `invariant gl_Position;attribute vec4 mat;uniform float uTime,uDrift,uK;${o.burn ? SKIN : ''}void main(){vec3 transformed=vec3(position);${DRIFT}${o.burn ? 'skin();transformed=skinP(transformed);' : ''}vec4 mvPosition=vec4(transformed,1.0);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}`, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
   m.onBeforeCompile = (s) => {
@@ -61,13 +62,11 @@ export function hullMaterial(geo, o = {}, shared, skin) {
     if (o.burn) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nskin();objectNormal=skinN(objectNormal);');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;uniform float uGold;${o.burn ? 'uniform vec4 uHit[16];uniform float uAge[16];varying float vLive;vec3 gH;' : ''}varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
 vec3 gA;float gR,gM,gOcc;vec3 gE,gB;
-float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}
-void hull(){
+float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}${PAINT.head}void hull(){
  vec3 n=normalize(vON),an=abs(n);vec2 uv=an.y>an.x&&an.y>an.z?vO.xz:(an.z>an.x?vO.xy:vO.zy);float det=vMat.w;gA=vColor.rgb*uTint;gR=vMat.x;gM=vMat.y;gE=vec3(0.);gB=vec3(0.);
  float px=length(fwidth(uv));vec3 q=(vO-uLo)/uSz;
  float o1=texture(uAO,q+n*uP*.9/uSz).r,o2=texture(uAO,q+n*uP*2.4/uSz).r,o3=texture(uAO,q+n*uP*5./uSz).r;gOcc=clamp(1.-(o1*.9+o2*.75+o3*.55),.06,1.);
- float w=fbm(vO/uP*.7+uSeed),wear=uWear*smoothstep(.42,.75,w+.25*(1.-gOcc));
- if(det>.5&&det<2.5||det>4.5){
+ float w=fbm(vO/uP*.7+uSeed),wear=uWear*smoothstep(.42,.75,w+.25*(1.-gOcc));${PAINT.call} if(det>.5&&det<2.5||det>4.5){
   // three panel sizes; each size only shows in some zones, so the plating never reads as brick
   for(int k=0;k<3;k++){float S=k==0?uP*2.3:k==1?uP:uP*.36,fk=float(k);vec2 g=uv/S;float zone=h12(floor(uv/(uP*2.3)*vec2(.62,1.))+fk*17.+uSeed);if(k>0&&zone<(k==1?.34:.62))continue;
    float row=floor(g.y),asp=.3+.9*h12(vec2(row,3.+fk+uSeed));g.x=g.x*asp+h12(vec2(row,uSeed+fk))*7.;vec2 c=vec2(floor(g.x),row),f=fract(g);
