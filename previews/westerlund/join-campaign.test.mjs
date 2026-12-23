@@ -90,3 +90,8 @@ test('a question before the start gets an empty answer and does not throw', () =
   for (const sys of [run, quests]) for (const [name, ask] of Object.entries(sys.asks)) for (const my of [undefined, {}]) assert.doesNotThrow(() => ask({}, my, { f: 'exu' }), `${sys.id} ${name}`);
   assert.deepEqual(run.asks.holds({}, undefined), []);
 });
+test('at the home world of a campaign without an open story, stay works and the gate stays', () => {
+  const c = core(3), my = run.start(c.w, c.x); my.state.mode = 'campaign';
+  for (let i = 0; i < 400 && !run.view(c.w, my).home; i++) { c.w.me.at = run.view(c.w, my).leads[0].at; run.acts.search(c.w, my, c.x); }
+  c.w.me.at = run.view(c.w, my).home.at; assert.ok(run.acts.stay(c.w, my, c.x).ok); assert.equal(my.state.mode, 'sandbox'); assert.ok(my.state.stayed && run.view(c.w, my).home);
+});

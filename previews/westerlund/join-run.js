@@ -12,7 +12,8 @@ function picker(places, x) {
 }
 function bind(w, run, x) { const take = picker(w.places, x); return { ...Object.fromEntries(steps(run).map((s) => [s.id, take()])), home: take() }; }
 // star systems that the world has now. When it gets more, what is not yet found spreads over them
-const count = (w) => Object.keys(w.systems || {}).length;
+// the star systems that have places: a new system can be there some days before its places are
+const count = (w) => new Set(Object.values(w.places).map((p) => p.system)).size;
 function spread(w, my, x) {
   if (count(w) <= my.systems || home(my.run, my.state)) return; // a home world that is found stays where it is
   my.systems = count(w);
