@@ -2,7 +2,7 @@
 export const EVERY = 5;                                                   // days in one step
 // need: goods that go into it. people: the least to begin, then for full work. store: kg that lie there at most. ground: what must be in the hex
 export const KINDS = {
-  camp: { name: 'Camp', need: { plate: 2e5, parts: 3e4, supplies: 2e4, food: 1e4 }, least: 4, people: 6, beds: 12, store: 1.5e6 },
+  camp: { name: 'Camp', need: { plate: 1.7e5, parts: 3e4, supplies: 2e4, food: 1e4 }, least: 4, people: 6, beds: 12, store: 1.5e6 },
   mine: { name: 'Mine', from: 'camp', need: { plate: 6e5, parts: 5e5, electronics: 1e4 }, least: 4, people: 16, beds: 24, store: 6e6, ground: ['ore', 'ice'] },
 };
 export const GROUND = { rocks: ['ore', 1.6e8, 4.2e8], moon: ['ore', 3e8, 8e8], ring: ['ice', 1.8e8, 4.8e8], ice: ['ice', 1.6e8, 4.2e8] }; // what a hex gives: rock, from kg, to kg
@@ -12,6 +12,7 @@ export const QUIET = .7;                                                   // wo
 export const EAT = { food: 1.8, supplies: 5 }, RESERVE = 90;              // kg for each person and day (food: decisions of 2026-12-23). RESERVE: days that stay in the store when goods are sold
 export const WEAR = .0006, MEND = .01, DEAD = .25;                        // hull: lost in a day, mended in a step at most, given up under this share
 export const HOME = { weight: .4, room: 30, own: .6, green: .3 };         // how people live there (needs() in mood.js)
+export const OWN = .5;                                                    // share of the tanks of the ship (join-supply.js) that founding never touches
 export const HIRE = .15, MOST = 24;                                       // fee for settlers, share of a year of pay. MOST: in one band
 export const AGAIN = .4;                                                  // share of the goods to build on a ruin
 export const LIMIT = { first: 2, most: 8 };                               // holdings: at the start, and with much Command
