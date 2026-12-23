@@ -682,3 +682,15 @@ So: making modules exist for every size of ship. The smaller the module, the mor
 
 - "gates cost nothing to travel in terms of fuel but a faction can charge a ship to use them". So: a trip through a gate burns nothing. Who holds the gate can ask for a toll. This settles row 43 of the waiting list.
 - "don't worry too much about the campaign yet; get these sandbox sim components and functions working and wired together". So: the sandbox with all systems joined comes first; new campaign work waits.
+
+## Recovered modules, and the crew at the resources (the Maintainer, 2026-12-23, word for word)
+
+- "ok so trying not to destroy an advanced ship now has an incentive beyond resources if a salvageable module can be recovered and repaired. not only does the player "keep it" (at the size it is) the players section gets a significant progress towards the research needed to unlock the technology to make more."
+- "resources: the nature of the crew interacting it with it affects how much is earned or used. veterans of war eat less than a fresh crew member. xeno and cyber humans might eat more. you might want robots working in an electronics module, for instance."
+
+What follows:
+
+1. How a fight was fought decides what is left: a module that was not hit can be recovered whole, a damaged one can be repaired, a destroyed one is scrap. A recovered module keeps its size and tier and fits only a ship with the room for it.
+2. Recovering one gives the research of the player a large step toward making it. One time for each kind and tier: a second one of the same kind teaches little. "the players section" is read as the player's own research (confidence medium: it can also mean the player's faction; both get something, the player more).
+3. Xenoform modules still cannot be installed: they teach only (earlier decision). A Demiurge piece keeps its own rules.
+4. Who works at a module changes its yield, speed and waste: kind, skill and traits. Robots are good at electronics. Who eats: a veteran less than a recruit, xenohumans and cyborgs more.
