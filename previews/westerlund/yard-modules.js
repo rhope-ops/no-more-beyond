@@ -74,7 +74,7 @@ export function choices(w, my, { id }, x) {
 // an order that nobody finishes: the modules go into the hold of the ship when there is room, else they are lost with the yard
 export function undo(w, my, x, j, sunk = false) { for (const m of j.set || []) { const S = w.ships[j.ship]; if (!sunk && S?.own === 'me' && room(S) >= m.kg) add(w, my, x, j.ship, m); else x.say('module.gone', { id: 0, part: m.part, how: 'lost', to: w.places[j.at]?.own ?? null, worth: Math.round(value(m)) }); } }
 // a ship is sold: each part goes to the same few buyers as a module, so the price falls in the same way
-export function worthOf(w, my, x, at, parts, wear) { const K = market(my); let cr = 0; for (const [id] of parts) cr += K.part({ part: id, share: 1, hurt: wear, kg: PARTS[id].mass * 1000 }, at, w.day); return { cr: Math.round(cr), done: () => { my.sold = K.sold; } }; }
+export function worthOf(w, my, x, at, parts, wear) { const K = market({ sold: { ...my.sold } }); /* a copy: a sale that is refused changes nothing */ let cr = 0; for (const [id] of parts) cr += K.part({ part: id, share: 1, hurt: wear, kg: PARTS[id].mass * 1000 }, at, w.day); return { cr: Math.round(cr), done: () => { my.sold = K.sold; } }; }
 export const holds = (my, at) => my.mods.some((m) => m.at === at);
 export const view = (w, my) => reach(w, my).slice(0, MANY).map((m) => ({ ...m, name: PARTS[m.part].name, tier: PARTS[m.part].tier }));
 // a damaged save
