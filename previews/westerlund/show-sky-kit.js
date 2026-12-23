@@ -53,6 +53,11 @@ export function head(S, o = {}) { const c = { yaw: 0, pit: 0, z: 1 }, E = new TH
 
 // ---------- planets: one screen, one shader, a ray against a ball. map: rgb colour, a height. glow (optional): rgb light of its own, a cloud
 const PLANET = `uniform samplerCube uMap,uGlow;uniform vec3 uC,uSun,uSunC,uAir,uRingN,uRA,uRB;uniform float uCC,uAtm,uBump,uWrap,uT,uR0,uR1,uDet,uDS,uAmb,uDark;uniform mat3 uM,uM2;uniform vec4 uBite;varying vec3 vR;${NOISE}
+#ifdef DETAIL
+#define FINE(q) (T((q)*uDet).r-.5)*.04
+#else
+#define FINE(q) 0.
+#endif
 float ringD(float r){float x=(r-uR0)/(uR1-uR0);if(x<0.||x>1.)return 0.;float a=T(vec3(x*3.1,.2,.7)).r,b=T(vec3(x*17.,.6,.1)).g,c=T(vec3(x*83.,.35,.4)).r;float d=smoothstep(.30,.62,a)*.75+(b-.5)*.7+(c-.5)*.35;d*=smoothstep(0.,.04,x)*smoothstep(1.,.97,x);d*=1.-.95*smoothstep(.016,.010,abs(x-.62));d*=1.-.8*smoothstep(.005,.003,abs(x-.88));return clamp(d,0.,1.);}
 #ifdef EXTRA
 EXTRA
@@ -61,13 +66,14 @@ void main(){vec3 d=normalize(vR);float b=dot(uC,d),q=b*b-uCC,im=sqrt(max(dot(uC,
  float cov=b<0.||uCC<0.?0.:clamp((1.-im)/px+.5,0.,1.);
  if(cov>0.){float t=b-sqrt(max(q,0.));tp=t;vec3 n=normalize(t*d-uC),N=n,alb,g=vec3(0.);float open=0.;
 #ifdef BITE
-  vec3 bc=uC+uBite.xyz;float bb=dot(bc,d),bq=bb*bb-dot(bc,bc)+uBite.w*uBite.w;
-  if(length(t*d-bc)<uBite.w&&bq>0.){float t2=bb+sqrt(bq),tout=b+sqrt(max(q,0.));if(t2>tout){cov=0.;}else{t=t2;tp=t;open=1.;vec3 P=t*d-uC;N=normalize(bc-t*d);n=N;float r=length(P);vec3 w=uM*P;float f=T(w*2.3).r*.6+T(w*9.).g*.4;float lay=r+(f-.5)*.05;
-   alb=mix(vec3(.10,.075,.065),vec3(.20,.13,.09),T(vec3(lay*7.,.3,.2)).r);alb*=.55+.9*T(vec3(lay*31.,w.xy*.6)).g;float cut=smoothstep(.46,.5,abs(fract(lay*26.)-.5));alb*=1.-.6*cut*step(.55,lay);
-   float hot=smoothstep(.80,.30,lay);g=mix(vec3(.5,.035,.004),vec3(3.6,1.05,.18),smoothstep(.25,.95,hot+(f-.5)*.5))*hot*(.35+1.1*smoothstep(.45,.62,T(w*6.).a));alb=mix(alb,vec3(.04),hot);if(r>.985)alb=vec3(.3);}}
+  vec3 bc=uC+uBite.xyz;float rag=0.,bb=dot(bc,d),bq=bb*bb-dot(bc,bc)+uBite.w*uBite.w;
+  {vec3 cp=uM*n;float cf=T(cp*1.7).g*.55+T(cp*6.1).r*.3+T(cp*19.).g*.15-.5;rag=cf;}if(length(t*d-bc)<uBite.w*(1.+rag*.05)&&bq>0.){float t2=bb+sqrt(bq),tout=b+sqrt(max(q,0.));if(t2>tout){cov=0.;}else{t=t2;tp=t;open=1.;vec3 P=t*d-uC;N=normalize(bc-t*d);n=N;float r=length(P);vec3 w=uM*P;float f=T(w*2.3).r*.6+T(w*9.).g*.4;float lay=r+(f-.5)*.05;
+   // a thin crust, then dark rock in beds, then rock that glows in its cracks, then the melt
+   float bed=T(vec3(lay*9.,w.xy*.12)).r,fin=T(vec3(lay*41.,w.yz*.5)).g,ck=T(w*4.3+f*.3).a,ck2=T(w*13.).a;alb=mix(vec3(.060,.050,.048),vec3(.150,.105,.080),bed)*(.55+.9*fin);alb=mix(alb,vec3(.23,.165,.115)*(.6+.8*fin),smoothstep(.955,.985,r+(f-.5)*.02));alb*=.72+.5*T(w*27.).g;
+   float hot=smoothstep(.86,.34,lay),vein=smoothstep(.60,.86,ck)*.8+smoothstep(.66,.9,ck2)*.35;g=vec3(1.,.17,.022)*(vein*smoothstep(.05,.55,hot)*1.1+smoothstep(.45,1.,hot)*.55)+vec3(1.4,.62,.16)*smoothstep(.62,1.,hot)*(.35+vein*1.2);alb=mix(alb,vec3(.03),hot*.8);}}
 #endif
   vec3 p=uM*n;
-  if(open<.5){vec4 m=texture(uMap,p);alb=m.rgb;vec3 u=normalize(cross(p,vec3(.31,.9,.2))),v=cross(p,u);float e=uDS;float h=m.a+(T(p*uDet).r-.5)*.04*step(1.,uDet),hu=texture(uMap,p+u*e).a+(T((p+u*e)*uDet).r-.5)*.04*step(1.,uDet),hv=texture(uMap,p+v*e).a+(T((p+v*e)*uDet).r-.5)*.04*step(1.,uDet);vec3 gr=(u*(hu-h)+v*(hv-h))/e*uBump;N=normalize(n-gr*uM);
+  if(open<.5){vec4 m=texture(uMap,p);alb=m.rgb;vec3 u=normalize(cross(p,vec3(.31,.9,.2))),v=cross(p,u);float e=uDS;float h=m.a+FINE(p),hu=texture(uMap,p+u*e).a+FINE(p+u*e),hv=texture(uMap,p+v*e).a+FINE(p+v*e);vec3 gr=(u*(hu-h)+v*(hv-h))/e*uBump;N=normalize(n-gr*uM);
 #ifdef GLOWMAP
    vec4 gm=texture(uGlow,uM2*n);
 #ifdef CITY
@@ -97,7 +103,7 @@ void main(){vec3 d=normalize(vR);float b=dot(uC,d),q=b*b-uCC,im=sqrt(max(dot(uC,
 #endif
  if(a<.002)discard;gl_FragColor=vec4(c,a);}`;
 export function planet(S, o) {
-  const small = S.ctx.small, D = {}; for (const k of o.define || []) D[k] = 1; const map = S.own((S.ctx.bake || bake)(S.ctx.R, small ? 384 : (o.size || 1024), o.map, o.uniforms)), glow = o.glow ? S.own((S.ctx.bake || bake)(S.ctx.R, small ? 384 : (o.size || 1024), o.glow, o.uniforms)) : null; if (glow) D.GLOWMAP = 1; if (o.rings) D.RINGS = 1; if (o.bite) D.BITE = 1; if (o.surf) D.SURF = o.surf;
+  const small = S.ctx.small, D = {}; for (const k of o.define || []) D[k] = 1; const map = S.own((S.ctx.bake || bake)(S.ctx.R, small ? 384 : (o.size || 1024), o.map, o.uniforms)), glow = o.glow ? S.own((S.ctx.bake || bake)(S.ctx.R, small ? 384 : (o.size || 1024), o.glow, o.uniforms)) : null; if (glow) D.GLOWMAP = 1; if (o.rings) D.RINGS = 1; if (o.bite) D.BITE = 1; if (o.detail >= 1) D.DETAIL = 1; if (o.surf) D.SURF = o.surf;
   const c = (x, d) => col(x || d), u = { uN: { value: volume() }, uMap: { value: map.texture }, uGlow: { value: glow?.texture || null }, uC: { value: V() }, uCC: { value: 1 }, uSun: { value: o.sun.clone().normalize() }, uSunC: { value: c(o.sunC, '#fff4e6').multiplyScalar(o.lum ?? 3) }, uAir: { value: c(o.air, '#5d97e6') }, uAtm: { value: o.atm ?? 0 }, uBump: { value: o.bump ?? .1 }, uWrap: { value: o.wrap ?? 0 }, uDet: { value: o.detail ?? 0 }, uDS: { value: (small ? 3.4 : 1.7) / (small ? 384 : (o.size || 1024)) }, uAmb: { value: o.amb ?? .004 }, uDark: { value: o.dark ?? 0 }, uT: { value: 0 }, uM: { value: new THREE.Matrix3() }, uM2: { value: new THREE.Matrix3() }, uRingN: { value: V(0, 1, 0) }, uR0: { value: o.rings?.[0] ?? 1.4 }, uR1: { value: o.rings?.[1] ?? 2.4 }, uRA: { value: c(o.rings?.[2], '#b9a58a') }, uRB: { value: c(o.rings?.[3], '#6f6357') }, uBite: { value: new THREE.Vector4(...(o.bite || [0, 0, 0, 0])) }, uI: { value: new THREE.Matrix4() }, ...o.live };
   const m = new THREE.ShaderMaterial({ defines: D, uniforms: u, depthTest: true, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'uniform mat4 uI;varying vec3 vR;void main(){vec4 a=uI*vec4(position.xy,-1.,1.),b=uI*vec4(position.xy,1.,1.);vR=b.xyz/b.w-a.xyz/a.w;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: (o.head ? PLANET.replace('#ifdef EXTRA\nEXTRA\n#endif', o.head) : PLANET.replace('#ifdef EXTRA\nEXTRA\n#endif', '')).replace('   SURF\n', `   ${o.surf || ''}\n`) }); if (o.surf) m.defines.SURF = 1;
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), e = V(), im = new THREE.Matrix4(), m4 = new THREE.Matrix4(), E = new THREE.Euler(); q.own = true; q.frustumCulled = false; q.renderOrder = o.order ?? -.9; S.scene.add(q); const P = { mesh: q, u, C: o.at.clone(), R: o.R };
