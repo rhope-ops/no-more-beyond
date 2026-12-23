@@ -14,7 +14,7 @@ import { finer } from './fx-fine.js';
 import { skin } from './fx-shield.js';
 import { rod } from './fx-beam.js';
 import { Folds } from './fx-space.js';
-import { solidShip } from './fx-bounce.js';
+import { solidShip, solidMesh } from './fx-bounce.js';
 import { body as rigid } from './collide.js';
 
 const A = V(), B = V(), C = V(), D = V(), N0 = V(), M = new THREE.Matrix4(), NONE = {}, AIR = [.8, .88, 1], ROT = new THREE.Quaternion();
@@ -42,7 +42,7 @@ export class FX {
   // a new round of the simulation: listen to it from its first shot on
   hook() { for (const s of this.ships) { const S = s.a.sim; if (!S || s.sim === S) continue; s.sim = S; s.jets.length = s.ev.length = 0; s.t = 0; hotHull(s.a.G); const push = S.fx.push, note = (q) => { if (s.ev.length < 40) s.ev.push({ kind: q.kind, p: [...q.p], r: q.r, line: q.line, v: q.v ? [...q.v] : null }); }; S.fx.forEach(note); /* a shot that came before the first look */ S.fx.push = function (...e) { e.forEach(note); return push.apply(this, e); }; this.meet(s, S); } }
   // Each ship has a space of its own for its wreck pieces (collide.js). The other ships stand in it as fixed balls, so a piece bounces off them too. Only as long as both ships stay where they are: a ship that a film moves goes out of it
-  meet(s, S) { s.walls = []; if (!S.world || this.solids.list.length < 2) return; s.a.G.updateMatrixWorld(true); const m = s.a.G.matrixWorld.elements, b = s.a.u.box; if (!b) return; for (const { of, balls } of this.solids.others(m, { lo: b.min.toArray(), hi: b.max.toArray() })) { const wall = rigid({ balls, m: 1e9, p: [0, 1, 2].map((k) => { let v = 0, c = 0; for (const q of balls) { v += q.r ** 3; c += q.p[k] * q.r ** 3; } return c / v; }), fixed: true }); S.world.add(wall); s.walls.push({ wall, of, m: [...m], n: [...of.matrix()] }); } }
+  meet(s, S) { s.walls = []; if (!S.world?.solo || this.solids.list.length < 2) return; s.a.G.updateMatrixWorld(true); const m = s.a.G.matrixWorld.elements, b = s.a.u.box; if (!b) return; for (const { of, balls } of this.solids.others(m, { lo: b.min.toArray(), hi: b.max.toArray() })) { const wall = rigid({ balls, m: 1e9, p: [0, 1, 2].map((k) => { let v = 0, c = 0; for (const q of balls) { v += q.r ** 3; c += q.p[k] * q.r ** 3; } return c / v; }), fixed: true }); S.world.add(wall); s.walls.push({ wall, of, m: [...m], n: [...of.matrix()] }); } }
   apart(s) { const m = s.a.G.matrixWorld.elements, off = (a, b) => a.some((x, i) => Math.abs(x - b[i]) > (i > 11 ? .5 : .002)); s.walls = s.walls.filter((w) => { if (!off(w.m, m) && !off(w.n, w.of.matrix())) return true; s.sim.world?.remove(w.wall); return false; }); }
   // for each step of the simulation
   tick(dw) { this.hook(); for (const s of this.ships) if (s.a.sim) { if (s.walls?.length) this.apart(s); this.ship(s, dw); } if (dw <= 0) return; const w = this.w; for (const o of this.gas.l) { if (!o.on || !o.ice || w - o.at > o.dur) continue; const n = Math.min(12, o.ice * dw * o.gain + rn()); for (let i = 1; i <= n; i++) { ball(A).multiplyScalar(o.angle * .9 * rn()).add(o.d).normalize(); const q = o.v * (.25 + .7 * rn()); this.motes.ice(o.p.x, o.p.y, o.p.z, A.x * q, A.y * q, A.z * q, 3 + rn() * 6, o.iceSize * (.5 + rn()), 1, -rn() * dw); } } }
@@ -67,7 +67,7 @@ export class FX {
 }
 
 // makes a film of show-damage-kit.js (Film) use these effects. Call it last, before f.view(). The names boom, leak and air.put keep their form
-export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, fx = f.vfx = new FX(f.scene, f.cam, { sun: f.lights.sun, clock: air.m.uniforms.uW, ...o }), leaks = []; for (const a of f.ships) fx.follow(a); for (const c of f.extras || []) if (c.u?.parts) fx.solids.add(solidShip(c.g, c.u));
+export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, fx = f.vfx = new FX(f.scene, f.cam, { sun: f.lights.sun, clock: air.m.uniforms.uW, ...o }), leaks = []; for (const a of f.ships) fx.follow(a); for (const c of f.extras || []) if (c.u?.parts) fx.solids.add(solidShip(c.g, c.u)); for (const m of f.loose) if (m.userData.rock) fx.solids.add(solidMesh(m)); // a loose rock too
   f.boom = (p, r, q = NONE) => r >= 80 ? fx.reactor(p, r, { v: q.v }) : fx.blast(p, r, { v: q.v, sparks: Math.min(420, 40 + (q.embers ?? 60) * 1.3) });
   // the old call comes once for each step, so a call near the same place is the same jet
   f.leak = (p, d, n, { v = 40, s = 1.2, wide = .09, k = .11 } = NONE) => { let b = null, m = 36; for (const l of leaks) { if (!l.o.on || l.o.at !== l.at) continue; const q = l.o.p.distanceToSquared(p); if (q < m) { m = q; b = l.o; } } if (!b) { b = fx.leak(p, d, { r: s * .55, v: v * 1.6, angle: .16 + wide * 1.6, life: 2.4, amount: 34 * k * Math.min(2, .6 + n * .2) }); leaks.push({ o: b, at: b.at }); if (leaks.length > 26) leaks.shift(); } b.p.copy(p); b.d.copy(d).normalize(); b.dur = fx.w - b.at + .15; };
