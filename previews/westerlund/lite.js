@@ -45,6 +45,7 @@ if(!gl_FrontFacing)N=-N;
  for(int i=0;i<NUM_SPOT_LIGHTS;i++){vec3 p=spotLights[i].position+vViewPosition;float l=length(p);p/=l;L+=d*.318*max(dot(N,p),0.)*getSpotAttenuation(spotLights[i].coneCos,spotLights[i].penumbraCos,dot(p,spotLights[i].direction))*getDistanceAttenuation(l,spotLights[i].distance,spotLights[i].decay)*spotLights[i].color*(.3+.7*o);}
 #endif
  gl_FragColor=vec4(L+e*live${burn ? '+hot' : ''},1.);
+ if(!(dot(abs(gl_FragColor.rgb),vec3(1.))<1e5))gl_FragColor=vec4(0.,0.,0.,1.); // one bad corner of a model must not become white glare in the glow
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`.replace('uEnv.x', '.20'),
