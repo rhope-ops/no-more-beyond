@@ -3,7 +3,8 @@ import { STYLE, HULLS, NAMES } from './intel-data.js';
 import { way, burn, cls, mass } from './game-map.js';
 import { rel } from './game-core.js';
 import { pass, linked, SHUT, SLIP } from './game-gates.js';
-import { hexAt, apart, content, field } from './game-hex.js';
+import { hexAt, apart, content } from './game-hex.js';
+import { field } from './game-sight.js';
 // every number is a sample
 export const HOLD = [3e5, 3e6, 2e7, 5e7], TANK = [260, 1500, 6000, 9000];  // kg by size of the ship: goods, and nevenite in its own vault
 export const REPAIR = { credits: 14000, days: 16 }, SHIP = 'yard:small';                    // for a small ship that is broken completely. The larger sizes cost 4 times more each

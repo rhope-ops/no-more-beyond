@@ -5,6 +5,7 @@
 import { SITES, HULLS, HOPDAYS } from './intel-data.js';
 import { NEV } from './play-choice.js';
 import { starSystem, radius, nature, hexes, CLASS, share } from './game-stars.js';
+import { sight } from './game-sight.js';
 import { EDGE, hexAt, centre, content, scene, known, chart, shown, isHex, real, WORD, fieldOf, bodyOf, apart, hidden, flat, round, open, outside, deep, free, sun, placesAt, parse } from './game-hex.js';
 import { rel } from './game-core.js';
 import { linked } from './game-gates.js';
@@ -70,6 +71,8 @@ export default {
   },
   // the screen asks for one hex, one way, or one field at a time
   asks: { hex: (w, my, { key }) => { const from = hexAt(w, w.me.ship) ?? hexAt(w, w.me.at), k = known(w, key, from), c = content(w, key); return { key, known: k, kind: k === 2 ? shown(w, key) : k ? 'something' : 'unknown', name: k === 2 ? (seen(w, key).length ? w.places[seen(w, key)[0]].name : c.kind === 'body' ? bodyOf(w, key).name : parse(key).b === 'o' ? 'Open space' : WORD[shown(w, key)]) : k ? 'Something is there' : 'Nobody knows', places: seen(w, key), scene: k === 2 && parse(key).b !== 'o' ? scene(w, key) : null }; },
+    // what the player sees around a hex: the facts for the sky, the light and the words, without what is not known
+    sight: (w, my, { key }) => sight(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? key }),
     way: (w, my, { ship, to }) => way(w, w.ships[ship], to), days: (w, my, { from, to }) => { const q = way(w, { hull: 'exu-P-role1', at: from }, to); return q.no ? (hexAt(w, from) === hexAt(w, to) ? 0 : null) : q.days; },
     system: (w, my, { y }) => (w.systems[y] ? look(w, y) : null),
     field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
