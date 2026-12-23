@@ -4,6 +4,7 @@ import { M } from './kit.js';
 import { pal, look } from './fleet-spc.js';
 import { carrierBay, bayBox, stamp } from './carrier-bay.js';
 import { hulls, lang } from './spc-hulls.js';
+import { hulls as roles, craft as small } from './spc-roles.js';
 import { gallery, lock, walk } from './true-size.js';
 export { pal, look };
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], OCT = Array.from({ length: 8 }, (_, i) => [Math.cos((i + .5) * U / 8), Math.sin((i + .5) * U / 8)]), C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'olive'], PANE = [.1, .3, .05, 0], ROUND = Array.from({ length: 14 }, (_, i) => [Math.sign(Math.cos(i / 7 * Math.PI)) * Math.abs(Math.cos(i / 7 * Math.PI)) ** .7, Math.sign(Math.sin(i / 7 * Math.PI)) * Math.abs(Math.sin(i / 7 * Math.PI)) ** .7]);
@@ -59,7 +60,7 @@ const carrier = (k) => { const { W, H, L } = bayBox(RACK), S = 15, B = S / 2 + 2
 export const craft = CRAFT;
 export const langs = { P: lang };
 export const models = { P: {
-  ...hulls,
+  ...hulls, ...roles, ...small,
   fighter1: ['Side Hustle', 'Fighter: a dock tug with one seat, one gun out of a wreck, and four rockets in a fruit crate', fighter],
   carrier1: ['Full House', 'Carrier: a hauler with racks for twenty-two tugs, a ring for the families, and still some cargo', carrier],
 } };

@@ -48,6 +48,7 @@ export class Kit {
     if (o.bore) this.cyl(x, x + r * .06, r, r, y, z, 'void', M.void, 'oct');
     const n = this.count = (this.count ?? -1) + 1; if (this.shut?.has(n)) return this; // no free way out: see gun-fit.js
     (this.mouths ??= []).push({ n, kind, p: V(x, y, z).applyMatrix4(this.m), d: V(...(o.d || [1, 0, 0])).transformDirection(this.m), r: r * Math.cbrt(Math.abs(this.m.determinant())), lid: o.lid ?? null, part: this.cur || null, mod: this.mods?.length ? this.mods.length - 1 : -1, name: o.name, depth: (o.in ?? r * 2) * Math.cbrt(Math.abs(this.m.determinant())) }); return this; }
+  berth(type, out, fn) { fn(this); return this; } // a parked fighter that can fly away. A ship (yard.js) remembers its place
   lid(o, fn) { fn(this); return null; } // a door over a mouth. A ship (yard.js) can open it, a loose machine only shows it
   // ---- raw triangles
   tri(a, b, c, col, mat, na, nb, nc) {
