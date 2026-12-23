@@ -7,7 +7,7 @@ State at `4ed8458` (2026-12-23 2:15 AM Central):
 - Tests: two are red, both in `intel-pair.test.mjs`, and wait for the Maintainer: test 2 (may it use all ship models of a size, with the same limits?) and test 8 (ASI refits: 4 different, limit 5; may the limit be 3?).
 - Open child branches: `claude/westerlund-yards` (eight new yard and fort forms, the Maintainer chooses), `claude/westerlund-speed` (works on the laptop result below), `claude/westerlund-sounds` (waits for the Maintainer's words on the heavy sounds).
 - The sound packs (68 files, 75 MB) are on the page, not in git: `tools/music/westerlund_pack.py --mb 1.3`.
-- Speed test 4 on the Maintainer's laptop (no real graphics card, Firefox, 60 Hz, 2026-12-23): 60 ships, everything on 20 FPS at the start and 12 FPS late in the fight; light hulls 30; all parts off 60. Goal there: a steady 30 in this battle, no pause over 50 ms.
+- Speed test 4 on the Maintainer's laptop (no real graphics card, Firefox, 60 Hz, 2026-12-23): 60 ships, everything on 20 FPS at the start and 12 FPS late in the fight; light hulls 30; all parts off 60. Goal there: a steady 30 in this battle, no pause over 50 ms. On the Maintainer's 6-year-old desktop PC (Firefox, 144 Hz, 3840 x 1895, same day): 144 FPS at the start and late in the fight, worst pause 20.8 ms, so 100 FPS at 4K is proved on that computer.
 - The files of the folder are listed in `CODEMAP.md`, "Westerlund preview".
 
 - Goal: a new look and sound for the 2499 direction, as an experiment. The current game does not change. Decisions: `docs/specs/westerlund-decisions.md`.
