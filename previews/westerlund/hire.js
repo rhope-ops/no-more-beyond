@@ -19,6 +19,7 @@ export function born(faction, id, { rare = null, luck = 1, dept = null, kind = n
   const [a, z] = LEVELS[k], cap = capOf(kin, faction), level = Math.min(cap, a + Math.floor(r() * (Math.min(z, cap) - a + 1))), rank = k === 0 ? 0 : Math.max(0, NEEDS.findLastIndex((l) => level >= l) - (r() < .4 ? 1 : 0)); if (k === 2) more.perk = expertOf(d, id);
   return { id, home: faction, kind: kin, dept: d, xp: need(level), rank, rare: RARE[k], mood: 60, days: 0, more: Object.keys(more).length ? more : null };
 }
+export const offer = (p, player = null, price = 1) => show(p, player, price);
 const show = (p, player, price = 1) => { const c = new Crew(p.home, 1, true), i = c.join(p), seen = p.kind === 'machine' ? [] : known(p.id, p.days), w = wage(c, i); return { name: c.name(i), kind: p.kind, dept: p.dept, rank: p.rank, rare: p.rare, level: c.level(i), traits: seen, story: p.more?.story || null, perk: p.more?.perk ? { id: p.more.perk, ...ALL[p.more.perk] } : null, wage: w, fee: p.kind === 'machine' ? Math.round(w * 4 * price) : Math.round(w * FEE * (1 + RARE.indexOf(p.rare)) * price), person: p }; }; // a robot is bought
 // hunted: the player has something of the Demiurges, and every faction wants it (the Maintainer): nobody signs on at a station
 export function candidates(faction, place, day, { like = 0, hunted = false, run = null, crew = null, player = null } = {}) {
