@@ -13,7 +13,7 @@ void sheen(vec2 uv,float px){float l=dot(vColor.rgb,vec3(.333)),s=vMat.z<=0.&&vM
  float nv=clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),gz=1.-nv,ph=a.r*15.+b.a*7.+l*5.-nv*7.5,e=.5+.5*cos(ph*.61+1.7);
  // violet, teal, blue-green; rose and gold only where two waves meet
  vec3 c=mix(vec3(.24,.075,.60),vec3(.015,.36,.44),.5+.5*cos(ph));c=mix(c,vec3(.04,.50,.33),.55*pow(.5+.5*cos(ph*.5+.8),3.));e*=e;e*=e;c=mix(c,mix(vec3(.66,.20,.36),vec3(.72,.50,.20),smoothstep(-.4,.4,sin(ph*.37))),e*.62);
- float g=l*1.7,wake=.10+.16*cloud+.95*gz*gz;vec3 dark=mix(vec3(.013,.014,.023),vec3(.135,.14,.165),cloud*cloud+.25*vein*cloud)*g;
+ float g=l*1.7,wake=.075+.12*cloud+.70*gz*gz;vec3 dark=mix(vec3(.007,.007,.014),vec3(.040,.034,.075),cloud*cloud+.25*vein*cloud)*g;
  float d=grain(uv,uP*.55,px,1.)+grain(uv+7.3,uP*.17,px,2.)*(.25+cloud);
  gA=mix(gA,dark+c*wake*g+vec3(.80,.86,1.)*d*(.25+.75*cloud),s);gR=mix(gR,.27+.14*b.g-.05*cloud,s);gM=mix(gM,.55,s);gC=vec4(c,s);}
 #endif

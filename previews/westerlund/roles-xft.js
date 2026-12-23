@@ -1,6 +1,6 @@
 // Xenoforms, round 2: nine more forms. Same parts and helpers as fleet-xft.js. Nobody knows what any of them is for, and the texts do not guess.
 import { fits } from './gun-fit.js';
-import { ST, SK, DK, lit, rule, hoop, post } from './arms-xft.js';
+import { ST, SK, DK, lit, rule, hoop, post, slab } from './arms-xft.js';
 import { ARMS } from './arms.js';
 const U = Math.PI * 2, Q = Math.PI / 2, PHI = 2.39996, X = [1, 0, 0], O3 = [0, 0, 0];
 // ---- names. The kind is for the damage model; the text is all that a salvage crew can say
@@ -21,7 +21,6 @@ const field = (k, x, y, z, l, w, a, m, h, o = {}) => { for (let i = 0; i < a; i+
 // square frame with blades on its four sides and on its faces
 const frame = (k, x0, x1, R, r, a, m, h, o = {}) => { hoop(k, x0, x1, 4, R, r, 0, 'hull2', ST, { in: 'dark', inMat: DK }); const c = (x0 + x1) / 2, l = x1 - x0, b = R - r; k.radial(4, (q) => { field(q, c, R, 0, l, R * 2, a, m, h, o); const f = o.f || Math.max(2, Math.round(m * (R + r) / 2 / R)); for (const s of o.faces || [1]) q.at(s > 0 ? x1 : x0, r + b / 2, b / 2, (p) => field(p, 0, 0, 0, b, R + r, o.fa || 1, f, h * .4, { c: 1 }), 0, 0, -s * Q); }); };
 // solid square plate
-const slab = (k, x0, x1, R, rot, col, mat = ST) => { const c = k.c(col), P = (x, j) => { const a = rot + (j + .5) / 4 * U; return new k.V(x, Math.cos(a) * R * Math.SQRT2, Math.sin(a) * R * Math.SQRT2); }; for (let j = 0; j < 4; j++) k.quad(P(x0, j), P(x0, j + 1), P(x1, j + 1), P(x1, j), c, mat); k.quad(P(x1, 0), P(x1, 1), P(x1, 2), P(x1, 3), c, mat); k.quad(P(x0, 3), P(x0, 2), P(x0, 1), P(x0, 0), c, mat); };
 // twisted column along x: thin square plates, each turned by the same angle. The rule sets the size
 const column = (k, x0, x1, R, n, tw, o = {}) => { const s = (x1 - x0) / n; for (let i = 0; i < n; i++) { const v = rule(i + (o.i || 0)); slab(k, x0 + i * s, x0 + (i + 1) * s, R * (o.taper ? 1 - o.taper * i / n : 1) * (v > 2 ? .82 + v * .04 : .86), i * tw, v > 4 ? 'nacre' : v > 2 ? 'hull' : 'hull2'); } };
 // solid of small cubes; faces between two cubes are left out

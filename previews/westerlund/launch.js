@@ -6,6 +6,7 @@
 //   w.play(sound), w.line, w.free()                its sounds, one line of text about what happens, and the end. free() puts every parked fighter back
 // The flight is made one time, at the start: a place and an attitude for each fighter, four times a second (TRACK). A picture only reads between two of them, so it costs almost nothing and makes no objects.
 // How a faction flies is a line in WINGS and a pattern in FORMS. One instanced mesh for each type of fighter; all light is in the three pools of Fx
+import { edgeData } from './plating.js';
 import { THREE, SUN, hullMaterial } from './stage.js';
 import { mouths } from './mouths.js';
 import { gather } from './fx-gather.js';
@@ -94,7 +95,7 @@ export class Wing {
   }
   // one mesh out of all parts of a fighter, with the surface of its fleet
   model(type, g) {
-    const u = g.userData, N = { position: 3, normal: 3, color: 3, mat: 4 }, l = u.parts.filter((p) => p.geo), out = {}; g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(); for (const [k, z] of Object.entries(N)) { const a = new Float32Array(l.reduce((s, p) => s + p.geo.attributes[k].array.length, 0)); let o = 0; for (const p of l) { a.set(p.geo.attributes[k].array, o); if (z === 3 && k !== 'color') { M.multiplyMatrices(inv, p.node.matrixWorld); for (let i = 0; i < p.geo.attributes[k].array.length; i += 3) { P0.fromArray(a, o + i); k === 'position' ? P0.applyMatrix4(M) : P0.transformDirection(M); P0.toArray(a, o + i); } } o += p.geo.attributes[k].array.length; } out[k] = a; }
+    const u = g.userData, l = u.parts.filter((p) => p.geo), N = { position: 3, normal: 3, color: 3, mat: 4, ...edgeData(l) }, out = {}; g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(); for (const [k, z] of Object.entries(N)) { const a = new Float32Array(l.reduce((s, p) => s + p.geo.attributes[k].array.length, 0)); let o = 0; for (const p of l) { a.set(p.geo.attributes[k].array, o); if (z === 3 && k !== 'color') { M.multiplyMatrices(inv, p.node.matrixWorld); for (let i = 0; i < p.geo.attributes[k].array.length; i += 3) { P0.fromArray(a, o + i); k === 'position' ? P0.applyMatrix4(M) : P0.transformDirection(M); P0.toArray(a, o + i); } } o += p.geo.attributes[k].array.length; } out[k] = a; }
     const geo = new THREE.BufferGeometry(); for (const [k, z] of Object.entries(N)) geo.setAttribute(k, new THREE.BufferAttribute(out[k], z)); geo.computeBoundingBox(); geo.computeBoundingSphere(); const home = l[0].home.mat, mat = hullMaterial(null, { burn: true }, home.userData.u), box = geo.boundingBox, jets = u.parts.flatMap((p) => p.engines).map((e) => [e.p.x, e.p.y, e.p.z, e.r]);
     const guns = mouths(g).filter((m) => ['rail', 'spine', 'laser', 'beam'].includes(m.kind)).map((m) => ({ p: m.of.p, d: m.of.d, r: m.r, beam: m.kind === 'laser' || m.kind === 'beam' })); u.held = (u.held || 0) + 1; return { type, g, geo, mat, box, size: box.getSize(V()), mid: box.getCenter(V()), guns, jets: jets.length ? jets : [[box.min.x * .8, 0, 0, .5]] };
   }
