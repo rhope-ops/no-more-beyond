@@ -10,7 +10,7 @@ import { SITES, HULLS, STYLE, COST } from './intel-data.js';
 import { HABITS } from './doctrine.js';
 import { STRENGTH } from './strength.js';
 import { rel } from './game-core.js';
-import { welcome, room, TANK } from './game-me.js';
+import { welcome, room, TANK, FIRST } from './game-me.js';
 import { cls } from './game-map.js';
 export const GOODS = [...OLD, ...NEW];
 export const CONVOY = { each: 3, kg: 1.2e7, plate: 4e6, hop: 2, fuel: .01, days: 40 };   // sample: convoys of each faction, load, plate for a new one, days and kg of fuel for each kg and hop, days until a lost one is replaced
@@ -105,7 +105,7 @@ function hear(w, my, x) {
 export const short = (w, my, f) => { const S = my.home[f] && my.state[f], few = (g) => clip(1 - stock(w, my, my.home[f], g) / (my.need[f][g] * 8 + LINE), 0, 1); return S ? { gas: clip((1 - S.lit) * 1.2, 0, 1), arms: Math.max(few('electronics'), few('rare') * .6), food: 1 - S.fed } : null; };
 const mine = (w) => w.ships[w.me.ship], no = (why) => ({ ok: false, why });
 function deal(w, my, x, good, kg, sign) {
-  const s = mine(w), at = s?.at, own = w.places[at]?.own; if (!own || !BASE[good] || !my.need[own]) return no(sign > 0 ? 'Nobody sells here.' : 'Nobody buys here.'); if (!welcome(w, at)) return no('They do not trade with you.'); if (!Number.isFinite(kg) || !(kg > 0)) return no('How much?');
+  const s = mine(w), at = s?.at, own = w.places[at]?.own; if (w.sys.me?.meet) return FIRST; /* somebody is in front of the ship */ if (!own || !BASE[good] || !my.need[own]) return no(sign > 0 ? 'Nobody sells here.' : 'Nobody buys here.'); if (!welcome(w, at)) return no('They do not trade with you.'); if (!Number.isFinite(kg) || !(kg > 0)) return no('How much?');
   if (my.lot.day !== w.day) my.lot = { day: w.day, kg: {}, liked: {} }; const k = key(own, good), rest = Math.max(20, my.need[own][good] * LOT, MARKET.floor / BASE[good]) - (my.lot.kg[k] || 0); if (rest < 1) return no('They have dealt enough of it today.');
   const nev = good === 'nevenite', free = sign > 0 ? Math.max(0, nev ? TANK[cls(s)] - (s.hold.nevenite || 0) : room(s)) : s.hold[good] || 0, all = sign > 0 ? has(w, at, good) * .5 : Infinity; if (free < 1) return no(sign > 0 ? 'Your ship is full.' : 'You have none.'); if (all < 1) return no('They have none to sell.');
   kg = Math.floor(Math.min(kg, free, all, rest)); const can = (n) => { const c = quote(w, my, at, good, sign * n); return c != null && (sign > 0 ? c <= (w.money.me || 0) : c <= w.money[own]); }; if (!can(kg)) { let a = 0, b = kg; for (let i = 0; i < 40 && b - a > 1; i++) { const m = Math.floor((a + b) / 2); if (can(m)) a = m; else b = m; } kg = a; } if (kg < 1) return no(sign > 0 ? 'You have no money for it.' : 'They have no money now.');
@@ -134,7 +134,7 @@ const ECO = {
   },
   acts: {
     buy: (w, my, x, { good, kg }) => deal(w, my, x, good, kg, 1), sell: (w, my, x, { good, kg }) => deal(w, my, x, good, kg, -1),
-    contact(w, my, x) { const at = mine(w)?.at, own = w.places[at]?.own; if (!own || !my.need[own] || !welcome(w, at)) return no('Nobody here writes to you.'); if (my.friends.includes(at)) return no('Somebody here writes to you already.'); if (!x.pay('me', own, 2000, 'contact')) return no('A contact costs 2,000 credits.'); my.friends.push(at); return { ok: true, credits: -2000 }; },
+    contact(w, my, x) { if (w.sys.me?.meet) return FIRST; const at = mine(w)?.at, own = w.places[at]?.own; if (!own || !my.need[own] || !welcome(w, at)) return no('Nobody here writes to you.'); if (my.friends.includes(at)) return no('Somebody here writes to you already.'); if (!x.pay('me', own, 2000, 'contact')) return no('A contact costs 2,000 credits.'); my.friends.push(at); return { ok: true, credits: -2000 }; },
   },
   asks: {
     price: (w, my, { at, good }) => (w.places[at] ? price(w, my, at, good) : null), quote: (w, my, { at, good, kg }) => (w.places[at] ? quote(w, my, at, good, kg) : null), need: (w, my, { f, good }) => my.need[f]?.[good] ?? null, short: (w, my, { f }) => short(w, my, f),
