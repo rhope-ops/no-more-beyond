@@ -70,5 +70,5 @@ const oldDefences = {
     for (let i = 0; i < 4; i++) { const a = X + 156 + i * 58, r = (x) => 8 - (x - X - 156) * .028; S(a, a + 58, r(a), r(a + 58)); } k.loft([[X + 150, 4, 4], [X + 388, 1.2, 1.2], [X + 470, .3, .3]], HEX, 'dark', CARB, { smooth: false }); k.radial(3, (q) => q.shield(X + 214, 6, 0, 6)); k.at(X + 330, 0, 0, (q) => q.at(0, 3, 0, (p) => p.sensor(0, 0, 0, 8)));
   })],
 };
-// yard1 and def1 are the old white ones (ARCHIVE in data.js takes them off the page; a saved plan still uses def1). The present ones are in works-nmb-new.js
+// yard1 and def1 are the old white ones (ARCHIVE in data.js takes them off the page, and they have no plan). The present ones are in works-nmb-new.js
 export const yards = { ...oldYards, ...now.yards }, defences = { ...oldDefences, ...now.defences };
