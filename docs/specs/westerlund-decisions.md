@@ -694,3 +694,7 @@ What follows:
 2. Recovering one gives the research of the player a large step toward making it. One time for each kind and tier: a second one of the same kind teaches little. "the players section" is read as the player's own research (confidence medium: it can also mean the player's faction; both get something, the player more).
 3. Xenoform modules still cannot be installed: they teach only (earlier decision). A Demiurge piece keeps its own rules.
 4. Who works at a module changes its yield, speed and waste: kind, skill and traits. Robots are good at electronics. Who eats: a veteran less than a recruit, xenohumans and cyborgs more.
+
+## The ship hub shows the real ship and its crew at work (the Maintainer, 2026-12-23, word for word)
+
+- "the ship hub/management screen needs to show every category of ship modules and in real time go to each where crew are so they can be moved/swapped to better optimize their work. show them working, too. just like the shipyard/builder actually adds and removes modules so the player sees their ship as it really is"
