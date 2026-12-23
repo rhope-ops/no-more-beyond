@@ -26,10 +26,11 @@ const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a, b) => Math
 // ---- a ship from its bare hull and its packs. Always one call of armed(), so nothing stacks
 const made = new Map();
 // level: only for strength.mjs, which looks for the right one
-export function dress(hull, packs = [], r = null, level = null) {
-  const h = HULLS[hull], H = HABIT[h.fleet]; if (h.fleet === 'any') return h; if (H.any) return { ...ranked(armed(h, H, r || (() => 0)), h.fleet), ...(level && { level }) }; // nobody refits a Xenoform ship, and it is another one in each fight
-  const key = `${hull}|${[...packs].sort()}|${level ?? ''}`; if (made.has(key)) return made.get(key);
-  const P = PACKS[packs[0]], D = P?.add && !H.add?.includes(P.add) ? { ...H, add: [...(H.add || []), P.add] } : H, a = armed(h, D); let s = a, added = 0;
+// foe: the faction that it meets. The ASI builds for its enemy
+export function dress(hull, packs = [], r = null, level = null, foe = null) {
+  const h = HULLS[hull], H = HABIT[h.fleet]; if (h.fleet === 'any') return h; if (H.any && !(foe && H.against)) return { ...ranked(armed(h, H, r || (() => 0)), h.fleet), ...(level && { level }) }; // nobody refits a Xenoform ship, and it is another one in each fight
+  const key = `${hull}|${[...packs].sort()}|${level ?? ''}|${H.against ? foe : ''}`; if (made.has(key)) return made.get(key);
+  const P = PACKS[packs[0]], D = P?.add && !H.add?.includes(P.add) ? { ...H, add: [...(H.add || []), P.add] } : H, a = armed(h, D, undefined, foe); let s = a, added = 0;
   if (P) { const parts = a.parts.map((q, i) => { const b = h.parts[i], m = b && (P.more[b.arm] ?? P.more[b.kind]); if (!m) return q; const share = Math.max(q.share || 0, b.share * .7) * m; added += (PARTS[b.part].mass || 0) * (share - (q.share || 0)); return q.kind === 'none' ? { ...b, share } : { ...q, share }; }); s = { ...a, parts, added, tonnes: a.tonnes + Math.round(added), fit: { ...a.fit, ...(P.decoy && { decoy: P.decoy }) } }; if (H.staff) s = { ...staff(s, H.staff), added }; } // new guns bring their hands with them
   s = level ? { ...s, level } : ranked(s, h.fleet); made.set(key, s); return s;
 }
@@ -48,7 +49,7 @@ function putOn(S, w, [p0, , c0]) { w.parts.forEach(([ok, hurt, stock, tiles], i)
 export function ways(x, r) { if (HULLS[x.hull].fleet === 'any') return STYLES.full; const H = HABIT[HULLS[x.hull].fleet], P = PACKS[x.packs?.[0]]; return P && r() < FOLLOW ? { board: H.wants === 'ship', ...P.plan, wants: H.wants, leaves: H.leaves } : habit(H, r); }
 // a, b: a ship, or a list of ships that stay together
 export function bout(a, b, seed, { log = false, turns = 14, d } = {}) {
-  const r = dice(seed * 31 + 7), G = [a, b].map((x) => [x].flat().map((ship) => ({ ship, data: dress(ship.hull, ship.packs, r, ship.level) }))), styles = G.map((g) => ways(g[0].ship, r)), B = new Battle(G.map((g) => join(g.map((x) => x.data))), { seed, sims: false, record: log, d: d ?? 12000 + r() * 40000 }), D = [B.d];
+  const r = dice(seed * 31 + 7), G = [a, b].map((x, k) => [x].flat().map((ship) => ({ ship, data: dress(ship.hull, ship.packs, r, ship.level, HULLS[[[a, b][1 - k]].flat()[0].hull].fleet) }))), styles = G.map((g) => ways(g[0].ship, r)), B = new Battle(G.map((g) => join(g.map((x) => x.data))), { seed, sims: false, record: log, d: d ?? 12000 + r() * 40000 }), D = [B.d];
   G.forEach((g, k) => { const S = B.sides[k]; if (!g.some((x) => x.ship.wear)) return; g.forEach((x, n) => x.ship.wear && putOn(S, x.ship.wear, range(g, n))); S.pods = sum(g, (x) => x.ship.wear?.pods ?? x.data.fit.pods); S.on = S.P.some((p) => p.kind === 'shield' && p.ok); S.batt = sum(S.P, (p) => (p.ok && p.kind === 'battery' ? p.T.hold * p.share : 0)) * 1e6; }); B.first = B.sides.map((S) => B.energy(S));
   while (!B.over && B.turns < turns) { B.turn([0, 1].map((k) => plan(look(B, k), styles[k], B.mind[k]))); D.push(B.d); } return { B, D, G, how: B.over?.how || 'time', winner: B.over?.winner ?? null, t: B.t };
 }

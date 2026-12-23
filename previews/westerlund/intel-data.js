@@ -4,10 +4,10 @@ import { HULLS as REAL } from './intel-hulls.js';
 
 export const HABIT = HABITS;
 
-const own = (f, ids) => ids.map((k) => { const s = REAL.find((h) => h.id === `jsn-${k}`); return { ...s, id: `${f}-${k}`, fleet: f, name: f === 'asi' ? `Sliver ${k.slice(-1)}` : 'Unknown shape', borrowed: true }; });
+const own = (f, ids) => ids.map((k) => { const s = REAL.find((h) => h.id === `jsn-${k}`); return { ...s, id: `${f}-${k}`, fleet: f, name: 'Unknown shape', borrowed: true }; });
 // any: what a staff plans against when it has no report: a ship with the usual fit of parts.js and the usual plan
-// The ASI has no models yet, and shipdata.js does not know the modules of the Xenoforms, so both borrow hulls of the Navy
-export const HULLS = Object.fromEntries([...REAL.filter((h) => !['jsn-B-ship1', 'jsn-B-ship2'].includes(h.id)), ...own('asi', ['B-ship1', 'B-ship2', 'B-ship3']), ...own('xft', ['B-ship2', 'B-ship3']), ...['P-role1', 'P-role5', 'P-role7'].map((k, c) => ({ ...REAL.find((h) => h.id === `exu-${k}`), id: `any-${c}`, fleet: 'any', name: 'Nobody knows' }))].map((h) => [h.id, h]));
+// shipdata.js does not know the modules of the Xenoforms, so they borrow hulls of the Navy
+export const HULLS = Object.fromEntries([...REAL.filter((h) => !['jsn-B-ship1', 'jsn-B-ship2'].includes(h.id)), ...own('xft', ['B-ship2', 'B-ship3']), ...['P-role1', 'P-role5', 'P-role7'].map((k, c) => ({ ...REAL.find((h) => h.id === `exu-${k}`), id: `any-${c}`, fleet: 'any', name: 'Nobody knows' }))].map((h) => [h.id, h]));
 
 // What a yard can make of a ship in one refit: a doctrine, that is more of one kind of part and the plan that uses it (words of STYLES in battle.js). A ship has room for one
 // more: times the share that the ship has of this part, or times 0.7 of the usual share when its people do not carry it. It comes on top of all the rest, so the ship gets heavier and costs more: flak helps only against what flies, and is dead weight against light. least: the smallest size at which it does something
