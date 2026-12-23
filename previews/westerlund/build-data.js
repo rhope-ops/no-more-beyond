@@ -44,6 +44,7 @@ export function bill(bp, mix = MIX[kindOf(bp.id)]) {
   bp.sec.forEach((s, i) => { const b = secs[i]; b.plate = s.kg * k; for (const g in mix) b[g] += b.plate * mix[g]; for (const j of s.mods) for (const g in mods[j].need) b[g] += mods[j].need[g]; }); const all = { plate: 0, parts: 0, supplies: 0, fuel: 0, nevenite: 0 }; for (const b of secs) for (const g in all) all[g] += b[g]; return { secs, mods, all, kg: Object.values(all).reduce((a, b) => a + b, 0), k };
 }
 // ---------- how each faction builds. All numbers are samples, times those of the Union. Who works: docs/specs/westerlund-decisions.md, "who flies and who works" and "Kinds of crew" (speed of work: baseline 3, robot 2, metahuman 3, cybernetic 5 at a station, digital 4)
+// people: 0 = nobody is there: no crew, no scaffold, no lamp, and no cover after an attack. slips: ships that the capital builds at one time (2 if not given)
 // place, weld, repair: speed of one gang. gangs, jigs: how many at a site. back: share that comes back from a wreck. cut: speed of the cutter. mix: goods beside plate
 export const STYLE = {
   exu: { crew: 'people', place: 1, weld: 1, repair: 1, gangs: 1, jigs: 1, back: 1, cut: 1, mix: {}, how: 'People in suits build large sections in steel jigs. The thickest plate goes on first.' },
@@ -55,7 +56,7 @@ export const STYLE = {
   cng: { crew: 'machine bodies', place: 1.33, weld: 1.33, repair: 1, gangs: 1.2, jigs: .8, back: 1, cut: 1, mix: { supplies: .15, parts: 1.3 }, how: 'One mind moves many bodies. Nobody there needs air, food or light.' },
   // two factions of the decisions file, "Two new factions". UIC: people of all kinds, no robots and no AI, slightly behind No More Beyond. ASI: nobody is on board, it grows its ships in the dark
   uic: { crew: 'people of all kinds, no robots', place: 1.15, weld: 1.2, repair: 1.2, gangs: 1.1, jigs: 1.2, back: 1, cut: 1, mix: { parts: 1.35, supplies: 1.5 }, how: 'Open research yards, bright and clean. Everybody may look, and people do every job by hand.' },
-  asi: { crew: 'nobody', place: 1.1, weld: .9, repair: .4, gangs: 1.6, jigs: 1.6, back: 1.18, cut: 2, mix: { parts: 1.8, supplies: .05 }, dark: 1, how: 'A hull grows in the dark from many points at the same time. It does not repair much: it takes the wreck and grows the next one.' },
+  asi: { crew: 'nobody', place: 1.1, weld: .9, repair: .4, gangs: 1.6, jigs: 1.6, back: 1.18, cut: 2, mix: { parts: 1.8, supplies: .05 }, people: 0, slips: 4, how: 'A hull grows in the dark from many points at the same time. It does not repair much: it takes the wreck and grows the next one.' },
 };
 // ---------- defense: a rail fort. A slug corrects 30 m at the end of its flight (battle.js); a cruiser of 600 m slips away sideways with the push of its class
 export const CRUISER = { push: FIT[1].push, half: 60 };                 // half: m, half of the width that it shows

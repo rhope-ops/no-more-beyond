@@ -5,6 +5,7 @@
 //   bodies()     star, worlds, belt and gates as real things in space
 //   roads()      the short road and the safe road round closed space
 //   chart(ctx,o) a map: camera, course, tank, the card with the text, mouse. It paints the thin lines only when something moved
+import { rests } from './show-rest.js';
 import { THREE, W, H, TAU, clamp, mix, ease, span, V, rng, FAC, sheet, $, tap, pen, wipe, say, Labels, space, planet, glare, NOISE } from './show-charts-kit.js';
 import { BODY, at } from './show-charts-war.js';
 import { weld } from './show-sky-kit.js';
@@ -124,12 +125,12 @@ export async function chart(ctx, o) {
   if (!ctx.small) { tap(el, (x, y) => { const i = find(x, y); if (i >= 0) e.aim(i); else o.miss?.(e, x, y); }); el.addEventListener('pointermove', (q) => { if (q.buttons) return; const b = el.getBoundingClientRect(), i = q.target.closest('button') ? -1 : find((q.clientX - b.left) / b.width * W, (q.clientY - b.top) / b.height * H); if (i !== e.hover) { e.hover = i; el.style.cursor = i >= 0 ? 'pointer' : ''; refresh(); } }); el.addEventListener('pointerleave', () => { if (e.hover >= 0) { e.hover = -1; refresh(); } });
     el.addEventListener('click', (q) => { const b = q.target.closest('[data-a]'); if (!b) return; const [k, a] = b.dataset.a.split(':'); if (k === 'go') go(); else { o.more[k](e, a); refresh(); } }); }
   let last = 0, leg = 0; const heard = [], hear = ear(o.cls === 'back' ? 'map-c3' : ''); reset();
-  return { heard, scene: S.scene, cam: S.cam, el, loop: 0, still: o.still ?? 6, dispose() { S.free(); }, drag(x, y) { if (o.drag) o.drag(e, x, y); else { e.view.yaw -= x * 2.2; e.view.pit = clamp(e.view.pit + y * 1.5, o.cam.low ?? .15, 1.5); } e.dirty = true; }, zoom(k) { if (o.zoom) o.zoom(e, k); else e.view.d = clamp(e.view.d * k, o.cam.min ?? o.cam.d * .4, o.cam.max ?? o.cam.d * 1.4); e.dirty = true; },
+  return rests({ heard, scene: S.scene, cam: S.cam, el, loop: 0, still: o.still ?? 6, dispose() { S.free(); }, drag(x, y) { if (o.drag) o.drag(e, x, y); else { e.view.yaw -= x * 2.2; e.view.pit = clamp(e.view.pit + y * 1.5, o.cam.low ?? .15, 1.5); } e.dirty = true; }, zoom(k) { if (o.zoom) o.zoom(e, k); else e.view.d = clamp(e.view.d * k, o.cam.min ?? o.cam.d * .4, o.cam.max ?? o.cam.d * 1.4); e.dirty = true; },
     step(t, dt) { if (t < last - .001 && !(dt === 0 && t === 0 && last === 0)) reset(); last = e.now = t; e.dt = dt; const still = ctx.calm || dt === 0, p = e.p, q = e.g_;
       if (e.auto) { const x = t % FILM; e.p = ease(span(x, ...(o.plan || [1.2, 2.8]))); e.g_ = ease(span(x, ...(o.run || [7.5, FILM - 4]))); }
       else { e.p = still ? 1 : ease(span(t, e.set, e.set + .6)); if (e.go >= 0) { e.g_ = still ? 1 : ease((t - e.go) / Math.max(2.4, e.trip.U * 1.1)); if (e.g_ >= 1) { e.tank -= e.trip.cost; e.me = e.to; if (SYS[e.me].safe) e.tank = o.tank ?? TANK; e.to = null; e.go = -1; e.g_ = 0; e.plan(); } } }
       if (e.auto) hear(t, heard); const n = Math.floor(e.g_ * (e.trip?.U || 0) + .001); if (!p && e.p > 0) heard.push(['select', .4]); if (n > leg || (q > .9 && !e.g_ && !e.auto)) heard.push([HOP_SOUND[o.cls], clamp(2.8 / (e.trip?.U || 3), .4, .8)]); leg = n;
       if (p !== e.p || q !== e.g_) e.dirty = true; if (e.trip) along(e.trip, e.g_ * e.trip.U, e.ship); else { e.ship.x = SYS[e.me].x; e.ship.z = SYS[e.me].z; e.ship.up = 0; }
-      if (o.move?.(e, t, dt)) e.dirty = true; if (e.dirty) cam(); e.began = true; if (e.dirty) paint(); } };
+      if (o.move?.(e, t, dt)) e.dirty = true; if (e.dirty) cam(); e.began = true; if (e.dirty) paint(); } }, { hover: true, busy: () => { const a = o.still ?? 6, x = e.now % FILM; return e.auto ? x < a || x > a + 1.2 : e.go >= 0; } });
 }
 const NONE = [];

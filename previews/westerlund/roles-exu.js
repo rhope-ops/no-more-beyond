@@ -1,5 +1,6 @@
 // Extrasolar Union, round 3: one ship for each role. Both languages of the fleet (fleet-exu.js): armoured slabs, and launch stages with ring frames
 import { fits } from './gun-fit.js';
+import { lean } from './lean.js';
 import { M } from './kit.js';
 import { citadel, seat, vane, warren, hull as armour, eye } from './hull-exu.js';
 const U = Math.PI * 2, OCT = [[1, .42], [.62, 1], [-.62, 1], [-1, .42], [-1, -.5], [-.7, -1], [.7, -1], [1, -.5]], CG = ['c1', 'c2', 'c1', 'white', 'c1', 'c3'];
@@ -169,3 +170,5 @@ export const roles = {
     k.marks.reactor = [-1.4, 0, 0]; k.mod('reactor', 'Reactor', -1.4, 0, 0, .4); k.mod('gun', 'Survey head', 1.8, 0, 0, .3); k.radial(4, (q) => q.strut([-1.8, .24, 0], [-2.33, .36, 0], .025, 'hull2', M.bare, 5)); k.cyl(-2, -1.8, .16, .2, 0, 0, 'hull2', M.bare); bells(k, -1.7, .52, 1); }],
 };
 fits('exu', { R: roles });
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ R: roles }, { Rrole1: 154, Rrole2: 159, Rrole3: 190, Rrole4: 574, Rrole5: 572, Rrole6: 594, Rrole7: 1444, Rrole8: 1482, Rrole9: 568, Rrole10: 3337, Rrole11: 20, Rrole12: 3, Rrole13: 5 });

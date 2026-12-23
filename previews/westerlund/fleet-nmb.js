@@ -1,6 +1,7 @@
 // NMB Corp, round 2. A company without a world: small crews, small ships, guns that are too large for them. White ceramic with exact gaps, black glass, one saffron line.
 // Each hull holds one sealed core of Xenoform matter. It shows only through thin slots, in the colour of nevenite (the NVN gauge in nevenite.js). Nothing else has that colour.
 import { fits as gunFits, spot } from './gun-fit.js';
+import { lean } from './lean.js';
 import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 import { lab, sampler, steady, works } from './tug-uic.js';
@@ -213,3 +214,6 @@ export const models = {
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [-24, 7.5, 1, 2.1, 0, 2.2], Aship2: [-64, 18.5, 1, 4.2, 0, 2], Aship3: [-20, 31.5, 4, 6.3, 0, 1], Acraft2: [-10, 15.6, 2, 2.8, 0, .8], Bship1: [-20, 5.3, 1, 2.8, 0, 3.1], Bship2: [-6, 15.2, 2, 4.2, 14, 1], Bship3: [[32, 13.6, 1, 5.6, 26, 1], [68, 13.6, 1, 5.6, 26, 1]], Bcraft2: [56, 15.1, 2, 2.8, 0, .8] });
 gunFits('nmb', models);
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Aship1: 101, Aship2: 268, Aship3: 621, Aship4: 1482, Acraft1: 16, Acraft2: 171, Acraft3: 15, Astation1: 160, Astation2: 651, Astation3: 1772,
+  Bship1: 99, Bship2: 272, Bship3: 631, Bship4: 1472, Bcraft1: 21, Bcraft2: 177, Bcraft3: 14, Bstation1: 160, Bstation2: 650, Bstation3: 1802 });

@@ -4,7 +4,7 @@ import { THREE, V, rng, clamp, mix, $, put, say, spot } from './show-charts-kit.
 import { screen, on, dot, line } from './show-charts-hub.js';
 import { SHIPS } from './battle-ships.js';
 
-const SHIP = SHIPS.find((s) => s.id === 'nmb-A-ship3'), MODS = SHIP.parts.filter((p) => p.run).map((p) => ({ name: p.name, p: p.p, own: p.run === 'ai', gun: p.kind === 'gun', seats: p.seats || 1 }));
+const SHIP = SHIPS.find((s) => s.id === 'nmb-P-role5'), MODS = SHIP.parts.filter((p) => p.run).map((p) => ({ name: p.name, p: p.p, own: p.run === 'ai', gun: p.kind === 'gun', seats: p.seats || 1 }));
 // what you allow, what it says, and what it says when you choose a module: its own, or one that a person runs
 const MAY = [['Its own modules', (m) => m.own, 'I hold what you gave me. The rest of the ship is quiet, and I do not ask who is in it.'], ['The guns too', (m) => m.own || m.gun, 'I have the guns. I can wait for a very long time with a gun.'], ['The whole ship', () => true, 'Thank you. You can sleep now. I will tell you when something was important.']];
 const LINES = 9, P = 40;

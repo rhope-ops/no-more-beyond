@@ -51,3 +51,8 @@ test('an ASI offer is absurd and tempting, and it costs later', () => {
   const c = QUESTS.find((q) => q.id === 'the-generous-offer'); assert.ok(faults({ ...c, steps: [{ do: 'choose', role: 'voice', text: 'x', options: [{ text: 'a', cost: { money: 1 }, later: { days: 0 } }, { text: 'b', cost: { money: 1 } }] }] }).length);
 });
 test('no new text says what a Xenoform thing is for', () => { for (const f of both) for (const s of [...STORIES[f].flatMap((x) => [...x.beats, x.ask, ...x.options.map((o) => o.text)]), ...Object.values(LINES[f]).flatMap((m) => Object.values(m).flat()), ...Array.from({ length: 100 }, (_, i) => deal(f, i).offer)]) assert.ok(!PURPOSE.test(s), s); });
+test('a ship of the ASI is never cast where the text needs people aboard', () => {
+  for (const q of QUESTS) for (const [role, need] of Object.entries(q.needs)) { if (!need.startsWith('kind:ship') || /faction:(?!xft)/.test(need.replace(/-faction:\S+/g, '')) || need.includes('-faction:asi')) continue;
+    const said = (q.steps || []).flatMap((s) => [s.text, ...(s.options || []).map((o) => o.text)]).filter((x) => x?.includes(`{${role}}`)).join(' ');
+    assert.ok(!/\b(crew|captain|people|air)\b/i.test(said), `${q.id}: the ${role} can be an ASI ship, and the text needs people: ${said}`); }
+});

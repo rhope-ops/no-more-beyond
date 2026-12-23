@@ -3,7 +3,7 @@
 import { shapes } from './blueprint.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, len = (a) => Math.hypot(...a);
 // C: cells(plan, mesh). axis: along the hull. most: segments of frame at most, the longest first. Gives { pos, nor, col, mat, cell } with 4 triangles for a frame and 2 for an edge
-export function frames(C, { axis = 0, step = 5, depth = 1, most = 3600, edges = 2600, colour = [.07, .035, .025] } = {}) {
+export function frames(C, { axis = 0, step = 5, depth = 1, most = 5200, edges = 2600, colour = [.07, .035, .025] } = {}) {
   const { pos, mat, start } = C, n = pos.length / 9, cell = new Int32Array(n); for (let c = 0; c < C.cells.length; c++) for (let i = start[c]; i < start[c + 1]; i++) cell[i] = c;
   // only solids that are thick enough to have an inside. A pipe or a mast has none
   const sh = shapes(pos), lo = new Float32Array(sh.n * 3).fill(1e9), hi = new Float32Array(sh.n * 3).fill(-1e9); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) { const o = sh.id[i] * 3 + k % 3, x = pos[i * 9 + k]; if (x < lo[o]) lo[o] = x; if (x > hi[o]) hi[o] = x; } const hollow = Uint8Array.from({ length: sh.n }, (_, s) => (Math.min(hi[s * 3] - lo[s * 3], hi[s * 3 + 1] - lo[s * 3 + 1], hi[s * 3 + 2] - lo[s * 3 + 2]) > depth * 3 ? 1 : 0));

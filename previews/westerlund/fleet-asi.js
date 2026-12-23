@@ -2,6 +2,7 @@
 // It has no deck, no window, no door, no lamp and no color. It takes the light away, so you see first the stars that are missing, then one thin line on an edge. The machine shows only when the slivers open.
 import { cut, draw, hollow, prism, rect, sliver, hone, split, grow, shoal, jaw, depth, lance, graser, mind, heart, slit, trap, rod, dress, vec, flank, splinters, moved } from './shard-asi.js';
 const { PI, cos, sin } = Math, { unit } = vec, roll = (k, a, fn) => k.at(0, 0, 0, fn, a);
+import { stationsA } from './station-asi.js';
 export { dress };
 export const pal = { arms: 'cng', hull: '#040506', cut: '#0a0c10', pit: '#060709', edge: '#30363e', dark: '#050506', mach: '#3a3f47', mach2: '#1d2025', mach3: '#6a717b', mind: '#0a0b0f', spark: '#eaf2ff', hull2: '#15171b', trim: '#24272c', rad: '#0c0d10', tank: '#15171b', truss: '#22252a', window: '#1a1c20', engine: '#8d9cb4', fold: '#aab4c4', beacon: '#1a1c20', lens: '#0a0b0f', hot: '#1a1614', ore: '#2b2826' };
 export const look = { wear: 0, haz: '#15171b', iri: '#05060a', plume: '#6f86b8' };
@@ -13,6 +14,7 @@ export const blade = (k, small) => { const S = hone(sliver(-6.4, 7.6, 1.5, 2.5, 
   k.sec('Right half', [-1, 0, 1], [0, 0, 1], (q) => q.open({ at: H, axis: [0, 1, 0], ang: -.3, from: 0, to: .7 }, (g) => { draw(g, hollow([P], prism(-3.4, 5.4, rect(.42, .46, 0, .3), rect(.18, .18, 0, .3))), r); rod(g, [-4.7, 0, .7], [-4.3, 0, .2], .07, .12, 'mach2'); })); return k; };
 const line = [1, 3];
 export const models = { A: {
+  ...stationsA,
   // a hunter: one shard, one gun
   ship1: ['Best Response', 'Escort: one lance with a drive behind it', (k) => roll(k, .62, (k) => {
     const S = hone(sliver(-112, 136, 11, 19, 7, 6, { tip: [-2, 3], at: [.46, .27, .36, .55], st: .2 }), 2.4, 3), [F, B] = cut(S, unit([1, .3, -.42]), -18, .3), r = .09, G = [.4, 2.6];

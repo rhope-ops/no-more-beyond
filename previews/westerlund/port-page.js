@@ -10,7 +10,7 @@ const SLICE = 9;                                                    // milliseco
 const cr = (n) => `${Math.round(n).toLocaleString()} cr`;
 
 // the present ships of a fleet whose first sets are not in use any more: two small ones, the freighter and one capital ship. The hulls for war between them have no free way over the hold
-const NOW = { exu: [['role1', 'role3'], ['role6'], ['role7']], nmb: [[], ['role6'], []] }; // No More Beyond trades with one freighter only: its other hulls are for war and have no hold
+const NOW = { exu: [['role1', 'role3'], ['role6'], ['role7']], nmb: [[], ['role6'], []], mma: [['ship1', 'ship5'], ['ship2', 'role6'], ['ship3', 'ship7']] }; // No More Beyond trades with one freighter only: its other hulls are for war and have no hold
 const hulls = (f, n, both) => { const q = NOW[f.slice(3)]; return q ? q[n - 1].slice(0, both ? 2 : 1).map((key) => ({ lang: 'P', key })) : (both ? ['A', 'B'] : ['A']).map((lang) => ({ lang, key: `ship${n}` })); }, sets = (f) => (NOW[f.slice(3)] ? ['P'] : ['A', 'B']);
 
 export class PortPage {
@@ -34,7 +34,7 @@ export class PortPage {
   draft(key, station, ships, paint) { const k = this.kept.get(key); return new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }, true); }
   open(key, station, fleet, size, ships, paint) {
     this.close(); let view = this.next?.key === key ? this.next.view : null; if (this.next && !view) this.next.view.dispose(); this.next = null; if (!view) { for (const _ of this.survey(key, station, fleet, size, ships)); view = this.draft(key, station, ships, paint); for (const _ of view.steps); }
-    this.port = this.kept.get(key).port; this.ships = ships; this.view = view; const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
+    this.port = this.kept.get(key).port; this.ships = ships; this.view = view; view.again = () => this.change(); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }
   run(port, seconds) { for (let i = 0; i < seconds / TICK; i++) port.step(); port.fx.length = 0; }

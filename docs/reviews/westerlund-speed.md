@@ -21,3 +21,64 @@ The computer has no graphics card, so the drawing is left out (`fleet-meter.js`)
 | Load, s | 19 | 30 | 45 |
 
 Where the time goes with 60 ships, mean ms a picture: flying plates against ships 18.8, other ships as balls 16.7 (once 10 s, at the first ship that breaks), draw about 21, damage and collisions 5.3, hits 1.4, the rest of `yard.js` about 9.
+
+## After: the fleet path (`fleet-*.js`), commit 2397ffe, 2026-12-22 21:59 to 22:31 America/Chicago
+
+Same scene and seed. "Page alone" (`--alone`): the Workers are idle while a picture is timed. "Card calls left out" (`--mute`): only our script and three.js are timed.
+
+| | 20 ships | 60 ships | 120 ships |
+|---|---|---|---|
+| Script, page alone, ms: median / 99 % / worst | 2.4 / 10.6 / 15.1 | 5.1 / 16.0 / 25.0 | 7.0 / 26.3 / 30.3 |
+| Draw calls, median / worst | 50 / 72 | 94 / 156 | 160 / 283 |
+| Triangles, million, worst | 2.4 | 5.2 | 6.0 |
+| Programs made in the fight | 0 | 0 | 0 |
+| Memory of the page at the end, MB | 114 | 158 | 163 |
+
+60 ships, page alone and card calls left out, three runs: median 3.3 to 3.8 ms, 99 % 12.4 to 16.8 ms, worst 17.2 to 24.0 ms. The old path in the same mode at the start: 42.7 / 149.7 / 11,175 ms.
+
+| Budget for 60 ships | Result |
+|---|---|
+| Script median 4 ms | met (card calls left out) |
+| Script 99 % 7 ms | NOT met. A fixed sum of 19 ms varies by 3 to 9 ms on this computer, so part of it is noise; the least of three runs for each picture still gives 8.6 ms |
+| 300 draw calls | met: 156 |
+| No picture over 16 ms | NOT met here: worst 17 to 25 ms |
+| No memory growth in 5 minutes | met: 9.8 MB more after 300 s (page). The simulation alone in node, 300 s with new ships: 17.8 to 18.7 MB |
+
+Pictures, a whole ship drawn by the page path and by the fleet path from one place: 28 classes, 27 of them at most 0.12 % of the pixels different before the merge of cb37747; the last one (xft A ship1) 0.03 % after it. A broken ship takes another course in the two paths, because the steps are in another order.
+
+## The owner's computer, speed test 1, reported by the coordinator on 2026-12-22
+
+Laptop, integrated AMD graphics, Firefox 162, 60 Hz, 1859 x 935: 15 FPS median, 4 FPS in the slowest 1 %, picture 66.7 ms median, worst pause 250 ms, resolution 50 % at the end, script 24.0 ms median. The page still carried the counter of the runner, which slows each call to the card. Speed test 2 (commit 4f5d0d7) switches parts off one at a time; its result is still open.
+
+## Combat films (`show-bench.mjs`), script and counts only
+
+116 films before, commit bd402ce: median script about 1 ms in most films; 1 to 15 programs made in the middle of each film; worst pauses 9 to 352 ms (two values of 10.5 s came from this computer without memory). 36 films measured twice, with commit 94245ab: middle worst pause 53 to 22 ms, late programs 6 to 0, but the middle opening time 2.0 to 10.4 s. Commit ae9c8f6 repaired the opening: hold c1 to c3 and smash a1 to a3 make no late program, worst pause 2 to 40 ms, and open in 0.8 to 2.7 s after the first film (8 to 10 s). All films: next section.
+
+## All Combat films, the code of 5e3fa1a, 2026-12-22 23:02 to 23:07 America/Chicago
+
+`node show-bench.mjs <three> --dt=.05`, two halves at the same time. 116 of 116 films run. Counts and script time only.
+
+| | Middle film | Worst film |
+|---|---|---|
+| Opens in, ms | 1,652 | 31,288 |
+| Script median, ms | 1.0 | 4.4 |
+| Script 99 %, ms | 8.9 | 66 (gravity a3) |
+| Worst pause, ms | 13.8 | 104 (gravity a3) |
+| Draw calls, median | 68 | 227 |
+| Programs made in the film | 0 | 3 (raid c2) |
+
+110 films make no program after they start. scales a2 had one pause of 778 ms; a second run gave 11 ms, so it is not in the table. Pauses over 50 ms: gravity a3, smash l1, gravity c2, disable l1.
+
+## Tried and taken out, 2026-12-22 America/Chicago
+
+- Two simpler far shapes (boxes of 1/50 and 1/24 of the length, commit ae61e88). The gain of 1.82 to 1.18 million triangles was false: broken ships lost 7 to 85 % of their outline (seventh review). With the shape only for whole ships the gain is 0, because most ships of the battle are hit. What stays: triangles that became the same one are drawn once (1.82 to 1.79 million, no change of the picture).
+- All shader programs of a film asked for at one time (`compileAsync`). Five films: 8.0, 9.1, 9.6, 8.4, 8.8 s with it, 7.9, 7.4, 11.1, 8.9, 6.4 s without. No gain on this computer; a real graphics card was not tested.
+
+## Loose plates and small ships in `yard.js`, 2026-12-23 America/Chicago
+
+The loose plates of a hit ship were boxes. They are now the torn plate, frame and cable of `fx-hull.js` (`torn()`), with a hot edge, in one draw as before. Hull cells of a ship under 60 m go down to 1.5 m (before: 5 m), and the flash is at most 0.6 of the length of the ship.
+
+| One hit, script for one step of 1/30 s | Before | After |
+|---|---|---|
+| exu fighter1, 17.7 m: cells / mean over 1.5 s / worst | 19 / 0.44 ms / 2.5 ms | 139 / 0.90 ms / 5.1 ms |
+| exu role5, 572 m: cells / mean over 1.5 s / worst | 5,666 / 4.02 ms / 15.9 ms | 5,666 / 4.19 ms / 12.2 ms |
