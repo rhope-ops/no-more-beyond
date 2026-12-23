@@ -14,7 +14,7 @@ Status: reviewed on 2026-12-23 (5 MAJOR, 7 MINOR, all accepted, worked into this
 - *Tactics:* demand first, ambush from a hiding place, engines first, cargo or people, run from what is stronger. `styleOf()` gives the words of `battle.js`. Strength is `might` by the faction that built each hull; `clash` takes one faction for a side, so it gets the one that is nearest to the true sum.
 - `law-data.js`, `law.js`: the table below. `tell()` makes reports (boats, stations, fleets at the place, last message) with the delays of the war; `arrive()` opens a case against a *look* (hull and paint), and against a name only if somebody knew it. The player is one more name. By agreement with the leaders session a crime of the player goes only through `tell()`; the leaders read the events of `arrive()` and ask `wanted()` for the price.
 - `pirates-player.js`: meet, pay, hire, trade, join, lead, take in deserters, inform; `crewSays()`; `outlaw()`.
-- `join-pirates.js`: both in the one world (contract of claude/westerlund-world), tested on `join-try.mjs`. `pirates-war.js`: `W` on the real war. `pirates-try.mjs`: `W` as a light world for many seeds.
+- `join-pirates.js`: both in the one world (contract of claude/westerlund-world), tested on its real core. `pirates-war.js`: `W` on the real war. `pirates-try.mjs`: `W` as a light world for many seeds.
 
 | `W` | in the real war |
 |---|---|
@@ -34,5 +34,7 @@ Status: reviewed on 2026-12-23 (5 MAJOR, 7 MINOR, all accepted, worked into this
 Built, as above. No page uses it. Two fresh reviews: the plan (5 MAJOR), the code (9 MAJOR); all accepted, each code fix has a test.
 - **Changed after the code:** the real war is tested over 240 days, not 90. At 90 days it has 17 mutinies but 1 end (3 were wanted): a group lives for half a year or longer. At high strain the plan had no upper bound; the test uses 15 % on average and 35 % at most.
 - Stolen ships get old: no yard takes them. This was added because in the real war they lived for ever.
-- Stand-ins: food and pay of a fleet, the guard of a load, the core of the joined game. A crew that deserts has a captain made here until the crew session gives real people to every ship (today only the crew of the player has a mood).
+- In the one world (contract version 2, `game-core.js`): 4 seeds x 5 years, 0 to 9 pirate ships at a time, never none for more than 110 days. The own tests of the world pass with this module in place of `game-pirates.js`. The meeting stays in `game-me.js`; it can ask `toll` and `lets`.
+- Stand-ins: food and pay of a fleet (in the one world: pay comes late for each war), the guard of a load, convoys as a share of the store of an outpost. A captain is made here until the crew session gives real people to every ship.
+- Known: a day with a fight can take 0.3 s (over 1 s on a busy machine): two ships of one faction with different refits are not in the table of `chance()`, so it fights 12 duels (measured). The fix belongs in `game-war.js`.
 - Not built: pictures and screens; the player's own captains who desert; what a firm faction would add (leaders, a home, a law).
