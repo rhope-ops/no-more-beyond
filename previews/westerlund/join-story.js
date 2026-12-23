@@ -8,7 +8,8 @@ import { searchLinks } from './campaign-search.js';
 import { VOCAB } from './tags.js';
 import { CONTENT } from './content.js';
 import { HULLS } from './intel-data.js';
-import { burn } from './game-map.js';
+import { burn, way, cls } from './game-map.js';
+import { TANK } from './game-me.js';
 
 const F = VOCAB.faction, TEN = 10, CREW = { tiny: 2, small: 14, large: 60, capital: 200, sovereign: 600 }; // CREW: sample, for a hull that the fights do not know
 const TAGS = new Map(CONTENT.map(([id, name, t]) => [id.replaceAll('/', '-'), { model: id, name, tags: t.replaceAll('?', '').split(' ') }])), hull = (model) => model.replaceAll('/', '-');
@@ -52,6 +53,11 @@ function cast(w, my, x) {
   for (const t of q.world.things.filter((y) => !have.has(y.id) && first(y) < 2).sort((a, b) => first(a) - first(b))) made[t.id] = put(t);
   my.cast = Object.fromEntries(all.map(([k, t]) => { const id = t.id in made ? made[t.id] : put(t); return [k, { id, name: t.name, at: first(t) < 2 ? id : there(t.place), lost: false }]; }));
 }
+// the employer gives the nevenite for the way to a mission, one time for each: a large ship burns more than any mission pays. Not more than that way needs, and not more than the vault holds
+function supply(w, my, x, why, to = null) {
+  const s = mine(w); if (!s || s.state === 'wreck' || my.fuel === why) return; if (to && s.at == null) return; my.fuel = why; const q = to && s.at !== to ? way(w, s, to) : null, need = to ? (q && !q.no ? q.kg * 1.1 : 0) : burn(s) * 4, have = s.hold.nevenite || 0, kg = Math.ceil(Math.min(TANK[cls(s)], need) - have); if (kg > 0) x.make(w.me.ship, 'nevenite', kg, 'orders');
+}
+const hunt = (w, my, x) => { if (!my.state.end && waiting(my.state, search(w))) supply(w, my, x, `${my.state.at} ${w.sys.run.state.finds}`); }; // the search is a part of the campaign: four jumps for each thing to find
 const words = (w, my, t) => t?.replace(/\{(\w+)(\.at)?\}/g, (_, k, at) => (at ? w.places[my.cast[k].at]?.name || 'open space' : my.cast[k].name));
 // the player flies to the first thing of the mission that is not only a voice
 const site = (w, my, m) => { const c = my.cast[m.steps.find((s) => !m.needs[s.role].startsWith('model:@'))?.role]; return c && w.places[c.at] ? c.at : null; };
@@ -66,9 +72,10 @@ const stale = (w, my) => { const m = current(my.state), home = w.sys.run?.at?.ho
 
 export default {
   id: 'story', v: 1, up: {}, after: ['map', 'war', 'me', 'run', 'leaders'], every: 1,
-  start: () => ({ state: null, cast: null, people: {}, gone: [], owed: [] }),
-  step(w, my, x) { if (!my.state) return; my.owed = my.owed.filter(([f, n]) => !x.pay(f, 'me', n, 'story')); if (stale(w, my)) my.cast = null; if (!my.cast && !my.state.end) cast(w, my, x); },
-  on: { 'ship.lost'(w, my, x, e) { lost(w, my, x, e.ship); }, 'person.gone'(w, my, x, e) { lost(w, my, x, e.person); } },
+  start: () => ({ state: null, cast: null, people: {}, gone: [], owed: [], fuel: null }),
+  step(w, my, x) { if (!my.state) return; my.owed = my.owed.filter(([f, n]) => !x.pay(f, 'me', n, 'story')); if (stale(w, my)) my.cast = null; if (!my.cast && !my.state.end) cast(w, my, x); if (my.cast) supply(w, my, x, my.state.at, site(w, my, current(my.state))); else hunt(w, my, x); },
+  on: { 'run.found'(w, my, x) { if (my.state) hunt(w, my, x); },
+    'ship.lost'(w, my, x, e) { lost(w, my, x, e.ship); }, 'person.gone'(w, my, x, e) { lost(w, my, x, e.person); } },
   acts: {
     begin(w, my, x, { bg, family, save } = {}) {
       if (my.state) return { ok: false, why: 'This game has begun already.' }; if (!BACKGROUNDS[bg]) return { ok: false, why: 'Choose a background.' }; if (family && !BACKGROUNDS[bg].families?.[family]) return { ok: false, why: 'Choose one of the four families.' };

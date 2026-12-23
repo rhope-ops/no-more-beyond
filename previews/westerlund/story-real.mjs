@@ -1,6 +1,6 @@
 // A player who plays a whole campaign in the one world with the real travel: fuel, meetings, fights, a tow, work. Only acts and view(), as the screen does. No drawing.
 //   real(bg, seed, most)  ->  { end, at, day, where, why }. end: null = it did not get there in `most` days
-// By hand: node story-real.mjs cng.new:4 cng.old:4   (background:seed). Both must end. cng.new:4 does not yet: no tow at a friendly port without nevenite (game-rescue.js)
+// By hand: node story-real.mjs cng.new:4 cng.old:4   (background:seed). Each must end, in one or two years
 import { create, SYSTEMS } from './game-systems.js';
 import story from './join-story.js';
 import run from './join-run.js';
