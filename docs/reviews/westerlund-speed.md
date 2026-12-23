@@ -110,3 +110,9 @@ The governor with the owner's numbers (a model: 48 ms full, 28.5 ms light): befo
 Late steps of the damage on the laptop (3,024 of about 97,000): not repaired, cause not proved. One hit holds a thread for up to 77 ms here.
 
 Not proved: pictures a second on the laptop (test 5 tells), and that fewer triangles make the card faster there by the estimate of 15 ms for each million.
+
+### Speed test 4 on the owner's second computer (2026-12-23, old code: Firefox 162, 144 Hz, 3840 x 1895; the browser names the card only as "GeForce GTX 980 or similar")
+
+All parts: 144 pictures a second (6.9 ms, 13.9 at 99 %), worst pause 20.8 ms, 0 of 4,415 pictures over 50 ms. So 100 a second for 60 ships at 4K is proved on this one computer, and its full picture stays as it is.
+
+One test was slower: light hulls, 72 (13.9 ms), with 10 ms of script. That is over the 6.9 ms of one picture, so the script set the pace. Cause: the moment of the fight, not the light step (high confidence for the script). It was the second test, 6 to 12 s, when the first wave breaks. The old code in Firefox here, script in the middle after 6 / 12 / 18 s: light hulls 13.1 / 25.3 / 13.8 ms, full hulls 10.0 / 21.2 / 15.9. With the new code: 4.6 / 6.9 / 5.4 and 5.6 / 9.0 / 6.1. Not proved: what the light shader costs on that card. Test 5 tells, because all its parts start from the same moment.
