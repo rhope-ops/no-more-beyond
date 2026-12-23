@@ -75,3 +75,10 @@ test('when the leaders say who knows, their list is the truth and the rung of a 
   const my = run.start(c.w, c.x); run.on['demi.taken'](c.w, my, c.x, { id: 'piece' }); days(c, run, my, 1); assert.deepEqual(run.view(c.w, my).hunters, ['exu']);
   run.acts.refuse(c.w, my, c.x, { f: 'exu' }); list = []; days(c, run, my, 1); assert.deepEqual(run.view(c.w, my).hunters, []); list = [{ f: 'exu' }]; days(c, run, my, 1); assert.equal(run.asks.acts(c.w, my, { f: 'exu' })[0], 'line');
 });
+test('the campaign hands over a work, and its last choice ends or keeps the run', () => {
+  const c = core(3), my = run.start(c.w, c.x); run.on['story.work'](c.w, my, c.x, { work: 'give', faction: 'gfd' }); assert.deepEqual(my.hunt.holds, []); assert.equal(my.hunt.friend, 'gfd');
+  run.on['story.work'](c.w, my, c.x, { work: 'leave' }); assert.deepEqual(my.hunt.holds, []); run.on['story.work'](c.w, my, c.x, { work: 'keep' }); assert.equal(my.hunt.holds.length, 1);
+  my.state.mode = 'campaign'; run.on['story.end'](c.w, my, c.x, { end: 'leave' }); assert.ok(!my.state.ended, 'no end before the home world is found');
+  for (let i = 0; i < 400 && !run.view(c.w, my).home; i++) { c.w.me.at = run.view(c.w, my).leads[0].at; run.acts.search(c.w, my, c.x); }
+  const other = JSON.parse(JSON.stringify(my)); run.on['story.end'](c.w, my, c.x, { end: 'stay' }); assert.equal(my.state.mode, 'sandbox'); run.on['story.end'](c.w, other, c.x, { end: 'leave' }); assert.ok(other.state.ended);
+});

@@ -56,6 +56,12 @@ export default {
       const spare = Object.keys(left).length ? left : Object.fromEntries(Object.entries(w.places).filter(([id]) => id !== e.place));
       for (const [k, id] of Object.entries(my.at)) if (id === e.place && Object.keys(spare).length) my.at[k] = picker(spare, x)();
     },
+    // the campaign (join-story.js). work: what the last trail mission left with the player. end: the choice at the home world
+    'story.work'(w, my, x, e) {
+      if (e.work !== 'keep' && e.work !== 'give') return;
+      const thing = `demi-piece-${w.seed}`; if (hold(my.hunt, thing) && e.work === 'give' && give(my.hunt, e.faction, thing, { day: w.day })) x.say('hunt.given', { to: e.faction, thing });
+    },
+    'story.end'(w, my, x, e) { if (e.end === 'leave') my.state = leave(my.run, my.state); else if (e.end === 'stay') my.state = stay(my.run, my.state); },
     // the Demiurge work says demi.found { place } for a ruin, and demi.taken / demi.gone { id } for a thing aboard
     'demi.taken'(w, my, x, e) { if (e.id) hold(my.hunt, e.id); },
     'demi.gone'(w, my, x, e) { if (e.id) drop(my.hunt, e.id, { day: w.day }); },
