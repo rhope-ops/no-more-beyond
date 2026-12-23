@@ -1,0 +1,18 @@
+// node --test previews/westerlund/yard.test.mjs   The rules of the ship builder: one table of numbers, limits, example ships, life on board. No drawing.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MODS, START, LARGE, PRIZE, EXAMPLES, Build, totals, limits, trouble, fit, places } from './show-panels-build.js';
+import { RESULTS } from './show-panels-research.js';
+import { PARTS } from './parts.js';
+import { ship } from './yard-life.js';
+const clone = (x) => JSON.parse(JSON.stringify(x)), limit = (s, k) => limits(totals(s)).find((q) => q[0] === k);
+
+test('every number of a part is the number of parts.js', () => { for (const [id, d] of Object.entries(MODS)) for (const k of ['name', 'from', 'cost', 'mass', 'mw', 'heat', 'out', 'shed', 'hold', 'store', 'thrust', 'lift', 'beds', 'parts', 'size', 'over', 'nev']) if (PARTS[id][k] != null || k === 'over') assert.equal(d[k], PARTS[id][k], `${id} ${k}`); assert.equal(MODS.laser.mw, 20); assert.equal(MODS.bank.hold, 4000); });
+test('the research screen improves what the table has', () => { const l = Object.values(RESULTS).flatMap((q) => Object.values(q)).filter((q) => q.key); assert.ok(l.length > 5); for (const q of l) assert.ok(['mw', 'heat', 'burn', 'off', 'mass'].includes(q.key) ? q.to < q.from : q.to > q.from, `${q.name}: ${q.key} ${q.from} to ${q.to}`); });
+test('the start ships and the examples fly, and no two parts share a place', () => { for (const s of [START, LARGE, ...EXAMPLES]) { assert.deepEqual(trouble(totals(s)), [], s.name || s.frame); for (const it of s.list) { const f = fit({ ...clone(s), fund: 1e9 }, it.id, it.x, it.t, it.uid); assert.ok(f.ok, `${s.name || s.frame}, ${it.id}: ${f.why}`); } assert.ok(s.list.some((i) => MODS[i.id].kind === 'gun'), 'armed'); } });
+test('each limit stops the part that is too much', () => {
+  const rich = (s) => ({ ...clone(s), fund: 1e9 }), full = (s, id, word) => { let q = rich(s), n = 0, why = ''; for (; n < 60; n++) { const p = places(q, id), ok = p.find((x) => x.ok); if (!ok) { why = p.map((x) => x.why).find((w) => word.test(w)) || p[0]?.why; break; } q = ok.next; } assert.match(why || '', word, id); };
+  const b = new Build(START); assert.match(b.frame(1).why, /reactor feeds/); full(EXAMPLES[1], 'laser', /MW/); full(EXAMPLES[0], 'cells', /bridge commands/); const bare = rich(START); bare.list = bare.list.filter((i) => i.id !== 'berths'); assert.match(trouble(totals(bare)).join(), /bed/);
+  const heavy = rich(START); heavy.armor = [{ uid: 2, side: 'sides', mm: 200 }]; assert.match(trouble(totals(heavy)).join(), /too heavy for its Folder/); const none = rich(START); none.list = none.list.filter((i) => i.id !== 'folder1'); assert.match(trouble(totals(none)).join(), /Folder/); });
+test('mass costs push, and a prize stays a prize', () => { const a = totals(START), h = clone(START); h.armor.push({ uid: 8, side: 'sides', mm: 50 }); const b = totals(h); assert.ok(b.mass[0] >= a.mass[0]); assert.ok(b.life.push <= a.life.push); assert.ok(trouble(totals(PRIZE)).length > 0); assert.equal(limit(PRIZE, 'lift'), undefined); });
+test('people need room, weight and green: each one raises the morale, and guns cost it', () => { const [, gun, home] = EXAMPLES.map((s) => totals(s).life); assert.ok(home.morale > gun.morale + .3, `${home.morale} ${gun.morale}`); assert.ok(home.skill > 0 && gun.skill < 0); const q = { mass: 3000, thrust: 14, lift: 3000, mw: 100, heat: 120, shed: 120, hold: 4000, crew: 6, beds: 6, wheel: 0, wheels: 0, berths: 1, greens: 0, large: false, free: 2 }, m = (o) => ship({ ...q, ...o }).morale; for (const o of [{ free: 4 }, { wheel: 12 }, { greens: 1 }, { beds: 12 }]) assert.ok(m(o) > m({}), JSON.stringify(o)); assert.ok(Math.abs(ship(q).push - 14e6 / 3e6) < 1e-9); });
