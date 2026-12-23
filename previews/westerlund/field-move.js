@@ -53,10 +53,5 @@ export const surge = (S, push) => (push > 0 ? Math.max(1, Math.min(MOVE.most, be
 export const propellant = (k) => k ** 1.5, warmth = (k) => Math.sqrt(k);
 // nobody on board needs beds, air and food: those places are tanks
 export const tanks = (S) => (S.crew.length && S.crew.every((m) => MOVE.dry.has(m.kind)) ? MOVE.tanks : 1);
-// what a move to a place costs: { time in s, cost in m/s of propellant, top speed }. law: speed up and brake, v = root of a x way. The pilot never goes so fast that it cannot brake with what is left
-export const topSpeed = (S, push, k, l, v = 0) => Math.min(CRUISE * k, Math.sqrt(push * k * l), (S.dv / Math.sqrt(k) + v) / 2 * .95);
-// o: { way: the places of route(), couch: all people will lie in their couches }. Each place on the way costs a stop, or nearly one
-export function trip(S, push, to, hard, { way = [to], couch = false } = {}) {
-  const k = hard ? Math.max(1, Math.min(MOVE.most, surge(S, push) * (couch && !S.couched ? COUCH.g : 1))) : 1; let from = [S.at[0], S.at[1], S.y || 0], left = S.dv, time = 0, cost = 0, top = 0;
-  for (const w of way) { const y = w[2] ?? from[2], l = Math.hypot(w[0] - from[0], w[1] - from[1], y - from[2]), v = topSpeed({ dv: left }, push, k, l); if (l < 1) continue; if (!(v > .5)) return { time: Infinity, cost, top }; const c = 2 * v * Math.sqrt(k); time += l / v + v / (push * k); cost += c; left -= c; top = Math.max(top, v); from = [w[0], w[1], y]; } return { time, cost, top };
-}
+// the speed that a pilot wants at l m from the next place of its way. base: m/s2 of the usual push, k: times that push, v: m/s now, dv: propellant. law: v = root of 2 a x way, so that it can stop. It passes a place on the way at 15 m/s, and it keeps what it needs to brake, and more when another part of the way follows
+export const pace = (l, last, base, k, v, dv) => Math.min(CRUISE * k, Math.sqrt(2 * (last ? base * k : base) * .85 * l) + (last ? 0 : 15), (dv / Math.sqrt(k) + v) / 2 * (last ? .95 : .7));
