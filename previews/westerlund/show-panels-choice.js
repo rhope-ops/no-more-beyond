@@ -16,10 +16,10 @@ const SPOT = {
 };
 // one fight to its end, one turn for each step. hand: the usual plan of a captain, the same planner as the enemy. auto and flee: the crew alone, and it knows no more than the real one
 function* run(id, ships, how, seed) { const eyes = new Eyes(), see = (v, b) => eyes.see(v, b), m = match(id, ships, { seed, at: start(id), sims: false, ...(how === 'hand' ? {} : { style: null, see }) }), b = m.b; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'hand' ? m.own : how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see), m.enemy]); yield false; }
-  const o = b.over || {}, lost = b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length; return { good: how === 'flee' ? o.how === 'leaves' && o.winner === 1 : o.winner === 0, end: o.winner === 0 ? '' : o.how === 'capture' ? 'taken' : o.how === 'arms' ? 'arms' : 'off', lost, kg: jump(b) }; }
-const empty = () => ({ n: 0, good: 0, lost: 0, kg: 0, taken: 0, arms: 0, off: 0 }), add = (t, q) => { t.n++; t.good += q.good; t.lost += q.lost; t.kg = Math.max(t.kg, q.kg); if (!q.good && q.end) t[q.end]++; };
+  const o = b.over || {}, lost = b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length; return { good: how === 'flee' ? o.how === 'leaves' && o.winner === 1 : o.winner === 0, end: o.winner === 0 ? '' : o.how === 'capture' ? 'taken' : o.how === 'arms' ? 'arms' : o.how === 'robbed' ? 'robbed' : 'off', lost, kg: jump(b) }; }
+const empty = () => ({ n: 0, good: 0, lost: 0, kg: 0, taken: 0, arms: 0, robbed: 0, off: 0 }), add = (t, q) => { t.n++; t.good += q.good; t.lost += q.lost; t.kg = Math.max(t.kg, q.kg); if (!q.good && q.end) t[q.end]++; };
 // how a fight goes wrong, in words and with its count
-const wrong = (t) => { const l = [[t.taken, 'your ship is taken'], [t.arms, 'you have no gun left'], [t.off, 'you must break off']].filter((q) => q[0]).map(([k, w]) => `${w} (${k})`); return l.length ? `<li class="bad">When it goes wrong: ${l.join(', ')}.</li>` : ''; };
+const wrong = (t) => { const l = [[t.taken, 'your ship is taken'], [t.arms, 'you have no gun left'], [t.robbed, 'they leave with a part of your ship'], [t.off, 'you must break off']].filter((q) => q[0]).map(([k, w]) => `${w} (${k})`); return l.length ? `<li class="bad">When it goes wrong: ${l.join(', ')}.</li>` : ''; };
 const waysOf = (id) => (id === 'a1' ? ['auto', 'flee'] : ['auto', 'flee', 'hand']); // no planner knows yet how to fight an ambush by hand, so nothing is counted there
 const done = {}; // the counts of each place stay while the page is open
 const table = (id) => (done[id] ??= { ships: outfit(id, ID), hand: empty(), auto: empty(), flee: empty() });
