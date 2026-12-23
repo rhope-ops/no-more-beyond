@@ -1,6 +1,6 @@
 // The people who went out of broken ships, as one picture: at most NEAR figures, the rest as points, cabin things and frozen air. All motion is in the shaders
 // from one time value: drift and tumble, nothing else. The page gives rows of spill.js in scene space.
-//   const D = new SpillDraw(scene);  D.add(rows);  each picture: D.step(t, cam, height);  D.take(who, hook, t0, seconds);  D.clear();  D.free()
+//   const D = new SpillDraw(scene);  D.add(rows);  each picture: D.step(t, cam, height);  D.act(row of the rules, from);  D.clear();  D.free()
 import { THREE, SUN } from './stage.js';
 export const NEAR = 200, FAR = 2000;
 const THINGS = 400, FROST = 1500, LINES = 300, EVERY = 20;
@@ -32,7 +32,7 @@ const NAMES = ['a0', 'a1', 'a2', 'a3', 'a4'];
 const lists = (g, n, names, instanced) => { const Ctor = instanced ? THREE.InstancedBufferAttribute : THREE.BufferAttribute; for (const k of names) g.setAttribute(k, new Ctor(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); return g; };
 export class SpillDraw {
   constructor(scene) {
-    this.rows = []; this.tick = this.nThing = this.nFrost = this.nDot = this.nLamp = 0; this.dist = new Float64Array(FAR); this.order = []; this.byDist = (a, b) => this.dist[a] - this.dist[b];
+    this.rows = []; this.ends = []; this.shot = []; this.tick = this.nThing = this.nFrost = this.nDot = this.nLamp = 0; this.dist = new Float64Array(FAR); this.order = []; this.byDist = (a, b) => this.dist[a] - this.dist[b];
     const f = figure(), ig = new THREE.InstancedBufferGeometry(); ig.setAttribute('position', f.attributes.position); ig.setAttribute('normal', f.attributes.normal); ig.setAttribute('limb', f.attributes.limb); lists(ig, NEAR, NAMES, true); ig.instanceCount = 0;
     const tg = new THREE.InstancedBufferGeometry(), b = new THREE.BoxGeometry(.5, .35, .2); tg.setIndex(b.index); tg.setAttribute('position', b.attributes.position); tg.setAttribute('normal', b.attributes.normal); lists(tg, THINGS, NAMES, true); tg.instanceCount = 0;
     const dg = lists(new THREE.BufferGeometry(), FAR, NAMES), lg = lists(new THREE.BufferGeometry(), FAR, NAMES), fg = lists(new THREE.BufferGeometry(), FROST, ['a0', 'a1']); for (const g of [dg, lg, fg]) { g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((g === fg ? FROST : FAR) * 3), 3)); g.setDrawRange(0, 0); }
@@ -55,8 +55,11 @@ export class SpillDraw {
     for (let n = 0; n < 4; n++) { const i = this.nFrost++ % FROST; put(fg, i, 'a0', q.p[0], q.p[1], q.p[2], q.t + R() * .6); put(fg, i, 'a1', q.v[0] * 1.6 + (R() - .5) * 7, q.v[1] * 1.6 + (R() - .5) * 7, q.v[2] * 1.6 + (R() - .5) * 7, 3 + R() * 6); }
     tg.instanceCount = Math.min(this.nThing, THINGS); fg.setDrawRange(0, Math.min(this.nFrost, FROST)); this.send(tg, NAMES, t0 + 2 > THINGS ? 0 : t0, t0 + 2 > THINGS ? THINGS : 2); this.send(fg, ['a0', 'a1'], f0 + 4 > FROST ? 0 : f0, f0 + 4 > FROST ? FROST : 4);
   }
-  // somebody collects this person: from sim second t0 it goes to hook [3] in secs
-  take(who, hook, t0, secs) { const q = this.rows.find((r) => r.id === who); if (!q) return; Object.assign(q, { hook, pull: t0, secs, held: false, hole: null }); this.tick = 0; }
+  // one act of the rules list { who, do: 'pick' | 'take' | 'shoot' | 'spare', t, take }. from [3]: where the collector or the shooter is, in scene space
+  act(a, from) {
+    const q = this.rows.find((r) => r.id === a.who); if (!q) return; const t1 = a.t + (a.take || 0);
+    if (a.do === 'pick' || a.do === 'take') Object.assign(q, { hook: from, pull: a.t, secs: a.take, hole: null }); else { this.ends.push([t1, q]); if (a.do === 'shoot') this.shot.push({ t: t1, from, q }); } this.tick = 0;
+  }
   write(g, i, q) {
     const at = g.attributes; C.set(q.suit && q.kind !== 'machine' && q.kind !== 'body' && q.kind !== 'tissue' ? SUIT : TINT[q.kind]); const dim = q.alive ? 1 : DEAD;
     at.a0.setXYZW(i, q.p[0], q.p[1], q.p[2], q.t); at.a1.setXYZW(i, q.v[0], q.v[1], q.v[2], q.alive && q.kind !== 'tissue' ? 1 : 0); at.a2.setXYZW(i, q.spin[0] * q.rate, q.spin[1] * q.rate, q.spin[2] * q.rate, q.phase);
@@ -75,14 +78,16 @@ export class SpillDraw {
     for (const q of this.rows) { if (n >= LINES || t < q.t) continue; if (q.hole) { const s = t - q.t; this.where(q, t, V); a.setXYZ(n * 2, q.hole[0] + q.v[0] * s, q.hole[1] + q.v[1] * s, q.hole[2] + q.v[2] * s); a.setXYZ(n * 2 + 1, V.x, V.y, V.z); n++; }
       else if (q.kind === 'tissue') { if (last && Math.abs(last.t - q.t) < .2) { this.where(last, t, V); this.where(q, t, W); if (V.distanceToSquared(W) < THREAD * THREAD) { a.setXYZ(n * 2, V.x, V.y, V.z); a.setXYZ(n * 2 + 1, W.x, W.y, W.z); n++; } } last = q; }
       else if (q.hook && t > q.pull) { this.where(q, t, V); a.setXYZ(n * 2, q.hook[0], q.hook[1], q.hook[2]); a.setXYZ(n * 2 + 1, V.x, V.y, V.z); n++; } }
+    // a shot: a short line for a quarter of a second
+    for (const s of this.shot) { if (n >= LINES || t < s.t - .25 || t > s.t) continue; this.where(s.q, t, V); a.setXYZ(n * 2, s.from[0], s.from[1], s.from[2]); a.setXYZ(n * 2 + 1, V.x, V.y, V.z); n++; }
     this.lines.geometry.setDrawRange(0, n * 2); if (n) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 6); a.needsUpdate = true; }
   }
   // t: the sim second of the picture. height: of the picture in points
   step(t, cam, height = 900) {
     for (const o of this.all) { const u = o.material.uniforms; if (u) { u.uT.value = t; u.uH.value = height / (2 * Math.tan(cam.fov * Math.PI / 360)); } o.visible = this.warming || this.rows.length > 0; }
-    if (!this.rows.length) return; if (this.tick++ % EVERY === 0) this.sort(t, cam); this.threads(t);
+    if (!this.rows.length) return; for (let i = this.ends.length - 1; i >= 0; i--) if (t >= this.ends[i][0]) { this.ends[i][1].alive = false; this.ends.splice(i, 1); this.tick = 0; } if (this.tick++ % EVERY === 0) this.sort(t, cam); this.threads(t);
   }
-  clear() { this.rows.length = 0; this.tick = this.nThing = this.nFrost = this.nDot = this.nLamp = 0; this.things.geometry.instanceCount = this.fig.geometry.instanceCount = 0; for (const o of [this.far, this.lamps, this.frost, this.lines]) o.geometry.setDrawRange(0, 0); for (const o of this.all) o.visible = false; }
+  clear() { this.ends.length = this.shot.length = 0; this.rows.length = 0; this.tick = this.nThing = this.nFrost = this.nDot = this.nLamp = 0; this.things.geometry.instanceCount = this.fig.geometry.instanceCount = 0; for (const o of [this.far, this.lamps, this.frost, this.lines]) o.geometry.setDrawRange(0, 0); for (const o of this.all) o.visible = false; }
   free() { for (const o of this.all) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } }
 }
 const HOOK = new THREE.Vector3();
