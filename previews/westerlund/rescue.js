@@ -10,14 +10,14 @@ import * as D from './rescue-data.js';
 import { able } from './crew.js';
 const { DAY, BODY, POD, HULK, SLEEP, RADIO, TRIP, COMES, rnd } = D, sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), round = (x) => Math.round(x * 100) / 100;
 
-export const player = (o = {}) => ({ id: 'player', kind: 'xeno', faction: 'nmb', cr: 0, stand: {}, debts: [], losses: 0, lent: null, site: null, day: 0, deeds: [], ...o });
+export const player = (o = {}) => ({ id: 'player', kind: 'xeno', faction: 'nmb', cr: 0, stand: {}, debts: [], losses: 0, lent: null, site: null, day: 0, deeds: [], answered: [], ...o });
 export const stand = (P, f) => P.stand[f] ?? (P.faction === f ? .6 : 0);
 export const sort = (s) => (s >= D.STAND.friend ? 0 : s <= D.STAND.foe ? 2 : 1); // friend, neutral, foe
 const deed = (P, d) => ({ ...P, deeds: [...P.deeds, { day: P.day, site: P.site, ...d }] });
 
-// ---- who gets out. leave: false = who can stay, stays on the ship. from, to: the crew of one ship in a joined group
-export function boats(S, { seed = 1, leave = true, crew = S.crew, me = true } = {}) {
-  const r = rnd(seed, 'boats', S.ship.id), s = S.sim, all = crew.map((m, i) => ({ m, i })), alive = all.filter(({ m }) => m.state !== 'dead' && !m.captive), up = alive.filter(({ m }) => able(m)), many = clamp(Math.round(S.ship.len / 28), 4, 32) * .7 | 0; let n = 0, lost = 0;
+// ---- who gets out. leave: false = who can stay, stays on the ship. crew, ship: those of one ship in a joined group. Call it before wreckOf(): the hull model runs on until the pods are out
+export function boats(S, { seed = 1, leave = true, crew = S.crew, me = true, ship = S.ship } = {}) {
+  const r = rnd(seed, 'boats', ship.id), s = crew === S.crew ? S.sim : null /* the hull model of a joined group is not the one of this ship */, all = crew.map((m, i) => ({ m, i })), alive = all.filter(({ m }) => m.state !== 'dead' && !m.captive), up = alive.filter(({ m }) => able(m)), many = clamp(Math.round(ship.len / 28), 4, 32) * .7 | 0; let n = 0, lost = 0;
   if (leave && up.length) { // the hull model goes on until the crew is out: a fight ends before the first pod leaves
     if (s && s.crew !== 'down' && s.pods) { if (s.crew === 'fight') s.abandon(); for (let i = 0; i < 1800 && s.crew === 'leaving'; i++) s.step(); n = s.pods.filter((p) => p.ok).length; lost = s.podsLost; }
     else { const hurt = sum(S.P, (p) => (p.kind === 'none' ? 0 : p.ok ? p.hurt : 1)) / Math.max(1, S.P.filter((p) => p.kind !== 'none').length); for (let i = 0; i < Math.max(2, many); i++) r() < hurt * .6 ? lost++ : n++; } }
@@ -59,8 +59,8 @@ export function hears(w, ear, b, mode, glow = 500) {
 // what a faction wants from this person. from: the ear. people: how many are in the boats
 export function terms(w, P, ear, people) {
   const s = sort(stand(P, ear.f)), C = COMES[ear.f], kin = P.faction === ear.f && s !== 2, t = ear.pirate ? D.PIRATE.terms : kin ? { ...C.terms[0], end: 'free' } : C.terms[s];
-  const own = D.bases(ear.f).filter((b) => ear.pirate !== true), to = t.end === 'robbed' || !own.length ? D.REFUGE : own.reduce((a, b) => (D.hops(w.at.site, b) < D.hops(w.at.site, a) ? b : a)), n = D.hops(w.at.site, to);
-  return { ...t, by: ear.f, ear: ear.id, says: ear.pirate ? COMES[ear.f].says[1] : C.says[s], pirate: !!ear.pirate, shown: ear.pirate ? COMES[ear.f].terms[1].end : t.end, to, way: D.HOPDAYS * n + .5, cr: t.end === 'fee' ? Math.round((D.FEE.base + D.FEE.seat * people + D.FEE.hop * n) * t.x / 100) * 100 : 0, sort: s };
+  const own = D.bases(ear.f).filter((b) => ear.pirate !== true), lie = ear.pirate ? COMES[ear.f].terms[1] : null /* a stolen ship says what a real one would say */, to = t.end === 'robbed' || !own.length ? D.REFUGE : own.reduce((a, b) => (D.hops(w.at.site, b) < D.hops(w.at.site, a) ? b : a)), n = D.hops(w.at.site, to), fee = (x) => Math.round((D.FEE.base + D.FEE.seat * people + D.FEE.hop * n) * x / 100) * 100;
+  return { ...t, by: ear.f, ear: ear.id, says: ear.pirate ? COMES[ear.f].says[1] : C.says[s], pirate: !!ear.pirate, shown: lie ? lie.end : t.end, ask: lie ? lie.ask : t.ask, to, way: D.HOPDAYS * n + .5, cr: t.end === 'fee' ? fee(t.x) : 0, claims: lie?.end === 'fee' ? fee(lie.x) : 0, sort: s };
 }
 export const willing = (w, P, ear) => { const C = COMES[ear.f], s = P.faction === ear.f && stand(P, ear.f) > D.STAND.foe ? 0 : sort(stand(P, ear.f)), foe = w.ears.some((e) => e !== ear && w.war(e.f, ear.f)); return (ear.pirate ? .9 : C.go[s]) * (foe && !['jsn', 'uic'].includes(ear.f) ? .8 : 1); }; // the Navy and the UIC come also when an enemy is near
 
@@ -75,15 +75,17 @@ export function drift(w, g, P, { plan = [{ day: 0, mode: 'call' }], choose = () 
   for (const ear of w.ears) { const r = rnd(w.seed, ear.id, 'pass'), day = -Math.log(1 - r()) / (D.PASS * (1 - .6 * w.at.dust)); if (day < D.SWEEP) come.push({ ear: { ...ear, id: `${ear.id}+` }, day, chance: true }); }
   come.sort((a, b) => a.day - b.day); const pass = (to) => { // the boats live or die until this day
     while (t < to - 1e-9) { const p = modeAt(t), dt = Math.min(1, to - t); for (const b of g.boats) { const u = use.get(b); if (u.dead) continue; u.sleep ||= !!p.sleep || (u.left < .35 && !u.sleep); /* the machine lets them sleep when a third is left */ const L = lim(b, p, u), step = dt / L.days; if (step >= u.left) { if (b.me && rule) { saved = true; u.why = L.why; return false; } u.dead = true; u.why = L.why; log.push({ day: round(t), kind: 'lost', boat: b.id, why: L.why }); for (const q of b.who) fates[q.i] = 'dead'; if (b.me) return false; continue; } u.left -= step; if (u.sleep) for (const q of b.who) if (fates[q.i] !== 'dead' && rnd(w.seed, b.id, q.i, Math.floor(t))() < SLEEP.risk * dt * (q.hurt ? 5 : 1)) fates[q.i] = 'dead'; } t += dt; if (!mine && g.boats.every((b) => use.get(b).dead)) return false; } return true; };
-  for (const c of come) { if (c.day >= D.SWEEP) break; if (!pass(c.day)) break; const o = { ...terms(w, P, c.ear, people), day: round(c.day), left: mine ? round(lim(mine, modeAt(t), use.get(mine)).days * use.get(mine).left) : 0 }, awake = !mine || !use.get(mine).sleep; if (o.ask && awake && mine && !choose({ ...o, end: o.shown, pirate: undefined })) { log.push({ day: o.day, kind: 'refused', by: o.by }); continue; } end = o; break; }
-  if (!end && mine && !use.get(mine).dead) { if (rule || t >= D.SWEEP - 1e-9 || pass(D.SWEEP)) { const f = rule || !use.get(mine).dead ? last(w, P) : null; if (f) end = { ...terms(w, P, f, people), day: round(Math.min(t, D.SWEEP)), asleep: true, says: 'You wake up in a strange bed' }; } }
-  if (!end) { if (!mine || !use.get(mine).dead) pass(D.SWEEP); for (const b of g.boats) for (const q of b.who) if (fates[q.i] !== 'dead') fates[q.i] = 'dead'; return { end: 'dead', by: null, days: round(t), day: P.day + t, to: null, fates, log, saved: false, why: mine ? use.get(mine).why : 'time', people }; }
+  for (const c of come) { if (c.day >= D.SWEEP) break; if (!pass(c.day)) break; const o = { ...terms(w, P, c.ear, people), day: round(c.day), left: mine ? round(lim(mine, modeAt(t), use.get(mine)).days * use.get(mine).left) : 0 }, awake = !mine || !use.get(mine).sleep; if (o.ask && awake && mine && !choose({ ...o, end: o.shown, cr: o.pirate ? o.claims : o.cr, to: undefined, pirate: undefined, claims: undefined })) { log.push({ day: o.day, kind: 'refused', by: o.by }); continue; } end = o; break; }
+  if (!end) { const lived = pass(D.SWEEP), alive = g.boats.some((b) => !use.get(b).dead); if (mine ? !use.get(mine).dead : lived && alive) { if (rule && mine) saved = true; end = { ...terms(w, P, last(), people), day: round(Math.min(t, D.SWEEP)), asleep: true, says: 'You wake up in a strange bed' }; } } // nobody came, or every offer was refused: the last finder comes at the limit
+  if (!end) { for (const b of g.boats) for (const q of b.who) if (fates[q.i] !== 'dead') fates[q.i] = 'dead'; return { end: 'dead', by: null, days: round(t), day: P.day + t, to: null, fates, log, saved: false, why: mine ? use.get(mine).why : 'time', people }; }
   // the people who came with the player
   const C = COMES[end.by], alive = fates.map((f, i) => i).filter((i) => fates[i] === 'home'); for (const i of alive) { const r = rnd(w.seed, 'fate', i)(); if (end.pirate) continue; if (end.end === 'convert' && end.by === 'mma') fates[i] = 'taken'; else if (end.end === 'convert') { if (r < (C.joins || 0)) fates[i] = 'taken'; } else if (end.end === 'prison' && r < C.holds) fates[i] = 'taken'; }
-  log.push({ day: end.day, kind: 'found', by: end.by, end: end.end }); return { ...end, days: round(end.day + end.way), fates, log, saved, people, alone: come.filter((c) => c.day < Infinity).length < 2 };
+  log.push({ day: end.day, kind: 'found', by: end.by, end: end.end }); return { ...end, days: round(end.day + end.way), fates, log, saved, people, become: end.by === 'mma' && end.end === 'convert' ? Object.fromEntries(alive.map((i) => [i, pilot(w, g, i) ? 'pilot' : 'biomass'])) : null };
 }
+// whom the Reach makes a pilot: xenohumans, metahumans, and a few people of promise. The others become biomass (the Maintainer, 2026-12-23)
+const pilot = (w, g, i) => { const k = g.boats.flatMap((b) => b.who).find((q) => q.i === i)?.kind; return k === 'xeno' || k === 'tissue' || rnd(w.seed, 'promise', i)() < .08; };
 // the last finder: scavengers. Only when even they are enemies it is a robbery, and life goes on after that too
-const last = (w, P) => ({ id: 'sweep', f: 'spc', what: 'ship', cls: 0, sees: 90000, d: 1e9 });
+const last = () => ({ id: 'sweep', f: 'spc', what: 'ship', cls: 0, sees: 90000, d: 1e9 });
 
 // ---- the way on. Each list has a line with cr 0 and sure: true. days: what it costs
 export function onward(P, r) {
@@ -92,21 +94,23 @@ export function onward(P, r) {
   if (r.end === 'fee') { if (P.cr >= r.cr) add('pay', 'Pay the fee', 0, r.cr); add('owe', 'Owe it', 0, 0, { debt: Math.round(r.cr * D.FEE.debt) }); }
   if (r.end === 'favor') { add('favor', 'Do what they ask', COMES[f].terms[r.sort].days, 0, { good: .08 }); add('break', 'Say yes, and do not do it', 0, 0, { good: -.25 }); }
   if (r.end === 'prison') { const t = COMES[f].terms[r.sort]; if (t.ransom && P.cr >= t.ransom) add('ransom', 'Pay the ransom', 3, t.ransom); if (t.ransom && P.faction !== f && stand(P, P.faction) > 0) add('exchange', 'Your own people pay, and you owe them', Math.round(t.days * .4), 0, { debt: Math.round(t.ransom * D.FEE.debt), to: P.faction }); add('serve', 'Wait for the last day', t.days); add('escape', 'Try to get away', 5, 0, { sure: false, chance: D.OUT.ask, good: -.1 }); }
-  if (r.end === 'convert') { if (f === 'mma') { add('become', 'Become a pilot of the Reach, for good', 20, 0, { kind: 'tissue', faction: 'mma', ship: true }); add('breakout', 'Break out on the way. It hurts', D.OUT.hurt, 0, { good: -.1 }); } else { add('decline', 'Say no, and go', COMES[f].terms[r.sort].days); add('become', 'Become a digital mind, for good', 15, 0, { kind: 'body', faction: 'cng', ship: true }); } }
+  if (r.end === 'convert') { if (f === 'mma') { add('become', 'Become a pilot of the Reach, for good', 20, 0, { kind: 'tissue', faction: 'mma', ship: true }); add('breakout', 'Break out on the way. It hurts: a month in bed', D.OUT.hurt, 0, { good: -.1 }); } else { add('decline', 'Say no, and go', COMES[f].terms[r.sort].days); add('become', 'Become a digital mind, for good', 15, 0, { kind: 'body', faction: 'cng', ship: true }); } }
   if (r.end === 'robbed') add('walk', 'They leave you at the anchorage with nothing', 0, 0, { all: true });
   return l;
 }
 export function take(P, r, id, { seed = 1 } = {}) {
-  const o = onward(P, r).find((q) => q.id === id); if (!o) throw new Error(`No way on "${id}" after ${r.end}.`); const f = r.by, to = o.id === 'breakout' ? D.REFUGE : r.to; let Q = { ...P, stand: { ...P.stand }, debts: [...P.debts], day: P.day + r.days + o.days, site: to, losses: P.losses + 1, lent: null, ship: null };
-  if (o.sure === false && rnd(seed, 'escape', P.day)() >= o.chance) { Q.day += COMES[f].terms[r.sort].days + D.OUT.late; Q = deed(Q, { do: 'escape-failed', of: f }); } else if (o.all) Q.cr = Math.round(P.cr * .5); else Q.cr = P.cr - o.cr; // robbers get what the person carries, not what lies in a bank: half (a sample)
-  if (o.debt) Q.debts.push({ to: o.to || f, cr: o.debt, day: Q.day }); if (o.good) Q.stand[f] = clamp(stand(P, f) + o.good, -1, 1); if (o.kind) { Q.kind = o.kind; Q.faction = o.faction; Q.stand[o.faction] = Math.max(.5, stand(P, o.faction)); Q.ship = { id: D.LENT[o.faction], lent: false, given: o.faction }; Q.lent = null; } return deed(Q, { do: o.id, of: f, seen: [f] });
+  const o = onward(P, r).find((q) => q.id === id); if (!o) throw new Error(`No way on "${id}" after ${r.end}.`); const f = r.by, to = ['breakout', 'escape'].includes(o.id) ? D.REFUGE : r.to; let Q = { ...P, stand: { ...P.stand }, debts: [...P.debts], day: P.day + r.days + o.days, site: to, losses: P.losses + 1, lent: null, ship: null };
+  if (o.sure === false && rnd(seed, 'escape', P.day)() >= o.chance) { Q.day += COMES[f].terms[r.sort].days + D.OUT.late; Q.site = r.to; return deed(Q, { do: 'escape-failed', of: f, seen: [f] }); } else if (o.all) Q.cr = Math.round(P.cr * .5); else Q.cr = P.cr - o.cr; // robbers get what the person carries, not what lies in a bank: half (a sample)
+  if (o.debt) Q.debts.push({ to: o.to || f, cr: o.debt, day: Q.day }); if (o.good) Q.stand[f] = clamp(stand(P, f) + o.good, -1, 1); if (o.kind) { Q.kind = o.kind; Q.faction = o.faction; Q.stand[o.faction] = Math.max(.5, stand(P, o.faction)); Q.ship = { id: D.LENT[o.faction], lent: true }; Q.lent = o.faction; } return deed(Q, { do: o.id, of: f, seen: [f] });
 }
 export const owed = (P, day = P.day) => sum(P.debts, (d) => d.cr * (1 + D.FEE.year * Math.max(0, day - d.day) / 365));
 export function settle(P, i = 0) { const d = P.debts[i], c = d && Math.ceil(owed({ ...P, debts: [d] })); if (!d || P.cr < c) return P; return deed({ ...P, cr: P.cr - c, debts: P.debts.filter((_, k) => k !== i) }, { do: 'debt-paid', of: d.to, seen: [d.to] }); }
-// from a station to a ship. Work is always there. A ship on loan cannot be sold, cut up or given away (tow.js and salvage.js ask mine())
-export function start(P, { price = 480000 } = {}) { if (P.ship) return [{ id: 'fly', says: 'Go on with this ship', days: 0, cr: 0, sure: true }]; const l = [{ id: 'work', says: 'Work here, and fly a small ship on loan after it', days: Math.min(D.WORK.most, D.WORK.days + D.WORK.more * Math.max(0, P.losses - 1)), cr: 0, sure: true }]; if (P.cr >= price) l.unshift({ id: 'buy', says: 'Buy a small ship', days: 2, cr: price, sure: true }); return l; }
-export function begin(P, id, o) { const q = start(P, o).find((x) => x.id === id); if (!q) throw new Error(`No start "${id}".`); if (id === 'fly') return P; const host = D.site(P.site)?.[3] || 'spc', f = { mma: 'mma', cng: 'cng', asi: 'asi' }[D.LIVES[P.kind]] || (D.HOME[host] ? 'spc' : host); return { ...P, day: P.day + q.days, cr: P.cr - q.cr, ship: { id: D.LENT[f], lent: id === 'work' }, lent: id === 'work' ? f : null }; }
-export const mine = (P) => !!P.ship && !P.ship.lent;
+// whose small ship it is: one in which this player can live
+const host = (P) => { const h = D.home(P), f = D.site(P.site)?.[3] || 'spc'; return h !== 'human' ? h : D.OWNROOMS.includes(f) ? 'spc' : f; };
+// from a station to a ship. Work is always there. A ship on loan cannot be sold, cut up or given away: put it on the ship with owned(), and salvage.js keeps to it
+export function start(P, { price = D.priceOf(host(P)) } = {}) { if (P.ship) return [{ id: 'fly', says: 'Go on with this ship', days: 0, cr: 0, sure: true }]; const l = [{ id: 'work', says: 'Work here, and fly a small ship on loan after it', days: Math.min(D.WORK.most, D.WORK.days + D.WORK.more * Math.max(0, P.losses - 1)), cr: 0, sure: true }]; if (P.cr >= price) l.unshift({ id: 'buy', says: 'Buy a small ship', days: 2, cr: price, sure: true }); return l; }
+export function begin(P, id, o) { const q = start(P, o).find((x) => x.id === id); if (!q) throw new Error(`No start "${id}".`); if (id === 'fly') return P; const f = host(P); return { ...P, day: P.day + q.days, cr: P.cr - q.cr, ship: { id: D.LENT[f], lent: id === 'work' }, lent: id === 'work' ? f : null }; }
+export const mine = (P) => !!P.ship && !P.ship.lent, owned = (P, ship) => ({ ...ship, lent: !!P.ship?.lent });
 
 // ---- the calls of others. truth stays in the call: a page shows only what listen() and scan() give
 export function calls(w, { n = 3, day = 0 } = {}) {
@@ -117,7 +121,8 @@ const look = (call, what) => { if (call.signs.some((s) => s.of === what)) return
 export const listen = (call) => look(call, 'listen'), scan = (call) => look(call, 'scan');
 export const reach = (call) => TRIP.least + TRIP.far * call.d / 1e11;
 // how: free | fee | rob | leave | hand:<faction>. Gives { P, days, cr, saved, dead, hire: [people who may want to join], trap: null or the fight that waits }
-export function answer(P, call, how, w = null) {
+export function answer(P0, call, how, w = null) {
+  if (P0.answered.includes(call.id)) return { P: P0, days: 0, cr: 0, saved: 0, dead: 0, hire: [], trap: null, used: true }; const P = { ...P0, answered: [...P0.answered, call.id].slice(-200) }; // one call, one answer
   if (how === 'leave') { const known = rnd(call.id, 'known')() < .3; return { P: known && !call.trap ? feel(deed(P, { do: 'left-to-die', of: call.f, who: call.people, seen: [call.f] }), call.f, D.FEEL.gone) : P, days: 0, cr: 0, saved: 0, dead: 0, hire: [], trap: null }; }
   if (!['free', 'fee', 'rob'].includes(how) && !/^hand:/.test(how)) throw new Error(`No answer "${how}".`); const days = reach(call), day = P.day + days; if (call.trap) return { P: { ...P, day }, days, cr: 0, saved: 0, dead: 0, hire: [], trap: { by: call.by, pirates: call.pirates, ships: 1 + Math.floor(rnd(call.id, 'trap')() * 3), first: call.signs.some((s) => s.of === 'scan') && call.odds > .4 ? 'even' : 'them' } };
   const L = limits(call.boat, w?.at || { sun: 50, fall: 0 }, { mode: 'call' }), late = days > L.days, live = late ? [] : call.boat.who.filter((q, i) => !q.hurt || rnd(call.id, 'live', i)() > days * .08), n = live.length; let Q = { ...P, day }, cr = 0, hire = [];

@@ -1,6 +1,6 @@
 // Numbers and tables of rescue.js, salvage.js and tow.js. Data and small sums only. Every number is a sample, if the line does not say law or name who decided it. Units: kg, m, s, J, W, day, credits (cr).
 import { PARTS } from './parts.js';
-import { SITES, WAR, NAMES, HOPDAYS } from './intel-data.js';
+import { SITES, WAR, NAMES, HOPDAYS, HULLS } from './intel-data.js';
 import { CUT } from './build-data.js';
 import { CARRY } from './yard-life.js';
 export { SITES, NAMES, HOPDAYS, CARRY };
@@ -22,7 +22,7 @@ export const SLEEP = { share: .1, risk: .0006, beacon: 5 }; // cold sleep: share
 export const RADIO = { m: 4e10, watts: 100, array: 3, leak: .12, dust: .8, shadow: .05 }; // leak: chance that somebody else hears an aimed call. shadow: for each rock, chance that an ear is behind it, up to one day
 export const TRIP = { least: .2, far: 2.2, late: .25 }; // days for the way inside one site: least + far x d / 1e11 m. late: days until somebody decides
 export const PASS = .012;                           // chance for each day and ear that a silent boat is found by accident, times what the site hides
-export const SWEEP = 150;                           // days: the longest drift. Scavengers look through every old field
+export const SWEEP = 150;                           // days: the longest drift. Scavengers look through every old field, so who still lives then is found
 
 // ---- who comes and what it wants. The order of the three: friend, neutral, foe. go: chance that it comes at all. The interview of 2026-12-23 and "Boarding by faction" decide the character, the numbers are samples
 // end: free | fee | favor | prison | convert | robbed. ask: false = nobody asks the person in the pod. x: times the usual fee
@@ -44,8 +44,9 @@ export const STAND = { friend: .3, foe: -.3 };
 export const REFUGE = 'The Narrows';                // nobody owns it: an anchorage of scavengers, open to all
 export const WORK = { days: 20, more: 15, most: 110 }; // days of work for the first small ship on loan, more for each one that was lost
 export const OUT = { ask: .45, late: 25, hurt: 30 }; // prison: chance to get away, days more when it fails. hurt: days in bed for who breaks out of a ship of the Reach
-export const HOME = { mma: ['mma'], cng: ['cng'], asi: ['asi'] }; // whose hulls nobody else can live in
-export const LIVES = { person: 'human', xeno: 'human', cyborg: 'human', tissue: 'mma', body: 'cng', machine: 'asi' };
+export const OWNROOMS = ['mma', 'cng', 'asi'];       // whose hulls nobody else can live in
+export const home = (P) => (P.kind === 'tissue' ? 'mma' : P.kind === 'body' ? 'cng' : P.faction === 'asi' ? 'asi' : 'human'); // a robot of the Federation lives in the hulls of people
+export const lives = (P, f) => (OWNROOMS.includes(f) ? f : 'human') === home(P);
 export const LENT = { exu: 'exu-P-role1', gfd: 'gfd-R-role3', jsn: 'jsn-A-ship1', nmb: 'nmb-P-role1', spc: 'spc-R-role1', uic: 'uic-A-ship2', mma: 'mma-P-ship1', cng: 'cng-A-ship2', asi: 'asi-A-ship1' }; // the usual small ship. The Congress has none, so it lends a place on a larger one
 
 // ---- calls of others. TRAP: chance by who makes them. signs: [what is seen, chance when it is real, chance when it is a trap]
@@ -59,6 +60,7 @@ export const LAW = {
   exu: { holds: Infinity, core: 0 }, gfd: { holds: Infinity, core: 0 }, jsn: { holds: 60, core: 0 }, nmb: { holds: 90, core: 0 }, spc: { holds: 5, core: 0 },
   uic: { holds: 20, core: 0 }, cng: { holds: 30, core: 1 }, mma: { holds: 20, core: 1 }, asi: { holds: 0, core: 0 }, xft: { holds: 0, core: 0 },
 };
+export const CLAIM = -.06;                           // what another claimant thinks of who takes the wreck
 export const FREE = 30;                             // days after which an old field belongs to nobody
 // what the builder's people think of each act, if they know it: change of standing. bodies: for each ten dead
 export const MIND = {
@@ -76,6 +78,7 @@ export const BASE = { plate: .008, parts: .03, supplies: .02, fuel: .008, neveni
 export const USED = { part: .25, again: .8, all: .9, half: 90, glut: 8e5, want: { plate: 6e7, parts: 2e7, nevenite: 4000, salvage: 40, electronics: 1e6, rare: 2e5, food: 5e6, supplies: 5e6, fuel: 2e7, ore: 1e8 }, k: .6, least: .25 }; // part: share of the price of a new one. again: times for each one sold at this place, all: at any place. glut: cr of used things that all places together take before the price is at a quarter. half: days in which half of that is forgotten. want: kg of a good that a place takes at the full price
 export const scrap = (id, kg) => { const P = PARTS[id], nev = Math.min(kg, (P?.nev || 0) * kg / Math.max(1, (P?.mass || 1) * 1000)); return { parts: (kg - nev) * BACK.parts, nevenite: nev * BACK.nevenite }; }; // the goods in a cut part. The rest is slag
 // ---- towing and refit
+export const LEAST = .25;                            // share of the hull that must hang together for a tow or a flight
 export const TOW = { most: 3, tear: .08, ambush: .05, tug: 9000, spin: .5 }; // most: the field closes round so many times what the ship is rated for (assumption, a question for the Maintainer). tear: chance for each hop that a badly hurt hull loses a piece. ambush: for each hop. tug: cr for each hop of a hired tug and 10,000 t
 export const YARD = { hull: 2.5, foreign: 1.3, rooms: .08, labor: .1, fit: .15, least: 2, slow: 1.25, slip: [330, 900, 2600, 5600], days: [14, 26, 48, 90] }; // hull: times the price of plate, for a seam in place. fit: share of the price of a part to take it out and put it in. days: for a new ship of the size (COST.build in intel-data.js)
 export const SPOT = { rate: 3e4, spare: .1, most: .85, to: .25 }; // repair on the spot: kg of a hurt part for each gang and day, spares as a share of what is hurt, a part above most is lost, and the damage that stays
@@ -85,3 +88,6 @@ export const hops = (a, b) => { const p = site(a), q = site(b); return a === b ?
 export const bases = (f) => SITES.filter((s) => s[3] === f).map((s) => s[0]);
 // one random source for each question, so nothing that happens elsewhere moves the dice
 export const rnd = (...key) => { let h = 2166136261; for (const c of key.join('/')) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+// what a new ship costs: its parts and the hull round them
+export const priceNew = (ship) => { let cr = 0, t = 0; for (const p of ship.parts) if (p.kind !== 'none') { cr += (PARTS[p.part]?.cost || 0) * p.share; t += (PARTS[p.part]?.mass || 0) * p.share; } return cr + Math.max(ship.tonnes * 200, (ship.tonnes - t) * 1000) * BASE.plate * YARD.hull; };
+export const priceOf = (f) => Math.ceil(priceNew(HULLS[LENT[f]]));
