@@ -138,3 +138,68 @@ Nobody has listened yet; these are measurements of the 99 files.
 | heavy-uiccells.B.1.mp3 | 2.2 | -2.6 | -13.3 | 6.4 | 5.1 | 51/34/14/1 | -15.6 | 0.0 | 2 |
 
 A second fresh review (2026-12-22) found 1 major and 4 minor points: interception and beam sounds could come again after 0.25 s, the first missile salvo was not loaded before, loops did not count for the voice limit, a near file could stand in for a far one without the dark filter, ducking was deeper than planned. All are corrected. With a fight that reports everything all the time, the shortest pause of a name is now 0.45 to 2.4 s.
+
+## Results, third part (2026-12-22): the other heavy effects, interface and drives
+
+177 files: a module breaks off, venting, power loss, ram, hatch, shield falls, glancing hit, rock, keel, Folder jump, plasma, gravity gun, a line parts, clamp closes and opens, a heavy part is set down; four interface sounds (select, confirm, not possible, warning) as thick switches; a drive with a loop for each of the eight factions. Not listened to.
+- They take the place of the old files under the same names, so the films need no change. The drives are new names (`exu-drive` and so on); the page has no moment for them yet.
+- 32 heavy families are used by the films now; 144 older versions stay (skies, planets, charts, beds, Xenoform sounds, tools, boots, gates and more).
+- A sound that comes late now plays the version that is ready first (before, one shot in four could stay silent).
+- Two files have a weak regular pulse of 0.15 (heavy-keel.A.2, heavy-plate-far); all others 0.12 or less.
+- No film has more than 5 blows in one second.
+
+| file | s | peak | loud | hit dB | attack ms | 25-120/-600/-4k/over % | small | buzz | grains |
+|---|---|---|---|---|---|---|---|---|---|
+| heavy-clamp-far.B.1.mp3 | 3.5 | -10.1 | -20.5 | 8.2 | 6.4 | 93/7/0/0 | -31.6 | 0.0 | 0 |
+| heavy-clamp.B.1.mp3 | 1.4 | -2.2 | -13.5 | 9.2 | 42.1 | 48/38/12/2 | -15.6 | 0.0 | 2 |
+| heavy-cngdrive-hold.B.1.mp3 | 5.3 | -7.0 | -18.4 | 6.8 | 3048.5 | 41/28/30/1 | -19.3 | 0.04 | 0 |
+| heavy-cngdrive.B.1.mp3 | 2.9 | -1.6 | -15.0 | 9.9 | 2.7 | 51/31/18/1 | -16.8 | 0.0 | 3 |
+| heavy-drive-far.B.1.mp3 | 4.4 | -13.9 | -22.5 | 8.2 | 24.0 | 96/4/0/0 | -34.2 | 0.0 | 0 |
+| heavy-exudrive-hold.B.1.mp3 | 5.3 | -8.0 | -18.4 | 6.4 | 404.8 | 43/25/31/1 | -19.5 | 0.04 | 0 |
+| heavy-exudrive.B.1.mp3 | 3.2 | -2.0 | -15.0 | 9.1 | 12.9 | 53/28/18/1 | -17.1 | 0.0 | 4 |
+| heavy-fall-far.B.1.mp3 | 3.8 | -12.6 | -20.5 | 6.8 | 34.5 | 95/5/0/0 | -34.6 | 0.0 | 0 |
+| heavy-fall.B.1.mp3 | 2.7 | -1.9 | -11.9 | 6.2 | 56.3 | 55/25/18/2 | -13.9 | 0.0 | 2 |
+| heavy-gfddrive-hold.B.1.mp3 | 5.3 | -6.8 | -18.3 | 7.1 | 1204.0 | 44/27/28/1 | -19.7 | 0.0 | 1 |
+| heavy-gfddrive.B.1.mp3 | 3.2 | -1.3 | -14.9 | 7.4 | 3.6 | 51/30/18/1 | -16.8 | 0.0 | 5 |
+| heavy-glance-far.B.1.mp3 | 3.3 | -10.0 | -20.4 | 12.3 | 20.6 | 79/21/0/0 | -29.6 | 0.0 | 0 |
+| heavy-glance.B.1.mp3 | 1.7 | -1.5 | -12.9 | 6.3 | 6.0 | 44/40/15/1 | -14.8 | 0.0 | 0 |
+| heavy-gravity-far.B.1.mp3 | 4.9 | -12.3 | -20.5 | 10.5 | 25.7 | 87/12/0/0 | -30.9 | 0.0 | 0 |
+| heavy-gravity.B.1.mp3 | 4.1 | -4.7 | -11.4 | 4.6 | 19.7 | 54/28/14/1 | -13.6 | 0.0 | 0 |
+| heavy-hatch-far.B.1.mp3 | 3.2 | -11.3 | -20.4 | 7.5 | 20.4 | 87/13/0/0 | -30.1 | 0.0 | 0 |
+| heavy-hatch.B.1.mp3 | 1.5 | -1.7 | -12.4 | 5.2 | 4.3 | 53/33/13/1 | -14.2 | 0.0 | 0 |
+| heavy-jsndrive-hold.B.1.mp3 | 5.3 | -5.7 | -18.4 | 7.8 | 4060.9 | 46/29/25/0 | -20.1 | 0.0 | 0 |
+| heavy-jsndrive.B.1.mp3 | 2.7 | -3.3 | -15.0 | 10.2 | 3.9 | 50/33/16/1 | -17.3 | 0.0 | 6 |
+| heavy-jump-far.B.1.mp3 | 4.5 | -13.1 | -20.5 | 4.1 | 9.6 | 90/10/0/0 | -32.6 | 0.0 | 0 |
+| heavy-jump.B.1.mp3 | 3.8 | -3.7 | -11.9 | 6.1 | 91.7 | 56/21/15/1 | -13.9 | 0.0 | 2 |
+| heavy-keel-far.B.1.mp3 | 5.0 | -13.9 | -20.5 | 13.8 | 43.2 | 96/4/0/0 | -37.8 | 0.1 | 0 |
+| heavy-keel.B.1.mp3 | 3.8 | -5.8 | -13.9 | 6.9 | 1035.4 | 53/20/27/0 | -15.5 | 0.12 | 3 |
+| heavy-line-far.B.1.mp3 | 3.5 | -9.3 | -20.5 | 8.4 | 7.1 | 92/8/0/0 | -30.8 | 0.0 | 0 |
+| heavy-line.B.1.mp3 | 2.1 | -2.2 | -13.4 | 5.6 | 3.5 | 55/25/18/1 | -14.6 | 0.0 | 0 |
+| heavy-mmadrive-hold.B.1.mp3 | 5.3 | -7.4 | -18.4 | 7.5 | 779.0 | 47/22/30/1 | -19.6 | 0.0 | 1 |
+| heavy-mmadrive.B.1.mp3 | 3.2 | -2.6 | -15.0 | 9.2 | 21.5 | 49/26/24/1 | -16.8 | 0.0 | 1 |
+| heavy-nmbdrive-hold.B.1.mp3 | 5.3 | -8.1 | -18.4 | 7.2 | 607.0 | 47/21/31/1 | -19.4 | 0.0 | 6 |
+| heavy-nmbdrive.B.1.mp3 | 3.2 | -1.8 | -15.0 | 10.1 | 131.0 | 48/25/26/1 | -16.2 | 0.0 | 5 |
+| heavy-plasma-far.B.1.mp3 | 3.1 | -11.4 | -20.5 | 9.8 | 13.0 | 91/9/0/0 | -31.5 | 0.0 | 0 |
+| heavy-plasma.B.1.mp3 | 2.1 | -2.5 | -12.9 | 6.3 | 4.5 | 43/38/17/1 | -14.5 | 0.0 | 7 |
+| heavy-plate-far.B.1.mp3 | 3.2 | -10.7 | -20.5 | 7.3 | 11.4 | 79/20/0/0 | -29.1 | 0.15 | 0 |
+| heavy-plate.B.1.mp3 | 1.2 | -2.4 | -13.9 | 8.8 | 43.9 | 52/39/7/1 | -16.6 | 0.0 | 0 |
+| heavy-poweroff-far.B.1.mp3 | 4.2 | -12.8 | -20.5 | 9.2 | 70.6 | 96/4/0/0 | -33.1 | 0.0 | 0 |
+| heavy-poweroff.B.1.mp3 | 2.9 | -2.8 | -13.4 | 7.0 | 4.4 | 49/36/14/1 | -15.2 | 0.0 | 0 |
+| heavy-ram-far.B.1.mp3 | 3.5 | -10.9 | -20.5 | 7.6 | 8.6 | 90/8/0/0 | -31.3 | 0.0 | 0 |
+| heavy-ram.B.1.mp3 | 2.3 | -2.3 | -11.4 | 5.8 | 105.7 | 54/21/16/1 | -13.5 | 0.0 | 6 |
+| heavy-rock-far.B.1.mp3 | 3.6 | -10.5 | -20.4 | 8.0 | 24.2 | 90/6/0/0 | -33.1 | 0.0 | 0 |
+| heavy-rock.B.1.mp3 | 2.6 | -2.6 | -11.9 | 7.5 | 135.9 | 56/20/15/1 | -14.0 | 0.0 | 5 |
+| heavy-spcdrive-hold.B.1.mp3 | 5.3 | -8.2 | -18.4 | 6.8 | 3846.1 | 47/24/28/1 | -19.8 | 0.0 | 1 |
+| heavy-spcdrive.B.1.mp3 | 3.2 | -1.9 | -14.9 | 9.2 | 4.7 | 52/27/21/1 | -17.0 | 0.0 | 0 |
+| heavy-tear-far.B.1.mp3 | 3.9 | -10.6 | -20.5 | 9.3 | 43.1 | 94/6/0/0 | -32.5 | 0.0 | 0 |
+| heavy-tear.B.1.mp3 | 2.4 | -1.8 | -12.4 | 6.3 | 4.5 | 44/28/27/1 | -13.0 | 0.0 | 6 |
+| heavy-uicannot.B.1.mp3 | 0.5 | -8.3 | -19.9 | 13.2 | 13.0 | 50/49/1/0 | -24.0 | 0.0 | 1 |
+| heavy-uicdrive-hold.B.1.mp3 | 5.3 | -6.6 | -18.4 | 7.2 | 1371.0 | 42/27/30/1 | -19.6 | 0.04 | 0 |
+| heavy-uicdrive.B.1.mp3 | 2.9 | -2.3 | -14.9 | 8.8 | 31.9 | 50/33/16/1 | -16.9 | 0.0 | 2 |
+| heavy-uiconfirm.B.1.mp3 | 0.5 | -7.5 | -20.0 | 14.1 | 7.1 | 41/56/2/0 | -22.1 | 0.0 | 1 |
+| heavy-uiselect.B.1.mp3 | 0.4 | -6.3 | -21.4 | 13.2 | 6.2 | 55/43/2/0 | -24.7 | 0.0 | 0 |
+| heavy-uiwarning.B.1.mp3 | 0.9 | -5.3 | -17.4 | 12.1 | 8.9 | 44/53/2/1 | -19.8 | 0.0 | 2 |
+| heavy-unclamp-far.B.1.mp3 | 3.3 | -10.3 | -20.4 | 10.4 | 14.8 | 91/7/0/0 | -31.3 | 0.0 | 0 |
+| heavy-unclamp.B.1.mp3 | 1.6 | -3.0 | -13.4 | 7.6 | 14.4 | 49/22/20/1 | -15.1 | 0.0 | 1 |
+| heavy-vent-far.B.1.mp3 | 4.1 | -10.9 | -20.4 | 6.9 | 21.6 | 91/8/0/0 | -32.8 | 0.0 | 0 |
+| heavy-vent.B.1.mp3 | 3.4 | -2.1 | -12.9 | 6.7 | 30.2 | 48/31/20/1 | -14.9 | 0.0 | 3 |
