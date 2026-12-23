@@ -19,7 +19,7 @@ export function pass(C, war, from, to, who) {
 }
 // money opens a gate also to somebody who is not liked: dear, and for a short time. Not from the Reach, and not from who hunts the player
 export function buy(C, war, f, { money = 0 } = {}) { const no = (why) => ({ ok: false, why }); if (!C.fs.includes(f) || !(war.gates || []).some((g) => g.own === f)) return no('They hold no gate.'); if (GATE.never.includes(f)) return no('They do not sell a way.'); if (hunted(C, f)) return no('They hunt you.'); const price = Math.round(GATE.price * (1 + Math.max(0, -stance(C, f).value) / 40) / 1000) * 1000; if (!(money >= price)) return { ok: false, why: `It costs ${price} cr.`, price }; if (C.me.money < price) return { ok: false, why: `It costs ${price} cr.`, price }; C.me.money -= price; const until = Math.max(C.passage[`me>${f}`] ?? 0, C.day) + GATE.days; C.passage[`me>${f}`] = until; tell(C, f, 'passage', 'You have a right to pass.'); return { ok: true, price, until }; }
-export function charge(C, f, n) { if (!(n > 0)) return { paid: 0, owed: 0 }; if (C.me.money >= n) { C.me.money -= n; return { paid: n, owed: 0 }; } const D = C.debts[f]; if (D) D.sum += n; else C.debts[f] = { sum: n, by: C.day + GATE.debt, who: head(C, f)?.id ?? null }; return { paid: 0, owed: n }; }
+export function charge(C, f, n) { if (!(n > 0)) return { paid: 0, owed: 0 }; if (C.me.money >= n) { C.me.money -= n; return { paid: n, owed: 0 }; } const D = C.tolls[f]; if (D) D.sum += n; else C.tolls[f] = { sum: n, by: C.day + GATE.debt, who: head(C, f)?.id ?? null }; return { paid: 0, owed: n }; }
 
 // ---- orders of a player in office. q: { kind: toll | shut | admit | passage, gate, with, what }
 export const GATED = ['toll', 'shut', 'admit', 'passage'];

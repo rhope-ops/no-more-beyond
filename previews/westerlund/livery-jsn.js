@@ -5,6 +5,8 @@
 //   Count    a field of ticks in rows of twelve, three lengths: a number in base three
 //   Fan      straight lines from one lattice point to equal steps on a wall
 // They stand on one axis. A ship of the line shows all four, a small ship two. Ships of one set share the axis and the first chord, so they read as relatives. No sign follows, avoids or frames a door.
+import { DRAFT } from './draft.js';
+import { marks } from './draft-small.js';
 import { hash, mulberry } from './livery.js';
 export const sides = 'same', finish = { rough: [.07, .85], metal: .12, wear: 0 };
 const GLOSS = '#030304', DULL = '#24262b', PALE = '#a3b6ca', FAINT = '#4b5561', TAU = Math.PI * 2;
@@ -28,4 +30,5 @@ export function sheet(ctx, s) {
   for (const k of order) { const r = size[k] * m; if (was) line([[was, axis], [x - (k === 'measure' ? m * .8 : 0), axis]], FAINT); signs[k](x + r, r, rank); x += r * 2; was = x + (k === 'measure' ? m * .8 : 0); x = snap(x + room * (.7 + .6 * rnd())); } 
   // the border of the lattice: single ticks at the thirds of the face, along the whole ship
   for (const y of [snap(H / 6), snap(H * 5 / 6)]) for (let i = 0; i * m * 4 < W; i++) line([[i * m * 4, y], [i * m * 4 + m * (i % 3 ? .2 : .7), y]], FAINT);
+  if (DRAFT.on && s.key === 'A-craft3') marks(ctx, s, true);
 }
