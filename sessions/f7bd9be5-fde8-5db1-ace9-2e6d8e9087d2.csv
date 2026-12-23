@@ -1,6 +1,6 @@
 message_id,timestamp,turn,session_id,repo,model,source,agent,agent_id,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,cache_write_1h_tokens,speed,web_search_requests,inference_geo,skill_use
 msg_011CiHgX5ttyHPWVX9smMWFe,2026-12-23T00:06:35.724Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,41733,58362,106,41733,standard,0,global,
-msg_011CiHgXMfgMyPgNKg4rfJTq,2026-12-23T00:06:38.507Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,3849,100095,402,3849,standard,0,global,
+msg_011CiHgXMfgMyPgNKg4rfJTq,2026-12-23T00:06:38.507Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,3849,100095,402,3849,standard,0,global,"{""nmb-rules"":{""slice"":1}}"
 msg_011CiHgXfvXmCLhAxqHmksKE,2026-12-23T00:06:42.911Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,22268,103944,253,22268,standard,0,global,
 msg_011CiHgYYqR1YjrRgRzQ4TWY,2026-12-23T00:06:54.980Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,8859,126212,556,8859,standard,0,global,
 msg_011CiHgYwAqcEF6GYnVrHgaM,2026-12-23T00:07:00.461Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,14209,135071,417,14209,standard,0,global,
@@ -32,3 +32,6 @@ msg_011CiHhtbCigN3AxR7hLtdsY,2026-12-23T00:24:33.792Z,1,f7bd9be5-fde8-5db1-ace9-
 msg_011CiHhuwTA1K7jbep1iGKuB,2026-12-23T00:24:54.037Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,633,258056,1145,633,standard,0,global,
 msg_011CiHhxXAzNr1p6uF5mmiKj,2026-12-23T00:25:28.300Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,1970,258689,1071,1970,standard,0,global,
 msg_011CiHhyEsjZnPAcHxDiH1au,2026-12-23T00:25:37.980Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,1175,260659,330,1175,standard,0,global,
+msg_011CiHhykAcj4TvHZdKGLTrR,2026-12-23T00:25:45.369Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,693,261834,648,693,standard,0,global,
+msg_011CiHiFxHZmsgTCnXMLbq11,2026-12-23T00:29:23.495Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,1,1291,262527,169,1291,standard,0,global,
+msg_011CiHiGAwL6nmQ3y85o6cU6,2026-12-23T00:29:27.269Z,1,f7bd9be5-fde8-5db1-ace9-2e6d8e9087d2,no-more-beyond,claude-sonnet-5-6,main,main,,2,197,263818,290,197,standard,0,global,
