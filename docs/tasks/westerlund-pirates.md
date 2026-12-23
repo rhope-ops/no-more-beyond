@@ -31,10 +31,10 @@ Status: reviewed on 2026-12-23 (5 MAJOR, 7 MINOR, all accepted, worked into this
 
 ## State, 2026-12-23
 
-Built, as above. No page uses it. Two fresh reviews: the plan (5 MAJOR), the code (9 MAJOR); all accepted, each code fix has a test.
+Built, as above. No page uses it. Fresh reviews: the plan (5 MAJOR), the code in three rounds (9, 2 and 4 MAJOR); all accepted, each code fix has a test.
 - **Changed after the code:** the real war is tested over 240 days, not 90. At 90 days it has 17 mutinies but 1 end (3 were wanted): a group lives for half a year or longer. At high strain the plan had no upper bound; the test uses 15 % on average and 35 % at most.
 - Stolen ships get old: no yard takes them. This was added because in the real war they lived for ever.
-- In the one world (contract version 2, `game-core.js`): 4 seeds x 5 years, 0 to 9 pirate ships at a time, never none for more than 110 days. The own tests of the world pass with this module in place of `game-pirates.js`. The meeting stays in `game-me.js`; it can ask `toll` and `lets`.
+- In the one world (contract version 2, `game-core.js`): 4 seeds x 5 years, 0 to 7 pirate ships at a time, never none for more than 150 days. The own tests of the world pass with this module in place of `game-pirates.js`. The meeting stays in `game-me.js`; it can ask `toll` and `lets`. Two things belong to the world: the war must take a ship without a fleet that comes home by amnesty, and with many star systems the far ones need a step each 30th day.
 - Stand-ins: food and pay of a fleet (in the one world: pay comes late for each war), the guard of a load, convoys as a share of the store of an outpost. A captain is made here until the crew session gives real people to every ship.
 - Known: a day with a fight can take 0.3 s (over 1 s on a busy machine): two ships of one faction with different refits are not in the table of `chance()`, so it fights 12 duels (measured). The fix belongs in `game-war.js`.
 - Not built: pictures and screens; the player's own captains who desert; what a firm faction would add (leaders, a home, a law).
