@@ -52,3 +52,8 @@ Open for the war (the intelligence session): `chance()` with MORE and BIG, the o
 | 26 auto | 26.0% in total, the Union gives it 35.5% (limit 35, error 5) | at the edge; a change of the Union moves every level |
 
 New ship data of 74db93e (2026-12-23): the Federation measured again (1.25, 1.66, .94, 1.30; capital set to .97). Groups after it, 64 fights each: Federation 45, 48 and 53%, UIC capital 62%, small No More Beyond 42%.
+
+**No More Beyond, ship against ship** (2026-12-23, `bout()`, 96 duels for each pair of hulls, 48 for capital): large against the UIC 90 to 96%, against The Congress 91 to 94%; capital against the UIC 78%. The small ship was the weak point: `nmb-P-role1` lost to small ASI ships (45 and 36%). Its level is 5.3 now (was 5.2): 69% against small ASI ships as a mean of the hulls, 61% against 3 Union ships.
+
+`intel-pair.test.mjs` 2 stays red: it takes 3 ships of the first Union hull (`exu-P-role5`), and they win 1 of 12. With all large hulls mixed it is 56% for No More Beyond, but 86% against role5 and 52% against role4. A lower level (3.45) helps that pair and spoils the mean (32%). Equal hulls of one size is a question for the owner.
+

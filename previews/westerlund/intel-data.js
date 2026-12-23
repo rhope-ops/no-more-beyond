@@ -22,7 +22,7 @@ export const PACKS = {
   wall: { name: 'Great shield', more: { shield: 2.5 }, least: 1, plan: { missiles: 'window', rail: 'arms', laser: 'arms', shed: true, guard: true } },
   chase: { name: 'Fast attack', more: { drive: 2.7, radiator: 2.7 }, plan: { missiles: 'window', shots: 'drives', few: 6, rail: 'arms', laser: 'arms', beam: true, near: 6000, guard: true, shed: true, seal: true } },
 };
-// fleet: ships in one fleet, least and most: a stronger faction has a smaller fleet (the Maintainer, 2026-12-22), so that fleets of two factions are about equal. The Congress 2 to 5 and the Reach medium to large are the Maintainer's too. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
+// fleet: ships in one fleet, least and most: a stronger faction has a smaller fleet (the Maintainer, 2026-12-22), so that fleets of two factions are about equal. The Congress is inside the 2 to 5 of the Maintainer, and the Reach medium to large is the Maintainer's too. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
 // courage: the believed chance at which it dares.
 // trust: how much one report counts against what everybody knows (high: it learns fast and learns too much). relay: chance that a dying ship gets a message out. slips, fast: yards, and speed of the work. mask: how often a fleet hides its size with holograms. price: what a report costs (it sells), pays: it buys
 export const STYLE = {
@@ -36,7 +36,7 @@ export const STYLE = {
   // peace: it never raids, and it hunts only who has attacked it in the last PROVOKED days. shares: its friends get what it sees. fickle: it chooses its enemies again and again (turn() in intel-run.js)
   uic: { fleet: [2, 3], sizes: [.4, .45, .15], likes: { wall: .8, screen: .7, light: .4, pulse: .3 }, never: ['salvo', 'dose'], courage: .8, trust: 1.3, relay: .8, slips: 2, fast: 1.1, mask: .1, peace: true, shares: true },
   // the ASI: its fit against each enemy brings the missiles already (HABITS), so more of them is no answer of its yards
-  asi: { fleet: [4, 6], sizes: [.4, .5, .1], likes: {}, never: ['salvo'], courage: .5, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8 },
+  asi: { fleet: [2, 4], sizes: [.4, .5, .1], likes: {}, never: ['salvo'], courage: .5, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8 },
   xft: { fleet: [1, 2], sizes: [0, .7, .3], likes: {}, never: Object.keys(PACKS), courage: 0, trust: 0, relay: 0, slips: 0, fast: 0, mask: 0 },
 };
 export const NAMES = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'No More Beyond Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', cng: 'The Congress', uic: 'Ultramarine Interstellar Combine', asi: 'Aggregate Super Intelligence', xft: 'Xenoform Threats' };
