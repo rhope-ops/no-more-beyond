@@ -591,3 +591,17 @@ Assumptions (the builder's, easy to change):
 | none, sandbox only | a free trader with an old ship and a debt | a person in an escape pod without a past |
 
 - Assumptions: the Xenoforms are not playable (nobody knows what they are) · confidence high. In the ASI campaign, to lead means that the splinter takes the place of the one mind, or stays apart as its equal; this is the one exception to the table of leaders · confidence low.
+- Approved (the Maintainer, 2026-12-23): "all 20 backgrounds fit, keep working".
+
+## List of the systems, and rescue (the Maintainer, 2026-12-23)
+
+- "there should be politics (internal and external) / crew (morale, experience and traits, needs) / combat (weaponry, movement, heat, timed abilities) / ship building / trade / research / quests / construction / expansion / war / depletion of resources / salvage? / I think there needs to be a call for help / rescue. if you jettison and/or crew does you can be picked up and brought somewhere for a fee/free"
+- The builder's proposal for the rescue: a pod or a dead ship calls for help; who hears it depends on distance, sensors and hiding, and an enemy can hear it too. Who comes depends on standing: friends come free, neutrals for a fee that can become a debt, the Reach takes people, The Congress is polite but wants to convert, the ASI wants something in return. The player can choose silence and wait. The player can answer the calls of others in the same way.
+- The builder's proposal for salvage: yes, as its own system: a wreck belongs to someone, others race for it, and it can be cut up, towed home or repaired.
+
+## Beam, one game, pirates (the Maintainer, 2026-12-23)
+
+- "strengthen the beam and start joining the systems now. Piracy will be a real thing and they don't have a firm faction yet. generally they're made of Deserters and are a handful of ships at most at a time."
+- Beam: the particle beam itself gets more power (about 30 %, all three sizes in the same ratio), tuned to a gap of 20 points against people; the balance is measured again after it. The yes to the 200 Gy number of the test is not used: a measurement showed that it has no effect.
+- One game: the systems are joined now. First version: one star system where the player flies, fights, trades, is rescued and saves; every other system plugs into it later.
+- Pirates: no faction, as decided on 2026-12-21 (any faction's ship can turn up stolen, with a repaint and added guns). They are mostly deserters, in groups of a handful of ships at most. "yet" leaves room for a firm pirate faction later.

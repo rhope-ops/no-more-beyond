@@ -84,7 +84,7 @@ test('nobody writes for nothing: each mission, option and extra line is reached 
 test('leadership comes only by the certain choices, and once at most a change of faction', () => {
   for (const m of ALL) for (const o of opts(m)) { if (o.seat) { assert.ok(names(o.if).includes('ready'), m.id); assert.equal(m.act, 'lead'); } if (o.go) { assert.ok(m.act === 'war' && o.go.endsWith('.join'), m.id); } }
   for (const k of OWN) { let s = begin({ bg: k }); while (!s.end) { const m = current(s), o = options(s).filter((x) => x.open && !opts(m)[x.i].claim && !opts(m)[x.i].go); s = finish(s, m.moments ? { moments: [] } : o.length ? { choice: o[0].i } : { ok: false }); } assert.equal(s.leads, null, `${k} leads without a claim`); }
-  assert.ok(NEED.own > NEED.other); const no = { ...LINKS, seat: () => ({ ok: false, why: 'Not today.' }) }; let s = { ...begin({ bg: 'nmb.pilot' }), at: 'nmb.general-meeting', claim: 9 }; assert.equal(finish(s, { choice: 0 }).leads, 'nmb'); s = finish(s, { choice: 0 }, no); assert.ok(!s.leads && s.refused === 'Not today.' && !s.set['chair-taken'] && s.at === 'nmb.page-one');
+  assert.ok(NEED.own > NEED.other); const no = { ...LINKS, seat: () => ({ ok: false, why: 'Not today.' }) }; let s = { ...begin({ bg: 'nmb.pilot' }), at: 'nmb.general-meeting', claim: 9 }; assert.equal(finish(s, { choice: 0 }).leads, 'nmb'); const was = s; s = finish(s, { choice: 0 }, no); assert.deepEqual(s, { ...was, refused: 'Not today.' }); assert.ok(!options(s)[0].open && options(s)[0].why === 'Not today.' && options(s)[1].open); assert.equal(finish(s, { choice: 0 }), s);
 });
 test('a change of faction works for each body that can make it', () => {
   const pairs = new Set(); for (const k of OWN) for (const s of walk(k).missions.values()) for (const [i, o] of opts(current(s)).entries()) if (o.go) { const n = finish({ ...s, turned: false, set: { ...s.set }, skills: Object.fromEntries(SKILLS.map((x) => [x, 9])), standing: Object.fromEntries(VOCAB.faction.map((f) => [f, 5])) }, { choice: i }); if (n.at !== o.go) continue; assert.ok(ACCEPTS[n.of].includes(n.body), `${k} with a ${n.body} body goes to ${n.of}`); assert.equal(n.claim, 0); pairs.add(`${s.of}>${n.of}`); }
@@ -120,7 +120,7 @@ test('whole campaigns with the real search: wrecks and lost keys only delay the 
   }
 });
 test('New Game+: the save starts a stronger world with other wars, and the story still goes through', () => {
-  const save = nextRun(nextRun(fresh(), { points: 40 }), { points: 9 }); for (const k of OWN) { const s = begin({ bg: k, seed: 5, save }); assert.equal(s.run, 3); assert.equal(s.points, save.points); assert.ok(fight(s).strength > 1 && Object.keys(s.pairs).length && s.events.length); }
+  const save = nextRun(nextRun(fresh(), { points: 40, campaign: true }), { points: 29, campaign: true }); for (const k of OWN) { const s = begin({ bg: k, seed: 5, save }); assert.equal(s.run, 3); assert.equal(s.points, save.points); assert.ok(fight(s).strength > 1 && Object.keys(s.pairs).length && s.events.length); }
   for (const k of OWN) for (let seed = 0; seed < 12; seed++) { let s = begin({ bg: k, seed, save }), i = seed; while (!s.end) { const m = current(s); for (const [a, b] of m.war || []) assert.equal(stage(s, m, sampleWorld(seed)).standing[[a, b].sort().join('|')], 'war', m.id); const o = options(s).filter((x) => x.open); s = finish(s, m.moments ? { moments: [true] } : { choice: o[i++ % o.length]?.i }); } }
 });
 test('a state is plain data: saved and loaded in the middle, it goes on in the same way', () => {

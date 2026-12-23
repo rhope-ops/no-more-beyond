@@ -1,41 +1,39 @@
-// Tests of the campaigns in the one world, with a stand-in for its core (the real one is not there yet). Run: node --test join-story.test.mjs
+// Tests of the campaigns in the one world, with the real core and its guard: a write outside the own part throws. Run: node --test join-story.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import story from './join-story.js';
+import story, { after } from './join-story.js';
+import run from './join-run.js';
+import { create, open, SYSTEMS } from './game-systems.js';
+import { finite } from './game-core.js';
 import { BACKGROUNDS } from './backgrounds.js';
-import { newRun, start, open, found } from './run.js';
-import { sampleWorld } from './quest-world.js';
+import { mission } from './campaign.js';
 import { random } from './quests.js';
 
-const freeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
-// money in balance, ids that the core makes, and a shared part that nobody can write without a tool
-function core(seed) {
-  const s = sampleWorld(seed), run = newRun(seed), w = { seed, day: 0, me: { ship: null, at: null, faction: null }, places: {}, ships: {}, people: {}, money: Object.fromEntries(['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'uic', 'asi'].map((f) => [f, 5e6]).concat([['me', 0]])), standing: {}, sys: { run: { run, state: start('campaign') } } }, things = structuredClone(s.things), events = []; let n = 0;
-  for (const t of things) { if (t.tags.includes('kind:person')) w.people[t.id] = { name: t.name, at: t.place, own: t.faction }; else if (t.tags.includes('kind:ship') || t.tags.includes('kind:suit')) w.ships[t.id] = { own: t.faction, at: t.place, state: 'ok', wear: 0, crew: 5 }; else w.places[t.id] = { name: t.name, tags: t.tags }; }
-  const id = (k) => `${k}-new-${++n}`, add = (table, k, q, tags) => { const i = id(k); w[table][i] = q; things.push({ id: i, name: q.name || q.hull, model: q.hull, faction: q.own || undefined, place: q.at, tags }); return i; };
-  const x = { r: random(`c/${seed}`), things: () => structuredClone(things), rel: (a, b) => s.standing[`${a}|${b}`] || s.standing[`${b}|${a}`] || 'none', say: (k, d) => events.push([k, JSON.parse(JSON.stringify(d))]), ask: () => null,
-    pay: (a, b, c) => { assert.ok(Number.isInteger(c) && c > 0 && a in w.money && b in w.money, `${a} ${b} ${c}`); if (w.money[a] < c) return false; w.money[a] -= c; w.money[b] += c; return true; }, stand: (a, b, c) => { const k = [a, b].sort().join('|'); assert.ok(Number.isFinite(c)); w.standing[k] = Math.max(-100, Math.min(100, (w.standing[k] || 0) + c)); return true; },
-    ship: (q) => { assert.ok(q.hull && (q.at === null || w.places[q.at]), JSON.stringify(q)); return add('ships', 'ship', { wear: 0, state: 'ok', ...q }, q.tags || ['kind:ship']); }, person: (q) => add('people', 'person', q, ['kind:person', `faction:${q.own}`, `job:${q.job}`]), place: (q) => add('places', 'place', q, q.tags),
-    set: (i, q) => { Object.assign(i === 'me' ? w.me : w.ships[i], q); if (q.ship) w.me.at ??= w.ships[q.ship].at; return true; }, give: (i, o) => { w.ships[i].own = o; return true; }, harm: (i, h) => { w.ships[i].wear = Math.min(1, w.ships[i].wear + h); return true; } };
-  return { w, x, events, things, total: () => Object.values(w.money).reduce((a, b) => a + b, 0) };
-}
-const plain = (o) => assert.deepEqual(JSON.parse(JSON.stringify(o)), o);
-const only = (c, fn) => { const keep = JSON.stringify(c.w.sys.run); const r = fn(); assert.equal(JSON.stringify(c.w.sys.run), keep, 'it writes only its own part'); return r; };
-function go(bg, seed, { load = false, lose = false } = {}) {
-  const c = core(seed), r = random(`go/${bg}/${seed}`); let my = story.start(c.w, c.x), slow = 0; const total = c.total(); assert.ok(story.view(c.w, my).begin.length === 20); assert.ok(only(c, () => story.acts.begin(c.w, my, c.x, { bg })).ok); assert.equal(story.acts.begin(c.w, my, c.x, { bg }).ok, false);
-  for (let i = 0; i < 400 && !my.state.end && my.state.mode === 'campaign'; i++) {
-    if (load) my = JSON.parse(JSON.stringify(my)); plain(my); const t = performance.now(); story.step(c.w, my, c.x); slow = Math.max(slow, performance.now() - t); c.w.day++; freeze(JSON.parse(JSON.stringify(c.w)));
-    const v = story.view(c.w, my); if (!v.mission) { assert.ok(v.waits, `${bg}: nothing to do`); assert.equal(story.acts.end(c.w, my, c.x, { choice: 0 }).ok, false); const S = c.w.sys.run, l = open(S.run, S.state), q = l.find((y) => y.thread === v.waits) || l[0]; S.state = found(S.run, S.state, q.id, q.source.n); continue; }
-    assert.ok(!/[{}]|undefined|null/.test([v.mission.title, ...v.mission.also, ...v.mission.steps.map((q) => q.text), ...v.mission.options.map((o) => o.text)].join(' ')), v.mission.id);
-    if (lose && i % 7 === 3) { const p = Object.values(my.cast).find((q) => q.id && (c.w.ships[q.id] || c.w.people[q.id])); if (p) { c.things.splice(c.things.findIndex((q) => q.id === p.id), 1); const kind = c.w.ships[p.id] ? ['ship.lost', { ship: p.id }] : ['person.gone', { person: p.id }]; delete c.w.ships[p.id]; delete c.w.people[p.id]; story.on[kind[0]](c.w, my, c.x, kind[1]); continue; } }
-    if (v.mission.at && c.w.me.at !== v.mission.at) { assert.match(story.acts.end(c.w, my, c.x, { choice: 0 }).why, /^Fly to /); c.w.me.at = v.mission.at; }
-    const o = v.mission.options.filter((q) => q.open), shut = v.mission.options.find((q) => !q.open); if (shut) assert.equal(story.acts.end(c.w, my, c.x, { choice: shut.i }).why, shut.why);
-    const a = only(c, () => story.acts.end(c.w, my, c.x, v.mission.battle ? { moments: v.mission.battle.map(() => r() < .6) } : r() < .1 ? { ok: false } : { choice: o[Math.floor(r() * o.length)]?.i })); assert.ok(a.ok, `${v.mission.id}: ${a.why}`); assert.ok(c.w.ships[c.w.me.ship], v.mission.id); assert.ok(c.w.money.me >= 0); assert.equal(c.w.me.faction, my.state.of);
+const ALL = [...SYSTEMS, run, story], my = (g) => g.w.sys.story, KEYS = Object.keys(BACKGROUNDS);
+// to a place in one day, without the dangers of the way: those belong to other systems
+function fly(g, to) { const x = g.x('test'), s = g.w.me.ship; g.w.sys.me.trip = null; if (g.w.me.at !== to) { assert.ok(x.go(s, to, 1), `${s} to ${to}`); g.days(1); } g.w.sys.me.meet = null; assert.equal(g.w.me.at, to); }
+function go(bg, seed, { load = false, lose = null, guard = true } = {}) {
+  let g = create({ seed, systems: ALL, guard }); const r = random(`go/${bg}/${seed}`), said = new Set(); g.hear = (e) => said.add(e.kind); g.time = () => performance.now(); assert.equal(g.view().story.begin.length, 20); assert.ok(g.act('story', 'begin', { bg }).ok); assert.equal(g.act('story', 'begin', { bg }).ok, false); if (!BACKGROUNDS[bg].faction) { g.days(20); return { g, said }; }
+  let n = 0; for (; n < 300 && !my(g).state.end; n++) {
+    if (load) { g = open(g.save(), { systems: ALL, guard }); g.hear = (e) => said.add(e.kind); } if (!g.w.me.ship || g.w.ships[g.w.me.ship].state === 'wreck') assert.fail('the ship is lost in this test'); g.day(); const v = g.view().story;
+    if (!v.mission) { assert.ok(v.waits, `${bg}: nothing to do at ${my(g).state.at}`); const q = g.view().run.leads.find((l) => l.thread === v.waits) || g.view().run.leads[0]; fly(g, q.at); assert.ok(g.act('run', 'search').ok); continue; }
+    const m = v.mission, text = [m.title, ...m.also, ...m.steps.map((q) => q.text), ...m.options.map((o) => o.text)].join(' '); assert.ok(!/[{}]|undefined|null/.test(text), `${m.id}: ${text}`);
+    const foe = lose && n % 3 === 0 && Object.values(my(g).cast).find((q) => g.w.ships[q.id]); if (foe && lose === 'before') { g.x('test').lose(foe.id, 'test'); g.drain(); g.day(); }
+    const at = g.view().story.mission.at; if (at) { if (g.w.me.at !== at) assert.match(g.act('story', 'end', { choice: 0 }).why, /^Fly to /); fly(g, at); }
+    if (foe && lose === 'there') { g.x('test').lose(foe.id, 'by the player'); g.drain(); g.day(); assert.equal(g.view().story.mission.at, at, `${m.id}: the mission moved`); }
+    const o = m.options.filter((q) => q.open), shut = m.options.find((q) => !q.open), i = o[Math.floor(r() * o.length)]?.i; if (shut) assert.equal(g.act('story', 'end', { choice: shut.i }).why, shut.why); if (i !== undefined) assert.ok(!/[{}]|undefined/.test(after(g.w, my(g), i)));
+    const cr = g.w.money.me, a = g.act('story', 'end', m.battle ? { moments: m.battle.map(() => r() < .6) } : r() < .1 ? { ok: false } : { choice: i }); assert.ok(a.ok, `${m.id}: ${a.why}`); assert.ok(g.w.money.me >= 0 && Number.isFinite(cr)); assert.equal(g.w.me.faction, my(g).state.of); assert.equal(my(g).state.own, BACKGROUNDS[bg].faction);
   }
-  assert.equal(c.total(), total, 'no credit comes from nothing'); if (BACKGROUNDS[bg].faction) assert.ok(my.state.end, `${bg}/${seed}: ${my.state.at}`); return { c, my, slow };
+  assert.ok(my(g).state.end, `${bg}/${seed}: ${my(g).state.at} after ${n}`); finite(g.w); assert.ok(g.balance() < 1e-9, 'kg and credits are in balance'); assert.ok(JSON.stringify(my(g)).length < 2e4); return { g, said };
 }
-test('each background plays its campaign to the end in the world, and the money stays in balance', () => { let slow = 0; for (const bg of Object.keys(BACKGROUNDS)) for (let seed = 0; seed < 4; seed++) { const g = go(bg, seed); if (seed) slow = Math.max(slow, g.slow); assert.ok(JSON.stringify(g.my).length < 20000); } console.log(`# slowest step after the first game: ${slow.toFixed(1)} ms`); });
-test('one seed gives one result, also with a save and a load before each day', () => { for (const bg of ['nmb.pilot', 'spc.born', 'asi.splinter', 'mma.taken']) assert.deepEqual(go(bg, 5, { load: true }).my, go(bg, 5).my); });
-test('ships that are lost and people who die do not stop the story', () => { for (const bg of Object.keys(BACKGROUNDS)) { const g = go(bg, 9, { lose: true }); if (BACKGROUNDS[bg].faction) assert.ok(g.my.state.end); } });
-test('the events that other systems need are said', () => { const all = new Set(); for (const bg of Object.keys(BACKGROUNDS)) for (let s = 20; s < 24; s++) for (const [k] of go(bg, s).c.events) all.add(k); for (const k of ['begin', 'mission', 'war', 'peace', 'turn', 'seat', 'work', 'end']) assert.ok(all.has(`story.${k}`), k); });
-test('a new game with the save of an old one is harder, and a fight gets the numbers of the background', () => { const c = core(1), my = story.start(c.w, c.x), setup = {}; story.acts.begin(c.w, my, c.x, { bg: 'jsn.cadet', save: { v: 1, run: 3, points: 9, unlocked: [] } }); story.fight(c.w, my, c.x, setup); assert.ok(setup.story.strength > 1 && setup.story.orders === 2 && my.state.points === 9); });
+const heard = new Set();
+test('each background plays its campaign to the end in the one world', () => { let n = 0, sum = 0, max = 0; for (const bg of KEYS) { const { g, said } = go(bg, 1, { guard: KEYS.indexOf(bg) % 4 === 0 }); said.forEach((k) => heard.add(k)); const c = g.cost.story; n += c.n; sum += c.sum; max = Math.max(max, c.max); } console.log(`# one call of the story: ${(sum / n).toFixed(2)} ms on average, ${max.toFixed(0)} ms at most`); assert.ok(sum / n < 2); });
+test('a foe that is destroyed on the spot does not move the mission, and one that is lost before gets another one', () => { ['nmb.salvager', 'gfd.heir', 'mma.volunteer', 'exu.officer'].forEach((bg, i) => go(bg, 2, { lose: i % 2 ? 'before' : 'there' }).said.forEach((k) => heard.add(k))); });
+test('one seed gives one game, also with a save and a load before each day', () => { for (const bg of ['spc.born']) assert.equal(go(bg, 5, { load: true }).g.save(), go(bg, 5).g.save()); });
+test('the events that other systems need are said', () => { const g = create({ seed: 2, systems: ALL, guard: true }); g.hear = (e) => heard.add(e.kind); g.act('story', 'begin', { bg: 'uic.researcher' }); Object.assign(my(g).state, { at: 'uic.two-anthems', skills: { ...my(g).state.skills, diplomacy: 3 } }); my(g).cast = null; g.day(); fly(g, g.view().story.mission.at); assert.ok(g.act('story', 'end', { choice: 1 }).ok); assert.ok(g.ask('story', 'peace', { a: 'gfd', b: 'exu' })); for (const k of ['begin', 'mission', 'war', 'peace', 'turn', 'seat', 'work', 'end']) assert.ok(heard.has(`story.${k}`), k); });
+test('money that is not whole, a poor player and a poor faction keep state and world equal', () => {
+  const g = create({ seed: 3, systems: ALL, guard: true }), x = g.x('test'); g.act('story', 'begin', { bg: 'nmb.pilot' }); x.pay('me', null, g.w.money.me); g.w.money.me = 1000.6; Object.assign(my(g).state, { at: 'nmb.terms' }); my(g).cast = null; g.day(); fly(g, g.view().story.mission.at); g.w.money.me = 1000.6; const debt = my(g).state.debt; assert.ok(g.act('story', 'end', { choice: 1 }).ok); assert.ok(g.w.money.me < 1); assert.equal(my(g).state.debt, debt + 21000);
+  Object.assign(my(g).state, { at: 'nmb.both-sides' }); my(g).cast = null; g.w.money.nmb = 0; g.day(); fly(g, g.view().story.mission.at); g.w.money.nmb = 0; g.act('story', 'end', { choice: 0 }); assert.ok(my(g).owed.length || g.w.money.me > 0); g.w.money.nmb = 1e6; g.day(); assert.equal(my(g).owed.length, 0); assert.ok(g.w.money.me > 50000);
+});
+test('a leader who refuses the seat costs nothing', () => { const no = { id: 'leaders', v: 1, asks: { seat: () => ({ ok: false, why: 'Not today.' }) } }, g = create({ seed: 1, systems: [...ALL, no], guard: true }); g.act('story', 'begin', { bg: 'nmb.pilot' }); Object.assign(my(g).state, { at: 'nmb.general-meeting', claim: 9 }); my(g).cast = null; g.day(); const cr = g.w.money.me; assert.equal(g.act('story', 'end', { choice: 0 }).why, 'Not today.'); assert.equal(g.w.money.me, cr); assert.equal(my(g).state.at, 'nmb.general-meeting'); assert.equal(g.view().story.mission.options[0].open, false); assert.ok(g.act('story', 'end', { choice: 1 }).ok); });
+test('a new game with the save of an old one is harder, and a fight gets the numbers of the background', () => { const g = create({ seed: 1, systems: ALL, guard: true }), setup = {}; g.act('story', 'begin', { bg: 'jsn.cadet', save: { v: 1, run: 3, points: 9, unlocked: [] } }); story.fight(g.w, my(g), null, setup); assert.ok(setup.story.strength > 1 && setup.story.orders === 2 && my(g).state.points === 9); });

@@ -72,7 +72,7 @@ export function begin({ bg, seed = 0, family, save } = {}) {
 export const current = (s) => (s.end ? null : mission(s.at));
 export const waiting = (s, links = LINKS) => { const m = current(s); return m?.waits && !links.thread(m.waits) ? m.waits : null; };
 export const choice = (m) => m.steps.find((x) => x.do === 'choose') || null;
-export const options = (s) => (choice(current(s) || { steps: [] })?.options || []).map((o, i) => ({ i, text: o.text, open: holds(s, o.if), why: holds(s, o.if) ? '' : o.why }));
+export const options = (s) => (choice(current(s) || { steps: [] })?.options || []).map((o, i) => ({ i, text: o.text, open: holds(s, o.if) && !(o.seat && s.refused), why: !holds(s, o.if) ? o.why : o.seat && s.refused ? s.refused : '' }));
 
 const clamp = (x) => Math.max(-10, Math.min(10, x));
 const pays = (s, n) => { const left = s.money - n; return left >= 0 ? { ...s, money: left } : { ...s, money: 0, debt: s.debt - left }; }; // money that is not there becomes a debt
@@ -95,7 +95,7 @@ function gain(s, g) {
 }
 function effects(s, o, links) {
   let z = { ...s };
-  if (o.seat) { const a = links.seat({ faction: s.of, how: o.seat === true ? 'campaign' : o.seat, own: s.of === s.own, body: s.body, claim: s.claim }); if (!a.ok) return { ...s, refused: a.why || 'They say no.' }; z.leads = s.of; } // a refusal changes nothing else: the screen shows the reason, not `then`
+  if (o.seat) z.leads = s.of;
   const m = BACKGROUNDS[s.bg].mods;
   if (o.set) z.set = { ...z.set, ...Object.fromEntries([o.set].flat().map((k) => [k, true])) };
   if (o.claim) z.claim += o.claim;
@@ -114,7 +114,9 @@ export function finish(s, { ok = true, choice: pick, moments = [], ship } = {}, 
   if (m.moments) { const n = score(s, m, moments), r = m.results.find((x) => n >= x.from); z = { ...z, tier: r.tier, ship: r.ships?.includes(ship) ? ship : r.ship, hull: 100, crew: r.crew, debt: z.debt + r.debt }; z = effects(gain(z, r.gain), { set: r.set }, links); }
   else if (!ok) { const f = m.fail; z = effects(spend(z, f.cost, m), f, links); next = f.next || next; }
   else {
-    const c = choice(m); if (c) { o = c.options[pick]; if (!o || !holds(s, o.if)) return s; if (o.go && o.go.split('.')[0] !== s.of && s.turned) return s; z = spend(z, o.cost, m); }
+    const c = choice(m); if (c) { o = c.options[pick]; if (!o || !options(s)[pick].open) return s;
+      if (o.seat) { const a = links.seat({ faction: s.of, how: o.seat === true ? 'campaign' : o.seat, own: s.of === s.own, body: s.body, claim: s.claim }); if (!a.ok) return { ...s, refused: a.why || 'They say no.' }; } // it costs nothing, the mission goes on, and this option is closed
+      if (o.go && o.go.split('.')[0] !== s.of && s.turned) return s; z = spend(z, o.cost, m); }
     z = gain(z, { money: m.pay || 0 }); if (o) { z = effects(gain(z, o.gain), o, links); if (o.go) next = o.go; }
   }
   z.log = [...s.log, { id: m.id, ok: m.moments ? z.tier : ok, ...(o && { choice: pick }) }];
