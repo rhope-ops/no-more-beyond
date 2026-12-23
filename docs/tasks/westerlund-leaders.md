@@ -32,3 +32,21 @@
 - The hunt makes the game unplayable. It starts only with knowledge, and its form is data (`HUNT`), also whether giving the thing away ends it (not confirmed).
 
 **Test** (`leaders*.test.mjs`): 200 seeds with the stand-in; the real war with 3 seeds and 120 days (a year takes 20 s). Different play, different standing; each sandbox route finished in each seed by a player who works for it, never by one who does not confirm, and never by one who confirms everything but has not earned it; in the campaign only the quest line with the right choices works; no leader has a memory without a witness; an unseen deed leaves leaders, news and gates the same; a dead leader changes policy; a decree changes `war.foes` and the real war obeys; a broken promise costs; save and load of `C` give the same leaders. Campaign: own faction, another one (No More Beyond to UIC), routes shut and open again after "stay", both values of `SPLINTER`.
+
+## Part 2: politics inside each faction (the Maintainer's list, 2026-12-23: "politics (internal and external)", relayed by the coordinator)
+
+**Outcome.** Each faction has two to four sides that want different things, rise and fall, and pull the policy. The player can back one, set two against each other, or become their victim; in office the player has the same sides below. Done: the tests below pass.
+
+**Problem.** Leaders have values, but nobody stands behind them, so a death changes policy by luck and a rule has no pressure from below.
+
+**Designs.** (1) Labels on leaders only: cheap, but nothing rises or falls. (2) Sides as data with one number, strength (sum 1 in each faction); leaders belong to a side, and strength weighs in votes, successions and policy. (3) Sides with own people, money and plans: a second system, against the order. **Choice: 2.**
+
+**Shape** (`leaders-sides.js`, table `SIDES` in `leaders-data.js`)
+- Sides: Union parties (Order, Homes, Open Hand), Federation (the Sword, the Purse, the Old Houses behind different heirs), the four families, Navy (Shield, Envoys), No More Beyond departments (Salvage, Security, Trade), UIC (Archive, Wards), The Congress (Openers, Keepers), the Reach (Hungry, Devout), the ASI (its own open calculations; no player can back one, except the splinter).
+- Each side has values and what feeds it: losses, victories, trade, peace, Xenoform finds, all only from news that is home. Strength moves slowly; a side far down falls out of the seats at the next choice; the one far up tries for the top: vote of no confidence, plot, split of a family council, walk-out.
+- The player: `back(C, f, side, { money })`, deeds that a side likes, `expose(C, f, side)` with a known deed as proof, `incite(C, f, a, b)`. All leaders hear of open backing; secret backing can come out. The side that loses by it works against the player (this replaces the lone rival's words, same `harm`).
+- In office the player sees the strength of the sides and pays for each decree that a strong side hates: unrest, which replaces the plot of the Federation alone; at 1 the form of rule removes the player in its own way.
+
+**What can go wrong.** Two systems for one thing: so `harm` and `plot` move into this one. A side wins for good: strength has a floor of .1 and a pull to the middle. Leaks: it reads only `C.news`, `C.weary` and own losses.
+
+**Test.** Sides rise and fall in each faction over 40 games and none leads in all; backing raises the backed one and changes the next succession more often than chance; the harmed side acts against the player; a player in office who serves no side falls, one who balances holds two years; unseen backing moves nobody.
