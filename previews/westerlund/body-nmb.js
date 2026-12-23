@@ -1,6 +1,6 @@
 // No More Beyond: xenohumans, robots and AI. The oversuit: one gleaming skin of black pearl, as on their hulls, from the neck to the boots that opens only at the joints, gravity boots, and on the back a reactor with a laser on a short arm. A xenohuman is 1.95 m tall, long in the limbs.
 import { bake } from './body.js';
-import { Maker, S, shape, wrinkle, glove, boot, hoop, patch, tool, rifle, heads, hel, HC } from './body-suit.js';
+import { Maker, S, shape, wrinkle, glove, boot, hoop, patch, tool, rifle, torch, heads, hel, HC } from './body-suit.js';
 import { HUMAN, add, sub, mul, unit, clamp, mix, magnetWalk, stand, work } from './body-move.js';
 const { sin, cos, PI, min, max, abs } = Math, TAU = PI * 2;
 const PAL = { suit: '#24262d', skin: '#aaa4b8', white: '#aaa4b8', hull: '#aaa4b8', hull2: '#5d5f6a', dark: '#14161a', steel: '#9a9da4', glove: '#26282e', grip: '#17181b', boot: '#8f8a9c', sole: '#1c1d20', visor: '#2a2140', nev: '#9a6cff', lit: '#a884ff', hose: '#1d1e22' };
@@ -32,4 +32,4 @@ const oversuit = () => dress().build();
 // the same person in one pose inside a solid model (rig-nmb.js), about 13,000 triangles
 const kept = {}; export const still = (k, raid) => { const mk = kept[raid] ??= dress(2.6, raid), q = stand(.1, XENO); q.look = [0, .03]; q.foot.forEach((f, i) => { f.p = [XENO.ball[0] - (raid && i ? .1 : 0), XENO.ball[1], (i ? -1 : 1) * .165]; f.yaw = .1; }); bake(k, mk, q); };
 export const GUN = { pivot: XENO.gear[1], nose: [.216, XENO.gear[1][1] + .03, XENO.gear[1][2]] };
-export const bodies = { oversuit, rifle: () => tool(XENO, PAL, rifle) };
+export const bodies = { oversuit, rifle: () => tool(XENO, PAL, rifle), torch: () => tool(XENO, { ...PAL, red: PAL.hull2 }, torch) };
