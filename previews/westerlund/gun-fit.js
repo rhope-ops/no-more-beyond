@@ -21,7 +21,7 @@ export const FIT = {
   'spc P role3': {'Point defence@-20,16,22': {up: 0.25}, 'Point defence@-20,16,-22': {up: 0.25}, 'Railgun@6,10,0': {up: 0.25}},
   'spc P role5': {'Point defence@-50,67,-13': {up: 0.25}},
   'spc P role7': {'Crane@-420,46,0': {up: 0.69}, 'Point defence@690,-32,0': {up: 0.5}},
-  'spc P role9': {'Crane@15,-21,53': {up: 0.75, amp: 0.32}, 'Mining laser@-75,-31,-51': {up: 0.3}, 'Mining laser@105,-31,-51': {up: 0.3}, 'Crane@15,-21,-53': {up: 0.75, amp: 0.32}, 'Mining laser@-75,-31,51': {up: 0.3}, 'Mining laser@105,-31,51': {up: 0.3}},
+  'spc P role9': {'Crane@15,-21,53': {up: 0.75, amp: 0.32}, 'Crane@15,-21,-53': {up: 0.75, amp: 0.32}},
   'spc P ship1': {'Crane@4,9,0': {up: 0.5}},
   'spc P ship2': {'Crane@74,22,0': {up: 0.72}},
   'spc P ship3': {'Crane@150,52,0': {up: 0.95}, 'Railgun@526,46,0': {up: 0.5}, 'Railgun@526,-46,0': {up: 0.5}},

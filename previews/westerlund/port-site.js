@@ -97,7 +97,7 @@ function lifts(u, S, most, turn) {
 }
 // ---------- the lines of the gear. One place for them: the survey tests these lines, port-fit.mjs tests them against the triangles, and port-view.js draws them
 // arm: straight from the deck, 'over' (level to a point over the grip, then down) or 'knee' (up to a joint and down again). bow: how far a hose swings to the side
-export const WAYS = { spc: { bow: .3 }, exu: { bow: .12 }, nmb: { bow: .2, arm: 'over' }, uic: { bow: .2 }, gfd: { bow: .25, arm: 'over' }, jsn: { bow: .08, arm: 'over' }, mma: { bow: .34, arm: 'knee' } };
+export const WAYS = { spc: { bow: .3 }, exu: { bow: .12 }, nmb: { bow: .2, arm: 'over' }, uic: { bow: .2, arm: 'knee' }, gfd: { bow: .25, arm: 'over' }, jsn: { bow: .08, arm: 'over' }, mma: { bow: .34, arm: 'knee' } };
 const hold = (x, a, b) => Math.min(b, Math.max(a, x));
 // points of one line in the frame of the berth, with the deck down at its ship. m: { shift, wide, dim }, t: the place on the hull, how: hose, arm or walk
 export function way(S, m, t, how) {
