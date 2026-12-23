@@ -484,3 +484,9 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - Order: "NMB didn't get new structures; i told you to make its ships into UIC and you did and gave UIC the new structures, but didnt redo NMB. do so now." (the Maintainer, 2026-12-23, about 5:55 AM Central)
 - Sounds tab: "you have multiple sounds with the same name that to me sound exactly the same all saying NEW in the sounds tab. there's no OLD to compare against." So each sound has one row, new beside old (the Maintainer, 2026-12-23, about 5:32 AM Central).
 - No More Beyond structures (the Maintainer, 2026-12-23, about 6:30 AM Central, dialog with the picture nmb-yards-2): "i like economies of scope too plus #1": the yards Lead Time, Work in Progress, Economies of Scope, Critical Path and the fort Exclusion Clause are approved. First real fight: "20 km: hard" (a good player wins about 79 %, auto 26 %).
+
+## The Demiurges (the Maintainer, 2026-12-23, through the coordinator)
+
+- Order: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
+- So "Precursor" and "Demiurge" are the same builders. The gates keep the name Precursor Gates until the Maintainer says more. What the Xenoforms are stays open in every text.
+- Proposal, not decided: the form language The Opening, the crew member Keeper, the 12 technologies and the rule for their use. Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.

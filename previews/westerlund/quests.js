@@ -5,12 +5,14 @@
 //   lost.then          'fail', 'skip' (the quest goes on without that role) or a step number
 //   options            of a choose step: [{ text, cost, gain? }]. Every option costs something. COSTS says what each word means
 //                      later: { days, text, cost } is a cost that the player learns only `days` days after that choice
+//   reward             { crew: 'keeper' }: a crew member that nobody can hire (KEEPER in demi-lore.js). pay stays a number
 //   faction            of a hand-made quest: whose voice it is. frame: of a template, the kind of state it uses
 //   text               {role} {role.at} (the place it is at) {goods} {count} {days} {pay}
 // world: { seed, things: [...], standing: { 'gfd|exu': 'war' } }
 import { VOCAB, parse, fits, now, describe } from './tags.js';
 import { HAND } from './quests-hand.js';
 import { FRAMES } from './quests-frames.js';
+export const REWARDS = { crew: ['keeper', 'porter', 'warden'] };
 export const VERBS = ['go', 'talk', 'carry', 'mine', 'salvage', 'tow', 'scan', 'guard', 'disable', 'destroy', 'board', 'wait', 'choose'];
 const faction = (t) => [...now(t)].find((x) => x.startsWith('faction:'))?.slice(8), at = (t) => (now(t).has('kind:place') ? t.id : t.place);
 export const COSTS = { money: 'credits paid or given up', crew: 'people of your crew lost', lives: 'other people lost', hull: 'per cent of your hull', days: 'days lost', load: 'containers lost', bond: 'a role that does not deal with you again', standing: '{ faction: change below 0 }' };
@@ -36,6 +38,7 @@ export function faults(q) {
       for (const [k, v] of [...c, ...Object.entries(later?.cost || {})]) if (!COSTS[k]) out.push(`${w}: no cost "${k}"`); else if (k === 'bond') role(v, w); else if (k === 'standing') { if (!Object.keys(v).length || !Object.entries(v).every(([f, n]) => VOCAB.faction.includes(f) && n < 0)) out.push(`${w}: standing is { faction: below 0 }`); } else if (!(v > 0)) out.push(`${w}: ${k} must be above 0`);
       for (const [, k] of `${x.text || ''} ${later?.text || ''}`.matchAll(/\{(\w+)(?:\.at)?\}/g)) role(k, `${w}, option`); }
   });
+  if (q.reward && !(Object.keys(q.reward).join() === 'crew' && REWARDS.crew.includes(q.reward.crew))) out.push('reward: { crew: one of REWARDS.crew }');
   for (const r of roles) if (!/kind:place/.test(q.needs[r]) && !q.lost?.[r]) out.push(`lost: nothing says what happens when "${r}" is gone`);
   for (const [r, l] of Object.entries(q.lost || {})) { role(r, 'lost'); if (!l.text || !(l.then === 'fail' || l.then === 'skip' || (Number.isInteger(l.then) && l.then >= 1 && l.then <= q.steps.length))) out.push(`lost, ${r}: text and then ('fail', 'skip' or a step number) are necessary`); }
   return out;
@@ -59,7 +62,7 @@ export function make(q, world, seed = 0) {
   const named = (cost) => ({ ...cost, ...(cost.bond && { bond: c.cast[cost.bond].name }) });
   const steps = q.steps.map((s) => { const z = { ...s }; for (const k of ['count', 'days']) if (k in s) z[k] = num(s[k]); if (s.goods) z.goods = [s.goods].flat()[Math.floor(r() * [s.goods].flat().length)]; const same = q.steps.findIndex((x) => x !== s && x.goods === s.goods && s.goods); return { ...z, same }; });
   steps.forEach((s, i) => { if (s.same >= 0 && s.same < i) { s.goods = steps[s.same].goods; if (q.steps[s.same].count === q.steps[i].count || String(q.steps[s.same].count) === String(q.steps[i].count)) s.count = steps[s.same].count; } delete s.same; s.text = say(q.steps[i].text, s); if (s.options) s.options = s.options.map((o) => ({ ...o, text: say(o.text), cost: named(o.cost), ...(o.later && { later: { ...o.later, text: say(o.later.text), cost: named(o.later.cost) } }) })); }); // the same goods in two steps are the same load
-  return { ok: true, id: q.id, by: q.by, title: say(q.title), cast: c.cast, steps, pay, lost: Object.fromEntries(Object.entries(q.lost || {}).map(([k, l]) => [k, { ...l, text: say(l.text) }])) };
+  return { ok: true, ...(q.reward && { reward: { ...q.reward } }), id: q.id, by: q.by, title: say(q.title), cast: c.cast, steps, pay, lost: Object.fromEntries(Object.entries(q.lost || {}).map(([k, l]) => [k, { ...l, text: say(l.text) }])) };
 }
 // What the player can be offered in this world now: hand-made quests that fit first, then `n` from the templates
 export function offers(world, n = 4, seed = 0) { const hand = [], gen = [], r = random(`${world.seed}/${seed}/offers`); for (const q of QUESTS.filter((x) => x.by === 'hand')) { const m = make(q, world, seed); if (m.ok) hand.push(m); } for (const q of mix(QUESTS.filter((x) => x.by === 'template'), r)) { if (gen.length >= n) break; const m = make(q, world, seed); if (m.ok) gen.push(m); } return [...hand, ...gen]; }
@@ -74,7 +77,7 @@ export function play(m, { choose = () => 0, lost = () => null } = {}) {
     const s = m.steps[i++]; if (gone.has(s.role) || gone.has(s.to)) continue;
     seen.push(s.text); if (s.do !== 'choose') continue; const o = s.options[choose(s)]; costs.push(o.cost); if (o.later) later.push(o.later);
   }
-  return { done: true, pay: m.pay, costs, later, seen };
+  return { done: true, pay: m.pay, ...(m.reward && { reward: m.reward }), costs, later, seen };
 }
 export { describe };
 export const QUESTS = [...HAND, ...FRAMES];

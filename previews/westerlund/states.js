@@ -18,12 +18,13 @@ const WAY = {
   jsn: { grow: 'slab', look: { fresh: '#030405', glow: '#8fb4ff', truss: '#4a5058', mat: [.5, .6, 0, 0] } },
   cng: { grow: 'edge', look: { fresh: '#2a1a12', glow: '#ff6a1e', truss: '#3a3e42' }, cool: 4 },
   mma: { grow: 'root', look: { fresh: '#5a2420', glow: '#3a0f08', truss: '#6b3a34', mat: [.35, .1, 0, 4] }, beams: 'root' },
+  dem: { grow: 'there', look: { fresh: '#39414d', glow: '#000000', truss: '#15181d' }, cool: 6 },
   xft: { grow: 'there', look: { fresh: '#15131d', glow: '#000000', truss: '#2b2732' }, cool: 6 } };
 
 export class States {
   constructor(_, G, { scene = null, fleet = 'exu', kind = 'station', calm = false, capital = null } = {}) {
     const L = G.userData; this.G = G; this.L = L; this.fleet = fleet; this.kind = kind; this.calm = calm; this.way = WAY[fleet] || WAY.exu; this.capital = capital ?? !!(L.colony && L.len > 3400); /* only a capital is so large: more than 34 km */ this.scene = scene; this.id = 'work'; this.x = 0; this.idle = 0; this.seed = 1 + [...(L.name || 'a')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
-    this.list = STATES.filter(([id]) => id !== 'build' || !this.capital); this.metres = L.len * (L.unit || 1); this.say = ''; }
+    this.list = STATES.filter(([id]) => (id !== 'build' || !this.capital) && (fleet !== 'dem' || ['work', 'dead', 'hit', 'burn'].includes(id))); /* people do not build or repair a work of the Demiurges */ this.metres = L.len * (L.unit || 1); this.say = ''; }
   has(id) { return this.list.some((q) => q[0] === id); }
   length(id = this.id) { return { build: 48, repair: 24, burn: Math.round(min(75, max(24, 20 + 11 * Math.log10(max(1, this.metres / 100)) ** 1.35 * 2))) }[id] || 0; }
   set(id) { if (!this.has(id)) id = 'work'; if (this.held && id !== 'work') { this.id = id; this.start(); return this.at(0); } if (id === 'work') { this.back(); this.id = id; return this.at(0); } this.id = id; this.hold(); this.start(); this.at(0); }
