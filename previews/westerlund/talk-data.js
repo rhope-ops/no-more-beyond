@@ -18,7 +18,6 @@ export const SUBJECT = {
   bid: { name: 'Xenoform parts', kind: 'bid' },
   still: { name: 'What it costs', kind: 'still' },
 };
-// what each family of the Spacers Guild looks after at the table (leaders-data.js, families). Every other good: the haulers
 export const HOUSE = ['cng', 'exu', 'jsn', 'uic']; // who decides by a vote (rule most or weight in leaders-data.js) votes in a talk too, also on a leave that one leader could give. In leaders-talk.js one leader is enough: an open choice
 const say = (far, some, near, almost, yes, much, no, bye) => ({ far, some, near, almost, yes, much, no, bye });
 export const PEOPLE = {
@@ -46,8 +45,6 @@ export const PEOPLE = {
   gfd: { name: 'Audience before the throne', short: 'Federation', place: 'You go forward. Nobody told you to stop.', subjects: ['protection', 'goods', 'modules', 'pardon', 'work', 'loan', 'passage', 'ransom'], give: 'You lay down', get: 'You ask for', agree: 'Kneel and ask', leave: 'Go back',
     voice: { ...say('Who let this one in?', 'You may stand there. Not nearer.', 'You may come nearer.', 'The Emperor has seen you. Say it well.', 'It pleases us.', 'You are generous. It has been seen.', 'You are not received.', 'Walk backwards until the doors close.'), done: 'It is granted. Do not make us regret it.' } },
 };
-// the Intelligence buys Xenoform parts, and nobody understands its price. first: cr for one part, up: what silence adds, most: how often you can stay silent at most before it stops to want them (the seed decides, 2 to most)
-export const BID = { first: 90000, up: .5, most: 5 };
 // the Form: what it can take and give. pull: middle of what one thing is worth to it. The seed moves each by up to 60 %, and turns one of them into something that it hates. what: what really happens in the world; null: no system can do it yet
 export const STILL = {
   give: [['days', 'Eleven days', 3, { days: 11 }], ['credits', '4,000 credits', .4, { credits: 4000 }], ['name', 'The name of your ship', 4, null], ['seen', 'What you saw at Vane', 5, null], ['cook', 'Your cook, for one night', 6, null], ['fuel', 'A little of your nevenite', 2, { nevenite: 20 }]],

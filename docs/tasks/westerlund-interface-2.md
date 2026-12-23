@@ -59,11 +59,11 @@ Map of all screens: star system, world (hexes), ship and crew, talk, fight are t
 
 ## State (2026-12-23)
 
-- Base: the joined world (`game-systems.js`, all systems), two months old at the start. `talk.js` reads the leaders and changes the world only by acts: `trade` buy and sell, `leaders` call, ask, passage, gift. One purse, that of the core. The preview only: `room()` gives goods, credits and opinions, `visit()` puts the ship at the port.
+- Base: the joined world (`game-systems.js`, all systems), two months old at the start. `talk.js` reads the leaders and changes the world only by acts: `trade` buy and sell, `leaders` call, ask, passage, gift, hold, part. One purse, that of the core. The preview only: `room()` gives goods, credits and opinions, `visit()` puts the ship at the port.
 - Built: three proposals on five screens; talks with all eleven peoples. Pirates use `pirates-talk.js` by the act `answer`: each answer shows its price and its odds in words, and the voice in the noise is as clear as the odds are good.
 - Three rounds of criticism with pictures, two code reviews (6 MAJOR in pushed code, 1 in work in progress; all corrected, with tests). The corrections after round 3 and the pirates had no look by a fresh critic.
 - Kept against the critic: the white selected row (the Maintainer said yes to it in the ship hub l2), flat lists in the talks of proposal 3 (tilted ones were hard to read).
-- Samples without a rule: ransom, the Form, `HOUSE`, `BID` (the leaders session makes acts for `BID`). `GRUDGE` is gone: the leaders answer `favour`. Modules: the ship screen has a second list, one module in one model (`moduleModel` in `one-scene.js`: maker, level, what it does better, what it costs); four invented samples until the yard answers `ask('yard', 'module', { id })`. The own ship is a stand-in model until the session of the ship hub delivers.
+- Samples without a rule: ransom (the rescue session makes `held` and `ransom`), the Form, `HOUSE`. `BID` is gone: the leaders have the ask `bid` and the acts `hold` and `part`. `GRUDGE` is gone: the leaders answer `favour`. Modules: the ship screen has a second list, one module in one model (`moduleModel` in `one-scene.js`: maker, level, what it does better, what it costs); four invented samples until the yard answers `ask('yard', 'module', { id })`. The own ship is a stand-in model until the session of the ship hub delivers.
 - NOT RUN: a real graphics card, Firefox.
 
 ## Open choices
@@ -74,5 +74,5 @@ Map of all screens: star system, world (hexes), ship and crew, talk, fight are t
 | 2 | Congress, Union, Navy, Combine: who gives a leave | all of them vote, more than half (REC) · one leader is enough, as in `leaders-talk.js` now |
 | 3 | A family of the Spacers moves the price of its goods: 15 % less at most for a friend, 40 % more at most for one that it hates (`favour` of the leaders). What is above the price is a gift; below the price nobody sells | yes (REC) · no, only its cord shows it |
 | 4 | The Form takes things that are not goods: days, a name, a memory, one night of your cook | keep, with a real effect for each (REC, needs the crew and world sessions) · only goods and days |
-| 5 | The ASI: silence raises its offer by half each time, and after 2 to 5 times it takes nothing any more | yes (REC) · one fixed price |
+| 5 | The ASI: 45,000 cr for a part, each silence adds 22,500, after 2 to 5 times it takes nothing for 60 days, 3 parts at most in that time (rule of the leaders) | yes (REC) · one fixed price |
 | 6 | Opinion that the talks start with in the preview | only in `one.js`, so that each talk can be seen; the game uses the real opinion (told, not asked) |
