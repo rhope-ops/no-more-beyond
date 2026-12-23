@@ -53,16 +53,16 @@ const sink = (m, state, cause, say) => { if (m.state === state || m.state === 'd
 // A hit in part i. frac: energy that stayed in it / energy that destroys it. through: a plate was pierced, so fragments fly even when the part still works
 export function wound(crew, i, frac, through, r, cause, say) {
   const dead = 1 - Math.exp(-2 * Math.min(frac, 3)) + (through ? .05 : 0), hurt = dead + (through ? .15 : 0) + .3 * Math.min(1, frac); // sample: a destroyed part kills 86% of those in it
-  for (const m of crew) if (m.at === i && !m.go && m.state !== 'dead') { const x = r(); if (x < dead) sink(m, 'dead', cause, say); else if (x < hurt && m.state === 'fit') sink(m, 'hurt', cause, say); }
+  for (const m of crew) if (m.at === i && !m.go && !m.out /* outside: adrift.js */ && m.state !== 'dead') { const x = r(); if (x < dead) sink(m, 'dead', cause, say); else if (x < hurt && m.state === 'fit') sink(m, 'hurt', cause, say); }
 }
 // joules for each m2 at the skin, and what stands in the way for each member: kg/m2 of metal. Water of the citadel comes on top
-export function radiate(crew, list, flux, dt, cause) { for (const [m, metal] of list) { if (m.state === 'dead') continue; const tank = m.at === -1 && !m.go ? TANK : 0; m.dose += flux * dt * passes(metal, tank) * GRAY; m.ray = cause; m.harm = HARM; } }
+export function radiate(crew, list, flux, dt, cause) { for (const [m, metal] of list) { if (m.state === 'dead' || m.out) continue; const tank = m.at === -1 && !m.go ? TANK : 0; m.dose += flux * dt * passes(metal, tank) * GRAY; m.ray = cause; m.harm = HARM; } }
 // An electromagnetic pulse at second t: what has a circuit or a long nerve in it falls, and starts again after its share of sec. A person feels nothing
 export const stun = (m, t, sec, cause, say) => { if (!trips(m) || m.state === 'dead') return; if (able(m)) { m.was = m.state; m.wake = 0; sink(m, 'down', cause, say); } m.wake = Math.max(m.wake, t + sec * is(m).pulse); }; // who is down for another reason has wake Infinity
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 // One tick: dose works, machines wake, people walk. jobs: [[part index, p], ...] stations that need somebody, the most important first. shelter: everybody who can goes to the citadel, and stays there
 export function live(crew, t, dt, { jobs = [], shelter = false, citadel = [0, 0, 0] }, say) {
-  for (const m of crew) { if (m.state === 'dead') continue;
+  for (const m of crew) { if (m.state === 'dead' || m.out) continue;
     if (!soft(m) && m.dose > is(m).hard) { sink(m, 'dead', m.ray, say); continue; } if (m.wake && m.state === 'down' && t >= m.wake) { m.state = m.was || 'fit'; say('up', m, 'It starts again'); }
     if (soft(m) && m.dose * (m.harm || 1) / is(m).flesh >= 30 && m.state !== 'down') { m.fall += dt / fallTime(m.dose * (m.harm || 1) / is(m).flesh); if (m.fall >= 1) { sink(m, 'down', m.ray, say); m.wake = Infinity; } }
     if (m.go && able(m) && t >= m.go.t) { m.at = m.go.to; m.p = [...m.go.p]; m.go = null; say('arrive', m); } }

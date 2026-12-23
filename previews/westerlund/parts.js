@@ -20,7 +20,8 @@ export const PARTS = {
   lance: { kind: 'gun', arm: 'lance', over: OVER, mass: 260, mw: 0, beam: 30, draw: 200, cold: 5000, heat: 0, run: 'inter', seats: 1 }, lance3: { kind: 'gun', arm: 'lance', small: 'lance', over: HUGE, mass: 900, mw: 0, beam: 120, draw: 800, cold: 20000, heat: 0, run: 'inter', seats: 2 },
   lancex: { kind: 'gun', arm: 'lance', mass: 200, mw: 0, beam: 100, draw: 200, cold: 0, heat: 0, run: 'inter', seats: 1, breaks: 'It turns half of the heat into light and needs no cold side. No known law allows that.' }, // nevenite
   // the crew killers
-  beam: { kind: 'gun', arm: 'beam', mass: 120, mw: 16, beam: 8, heat: 8, run: 'inter', seats: 1, big: 'beam2' }, beam2: { kind: 'gun', arm: 'beam', small: 'beam', big: 'beam3', over: OVER, mass: 500, mw: 80, beam: 40, heat: 40, run: 'inter', seats: 1 }, beam3: { kind: 'gun', arm: 'beam', small: 'beam2', over: HUGE, mass: 1600, mw: 300, beam: 150, heat: 150, run: 'inter', seats: 2 },
+  // the particle beam: 20% more light than before, and as much less heat (the Maintainer, 2026-12-23: "strengthen the beam")
+  beam: { kind: 'gun', arm: 'beam', mass: 120, mw: 16, beam: 9.6, heat: 6.4, run: 'inter', seats: 1, big: 'beam2' }, beam2: { kind: 'gun', arm: 'beam', small: 'beam', big: 'beam3', over: OVER, mass: 500, mw: 80, beam: 48, heat: 32, run: 'inter', seats: 1 }, beam3: { kind: 'gun', arm: 'beam', small: 'beam2', over: HUGE, mass: 1600, mw: 300, beam: 180, heat: 120, run: 'inter', seats: 2 },
   emp: { kind: 'gun', arm: 'emp', mass: 60, mw: 16, beam: 8, heat: 8, run: 'inter', seats: 1, big: 'emp2' }, emp2: { kind: 'gun', arm: 'emp', small: 'emp', big: 'emp3', over: OVER, mass: 240, mw: 80, beam: 40, heat: 40, run: 'inter', seats: 1 }, emp3: { kind: 'gun', arm: 'emp', small: 'emp2', over: HUGE, mass: 800, mw: 300, beam: 150, heat: 150, run: 'inter', seats: 1 },
   cells: { kind: 'missiles', mass: 110, mw: 3, heat: 1, run: 'ai', load: 9 },
   // defence. store MJ, shed MW that cool the coil
