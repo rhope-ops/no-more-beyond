@@ -8,7 +8,7 @@ import { THREE, V, volume, NOISE } from './show-sky-kit.js';
 import { LEVEL } from './fx-core.js';
 
 const VERT = 'uniform mat4 uI;uniform vec2 uJ;varying vec3 vR;void main(){vec2 q=position.xy+uJ;vec4 a=uI*vec4(q,-1.,1.),b=uI*vec4(q,1.,1.);vR=b.xyz/b.w-a.xyz/a.w;gl_Position=vec4(position.xy,0.,1.);}';
-// the three settings of the page: size of the picture, and samples for each pixel. A drawing that would need longer than WAIT ms takes the next one
+// the three settings of the page: size of the picture, and samples for each pixel. A drawing that would need longer than WAIT ms on the clock takes the next one
 export const TIERS = [{ name: 'full', w: 1920, n: 4 }, { name: 'middle', w: 1600, n: 2 }, { name: 'light', w: 1280, n: 1 }], FIRST = 240, WAIT = 6000;
 const JIT = [[-.125, -.375], [.375, -.125], [-.375, .125], [.125, .375]], TILE = 96, BUDGET = 7;
 
@@ -30,13 +30,15 @@ export function field(S, body, uniforms = {}, o = {}) {
   // the second output is 1 / distance: it is 0 far away, and the middle value of two samples is still sensible
   const R = S.ctx.R, W = make('layout(location=1) out highp vec4 oDist;', 'gl_FragColor=c;oDist=vec4(D<1e8?1./D:0.,0.,0.,1.);', { depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor });
   const page = new THREE.Scene(), sheet = new THREE.Mesh(q.geometry, W), eye = new THREE.Camera(), old = new THREE.Matrix4(), pj = new THREE.Matrix4(), dot = new Uint16Array(4); sheet.frustumCulled = false; page.add(sheet);
-  let sizes = [], targets = [], at = 0, n = 0, tile = 0, tier = -1, floor = 0, perPixel = 0, from = 0, best = false, cold = true, ended = performance.now();
+  let sizes = [], targets = [], at = 0, n = 0, tile = 0, tier = -1, floor = 0, perPixel = 0, from = 0, best = false, cold = true, ask = false, steps = 0, least = Infinity, ended = performance.now();
   const target = (w) => { const t = new THREE.WebGLRenderTarget(w, Math.round(w * 9 / 16), { count: 2, type: THREE.HalfFloatType, depthBuffer: false }); t.scissorTest = true; return t; }, free = () => { for (const t of targets) t.dispose(); targets = []; };
   S.bin.push({ dispose: () => { free(); W.dispose(); } });
   const wish = () => Math.max(floor, LEVEL.lite || LEVEL.value <= .5 ? 2 : LEVEL.value < 1 ? 1 : 0);
   // one tile. The card does its work later than the page asks for it, so one pixel is read back: only then is the time true
   const draw = () => {
-    const t = targets[at], cols = Math.ceil(t.width / TILE), rows = Math.ceil(t.height / TILE), all = at ? cols * rows : 1, k = tile, J = at === sizes.length - 1 && TIERS[tier].n > 1 ? JIT[n % 4] : [0, 0], t0 = performance.now(), was = R.getRenderTarget(), clear = R.autoClear;
+    if (!at) R.readRenderTargetPixels(targets[0], 0, 0, 1, 1, dot); // work that is left from the last picture does not count
+    const t0 = performance.now();
+    const t = targets[at], cols = Math.ceil(t.width / TILE), rows = Math.ceil(t.height / TILE), all = at ? cols * rows : 1, k = tile, J = at === sizes.length - 1 && TIERS[tier].n > 1 ? JIT[n % 4] : [0, 0], was = R.getRenderTarget(), clear = R.autoClear;
     if (at) t.scissor.set((k % cols) * TILE, (rows - 1 - Math.floor(k / cols)) * TILE, TILE, TILE); else t.scissor.set(0, 0, t.width, t.height);
     u.uJ.value.set(J[0] * 2 / t.width, J[1] * 2 / t.height); u.uS.value = at === sizes.length - 1 ? 1 / Math.sqrt(TIERS[tier].n) : 1; W.blendAlpha = 1 / (n + 1); R.autoClear = false; R.setRenderTarget(t); R.render(page, eye); R.readRenderTargetPixels(t, Math.min(t.scissor.x, t.width - 1), Math.max(0, t.scissor.y), 1, 1, dot); R.setRenderTarget(was); R.autoClear = clear;
     const ms = performance.now() - t0, area = at ? Math.min(TILE, t.width - t.scissor.x) * Math.min(TILE, t.height - Math.max(0, t.scissor.y)) : t.width * t.height; q.info.cost += ms; q.info.longest = Math.max(q.info.longest, at ? ms : 0); if (!at) perPixel = ms / area;
@@ -48,6 +50,10 @@ export function field(S, body, uniforms = {}, o = {}) {
   const restart = () => { at = n = tile = 0; q.done = false; q.info = { tier: TIERS[tier].name, w: TIERS[tier].w, samples: TIERS[tier].n, cost: 0, longest: 0 }; from = performance.now(); };
   const setTier = (k) => { tier = k; free(); sizes = k === 2 ? [FIRST, TIERS[2].w] : [FIRST, 640, TIERS[k].w]; targets = sizes.map(target); restart(); };
   q.work = () => {
-    const cam = S.cam; cam.updateMatrixWorld(); const moved = !old.equals(cam.matrixWorld) || !pj.equals(cam.projectionMatrix); /* a finished picture costs nothing, so the setting changes only with the next one, and only down */ if (tier < 0) setTier(wish()); else if (moved && wish() > tier) setTier(wish()); if (moved) { old.copy(cam.matrixWorld); pj.copy(cam.projectionMatrix); look(cam); restart(); }
-    const now = performance.now(), rest = now - ended; if (cold) warm(); let spent = 0; const most = Math.max(BUDGET, Math.min(80, rest * .5)); /* a slow computer needs long for the rest of each picture, so the tiles get a share of that */ while (!q.done && spent < most) { const first = at === 0; spent += draw(); if (first) { const T = TIERS[tier], need = perPixel * T.w * T.w * 9 / 16 * T.n; if (need > WAIT && tier < 2 && !best) { floor = tier + 1; setTier(floor); spent = 0; } } } ended = performance.now(); };
+    const cam = S.cam; cam.updateMatrixWorld(); const moved = !old.equals(cam.matrixWorld) || cam.projectionMatrix.elements.some((x, i) => Math.abs(x - pj.elements[i]) > .003 * Math.abs(x)); /* a window of another size changes the shape by a part of a pixel */ /* a finished picture costs nothing, so the setting changes only with the next one, and only down */ if (tier < 0) setTier(wish()); else if (moved && wish() > tier) setTier(wish()); if (moved) { old.copy(cam.matrixWorld); pj.copy(cam.projectionMatrix); look(cam); restart(); }
+    // the page needs time for the rest of each picture too, so the tiles get only a share. The first steps of a film are slow for other reasons: the shortest rest of all is the true one, and nothing is decided before step 6
+    const rest = performance.now() - ended, share = (r) => Math.max(BUDGET, Math.min(80, r * .5)); steps++; if (steps > 1) least = Math.min(least, rest); if (cold) warm();
+    if (steps > 5 && ask && !best) { ask = false; const T = TIERS[tier], m = share(least), need = perPixel * T.w * T.w * 9 / 16 * T.n * (m + least) / m; if (need > WAIT && tier < 2) setTier(floor = tier + 1); }
+    let spent = 0; const most = share(rest); while (!q.done && spent < most) { if (at === 0) ask = true; spent += draw(); }
+    ended = performance.now(); };
   q.all = (full) => { best = !!full; if (best) { floor = 0; if (tier !== wish()) setTier(wish()); } do q.work(); while (!q.done); }; return q; }
