@@ -8,17 +8,17 @@
 **Designs.** (1) A picture that a shader works out alone, as for the ring: best detail, but it cannot break and is not a model. (2) The parts kit of the page: it can break, but it looks poor at 200 km. (3) Few large bodies as a mesh, and a shader that cuts plates, floors and openings of true size in each face, with their own shadows (the way of the wall of the ring).
 **Choice: 3.** The picture is then the model: the same bodies can be built, broken and lost one by one. Files: `kilo-forms.js` (bodies), `kilo-skin.js` (surface). The wall of the ring is on branch claude/westerlund-demiurge (`home-demis.js`); step 2 must prove that it works on a mesh. Nothing of the page changes.
 
-| Faction | Kind, and how it searches | Form A (length) | Form B (length) |
+| Faction | Kind, and how it searches | REC | Other form |
 |---|---|---|---|
-| Golden Federation | Sensor array: thousands of equal receivers obey one | One hollow wall of receivers; all of it looks at one keep (170 km) | Four walls of receivers on one spine, with the keep in the middle (264 km) |
-| No More Beyond | Temporal window: gravity from salvage holds a view of the past sky open | Two closed blades and a narrow window between them (190 km) | Two arms open like a compass, the past between them (193 km) |
-| UIC | Telescope for all, with laboratories | A white dish; the instruments stand over it on three masts (143 km) | A block of clear ice under a thin deck; rows of sensors in it see neutrinos (139 km) |
-| Jovian Systems Navy | Listening device: silent, it feels waves of gravity | Two black beams at a right angle, a tall slab at each end (2 x 228 km) | Three tall slabs on one black spine, light between them (260 km) |
-| Extrasolar Union | Telescope: people look, no machine decides | One mirror in an armored wedge with two doors (127 km) | One armored hull with nine mirrors behind a sun shade (250 km) |
-| The Congress | Listening device: each mind hears one part of the sky | One tall, even diamond with four slits from tip to tip (257 km) | An inverted pyramid, cut by fourteen slits (150 km) |
-| Perdition's Reach | Listening device, grown | A living skin, stretched in a closed hull of bone (140 km) | A net of nerve that grows from a rock it eats, bone over the stems (194 km) |
+| Golden Federation | Sensor array: thousands of equal receivers obey one | A. One wall of receivers goes round three quarters of a circle; the keep stands in the center (187 km) | B. Four walls of receivers on one spine (264 km) |
+| No More Beyond | Temporal window: gravity from salvage holds a view of the past sky open | A. Two closed blades and the window between them (190 km) | B. Two arms open like a compass (193 km) |
+| UIC | Telescope for all, with laboratories | C. A lens as thin as film: rings bend the light of a star to the house at the focus (243 km) | A. A white dish (143 km) |
+| Jovian Systems Navy | Listening device: silent, it feels waves of gravity | C. Two black slabs, three free masses in the gap, light between them (280 km) | A. Two black beams at a right angle (228 km each) |
+| Extrasolar Union | Telescope: people look, no machine decides | B. One armored hull with nine mirrors behind a sun shade (250 km) | none |
+| The Congress | Listening device: each mind hears one part of the sky | A. One tall, even diamond; four slits from tip to tip are the ear (257 km) | B. An inverted pyramid, cut by fourteen slits (150 km) |
+| Perdition's Reach | Listening device, grown | C. A body closed in swept bands of bone; hair cells feel each wave in one long cleft (266 km) | B. A cupped net of nerve that has split its rock (218 km) |
 
-Changed after review 1: both Federation forms, No More Beyond B, UIC B, Union B and both Reach forms are new bodies. Sizes: measured from the models.
+Sizes: measured from the models. Dropped after the reviews: Union A, Reach A, UIC B (ice), Navy B (three slabs on a spine). They are in the git history (`86247591`).
 
 The new order goes before the line "the capital colony is the largest structure that humans can build". The ASI enters where the power goes in: black slivers there first. The rock of the Reach is food, not a fort.
 
@@ -31,17 +31,17 @@ The new order goes before the line "the capital colony is the largest structure 
 **Steps.** 1 plan and review · 2 proof of the surface: own shadows on a mesh, and one broken body · 3 all 14, review 1 · 4 changes, review 2 · 5 changes, review 3 · 6 full pictures, table of choices, message to the coordinator.
 
 ## Choices for the Maintainer
-Nobody asks now; the coordinator collects this. Pictures: `previews/westerlund/stills/new/kilo-<faction>.jpg` (A left, B right) and one full picture of each REC (`kilo-<form>-near.jpg`). Three fresh reviews, the last before the final corrections. No picture reaches the ring yet: it has more fine detail at each distance.
+Nobody asks now; the coordinator collects this. Pictures in `previews/westerlund/stills/new/`: `kilo-<faction>.jpg` (REC on the left), `kilo-<form>-near.jpg` (each REC at full size), `kilo-cng-states.jpg` (Quorum: a third is built, and it runs).
 
-| Structure | REC | Why | Last review | What stays weak |
+| Structure | REC | Why | Last fresh review | What stays weak |
 |---|---|---|---|---|
-| The Crown | A | One wall that serves one keep shows command at once | at risk, B too | The hull looks a little violet; the outline of a shield |
-| The Due Date | A | Mass, wealth and a clear window | accepted (B at risk) | The far view shows a thin window |
-| Open Question | B | Nobody has it today, and its work is visible | accepted after fixes (A at risk) | One cloud band in the ice is strong |
-| The Long Watch | B | Slabs and light explain the machine without words | accepted (A at risk) | Very dark |
-| The Meridian | B | Nine mirrors give size and work | accepted (A refused: "open carton") | The plates look alike |
-| Quorum | A | The most severe and seamless form | at risk, B too | Little gives its size; the slit can look like a lamp |
-| First Nerve | B | It clearly grows | at risk (A refused: "mouth") | It can look like a sea fan |
+| The Crown | A | One wall serves one keep; the best outline | pass | Can look a little like a stadium |
+| The Due Date | A | Mass, wealth, a clear old sky | pass | The window can look like a picture |
+| Open Question | C | Nobody has it today; its work is visible | pass, narrow | The film can look like tiles |
+| The Long Watch | C | Pure slabs; masses and light explain it | pass | A square stack, but with a clear job |
+| The Meridian | B | Nine mirrors give size and work | pass | The end of the hull leaves the far picture |
+| Quorum | A | The most serious form; the strongest near picture | pass | From far, little gives its size |
+| First Nerve | C | The closed body of their ships; it clearly grew | pass, narrow | From far it can look like a seed pod |
 
-Options for each: REC · the other form · none, with a word on what to change.
-Models with all states come after the choice. A test showed that single bodies can leave a form and the rest stays whole.
+Options for each: REC · the other form · none, with a word on what to change. The other forms did not pass a review; they are there for the choice. No picture reaches the ring in light and depth; the near pictures of Quorum, The Long Watch and The Due Date come closest.
+**For the models:** three forms are over the goal of 60,000 triangles: UIC C 79,000, Reach B 212,000, and Reach C 51,000 plus about 3,100 hair cells in one draw. They need simpler shapes from far. All states come with the models.
