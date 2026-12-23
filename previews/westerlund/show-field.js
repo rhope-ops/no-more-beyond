@@ -2,13 +2,13 @@
 // The page plays the turn while the rules calculate it, tick by tick. The other captain plans with plan() and the habit of its faction, from what its own ship can see.
 import { Film, Stage, V } from './show-field-kit.js';
 import { Panel } from './show-field-view.js';
-import { match, outfit, start } from './field-battle.js';
+import { match, outfit } from './field-battle.js';
 import { signs, forecast, eyes } from './sight.js';
 import { block, world, hide, step as stepOut, shown, shadow } from './field.js';
 import { PLACES } from './field-data.js';
 import { shipFrom } from './shipdata.js';
 import { TICK } from './battle.js';
-import { defenses, TRIALS, autoOrders, fleeOrders, jump, trial as sample, add, empty, range, heat, NEV } from './play-choice.js';
+import { defenses, TRIALS, autoOrders, fleeOrders, jump, trial as sample, add, empty, range, heat, NEV, asked } from './play-choice.js';
 import { Eyes, ARMS, keep, orders as strikeList, onTarget, split, join, budget, late, guess, best, scans } from './play-plan.js';
 import { FAC } from './show-charts-kit.js';
 import { FightEar } from './sound-fight.js';
@@ -43,12 +43,12 @@ class Fight {
   brief() { this.m.next(); this.ready = true; this.v = this.m.view; this.warm = this.v.seen === 'now' ? [] : signs(this.b, 0); this.P = { S: [], guard: [], move: { what: 'hold' }, watch: null }; this.mode = 'brief'; this.idle = 0; this.table = { auto: empty(), flee: empty() }; this.runs = null; this.fleet ??= outfit(this.id, this.hulls); this.panel.mode('brief'); this.stage.mark(); this.stage.mark(); this.stage.pose(1); this.sel = 0; this.frame(); this.choice(); this.estimate(); }
   // the small fights run in a worker. Where the page may not start one, a timer makes one turn at a time here
   estimate() {
-    this.hush(); if (this.ctx.small) return; const seed = 7000 + this.games, skill = this.own && [.7 + this.own.skill, .6], slow = () => { if (this.dead || this.timer || this.mode !== 'brief') return; this.worker = null; this.timer = setInterval(() => { if (this.dead || this.mode !== 'brief' || this.table.flee.n >= TRIALS && this.table.auto.n >= TRIALS) this.hush(); else if (!document.hidden) this.think(); }, 30); };
-    try { const w = this.worker = new Worker(new URL('./play-worker.js', import.meta.url), { type: 'module' }), t = this.table; w.onmessage = ({ data }) => { if (this.worker !== w) return; if (data.end) { this.hush(); return; } add(t[data.how], data.row); if (this.mode === 'brief') this.choice(); }; w.onerror = (e) => { e.preventDefault(); if (this.worker !== w) return; w.terminate(); slow(); }; w.postMessage({ id: this.id, ships: this.fleet.map(({ spec, ...s }) => s), seed, n: TRIALS, skill, at: start(this.id, this.seed) }); } catch { slow(); }
+    this.hush(); if (this.ctx.small) return; const ask = asked(this.id, this.seed, this.games, this.own), slow = () => { if (this.dead || this.timer || this.mode !== 'brief') return; this.worker = null; this.timer = setInterval(() => { if (this.dead || this.mode !== 'brief' || this.table.flee.n >= TRIALS && this.table.auto.n >= TRIALS) this.hush(); else if (!document.hidden) this.think(); }, 30); };
+    try { const w = this.worker = new Worker(new URL('./play-worker.js', import.meta.url), { type: 'module' }), t = this.table; w.onmessage = ({ data }) => { if (this.worker !== w) return; if (data.end) { this.hush(); return; } add(t[data.how], data.row); if (this.mode === 'brief') this.choice(); }; w.onerror = (e) => { e.preventDefault(); if (this.worker !== w) return; w.terminate(); slow(); }; w.postMessage({ id: this.id, ships: this.fleet.map(({ spec, ...s }) => s), n: TRIALS, ...ask }); } catch { slow(); }
   }
   hush() { clearInterval(this.timer); this.timer = 0; this.worker?.terminate(); this.worker = null; }
   // one turn of one small fight for each picture of the screen
-  think() { const t = this.table, how = t.auto.n <= t.flee.n ? 'auto' : 'flee'; if (t[how].n >= TRIALS) return; this.runs ??= [how, sample(this.id, this.fleet, how, { at: start(this.id, this.seed) /* the distance of the fight on the screen */, seed: 7000 + t[how].n * 13 + this.games, ...(this.own && { skill: [.7 + this.own.skill, .6] }) })]; const q = this.runs[1].next(); if (!q.done) return; add(t[this.runs[0]], q.value); this.runs = null; this.choice(); }
+  think() { const t = this.table, how = t.auto.n <= t.flee.n ? 'auto' : 'flee'; if (t[how].n >= TRIALS) return; const ask = asked(this.id, this.seed, this.games, this.own); this.runs ??= [how, sample(this.id, this.fleet, how, { ...ask, seed: ask.seed + t[how].n * 13 })]; const q = this.runs[1].next(); if (!q.done) return; add(t[this.runs[0]], q.value); this.runs = null; this.choice(); }
   choice() {
     const { auto: a, flee: f } = this.table, S = this.b.sides[0], pc = (word, t) => { const [x, y] = range(t.good, t.n); return t.n < 4 ? 'The crew works it out' : `${word} ${Math.round(x * 20) * 5} to ${Math.round(y * 20) * 5}%`; }, few = (x) => (x < .5 ? 'no part' : `about ${Math.round(x)} part${Math.round(x) === 1 ? '' : 's'}`), v = this.v;
     this.panel.brief({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${WHO[v.foe.fleet]} ${SIZE[this.b.sides[1].ship.cls]}, ${km(v.d)} away. Time stands still.` : 'A ship can be near. Time stands still.', me: `<b>${S.ship.name}</b>, your ship: ${S.guns.filter((p) => p.ok).length} guns, ${this.stock()} missiles.${v.seen === 'now' && !this.own ? (this.place.mass > 1 ? ' Both ships have the same technology, but it carries more weapons.' : ' Both ships have the same technology.') : ''}`, home: !!this.own, cards: [
