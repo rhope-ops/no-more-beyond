@@ -46,17 +46,17 @@ export const CALM = 60; // mood of somebody who has no reason to complain (mood.
 // how each column looks in a save: one digit, or so many digits of base 36. The others are lists of numbers
 const COLUMNS = { id: 7, home: 1, kind: 1, dept: 1, rank: 1, role: 1, rare: 1, mood: 2, xp: 0, out: 0, days: 0 };
 const pack = (l, w) => (w ? l.map((x) => x.toString(36).padStart(w, '0')).join('') : l), unpack = (t, w) => (w ? Array.from({ length: t.length / w }, (_, i) => parseInt(t.slice(i * w, i * w + w), 36)) : t);
-const KEEP = ['faction', 'seed', 'next', 'fights', 'own', 'since', 'debt', 'air', 'brew', 'more', 'seen'];
+const KEEP = ['faction', 'seed', 'next', 'fights', 'own', 'since', 'debt', 'bill', 'air', 'away', 'brew', 'clock', 'talked', 'more', 'seen'];
 export class Crew {
   // own: the crew of the player. Only there do traits, mood, pay and perks count; every other crew is an average one, so the fights stay as they are tuned
-  // since: days since the last payday. debt: cr that were not paid. air: what deaths and victories left behind. brew: days since a mutiny is in the air (both mood.js). more: { id: { name, perk, special, notable } } for the few who have more to tell. seen: how often this crew did the same thing (deeds.js)
-  constructor(faction, seed = 1, own = false) { Object.assign(this, { faction, seed: seed >>> 0, next: 0, fights: 0, own, since: 0, debt: 0, air: 0, brew: 0, more: {}, seen: {} }); for (const k in COLUMNS) this[k] = []; }
+  // since: days since the last payday. debt: cr that were not paid. bill: the part of it from the last payday. air: what deaths and victories left behind. away: days since the last dock. brew: days since a mutiny is in the air (both mood.js). clock: days since this crew exists. talked: the day of the last talk with mutineers more: { id: { name, perk, special, notable } } for the few who have more to tell. seen: how often this crew did the same thing (deeds.js)
+  constructor(faction, seed = 1, own = false) { Object.assign(this, { faction, seed: seed >>> 0, next: 0, fights: 0, own, since: 0, debt: 0, bill: 0, air: 0, away: 0, brew: 0, clock: 0, talked: -999, more: {}, seen: {} }); for (const k in COLUMNS) this[k] = []; }
   get n() { return this.id.length; }
   add(kind, dept, xp = 0) { const had = this.names ??= new Set(this.id.map((_, i) => this.name(i))), like = (b) => nameOf(this.faction, kind, hash(this.seed, b)); let b = this.next; for (let k = 0; k < 200 && had.has(like(b)); k++) b++; this.next = b + 1; had.add(like(b)); // two people with one name do not serve on one ship
     return this.join({ id: hash(this.seed, b), home: this.faction, kind, dept, xp }); }
   // somebody who exists already: from another ship, a station, a pod or a quest. The person stays the same: name, traits and home go along
   join({ id, home = this.faction, kind = 'person', dept = 'deck', xp = 0, rank = 0, rare = 'ordinary', mood = CALM, days = 0, out = 0, more = null }) {
-    if (id == null) { id = hash(this.seed, this.next++); } this.id.push(id); this.home.push(Math.max(0, HOME.indexOf(home))); this.kind.push(KIND.indexOf(kind)); this.dept.push(DEPT.indexOf(dept)); this.rank.push(rank); this.role.push(HAND); this.rare.push(RARE.indexOf(rare)); this.mood.push(Math.round(mood)); this.xp.push(Math.round(xp)); this.out.push(out); this.days.push(days); if (more) this.more[id] = more; this.names?.add(this.name(this.n - 1)); return this.n - 1; }
+    if (id == null) { id = hash(this.seed, this.next++); } this.id.push(id); this.home.push(Math.max(0, HOME.indexOf(home))); this.kind.push(KIND.indexOf(kind)); this.dept.push(DEPT.indexOf(dept)); this.rank.push(rank); this.role.push(HAND); this.rare.push(RARE.indexOf(rare)); this.mood.push(Math.round(mood * 10) / 10); this.xp.push(Math.round(xp)); this.out.push(out); this.days.push(days); if (more) this.more[id] = more; this.names?.add(this.name(this.n - 1)); return this.n - 1; }
   who(i) { const id = this.id[i]; return { id, home: HOME[this.home[i]], kind: KIND[this.kind[i]], dept: DEPT[this.dept[i]], xp: this.xp[i], rank: this.rank[i], rare: RARE[this.rare[i]], mood: this.mood[i], days: this.days[i], out: this.out[i], more: this.more[id] || null }; }
   drop(gone) { const stay = this.id.map((_, i) => !gone.has(i)); this.id.forEach((b, i) => { if (!stay[i]) delete this.more[b]; }); for (const k in COLUMNS) this[k] = this[k].filter((_, i) => stay[i]); this.names = null; } // the numbers of the others change, so call it between fights only
   move(i, to) { const p = this.who(i); this.drop(new Set([i])); return to.join(p); }
@@ -67,7 +67,8 @@ export class Crew {
   fit(i) { return this.out[i] === 0; }
   learn(i, xp) { this.xp[i] = Math.min(need(this.cap(i)), this.xp[i] + Math.round(xp * rateOf(KIND[this.kind[i]], HOME[this.home[i]]))); }
   rest(days) { this.out = this.out.map((d) => (d > 0 ? Math.max(0, d - days) : d)); }
+  leads(dept, rank = 0, skill = 0) { return this.role.some((r, i) => r === LEADER && this.fit(i) && DEPT[this.dept[i]] === dept && this.rank[i] >= rank && this.skill(i) >= skill); } // is there a leader who can do that?
   bury() { this.drop(new Set([...this.out.keys()].filter((i) => this.out[i] < 0))); } // takes the dead and the lost off the list
-  save() { const o = { v: 2 }; for (const k of KEEP) o[k] = this[k]; for (const k in COLUMNS) o[k] = pack(this[k], COLUMNS[k]); return JSON.stringify(o); }
-  static load(text) { const o = JSON.parse(text); if (o.v !== 2) throw new Error(`This crew was saved by another version (${o.v}).`); const c = new Crew(o.faction, o.seed); for (const k of KEEP) c[k] = o[k]; for (const k in COLUMNS) c[k] = unpack(o[k], COLUMNS[k]); return c; } // version 1 was never on the page
+  save() { const o = { v: 2 }; for (const k of KEEP) o[k] = this[k]; for (const k in COLUMNS) o[k] = pack(k === 'mood' ? this[k].map((x) => Math.round(x * 10)) : this[k], COLUMNS[k]); return JSON.stringify(o); }
+  static load(text) { const o = JSON.parse(text); if (o.v !== 2) throw new Error(`This crew was saved by another version (${o.v}).`); const c = new Crew(o.faction, o.seed); for (const k of KEEP) c[k] = o[k]; for (const k in COLUMNS) c[k] = unpack(o[k], COLUMNS[k]); c.mood = c.mood.map((x) => x / 10); return c; } // version 1 was never on the page
 }

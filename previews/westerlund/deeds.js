@@ -4,7 +4,8 @@
 //   player.earn(did, { key, danger })
 // Every number is a sample, if the line does not say who decided it
 import { DEPT, levelAt, capOf, rateOf, need } from './people.js';
-import { NEEDS, DEPARTMENTS, nature } from './staff.js'; import { LINES, LINE, PERKS } from './perks.js';
+import { NEEDS, DEPARTMENTS, nature } from './staff.js'; import { LINES, LINE, PERKS, effects } from './perks.js'; import { ABILITIES } from './abilities.js';
+const SHOP = { ...PERKS, ...Object.fromEntries(Object.entries(ABILITIES).filter(([, A]) => A.line)) }; // what a free point can buy
 import { STRENGTH, MATCH } from './strength.js';
 
 export const PRESENT = 10, MOST = 100; // points for everybody who was there. The most that one department gets for one fight, so a long fight is no farm
@@ -40,18 +41,18 @@ export class Player {
   // extra: points that came from the run before. did: experience in each line. spent: steps that were bought
   constructor(o = {}) { Object.assign(this, { v: 1, name: '', kind: 'xeno', faction: 'nmb', xp: 0, did: {}, spent: {}, perks: [], given: [], extra: 0, seen: {}, leads: null }, o); }
   // a new run: a share of the points, free to use again, and what was unlocked (the Maintainer). The run session keeps the share (runsave.js). Unlocked perks cost nothing
-  static again(old, { points = 0, unlocked = [] } = {}) { const l = unlocked.filter((id) => PERKS[id]); return new Player({ name: old.name, kind: old.kind, faction: old.faction, extra: points, perks: [...l], given: [...l] }); }
+  static again(old, { points = 0, unlocked = [] } = {}) { const l = [...new Set(unlocked)].filter((id) => SHOP[id]); return new Player({ name: old.name, kind: old.kind, faction: old.faction, extra: points, perks: [...l], given: [...l] }); }
   get cap() { return capOf(this.kind, this.faction); }
   get level() { return levelAt(this.xp, this.cap); }
   get points() { return Math.floor(this.level / BONUS) + this.extra; }                                                                   // earned in all
   get free() { return this.points - Object.values(this.spent).reduce((a, b) => a + b, 0) - this.perks.filter((id) => !this.given.includes(id)).length; }
   skill(line) { return 2 + 4 * (levelAt(this.did[line] || 0, this.cap) - 1) / Math.max(1, this.cap - 1) + (this.spent[line] || 0); }     // it grows with what the player does, and each free point is one step
   spend(line) { if (!LINES[line] || this.free < 1) return false; this.spent[line] = (this.spent[line] || 0) + 1; return true; }
-  can(id) { const P = PERKS[id]; return !!P && !this.perks.includes(id) && this.free > 0 && this.skill(P.line) >= P.need; }
+  can(id) { const P = SHOP[id]; return !!P && !this.perks.includes(id) && this.free > 0 && this.skill(P.line) >= P.need; }
   buy(id) { return this.can(id) && !!this.perks.push(id); }
   lead(d) { return { rank: NEEDS.findLastIndex((l) => this.level >= l), skill: this.skill(LINE[d]) }; }
   // the fleet that this player can command. Command skill and title set it (the Maintainer): the rank follows from level and skill, and title() says what the player commands now
-  get hulls() { const c = this.skill('command'), k = this.level >= 12 && c >= 5 ? 3 : this.level >= 7 && c >= 4 ? 2 : this.level >= 3 ? 1 : 0; return HULLS[k]; }
+  get hulls() { const more = effects(this.perks).ships, c = this.skill('command'), k = this.level >= 12 && c >= 5 ? 3 : this.level >= 7 && c >= 4 ? 2 : this.level >= 3 ? 1 : 0; return HULLS[k] + more; } // a legend among the leaders can add more: effects(perksOf(crew)).ships
   // did: the points of the ship. The department that the player leads counts double, so the way to play shows in the skills
   earn(did, { key, danger: d = 1 }) { const x = d * fresh(this.seen, key) * rateOf(this.kind, this.faction), top = need(this.cap), by = {}; let all = 0; for (const q in did) { const line = LINE[q] || q; if (LINES[line]) by[line] = Math.max(by[line] || 0, did[q] * (q === this.leads ? 2 : 1)); } for (const l in by) { const p = by[l] * x; this.did[l] = Math.min(top, Math.round((this.did[l] || 0) + p)); all = Math.max(all, p); } this.xp = Math.min(top, this.xp + Math.round(all)); return x; }
 }
