@@ -41,7 +41,7 @@ const LEAD = { craft: [.008, .005, .003], build: .004, counter: .008, xeno: .02,
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const roll = (o) => { o.s = (o.s + 0x6D2B79F5) >>> 0; let t = o.s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, dice = (s) => { const o = { s: hash(s) }; return () => roll(o); };
 const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), round = (x) => Math.round(x / 10) * 10;
-export const START = Object.fromEntries([...FACTIONS, 'own'].map((f) => { const s = new Set(Object.keys(PARTS).filter((id) => PARTS[id].tier === 'basic' || id === 'plate')); if (f !== 'own') { for (const T of FIT) for (const v of Object.values(T)) if (Array.isArray(v)) s.add(v[0]); for (const id in PARTS) if (PARTS[id].from === f && PARTS[id].needs !== 'research') s.add(id); if (f === 'cng') s.add('relay'); } return [f, s]; })); // a faction can build what it flies and what it sells. The player begins with the basic tier
+export const START = Object.fromEntries([...FACTIONS, 'own'].map((f) => { const s = new Set(Object.keys(PARTS).filter((id) => PARTS[id].tier === 'basic' || id === 'plate')); if (f !== 'own') { for (const T of FIT) for (const v of Object.values(T)) if (Array.isArray(v)) s.add(v[0]); for (const id in PARTS) if ((PARTS[id].from === f || PARTS[id].civil) && PARTS[id].needs !== 'research') s.add(id); if (f === 'cng') s.add('relay'); } return [f, s]; })); // a faction can build what it flies and what it sells. The player begins with the basic tier
 const webs = new Map(); // the web follows from the seed, so it is made one time and never saved
 export const web = (f, seed, home = f) => { const k = `${f}|${seed}|${home}`; if (!webs.has(k)) { if (webs.size > 60) webs.clear(); webs.set(k, weave(f, seed, home)); } return webs.get(k); };
 function weave(f, seed, home) {
@@ -51,11 +51,14 @@ function weave(f, seed, home) {
   for (const g of [...FACTIONS, 'xft']) if (g !== f && g !== home) add(`counter:${g}`, 'counter', 1, 300, { foe: g, proof: [`foe:${g}`, 1.7], again: true, say: `How to fight against ${g === 'xft' ? 'the Xenoforms' : HOMES[g].name}` });
   for (const id in FINDS) add(`xeno:${id}`, 'xeno', 2, 1200, { find: id, proof: [`xft:${id}`, 1], gives: COPIES[home]?.[id] ? [COPIES[home][id]] : [], say: `${FINDS[id].name}: ${RESULTS[id][home].name}` });
   for (const id in DEMI) add(`demi:${id}`, 'demi', 3, 2500, { proof: [`demi:${id}`, 1], line: DEMI[id], say: `A work of the Demiurges: ${id}` });
-  for (const id in PARTS) { const P = PARTS[id]; if (START[f].has(id) || P.needs === 'research') continue; add(`part:${id}`, 'parts', P.tier === 'advanced' ? 3 : P.over >= 1000 ? 2 : 1, P.tier === 'advanced' ? 900 : P.over >= 1000 ? 500 : 250, { line: lineOf(P), gives: [id], all: P.small && T[`part:${P.small}`] ? [`part:${P.small}`] : [], say: P.name }); }
+  for (const id in PARTS) { const P = PARTS[id]; if (START[f].has(id) || P.needs === 'research' || P.civil) continue; add(`part:${id}`, 'parts', P.tier === 'advanced' ? 3 : P.over >= 1000 ? 2 : 1, P.tier === 'advanced' ? 900 : P.over >= 1000 ? 500 : 250, { line: lineOf(P), gives: [id], all: P.small && T[`part:${P.small}`] ? [`part:${P.small}`] : [], say: P.name }); }
   for (const t of Object.values(T)) for (const id of t.all) if (T[id].rank >= t.rank) t.rank = T[id].rank + 1; // the larger form comes after the smaller one
   // one of two or three earlier topics opens a later one. Which ones: the seed
   const L = Object.values(T), usable = L.filter((t) => ['craft', 'parts'].includes(t.field)); for (const t of L) { if (t.rank < 2 || t.fixed && t.rank < 3) continue; const near = usable.filter((q) => q.rank < t.rank && q.rank >= t.rank - 2 && q.id !== t.all[0]), own = near.filter((q) => q.line === t.line), n = 2 + (r() < .4); while (t.after.length < n && near.length) { const l = own.length && r() < .5 ? own : near, q = l.splice(Math.floor(r() * l.length), 1)[0]; if (!t.after.includes(q.id)) t.after.push(q.id); } }
-  const luck = Object.keys(FIELDS)[Math.floor(r() * 6)]; for (const t of L) if (!t.fixed) t.kg = round(t.kg * (.6 + r()) * (t.field === luck ? .7 : 1)); return { topics: T, luck };
+  const luck = Object.keys(FIELDS)[Math.floor(r() * 6)]; for (const t of L) if (!t.fixed) t.kg = round(t.kg * (.6 + r()) * (t.field === luck ? .7 : 1));
+  // workshops and rooms: last, and with an own roll, so that the rest of the web stays as it was before they came
+  const q = dice(`${seed}:${f}:civil`), first = L.filter((t) => t.field === 'craft' && t.rank === 1); for (const id in PARTS) { const P = PARTS[id]; if (!P.civil || START[f].has(id)) continue; const below = T[`part:${P.small}`]; add(`part:${id}`, 'parts', below ? below.rank + 1 : 1, round([150, 300, 900][P.form] * (.6 + q())), { line: 'life', gives: [id], all: below ? [below.id] : [], after: [first[Math.floor(q() * first.length)].id], say: P.name }); }
+  return { topics: T, luck };
 }
 
 // ---------- one laboratory
