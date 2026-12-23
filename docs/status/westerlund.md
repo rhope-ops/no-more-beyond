@@ -2,9 +2,12 @@
 
 Part 1 is on main (PR #146, 2026-12-22). In work: round 5 on claude/loving-turing-ahimfn (PR #149, open), its merge waits for the Maintainer's yes.
 
-State at `c14dde2` (2026-12-22 6:04 PM Central):
-- Tests of the preview: 5 of 170 fail, so the full lane and the `checks` run on PR #149 fail. `build.test.mjs` 3 (construction simulation), `tags.test.mjs` 2 (tags and quests: `content.js` is older than the models; `plenty-left` fits too few systems).
-- Child branches with commits that are not in `c14dde2`: `claude/westerlund-congress-stations` (5), `claude/westerlund-union-roles` (6), `claude/westerlund-music` (2).
+State at `4ed8458` (2026-12-23 2:15 AM Central):
+- The page (version `1798013518-f959`) and the speed test (version `1798013704-4816`) hold this code. Exception: `intel-film.js` and `show-world-intel.js` are the older pair on the page, because the newer film tells a false story (review). The intelligence session makes new films.
+- Tests: one is red, `intel-pair.test.mjs` "ships that are worth the same are an even fight". It waits for the Maintainer's answer: may it use all ship models of a size?
+- Open child branches: `claude/westerlund-intelligence` (new odds table, films, READY commit), `claude/westerlund-yards` (eight new yard and fort forms, the Maintainer chooses), `claude/westerlund-sounds` (waits for the Maintainer's words on the heavy sounds).
+- The sound packs (68 files, 75 MB) are on the page, not in git: `tools/music/westerlund_pack.py --mb 1.3`.
+- Not measured: frames per second on the Maintainer's laptop with this code; Firefox.
 - The files of the folder are listed in `CODEMAP.md`, "Westerlund preview".
 
 - Goal: a new look and sound for the 2499 direction, as an experiment. The current game does not change. Decisions: `docs/specs/westerlund-decisions.md`.
