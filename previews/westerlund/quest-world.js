@@ -31,5 +31,7 @@ export function sampleWorld(seed) {
   for (const t of things.filter((x) => x.model && x.faction !== 'xft' && x.faction !== 'cng' && x.faction !== 'asi' && x.live?.add.some((s) => s === 'state:wreck' || s === 'state:adrift'))) if (r() < .5) person(t.faction, 'survivor', places.find((p) => p.id === t.place));
   // a front: a place where armed ships of two factions at war are at the same time
   for (const p of places) { const armed = [...new Set(things.filter((t) => t.place === p.id && now(t).has('can:fight')).map((t) => t.faction))]; if (armed.some((a) => armed.some((b) => (standing[`${a}|${b}`] || standing[`${b}|${a}`]) === 'war'))) p.tags = [...p.tags, 'war:front']; }
+  // what the Demiurges left. Its own random source, and last in the list, so the rest of a system is the same with it and without it
+  const d = random(`system/${seed}/demi`), W = POOL['dem/work'] || []; if (d() < .4) { const m = W[Math.floor(d() * W.length)], at = places[Math.floor(d() * places.length)]; things.push({ id: 'work/0', name: m.name, model: m.model, faction: 'dem', place: at.id, tags: m.tags, hidden: m.hidden }); }
   return { seed, things, standing };
 }

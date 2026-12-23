@@ -605,3 +605,9 @@ Assumptions (the builder's, easy to change):
 - Beam: the particle beam itself gets more power (about 30 %, all three sizes in the same ratio), tuned to a gap of 20 points against people; the balance is measured again after it. The yes to the 200 Gy number of the test is not used: a measurement showed that it has no effect.
 - One game: the systems are joined now. First version: one star system where the player flies, fights, trades, is rescued and saves; every other system plugs into it later.
 - Pirates: no faction, as decided on 2026-12-21 (any faction's ship can turn up stolen, with a repaint and added guns). They are mostly deserters, in groups of a handful of ships at most. "yet" leaves room for a firm pirate faction later.
+
+## The Demiurges (the Maintainer, 2026-12-23, through the coordinator)
+
+- Order: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
+- So "Precursor" and "Demiurge" are the same builders. The gates keep the name Precursor Gates until the Maintainer says more. What the Xenoforms are stays open in every text.
+- Proposal, not decided: the form language The Opening, the crew member Keeper, the 12 technologies and the rule for their use. Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.

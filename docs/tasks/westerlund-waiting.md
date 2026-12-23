@@ -40,3 +40,16 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 13 | Can the player retire from a sandbox run before the gate? | yes, but only the gate is the real ending |
 
 Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dialog of 6:30 AM said. The win rates in that dialog (a good player about 79 %, auto 26 %) are the measured ones for 14.5 km, so nothing changed.
+
+## The Demiurges (added 2026-12-23, about 9:25 AM Central)
+
+Pictures: [home world](https://github.com/rhope-ops/no-more-beyond/blob/claude/loving-turing-ahimfn/previews/westerlund/stills/new/demi-hearth.jpg), [ruins](https://github.com/rhope-ops/no-more-beyond/blob/claude/loving-turing-ahimfn/previews/westerlund/stills/new/demi-ruins.jpg), [worlds](https://github.com/rhope-ops/no-more-beyond/blob/claude/loving-turing-ahimfn/previews/westerlund/stills/new/demi-worlds.jpg), [ships](https://github.com/rhope-ops/no-more-beyond/blob/claude/loving-turing-ahimfn/previews/westerlund/stills/new/demi-ships.jpg), [artifacts](https://github.com/rhope-ops/no-more-beyond/blob/claude/loving-turing-ahimfn/previews/westerlund/stills/new/demi-artifacts.jpg), [form language](https://github.com/rhope-ops/no-more-beyond/blob/claude/loving-turing-ahimfn/previews/westerlund/stills/new/demi-language.jpg)
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 14 | Home world | A the world that opens (REC) · B the night side · C the house |
+| 15 | Form language of all their works | A The Opening (REC) · B Held Swarm · C The Row |
+| 16 | Body of the mind that joins the crew | A a standing stone that walks (REC) · B a stone that stays at one station · C a new form |
+| 17 | A broken Demiurge piece on the ship | A gone for good (REC) · B a rare quest repairs it |
+| 18 | Name of the gates | A keep Precursor Gates (REC) · B Demiurge Gates |
+| 19 | How often a system holds one of their works | A 4 of 10 systems (REC) · B 1 of 10 |
