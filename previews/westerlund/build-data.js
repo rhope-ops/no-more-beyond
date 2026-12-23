@@ -20,7 +20,7 @@ export const REFINE = { batch: 4.2e5, rate: 6000 };                     // kg of
 export const GANG = { people: 24, place: 45, weld: .02, repair: 25 };  // a gang: people, kg/s of plate that they put in place in the jig or by hand, m/s of seam (known: heavy seams take about 1 to 5 cm/s with electron beams), kg/s of repair
 export const TIER = { basic: 1, complex: 1.5, advanced: 2.5 };          // how much longer a gang needs for the section of such a module
 export const LIFT = { kg: 2e6, speed: .25, turn: 900, fuel: 2e-3 };     // one tug moves up to 2,000 t, m/s at which a section goes in, s to take it and to bring it to its way, kg of fuel for each kg
-export const SITE = { gangs: 5, jigs: 3 };
+export const SITE = { gangs: 5, jigs: 3, shelter: 900 };                 // shelter: s after an attack in which the crews stay under cover
 export const TEAM = 1e6, LARGE = 3e7;                                     // one gang for each 1,000 t of a section, as long as gangs are free. A site heavier than LARGE gets more gangs and jigs, by the root of its mass
 export const YARD = { gangs: 8, place: 3 };                             // a yard builds in its slip: more gangs, and arms on rails put plate in place this many times faster. Nothing has to fly in                              // groups of workers and places in the jig at an outpost or on its own site. A yard adds its own
 export const CUT = { watts: 8e6, batch: 6e5, back: { plate: .8, parts: .5, nevenite: .9, supplies: .1, fuel: 0 } }; // the salvage cutter (8 MW, parts.js), kg for each batch, share of each good that comes back from a wreck
