@@ -137,6 +137,13 @@ Also: tolls (`C.tolls`) and loans (`C.debts`) are two debts with two days. `game
 
 ## State (2026-12-23)
 
+**PAUSED on the order of the Maintainer (2026-12-23, 1:19 PM Central). Resume here.**
+1. `docs/tasks/westerlund-great-war.md` (great campaigns, risk, capitals that fall): the plan is written, its fresh review was stopped before it reported. Start that review again, repair the plan, then build step A (risk, ask `home`). No code of it exists. Asked and not answered: who writes the lines in `game-war.js` (the world session), and may a faction end for good (the Maintainer; REC: seldom, never the one of the story).
+2. The repairs of news step 2 (`git diff e5d4590c..359f6731 -- previews/westerlund`) have no review of their own yet: the same review had to read them.
+3. Merge the next joined head of the coordinator; keep its line `bid` in the view of `join-leaders.js`.
+4. Tests of the other files of the folder on 20f85d5b: 10 of 51 have a result. Red: `game-long` and `intel` (table of odds), `join-pirates` (4 tests), `join-rescue` (3 tests). `game-long` is also red without this work; the others are not compared with a joined head yet.
+5. `game-me.js` still keeps its own book of gate debts (the world session).
+
 - Built: part 1 (`leaders.js`, `leaders-know.js`, `leaders-talk.js`, `leaders-rise.js`, `leaders-war.js`) and part 2 (`leaders-sides.js`). Tables: `leaders-data.js`. Tests: `leaders*.test.mjs`; `LEADERS_SEEDS=200` for the long run.
 - Other than planned: `expose()` needs proof that the player pays for (`dig()`), not a known deed. `conf` below .3 is blamed on nobody. Vassals follow their lord each day.
 - Seams that are agreed: rescue and law send facts to `report()`; the law of the pirates session gives the price on the player (`source.wanted`) and takes a pardon (`source.pardon`); the run session reads `hunts(C)` and decides what the hunters do; the campaigns session calls `questStep()` and `seat()`.
