@@ -20,7 +20,7 @@ export class EcoWar {
     const home = (f) => SITES.find((s) => s[3] === f), at = Object.fromEntries(list.map((f) => [f, { at: [home(f)[1] * WIDE, 0, home(f)[2] * WIDE], sovereign: false, ...factions[f] }])); for (const f in owners) if (!BUILDS[owners[f].style || f]) throw new Error(`${f} needs a style: the faction whose plans it uses.`); for (const f in owners) at[f] = { sovereign: false, slips: 0, start: { fuel: START.fuel, supplies: 0, plate: 0, parts: 0, nevenite: 0 }, ...owners[f] };
     this.war = new War({ seed, factions: at, plans }); this.kits = new Map(); this.memo = new Map(); this.build = build; this.day = 0; this.back4 = 0; /* kg of parts that kits have given back */ const war = this.war;
     this.eco = new Economy({ seed, factions: list, ...o, link: { have: (f, g) => war.w[f].spare(g), add: (f, g, kg) => { war.sync(); return war.w[f].give(g, kg); }, level: (f, l) => war.tech(f, l), fell: (id) => war.fell(id), block: (f) => war.strike(f), yards: (f) => this.yards(f) } });
-    for (const f in owners) this.eco.trader(owners[f].credits || 0, f);
+    for (const f in owners) this.eco.trader(owners[f].credits ?? 0, f);
     war.on = (e) => { if (e.id && ['ship', 'craft', 'done', 'cancel', 'dead'].includes(e.kind) && this.kits.has(e.id)) (this.ended ??= []).push(e); }; this.goals();
   }
   // miners dig for the market only when there is one
@@ -30,7 +30,7 @@ export class EcoWar {
   // the new goods of an owner: the store of a faction, or the hold of a trader
   has(by, g) { return this.eco.F[by] ? this.eco.have(by, g) : this.eco.T[by].hold[g]; }
   put(by, g, kg) { if (this.eco.F[by]) this.eco.add(by, g, kg); else this.eco.T[by].hold[g] += kg; }
-  move(by, g, kg) { const p = this.eco.T[by], w = this.war.w[by]; if (!p || !w || !OLD.includes(g) || !Number.isFinite(kg) || (kg > 0 ? kg > p.hold[g] : -kg > w.spare(g) || -kg > this.eco.free4(p))) return false; this.war.sync(); w.give(g, kg); p.hold[g] -= kg; return true; }
+  move(by, g, kg) { const p = this.eco.T[by], w = this.war.w[by]; if (!p || !w || !OLD.includes(g) || !Number.isFinite(kg) || (kg > 0 ? kg > this.eco.clean(p, g) : -kg > w.spare(g) || -kg > this.eco.free4(p))) return false; this.war.sync(); w.give(g, kg); p.hold[g] -= kg; return true; }
   find(by, what) { const c = this.war.catalog(by), q = c.find((x) => x.plan === what) || c.find((x) => (x.kind === what && !SOVYARD.test(x.plan)) || x.plan.split('-')[2] === what); return q && this.war.own[by].find((p) => p.id === q.plan); }
   order({ plain = false, ...o }) {
     const p = this.find(o.by, o.what), E = this.eco; if (!p) return this.war.order(o); if (!E.F[o.by] && !E.T[o.by]) return this.war.order(o); const kit = plain ? { electronics: 0, rare: 0 } : this.kit(p, o.by); if (plain && !(p.tonnes < 2e4)) return { ok: false, why: 'Only a ship under 20,000 t can do with basic modules.' };
