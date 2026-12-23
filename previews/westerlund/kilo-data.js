@@ -1,6 +1,6 @@
 // The kilo structures: numbers and words. No logic. The order and the plan: docs/tasks/westerlund-kilo.md. Every number is a sample, if the line does not say who decided it
 // kg, days, credits. The bill is for the whole structure; SHAPE says how much of it each stage takes
-export const SIZE = .95;                                                  // times each bill. The one lever for how many finish: measure again with kilo-long.mjs when the war or the economy changes
+export const SIZE = 1.06;                                                  // times each bill. The one lever for how many finish: measure again with kilo-long.mjs when the war or the economy changes
 export const STAGES = ['drawings', 'hidden yards', 'frame', 'organs', 'first light'];
 export const DAYS = [130, 190, 280, 280, 240];                           // the least days of each stage: 1,120 together, so nobody finishes before year 3
 export const SHAPE = { heavy: [.02, .13, .45, .3, .1], fine: [.05, .1, .15, .35, .35] };
@@ -12,7 +12,7 @@ export const NEED = [300, 800];                                         // good 
 export const READ = [.2, .4, .6, .8];                                    // parts of the way at which it reports something
 export const FALSE = 15;                                                 // good days that a false lead costs
 // stay: days that the thief guards what it took, then its ships go home
-export const STRIKE = { stay: 90, hull: .22, rest: 150, jam: 60, dead: .15, falls: 3, again: .6, records: .5, most: 8, least: 2 };
+export const STRIKE = { stay: 90, hull: .22, rest: 150, jam: 60, dead: .15, falls: 3, again: .6, records: .5, most: 9, least: 2 };
 export const RAIDED = { hull: .03, rest: 10, floor: .4 };                // what a raid of the war on the capital does to it
 export const MEND = .003, MENDS = 4e6;                                   // share of the hull in a day, and kg of plate for it
 export const VOICE = .006, WAIT = 365;                                   // share of the worth that gives the player the results. Days until a robbed or broken builder starts again
