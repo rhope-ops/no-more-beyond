@@ -7,6 +7,7 @@ const FULL = 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,
 // for shaders that draw into the half-size picture: how far the ray may go before it meets the scene
 export const DEPTH = 'uniform highp sampler2D uZ;uniform vec2 uNF;uniform vec3 uFwd;uniform float uK,uQ;float wall(vec3 d){float z=texelFetch(uZ,min(ivec2(gl_FragCoord.xy*uK),textureSize(uZ,0)-1),0).r;return z>=1.?1e9:uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x))/max(.05,dot(d,uFwd));}\n';
 export class Pane {
+  // off: no gas and no bent light, for a measurement
   // draw(renderer) may replace the plain drawing of scene and cam
   constructor(scene, cam) {
     this.inner = scene; this.eye = cam; const T = { type: THREE.HalfFloatType, depthBuffer: false }; this.rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4 }); this.rt.depthTexture = new THREE.DepthTexture(16, 9, THREE.FloatType); this.rt.depthTexture.minFilter = this.rt.depthTexture.magFilter = THREE.NearestFilter; this.half = new THREE.WebGLRenderTarget(8, 5, T); this.bend = new THREE.WebGLRenderTarget(8, 5, T);
@@ -20,7 +21,7 @@ void main(){vec2 uv=vU;vec3 add=vec3(0.);if(uOn.y>.5){vec4 b=texture2D(uB,vU);uv
     const m = new THREE.Mesh(this.geo, this.mat), z = new THREE.Vector2(), c0 = new THREE.Color(); m.frustumCulled = false; this.scene.add(m);
     m.onBeforeRender = (r) => { const cur = r.getRenderTarget(), w = cur ? cur.width : r.getDrawingBufferSize(z).x, h = cur ? cur.height : r.getDrawingBufferSize(z).y, { rt, half, bend, eye, share, u } = this; const q = 4 - 2 * quality.value, hw = Math.ceil(w / q), hh = Math.ceil(h / q); const n = LEVEL.lite ? 0 : 4; if (rt.samples !== n) { rt.samples = n; rt.dispose(); } if (rt.width !== w || rt.height !== h) rt.setSize(w, h); if (half.width !== hw || half.height !== hh) { half.setSize(hw, hh); bend.setSize(hw, hh); } share.uK.value = w / hw;
       if (eye.isPerspectiveCamera && Math.abs(eye.aspect - w / h) > 1e-3) { eye.aspect = w / h; eye.updateProjectionMatrix(); } r.setRenderTarget(rt); r.clear(); r.render(this.inner, eye); share.uNF.value.set(eye.near, eye.far); share.uEye.value.setFromMatrixPosition(eye.matrixWorld); eye.getWorldDirection(share.uFwd.value);
-      const some = (s) => s.children.some((x) => x.visible), a = r.getClearAlpha(); r.getClearColor(c0); r.setClearColor(0, 0); u.uOn.value.set(0, 0); if (some(this.gas)) { u.uOn.value.x = 1; r.setRenderTarget(half); r.clear(); r.render(this.gas, eye); } if (some(this.warp)) { u.uOn.value.y = 1; r.setRenderTarget(bend); r.clear(); r.render(this.warp, eye); } r.setClearColor(c0, a); r.setRenderTarget(cur); };
+      const some = (s) => !this.off && s.children.some((x) => x.visible), a = r.getClearAlpha(); r.getClearColor(c0); r.setClearColor(0, 0); u.uOn.value.set(0, 0); if (some(this.gas)) { u.uOn.value.x = 1; r.setRenderTarget(half); r.clear(); r.render(this.gas, eye); } if (some(this.warp)) { u.uOn.value.y = 1; r.setRenderTarget(bend); r.clear(); r.render(this.warp, eye); } r.setClearColor(c0, a); r.setRenderTarget(cur); };
   }
   free() { for (const x of [this.rt, this.rt.depthTexture, this.half, this.bend, this.geo, this.mat]) x.dispose(); }
 }
