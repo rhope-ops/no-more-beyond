@@ -7,7 +7,7 @@
 //   give(H, f, thing, o)          drop(H, thing, o)                 lost by any other way
 //
 // Assumption of 2026-12-23 (confidence low): a gift ends the hunt by the others, once word of it reaches them.
-import { bring, mind, weight } from './intel.js';
+import { weight } from './intel.js';
 import { STYLE, HOPDAYS, TURN } from './intel-data.js';
 
 export const GIVE_ENDS_HUNT = true;
@@ -27,7 +27,7 @@ export const LADDERS = {
   xft: rungs(['come', 'A Xenoform comes. No reason is known.']),
 };
 const SELLS = ['spc']; // they sell what they know
-export const newHunt = () => ({ holds: [], minds: Object.fromEntries(HUNTERS.map((f) => [f, mind(f)])), mail: [], rung: {}, friend: null, ids: 0 });
+export const newHunt = () => ({ holds: [], minds: Object.fromEntries(HUNTERS.map((f) => [f, { f, demi: null }])) /* plain data, so it can be saved */, mail: [], rung: {}, friend: null, ids: 0 });
 export const holding = (H) => H.holds.length > 0;
 export function hold(H, thing) {
   if (H.holds.includes(thing)) return false;
@@ -53,7 +53,7 @@ export function deliver(H, day, friends = () => false, r = Math.random) {
   const due = H.mail.filter((x) => x.due <= day); H.mail = H.mail.filter((x) => x.due > day);
   for (const x of due) {
     const K = H.minds[x.to]; if (x.clear) { K.demi = null; K.cleared = x.d; delete H.rung[x.to]; continue; }
-    if (x.d <= (K.cleared ?? -1) || !bring(K, x, day)) continue; // a sight from before the word of the loss is old news
+    if (x.d <= (K.cleared ?? -1)) continue; // a sight from before the word of the loss is old news
     const first = !K.demi; if (first || x.d >= K.demi.d) K.demi = { d: x.d, conf: x.conf, src: x.src };
     if (!first || x.to === 'xft') continue;
     if (STYLE[x.to].shares) for (const g of HUNTERS) if (g !== x.to && g !== 'xft' && friends(x.to, g)) post(H, { to: g, src: 'shared', d: x.d, due: day + HOPDAYS, conf: x.conf * .9 });

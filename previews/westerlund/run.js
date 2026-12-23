@@ -74,10 +74,10 @@ export function lose(run, state, id) {
   if (!step(run, id).carried || !state.done.includes(id) || state.ended) return state;
   return { ...state, done: state.done.filter((x) => x !== id), tries: { ...state.tries, [id]: (state.tries[id] || 0) + 1 } };
 }
-export function wrecked(run, state) {
+export function wrecked(run, state, days = POD_DAYS) { // days: what the rescue really took
   if (state.ended) return state;
   const s = steps(run).reduce((a, x) => lose(run, a, x.id), state);
-  return { ...s, day: s.day + POD_DAYS, wrecks: s.wrecks + 1 };
+  return { ...s, day: s.day + days, wrecks: s.wrecks + 1 };
 }
 export const home = (run, state) => (steps(run).every((s) => state.done.includes(s.id)) ? { ...run.home, name: NAMES.home } : null);
 // at the home world: leave ends the run (in the campaign: New Game+, runsave.js). stay keeps the same world as a sandbox, and the gate stays there
