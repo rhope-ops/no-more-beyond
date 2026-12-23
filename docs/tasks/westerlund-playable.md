@@ -44,3 +44,7 @@ Status: reviewed on 2026-12-23 (9 MAJOR, 3 MINOR, all accepted). "After the revi
 6. *Built ship in the fight.* An adapter gives the stage what a page model gives. `fit` comes from the ship: turn and push from thrust and mass, coolant from mass, propellant from tanks. A damage range becomes its middle value.
 7. *Groups are a design of their own*, after step 5: one distance and two sides are deep in `battle.js`, `field-battle.js` and `sight.js`.
 8. *Timing test:* same salvo at second 0 and at the best second, enemy without orders, 40 seeds: at least 20 points more of the missiles land with the shield off.
+
+## State, 2026-12-23
+
+Steps 1 to 5 are built. Step 6 (groups) waits for its own design. Code: `play-plan.js`, `yard-life.js`, `yard-ship.js`, `show-field*.js`, `show-panels-build.js`; tests: `play.test.mjs`, `yard.test.mjs`. The code review of commit 557d02d found 4 MAJOR and 7 MINOR; all are fixed, and the fixes have no fresh review yet. Not measured: the frame rate on a graphics card.

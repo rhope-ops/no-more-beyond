@@ -28,13 +28,17 @@ export const budget = (b, k = 0) => 3 + Math.round(8 * b.wit(b.sides[k])); // th
 export const late = (b, k = 0) => (1 - b.wit(b.sides[k])) * 1.5;            // s: the longest delay of this pilot
 const same = (a, b) => a != null && JSON.stringify(a) === JSON.stringify(b), full = (S, arm) => S.guns.filter((p) => p.arm === arm && p.ok).map((p) => p.i);
 // a gun keeps its aim from turn to turn, so an order that changes nothing is not sent and costs nothing. All guns of one kind are one order, else each gun is one
-export function strikeOrders(S, s) {
-  if (s.arm === 'missiles') return s.on && s.at.length ? [{ t: s.t, do: 'missiles', at: s.at.slice(0, 8), ...(s.n && { n: s.n }) }] : [];
+// slow: late(b). The hold and the shot each start late by chance, so the shot must come after the latest hold
+export function strikeOrders(S, s, slow = 0) {
+  if (s.arm === 'missiles') return s.on && s.at.length ? [{ t: s.t, do: 'missiles', at: s.at.slice(0, 1), /* salvo() shares missiles out over a list, so all of them go to one part */ ...(s.n && { n: s.n }) }] : [];
   const guns = s.guns.filter((i) => S.P[i].ok), all = full(S, s.arm), one = guns.length === all.length, fire = s.on && s.at.length, moot = (i) => (fire ? s.t === 0 && same(S.P[i].aim, s.at) : S.P[i].aim == null); if (!guns.length || guns.every(moot)) return [];
-  const o = (w) => (fire ? { t: s.t, do: 'fire', ...w, at: s.at } : { t: 0, do: 'hold', ...w }), early = fire && s.t > 0 && guns.some((i) => S.P[i].aim != null && !same(S.P[i].aim, s.at)); // it waits for its second, and does not shoot at the old target until then
+  const early = fire && s.t > 0 && guns.some((i) => S.P[i].aim != null); // it waits for its second, and does not shoot until then
+  const o = (w) => (fire ? { t: early ? Math.max(s.t, slow + .1) : s.t, do: 'fire', ...w, at: s.at } : { t: 0, do: 'hold', ...w });
   const l = (w) => [...(early ? [{ t: 0, do: 'hold', ...w }] : []), o(w)]; return one ? l({ arm: s.arm }) : guns.filter((i) => !moot(i)).flatMap((i) => l({ gun: i }));
 }
-export const orders = (S, P) => P.flatMap((s) => strikeOrders(S, s));
+export const orders = (S, P, slow) => P.flatMap((s) => strikeOrders(S, s, slow));
+// the strikes of a new turn. was: those of the last turn. A kind of weapon that the player changed (own) keeps its groups and targets; the crew plans the others
+export function keep(S, was = []) { return strikes(S).flatMap((s) => { const l = was.filter((q) => q.arm === s.arm); if (!l.some((q) => q.own)) return [s]; return l.map((q) => ({ ...q, t: 0, own: true, guns: q.guns.filter((i) => S.P[i].ok) })).filter((q) => q.guns.length); }); }
 export const strikes = (S) => ARMS.map((arm) => ({ arm, guns: full(S, arm), on: false, t: 0, at: [] })).filter((s) => s.guns.length);
 // one strike into two halves, or all strikes of this kind back into one
 export const split = (P, k) => { const s = P[k]; if (s.arm === 'missiles' ? P.filter((q) => q.arm === 'missiles').length > 2 : s.guns.length < 2) return P; const h = Math.ceil((s.guns?.length || 0) / 2), a = s.guns ? { ...s, guns: s.guns.slice(0, h) } : s, b = { ...s, at: [...s.at], ...(s.guns ? { guns: s.guns.slice(h) } : { on: false }) }; return [...P.slice(0, k), a, b, ...P.slice(k + 1)]; };
@@ -44,9 +48,9 @@ export const join = (P, k) => { const { arm } = P[k], l = P.filter((q) => q.arm 
 const ghost = (b, v, k = 0) => ({ P: v.foe.parts.map((p) => { const q = b.sides[1 - k].P[p.i]; return { i: p.i, kind: p.kind, p: q.p, r: q.r, area: q.area, kg: p.kg, plate: q.plate, ok: p.ok, hurt: p.hurt, was: p.old || !q.tiles ? [] : [...q.tiles] }; }) }); // the place, the size and the plate of a known part do not change. Cracked tiles show only on a part in sight
 const chance = (seed) => { let s = seed >>> 0 || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
 const MOST = 40, TRIES = 41;
-export function guess(b, v, s, k = 0) {
+export function guess(b, v, s, k = 0, fc = null) { // fc: forecast(), for the light of a heat lance
   const S = b.sides[k], F = b.sides[1 - k], i = s.at.find((q) => v.foe.parts.find((p) => p.i === q)?.ok); if (i == null) return null; const dir = b.los(F), G = ghost(b, v, k), aim = G.P.find((p) => p.i === i), r = chance(b.seed * 31 + b.turns * 7 + i);
-  if (s.arm === 'laser' || s.arm === 'lance') { const W = s.guns.reduce((n, g) => n + (S.P[g].arm === 'lance' ? S.P[g].T.draw * S.P[g].share * .4 : S.P[g].light * (1 - S.P[g].hurt)), 0) * 1e6; let need = 0; for (const { q, box, ball } of b.line({ P: G.P }, aim.p, dir)) { if (box) need += burnTime(W, v.d, box.t); if (ball && q.ok) { const at = q.kg * SPOIL * (1 - q.hurt) / (LIGHT.stay * W); return { sec: need + at, first: q.i, lo: 0, hi: 0 }; } } return { sec: need, first: i, lo: 0, hi: 0 }; }
+  if (s.arm === 'laser' || s.arm === 'lance') { const W = s.guns.reduce((n, g) => n + (S.P[g].arm === 'lance' ? fc?.lance.get(g) || 0 : S.P[g].light * (1 - S.P[g].hurt) * 1e6), 0); let need = 0; for (const { q, box, ball } of b.line({ P: G.P }, aim.p, dir)) { if (box) need += burnTime(W, v.d, box.t); if (ball && q.ok) { const at = q.kg * SPOIL * (1 - q.hurt) / (LIGHT.stay * W); return { sec: need + at, first: q.i, lo: 0, hi: 0 }; } } return { sec: need, first: i, lo: 0, hi: 0 }; }
   if (s.arm === 'beam' || s.arm === 'emp') return { first: i, lo: 0, hi: 0 };
   const jets = s.arm === 'missiles', J = jet(v.c), list = jets ? [null] : s.guns.map((q) => S.P[q].shot), wide = jets ? 1.5 : b.spread(S) * (b.t < F.bright ? .7 : 1), belt = jets && v.foe.parts.some((p) => p.kind === 'belt' && p.ok) ? .2 : 1, deep = list.map((q) => (jets ? J.depth : depth(q.long) * (q.long < SKIN.t * SKIN.breaks ? SKIN.left : 1))), stay = jets ? .6 : 1, n = [], g = () => (r() + r() + r() - 1.5) * 2;
   for (let q = 0; q < TRIES; q++) { for (const p of G.P) { p.tiles = new Map(p.was); p.h = p.hurt; } let hits = 0; const from = Math.floor(r() * list.length); while (hits < MOST && aim.h < 1) { const w = (from + hits) % list.length, full0 = deep[w], E = jets ? J.J : list[w].J; let left = full0 * belt; hits++; for (const { q: p, box, ball } of b.line(G, aim.p.map((x) => x + g() * wide), dir)) { if (box) { const path = box.t * b.tile(p, box.key); if (b.laws.crack) p.tiles.set(box.key, (p.tiles.get(box.key) || 0) + 1); if (path >= left) break; left -= path; } if (!ball) continue; const x = Math.min(left, p.kg / (p.area * 7850)); left -= x; p.h += E * x / full0 * stay / (p.kg * SPOIL); if (left < 1e-6) break; } } n.push(hits); }
