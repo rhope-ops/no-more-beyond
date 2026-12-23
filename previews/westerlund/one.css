@@ -63,3 +63,5 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;color:#c7d0d5;
 .o2.s-ship dl div:nth-child(n+4){display:grid}
 .o1 .low dl.long{grid-template-columns:260px 1fr;gap:12px 28px}.o3 .leaf:has(dl.long){width:900px}.o2 .cells b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .o2 .cells button{gap:12px}
+.o1 .rows{max-height:424px;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff50 #0000}.o2 .cells>div{position:relative;max-height:128px;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff50 #0000}.talk .why.calm{color:#aab6bc}
+.o3.s-map .leaf{width:560px}
