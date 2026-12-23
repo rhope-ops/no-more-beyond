@@ -13,10 +13,11 @@ export const LIST = [
   { id: 'gfd-A-station1', sections: 60 }, { id: 'gfd-A-ship1', sections: 24, blocks: 16, tonnes: 4000 },
   { id: 'nmb-A-station1', sections: 60 }, { id: 'nmb-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'nmb-D-def1', sections: 50, axis: 1, thin: 1 },
   { id: 'spc-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'spc-D-def1', sections: 60, axis: 1, share: .15, loose: .04 },
+  { id: 'cng-P-station1', sections: 100, axis: 1 }, { id: 'cng-A-ship1', sections: 24, tonnes: 4000 },
   { id: 'mma-A-station1', sections: 60, blocks: 40 }, { id: 'mma-A-ship1', sections: 24, blocks: 12, tonnes: 4000 }, { id: 'mma-D-def1', sections: 50, axis: 1, thin: 1 },
 ];
 let THREE, YARD; export async function library(dir) { if (YARD) return; registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s, c) }); THREE = await import('three'); YARD = await import('./yard.js'); }
-export async function model(id) { const [f, L, key] = id.split('-'), m = await import(`./fleet-${f}.js`), w = existsSync(new URL(`./works-${f}.js`, import.meta.url)) ? await import(`./works-${f}.js`) : {}, e = { ...m.models, Y: w.yards || {}, D: w.defences || {} }[L]?.[key]; if (!e) return null; const k = new YARD.Yard(m.pal, SETS.indexOf(L) * 31 + key.length * 7 + (+key.slice(-1) || 0) + 3); e[2](k); const g = YARD.assemble(k, m.look, 3, f, /^(station|colony|yard|def)/.test(key)); return { u: g.userData, mods: k.mods, name: e[0], fleet: f }; }
+export async function model(id) { const [f, L, key] = id.split('-'), m = await import(`./fleet-${f}.js`), w = existsSync(new URL(`./works-${f}.js`, import.meta.url)) ? await import(`./works-${f}.js`) : {}, n = L === 'P' ? await import(`./new-${f}.js`) : {}, e = { ...m.models, P: n.models?.P, Y: w.yards || {}, D: w.defences || {} }[L]?.[key]; if (!e) return null; const k = new YARD.Yard((L === 'P' && n.pal) || m.pal, SETS.indexOf(L) * 31 + key.length * 7 + (+key.slice(-1) || 0) + 3); e[2](k); const g = YARD.assemble(k, (L === 'P' && n.look) || m.look, 3, f, /^(station|colony|yard|def)/.test(key)); return { u: g.userData, mods: k.mods, name: e[0], fleet: f }; }
 // the mesh as plain numbers, everything at rest: doors closed, guns parked, wheels at angle 0. meshOf() in build-view.js does the same with colours
 // a unit that is there at the start (a moonlet under a fort) says so: k.section(name, at, fn, { stand: 1 }), or info.stand = [names of units]
 export const stands = (u, p) => !!p.o.stand || !!u.info?.stand?.includes(p.o.name);
