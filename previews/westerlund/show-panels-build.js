@@ -244,7 +244,7 @@ export const ribs = (M, light) => ({
   plate: (k) => { for (const z of [-1, 1]) { k.box(6, 9.05, z * 5.3, 11.3, .7, 3.5, 'hull', M.hull, { bevel: .16 }); k.box(3.4, 9.5, z * 5.3, 3.4, .3, 1.9, 'hull2', M.hull); k.box(8.6, 9.48, z * 4.6, 2, .24, 1, 'dark', M.bare); } k.box(11, 9.05, 0, 1.4, .6, 7.4, 'hull', M.hull, { bevel: .12 }); },
 });
 // the frame: rails, and square hoops between the sections. A hoop folds away where a core part passes. Two draw calls for each view
-class Frame {
+export class Frame {
   constructor(shop, from) { const { T3 } = shop; this.T3 = T3; const mk = (seed, fn) => { const g = shop.cut(shop.yard(from, seed, fn), () => true); return [g, shop.skin(g, shop.K.fleets[from].look, seed)]; }, { M } = shop.K, pal = shop.K.fleets[from].pal, light = pal.white ? 'white' : pal.bone ? 'bone' : 'hull';
     const R = ribs(M, light); this.bay = mk(5, R.bay); this.hoop = mk(9, R.hoop); this.plate = mk(17, R.plate);
     this.tile = mk(23, (k) => { k.box(0, .5, 0, .97, 1, .96, 'slab', [.5, .7, 0, 1], { bevel: .05 }); }); this.sets = []; this.M = new T3.Matrix4(); this.R = new T3.Matrix4(); this.Q = new T3.Matrix4(); }
