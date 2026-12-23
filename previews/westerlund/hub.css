@@ -4,7 +4,7 @@
 .hubs{font-family:"Barlow Semi Condensed",Barlow,sans-serif;color:#e9e7e1;font-size:24px;line-height:1.25;user-select:none}
 .hubs::before,.hubs::after{content:"";position:absolute;pointer-events:none}
 .hubs::before{left:0;top:0;width:640px;height:1080px;background:linear-gradient(90deg,#04070bd9,#04070b9c 55%,#04070b00)}
-.hubs::after{left:0;right:0;bottom:0;height:440px;background:linear-gradient(0deg,#04070bf7,#04070be0 74%,#04070b00)}
+.hubs::after{left:0;right:0;bottom:0;height:480px;background:linear-gradient(0deg,#04070bf7,#04070be0 80%,#04070b00)}
 .hubs>*{z-index:1}
 .hubs header,.hubs nav,.hubs .team,.hubs .plan,.hubs footer,.hubs .tag,.hubs .name{position:absolute;margin:0}
 .hubs p,.hubs h2,.hubs h3,.hubs ul{margin:0;padding:0;list-style:none}

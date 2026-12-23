@@ -1,6 +1,6 @@
 # Status: Westerlund ship hub
 
-AWAITING MERGE OK: claude/westerlund-hub — nothing to decide yet. The coordinator session merges this branch into the joined Westerlund branch (its order: push only here, no pull request). The look needs the Maintainer's yes before main. Pictures: `previews/westerlund/stills/hub2-*.jpg`.
+AWAITING MERGE OK: claude/westerlund-hub — nothing to decide yet. The coordinator session merges this branch into the joined Westerlund branch (its order: push only here, no pull request). The look needs the Maintainer's yes before main. Pictures: `previews/westerlund/stills/hub2-*.jpg`, `hub3-*.jpg`, `hub4-*.jpg`.
 
 - Plan: `docs/tasks/westerlund-hub.md`, reviewed on 2026-12-23, with the repairs.
 - Done: step 1, the rules, and step 2, the first head: `hub.html` with the start ship, engine room, laser and containers. A move is an act of the crew system and is still there after the page loads again. test: none (a preview, not the live game; its own tests are `previews/westerlund/hub.test.mjs`, in the full lane, and `hub-play.mjs`, by hand)
@@ -15,5 +15,5 @@ AWAITING MERGE OK: claude/westerlund-hub — nothing to decide yet. The coordina
 - Review of 2ebfb9fa, 13 findings. Changed, and a test, a run or a picture shows it: beds for people and not for robots, hurt people in the sickbay or a bed, the posts at the reactor and the refinery, true machines for railgun and battery, a look for each trade, the numbers of this file. Changed, but nothing checks it: the rooms of long beam weapons, shield core, cold store, spinal gun, winch, the eight-bell drive (no test ship has them), places for more people than posts, the far shape for more than six people, a mount over a core part, tools in the hands. Only partly better: long rooms of the large forms, the people themselves, the hangar craft. No fresh review of these repairs yet.
 - Known: no rotation of the wheel room. Parts without a shape have a plain housing outside. The load in `hub.html` is a sample. The world does not use the speed of a module yet. Frames per second on the laptop are not measured. The number column of the list lies over the left end of the long rooms.
 - The tests 4, 9, 15 and 19 of `join-crew.test.mjs` are green since the joined head 3036d6fb: a post counts in a fight.
-- Next: a fresh review of this head; then one line in each room for the maker and the level of its module, when the research session has the data; then the cases of the plan that are not done.
+- Next: a fresh review of this head; then one line in each room for the maker and the level of its module, when the research session has the data; then the open cases of the plan.
 - Waits on others: a button in the game page that calls `open()` (AG, branch `ag/westerlund`).
