@@ -1,0 +1,21 @@
+# Plan: crew spill out of broken ships (the Maintainer, 2026-12-23)
+
+Order: "when ships are broken open and modules cracked I want to see crew spill out into space".
+
+1. Problem: a crewed part opens and nobody comes out. The 3D views (fleet battle, damage films) run sim.js. They have no crew roster.
+2. Designs: (A) spawn from the `blast` effect events: simple, but guessed numbers and places. (B) a pure module on the sim cells.
+   (C) draw from the battle.js log: no 3D view draws that log. Choice: B; a battle.js roster can set the counts later.
+3. spill.js (pure, tested): aboard = FIT[class].crew. Spread over the cells of crewed units (hab, bridge, main hull).
+   A crewed cell vents one time, when it is destroyed or gets an open side. Count by running remainder; same seed, same result.
+4. Kinds from STAFF[fleet].crew: person, xeno, cyborg, machine, body (The Congress), tissue (the Reach, mma). asi, xft: nobody.
+5. Start: the true cell. Speed = piece speed + spin x arm + air out of the open side. After that: drift and tumble only.
+6. Alive: a sample share wears suits (air seconds, small light, slow arms, some hold a line). Reach: still, joined by threads.
+   Machines: "alive" = still has power. The dead do not move their arms. No gore, plain low figure, no face.
+7. spill-draw.js: one instanced mesh of figures (200), motion in the vertex shader from one time value (no work on the CPU);
+   one Points for the far and the oldest (2000); one instanced mesh of cabin things; frost and sparks with the existing effects.
+8. List for rescue: castaways(t) -> [{ who, where, alive, air }], all of them, also those that are not drawn.
+9. Hooks: fleet-host.js adds a `spill` event (only for chunks in S.changed); fleet-draw.js reads it; show-damage-kit.js Actor does
+   the same on the page. These two fleet files are the speed session's: keep the change to a few lines and tell it.
+10. Can go wrong: cost in the worker step; draw calls (+3, limit 300); too many figures near one camera; a wreck vents twice.
+11. Test: node test (numbers, one vent per cell, asi none, determinism); fleet-bench.mjs 60 ships before and after;
+    three rounds of pictures, each with a fresh reviewer.
