@@ -1,7 +1,7 @@
 // The Congress: the tools that build its star hulls. A hull is one closed body with flat faces and hard edges. All of it comes from one quarter of the front, so it is the same left and right, top and bottom, and front and back.
 // Units: metres. x = the way the ship flies, y up, z across. A place on a face is [y, z], because each face looks to the front or to the back
-import { M, V, SKIN, BACK, CER, DK, COP, BD } from './hull-cng.js';
-const { min, max, abs, hypot, sign } = Math, EDGE = [.34, .6, 0, 13], EPS = 1e-7;
+import { M, V, SKIN, BACK, CER, DK, COP, BD, EDGE } from './hull-cng.js';
+const { min, max, abs, hypot, sign } = Math, EPS = 1e-7;
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), flips = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 // ---- the family. H, W, D: half height, half width, half depth. c: [share of H, share of W] of the inner corner between two points. The drawing of the owner has .24 and .24
@@ -20,6 +20,8 @@ export function star(H, W, D, c = [.24, .24], o = {}) {
   const ridges = [[[0, 0], ...(o.solid ? [[c[0] * H, 0]] : []), [H, 0]], [[0, 0], ...(o.solid ? [[0, c[1] * W]] : []), [0, W]], ...(o.twin ? [[[0, 0], Q[2]]] : [])];
   return { H, W, D, Q, faces, face, X, half: line(0, 1), tall: line(1, 0), ridges, y0: -H, y1: H };
 }
+// the outline for a place in a station, from the upper point to the lower one: [half width, height]. The gap between two points of a double star is closed, so each height has one width. m: some metres more for the lines on the edges
+export const outline = (C) => { const P = C.Q.map(([y, z]) => [z, y]), top = [], m = C.H * .006; P.forEach((p, i) => { const n = P[i + 1]; if (n && n[1] > p[1]) { const a = P[i - 1], t = (a[1] - n[1]) / (a[1] - p[1]); top.push([a[0] + (p[0] - a[0]) * t, n[1] + m + 1], [n[0], n[1] + m]); } else top.push(p); }); top.splice(-1, 1, [C.W, m]); return [...top, ...[...top].reverse().map(([z, y]) => [z, -y])]; };
 // a place in the upper arm at height y, u: 0 middle, 1 edge. And a place in the side arm at the distance z. Two places with the same u are on a line to the point of the arm
 export const up = (C, u, y) => { const q = C.Q[1]; return [y, u * q[1] * (C.H - y) / (C.H - q[0])]; }, side = (C, u, z) => { const q = C.Q.at(-2); return [u * q[0] * (C.W - z) / (C.W - q[1]), z]; };
 
