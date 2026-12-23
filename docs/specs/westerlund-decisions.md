@@ -259,6 +259,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ### New ship shapes (the Maintainer, 2026-12-22)
 
 - Approved: the Union wedges (Picket 14, Resolution, Inner Planets, Sol Invictus, Monitor 31, and the extra siege ship Meridian Line) and the Federation blades (Colour Party, Long Parade, Commonweal, Perpetual Union), as in `previews/westerlund/stills/new/*-2.jpg`.
+- Approved (2026-12-22, about 9:06 PM Central): the six Union ships of the line: Common Watch, Standing Order, Quiet Sun, Writ of Sol, Undivided and Both Hands, as in `previews/westerlund/stills/new/union-line-1.jpg` and `union-line-2.jpg`. The Maintainer: "i like the new ships. approved". Fight balance is still open.
 - Not approved in them: the panels. "panels in terms of color/aesthetic/layout should be different for everyone": radiators and solar panels differ for each faction.
 
 ### Yards, forts and tone (the Maintainer, 2026-12-22)

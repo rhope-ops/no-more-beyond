@@ -22,7 +22,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { putRef } from './scale-bar.js';
-import { FLEETS, SHELVES, catalog, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, SOUNDS } from './data.js';
+import { FLEETS, SHELVES, catalog, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, SOUNDS, wasKey } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const [k, v] of Object.entries(props.attr || {})) e.setAttribute(k, v); e.append(...kids.filter((x) => x != null)); return e; };
@@ -37,10 +37,11 @@ const same = (a = {}, b = {}) => FIELDS.every((f) => (a[`${f}t`] || 0) === (b[`$
 // One database call may hang: give up after 15 s and try again later.
 const within = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 15000))]);
 const picks = Object.fromEntries(Object.entries(store.get('wl-picks', {})).map(([k, v]) => [k, newer(v)])), queue = new Set(); let db = null, loaded = false, sending = false, local = true, later, ready = false;
-const pick = (k) => ((picks[k]?.rt || 0) < (AGAIN[k] || 0) ? '' : picks[k]?.r || ''); // the pick to show: none for a version made again since
-const grade = (k) => ((picks[k]?.qt || 0) < (AGAIN[k] || 0) ? '' : picks[k]?.q || ''); // the finish, by the same rule
+const rec = (k) => { const w = wasKey(k); return w && picks[w] ? newer(picks[w], picks[k]) : picks[k]; }; // a ship that changed its faction keeps its picks and its note
+const pick = (k) => ((rec(k)?.rt || 0) < (AGAIN[k] || 0) ? '' : rec(k)?.r || ''); // the pick to show: none for a version made again since
+const grade = (k) => ((rec(k)?.qt || 0) < (AGAIN[k] || 0) ? '' : rec(k)?.q || ''); // the finish, by the same rule
 const status = (t) => { $('#saved').textContent = t; };
-const count = () => { const v = Object.keys(picks).map(pick), n = (r) => v.filter((p) => p === r).length; return `${n('y')} yes · ${n('m')} maybe · ${n('n')} no · ${Object.keys(picks).filter(grade).length} rated`; };
+const count = () => { const moved = new Set(Object.keys(picks).map(wasKey)), all = Object.keys(picks).filter((k) => !moved.has(k)), v = all.map(pick), n = (r) => v.filter((p) => p === r).length; return `${n('y')} yes · ${n('m')} maybe · ${n('n')} no · ${all.filter(grade).length} rated`; };
 const tell = () => status(`${count()} · ${db && loaded ? (queue.size ? (sending ? 'saving' : 'waiting to save') : 'saved') : db ? (local ? 'saved in this browser; Claude cannot read it yet' : 'not saved yet, trying again') : local ? 'saved in this browser' : 'not saved: this browser blocks storage'}`);
 function keepLocal() { const other = store.get('wl-picks', {}); for (const [k, v] of Object.entries(other)) picks[k] = newer(picks[k], v); local = store.set('wl-picks', picks); }
 // Edits made in this browser and not stored yet: { key: { r: edit id, n: edit id } }. Such a field wins over the database whatever the clocks say.
@@ -61,7 +62,7 @@ async function sync() {
   } catch { soon(8000); }
   sending = false; if (!ready) { ready = true; noteSync(); } tell();
 }
-function save(key, change, wait = 0) { const p = newer(picks[key]), t = Math.max(Date.now(), ...FIELDS.map((f) => p[`${f}t`] + 1)), c = {}; for (const f in change) Object.assign(c, { [f]: change[f], [`${f}t`]: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
+function save(key, change, wait = 0) { const p = newer(rec(key)), t = Math.max(Date.now(), ...FIELDS.map((f) => p[`${f}t`] + 1)), c = {}; for (const f in change) Object.assign(c, { [f]: change[f], [`${f}t`]: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
 addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
 addEventListener('pagehide', () => { sync(); });
 const TABS = ['ships', 'structures', 'combat', 'world', 'interface', 'music', 'sounds'];
@@ -73,9 +74,9 @@ function paint() { for (const w of $$('.rate')) for (const b of w.querySelectorA
   for (const c of $$('.cell')) c.className = `cell${c.classList.contains('shot') ? ' shot' : ''} r-${pick(c.dataset.key)}`;
   for (const b of $$('#fleets button')) { const f = b.dataset.f.slice(3), x = catalog(f).filter((q) => q.fresh && q.sec === sec() && !pick(`fleet2-${f}-${q.set}-${q.key}`)).length; $('small', b).textContent = x ? `${x} new` : ''; } }
 (async () => { keepLocal(); tell(); const free = setTimeout(() => { ready = true; noteSync(); }, 15000); try { db = await window.claude?.use?.('db'); } catch { db = null; } clearTimeout(free); if (!db) { ready = true; noteSync(); } tell(); if (db) sync(); })();
-function noteBox(key, label) { const t = el('textarea', { rows: 2, value: picks[key]?.n || '', id: `note-${key}`, readOnly: !ready }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
+function noteBox(key, label) { const t = el('textarea', { rows: 2, value: rec(key)?.n || '', id: `note-${key}`, readOnly: !ready }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
 // Each key press is stored before anything else runs, so the stored text is always the newest: also in a box that has the focus, and in a second tab.
-function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = picks[t.dataset.note]?.n || ''; if (t.value !== n) t.value = n; } }
+function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = rec(t.dataset.note)?.n || ''; if (t.value !== n) t.value = n; } }
 
 // ---------- state
 const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kind: 'ship', lang: 'A', n: '3', motion: null, gun: 'missile', place: 0, ...store.get('wl-state', {}) };
@@ -129,7 +130,7 @@ async function ship(f, id, c, big = false) { const g = await make(f, id, c), [se
 async function make(f, id, c) {
   [id, c] = real(f, id, c);
   const key = `${f}-${id}${c}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
-  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name: name + formOf(f, id), role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = ((id === 'P' || id === 'K') && m.next?.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (id === 'Y') await (k.info.finish ? k.info.finish(THREE, G, calm) : atWork(G, m, c, k, f)); cache.set(key, G); trim(); return G;
+  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name: name + formOf(f, id), role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = ((id === 'P' || id === 'K') && m.next?.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (k.info.finish) await k.info.finish(THREE, G, calm); else if (id === 'Y') await atWork(G, m, c, k, f); cache.set(key, G); trim(); return G;
 }
 
 // ---------- combat, world and interface: nine versions of each element
@@ -163,7 +164,7 @@ async function rebuild() {
   try {
     if (S.view === 'nine') { const got = [], all = cells(); for (const q of all) { L.textContent = `Building: ${got.length} of ${all.length}`; await breathe(); if (me !== job) return; got.push(await ship(S.f, q.id, q.c)); if (me !== job) return; } clear(); shown = got; for (const g of got) { g.visible = false; scene.add(g); } }
     else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.lang, K3(), S.kind !== 'port'); if (me !== job) return; if (S.kind === 'port') { await openPort(me, g, L); if (me !== job) return; } else { clear(); if (g.userData.fleet && S.kind !== 'mod' && !g.userData.colony) { g.userData.arm(); g.userData.fresh = true; } shown = [g]; scene.add(g); settleIn(g); allBox.copy(g.userData.box); if (S.kind === 'struct' && g.userData.fleet) life = { s: new States(THREE, g, { scene, fleet: S.f.slice(3), kind: /^[a-z]+/.exec(item().key)[0], calm, capital: item().key === 'colony1' }), id: 'work', x: 0, play: false }; } }
-    else { const g = []; for (const c of NS().map(key)) { L.textContent = `Building the ships: ${g.length} of ${NS().length}`; await breathe(); if (me !== job) return; g.push(await ship(S.f, 'N', c)); } if (colony()) for (const c of ['station3', 'ship4']) if ((await loadMod(S.f)).models.A?.[c]) g.push(await ship(S.f, 'A', c)); if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
+    else { const g = []; for (const c of NS().map(key)) { L.textContent = `Building the ships: ${g.length} of ${NS().length}`; await breathe(); if (me !== job) return; g.push(await ship(S.f, 'N', c)); } if (colony()) for (const [l, c] of [['A', 'station3'], S.f === 'f2-nmb' ? ['P', 'ship3'] : ['A', 'ship4']]) if ((await loadMod(S.f)).models[l]?.[c]) g.push(await ship(S.f, l, c)); if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
       const H = half(), real = (q) => (colony() && !q.userData.unit ? 1 / UNIT : 1), W = Math.max(...g.slice(0, H).map((q) => q.userData.len * real(q))), gap = W * .16; (H < g.length ? [0, H] : [0]).forEach((o) => { let y = 0; for (let i = Math.min(H, g.length - o) - 1; i >= 0; i--) { const q = g[o + i], s = o ? 1 : real(q), b = q.userData.box; q.scale.setScalar(s); const h = (b.max.y - b.min.y) * s; q.position.set(o ? gap / 2 - b.min.x * s : -gap / 2 - W - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); y += h + W * .055; scene.add(q); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); } }); }
     if (S.view === 'size' && colony()) { // the capital on the left, the rest in a column beside it
       const at = (q, x, y) => { const b = q.userData.box, s = q.scale.x; q.position.set(x - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); }, tall = (q) => (q.userData.box.max.y - q.userData.box.min.y) * q.scale.y, [big, ...rest] = shown, gap = big.userData.len * .07, H = rest.reduce((n, q) => n + tall(q) + gap, -gap); let y = Math.max(0, (tall(big) - H) / 2) + H; allBox.makeEmpty(); at(big, 0, Math.max(0, (H - tall(big)) / 2)); for (const q of rest) { y -= tall(q); at(q, big.userData.box.max.x - big.userData.box.min.x + gap * 1.5, y); y -= gap; } }

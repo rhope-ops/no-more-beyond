@@ -20,14 +20,14 @@ const family = (kind, seed, still, ships) => async (ctx) => {
 export const wild = {
   id: 'wild', group: 'world', name: 'Endless space', brief: 'One generator makes all of these. Each number is a whole place, and the same number always gives the same place. Press “Another place” to travel.', dirs: { c: 'Stone and ice', l: 'Fire and weather', a: 'Deep sky' },
   versions: {
-    c1: ['Inside the rings', 'Stone and ice on all sides, and the ring below you. The moons keep the gaps clear.', family('ring', '25', 12, [['spc', 'A', 'craft2'], ['nmb', 'A', 'ship1'], ['spc', 'B', 'ship1']])],
-    l1: ['Torn worlds', 'Too close to something heavy. The near side falls faster than the far side, so the world comes apart.', family('tide', '4', 12, [['exu', 'B', 'ship1'], ['gfd', 'A', 'ship1'], ['spc', 'B', 'ship2']])],
-    a1: ['Dead lighthouses', 'A dead star turns and its beam sweeps the shell that it threw off. The light needs time, so the beam looks bent.', family('pulsar', '22', 12, [['jsn', 'B', 'ship1'], ['nmb', 'B', 'ship2'], ['spc', 'A', 'craft1']])],
-    c2: ['Belts of ice', 'Far from the sun, ice is as hard as rock. Light goes through it.', family('belt', '22', 12, [['spc', 'B', 'ship1'], ['exu', 'B', 'ship1'], ['spc', 'A', 'craft2']])],
-    l2: ['Two suns', 'One sun eats the other. The gas falls on the path that gravity gives it.', family('pair', '42', 12, [['gfd', 'A', 'ship2'], ['nmb', 'A', 'ship2'], ['jsn', 'B', 'ship1']])],
-    a2: ['Where light bends', 'A black hole. You see the back of its disc above it, because the light goes round.', family('hole', '53', 12, [['nmb', 'A', 'ship1'], ['jsn', 'B', 'ship1'], ['spc', 'B', 'ship2']])],
-    c3: ['Comets', 'The gas tail points straight away from the sun. The dust tail bends, because dust is slow.', family('comet', '24', 12, [['spc', 'A', 'craft2'], ['nmb', 'B', 'ship1'], ['spc', 'B', 'ship1']])],
-    l3: ['Night storms', 'The dark side is not dark. Lightning as long as a country, seen through the rings.', family('storm', '26', 12, [['gfd', 'A', 'ship1'], ['spc', 'B', 'ship2'], ['exu', 'B', 'ship1']])],
-    a3: ['No sun', 'These worlds left their suns long ago. The only light is their own.', family('rogue', '52', 12, [['spc', 'A', 'craft1'], ['nmb', 'A', 'ship1'], ['jsn', 'B', 'ship1']])],
+    c1: ['Inside the rings', 'Stone and ice on all sides, and the ring below you. The moons keep the gaps clear.', family('ring', '25', 12, [['spc', 'A', 'craft2'], ['nmb', 'P', 'ship1'], ['spc', 'B', 'ship1']])],
+    l1: ['Torn worlds', 'Too close to something heavy. The near side falls faster than the far side, so the world comes apart.', family('tide', '4', 12, [['exu', 'P', 'role1'], ['gfd', 'A', 'ship1'], ['spc', 'B', 'ship2']])],
+    a1: ['Dead lighthouses', 'A dead star turns and its beam sweeps the shell that it threw off. The light needs time, so the beam looks bent.', family('pulsar', '22', 12, [['jsn', 'B', 'ship1'], ['nmb', 'P', 'role3'], ['spc', 'A', 'craft1']])],
+    c2: ['Belts of ice', 'Far from the sun, ice is as hard as rock. Light goes through it.', family('belt', '22', 12, [['spc', 'B', 'ship1'], ['exu', 'P', 'role1'], ['spc', 'A', 'craft2']])],
+    l2: ['Two suns', 'One sun eats the other. The gas falls on the path that gravity gives it.', family('pair', '42', 12, [['gfd', 'A', 'ship2'], ['nmb', 'P', 'role2'], ['jsn', 'B', 'ship1']])],
+    a2: ['Where light bends', 'A black hole. You see the back of its disc above it, because the light goes round.', family('hole', '53', 12, [['nmb', 'P', 'ship1'], ['jsn', 'B', 'ship1'], ['spc', 'B', 'ship2']])],
+    c3: ['Comets', 'The gas tail points straight away from the sun. The dust tail bends, because dust is slow.', family('comet', '24', 12, [['spc', 'A', 'craft2'], ['nmb', 'P', 'ship1'], ['spc', 'B', 'ship1']])],
+    l3: ['Night storms', 'The dark side is not dark. Lightning as long as a country, seen through the rings.', family('storm', '26', 12, [['gfd', 'A', 'ship1'], ['spc', 'B', 'ship2'], ['exu', 'P', 'role1']])],
+    a3: ['No sun', 'These worlds left their suns long ago. The only light is their own.', family('rogue', '52', 12, [['spc', 'A', 'craft1'], ['nmb', 'P', 'ship1'], ['jsn', 'B', 'ship1']])],
   },
 };

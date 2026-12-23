@@ -13,6 +13,7 @@ const WAY = {
   gfd: { n: 52, who: 'robot', hands: 2, raw: 1, look: { raw: '#7d7466', truss: '#a88d52', mat: [.45, .6, 0, 0] }, by: ['Two robots bring', 'Two robots hold'], weld: [1.2, .8, .4] },
   spc: { n: 34, who: 'tug', hands: 1, crew: 'suit', raw: .25, tumble: 1, look: { raw: '#6a4c38', truss: '#9c8f7a', mat: [.6, .4, 0, 0] }, by: ['A tug brings', 'A tug holds'], weld: [1.2, .8, .45], old: true },
   nmb: { n: 26, who: 'drone', hands: 1, raw: .5, look: { raw: '#a5a8a6', truss: '#8d959a', mat: [.45, .4, 0, 0] }, by: ['A machine brings', 'A machine holds'], weld: [.8, .95, 1.2] },
+  uic: { n: 30, who: 'tug', hands: 1, crew: 'suit', raw: .5, look: { raw: '#a5a8a6', truss: '#8d959a', mat: [.45, .4, 0, 0] }, by: ['A tug brings', 'A tug holds'], weld: [.75, .9, 1.2] },
   jsn: { grow: 'slab', look: { fresh: '#030405', glow: '#8fb4ff', truss: '#4a5058', mat: [.5, .6, 0, 0] } },
   cng: { grow: 'edge', look: { fresh: '#2a1a12', glow: '#ff6a1e', truss: '#3a3e42' }, cool: 4 },
   mma: { grow: 'root', look: { fresh: '#5a2420', glow: '#3a0f08', truss: '#6b3a34', mat: [.35, .1, 0, 4] }, beams: 'root' },
@@ -47,7 +48,7 @@ export class States {
   // the pieces of a hull that is whole: three for each wheel (bare metal, painted, with power)
   whole() { const n = this.q.length; for (let i = 0; i < n; i++) { this.body.piece(i, this.q[i], 0, this.way.raw ?? 0); this.body.piece(n + i, this.q[i], 0); this.body.piece(2 * n + i, this.q[i], 1); } }
   gear(name, m) { const g = this.pool[name] ??= (() => { const q = machine(name, { suit: 30, scaffold: 140, body: 44 }[name] || 20, this.pal()); this.root.add(q); return q; })(); if (g.count < g.instanceMatrix.count) g.setMatrixAt(g.count++, m); }
-  pal() { return { gfd: { hull: '#1f2f52', hull2: '#8a6a34', truss: '#9a7a3a' }, nmb: { hull: '#d3d4cf', hull2: '#8b9296' }, spc: { hull: '#a8743a', hull2: '#5a554b', tank: '#8f8872' }, cng: { hull: '#7c898e', hull2: '#3a3e42' } }[this.fleet] || {}; }
+  pal() { return { gfd: { hull: '#1f2f52', hull2: '#8a6a34', truss: '#9a7a3a' }, nmb: { hull: '#d3d4cf', hull2: '#8b9296' }, uic: { hull: '#d3d4cf', hull2: '#8b9296' }, spc: { hull: '#a8743a', hull2: '#5a554b', tank: '#8f8872' }, cng: { hull: '#7c898e', hull2: '#3a3e42' } }[this.fleet] || {}; }
 }
 Object.assign(States.prototype, {
   dark(x, t, idle) { const b = this.body, n = this.q.length; this.wheels(0); this.whole(); if (b.key !== 'dark') { b.key = 'dark'; for (let c = 0; c < b.n; c++) for (let k = 0; k < K; k++) b.own[c * K + k] = k === BEAM ? -1 : n + b.C.mv[c]; b.put(); } b.send(); this.land(.05, true, false); for (let i = 0; i < 5; i++) { const c = floor(hash(this.seed + i) * b.n), on = sin(idle * 1.7 + i * 1.3) > .82; if (on) { const q = p0.fromArray(b.C.p, c * 3); p1.fromArray(b.C.out, c * 3); this.dust.put(q.x + p1.x * b.s * .4, q.y + p1.y * b.s * .4, q.z + p1.z * b.s * .4, 1.1, .25, .12, b.s * .8); } } this.say = 'The reactor is off. Only the emergency lamps have power.'; },
