@@ -36,7 +36,7 @@ export class Stage {
 
   // ---------- the log makes the picture
   item(kind, t0) { let q = null; for (let i = 0; i < MANY; i++) { const c = this.items[(this.next + i) % MANY]; if (!c.on) { q = c; this.next = (this.next + i + 1) % MANY; break; } } q ??= this.items[this.next = (this.next + 1) % MANY]; q.on = true; q.kind = kind; q.t0 = t0; q.t1 = Infinity; q.end = Infinity; q.bend = null; q.seed = this.next * 13; return q; }
-  part(k, i, out) { const S = this.b.sides[k]; world(S, i < 0 ? S.ship.citadel : S.P[i].p, S.at, A3); return out.set(A3[0], A3[1], A3[2]); }
+  part(k, i, out) { const S = this.b.sides[k]; world(S, S.P[i]?.p || S.ship.citadel /* boarding craft leave from no weapon */, S.at, A3); return out.set(A3[0], A3[1], A3[2]); }
   // the opening that a part fires from: the next barrel or cell of the weapon at that place. null: this ship has none there
   mouth(k, i, arm) { const S = this.b.sides[k], p = S.P[i]; if (!p) return null; const c = (this.ways ??= new Map()), key = k + ':' + i; let o = c.get(key); if (!o || o.P !== p) { const f = arm === 'missile' ? ['cell', 'tube'] : arm === 'slug' ? ['rail', 'spine'] : ['laser', 'beam', 'cut', 'guard'], l = near(this.ships[k], f, p.p); c.set(key, o = { P: p, l, n: 0 }); } return o.l.length ? o.l[o.n++ % o.l.length].now() : null; }
   read(fresh) { const l = this.b.log; for (; this.log < l.length; this.log++) { const e = l[this.log]; this.event(e); fresh?.(e); } }

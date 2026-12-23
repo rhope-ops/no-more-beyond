@@ -1,0 +1,10 @@
+// Writes intel-hulls.js: real ships as plain data for intel.js, without the hull model (the fights of intel.js run with it off).
+// Usage: node intel-hulls.mjs <folder of the npm package three>
+import { registerHooks } from 'node:module'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path'; import { writeFileSync } from 'node:fs';
+const dir = process.argv[2]; if (!dir) { console.error('usage: node intel-hulls.mjs <three folder>'); process.exit(2); }
+registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s, c) });
+const { Yard, assemble } = await import('./yard.js'), { shipOf } = await import('./shipdata.js');
+// small, small, medium, medium, large. A role keeps the module places of its model
+const LIST = { spc: ['R-role1', 'R-role2', 'B-ship2', 'R-role5', 'B-ship3'], gfd: ['A-ship1', 'R-role3', 'A-ship2', 'R-role4', 'A-ship3'], exu: ['A-ship1', 'R-role1', 'A-ship2', 'R-role5', 'A-ship3'], jsn: ['A-ship1', 'R-role1', 'A-ship2', 'R-role4', 'B-ship3', 'B-ship1', 'B-ship2'], nmb: ['A-ship2', 'R-role4', 'A-ship3', 'R-role8', 'A-ship4'], mma: ['B-ship1', 'R-role3', 'B-ship2', 'R-role5', 'B-ship3'] }, out = [];
+for (const [f, keys] of Object.entries(LIST)) { const m = await import(`./fleet-${f}.js`), roles = (await import(`./roles-${f}.js`)).roles; for (const k of keys) { const [L, key] = k.split('-'), [name, , fn] = (L === 'R' ? roles : m.models[L])[key], y = new Yard(m.pal, 'ABRK'.indexOf(L) * 31 + key.length * 7 + (+key.slice(-1) || 0) + 3); fn(y); const { spec, ...s } = shipOf(y, assemble(y, m.look, 1, f), `${f}-${k}`, name); s.parts.forEach((p) => delete p.sim); out.push(s); } }
+writeFileSync(new URL('./intel-hulls.js', import.meta.url), `// Written by intel-hulls.mjs. Do not change it by hand. Real ships as plain data, without the hull model\nexport const HULLS = [\n${out.map((s) => JSON.stringify(s)).join(',\n')}\n];\n`); for (const s of out) console.log(s.id, s.name, s.cls, s.len); process.exit(0);

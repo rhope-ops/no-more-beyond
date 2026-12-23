@@ -25,6 +25,6 @@ export class Wreck {
   get cam() { return this.on ? this.vfx.pane.cam : this.of[1]; }
   // true while gas or fire still moves: the page must go on drawing
   get busy() { const v = this.vfx; return this.on && !!v && (v.blasts.l.some((o) => o.on) || v.gas.l.some((o) => o.on)); }
-  step(dt, G) { this.on = !!(G?.userData.fight && G.userData.sim); if (G !== this.G) { this.G = null; if (this.vfx) { this.vfx.clear(); this.vfx.ships.length = 0; } } if (!this.on) return; this.vfx ??= new FX(this.of[0], this.of[1], { sun: this.of[2] }); if (!this.G) { this.G = G; this.vfx.follow(body(G)); } this.vfx.clock.value += dt; this.vfx.tick(dt); this.vfx.step(this.vfx.w); }
+  step(dt, G) { this.on = !!(G?.userData.fight && G.userData.sim); if (G !== this.G) { this.G = null; if (this.vfx) { this.vfx.clear(); this.vfx.ships.length = this.vfx.solids.list.length = 0; } } if (!this.on) return; this.vfx ??= new FX(this.of[0], this.of[1], { sun: this.of[2] }); if (!this.G) { this.G = G; this.vfx.follow(body(G)); } this.vfx.clock.value += dt; this.vfx.tick(dt); this.vfx.step(this.vfx.w); }
   free() { this.vfx?.free(); this.vfx = null; this.on = false; }
 }
