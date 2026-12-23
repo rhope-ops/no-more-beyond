@@ -5,8 +5,8 @@
 //   g.view();                                   what the player may know, one part for each system
 //   g.save() gives a text, Game.load(text, { systems }) the same game again
 // x: the only way to change what is shared. Each tool gives false and changes nothing when it is not possible
-import { isHex, parse, point, hexAt } from './game-hex.js';
-export const VERSION = 1, LIMIT = 1000;                                     // LIMIT: events in one day. More is a loop, so an error
+import { parse, point, hexAt, real, free, fieldOf, apart, centre, placesAt } from './game-hex.js';
+export const VERSION = 2, LIMIT = 1000;                                     // LIMIT: events in one day. More is a loop, so an error
 const hash = (a, b = 0) => { let t = (a >>> 0) + Math.imul(b + 1, 0x9E3779B9) >>> 0; t = Math.imul(t ^ (t >>> 16), 0x85EBCA6B); t = Math.imul(t ^ (t >>> 13), 0xC2B2AE35); return (t ^ (t >>> 16)) >>> 0; };
 export const word = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 export const pair = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -34,7 +34,7 @@ export class Game {
   // where goods can be: a place, a ship or null (outside)
   hold(id) { const { w } = this; return w.places[id]?.store || w.ships[id]?.hold || null; }
   // where a ship can be: a place, or a hex of a system
-  spot(at) { return !!this.w.places[at] || isHex(at) && !!this.w.systems[parse(at).y]; }
+  spot(at) { return !!this.w.places[at] || real(this.w, at); }
   book(g, k, kg) { const b = (this.w.book[g] ??= { made: 0, used: 0 }); b[k] += kg; }
   put(H, g, kg) { const n = (H[g] || 0) + kg; if (n < EPS) { this.book(g, 'used', n); delete H[g]; } else H[g] = n; }
 
@@ -60,10 +60,11 @@ export class Game {
       lose: (s, why, { by = null, pods = false } = {}) => { const S = w.ships[s]; if (!S || S.state === 'wreck') return false; const own = S.own; if (S.at == null) { S.at = S.from; } S.state = 'wreck'; S.crew = 0; S.since = w.day; delete S.to; delete S.due; delete S.from; say('ship.lost', { ship: s, hull: S.hull, own, at: S.at, by, pods: !!pods, why }); return true; },
       scrap: (s) => { const S = w.ships[s]; if (!S || w.me.ship === s) return false; /* the player's ship first has to be lost */ for (const g in S.hold) me.book(g, 'used', S.hold[g]); delete w.ships[s]; return true; },
       // ---- places, people, owners
-      system: ({ name, ...more }) => { const y = me.id('y'); w.systems[y] = { name, near: [], ...more }; return y; },
+      system: ({ name, bodies = {}, ...more }) => { const y = me.id('y'); w.systems[y] = { name, near: [], bodies, ...more }; return y; },
       // a hex that somebody changed: seen (day), done (what lay there is taken)
-      mark: (k, f) => { if (!isHex(k) || !w.systems[parse(k).y] || Object.keys(f).some((q) => !['seen', 'done'].includes(q))) return false; Object.assign(w.hexes[k] ??= {}, f); return true; },
-      place: ({ name, kind, pos, system, own = null, tags = [], rock = {}, ...more }) => { system ??= Object.keys(w.systems)[0]; if (!Array.isArray(pos) || pos.length !== 3 || !w.systems[system]) return false; const p = me.id('p'); w.places[p] = { name, kind, system, pos: [...pos], own, store: {}, rock: { ...rock }, tags: [...tags], ...more }; if (w.day) say('place.made', { place: p, own, was: null }); return p; },
+      mark: (k, f) => { if (!real(w, k) || Object.keys(f).some((q) => !['seen', 'done'].includes(q))) return false; Object.assign(w.hexes[k] ??= {}, f); return true; },
+      // hex: exactly there. near: a place or a hex, then the next free hex of the same field. system, body and pos follow from the hex and are only read
+      place: ({ name, kind, hex, near, pos, system, body, own = null, tags = [], rock = {}, ...more }) => { hex ??= near && hexAt(w, near) ? free(w, hexAt(w, near)) : null; if (pos || system || body || !hex || !real(w, hex) || placesAt(w, hex).length) return false; const p = me.id('p'), h = parse(hex); w.places[p] = { name, kind, hex, system: h.y, body: h.b, pos: centre(w, hex), own, store: {}, rock: { ...rock }, tags: [...tags], ...more }; if (w.day) say('place.made', { place: p, own, was: null }); return p; },
       raze: (p, why) => { const P = w.places[p]; if (!P) return false; const own = P.own; P.own = null; say('place.lost', { place: p, own: null, was: own, why }); return true; }, // what people built is gone. The rocks stay, so the place stays
       give: (q, own) => { const T = w.places[q] || w.ships[q]; if (!T) return false; const was = T.own; if (was === own) return true; T.own = own; say(...(w.places[q] ? ['place.taken', { place: q, own, was }] : ['ship.taken', { ship: q, own, was }])); return true; },
       person: ({ name, kind = 'person', job, at = null, own = null, ...more }) => { const p = me.id('h'); w.people[p] = { name, kind, job, at, own, ...more }; say('person.joined', { person: p }); return p; },
@@ -71,7 +72,7 @@ export class Game {
       set: (q, f) => { const T = q === 'me' ? w.me : w.ships[q] || w.people[q], ok = q === 'me' ? FREE.me : w.ships[q] ? FREE.ship : FREE.person; if (!T || Object.keys(f).some((k) => !ok.includes(k) || f[k] === undefined) || 'crew' in f && !good(f.crew) || q === 'me' && f.ship != null && (w.ships[f.ship]?.own !== 'me' || w.ships[f.ship].state === 'wreck')) return false; Object.assign(T, f); if (q === 'me' && 'ship' in f) w.me.at = w.ships[f.ship]?.at ?? w.me.at; return true; },
       stand: (a, b, by, why = '') => { if (!a || !b || a === b || !Number.isFinite(by)) return false; const o = a === 'me' || b === 'me' ? me.keeper : null; if (o && o !== id) return say('deed', { a, b, change: by, why }); /* one system can keep the standing of the player (keeps: 'standing'): it hears the deeds of the others and decides */ const k = pair(a, b), was = rel(w, a, b), n = Math.max(-100, Math.min(100, (w.standing[k] || 0) + by)); w.standing[k] = Math.round(n * 100) / 100; if (rel(w, a, b) !== was || a === 'me' || b === 'me') say('standing', { a, b, change: by, why }); return true; },
       // ---- searches. at: a place, a ship or a hex. near(): in the same system, or in the one that you name
-      near: (at, kind, test = () => true, { system = null } = {}) => { const from = hexAt(w, at), P = point(w, at); if (!P) return null; const y = system ?? parse(from).y; let best = null, low = Infinity; const L = kind === 'ship' ? w.ships : w.places; for (const q in L) { const T = L[q], h = kind === 'ship' && T.at == null ? null : hexAt(w, q); if (!h || parse(h).y !== y || q === at || kind === 'ship' && T.state === 'wreck' || !test(T, q)) continue; const p = point(w, q), d = Math.hypot(p[0] - P[0], p[1] - P[1], p[2] - P[2]); if (d < low) { low = d; best = q; } } return best; },
+      near: (at, kind, test = () => true, { system = null } = {}) => { const from = hexAt(w, at), P = point(w, at); if (!P) return null; const y = system ?? parse(from).y; let best = null, low = Infinity; const L = kind === 'ship' ? w.ships : w.places; for (const q in L) { const T = L[q], h = kind === 'ship' && T.at == null ? null : hexAt(w, q); if (!h || parse(h).y !== y || q === at || kind === 'ship' && T.state === 'wreck' || !test(T, q)) continue; const p = point(w, q), d = fieldOf(h) === fieldOf(from) ? apart(h, from) : 1e9 + Math.hypot(p[0] - P[0], p[2] - P[2]); if (d < low) { low = d; best = q; } } return best; },
       things: () => things(w),
       // ---- fights. fight(): with the player, the page plays it. clash(): without, by the odds (the system that has asks.clash decides)
       fight: ({ sides, place, why = '' }) => { if (w.fight || sides?.length !== 2 || sides.some((l) => !l.length) || !sides.flat().every((s) => w.ships[s] && w.ships[s].state !== 'wreck') || !me.spot(place)) return false; w.fight = { sides, place, why, field: me.field?.(w, place) ?? null, seed: hash(seed, w.day * 97 + ++w.n) % 1e6 }; say('fight.start', { place, sides }); me.why ??= why || 'A fight begins.'; return true; },

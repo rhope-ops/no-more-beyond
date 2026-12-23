@@ -38,7 +38,7 @@ Built: `ship-rules.js`, `ship-yard.js`, `research.js`, `xeno-lab.js` (the rules 
 
 ## Joined to the one world, 2026-12-23
 
-Contract: `westerlund-world.md`, version 2. Files: `join-research.js`, `join-yard.js`, test `join.test.mjs` with the real core. The branch `claude/westerlund-world` (648ea65) is merged into this one for the test.
+Contract: `westerlund-world.md`, version 3. Files: `join-research.js`, `join-yard.js`, test `join.test.mjs` with the real core. The branch `claude/westerlund-world` (1ce31ff8) is merged into this one for the test.
 - Research: a laboratory at each capital; it eats `salvage` and `xenotech` from the store there. The player rents one, chooses topics, brings goods. Five years, 3 seeds: 0.1 ms for a day, 33 to 36 KB, level 2 from day 233 to 1,450, level 3 from day 567.
 - Yards: the design is one line of text in `mods[0]` of the ship; refit, new ship, board, sell, price, parts. Only ships under 300 m for the player, until the map of the world knows larger ships from the builder.
 - The price of growth is one table, `GROWTH` in `research.js` (A now).

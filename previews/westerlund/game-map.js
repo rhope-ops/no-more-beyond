@@ -1,46 +1,59 @@
-// The star system: its places, and the laws of travel in it. Pure. The places are those of the war of fleets (SITES in intel-data.js), so both wars and the player use one map.
-//   way(w, ship, to)      { stops, hops, days, kg, gate, danger, far } or { no: why }. A stop: { pos, near, day, what: 'hop' | 'gate' | 'end' }
-//   range(ship), burn(ship)   m of one Folder hop, and kg of nevenite for it
+// The star system in the world: its places, and the laws of travel in it. Pure
+//   way(w, ship, to)      { stops, hops, days, kg, danger } or { no: why }. A stop: { at, hex, pos, near, day, what: 'fly' | 'hop' }
+//   range(ship), burn(ship), pace(ship)   m of one Folder hop, kg of nevenite for it, hexes in a day inside a field
 // Every number is a sample, if the line does not say who decided it
 import { SITES, HULLS, HOPDAYS } from './intel-data.js';
 import { NEV } from './play-choice.js';
-import { EDGE, hexOf, hexAt, point, content, scene, known, chart, isHex, WORD } from './game-hex.js';
+import { starSystem, radius, nature, hexes, CLASS, share } from './game-stars.js';
+import { EDGE, hexAt, centre, content, scene, known, chart, shown, isHex, real, WORD, fieldOf, bodyOf, apart, hidden, flat, round, open, outside, deep, free, sun, placesAt, parse } from './game-hex.js';
+import { rel } from './game-core.js';
 export { EDGE };
-export const GATES = [['West Gate', -.70, -.02], ['East Gate', .74, -.16], ['South Gate', -.36, .62]]; // the Maintainer: only a few in each system, free, very fast
-// the Maintainer, 2026-12-22: smaller engines are less efficient and need several hops. By size of the ship: share of the map in one hop, and how much more nevenite for each tonne
-export const HOP = [.26, .42, .72, .9], WASTE = [2, 1.4, 1, 1], GATE = 1;                                   // GATE: days for the way through a gate, wherever it leads
+export const GATES = ['West Gate', 'East Gate', 'South Gate']; // the Maintainer: only a few in each system
+// the Maintainer, 2026-12-22: smaller engines are less efficient and need several hops. By size of the ship: share of the system in one hop, how much more nevenite for each tonne, hexes in a day with the drive
+export const HOP = [.26, .42, .72, .9], WASTE = [2, 1.4, 1, 1], PACE = [12, 10, 8, 8];
 export const ROCK = { ore: 1e9, ice: 4e9, nevenite: 1e6 };   // kg in the ground for each unit of metal (ore), for each place (ice) and for each unit of nevenite
-const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const far = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 export const cls = (s) => HULLS[s.hull]?.cls ?? 0;                                                            // a ship from the builder (hull 'yard:small') is of the smallest size
 export const mass = (s) => (HULLS[s.hull]?.tonnes ?? 4000) + Object.values(s.hold || {}).reduce((a, b) => a + b, 0) / 1000; // t, with its load
 export const range = (s) => HOP[cls(s)] * EDGE * (1 - .5 * (s.wear || 0));
+export const pace = (s) => PACE[cls(s)] * (1 - .5 * (s.wear || 0));
 export const burn = (s) => NEV * mass(s) / 1000 * WASTE[cls(s)];                                               // law of parts.js (folder2), times WASTE
-export const nearest = (w, pos, test = () => true) => { let best = null, low = Infinity; for (const id in w.places) { const d = far(w.places[id].pos, pos); if (d < low && test(w.places[id], id)) { low = d; best = id; } } return best; };
 export const byName = (w, name) => Object.keys(w.places).find((p) => w.places[p].name === name);
+// the place that watches a hex: the next one in the same field
+export const nearest = (w, k) => { let best = null, low = Infinity; const f = fieldOf(k); for (const id in w.places) { if (fieldOf(w.places[id].hex) !== f || w.places[id].tags.includes('state:hidden')) continue; const d = apart(w.places[id].hex, k); if (d < low) { low = d; best = id; } } return best; };
 
-// how bad a stop is, 0 to 1: ships of an enemy of the player that are known to be near, dust that hides them, and nobody to help
-export function danger(w, near, me = 'me') { const P = w.places[near]; let n = P.dust * .3 + (P.own ? 0 : .1); const st = (a) => w.standing[a < me ? `${a}|${me}` : `${me}|${a}`] || 0; if (P.own && st(P.own) < -40) n += .5; else if (P.own && st(P.own) > 15) n -= .15; if (P.tags.includes('war:front')) n += .25; return Math.max(0, Math.min(1, n)); }
+// how bad a field is, 0 to 1: enemies of the player that hold places there, fights, dust, and nobody to help
+export function danger(w, f, me = 'me') { const L = Object.entries(w.places).filter(([, p]) => fieldOf(p.hex) === f && !p.tags.includes('state:hidden')), front = w.sys.war?.front || {}; let n = L.some(([, p]) => p.own) ? 0 : .12; for (const [id, p] of L) { const s = w.standing[p.own < me ? `${p.own}|${me}` : `${me}|${p.own}`] || 0; if (p.own && s < -40) n += .4; else if (p.own && s > 15) n -= .12; if (front[id]) n += .2; n += (p.dust || 0) * .1; } return Math.max(0, Math.min(1, n)); }
 
-// one leg through empty space: the hexes where the engine cools. to: what stands at its end, a place or a hex
-function leg(w, s, a, b, day, y, to) { const d = far(a, b), n = Math.max(1, Math.ceil(d / range(s) - 1e-9)), out = []; for (let i = 1; i <= n; i++) { const pos = a.map((v, k) => v + (b[k] - v) * i / n), hex = hexOf(y, pos); out.push({ at: i === n ? to : hex, hex, pos, near: nearest(w, pos, (p) => p.kind !== 'gate' && p.system === y) ?? to, day: day + i * HOPDAYS, what: 'hop' }); } return out; }
-export function way(w, s, to, { gates = true } = {}) {
-  if (!w.places[to] && !isHex(to)) return { no: 'This place is not on the map.' }; if (s.at == null) return { no: 'Your ship is on its way already.' }; const h0 = hexAt(w, s.at), h1 = hexAt(w, to), y = h0.split(':')[0]; if (s.at === to || isHex(to) && h0 === h1) return { no: 'You are here.' }; if (h1.split(':')[0] !== y) return { no: 'This place is in another star system.' }; if (s.state === 'wreck' || s.wear >= .95) return { no: 'This ship cannot fly any more.' }; const A = point(w, s.at), B = point(w, to);
-  const close = (l, more = {}) => { const last = l.at(-1); if (!last.gate) last.what = 'end'; const hops = l.filter((q) => !q.gate).length; return { to, stops: l, hops, days: last.day, kg: Math.round(hops * burn(s) * 10) / 10, danger: Math.round(100 * (1 - l.reduce((q, h) => q * (1 - danger(w, h.near) * .5), 1))) / 100, gate: false, ...more }; };
-  const best = [close(leg(w, s, A, B, 0, y, to))]; if (gates) { const G = Object.keys(w.places).filter((p) => w.places[p].kind === 'gate' && w.places[p].system === y); for (const g of G) for (const h of G) { if (g === h) continue; const a = g === s.at ? [] : leg(w, s, A, w.places[g].pos, 0, y, g), d = (a.at(-1)?.day || 0) + GATE, b = h === to ? [] : leg(w, s, w.places[h].pos, B, d, y, to); best.push(close([...a, { at: h, hex: hexAt(w, h), pos: w.places[h].pos, near: h, day: d, what: 'gate', gate: true }, ...b], { gate: true })); } }
-  return best.sort((a, b) => a.kg - b.kg || a.days - b.days)[0];
+const seen = (w, k) => placesAt(w, k).filter((p) => !hidden(w.places[p]));
+const lets = (w, p) => !!p?.own && (p.own === w.me.faction || !['war', 'cold'].includes(rel(w, 'me', p.own))); // a station that lets the player in has a beacon: the Folder engine can end its jump there
+// inside a field: one stop for each day. Nobody flies through the body
+function fly(w, s, a, b, day, to) { const d = apart(a, b), n = Math.max(1, Math.ceil(d / pace(s) - 1e-9)), p = flat(a), q = flat(b), f = fieldOf(a), out = []; for (let i = 1; i <= n; i++) { const k = i === n ? b : outside(w, round(f, p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n)); out.push({ at: i === n ? to : seen(w, k)[0] || k, hex: k, day: day + i, what: 'fly' }); } return out; }
+// the hex at the edge of a field, on the side of a point of the system
+const edge = (w, f, pos) => { const B = bodyOf(w, `${f}:0,0`), s = sun(B), a = Math.atan2(pos[2] - s[2], pos[0] - s[0]); let R = radius(B), k; do { k = round(f, Math.cos(a) * R * .95, Math.sin(a) * R * .95); R -= .5; } while (deep(k) > radius(B)); return k; };
+export function way(w, s, to) {
+  if (!w.places[to] && !(isHex(to) && real(w, to) && parse(to).b !== 'o')) return { no: 'This place is not on the map.' }; if (s.at == null) return { no: 'Your ship is on its way already.' }; const h0 = hexAt(w, s.at), h1 = hexAt(w, to); if (h0 === h1) return { no: 'You are here.' }; if (parse(h1).y !== parse(h0).y) return { no: 'This place is in another star system.' }; if (content(w, h1).kind === 'body') return { no: 'Your ship cannot land there.' }; if (s.state === 'wreck' || s.wear >= .95) return { no: 'This ship cannot fly any more.' };
+  const f0 = fieldOf(h0), f1 = fieldOf(h1), y = parse(h0).y; let l = [], hops = 0;
+  if (f0 === f1) l = fly(w, s, h0, h1, 0, to);
+  else { const A = centre(w, h0), B = sun(bodyOf(w, h1)), out = parse(h0).b === 'o' ? h0 : edge(w, f0, B); if (out !== h0) l = fly(w, s, h0, out, 0, seen(w, out)[0] || out); const beacon = lets(w, w.places[to]), land = beacon ? h1 : edge(w, f1, A), P = centre(w, out), Q = centre(w, land), n = Math.max(1, Math.ceil(far(P, Q) / range(s) - 1e-9)), day = l.at(-1)?.day || 0; hops = n; for (let i = 1; i <= n; i++) { const k = i === n ? land : open(y, P.map((v, j) => v + (Q[j] - v) * i / n)); l.push({ at: i === n ? (beacon ? to : seen(w, k)[0] || k) : k, hex: k, day: day + i * HOPDAYS, what: 'hop' }); } if (land !== h1) l.push(...fly(w, s, land, h1, l.at(-1).day, to)); }
+  for (const q of l) q.pos = centre(w, q.hex); const risk = f0 === f1 ? danger(w, f0) * .6 : 1 - (1 - danger(w, f0) * .4) * (1 - danger(w, f1) * .7); return { to, stops: l, hops, days: l.at(-1).day, kg: Math.round(hops * burn(s) * 10) / 10, danger: Math.round(risk * 100) / 100 };
 }
 
-// ---- the part of the map in the world: it makes the places. They have no other home
+// ---- the part of the map in the world: it makes the systems and their places. They have no other home
 export default {
   id: 'map', v: 1, every: 0, up: {},
   start(w, x) {
-    const system = x.system({ name: 'Westerlund', seed: w.seed, pos: [0, 0, 0], star: 'blue' }); // the first version has one system. Later ones come from the seed of the run
-    const fs = w.options.factions || ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'cng', 'uic', 'asi'], seen = new Set();
-    SITES.forEach(([name, X, Y, f, metal, nev, rocks, dust], site) => { const own = fs.includes(f) ? f : null, seat = own && !seen.has(f); if (own) seen.add(f); const p = x.place({ name, system, kind: !own ? 'field' : seat ? 'capital' : 'station', pos: [X * EDGE, 0, Y * EDGE], own, dust, site, metal: metal || 6, nev: nev || .1, tags: ['kind:place', 'body:rock', ...(rocks > 4 ? ['hide:place'] : [])], rock: { ore: (metal || 6) * ROCK.ore * (.7 + .6 * x.r()), ice: ROCK.ice * (.6 + .8 * x.r()), nevenite: (nev || .1) * ROCK.nevenite * (.4 + 1.2 * x.r()) } }); if (own) x.make(p, 'plate', seat ? 1.5e8 : 2e7, 'first stock'); });
-    for (const [name, X, Y] of GATES) x.place({ name, system, kind: 'gate', pos: [X * EDGE, 0, Y * EDGE], dust: 0, tags: ['kind:gate', 'state:open'] }); return {};
+    const S = starSystem(`${w.seed}.0`, { rank: w.options.rank || 'rich', name: 'Westerlund' }), y = x.system({ ...S, pos: [0, 0, 0] }), fs = w.options.factions || ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'cng', 'uic', 'asi'], seen = new Set(), F = Object.keys(S.bodies).map((b) => ({ f: `${y}.${b}`, B: S.bodies[b], at: sun(S.bodies[b]), own: [] })), most = Math.max(2, Math.ceil(SITES.length / F.length) + 1);
+    // the places of the war (SITES) go to the body that is nearest to where they were, a small body takes fewer. Two capitals are at one body only when there is no other way
+    const list = SITES.map((q, site) => ({ q, site, own: fs.includes(q[3]) ? q[3] : null })).map((q) => { const seat = q.own && !seen.has(q.own); if (seat) seen.add(q.own); return { ...q, seat }; }).sort((a, b) => b.seat - a.seat || a.site - b.site);
+    for (const { q: [name, X, Y, , metal, nev, , dust], site, own, seat } of list) { const T = [X * EDGE, 0, Y * EDGE], score = (o) => far(o.at, T) / EDGE + o.own.length * .25 + (seat && o.own.some((v) => v.seat) ? 1.2 : 0) + (o.own.length >= Math.min(most, 1 + o.B.class) ? 9 : 0) + (o.own.some((v) => v.own && v.own === own) ? -.3 : 0), o = F.reduce((a, b) => (score(b) < score(a) ? b : a)); o.own.push({ own, seat }); const R = radius(o.B), a = 6.283 * share(`${S.seed}/${name}/a`), d = R * (.3 + .4 * share(`${S.seed}/${name}/d`)); let hex = outside(w, round(o.f, Math.cos(a) * d, Math.sin(a) * d)); const near = (k) => Object.values(w.places).some((p) => apart(p.hex, k) < 3); for (let i = 1; i < 60 && near(hex); i++) hex = outside(w, round(o.f, Math.cos(a + i) * d, Math.sin(a + i) * d)); if (placesAt(w, hex).length) hex = free(w, hex);
+      const p = x.place({ name, hex, kind: !own ? 'field' : seat ? 'capital' : 'station', own, dust, site, metal: metal || 6, nev: nev || .1, tags: ['kind:place', `body:${{ sea: 'ocean', gas: 'gas', ice: 'ice', lava: 'lava' }[o.B.kind] || 'rock'}`, ...(o.B.moons ? ['body:moon'] : []), ...(o.B.ring ? ['body:ringed'] : []), ...(dust > .25 ? ['hide:place'] : [])], rock: { ore: (metal || 6) * ROCK.ore * (.7 + .6 * x.r()), ice: ROCK.ice * (.6 + .8 * x.r()), nevenite: (nev || .1) * ROCK.nevenite * (.4 + 1.2 * x.r()) } }); if (!p) throw new Error(`No room for ${name} at ${o.f}`); if (own) x.make(p, 'plate', seat ? 1.5e8 : 2e7, 'first stock'); }
+    // the gates stand at the edge of a field, away from each other. They lead to other systems, so with one system they lead nowhere yet
+    const G = [...F].sort((a, b) => b.B.orbit - a.B.orbit); GATES.forEach((name, i) => { const o = G[Math.floor(i * G.length / GATES.length)]; x.place({ name, hex: outside(w, edge(w, o.f, [o.at[0] * 2 + i, 0, o.at[2] * 2])), kind: 'gate', dust: 0, tags: ['kind:gate', 'state:shut'] }); }); return {};
   },
-  // near: the hex of the player, for the sensors. The screen asks for one hex at a time, and for the way to it
-  asks: { hex: (w, my, { key }) => { const from = hexAt(w, w.me.ship) ?? hexAt(w, w.me.at), k = known(w, key, from), c = content(w, key); return { key, known: k, kind: k === 2 ? c.kind : k ? 'something' : 'unknown', name: k === 2 ? (c.places.length ? w.places[c.places[0]].name : WORD[c.kind]) : k ? 'Something is there' : 'Nobody knows', places: c.places, scene: k === 2 ? scene(w, key) : null }; },
-    way: (w, my, { ship, to }) => way(w, w.ships[ship], to) },
-  view: (w) => ({ system: Object.values(w.systems)[0].name, hexes: chart(w, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)), places: Object.fromEntries(Object.entries(w.places).filter(([, p]) => !p.tags.includes('state:hidden')).map(([id, p]) => [id, { name: p.name, kind: p.kind, pos: p.pos, own: p.own, dust: p.dust, danger: danger(w, id), hex: hexAt(w, id) }])) }),
+  // the screen asks for one hex, one way, or one field at a time
+  asks: { hex: (w, my, { key }) => { const from = hexAt(w, w.me.ship) ?? hexAt(w, w.me.at), k = known(w, key, from), c = content(w, key); return { key, known: k, kind: k === 2 ? shown(w, key) : k ? 'something' : 'unknown', name: k === 2 ? (seen(w, key).length ? w.places[seen(w, key)[0]].name : c.kind === 'body' ? bodyOf(w, key).name : parse(key).b === 'o' ? 'Open space' : WORD[shown(w, key)]) : k ? 'Something is there' : 'Nobody knows', places: seen(w, key), scene: k === 2 && parse(key).b !== 'o' ? scene(w, key) : null }; },
+    way: (w, my, { ship, to }) => way(w, w.ships[ship], to), days: (w, my, { from, to }) => { const q = way(w, { hull: 'exu-P-role1', at: from }, to); return q.no ? (hexAt(w, from) === hexAt(w, to) ? 0 : null) : q.days; },
+    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
+  view: (w) => { const y = parse(hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? `${Object.keys(w.systems)[0]}.o:0,0`).y, S = w.systems[y]; return { system: S.name, id: y, star: S.star, rank: S.rank, worth: nature(S), bodies: Object.fromEntries(Object.entries(S.bodies).map(([b, B]) => [`${y}.${b}`, { name: B.name, kind: B.kind, word: CLASS[B.class], class: B.class, moons: B.moons, ring: !!B.ring, metal: B.metal, ice: B.ice, nev: B.nev, hexes: hexes(B), pos: sun(B), danger: danger(w, `${y}.${b}`) }])), places: Object.fromEntries(Object.entries(w.places).filter(([, p]) => p.system === y && !p.tags.includes('state:hidden')).map(([id, p]) => [id, { name: p.name, kind: p.kind, pos: p.pos, own: p.own, dust: p.dust, front: id in (w.sys.war?.front || {}), hex: p.hex, field: fieldOf(p.hex) }])) }; },
 };
