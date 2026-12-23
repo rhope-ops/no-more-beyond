@@ -64,6 +64,6 @@ export function ask(C, war, id, what, { with: g = null, gate = null, offer = {} 
 export function give(C, war, f) { if (!C.me.holds.length) return false; C.me.holds = []; const L = head(C, f), n = deed(C, war, { kind: 'hand', to: f, site: capital(war, f), size: 2.5, near: L && !isMe(L) ? [L.id] : [] }); tell(C, f, 'hand', `The player gives a thing of the Demiurges to ${f}.`); return n; }
 // a small gift is only good manners: it costs money and changes nothing
 export function gift(C, war, f, money, site = capital(war, f)) { if (!(money > 0) || !pays(C, money)) return false; if (money >= GIFT.least) deed(C, war, { kind: 'gift', to: f, site, size: clamp(money / GIFT.full, .1, 2) }); return true; }
-export function repay(C, f) { const D = C.debts[f]; if (!D || !pays(C, D.sum)) return false; delete C.debts[f]; if (D.loan) direct(C, f, 'kept', .5, 'debt', C.L[D.who] ? D.who : null); /* a toll that is paid late is no kept word */ return true; }
+export function repay(C, f) { const t = C.tolls[f]; if (t && !C.debts[f]) { if (!pays(C, t.sum)) return false; delete C.tolls[f]; return true; } const D = C.debts[f]; if (!D || !pays(C, D.sum)) return false; delete C.debts[f]; if (D.loan) direct(C, f, 'kept', .5, 'debt', C.L[D.who] ? D.who : null); /* a toll that is paid late is no kept word */ return true; }
 // the rival of the player on the way to an office can be bought off
 export function buyOff(C, f) { const W = C.ways[f]; if (!W || W.quiet || !pays(C, RIVAL.pay)) return false; W.quiet = true; return true; }
