@@ -35,7 +35,7 @@ test('the run goes to its end in the world, also after save and load, and one se
   }
 });
 test('the hunt starts when word comes home, and stops after a gift', () => {
-  const c = core(3), my = run.start(c.w, c.x); run.on['demi.found'](c.w, my, c.x, { thing: 'latch' });
+  const c = core(3), my = run.start(c.w, c.x); run.on['demi.taken'](c.w, my, c.x, { id: 'latch' });
   run.on['demi.seen'](c.w, my, c.x, { how: 'use', by: 'exu', away: true }); days(c, run, my, 1); assert.deepEqual(run.view(c.w, my).hunters, []);
   days(c, run, my, 9); assert.deepEqual(run.view(c.w, my).hunters, ['exu']); assert.ok(c.log.some((e) => e[0] === 'stand' && e[1] === 'exu'));
   assert.ok(run.acts.give(c.w, my, c.x, { to: 'gfd', thing: 'latch' }).ok); days(c, run, my, 20); assert.deepEqual(run.view(c.w, my).hunters, []); plain(my);
@@ -66,7 +66,12 @@ test('the view of a quest shows the price of a choice and nothing that comes lat
   const c = core(1), my = quests.start(c.w, c.x); days(c, quests, my, 1); assert.ok(!JSON.stringify(quests.view(c.w, my)).includes('later'));
 });
 test('a place that is gone does not end the run, many star systems get one step each, and a Xenoform is not a hunter in the view', () => {
-  const c = core(5), my = run.start(c.w, c.x), lead = run.view(c.w, my).leads[0]; run.on['place.lost'](c.w, my, c.x, { place: lead.at }); assert.notEqual(run.view(c.w, my).leads[0].at, lead.at);
+  const c = core(5), my = run.start(c.w, c.x), lead = run.view(c.w, my).leads[0]; c.w.places = { ...c.w.places }; delete c.w.places[lead.at]; run.on['place.lost'](c.w, my, c.x, { place: lead.at }); assert.notEqual(run.view(c.w, my).leads[0].at, lead.at);
   const many = { seed: 9, sys: {}, places: Object.fromEntries(Array.from({ length: 72 }, (_, i) => [`p${i}`, { system: i % 24 }])) }, m = run.start(many, c.x), at = Object.values(m.at); assert.equal(new Set(at.map((id) => many.places[id].system)).size, at.length);
-  run.on['demi.found'](c.w, my, c.x, { thing: 'piece' }); run.on['demi.seen'](c.w, my, c.x, { how: 'use', by: 'xft', away: true }); days(c, run, my, 2); assert.deepEqual(run.view(c.w, my).hunters, []);
+  run.on['demi.taken'](c.w, my, c.x, { id: 'piece' }); run.on['demi.seen'](c.w, my, c.x, { how: 'use', by: 'xft', away: true }); days(c, run, my, 2); assert.deepEqual(run.view(c.w, my).hunters, []);
+});
+test('when the leaders say who knows, their list is the truth and the rung of a faction that is away stays', () => {
+  const c = core(3); let list = [{ f: 'exu' }]; c.x.ask = (to, what) => (to === 'leaders' && what === 'hunts' ? list : null);
+  const my = run.start(c.w, c.x); run.on['demi.taken'](c.w, my, c.x, { id: 'piece' }); days(c, run, my, 1); assert.deepEqual(run.view(c.w, my).hunters, ['exu']);
+  run.acts.refuse(c.w, my, c.x, { f: 'exu' }); list = []; days(c, run, my, 1); assert.deepEqual(run.view(c.w, my).hunters, []); list = [{ f: 'exu' }]; days(c, run, my, 1); assert.equal(run.asks.acts(c.w, my, { f: 'exu' })[0], 'line');
 });

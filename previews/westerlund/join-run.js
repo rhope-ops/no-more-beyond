@@ -1,16 +1,22 @@
 // The search for the home world and the hunt, joined to the one world (contract: docs/tasks/westerlund-world.md). No drawing. Tests: join.test.mjs
 // The rules are in run.js and hunt.js. Here: each step of the search gets one place of the world, and the events of the world feed the hunt.
 import { newRun, start, steps, open, found, failed, wrecked, lose, home, leave, stay, ofCampaign } from './run.js';
-import { newHunt, hold, sight, deliver, drop, give, act, refuse, knows, holding, HUNTERS, MIND } from './hunt.js';
+import { newHunt, hold, sight, told, untold, deliver, drop, give, act, refuse, knows, holding, HUNTERS, MIND } from './hunt.js';
 
 const HATE = -100, FIND = .7; // the chance that a source gives what it has (sample)
 // each step and the home world at a place. A world with many star systems (place.system) gives each its own system.
 // A world with one system, the first playable version, gives each its own place there, as far as there are enough
 function picker(places, x) {
   const all = Object.keys(places).sort(); let rest = [...all];
-  return () => { if (!rest.length) rest = [...all]; const id = rest[Math.floor(x.r() * rest.length)], sys = places[id].system; rest = rest.filter((p) => p !== id); const other = rest.filter((p) => places[p].system !== sys); if (sys !== undefined && other.length) rest = other; return id; };
+  return () => { if (!all.length) return null; if (!rest.length) rest = [...all]; const id = rest[Math.floor(x.r() * rest.length)], sys = places[id].system; rest = rest.filter((p) => p !== id); const other = rest.filter((p) => places[p].system !== sys); if (sys !== undefined && other.length) rest = other; return id; };
 }
 function bind(w, run, x) { const take = picker(w.places, x); return { ...Object.fromEntries(steps(run).map((s) => [s.id, take()])), home: take() }; }
+// star systems that the world has now. When it gets more, what is not yet found spreads over them
+const count = (w) => Object.keys(w.systems || {}).length;
+function spread(w, my, x) {
+  if (count(w) <= my.systems || my.state.stayed) return; my.systems = count(w);
+  const at = bind(w, my.run, x); for (const k of Object.keys(my.at)) if (!my.state.done.includes(k)) my.at[k] = at[k];
+}
 const here = (w) => w.me.at;
 const pair = (w, x) => (a, b) => x.rel(a, b) === 'ally';
 // a faction that knows is at war with the player; when it stops, it gets back what this took
@@ -25,23 +31,35 @@ const names = (my, id) => (my.state.done.includes(id) ? 'done' : 'open');
 
 export default {
   id: 'run', v: 1, up: {}, after: ['war'], every: 1,
-  start: (w, x) => { const run = newRun(w.seed); return { run, state: start(w.sys.campaigns ? 'campaign' : 'sandbox'), hunt: newHunt(), at: bind(w, run, x), hated: {} }; },
-  step(w, my, x) { deliver(my.hunt, w.day, pair(w, x), x.r); hate(w, my, x); },
+  start: (w, x) => { const run = newRun(w.seed); return { run, state: start(), hunt: newHunt(), at: bind(w, run, x), systems: count(w), hated: {} }; },
+  step(w, my, x) {
+    // the story system runs after this one, so the mode is asked for and not read at the start. After a stay it remains a sandbox
+    if (!my.state.stayed && x.ask('story', 'mode', {}) === 'campaign') my.state.mode = 'campaign';
+    spread(w, my, x);
+    // the leaders decide who knows (their list is the truth). Without them, the reports of hunt.js run
+    const list = x.ask('leaders', 'hunts', {});
+    if (list) for (const f of HUNTERS) { if (holding(my.hunt) && list.some((h) => h.f === f)) told(my.hunt, f, w.day); else untold(my.hunt, f); }
+    else deliver(my.hunt, w.day, pair(w, x), x.r);
+    hate(w, my, x);
+  },
   on: {
-    meet(w, my, x, e) { const s = w.ships[e.ship], f = s?.own; if (s?.at === here(w) && holding(my.hunt) && HUNTERS.includes(f)) sight(my.hunt, 'scan', f, { day: w.day, r: x.r }); },
+    meet(w, my, x, e) { const s = w.ships[e.ship], f = s?.own; if (!x.ask('leaders', 'hunts', {}) && s?.at === here(w) && holding(my.hunt) && HUNTERS.includes(f)) sight(my.hunt, 'scan', f, { day: w.day, r: x.r }); },
     'ship.lost'(w, my, x, e) {
-      if (e.ship !== w.me.ship) return;
+      if (e.own !== 'me' || (w.me.ship && w.me.ship !== e.ship)) return; // `me` hears it first and takes the ship away
       my.state = wrecked(my.run, my.state, x.ask('rescue', 'days', {}) ?? undefined);
       for (const t of my.hunt.holds.filter((t) => t !== MIND)) drop(my.hunt, t, { day: w.day }); // the piece stays with the ship; the mind goes with the pod (assumption)
     },
     // a place that is gone: what was there shows itself at another one
     'place.lost'(w, my, x, e) {
+      if (w.places[e.place]) return; // the rocks stay, so what hides there stays
       const left = Object.fromEntries(Object.entries(w.places).filter(([id]) => id !== e.place && !Object.values(my.at).includes(id)));
       const spare = Object.keys(left).length ? left : Object.fromEntries(Object.entries(w.places).filter(([id]) => id !== e.place));
       for (const [k, id] of Object.entries(my.at)) if (id === e.place && Object.keys(spare).length) my.at[k] = picker(spare, x)();
     },
-    'demi.found'(w, my, x, e) { hold(my.hunt, e.thing); },
-    'demi.seen'(w, my, x, e) { sight(my.hunt, e.how, e.by, { day: w.day, away: e.away, r: x.r }); },
+    // the Demiurge work says demi.found { place } for a ruin, and demi.taken / demi.gone { id } for a thing aboard
+    'demi.taken'(w, my, x, e) { if (e.id) hold(my.hunt, e.id); },
+    'demi.gone'(w, my, x, e) { if (e.id) drop(my.hunt, e.id, { day: w.day }); },
+    'demi.seen'(w, my, x, e) { if (!x.ask('leaders', 'hunts', {})) sight(my.hunt, e.how, e.by, { day: w.day, away: e.away, r: x.r }); },
   },
   acts: {
     search(w, my, x) {
@@ -49,10 +67,10 @@ export default {
       const got = x.r() < FIND; my.state = (got ? found : failed)(my.run, my.state, s.id, s.source.n);
       if (got) x.say('run.found', { step: s.id }); return got ? { ok: true, days: s.source.days } : { ok: true, days: s.source.days, why: 'This source gave nothing. Another one will show itself.' };
     },
-    lose(w, my, x, q) { my.state = lose(my.run, my.state, q.step); return { ok: true }; },
-    give(w, my, x, q) { if (!give(my.hunt, q.to, q.thing, { day: w.day })) return { ok: false, why: 'This cannot be given to them.' }; hate(w, my, x); return { ok: true }; },
+    lose(w, my, x, q) { if (!steps(my.run).some((s) => s.id === q.step)) return { ok: false, why: 'There is no such key.' }; my.state = lose(my.run, my.state, q.step); return { ok: true }; },
+    give(w, my, x, q) { if (!give(my.hunt, q.to, q.thing, { day: w.day })) return { ok: false, why: 'This cannot be given to them.' }; x.say('hunt.given', { to: q.to, thing: q.thing }); hate(w, my, x); return { ok: true }; },
     refuse(w, my, x, q) { refuse(my.hunt, q.f); return { ok: true }; },
-    leave(w, my) { if (!home(my.run, my.state) || here(w) !== my.at.home) return { ok: false, why: 'The gate is not here.' }; my.state = leave(my.run, my.state); return { ok: true }; },
+    leave(w, my) { if (my.state.ended || !home(my.run, my.state) || here(w) !== my.at.home) return { ok: false, why: 'The gate is not here.' }; my.state = leave(my.run, my.state); return { ok: true }; },
     stay(w, my) { if (here(w) !== my.at.home) return { ok: false, why: 'The gate is not here.' }; const s = stay(my.run, my.state); if (s === my.state) return { ok: false, why: 'There is no choice to make now.' }; my.state = s; return { ok: true }; },
   },
   asks: {
@@ -61,6 +79,6 @@ export default {
   fight() {},
   view(w, my) { // only what the player may know: not who has heard what
     const at = home(my.run, my.state);
-    return { mode: my.state.mode, ended: my.state.ended, leads: open(my.run, my.state).map((s) => ({ step: s.id, thread: s.thread, verb: s.verb, text: s.text, source: s.source.how, at: my.at[s.id] })), steps: steps(my.run).map((s) => ({ step: s.id, state: names(my, s.id) })), home: at && { name: at.name, at: my.at.home }, holds: [...my.hunt.holds], hunters: Object.keys(my.hated) };
+    return { mode: my.state.mode, ended: my.state.ended, leads: open(my.run, my.state).map((s) => ({ step: s.id, thread: s.thread, verb: s.verb, text: s.text.replace(s.place, w.places[my.at[s.id]]?.name || s.place), source: s.source.how, at: my.at[s.id] })), steps: steps(my.run).map((s) => ({ step: s.id, state: names(my, s.id) })), home: at && { name: at.name, at: my.at.home }, holds: [...my.hunt.holds], hunters: Object.keys(my.hated) };
   },
 };
