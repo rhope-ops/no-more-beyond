@@ -7,7 +7,7 @@ export function play(g, until, { r, fight = null } = {}) {
     const v = g.view(), key = `${g.w.day}|${v.me.credits}|${v.me.at}`; if (key === last) { if (++same > 12) { n.stuck++; return n; } } else { same = 0; last = key; }
     if (v.fight) { n.fights++; const won = fight ? fight(g) : r() < .4 ? 0 : r() < .5 ? null : 1; if (won !== undefined && typeof won !== 'object') { const [a, b] = v.fight.sides.map((l) => l[0]); g.end({ won, lost: won === 0 ? [b] : won === 1 ? [a] : [], hurt: won === 1 ? {} : { [a]: .1 + .3 * r() }, fled: [] }); if (won === 0) n.won++; } else if (won) g.end(won); continue; }
     if (v.rescue.call) { n.pods++; g.act('rescue', 'wait'); continue; }
-    if (v.me.meet) { n.meets++; const m = v.me.meet; if (!m.foe) g.act('me', 'talk'); else if (m.size > 0 || r() < .4) { if (!g.act('me', 'leave').ok) g.act('me', 'fight'); } else g.act('me', 'fight'); continue; }
+    if (v.me.meet) { n.meets++; const m = v.me.meet; const T = v.pirates?.talk; if (!m.foe && T) { const l = T.answers.filter((q) => q.ok), q = l[Math.floor(r() * l.length)]; g.act('pirates', 'answer', { do: q.do, claim: q.claim }); } /* pirates want an answer, a word is not enough */ else if (!m.foe) g.act('me', 'talk'); else if (m.size > 0 || r() < .4) { if (!g.act('me', 'leave').ok) g.act('me', 'fight'); } else g.act('me', 'fight'); continue; }
     if (v.me.find && !v.me.meet && s0(v) && r() < .8) { const a = g.act('me', v.me.find.act); if (a.ok) { n.finds++; continue; } }
     if (v.me.gate && v.me.at) { n.gates++; const how = ['pay', 'slip', 'ask', 'join'][Math.floor(r() * 4)]; g.act('me', 'gate', { how }); continue; }
     if (v.me.trip) { g.act('me', 'on'); continue; }
