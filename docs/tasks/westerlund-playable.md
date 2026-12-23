@@ -55,7 +55,17 @@ Rules of 2026-12-23 (order of the coordinator, all in `battle.js`; `play-choice.
 
 - *Dodge* (`SHIFT`): a jink of 4 s at most, at 8 times the usual side push. Slugs land beside the aimed part from about 5 km on. The own guns wait, propellant is spent, and the jets rest 20 s. One jink at the right second, 150 salvos: 0.75 lost parts become 0.50 at 13 km and 0.39 at 16 km. A jink each time the jets are cold gives nothing sure (50 to 53% against the same plan without it, 400 fights): the moment decides.
 - *Escape* (`LEAVE_IN`, `BARE`): 20 s, and the shield is off for the last 5 s. Each damaged or lost drive or Folder engine makes it later; without one of the two kinds, or without propellant, it stops and the shield comes back. The other captain aims at the drives and times the salvo for the bare seconds. Mean of all factions: it works in 20, 69 and 94% at 10, 16 and 45 km, so distance decides. The page places have their own times (`jump` in `field-data.js`), because these hulls carry armor over two Folder engines. 40 fights each: open 65% and 5.4 lost parts, rocks 87% and 3.5, ambush 85% and 4.7.
-- *Page places*, the same technology on both sides, the new ship of No More Beyond (`nmb-P-role5`). 40 fights, auto: open 10, rocks 9, ambush about 12; 24 other fights: 3, 12 and 11. By hand with the good plan of the place (`plan` in `field-data.js`) 24, 19 and 19 of these 24. An escape works in 26, 31 and 18 of 40 fights and costs 5 to 8 parts. The start ship of the builder escapes in 16 of 40.
+- *Page places*, the same technology on both sides, the ships of 2026-12-23 (`nmb-P-role5` against `exu-P-role5`, `spc-B-ship2`, `jsn-A-ship2`; the yard ships against `exu-P-role1` and `exu-P-role5`). Light model, 80 fights at the final or the nearest numbers, two or three sets of seeds; goal: by hand about 75%, auto 25 to 30%:
+
+| Place | By hand | Auto | Escape |
+|---|---|---|---|
+| open (c1) | 69 to 88% | 30 to 34% | 70% |
+| rocks (l1) | 65 to 73% | 27 to 39% | 60 to 70% |
+| ambush (a1) | 82 to 97% | 20 to 38% | 50 to 62% |
+| start ship (yard1) | 75% | 0% | 53% |
+| large ship (yard2) | 85 to 93% | 10 to 15% | 56 to 64% |
+
+The start ship has one laser and no shield: against the usual Union outfit it lost all 40 fights, also at a twentieth of the arms. So its first enemy has few arms, aims at vital parts and sends no boarders (`RAIDER`). Auto wins nothing there. In the open and in both yard places the start distance changes by up to 25% from game to game (`vary`), because without it a small change of the enemy flipped most fights.
 - Price: the usual plan of a good captain wins 85% against the Federation and 81% against the Reach (47 and 53% before). Their own habits must get stronger, not their mass.
 
 Not done: small groups, the frame rate on a graphics card, a test with a person.

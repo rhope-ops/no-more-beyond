@@ -69,6 +69,16 @@ Laptop, integrated AMD graphics, Firefox 162, 60 Hz, 1859 x 935: 15 FPS median, 
 
 110 films make no program after they start. scales a2 had one pause of 778 ms; a second run gave 11 ms, so it is not in the table. Pauses over 50 ms: gravity a3, smash l1, gravity c2, disable l1.
 
-## Far shapes (levels 1/50 and 1/24), 2026-12-22
+## Tried and taken out, 2026-12-22 America/Chicago
 
-60 ships, `--mute --alone`, two runs of old and new: triangles median 1.82 to 1.18 million, worst 4.30 to 3.47 million. Draw calls (94 / 156) and bytes did not change. Most classes have 3,000 to 5,000 triangles at about 50 points and 1,300 to 3,000 at about 24 points. The order was less than 300 for a far ship: NOT met; that needs a picture on a card. Pictures of four classes at 42 and 20 points: at most 0.06 % of the pixels off by more than 24; the mean light of the smallest shape is 21 % lower for exu role1 and 34 % higher for gfd ship3.
+- Two simpler far shapes (boxes of 1/50 and 1/24 of the length, commit ae61e88). The gain of 1.82 to 1.18 million triangles was false: broken ships lost 7 to 85 % of their outline (seventh review). With the shape only for whole ships the gain is 0, because most ships of the battle are hit. What stays: triangles that became the same one are drawn once (1.82 to 1.79 million, no change of the picture).
+- All shader programs of a film asked for at one time (`compileAsync`). Five films: 8.0, 9.1, 9.6, 8.4, 8.8 s with it, 7.9, 7.4, 11.1, 8.9, 6.4 s without. No gain on this computer; a real graphics card was not tested.
+
+## Loose plates and small ships in `yard.js`, 2026-12-23 America/Chicago
+
+The loose plates of a hit ship were boxes. They are now the torn plate, frame and cable of `fx-hull.js` (`torn()`), with a hot edge, in one draw as before. Hull cells of a ship under 60 m go down to 1.5 m (before: 5 m), and the flash is at most 0.6 of the length of the ship.
+
+| One hit, script for one step of 1/30 s | Before | After |
+|---|---|---|
+| exu fighter1, 17.7 m: cells / mean over 1.5 s / worst | 19 / 0.44 ms / 2.5 ms | 139 / 0.90 ms / 5.1 ms |
+| exu role5, 572 m: cells / mean over 1.5 s / worst | 5,666 / 4.02 ms / 15.9 ms | 5,666 / 4.19 ms / 12.2 ms |

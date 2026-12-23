@@ -12,7 +12,6 @@ import { bounced } from './sound-fight.js';
 import { hotHull } from './fx-fire.js';
 import { HEAT, volume, rn } from './fx-core.js';
 import { mould, LEVELS } from './fleet-class.js';
-const OPEN = 2; // the farthest shape of a broken ship: the two after it lose up to 85 % of its outline
 import { Host, STEP, PIECE, POD, RIB, HEAD, SPHERES, stepAt } from './fleet-host.js';
 export const DELAY = STEP * 1.6;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { min, max, sqrt, sin, cos, floor } = Math;
@@ -72,7 +71,7 @@ export class Fleet {
     for (const s of this.ships) {
       s.p.copy(s.v).multiplyScalar(this.now - s.t0).add(s.p0); this.consume(s, now);
       // how large a metre is in the picture: it picks the level and how often the guns move
-      const m = s.m; m[12] = s.p.x; m[13] = s.p.y; m[14] = s.p.z; this.put(s.ball.center, m, s.far); s.ball.radius = s.farR; const c = this.put(this.v1, m, s.near), d = max(1, sqrt((c.x - cx) ** 2 + (c.y - cy) ** 2 + (c.z - cz) ** 2) - s.nearR), px = pix / d; s.px = px * s.len; let l = 0; for (let k = s.broken ? OPEN : LEVELS.length - 1; k > 0; k--) if (s.C.error[k] * px < this.bias * (s.level >= k ? 1.15 : 1)) { l = k; break; } s.level = l; const set = s.broken ? s.C.cut : s.C.whole; s.M.geometry = set[l]; const plain = this.light; s.M.material = s.mats[plain ? 2 : l ? 1 : 0]; s.E.visible = !plain && l === 0 && s.px > 240; if (s.E.visible) s.E.geometry = set[l];
+      const m = s.m; m[12] = s.p.x; m[13] = s.p.y; m[14] = s.p.z; this.put(s.ball.center, m, s.far); s.ball.radius = s.farR; const c = this.put(this.v1, m, s.near), d = max(1, sqrt((c.x - cx) ** 2 + (c.y - cy) ** 2 + (c.z - cz) ** 2) - s.nearR), px = pix / d; s.px = px * s.len; let l = 0; for (let k = LEVELS.length - 1; k > 0; k--) if (s.C.error[k] * px < this.bias * (s.level >= k ? 1.15 : 1)) { l = k; break; } s.level = l; const set = s.broken ? s.C.cut : s.C.whole; s.M.geometry = set[l]; const plain = this.light; s.M.material = s.mats[plain ? 2 : l ? 1 : 0]; s.E.visible = !plain && l === 0 && s.px > 240; if (s.E.visible) s.E.geometry = set[l];
       const every = s.px > 300 ? 1 : s.px > 90 ? 3 : 8; if (s.last < 0 || (this.tick + s.id) % every === 0) this.guns(s, now); this.pose(s, now); s.u.uTime.value = now; if (s.hits) { const a = s.u.uAge.value; for (let i = 0; i < min(16, s.hits); i++) a[i] = now - s.marks[i]; }
       jet = this.flames(s, jet); if (s.sheet) { const h = this.C[s.base + s.C.sheet.cell + 1], P = this.P, o = h * 16; s.sheet.visible = h >= 0 && P[o + 12] > .01; if (s.sheet.visible) { s.sheet.matrixWorld.set(P[o], P[o + 1], P[o + 2], P[o + 3], P[o + 4], P[o + 5], P[o + 6], P[o + 7], P[o + 8], P[o + 9], P[o + 10], P[o + 11], 0, 0, 0, 1); s.sheet.material.uniforms.uG.value = P[o + 12]; } } pod = this.podsOf(s, pod);
     }
@@ -137,7 +136,7 @@ export class Fleet {
     all.forEach((x, i) => { [x.visible, x.frustumCulled] = was[i]; }); draw(); this.rib.g.instanceCount = this.flame.g.instanceCount = this.pod.count = 0; for (let i = 0; i < 60; i++) { this.step(0); if (i % 6 === 0) await new Promise((r) => setTimeout(r)); } } // the browser compiles this script while nobody looks
 
   // ---------- the shadow map draws a coarser level: a corner may be wrong by one of its points
-  shadow() { const S = this.renderer.shadowMap, was = S.render; S.render = (lights, scene, cam) => { const L = lights.find((l) => l.castShadow), c = L?.shadow.camera, e = c ? (c.right - c.left) / L.shadow.mapSize.x : 0, on = S.enabled && (S.autoUpdate || S.needsUpdate) && c; if (on) for (const s of this.ships) { let l = 0; for (let k = s.broken ? OPEN : LEVELS.length - 1; k > 0; k--) if (s.C.error[k] < e * 1.5) { l = k; break; } s.G0 = s.M.geometry; s.M.geometry = (s.broken ? s.C.cut : s.C.whole)[l]; } was.call(S, lights, scene, cam); if (on) for (const s of this.ships) if (s.G0) { s.M.geometry = s.G0; s.G0 = null; } }; this.unshadow = () => { S.render = was; }; }
+  shadow() { const S = this.renderer.shadowMap, was = S.render; S.render = (lights, scene, cam) => { const L = lights.find((l) => l.castShadow), c = L?.shadow.camera, e = c ? (c.right - c.left) / L.shadow.mapSize.x : 0, on = S.enabled && (S.autoUpdate || S.needsUpdate) && c; if (on) for (const s of this.ships) { let l = 0; for (let k = LEVELS.length - 1; k > 0; k--) if (s.C.error[k] < e * 1.5) { l = k; break; } s.G0 = s.M.geometry; s.M.geometry = (s.broken ? s.C.cut : s.C.whole)[l]; } was.call(S, lights, scene, cam); if (on) for (const s of this.ships) if (s.G0) { s.M.geometry = s.G0; s.G0 = null; } }; this.unshadow = () => { S.render = was; }; }
   counts() { let bodies = 0; for (const s of this.ships) bodies += s.count || 0; return { bodies, bits: bodies, hot: this.ships.filter((s) => s.sim).length, cells: this.cellTop, shots: 0, slots: SLOTS - this.nfree }; }
   free() { this.unshadow(); for (const T of this.threads) T.w?.terminate(); for (const s of [...this.ships]) this.remove(s); for (const x of [this.flame.m, this.rib.m, this.pod]) { x.removeFromParent(); x.geometry.dispose(); x.material.dispose(); } this.pieces.dispose(); this.cells.dispose(); }
 }

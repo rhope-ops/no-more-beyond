@@ -5,10 +5,10 @@ const D = V(), P = V(), Q = V(), slow = (b, k) => { for (let i = 0; i < 3; i++) 
 
 // c1. One slug
 export async function oneHole(ctx) {
-  const f = new Film(ctx, { loop: 13, still: 4.6, fov: 30, sky: { dust: .22, b: '#24262c', c: '#121f2e' }, fill: .8, rate: (t) => mix(1, .16, ease(1.7, 2, t) * (1 - ease(4.6, 6.6, t))) }), a = await f.ship('exu', 'B', 'ship1', { yaw: .2, set: quiet }), r = f.rod('#fff3df', 8), at = V(), dir = V(-.3, -.12, -1).normalize(); f.light(V(), 170);
+  const f = new Film(ctx, { loop: 13, still: 4.6, fov: 30, sky: { dust: .22, b: '#24262c', c: '#121f2e' }, fill: .8, rate: (t) => mix(1, .16, ease(1.7, 2, t) * (1 - ease(4.6, 6.6, t))) }), a = await f.ship('exu', 'P', 'role3', { yaw: .2, set: quiet }), r = f.rod('#fff3df', 8), at = V(), dir = V(-.3, -.12, -1).normalize(); f.light(V(), 170);
   f.on(1.95, () => { const p = a.hit(6, 3, 24, { r: 5.5, e: 1.7, line: true }, dir.toArray()); a.world(p, at); f.flash(at, 6e4, .22); for (let i = 0; i < 170; i++) { ball(D).multiplyScalar(.32).add(dir).normalize(); const s = 25 + rnd() ** 2 * 210; f.air.put(at.x - 6 + dir.x * 26, at.y + dir.y * 26, at.z + dir.z * 26, D.x * s, D.y * s, D.z * s, .8 + rnd() * 3, .25 + rnd() * .5, 0, 7, 3.4, 1.4, 0, STREAK); } for (let i = 0; i < 40; i++) { ball(D).multiplyScalar(.4).sub(dir).normalize(); const s = 30 + rnd() * 60; f.air.put(at.x, at.y, at.z, D.x * s, D.y * s, D.z * s, .8 + rnd(), .3, 0, 6, 4, 2.4, 0, STREAK); } });
   a.tick = () => { slow(a.sim.main, .985); if (f.w > 1.95 && f.w < 9) { D.copy(dir).multiplyScalar(-1); f.leak(P.copy(at), D, 1, { v: 16, s: .5, g: 8, l: 3, k: .1, wide: .15 }); } };
-  f.shot = (t, w) => { const d = w - 1.9; r.visible = false; if (d > 0 && d < .4) r.show(P.copy(at.lengthSq() ? at : D.set(6, 3, 24)).addScaledVector(dir, -900 + Math.min(1, d / .05) * 700), Q.copy(at).addScaledVector(dir, Math.max(-100, -900 + d / .05 * 1500)), .22, Math.exp(-d * 9)); f.look(mix(-100, -62, t / 13), 40, mix(-205, -180, t / 13), 0, 0, 0, 34); }; f.lights.sun.position.x *= -1; f.lights.sun.position.z *= -1; return f.view();
+  f.shot = (t, w) => { const d = w - 1.9; r.visible = false; if (d > 0 && d < .4) r.show(P.copy(at.lengthSq() ? at : D.set(6, 3, 24)).addScaledVector(dir, -900 + Math.min(1, d / .05) * 700), Q.copy(at).addScaledVector(dir, Math.max(-100, -900 + d / .05 * 1500)), .22, Math.exp(-d * 9)); f.look(mix(-118, -74, t / 13), 47, mix(-242, -212, t / 13), 0, 0, 0, 34); }; f.lights.sun.position.x *= -1; f.lights.sun.position.z *= -1; return f.view();
 }
 
 // l1. The fire finds the magazines, one after the other, from the bow to the stern
@@ -21,7 +21,7 @@ export async function chain(ctx) {
 
 // a1. Folder Drive breach: the view bends, everything goes quiet, and a hole stays
 export async function hole(ctx) {
-  const f = new Film(ctx, { loop: 18, still: 11.8, fov: 32, sky: { a: '#06060c', b: '#5a3524', c: '#24406a', dust: .8 }, sun: 1.3 }), a = await f.ship('exu', 'A', 'ship2', { yaw: .35, set: quiet }); f.light(V(), 460); const C = V(-60, 0, 10), c = [0, 0, 0], T = 6.4;
+  const f = new Film(ctx, { loop: 18, still: 11.8, fov: 32, sky: { a: '#06060c', b: '#5a3524', c: '#24406a', dust: .8 }, sun: 1.3 }), a = await f.ship('exu', 'P', 'role5', { yaw: .35, set: quiet }); f.light(V(), 460); const C = V(-60, 0, 10), c = [0, 0, 0], T = 6.4;
   const u = f.lens(`vec2 a=vec2(uA,1.),q=(uv-uC)*a;float l=length(q)+1e-5;vec2 n=q/l;
     float bend=uR*uR/l,sw=uW*exp(-l*4.);vec2 r=mat2(cos(sw),-sin(sw),sin(sw),cos(sw))*n;vec2 p=uC+(r*(l-bend))/a;
     c=S(p);float ca=uR*.05;c.r=S(uC+(r*(l-bend*(1.+ca)))/a).r;c.b=S(uC+(r*(l-bend*(1.-ca)))/a).b;
@@ -49,7 +49,7 @@ const spread = (s, room) => { const count = s.bits.bind(s); s.bits = () => (coun
 const BLOW = { r: 40, e: 3, chain: true };
 export async function reactor(ctx) {
   let reach = 0;
-  const f = new Film(ctx, { loop: 16, still: 6.35, fov: 30, sky: { b: '#5c3a2a', c: '#253246', dust: .6 }, sun: 1.1, fill: 1.4, rate: (t) => mix(1, .26, ease(5, 5.2, t) * (1 - ease(7.4, 9.4, t))) }), a = await f.ship('exu', 'B', 'ship2', { yaw: -.5, set: (s) => { s.scuttles = false; s.nerve = .3; spread(s, () => 14 + reach * .19); } }); f.light(V(), 400); const m = a.u.marks.reactor, C = V(), T = 5.1, wave = (d) => 40 + 640 * (1 - Math.exp(-d * .85)), pick = [];
+  const f = new Film(ctx, { loop: 16, still: 6.35, fov: 30, sky: { b: '#5c3a2a', c: '#253246', dust: .6 }, sun: 1.1, fill: 1.4, rate: (t) => mix(1, .26, ease(5, 5.2, t) * (1 - ease(7.4, 9.4, t))) }), a = await f.ship('exu', 'P', 'role5', { yaw: -.5, set: (s) => { s.scuttles = false; s.nerve = .3; spread(s, () => 14 + reach * .19); } }); f.light(V(), 400); const m = a.u.marks.reactor, C = V(), T = 5.1, wave = (d) => 40 + 640 * (1 - Math.exp(-d * .85)), pick = [];
   f.start = () => { reach = 0; };
   f.on(1.5, () => { const p = a.hit(m[0], 0, 60, 'torpedo', [0, 0, -1]); a.world(p, P); f.flash(P, 6e5, .4); f.boom(P, 28); }); f.on(T, () => { a.sim.reactor = { state: 'off', until: 0 }; a.strike(m, { r: 120, e: 3.6 }, [0, 0, -1]); a.sim.wire(); reach = 90; f.boom(C, 95, { embers: 520, gas: 90, warm: 1.2 }); });
   // the shell of gas reaches the cells one after the other. What it touches breaks: near the reactor nearly all of it, at the two ends large pieces stay
@@ -69,7 +69,7 @@ export async function otherSky(ctx) {
 // c3. The power dies from the stern to the bow. Then one white point
 export async function goesDark(ctx) {
   let next = 0, front = 0, side = 1, n = 0;
-  const f = new Film(ctx, { loop: 20, still: 11.2, fov: 30, sky: { dust: .16, b: '#202126', c: '#0f1a28' }, sun: .5, fill: .35 }), a = await f.ship('exu', 'A', 'ship2', { yaw: -.35, set: (s) => { quiet(s); spread(s, () => 10 + n * 2.6); } }); f.light(V(), 400); const m = a.u.marks.reactor, C = V(), T = 8.6, off = [2.2, 3, 3.6, 4.2, 5, 5.6, 6.2, 6.8, 7.2];
+  const f = new Film(ctx, { loop: 20, still: 11.2, fov: 30, sky: { dust: .16, b: '#202126', c: '#0f1a28' }, sun: .5, fill: .35 }), a = await f.ship('exu', 'P', 'role5', { yaw: -.35, set: (s) => { quiet(s); spread(s, () => 10 + n * 2.6); } }); f.light(V(), 400); const m = a.u.marks.reactor, C = V(), T = 8.6, off = [2.2, 3, 3.6, 4.2, 5, 5.6, 6.2, 6.8, 7.2];
   f.start = () => { next = T + .45; front = 50; side = 1; n = 0; };
   off.forEach((w, i) => f.on(w, () => { const S = a.sim, l = S.chunks.slice(0, S.units.length).sort((p, q) => p.mid[0] - q.mid[0]), c = l[i]; if (i === 0) a.dark(); if (c && c.on !== 0) { c.on = 0; c.off = S.t; } S.reactor.state = 'off'; a.u.fight = true; S.hits ||= 1; }));
   f.on(T, () => { a.strike(m, { r: 78, e: 3.2 }, [0, 0, -1]); a.world(m, C); for (let i = 0; i < 240; i++) { ball(D); const q = 40 + rnd() ** 2 * 420; f.air.put(C.x, C.y, C.z, D.x * q, D.y * q, D.z * q, 2 + rnd() * 6, .8 + rnd(), 0, 4, 4.6, 6, 0, STREAK); } });

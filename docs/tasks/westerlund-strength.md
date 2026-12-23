@@ -51,3 +51,4 @@ Open for the war (the intelligence session): `chance()` with MORE and BIG, the o
 | 25 boarders | Federation 4 of 48, Union 1 of 32 | they wait for a quiet enemy, and the fight ends before |
 | 26 auto | 26.0% in total, the Union gives it 35.5% (limit 35, error 5) | at the edge; a change of the Union moves every level |
 
+New ship data of 74db93e (2026-12-23): the Federation measured again (1.25, 1.66, .94, 1.30; capital set to .97). Groups after it, 64 fights each: Federation 45, 48 and 53%, UIC capital 62%, small No More Beyond 42%.

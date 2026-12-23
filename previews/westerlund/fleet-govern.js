@@ -12,22 +12,22 @@ export const STEPS = [
 export const LIGHT = STEPS.findIndex((s) => s.lite);
 const SLOWEST = 34, FILM = 43; // ms: a page that is held at 30 pictures a second; a screen of 24 Hz, which must also be what screenTime() saw. Slower than that is never the screen
 const WINDOW = 50, HIGH = 8.6, LOW = 5.6, mid = (l) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; }; // ms. The goal is 10 ms for one picture
-// the time between two pictures of this screen when there is nothing to do, in ms
-export const screenTime = () => new Promise((r) => { const l = []; let was = 0; const f = (t) => { if (was) l.push(t - was); was = t; if (l.length < 40) requestAnimationFrame(f); else r(l.sort((x, y) => x - y)[20]); }; requestAnimationFrame(f); setTimeout(() => r(16.7), 4000); });
+// the time between two pictures of this screen when there is nothing to do, in ms. null: no pictures came, for example in a hidden tab
+export const screenTime = (n = 40) => new Promise((r) => { const l = []; let was = 0; const f = (t) => { if (was) l.push(t - was); was = t; if (l.length < n) requestAnimationFrame(f); else r(l.sort((x, y) => x - y)[n >> 1]); }; requestAnimationFrame(f); setTimeout(() => r(null), 4000); });
 export class Governor {
   // half: ms after which it decides; 0: after WINDOW pictures
   constructor(goal = 10, screen = 0, half = 0) { this.half = half; this.sum = 0; this.low = Infinity; this.goal = goal; this.set(screen); this.at = 0; this.l = []; this.calm = 0; this.hold = 3; this.changes = 0; this.skip = 0; this.slows = 0; this.base = null; this.found = false; this.seen = screen; this.doubt = false; this.still = 0; }
   get now() { return STEPS[this.at]; }
-  set(screen, proved = false) { if (!proved) screen = Math.min(screen, 17.5); /* measured while the page was busy, a screen looks slower than it is */ this.proved = proved; this.screen = Math.max(this.goal, screen); this.quick = Math.max(this.goal * .85, screen * 1.05); }
+  set(screen, proved = false) { if (!proved) screen = Math.min(screen, 17.5); /* measured while the page was busy, a screen looks slower than it is */ this.proved = proved; if (!proved) this.found = false; this.screen = Math.max(this.goal, screen); this.quick = Math.max(this.goal * .85, screen * 1.05); }
   // the time between two pictures while the page has nothing to do. Only a faster one counts: a busy page looks slower than the screen is
-  idle(ms) { if (ms < this.screen * .8) { if (this.proved) this.doubt = true; /* the screen is fast after all: such a proof does not count again */ this.set(ms); } if (!this.seen || ms < this.seen) this.seen = ms; }
+  idle(ms) { if (!ms) return; if (ms < this.screen * .8) { if (this.proved) this.doubt = true; /* the screen is fast after all: such a proof does not count again */ this.set(ms); } if (!this.seen || ms < this.seen) this.seen = ms; }
   // a pause or a new film: what was seen before does not count
   clear(film) { this.l = []; this.sum = 0; this.slows = 0; if (film) { this.skip = this.half * 2; /* the first second of a film is not a measure */ this.base = null; this.hold = 3; this.calm = 0; this.up = false; } }
   feed(o) {
     if (this.skip > 0) { this.skip -= o.frame; return false; } this.l.push(o); this.sum += o.frame; if (this.half ? this.sum < this.half || this.l.length < 4 : this.l.length < WINDOW) return false; this.sum = 0; const L = this.l, told = L.filter((x) => x.card != null), script = mid(L.map((x) => x.script)), frame = mid(L.map((x) => x.frame)), k = this.goal / 10, card = told.length > L.length / 2 ? mid(told.map((x) => x.card)) : null; this.l = []; this.last = { card, script, frame }; if (frame < this.screen * .95) this.set(frame, this.proved && frame > this.screen * .8);
     // without a card time: a picture that comes late although the script is short is the work of the card
     const slow = card != null ? card > HIGH * k : frame > this.screen * 1.06 && script < frame * .6, busy = script > 7 * k, easy = script < 5 * k && (card != null ? card < LOW * k : frame < this.quick);
-    if (this.still) { if (frame < this.still * 1.3) return false; this.still = 0; }
+    if (this.still) { if (frame < this.still * 1.3 && frame > this.still * .8) return false; this.still = 0; /* much worse, or fast again: decide anew */ }
     this.slows = slow ? this.slows + 1 : 0; const last = STEPS.length - 1, b = this.base, to = (at) => { this.at = at; this.calm = 0; this.changes++; return true; };
     // the light level is on and the picture comes exactly as late as before: is it the screen? The lowest step tells. (A screen shows whole pictures only, so a small gain of the card can stay hidden: one step alone proves nothing.)
     if (slow && card == null && b && this.at >= LIGHT && Math.abs(frame - b.frame) < b.frame * .05) { if (this.at < last) return to(last); if (this.doubt) { this.base = null; this.up = false; this.still = frame; return to(LIGHT); } /* no step helps: light, with all pixels, and no more changes until it gets much worse */ if (frame < SLOWEST || frame < FILM && Math.abs(frame - this.seen) < frame * .05) { this.set(frame, true); this.found = true; /* the page looks at it one time, and takes the full hulls back */ this.base = null; this.up = false; return to(b.at); } }
