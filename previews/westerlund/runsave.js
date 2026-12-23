@@ -12,11 +12,12 @@ export function read(text) {
   return { ok: true, save: { v: s.v, run: s.run, points: s.points, unlocked: [...s.unlocked] } };
 }
 export const write = (save) => JSON.stringify({ v: save.v, run: save.run, points: save.points, unlocked: save.unlocked });
-// the end of a run -> the start of the next one
-export const next = (save, { points = 0, unlocked = [] } = {}) => ({ v: VERSION, run: save.run + 1, points: Math.floor((save.points + points) * SHARE), unlocked: [...new Set([...save.unlocked, ...unlocked])].sort() });
+// the end of a run -> the start of the next one. points: all that the player earned, with those brought in (player.points of deeds.js, the crew work)
+export const next = (save, { points = save.points, unlocked = [] } = {}) => ({ v: VERSION, run: save.run + 1, points: Math.floor(points * SHARE), unlocked: [...new Set([...save.unlocked, ...unlocked])].sort() });
 
+// no pair of intel-data.js WAR: those fight in every game
 // New Game+ of the campaign: the same missions, a harder world. A screen of the campaign reads this; none does yet
-export const WARS = [['gfd', 'exu'], ['jsn', 'gfd'], ['exu', 'jsn'], ['spc', 'gfd'], ['asi', 'uic'], ['cng', 'exu'], ['nmb', 'asi'], ['mma', 'uic']];
+export const WARS = [['jsn', 'gfd'], ['exu', 'jsn'], ['spc', 'gfd'], ['asi', 'uic'], ['cng', 'exu'], ['nmb', 'asi'], ['spc', 'exu'], ['cng', 'gfd']];
 export const EVENTS = ['A faction loses its capital colony.', 'A gate that was shut opens.', 'Food fails in the outer colonies.', 'A fleet goes dark, and nobody answers.', 'Xenoforms stay near one world.', 'Two old enemies sign a truce.', 'A plague shuts the largest port.', 'Nevenite becomes scarce.'];
 export function ngPlus(run, seed) {
   const r = random(`ng/${seed}/${run}`), take = (l, n) => { const rest = [...l]; return Array.from({ length: n }, () => rest.splice(Math.floor(r() * rest.length), 1)[0]); };

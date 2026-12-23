@@ -7,7 +7,7 @@
 //   give(H, f, thing, o)          drop(H, thing, o)                 lost by any other way
 //
 // Assumption of 2026-12-23 (confidence low): a gift ends the hunt by the others, once word of it reaches them.
-import { bring, mind, weight } from './intel.js';
+import { weight } from './intel.js';
 import { STYLE, HOPDAYS, TURN } from './intel-data.js';
 
 export const GIVE_ENDS_HUNT = true;
@@ -27,7 +27,7 @@ export const LADDERS = {
   xft: rungs(['come', 'A Xenoform comes. No reason is known.']),
 };
 const SELLS = ['spc']; // they sell what they know
-export const newHunt = () => ({ holds: [], minds: Object.fromEntries(HUNTERS.map((f) => [f, mind(f)])), mail: [], rung: {}, friend: null, ids: 0 });
+export const newHunt = () => ({ holds: [], minds: Object.fromEntries(HUNTERS.map((f) => [f, { f, demi: null }])) /* plain data, so it can be saved */, mail: [], rung: {}, friend: null, ids: 0 });
 export const holding = (H) => H.holds.length > 0;
 export function hold(H, thing) {
   if (H.holds.includes(thing)) return false;
@@ -52,8 +52,8 @@ export const catchReport = (H, id) => { const n = H.mail.length; H.mail = H.mail
 export function deliver(H, day, friends = () => false, r = Math.random) {
   const due = H.mail.filter((x) => x.due <= day); H.mail = H.mail.filter((x) => x.due > day);
   for (const x of due) {
-    const K = H.minds[x.to]; if (x.clear) { K.demi = null; delete H.rung[x.to]; continue; }
-    if (!bring(K, x, day)) continue;
+    const K = H.minds[x.to]; if (x.clear) { K.demi = null; K.cleared = x.d; delete H.rung[x.to]; continue; }
+    if (x.d <= (K.cleared ?? -1)) continue; // a sight from before the word of the loss is old news
     const first = !K.demi; if (first || x.d >= K.demi.d) K.demi = { d: x.d, conf: x.conf, src: x.src };
     if (!first || x.to === 'xft') continue;
     if (STYLE[x.to].shares) for (const g of HUNTERS) if (g !== x.to && g !== 'xft' && friends(x.to, g)) post(H, { to: g, src: 'shared', d: x.d, due: day + HOPDAYS, conf: x.conf * .9 });
@@ -64,10 +64,10 @@ export function deliver(H, day, friends = () => false, r = Math.random) {
 export const knows = (H, f) => !!H.minds[f]?.demi;
 export const relation = (H, f) => (knows(H, f) ? { war: true, ports: false, trade: false } : H.friend === f ? { war: false, ports: true, trade: true, friend: true } : null); // null: as before
 export const trail = (H, f, day) => (knows(H, f) ? weight(H.minds[f].demi, day) : 0); // how fresh the last sighting is. The hate does not fade, this does
-export function act(H, f, { firedOn = false } = {}) {
+export function act(H, f, { firedOn = false, deadBridge = false } = {}) {
   if (!knows(H, f)) return null;
   if (f === 'uic' && firedOn) return ['fight', 'They were fired on. Now they answer, and no more than they must.'];
-  const l = LADDERS[f]; return l[Math.min(H.rung[f] || 0, l.length - 1)];
+  const l = LADDERS[f].filter(([a]) => !(f === 'cng' && a === 'board' && !deadBridge)); return l[Math.min(H.rung[f] || 0, l.length - 1)]; // The Congress boards only a dead bridge
 }
 export const refuse = (H, f) => { if (knows(H, f)) H.rung[f] = (H.rung[f] || 0) + 1; };
 // word that the thing is gone goes to all who know, or who are about to hear of it
@@ -75,14 +75,14 @@ const word = (H, day, hops, not) => { for (const f of HUNTERS) if (f !== not) po
 export function drop(H, thing, { day = 0, hops = 3 } = {}) {
   if (!H.holds.includes(thing)) return false;
   H.holds = H.holds.filter((x) => x !== thing);
-  if (!holding(H)) { H.mail = H.mail.filter((x) => x.clear); word(H, day, hops); }
+  if (!holding(H)) word(H, day, hops); // reports on their way still arrive
   return true;
 }
 export function give(H, f, thing, { day = 0, hops = 3, ends = GIVE_ENDS_HUNT } = {}) {
   if (!H.minds[f] || f === 'xft' || !H.holds.includes(thing)) return false;
   H.holds = H.holds.filter((x) => x !== thing);
   if (holding(H)) return true; // something is still aboard: nobody stops
-  H.friend = f; H.mail = H.mail.filter((x) => x.to !== f && x.clear); H.minds[f].demi = null; delete H.rung[f];
+  H.friend = f; H.mail = H.mail.filter((x) => x.to !== f || x.clear); H.minds[f].demi = null; delete H.rung[f];
   if (ends) word(H, day, hops, f);
   return true;
 }
