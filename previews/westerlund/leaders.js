@@ -44,7 +44,7 @@ export function say(C, f) { const F = FACTION[f]; if (!F) return []; const w = O
 export function policy(C, f) { const l = say(C, f), all = sum(l, ([, w]) => w) || 1, mean = (g) => sum(l, ([L, w]) => g(L) * w) / all; return { toward: Object.fromEntries(FS.filter((g) => g !== f).map((g) => [g, mean((L) => L.toward[g] ?? 0)])), values: Object.fromEntries(AXES.map((a) => [a, mean((L) => L.values[a])])), honour: mean((L) => L.honour) }; }
 
 // what a game that began before a part was built does not have yet
-export function renew(C) { C.spoke ??= {}; C.hand ??= []; C.had ??= []; C.visits ??= {}; C.bought ??= {}; C.thanks ??= []; C.kilo ??= { all: {}, ally: null, shares: {}, lack: {}, works: {}, spare: {} }; return C; }
+export function renew(C) { C.spoke ??= {}; C.hand ??= []; C.had ??= []; C.visits ??= {}; C.bought ??= {}; C.thanks ??= []; C.wrecks ??= []; C.kilo ??= { all: {}, ally: null, shares: {}, lack: {}, works: {}, spare: {} }; return C; }
 
 // ---- a new game
 export function court({ seed = 1, of = null, mode = 'sandbox', me = {}, fs = FS } = {}) {
@@ -93,7 +93,7 @@ export function leave(C, L, why, by = null) {
 }
 // law of nature, a sample: the risk of death doubles about each 8 years of life after 50. A digital mind has no age, only a core that can break. The old pilots die in fights
 const risk = (C, L) => (L.f === 'asi' ? 0 : L.kind === 'body' ? .00006 : L.f === 'mma' ? .0005 : 3e-5 * 2 ** ((age(C, L) - 50) / 8));
-export function lives(C) {
+export function lives(C) { if (C.day % 20 === 0) for (const L of Object.values(C.L)) { for (const g in L.toward) L.toward[g] = round(L.toward[g]); L.born = Math.round(L.born); } /* long numbers only make the save large */
   for (const L of Object.values(C.L)) { if (isMe(L) || !C.L[L.id]) continue; if (rnd(C, 'life', C.day, L.id) < risk(C, L)) leave(C, L, L.f === 'mma' ? 'did not come back, and the core is lost' : 'dies'); else if (L.leaves && L.leaves <= C.day) leave(C, L, 'retires from the Council'); else if (L.f === 'spc' && age(C, L) > 80) leave(C, L, 'gives the chair to a younger one'); }
   for (const f of C.fs) if (C.next[f] === C.day) { C.next[f] += FACTION[f].term; elect(C, f); }
 }
