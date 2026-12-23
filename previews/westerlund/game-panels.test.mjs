@@ -5,6 +5,7 @@ import { create, open, SYSTEMS } from './game-systems.js';
 import { TABS, PAGE, NONE, pod, contact, tug, revolt, talk, gang, data, redo, said } from './game-panels.js';
 import { ASKS } from './leaders-data.js';
 import { load } from './ship-rules.js';
+import { HULLS } from './intel-data.js';
 const all = SYSTEMS.flatMap((s) => Object.keys(s.acts || {}).map((a) => `${s.id}.${a}`));
 const text = (v, ui) => `${TABS.map((t) => t.html(v, ui)).join('\n')}${v.rescue.call ? pod(v) : ''}${v.trade.goods ? contact(v) : ''}${tug(v, ui)}${revolt(v)}${talk(v)}${gang(v, ui)}`;
 // what stands on the page: orders, and the first value of each field, as a browser gives it
@@ -20,6 +21,7 @@ function scenes() {
   { const g = port(5); const s = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'exu' && g.w.ships[k].state !== 'wreck'); g.w.ships[s].at = g.w.me.at; x(g).lose(s, 'a test'); g.drain(); add('wreck', g); g.act('salvage', 'survey', { ship: s }); g.w.sys.me.meet = null; add('known wreck', g); g.w.ships[s].own = 'me'; add('own wreck', g); }
   { const g = port(7); g.w.ships[g.w.me.ship].crew; x(g).ship({ hull: 'yard:small', own: 'me', at: g.w.me.at, crew: 8, name: 'Second' }); g.drain(); add('crew', g); }
   for (const seed of [1, 2, 3, 5]) { const g = port(seed), at = g.w.me.at, P = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'pir' && g.w.ships[k].state === 'fit'); if (!P) continue; g.w.ships[P].at = at; g.w.sys.me.meet = { ship: P, f: 'pir', n: 1, foe: true, at, size: 0 }; x(g).say('meet', { ship: P, at }); g.drain(); add(`pirates ${seed}`, g); }
+  { const g = port(8), at = g.w.me.at, s = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'jsn' && g.w.ships[k].state !== 'wreck'); g.w.ships[s].at = at; g.w.ships[s].state = 'fit'; g.w.ships[s].wear = 0; const H = HULLS[g.w.ships[s].hull], i = H.parts.findIndex((q) => q.kind === 'gun'), q = H.parts[i]; x(g).give(s, 'me'); g.w.ships[s].gone = [i]; x(g).say('module.saved', { ship: null, at, part: q.part, share: q.share, hurt: .2, kg: 4e4, tier: 'basic', cls: 0, level: 1, fleet: 'exu', from: 'a test' }); g.drain(); add('modules', g); }
   { const g = port(6); const id = g.w.me.ship; x(g).lose(id, 'a test', { pods: true }); g.drain(); add('pod', g); }
   return L;
 }
