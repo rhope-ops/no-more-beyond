@@ -1,0 +1,11 @@
+// A second look for models that look like a toy (docs/reviews/2026-12-23-westerlund-toy-list.md). It waits for a yes: without the switch every model is the one of today.
+// Switch: ?draft at the end of the address of the page. A tool sets DRAFT.on before it makes a model. Yard copies it to k.draft, and each model asks there.
+const at = globalThis.location; export const DRAFT = { on: !!at && new URLSearchParams(at.search).has('draft') };
+// a number from 0 to 1 that depends only on its arguments: a draft takes nothing from the dice of the model (k.r), so all other parts stay where they are
+export const hash = (a, b = 0, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
+const smooth = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
+export const noise = (x, y, z = 0) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j); return mix(mix(hash(i, j, z), hash(i + 1, j, z), u), mix(hash(i, j + 1, z), hash(i + 1, j + 1, z), u), v); };
+// one triangle or one face with a color for each corner: dark in the gaps, light at the tips. P: corners (k.V), C: colors [r, g, b]
+export const tint = (k, P, C, mat) => { for (let i = 1; i + 1 < P.length; i++) { const was = k.col.length; k.tri(P[0], P[i], P[i + 1], C[0], mat); if (k.col.length === was) continue; const I = k.m.determinant() < 0 ? [0, i + 1, i] : [0, i, i + 1]; I.forEach((q, w) => { for (let z = 0; z < 3; z++) k.col[was + w * 3 + z] = C[q][z]; }); } };
+// a plain block without the face that nobody sees: 10 triangles. lo = the side that is left out ('y-', 'z-' ...), or null
+export const block = (k, x, y, z, l, h, w, col, mat, open = null) => { const X = l / 2, Y = h / 2, Z = w / 2, v = (a, b, c) => new k.V(x + a * X, y + b * Y, z + c * Z), c = k.c(col), F = { 'x+': [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], 'x-': [[-1, -1, 1], [-1, 1, 1], [-1, 1, -1], [-1, -1, -1]], 'y+': [[-1, 1, -1], [-1, 1, 1], [1, 1, 1], [1, 1, -1]], 'y-': [[-1, -1, 1], [-1, -1, -1], [1, -1, -1], [1, -1, 1]], 'z+': [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], 'z-': [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]] }; for (const f in F) if (!(open || '').split(' ').includes(f)) k.quad(...F[f].map((p) => v(...p)), c, mat); };

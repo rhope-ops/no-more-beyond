@@ -1,5 +1,8 @@
 // No More Beyond: stark lines. Few, hard and long, in black or violet on white ceramic. They cut across the whole hull and take no notice of its parts.
 // Every line is a cut through the ship by a plane, so it goes on from the side over the top without a break.
+import { DRAFT } from './draft.js';
+import { marks } from './draft-small.js';
+import { letters } from './livery.js';
 export const sides = 'same', guns = true, finish = { rough: .3, metal: .05, wear: .06 };
 const BLACK = '#0b0b0e', VIOLET = '#5b3d9e';
 export function sheet(ctx, s) {
@@ -14,4 +17,5 @@ export function sheet(ctx, s) {
   else if (form === 1) { run(side ? .5 : .5, t * .9, BLACK); cut(on(.2 + b * .5), t * 1.4, lean, VIOLET); }
   else if (form === 2) { const q = on(a, .05); cut(q, t * .8, lean, BLACK); cut(q + .05, t * .8, lean, BLACK); cut(on(q + .2, .05), t * 5, lean, BLACK); }
   else { const q = on(.62); run(side ? .56 : .5, t * 2.2, BLACK, 0, q); cut(q, t * 2.2, lean, BLACK); }
+  if (DRAFT.on && s.key.endsWith('drone1')) marks(ctx, s, false, letters);
 }

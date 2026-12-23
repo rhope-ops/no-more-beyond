@@ -2,6 +2,7 @@
 // sections break away with everything on them (sim.js decides when). All positions stay in the ship's rest space; a part only adds its own motion.
 import { flashOf } from './fx-core.js';
 import { spot } from './gun-fit.js';
+import { DRAFT } from './draft.js';
 import { man } from './rig-kit.js';
 import { Kit, M } from './kit.js';
 import { ARMS } from './arms.js';
@@ -14,7 +15,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), ONE = V(1, 1, 1);
 export const spinRate = (r, g) => Math.sqrt(9.81 * g / r);                        // radians per second for g at radius r
 
 export class Yard extends Kit {
-  constructor(pal, seed) { super(pal, seed); this.root = this.cur = this.fresh('root', null, {}); this.all = [this.root]; this.use(this.root); this.info = {}; this.mods = []; }
+  constructor(pal, seed) { super(pal, seed); this.root = this.cur = this.fresh('root', null, {}); this.all = [this.root]; this.use(this.root); this.info = {}; this.mods = []; this.draft = DRAFT.on; }
   // names a module for the damage model. moves: the module is the next part, so it can stop when it is hit
   mod(kind, name, x, y, z, r, moves) { this.mods.push({ kind, name, p: V(x, y, z).applyMatrix4(this.m), r, part: this.cur, move: moves ? this.all.length : 0 }); return this; }
   fresh(kind, parent, o) { return { kind, parent, o, pos: [], nor: [], col: [], mat: [], engines: [], id: 0 }; }
