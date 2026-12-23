@@ -27,6 +27,7 @@ function scenes() {
   { const g = port(6); const id = g.w.me.ship; x(g).lose(id, 'a test', { pods: true }); g.drain(); add('pod', g); }
   { const g = port(9), s = g.w.ships[g.w.me.ship], d = put(load(s.mods[0]), 'refine', 'person'); if (d) { x(g).fit(g.w.me.ship, [save(d), ...s.mods.slice(1)]); x(g).make(g.w.me.ship, 'ore', 5000); add('maker', g); } }
   { const g = port(10), s = x(g).ship({ hull: 'exu-P-role1', own: 'exu', at: g.w.me.at, crew: 4 }); x(g).harm(s, .9); g.w.sys.me.meet = { ship: s, f: 'exu', n: 1, foe: false, yields: true, at: g.w.me.at }; add('yields', g); }
+  { const g = create({ seed: 11, options: { kilo: { exu: { stage: 3, done: .4 } } } }); g.days(10); if (g.w.fight) g.auto(); g.w.sys.me.meet = null; const k = Object.keys(g.w.sys.kilo.ks)[0]; if (k) { g.w.sys.kilo.notes[k] = 1; g.w.sys.kilo.leads.push({ id: k, n: 1, at: g.w.me.at, sure: .5, day: g.w.day, state: 'new' }); add('kilo', g); } }
   return L;
 }
 test('every order of a joined system has a control on the page, or a reason why not', () => {
