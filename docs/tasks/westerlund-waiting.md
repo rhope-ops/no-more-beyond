@@ -61,6 +61,10 @@ A yes changes one line of a test: in `yard.test.mjs`, "each limit stops the part
 
 Told, not asked: the stronger particle beam changes the numbers of one test calculated by hand, "the beam goes to the next crew after 200 Gy": the first and second crew each get about 200 Gy, and the third less than 10.
 
+| # | Question | Options, REC first |
+|---|---|---|
+| 22 | Ten models that look most like a toy: `previews/westerlund/stills/new/toy-list.jpg` on branch claude/westerlund-nmb-yards; before and after pictures are being made | A change all ten (REC, after the before and after sheet) · B name the ones that stay |
+
 ## Campaigns (added 2026-12-23)
 
 All 9 campaigns and 20 backgrounds are written: 181 missions, 469 choices, about 33,000 words. No screen shows them yet.
