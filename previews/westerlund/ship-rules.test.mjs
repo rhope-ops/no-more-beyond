@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PARTS, better, FIT } from './parts.js';
-import { SEATS, ARMOR, sheet, ofShip, ofScreen, fromScreen, check, measure, save, load, put, toShip, swing, area } from './ship-rules.js';
+import { SEATS, ARMOR, sheet, ofShip, ofScreen, fromScreen, check, measure, save, load, put, toShip, swing, area, BATTERY } from './ship-rules.js';
 import * as Screen from './show-panels-build.js';
 import { Battle, look } from './battle.js';
 import { HULLS } from './intel-data.js';
@@ -51,3 +51,8 @@ test('ice: the fight uses the first cold store only, and the seconds with silent
 });
 test('a broken letter in the name, a strange hand at a station, a drive that can be dead', () => { const d = base(); assert.equal(load(save({ ...d, name: 'Ship \ud83d' })).name, 'Ship \ufffd'); const r = put(d, 'emp', 'robot'); assert.ok(keys(check(sheet(r))).includes('op')); assert.equal(sheet(fromScreen({ ...clone(START), list: START.list.map((i) => ({ ...i, op: 'machine' })) })).machines, 0); const s = clone(START); s.list[0].hp = [0, 40]; assert.ok(Screen.trouble(Screen.totals(s)).some((t) => /No drive/.test(t))); });
 test('the screen keeps its stop for heat and power', () => { const p = clone(PRIZE); for (const i of p.list) if (i.id === 'berths') delete i.hp; const T = Screen.totals(p); assert.ok(T.heat[0] > T.shed[1]); assert.ok(Screen.trouble(T).some((s) => /of heat has no way out/.test(s))); });
+test('the switch for guns on the battery: off, the reactor must feed the guns; on, a battery bank carries them, and without a bank nothing changes', () => {
+  const s = clone(EXAMPLES[1]), more = (q) => ({ ...clone(q), fund: 1e9, list: [...clone(q.list), { uid: 90, id: 'laser', x: 10, t: 1 }] }), bare = { ...s, list: s.list.filter((i) => i.id !== 'bank') }, mw = (q, on) => Screen.limits(Screen.totals(q), on).find((l) => l[0] === 'mw'), T = Screen.totals(more(s)); assert.ok(T.mw[0] > T.out[1] && T.hold > 0);
+  assert.match(Screen.worse({ ...s, fund: 1e9 }, more(s), false), /MW/); assert.doesNotMatch(Screen.worse({ ...s, fund: 1e9 }, more(s), true), /Needs \d+ MW/); assert.match(Screen.worse({ ...bare, fund: 1e9 }, more(bare), true), /Needs \d+ MW/);
+  assert.ok(Screen.trouble(T, false).some((t) => /too little power/.test(t))); assert.ok(!Screen.trouble(T, true).some((t) => /too little power/.test(t))); assert.ok(mw(more(s), true)[2] < mw(more(s), false)[2]); assert.deepEqual(mw(more(s)), mw(more(s), BATTERY)); assert.match(check(ofScreen(more(s))).notes.find((n) => n.key === 'battery').say, /empty after [\d,]+ seconds/);
+});

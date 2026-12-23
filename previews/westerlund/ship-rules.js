@@ -11,6 +11,8 @@ import { HOT } from './battle.js';
 import { open, DEPARTMENTS } from './staff.js';
 
 export const S = 12, LOAD = 450;                    // m of a section. t of parts that a section carries (measured: the hulls of the factions have 154 to 448)
+// May guns in the builder use the battery when the reactor is too small for them? Row 17 of docs/tasks/westerlund-waiting.md waits for the Maintainer. A yes is `true` here (and the one line of yard.test.mjs in that row). The check itself and the fight allow it already, because the ships of all factions do it
+export const BATTERY = false;
 export const CARRY = 1.5;                           // a ship may have 1.5 times the lift of its Folder engines (yard-life.js)
 // t that one Folder engine lifts, by the size of the ship: the ring goes round the hull, so a large hull has a large ring. parts.js has one number for each engine and no form for capital ships
 export const LIFT = { folder1: [3000, 3000, 3000, 3000], folder2: [10800, 24000, 90000, 90000] };
