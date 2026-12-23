@@ -103,7 +103,7 @@ test('the beam goes to the next crew after 200 Gy, and does not stay on one gun'
 // ---- who works on the ships (the Maintainer, 2026-12-22): kinds and AI for each faction, and which weapon works on whom
 const as = (f, ship = R) => ({ ...armed(ship, HABITS[f] || { fit: {}, staff: STAFF[f] }), fleet: f }), kinds = (s) => new Set(s.crew.map((m) => m.kind)), SEVEN = Object.keys(STAFF);
 test('each faction has its own people: the Union, The Congress and the Reach have no AI, and only the Federation and No More Beyond have robots', () => {
-  const want = { exu: ['person'], gfd: ['machine', 'person'], jsn: ['cyborg', 'person'], spc: ['person'], cng: ['body'], mma: ['tissue'], nmb: ['machine', 'xeno'] };
+  const want = { exu: ['person'], gfd: ['machine', 'person'], jsn: ['cyborg', 'person'], spc: ['person'], cng: ['body'], mma: ['tissue'], nmb: ['machine', 'xeno'], uic: ['cyborg', 'person', 'tissue', 'xeno'] };
   for (const f of SEVEN) { const s = as(f), n = s.parts.filter((p) => p.run === 'ai').length; assert.deepEqual([...kinds(s)].sort(), want[f], f); assert.equal(n > 0, STAFF[f].ai, `${f}: ${n} parts with AI`); for (const [i, p] of s.parts.entries()) if (p.run === 'inter') assert.ok(s.crew.some((m) => m.at === i), `${f}: nobody at ${p.name}`); }
   for (const s of SHIPS) assert.deepEqual([...kinds(s)].sort(), want[s.fleet], s.name); const n = SHIPS[3]; for (const m of n.crew) if (m.at >= 0) assert.equal(m.kind, STAFF.nmb.at[n.parts[m.at].kind] || m.kind, n.parts[m.at].name); });
 test('a dose: people, xenohumans and cybernetic sailors fall. Robots, machine bodies and living tissue go on', () => { // by hand: 200 Gy puts a person down in 10 s, 1,000 Gy in 2 s. On a cybernetic sailor 200 Gy work like 143 (25 s), on a xenohuman like 100 (65 s)

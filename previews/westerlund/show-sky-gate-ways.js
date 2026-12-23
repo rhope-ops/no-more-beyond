@@ -9,7 +9,7 @@ const X = V(), Y = V(), Z = V(), p = V(), q = new THREE.Quaternion(), s = V(1, 1
 // ================================================================ c2
 export const needles = ['Two needles', 'Two machines, each one twenty kilometres long. Collars turn, sleeves slide back, eight arms open and hold a ball of another sky. The ship goes in, passes the gates of other stars, and comes out under a new sun.', (ctx) => {
   const LEN = 20000, r = (y) => 3 + 1330 * Math.pow(Math.max(0, y) / LEN, .86), B = [0, 210, 520, 980, 1700, 2900, 4900, 8300, LEN], T = 21, T2 = 31.5, STEP = 3200, PAIRS = 15, parts = [], core = [], gears = []; let arms, pairs, rims, steel, inner;
-  return voyage(ctx, { ship: ['nmb', 'A', 'ship1'], T, T2, loop: 54, still: 18.6, v: 200, fast: 11500, hole: { r: 205 }, wide: (t) => (t < 26 ? pulse(t, 11.5, 16.5, 90, 91) : 1 - at(t, 37, 42.5)),
+  return voyage(ctx, { ship: ['nmb', 'P', 'ship1'], T, T2, loop: 54, still: 18.6, v: 200, fast: 11500, hole: { r: 205 }, wide: (t) => (t < 26 ? pulse(t, 11.5, 16.5, 90, 91) : 1 - at(t, 37, 42.5)),
     A: DARK('vec3(.030,.036,.052)'), a: { sun: V(-.62, .40, .62), sunC: '#f3f4ff' }, B: CORE('.25,.93,.12', 'vec3(.95,.62,.34)', 'vec3(.035,.055,.085)'), sunB: '#ffe6c8', lumB: 4.2, lumA: 6.5,
     b: { sun: V(.62, .40, -.60), key: 'vec3(1.1,.95,.75)', band: 'vec3(.10,.085,.07)', body: 'orb(c,d,vec3(-.80,-.20,1.),.30,vec3(.62,.40,-.60),vec3(.105,.125,.150),vec3(.045,.062,.085),vec3(.10,.17,.28),11.);' },
     cues: '0-54 gatehum .45; 6.8 gateopen 1; 13.2 notch .5 -.1; 14.6 notch .5 .1; 21 pass 1; 23.6 pass .5 -.2; 25 pass .5 .2; 31.4 pass 1; 37.4 gateshut .9',
@@ -86,7 +86,7 @@ export const corridor = ['The corridor', 'Each frame stands inside the last one,
 // Two combs of blades. Shut, they lie on each other and make one line. Awake, they spread like the feathers of a wing, and the line gets a width
 export const slit = ['The cut', 'One black line, seven kilometres high and as thin as a knife. Blades spread from it on both sides, and the line opens. The ship flies in between two walls of blades that move apart in front of it.', (ctx) => {
   const H = 3500, NB = 92, FAR = 11, NF = 34, W = 150, T = 20, T2 = 30.5, STEP = 1150; let bl, m1; const lens = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const y = i / 20 - 1; lens[i ? 'lineTo' : 'moveTo'](Math.sqrt(Math.max(0, 1 - y * y)), y); } for (let i = 39; i > 0; i--) { const y = i / 20 - 1; lens.lineTo(-Math.sqrt(1 - y * y), y); }
-  return voyage(ctx, { ship: ['exu', 'A', 'ship1'], T, T2, loop: 52, still: 16.8, v: 200, fast: 7000, wide: (t) => (t < 25 ? at(t, 8, 14.5) : 1 - at(t, 36.5, 41.5)), lumA: 5.6, lumB: 5,
+  return voyage(ctx, { ship: ['exu', 'P', 'role1'], T, T2, loop: 52, still: 16.8, v: 200, fast: 7000, wide: (t) => (t < 25 ? at(t, 8, 14.5) : 1 - at(t, 36.5, 41.5)), lumA: 5.6, lumB: 5,
     A: DARK('vec3(.044,.030,.034)'), a: { sun: V(-.66, .36, .66), r: 2600, sunC: '#fbf1ee' }, B: CORE('.95,.10,.25', 'vec3(.55,.42,.85)', 'vec3(.030,.046,.060)'), sunB: '#ece8ff',
     b: { sun: V(.70, .42, -.35), body: 'orb(c,d,vec3(-.70,-.24,1.),.24,vec3(.70,.42,-.35),vec3(.16,.19,.18),vec3(.07,.10,.11),vec3(.14,.26,.30),7.);' },
     hole: { geo: new THREE.ShapeGeometry(lens), fit: (m, k) => m.scale.set(W * 1.16 * k + .01, H * (.02 + .98 * Math.min(1, k * 1.4)), 1) }, cues: '0-52 gatehum2 .4; 7.6 gateopen2 1; 20 pass 1; 23.4 pass .4 -.2; 25.6 pass .4 .2; 30.5 pass 1; 36.5 gateshut .9',
