@@ -100,3 +100,8 @@ test('a report of a kilo structure does knowledge steps only, and never ends the
     assert.ok(run.view(c.w, my).home, `seed ${seed}: the reports that wait are used and the search still ends`); plain(my);
   }
 });
+test('at the home world of a campaign without an open story, stay works and the gate stays', () => {
+  const c = core(3), my = run.start(c.w, c.x); my.state.mode = 'campaign';
+  for (let i = 0; i < 400 && !run.view(c.w, my).home; i++) { c.w.me.at = run.view(c.w, my).leads[0].at; run.acts.search(c.w, my, c.x); }
+  c.w.me.at = run.view(c.w, my).home.at; assert.ok(run.acts.stay(c.w, my, c.x).ok); assert.equal(my.state.mode, 'sandbox'); assert.ok(my.state.stayed && run.view(c.w, my).home);
+});
