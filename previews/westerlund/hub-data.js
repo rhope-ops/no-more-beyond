@@ -4,7 +4,7 @@
 //   move(mods, people, posts, id, key)                   new posts, or { why }. swap(mods, people, posts, a, b): two people change places
 // person: { id, name, kind, dept, role, out, mood, skill }. out: days until well, 0 = fit. A key is '<part>.<x>.<t>', because a refit changes the numbers in the list
 import { PARTS } from './parts.js';
-import { SEATS, S } from './ship-rules.js';
+import { SEATS, S, keyOf } from './ship-rules.js';
 
 // each category in the order of the screen. depts: who works there first
 export const CATEGORIES = {
@@ -14,7 +14,6 @@ export const CATEGORIES = {
 };
 export const OF = { bridge: 'command', gun: 'weapons', missiles: 'weapons', flak: 'weapons', pd: 'weapons', drive: 'engines', tank: 'engines', folder: 'engines', reactor: 'power', battery: 'power', radiator: 'power', sink: 'power', cold: 'power', shield: 'shields', belt: 'shields', plate: 'shields', sand: 'shields', decoy: 'shields', sensor: 'sensors', cargo: 'stores', tool: 'stores', relay: 'stores', crew: 'crew' };
 const RUNS = new Set(['drive', 'reactor', 'bridge']), OPEN = new Set(['radiator', 'plate', 'belt']); // OPEN: outside in space, so nobody has a place there
-export const keyOf = ([id, x, t = 0]) => `${id}.${x}.${t}`;
 // need: people that the module must have. room: people that find a place there (sample: 4 for each 12 m of a core part, 3 for a part on a face)
 export function modulesOf(d) {
   return d.parts.map((row, i) => { const [id, x, t = 0, op] = row, P = PARTS[id], D = SEATS[id], need = RUNS.has(P.kind) ? P.seats : op === 'person' ? P.seats || 1 : 0;
