@@ -37,10 +37,10 @@ export class Labels {
 const T = V();
 export const spot = (cam, p) => { T.copy(p).project(cam); return [(T.x + 1) * W / 2, (1 - T.y) * H / 2, T.z < 1]; };
 export function space(ctx, look, o = {}) {
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(o.fov || 32, 16 / 9, o.near || 4, 3e5); if (look) ctx.sky(scene, look); const L = addLights(scene, 1024); L.sun.castShadow = false; L.sun.position.copy(o.sun || SUN).multiplyScalar(1000); if (o.key != null) L.sun.intensity = o.key; if (o.fill != null) L.fill.intensity = L.back.intensity = o.fill;
-  scene.environmentIntensity = o.env ?? 1; scene.backgroundIntensity = o.dim ?? 1; const bin = [], ships = []; return { scene, cam, L, sun: (o.sun || SUN).clone().normalize(), keep: (...x) => { bin.push(...x); return x[0]; }, ships,
+  const B = o.base, scene = B?.scene || new THREE.Scene(), cam = new THREE.PerspectiveCamera(o.fov || 32, 16 / 9, o.near || 4, 3e5); if (look && !B) ctx.sky(scene, look); const L = addLights(scene, 1024); /* base: a film of the World tab. Its ships go, its sky, its worlds and its light stay */ if (B) { for (const x of scene.children) if (x.isGroup) x.visible = false; scene.remove(L.sun, L.fill, L.back); } L.sun.castShadow = false; L.sun.position.copy(o.sun || SUN).multiplyScalar(1000); if (o.key != null) L.sun.intensity = o.key; if (o.fill != null) L.fill.intensity = L.back.intensity = o.fill;
+  if (!B || o.env != null) scene.environmentIntensity = o.env ?? 1; scene.backgroundIntensity = o.dim ?? 1; const bin = [], ships = []; return { scene, cam, L, sun: (o.sun || SUN).clone().normalize(), keep: (...x) => { bin.push(...x); return x[0]; }, ships,
     async ship(f, l, k, solid) { const s = await ctx.ship(f, l, k), r = { ...s, node: new THREE.Group() }; if (solid) { const m = bake(s); if (m) { r.node.add(m.mesh); bin.push(m.geo); for (const c of flames(s.g)) r.node.add(c); } else r.node.add(s.g); } else r.node.add(s.g); scene.add(r.node); ships.push(r); return r; },
-    turn(dt) { for (const s of ships) if (!s.u.fight) s.u.step(dt, true); }, free() { for (const s of ships) { s.free(); s.node.removeFromParent(); } for (const b of bin) b.dispose?.(); L.sun.dispose(); } };
+    turn(dt) { for (const s of ships) if (!s.u.fight) s.u.step(dt, true); }, free() { for (const s of ships) { s.free(); s.node.removeFromParent(); } for (const b of bin) b.dispose?.(); L.sun.dispose(); B?.dispose(); } };
 }
 const flames = (g) => { const l = []; g.updateMatrixWorld(true); g.traverse((x) => { if (x.isGroup && x.userData.u?.uG) l.push(x); }); return l; };
 // all hull meshes of a ship as one mesh: one draw call. The habitats of a baked ship do not turn
@@ -100,10 +100,10 @@ void main(){vec2 p=vP;for(int i=0;i<3;i++){vec2 d=p-uWell[i].xy;float k=length(d
  if(abs(a0)>abs(a1)&&abs(a0)>abs(a2)){m=abs(a0);nb=vec2(sign(a0),0.);}else if(abs(a1)>abs(a2)){m=abs(a1);nb=vec2(0.,sign(a1));}else{m=abs(a2);nb=vec2(-sign(a2),sign(a2));}
  vec2 fw=fwidth(vP);float px=max(fw.x,fw.y)*.62,e=uS*.8660254-m,far=clamp(1.-px*3.2/uS,0.,1.);far*=far;float fade=1.-smoothstep(uF.z,uF.w,length(vP-uF.xy));
  bool on=abs(c.x)<${HALF - 1}.&&abs(c.y)<${HALF - 1}.;vec4 f=on?at(tA,c):vec4(0.),b=on?at(tB,c):vec4(0.),b2=on?at(tB,c+nb):vec4(0.);
- float ln=smoothstep(px*(uW+.9),px*max(uW-.6,0.),e)*far;if(uDot>.5){float r=length(l),R=uS*(.05+b.g*.6);ln=smoothstep(R+px,R-px,r)*(.4+b.g*2.);}
+ float ln=smoothstep(px*(uW*.5+.8),0.,e)*far*(.55+.45*smoothstep(uS*.62,uS*.10,abs(abs(dot(l,vec2(nb.x+nb.y*.5,nb.y*.8660254)))-m)+length(l)-m));if(uDot>.5){float r=length(l),R=uS*(.05+b.g*.6);ln=smoothstep(R+px,R-px,r)*(.4+b.g*2.);}
  vec3 col=uC*ln*(uG*fade+b.g*1.2*(1.-uDot));float al=clamp(ln*(uG*fade+b.g)*1.5,0.,1.);
- float inn=smoothstep(uS*.8660254,uS*.2,m);col+=f.rgb*f.a*(1.-.35*inn)*(1.-b.b);al=max(al,f.a);
- if(abs(b.r-b2.r)>.002&&b.r>b2.r-.001){float k=smoothstep(px*(uB+.8),px*(uB-.8),e);col=mix(col,f.rgb*1.25+.04,k*b.a);al=max(al,k*b.a);}
+ col*=1.-.55*step(.001,f.a)*(1.-uDot);col+=f.rgb*f.a*(1.-b.b);al=max(al,f.a);
+ if(abs(b.r-b2.r)>.002&&b.r>b2.r-.001){float k=smoothstep(px*(uB*.55+.8),px*max(uB*.55-.8,0.),e),g=exp(-e/(uS*.16))*.34;col+=f.rgb*g*b.a*min(f.a*6.,1.);al=max(al,g*b.a*.5);col=mix(col,f.rgb*1.3+.05,k*b.a);al=max(al,k*b.a);}
  gl_FragColor=vec4(col,al);if(b.b>.5){gl_FragColor=vec4(uC*ln*b.g*1.2+f.rgb*.0,f.a);}if(gl_FragColor.a<.002&&dot(col,col)<1e-6)discard;}` }); this.mat.blending = THREE.CustomBlending; this.mat.blendSrc = THREE.OneFactor; this.mat.blendDst = THREE.OneMinusSrcAlphaFactor;
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.k = new THREE.Color();
   }

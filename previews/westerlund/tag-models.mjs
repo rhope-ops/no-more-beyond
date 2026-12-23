@@ -8,8 +8,8 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { check } from './tags.js';
-import { catalog } from './data.js';
-const HERE = dirname(fileURLToPath(import.meta.url)), FLEETS = ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'xft'];
+import { catalog, FLEETS as FLEET_ROWS } from './data.js';
+const HERE = dirname(fileURLToPath(import.meta.url)), FLEETS = FLEET_ROWS.map((r) => r[3]);
 const entries = (f) => catalog(f).map((q) => ({ id: `${f}/${q.set}/${q.key}`, set: q.set, key: q.key, size: q.size, type: q.type }));
 // the folder of the model files of one set. P and S use their own paint (pal, look)
 const FILE = { A: 'fleet', B: 'fleet', C: 'fleet', P: 'new', S: 'rig', R: 'roles', O: 'diamond', K: 'colony', Y: 'works', D: 'works' }, NAME = { R: 'roles', K: 'colonies', Y: 'yards', D: 'defences' };
@@ -25,7 +25,7 @@ export const fingerprint = () => { const h = createHash('sha256'); for (const f 
 const TYPES = {
   'Patrol ship': ['ship', 'patrol'], Cruiser: ['ship', 'cruiser'], Flagship: ['ship', 'flagship'], Sovereign: ['ship', 'sovereign'], Gunboat: ['ship', 'gunboat'], Gunship: ['ship', 'gunship'], Frigate: ['ship', 'frigate'], 'Missile ship': ['ship', 'missiles'], 'Siege ship': ['ship', 'siege'],
   Freighter: ['ship', 'freighter', 'carry'], Trader: ['ship', 'trader', 'carry', 'trade'], 'Clan ship': ['ship', 'clan', 'carry'], 'Home ship': ['ship', 'clan', 'carry'], Carrier: ['ship', 'carrier', 'launch'], 'Salvage ship': ['ship', 'salvage', 'salvage', 'tow'], Tender: ['ship', 'tender', 'repair'], 'Boarding ship': ['ship', 'boarding', 'board'], 'Radiation ship': ['ship', 'radiation'],
-  Fighter: ['ship', 'fighter'], Drones: ['ship', 'drones'], 'Attack boats': ['ship', 'attack'], Probe: ['ship', 'probe', 'scout'], Shuttle: ['ship', 'shuttle', 'ferry'], 'Guest shuttle': ['ship', 'shuttle', 'ferry'], 'Mining ship': ['ship', 'miner', 'mine'], Tug: ['ship', 'tug', 'tow'], 'Cargo tender': ['ship', 'tender', 'tow', 'ferry'],
+  Fighter: ['ship', 'fighter'], Drones: ['ship', 'drones'], 'Attack boats': ['ship', 'attack'], Probe: ['ship', 'probe', 'scout'], 'Remote probes': ['ship', 'probe', 'scout'], Shuttle: ['ship', 'shuttle', 'ferry'], 'Guest shuttle': ['ship', 'shuttle', 'ferry'], 'Mining ship': ['ship', 'miner', 'mine'], Tug: ['ship', 'tug', 'tow'], 'Cargo tender': ['ship', 'tender', 'tow', 'ferry'],
   'Mining suit': ['suit', 'suit', 'mine'], 'Boarding suit': ['suit', 'suit', 'board'],
   Outpost: ['station', 'port'], Base: ['station', 'port', 'repair'], City: ['station', 'port', 'repair'], Station: ['station', 'port', 'repair'], Shipyard: ['station', 'yard', 'repair', 'build'], 'Shipyard and station': ['station', 'yard', 'repair', 'build'], Defense: ['station', 'defense'],
   'Capital colony': ['colony', 'home'], Colony: ['colony', 'home'], 'Colony under construction': ['colony', 'home'], Form: ['ship', 'unknown'],
@@ -42,13 +42,14 @@ const MODULE = {
   'Dart slits': 'arms:missiles', 'Missile slits': 'arms:missiles', 'Fighter slits': 'has:hangar', 'Hull blade': 'arms:beam', 'Upper blade': 'arms:beam', 'Lower blade': 'arms:beam', 'Long blade': 'arms:beam', Beam: 'has:cutter', 'Cutting blade': 'has:cutter', 'X-ray slits': '', 'Cold stores': 'cargo:hold', Ore: 'cargo:hold', Voice: 'has:sensors', 'Guest cabin': 'has:habitat',
   'Beam lance': 'arms:beam', 'Blade gun': 'arms:beam', 'Center blade': 'arms:beam', 'Upper and lower blade': 'arms:beam', 'Rocket crate': 'arms:missiles',
   'Mind store': '', 'The old mind': '', 'First mind store': '', 'Shared mind': '', 'Second mind core': '', 'Second reactor': '', Cell: '',
+  'Gravity well': '', 'Push drones': '', // the new tugs
   Tank: '', 'Air and gas': '', Radiator: '', Drive: '', Reactor: '', Bridge: '', 'Power pack': '', 'Power cell': '', 'Suit power cell': '',
 };
 // what the model cannot say about itself. Only for things that a story can hang on
 const TOLD = {
   'spc/R/role6': ['mood:homely', 'story:family'], 'spc/R/role7': ['mood:homely', 'story:family'], 'spc/R/role9': ['story:spoils'], 'spc/K/colony1': ['mood:homely', 'story:family'], 'spc/K/colony2': ['mood:calm'],
   'exu/P/role9': ['story:spoils'], 'exu/K/colony1': ['mood:grand'], 'gfd/K/colony1': ['mood:grand'], 'gfd/R/role10': ['mood:grand'], 'gfd/R/role9': ['story:spoils'], 'jsn/K/colony1': ['mood:calm'],
-  'nmb/R/role9': ['story:relic', 'story:secret'], 'nmb/K/colony1': ['story:secret', 'story:debt'], 'nmb/R/role13': ['story:secret'], 'mma/K/colony1': ['mood:wrong', 'story:faith'], 'mma/K/colony3': ['mood:wrong', 'story:faith'], 'mma/P/role10': ['mood:wrong', 'story:faith'], 'xft/R/role10': ['mood:wrong', 'story:relic'],
+  'uic/R/role9': ['story:relic'], 'nmb/K/colony1': ['story:secret', 'story:debt'], 'uic/K/colony1': ['mood:homely'], 'mma/K/colony1': ['mood:wrong', 'story:faith'], 'mma/K/colony3': ['mood:wrong', 'story:faith'], 'mma/P/role10': ['mood:wrong', 'story:faith'], 'xft/R/role10': ['mood:wrong', 'story:relic'],
 };
 // `?` = the player cannot see it: everything about a Xenoform but its size, and the weapons of the Navy, which stay behind doors
 const secret = (f, t) => f === 'xft' ? !/^(kind|faction|size|mood|role):/.test(t) : f === 'jsn' && t.startsWith('arms:');

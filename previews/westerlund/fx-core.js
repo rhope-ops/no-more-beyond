@@ -2,7 +2,9 @@
 // All motion follows from the time of birth. The page writes only new things; the graphics card moves them. So a film can jump, stop and run slowly.
 import { THREE } from './stage.js';
 import { volume, NOISE } from './show-sky-kit.js';
-import { Solids } from './fx-bounce.js';
+import { Solids, LIMITS, leg } from './fx-bounce.js';
+import { bounced, touches } from './sound-fight.js';
+import { FRONT, load } from './blast.js';
 export { THREE, volume, NOISE };
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -82,10 +84,14 @@ export class Scrap {
   // size: half of its length. T: heat of its torn edge
   // A piece bounces off ships and off other large pieces: its way is a few straight legs (fx-bounce.js), and each leg is one instance that shows from its own time on. iL: when the leg ends, how old the piece was at its start, how far it had turned
   put(x, y, z, vx, vy, vz, size, T = 1.7, life = 40) { const k = rn(), r = this.k[k < .62 ? 0 : k < .88 ? 1 : 2].r; ball(B0); const w = this.u.uW.value, o = { r, w, life, at: [], S: [size, .6 + rn() * .9, T * (.75 + rn() * .4), rn()], X: [B0.x, B0.y, B0.z, .3 + rn() * 3.4] };
-    const q = this.solids.piece([x, y, z], [vx, vy, vz], size * .5, life, w, o, (p) => this.legs(p)); this.legs(q); }
+    const q = this.solids.piece([x, y, z], [vx, vy, vz], size * .5, life, w, o, (p) => this.legs(p)); this.legs(q); if (q.legs[1]) bounced(q.legs[1].t, size); }
+  // an explosion takes the pieces with it that fly already: the push of blast.js, when its front arrives. lit(p): the shadow of a hull. What a piece would have done after that does not come
+  push(p, r, e, lit) { const w = this.u.uW.value; for (const o of this.solids.live) { const l = leg(o.legs, w), at = (k, t) => k.p.map((x, i) => x + k.v[i] * (t - k.t)), q = at(l, w), d = Math.hypot(q[0] - p.x, q[1] - p.y, q[2] - p.z) + .01, t = w + d / FRONT.speed; if (d > r * FRONT.reach || t >= o.end) continue; const top = FRONT.gas * 1.4, v = top * (1 - Math.exp(-load(d, r, e) / (.22 * Math.max(.6, o.r)) / top)) * lit(q) * (.6 + rn() * .8); if (v < .3) continue;
+      const k = leg(o.legs, t), i = o.legs.indexOf(k), P = at(k, t), n = [q[0] - p.x, q[1] - p.y, q[2] - p.z], V1 = k.v.map((x, j) => x + n[j] / d * v), S = this.solids, more = S.fresh++ < LIMITS.picture ? S.path(P, V1, o.r, o.end - t) : [{ t: 0, p: P, v: V1 }], T = o.tag, A = T.r.a; for (const s of T.at.splice(i + 1)) if (T.r.n - s.n <= T.r.max) { A.iL.setX(s.i, -1); T.r.touch(s.i); }
+      o.legs.length = i + 1; for (const m of more) o.legs.push({ ...m, t: m.t + t }); o.legs[i + 1].w = Math.min(14, T.X[3] + v * .25 / Math.max(.6, o.r)); this.legs(o); } }
   // writes the legs of a piece. A leg that is already on the card only gets a new end
-  legs({ legs, tag: o }) { let turned = 0; for (let i = 0; i < legs.length; i++) { const l = legs[i], end = legs[i + 1] ? legs[i + 1].t - l.t : 1e9, spin = o.X[3] * (i % 2 ? -.6 : 1); let s = o.at[i]; if (s && o.r.n - s.n > o.r.max) return; const A = o.r.a; if (s) { if (s.end !== end) { s.end = end; A.iL.setX(s.i, end); o.r.touch(s.i); } } else { const n = o.r.n, j = o.r.next(); o.at[i] = { i: j, n, end }; A.iP.setXYZW(j, l.p[0], l.p[1], l.p[2], l.t); A.iV.setXYZW(j, l.v[0], l.v[1], l.v[2], o.life); A.iS.setXYZW(j, ...o.S); A.iX.setXYZW(j, o.X[0], o.X[1], o.X[2], spin); A.iL.setXYZ(j, end, l.t - o.w, turned); } turned += spin * Math.min(end, o.life); } }
-  send() { for (const q of this.k) q.r.send(); }
+  legs({ legs, tag: o }) { let turned = 0; for (let i = 0; i < legs.length; i++) { const l = legs[i], end = legs[i + 1] ? legs[i + 1].t - l.t : 1e9, spin = l.w ?? o.X[3] * (i % 2 ? -.6 : 1); let s = o.at[i]; if (s && o.r.n - s.n > o.r.max) return; const A = o.r.a; if (s) { if (s.end !== end) { s.end = end; A.iL.setX(s.i, end); o.r.touch(s.i); } } else { const n = o.r.n, j = o.r.next(); o.at[i] = { i: j, n, end }; A.iP.setXYZW(j, l.p[0], l.p[1], l.p[2], l.t); A.iV.setXYZW(j, l.v[0], l.v[1], l.v[2], o.life); A.iS.setXYZW(j, ...o.S); A.iX.setXYZW(j, o.X[0], o.X[1], o.X[2], spin); A.iL.setXYZ(j, end, l.t - o.w, turned); } turned += spin * Math.min(end, o.life); } }
+  send() { touches(this.u.uW.value); for (const q of this.k) q.r.send(); }
   clear() { this.solids.clear(); for (const q of this.k) q.r.clear(); }
   free() { for (const q of this.k) { q.m.removeFromParent(); q.m.geometry.dispose(); } this.mat.dispose(); }
 }

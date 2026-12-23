@@ -87,7 +87,7 @@ export class ReachPort {
   // the way in and out, in the frame of the nest: the ship comes from behind with the bow a little down, stops above the nest, and sinks. It leaves over its bow. high: metres above the nest that are clear of the whole station
   static pose(high, { far: t, near, out }, m) { const e = out ? 1 : -1; return m.makeRotationZ(e * Math.atan2(.68 * t, .5 + t)).setPosition(e * FAR * .5 * (t + t * t), high * near + FAR * .34 * t * t, 0); }
   update() { const { port, seats } = this; seats.forEach((s, i) => { const q = port.seats[i], here = q.state !== 'free', k = port.lips(q), b = s.lip.morphTargetInfluences, grow = port.lines(q); s.v.g.visible = here; if (here) { ReachPort.pose(s.high, port.way(q), s.v.g.matrix); s.v.g.matrixWorldNeedsUpdate = true; } const w = port.way(q); s.v.burn(q.state === 'leave' ? 1 : q.state === 'approach' ? .25 + .6 * w.far : 0, port.t); /* the small side thrusters do the rest */ b[0] = 1 - abs(2 * k - 1); b[1] = max(0, 2 * k - 1); s.line.visible = grow > .001; s.own.uGrow.value = grow; s.own.uT.value = port.t; s.own.uMind.value = port.mind(q); });
-    const s = seats[this.index]; this.lamp.position.set((s.x0 + s.x1) / 2, s.w * 1.4, 0).applyMatrix4(s.F); this.lamp.intensity = 1.8 * s.w ** 1.3 * (.35 + .65 * port.lines(port.seats[this.index])); }
+    const s = seats[this.index]; this.lamp.position.set((s.x0 + s.x1) / 2, s.w * 2.6, 0).applyMatrix4(s.F); this.lamp.intensity = 6.5 * s.w ** 1.3 * (.35 + .65 * port.lines(port.seats[this.index])); }
   step(sec) { this.acc = min(this.acc + sec * this.speed, 6); while (this.acc >= TICK) { this.port.step(); this.acc -= TICK; } this.update(); }
   skip(seconds) { for (let i = 0; i < seconds / TICK; i++) this.port.step(); this.update(); }
   draw() { this.update(); }

@@ -6,7 +6,7 @@
 import { PLACE_TAGS } from './space-gen.js'; // the words for places live with the generator that makes them
 export const VOCAB = {
   kind: ['ship', 'suit', 'station', 'colony', 'place', 'gate', 'person'],
-  faction: ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'xft'],
+  faction: ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'uic', 'asi', 'xft'],
   size: ['tiny', 'small', 'large', 'capital', 'sovereign', 'outpost', 'base', 'city', 'seat', 'normal', 'crescent'],
   role: ['patrol', 'cruiser', 'flagship', 'sovereign', 'gunboat', 'gunship', 'frigate', 'missiles', 'siege', 'freighter', 'trader', 'clan', 'carrier', 'salvage', 'tender', 'boarding', 'radiation', 'fighter', 'drones', 'attack', 'probe', 'shuttle', 'miner', 'tug', 'suit', 'port', 'yard', 'defense', 'home', 'unknown'],
   can: ['fight', 'carry', 'mine', 'tow', 'salvage', 'ferry', 'launch', 'scout', 'dock', 'trade', 'repair', 'board', 'build'],
@@ -14,7 +14,7 @@ export const VOCAB = {
   arms: ['rail', 'cannon', 'laser', 'beam', 'missiles', 'flak', 'rocks', 'unknown'],
   cargo: ['containers', 'hold'],
   goods: ['food', 'ore', 'parts', 'supplies', 'water', 'fuel', 'nevenite', 'xenotech'],
-  job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher', 'survivor'],
+  job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher', 'survivor', 'envoy'],
   state: ['wreck', 'damaged', 'adrift', 'abandoned', 'besieged', 'hidden', 'building', 'intercepted', 'open', 'shut'],
   war: ['front'], hide: ['place'], // a place where ships of enemy factions are; a place where a ship can lie hidden
   mood: ['grand', 'homely'],

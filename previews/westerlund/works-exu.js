@@ -1,6 +1,7 @@
 // Extrasolar Union: shipyards and defenses. A defense is a place, a shipyard is about birth.
 // Here are also the parts that the works of all fleets share: row, bar, lamp, slip, moon (a rock to build on) and unfinished (a ship that is still in work).
 // info.slip = the free room for one ship: { p: middle, way: the direction in which it leaves, up, l, h, w }. Nothing of the yard stands in it or before it.
+import { fits as gunFits } from './gun-fit.js';
 import { yards as big } from './works-yard.js';
 import { M } from './kit.js';
 const U = Math.PI * 2;
@@ -118,7 +119,7 @@ export const defences = {
     // the needle: three armored rails, tied by coil yokes, and wedge plates over the lower third where the shots start slow
     k.radial(3, (q) => { q.loft([[lo, 4.4, 3.4, 9], [-90, 5.6, 4.4, 14], [hi - 8, 5, 4, 12.5]], [[.5, 1], [-.5, 1], [-1, -1], [1, -1]], '#c3c8cd', M.hull, { smooth: false }); bar(q, (lo + hi) / 2, 6.6, 0, hi - lo - 30, 1.4, 3.4, 'dark', M.bare); });
     row(n, lo + 60, -130, (x, i) => { const R = tri(x); k.radial(3, (q) => { sector(q, -U / 6, U / 6, [[x - 4, R + 5], [x + 4, R + 5], [x + 4, R - 1], [x - 4, R - 1]], i % 6 === 3 ? 'earth' : '#8d949b', M.hull); }); if (1) k.at(0, 0, 0, (q) => lamp(q, x + 4.6, R + 2, 0, .8, 1.4, 4), U / 6); if (i < n - 1) k.radial(3, (q) => q.strut([x + 4, R + 2, 0], [x + 32, (R + 2) * .5, (R + 2) * .866], .9, 'truss', M.bare, 4)); });
-    k.mod('gun', 'Spine railgun', hi + 10, 0, 0, 40, 0); k.radial(3, (q) => { sector(q, -U / 13, U / 13, [[hi - 60, 15.4], [hi - 40, 18.6], [hi + 14, 17.4], [hi + 30, 13.4], [hi + 30, 9.4], [hi - 60, 9.4]], 'hull', M.hull); lamp(q, hi - 10, 18.2, 0, 14, .7, 1.2); }); k.cyl(hi - 44, hi + 6, 10.6, 10.6, 0, 0, 'dark', M.dark);
+    k.mod('gun', 'Spine railgun', hi + 10, 0, 0, 40, 0); k.radial(3, (q) => { sector(q, -U / 13, U / 13, [[hi - 60, 15.4], [hi - 40, 18.6], [hi + 14, 17.4], [hi + 30, 13.4], [hi + 30, 9.4], [hi - 60, 9.4]], 'hull', M.hull); lamp(q, hi - 10, 18.2, 0, 14, .7, 1.2); }); k.cyl(hi - 44, hi + 6, 10.6, 10.6, 0, 0, 'dark', M.dark); k.mouth('spine', hi + 31, 0, 0, 8, { in: hi - lo });
     // the fort: a flat double wedge of armor plates. A shot from the side meets a thin edge, a shot from above slides off
     const N = 12, R = 224, d = U / N, gap = .012; k.loft([[-14, 60, 60], [-8, 196, 196], [8, 196, 196], [16, 60, 60]], 'round', 'dark', M.win, { smooth: false });
     for (let i = 0; i < N; i++) { const a = i * d, g = i % 4 === 0; for (const [r0, r1, c] of [[62, 118, 'hull2'], [120, 172, 'hull']]) { const h = (r) => 30 - r * .112, e = i % 5 === 2 && r0 === 120 ? 'earth' : c; sector(k, a + gap, a + d - gap, [[h(r0) - 6, r0], [h(r0) + 3, r0], [h(r1) + 2, r1], [h(r1) - 5, r1]].reverse(), e, M.hull); sector(k, a + gap, a + d - gap, [[-h(r0) - 3, r0], [-h(r0) + 6, r0], [-h(r1) + 5, r1], [-h(r1) - 2, r1]].reverse(), e, M.hull); }
@@ -139,3 +140,4 @@ export const defences = {
     k.radial(3, (q) => q.shield(-108, 34, 0, 8), U / 6); k.mod('gyro', 'Gyro housing', -70, 0, 0, 24);
   })],
 };
+gunFits('exu', { Y: yards, D: defences });
