@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = 'b86c6f7fe583f52f';
+export const SOURCE = '9d66c3f1c34d9dcf';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -290,9 +290,9 @@ export const CONTENT = [
   ["mma/P/station3","The Working Copy","arms:flak arms:rail can:dock can:fight can:repair faction:mma has:sensors has:shield kind:station role:port size:city"],
   ["mma/A/station3","The Working Copy","arms:flak arms:laser arms:rail can:dock can:fight can:repair faction:mma has:crane has:habitat has:sensors kind:station role:port size:city"],
   ["mma/B/station3","Second Nature","arms:flak arms:laser arms:rail can:dock can:fight can:repair faction:mma has:habitat has:sensors kind:station role:port size:city"],
-  ["mma/K/colony1","The Answer","can:dock faction:mma has:habitat kind:colony mood:wrong role:home size:seat story:faith"],
-  ["mma/K/colony2","The Listening House","can:dock faction:mma has:habitat kind:colony role:home size:normal"],
-  ["mma/K/colony3","Unhatched","can:dock faction:mma has:habitat kind:colony mood:wrong role:home size:crescent story:faith"],
+  ["mma/K/colony1","The Answer","can:dock faction:mma kind:colony mood:wrong role:home size:seat story:faith"],
+  ["mma/K/colony2","The Listening House","can:dock faction:mma kind:colony role:home size:normal"],
+  ["mma/K/colony3","Unhatched","can:dock faction:mma kind:colony mood:wrong role:home size:crescent story:faith"],
   ["cng/O/fighter1","Proxy","arms:beam can:fight faction:cng has:folder kind:ship role:fighter size:tiny"],
   ["cng/C/fighter1","Proxy","arms:beam can:fight faction:cng has:folder kind:ship role:fighter size:tiny"],
   ["cng/O/role11","Whips","faction:cng kind:ship role:drones size:tiny"],
