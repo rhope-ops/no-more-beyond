@@ -12,10 +12,10 @@
 **Choice: 2.** The Maintainer can change a row without code, each form of rule has its own code for succession and decision, and each opinion can name its reasons.
 
 **Shape** (pure, no three.js; one state object `C` of plain data, so that a run can save it)
-- `leaders-data.js`: the table of the decisions file as data. A row that waits for approval has `open: true`.
+- `leaders-data.js`: the table of the decisions file as data (approved by the Maintainer, 2026-12-23, relayed by the coordinator).
 - `leaders.js`: people from a seed, relations, time: elections with terms, an emperor with court and heirs, four families, retiring admirals, a board with shares, chosen peers, voting minds, oldest pilots, one mind. Policy of a faction = its form of rule applied to the leaders of today.
 - `leaders-know.js`: `deed(C, war, {...})` writes the truth; `news()` decides who saw it and on which day it is home. Opinion = nature + sum of known deeds x values x fade + known power. `open(C, f, what)` gives yes or no, who decides and why.
-- `leaders-talk.js`: reach, audience, ask, offer, promise. `leaders-rise.js`: paths and decrees. `leaders-war.js`: treaties, betrayal, vassals, the Demiurge hunt; it sets `war.foes`.
+- `leaders-talk.js`: reach, audience, ask, offer, promise. `leaders-rise.js`: ways to leadership and decrees. Campaign: one way for each faction, its quest line with certain choices (written by the run session). Sandbox: several routes for each faction (election, money, force, marriage or adoption, service, coup, discovery: what fits). ASI and the Xenoforms: none. `leaders-war.js`: treaties, betrayal, vassals, the Demiurge hunt; it sets `war.foes`.
 - Others: names and traits come through one function (`C` keeps the result), stand-in until the crew session pushes. One hook in `intel-run.js`: `staff()` reads `F[f].orders` (what to build, no raids).
 
 **What can go wrong**
@@ -27,4 +27,4 @@
 - Peace ends the living war. Test: over the seeds some wars go on in each year; the Reach never signs.
 - The hunt makes the game unplayable. It starts only with knowledge, and its form is data (`HUNT`).
 
-**Test** (`leaders*.test.mjs`): 200 seeds with the stand-in, a few with the real war. Different play, different standing; each path finished in each seed by a player who works for it, never by one who does not confirm; no leader has a memory without a witness; a dead leader changes policy; a decree changes `war.foes` and the real war obeys; a broken promise costs; save and load give the same run.
+**Test** (`leaders*.test.mjs`): 200 seeds with the stand-in, a few with the real war. Different play, different standing; each sandbox route finished in each seed by a player who works for it, never by one who does not confirm; in the campaign only the quest line with the right choices works; no leader has a memory without a witness; a dead leader changes policy; a decree changes `war.foes` and the real war obeys; a broken promise costs; save and load give the same run.
