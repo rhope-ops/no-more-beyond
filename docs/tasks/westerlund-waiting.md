@@ -119,7 +119,7 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
 - Full audit of all models: toys, pointless shapes, doubts, as one list with sheets (docs/reviews/2026-12-23-westerlund-audit.md when it is ready).
-- Kilo structures: two forms for each of seven factions.
+- Kilo structures: forms for seven factions, table and pictures: docs/tasks/westerlund-kilo-forms.md and stills/new/kilo-*.jpg on branch claude/westerlund-congress-stations. A last round of work on the seven recommended ones runs; two forms were refused by the reviewer and are off the sheet.
 - One interface: three proposals on the same five screens; a living negotiation for each faction.
 - Ten reviewed drafts from the audit (branch claude/westerlund-nmb-yards, ad9e071; the live models are not changed). To say with the sheet: Walk You Home loses the large number and the emblem on one wall; Field Season shows 16 probes and 32 rooms with other work (today 48 probes); number 10 is the weakest draft; The Co-op can be about 3 % slower from far.
 - The hub of the ship, first head: previews/westerlund/hub.html on branch claude/westerlund-hub, pictures stills/hub2-*.jpg (three rooms cut open, people at work, a person moves by drag).
