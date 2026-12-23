@@ -67,12 +67,12 @@ export function begin({ bg, seed = 0, family, save } = {}) {
   const run = save?.run || 1, ng = ngPlus(run, seed), skills = Object.fromEntries(SKILLS.map((k) => [k, (b.skills[k] || 0) + (kin?.skills[k] || 0)]));
   return { v: 1, seed, run, points: save?.points || 0, bg, family: kin ? family || Object.keys(b.families)[0] : null, own: b.faction, of: b.faction, mode: b.faction ? 'campaign' : 'sandbox', at: b.faction ? STORIES[b.faction].open[bg] : null,
     ship: kin?.ship || b.ship, crew: b.crew, money: b.money, debt: b.debt, hull: 100, days: 0, body: b.body, skills, standing: Object.fromEntries(VOCAB.faction.map((f) => [f, b.standing[f] || 0])), leaders: { ...b.leaders, ...kin?.leaders }, bonds: [],
-    claim: b.mods.claim || 0, tier: null, turned: false, leads: null, work: null, set: {}, refused: null, pairs: Object.fromEntries(ng.wars.map(([x, y]) => [pair(x, y), 'war'])), strength: ng.strength, events: ng.events, log: [], end: null };
+    claim: b.mods.claim || 0, tier: null, turned: false, leads: null, work: null, set: {}, refused: {}, pairs: Object.fromEntries(ng.wars.map(([x, y]) => [pair(x, y), 'war'])), strength: ng.strength, events: ng.events, log: [], end: null };
 }
 export const current = (s) => (s.end ? null : mission(s.at));
 export const waiting = (s, links = LINKS) => { const m = current(s); return m?.waits && !links.thread(m.waits) ? m.waits : null; };
 export const choice = (m) => m.steps.find((x) => x.do === 'choose') || null;
-export const options = (s) => (choice(current(s) || { steps: [] })?.options || []).map((o, i) => ({ i, text: o.text, open: holds(s, o.if) && !(o.seat && s.refused), why: !holds(s, o.if) ? o.why : o.seat && s.refused ? s.refused : '' }));
+export const options = (s) => (choice(current(s) || { steps: [] })?.options || []).map((o, i) => ({ i, text: o.text, open: holds(s, o.if) && !(o.seat && s.refused[o.seat]), why: !holds(s, o.if) ? o.why : (o.seat && s.refused[o.seat]) || '' }));
 
 const clamp = (x) => Math.max(-10, Math.min(10, x));
 const pays = (s, n) => { const left = s.money - n; return left >= 0 ? { ...s, money: left } : { ...s, money: 0, debt: s.debt - left }; }; // money that is not there becomes a debt
@@ -115,7 +115,7 @@ export function finish(s, { ok = true, choice: pick, moments = [], ship } = {}, 
   else if (!ok) { const f = m.fail; z = effects(spend(z, f.cost, m), f, links); next = f.next || next; }
   else {
     const c = choice(m); if (c) { o = c.options[pick]; if (!o || !options(s)[pick].open) return s;
-      if (o.seat) { const a = links.seat({ faction: s.of, how: o.seat === true ? 'campaign' : o.seat, own: s.of === s.own, body: s.body, claim: s.claim }); if (!a.ok) return { ...s, refused: a.why || 'They say no.' }; } // it costs nothing, the mission goes on, and this option is closed
+      if (o.seat) { const a = links.seat({ faction: s.of, how: o.seat === true ? 'campaign' : o.seat, own: s.of === s.own, body: s.body, claim: s.claim }); if (!a.ok) return { ...s, refused: { ...s.refused, [o.seat]: a.why || 'They say no.' } }; } // it costs nothing, the mission goes on, and this option is closed
       if (o.go && o.go.split('.')[0] !== s.of && s.turned) return s; z = spend(z, o.cost, m); }
     z = gain(z, { money: m.pay || 0 }); if (o) { z = effects(gain(z, o.gain), o, links); if (o.go) next = o.go; }
   }
