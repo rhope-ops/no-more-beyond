@@ -47,6 +47,9 @@ export function sight(H, how, by, { day = 0, hops = 1, away = true, r = Math.ran
   if (r() < .35) return send('pod', 8 + HOPDAYS * hops, .7);
   return null; // nobody came home
 }
+// another system says who knows (the leaders). The rung of a faction that is away stays where it was
+export const told = (H, f, day) => { if (H.minds[f] && !H.minds[f].demi) H.minds[f].demi = { d: day, conf: 1, src: 'told' }; };
+export const untold = (H, f) => { if (H.minds[f]) H.minds[f].demi = null; };
 export const catchReport = (H, id) => { const n = H.mail.length; H.mail = H.mail.filter((x) => x.id !== id); return H.mail.length < n; };
 // friends(a, b): a shares with b. r: random
 export function deliver(H, day, friends = () => false, r = Math.random) {
