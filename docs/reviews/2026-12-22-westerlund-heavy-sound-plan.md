@@ -205,3 +205,23 @@ A second fresh review (2026-12-22) found 1 major and 4 minor points: interceptio
 | heavy-vent.B.1.mp3 | 3.4 | -2.1 | -12.9 | 6.7 | 30.2 | 48/31/20/1 | -14.9 | 0.0 | 3 |
 
 A third fresh review (2026-12-22) found 1 major and 4 minor points: a comment in the page patch switched off the shortest pause between equal sounds, jump and reactor came 0.5 to 0.7 s late when an event plays them, a small leak played the sound of a large one, two claims in this file were wrong. All are corrected and the pause is now in the player test.
+
+## Proposal: free recordings as layers (only if the synthetic sounds are not heavy enough)
+
+Nothing is downloaded. The Maintainer decides. As of 2026-12-22 (Central). A recording never plays alone: it gives the first edge, the body or the tail, and our own drop, roar and mix stay, so each faction keeps its character.
+
+| # | recording | licence shown | size, form | layer for |
+|---|---|---|---|---|
+| 1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library), Jaszczak, Nelson, Heras, Nanney: 22 real guns, near and mid distance | CC0 | 194 MB (7z) | edge and first echo of railgun, spine gun, flak, point defence, hull hit |
+| 2 | [M777 Howitzer 1](https://freesound.org/people/Logicogonist/sounds/685279/), Logicogonist | CC0 | 2.1 MB, 12.5 s, 44.1 kHz 16 bit | body and tail of spine gun, impact, ship explosion |
+| 3 | [Afterburner sound](https://freesound.org/people/StoneyJ/sounds/104883/), StoneyJ: F-4 jet at full power | CC0 | 6.7 MB, 39.8 s, 44.1 kHz 16 bit | roar of launch, siege beam, drives |
+| 4 | [Rocket Launch Rumble at Canaveral](https://freesound.org/people/felix.blume/sounds/613855/), felix.blume, about 20 km away | CC0 | 146.6 MB, 4 min 25 s, 96 kHz 24 bit | far versions, tail of reactor blast |
+| 5 | [workers with flamethrower](https://freesound.org/people/Yuval/sounds/194794/), Yuval | CC0 | 105.8 MB, 6 min 25 s, 48 kHz 24 bit | laser, plasma, cutters |
+| 6 | [Metallic Groan](https://freesound.org/people/johnzwick45/sounds/496836/), hinchinbrook: a bunker door | CC0 | not found | keel, broken module, clamps |
+| 7 | [Bloop and other ice sounds](https://pmel.noaa.gov/acoustics/sounds/bloop.html), NOAA PMEL | "public information ... may be distributed freely"; NOAA asks for its name and the page address | 162 kB each, sped up 16 times | keel, gravity gun, Xenoforms |
+
+- **REC:** start with 1, 2 and 3 (about 203 MB to download). Only short cuts go into the sounds; the size of the page changes little. Try them on railgun, impact and launch first, and compare old, synthetic and mixed side by side.
+- **Confidence:** medium. Licences and sizes come from search results that quote the pages. This environment cannot open Freesound, OpenGameArt, NOAA or NASA, so each page must be read again, and its licence text and date kept, before a download.
+- **Doubts:** 2 does not say who recorded it; 3 does not say how. If the origin stays unclear, leave the file out: a CC0 label is worth nothing when the uploader did not own the sound.
+- **Left out:** files that ask for a name or forbid sale (05520 cannon explosion, Quarry blasting, Deep Metal Impact 37), files with two different licence notes (qubodup 161343 and 182794), mixes of other sounds, paid libraries. NASA launch sounds have their own usage rules and are not CC0.
+- **Needed after a yes:** the Maintainer allows opengameart.org and freesound.org in the environment, or puts the files into the project. Freesound needs an account for a download. The recordings do not go into git; the repo keeps a list with address, author, licence and checksum.
