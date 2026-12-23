@@ -121,3 +121,7 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 - Full audit of all models: toys, pointless shapes, doubts, as one list with sheets (docs/reviews/2026-12-23-westerlund-audit.md when it is ready).
 - Kilo structures: two forms for each of seven factions.
 - One interface: three proposals on the same five screens; a living negotiation for each faction.
+- Ten reviewed drafts from the audit (branch claude/westerlund-nmb-yards, ad9e071; the live models are not changed). To say with the sheet: Walk You Home loses the large number and the emblem on one wall; Field Season shows 16 probes and 32 rooms with other work (today 48 probes); number 10 is the weakest draft; The Co-op can be about 3 % slower from far.
+- The hub of the ship, first head: previews/westerlund/hub.html on branch claude/westerlund-hub, pictures stills/hub2-*.jpg (three rooms cut open, people at work, a person moves by drag).
+- The interface: previews/westerlund/one.html on branch claude/westerlund-interface (One line, The sill, In the place; ten peoples to talk with).
+- The battlefields in rings and rocks: stills/new/field-ring-ice.jpg, field-ring-rust.jpg, field-ring-game.jpg.
