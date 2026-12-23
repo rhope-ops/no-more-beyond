@@ -19,7 +19,7 @@ import { rough } from './blueprint.js';
 import { craftPlan, refineryPlan, sovereignYard, sovereignPlan } from './build-plain.js';
 import { HUB, SLIP, ARMS, TECH, STYLE, FIELD, NEVENITE, START, GANG, SITE, YARD, bill, kindOf, MIX } from './build-data.js';
 export const FACTIONS = Object.keys(STYLE);
-export const BIG = ['exu', 'spc', 'gfd', 'uic', 'cng', 'mma'];                   // factions with a file of large plans
+export const BIG = ['exu', 'spc', 'gfd', 'uic', 'cng', 'mma', 'jsn', 'nmb', 'asi'];                   // factions with a file of large plans
 const isSov = (p) => p.tonnes >= 1.5e6;
 // big: also the cities, the Sovereigns and the Sovereign yards (about 430 KB for all). Then each faction starts with its Sovereign and its yard
 export const plansOf = async (list = FACTIONS, { big = false } = {}) => Object.fromEntries(await Promise.all(list.map(async (f) => { let l = (await import(`./plan-${f}.js`)).PLANS; if (f === 'spc') l = [...(await import('./plan-sample.js')).PLANS, ...l]; if (big) { if (BIG.includes(f)) l = [...l, ...(await import(`./plan-big-${f}.js`)).PLANS]; if (!l.some(isSov)) l = [...l, sovereignPlan(f)]; if (!l.some((p) => /yard4$/.test(p.id))) l = [...l, sovereignYard(f)]; } return [f, l]; })));
