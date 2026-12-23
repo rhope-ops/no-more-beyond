@@ -63,7 +63,7 @@ Told, not asked: the stronger particle beam changes the numbers of one test calc
 
 | # | Question | Options, REC first |
 |---|---|---|
-| 22 | Ten models that look most like a toy: `previews/westerlund/stills/new/toy-list.jpg` on branch claude/westerlund-nmb-yards; before and after pictures are being made | A change all ten (REC, after the before and after sheet) · B name the ones that stay |
+| 22 | Ten models that look most like a toy: `previews/westerlund/stills/new/toy-list.jpg` on branch claude/westerlund-nmb-yards; before and after: `toy-drafts.jpg` beside it | A change all ten (REC) · B name the ones that stay |
 
 ## Campaigns (added 2026-12-23)
 
@@ -75,3 +75,49 @@ All 9 campaigns and 20 backgrounds are written: 181 missions, 469 choices, about
 | 19 | Changes of faction in one campaign | A one (REC, tested) · B more than one |
 | 20 | Voice of the texts: read one story, `story-uic.js` or `story-mma.js` (they are furthest apart) | A yes, this voice · B what to change |
 | 21 | Does the player see before a choice that it counts for leadership? | A no, the new number shows after it, so that people choose the deed (REC) · B yes, before |
+
+## Rescue, salvage and leaders (added 2026-12-23)
+
+All of it is built as recommended; an answer changes one value each.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 23 | Rescue by friends: who pays | A friends of No More Beyond pay a small fee, friends of the ASI owe a favor, other friends free (REC) · B all friends free |
+| 24 | How heavy a ship can be towed | A up to 3 times the rated mass of the tug (REC) · B 1.5 times · C no limit |
+| 25 | Caught by Perdition's Reach after a lost fight | A you fly for them for good, or try a hard break-out (REC) · B always their pilot · C never caught |
+| 26 | The small ship after a total loss | A on loan (REC) · B yours |
+| 27 | The player as leader of the ASI | A both ends are open: take its place, or stay apart (REC) · B only apart · C only take its place |
+| 28 | Treaties with Perdition's Reach | A it signs none, also when you lead it (REC) · B only with The Congress · C free |
+| 29 | Fastest way to an office: now 80 to 140 days in the game, 1 to 2 hours of play | A 2 to 3 times longer (REC) · B keep · C decide after playing |
+| 30 | Names of the sides inside each faction (Party of Order, The Sword, The Envoys) | A keep for now (REC) · B new names |
+
+## Pirates and law (added 2026-12-23)
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 31 | The laws: 9 crimes for 9 factions (table in docs/tasks/westerlund-pirates.md, branch claude/westerlund-pirates). Examples: the Golden Federation does not punish holding people, the Spacers Guild does not punish smuggling | A accept as a start (REC) · B go through it row by row |
+| 32 | How many pirate ships in one star system | A 0 to 7, as built (REC, "a handful") · B about twice as many · C fewer, a rare event |
+| 33 | The player leads pirates | A in the campaign and in the sandbox, and is an outlaw then (REC, as built) · B only in the sandbox, as with faction leaders |
+| 35 | Pirates demand "a person": who may go | A only a volunteer, people are never a payment (REC, as built) · B the player can order somebody, with a heavy price in mood, law and standing |
+
+## Demiurges (added 2026-12-23)
+
+The Maintainer: "keep notes and we can go over all visual questions when prompted". Nobody asks about a picture or a sound before that.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 34 | The direction of the three ships (branch claude/westerlund-demiurge, previews/westerlund/stills/new/demi-ship-iris.jpg, -bud.jpg, -knot.jpg; soon also a picture of each beside its Xenoform relative) | A all three, the knot repaired first (REC) · B only some · C none |
+| 36 | The three ruins (same folder: demi-ruin-well.jpg, a shaft into the sky of a million years ago; demi-ruin-sea.jpg, water falls up into a hanging sea; demi-ruin-bridge.jpg, stone leaves lie down before a walking person) | A all three (REC) · B only some · C none |
+| 37 | A faction finds the Demiurge home world before the player | A it waits at the closed gate and wants the keys of the player (REC) · B the game ends for the player · C it goes through and leaves the war |
+| 38 | Can a kilo structure also find the keys to the last gate? | A no, only knowledge (REC) · B yes, everything |
+| 39 | How often does a faction finish its structure in 20 years without the player? | A a third to a half of the games (REC) · B almost always, a race against time · C almost never |
+| 40 | Names: The Crown (Golden Federation), The Due Date (No More Beyond), Open Question (UIC), The Long Watch (Navy), The Meridian (Union), Quorum (The Congress), First Nerve (Reach) | A as here (REC) · B other names |
+| 41 | Size of planets in the sky | A as large as on the map, about 5 times true size, so map and sky agree (REC) · B true size, small in the sky |
+| 42 | A campaign takes about 400 days, a kilo structure over 1,400. What does the player see of it in a campaign? | A only the building; the sandbox shows the rest · B the structures are years old when a campaign starts, so the player sees first light and leads (REC, in work) · C longer campaigns |
+| 43 | May the holder of a gate ask for a toll? (You called gates free on 2026-12-22; later you said factions fight to control them.) | A yes, 1,000 to 6,000 credits (REC, built, one switch) · B no toll, the holder can only close the gate | ANSWERED 2026-12-23: A, and a gate costs no fuel |
+
+## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
+
+- Full audit of all models: toys, pointless shapes, doubts, as one list with sheets (docs/reviews/2026-12-23-westerlund-audit.md when it is ready).
+- Kilo structures: two forms for each of seven factions.
+- One interface: three proposals on the same five screens; a living negotiation for each faction.
