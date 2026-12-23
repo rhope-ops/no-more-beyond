@@ -14,11 +14,11 @@ export class Governor {
   // half: ms after which it decides; 0: after WINDOW pictures
   constructor(goal = 10, screen = 0, half = 0) { this.half = half; this.sum = 0; this.low = Infinity; this.goal = goal; this.set(screen); this.at = 0; this.l = []; this.calm = 0; this.hold = 3; this.changes = 0; }
   get now() { return STEPS[this.at]; }
-  set(screen) { this.screen = Math.max(this.goal, screen); this.quick = Math.max(this.goal * .85, screen * 1.05); }
+  set(screen) { screen = Math.min(screen, 17.5); /* measured while the page was busy, a screen looks slower than it is */ this.screen = Math.max(this.goal, screen); this.quick = Math.max(this.goal * .85, screen * 1.05); }
   // a pause or a new film: what was seen before does not count
-  clear() { this.l = []; this.sum = 0; }
+  clear(film) { this.l = []; this.sum = 0; if (film) { this.hold = 3; this.calm = 0; this.up = false; } }
   feed(o) {
-    this.l.push(o); this.sum += o.frame; if (this.half ? this.sum < this.half || this.l.length < 4 : this.l.length < WINDOW) return false; this.sum = 0; const L = this.l, told = L.filter((x) => x.card != null), script = mid(L.map((x) => x.script)), frame = mid(L.map((x) => x.frame)), k = this.goal / 10, card = told.length > L.length / 2 ? mid(told.map((x) => x.card)) : null; this.l = []; this.last = { card, script, frame };
+    this.l.push(o); this.sum += o.frame; if (this.half ? this.sum < this.half || this.l.length < 4 : this.l.length < WINDOW) return false; this.sum = 0; const L = this.l, told = L.filter((x) => x.card != null), script = mid(L.map((x) => x.script)), frame = mid(L.map((x) => x.frame)), k = this.goal / 10, card = told.length > L.length / 2 ? mid(told.map((x) => x.card)) : null; this.l = []; this.last = { card, script, frame }; if (frame < this.screen * .95) this.set(frame);
     // without a card time: a picture that comes late although the script is short is the work of the card
     const slow = card != null ? card > HIGH * k : frame > this.screen * 1.12 && script < frame * .6, busy = script > 7 * k, easy = script < 5 * k && (card != null ? card < LOW * k : frame < this.quick);
     if (slow && this.at < STEPS.length - 1 || busy && this.at < 2) { if (this.up) this.hold = Math.min(40, this.hold * 2); this.up = false; this.at++; this.calm = 0; this.changes++; return true; }

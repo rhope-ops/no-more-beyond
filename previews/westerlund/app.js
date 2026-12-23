@@ -116,7 +116,8 @@ const loadMod = async (f) => { const m = (mods[f] ??= await fleetMod(f.slice(3))
 const formOf = (f, id) => (f !== 'f2-cng' ? '' : id === 'O' ? ' A' : 'ACR'.includes(id) ? ' B' : ''); // The Congress: A is the diamond, B is the star
 const weight = () => [...cache.values()].reduce((n, g) => n + (g.userData.tris || 0), 0);
 // the oldest models go first, by number and by size; the last ones built are in use
-function trim() { for (const [k, g] of [...cache].slice(0, -Math.max(13, NS().length + 3))) { if (cache.size <= 48 && weight() < 1.6e6) break; if (g.parent || g.userData.held) continue; cache.delete(k); g.userData.mend?.(); g.traverse((o) => { o.geometry?.dispose(); o.material?.userData?.u?.uAO?.value.dispose(); o.material?.userData?.first?.dispose(); o.material?.dispose?.(); }); } }
+// few: the show room closed, so only the last few models stay
+function trim(few) { for (const [k, g] of [...cache].slice(0, few ?? -Math.max(13, NS().length + 3))) { if (few == null && cache.size <= 48 && weight() < 1.6e6) break; if (g.parent || g.userData.held) continue; cache.delete(k); g.userData.mend?.(); g.traverse((o) => { o.geometry?.dispose(); o.material?.userData?.u?.uAO?.value.dispose(); o.material?.userData?.first?.dispose(); o.material?.dispose?.(); }); } }
 // a yard at work: a ship that is not finished, in the slip, with the lamps of the yard on it (works-<fleet>.js says which ship)
 async function atWork(G, m, c, k, f) {
   const s = k.info.slip, w = m.inSlip?.[c] || { set: 'A', key: 'ship1', done: .6 }, e = m.models[w.set]?.[w.key]; if (!s || !e) return;
@@ -136,7 +137,7 @@ async function make(f, id, c) {
 // ---------- combat, world and interface: nine versions of each element
 // A film gets a copy of a model. The copy shares its geometry with the model of the Ships tab, so that model stays in memory while a copy lives (instance() counts them)
 const sound = new Sound(S, keep);
-const show = new Show({ sound, root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key) => { const g = await ship(`f2-${f}`, set, key), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
+const show = new Show({ closed: () => trim(-4), sound, root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key) => { const g = await ship(`f2-${f}`, set, key), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
 show.onready = () => { paint(); noteSync(); };
 
 // ---------- camera: exact fit of a box from any angle

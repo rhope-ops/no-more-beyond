@@ -19,7 +19,7 @@ export const LEVEL = { value: 1 };
 // Fire must not cost frames. Each picture tells this how long it took. The calm frame time is the measure: when pictures with fire take a quarter longer than that, the gas is drawn in fewer steps (1, .75, .5). It goes back up only when the fire is out
 export class Ease {
   constructor() { this.value = 1; this.calm = 16.7; this.t = []; this.last = 0; this.out = 0; }
-  step(now, busy) { const d = now - this.last; this.last = now; if (!(d > 1 && d < 250)) return; const l = this.t; if (busy !== this.was) { this.was = busy; l.length = 0; } l.push(d); if (!busy && this.value < 1 && (this.out += d) > 900) { this.value = 1; l.length = 0; } if (busy) this.out = 0; if (l.length < 14) return; const m = l.sort((a, b) => a - b)[7]; l.length = 0;
+  step(now, busy) { if (this.off) return; /* another governor has the gas now (show.js) */ const d = now - this.last; this.last = now; if (!(d > 1 && d < 250)) return; const l = this.t; if (busy !== this.was) { this.was = busy; l.length = 0; } l.push(d); if (!busy && this.value < 1 && (this.out += d) > 900) { this.value = 1; l.length = 0; } if (busy) this.out = 0; if (l.length < 14) return; const m = l.sort((a, b) => a - b)[7]; l.length = 0;
     if (!busy) this.calm = this.value < 1 ? this.calm : m; else if (m > this.calm * 1.25 && this.value > .5) this.value -= .25; }
 }
 export const EASE = new Ease(), quality = { get value() { return Math.max(.5, Math.min(1, LEVEL.value * EASE.value)); } };
