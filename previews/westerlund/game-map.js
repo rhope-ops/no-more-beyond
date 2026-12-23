@@ -51,6 +51,10 @@ function local(w, s, to) {
   for (const q of l) q.pos = centre(w, q.hex); const risk = f0 === f1 ? danger(w, f0) * .6 : 1 - (1 - danger(w, f0) * .4) * (1 - danger(w, f1) * .7); return { to, stops: l, hops, days: l.at(-1).day, kg: Math.round(hops * burn(s) * 10) / 10, danger: Math.round(risk * 100) / 100 };
 }
 
+// where a ship is today, also on its way: from the field where it began, over open space, into the field of its goal. Pure. null: between two stars
+export function whereabouts(w, s) { const S = w.ships[s]; if (!S) return null; if (S.at != null) return hexAt(w, S.at); const a = hexAt(w, S.from), b = hexAt(w, S.to); if (!a || !b) return null; const A = parse(a), B = parse(b), t = Math.max(0, Math.min(1, (w.day - (S.since ?? S.due)) / Math.max(1, S.due - (S.since ?? S.due)))); if (A.y !== B.y) return null; const on = (p, q, u) => { const [x, z] = flat(p), [i, j] = flat(q), f = fieldOf(p), k = round(f, x + (i - x) * u, z + (j - z) * u); return A.b === 'o' && B.b === 'o' ? k : outside(w, k); }; if (A.f === B.f) return on(a, b, t);
+  const P = centre(w, a), Q = centre(w, b), out = A.b === 'o' ? a : edge(w, A.f, Q), land = B.b === 'o' ? b : edge(w, B.f, P); if (t < .25 && A.b !== 'o') return on(a, out, t * 4); if (t > .75 && B.b !== 'o') return on(land, b, t * 4 - 3); const u = Math.max(0, Math.min(1, (t - .25) * 2)); return open(A.y, P.map((v, i) => v + (Q[i] - v) * u)); }
+
 // ---- the part of the map in the world: it makes the systems and their places. They have no other home
 export default {
   id: 'map', v: 1, every: 0, up: {},
