@@ -46,7 +46,7 @@ export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
     for (const id of Object.keys(w.ships)) {
       if (late.length >= maxLate) break;
       const S = w.ships[id];
-      if (!S || S.own !== allyFac || S.state === 'wreck' || own.includes(id) || foe.includes(id)) continue;
+      if (!S || S.own !== allyFac || S.state !== 'fit' || own.includes(id) || foe.includes(id)) continue;
       const h = S.at != null ? hexAt(w, id) : null;
       if (h && fieldOf(h) === myField && h !== myHex) late.push({ id, team: 0, come: { turn: 2 } });
     }
