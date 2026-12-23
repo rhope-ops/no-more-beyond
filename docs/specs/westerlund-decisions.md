@@ -397,3 +397,12 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - DEC, verbatim: "for the congress ships: no assymetry, make "upper house" taller with the top wider to support more ships, make the "committee of the whole" the capital so its enormous. i want them to have more severe angles. i want to see shapes like this star, and remove any ships that have "dangling bits" on the sides." The drawing (a four-pointed star with straight edges, long points and a small waist): `previews/westerlund/stills/new/congress-star-drawing.jpg`.
 - Removed from the page (separate parts at the sides): Proxy, Open Letter, Seconder, Good Offices, Cooling-Off Period, Visitors' Pass. New hulls take over their jobs.
 - Not symmetric, so they change: Filibuster, Casting Vote, Second Reading, Last Word, Plenary. This replaces the earlier wish for some asymmetric diamonds.
+
+## Faction weapons, defense and auto battle (the Maintainer, 2026-12-22)
+
+- DEC: "with the addition of all these weapons ensure the factions preferred styles are updated. is there a missing category? how about defense or utility? does combat currently have evasive maneuvers, overloaded shields, and other options?"
+- DEC: "I want auto to have a significantly reduced chance of winning forcing the player to meaningfully choose when to fight or flee."
+- True today (`battle.js`): dodge, burn, roll, turn, shield overcharge, early shield drop, flak barrage, decoys, sand, one emergency vent, sealed doors, crew shelter, scan, boarding. Guns: rail, laser, heat lance, particle beam, pulse, missiles, cutters.
+- Gap: gravity weapons, plasma, mines, tethers and nets, jamming, thrown rocks and fighters exist as films only. `doctrine.js` cannot use them until the fight can calculate them.
+- Proposal, new categories: point-defense laser; a shield or flak screen that covers a second ship; repair drones; sensor probes; a Folder anchor that stops an escape (it makes "fight or flee" a real choice).
+- Proposal, auto battle: a crew without its captain. Same ship and same laws, but fewer orders, no timed salvo, late defense. Goal (sample): 25 to 30% wins in an even fight, against 65% or more for a good manual plan. Before the fight the page shows the auto chance as a range, and what an escape costs. The planner of the enemy does not get weaker.
