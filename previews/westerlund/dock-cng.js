@@ -41,8 +41,8 @@ export class Dock {
 
 // ---------- drawing. Limits: one draw call for all bodies, one for all blocks, one for all slits
 const MOST = { body: 330, block: 90, slit: 60, still: 170, fly: 48 }, WING = 6, WINGS = 8;
-const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [44, 122], z: .82, w: 3.4 }, ship3: { y: [-600, -500], z: .87, w: 4.6 }, heavy: { y: [40, 128], z: .85, w: 3 }, carrier: { y: [-300, -190], z: .85, w: 3 }, ship4: { y: [1300, 1600], z: .82, w: 7 } }; // the slit on a ship, near its side corner. z: share of the half width there
-const DEEP = { ship1: 60, ship2: 370, ship3: 450, heavy: 280, carrier: 225, ship4: 1500 }, KEY = { ship1: 'f2-cngAship1', ship2: 'f2-cngAship2', ship3: 'f2-cngAship3', ship4: 'f2-cngAship4', heavy: 'f2-cngCship1', carrier: 'f2-cngCcarrier1', proxy: 'f2-cngCfighter1', guest: 'f2-spcAship1', shuttle: 'f2-spcAcraft1' }; // the key of each model in the list of the page
+const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [7, 30], z: .82, w: 3 }, ship3: { y: [430, 530], z: .8, w: 3 }, heavy: { y: [170, 250], z: .8, w: 2.4 }, carrier: { y: [-240, -130], z: .85, w: 3 }, ship4: { y: [1300, 1600], z: .82, w: 7 } }; // the slit on a ship, near its side corner. z: share of the half width there. The side points of a star are flat, so its slits are short, or they are in its slim upper arm
+const DEEP = { ship1: 60, ship2: 95, ship3: 260, heavy: 125, carrier: 220, ship4: 1500 }, KEY = { ship1: 'f2-cngAship1', ship2: 'f2-cngAship2', ship3: 'f2-cngAship3', ship4: 'f2-cngAship4', heavy: 'f2-cngCship1', carrier: 'f2-cngCcarrier1', proxy: 'f2-cngCfighter1', guest: 'f2-spcAship1', shuttle: 'f2-spcAcraft1' }; // the key of each model in the list of the page
 const OUTER = [null, [-4200, 900, -120], [1000, 800, -120], [1500, 1000, -120], [1000, 150, -20, 70]]; // the place of the guest: height and side, by station, how far to the side of it the lock is, and how far up
 let T, Kit, M, C, Site; const load = async () => { if (!T) [T, { Kit, M }, C, Site] = await Promise.all([import('three'), import('./kit.js'), import('./fleet-cng.js'), import('./station-cng.js')]); };
 
