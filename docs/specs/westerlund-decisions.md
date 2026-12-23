@@ -548,3 +548,22 @@ Assumptions (the builder's, easy to change):
 - The player can still retire from a sandbox run at any time, but only the gate is the real ending · confidence medium.
 - Factions hunt the player once they know: a scan, a fight in which it was used, or a witness tells them. Giving the thing to one faction ends the hunt by the others and wins that faction · confidence low, ask before the final balance.
 - What lies behind the gate is not told, because of answer 23 · confidence high.
+
+## End of the campaign and faction leaders (the Maintainer, 2026-12-23, after the interview)
+
+- Campaign: "campaign ends after a certain point and becomes sandbox, likely when the player finds the Demi home world and decides what to do. leave is NG stay is sandbox." So the home world is the last choice of the campaign too: leave through the gate starts New Game+, stay goes on as a sandbox.
+- Leaders: "all factions have "politicians" of an appropriate kind based on their politics. Spacers have the 4 family heads, Exun has an egalitarian democracy, Federation is led by an emperor, etc. these leaders react to your behaviors and can shun or embrace you accordingly as you grow in power and influence during the game and you can become one by various means. you communicate with them differing on their faction; some you can call any time others demand your personal presence at their capital"
+- The builder's proposal for the factions that the Maintainer did not name (each can change):
+
+| Faction | Who leads | How the player reaches them | How the player becomes one |
+|---|---|---|---|
+| Extrasolar Union | elected assembly and president (Maintainer: egalitarian democracy) | call at any time | win an election |
+| Golden Federation | the emperor and the court (Maintainer: an emperor) | in person at the capital, after an invitation | rise in rank, then heir or usurper |
+| Spacers Guild | the heads of the four families (Maintainer) | call the family that likes you; the four together only in person | be adopted into a family, then follow its head |
+| Jovian Systems Navy | a council of admirals | through the officer who is responsible for you | service, promotion, a cybernetic body |
+| No More Beyond | a board of directors | call, but their time costs credits | buy shares, win the vote |
+| UIC | a council of researchers, chosen by their peers | open calls | a great discovery that is shared with all |
+| The Congress | the minds vote; a Speaker answers | in person, through a borrowed machine body | become a digital mind |
+| Perdition's Reach | the oldest pilots, as one voice | they come to you | conversion, for good |
+| ASI | no leader: it is one mind | it calls you, when it wants something | not possible; at most an equal partner |
+| Xenoforms | unknown | not possible | not possible |
