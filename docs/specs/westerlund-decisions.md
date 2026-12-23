@@ -741,3 +741,5 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 
 - "yes that's the module intent, keep working. how do players or ships haul wrecks? do they have a transport ship they load salvaged items into? some kind of towing? a depending on role a ship should have limited internal space for salvage"
   So: the space inside a ship depends on its role, not only on its size: a warship has little, a hauler or salvage ship much. Read by the builder (confidence high for the space; medium for the ways): a wreck goes home by a tow of the own ship, by a hired tug, by loads of cut parts in the hold, or with a second ship of the player that carries or tows. Before this day the space came only from the size (HOLD in game-me.js: 300, 3,000, 20,000 and 50,000 t).
+- "a cargo bay is a module, yes. ships would have different sized ones or multiples of them based on their role."
+  So: a cargo bay is a module like the others (maker, level, damage, salvage). It comes in several sizes, and a ship has none, one or many by its role.
