@@ -7,27 +7,50 @@ import { WARM, MOVE } from './field-data.js'; import { warmth } from './field-mo
 const SIGMA = 5.67e-8, dot = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // where a ship looks from: each sensor and each gun sight that works, else the middle of the ship
 export const eyes = (b, S) => { const l = S.P.filter((p) => (p.kind === 'sensor' || p.kind === 'gun') && b.runs(S, p)); return l.length ? l.map((p) => world(S, p.p)) : [world(S, S.ship.citadel)]; };
-export function sees(b, k) { const F = b.sides[1 - k], q = [0, 0, 0]; for (const e of eyes(b, b.sides[k])) for (const p of F.P) if (p.kind !== 'none' && !block(b.rocks, e, world(F, p.p, F.at, q))) return true; return false; }
+export function sees(b, k, j = b.many ? b.mark(b.sides[k])?.k : 1 - k) { const F = j != null ? b.sides[j] : null; if (!F || F.end || (b.many && !b.here().includes(F))) return false; if (b.many && !b.rocks.bodies.length && !b.rocks.sheet && !b.rocks.clouds.length) return true; const q = [0, 0, 0]; for (const e of eyes(b, b.sides[k])) for (const p of F.P) if (p.kind !== 'none' && !block(b.rocks, e, world(F, p.p, F.at, q))) return true; return false; }
 const part = (p, free) => ({ i: p.i, kind: p.kind, arm: p.arm, name: p.name, p: p.p, seats: p.seats, run: p.run, open: p.open && free, line: free, plate: p.plate, mw: p.mw, kg: p.kg, ok: p.ok, hurt: p.hurt, alien: p.alien, special: p.special, people: p.people });
 const shield = (s) => ({ has: s.has, on: s.on, cap: s.cap, Q: s.Q, cool: s.cool, broke: s.broke, stun: s.stun || 0 }), flak = (f) => ({ barrage: f?.barrage || 0, silent: f?.silent || 0 });
 const NOBODY = { fleet: null, name: null, only: false, notable: false, bridge: true, parts: [], citadel: null, shield: { has: false, on: false, cap: 0, Q: 0, cool: 0, broke: false, stun: 0 }, hot: false, flak: { barrage: 0, silent: 0 } };
 // somebody outside: a suit and a sign of life show from far away, who it is and how much air is left do not
 const drifter = (p) => ({ who: p.who, side: p.side, fleet: p.fleet, kind: p.kind, alive: p.alive, suit: p.suit, part: p.part, p: [...p.p], v: [...p.v], t: p.t });
-export function sight(b, k, plan = null) {
-  const S = b.sides[k], F = b.sides[1 - k], T = S.track, L = look(b, k, S.sees ? plan : null), E = eyes(b, S), missiles = b.fly.filter((m) => m.side !== k && m.kind !== 'slug' && b.canSee(k, m)).map((m) => ({ kind: m.kind, eta: m.t1 - b.t })).sort((x, y) => x.eta - y.eta);
-  const own = { k, push: L.push, t: b.t, turn: b.turns, q: L.q, own: S, missiles, mine: b.fly.filter((m) => m.side === k).map((m) => ({ kind: m.kind, eta: m.t1 - b.t, J: m.J || 0 })), signs: signs(b, k), out: L.out && { boats: L.out.boats, room: L.out.room, own: L.out.own.map((p) => ({ ...drifter(p), name: p.name, value: p.value, end: p.end })), foe: S.sees ? L.out.foe.map(drifter) : [] } };
-  if (S.sees) return { ...own, seen: 'now', age: 0, place: [...F.at], d: L.d, drift: L.drift, c: L.c, leaks: L.leaks, foe: { fleet: L.foe.fleet, name: L.foe.name, only: L.foe.only, notable: L.foe.notable, bridge: L.foe.bridge, flees: L.foe.flees, parts: L.foe.parts.map((p) => part(p, E.some((e) => !block(b.rocks, e, world(F, F.P[p.i].p))))), citadel: L.foe.citadel, shield: shield(L.foe.shield), hot: L.foe.hot, wide: L.foe.wide, soft: L.foe.soft, trips: L.foe.trips, flak: flak(L.foe.flak) } };
+export function sight(b, k, plan = null, on = null) {
+  const S = b.sides[k], F = on != null ? b.sides[on] : (b.many ? b.mark(S) : b.sides[1 - k]);
+  if (!F) { const E0 = { k, on: null, push: b.push(S), t: b.t, turn: b.turns, q: 0, own: S, missiles: b.fly.filter((m) => m.to === k && m.kind !== 'slug' && b.canSee(k, m)).map((m) => ({ kind: m.kind, eta: m.t1 - b.t, from: m.side })).sort((x, y) => x.eta - y.eta), mine: b.fly.filter((m) => m.side === k).map((m) => ({ kind: m.kind, eta: m.t1 - b.t, J: m.J || 0 })), signs: [], out: null }; return { ...E0, seen: 'never', age: null, place: null, d: 15000, drift: 0, c: 0, leaks: [], foe: NOBODY }; }
+  const isNow = b.many && b.seesPair ? b.seesPair(k, F.k) : S.sees, T = b.many && S.tracks ? S.tracks.get(F.k) : S.track, teamHit = b.many && !isNow && b.teamSees ? b.teamSees(k, F.k) : false;
+  const L = look(b, k, isNow ? plan : null, F), E = eyes(b, S), missiles = b.fly.filter((m) => (b.many ? m.to === k : m.side !== k) && m.kind !== 'slug' && b.canSee(k, m)).map((m) => ({ kind: m.kind, eta: m.t1 - b.t, from: m.side })).sort((x, y) => x.eta - y.eta);
+  const own = { k, on: F.k, push: L.push, t: b.t, turn: b.turns, q: L.q, own: S, missiles, mine: b.fly.filter((m) => m.side === k).map((m) => ({ kind: m.kind, eta: m.t1 - b.t, J: m.J || 0 })), signs: signs(b, k, F.k), out: L.out && { boats: L.out.boats, room: L.out.room, own: L.out.own.map((p) => ({ ...drifter(p), name: p.name, value: p.value, end: p.end })), foe: isNow ? L.out.foe.map(drifter) : [] } };
+  if (isNow) return { ...own, seen: 'now', age: 0, place: [...F.at], d: L.d, drift: L.drift, c: L.c, leaks: L.leaks, foe: { fleet: L.foe.fleet, name: L.foe.name, only: L.foe.only, notable: L.foe.notable, bridge: L.foe.bridge, flees: L.foe.flees, parts: L.foe.parts.map((p) => part(p, E.some((e) => !block(b.rocks, e, world(F, F.P[p.i].p))))), citadel: L.foe.citadel, shield: shield(L.foe.shield), hot: L.foe.hot, wide: L.foe.wide, soft: L.foe.soft, trips: L.foe.trips, flak: flak(L.foe.flak) } };
+  if (teamHit) return { ...own, seen: 'contact', age: 0, place: [...F.at], d: b.away(S, F), drift: -b.closing(S, F), c: b.closing(S, F), leaks: [], foe: { ...NOBODY, fleet: F.ship.fleet, name: F.ship.name, parts: [] } }; // team shares places, not parts
   if (T) return { ...own, seen: 'memory', age: b.t - T.t, place: [...T.at], d: Math.max(3000, dot(S.at, T.at)), drift: 0, c: 0, leaks: [], foe: { ...T.foe, parts: T.foe.parts.map((p) => ({ ...p, line: false })), shield: { ...T.foe.shield }, flak: { ...T.foe.flak } } };
   return { ...own, seen: 'never', age: null, place: null, d: 15000, drift: 0, c: 0, leaks: [], foe: NOBODY }; // 15 km: a word for "near", so that plan() has a number
 }
 // what stays in the memory when the line is lost
-export function remember(b, k) { const v = sight(b, k); if (v.seen === 'now') b.sides[k].track = { t: b.t, at: v.place, foe: v.foe }; }
+export function remember(b, k, j = null) { const S = b.sides[k]; if (b.many && j != null) { const v = sight(b, k, null, j); if (v.seen === 'now') (S.tracks ??= new Map()).set(j, { t: b.t, at: v.place, foe: v.foe }); return; } const v = sight(b, k); if (v.seen === 'now') S.track = { t: b.t, at: v.place, foe: v.foe }; }
+// all ships in the battle as seen by side k: unseen/contact ships never carry parts
+export function contacts(b, k) {
+  const S = b.sides[k], list = [];
+  for (const F of b.here()) {
+    if (F.k === k) continue;
+    const isNow = b.many && b.seesPair ? b.seesPair(k, F.k) : sees(b, k, F.k), teamHit = !isNow && b.many && b.teamSees ? b.teamSees(k, F.k) : false;
+    const T = b.many && S.tracks ? S.tracks.get(F.k) : (F.k === 1 - k ? S.track : null);
+    const seen = isNow ? 'now' : teamHit ? 'contact' : T ? 'memory' : 'never';
+    if (seen === 'never') continue;
+    const wholeParts = F.P.filter((p) => p.kind !== 'none'), hurt = wholeParts.length ? 1 - wholeParts.filter((p) => p.ok).length / wholeParts.length : 0;
+    const cap = b.cap(F), aimedAtMe = F.guns.some((p) => p.ok && p.aim != null && (p.on ?? b.mark(F)?.k) === k) || b.fly.some((m) => m.side === F.k && m.to === k && !m.dead);
+    const row = { k: F.k, name: F.ship.name, fleet: F.ship.fleet, team: F.team, hostile: b.hostile(S, F), seen, age: isNow || teamHit ? 0 : b.t - T.t, d: Math.round(isNow || teamHit ? b.away(S, F) : Math.max(3000, dot(S.at, T.at))), place: isNow || teamHit ? [...F.at] : [...T.at], aimedAtMe, incoming: b.fly.filter((m) => m.side === F.k && m.to === k && m.kind !== 'slug' && !m.dead).length };
+    if (isNow) { const v = sight(b, k, null, F.k); row.shield = v.foe.shield; row.hurt = Math.round(hurt * 100); row.parts = v.foe.parts; row.hot = v.foe.hot; }
+    else if (seen === 'memory') { row.shield = T.foe.shield; row.parts = T.foe.parts.map((p) => ({ ...p, line: false })); }
+    else { row.shield = null; row.parts = []; } // contact: no parts!
+    list.push(row);
+  }
+  return list.sort((a, c) => (c.hostile ? 1 : 0) - (a.hostile ? 1 : 0) || a.d - c.d);
+}
 
 // The heat of a ship behind a rock falls on the other rocks near it. The warmest point of each rock that this side can see: { body, name, kelvin (how much too warm), p }.
 // law: flux = power / (4 pi r2), and eps sigma T^4 on both sides. The hull has the temperature of the rocks and gives off the heat of an idle reactor, 3% of its power (sample). A ship with a cold store keeps that heat in it, until it opens its doors
 const SKINS = [0, .6, -.6, .95, -.95].flatMap((y) => Array.from({ length: y ? Math.abs(y) > .9 ? 6 : 16 : 24 }, (_, i, r = Math.sqrt(1 - y * y)) => [Math.cos(i / (y ? Math.abs(y) > .9 ? 6 : 16 : 24) * Math.PI * 2) * r, y, Math.sin(i / (y ? Math.abs(y) > .9 ? 6 : 16 : 24) * Math.PI * 2) * r])); // directions from the middle of a rock: a ship can hide above or below it too
-export function signs(b, k) {
-  const S = b.sides[k], F = b.sides[1 - k], l = []; if (S.sees || !b.rocks.bodies.length) return l; const from = centre(F), P = WARM.skin * WARM.eps * SIGMA * WARM.rock ** 4 + (F.cold ? (F.wide ? F.cold.glow : 0) : F.reactors.reduce((n, p) => n + (p.ok ? p.T.out * p.share * .03 * 1e6 : 0), 0)) + (F.thrust && F.dv > 0 ? MOVE.glow * warmth(F.k1 || 1) : 0), E = eyes(b, S), far = [0, 0, 0], p = [0, 0, 0];
+export function signs(b, k, j = b.many ? b.mark(b.sides[k])?.k : 1 - k) {
+  const S = b.sides[k], F = j != null ? b.sides[j] : null, l = []; if (!F || F.end || (b.many && b.seesPair ? b.seesPair(k, F.k) : S.sees) || !b.rocks.bodies.length) return l; const from = centre(F), P = WARM.skin * WARM.eps * SIGMA * WARM.rock ** 4 + (F.cold ? (F.wide ? F.cold.glow : 0) : F.reactors.reduce((n, p) => n + (p.ok ? p.T.out * p.share * .03 * 1e6 : 0), 0)) + (F.thrust && F.dv > 0 ? MOVE.glow * warmth(F.k1 || 1) : 0), E = eyes(b, S), far = [0, 0, 0], p = [0, 0, 0];
   for (const q of b.rocks.bodies) { const { c, r } = q.balls[0]; let best = 0, at = null;
     for (const [x, y, z] of SKINS) { far[0] = c[0] + x * r * 3; far[1] = c[1] + y * r * 3; far[2] = c[2] + z * r * 3; if (block(b.rocks, far, c) !== q) continue; const out = 3 * r - b.rocks.at + 2; p[0] = c[0] + x * out; p[1] = c[1] + y * out; p[2] = c[2] + z * out; // the skin of the rock on this side
       const d = Math.hypot(from[0] - p[0], from[1] - p[1], from[2] - p[2]), cos = (x * (from[0] - p[0]) + y * (from[1] - p[1]) + z * (from[2] - p[2])) / d; if (cos <= .05 || block(b.rocks, from, p) || E.every((e) => block(b.rocks, e, p))) continue; const T = (q.kelvin ** 4 + P * cos / (4 * Math.PI * d * d) / (WARM.eps * SIGMA)) ** .25 - q.kelvin; if (T > best) { best = T; at = [...p]; } }
