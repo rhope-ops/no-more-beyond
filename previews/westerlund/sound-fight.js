@@ -33,10 +33,12 @@ export class FightEar {
 
 // the ship in view fires (own-fire.js): what: 'load', 'shot', 'open' or 'shut' (a slit), 'doors' (all doors), kind: rail, laser, spine, beam or cell
 const LOAD = { rail: 'load-rail', laser: 'load-laser', spine: 'load-spine', beam: 'load-beam' }, SHOT = { rail: ['rail', .9], laser: ['laser', .6], spine: ['spine', 1], beam: ['particle2', .8], cell: ['volley', .7] };
+const UIC = { rail: ['uic-rail', .9], laser: ['uic-lance', .6], spine: ['uic-spine', 1], beam: ['uic-beam', .8], cell: ['uic-cells', .7] };
 const PAUSE = { cell: 2.6, rail: .55, laser: 1.2, spine: 1, beam: 1.2, open: 1.5, shut: 1.5, doors: 3 }, went = new Map(); // seconds: one sound for a whole salvo
 export function gunSound(what, kind, fleet, t = now()) {
   const id = what === 'load' ? `load-${kind}` : what === 'shot' ? kind : what; if (t - (went.get(id) ?? -99) < (what === 'load' ? 1 : PAUSE[id] ?? .5) && t >= (went.get(id) ?? 0)) return null; went.set(id, t);
   if (what === 'doors') return fleet === 'jsn' ? ['jsn-open', .8] : fleet === 'cng' ? ['cng-mouth', .8] : null; if (what === 'open' || what === 'shut') return [`cng-${what}`, .7]; if (what === 'load') return LOAD[kind] ? [LOAD[kind], .8] : null;
+  if (fleet === 'uic' && UIC[kind]) return UIC[kind];
   return fleet === 'cng' && kind !== 'cell' ? [kind === 'rail' || kind === 'spine' ? 'cng-slug' : 'cng-shot', .9] : SHOT[kind];
 }
 

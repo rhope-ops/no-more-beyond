@@ -7,6 +7,7 @@ gun-load (the light runs together at the mouth; the shot is at the end): 1 railg
 debris-bounce: 1 plate, 2 frame, 3 pipe, 4 a large piece. intel-desk: 1 report, 2 refit ready, 3 a fleet leaves to hunt, 4 false trail.
 screen-tap: 1 builder, 2 research, 3 crew, 4 fleet, 5 menu, 6 flight display, 7 manual combat.
 UIC (Ultramarine Interstellar Combine): calm and exact, people and no machines that think. Open fifths on A, and each weapon asks first.
+uic-arms: 1 siege beam, 2 spine gun, 3 missile cells, 4 guard guns, 5 cutter. uic-drive: 1 Folder jump, 2 probe or tug.
 ASI (Aggregate Super Intelligence): slivers of black. Almost nothing, then the blow, then nothing again; it has no room round it.
 
   python3 tools/music/westerlund_sfx_orders.py --list
@@ -367,6 +368,54 @@ def uic_danger(m, r):
 def uic_clear(m, r):
     """All clear: the fifth comes back with its octave, and the room breathes out."""
     m.add(chord(r, 1.9, (220, 330, 440), .15, .5), (0, 0)); m.add(wash(r, 1.4, [(0, 700), (1.4, 300)], .2, .2, .7), (-10, -10)); return panel(m, 2.1, .4)
+
+
+_ux = sound('uic-arms', 'UIC: large weapon', 'weapons', (-14, -12))
+
+
+@_ux
+def uic_beam(m, r):
+    """The siege beam: the fifth stands up from below in one second, holds dead level on the rock, and is laid down again."""
+    n = N(2.9); e = env(n, .35, 1.75, .8); m.add(tones(r, n, [(55, 1), (110, .9), (220, .55), (330, .4), (660, .14)], .0003, .5, .5) * e, (0, 0)); m.add(air(r, n, 900, .5) * e, (-12, -9)); m.add(bump(r, 49, .2, 1.0), (3, 2)); m.add(bump(r, 58, .12, .6), (-3, -4), 2.2); return m.out((2.0, 5000, -9), (6, 1500), 3.4, fade=.5)
+
+
+@_ux
+def uic_spine(m, r):
+    """The gun along the keel: one deep clean stroke through the whole length of the ship, and one even note that shows it is straight."""
+    m.add(crack(r, 3, 1700), (None, -2)); m.add(blast(r, .9, 3600, 110, .05, .14, .1, 3), (-3, 0)); m.add(sub(r, 1.5, 41, .32, .8, .05), (5, 5)); n = N(1.9); m.add(tones(r, n, [(110, 1), (220, .6), (330, .3)], .0003, .8, .5) * fall(n, .45, .01), (-3, -4), .03); return m.out((2.2, 4800, -9), (8, 1400), 2.7, fade=.5)
+
+
+@_ux
+def uic_cells(m, r):
+    """The missile cells: one soft push of cold gas for the whole salvo, and it goes away in a straight line."""
+    m.add(bump(r, 55, .16, .9), (3, 1)); m.add(wash(r, 1.7, [(0, 420), (.18, 1250), (1.7, 480)], .05, .3, .8), (-2, 0), 0, -.2); m.add(glow(r, 330, .22, .02, ((1, 1), (2, .2))), (-9, -10), .04); return m.out((1.7, 5000, -10), (4, 1600), 2.1, fade=.4)
+
+
+@_ux
+def uic_guard(m, r):
+    """The guard guns: one short dry pulse, small and exact, and what flew there is gone."""
+    m.add(crack(r, 2, 2200), (None, -5)); m.add(bump(r, 92, .06, .4), (2, 1)); n = N(.5); m.add(tones(r, n, [(220, 1), (440, .6), (660, .3)], .0003, 1, .5) * fall(n, .08, .003), (0, 0)); return m.out((1.0, 5000, -12), (3, 1700), .8, fade=.25)
+
+
+@_ux
+def uic_cutter(m, r):
+    """The cutter of a sampling suit: a small steady light on stone, two even notes and a little dust, and off."""
+    n = N(1.8); e = env(n, .06, 1.44, .3); m.add(tones(r, n, [(330, 1), (495, .45), (660, .25)], .0003, .5, .4) * e, (0, 0)); m.add(air(r, n, 1100, .6) * e, (-16, -13)); m.add(bump(r, 74, .07, .4), (-2, -3)); return m.out((1.2, 5000, -11), (2, 1800), 2.1, fade=.3)
+
+
+_uj = sound('uic-drive', 'UIC: Folder and small drive', 'world', (-18, -16))
+
+
+@_uj
+def uic_jump(m, r):
+    """The Folder of a research ship: the fifth is drawn slowly to one point, there is half a breath of nothing, and it opens in another place."""
+    m.add(bend(r, 1.9, [(0, 110), (1.9, 220)], ((1, 1), (2, .45), (3, .25))) * env(N(1.9), 1.3, .45, .15), (0, 0)); m.add(wash(r, 1.9, [(0, 300), (1.9, 1100)], 1.4, .35, .7), (-7, -5)); m.add(bump(r, 44, .3, 1.4), (5, 4), 2.3); m.add(chord(r, 2.2, (110, 220, 330, 440), .06, .5), (0, 0), 2.32); return m.out((2.6, 4600, -7), (7, 1500), 4.9, fade=.7)
+
+
+@_uj
+def uic_probe(m, r):
+    """A remote probe or a tug: a small even motor and a thread of gas. It goes, it stops, and a person did both."""
+    m.add(motor(r, 2.0, [(0, 147), (.4, 165), (1.6, 165), (2.0, 147)], .25, .5, ((1, 1), (2, .5), (3, .2))), (0, 0)); m.add(wash(r, 2.0, [(0, 500), (.5, 900), (2.0, 450)], .2, 1.2, .7), (-14, -12)); return m.out((1.2, 4400, -11), (2, 1600), 2.3, fade=.3)
 
 
 # ================================================================ ASI: almost nothing, then the blow
