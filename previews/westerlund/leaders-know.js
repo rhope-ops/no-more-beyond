@@ -4,25 +4,27 @@
 // Ways of the news, as in intel-run.js: station and probe (spot() of intel.js, the same day), a fleet of anybody at the place (its way home), survivors (their way home), pod, last message, a caught pod, sharing by the Navy and the UIC, allies, and the Spacers, who sell what they know.
 import { spot, dice, hash, might } from './intel.js';
 import { STYLE, HOPDAYS } from './intel-data.js';
-import { FACTION, DEEDS, GATES, CUTS, WORDS, GOOD, BAD, BOUNTY, HUNT, PROMISE, KEEP, NAMES } from './leaders-data.js';
+import { NEWS, FACTION, DEEDS, GATES, CUTS, WORDS, GOOD, BAD, BOUNTY, HUNT, PROMISE, KEEP, NAMES } from './leaders-data.js';
 import { heard, feels, link } from './leaders-sides.js';
+import { hold } from './leaders-news.js';
 import { rnd, clamp, sum, best, leaders, head, say, isMe, tell, source } from './leaders.js';
 
 // ---- the truth, and who saw it
 export function deed(C, war, d) {
   const D = DEEDS[d.kind]; if (!D) throw new Error(`No deed "${d.kind}" in leaders-data.js.`); const same = C.truth.filter((x) => x.d === C.day && x.kind === d.kind && x.to === (d.to ?? null) && x.site === (d.site ?? null)).length, t = { key: `${C.day}/${d.kind}/${d.to ?? '-'}/${d.site ?? '-'}/${same}`, d: C.day, kind: d.kind, to: d.to ?? null, for: d.for ?? null, site: d.site ?? null, size: Math.round((d.size ?? 1) * 100) / 100, left: d.left ?? true, hid: !!d.hid, near: d.near || [], family: d.family ?? null, power: Math.round(C.me.power * 100) / 100, body: C.me.body, robots: C.me.robots, sworn: C.me.sworn };
-  if (d.kind === 'discover') C.me.found = (C.me.found || 0) + 1; C.truth.push(t); if (C.truth.length > KEEP.truth) C.truth.splice(0, C.truth.length - KEEP.truth); news(C, war, t); return t.key;
+  if (Object.hasOwn(NEWS.deeds, d.kind)) { const [kind, part] = NEWS.deeds[d.kind]; hold(C, { kind, about: t.to ?? (d.kind === 'xenokill' ? 'xft' : null), ref: t.key, place: t.site, size: t.size * part, note: noteOf(t) }); } if (C.out && t.to) C.out.push(['player.deed', { to: t.to, deed: t.kind, size: t.size }]); C.truth.push(t); if (C.truth.length > KEEP.truth) C.truth.splice(0, C.truth.length - KEEP.truth); news(C, war, t); return t.key;
 }
 // the same news on two ways to the same faction: only the way that is better or sooner stays
 const queue = (C, m) => { if (!m.who) { const old = C.news[m.f]?.[m.note.key]; if (old && old.conf >= m.conf && old.src !== 'bought' || C.mail.some((q) => q.f === m.f && q.note.key === m.note.key && q.conf >= m.conf && q.due <= m.due)) return; } C.mail.push(m); };
 const way = (war, site, f) => { const h = war.F[f] && site != null ? war.hops(site, war.F[f].home) : 0; return h ? HOPDAYS * (h - 1) + 1 : 0; };
+const noteOf = (t) => ({ key: t.key, d: t.d, kind: t.kind, to: t.to, for: t.for, size: t.size, family: t.family, power: t.power, body: t.body, robots: t.robots, sworn: t.sworn, site: t.site });
+// what the player did for a faction is not known there until its own people see it or the player tells it (leaders-news.js)
 function news(C, war, t) {
-  const D = DEEDS[t.kind], k = t.key, send = (f, src, conf, due, more = {}) => { if (C.fs.includes(f)) queue(C, { f, src, conf: t.hid && src !== 'told' ? conf * .3 : conf, due: C.day + due, note: { key: k, d: t.d, kind: t.kind, to: t.to, for: t.for, size: t.size, family: t.family, power: t.power, body: t.body, robots: t.robots, sworn: t.sworn, site: t.site }, ...more }); };
+  const D = DEEDS[t.kind], k = t.key, send = (f, src, conf, due, more = {}) => { if (C.fs.includes(f)) queue(C, { f, src, conf: t.hid && src !== 'told' ? conf * .3 : conf, due: C.day + due, note: noteOf(t), ...more }); };
   for (const id of t.near) if (C.L[id]) send(C.L[id].f, 'told', 1, 0, { who: id });
   if (D.open_to_all) { for (const f of C.fs) send(f, 'public', .9, way(war, t.site ?? war.F[f]?.home, f) + 1); return; }
   const foeAt = (f) => war.fleets.find((m) => m.at === t.site && m.f !== 'xft' && war.foes[f]?.has(m.f));
   if (t.to && !D.hush) { const go = way(war, t.site, t.to); if (t.left) send(t.to, 'ship', .95, go); else { if (rnd(C, k, 'relay') < (STYLE[t.to]?.relay ?? 0)) send(t.to, 'message', .55, 1); if (rnd(C, k, 'pod') < .35) { const by = foeAt(t.to); if (by && rnd(C, k, 'caught') < .35) send(by.f, 'caught', .6, way(war, t.site, by.f)); else send(t.to, 'pod', .7, 8 + go); } } }
-  if (t.for && t.for !== t.to) send(t.for, 'ship', .9, way(war, t.site, t.for)); // the player reports what was done for them
   if (!D.seen || t.site == null) return; const r = dice(hash(`${C.seed}/${k}/eye`)), a = r() * 6.283, far = 5000 + r() * 65000, at = [Math.cos(a) * far, Math.sin(a) * far], fleet = { ships: C.me.fleet, mask: t.hid ? 'less' : null };
   (war.eyesAt?.(t.site) ?? war.eyes).forEach((e, i) => { if (e.site !== t.site) return; const q = spot(war.sites[t.site], fleet, e, at, dice(hash(`${C.seed}/${k}/eye/${i}`))); if (q) send(e.f, e.what, q.near ? q.conf : q.conf * .6, 0); });
   for (const f of new Set(war.fleets.filter((m) => m.at === t.site && m.task !== 'home' && m.f !== 'xft' && m.f !== t.to).map((m) => m.f))) send(f, 'fleet', .8, way(war, t.site, f));
@@ -30,7 +32,7 @@ function news(C, war, t) {
 // one day: what is due comes home. Then those who share send it on, and the Spacers sell
 export function post(C, war) {
   const due = C.mail.filter((m) => m.due <= C.day); C.mail = C.mail.filter((m) => m.due > C.day); for (const m of due) arrive(C, m.only ? null : war, m);
-  if (C.day % 9 === 0 && C.news.spc) for (const f of C.fs) { if (!STYLE[f].pays || war.foes.spc?.has(f)) continue; const n = Object.values(C.news.spc).filter((q) => q.src !== 'party' && C.day - q.d < 20 && !C.news[f][q.key]).sort((a, b) => b.size - a.size || (a.key < b.key ? -1 : 1))[0]; if (n) arrive(C, war, { f, src: 'bought', conf: n.conf * .8, note: n }); }
+  if (C.day % 9 === 0 && C.news.spc) for (const f of C.fs) { if (!STYLE[f].pays || war.foes.spc?.has(f)) continue; const n = Object.values(C.news.spc).filter((q) => !['party', 'sold', 'crew', 'leak'].includes(q.src) && C.day - q.d < 20 && !C.news[f][q.key]).sort((a, b) => b.size - a.size || (a.key < b.key ? -1 : 1))[0]; if (n) arrive(C, war, { f, src: 'bought', conf: n.conf * .8, note: n }); }
 }
 // single reports are forgotten, but not that they were there: C.book[f] counts what this faction has heard, by kind, victim, friend and family
 function note(C, f, n) { if (n.size >= (n.kind === 'trade' ? .15 : .4)) { const k = [n.kind, n.to === f ? 'us' : n.to ? 'them' : '', n.for === f ? 'us' : '', n.family || ''].join('|'); C.book[f][k] = (C.book[f][k] || 0) + 1; } }
@@ -43,7 +45,8 @@ function learn(C, m, n) {
 const pass = { ship: 1, message: 1, pod: 1, station: 1, probe: 1, trader: 1, fleet: 1, told: 1 }; // only news of one's own goes on to others
 const mark = (n) => `${n.d}:${(hash(n.key) % 60466176).toString(36)}`; // a short name for a forgotten report. With it stands how sure it was: 0 it was somebody, 1 it was the player, 2 sure enough for a promise. Only a surer report of the same deed is news again
 const sure = (conf) => (conf >= .5 ? 2 : conf >= .3 ? 1 : 0);
-function arrive(C, war, m) {
+export function arrive(C, war, m) {
+  if (m.conf >= .3 && C.hand.length) { const it = C.hand.find((q) => q.note && q.ref === m.note.key); if (it && !it.seen?.includes(m.f)) (it.seen ??= []).push(m.f); } /* so that it is no news for them later, also when they have forgotten it. The view does not show it */
   let had = -1; if (!C.news[m.f][m.note.key]) { const k = `${mark(m.note)}/`, i = C.past[m.f].findIndex((q) => q.startsWith(k)); if (i >= 0) { had = +C.past[m.f][i].at(-1); if (sure(m.conf) <= had) return; C.past[m.f].splice(i, 1); } } const N = C.news[m.f], n = m.note, was = N[n.key]; if (was) { if (was.conf < .3 && m.conf >= .3) note(C, m.f, n); if (m.conf > was.conf) { was.conf = m.conf; was.src = m.src; learn(C, m, n); } else if (was.src === 'bought') { was.src = m.src; learn(C, m, n); } /* an own witness knows more than the seller */ if (m.who) knows(C, m, was); return; }
   const { key, d, kind, to, size, family, site } = n, x = N[key] = { key, d, kind, to, for: n.for, size, family, site, day0: n.day0, conf: Math.round(m.conf * 1000) / 1000, src: m.src, home: C.day }; for (const q in x) if (x[q] == null || x[q] === false) delete x[q]; /* a small save */ knows(C, m, x); if (m.conf >= .3 && had < 1) note(C, m.f, n); if (n.what) Object.assign(x, { side: n.side, other: n.other, what: n.what }); heard(C, m.f, x);
   learn(C, m, n);

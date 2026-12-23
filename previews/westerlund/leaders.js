@@ -44,7 +44,7 @@ export function say(C, f) { const F = FACTION[f]; if (!F) return []; const w = O
 export function policy(C, f) { const l = say(C, f), all = sum(l, ([, w]) => w) || 1, mean = (g) => sum(l, ([L, w]) => g(L) * w) / all; return { toward: Object.fromEntries(FS.filter((g) => g !== f).map((g) => [g, mean((L) => L.toward[g] ?? 0)])), values: Object.fromEntries(AXES.map((a) => [a, mean((L) => L.values[a])])), honour: mean((L) => L.honour) }; }
 
 // what a game that began before a part was built does not have yet
-export function renew(C) { C.spoke ??= {}; C.kilo ??= { all: {}, ally: null, shares: {}, lack: {}, works: {}, spare: {} }; return C; }
+export function renew(C) { C.spoke ??= {}; C.hand ??= []; C.had ??= []; C.visits ??= {}; C.bought ??= {}; C.thanks ??= []; C.kilo ??= { all: {}, ally: null, shares: {}, lack: {}, works: {}, spare: {} }; return C; }
 
 // ---- a new game
 export function court({ seed = 1, of = null, mode = 'sandbox', me = {}, fs = FS } = {}) {

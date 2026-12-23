@@ -14,14 +14,14 @@ export const DEEDS = {
   smuggle: { to: -.2, law: -.8, profit: .5, hush: true }, sell: { to: -.5, open: -.2, profit: .4, hush: true }, publish: { to: 0, open: 1, profit: -.6, open_to_all: true }, discover: { to: 0, open: .3 },
   xenokill: { to: 0, xeno: -1, might: .7, seen: true }, xenospare: { to: 0, xeno: .8, seen: true }, salvage: { to: 0, xeno: -.4, profit: .3, seen: true }, robots: { to: 0, machine: .8, seen: true },
   demi: { to: 0, seen: true }, hand: { to: 1, seen: true }, oath: { to: .6, kin: .5, open_to_all: true }, betray: { to: -1.3, kin: -.8, law: -.6, open_to_all: true }, office: { to: .2, open_to_all: true },
-  backed: { to: 0 }, kept: { to: .5, law: .4 }, broke: { to: -1, law: -.7 },
+  withheld: { to: -.6, kin: -.3, law: -.2 }, backed: { to: 0 }, kept: { to: .5, law: .4 }, broke: { to: -1, law: -.7 },
 };
 // kinds that only other sessions report. abandon: a call for help that was heard and not answered. strip: goods taken from the dead
 Object.assign(DEEDS, { abandon: { to: -.5, mercy: -.8 }, strip: { to: -.25, law: -.3, profit: .2 } });
 // how the names of the rescue session (do) and of the law of the pirates session (crime) map to the deeds above. A name that is not here counts as `other`
 export const NAMES = { rescued: 'save', 'left-to-die': 'abandon', 'handed-over': 'sell', 'robbed-pod': 'rob', 'bodies-home': 'help', 'bodies-left': 'abandon', 'bodies-robbed': 'rob', 'stripped-wreck': 'strip', 'took-ship': 'rob', 'gave-ship-back': 'gift', 'core-returned': 'save', 'core-sold': 'sell', 'debt-paid': 'kept', 'debt-broken': 'broke', murder: 'kill', piracy: 'rob', robbery: 'rob', theft: 'rob', smuggling: 'smuggle', attack: 'attack', demand: 'strip', killing: 'kill', slavery: 'kill', graves: 'rob', desertion: 'betray', tech: 'smuggle', other: 'strip' };
 export const KEEP = { log: 100, news: 26, truth: 25, promises: 200 }; // how much a save holds: entries, news for each faction, deeds, days of old promises
-export const GOOD = ['help', 'save', 'food', 'serve', 'gift', 'spare', 'hand', 'trade'], BAD = ['attack', 'destroy', 'rob', 'kill', 'betray', 'broke', 'sell', 'abandon', 'strip'];
+export const GOOD = ['help', 'save', 'food', 'serve', 'gift', 'spare', 'hand', 'trade'], BAD = ['attack', 'destroy', 'rob', 'kill', 'betray', 'broke', 'sell', 'abandon', 'strip', 'withheld'];
 
 // ---- how the factions look at each other before anybody does anything, -1 to 1. Leaders differ round it
 export const TOWARD = {
@@ -156,6 +156,10 @@ export const GATE = { toll: true, base: 3000, most: 50000, pass: -35, friend: 50
 export const KILO = { base: .87, pull: .5, least: .4, weary: .2, side: .25, race: .08, aims: { name: .08, tech: .05 }, motive: { exu: 'kin', gfd: 'might', nmb: 'profit', uic: 'open', jsn: 'law', cng: 'xeno', mma: 'xeno' }, none: ['spc', 'asi'], never: ['uic', 'spc'], loved: ['uic'], // none: build nothing. never: strike nobody. loved: nobody fears it, its results are public
   sides: { exu: { order: .2, homes: -.5, hand: .3 }, gfd: { sword: .4, purse: -.6, houses: .3 }, jsn: { shield: -.3, envoys: .3 }, nmb: { salvage: .5, security: -.2, trade: -.4 }, uic: { archive: .6, wards: -.4 }, cng: { openers: .4, keepers: -.3 }, mma: { hungry: -.4, devout: .6 } }, // what each side wants with the goods: above 0 the structure
   open: 3, honour: .5, worth: .15, fear: .2, sore: .1, sulk: 60, step: .08, fall: .2, blame: .1, hit: .35, taken: .9, share: .35, behind: .08, luck: .05, again: 30 }; // open: the first stage that everybody sees. sulk: days of a quarrel. again: days until a standing order is felt again
+// news in the hands of the player. All numbers are samples. base: credits for size 1. half: days until it is worth half. again: days until the same subject is news again. deeds: which deeds make news, and how much of it
+export const NEWS = { base: { kill: 9000, module: 14000, drawing: 30000, find: 20000, place: 22000, fleet: 8000, xeno: 25000 }, half: { kill: 40, module: 200, drawing: 400, find: 90, place: 365, fleet: 5, xeno: 200 }, again: { fleet: 10, place: 365 }, deeds: { destroy: ['kill', 1], attack: ['kill', .4], xenokill: ['kill', 1], discover: ['find', 1] },
+  foe: 1.6, friend: .3, wild: .6, own: { kill: .3, module: 1.2, fleet: 0 }, next: .25, pays: { report: .4, sell: 1, give: 0 }, trust: { report: .6, sell: .1, give: 1 }, big: 30000, small: .1, cap: 120000, window: 30, wreck: 1.5, gift: 100000, // next: what is left of the price for each faction that was told before. big: the price of news that matters fully. wreck: the most trust for the things of one wreck
+  most: 20, had: 40, old: .1, each: 10, leak: .05, friendly: .15 }; // leak: the chance in each ten days that a buyer talks. friendly: when it is a friend of the own faction, or sells what it hears
 export const PACTS = { each: 5, peace: .02, ally: .42, war: -.4, turn: .02, habit: .05, weary: .045, rest: .985, vassal: .3, tribute: .15, serves: 200, bored: .4, chance: .22, spoke: 200, signs: { mma: false } };
 
 // ---- the sides inside a faction: what they want, and what makes them strong. All names are a proposal
