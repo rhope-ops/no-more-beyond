@@ -46,7 +46,8 @@ Words of the Maintainer: `docs/specs/westerlund-decisions.md`, "A place looks li
 
 - *One source*: `sight()` of the world session (`game-sight.js`) holds all positions and sizes. It uses true radii, and a hex is 2e7 m wide. So the parts *Body*, *Height* and *Season* of the first plan, with 1e8 m and `GROUND + .35`, are replaced. `sky-of.js` adds only looks: ground and colours, ring matter, one background for each star system.
 - *Files*: `sky-of.js` (data), `show-sky-of.js` (picture), `sky-of.test.mjs` (200 hexes), `sky-check.mjs` (by hand, in a browser: size and lit side in pixels, memory, early close), `sky-bench.html` (speed test for the laptop).
-- *Fight*: `game-serve.js` adds `field.content.view`; `field-make.js` takes heading, matter and light from it; `skyFor()` draws it. The far ring ends .45 degrees under the horizon, and the near sheet goes on.
-- *Code review*: 3 MAJOR (nothing was freed on a normal close, work went on after an early close, hidden finds reached the page), 6 MINOR. All repaired.
+- *Fight*: `game-serve.js` adds `field.content.view`; `field-make.js` takes heading, matter and light from it; `skyFor()` draws it. The far ring fades between .8 and 4 degrees under the horizon, and the near sheet goes on.
+- *Code review*: 3 MAJOR (nothing was freed on a normal close, work went on after an early close, hidden finds reached the page), 6 MINOR. All repaired. *Review of the repairs*: 1 MAJOR (a fight in open space threw an error; repaired, with a test), 3 MINOR, repaired.
 - *Longest pause*: 850 ms came from a new maker of light maps for each sky. Now one maker stays, and the same step takes 55 to 65 ms on the software renderer.
-- *Not built*: gate hexes with the colour of the system behind, a Demiurge place as a body. *Not proved*: 2 ms and 50 ms on the laptop.
+- *Gates*: `skyOf().gate` holds the colours and the star of the system behind, and the view from the ship shows them in the ring of the gate. A fight at a gate does not show the gate yet.
+- *Not built*: a Demiurge place as a body. *Not proved*: 2 ms and 50 ms on the laptop.

@@ -1,5 +1,5 @@
 // What stands in the sky of a hex, in the form that the code of space-gen.js draws. The facts (what, where, how large, what the player knows) come from sight() in game-sight.js. This file adds only how they look: ground and colours of each world, matter of the ring, and one background for each star system. Pure: no drawing, no library
-//   skyOf(w, hex, { from }) -> { hex, sight, night, back, turn, near, looks, p }   null in open space between the bodies: use skyAt(w, hex)
+//   skyOf(w, hex, { from }) -> { hex, sight, night, back, turn, near, gate, looks, p }   null in open space between the bodies: use skyAt(w, hex)
 //   p: a place { seed, world, ring, moons, sun, sunAt, power, light, sky } as in space-gen.js. Lengths in m, `at` from the eye. field-body.js (matter, heading and light of a fight) reads it too
 // turn: three rows that take a direction of the star system into the frame of the field. The background, the stars and the neighbour stars go through it, as sight() does with the star and the other bodies. So all angles between them stay true
 // Every number is a sample, if the line does not say who decided it
@@ -40,11 +40,14 @@ export function ahead(sky, sides = [16, -16]) { const at = sky.sight ? sky.sight
 // how every body of a star system looks: { type, colours, air, T }
 export const looksOf = (w, y) => Object.fromEntries(Object.entries(w.systems[y].bodies).map(([b, B]) => { const q = worldLook(facts(w.systems[y], B, `${y}.${b}`), w.systems[y].star, len(place(B))); return [`${y}.${b}`, { type: q.type, colours: q.colours, air: q.airColour }]; }));
 
+// what a gate shows: the sky of the star system behind it. null: no gate here, or it leads nowhere
+const behind = (w, id) => { const P = w.places[id], O = P?.kind === 'gate' && w.places[P.link]; if (!O) return null; const y = O.system, b = backOf(w, y); return { key: y, name: w.systems[y].name, colours: b.colours, style: b.style, star: heatColour(KELVIN[w.systems[y].star]), shift: b.shift }; };
+
 export function skyOf(w, k, o = {}) {
   const S = sight(w, k, o); if (!S) return null; const { y } = parse(k), { body: b, star: s } = S, sun = sunOf(s), l = lean(b.tilt), cols = SAME.map(l), turn = [0, 1, 2].map((i) => nn(cols.map((c) => c[i]))), back = backOf(w, y), far = len(centre(w, `${b.id}:0,0`)), world = worldLook(b, s.kind, far), T = b.class === 7 ? 200 : world.T, night = S.here.dark;
   const looks = looksOf(w, y), p = { seed: `${b.id}/${b.seed}`, id: k, family: 'map', light: night ? 'eclipse' : 'half', power: 1, sun, sunAt: s.dir, sky: back, world: { ...world, R: b.r, at: b.at, half: b.size / D2R, how: 'map' }, ring: S.ring && { ...ringLook(S.ring, b, S.moons), inside: S.here.ring != null, high: S.here.at[1] }, moons: S.moons.map((m) => ({ ...moonLook(m, T), R: m.r, at: m.at, a: m.orbit / b.r, air: 0, clouds: 0, here: m.key === k })), field: null, event: null, comet: null };
-  return { hex: k, sight: S, night, back, turn, near: near(w, y, turn), looks, p };
+  return { hex: k, sight: S, night, back, turn, near: near(w, y, turn), gate: behind(w, S.here.place), looks, p };
 }
 // between the bodies: the star, the bodies as points and the background
-function openSky(w, k) { const { y } = parse(k), S = w.systems[y], here = centre(w, k), d = len(here), T = KELVIN[S.star]; return { hex: k, sight: null, night: false, back: backOf(w, y), turn: SAME, near: near(w, y, SAME), looks: looksOf(w, y), p: { seed: k, id: k, family: 'map', light: 'half', power: 1, sun: sunOf({ kind: S.star, kelvin: T, size: Math.asin(Math.min(.2, 7e8 / Math.max(d, 1e11))), dist: Math.max(d, 1e11) }), sunAt: d ? nn(unit(here.map((x) => -x))) : [0, 1, 0], sky: backOf(w, y), world: null, ring: null, moons: [], field: null, event: null, comet: null } }; }
+function openSky(w, k) { const { y } = parse(k), S = w.systems[y], here = centre(w, k), d = len(here), T = KELVIN[S.star]; return { hex: k, sight: null, night: false, back: backOf(w, y), turn: SAME, near: near(w, y, SAME), gate: null, looks: looksOf(w, y), p: { seed: k, id: k, family: 'map', light: 'half', power: 1, sun: sunOf({ kind: S.star, kelvin: T, size: Math.asin(Math.min(.2, 7e8 / Math.max(d, 1e11))), dist: Math.max(d, 1e11) }), sunAt: d ? nn(unit(here.map((x) => -x))) : [0, 1, 0], sky: backOf(w, y), world: null, ring: null, moons: [], field: null, event: null, comet: null } }; }
 export const skyAt = (w, k, o) => (bodyOf(w, k) ? skyOf(w, k, o) : openSky(w, k));
