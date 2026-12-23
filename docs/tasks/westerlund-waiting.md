@@ -40,3 +40,13 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 13 | Can the player retire from a sandbox run before the gate? | yes, but only the gate is the real ending |
 
 Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dialog of 6:30 AM said. The win rates in that dialog (a good player about 79 %, auto 26 %) are the measured ones for 14.5 km, so nothing changed.
+
+## The Demiurges (added 2026-12-23)
+
+All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of those Demi previews. be serious."). New pictures follow the direction that the Maintainer gave the same day (a giant structure at the home world, ships that recall the Xenoforms, ruins that still work like magic); they come here. The rules, texts and quests stay.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 14 | A broken Demiurge piece on the ship | A gone for good (REC) · B a rare quest repairs it |
+| 15 | Name of the gates | A keep Precursor Gates (REC) · B Demiurge Gates |
+| 16 | How often a system holds one of their works | A 4 of 10 systems (REC) · B 1 of 10 |
