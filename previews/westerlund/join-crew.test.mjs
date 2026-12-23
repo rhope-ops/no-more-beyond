@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Game, finite, looks } from './game-core.js'; import { Battle } from './battle.js'; import { join as group } from './shipdata.js'; import { SYSTEMS } from './game-systems.js'; import { clash } from './game-war.js'; import { play } from './game-bot.js';
 import crew, { plan } from './join-crew.js'; import { Crew } from './people.js'; import { SHIPS } from './battle-ships.js'; import { payroll } from './mood.js';
-const LIST = [...SYSTEMS.filter((s) => s.id !== 'crew'), crew], join = (g) => { g.clash = (a, p, x) => clash(g.w, a, p, x); return g; }, create = (o) => join(new Game({ systems: LIST, guard: true, ...o })), open = (t) => join(Game.load(t, { systems: LIST }));
+const LIST = [...SYSTEMS.filter((s) => !['crew', 'yard', 'leaders'].includes(s.id)), crew], join = (g) => { g.clash = (a, p, x) => clash(g.w, a, p, x); return g; }, create = (o) => join(new Game({ systems: LIST, guard: true, ...o })), open = (t) => join(Game.load(t, { systems: LIST }));
 const dice = (g) => { let n = 0; return () => { const t = Math.sin(g.w.day * 12.9898 + ++n * 78.233 + g.w.seed) * 43758.5453; return t - Math.floor(t); }; }, mine = (g) => Crew.load(g.w.sys.crew.crews[g.w.me.ship]), put = (g, c) => { g.w.sys.crew.crews[g.w.me.ship] = c.save(); }, foe = (g) => Object.keys(g.w.ships).find((s) => g.w.ships[s].own === 'pir' && g.w.ships[s].state === 'fit');
 const revolt = (g) => { const c = mine(g); c.mood.fill(4); c.debt = 1e6; c.brew = 60; put(g, c); g.w.sys.crew.auto = false; g.days(5 - g.w.day % 5); assert.ok(g.view().crew.revolt, 'a revolt'); };
 
