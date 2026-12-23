@@ -52,3 +52,25 @@ World: the joined head cc60e2c4 with real pirates, crew, wages, gates and rescue
 **Against the plan.** Met: day 90 (the trader has 2.6 times the middle of all trades; the limit is 3); no crash, no lost kg. Not met: after 730 days the richest has 8.9 times the poorest of the six trades that live from money (limit 5); the fighter has 4 to 8 fights and not 15, because only 2 to 4 pirate ships live in the system, and it ends under 222,500; the joiner takes the first step in 1 game of 6 (goal 3). The seeker does not live.
 **Still open.** (1) Prices for large sums, with the economy session. (2) More pirates near the lanes, or more enemies away from home: a number of the pirates or the war. (3) An income for who searches. (4) The offices.
 
+## With the real chain of salvage (2026-12-23, evening)
+
+World: the joined head 3036d6fb plus the repairs of part A. 9 trades x 6 seeds x 730 days = 54 games, no crash. The fighter, the pirate and a new salvager survey a wreck, cut whole modules out, bring them to a port and sell them; every sixth or so goes to the own people. Middle of 6 seeds, start 40,000 credits:
+
+| Player | Day 90 | Day 730 | Lowest, highest of 6 | Fights | Wrecks | Modules saved, sold, given |
+|---|---|---|---|---|---|---|
+| Trader | 347,000 | 4,257,000 | 445,000 to 5,633,000 | 0 | | |
+| Builder | 309,000 | 1,569,000 | 182,000 to 5,556,000 | 0 | | |
+| Quester | 196,000 | 789,000 | 323,000 to 929,000 | 5 | | |
+| Salvager | 142,000 | 753,000 | 619,000 to 1,099,000 | 14 | 60 | 86, 69, 10 |
+| Fighter | 51,000 | 733,000 | 293,000 to 2,027,000 | 17 | 33 | 87, 75, 9 |
+| Miner | 121,000 | 477,000 | 398,000 to 753,000 | 0 | | |
+| Pirate | 96,000 | 340,000 | 11,000 to 649,000 | 17 | 45 | 49, 40, 5 |
+| Joiner | 53,000 | 227,000 | 40,000 to 431,000 | 2 | | |
+| Seeker | 48,000 | 0 | 0 to 131,000 | 0 | | |
+
+**What a fighter lives from, a game of 730 days:** news 506,000 credits, modules 330,000, goods 216,000, watches for ports 79,000. It pays 81,000 for its crew, 42,000 for repairs, 34,000 for fuel and other goods, and about 85,000 for tolls, rescues and debts. It lost its ship in 17 of 91 fights.
+**What stops them.** The Navy and others ask for money at a wreck; a ship on loan may not be cut; a port that is hostile buys no news; a captured or lost ship costs a rescue.
+**Two findings about numbers.**
+1. *To mend a module before its sale does not pay.* With mending (salvager, seeds 1 and 2) the yards took 917,000 credits, and the sales brought 833,000. Without it all of the sale is profit.
+2. *The news of a module brings more than the module.* Each saved module is news worth up to 14,000 credits, and it can be told to each faction. More than half of the income of a salvager is such news. A question for the leaders session: is that wanted?
+**Not tested.** Nobody installs a module in the own ship (`yard.fill`), and nobody studied one: the players do not know these ways. A person flies better or worse than the odds.
