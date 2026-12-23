@@ -2,7 +2,7 @@
 //   ends(C, pos)           for each panel the two cells that it joins
 //   carried(E, own)        for each panel the piece that it goes with now, or -1: it is not there
 //   order(pos)             the triangles of a ship from its stern to its bow, so that it can grow in its dock
-//   grown(t, done, i)      how much of ship i is there at the time t (s). done: when the yard was complete for the first time. A dock that is lost and built again shows its ship at once, because no state says when that dock came back
+//   grown(t, done, i)      how much of ship i is there at the time t (s). done: when the yard was complete for the first time. A dock that is lost and built again shows its ship at once: the end of the last job of its section (t1) also changes after a small repair, and a ship must not start again for that
 import { DAY } from './build.js';
 const PANEL = 18, TRI = 9;                                       // numbers of one panel (two triangles) and of one triangle
 export const DOCKED = { first: .5, each: .75, grow: 4 };         // sample, days: the first keel after the yard is complete, from keel to keel, from the keel to the ship that you see in the finished yard
