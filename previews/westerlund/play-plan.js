@@ -1,0 +1,57 @@
+// What a player knows and what a player orders in a fight. Pure: no drawing, no library. The rules of the fight stay in battle.js; this file only reads its public functions.
+//
+//   const eyes = new Eyes(); const v = eyes.see(sight(b, 0), b);   the view of battle.js without what this ship cannot see
+//   const P = [strike, ...]; const l = orders(b.sides[0], P);      what goes to b.begin(). l.length is the price: a pilot has budget(b) orders in a turn
+//   const g = guess(b, v, strike);                                 { lo, hi, never }: hits until the part breaks, from the spread of the guns and the plate that is known
+// strike: { arm: 'rail' | 'laser' | 'lance' | 'beam' | 'emp' | 'missiles', guns: [part, ...], n, on, t, at: [part of the other ship, ...] }
+import { depth, burnTime, jet, SPOIL, LIGHT, SKIN } from './battle.js';
+const INSIDE = new Set(['reactor', 'bridge', 'battery', 'folder', 'belt', 'cold', 'sink', 'crew']); // no window shows these. A scan does
+export const ARMS = ['rail', 'laser', 'lance', 'beam', 'emp'];
+
+// is part p of ship F on the skin that ship S looks at? dir: the way a shot flies, in the rest space of F
+const faces = (p, dir) => { if (INSIDE.has(p.kind)) return false; const [, y, z] = p.p; return y * dir[1] + z * dir[2] <= Math.max(3, .3 * Math.hypot(y, z)); };
+export const scans = (b, k = 0) => { const S = b.sides[k]; return S.scan >= b.turns && S.sensors.some((p) => b.runs(S, p)); };
+// what this side has seen. A part that is out of sight keeps the last look
+export class Eyes {
+  constructor(k = 0) { this.k = k; this.parts = new Map(); this.shield = null; }
+  sees(b, i) { const F = b.sides[1 - this.k]; return b.sides[this.k].sees !== false && (scans(b, this.k) || faces(F.P[i], b.los(F))); }
+  see(v, b) {
+    if (v.seen === 'never') return v; const all = scans(b, this.k), s = v.foe.shield, now = v.seen === 'now';
+    if (now) { for (const p of v.foe.parts) if (this.sees(b, p.i)) this.parts.set(p.i, { ...p, people: all ? p.people : null, old: false, t: v.t }); else { const q = this.parts.get(p.i); if (q) this.parts.set(p.i, { ...q, line: p.line, open: q.open && p.line, old: true }); } if (s.has && (!this.shield || all)) this.shield = { cap: s.cap, cool: s.cool }; }
+    const parts = v.foe.parts.filter((p) => this.parts.has(p.i)).map((p) => this.parts.get(p.i)), S = this.shield, cores = v.foe.parts.filter((p) => p.kind === 'shield'), gone = !S || cores.length > 0 && cores.every((p) => this.parts.get(p.i)?.ok === false); // only who has seen each emitter dead knows that the shield never comes back
+    return { ...v, scan: all, unseen: now ? v.foe.parts.length - parts.length > 0 : true, foe: { ...v.foe, parts, citadel: all ? v.foe.citadel : null, shield: gone ? { ...s, has: false, on: false, stun: 0 } : { has: true, on: s.on, broke: s.broke || !s.has, cap: S.cap, cool: S.cool, Q: s.cap ? Math.min(1, s.Q / s.cap) * S.cap : S.cap, stun: all ? s.stun : 0 } } };
+  }
+}
+
+// ---- orders
+export const budget = (b, k = 0) => 3 + Math.round(8 * b.wit(b.sides[k])); // the same count as take() in battle.js
+export const late = (b, k = 0) => (1 - b.wit(b.sides[k])) * 1.5;            // s: the longest delay of this pilot
+const same = (a, b) => a != null && JSON.stringify(a) === JSON.stringify(b), full = (S, arm) => S.guns.filter((p) => p.arm === arm && p.ok).map((p) => p.i);
+// a gun keeps its aim from turn to turn, so an order that changes nothing is not sent and costs nothing. All guns of one kind are one order, else each gun is one
+export function strikeOrders(S, s) {
+  if (s.arm === 'missiles') return s.on && s.at.length ? [{ t: s.t, do: 'missiles', at: s.at.slice(0, 8), ...(s.n && { n: s.n }) }] : [];
+  const guns = s.guns.filter((i) => S.P[i].ok), all = full(S, s.arm), one = guns.length === all.length, fire = s.on && s.at.length, moot = (i) => (fire ? s.t === 0 && same(S.P[i].aim, s.at) : S.P[i].aim == null); if (!guns.length || guns.every(moot)) return [];
+  const o = (w) => (fire ? { t: s.t, do: 'fire', ...w, at: s.at } : { t: 0, do: 'hold', ...w }), early = fire && s.t > 0 && guns.some((i) => S.P[i].aim != null && !same(S.P[i].aim, s.at)); // it waits for its second, and does not shoot at the old target until then
+  const l = (w) => [...(early ? [{ t: 0, do: 'hold', ...w }] : []), o(w)]; return one ? l({ arm: s.arm }) : guns.filter((i) => !moot(i)).flatMap((i) => l({ gun: i }));
+}
+export const orders = (S, P) => P.flatMap((s) => strikeOrders(S, s));
+export const strikes = (S) => ARMS.map((arm) => ({ arm, guns: full(S, arm), on: false, t: 0, at: [] })).filter((s) => s.guns.length);
+// one strike into two halves, or all strikes of this kind back into one
+export const split = (P, k) => { const s = P[k]; if (s.arm === 'missiles' ? P.filter((q) => q.arm === 'missiles').length > 2 : s.guns.length < 2) return P; const h = Math.ceil((s.guns?.length || 0) / 2), a = s.guns ? { ...s, guns: s.guns.slice(0, h) } : s, b = { ...s, at: [...s.at], ...(s.guns ? { guns: s.guns.slice(h) } : { on: false }) }; return [...P.slice(0, k), a, b, ...P.slice(k + 1)]; };
+export const join = (P, k) => { const { arm } = P[k], l = P.filter((q) => q.arm === arm), at = P.indexOf(l[0]); return P.filter((q) => q.arm !== arm || q === l[0]).map((q, i) => (i === at && q.guns ? { ...q, guns: l.flatMap((x) => x.guns).sort((a, b) => a - b) } : q)); };
+
+// ---- what a hit will do, when the shield is off. The other ship as this player knows it: known parts only, at their places
+const ghost = (b, v, k = 0) => ({ P: v.foe.parts.map((p) => { const q = b.sides[1 - k].P[p.i]; return { i: p.i, kind: p.kind, p: q.p, r: q.r, area: q.area, kg: p.kg, plate: q.plate, ok: p.ok, hurt: p.hurt, was: p.old || !q.tiles ? [] : [...q.tiles] }; }) }); // the place, the size and the plate of a known part do not change. Cracked tiles show only on a part in sight
+const chance = (seed) => { let s = seed >>> 0 || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
+const MOST = 40, TRIES = 41;
+export function guess(b, v, s, k = 0) {
+  const S = b.sides[k], F = b.sides[1 - k], i = s.at.find((q) => v.foe.parts.find((p) => p.i === q)?.ok); if (i == null) return null; const dir = b.los(F), G = ghost(b, v, k), aim = G.P.find((p) => p.i === i), r = chance(b.seed * 31 + b.turns * 7 + i);
+  if (s.arm === 'laser' || s.arm === 'lance') { const W = s.guns.reduce((n, g) => n + (S.P[g].arm === 'lance' ? S.P[g].T.draw * S.P[g].share * .4 : S.P[g].light * (1 - S.P[g].hurt)), 0) * 1e6; let need = 0; for (const { q, box, ball } of b.line({ P: G.P }, aim.p, dir)) { if (box) need += burnTime(W, v.d, box.t); if (ball && q.ok) { const at = q.kg * SPOIL * (1 - q.hurt) / (LIGHT.stay * W); return { sec: need + at, first: q.i, lo: 0, hi: 0 }; } } return { sec: need, first: i, lo: 0, hi: 0 }; }
+  if (s.arm === 'beam' || s.arm === 'emp') return { first: i, lo: 0, hi: 0 };
+  const jets = s.arm === 'missiles', J = jet(v.c), list = jets ? [null] : s.guns.map((q) => S.P[q].shot), wide = jets ? 1.5 : b.spread(S) * (b.t < F.bright ? .7 : 1), belt = jets && v.foe.parts.some((p) => p.kind === 'belt' && p.ok) ? .2 : 1, deep = list.map((q) => (jets ? J.depth : depth(q.long) * (q.long < SKIN.t * SKIN.breaks ? SKIN.left : 1))), stay = jets ? .6 : 1, n = [], g = () => (r() + r() + r() - 1.5) * 2;
+  for (let q = 0; q < TRIES; q++) { for (const p of G.P) { p.tiles = new Map(p.was); p.h = p.hurt; } let hits = 0; const from = Math.floor(r() * list.length); while (hits < MOST && aim.h < 1) { const w = (from + hits) % list.length, full0 = deep[w], E = jets ? J.J : list[w].J; let left = full0 * belt; hits++; for (const { q: p, box, ball } of b.line(G, aim.p.map((x) => x + g() * wide), dir)) { if (box) { const path = box.t * b.tile(p, box.key); if (b.laws.crack) p.tiles.set(box.key, (p.tiles.get(box.key) || 0) + 1); if (path >= left) break; left -= path; } if (!ball) continue; const x = Math.min(left, p.kg / (p.area * 7850)); left -= x; p.h += E * x / full0 * stay / (p.kg * SPOIL); if (left < 1e-6) break; } } n.push(hits); }
+  n.sort((a, c) => a - c); return { first: i, lo: n[Math.floor(TRIES * .1)], hi: n[Math.floor(TRIES * .9)], never: n[TRIES >> 1] >= MOST };
+}
+
+// the second at which a salvo must leave to land while their shield is off. f: forecast(). null: not in this turn
+export function best(f) { for (const [a, z] of f.off) { const t = Math.max(0, a + .7 - f.fall); if (t < 9.6 && t + f.fall < z - .5) return Math.ceil(t * 2) / 2; } return null; }

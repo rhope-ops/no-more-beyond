@@ -1,6 +1,6 @@
 # Plan: a fight that you play, and a builder with real numbers (ordered by the Maintainer, 2026-12-22)
 
-Status: plan, waits for its review. Paths are in `previews/westerlund/`. Rules of the fight: `docs/tasks/westerlund-battle.md`.
+Status: reviewed on 2026-12-23 (9 MAJOR, 3 MINOR, all accepted). "After the review" at the end wins over the text before it. Paths are in `previews/westerlund/`. Rules of the fight: `docs/tasks/westerlund-battle.md`.
 
 **Outcome.** A person plays a whole fight on the page: aim each weapon at a part of the 3D ship, set its second, see what the sensors allow, watch the turn. The same person builds a ship, sees what each part costs, and takes that ship into the fight. **Done:** tests E pass, and a scripted browser plays both screens to the end with the mouse, and again with the keys only.
 
@@ -33,3 +33,14 @@ Status: plan, waits for its review. Paths are in `previews/westerlund/`. Rules o
 **What can go wrong.** The hint lies because flak or a roll came between (it says "if nothing stops it") · too many rows (default 6, split on demand) · balance moves under me (my tests use shapes, not win rates) · a built ship has no hull model for damage (the fight shows it as a whole ship, and the rules still count).
 
 **Order.** 1 plan layer and test · 2 version c · 3 builder numbers and life · 4 built ship in the fight · 5 versions l and a · 6 groups. One line in `show.js` puts the element on the page. Push after each.
+
+## After the review (this part wins)
+
+1. *One fight, not two.* Version c1 is on the page already (`show-weapons.js`). B makes the element `field` better, in `show-field.js` and `show-field-view.js`: c1 in the open (long lens), l1 between the rocks (firing order), a1 the ambush (what you know). No new element, no line in `show.js`.
+2. *Forecast.* `forecast()` in `sight.js` counts the particle beam and the pulse too, because they fill a live shield. Hits to break a part are a range (10% to 90%), from samples of the spread with a separate random source. Test: the range holds the true number in 70% of 40 seeds or more, for bridge, reactor and gun.
+3. *One filter, `known()`,* for parts, shield, crew, words of the film and the end panel. A remembered part keeps its last look. The store and the cooling of a shield stay as first seen, until a scan. `captain()` gets the filtered view; an unknown crew is null, never 0.
+4. *Orders.* Each strike shows its cost in orders and the charge time of its guns. Rails and laser together are two orders.
+5. *Builder.* A table says for each field: from `parts.js`, renamed (`crew` is `seats`), or stays with the builder (`need`, places). The research screen reads the same table, so it is in the test. Limits, each with a test: frame by reactor, modules by bridge, power, heat, beds, and *new* Folder lift against mass (a ship without one does not travel). Four example ships to load. Start ships get weapons; the yard does not send an unarmed ship into a fight.
+6. *Built ship in the fight.* An adapter gives the stage what a page model gives. `fit` comes from the ship: turn and push from thrust and mass, coolant from mass, propellant from tanks. A damage range becomes its middle value.
+7. *Groups are a design of their own*, after step 5: one distance and two sides are deep in `battle.js`, `field-battle.js` and `sight.js`.
+8. *Timing test:* same salvo at second 0 and at the best second, enemy without orders, 40 seeds: at least 20 points more of the missiles land with the shield off.

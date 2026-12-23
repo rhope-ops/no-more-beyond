@@ -110,15 +110,15 @@ export { LIGHT, slugTime };
 // the ships of one version with their arms. hulls: id -> plain ship data (shipdata.js)
 export const outfit = (id, hulls) => PLACES[id].ships.map((s, k) => { const q = hulls[s], H = HABITS[q.fleet]; if (k) return armed(q, H); const { mass, ...fit } = { ...FIT, ...PLACES[id].fit }; return armed(q, { ...H, mass, fit: { ...H.fit, ...fit } }); });
 // The fight of one version: the place, two ships, and for each turn first the plan of the other captain, then the plan of the player's own crew. The page and the hand trials use this one
-export function match(id, ships, { seed, style, ...o } = {}) {
+export function match(id, ships, { seed, style, see, ...o } = {}) {
   const L = PLACES[id], b = new FieldBattle(ships, { seed: seed ?? L.seed, at: L.at, yaw: L.yaw, roll: [.12, -.1], rocks: L.rocks, knows: L.enemy.knows ? [1] : [], skill: [.7, .6], ...o }), D = ships.map((s) => habit(HABITS[s.fleet], b.r));
-  return { id, place: L, b, D, enemy: null, next() { this.enemy = captain(b, 1, { ...L.enemy, style: L.enemy.style === 'habit' ? D[1] : L.enemy.style }).orders; const own = captain(b, 0, { style: style || 'full', cover: L.rocks.length ? 'peek' : null }, this.enemy); this.view = own.v; this.own = own.orders; return this; } };
+  return { id, place: L, b, D, enemy: null, next() { this.enemy = captain(b, 1, { ...L.enemy, style: L.enemy.style === 'habit' ? D[1] : L.enemy.style }).orders; const own = captain(b, 0, { style: style || 'full', cover: L.rocks.length ? 'peek' : null, see }, this.enemy); this.view = own.v; this.own = own.orders; return this; } };
 }
 
 // ---- the captain: plan() of battle.js with what this side knows, then what the place asks for. Call it once for each side and turn: plan() writes into the memory of its own ship
-// o: { style: a plan of battle.js, cover: 'peek' | 'ambush' | nothing, wait: turns that an ambush stays still, gives: it leaves when it can only wait. A player decides that alone }
-export function captain(b, k, { style, cover, wait = 0, gives = false } = {}, leaks = null) {
-  const S = b.sides[k], v = sight(b, k, leaks); let l = plan(v, style, b.mind[k]); if (k && b.placed) l = l.map((o) => (o.do === 'turn' ? { ...o, yaw: Math.PI - o.yaw } : o)); /* plan() counts the angle from +x, and for side 1 the enemy is at -x */
+// o: { style: a plan of battle.js, cover: 'peek' | 'ambush' | nothing, wait: turns that an ambush stays still, gives: it leaves when it can only wait, see: what this side does not know leaves the view (Eyes in play-plan.js). A player decides that alone }
+export function captain(b, k, { style, cover, wait = 0, gives = false, see = (v) => v } = {}, leaks = null) {
+  const S = b.sides[k], v = see(sight(b, k, leaks), b); let l = plan(v, style, b.mind[k]); if (k && b.placed) l = l.map((o) => (o.do === 'turn' ? { ...o, yaw: Math.PI - o.yaw } : o)); /* plan() counts the angle from +x, and for side 1 the enemy is at -x */
   if (v.seen !== 'now') l = l.filter((o) => (o.do !== 'missiles' || cover !== 'ambush' && v.seen === 'memory' && v.age + (o.t || 0) < KEEP) && o.do !== 'board' && (o.do !== 'fire' || v.seen === 'memory')); l = l.filter((o) => !Array.isArray(o.at) || o.at.length);
   const warm = v.seen === 'now' ? null : signs(b, k)[0], guess = v.seen === 'now' ? S.guess = null : (S.guess = warm ? b.rocks.bodies.find((q) => q.id === warm.body).balls[0].c : S.guess), place = guess ? [guess[0], guess[2]] : v.place; // a rock that is too warm says more than an old place
   if (cover && place) {
