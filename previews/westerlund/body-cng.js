@@ -1,7 +1,7 @@
 // The Congress: digital humans in machine bodies. A mind takes a body as a person takes a coat, so all bodies are equal, without a name or a number.
 // They were people, so the body has the measures, the joints and the hands of a tall person. What is under the shells is black fibre that pulls like muscle. The shells have the cut of their ships: diamonds with a front edge, no seam, no mark.
 // No face: the head is a closed crystal, and the light of the mind stands in one slit from the chin to the brow, and in one down the chest.
-import { Maker, S, hoop, shape, folds } from './body-suit.js';
+import { Maker, S, hoop, shape, folds, tool } from './body-suit.js';
 import { HUMAN, add, sub, mul, unit, clamp, smooth, mix, cross, len, dot, stand, magnetWalk, work, float, B } from './body-move.js';
 const { sin, cos, PI, min, max, abs } = Math, TAU = PI * 2, idx = (n) => B[n];
 const PAL = { hull: '#8d959b', hull2: '#6d757b', dark: '#0b0c0f', mech: '#1b1d21', fibre: '#17181b', steel: '#7f858c', lit: '#eaf2ff' };
@@ -46,4 +46,6 @@ export function member() {
   const pace = { stride: .74, hold: .6, up: .05 }; mk.clips = { stand: [16, calm], walk: [32, (t, Sx) => { const q = magnetWalk(t, Sx, pace), c = (s) => -cos(t * TAU - .2) * s; q.hip[1] += .012; q.hip[0] = .03; q.turn = [q.turn[0] * .6, .03, 0]; q.bend = [-q.turn[0] * 1.2, .0, 0]; q.look = [0, .02]; q.hand = [1, -1].map((s) => ({ p: [.04 + .13 * c(s), 1.045 + .03 * abs(c(s)), s * .285], out: [-1, -.1, .14 * s], d: unit([.18 + .25 * c(s), -1, 0]), n: [0, 0, -s], grip: .1 })); return q; }], work: [16, (t, Sx) => work(t, Sx, { p: [.32, 1.34, .08] })], float: [16, float] };
   return mk.build();
 }
-export const bodies = { member };
+// their welder: a crystal on a black grip, with no hose and no tank. The light leaves at the point
+const seam = (k, l) => { const U = [0, 1, 0]; crystal(k, [-.07, .055, 0], [.27, .055, 0], [[0, .012, .012], [.3, .03, .024], [.62, .022, .018], [1, .004, .004]], U, 'hull', SHELL, { cut: .16 }); crystal(k, [0, -.045, 0], [.004, .036, 0], [[0, .013, .011], [.5, .017, .014], [1, .02, .015]], [1, 0, 0], 'mech', S.dark, { cut: .16 }); if (l > 1) return; crystal(k, [.02, .0835, 0], [.2, .0745, 0], [[0, .002, .0025], [.4, .003, .004], [1, .0015, .002]], U, 'lit', [1, 0, 1.2, 0], { cut: .2 }); }; seam.nose = [.27, .055];
+export const bodies = { member, torch: () => tool(MEMBER, PAL, seam) };
