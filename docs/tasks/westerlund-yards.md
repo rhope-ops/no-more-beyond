@@ -52,7 +52,7 @@
 - Surface: that of `works-form.js` and the pearl of the fleet, which adds 2 reads of the noise volume for each pixel. Light cells: `info.cell` in metres.
 - Test: `THREE_DIR=... node --test works-nmb.test.mjs`: each complete ship can leave its dock with about 10 m free on all sides (only the walls of its own dock swing out first), triangle limits, archive. The clip and connect checks are clear.
 - Open: 70 of 1,764 test missiles (4 %) touch the fort when the target is on the other side, because a salvo uses all magazines in turn (`own-fire.js`).
-- Build plans (2026-12-23), for the construction simulation. `build-fit.mjs`: in all nine, no loose section and 0 rays that hit. Built from a full store with 30 mining ships, 24 freighters and 20 tugs:
+- Build plans (2026-12-23), for the construction simulation. `build-fit.mjs`: in all nine, no loose section and 0 rays that hit. Built from a full store with 30 mining ships, 24 freighters and 20 tugs, with the help of the Sovereign yard that is there at the start (without it, yard5 takes 11 days and def5 21):
 
 | Model | File | Sections | By hand | Mass | Time |
 |---|---|---|---|---|---|

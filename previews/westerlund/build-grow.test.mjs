@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { War, plansOf, FACTIONS } from './build-war.js';
 import { GOODS, DAY } from './build.js';
-import { bill, TECH, LIFT } from './build-data.js';
+import { bill, TECH, LIFT, SLIP, ARMS } from './build-data.js';
 import { PARTS, FIT } from './parts.js';
 const plans = await plansOf(undefined, { big: true }), RICH = { plate: 2e10, parts: 4e9, supplies: 2e9, fuel: 2e9, nevenite: 1e6 };
 const make = (o = {}, seed = 1, more = {}) => new War({ seed, factions: { exu: { at: [0, 0, 0], sovereign: false, ...o } }, plans: { exu: plans.exu }, ...more });
@@ -52,6 +52,7 @@ test('a lost Sovereign: one at a time, only in a Sovereign yard that works, for 
   assert.ok(war.fell('exu')); books(war); assert.equal(war.state(r.id).phase, 'gone'); for (let i = 0; i < 90 && war.w.exu.runs(war.state(yard.id).site); i++) war.attack(yard.id, { hits: 30, joules: 5e11 }); assert.match(o().why, /No Sovereign yard/); books(war); });
 test('a slip refuses a ship that is too long, so a Sovereign waits for no small yard', () => { const war = make({ start: RICH }), yard = order(war, 'yard1', POST); until(war, yard); const w = war.w.exu, S = war.state(yard).site, r = w.order({ plan: plans.exu.find((p) => p.tonnes >= 1.5e6), at: S }); assert.equal(r.ok, false); assert.match(r.why, /330 m/); assert.ok(LIFT.kg > 0); });
 test('yards and forts of kilometres: each one gets finished, a yard takes the ships of its size, and Critical Path is the Sovereign yard', () => {
+  for (let i = 1; i < 5; i++) for (const T of [SLIP, ARMS]) assert.equal(T[`yard${i + 4}`], T[`yard${i}`], `yard${i + 4} has the size of yard${i}`);
   const start = { plate: 2e11, parts: 4e10, supplies: 2e10, fuel: 2e10, nevenite: 1e6 }, fleet = { miner: 30, freighter: 24, tug: 20 }, own = (by) => new War({ seed: 1, factions: { [by]: { at: [0, 0, 0], start, fleet } }, plans });
   for (const id of ['nmb-Y-yard5', 'nmb-Y-yard6', 'nmb-Y-yard7', 'nmb-D-def5', 'gfd-D-def1', 'gfd-D-def2', 'spc-D-def2', 'spc-D-def3']) { const by = id.slice(0, 3), war = own(by), r = war.order({ by, what: id, place: [1e6, 0, 0] }); assert.ok(r.ok, `${id}: ${r.why}`); until(war, r.id, 400); books(war);
     if (/yard/.test(id)) { const S = war.state(r.id).site, w = war.w[by], go = (p) => w.order({ plan: p, at: S }), sov = plans[by].find((p) => p.tonnes >= 1.5e6), no = go(sov); if (id === 'nmb-Y-yard7') assert.ok(no.ok, 'the large yard has room for 1,500 m'); else { assert.equal(no.ok, false, id); assert.match(no.why, id === 'nmb-Y-yard5' ? /330 m/ : /900 m/); assert.ok(go(plans[by].find((p) => /ship1$/.test(p.id))).ok, id); } } }
