@@ -2,7 +2,7 @@
 import { PACKS } from './intel-data.js';
 export const short = { gfd: 'the Federation', exu: 'the Union', jsn: 'the Navy', nmb: 'No More Beyond', spc: 'the Spacers', mma: 'the Reach', cng: 'The Congress', uic: 'the UIC', asi: 'the ASI', xft: 'the Xenoforms' };
 export const Up = (t) => t[0].toUpperCase() + t.slice(1), pct = (x) => `${Math.round(x * 100)}%`, ships = (n) => (n === 1 ? '1 ship' : `${n} ships`), days = (n) => (n < 1 ? 'today' : n === 1 ? '1 day ago' : `${n} days ago`), pack = (p) => PACKS[p].name.toLowerCase();
-const SRC = { ship: 'A ship came home and reports', pod: 'An escape pod was found. Its crew reports', message: 'A last message from a lost ship', mind: 'A mind came home in its core', bought: 'Bought from the Spacers' }, fits = (l) => [...new Set(l.flat(2))].map(pack).join(', '), lost = (q) => (q.lost ? `Lost: ${q.lost} of ${q.own} ships.` : 'No ship lost.');
+const SRC = { ship: 'A ship came home and reports', pod: 'An escape pod was found. Its crew reports', message: 'A last message from a lost ship', mind: 'A mind came home in its core', bought: 'Bought from the Spacers' }, FROM = { ship: 'a ship that came home', pod: 'an escape pod', message: 'a last message', mind: 'a mind in its core', bought: 'the Spacers' }, fits = (l) => [...new Set(l.flat(2))].map(pack).join(', '), lost = (q) => (q.lost ? `Lost: ${q.lost} of ${q.own} ships.` : 'No ship lost.');
 // one line of the news. q: an event of film.log. S: the sites, H: the names of the hulls. Null: nothing to say
 // home: the site of our home
 export function words(q, S, H, home) {
@@ -18,13 +18,15 @@ export function words(q, S, H, home) {
 }
 // the five cards of the lesson: { d: the day on which it opens, at: its day on the line of time, when, head, text }
 export function cards(F, S, H) {
-  const C = F.chain, by = (id) => F.log.find((q) => q.id === id), A = by(C.a), O = by(C.order), E = by(C.done), K = by(C.look), G = by(C.hunt), B = by(C.b), R = C.news.map(by), last = Math.max(...R.map((q) => q.d)), minds = R.slice(1).filter((q) => q.src === 'mind').length, read = fits(R.map((q) => q.packs));
+  const C = F.chain, by = (id) => F.log.find((q) => q.id === id), A = by(C.a), O = by(C.order), E = by(C.done), K = by(C.look), G = by(C.hunt), B = by(C.b), R = C.news.map(by), last = Math.max(...R.map((q) => q.d)), from = [...new Set(R.map((q) => FROM[q.src]))].join(' and '), read = fits(R.map((q) => q.packs));
+  // the meetings between the two fights, with their results: a win before the refit must show too
+  const more = F.log.filter((q) => q.kind === 'fight' && q.foe === C.g && q.id > A.id && q.id < B.id).map((q) => ` On day ${q.at}${q.at < E.d ? `, before this ${O.fresh ? 'ship' : 'refit'},` : ''} ${q.hold ? 'we held the field too' : q.hold == null ? 'nobody held it' : 'we lost it'}.`).join('');
   return [
     { d: A.d, at: A.at, when: `Day ${A.at}, ${S[A.site][0]}`, head: `We lose to ${short[C.g]}`, text: lost(A) },
-    { d: Math.max(A.d, last), at: last, when: R[0].d < last ? `Day ${R[0].d} to ${last}` : `Day ${last}`, head: R.length > 1 ? `${R.length} reports come home` : 'One report comes home', text: `${SRC[R[0].src]}. ${minds ? `Then ${minds === 1 ? 'a mind comes home in its core' : `${minds} minds come home in their cores`}. ` : ''}${read ? `The staff reads: ${read}.` : 'The staff finds no special fit.'}` },
+    { d: Math.max(A.d, last), at: last, when: R[0].d < last ? `Day ${R[0].d} to ${last}` : `Day ${last}`, head: R.length > 1 ? `${R.length} reports come home` : 'One report comes home', text: `From ${from}. ${read ? `The staff reads: ${read}.` : 'The staff finds no special fit.'}` },
     { d: O.d, at: O.d, when: `Day ${O.d}`, head: `${O.fresh ? 'A new ship' : 'A refit'}: ${pack(O.pack)}`, text: `${H[O.hull][0]}. The staff expects it to win ${pct(O.win)} of even fights${O.fresh ? '' : `, before ${pct(O.was)}`}. Ready on day ${E.d}.` },
     { d: G.d, at: G.d, when: `Day ${K.d}, ${S[K.site][0]}`, head: 'We see their fleet', text: `We go to meet it at ${S[G.site][0]}. Believed chance ${pct(G.p)}.` },
-    { d: B.d, at: B.at, when: `Day ${B.at}, ${S[B.site][0]}`, head: 'We hold the field', text: `The ${O.fresh ? 'new' : 'refitted'} ship is there. ${lost(B)}${C.between ? ` Between the two fights we met them ${C.between === 1 ? 'one more time' : `${C.between} more times`}.` : ''}` },
+    { d: B.d, at: B.at, when: `Day ${B.at}, ${S[B.site][0]}`, head: 'We hold the field', text: `The ${O.fresh ? 'new' : 'refitted'} ship is there. ${lost(B)}${more}` },
   ];
 }
 // the notes about one enemy on the desk. p: one entry of film.D[day].foes. day: the day that is shown. KEPT: a staff keeps so many notes about one enemy (bring() in intel.js)
