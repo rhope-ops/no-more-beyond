@@ -32,7 +32,8 @@ export function habit(f, short = {}) {
 
 export class Economy {
   // factions: a list. wild: that many more places out of space-gen.js that nobody owns: pass descriptions of place(seed). war: false = nobody attacks. trade: false = no convoys. link: the stores of the building war (eco-war.js)
-  constructor({ seed = 1, factions = Object.keys(FACTION), wild = [], war = true, trade = true, link = null, foes = null, start = MARKET.days, ties = null, favour = null } = {}) {
+  constructor({ seed = 1, factions = Object.keys(FACTION), wild = [], war = true, trade = true, link = null, foes = null, start = MARKET.days, ties = null, favour = null, lab = null } = {}) {
+    this.lab = lab; /* research.js in place of the simple laboratories: step(f, eat) each day, level(f) 1 to 3, lead(f) 1 to 1.05 with the level in it. eat(good, kg) takes goods and gives the share that was there */
     this.ties = ties; this.favour = favour; /* from the leaders. ties(a, b): null | 'peace' | 'alliance' | 'vassal'. favour(trader, f): 1 = as everybody, .85 embraced, 1.4 cold */ this.T = {};
     this.seed = seed; this.r = dice(seed * 7331 + 29); this.day = 0; this.log = []; this.fs = factions; this.war = war; this.trade = trade; this.link = link; this.n = 0; this.moving = []; this.others = [];
     this.at = Object.fromEntries(SITES.map((s) => [s[0], [s[1], s[2]]])); this.owner = Object.fromEntries(SITES.map((s) => [s[0], factions.includes(s[3]) ? s[3] : null])); this.home = {}; for (const s of SITES) if (this.owner[s[0]]) this.home[s[3]] ??= s[0];
@@ -110,7 +111,7 @@ export class Economy {
   live() {
     for (const f of this.fs) { const P = this.F[f], eat = (g, kg) => { const q = Math.min(kg, this.have(f, g)); if (q > 0) this.add(f, g, -q, 'used'); return kg > 0 ? q / kg : 1; }, slow = (a, b, k) => a + (b - a) * k, mass = sum(P.ships, (s) => FIT[s.c].tonnes * 1000);
       P.fed = slow(P.fed, eat('food', P.people * EAT), .15); if (P.fed < .7) P.people *= .995; else if (P.people < P.full) P.people = Math.min(P.full, P.people * 1.002); // hungry people leave, and they come back slowly
-      P.lit = slow(P.lit, eat('gas', P.needs.gas), .1); if (!this.link) { eat('supplies', mass * CREWS); eat('fuel', mass * .001); } P.spare = slow(P.spare ?? 1, eat('electronics', mass * SPARE), .1); const s = P.labs * eat('salvage', P.labs), up = LAB.level[P.level]; if (P.level < 3) { P.study += s; if (P.study >= up) { P.level++; P.study = 0; this.say('level', { f, level: P.level }); this.link?.level(f, P.level); } } else P.lead = (P.lead + s) * (1 - LAB.fade); }
+      P.lit = slow(P.lit, eat('gas', P.needs.gas), .1); if (!this.link) { eat('supplies', mass * CREWS); eat('fuel', mass * .001); } P.spare = slow(P.spare ?? 1, eat('electronics', mass * SPARE), .1); if (this.lab) { this.lab.step(f, eat); const v = this.lab.level(f); if (v !== P.level) { P.level = v; this.say('level', { f, level: v }); this.link?.level(f, v); } continue; } const s = P.labs * eat('salvage', P.labs), up = LAB.level[P.level]; if (P.level < 3) { P.study += s; if (P.study >= up) { P.level++; P.study = 0; this.say('level', { f, level: P.level }); this.link?.level(f, P.level); } } else P.lead = (P.lead + s) * (1 - LAB.fade); }
   }
   short(f) { const P = this.F[f], few = (g) => clamp(1 - this.stock(f, g) / (this.need(f, g) * 8 + 1e-9), 0, 1); return { gas: clamp((1 - P.lit) * 1.2, 0, 1), arms: Math.max(few('electronics'), few('rare') * .6), nevenite: few('nevenite'), food: 1 - P.fed }; }
   habit(f) { return habit(f, this.short(f)); }
@@ -138,8 +139,8 @@ export class Economy {
   pick(l) { return l.length ? l[Math.floor(this.r() * l.length)] : null; }
 
   // ---------- ships. A ship keeps the fit of the day on which it was built
-  ship(f, c, plain = false) { const P = this.F?.[f]; return { id: ++this.n, c, plain, q: (plain ? PLAIN : 1) * (1 + LEVEL * ((P?.level || 1) - 1)), at: null }; }
-  might(f, l) { const P = this.F[f]; return sum(l, (s) => STRENGTH[f].worth * MATCH ** (s.c - 1) * s.q) * (.45 + .55 * P.lit) * (.8 + .2 * (P.spare ?? 1)) * (1 + LAB.edge * P.lead / (P.lead + LAB.half)); } // in large ships of the Union (strength.js). Without gas shields and guns are weak
+  ship(f, c, plain = false) { const P = this.F?.[f]; return { id: ++this.n, c, plain, q: (plain ? PLAIN : 1) * (this.lab ? 1 : 1 + LEVEL * ((P?.level || 1) - 1)), at: null }; }
+  might(f, l) { const P = this.F[f]; return sum(l, (s) => STRENGTH[f].worth * MATCH ** (s.c - 1) * s.q) * (.45 + .55 * P.lit) * (.8 + .2 * (P.spare ?? 1)) * (this.lab ? this.lab.lead(f) : 1 + LAB.edge * P.lead / (P.lead + LAB.half)); } // in large ships of the Union (strength.js). Without gas shields and guns are weak
   pool(f) { return this.F[f].ships.filter((s) => !s.at); }
   free(p) { for (const s of p.guard) s.at = null; p.guard = []; }
   watch(p) { if (p.guard.length || !this.F[p.by]) return; const l = this.pool(p.by), out = this.F[p.by].ships.length - l.length; if (l.length < 2 || out >= this.F[p.by].ships.length * ARMY.guard) return; const s = l.sort((a, b) => a.c - b.c || a.id - b.id)[0]; s.at = p.id; p.guard.push(s); }

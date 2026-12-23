@@ -32,7 +32,7 @@ export const LOAD = .3, HOMEPOWER = 5e-6, EAT = .8;                      // shar
 export const HEAT = [0, 1, 2, 3].map((c) => FIT[c].reactor[1] * (PARTS[FIT[c].reactor[0]].out + PARTS[FIT[c].reactor[0]].heat) / 1000); // GW of heat of a ship at full power
 export const SPARE = 2e-5;                                               // kg of electronics for each kg of the fleet: what breaks
 export const CREWS = 1.2e-4;                                             // kg of supplies for each kg of the fleet: water and air. No food: ships never eat it (the Maintainer)
-export const LAB = { level: [0, 1500, 6000], fade: .004, edge: .25, half: 1500 }; // kg of study for level 1, 2, 3. After that a lead: up to edge more strength, half of it at half kg of study, and it fades by this share each day, because the others learn too
+export const LAB = { level: [0, 1500, 6000], fade: .004, edge: .029, half: 1500 }; // kg of study for level 1, 2, 3. After that a lead: up to edge more strength, half of it at half kg of study, and it fades by this share each day, because the others learn too
 export const STUDY = { wreck: 2e-5, xft: 4000 };                         // kg worth a study in each kg of a wreck, times worth of its builder (strength.js). kg in a dead Xenoform
 // ---------- the places: what each site of intel-data.js gives. [site, good, kg for each day, days until it is used up at this rate, or 0 = it does not end in any run]. body: what is there
 // A gas giant (1e27 kg) and an ocean do not end. There the scoops and the boats are the limit, and those can be lost
@@ -65,7 +65,7 @@ export const PURSE = { least: .5, most: 1.5 };                           // how 
 export const WAY = { cr: 8e-4, fuel: .01, days: 2, lost: .004, war: .06, room: 6e7 }; // for each hop: cr and kg of fuel for each kg, days (the Folder engine cools), chance that a convoy is lost, and beside an enemy. room: kg that the carriers of one faction take on in a day
 // ---------- the war for places
 export const ARMY = { guard: .35, fort: 1.5, home: 8, want: .9, keep: .34, rest: 12, hold: 12, take: .5, back: .02 }; // guard: share of a fleet that watches its places. fort: large ships of the Union that the guns of a place are worth, home: beside the capital. want: it fights for a good only when its price there is at least this many times BASE (without the purse). keep: share that stays at home. rest: days between two attacks. hold: days of a blockade. take: what works on the day after a place was taken; back: repair for each day
-export const PLAIN = .6, LEVEL = .15;                                    // strength of a ship with basic modules only, against its usual one. more for each level of technology
+export const PLAIN = .6, LEVEL = .01;                                    // strength of a ship with basic modules only, against its usual one. more for each level of technology. Level and lead together stay under 5%, measured by the research session: more breaks the order of strength.js
 export const XFT = { chance: .016, ships: 3, works: .25, dies: .2 };     // for each day: they appear at a place. ships that they destroy, what works after it, chance that one of them dies there
 export const RAID = .5;                                                  // share of a convoy that a raider keeps
 // ---------- a place of space-gen.js, read as a source: what a body, a ring, a field or a comet gives. The same goods and the same units as PLACES
