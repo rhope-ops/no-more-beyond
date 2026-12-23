@@ -8,7 +8,7 @@
 // Also here: what the weapons of the ship in view do (own-fire.js), and the pieces that bounce (fx-core.js)
 import { ARMS, FLEETS } from './sound-bus.js';
 
-const REST = { rail: .5, launch: 1.4, pop: .6, shield: .45, shield2: .45, slab: .5, glance: .5, hit: .6, rock: .8, laser: 2.4, emp: 1.2, warn: 6 };
+const REST = { rail: .5, launch: 1.4, pop: .6, pop2: .6, beam: 2.4, particle2: 2.4, heat: 2.4, shield: .45, shield2: .45, slab: .5, glance: .5, hit: .6, rock: .8, laser: 2.4, emp: 1.2, warn: 6 };
 const ORDER = new Set(['dodge', 'roll', 'overcharge', 'barrage', 'decoy', 'sand', 'vent', 'drop', 'raise', 'seal']), now = () => performance.now() / 1000;
 const BEAM = { laser: ['laser', .7], lance: ['heat', .8], beam: ['particle2', .8], emp: ['emp', .8] };
 
@@ -18,7 +18,7 @@ export class FightEar {
   // the same with the guns of the two factions that meet
   static namesOf = (...fleets) => [...FightEar.names, ...fleets.filter((f) => FLEETS.includes(f)).flatMap((f) => ['rail', 'laser', 'beam', 'cells'].map((k) => `${f}-${k}`))];
   constructor(clock = now) { this.heard = []; this.last = new Map(); this.clock = clock; }
-  say(name, level = 1, pan = 0, dist) { const t = this.clock(), k = /^[a-z]{3}-(rail|laser|cells)$/.exec(name)?.[1]; if (t - (this.last.get(name) ?? -99) < (REST[k === 'cells' ? 'launch' : k || name] ?? .25)) return; this.last.set(name, t); this.heard.push([name, level, pan, dist]); if (this.heard.length > 8) this.heard.shift(); }
+  say(name, level = 1, pan = 0, dist) { const t = this.clock(), k = /^[a-z]{3}-(rail|laser|beam|cells)$/.exec(name)?.[1]; if (t - (this.last.get(name) ?? -99) < (REST[k === 'cells' ? 'launch' : k || name] ?? .25)) return; this.last.set(name, t); this.heard.push([name, level, pan, dist]); if (this.heard.length > 8) this.heard.shift(); }
   // fleet: the faction of the ship that does it; its guns have their own sound
   log(e, fleet) {
     const mine = e.side === 0, near = mine ? 1 : .7, pan = mine ? -.15 : .3, far = mine ? 0 : .5; // the enemy is some kilometres away: darker and a little late

@@ -136,3 +136,5 @@ Nobody has listened yet; these are measurements of the 99 files.
 | heavy-nmbcells.B.1.mp3 | 2.3 | -2.3 | -13.2 | 9.0 | 18.6 | 53/26/20/1 | -15.4 | 0.0 | 2 |
 | heavy-spccells.B.1.mp3 | 2.3 | -3.7 | -13.2 | 7.6 | 5.9 | 47/26/26/1 | -14.8 | 0.0 | 2 |
 | heavy-uiccells.B.1.mp3 | 2.2 | -2.6 | -13.3 | 6.4 | 5.1 | 51/34/14/1 | -15.6 | 0.0 | 2 |
+
+A second fresh review (2026-12-22) found 1 major and 4 minor points: interception and beam sounds could come again after 0.25 s, the first missile salvo was not loaded before, loops did not count for the voice limit, a near file could stand in for a far one without the dark filter, ducking was deeper than planned. All are corrected. With a fight that reports everything all the time, the shortest pause of a name is now 0.45 to 2.4 s.

@@ -2,6 +2,7 @@
 //   voice: file -> distance (dark and quiet) -> level -> duck -> place      sum: saturation -> compressor -> minus its own makeup -> limiter -> soft ceiling
 // A heavy hit pushes the older and less important voices down for a moment, so that each blow has room. All of that runs on the clock of the sound, so a pause stops it too.
 // from: a loop starts at this second of its file, at once and not softly.
+// far: the file itself is a far version, so it is not made darker.
 //   const bus = new Bus(ctx);  bus.play(buffer, { level, pan, dist, prio, rate, loop, until });  bus.fade(v, sec, after);  bus.calm()
 // dist: 0 near to 1 far. prio: 0 a bed or a tone of the interface, 1 small, 2 a hit or a gun, 3 a large gun, 4 the end of a ship.
 export const VOICES = 24, BURST = 4; // voices at one time; new ones in one picture (20 ms)
@@ -33,19 +34,19 @@ export class Bus {
     this.chain = [this.in, warm, g(4), press, g(db(2 - makeup(-12, 10, 2.5))), wall, g(db(1 - makeup(-3, 0, 20)) * .5), roof]; this.chain.reduce((a, b) => a.connect(b)); this.chain.at(-1).connect(out);
   }
   // one voice; null when there is no room for it
-  play(b, { level = 1, pan = 0, dist = 0, prio = 1, rate = 1, loop = false, until = 0, from = 0 } = {}) {
+  play(b, { level = 1, pan = 0, dist = 0, prio = 1, rate = 1, loop = false, until = 0, from = 0, far = false } = {}) {
     const c = this.c, now = c.currentTime, worth = level * (1 - .5 * dist) * (1 + prio); this.new = this.new.filter((t) => now - t < .02 && t <= now);
-    if (!loop) { if (this.new.length >= BURST && prio < 3) return null; const l = this.v.filter((v) => !v.loop); if (this.v.length >= VOICES) { const o = l.reduce((a, v) => (!a || v.worth * v.left(now) < a.worth * a.left(now) ? v : a), null); if (!o || o.worth * o.left(now) > worth) return null; this.fade(o, .03); } this.new.push(now); }
+    if (!loop && this.new.length >= BURST && prio < 3) return null; if (this.v.length >= VOICES) { const l = this.v.filter((v) => !v.loop), o = l.reduce((a, v) => (!a || v.worth * v.left(now) < a.worth * a.left(now) ? v : a), null); if (!o || (!loop && o.worth * o.left(now) > worth)) return null; this.fade(o, .03); } if (!loop) this.new.push(now);
     const s = c.createBufferSource(), g = c.createGain(), d = c.createGain(), p = c.createStereoPanner(), at = now + (loop ? 0 : dist * .22), v = { s, g, d, loop, prio, worth, at, long: b.duration, left: (t) => near(1 - (t - at) / b.duration, .05, 1) };
     s.buffer = b; s.loop = loop; s.playbackRate.value = rate; p.pan.value = near(pan, -.85, .85) * (1 - .4 * dist); const L = level * (1 - .3 * dist);
     if (loop) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(L, now + (from ? .004 : .25)); } else g.gain.value = L;
-    let x = s; if (dist > .1 && dist < .7) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .5; f.frequency.value = 9000 * Math.exp(-3.2 * dist); x = s.connect(f); }
+    let x = s; if (dist > .1 && !far) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .5; f.frequency.value = 9000 * Math.exp(-3.2 * dist); x = s.connect(f); }
     x.connect(g).connect(d).connect(p).connect(this.in); s.onended = () => { this.v = this.v.filter((q) => q !== v); p.disconnect(); v.end?.(); };
     if (prio >= 2 && level * (1 - dist) > .3) this.room(prio, level * (1 - dist), at);
     s.start(at, from); this.v.push(v); if (until) this.fade(v, .12, until + at - now); return v;
   }
   // the others make room: down in 3 ms, held, back with a slow curve. A bed goes down only a little, so that nothing seems to pump
-  room(prio, force, t) { for (const v of this.v) { if (v.prio > prio || t - v.at < .03) continue; const k = v.loop && !v.prio ? .82 : 1 - (1 - DEEP[near(prio - v.prio, 0, 3)] * (t - v.at > .15 ? .8 : 1)) * Math.min(1, force * 1.15), g = v.d.gain; g.cancelScheduledValues(t); g.setTargetAtTime(k, t, .003); g.setTargetAtTime(1, t + .05 + .04 * prio, .05 + .03 * prio); } }
+  room(prio, force, t) { for (const v of this.v) { if (v.prio > prio || t - v.at < .03) continue; const k = v.loop && !v.prio ? .82 : 1 - (1 - DEEP[near(prio - v.prio, 0, 3)]) * Math.min(1, force * 1.15), g = v.d.gain; g.cancelScheduledValues(t); g.setTargetAtTime(k, t, .003); g.setTargetAtTime(1, t + .05 + .04 * prio, .05 + .03 * prio); } }
   fade(v, sec, after = 0) { const t = this.c.currentTime + after, g = v.g.gain; if (!after) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); this.v = this.v.filter((x) => x !== v); } else g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec); try { v.s.stop(t + sec + .01); } catch { /* it has stopped already */ } }
   // a film jumps back or closes: nothing stays pushed down
   calm(sec = .05) { for (const v of [...this.v]) this.fade(v, sec); this.new = []; }
