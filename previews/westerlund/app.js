@@ -82,7 +82,7 @@ if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page 
 const fleet = () => FLEETS.find((x) => x[0] === S.f), item = () => (alone() ? null : list()[S.n - 1]), key = (n) => (alone() ? S.kind + n : `new${n}`), K3 = () => (S.kind === 'mod' ? 'mod' : S.kind === 'port' ? `station${S.n}` : key(S.n)), inPort = () => S.kind === 'port' && port.on; function alone(kind = S.kind) { return kind === 'mod' || kind === 'port'; }
 if (!WEAPONS[S.gun]) S.gun = 'missile'; 
 const wanted = () => list().map((q, i) => ({ ...q, n: String(i + 1) })).filter((q) => q.sec === sec() && q.size === S.size[sec()]), inType = () => wanted().filter((q) => !S.type[sec()] || q.type === S.type[sec()]);
-const sizes = () => (S.kind === 'port' ? (S.f === 'f2-cng' ? ['Block', 'Kite', 'Blade', 'Outpost'] : PORTS) : S.kind === 'mod' ? [] : list().map((q) => `${q.type}${list().some((x) => x !== q && x.sec === q.sec && x.size === q.size && x.type === q.type) ? ` ${q.no}` : ''}`)); // the label of each number
+const sizes = () => (S.kind === 'port' ? (S.f === 'f2-cng' ? ['Shipyard', 'Kite', 'Blade', 'Outpost', 'City'] : PORTS) : S.kind === 'mod' ? [] : list().map((q) => `${q.type}${list().some((x) => x !== q && x.sec === q.sec && x.size === q.size && x.type === q.type) ? ` ${q.no}` : ''}`)); // the label of each number
 const NS = () => (alone() ? sizes().map((_, i) => String(i + 1)) : inType().map((q) => q.n)), wide = () => { const n = NS().length; return n > 16 ? 5 : n > 9 ? 4 : n > 4 ? 3 : n > 3 ? 2 : Math.max(1, n); };
 const cells = () => NS().map((n, i) => ({ id: SETS_(S.kind)[0], c: key(n), n, x: i % wide(), y: Math.floor(i / wide()) }));
 
