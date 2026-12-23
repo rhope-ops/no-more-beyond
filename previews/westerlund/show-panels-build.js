@@ -117,7 +117,8 @@ export const limits = (T) => [['size', 'Frame, by the reactor', T.n, T.size, 'se
 // one trip of 60 AU without a gate: [best, worst]
 export function trip(T) { const f = (lift, mass, burn) => { if (!lift) return { hops: 0, kg: 0, reach: 0 }; const reach = Math.min(TRIP, REACH * lift / mass), hops = Math.ceil(TRIP / reach - 1e-9); return { hops, reach, kg: Math.round(hops * burn * mass / 1000) }; }; return [f(T.lift[1], T.mass[0], T.burn[0]), f(T.lift[0], T.mass[1], T.burn[1])]; }
 // what stops this ship from leaving. [] : it flies
-export function trouble(T) { return check(ofScreen(T.ship)).faults.map((f) => f.say); } // the one check for the screen, the fight and the yards. The meters above are stricter: all guns on the reactor, all heat on the radiators
+// the one check for the screen, the fight and the yards. Two lines are stricter, as the meters above are: all guns on the reactor, all heat on the radiators. They stay until the Maintainer says that guns may use the battery here too
+export function trouble(T) { const f = check(ofScreen(T.ship)).faults, l = f.map((q) => q.say), has = (k) => f.some((q) => q.key === k || q.key === 'reactor' && k === 'power'); if (!has('power') && T.mw[0] > T.out[1]) l.push(`${T.mw[0] - T.out[1]} MW too little power.`); if (!has('heat') && T.heat[0] > T.shed[1]) l.push(`${T.heat[0] - T.shed[1]} MW of heat has no way out.`); return l; }
 export function risk(T) { const l = []; if (T.mw[0] <= T.out[1] && T.mw[1] > T.out[0]) l.push('It can go dark.'); if (T.heat[0] <= T.shed[1] && T.heat[1] > T.shed[0]) l.push('It can get too hot.'); return l; }
 // can this part sit there? { ok, why, next: the ship after it, out: parts that it replaces }. skip: a part that is being moved
 export function fit(s, id, x, t = 0, skip = 0) {

@@ -6,7 +6,7 @@ const middle = (s, it) => { const d = MODS[it.id], a = (it.t % 4) * Math.PI / 2,
 // why a ship may not go into a fight, or ''
 export function unarmed(s) { const arms = s.list.filter((i) => ['gun', 'missiles'].includes(MODS[i.id].kind)); return !arms.length ? 'It has no weapon. Fit a gun or missile cells first.' : arms.every((i) => MODS[i.id].run === 'inter' && !i.op) ? 'Nobody runs its guns. Give one of them a person or a machine.' : ''; }
 // where: Map of uid -> [unit, module] in the damage model, or nothing
-export const toShip = (s, name = 'Your ship', where = null) => fight(fromScreen(s), { name, where: where && new Map(s.list.map((it, i) => [i, where.get(it.uid)]).filter(([, w]) => w)) }); // the rules are in ship-rules.js
+export const toShip = (s, name = 'Your ship', where = null) => fight(fromScreen(s), { name, hurt: s.list.map((i) => 1 - (i.hp?.[0] ?? 100) / 100), where: where && new Map(s.list.map((it, i) => [i, where.get(it.uid)]).filter(([, w]) => w)) }); // the rules are in ship-rules.js
 // K: loadKit() of the builder. Gives { G, u, where }: G.userData.arm() has run, so the damage model is there
 export function raise(s, K, seed = 11) {
   const pal = (f) => ({ slab: '#7d868d', nev: K.fleets[f].pal.trim, ...K.fleets[f].pal }), y = new K.Yard(pal('exu'), seed), x0 = -s.n * S / 2, mine = new Map(), R = ribs(K.M, y.pal.white ? 'white' : y.pal.bone ? 'bone' : 'hull'), inside = new Set(), full = new Set(), core = new Set();
