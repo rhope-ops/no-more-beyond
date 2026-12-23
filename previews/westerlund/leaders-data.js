@@ -69,7 +69,7 @@ export const CONTACT = {
 // ---- what the player can ask for. cost: how much the leader has to give up, in points of opinion. lasts: days. all: the faction decides together, so one leader can only speak for it
 export const ASKS = {
   pardon: { cost: 30, text: 'Forget what I did to you.' }, licence: { cost: 28, lasts: 120, text: 'Let me buy this from you, although others may not.' }, protection: { cost: 55, lasts: 60, text: 'Protect me.' }, calloff: { cost: 45, lasts: 40, text: 'Stop the hunt for me.' },
-  peace: { cost: 40, all: true, text: 'Make peace with them.' }, war: { cost: 55, all: true, text: 'Go to war with them.' }, vote: { cost: 35, lasts: 200, text: 'Give me your vote.' }, loan: { cost: 38, money: 150000, lasts: 180, text: 'Lend me money.' }, invite: { cost: 15, lasts: 60, text: 'Bring me before the throne.' }, mission: { cost: 5, text: 'Give me work.' },
+  peace: { cost: 40, all: true, text: 'Make peace with them.' }, war: { cost: 55, all: true, text: 'Go to war with them.' }, vote: { cost: 35, lasts: 200, text: 'Give me your vote.' }, passage: { cost: 24, lasts: 120, text: 'Let me pass your gates.' }, loan: { cost: 38, money: 150000, lasts: 180, text: 'Lend me money.' }, invite: { cost: 15, lasts: 60, text: 'Bring me before the throne.' }, mission: { cost: 5, text: 'Give me work.' },
 };
 // what the player can give. for: the axis that makes it worth more to this leader
 export const OFFERS = { money: { axis: 'profit', per: 100000, points: 16 }, xenotech: { points: 14, likes: { nmb: 1.6, uic: 1.3, asi: 3, cng: .6, mma: -1, exu: 1, gfd: 1, spc: .8, jsn: .8 } }, demi: { points: 200 }, promise: { points: 14 } };
@@ -144,7 +144,12 @@ export const DUTIES = {
 };
 export const DUES = { spc: { every: 90, taxes: .1 }, nmb: { every: 90, money: 400000 }, uic: { every: 30 }, mma: { every: 60 }, cng: { every: 30 }, exu: {}, gfd: {}, jsn: {}, asi: {} };
 // per and please went from .6 and .15 to these when a decree could no longer be repeated on one day: with fewer orders each one must weigh more, or nobody ever falls
-export const PLOT = { war: .6, per: 1.3, please: .35, heal: .002, at: 1, loved: 65 }; // war: how convinced one leader must be to vote for a war. unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
+export const PLOT = { war: .6, shut: .5, per: 1.3, please: .35, heal: .002, at: 1, loved: 65 }; // war: how convinced one leader must be to vote for a war. shut: the same for a shut gate. unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
+
+// ---- the gates between stars. toll: may a holder ask for money? NOT approved: the decision of 2026-12-22 calls gates free, and the question waits for the Maintainer. false = free for all who may pass
+// base: cr for one passage. most: the highest toll of a decree. pass: stance below which the player is kept out. friend: from here on it is free. shuts, opens: how a holder must look at another faction to keep it out, and to let it in again
+// price, days: what a bought passage costs, more for who is not liked, and how long it holds. right: days of a right that a decree gives. debt: days to pay a toll that was owed. never: who sells no way
+export const GATE = { toll: true, base: 3000, most: 50000, pass: -35, friend: 50, shuts: -.45, opens: -.3, price: 40000, days: 60, right: 365, debt: 180, never: ['mma'] };
 
 // ---- between factions. signs: false = it signs no treaty (the Reach: an assumption)
 export const PACTS = { each: 5, peace: .02, ally: .42, war: -.4, turn: .02, habit: .05, weary: .045, rest: .985, vassal: .3, tribute: .15, serves: 200, bored: .4, chance: .22, signs: { mma: false } };
