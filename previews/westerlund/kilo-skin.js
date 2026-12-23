@@ -21,7 +21,7 @@ float works(vec2 u,float s,float px,float n,inout vec4 m){float h=0.,id=.5,j=.5;
 // o.relief: GLSL that sets the height h in m from u (m on the face), k (kind of the face), s (seed of the body), px (m in one pixel); and m: x tone 0 to 1, y lamp, z second metal, w how rough
 // o.c: [first colour, second colour, second metal, lamp]. o.more: GLSL at the end, may change diffuseColor
 export function skin(o) {
-  const [a, b, g, l] = o.c, u = { uN: { value: volume() }, uC1: { value: col(b) }, uC2: { value: col(g) }, uL: { value: col(l) }, uLn: { value: col(o.line || l).multiplyScalar(o.lineLum ?? 1.6) }, uSd: { value: V(0, 1, 0) }, uOn: { value: o.on ?? 1 }, uB: { value: o.build ?? 2 } };
+  const [a, b, g, l] = o.c, u = { uN: { value: volume() }, uC1: { value: col(b) }, uC2: { value: col(g) }, uL: { value: col(l) }, uLn: { value: col(o.line || l).multiplyScalar(o.lineLum ?? 1.6) }, uSd: { value: V(0, 1, 0) }, uOn: { value: o.on ?? 1 }, uHz: { value: new THREE.Vector4(0, 0, 0, 1e9) }, uB: { value: o.build ?? 2 } };
   const m = new THREE.MeshStandardMaterial({ color: a, metalness: o.metal ?? .6, roughness: o.rough ?? .5, envMapIntensity: o.env ?? 1, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aU;attribute vec3 aT;attribute vec3 aK;varying vec2 vU;varying vec3 vTg,vNg,vW;flat varying vec3 vK;').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -35,7 +35,7 @@ vU*=length(im*aT);vK.y+=float(gl_InstanceID)*.37;vW=(modelMatrix*instanceMatrix*
 #else
 vW=(modelMatrix*vec4(position,1.)).xyz;
 #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vU;varying vec3 vTg,vNg,vW;flat varying vec3 vK;uniform vec3 uC1,uC2,uL,uLn,uSd;uniform float uOn,uB;${NOISE}${PLATE}${o.head || ''}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vU;varying vec3 vTg,vNg,vW;flat varying vec3 vK;uniform vec3 uC1,uC2,uL,uLn,uSd;uniform float uOn,uB;uniform vec4 uHz;${NOISE}${PLATE}${o.head || ''}
 float H(vec2 u,float k,float s,float px,out vec4 m){float h=0.;m=vec4(.5,0.,0.,0.);${o.relief}
 return h;}
 vec4 mm;float shd;`).replace('#include <color_fragment>', `#include <color_fragment>
@@ -48,7 +48,8 @@ diffuseColor.rgb=mix(mix(diffuseColor.rgb,uC1,mm.x),uC2,mm.z);{float dirt=T(vec3
 ${o.more || ''}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness+mm.w,.06,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mix(metalness,.95,clamp(mm.z,0.,1.));')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nr,0.)).xyz);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=(vK.x>2.5&&vK.x<3.5?uLn:uL)*mm.y*uOn;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=(vK.x>2.5&&vK.x<3.5?uLn:uL)*mm.y*uOn;${o.glow || ''}`)
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n{float hz=1.-exp(-sq(length(cameraPosition-vW)/uHz.w));gl_FragColor.rgb=mix(gl_FragColor.rgb,uHz.rgb,hz);}')
       .replace('#include <lights_fragment_end>', 'reflectedLight.directDiffuse*=mix(.06,1.,shd);reflectedLight.directSpecular*=shd;\n#include <lights_fragment_end>'); };
   m.customProgramCacheKey = () => (o.key || '') + o.relief.length + (o.more || '').length + (o.head || '').length; m.u = u; return m; }
 
