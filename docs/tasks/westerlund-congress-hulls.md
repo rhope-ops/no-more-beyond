@@ -6,6 +6,7 @@ Written by the builder of the first hulls. Files: `previews/westerlund/` star-cn
 
 **How a hull works** (star-cng.js; the hulls before the star are in the Git history)
 - `star(H, W, D, corner, { twin, solid })` gives the form: half height, half width, half depth. twin: a second star turned by 45 degrees. solid: six points. One quarter is described and mirrored, so a hull cannot be uneven.
+- `diamond(H, W, D, { at, wide, mid })` gives a diamond. Without the last part it has eight faces. With it, it gets a straight middle, a narrow middle or a broad leaf.
 - `hull(k, C, edge, { front, back, seams })` makes one closed skin and cuts all slits in it. Kinds: `drive`, `jet`, `gun` (two leaves and a blade), `cell` (missile), `ray`, `bay` (`load`, and `hold: 1` for fighters), `pane` (dark window). `up()` and `side()` give places in the points; `row` puts many slits in one module.
 - A leaf goes under the skin beside it, so keep about 2.3 times the half width free on the side toward the thicker part.
 - `stars` in fleet-cng.js and `outline()` in star-cng.js give the outline of each ship that docks. The stations must read them.

@@ -1,7 +1,7 @@
 // No More Beyond, the new shapes: arrow hulls in ceramic scales (scale-form.js). The same form as the other fleet files; set C holds the two ships. pal and look are those of fleet-nmb.js.
 import { M } from './kit.js';
 import { fits as gunFits } from './gun-fit.js';
-import { pal, look } from './fleet-nmb.js';
+import { pal, look as base } from './fleet-nmb.js';
 import * as F from './scale-form.js';
 import { wing, craft } from './wing-nmb.js';
 import { CER, SM, NEV, XEN, BLADE, C3, C5, MID, bar, sink, waist, pan, slit, deckOf, lockOn, berthOn, free, beams, cowl } from './parts-nmb.js';
@@ -9,7 +9,7 @@ import { roles } from './roles-new-nmb.js';
 import { carrierBay, bayBox } from './carrier-bay.js';
 import { gallery, lock, walk } from './true-size.js';
 import { small } from './new-nmb-craft.js';
-export { pal, look };
+export { pal }; export const look = { ...base, sheen: 1 }; // sheen.js: the black pearl hull
 const U = Math.PI * 2, G = M.glass;
 
 const ship1 = (k) => {

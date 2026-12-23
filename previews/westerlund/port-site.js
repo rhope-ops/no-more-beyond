@@ -18,13 +18,15 @@ function gap(T, i, x, y) { // distance from a point to a flat triangle
 }
 
 // Berths: the dock rings of the model first, then free places on the front of the hull. All of them point along +x
-export function berths(u, size, S = SIZES[size]) {
+const all = (run) => { let q; do q = run.next(); while (!q.done); return q.value; }; // a job in steps, done at once
+export const berths = (...a) => all(berthing(...a));
+export function* berthing(u, size, S = SIZES[size]) {
   const still = project(u.parts, 0, 1, 2, false), wheel = project(u.parts, 0, 1, 2, true), ring = [6, 14, 30][size - 1], margin = S.box.s * 5;
   const free = (y, z, x) => { let m = Infinity; for (let i = 0; i < still.length; i += 7) if (still[i + 6] > x + 1 && near(still, i, y, z) < m) m = Math.min(m, gap(still, i, y, z)); const r = Math.hypot(y, z); for (let i = 0; i < wheel.length; i += 7) if (wheel[i + 6] > x + 1) { let lo = Infinity, hi = 0; for (let k = 0; k < 6; k += 2) { const q = Math.hypot(wheel[i + k], wheel[i + k + 1]); lo = Math.min(lo, q); hi = Math.max(hi, q); } m = Math.min(m, r < lo ? lo - r : r > hi ? r - hi : 0); } return m; };
   const all = (u.info.docks || []).filter((d) => d.d.x > .95).map((d) => ({ p: [d.p.x + d.s * .56, d.p.y, d.p.z], r: d.s, own: true }));
   let R = 0; for (let i = 0; i < still.length; i += 7) R = Math.max(R, Math.hypot(still[i], still[i + 1]));
-  for (const f of [0, .18, .32, .48, .64, .8, .93]) for (let a = 0; a < (f ? 8 : 1); a++) { const y = Math.cos(a * Math.PI / 4) * f * R, z = Math.sin(a * Math.PI / 4) * f * R; let x = -Infinity; for (let i = 0; i < still.length; i += 7) if (still[i + 6] > x && near(still, i, y, z) < ring * .5 && gap(still, i, y, z) < ring * .5) x = still[i + 6]; if (x > -Infinity) all.push({ p: [x, y, z], r: ring, own: false }); }
-  for (const b of all) b.free = free(b.p[1], b.p[2], b.p[0]);
+  for (const f of [0, .18, .32, .48, .64, .8, .93]) for (let a = 0; a < (f ? 8 : 1); a++) { const y = Math.cos(a * Math.PI / 4) * f * R, z = Math.sin(a * Math.PI / 4) * f * R; yield; let x = -Infinity; for (let i = 0; i < still.length; i += 7) if (still[i + 6] > x && near(still, i, y, z) < ring * .5 && gap(still, i, y, z) < ring * .5) x = still[i + 6]; if (x > -Infinity) all.push({ p: [x, y, z], r: ring, own: false }); }
+  for (const b of all) { yield; b.free = free(b.p[1], b.p[2], b.p[0]); }
   const good = all.filter((b) => b.free - margin >= 40).sort((a, b) => b.own - a.own || Math.min(b.free, S.gap * 2) - Math.min(a.free, S.gap * 2) || b.p[0] - a.p[0]); let best = [];
   const far = (a, b) => Math.hypot(a.p[1] - b.p[1], a.p[2] - b.p[2]);
   for (const k of [2.2, 1.6, 1.2, 1]) { const l = []; for (const b of good) if (l.length < S.berths && l.every((q) => far(q, b) >= S.gap * k)) l.push(b); if (l.length > best.length) best = l; if (best.length >= S.berths * .6) break; }
@@ -45,13 +47,14 @@ export function fitted(size, ships, style) {
 export const lie = (turn) => { const c = Math.cos(turn), n = Math.sin(turn); return ([x, y, z]) => [x, y * c - z * n, -(y * n + z * c)]; };
 
 // The height of a ship seen from the deck, once for each model and turn: a grid of the highest point (top), the same without containers (hull), and the reach of everything that turns, for each step along x (wheel)
-function relief(u, turn) {
+function* relief(u, turn) {
   const place = lie(turn), c = Math.cos(turn), n = Math.sin(turn), b = { x0: u.box.min.x, x1: u.box.max.x, z0: Infinity, z1: -Infinity }, all = [];
   for (const p of u.parts) { if (!p.geo) continue; let q = p, hab = false, box = false; while (q) { hab ||= q.kind === 'spin'; box ||= q.kind === 'loose'; q = q.parent; } const a = p.geo.attributes.position.array, o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) { o[i] = a[i]; o[i + 1] = a[i + 1] * c - a[i + 2] * n; const z = o[i + 2] = -(a[i + 1] * n + a[i + 2] * c); if (z < b.z0) b.z0 = z; if (z > b.z1) b.z1 = z; } all.push({ a: o, ix: p.geo.index?.array, hab, box, gate: p.kind === 'door', fixed: !hab && !box && ['root', 'section', 'open'].includes(p.kind) }); }
   const e = Math.max(.6, (b.x1 - b.x0) / 900), nx = Math.ceil((b.x1 - b.x0) / e) + 1, nz = Math.ceil((b.z1 - b.z0) / e) + 1, top = new Float32Array(nx * nz).fill(-1e9), hull = new Float32Array(nx * nz).fill(-1e9), gate = new Float32Array(nx * nz).fill(-1e9), wheel = new Float32Array(nx);
   const X = (x) => Math.round((x - b.x0) / e), Z = (z) => Math.round((z - b.z0) / e); let wide = 0;
   // plain loops: this runs over every triangle of a ship, for each turn
   for (const { a, ix, hab, box, gate: shut } of all) {
+    yield;
     const set = (i, y) => { if (shut) { if (y > gate[i]) gate[i] = y; return; } if (y > top[i]) top[i] = y; if (!box && y > hull[i]) hull[i] = y; }, edge = (x0, y0, z0, x1, y1, z1) => { const m = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0))); for (let t = 1; t < m; t++) { const f = t / m; set(Math.round(x0 + (x1 - x0) * f) + Math.round(z0 + (z1 - z0) * f) * nx, y0 + (y1 - y0) * f); } };
     let w2 = 0; for (let i = 0; i < a.length; i += 3) { const r = Math.max(a[i + 1] * a[i + 1], a[i + 2] * a[i + 2]); if (r > w2) w2 = r; } wide = Math.max(wide, Math.sqrt(w2));
     const m3 = ix ? ix.length : a.length / 3; for (let i = 0; i < m3; i += 3) { const A = (ix ? ix[i] : i) * 3, B = (ix ? ix[i + 1] : i + 1) * 3, C = (ix ? ix[i + 2] : i + 2) * 3, xa = (a[A] - b.x0) / e, xb = (a[B] - b.x0) / e, xc = (a[C] - b.x0) / e, za = (a[A + 2] - b.z0) / e, zb = (a[B + 2] - b.z0) / e, zc = (a[C + 2] - b.z0) / e, ya = a[A + 1], yb = a[B + 1], yc = a[C + 1];
@@ -68,7 +71,10 @@ function relief(u, turn) {
   return { place, wide, z1: b.z1, exact, roof: high(top), gates: high(gate), hull: high(hull), turns: over((m, i) => Math.max(m, wheel[i])) };
 }
 export const racks = (u) => u.parts.some((p) => p.kind === 'loose');
-const seen = new WeakMap(), look = (u, turn) => { const m = seen.get(u) || seen.set(u, new Map()).get(u), k = Math.round(turn * 1e4); return m.get(k) || m.set(k, relief(u, turn)).get(k); };
+const seen = new WeakMap(), kept = (u, turn) => { const m = seen.get(u) || seen.set(u, new Map()).get(u); return [m, Math.round(turn * 1e4)]; };
+// view() makes the relief of a ship in steps, look() reads it
+function* view(u, turn) { const [m, k] = kept(u, turn); if (!m.has(k)) m.set(k, yield* relief(u, turn)); return m.get(k); }
+const look = (u, turn) => { const [m, k] = kept(u, turn); return m.get(k); };
 const right = Math.PI / 2;
 // the turns that put containers square to the deck: as the ship flies first, then the others, those of the most containers first
 function rolls(units) {
@@ -83,7 +89,7 @@ function lifts(u, S, most, turn) {
     const { l, s } = same[0].q, cells = new Map(), bays = new Map(); for (const o of same) { const k = `${Math.round(o.p[0] * 2)}:${Math.round(o.p[2] * 2)}`; (cells.get(k) || cells.set(k, []).get(k)).push(o); }
     for (const [k, c] of cells) { c.sort((a, b) => b.p[1] - a.p[1]); const [x, y, z] = c[0].p; if (z + s / 2 > edge || s / 2 - z > S.box.l * 1.24 + S.off * 2 || roof(x - l * .46, x + l * .46, z - s * .42, z + s * .42) > y + s * .57 || hull(x - l * .46, x + l * .46, z - s * .42, z + s * .42) > y + s * .5 + .05 || turns(x - l / 2 - 1, x + l / 2 + 1) >= Math.hypot(y + s / 2, z) - .5) continue; const stack = [c[0]]; for (const o of c.slice(1)) if (Math.abs(stack.at(-1).p[1] - o.p[1] - s) < s * .12) stack.push(o); else break; const a = k.split(':')[0]; (bays.get(a) || bays.set(a, []).get(a)).push(stack); }
     if (!bays.size) continue; const list = [...bays.values()].map((c) => ({ x: c[0][0].p[0], c, n: c.reduce((m, q) => m + q.length, 0) })).sort((a, b) => b.x - a.x); let best = null;
-    for (let i = 0; i < list.length; i++) { const set = [list[i]]; for (let j = i + 1; j < list.length && set.length < n && set[0].x - list[j].x <= span; j++) if (set.at(-1).x - list[j].x > S.box.l * 1.06) set.push(list[j]); const mark = Math.min(most, set.reduce((m, q) => m + q.n, 0)) + set.length * 2 - (set[0].x - set.at(-1).x) / long - Math.abs(set[0].x + set.at(-1).x - X - u.box.min.x) / long * .3; if (!best || mark > best.mark) best = { set, mark }; }
+    for (let i = 0; i < list.length; i++) { const set = [list[i]]; for (let j = i + 1; j < list.length && set.length < n && set[0].x - list[j].x <= span; j++) if (set.at(-1).x - list[j].x > Math.max(l * 1.2, S.box.l * .75)) set.push(list[j]); const mark = Math.min(most, set.reduce((m, q) => m + q.n, 0)) + set.length * 2 - (set[0].x - set.at(-1).x) / long - Math.abs(set[0].x + set.at(-1).x - X - u.box.min.x) / long * .3; if (!best || mark > best.mark) best = { set, mark }; }
     const each = Math.ceil(most / best.set.length), cols = best.set.map((q) => { const spots = [], layers = Math.max(...q.c.map((c) => c.length)); for (let y = 0; y < layers; y++) for (const c of [...q.c].sort((a, d) => d[0].p[2] - a[0].p[2])) if (c[y] && spots.length < each) spots.push({ a: X - c[y].p[0], z: c[y].p[2], u: c[y].p[1] - s / 2, l, s, tint: c[y].q.tint, id: c[y].id, cell: q.c.indexOf(c) }); return { a: X - q.x, spots }; });
     const got = { cols, dim: [l, s], turn, loads: cols.reduce((m, c) => m + c.spots.length, 0) }; if (!out || got.loads * l * s * s > out.loads * out.dim[0] * out.dim[1] ** 2) out = got;
   }
@@ -113,25 +119,27 @@ function free({ roof: above, gates, turns }, S, X, path, how) {
 // rack: containers hang outside. cols: one place along the ship for each column of the deck, each with spots, the first to go comes first: { a, z, u (bottom), l, s, tint, id (number in info.units), cell }
 // door: containers are inside, or armour covers them from every side. cols: one door for each column, with one spot that never fills: { a, z, u (floor of the room), lip (height of the door), hold (number in info.holds) }. room: false when the hull has only a closed hatch
 // A spot is used only when nothing is above it: a worker comes straight down. dim: size of one container. ties: places on the fixed hull for hoses, arms and the gangway, each with its line (path). crew: a free place for people, on a ship that waits (no roll). No place at all: null, and the ship does not trade
-export function measure(u, size, most = 30, S = SIZES[size]) { // most: loads that this class of ship trades at one visit
+// measuring() rests between its parts, so that the page can draw while it runs; measure() does all of it at once
+export const measure = (...a) => all(measuring(...a));
+export function* measuring(u, size, most = 30, S = SIZES[size]) { // most: loads that this class of ship trades at one visit
   const b = u.box, X = b.max.x, len = X - b.min.x, n = S.deck.cols; let best = null, kind = 'rack';
-  for (const t of rolls(u.info.units || [])) { const g = lifts(u, S, most, t); if (g && (!best || g.loads > best.loads * 1.25)) best = g; if (best?.loads >= most * .8) break; }
+  for (const t of rolls(u.info.units || [])) { yield* view(u, t); const g = lifts(u, S, most, t); yield; if (g && (!best || g.loads > best.loads * 1.25)) best = g; if (best?.loads >= most * .8) break; }
   // cargo inside: real rooms first. Also for a ship that shows containers but keeps them in a cage: a crane gets only a few of them out
   const low = S.box.l * .62 + S.off - S.box.s * 1.6, door = () => {
     const { place, roof, turns } = look(u, 0), all = (u.info.holds || []).map((h, id) => ({ ...h, id, p: place(h.p) })).filter((h) => { const [x, y, z] = h.p, s = h.s * .92; return (!h.up || h.up[1] > .99) && roof(x - h.l * .46, x + h.l * .46, z - s * .42, z + s * .42) <= y + s * .24 && turns(x - h.l / 2 - 1, x + h.l / 2 + 1) < Math.hypot(y, z) - .5 && Math.abs(z) + s / 2 <= low && h.l <= S.box.l && s <= S.box.s; }).sort((x, y) => y.p[0] - x.p[0]), rooms = all.filter((h) => h.room), d = rooms.length ? rooms : all, from = Math.max(0, Math.floor((d.length - n) / 2));
     return d.length ? { turn: 0, room: rooms.length > 0, dim: [d[0].l, d[0].s * .92], cols: d.slice(from, from + n).map((h) => ({ a: X - h.p[0], spots: [{ a: X - h.p[0], z: h.p[2], u: h.room ? place(h.floor)[1] : h.p[1], lip: h.p[1], s: h.s, hold: h.id }] })) } : null; };
-  if (!best || best.loads < most * .3) { const d = door(); if (d && (!best || d.room)) { kind = 'door'; best = d; } } if (!best) return null;
-  const { cols, dim, turn } = best, view = look(u, turn), { roof, gates, hull, turns, wide, z1 } = view, busy = (a) => cols.some((c) => Math.abs(c.a - a) < dim[0] / 2 + dim[1] * .6), lo = cols[0].a, hi = cols.at(-1).a, out = dim[0] / 2 + dim[1] * .8, step = Math.min(S.box.s * .7, len / 28);
+  if (!best || best.loads < most * .3) { yield* view(u, 0); const d = door(); if (d && (!best || d.room)) { kind = 'door'; best = d; } } if (!best) return null;
+  yield* view(u, best.turn); yield* view(u, 0); const { cols, dim, turn } = best, seen1 = look(u, turn), { roof, gates, hull, turns, wide, z1 } = seen1, busy = (a) => cols.some((c) => Math.abs(c.a - a) < dim[0] / 2 + dim[1] * .6), lo = cols[0].a, hi = cols.at(-1).a, out = dim[0] / 2 + dim[1] * .8, step = Math.min(S.box.s * .7, len / 28);
   const middle = cols.reduce((m, c, i) => m + c.a + S.tube - column(S, i), 0) / cols.length, last = column(S, n - 1) + S.box.l * .3, shift = Math.max(0, S.tube + hi - last, Math.min(middle, S.tube + lo - S.box.l * .3)), size0 = { wide: Math.max(wide, look(u, 0).wide), shift, dim };
   // Hoses, arms and the gangway: each needs a free place on the fixed hull beside the cargo, and its whole line must be clear of the ship and of everything that turns. First past the last column, then before the first one, then between them
   const want = [...Array(S.lines).fill('hose'), 'arm', 'walk', 'arm'], got = [], ties = [];
-  let apart = len * .16; const grip = (a, how) => { if (a < len * .03 || a > len * .97 || busy(a)) return; const x = X - a, e = .8; for (let z = Math.min(z1, low) * .9; z > -low * .5; z -= Math.max(1, S.box.s * .2)) { const y = hull(x - e, x + e, z - e, z + e); if (y < -1e8 || Math.max(roof(x - e * 2, x + e * 2, z - e * 2, z + e * 2), gates(x - e * 2, x + e * 2, z - e * 2, z + e * 2)) > y + .4 || Math.hypot(y, z) < wide * .12 || turns(x - 2, x + 2) >= Math.hypot(y, z)) continue; const t = { a, z, u: y }, path = way(S, size0, t, how); if (free(view, S, X, path, how) && !path.some((p, i) => i && cols.some((c) => { const q = c.a + S.tube, w = dim[0] / 2 + dim[1] * .3; return Math.min(p[0], path[i - 1][0]) < q + w && Math.max(p[0], path[i - 1][0]) > q - w; }))) {
+  let apart = len * .16; const grip = (a, how) => { if (a < len * .03 || a > len * .97 || busy(a)) return; const x = X - a, e = .8; for (let z = Math.min(z1, low) * .9; z > -low * .5; z -= Math.max(1, S.box.s * .2)) { const y = hull(x - e, x + e, z - e, z + e); if (y < -1e8 || Math.max(roof(x - e * 2, x + e * 2, z - e * 2, z + e * 2), gates(x - e * 2, x + e * 2, z - e * 2, z + e * 2)) > y + .4 || Math.hypot(y, z) < wide * .12 || turns(x - 2, x + 2) >= Math.hypot(y, z)) continue; const t = { a, z, u: y }, path = way(S, size0, t, how); if (free(seen1, S, X, path, how) && !path.some((p, i) => i && cols.some((c) => { const q = c.a + S.tube, w = dim[0] / 2 + dim[1] * .3; return Math.min(p[0], path[i - 1][0]) < q + w && Math.max(p[0], path[i - 1][0]) > q - w; }))) {
       // the head of the gear needs hull under it, all round when the ship has such a place (first round), else at least in the middle
-      const r = Math.min(3, thick(S, how) * .8), P = []; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) P.push([x + i * r / 2, z + j * r / 2]); const H = view.exact(P), all = P.map(([px, pz], k) => ({ x: px, z: pz, u: H[k], d: Math.hypot(px - x, pz - z) })).filter((q) => Math.abs(q.u - y) < 1).sort((p, q) => p.d - q.d);
+      const r = Math.min(3, thick(S, how) * .8), P = []; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) P.push([x + i * r / 2, z + j * r / 2]); const H = seen1.exact(P), all = P.map(([px, pz], k) => ({ x: px, z: pz, u: H[k], d: Math.hypot(px - x, pz - z) })).filter((q) => Math.abs(q.u - y) < 1).sort((p, q) => p.d - q.d);
       if (apart) { if (!all.length || all[0].d > 0 || [2, 10, 14, 22].some((k) => Math.abs(H[k] - all[0].u) > .5 + r * .5)) continue; all.length = 1; }
-      for (const q of all.slice(0, 3)) { const t = { a: X - q.x, z: q.z, u: q.u }, path = way(S, size0, t, how); if (free(view, S, X, path, how)) return { ...t, path }; } } } };
+      for (const q of all.slice(0, 3)) { const t = { a: X - q.x, z: q.z, u: q.u }, path = way(S, size0, t, how); if (free(seen1, S, X, path, how)) return { ...t, path }; } } } };
   const seek = (a) => { if (got.length >= want.length || !ties.every((q) => Math.abs(q.a - a) >= step * 1.9)) return; for (const how of new Set(want.filter((_, i) => !got.includes(i)))) { if (how === 'arm' && ties.some((q) => q.how === how && Math.abs(q.a - a) < apart)) continue; const t = grip(a, how); if (!t) continue; const i = want.findIndex((w, k) => w === how && !got.includes(k)); got.push(i); ties.push({ ...t, how, i }); return; } };
-  for (let k = 0; k < 2; k++, apart = 0) { const fine = k ? step / 3 : step; for (let i = 0; i < len / fine && got.length < want.length; i++) for (const a of [hi + out + i * fine, lo - out - i * fine]) seek(a); for (let a = lo; a < hi; a += fine) seek(a); } // the two arms far from each other when the hull lets them
+  for (let k = 0; k < 2; k++, apart = 0) { const fine = k ? step / 3 : step; for (let i = 0; i < len / fine && got.length < want.length; i++) for (const a of [hi + out + i * fine, lo - out - i * fine]) { seek(a); yield; } for (let a = lo; a < hi; a += fine) { seek(a); yield; } } // the two arms far from each other when the hull lets them
   ties.sort((a, b) => a.i - b.i);
   const flat = look(u, 0); let crew = null; for (const f of [.2, .3, .12, .4, .5, .6, .75]) { const x = X - len * f, y = flat.roof(x - 5, x + 5, -4, 4); if (y > 0 && flat.turns(x - 8, x + 8) < y) { crew = { a: len * f, u: y }; break; } }
   return { len, wide: size0.wide, kind, room: !!best.room, turn, dim, cols, ties, crew: crew || { a: len * .3, u: flat.wide }, mid: (b.max.x + b.min.x) / 2, shift, reach: Math.max(...cols.flatMap((c) => c.spots.map((q) => q.z))) };

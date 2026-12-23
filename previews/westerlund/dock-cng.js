@@ -10,7 +10,7 @@ export const TICK = .1, FAR = 14000;
 // seconds in each state. free and work are chosen again for each visit
 export const TIME = { approach: 90, slide: 45, open: 5, close: 5, back: 45, leave: 90 }, STATE = { approach: 'on approach', slide: 'moving into its place', open: 'opening', work: 'bodies cross', close: 'closing', back: 'moving out', leave: 'leaving', wait: 'waiting outside' };
 const NEXT = { free: 'approach', approach: 'slide', slide: 'open', open: 'work', work: 'close', close: 'back', back: 'leave', leave: 'free' }, OUTSIDE = { free: 'approach', approach: 'wait', wait: 'open', open: 'work', work: 'close', close: 'leave', leave: 'free' };
-const NAMES = { ship1: 'Point of Order', ship2: 'Casting Vote', ship3: 'Joint Session', heavy: 'Second Reading', carrier: 'Delegation' };
+const NAMES = { ship1: 'Point of Order', ship2: 'Casting Vote', ship3: 'Joint Session', ship4: 'Plenary', heavy: 'Second Reading', carrier: 'Delegation' };
 // a group: 3 by 6 bodies. SPEED: metres per second. GAP: seconds between two groups. BEAT: seconds for one block from one body to the next. LINK: metres between two bodies of the chain
 export const GROUP = { wide: 3, long: 6, side: 4.6, step: 5.4 }, SPEED = 4.5, GAP = 13, BEAT = 1.7, LINK = 8;
 export class Dock {
@@ -41,9 +41,9 @@ export class Dock {
 
 // ---------- drawing. Limits: one draw call for all bodies, one for all blocks, one for all slits
 const MOST = { body: 330, block: 90, slit: 60, still: 170, fly: 48 }, WING = 6, WINGS = 8;
-const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [44, 122], z: .82, w: 3.4 }, ship3: { y: [-600, -500], z: .87, w: 4.6 }, heavy: { y: [40, 128], z: .85, w: 3 }, carrier: { y: [-300, -190], z: .85, w: 3 } }; // the slit on a ship, near its side corner. z: share of the half width there
-const DEEP = { ship1: 60, ship2: 370, ship3: 450, heavy: 280, carrier: 225 }, KEY = { ship1: 'f2-cngAship1', ship2: 'f2-cngAship2', ship3: 'f2-cngAship3', heavy: 'f2-cngCship1', carrier: 'f2-cngCcarrier1', proxy: 'f2-cngCfighter1', guest: 'f2-spcAship1', shuttle: 'f2-spcAcraft1' }; // the key of each model in the list of the page
-const OUTER = [null, [2240, 1500, -120], [500, 640, -120], [700, 720, -120], [-700, 66, -20, 70], [-2300, 560, -120]]; // the place of the guest: height and side, by station, how far to the side of it the lock is, and how far up
+const SLIT = { ship1: { y: [10, 62], z: .8, w: 1.7 }, ship2: { y: [7, 30], z: .82, w: 3 }, ship3: { y: [430, 530], z: .8, w: 3 }, heavy: { y: [170, 250], z: .8, w: 2.4 }, carrier: { y: [-240, -130], z: .85, w: 3 }, ship4: { y: [1300, 1600], z: .82, w: 7 } }; // the slit on a ship, near its side corner. z: share of the half width there. The side points of a star are flat, so its slits are short, or they are in its slim upper arm
+const DEEP = { ship1: 60, ship2: 95, ship3: 260, heavy: 125, carrier: 220, ship4: 1500 }, KEY = { ship1: 'f2-cngAship1', ship2: 'f2-cngAship2', ship3: 'f2-cngAship3', ship4: 'f2-cngAship4', heavy: 'f2-cngCship1', carrier: 'f2-cngCcarrier1', proxy: 'f2-cngCfighter1', guest: 'f2-spcAship1', shuttle: 'f2-spcAcraft1' }; // the key of each model in the list of the page
+const OUTER = [null, [-4200, 900, -120], [1000, 800, -120], [1500, 1000, -120], [1000, 150, -20, 70]]; // the place of the guest: height and side, by station, how far to the side of it the lock is, and how far up
 let T, Kit, M, C, Site; const load = async () => { if (!T) [T, { Kit, M }, C, Site] = await Promise.all([import('three'), import('./kit.js'), import('./fleet-cng.js'), import('./station-cng.js')]); };
 
 const slitMaterial = () => new T.ShaderMaterial({ side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
@@ -68,7 +68,7 @@ export class CongressPort {
   constructor({ el, change, aim }) { this.el = el; this.change = change; this.aim = aim; this.kept = new Map(); this.look = 'berth'; this.index = 0; this.speed = 1; this.acc = 0; }
   get on() { return !!this.g; }
   // the ships that come here, one ship of humans that stays outside, and its shuttle. need: the places that each station has
-  static guests(home, size) { const need = [null, ['ship1', 'ship2', 'ship3'], ['ship1', 'ship2'], ['ship1', 'ship2', 'heavy', 'ship3', 'carrier', 'proxy'], ['ship2'], ['ship2']][size]; return [...need, 'guest', 'shuttle'].map((k) => { const [, f, lang, key] = /^(f2-...)(.)(.+)$/.exec(KEY[k]); return { f, lang, key, cls: 0, ride: k === 'shuttle' || k === 'proxy' }; }); }
+  static guests(home, size) { const need = [null, ['ship1', 'ship2', 'ship3', 'ship4'], ['ship1', 'ship2'], ['ship1', 'ship2', 'heavy', 'ship3', 'carrier', 'proxy'], ['ship2']][size]; return [...need, 'guest', 'shuttle'].map((k) => { const [, f, lang, key] = /^(f2-...)(.)(.+)$/.exec(KEY[k]); return { f, lang, key, cls: 0, ride: k === 'shuttle' || k === 'proxy' }; }); }
   async ready() { await load(); }
 
   open(key, station, fleet, size, ships) {
@@ -86,7 +86,7 @@ export class CongressPort {
     this.lamp = new T.PointLight('#ffdcae', 0, 0, 1.25); this.g.add(this.lamp); // the light that falls out of the slits of the place in view. One lamp, no shadow
     this.index = min(this.index, seats.length - 1); if (port.seats[this.index].state === 'free') this.index = max(0, port.seats.findIndex((x) => x.state === 'work')); this.update(); if (this.look !== 'all') this.aim(this.side()); return this.g;
   }
-  close() { if (!this.g) return; for (const m of [this.body, this.block, this.slits, this.lock, this.still, this.fly]) { m?.geometry.dispose(); if (!m?.userData.lent) m?.material.dispose(); m?.dispose?.(); } this.lock = this.van = null; this.g.removeFromParent(); this.g = null; }
+  close() { if (!this.g) return; for (const s of this.seats) s.v?.free?.(); this.van?.v?.free?.(); for (const m of [this.body, this.block, this.slits, this.lock, this.still, this.fly]) { m?.geometry.dispose(); if (!m?.userData.lent) m?.material.dispose(); m?.dispose?.(); } this.lock = this.van = null; this.g.removeFromParent(); this.g = null; }
 
   // finds the two faces on each side of a place and puts a slit in each
   survey(q) {
