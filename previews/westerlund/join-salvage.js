@@ -1,7 +1,7 @@
 // Salvage, towing and refit in the one world (contract: docs/tasks/westerlund-world.md). The rules stay in salvage.js and tow.js. No drawing. Tests: join-salvage.test.mjs
 // my: { wrecks: { ship: its ledger }, job: { ship, until } | null, hauls: [ships on the line], news: what the last day of work brought }
 // A wreck is a ship of the world with the state 'wreck'. Its hold is the hold in the world; hull and parts are in the ledger. Out of it come plate, machine parts and nevenite
-// It says: module.saved { ship or at, part, share, hurt, kg, tier, cls, level, fleet, from } for join-yard.js, which keeps the list · module.broken { part, from } · confront { ship, at, asks, claim } when somebody stops the work · rescue.fact for the leaders · salvage.demi { thing } · salvage.fixed { ship }
+// It hears: module.filled { ship, place, part, share, hurt, kg } from join-yard.js. It says: module.saved { ship or at, part, share, hurt, kg, tier, cls, level, fleet, from } for join-yard.js, which keeps the list · module.broken { part, from } · confront { ship, at, asks, claim } when somebody stops the work · rescue.fact for the leaders · salvage.demi { thing } · salvage.fixed { ship }
 import * as R from './salvage.js';
 import * as T from './tow.js';
 import * as D from './rescue-data.js';
@@ -72,6 +72,8 @@ const parts = (w, rec) => rec.mods.filter((m) => R.savable(rec, m)).map((m) => (
 // new parts into a ship of the player that flies
 const bare = (w, my, s) => { const rec = my.wrecks[s]?.prize ? structuredClone(my.wrecks[s]) : guess(w, s, true); rec.reactor = 'ok'; rec.hull = rec.frame; rec.pieces = []; rec.slag = 0; for (const m of rec.mods) if (m.hurt < 1) { m.hurt = 0; delete m.off; delete m.patch; } return rec; };
 function refill(w, my, x, s) { const S = w.ships[s], M = me(w); if (w.sys.me.meet) return FIRST; if (!M || M.at == null || w.sys.me.trip || S.at !== M.at) return { ok: false, why: 'This ship is not here.' }; if (!S.gone?.length) return { ok: false, why: 'No part is missing.' }; const rec = bare(w, my, s), q = bill(w, { wrecks: { [s]: rec } }, s, true); if (!q.ok) return { ok: false, why: q.why }; if ((w.money.me || 0) < q.cr) return { ok: false, why: `The yard asks for ${q.cr} credits.` }; const n = needs(q); for (const g in n) if ((w.places[S.at].store[g] || 0) < n[g]) return { ok: false, why: `The yard has too little ${g === 'plate' ? 'plate' : 'machine parts'} now.` }; for (const g in n) x.use(S.at, g, n[g], 'refit'); x.pay('me', w.places[S.at].own, q.cr, 'refit'); const was = missing(S); x.set(s, { gone: [] }); x.mend(s, was); if (my.wrecks[s]?.prize) delete my.wrecks[s]; return { ok: true, days: q.days, credits: -q.cr }; }
+// can this module go into this empty place of a ship of the player? The same part, and all of it
+const fits = (w, { ship: s, place, part, share }) => { const S = w.ships[s], p = HULLS[S?.hull]?.parts[place]; return !!p && S.own === 'me' && S.state === 'fit' && !!S.gone?.includes(place) && p.part === part && share >= p.share * .999; };
 const needs = (q) => ({ plate: q.hull, parts: sum(q.list, (l) => l.kg) });
 
 export default {
@@ -82,6 +84,8 @@ export default {
     'fight.end'(w, my, x, e) { if (!e.mine) return; for (const s of e.lost) { const rec = e.ships?.[s]?.salvage; if (rec && w.ships[s]?.state === 'wreck') my.wrecks[s] = room4(w, my, { ...rec, day: w.day, winner: e.won === 0 ? null : w.ships[e.sides[1][0]]?.own ?? null }); }
       if (e.won === 0) for (const s of e.taken) if (w.ships[s]?.own === 'me' && HULLS[w.ships[s].hull]) { const rec = e.ships?.[s]?.salvage || guess(w, s, true); my.wrecks[s] = room4(w, my, { ...rec, day: w.day, winner: null, prize: true, known: true, people: [], bodies: 0, ammo: 0, reactor: 'ok', had: MAIN.filter((k) => has(rec, k)) }); } },
     pay(w, my, x, e) { if (e.from !== 'me' || e.why !== 'toll') return; for (const s in my.wrecks) if (w.ships[s] && w.me.at != null && hexAt(w, s) === hexAt(w, w.me.ship) && !my.wrecks[s].paid.includes(e.to)) my.wrecks[s].paid.push(e.to); }, // who was paid lets the player work
+    // the yard put a saved module into an empty place. Only this file writes `gone` and the wear that comes from it
+    'module.filled'(w, my, x, e) { if (!fits(w, e)) return; const S = w.ships[e.ship], was = missing(S), rec = my.wrecks[e.ship], p = HULLS[S.hull].parts[e.place], kg = e.kg > 0 ? e.kg : 0; if (rec) { const dead = rec.mods.findIndex((m) => m.i === e.place); if (dead >= 0) { rec.out += rec.mods[dead].kg; rec.mods.splice(dead, 1); } rec.mods.push({ i: e.place, part: p.part, kind: p.kind, share: p.share, kg, hurt: Math.max(0, Math.min(.99, e.hurt || 0)), at: 'main' }); rec.in += kg; if (rec.had && MAIN.includes(p.kind) && !rec.had.includes(p.kind)) rec.had.push(p.kind); } x.set(e.ship, { gone: S.gone.filter((i) => i !== e.place) }); x.mend(e.ship, Math.max(0, was - missing(S))); },
     leave(w, my, x, e) { if (e.ship === w.me.ship) my.job = null; },
     arrive(w, my, x, e) { if (!my.hauls.includes(e.ship)) return; x.set(e.ship, { state: 'wreck' }); my.hauls = my.hauls.filter((s) => s !== e.ship); },
   },
@@ -106,7 +110,7 @@ export default {
     bodies(w, my, x, { ship: s, how = 'home' }) { const no = guard(w, my, s); if (no) return no; if (!['home', 'robbed'].includes(how)) return { ok: false, why: 'This is not possible.' }; const rec = ledger(w, my, s); if (!rec.bodies) return { ok: false, why: 'Nobody is left there.' }; if (how === 'home' && w.places[w.ships[s].at]?.own === rec.fleet && !rec.towed) return { ok: false, why: 'Their own people bury them here.' }; const n = rec.bodies, was = who(w).cr, Q = act(w, my, x, s, how); if (Q.cr > was) x.pay(null, 'me', Q.cr - was, 'from the dead'); return { ok: true, days: 1, bodies: n, credits: Math.max(0, Q.cr - was) }; },
     back(w, my, x, { ship: s }) { const no = guard(w, my, s); if (no) return no; const rec = ledger(w, my, s); if (w.places[w.ships[s].at]?.own !== rec.fleet) return { ok: false, why: 'Its people are not here.' }; if (!rec.towed || my.lost[s] || w.ships[s].own !== 'me') return { ok: false, why: 'You did not bring it here.' }; act(w, my, x, s, 'back'); x.scrap(s); delete my.wrecks[s]; return { ok: true }; },
   },
-  asks: { modules: (w, my, { ship }) => (my.wrecks[ship]?.known ? parts(w, my.wrecks[ship]) : null), wreck: (w, my, { ship }) => (my.wrecks[ship] ? { worth: Math.round(R.wreckWorth(my.wrecks[ship])), hull: my.wrecks[ship].hull / my.wrecks[ship].frame } : null) },
+  asks: { fits: (w, my, q) => fits(w, q), modules: (w, my, { ship }) => (my.wrecks[ship]?.known ? parts(w, my.wrecks[ship]) : null), wreck: (w, my, { ship }) => (my.wrecks[ship] ? { worth: Math.round(R.wreckWorth(my.wrecks[ship])), hull: my.wrecks[ship].hull / my.wrecks[ship].frame } : null) },
   // after a fight that the player saw: the true state of a ship that was lost or taken
   look(battle, side) { const o = battle.over, S = battle.sides[side]; return o && o.winner != null && o.winner !== side && !/leaves|breaks off/.test(o.how) ? slim(R.wreckOf(S, { seed: S.ship.id })) : null; },
   view(w, my) {
