@@ -33,3 +33,22 @@ No crash, no lost kg (balance under 1e-13), and no place where a player could do
 Rescue: 6 pods in 48 games. Demiurge pieces: 3 taken in 6 seeker games, and the piece did nothing that the player can order in 32 of 32 tries. Yard: 14 of 48 tries for a new ship stop at the standing for the small Folder engine.
 
 **Proposal, most effect first:** (1) an act to attack a ship at the same place, and more pirates near trade lanes; (2) `quest.done` with the faction of the giver, heard by the leaders as a good deed; (3) quests that need a ship keep it at its place until the player comes; (4) loot and bounties for a won fight; (5) a price that falls faster when one player sells, and mined goods worth more.
+
+## After the repairs of part A (2026-12-23)
+
+World: the joined head cc60e2c4 with real pirates, crew, wages, gates and rescue, plus the leaders fbec1d85 and the repairs on `claude/westerlund-campaigns`. The same 48 games. The players learned the new acts, and their odds in a fight follow the strength of both ships. So the two tables differ in three things: the world, the players and the repairs. Middle of 6 seeds, credits:
+
+| Player | Day 90, before | Day 90, now | Day 730, before | Day 730, now | Now it also |
+|---|---|---|---|---|---|
+| Trader | 381,000 | 271,000 | 2,900,000 | 1,574,000 | |
+| Builder | 334,000 | 200,000 | 1,300,000 | 1,519,000 | |
+| Pirate | 39,000 | 102,000 | 2,000 | 792,000 | robs loads and sells news |
+| Miner | 46,000 | 107,000 | 58,400 | 508,000 | gets rare metals or gas from each dig, and sells its finds |
+| Quester | 228,000 | 163,000 | 467,000 | 451,000 | |
+| Fighter | 37,000 | 86,000 | 1,000 | 177,000 | stands watch for ports; 4 to 8 fights |
+| Joiner | 23,000 | 51,000 | 63,000 | 126,000 | took the first step to an office in 1 of 6 games |
+| Seeker | 35,000 | 51,000 | 44,000 | 0 | finds the home world, then has no income |
+
+**Against the plan.** Met: day 90 (the trader has 2.6 times the middle of all trades; the limit is 3); no crash, no lost kg. Not met: after 730 days the richest has 8.9 times the poorest of the six trades that live from money (limit 5); the fighter has 4 to 8 fights and not 15, because only 2 to 4 pirate ships live in the system, and it ends under 222,500; the joiner takes the first step in 1 game of 6 (goal 3). The seeker does not live.
+**Still open.** (1) Prices for large sums, with the economy session. (2) More pirates near the lanes, or more enemies away from home: a number of the pirates or the war. (3) An income for who searches. (4) The offices.
+
