@@ -43,9 +43,12 @@ const share = (L) => L.share ?? 0;
 export function say(C, f) { const F = FACTION[f]; if (!F) return []; const w = Object.fromEntries(F.seats.map(([id, , , x]) => [id, x])); return leaders(C, f).map((L) => [L, F.rule === 'shares' ? share(L) : F.rule === 'weight' ? L.strength || 1 : f === 'spc' ? 4 * (C.sides.spc[L.side] ?? .25) : w[L.seat] ?? 1]); }
 export function policy(C, f) { const l = say(C, f), all = sum(l, ([, w]) => w) || 1, mean = (g) => sum(l, ([L, w]) => g(L) * w) / all; return { toward: Object.fromEntries(FS.filter((g) => g !== f).map((g) => [g, mean((L) => L.toward[g] ?? 0)])), values: Object.fromEntries(AXES.map((a) => [a, mean((L) => L.values[a])])), honour: mean((L) => L.honour) }; }
 
+// what a game that began before a part was built does not have yet
+export function renew(C) { C.spoke ??= {}; C.hand ??= []; C.had ??= []; C.visits ??= {}; C.bought ??= {}; C.thanks ??= []; C.wrecks ??= []; C.kilo ??= { all: {}, ally: null, shares: {}, lack: {}, works: {}, spare: {} }; return C; }
+
 // ---- a new game
 export function court({ seed = 1, of = null, mode = 'sandbox', me = {}, fs = FS } = {}) {
-  const C = { seed, mode, day: 0, fs: [...fs], me: { of, sworn: of, body: of ? FACTION[of].kind : 'person', money: 100000, power: .25, ships: 1, xenotech: 0, shares: 0, holds: [], dirt: [], robots: false, fleet: [{ hull: 'nmb-P-role1', packs: [] }], ...me }, L: {}, births: {}, sides: {}, backs: [], funds: {}, shown: {}, decreed: {}, start: {}, chair: {}, news: {}, book: {}, past: {}, sees: {}, mail: [], truth: [], log: [], next: {}, ties: {}, weary: {}, gates: {}, shut: {}, passage: {}, push: {}, freed: {}, debts: {}, grants: {}, promises: [], ways: {}, quest: {}, harm: {}, office: null, unrest: 0, hunts: {}, orders: {}, talks: {}, invites: {}, float: null, bids: [], seen: 0, kilo: { all: {}, ally: null, shares: {}, lack: {}, works: {}, spare: {} } };
+  const C = { seed, mode, day: 0, fs: [...fs], me: { of, sworn: of, body: of ? FACTION[of].kind : 'person', money: 100000, power: .25, ships: 1, xenotech: 0, shares: 0, holds: [], dirt: [], robots: false, fleet: [{ hull: 'nmb-P-role1', packs: [] }], ...me }, L: {}, births: {}, sides: {}, backs: [], funds: {}, shown: {}, decreed: {}, start: {}, chair: {}, news: {}, book: {}, past: {}, sees: {}, mail: [], truth: [], log: [], next: {}, ties: {}, weary: {}, gates: {}, shut: {}, passage: {}, push: {}, freed: {}, debts: {}, grants: {}, promises: [], ways: {}, quest: {}, harm: {}, office: null, unrest: 0, hunts: {}, orders: {}, talks: {}, invites: {}, float: null, bids: [], seen: 0 }; renew(C);
   for (const f of fs) { C.news[f] = {}; C.book[f] = {}; C.past[f] = []; C.sees[f] = {}; C.weary[f] = 0; C.harm[f] = 0; start(C, f); const F = FACTION[f], fam = Object.keys(F.families || {}); for (const [seat, , n] of F.seats) for (let i = 0; i < n; i++) place(C, f, seat, seat === 'member' ? i + 1 : i, { family: fam[i] }); /* the President has number 0 */ if (F.term) C.next[f] = Math.round(F.term * (.35 + .65 * rnd(C, 'term', f))); elect(C, f, true); }
   C.log.length = 0; return C;
 }
@@ -90,7 +93,7 @@ export function leave(C, L, why, by = null) {
 }
 // law of nature, a sample: the risk of death doubles about each 8 years of life after 50. A digital mind has no age, only a core that can break. The old pilots die in fights
 const risk = (C, L) => (L.f === 'asi' ? 0 : L.kind === 'body' ? .00006 : L.f === 'mma' ? .0005 : 3e-5 * 2 ** ((age(C, L) - 50) / 8));
-export function lives(C) {
+export function lives(C) { if (C.day % 20 === 0) for (const L of Object.values(C.L)) { for (const g in L.toward) L.toward[g] = round(L.toward[g]); L.born = Math.round(L.born); } /* long numbers only make the save large */
   for (const L of Object.values(C.L)) { if (isMe(L) || !C.L[L.id]) continue; if (rnd(C, 'life', C.day, L.id) < risk(C, L)) leave(C, L, L.f === 'mma' ? 'did not come back, and the core is lost' : 'dies'); else if (L.leaves && L.leaves <= C.day) leave(C, L, 'retires from the Council'); else if (L.f === 'spc' && age(C, L) > 80) leave(C, L, 'gives the chair to a younger one'); }
   for (const f of C.fs) if (C.next[f] === C.day) { C.next[f] += FACTION[f].term; elect(C, f); }
 }
