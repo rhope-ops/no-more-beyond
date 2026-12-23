@@ -203,7 +203,7 @@ export class Crew {
 export const WHO = { exu: 'suit', spc: 'suit', jsn: 'suit', uic: 'suit', nmb: 'oversuit', gfd: 'steward', cng: 'member', mma: 'reacher' };
 // a crew of many kinds: [body, size], one line for each tenth of the crew (the shares are those of doctrine.js)
 const KIN = { uic: [['suit', 1], ['xeno', 1.1], ['suit', .94], ['cyborg', 1], ['meta', 1.06], ['suit', 1.03], ['xeno', 1.07], ['cyborg', .97], ['suit', .97], ['meta', 1.09]] };
-const place = (w) => { if (typeof w === 'number') return abs(floor(w)); let h = 7; for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w.charCodeAt(i), 0x01000193) >>> 0; return h ^ (h >>> 13); };
+const place = (w) => { if (typeof w === 'number') return abs(floor(w)); let h = 7; for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w.charCodeAt(i), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
 // A crew that comes when its mesh is ready; until then it draws nothing. at(matrix, clip, phase, o) puts one figure. o.tool: with the tool in its hand. o.who: a number or a name that stays with one person, so that a mixed crew does not change bodies
 export class Gang {
   constructor(scene, fleet, n, o = {}) { this.gone = false; this.g = new THREE.Group(); scene.add(this.g); this.kin = o.name ? null : KIN[fleet]; this.crews = {}; const name = o.name || WHO[fleet], names = this.kin ? [...new Set(this.kin.map((k) => k[0]))] : name ? [name] : [], add = (f) => (this.gone ? null : new Crew(this.g, f, n, o));
