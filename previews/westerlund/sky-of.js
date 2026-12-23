@@ -48,6 +48,9 @@ export function lookOf(w, f) { const k0 = `${f}:0,0`, { y, b } = parse(k0), S = 
 export function heightOf(w, k, kind = content(w, k).kind) { if (kind === 'ring' || kind === 'moon' || parse(k).b === 'o') return 0; const r = make.dice(`${w.systems[parse(k).y].seed}/${k}`, 'height'); return n(r.sign() * r.in(...HIGH)); }
 const seen = (R, at) => { const d = len(at); return { R: n(R), at: nn(at), dist: n(d), dir: nn(unit(at)), half: n(wide(R, d)) }; };
 
+// a turn of the map for a view that looks along -z: the body stands some degrees right (+) or left (-) of the middle. Of these sides the one with the star more behind the eye wins. Three rows, a pure turn about y
+export function ahead(sky, sides = [16, -16]) { const at = sky.body?.dist ? sky.body.dir : sky.star.dir.map((v) => -v), a = Math.atan2(at[0], -at[2]), row = (t) => { const c = n(Math.cos(t - a)), s = n(Math.sin(t - a)); return [[c, 0, n(-s)], [0, 1, 0], [s, 0, c]]; }, all = sides.map((q) => row(Math.sign(q) * Math.max(Math.abs(q), (sky.body?.half || 0) * .7) * D2R)); return all.sort((p, q) => dot(q[2], sky.star.dir) - dot(p[2], sky.star.dir))[0]; }
+
 export function skyOf(w, k) {
   const { y, b } = parse(k), S = w.systems[y], kind = content(w, k).kind, body = bodyOf(w, k), L = body && lookOf(w, k.slice(0, k.indexOf(':'))), turn = L ? L.turn : SAME, h = heightOf(w, k, kind), here = centre(w, k), back = backOf(w, y);
   const star = L ? { ...L.star, dir: L.dir } : { ...starAt(S.star, Math.max(len(here), .02 * EDGE)), dir: len(here) ? nn(unit(here.map((x) => -x))) : [0, 1, 0] };
