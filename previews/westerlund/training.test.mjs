@@ -31,3 +31,4 @@ test('a bad pilot is promoted too, and pays for it', () => {
   const [best, poor] = [outcome(all), outcome(none)]; assert.ok(best.debt < poor.debt && best.crew > poor.crew && poor.title === 'Promoted'); assert.equal(OUTCOMES.at(-1).from, 0);
   assert.ok(holds(['speed', '<', 1], { 'speed:carrier': .5 }, 'carrier'));
 });
+test('the first mission explains the small shield in two short sentences, and the film says the same', async () => { const { readFileSync } = await import('node:fs'), two = 'tops the first hits. When it is full, it is off for 8 seconds.'; assert.ok(MISSIONS[0].goal.includes(two)); assert.ok(PLAY.clamp.steps.some((s) => s.say.endsWith(two))); assert.ok(readFileSync(new URL('show-world-campaign.js', import.meta.url), 'utf8').includes(`'Small shield', 'It s${two}'`)); });

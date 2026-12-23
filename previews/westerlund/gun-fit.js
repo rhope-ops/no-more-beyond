@@ -69,8 +69,6 @@ export const FIT = {
   'nmb R role5': {'Point defence@66,12,21': {up: 0.45, amp: 0.7}, 'Point defence@66,-24,0': {up: 0.45, amp: 0.7}, 'Point defence@66,12,-21': {up: 0.45, amp: 0.7}},
   'nmb R role8': {'Railgun@-62,64,0': {up: 0.03}, 'Railgun@-62,-32,55': {up: 0.03}, 'Railgun@-62,-32,-55': {up: 0.03}, 'Missile cells@60,-34,58': {up: 1.5}, 'Missile cells@60,-34,-58': {up: 1.5}, shut: '9-12,21-24'},
   'nmb R role10': {'Point defence@620,122,110': {up: 0.25}, 'Point defence@620,122,-110': {up: 0.25}, 'Point defence@620,-122,110': {up: 0.25}, 'Point defence@620,-122,-110': {up: 0.25}, 'Missile cells@420,154,0': {up: 0.3}, 'Missile cells@420,-154,0': {up: 0.3}},
-  'gfd A station1': {'Point defence@-54,0,56': {up: 0.34}, 'Point defence@-54,0,-56': {up: 0.34}},
-  'gfd A station2': {'Crane@-374,106,300': {up: 1.92, amp: 0.2}, 'Crane@-158,106,300': {up: 2.15, amp: 0.23, s: 0.61}, 'Crane@-374,106,-300': {up: 1.92, amp: 0.2}, 'Crane@-158,106,-300': {up: 2.15, amp: 0.23, s: 0.61}},
   'gfd B station2': {'Railgun@140,-87,-50': {up: 1.4, amp: 0.2, s: 0.61}, 'Railgun@140,87,-50': {up: 1.4, amp: 0.2, s: 0.61}, 'Railgun@140,0,100': {up: 1.4, amp: 0.2, s: 0.61}},
 };
 const shut = new Map(), numbers = (t) => { if (!shut.has(t)) shut.set(t, new Set(t.split(',').flatMap((q) => { const [a, b = a] = q.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); }))); return shut.get(t); };
