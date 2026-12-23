@@ -5,6 +5,7 @@ import { rests } from './show-rest.js';
 import { PARTS as TABLE } from './parts.js';
 import { ship as living, word, FIELD } from './yard-life.js';
 import { SHIELD } from './battle.js';
+import { check, ofScreen } from './ship-rules.js';
 
 // ---------- the rules
 // Two classes. A component (comp: 1) sits on the hull: it takes no place of the bridge and little or no power. A module takes a place inside, power, and an AI or an interfacer.
@@ -98,7 +99,7 @@ function count(s) {
   const T = { n: s.n, mass: [s.n * FRAME.mass, s.n * FRAME.mass], mw: [0, 0], out: [0, 0], heat: [0, 0], shed: [0, 0], beds: 0, crew: 0, parts: s.list.filter((i) => !MODS[i.id].comp).length, comps: s.list.filter((i) => MODS[i.id].comp).length, beam: 0, sees: 0, hold: 0, last: 0, fund: s.fund ?? FUND[s.frame], size: 0, command: 0, lift: [0, 0], burn: [0, 0], thrust: 0, days: 6, cost: s.n * FRAME.cost, cover: [0, 0, 0, 0, 0], screen: [0, 0, 0, 0, 0], store: 0, off: 0, sink: 0, armor: 0, turn: 0, empty: [], cans: 0 };
   for (const it of s.list) { const d = MODS[it.id], hp = (it.hp?.[0] ?? 100) / 100; for (const k of ['mass', 'mw', 'out', 'heat', 'shed', 'lift']) { const v = value(s, it, k); T[k][0] += v[0]; T[k][1] += v[1]; } if (d.lift) { const l = value(s, it, 'lift'), b = value(s, it, 'burn'); T.burn[0] += l[0] * b[0]; T.burn[1] += l[1] * b[1]; }
     if (it.hp?.[1] === 0) continue; T.beds += Math.floor((d.beds || 0) * hp); T.crew += (d.crew || 0) + (it.op === 'person' ? d.seats || 1 : 0); if (it.op === 'machine') { T.mw[0]++; T.mw[1]++; } if (d.kind === 'reactor') T.size = Math.max(T.size, d.size); T.command = Math.max(T.command, d.parts || 0); T.thrust += (d.thrust || 0) * hp; T.days += d.days || 0; T.cost += d.cost; T.cans += d.cans || 0; if (d.run === 'inter' && !it.op) T.empty.push(it); else { if (d.kind === 'gun') for (const l of lanes(d, it.t)) T.cover[l]++; if (d.kind === 'flak' || d.kind === 'pd') for (const l of lanes(d, it.t)) T.screen[l]++; if (d.kind === 'decoy') for (const l of [1, 2, 3, 4]) T.screen[l]++; if (d.store) { T.store += d.store; T.off = Math.max(T.off, d.off); } } T.sink += d.sink || 0; T.hold += d.hold || 0; if (d.sees && (d.run !== 'inter' || it.op)) T.sees = Math.max(T.sees, d.sees); }
-  T.crew += s.guests || 0; T.hours = s.hours || 0; T.spent = s.spent || 0; // a refit against the clock
+  T.ship = s; T.crew += s.guests || 0; T.hours = s.hours || 0; T.spent = s.spent || 0; // a refit against the clock
   if (s.frame === 'large') { const g = Math.round(s.n * FIELD); T.mw[0] += g; T.mw[1] += g; } // artificial gravity
   T.last = T.hold && T.mw[1] ? Math.round(T.hold / T.mw[1]) : 0; // seconds on the battery
   let hot = T.heat[0]; for (const it of s.list) if (MODS[it.id].vent && it.op) { const b = Math.round(hot * MODS[it.id].vent); T.beam += b; hot -= b; }
@@ -116,7 +117,7 @@ export const limits = (T) => [['size', 'Frame, by the reactor', T.n, T.size, 'se
 // one trip of 60 AU without a gate: [best, worst]
 export function trip(T) { const f = (lift, mass, burn) => { if (!lift) return { hops: 0, kg: 0, reach: 0 }; const reach = Math.min(TRIP, REACH * lift / mass), hops = Math.ceil(TRIP / reach - 1e-9); return { hops, reach, kg: Math.round(hops * burn * mass / 1000) }; }; return [f(T.lift[1], T.mass[0], T.burn[0]), f(T.lift[0], T.mass[1], T.burn[1])]; }
 // what stops this ship from leaving. [] : it flies
-export function trouble(T) { const l = []; if (!T.size) l.push('No reactor. Nothing works.'); if (!T.command) l.push('No bridge. Nobody can fly it.'); if (!T.thrust) l.push('No drive. It stays here.'); if (T.size && T.n > T.size) l.push(`The reactor feeds ${T.size} sections. The frame has ${T.n}.`); if (T.command && T.parts > T.command) l.push(`The bridge commands ${T.command} modules. You have ${T.parts}.`); if (T.size && T.mw[0] > T.out[1]) l.push(`${T.mw[0] - T.out[1]} MW too little power.`); if (T.heat[0] > T.shed[1]) l.push(`${T.heat[0] - T.shed[1]} MW of heat has no way out.`); if (T.crew > T.beds) l.push(`${T.crew - T.beds} ${T.crew - T.beds === 1 ? 'person has' : 'people have'} no bed.`); if (!T.hours && T.mass[0] > T.life.carry) l.push(T.life.carry ? `${fmt(T.mass[0] - T.life.carry)} t too heavy for its Folder engines.` : 'No Folder engine. It cannot leave this place.'); return l; }
+export function trouble(T) { return check(ofScreen(T.ship)).faults.map((f) => f.say); } // the one check for the screen, the fight and the yards. The meters above are stricter: all guns on the reactor, all heat on the radiators
 export function risk(T) { const l = []; if (T.mw[0] <= T.out[1] && T.mw[1] > T.out[0]) l.push('It can go dark.'); if (T.heat[0] <= T.shed[1] && T.heat[1] > T.shed[0]) l.push('It can get too hot.'); return l; }
 // can this part sit there? { ok, why, next: the ship after it, out: parts that it replaces }. skip: a part that is being moved
 export function fit(s, id, x, t = 0, skip = 0) {
