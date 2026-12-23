@@ -7,6 +7,7 @@ import { WEAPONS, STATES } from './sim.js';
 import { PortPage } from './port-page.js';
 import { CongressPort } from './dock-cng.js';
 import { ReachPort } from './dock-mma.js';
+import { ShardPort } from './dock-asi.js';
 import { RANKS } from './ranks.js';
 import { Sound, rows as soundRows, bytes } from './show-sound.js';
 import { Show, GROUPS } from './show.js';
@@ -83,7 +84,7 @@ const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kin
 if (!store.get('wl-state', {}).kind) Object.assign(S, { f: 'f2-spc', view: 'nine' }); // first visit since the new fleets: start there
 if (S.fresh !== 4) Object.assign(S, { fresh: 4, kind: 'ship', lang: 'N', view: 'nine', n: '1', size: {}, type: {} }); // the first visit since the ships stand by size and type
 const list = () => catalog(S.f.slice(3)), sec = () => (S.tab === 'structures' ? 'struct' : 'ship'), hulls = () => S.tab === 'ships' || S.tab === 'structures'; // sec: ship or struct, the half of the catalog in view
-const SETS_ = (kind) => (alone(kind) ? (kind === 'port' && (S.f === 'f2-cng' || S.f === 'f2-mma') ? ['P'] : ['A', 'B']) : ['N']); if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng';
+const SETS_ = (kind) => (alone(kind) ? (kind === 'port' && (S.f === 'f2-cng' || S.f === 'f2-mma') ? ['P'] : kind === 'port' && S.f === 'f2-asi' ? ['A'] : ['A', 'B']) : ['N']); if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng';
 if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page decides from the frame rate and the reduced-motion setting
 const fleet = () => FLEETS.find((x) => x[0] === S.f), item = () => (alone() ? null : list()[S.n - 1]), key = (n) => (alone() ? S.kind + n : `new${n}`), K3 = () => (S.kind === 'mod' ? 'mod' : S.kind === 'port' ? `station${S.n}` : key(S.n)), inPort = () => S.kind === 'port' && port.on; function alone(kind = S.kind) { return kind === 'mod' || kind === 'port'; }
 if (!WEAPONS[S.gun]) S.gun = 'missile'; 
@@ -149,7 +150,7 @@ function light(box) { const c = box.getCenter(v3()), r = box.getSize(v3()).lengt
 
 // ---------- scene per view
 let shown = [], job = 0, dirty = true, allBox = new THREE.Box3(), hover = null;
-let port, ports; ports = [PortPage, CongressPort, ReachPort].map((P) => new P({ el, change: () => { dirty = true; dom(); }, aim: (d) => { orbit.yaw = Math.atan2(d.x, d.z); orbit.pit = Math.max(-1.35, Math.min(1.35, Math.asin(d.y))); } })); port = ports[0]; // The Congress docks in its own way
+let port, ports; ports = [PortPage, CongressPort, ReachPort, ShardPort].map((P) => new P({ el, change: () => { dirty = true; dom(); }, aim: (d) => { orbit.yaw = Math.atan2(d.x, d.z); orbit.pit = Math.max(-1.35, Math.min(1.35, Math.asin(d.y))); } })); port = ports[0]; // The Congress docks in its own way
 // colonies: the planet and the elevator of the place in view, and lengths in kilometres
 let world = null; const colony = () => (S.view === 'one' ? item()?.set === 'K' : !alone() && inType().some((q) => q.set === 'K')), place3 = () => item()?.key.slice(-1), far = (u) => (u.unit ? `${(u.len * u.unit / 1000).toFixed(1)} km` : `${Math.round(u.len).toLocaleString()} m`);
 function settleIn(g) { world?.userData.free(); world = null; if (g && colony() && S.view === 'one') { world = makeWorld(setting(S.f.slice(3), place3(), S.place), g.userData); scene.add(world); } dirty = true; }
@@ -173,7 +174,7 @@ async function rebuild() {
 }
 // the living port: the station in view, and the ships that visit it
 async function openPort(me, g, L) {
-  const home = S.f, size = +S.n, next = ports[{ 'f2-cng': 1, 'f2-mma': 2 }[home] || 0], list = next.constructor.guests(home, size), ships = new Map(), m = await loadMod(home), mine = []; let i = 0; const hold = (u) => { u.held = (u.held || 0) + 1; mine.push(u); }; hold(g.userData); if (next !== port) { port.close(); port = next; }
+  const home = S.f, size = +S.n, next = ports[{ 'f2-cng': 1, 'f2-mma': 2, 'f2-asi': 3 }[home] || 0], list = next.constructor.guests(home, size), ships = new Map(), m = await loadMod(home), mine = []; let i = 0; const hold = (u) => { u.held = (u.held || 0) + 1; mine.push(u); }; hold(g.userData); if (next !== port) { port.close(); port = next; }
   try {
   for (const q of list) { L.textContent = `Building the ships that visit: ${i++} of ${list.length}`; await breathe(); if (me !== job) return; if (!(await loadMod(q.f)).models[q.lang][q.key]) continue; const s = await ship(q.f, q.lang, q.key); hold(s.userData); if (me !== job) return; ships.set(`${q.f}${q.lang}${q.key}`, { u: s.userData, fleet: q.f.slice(3), cls: q.cls, mines: q.mines, ride: q.ride }); }
   L.textContent = 'Opening the port'; await breathe(); if (me !== job) return; await port.ready(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look }, (x) => R.compileAsync(x, cam, scene)); if (me !== job) return; clear(); guests = mine.splice(0); for (const s of ships.values()) s.u.reset?.(); shown = [g]; scene.add(g); scene.add(port.open(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look })); allBox.copy(port.box());
@@ -291,7 +292,7 @@ function lifeCard(tog) {
 function lifeLine() { const b = $('#l-time'), t = $('#l-text'), p = $('#l-play'); if (b && document.activeElement !== b || b && life.play) b.value = Math.round(life.x * 1000); if (p) { const w = life.play ? 'Pause' : life.x >= 1 ? 'Play again' : 'Play'; if (p.textContent !== w) p.textContent = w; } if (t) { const w = life.s.text(); if (t.textContent !== w) t.textContent = w; } }
 // The battle panel: weapon, target, orders, what happened and what is left
 const suit = () => /^(role12|rig\d)$/.test(item()?.key || ''); // a person in a suit is no target
-const dockable = () => /^station/.test(item()?.key || '') && !fleet()[4] && (S.f !== 'f2-mma' || item().set === 'P'); // the station has a living port
+const shut = () => !!fleet()[4] && S.f !== 'f2-asi', dockable = () => /^station/.test(item()?.key || '') && !shut() && (S.f !== 'f2-mma' || item().set === 'P'); // the station has a living port
 const fightNow = () => (S.view === 'one' && !living() && !alone() && !suit() && shown[0]?.userData.sim ? shown[0].userData : null), ray = new THREE.Raycaster();
 function fire(j) { const u = fightNow(); if (!u) return; u.shoot(S.gun, j.j, new THREE.Vector3(...j.at).sub(cam.position).normalize().toArray()); after(u); }
 function aimAt(e) { const u = fightNow(); if (!u) return; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); shown[0].updateMatrixWorld(true); const h = ray.intersectObject(shown[0], true).find((x) => x.object.material.userData?.u?.uLive && seen(x.object)); if (!h) return status('No hit: click on the hull.'); u.shoot(S.gun, h.point.toArray(), ray.ray.direction.toArray()); after(u); }
@@ -326,7 +327,7 @@ const few = () => alone() || NS().length < 2; // one model alone has nothing to 
 $('#paint').onclick = () => { S.paint = S.paint === false; keep(); rebuild(); }; $('#kills').onclick = () => { const [k, , , L] = COUNT[S.f]; S.paint = true; S[k] = L[(L.indexOf(S[k] || 0) + 1) % L.length]; keep(); rebuild(); };
 $('#coat').onclick = () => { S.paint = true; S.coat = (S.coat || 1) + 1; keep(); rebuild(); };
 const fits = () => { // a choice that this faction does not have goes to the nearest one that it has
-  const k = sec(); S.size ??= {}; S.type ??= {}; if (alone()) { if (fleet()[4] || (S.kind === 'mod' ? k !== 'ship' || NEW_ONLY.includes(S.f.slice(3)) : k !== 'struct')) Object.assign(S, { kind: k, view: 'nine' }); } if (!alone()) { S.kind = k; const z = SHELVES[k].filter((x) => list().some((q) => q.sec === k && q.size === x)); if (!z.includes(S.size[k])) S.size[k] = z.includes('Small') ? 'Small' : z[0]; if (!wanted().some((q) => q.type === S.type[k])) S.type[k] = ''; if (S.view === 'size' && few()) S.view = 'nine'; }
+  const k = sec(); S.size ??= {}; S.type ??= {}; if (alone()) { if ((S.kind === 'mod' ? fleet()[4] : shut()) || (S.kind === 'mod' ? k !== 'ship' || NEW_ONLY.includes(S.f.slice(3)) : k !== 'struct')) Object.assign(S, { kind: k, view: 'nine' }); } if (!alone()) { S.kind = k; const z = SHELVES[k].filter((x) => list().some((q) => q.sec === k && q.size === x)); if (!z.includes(S.size[k])) S.size[k] = z.includes('Small') ? 'Small' : z[0]; if (!wanted().some((q) => q.type === S.type[k])) S.type[k] = ''; if (S.view === 'size' && few()) S.view = 'nine'; }
   if (!SETS_(S.kind).includes(S.lang)) S.lang = SETS_(S.kind)[0]; const n = NS(); if (n.length && !n.includes(S.n)) S.n = n[0]; if (alone()) S.view = 'one'; };
 function go(ch) { const nine = S.view; Object.assign(S, ch); fits(); if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
 function tab(t) { S.tab = t; const h = hulls(), was = S.kind; if (h) { fits(); if (was !== S.kind) { S.view = alone() ? 'one' : 'nine'; } } keep(); $('#ships').hidden = !h; for (const id of ['music', 'sounds']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); if (GROUPS[t]) show.open(t); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (h) { size(); if (!shown.length || was !== S.kind) rebuild(); } }
