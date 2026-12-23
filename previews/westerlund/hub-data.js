@@ -34,8 +34,8 @@ export const teamAt = (at, people, key) => people.filter((p) => at.get(p.id) ===
 // stations without enough people: [{ key, name, short }]
 export const gaps = (mods, at) => { const n = {}; for (const k of at.values()) n[k] = (n[k] || 0) + 1; return mods.filter((m) => (n[m.key] || 0) < m.need).map((m) => ({ key: m.key, name: m.name, short: m.need - (n[m.key] || 0) })); };
 export function allowed(mods, people, at, id, key, swap = false) {
-  const p = people.find((q) => q.id === id), m = mods.find((q) => q.key === key); if (!p) return 'This person is not on board.'; if (!m) return 'This module is not on the ship.'; if (!fit(p)) return `${p.name} is not well yet.`; if (!m.room) return 'Nobody can work there: it is outside, in space.';
-  return !swap && at.get(id) !== key && teamAt(at, people, key).length >= m.room ? `${m.name}: there is no free place. Swap two people.` : '';
+  const p = people.find((q) => q.id === id), m = mods.find((q) => q.key === key); if (!p) return 'This person is not on board.'; if (!m) return 'This module is not on the ship.'; if (!fit(p)) return `${p.name} is not well yet.`; if (!m.room) return 'Nobody can work there: it is outside, in space.'; if (at.get(id) === key) return `${p.name} is there already.`; // a new post for the same place would count half for two days
+  return !swap && teamAt(at, people, key).length >= m.room ? `${m.name}: there is no free place. Swap two people.` : '';
 }
 // the two moves of a swap: [[id, key], [id, key]], or { why }
 export function pairOf(mods, people, at, a, b) { const why = allowed(mods, people, at, a, at.get(b), true) || allowed(mods, people, at, b, at.get(a), true); return why ? { why } : [[a, at.get(b)], [b, at.get(a)]]; }
