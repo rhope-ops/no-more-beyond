@@ -104,11 +104,11 @@ Measured here. Firefox 162 is the owner's version, on a computer without a graph
 | The same: 99 %, ms | 11.1, 11.1, 11.7 | 13.0, 13.1, 13.1 |
 | Memory of the page (JavaScript), MB | 135 | 176 (the index lists stay on the page) |
 
-**Correction.** The commit e007e22 says that the script budgets (4 / 7 / 16 ms) are met: 1.8 / 6.4 / 13.4 to 16.0. That was a fast hour of this computer. The same commit took 2.9 to 3.8 ms two hours later. So script times count only when old and new run in turns, and the budgets for 99 % and worst are NOT secured. In Chrome the new code is 0.3 to 1.0 ms slower in this number; the gain is in Firefox and on the card.
+**Correction.** The commit e007e22 says that the script budgets (4 / 7 / 16 ms) are met: 1.8 / 6.4 / 13.4 to 16.0. That was a fast hour of this computer. The same commit took 2.9 to 3.8 ms two hours later. So script times count only when old and new run in turns, and the budgets for 99 % and worst are NOT secured. In Chrome the new code is slower in this number: 0.3 to 1.0 ms in the median, 1.4 to 2.0 ms at 99 %; the gain is in Firefox and on the card.
 
 **Fault found by the review, repaired.** In 7d31146 the boxes of the pieces never reached the page, so the distance was that to the box of the whole ship. A wreck that flew to the camera got a hull that was too coarse (433 of 24,513 ship-pictures). Now a test reads the packets as the page does, and the level, worked out again after each picture, differs in 50 of 64,770.
 
-Pictures, old code against new code, eight ship classes 5 s after a siege hit: 16 of 16 pairs equal to the pixel (near and far). Four classes at three distances, full and light level: 24 of 24 equal. The battle at 44 and 48 s differs by its smoke, as two runs of the old code do.
+Pictures, old code against new code, eight ship classes 5 s after a siege hit: 16 of 16 pairs equal to the pixel (near and far; code of 549658f). Four classes at three distances: full level 12 of 12 equal (code of e007e22), light level 11 of 12 (last code). The one that differs (exu role5, near, 191 of 518,400 pixels) is a wreck that has flown apart: it now takes level 1 in place of 0, and the eye sees no difference. The battle at 44 and 48 s differs by its smoke, as two runs of the old code do.
 
 The governor with the owner's numbers (a model: 48 ms full, 28.5 ms light): before, it reached the light level after 2.1 s and 45 % resolution after 6.1 s, because it wanted 60 pictures a second. Now 30 are enough at the light level: light after 2.1 s with all pixels, and it stays there when the fight costs up to 20 % more. At 40 to 60 % more it takes 80 to 50 % resolution.
 
