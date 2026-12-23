@@ -136,7 +136,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
 }
 
 // nobody has measured the Xenoforms: for them only the worth counts (STRENGTH, the Maintainer: 5 Union ships of the same size)
-export function forecast(A, B) { if (A.f !== 'xft' && B.f !== 'xft' && A.f !== B.f) return chance(A, B); /* two ships of one faction: a deserter and its old fleet. Not in the table either */ const [a, b] = [A, B].map((q) => sum(q.ships, (s) => might(q.f, s))); return a * a / (a * a + b * b); }
+export function forecast(A, B) { const made = (q) => q.ships.map((s) => HULLS[s.hull]?.fleet); if (A.f !== 'xft' && B.f !== 'xft' && A.f !== B.f && !made(A).some((f) => made(B).includes(f))) return chance(A, B); /* two ships of one faction: a deserter and its old fleet, also as the second ship of a mixed group. Not in the table either: to play these fights here takes a second */ const by = (q, s) => (q.f !== 'xft' && STYLE[HULLS[s.hull]?.fleet] ? HULLS[s.hull].fleet : q.f), [a, b] = [A, B].map((q) => sum(q.ships, (s) => might(by(q, s), s))); /* each ship by its own makers, so the order in a group does not count */ return a * a / (a * a + b * b); }
 // a fight that nobody sees. The odds are those of the staffs; the losses were measured on the same 402 fights: the winner loses no ship, the loser about half of them when it was hopeless and a fifth when it was even
 export function clash(w, sides, place, x) {
   const S = sides.map((l) => ({ f: w.ships[l[0]].own, ships: l.map((s) => ({ ...ship(w, s), packs: w.ships[s].mods.slice(-1) })) })), fit = (l) => Math.max(.1, sum(l, (s) => 1 - w.ships[s].wear * .7) / l.length), known = (f) => (STYLE[f] ? f : null); S.forEach((q, k) => { q.f = known(q.f) || HULLS[w.ships[sides[k][0]].hull].fleet; });
