@@ -53,6 +53,9 @@ export default {
       if (e.won === 0) my.won++; else if (e.lost.includes(s) || e.taken.includes(s)) my.lost++;
       if (e.won === 0 && (e.lost.includes(foe) || e.taken.includes(foe)) && w.ships[s].state !== 'wreck') { const n = Math.min(room(w.ships[s]), 2e4 * 3 ** cls(F)); if (n > 0) x.make(s, 'parts', n, 'wreck'); x.pay(null, 'me', 2500 * 3 ** cls(F), 'prize'); } },
     'ship.taken'(w, my, x, e) { if (e.was !== 'me' || e.own === 'me' || e.ship !== w.me.ship) return; gone(w, my, x, e.ship, w.ships[e.ship].at); if (!HULLS[w.ships[e.ship].hull]) x.set(e.ship, { hull: 'exu-P-role1' }); /* the fight page has no model of a built ship as an enemy yet */ },
+    // another system stops the player: { ship, at, asks: credits, claim }. It becomes a meeting like all others
+    confront(w, my, x, e) { const S = w.ships[e.ship]; if (!my.meet && S?.state === 'fit' && mine(w)?.at != null && e.ship !== w.me.ship) face(w, my, x, { ship: e.ship, f: S.own, n: 1 }, mine(w).at, { foe: true, ...(e.asks > 0 && { asks: Math.ceil(e.asks) }), ...(e.claim && { claim: e.claim }) }); },
+    'call.done'(w, my) { my.find = null; }, // the rescue system answered the call that lay here
     'ship.lost'(w, my, x, e) { gone(w, my, x, e.ship, e.at); },
   },
   acts: {
