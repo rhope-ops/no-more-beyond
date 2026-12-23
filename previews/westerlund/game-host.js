@@ -1,0 +1,5 @@
+// The page talks to the world through this: host.call('act', { id, name, o }) gives a promise. One command at a time, in order
+export class Host {
+  constructor() { this.n = 0; this.wait = new Map(); this.how = 'worker'; this.last = Promise.resolve(); this.ready = new Promise((ok) => { const page = async () => { this.w?.terminate(); this.w = null; this.how = 'page'; this.serve = (await import('./game-serve.js')).serve; ok(); }; try { const w = this.w = new Worker(new URL('./game-worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { if (!data.n) { ok(); return; } const q = this.wait.get(data.n); this.wait.delete(data.n); if (data.ok) q.ok(data.out); else q.no(new Error(data.out)); }; w.onerror = (e) => { e.preventDefault(); if (this.n) { for (const q of this.wait.values()) q.no(new Error('The world stopped.')); this.wait.clear(); return; } page(); }; } catch { page(); } }); }
+  call(cmd, args) { return this.last = this.last.catch(() => 0).then(() => this.ready).then(() => (this.w ? new Promise((ok, no) => { const n = ++this.n; this.wait.set(n, { ok, no }); this.w.postMessage({ n, cmd, args }); }) : this.serve(cmd, args))); }
+}
