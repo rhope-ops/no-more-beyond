@@ -1,5 +1,5 @@
 // Westerlund shipyard: compare, turn, listen, pick. Picks: db "picks" when the page has it, always localStorage too.
-import { THREE, makeSky, addLights, fitSun } from './stage.js';
+import { THREE, makeSky, addLights, fitSun, backlight } from './stage.js';
 import { Wreck } from './fx-live.js';
 import { LEVEL } from './fx-core.js';
 import { Yard, assemble } from './yard.js';
@@ -88,7 +88,7 @@ if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page 
 const fleet = () => FLEETS.find((x) => x[0] === S.f), item = () => (alone() ? null : list()[S.n - 1]), key = (n) => (alone() ? S.kind + n : `new${n}`), K3 = () => (S.kind === 'mod' ? 'mod' : S.kind === 'port' ? `station${S.n}` : key(S.n)), inPort = () => S.kind === 'port' && port.on; function alone(kind = S.kind) { return kind === 'mod' || kind === 'port'; }
 if (!WEAPONS[S.gun]) S.gun = 'missile'; 
 const wanted = () => list().map((q, i) => ({ ...q, n: String(i + 1) })).filter((q) => q.sec === sec() && q.size === S.size[sec()]), inType = () => wanted().filter((q) => !S.type[sec()] || q.type === S.type[sec()]);
-const sizes = () => (S.kind === 'port' ? (S.f === 'f2-cng' ? ['Shipyard', 'Kite', 'Blade', 'Outpost', 'City'] : PORTS) : S.kind === 'mod' ? [] : list().map((q) => `${q.type}${list().some((x) => x !== q && x.sec === q.sec && x.size === q.size && x.type === q.type) ? ` ${q.no}` : ''}`)); // the label of each number
+const sizes = () => (S.kind === 'port' ? (S.f === 'f2-cng' ? ['Shipyard', 'Kite', 'Blade', 'Outpost'] : PORTS) : S.kind === 'mod' ? [] : list().map((q) => `${q.type}${list().some((x) => x !== q && x.sec === q.sec && x.size === q.size && x.type === q.type) ? ` ${q.no}` : ''}`)); // the label of each number
 const NS = () => (alone() ? sizes().map((_, i) => String(i + 1)) : inType().map((q) => q.n)), wide = () => { const n = NS().length; return n > 16 ? 5 : n > 9 ? 4 : n > 4 ? 3 : n > 3 ? 2 : Math.max(1, n); };
 const cells = () => NS().map((n, i) => ({ id: SETS_(S.kind)[0], c: key(n), n, x: i % wide(), y: Math.floor(i / wide()) }));
 
@@ -160,7 +160,7 @@ let life = null; const living = () => !!life && life.id !== 'work'; // the state
 const clear = () => { life?.s.set('work'); life?.s.free(); life = null; own?.free(); own = null; land(); port.close(); letGo(guests); guests = []; settleIn(null); for (const g of shown) { g.userData.reset?.(); scene.remove(g); g.position.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; } shown = []; };
 const breathe = () => new Promise((r) => setTimeout(r));
 async function rebuild() {
-  if (dead) return; const me = ++job, L = $('#load'); L.hidden = false; dom(); clear(); dirty = true; settle();
+  if (dead) return; const me = ++job, L = $('#load'); L.hidden = false; dom(); clear(); backlight(scene, lights, sky, S.f === 'f2-asi'); dirty = true; settle();
   try {
     if (S.view === 'nine') { const got = [], all = cells(); for (const q of all) { L.textContent = `Building: ${got.length} of ${all.length}`; await breathe(); if (me !== job) return; got.push(await ship(S.f, q.id, q.c)); if (me !== job) return; } clear(); shown = got; for (const g of got) { g.visible = false; scene.add(g); } }
     else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.lang, K3(), S.kind !== 'port'); if (me !== job) return; if (S.kind === 'port') { await openPort(me, g, L); if (me !== job) return; } else { clear(); if (g.userData.fleet && S.kind !== 'mod' && !g.userData.colony) { g.userData.arm(); g.userData.fresh = true; } shown = [g]; scene.add(g); settleIn(g); allBox.copy(g.userData.box); if (S.kind === 'struct' && g.userData.fleet) life = { s: new States(THREE, g, { scene, fleet: S.f.slice(3), kind: /^[a-z]+/.exec(item().key)[0], calm, capital: item().key === 'colony1' }), id: 'work', x: 0, play: false }; } }

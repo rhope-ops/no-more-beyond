@@ -2,11 +2,11 @@
 // A: one small part, repeated and turned by one exact rule. B: smooth plates that follow a shape that is not there.
 // Every size comes from index math, never from chance: the order is exact, and it has no reason.
 import { fits } from './gun-fit.js';
-import { ST, SK, DK, lit, rule, hoop, post } from './arms-xft.js';
+import { ST, SK, DK, lit, rule, hoop, post, slab } from './arms-xft.js';
 import { ARMS } from './arms.js';
 const U = Math.PI * 2, Q = Math.PI / 2, PHI = 2.39996, X = [1, 0, 0], O3 = [0, 0, 0];
 export const pal = { arms: 'xft', hull: '#48434e', hull2: '#2b2732', dark: '#121017', nacre: '#857c8c', ink: '#08070b', heart: '#d8301a', cold: '#b7a0ff', skin: '#15131d', skin2: '#352e48', ore: '#4a423a', c1: '#2f2b36', c2: '#5b5661', c3: '#9a92a0', gun: '#5b5661' };
-export const look = { plate: 0, wear: 0, iri: '#4a2f8a', drift: 0, plume: '#000000', panel: 14, rim: '#2c2148' };
+export const look = { plate: 0, wear: 0, iri: '#4a2f8a', drift: 0, plume: '#000000', panel: 14, rim: '#25253d' };
 
 // ---- names. The kind is for the damage model; the text is all that a salvage crew can say
 const ODD = { rail: 'Unknown emitter', laser: 'Unknown emitter', guard: 'Small unknown emitter', shield: 'Field source (?)', cut: 'Grazing comb', sensor: 'Unknown part' };
@@ -25,10 +25,8 @@ const TONE = ['hull2', 'hull2', 'hull2', 'hull', 'hull', 'hull', 'nacre'], tone 
 const field = (k, x, y, z, l, w, a, m, h, o = {}) => { for (let i = 0; i < a; i++) for (let j = 0; j < m; j++) { const n = rule(i + (o.i || 0)) + rule(j + (o.j || 0)); if (o.skip?.(i, j)) continue; const q = Math.min(l / a, w / m) * .4; post(k, x + ((i + .5) / a - .5) * l, y, z + ((j + .5) / m - .5) * w, q, h * (.2 + n * .2), tone(n + (o.c || 0)), { sx: l / a * .47 / q, sz: w / m * .4 / q, sl: o.sl ?? .5 }); } };
 // square frame with blades on its four sides and on its faces
 const frame = (k, x0, x1, R, r, a, m, h, o = {}) => { hoop(k, x0, x1, 4, R, r, 0, 'hull2', ST, { in: 'dark', inMat: DK }); const c = (x0 + x1) / 2, l = x1 - x0, b = R - r; k.radial(4, (q) => { field(q, c, R, 0, l, R * 2, a, m, h, o); const f = o.f || Math.max(2, Math.round(m * (R + r) / 2 / R)); for (const s of o.faces || [1]) q.at(s > 0 ? x1 : x0, r + b / 2, b / 2, (p) => field(p, 0, 0, 0, b, R + r, o.fa || 1, f, h * .4, { c: 1 }), 0, 0, -s * Q); }); };
-// solid square plate
-const slab = (k, x0, x1, R, rot, col, mat = ST) => { const c = k.c(col), P = (x, j) => { const a = rot + (j + .5) / 4 * U; return new k.V(x, Math.cos(a) * R * Math.SQRT2, Math.sin(a) * R * Math.SQRT2); }; for (let j = 0; j < 4; j++) k.quad(P(x0, j), P(x0, j + 1), P(x1, j + 1), P(x1, j), c, mat); k.quad(P(x1, 0), P(x1, 1), P(x1, 2), P(x1, 3), c, mat); k.quad(P(x0, 3), P(x0, 2), P(x0, 1), P(x0, 0), c, mat); };
 // twisted column along x: thin square plates, each turned by the same angle. The rule sets the size
-const column = (k, x0, x1, R, n, tw, o = {}) => { const s = (x1 - x0) / n; for (let i = 0; i < n; i++) { const v = rule(i + (o.i || 0)); slab(k, x0 + i * s, x0 + (i + 1) * s, R * (o.taper ? 1 - o.taper * i / n : 1) * (v > 2 ? .82 + v * .04 : .86), i * tw, v > 4 ? 'nacre' : v > 2 ? 'hull' : 'hull2'); } };
+const column = (k, x0, x1, R, n, tw, o = {}) => { const s = (x1 - x0) / n; for (let i = 0; i < n; i++) { const v = rule(i + (o.i || 0)); slab(k, x0 + i * s, x0 + (i + 1) * s, R * (o.taper ? 1 - o.taper * i / n : 1) * (v > 2 ? .82 + v * .04 : .86), i * tw, v > 4 ? 'nacre' : v > 2 ? 'hull' : 'hull2', ST, !i); } };
 // solid of small cubes; faces between two cubes are left out
 const vox = (k, x0, s, nx, n, full, col) => { const D = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], on = (i, j, l) => i >= 0 && i < nx && j >= 0 && j < n && l >= 0 && l < n && full(i, j, l), h = n * s / 2;
   for (let i = 0; i < nx; i++) for (let j = 0; j < n; j++) for (let l = 0; l < n; l++) if (on(i, j, l)) for (const [a, b, c] of D) if (!on(i + a, j + b, l + c)) { const C = new k.V(x0 + (i + .5) * s, (j + .5) * s - h, (l + .5) * s - h), d = new k.V(a, b, c), e = new k.V(b, c, a), f = d.clone().cross(e), t = s / 2, P = (u, v) => C.clone().addScaledVector(d, t).addScaledVector(e, u * t).addScaledVector(f, v * t), inside = Math.max(Math.abs(C.y), Math.abs(C.z)) + s < h - s * .1; k.quad(P(-1, -1), P(1, -1), P(1, 1), P(-1, 1), k.c(inside ? 'dark' : col(i, j, l)), inside ? DK : ST); } };

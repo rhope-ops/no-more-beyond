@@ -1,4 +1,5 @@
 // The hex plane: nine ways to plan a move in space.
+import { rests } from './show-rest.js';
 import { THREE, W, TAU, clamp, mix, ease, span, V, rng, FAC, sheet, tap, pen, wipe, Labels, spot, space, planet, glare, Hex, Clock, DIRS, dist, near, ray, rgb, twin, $ } from './show-charts-kit.js';
 import { TURNS } from './show-charts-hex-turns.js';
 import { ear } from './sound-world.js';
@@ -20,8 +21,8 @@ async function view(ctx, o) {
   el.addEventListener('click', (q) => { const b = q.target.closest('[data-a]'); if (b) { o.press(b.dataset.a, env); plan(); clock.from(o.back ?? 3); } });
   tap(el, (x, y) => { const q = h.hit(S.cam, x, y); if (q && dist(q, o.me) > 0 && dist(q, o.me) <= o.range && !shut(q)) { st.target = q; plan(); clock.from(o.back ?? 3); } });
   const cam = (t) => { const yaw = c.yaw + (ctx.calm ? 0 : Math.sin(t / L * TAU) * (o.cam.sway ?? .03)), p = S.cam.position; p.set(Math.sin(yaw) * Math.cos(c.pit), Math.sin(c.pit), Math.cos(yaw) * Math.cos(c.pit)).multiplyScalar(c.d).add(at); S.cam.up.set(o.cam.roll || 0, 1, 0).normalize(); S.cam.lookAt(at); S.cam.updateMatrixWorld(); };
-  const heard = [], hear = ear(`hex-${o.cls}`); return { heard, scene: S.scene, cam: S.cam, el, loop: 0, still: o.still ?? 5.6, drag(x, y) { c.yaw -= x * 2.4; c.pit = clamp(c.pit + y * 1.6, .12, 1.45); }, zoom(k) { c.d = clamp(c.d * k, o.cam.d * .45, o.cam.d * 1.9); }, dispose() { S.free(); },
-    step(t0, dt) { const t = clock.at(t0); hear(t, heard); const ph = { grow: ease(span(t, .8, 2.8)), line: ease(span(t, 3, 5)), go: ease(span(t, 7, 12)) }; base?.step(20 + t0 * .3, dt); cam(t0); S.turn(dt); wipe(g); lab.begin(); h.clear(); if (o.still$) plan(); o.draw({ ...env, t, t0, ph, path, cam: S.cam }); h.u.uT.value = t0; h.send(); lab.end(); } };
+  const heard = [], hear = ear(`hex-${o.cls}`); return rests({ heard, scene: S.scene, cam: S.cam, el, loop: 0, still: o.still ?? 5.6, drag(x, y) { c.yaw -= x * 2.4; c.pit = clamp(c.pit + y * 1.6, .12, 1.45); }, zoom(k) { c.d = clamp(c.d * k, o.cam.d * .45, o.cam.d * 1.9); }, dispose() { S.free(); },
+    step(t0, dt) { const t = clock.at(t0); hear(t, heard); const ph = { grow: ease(span(t, .8, 2.8)), line: ease(span(t, 3, 5)), go: ease(span(t, 7, 12)) }; base?.step(20 + t0 * .3, dt); cam(t0); S.turn(dt); wipe(g); lab.begin(); h.clear(); if (o.still$) plan(); o.draw({ ...env, t, t0, ph, path, cam: S.cam }); h.u.uT.value = t0; h.send(); lab.end(); } }, { busy: () => clock.now < 5.6 || clock.now > 6.4 }); /* it rests where the way is drawn and the ship still waits */
 }
 const spin = (p, t, k = .01) => { p.userData.u.uSpin.value = t * k; };
 

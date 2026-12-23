@@ -5,7 +5,7 @@ import './arms-nmb.js';
 export const pal = { ...base, trim: '#2a45b4', nev: '#6f8dff', c3: '#2f4cae', fold: '#8fb0ff', beacon: '#dfe6ff', bay: '#eaf0ff', window: '#fff0d8', engine: '#c4d6ff' }; // arms: 'nmb' stays: they buy the same guns and the same radiators
 const { sheen, ...plain } = shine; export const look = { ...plain, iri: '#1f3570', plume: '#b4caff' }; // white: the pearl belongs to No More Beyond
 // new names and new text on an old model. The builder keeps its place in the list, so guns, holds and seeds stay
-export const again = (set, names) => Object.fromEntries(Object.entries(names).map(([key, [name, role]]) => [key, [name, role, ...set[key].slice(2)]]));
+export const again = (set, names) => Object.fromEntries(Object.entries(names).map(([key, [name, role, fn]]) => [key, [name, role, fn || set[key][2], ...set[key].slice(3)]]));
 export const langs = {
   A: ['White Laboratory', 'White ceramic, clean and closed, with sample vaults inside. The doors of the archive are open to everybody.'],
   B: ['Field Expedition', 'A black spine, white pods and a small crew. It goes to a strange place, measures it, and tells everyone what it found.'],
@@ -27,7 +27,8 @@ export const models = {
   B: again(old.B, {
     ship1: ['Advance Notice', 'Scout: a crew of six goes first, and says that the others are coming'],
     ship2: ['Preprint', 'Courier: sixteen containers of samples and results. The news arrives before the proof'],
-    ship3: ['Long Study', 'Expedition ship: twelve containers of instruments, food for three years, eight guns for defense'],
+    // its containers are open to the sky: crews and cranes of every port can take them
+    ship3: ['Long Study', 'Expedition ship: twelve containers of instruments, food for three years, eight guns for defense', (k) => { k.airy = true; old.B.ship3[2](k); }],
     ship4: ['Unless Provoked', 'Sovereign: one gun, 540 metres long. It has a rule, and the rule is its name'],
     craft1: ['Visiting Scholar', 'Crew shuttle: the seats are at one end and the engine is at the other'],
     craft2: ['Small Samples', 'Sampling ship: geologists at one end, and shut white works with a door in the nose at the other'],

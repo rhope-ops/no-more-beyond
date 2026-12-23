@@ -1,7 +1,8 @@
 // Xenoform research: a part comes home from a wreck, your faction studies it, and something human comes out. No Xenoform part ever goes on a ship.
 // The first part of this file is pure rules (no page, no 3D), so that a test can import it. All names and numbers are samples.
+import { rests } from './show-rest.js';
 import { MODS, Shop, loadKit } from './show-panels-build.js';
-import { range, copy } from './show-panels-research-open.js';
+const open = () => import('./show-panels-research-open.js'), range = (ctx) => open().then((m) => m.range(ctx)), copy = (ctx) => open().then((m) => m.copy(ctx)); // it needs 3D, so it loads late and a test can still import the rules here
 
 // ---------- the rules
 // weeks: how long one turn takes. gain: % learned. cap: nobody learns more than this with it. odds: the chance that something happens. cut: the part is lost
@@ -160,7 +161,7 @@ async function room(ctx) {
     const y = -.1 + u.yaw + (ctx.calm ? 0 : Math.sin(t * .07) * .03), pt = .13 + u.pit; cam.position.set(Math.sin(y) * Math.cos(pt), Math.sin(pt), Math.cos(y) * Math.cos(pt)).multiplyScalar(218 * u.z); cam.position.x += 12; cam.position.y += 1; cam.lookAt(12, 1, 0); cam.setViewOffset(W, H, 10, 62, W, H); cam.updateMatrixWorld();
     glow.start(); if (live > .02) for (const an of [.9, 2.55, -2.42]) for (let i = 0; i < 26; i++) { const r = mix(25, 4, ((i + t * 9) % 26) / 26), k = live * (.35 + .65 * Math.abs(Math.sin(i * 1.7 + t * 21))); glow.put(Math.cos(an) * r, mix(6.4, at.y, 1 - r / 25), -Math.sin(an) * r, 3.4, .5 * k, .62 * k, 1.1 * k); } if (blade.visible) for (let i = 0; i < 16; i++) { const z = (t * 2.3 + i * .21) % 1; glow.put(blade.position.x + Math.sin(i * 7) * 5 * z, at.y + Math.cos(i * 3) * 9 - z * 9, blade.position.z + Math.cos(i * 5) * 5 * z, 1.6, 1.2 * (1 - z), 1.3 * (1 - z), 1.5 * (1 - z)); } glow.end(); if (dirty || act) { L.sun.shadow.needsUpdate = true; if (dirty) dirty--; } },
     drag(x, y) { u.yaw = clamp(u.yaw - x * 1.6, -.6, .6); u.pit = clamp(u.pit + y * 1.1, -.16, .42); }, zoom(k) { u.z = clamp(u.z * k, .55, 1.08); }, dispose() { shop.free(); L.sun.shadow.map?.dispose(); L.sun.dispose(); e.remove(); } };
-  reset(); return view;
+  reset(); return rests(view, { hold: 8, busy: () => !!act });
 }
 
 export const research = { id: 'research', group: 'interface', name: 'Xenoform research', brief: 'Bring a part of a wreck home. Your faction studies it, and learns to build something of its own. You choose what to risk. All numbers are samples.', dirs: { c: 'In a room', l: 'With guns', a: 'It looks back' },

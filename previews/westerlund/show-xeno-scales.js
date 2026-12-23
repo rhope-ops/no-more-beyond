@@ -65,7 +65,7 @@ const sky = { c: { a: '#04060a', b: '#1a2734', c: '#13344a', dust: .4 }, l: { a:
 
 const versions = {
   // ================= No More Beyond: a machine that people built
-  c1: ['Tile wall', 'Two racks deal out 128 ceramic tiles in rows. Strong against a salvo: one tile stops one round. Weak: a lost tile leaves a gap, and the gap stays open.', film({ loop: 13, still: 4.36, sky: sky.c, sun: 210, light: [1, .6, .6], fx: { metal: CLEAN, bits: 520, streaks: 1700 }, ships: [['A', 'nmbAship2', 0, 0, 0, .1]],
+  c1: ['Tile wall', 'Two racks deal out 128 ceramic tiles in rows. Strong against a salvo: one tile stops one round. Weak: a lost tile leaves a gap, and the gap stays open.', film({ loop: 13, still: 4.36, sky: sky.c, sun: 210, light: [1, .6, .6], fx: { metal: CLEAN, bits: 520, streaks: 1700 }, ships: [['A', 'nmbPship2', 0, 0, 0, .1]],
     shots: [[0, { p: [128, 78, 272], q: [116, 64, 246], l: [36, -2, 34], f: 38 }], [6.55, { p: [150, 40, 236], q: [142, 38, 226], l: [40, 0, 40], f: 36 }]] }, (api) => {
     const { A, fx } = api, L2W = A.g.matrixWorld, S = 3.6, PIT = S * 2.03, NC = 16, NR = 8, n = V(.66, .06, .75).normalize(), u = V(.75, 0, -.66).normalize(), v = V().crossVectors(n, u).normalize(); if (v.y < 0) v.negate(); const C = V(66, 2, 84), slot = [], wq = frame(u, n), rq = frame(V(0, 1, 0), V(1, 0, 0));
     for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const a = (c - 7.5) * PIT, top = r >= NR / 2, i = slot.length, k = top ? (r - 4) * NC + c : (3 - r) * NC + c; slot.push({ c, r, p: C.clone().addScaledVector(u, a).addScaledVector(v, (r - 3.5) * PIT).addScaledVector(n, -a * a / 260), rest: V(48 - k * 1.62, top ? 31 : -31, 27), e: top ? 1 : -1, t0: 1.75 + (top ? r - 4 : 3 - r) * .22 + c * .05, i, dead: 99 }); }
@@ -89,7 +89,7 @@ const versions = {
       inbound(fx, src, early.p, t, TE, .5); fx.strike(early.p, early.n, t - TE, 3.4, 4); inbound(fx, a2, thru.p, t, TG, .8); const b = t - TG; if (b > 0) { fx.strike(thru.p, thru.n, b, 8, 7); if (b < .5) api.shake = .01 * (1 - b / .5); }
     }; })],
 
-  c3: ['Deep brake', 'Eight layers of tiles go forward and catch a rock. Strong against weight: each layer breaks and takes some speed. Weak: all tiles are in front, so the stern is bare.', film({ loop: 14, still: 6.3, sky: { a: '#05070a', b: '#2a2c30', c: '#17303e', dust: .45 }, sun: 190, light: [1, .6, .6], fx: { metal: CLEAN, bits: 900, puffs: 620, streaks: 1700 }, ships: [['A', 'nmbAship1', 0, 0, 0]],
+  c3: ['Deep brake', 'Eight layers of tiles go forward and catch a rock. Strong against weight: each layer breaks and takes some speed. Weak: all tiles are in front, so the stern is bare.', film({ loop: 14, still: 6.3, sky: { a: '#05070a', b: '#2a2c30', c: '#17303e', dust: .45 }, sun: 190, light: [1, .6, .6], fx: { metal: CLEAN, bits: 900, puffs: 620, streaks: 1700 }, ships: [['A', 'nmbPship1', 0, 0, 0]],
     shots: [[0, { p: [142, 72, 186], q: [128, 56, 164], l: [58, -3, 0], f: 41 }], [8.7, { p: [-92, 34, 120], q: [-84, 30, 128], l: [6, 0, 0], f: 42 }]] }, (api) => {
     const { A, fx } = api, L2W = A.g.matrixWorld, S = 3, PIT = 6.1, K = 8, X = (k) => 64 + k * 6.6, T = []; const late = [[-39, 3, 2, 9.7], [-28, 4, 3, 10.15], [-46, 0, 4, 10.4]].map(([x, y, z, at], i) => { const a = V(-900, 160 + 60 * i, 620), h = A.find(a, V(x, y, z)); A.burn(h.p, 4 + i, at); return { a, h, at }; });
     for (let k = 0; k < K; k++) for (let y = -4; y <= 4; y++) for (let z = -4; z <= 4; z++) if (y * y + z * z < 16.5) T.push({ k, y: y * PIT, z: z * PIT, d: Math.hypot(y, z) });
