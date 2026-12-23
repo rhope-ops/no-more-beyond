@@ -6,6 +6,7 @@ import { hullMaterial, fitSun } from './stage.js';
 import { Yard, assemble } from './yard.js';
 import { M } from './kit.js';
 import { board as CRAFT } from './board-craft.js';
+import { hold, wornAll, worn } from './show-rooms.js';
 import { Grid, Kin, suit, SUIT } from './show-arms-disable.js';
 
 const X = V(1, 0, 0), T0 = V(), T1 = V(), T2 = V(), P = V(), Q1 = new THREE.Quaternion(), NAMES = [['position', 3], ['normal', 3], ['color', 3], ['mat', 4]];
@@ -223,7 +224,7 @@ const trunk = (k) => {
   k.loft([[.1, .03, .07, 1.25], [.34, .035, .075, 1.26], [.62, .025, .04, 1.27]], 'hex', 'dark', M.bare); k.cyl(.6, .84, .014, .014, 1.28, 0, 'dark', M.bare); k.box(.34, 1.15, 0, .07, .16, .035, 'dark', M.bare); };
 const thigh = (k) => { k.tube([[0, 0, 0], [.02, -.44, 0]], (u) => .115 * (1 - .25 * u), 'cloth', M.cloth, { n: 6, k: 10 }); k.loft([[.05, .09, .15, -.2], [.13, .05, .12, -.2]], 'hex', 'hull', M.hull); }, shin = (k) => { k.tube([[0, 0, 0], [-.02, -.44, 0]], (u) => .09 * (1 - .2 * u), 'cloth', M.cloth, { n: 6, k: 10 }); k.loft([[.03, .085, .2, -.2], [.12, .035, .17, -.18]], 'hex', 'hull', M.hull); k.loft([[-.13, .055, .05, -.46], [.02, .065, .065, -.45], [.19, .045, .03, -.48]], 'hex', 'dark', M.bare); };
 class Marines {
-  constructor(api, n) { const l = { panel: .5, wear: .35 }; this.k = [new Kin(api, n, trunk, UNI, l), new Kin(api, n * 2, thigh, UNI, l), new Kin(api, n * 2, shin, UNI, l)]; this.q = new THREE.Quaternion(); this.w = new THREE.Quaternion(); this.z = V(0, 0, 1); this.p = V(); this.o = V(); }
+  constructor(api, n) { const l = { panel: .5, wear: .35 }; this.k = [new Kin(api, n, trunk, UNI, l), new Kin(api, n * 2, thigh, UNI, l), new Kin(api, n * 2, shin, UNI, l)]; for (const k of this.k) worn(k.mat, { fine: 4 }); this.q = new THREE.Quaternion(); this.w = new THREE.Quaternion(); this.z = V(0, 0, 1); this.p = V(); this.o = V(); }
   begin() { for (const k of this.k) k.begin(); }
   end() { for (const k of this.k) k.end(); }
   // yaw: 0 is +x. step: number of double steps so far. run: 0 stands, 1 runs. lamp: gets the place of the lamp
@@ -234,23 +235,12 @@ class Marines {
   }
 }
 
-// the store room, 36 x 10 x 17 m
-const store = (k) => {
-    const B = [.52, .8, 0, 1], EN = [.42, .1, 0, 1];
-    const Z = 8.2, H = 5.4, L = -4.5; k.row(12, -16.5, 16.5, (x, i) => { for (const e of [-1, 1]) k.box(x, .45, e * (Z + .4), 2.9, 9.8, .5, i % 4 === 1 ? 'hull3' : 'hull', M.hull, { bevel: .06 }); }); k.box(0, L - .3, 0, 37, .5, 18, 'hull2', M.hull); k.box(0, H + .3, 0, 37, .5, 18, 'hull2', M.hull); for (const e of [-1, 1]) k.box(e * 18.4, .4, 0, .5, 10.4, 18, 'hull2', M.hull);
-    k.row(7, -18, 18, (x) => { for (const e of [-1, 1]) { k.box(x, .45, e * (Z - .1), .4, 9.8, .7, 'brass2', B, { bevel: .06 }); k.strut([x, H - .1, e * (Z - .2)], [x, H - .1, e * 5.6], .2, 'brass2', B, 4); k.box(x, H - .5, e * (Z - .7), .3, 1.1, 1.1, 'brass', B, { bevel: .05 }); } k.box(x, H - .06, 0, .44, .4, 17, 'hull3', M.hull); });
-    for (const e of [-1, 1]) { k.box(0, L + 1.2, e * (Z + .1), 36, .22, .16, 'brass', B); k.box(0, L + 2.9, e * (Z + .12), 36, .5, .08, 'enamel', EN); } k.row(12, -16.5, 16.5, (x) => k.box(x, L + .02, 0, 2.7, .16, 7.4, 'gun', M.bare, { bevel: .03 })); for (const z of [-3.9, 3.9]) k.box(0, L + .06, z, 36, .2, .2, 'brass2', B);
-    for (const [yy, z, r, c] of [[4.2, -7.3, .24, 'brass2'], [3.6, -7.5, .16, 'verd'], [4.4, 7.3, .2, 'gun'], [3.9, 7.45, .12, 'brass2']]) { k.strut([-18, yy, z], [18, yy, z], r, c, M.bare, 10); k.row(9, -16, 16, (x) => k.box(x, yy, z, .3, r * 2.8, r * 2.6, 'hull2', M.bare)); }
-    k.row(6, -15, 15, (x) => { k.box(x, H - .34, 0, 2.6, .24, .9, 'hull2', M.hull); k.box(x, H - .48, 0, 2.2, .08, .56, 'window', M.glow, { bevel: .02 }); }); k.row(6, -15, 15, (x) => k.box(x, L + .5, -7.86, .5, .14, .1, 'window', [1, 0, .5, 0], { bevel: .02 }));
-    // crates on straps along the far wall, and a few near the camera
-    const C = ['navy', 'ivory', 'ochre', 'green', 'ox']; for (let i = 0; i < 13; i++) { const x = -15.4 + i * 2.5, n = i % 5 === 3 ? 1 : 2 + (i % 3 === 0); for (let j = 0; j < n; j++) { k.box(x, L + 1.1 + j * 1.75, -6.2 + (i % 2) * .2, 2.1, 1.6, 2.2, C[(i * 3 + j) % 5], M.can || M.hull, { bevel: .08 }); k.box(x, L + 1.1 + j * 1.75, -5.02 + (i % 2) * .2, 1.7, .1, .08, 'dark', M.bare); } k.strut([x + 1.2, L, -4.9], [x + 1.2, L + n * 1.75, -4.9], .05, 'trim', M.plain, 4); } for (const [x, z] of [[-13, 6.4], [11, 6.2], [13.4, 6.4]]) k.box(x, L + .95, z, 1.9, 1.7, 1.9, C[Math.abs(x | 0) % 5], M.hull, { bevel: .1 });
-    k.box(18.1, -1.6, -1, .2, 5.4, 4, 'brass', B); for (const e of [-1, 1]) k.box(17.96, -1.6, -1 + e * .92, .2, 5, 1.8, 'hull3', M.hull, { bevel: .06 }); k.box(17.9, 1.6, -1, .1, .3, 1.2, 'window', M.glow, { bevel: .02 }); };
 // a3. The same forty seconds from the inside: a store room of the Federation frigate, when the nose of a Union ram comes through the wall
 async function inside(ctx) {
   const T = 6.2, sl = slow(6.1, 9.1, .22), f = await open(ctx, { loop: 27, still: 15, fov: 52, rate: sl.rate, fx: { bits: 240, puffs: 520 }, sky: { a: '#05060a', b: '#141a26', c: '#1c2430', dust: .3 }, sun: 1.2, fill: .32 }), fx = f.fx, m = await import('./fleet-gfd.js'), y = new Yard(m.pal, 27);
   // the room: 36 x 10 x 17 m. Frames of brass, plates between them, a deck of grating, pipes, lamps, and what a store room has
-  store(y);
-  const G = assemble(y, m.look, 5, 'gfd'), u = G.userData; u.arm(); quiet(u.sim); f.scene.add(G); G.updateMatrixWorld(true); f.loose.push(G); f.trash.push({ dispose: () => { u.mend(); G.traverse((x) => { x.geometry?.dispose(); x.material?.userData?.u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); } });
+  hold(y);
+  const G = wornAll(assemble(y, m.look, 5, 'gfd')), u = G.userData; u.arm(); quiet(u.sim); f.scene.add(G); G.updateMatrixWorld(true); f.loose.push(G); f.trash.push({ dispose: () => { u.mend(); G.traverse((x) => { x.geometry?.dispose(); x.material?.userData?.u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); } });
   const a = { G, u, get sim() { return u.sim; }, world: (p, o = V()) => o.set(...p) }, kit = await craft(f, 'exu'), R = new Ram(f, kit, 0, a, survey(u, [1.5, -.75, 60], [0, 0, -1], 4.9), { T, v: 34, roll: Math.PI / 4, wait: 2.4, slow: 1.8, reach: 2.2, depth: 3 }), P1 = V(1.5, -.75, 7.6), IN = V(0, 0, -1), live = new Set(); G.traverse((o) => { const q = o.isMesh && o.material.userData.u?.uLive; if (q) live.add(q); });
   const lamps = [-8, 8].map((x) => { const l = new THREE.PointLight('#ffe0b4', 0, 0, 2); l.position.set(x, 4, 0); f.scene.add(l); return l; }), beam = new THREE.SpotLight('#eaf2ff', 0, 60, .42, .55, 2), mouth = new THREE.PointLight('#dfe8f5', 0, 40, 1.6); mouth.position.set(1.2, -2.6, -1); f.scene.add(mouth); beam.castShadow = true; beam.shadow.mapSize.set(1024, 1024); beam.shadow.bias = -.002; f.scene.add(beam, beam.target); f.trash.push(...lamps, beam, mouth);
   const say = caption(f, [[0, 'Store room 6, Colour Party', 'Two people are at their post. Something hits the hull twice.'], [6.1, '', ''], [9.1, 'The ring closes', 'The air stops. Only the small lamps are left.'], [14.4, 'Union marines', 'They do not stop here. They want the bridge.'], [20.6, 'Forty seconds later', 'The lamps are on. The two get up. The ship has a new owner.']]);
@@ -258,9 +248,9 @@ async function inside(ctx) {
   const kin = { scene: f.scene, keep: (o) => (f.trash.push(o), o) }, men = new Marines(kin, 7), crew = new Kin(kin, 2, suit(false), { ...SUIT, hull: '#2a3a5a', hull2: '#8d6d3c', cloth: '#3a4152' }, { panel: .5, wear: .3 }), CREW = [[-4.2, -1.9, -.2, .5, .02], [-6.6, 2.2, -.5, -.9, .12]];
   let had = 99; const LA = V(), LB = V(); const back = () => { u.reset(); quiet(u.sim); R.reset(); R.hole.rest.visible = false; }; f.light(V(0, 0, 0), 24); f.lights.fill.castShadow = false;
   const SI = { n: 90, wide: .75, life: .9, v: 26, w: .025, tail: .05, seed: 4 }, SP = { n: 60, wide: .8, v: 13, s: .42, hot: 1, seed: 31 }, DUI = { n: 30, life: 7, wide: 1.1, v: 7.5, s: .5, grow: .9, k: .22, c: [.2, .19, .17], end: 1.2, seed: 8 };
-  f.draw = (t, w) => { say(t); if (w < had - 1e-6 && u.fight) back(); had = w; if (w >= T && !R.in) { R.reset(); } u.step(0, false); R.step(w); const n = cuts(f, t, Sh, 27), s = w - T; f.jolt = s >= 0 ? T : w > 4.2 ? 4.2 : 2.4; jolt(f, w, s >= 0 ? .03 : .006);
+  f.draw = (t, w) => { say(t); if (w < had - 1e-6 && u.fight) back(); had = w; if (w >= T && !R.in) { R.reset(); } u.step(0, false); wornAll(G); R.step(w); const n = cuts(f, t, Sh, 27), s = w - T; f.jolt = s >= 0 ? T : w > 4.2 ? 4.2 : 2.4; jolt(f, w, s >= 0 ? .03 : .006);
     // the lamps: two hits far away, the big one, dark, and at the end light again
-    const main = s < 0 ? (flick(w, [[2.42, 2.5], [2.56, 2.6], [4.22, 4.34], [4.4, 4.46], [4.6, 4.63]]) ? 1 : .12) : s < 1.3 ? (rnd(Math.floor(w * 26)) > .5 ? .8 : .1) * (1 - s / 1.6) : w > 17.6 ? (rnd(Math.floor(w * 14)) > .25 || w > 18.4 ? 1 : .2) : 0; const on = .16 + .84 * main; for (const q of live) q.value = on; if (R.hole.open) R.hole.mat.userData.u.uLive.value = on; for (const l of lamps) { const k = Math.max(main, s > .2 ? .2 : 0); l.intensity = 300 * k; l.color.set(main > .1 ? '#ffe0b4' : '#ffb765'); } f.lights.fill.intensity = .95 + .15 * main;
+    const main = s < 0 ? (flick(w, [[2.42, 2.5], [2.56, 2.6], [4.22, 4.34], [4.4, 4.46], [4.6, 4.63]]) ? 1 : .12) : s < 1.3 ? (rnd(Math.floor(w * 26)) > .5 ? .8 : .1) * (1 - s / 1.6) : w > 17.6 ? (rnd(Math.floor(w * 14)) > .25 || w > 18.4 ? 1 : .2) : 0; const on = .16 + .84 * main; for (const q of live) q.value = on; if (R.hole.open) R.hole.mat.userData.u.uLive.value = on; for (const l of lamps) { const k = Math.max(main, s > .2 ? .2 : 0); l.intensity = 480 * k; l.color.set(main > .1 ? '#ffe0b4' : '#ffb765'); } f.lights.fill.intensity = .95 + .15 * main;
     // dust that hangs in the room. It runs to the hole while the air goes out, and stops when the ring is tight
     const run = s < 0 ? 0 : 1 - Math.exp(-Math.max(0, s) * 1.5), pull = s < 0 ? 0 : s < 1 ? s * s * .5 : .5 + (1 - Math.exp(-(s - 1) * 2.4)) / 2.4; for (let i = 0; i < 150; i++) { const x = (rnd(i) - .5) * 30, yy = -4 + rnd(i + 200) * 9, z = -6 + rnd(i + 400) * 13; T0.set(x + Math.sin(w * .13 + i) * .5, yy + Math.sin(w * .1 + i * 2) * .3, z); T1.copy(P1).sub(T0); const d = T1.length(), q = Math.min(.93, pull * 16 / (d + 3)); T0.addScaledVector(T1, q); const k = (.05 + .2 * run) * (.25 + main * .75 + (w > 9.8 ? .5 : 0)); if (s > 0 && s < 1.7) { const v = Math.min(1.6, 9 * (s < 1 ? s : 1.7 - s) / (d * .25 + 1)); T1.normalize(); fx.line(T0.x - T1.x * v, T0.y - T1.y * v, T0.z - T1.z * v, T0.x, T0.y, T0.z, .012, .02, .5, .5, .48, .2, 1); } else fx.puff(T0.x, T0.y, T0.z, .03 + rnd(i + 9) * .035, k * 2, k * 1.9, k * 1.7, 0, 0); }
     if (s >= 0) { if (s < .4) { const g = Math.exp(-s * 16); fx.glow(P1, 5, HOT, 1.5 * g); fx.glow(P1, 1.8, WHITE, 5 * g, 3); } fx.sparks(P1, IN, s, SI); if (s < 12) pieces(fx, P1, s, SP); fx.gas(P1, IN, s, DUI);
@@ -288,4 +278,4 @@ const VERSIONS = {
 };
 export const board = { id: 'board', group: 'combat', name: 'Boarding by faction', brief: 'Each faction gets in its own way, and each has its own idea of victory. The end of a film shows it.', dirs: { c: 'Take it whole', l: 'By force', a: 'Not what you expect' }, versions: VERSIONS };
 // for show-arms-raid.js
-export { open, cuts, caption, slow, quiet, slices, power, uniformsOf, Hole, craft, Ram, shells, jolt, Marines, store };
+export { open, cuts, caption, slow, quiet, slices, power, uniformsOf, Hole, craft, Ram, shells, jolt, Marines };
