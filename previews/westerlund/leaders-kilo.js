@@ -15,7 +15,7 @@ const builds = (f) => !KILO.none.includes(f);
 const sees = (who, q) => (q.holder === who || q.stage >= KILO.open ? q.stage : q.told[who] ?? 0);
 const best = (C, who, of) => Math.max(0, ...Object.values(C.kilo.all).filter((q) => q.holder === of).map((q) => sees(who, q)));
 export const shared = (C, a, b) => pair(a, b) in C.kilo.shares;
-const lead = (C, f, g) => best(C, f, g) - best(C, f, f); // how far g is ahead, as f knows it
+export const lead = (C, f, g) => best(C, f, g) - best(C, f, f); // how far g is ahead, as f knows it
 
 // what the leaders want to give without an order: a motive of the faction, the mood of the people and the sides
 export function own(C, f) {
