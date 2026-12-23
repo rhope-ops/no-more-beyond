@@ -34,7 +34,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   store(f) { return this.w.places[this.home(f)].store; }
   purse(f) { const s = this.store(f); return { metal: Math.min(...Object.entries(SHARE).map(([g, q]) => (s[g] || 0) / q)) / KG, nev: (s.nevenite || 0) / 1000 }; }
   spend(f, metal, nev, why) { const { x } = this, H = this.home(f), s = this.store(f); if (Object.entries(SHARE).some(([g, q]) => (s[g] || 0) < metal * KG * q) || (s.nevenite || 0) < nev * 1000) return false; for (const g in SHARE) x.use(H, g, metal * KG * SHARE[g], why); if (nev) x.use(H, 'nevenite', nev * 1000, why); return true; }
-  held(f) { return Object.keys(this.w.places).filter((p) => this.w.places[p].own === f); }
+  held(f) { return Object.keys(this.w.places).filter((p) => { const P = this.w.places[p]; return P.own === f && (P.site != null || P.kind === 'gate'); }); } // places of others (a camp, a holding) pay no tax and fill no limit
 
   // ---- the roads of the fleets: from place to place, never through a gate (a fleet does not trust them)
   // places at one body are neighbours, and so are those of two bodies that one hop joins. A body that is too far from all others is joined to the next one: there the fleet makes more hops. From one star to another only through a gate. A fleet can force a gate that is held against it: then it fights at the far end
