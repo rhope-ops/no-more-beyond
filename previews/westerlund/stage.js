@@ -1,6 +1,7 @@
 // Westerlund stage: hull shader, sky, star light, engine plumes. All procedural.
 import * as THREE from 'three';
 import { SKIN, skinOff } from './skin.js';
+import { PAINT, paintOf } from './livery.js';
 
 const NOISE = `
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -52,7 +53,7 @@ export function hullMaterial(geo, o = {}, shared, skin) {
   u.uLive = { value: 1 }; u.uRim ??= { value: new THREE.Color(o.rim || '#000000') };
   // burn: this hull can break. Marks of the last hits, in rest space; the inside of an open hull is dark
   if (o.burn) { u.uHit ??= { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 0, 0)) }; u.uAge ??= { value: new Float32Array(16) }; Object.assign(u, skin ? skin.u : skinOff()); }
-  m.customProgramCacheKey = () => (o.burn ? 'burn' : 'hull'); m.userData.u = u;
+  m.customProgramCacheKey = () => (o.burn ? 'burn' : 'hull'); m.userData.u = u; paintOf(m, u);
   // Depth first: hidden parts then cost no surface work. Same position math as the hull, so the depths are equal. A skin moves its cells with rounding, so there the first pass lies a little deeper.
   m.userData.first = new THREE.ShaderMaterial({ uniforms: { uTime: u.uTime, uDrift: u.uDrift, uK: u.uK, ...(o.burn ? { uSkin: u.uSkin, uCell: u.uCell, uPiece: u.uPiece } : {}) }, colorWrite: false, ...(skin ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 } : {}), side: o.burn ? THREE.DoubleSide : THREE.FrontSide, vertexShader: `invariant gl_Position;attribute vec4 mat;uniform float uTime,uDrift,uK;${o.burn ? SKIN : ''}void main(){vec3 transformed=vec3(position);${DRIFT}${o.burn ? 'skin();transformed=skinP(transformed);' : ''}vec4 mvPosition=vec4(transformed,1.0);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}`, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
   m.onBeforeCompile = (s) => {
@@ -61,13 +62,11 @@ export function hullMaterial(geo, o = {}, shared, skin) {
     if (o.burn) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nskin();objectNormal=skinN(objectNormal);');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;uniform float uGold;${o.burn ? 'uniform vec4 uHit[16];uniform float uAge[16];varying float vLive;vec3 gH;' : ''}varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
 vec3 gA;float gR,gM,gOcc;vec3 gE,gB;
-float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}
-void hull(){
+float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}${PAINT.head}void hull(){
  vec3 n=normalize(vON),an=abs(n);vec2 uv=an.y>an.x&&an.y>an.z?vO.xz:(an.z>an.x?vO.xy:vO.zy);float det=vMat.w;gA=vColor.rgb*uTint;gR=vMat.x;gM=vMat.y;gE=vec3(0.);gB=vec3(0.);
  float px=length(fwidth(uv));vec3 q=(vO-uLo)/uSz;
  float o1=texture(uAO,q+n*uP*.9/uSz).r,o2=texture(uAO,q+n*uP*2.4/uSz).r,o3=texture(uAO,q+n*uP*5./uSz).r;gOcc=clamp(1.-(o1*.9+o2*.75+o3*.55),.06,1.);
- float w=fbm(vO/uP*.7+uSeed),wear=uWear*smoothstep(.42,.75,w+.25*(1.-gOcc));
- if(det>.5&&det<2.5||det>4.5){
+ float w=fbm(vO/uP*.7+uSeed),wear=uWear*smoothstep(.42,.75,w+.25*(1.-gOcc));${PAINT.call} if(det>.5&&det<2.5||det>4.5){
   // three panel sizes; each size only shows in some zones, so the plating never reads as brick
   for(int k=0;k<3;k++){float S=k==0?uP*2.3:k==1?uP:uP*.36,fk=float(k);vec2 g=uv/S;float zone=h12(floor(uv/(uP*2.3)*vec2(.62,1.))+fk*17.+uSeed);if(k>0&&zone<(k==1?.34:.62))continue;
    float row=floor(g.y),asp=.3+.9*h12(vec2(row,3.+fk+uSeed));g.x=g.x*asp+h12(vec2(row,uSeed+fk))*7.;vec2 c=vec2(floor(g.x),row),f=fract(g);
@@ -108,13 +107,15 @@ export function makeSky(renderer, scene, o = {}) {
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { uSun: { value: SUN }, uA: { value: new THREE.Color(o.a || '#070a10') }, uB: { value: new THREE.Color(o.b || '#5a3524') }, uC: { value: new THREE.Color(o.c || '#1d3654') }, uDust: { value: o.dust ?? .55 } }, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: SKY });
   const tmp = new THREE.Scene(); tmp.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), mat));
   const rt = new THREE.WebGLCubeRenderTarget(o.size || 1024, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); new THREE.CubeCamera(.1, 20, rt).update(renderer, tmp);
-  const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromCubemap(rt.texture); scene.background = rt.texture; scene.environment = env.texture; pm.dispose(); mat.dispose();
+  const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromCubemap(rt.texture); scene.background = rt.texture; // The sky is a dome of small triangles round the camera. The box of scene.background has twelve large ones that cross the camera plane: at some angles one whole side of it became a single flat colour. The box stays below the dome, because the films copy it
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: { uSky: { value: rt.texture } }, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*vec4((viewMatrix*vec4(position*1000.,0.)).xyz,1.);gl_Position=p.xyww;}', fragmentShader: 'varying vec3 vD;uniform samplerCube uSky;void main(){gl_FragColor=vec4(texture(uSky,normalize(vD)).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
+  dome.frustumCulled = false; dome.renderOrder = -1000; dome.raycast = () => {}; scene.add(dome); scene.environment = env.texture; pm.dispose(); mat.dispose();
   const r = (() => { let s = 77; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })(), P = [], C = [], S = [], cl = new THREE.Vector3(-.72, .22, -.66).normalize();
   for (let i = 0; i < 6500; i++) { const v = new THREE.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1).normalize(), inC = i < 900; if (inC) v.multiplyScalar(.16 * r() * r() + .004).add(cl).normalize(); v.multiplyScalar(9e4); P.push(v.x, v.y, v.z);
     const t = r(), k = Math.pow(r(), inC ? 5 : 9) * 1.5 + .1, c = t < .62 ? [.72, .84, 1] : t < .88 ? [1, .95, .88] : [1, .68, .42]; C.push(c[0] * k, c[1] * k, c[2] * k); S.push(1.1 + k * 1.7); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('sz', new THREE.Float32BufferAttribute(S, 1));
   const st = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uS: { value: 1 } }, vertexShader: 'attribute vec3 color;attribute float sz;uniform float uS;varying vec3 vC;void main(){vC=color;gl_Position=projectionMatrix*vec4((viewMatrix*vec4(position,0.)).xyz,1.);gl_PointSize=sz*uS;}', fragmentShader: 'varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*smoothstep(1.,.0,d)*1.5,1.);}' }));
-  st.frustumCulled = false; st.renderOrder = -1; scene.add(st); return { stars: st, free() { rt.dispose(); env.dispose(); g.dispose(); st.material.dispose(); } };
+  st.frustumCulled = false; st.renderOrder = -1; scene.add(st); return { stars: st, dome, free() { scene.remove(dome); dome.geometry.dispose(); dome.material.dispose(); rt.dispose(); env.dispose(); g.dispose(); st.material.dispose(); } };
 }
 export function addLights(scene, size = 2048) {
   const s = new THREE.DirectionalLight('#eaf1ff', 4.1); s.castShadow = true; s.shadow.mapSize.set(size, size); s.shadow.bias = -.0004; s.shadow.normalBias = .02; scene.add(s, s.target);

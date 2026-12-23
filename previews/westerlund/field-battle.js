@@ -4,12 +4,12 @@
 // It joins battle.js only by this subclass. An empty place gives the same fight as Battle (field.test.mjs); if a method changes its name there, that test turns red.
 //   const b = new FieldBattle(ships, { at: [[x, z], [x, z]], rocks: [{ balls }], seed, yaw }); b.turn([orders0, orders1]) or, step by step: b.begin(orders); while (b.tock()); b.end();
 // More orders than Battle has: go { to: [x, z] }, burn { dir: [x, z], dur }, stop, watch { body }, flee.
-import { Battle, TICK, TURN, SHIFT, plan, slugTime, habit } from './battle.js';
+import { Battle, LEAVE_IN, TICK, TURN, SHIFT, plan, slugTime, habit } from './battle.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
 import { field, block, world, centre, wear, round, gap, hide, step, spotFor, clear } from './field.js';
 import { sight, sees, remember, signs } from './sight.js';
-import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, CRUISE, FLEE, PATIENT } from './field-data.js';
+import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, CRUISE, PATIENT } from './field-data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), LIGHT = new Set(['laser', 'lance', 'beam', 'emp']), turnTo = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 export class FieldBattle extends Battle {
@@ -101,7 +101,7 @@ export class FieldBattle extends Battle {
   end() { this.turns++; this.field(); return { t0: this.t0, t1: this.t, events: this.log.slice(this.from), frames: this.frames, over: this.over, state: this.state() }; }
   tick() { for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
   // a ship that has burned away for some turns is gone, if its drives work and no boarders are in it
-  field() { if (!this.over) for (const S of this.sides) if (S.flee && this.push(S) > 0 && !(S.party.n > 0) && S.flee++ > FLEE) return this.finish(1 - S.k, 'leaves', `${S.ship.name} breaks off and leaves`); return super.field(); }
+  field() { if (!this.over) for (const S of this.sides) if (S.flee && this.push(S) > 0 && !(S.party.n > 0) && S.flee++ >= LEAVE_IN) return this.finish(1 - S.k, 'leaves', `${S.ship.name} breaks off and leaves`); return super.field(); }
   frame() { const f = super.frame(); f.s.forEach((s, k) => { const S = this.sides[k]; s.at = [...S.at]; s.sees = S.sees; }); return f; }
 }
 const len3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) || 1;
