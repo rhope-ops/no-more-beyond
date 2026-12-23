@@ -591,3 +591,34 @@ Assumptions (the builder's, easy to change):
 | none, sandbox only | a free trader with an old ship and a debt | a person in an escape pod without a past |
 
 - Assumptions: the Xenoforms are not playable (nobody knows what they are) · confidence high. In the ASI campaign, to lead means that the splinter takes the place of the one mind, or stays apart as its equal; this is the one exception to the table of leaders · confidence low.
+- Approved (the Maintainer, 2026-12-23): "all 20 backgrounds fit, keep working".
+
+## List of the systems, and rescue (the Maintainer, 2026-12-23)
+
+- "there should be politics (internal and external) / crew (morale, experience and traits, needs) / combat (weaponry, movement, heat, timed abilities) / ship building / trade / research / quests / construction / expansion / war / depletion of resources / salvage? / I think there needs to be a call for help / rescue. if you jettison and/or crew does you can be picked up and brought somewhere for a fee/free"
+- The builder's proposal for the rescue: a pod or a dead ship calls for help; who hears it depends on distance, sensors and hiding, and an enemy can hear it too. Who comes depends on standing: friends come free, neutrals for a fee that can become a debt, the Reach takes people, The Congress is polite but wants to convert, the ASI wants something in return. The player can choose silence and wait. The player can answer the calls of others in the same way.
+- The builder's proposal for salvage: yes, as its own system: a wreck belongs to someone, others race for it, and it can be cut up, towed home or repaired.
+
+## Beam, one game, pirates (the Maintainer, 2026-12-23)
+
+- "strengthen the beam and start joining the systems now. Piracy will be a real thing and they don't have a firm faction yet. generally they're made of Deserters and are a handful of ships at most at a time."
+- Beam: the particle beam itself gets more power (about 30 %, all three sizes in the same ratio), tuned to a gap of 20 points against people; the balance is measured again after it. The yes to the 200 Gy number of the test is not used: a measurement showed that it has no effect.
+- One game: the systems are joined now. First version: one star system where the player flies, fights, trades, is rescued and saves; every other system plugs into it later.
+- Pirates: no faction, as decided on 2026-12-21 (any faction's ship can turn up stolen, with a repaint and added guns). They are mostly deserters, in groups of a handful of ships at most. "yet" leaves room for a firm pirate faction later.
+
+## The Demiurges (the Maintainer, 2026-12-23, through the coordinator)
+
+- Order: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
+- So "Precursor" and "Demiurge" are the same builders. The gates keep the name Precursor Gates until the Maintainer says more. What the Xenoforms are stays open in every text.
+- Proposal, not decided: the form language The Opening, the crew member Keeper, the 12 technologies and the rule for their use. Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.
+
+## Hexes hold places, and the fight takes its field from them (the Maintainer, 2026-12-23)
+
+- "so I want the player to navigate across hexes and encounter things there. are you making it so hexes can contain places where combat happens on a semi random field that's thematically tied to the content of the hex?"
+- So: the player travels over hexes and meets things there. Each hex can hold a place. A fight in a hex takes place on a field that a seed makes from the content of that hex: a ring gives ring rocks, a dead fleet gives wrecks, a gas giant gives clouds. The same hex keeps its place; what stands there changes with the war.
+- State before this order: the places of the playable fight are made by hand, one by one, and no hex leads to them.
+
+## Demiurge pictures refused (the Maintainer, 2026-12-23)
+
+- "I don't like any of those Demi previews. be serious." All pictures of ruins, worlds, ships, artifacts, the mind and the home world are refused, with the form language The Opening. The rules, the technologies and the quests stay.
+- Direction (the Maintainer, 2026-12-23): "the Demi world should be an absolutely massive hyper structure. maybe a ring around an empty gaia planet. be creative. their ships should be ever so reminiscent of XFTs to the point where you can't be sure which one came from which. their ruins all seem like functional, nearly magical places."
