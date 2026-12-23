@@ -11,7 +11,8 @@ export const KEEP = { plate: 3e8, parts: 4e7, supplies: 1e7, fuel: 3e7, nevenite
 export const NEED = [300, 800];                                         // good days of thinking until it finds: from the seed, and nobody knows it
 export const READ = [.2, .4, .6, .8];                                    // parts of the way at which it reports something
 export const FALSE = 15;                                                 // good days that a false lead costs
-export const STRIKE = { hull: .22, rest: 150, jam: 60, dead: .15, falls: 3, again: .6, records: .5, most: 8, least: 2 };
+// stay: days that the thief guards what it took, then its ships go home
+export const STRIKE = { stay: 90, hull: .22, rest: 150, jam: 60, dead: .15, falls: 3, again: .6, records: .5, most: 8, least: 2 };
 export const RAIDED = { hull: .03, rest: 10, floor: .4 };                // what a raid of the war on the capital does to it
 export const MEND = .003, MENDS = 4e6;                                   // share of the hull in a day, and kg of plate for it
 export const VOICE = .006, WAIT = 365;                                   // share of the worth that gives the player the results. Days until a robbed or broken builder starts again
