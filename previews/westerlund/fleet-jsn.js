@@ -2,6 +2,7 @@
 import { fits } from './gun-fit.js';
 import { M } from './kit.js';
 import { guide, holds } from './yard.js';
+import { push, blade as blades, blade2 } from './tug-jsn.js';
 export const pal = { arms: 'jsn', suit: '#8f959c', ore: '#3a3430', hull: '#1b1e24', hull2: '#282c33', dark: '#08090b', trim: '#30343a', rad: '#15171a', tank: '#1a1d21', truss: '#24272c', window: '#cfe2ff', bay: '#d8e6ff', engine: '#dfe9ff', fold: '#b8d4ff', beacon: '#cfe2ff', lens: '#3a5a8a', hot: '#3a1c14', gun: '#4a4f57', c1: '#1d2025', c2: '#24272c', c3: '#1d2025' };
 export const look = { plate: .45, wear: .02, haz: '#3a3f46', iri: '#141a26', plume: '#cfe0ff', panel: 22, rim: '#35425c' };
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], B = [.4, .45, 0, 1], S = [.32, .5, 0, 0];
@@ -58,22 +59,7 @@ export const models = {
       k.open({ slide: [0, 0, 0], ang: 2.9, axis: [1, 0, 0], at: [0, 14.3, 22], from: 0, to: .7 }, (g) => slab(g, 0, 0, 21.4, 84, 28, 1.6)); // the side wall folds up over the roof
       k.mirY((q) => hatch(q, 26, 14.3, 0, 30, 20, 12, G((w) => w.cutter(-6, 0, 0, 5)), { from: .2 })); hatch(k, -14, 14.3, 0, 24, 14, 7, G((w) => { w.engine = function (x, y, z, r) { slit(this, x, y, z, r * 2, r * .8); }; w.tug(0, 1.6, 0); w.box(0, .3, 0, 5, .8, 3, 'hull2', B); }), { from: .3 });
       k.sec('Drive slab', [-44, 0, 0], [-1, 0, -.1], (q) => { q.torn(-45, 20, 10); q.box(-43, 0, 0, 6, 25, 41, 'hull2', B); slab(q, -58, 0, 0, 26, 28.6, 44); q.marks.reactor = [-58, 0, 0]; q.mod('reactor', 'Reactor', -58, 0, 0, 8); for (const y of [-7, 7]) slit(q, -72.4, y, 0, 36, 5); q.mir((p) => hatch(p, -58, 14.3, 12, 9, 9, 5, G((w) => w.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 })); }, { weak: 1, dist: 44 }); }],
-    craft3: ['Remora', 'Tug: a black brick for one pilot. Its front opens into four plates, and pads inside them hold the rock', (k) => {
-      const C = [6.9, 0, 0], r = 1.9, lit = (q, x, y, z, l, h, w) => q.box(x, y, z, l, h, w, 'fold', M.glow, { bevel: .003 });
-      slab(k, -1.3, 0, 0, 5, 1.7, 2.7); k.box(1.24, 0, 0, .3, 1.44, 2.3, 'hull2', S, { bevel: .03 }); slab(k, 1.45, 0, 0, .2, 1.2, 1.9);
-      // the pilot sits in the middle of the brick. On the roof there is only a flush hatch
-      k.box(-.1, .84, 0, 1.3, .03, 1.1, 'dark', M.bare, { bevel: .005 }); k.box(-.1, .85, 0, 1.24, .03, 1.04, 'hull2', S, { bevel: .01 }); k.marks.bridge = [0, 0, 0];
-      // edges, seams and the heat slots, all flush
-      k.mir((q) => { lit(q, -1.3, .1, 1.352, 4.2, .018, .01); q.box(-2.6, -.36, 1.35, 1.7, .5, .02, 'dark', M.dark, { bevel: .005 }); for (let i = 0; i < 6; i++) q.box(-3.3 + i * .28, -.36, 1.36, .07, .46, .02, 'hull2', B, { bevel: .005 }); for (const x of [-3.2, .6]) q.box(x, .5, 1.352, .5, .14, .012, 'dark', M.dark, { bevel: .003 }); }); for (const x of [-1.9, -3.0]) k.box(x, .851, 0, .03, .012, 2.5, 'dark', M.dark, { bevel: .003 }); k.box(-2.45, .86, 0, .8, .03, 1.7, 'hull2', S, { bevel: .01 }); for (let i = 0; i < 5; i++) k.box(-2.45, .872, -.6 + i * .3, .66, .02, .08, 'void', M.void, { bevel: .003 });
-      k.marks.reactor = [-3, 0, 0]; k.mod('reactor', 'Reactor', -3, 0, 0, .8); k.mod('tank', 'Tank', -1.6, -.5, 0, .5); for (const y of [.42, -.42]) slit(k, -3.75, y, 0, 2.3, .34);
-      const skin = boulder(k, tow(k, [1.6, 0, 0], C), C, r);
-      // four plates. Closed, they are the square nose of the brick. Each one has a hinge, a rod and two pads
-      k.radial(4, (q, i) => { const h = i % 2 ? 1.12 : .66, w = 1.0, a = i % 2 ? .225 : .3; q.at(1.42, h, 0, (p) => { p.cyl(-.7, .7, .11, .11, 0, 0, 'hull2', S, 'oct'); }, 0, U / 4); q.at(1.42, h, 0, (p) => {
-          p.loft([[.02, w * .8, .07], [.5, w, .1], [5.0, w, .1], [6.3, w * .72, .05]], SQ, 'hull', B, { smooth: false }); lit(p, 3.0, .103, 0, 4.4, .008, .02); p.box(2.6, -.12, 0, 4.2, .05, 1.5, 'hull2', S, { bevel: .01 }); for (const e of [-1, 1]) lit(p, 2.6, -.13, e * .7, 3.8, .03, .02); }, 0, 0, a);
-        q.strut([1.5, h * .35, .4], [3.6, h + 2.18 * Math.tan(a) - .1, .4], .05, 'gun', [.3, 1, 0, 0], 6); q.strut([1.5, h * .35, .4], [2.6, h * .35 + (h * .65 + 2.18 * Math.tan(a) - .1) * .52, .4], .09, 'hull2', S, 6);
-        for (const [x, y, t] of [[5.6, .6], [7.1, 0]].map(([x, t]) => [x, skin(x + t * .4, i / 4 * U) + .05, t])) { const Y = h + (x - 1.42) * Math.tan(a) - .1; q.strut([x, Y, 0], [x + t * .4, y + .04, 0], .12, 'hull2', S, 6); q.at(x + t * .4, y + .02, 0, (p) => { p.box(0, .02, 0, .66, .12, .8, 'hull2', S, { bevel: .03 }); p.box(0, -.05, 0, .56, .08, .7, 'dark', M.plain, { bevel: .02 }); lit(p, 0, .03, .405, .5, .02, .01); lit(p, 0, .03, -.405, .5, .02, .01); }, 0, 0, t); } });
-      // in the corners between the plates: four thin pads on light lines
-      k.radial(4, (q, i) => { const A = [1.6, .86, 0], T = [C[0] - .1, skin(C[0] - .1, (i + .5) / 4 * U) + .12, 0], o = tow(q, A, T, T[0] - .36); q.box(1.5, .86, 0, .3, .3, .3, 'hull2', S, { bevel: .02 }); lit(q, 1.655, .86, 0, .01, .16, .16); q.part('haul', o('gear'), () => { q.box(...T, .8, .08, .56, 'hull2', S, { bevel: .02 }); q.box(T[0], T[1] - .08, 0, .6, .12, .4, 'dark', M.plain, { bevel: .02 }); lit(q, T[0], T[1] + .045, 0, .5, .01, .03); }); q.part('haul', o('line'), () => q.strut(A, [T[0] - .36, T[1], 0], .016, 'fold', M.glow, 4)); }, U / 8); }],
+    craft3: ['Remora', 'Tug: a cut black stone for two people. It puts its broad flat face to the rock and pushes. Eight posts shoot out of shut lids and carry the force', (k) => push(k, { slit })],
     station1: ['Listening Stone', 'Watch post: it listens first', (k) => {
       slab(k, 0, 0, 0, 44, 300, 110); k.box(22.6, 60, 0, 1, 1.2, 70, 'window', M.glow, { bevel: .05 }); k.marks.reactor = [0, -110, 0]; k.box(22.4, -60, 0, 1.4, 22, 34, 'void', M.void, { bevel: .1 }); k.mir((q) => q.box(22.8, -60, 17.5, 1, 22, .8, 'window', M.glow, { bevel: .05 }));
       hatch(k, 0, 150, 0, 34, 60, 24, G((q) => q.sensor(0, 0, 0, 13)), {}); k.mirY((q) => q.mir((p) => hatch(p, 0, 96, 55, 34, 34, 22, G((w) => w.rail(-2, 0, 0, 7, { wait: 1 })), { rx: U / 4 }))); hatch(k, 22, 104, 0, 34, 34, 18, G((q) => q.laser(0, 0, 0, 9, { wait: 1 })), { rz: -U / 4 }); }],
@@ -107,12 +93,8 @@ export const models = {
     craft1: ['Sliver', 'Crew shuttle: twelve seats behind one edge', (k) => {
       facet(k, [[-5, 2.9, 1.9], [0, 3.2, 2.1], [10, .1, .06]]); k.marks.bridge = [4, 0, 0]; k.mir((q) => { q.strut([-1, 1.05, 1.62], [5.4, .56, .84], .05, 'dark', M.bare, 4); }); k.at(-1.8, 1.1, 1.4, (q) => hatch(q, 0, 0, 0, 2.6, 1.4, .8, G((p) => p.guard(0, 0, 0, .5, { wait: 1 })), { rx: .58 }));
       k.sec('Drive wedge', [-5.2, 0, 0], [-1, 0, .2], (q) => { q.torn(-5.4, 2, 1.3); q.box(-5.2, 0, 0, 1.6, 1.6, 2.6, 'hull2', B); facet(q, [[-10, 1.4, .9], [-5.4, 2.9, 1.9]]); q.marks.reactor = [-7, 0, 0]; slit(q, -10.1, 0, 0, 1.9, .7); }, { weak: 1, dist: 12 }); }],
-    craft2: ['Riptide', 'Mining ship: two blades that close on the catch', (k) => {
-      k.bay(-26, 30, -9, 17, 26, { n: 3 }); k.box(-29, 0, 0, 8, 22, 30, 'hull2', B); k.marks.folder = [-28, 0, 0]; k.marks.bridge = [-24, 13, 0]; k.box(-24.8, 11.6, 0, .5, .5, 18, 'dark', M.bare, { bevel: .05 });
-      k.mirY((q, s) => { q.at(0, 9, 0, (p) => p.loft([[-34, 12, 5], [-10, 18, 8], [20, 16, 7], [78, .4, .3]], [[1, 0], [0, 1], [-1, 0]], 'hull', B, { smooth: false })); q.at(20, 13, 9, (p) => hatch(p, 0, 0, 0, 16, 8, 6, G((w) => w.cutter(-3, 0, 0, 2.8)), { rx: .4, from: .1 })); });
-      k.mir((q) => { q.open({ at: [0, 9, 17.6], axis: [1, 0, 0], ang: -1.9, from: 0, to: .7 }, (g) => { g.box(0, 0, 16.6, 58, 18.4, 1.2, 'hull', B, { bevel: .1 }); }); }); k.at(-16, 16.4, 0, (q) => hatch(q, 0, 0, 0, 14, 9, 5, G((w) => { w.engine = function (x, y, z, r) { slit(this, x, y, z, r * 2, r * .8); }; w.tug(0, 1.6, 0); w.box(0, .3, 0, 5, .8, 3, 'hull2', B); }), { from: .3 }));
-      k.sec('Drive wedge', [-33, 0, 0], [-1, 0, -.1], (q) => { q.torn(-34, 12, 9); facet(q, [[-84, 6, 5], [-52, 17, 14], [-32, 15, 12]]); q.marks.reactor = [-58, 0, 0]; q.mod('reactor', 'Reactor', -58, 0, 0, 7); slit(q, -84.4, 0, 0, 8, 4); q.at(-50, 7, 8, (p) => hatch(p, 0, 0, 0, 9, 8, 4, G((w) => w.guard(0, 0, 0, 2.2, { wait: 1 })), { rx: .69 })); }, { weak: 1, dist: 46 }); }],
-    craft3: ['Pilot Fish', 'Tug: a small black wedge that shoots four hooks', (k) => { k.engine = function (x, y, z, r) { slit(this, x, y, z, r * 1.6, r); }; k.tug(0, 0, 0, 1, { hooks: 4 }); facet(k, [[-4, 3, 1.1], [-1, 3.4, 1.2], [1.6, 1.4, .9]]); }],
+    craft2: ['Riptide', 'Mining ship: one shut black blade. Four lasers rise and cut the rock ahead, and small pieces go through two doors in the belly into a closed hold', (k) => blade2(k, { slit, hatch, G })],
+    craft3: ['Pilot Fish', 'Tug: one sharp black blade that splits. The two halves lie flat on two sides of a rock and push together. One pilot sits in the upper half', (k) => blades(k, { slit })],
     station1: ['Buoy Zero', 'Mooring and early warning', (k) => {
       k.at(0, 0, 0, (q) => { facet(q, [[8, 40, 40], [190, .5, .5]]); facet(q, [[-120, .5, .5], [-8, 40, 40]]); q.cyl(-14, 14, 11, 11, 0, 0, 'hull2', B, 'oct'); }, 0, 0, U / 4); k.at(0, 0, 0, (q) => q.spin(0, 58, .35, (p) => { p.ring(0, 58, 5, 9, 'hull', S, { n: 80 }); p.ring(0, 53, .5, 6, 'hull2', M.win, { n: 80 }); p.radial(2, (w) => w.at(0, 0, 0, (v) => v.box(31, 0, 0, 48, 3, 6, 'hull2', B), 0, 0, U / 4)); }), 0, 0, U / 4); k.marks.reactor = [0, -40, 0];
       k.radial(1, (q) => q.mir((p) => p.at(14, 50, 14, (v) => hatch(v, 0, 0, 0, 20, 18, 9, G((g) => g.laser(0, 0, 0, 5, { wait: 1 })), { ry: -U / 8, rz: -U / 4 + .22 })))); }],
@@ -128,5 +110,5 @@ export const models = {
   },
 };
 // where each ship keeps its cargo: see Yard.hold
-holds(models, { Aship1: [-57.8, 8.5, 2, 2.8, 0, .6], Aship2: [-220.6, 22.1, 3, 4.2, 0, 1.4], Aship3: [104.8, 168, 3, 8.4, 0, 1], Acraft2: [-34.2, 14.8, 1, 2.8, 0, 2.4], Bship1: [18, 11.5, 2, 2.1, 0, 2.3], Bship2: [-44.8, 37.9, 2, 5.6, 0, 6], Bship3: [-160, 97.9, 3, 8.4, 0, 9], Bcraft2: [11.2, 17, 3, 2.8, 0, 3] });
+holds(models, { Aship1: [-57.8, 8.5, 2, 2.8, 0, .6], Aship2: [-220.6, 22.1, 3, 4.2, 0, 1.4], Aship3: [104.8, 168, 3, 8.4, 0, 1], Acraft2: [-34.2, 14.8, 1, 2.8, 0, 2.4], Bship1: [18, 11.5, 2, 2.1, 0, 2.3], Bship2: [-44.8, 37.9, 2, 5.6, 0, 6], Bship3: [-160, 97.9, 3, 8.4, 0, 9], Bcraft2: [-10, 12.8, 2, 2.8, 0, .8] });
 fits('jsn', models);

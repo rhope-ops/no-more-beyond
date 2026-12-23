@@ -248,4 +248,7 @@ const STYLES = {
 export function coat({ metal, light, wear }) {
   return worked(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, ...metal }), light, wear);
 }
+// the UIC: the gear of No More Beyond in ultramarine. Each drawing function gets a yard that changes the colors on the way
+const BLUE = { '#b99cf2': '#6f8dff', '#e08a12': '#2a45b4', '#b08a2c': '#2a45b4' }, blue = (v) => { if (typeof v === 'function') return function (k, ...a) { if (!k?.pal) return v.call(this, k, ...a); const c = k.c; k.c = function (x) { return c.call(this, BLUE[x] || x); }; try { return v.call(this, k, ...a); } finally { k.c = c; } }; if (Array.isArray(v)) return v.map(blue); return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([n, x]) => [n, blue(x)])) : BLUE[v] || v; };
+STYLES.uic = { ...blue(STYLES.nmb), light: [1.1, 1.4, 2.6], end: [1.4, 1.9, 3.6] };
 export const gear = (fleet) => STYLES[fleet] || STYLES.exu;
