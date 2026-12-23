@@ -7,10 +7,12 @@ import { play } from './game-bot.js';
 import research, { PIECE, COST } from './join-research.js';
 import yard, { FIRST, designOf, dataOf, screenOf, trust } from './join-yard.js';
 import { fromScreen, save, load, toShip, put, check, sheet } from './ship-rules.js';
-import { START, totals, trouble } from './show-panels-build.js';
+import { START, LARGE, totals, trouble } from './show-panels-build.js';
 import { CAP } from './research.js';
 import { PARTS } from './parts.js';
 import { HULLS } from './intel-data.js';
+import { cls, burn } from './game-map.js';
+import { room } from './game-me.js';
 import { dress } from './intel.js';
 import { Battle } from './battle.js';
 import eco from './join-economy.js';
@@ -34,6 +36,16 @@ test('who sells what: standing opens parts, and nobody sells a human copy before
 test('the plan of a ship from the builder is plain data with its real parts, also for a wreck, and none for the ship of a faction', () => {
   const g = make({ seed: 1 }), id = g.w.me.ship, p = g.ask('yard', 'plan', { ship: id }); assert.deepEqual(p.parts.map((q) => q.part).filter((q) => q !== 'plate').sort() /* the armor is a part of the ship in the fight, not of the design */, designOf(g.w.ships[id]).parts.map(([q]) => q).sort()); assert.ok(p.parts.every((q) => q.kind && q.share > 0) && p.len > 0 && p.tonnes > 0); assert.deepEqual(JSON.parse(JSON.stringify(p)), p);
   g.x('test').lose(id, 'test'); assert.equal(g.w.ships[id].state, 'wreck'); assert.deepEqual(g.ask('yard', 'plan', { ship: id }).parts, p.parts); assert.equal(g.ask('yard', 'plan', { ship: Object.keys(g.w.ships).find((s) => g.w.sys.war.fs.includes(g.w.ships[s].own)) }), null); assert.equal(g.ask('yard', 'plan', { ship: 'nothing' }) ?? null, null);
+});
+test('a large ship: built, its size is known to the map, it carries more and burns more, fights with large parts, and is sold for less', () => {
+  const L = save(fromScreen(LARGE)), g = make({ seed: 1 }), old = g.w.me.ship; assert.equal(cls(g.w.ships[old]), 0); assert.equal(g.w.ships[old].t, dataOf(g.w.ships[old]).tonnes); for (const f of g.w.sys.war.fs) g.w.standing[f < 'me' ? `${f}|me` : `me|${f}`] = 100; rich(g, 1e9); for (const q of ['parts', 'plate', 'nevenite', 'electronics', 'rare']) g.x('test').make(g.w.me.at, q, 1e9, 'test');
+  const n = g.w.money.me, a = g.act('yard', 'build', { design: L }); assert.ok(a.ok, a.why); quiet(g, a.end - g.w.day + 1); const id = g.view().yard.ships.find((s) => !s.active).id, S = g.w.ships[id]; assert.ok(cls(S) >= 1 && S.t === dataOf(S).tonnes && S.t > 10000, `${cls(S)} ${S.t}`); assert.ok(burn(S) > burn(g.w.ships[old]) && room(S) > room(g.w.ships[old]));
+  assert.ok(g.act('yard', 'board', { ship: id }).ok); assert.equal(g.w.me.ship, id); assert.ok(dataOf(S).parts.some((p) => PARTS[p.part].over));
+  assert.ok(g.act('yard', 'board', { ship: old }).ok); const b = g.act('yard', 'sell', { ship: id }); assert.ok(b.ok, b.why); quiet(g, 2); assert.ok(g.w.money.me < n);
+});
+test('a large ship of the player goes into a fight as it was designed, and the war of the world can end it', () => {
+  const L = save(fromScreen(LARGE)), g = make({ seed: 1 }), id = g.x('test').ship({ hull: 'yard:small', own: 'me', at: g.w.me.at, crew: 40, mods: [L], tags: ['can:fight', 'can:carry'] }); g.days(1); assert.ok(cls(g.w.ships[id]) >= 1, 'an older save gets its size'); g.x('test').set('me', { ship: id });
+  const foe = Object.keys(g.w.ships).find((s) => g.w.sys.war.fs.includes(g.w.ships[s].own) && g.w.ships[s].state === 'fit' && cls(g.w.ships[s]) === 1); g.x('test').fight({ sides: [[id], [foe]], place: g.w.me.at }); const S = g.setup((s) => (HULLS[s.hull] ? dress(s.hull, s.mods.slice(-1)) : null)), [a, b] = S.sides.map((l) => l[0].ship); assert.equal(a.len, LARGE.n * 12); const B = new Battle([a, b], { seed: 1, sims: false }); for (let i = 0; i < 3; i++) B.turn([[], []]); assert.ok(B.t > 0 && B.push(B.sides[0]) > 0); g.end({ won: 1, lost: [id] }); assert.equal(g.w.me.ship, null); assert.equal(g.w.ships[id].state, 'wreck'); assert.ok(g.act('rescue', 'wait').ok); const N = g.w.ships[g.w.me.ship]; assert.equal(cls(N), 0); assert.equal(N.t, dataOf(N).tonnes); assert.ok(g.balance() < 1e-9);
 });
 test('a lost ship and the ship that the employer lends', () => { const g = make({ seed: 1 }), foe = Object.keys(g.w.ships).find((s) => g.w.ships[s].own === 'pir'); g.x('test').fight({ sides: [[g.w.me.ship], [foe]], place: g.w.me.at }); g.end({ won: 1, lost: [g.w.me.ship] }); const v = g.view(); assert.equal(v.yard.design, null); for (const a of ['refit', 'build', 'price', 'parts']) assert.equal(g.act('yard', a, { design: FIRST }).ok, false); for (const a of ['open', 'bring', 'pick', 'hire', 'close']) assert.equal(g.act('research', a, {}).ok, false); assert.ok(g.act('rescue', 'wait').ok); assert.equal(g.w.ships[g.w.me.ship].mods[0], FIRST); assert.ok(g.view().yard.check.ok); });
 
