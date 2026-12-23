@@ -1,7 +1,7 @@
 // NMB Corp weapons: sold as products. Each gun is one closed white case with a black glass strip, and its roof is the cover that lies flush with the hull.
 // Same jobs and signatures as in arms.js. All point along +x and stand on +y. Height with roof: rail 1 s, laser 1.3 s, guard .8 s (fleet-nmb.js sinks them by that).
 import { M } from './kit.js';
-import { ARMS } from './arms.js';
+import { ARMS, spare } from './arms.js';
 const NEV = [.7, 0, .55, 0]; // the light of Xenoform matter: only in the long guns, behind thin slots
 const Q = Math.PI / 2, CER = [.3, .08, 0, 0], RR = [[1, .5], [.88, .88], [.5, 1], [-.5, 1], [-.88, .88], [-1, .5], [-1, -.5], [-.88, -.88], [-.5, -1], [.5, -1], [.88, -.88], [1, -.5]], SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 const up = (k, x, y, z, fn) => k.at(x, y, z, fn, 0, 0, Q), bar = (k, x, y, z, l, h, w, col, mat = M.plain) => k.loft([[x - l / 2, w / 2, h / 2, y, z], [x + l / 2, w / 2, h / 2, y, z]], SQ, col, mat);
@@ -9,7 +9,7 @@ const along = (l, step, fn) => { const n = Math.max(2, Math.round(l / step)); fo
 const foot = (k, s, r, h) => up(k, 0, 0, 0, (q) => { q.cyl(0, s * h, s * r, s * r * .92, 0, 0, 'dark', M.dark, 'oct'); q.cyl(s * h * .3, s * h * .45, s * r * 1.12, s * r * 1.12, 0, 0, 'hull2', M.bare, 'oct'); });
 const roof = (k, s, x, y, l, w) => { k.box(x, y - s * .04, 0, l, s * .08, w, 'hull', CER, { bevel: s * .02 }); bar(k, x, y - s * .09, 0, l * .96, s * .05, w * .9, 'dark', M.dark); };
 
-ARMS.nmb = {
+ARMS.nmb = spare({
   spine(k, l, r, beam) {
     if (beam) { // beam: a white tube in exact lengths, black glass between them, a deep hood at the front
       k.cyl(0, l * .94, r * .62, r * .62, 0, 0, 'glassy', M.glass); k.radial(6, (q) => bar(q, l * .45, r * .63, 0, l * .88, r * .04, r * .09, 'nev', NEV)); along(l * .9, r * 2.6, (x, d) => { k.cyl(x - d * .4, x + d * .4, r * .84, r * .84, 0, 0, 'hull', CER); k.radial(3, (q) => bar(q, x, r * .85, 0, d * .5, r * .05, r * .3, 'hull2')); });
@@ -42,4 +42,4 @@ ARMS.nmb = {
   sensor(k, s) { // one thin white blade and a small black glass eye beside it; large ships add a second blade
     k.box(0, s * .04, 0, s * .7, s * .08, s * .3, 'hull2', M.bare, { bevel: s * .02 }); for (const [x, h] of s > 7 ? [[-.16, 1.1], [.12, .7]] : [[-.1, 1]]) k.at(s * x, 0, 0, (q) => up(q, 0, 0, 0, (p) => p.loft([[0, s * .03, s * .09], [s * h * .6, s * .022, s * .07], [s * h, s * .012, s * .03]], RR, 'hull', CER, { smooth: false }))); up(k, s * .26, 0, 0, (q) => q.cyl(s * .06, s * .16, s * .09, s * .08, 0, 0, 'glassy', M.glass, 'oct'));
   },
-};
+});

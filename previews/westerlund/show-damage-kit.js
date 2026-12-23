@@ -3,6 +3,7 @@ import { THREE, addLights, fitSun, SUN } from './stage.js';
 import { Yard, assemble } from './yard.js';
 import { STEP } from './sim.js';
 import { better } from './fx-kit.js';
+import { Slim } from './show-lean.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.random;
 export const ease = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -93,10 +94,10 @@ export class Film {
   go(dt) { while (dt > 1e-9) { const h = Math.min(dt, .1), dw = h * (this.rate ? this.rate(this.t) : 1); this.t += h; dt -= h; this.w += dw; this.air.m.uniforms.uW.value = this.w; while (this.next < this.ev.length && this.ev[this.next][0] <= this.w) this.ev[this.next++][1](); if (dw > 0) for (const a of this.ships) a.run(dw); this.tick?.(dw, h); } }
   step(t, dt) {
     if (t < this.t - 1e-4 || t - this.t > .5 || !this.begun) { this.begun = true; this.t = this.w = this.next = 0; this.fl.at = -9; this.air.clear(); for (const r of this.rods) r.visible = false; for (const a of this.ships) a.reset(); this.start?.(); }
-    this.go(t - this.t); this.t = t; for (const a of this.ships) a.pose(); for (const c of this.extras) c.burn?.(c.power, this.w); const f = this.w - this.fl.at; this.lamp.intensity = f >= 0 ? this.fl.p * Math.exp(-f / this.fl.l) : 0; this.air.send(this.w); this.shot?.(t, this.w, dt);
+    this.go(t - this.t); this.t = t; for (const a of this.ships) a.pose(); for (const c of this.extras) c.burn?.(c.power, this.w); const f = this.w - this.fl.at; this.lamp.intensity = f >= 0 ? this.fl.p * Math.exp(-f / this.fl.l) : 0; this.air.send(this.w); this.shot?.(t, this.w, dt); this.slim?.run(this.ships);
   }
-  view() { better(this); const v = { scene: this.glass?.scene || this.scene, cam: this.glass?.cam || this.cam, loop: this.loop, still: this.still, step: (t, dt) => this.step(t, dt), drag: (x, y) => { this.turn[0] -= x * 4; this.turn[1] = Math.max(-1.3, Math.min(1.3, this.turn[1] + y * 2.5)); }, zoom: (k) => { this.turn[2] = Math.max(.3, Math.min(3, this.turn[2] * k)); }, dispose: () => this.free() }; if (this.el) v.el = this.el; return v; }
-  free() { for (const m of this.loose) m.removeFromParent(); for (const a of this.ships) giveBack(a.h); for (const c of this.extras) c.free(); for (const x of this.trash) x.dispose(); this.air.free(); this.glass?.free(); for (const l of Object.values(this.lights)) l.dispose?.(); this.lamp.dispose(); this.scene.clear(); }
+  view() { better(this); this.slim = new Slim(this.scene, this.cam, this.lights.sun); const v = { scene: this.glass?.scene || this.scene, cam: this.glass?.cam || this.cam, loop: this.loop, still: this.still, step: (t, dt) => this.step(t, dt), drag: (x, y) => { this.turn[0] -= x * 4; this.turn[1] = Math.max(-1.3, Math.min(1.3, this.turn[1] + y * 2.5)); }, zoom: (k) => { this.turn[2] = Math.max(.3, Math.min(3, this.turn[2] * k)); }, dispose: () => this.free() }; if (this.el) v.el = this.el; return v; }
+  free() { this.slim?.free(); for (const m of this.loose) m.removeFromParent(); for (const a of this.ships) giveBack(a.h); for (const c of this.extras) c.free(); for (const x of this.trash) x.dispose(); this.air.free(); this.glass?.free(); for (const l of Object.values(this.lights)) l.dispose?.(); this.lamp.dispose(); this.scene.clear(); }
   // ---------- a glass before the camera: the scene is drawn into a picture first, and `body` (GLSL: vec2 uv -> vec3 c) reads it with S(uv)
   lens(body, uniforms = {}, views = null) {
     const R0 = this.ctx.R, rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4 }), u = { uT: { value: rt.texture }, uA: { value: 16 / 9 }, uS: { value: 0 }, ...uniforms }, scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), geo = new THREE.PlaneGeometry(2, 2), names = Object.entries(uniforms).map(([k, v]) => `uniform ${v.value.isVector4 ? 'vec4' : v.value.isVector3 || v.value.isColor ? 'vec3' : v.value.isVector2 ? 'vec2' : 'float'} ${k};`).join('');

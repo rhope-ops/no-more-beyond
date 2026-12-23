@@ -532,3 +532,24 @@ Made by `tools/music/westerlund_sfx_orders.py` (its header names each version). 
 | uic-weapon.B.1.mp3 | 1.86 | 27 | -3.0 | -12.3 | 0 | 0.09 | 21 | 0 | 63/36/0 |
 | uic-weapon.B.2.mp3 | 2.11 | 30 | -7.2 | -12.4 | 0 | 0.0 | - | 3 | 3/95/2 |
 | uic-weapon.B.3.mp3 | 1.46 | 21 | -2.3 | -12.6 | 0 | 0.0 | - | 0 | 90/8/2 |
+
+## Group 5: the large weapons and the drives of UIC
+
+Made by `tools/music/westerlund_sfx_orders.py --only uic-arms,uic-drive`. uic-arms: 1 siege beam, 2 spine gun, 3 missile cells, 4 guard guns, 5 cutter. uic-drive: 1 Folder jump, 2 probe or tug. Measured, not listened to. In the Ships tab a UIC ship now takes its own sound for rail, laser, spine, beam and missile cells (`sound-fight.js`). Seen on real models: rail, laser, cells. The beam and the spine gun did not come to bear in 25 seconds, so only the function was tested for them. The page has no moment yet for guard guns, cutter, jump and probe.
+
+| file | s | kB | peak dBFS | loud LUFS | clipped | buzz | at Hz | grains | low/mid/high % |
+|---|---|---|---|---|---|---|---|---|---|
+| uic-arms.A.1.mp3 | 3.08 | 25 | -7.9 | -14.4 | 0 | 0.0 | - | 0 | 57/43/0 |
+| uic-arms.A.2.mp3 | 1.63 | 13 | -3.1 | -14.4 | 0 | 0.0 | - | 0 | 77/23/0 |
+| uic-arms.A.3.mp3 | 1.73 | 14 | -5.6 | -14.4 | 0 | 0.0 | - | 2 | 13/86/1 |
+| uic-arms.A.4.mp3 | 0.6 | 5 | -3.0 | -14.4 | 0 | 0.0 | - | 0 | 37/63/0 |
+| uic-arms.A.5.mp3 | 2.05 | 17 | -9.1 | -14.4 | 0 | 0.02 | 15 | 1 | 1/99/0 |
+| uic-arms.B.1.mp3 | 3.25 | 46 | -5.8 | -12.4 | 0 | 0.0 | - | 2 | 59/41/0 |
+| uic-arms.B.2.mp3 | 1.94 | 28 | -2.6 | -12.5 | 0 | 0.0 | - | 0 | 86/12/3 |
+| uic-arms.B.3.mp3 | 1.79 | 26 | -6.1 | -12.4 | 0 | 0.0 | - | 0 | 5/83/12 |
+| uic-arms.B.4.mp3 | 0.77 | 12 | -2.9 | -12.8 | 0 | 0.0 | - | 0 | 44/56/0 |
+| uic-arms.B.5.mp3 | 2.11 | 30 | -8.5 | -12.4 | 0 | 0.01 | 15 | 0 | 1/99/0 |
+| uic-drive.A.1.mp3 | 4.55 | 37 | -12.7 | -18.4 | 0 | 0.0 | - | 1 | 52/48/0 |
+| uic-drive.A.2.mp3 | 2.2 | 18 | -14.7 | -18.4 | 0 | 0.0 | - | 0 | 82/18/0 |
+| uic-drive.B.1.mp3 | 4.68 | 67 | -10.7 | -16.4 | 0 | 0.01 | 45 | 0 | 50/49/0 |
+| uic-drive.B.2.mp3 | 2.31 | 33 | -10.9 | -16.4 | 0 | 0.09 | 20 | 1 | 72/28/0 |

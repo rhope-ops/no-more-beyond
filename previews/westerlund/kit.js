@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const M = {
-  hull: [0.55, 0.35, 0, 1], win: [0.5, 0.35, 0, 2], bare: [0.38, 0.9, 0, 1], dark: [0.7, 0.5, 0, 1], plain: [0.5, 0.6, 0, 0],
+  hull: [0.55, 0.35, 0, 1], box: [.52, .3, 0, 6], win: [0.5, 0.35, 0, 2], bare: [0.38, 0.9, 0, 1], dark: [0.7, 0.5, 0, 1], plain: [0.5, 0.6, 0, 0],
   glass: [0.06, 0.6, 0, 0], foil: [0.28, 0.95, 0, 3], cloth: [0.9, 0, 0, 3], glow: [1, 0, 1, 0], room: [.12, 0, .6, 7], hot: [0.6, 0.7, 0.12, 0],
   grown: [0.32, 0.55, 0, 4], bone: [0.62, 0.05, 0, 4], mirror: [0.05, 1, 0, 0], void: [1, 0, 0, 0], haz: [0.7, 0.2, 0, 5],
 };
@@ -85,7 +85,7 @@ export class Kit {
   }
   // chamfered box; taper [w, h] scales the bow end, back [w, h] scales the stern end
   box(x, y, z, l, h, w, col = 'hull', mat = M.hull, o = {}) {
-    const b = o.bevel ?? Math.min(l, h, w) * 0.09, [tw, th] = o.taper || [1, 1], [bw, bh] = o.back || [1, 1], q = (s, i) => Math.max(0.01, s - i);
+    const b0 = o.bevel ?? Math.min(l, h, w) * 0.09, b = b0 < .05 ? 0 : b0, [tw, th] = o.taper || [1, 1], [bw, bh] = o.back || [1, 1], q = (s, i) => Math.max(0.01, s - i);
     const c = Math.min(.45, b / Math.max(.01, Math.min(h, w)) * 2), pr = [[1, 1 - c], [1 - c, 1], [c - 1, 1], [-1, 1 - c], [-1, c - 1], [c - 1, -1], [1 - c, -1], [1, c - 1]];
     const W = w / 2, H = h / 2, L = l / 2, dy = o.rise || 0;
     return this.loft([[x - L, q(W * bw, b), q(H * bh, b), y, z], [x - L + b, W * bw, H * bh, y, z], [x + L - b, W * tw, H * th, y + dy, z], [x + L, q(W * tw, b), q(H * th, b), y + dy, z]], pr, col, mat);

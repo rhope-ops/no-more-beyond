@@ -1,5 +1,6 @@
 // Perdition's Reach, round 2: one ship for each role, a swarm and a mining suit. Same helpers as fleet-mma.js.
 import { M } from './kit.js';
+import { lean } from './lean.js';
 import { patch } from './arms-mma.js';
 const U = Math.PI * 2, BONE = [.55, .05, 0, 4], WET = [.22, .3, 0, 4], HEART = [.3, 0, .7, 0], GON = Array.from({ length: 14 }, (_, i) => [Math.cos(i / 14 * U), Math.sin(i / 14 * U)]);
 // smooth curve through [x, value] points
@@ -199,3 +200,5 @@ export const roles = {
     k.mir((q) => { for (const [a, l] of [[.7, 3.7], [1.5, 3.3], [2.3, 3]]) q.tube([[1.5, Math.cos(a) * F(1.5), Math.sin(a) * F(1.5)], [2.3, Math.cos(a) * .92, Math.sin(a) * .92], [l, Math.cos(a) * .5, Math.sin(a) * .5]], (t) => .085 * (1 - t * .8), 'hull', BONE, { n: 10, k: 6 }); for (const a of [.7, 1.5, 2.3]) q.strut([1.9, 0, 0], [1.6, Math.cos(a) * F(1.6), Math.sin(a) * F(1.6)], .04, 'hull2', M.bare); });
     cable(k, [[-1.6, -.2, 0], [-.6, -.62, .1], [.7, -.6, .1], [1.8, -.36, 0]], .05); k.box(.1, -.6, .1, .5, .24, .34, 'old', M.hull); k.box(.1, -.4, .06, .1, .5, .1, 'hull2', M.bare); k.box(.1, -.6, .29, .3, .05, .03, 'trim', M.haz); }],
 };
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ R: roles }, { Rrole1: 180, Rrole2: 184, Rrole3: 184, Rrole4: 543, Rrole5: 567, Rrole6: 553, Rrole7: 1369, Rrole8: 1465, Rrole9: 575, Rrole10: 2912, Rrole11: 31, Rrole12: 4, Rrole13: 7 });

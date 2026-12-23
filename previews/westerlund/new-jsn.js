@@ -3,6 +3,7 @@
 // Deep grooves part the slabs. In them lie the keel and the cold plates, with a slab of armour on both sides. No crew ring: a warship makes its own gravity. From ahead each ship is one black square with grooves. In a fight the slabs move apart, then the doors open. A ship that loses a slab still has the others.
 import { M } from './kit.js';
 import { fits as gunFits } from './gun-fit.js';
+import { lean } from './lean.js';
 import { pal, look } from './fleet-jsn.js';
 import { wing, carrier } from './wing-jsn.js';
 export { pal, look };
@@ -74,3 +75,5 @@ export const models = { P: {
   ship4: ['Pax Iovis', 'Sovereign: four slabs stand ahead of one beam', sovereign],
 } };
 gunFits('jsn', models);
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Pfighter1: 17, Pcarrier1: 567, Pship1: 144, Pship2: 406, Pship3: 1236, Pship4: 2892 });

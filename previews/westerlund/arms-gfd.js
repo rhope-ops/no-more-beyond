@@ -1,6 +1,6 @@
 // Golden Federation: guns from a state arsenal. Long built-up barrels in brass sleeves and recoil cradles, round-fronted gun houses, everything in rows.
 import { M } from './kit.js';
-import { ARMS } from './arms.js';
+import { ARMS, spare } from './arms.js';
 const Q = Math.PI / 2, up = (k, x, y, z, fn) => k.at(x, y, z, fn, 0, 0, Q), B = [.52, .8, 0, 1], E = [.42, .1, 0, 1];
 // plan of a gun house: round in front, square behind
 const PLAN = [[1, .9], [.62, 1], [-.62, 1], [-1, .9], [-1, -.1], [-.82, -.62], [-.45, -.94], [0, -1.04], [.45, -.94], [.82, -.62], [1, -.1]], SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
@@ -10,7 +10,7 @@ const base = (k, s, r) => up(k, 0, 0, 0, (q) => { q.cyl(0, s * .22, s * r, s * r
 const barrel = (k, x, l, r, y, z) => { slat(k, x - r, x + l * .36, y - r * 1.5, z, r * .9, r * 1.3, 'brass2'); k.loft([[x, r * 1.55, r * 1.55, y, z], [x + l * .2, r * 1.55, r * 1.55, y, z]], 'oct', 'brass', B); k.loft([[x + l * .2, r * 1.15, r * 1.15, y, z], [x + l * .5, r * 1.1, r * 1.1, y, z], [x + l * .5, r * .86, r * .86, y, z], [x + l * .93, r * .72, r * .72, y, z], [x + l * .95, r, r, y, z], [x + l, r, r, y, z]], 'oct', 'gun', M.bare, { smooth: false }); k.cyl(x + l * .47, x + l * .51, r * 1.35, r * 1.35, y, z, 'brass', B, 'oct'); };
 const ring = (k, x, r, t, w, col = 'brass', mat = B, n = 20) => k.ring(x, r, t, w, col, mat, { n });
 
-ARMS.gfd = {
+ARMS.gfd = spare({
   spine(k, l, r, beam) {
     const n = Math.max(3, Math.round(l / r / 3.4));
     if (beam) { // the great lamp: four steel rails through brass focus rings, a dark lens in every ring, and a closed lamp house at the back
@@ -50,4 +50,4 @@ ARMS.gfd = {
   sensor(k, s) { // a direction-finding loop that stands still, and one or two whips
     k.box(0, s * .08, 0, s * .4, s * .16, s * .3, 'hull2', M.hull); k.strut([0, s * .1, 0], [0, s * .5, 0], s * .035, 'brass2', B, 5); if (s > 3) k.ring(0, s * .22, s * .02, s * .035, 'brass', B, { n: 14, y: s * .7 }); for (const z of s > 3 ? [-.13, .13] : [.1]) k.strut([-s * .1, s * .1, s * z], [-s * .2, s * (z > 0 ? 1.3 : .95), s * z * 1.6], s * .015, 'dark', M.bare, 4);
   },
-};
+});

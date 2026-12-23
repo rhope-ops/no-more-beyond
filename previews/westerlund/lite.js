@@ -2,8 +2,12 @@
 // It keeps the outline, the color of the fleet, the light of the sun on each face, a soft shadow and depth from the volume of the ship, lamps, drive heat, soot, hits and torn metal.
 // The light has the strength of the lights of the scene, so films and halls keep their mood. The constants are fitted: the mean color of a ship is that of the full hull (stills/fidelity/lite.jpg).
 // A film that adds its own effect to the hull (a melting edge, a torn image, a cut) needs the full hull, because LITE has its own main(). So set it with lite(material, on): it says no to such a material and to a hull that is not one.
+// -fxfire (glowing torn edges, fx-fire.js) is let through on purpose: LITE draws its own simple hits, and in a battle nearly every ship has been hit.
 const PLAIN = /^(hull|burn)(-cng\d+)?(-worn|-fxfire)*$/;
 export const lite = (m, on = true) => { const ok = !!m?.userData?.u?.uPl && PLAIN.test(m.customProgramCacheKey()); if (on && !ok) return false; if (!m.defines || !!m.defines.LITE === !!on) return ok; if (on) m.defines.LITE = m.defines.FAR = 1; else { delete m.defines.LITE; delete m.defines.FAR; } m.needsUpdate = true; return ok; };
+// effects that are written into the full hull: arcs and dead lamps, melting, the tide cut, hot gear, a hull that grows, plating from near, the skin of the ASI (its numbers in mat mean something else). The light hull would drop them without a word
+const OWN = /^(melt|gear|grow|grid|burn-near|burn-asi)|^(hull|burn)worn|-tide|-life3|-yard/; // other effects can add their own word after it (-fxfire)
+export const full = (m) => OWN.test(m.customProgramCacheKey());
 export const LITE = {
   vertHead: '\n#ifdef LITE\nvarying vec3 vSu;\n#endif\n',
   // the sun in the space of the ship. A vector times a matrix is the turn back

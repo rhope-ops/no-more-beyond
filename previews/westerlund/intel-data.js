@@ -11,17 +11,18 @@ const own = (f, ids) => ids.map((k) => { const s = REAL.find((h) => h.id === `js
 // The Congress and the Xenoforms have models, but shipdata.js does not know their modules yet, so they borrow hulls of the Navy
 export const HULLS = Object.fromEntries([...REAL.filter((h) => !['jsn-B-ship1', 'jsn-B-ship2'].includes(h.id)), ...own('cng', ['B-ship1', 'B-ship2', 'B-ship3']), ...own('xft', ['B-ship2', 'B-ship3']), ...['A-ship1', 'A-ship2', 'A-ship3'].map((k, c) => ({ ...REAL.find((h) => h.id === `exu-${k}`), id: `any-${c}`, fleet: 'any', name: 'Nobody knows' }))].map((h) => [h.id, h]));
 
-// What a yard can make of a ship in one refit: a doctrine, that is another mix of arms and the plan that uses it (words of STYLES in battle.js). A ship has room for one
-// fit: share of the usual arm, in place of the one of the habit (armed() in shipdata.js keeps the mass of all arms together). plate, thrust, radiator: more of it, so the ship gets heavier. least: the smallest size at which it does something
+// What a yard can make of a ship in one refit: a doctrine, that is more of one kind of part and the plan that uses it (words of STYLES in battle.js). A ship has room for one
+// more: times the share that the ship has of this part, or times 0.7 of the usual share when its people do not carry it. It comes on top of all the rest, so the ship gets heavier and costs more: flak helps only against what flies, and is dead weight against light. least: the smallest size at which it does something
+// Measured with the combat rules of 2026-12-22 (class of 600 m, seeds for the choice and for the judgement apart): no refit wins 0.50, the best one for all enemies 0.70, the best one for the enemy that comes 0.73. Refits that only move the mix, with the same mass of arms, gave 0.59 and 0.60: then it is worth nothing to know the enemy
 export const PACKS = {
-  salvo: { name: 'Missile salvos', fit: { missiles: 4, rail: .6, laser: .6, beam: 0 }, plan: { missiles: 'waves', rail: 'arms', laser: 'arms', guard: true } },
-  screen: { name: 'Flak and decoys', fit: { flak: 2.4, beam: 0, laser: 1 }, decoy: 12, plan: { missiles: 'window', shots: 'launchers', few: 4, rail: 'arms', laser: 'arms', shed: true, guard: true, roll: true } },
-  spine: { name: 'Great guns', fit: { rail: 2.2, missiles: 0, laser: .4, beam: 0 }, plate: 1.05, plan: { missiles: 'never', rail: 'vital', laser: 'vital', guard: true, face: 0 } },
-  light: { name: 'Lasers from far away', fit: { laser: 5, rail: .5, missiles: .4, beam: 0 }, least: 1, plan: { missiles: 'late', rail: 'arms', laser: 'arms', guard: true, shed: true, roll: true, away: true } },
-  dose: { name: 'Particle beams', fit: { beam: 3.5, rail: .7, missiles: .6, laser: .6 }, plan: { missiles: 'window', rail: 'arms', laser: 'arms', beam: true, shed: true, guard: true } },
-  pulse: { name: 'Pulse, then the salvo', fit: { missiles: 1.5, shield: 1.2, beam: 0 }, add: 'emp', least: 1, plan: { missiles: 'window', rail: 'arms', laser: 'arms', shed: true, guard: true, emp: 'cores' } },
-  wall: { name: 'Great shield', fit: { shield: 2.4, flak: .7 }, least: 1, plan: { missiles: 'window', rail: 'arms', laser: 'arms', shed: true, guard: true } },
-  chase: { name: 'Fast attack', fit: { flak: 1.4, rail: 1.2 }, thrust: 1.5, radiator: 1.6, plan: { missiles: 'window', shots: 'drives', few: 6, rail: 'arms', laser: 'arms', beam: true, near: 6000, guard: true, shed: true, seal: true } },
+  salvo: { name: 'Missile salvos', more: { missiles: 4.2 }, plan: { missiles: 'waves', rail: 'arms', laser: 'arms', guard: true } },
+  screen: { name: 'Flak and decoys', more: { flak: 4.2 }, decoy: 14, plan: { missiles: 'window', shots: 'launchers', few: 4, rail: 'arms', laser: 'arms', shed: true, guard: true, roll: true } },
+  spine: { name: 'Great guns', more: { rail: 2.5 }, plan: { missiles: 'never', rail: 'vital', laser: 'vital', guard: true, face: 0 } },
+  light: { name: 'Lasers from far away', more: { laser: 3.1 }, least: 1, plan: { missiles: 'late', rail: 'arms', laser: 'arms', guard: true, shed: true, roll: true, away: true } },
+  dose: { name: 'Particle beams', more: { beam: 4.2 }, plan: { missiles: 'window', rail: 'arms', laser: 'arms', beam: true, shed: true, guard: true } },
+  pulse: { name: 'Pulse, then the salvo', more: {}, add: 'emp', least: 1, plan: { missiles: 'window', rail: 'arms', laser: 'arms', shed: true, guard: true, emp: 'cores' } },
+  wall: { name: 'Great shield', more: { shield: 2.5 }, least: 1, plan: { missiles: 'window', rail: 'arms', laser: 'arms', shed: true, guard: true } },
+  chase: { name: 'Fast attack', more: { drive: 2.7, radiator: 2.7 }, plan: { missiles: 'window', shots: 'drives', few: 6, rail: 'arms', laser: 'arms', beam: true, near: 6000, guard: true, shed: true, seal: true } },
 };
 // fleet: ships in one fleet, least and most. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
 // courage: the believed chance at which it dares. nerve: share of a fleet that it loses before the rest leaves.
@@ -29,7 +30,7 @@ export const PACKS = {
 export const STYLE = {
   gfd: { fleet: [4, 6], sizes: [.5, .4, .1], likes: { screen: .6, chase: .3, wall: .4, spine: .3, dose: .2 }, never: ['pulse', 'salvo'], courage: .6, nerve: .5, trust: 1, relay: .5, slips: 4, fast: 1, mask: 0, pays: 2 },
   exu: { fleet: [3, 5], sizes: [.4, .45, .15], likes: { screen: .4, chase: .1, wall: .5, light: .4 }, never: ['salvo', 'pulse', 'spine'], courage: .55, nerve: .7, trust: .5, relay: .4, slips: 3, fast: .8, mask: 0 },
-  jsn: { fleet: [3, 6], sizes: [.4, .4, .2], likes: { pulse: .7, wall: .5, screen: .4, spine: .2, chase: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, nerve: .35, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35 },
+  jsn: { fleet: [3, 6], sizes: [.4, .4, .2], likes: { chase: .7, wall: .5, screen: .2, spine: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, nerve: .35, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35 },
   nmb: { fleet: [2, 3], sizes: [.4, .5, .1], likes: { wall: .7, light: .5, pulse: .5, spine: .3, screen: .3, dose: .2 }, never: ['salvo'], courage: .75, nerve: .4, trust: 1.5, relay: .6, slips: 2, fast: 1.2, mask: .1, pays: 3 },
   spc: { fleet: [2, 5], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, nerve: .3, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
   mma: { fleet: [4, 6], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, nerve: .9, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
@@ -39,7 +40,7 @@ export const STYLE = {
 export const NAMES = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'No More Beyond Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', cng: 'The Congress', xft: 'Xenoform Threats' };
 export const FOLLOW = .85;                       // share of its fights in which a ship follows the plan of its doctrine; in the others the habit of its people wins
 export const HALF = 30;                          // days after which a report counts half
-export const COST = { tonne: 1 / 1000, nev: 1 / 60000, hop: 8, refit: .25, build: [14, 26, 48], work: [4, 7, 12], heal: .5 }; // metal for a tonne of new ship; nevenite for a tonne and a hop (HOP of the system map: 8 for a ship of 60,000 t); share of the price of a ship that a refit costs; days for a new ship and for a refit, by size; days of repair for each size step and full damage
+export const COST = { tonne: 1 / 1000, arms: 1 / 120, nev: 1 / 60000, hop: 8, refit: .25, build: [14, 26, 48], work: [4, 7, 12], heal: .5 }; // metal for a tonne of new ship, and for a tonne that a doctrine adds; nevenite for a tonne and a hop (HOP of the system map: 8 for a ship of 60,000 t); share of the price of a ship that a refit costs; days for a new ship and for a refit, by size; days of repair for each size step and full damage
 export const HOPDAYS = 2;                        // days for one hop, the time that the Folder engine cools at a stop (the system map uses the same)
 export const LOOK = { near: 25000, warm: 3e8, drones: 6 }; // m at which a watcher can tell weapons apart. W of heat for which the range in parts.js holds
 // the places of the sample war: name, x, y (1 = the outer edge), owner, metal and nevenite for each day, rocks and dust that a watcher has in its way, station: sensor of the owner

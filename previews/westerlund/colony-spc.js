@@ -1,5 +1,6 @@
 // Spacers: nomads. A colony is a town of old hulls and gardens that drifted together and got tied to each other. Something green grows in every window
 import { M, KM, TAU, LIT, DIM, bx, hab, spoke, lathe, shell, dome, towns, crust, beam, boat, quay, lift, scaffold, stock, land, glass, traffic, sparks } from './colony.js';
+import { lean } from './lean.js';
 const C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'hull', 'hull2'], LEAF = [.95, 0, .05, 0], G = ['g1', 'g2', 'g3', 'g3', 'g4'], pick = (k, a) => a[Math.floor(k.r() * a.length)];
 const WILD = [{ tone: '#5d7a34', wood: '#1f4220', field: '#8f9a45' }, { tone: '#7a8a3c', wood: '#33521f', field: '#b09a4a' }, { tone: '#44703f', wood: '#16381f', field: '#7a9a55' }];
 const tree = (k, x, y, z, r) => k.loft([[x - r, r * .3, r * .3, y, z], [x - r * .3, r, r * .8, y + r * .1, z], [x + r * .5, r * .9, r, y, z], [x + r, r * .3, r * .2, y, z]], 'hexv', pick(k, G), LEAF);
@@ -64,3 +65,5 @@ const seed = (k) => { // an ice rock. The first garden goes in, and its glass is
 export const colonies = {
   colony1: ['The Gathering', 'Nine garden drums and hundreds of old hulls on one crooked street. Two million came, and nobody planned it', gathering], colony2: ['Slow Water', 'A wheel of old hulls and glass houses. A million people, and most of the ships still have a name', slow], colony3: ['Seedling', 'A garden goes into a rock of ice. 200,000 people grow it as fast as they build it', seed],
 };
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ K: colonies }, { Kcolony1: 3774 });

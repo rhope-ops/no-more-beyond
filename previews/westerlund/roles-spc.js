@@ -1,6 +1,7 @@
 // Spacers, round 2: one ship for each role, a swarm and a mining suit. Same parts and helpers as fleet-spc.js.
 import { fits } from './gun-fit.js';
 import { M } from './kit.js';
+import { lean } from './lean.js';
 import { bay, on, pipe } from './craft-gear.js';
 import { lookout } from './spc-hulls.js';
 const C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'rust'], U = Math.PI * 2;
@@ -90,7 +91,7 @@ export const roles = {
     k.at(0, 0, -96, (q) => { q.truss(X0, X1, 46); for (const x of [500, 466, 432]) q.folder(x, 0, 0, 92); can(q, 330, 0, 0, 170, 40, 'hull'); bunk(q, 130, 66, 4, 8.4, { d: 32, col: 'hull', h: 2.6 }); for (const [x, c] of [[-60, 'foil'], [-180, 'foil'], [-300, 'foil']]) q.capsule(x, 0, -52, 30, 80, c, M.foil); for (const x of [-60, -180, -300]) q.box(x, 0, -28, 14, 14, 24, 'hull2', M.bare); house(q, 130, -46, 0, 150, 26, { rx: Math.PI }); for (const x of [80, 180]) q.box(x, -30, 0, 12, 34, 12, 'hull2', M.bare); q.guard(536, 24, 0, 9); q.crane(-250, 24, 0, 42); });
     for (let i = 0; i <= 6; i++) { const x = cx - W / 2 + W * i / 6; k.box(x, 0, Z - s * .6, 9, H * 1.02, 9, 'truss', M.bare); post(k, [x, 0, -96], [x, H * .44, Z - s * .6], 4); post(k, [x, 0, -96], [x, -H * .44, Z - s * .6], 4); post(k, [x, 0, -96], [x, 0, Z - s * .6], 5); } for (let j = 0; j <= 4; j++) k.box(cx, (j / 4 - .5) * H, Z - s * .6, W * 1.01, 8, 8, 'truss', M.bare);
     for (let i = 0; i < col; i += 3) k.sec('Wall section', [cx - W / 2 + (i + 1.5) * dx, 0, Z], [0, (i % 2 - .5), 1], (q) => { for (let j = 0; j < row; j += 2) for (const v of [0, 1]) q.loose([cx - W / 2 + (i + 1.5) * dx, (j + 1 - row / 2) * dy, Z + v * s], (p) => { for (let a = i; a < i + 3; a++) for (let b = j; b < j + 2; b++) if (p.r() > (v ? .16 : 0)) p.can(cx - W / 2 + (a + .5) * dx, (b + .5 - row / 2) * dy, Z + v * s * 1.04, l, s, C[Math.floor(p.r() * 8)]); }); }, { weak: 1, dist: 220 });
-    k.at(0, 0, -96, (q) => { ringTown(q, -478, 170, 24, 19, .5, 1, 4, 48); q.sec('Bow cabin', [560, 0, 0], [1, .1, -.2], (p) => { p.collar(562, 32); cabin(p, 626, 34); p.shield(600, 34, 0, 18); p.sensor(630, 34, 0, 20); p.rail(590, -34, 0, 9, { rx: Math.PI }); }, { weak: 1, dist: 260 }); q.sec('Drive block', [X0, 0, 0], [-1, .05, -.2], (p) => { p.collar(X0, 34); drive(p, X0 - 4, 50, 5, { rad: 4, tanks: 5 }); }, { weak: 1, dist: 420 }); }); }],
+    k.at(0, 0, -96, (q) => { ringTown(q, -478, 170, 24, 19, .5, 1, 4, 48); q.sec('Bow cabin', [560, 0, 0], [1, .1, -.2], (p) => { p.collar(562, 32); cabin(p, 626, 34); p.shield(600, 34, 0, 18); p.sensor(630, 34, 0, 20); p.rail(590, -34, 0, 17, { rx: Math.PI }); }, { weak: 1, dist: 260 }); q.sec('Drive block', [X0, 0, 0], [-1, .05, -.2], (p) => { p.collar(X0, 34); drive(p, X0 - 4, 50, 5, { rad: 4, tanks: 5 }); }, { weak: 1, dist: 420 }); }); }],
   role7: ['Empty Nest', 'Drone carrier: the small ones fly out, and most of them come home', (k) => {
     k.truss(-440, 520, 44); for (const x of [-410, -380]) k.folder(x, 0, 0, 92); ringTown(k, 400, 178, 24, 19, .6, 1, 4, 44); bunk(k, 60, 62, 5, 8.4, { d: 28, col: 'hull', h: 2.4 }); house(k, 290, 52, 0, 120, 24); k.box(290, 28, 0, 14, 40, 14, 'hull2', M.bare); k.guard(200, 24, 0, 9); k.crane(-250, 24, 0, 40);
     const G = (q, s) => { for (const x of [-330, -110, 90, 250]) q.box(x, 0, 56, 16, 16, 80, 'truss', M.bare); q.at(-40, 0, 122, (w) => { for (const y of [-60, 0, 60]) w.box(0, y, -20, 650, 12, 18, 'truss', M.bare);
@@ -161,3 +162,5 @@ export const roles = {
     k.strut([.3, .6, 0], [.3, 1.15, 0], .05); k.at(.3, 1.12, 0, (q) => { q.box(0, 0, 0, .07, .5, .62, 'bone', M.hull, { bevel: .012 }); for (const y of [-.15, 0, .15]) for (const z of [-.2, 0, .2]) q.box(.04, y, z, .02, .12, .17, 'dark', M.glass, { bevel: .003 }); q.box(-.06, 0, 0, .06, .24, .24, 'hull2', M.bare, { bevel: .01 }); }, 0, 0, .3); k.strut([-.5, .3, 0], [-.7, 1.7, .1], .022); k.strut([.5, -.5, -.2], [1.1, -.95, -.2], .05, 'ochre', M.bare); k.strut([1.1, -.95, -.2], [1.8, -.72, -.2], .04, 'ochre', M.bare); k.ball(1.1, -.95, -.2, .08, 'dark', M.bare, 1, 6); for (const e of [-1, 1]) k.strut([1.8, -.72, -.2], [2.02, -.72 + e * .07, -.2], .022, 'dark', M.bare); }],
 };
 fits('spc', { R: roles });
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ R: roles }, { Rrole1: 154, Rrole2: 184, Rrole3: 194, Rrole4: 605, Rrole5: 623, Rrole6: 1645, Rrole7: 1673, Rrole8: 1723, Rrole9: 601, Rrole10: 3254, Rrole11: 33, Rrole12: 5, Rrole13: 6 });

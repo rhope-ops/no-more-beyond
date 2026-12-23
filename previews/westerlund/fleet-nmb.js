@@ -1,6 +1,7 @@
 // NMB Corp, round 2. A company without a world: small crews, small ships, guns that are too large for them. White ceramic with exact gaps, black glass, one saffron line.
 // Each hull holds one sealed core of Xenoform matter. It shows only through thin slots, in the colour of nevenite (the NVN gauge in nevenite.js). Nothing else has that colour.
 import { fits as gunFits, spot } from './gun-fit.js';
+import { lean } from './lean.js';
 import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 import { lab, sampler, steady, works } from './tug-uic.js';
@@ -173,7 +174,7 @@ export const models = {
     ship3: ['Long Position', 'Vault ship: twelve containers between two keels, eight guns over them', (k) => {
       k.mir((q) => spar(q, -146, 122, 14, { z: 57 })); for (const x of [136, 147]) k.folder(x, 0, 0, 48); k.cyl(112, 172, 13, 13, 0, 0, 'dark', M.bare, 'oct');
       const beam = (q, x) => { const S = [[x - 12, 14, 0], [x - 9, 17, 0], [x + 9, 17, 0], [x + 12, 14, 0]].map(([a, h]) => [a, 74, h]); shell(q, S, [x - 3], { gap: .9 }); q.at(0, 0, 0, (p) => fit(p, x - 8, x + 8, 0, 73.7, 4, 2)); q.mirY((p) => p.at(0, 0, 0, (w) => { for (const z of [-30, 0, 30]) fit(w, x - 8, x + 8, z, 16.9, 4, 2); }, -U / 4)); };
-      for (const x of [112, -12, -136]) beam(k, x); for (const c of [50, -74]) { for (const z of [-26, 26]) vaults(k, c - 45.8, -6.4, z - 6.4, 3, 1, 1, 12, (c > 0 ? 0 : 5) + (z > 0 ? 3 : 0)); k.mirY((q) => { for (const z of [-26, 26]) { q.box(c, 9.8, z, 101, 5.6, 17, 'hull', CER, { bevel: 1.4 }); q.at(0, 0, 0, (p) => fit(p, c - 44, c + 44, z, 12.6, 2.6, 6), -U / 4); } q.row(3, c - 36, c + 36, (x) => q.box(x, 12, 0, 4, 3, 92, 'hull2', M.bare)); }); }
+      for (const x of [112, -12, -136]) beam(k, x); for (const c of [50, -74]) { for (const z of [-26, 26]) vaults(k, c - 45.8, -6.4, z - 6.4, 3, 1, 1, 12, (c > 0 ? 0 : 5) + (z > 0 ? 3 : 0)); k.mirY((q, s) => { if (k.airy && s > 0) { q.row(4, c - 45.8, c + 45.8, (x) => q.box(x, 8.6, 0, 1.3, 2.6, 92, 'hull2', M.bare)); return; } for (const z of [-26, 26]) { q.box(c, 9.8, z, 101, 5.6, 17, 'hull', CER, { bevel: 1.4 }); q.at(0, 0, 0, (p) => fit(p, c - 44, c + 44, z, 12.6, 2.6, 6), -U / 4); } q.row(3, c - 36, c + 36, (x) => q.box(x, 12, 0, 4, 3, 92, 'hull2', M.bare)); }); } // airy: no armour over the containers, so a crane can lift them (the UIC)
       k.mir((q) => { for (const [a, b] of [[-122, -75], [-73, -26], [2, 49], [51, 98]]) { q.box((a + b) / 2, 0, 69, b - a, 21, 5, 'hull', CER, { bevel: 1.5 }); q.box((a + b) / 2, 0, 66, 15, 14, 6, 'hull2', M.bare); bar(q, (a + b) / 2, -5, 71.6, b - a - 3, .7, .5, 'trim'); fit(q, a + 2, b - 2, 4, 71.5, 3, 6); } q.mirY((p) => { for (const x of [-74, 50]) { p.box(x, 13, 57, 88, 9, 19, 'hull', CER, { bevel: 1.6 }); sink(p, x - 18.5, 17.6, 57, 14.6, 'rail'); } }); });
       wheel(k, 262, 104, 9, 15, .5, 1, 5, { hub: 23, joints: 18, n: 72 });
       k.sec('Crew pod', [168, 0, 0], [1, .06, .1], (q) => { q.torn(171, 46, 16, -1); const S = [[168, 54, 15], [176, 63, 21], [222, 60, 22], [240, 28, 17]]; shell(q, S, [176, 191, 206, 222], { win: [1], gap: 1.1 }); line(q, S, -.42, .45); bearing(q, 262, 15, 18); spar(q, 234, 294, 13); q.loft([[279, 15, 15], [284, 20, 20], [297, 20, 20]], 'round', 'hull', CER); brow(q, [[297, 19, 19], [306, 16, 16], [313, 10, 10]], 'round', .3); for (const x of [299.4, 305]) q.cyl(x, x + .8, x < 300 ? 18.6 : 16.8, x < 300 ? 18.4 : 16.5, 0, 0, 'hull', SM); berth(q, 312, 0, 0, 7);
@@ -213,3 +214,6 @@ export const models = {
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [-24, 7.5, 1, 2.1, 0, 2.2], Aship2: [-64, 18.5, 1, 4.2, 0, 2], Aship3: [-20, 31.5, 4, 6.3, 0, 1], Acraft2: [-10, 15.6, 2, 2.8, 0, .8], Bship1: [-20, 5.3, 1, 2.8, 0, 3.1], Bship2: [-6, 15.2, 2, 4.2, 14, 1], Bship3: [[32, 13.6, 1, 5.6, 26, 1], [68, 13.6, 1, 5.6, 26, 1]], Bcraft2: [56, 15.1, 2, 2.8, 0, .8] });
 gunFits('nmb', models);
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Aship1: 101, Aship2: 268, Aship3: 621, Aship4: 1482, Acraft1: 16, Acraft2: 171, Acraft3: 15, Astation1: 160, Astation2: 651, Astation3: 1772,
+  Bship1: 99, Bship2: 272, Bship3: 631, Bship4: 1472, Bcraft1: 21, Bcraft2: 177, Bcraft3: 14, Bstation1: 160, Bstation2: 650, Bstation3: 1802 });

@@ -103,13 +103,13 @@ export const SUN = new THREE.Vector3(-.50, .74, .45).normalize();
 const SKY = `varying vec3 vD;uniform vec3 uSun,uA,uB,uC;uniform float uDust;${NOISE}
 void main(){vec3 d=normalize(vD);vec3 p=d*2.1;float w=fbm(p+2.*fbm(p*1.3+3.));float band=exp(-pow(dot(d,normalize(vec3(.25,.93,-.27)))*2.1,2.));
  float dust=smoothstep(.34,.72,w)*(.45+1.3*band),dk=smoothstep(.3,.62,fbm(p*1.7+11.+w));vec3 c=uA*.5+mix(uB,uC,smoothstep(.3,.7,fbm(p*.8+5.)))*dust*uDust;c*=.18+.82*dk;c+=uB.brg*.5*pow(max(dot(d,normalize(vec3(-.72,.22,-.66))),0.),26.);
- float s=max(dot(d,uSun),0.);c+=vec3(.75,.86,1.)*(pow(s,2400.)*90.+pow(s,220.)*.55+pow(s,14.)*.035);gl_FragColor=vec4(c,1.);}`;
+ float s=max(dot(d,uSun),0.);c+=vec3(.75,.86,1.)*(pow(s,2400.)*90.+pow(s,220.)*.55+pow(s,14.)*.035);gl_FragColor=vec4(c,1.+smoothstep(.2,.75,fbm(d*2.5+3.6)+.6*fbm(d*6.6)-.3));}`;
 export function makeSky(renderer, scene, o = {}) {
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { uSun: { value: SUN }, uA: { value: new THREE.Color(o.a || '#070a10') }, uB: { value: new THREE.Color(o.b || '#5a3524') }, uC: { value: new THREE.Color(o.c || '#1d3654') }, uDust: { value: o.dust ?? .55 } }, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: SKY });
   const tmp = new THREE.Scene(); tmp.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), mat));
   const rt = new THREE.WebGLCubeRenderTarget(o.size || 1024, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); new THREE.CubeCamera(.1, 20, rt).update(renderer, tmp);
   const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromCubemap(rt.texture); scene.background = rt.texture; // The sky is a dome of small triangles round the camera. The box of scene.background has twelve large ones that cross the camera plane: at some angles one whole side of it became a single flat colour. The box stays below the dome, because the films copy it
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: { uSky: { value: rt.texture } }, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*vec4((viewMatrix*vec4(position*1000.,0.)).xyz,1.);gl_Position=p.xyww;}', fragmentShader: 'varying vec3 vD;uniform samplerCube uSky;void main(){gl_FragColor=vec4(texture(uSky,normalize(vD)).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: { uSky: { value: rt.texture }, uGlow: { value: new THREE.Color(0) } }, vertexShader: 'varying vec3 vD;varying vec2 vS;void main(){vD=position;vS=(viewMatrix*vec4(position,0.)).xy;vec4 p=projectionMatrix*vec4((viewMatrix*vec4(position*1000.,0.)).xyz,1.);gl_Position=p.xyww;}', fragmentShader: 'varying vec3 vD;varying vec2 vS;uniform vec3 uGlow;uniform samplerCube uSky;void main(){vec4 s=texture(uSky,normalize(vD));float g=max(0.,1.-dot(vS,vS)*3.2);gl_FragColor=vec4(s.rgb+uGlow*(g*g*g*(s.a-.88)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
   dome.frustumCulled = false; dome.renderOrder = -1000; dome.raycast = () => {}; scene.add(dome); scene.environment = env.texture; pm.dispose(); mat.dispose();
   const r = (() => { let s = 77; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })(), P = [], C = [], S = [], cl = new THREE.Vector3(-.72, .22, -.66).normalize();
   for (let i = 0; i < 6500; i++) { const v = new THREE.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1).normalize(), inC = i < 900; if (inC) v.multiplyScalar(.16 * r() * r() + .004).add(cl).normalize(); v.multiplyScalar(9e4); P.push(v.x, v.y, v.z);
@@ -121,6 +121,12 @@ export function makeSky(renderer, scene, o = {}) {
 export function addLights(scene, size = 2048) {
   const s = new THREE.DirectionalLight('#f1f4ff', 4.1); s.castShadow = true; s.shadow.mapSize.set(size, size); s.shadow.bias = -.0004; s.shadow.normalBias = .02; scene.add(s, s.target);
   const f = new THREE.HemisphereLight('#8fa3cb', '#a8958a', 4.6); scene.add(f); /* the light of the sky and of the worlds below: each surface in shadow keeps its form, at about a quarter of the lit side */ const k = new THREE.DirectionalLight('#b98a6a', .42); k.position.set(.78, -.42, .46); scene.add(k); return { sun: s, fill: f, back: k };
+}
+// backlight(scene, lights, sky, on): cold light from behind and a brighter sky behind the ship, in each tile and from each side. For hulls that are almost black. off: all is as before
+export function backlight(scene, { fill, back }, sky, on) {
+  const L = [[fill, '#c4d8f4', 16, [.35, .62, -.7]], [back, '#8fb0dc', 4, [-.6, -.3, -.74]]], g = sky.dome.material.uniforms.uGlow.value; g.set(on ? '#435568' : '#000000'); if (on) g.multiplyScalar(.85);
+  for (const [l, c, k] of L) { l.userData.was ??= { c: l.color.clone(), i: l.intensity, p: l.position.clone() }; const w = l.userData.was; l.color.set(on ? c : w.c); l.intensity = on ? k : w.i; l.position.copy(w.p); }
+  scene.onBeforeRender = on ? (R, S, cam) => { for (const [l, , , p] of L) { l.position.set(...p).transformDirection(cam.matrixWorld); l.updateMatrixWorld(); } } : () => {};
 }
 export function fitSun(sun, R) { sun.position.copy(SUN).multiplyScalar(R * 3); const c = sun.shadow.camera; c.left = c.bottom = -R; c.right = c.top = R; c.near = R; c.far = R * 5; c.updateProjectionMatrix(); sun.shadow.normalBias = R * .0016; }
 

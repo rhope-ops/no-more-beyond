@@ -1,6 +1,8 @@
 // Jovian Systems Navy, the roles: ships for one job each. In flight they are closed black slabs and blades; what the job is shows only in the outline, and the tools of the job are behind doors. The small helpers are repeated here because the fleet file does not export them.
 import { fits } from './gun-fit.js';
+import { lean } from './lean.js';
 import { M } from './kit.js';
+import { parked } from './tug-jsn.js';
 import { cut } from './slab-jsn.js';
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], B = [.4, .45, 0, 1], S = [.32, .5, 0, 0];
 const slab = (k, x, y, z, l, h, w, o) => k.box(x, y, z, l, h, w, 'hull', B, { bevel: Math.min(l, h, w) * .02, ...o });
@@ -85,7 +87,7 @@ export const roles = {
     k.marks.bridge = [235, 58, 0]; k.box(255.2, 58, 0, .5, 1, 90, 'dark', M.bare, { bevel: .05 }); k.hold(20, 67, 3, 5.6); k.mir((q) => { hatch(q, 176, 67, 34, 66, 28, 17, gun('rail', 8.6, -8), { from: .2 }); hatch(q, 20, 67, 44, 15, 15, 9, gun('guard', 5), { from: .1 }); });
     k.box(-86, 0, 0, 40, 36, 36, 'hull2', B); halo(k, -88, 76, 7, 26, .4); k.marks.folder = [-88, 0, 0];
     { const C = '#5b6066', D = '#3b3f44'; k.loft([[-6, 20, 18, 0], [14, 31, 28, 0], [104, 33, 30, 0], [122, 29, 26, 0]], 'hexv', C, M.hull); for (let i = 0; i < 16; i++) { const a = i / 16 * U, r = k.rand(18, 27); k.box(122 + k.rand(0, 7), Math.cos(a) * r, Math.sin(a) * r * 1.1, k.rand(9, 22), k.rand(1, 2.4), k.rand(6, 13), i % 3 ? C : D, M.hull, { bevel: .2 }); } k.torn(123, 27, 24); k.box(50, 31, 0, 44, 8, 16, D, M.hull); for (const x of [20, 84]) { k.box(x, -39, 0, 9, 22, 46, 'hull2', B); k.box(x, 40, 0, 7, 20, 10, 'hull2', B); } } // the find: a hull of another fleet
-    k.mir((q) => { q.at(0, 0, 0, (p) => p.at(0, 0, 0, (w) => { for (const x of [40, 116]) w.cutter(x, -49, 34, 5); }, Math.PI)); for (const [x, z] of [[-30, 40], [30, 46], [70, 50], [150, 30]]) q.suit(x, -48, z, 2.6); }); k.tug(170, -46.7, 0, 1.6);
+    k.mir((q) => { q.at(0, 0, 0, (p) => p.at(0, 0, 0, (w) => { for (const x of [40, 116]) w.cutter(x, -49, 34, 5); }, Math.PI)); for (const [x, z] of [[-30, 40], [30, 46], [70, 50], [150, 30]]) q.suit(x, -48, z, 2.6); }); k.at(170, -44.6, 0, (p) => parked(p, { slit }));
     k.sec('Stern slab', [-108, 0, 0], [-1, 0, -.1], (q) => { q.torn(-112, 50, 40); q.box(-114, 0, 0, 12, 70, 70, 'hull2', B); slab(q, -182, 0, 0, 132, 134, 142); q.marks.reactor = [-186, 0, 0]; for (const y of [-36, 0, 36]) slit(q, -249.4, y, 0, 116, 10); q.mirY((p) => hatch(p, -182, 67, 0, 46, 40, 20, G((w) => w.shield(0, 0, 0, 13)), { from: .15 })); q.mir((p) => { hatch(p, -170, 34, 71, 66, 28, 18, gun('rail', 9, -8), { rx: U / 4, from: .1 }); hatch(p, -182, -30, 71, 62, 40, 10, cellsOf(7, 5, 7.6), { rx: U / 4, from: .15 }); }); }, { dist: 80 }); }],
   role10: ['Ouranos', 'Sovereign: one black slab, three kilometres long. In a fight it opens, and three beams are inside', (k) => {
     for (const x of [-94, 94]) k.box(x, 0, 0, 112, 130, 420, 'hull2', B); k.cyl(-40, 40, 64, 64, 0, 0, 'hull2', B); k.spin(0, 660, .9, (q) => { q.ring(0, 660, 34, 62, 'hull', S, { n: 150 }); q.ring(0, 625, 3, 42, 'hull2', M.win, { n: 150 }); q.ring(0, 696, 2, 5, 'fold', [1, 0, .5, 0], { n: 120 }); q.radial(4, (p) => p.box(0, 400, 0, 40, 470, 30, 'hull2', B)); q.cyl(-32, 32, 250, 250, 0, 0, 'hull2', B); }); k.marks.folder = [0, 0, 0];
@@ -127,9 +129,11 @@ export const roles = {
     // the net: a flat cassette on the left hip
     k.at(-.3, 1.98, -1.3, (q) => { q.box(.1, .02, .24, .2, .12, .3, J, D, { bevel: .015 }); p(q, 0, .02, .02, .5, .26, .2); lit(q, .252, .02, .02, .006, .012, .15); }); }],
   role13: ['Elara', 'Probe: a black slab with no marks. It opens only when nobody looks', (k) => {
-    k.box(0, 0, 0, 6.6, .5, 1.9, 'hull2', S, { bevel: .02 }); k.mirY((q) => cut(q, 0, .42, 0, 7, .36, 2.3, { d: .07, t: .11, n: 4, u: .014 })); for (const x of [-2.45, 2.6]) slab(k, x, 0, 0, x < 0 ? 2.1 : 1.8, 1.1, 2.3, { bevel: .015 }); slit(k, -3.52, 0, 0, 1.5, .34); k.box(3.505, .2, 0, .012, .02, 1.2, 'window', M.glow, { bevel: .003 }); k.marks.reactor = [-2.4, 0, 0]; k.marks.bridge = [2.6, 0, 0]; k.mod('reactor', 'Power cell', -2.4, 0, 0, .5);
+    k.box(0, 0, 0, 6.6, .5, 1.9, 'hull2', S, { bevel: .02 }); k.mirY((q) => cut(q, 0, .42, 0, 7, .36, 2.3, { d: .07, t: .11, n: 4, u: .014 })); for (const x of [-2.45, 2.6]) slab(k, x, 0, 0, x < 0 ? 2.04 : 1.74, 1.1, 2.24, { bevel: .015 }); slit(k, -3.52, 0, 0, 1.5, .34); k.box(3.475, .2, 0, .012, .02, 1.2, 'window', M.glow, { bevel: .003 }); k.marks.reactor = [-2.4, 0, 0]; k.marks.bridge = [2.6, 0, 0]; k.mod('reactor', 'Power cell', -2.4, 0, 0, .5);
     k.mir((q) => { for (const e of [-1, 1]) q.open({ slide: [e * .72, 0, .03], from: 0, to: .4 }, (g) => g.box(.15 + e * .78, 0, 1.13, 1.54, .46, .05, 'hull', B, { bevel: .008 })); // side doors, and the instruments that come out
       q.open({ slide: [0, 0, .62], from: .35, to: .9 }, (g) => { g.box(.15, 0, .6, 1.3, .3, .9, 'hull2', B, { bevel: .015 }); for (const [x, r] of [[-.25, .12], [.12, .09], [.42, .07]]) g.at(x, 0, 1.05, (p) => { p.cyl(-.02, .07, r, r, 0, 0, 'gun', M.bare); p.cyl(.07, .08, r * .8, r * .8, 0, 0, 'lens', M.glass); }, 0, -U / 4); g.box(.15, .152, .8, 1.1, .01, .02, 'fold', M.glow, { bevel: .002 }); }); });
     k.mir((q) => q.open({ slide: [0, 0, .4], from: 0, to: .4 }, (g) => g.box(.15, .625, .2, 1.5, .05, .4, 'hull', B, { bevel: .008 }))); k.open({ slide: [0, .62, 0], from: .35, to: .9 }, (g) => { g.box(.15, .2, 0, .9, .76, .3, 'hull2', B, { bevel: .015 }); for (const x of [-.12, .15, .42]) g.box(x, .3, 0, .04, .6, .26, 'gun', S, { bevel: .005 }); }); }],
 };
 fits('jsn', { R: roles });
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ R: roles }, { Rrole1: 159, Rrole2: 157, Rrole3: 160, Rrole4: 508, Rrole5: 510, Rrole6: 512, Rrole7: 1242, Rrole8: 1249, Rrole9: 509, Rrole10: 3055, Rrole11: 32, Rrole12: 3, Rrole13: 7 });

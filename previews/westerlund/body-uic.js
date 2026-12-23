@@ -1,0 +1,14 @@
+// Ultramarine Interstellar Combine: scientists, all kinds of humans, no robots and no AI. Four bodies wear the same suit: a baseline human, a tall and thin xenohuman, a cyborg with an arm and a shin of metal, and a metahuman whose living skin needs plates only. A clean white suit made to look and to touch: a large clear helmet, fine gloves, sample cases on the belt, ultramarine on the seams.
+import { pressure, tool, torch, HUMAN, S, hoop } from './body-suit.js';
+const PAL = { suit: '#d6d8d6', suit2: '#33437c', white: '#e2e4e2', hull: '#dcdfdd', hull2: '#2b3a74', visor: '#3a5566', glove: '#c8cbc9', grip: '#3a4046', boot: '#aeb2b1', sole: '#2a2c30', strap: '#8d9292', lit: '#8fd0ff', red: '#33437c' };
+const dress = (o = {}, pal) => pressure({ ...PAL, ...pal }, { look: { grime: .3, dust: '#77736b', tint: [.12, .17, .42] }, gain: .8, puff: { trunk: .016, arm: .011, leg: .013 }, pads: 0, helmet: { wide: 1.62, low: -.66, high: .95, shade: 0 },
+  paint: (p, n, T, t, a) => ((T.name === 'arm' || T.name === 'leg') && Math.abs(Math.sin(a)) > .985 ? 'suit2' : 'suit'),
+  more: (mk) => mk.on('hip', (k) => { for (const s of [-1, 1]) { k.box(-.02, .915, s * .215, .12, .1, .05, 'hull', S.shell, { bevel: .01 }); if (k.lv > 1) continue; k.box(-.02, .945, s * .217, .124, .012, .054, 'hull2', S.shell, { bevel: .003 }); if (!k.lv) for (const x of [-.055, -.02, .015]) k.at(x, .97, s * .218, (q) => q.cyl(-.004, .034, .0125, .0125, 0, 0, x < 0 ? 'visor' : 'steel', x < 0 ? S.glass : S.metal), 0, 0, Math.PI / 2); } }, 'nmf'), ...o });
+const seam = (T, a) => (T.name === 'arm' || T.name === 'leg') && Math.abs(Math.sin(a)) > .985 ? 'suit2' : 'suit';
+// the xenohuman: long, narrow, and a crown window for eyes that sit higher
+const xeno = () => dress({ body: { slim: .84, limb: .8 }, puff: { trunk: .01, arm: .008, leg: .009 }, helmet: { wide: 1.3, low: -.5, high: 1.25, shade: 0 } });
+// the cyborg: the right arm and the left shin are machines, so there is no cloth on them. The eyes are sensors behind a narrow band
+const cyborg = () => dress({ helmet: { wide: 1.08, low: -.2, high: .36 }, paint: (p, n, T, t, a) => (T.name === 'arm' && p[2] > 0 && t > .1 ? (Math.sin(t * 150) > .8 ? ['dark', S.rubber] : ['steel', S.metal]) : T.name === 'leg' && p[2] < 0 && t > .46 ? (Math.sin(t * 130) > .8 ? ['dark', S.rubber] : ['steel', S.metal]) : seam(T, a)) });
+// the metahuman: the skin of the body holds the pressure. White plates cover what can break
+const meta = () => dress({ gain: 1.1, pads: 1, puff: { trunk: .012, arm: .012, leg: .012 }, body: { slim: 1.03, limb: 1.05 }, helmet: { wide: 1.2, low: -.42, high: .6, shade: 0 }, paint: (p, n, T) => (T.name === 'trunk' && p[1] < 1.12 || T.name !== 'trunk' ? ['skin', S.tissue] : 'suit') }, { skin: '#6b4a40', glove: '#54392f' });
+export const bodies = { suit: () => dress(), xeno, cyborg, meta, torch: () => tool(HUMAN, PAL, torch) };

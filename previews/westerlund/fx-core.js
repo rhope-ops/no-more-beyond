@@ -71,6 +71,8 @@ export function plateGeo(light) { const N = light ? 7 : 11, P = [], at = (i, k, 
 export function frameGeo(light) { const L = [], bar = (x0, y0, z0, x1, y1, z1, w) => { const a = V(x0, y0, z0), b = V(x1, y1, z1), l = a.distanceTo(b), g = new THREE.BoxGeometry(l, w, w * .6, light ? 1 : 2, 1, 1); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), b.sub(a).normalize()), V(1, 1, 1))); L.push([g, (x) => Math.max(0, Math.abs(x) - .7) * 3]); };
   bar(-1, .22, 0, .9, .27, .05, .07); bar(-.8, -.25, .02, 1, -.2, 0, .07); bar(-.7, -.24, 0, -.2, .24, .02, .045); bar(-.2, .24, .02, .3, -.22, 0, .045); bar(.3, -.22, 0, .75, .26, .04, .045); if (!light) bar(-.75, .22, 0, -.95, -.1, .2, .045); return weld(L); }
 export function pipeGeo(light) { const L = []; for (let k = 0; k < (light ? 2 : 4); k++) { const c = new THREE.CatmullRomCurve3([V(-1 + k * .1, k * .07, k * .06), V(-.4, .1 * k - .1, .1), V(.2, -.12 + .06 * k, -.05 * k), V(.7 - k * .12, .25 * Math.sin(k * 2.1), .3 * Math.cos(k * 1.7))]); L.push([new THREE.TubeGeometry(c, light ? 5 : 10, .03 + .012 * (k % 2), light ? 3 : 5), (x) => Math.max(0, x - .35) * 2.4]); } return weld(L); }
+// how large the flash of a hit starts. The cloud grows to about four times that, so on a ship under 60 m it starts smaller: it then does not hide the ship
+export const flashOf = (r, len) => (len < 60 ? Math.min(r, len * .22) : r);
 export class Scrap {
   constructor(scene, max = 90, color = '#7b7f82') {
     this.solids = new Solids(); // what the pieces bounce off
