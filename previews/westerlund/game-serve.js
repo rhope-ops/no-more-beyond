@@ -5,10 +5,10 @@ let g = null, news = [];
 const LOUD = new Set(['place.taken', 'place.lost', 'visit', 'rescued', 'learned', 'treaty', 'leader.new', 'quest.done', 'crew.mood', 'deed']);
 const hear = () => { g.hear = (e) => { if (LOUD.has(e.kind)) news.push(e); }; }, state = () => { const n = news.slice(-40); news = []; return { view: g.view(), news: n }; };
 const DO = {
-  new: ({ seed, faction }) => { g = create({ seed }); if (faction) void faction; news = []; hear(); return state(); },
+  new: ({ seed }) => { g = create({ seed }); news = []; hear(); return state(); },
   load: ({ text }) => { g = open(text); news = []; hear(); return state(); },
   save: () => g.save(), view: () => state(), ask: ({ id, what, q }) => g.ask(id, what, q),
   act: ({ id, name, o }) => { const a = g.act(id, name, o); return { a, ...state() }; },
-  setup: () => g.setup((s) => ({ ...s, hold: { ...s.hold }, mods: [...s.mods], tags: [...s.tags] })), end: ({ o }) => { const a = g.end(o); return { a, ...state() }; },
+  setup: () => g.setup((s) => ({ ...s, hold: { ...s.hold }, mods: [...s.mods], tags: [...s.tags] })), auto: () => { const a = g.auto(); return { a, ...state() }; }, end: ({ o }) => { const a = g.end(o); return { a, ...state() }; },
 };
 export const serve = (cmd, args = {}) => { if (!g && cmd !== 'new' && cmd !== 'load') throw new Error('No game is open.'); return DO[cmd](args); };
