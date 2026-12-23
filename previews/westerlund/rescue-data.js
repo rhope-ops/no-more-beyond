@@ -40,6 +40,7 @@ export const COMES = {
 };
 export const PIRATE = { share: .09, terms: { end: 'robbed', ask: false, x: 1 } }; // share of the ships that fly a flag that is not theirs (decisions: any ship can turn up stolen)
 export const FEE = { base: 2000, seat: 700, hop: 2500, debt: 1.15, year: .1 }; // cr. debt: times, when it is not paid at once. year: interest
+export const PURSE = 20000;                         // cr: the most that a person carries
 export const STAND = { friend: .3, foe: -.3 };
 export const REFUGE = 'The Narrows';                // nobody owns it: an anchorage of scavengers, open to all
 export const WORK = { days: 20, more: 15, most: 110 }; // days of work for the first small ship on loan, more for each one that was lost

@@ -12,8 +12,8 @@ const { TOW, YARD, SPOT, rnd } = D, sum = (l, f) => l.reduce((n, x) => n + f(x),
 const NEED = ['reactor', 'bridge', 'drive', 'folder'], WORDS = { reactor: 'reactor', bridge: 'bridge', drive: 'drive', folder: 'Folder engine' };
 
 // law of the ship builder (trip() in show-panels-build.js): the reach of one hop goes with lift / mass, and each hop burns nevenite for each tonne. ship: { tonnes, parts }
-export function haul(w, ship, { from = w.site, to, tug = false } = {}) {
-  const lift = (l, ok) => sum(l.filter((p) => p.kind === 'folder' && ok(p)), (p) => (P0(p).lift || 0) * p.share * (1 - (p.hurt || 0))), burn = (l) => { const f = l.filter((p) => p.kind === 'folder'), a = sum(f, (p) => (P0(p).lift || 0) * p.share); return a ? sum(f, (p) => P0(p).burn * P0(p).lift * p.share) / a : 0; }, load = mass(w) / 1000, n = D.hops(from, to);
+export function haul(w, ship, { from = w.site, to, tug = false, n = D.hops(from, to) } = {}) { // n: hops of an empty ship, when the caller has its own map
+  const lift = (l, ok) => sum(l.filter((p) => p.kind === 'folder' && ok(p)), (p) => (P0(p).lift || 0) * p.share * (1 - (p.hurt || 0))), burn = (l) => { const f = l.filter((p) => p.kind === 'folder'), a = sum(f, (p) => (P0(p).lift || 0) * p.share); return a ? sum(f, (p) => P0(p).burn * P0(p).lift * p.share) / a : 0; }, load = mass(w) / 1000;
   if (w.reactor === 'open') return { ok: false, why: 'The reactor is open. No crew goes near it' }; if (w.hull <= w.frame * D.LEAST) return { ok: false, why: 'Too little of the hull hangs together' };
   if (tug) { const days = Math.max(1, n) * D.HOPDAYS * 1.5 + 2; return { ok: true, tug, n: Math.max(1, n), hops: Math.max(1, n), days, nevenite: 0, cr: Math.round(TOW.tug * Math.max(1, n) * (load / 1e4) ** .8), load, from, to }; }
   const mine = lift(ship.parts, (p) => p.ok !== false && p.share > 0), own = mine + (w.reactor === 'ok' ? lift(w.mods, (m) => m.at === 'main' && !m.off) : 0); if (!mine) return { ok: false, why: 'This ship has no Folder engine that works' };
@@ -37,7 +37,9 @@ export function spot(w, me) {
 // ---- a yard of a faction. Its slip must be long enough, and the faction must let the player in
 export const yard = (f, site, size = 1) => ({ f, site, slip: YARD.slip[size], size });
 export const priceNew = D.priceNew;
-const lives = D.lives, mark = (w, P) => JSON.stringify([w.site, !!w.rooms, D.home(P), w.hull, w.reactor, w.mods.map((m) => [m.i, bad(m), m.kg, !!m.off])]), bad = (m) => Math.max(m.hurt, m.patch || 0); // mark: a bill holds for the wreck as it was seen
+const lives = D.lives;
+export const mark = (w, P) => JSON.stringify([w.site, !!w.rooms, D.home(P), w.hull, w.reactor, w.mods.map((m) => [m.i, bad(m), m.kg, !!m.off])]);
+const bad = (m) => Math.max(m.hurt, m.patch || 0); // mark: a bill holds for the wreck as it was seen
 export function quote(w, y, P, { full = true, items = [] } = {}) {
   const no = (why) => ({ ok: false, why }); if (w.odd) return no('Nobody can repair a ship of the Xenoforms. It is for research'); if (w.site !== y.site) return no('The wreck is not at this yard'); if (w.ship.len > y.slip) return no(`The slip is ${y.slip} m long, the ship ${w.ship.len} m`); if (stand(P, y.f) <= D.STAND.foe) return no('This yard is shut for you');
   if (w.fleet === 'mma' && D.home(P) !== 'mma') return no('The pilot was the ship. Without one it is dead meat'); if (w.reactor === 'open') return no('The reactor is open');
