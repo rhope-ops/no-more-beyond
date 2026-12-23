@@ -42,7 +42,7 @@ class Suit {
       T0.sub(B); if (t) T0.applyQuaternion(Q0); off.set(T0.x - fx, T0.y, T0.z - fz); }
     return this; }
   // No More Beyond: the laser on the shoulder turns to a point of the world
-  aim(to) { const L = T1.copy(to).applyMatrix4(this.un.uRootI.value).sub(PIV).normalize(), y = Math.atan2(-L.z, L.x), z = Math.asin(max(-1, min(1, L.y))); M0.makeRotationFromEuler(E0.set(0, y, z + .06, 'YZX')); this.un.uAim.value.setFromMatrix4(M0); this.aimed = 1; return this; }
+  aim(to) { const L = T1.copy(to).applyMatrix4(this.un.uRootI.value).sub(PIV).normalize(), y = Math.atan2(-L.z, L.x), z = Math.asin(max(-1, min(1, L.y))); M0.makeRotationFromEuler(E0.set(0, y, z + (this.set.key === 'rig1' ? .26 : .06), 'YZX')); this.un.uAim.value.setFromMatrix4(M0); this.aimed = 1; return this; }
   // the drum in the clamps of the Spacers rig: 0 shows it, 1 hides it
   empty(k) { this.un.uDrum.value = k; }
   cut(i = 0) { const l = mouths(this, 'cut'), m = l[i % l.length].now(); if (this.aimed) { m.p.copy(m.of.p).sub(PIV).applyMatrix3(this.un.uAim.value).add(PIV).applyMatrix4(this.g.matrixWorld); m.d.copy(m.of.d).applyMatrix3(this.un.uAim.value).transformDirection(this.g.matrixWorld); } return m; }
