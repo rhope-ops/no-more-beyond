@@ -9,10 +9,10 @@ const UX = S3 * C + T / 2, UY = S3 * T - C / 2, LX = S3 * C - T / 2;
 export const TRI = [[T, C], [-T, C], [-UX, UY], [-LX, -1], [LX, -1], [UX, UY]], HALF = [[T, C], [0, C], [0, -1], [LX, -1], [UX, UY]];
 export const CER = [.36, .06, 0, 1], NEV = [.7, 0, .55, 0], GRN = [.24, .7, 0, 4];
 const WHITE = ['hull', 'hull', 'hull', '#d2d2cc', '#bdbeb9', '#b2b3af', '#a4a6a3'];
-// S: list of [x, r, zOffset]
-export const secs = (S) => S.map(([x, r, z = 0]) => [x, r, r, 0, z]);
+// S: list of [x, r, zOffset, h, y]. h: another size for the height, for a flat or a deep hull. y: how far the middle lies above the axis
+export const secs = (S) => S.map(([x, r, z = 0, h = r, y = 0]) => [x, r, h, y, z]);
 export const surf = (S, P) => { const s = sect(secs(S)); return (k, j, x, v, off = 0) => { const [w, h, y, z] = s(x), a = P[j], b = P[(j + 1) % P.length], dz = (b[0] - a[0]) * w, dy = (b[1] - a[1]) * h, l = Math.hypot(dz, dy) || 1; return new k.V(x, y + (a[1] + (b[1] - a[1]) * v) * h - dz / l * off, z + (a[0] + (b[0] - a[0]) * v) * w + dy / l * off); }; };
-const wide = (S, P, j, x) => { const r = sect(secs(S))(x)[0], a = P[j], b = P[(j + 1) % P.length]; return Math.hypot(b[0] - a[0], b[1] - a[1]) * r; };
+export const wide = (S, P, j, x) => { const [w, h] = sect(secs(S))(x), a = P[j], b = P[(j + 1) % P.length]; return Math.hypot((b[0] - a[0]) * w, (b[1] - a[1]) * h); };
 // a triangle whose front looks along n
 const face = (k, a, b, c, n, col, mat) => { const m = b.clone().sub(a).cross(c.clone().sub(a)); m.dot(n) < 0 ? k.tri(a, c, b, col, mat) : k.tri(a, b, c, col, mat); };
 // One scale: front edge under the row ahead, a low ridge, two cut rear edges that meet in a point. 8 triangles. lift: how far the point stands off (radiator)
@@ -41,7 +41,8 @@ export const ridge = (k, S, P, e, x0, x1, o) => { const f = surf(S, P), N = P.le
     face(k, l0, m0, l1, out(l0), c, CER); face(k, m0, z, l1, out(m0), c, CER); face(k, m0, r0, r1, out(r0), c, CER); face(k, m0, r1, z, out(m0), c, CER);
     for (const [p, q] of [[l1, z], [z, r1]]) { const u = p.clone().add(dn), v = q.clone().add(dn); face(k, p, q, v, bk, dark, M.dark); face(k, p, v, u, bk, dark, M.dark); } } };
 // something that sits flush on face j and leans with it in both directions
-export const seat = (k, S, P, j, x, v, fn, off = 0) => { const f = surf(S, P), p = f(k, j, x, v, off), a = P[j], b = P[(j + 1) % P.length], s = sect(secs(S)), e = 1e-2 * Math.abs(S.at(-1)[0] - S[0][0]), sl = (s(x + e)[0] - s(x - e)[0]) / (2 * e); return k.at(p.x, p.y, p.z, fn, Math.atan2(b[1] - a[1], -(b[0] - a[0])), 0, Math.atan(sl)); };
+export const seat = (k, S, P, j, x, v, fn, off = 0) => { const f = surf(S, P), p = f(k, j, x, v, off), a = P[j], b = P[(j + 1) % P.length], s = sect(secs(S)), e = 1e-2 * Math.abs(S.at(-1)[0] - S[0][0]), even = !S.some((q) => q[3] !== undefined); if (even) { const sl = (s(x + e)[0] - s(x - e)[0]) / (2 * e); return k.at(p.x, p.y, p.z, fn, Math.atan2(b[1] - a[1], -(b[0] - a[0])), 0, Math.atan(sl)); }
+  const [w, h] = s(x), dy = (b[1] - a[1]) * h, dz = (b[0] - a[0]) * w, l = Math.hypot(dy, dz), t = f(k, j, x + e, v).sub(f(k, j, x - e, v)); return k.at(p.x, p.y, p.z, fn, Math.atan2(dy, -dz), 0, Math.atan((t.y * -dz + t.z * dy) / l / t.x)); };
 export const hull = (k, S, P) => k.loft(secs(S), P, 'dark', M.dark, { smooth: false });
 // A part of a Xenoform machine: splinters that follow one twist. No edge of it is parallel to the ship. L long, R thick
 const FIVE = [[1, .2], [.3, 1], [-.8, .7], [-1, -.5], [.2, -1]];

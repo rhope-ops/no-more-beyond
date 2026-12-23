@@ -1,8 +1,8 @@
-// Golden Federation, hull paint: the workshop. The outline of the hull, the enamels, and the parts of a painting: disks, rings, borders, figures. livery-gfd.js composes them.
+// Golden Federation, hull paint: the workshop. The outline of the hull, the enamels, and the parts of a painting: disks, rings, figures. livery-gfd.js composes them.
 // Midnight enamel is the ground, and most of the hull stays plain. Ivory is only for the figures of the scene, gold leaf only for fine lines and for one place that the eye must find first.
 // Everything is measured in U, the largest height (side) or width (top) of the hull in sheet pixels, so that a small sheet shows the same picture as a large one
 export const T = Math.PI * 2;
-export const C = { leaf: '#f2c25a', leaf2: '#b98a3c', night: '#050914', ink: '#0a1124', lapis: '#0f1d40', cobalt: '#1b3260', steel: '#33476a', mist: '#7288a8', ivory: '#e9e0ca', bone: '#bfb59c', sable: '#07080d', smoke: '#283046', verd: '#3d6a72' };
+export const C = { leaf: '#f2c25a', leaf2: '#b98a3c', night: '#050914', ink: '#0a1124', lapis: '#0f1d40', cobalt: '#1b3260', steel: '#33476a', mist: '#7288a8', ivory: '#e9e0ca', bone: '#bfb59c', sable: '#07080d' };
 export const hash = (t) => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ h >>> 15) >>> 0; };
 export const rng = (q) => { let s = q >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 export const canvas = (w, h) => { if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -24,22 +24,6 @@ export const dot = (c, x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, T); }
 export const fillRing = (c, x, y, r0, r1, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r1, 0, T); if (r0 > 0) c.arc(x, y, r0, T, 0, true); c.fill(); };
 // a tool for lines: all lines of one colour in one stroke. w is in units of U / 400. A line that is thinner than half a pixel gets lighter instead
 export const pen = (c, U) => (col, w, fn, a = 1) => { const p = w * U / 400; c.strokeStyle = col; c.globalAlpha = a * Math.min(1, .35 + p); c.lineWidth = Math.max(.6, p); c.beginPath(); fn(c); c.stroke(); c.globalAlpha = 1; };
-
-// ---- borders. They run on a dark band between two lines, along an edge of the hull
-export const BORDERS = 5;
-export function border(c, f, a, b, v, inset, w, kind, col = C.mist, rim = C.leaf) {
-  const n = 60, P = []; let l = 0; for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = f.y(x, v, inset + w / 2), q = P[i - 1]; if (q) l += Math.hypot(x - q[0], y - q[1]); P.push([x, y, l]); }
-  const line = (o) => { P.forEach(([x, y], i) => i ? c.lineTo(x, y + o) : c.moveTo(x, y + o)); }; c.lineJoin = 'round'; c.lineCap = 'butt'; for (const [q, g] of [[rim, 1.16], [C.sable, 1]]) { c.strokeStyle = q; c.lineWidth = w * g; c.beginPath(); line(0); c.stroke(); }
-  if (w < 2.4) return; const step = w * [1.5, 2.1, 1.35, 1.7, 1.25][kind], m = Math.max(2, Math.round(l / step)), at = (d) => { let i = 1; while (i < n && P[i][2] < d) i++; const p = P[i - 1], q = P[i], t = (d - p[2]) / ((q[2] - p[2]) || 1); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
-  c.strokeStyle = c.fillStyle = col; c.lineWidth = Math.max(.6, w * .09); c.beginPath(); const s = v > 0 ? -1 : 1;
-  for (let i = 0; i < m; i++) { const [x, y] = at((i + .5) * l / m), r = w * .3, e = l / m / 2;
-    if (kind === 0) { if (i % 3) dot(c, x, y, r * .5); else { c.moveTo(x - r * 1.5, y); c.lineTo(x, y - r); c.lineTo(x + r * 1.5, y); c.lineTo(x, y + r); c.closePath(); } }
-    else if (kind === 1) { c.moveTo(x - e, y + r * s); c.bezierCurveTo(x - e * .2, y + r * s, x + e * .1, y - r * 1.3 * s, x + e * .55, y - r * .6 * s); c.bezierCurveTo(x + e * .75, y, x + e * .2, y + r * .4 * s, x + e * .2, y - r * .1 * s); c.moveTo(x, y + r * s); c.lineTo(x + e, y + r * s); }
-    else if (kind === 2) { for (const [u, h] of [[-.7, 1], [-.35, .7], [0, .4], [.35, .7]]) { c.moveTo(x + e * u, y - r * h); c.lineTo(x + e * u, y + r * h); } }
-    else if (kind === 3) { c.moveTo(x + e * 1.5, y); c.ellipse(x, y, e * 1.5, r, 0, 0, T); }
-    else { c.moveTo(x - e, y + r); c.quadraticCurveTo(x - e * .2, y - r * 1.4, x + e * 1.2, y - r); c.quadraticCurveTo(x + e * .6, y + r * .6, x - e, y + r); } }
-  kind === 0 || kind === 4 ? c.fill() : c.stroke();
-}
 
 // ---- heavenly bodies. d: 0 plain ... 1 all the engraving
 export function world(c, x, y, r, r1, d, tilt = -.12, look = 0) {

@@ -2,13 +2,17 @@
 // Echelon: thick square slabs, one beside the other, and each one stands a step behind or ahead of its neighbour. The step is there for the guns: every slab has one long gun along its full length and its own drives, and the step gives each gun a free mouth past the slab next to it.
 // Deep grooves part the slabs. In them lie the keel and the cold plates, with a slab of armour on both sides. No crew ring: a warship makes its own gravity. From ahead each ship is one black square with grooves. In a fight the slabs move apart, then the doors open. A ship that loses a slab still has the others.
 import { M } from './kit.js';
+import { fits as gunFits } from './gun-fit.js';
 import { pal, look } from './fleet-jsn.js';
 import { wing, carrier } from './wing-jsn.js';
 export { pal, look };
 const U = Math.PI * 2, B = [.4, .45, 0, 1], EDGE = [.3, .6, 0, 0];
 const G = (fn) => (k) => { const h = k.pal; k.pal = { ...h, hull: h.gun, hull2: '#33373d' }; fn(k); k.pal = h; };
 // a weapon behind two flush doors, as in set A. d: how deep it lies. The doors go first, then it rises
-const hatch = (k, x, y, z, l, w, d, fn, o = {}) => k.at(x, y, z, (q) => { const t = Math.max(.25, l * .008), f = o.from ?? 0; q.box(0, t * .4, 0, l * .98, t * .5, w * .98, 'void', M.void, { bevel: .01 }); q.mir((p) => { p.box(0, t * .9, w * .47, l * .94, t * .3, w * .012, 'fold', [1, 0, .8, 0], { bevel: .01 }); p.open({ slide: [0, 0, w * .52], from: f, to: f + .4 }, (g) => g.box(0, t * 1.4, w * .25, l * 1.02, t, w * .505, 'hull', B, { bevel: t * .2 })); }); q.open({ slide: [0, d + t, 0], from: f + .35, to: Math.min(1, f + .85) }, (g) => { if (!o.bare) g.box(0, -d * 1.42, 0, l * .3, d * .9, w * .4, 'hull2', B); g.at(0, -d, 0, fn); }); }, o.rx || 0, 0, o.rz || 0);
+// Doors and lifts that move the same way at the same time are one mesh (one draw). merged() collects the moves of the hatches in fn and then makes one moving part for each way. reach: how far a lift comes up; hatches with the same reach share a lift
+const move = (k, o, fn) => { if (!k.moves) return k.open(o, fn); const v = new k.V(...o.slide).applyMatrix4(k.m).sub(new k.V().applyMatrix4(k.m)), id = [v.x, v.y, v.z, o.from * 10, o.to * 10].map((n) => Math.round(n * 10) || 0).join(); if (!k.moves.has(id)) k.moves.set(id, []); k.moves.get(id).push({ m: k.m.clone(), o, fn }); };
+const merged = (k, fn) => { k.moves = new Map(); fn(); const all = k.moves, m = k.m; k.moves = null; for (const L of all.values()) { k.m = L[0].m; k.open(L[0].o, () => { for (const q of L) { k.m = q.m; q.fn(k); } }); } k.m = m; };
+const hatch = (k, x, y, z, l, w, d, fn, o = {}) => k.at(x, y, z, (q) => { const t = Math.max(.25, l * .008), f = o.from ?? 0; q.box(0, t * .4, 0, l * .98, t * .5, w * .98, 'void', M.void, { bevel: .01 }); q.mir((p) => { p.box(0, t * .9, w * .47, l * .94, t * .3, w * .012, 'fold', [1, 0, .8, 0], { bevel: .01 }); move(p, { slide: [0, 0, w * .52], from: f, to: f + .4 }, (g) => g.box(0, t * 1.4, w * .25, l * 1.02, t, w * .505, 'hull', B, { bevel: t * .2 })); }); const r = k.moves ? Math.max(d + t, o.reach ?? 0) : d + t; move(q, { slide: [0, r, 0], from: f + .35, to: Math.min(1, f + .85) }, (g) => { if (!o.bare) g.box(0, t - r - d * .42, 0, l * .3, d * .9, w * .4, 'hull2', B); g.at(0, t - r, 0, fn); }); }, o.rx || 0, 0, o.rz || 0);
 // the long gun of a slab. Its mouth lies on the axis of a square door in the front face; in a fight it comes out by d. L: length of the gun, r: its half width
 const nose = (k, x, L, r, d, o = {}) => hatch(k, x, 0, 0, r * 2.5, r * 2.9, d, G((g) => g.spine(0, d * .92 - L, 0, L, r, { rz: U / 4, beam: o.beam })), { rz: -U / 4, bare: 1, from: o.from ?? .3 });
 // a line of engine light across the back end of a slab
@@ -25,7 +29,7 @@ const stack = (k, o, arm) => { const A = o.at, n = A.length, y0 = A[0][2], y1 = 
     { const a = f + m, b = e - m; k.box((a + b) / 2, y, 0, b - a, H, o.w * .42, 'dark', M.dark, { bevel: 1 }); const c = Math.max(2, Math.round((b - a) / (o.w * .11))); for (let j = 0; j < c; j++) k.box(a + (b - a) * (j + .5) / c, y, 0, (b - a) / c * .34, H, o.w * .84, 'hull2', B, { bevel: .3 }); } } // cold plates: they stand across the groove and carry the slabs
   A.forEach(([name, x, y, h, up, l], i) => k.sec(name, [0, y, 0], [.1, Math.sign(y) || .2, .1], (q) => q.open({ slide: [0, up, 0], from: 0, to: .35 }, (g) => g.at(x, y, 0, (p) => { slab(p, l, h, o.w); p.mir((v) => { for (const e of [-1, 1]) pins(v, e * l * .02, h * (e > 0 ? .44 : -.4), o.w / 2, l * .86, Math.max(1, Math.round(h / 60))); }); arm(p, i, h, l); })), { dist: o.dist })); };
 // sides of a slab: one weapon on port and one on starboard
-const side = (k, w, x, l, h, d, fn, from) => k.mir((q) => hatch(q, x, 0, w / 2, l, h, d, G(fn), { rx: U / 4, from }));
+const side = (k, w, x, l, h, d, fn, from, reach) => k.mir((q) => hatch(q, x, 0, w / 2, l, h, d, G(fn), { rx: U / 4, from, reach }));
 const rail = (s) => (v) => v.rail(-s, 0, 0, s, { wait: 1 }), laser = (s) => (v) => v.laser(-s * .9, 0, 0, s, { wait: 1 }), guard = (s) => (v) => v.guard(0, 0, 0, s, { wait: 1 });
 
 // A side door is a little wider than its weapon and no more: open, its leaves still lie inside the edges of the slab
@@ -63,9 +67,10 @@ const sovereign = (k) => { const W = 700;
 export const langs = { P: ['Echelon', 'Square slabs, each a step from the next. Every slab has its own long gun, and the step gives it a free mouth.'] };
 export const models = { P: {
   ...wing,
-  carrier1: ['Kallichore', 'Carrier: twenty pilots behind four rows of closed doors. You see them when it is too late', (k) => carrier(k, { G, hatch, nose, slit, stack, side, deck, rail, laser, guard, pins })],
+  carrier1: ['Kallichore', 'Carrier: twenty pilots behind four rows of closed doors. You see them when it is too late', (k) => carrier(k, { G, merged, hatch, nose, slit, stack, side, deck, rail, pins })],
   ship1: ['Aitne', 'Scout: two slabs, one step', scout],
   ship2: ['Eukelade', 'Guard cruiser: three slabs on edge', cruiser],
   ship3: ['Hegemone', 'Capital ship: four slabs in a stair, and a long gun in each', capital],
   ship4: ['Pax Iovis', 'Sovereign: four slabs stand ahead of one beam', sovereign],
 } };
+gunFits('jsn', models);

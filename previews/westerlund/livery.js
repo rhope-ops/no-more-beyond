@@ -71,7 +71,7 @@ export function letters(ctx, text, x, y, h, o = {}) { const w = o.weight ?? 1.05
 const GRID = 512, DIRS = [[2, 1], [2, -1], [1, 1], [1, -1]]; // the axis and the sign that look out of the hull: right, left, top, belly
 const OFF = new Set(['sweep', 'haul', 'core', 'loose']);     // guns, loads, minds and boxes: they cover the plate behind them and take no paint
 // hull plate and white ceramic. Not: lamps, foil, warning stripes, glass, bare metal, dark insides
-const can = (m, i, c, j) => { const r = m[i], me = m[i + 1], d = m[i + 3]; if (m[i + 2] > 0 || d === 3 || d === 5 || d > 5 || me > .6 || r < .1 || r > .9 && d !== 4 || Math.abs(r - .7) < .01 && Math.abs(me - .5) < .01) return false; if (d === 0 && me > .5) return false; return c[j] + c[j + 1] + c[j + 2] > .012; };
+const can = (m, i, c, j) => { const r = m[i], me = m[i + 1], d = m[i + 3]; if (m[i + 2] > 0 || d === 3 || d === 5 || d > 5 || me > .6 || r < .1 || r > .9 && d !== 4 || Math.abs(r - .7) < .01 && Math.abs(me - .5) < .01) return false; if (d === 0 && me > .46) return false; return c[j] + c[j + 1] + c[j + 2] > .012; };
 export function survey(parts, guns = false) {
   const T = [], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let n = 0; for (const p of parts) { if (!p.geo || p.kind === 'haul') continue; const a = p.geo.attributes, P = a.position.array; T.push({ p, P, M: a.mat, C: a.color.array, at: n, n: P.length / 9 }); n += P.length / 9; for (let i = 0; i < P.length; i++) { const k = i % 3, v = P[i]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; } }
   const D = hi.map((v, i) => Math.max(.01, v - lo[i])), g = Math.max(...D) / GRID, w = Math.ceil(D[0] / g) + 1, hh = [Math.ceil(D[1] / g) + 1, Math.ceil(D[2] / g) + 1], N = new Float32Array(n * 3), S = DIRS.map(([k]) => { const h = k === 2 ? hh[0] : hh[1]; return { w, h, z: new Float32Array(w * h).fill(-1e9), id: new Int32Array(w * h).fill(-1) }; });
@@ -99,7 +99,7 @@ export function mulberry(seed) { let s = seed >>> 0 || 1; return () => { s = (s 
 export const hash = (text) => { let h = 2166136261; for (const c of String(text)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 // ---------- one ship
-const FLEETS = new Set(['exu', 'jsn', 'nmb', 'spc', 'mma']), mods = {}; // The Congress and the Xenoforms have no paint: nothing is loaded and no shader changes
+const FLEETS = new Set(['exu', 'jsn', 'nmb', 'spc', 'gfd', 'mma']), mods = {}; // The Congress and the Xenoforms have no paint: nothing is loaded and no shader changes
 const load = (f) => (mods[f] ??= import(`./livery-${f}.js`).catch((e) => { console.warn('No paint file for', f, e.message); return null; }));
 const KIND = (key) => (/^role/.test(key) ? 'role' : /^craft/.test(key) ? 'craft' : /^(fighter|drone)/.test(key) ? 'fighter' : /^(station|colony|yard|def)/.test(key) ? 'station' : 'ship');
 const LARGE = [];
