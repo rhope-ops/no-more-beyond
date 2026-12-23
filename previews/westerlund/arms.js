@@ -9,6 +9,14 @@ const whips = (k, s, n, o = {}) => { for (let i = 0; i < n; i++) { const x = (i 
 // muzzle to breech along +x, from 0 to l. r is the half width of the gun. A ship is built round one of these
 const along = (l, step, fn) => { const n = Math.max(2, Math.round(l / step)); for (let i = 0; i < n; i++) fn(l * (i + .5) / n, i, n); };
 
+// What the eye cannot see costs no triangles: a bevel under 3 % of the size of the gun goes (a box with a bevel has 64 triangles, without it 16), and a thin tube gets 12 sides in place of 28. Mining lasers and shields stay as they are: a ship has few, and people see them near. Every faction puts its arms through this
+const TUBE = Array.from({ length: 12 }, (_, i) => [Math.cos(i / 6 * Math.PI), Math.sin(i / 6 * Math.PI)]);
+const sparing = (k, s, fn) => { const own = ['box', 'cyl'].map((n) => [n, Object.hasOwn(k, n), k[n]]), [box, cyl] = own.map((q) => q[2]);
+  k.box = (x, y, z, l, h, w, col, mat, o) => box.call(k, x, y, z, l, h, w, col, mat, (o?.bevel ?? Math.min(l, h, w) * .09) < s * .03 ? { ...o, bevel: 0 } : o);
+  k.cyl = (x0, x1, r0, r1 = r0, y, z, col, mat, prof = 'round', o) => (prof === 'round' && Math.max(r0, r1) < s * .2 ? cyl.call(k, x0, x1, r0, r1, y, z, col, mat, TUBE, { smooth: true, ...o }) : cyl.call(k, x0, x1, r0, r1, y, z, col, mat, prof, o));
+  try { return fn(); } finally { for (const [n, had, f] of own) if (had) k[n] = f; else delete k[n]; } };
+export const spare = (A) => Object.fromEntries(Object.entries(A).map(([job, fn]) => [job, job === 'cut' || job === 'shield' ? fn : (k, s, ...a) => sparing(k, job === 'spine' ? a[0] : s, () => fn(k, s, ...a))]));
+
 export const ARMS = {
   // Spacers: welded from what there was. Open frames, coils, drums, a container as a breech
   spc: {
@@ -75,7 +83,7 @@ export const ARMS = {
     guard(k, s) { // flat gun house, four barrels in a square bundle
       plug(k, s * .16, s * .62, s * .6, 'dark', M.dark, 'oct'); k.loft([[-s * .65, s * .4, s * .16, s * .32], [-s * .3, s * .56, s * .22, s * .36], [s * .3, s * .5, s * .2, s * .36], [s * .62, s * .26, s * .12, s * .32]], WEDGE, 'hull', M.hull, { smooth: false }); for (const y of [-.06, .06]) for (const z of [-.06, .06]) { k.cyl(s * .5, s * 1.55, s * .04, s * .035, s * (.36 + y), s * z, 'dark', M.bare, 'hex'); k.mouth('guard', s * 1.55, s * (.36 + y), s * z, s * .035); } k.box(s * 1.2, s * .36, 0, s * .08, s * .26, s * .26, 'hull2', M.bare); k.box(-s * .2, s * .62, s * .2, s * .24, s * .14, s * .2, 'hull2', M.plain);
     },
-    cells(k, s, nx, nz) { k.box(0, s * .16, 0, (nx + .7) * s, s * .36, (nz + .7) * s, 'hull', M.hull); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = (i - (nx - 1) / 2) * s, z = (j - (nz - 1) / 2) * s; k.box(x, s * .345, z, s * .72, s * .02, s * .72, 'void', M.void, { bevel: .001 }); k.box(x - s * .4, s * .43, z, s * .08, s * .06, s * .5, 'dark', M.bare); const lid = k.lid({ at: [x - s * .4, s * .4, z], ang: 1.75 }, () => { k.box(x, s * .385, z, s * .84, s * .05, s * .84, 'hull2', M.hull, { bevel: s * .02 }); if (j % 4 === 0) k.box(x + s * .2, s * .415, z, s * .1, s * .02, s * .5, 'trim', M.plain); }); k.mouth('cell', x, s * .355, z, s * .36, { d: [0, 1, 0], lid, in: s }); } }, // armoured deck hatches with a hinge each
+    cells(k, s, nx, nz) { k.box(0, s * .16, 0, (nx + .7) * s, s * .36, (nz + .7) * s, 'hull', M.hull); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = (i - (nx - 1) / 2) * s, z = (j - (nz - 1) / 2) * s; k.box(x, s * .345, z, s * .72, s * .02, s * .72, 'void', M.void, { bevel: 0 }); k.box(x - s * .4, s * .43, z, s * .08, s * .06, s * .5, 'dark', M.bare, { bevel: 0 }); const lid = k.lid({ at: [x - s * .4, s * .4, z], ang: 1.75 }, () => { k.box(x, s * .385, z, s * .84, s * .05, s * .84, 'hull2', M.hull, { bevel: 0 }); if (j % 4 === 0) k.box(x + s * .2, s * .415, z, s * .1, s * .02, s * .5, 'trim', M.plain, { bevel: 0 }); }); k.mouth('cell', x, s * .355, z, s * .36, { d: [0, 1, 0], lid, in: s }); } }, // armoured deck hatches with a hinge each
     shield(k, s) { k.box(0, s * .12, 0, s * 1.7, s * .24, s * 1.7, 'hull2', M.hull); for (const x of [-.4, .4]) for (const z of [-.4, .4]) { k.box(s * x, s * .3, s * z, s * .7, s * .16, s * .7, 'hull', M.hull); k.box(s * x, s * .385, s * z, s * .5, s * .03, s * .5, 'dark', M.glass); } k.box(0, s * .3, 0, s * 1.5, s * .05, s * .035, 'fold', M.glow); k.box(0, s * .3, 0, s * .035, s * .05, s * 1.5, 'fold', M.glow); }, // four flat plates with a lit cross
     sensor(k, s) { if (s < 3) return whips(k, s, 2); k.box(0, s * .3, 0, s * .5, s * .6, s * .5, 'hull', M.hull, { taper: [.7, .7] }); for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) k.box(x * s * .23, s * .32, z * s * .23, x ? s * .05 : s * .3, s * .34, z ? s * .05 : s * .3, 'dark', M.glass); k.at(0, s * .58, 0, (q) => { q.strut([0, 0, 0], [0, s * .8, 0], s * .025, 'hull2', M.bare, 5); for (const y of [.36, .58]) q.strut([0, s * y, -s * .2], [0, s * y, s * .2], s * .018, 'hull2', M.bare, 4); }); }, // four fixed flat panels and one yard mast
   },
@@ -96,3 +104,4 @@ export const ARMS = {
     sensor(k, s) { k.box(0, s * .1, 0, s * .8, s * .2, s * .5, 'hull2', BK); k.row(3, -s * .25, s * .25, (x, i) => k.box(x, s * (.6 + i * .16), 0, s * .06, s * (1 + i * .32), s * .3, 'hull', BK, { bevel: .01 })); },                                                                                                                            // three thin blades
   },
 };
+for (const f in ARMS) ARMS[f] = spare(ARMS[f]);
