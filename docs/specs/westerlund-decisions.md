@@ -622,3 +622,11 @@ Assumptions (the builder's, easy to change):
 
 - "I don't like any of those Demi previews. be serious." All pictures of ruins, worlds, ships, artifacts, the mind and the home world are refused, with the form language The Opening. The rules, the technologies and the quests stay.
 - Direction (the Maintainer, 2026-12-23): "the Demi world should be an absolutely massive hyper structure. maybe a ring around an empty gaia planet. be creative. their ships should be ever so reminiscent of XFTs to the point where you can't be sure which one came from which. their ruins all seem like functional, nearly magical places."
+
+## A star system has two levels (the Maintainer, 2026-12-23)
+
+- "star systems have a randomish number of major bodies and their size determines how many hexes the major body system has. major bodies systems have minor bodies as well. please look at the artifact AG built for baseline. it makes systems more or less valuable. the entire star system might only have a few gates in or out and its why factions fight to control them"
+- So: a star system is a star with a random number of major bodies on orbits. Each major body has its own hex field, and its size class gives the number of hexes. Moons, rocks, stations and wrecks lie in that field. Bodies and what they hold make a star system more or less valuable. The whole star system has only a few gates in or out, and the factions fight for them.
+- Baseline, the first version: size class 1 (dwarf planet) to 7 (brown dwarf), field radius = class x 5 hexes: 84, 324, 702, 1,242, 1,914, 2,754, 3,720 free hexes; none to 10 moons; deposits by distance from the star. There, each body had a gate; that changes.
+- This replaces the one sheet of 265 hexes for a star system, which was a choice of the builder.
+- "gates only way between stars, yes": there is no other way in or out of a star system. A blockade can lock a player in; the game must always leave something to do then.

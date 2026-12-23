@@ -50,3 +50,28 @@ All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of
 | 14 | A broken Demiurge piece on the ship | A gone for good (REC) · B a rare quest repairs it |
 | 15 | Name of the gates | A keep Precursor Gates (REC) · B Demiurge Gates |
 | 16 | How often a system holds one of their works | A 4 of 10 systems (REC) · B 1 of 10 |
+
+## Ship builder (added 2026-12-23)
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 17 | May the guns in the builder use the battery when the reactor is too small? | A yes, as the ships of the factions do; the screen shows for how many seconds (REC) · B no, the reactor must carry them, as now |
+
+A yes changes one line of a test: in `yard.test.mjs`, "each limit stops the part that is too much" expects that a second laser on Short Word is stopped by the power. New: without its battery bank the power stops it, with the bank the bridge stops it.
+
+Told, not asked: the stronger particle beam changes the numbers of one test calculated by hand, "the beam goes to the next crew after 200 Gy": the first and second crew each get about 200 Gy, and the third less than 10.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 22 | Ten models that look most like a toy: `previews/westerlund/stills/new/toy-list.jpg` on branch claude/westerlund-nmb-yards; before and after pictures are being made | A change all ten (REC, after the before and after sheet) · B name the ones that stay |
+
+## Campaigns (added 2026-12-23)
+
+All 9 campaigns and 20 backgrounds are written: 181 missions, 469 choices, about 33,000 words. No screen shows them yet.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 18 | Tone: some choices kill many civilians, above all in Perdition's Reach (up to 3,000 people) | A as written: the cost is shown, never enjoyed (REC) · B less explicit · C take these choices out of the Reach |
+| 19 | Changes of faction in one campaign | A one (REC, tested) · B more than one |
+| 20 | Voice of the texts: read one story, `story-uic.js` or `story-mma.js` (they are furthest apart) | A yes, this voice · B what to change |
+| 21 | Does the player see before a choice that it counts for leadership? | A no, the new number shows after it, so that people choose the deed (REC) · B yes, before |
