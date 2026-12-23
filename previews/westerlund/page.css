@@ -76,12 +76,12 @@ label{font-size:14px;color:var(--dim);display:grid;gap:4px}
 .cue p,.cue .note{color:var(--dim);font-size:14px}
 .piece{display:grid;gap:8px;align-content:start}.piece .play{width:100%;text-align:left;display:flex;justify-content:space-between;position:relative;overflow:hidden;min-height:40px;align-items:center}
 .play i{position:absolute;left:0;bottom:0;height:3px;background:currentColor;width:0}.play[aria-pressed=true]{background:#2a2e33;color:var(--ink)}
-.fx{display:grid;grid-template-columns:200px repeat(2,minmax(0,1fr));gap:20px;padding:16px 0;border-top:1px solid var(--line)}
-.fx .world{display:grid;gap:6px;align-content:start}.fx .v{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.fx .play{position:relative;overflow:hidden;text-align:left;line-height:1.25}
-.fx h4{margin:0;font:500 14px Barlow,sans-serif;color:var(--dim)}
+.fx{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(2,minmax(150px,1fr)) auto;gap:20px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.fx h3{margin:0}.fx p{margin:4px 0 0;color:var(--dim);font-size:14px}.fx .takes{display:grid;gap:6px;color:var(--dim)}.fx .play{position:relative;overflow:hidden;text-align:left;min-height:36px}
+#ears{display:flex;gap:8px;margin-top:12px}#ears button{min-height:36px}#ears button[aria-pressed=true]{background:var(--ink);color:#0b0c0e}
 table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line)}td:nth-child(1){width:190px;font-weight:500}td:nth-child(2){width:150px}td:nth-child(3){max-width:75ch;color:#c8cacc}
 @media(max-width:900px){#ships{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,1fr);overflow:auto}.cue,.fx{grid-template-columns:1fr}header{flex-wrap:wrap;gap:8px}#card{width:auto;right:20px}}
-#fx h2{margin:36px 0 12px}
+#fx h2{display:inline-block;margin:20px 0 12px}#fx summary{cursor:pointer;min-height:44px}
 /* the known object that shows the scale */
 .ref{position:absolute;display:grid;gap:4px;justify-items:start;color:#c3c6c9;font-size:13px;text-shadow:0 0 6px #000;pointer-events:none}.ref[hidden]{display:none}.ref svg{overflow:visible}
 #ref{right:24px;bottom:24px;justify-items:end;font-size:15px}.v-nine #ref{display:none}.v-size #ref{bottom:auto;top:20px}
