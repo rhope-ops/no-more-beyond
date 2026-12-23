@@ -47,8 +47,8 @@ export class Player {
   get points() { return Math.floor(this.level / BONUS) + this.extra; }                                                                   // earned in all
   get free() { return this.points - Object.values(this.spent).reduce((a, b) => a + b, 0) - this.perks.filter((id) => !this.given.includes(id)).length; }
   skill(line) { return 2 + 4 * (levelAt(this.did[line] || 0, this.cap) - 1) / Math.max(1, this.cap - 1) + (this.spent[line] || 0); }     // it grows with what the player does, and each free point is one step
-  spend(line) { if (!LINES[line] || this.free < 1) return false; this.spent[line] = (this.spent[line] || 0) + 1; return true; }
-  can(id) { const P = SHOP[id]; return !!P && !this.perks.includes(id) && this.free > 0 && this.skill(P.line) >= P.need; }
+  spend(line) { if (!LINE_IDS.includes(line) || this.free < 1) return false; this.spent[line] = (this.spent[line] || 0) + 1; return true; }
+  can(id) { const P = typeof id === 'string' && Object.hasOwn(SHOP, id) ? SHOP[id] : null; return !!P && !this.perks.includes(id) && this.free > 0 && this.skill(P.line) >= P.need; }
   buy(id) { return this.can(id) && !!this.perks.push(id); }
   lead(d) { return { rank: NEEDS.findLastIndex((l) => this.level >= l), skill: this.skill(LINE[d]) }; }
   // the fleet that this player can command. Command skill and title set it (the Maintainer): the rank follows from level and skill, and title() says what the player commands now
