@@ -4,13 +4,13 @@
 // It joins battle.js only by this subclass. An empty place gives the same fight as Battle (field.test.mjs); if a method changes its name there, that test turns red.
 //   const b = new FieldBattle(ships, { at: [[x, z], [x, z]], rocks: [{ balls }], seed, yaw }); b.turn([orders0, orders1]) or, step by step: b.begin(orders); while (b.tock()); b.end();
 // More orders than Battle has: go { to: [x, z] or [x, z, y], hard }, burn { dir: [x, z] or [x, z, y], dur }, stop, watch { body }, flee.
-import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit } from './battle.js';
+import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit, power, spot, LIGHT as LAW } from './battle.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
-import { field, block, world, centre, wear, round, hide, step, clear } from './field.js';
-import { hullGap, route, seek, surge, price, propellant, warmth, tanks } from './field-move.js';
+import { field, block, world, centre, wear, round, hide, step, clear, cut, middle, shift } from './field.js';
+import { hullGap, route, seek, surge, allday, price, propellant, warmth, tanks } from './field-move.js';
 import { sight, sees, remember, signs } from './sight.js';
-import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, CRUISE, PATIENT, MOVE } from './field-data.js';
+import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, CRUISE, PATIENT, MOVE, WRECK, COUCH } from './field-data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), up = (S) => [S.at[0], S.at[1], S.y || 0] /* the place with its height */, LIGHT = new Set(['laser', 'lance', 'beam', 'emp']), turnTo = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 export class FieldBattle extends Battle {
@@ -80,20 +80,22 @@ export class FieldBattle extends Battle {
     const no = (why) => this.tell('order', S.k, { do: o.do, failed: true, blind: true }, why);
     if (o.do === 'go' || o.do === 'stop' || o.do === 'burn') S.flee = 0; // a captain can change the mind
     switch (o.do) {
-      case 'fire': if (!S.sees && !S.track) return void no('No target: nobody has seen the other ship'); return super.obey(S, o); // with a last place the guns point there and wait for a line
+      case 'fire': if (!S.sees && !S.track) return void no('No target: nobody has seen the other ship'); if (S.sees && (HEAT.has(o.arm) || HEAT.has(S.P[o.gun]?.arm))) S.cut = null; /* a target is worth more than a wreck */ return super.obey(S, o); // with a last place the guns point there and wait for a line
       case 'missiles': case 'board': if (!S.sees && !(S.track && this.t - S.track.t < KEEP)) return void no('No target for the missiles'); return super.obey(S, o);
       case 'go': S.go = { to: [...o.to], way: route(this.rocks, S, o.to) || [o.to], hard: !!o.hard }; S.dir = null; S.thrust = 1; S.k1 = 1; S.left = Infinity; this.tell('order', S.k, { do: 'go', to: S.go.to, ...(o.hard && { hard: true }), ...(S.go.way.length > 1 && { by: S.go.way[0] }) }); return;
       case 'stop': S.go = { stop: true }; S.dir = null; S.thrust = 1; return;
       case 'watch': S.watch = o.body; S.track = null; for (const p of S.guns) p.aim = null; this.tell('order', S.k, { do: 'watch', body: o.body }); return;
+      case 'cut': S.cut = this.rocks.bodies.some((q) => q.id === o.body && q.thin && !q.piece && q.balls.length > 1) ? o.body : null; this.tell('order', S.k, { do: 'cut', body: o.body, ...(S.cut == null && { failed: true }) }); return;
+      case 'couches': if (this.t < (S.couchEnd ?? -99) + (S.couchEnd ? COUCH.rest : 0)) return void this.tell('order', S.k, { do: 'couches', failed: true }, 'The crew must rest first'); S.couched = true; S.couchEnd = this.t + COUCH.secs; this.tell('order', S.k, { do: 'couches' }, 'All people lie down in their couches'); return;
       case 'flee': S.go = S.dir = null; return super.obey(S, o);
       case 'burn': S.go = null; S.dir = null; if (o.dir) { const l = Math.hypot(...o.dir); S.dir = [o.dir[0] / l, o.dir[1] / l, (o.dir[2] || 0) / l]; S.k1 = 1; S.burnEnd = this.t + (o.dur ?? 99); S.thrust = 1; this.tell('order', S.k, { do: 'burn', dir: S.dir }); return; }
     } return super.obey(S, o);
   }
   // a gun without a line keeps its charge and waits, and a beam goes out. The base class then sees a gun with no target
-  engine(S, h) { const F = this.sides[1 - S.k], was = []; for (const p of S.guns) if (p.aim != null) { was.push([p, p.aim]); p.aim = this.aimed(S, F, p); } const yaw = S.yaw, roll = S.roll, turns = S.want != null, rocks = this.rocks.bodies.length, near = rocks ? hullGap(this.rocks, S, S.at[0], S.y, S.at[1]) : 0; super.engine(S, h); for (const [p, a] of was) p.aim = a;
+  engine(S, h) { const F = this.sides[1 - S.k], was = []; for (const p of S.guns) if (p.aim != null || S.cut != null && HEAT.has(p.arm)) { was.push([p, p.aim]); p.aim = S.couched && p.run === 'inter' ? null : S.cut != null && HEAT.has(p.arm) ? -1 : this.aimed(S, F, p); } const yaw = S.yaw, roll = S.roll, turns = S.want != null, rocks = this.rocks.bodies.length, near = rocks ? hullGap(this.rocks, S, S.at[0], S.y, S.at[1]) : 0; super.engine(S, h); for (const [p, a] of was) p.aim = a;
     if (rocks && (S.yaw !== yaw || S.roll !== roll)) { const g = hullGap(this.rocks, S, S.at[0], S.y, S.at[1]); if (g < MOVE.guard && g < near) { S.yaw = yaw; S.roll = roll; S.want = null; } } if (rocks && turns && S.want == null && S.go?.to) S.go.way = route(this.rocks, S, S.go.to) || S.go.way; // it does not turn into a rock, and after a turn the hull needs another way
-    if (!S.go) S.k1 = 1; if (S.k1 > 1 && S.thrust && S.dv > 0) { const e = S.drives.reduce((n, p) => n + (this.runs(S, p) ? p.T.heat * p.share : 0), 0) * 1e6 * (this.used(S) > STORE.drives ? .5 : 1) * (warmth(S.k1) - 1) * h; S.ins += e; S.T += e / S.C; S.dv = Math.max(0, S.dv - this.push(S) * h * (propellant(S.k1) - 1)); } }
-  shine(S, F, p, J, h) { const at = this.target(F, p.aim), l = this.line3(S.k, p.i, at); if (!S.sees || l.body) { if (l.body && p.arm !== 'beam' && p.arm !== 'emp') wear(l.body, J); return this.dark(S, p); } return super.shine(S, F, p, this.rocks.veil ? J * Math.exp(-this.rocks.veil) : J, h); }
+    if (S.couched) S.most = Math.max(S.most || 0, S.thrust ? this.push(S) * S.k1 : 0); if (!S.go) S.k1 = 1; if (S.k1 > 1 && S.thrust && S.dv > 0) { const e = S.drives.reduce((n, p) => n + (this.runs(S, p) ? p.T.heat * p.share : 0), 0) * 1e6 * (this.used(S) > STORE.drives ? .5 : 1) * (warmth(S.k1) - 1) * h; S.ins += e; S.T += e / S.C; S.dv = Math.max(0, S.dv - this.push(S) * h * (propellant(S.k1) - 1)); } }
+  shine(S, F, p, J, h) { if (S.cut != null && HEAT.has(p.arm)) return this.slice(S, p, J); const at = this.target(F, p.aim), l = this.line3(S.k, p.i, at); if (!S.sees || l.body) { if (l.body && p.arm !== 'beam' && p.arm !== 'emp') wear(l.body, J); return this.dark(S, p); } return super.shine(S, F, p, this.rocks.veil ? J * Math.exp(-this.rocks.veil) : J, h); }
   send(S, o) {
     const T = S.track, steers = o.kind !== 'slug'; if (!S.sees && !(steers && T && this.t - T.t < KEEP) || !steers && this.line3(S.k, o.from, o.at).body) return null; const F = this.sides[1 - S.k], m = super.send(S, o); if (!m) return m;
     m.o = this.mouth(S, o.from); m.goal = S.sees ? null : [...T.at]; m.lead = [F.at[0] + F.vel[0] * (m.t1 - m.t0), F.at[1] + F.vel[1] * (m.t1 - m.t0), F.y + F.vy * (m.t1 - m.t0)]; return m;
@@ -113,9 +115,25 @@ export class FieldBattle extends Battle {
   begin(orders = [[], []]) { this.t0 = this.t; this.from = this.log.length; this.frames = []; for (const k of [0, 1]) this.take(k, orders[k]); if (this.record) this.frames.push(this.frame()); this.left = Math.round(TURN / TICK); }
   tock() { if (this.left <= 0 || this.over) return false; this.left--; this.tick(); return this.left > 0 && !this.over; }
   end() { this.turns++; this.field(); return { t0: this.t0, t1: this.t, events: this.log.slice(this.from), frames: this.frames, over: this.over, state: this.state() }; }
-  tick() { for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
+  // light on a wreck: the lines of all guns end at its middle
+  slice(S, p, J) {
+    const q = this.rocks.bodies.find((x) => x.id === S.cut); this.dark(S, p); if (!q || q.balls.length < 2) { S.cut = null; return; } const a = world(S, p.p), m = middle(q), hit = block(this.rocks, a, m); if (hit && hit !== q) return; p.slice = q.id; p.sliced = this.t;
+    if (cut(this.rocks, q, J, spot(len3(a, m)), LAW.boil)) { S.cut = null; this.tell('cut', S.k, { body: q.id }, `${q.name.slice(0, -2)} breaks in two`); }
+  }
+  // cover that moves: the halves of a wreck, and large pieces that broke off a ship. A piece is where the hull model has it, so the picture and the rule agree
+  loose(h) {
+    for (const q of this.rocks.bodies) if (q.v && !q.piece) { const [x, y, z] = q.v; shift(q, x * h, y * h, z * h); for (const S of this.sides) if (hullGap(this.rocks, S, S.at[0], S.y, S.at[1]) < MOVE.guard) { shift(q, -x * h, -y * h, -z * h); q.v = null; break; } }
+    if (this.n % 5) return; for (const S of this.sides) { const M = S.sim; if (!M || M.bodies.length < 2) continue; for (const b of M.bodies) { if (b === M.main || !b.chunks.size || b.m < M.whole * WRECK.piece) continue; const id = `piece ${S.k} ${b.id}`; let q = this.rocks.bodies.find((x) => x.id === id); const at = world(S, b.p);
+      if (!q) { const r = b.R * .6; if (hullGap({ bodies: [{ balls: [{ c: at, r }] }] }, S, S.at[0], S.y, S.at[1]) < MOVE.guard + 5) continue; /* still part of the wreckage at the hull */ q = { id, name: 'A piece of a ship', kelvin: 300, thin: true, piece: true, dep: null, balls: [{ c: at, r, r0: r }], bound: { c: [...at], r } }; this.rocks.bodies.push(q); this.tell('piece', S.k, { body: id }); }
+      else { const c = q.balls[0].c; shift(q, at[0] - c[0], at[1] - c[1], at[2] - c[2]); for (const T of this.sides) if (hullGap({ bodies: [q] }, T, T.at[0], T.y, T.at[1]) < 0) { this.rocks.bodies.splice(this.rocks.bodies.indexOf(q), 1); break; } /* it lies at a hull again */ } } }
+  }
+  // the end of the time in the couches. A burn above the usual limit hurts some people, more when they are tired
+  rise(S) { if (!S.couched || this.t < S.couchEnd) return; S.couched = false; const x = (S.most || 0) / 9.81 / allday(S), f = S.most > 0 ? COUCH.hurt.base * 10 * x * x + COUCH.hurt.tired * (S.lain || 0) : 0; S.lain = (S.lain || 0) + 1; S.most = 0; let n = 0; if (f > 0 && x > MOVE.work) for (const m of S.crew) if (m.state === 'fit' && this.r() < f) { m.state = 'hurt'; n++; } this.tell('order', S.k, { do: 'stations', hurt: n }, `Back to the stations${n ? `. The burn hurt ${n} ${n === 1 ? 'person' : 'people'}` : ''}`); }
+  mend(S, dt) { return S.couched ? [] : super.mend(S, dt); }
+  tick() { this.loose(TICK); for (const S of this.sides) this.rise(S); for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
   frame() { const f = super.frame(); f.s.forEach((s, k) => { const S = this.sides[k]; s.at = [...S.at]; s.y = S.y; s.sees = S.sees; }); return f; }
 }
+const HEAT = new Set(['laser', 'lance']);
 const len3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) || 1;
 const inRest = (S, v) => { const c = Math.cos(S.yaw), s = Math.sin(S.yaw), x = c * v[0] - s * v[2], z = s * v[0] + c * v[2], a = Math.cos(S.roll), b = Math.sin(S.roll); return [x, a * v[1] + b * z, -b * v[1] + a * z]; };
 export { LIGHT, slugTime };
@@ -142,6 +160,11 @@ export function captain(b, k, { style, cover, wait = 0, gives = false, flat = fa
 // where the other ship is, as far as this side knows: [x, z, y], or null. A rock that is too warm says more than an old place
 export function where(b, k, v) { const S = b.sides[k], w = v.seen === 'now' ? null : signs(b, k)[0]; if (v.seen === 'now') S.guess = null; else if (w) S.guess = b.rocks.bodies.find((q) => q.id === w.body).balls[0]; const g = S.guess, R = b.rocks.sheet, p = v.place; if (g && R && p && (g.c[1] - R.y) * ((p[2] || 0) - R.y) < 0) { S.guess = null; return p; } /* the last look says on which side of the ring it is */ return g ? [g.c[0], g.c[2], g.c[1]] : v.place; }
 // what the rocks, the wrecks and the ring do for one ship: it adds the moves to a list of orders. The captains of both sides and the crew without a captain (play-choice.js) use it. calm: this crew only hides when it is in need, and never burns hard
+// does it help to come out now? The estimate of the captain, from what this side knows: the seconds until each shield is full if both ships shoot. A ship that would lose this race stays behind the rock until its shield, its guns and its heat are ready; then it does not get better by waiting (sample: 1.2, and 3 turns at most)
+export function worth(b, S, v) {
+  const e = v.foe.shield, cap = b.cap(S), mine = power(S) * 1e6, theirs = v.foe.parts.reduce((n, p) => n + (p.ok && p.arm && p.arm !== 'beam' && p.arm !== 'emp' ? p.mw * (1 - p.hurt) : 0), 0) * 1e6, race = (store, w, cool) => (w > cool ? store / (w - cool) : Infinity), a = race(e.has ? Math.max(0, e.cap - e.Q) : 0, mine, e.cool || 0), z = race(Math.max(0, cap - S.Q), theirs, b.cool(S));
+  const rails = S.guns.filter((p) => p.ok && p.need), ready = S.Q < cap * .1 && !S.hot && S.T < S.T0 + (S.Tmax - S.T0) * .3 && rails.every((p) => p.cap >= p.need * .9); S.held = ready || a <= z * 1.2 ? 0 : (S.held || 0) + 1; return !S.held || S.held > 3;
+}
 export function shelter(b, k, v, l, { cover = 'peek', wait = 0, gives = false, flat = false, calm = false } = {}) {
   const S = b.sides[k], R = b.rocks, place = where(b, k, v); if (!place || !R.bodies.length && !R.sheet) return l;
   const g = S.guess, near = g ? g.r * 1.6 : 0, f = [S.at[0] - place[0], S.y - (place[2] || 0), S.at[1] - place[1]], n = Math.hypot(...f) || 1, from = [place[0] + f[0] / n * near, (place[2] || 0) + f[1] / n * near, place[1] + f[2] / n * near], alive = v.foe.parts.some((p) => p.ok && p.arm), hidden = v.seen !== 'now', weak = S.shields.length > 0 && !S.on && S.why !== 'order' || S.hot, e = v.foe.shield, even = !hidden && e.has && (!e.on || e.Q > e.cap * .3) && !S.hot /* their shield is off or fills too: who hides now lets it cool */, o = { flat, close: v.foe.parts.some((p) => p.ok && p.kind === 'missiles') };
@@ -151,5 +174,6 @@ export function shelter(b, k, v, l, { cover = 'peek', wait = 0, gives = false, f
   const fly = v.missiles.filter((m) => m.kind === 'missile' && m.eta < 14); if (fly.length > 5) S.under = Math.max(S.under || 0, b.t + fly.at(-1).eta); // a salvo: a missile comes round a rock that is far from the ship, but not round one that is close
   if (b.t < (S.under || 0) && !calm) { if (!hidden && !S.go) go(hide(R, S, from, o), true); else if (hidden) rest(); if (hidden || S.go) return l; }
   if (weak && alive && !even) { if (!hidden && !S.go) go(hide(R, S, from, o), true); else rest(); return l; } if (calm && !hidden) return l;
-  if (hidden) { S.lost = (S.lost || 0) + 1; if (S.lost > 2 && !S.go) { S.lost = 0; S.guess = null; /* nobody was there */ const r = [-f[2] / n * 700, f[0] / n * 700], q = b.turns % 2 ? 1 : -1, eye = [place[0] + r[0] * q, place[2] || 0, place[1] + r[1] * q]; go(seek(R, S, clear(R, S, eye), { far: 1800, flat })); } else if (!S.go) go(step(R, S, from, o), !S.hot); } else S.lost = 0; return l;
+  { const q = hidden && S.cut == null && S.guns.some((p) => p.ok && HEAT.has(p.arm)) && !calm ? block(R, centre(S), [place[0], place[2] || 0, place[1]]) : null; if (q?.thin && !q.piece && q.balls.length > 1) l.unshift({ t: 0, do: 'cut', body: q.id }); } // light opens the wreck that hides the other ship
+  if (hidden) { S.lost = (S.lost || 0) + 1; if (S.lost > 2 && !S.go) { S.lost = 0; S.guess = null; /* nobody was there */ const r = [-f[2] / n * 700, f[0] / n * 700], q = b.turns % 2 ? 1 : -1, eye = [place[0] + r[0] * q, place[2] || 0, place[1] + r[1] * q]; go(seek(R, S, clear(R, S, eye), { far: 1800, flat })); } else if (!S.go && (calm || worth(b, S, v))) go(step(R, S, from, o), !S.hot); } else S.lost = 0; return l;
 }

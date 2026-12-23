@@ -44,3 +44,11 @@ Built: `field-move.js` (hull, way, search, hard burn), `field-ring.js` (picture 
 - *Win rates* (by hand / auto): l1 63 to 71% / 28 to 46%, a1 83 to 90% / 17 to 23%, c2 (the ring) 81 to 96% / about 31%. They are not all at the goal, and small changes of `mass` move them much.
 - *Code review*: 4 MAJOR, 6 MINOR, all worked in; these repairs have no fresh review yet. The search for one plan takes up to 93 ms in c2 (the plan said 10 ms).
 - *Not built:* a laser that cuts a wreck open; weapons of the ring; pieces of a broken ship as cover. *Not measured:* frames on a graphics card, a person who plays.
+
+## Second round, 2026-12-23 (order of the coordinator)
+
+- *The enemy comes out only when its estimate says so* (`worth()`): it compares the seconds until each shield is full, else it waits behind the rock until shield, guns and heat are ready, 3 turns at most. a1, 12 fights, damage that the enemy takes: 2.6 by habit, 2.2 with the estimate, 2.6 to 3.3 without height. Without height nobody wins there. In a1 the enemy still does almost no damage: that is the balance, not the height.
+- *A wreck can be cut* (order `cut`): laser and heat lance melt its neck, then the halves part at 12 m/s. Energy by the law, about 80 s with one laser at 1.5 km. The enemy does it too. *A large piece of a broken ship* (3% of its mass or more) hides like a wreck (`loose()`).
+- *All in couches* (order `couches`, table `COUCH`): 10 s with twice the g, manned guns and repairs wait, people can get hurt, then 30 s rest. The form is proposed to the crew session.
+- *Plan of the enemy*: 95% under 2.2 ms, at most 20 ms; in the browser with a processor 4 times slower 2.5 to 7 ms for six plans of the start of c2.
+- Not tested in the page: a piece that breaks off in a real fight.

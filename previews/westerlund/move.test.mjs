@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FieldBattle, captain, match, outfit, where } from './field-battle.js';
-import { field, rock, block, world, hide, shown, centre } from './field.js';
+import { field, rock, block, world, hide, shown, centre, cut, slit } from './field.js';
 import { hullGap, route, surge, bears } from './field-move.js';
 import { ridge, MOVE, PLACES } from './field-data.js';
 import { sight, signs } from './sight.js'; import { trial, turns } from './play-choice.js';
@@ -59,3 +59,17 @@ test('energy: hard burns, height and rocks close the books', () => { const b = n
 test('a hard burn ends at its goal, also when the ship gets hot on the way', () => { const b = new FieldBattle([kind('tissue'), H], { ...quiet, ...OPEN }), S = b.sides[0]; let far = 0; b.begin([[{ t: 0, do: 'go', to: [0, 1500], hard: true }], []]); for (let i = 0; i < 600 && (i < 20 || S.go); i++) { if (S.at[1] > 700) S.T = Math.max(S.T, S.Tmax + 1); far = Math.max(far, S.at[1]); if (!b.tock()) { b.end(); b.begin([[], []]); } } near(S.at[1], 1500, 2); assert.ok(far < 1530, `${far} m`); });
 
 test('the ring: a good plan wins more than auto, and the ships do not lose each other for the whole fight', () => { const n = 16, ships = outfit('c2', HULLS); let hand = 0, alone = 0, blind = 0, all = 0; for (let i = 0; i < n; i++) { const m = match('c2', ships, { seed: 88000 + i * 19, sims: false }); for (let k = 0; k < 30 && !m.b.over; k++) { m.next(); all++; blind += !m.b.sides[0].sees && !m.b.sides[1].sees; m.b.turn([m.own, m.enemy]); } hand += m.b.over?.winner === 0; alone += turns(trial('c2', ships, 'auto', { seed: 88000 + i * 19 })).good; } console.log(`# c2: by hand ${hand}, auto ${alone} of ${n}, nobody sees the other in ${blind} of ${all} turns`); assert.ok(hand >= n * .6 && hand - alone >= n * .25, `${hand}, ${alone}`); assert.ok(blind < all * .5, `${blind} of ${all}`); });
+
+test('light cuts a wreck in two: the energy of the law, then a gap opens, and the other ship is in sight', () => {
+  const rocks = [ridge(1500, 0, 120, 450, Math.PI / 2, 0, { thin: true })], b = new FieldBattle([arm('nmb'), H], { ...quiet, yaw: [0, Math.PI], at: [[0, 0], [12000, 0]], rocks }), S = b.sides[0]; assert.ok(!S.sees); const q = b.rocks.bodies[0], F = field(rocks), w = F.bodies[0], J = slit(w, .004, 7.6e6); assert.equal(cut(F, w, J * .99, .004, 7.6e6), false); assert.equal(cut(F, w, J * .02, .004, 7.6e6), true); assert.equal(F.bodies.length, 2);
+  let t = 0; b.turn([[{ t: 0, do: 'cut', body: q.id }], []]); while (!S.sees && t++ < 40) b.turn([[], []]); const e = b.log.find((x) => x.kind === 'cut'); console.log(`# the wreck breaks after ${e?.t.toFixed(0)} s, in sight after ${b.t.toFixed(0)} s`); assert.ok(e && S.sees && b.rocks.bodies.length === 2 && S.cut == null); for (const T of b.sides) near(b.energy(T) - b.first[T.k], T.ins - T.outs, 1e-6 * Math.max(1, T.ins), 'energy');
+  const c = new FieldBattle([arm('nmb'), H], { ...quiet, yaw: [0, Math.PI], at: [[0, 0], [12000, 0]], rocks: [{ balls: rocks[0].balls }] }); c.turn([[{ t: 0, do: 'cut', body: 0 }], []]); assert.equal(c.sides[0].cut, null, 'a rock is too thick');
+});
+
+test('a large piece of a broken ship is cover, and it moves with the hull model', () => {
+  const b = new FieldBattle([H, H], { ...quiet, at: [[0, 0], [12000, 0]] }), F = b.sides[1], main = { m: 100, chunks: new Set([1]) }, p = { id: 7, m: 10, R: 200, p: [-100, 0, 0], chunks: new Set([1]) }; F.sim = { bodies: [main, p], main, whole: 110 }; b.hull = () => {}; b.torn = () => 0; b.mood = () => ({ sum: 0, why: '' }); b.loose(.1); assert.equal(b.rocks.bodies.length, 0, 'at the hull it is no cover of its own'); p.p = [-100, 400, 0]; b.n = 0; b.loose(.1); const q = b.rocks.bodies[0]; assert.ok(q?.piece && q.thin); near(q.balls[0].c[1], 400, 1); p.p = [-100, 600, 0]; b.loose(.1); near(q.balls[0].c[1], 600, 1); near(q.bound.c[1], 600, 1); const c = q.balls[0].c; assert.equal(block(b.rocks, [0, c[1], c[2]], [15000, c[1], c[2]]), q); assert.equal(block(b.rocks, [0, c[1], c[2]], [15000, c[1], c[2]], 'slug'), null);
+});
+
+test('all in couches: twice the g for one turn, manned guns wait, some people get hurt, and it needs a rest', () => {
+  const run = (couch) => { const b = new FieldBattle([kind('person'), H], { ...quiet, ...OPEN, seed: 3 }), S = b.sides[0]; for (const p of S.guns) if (p.need) p.cap = p.need; const o = [{ t: 0, do: 'go', to: [0, 0, 400], hard: true }, { t: 0, do: 'fire', arm: 'rail', at: [0] }]; b.turn([couch ? [{ t: 0, do: 'couches' }, ...o] : o, []]); const y = S.y, manned = S.guns.filter((p) => p.run === 'inter').map((p) => p.i), shots = b.log.filter((e) => e.kind === 'launch' && e.side === 0 && manned.includes(e.from)).length; b.turn([[{ t: 0, do: 'couches' }], []]); return { y, shots, hurt: S.crew.filter((m) => m.state === 'hurt').length, no: b.log.some((e) => e.do === 'couches' && e.failed) }; }, a = run(true), z = run(false); console.log('# couches', JSON.stringify(a), 'stations', JSON.stringify(z)); assert.ok(a.y > z.y * 1.15, `${a.y} ${z.y}`); assert.ok(a.shots === 0 && z.shots > 0); assert.ok(a.hurt > 0 && a.no && z.hurt === 0);
+});

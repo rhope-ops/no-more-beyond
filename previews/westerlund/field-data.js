@@ -8,6 +8,10 @@ export const STEP = 350;                        // m that a ship of 60,000 t goe
 export const CRUISE = 60;                       // sample: m/s at which a ship passes a rock
 // how a ship moves in space (field-move.js). room: m of free space round the hull at a goal. guard: nearer than this it stops. high: m over or under the plane, the most that a pilot looks at. work: share of the g of KINDS (crew.js) at which people still work at their stations: 1.5 g for a person. most: times the usual thrust that a drive can give. tanks: propellant of a ship on which nobody needs beds, air and food (dry). swing: the thrust turns so much faster than the hull, and quick times that on a dry ship. glow: W of a burn that fall on the rocks near it. veil: optical depth at which nobody sees anything (5% of the light is left). All samples
 export const MOVE = { room: 40, guard: 25, high: 500, work: .3, most: 6, tanks: 2.5, dry: new Set(['tissue', 'body', 'machine']), swing: 10, quick: 3, glow: 2e7, veil: 3 };
+// a wreck. steel: m of steel in its walls, on average (docs/tasks/westerlund-hazards.md). across: length of the cut as a share of the radius of its balls: only the frame at the neck holds the halves together. apart: m/s at which the halves part when the last beam breaks. piece: share of the mass of a ship from which on a broken piece is cover (samples)
+export const WRECK = { steel: .16, across: .4, apart: 12, piece: .03 };
+// one timed order of the crew: everybody lies in a couch for secs, so the ship may burn g times as hard. Manned guns and repairs wait. Then it needs rest s. hurt: chance for one person = base x 10 x (g / g that this kind bears all day)^2 + tired x times that it was used before (samples)
+export const COUCH = { secs: 10, rest: 30, g: 2, hurt: { base: .01, tired: .02 } };
 export const PATIENT = 3;                      // sample: turns that a hot ship without a shield waits behind a rock before it gives up
 
 // ---- the places. ships: 0 is the player. at: [x, z] in m. yaw: rad, 0 = nose to +x. rocks: balls [x, y, z, r]

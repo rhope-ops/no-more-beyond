@@ -2,7 +2,7 @@
 //
 // Height is S.y (m over the hex plane, + is up), the third number of S.at [x, z, y], and S.vy (m/s). A goal is [x, z] on the height that the ship has, or [x, z, y].
 import { KINDS, able } from './crew.js';
-import { MOVE } from './field-data.js';
+import { MOVE, COUCH } from './field-data.js';
 const G = 9.81;
 
 // ---- the hull as a box in its rest space, from the parts and their size: [x0, x1, y0, y1, z0, z1]. It turns with the ship
@@ -34,7 +34,7 @@ export function route(F, S, to, from = S.at) {
   return best && [best, to];
 }
 // places in space round a ship, the nearest first: [dx, dz, dy]. Far out the grid is wider
-const RINGS = [[0, 0, 0]]; { for (let c = 50; c <= 1800; c += Math.max(50, c / 14)) { const dh = Math.max(50, c / 6); for (let h = 0; h <= Math.min(c, MOVE.high); h += dh) { const r = Math.sqrt(c * c - h * h), n = r < 1 ? 1 : Math.max(8, Math.min(44, Math.round(r / 24))); for (const s of h ? [1, -1] : [1]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; RINGS.push([Math.cos(a) * r, Math.sin(a) * r, h * s]); } } } }
+const RINGS = [[0, 0, 0]]; { for (let c = 50; c <= 1800; c += Math.max(50, c / 8)) { const dh = Math.max(50, c / 6); for (let h = 0; h <= Math.min(c, MOVE.high); h += dh) { const r = Math.sqrt(c * c - h * h), n = r < 1 ? 1 : Math.max(8, Math.min(28, Math.round(r / 24))); for (const s of h ? [1, -1] : [1]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; RINGS.push([Math.cos(a) * r, Math.sin(a) * r, h * s]); } } } }
 // the nearest place where want(at) holds, and to which a way leads. flat: only on the height that the ship has. up: 1 only higher, -1 only lower
 export function seek(F, S, want, { far = 1100, flat = false, up = 0 } = {}) {
   const y = S.y || 0; let tries = 12; /* to look for a way is slow */ for (const [dx, dz, dy] of RINGS) { if (dx * dx + dz * dz + dy * dy > far * far) break; if (flat && dy || up && dy * up <= 0 || Math.abs(y + dy) > MOVE.high) continue; const at = [S.at[0] + dx, S.at[1] + dz, y + dy]; if (clearAt(F, S, at) && want(at)) { if (route(F, S, at)) return at; if (!--tries) return null; } } return null;
@@ -42,7 +42,8 @@ export function seek(F, S, want, { far = 1100, flat = false, up = 0 } = {}) {
 
 // ---- the hard burn. law: power of a jet = thrust x exhaust speed / 2. So the same drive gives k times the thrust with more propellant, or with more power. Here half of each: propellant x k^1.5 for each second, power and heat x k^.5 (sample)
 // how much people can bear at their work: a share of what they bear all day in their couches (KINDS.g in crew.js), by the weakest who can still act. m/s2
-export function bears(S) { let g = Infinity; for (const m of S.crew) if (able(m)) g = Math.min(g, (KINDS[m.kind] || KINDS.person).g[0]); return g * MOVE.work * G; }
+export function bears(S) { return allday(S) * MOVE.work * (S.couched ? COUCH.g : 1) * G; }
+export function allday(S) { let g = Infinity; for (const m of S.crew) if (able(m)) g = Math.min(g, (KINDS[m.kind] || KINDS.person).g[0]); return g; }
 // k: times the usual thrust. push: m/s2 of the usual thrust
 export const surge = (S, push) => (push > 0 ? Math.max(1, Math.min(MOVE.most, bears(S) / push)) : 1);
 export const propellant = (k) => k ** 1.5, warmth = (k) => Math.sqrt(k);

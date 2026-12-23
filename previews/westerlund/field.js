@@ -6,22 +6,35 @@
 // thin: a wreck. It hides a ship, and a slug goes through it. sheet: a ring, { y, half (m), tau: optical depth straight through }. It hides too, and what flies goes through it.
 // Field: { bodies: [...], sheet, veil: optical depth of the ring on the last line, at: where the last blocked line stopped, in m from its start }
 import { deposit, mine, size } from './deposit.js';
-import { WARM, ROUND, STEP, MOVE } from './field-data.js';
+import { WARM, ROUND, STEP, MOVE, WRECK } from './field-data.js';
 import { seek } from './field-move.js';
 
-export const rock = (id, name, balls, kelvin = WARM.rock) => ({ id, name, kelvin, balls: balls.map(([x, y, z, r]) => ({ c: [x, y, z], r, r0: r })), dep: deposit(balls.reduce((n, b) => n + 4 / 3 * Math.PI * b[3] ** 3, 0) * 2700, 2700, { stone: 1 }, id) }); // the balls overlap, so the mass is a little too large
+// one ball round all balls of a rock: most lines miss it, so the test of a line is short. A rock only gets smaller, so it stays true
+const round1 = (l) => { const c = [0, 1, 2].map((j) => l.reduce((n, b) => n + b[j] / l.length, 0)); return { c, r: Math.max(...l.map((b) => Math.hypot(b[0] - c[0], b[1] - c[1], b[2] - c[2]) + b[3])) }; };
+export const rock = (id, name, balls, kelvin = WARM.rock) => ({ id, name, kelvin, bound: round1(balls), balls: balls.map(([x, y, z, r]) => ({ c: [x, y, z], r, r0: r })), dep: deposit(balls.reduce((n, b) => n + 4 / 3 * Math.PI * b[3] ** 3, 0) * 2700, 2700, { stone: 1 }, id) }); // the balls overlap, so the mass is a little too large
 export const field = (list = [], sheet = null) => { let n = 0, w = 0; return { bodies: list.map((q, i) => Object.assign(rock(i, q.thin ? `Wreck ${++w}` : `Rock ${++n}`, q.balls, q.kelvin), q.thin && { thin: true })), sheet: sheet && { ...sheet, body: { id: 'ring', name: 'The ring', balls: [] } }, veil: 0, at: 0 }; };
 // the energy of a shot that the rock takes. One rule for slugs and light (deposit.js)
 export function wear(body, joules) { if (body.thin || !body.dep) return; mine(body.dep, joules); const k = size(body.dep); for (const b of body.balls) b.r = b.r0 * k; }
+
+// light cuts a wreck in two at its middle. law: energy to heat, melt and boil the steel of the cut (LIGHT.boil in battle.js): length x width of the spot x walls. wide: m of the spot. True: the wreck is in two parts now
+export const slit = (q, wide, boil) => Math.max(...q.balls.map((b) => b.r)) * WRECK.across * WRECK.steel * wide * 7850 * boil;
+export const middle = (q) => { const l = q.balls, i = l.length >> 1; return [0, 1, 2].map((j) => (l[i - 1].c[j] + l[i].c[j]) / 2); };
+export function cut(F, q, joules, wide, boil) {
+  if (!q.thin || q.balls.length < 2) return false; q.slit = (q.slit || 0) + joules / slit(q, wide, boil); if (q.slit < 1) return false;
+  const i = q.balls.length >> 1, a = q.balls[0].c, z = q.balls.at(-1).c, l = Math.hypot(z[0] - a[0], z[1] - a[1], z[2] - a[2]) || 1, u = [0, 1, 2].map((j) => (z[j] - a[j]) / l * WRECK.apart), rest = q.balls.splice(i), fit = (b) => { b.bound = round1(b.balls.map(({ c, r }) => [...c, r])); return b; };
+  q.slit = 0; q.v = u.map((x) => -x); fit(q); F.bodies.push(fit({ ...q, id: Math.max(...F.bodies.map((b) => (typeof b.id === 'number' ? b.id : 0))) + 1, name: `${q.name} B`, balls: rest, v: u })); q.name = `${q.name} A`; return true;
+}
+// a body that moves takes its balls with it
+export function shift(q, x, y, z) { for (const { c } of q.balls) { c[0] += x; c[1] += y; c[2] += z; } if (q.bound) { const c = q.bound.c; c[0] += x; c[1] += y; c[2] += z; } }
 
 // ---- the one test for a line. a, b: places. Gives the body that stops the line first, or null. F.at: m from a to the point where it stops
 // what: 'slug' goes through wrecks and the ring, 'missile' through the ring. Nothing: sight and light
 export function block(F, a, b, what) {
   const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1e-9, ux = dx / L, uy = dy / L, uz = dz / L; let best = null, at = Infinity; F.veil = 0;
-  for (const q of F.bodies) for (const { c, r } of q.thin && what === 'slug' ? NONE : q.balls) {
+  for (const q of F.bodies) { if (q.thin && what === 'slug') continue; if (q.bound) { const { c, r } = q.bound, ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], s = ex * ux + ey * uy + ez * uz; if (s < -r || s > L + r || ex * ex + ey * ey + ez * ez - s * s >= r * r) continue; } for (const { c, r } of q.balls) {
     const ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], s = ex * ux + ey * uy + ez * uz; if (s < -r || s > L + r) continue; // law: distance of a point from a straight line
     const k = s < 0 ? 0 : s > L ? L : s, m2 = (ex - ux * k) ** 2 + (ey - uy * k) ** 2 + (ez - uz * k) ** 2; if (m2 >= r * r) continue;
-    const h = Math.sqrt(Math.max(0, r * r - (ex * ex + ey * ey + ez * ez - s * s))), t = Math.max(0, s - h); if (t < at) { at = t; best = q; } }
+    const h = Math.sqrt(Math.max(0, r * r - (ex * ex + ey * ey + ez * ez - s * s))), t = Math.max(0, s - h); if (t < at) { at = t; best = q; } } }
   const R = what ? null : F.sheet; if (R) { // law: light left = e^-(tau / sin of the angle), so a flat look through a thin ring sees nothing
     const lo = R.y - R.half, hi = R.y + R.half; let s = 0, e = L; if (Math.abs(uy) < 1e-9) { if (a[1] < lo || a[1] > hi) e = -1; } else { const p = (lo - a[1]) / uy, q = (hi - a[1]) / uy; s = Math.max(0, Math.min(p, q)); e = Math.min(L, Math.max(p, q)); }
     if (e > s) { const deep = R.tau / (2 * R.half); F.veil = (e - s) * deep; const t = s + MOVE.veil / deep; if (F.veil > MOVE.veil && t < at) { at = t; best = R.body; } } }
@@ -33,7 +46,7 @@ export function gap(F, p) { let d = Infinity; for (const q of F.bodies) for (con
 // ---- ships. S.at: [x, z], S.y: height, S.yaw, S.roll. at: another place, [x, z] or [x, z, y]. A place in the rest space of the ship -> space. It is the inverse of inShip in battle.js
 export function world(S, p, at = S.at, out = [0, 0, 0]) { const a = Math.cos(S.roll), b = Math.sin(S.roll), c = Math.cos(S.yaw), s = Math.sin(S.yaw), y = a * p[1] - b * p[2], z = b * p[1] + a * p[2]; out[0] = at[0] + c * p[0] + s * z; out[1] = y + (at[2] ?? S.y ?? 0); out[2] = at[1] - s * p[0] + c * z; return out; }
 export const centre = (S, at = S.at) => [at[0], at[2] ?? S.y ?? 0, at[1]];
-const A = [0, 0, 0], NONE = [];
+const A = [0, 0, 0];
 // share of the parts of a ship that a line from `from` reaches, if the ship were at `at`. 0: hidden, 1: open
 export function shown(F, S, from, at = S.at) { let n = 0, all = 0; for (const p of S.P) { if (p.kind === 'none') continue; all++; if (!block(F, from, world(S, p.p, at, A))) n++; } return all ? n / all : 0; }
 // to hide: also from the places to which the other ship can step in a turn or two, 350 m to each side, up and down. The nearest place in space, so a long flat ship often goes over or under. o: see seek() in field-move.js
