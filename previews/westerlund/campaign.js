@@ -67,7 +67,7 @@ export function begin({ bg, seed = 0, family, save } = {}) {
   const run = save?.run || 1, ng = ngPlus(run, seed), skills = Object.fromEntries(SKILLS.map((k) => [k, (b.skills[k] || 0) + (kin?.skills[k] || 0)]));
   return { v: 1, seed, run, points: save?.points || 0, bg, family: kin ? family || Object.keys(b.families)[0] : null, own: b.faction, of: b.faction, mode: b.faction ? 'campaign' : 'sandbox', at: b.faction ? STORIES[b.faction].open[bg] : null,
     ship: kin?.ship || b.ship, crew: b.crew, money: b.money, debt: b.debt, hull: 100, days: 0, body: b.body, skills, standing: Object.fromEntries(VOCAB.faction.map((f) => [f, b.standing[f] || 0])), leaders: { ...b.leaders, ...kin?.leaders }, bonds: [],
-    claim: b.mods.claim || 0, tier: null, turned: false, leads: null, work: null, set: {}, pairs: Object.fromEntries(ng.wars.map(([x, y]) => [pair(x, y), 'war'])), strength: ng.strength, events: ng.events, log: [], end: null };
+    claim: b.mods.claim || 0, tier: null, turned: false, leads: null, work: null, set: {}, refused: null, pairs: Object.fromEntries(ng.wars.map(([x, y]) => [pair(x, y), 'war'])), strength: ng.strength, events: ng.events, log: [], end: null };
 }
 export const current = (s) => (s.end ? null : mission(s.at));
 export const waiting = (s, links = LINKS) => { const m = current(s); return m?.waits && !links.thread(m.waits) ? m.waits : null; };
@@ -94,27 +94,28 @@ function gain(s, g) {
   return z;
 }
 function effects(s, o, links) {
-  let z = { ...s }; const m = BACKGROUNDS[s.bg].mods;
+  let z = { ...s };
+  if (o.seat) { const a = links.seat({ faction: s.of, how: o.seat === true ? 'campaign' : o.seat, own: s.of === s.own, body: s.body, claim: s.claim }); if (!a.ok) return { ...s, refused: a.why || 'They say no.' }; z.leads = s.of; } // a refusal changes nothing else: the screen shows the reason, not `then`
+  const m = BACKGROUNDS[s.bg].mods;
   if (o.set) z.set = { ...z.set, ...Object.fromEntries([o.set].flat().map((k) => [k, true])) };
   if (o.claim) z.claim += o.claim;
   if (o.learn) { z.skills = { ...z.skills }; for (const [k, n] of Object.entries(o.learn)) z.skills[k] += n + (m.learn || 0); }
-  for (const k of ['body', 'ship', 'work']) if (o[k]) z[k] = o[k];
+  for (const k of ['body', 'ship', 'crew', 'work']) if (o[k] !== undefined) z[k] = o[k];
   if (o.ship) z.hull = 100;
   for (const k of ['war', 'peace']) for (const [a, b] of o[k] || []) z.pairs = { ...z.pairs, [pair(a, b)]: k };
   if (o.go) { const to = o.go.split('.')[0]; if (to !== z.of) z = { ...z, of: to, turned: true, claim: 0 }; }
-  if (o.seat) { const r = links.seat({ faction: z.of, how: o.seat === true ? 'campaign' : o.seat, own: z.of === z.own, body: z.body, claim: z.claim }); if (r.ok) z.leads = z.of; else z.set = { ...z.set, refused: true }; }
   if (o.end) { z.end = o.end; z.mode = o.end === 'stay' ? 'sandbox' : 'ended'; }
   return z;
 }
 export const score = (s, m, list) => { const l = m.moments.filter((x) => !x.only || x.only === s.bg); return l.filter((_, i) => list[i]).length; };
 export function finish(s, { ok = true, choice: pick, moments = [], ship } = {}, links = LINKS) {
   const m = current(s); if (!m) return s; if (waiting(s, links)) return s;
-  const mods = BACKGROUNDS[s.bg].mods; let z = { ...s, debt: Math.round(s.debt * (1 + (mods.interest || 0))) }, o = null, next = m.next;
+  const mods = BACKGROUNDS[s.bg].mods; let z = effects({ ...s, debt: Math.round(s.debt * (1 + (mods.interest || 0))) }, { war: m.war }, links), o = null, next = m.next;
   if (m.moments) { const n = score(s, m, moments), r = m.results.find((x) => n >= x.from); z = { ...z, tier: r.tier, ship: r.ships?.includes(ship) ? ship : r.ship, hull: 100, crew: r.crew, debt: z.debt + r.debt }; z = effects(gain(z, r.gain), { set: r.set }, links); }
   else if (!ok) { const f = m.fail; z = effects(spend(z, f.cost, m), f, links); next = f.next || next; }
   else {
     const c = choice(m); if (c) { o = c.options[pick]; if (!o || !holds(s, o.if)) return s; if (o.go && o.go.split('.')[0] !== s.of && s.turned) return s; z = spend(z, o.cost, m); }
-    z = gain(z, { money: m.pay || 0 }); z = effects(z, m, links); if (o) { z = effects(gain(z, o.gain), o, links); if (o.go) next = o.go; }
+    z = gain(z, { money: m.pay || 0 }); if (o) { z = effects(gain(z, o.gain), o, links); if (o.go) next = o.go; }
   }
   z.log = [...s.log, { id: m.id, ok: m.moments ? z.tier : ok, ...(o && { choice: pick }) }];
   z.at = z.end ? null : next ? way(z, next) : s.at; return z; // the last mission is tried again until the player chooses
@@ -142,9 +143,9 @@ export function stage(s, m, world) {
   for (const [k, v] of Object.entries(s.pairs)) put(k, v); for (const [a, b] of m.war || []) put(pair(a, b), 'war');
   let w = { ...world, standing, things: [...world.things] }; if (make(m, w).ok) return w;
   const roles = Object.keys(m.needs), have = {}, links = m.links || [];
-  for (const k of roles) if (isPlace(m.needs[k])) { have[k] = w.things.find((t) => !Object.values(have).includes(t) && fits(t, m.needs[k])); if (!have[k]) { const p = newPlace(m.needs[k], r); if (!p) return null; w.things.push(have[k] = { ...p, id: `place/story-${k}` }); } }
+  for (const k of roles) if (isPlace(m.needs[k])) { have[k] = w.things.find((t) => !Object.values(have).includes(t) && fits(t, m.needs[k])); if (!have[k]) { const p = newPlace(m.needs[k], r); if (!p) return null; w.things.push(have[k] = { ...p, id: `place/${m.id}/${k}` }); } }
   const places = w.things.filter((t) => t.tags.includes('kind:place')), only = (q) => /size:\S*(sovereign|seat)/.test(q); // one of these for each faction, never a second one
-  for (const k of roles) { if (have[k]) continue; const old = only(m.needs[k]) || person(m.needs[k]) ? w.things.find((t) => fits(t, m.needs[k]) || t.id === person(m.needs[k])?.id) : null, t = old || newThing(m.needs[k], r); if (!t) return null; have[k] = { ...t, id: t.id || `story/${k}`, place: t.place || places[Math.floor(r() * places.length)].id }; }
+  for (const k of roles) { if (have[k]) continue; const old = only(m.needs[k]) || person(m.needs[k]) ? w.things.find((t) => fits(t, m.needs[k]) || t.id === person(m.needs[k])?.id) : null, t = old || newThing(m.needs[k], r); if (!t) return null; have[k] = { ...t, id: t.id || `story/${m.id}/${k}`, place: t.place || places[Math.floor(r() * places.length)].id }; }
   const free = roles.filter((k) => !isPlace(m.needs[k])), good = () => links.every(([a, rel, b]) => RELATIONS[rel](w, have[a], have[b]));
   const seat = (i) => { if (i === free.length) return good(); for (const p of places) { have[free[i]] = { ...have[free[i]], place: p.id }; if (links.every(([a, rel, b]) => (free.indexOf(a) > i || free.indexOf(b) > i) || RELATIONS[rel](w, have[a], have[b])) && seat(i + 1)) return true; } return false; };
   if (!good() && !seat(0)) return null;
@@ -161,15 +162,17 @@ export function show(s, m, world) {
 const DO = { go: 'fly', talk: 'fly', carry: 'fly', wait: 'guard', destroy: 'disable', salvage: 'mine' };
 export const LIVES = 3; // mistakes until a mission is lost
 export function asPlay(m, s = {}) {
+  if (m.training) return { ...PLAY[m.training], craft: m.craft }; // the first missions of No More Beyond, as they are
   const side = (k) => (m.foes?.includes(k) ? 'foe' : isPlace(m.needs[k]) ? 'none' : 'own');
   return { craft: m.craft || s.ship, actors: Object.fromEntries(Object.entries(m.needs).filter(([, q]) => !q.startsWith('model:@')).map(([k, is]) => [k, { is, side: side(k), count: m.many?.[k] || 1 }])),
     steps: m.steps.filter((x) => x.until).map((x) => ({ do: x.until.some(([n]) => n === 'docked') ? 'dock' : DO[x.do] || x.do, at: x.role, say: x.text, until: x.until })), fail: [...(m.slips || []), { when: ['hull', '<=', 0], say: 'Your craft is lost. Start again.', back: 0 }] };
 }
 export const met = ([m, op, v], sample, at) => { const x = sample[`${m}:${at}`] ?? sample[m]; return x !== undefined && OPS[op](x, v); };
-export const play = () => ({ step: 0, slips: 0, done: false, lost: false, said: '' });
+export const play = () => ({ step: 0, slips: 0, on: -1, done: false, lost: false, said: '' });
 export function tick(p, run, sample) {
   const s = p.steps[run.step]; if (run.done || run.lost || !s) return run;
-  const bad = p.fail.find((f) => f.back <= run.step && met(f.when, sample, s.at)); if (bad) { const slips = run.slips + 1; return { ...run, slips, lost: slips >= LIVES, step: bad.back, said: bad.say }; }
+  const on = p.fail.findIndex((f) => f.back <= run.step && met(f.when, sample, s.at)), bad = p.fail[on]; if (bad) { if (on === run.on) return run; const slips = run.slips + 1; return { ...run, slips, on, lost: slips >= LIVES, step: bad.back, said: bad.say }; } // one mistake counts once, as long as it lasts
+  if (run.on >= 0) run = { ...run, on: -1 };
   if (!s.until.every((u) => met(u, sample, s.at))) return run; const step = run.step + 1; return { ...run, step, done: step === p.steps.length, said: p.steps[step]?.say || '' };
 }
 // values that meet all conditions of a step at the same time and are no mistake (fail), or null. For tests and for a pilot of the machine
