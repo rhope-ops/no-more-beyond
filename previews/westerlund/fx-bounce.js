@@ -40,17 +40,19 @@ const HULLS = new WeakMap(), CELLS = new WeakMap(), always = () => true;
 export class Solids {
   constructor() { this.list = []; this.live = []; this.fans = new Map(); this.fresh = 0; this.at = -1; }
   // a ship. key: the thing that several copies share (one grid for all of them). lists(): its triangles. matrix(): where it is now. sim(): its damage simulation, or nothing
-  add({ key, lists, matrix, sim }) { if (!sim && !HULLS.has(key)) HULLS.set(key, hullGrid(lists())); this.list.push({ key, lists, matrix, sim }); return this; }
+  // there(): false while it is gone, for example a rock that broke
+  add({ key, lists, matrix, sim, there }) { if (!sim && !HULLS.has(key)) HULLS.set(key, hullGrid(lists())); this.list.push({ key, lists, matrix, sim, there }); return this; }
+  drop(keys) { this.list = this.list.filter((s) => !keys.has(s.key)); }
   clear() { this.live.length = 0; this.fans.clear(); }
   // the other ships as balls in the space of the ship with this matrix, for the wreck pieces of collide.js: at most `most` balls for each. box: { lo, hi } of this ship. A ball that would touch it from the start is left out
   others(m, box, most = 260) {
-    const inv = back(m), out = []; for (const s of this.list) { const n = s.matrix(); if (n === m || !s.lists) continue; let g = HULLS.get(s.key); if (!g) HULLS.set(s.key, g = hullGrid(s.lists())); let f = 3, seen; do { seen = new Map(); f += 1; for (let i = 0; i < g.at.length; i++) if (g.at[i] >= 0) { const x = i % g.n[0], y = floor(i / g.n[0]) % g.n[1], z = floor(i / g.n[0] / g.n[1]), k = `${floor(x / f)}:${floor(y / f)}:${floor(z / f)}`; const c = seen.get(k) || seen.set(k, [0, 0, 0, 0]).get(k); c[0]++; c[1] += x; c[2] += y; c[3] += z; } } while (seen.size > most);
+    const inv = back(m), out = []; for (const s of this.list) { const n = s.matrix(); if (n === m || !s.lists || s.there) continue; let g = HULLS.get(s.key); if (!g) HULLS.set(s.key, g = hullGrid(s.lists())); let f = 3, seen; do { seen = new Map(); f += 1; for (let i = 0; i < g.at.length; i++) if (g.at[i] >= 0) { const x = i % g.n[0], y = floor(i / g.n[0]) % g.n[1], z = floor(i / g.n[0] / g.n[1]), k = `${floor(x / f)}:${floor(y / f)}:${floor(z / f)}`; const c = seen.get(k) || seen.set(k, [0, 0, 0, 0]).get(k); c[0]++; c[1] += x; c[2] += y; c[3] += z; } } while (seen.size > most);
       const k = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) * sqrt(inv[0] * inv[0] + inv[1] * inv[1] + inv[2] * inv[2]), r = g.h * f * .62 * k, balls = [...seen.values()].map(([c, x, y, z]) => ({ p: turn(inv, ...turn(n, g.lo[0] + (x / c + .5) * g.h, g.lo[1] + (y / c + .5) * g.h, g.lo[2] + (z / c + .5) * g.h, 1), 1), r }));
       const clear = balls.filter(({ p }) => p.some((x, i) => x < box.lo[i] - r || x > box.hi[i] + r)); if (clear.length) out.push({ of: s, balls: clear }); } return out; }
   // the first contact of a line with a ship: { t, n, v: speed of the thing that is hit } in world space
   meet(p, v, r, T) {
     let best = null; const take = (g, m, inv, q, w, k, alive, out, bv) => { const t = walk(g, q[0], q[1], q[2], w[0], w[1], w[2], r * k, best ? best.t : T, alive); if (t < 0 || (best && t >= best.t)) return; const n = turn(m, ...out(N), 0), l = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); best = { t, n: n.map((x) => x / l), v: bv }; };
-    for (const s of this.list) { const m = s.matrix(), inv = back(m), k = sqrt(inv[0] * inv[0] + inv[1] * inv[1] + inv[2] * inv[2]), q = turn(inv, ...p, 1), w = turn(inv, ...v, 0), S = s.sim?.();
+    for (const s of this.list) { if (s.there && !s.there()) continue; const m = s.matrix(), inv = back(m), k = sqrt(inv[0] * inv[0] + inv[1] * inv[1] + inv[2] * inv[2]), q = turn(inv, ...p, 1), w = turn(inv, ...v, 0), S = s.sim?.();
       if (!S) { let g = HULLS.get(s.key); if (!g) HULLS.set(s.key, g = hullGrid(s.lists())); take(g, m, inv, q, w, k, always, (n) => n, [0, 0, 0]); continue; }
       let g = CELLS.get(S); if (!g) CELLS.set(S, g = cellGrid(S)); const L = g.list, B = S.bodies.filter((b) => b.chunks.size).sort((a, b) => b.m - a.m).slice(0, LIMITS.bodies);
       for (const b of B) { let c = null; for (const x of b.chunks) if (x.cells.length && !x.pre && !x.live && (!c || x.cells.length > c.cells.length)) c = x; if (!c) continue; const rel = w.map((x, i) => x - b.v[i]), a = S.toRest(c, q), e = S.toRest(c, q.map((x, i) => x + rel[i])), d = e.map((x, i) => x - a[i]), back3 = (n) => { const o = S.place(c, [0, 0, 0]), z = S.place(c, n); return z.map((x, i) => x - o[i]); }; take(g, m, inv, a, d, k, (i) => { const o = L[i].own[L[i + 1]]; return o >= 0 && S.chunks[o].body === b; }, back3, turn(m, ...b.v, 0)); } }
@@ -78,3 +80,5 @@ export class Solids {
 export const leg = (legs, a) => { let l = legs[0]; for (let i = 1; i < legs.length && legs[i].t <= a; i++) l = legs[i]; return l; };
 // a ship of yard.js (u: its userData, g: the group in the scene) for add(). own: it has a damage simulation of its own
 export const solidShip = (g, u, own) => ({ key: u, lists: () => u.parts.filter((p) => p.geo).map((p) => p.geo.attributes.position.array), matrix: () => g.matrixWorld.elements, sim: own ? () => u.sim : null });
+// a plain mesh, for example a rock. It counts while it is visible
+export const solidMesh = (m) => ({ key: m.geometry, lists: () => { const g = m.geometry, p = g.attributes.position.array, ix = g.index?.array; return [ix ? Float32Array.from({ length: ix.length * 3 }, (_, i) => p[ix[(i / 3) | 0] * 3 + i % 3]) : p]; }, matrix: () => m.matrixWorld.elements, there: () => { for (let o = m; o; o = o.parent) if (!o.visible) return false; return true; } });

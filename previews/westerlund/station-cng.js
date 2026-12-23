@@ -3,7 +3,7 @@
 // 1 unit = 1 metre, +x = the side that ships come from, +y = up. info.seats: the places for ships. p: middle of the ship, ry: turn about the upright axis, ship: the model that fits, gap: metres between the faces
 import { M } from './kit.js';
 import { pal as shipPal, look as shipLook, dress as shipDress, stars } from './fleet-cng.js';
-import { star, outline as hullLine } from './star-cng.js';
+import { star, diamond as kite, gem, outline as hullLine } from './star-cng.js';
 export const pal = { ...shipPal, hull: '#535f64', hull3: '#3f494d', line: '#ffe9c4', ember: '#ff8a3a' };
 export const look = { ...shipLook, panel: 16 };
 export const langs = { P: ['Standing Places', 'The station is not complete until the ships stand in it.'] };
@@ -40,10 +40,14 @@ const SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 const rowOf = (k, THREE, a, n, u, count, step, s = 1) => { u = unit(u); const w = cross(u, n); for (let i = 0; i < count; i++) { k.st.push(k.m.clone()); k.m.multiply(new THREE.Matrix4().makeBasis(V(k, u), V(k, n), V(k, w)).setPosition(...a.map((v, j) => v + u[j] * step * i + n[j] * 1.1 * s))).multiply(new THREE.Matrix4().makeScale(s, s, s));
   k.loft([[-1, .45, .28], [1, .4, .22]], SQ, 'body', BODY); for (const e of [-1, 1]) for (const g of [-.8, .8]) { k.strut([g, 0, e * .4], [g * 1.4, .35, e * 1.1], .13, 'body2', BODY, 3); k.strut([g * 1.4, .35, e * 1.1], [g * 1.6, -1.15, e * 1.3], .1, 'body2', BODY, 3); } k.m = k.st.pop(); } };
 
-// the hulls that dock, from the ship files: when a hull changes, the places change with it. The Plenary is not in that list, so its numbers are here
-const HULL = { ...stars, ship4: stars.ship4 || star(2601, 1850, 1500, [.2, .2], { solid: .2 }) };
-// the outlines from the front, right half: [side, height] from the upper tip to the lower tip, and half the depth. dock-cng.js uses them too, and dock-cng-fit.mjs compares them with the real ships
-export const OUT = Object.fromEntries(Object.entries(HULL).map(([k, C]) => [k, hullLine(C).map(([z, y]) => (k === 'ship4' ? [z + 3, y + Math.sign(y) * 6] : [z, y]))])) /* the lines on the edges of a Plenary are thicker */, DEPTH = Object.fromEntries(Object.entries(HULL).map(([k, C]) => [k, C.D]));
+// the hulls that dock. Each ship has two forms: A, the diamonds of diamond-cng.js, and B, the stars of fleet-cng.js. The ship files do not give out the hulls of form A and of the Plenary, so their numbers are here too: run dock-cng-fit.mjs after a change of a ship
+export const HULL = { ship1A: kite(160, 28.1, 28.1), ship2A: kite(300, 182.2, 363.5), ship3A: gem(951, 520, 330, [[1, 0], [.44, .5], [.34, .37], [0, 1]]), ship4A: gem(2601, 1180, 900, [[1, 0], [.44, .27], [.27, 1], [0, .56]]), heavyA: gem(550.5, 225, 190, [[1, 0], [.3, .4], [0, 1]]), carrierA: gem(962.5, 470, 260, [[1, 0], [.31, .25], [.07, 1], [0, 1]], .6, .62),
+  ...Object.fromEntries(Object.entries(stars).map(([k, C]) => [`${k}B`, C])), ship4B: stars.ship4 || star(2601, 1850, 1500, [.2, .2], { solid: .2 }) };
+const EDGES = { ship3A: 8, ship4A: 14, ship4B: 3 };
+// the outlines from the front, right half: [side, height] from the upper tip to the lower tip, and half the depth. ship1A and ship1B are one form each. ship1 is the line round both of them: a place has that shape, so it takes both forms
+export const OUT = Object.fromEntries(Object.entries(HULL).map(([k, C]) => [k, hullLine(C).map(([z, y]) => [z || k.startsWith('ship4') ? z + (EDGES[k] || 0) : 0, y + Math.sign(y) * (k.startsWith('ship4') ? 6 : 0)])])) /* metres for the thick lines on the edges of the large hulls */, DEPTH = Object.fromEntries(Object.entries(HULL).map(([k, C]) => [k, C.D]));
+const wideAt = (P, y) => { for (let i = 1; i < P.length; i++) if (y >= P[i][1]) { const [a, b] = [P[i - 1], P[i]]; return y > a[1] ? a[0] : a[0] + (b[0] - a[0]) * (a[1] - y) / (a[1] - b[1] || 1); } return P.at(-1)[0]; };
+for (const k of ['ship1', 'ship2', 'ship3', 'ship4', 'heavy', 'carrier']) { const A = OUT[`${k}A`], B = OUT[`${k}B`], ys = [...new Set([...A, ...B].map((p) => p[1]))].sort((a, b) => b - a), L = [], both = (y) => [wideAt(A, y), wideAt(B, y)]; ys.forEach((y, i) => { const [a, b] = both(y); if (i) { const [c, d] = both(ys[i - 1]); if ((a - b) * (c - d) < -1e-6) { const t = (c - d) / (c - d - a + b); L.push([c + (a - c) * t, ys[i - 1] + (y - ys[i - 1]) * t]); } } L.push([max(a, b), y]); }); OUT[k] = L.filter((p, i) => { const a = L[i - 1], b = L[i + 1]; return !a || !b || abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) > hypot(b[0] - a[0], b[1] - a[1]) * .5; }); DEPTH[k] = max(DEPTH[`${k}A`], DEPTH[`${k}B`]); }
 export const half = (ship, y) => { const P = OUT[ship]; for (let i = 1; i < P.length; i++) if (y >= P[i][1]) { const [a, b] = [P[i - 1], P[i]]; return Math.max(0, a[0] + (b[0] - a[0]) * (a[1] - y) / (a[1] - b[1])); } return 0; };
 export const make = (THREE) => {
   // ---- 1. a star on one point. The flat roof is a four-pointed star, 28 km from point to point, with a thin edge. Below it the body gets narrow, down to one sharp foot. All levels have the same shape, so each side is one flat face
@@ -56,7 +60,7 @@ export const make = (THREE) => {
       // a shaft is only as wide as the part of the ship that goes into it. The wide middle of a large ship stays below the roof, and near the mouth the faces are a few metres apart
       if (f.i === 1 && port) for (const [ship, r, o] of PORT) { const [x, z] = at(r, o), H = tall(ship), g = SEAT[ship] * 1.5, c = min(1400 - H, y(x, z) - H * SIT[ship]), top = c + H; let P = rhomb(x, z, DEPTH[ship] + g, wide(ship) + g), from; for (let n = 0; n < 6; n++) { from = min(...P.map((v) => v[1])) - c; let w = 0; for (let v = max(from, -H); v < H; v += H / 200) w = max(w, half(ship, v)); P = rhomb(x, z, DEPTH[ship] * min(1, 1 - max(0, from) / H) + g, w + g); }
         const mouth = max(...P.map((v) => v[1])) - c + H * .03; hs.push({ p: P, ceil: top + 36, room: 1 }); place(k, [x, c, z], 0, ship, SEAT[ship], { way: 'up', slit: { y: [mouth, mouth + H * .12], z: .82, w: { ship1: 1.7, ship2: 3.4, ship4: 7 }[ship] || 4 } }); }
-      if (f.i === 1 && !port) YARD.forEach(([ship, r, o, done]) => { const [x, z] = at(r, o), D = DEPTH[ship] / tall(ship), P = rhomb(x, z, DEPTH[ship] + 60, wide(ship) + 60), c = min(1420, max(...P.map((v) => v[1])) + 60); hs.push({ p: P, ceil: c, room: 1, melt: 1 });
+      if (f.i === 1 && !port) YARD.forEach(([ship, r, o, done]) => {  const [x, z] = at(r, o), D = DEPTH[ship] / tall(ship), P = rhomb(x, z, DEPTH[ship] + 60, wide(ship) + 60), c = min(1420, max(...P.map((v) => v[1])) + 60); hs.push({ p: P, ceil: c, room: 1, melt: 1 });
         // the ship that grows: from its lower tip up to the line where the metal gets hard
         const O = OUT[ship], H = tall(ship), C = HULL[ship], end = -H + 2 * H * done, ys = [...new Set([...O.map((v) => v[1]), ...Array.from({ length: 9 }, (_, i) => H * (i - 4) / 4)].filter((v) => v < end - 1)), end].sort((a, b) => a - b), lift = c - end, R = (v) => { const h = half(ship, v), Q = [0, .3, .6].map((t) => [C.X(v, h * t), h * t]), q = [...Q, [0, h]]; return [...q, ...q.slice(0, -1).reverse().map(([a, b]) => [-a, b]), ...q.slice(1).map(([a, b]) => [-a, -b]), ...q.slice(1, -1).reverse().map(([a, b]) => [a, -b])].map(([a, b]) => [x + a, v + lift, z + b]); };
         for (let i = 0; i + 1 < ys.length; i++) { const a = R(ys[i]), b = R(ys[i + 1]), n = a.length; for (let j = 0; j < n; j++) { const m = (j + 1) % n; for (const P of [[a[j], a[m], b[m]], [a[j], b[m], b[j]]]) { const A = P.map((v) => V(k, v)), N = A[1].clone().sub(A[0]).cross(A[2].clone().sub(A[0])); if (N.lengthSq() < 1) continue; const u = A[0].clone().add(A[1]).add(A[2]).multiplyScalar(1 / 3), o = (u.x - x) * N.x + (u.z - z) * N.z > 0 ? A : [A[0], A[2], A[1]]; k.tri(...o, k.c('hull'), u.x > x ? FRONT : BACK); } } } });
@@ -66,8 +70,8 @@ export const make = (THREE) => {
     k.info.lamps = [[0, -1500, 8200, '#ff8246', 9000], [0, -1500, -8200, '#ff8246', 9000], [8200, -2200, 0, '#e4e9f0', 7000], [-8200, -2200, 0, '#e4e9f0', 7000]]; k.mod('bridge', 'First mind store', 0, 0, 0, 500); k.marks.bridge = [0, 0, 0]; k.mod('reactor', 'Reactor', 0, -9000, 0, 400); k.marks.reactor = [0, -9000, 0]; };
   // places in one half of an arm: [ship, along the arm, to its side], and for the yard how much of the ship is ready. The other half and the other arm are the mirror image
   // SIT: the height on the ship where the roof begins, as a share of half its height. The wide side points of a star stay in the open
-  const SIT = { ship1: -.35, ship2: .42, ship3: .46, ship4: .46 }, SEAT = { ship1: 6, ship2: 9, ship3: 12, heavy: 9, carrier: 12, ship4: 20 };
-  const PORT = [['ship4', 6900, 2250], ['ship3', 9900, 900], ['ship2', 11300, 480], ['ship2', 9150, 2560], ['ship1', 12300, 240], ['ship1', 10700, 1700]], YARD = [['ship4', 6900, 2250, .42], ['ship3', 9900, 900, .8], ['ship2', 11300, 480, .6]];
+  const SIT = { ship1: -.35, ship2: .42, ship3: .58, ship4: .62 }, SEAT = { ship1: 6, ship2: 9, ship3: 12, heavy: 9, carrier: 12, ship4: 20 };
+  const PORT = [['ship4', 6900, 2250], ['ship3', 9900, 900], ['ship2', 11300, 480], ['ship2', 9150, 2560], ['ship1', 12300, 240], ['ship1', 10700, 1700]], YARD = [['ship4B', 6900, 2250, .42], ['ship3A', 9900, 900, .8], ['ship2B', 11300, 480, .6]];
 
   // ---- 2. one tall diamond with a split down its middle. Only the two points hold the halves together. The split is wide for cruisers in the middle, and narrow for escorts above and below
   const split = (k) => { const Y = 6400, w = 1300, T = 1150, G = wide('ship2') + SEAT.ship2 + 1, g = wide('ship1') + SEAT.ship1 + 1, YS = 1900, YE = 4300;
@@ -105,7 +109,7 @@ const S = make(THREE);
 export const models = { P: {
   station1: ['Upper House', 'Station and shipyard: a flat roof in the form of a star, on one long point. Ships dock under two arms and grow under the other two', S.table],
   station2: ['Ayes and Noes', 'Station: one tall diamond with a split down its middle. Ships stand between the halves', S.split],
-  station3: ['Vacant Seat', 'Station: a diamond, thin like a sheet. Each opening has the outline of one ship', S.sheet],
+  station3: ['Vacant Seat', 'Station: a diamond, thin like a sheet. Each opening is cut for one kind of ship', S.sheet],
   station4: ['Point of Information', 'Outpost: a relay for minds and messages. A needle with one eye, and a ship stands in the eye', S.relay],
 } };
 

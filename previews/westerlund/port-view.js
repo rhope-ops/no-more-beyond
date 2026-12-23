@@ -6,6 +6,7 @@ import { TICK, column, pose } from './port.js';
 import { thick } from './port-site.js';
 import { Arm, gear, coat } from './port-gear.js';
 import { radius } from './deposit.js';
+import { SHEET, worked } from './port-skin.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), ONE = V(1, 1, 1), HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 const bayOf = (S) => S.box.s * 3;
@@ -18,23 +19,25 @@ const make = (pal, fn) => { const k = new Kit(pal, 3); fn(k); return k.build(); 
 // ---------- shapes, each made once for a port
 export const SHAPES = {
   // one container, 1 x 1 x 1: it gets its length, its side and its colour when it is drawn. The same look as Yard.can
-  box: () => make(PAL, (k) => { k.box(0, .5, 0, 1, .97, .97, 'can', M.plain, { bevel: 0 }); k.row(4, -.32, .32, (x) => k.box(x, .5, 0, .026, .995, .995, [.8, .8, .8], M.plain, { bevel: 0 })); for (const e of [-.49, .49]) k.box(e, .5, 0, .02, 1, 1, [.16, .16, .17], M.dark, { bevel: 0 }); }),
+  box: () => make(PAL, (k) => { k.box(0, .5, 0, .992, .955, .955, 'can', SHEET, { bevel: 0 }); for (const a of [-1, 1]) for (const b of [-1, 1]) { k.box(0, .5 + a * .478, b * .478, 1, .044, .044, [.62, .62, .62], M.plain, { bevel: 0 }); for (const e of [-1, 1]) k.box(e * .494, .5 + a * .474, b * .474, .014, .056, .056, [.2, .2, .21], M.bare, { bevel: 0 }); } for (const e of [-1, 1]) { for (const a of [-1, 1]) { k.box(e * .496, .5, a * .478, .008, .92, .044, [.55, .55, .55], M.plain, { bevel: 0 }); k.box(e * .496, .5 + a * .478, 0, .008, .044, .92, [.55, .55, .55], M.plain, { bevel: 0 }); } } }), // a frame with corner castings; the shader presses the sides and draws the doors
   crate: () => make(PAL, (k) => { k.box(0, .08, 0, 1.7, .16, 1.3, 'dark', M.dark); for (const [x, y, z, a] of [[-.4, .55, 0, .8], [.42, .5, .2, .7], [.4, .5, -.4, .55], [-.3, 1.2, .1, .55]]) k.box(x, y, z, a, a, a, 'can', M.plain, { bevel: .04 }); }),
   suit: () => make(PAL, (k) => { k.at(0, .95, 0, (q) => { q.cyl(-.36, .36, .27, .3, 0, 0, 'suit', M.cloth, 'round'); }, 0, 0, Math.PI / 2); k.ball(.02, 1.55, 0, .21, 'suit', M.plain, 1, 8); k.ball(.1, 1.56, 0, .16, 'visor', M.glass, 1, 8); k.box(-.32, 1.1, 0, .28, .72, .5, 'hull', M.plain, { bevel: .05 }); for (const z of [-.2, .2]) { k.strut([.02, .62, z * .6], [-.08, .05, z], .11, 'suit', M.cloth, 7); k.box(-.02, .02, z, .3, .12, .15, 'dark', M.dark); k.strut([0, 1.25, z * 1.4], [.5, 1.12, z * 1.5], .085, 'suit', M.cloth, 7); } k.box(0, .62, 0, .5, .06, .52, 'trim', M.plain); }),
   deck: (pal, S, b) => make(pal, (k) => { const { l, s } = S.box, [w0, w1] = b.wide, w = w1 - w0, c = (w0 + w1) / 2, L = b.long; k.at(0, 0, 0, (q) => { for (const z of [w0, w1]) q.at(0, -s * .5, z, (p) => b.style.post(p, 0, L, s * .3)); }); k.row(S.deck.cols * 2 + 1, l * .2, L - l * .2, (x) => k.box(x, -s * .5, c, s * .16, s * .3, w, 'hull2', M.hull)); k.box(L / 2, -s * .28, c, L * .97, s * .08, w * .96, 'dark', M.dark);
-    for (const q of b.slots) for (const x of [-.36, .36]) k.box(q.at[0] + l * x, -s * .12, q.at[2], s * .16, s * .22, s * 1.05, 'trim', M.haz); for (const z of [w0, w1]) k.box(L / 2, s * .02, z, L, s * .14, s * .16, 'hull', M.hull); k.box(l * .16, s * .5, w1 + s * .7, l * .3, s * 1.2, s * 1.1, 'hull', M.win);
+    for (const q of b.slots) for (const x of [-.36, .36]) { k.box(q.at[0] + l * x, -s * .225, q.at[2], s * .09, s * .03, s * 1.02, 'trim', M.haz, { bevel: 0 }); for (const e of [-.5, .5]) { k.box(q.at[0] + l * x, -s * .16, q.at[2] + e * s * 1.08, s * .2, s * .16, s * .1, 'hull2', M.bare); k.box(q.at[0] + l * x * .97, -s * .12, q.at[2] + e * s * 1.08, s * .05, s * .05, s * .06, 'window', M.glow, { bevel: 0 }); } } for (const z of [w0, w1]) k.box(L / 2, s * .02, z, L, s * .14, s * .16, 'hull', M.hull); k.box(l * .16, s * .5, w1 + s * .7, l * .3, s * 1.2, s * 1.1, 'hull', M.win);
   }),
   // closed stations: the store house at the mast, one gate for each row. It goes up and down with the deck, but it does not slide
   house: (pal, S, b) => make(pal, (k) => { const { l, s } = S.box, [w0, w1] = b.wide, w = w1 - w0, c = (w0 + w1) / 2;
     { k.box(-l * .27, s * 1.62, c, l * 1.06, s * 3.8, w, 'hull', M.win); for (const q of b.slots.filter((x) => x.col === 0)) { k.box(l * .262, s * 1.72, q.at[2], s * .04, s * 1.24, s * 1.24, 'void', M.dark, { bevel: .01 }); for (const e of [-1, 1]) k.box(l * .27, s * 1.72, q.at[2] + e * s * .67, s * .12, s * 1.34, s * .1, 'trim', M.haz, { bevel: .01 }); } } }),
   // one bay of the boom between the mast and the deck, 1 long: two rails with cross pieces. It is stretched a little to fit
-  bay: (pal, S, b) => make(pal, (k) => { const { s } = S.box, [w0, w1] = b.wide, L = bayOf(S); for (const z of [w0, w1]) k.at(0, -s * .5, z, (q) => b.style.post(q, -L / 2, L / 2, s * .28)); k.box(0, -s * .3, (w0 + w1) / 2, s * .16, s * .2, w1 - w0, 'hull2', M.hull); for (const q of b.slots.filter((x) => x.col === 0)) for (const e of [-.3, .3]) k.box(0, -s * .1, q.at[2] + e * s, L, s * .1, s * .08, 'trim', M.haz); }),
-  // hangar for one shuttle: a tube with an iris at its mouth. The mouth points along +x
+  bay: (pal, S, b) => make(pal, (k) => { const { s } = S.box, [w0, w1] = b.wide, L = bayOf(S); for (const z of [w0, w1]) k.at(0, -s * .5, z, (q) => b.style.post(q, -L / 2, L / 2, s * .28)); k.box(0, -s * .3, (w0 + w1) / 2, s * .16, s * .2, w1 - w0, 'hull2', M.hull); for (const q of b.slots.filter((x) => x.col === 0)) for (const e of [-.3, .3]) k.box(0, -s * .1, q.at[2] + e * s, L, s * .1, s * .08, 'trim', M.bare); }),
+  // the fixed frame of a berth, see cradle in port-gear.js
   cradle: (pal, S, b) => make(pal, (k) => b.style.cradle(k, { hi: 270 + Math.acos(Math.min(1, (Math.max(S.box.s * 1.6, hang(b.port) + S.box.s * .8) + S.box.s) / b.clear)) * 180 / Math.PI - 1, R: b.clear, L: S.tube + Math.max(...b.port.spec.models.filter((m) => m.wide <= b.clear).map((m) => m.len), b.clear) * .9, s: S.box.s, r: b.r })),
-  pad: (pal, S, b) => make(pal, (k) => { const u = -(b.clear + S.box.s * 2.5), D = SHUTTLE.door, R = IRIS, tube = (r, col, m, back) => k.loft((back ? [[D, r, r, u, 0], [-2, r, r, u, 0]] : [[-2, r, r, u, 0], [D, r, r, u, 0]]), 'round', col, m, { open: true });
-    tube(R + .75, 'hull', M.win); tube(R + .1, 'hull2', M.hull, true); k.cyl(-3, -1.8, R + .9, R + .9, u, 0, 'hull2', M.hull); k.ring(D - .3, R + .5, .55, 1.1, 'hull2', M.bare, { y: u, n: 48 }); for (const x of [2, 9.5, 17]) k.ring(x, R + .7, .3, .7, 'hull2', M.bare, { y: u, n: 40 });
-    k.box(D / 2 - 1, u - R + .75, 0, D - 3, .4, R * 1.1, 'dark', M.dark); for (const z of [-1, 1]) { k.box(D / 2 - 1, u - R + 1, z * 2.3, D - 4, .16, .5, 'trim', M.haz); k.box(D / 2 - 1, u + R * .72, z * R * .6, D - 6, .25, .5, 'visor', M.glow); }
-    k.at(-1, 0, 0, (q) => q.truss(-b.r * .8, u + R + 1, 2.6), 0, 0, Math.PI / 2); k.box(-1, u + R, 0, 5, 4, 6, 'hull2', M.hull); }),
+  // hangar for one shuttle: a round bay with an iris at its mouth, in a house that each fleet builds in its own way (shed in port-gear.js). The mouth points along +x
+  pad: (pal, S, b) => make(pal, (k) => { const u = -(b.clear + S.box.s * 2.5), D = SHUTTLE.door, R = IRIS; k.at(0, u, 0, (q) => { b.style.shed(q, D, R);
+      q.loft([[D, R + .1, R + .1], [-2, R + .1, R + .1]], 'round', 'hull2', M.hull, { open: true }); q.cyl(-2.2, -1.9, R + .3, R + .3, 0, 0, 'hull2', M.hull); // the bay: frames, pipes, a floor with rails, lamps, the door to the station
+      for (const x of [3, 8, 13, 18]) q.ring(x, R - .12, .14, .22, 'dark', M.bare, { n: 32 }); q.radial(3, (p) => { for (const e of [-.5, 0, .4]) p.at(0, 0, 0, (o) => o.cyl(-1.8, D - 1.5, .09, .09, R - .36, 0, e ? '#7b5a34' : 'hull', M.bare, 'oct'), e * .1); }, .9);
+      q.box(D / 2 - 1, -R + .9, 0, D - 3, .25, R * 1.15, 'dark', M.dark); for (const z of [-1, 1]) { q.box(D / 2 - 1, -R + 1.1, z * 1.9, D - 4, .14, .16, 'hull2', M.bare); q.box(D / 2 - 1, -R + 1.04, z * 3.2, D - 4, .04, .3, 'trim', M.haz); for (const x of [2, 8, 14, 20]) q.box(x, R * .74, z * R * .52, 2.6, .12, .3, 'visor', M.glow); } q.box(-1.8, -R + 2.3, 0, .3, 2.5, 1.7, 'hull', M.hull); q.box(-1.62, -R + 3.75, 0, .1, .12, 1.7, 'beacon', M.glow); });
+    k.at(-1, 0, 0, (q) => q.truss(-b.r * .8, u + R + 1.6, 2.6), 0, 0, Math.PI / 2); k.box(-1, u + R + 1.2, 0, 5, 2.6, 5, 'hull2', M.hull); }),
   petal: () => make(PAL, (k) => { const w = IRIS * Math.tan(Math.PI / 8); k.loft([[-.16, 1, 1], [.16, 1, 1]], [[w, 0], [-w, 0], [0, -IRIS * .99]], 'hull2', M.hull, { smooth: false }); k.box(.2, -.55, 0, .08, .5, w * 1.6, 'trim', M.haz, { bevel: .01 }); }),
   slab: () => make({ ...PAL, can: '#ffffff' }, (k) => k.box(0, 0, 0, 1, 1, 1, 'can', M.plain, { bevel: .01 })),
   disc: () => { const g = new THREE.CircleGeometry(1, 48); g.rotateY(Math.PI / 2); return g; },
@@ -66,7 +69,7 @@ export class PortView {
     this.home = home; this.rides = rides; const style = this.style = gear(port.spec.fleet); this.held = new Map(); this.port = port; this.model = model; this.g = new THREE.Group(); this.S = port.size; this.ships = new Map(); this.vans = new Map(); this.puffs = []; this.trash = []; this.t = 0;
     const own = (x) => { this.trash.push(x); return x; }, S = this.S, paint = { ...PAL, ...pal }, b0 = port.berths[0], face = (b) => ({ port, r: b.r, top: b.top, clear: b.clear, wide: b.wide, long: b.long, slots: b.slots, style });
     const shape = (n, b = b0) => own(SHAPES[n](paint, S, face(b), pier)), tool = (fn) => own(make(paint, fn));
-    this.plain = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .25, envMapIntensity: 2.2, emissive: '#ffffff', emissiveIntensity: .035 }));
+    this.plain = own(worked(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .25, envMapIntensity: 2 }), undefined, style.wear));
     const hull = (g) => { const m = own(hullMaterial(g, { ...look, seed: 4, fine: true })); this.trash.push(m.userData.first, m.userData.u.uAO.value); return m; };
     const pool = (n, count, mat = this.plain) => { const m = new THREE.InstancedMesh(typeof n === 'string' ? shape(n) : own(n), mat, count); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.n = 0; this.g.add(m); own(m); return m; };
     yield; const N = port.berths.length, work = N * b0.workers.length, slots = N * b0.slots.length, cols = S.deck.cols, bays = Math.ceil(Math.max(0, ...port.spec.models.map((m) => m.shift)) / bayOf(S)) + 1; this.lids = new Map(); this.gates = new Map();
@@ -95,8 +98,8 @@ export class PortView {
       for (const x of b.slots) if (x.load) load(x.load, x.at[0], q.up, x.at[2]);
       for (const w of b.workers) this.worker(q, w, dt, at, load, L); this.hauls(q, dt, at, load, L); this.hangar(q, L);
       this.lines(q); this.arms(q, L); const pulse = b.ship && !['work', 'hold'].includes(b.ship.state) ? (this.t * 1.2 % 1 < .5 ? 1 : .15) : .6;
-      for (const [a, w] of [[0, b.wide[0]], [b.long, b.wide[0]], [0, b.wide[1]], [b.long, b.wide[1]]]) L.add(at(a, q.up + s * .5, w, p), s * .9, 2.2 * pulse, 1.7 * pulse, .9 * pulse);
-      for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2; L.add(at(.6 - q.x, Math.cos(t) * b.r, Math.sin(t) * b.r, p), Math.min(b.r * .35, s * .8), .5 * pulse, 1.5 * pulse, 1.9 * pulse); }
+      for (const [a, w] of [[0, b.wide[0]], [b.long, b.wide[0]], [0, b.wide[1]], [b.long, b.wide[1]]]) L.add(at(a, q.up + s * .5, w, p), s * .3, 3.2 * pulse, 1.7 * pulse, .9 * pulse);
+      for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2; L.add(at(.6 - q.x, Math.cos(t) * b.r, Math.sin(t) * b.r, p), Math.min(b.r * .12, s * .3), .5 * pulse, 1.5 * pulse, 1.9 * pulse); }
     }
     this.puffs = this.puffs.filter((x) => (x.a += dt) < x.life); for (const x of this.puffs) { const k = 1 - x.a / x.life; x.p.addScaledVector(x.v, dt); L.add(x.p, x.size * (1.1 - k * .4), x.tone[0] * k * k, x.tone[1] * k * k, x.tone[2] * k * k); }
     for (const k in this.pool) { const m = this.pool[k]; m.count = m.userData.n; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } L.end();
@@ -109,16 +112,16 @@ export class PortView {
     const { l, s } = this.S.box, b = q.b, m = new THREE.Matrix4(), r = new THREE.Quaternion(), open = this.port.spec.open, busy = new Set();
     for (const h of b.hauls) {
       const t = Math.max(0, h.t - TICK * (1 - this.f)), { p: [a, u, c], turn } = b.haulAt(h, t), y = turn * Math.PI / 2, crate = h.load.form === 'crate', S1 = h.load.dim[1]; load(h.load, a, q.up + u, c, y);
-      const top = q.up + u + S1 * (crate ? .72 : 1), e = S1 * .5 * clamp((h.way === 'in' ? t : h.T - t) / .8); r.setFromAxisAngle(UP, y).premultiply(q.turn); m.compose(at(a, top, c, V(0, 0, 0)), r, V(e, e, e)); this.put('drone', m); L.add(at(a, top + e * .7, c, V(0, 0, 0)), e * .9, .5, 1.5, 1.9); busy.add(h.slot.at[2]); // the carrier unfolds on the load
+      const top = q.up + u + S1 * (crate ? .72 : 1), e = S1 * .5 * clamp((h.way === 'in' ? t : h.T - t) / .8); r.setFromAxisAngle(UP, y).premultiply(q.turn); m.compose(at(a, top, c, V(0, 0, 0)), r, V(e, e, e)); this.put('drone', m); L.add(at(a, top + e * .7, c, V(0, 0, 0)), e * .35, .5, 1.5, 1.9); busy.add(h.slot.at[2]); // the carrier unfolds on the load
     }
     if (open) return; const D = m.copy(q.frame).multiply(new THREE.Matrix4().makeTranslation(0, q.up, 0)); // one gate for each row, it slides up
-    for (const x of b.slots) if (x.col === 0) { const id = `${b.id}:${x.at[2]}`, v = near(this.gates.get(id) || 0, busy.has(x.at[2]) ? 1 : 0, dt * this.port.pace / 1.6); this.gates.set(id, v); this.slab(D, l * .285, s * (1.72 + v * 1.2), x.at[2], s * .08, s * 1.22, s * 1.24, DOOR[this.port.spec.fleet][0]); if (v > .02) L.add(at(l * .3, q.up + s * 2.5, x.at[2], V(0, 0, 0)), s * .9, 2 * v, 1.6 * v, .8 * v); }
+    for (const x of b.slots) if (x.col === 0) { const id = `${b.id}:${x.at[2]}`, v = near(this.gates.get(id) || 0, busy.has(x.at[2]) ? 1 : 0, dt * this.port.pace / 1.6); this.gates.set(id, v); this.slab(D, l * .285, s * (1.72 + v * 1.2), x.at[2], s * .08, s * 1.22, s * 1.24, DOOR[this.port.spec.fleet][0]); if (v > .02) L.add(at(l * .3, q.up + s * 2.5, x.at[2], V(0, 0, 0)), s * .34, 2 * v, 1.6 * v, .8 * v); }
   }
   // ---- the iris and the field of a hangar
   hangar(q, L) {
     const b = q.b, u = this.port.pad(b), v = lerp(b.door0 ?? b.door, b.door, this.f), F = q.frame.clone().setPosition(...u).multiply(new THREE.Matrix4().makeTranslation(SHUTTLE.door - SHUTTLE.bay, 0, 0)), m = new THREE.Matrix4(), n = new THREE.Matrix4(), c = new THREE.Color();
     for (let i = 0; i < 8; i++) { m.copy(F).multiply(n.makeRotationX(i / 8 * Math.PI * 2 + Math.PI / 8)).multiply(n.makeTranslation(-.5 - (i % 2) * .06, IRIS, 0)).multiply(n.makeRotationZ(-v * 1.62)); this.put('petal', m); }
-    if (v > .02) { m.copy(F).multiply(n.makeScale(1, IRIS, IRIS)); this.put('disc', m, c.setRGB(.5, 1.25, 1.9).multiplyScalar(v)); } const p = V(0, 0, 0); for (const z of [-3.6, 3.6]) for (const x of [-20, -12, -4]) L.add(p.set(x, IRIS * .7, z).applyMatrix4(F), 1.2, 1.6 * v, 1.7 * v, 1.8 * v); for (const z of [-1, 1]) L.add(p.set(.6, 0, z * (IRIS + .6)).applyMatrix4(F), 1.5, v > .02 ? 2.4 : .25, v > .02 ? 1.5 : 1.1, v > .02 ? .3 : 1.3);
+    if (v > .02) { m.copy(F).multiply(n.makeScale(1, IRIS, IRIS)); this.put('disc', m, c.setRGB(.5, 1.25, 1.9).multiplyScalar(v)); } const p = V(0, 0, 0); for (const z of [-3.6, 3.6]) for (const x of [-20, -12, -4]) L.add(p.set(x, IRIS * .7, z).applyMatrix4(F), .6, 1.6 * v, 1.7 * v, 1.8 * v); for (const z of [-1, 1]) L.add(p.set(.6, 0, z * (IRIS + .6)).applyMatrix4(F), .55, v > .02 ? 2.4 : .25, v > .02 ? 1.5 : 1.1, v > .02 ? .3 : 1.3);
   }
   // the colour of a container: from the racks of its ship, or one of the owners' colours
   tint(x) { if (!x.tint) return PAINT[x.id * 5 % PAINT.length]; let c = this.tints.get(x.tint); if (!c) this.tints.set(x.tint, c = new THREE.Color(...x.tint)); return c; }
@@ -143,7 +146,7 @@ export class PortView {
     const b = q.b, ship = b.ship, k = lerp(b.line0 ?? b.line, b.line, this.f), key = ship && k > .001 ? k : 0; let h = this.held.get(q); if (!h) this.held.set(q, h = { key: -1, ship: null, n: 0, list: [], tips: [] });
     if (h.key !== key || h.ship !== ship) { h.key = key; h.ship = ship; h.n = 0; h.tips.length = 0; const put = (name, m) => { const o = h.list[h.n] ??= { name, m: new THREE.Matrix4() }; o.name = `g-${name}`; o.m.copy(m).premultiply(q.frame); h.n++; };
       if (key) ship.model.ties.forEach((t, i) => { if (t.how === 'hose') return; const a = new Arm(t.path, t.how === 'walk' ? bit(k, .1, .9) : bit(k, i % 2 ? .06 : 0, i % 2 ? 1 : .94), thick(this.S, t.how) * .9, i, put), d = this.style[t.how](a); if (t.how === 'arm') h.tips.push(a.at(Math.max(.01, Math.min(a.len, d))).p.applyMatrix4(q.frame)); }); }
-    for (let i = 0; i < h.n; i++) this.put(h.list[i].name, h.list[i].m); const [r, g, c] = this.style.end || this.style.light; for (const p of h.tips) L.add(p, this.S.box.s * .5, r * .7, g * .7, c * .7);
+    for (let i = 0; i < h.n; i++) this.put(h.list[i].name, h.list[i].m); const [r, g, c] = this.style.end || this.style.light; for (const p of h.tips) L.add(p, this.S.box.s * .22, r * .9, g * .7, c * .7);
   }
   // ---- the rock that the miners of this port cut: far out, beside the lanes. A body is drawn with the size that its mass gives it, and at zero it is gone
   rocks() {
@@ -189,9 +192,9 @@ export class PortView {
     const has = into && deep ? (w.phase === 'grab' ? x < .5 && x < 1 : x > .5) && (w.load || w.job.load) : w.load, stand = (name, x2, up, z, turn, k, lean = 0) => { const r = new THREE.Quaternion().setFromAxisAngle(UP, turn); if (lean) r.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -lean)); m.compose(at(x2, up, z, t), r.premultiply(q.turn), V(k, k, k)); this.put(name, m); };
     if (w.kind === 'pair') { if (has) load(has, a, h, c); for (const d of [-1, 1]) { const up = stay + o.top; stand('suit', a + d * o.wide, up, c, d > 0 ? Math.PI : 0, 1, 0); this.crewLight(at, a + d * o.wide, up, c, L, going, w); } }
     else if (w.kind === 'hand') { const f = o.face, back = s1 * .42 * .9 + .75; if (has) load(has, a, h, c, f); const z = c + Math.sin(f) * back, x2 = a - Math.cos(f) * back; stand('suit', x2, stay, z, f, 1, going ? .35 : 0); this.crewLight(at, x2, stay, z, L, going, w); }
-    else if (w.kind === 'drone') { const k = s1 * .5; if (has) load(has, a, h, c); stand('drone', a, h + o.top, c, 0, k); L.add(at(a, h + o.top + k * .6, c, t), k * .8, .4, 1.4, 1.9); if (going && Math.random() < .25) this.puff(at(a, h + o.top + k * .4, c, t), k * 1.2, .35, [.3, .5, .7]); }
+    else if (w.kind === 'drone') { const k = s1 * .5; if (has) load(has, a, h, c); stand('drone', a, h + o.top, c, 0, k); L.add(at(a, h + o.top + k * .6, c, t), k * .3, .4, 1.4, 1.9); if (going && Math.random() < .25) this.puff(at(a, h + o.top + k * .4, c, t), k * 1.2, .35, [.3, .5, .7]); }
     else { const high = q.up + s * 6.3, q0 = q.turn, grip = h + o.top; if (has) load(has, a, h, c); m.compose(at(a, q.up, 0, t), q0, ONE); this.put('beam', m); m.compose(at(a, q.up + s * 6.1, c, t), q0, ONE); this.put('trolley', m); m.compose(at(a, grip, c, t), q0, V(l1 / l, 1, s1 / s)); this.put('hook', m);
-      const len = Math.max(.1, high - grip), r = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2).premultiply(q0); { const { n, w: fat, gap, flat = 1 } = this.style.rope; for (let i = 0; i < n; i++) { const g1 = n > 1 ? (i % 2 ? 1 : -1) * gap * s : 0, g2 = n > 2 ? (i < 2 ? 1 : -1) * gap * s * (s1 / s) : 0; m.compose(at(a + g1, (high + grip) / 2 + s1 * .1, c + g2, t), r, V(len, s * fat, s * fat * flat)); this.put('cable', m); } } L.add(at(a, high, c, t), s * 1.4, 2.4, 2, 1.2); L.add(at(a, grip, c, t), s * .7, 2, 1.2, .3); }
+      const len = Math.max(.1, high - grip), r = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2).premultiply(q0); { const { n, w: fat, gap, flat = 1 } = this.style.rope; for (let i = 0; i < n; i++) { const g1 = n > 1 ? (i % 2 ? 1 : -1) * gap * s : 0, g2 = n > 2 ? (i < 2 ? 1 : -1) * gap * s * (s1 / s) : 0; m.compose(at(a + g1, (high + grip) / 2 + s1 * .1, c + g2, t), r, V(len, s * fat, s * fat * flat)); this.put('cable', m); } } L.add(at(a, high, c, t), s * .42, 3.4, 2.9, 1.9); L.add(at(a, grip, c, t), s * .24, 2.6, 1.6, .5); }
   }
   // where a mover is on the screen: between its last two places
   at(m) { return m.p.map((x, i) => lerp(m.was[i], x, this.f)); }
