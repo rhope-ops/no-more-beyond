@@ -1,0 +1,77 @@
+// The yards for the player in the one world. The rules are in ship-rules.js and ship-yard.js, the contract in docs/tasks/westerlund-world.md. No drawing
+// The design of a ship is one line of text in w.ships[id].mods[0]. dataOf(ship) makes the ship for battle.js from it, designOf(ship) the design, screenOf(ship) the state for the pictures of the builder
+// Asked by others: design { ship }, check { design }. Two acts change nothing and answer the screen: price { design, fresh } (a refit, or a new ship when fresh) and parts { } (what this place sells to the player)
+// Every number is a sample
+import { save, load, check, sheet, toShip } from './ship-rules.js';
+import { build, refit, sells, prize, NEED } from './ship-yard.js';
+import { PARTS } from './parts.js';
+import { welcome } from './game-me.js';
+export const FIRST = 'W1;Second%20Shift;14;drive2.0.0,reactor1.2.0,rad2.2.0,rad2.4.0,tank.4.2,tank.4.0,folder1.6.0,berths.8.0,cargo.7.2,sensor.11.0,bridge1.12.0,laser.10.2,shield0.9.1;1.s.20,10.f.50;;j3u26t'; // START of the builder screen (a test compares them)
+export const HULL = 'yard:small', LARGEST = 300;                 // m. The map of the world knows one size of a ship from the builder (cls() in game-map.js), so the yards build no longer ones for the player yet
+export const isOurs = (s) => !!s?.hull?.startsWith('yard:');
+export const designOf = (s) => (isOurs(s) ? load(s.mods?.[0] || FIRST) : null), 
+// the ship for the fight, with the people that are on board (the first stations first). wear slows it
+  dataOf = (s) => { const d = designOf(s); if (!d) return null; const q = toShip(d, { name: s.name || d.name, hurt: s.wear ? d.parts.map(() => s.wear) : null }); if (Number.isFinite(s.crew) && s.crew < q.crew.length) q.crew = q.crew.slice(0, Math.max(0, s.crew)); return q; };
+export const screenOf = (s) => { const d = designOf(s); return d && { frame: d.n * 12 > 400 ? 'large' : 'small', name: d.name, n: d.n, next: d.parts.length + 1, list: d.parts.map(([id, x, t, op], i) => ({ uid: i + 1, id, x, t, ...(op && { op }) })), armor: d.armor.map(([i, side, mm]) => ({ uid: i + 1, side, mm })) }; };
+// the steps of ship-yard.js (0 enemy to 5 one of them) from -100 to 100
+export const trust = (n) => (n < -10 ? 0 : n < 10 ? 1 : n < 30 ? 2 : n < 50 ? 3 : n < 75 ? 4 : 5);
+const YARDS = { capital: ['home'], station: ['yard1'] }, SLIPS = { capital: 2, station: 1 }; // SLIPS: new ships of the player at one time
+const mine = (w) => { const s = w.ships[w.me.ship]; return s?.own === 'me' ? s : null; }, here = (w) => { const at = mine(w)?.at, P = w.places[at]; return P && welcome(w, at) && YARDS[P.kind] ? { at, P, f: P.own } : null; }, stands = (w, f) => w.standing[f < 'me' ? `${f}|me` : `me|${f}`] || 0;
+const read = (text) => { try { return { d: load(text) }; } catch (e) { return { why: e.message }; } };
+// a place sells what its faction makes, and the basic parts of everybody. What another faction makes, but this one can build too, asks for one more step of trust. A part that your own laboratory knows needs no seller
+export function offer(w, x, id, f) {
+  const P = PARTS[id], n = trust(stands(w, f)), knows = new Set(x.ask('research', 'knows', { f }) || []); if (P.tier !== 'basic' && (x.ask('research', 'knows', { f: 'me' }) || []).includes(id)) return { ok: true, own: true };
+  if (P.from === f || P.needs === 'research') return sells(f, id, { standing: n, knows }); if (P.tier === 'basic') return n >= 1 ? { ok: true } : { ok: false, why: 'They sell nothing to you.' }; if (!knows.has(id)) return { ok: false, why: 'This faction does not make it.' };
+  const need = NEED[P.tier] + 1; return n >= need ? { ok: true } : { ok: false, why: `It is a part of another maker. Your standing is ${n}, and it asks for ${need}.` };
+}
+const known = (x, f) => new Set([...(x.ask('research', 'knows', { f: 'me' }) || []), ...(x.ask('research', 'knows', { f }) || [])]);
+const goods = (w, g) => { const o = { ...g }; if (!w.sys.economy) { o.parts = (o.parts || 0) + (o.electronics || 0) + (o.rare || 0); delete o.electronics; delete o.rare; } for (const k in o) if (!(o[k] > 0)) delete o[k]; return o; }; // without the economy nobody makes electronics or rare metals
+const WORD = { parts: 'machine parts', plate: 'plate', nevenite: 'nevenite', electronics: 'electronics', rare: 'rare metals' };
+// price of a new ship, or of a refit of the ship of the player. { ok, why } or { ok, credits, goods, days, ... }
+function quote(w, x, H, d, old, loan = false) {
+  const o = { by: H.f, yards: YARDS[H.P.kind], level: x.ask('research', 'level', { f: H.f }) || 1, knows: known(x, H.f), gives: !loan }, q = old ? refit(old, d, o) : build(d, o); if (!q.ok) return q; if (d.n * 12 >= LARGEST) return { ok: false, why: `The yards here build ships under ${LARGEST} m for you.` };
+  for (const id of new Set(old ? q.fresh : d.parts.map(([p]) => p))) { const s = offer(w, x, id, H.f); if (!s.ok) return { ok: false, why: `${PARTS[id].name}: ${s.why}` }; } q.goods = goods(w, q.goods); for (const g in q.goods) if ((H.P.store[g] || 0) < q.goods[g]) return { ok: false, why: `The yard has too little: ${WORD[g] || g}.` }; return q;
+}
+const pay = (w, x, H, q, why) => { if (q.credits > 0 && !x.pay('me', H.f, q.credits, why)) return `That costs ${q.credits} credits.`; /* money back for old parts comes when the work is done */ for (const g in q.goods) x.use(H.at, g, q.goods[g], why); return ''; };
+export const LOAN = 'loan'; // a tag of the ship
+const lent = (s) => !!s?.tags?.includes(LOAN);
+const hands = (w, x, id) => { if (w.sys.crew == null) x.set(id, { crew: toShip(designOf(w.ships[id])).crew.length }); }; // the crew system counts them when it is there
+const safe = (acts) => Object.fromEntries(Object.entries(acts).map(([k, f]) => [k, (w, my, x, o) => f(w, my, x, o ?? {})])); // an order without data is an empty order
+export default {
+  id: 'yard', v: 1, up: {}, after: ['me'], every: 1,
+  start(w, x) { for (const s in w.ships) if (isOurs(w.ships[s]) && !w.ships[s].mods.length) { x.fit(s, [FIRST]); hands(w, x, s); } return { jobs: [], n: 0 }; },
+  step(w, my, x) {
+    for (const j of my.jobs.filter((q) => q.end <= w.day && w.places[q.at]?.own !== q.by)) stop(w, my, x, j); // the yard was lost today, and nobody has said it yet
+    for (const d of (my.due ?? []).filter((q) => x.pay(q.by, 'me', q.cr, 'old parts'))) my.due.splice(my.due.indexOf(d), 1);
+    const s = mine(w); if (w.sys.crew == null && isOurs(s) && s.state === 'fit' && w.places[s.at] && welcome(w, s.at)) { const n = dataOf({ ...s, crew: null }).crew.length; if (s.crew < n) x.set(w.me.ship, { crew: n }); } // new people come on board in a port that lets you in
+    for (const j of my.jobs.filter((q) => q.end <= w.day)) { my.jobs.splice(my.jobs.indexOf(j), 1); if (j.what === 'build') { const d = load(j.design), s = x.ship({ hull: HULL, own: 'me', at: j.at, crew: toShip(d).crew.length, mods: [j.design], name: d.name || 'New ship', tags: ['can:fight', 'can:carry'] }); x.stop('yard'); if (s) x.say('yard.done', { ship: s, at: j.at }); continue; } const S = w.ships[j.ship]; if (!S || S.state !== 'yard') continue; x.fit(j.ship, [j.design]); x.set(j.ship, { state: 'fit' }); hands(w, x, j.ship); if (j.back && !x.pay(j.by, 'me', j.back, 'old parts')) { (my.due ??= []).push({ by: j.by, cr: j.back }); x.say('unpaid', { who: j.by, what: 'old parts' }); } x.say('ship.fixed', { ship: j.ship, at: S.at }); x.stop('yard'); }
+  },
+  on: {
+    'ship.made'(w, my, x, e) { const S = w.ships[e.ship]; if (!isOurs(S) || S.mods.length) return; x.fit(e.ship, [FIRST]); hands(w, x, e.ship); x.set(e.ship, { tags: [...S.tags, LOAN] }); }, // a ship without a design comes from the employer after a loss: it is a loan
+    // a ship that leaves the slip early keeps its old parts, and the money is gone
+    leave(w, my, x, e) { const j = my.jobs.find((q) => q.ship === e.ship); if (!j) return; my.jobs.splice(my.jobs.indexOf(j), 1); x.set(e.ship, { state: 'fit' }); x.say('yard.left', { ship: e.ship, at: e.at }); },
+    'ship.lost'(w, my, x, e) { my.jobs = my.jobs.filter((q) => q.ship !== e.ship); },
+    // a yard that is lost takes the new ship with it. A ship in the slip is free again
+    'place.lost'(w, my, x, e) { gone(w, my, x, e.place); }, 'place.taken'(w, my, x, e) { gone(w, my, x, e.place); },
+  },
+  acts: safe({
+    price(w, my, x, { design, fresh = false } = {}) { const H = here(w), s = mine(w); if (!H) return { ok: false, why: 'No yard here works for you.' }; const r = read(design); if (r.why) return { ok: false, why: r.why }; const old = fresh ? null : designOf(s); if (!fresh && !old) return { ok: false, why: 'The yards here do not know this hull.' }; const q = quote(w, x, H, r.d, old, lent(s)); return q.ok ? { ok: true, cost: q.credits, work: Math.ceil(q.days), goods: q.goods } : { ok: false, why: q.why }; },
+    parts(w, my, x) { const H = here(w); return H ? { ok: true, parts: Object.fromEntries(Object.keys(PARTS).filter((id) => id !== 'plate').map((id) => { const o = offer(w, x, id, H.f); return [id, o.ok ? '' : o.why]; })) } : { ok: false, why: 'No yard here works for you.' }; },
+    refit(w, my, x, { design } = {}) {
+      const H = here(w), s = mine(w); if (!H) return { ok: false, why: 'No yard here works for you.' }; if (!isOurs(s)) return { ok: false, why: 'The yards here do not know this hull.' }; if (s.state === 'yard') return { ok: false, why: 'Your ship is in the slip already.' }; if (w.sys.me?.meet) return { ok: false, why: 'First answer the ship in front of you.' }; if (s.wear > .05) return { ok: false, why: 'First repair the ship.' }; const r = read(design); if (r.why) return { ok: false, why: r.why }; const was = designOf(s), text = save(was.prize ? { ...r.d, prize: true } : r.d); if (text === save(was)) return { ok: false, why: 'Nothing changes.' }; const q = quote(w, x, H, r.d, designOf(s), lent(s)); if (!q.ok) return { ok: false, why: q.why }; const back = Math.max(0, -q.credits); if (back > (w.money[H.f] || 0)) return { ok: false, why: 'They have no money to pay for your old parts.' }; const no = pay(w, x, H, q, 'refit'); if (no) return { ok: false, why: no };
+      const days = Math.ceil(q.days); if (!days) { x.fit(w.me.ship, [text]); hands(w, x, w.me.ship); return { ok: true, credits: 0 }; } my.jobs.push({ what: 'refit', ship: w.me.ship, at: H.at, design: text, end: w.day + days, back, by: H.f }); x.set(w.me.ship, { state: 'yard' }); return { ok: true, credits: -q.credits, days }; },
+    build(w, my, x, { design } = {}) { const H = here(w); if (!H) return { ok: false, why: 'No yard here works for you.' }; if (my.jobs.filter((j) => j.what === 'build' && j.at === H.at).length >= SLIPS[H.P.kind]) return { ok: false, why: 'All slips here are full.' }; const r = read(design); if (r.why) return { ok: false, why: r.why }; const q = quote(w, x, H, r.d, null); if (!q.ok) return { ok: false, why: q.why }; const no = pay(w, x, H, q, 'ship'); if (no) return { ok: false, why: no }; const end = w.day + Math.ceil(q.days); my.jobs.push({ what: 'build', ship: null, at: H.at, design: save(r.d), end, by: H.f }); return { ok: true, credits: -q.credits, end }; },
+    // go on board of another ship of yours that lies here
+    board(w, my, x, { ship } = {}) { const S = w.ships[ship], s = mine(w); if (!w.me.ship) return { ok: false, why: 'First somebody must pick you up.' }; /* a ship that was taken from you is still in w.me.ship, and you stand where it was */ if (!S || S.own !== 'me' || S.state !== 'fit' || S.at == null || S.at !== (s ? s.at : w.me.at)) return { ok: false, why: 'This ship is not here, or not ready.' }; if (ship === w.me.ship) return { ok: false, why: 'You are on board.' }; if (w.sys.me?.trip || w.sys.me?.meet) return { ok: false, why: 'Not now.' }; x.set('me', { ship }); return { ok: true }; },
+    // a second ship is sold for its parts. Its load stays here with the buyer only when you leave it: so first it must be empty
+    sell(w, my, x, { ship } = {}) { const H = here(w), S = w.ships[ship]; if (!H) return { ok: false, why: 'Nobody buys a ship here.' }; if (!S || S.own !== 'me' || S.at !== H.at || S.state !== 'fit') return { ok: false, why: 'This ship is not here, or not ready.' }; if (!isOurs(S)) return { ok: false, why: 'The yards here do not know this hull.' }; if (lent(S)) return { ok: false, why: 'This ship is a loan of your employer.' }; if (ship === w.me.ship) return { ok: false, why: 'You are on board.' }; if (Object.keys(S.hold).length) return { ok: false, why: 'First unload it.' }; const d = designOf(S), cr = prize(d, d.parts.map(() => S.wear)).worth; if (!x.pay(H.f, 'me', cr, 'ship')) return { ok: false, why: 'They have no money now.' }; x.scrap(ship); return { ok: true, credits: cr }; },
+    move(w, my, x, { ship, good, kg = Infinity } = {}) { const S = w.ships[ship], s = mine(w); if (!S || S.own !== 'me' || !s?.at || S.at !== s.at || ship === w.me.ship) return { ok: false, why: 'This ship is not here.' }; const n = Math.min(kg, S.hold[good] || 0, good === 'nevenite' ? Math.max(0, 260 - (s.hold.nevenite || 0)) : Math.max(0, 3e5 - Object.entries(s.hold).reduce((a, [g, k]) => a + (g === 'nevenite' ? 0 : k), 0))); if (!(n > 0)) return { ok: false, why: 'Nothing can be moved.' }; x.move(ship, w.me.ship, good, n); return { ok: true, kg: n }; },
+  }),
+  asks: { design: (w, my, { ship }) => { const d = designOf(w.ships[ship]); return d && save(d); }, check: (w, my, { design }) => { const r = read(design); if (r.why) return { ok: false, faults: [{ key: 'text', say: r.why }], notes: [] }; const c = check(sheet(r.d)); return { ok: c.ok, faults: c.faults, notes: c.notes, n: plain(c.n) }; } },
+  fight(w, my, x, setup) { for (const l of setup.sides) for (const q of l) { const S = w.ships[q.id]; if (isOurs(S)) q.ship = dataOf(S); } },
+  view(w, my) { const s = mine(w), H = here(w), o = { design: null, check: null, jobs: my.jobs.map((j) => ({ ...j })), ships: Object.keys(w.ships).filter((k) => w.ships[k].own === 'me' && w.ships[k].state !== 'wreck').map((k) => ({ id: k, name: w.ships[k].name, at: w.ships[k].at, active: k === w.me.ship, state: w.ships[k].state })), here: !!H, trust: H ? trust(stands(w, H.f)) : 0 }; if (isOurs(s)) { const d = designOf(s), c = check(sheet(d)); o.design = save(d); o.check = { ok: c.ok, faults: c.faults, notes: c.notes, n: plain(c.n) }; } return o; },
+};
+// numbers for the screen: JSON knows no Infinity
+const plain = (n) => Object.fromEntries(Object.entries(n).filter(([, v]) => typeof v === 'number' || typeof v === 'boolean').map(([k, v]) => [k, v === Infinity ? null : v]));
+function stop(w, my, x, j) { my.jobs.splice(my.jobs.indexOf(j), 1); if (j.ship && w.ships[j.ship]?.state === 'yard') x.set(j.ship, { state: 'fit' }); x.say('yard.lost', { place: j.at, ship: j.ship }); x.stop('yard'); }
+function gone(w, my, x, p) { for (const j of my.jobs.filter((q) => q.at === p)) stop(w, my, x, j); }
