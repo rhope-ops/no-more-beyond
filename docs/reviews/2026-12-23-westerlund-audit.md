@@ -106,7 +106,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 
 ## The scenes and the people
 
-Seen: 74 saved pictures of the elements of the page (state of 2026-12-23, 04:36 Chicago time), the ten kinds of crew, and the pictures of the port parts. These are saved pictures, not new ones, and one picture for each scene, so a doubt can hide in another moment. Sheet: `previews/westerlund/stills/new/audit-scenes.jpg`. No draft yet.
+Seen: 74 of the 245 saved pictures of the page (boarding, holds, docks, gates, gravity, scales, wild places, mining, capital, building, campaign). NOT SEEN: fights, flight, weapons, shields, damage, menus, maps and hub. The pictures are from 2026-12-23, 04:36 Chicago time. Also seen: the ten kinds of crew, and the pictures of the port parts. These are saved pictures, not new ones, and one picture for each scene, so a doubt can hide in another moment. Sheet: `previews/westerlund/stills/new/audit-scenes.jpg`. No draft yet.
 
 | Thing | Key | What is wrong | How sure |
 |---|---|---|---|
