@@ -1,4 +1,4 @@
-# Plan (draft, in review): the sky of every place, from its seed (order of the Maintainer, 2026-12-23, through the coordinator)
+# Plan: the sky of every place, from its seed (order of the Maintainer, 2026-12-23, through the coordinator)
 
 Words of the Maintainer: `docs/specs/westerlund-decisions.md`, "A place looks like what it is". Paths are in `previews/westerlund/`. **[S]** sample.
 
@@ -10,7 +10,7 @@ Words of the Maintainer: `docs/specs/westerlund-decisions.md`, "A place looks li
 **Geometry** (`sky-of.js`, pure). Unit: one hex (1e8 m). Axes: those of the map, x right, z down, y up.
 - *Body*: radius = what the map draws, `GROUND + .35` hexes, so the disc of the map and the ball in the sky are one thing. Half width = asin(R / distance). A giant fills 84 degrees at 5 hexes and 13 degrees at 30.
 - *Height*: a hex is a column. Each hex has a height from its seed: 0 in the kind `ring`, else up to .45 hex over or under the plane [S]. So the ring is a line from inside, and an open band from outside.
-- *Season*: the plane of the field is tilted to the orbit by 4 to 27 degrees for each body [S]. The star keeps its side of the map (its azimuth) and stands that much over or under the plane. Other bodies and the background turn with the same rotation, so all angles between them stay true.
+- *Season*: the plane of the field is tilted to the orbit by 6 to 26 degrees for each body [S]. The star keeps its side of the map (its azimuth) and stands that much over or under the plane. Other bodies and the background turn with the same rotation, so all angles between them stay true.
 - *Star*: direction from `sun(B)`, colour and size from its class, width from the true distance. *Phase*: angle star, body, eye. *Night*: the star is behind the body, tested with the same ball. *Shadow of the ring*: the line to the star crosses the band.
 - *Moons*: the hexes of `plan()`, with a radius of .05 to .3 hex [S]. *Other bodies*: bright points at their true directions.
 - *System*: background, dust, galaxy band and stars come only from the seed of the system. Neighbour systems stand as bright stars in the true direction of their `pos`.
@@ -28,3 +28,16 @@ Words of the Maintainer: `docs/specs/westerlund-decisions.md`, "A place looks li
 **Order.** 1 `sky-of.js` and test · 2 view and speed · 3 fight, with the movement session · 4 map, ship view, station, words · 5 sheet and review.
 
 **Open for the Maintainer** (nobody asks now). 1 Bodies are drawn as large as on the map, about 5 times true size for a gas giant and more for small worlds: REC keep, the map and the sky agree. 2 Strength of the season tilt. 3 How dark a fight in eclipse may be.
+
+## After the review (8 MAJOR, 3 MINOR, all accepted; this part wins)
+
+1. *Ring from inside*: with the eye exactly in the plane nothing is drawn. The rules keep height 0; the picture lifts the eye by .04 hex to the side of the fight, so the ring runs from the horizon down, and the near sheet covers its near part.
+2. *Moon hex*: the eye stands .45 hex beside the moon, and a moon has at most .25. In a fight the near field draws this moon, so the sky leaves it out there.
+3. *Sharp*: a cube alone is too coarse, and the telescope enlarges up to 67 times. So: a small coarse cube, and over it one flat picture in screen size for each camera cut, made in tiles (the method of `show-place.js`).
+4. *Drawing code*: `ball`, `planet` and `ringPicture` come out of `build()` as functions of their own. The old places must give the same pixels before and after. Moons 4 to 10 share three ground maps with another turn.
+5. *The map wins*: the kind of the map sets the type, with warmth held in the range of that kind. Ring edges = the band of the map, half a hex wider on each side, so no ring has width 0.
+6. *Light*: one direction and colour for each film. The shared `SUN` of `stage.js` does not change; every reader is on a list first. In the kind `sun` the rules, the shade rocks and the light take one direction. Contract with the movement session: its `field-body.js` owns matter, ring depth and heading; I fill in body, ring, star and moons.
+7. *Budget*: background, body and ring go into one picture, drawn last behind the depth test, so it costs pixels only where the sky shows. The light map for the hulls is small and made in parts. Each part has its own limit and measure.
+8. *Tests*: undo the tilt and compare with the map; tilt and height have tests of their own; ring place and shadow, moons and neighbours are tested. Some hexes are drawn, and the middle, the size and the lit side of the body are measured in pixels: this finds a mirror. The sheet holds at least 3 bodies with 3 or more hexes each, some of one system.
+9. *Star in front of the player* in about a third of the hexes: a rule for fill and rim light by the angle of the star, tried in 12 such fights.
+10. *`scene()`* keeps its form { seed, family, tags }, and `makeField` takes its sky from `skyOf`. The world has one system today, so neighbours are tested with a made world.
