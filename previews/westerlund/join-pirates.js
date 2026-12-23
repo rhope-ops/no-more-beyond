@@ -72,7 +72,7 @@ function count(w, my, x) { for (const g of my.P.groups) { const have = {}, said 
 function fly(w, my, x, was) { for (const g of my.P.groups) if (g.to && g.to !== was.get(g.id)) for (const s of g.ships) if (w.ships[s.id].at !== g.to) x.go(s.id, g.to, Math.max(1, g.until - w.day)); }
 const goals = (my) => new Map(my.P.groups.map((g) => [g.id, g.to]));
 // how many of them find a place on the ship of the player. Without the crew module: as many as come
-const beds = (w, x, g) => (w.sys.crew ? x.ask('crew', 'beds', { ship: w.me.ship, f: g.ships[0]?.stolen.f }) ?? 0 : 9);
+const beds = (w, x, g) => (w.sys.crew ? Math.min(...g.ships.map((s) => x.ask('crew', 'beds', { ship: w.me.ship, f: s.stolen.f }) ?? 0)) : 9);
 // an order of the player to the group that is here. The money of both sides is one line in the shared books, and only goods that arrive are paid
 function deal(w, my, x, what, o) {
   const g = met(w, my); if (!g) return { ok: false, why: 'No pirates are here.' }; if (what !== 'leave' && (g.to || g !== facing(w, my) && g.at !== here(w))) return { ok: false, why: 'They are not here now.' }; if (what === 'take in' && beds(w, x, g) < 1) return { ok: false, why: 'You have no bed for them.' }; const was = goals(my), W = port(w, my, x), me = self(w, my), old = JSON.stringify({ knows: null, ...g }), had = me.cr, r = act(my.P, W, my.L, g, me, what, o); if (!r.ok) return { ok: false, why: r.says };
