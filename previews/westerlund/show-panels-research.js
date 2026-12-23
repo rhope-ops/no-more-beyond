@@ -1,7 +1,7 @@
 // Xenoform research: a part comes home from a wreck, your faction studies it, and something human comes out. No Xenoform part ever goes on a ship.
 // The first part of this file is pure rules (no page, no 3D), so that a test can import it. All names and numbers are samples.
 import { MODS, Shop, loadKit } from './show-panels-build.js';
-import { range, copy } from './show-panels-research-open.js';
+const open = () => import('./show-panels-research-open.js'), range = (ctx) => open().then((m) => m.range(ctx)), copy = (ctx) => open().then((m) => m.copy(ctx)); // it needs 3D, so it loads late and a test can still import the rules here
 
 // ---------- the rules
 // weeks: how long one turn takes. gain: % learned. cap: nobody learns more than this with it. odds: the chance that something happens. cut: the part is lost
