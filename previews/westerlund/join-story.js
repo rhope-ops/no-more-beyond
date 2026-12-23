@@ -23,12 +23,12 @@ const search = (w) => ({ ...LINKS, ...(w.sys.run?.run && searchLinks(w.sys.run.r
 const links = (w, x) => ({ ...search(w), seat: (q) => x.ask('leaders', 'seat', q) ?? { ok: true } });
 const bank = (s) => s.of || 'spc'; // who pays a player and who is paid. Without a faction: the Guild, which trades with all
 const must = (ok, what) => { if (!ok) throw new Error(`The world refused: ${what}.`); return ok; }; // state and world must never disagree in silence
-function newShip(w, x, s, at) { const old = w.me.ship, id = must(x.ship({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship', own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry'] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } x.make(id, 'nevenite', Math.ceil(burn(w.ships[id]) * 3), 'first tank'); must(x.set('me', { ship: id }), 'your ship'); }
+function newShip(w, my, x, s, at) { const old = w.me.ship, id = must(x.ship({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship', own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry'] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } const gift = Math.ceil(burn(w.ships[id]) * 3); x.make(id, 'nevenite', gift, 'first tank'); must(x.set('me', { ship: id }), 'your ship'); my.loan = { kg: (my.loan?.ship === old ? my.loan.kg : 0) + gift, had: vault(w), ship: id }; }
 // what changed in the state goes to the world. A faction that cannot pay now pays later (step)
 function apply(w, my, x, a, b, ship, how) {
   if (b.money > a.money) { if (!x.pay(bank(a), 'me', b.money - a.money, 'story')) my.owed.push([bank(a), b.money - a.money]); } else if (b.money < a.money) must(x.pay('me', w.money[bank(a)] == null ? null : bank(a), a.money - b.money, 'story'), 'your payment');
   for (const f of F) if (b.standing[f] !== a.standing[f]) x.stand(f, 'me', (b.standing[f] - a.standing[f]) * TEN, 'story'); // where the leaders keep the standing, they hear it as a deed and decide
-  if (ship) newShip(w, x, b, w.me.at); else { if (b.crew !== a.crew) x.set(w.me.ship, { crew: b.crew }); if (b.hull < a.hull) x.harm(w.me.ship, (a.hull - b.hull) / 100); }
+  if (ship) newShip(w, my, x, b, w.me.at); else { if (b.crew !== a.crew) x.set(w.me.ship, { crew: b.crew }); if (b.hull < a.hull) x.harm(w.me.ship, (a.hull - b.hull) / 100); }
   for (const [k, v] of Object.entries(b.pairs)) if (a.pairs[k] !== v) { const [p, q] = k.split('|'); x.say(`story.${v}`, { a: p, b: q }); }
   if (b.of !== a.of) { x.set('me', { faction: b.of }); x.say('story.turn', { to: b.of }); } if (b.leads && !a.leads) x.say('story.seat', { faction: b.leads, how, body: b.body, claim: b.claim });
   if (b.work !== a.work) x.say('story.work', { work: b.work, faction: bank(b) }); if (b.end) x.say('story.end', { end: b.end });
@@ -93,9 +93,9 @@ export default {
   acts: {
     begin(w, my, x, q) {
       const { bg, family, save } = q || {};
-      if (my.state) return { ok: false, why: 'This game has begun already.' }; if (!Object.hasOwn(BACKGROUNDS, bg ?? '')) return { ok: false, why: 'Choose a background.' }; if (family && !Object.hasOwn(BACKGROUNDS[bg].families || {}, family)) return { ok: false, why: 'Choose one of the four families.' }; const old = save == null ? null : readSave(JSON.stringify(save)); if (old && !old.ok) return { ok: false, why: old.why };
+      if (my.state) return { ok: false, why: 'This game has begun already.' }; if (w.sys.me?.trip || !w.me.at) return { ok: false, why: 'Finish your trip first.' }; if (!Object.hasOwn(BACKGROUNDS, bg ?? '')) return { ok: false, why: 'Choose a background.' }; if (family && !Object.hasOwn(BACKGROUNDS[bg].families || {}, family)) return { ok: false, why: 'Choose one of the four families.' }; const old = save == null ? null : readSave(JSON.stringify(save)); if (old && !old.ok) return { ok: false, why: old.why };
       const s = my.state = begin({ bg, family, save: old?.save, seed: w.seed }), at = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === s.own) || w.me.at || Object.keys(w.places)[0], had = w.money.me ?? 0;
-      x.set('me', { faction: s.own }); newShip(w, x, s, at); if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
+      x.set('me', { faction: s.own }); newShip(w, my, x, s, at); if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
       for (const f of F) { const d = s.standing[f] * TEN - stands(w, f); if (d) x.stand(f, 'me', d, 'start'); } x.say('story.begin', { bg, faction: s.own, body: s.body, leaders: s.leaders }); cast(w, my, x); provide(w, my, x); return { ok: true };
     },
     end(w, my, x, r) {
