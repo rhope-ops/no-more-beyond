@@ -25,12 +25,17 @@ const nine = (sound, names) => names.split(' ').map((n, i) => [n, [`${sound}.${i
 const ORDERS = Object.fromEntries([
   ...nine('defense-order', 'order-dodge order-roll order-overcharge order-barrage order-decoy order-sand order-vent order-drop order-raise order-seal'), ...nine('fight-state', 'go-fight go-auto go-flee time-runs time-stops victory defeat in-sight'),
   ...nine('gun-load', 'load-rail load-laser load-spine load-beam'), ...nine('debris-bounce', 'bounce-plate bounce-frame bounce-pipe bounce-large'), ...nine('intel-desk', 'intel-report intel-refit intel-hunt intel-lie'), ...nine('screen-tap', 'tap-build tap-research tap-crew tap-fleet tap-menu tap-flight tap-combat'),
-  ...nine('uic-weapon', 'uic-pulse uic-lance uic-rail'), ...nine('uic-engine', 'uic-idle uic-burn uic-survey'), ...nine('uic-alarm', 'uic-attention uic-danger uic-clear'), ...nine('asi-weapon', 'asi-needle asi-cut asi-volley asi-strike'), ...nine('asi-engine', 'asi-idle asi-turn asi-near'), ...nine('asi-alarm', 'asi-offer asi-target asi-verdict'),
+  ...nine('uic-weapon', 'uic-pulse uic-lance uic-rail'), ...nine('uic-engine', 'uic-idle uic-burn uic-survey'), ...nine('uic-arms', 'uic-beam uic-spine uic-cells uic-guard uic-cutter'), ...nine('uic-drive', 'uic-jump uic-probe'), ...nine('uic-alarm', 'uic-attention uic-danger uic-clear'), ...nine('asi-weapon', 'asi-needle asi-cut asi-volley asi-strike'), ...nine('asi-engine', 'asi-idle asi-turn asi-near'), ...nine('asi-alarm', 'asi-offer asi-target asi-verdict'),
 ]);
+// The heavy set (tools/music/westerlund_heavy.py; the page picks version and distance in sound-bus.js). It takes the place of the old files under the same names. Third value: seconds of one beat of the loop
+const HEAVY = {
+  ...Object.fromEntries(Object.entries({ rail: 'rail rail2 rail3', spine: 'spine', siege: 'particle particle2 heat', laser: 'laser', launch: 'launch volley', pd: 'pd pop pop2', shield: 'shield shield2', hull: 'hit heavy', impact: 'boom boom2 inside', death: 'broken chain', reactor: 'reactor', charge: 'charge' }).flatMap(([f, l]) => l.split(' ').map((n) => [n, [`heavy-${f}.1`]]))),
+  flak: ['heavy-flak.1', .8, 1.3333], flak2: ['heavy-flak.1', .8, 1.3333], slab: ['heavy-hull.1', .8], laser: ['heavy-laser.1', .8], pop: ['heavy-pd.1', .8], pop2: ['heavy-pd.1', .8], heat: ['heavy-siege.1', .8],
+};
 // the hidden weapons of The Congress and of the Navy in the Ships tab: [name, level, shortest pause in seconds]
 export const WORLD_SHIPS = { 'cng-mouth': ['cng-mouth', .9, .5], 'cng-shut': ['cng-shut', .9, .5], 'jsn-open': ['jsn-open', .9, .5], 'jsn-shut': ['jsn-shut', .9, .5] };
-export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]])), ...Object.entries(CONGRESS), ...Object.entries(CREWS), ...Object.entries(ORDERS)]);
-export const WORLD_LEAD = {  'planets.6': .5, 'sky.8': .7, 'wild.7': 1.9, 'sky.5': 1.5 };
+export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]])), ...Object.entries(CONGRESS), ...Object.entries(CREWS), ...Object.entries(ORDERS), ...Object.entries(HEAVY)]);
+export const WORLD_LEAD = { 'heavy-reactor.1': .52, 'planets.6': .5, 'sky.8': .7, 'wild.7': 1.9, 'sky.5': 1.5 };
 
 // the same words again every `step` seconds, for a film without an end (ten minutes)
 const every = (step, from, words, to = 600) => { const l = []; for (let t = from; t < to; t += step) l.push(`${t.toFixed(2)} ${words}`); return l.join('; '); };
