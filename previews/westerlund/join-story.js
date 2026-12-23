@@ -12,7 +12,7 @@ import { burn } from './game-map.js';
 
 const F = VOCAB.faction, TEN = 10, CREW = { tiny: 2, small: 14, large: 60, capital: 200, sovereign: 600 }; // CREW: sample, for a hull that the fights do not know
 const TAGS = new Map(CONTENT.map(([id, name, t]) => [id.replaceAll('/', '-'), { model: id, name, tags: t.replaceAll('?', '').split(' ') }])), hull = (model) => model.replaceAll('/', '-');
-const STOCK = { nevenite: 20000, parts: 2e6, plate: 2e6, fuel: 1e6, food: 2e6 }; // sample: kg in a port that the story makes, so that nobody is stuck there
+const STOCK = { nevenite: 2000, parts: 2e6, plate: 2e6, fuel: 1e6, food: 2e6 }; // sample: kg in a port that the story makes, so that nobody is stuck there. Nevenite: the economy session asked for 2,000, more would halve the price
 const key = (f) => [f, 'me'].sort().join('|'), mine = (w) => w.ships[w.me.ship], stands = (w, f) => w.standing[key(f)] ?? 0;
 // the state with the numbers that the world holds now
 const craft = (w, s) => { const h = mine(w)?.hull; return !h || h === hull(s.ship) ? s.ship : TAGS.get(h)?.model || h; }; // after a rescue the ship can be another one

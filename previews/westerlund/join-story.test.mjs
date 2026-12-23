@@ -46,7 +46,7 @@ test('a new game with the save of an old one is harder, and a fight gets the num
 test('a port that the story makes sells fuel, and the player leaves it with the real way of travel', () => {
   const g = create({ seed: 1, systems: ALL, guard: true }), x = g.x('test'), old = new Set(Object.keys(g.w.places)); g.act('story', 'begin', { bg: 'nmb.pilot' }); let port = null;
   for (const id of ['nmb.both-sides', 'nmb.nine-names', 'nmb.proxy-fight', 'uic.the-ward', 'nmb.hold', 'uic.eight-came-back']) { Object.assign(my(g).state, { at: id }); my(g).cast = null; g.day(); }
-  const made = Object.keys(g.w.places).filter((p) => !old.has(p) && g.w.places[p].kind !== 'field'); assert.ok(made.length, 'the story made a port'); for (const p of made) assert.ok(g.w.places[p].store.nevenite > 1000, p);
+  const made = Object.keys(g.w.places).filter((p) => !old.has(p) && g.w.places[p].kind !== 'field'); assert.ok(made.length, 'the story made a port'); for (const p of made) { assert.ok(g.w.places[p].store.nevenite > 1000, p); assert.ok(g.w.places[p].own, 'a port without an owner has no market'); }
   port = made.find((p) => g.w.places[p].own === 'nmb') || made[0]; x.stand('me', g.w.places[port].own, 50, 'test'); fly(g, port); const s = g.w.ships[g.w.me.ship]; x.use(g.w.me.ship, 'nevenite', s.hold.nevenite, 'test'); x.pay(null, 'me', 1e7); const b = g.act('trade', 'buy', { good: 'nevenite', kg: 200 }); assert.ok(b.ok, b.why); const to = Object.keys(g.view().me.ways).find((p) => !g.view().me.ways[p].no); const a = g.act('me', 'go', { to }); assert.ok(a.ok, a.why);
 });
 test('after a rescue with a borrowed ship the mission gives the promised ship, and the screen shows the true one', () => {
