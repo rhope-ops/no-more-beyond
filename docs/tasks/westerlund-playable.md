@@ -59,13 +59,13 @@ Rules of 2026-12-23 (order of the coordinator, all in `battle.js`; `play-choice.
 
 | Place | By hand | Auto | Escape |
 |---|---|---|---|
-| open (c1) | 69 to 88% | 30 to 34% | 70% |
-| rocks (l1) | 65 to 73% | 27 to 39% | 60 to 70% |
-| ambush (a1) | 82 to 97% | 20 to 38% | 50 to 62% |
-| start ship (yard1) | 75% | 0% | 53% |
-| large ship (yard2) | 85 to 93% | 10 to 15% | 56 to 64% |
+| open (c1) | 69 to 88% | 28 to 45% | about 55 to 65% |
+| rocks (l1) | 65 to 83% | 27 to 39% | 60 to 70% |
+| ambush (a1) | 82 to 97% | 20 to 38% | 50 to 68% |
+| start ship (yard1) | 75 to 83% | 0% | 53% |
+| large ship (yard2) | 85 to 94% | 10 to 30% | 56 to 80% |
 
-The start ship has one laser and no shield: against the usual Union outfit it lost all 40 fights, also at a twentieth of the arms. So its first enemy has few arms, aims at vital parts and sends no boarders (`RAIDER`). Auto wins nothing there. In the open and in both yard places the start distance changes by up to 25% from game to game (`vary`), because without it a small change of the enemy flipped most fights.
+The start ship has one laser and no shield: against the usual Union outfit it lost all 40 fights, also at a twentieth of the arms. So its first enemy has few arms, aims at vital parts and sends no boarders (`RAIDER`). Auto wins nothing there. In the open and in both yard places the start distance changes by up to 25% from game to game (`vary`; the first game has the distance of the place), and the choice screen counts its trials at the distance of the fight that it shows. Reason: without it a small change of the enemy flipped most fights. At one fixed distance an escape is often all or nothing.
 - Price: the usual plan of a good captain wins 85% against the Federation and 81% against the Reach (47 and 53% before). Their own habits must get stronger, not their mass.
 
 Not done: small groups, the frame rate on a graphics card, a test with a person.

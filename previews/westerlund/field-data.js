@@ -20,7 +20,7 @@ const big = (x, z, r, a = 0, y = 0) => ({ balls: [[x, y, z, r * .82], [x + Math.
 const RAIDER = { missiles: 'never', rail: 'vital', laser: 'vital', guard: true };
 export const PLACES = {
   // nothing in the way: to learn
-  c1: { seed: 11, ships: ['nmb-P-role5', 'exu-P-role5'], mass: 1.41, vary: .25, jump: [22.8, 12], plan: { style: 'full' }, fit: { missiles: .3, rail: 1.5, mass: 1.1 }, at: [[0, 0], [16000, 0]], yaw: [Math.PI / 2 - .5, Math.PI * .72], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
+  c1: { seed: 11, ships: ['nmb-P-role5', 'exu-P-role5'], mass: 1.41, vary: .25, jump: [23, 12], plan: { style: 'full' }, fit: { missiles: .3, rail: 1.5, mass: 1.1 }, at: [[0, 0], [16000, 0]], yaw: [Math.PI / 2 - .5, Math.PI * .72], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
   // a ship from the builder ('own') against a Union ship of its size. The start ship has one laser and no shield, so its first enemy has few arms and sends no boarders
   yard1: { seed: 5, ships: ['own', 'exu-P-role1'], mass: .05, vary: .25, jump: [16.2, 6], at: [[0, 0], [14000, 0]], yaw: [Math.PI / 2 - .4, Math.PI * .7], rocks: [], enemy: { style: RAIDER }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
   yard2: { seed: 5, ships: ['own', 'exu-P-role5'], mass: .38, vary: .25, jump: [15.75, 3], at: [[0, 0], [16000, 0]], yaw: [Math.PI / 2 - .4, Math.PI * .72], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },

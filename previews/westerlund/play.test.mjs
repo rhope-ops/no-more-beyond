@@ -1,7 +1,7 @@
 // node --test previews/westerlund/play.test.mjs   What a player knows and orders (play-plan.js). No drawing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FieldBattle, outfit, match, captain } from './field-battle.js';
+import { FieldBattle, outfit, match, captain, start } from './field-battle.js';
 import { HULLS } from './play-ships.js';
 import { defenses, turns, trial, add, empty, jump, range } from './play-choice.js';
 import { sight, forecast } from './sight.js';
@@ -47,6 +47,7 @@ test('an escape in each place fails in a fair part of the fights and costs parts
   const run = (id, own) => { const ships = outfit(id, { ...HULLS, own }), t = empty(); for (let i = 0; i < 40; i++) add(t, turns(trial(id, ships, 'flee', { seed: 51000 + i * 13 }))); console.log(`# escape in ${id}: ${t.good} of 40, ${(t.lost / 40).toFixed(1)} parts lost`); return t; };
   for (const id of ['c1', 'l1', 'a1']) { const t = run(id), [all, bare] = PLACES[id].jump; assert.ok(t.good >= 12 && t.good <= 34, `${id}: ${t.good}`); assert.ok(t.lost / 40 >= 2); assert.ok(all >= LEAVE_IN && bare >= BARE, id); } for (const [id, s] of [['yard1', START], ['yard2', LARGE]]) { const y = run(id, toShip(s, 'Test')); assert.ok(y.good >= 10 && y.good <= 30, `${id}: ${y.good}`); } }); // the yard places jump sooner than the usual rule, so that a first ship with thin armor has a chance
 test('a good plan by hand is clearly better than auto in each place, also in the ambush', () => { for (const id of ['c1', 'l1', 'a1']) { const ships = outfit(id, HULLS), n = 24; let hand = 0, alone = 0; for (let i = 0; i < n; i++) { const m = match(id, ships, { seed: 88000 + i * 19, sims: false }); for (let k = 0; k < 30 && !m.b.over; k++) { m.next(); m.b.turn([m.own, m.enemy]); } hand += m.b.over?.winner === 0; alone += turns(trial(id, ships, 'auto', { seed: 88000 + i * 19 })).good; } console.log(`# ${id}: by hand ${hand}, auto ${alone} of ${n}`); assert.ok(hand >= n * .6, `${id}: ${hand}`); assert.ok(hand - alone >= n * .25, `${id}: ${hand}, ${alone}`); } });
+test('the trials of the choice screen start where the fight on the screen starts', () => { const far = start('c1', 28); assert.notEqual(far[1][0], PLACES.c1.at[1][0]); assert.deepEqual(start('c1', PLACES.c1.seed), PLACES.c1.at); for (const seed of [7001, 7014]) assert.equal(match('c1', outfit('c1', HULLS), { seed, at: far, sims: false }).b.d, match('c1', outfit('c1', HULLS), { seed: 28, sims: false }).b.d); assert.deepEqual(start('l1', 99), PLACES.l1.at); });
 test('an enemy that runs does not turn around', () => { const b = fight(2, { d: 30000 }), close = (l) => l.some((o) => o.do === 'burn' || o.do === 'go'); assert.ok(close(captain(b, 1, { style: 'closein', cover: 'peek' }).orders)); b.sides[1].flee = 1; assert.ok(!close(captain(b, 1, { style: 'closein', cover: 'peek' }).orders)); });
 test('a defense that the page offers works, and one that it refuses would do nothing', () => {
   const done = (b, o, log) => ({ dodge: () => log.some((e) => e.kind === 'miss' && e.by === 'dodge' || e.shift > 0), roll: () => log.some((e) => e.do === 'roll' && !e.failed), overcharge: () => log.some((e) => e.do === 'overcharge'), barrage: () => log.some((e) => e.do === 'barrage') })[o](), seen = { dodge: [0, 0], roll: [0, 0], overcharge: [0, 0], barrage: [0, 0] };

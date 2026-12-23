@@ -108,10 +108,12 @@ export { LIGHT, slugTime };
 
 // the ships of one version with their arms. hulls: id -> plain ship data (shipdata.js)
 export const outfit = (id, hulls) => PLACES[id].ships.map((s, k) => { const q = hulls[s], H = HABITS[q.fleet]; if (s === 'own') return q; if (k) return armed(q, PLACES[id].mass ? { ...H, mass: PLACES[id].mass } : H); const { mass, ...fit } = { ...FIT, ...PLACES[id].fit }; return armed(q, { ...H, mass, fit: { ...H.fit, ...fit } }); });
+// where both ships start. The first game (the seed of the place) has the distance of the place; later ones vary it (vary in field-data.js). Who counts trials for one fight on the screen gives match() the `at` of that fight
+export const start = (id, seed) => { const L = PLACES[id]; if (!L.vary || seed == null || seed === L.seed) return L.at; let x = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d); x = Math.imul(x ^ (x >>> 12), 0x297a2d39); const far = 1 + L.vary * (((x ^ (x >>> 15)) >>> 0) / 2 ** 31 - 1); return [L.at[0], L.at[1].map((q, i) => L.at[0][i] + (q - L.at[0][i]) * far)]; };
 // style: a plan for the player's crew. Without it the crew plays the good plan of the place (plan in field-data.js). null: a person plays
 // The fight of one version: the place, two ships, and for each turn first the plan of the other captain, then the plan of the player's own crew. The page and the hand trials use this one
 export function match(id, ships, { seed, style, see, ...o } = {}) {
-  const L = PLACES[id], from = seed ?? L.seed, far = 1 + (L.vary || 0) * (((from * 2654435761) >>> 0) / 2 ** 31 - 1), at = [L.at[0], L.at[1].map((x, i) => L.at[0][i] + (x - L.at[0][i]) * far)], b = new FieldBattle(ships, { seed: from, at, yaw: L.yaw, roll: [.12, -.1], rocks: L.rocks, knows: L.enemy.knows ? [1] : [], ...(L.jump && { leave: L.jump[0], bare: L.jump[1] }), skill: [.7, .6], ...o }), D = ships.map((s) => habit(HABITS[s.fleet], b.r));
+  const L = PLACES[id], b = new FieldBattle(ships, { seed: seed ?? L.seed, at: start(id, seed), yaw: L.yaw, roll: [.12, -.1], rocks: L.rocks, knows: L.enemy.knows ? [1] : [], ...(L.jump && { leave: L.jump[0], bare: L.jump[1] }), skill: [.7, .6], ...o }), D = ships.map((s) => habit(HABITS[s.fleet], b.r));
   return { id, place: L, b, D, enemy: null, next() { this.enemy = captain(b, 1, { ...L.enemy, style: L.enemy.style === 'habit' ? D[1] : L.enemy.style }).orders; const own = style === null ? { v: (see || ((x) => x))(sight(b, 0, this.enemy), b), orders: [] } /* a player: nobody plans for this side */ : captain(b, 0, { ...(style ? { style, cover: L.rocks.length ? 'peek' : null } : { style: 'full', ...L.plan }), see }, this.enemy); this.view = own.v; this.own = own.orders; return this; } };
 }
 
