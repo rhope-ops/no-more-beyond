@@ -1,0 +1,48 @@
+// The playable fight as sound: it turns what the rules report (battle.js, tell()) and what the player orders into names of sounds. No drawing, no rules.
+//   const ear = new FightEar();  view.heard = ear.heard
+//   ear.log(entry)      each entry of the log of the fight, at the moment when the picture shows it
+//   ear.order(k, q)     each order of the player: 'choose', 'fight' or 'guard', 'dodge'
+//   ear.mode(name)      'film': time runs. 'plan': time stands still
+//   ear.end(win)        true, false, or null for no winner
+// One sound stands for a whole salvo: each name has a shortest pause, so that many shots never become a rattle. Side 0 is the player: it is loud and near. Side 1 is far.
+// Also here: what the weapons of the ship in view do (own-fire.js), and the pieces that bounce (fx-core.js)
+const REST = { rail: .5, launch: 1.4, pop: .6, shield: .45, shield2: .45, slab: .5, glance: .5, hit: .6, rock: .8, laser: 2.4, emp: 1.2, warn: 6 };
+const ORDER = new Set(['dodge', 'roll', 'overcharge', 'barrage', 'decoy', 'sand', 'vent', 'drop', 'raise', 'seal']), now = () => performance.now() / 1000;
+const BEAM = { laser: ['laser', .5], lance: ['heat', .7], beam: ['particle2', .7], emp: ['emp', .8] };
+
+export class FightEar {
+  // the files that the page loads before the fight starts, so that no first shot is silent
+  static names = ['rail', 'launch', 'pop', 'pop2', 'shield', 'shield2', 'slab', 'glance', 'hit', 'shear', 'snap', 'down', 'back', 'laser', 'warn', 'in-sight', 'time-runs', 'time-stops', 'go-fight', 'go-auto', 'go-flee', 'tap-combat', 'victory', 'defeat', ...[...ORDER].map((k) => `order-${k}`)];
+  constructor(clock = now) { this.heard = []; this.last = new Map(); this.clock = clock; }
+  say(name, level = 1, pan = 0) { const t = this.clock(); if (t - (this.last.get(name) ?? -99) < (REST[name] ?? .25)) return; this.last.set(name, t); this.heard.push([name, level, pan]); if (this.heard.length > 8) this.heard.shift(); }
+  log(e) {
+    const mine = e.side === 0, near = mine ? 1 : .5, pan = mine ? -.15 : .3;
+    if (e.kind === 'launch') e.what === 'slug' ? this.say('rail', .75 * near, pan) : this.say('launch', .7 * near, pan);
+    else if (e.kind === 'flak') this.say('pop', .5 * near, pan); else if (e.kind === 'decoyed') this.say('pop2', .5 * near, pan);
+    else if (e.kind === 'stopped') this.say(mine ? 'shield' : 'shield2', .8 * near, pan); else if (e.kind === 'plate') this.say(mine ? 'slab' : 'glance', .7 * near, pan); else if (e.kind === 'hit') this.say('hit', .8 * near, pan); else if (e.kind === 'rock') this.say('rock', .4, pan);
+    else if (e.kind === 'lost') this.say(mine ? 'shear' : 'snap', mine ? .9 : .6, pan); else if (e.kind === 'hull') this.say('bendhull', .5 * near, pan); else if (e.kind === 'ship') this.say('broken', near, pan);
+    else if (e.kind === 'shield') this.say(e.on ? 'back' : e.why === 'full' ? 'down' : 'power', near * .9, pan);
+    else if (e.kind === 'beam' && e.on) this.say(...(BEAM[e.arm] || BEAM.laser).map((v, i) => (i ? v * near : v)), pan);
+    else if (e.kind === 'heat' && e.hot && mine) this.say('warn', .6); else if (e.kind === 'stun') this.say('power2', .6 * near, pan); else if (e.kind === 'aboard' && !e.lost) this.say('ram', near, pan);
+    else if (e.kind === 'sight' && e.on && mine) this.say('in-sight', .8); else if (e.kind === 'order' && ORDER.has(e.do) && !e.failed) this.say(`order-${e.do}`, mine ? 1 : .3, pan);
+  }
+  order(k, q) { if (k === 'choose') this.say(`go-${q}`, .9); else if (k === 'go') return; else if (k === 'move' && q === 'flee') this.say('go-flee', .8); else this.say('tap-combat', k === 'guard' ? .9 : .7); }
+  mode(m) { if (m === 'film') this.say('time-runs', .8); else if (m === 'plan' && !['go-fight', 'go-auto', 'go-flee'].some((n) => this.clock() - (this.last.get(n) ?? -99) < 1)) this.say('time-stops', .8); }
+  end(win) { this.say(win ? 'victory' : win === false ? 'defeat' : 'time-stops', .9); }
+}
+
+// the ship in view fires (own-fire.js): what: 'load', 'shot', 'open' or 'shut' (a slit), 'doors' (all doors), kind: rail, laser, spine, beam or cell
+const LOAD = { rail: 'load-rail', laser: 'load-laser', spine: 'load-spine', beam: 'load-beam' }, SHOT = { rail: ['rail', .9], laser: ['laser', .6], spine: ['spine', 1], beam: ['particle2', .8], cell: ['volley', .7] };
+const PAUSE = { cell: 2.6, rail: .55, laser: 1.2, spine: 1, beam: 1.2, open: 1.5, shut: 1.5, doors: 3 }, went = new Map(); // seconds: one sound for a whole salvo
+export function gunSound(what, kind, fleet, t = now()) {
+  const id = what === 'load' ? `load-${kind}` : what === 'shot' ? kind : what; if (t - (went.get(id) ?? -99) < (what === 'load' ? 1 : PAUSE[id] ?? .5) && t >= (went.get(id) ?? 0)) return null; went.set(id, t);
+  if (what === 'doors') return fleet === 'jsn' ? ['jsn-open', .8] : fleet === 'cng' ? ['cng-mouth', .8] : null; if (what === 'open' || what === 'shut') return [`cng-${what}`, .7]; if (what === 'load') return LOAD[kind] ? [LOAD[kind], .8] : null;
+  return fleet === 'cng' && kind !== 'cell' ? [kind === 'rail' || kind === 'spine' ? 'cng-slug' : 'cng-shot', .9] : SHOT[kind];
+}
+
+// flying pieces that touch a hull. bounced(): fx-core.js tells the second of its own clock and the size in metres. touches(t): that clock goes on. fallen(): what has touched since the last call. A large piece at most each 1.8 s, a small one each 2.6 s and never two of the same kind in a row: more would be a rattle
+const DUE = [], OUT = [], SMALL = ['bounce-plate', 'bounce-frame', 'bounce-pipe']; let rest = -9, kind = 0;
+export const bounced = (t, size) => { if (size < .6) return; DUE.push([t, size]); if (DUE.length > 60) DUE.shift(); };
+export const touches = (t) => { if (t < rest - 1) rest = -9; for (let i = DUE.length - 1; i >= 0; i--) { const [s, size] = DUE[i]; if (s > t) { if (s > t + 60) DUE.splice(i, 1); continue; } DUE.splice(i, 1); if (t - s < .2 && t - rest > (size > 6 ? 1.8 : 2.6)) { rest = t; if (OUT.length < 4) OUT.push([size > 6 ? 'bounce-large' : SMALL[kind = (kind + 1) % 3], size > 6 ? .55 : .3, (s * 13 % 1) - .5]); } } };
+export const fallen = () => OUT.splice(0);
+export const clearTouches = () => { DUE.length = OUT.length = 0; rest = -9; };

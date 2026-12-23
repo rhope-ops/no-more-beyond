@@ -66,6 +66,6 @@ const porter = (k, x, z, ry, o = {}) => k.at(x, 0, z, (q) => { const y = .5; q.l
 export const models = { P: {
   rig1: ['Clean Extraction', 'Mining oversuit, 2 m tall, for one xenohuman. Boots with nevenite field plates hold it to any rock at any angle and take the recoil; the laser on the reactor pack cuts out only the ore. A robot porter, 1.2 m long, carries it in two sealed cases. No More Beyond does not carry gravel', (k) => {
     suit(k, 0); porter(k, -.55, -1.05, .25); k.info.free = 2; }],
-  rig2: ['Hostile Takeover', 'Boarding oversuit, 2 m tall, the same suit with a second layer on the chest and the legs. The unit on the forearm makes a field that stops fragments; the laser takes locks, guns and key systems out in single cuts. The robot beside it opens doors with a probe', (k) => {
+  rig2: ['Unsolicited Bid', 'Boarding oversuit, 2 m tall, the same suit with a second layer on the chest and the legs. The unit on the forearm makes a field that stops fragments; the laser takes locks, guns and key systems out in single cuts. The robot beside it opens doors with a probe', (k) => {
     suit(k, 1); porter(k, -.35, -1.05, .1, { arm: 1 }); k.info.free = 2; }],
 } };

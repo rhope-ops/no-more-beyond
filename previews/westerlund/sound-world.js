@@ -20,10 +20,17 @@ const CREWS = {
   'grip-rock': ['legs-grip.1'], 'grip-hull': ['legs-grip.2'], 'grip-flesh': ['legs-grip.3'], 'cut-rock': ['crew-laser.1', .8], 'cut-plate': ['crew-laser.2', .8], 'cut-pack': ['crew-laser.3', .8], 'torn-pulled': ['module-torn.1'], 'torn-cut': ['module-torn.2'], 'torn-eaten': ['module-torn.3'],
   'jsn-lid': ['navy-lid-open.1'], 'jsn-slit': ['navy-lid-open.2'], 'jsn-open': ['navy-lid-open.3'], 'jsn-lid-shut': ['navy-lid-shut.1'], 'jsn-slit-shut': ['navy-lid-shut.2'], 'jsn-shut': ['navy-lid-shut.3'],
 };
+// The playable fight, own guns, debris, intelligence, screens, UIC and ASI (tools/music/westerlund_sfx_orders.py)
+const nine = (sound, names) => names.split(' ').map((n, i) => [n, [`${sound}.${i + 1}`]]);
+const ORDERS = Object.fromEntries([
+  ...nine('defense-order', 'order-dodge order-roll order-overcharge order-barrage order-decoy order-sand order-vent order-drop order-raise order-seal'), ...nine('fight-state', 'go-fight go-auto go-flee time-runs time-stops victory defeat in-sight'),
+  ...nine('gun-load', 'load-rail load-laser load-spine load-beam'), ...nine('debris-bounce', 'bounce-plate bounce-frame bounce-pipe bounce-large'), ...nine('intel-desk', 'intel-report intel-refit intel-hunt intel-lie'), ...nine('screen-tap', 'tap-build tap-research tap-crew tap-fleet tap-menu tap-flight tap-combat'),
+  ...nine('uic-weapon', 'uic-pulse uic-lance uic-rail'), ...nine('uic-engine', 'uic-idle uic-burn uic-survey'), ...nine('uic-alarm', 'uic-attention uic-danger uic-clear'), ...nine('asi-weapon', 'asi-needle asi-cut asi-volley asi-strike'), ...nine('asi-engine', 'asi-idle asi-turn asi-near'), ...nine('asi-alarm', 'asi-offer asi-target asi-verdict'),
+]);
 // the hidden weapons of The Congress and of the Navy in the Ships tab: [name, level, shortest pause in seconds]
 export const WORLD_SHIPS = { 'cng-mouth': ['cng-mouth', .9, .5], 'cng-shut': ['cng-shut', .9, .5], 'jsn-open': ['jsn-open', .9, .5], 'jsn-shut': ['jsn-shut', .9, .5] };
-export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]])), ...Object.entries(CONGRESS), ...Object.entries(CREWS)]);
-export const WORLD_LEAD = { 'planets.6': .5, 'sky.8': .7, 'wild.7': 1.9, 'sky.5': 1.5 };
+export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]])), ...Object.entries(CONGRESS), ...Object.entries(CREWS), ...Object.entries(ORDERS)]);
+export const WORLD_LEAD = {  'planets.6': .5, 'sky.8': .7, 'wild.7': 1.9, 'sky.5': 1.5 };
 
 // the same words again every `step` seconds, for a film without an end (ten minutes)
 const every = (step, from, words, to = 600) => { const l = []; for (let t = from; t < to; t += step) l.push(`${t.toFixed(2)} ${words}`); return l.join('; '); };
@@ -54,6 +61,8 @@ export const WORLD_FILMS = {
   'wild-c1': line(bed('cabc~', .6), every(17, 4, 'wild-c1~ .8')), 'wild-l1': line(bed('cabl~', .6), every(21, 5, 'wild-l1 .8')), 'wild-a1': line(bed('caba~', .5), every(14.14, 6, 'wild-a1 .9')), // the star of place 22 turns once in 14.14 s
   'wild-c2': line(bed('farc', .4), every(18, 5, 'wild-c2 .7')), 'wild-l2': line(bed('cabl~', .5), every(19, 4, 'wild-l2 .8')), 'wild-a2': line(bed('fara', .4), every(22, 5, 'wild-a2 .8')),
   'wild-c3': line(bed('cabc~', .5), every(17, 5, 'wild-c3 .7')), 'wild-l3': line(bed('cabl~', .5), every(11, 4, 'wild-l3 .8')), 'wild-a3': line(bed('caba~', .5), every(16, 4, 'wild-a3~ .8')),
+  // ---------- screens and maps that say themselves what happens: only the bed. field: the fight (sound-fight.js)
+  ...Object.fromEntries(['field-c1 conc', 'field-l1 conl', 'field-a1 cona', 'intel-c1 conc', 'intel-l1 conl', 'intel-a1 cona', 'works-c1 cabc~', 'works-l1 cabl~', 'works-a1 cabc~', 'build-c1 conc', 'build-l1 conl', 'build-a1 cona', 'research-c1 conc', 'research-l1 conl', 'research-a1 cona', 'crew-c1 cabl~', 'fleet-l1 conl', ...NINE.flatMap((v) => [`menu-${v} far${v[0]}`, `flight-${v} cab${v[0]}~`, `combat-${v} con${v[0]}`])].map((x) => x.split(' ')).map(([k, b]) => [k, bed(b, .4)])),
   // ---------- charts and screens: here only the bed, and in the hub and the dock the part that is shown first. The rest comes from the film itself
   ...Object.fromEntries(['hex', 'map'].flatMap((e) => NINE.map((v) => [`${e}-${v}`, bed(`con${v[0]}`, .5)]))),
   ...Object.fromEntries(['hub', 'dock'].flatMap((e) => NINE.map((v) => [`${e}-${v}`, line(bed(`con${v[0]}`, .4), `.8 ${e}-${v} .7`)]))),

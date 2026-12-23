@@ -129,7 +129,7 @@ const FACE = {
   fold: 'float D=1e4,rim=0.,on=0.;vec3 pull=vec3(0.);for(int i=0;i<12;i++){float a=uHit[i].w;if(a<0.)continue;float R=uInf[i].x,g=uInf[i].y,s=clamp(a/1.15,0.,1.),e=clamp((a-g*.42)/(g*.58),0.,1.);s=s*s*s*(s*(s*6.-15.)+10.);s*=1.-e*e*e*(e*(e*6.-15.)+10.);vec3 v=uHit[i].xyz*uR-q;float d=length(v);rim+=exp(-pow(d/R-a*.62,2.)*60.)*exp(-a*1.5)*smoothstep(0.,.3,a)*.3;if(s<.001)continue;float x=max(0.,1.-d*d/(R*R*s*s+1.)),sd=d-R*s;pull+=v/R*x*x*(3.-2.*x);float h=max(22.-abs(D-sd),0.)/22.;D=min(D,sd)-h*h*h*22./6.;on=max(on,smoothstep(0.,.3,s));}float fw=max(fwidth(D),.6),w=smoothstep(fw,-fw,D)*on;rim+=(exp(-D*D/7.)*.9+exp(-abs(D)/9.)*.32)*on;vec3 r=refract(-V,normalize(N+pull*1.5),.62);if(dot(r,r)<.01)r=reflect(-V,N);vec3 s=textureLod(uSky,vec3(-r.x,r.yz),0.).rgb;c=(s*1.5+uC*.02)*w+uC*rim*.4;k=w;',
 };
 // the sounds of a film, by its own seconds (names: sound-cues.js)
-export const cued = (make, cues) => (ctx) => Object.assign(make(ctx), { cues });
+export const cued = (make, cues) => async (ctx) => Object.assign(await make(ctx), { cues });
 export class Shield {
   constructor(scene, actor, face, o = {}) { const b = actor.box, r = b.getSize(V()).multiplyScalar(.5), pad = o.pad ?? Math.min(r.y, r.z) * .7; this.c = b.getCenter(V()); this.r = V(r.x * (o.lx ?? 1.12) + pad, r.y * (o.ly ?? 1.15) + pad, r.z * (o.lz ?? 1.15) + pad); this.a = actor; this.n = 0;
     this.u = { uHit: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 0, -1)) }, uInf: { value: Array.from({ length: 12 }, () => new THREE.Vector2(1, 1)) }, uC: { value: V(...(o.c || [.5, .8, 1.2])) }, uD: { value: V(...(o.d || [10, 0, 0])) }, uR: { value: this.r }, uT: { value: 0 }, uA: { value: 0 }, uSky: { value: scene.background } };

@@ -30,3 +30,4 @@
 - Quests by hand: `quests-hand.js`. Frames: `quests-frames.js`. Training missions, the fight and its cost: `training.js` (a screen calls `start`, `tick`, `judge`, `outcome`).
 - Tests: `tags.test.mjs`, `variety.test.mjs`, `training.test.mjs`.
 - Open: `shipdata.js` table `NAMED` has no line for the new module names. No page panel or screen shows tags, quests or missions yet.
+- Two new factions: `factions.js` (crew stories, diplomacy lines, deals, the ASI and UIC rules), quests in `quests-hand.js` and `quests-frames.js`, tests `factions.test.mjs`. UIC ships are the old white NMB models (tag in `tag-models.mjs`; ids stay `nmb/...`). ASI has no models yet: `quest-world.js` makes its ships from tags.

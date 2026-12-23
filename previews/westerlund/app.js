@@ -14,6 +14,7 @@ import { dress, UNIT } from './colony.js';
 import { paintShip, bare } from './livery.js';
 import { makeWorld, setting } from './world.js';
 import { OwnFire } from './own-fire.js';
+import { gunSound } from './sound-fight.js';
 import { canLaunch, makeWing } from './launch.js';
 import { STATES as LIFE, States } from './states.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -21,7 +22,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { putRef } from './scale-bar.js';
-import { FLEETS, SHELVES, catalog, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, SOUNDS } from './data.js';
+import { FLEETS, SHELVES, catalog, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, SOUNDS, wasKey } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const [k, v] of Object.entries(props.attr || {})) e.setAttribute(k, v); e.append(...kids.filter((x) => x != null)); return e; };
@@ -36,10 +37,11 @@ const same = (a = {}, b = {}) => FIELDS.every((f) => (a[`${f}t`] || 0) === (b[`$
 // One database call may hang: give up after 15 s and try again later.
 const within = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 15000))]);
 const picks = Object.fromEntries(Object.entries(store.get('wl-picks', {})).map(([k, v]) => [k, newer(v)])), queue = new Set(); let db = null, loaded = false, sending = false, local = true, later, ready = false;
-const pick = (k) => ((picks[k]?.rt || 0) < (AGAIN[k] || 0) ? '' : picks[k]?.r || ''); // the pick to show: none for a version made again since
-const grade = (k) => ((picks[k]?.qt || 0) < (AGAIN[k] || 0) ? '' : picks[k]?.q || ''); // the finish, by the same rule
+const rec = (k) => { const w = wasKey(k); return w && picks[w] ? newer(picks[w], picks[k]) : picks[k]; }; // a ship that changed its faction keeps its picks and its note
+const pick = (k) => ((rec(k)?.rt || 0) < (AGAIN[k] || 0) ? '' : rec(k)?.r || ''); // the pick to show: none for a version made again since
+const grade = (k) => ((rec(k)?.qt || 0) < (AGAIN[k] || 0) ? '' : rec(k)?.q || ''); // the finish, by the same rule
 const status = (t) => { $('#saved').textContent = t; };
-const count = () => { const v = Object.keys(picks).map(pick), n = (r) => v.filter((p) => p === r).length; return `${n('y')} yes · ${n('m')} maybe · ${n('n')} no · ${Object.keys(picks).filter(grade).length} rated`; };
+const count = () => { const moved = new Set(Object.keys(picks).map(wasKey)), all = Object.keys(picks).filter((k) => !moved.has(k)), v = all.map(pick), n = (r) => v.filter((p) => p === r).length; return `${n('y')} yes · ${n('m')} maybe · ${n('n')} no · ${all.filter(grade).length} rated`; };
 const tell = () => status(`${count()} · ${db && loaded ? (queue.size ? (sending ? 'saving' : 'waiting to save') : 'saved') : db ? (local ? 'saved in this browser; Claude cannot read it yet' : 'not saved yet, trying again') : local ? 'saved in this browser' : 'not saved: this browser blocks storage'}`);
 function keepLocal() { const other = store.get('wl-picks', {}); for (const [k, v] of Object.entries(other)) picks[k] = newer(picks[k], v); local = store.set('wl-picks', picks); }
 // Edits made in this browser and not stored yet: { key: { r: edit id, n: edit id } }. Such a field wins over the database whatever the clocks say.
@@ -60,7 +62,7 @@ async function sync() {
   } catch { soon(8000); }
   sending = false; if (!ready) { ready = true; noteSync(); } tell();
 }
-function save(key, change, wait = 0) { const p = newer(picks[key]), t = Math.max(Date.now(), ...FIELDS.map((f) => p[`${f}t`] + 1)), c = {}; for (const f in change) Object.assign(c, { [f]: change[f], [`${f}t`]: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
+function save(key, change, wait = 0) { const p = newer(rec(key)), t = Math.max(Date.now(), ...FIELDS.map((f) => p[`${f}t`] + 1)), c = {}; for (const f in change) Object.assign(c, { [f]: change[f], [`${f}t`]: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
 addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
 addEventListener('pagehide', () => { sync(); });
 const TABS = ['ships', 'structures', 'combat', 'world', 'interface', 'music', 'sounds'];
@@ -72,9 +74,9 @@ function paint() { for (const w of $$('.rate')) for (const b of w.querySelectorA
   for (const c of $$('.cell')) c.className = `cell${c.classList.contains('shot') ? ' shot' : ''} r-${pick(c.dataset.key)}`;
   for (const b of $$('#fleets button')) { const f = b.dataset.f.slice(3), x = catalog(f).filter((q) => q.fresh && q.sec === sec() && !pick(`fleet2-${f}-${q.set}-${q.key}`)).length; $('small', b).textContent = x ? `${x} new` : ''; } }
 (async () => { keepLocal(); tell(); const free = setTimeout(() => { ready = true; noteSync(); }, 15000); try { db = await window.claude?.use?.('db'); } catch { db = null; } clearTimeout(free); if (!db) { ready = true; noteSync(); } tell(); if (db) sync(); })();
-function noteBox(key, label) { const t = el('textarea', { rows: 2, value: picks[key]?.n || '', id: `note-${key}`, readOnly: !ready }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
+function noteBox(key, label) { const t = el('textarea', { rows: 2, value: rec(key)?.n || '', id: `note-${key}`, readOnly: !ready }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
 // Each key press is stored before anything else runs, so the stored text is always the newest: also in a box that has the focus, and in a second tab.
-function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = picks[t.dataset.note]?.n || ''; if (t.value !== n) t.value = n; } }
+function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = rec(t.dataset.note)?.n || ''; if (t.value !== n) t.value = n; } }
 
 // ---------- state
 const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kind: 'ship', lang: 'A', n: '3', motion: null, gun: 'missile', place: 0, ...store.get('wl-state', {}) };
@@ -162,7 +164,7 @@ async function rebuild() {
   try {
     if (S.view === 'nine') { const got = [], all = cells(); for (const q of all) { L.textContent = `Building: ${got.length} of ${all.length}`; await breathe(); if (me !== job) return; got.push(await ship(S.f, q.id, q.c)); if (me !== job) return; } clear(); shown = got; for (const g of got) { g.visible = false; scene.add(g); } }
     else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.lang, K3(), S.kind !== 'port'); if (me !== job) return; if (S.kind === 'port') { await openPort(me, g, L); if (me !== job) return; } else { clear(); if (g.userData.fleet && S.kind !== 'mod' && !g.userData.colony) { g.userData.arm(); g.userData.fresh = true; } shown = [g]; scene.add(g); settleIn(g); allBox.copy(g.userData.box); if (S.kind === 'struct' && g.userData.fleet) life = { s: new States(THREE, g, { scene, fleet: S.f.slice(3), kind: /^[a-z]+/.exec(item().key)[0], calm, capital: item().key === 'colony1' }), id: 'work', x: 0, play: false }; } }
-    else { const g = []; for (const c of NS().map(key)) { L.textContent = `Building the ships: ${g.length} of ${NS().length}`; await breathe(); if (me !== job) return; g.push(await ship(S.f, 'N', c)); } if (colony()) for (const c of ['station3', 'ship4']) if ((await loadMod(S.f)).models.A?.[c]) g.push(await ship(S.f, 'A', c)); if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
+    else { const g = []; for (const c of NS().map(key)) { L.textContent = `Building the ships: ${g.length} of ${NS().length}`; await breathe(); if (me !== job) return; g.push(await ship(S.f, 'N', c)); } if (colony()) for (const [l, c] of [['A', 'station3'], S.f === 'f2-nmb' ? ['P', 'ship3'] : ['A', 'ship4']]) if ((await loadMod(S.f)).models[l]?.[c]) g.push(await ship(S.f, l, c)); if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
       const H = half(), real = (q) => (colony() && !q.userData.unit ? 1 / UNIT : 1), W = Math.max(...g.slice(0, H).map((q) => q.userData.len * real(q))), gap = W * .16; (H < g.length ? [0, H] : [0]).forEach((o) => { let y = 0; for (let i = Math.min(H, g.length - o) - 1; i >= 0; i--) { const q = g[o + i], s = o ? 1 : real(q), b = q.userData.box; q.scale.setScalar(s); const h = (b.max.y - b.min.y) * s; q.position.set(o ? gap / 2 - b.min.x * s : -gap / 2 - W - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); y += h + W * .055; scene.add(q); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); } }); }
     if (S.view === 'size' && colony()) { // the capital on the left, the rest in a column beside it
       const at = (q, x, y) => { const b = q.userData.box, s = q.scale.x; q.position.set(x - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); }, tall = (q) => (q.userData.box.max.y - q.userData.box.min.y) * q.scale.y, [big, ...rest] = shown, gap = big.userData.len * .07, H = rest.reduce((n, q) => n + tall(q) + gap, -gap); let y = Math.max(0, (tall(big) - H) / 2) + H; allBox.makeEmpty(); at(big, 0, Math.max(0, (H - tall(big)) / 2)); for (const q of rest) { y -= tall(q); at(q, big.userData.box.max.x - big.userData.box.min.x + gap * 1.5, y); y -= gap; } }
@@ -209,7 +211,7 @@ function act(dt) {
   if (living()) { if (on) { const n = life.s.length(life.id); if (n && life.play) { life.x = Math.min(1, life.x + sec / n); if (life.x === 1) life.play = false; life.s.at(life.x); } life.s.step(sec); if (life.play && (life.dark = (life.dark || 0) + sec) > .2) { life.dark = 0; R.shadowMap.needsUpdate = true; } go = true; } if (on || dirty) lifeLine(); }
   else for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
   if (S.view === 'one') { const b = shown[0].userData.box, d = Math.max(b.min.distanceTo(allBox.min), b.max.distanceTo(allBox.max)); if (d > .5) { const k = on ? 1 - Math.exp(-sec * 2.6) : 1; allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (d < 1) allBox.copy(b); light(allBox); dirty = true; } }
-  if (own && on && own.step(sec)) { go = true; dirty = true; }
+  if (own && on && own.step(sec)) { go = true; dirty = true; } if (own?.told.length) for (const [w, k] of own.told.splice(0)) { const q = gunSound(w, k, S.f.slice(3)); if (q) sound.say(...q); }
   if (wing && on && !wing.over) { const was = wing.line; wing.step(sec); wing.play(sound); if (wing.line !== was) status(wing.line); go = true; dirty = true; }
   if (world && on) world.userData.step(shown[0].userData.st.t);
   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
@@ -351,7 +353,7 @@ function player(file, label, right, name) { const b = el('button', { className: 
 au.addEventListener('timeupdate', () => { if (on) $('i', on).style.width = `${au.currentTime / (au.duration || 1) * 100}%`; }); au.addEventListener('ended', stop);
 const secs = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 // form: 'full' is a complete track, without it the piece is a sketch. version 2 was made after the notes on version 1, which stays beside it
-function piece(m, title, label, d) { const n = m.version > 1 ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`), el('p', { textContent: `${m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }
+function piece(m, title, label, d) { const n = m.version > 1 && !m.part ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`), el('p', { textContent: `${m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }
 fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replaceChildren(...CUES.map(([id, title, sub]) => el('div', { className: 'cue' }, el('div', {}, el('h3', { textContent: title }), el('p', { textContent: sub })), ...(M.some((x) => x.cue === id && x.form !== 'full') ? DIRECTIONS : []).map(([d, dn]) => { return el('div', { className: 'pieces' }, ...M.filter((x) => x.cue === id && x.form !== 'full' && DIR_SLUG[x.direction] === d && !OUT.has(`music-${id}-${d}${x.version > 1 ? `-${x.version}` : ''}`)).map((m) => piece(m, title, dn, d))); }), ...M.filter((x) => x.cue === id && x.form === 'full').map((m) => el('div', { className: 'whole' }, piece(m, title, m.part || 'Full track', 'full')))))); paint(); noteSync(); }).catch(() => { $('#cues').textContent = 'The music is not on this page yet.'; });
 soundRows().then((X) => { $('#fx').replaceChildren(...SOUNDS.flatMap(([g, head]) => { const l = [...new Set(X.filter((x) => (x.group || '') === g).map((x) => x.sound))]; return l.length ? [el('h2', { textContent: head }), ...l] : []; }).map((s) => { if (s instanceof Node) return s; const L = X.filter((x) => x.sound === s), t = L[0].title.replace(' (bed)', ', continuous'); return el('div', { className: 'fx' }, el('h3', { textContent: t }), ...[['A', 'Your hull'], ['B', 'Film']].map(([w, wn]) => el('div', { className: 'world' }, el('h4', { textContent: wn }), ...L.filter((x) => x.world === w && !OUT.has(`sfx-${s}-${w}${x.version}`)).map((x) => { const key = `sfx-${s}-${w}${x.version}`; return el('div', { className: x.round > 1 ? 'v new' : 'v' }, player(cut(x.file), x.idea.split(/[:;]/)[0], '', `${t}, ${wn}, version ${x.version}: ${x.idea}`), rate(key, `${t} ${wn} ${x.version}`)); })))); })); paint(); }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
 
