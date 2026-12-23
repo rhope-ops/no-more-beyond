@@ -20,3 +20,5 @@ test('one seed gives one fight, by hand and auto, and the fight leaves wrecks an
 });
 
 test('the places made by hand stay as they are', () => { assert.deepEqual(Object.keys(PLACES).sort(), ['a1', 'c1', 'c2', 'l1', 'yard1', 'yard2']); assert.ok(Object.values(PLACES).every((p) => !p.made)); });
+
+test('the words of the world (field() in game-hex.js) all give a field, and a wreck without a place gets the same place each time', () => { for (const kind of ['quiet', 'rocks', 'ice', 'dust', 'gas', 'ring', 'moon', 'wreck', 'cache', 'signal', 'place']) { const c = { kind, what: kind === 'place' ? 'gate' : null, own: null, dust: .2, body: { seed: 4, family: 'belt', tags: [] }, left: [{ kind: 'wreck', id: 's9', hull: 'exu-P-role5' }] }, a = makeField({ content: c, seed: 'y1.b3:4,-2', ships: ships(), war: false }); assert.deepEqual(makeField({ content: c, seed: 'y1.b3:4,-2', ships: ships(), war: false }), a); assert.equal(a.rocks.filter((q) => q.left).length, 1, kind); const b = fightIn(a, outfit(a, HULLS), { seed: 3 }).b; for (const S of b.sides) assert.ok(hullGap(b.rocks, S, S.at[0], S.y, S.at[1]) > 60, kind); } });
