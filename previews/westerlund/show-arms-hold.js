@@ -315,7 +315,7 @@ async function closedNet(ctx) {
 
 // l3. Cords that grow out of the hull, take hold and pull in turns
 async function sinew(ctx) {
-  const f = await open(ctx, { loop: 22, still: 12.2, fov: 30, sky: { a: '#080608', b: '#40262c', c: '#2a3324', dust: .65 }, sun: 1, fill: 1.6 }), st = await style('mma'), a = await f.ship('nmb', 'A', 'ship1', { set: quiet }), big = await f.extra('mma', 'A', 'ship1', { burn: .7 }), fx = f.fx, g = girth(a), N = 52, K_ = 19, GAPZ = -128;
+  const f = await open(ctx, { loop: 22, still: 12.2, fov: 30, sky: { a: '#080608', b: '#40262c', c: '#2a3324', dust: .65 }, sun: 1, fill: 1.6 }), st = await style('mma'), a = await f.ship('nmb', 'P', 'ship1', { set: quiet }), big = await f.extra('mma', 'A', 'ship1', { burn: .7 }), fx = f.fx, g = girth(a), N = 52, K_ = 19, GAPZ = -128;
   const foot = new Flock(f, st, N, (k) => { for (let i = 0; i < 6; i++) { const w = i / 6 * PI * 2 + rnd(i) * .7, l = 1 + rnd(i + 9) * 1.3, c = Math.cos(w), s = Math.sin(w); k.tube([[.5, c * .1, s * .1], [.26, c * l * .4, s * l * .4], [.06, c * l * .8, s * l * .8], [-.05, c * l * 1.25, s * l * 1.25]], .13, 'skin', M.grown, { n: 10, k: 6 }); } k.ball(.35, 0, 0, .42, 'skin', M.grown, 1.2, 8); }, {}), wires = new Wires(f, N * K_ * 3 + N * 3, { color: '#3a1d18', lay: .3, gloss: .9 }), T = new Ties(N * K_, N * K_ + N * 3, 8), P = V(), P2 = V(), d = V(), e = V(), hostB = {}, prey = {}, L = [], web = []; let pickd = null, now = 0, broke = 0;
   const cells = skin(a).filter((c) => c.kind !== 'loose' && Math.hypot(c.p.y, c.p.z) > g.at(c.p.x, Math.atan2(c.p.z, c.p.y)) * .74), SNAP = [7.4, 7.7, 8.3, 8.6, 9.4, 9.7, 10.4, 11.3, 11.6, 12.6], pulse = (w) => Math.max(0, Math.sin((w - 5.2) * 1.9)) ** 2;
   f.start = () => {

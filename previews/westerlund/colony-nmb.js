@@ -1,5 +1,6 @@
 // NMB: white ceramic, sealed on all sides, black carbon and a violet lamp. Each climate has its own ball
 import { M, KM, TAU, LIT, DIM, bx, hab, spoke, lathe, shell, dome, towns, beads, beam, boat, quay, lift, scaffold, stock, land, glass, traffic, sparks } from './colony.js';
+import { lean } from './lean.js';
 const CW = [.34, .08, 0, 2], CER = [.34, .08, 0, 1], CARB = [.5, .35, 0, 1], NEV = [.7, 0, .55, 0], LUSH = { tone: '#5f8a45', wood: '#1f4a2a', field: '#93a35a', lamp: '#ffd9a8', air: '#9fb2d8' };
 // a sealed ball that turns: land round its waist, a window band on each side of it, white caps. a, b: window from and to, as turns from the pole
 const world = (k, x, R, g0, way, o = {}) => k.at(x, 0, 0, (q0) => hab(q0, 0, R, g0, (g) => { const A = .07, B = .15, n = o.n || 144, D = (a, b, m, r = R) => dome(0, r, a, b, m).reverse(), t = R * .018, tl = R > 400 ? 1 : .5;
@@ -36,3 +37,5 @@ const order = (k) => { const R = 520, D = (a, b, m, r = R) => dome(0, r, a, b, m
 export const colonies = {
   colony1: ['No Fixed Address', 'A sealed ball of 20 km on a black spine. Seven million people, no flag', clean], colony2: ['Five Climates', 'Five sealed balls, each with its own weather. A million live there', five], colony3: ['On Order', 'The ball is half tiled. 300,000 people build it, on time', order],
 };
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ K: colonies }, { Kcolony2: 1150 });

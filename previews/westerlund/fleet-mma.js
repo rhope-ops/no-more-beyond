@@ -2,6 +2,7 @@
 // Good at first look, wrong at the second. The tells on every ship: a real drive flame and radiators, a docking ring, mirror symmetry, an exact step
 // between the ribs, bolts and welds at the roots, windows that were painted over, a reactor in the usual place, and cables to the "grown" parts.
 import { M } from './kit.js';
+import { lean } from './lean.js';
 import { guide, holds } from './yard.js';
 import { patch } from './arms-mma.js';
 export const pal = { arms: 'mma', suit: '#b9b4a4', ore: '#5a4c40', hull: '#bdb6a4', hull2: '#3b3f44', dark: '#17151b', trim: '#8b8579', skin: '#2b2631', grey: '#5b5660', old: '#7c7e7a', rad: '#3d3c42', tank: '#8b8678', truss: '#565a5e', window: '#ffd9a0', bay: '#ffe2b8', engine: '#ffc48a', fold: '#9cc9cc', heart: '#7fa9ae', beacon: '#fff1da', lens: '#1f3038', hot: '#6a2a16', c1: '#6e5846', c2: '#4a5c66', c3: '#77716a', c4: '#5a4b62' };
@@ -183,3 +184,6 @@ export const models = {
 };
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [18, 20, 1, 2.8, 0, 3], Aship2: [-212, 29.8, 1, 5.6, 0, 6], Aship3: [-476, 149.9, 1, 6.3, 0, 6.4], Acraft2: [-52, 12.8, 1, 2.8, 0, 3], Bship1: [-36, 13.8, 2, 2.8, 0, 3], Bship2: [-137, 34.6, 2, 5.6, 0, 6], Bship3: [295, 121.8, 4, 8.4, 0, 9], Bcraft2: [29, 26, 2, 2.8, 0, 3] });
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Aship1: 161, Aship2: 506, Aship3: 1352, Aship4: 2939, Acraft1: 22, Acraft2: 162, Acraft3: 14, Astation1: 403, Astation2: 1108, Astation3: 3888,
+  Bship1: 179, Bship2: 568, Bship3: 1368, Bship4: 2895, Bcraft1: 20, Bcraft2: 178, Bcraft3: 14, Bstation1: 367, Bstation2: 1172, Bstation3: 3603 });

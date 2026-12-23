@@ -1,5 +1,6 @@
 // NMB Corp, the roles: ships for one job each. Same white ceramic, black glass and sealed cores as the fleet (fleet-nmb.js); the small helpers are repeated here because the fleet file does not export them.
 import { fits as gunFits, spot } from './gun-fit.js';
+import { lean } from './lean.js';
 import { M } from './kit.js';
 import './arms-nmb.js';
 const U = Math.PI * 2, G = M.glass, CER = [.34, .08, 0, 1], CW = [.34, .08, 0, 2], SM = [.3, .08, 0, 0], CARB = [.5, .35, 0, 1], LIT = [.2, 0, .8, 0], NEV = [.7, 0, .55, 0];
@@ -191,3 +192,5 @@ export const roles = {
     k.radial(3, (q) => { flask(q, -2.15, .5, 0, .24, .5); bar(q, -2.1, .2, 0, .3, .5, .12, 'hull2', M.bare); }); k.cyl(-2.7, -1.6, .26, .26, 0, 0, 'dark', M.bare, 'oct'); k.cyl(-2.72, -2.6, .72, .72, 0, 0, 'hull', CER); hush(k, -2.7, 0, 0, .4, 1); k.sensor(-1.2, .78, 0, .5); k.marks.reactor = [-2.1, 0, 0]; k.marks.bridge = [1.6, 0, 0]; k.mod('reactor', 'Power cell', -2.1, 0, 0, .4); }],
 };
 gunFits('nmb', { R: roles });
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ R: roles }, { Rrole1: 103, Rrole2: 100, Rrole3: 102, Rrole4: 271, Rrole5: 263, Rrole6: 269, Rrole7: 612, Rrole8: 639, Rrole9: 262, Rrole10: 1469, Rrole11: 36, Rrole12: 2, Rrole13: 6 });

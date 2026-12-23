@@ -6,6 +6,7 @@
 //   w.play(sound), w.line, w.free()                its sounds, one line of text about what happens, and the end. free() puts every parked fighter back
 // The flight is made one time, at the start: a place and an attitude for each fighter, four times a second (TRACK). A picture only reads between two of them, so it costs almost nothing and makes no objects.
 // How a faction flies is a line in WINGS and a pattern in FORMS. One instanced mesh for each type of fighter; all light is in the three pools of Fx
+import { edgeData } from './plating.js';
 import { THREE, SUN, hullMaterial } from './stage.js';
 import { mouths } from './mouths.js';
 import { gather } from './fx-gather.js';
@@ -23,6 +24,8 @@ export const WINGS = {
   gfd: { foe: ['f2-mma', 'P', 'ship3'], form: 'ranks', out: [60, 2.4], gap: .95, lost: 6, sound: 2, fire: 'rail', flame: [1.5, 1.15, .75], pitch: 9, eye: [48, -150, 60], land: [16, -74, 36], wide: 8, say: (n, l) => `${n - l} of ${n} fighters are home, in rank. ${l} places in the rank are empty.` },
   // men and women at the stick: flights of four, nobody holds the line quite straight, and they go in closer than they should
   exu: { foe: ['f2-mma', 'P', 'ship2'], form: 'loose', near: 13, out: [60, 2.6], flight: [[0, 0, 0], [-17, 2, 19], [-15, -2, -18], [-33, 3, 37]], room: [150, 46, 120, 62], wob: 3.4, spread: 2.6, lost: 6, sound: 1, fire: 'rail', flame: [1.5, 1.2, .9], pitch: 48, eye: [120, 60, 150], land: [70, 40, 70], wide: 70, say: (n, l) => `${n - l} of ${n} pilots are home. ${l} seats are empty tonight.` },
+  // the carrier comes apart into its fighters. Nobody says a word, and nobody counts the losses
+  asi: { foe: ['f2-gfd', 'A', 'ship2'], form: 'shoal', near: 9, out: [120, 1.8], lost: 7, pace: 1.3, sound: 4, fire: 'rail', flame: [.16, .2, .3], pitch: 9, eye: [170, 40, -110], land: [150, 40, 70], wide: 90, say: (n, l) => `${n - l} of ${n} came back. The other ${l} were the weapon.` },
   // no light and no word: all leave in the same second, fly in one flat line and fire in the same second
   jsn: { foe: ['f2-gfd', 'B', 'ship2'], form: 'wedge', near: 8, out: [70, 2.2], step: { fighter1: [0, 9, 0, 14] }, lost: 2, sound: 2, fire: 'rail', flame: [.16, .22, .34], pitch: 8, eye: [90, 34, 60], land: [70, 16, 38], wide: 52, say: (n, l) => `${n - l} of ${n} are home. Nobody spoke.` },
   // a gang: everyone flies the own way, and they are friends, so nobody hits a friend
@@ -94,7 +97,7 @@ export class Wing {
   }
   // one mesh out of all parts of a fighter, with the surface of its fleet
   model(type, g) {
-    const u = g.userData, N = { position: 3, normal: 3, color: 3, mat: 4 }, l = u.parts.filter((p) => p.geo), out = {}; g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(); for (const [k, z] of Object.entries(N)) { const a = new Float32Array(l.reduce((s, p) => s + p.geo.attributes[k].array.length, 0)); let o = 0; for (const p of l) { a.set(p.geo.attributes[k].array, o); if (z === 3 && k !== 'color') { M.multiplyMatrices(inv, p.node.matrixWorld); for (let i = 0; i < p.geo.attributes[k].array.length; i += 3) { P0.fromArray(a, o + i); k === 'position' ? P0.applyMatrix4(M) : P0.transformDirection(M); P0.toArray(a, o + i); } } o += p.geo.attributes[k].array.length; } out[k] = a; }
+    const u = g.userData, l = u.parts.filter((p) => p.geo), N = { position: 3, normal: 3, color: 3, mat: 4, ...edgeData(l) }, out = {}; g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(); for (const [k, z] of Object.entries(N)) { const a = new Float32Array(l.reduce((s, p) => s + p.geo.attributes[k].array.length, 0)); let o = 0; for (const p of l) { a.set(p.geo.attributes[k].array, o); if (z === 3 && k !== 'color') { M.multiplyMatrices(inv, p.node.matrixWorld); for (let i = 0; i < p.geo.attributes[k].array.length; i += 3) { P0.fromArray(a, o + i); k === 'position' ? P0.applyMatrix4(M) : P0.transformDirection(M); P0.toArray(a, o + i); } } o += p.geo.attributes[k].array.length; } out[k] = a; }
     const geo = new THREE.BufferGeometry(); for (const [k, z] of Object.entries(N)) geo.setAttribute(k, new THREE.BufferAttribute(out[k], z)); geo.computeBoundingBox(); geo.computeBoundingSphere(); const home = l[0].home.mat, mat = hullMaterial(null, { burn: true }, home.userData.u), box = geo.boundingBox, jets = u.parts.flatMap((p) => p.engines).map((e) => [e.p.x, e.p.y, e.p.z, e.r]);
     const guns = mouths(g).filter((m) => ['rail', 'spine', 'laser', 'beam'].includes(m.kind)).map((m) => ({ p: m.of.p, d: m.of.d, r: m.r, beam: m.kind === 'laser' || m.kind === 'beam' })); u.held = (u.held || 0) + 1; return { type, g, geo, mat, box, size: box.getSize(V()), mid: box.getCenter(V()), guns, jets: jets.length ? jets : [[box.min.x * .8, 0, 0, .5]] };
   }
@@ -191,7 +194,7 @@ export class Wing {
   losses(t) { const { fx, lost } = this; let n = 0; for (let i = 0; i < lost.length; i++) { const c = lost[i], a = t - c.dead; if (a < -1.5 || a > 4) continue; if (a < .05) { if (n++ > 2) continue; const m = this.guard(c); if (!m) continue; this.where(c, t, P1); GUN.muzzle.copy(m.p); burst(fx, GUN, P1, t + i * .13, sat((a + 1.5) * 4)); } else { this.where(c, c.dead, P0); this.where(c, c.dead + .1, P1); D.copy(P1).sub(P0); const v = D.length() * 10; D.normalize(); P0.addScaledVector(D, v * .55 * (1 - Math.exp(-a * 1.1))); popped(fx, P0, D, a, .8, c.i + 3); } } }
   guard(c) { if (c.guard !== undefined) return c.guard; const l = ['guard', 'laser', 'rail'].map((k) => mouths(this.foe, k)).find((q) => q.length) || []; this.where(c, c.dead - .5, P1); let b = null, d = 1e9; for (const m of l) { m.now(); P2.copy(P1).sub(m.p); const q = P2.length(); P2.divideScalar(q); const e = q - 700 * P2.dot(m.d); if (e < d) { d = e; b = m; } } return c.guard = b; }
 
-  play(sound) { const { cues, t } = this; if (!this.warm && sound.ctx) { this.warm = true; for (const n of new Set(cues.map((c) => c[1]))) { const f = one(n); if (f) sound.get(f[0]); } } // the files first, so that none comes late
+  play(sound) { const { cues, t } = this; if (!this.warm && sound.ctx) { this.warm = true; for (const n of new Set(cues.map((c) => c[1]))) { const f = one(n); if (f) sound.fetchAll(f[0]); } } // the files first, so that none comes late
     while (this.heard < cues.length && cues[this.heard][0] <= t) { const [s, name, level, pan] = cues[this.heard++], f = one(name); if (f && t - s < .4) sound.play(f[0], level * f[1], pan); } }
   free() { this.berths.free(); this.fx.dispose(); this.root.removeFromParent(); this.foe.removeFromParent(); this.foe.position.set(0, 0, 0); this.foe.rotation.y = 0; this.foe.userData.held--; for (const T of Object.values(this.types)) { T.g.userData.held--; T.m.dispose(); T.geo.dispose(); T.mat.dispose(); } if (this.u.hides && this.u.st.want) this.u.show(false); this.over = true; }
 }
@@ -203,5 +206,5 @@ const craftOf = async (f, key) => { const l = catalog(f).filter((q) => q.key ===
 const foeOf = async ([fleet, set, key]) => { const f = fleet.slice(3); if (catalog(f).some((q) => q.set === set && q.key === key) || (await setsOf(f))[set]?.[key]) return [fleet, set, key]; const q = catalog(f).find((x) => x.type === 'Cruiser') || catalog(f)[0]; return [fleet, q.set, q.key]; };
 export async function makeWing({ scene, group, fleet, ship }) {
   const S = WINGS[fleet]; if (!S || !canLaunch(group)) return null; const craft = []; for (const type of new Set(group.userData.info.berths.map((b) => b.type))) craft.push([type, await ship(`f2-${fleet}`, ...await craftOf(fleet, type))]); const foe = await ship(...await foeOf(S.foe));
-  const w = new Wing(scene, group, fleet, craft, foe); if (fleet === 'cng') { const { dress } = await import('./fleet-cng.js'); for (const T of Object.values(w.types)) dress(THREE, { userData: { info: {} }, add() {}, traverse: (f) => f(T.m) }); } return w;
+  const w = new Wing(scene, group, fleet, craft, foe); if (fleet === 'cng' || fleet === 'asi') { const { dress } = await import(`./fleet-${fleet}.js`); for (const T of Object.values(w.types)) dress(THREE, { userData: { info: {} }, add() {}, traverse: (f) => f(T.m) }); } return w;
 }

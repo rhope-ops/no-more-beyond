@@ -2,7 +2,7 @@
 import { Port, TICK } from './port.js';
 import { PortView, STATE } from './port-view.js';
 import { berthing, fitted, measuring, racks } from './port-site.js';
-import { CLASSES, GOODS, GUESTS, SIZES, WORKERS } from './port-data.js';
+import { CLASSES, GOODS, GUESTS, SIZES, WORKERS, DRIVEN } from './port-data.js';
 
 const VIEWS = [['all', 'Station'], ['berth', 'Berth'], ['work', 'Work'], ['ship', 'Ship'], ['crew', 'Shuttle']], SPEEDS = [1, 4, 16];
 const WARM = 420;                                                   // seconds that a new port has already lived when it opens
@@ -10,7 +10,7 @@ const SLICE = 9;                                                    // milliseco
 const cr = (n) => `${Math.round(n).toLocaleString()} cr`;
 
 // the present ships of a fleet whose first sets are not in use any more: two small ones, the freighter and one capital ship. The hulls for war between them have no free way over the hold
-const NOW = { exu: [['role1', 'role3'], ['role6'], ['role7']] };
+const NOW = { exu: [['role1', 'role3'], ['role6'], ['role7']], nmb: [[], ['role6'], []], mma: [['ship1', 'ship5'], ['ship2', 'role6'], ['ship3', 'ship7']] }; // No More Beyond trades with one freighter only: its other hulls are for war and have no hold
 const hulls = (f, n, both) => { const q = NOW[f.slice(3)]; return q ? q[n - 1].slice(0, both ? 2 : 1).map((key) => ({ lang: 'P', key })) : (both ? ['A', 'B'] : ['A']).map((lang) => ({ lang, key: `ship${n}` })); }, sets = (f) => (NOW[f.slice(3)] ? ['P'] : ['A', 'B']);
 
 export class PortPage {
@@ -18,8 +18,7 @@ export class PortPage {
   get on() { return !!this.view; }
 
   // which ships come here: both languages of the home fleet, and two fleets that trade with it
-  static guests(home, size) { if (home === 'f2-nmb') return [...PortPage.guests('f2-uic', size).filter((q) => !q.ride && !q.mines), { f: home, lang: 'P', key: 'craft1', ride: true }, { f: home, lang: 'P', key: 'craft2', cls: 0, mines: true }, ...(SIZES[size].classes[1] ? [{ f: home, lang: 'P', key: 'role6', cls: 1 }] : [])]; /* its own ships are for war: the UIC brings the goods */
-    const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home || n < 3 ? hulls(f, n, f === home) : []).map((q) => ({ f, ...q, cls: n - 1 })))), ...sets(home).flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }]), ...all.filter((f) => !NOW[f.slice(3)] && need[f === 'f2-spc' ? 2 : 1] && (size > 2 || f === home)).map((f) => ({ f, lang: 'R', key: 'role6', cls: f === 'f2-spc' ? 2 : 1 }))]; } // role6: the freighters. The one of the Spacers is as long as a capital ship
+  static guests(home, size) { const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home || n < 3 ? hulls(f, n, f === home) : []).map((q) => ({ f, ...q, cls: n - 1 })))), ...sets(home).flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }]), ...all.filter((f) => !NOW[f.slice(3)] && need[f === 'f2-spc' ? 2 : 1] && (size > 2 || f === home)).map((f) => ({ f, lang: 'R', key: 'role6', cls: f === 'f2-spc' ? 2 : 1 }))]; } // role6: the freighters. The one of the Spacers is as long as a capital ship
 
   // station: the built model. ships: Map id -> { userData, fleet, cls }. survey: the slow part, in steps of some tens of milliseconds. ready() rests between the steps, so that the page still draws; open() does what is left at once
   *survey(key, station, fleet, size, ships) {
@@ -35,7 +34,7 @@ export class PortPage {
   draft(key, station, ships, paint) { const k = this.kept.get(key); return new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }, true); }
   open(key, station, fleet, size, ships, paint) {
     this.close(); let view = this.next?.key === key ? this.next.view : null; if (this.next && !view) this.next.view.dispose(); this.next = null; if (!view) { for (const _ of this.survey(key, station, fleet, size, ships)); view = this.draft(key, station, ships, paint); for (const _ of view.steps); }
-    this.port = this.kept.get(key).port; this.ships = ships; this.view = view; const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
+    this.port = this.kept.get(key).port; this.ships = ships; this.view = view; view.again = () => this.change(); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }
   run(port, seconds) { for (let i = 0; i < seconds / TICK; i++) port.step(); port.fx.length = 0; }
@@ -50,7 +49,7 @@ export class PortPage {
 
   // ---------- panel
   panel() {
-    const { el } = this, S = this.port.size, people = this.port.berths.length, crew = S.workers.map(([k, n]) => `${n * people} ${n * people > 1 ? { pair: 'pairs of crew', hand: 'single crew', crane: 'cranes', drone: 'drones' }[k] : WORKERS[k].name.toLowerCase()}`).join(', ');
+    const { el } = this, S = this.port.size, driven = DRIVEN[this.port.spec.fleet], people = this.port.berths.length, crew = S.workers.map(([k, n]) => `${n * people} ${n * people > 1 ? { pair: 'pairs of crew', hand: 'single crew', crane: 'cranes', drone: driven?.[1] || 'drones' }[k] : k === 'drone' && driven ? driven[0] : WORKERS[k].name.toLowerCase()}`).join(', ');
     const press = (text, on, fn, id) => el('button', { id: id || '', textContent: text, onclick: () => { fn(); this.change(); }, attr: { 'aria-pressed': on } });
     return el('div', { id: 'port' }, el('p', { className: 'facts', textContent: `${people} berths. ${crew}. The deck moves along each ship to the place where its cargo is.` }),
       el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Camera' } }, ...VIEWS.map(([k, n]) => press(n, this.look === k, () => this.see(k), `p-${k}`))),

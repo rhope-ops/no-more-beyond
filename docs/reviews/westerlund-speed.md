@@ -1,0 +1,74 @@
+# Westerlund: speed of a fleet battle, measurements
+
+Scene: `previews/westerlund/fleet-battle.js`, seed 1, pictures of 0.01 s. In each wave of 10 seconds a sixth of the ships take torpedoes in one second. Command: `node previews/westerlund/fleet-bench.mjs <three 0.187 folder> --ships=N --frames=F`.
+The computer has no graphics card, so the drawing is left out (`fleet-meter.js`): script time, counts, bytes and memory are valid. Frames per second are not measured here.
+
+## Before (the code of the page as it is, commit 8bd9146), 2026-12-22 20:51 to 20:55 America/Chicago
+
+| | 20 ships | 60 ships | 120 ships |
+|---|---|---|---|
+| Pictures measured | 600 | 600 | 300 |
+| Script, ms: median / 95 % / 99 % / worst | 12.5 / 37.1 / 54.7 / 1,640 | 40.1 / 158 / 194 / 10,249 | 99.5 / 172 / 262 / 43,946 |
+| of which draw, median ms | 6.7 | 21.0 | 61.8 |
+| Pictures over 16 ms | 240 | 586 | 300 |
+| Draw calls, median / worst | 940 / 1,520 | 2,757 / 4,473 | 6,295 / 9,254 |
+| Triangles, million, median / worst | 5.6 / 8.5 | 15.0 / 23.0 | 28.8 / 43.4 |
+| Upload, KB a picture, median / worst | 399 / 5,538 | 1,268 / 4,803 | 2,364 / 5,948 |
+| Programs made in the fight | 5 | 5 | 5 |
+| New memory, KB a picture | 3,392 | 4,663 | 5,733 |
+| Memory in use at the end, MB | 610 | 1,628 | 3,167 |
+| Most bodies / loose bits | 1,033 / 965 | 3,273 / 2,802 | 2,077 / 1,584 |
+| Load, s | 19 | 30 | 45 |
+
+Where the time goes with 60 ships, mean ms a picture: flying plates against ships 18.8, other ships as balls 16.7 (once 10 s, at the first ship that breaks), draw about 21, damage and collisions 5.3, hits 1.4, the rest of `yard.js` about 9.
+
+## After: the fleet path (`fleet-*.js`), commit 2397ffe, 2026-12-22 21:59 to 22:31 America/Chicago
+
+Same scene and seed. "Page alone" (`--alone`): the Workers are idle while a picture is timed. "Card calls left out" (`--mute`): only our script and three.js are timed.
+
+| | 20 ships | 60 ships | 120 ships |
+|---|---|---|---|
+| Script, page alone, ms: median / 99 % / worst | 2.4 / 10.6 / 15.1 | 5.1 / 16.0 / 25.0 | 7.0 / 26.3 / 30.3 |
+| Draw calls, median / worst | 50 / 72 | 94 / 156 | 160 / 283 |
+| Triangles, million, worst | 2.4 | 5.2 | 6.0 |
+| Programs made in the fight | 0 | 0 | 0 |
+| Memory of the page at the end, MB | 114 | 158 | 163 |
+
+60 ships, page alone and card calls left out, three runs: median 3.3 to 3.8 ms, 99 % 12.4 to 16.8 ms, worst 17.2 to 24.0 ms. The old path in the same mode at the start: 42.7 / 149.7 / 11,175 ms.
+
+| Budget for 60 ships | Result |
+|---|---|
+| Script median 4 ms | met (card calls left out) |
+| Script 99 % 7 ms | NOT met. A fixed sum of 19 ms varies by 3 to 9 ms on this computer, so part of it is noise; the least of three runs for each picture still gives 8.6 ms |
+| 300 draw calls | met: 156 |
+| No picture over 16 ms | NOT met here: worst 17 to 25 ms |
+| No memory growth in 5 minutes | met: 9.8 MB more after 300 s (page). The simulation alone in node, 300 s with new ships: 17.8 to 18.7 MB |
+
+Pictures, a whole ship drawn by the page path and by the fleet path from one place: 28 classes, 27 of them at most 0.12 % of the pixels different before the merge of cb37747; the last one (xft A ship1) 0.03 % after it. A broken ship takes another course in the two paths, because the steps are in another order.
+
+## The owner's computer, speed test 1, reported by the coordinator on 2026-12-22
+
+Laptop, integrated AMD graphics, Firefox 162, 60 Hz, 1859 x 935: 15 FPS median, 4 FPS in the slowest 1 %, picture 66.7 ms median, worst pause 250 ms, resolution 50 % at the end, script 24.0 ms median. The page still carried the counter of the runner, which slows each call to the card. Speed test 2 (commit 4f5d0d7) switches parts off one at a time; its result is still open.
+
+## Combat films (`show-bench.mjs`), script and counts only
+
+116 films before, commit bd402ce: median script about 1 ms in most films; 1 to 15 programs made in the middle of each film; worst pauses 9 to 352 ms (two values of 10.5 s came from this computer without memory). 36 films measured twice, with commit 94245ab: middle worst pause 53 to 22 ms, late programs 6 to 0, but the middle opening time 2.0 to 10.4 s. Commit ae9c8f6 repaired the opening: hold c1 to c3 and smash a1 to a3 make no late program, worst pause 2 to 40 ms, and open in 0.8 to 2.7 s after the first film (8 to 10 s). All films: next section.
+
+## All Combat films, the code of 5e3fa1a, 2026-12-22 23:02 to 23:07 America/Chicago
+
+`node show-bench.mjs <three> --dt=.05`, two halves at the same time. 116 of 116 films run. Counts and script time only.
+
+| | Middle film | Worst film |
+|---|---|---|
+| Opens in, ms | 1,652 | 31,288 |
+| Script median, ms | 1.0 | 4.4 |
+| Script 99 %, ms | 8.9 | 66 (gravity a3) |
+| Worst pause, ms | 13.8 | 104 (gravity a3) |
+| Draw calls, median | 68 | 227 |
+| Programs made in the film | 0 | 3 (raid c2) |
+
+110 films make no program after they start. scales a2 had one pause of 778 ms; a second run gave 11 ms, so it is not in the table. Pauses over 50 ms: gravity a3, smash l1, gravity c2, disable l1.
+
+## Far shapes (levels 1/50 and 1/24), 2026-12-22
+
+60 ships, `--mute --alone`, two runs of old and new: triangles median 1.82 to 1.18 million, worst 4.30 to 3.47 million. Draw calls (94 / 156) and bytes did not change. Most classes have 3,000 to 5,000 triangles at about 50 points and 1,300 to 3,000 at about 24 points. The order was less than 300 for a far ship: NOT met; that needs a picture on a card. Pictures of four classes at 42 and 20 points: at most 0.06 % of the pixels off by more than 24; the mean light of the smallest shape is 21 % lower for exu role1 and 34 % higher for gfd ship3.
