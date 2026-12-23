@@ -21,3 +21,35 @@ The computer has no graphics card, so the drawing is left out (`fleet-meter.js`)
 | Load, s | 19 | 30 | 45 |
 
 Where the time goes with 60 ships, mean ms a picture: flying plates against ships 18.8, other ships as balls 16.7 (once 10 s, at the first ship that breaks), draw about 21, damage and collisions 5.3, hits 1.4, the rest of `yard.js` about 9.
+
+## After: the fleet path (`fleet-*.js`), commit 2397ffe, 2026-12-22 21:59 to 22:31 America/Chicago
+
+Same scene and seed. "Page alone" (`--alone`): the Workers are idle while a picture is timed. "Card calls left out" (`--mute`): only our script and three.js are timed.
+
+| | 20 ships | 60 ships | 120 ships |
+|---|---|---|---|
+| Script, page alone, ms: median / 99 % / worst | 2.4 / 10.6 / 15.1 | 5.1 / 16.0 / 25.0 | 7.0 / 26.3 / 30.3 |
+| Draw calls, median / worst | 50 / 72 | 94 / 156 | 160 / 283 |
+| Triangles, million, worst | 2.4 | 5.2 | 6.0 |
+| Programs made in the fight | 0 | 0 | 0 |
+| Memory of the page at the end, MB | 114 | 158 | 163 |
+
+60 ships, page alone and card calls left out, three runs: median 3.3 to 3.8 ms, 99 % 12.4 to 16.8 ms, worst 17.2 to 24.0 ms. The old path in the same mode at the start: 42.7 / 149.7 / 11,175 ms.
+
+| Budget for 60 ships | Result |
+|---|---|
+| Script median 4 ms | met (card calls left out) |
+| Script 99 % 7 ms | NOT met. A fixed sum of 19 ms varies by 3 to 9 ms on this computer, so part of it is noise; the least of three runs for each picture still gives 8.6 ms |
+| 300 draw calls | met: 156 |
+| No picture over 16 ms | NOT met here: worst 17 to 25 ms |
+| No memory growth in 5 minutes | met: 9.8 MB more after 300 s (page). The simulation alone in node, 300 s with new ships: 17.8 to 18.7 MB |
+
+Pictures, a whole ship drawn by the page path and by the fleet path from one place: 28 classes, 27 of them at most 0.12 % of the pixels different before the merge of cb37747; the last one (xft A ship1) 0.03 % after it. A broken ship takes another course in the two paths, because the steps are in another order.
+
+## The owner's computer, speed test 1, reported by the coordinator on 2026-12-22
+
+Laptop, integrated AMD graphics, Firefox 162, 60 Hz, 1859 x 935: 15 FPS median, 4 FPS in the slowest 1 %, picture 66.7 ms median, worst pause 250 ms, resolution 50 % at the end, script 24.0 ms median. The page still carried the counter of the runner, which slows each call to the card. Speed test 2 (commit 4f5d0d7) switches parts off one at a time; its result is still open.
+
+## Combat films (`show-bench.mjs`), script and counts only
+
+116 films before, commit bd402ce: median script about 1 ms in most films; 1 to 15 programs made in the middle of each film; worst pauses 9 to 352 ms (two values of 10.5 s came from this computer without memory). 36 films measured twice, with commit 94245ab: middle worst pause 53 to 22 ms, late programs 6 to 0, but the middle opening time 2.0 to 10.4 s. Commit ae9c8f6 repaired the opening: hold c1 to c3 and smash a1 to a3 make no late program, worst pause 2 to 40 ms, and open in 0.8 to 2.7 s after the first film (8 to 10 s). All films with that commit: NOT RUN.

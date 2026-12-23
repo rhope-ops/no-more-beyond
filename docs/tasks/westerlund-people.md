@@ -54,4 +54,14 @@ Done = a person who sees a still and a motion strip beside the skies and blasts 
 | board a3, 16 | 43, 348k | 43, 310k | 43, 310k |
 | board a1, c3, 16 | 65, 86k; 81, 634k | the same | the same |
 
+After the merge with claude/westerlund-speed 640b18c (lighter hulls, step "light hulls, no shadows"), full quality and that step:
+
+| Film, second | Full | Light step |
+|---|---|---|
+| raid a1, 5 / 31 | 46, 279k / 46, 295k | 36, 197k / 36, 200k |
+| raid c1, 6 / 13 | 91, 386k / 71, 414k | 82, 209k / 64, 240k |
+| raid l1, 6 / 14 | 63, 298k / 60, 252k | 45, 144k / 50, 117k |
+| raid a3, 6 / 14 | 32, 206k / 34, 215k | 27, 168k / 29, 177k |
+| raid c2, 6 / 14 | 53, 117k / 48, 115k | 34, 61k / 34, 59k |
+
 The level is chosen in the same picture, from its own camera (`watch()` in `body.js`), so a cut, a pause or a still needs no second picture. What is left in the heavy films is ships, rooms and ground, not people.
