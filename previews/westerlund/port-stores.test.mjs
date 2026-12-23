@@ -1,0 +1,6 @@
+// Tests of the living port: the way of a load to the stores. Run: node --test previews/westerlund/port-stores.test.mjs (no library, no browser). All parts: node --test previews/westerlund/port*.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { Port } from './port.js';
+import { spec, hours, all } from './port-spec.mjs';
+
+test('a load that goes to the stores ends inside the intake or behind the gate, wherever the deck is', () => { let n = 0; for (const open of [false, true]) all((z, f, s) => { const p = new Port({ ...spec(z, f), open }, s), { l, s: S } = p.size.box, was = new Map(); hours(p, 1, () => { for (const b of p.berths) { const old = was.get(b) || []; for (const h of old) if (!b.hauls.includes(h)) { n++; const q = b.haulAt(h, h.way === 'in' ? h.T : 0).p; if (open) assert.ok(q[1] + b.deck + h.load.dim[1] < b.r * 1.05 + S * .68, `load ends ${(q[1] + b.deck - b.r * 1.05).toFixed(1)} m over the intake, size ${z}`); else assert.ok(q[0] + b.shift < -l * .25, `load ends at ${q[0].toFixed(1)}, size ${z}`); assert.ok(Math.abs(h.T - b.time(h.slot)) < .01, 'the way of a load changed while it was under way'); } was.set(b, [...b.hauls]); } }); }); assert.ok(n > 100, `${n} loads`); });

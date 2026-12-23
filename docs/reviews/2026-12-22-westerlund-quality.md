@@ -1,6 +1,215 @@
 # Westerlund batch: quality report (2026-12-22)
 
-Head of the batch: `c14dde2` (PR #149). Independent review: two fresh read-only reviewers. No code of the batch was changed here.
+Head of the batch: `c14dde2` (PR #149). Independent review: two fresh read-only reviewers. No code of the batch was changed in the first round.
+
+## Second round: `24c8ba7..d6f40d8` (2026-12-22, evening)
+
+Two new fresh reviewers. The sections below "Full lane" describe the older head `c14dde2`.
+
+Repaired on `claude/westerlund-quality`: the City button of The Congress port (crashed the port); build plans of exu, gfd, mma, spc and the sample (two construction views did not start); the Play button at the end of an intelligence film; a paused fight from the ship builder did not redraw; a failed sound load was tried again on every picture; `works-mma.js` used `cool` without the import.
+
+Open, MAJOR (paths in `previews/westerlund/`):
+
+| # | Where | Fault | Fix | Owner |
+|---|---|---|---|---|
+| 1 | `fleet-cng.js` `ship1`, station 3, places 8-11 | the ways of bodies and blocks go through the station (`node dock-cng-fit.mjs <three folder>`: 8 FAIL lines) | fit `ship1` again and run the check | Congress |
+| 2 | `data.js:102` `AGAIN` | an old pick shows on a redesigned Congress colony or station; `station1` has two times and the older one wins | add the keys with a time after the redesign, at the end of the list; the right time depends on when the page showed the new models | coordinator |
+
+Open, MINOR: `port-page.js:17`, the true-size view, films and war data still use archived ships (the Maintainer decides); port names "Kite" and "Blade" open diamond stations; intelligence news lines are cut with "…"; focus is lost after an enemy tab (`show-world-intel.js`) and after Esc back to the yard (`show-panels-build.js`); "Another ship" then Undo keeps the new title.
+
+Full lane on `d6f40d8`: 295 of 298 tests pass. Real failures: `intel.test.mjs:23` and `intel-war.test.mjs:14` (known). `fx-bounce.test.mjs:20` failed its time limit under load and passes alone.
+
+Browser: every version in Combat and World opens; the first version of each element opens with Enter. The only fault found was the two construction views, now repaired. The new Congress build plan is not used: it has 35 sections and fails `blueprint.test.mjs` (owner: Construction).
+
+Pearl hull, software rendering at 960 x 540, median of 3: Due Diligence 158 ms without, 195 ms with (+24%); Force Majeure 310 ms and 340 ms (+10%). No graphics card measured it. Both hull programs compile with no error.
+
+Ships over 150 draw calls: 11 (was 13), all exu `role10` (164) and Jovian Navy (most: `A ship4`, 713). No structure is over 250. Changed or new models against `c14dde2`:
+
+| faction | set | model | type | name | draws (before) | triangles (before) |
+|---|---|---|---|---|---|---|
+| spc | P | fighter1 | Fighter | Side Hustle | 6 (6) | 7188 (4656) |
+| spc | A | craft1 | Shuttle | Short Hop | 8 (8) | 60040 (57752) |
+| spc | B | craft1 | Shuttle | Bus Stop | 7 (7) | 51096 (47416) |
+| spc | A | craft2 | Mining ship | Stone Soup | 32 (32) | 252448 (250032) |
+| spc | B | craft2 | Mining ship | Big Appetite | 33 (33) | 272812 (269500) |
+| spc | A | craft3 | Tug | Terrier | 11 (11) | 38144 (37424) |
+| spc | B | craft3 | Tug | Little Brother | 11 (11) | 20856 (20792) |
+| spc | R | role1 | Gunboat | Not Today | 17 (17) | 142412 (140220) |
+| spc | R | role2 | Gunship | Loud Uncle | 34 (34) | 557568 (554352) |
+| spc | R | role3 | Frigate | Walk You Home | 31 (31) | 280244 (278148) |
+| spc | A | ship1 | Salvage ship | Odd Job | 23 (23) | 194358 (196016) |
+| spc | P | ship1 | Trader | Fair Share | 29 (29) | 184804 (178774) |
+| spc | R | role5 | Cruiser | Family Meeting | 48 (48) | 722594 (717362) |
+| spc | R | role4 | Missile ship | Bulk Mail | 47 (47) | 781692 (780316) |
+| spc | P | ship2 | Freighter | Even Keel | 82 (82) | 613656 (613154) |
+| spc | A | ship2 | Freighter | Long Credit | 42 (42) | 378602 (377226) |
+| spc | B | ship2 | Freighter | Mutual Aid | 45 (45) | 481048 (479768) |
+| spc | R | role6 | Freighter | The Co-op | 86 (86) | 791252 (790620) |
+| spc | P | carrier1 | Carrier | Full House | 47 (47) | 583784 (533500) |
+| spc | R | role9 | Salvage ship | Finders Keepers | 57 (57) | 570158 (568862) |
+| spc | R | role7 | Carrier | Empty Nest | 43 (43) | 863314 (861986) |
+| spc | R | role8 | Siege ship | Final Notice | 36 (36) | 701398 (694028) |
+| spc | P | ship3 | Clan ship | Hundred Cousins | 58 (58) | 900726 (782488) |
+| spc | A | ship3 | Clan ship | Hundred Cousins | 70 (70) | 1116390 (1115758) |
+| spc | B | ship3 | Clan ship | Everybody Owns It | 59 (59) | 1257832 (1257112) |
+| spc | P | ship4 | Sovereign | Paid in Full | 81 (81) | 563768 (559364) |
+| spc | A | ship4 | Sovereign | Enough | 84 (84) | 1670976 (1673112) |
+| spc | B | ship4 | Sovereign | Grandmother | 116 (116) | 768420 (762276) |
+| spc | R | role10 | Sovereign | Not For Sale | 120 (120) | 1771568 (1774320) |
+| spc | A | station1 | Outpost | Way Post | 19 (19) | 206376 (206824) |
+| spc | B | station1 | Outpost | Breakwater | 15 (15) | 270276 (267700) |
+| exu | P | craft1 | Shuttle | Cutter 7 | 9 (9) | 11140 (13032) |
+| exu | P | craft3 | Tug | Bosun | 11 (11) | 8604 (9376) |
+| exu | P | craft4 | Cargo tender | Quartermaster | 16 (16) | 15748 (17640) |
+| exu | P | role11 | Attack boats | Ratings | 31 (31) | 60648 (71456) |
+| exu | P | role1 | Gunboat | Jackal | 28 (28) | 116578 (114786) |
+| exu | P | role3 | Frigate | Tranquility | 33 (33) | 115350 (114454) |
+| exu | P | role5 | Cruiser | Syrtis Major | 48 (48) | 501826 (496898) |
+| exu | P | role4 | Missile ship | Baikonur | 43 (43) | 424140 (411276) |
+| exu | P | role6 | Freighter | Aldrin Cycler | 59 (59) | 437820 (436028) |
+| exu | P | role9 | Salvage ship | Leading Hand | 53 (53) | 536840 (535656) |
+| exu | P | role7 | Carrier | Home Fleet | 59 (59) | 563306 (553450) |
+| exu | P | role8 | Siege ship | The Long Knife | 67 (67) | 518578 (509394) |
+| exu | P | role10 | Sovereign | Pax Solaris | 164 (164) | 786362 (754762) |
+| exu | B | station1 | Outpost | Relay Nine | 7 (7) | 161632 (162080) |
+| exu | B | station3 | City | Tereshkova | 25 (25) | 531312 (487168) |
+| exu | Y | yard3 | Shipyard | The Long Quay | 32 (32) | 838938 (838057) |
+| jsn | A | craft2 | Mining ship | Undertow | 57 (57) | 136120 (136056) |
+| jsn | B | craft2 | Mining ship | Riptide | 44 (44) | 78656 (78592) |
+| jsn | A | craft3 | Tug | Remora | 27 (27) | 15512 (15576) |
+| jsn | B | craft3 | Tug | Pilot Fish | 11 (11) | 5024 (4960) |
+| jsn | P | carrier1 | Carrier | Kallichore | 199 (451) | 479648 (479648) |
+| jsn | R | role9 | Salvage ship | Autonoe | 113 (113) | 398266 (398202) |
+| nmb | B | craft1 | Shuttle | Business Class | 7 (7) | 29232 (28080) |
+| nmb | A | craft2 | Mining ship | Gross Margin | 25 (25) | 182158 (182030) |
+| nmb | B | craft2 | Mining ship | Net Extraction | 29 (29) | 234952 (234824) |
+| nmb | A | craft3 | Tug | Errand | 7 (7) | 14920 (15144) |
+| nmb | B | craft3 | Tug | Retainer | 11 (11) | 9176 (9112) |
+| nmb | B | ship1 | Patrol ship | Advance Notice | 13 (13) | 87552 (86176) |
+| nmb | R | role1 | Gunboat | Small Print | 23 (23) | 84900 (84484) |
+| nmb | R | role3 | Frigate | Needle | 15 (15) | 73664 (71140) |
+| nmb | P | ship2 | Cruiser | Limited Liability | 42 (38) | 243924 (243668) |
+| nmb | A | ship2 | Cruiser | Limited Liability | 31 (29) | 300218 (295236) |
+| nmb | R | role5 | Cruiser | Compound Interest | 41 (35) | 336994 (335650) |
+| nmb | R | role4 | Missile ship | Volume Discount | 36 (36) | 491802 (489818) |
+| nmb | A | ship3 | Freighter | Economies of Scale | 61 (57) | 691870 (687902) |
+| nmb | B | ship2 | Freighter | Forward Contract | 27 (25) | 279436 (263136) |
+| nmb | B | ship3 | Freighter | Long Position | 51 (47) | 688576 (672424) |
+| nmb | R | role6 | Freighter | Carriage Paid | 39 (39) | 369854 (366686) |
+| nmb | R | role9 | Salvage ship | Asset Recovery | 35 (35) | 312572 (311588) |
+| nmb | P | ship4 | Flagship | Economies of Scale | 62 (58) | 523820 (523564) |
+| nmb | R | role8 | Siege ship | Final Offer | 50 (50) | 524580 (524196) |
+| nmb | P | ship3 | Sovereign | Force Majeure | 64 (60) | 437112 (436856) |
+| nmb | A | ship4 | Sovereign | Force Majeure | 75 (71) | 868960 (868568) |
+| nmb | B | ship4 | Sovereign | Terms of Surrender | 83 (83) | 688976 (685808) |
+| nmb | R | role10 | Sovereign | Hostile Takeover | 87 (79) | 826944 (821472) |
+| gfd | B | fighter1 | Fighter | First Salute | 4 (4) | 4768 (5056) |
+| gfd | B | fighter2 | Fighter | Rank and File | 4 (4) | 3008 (3408) |
+| gfd | R | role11 | Drones | Pages of Honour | 19 (19) | 18624 (91136) |
+| gfd | R | role13 | Probe | Court Circular | 6 (4) | 4656 (12128) |
+| gfd | A | craft1 | Shuttle | State Launch | 9 (9) | 7304 (16056) |
+| gfd | B | craft1 | Shuttle | Dispatch Box | 7 (6) | 5576 (19640) |
+| gfd | A | craft2 | Mining ship | Assay | 20 (23) | 80648 (175356) |
+| gfd | B | craft2 | Mining ship | Mint Mark | 23 (24) | 101390 (216912) |
+| gfd | A | craft3 | Tug | Drayhorse | 11 (11) | 6104 (20512) |
+| gfd | B | craft3 | Tug | Usher | 11 (11) | 10328 (10232) |
+| gfd | A | ship1 | Patrol ship | Colour Party | 20 (20) | 162200 (137544) |
+| gfd | B | ship1 | Patrol ship | Sealed Order | 24 (24) | 153426 (143602) |
+| gfd | R | role1 | Gunboat | Petty Sessions | 36 (28) | 177584 (102018) |
+| gfd | R | role2 | Gunship | Writ of Entry | 28 (31) | 143120 (134868) |
+| gfd | R | role3 | Frigate | Stylus | 32 (32) | 141916 (155396) |
+| gfd | A | ship2 | Cruiser | Long Parade | 39 (39) | 648012 (546540) |
+| gfd | B | ship2 | Cruiser | Proclamation | 44 (44) | 454336 (421296) |
+| gfd | R | role5 | Cruiser | High Assize | 81 (81) | 571062 (499954) |
+| gfd | R | role4 | Missile ship | State Salute | 70 (70) | 683582 (637042) |
+| gfd | R | role6 | Freighter | Ways and Means | 52 (55) | 356652 (536384) |
+| gfd | R | role9 | Salvage ship | Receiver of Wreck | 54 (65) | 457486 (690974) |
+| gfd | A | ship3 | Flagship | Commonweal | 55 (55) | 562784 (539616) |
+| gfd | B | ship3 | Flagship | Grand Chancery | 56 (56) | 540700 (528364) |
+| gfd | B | carrier1 | Carrier | Thousand Swords | 50 (50) | 576956 (536476) |
+| gfd | R | role7 | Carrier | Grand Levee | 44 (69) | 345050 (765544) |
+| gfd | R | role8 | Siege ship | Ultimatum | 80 (80) | 662016 (660240) |
+| gfd | A | ship4 | Sovereign | Perpetual Union | 62 (62) | 931032 (980720) |
+| gfd | B | ship4 | Sovereign | The Last Word | 72 (72) | 649204 (704132) |
+| gfd | R | role10 | Sovereign | Divine Right | 136 (184) | 940592 (949632) |
+| gfd | A | station1 | Outpost | Toll House | 17 (17) | 277504 (276608) |
+| gfd | A | station2 | Base | Old Arsenal | 21 (21) | 285838 (283150) |
+| gfd | B | station2 | Base | Victualling Yard | 19 (19) | 221226 (221130) |
+| gfd | K | colony2 | Colony | Three Sisters | 18 (18) | 361872 (356688) |
+| mma | K | colony2 | Colony | The Listening House | 8 (8) | 158544 (155424) |
+| cng | C | fighter1 | Fighter | Proxy B | 4 (4) | 4940 (4200) |
+| cng | R | role11 | Drones | Whips B | 4 (4) | 17024 (18536) |
+| cng | R | role13 | Probe | Open Letter B | 4 (4) | 7096 (7464) |
+| cng | R | craft2 | Mining ship | Line Item B | 4 (4) | 36268 (15296) |
+| cng | R | craft3 | Tug | Seconder B | 4 (4) | 18224 (10408) |
+| cng | R | craft1 | Guest shuttle | Visitors’ Pass B | 4 (4) | 9770 (5456) |
+| cng | A | ship1 | Patrol ship | Point of Order B | 4 (4) | 27658 (12128) |
+| cng | R | role2 | Radiation ship | Filibuster B | 4 (4) | 42776 (25544) |
+| cng | A | ship2 | Cruiser | Casting Vote B | 4 (4) | 41940 (36872) |
+| cng | C | ship1 | Cruiser | Second Reading B | 4 (4) | 39380 (22444) |
+| cng | R | role9 | Boarding ship | Good Offices B | 4 (4) | 52592 (36848) |
+| cng | R | role6 | Tender | Cooling-Off Period B | 4 (4) | 38840 (35568) |
+| cng | A | ship3 | Flagship | Joint Session B | 4 (4) | 48218 (42136) |
+| cng | C | carrier1 | Carrier | Delegation B | 4 (4) | 48632 (30896) |
+| cng | R | role8 | Siege ship | Last Word B | 4 (4) | 31120 (18456) |
+| cng | A | ship4 | Sovereign | Plenary B | 4 (4) | 49752 (33240) |
+| cng | P | station4 | Outpost | Point of Information | 3 (3) | 25680 (34984) |
+| cng | P | station2 | Station | Ayes and Noes | 3 (3) | 128200 (77192) |
+| cng | P | station3 | Station | Vacant Seat | 3 (3) | 232586 (109038) |
+| cng | K | colony1 | Capital colony | Committee of the Whole | 15 (5) | 119040 (216880) |
+| cng | K | colony2 | Colony | Lower House | 17 (11) | 339088 (120262) |
+| cng | K | colony3 | Colony under construction | First Reading | 20 (5) | 302580 (40292) |
+| cng | P | station1 | Shipyard and station | Upper House | 3 (3) | 86498 (219852) |
+| cng | O | carrier1 | Carrier | Delegation A | 4 (new) | 56192 (new) |
+| cng | O | craft1 | Guest shuttle | Visitors’ Pass A | 4 (new) | 9196 (new) |
+| cng | O | craft2 | Mining ship | Line Item A | 4 (new) | 35100 (new) |
+| cng | O | craft3 | Tug | Seconder A | 4 (new) | 15116 (new) |
+| cng | O | fighter1 | Fighter | Proxy A | 4 (new) | 3592 (new) |
+| cng | O | role11 | Drones | Whips A | 4 (new) | 16520 (new) |
+| cng | O | role13 | Probe | Open Letter A | 4 (new) | 7760 (new) |
+| cng | O | role2 | Radiation ship | Filibuster A | 4 (new) | 25544 (new) |
+| cng | O | role6 | Tender | Cooling-Off Period A | 4 (new) | 32720 (new) |
+| cng | O | role8 | Siege ship | Last Word A | 4 (new) | 18456 (new) |
+| cng | O | role9 | Boarding ship | Good Offices A | 4 (new) | 24904 (new) |
+| cng | O | ship1 | Patrol ship | Point of Order A | 4 (new) | 12128 (new) |
+| cng | O | ship2 | Cruiser | Casting Vote A | 4 (new) | 36872 (new) |
+| cng | O | ship3 | Flagship | Joint Session A | 4 (new) | 46936 (new) |
+| cng | O | ship4 | Sovereign | Plenary A | 4 (new) | 48856 (new) |
+| cng | O | ship5 | Cruiser | Second Reading A | 4 (new) | 36536 (new) |
+| exu | P | craft2 | Mining ship | Ilmenite | 26 (new) | 145802 (new) |
+| gfd | S | rig1 | Mining suit | Shaft Lancer | 3 (new) | 15212 (new) |
+| gfd | S | rig2 | Boarding suit | Wall Breaker | 3 (new) | 13844 (new) |
+| mma | P | station1 | Outpost | Novitiate | 127 (new) | 787984 (new) |
+| mma | P | station2 | Base | Scriptorium | 151 (new) | 1034356 (new) |
+| mma | P | station3 | City | The Working Copy | 219 (new) | 1446720 (new) |
+| nmb | P | craft1 | Shuttle | Lobby | 6 (new) | 12124 (new) |
+| nmb | P | craft2 | Mining ship | Gross Margin | 22 (new) | 170962 (new) |
+| nmb | P | craft3 | Tug | Errand | 6 (new) | 8792 (new) |
+| nmb | P | role1 | Gunboat | Small Print | 16 (new) | 61996 (new) |
+| nmb | P | role10 | Sovereign | Hostile Takeover | 52 (new) | 375874 (new) |
+| nmb | P | role11 | Drones | Temporary Staff | 28 (new) | 18864 (new) |
+| nmb | P | role13 | Probe | Cold Call | 4 (new) | 2984 (new) |
+| nmb | P | role2 | Gunship | Penalty Clause | 12 (new) | 140486 (new) |
+| nmb | P | role3 | Frigate | Needle | 18 (new) | 92372 (new) |
+| nmb | P | role4 | Missile ship | Volume Discount | 26 (new) | 538524 (new) |
+| nmb | P | role5 | Cruiser | Compound Interest | 42 (new) | 485608 (new) |
+| nmb | P | role6 | Freighter | Carriage Paid | 42 (new) | 359892 (new) |
+| nmb | P | role8 | Siege ship | Final Offer | 34 (new) | 432430 (new) |
+| nmb | P | role9 | Salvage ship | Asset Recovery | 28 (new) | 210524 (new) |
+| spc | P | craft1 | Shuttle | Sunday Best | 7 (new) | 44032 (new) |
+| spc | P | craft3 | Tug | Odd Hours | 11 (new) | 27888 (new) |
+| spc | P | craft4 | Cargo tender | Market Day | 15 (new) | 51552 (new) |
+| spc | P | role1 | Gunboat | Big Ask | 15 (new) | 275476 (new) |
+| spc | P | role10 | Sovereign | Everybody Home | 90 (new) | 1059000 (new) |
+| spc | P | role13 | Probe | First Look | 4 (new) | 26920 (new) |
+| spc | P | role2 | Gunship | Neighbourhood Watch | 33 (new) | 239776 (new) |
+| spc | P | role3 | Frigate | Long Shadow | 27 (new) | 197748 (new) |
+| spc | P | role4 | Missile ship | Return Address | 17 (new) | 360078 (new) |
+| spc | P | role5 | Cruiser | Three Sisters | 38 (new) | 222912 (new) |
+| spc | P | role6 | Freighter | Common Ground | 78 (new) | 809536 (new) |
+| spc | P | role7 | Home ship | Boat Street | 36 (new) | 506140 (new) |
+| spc | P | role8 | Siege ship | Past Due | 26 (new) | 466756 (new) |
+| spc | P | role9 | Salvage ship | Second Life | 31 (new) | 334828 (new) |
 
 ## Full lane (`scripts/check.sh`)
 

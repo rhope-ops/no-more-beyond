@@ -2,7 +2,7 @@
 import { over, onSheet, glide, THREE, V, clamp, stone, rockGeo, rockAt, rnd } from './show-panels-sky.js';
 import { Glow, btn } from './show-panels-kit.js';
 import { loadKit, Shop } from './show-panels-build.js';
-import { planets } from './show-sky-planets.js';
+import { place } from './show-place.js';
 
 const TAU = Math.PI * 2, INK = '#f1e6cb', A0 = -225, SWEEP = 270;
 // a printed picture on a part: draw(g, w, h). glow: how much of it shines
@@ -12,7 +12,7 @@ const face = (top, unit, marks, red) => (g, w) => { const r = w / 2; g.translate
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `500 ${r * .19}px "Barlow Semi Condensed",Barlow,sans-serif`; marks.forEach((m, i) => { const a = an(i / (marks.length - 1)); g.fillText(m, Math.cos(a) * r * .57, Math.sin(a) * r * .57); }); g.font = `600 ${r * .15}px "Barlow Semi Condensed",Barlow,sans-serif`; g.fillText(top, 0, r * .30); g.globalAlpha = .7; g.font = `400 ${r * .14}px Barlow,sans-serif`; g.fillText(unit, 0, r * .47); };
 
 export const cockpit = ({ about, mark, ids, km }) => async (ctx) => {
-  const K0 = await loadKit(), { M } = K0, b = await planets.versions.c1[2](ctx), sc = b.scene, cam = b.cam; for (const x of sc.children) if (x.isGroup) x.visible = false; const suns = sc.children.filter((x) => x.isDirectionalLight); for (const l of suns) { l.castShadow = false; l.intensity *= .35; } sc.environmentIntensity = .5;
+  const K0 = await loadKit(), { M } = K0, b = await place('c1')(ctx), sc = b.scene, cam = b.cam; for (const x of sc.children) if (x.isGroup) x.visible = false; const suns = sc.children.filter((x) => x.isDirectionalLight); for (const l of suns) { l.castShadow = false; l.intensity *= .35; } sc.environmentIntensity = .5;
   const pal = { ...K0.fleets.spc.pal, plate: '#4c5350', plate2: '#363c3a', edge: '#8b8d84', pad: '#1b1c1c', rub: '#0e0f0f', knob: '#d8d2c2', red: '#b8402c', frame: '#59605c' }, K = { ...K0, fleets: { ...K0.fleets, cab: { pal, look: { ...K0.fleets.spc.look } } } }, shop = new Shop(K, THREE, { burn: true }), bin = shop.bin; ctx.undo?.(() => shop.free());
   const add = (seed, fn, to = sc) => { const g = shop.cut(shop.yard('cab', seed, fn), () => true), m = new THREE.Mesh(g, shop.skin(g, K.fleets.cab.look, seed)); m.castShadow = m.receiveShadow = true; to.add(m); return m; }, bolt = (k, x, y, z, r = .07) => k.at(x, y, z, (q) => q.cyl(0, .06, r, r * .8, 0, 0, 'edge', M.bare, 'hex'), 0, -Math.PI / 2);
   // ---- the frame of the window. Each bar is a box with a rubber seal on the side of the glass

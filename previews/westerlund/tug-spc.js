@@ -1,6 +1,6 @@
 // Spacers Guild: the ships that work with rocks. A tug is a home with a drum deck. The load hangs on long lines, and small boats with one person in each push against the spin. A mining ship breaks the rock outside and keeps the pieces in closed drums.
 import { M } from './kit.js';
-import { bar, tripod, hull } from './hull-exu.js';
+import { tripod, hull } from './hull-exu.js';
 import { can, lookout, patch, GB } from './spc-hulls.js';
 import { stone, flat, line, anchor } from './tow-rock.js';
 const U = Math.PI * 2, P12 = Array.from({ length: 12 }, (_, i) => [Math.cos(i / 12 * U), Math.sin(i / 12 * U)]), CAB = ['#3b3f42', M.bare], SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];

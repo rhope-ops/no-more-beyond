@@ -1,4 +1,5 @@
 // Manual combat, planned while time stands still. One set of sample rules, nine ways to plan with it (show-panels-combat.js).
+import { start, leaves, threats, act as ownAct, OWN, LAST } from './show-panels-own.js';
 import { panel, THREE, V, Glow, btn, clamp, ease } from './show-panels-kit.js';
 
 // Sample weapons. ready: seconds before the first possible shot, fly: seconds to the target
@@ -14,8 +15,8 @@ export const PILOT = { name: 'Your pilot', skill: 7, gain: .2 }; // the pilot ta
 export const sec = (x) => `${x.toFixed(1)} s`;
 
 // What the plan does. plan: [{ to: module id or null, hold: seconds }] in the order of GUNS. mods: { id: { name, gun?, bridge?, emitter?, ... } }
-export function resolve(plan, mods, reply) {
-  const E = plan.map((p, g) => p.to && { g, to: p.to, hold: p.hold, leave: GUNS[g].ready - PILOT.gain + p.hold }).filter(Boolean); for (const e of E) e.land = e.leave + GUNS[e.g].fly; E.sort((a, b) => a.land - b.land || a.g - b.g);
+export function resolve(plan, mods, reply, own) {
+  const E = plan.map((p, g) => p.to && { g, to: p.to, hold: p.hold, leave: leaves(GUNS[g].id, GUNS[g].ready - PILOT.gain + p.hold, own) }).filter(Boolean); for (const e of E) e.land = e.leave + GUNS[e.g].fly; E.sort((a, b) => a.land - b.land || a.g - b.g);
   let sh = 100; const hp = Object.fromEntries(Object.keys(mods).map((k) => [k, 100])), off = {}; let stop = null, openAt = null, answer = null;
   E.forEach((e, i) => {
     const G = GUNS[e.g], m = mods[e.to]; e.n = i + 1; e.before = Math.round(sh); const pass = 1 - sh / 100 * (G.kind === 'pierce' ? .45 : .9); e.pass = pass;
@@ -25,7 +26,7 @@ export function resolve(plan, mods, reply) {
     if (sh <= 0 && openAt === null) openAt = e.land; e.after = Math.round(sh); if (off[e.to] === e.land || hp[e.to] <= 0) { if (m.stops && stop === null) stop = e.land; }
   });
   if (reply) answer = { t: reply.t, stopped: stop !== null && stop < reply.t, name: reply.name };
-  return { E, shield: Math.round(sh), hp, off, openAt, answer, bad: E.filter((e) => !e.good) };
+  const r = { E, shield: Math.round(sh), hp, off, openAt, answer, bad: E.filter((e) => !e.good) }; r.threats = threats(r, reply, own); if (answer && own) { const q = r.threats[0]; answer.t = q.t; answer.safe = q.ok; } return r;
 }
 export const verdict = (r, mods) => { const l = [r.openAt !== null ? `The shield is down at ${sec(r.openAt)}.` : `The shield holds at ${r.shield}%.`]; for (const k in mods) { if (r.hp[k] <= 0) l.push(`${mods[k].name} destroyed.`); else if (r.off[k]) l.push(`${mods[k].name} dark.`); else if (r.hp[k] < 100) l.push(`${mods[k].name} at ${r.hp[k]}%.`); } return l; };
 
@@ -61,18 +62,19 @@ class Exchange {
 export function fight(d) {
   return async (ctx) => {
     const mods = d.foe.mods, ships = [{ id: d.foe.id, at: d.foe.at, yaw: d.foe.yaw, roll: d.foe.roll, burn: d.foe.burn ?? .5 }], points = {}; if (d.own) ships.push({ id: d.own.id, at: V(...d.own.at), yaw: d.own.yaw || 0, roll: d.own.roll || 0, burn: d.own.burn ?? .6 }); for (const k in mods) points[k] = [0, mods[k].p]; GUNS.forEach((g, i) => { points[g.id] = d.own ? [1, d.own.guns[i]] : V(...d.muzzle).add(V(0, i * 6, i * 9 - 20)); }); for (const k in d.points || {}) points[k] = d.points[k];
-    const calc = (s) => { s.r = resolve(s.plan, mods, d.reply); return s.r; }; let go = null, x = null, end = 0;
-    const v = await panel(ctx, { cls: `cb ${d.cls}`, sky: d.sky, place: d.place, key: d.key, ground: d.ground, ships, light: 0, cam: d.cam, dim: d.dim, back: d.back, sun: d.sun, points, held: d.held, still: 1, loop: 0,
-      state: { plan: d.plan.map(([to, hold = 0]) => ({ to, hold })), sel: d.sel ?? 3, run: null, done: false, ...(d.state || {}) },
+    const calc = (s) => { s.r = resolve(s.plan, mods, d.reply, s); return s.r; }; let go = null, x = null, end = 0;
+    const v = await panel(ctx, { cls: `cb ${d.cls}`, sky: d.sky, place: d.place, key: d.key, ships, light: 0, cam: d.cam, dim: d.dim, back: d.back, sun: d.sun, points, held: d.held, still: 1, loop: 0,
+      state: { plan: d.plan.map(([to, hold = 0]) => ({ to, hold })), sel: d.sel ?? 3, run: null, done: false, ...structuredClone(start), ...(d.state || {}) },
       html: (s) => { const r = calc(s), run = s.run !== null; return d.html(s, r, { mods, run, on: (e) => run && s.run >= e.land }) + (run ? `<div class="run"><p class="now">${s.now || 'Go'}</p>${s.done ? btn('again', 'Plan the next exchange', 'plain') : ''}</div>` : ''); },
-      act: (s, verb, val, view) => { const p = s.plan[s.sel]; if (s.run !== null && verb !== 'again') return; const was = s.plan.map((q) => q.hold);
-        if (verb === 'gun') s.sel = +val; else if (verb === 'to') p.to = p.to === val && d.toggle ? null : val; else if (verb === 'none') p.to = null; else if (verb === 'hold') p.hold = clamp(Math.round((p.hold + +val) * 10) / 10, 0, 6);
-        else if (verb === 'early' || verb === 'late') { const E = calc(s).E, i = E.findIndex((e) => e.g === s.sel), o = E[i + (verb === 'early' ? -1 : 1)], me = E[i]; if (o && me) { const [first, second] = verb === 'early' ? [me, o] : [o, me], p1 = s.plan[first.g], p2 = s.plan[second.g], gap = .3; p1.hold = clamp(p1.hold + Math.min(0, second.land - first.land - gap), 0, 6); const q = resolve(s.plan, mods, d.reply).E, a = q.find((e) => e.g === first.g).land, b = q.find((e) => e.g === second.g).land; if (b < a + gap) p2.hold = Math.round((p2.hold + a + gap - b) * 10) / 10; p1.hold = Math.round(p1.hold * 10) / 10; } }
-        else if (verb === 'go') { s.run = 0; go = null; s.done = false; s.now = 'Time runs'; end = Math.max(...s.r.E.map((e) => e.land), 1) + 2; if (d.reply) end = Math.max(end, d.reply.t + 1); view.root.classList.add('runs'); if (ctx.calm) finish(s, view); }
+      act: (s, verb, val, view) => { const p = s.plan[s.sel]; if (s.run !== null && verb !== 'again') return; const was = s.plan.map((q) => q.hold), kept = { def: { ...s.def }, place: s.place, dsel: s.dsel };
+        if (verb === 'sec' && s.dsel) { s.def[s.dsel] = +val; } else if (verb === 'sec') p.hold = clamp(Math.round((+val - GUNS[s.sel].ready + PILOT.gain) * 10) / 10, 0, 9); else if (ownAct(s, verb, val, s.r)) { /* your own ship */ } else
+        if (verb === 'gun') { s.sel = +val; s.dsel = ''; } else if (verb === 'to') p.to = p.to === val && d.toggle ? null : val; else if (verb === 'none') p.to = null; else if (verb === 'hold') p.hold = clamp(Math.round((p.hold + +val) * 10) / 10, 0, 9);
+        else if (verb === 'early' || verb === 'late') { const E = calc(s).E, i = E.findIndex((e) => e.g === s.sel), o = E[i + (verb === 'early' ? -1 : 1)], me = E[i]; if (o && me) { const [first, second] = verb === 'early' ? [me, o] : [o, me], p1 = s.plan[first.g], p2 = s.plan[second.g], gap = .3; p1.hold = clamp(p1.hold + Math.min(0, second.land - first.land - gap), 0, 9); const q = resolve(s.plan, mods, d.reply, s).E, a = q.find((e) => e.g === first.g).land, b = q.find((e) => e.g === second.g).land; if (b < a + gap) p2.hold = Math.round((p2.hold + a + gap - b) * 10) / 10; p1.hold = Math.round(p1.hold * 10) / 10; } }
+        else if (verb === 'go') { s.run = 0; go = null; s.done = false; s.now = 'Time runs'; end = Math.max(...s.r.E.map((e) => e.land), 1) + 2; for (const q of s.r.threats) if (q.t <= 10) end = Math.max(end, q.t + 1); view.root.classList.add('runs'); if (ctx.calm) finish(s, view); }
         else if (verb === 'again') { s.run = null; s.done = false; go = null; view.root.classList.remove('runs', 'over'); x.draw(-1, []); view.c.zoom = 1; view.touch(); } else d.act?.(s, verb, val, view);
-        if ((verb === 'hold' || verb === 'late' || verb === 'early') && calc(s).E.some((e) => e.land > 6)) s.plan.forEach((q, i) => { q.hold = was[i]; }); }, // the charts end at 6 s
+        if (verb !== 'go' && verb !== 'again' && calc(s).E.some((e) => e.land > LAST)) { s.plan.forEach((q, i) => { q.hold = was[i]; }); Object.assign(s, kept); } }, // each shot must land in this turn
       make: (scene, view) => { x = new Exchange(view, GUNS.map((g) => g.id), mods, view.ships[0]); d.make?.(scene, view); },
-      frame: (s, t, dt, view) => { if (s.run === null) return false; if (go === null) { go = s.done ? t - end : t; if (!dt && !s.done) { finish(s, view); go = t - end; return true; } } const y = t - go, was = s.run; if (s.done) { x.draw(end + (t - go - end), s.r.E, s.r.answer && { ...s.r.answer, from: d.reply.from }); return false; } s.run = y; x.draw(y, s.r.E, s.r.answer && { ...s.r.answer, from: d.reply.from }); const hit = s.r.E.filter((e) => was < e.land && y >= e.land).at(-1), ans = s.r.answer && was < s.r.answer.t && y >= s.r.answer.t; if (hit) s.now = `${sec(hit.land)}  ${GUNS[hit.g].name}. ${hit.text}.`; if (ans) s.now = s.r.answer.stopped ? `${sec(s.r.answer.t)}  ${s.r.answer.name} does not fire.` : `${sec(s.r.answer.t)}  ${s.r.answer.name} fires at you.`; if (y > end) finish(s, view); if (hit || ans || s.done) view.paint(); d.live?.(s, y, view); view.c.zoom = 1 - (d.push ?? .1) * ease(0, end, y); return true; } });
+      frame: (s, t, dt, view) => { if (s.run === null) return false; if (go === null) { go = s.done ? t - end : t; if (!dt && !s.done) { finish(s, view); go = t - end; return true; } } const y = t - go, was = s.run; if (s.done) { x.draw(end + (t - go - end), s.r.E, s.r.answer && { ...s.r.answer, from: d.reply.from }); return false; } s.run = y; x.draw(y, s.r.E, s.r.answer && { ...s.r.answer, from: d.reply.from }); const hit = s.r.E.filter((e) => was < e.land && y >= e.land).at(-1), ans = s.r.answer && was < s.r.answer.t && y >= s.r.answer.t; if (hit) s.now = `${sec(hit.land)}  ${GUNS[hit.g].name}. ${hit.text}.`; if (ans) s.now = s.r.answer.stopped ? `${sec(s.r.answer.t)}  ${s.r.answer.name} does not fire.` : `${sec(s.r.answer.t)}  ${s.r.answer.name} fires: ${s.r.threats[0].text}.`; const M = s.r.threats[1], mis = M && was < M.t && y >= M.t; if (mis) s.now = `${sec(M.t)}  ${M.name}: ${M.text}.`; if (y > end) finish(s, view); if (hit || ans || mis || s.done) view.paint(); d.live?.(s, y, view); view.c.zoom = 1 - (d.push ?? .1) * ease(0, end, y); return true; } });
     const finish = (s, view) => { s.done = true; s.run = end; s.now = verdict(s.r, mods).join(' '); view.root.classList.add('over'); x.draw(end, s.r.E, null); view.paint(); };
     v.restart = () => { v.S.run = null; v.S.done = false; go = null; v.root.classList.remove('runs', 'over'); v.c.zoom = 1; x.draw(-1, []); v.paint(); }; v.pinned = () => d.pinned?.(v.S, v); v.touch(); v.step(0, 0); return v;
   };
