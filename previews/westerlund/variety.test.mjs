@@ -2,13 +2,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONTENT } from './content.js';
-import { FLEETS, catalog } from './data.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { ARCHIVE, FLEETS, catalog } from './data.js';
 import { now } from './tags.js';
 import { QUESTS, COSTS, faults, offers, standing } from './quests.js';
 import { sampleWorld, NO } from './quest-world.js';
 const WORLDS = Array.from({ length: 600 }, (_, i) => sampleWorld(i)), HAND = QUESTS.filter((q) => q.by === 'hand'), FRAMES = QUESTS.filter((q) => q.by === 'template'), has = (t, x) => now(t).has(x);
 
 test('content.js holds each model of the catalog, and no other', () => assert.deepEqual(CONTENT.map((r) => r[0]).sort(), FLEETS.flatMap(([, , , f]) => catalog(f).map((q) => `${f}/${q.set}/${q.key}`)).sort()));
+// a ship in a film: 'exuAship1', ['exu', 'A', 'ship1'], ship('exu', 'A', 'ship1'), exu-A-ship1 or exu/A/ship1
+test('no film names an archived ship', () => {
+  const find = (s) => [...s.matchAll(/\b([a-z]{3})(?:['"`]?\s*[,/-]\s*['"`]?)?([A-Z])(?:['"`]?\s*[,/-]\s*['"`]?)?((?:ship|craft|role)\d+)\b/g)].filter(([, f, set, key]) => ARCHIVE[f]?.test(set + key)).map((m) => m[0]);
+  for (const s of ["'exuAship1'", "['mma', 'B', 'ship2']", "ship('nmb', 'R', 'role1')", 'exu-C-ship3']) assert.equal(find(s).length, 1, s); for (const s of ['uicBship2', 'exuPship1', "'exu', 'A', 'station3'"]) assert.equal(find(s).length, 0, s);
+  const files = readdirSync(new URL('.', import.meta.url)).filter((n) => /^show-.*\.js$/.test(n)), bad = files.flatMap((n) => find(readFileSync(new URL(n, import.meta.url), 'utf8')).map((id) => `${n}: ${id}`)); assert.ok(files.length > 20); assert.deepEqual(bad, []);
+});
 test('every ship, station, colony and suit of a human faction can turn up', () => {
   const seen = new Set(WORLDS.flatMap((w) => w.things.map((t) => t.model))), all = CONTENT.map((r) => r[0]).filter((id) => !NO.has(id) && !id.startsWith('xft')), missing = all.filter((id) => !seen.has(id));
   assert.ok(missing.length <= all.length * .03, `not seen: ${missing.join(', ')}`); // a second Sovereign or capital colony has no room

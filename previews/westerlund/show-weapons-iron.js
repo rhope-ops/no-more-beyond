@@ -46,8 +46,8 @@ class Iron {
 }
 
 const RIM = { n: 40, wide: 1, life: .9, tail: .05, c: HOT, gain: 1.4, w: .08 }, DROPS = { n: 20, wide: .9, life: 1.3, tail: .03, c: [1.7, .7, .22], gain: 1, w: .12 };
-export const iron = ['Liquid iron', 'Iron shield, Union. A skin of molten iron runs to the place of each hit. Strong: slugs and missiles. Weak: a beam boils the iron away.', cued(film({ loop: 13.5, still: 5.95, sky: { a: '#05070b', b: '#3a2c26', c: '#1b3448', dust: .55 }, sun: 150, sunFrom: [.35, .62, .7], light: [1.1, .8, .7], fx: { streaks: 2200 }, ships: [['A', 'exuAship1', 0, 0, 0, .12, 0, 0]], near: .5,
-  shots: [[0, { p: [118, 44, 104], q: [96, 34, 96], l: [14, 2, 0], f: 40 }], [7.4, { p: [96, 30, 70], q: [84, 24, 66], l: [20, 3, 0], f: 42 }]] }, (api) => {
+export const iron = ['Liquid iron', 'Iron shield, Union. A skin of molten iron runs to the place of each hit. Strong: slugs and missiles. Weak: a beam boils the iron away.', cued(film({ loop: 13.5, still: 5.95, sky: { a: '#05070b', b: '#3a2c26', c: '#1b3448', dust: .55 }, sun: 150, sunFrom: [.35, .62, .7], light: [1.1, .8, .7], fx: { streaks: 2200 }, ships: [['A', 'exuPship1', 0, 0, 0, .12, 0, 0]], near: .5,
+  shots: [[0, { p: [138, 51, 122], q: [113, 40, 113], l: [10, 2, 0], f: 40 }], [7.4, { p: [96, 30, 70], q: [84, 24, 66], l: [20, 3, 0], f: 42 }]] }, (api) => {
   const { A, fx } = api, S = new Iron(api, A), hits = [], X = V(), lift = .5;
   // [place on the ship, second, radius of the skin, strength, where the round comes from]
   for (const [x, y, z, T, r, s, from] of [[50, 5, 8, 2, 8, .5, 1], [-46, 4, 8, 3.1, 12, 1.05, -.4], [44, 8, 6, 4.7, 9, .65, 1], [31, 1, 8, 5.0, 10, .8, 0], [57, 1, 8, 5.25, 8, .6, 1], [37, 7, 6, 5.5, 13, 1.15, 0]]) { const a = V(500 * from + 200, 260 + 120 * rnd(T * 9 | 0), 900), h = A.find(a, V(x, y, z)), d = h.p.clone().sub(a), far = d.length() - lift; d.normalize(); const p = a.clone().addScaledVector(d, far); hits.push({ a, d, far, p, n: h.n, o: S.at(h.p, h.n), T, r, s }); } S.spikes(hits);

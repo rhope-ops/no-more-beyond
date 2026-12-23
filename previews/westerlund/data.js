@@ -51,7 +51,7 @@ const OTHER = {
   'cng-C-ship1': ['Large', 'Cruiser'], 'cng-R-role2': ['Small', 'Radiation ship'], 'cng-R-role6': ['Large', 'Tender'], 'cng-R-role9': ['Large', 'Boarding ship'], 'cng-R-craft1': ['Craft', 'Guest shuttle'],
   'cng-P-station1': ['Huge', 'Shipyard and station'], 'spc-P-role7': ['Capital', 'Home ship'], 'cng-P-station2': ['Large', 'Station'], 'cng-P-station3': ['Large', 'Station'], 'cng-P-station4': ['Small', 'Outpost'],
 };
-const ARCHIVE = { nmb: /^[ABR](ship|craft|role)/, mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships that the owner took off the page. The models stay in their files
+export const ARCHIVE = { nmb: /^[ABR](ship|craft|role)/, mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships that the owner took off the page. The models stay in their files
 // Ships that went to another faction: the pick of the new key starts as the pick of the old one. The white ships of No More Beyond belong to the UIC now
 export const wasKey = (k) => (/^fleet2-uic-[ABR]-(ship|craft|role)/.test(k) ? k.replace('-uic-', '-nmb-') : '');
 export const NEW_ONLY = ['cng', 'asi']; // a faction that has only new designs
