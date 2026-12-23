@@ -8,9 +8,9 @@ import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit, power, spot, L
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
 import { field, block, world, centre, wear, round, hide, step, clear, cut, middle, shift } from './field.js';
-import { hullGap, route, seek, surge, allday, trip, propellant, warmth, tanks } from './field-move.js';
+import { hullGap, route, seek, surge, allday, pace, propellant, warmth, tanks } from './field-move.js';
 import { sight, sees, remember, signs } from './sight.js';
-import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, CRUISE, PATIENT, MOVE, WRECK, COUCH } from './field-data.js';
+import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, PATIENT, MOVE, WRECK, COUCH } from './field-data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), up = (S) => [S.at[0], S.at[1], S.y || 0] /* the place with its height */, LIGHT = new Set(['laser', 'lance', 'beam', 'emp']), turnTo = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 export class FieldBattle extends Battle {
@@ -39,7 +39,7 @@ export class FieldBattle extends Battle {
   // speed up, coast, brake, so that the ship stands still at its goal. On the way it goes past the places of route(). Only a tick with thrust can change the speed
   steer(S, a, h) {
     const g = S.go, w = g.way, p = g.stop ? null : w[0], ex = p ? p[0] - S.at[0] : 0, ez = p ? p[1] - S.at[1] : 0, ey = p ? (p[2] ?? S.y) - S.y : 0, l = Math.hypot(ex, ez, ey), base = this.push(S); if (p && w.length > 1 && l < 45) { w.shift(); return this.steer(S, a, h); }
-    const most = base * S.k2, last = !p || w.length < 2, want = g.brake || !p || l <= 1 ? 0 : Math.min(CRUISE * S.k2, Math.sqrt(2 * (last ? most : base) * .85 * l) + (last ? 0 : 15), (S.dv / Math.sqrt(S.k2) + Math.hypot(S.vel[0], S.vel[1], S.vy)) / 2 * .95) /* it keeps what it needs to brake */, q = want / (l || 1), cx = ex * q - S.vel[0], cz = ez * q - S.vel[1], cy = ey * q - S.vy, n = Math.hypot(cx, cz, cy); let left = 0;
+    const most = base * S.k2, last = !p || w.length < 2, want = g.brake || !p || l <= 1 ? 0 : pace(l, last, base, S.k2, Math.hypot(S.vel[0], S.vel[1], S.vy), S.dv), q = want / (l || 1), cx = ex * q - S.vel[0], cz = ez * q - S.vel[1], cy = ey * q - S.vy, n = Math.hypot(cx, cz, cy); let left = 0;
     if (n <= a) { S.vel[0] += cx; S.vel[1] += cz; S.vy += cy; if (last && l <= 1 || g.stop) { S.vel = [0, 0]; S.vy = 0; S.go = null; S.thrust = 0; return; } } else { if (a) { S.vel[0] += cx / n * a; S.vel[1] += cz / n * a; S.vy += cy / n * a; } left = n - a; }
     g.brake = false; this.jets(S, cx, cz, cy, n, h); S.k1 = S.k3 > 1 && S.lined && left > base * h ? Math.min(S.k3, left / (base * h)) : 1; S.thrust = left > most * h * .5 || left > base * h * .5 || last && l <= 1 || g.stop ? 1 : 0;
   }
@@ -47,6 +47,17 @@ export class FieldBattle extends Battle {
   jets(S, x, z, y, n, h) {
     const J = S.jet, g = S.go; if (!g.hard || n < 1e-6) { S.k2 = S.k3 = 1; S.lined = false; return; } S.k2 = this.hard(S); S.k3 = S.hot && x * S.vel[0] + z * S.vel[1] + y * S.vy < 0 && S.dv > Math.hypot(S.vel[0], S.vel[1], S.vy) * 3 + 20 ? surge(S, this.push(S)) : S.k2; /* a hot ship plans with its usual push, but it may still brake hard */ const c = (J[0] * x + J[1] * z + J[2] * y) / n, a = Math.acos(Math.min(1, Math.abs(c))), m = S.ship.fit.turn * MOVE.swing * (tanks(S) > 1 ? MOVE.quick : 1) * this.agile(S) * h; { S.left = Math.max(0, Math.min(S.left ?? Infinity, a) - m); if (a > .3 && S.left > 0) { S.lined = false; return; } } // it has not turned far enough
     J[0] = x / n; J[1] = z / n; J[2] = y / n; S.left = Infinity; S.lined = true;
+  }
+  // what a hard burn needs on top of what engine() of Battle books
+  extra(S, h) { if (!(S.k1 > 1 && S.thrust && S.dv > 0)) return; const e = this.jetheat(S) * (warmth(S.k1) - 1) * h; S.ins += e; S.T += e / S.C; S.dv = Math.max(0, S.dv - this.push(S) * h * (propellant(S.k1) - 1)); }
+  jetheat(S) { return S.drives.reduce((n, p) => n + (this.runs(S, p) ? p.T.heat * p.share : 0), 0) * 1e6 * (this.used(S) > STORE.drives ? .5 : 1); }
+  // what a move costs: { time in s, cost in m/s of propellant }. A shadow of the ship flies it with the same steer(), so the page and the fight agree. couch: all people will lie down first
+  trip(S, to, hard = false, couch = false) {
+    if (!(this.push(S) > 0)) return { time: Infinity, cost: 0 }; const Q = Object.create(S), h = TICK; Object.defineProperty(Q, 'y', { get: () => Q.at[2], set: (y) => { Q.at[2] = y; } });
+    Object.assign(Q, { at: up(S), vel: [...S.vel], vy: S.vy, jet: [...S.jet], dv: S.dv, T: S.T, ins: 0, hot: S.hot, k1: 1, k2: 1, left: Infinity, thrust: 1, couched: S.couched || couch, dir: null, go: { to, way: [...(route(this.rocks, S, to) || [to])], hard } }); Q.at[2] = S.y;
+    const shed = S.rads.reduce((n, p) => n + (p.ok ? p.T.shed * p.share * (1 - p.hurt) * 1e6 : 0), 0); let t = 0; for (; t < 300 && Q.go; t += h) { const a = Q.thrust && Q.dv > 0 ? this.push(Q) * Q.k1 * h : 0; if (Q.thrust && Q.dv > 0) { Q.dv -= this.push(Q) * h; Q.T += this.jetheat(Q) * h / Q.C; this.extra(Q, h); } Q.T = Math.max(Q.T0, Q.T - (S.cold ? (S.cold.p.ok && S.cold.left > 0 ? Q.C * STORE.flow * (Q.T - Q.T0) : 0) : shed * ((Q.T / Q.K) ** 4 - (Q.T0 / Q.K) ** 4)) * h / Q.C) /* law: Stefan and Boltzmann, and at rest the ship keeps its temperature */; Q.hot = Q.hot ? Q.T > Q.Tmax - Q.K * .05 : Q.T > Q.Tmax; if (this.rocks.bodies.length && this.ahead(Q)) Q.go.brake = true; this.steer(Q, a, h); Q.at = [Q.at[0] + Q.vel[0] * h, Q.at[1] + Q.vel[1] * h, Q.at[2] + Q.vy * h]; if (Q.dv <= 0 && Q.go) break; }
+    if (Q.go && hard) return { ...this.trip(S, to, false, couch), soft: true }; // it cannot end this way with a hard burn: the pilot takes the usual push
+    return { time: Q.go ? Infinity : t, cost: S.dv - Math.max(0, Q.dv) };
   }
   // how many times its usual push a ship can give now: what its people bear, not when it is too hot, and never the propellant that it needs to brake
   hard(S) { return S.hot || S.dv < Math.hypot(S.vel[0], S.vel[1], S.vy) * 3 + 20 ? 1 : surge(S, this.push(S)); }
@@ -81,8 +92,8 @@ export class FieldBattle extends Battle {
     if (o.do === 'go' || o.do === 'stop' || o.do === 'burn') S.flee = 0; // a captain can change the mind
     switch (o.do) {
       case 'fire': if (!S.sees && !S.track) return void no('No target: nobody has seen the other ship'); if (S.sees && (HEAT.has(o.arm) || HEAT.has(S.P[o.gun]?.arm))) S.cut = null; /* a target is worth more than a wreck */ return super.obey(S, o); // with a last place the guns point there and wait for a line
-      case 'missiles': case 'board': if (!S.sees && !(S.track && this.t - S.track.t < KEEP)) return void no('No target for the missiles'); return super.obey(S, o);
-      case 'go': S.go = { to: [...o.to], way: route(this.rocks, S, o.to) || [o.to], hard: !!o.hard }; S.dir = null; S.thrust = 1; S.k1 = 1; S.left = Infinity; this.tell('order', S.k, { do: 'go', to: S.go.to, ...(o.hard && { hard: true }), ...(S.go.way.length > 1 && { by: S.go.way[0] }) }); return;
+      case 'missiles': case 'board': if (S.couched && o.do === 'missiles' && S.P.some((p) => p.stock > 0 && p.run === 'inter')) { (S.held0 ??= []).push(o); this.tell('order', S.k, { do: 'missiles', wait: true }, 'The missiles wait until the crew is back at the launchers'); if (!S.P.some((p) => p.stock > 0 && p.run !== 'inter')) return; } if (!S.sees && !(S.track && this.t - S.track.t < KEEP)) return void no('No target for the missiles'); return super.obey(S, o);
+      case 'go': S.go = { to: [...o.to], way: route(this.rocks, S, o.to) || [o.to], hard: !!o.hard && !this.trip(S, o.to, true).soft }; S.dir = null; S.thrust = 1; S.k1 = 1; S.left = Infinity; this.tell('order', S.k, { do: 'go', to: S.go.to, ...(o.hard && { hard: true }), ...(S.go.way.length > 1 && { by: S.go.way[0] }) }); return;
       case 'stop': S.go = { stop: true }; S.dir = null; S.thrust = 1; return;
       case 'watch': S.watch = o.body; S.track = null; for (const p of S.guns) p.aim = null; this.tell('order', S.k, { do: 'watch', body: o.body }); return;
       case 'cut': S.cut = this.rocks.bodies.some((q) => q.id === o.body && q.thin && !q.piece && q.balls.length > 1) ? o.body : null; this.tell('order', S.k, { do: 'cut', body: o.body, ...(S.cut == null && { failed: true }) }); return;
@@ -94,7 +105,7 @@ export class FieldBattle extends Battle {
   // a gun without a line keeps its charge and waits, and a beam goes out. The base class then sees a gun with no target
   engine(S, h) { const F = this.sides[1 - S.k], was = []; for (const p of S.guns) if (p.aim != null || S.cut != null && HEAT.has(p.arm)) { was.push([p, p.aim]); p.aim = S.couched && p.run === 'inter' ? null : S.cut != null && HEAT.has(p.arm) ? -1 : this.aimed(S, F, p); } const yaw = S.yaw, roll = S.roll, turns = S.want != null, rocks = this.rocks.bodies.length, near = rocks ? hullGap(this.rocks, S, S.at[0], S.y, S.at[1]) : 0; super.engine(S, h); for (const [p, a] of was) p.aim = a;
     if (rocks && (S.yaw !== yaw || S.roll !== roll)) { const g = hullGap(this.rocks, S, S.at[0], S.y, S.at[1]); if (g < MOVE.guard && g < near) { S.yaw = yaw; S.roll = roll; S.want = null; } } if (rocks && turns && S.want == null && S.go?.to) S.go.way = route(this.rocks, S, S.go.to) || S.go.way; // it does not turn into a rock, and after a turn the hull needs another way
-    if (S.couched) S.most = Math.max(S.most || 0, S.thrust ? this.push(S) * S.k1 : 0); if (!S.go) S.k1 = 1; if (S.k1 > 1 && S.thrust && S.dv > 0) { const e = S.drives.reduce((n, p) => n + (this.runs(S, p) ? p.T.heat * p.share : 0), 0) * 1e6 * (this.used(S) > STORE.drives ? .5 : 1) * (warmth(S.k1) - 1) * h; S.ins += e; S.T += e / S.C; S.dv = Math.max(0, S.dv - this.push(S) * h * (propellant(S.k1) - 1)); } }
+    if (S.couched) S.most = Math.max(S.most || 0, S.thrust ? this.push(S) * S.k1 : 0); if (!S.go) S.k1 = 1; this.extra(S, h); }
   shine(S, F, p, J, h) { if (S.cut != null && HEAT.has(p.arm)) return this.slice(S, p, J); const at = this.target(F, p.aim), l = this.line3(S.k, p.i, at); if (!S.sees || l.body) { if (l.body && p.arm !== 'beam' && p.arm !== 'emp') wear(l.body, J); return this.dark(S, p); } return super.shine(S, F, p, this.rocks.veil ? J * Math.exp(-this.rocks.veil) : J, h); }
   send(S, o) {
     const T = S.track, steers = o.kind !== 'slug'; if (!S.sees && !(steers && T && this.t - T.t < KEEP) || !steers && this.line3(S.k, o.from, o.at).body) return null; const F = this.sides[1 - S.k], m = super.send(S, o); if (!m) return m;
@@ -128,7 +139,7 @@ export class FieldBattle extends Battle {
       else { const c = q.balls[0].c; shift(q, at[0] - c[0], at[1] - c[1], at[2] - c[2]); for (const T of this.sides) if (hullGap({ bodies: [{ balls: q.balls }] }, T, T.at[0], T.y, T.at[1]) < 0) { this.rocks.bodies.splice(this.rocks.bodies.indexOf(q), 1); break; } /* it lies at a hull again */ } } }
   }
   // the end of the time in the couches. A burn above the usual limit hurts some people, more when they are tired
-  rise(S) { if (!S.couched || this.t < S.couchEnd || S.go?.hard && this.t < S.couchEnd + COUCH.secs) return; /* nobody gets up while the ship still brakes hard */ S.couched = false; S.couchEnd = this.t; const x = (S.most || 0) / 9.81 / allday(S), f = S.most > 0 ? COUCH.hurt.base * 10 * x * x + COUCH.hurt.tired * (S.lain || 0) : 0; S.lain = (S.lain || 0) + 1; S.most = 0; let n = 0; if (f > 0 && x > MOVE.work) for (const m of S.crew) if (m.state === 'fit' && this.r() < f) { m.state = 'hurt'; n++; } this.tell('order', S.k, { do: 'stations', hurt: n }, `Back to the stations${n ? `. The burn hurt ${n} ${n === 1 ? 'person' : 'people'}` : ''}`); }
+  rise(S) { if (!S.couched || this.t < S.couchEnd || S.go?.hard && this.t < S.couchEnd + COUCH.secs) return; /* nobody gets up while the ship still brakes hard */ S.couched = false; S.couchEnd = this.t; if (S.held0?.length) { const l = S.held0; S.held0 = null; S.orders.unshift(...l.map((o) => ({ ...o, t: this.t }))); } const x = (S.most || 0) / 9.81 / allday(S), f = S.most > 0 ? COUCH.hurt.base * 10 * x * x + COUCH.hurt.tired * (S.lain || 0) : 0; S.lain = (S.lain || 0) + 1; S.most = 0; let n = 0; if (f > 0 && x > MOVE.work) for (const m of S.crew) if (m.state === 'fit' && this.r() < f) { m.state = 'hurt'; n++; } this.tell('order', S.k, { do: 'stations', hurt: n }, `Back to the stations${n ? `. The burn hurt ${n} ${n === 1 ? 'person' : 'people'}` : ''}`); }
   runs(S, p) { return !(S.couched && p.kind === 'missiles' && p.run === 'inter') && super.runs(S, p); } // nobody stands at the launchers
   mend(S, dt) { return S.couched ? [] : super.mend(S, dt); }
   tick() { this.loose(TICK); for (const S of this.sides) this.rise(S); for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
@@ -169,12 +180,12 @@ export function worth(b, S, v) {
 export function shelter(b, k, v, l, { cover = 'peek', wait = 0, gives = false, flat = false, calm = false } = {}) {
   const S = b.sides[k], R = b.rocks, place = where(b, k, v); if (!place || !R.bodies.length && !R.sheet) return l;
   const g = S.guess, near = g ? g.r * 1.6 : 0, f = [S.at[0] - place[0], S.y - (place[2] || 0), S.at[1] - place[1]], n = Math.hypot(...f) || 1, from = [place[0] + f[0] / n * near, (place[2] || 0) + f[1] / n * near, place[1] + f[2] / n * near], alive = v.foe.parts.some((p) => p.ok && p.arm), hidden = v.seen !== 'now', weak = S.shields.length > 0 && !S.on && S.why !== 'order' || S.hot, e = v.foe.shield, even = !hidden && e.has && (!e.on || e.Q > e.cap * .3) && !S.hot /* their shield is off or fills too: who hides now lets it cool */, o = { flat, close: v.foe.parts.some((p) => p.ok && p.kind === 'missiles') };
-  const rest = () => { l = l.filter((q) => q.do !== 'burn'); }, go = (to, hard) => { if (to && Math.hypot(to[0] - S.at[0], to[1] - S.at[1], (to[2] ?? S.y) - S.y) > 30) { rest(); l.unshift({ t: 0, do: 'go', to, ...(hard && !calm && trip(S, b.push(S), to, true).cost < S.dv * .4 && { hard: true }) }); } };
+  const rest = () => { l = l.filter((q) => q.do !== 'burn'); }, go = (to, hard) => { if (to && Math.hypot(to[0] - S.at[0], to[1] - S.at[1], (to[2] ?? S.y) - S.y) > 30) { rest(); l.unshift({ t: 0, do: 'go', to, ...(hard && !calm && b.trip(S, to, true).cost < S.dv * .4 && { hard: true }) }); } };
   if (cover === 'ambush' && b.turns < wait) { rest(); return l.filter((q) => q.do !== 'missiles'); } // silent and cold
   S.waits = weak && hidden ? (S.waits || 0) + 1 : 0; if (gives && S.waits > PATIENT && !S.party.n && !b.stuck(S)) return [{ t: 0, do: 'flee' }, ...l.filter((q) => q.do !== 'burn')]; // it does not get cold any more: a longer wait helps only the other ship
   const fly = v.missiles.filter((m) => m.kind === 'missile' && m.eta < 14); if (fly.length > 5) S.under = Math.max(S.under || 0, b.t + fly.at(-1).eta); // a salvo: a missile comes round a rock that is far from the ship, but not round one that is close
   if (b.t < (S.under || 0) && !calm) { if (!hidden && !S.go) go(hide(R, S, from, o), true); else if (hidden) rest(); if (hidden || S.go) return l; }
   if (weak && alive && !even) { if (!hidden && !S.go) go(hide(R, S, from, o), true); else rest(); return l; } if (calm && !hidden) return l;
   { const q = hidden && S.cut == null && S.guns.some((p) => p.ok && HEAT.has(p.arm)) && !calm ? block(R, centre(S), [place[0], place[2] || 0, place[1]]) : null; if (q?.thin && !q.piece && q.balls.length > 1) l.unshift({ t: 0, do: 'cut', body: q.id }); } // light opens the wreck that hides the other ship
-  if (hidden) { S.lost = (S.lost || 0) + 1; if (S.go) { /* it moves already */ } else if (!calm && !worth(b, S, v)) { /* it waits */ } else if (S.lost > 2) { S.lost = 0; S.guess = null; /* nobody was there */ const r = [-f[2] / n * 700, f[0] / n * 700], q = b.turns % 2 ? 1 : -1, eye = [place[0] + r[0] * q, place[2] || 0, place[1] + r[1] * q]; go(seek(R, S, clear(R, S, eye), { far: 1800, flat })); } else go(step(R, S, from, o), !S.hot); } else S.lost = S.held = 0; return l;
+  if (hidden) { S.lost = (S.lost || 0) + 1; if (S.go) { /* it moves already */ } else if (!calm && !worth(b, S, v)) rest(); /* it waits, and it does not drift */ else if (S.lost > 2) { S.lost = 0; S.guess = null; /* nobody was there */ const r = [-f[2] / n * 700, f[0] / n * 700], q = b.turns % 2 ? 1 : -1, eye = [place[0] + r[0] * q, place[2] || 0, place[1] + r[1] * q]; go(seek(R, S, clear(R, S, eye), { far: 1800, flat })); } else go(step(R, S, from, o), !S.hot); } else S.lost = S.held = 0; return l;
 }
