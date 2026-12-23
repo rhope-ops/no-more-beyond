@@ -51,18 +51,19 @@
  const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
 --- a/previews/westerlund/show-sound.js
 +++ b/previews/westerlund/show-sound.js
-@@ -6,8 +6,9 @@
+@@ -6,8 +6,10 @@
  // A browser gives no sound before the first click or key. After that sound is on, and the button "Sound" switches it off; the page keeps the choice.
  import { BEAT, CUES, SHIP, one, read } from './sound-cues.js';
  import { clearTouches, fallen } from './sound-fight.js';
 +import { Bus, away, family, files, version } from './sound-bus.js';
++import { WORLD_LEAD } from './sound-world.js';
  
 -const NONE = { c: [], l: [] }, VOICES = 12, KEEP = 70, LATE = .35, SAME = .08; // voices at one time, decoded files kept, seconds after which a missed cue stays silent, shortest pause between two equal sounds
 +const NONE = { c: [], l: [] }, KEEP = 330, LATE = .35, SAME = .08; // seconds of decoded sound kept (about 130 MB), seconds after which a missed cue stays silent, shortest pause between two equal sounds
  const DRIFT = [1, .965, 1.03, .985, 1.045, .95], near = (x, a, b) => Math.min(b, Math.max(a, x)), pick = (l) => (Array.isArray(l) ? l[Math.floor(Math.random() * l.length)] : l);
  
  // Several sounds lie one after the other in one file (tools/music/westerlund_pack.py). rows(): the list. bytes(): one version, cut out of its file
-@@ -22,7 +23,7 @@
+@@ -22,7 +24,7 @@
  export class Sound {
    // state: the settings of the page (state.sound: false = off). keep: saves them
    constructor(state = {}, keep = () => {}) {
@@ -71,7 +72,7 @@
      const wake = () => { this.wake(); }; for (const k of ['pointerup', 'keydown']) addEventListener(k, wake, true); document.addEventListener('visibilitychange', () => this.power());
    }
    get on() { return this.S.sound !== false; }
-@@ -31,7 +32,7 @@
+@@ -31,7 +33,7 @@
  
    wake() {
      if (!this.on) { this.power(); return; }
@@ -80,7 +81,7 @@
      this.power();
    }
    // a pause of the film stops the clock of the sound too, so each sound goes on where it was
-@@ -40,28 +41,36 @@
+@@ -40,36 +42,46 @@
    // ---------- files: fetched when a film opens, decoded one time, the oldest go first
    get(f) {
      let q = this.files.get(f); if (q) { this.files.delete(f); this.files.set(f, q); return q; } q = { b: null, late: null }; this.files.set(f, q);
@@ -102,12 +103,14 @@
 -    if (this.voices.length >= VOICES) { const o = this.voices.find((v) => !v.loop); if (!o) return null; this.fade(o, .04); }
 -    const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), v = { s, g, loop, f }; s.buffer = loop ? (q.ring ??= ring(c, q.b, BEAT[f.replace(/\.[AB]\./, '.')])) : q.b; s.loop = loop; s.playbackRate.value = rate ?? (loop || now - was > 6 ? 1 : DRIFT[this.turn++ % DRIFT.length]); p.pan.value = near(pan, -.85, .85); const L = level * (now - was < .3 ? .75 : 1);
 -    if (loop) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(L, now + .25); } else g.gain.value = L; s.connect(g).connect(p).connect(this.out); s.onended = () => { this.voices = this.voices.filter((x) => x !== v); p.disconnect(); }; s.start(); this.voices.push(v); if (until) this.fade(v, .12, until); return v;
-+  play(f, level = 1, pan = 0, { until = 0, loop = false, rate, dist, since } = {}) {
++  play(f, level = 1, pan = 0, { until = 0, loop = false, rate, dist, since, event } = {}) {
 +    const c = this.ctx; if (!c || !this.on) return null; const h = family(f), now = c.currentTime, id = h ? h.key : f, [was, wasD] = this.last.get(id) ?? [-9, 0], D = h?.far ? away(level, dist) : h ? 0 : dist ?? 0; if (!loop && now - was < SAME && !(h && D < wasD - .2)) return null; // of two equal sounds the nearer one counts
 +    let x = !h ? f : loop ? (h.hold ? `heavy-${h.name}-hold.${h.world}.1` : f) : version(h, D), q = this.get(x); if (h) this.fetchAll(f);
 +    if (!q.b && h && !loop) { const o = files(f).find((y) => !/-(far|hold)\./.test(y) && this.files.get(y)?.b); if (o) q = this.get(x = o); } // another version is ready: it plays now
-+    if (!q.b) { if (!loop) { const w = [since ?? now, [f, level, pan, { until, rate, dist, since: since ?? now }]]; for (const y of h ? files(f) : [x]) if (!y.includes('-hold')) this.get(y).late = w; } return null; } // the version that is ready first plays if (!loop) this.last.set(id, [now, D]);
-+    const beat = BEAT[f.replace(/\.[AB]\./, '.')], b = loop ? (q.ring ??= ring(c, q.b, beat)) : q.b, a = q.b.duration * .12, from = loop && h?.hold === 2 && beat ? Math.max(0, Math.ceil(a / beat) * beat - a - .004) : 0; // a battery starts with the first blow of a beat
++    if (!q.b) { if (!loop) { const w = [since ?? now, [f, level, pan, { until, rate, dist, event, since: since ?? now }]]; for (const y of h ? files(f) : [x]) if (!y.includes('-hold')) this.get(y).late = w; } return null; // the version that is ready first plays
++    }
++    if (!loop) this.last.set(id, [now, D]);
++    const beat = BEAT[f.replace(/\.[AB]\./, '.')], b = loop ? (q.ring ??= ring(c, q.b, beat)) : q.b, a = q.b.duration * .12, from = loop && h?.hold === 2 && beat ? Math.max(0, Math.ceil(a / beat) * beat - a - .004) : event && h ? Math.max(0, (WORLD_LEAD[f.replace(/\.[AB]\./, '.')] || 0) - .03) : 0; // an event is now: the part before the blow is left out. // a battery starts with the first blow of a beat
 +    if (loop && h?.hold === 1) this.play(f, level, pan, { dist }); // a beam starts with its blow, then the steady part goes on
 +    const L = level * (h || now - was >= .3 ? 1 : .75) * (h && !loop ? (D >= .7 && x.includes('-far') ? 1.8 : 1) * 10 ** ((Math.random() - .5) * .15) : 1);
 +    return this.bus.play(b, { level: L, pan, dist: loop ? Math.min(D, .65) : D, prio: h ? h.prio : loop ? 0 : 1, loop, until, from, far: x.includes('-far'), rate: rate ?? (loop ? 1 : h ? .97 + Math.random() * .06 : now - was > 6 ? 1 : DRIFT[this.turn++ % DRIFT.length]) });
@@ -115,7 +118,7 @@
 -  say(name, level = 1, pan = 0) { const f = one(name); if (f) this.play(f[0], level * f[1], pan); }
 -  fade(v, sec, after = 0) { const t = this.ctx.currentTime + after, g = v.g.gain; if (!after) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); this.voices = this.voices.filter((x) => x !== v); } else g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec); try { v.s.stop(t + sec + .01); } catch { /* it has stopped already */ } }
 -  hush(sec = .05) { this.beds.clear(); for (const q of this.files.values()) q.late = null; if (this.ctx) for (const v of [...this.voices]) this.fade(v, sec); }
-+  say(name, level = 1, pan = 0, dist) { const f = one(name); if (f) this.play(f[0], level * f[1], pan, { dist }); }
++  say(name, level = 1, pan = 0, dist) { const f = one(name); if (f) this.play(f[0], level * f[1], pan, { dist, event: true }); }
 +  fade(v, sec, after = 0) { this.bus.fade(v, sec, after); }
 +  hush(sec = .05) { this.beds.clear(); for (const q of this.files.values()) q.late = null; this.bus?.calm(sec); }
  
@@ -130,11 +133,12 @@
      const c = q.c || []; if (this.next === 0) this.t = Math.min(this.t, t); this.t = t;
      while (this.next < c.length && c[this.next][0] <= t) { const [s, f, level, pan, sec] = c[this.next++]; if (t - s < LATE) this.play(f, level, pan, { until: sec }); }
      for (const [i, [a, b, f, level, pan, rate]] of (q.l || []).entries()) { const v = this.beds.get(i), on = t >= a && t < b; if (on && !v) { const n = this.play(f, level, pan, { loop: true, rate }); if (n) this.beds.set(i, n); } else if (!on && v) { this.beds.delete(i); this.fade(v, .35); } }
-@@ -69,7 +78,7 @@
+   }
  
    // ---------- ships under fire. shot(): right after a shot or an order. ship(): on every picture; it plays what is new in the simulation
-   cue(name, now = performance.now() / 1000) { const q = SHIP[name]; if (!q || (this.rest.get(name) ?? -9) > now) return false; this.rest.set(name, now + q.rest); this.play(pick(q.f), q.level, (Math.random() - .5) * .3, { rate: q.rate, until: q.until }); return true; }
+-  cue(name, now = performance.now() / 1000) { const q = SHIP[name]; if (!q || (this.rest.get(name) ?? -9) > now) return false; this.rest.set(name, now + q.rest); this.play(pick(q.f), q.level, (Math.random() - .5) * .3, { rate: q.rate, until: q.until }); return true; }
 -  warm() { this.want = true; if (!this.ctx || !this.on || this.warmed) return; this.warmed = true; for (const q of Object.values(SHIP)) for (const f of [q.f].flat()) this.get(f); }
++  cue(name, now = performance.now() / 1000) { const q = SHIP[name]; if (!q || (this.rest.get(name) ?? -9) > now) return false; this.rest.set(name, now + q.rest); this.play(pick(q.f), q.level, (Math.random() - .5) * .3, { rate: q.rate, until: q.until, event: true }); return true; }
 +  warm() { this.want = true; if (!this.ctx || !this.on || this.warmed) return; this.warmed = true; for (const q of Object.values(SHIP)) for (const f of [q.f].flat()) this.fetchAll(f); }
    shot(u, gun) { const s = u.sim; if (!s) return; this.warm(); const old = this.seen.has(s), q = this.note(s), i = s.log.findIndex((x) => x.t >= s.t - 1e-6); if (!old) { q.n = i < 0 ? s.log.length : i; q.hits = s.hits - 1; } this.cue(gun); this.ship(u); }
    note(s) { let q = this.seen.get(s); if (!q) this.seen.set(s, q = s.t < .5 ? { n: 0, hits: 0, pods: 0, gas: 0 } : { n: s.log.length, hits: s.hits, pods: s.pods.length, gas: 0 }); return q; }

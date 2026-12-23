@@ -137,13 +137,13 @@ Nobody has listened yet; these are measurements of the 99 files.
 | heavy-spccells.B.1.mp3 | 2.3 | -3.7 | -13.2 | 7.6 | 5.9 | 47/26/26/1 | -14.8 | 0.0 | 2 |
 | heavy-uiccells.B.1.mp3 | 2.2 | -2.6 | -13.3 | 6.4 | 5.1 | 51/34/14/1 | -15.6 | 0.0 | 2 |
 
-A second fresh review (2026-12-22) found 1 major and 4 minor points: interception and beam sounds could come again after 0.25 s, the first missile salvo was not loaded before, loops did not count for the voice limit, a near file could stand in for a far one without the dark filter, ducking was deeper than planned. All are corrected. With a fight that reports everything all the time, the shortest pause of a name is now 0.45 to 2.4 s.
+A second fresh review (2026-12-22) found 1 major and 4 minor points: interception and beam sounds could come again after 0.25 s, the first missile salvo was not loaded before, loops did not count for the voice limit, a near file could stand in for a far one without the dark filter, ducking was deeper than planned. All are corrected. With a fight that reports everything all the time, the shortest pause of guns, hits and shield sounds is now 0.45 to 2.4 s (a later review found 0.26 s for broken parts, ram and power loss; they now have 0.6 to 1.6 s).
 
 ## Results, third part (2026-12-22): the other heavy effects, interface and drives
 
 177 files: a module breaks off, venting, power loss, ram, hatch, shield falls, glancing hit, rock, keel, Folder jump, plasma, gravity gun, a line parts, clamp closes and opens, a heavy part is set down; four interface sounds (select, confirm, not possible, warning) as thick switches; a drive with a loop for each of the eight factions. Not listened to.
-- They take the place of the old files under the same names, so the films need no change. The drives are new names (`exu-drive` and so on); the page has no moment for them yet.
-- 32 heavy families are used by the films now; 144 older versions stay (skies, planets, charts, beds, Xenoform sounds, tools, boots, gates and more).
+- They take the place of the old files under the same names, so the films need no change. The drives are new names (`exu-drive` and so on; only `cng-drive` existed before: it takes the place of `congress-drive.1`, which no film used); the page has no moment for them yet.
+- 32 heavy families are used by the films now; 144 older versions stay (small leaks, skies, planets, charts, beds, Xenoform sounds, tools, boots, gates and more).
 - A sound that comes late now plays the version that is ready first (before, one shot in four could stay silent).
 - Two files have a weak regular pulse of 0.15 (heavy-keel.A.2, heavy-plate-far); all others 0.12 or less.
 - No film has more than 5 blows in one second.
@@ -203,3 +203,5 @@ A second fresh review (2026-12-22) found 1 major and 4 minor points: interceptio
 | heavy-unclamp.B.1.mp3 | 1.6 | -3.0 | -13.4 | 7.6 | 14.4 | 49/22/20/1 | -15.1 | 0.0 | 1 |
 | heavy-vent-far.B.1.mp3 | 4.1 | -10.9 | -20.4 | 6.9 | 21.6 | 91/8/0/0 | -32.8 | 0.0 | 0 |
 | heavy-vent.B.1.mp3 | 3.4 | -2.1 | -12.9 | 6.7 | 30.2 | 48/31/20/1 | -14.9 | 0.0 | 3 |
+
+A third fresh review (2026-12-22) found 1 major and 4 minor points: a comment in the page patch switched off the shortest pause between equal sounds, jump and reactor came 0.5 to 0.7 s late when an event plays them, a small leak played the sound of a large one, two claims in this file were wrong. All are corrected and the pause is now in the player test.

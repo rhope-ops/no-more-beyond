@@ -8,7 +8,7 @@
 // Also here: what the weapons of the ship in view do (own-fire.js), and the pieces that bounce (fx-core.js)
 import { ARMS, FLEETS } from './sound-bus.js';
 
-const REST = { rail: .5, launch: 1.4, pop: .6, pop2: .6, beam: 2.4, particle2: 2.4, heat: 2.4, shield: .45, shield2: .45, slab: .5, glance: .5, hit: .6, rock: .8, laser: 2.4, emp: 1.2, warn: 6 };
+const REST = { rail: .5, launch: 1.4, pop: .6, pop2: .6, beam: 2.4, particle2: 2.4, heat: 2.4, shield: .45, shield2: .45, slab: .5, glance: .5, hit: .6, rock: .8, laser: 2.4, emp: 1.2, warn: 6, shear: .6, snap: .6, broken: 1, ram: 1, bendhull: 1.6, power: .8, power2: .8, down: .6, back: .6 };
 const ORDER = new Set(['dodge', 'roll', 'overcharge', 'barrage', 'decoy', 'sand', 'vent', 'drop', 'raise', 'seal']), now = () => performance.now() / 1000;
 const BEAM = { laser: ['laser', .7], lance: ['heat', .8], beam: ['particle2', .8], emp: ['emp', .8] };
 
