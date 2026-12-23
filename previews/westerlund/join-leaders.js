@@ -10,8 +10,9 @@ import { deed, report, stance, opinion, open, priceOf, fits, bounty } from './le
 import { reach, audience, ask, weigh, gift, repay, buyOff, give, visitors, capital } from './leaders-talk.js';
 import { ways, next, take, questStep, seat, could, stay, bindings, trades } from './leaders-rise.js';
 import { begin, step, sign, rule, accept, offers, hunts, treaties, turn } from './leaders-war.js';
-import { CAMPAIGN } from './leaders-data.js';
+import { CAMPAIGN, DEEDS } from './leaders-data.js';
 import { pass, buy, charge } from './leaders-gates.js';
+import { wish, heard as built } from './leaders-kilo.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
 const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
 const worth = (s) => { const h = HULLS[s.hull]; return (STRENGTH[h?.fleet]?.worth ?? 1) * MATCH ** ((h?.cls ?? 0) - 1) * (1 - (s.wear || 0)); }, mine = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && s.state !== 'wreck'), round = (n) => Math.round(n * 1000) / 1000;
@@ -50,11 +51,14 @@ const SAID = ['you fought them', 'the enemy of an enemy', 'the roads are safer',
 
 const OWN = ['money', 'power', 'xenotech', 'shares', 'clean', 'since', 'found', 'home', 'peace']; // what the player knows about itself. How near an opinion is stays with the leader
 const seen = (needs) => needs.map((q) => ({ what: q.what, want: q.want, ok: q.ok, ...(OWN.includes(q.what) && { have: q.have }) }));
+// the system of the great structures says these. f: who began it, id: only when one faction has two
+const KILO = ['stage', 'rumour', 'hit', 'taken', 'fall', 'lead', 'find', 'lacks', 'ally'], kilo = Object.fromEntries(KILO.map((what) => [`kilo.${what}`, (w, my, x, e) => { if (my) run(w, my, x, null, (C, war) => built(C, war, { ...e, what }, { sign, turn })); }]));
 export default {
   id: 'leaders', v: 1, up: {}, after: ['war'], every: 1, keeps: 'standing',
   start(w, x) { const my = { C: null, people: {}, fights: [], news: [], ids: 0, orders: {}, side: w.me.faction ?? null, foe: null }, fs = w.sys.war?.fs || [...new Set(Object.values(w.places).map((p) => p.own).filter((f) => STRENGTH[f] && f !== 'xft'))]; my.C = court({ seed: w.seed, of: fs.includes(w.me.faction) ? w.me.faction : null, mode: w.options?.mode === 'campaign' ? 'campaign' : 'sandbox', fs }); my.C.day = w.day; for (const f in my.C.next) my.C.next[f] += w.day; for (const L of Object.values(my.C.L)) { L.since = w.day; L.born += w.day; if (L.leaves) L.leaves += w.day; } run(w, my, x, null, (C, war) => { begin(C, war); }); return my; },
   step(w, my, x) { run(w, my, x, null, (C, war) => { for (const t of Object.values(C.ties)) if (war.foes[t.a].has(t.b)) turn(C, war, t.a === 'asi' ? t.a : t.b === 'asi' ? t.b : t.a, t.a === 'asi' ? t.b : t.b === 'asi' ? t.a : t.b); /* somebody else in the world broke it */ step(C, war); }); my.news = my.news.filter((e) => e.d > w.day - 60).slice(-60); my.fights = my.fights.filter((q) => q.d > w.day - 60).slice(-20); },
   on: {
+    ...kilo, 'kilo.deed'(w, my, x, e) { if (knows(my, e.f) && DEEDS[e.deed]) fact(w, my, x, { kind: e.deed, to: e.f, ...(e.at != null && { site: e.at }), size: Math.min(2, e.size ?? 1) }); }, // what the player did at a structure: said one time, and never as a trade too
     'fight.start'(w, my, x, e) { if (my) my.foe = w.ships[e.sides[1][0]]?.own ?? null; }, // whose ship it was: after the fight it can belong to the player
     'fight.end'(w, my, x, e) {
       if (e.mine) { const foe = e.sides[1][0], f = my.foe ?? (e.taken.includes(foe) ? null : w.ships[foe]?.own); my.foe = null; if (knows(my, f)) fact(w, my, x, { kind: e.lost.includes(foe) || e.taken.includes(foe) ? 'destroy' : 'attack', to: f, site: e.place, size: .8, left: !e.lost.includes(foe) || !!e.dead && !e.dead[foe] }); else if (f === 'xft') fact(w, my, x, { kind: 'xenokill', site: e.place }); return; }
@@ -80,6 +84,8 @@ export default {
     back: act((C, war, o) => back(C, o.f, o.side, o)), dig: act((C, war, o) => dig(C, o.f, o.side)), expose: act((C, war, o) => expose(C, o.f, o.side)), incite: act((C, war, o) => incite(C, o.f, o.a, o.b, o)), did: act((C, war, o) => (o.kind ? { ok: true, key: deed(C, war, { site: o.at, ...o }) } : false)),
   },
   asks: {
+    // the great structures: { will, spare, aim, shares, by }, and likes for the Spacers. A wish of the leaders. null: they are not here
+    kilo: (w, my, q) => wish(my.C, q.f),
     // how far a leader is from a yes, for a scale: { short: 0, 10, 20 … } or { short: null, why }. null: no audience now
     weigh: (w, my, q) => (my.C.day === w.day ? weigh(my.C, q.id, q.what, { with: q.with ?? null, offer: q.offer || {} }) : null),
     // may this one go from gate to gate? { ok, toll, why, by }. The world takes the toll with x.pay, or says gate.debt { faction, credits } when the player cannot pay
@@ -93,7 +99,7 @@ export default {
   // what the player may know: who leads, how a faction treats the player, and what the player did, was told or decides. Never the values or the plans of a leader
   view(w, my) {
     const C = my.C, H = Object.fromEntries(C.fs.map((f) => [f, w.sys.war?.home[f] ?? null])), war = { F: Object.fromEntries(C.fs.map((f) => [f, { home: H[f] }])) }, o = { at: w.me.at };
-    return { day: w.day, office: bindings(C), offers: offers(C), hunts: hunts(C).map(({ f, how }) => ({ f, how })), promises: C.promises.filter((p) => !p.done).map(({ who, f, by, do: d, not, to }) => ({ who, f, by, do: d, not, to })), debts: C.debts, visitors: C.office ? [] : visitors(C), news: C.log.slice(-20).map(({ d, f, kind, text }) => ({ d, f, kind, text })),
+    return { day: w.day, office: bindings(C), kilo: C.office && C.office.how !== 'apart' ? wish(C, C.office.f) : null, offers: offers(C), hunts: hunts(C).map(({ f, how }) => ({ f, how })), promises: C.promises.filter((p) => !p.done).map(({ who, f, by, do: d, not, to }) => ({ who, f, by, do: d, not, to })), debts: C.debts, visitors: C.office ? [] : visitors(C), news: C.log.slice(-20).map(({ d, f, kind, text }) => ({ d, f, kind, text })),
       factions: Object.fromEntries(C.fs.map((f) => { const s = stance(C, f); return [f, { word: s.word, value: s.value, capital: capital(war, f), doors: Object.fromEntries(['dock', 'trade', 'missions', 'crew', 'modules', 'frames', 'protection'].map((g) => [g, open(C, f, g).ok])), sides: sides(C, f).map(({ id, name }) => ({ id, name })), leaders: leaders(C, f).map((L) => { const r = reach(C, war, L.id, o); return { id: L.id, name: L.name, seat: L.seat, family: L.family ?? null, me: isMe(L), likes: isMe(L) ? null : opinion(C, L).value > 25 ? 'yes' : opinion(C, L).value < -25 ? 'no' : 'not sure', call: r.ok, cost: r.cost ?? 0, why: r.why ?? null }; }), ways: ways(C, f).map((id) => { const n = next(C, war, f, id, o); return { id, ok: n.ok, step: n.step ?? null, text: n.text ?? null, price: n.price ?? null, needs: n.needs ? seen(n.needs) : null, why: n.why ?? null }; }) }]; })) };
   },
 };

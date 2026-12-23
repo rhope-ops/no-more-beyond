@@ -4,7 +4,7 @@
 //   dig(C, f, side), expose(C, f, side)      pay for a search; what it finds ends the career of one leader and hurts the side
 //   incite(C, f, a, b, { money })            two sides hurt each other, and a third one gains
 // What moves strength: own losses and victories and own treaties and wars (leaders-war.js calls feed()), and the player's deeds that are in the news of this faction (heard()).
-import { SIDES, PARTY, DEEDS, RIVAL, FACTION } from './leaders-data.js';
+import { SIDES, PARTY, DEEDS, RIVAL, FACTION, KILO } from './leaders-data.js';
 import { rnd, best, sum, leaders, head, isMe, leave, drop, place, tell } from './leaders.js';
 const ids = (f) => Object.keys(SIDES[f] || {});
 function settle(s) { const k = Object.keys(s), free = 1 - PARTY.floor * k.length, over = k.map((x) => Math.max(0, s[x] - PARTY.floor)), all = sum(over) || 1; k.forEach((x, i) => { s[x] = Math.round((PARTY.floor + free * over[i] / all) * 1e5) / 1e5; }); }
@@ -31,7 +31,7 @@ function reveal(C, x) { x.out = true; let size = 1; if (x.what === 'back') { con
 export const feels = (L, n) => (n.what === 'back' ? (L.side === n.side ? .9 : -.45) : n.what === 'incite' ? (L.side === n.side || L.side === n.other ? -1 : -.1) : L.side === n.side ? -1.1 : .25);
 
 // how a side takes a decree: above 0 it likes it
-export const taste = (f, id, q) => { const V = Object.fromEntries(Object.keys(FACTION[f].values).concat(Object.keys(SIDES[f][id].values)).map((a) => [a, (SIDES[f][id].values[a] || 0) * 1.5 + (FACTION[f].values[a] || 0) * .2])), x = (V.might || 0) - (V.mercy || 0) - .6 * (V.profit || 0); return { war: x, raids: q.what ? x * .6 : -x * .6, peace: -x, alliance: -x, vassal: x * .5, free: 0, trade: (V.profit || 0) + (V.open || 0), toll: (V.profit || 0) - (V.open || 0), shut: .6 * x - (V.profit || 0), admit: (V.profit || 0) - .4 * x, passage: (V.profit || 0) + (V.open || 0) - .3 * x }[q.kind] ?? 0; };
+export const taste = (f, id, q) => { const V = Object.fromEntries(Object.keys(FACTION[f].values).concat(Object.keys(SIDES[f][id].values)).map((a) => [a, (SIDES[f][id].values[a] || 0) * 1.5 + (FACTION[f].values[a] || 0) * .2])), x = (V.might || 0) - (V.mercy || 0) - .6 * (V.profit || 0); return { war: x, raids: q.what ? x * .6 : -x * .6, peace: -x, alliance: -x, vassal: x * .5, free: 0, trade: (V.profit || 0) + (V.open || 0), toll: (V.profit || 0) - (V.open || 0), shut: .6 * x - (V.profit || 0), admit: (V.profit || 0) - .4 * x, passage: (V.profit || 0) + (V.open || 0) - .3 * x, share: (q.what === false ? -1 : 1) * ((V.open || 0) + (V.mercy || 0) * .5 - .3 * x), spare: (q.what === false ? 1 : -1) * x * .5, works: q.over ? 2 * q.over * ((KILO.sides[f]?.[id] ?? 0) + (q.over > 0 ? -.3 : .5)) : 0 }[q.kind] ?? 0; };
 // each day
 export function parties(C) {
   for (const f of C.fs) { const s = C.sides[f], l = ids(f); if (!l.length) continue; for (const id of l) s[id] += (1 / l.length - s[id]) * PARTY.calm; settle(s); push(C, f, rules(C, f), -PARTY.tired * l.length / 2); if (C.day % PARTY.try || ['spc', 'mma'].includes(f)) continue; const top = best(l, (id) => s[id]), H = head(C, f); if (s[top] < PARTY.top || !H || isMe(H) || H.side === top || rnd(C, 'try', f, C.day) > PARTY.luck) continue; tell(C, f, 'sides', `${SIDES[f][top].name} takes the lead.`); rise(C, f, top, H); }
