@@ -17,7 +17,7 @@ export const WIDE = 1.5e7;                                              // sampl
 const GOAL = { plate: .5, parts: .5, supplies: .5, fuel: .5 };          // share of the wanted stock of the economy that the miners keep in the store
 export class EcoWar {
   constructor({ seed = 1, list = Object.keys(BUILDS), plans, factions = {}, owners = {}, build = true, ...o } = {}) {
-    const home = (f) => SITES.find((s) => s[3] === f), at = Object.fromEntries(list.map((f) => [f, { at: [home(f)[1] * WIDE, 0, home(f)[2] * WIDE], sovereign: false, ...factions[f] }])); for (const f in owners) at[f] = { sovereign: false, slips: 0, start: { fuel: START.fuel, supplies: 0, plate: 0, parts: 0, nevenite: 0 }, ...owners[f] };
+    const home = (f) => SITES.find((s) => s[3] === f), at = Object.fromEntries(list.map((f) => [f, { at: [home(f)[1] * WIDE, 0, home(f)[2] * WIDE], sovereign: false, ...factions[f] }])); for (const f in owners) if (!BUILDS[owners[f].style || f]) throw new Error(`${f} needs a style: the faction whose plans it uses.`); for (const f in owners) at[f] = { sovereign: false, slips: 0, start: { fuel: START.fuel, supplies: 0, plate: 0, parts: 0, nevenite: 0 }, ...owners[f] };
     this.war = new War({ seed, factions: at, plans }); this.kits = new Map(); this.memo = new Map(); this.build = build; this.day = 0; this.back4 = 0; /* kg of parts that kits have given back */ const war = this.war;
     this.eco = new Economy({ seed, factions: list, ...o, link: { have: (f, g) => war.w[f].spare(g), add: (f, g, kg) => { war.sync(); return war.w[f].give(g, kg); }, level: (f, l) => war.tech(f, l), fell: (id) => war.fell(id), block: (f) => war.strike(f), yards: (f) => this.yards(f) } });
     for (const f in owners) this.eco.trader(owners[f].credits || 0, f);

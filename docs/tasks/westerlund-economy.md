@@ -1,6 +1,6 @@
 # Westerlund: the economy (2026-12-23)
 
-Status: built on 2026-12-23. Plan review (fresh agent): 13 MAJOR, 7 MINOR; the last section corrects the plan and wins over the text above it. Code review of `bc6aa6ba`: 3 MAJOR, 9 MINOR; of `a1ec9fda`: 4 MAJOR, 8 MINOR; all fixed with tests. Request: `docs/specs/westerlund-decisions.md`, "Interview: crew, experience, economy" (answer 10), "The living war", "Resources", module tiers.
+Status: built on 2026-12-23. Plan review (fresh agent): 13 MAJOR, 7 MINOR; the last section corrects the plan and wins over the text above it. Code review of `bc6aa6ba`: 3 MAJOR, 9 MINOR; of `a1ec9fda`: 4 MAJOR, 8 MINOR; of `3cebd384`: 2 MAJOR, 4 MINOR; all fixed with tests. The last fixes have only the tests of the author. Request: `docs/specs/westerlund-decisions.md`, "Interview: crew, experience, economy" (answer 10), "The living war", "Resources", module tiers.
 
 **Problem.** The building war (`build-war.js`) knows ore, ice, nevenite and what comes from them. Nobody trades, no place is worth a fight, and a faction that loses a place notices nothing. Wanted: rare metals, gas, food, electronics and salvaged technology, each with its own places and buyers.
 
