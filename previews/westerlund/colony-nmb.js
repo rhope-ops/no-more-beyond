@@ -34,8 +34,11 @@ const order = (k) => { const R = 520, D = (a, b, m, r = R) => dome(0, r, a, b, m
   const Z = []; for (let i = 0; i < 8; i++) { const a = .5 + (i % 2 ? 1 : -1) * k.rand(.22, .33), c = k.rand(.18, .32); spoke(k, a, 0, (q) => q.at(Math.cos(c * TAU) * R, Math.sin(c * TAU) * R, 0, (p) => lift(p.box(0, 2, 0, 130, 8, 24, 'dark', CARB), 0, 4, 0, 100, k.r() * 6, { col: 'hull' }), 0, 0, c * TAU - Math.PI / 2)); for (let j = 0; j < 4; j++) { const b = (a + k.rand(-.04, .04)) * TAU, d = (c + k.rand(-.03, .03)) * TAU, r = R + 8; Z.push([Math.cos(d) * r, Math.sin(d) * r * Math.cos(b), Math.sin(d) * r * Math.sin(b)]); } } sparks(k, Z, 13); for (let i = 0; i < 34; i++) { const a = k.r() * TAU, d = k.rand(120, 680), x = k.rand(-420, 640); boat(k, x, Math.cos(a) * d, Math.sin(a) * d, k.rand(14, 40), { ry: k.r() * 6 }); }
   k.marks.anchor = [-880, -26, 0]; traffic(k, [[740, 0, 0], [0, 0, 0], [80, 100, 200]], 60, { s: 2.6, time: 80 }); };
 
-export const colonies = {
+// The white balls. Only the UIC still has them (colony-uic.js)
+export const white = {
   colony1: ['No Fixed Address', 'A sealed ball of 20 km on a black spine. Seven million people, no flag', clean], colony2: ['Five Climates', 'Five sealed balls, each with its own weather. A million live there', five], colony3: ['On Order', 'The ball is half tiled. 300,000 people build it, on time', order],
 };
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
-lean({ K: colonies }, { Kcolony2: 1150 });
+lean({ K: white }, { Kcolony2: 1150 });
+// the colonies of No More Beyond itself
+export { colonies } from './colony-sickle.js';

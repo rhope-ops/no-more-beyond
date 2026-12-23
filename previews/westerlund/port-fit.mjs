@@ -24,7 +24,7 @@ for (const size of only ? [+only] : [1, 2, 3]) {
   const guests = []; for (const q of PortPage.guests(`f2-${home}`, size)) { if (q.ride) continue; const s = await build(q.f.slice(3), q.lang, q.key); if (s) guests.push({ ...s, cls: q.cls, mines: q.mines, fleet: q.f.slice(3) }); }
   const S = fitted(size, guests, home), models = []; for (const g of guests) { const t0 = performance.now(), m = measure(g.u, size, CLASSES[g.cls].hold, S); g.ms = performance.now() - t0; if (m) models.push({ id: g.id, name: g.name, fleet: g.fleet, cls: g.cls, mines: g.mines, u: g.u, ...m }); else fail(`${g.id} ${g.name}: no cargo place`); }
   S.fit = Math.max(S.fit, ...models.map((m) => m.wide));
-  for (const L of ['A', 'B']) {
+  for (const L of home === 'nmb' ? ['P'] : ['A', 'B']) {
     const st = await build(home, L, `station${size}`); if (!st) continue; const site = berths(st.u, size, S), spec = { size, fitted: S, fleet: home, front: site.front, models: models.map(({ u, ...m }) => m), berths: site.list, open: racks(st.u) }, port = new Port(spec, 1), room = Math.max(...site.list.map((b) => b.clear));
     console.log(`${home} ${L} station${size} ${st.name}: ${site.list.length} berths, room ${room | 0} m, deck for ${S.box.l.toFixed(0)} x ${S.box.s.toFixed(1)} m${site.pier ? ', pier' : ''}`);
     for (const m of models) if (m.wide > room) fail(`${m.id} ${m.name} is ${m.wide | 0} m wide and finds no berth`);

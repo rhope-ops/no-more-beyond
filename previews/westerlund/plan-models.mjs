@@ -13,7 +13,7 @@ export const LIST = [
   { id: 'exu-A-station1', sections: 64 }, { id: 'exu-Y-yard1', sections: 84 }, { id: 'exu-P-role3', sections: 30, blocks: 24, tonnes: 4000 }, { id: 'exu-D-def1', sections: 50, axis: 1, thin: 1 },
   { id: 'spc-A-station1', sections: 60, file: 'sample' }, { id: 'jsn-A-station1', sections: 50 }, { id: 'jsn-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'jsn-D-def1', sections: 84, axis: 1, thin: 1, share: .15, loose: .04 },
   { id: 'gfd-A-station1', sections: 60 }, { id: 'gfd-A-ship1', sections: 24, blocks: 16, tonnes: 4000 },
-  { id: 'nmb-A-station1', sections: 60 }, { id: 'nmb-P-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'nmb-D-def1', sections: 50, axis: 1, thin: 1 },
+  { id: 'nmb-P-station1', sections: 60, blocks: 18 }, { id: 'nmb-P-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'nmb-D-def1', sections: 50, axis: 1, thin: 1 },
   { id: 'uic-A-station1', sections: 60 }, { id: 'uic-A-ship1', sections: 24, blocks: 16, tonnes: 4000 },
   { id: 'asi-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'asi-R-role1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'asi-R-role5', sections: 30, tonnes: 60000 }, { id: 'asi-A-ship2', sections: 30, tonnes: 60000 },
   { id: 'spc-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'spc-D-def1', sections: 60, axis: 1, share: .15, loose: .04 },

@@ -53,7 +53,7 @@ export const PLAY = {
   window: { craft: 'craft5', actors: { raider: A('model:mma/P/fighter1', 'foe', 2) },
     steps: [step('disable', 'raider', 'Two raiders. One covers the other. Fill one shield until it fails.', ['shield', '<=', 0]), step('disable', 'raider', 'It is off for 8 seconds. Hit the shield emitter now.', ['hit', '=', 'shield'], ['off', '>', 0]), step('disable', 'raider', 'Stop the second raider.', ['hit', '=', 'drive'])],
     fail: [fail('off', '<', 0, 'The shield came back. Fill it again.'), fail('hull', '<=', 0, 'Your craft is lost. Start again.')] },
-  hold: { craft: 'craft5', actors: { relay: A('model:nmb/A/station1') },
+  hold: { craft: 'craft5', actors: { relay: A('model:nmb/P/station1') },
     steps: [step('guard', 'relay', 'Fire flak at the missile groups. 40 people are in the station.', ['stopped', '>=', 12]), step('guard', 'relay', 'One gets through. Overcharge your shield 1 second before it lands.', ['boost', '<=', 1]), step('fly', 'relay', 'The last missile is not for you. Put your own craft in its way.', ['distance', '<', 50], ['stopped', '>=', 13])],
     fail: [fail('hit', '=', 'station', 'The relay is hit. Start again.'), fail('hull', '<=', 0, 'Your craft is lost. Start again.')] },
   intact: { craft: 'craft6', actors: { courier: A('model:exu/P/craft1', 'foe') },

@@ -17,7 +17,7 @@ function gap(T, i, x, y) { // distance from a point to a flat triangle
   return Math.sqrt(Math.min(line(ax, ay, bx, by, x, y), line(bx, by, cx, cy, x, y), line(cx, cy, ax, ay, x, y)));
 }
 
-// Berths: the dock rings of the model first, then free places on the front of the hull. All of them point along +x
+// Berths: the dock rings of the model first, then free places on the front of the hull (not on a sealed station: info.sealed). All of them point along +x
 const all = (run) => { let q; do q = run.next(); while (!q.done); return q.value; }; // a job in steps, done at once
 export const berths = (...a) => all(berthing(...a));
 export function* berthing(u, size, S = SIZES[size]) {
@@ -25,7 +25,7 @@ export function* berthing(u, size, S = SIZES[size]) {
   const free = (y, z, x) => { let m = Infinity; for (let i = 0; i < still.length; i += 7) if (still[i + 6] > x + 1 && near(still, i, y, z) < m) m = Math.min(m, gap(still, i, y, z)); const r = Math.hypot(y, z); for (let i = 0; i < wheel.length; i += 7) if (wheel[i + 6] > x + 1) { let lo = Infinity, hi = 0; for (let k = 0; k < 6; k += 2) { const q = Math.hypot(wheel[i + k], wheel[i + k + 1]); lo = Math.min(lo, q); hi = Math.max(hi, q); } m = Math.min(m, r < lo ? lo - r : r > hi ? r - hi : 0); } return m; };
   const all = (u.info.docks || []).filter((d) => d.d.x > .95).map((d) => ({ p: [d.p.x + d.s * .56, d.p.y, d.p.z], r: d.s, own: true }));
   let R = 0; for (let i = 0; i < still.length; i += 7) R = Math.max(R, Math.hypot(still[i], still[i + 1]));
-  for (const f of [0, .18, .32, .48, .64, .8, .93]) for (let a = 0; a < (f ? 8 : 1); a++) { const y = Math.cos(a * Math.PI / 4) * f * R, z = Math.sin(a * Math.PI / 4) * f * R; yield; let x = -Infinity; for (let i = 0; i < still.length; i += 7) if (still[i + 6] > x && near(still, i, y, z) < ring * .5 && gap(still, i, y, z) < ring * .5) x = still[i + 6]; if (x > -Infinity) all.push({ p: [x, y, z], r: ring, own: false }); }
+  for (const f of u.info.sealed && all.length >= S.pier.least ? [] : [0, .18, .32, .48, .64, .8, .93]) for (let a = 0; a < (f ? 8 : 1); a++) { const y = Math.cos(a * Math.PI / 4) * f * R, z = Math.sin(a * Math.PI / 4) * f * R; yield; let x = -Infinity; for (let i = 0; i < still.length; i += 7) if (still[i + 6] > x && near(still, i, y, z) < ring * .5 && gap(still, i, y, z) < ring * .5) x = still[i + 6]; if (x > -Infinity) all.push({ p: [x, y, z], r: ring, own: false }); }
   for (const b of all) { yield; b.free = free(b.p[1], b.p[2], b.p[0]); }
   const good = all.filter((b) => b.free - margin >= 40).sort((a, b) => b.own - a.own || Math.min(b.free, S.gap * 2) - Math.min(a.free, S.gap * 2) || b.p[0] - a.p[0]); let best = [];
   const far = (a, b) => Math.hypot(a.p[1] - b.p[1], a.p[2] - b.p[2]);

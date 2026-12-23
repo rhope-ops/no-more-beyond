@@ -1,5 +1,5 @@
-// UIC: the colonies have the form of colony-nmb.js for now. A form of their own is still to be designed.
-import { colonies as old } from './colony-nmb.js';
+// UIC: the colonies have the white balls of colony-nmb.js for now. A form of their own is still to be designed.
+import { white as old } from './colony-nmb.js';
 import { again } from './fleet-uic.js';
 export const colonies = again(old, {
   colony1: ['Alma Mater', 'A ball of 20 km on a black spine. Seven million people live, teach and study here'],
