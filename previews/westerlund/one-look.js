@@ -13,7 +13,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0
 export { esc, btn };
 export const nav = (id) => `<nav class="way" aria-label="Screens">${SCREENS.map(([k, n], i) => btn(`go:${k}`, `<i></i><span>${n}</span>`, '', k === id).replace('<button', `<button title="Key ${i + 1}"`)).join('')}</nav>`;
 export const have = (R) => { const v = R.g.w, s = v.ships[v.me.ship]; return `<p class="have"><span>Day ${v.day + 1}</span><span><b>${num(v.money.me)}</b> cr</span><span><b>${num(s.hold.nevenite || 0)}</b> kg nevenite</span></p>`; };
-const facts = (m) => `<dl>${m.facts.map(([k, v, bad]) => `<div${bad ? ' class="bad"' : ''}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+const facts = (m) => `<dl${m.long ? ' class="long"' : ''}>${m.facts.map(([k, v, bad]) => `<div${bad ? ' class="bad"' : ''}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 const acts = (m, W0) => `${m.step ? `<div class="step">${btn('act:sooner', 'Sooner')}${btn('act:later', 'Later')}</div>` : ''}<div class="acts">${m.act ? btn(`do:${m.act[1]}`, esc(m.act[0]), 'go') : ''}${m.also ? btn(`do:${m.also[1]}`, esc(m.also[0]), 'two') : ''}</div>${m.cost || W0.msg ? `<p class="cost" role="status">${esc(W0.msg || m.cost)}</p>` : ''}`;
 // in a fight the word at the hull is the part of the enemy, and under it stand your weapons that go there
 const label = (q, m, cls) => btn(`sel:${q.id}`, q.pin ? `<b>${esc(q.who)}</b><span>${m.items.filter((x) => x.who === q.who).map((x) => `${esc(x.name)} ${esc(x.val)}`).join('<br>')}</span>` : `<b>${esc(q.name)}</b><span>${esc(q.val)}</span>`, `${cls}${q.bad ? ' bad' : ''}${q.me ? ' me' : ''}${q.small ? ' small' : ''}`, q.id === m.sel).replace('<button', `<button data-pin="${q.id}"`);
