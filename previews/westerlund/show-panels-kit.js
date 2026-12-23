@@ -13,7 +13,7 @@ export async function panel(ctx, o) {
   list.forEach((m, i) => { const q = o.ships[i], g = new THREE.Group(); g.add(m.g); g.position.copy(q.at || V()); g.rotation.set(q.roll || 0, q.yaw || 0, q.pitch || 0, 'YXZ'); g.scale.setScalar(q.scale || 1); g.updateMatrixWorld(true); scene.add(g); m.burn(q.burn ?? 1, 0); ships.push({ g, m, q }); });
   const S = structuredClone(o.state || {}), P = {}, c = { yaw: 0, pit: 0, dist: 1, at: V(), zoom: 1, ...o.cam }, tmp = V(); let marks = [], lines = [], moved = true, last = 0;
   for (const [k, p] of Object.entries(o.points || {})) P[k] = p.isVector3 ? p.clone() : ships[p[0]].g.localToWorld(V(...p[1]));
-  const view = { scene, cam, el: root, S, P, c, ships, lights, root, junk, still: o.still ?? 1, loop: o.loop || 0, stars,
+  const view = { ctx, scene, cam, el: root, S, P, c, ships, lights, root, junk, still: o.still ?? 1, loop: o.loop || 0, stars,
     add: (x) => { scene.add(x); junk.push(x); return x; }, touch: () => { moved = true; },
     // where a named point is on the 1920 x 1080 layer
     spot(k) { tmp.copy(P[k]).project(cam); return [(tmp.x + 1) * 960, (1 - tmp.y) * 540]; },
