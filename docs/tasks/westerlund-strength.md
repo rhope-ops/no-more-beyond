@@ -36,3 +36,18 @@ Not equal yet: two hulls of one size have the same parts, but a hull that splits
 Long tests (`balance.hand.mjs`, before the last ASI change): 16 pass, 10 are red. Five were red in 8f9c181 already (timing alone, careful, the beam, machines are taken, length of a fight). The others: the counter of the ASI and of The Congress, the usual plan against the Federation 69% (limit 65), boarders in 15% of fights, and auto (26.0% in total, the Union at 35.5%). No limit was moved.
 
 Open for the war (the intelligence session): `chance()` with MORE and BIG, the odds table, the films, the price of a ship with a high level.
+
+**The red long tests, 2026-12-23** (no limit and no test changed; more fights with the light model, 160 to 300 each):
+
+| Test | Measured | Why it is red |
+|---|---|---|
+| 3 timing alone | without defenses, waiting wins 38% and loses 54%; with defenses on both sides it wins 25 to 15 | a ship that defends nothing is best when it fires at once: needs a rule, not a number |
+| 8 careful | wins enough, but with the hull model 16 of 29 prizes are whole | the damage model breaks more than the plan expects |
+| 10 the beam | 60% against people, 48% against machines | the effect is real, 12 points and not 20 |
+| 11 machines are taken | 45 of 160 | on board only numbers count, and more boarders come than machines defend |
+| 12 length of a fight | 135 of 292 fights take 8 to 15 turns, 123 are shorter | weapons are strong against bare parts |
+| 16, 17 counters of the ASI and The Congress | with a pulse antenna every plan wins 51 to 96% | the pulse decides, not the plan. Proposal: ASI flank against careful (81 and 60%), Congress outlast against careful (94 and 71%) |
+| 24 no plan best against all | the usual plan 69% against the Federation | the Federation was the hardest enemy when the test was written. No More Beyond holds full, screen and flank at 48 to 49% now. Proposal: name it in the test, same limit |
+| 25 boarders | Federation 4 of 48, Union 1 of 32 | they wait for a quiet enemy, and the fight ends before |
+| 26 auto | 26.0% in total, the Union gives it 35.5% (limit 35, error 5) | at the edge; a change of the Union moves every level |
+
