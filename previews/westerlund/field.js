@@ -7,7 +7,7 @@
 // Field: { bodies: [...], sheet, veil: optical depth of the ring on the last line, at: where the last blocked line stopped, in m from its start }
 import { deposit, mine, size } from './deposit.js';
 import { WARM, ROUND, STEP, MOVE, WRECK } from './field-data.js';
-import { seek } from './field-move.js';
+import { seek, route } from './field-move.js';
 
 // one ball round all balls of a rock: most lines miss it, so the test of a line is short. A rock only gets smaller, so it stays true
 const round1 = (l) => { const c = [0, 1, 2].map((j) => l.reduce((n, b) => n + b[j] / l.length, 0)); return { c, r: Math.max(...l.map((b) => Math.hypot(b[0] - c[0], b[1] - c[1], b[2] - c[2]) + b[3])) }; };
@@ -30,7 +30,7 @@ export function shift(q, x, y, z) { for (const { c } of q.balls) { c[0] += x; c[
 // ---- the one test for a line. a, b: places. Gives the body that stops the line first, or null. F.at: m from a to the point where it stops
 // what: 'slug' goes through wrecks and the ring, 'missile' through the ring. Nothing: sight and light
 export function block(F, a, b, what) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1e-9, ux = dx / L, uy = dy / L, uz = dz / L; let best = null, at = Infinity; F.veil = 0;
+  const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1e-9, ux = dx / L, uy = dy / L, uz = dz / L; let best = null, at = Infinity; F.veil = 0; F.looks = (F.looks || 0) + 1;
   for (const q of F.bodies) { if (q.thin && what === 'slug') continue; if (q.bound) { const { c, r } = q.bound, ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], s = ex * ux + ey * uy + ez * uz; if (s < -r || s > L + r || ex * ex + ey * ey + ez * ez - s * s >= r * r) continue; } for (const { c, r } of q.balls) {
     const ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], s = ex * ux + ey * uy + ez * uz; if (s < -r || s > L + r) continue; // law: distance of a point from a straight line
     const k = s < 0 ? 0 : s > L ? L : s, m2 = (ex - ux * k) ** 2 + (ey - uy * k) ** 2 + (ez - uz * k) ** 2; if (m2 >= r * r) continue;
@@ -50,7 +50,11 @@ const A = [0, 0, 0];
 // share of the parts of a ship that a line from `from` reaches, if the ship were at `at`. 0: hidden, 1: open
 export function shown(F, S, from, at = S.at) { let n = 0, all = 0; for (const p of S.P) { if (p.kind === 'none') continue; all++; if (!block(F, from, world(S, p.p, at, A))) n++; } return all ? n / all : 0; }
 // to hide: also from the places to which the other ship can step in a turn or two, 350 m to each side, up and down. The nearest place in space, so a long flat ship often goes over or under. o: see seek() in field-move.js
-export function hide(F, S, from, o) { const d = [from[0] - S.at[0], from[2] - S.at[1]], l = Math.hypot(...d) || 1, x = d[1] / l * STEP, z = d[0] / l * STEP, E = [from, [from[0] - x, from[1], from[2] + z], [from[0] + x, from[1], from[2] - z], [from[0], from[1] + STEP, from[2]], [from[0], from[1] - STEP, from[2]]]; const out = (at) => E.every((e) => dark(F, S, e, at)); const q = F.sheet ? { ...o, far: 500 } : o; /* the ring is the near way out, so a long search is not worth its time */ return o?.close && seek(F, S, (at) => out(at) && !round(F, from, centre(S, at)), q) || seek(F, S, out, q) || F.sheet && seek(F, S, (at) => dark(F, S, from, at), o) || null; } // close: so near to the rock that no missile comes round it, if there is such a place. The other ship can dive through a ring too, so there it is enough to be out of sight now
+export function hide(F, S, from, o) { const d = [from[0] - S.at[0], from[2] - S.at[1]], l = Math.hypot(...d) || 1, x = d[1] / l * STEP, z = d[0] / l * STEP, E = [from, [from[0] - x, from[1], from[2] + z], [from[0] + x, from[1], from[2] - z], [from[0], from[1] + STEP, from[2]], [from[0], from[1] - STEP, from[2]]]; const out = (at) => E.every((e, i) => !i || dark(F, S, e, at)); 
+  // one search: it keeps the first good place, and looks a little farther for one that is also close to the rock (o.close: so close that no missile comes round it). The other ship can dive through a ring too, so there it is enough to be out of sight now
+  let any = null, now = null, far = Infinity; const way = (at) => Math.hypot(at[0] - S.at[0], at[1] - S.at[1], at[2] - (S.y || 0)), hit = seek(F, S, (at) => {
+    if (way(at) > far) return null; if (!dark(F, S, from, at)) return false; if (F.sheet && !now && route(F, S, at)) { now = at; far = way(at) * 1.5 + 200; } if (!out(at)) return false; if (!o?.close || !round(F, from, centre(S, at))) return true; if (!any && route(F, S, at)) { any = at; far = way(at) * 1.5 + 150; } return false; }, o);
+  return hit || any || now; }
 const dark = (F, S, from, at) => { for (const p of S.P) if (p.kind !== 'none' && !block(F, from, world(S, p.p, at, A))) return false; return true; }; // it stops at the first part that shows
 // to shoot: the hull is out of the shadow, and so are the guns. A ship can show most of its hull while its best gun still looks at the rock, so 70% of the power of its guns needs a line
 export const clear = (F, S, from) => (at) => { if (block(F, from, centre(S, at))) return false; let hid = 0, all = 0, n = 0, gun = 0; for (const p of S.P) if (p.kind !== 'none') all++; for (const p of S.P) if (p.kind !== 'none' && block(F, from, world(S, p.p, at, A)) && ++hid > all * .3) return false; for (const p of S.P) if (p.arm && p.ok) { gun += p.mw; if (!block(F, world(S, p.p, at, A), from)) n += p.mw; } return n >= gun * .7; };

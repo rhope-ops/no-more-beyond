@@ -2,7 +2,7 @@
 //
 // Height is S.y (m over the hex plane, + is up), the third number of S.at [x, z, y], and S.vy (m/s). A goal is [x, z] on the height that the ship has, or [x, z, y].
 import { KINDS, able } from './crew.js';
-import { MOVE, COUCH } from './field-data.js';
+import { MOVE, COUCH, CRUISE } from './field-data.js';
 const G = 9.81;
 
 // ---- the hull as a box in its rest space, from the parts and their size: [x0, x1, y0, y1, z0, z1]. It turns with the ship
@@ -37,7 +37,11 @@ export function route(F, S, to, from = S.at) {
 const RINGS = [[0, 0, 0]]; { for (let c = 50; c <= 1800; c += Math.max(50, c / 8)) { const dh = Math.max(50, c / 6); for (let h = 0; h <= Math.min(c, MOVE.high); h += dh) { const r = Math.sqrt(c * c - h * h), n = r < 1 ? 1 : Math.max(8, Math.min(28, Math.round(r / 24))); for (const s of h ? [1, -1] : [1]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; RINGS.push([Math.cos(a) * r, Math.sin(a) * r, h * s]); } } } }
 // the nearest place where want(at) holds, and to which a way leads. flat: only on the height that the ship has. up: 1 only higher, -1 only lower
 export function seek(F, S, want, { far = 1100, flat = false, up = 0 } = {}) {
-  const y = S.y || 0; let tries = 12; /* to look for a way is slow */ for (const [dx, dz, dy] of RINGS) { if (dx * dx + dz * dz + dy * dy > far * far) break; if (flat && dy || up && dy * up <= 0 || Math.abs(y + dy) > MOVE.high) continue; const at = [S.at[0] + dx, S.at[1] + dz, y + dy]; if (clearAt(F, S, at) && want(at)) { if (route(F, S, at)) return at; if (!--tries) return null; } } return null;
+  const y = S.y || 0, end = (F.looks || 0) + MOVE.looks; let tries = 12; /* to look for a way is slow */
+  for (const [dx, dz, dy] of RINGS) {
+    if (dx * dx + dz * dz + dy * dy > far * far || F.looks > end) break; if (flat && dy || up && dy * up <= 0 || Math.abs(y + dy) > MOVE.high) continue; const at = [S.at[0] + dx, S.at[1] + dz, y + dy];
+    if (clearAt(F, S, at)) { const w = want(at); if (w === null) break; if (w) { if (route(F, S, at)) return at; if (!--tries) return null; } } // null: nothing better can come
+  } return null;
 }
 
 // ---- the hard burn. law: power of a jet = thrust x exhaust speed / 2. So the same drive gives k times the thrust with more propellant, or with more power. Here half of each: propellant x k^1.5 for each second, power and heat x k^.5 (sample)
@@ -49,5 +53,6 @@ export const surge = (S, push) => (push > 0 ? Math.max(1, Math.min(MOVE.most, be
 export const propellant = (k) => k ** 1.5, warmth = (k) => Math.sqrt(k);
 // nobody on board needs beds, air and food: those places are tanks
 export const tanks = (S) => (S.crew.length && S.crew.every((m) => MOVE.dry.has(m.kind)) ? MOVE.tanks : 1);
-// m/s of propellant that a hard burn to a place costs: speed up and brake. law: v = root of a x way
-export const price = (S, push, to) => { const k = surge(S, push); return 2 * Math.sqrt(push * k * Math.hypot(to[0] - S.at[0], to[1] - S.at[1], high(S, to) - (S.y || 0))) * Math.sqrt(k); };
+// what a move to a place costs: { time in s, cost in m/s of propellant, top speed }. law: speed up and brake, v = root of a x way. The pilot never goes so fast that it cannot brake with what is left
+export const topSpeed = (S, push, k, l, v = 0) => Math.min(CRUISE * k, Math.sqrt(push * k * l), (S.dv / Math.sqrt(k) + v) / 2 * .95);
+export function trip(S, push, to, hard) { const k = hard ? surge(S, push) : 1, l = Math.hypot(to[0] - S.at[0], to[1] - S.at[1], high(S, to) - (S.y || 0)), v = topSpeed(S, push, k, l); return v > .5 ? { time: l / v + v / (push * k), cost: 2 * v * Math.sqrt(k), top: v } : { time: l ? Infinity : 0, cost: 0, top: 0 }; }

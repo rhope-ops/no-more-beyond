@@ -52,3 +52,4 @@ Built: `field-move.js` (hull, way, search, hard burn), `field-ring.js` (picture 
 - *All in couches* (order `couches`, table `COUCH`): 10 s with twice the g, manned guns and repairs wait, people can get hurt, then 30 s rest. The form is proposed to the crew session.
 - *Plan of the enemy*: 95% under 2.2 ms, at most 20 ms; in the browser with a processor 4 times slower 2.5 to 7 ms for six plans of the start of c2.
 - Not tested in the page: a piece that breaks off in a real fight.
+- *Second code review* (2 MAJOR, 5 MINOR): all repaired. A search for a place is one pass with a limit (`MOVE.looks`): Hide takes at most 49 ms here, 112 to 257 before. The limit costs something in a1: from 60 places by chance the ship finds no cover in 40, without the limit in 24. A ship keeps propellant to brake, and the page shows what a move costs. l1 has a new mass (1.4): by hand 19, auto 9 of 24. The tests are in three files that run side by side: `move`, `move-cover`, `move-enemy`.
