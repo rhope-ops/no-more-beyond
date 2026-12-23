@@ -1,7 +1,7 @@
 // The generator of places. A seed gives a whole place: suns, worlds, rings, rock, ice, comets, sky, light and camera.
 //   place(seed, family)  -> a plain description (numbers and words only). No drawing code, so it also runs in node.
 //   placeTags(place)     -> sorted words 'group:value' for quests, read from the description. PLACE_TAGS lists every word that can occur.
-//   build(place, ctx)    -> the scene of that description. ctx carries the drawing tools (K: show-sky-kit.js, lab: what all places of one view share).
+//   build(place, ctx)    -> the scene of that description. ctx carries the drawing tools (K: show-sky-kit.js, lab: what all places of one view share). ctx.far: only stars, sun, worlds and rings
 // The dice decide only a few things (class of the sun, how warm the place is, mass). The rest follows from them: distance, size of the sun in the sky,
 // what the world is made of, what a ring is made of and where it ends, where its gaps are, if a comet has tails and where they point.
 // This file imports nothing: tags.js and the tests use it without a screen.
@@ -109,6 +109,7 @@ const FAMILY = {
     p.world = w; p.light = 'dark'; p.sunAt = unit([r.in(-1, 1), r.in(.2, 1), r.in(-1, .4)]); const m = moonsOf(r, r.int(0, 2), w); if (w.type === 'gas' ? r.is(.55) : r.is(.12)) p.ring = { ...ring(r, w, m), n: unit(add(w.aurora.axis, [r.in(-.2, .2), r.in(-.2, .2), 0])) }; turnMoons(r, m, w, p.ring?.n || w.aurora.axis); p.moons = m; if (r.is(p.tier === 'quiet' ? .12 : .35)) { p.field = field(r, 40, { ice: r.is(.75), layout: r.pick({ cloud: 3, river: 2, giants: 1, sheet: 1 }) }); p.field.many *= .6; } p.what = kind === 'ember' ? 'a failed star, still warm, that belongs to nobody' : 'a world without a sun'; },
 };
 export const FAMILIES = Object.keys(FAMILY);
+export { GROUND, SKY, STYLE };
 export const make = { dice, world, ring, field }; // the makers, for a place that a map has decided (sky-of.js)
 // how often each family comes when nobody asks for one: most of space is quiet
 const OFTEN = { quiet: 46, ring: 14, belt: 13, storm: 7, comet: 7, rogue: 6, tide: 2.4, pair: 2.4, pulsar: 1.3, hole: .9 }, TIER = { quiet: 40, grand: 52, unique: 8 };
@@ -284,7 +285,8 @@ export function build(p, ctx) {
     moves.push((t) => { const f = t / e.turn * TAU; ax.copy(a).multiplyScalar(Math.cos(e.tilt)).addScaledVector(u, Math.cos(f) * Math.sin(e.tilt)).addScaledVector(w, Math.sin(f) * Math.sin(e.tilt)); const k = Math.exp(-((Math.acos(Math.min(1, Math.abs(ax.dot(c)))) / (e.beam * 1.6)) ** 2)); g.u.uG.value = .8 + 1.8 * k; key.intensity = 2 + 3.2 * k; }); }
   if (e?.kind === 'hole') hole(v(e.dir), e.dist, { ...e, n: tipped(e.dir, e.tip, e.roll), jet: e.mode === 'jets' ? 1 : 0, gain: e.mode === 'bare' ? 0 : e.gain, depth: e.mode === 'bare' ? 0 : e.depth });
   if (p.comet?.view === 'guest') tails(p.comet, .8);
-  for (const [w, i, g] of [...p.moons.slice(0, 3).map((m, k) => [m, k + 1, null]), ...(world ? [[world, 0, p.ring]] : [])].sort((a, b) => len(b[0].at) - len(a[0].at))) planet(w, i, g);
+  for (const [w, i, g] of [...p.moons.slice(0, ctx.far ? 99 : 3).map((m, k) => [m, k + 1, null]), ...(world ? [[world, 0, p.ring]] : [])].sort((a, b) => len(b[0].at) - len(a[0].at))) planet(w, i, g);
+  if (ctx.far) return { S, shared, step(t) { shared.value = t; for (const f of moves) f(t); } }; // only what is far: for the sky of a hex (show-sky-of.js)
 
   // ---- loose stones. Many pieces in few draws; each one turns by itself, stands in the shadow of the world, and ice lets light through
   const spinning = (m, spin, ice) => { const was = m.onBeforeCompile, k = m.customProgramCacheKey, u = m.w = { uClock: shared, uSpin: { value: spin }, uSD: { value: sun }, uPS: { value: new THREE.Vector4(...(world && !e ? [...world.at, world.R] : [0, 0, 1e9, 1])) }, uIce: { value: ice || new THREE.Color(0, 0, 0) } };
