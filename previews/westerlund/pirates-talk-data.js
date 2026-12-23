@@ -5,12 +5,12 @@ export const PURSE = [30000, 90000, 300000, 0];  // cr that they expect on a shi
 export const LEAST = 400, LOW = 2;               // cr and kg of nevenite under which a demand makes no sense
 export const FUEL = .2;                          // chance that they want nevenite, when the player has more than the way to a port needs
 export const HAGGLE = { rounds: 2, chance: .45, skill: .25, known: .08, greed: .3, again: .2, less: .75, more: 1.25 };
-export const BLUFF = { facts: .74, none: .2, careful: .12, bold: -.12, skill: .1, deaf: .25, grow: 1.5, shots: .2 }; // shots: chance that a lie that they see ends the talk
+export const BLUFF = { facts: .8, none: .2, careful: .12, bold: -.12, skill: .1, deaf: .25, grow: 1.5, shots: .15 }; // shots: chance that a lie that they see ends the talk
 export const RUN = { base: .64, size: .1, load: .5, wear: .5, theirs: .45, cover: .25, more: .04, skill: .05, caught: .72, grow: 1.25, fuel: .35 }; // caught: chance that they talk again when they have caught the player. fuel: share of the nevenite of a full jump. load counts more than its mass does: a sample, not a law
 export const REFUSE = { attack: .45, dare: 1, cold: .2 };
-export const NEAR = 8;                           // hexes in which a fleet or a station counts as near
+export const NEAR = 12;                          // hexes in which a fleet or a station counts as near
 export const FAKE = { chance: .5, sign: .7, wrong: .1 }; // a weak ship that asks as if it were strong; how often a good sensor crew sees it; how often it is wrong about an honest one
-export const AT = { talk: 14500, caught: 8000 }; // m between the ships when a fight starts
+export const AT = { talk: 14500, theirs: 10000, caught: 8000 }; // m between the ships when a fight starts: the player opens it, they open it, they have caught the player
 export const CLAIMS = {
   fleet: { say: 'Friends of ours are close. They hear every word.', fact: 'friends' },
   flag: { say: 'This ship flies for its faction. Look at who is near.', fact: 'flag' },

@@ -37,13 +37,13 @@ export function arrive(L, day) {
   for (const f in L.cases) if (L.cases[f].length > FILES) L.cases[f] = L.cases[f].map((c) => [c.name === 'player' ? 1e9 : weigh(f, c, day), c]).sort((a, b) => b[0] - a[0]).slice(0, FILES * .8).map((x) => x[1]); return out; // old and small things are forgotten first
 }
 const weigh = (f, c, day) => c.acts.reduce((n, a) => n + a.grave * a.sure * 2 ** (-(day - a.day) / LAW[f].half), 0);
-const about = (L, f, { name = null, looks = [] }) => (L.cases[f] || []).filter((c) => (name && c.name === name) || c.looks.some((x) => looks.includes(x)));
+const about = (L, f, { name = null, looks = [] }) => (LAW[f] && L.cases[f] || []).filter((c) => (name && c.name === name) || c.looks.some((x) => looks.includes(x)));
 export const guilt = (L, f, who, day) => about(L, f, who).reduce((n, c) => n + weigh(f, c, day), 0);
 export const outlaw = (L, f, who, day) => guilt(L, f, who, day) >= OUTLAW;
 // cr that this faction pays for them. The guilt is what it knows, so a repaint also hides the price
 export const reward = (L, f, who, day) => { const n = guilt(L, f, who, day); return n < REWARD.from ? 0 : Math.round(Math.min(REWARD.most, n * REWARD.per * PAY[f]) / 100) * 100; };
 // what waits for them there: a fine, days in prison, what happens to who cannot pay, and what a pardon costs before anybody is caught
-export function sentence(L, f, who, day) { const n = guilt(L, f, who, day), l = LAW[f], fine = Math.round(n * l.fine / 100) * 100; return n ? { f, guilt: n, fine, jail: Math.round(n * l.jail), end: l.end, pardon: l.price == null ? null : Math.round(fine * l.price / 100) * 100, crimes: [...new Set(about(L, f, who).flatMap((c) => c.acts.map((a) => a.crime)))] } : null; }
+export function sentence(L, f, who, day) { const l = LAW[f]; if (!l) return null; const n = guilt(L, f, who, day), fine = Math.round(n * l.fine / 100) * 100; return n ? { f, guilt: n, fine, jail: Math.round(n * l.jail), end: l.end, pardon: l.price == null ? null : Math.round(fine * l.price / 100) * 100, crimes: [...new Set(about(L, f, who).flatMap((c) => c.acts.map((a) => a.crime)))] } : null; }
 // it is over: paid, served or pardoned. What this faction does not know yet is not covered, and other factions do not care
 export function settle(L, f, who) { const l = about(L, f, who); L.cases[f] = (L.cases[f] || []).filter((c) => !l.includes(c)); return l.length > 0; }
 export const pardon = settle;

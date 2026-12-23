@@ -6,7 +6,7 @@
 //   mood(fleet, ship) -> { low, backer, forced, why }    take(fleet id, ship id) -> ship | null    calm(fleet id, ship id)
 //   loads(site) [{ id, f, worth, guard }]   rob(id, worth) -> worth   pay(id, cr) -> cr   ransom(f, cr) -> cr   sells(site, f) -> share   sees(F, group, hidden) -> bool
 //   worn(ship) 0..1   harm(ship, x)   mend(ship, x, floor)   arm(ship) -> pack | null   fight(group, F, seed) -> { won, lost: [ids] }
-//   optional: goods { good: kg } of the last rob(), sale(group, hold line, share) -> cr, spend(site, cr)
+//   optional: full(site): no more pirates fit into this star system, goods { good: kg } of the last rob(), sale(group, hold line, share) -> cr, spend(site, cr)
 //   give(f, ship) -> bool   scrap(site, ship) -> cr   wreck(site, ship, why)   short(f) 0..1
 // Ship: the same object that flew in the fleet. ship.stolen: { f, from, day, why, paint, look, gun }
 // Group: { id, ships, caps: { ship id: captain }, lead: ship id, at, to, until, food (days), cr, hold: [{ f, worth }], held: [{ f, n, day }], lie (day until it hides), dry (last good day), sore: { site: day }, with (ships of the player), boss, hired, order, did (the last robbery) }
@@ -60,7 +60,7 @@ export function desert(P, W, L, F, s, why, old = null) {
 }
 function mutinies(P, W, L) {
   const fresh = new Map(); for (const F of [...W.fleets()]) { if (!RISE[F.f]) continue; for (const s of [...F.ships]) {
-    if (!BIG[cls(s)] || builder(s) !== F.f) continue; const m = W.mood(F, s); if (m.low < LOW || !m.backer || F.f === 'mma' && !m.forced) continue; const deep = (m.low - LOW) / (1 - LOW), r = roll(P, 'rise', s.id); if (r() >= RATE * RISE[F.f] * BIG[cls(s)] * (.15 + deep)) continue;
+    if (!BIG[cls(s)] || builder(s) !== F.f) continue; const m = W.mood(F, s); if (m.low < LOW || !m.backer || F.f === 'mma' && !m.forced || W.full?.(F.at)) continue; const deep = (m.low - LOW) / (1 - LOW), r = roll(P, 'rise', s.id); if (r() >= RATE * RISE[F.f] * BIG[cls(s)] * (.15 + deep)) continue;
     if (.42 + .4 * deep + (r() - .5) * .4 < .5) { W.calm(F.id, s.id); say(P, 'mutiny failed', { f: F.f, why: m.why }); continue; } // too many stayed loyal
     const g = desert(P, W, L, F, s, m.why, fresh.get(F.id)); if (g) fresh.set(F.id, g); } }
 }
