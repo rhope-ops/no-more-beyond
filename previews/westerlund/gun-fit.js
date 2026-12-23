@@ -2,6 +2,8 @@
 // The table comes from clip.mjs --fit. One line for each ship. Name@x,y,z is a gun as the model file places it. up: height of the foot in sizes of the gun. amp: how far it turns, in radians. s: size. shut: numbers of the mouths that have no free way
 // After a change of a model run clip.mjs --guns again. A line for a gun that is no longer there does nothing
 export const FIT = {
+  'jsn A ship4': {shut: '716,794,888,966'},
+  'jsn R role5': {'Railgun@-8,0,11': {amp: 0.27}, 'Railgun@-8,0,-11': {amp: 0.27}},
   'nmb A ship3': {'Point defence@262,26,12': {up: 0.25, amp: 1.22}, 'Point defence@262,26,-12': {up: 0.25, amp: 1.22}},
   'nmb A ship4': {'Point defence@-584,84,58': {up: 0.38}, 'Point defence@-584,84,-58': {up: 0.38}},
   'nmb B ship4': {'Missile cells@-478,62,107': {up: 0.3}, 'Missile cells@-478,-124,0': {up: 0.3}, 'Missile cells@-478,62,-107': {up: 0.3}},
@@ -16,6 +18,12 @@ export const FIT = {
   'spc B ship1': {'Point defence@-22,8,0': {up: 1.75, amp: 2.13}},
   'spc B ship2': {'Railgun@100,-30,30': {up: 0.25}, 'Railgun@100,30,-30': {up: 0.25}},
   'spc B ship3': {'Crane@260,140,0': {up: 0.5}},
+  'spc R role2': {'Railgun@-2,6,-30': {up: 0.75}, 'Railgun@-2,6,30': {up: 0.75}},
+  'spc R role5': {'Railgun@56,27,34': {up: 0.16, amp: 0.32}, 'Railgun@56,-40,19': {up: 0.16, amp: 0.32}, 'Railgun@56,-10,-43': {up: 0.16, amp: 0.32}, 'Railgun@128,27,-34': {up: 0.25}, 'Railgun@128,27,34': {up: 0.25}, 'Railgun@128,-10,43': {up: 0.25}, 'Railgun@128,-10,-43': {up: 0.25}},
+  'spc R role7': {'Crane@-250,24,0': {amp: 0.77}},
+  'spc B ship4': {'Point defence@960,190,329': {up: 1}, 'Laser@340,-192,333': {up: 0.25}, 'Point defence@960,-190,329': {up: 1}, 'Point defence@960,-380,0': {up: 1}, 'Point defence@960,190,-329': {up: 1}, 'Laser@340,384,0': {up: 0.25}, 'Laser@340,-192,-333': {up: 0.25}, 'Point defence@960,380,0': {up: 1}, 'Point defence@960,-190,-329': {up: 1}},
+  'spc B craft2': {'Point defence@18,12,16': {up: 0.75, amp: 0.77}, 'Point defence@18,12,-16': {up: 0.75, amp: 0.77}},
+  'spc B station1': {'Crane@20,46,0': {up: 0.88}, 'Point defence@80,48,0': {up: 1.1, amp: 1.17}, 'Point defence@80,-48,0': {up: 1.1, amp: 1.17}},
   'exu A craft1': {'Point defence@-2,2,1': {up: 0.7}, 'Point defence@-2,2,-1': {up: 0.7}},
   'exu A craft2': {'Point defence@42,12,7': {up: 0.2, amp: 1.27}, 'Point defence@42,12,-7': {up: 0.2, amp: 1.27}},
   'exu A ship1': {'Point defence@38,5,10': {up: 0.4, amp: 1.15}, 'Point defence@26,6,11': {up: 0.4}, 'Point defence@38,5,-10': {up: 0.4, amp: 1.15}, 'Point defence@26,6,-11': {up: 0.4}, 'Point defence@-34,6,12': {up: 0.23}, 'Point defence@-34,6,-12': {up: 0.23}},

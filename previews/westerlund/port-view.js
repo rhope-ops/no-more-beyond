@@ -150,12 +150,12 @@ export class PortView {
   // ---- ships
   fleet(dt, L) {
     const { port } = this, seen = new Set(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), p = V(0, 0, 0);
-    for (const s of port.here) {
+    for (const s of [...port.here, ...port.roster.filter((x) => x.trail)]) {
       seen.add(s); let v = this.ships.get(s); if (!v) { const u = this.model(s.model.id); v = u.instance(); v.g.matrixAutoUpdate = false; this.g.add(v.g); this.ships.set(s, v); v.up = null; }
       stance(s, q);
       if (!v.q || dt > 3) v.q = q.clone(); else v.q.slerp(q, 1 - Math.exp(-dt * port.pace * .25)); v.g.matrix.compose(p.set(...this.at(s.move)), v.q, ONE).multiply(m.makeTranslation(-s.model.mid, 0, 0)); v.g.updateMatrixWorld(true);
       if (s.model.kind === 'rack') this.racks(s, v); else this.doors(s, v);
-      v.burn(s.state === 'burn' ? 1 : s.state === 'cross' ? .25 : 0, this.t);
+      v.burn(s.state === 'burn' || (s.trail && !s.move.still && s.yaw > 3) ? 1 : s.model.mines && s.state === 'hold' && !s.move.still ? .4 : s.state === 'cross' ? .25 : 0, this.t);
       if (['cross', 'approach', 'dock', 'back', 'turn', 'hold'].includes(s.state) && (!s.move.still || s.state === 'turn') && Math.random() < dt * 5) { const e = Math.random() < .5 ? -1 : 1, w = V((Math.random() < .5 ? .42 : -.38) * s.model.len + s.model.mid, 0, e * Math.min(s.model.wide * .5, s.model.crew.u + 2)).applyMatrix4(v.g.matrix), a = V(0, 0, e).transformDirection(v.g.matrix); this.puff(w, s.model.len * .05, .7, [.5, .6, .75], a.multiplyScalar(s.model.len * .05)); }
       const w = s.model.wide * .4, on = this.t % 1.6 < .12 ? 5 : 0; for (const [x, y, r, g, b2] of [[.46, 0, 1, 1, 1], [-.44, 1, 1, .85, .6]]) L.add(V(x * s.model.len + s.model.mid, y * w, 0).applyMatrix4(v.g.matrix), s.model.len * .02, r * on, g * on, b2 * on);
     }
