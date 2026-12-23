@@ -79,6 +79,33 @@
 
 **Test.** 40 games in a stand-in with 12 gates: own people, friends and rights pass free, enemies and hunters do not; the toll is higher under leaders who love profit (paired seeds, same gate, other leaders); a new holder has its own rule on the same day; a breach costs trust and starts no war; one debt for each faction; a player whom all hate can still buy a passage in each game from at least one holder; the save stays under 100 KB with 96 gates. In the world: the adapter answers `pass`, with an empty list as long as no gate has a holder.
 
+## Part 4: the leaders and the kilo structures (the Maintainer, 2026-12-23: "their primary goal is to accumulate enough resources to do so")
+
+**Outcome.** The structure of a faction is the first aim of its leaders. How much they give to it, whom they help, whom they fear and what the player in office orders follow from who rules and which side is strong. Done: the tests below pass in a stand-in, and in the world as soon as `join-kilo.js` runs.
+
+**Problem.** The kilo session (plan 1f6bde3) owns goods, stages, the run, strikes, thefts and the ally of the Spacers. It has no person in it: a careful Assembly and a hungry Emperor would build in the same way.
+
+**Designs.** (1) Nothing: the structure takes all that lies above the reserve. (2) One small answer for each faction, worked out from policy, sides and news: how much, against whom, with whom. (3) The leaders plan the whole race. **Choice: 2.** (3) would be a second owner of strikes.
+
+**Shape** (`leaders-kilo.js`, table `KILO` in `leaders-data.js`; state `C.kilo[f]` = what this faction has heard of the structure of each other one: { stage, d, hits })
+- `x.ask('leaders', 'kilo', { f })` gives { will, spare, by }. will, .4 to 1: the part of what lies above the reserve that goes in. It rises with openness and with respect for the Xenoforms, falls with weariness and with a strong side that wants the goods for something else (Purse, Trade, Homes: food). A builder with no leader system uses 1. spare: factions that it does not strike (allies, vassals, its lord, a right by treaty).
+- Who strikes whom stays with the kilo session; it leaves out `spare`. The ASI has no `spare`: it takes from friends too, and that is a betrayal as now.
+- What a faction knows: stage 3 and later is seen by everybody (event with a place, open news); stages 1 and 2 only by a witness, as each deed.
+- Fear of the first: a faction that knows of a structure that runs, and has no share in it, looks at its owner as less of a friend (in `will()`, at most -.2), more when its own is far behind. So late in the race alliances break and new ones form against the first one. A strike or a theft lowers `toward` of the victim to the one who did it, when it knows who.
+- Treaty clause `share`: two factions share what one structure finds. An alliance does not bring it by itself; it is offered by who is behind. Breaking it is a breach, as with a gate.
+- The sides: each stage that is reached feeds the side that wanted it, a fall or a false lead feeds the others (table). A fall can cost the first seat, by the way that `rise()` has.
+- The Spacers: I read their choice from the kilo session and sign it as an alliance; when they choose anew, that alliance ends without a betrayal.
+- Decrees: `works` (0 to 1, more than the leaders want makes unrest), `share` with a faction, `spare` a faction. The player's help or harm at a structure is a deed at its place; the kilo session says it (`serve`, `help`, `destroy`, `rob`, `sell`).
+- A find: who finds the home world is hunted by nobody for it. It is no Demiurge thing, and the kilo plan lets it wait at the closed gate. The fear above stays.
+
+**What can go wrong**
+- Two owners of one fact: `will` is a wish, the goods stay with the kilo session; it can ignore it when the store is empty.
+- The low `will` stops the race (their goal: 7 to 10 of 20 seeds finish): .4 is the floor, and the mean over all factions and seeds must be .8 or more. They measure with it on and off.
+- All against the first one, always: the fear has a limit, and an ally with a share has none.
+- A leak: stages 1 and 2 of others. The view and all answers read `C.kilo`, never the truth of another faction.
+
+**Test.** Paired seeds: other leaders, other `will` in the same faction; the mean is .8 or more; with a structure that runs, others trust its owner less, an ally with a share does not; an unseen early stage changes nothing; a broken share costs trust and starts no war; the Spacers have at most one such alliance; a decree of more than the leaders want makes unrest; save and load.
+
 ## State (2026-12-23)
 
 - Built: part 1 (`leaders.js`, `leaders-know.js`, `leaders-talk.js`, `leaders-rise.js`, `leaders-war.js`) and part 2 (`leaders-sides.js`). Tables: `leaders-data.js`. Tests: `leaders*.test.mjs`; `LEADERS_SEEDS=200` for the long run.
