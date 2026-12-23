@@ -25,13 +25,13 @@ export function skin(o) {
   const m = new THREE.MeshStandardMaterial({ color: a, metalness: o.metal ?? .6, roughness: o.rough ?? .5, envMapIntensity: o.env ?? 1, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aU;attribute vec3 aT;attribute vec3 aK;varying vec2 vU;varying vec3 vTg,vNg,vW;flat varying vec3 vK;').replace('#include <begin_vertex>', `#include <begin_vertex>
-mat3 im=mat3(1.);
+mat3 kiM=mat3(1.);
 #ifdef USE_INSTANCING
-im=mat3(instanceMatrix);
+kiM=mat3(instanceMatrix);
 #endif
-vU=aU;vK=aK;vTg=normalize(mat3(modelMatrix)*im*aT);vNg=normalize(mat3(modelMatrix)*im*normal);
+vU=aU;vK=aK;vTg=normalize(mat3(modelMatrix)*kiM*aT);vNg=normalize(mat3(modelMatrix)*kiM*normal);
 #ifdef USE_INSTANCING
-vU*=length(im*aT);vK.y+=float(gl_InstanceID)*.37;vW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+vU*=length(kiM*aT);vK.y+=float(gl_InstanceID)*.37;vW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
 #else
 vW=(modelMatrix*vec4(position,1.)).xyz;
 #endif`);
