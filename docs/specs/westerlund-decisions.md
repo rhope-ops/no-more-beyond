@@ -610,7 +610,7 @@ Assumptions (the builder's, easy to change):
 
 - Order: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
 - So "Precursor" and "Demiurge" are the same builders. The gates keep the name Precursor Gates until the Maintainer says more. What the Xenoforms are stays open in every text.
-- Proposal, not decided: the form language The Opening, the crew member Keeper, the 12 technologies and the rule for their use. Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.
+- Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.
 
 ## Hexes hold places, and the fight takes its field from them (the Maintainer, 2026-12-23)
 

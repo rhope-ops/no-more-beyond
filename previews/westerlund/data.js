@@ -11,7 +11,6 @@ export const FLEETS = [
   ['f2-cng', 'The Congress', 'Digital humans. One mind lives in many machine bodies, and makes no copies of itself. Polite, but they convert. Their ships stand upright and have no human crew.', 'cng'],
   ['f2-asi', 'Aggregate Super Intelligence', '“The ASI”. A machine that wants the knowledge of the Xenoforms, and wants nobody else to have it. It pays absurd prices for it. It is your friend while you have something that it wants, or while you are stronger. No crew, no mercy, no regret.', 'asi', true],
   ['f2-xft', 'Xenoform Threats', 'Crews say that they guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
-  ['f2-dem', 'The Demiurges', '“Demis”. They made the gates, and they shaped worlds, before there were people. Nobody has met one. Some say that the Xenoforms are what they left behind, some say that the Xenoforms search for them too, and some say that it is something else.', 'dem', true],
 ];
 export const KINDS = [['ship', 'Ships'], ['struct', 'Structures'], ['port', 'Port'], ['mod', 'Module guide']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
@@ -21,7 +20,6 @@ export const PORTS = ['Outpost', 'Base', 'City'];
 export const WORKS = { exu: { more: 1, def: 1 }, jsn: { def: 1 }, uic: { def: 1 }, gfd: { def: 2 }, spc: {}, nmb: { yard: 1, def: 1 } };
 // New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js, set S (mining and boarding rigs) from rig-<fleet>.js; both wait for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
 export const NEWS = {
-  dem: [['A', 'ship1', 'Sleeper'], ['A', 'ship2', 'Sleeper'], ['A', 'station1', 'Ruin'], ['A', 'station2', 'Ruin'], ['A', 'station3', 'Ruin']],
   asi: [['A', 'fighter1', 'Fighter'], ['R', 'role11', 'Drones'], ['R', 'role13', 'Probe'], ['A', 'ship1', 'Escort'], ['R', 'role1', 'Suicide ship'], ['R', 'role2', 'Gunship'], ['R', 'role3', 'Scout'], ['A', 'ship2', 'Cruiser'], ['R', 'role5', 'Cruiser'], ['R', 'role4', 'Missile ship'], ['R', 'role15', 'Electronic warfare'], ['A', 'carrier1', 'Carrier'], ['R', 'role6', 'Freighter'], ['R', 'role9', 'Salvage ship'], ['A', 'ship3', 'Capital'], ['R', 'role8', 'Siege ship'], ['A', 'ship4', 'Sovereign'], ['R', 'craft2', 'Mining ship'], ['R', 'craft3', 'Tug'], ['R', 'craft4', 'Cargo tender'], ['R', 'role12', 'Mining body'], ['R', 'role14', 'Boarding body'], ['A', 'station1', 'Outpost'], ['A', 'station2', 'Base'], ['A', 'station3', 'City']],
   uic: [['Y', 'yard3', 'Shipyard'], ['D', 'def1', 'Defense']],
   cng: [['O', 'ship1', 'Small'], ['A', 'ship1', 'Small'], ['O', 'ship2', 'Cruiser'], ['A', 'ship2', 'Cruiser'], ['O', 'ship5', 'Large'], ['C', 'ship1', 'Large'], ['O', 'ship3', 'Capital'], ['A', 'ship3', 'Capital'], ['O', 'ship4', 'Sovereign'], ['A', 'ship4', 'Sovereign'], ['O', 'carrier1', 'Carrier'], ['C', 'carrier1', 'Carrier'], ['O', 'fighter1', 'Fighter'], ['C', 'fighter1', 'Fighter'], ['O', 'role6', 'Freighter'], ['R', 'role6', 'Freighter'], ['O', 'role9', 'Salvage ship'], ['R', 'role9', 'Salvage ship'], ['O', 'role13', 'Probe'], ['R', 'role13', 'Probe'], ['O', 'craft1', 'Shuttle'], ['R', 'craft1', 'Shuttle'], ['O', 'craft3', 'Tug'], ['R', 'craft3', 'Tug'], ['O', 'role2', 'Radiation ship'], ['R', 'role2', 'Radiation ship'], ['O', 'role8', 'Siege ship'], ['R', 'role8', 'Siege ship'], ['O', 'role11', 'Drones'], ['R', 'role11', 'Drones'], ['O', 'craft2', 'Mining ship'], ['R', 'craft2', 'Mining ship'], ['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony'], ['K', 'colony3', 'New colony'], ['P', 'station1', 'Station'], ['P', 'station2', 'Station'], ['P', 'station3', 'Station'], ['P', 'station4', 'Outpost'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig']],
@@ -42,7 +40,6 @@ const KIND = { // key -> [size, type]. ship1..4 and the roles are the two older 
   yard1: ['Small', 'Shipyard'], yard2: ['Medium', 'Shipyard'], yard3: ['Large', 'Shipyard'], yard4: ['Huge', 'Shipyard'], yard5: ['Small', 'Shipyard'], yard6: ['Medium', 'Shipyard'], yard7: ['Large', 'Shipyard'], yard8: ['Huge', 'Shipyard'], def5: ['Medium', 'Defense'], def1: ['Medium', 'Defense'], def2: ['Medium', 'Defense'], def3: ['Medium', 'Defense'], def4: ['Medium', 'Defense'],
 };
 const OTHER = {
-  'dem-A-ship1': ['Small', 'Sleeper'], 'dem-A-ship2': ['Capital', 'Sleeper'], 'dem-A-station1': ['Small', 'Ruin'], 'dem-A-station2': ['Medium', 'Ruin'], 'dem-A-station3': ['Large', 'Ruin'],
   'asi-R-role1': ['Small', 'Suicide ship'], 'asi-R-role3': ['Small', 'Scout'], 'asi-R-role15': ['Large', 'Electronic warfare'], 'asi-A-carrier1': ['Capital', 'Carrier'], 'asi-R-role12': ['Craft', 'Mining body'], 'asi-R-role14': ['Craft', 'Boarding body'],
   'spc-A-ship1': ['Small', 'Salvage ship'], 'spc-B-ship1': ['Small', 'Trader'], 'spc-P-ship1': ['Small', 'Trader'], 'spc-A-ship2': ['Large', 'Freighter'], 'spc-B-ship2': ['Large', 'Freighter'], 'spc-P-ship2': ['Large', 'Freighter'], 'spc-A-ship3': ['Capital', 'Clan ship'], 'spc-B-ship3': ['Capital', 'Clan ship'], 'spc-P-ship3': ['Capital', 'Clan ship'],
   'exu-A-ship3': ['Capital', 'Carrier'], 'exu-C-ship3': ['Capital', 'Siege ship'], 'exu-P-role11': ['Craft', 'Attack boats'], 'exu-P-ship5': ['Sovereign', 'Sovereign'], 'exu-P-carrier1': ['Large', 'Carrier'],
@@ -57,7 +54,7 @@ const OTHER = {
 export const ARCHIVE = { nmb: /^([ABR](ship|craft|role)|Yyard[1-4]|Ddef[1-4])/, mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships, yards and forts that the owner took off the page. The models stay in their files
 // Ships that went to another faction: the pick of the new key starts as the pick of the old one. The white ships of No More Beyond belong to the UIC now
 export const wasKey = (k) => (/^fleet2-uic-[ABR]-(ship|craft|role)/.test(k) ? k.replace('-uic-', '-nmb-') : '');
-export const NEW_ONLY = ['cng', 'asi', 'dem']; // a faction that has only new designs
+export const NEW_ONLY = ['cng', 'asi']; // a faction that has only new designs
 const seq = (set, key, n) => Array.from({ length: n }, (_, i) => [set, `${key}${i + 1}`]), shelf = {};
 // [{ set, key, sec: ship | struct, size, type, fresh, no: number of the variant in its type }], the new designs first
 export function catalog(f) { if (shelf[f]) return shelf[f]; const fresh = (NEWS[f] || []).map(([s, k]) => [s, k, 1]), have = new Set(fresh.map((q) => `${q[0]}${q[1]}`)), w = WORKS[f] || {};
