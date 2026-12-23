@@ -2,7 +2,7 @@
 import { create, open } from './game-systems.js';
 let g = null, news = [];
 // what everybody in the system hears about: who took what, and what the factions think of the player. Fights far away stay out of it
-const LOUD = new Set(['place.taken', 'place.lost', 'visit', 'rescued', 'learned', 'treaty', 'leader.new', 'quest.done', 'crew.mood', 'deed']);
+const LOUD = new Set(['place.taken', 'place.lost', 'thieves', 'visit', 'rescued', 'learned', 'treaty', 'leader.new', 'quest.done', 'crew.mood', 'deed']);
 const hear = () => { g.hear = (e) => { if (LOUD.has(e.kind)) news.push(e); }; }, state = () => { const n = news.slice(-40); news = []; return { view: g.view(), news: n }; };
 const DO = {
   new: ({ seed }) => { g = create({ seed }); news = []; hear(); return state(); },

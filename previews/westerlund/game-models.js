@@ -10,4 +10,4 @@ export async function model(f, l, k) {
 export const ship = async (f, l, k) => { const g = await model(f, l, k), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, name: u.name, u }; };
 // which model stands for a place: approved stations only (docs/specs/westerlund-decisions.md)
 const LARGE = { mma: ['P', 'station3'], cng: ['P', 'station1'] }, MIDDLE = { mma: ['P', 'station2'], cng: ['P', 'station2'] };
-export const station = (p) => (p.own && p.own !== 'xft' ? [p.own, ...(p.kind === 'capital' ? LARGE[p.own] || ['A', 'station3'] : MIDDLE[p.own] || ['A', 'station2'])] : null);
+export const station = (p) => (p.kind === 'gate' ? null : p.own === 'free' ? ['spc', 'B', 'station1'] /* built from old Spacer parts */ : p.own && p.own !== 'xft' ? [p.own, ...(p.kind === 'capital' ? LARGE[p.own] || ['A', 'station3'] : MIDDLE[p.own] || ['A', 'station2'])] : null);

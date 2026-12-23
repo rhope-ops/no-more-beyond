@@ -1,5 +1,6 @@
 // What stays between two runs, in one small form. Pure. Tests: run.test.mjs
-// Ships, crew and money are not in the form, so they cannot stay.
+// Ships, crew and money are not in the form, so they cannot stay. A run that is in progress is saved by the world, not here.
+// run: 1 + the campaigns that have ended. Only they raise New Game+
 import { random } from './quests.js';
 
 export const VERSION = 1, SHARE = .5; // the share of the points is a sample
@@ -13,7 +14,8 @@ export function read(text) {
 }
 export const write = (save) => JSON.stringify({ v: save.v, run: save.run, points: save.points, unlocked: save.unlocked });
 // the end of a run -> the start of the next one. points: all that the player earned, with those brought in (player.points of deeds.js, the crew work)
-export const next = (save, { points = save.points, unlocked = [] } = {}) => ({ v: VERSION, run: save.run + 1, points: Math.floor(points * SHARE), unlocked: [...new Set([...save.unlocked, ...unlocked])].sort() });
+// campaign: the run that ended was a campaign (ofCampaign in run.js). Points that are not a number above 0 count as 0, so the save stays readable
+export const next = (save, { points = save.points, unlocked = [], campaign = false } = {}) => ({ v: VERSION, run: save.run + (campaign ? 1 : 0), points: Number.isFinite(points) && points > 0 ? Math.floor(points * SHARE) : 0, unlocked: [...new Set([...save.unlocked, ...unlocked.filter((x) => typeof x === 'string')])].sort() });
 
 // no pair of intel-data.js WAR: those fight in every game
 // New Game+ of the campaign: the same missions, a harder world. A screen of the campaign reads this; none does yet

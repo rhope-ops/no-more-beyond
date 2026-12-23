@@ -1,7 +1,7 @@
 // Every person on a ship: name, kind, department, rank, level, experience, days until they are well. Pure: no drawing, no fight.
 // A ship has up to several hundred people, so a person is one place in a few columns of small numbers, and the name is made from a seed when somebody asks for it.
 //   const c = new Crew('exu', 7); const i = c.add('person', 'gunnery'); c.name(i); c.level(i); c.skill(i); const text = c.save(); Crew.load(text)
-// A later system (pay, mood, traits, rare people) adds a column to COLUMNS, or a line to more[i] when only a few people have it. Every number here is a sample, if the line does not say who decided it
+// A later system adds a column to COLUMNS, or a line to more[id] when only a few people have it. Every number here is a sample, if the line does not say who decided it
 import { KINDS } from './crew.js';
 export const KIND = ['person', 'xeno', 'cyborg', 'machine', 'body', 'tissue'];                                                          // a save holds the place in this list: only add at the end
 export const DEPT = ['command', 'helm', 'gunnery', 'engineering', 'control', 'sensors', 'medical', 'marines', 'deck'];              // the same. The nine of the Maintainer, 2026-12-23
@@ -41,21 +41,34 @@ export function nameOf(faction, kind, id) {
 }
 
 // ---- the people of one ship
-const COLUMNS = ['born', 'kind', 'dept', 'rank', 'role', 'xp', 'out'], TIGHT = new Set(['kind', 'dept', 'rank', 'role']); // TIGHT: one digit for each person in a save
+export const HOME = ['exu', 'gfd', 'jsn', 'spc', 'cng', 'mma', 'nmb', 'uic', 'asi', 'xft'], RARE = ['ordinary', 'veteran', 'expert', 'legendary']; // a save holds the place in these lists: only add at the end
+export const CALM = 60; // mood of somebody who has no reason to complain (mood.js)
+// how each column looks in a save: one digit, or so many digits of base 36. The others are lists of numbers
+const COLUMNS = { id: 7, home: 1, kind: 1, dept: 1, rank: 1, role: 1, rare: 1, mood: 2, xp: 0, out: 0, days: 0, earned: 0 };
+const pack = (l, w) => (w ? l.map((x) => x.toString(36).padStart(w, '0')).join('') : l), unpack = (t, w) => (w ? Array.from({ length: t.length / w }, (_, i) => parseInt(t.slice(i * w, i * w + w), 36)) : t);
+const KEEP = ['faction', 'seed', 'next', 'fights', 'own', 'since', 'debt', 'bill', 'air', 'away', 'brew', 'clock', 'talked', 'more', 'seen'];
 export class Crew {
-  constructor(faction, seed = 1) { this.faction = faction; this.seed = seed >>> 0; this.next = 0; this.fights = 0; this.more = {}; this.seen = {}; for (const k of COLUMNS) this[k] = []; } // more: { born: { ... } } for the few who have more to tell. seen: how often this crew did the same thing (deeds.js)
-  get n() { return this.born.length; }
-  add(kind, dept, xp = 0) { const had = this.names ??= new Set(this.born.map((_, i) => this.name(i))), like = (b) => nameOf(this.faction, kind, hash(this.seed, b)); let b = this.next; for (let k = 0; k < 200 && had.has(like(b)); k++) b++; this.next = b + 1; had.add(like(b)); // two people with one name do not serve on one ship
-    this.born.push(b); this.kind.push(KIND.indexOf(kind)); this.dept.push(DEPT.indexOf(dept)); this.rank.push(0); this.role.push(HAND); this.xp.push(Math.round(xp)); this.out.push(0); return this.n - 1; }
-  name(i) { return this.more[this.born[i]]?.name || nameOf(this.faction, KIND[this.kind[i]], hash(this.seed, this.born[i])); }
-  cap(i) { return capOf(KIND[this.kind[i]], this.faction); }
+  // own: the crew of the player. Only there do traits, mood, pay and perks count; every other crew is an average one, so the fights stay as they are tuned
+  // days: of service. earned: days since this person was paid; both go along when somebody moves to another ship. since: days since the last payday of the crew. debt: cr that were not paid. bill: the part of it from the last payday. air: what deaths and victories left behind. away: days since the last dock. brew: days since a mutiny is in the air (both mood.js). clock: days since this crew exists. talked: the day of the last talk with mutineers more: { id: { name, perk, special, notable } } for the few who have more to tell. seen: how often this crew did the same thing (deeds.js)
+  constructor(faction, seed = 1, own = false) { Object.assign(this, { faction, seed: seed >>> 0, next: 0, fights: 0, own, since: 0, debt: 0, bill: 0, air: 0, away: 0, brew: 0, clock: 0, talked: -999, more: {}, seen: {} }); for (const k in COLUMNS) this[k] = []; }
+  get n() { return this.id.length; }
+  add(kind, dept, xp = 0) { const had = this.names ??= new Set(this.id.map((_, i) => this.name(i))), like = (b) => nameOf(this.faction, kind, hash(this.seed, b)); let b = this.next; for (let k = 0; k < 200 && had.has(like(b)); k++) b++; this.next = b + 1; had.add(like(b)); // two people with one name do not serve on one ship
+    return this.join({ id: hash(this.seed, b), home: this.faction, kind, dept, xp }); }
+  // somebody who exists already: from another ship, a station, a pod or a quest. The person stays the same: name, traits and home go along
+  join({ id, home = this.faction, kind = 'person', dept = 'deck', xp = 0, rank = 0, rare = 'ordinary', mood = CALM, days = 0, earned = 0, out = 0, more = null }) {
+    if (id == null) { id = hash(this.seed, this.next++); } this.id.push(id); this.home.push(Math.max(0, HOME.indexOf(home))); this.kind.push(KIND.indexOf(kind)); this.dept.push(DEPT.indexOf(dept)); this.rank.push(rank); this.role.push(HAND); this.rare.push(RARE.indexOf(rare)); this.mood.push(Math.round(mood * 10) / 10); this.xp.push(Math.round(xp)); this.out.push(out); this.days.push(days); this.earned.push(earned); if (more) this.more[id] = more; this.names?.add(this.name(this.n - 1)); return this.n - 1; }
+  who(i) { const id = this.id[i]; return { id, home: HOME[this.home[i]], kind: KIND[this.kind[i]], dept: DEPT[this.dept[i]], xp: this.xp[i], rank: this.rank[i], rare: RARE[this.rare[i]], mood: this.mood[i], days: this.days[i], earned: this.earned[i], out: this.out[i], more: this.more[id] || null }; }
+  drop(gone) { const stay = this.id.map((_, i) => !gone.has(i)); this.id.forEach((b, i) => { if (!stay[i]) delete this.more[b]; }); for (const k in COLUMNS) this[k] = this[k].filter((_, i) => stay[i]); this.names = null; } // the numbers of the others change, so call it between fights only
+  move(i, to) { const p = this.who(i); this.drop(new Set([i])); return to.join(p); }
+  name(i) { return this.more[this.id[i]]?.name || nameOf(HOME[this.home[i]], KIND[this.kind[i]], this.id[i]); }
+  cap(i) { return capOf(KIND[this.kind[i]], HOME[this.home[i]]); }
   level(i) { return levelAt(this.xp[i], this.cap(i)); }
   skill(i) { return skillAt(KIND[this.kind[i]], this.level(i)); }
   fit(i) { return this.out[i] === 0; }
-  learn(i, xp) { this.xp[i] = Math.min(need(this.cap(i)), this.xp[i] + Math.round(xp * rateOf(KIND[this.kind[i]], this.faction))); }
+  learn(i, xp) { this.xp[i] = Math.min(need(this.cap(i)), this.xp[i] + Math.round(xp * rateOf(KIND[this.kind[i]], HOME[this.home[i]]))); }
   rest(days) { this.out = this.out.map((d) => (d > 0 ? Math.max(0, d - days) : d)); }
-  // takes the dead and the lost off the list. The numbers of the others change, so call it between fights only
-  bury() { const stay = this.out.map((d) => d >= 0); this.born.forEach((b, i) => { if (!stay[i]) delete this.more[b]; }); for (const k of COLUMNS) this[k] = this[k].filter((_, i) => stay[i]); this.names = null; }
-  save() { const o = { v: 1, faction: this.faction, seed: this.seed, next: this.next, fights: this.fights, more: this.more, seen: this.seen }; for (const k of COLUMNS) o[k] = TIGHT.has(k) ? this[k].join('') : this[k]; return JSON.stringify(o); }
-  static load(text) { const o = JSON.parse(text); if (o.v !== 1) throw new Error(`This crew was saved by another version (${o.v}).`); const c = Object.assign(new Crew(o.faction, o.seed), { next: o.next, fights: o.fights, more: o.more, seen: o.seen }); for (const k of COLUMNS) c[k] = TIGHT.has(k) ? [...o[k]].map(Number) : o[k]; return c; }
+  leads(dept, rank = 0, skill = 0) { return this.role.some((r, i) => r === LEADER && this.fit(i) && DEPT[this.dept[i]] === dept && this.rank[i] >= rank && this.skill(i) >= skill); } // is there a leader who can do that?
+  bury() { this.drop(new Set([...this.out.keys()].filter((i) => this.out[i] < 0))); } // takes the dead and the lost off the list
+  save() { const o = { v: 2 }; for (const k of KEEP) o[k] = this[k]; for (const k in COLUMNS) o[k] = pack(k === 'mood' ? this[k].map((x) => Math.round(x * 10)) : COLUMNS[k] ? this[k] : this[k].map((x) => Math.round(x * 100) / 100), COLUMNS[k]); return JSON.stringify(o); }
+  static load(text) { const o = JSON.parse(text); if (o.v !== 2) throw new Error(`This crew was saved by another version (${o.v}).`); const c = new Crew(o.faction, o.seed); for (const k of KEEP) c[k] = o[k]; for (const k in COLUMNS) c[k] = unpack(o[k], COLUMNS[k]); c.mood = c.mood.map((x) => x / 10); return c; } // version 1 was never on the page
 }
