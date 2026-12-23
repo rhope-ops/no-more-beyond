@@ -1,6 +1,6 @@
 # Westerlund: the economy (2026-12-23)
 
-Status: reviewed on 2026-12-23 (fresh agent: 13 MAJOR, 7 MINOR; the last section corrects the plan and wins over the text above it). Request: `docs/specs/westerlund-decisions.md`, "Interview: crew, experience, economy" (answer 10), "The living war", "Resources", module tiers.
+Status: built on 2026-12-23. Plan review (fresh agent): 13 MAJOR, 7 MINOR; the last section corrects the plan and wins over the text above it. Code review of `bc6aa6ba`: 3 MAJOR, 9 MINOR, all fixed with tests. Request: `docs/specs/westerlund-decisions.md`, "Interview: crew, experience, economy" (answer 10), "The living war", "Resources", module tiers.
 
 **Problem.** The building war (`build-war.js`) knows ore, ice, nevenite and what comes from them. Nobody trades, no place is worth a fight, and a faction that loses a place notices nothing. Wanted: rare metals, gas, food, electronics and salvaged technology, each with its own places and buyers.
 
@@ -38,3 +38,4 @@ Status: reviewed on 2026-12-23 (fresh agent: 13 MAJOR, 7 MINOR; the last section
 7. *Salvage.* A lost ship leaves a wreck. Xenoforms appear, do damage, and seldom leave a wreck. After level 3 laboratories still use salvage: the lead over the others fades.
 8. *Tests.* Loops: stocks back at the start give a gain of 0 or less, for 1, 2 and 3 factions, all lots, at floor and cap, with buy, scrap and sell. Real use and real trades of each good over 200 days. No faction wins more than half of the seeds. Linked but without trade = the same `War` log.
 9. *City plans* are their own part: `plan-big-<faction>.js` with `<faction>-A-station3` (The Congress and the Reach: set P). 15% = share of the mass that goes in by hand.
+10. *Added after the build:* each capital makes 40% of its food and gas itself, because without it the Reach and the Union never came up again. Known prices with their age (`eco-news.js`), `pay()`, places and workshops of a trader (`own`, `found`), hooks for the leaders (`ties`, `favour`), an owner in `War` that is no faction (`style`).

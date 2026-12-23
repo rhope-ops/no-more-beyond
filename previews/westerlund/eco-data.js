@@ -44,6 +44,7 @@ export const PLACES = [
   ['The Narrows', 'a storm giant that nobody owns', ['gas', 800, 0], ['salvage', 40, 200]], ['West Drift', 'an ice world with gardens', ['ice', 8e6, 800], ['ore', 0.9e7, 500], ['food', 1.9e6, 0, 'farm']], ['Cold Lane', 'a lava world', ['rare', 4.4e4, 400], ['ore', 2e7, 700], ['ice', 3e6, 500], ['nevenite', 350, 400]],
 ];
 export const HEART = { ore: 3e6, ice: 2e6 };                             // the rock at the capital of each faction. Nobody can take it, so a faction can always begin again
+export const CORE = { gas: .4, food: .4 };                               // share of the first need of a faction that its capital makes itself: old gardens, and gas out of ice. Little, but nobody can take it
 // ---------- the factions: people in colonies (they eat), tonnes of electronics that the workshops can make in a day, kg that the laboratories study in a day, credits. way: how it lives
 export const FACTION = {
   exu: { people: 3.0e6, shops: 4.5e4, labs: 15, purse: 6e6, way: 'The inner worlds: oceans, metal and people. No gas giant is theirs.' },
@@ -73,4 +74,6 @@ export function gives(p) {
   body(p.world, 1); for (const m of p.moons || []) body(m, .4); if (p.ring) add(p.ring.ice ? 'ice' : 'ore', 3e7, p.ring.kind === 'vast' ? 0 : 900); const f = p.field; if (f) { if (f.ice) add('ice', 1.5e7 * f.many, 500); else add('ore', 2.5e7 * f.many, 600); if (f.metal) { add('rare', 4e4 * f.many, 300); add('ore', 1e7, 300); } if (f.neven) add('nevenite', 900, 500); } if (p.comet) add('ice', 1.2e7, 200); if (p.event?.kind === 'tide') add(p.event.icy ? 'ice' : 'ore', 4e7, 900);
   return Object.values(o);
 }
+export const QUEST = { raremetal: 'rare', gas: 'gas', food: 'food', electronics: 'electronics', salvage: 'salvage' }; // the words of quests.js and tags.js -> goods
+export const YEAR = 365;                                                 // days between two paydays. The unit of money is the credit of the price list in parts.js. Sample: 2,500 cr for an ordinary crew member and year
 export { NEVENITE };
