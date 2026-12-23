@@ -1,8 +1,8 @@
-// The ship hub without drawing: which modules the ship has, who works where, and what a move changes. Pure. Plan: docs/tasks/westerlund-hub.md. Test: hub.test.mjs
+// The ship hub without drawing: which modules the ship has, what is done in each, and who is off watch. Pure. Who works at a station is the choice of the player and of assign() in work.js (crew system). Plan: docs/tasks/westerlund-hub.md. Test: hub.test.mjs
 //   const mods = modulesOf(design)                       design: designOf(ship) of join-yard.js
-//   const at = seat(mods, people, posts)                 Map: person id -> key of a module. posts: { id: key }, the choices of the player
-//   move(mods, people, posts, id, key)                   new posts, or { why }. swap(mods, people, posts, a, b): two people change places
-// person: { id, name, kind, dept, role, out, mood, skill }. out: days until well, 0 = fit. A key is '<part>.<x>.<t>', because a refit changes the numbers in the list
+//   const at = settle(mods, people, stations)            Map: person id -> key of a module. stations: { id: key } of assign(). The others go off watch
+//   allowed(mods, people, at, id, key)                   '' or the reason why this person cannot go there. pairOf(...): the moves of a swap
+// person: { id, name, kind, dept, role, level, mood, bed }. bed: days until well, 0 = fit. A key is '<part>.<x>.<t>' (keyOf in ship-rules.js), because a refit changes the numbers in the list
 import { PARTS } from './parts.js';
 import { SEATS, S, keyOf } from './ship-rules.js';
 
@@ -13,38 +13,31 @@ export const CATEGORIES = {
   lab: { name: 'Laboratory', depts: ['sensors', 'medical'] }, medical: { name: 'Medical', depts: ['medical'] }, crew: { name: 'Crew space', depts: [] }, hangar: { name: 'Hangar', depts: ['deck', 'marines'] },
 };
 export const OF = { bridge: 'command', gun: 'weapons', missiles: 'weapons', flak: 'weapons', pd: 'weapons', drive: 'engines', tank: 'engines', folder: 'engines', reactor: 'power', battery: 'power', radiator: 'power', sink: 'power', cold: 'power', shield: 'shields', belt: 'shields', plate: 'shields', sand: 'shields', decoy: 'shields', sensor: 'sensors', cargo: 'stores', tool: 'stores', relay: 'stores', crew: 'crew' };
+// the word of work.js for what people do there, and the place: heat and hard from 0 to 1 (samples)
+const WHAT = { bridge: 'command', gun: 'gun', missiles: 'missiles', flak: 'gun', pd: 'gun', drive: 'drive', tank: 'drive', folder: 'drive', reactor: 'reactor', battery: 'reactor', radiator: 'reactor', sink: 'reactor', cold: 'reactor', shield: 'shield', belt: 'shield', plate: 'shield', sand: 'shield', decoy: 'shield', sensor: 'sensor', cargo: 'cargo', tool: 'mine', relay: 'cargo', crew: 'rest' }, PLACE = { drive: { heat: .3, hard: .2 }, reactor: { heat: .3 }, folder: { strange: .3 }, cargo: { hard: .3 }, tool: { hard: .5 } };
 const RUNS = new Set(['drive', 'reactor', 'bridge']), OPEN = new Set(['radiator', 'plate', 'belt']); // OPEN: outside in space, so nobody has a place there
-// need: people that the module must have. room: people that find a place there (sample: 4 for each 12 m of a core part, 3 for a part on a face)
+// need: people that the module must have. room: people that find a place there (sample: 4 for each 12 m of a core part, 3 for a part on a face). hands: false when it works without people
 export function modulesOf(d) {
   return d.parts.map((row, i) => { const [id, x, t = 0, op] = row, P = PARTS[id], D = SEATS[id], need = RUNS.has(P.kind) ? P.seats : op === 'person' ? P.seats || 1 : 0;
-    return { key: keyOf(row), i, id, x, t, op: op || null, name: P.name, kind: P.kind, cat: OF[P.kind], seat: D.seat, len: D.len * S, beds: P.beds || 0, need, room: OPEN.has(P.kind) ? 0 : Math.max(need, P.beds || 0, (D.seat === 'side' ? 3 : 4) * D.len) }; });
+    return { key: keyOf(row), i, id, x, t, op: op || null, name: P.name, kind: P.kind, cat: OF[P.kind], what: WHAT[P.kind] || 'cargo', place: PLACE[P.kind] || {}, seat: D.seat, len: D.len * S, beds: P.beds || 0, need, hands: need > 0, room: OPEN.has(P.kind) ? 0 : Math.max(need, P.beds || 0, (D.seat === 'side' ? 3 : 4) * D.len) }; });
 }
 export const groups = (mods) => Object.keys(CATEGORIES).map((id) => ({ id, name: CATEGORIES[id].name, mods: mods.filter((m) => m.cat === id) }));
-
-const fit = (p) => p.out === 0;
-// The player's posts first, then the stations that need somebody, then the others off watch: a bed, any free place in crew space, the bridge. Nobody is lost: without a free place a person is on the bridge
-export function seat(mods, people, posts = {}) {
-  const at = new Map(), by = new Map(mods.map((m) => [m.key, m])), n = new Map(mods.map((m) => [m.key, 0])), crew = people.filter((p) => p.out >= 0), put = (p, m) => { at.set(p.id, m.key); n.set(m.key, n.get(m.key) + 1); };
-  for (const p of crew) { const m = by.get(posts[p.id]); if (m && fit(p) && n.get(m.key) < m.room) put(p, m); }
-  const free = () => crew.filter((p) => fit(p) && !at.has(p.id)), order = [...mods].filter((m) => m.need).sort((a, b) => (b.kind === 'bridge') - (a.kind === 'bridge') || (b.kind === 'reactor') - (a.kind === 'reactor') || (b.kind === 'drive') - (a.kind === 'drive') || a.i - b.i);
-  for (const m of order) while (n.get(m.key) < m.need) { const l = free(); if (!l.length) break; const like = CATEGORIES[m.cat].depts, rank = (p) => { const k = like.indexOf(p.dept); return k < 0 ? 9 : k; }; put(l.reduce((a, b) => (rank(b) - rank(a) || (b.skill || 0) * -1 + (a.skill || 0)) < 0 ? b : a), m); }
-  const home = mods.filter((m) => m.cat === 'crew'), bridge = mods.find((m) => m.kind === 'bridge') || mods[0];
-  for (const p of crew) if (!at.has(p.id)) { const m = home.find((q) => n.get(q.key) < q.beds) || home.find((q) => n.get(q.key) < q.room) || bridge; if (m) put(p, m); }
+const fit = (p) => !p.bed;
+// who has no station is off watch: a bed, any free place in crew space, the bridge. Who is hurt lies in a bed first. Nobody is lost
+export function settle(mods, people, stations = {}) {
+  const at = new Map(), n = new Map(mods.map((m) => [m.key, 0])), put = (p, key) => { at.set(p.id, key); n.set(key, n.get(key) + 1); }, home = mods.filter((m) => m.cat === 'crew'), bridge = mods.find((m) => m.kind === 'bridge') || mods[0];
+  for (const p of people) if (fit(p) && n.has(stations[p.id])) put(p, stations[p.id]);
+  for (const p of [...people].sort((a, b) => fit(a) - fit(b))) if (!at.has(p.id)) { const m = home.find((q) => n.get(q.key) < q.beds) || home.find((q) => n.get(q.key) < q.room) || bridge; if (m) put(p, m.key); }
   return at;
 }
 export const teamAt = (at, people, key) => people.filter((p) => at.get(p.id) === key);
 // stations without enough people: [{ key, name, short }]
 export const gaps = (mods, at) => { const n = {}; for (const k of at.values()) n[k] = (n[k] || 0) + 1; return mods.filter((m) => (n[m.key] || 0) < m.need).map((m) => ({ key: m.key, name: m.name, short: m.need - (n[m.key] || 0) })); };
-
-// Everybody who works at a station keeps it when one person moves: so the move does not send others round the ship. Who is off watch stays free, and so fills a station that becomes empty
-const hold = (mods, people, posts, at) => { const work = new Set(mods.filter((m) => m.need).map((m) => m.key)), o = {}; for (const p of people) { const k = at.get(p.id); if (k && fit(p) && (posts[p.id] === k || work.has(k))) o[p.id] = k; } return o; };
-export function move(mods, people, posts, id, key) {
-  const p = people.find((q) => q.id === id), m = mods.find((q) => q.key === key); if (!p || p.out < 0) return { why: 'This person is not on board.' }; if (!m) return { why: 'This module is not on the ship.' }; if (!fit(p)) return { why: `${p.name} is not well yet.` }; if (!m.room) return { why: 'Nobody can work there: it is outside, in space.' };
-  const at = seat(mods, people, posts); if (at.get(id) === key && posts[id] === key) return { posts }; const o = hold(mods, people, posts, at); delete o[id]; if (Object.values(o).filter((k) => k === key).length >= m.room) return { why: `${m.name}: there is no free place. Swap two people.` }; o[id] = key; return { posts: o };
+export function allowed(mods, people, at, id, key, swap = false) {
+  const p = people.find((q) => q.id === id), m = mods.find((q) => q.key === key); if (!p) return 'This person is not on board.'; if (!m) return 'This module is not on the ship.'; if (!fit(p)) return `${p.name} is not well yet.`; if (!m.room) return 'Nobody can work there: it is outside, in space.';
+  return !swap && at.get(id) !== key && teamAt(at, people, key).length >= m.room ? `${m.name}: there is no free place. Swap two people.` : '';
 }
-export function swap(mods, people, posts, a, b) {
-  const [p, q] = [a, b].map((id) => people.find((x) => x.id === id)); for (const x of [p, q]) if (!x || x.out < 0) return { why: 'This person is not on board.' }; else if (!fit(x)) return { why: `${x.name} is not well yet.` };
-  const at = seat(mods, people, posts), o = hold(mods, people, posts, at); o[a] = at.get(b); o[b] = at.get(a); return { posts: o };
-}
+// the two moves of a swap: [[id, key], [id, key]], or { why }
+export function pairOf(mods, people, at, a, b) { const why = allowed(mods, people, at, a, at.get(b), true) || allowed(mods, people, at, b, at.get(a), true); return why ? { why } : [[a, at.get(b)], [b, at.get(a)]]; }
 // down in a module: 'drive' (the stern is down), 'field', 'wheel' (outward, half weight) or 'none'
 export const weight = (d, m, drive = false) => (m.id === 'wheel' ? 'wheel' : drive ? 'drive' : d.n * S > 400 ? 'field' : 'none');
