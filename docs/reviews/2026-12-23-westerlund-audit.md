@@ -1,6 +1,6 @@
 # Westerlund: the audit of all models (2026-12-23)
 
-Asked by the coordinator for the Maintainer: which models still look like a toy, and which geometry is there for nothing. No live model is changed yet.
+Asked by the coordinator for the Maintainer: which models still look like a toy, and which geometry is there for nothing. No live model is changed. The drafts wait for the Maintainer's yes.
 
 ## The look: models with a doubt
 
@@ -8,101 +8,136 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 - **Not seen yet:** crew, robots, Precursor things, port and colony parts. The Demiurges get a tag only, because another session changes them.
 - **How:** one judge (Claude) looked at the pictures. It is an opinion, not a measurement. Some bare shapes of the Navy, the CNG and the Xenoforms can be intended.
 - **Result:** 91 models with a doubt: 34 high, 53 medium, 4 low. 25 of them show it also from far.
-- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-7.jpg`, 12 models on each, the far view in the corner. "Draft ready": see `2026-12-23-westerlund-toy-list.md`.
+- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the models without a draft, 12 on each, the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-5.jpg`: the 57 models with a draft, today and draft side by side, same camera.
 
-| Model | Key | What is wrong | How sure | Also from far | Sheet |
-|---|---|---|---|---|---|
-| Undertow | jsn-A-craft2 | Flat faces: an empty box | high | yes | 1 |
-| Remora | jsn-A-craft3 | Flat faces: a plain slab with empty squares. Draft ready | high |  | drafts |
-| Listening Stone | jsn-A-station1 | Flat faces: a plain dark slab, nothing shows its size | high | yes | 1 |
-| Buoy Zero | jsn-B-station1 | Flat faces: a plain spike in a smooth ring, nothing shows its size | high |  | 1 |
-| Ananke | jsn-R-role2 | Flat faces: a very large bare block; only the paint shows on it | high | yes | 1 |
-| Regional Headquarters | nmb-A-station2 | Wrong scale: very large equal windows on one wall | high |  | 1 |
-| Clearing House | nmb-B-station2 | Wrong scale: very large windows, a tray of colored boxes | high |  | 1 |
-| Unpaid Intern | nmb-P-drone1 | Wrong scale: few large faces, plain bars. Draft ready | high | yes | drafts |
-| Carriage Paid | nmb-P-role6 | Repeated boxes: containers in flat colors | high | yes | 1 |
-| Long Credit | spc-A-ship2 | Repeated boxes: containers in flat colors, as The Co-op | high |  | 1 |
-| Way Post | spc-A-station1 | Repeated boxes: containers in flat colors, as The Co-op | high |  | 1 |
-| Mutual Aid | spc-B-ship2 | Repeated boxes: containers in flat colors, as The Co-op | high |  | 1 |
-| Long Shadow | spc-P-role3 | Repeated boxes: equal plates, as Walk You Home | high | yes | 1 |
-| Common Ground | spc-P-role6 | Repeated boxes: containers in flat colors, as The Co-op | high |  | 1 |
-| Even Keel | spc-P-ship2 | Repeated boxes: containers in flat colors, as The Co-op | high |  | 2 |
-| Walk You Home | spc-R-role3 | Repeated boxes: equal plates in two bright colors. Draft ready | high | yes | drafts |
-| The Co-op | spc-R-role6 | Repeated boxes: containers in five flat colors. Draft ready | high | yes | drafts |
-| Empty Nest | spc-R-role7 | Repeated boxes: open equal cells, as Field Season | high |  | 2 |
-| The Institute | uic-A-station2 | Wrong scale: as nmb-A-station2, white | high |  | 2 |
-| Preprint | uic-B-ship2 | Wrong scale: containers like drawers, as Free of Charge | high |  | 2 |
-| Shared Results | uic-B-station2 | Wrong scale: as nmb-B-station2, containers like drawers | high |  | 2 |
-| Control Group | uic-R-role1 | Flat faces: a smooth white box, as Counterexample | high | yes | 2 |
-| Hands On | uic-R-role12 | Flat faces: a robot of plain white blocks | high | yes | 2 |
-| Counterexample | uic-R-role2 | Flat faces: a white box with blank strips. Draft ready | high | yes | drafts |
-| Free of Charge | uic-R-role6 | Wrong scale: containers like drawers. Draft ready | high |  | drafts |
-| Field Season | uic-R-role7 | Repeated boxes: an empty shelf of equal cells. Draft ready | high | yes | drafts |
-| The Remainder | xft-A-craft2 | Repeated boxes and a rock with flat faces. The bricks have a draft, the rock not | high |  | 2 |
-| Carry the One | xft-A-craft3 | Flat faces: smooth blocks, a rock without craters. Draft ready | high | yes | drafts |
-| The Removed Third | xft-A-ship2 | Repeated boxes: a wall of the same brick. Draft ready | high |  | drafts |
-| The Nearest Zero | xft-R-role1 | Repeated boxes: the brick surface. Draft ready (shared) | high |  | drafts |
-| Folded Twice | xft-R-role3 | Repeated boxes: the brick surface. Draft ready (shared) | high |  | drafts |
-| The Idle Proof | xft-R-role4 | Repeated boxes: the brick surface. Draft ready (shared) | high |  | drafts |
-| Interval | xft-R-role5 | Repeated boxes: towers of the same tile. Draft ready | high | yes | drafts |
-| The Slow Equal | xft-R-role6 | Repeated boxes: the brick surface. Draft ready (shared) | high |  | drafts |
-| Fixed Point | asi-A-station1 | Flat faces: a dark blade with no sign of its size; the three stations look the same | medium |  | 2 |
-| Steady State | asi-A-station2 | As asi-A-station1 | medium |  | 2 |
-| Global Optimum | asi-A-station3 | As asi-A-station1 | medium |  | 2 |
-| Line Item | cng-O-craft2 | Flat faces: two plain cut stones, nothing shows the size | medium | yes | 2 |
-| Seconder | cng-O-craft3 | Flat faces: a plain pyramid, nothing shows the size | medium | yes | 3 |
-| Cooling-Off Period | cng-O-role6 | Flat faces: a plain block, nothing shows the size | medium |  | 3 |
-| Good Offices | cng-O-role9 | Flat faces: a plain pyramid, nothing shows the size | medium |  | 3 |
-| Quartermaster | exu-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | 3 |
-| Surveyor 40 | exu-P-role13 | Flat faces: smooth white rockets with yellow bands | medium | yes | 3 |
-| Aldrin Cycler | exu-P-role6 | Repeated boxes: containers in flat colors | medium |  | 3 |
-| Lamplight | gfd-B-station1 | Wrong scale: very large half-round windows in the wheel | medium |  | 3 |
-| Victualling Yard | gfd-B-station2 | Wrong scale: very large windows; empty square rings | medium |  | 3 |
-| Concourse | gfd-B-station3 | Wrong scale: very large windows in two wheels | medium |  | 3 |
-| Royal Assent | gfd-D-def2 | Flat faces: large plain sails | medium | yes | 3 |
-| Full Dress | gfd-R-role12 | Flat faces: smooth blue and gold limbs, like plastic | medium | yes | 3 |
-| Ganymede | jsn-A-ship2 | Flat faces: a bare block with a hole | medium |  | 3 |
-| Jupiter Ascending | jsn-A-ship3 | Flat faces: bare beams | medium |  | 4 |
-| Zeus | jsn-A-ship4 | Flat faces: bare beams | medium |  | 4 |
-| Europa Gate | jsn-A-station2 | Flat faces: smooth boards round a wheel, few lamps | medium | yes | 4 |
-| Himalia Station | jsn-B-station2 | Flat faces: plain wedges in a smooth wheel | medium |  | 4 |
-| Metis Crown | jsn-B-station3 | Flat faces: equal plain spikes | medium |  | 4 |
-| The Long Table | jsn-K-colony1 | Flat faces: long bare slabs | medium |  | 4 |
-| Still Water | jsn-K-colony2 | Flat faces: bare blocks with one light line | medium |  | 4 |
-| Eukelade | jsn-P-ship2 | Flat faces: bare blocks; only the paint shows on them | medium | yes | 4 |
-| Ouranos | jsn-R-role10 | Flat faces: a bare board in a ring | medium |  | 4 |
-| Aitne | jsn-R-role4 | Flat faces: bare steps | medium |  | 4 |
-| Autonoe | jsn-R-role9 | Flat faces: a bare block; only the paint shows on it | medium | yes | 4 |
-| Branch Office | nmb-A-station1 | Wrong scale: a bow like a wire basket, large window blocks | medium |  | 4 |
-| Head Office | nmb-B-station3 | Wrong scale: very large equal windows | medium |  | 5 |
-| Cold Call | nmb-P-role13 | Flat faces: few large faces and two plain orange bars | medium |  | 5 |
-| Hundred Cousins | spc-A-ship3 | Repeated boxes: containers in flat colors, as The Co-op | medium |  | 5 |
-| Enough | spc-A-ship4 | Repeated boxes: rows of equal red containers | medium |  | 5 |
-| Three Brothers | spc-B-ship1 | Flat faces: smooth barrels with one repeated leaf | medium |  | 5 |
-| Market Day | spc-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | 5 |
-| Not For Sale | spc-R-role10 | Repeated boxes: disks of equal squares | medium |  | 5 |
-| Loud Uncle | spc-R-role2 | Repeated boxes: equal plates in two bright colors | medium |  | 5 |
-| Family Meeting | spc-R-role5 | Repeated shapes: equal barrels with one repeated leaf | medium |  | 5 |
-| Final Notice | spc-R-role8 | Repeated boxes: equal boxes in equal steps on each ring | medium |  | 5 |
-| Finders Keepers | spc-R-role9 | Wrong scale: a row of very large containers on yellow posts | medium |  | 5 |
-| Guest Lecture | uic-A-craft1 | Flat faces: a blank door as high as the hull | medium |  | 5 |
-| Shared Findings | uic-A-ship2 | Flat faces: a large blank panel on each side | medium |  | 6 |
-| Open Archive | uic-A-ship3 | Wrong scale: containers like drawers | medium |  | 6 |
-| Reading Room | uic-A-station1 | Wrong scale: as nmb-A-station1, white | medium |  | 6 |
-| Visiting Scholar | uic-B-craft1 | Flat faces: a blank door as high as the hull | medium |  | 6 |
-| Long Study | uic-B-ship3 | Wrong scale: a tray of colored boxes | medium |  | 6 |
-| Far Campus | uic-B-station3 | Wrong scale: as nmb-B-station3, white | medium |  | 6 |
-| Seed Count | xft-A-craft1 | Flat faces: large plain boards | medium | yes | 6 |
-| Second Knot | xft-A-ship1 | Repeated boxes: chains of equal boards | medium |  | 6 |
-| The Closed Sum | xft-A-station2 | Repeated boxes: equal boards in a ring | medium |  | 6 |
-| Held Breath | xft-B-craft3 | Flat faces: a plain brown block for a rock | medium |  | 6 |
-| Uneven Pair | xft-R-role2 | Flat faces: smooth bands and balls | medium |  | 6 |
-| The Open Bracket | xft-R-role8 | Flat faces: a smooth tube with rings, like a toy track | medium |  | 6 |
-| Dust That Counts | xft-R-role9 | Repeated boxes: equal knots of plain blocks | medium |  | 7 |
-| Upper House | cng-P-station1 | Flat faces: a plain dark spike | low |  | 7 |
-| Ayes and Noes | cng-P-station2 | Flat faces: a plain dark spindle | low |  | 7 |
-| Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | 7 |
-| Hundred Cousins | spc-P-ship3 | Repeated boxes: containers in flat colors | low |  | 7 |
+| Model | Key | What is wrong | How sure | Also from far | Draft | Sheet |
+|---|---|---|---|---|---|---|
+| Undertow | jsn-A-craft2 | Flat faces: an empty box | high | yes | yes | audit-drafts-1 |
+| Remora | jsn-A-craft3 | Flat faces: a plain slab with empty squares | high |  | yes | toy-drafts |
+| Listening Stone | jsn-A-station1 | Flat faces: a plain dark slab, nothing shows its size | high | yes | yes | audit-drafts-1 |
+| Buoy Zero | jsn-B-station1 | Flat faces: a plain spike in a smooth ring, nothing shows its size | high |  | yes | audit-drafts-1 |
+| Ananke | jsn-R-role2 | Flat faces: a very large bare block; only the paint shows on it | high | yes | yes | audit-drafts-1 |
+| Regional Headquarters | nmb-A-station2 | Wrong scale: very large equal windows on one wall | high |  | yes | audit-drafts-1 |
+| Clearing House | nmb-B-station2 | Wrong scale: very large windows, a tray of colored boxes | high |  | yes | audit-drafts-1 |
+| Unpaid Intern | nmb-P-drone1 | Wrong scale: few large faces, plain bars | high | yes | yes | toy-drafts |
+| Carriage Paid | nmb-P-role6 | Repeated boxes: containers in flat colors | high | yes | yes | audit-drafts-1 |
+| Long Credit | spc-A-ship2 | Repeated boxes: containers in flat colors, as The Co-op | high |  | yes | audit-drafts-1 |
+| Way Post | spc-A-station1 | Repeated boxes: containers in flat colors, as The Co-op | high |  | yes | audit-drafts-1 |
+| Mutual Aid | spc-B-ship2 | Repeated boxes: containers in flat colors, as The Co-op | high |  | yes | audit-drafts-1 |
+| Long Shadow | spc-P-role3 | Repeated boxes: equal plates, as Walk You Home | high | yes | yes | audit-drafts-2 |
+| Common Ground | spc-P-role6 | Repeated boxes: containers in flat colors, as The Co-op | high |  | yes | audit-drafts-2 |
+| Even Keel | spc-P-ship2 | Repeated boxes: containers in flat colors, as The Co-op | high |  | yes | audit-drafts-2 |
+| Walk You Home | spc-R-role3 | Repeated boxes: equal plates in two bright colors | high | yes | yes | toy-drafts |
+| The Co-op | spc-R-role6 | Repeated boxes: containers in five flat colors | high | yes | yes | toy-drafts |
+| Empty Nest | spc-R-role7 | Repeated boxes: open equal cells, as Field Season | high |  | yes | audit-drafts-2 |
+| The Institute | uic-A-station2 | Wrong scale: as nmb-A-station2, white | high |  | yes | audit-drafts-2 |
+| Preprint | uic-B-ship2 | Wrong scale: containers like drawers, as Free of Charge | high |  | yes | audit-drafts-2 |
+| Shared Results | uic-B-station2 | Wrong scale: as nmb-B-station2, containers like drawers | high |  | yes | audit-drafts-2 |
+| Control Group | uic-R-role1 | Flat faces: a smooth white box, as Counterexample | high | yes | yes | audit-drafts-2 |
+| Hands On | uic-R-role12 | Flat faces: a robot of plain white blocks | high | yes | yes | audit-drafts-2 |
+| Counterexample | uic-R-role2 | Flat faces: a white box with blank strips | high | yes | yes | toy-drafts |
+| Free of Charge | uic-R-role6 | Wrong scale: containers like drawers | high |  | yes | toy-drafts |
+| Field Season | uic-R-role7 | Repeated boxes: an empty shelf of equal cells | high | yes | yes | toy-drafts |
+| The Remainder | xft-A-craft2 | Repeated boxes and a rock with flat faces | high |  | yes | audit-drafts-2 |
+| Carry the One | xft-A-craft3 | Flat faces: smooth blocks, a rock without craters | high | yes | yes | toy-drafts |
+| The Removed Third | xft-A-ship2 | Repeated boxes: a wall of the same brick | high |  | yes | toy-drafts |
+| The Nearest Zero | xft-R-role1 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-4 |
+| Folded Twice | xft-R-role3 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-5 |
+| The Idle Proof | xft-R-role4 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-5 |
+| Interval | xft-R-role5 | Repeated boxes: towers of the same tile | high | yes | yes | toy-drafts |
+| The Slow Equal | xft-R-role6 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-5 |
+| Fixed Point | asi-A-station1 | Flat faces: a dark blade with no sign of its size; the three stations look the same | medium |  |  | audit-1 |
+| Steady State | asi-A-station2 | As asi-A-station1 | medium |  |  | audit-1 |
+| Global Optimum | asi-A-station3 | As asi-A-station1 | medium |  |  | audit-1 |
+| Line Item | cng-O-craft2 | Flat faces: two plain cut stones, nothing shows the size | medium | yes |  | audit-1 |
+| Seconder | cng-O-craft3 | Flat faces: a plain pyramid, nothing shows the size | medium | yes |  | audit-1 |
+| Cooling-Off Period | cng-O-role6 | Flat faces: a plain block, nothing shows the size | medium |  |  | audit-1 |
+| Good Offices | cng-O-role9 | Flat faces: a plain pyramid, nothing shows the size | medium |  |  | audit-1 |
+| Quartermaster | exu-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | yes | audit-drafts-3 |
+| Surveyor 40 | exu-P-role13 | Flat faces: smooth white rockets with yellow bands | medium | yes |  | audit-1 |
+| Aldrin Cycler | exu-P-role6 | Repeated boxes: containers in flat colors | medium |  | yes | audit-drafts-3 |
+| Lamplight | gfd-B-station1 | Wrong scale: very large half-round windows in the wheel | medium |  |  | audit-1 |
+| Victualling Yard | gfd-B-station2 | Wrong scale: very large windows; empty square rings | medium |  |  | audit-1 |
+| Concourse | gfd-B-station3 | Wrong scale: very large windows in two wheels | medium |  |  | audit-1 |
+| Royal Assent | gfd-D-def2 | Flat faces: large plain sails | medium | yes |  | audit-1 |
+| Full Dress | gfd-R-role12 | Flat faces: smooth blue and gold limbs, like plastic | medium | yes |  | audit-2 |
+| Ganymede | jsn-A-ship2 | Flat faces: a bare block with a hole | medium |  | yes | audit-drafts-4 |
+| Jupiter Ascending | jsn-A-ship3 | Flat faces: bare beams | medium |  | yes | audit-drafts-4 |
+| Zeus | jsn-A-ship4 | Flat faces: bare beams | medium |  | yes | audit-drafts-4 |
+| Europa Gate | jsn-A-station2 | Flat faces: smooth boards round a wheel, few lamps | medium | yes | yes | audit-drafts-4 |
+| Himalia Station | jsn-B-station2 | Flat faces: plain wedges in a smooth wheel | medium |  | yes | audit-drafts-4 |
+| Metis Crown | jsn-B-station3 | Flat faces: equal plain spikes | medium |  | yes | audit-drafts-4 |
+| The Long Table | jsn-K-colony1 | Flat faces: long bare slabs | medium |  |  | audit-2 |
+| Still Water | jsn-K-colony2 | Flat faces: bare blocks with one light line | medium |  |  | audit-2 |
+| Eukelade | jsn-P-ship2 | Flat faces: bare blocks; only the paint shows on them | medium | yes | yes | audit-drafts-4 |
+| Ouranos | jsn-R-role10 | Flat faces: a bare board in a ring | medium |  | yes | audit-drafts-4 |
+| Aitne | jsn-R-role4 | Flat faces: bare steps | medium |  | yes | audit-drafts-4 |
+| Autonoe | jsn-R-role9 | Flat faces: a bare block; only the paint shows on it | medium | yes | yes | audit-drafts-4 |
+| Branch Office | nmb-A-station1 | Wrong scale: a bow like a wire basket, large window blocks | medium |  | yes | audit-drafts-3 |
+| Head Office | nmb-B-station3 | Wrong scale: very large equal windows | medium |  | yes | audit-drafts-3 |
+| Cold Call | nmb-P-role13 | Flat faces: few large faces and two plain orange bars | medium |  |  | audit-2 |
+| Hundred Cousins | spc-A-ship3 | Repeated boxes: containers in flat colors, as The Co-op | medium |  | yes | audit-drafts-3 |
+| Enough | spc-A-ship4 | Repeated boxes: rows of equal red containers | medium |  |  | audit-2 |
+| Three Brothers | spc-B-ship1 | Flat faces: smooth barrels with one repeated leaf | medium |  |  | audit-2 |
+| Market Day | spc-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | yes | audit-drafts-3 |
+| Not For Sale | spc-R-role10 | Repeated boxes: disks of equal squares | medium |  |  | audit-2 |
+| Loud Uncle | spc-R-role2 | Repeated boxes: equal plates in two bright colors | medium |  |  | audit-2 |
+| Family Meeting | spc-R-role5 | Repeated shapes: equal barrels with one repeated leaf | medium |  |  | audit-2 |
+| Final Notice | spc-R-role8 | Repeated boxes: equal boxes in equal steps on each ring | medium |  |  | audit-2 |
+| Finders Keepers | spc-R-role9 | Wrong scale: a row of very large containers on yellow posts | medium |  | yes | audit-drafts-3 |
+| Guest Lecture | uic-A-craft1 | Flat faces: a blank door as high as the hull | medium |  |  | audit-2 |
+| Shared Findings | uic-A-ship2 | Flat faces: a large blank panel on each side | medium |  |  | audit-2 |
+| Open Archive | uic-A-ship3 | Wrong scale: containers like drawers | medium |  | yes | audit-drafts-3 |
+| Reading Room | uic-A-station1 | Wrong scale: as nmb-A-station1, white | medium |  | yes | audit-drafts-3 |
+| Visiting Scholar | uic-B-craft1 | Flat faces: a blank door as high as the hull | medium |  |  | audit-3 |
+| Long Study | uic-B-ship3 | Wrong scale: a tray of colored boxes | medium |  |  | audit-3 |
+| Far Campus | uic-B-station3 | Wrong scale: as nmb-B-station3, white | medium |  | yes | audit-drafts-3 |
+| Seed Count | xft-A-craft1 | Flat faces: large plain boards | medium | yes |  | audit-3 |
+| Second Knot | xft-A-ship1 | Repeated boxes: chains of equal boards | medium |  |  | audit-3 |
+| The Closed Sum | xft-A-station2 | Repeated boxes: equal boards in a ring | medium |  | yes | audit-drafts-4 |
+| Held Breath | xft-B-craft3 | Flat faces: a plain brown block for a rock | medium |  |  | audit-3 |
+| Uneven Pair | xft-R-role2 | Flat faces: smooth bands and balls | medium |  |  | audit-3 |
+| The Open Bracket | xft-R-role8 | Flat faces: a smooth tube with rings, like a toy track | medium |  |  | audit-3 |
+| Dust That Counts | xft-R-role9 | Repeated boxes: equal knots of plain blocks | medium |  |  | audit-3 |
+| Upper House | cng-P-station1 | Flat faces: a plain dark spike | low |  |  | audit-3 |
+| Ayes and Noes | cng-P-station2 | Flat faces: a plain dark spindle | low |  |  | audit-3 |
+| Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
+| Hundred Cousins | spc-P-ship3 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
+
+## The drafts of the second group
+
+The other 20 models with a high doubt. Same switch and same rules as the first ten (`2026-12-23-westerlund-toy-list.md`).
+
+| Model | Key | Triangles today | Draft | Change | Time near | Time whole |
+|---|---|---|---|---|---|---|
+| Undertow | jsn-A-craft2 | 11,988 | 11,988 | 0.0 % (paint only) | -1.3 % | -2.7 % |
+| Listening Stone | jsn-A-station1 | 1,952 | 2,142 | 9.7 % | -3.6 % | +0.8 % |
+| Buoy Zero | jsn-B-station1 | 3,232 | 3,232 | 0.0 % (paint only) | -1.4 % | +0.3 % |
+| Ananke | jsn-R-role2 | 6,218 | 6,218 | 0.0 % (paint only) | +0.3 % | +0.1 % |
+| Regional Headquarters | nmb-A-station2 | 34,108 | 30,302 | -11.2 % | -3.2 % | -3.5 % |
+| Clearing House | nmb-B-station2 | 46,820 | 42,300 | -9.7 % | -5.8 % | -3.7 % |
+| Carriage Paid | nmb-P-role6 | 23,888 | 21,958 | -8.1 % | -3.0 % | -2.5 % |
+| Long Credit | spc-A-ship2 | 42,836 | 39,146 | -8.6 % | -2.4 % | -2.9 % |
+| Way Post | spc-A-station1 | 34,198 | 32,888 | -3.8 % | -2.1 % | -1.9 % |
+| Mutual Aid | spc-B-ship2 | 42,822 | 38,472 | -10.2 % | -3.5 % | -3.2 % |
+| Long Shadow | spc-P-role3 | 22,929 | 24,783 | 8.1 % | -3.6 % | -0.6 % |
+| Common Ground | spc-P-role6 | 76,498 | 77,596 | 1.4 % | -2.5 % | -0.5 % |
+| Even Keel | spc-P-ship2 | 51,391 | 51,713 | 0.6 % | -3.3 % | -0.1 % |
+| Empty Nest | spc-R-role7 | 99,104 | 106,134 | 7.1 % | +3.8 % | +2.1 % |
+| The Institute | uic-A-station2 | 34,108 | 30,302 | -11.2 % | -2.4 % | -2.5 % |
+| Preprint | uic-B-ship2 | 34,342 | 33,054 | -3.8 % | -0.4 % | -0.4 % |
+| Shared Results | uic-B-station2 | 46,820 | 42,300 | -9.7 % | -5.6 % | -3.8 % |
+| Control Group | uic-R-role1 | 16,034 | 16,524 | 3.1 % | -0.7 % | +0.4 % |
+| Hands On | uic-R-role12 | 8,552 | 8,600 | 0.6 % | +0.3 % | -0.7 % |
+| The Remainder | xft-A-craft2 | 40,336 | 36,032 | -10.7 % | -2.8 % | -4.5 % |
+
+- **Time:** software drawing, 960 x 540, one ship on a page, the fastest quarter of 24 frames for each side. A difference below about 3 % is noise. Control Group got more parts after its measurement. NOT RUN: a graphics card, Firefox, the full page.
+- **Containers:** `Yard.can` draws real containers behind the switch, so every ship and station that carries them changes, also those without a tag.
+- **Navy:** plates, recesses and decks are paint (`draft-jsn.js`) on every Navy ship and station that has paint. The Navy colonies have no paint and do not change. Ends that no paint reaches stay plain, except on Listening Stone.
+- **Live models:** all 393 compared with the version before the drafts, none different (corners, normals, colors, material, hit places).
+- **Changed by the switch in geometry:** 80 models of the catalog. None has more than 10 % more triangles, and the hit places and cargo data are the same.
+- **What changes besides the form:** Long Shadow loses the emblem on its wall. On Hands On the limbs are gray cloth, not white.
+- **Weakest drafts:** Control Group, Hands On, Buoy Zero.
 
 ## Geometry for nothing
 
@@ -110,7 +145,7 @@ Measured by `previews/westerlund/audit-geo.mjs` on all 393 models (14,154,742 tr
 
 | Kind | Triangles | Models | What to do |
 |---|---|---|---|
-| Wholly inside its own part | 264,838 | 306 | Can go, one source line at a time, with a picture test |
+| Wholly inside its own part | 264,838 | 306 | Could go. The coordinator stopped this search: 722 places, no gain that a person sees. Repair a place only when the model changes anyway |
 | Doubles | 11,082 | 69 | Can go |
 | Almost no area | 33,731 | 145 | Can go |
 | **All three** | **309,651 (2.2 %)** | **333** | |
