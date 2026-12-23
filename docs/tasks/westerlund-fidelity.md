@@ -57,3 +57,9 @@
 5. gfd: R-role7, A-station1, B-station1, A-station2, B-station2, A-station3, B-station3. stations: rows of equal lit blocks.
 6. cng: P-station4, P-station2, P-station3. almost black and thin; the light and the scale are missing.
 7. mma: B-station1, B-station2, B-station3. barrel with four posts.
+
+**State 2026-12-22, step d, first part.** Pictures: `previews/westerlund/stills/fidelity/second-four.jpg`.
+- Built: Xenoform set A (13 models) from leaning blades and lapped plates (`arms-xft.js`); windows as rooms (`M.room`); gold as metal, not neon; smaller letters and emblems on small craft; `fit-out.js`: covers, pipes, tanks, fins, hatches and masts on 9 Union ships, 6 Union stations and 6 Federation stations.
+- Known limits: a room behind a window looks like patchwork from very near. The parts do not help small craft, so craft do not get them.
+- Next, worst first: Union shuttle, tender, fighter and probe (new hull shapes); Spacer shuttles and probes; Navy small boxes (deep slots); Congress stations 2 to 4 (light and scale); Reach stations of set B.
+- Fresh review of the code done: 2 MAJOR findings (parts missing on some stations, parts in parked fighters) repaired. The repairs have only a self-review.

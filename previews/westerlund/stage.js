@@ -68,7 +68,7 @@ float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}${PLATE.
   float b=step(.25,f.x)*step(f.x,.75)*step(.3,f.y)*step(f.y,.68);vec3 lc=mix(vec3(1.,.72,.4),vec3(.75,.88,1.),step(.72,h12(c*1.7)));gE+=on*mix(lc*.075*deck*run,b*(px<.12?room(uv,W,px,lc)*2.6:lc),fade)*1.5;gA=mix(gA,vec3(.02),b*deck*run*fade);gR=mix(gR,.1,b*deck*run*fade);}
  if(det>2.5&&det<3.5){float a=vor(vO/uP*3.2),b=fbm(vO/uP*5.);gB=(h33(floor(vO/uP*5.+b*2.))-.5)*.5;gA*=.8+.35*b;gR=clamp(gR+.25*(b-.5)+.2*(1.-smoothstep(0.,.1,a)),.08,1.);}
  if(det>3.5&&det<4.5){vec3 p=vO/uP*vec3(.55,1.,1.)*.8;p+=1.3*(fbm(p*.7+uSeed)-.5);float a=vor(p),f=fbm(p*2.2),v=1.-smoothstep(.0,.07,a);gA*=.62+.75*f;v*=smoothstep(.34,.6,fbm(p*.9+3.))*step(vMat.x,.9);gA=mix(gA,gA*.34,v*.8);gR=clamp(gR+.35*(f-.5)-.12*v,.06,1.);gB=(texture(uN,p*.5).rba*1.14-.5)*.55;
-  if(vMat.x>.9){gR=.26+.40*f;gM=.3;gB*=.5;gA*=1.+1.3*smoothstep(.35,.7,fbm(vO/uP*.23+uSeed));} // the stone of the Xenoforms: dark glass, dull in places
+  if(vMat.x>.9){gR=.26+.40*f;gM=.16;gB*=.5;gA*=2.1+2.2*smoothstep(.35,.7,fbm(vO/uP*.23+uSeed));} // the stone of the Xenoforms: dark glass, dull in places
   float fr=pow(max(0.,1.-abs(dot(normalize(vViewPosition),normalize(vNormal)))),2.);gA+=uIri*fr*.5*(.4+f)+uIri.brg*fr*.25*sin(f*14.);gE+=uIri*v*.035*(.5+.5*sin(uTime*.35+f*20.));}
  if(det>4.5&&det<6.){float s=step(.5,fract((uv.x+uv.y)/uP*1.1));gA=mix(vec3(.02),uHaz,s)*(.75+.4*w);gA=mix(gA,vec3(.1,.085,.07),wear);}
 ${PLATE.own}
@@ -108,7 +108,7 @@ export function makeSky(renderer, scene, o = {}) {
 }
 export function addLights(scene, size = 2048) {
   const s = new THREE.DirectionalLight('#f1f4ff', 4.1); s.castShadow = true; s.shadow.mapSize.set(size, size); s.shadow.bias = -.0004; s.shadow.normalBias = .02; scene.add(s, s.target);
-  const f = new THREE.DirectionalLight('#7f9cd0', .55); f.position.set(-.55, .15, -.85); scene.add(f); const k = new THREE.DirectionalLight('#b98a6a', .2); k.position.set(-.2, -.75, .7); scene.add(k); return { sun: s, fill: f, back: k };
+  const f = new THREE.DirectionalLight('#7f9cd0', .95); f.position.set(-.55, .15, -.85); scene.add(f); const k = new THREE.DirectionalLight('#b98a6a', .42); k.position.set(.78, -.42, .46); scene.add(k); return { sun: s, fill: f, back: k };
 }
 export function fitSun(sun, R) { sun.position.copy(SUN).multiplyScalar(R * 3); const c = sun.shadow.camera; c.left = c.bottom = -R; c.right = c.top = R; c.near = R; c.far = R * 5; c.updateProjectionMatrix(); sun.shadow.normalBias = R * .0016; }
 
