@@ -1,6 +1,6 @@
 // The ships of the world as ships for a fight, and what a fight leaves of them. Pure: it runs in the worker of the world and in the page. Plan: docs/tasks/westerlund-joined-fight.md
 //   fighter(S)              the ship for battle.js, with its own parts, modules and people. The only maker: the systems change what it gives, nobody makes it again
-//   after(P)                what is left: [[number, hurt, missiles]] for each part that is not as new
+//   after(P)                what is left: [[number, hurt]] for each part that is not as new. The magazines belong to the economy (ship.ammo)
 //   kept(entry, S)          the same list, less what was repaired since then
 //   tame(ship, mass)        an enemy with less than its usual arms
 import { HULLS, HABIT } from './intel-data.js';
@@ -8,26 +8,28 @@ import { dress } from './intel.js';
 import { PARTS } from './parts.js';
 import { dataOf, isOurs } from './join-yard.js';
 import { cls } from './game-map.js';
+// THE SWITCH for the strength of the enemies in a fight of the world. true: level 1 and the weak arms of ARMS (game-arena.js), so that the first ship has a chance. A temporary step (the coordinator, 2026-12-23), until the common balance pass. false: the true level and the usual arms
+export const SOFT_ENEMIES = true;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), spread = (parts, wear) => (wear > 0 ? parts.map((p) => (p.kind === 'none' ? p : { ...p, worn: wear * HURT })) : parts.map((p) => ({ ...p })));
-export function fighter(S) {
+export function fighter(S, { soft = SOFT_ENEMIES } = {}) {
   if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
   const hull = HULLS[S.hull] ? S.hull : `any-${Math.min(2, cls(S))}`, h = HULLS[hull], d = dress(hull, S.mods || []), away = new Set(S.gone || []), parts = spread(d.parts, S.wear).map((p, i) => (away.has(i) ? { ...p, kind: 'none', arm: undefined, run: '', seats: 0, plate: null, share: 0 } : p));
   // dress() adds stations for its weapons, and the world counts people by the bare hull. So the same share of them is on board. Who has a station stays first
   const all = [...d.crew].sort((a, b) => (a.at < 0) - (b.at < 0)), n = Number.isFinite(S.crew) && h.crew.length ? Math.round(all.length * Math.min(1, S.crew / h.crew.length)) : all.length;
-  return { ...d, level: 1 /* until the common balance pass: with its true level each enemy beats the first ship */, hull: S.hull, mods: [...(S.mods || [])], wear: S.wear || 0, name: S.name || d.name, parts, crew: all.slice(0, Math.max(1, n)).map((c) => ({ ...c })), fit: { ...d.fit } };
+  return { ...d, level: soft ? 1 : d.level || 1, hull: S.hull, mods: [...(S.mods || [])], wear: S.wear || 0, name: S.name || d.name, parts, crew: all.slice(0, Math.max(1, n)).map((c) => ({ ...c })), fit: { ...d.fit } };
 }
 // mass: share of the usual mass of arms, as in armed() of shipdata.js. Parts that armed() added keep their share
-export function tame(ship, mass) {
-  const h = HULLS[ship.hull]; if (!h || !(mass >= 0)) return ship; const mix = (q) => ['gun', 'missiles', 'flak', 'shield'].includes(q.kind), kg = (q) => (PARTS[q.part]?.mass || 0) * (q.share || 0), n = h.parts.length, bare = sum(h.parts.filter(mix), kg), more = sum(ship.parts.slice(n), kg), f = Math.max(0, bare * mass - more) / Math.max(1e-9, bare * (HABIT[h.fleet]?.mass || 1) - more);
+export function tame(ship, mass, soft = SOFT_ENEMIES) {
+  if (!soft) return ship;  const h = HULLS[ship.hull]; if (!h || !(mass >= 0)) return ship; const mix = (q) => ['gun', 'missiles', 'flak', 'shield'].includes(q.kind), kg = (q) => (PARTS[q.part]?.mass || 0) * (q.share || 0), n = h.parts.length, bare = sum(h.parts.filter(mix), kg), more = sum(ship.parts.slice(n), kg), f = Math.max(0, bare * mass - more) / Math.max(1e-9, bare * (HABIT[h.fleet]?.mass || 1) - more);
   return { ...ship, parts: ship.parts.map((q, i) => (i < n && mix(q) ? { ...q, share: Math.round(q.share * f * 1000) / 1000 } : q)) };
 }
 const r3 = (x) => Math.round(x * 1000) / 1000;
-export const after = (P) => P.map((p, i) => [i, p.kind === 'none' ? 0 : p.ok ? r3(p.hurt) : 1, p.kind === 'missiles' ? p.stock : null, p]).filter(([, h, left, p]) => h > .005 || left != null && left < Math.round((p.T?.load || 0) * p.share)).map(([i, h, left]) => (left == null ? [i, h] : [i, h, left]));
+export const after = (P) => P.map((p, i) => [i, p.kind === 'none' ? 0 : p.ok ? r3(p.hurt) : 1]).filter(([, h]) => h > .005);
 // a repair takes wear away. It goes to the worst part first, and a destroyed part works again only when all of it is paid
 export function kept(E, S) {
   const cost = (h) => (h >= 1 ? 1 : h * .5), l = E.parts.map((q) => [...q]), f = E.wear > 0 ? Math.min(1, (S.wear || 0) / E.wear) : S.wear > 0 ? 1 : 0; let pay = sum(l, (q) => cost(q[1])) * (1 - f);
-  for (const q of [...l].sort((a, b) => b[1] - a[1] || a[0] - b[0])) { const c = cost(q[1]); if (f === 0 || pay >= c - 1e-9) { pay -= c; q[1] = 0; } else if (q[1] < 1) { q[1] = r3(q[1] - pay / .5); pay = 0; } } return l.filter((q) => q[1] > 0 || q[2] != null);
+  for (const q of [...l].sort((a, b) => b[1] - a[1] || a[0] - b[0])) { const c = cost(q[1]); if (f === 0 || pay >= c - 1e-9) { pay -= c; q[1] = 0; } else if (q[1] < 1) { q[1] = r3(q[1] - pay / .5); pay = 0; } } return l.filter((q) => q[1] > 0);
 }
 export const fits = (E, S) => E.hull === S.hull && E.mods === JSON.stringify(S.mods || []); // a refit or another hull gives other parts
-export const apply = (ship, l) => { const by = new Map(l.map((q) => [q[0], q])); return { ...ship, parts: ship.parts.map((p, i) => { const { worn, left, ...q } = p, k = by.get(i); void worn; void left; return k ? { ...q, ...(k[1] > 0 && { worn: k[1] }), ...(k[2] != null && { left: k[2] }) } : q; }) }; };
+export const apply = (ship, l) => { const by = new Map(l); return { ...ship, parts: ship.parts.map(({ worn, ...q }, i) => { void worn; return by.has(i) ? { ...q, worn: by.get(i) } : q; }) }; };
