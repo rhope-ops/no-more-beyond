@@ -134,3 +134,4 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 45 | Nevenite lance: a large ship with one of them wins against each other ship of its size, also against No More Beyond | A keep its force, make it rare and dear, and show it in the forecast (REC) · B make it weaker |
 | 46 | Price on the head of the player | A it starts at a middle guilt and grows by 9,000 credits a step (REC, as built) · B sooner and higher |
 | 47 | Home world of the Demiurges: with or without leaves beside the ring | A the ring alone, as you said (REC) · B with leaves |
+| 48 | The first two real Demiurge ships, "Unopened" (bud) and "Slow Noon" (iris): do the names and the forms stay? Pictures on branch claude/westerlund-demiurge: previews/westerlund/stills/new/demi-model-bud.jpg, demi-model-iris.jpg | A both stay (REC) · B other names · C other forms |
