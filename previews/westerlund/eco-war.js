@@ -6,9 +6,9 @@
 // The old goods lie in the store of War. Only what no site there waits for is for sale (spare() in build.js), and miners dig for the store as well (goal).
 // A kit takes the place of machine parts: when the work ends, the same kg of ordinary parts go back to the store. So each kg is counted one time. Repairs use ordinary parts only.
 // A small ship may leave the slip without its kit: then it has basic modules only (plain). Its frame in War is the same; what it does in a fight is less (PLAIN in eco-data.js).
-import { War } from './build-war.js';
+import { War, GREAT } from './build-war.js';
 import { DAY } from './build.js';
-import { START, STYLE as BUILDS, MIX, SOVYARD, bill, kindOf } from './build-data.js';
+import { START, STYLE as BUILDS, MIX, bill, kindOf } from './build-data.js';
 import { Economy } from './eco.js';
 import { inside, WIRE, OLD } from './eco-data.js';
 import { SITES, STYLE } from './intel-data.js';
@@ -31,7 +31,7 @@ export class EcoWar {
   has(by, g) { return this.eco.F[by] ? this.eco.have(by, g) : this.eco.T[by].hold[g]; }
   put(by, g, kg) { if (this.eco.F[by]) this.eco.add(by, g, kg); else this.eco.T[by].hold[g] += kg; }
   move(by, g, kg) { const p = this.eco.T[by], w = this.war.w[by]; if (!p || !w || !OLD.includes(g) || !Number.isFinite(kg) || (kg > 0 ? kg > this.eco.clean(p, g) : -kg > w.spare(g) || -kg > this.eco.free4(p))) return false; this.war.sync(); w.give(g, kg); p.hold[g] -= kg; return true; }
-  find(by, what) { const c = this.war.catalog(by), q = c.find((x) => x.plan === what) || c.find((x) => (x.kind === what && !SOVYARD.test(x.plan)) || x.plan.split('-')[2] === what); return q && this.war.own[by].find((p) => p.id === q.plan); }
+  find(by, what) { const c = this.war.catalog(by), q = c.find((x) => x.plan === what) || c.find((x) => (x.kind === what && !GREAT.test(x.plan)) || x.plan.split('-')[2] === what); return q && this.war.own[by].find((p) => p.id === q.plan); }
   order({ plain = false, ...o }) {
     const p = this.find(o.by, o.what), E = this.eco; if (!p) return this.war.order(o); if (!E.F[o.by] && !E.T[o.by]) return this.war.order(o); const kit = plain ? { electronics: 0, rare: 0 } : this.kit(p, o.by); if (plain && !(p.tonnes < 2e4)) return { ok: false, why: 'Only a ship under 20,000 t can do with basic modules.' };
     for (const g in kit) if (this.has(o.by, g) < kit[g]) return { ok: false, lacks: g, why: `It needs ${Math.ceil(kit[g] / 1000)} t of ${g === 'rare' ? 'rare metals' : g}, and the store has ${Math.floor(this.has(o.by, g) / 1000)} t.` };

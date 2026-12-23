@@ -31,8 +31,17 @@
 ## State, 2026-12-23
 
 Built: `people.js`, `staff.js`, `deeds.js`, `staff.test.mjs`. No page uses them yet. The plan above has the changes of its review.
-- Fights read Gunnery, Engineering, Damage control and the defense against boarders. Command, Helm, Sensors and Deck have no own effect yet: `DEPARTMENTS[d].later` names the place in `battle.js` for each.
-- Weight of the factor today (600 even fights each, wins to losses): 1 = 44 to 44, .75 = 40 to 48, .33 = 41 to 53, .2 = 21 to 74, .1 = 0 to 99. So a team that is a little too large costs little.
-- `service()` in `crew.js` is replaced by `after()` and `earn()`. It stays until the Maintainer agrees to remove it with its test.
+- Fights read Gunnery (aim, spread, loading of guns, flak reload), Engineering (cooling, repair), Damage control (repair) and everybody against boarders. Command, Helm, Sensors and Deck have no own effect in a fight yet: `DEPARTMENTS[d].later` names the place in `battle.js` for each. It waits for the merges of -boarding, -intelligence and -movement (the coordinator, 2026-12-23).
+- Weight of the factor (400 even fights each, wins to losses; `TEAM` = .1 in `battle.js`). Bad in Gunnery, Engineering and Damage control:
+
+| Ship | 1 (average) | .9 | .75 | .33 |
+|---|---|---|---|---|
+| Resolution, large, Union | 44 to 44 | 38 to 51 | 31 to 61 | 9 to 88 |
+| Compound Interest, large, No More Beyond | 32 to 32 | | 27 to 44 | 12 to 64 |
+| Great Red, capital, Navy | 13 to 13 | | 10 to 20 | 4 to 45 |
+
+- `service()` is removed with its test (no other caller in the repo).
+- The fight text says "down" for who falls. Who really died shows after the fight.
+- A destroyed ship: who reaches a pod in time lives (warning time, department, seats). The other rules of a lost ship are as above.
+- Checks: `staff.test.mjs` 23 pass; battle, balance, doctrine, strength, training, play, tags 121 pass. `intel-pair.test.mjs` 2 and 8 are red with the same numbers on d9d9d775, before this work.
 - Known: `battle.js` marks nobody as a prisoner before branch -boarding is merged, so until then people whom the Reach takes count as wounded. A burn or a scan that does nothing is not marked as failed, so it gives a few points.
-- Checks: `staff.test.mjs` 23 pass; battle, balance, doctrine, strength, training, play, tags 122 pass. `intel-pair.test.mjs` 2 and 8 are red with the same numbers on d9d9d775, before this work.

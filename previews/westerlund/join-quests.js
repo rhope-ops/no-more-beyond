@@ -1,4 +1,4 @@
-// The quests joined to the one world (contract: docs/tasks/westerlund-world.md). No drawing. Tests: join.test.mjs
+// The quests joined to the one world (contract: docs/tasks/westerlund-world.md). No drawing. Tests: join-campaign.test.mjs
 // The rules of a quest are in quests.js. Here: the things come from the world, and the player does one step at a time where the role is.
 import { QUESTS, make, random } from './quests.js';
 import { CONTENT } from './content.js';
