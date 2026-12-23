@@ -18,7 +18,6 @@ export const SUBJECT = {
   bid: { name: 'Xenoform parts', kind: 'bid' },
   still: { name: 'What it costs', kind: 'still' },
 };
-// what each family of the Spacers Guild looks after at the table (leaders-data.js, families). Every other good: the haulers
 export const HOUSE = ['cng', 'exu', 'jsn', 'uic']; // who decides by a vote (rule most or weight in leaders-data.js) votes in a talk too, also on a leave that one leader could give. In leaders-talk.js one leader is enough: an open choice
 const say = (far, some, near, almost, yes, much, no, bye) => ({ far, some, near, almost, yes, much, no, bye });
 export const PEOPLE = {
