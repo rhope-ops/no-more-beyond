@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = '5c46bea2134e3002';
+export const SOURCE = '43c5e50ecb453bad';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -352,6 +352,9 @@ export const CONTENT = [
   ["asi/A/carrier1","Divide and Conquer","arms:rail can:fight can:launch faction:asi has:hangar kind:ship role:carrier size:capital"],
   ["asi/R/role8","Loss Function","arms:rail can:fight faction:asi kind:ship role:siege size:capital"],
   ["asi/A/ship4","Objective Function","arms:rail can:fight faction:asi kind:ship mood:wrong role:sovereign size:sovereign"],
+  ["asi/A/station1","Fixed Point","can:dock can:trade faction:asi kind:station role:port size:outpost"],
+  ["asi/A/station2","Steady State","can:dock can:repair can:trade faction:asi kind:station role:port size:base"],
+  ["asi/A/station3","Global Optimum","can:dock can:repair can:trade faction:asi kind:station role:port size:city"],
   ["xft/A/craft1","Seed Count","arms:unknown? can:fight? faction:xft kind:ship role:unknown size:tiny"],
   ["xft/A/craft2","The Remainder","arms:unknown? can:fight? faction:xft has:folder? kind:ship role:unknown size:tiny"],
   ["xft/A/craft3","Carry the One","faction:xft kind:ship role:unknown size:tiny"],
