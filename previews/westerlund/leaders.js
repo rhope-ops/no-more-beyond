@@ -32,7 +32,7 @@ export function person(C, f, seat, n, o = {}) {
 // a new leader comes from a side by chance, and a strong side has more of them. A head of a family is that side
 function sideOf(C, f, key, family) { if (family) return family.toLowerCase(); let x = rnd(C, key, 'side'); const l = Object.entries(C.sides[f] || {}); for (const [id, s] of l) if ((x -= s) <= 0) return id; return l.at(-1)?.[0]; }
 export const age = (C, L) => (C.day - L.born) / 365;
-export const leaders = (C, f, seat = null) => Object.values(C.L).filter((L) => L.f === f && (!seat || L.seat === seat));
+export function leaders(C, f, seat = null) { const l = []; for (const id in C.L) { const L = C.L[id]; if (L.f === f && (!seat || L.seat === seat)) l.push(L); } return l; }
 export const isMe = (L) => !!L?.me;
 // how two leaders of one faction get on: the nearer their values, the better, and a part that nobody can explain
 export const relation = (C, a, b) => (a === b ? 1 : clamp(.5 - sum(AXES, (x) => Math.abs(a.values[x] - b.values[x])) / 5 + (rnd(C, 'rel', ...[a.id, b.id].sort()) - .5) * .8, -1, 1));

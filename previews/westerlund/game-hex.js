@@ -7,7 +7,8 @@ export { EDGE };
 export const WIDE = 2e7, SPACE = .075 * EDGE * Math.sqrt(3);          // m from one hex to the next, in a field and in open space. Samples
 const S3 = Math.sqrt(3), TAU = Math.PI * 2;
 export const isHex = (k) => typeof k === 'string' && /^\w+\.\w+:-?\d+,-?\d+$/.test(k);
-export const parse = (k) => { const [f, c] = k.split(':'), [y, b] = f.split('.'), [q, r] = c.split(',').map(Number); return { f, y, b, q, r }; };
+const read = new Map(); // names that were read already. Everybody only reads what comes back
+export const parse = (k) => { let o = read.get(k); if (!o) { const [f, c] = k.split(':'), [y, b] = f.split('.'), [q, r] = c.split(',').map(Number); if (read.size > 20000) read.clear(); read.set(k, o = Object.freeze({ f, y, b, q, r })); } return o; };
 export const fieldOf = (k) => k.slice(0, k.indexOf(':'));
 export const bodyOf = (w, k) => { const { y, b } = parse(k); return w.systems[y]?.bodies?.[b] || null; };
 export const real = (w, k) => { if (!isHex(k)) return false; const { y, b, q, r } = parse(k); if (!w.systems[y]) return false; if (b === 'o') return true; const B = w.systems[y].bodies[b]; return !!B && size(q, r) <= radius(B); };
@@ -56,7 +57,7 @@ export function base(w, k, small = true) { const { f, b } = parse(k); if (b === 
 const lost = (w, k, near) => { const P = plan(w, fieldOf(k)), n = share(`${P.id}/${k}`), rare = near <= 4 ? .16 : near <= 9 ? .05 : .022; return n > 1 - rare ? ['signal', 'wreck', 'cache'][Math.floor((n - 1 + rare) / rare * 3)] || 'cache' : null; };
 const natural = (w, k, near) => { const b = base(w, k).kind; return b === 'body' || b === 'moon' || parse(k).b === 'o' ? b : lost(w, k, near) || b; };
 export const hidden = (p) => !!p.tags?.includes('state:hidden');
-const nears = new WeakMap(), byField = (w) => { const n = `${w.n}/${Object.values(w.places).filter(hidden).length}`; let l = nears.get(w.places); if (!l || l.n !== n) { l = { n, by: new Map(), small: new Map() }; for (const p in w.places) { const h = w.places[p].hex, f = fieldOf(h); if (hidden(w.places[p])) continue; l.by.set(f, [...(l.by.get(f) || []), h]); } nears.set(w.places, l); } return l; }, nearest = (w, k) => { let d = 99; for (const h of byField(w).by.get(fieldOf(k)) || []) d = Math.min(d, apart(h, k)); return d <= 4 ? 4 : d <= 9 ? 9 : 99; };
+const nears = new WeakMap(), byField = (w) => { let dark = 0; for (const p in w.places) if (hidden(w.places[p])) dark++; const n = `${w.n}/${dark}`; let l = nears.get(w.places); if (!l || l.n !== n) { l = { n, by: new Map(), small: new Map() }; for (const p in w.places) { const h = w.places[p].hex, f = fieldOf(h); if (hidden(w.places[p])) continue; l.by.set(f, [...(l.by.get(f) || []), h]); } nears.set(w.places, l); } return l; }, nearest = (w, k) => { let d = 99; for (const h of byField(w).by.get(fieldOf(k)) || []) d = Math.min(d, apart(h, k)); return d <= 4 ? 4 : d <= 9 ? 9 : 99; };
 // three small clouds near each place: people build where there is something. They follow from the hex of the place
 export function litter(w, f) { const l = byField(w); let L = l.small.get(f); if (!L) { const P = plan(w, f), T = THEME[P.B.kind]; L = []; for (const h of l.by.get(f) || []) { const [x, z] = flat(h); for (let i = 0; i < 3; i++) { const s = (q) => share(`${P.id}/${h}/${i}${q}`), a = (i + s('a')) / 3 * TAU, d = 1.9 + s('d') * 1.4; L.push({ id: `s${h.split(':')[1]}/${i}`, kind: T[s('k') < .7 ? 0 : 1][0], x: x + Math.cos(a) * d, z: z + Math.sin(a) * d, r: .95 + s('r') * .55, long: 1 + s('l') * .5, turn: s('t') * TAU, small: h }); } } l.small.set(f, L); } return L; }
 const what = (w, k) => { const n = natural(w, k, nearest(w, k)); return w.hexes[k]?.done && once(n) ? base(w, k).kind : n; };

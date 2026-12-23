@@ -42,12 +42,12 @@ export function press(m, g, t, dt, cause, say) { const [day, top, sec, end] = is
   if (end === 'faints') { if (able(m)) { m.was = m.state; sink(m, 'down', cause, say); m.wake = t + 12; } } else if (m.state === 'fit' && end === 'tears') sink(m, 'hurt', cause, say); else { sink(m, 'down', cause, say); m.wake = Infinity; } }
 // ship.notable: the special people on board, [{ name, kind, at }]: kind of KINDS (nothing: a person), at: index of the part where they work, or nothing for the reserve. They come in addition to ship.crew, so a ship that is armed or staffed again keeps them. The crew system fills the list. No More Beyond boards for them and takes them alive
 const guests = (ship) => (ship.notable || []).map((q) => { const at = ship.parts[q.at] && ship.parts[q.at].kind !== 'none' ? q.at : -1; return { kind: KINDS[q.kind] ? q.kind : 'person', at, p: at < 0 ? q.p || ship.citadel || [0, 0, 0] : ship.parts[at].p, skill: q.skill, team: q.team, notable: q.name }; });
-export const muster = (ship) => [...ship.crew, ...guests(ship)].map((c, id) => ({ id, notable: c.notable, kind: c.kind, team: c.team, at: c.at, p: [...c.p], home: c.p, skill: c.skill ?? (KINDS[c.kind] || KINDS.person).skill, state: 'fit', dose: 0, fall: 0, go: null, wake: 0, job: c.at }));
+export const muster = (ship) => [...ship.crew, ...guests(ship)].map((c, id) => ({ id, notable: c.notable, kind: c.kind, team: c.team, at: c.at, p: [...c.p], home: c.p, skill: c.skill ?? (KINDS[c.kind] || KINDS.person).skill, state: 'fit', dose: 0, fall: 0, go: null, wake: 0, job: c.at, cause: undefined, ray: undefined, harm: undefined, was: undefined, cut: undefined, line: undefined, load: undefined })); // all fields from the start (see whole() in battle.js)
 export const able = (m) => (m.state === 'fit' || m.state === 'hurt') && !m.cut; // cut: a body whose mind has no relay to it
 export const count = (crew) => { const n = { fit: 0, hurt: 0, down: 0, dead: 0 }; for (const m of crew) n[m.state]++; return n; };
 // for Sim.people: { station: counts }. Hurt people still act
 export const roll = (crew) => { const o = {}; for (const m of crew) { const q = (o[m.at] ??= { fit: 0, hurt: 0, down: 0, dead: 0 }); q[m.state]++; } for (const q of Object.values(o)) { q.fit += q.hurt; q.hurt = 0; } return o; };
-export const manned = (crew, i) => crew.some((m) => m.at === i && !m.go && able(m));
+export const manned = (crew, i) => crew.find((m) => m.at === i && !m.go && able(m)); // who works at part i
 const sink = (m, state, cause, say) => { if (m.state === state || m.state === 'dead') return; m.state = state; m.go = null; m.cause = cause; say(state, m, cause); };
 
 // A hit in part i. frac: energy that stayed in it / energy that destroys it. through: a plate was pierced, so fragments fly even when the part still works
@@ -60,7 +60,7 @@ export function radiate(crew, list, flux, dt, cause) { for (const [m, metal] of 
 // An electromagnetic pulse at second t: what has a circuit or a long nerve in it falls, and starts again after its share of sec. A person feels nothing
 export const stun = (m, t, sec, cause, say) => { if (!trips(m) || m.state === 'dead') return; if (able(m)) { m.was = m.state; m.wake = 0; sink(m, 'down', cause, say); } m.wake = Math.max(m.wake, t + sec * is(m).pulse); }; // who is down for another reason has wake Infinity
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-// One tick: dose works, machines wake, people walk. jobs: [[part index, p], ...] stations that need somebody, the most important first. shelter: everybody who can goes to the citadel, and stays there
+// One tick: dose works, machines wake, people walk. jobs: [{ i: part index, p }, ...] stations that need somebody, the most important first. shelter: everybody who can goes to the citadel, and stays there
 export function live(crew, t, dt, { jobs = [], shelter = false, citadel = [0, 0, 0] }, say) {
   for (const m of crew) { if (m.state === 'dead') continue;
     if (!soft(m) && m.dose > is(m).hard) { sink(m, 'dead', m.ray, say); continue; } if (m.wake && m.state === 'down' && t >= m.wake) { m.state = m.was || 'fit'; say('up', m, 'It starts again'); }
@@ -68,8 +68,8 @@ export function live(crew, t, dt, { jobs = [], shelter = false, citadel = [0, 0,
     if (m.go && able(m) && t >= m.go.t) { m.at = m.go.to; m.p = [...m.go.p]; m.go = null; say('arrive', m); } }
   const send = (m, to, p) => { m.go = { to, p, from: [...m.p], t0: t, t: t + dist(m.p, p) / WALK }; say('walk', m); };
   if (shelter) { for (const m of crew) if (able(m) && soft(m) && m.at !== -1 && m.go?.to !== -1) send(m, -1, citadel); return; }
-  const held = new Map(); for (const m of crew) if (able(m)) { const at = m.go ? m.go.to : m.at; held.set(at, (held.get(at) || 0) + 1); }
-  for (const [i, p] of jobs) { if (held.get(i)) continue; let best = null, d = Infinity; for (const m of crew) { if (!able(m) || m.go || (m.at !== -1 && held.get(m.at) < 2)) continue; const x = dist(m.p, p); if (x < d) { d = x; best = m; } } if (!best) break; held.set(best.at, held.get(best.at) - 1); held.set(i, 1); send(best, i, p); }
+  if (!jobs.length) return; const held = []; for (const m of crew) if (able(m)) { const at = (m.go ? m.go.to : m.at) + 1; while (held.length <= at) held.push(0); held[at]++; } // held[i + 1]: how many are at part i or on the way to it. 0: the reserve
+  for (const { i, p } of jobs) { if (held[i + 1]) continue; let best = null, d = Infinity; for (const m of crew) { if (!able(m) || m.go || (m.at !== -1 && held[m.at + 1] < 2)) continue; const x = dist(m.p, p); if (x < d) { d = x; best = m; } } if (!best) break; held[best.at + 1]--; while (held.length <= i + 1) held.push(0); held[i + 1] = 1; send(best, i, p); }
 }
 // Boarding: Lanchester's law, both sides lose in proportion to the other side (law, 1916), and only those in the same section meet. A section is cleared, then the next door: 5 s, or 25 s when it is shut (sample).
 // sample: a boarder puts 0.05 people out for each second, a sailor 0.02, a machine 0.03, each times its speed(m). party: { n, x: where they are, far: length of a section, dead: share that dies, robots: machines, harder to stop, alive: special people are taken alive, takes: true = each beaten human stands up again TAKE s later and fights for them (the Reach), only who is valued() stays a captive; 'machine' = each beaten machine does, because a mind of The Congress enters it }
