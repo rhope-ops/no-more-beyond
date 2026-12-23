@@ -43,15 +43,15 @@ export function heard(C, war, e, T) {
   if (!q) return false;
   if (e.what === 'rumour') { if (!C.fs.includes(e.to)) return false; q.told[e.to] = Math.min(q.stage, Math.max(1, Math.floor(Number(e.stage)) || 1)); return true; }
   if (e.what === 'hit') { if (e.known) harmed(C, war, q.holder, e.by, KILO.hit, T); return true; }
-  if (e.what === 'fall') { blamed(C, q.holder); q.stage = Math.max(1, Math.floor(Number(e.stage)) || 2); q.told = {}; return true; }
+  if (e.what === 'fall') { blamed(C, q.holder); q.stage = Math.min(q.stage, Math.max(1, Math.floor(Number(e.stage)) || 2)); q.told = {}; return true; }
   if (e.what === 'taken') { if (!C.fs.includes(e.by) || e.by === q.holder) return false; const old = q.holder; blamed(C, old); q.holder = e.by; moved(C, e.by, KILO.step * 2); if (e.known !== false) harmed(C, war, old, e.by, KILO.taken, T); return true; }
   if (e.what === 'lead') { moved(C, q.holder, e.real ? KILO.step : -KILO.step); return true; } if (e.what === 'find') { moved(C, q.holder, KILO.step * 3); return true; } return false;
 }
 // the Spacers go with one builder. Only the tie with the mark ends when they choose anew, and what was there before comes back
 function ally(C, war, b, T) {
   const K = C.kilo, old = K.ally; if (!C.fs.includes('spc') || b != null && (b === 'spc' || !C.fs.includes(b) || PACTS.signs[b] === false)) return false; if (old?.b === b) return true; const t = b && C.ties[pair('spc', b)], lord = Object.values(C.ties).some((x) => x.kind === 'vassal' && (x.b === 'spc' || x.b === b));
-  if (b && (war.foes.spc?.has(b) || lord || mine(C, 'spc'))) return false; if (b && mine(C, b)) { if (t?.kind !== 'alliance' && !(C.offers || []).some((o) => o.f === 'spc')) (C.offers ??= []).push({ d: C.day, f: 'spc', kind: 'alliance' }); return false; }
-  part(C, war, T); if (!b) return true; const was = t?.kind ?? null; T.sign(C, war, 'spc', b, 'alliance'); C.ties[pair('spc', b)].kilo = true; K.ally = { b, was }; return true;
+  if (b && (war.foes.spc?.has(b) || lord)) return false; if (b && mine(C, b)) { if (t?.kind !== 'alliance' && !(C.offers || []).some((o) => o.f === 'spc')) (C.offers ??= []).push({ d: C.day, f: 'spc', kind: 'alliance' }); return false; }
+  if (mine(C, 'spc')) return false; part(C, war, T); if (!b) return true; const was = t?.kind ?? null; T.sign(C, war, 'spc', b, 'alliance'); C.ties[pair('spc', b)].kilo = true; K.ally = { b, was }; return true;
 }
 function part(C, war, T) { const o = C.kilo.ally; if (!o) return; C.kilo.ally = null; const t = C.ties[pair('spc', o.b)]; if (!t?.kilo) return; if (o.was === 'alliance') delete t.kilo; else T.sign(C, war, 'spc', o.b, o.was || 'free'); }
 
@@ -61,8 +61,8 @@ export function join(C, a, b) { C.kilo.shares[pair(a, b)] = C.day; tell(C, a, 's
 const tied = (C, a, b) => ['peace', 'alliance'].includes(C.ties[pair(a, b)]?.kind);
 // would f share with g? Who is behind wants it, who is ahead does it for a friend. will: how much f wants peace with g
 export const shares = (C, f, g, will) => will + KILO.behind * clamp(lead(C, f, g), -3, 3) >= KILO.share;
-// each few days, for two factions that no player leads
-export function offer(C, a, b, x, y, luck) { if (tied(C, a, b) && !shared(C, a, b) && Math.abs(lead(C, a, b)) >= 2 && shares(C, a, b, x) && shares(C, b, a, y) && luck < KILO.luck) join(C, a, b); }
+// each few days, for two factions that no player leads. Only when everybody can see a structure of one of them, because a share is open news
+export function offer(C, a, b, x, y, luck) { if (tied(C, a, b) && !shared(C, a, b) && Math.max(best(C, null, a), best(C, null, b)) >= KILO.open && Math.abs(lead(C, a, b)) >= 2 && shares(C, a, b, x) && shares(C, b, a, y) && luck < KILO.luck) join(C, a, b); }
 
 // ---- orders of a player in office. q: { kind: works, what: 0 to 1 } | { kind: share | spare, with, what: false to end it }
 export const WORKS = ['works', 'share', 'spare'];
