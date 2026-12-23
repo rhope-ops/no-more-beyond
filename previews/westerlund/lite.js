@@ -17,6 +17,7 @@ export const LITE = {
   frag: (burn) => `
 precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uTint,uLampC,uJetC;uniform float uP,uLive;varying vec4 vMat;varying vec3 vO,vON,vSu;${burn ? 'uniform vec4 uHit[16];uniform float uAge[16];varying float vLive;' : ''}
 ${KNEE}void main(){
+#include <clipping_planes_fragment>
 #include <logdepthbuf_fragment>
  vec3 n=normalize(vON),N=normalize(vNormal),V=normalize(vViewPosition),a=vColor.rgb*uTint,e=vec3(0.);float m=vMat.y,r=vMat.x,live=uLive;
 #ifdef DOUBLE_SIDED

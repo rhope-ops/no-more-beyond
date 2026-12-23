@@ -1,0 +1,21 @@
+/* The ship hub (hub-view.js): words on the dark, no boxes. The frame of the interface session can replace all of it */
+.hubs{font-family:"Barlow Semi Condensed",Barlow,sans-serif;color:#e9e7e1;font-size:24px;line-height:1.25;user-select:none}
+.hubs::before,.hubs::after{content:"";position:absolute;pointer-events:none}
+.hubs::before{left:0;top:0;width:640px;height:1080px;background:linear-gradient(90deg,#04070bd9,#04070b9c 55%,#04070b00)}
+.hubs::after{left:0;right:0;bottom:0;height:400px;background:linear-gradient(0deg,#04070bf5,#04070bd0 62%,#04070b00)}
+.hubs>*{z-index:1}
+.hubs header,.hubs nav,.hubs .team,.hubs .plan,.hubs footer,.hubs .tag,.hubs .name{position:absolute;margin:0}
+.hubs p,.hubs h2,.hubs h3,.hubs ul{margin:0;padding:0;list-style:none}
+.hubs button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.hubs button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.hubs header{left:64px;top:44px;width:1120px}.hubs h2{font-size:48px;font-weight:500}.hubs .say{color:#c6cbcd;min-height:30px;max-width:1100px}
+.hubs nav{left:64px;top:166px;width:412px;max-height:800px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 #0000}.hubs.held .cat.none{display:none}
+.hubs .cat>button{display:flex;gap:14px;align-items:baseline;width:100%;padding:5px 0;color:#c6cbcd}.hubs .cat>button span{flex:1}.hubs .cat.on>button{color:#fff;font-size:30px;font-weight:500}.hubs .cat.none>button{color:#8d969b;cursor:default}
+.hubs i{font-style:normal;font-variant-numeric:tabular-nums;color:#a9b1b5}.hubs em{font-style:normal;color:#ff9d8f}
+.hubs .cat li button{display:flex;width:100%;padding:4px 10px 4px 22px;border-left:3px solid #ffffff2e}.hubs .cat li span{flex:1}.hubs .cat li .here{border-color:#fff}.hubs .cat li .over{background:#ffffff26;border-color:#fff}.hubs.held .cat li button{background:#ffffff0d}
+.hubs .team{left:540px;right:64px;bottom:96px}.hubs h3{font-size:34px;font-weight:500}.hubs .sub{color:#c6cbcd;margin-bottom:12px}
+.hubs .crew{display:flex;flex-wrap:wrap;gap:8px 34px;max-height:252px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 #0000}.hubs .crew button{display:grid;min-width:210px;padding:4px 12px 6px;border-top:2px solid #ffffff55;cursor:grab;touch-action:none}.hubs .crew button span{color:#b9c0c3;font-size:22px}.hubs .crew b{font-weight:500;font-size:26px}.hubs .crew .held{background:#ffffff26;border-color:#fff}.hubs .crew .over{border-color:#fff;background:#ffffff14}.hubs .crew em{font-size:22px;color:#ffd08a}.hubs .crew u{text-decoration:none}
+.hubs .plan{right:64px;top:44px;width:620px;text-shadow:0 0 12px #000,0 0 4px #000}.hubs .plan:not(:empty){background:#04070bcc;padding:18px 24px}.hubs .plan th{font-weight:500;text-align:left}.hubs .plan td,.hubs .plan th{padding:4px 18px 4px 0}.hubs .plan s{color:#9aa3a7;text-decoration:none}.hubs .plan s::after{content:" to"}.hubs .plan b{font-weight:600}.hubs .plan .bad,.hubs .plan .no{color:#ff9d8f}
+.hubs footer{left:64px;right:64px;bottom:36px;display:flex;gap:36px;align-items:baseline}.hubs footer button{border-bottom:2px solid #ffffff80;padding:4px 0}.hubs footer p{color:#a9b1b5;font-size:22px}
+.hubs .tag,.hubs .name{left:0;top:0;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}.hubs .name{translate:-50% 0;font-weight:500}
+.hubs nav button:focus-visible{outline-offset:-3px}
