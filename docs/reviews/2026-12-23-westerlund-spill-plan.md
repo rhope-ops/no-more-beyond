@@ -24,3 +24,15 @@ More (the Maintainer, 2026-12-23): "some factions can capture crew lost that way
 ripping open ships to pull out crew for consumption." Collectors: nets and pods, robots, the bodies of The Congress; the Reach
 opens a crew part with living limbs and hooks, holds the ship, draws the people in one by one, slowly. Far view only, no gore.
 12. The boarding session owns the rules: spill-draw shows its list { who, by, fleet, t, take }. A taken person follows the line.
+
+Review (fresh, 2026-12-23): 7 MAJOR, 6 MINOR. All taken. Changes to the plan above:
+- 3: crew count = the count of staff() in shipdata.js, class from cls(len); a fighter has 1. Pods that left are subtracted;
+  a ship that is 'gone' spills nobody. Kinds by fleet and kind: nmb keeps xeno at the bridge, machine at reactor and drive.
+  uic 'tissue' is a metahuman, not the Reach. A broken joint also opens its crewed cells. A manned module knocked out
+  (m.out) vents a share at its cell, also in a section.
+- 5: speed is in the scene: ship matrix, plus the ship speed, plus the habitat wheel spin.
+- 7: own dice. Spill pool stays when a ship leaves; reset and free() clear it. Near/far slots are given again each 20 pictures.
+  The new materials are made in Fleet.warm(). Lite mode: points only.
+- 9: page hook inside sync() of yard.js before it clears sim.changed (jump mode too). 'spill' events return early in
+  fleet-draw and are applied at e.t. fleet-draw keeps the records; castaways(t) uses the same formula as the shader.
+- 11: tests also: a torn joint, pods already gone, a turned and moving ship. CODEMAP row.
