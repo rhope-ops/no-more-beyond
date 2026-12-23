@@ -83,7 +83,7 @@ export class Kit {
   }
   // chamfered box; taper [w, h] scales the bow end, back [w, h] scales the stern end
   box(x, y, z, l, h, w, col = 'hull', mat = M.hull, o = {}) {
-    const b = o.bevel ?? Math.min(l, h, w) * 0.09, [tw, th] = o.taper || [1, 1], [bw, bh] = o.back || [1, 1], q = (s, i) => Math.max(0.01, s - i);
+    const b0 = o.bevel ?? Math.min(l, h, w) * 0.09, b = b0 < .05 ? 0 : b0, [tw, th] = o.taper || [1, 1], [bw, bh] = o.back || [1, 1], q = (s, i) => Math.max(0.01, s - i);
     const c = Math.min(.45, b / Math.max(.01, Math.min(h, w)) * 2), pr = [[1, 1 - c], [1 - c, 1], [c - 1, 1], [-1, 1 - c], [-1, c - 1], [c - 1, -1], [1 - c, -1], [1, c - 1]];
     const W = w / 2, H = h / 2, L = l / 2, dy = o.rise || 0;
     return this.loft([[x - L, q(W * bw, b), q(H * bh, b), y, z], [x - L + b, W * bw, H * bh, y, z], [x + L - b, W * tw, H * th, y + dy, z], [x + L, q(W * tw, b), q(H * th, b), y + dy, z]], pr, col, mat);
