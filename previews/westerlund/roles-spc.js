@@ -2,6 +2,7 @@
 import { fits } from './gun-fit.js';
 import { M } from './kit.js';
 import { lean } from './lean.js';
+import { bay, on, pipe } from './craft-gear.js';
 import { lookout } from './spc-hulls.js';
 const C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'rust'], U = Math.PI * 2;
 // pressure can: the one habitat module that Spacers use everywhere
@@ -153,7 +154,7 @@ export const roles = {
     k.at(1.28, 1.8, 0, (q) => { q.cyl(-.3, .3, .1, .1, 0, 0, 'trim', M.cloth); for (const e of [-.32, .32]) { q.cyl(e - .02, e + .02, .15, .15, 0, 0, 'hull2', M.bare); q.box(e, .14, 0, .04, .22, .1, 'hull2', M.bare, { bevel: .008 }); } }, 0, U / 4); k.strut([-.1, 3.8, -.45], [-.2, 4.75, -.5], .012, 'dark', M.bare, 5); }],
   role13: ['Postcard', 'Probe: it goes ahead, looks round, and tells the family if the place is worth the fuel', (k) => {
     k.truss(-1.7, 1.5, .62); can(k, .2, 0, 0, 1.7, .62, 'bone'); k.reactor(-1.5, 0, 0, .34); k.folder(1.25, 0, 0, .62); k.radial(3, (q, i) => { q.capsule(-.95, .5, 0, .27, .5, i ? 'foil' : 'teal', i ? M.foil : M.hull); q.strut([-1.45, 0, 0], [-1.2, .5, 0], .04); q.strut([-.45, 0, 0], [-.7, .5, 0], .04); }, .5);
-    k.cyl(-2.3, -1.6, .2, .3, 0, 0, 'hull2', M.bare, 'oct'); k.bell(-2.35, 0, 0, .26); k.box(.3, .66, 0, .9, .1, .5, 'rust', M.hull); k.box(.1, 0, .64, .6, .5, .1, 'ochre', M.hull); k.box(.55, -.6, .1, .5, .16, .5, 'navy', M.hull);
+    k.cyl(-2.3, -1.6, .2, .3, 0, 0, 'hull2', M.bare, 'oct'); k.bell(-2.35, 0, 0, .26); k.box(.3, .66, 0, .9, .1, .5, 'rust', M.hull); on(k, .2, .62, -.95, (q) => bay(q, .55, .34, 0, 'rust')); on(k, .2, .62, 2.25, (q) => bay(q, .6, .34, 1, 'teal')); pipe(k, [[-1.4, .3, .3], [-.5, .5, .42], [.8, .5, .42]], .018, 'rust'); k.box(.1, 0, .64, .6, .5, .1, 'ochre', M.hull); k.box(.55, -.6, .1, .5, .16, .5, 'navy', M.hull);
     // solar panels: one is newer than the other
     k.mir((q, s) => { q.strut([-.1, 0, .5], [-.1, 0, 3], .05, 'dark', M.bare); for (let i = 0; i < 3; i++) { q.box(-.1, 0, 1.15 + i * .72, 1.15, .05, .66, s > 0 && i === 2 ? 'olive' : 'bone', M.hull, { bevel: .01 }); q.box(-.1, .035, 1.15 + i * .72, 1.05, .03, .57, 'glassy', M.glass, { bevel: .005 }); q.box(-.1, .05, 1.15 + i * .72, .03, .03, .6, 'bone', M.bare, { bevel: .005 }); } q.strut([.6, 0, .4], [.3, 0, 1], .035); });
     // eyes: a lens cluster on the nose, a short antenna, a sample arm folded along the side

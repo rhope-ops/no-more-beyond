@@ -2,6 +2,7 @@
 import { fits } from './gun-fit.js';
 import { lean } from './lean.js';
 import { M } from './kit.js';
+import { cut } from './slab-jsn.js';
 import { guide, holds } from './yard.js';
 import { parked, push, blade as blades, blade2 } from './tug-jsn.js';
 export const pal = { arms: 'jsn', suit: '#8f959c', ore: '#3a3430', hull: '#1b1e24', hull2: '#282c33', dark: '#08090b', trim: '#30343a', rad: '#15171a', tank: '#1a1d21', truss: '#24272c', window: '#cfe2ff', bay: '#d8e6ff', engine: '#dfe9ff', fold: '#b8d4ff', beacon: '#cfe2ff', lens: '#3a5a8a', hot: '#3a1c14', gun: '#4a4f57', c1: '#1d2025', c2: '#24272c', c3: '#1d2025' };
@@ -33,8 +34,8 @@ export const models = {
   A: {
     ship1: ['Io', 'Scout', (f) => {
       f.cyl(-10, 10, 4, 4, 0, 0, 'dark', M.bare, 'box'); f.marks.folder = [0, 0, 0]; f.folder(0, 0, 0, 7.4);
-      f.sec('Forward slab', [6, 0, 0], [1, .1, .3], (q) => { q.torn(8, 14, 6, -1); slab(q, 46, 0, 0, 76, 16, 36); q.marks.bridge = [70, 0, 0]; hatch(q, 40, 8, 0, 26, 13, 7, G((p) => p.rail(-3, 0, 0, 3.6, { wait: 1 }))); hatch(q, 62, 8, 0, 9, 9, 5, G((p) => p.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 }); }, { weak: 1, dist: 46 });
-      f.sec('Drive slab', [-6, 0, 0], [-1, 0, -.3], (q) => { q.torn(-8, 14, 6); slab(q, -40, 0, 0, 64, 16, 36); q.marks.reactor = [-46, 0, 0]; slit(q, -72.5, 0, 0, 30, 4); hatch(q, -34, 8, 0, 18, 13, 4, G((p) => p.cells(0, 0, 0, 5, 3, 3)), { from: .15 }); q.mir((p) => hatch(p, -50, 0, 18, 16, 9, 5, G((w) => w.laser(0, 0, 0, 3, { wait: 1 })), { rx: U / 4, from: .1 })); }, { weak: 1, dist: 46 }); }],
+      f.sec('Forward slab', [6, 0, 0], [1, .1, .3], (q) => { q.torn(8, 14, 6, -1); cut(q, 46, 0, 0, 76, 16, 36); q.marks.bridge = [70, 0, 0]; hatch(q, 40, 8, 0, 26, 13, 7, G((p) => p.rail(-3, 0, 0, 3.6, { wait: 1 }))); hatch(q, 62, 8, 0, 9, 9, 5, G((p) => p.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 }); }, { weak: 1, dist: 46 });
+      f.sec('Drive slab', [-6, 0, 0], [-1, 0, -.3], (q) => { q.torn(-8, 14, 6); cut(q, -40, 0, 0, 64, 16, 36); q.marks.reactor = [-46, 0, 0]; slit(q, -72.5, 0, 0, 30, 4); hatch(q, -34, 8, 0, 18, 13, 4, G((p) => p.cells(0, 0, 0, 5, 3, 3)), { from: .15 }); q.mir((p) => hatch(p, -50, 0, 18, 16, 9, 5, G((w) => w.laser(0, 0, 0, 3, { wait: 1 })), { rx: U / 4, from: .1 })); }, { weak: 1, dist: 46 }); }],
     ship2: ['Ganymede', 'Guard cruiser: two plates closed over one gun', (f) => {
       f.mir((q) => slab(q, 0, 0, 59, 200, 42, 14)); well(f, 44, 6, .35, 21); f.marks.folder = [0, 0, 0];
       f.sec('Bow slab', [94, 0, 0], [1, .06, .15], (q) => { q.torn(96, 60, 18, -1); slab(q, 113, 0, 0, 36, 42, 132); q.marks.bridge = [112, 0, 40]; G((g) => g.spine(142, 0, 0, 113, 9))(q); for (const [x, z] of [[165, -46], [165, 46], [235, -46], [235, 46]]) q.box(x, 0, z, 26, 39, 16, 'hull2', B);
@@ -53,8 +54,8 @@ export const models = {
       k.sec('Stern slabs', [-90, 0, 0], [-1, 0, -.08], (q) => { q.torn(-96, 200, 200); q.marks.reactor = [-900, 0, 0]; q.radial(6, (p, i) => { one(p, -1400, -90); for (const z of [-38, 38]) tall(p, -1409, 240, z, 330, 34); p.mir((w) => { hatch(w, -330, 270, T / 2, 270, 112, 50, G((v) => v.rail(-36, 0, 0, 36, { wait: 1, amp: .42 })), { rx: U / 4, from: .08 }); i % 3 ? hatch(w, -680, 270, T / 2, 220, 110, 62, G((v) => v.shield(0, 0, 0, 42)), { rx: U / 4, from: .15 }) : hatch(w, -700, 260, T / 2, 300, 200, 26, G((v) => v.cells(0, 0, 0, 11, 7, 25)), { rx: U / 4, from: .15 }); }); for (const x of [-420, -1010]) hatch(p, x, D - 8, 0, 72, 72, 40, G((v) => v.guard(0, 0, 0, 22, { wait: 1 })), { from: .1 }); }); }, { dist: 400 }); }],
     // small craft: a crew shuttle (no Folder engine, stays in one system), a mining ship and its tug
     craft1: ['Pebble', 'Crew shuttle: a black brick with sixteen seats', (k) => {
-      slab(k, 1.5, 0, 0, 14, 3.4, 5); k.mir((q) => { q.box(3, 0, 2.52, 1.5, 2.2, .05, 'hull2', S, { bevel: .02 }); q.box(3.8, 0, 2.55, .05, 2.2, .04, 'window', M.glow, { bevel: .01 }); }); k.box(8.52, .9, 0, .05, .08, 3.6, 'dark', M.bare, { bevel: .01 }); k.marks.bridge = [7, 0, 0]; hatch(k, 0, 1.7, 0, 2.6, 2.2, 1.4, G((q) => q.guard(0, 0, 0, .7, { wait: 1 })));
-      k.sec('Drive brick', [-5.8, 0, 0], [-1, 0, .2], (q) => { q.torn(-6, 2.2, 1.5); q.box(-5.8, 0, 0, 1.4, 2.4, 3.6, 'hull2', B); slab(q, -7.6, 0, 0, 3.4, 3.4, 5); q.marks.reactor = [-7.6, 0, 0]; slit(q, -9.4, 0, 0, 4, .9); }, { weak: 1, dist: 12 }); }],
+      cut(k, 1.5, 0, 0, 14, 3.4, 5, { d: .2, t: .3 }); k.mir((q) => { q.box(3, 0, 2.52, 1.5, 2.2, .05, 'hull2', S, { bevel: .02 }); q.box(3.8, 0, 2.55, .05, 2.2, .04, 'window', M.glow, { bevel: .01 }); }); k.box(8.52, .9, 0, .05, .08, 3.6, 'dark', M.bare, { bevel: .01 }); k.marks.bridge = [7, 0, 0]; hatch(k, 0, 1.7, 0, 2.6, 2.2, 1.4, G((q) => q.guard(0, 0, 0, .7, { wait: 1 })));
+      k.sec('Drive brick', [-5.8, 0, 0], [-1, 0, .2], (q) => { q.torn(-6, 2.2, 1.5); q.box(-5.8, 0, 0, 1.4, 2.4, 3.6, 'hull2', B); cut(q, -7.6, 0, 0, 3.4, 3.4, 5, { d: .2, t: .3, n: 2 }); q.marks.reactor = [-7.6, 0, 0]; slit(q, -9.4, 0, 0, 4, .9); }, { weak: 1, dist: 12 }); }],
     craft2: ['Undertow', 'Mining ship: a black slab that opens to work', (k) => {
       for (const y of [-1, 1]) slab(k, 0, y * 12.6, 0, 84, 3.4, 44); slab(k, 0, 0, -20.4, 84, 23, 3.2); k.bay(-36, 40, -10.6, 20, 36, { n: 4 }); k.marks.folder = [-30, 14, 0]; k.marks.bridge = [44, 12, 0]; k.box(42.2, 12.6, 0, .4, .5, 30, 'dark', M.bare, { bevel: .05 });
       k.open({ slide: [0, 0, 0], ang: 2.9, axis: [1, 0, 0], at: [0, 14.3, 22], from: 0, to: .7 }, (g) => slab(g, 0, 0, 21.4, 84, 28, 1.6)); // the side wall folds up over the roof
