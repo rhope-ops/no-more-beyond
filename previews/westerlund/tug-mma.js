@@ -1,5 +1,5 @@
 // Perdition's Reach, the tug: what it holds with. Two tendons lie under the keel. They have no hook and no hand: the ends are flat roots, and they grow over the stone.
-import { FLESH, PALE, SLICK, STEEL, BONE, BONES, THICK, M, U } from './reach-kit.js';
+import { FLESH, PALE, SLICK, STEEL, BONE, THICK, M, U } from './reach-kit.js';
 import { cord } from './reach-c.js';
 import { stone } from './tow-rock.js';
 const WET = [.14, .02, 0, 4];
