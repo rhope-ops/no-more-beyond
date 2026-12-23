@@ -14,6 +14,7 @@ import { searchLinks, seatLink, settle } from './campaign-search.js';
 import { newHunt, holding } from './hunt.js';
 import { game } from './leaders-try.mjs';
 import { isMe, head } from './leaders.js';
+import { FACTION } from './leaders-data.js';
 
 const FACTIONS = VOCAB.faction.filter((f) => f !== 'xft'), ALL = Object.values(STORIES).flatMap((s) => Object.values(s.missions)), OWN = Object.keys(BACKGROUNDS).filter((k) => BACKGROUNDS[k].faction);
 const nexts = (m) => [m.next].flat(1).map((x) => (Array.isArray(x) ? x[1] : x)).filter(Boolean), opts = (m) => choice(m)?.options || [];
@@ -42,7 +43,7 @@ test('20 backgrounds: 9 factions with 2 each and 2 only for a sandbox, and each 
   assert.equal(Object.keys(BACKGROUNDS).length, 20); assert.equal(SANDBOX_ONLY.length, 2); for (const f of FACTIONS) assert.equal(OWN.filter((k) => BACKGROUNDS[k].faction === f).length, 2, f);
   for (const [k, b] of Object.entries(BACKGROUNDS)) {
     assert.ok(isShip(b.ship), `${k}: ${b.ship}`); assert.ok(b.name && b.who && b.reason && b.place && b.strength.text && b.burden.text && Object.keys(b.mods).length >= 2, k); assert.ok(b.money >= 0 && b.debt >= 0 && b.crew >= 0, k);
-    for (const x of Object.keys(b.skills)) assert.ok(SKILLS.includes(x), `${k}: ${x}`); for (const f of Object.keys(b.standing)) assert.ok(VOCAB.faction.includes(f), `${k}: ${f}`); for (const x of Object.keys(b.leaders)) assert.ok(VOCAB.faction.includes(x.split('/')[0]), `${k}: ${x}`); if (b.faction) assert.ok(ACCEPTS[b.faction].includes(b.body), k);
+    for (const x of Object.keys(b.skills)) assert.ok(SKILLS.includes(x), `${k}: ${x}`); for (const f of Object.keys(b.standing)) assert.ok(VOCAB.faction.includes(f), `${k}: ${f}`); for (const x of [b, ...Object.values(b.families || {})].flatMap((q) => Object.keys(q.leaders))) { const [f, q] = x.split('/'), G = FACTION[f]; assert.ok(G.seats.some(([id]) => id === q) || Object.keys(G.families || {}).some((n) => n.toLowerCase() === q), `${k}: ${x}`); } if (b.faction) assert.ok(ACCEPTS[b.faction].includes(b.body), k);
     for (const x of Object.values(b.families || {})) assert.ok(isShip(x.ship) && Object.keys(x.leaders).length, k);
   }
 });

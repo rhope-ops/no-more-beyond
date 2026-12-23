@@ -1,5 +1,5 @@
 // The 20 backgrounds of the player: 9 factions with 2 each, and 2 without a faction that start only a sandbox. Data only. The table of the decisions file is a proposal, so change a row here and nothing else. All numbers are samples.
-//   place, ship (a model id), crew, money, debt (credits), body, skills (0 to 4 at the start), standing (-10 to 10; not named = 0), leaders ('<faction>/<seat>': view of one leader)
+//   place, ship (a model id), crew, money, debt (credits), body, skills (0 to 4 at the start), standing (-10 to 10; not named = 0), leaders ('<faction>/<seat or family>' of leaders-data.js: view of one leader, 1 = 10 points of opinion)
 //   strength, burden   { name, text }. What they do is in mods, and campaign.js reads it:
 //     pay: x money received · price: x money spent · interest: the debt grows by this share with each mission · hull: x damage of the hull · days: x time · spare: fewer people lost in each loss
 //     up / down: { faction: n } each gain / loss of standing is n larger · learn: n more points with each lesson · claim: a start on the way to leadership · wit: skill of the pilot in a fight · orders: more or fewer orders in each turn
@@ -23,10 +23,10 @@ export const BACKGROUNDS = {
     ['Freight lanes', 'You know the short ways. All that you do takes a quarter less time.'], ['No drill', 'Your crew learned to load, not to fight. You can give one order less in each turn.'], { days: .75, orders: -1 }),
 
   'gfd.heir': B('gfd', 'The youngest child', 'Your house has a moon, a name and three older children. You were given a ship so that you would be somewhere else.', 'Somebody at court has begun to count who stands before you. The number gets smaller.',
-    { place: 'The ring docks of House Amsel, over Saturn', ship: 'gfd/A/ship1', crew: 40, money: 150000, body: 'baseline', skills: { diplomacy: 3, command: 1 }, standing: { gfd: 2, exu: -3, spc: -1 }, leaders: { 'gfd/court': 1, 'gfd/rival': -4 } },
+    { place: 'The ring docks of House Amsel, over Saturn', ship: 'gfd/A/ship1', crew: 40, money: 150000, body: 'baseline', skills: { diplomacy: 3, command: 1 }, standing: { gfd: 2, exu: -3, spc: -1 }, leaders: { 'gfd/emperor': 1, 'gfd/marshal': -4 } },
     ['A name', 'Doors open before you knock. You start with the word of one house at court.'], ['A price for everything', 'Everybody knows who pays for you. All that you buy costs a third more.'], { claim: 1, price: 1.33 }),
   'gfd.commoner': B('gfd', 'The machine hand', 'You were born under the ice works. The robots there obey you better than they obey any noble, and nobody has asked why.', 'The Federation was built by machines before people came. You are the first person in years who remembers how to speak to them.',
-    { place: 'The ice works under Enceladus', ship: 'gfd/A/craft3', crew: 12, money: 3000, body: 'baseline', skills: { engineering: 3, command: 1 }, standing: { spc: 1, exu: -1 }, leaders: { 'gfd/court': -1 } },
+    { place: 'The ice works under Enceladus', ship: 'gfd/A/craft3', crew: 12, money: 3000, body: 'baseline', skills: { engineering: 3, command: 1 }, standing: { spc: 1, exu: -1 }, leaders: { 'gfd/emperor': -1 } },
     ['Machines go first', 'Your robots stand where people would stand. In each loss, one person more comes home.'], ['No name', 'A noble may fail. You may not. Each failure costs you more at court.'], { spare: 1, down: { gfd: 1 } }),
 
   'jsn.cadet': B('jsn', 'The cadet', 'Your new body is 40 days old. It is faster than you are.', 'The Navy gave you a body so that you could serve. It has not told you for whom it was made.',
@@ -48,14 +48,14 @@ export const BACKGROUNDS = {
     { place: 'The survey ship First Principles, near a Form', ship: 'uic/A/ship1', crew: 16, money: 25000, body: 'baseline', skills: { science: 3, diplomacy: 1 }, standing: { uic: 2, spc: 1, cng: 1 } },
     ['Read by everybody', 'Your work is on every open shelf. The Combine and The Congress give you more credit for each good deed.'], ['Never fired a gun', 'You know what a gun does. You have not learned to be quick about it.'], { up: { uic: 1, cng: 1 }, wit: -.1 }),
   'uic.leaver': B('uic', 'The one who left', 'For nine years you signed what No More Beyond put before you. Then you read one page twice.', 'You carry four pages out of a building with four thousand. The company knows which four.',
-    { place: 'A company shuttle, two hours after it should have docked', ship: 'nmb/P/craft1', crew: 2, money: 40000, debt: 120000, body: 'xeno', skills: { science: 2, trade: 2, engineering: 1 }, standing: { nmb: -3 }, leaders: { 'nmb/chair': -4 } },
+    { place: 'A company shuttle, two hours after it should have docked', ship: 'nmb/P/craft1', crew: 2, money: 40000, debt: 120000, body: 'xeno', skills: { science: 2, trade: 2, engineering: 1 }, standing: { nmb: -3 }, leaders: { 'nmb/director': -4 } },
     ['Company training', 'You know how the company bargains. You earn a sixth more.'], ['A claim for damages', 'The company has sued you. What you owe grows by 3 per cent with each job.'], { pay: 1.17, interest: .03 }),
 
   'cng.new': B('cng', 'Yesterday', 'Yesterday you had hands. Today you have a body for each task, and you still reach for a glass of water.', 'The Congress asks each new member the same question after one year: was it you who arrived? You have a year.',
     { place: 'The arrival hall of Committee of the Whole', ship: 'cng/O/fighter1', crew: 2, money: 5000, body: 'digital', skills: { helm: 2, diplomacy: 1 }, standing: { cng: 1, uic: 1 } },
     ['No sleep', 'You work through the night, because there is no night. All that you do takes a fifth less time.'], ['One thin mind', 'You can hold few bodies at one time. In a fight you can give one order less in each turn.'], { days: .8, orders: -1 }),
   'cng.old': B('cng', 'Awake again', 'You went to sleep before the first Folder engine. You voted to be woken when it mattered. Somebody has decided that it matters.', 'You remember a sky without gates in the news. The members want to know what else you remember.',
-    { place: 'A cold vault under the Upper House', ship: 'cng/A/ship1', crew: 12, money: 0, body: 'digital', skills: { science: 2, command: 2, diplomacy: 1 }, standing: { cng: 2, exu: -1, gfd: -1 }, leaders: { 'cng/speaker': 1 } },
+    { place: 'A cold vault under the Upper House', ship: 'cng/A/ship1', crew: 12, money: 0, body: 'digital', skills: { science: 2, command: 2, diplomacy: 1 }, standing: { cng: 2, exu: -1, gfd: -1 }, leaders: { 'cng/mind': 1 } },
     ['A wide mind', 'You hold many bodies as one hand holds a tool. In a fight you can give two orders more in each turn.'], ['Another age', 'You do not know what things cost now, and sellers can tell. All that you buy costs half more.'], { orders: 2, price: 1.5 }),
 
   'mma.taken': B('mma', 'Taken', 'They took you from a colony ship and grew you into a hull. They took everything that they knew how to take.', 'You still have your name. In the Reach that is a secret, and it is also a weapon.',

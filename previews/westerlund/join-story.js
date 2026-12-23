@@ -1,7 +1,7 @@
 // The campaigns and the backgrounds, joined to the one world (contract: docs/tasks/westerlund-world.md). No drawing. Tests: join-story.test.mjs
 // The rules are in campaign.js. Here: money, crew, standing and the ship live in the world, so each result reads them there first and changes them only through the tools.
 //   acts    begin { bg, family, save }   once, for a new game        end { ok, choice, moments, ship }   the result of the mission of now (as in finish())
-//   events  story.begin { bg, faction } · story.mission { id, how } · story.war { a, b } · story.peace { a, b } · story.turn { to } · story.seat { faction, how, body, claim } · story.work { work, faction } · story.end { end }
+//   events  story.begin { bg, faction, body, leaders } · story.mission { id, how } · story.war { a, b } · story.peace { a, b } · story.turn { to } · story.seat { faction, how, body, claim } · story.work { work, faction } · story.end { end }
 import { begin, current, waiting, options, price, finish, show, holds, fight as gets, asPlay, LINKS, mission, pair } from './campaign.js';
 import { BACKGROUNDS } from './backgrounds.js';
 import { searchLinks } from './campaign-search.js';
@@ -81,7 +81,7 @@ export default {
       if (my.state) return { ok: false, why: 'This game has begun already.' }; if (!BACKGROUNDS[bg]) return { ok: false, why: 'Choose a background.' }; if (family && !BACKGROUNDS[bg].families?.[family]) return { ok: false, why: 'Choose one of the four families.' };
       const s = my.state = begin({ bg, family, save, seed: w.seed }), at = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === s.own) || w.me.at || Object.keys(w.places)[0], had = w.money.me ?? 0;
       x.set('me', { faction: s.own }); newShip(w, x, s, at); if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
-      for (const f of F) { const d = s.standing[f] * TEN - stands(w, f); if (d) x.stand(f, 'me', d, 'start'); } x.say('story.begin', { bg, faction: s.own }); cast(w, my, x); return { ok: true };
+      for (const f of F) { const d = s.standing[f] * TEN - stands(w, f); if (d) x.stand(f, 'me', d, 'start'); } x.say('story.begin', { bg, faction: s.own, body: s.body, leaders: s.leaders }); cast(w, my, x); return { ok: true };
     },
     end(w, my, x, r) {
       r ??= {};
@@ -93,8 +93,9 @@ export default {
       return { ok: true, ...(b.days > a.days && { days: b.days - a.days }), ...(r.ok !== false && r.choice !== undefined && { mission: m.id, choice: r.choice }) };
     },
   },
+  // my?: another system can ask before this one has started
   // mode: for the run (join-run.js). After a leave it is still 'campaign', because that end is New Game+
-  asks: { mode: (w, my) => (my.state && (my.state.mode === 'campaign' || my.state.end === 'leave') ? 'campaign' : 'sandbox'), state: (w, my) => my.state && { bg: my.state.bg, of: my.state.of, own: my.state.own, body: my.state.body, leads: my.state.leads, skills: my.state.skills, mode: my.state.mode, debt: my.state.debt }, peace: (w, my, { a, b }) => my.state?.pairs[pair(a, b)] === 'peace' },
+  asks: { mode: (w, my) => (my?.state && (my.state.mode === 'campaign' || my.state.end === 'leave') ? 'campaign' : 'sandbox'), state: (w, my) => my?.state && { bg: my.state.bg, of: my.state.of, own: my.state.own, body: my.state.body, leads: my.state.leads, skills: my.state.skills, mode: my.state.mode, debt: my.state.debt }, peace: (w, my, { a, b }) => my?.state?.pairs[pair(a, b)] === 'peace' },
   fight(w, my, x, setup) { if (my.state) setup.story = gets(fresh(w, my.state)); }, // { wit, orders, hull, crew, strength }: for the side of the player
   view(w, my) {
     const s = my.state; if (!s) return { begin: Object.entries(BACKGROUNDS).map(([id, b]) => ({ id, faction: b.faction, name: b.name, who: b.who, reason: b.reason, strength: b.strength, burden: b.burden, families: b.families ? Object.keys(b.families) : null })) };
