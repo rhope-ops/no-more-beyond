@@ -65,13 +65,16 @@ const FINE = 2000; // credits for each container, when no price is known (sample
 const worth = (w, x, g, kg) => Math.ceil(Math.max(FINE * kg / (PER[g] || KG), ...Object.keys(w.places).map((at) => x.ask('trade', 'quote', { at, good: g, kg }) ?? (x.ask('trade', 'price', { at, good: g }) ?? 0) * kg * 1.1)));
 // a load that was not delivered goes back. What is gone is paid for: now as far as the money goes, the rest stays as a debt
 function giveBack(w, my, x, m) {
-  if (!m.loaded?.good || m.gone.some((r) => m.cast[r] && holder(w, m.cast[r]) === m.loaded.from)) return; // the giver is gone: the load is the player's
-  if (w.me.ship && x.move(w.me.ship, m.loaded.from, m.loaded.good, m.loaded.kg)) return;
+  if (!m.loaded?.good) return;
+  // the giver, or when it is gone another place of its faction, wants the goods back, or their worth
+  if (w.me.ship && [m.loaded.from, ...Object.keys(w.places).filter((p) => w.places[p].own === patron(m))].some((to) => x.move(w.me.ship, to, m.loaded.good, m.loaded.kg))) return;
   const to = patron(m) || 'spc', all = worth(w, x, m.loaded.good, m.loaded.kg), now = Math.min(all, w.money?.me || 0), paid = now > 0 && x.pay('me', to, now, 'lost load') ? now : 0;
   if (all > paid) my.debts.push({ to, cr: all - paid });
   x.stand(to, 'me', -10, 'lost load');
 }
-const end = (w, my, x, m, how) => { if (how !== 'done') giveBack(w, my, x, m); my.run = my.run.filter((q) => q !== m); if (how === 'done') { my.done[m.id] = w.day; const p = patron(m); if (p && m.pay) x.pay(p, 'me', m.pay, 'quest'); } x.say('quest.done', { quest: m.id, how }); };
+// a quest is done only when each of its deliveries and tows was made, also when a lost role led past one
+const made2 = (m) => (m.delivered || 0) >= m.steps.filter((s) => s.to && (s.do === 'carry' || s.do === 'tow')).length;
+const end = (w, my, x, m, how) => { if (how === 'done' && !made2(m)) how = 'failed'; if (how !== 'done') giveBack(w, my, x, m); my.run = my.run.filter((q) => q !== m); if (how === 'done') { my.done[m.id] = w.day; const p = patron(m); if (p && m.pay) x.pay(p, 'me', m.pay, 'quest'); } x.say('quest.done', { quest: m.id, how }); };
 // a load that is aboard is still delivered, also when its giver is gone
 const skipped = (m) => m.i < m.steps.length && ((!m.loaded && m.gone.includes(m.steps[m.i].role)) || m.gone.includes(m.steps[m.i].to));
 // a delivery or a tow with days has a last day
@@ -127,11 +130,11 @@ export default {
     'place.lost'(w, my, x, e) { goneRole(w, my, x, e.place); },
   },
   acts: {
-    take(w, my, x, q) { const m = my.offers.find((o) => o.key === q.key); if (!m) return { ok: false, why: 'This offer is closed.' }; my.offers = my.offers.filter((o) => o !== m); const q2 = { ...m, i: 0, gone: [], loaded: 0, said: '' }; date(w, q2); my.run.push(q2); return { ok: true }; },
-    drop(w, my, x, q) { const m = my.run.find((o) => o.key === q.key); if (!m) return { ok: false, why: 'You do not have this quest.' }; end(w, my, x, m, 'dropped'); return { ok: true }; },
+    take(w, my, x, q) { const m = my.offers.find((o) => o.key === q?.key); if (!m) return { ok: false, why: 'This offer is closed.' }; my.offers = my.offers.filter((o) => o !== m); const q2 = { ...m, i: 0, gone: [], loaded: 0, said: '' }; date(w, q2); my.run.push(q2); return { ok: true }; },
+    drop(w, my, x, q) { const m = my.run.find((o) => o.key === q?.key); if (!m) return { ok: false, why: 'You do not have this quest.' }; end(w, my, x, m, 'dropped'); return { ok: true }; },
     // the current step, done where its role is. option: the number of a choice
     do(w, my, x, q) {
-      const m = my.run.find((o) => o.key === q.key); if (!m) return { ok: false, why: 'You do not have this quest.' };
+      const m = my.run.find((o) => o.key === q?.key); if (!m) return { ok: false, why: 'You do not have this quest.' };
       if (!w.me.ship) return { ok: false, why: 'You have no ship.' };
       const s = m.steps[m.i], c = m.cast[s.role], to = s.to && m.cast[s.to], kg = load(s), ship = w.me.ship, two = to && (s.do === 'carry' || s.do === 'tow');
       const where = two && m.loaded ? to : c, at = live(w, where); // first to the source, then to the goal
@@ -144,12 +147,12 @@ export default {
       if (two && !m.loaded) { const from = holder(w, c); if (s.do === 'carry' && (kg > free(w, good(s.goods)) || !x.move(from, ship, good(s.goods), kg))) return { ok: false, why: 'This load is not here, or your hold is full.' }; m.loaded = s.do === 'carry' ? { from, good: good(s.goods), kg } : {}; return { ok: true }; }
       if (s.do === 'destroy' || s.do === 'disable') { const t = target(w, c); if (t && t.state !== 'wreck' && !(s.do === 'disable' && t.state === 'disabled')) return { ok: false, why: `Defeat ${c.name} first.` }; }
       if (s.do === 'carry') { if ((two || made(m, s)) && (held(w, good(s.goods)) < kg || !x.move(ship, holder(w, where), good(s.goods), kg))) return { ok: false, why: 'You do not have this load.' }; }
-      if (two) m.loaded = 0;
+      if (two) { m.loaded = 0; m.delivered = (m.delivered || 0) + 1; }
       if ((s.do === 'mine' || s.do === 'salvage') && s.goods && (kg > free(w, good(s.goods)) || !x.make(ship, good(s.goods), kg, s.do))) return { ok: false, why: 'Your hold is full.' };
       // days pass for a scan, a wait and a guard, and for the work of mining. The days of a delivery are its last day (date)
       let days = s.do === 'mine' || s.do === 'salvage' ? 1 + Math.ceil((s.count || 0) / 100) : ['scan', 'wait', 'guard'].includes(s.do) ? s.days : 0;
       if (s.do === 'choose') {
-        const o = s.options[q.option]; if (!o) return { ok: false, why: 'Choose one of the options.' };
+        const o = Number.isInteger(q.option) ? s.options[q.option] : null; if (!o) return { ok: false, why: 'Choose one of the options.' };
         if (!price(w, my, x, m, o.cost)) return { ok: false, why: 'You cannot pay this.' };
         if (o.gain?.money && patron(m)) x.pay(patron(m), 'me', o.gain.money, 'quest choice');
         for (const [f, n] of Object.entries(o.gain?.standing || {})) x.stand(f, 'me', n * 10, 'quest');
