@@ -591,3 +591,4 @@ Assumptions (the builder's, easy to change):
 | none, sandbox only | a free trader with an old ship and a debt | a person in an escape pod without a past |
 
 - Assumptions: the Xenoforms are not playable (nobody knows what they are) · confidence high. In the ASI campaign, to lead means that the splinter takes the place of the one mind, or stays apart as its equal; this is the one exception to the table of leaders · confidence low.
+- Approved (the Maintainer, 2026-12-23): "all 20 backgrounds fit, keep working".
