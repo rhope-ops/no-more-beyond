@@ -1,7 +1,7 @@
 // The damage simulation of a whole fleet, away from the picture. No three.js and no page: it runs in a Worker (fleet-worker.js), or on the page when no Worker is allowed. sim.js and collide.js do the work, unchanged.
 // In (take):   { k: 'class', key, spec, bases, hull, box }        what all ships of a class share
-//              { k: 'ship', id, key, seed, m, v, phase }          m: 16 numbers, where the ship is at time 0. v: its speed. phase: 0 to 1, so that the ships do not all step at one moment
-//              { k: 'hit', id, w, r, d, step }                    a weapon goes in at this step. r: 0 to 1 picks the hull cell. The cell is picked here, so a late message never changes the fight
+//              { k: 'ship', id, key, seed, m, v, t0, phase }      m: 16 numbers, where the ship is at time t0. v: its speed. phase: 0 to 1, so that the ships do not all step at one moment
+//              { k: 'hit', id, w, r, d, step }                    a weapon goes in at this step. r: 0 to 1 picks the hull cell. The cell is picked here, so a late message never changes the fight: pieces, cells, blasts and fires. Only the way of a flying plate can differ, because a plate sees the broken ships of its own thread and the others as whole
 //              { k: 'drop', id }                                  the ship leaves the battle
 // Out (run):   one packet { f, n, ev } for all steps up to time t. f and n are flat lists, so they move between threads without a copy; give() takes them back. The page reads them with read()
 // A ship that nobody has hit has no simulation at all: the page turns its wheels and guns by itself.
@@ -27,15 +27,16 @@ export class Host {
   take(o) {
     if (o.k === 'class') { this.kinds.set(o.key, { ...o, lists: [o.hull] }); return; }
     if (o.k === 'ship') { const K = this.kinds.get(o.key), s = { ...o, K, m0: o.m, m: Float64Array.from(o.m), sim: null, n: 0, at: 0, hits: [], own: null, r: dice(o.seed * 31 + 7), walls: [] }; this.ships.set(o.id, s); s.solid = { key: K, lists: () => K.lists, matrix: () => s.m, sim: () => s.view }; this.solids.add(s.solid); this.move(s, this.t); return; }
-    const s = this.ships.get(o.id); if (!s) return; if (o.k === 'hit') { s.hits.push(o); if (s.hits.length > 1) s.hits.sort((a, b) => a.step - b.step); } else if (o.k === 'drop') { this.ships.delete(o.id); this.solids.all.splice(this.solids.all.indexOf(s.solid), 1); }
+    const s = this.ships.get(o.id); if (!s) return; if (o.k === 'hit') { s.hits.push(o); if (s.hits.length > 1) s.hits.sort((a, b) => a.step - b.step); } else if (o.k === 'drop') { this.ships.delete(o.id); this.solids.drop(s.solid); }
   }
-  move(s, t) { for (let k = 0; k < 3; k++) s.m[12 + k] = s.m0[12 + k] + s.v[k] * t; }
+  move(s, t) { for (let k = 0; k < 3; k++) s.m[12 + k] = s.m0[12 + k] + s.v[k] * (t - (s.t0 || 0)); }
+  at(t) { for (const s of this.ships.values()) this.move(s, t); this.solids.picture(); } // all ships at the moment of one step, so nothing depends on when the messages come
   give(p) { if (this.pool.length < 6) this.pool.push(p); }
   // the steps up to time t, for at most `limit` ms. Null: nothing happened. more: call it again, there is work left. The limit only splits the work into packets; it never changes what happens
   run(t, limit = Infinity) {
-    const end = performance.now() + limit; if (t !== this.t || !this.moved) { this.t = t; this.moved = true; for (const s of this.ships.values()) this.move(s, t); this.solids.picture(); } this.more = false; let p = null; const L = [...this.ships.values()], n = L.length;
-    for (let i = 0; i < n; i++) { const s = L[(i + this.from) % n]; if (!s.live) { const h = s.hits[0]; if (!h || (h.step + s.phase) * STEP > t) continue; this.begin(s, h.step); }
-      for (let k = 0; (s.n + s.phase) * STEP <= t; k++) { if (performance.now() > end) { this.more = true; this.from = (i + this.from) % n; return p; } if (k > 5) this.late++; p ??= this.packet(); s.solid.stamp = -1; this.step(s, p); } }
+    const end = performance.now() + limit; this.t = t; this.more = false; let p = null; const L = [...this.ships.values()], n = L.length;
+    for (let i = 0; i < n; i++) { const s = L[(i + this.from) % n]; if (!s.live) { const h = s.hits[0]; if (!h || (h.step + s.phase) * STEP > t) continue; this.at((h.step + s.phase) * STEP); this.begin(s, h.step); }
+      for (let k = 0; (s.n + s.phase) * STEP <= t; k++) { if (performance.now() > end) { this.more = true; this.from = (i + this.from) % n; return p; } if (k > 5) this.late++; p ??= this.packet(); this.at((s.n + s.phase) * STEP); this.step(s, p); } }
     if (!p) for (const s of L) if (!s.sim) { s.sim = this.fresh(s); break; } // nothing to do: get the simulation of a whole ship ready, so its first hit costs less
     return p;
   }
