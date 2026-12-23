@@ -5,7 +5,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 ## The look: models with a doubt
 
 - **Seen:** all 393 models of the catalog, one near view and one view at fight distance (the ship is about 100 to 150 pixels long), on software drawing.
-- **Not seen yet:** crew, robots, Precursor things, port and colony parts. The Demiurges get a tag only, because another session changes them.
+- **Crew, robots, Precursor things, ports and scenes:** see "The scenes and the people" below.
 - **How:** one judge (Claude) looked at the pictures. It is an opinion, not a measurement. Some bare shapes of the Navy, the CNG and the Xenoforms can be intended.
 - **Result:** 91 models with a doubt: 34 high, 53 medium, 4 low. 25 of them show it also from far.
 - **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the models without a draft, 12 on each, the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-5.jpg`: the 57 models with a draft, today and draft side by side, same camera.
@@ -103,6 +103,27 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Ayes and Noes | cng-P-station2 | Flat faces: a plain dark spindle | low |  |  | audit-3 |
 | Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
 | Hundred Cousins | spc-P-ship3 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
+
+## The scenes and the people
+
+Seen: 74 saved pictures of the elements of the page (state of 2026-12-23, 04:36 Chicago time), the ten kinds of crew, and the pictures of the port parts. These are saved pictures, not new ones, and one picture for each scene, so a doubt can hide in another moment. Sheet: `previews/westerlund/stills/new/audit-scenes.jpg`. No draft yet.
+
+| Thing | Key | What is wrong | How sure |
+|---|---|---|---|
+| Precursor gate, tunnel | gates-a1 | Flat faces: plain boards in equal steps, nothing shows the size | high |
+| Precursor gate, iris | gates-c1 | Flat faces: very large smooth blades with one line on each edge | high |
+| Wall of scales on a No More Beyond ship | scales-c1 | Repeated boxes: equal square tiles with a square in each | high |
+| Dock hall of the campaign | campaign-a1 | Flat faces: a plain yellow block, two blank white panes | high |
+| Precursor gate, comb | gates-a2 | Repeated boxes: equal boards | medium |
+| Precursor gate, fans | gates-l1 | Flat faces: smooth gray blades | medium |
+| Precursor gate, slit | gates-l2 | Flat faces: smooth walls with few joints | medium |
+| Precursor gate, triangle | gates-l3 | Flat faces: smooth beams with few joints | medium |
+| Living scales of the Xenoforms | scales-a1 | Repeated boxes: equal small plates | medium |
+| Ground of a boarding | raid-a1, raid-c1 | Flat faces: a white deck with few lines | medium |
+| Person without a suit | people | Smooth, soft cloth and skin, like clay | medium |
+
+- **No doubt:** the nine other kinds of crew (the cut stone body of The Congress is intended), port arms, tubes and tanks, rocks, mines, planets, and the capital.
+- **Other session:** the Demiurge ruins and artifacts are plain cut stones on purpose, as far as I can see. Tag only: low.
 
 ## The drafts of the second group
 
