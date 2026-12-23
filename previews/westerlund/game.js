@@ -6,7 +6,7 @@ import { Host } from './game-host.js';
 import { mapView, hereView, tint } from './game-look.js';
 import { ship } from './game-models.js';
 import { isHex, fieldOf } from './game-hex.js';
-import { TABS, GOOD, WHO, pod, contact, tug, revolt, talk, gang, data, redo, said } from './game-panels.js';
+import { TABS, GOOD, WHO, pod, contact, tug, revolt, talk, gang, summary, data, redo, said } from './game-panels.js';
 const $ = (s) => document.querySelector(s), face = $('#face'), hud = $('#hud'), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const el = (tag, o = {}, ...kids) => { const { attr, ...p } = o, e = Object.assign(document.createElement(tag), p); for (const k in attr) e.setAttribute(k, attr[k]); e.append(...kids.filter((k) => k != null)); return e; };
 const SAVE = 'westerlund-game', LOOK = 'westerlund-look', store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
@@ -100,7 +100,7 @@ class Page {
     return `<div class="pan wide"><h3>${esc(p.name)}</h3>${this.who(p.own)}${this.tabs(v, [['trade', 'Trade', this.trade(v, s)]])}${call}${trip}</div>`;
   }
   // the desk: a panel for each joined system that has something to say here
-  tabs(v, first = []) { const L = [...first, ...TABS.map((q) => [q.id, q.name, q.html(v, this.ui)])].filter((q) => q[2]), now = L.find((q) => q[0] === this.tab) || L[0]; return now ? `<div class="seg">${L.map(([k, n]) => `<button data-do="tab|${k}" aria-pressed="${now[0] === k}">${n}</button>`).join('')}</div><div class="body">${now[2]}</div>` : ''; }
+  tabs(v, first = []) { const L = [...first, ...TABS.map((q) => [q.id, q.name, q.html(v, this.ui)])].filter((q) => q[2]), now = L.find((q) => q[0] === this.tab) || L[0]; return now ? `${summary(v)}<div class="seg">${L.map(([k, n]) => `<button data-do="tab|${k}" aria-pressed="${now[0] === k}">${n}</button>`).join('')}</div><div class="body">${now[2]}</div>` : ''; }
   side(v) { return this.desk ? `<div class="pan wide right">${this.tabs(v)}</div>` : v.rescue.signal || v.salvage?.here.length ? `<div class="pan right"><p>${v.rescue.signal ? 'Somebody calls for help here.' : `${many(v.salvage.here.length, 'wreck')} of a fight ${v.salvage.here.length === 1 ? 'drifts' : 'drift'} here.`}</p><button class="two" data-do="desk">Open the desk</button></div>` : ''; }
   trade(v, s) { if (!v.trade.goods) return ''; return `<table><tr><th>Goods</th><th>You have</th><th>In stock</th><th>Credits</th><th></th></tr>${v.trade.goods.map((g) => { const k = g.price / g.usual, have = s.hold[g.id] || 0, nev = g.id === 'nevenite'; return `<tr><td>${g.name}</td><td>${nev ? `${num(have)} kg` : `${t(have)} t`}</td><td>${g.stock > 1e9 ? 'very much' : `${t(g.stock)} t`}</td><td class="${k < .75 ? 'low' : k > 1.15 ? 'high' : ''}">${nev ? num(g.price / 1000) : num(g.price)}</td><td><button data-do="buy|${g.id}|${nev ? 100 : 50000}">Buy ${nev ? '100 kg' : '50 t'}</button><button data-do="sell|${g.id}"${have > 0 && !nev ? '' : ' disabled'}>Sell all</button></td></tr>`; }).join('')}</table><p>The price is for 1 t, for nevenite 1 kg. Green is cheap, orange is expensive.${v.map.places[v.me.at]?.own === 'free' ? ' This is a free port: they take everybody, they pay badly, and thieves live here.' : ''}</p>${contact(v)}`; }
 }
