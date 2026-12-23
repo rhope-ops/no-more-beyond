@@ -9,7 +9,8 @@ import { BASE } from './eco-data.js';
 import { cls } from './game-map.js';
 import { HULLS } from './intel-data.js';
 import { welcome, FIRST } from './game-me.js';
-import { dataOf, LOAN } from './join-yard.js';
+import { dataOf, designOf, LOAN } from './join-yard.js';
+import { PARTS } from './parts.js';
 import { whole, plain, num } from './join-safe.js';
 export const TUG = { days: 20, times: 2, least: 300, debt: 20000, wait: 15 }; // sample. days of stores, times the usual price (and again for each more one before the next port), the most that can be a debt, days with an empty store until the crew calls it alone
 export const WARN = [40, 20, 0], WORN = { each: 10, wear: .02, most: .6 }, SLOW = { fuel: 2, gas: 1.5 };
@@ -51,6 +52,7 @@ function tug(w, my, x) {
 // ---------- modules that make goods. join-yard.js says which ones have somebody at them. They take from the hold, and what they make goes there. They never take the last fifth of a tank, so a workshop does not starve its crew
 export const KEEP = .2;
 const rooms = (w, x) => (x.ask('yard', 'rooms', { ship: w.me.ship, kind: 'maker' }) || []).filter((r) => STEPS[r.step] && r.tonnes > 0).map((r) => ({ ...r, id: r.seat ?? r.id })), tech = (f) => (['uic', 'nmb'].includes(f) ? 'master' : 'usual');
+const viewRooms = (w) => { const d = designOf(w.ships[w.me.ship]); return d ? d.parts.filter(([id, , , op]) => PARTS[id]?.civil && PARTS[id].kind === 'maker' && op).map(([id, x, t = 0, op]) => ({ id: `${id}.${x}.${t}`, name: PARTS[id].name, step: PARTS[id].makes ?? null, form: PARTS[id].form, tonnes: PARTS[id].mass, op })).filter((r) => STEPS[r.step] && r.tonnes > 0) : []; };
 // what one module can do today: { in, out, gas } or { why }
 function today(w, S, T, r) {
   const free = (g) => Math.max(0, (S.hold[g] || 0) - (T[g] || 0) * KEEP), m = { step: r.step, form: r.form || 0, tonnes: r.tonnes, tech: tech(w.me.faction) }, full = make(m); if (free('gas') < full.gas) return { why: 'Too little reactor gas.' }; let k = 1, low = null; for (const g in full.in) { const q = full.in[g] > 0 ? free(g) / full.in[g] : 1; if (q < k) { k = q; low = g; } } if (k < .01) return { why: `It needs ${low}.` };
@@ -91,7 +93,7 @@ const SUPPLY = whole({
   fight(w, my, x, setup) { for (const l of setup.sides) for (const q of l) if (my.ships[q.id] && w.ships[q.id]?.own === 'me' && q.ship) { const S = w.ships[q.id], a = arms(S), n = shots(S), out = empty(w, q.id); q.ship = { ...q.ship, ...(a.known && { ammo: { missiles: Math.min(a.missiles, n.missiles), slugs: Math.min(a.slugs, n.slugs) } }), /* a hull that no builder knows is loaded as always */ ...(out.includes('gas') && { low: true }) }; } },
   // pieces that were fired, or lost with their magazine. slugs only when the fight counts them
   look: (battle, side, id, setup) => { const S = battle.sides?.[side], q = setup.sides[side].find((k) => k.id === id)?.ship; if (!S?.P || setup.sides[side].length > 1 || !q?.ammo) return null; return { missiles: Math.max(0, q.ammo.missiles - S.P.reduce((n, p) => n + (p.stock || 0), 0)), ...(Number.isFinite(S.slugs) && { slugs: Math.max(0, q.ammo.slugs - S.slugs) }) }; },
-  view(w, my) { const S = mine(w); if (!S) return { stores: null, debt: my.debt }; const id = w.me.ship, T = tank(w, id), u = use({ ...facts(S) }), n = shots(S), a = arms(S), known = my.ships[id]; return { stores: STORES.filter((g) => T[g] > 0).map((g) => ({ id: g, name: NAME[g], kg: known ? S.hold[g] || 0 : T[g], tank: T[g], share: known ? share(S, T, g) : 1, days: known ? Math.floor((S.hold[g] || 0) / u[g]) : DAYS[cls(S)] })), ammo: { missiles: a.missiles ? { n: n.missiles, full: a.missiles * ARMS.fights } : null, slugs: a.slugs ? { n: n.slugs, full: a.slugs * ARMS.fights } : null }, empty: known ? empty(w, id) : [], port: port(w, S), debt: my.debt, tugs: my.tugs }; },
+  view(w, my) { const S = mine(w); if (!S) return { stores: null, debt: my.debt, makers: [] }; const id = w.me.ship, T = tank(w, id), u = use({ ...facts(S) }), n = shots(S), a = arms(S), known = my.ships[id], makers = viewRooms(w).map((r) => { const d = today(w, S, T, r); return { id: r.id, name: r.name, step: r.step, form: r.form || 0, on: my.on.includes(r.id), ...(d.why ? { why: d.why } : { in: d.in, out: d.out, gas: d.gas }) }; }); return { stores: STORES.filter((g) => T[g] > 0).map((g) => ({ id: g, name: NAME[g], kg: known ? S.hold[g] || 0 : T[g], tank: T[g], share: known ? share(S, T, g) : 1, days: known ? Math.floor((S.hold[g] || 0) / u[g]) : DAYS[cls(S)] })), ammo: { missiles: a.missiles ? { n: n.missiles, full: a.missiles * ARMS.fights } : null, slugs: a.slugs ? { n: n.slugs, full: a.slugs * ARMS.fights } : null }, empty: known ? empty(w, id) : [], port: port(w, S), debt: my.debt, tugs: my.tugs, makers }; },
 }, repair);
 // whole() gives a question no tools, and this one asks the economy
 const price = (w, my, q, x) => { const S = mine(w); if (!plain(my) || !S || !port(w, S)) return null; const l = lines(w, x, q?.ammo ?? true, Infinity); return { credits: l.reduce((n, o) => n + o.credits, 0), kg: Object.fromEntries(l.map((o) => [o.good, o.kg])) }; };

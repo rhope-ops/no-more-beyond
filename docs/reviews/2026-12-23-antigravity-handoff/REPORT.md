@@ -1,16 +1,119 @@
 # Report of AG
 
-Base: not filled. Last commit: not filled. Time: not filled.
+Base: `7eda4fe86913b706f2096664088aff4ef7fd2228` (`origin/claude/loving-turing-ahimfn`). Last commit: pending AG-A1 commit. Time: 2026-12-23 14:47 CST (America/Chicago).
 
-| Task | State (done, part, not started) | Commits | Command | Result, copied from the output | Not done, not proved |
+| Task | State | Commits | Command | Result, copied from the output | Not done, not proved |
 |---|---|---|---|---|---|
+| AG-A1 | done | pending this commit | `node previews/westerlund/run-tests.mjs --jobs=4` (batches across all 109 files); `python3 tools/check.py --lint`; `node previews/westerlund/run-tests.mjs --jobs=3 game.test game-panels join-supply`; `game-desk.mjs`; `game-meet.mjs`; `game-play.mjs`; browser `supply.work` toggle | Baseline: 96 green, 13 red/no-end, 1484 ok (109 files). After AG-A1: `CHECK PASS: lint ok`; `green 80 s game.test.mjs 49 ok`; `green 81 s join-game.test.mjs 19 ok`; `green 25 s game-panels.test.mjs 3 ok`; `RED 165 s join-supply.test.mjs 21 ok \| not ok 3`. Browser `supply.work`: `SUPPLY.WORK BROWSER CHECK PASS` (`Start` -> `Stop` -> `Start`, saved `on: [ 'refine.4.0' ]`). `game-desk.mjs`: `35 works 15, broken 0`. | `game-desk.mjs` screenshot timed out at 30000 ms under SwiftShader after `works 15, broken 0`. `game-play.mjs` exited at `pace('star map')` (`r.mid` undefined because SwiftShader rendered only 1 frame in 4 s). `join-economy.test.mjs` #2 not yet re-run with `--jobs=1`. |
+| AG-A2 | not started | — | — | — | — |
+| AG-A3 | not started | — | — | — | — |
+| AG-A4 | not started | — | — | — | — |
+| AG-A5 | not started | — | — | — | — |
 
 ## Tests: baseline and now
 
+Baseline run on `7eda4fe86913b706f2096664088aff4ef7fd2228` (4 cores, `--jobs=4`, except `game-long.test.mjs` run with `--jobs=1`): **109 unique test files, 96 green, 13 red/no-end, 1484 ok.** (Batched after a restart and tool 600 s limit; `join-pirates.test.mjs` ran with `--minutes=6`.)
+
+### Red / no-end at baseline vs README §4
+
+| File | State | Time | Ok | Failures (copied) | Compared with README §4 |
+|---|---|---|---|---|---|
+| `join-pirates.test.mjs` | NO END | 360 s | 0 ok | `not ok 1 - 5 years on the real core: each pirate ship is a ship of the world, goods and money balance, small and quick` | expected (did not end on old heads) |
+| `join-economy.test.mjs` | RED | 337 s | 37 ok | `not ok 2 - it writes only its own part, all is plain, and the limits of time and size hold for 3 years` | NEW (green in §4; check with `--jobs=1` in AG-A3) |
+| `join-supply.test.mjs` | RED | 231 s | 21 ok | `not ok 3 - a careful simple player, 20 seeds and 2 years: never empty, never a tug, and stores cost 10 to 20% of all that comes in` | expected (seed 19) |
+| `intel-pair.test.mjs` | RED | 150 s | 7 ok | `not ok 2 - ships that are worth the same are an even fight, and the staff knows it: 3 Union ships for one of No More Beyond, 5 for two of The Congress` | expected (outside AG scope) |
+| `join-salvage.test.mjs` | RED | 97 s | 17 ok | `not ok 1 - cut: ...`, `not ok 5 - repair on the spot, ...`, `not ok 15 - modules: ...`, `not ok 18 - a wreck of a ship from the builder ...` | expected |
+| `pirates-talk.test.mjs` | RED | 97 s | 12 ok | `not ok 2 - no best answer: each of pay, bluff, run and fight is the best somewhere, also when the player may refuse` | expected |
+| `join.test.mjs` | RED | 86 s | 34 ok | `not ok 8 - a new ship: built, boarded, sold for less than it cost` | NEW (not listed in §4) |
+| `join-modules.test.mjs` | RED | 65 s | 24 ok | `not ok 3 - repair: a yard takes credits and machine parts, people on board take parts and more days, and not all` | expected |
+| `join-holdings.test.mjs` | RED | 48 s | 20 ok | `not ok 4 - pirates ask, take a part, and a holding falls only when it was weak before` | expected |
+| `intel-film.test.mjs` | RED | 43 s | 1 ok | `not ok 1`, `2`, `3`, `4`, `5`, `6`, `8` | expected (outside AG scope) |
+| `game-panels.test.mjs` | RED | 31 s | 2 ok | `not ok 1 - every order of a joined system has a control on the page, or a reason why not` | expected (`supply.work`); **GREEN (3 ok) after AG-A1** |
+| `intel.test.mjs` | RED | 27 s | 11 ok | `not ok 1 - the table of odds is the one that the fights give now` | expected (outside AG scope) |
+| `play-world.test.mjs` | RED | 2 s | 12 ok | `not ok 6 - the systems change the ships that fight: crew, enemy and research are in the battle` | NEW (not listed in §4) |
+
+Green at baseline though flagged in §4 old tree: `join-rescue.test.mjs` (18 ok, 198 s), `join-story.test.mjs` (25 ok, 312 s), `game-long.test.mjs` (1 ok, 254 s, `--jobs=1`), `eco.test.mjs` (39 ok, 14 s).
+
+### Baseline browser scripts (on `7eda4fe8`)
+
+- `node game-desk.mjs "$THREE_DIR" /tmp/nmb-desk`: `47 works 15, broken 0`, then `page.screenshot: Timeout 30000ms exceeded.` after `fonts loaded`.
+- `node game-meet.mjs "$THREE_DIR" /tmp/nmb-meet`: exit code `0`; `101 8 errors console Failed to load resource: net::ERR_FAILED`. Forecast shown: `Auto2Wins 0 to 5%`, `Flee3Escapes 95 to 100%`.
+- `node game-play.mjs "$THREE_DIR" --seed=7 --fights=1`: `9.5 new game worker here`, `15.0 pace place: 5 FPS, middle 17 ms, worst 2602 ms, our script 2.2 ms, at most 2 ms, heap 79 MB, picture size 1`, `17.6 You bought 50.0 t of fuel for 185 credits.`, then `TypeError: Cannot read properties of undefined (reading 'toFixed')` at `game-play.mjs:10` inside `pace('star map')` because SwiftShader rendered only 1 frame in 4 s (`l.shift()` left an empty array).
+
+### AG-A1 `supply.work` verification
+
+- `python3 tools/check.py --lint`: `CHECK PASS: lint ok`
+- `node previews/westerlund/run-tests.mjs --jobs=3 game.test game-panels join-supply`:
+  - `green 80 s game.test.mjs 49 ok`
+  - `green 81 s join-game.test.mjs 19 ok`
+  - `green 25 s game-panels.test.mjs 3 ok`
+  - `RED 165 s join-supply.test.mjs 21 ok | not ok 3 - a careful simple player, 20 seeds and 2 years: never empty, never a tug, and stores cost 10 to 20% of all that comes in`
+- Real-browser `supply.work` check (with `refine` fitted via `put(load(me.mods[0]), 'refine', 'person')` and `5000` kg ore, loaded from `localStorage`, Ship tab):
+  - `before: {"text":"Small refinery: stopped. 1,100 kg ore, 0.16 kg gas -> 418 kg plate, 100 kg machine parts a day.Start","label":"Start","do":"x|supply|work|%7B%22id%22%3A%22refine.4.0%22%2C%22on%22%3Atrue%7D"}`
+  - `after Start: {"text":"Small refinery: running. 1,100 kg ore, 0.16 kg gas -> 418 kg plate, 100 kg machine parts a day.Stop","label":"Stop","do":"x|supply|work|%7B%22id%22%3A%22refine.4.0%22%2C%22on%22%3Afalse%7D"} says: The module is updated.`
+  - `saved on list: [ 'refine.4.0' ]`
+  - `after Stop: {"text":"Small refinery: stopped. 1,100 kg ore, 0.16 kg gas -> 418 kg plate, 100 kg machine parts a day.Start","label":"Start","do":"x|supply|work|%7B%22id%22%3A%22refine.4.0%22%2C%22on%22%3Atrue%7D"} says: The module is updated.`
+  - `SUPPLY.WORK BROWSER CHECK PASS`
+- `node game-desk.mjs "$THREE_DIR" /tmp/nmb-desk`: `35 works 15, broken 0`, then `page.screenshot: Timeout 30000ms exceeded.`
+
 ## Tables that were asked for
+
+### Baseline files over 60 s
+
+| File | State | Time | Ok |
+|---|---|---|---|
+| `join-pirates.test.mjs` | NO END | 360 s | 0 ok |
+| `join-economy.test.mjs` | RED | 337 s | 37 ok |
+| `arms.test.mjs` | green | 337 s | 18 ok |
+| `join-story.test.mjs` | green | 312 s | 25 ok |
+| `join-crew.test.mjs` | green | 292 s | 21 ok |
+| `join-leaders.test.mjs` | green | 287 s | 40 ok |
+| `leaders-rise.test.mjs` | green | 274 s | 38 ok |
+| `intel-trail.test.mjs` | green | 262 s | 1 ok |
+| `leaders.test.mjs` | green | 260 s | 35 ok |
+| `game-long.test.mjs` | green | 254 s | 1 ok |
+| `join-supply.test.mjs` | RED | 231 s | 21 ok |
+| `join-lost.test.mjs` | green | 206 s | 1 ok |
+| `join-rescue.test.mjs` | green | 198 s | 18 ok |
+| `intel-war.test.mjs` | green | 191 s | 8 ok |
+| `join-all.test.mjs` | green | 189 s | 11 ok |
+| `intel-plain.test.mjs` | green | 184 s | 1 ok |
+| `intel-news.test.mjs` | green | 181 s | 9 ok |
+| `intel-pair.test.mjs` | RED | 150 s | 7 ok |
+| `game.test.mjs` | green | 142 s | 49 ok |
+| `move-enemy.test.mjs` | green | 135 s | 2 ok |
+| `balance.test.mjs` | green | 127 s | 5 ok |
+| `strength.test.mjs` | green | 126 s | 10 ok |
+| `pirates-war.test.mjs` | green | 120 s | 7 ok |
+| `intel-answer.test.mjs` | green | 118 s | 1 ok |
+| `play.test.mjs` | green | 98 s | 20 ok |
+| `join-salvage.test.mjs` | RED | 97 s | 17 ok |
+| `join-game.test.mjs` | green | 97 s | 19 ok |
+| `pirates-talk.test.mjs` | RED | 97 s | 12 ok |
+| `join.test.mjs` | RED | 86 s | 34 ok |
+| `pirates.test.mjs` | green | 86 s | 14 ok |
+| `fitout.test.mjs` | green | 80 s | 6 ok |
+| `leaders-war.test.mjs` | green | 74 s | 7 ok |
+| `leaders-sides.test.mjs` | green | 73 s | 19 ok |
+| `sandbox-play.test.mjs` | green | 68 s | 10 ok |
+| `port-traffic.test.mjs` | green | 66 s | 5 ok |
+| `battle.test.mjs` | green | 64 s | 64 ok |
+| `join-modules.test.mjs` | RED | 65 s | 24 ok |
+| `port-loads.test.mjs` | green | 62 s | 2 ok |
 
 ## Choices I made
 
+- AG-A1 `join-supply.js`: `game-core.js` calls `view(w, my)` without `x`, so `viewRooms(w)` reads the player ship's design directly via `designOf` (already exported by `join-yard.js`) and `PARTS` (`parts.js`), matching `yard.rooms` (`kind === 'maker' && op`).
+- AG-A1 `game-panels.js`: rendered `v.supply.makers` inside the Ship tab Stores block using existing `h`, `btn`, `GOOD`, `num`, `esc`, and existing `.line` markup (no CSS edits). Values under 1 kg display two decimals so daily reactor gas does not round to `0 kg gas`. Slag is omitted from the player output line.
+- AG-A1 `game-panels.test.mjs`: added a `maker` scene that fits a real `refine` module (`op: 'person'`) and adds ore so both tests in `game-panels.test.mjs` verify `supply.work` end-to-end without weakening any assertion.
+
 ## Needed from Claude
 
+None yet.
+
 ## Faults that I found and did not repair
+
+- Baseline `intel.test.mjs` #1, `intel-film.test.mjs` #1–6 & #8, `intel-pair.test.mjs` #2 (left red per handoff).
+- Baseline `join-economy.test.mjs` #2, `join.test.mjs` #8, `play-world.test.mjs` #6, `join-holdings.test.mjs` #4, `join-modules.test.mjs` #3, `join-salvage.test.mjs` #1/5/15/18, `join-supply.test.mjs` #3, `pirates-talk.test.mjs` #2, `join-pirates.test.mjs` (NO END): queued for AG-A2/AG-A3.
+- `game-desk.mjs` screenshot times out at 30 s under SwiftShader after all 15 desk controls complete (`broken 0`).
+- `game-play.mjs` `pace('star map')` throws when fewer than 2 animation frames complete in 4 s under SwiftShader.

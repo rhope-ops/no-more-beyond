@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { create, open, SYSTEMS } from './game-systems.js';
 import { TABS, PAGE, NONE, pod, contact, tug, revolt, talk, gang, data, redo, said } from './game-panels.js';
 import { ASKS } from './leaders-data.js';
-import { load } from './ship-rules.js';
+import { load, put, save } from './ship-rules.js';
 import { HULLS } from './intel-data.js';
 const all = SYSTEMS.flatMap((s) => Object.keys(s.acts || {}).map((a) => `${s.id}.${a}`));
 const text = (v, ui) => `${TABS.map((t) => t.html(v, ui)).join('\n')}${v.rescue.call ? pod(v) : ''}${v.trade.goods ? contact(v) : ''}${tug(v, ui)}${revolt(v)}${talk(v)}${gang(v, ui)}`;
@@ -25,6 +25,7 @@ function scenes() {
   for (const seed of [1, 2, 3, 5]) { const g = port(seed), at = g.w.me.at, P = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'pir' && g.w.ships[k].state === 'fit'); if (!P) continue; g.w.ships[P].at = at; g.w.sys.me.meet = { ship: P, f: 'pir', n: 1, foe: true, at, size: 0 }; x(g).say('meet', { ship: P, at }); g.drain(); add(`pirates ${seed}`, g); }
   { const g = port(8), at = g.w.me.at, s = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'jsn' && g.w.ships[k].state !== 'wreck'); g.w.ships[s].at = at; g.w.ships[s].state = 'fit'; g.w.ships[s].wear = 0; const H = HULLS[g.w.ships[s].hull], i = H.parts.findIndex((q) => q.kind === 'gun'), q = H.parts[i]; x(g).give(s, 'me'); g.w.ships[s].gone = [i]; x(g).say('module.saved', { ship: null, at, part: q.part, share: q.share, hurt: .2, kg: 4e4, tier: 'basic', cls: 0, level: 1, fleet: 'exu', from: 'a test' }); g.drain(); add('modules', g); }
   { const g = port(6); const id = g.w.me.ship; x(g).lose(id, 'a test', { pods: true }); g.drain(); add('pod', g); }
+  { const g = port(9), s = g.w.ships[g.w.me.ship], d = put(load(s.mods[0]), 'refine', 'person'); if (d) { x(g).fit(g.w.me.ship, [save(d), ...s.mods.slice(1)]); x(g).make(g.w.me.ship, 'ore', 5000); add('maker', g); } }
   return L;
 }
 test('every order of a joined system has a control on the page, or a reason why not', () => {
