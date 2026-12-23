@@ -2,9 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bill, build, refit, sells, prize, place, insideOf } from './ship-yard.js';
-import { fromScreen, sheet, put } from './ship-rules.js';
+import { fromScreen, sheet, put, save, load } from './ship-rules.js';
 import { PARTS } from './parts.js';
 import { SLIP } from './build-data.js';
+import { START as KNOWN } from './research.js';
 import { START, LARGE, EXAMPLES, totals } from './show-panels-build.js';
 const d = fromScreen(START), L = fromScreen(LARGE);
 test('the price is that of the screen, and the goods weigh what the ship weighs, without what is loaded', () => { for (const s of [START, LARGE, ...EXAMPLES]) { const q = fromScreen(s), b = bill(q), T = totals(s); assert.ok(Math.abs(b.credits - T.cost) <= 40, `${b.credits} ${T.cost}`); const load = q.parts.reduce((n, [id]) => n + PARTS[id].mass * 1000 * ({ cargo: .85, tank: .7 }[id] || 0), 0), kg = Object.values(b.goods).reduce((a, x) => a + x, 0); assert.ok(Math.abs(kg + load - sheet(q).tonnes * 1000) < 1000, `${kg + load}`); } });
@@ -23,4 +24,6 @@ test('a wreck: a part that is gone gives nothing back, and to strip a prize is n
   for (let k = 0; k < 40; k++) { const h = d.parts.map((_, i) => ((i * 7 + k * 3) % 11) / 10), q = refit(armor(d), armor(bare), { hurt: h, captured: true }), only = prize({ ...d, armor: [], parts: [d.parts[at]] }, [h[at]]); assert.ok(q.credits >= -only.worth, `${k}`); }
 });
 test('armour counts in the price of a prize: to take it off first earns nothing', () => { for (const s of [d, L]) { const bare = { ...s, armor: [] }, strip = -refit(s, bare, { captured: true }).credits; assert.ok(strip > 0); assert.ok(Math.abs(strip + prize(bare).worth - prize(s).worth) <= 1); } });
-test('a yard builds a human copy only when a laboratory knows it', () => { const q = put({ ...d, armor: [], parts: d.parts.filter(([id]) => !['cargo', 'tank', 'berths', 'laser', 'shield0'].includes(id)) }, 'scales', 'machine'), b = put(put(q, 'berths'), 'laser'); assert.match(build(b).why, /laboratory/); assert.ok(build(b, { knows: new Set(['scales']) }).ok, build(b, { knows: new Set(['scales']) }).why); });
+test('a yard builds a human copy only when a laboratory knows it', () => { const q = put({ ...d, armor: [], parts: d.parts.filter(([id]) => !['cargo', 'tank', 'berths', 'laser', 'shield0'].includes(id)) }, 'scales', 'machine'), b = put(put(q, 'berths'), 'laser'); assert.match(build(b).why, /laboratory/); const all = new Set([...KNOWN.nmb, 'scales']); assert.ok(build(b, { knows: all }).ok, build(b, { knows: all }).why); });
+test('a yard that knows only basic parts does not build a ship with better ones', () => { assert.match(build(L, { knows: KNOWN.own }).why, /laboratory/); assert.ok(build(L, { knows: KNOWN.jsn }).ok, build(L, { knows: KNOWN.jsn }).why); const cells = put({ ...d, armor: [], parts: d.parts.filter(([id]) => !['laser', 'cargo'].includes(id)) }, 'emp', 'machine'); assert.match(refit({ ...d, armor: [] }, cells, { knows: KNOWN.own }).why, /laboratory/); });
+test('once a prize, always a prize: an empty refit does not wash it, also after a save', () => { const c = { ...d, armor: [] }, bare = { ...c, parts: c.parts.filter(([id]) => id !== 'laser') }, first = refit(c, c, { captured: true }); assert.ok(first.design.prize); const own = load(save(first.design)); assert.ok(own.prize); assert.equal(refit(own, bare).credits, -Math.round(PARTS.laser.cost * .35)); assert.equal(refit(c, bare).credits, -Math.round(PARTS.laser.cost * .5)); assert.ok(refit(own, bare).design.prize); });
