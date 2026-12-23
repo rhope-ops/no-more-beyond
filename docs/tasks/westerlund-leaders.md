@@ -126,9 +126,14 @@
 | give | a faction that likes the player little, news of small price |
 | keep | a kill of a friend's ship (blame), a drawing or a find (nobody else has it) |
 
-**Step 2, later:** leave a part out, lie (kept apart from the facts until an own report comes), a leader who wants the thing handed over, spies, and the same trade among the factions.
-**Decided:** a leader of the Combine who keeps a find is not late until it comes out. The player who leads f gets no pay from f.
-**Test.** A deed away from all eyes: standing, doors, routes and money equal to a game without it. Each case of the table. Nothing twice, also after the news was forgotten. 200 random chains: never above the cap, books in balance. Sale to the Navy or the Spacers does not reach the victim by itself. Kept news comes out in some seeds, and costs more when it mattered more. Routes with deeds away from f, told and not told. Save under 100 KB; save and load.
+**Step 2** (built 2026-12-23, repaired after a fresh review of the plan: 7 MAJOR, all taken in). Numbers: `NEWS`.
+1. *Leave a part out* (`less: true`; find, place, fleet): .25 of price and trust, no place and no name in `news.passed`. The rest can follow one time for .75. It counts as told for the price of others. Crew and spies can still tell the rest: half the blame. Not for a module or a drawing: half the money for nothing would be a gift to the player.
+2. *Lie* (`claim: { size, about }`; a kill that the player really made): price and thanks by the claim. It never enters the files, so it counts for no route, promise or duty, and it waits in `C.lies` for a year. It comes out by any report of the same deed, by crew, by chance (4 % each 10 days), and at once when f knows the deed already: `broke`, .6 to 2. Measured over a year with 12 reports (10 seeds): truth 69,120 cr and standing 85, lies 138,240 cr and standing -67.
+3. *Hand it over*: who reports a module to the own people can be asked for it (`news.claim` { f, id, ref, until }). `module.gone` { to: f }: `kept`, in place of the thanks for a gift. On the last day without it: `broke`. `lost`: forgiven. f does not learn before the last day that it went elsewhere.
+4. *Thieves and spies*: one throw for each faction in 10 days. Thieves take a drawing (.3 x `TRADE[f].steals` of research.js: the ASI in 17 of 20 games in a year). Spies of the own faction find what matters most among what is kept (3 %: 14 of 20 games in a year with news that matters).
+5. *Factions among each other*: a faction keeps from its friend what its own man did to that friend. One that lives by profit (No More Beyond; the Federation under greedy rulers) gives no report away: each 9 days it sells the best one to each friend or payer, never to an enemy, for 5,000 cr of real money (`news.trade`).
+6. *The ASI buys Xenoform parts* (asked by the interface session): ask `bid { f }`, acts `hold { f }` and `part { f, n }`. 45,000 cr for a part, half of that more for each silence, after 2 to 5 silences it wants no more; 3 parts in 60 days.
+Also: tolls (`C.tolls`) and loans (`C.debts`) are two debts with two days. `game-me.js` still keeps its own book of tolls: the world session changes that.
 
 ## State (2026-12-23)
 

@@ -6,14 +6,14 @@ import { spot, dice, hash, might } from './intel.js';
 import { STYLE, HOPDAYS } from './intel-data.js';
 import { NEWS, FACTION, DEEDS, GATES, CUTS, WORDS, GOOD, BAD, BOUNTY, HUNT, PROMISE, KEEP, NAMES } from './leaders-data.js';
 import { heard, feels, link } from './leaders-sides.js';
-import { hold } from './leaders-news.js';
+import { hold, shares } from './leaders-news.js';
 import { rnd, clamp, sum, best, leaders, head, say, isMe, tell, source } from './leaders.js';
 
 // ---- the truth, and who saw it
 // a short name for a report: the save holds it many times. The long name throws the dice, so that no other deed can move them
 const brief = (d, long) => `${d.toString(36)}.${(hash(long) % 2176782336).toString(36)}`;
 export function deed(C, war, d) {
-  const D = DEEDS[d.kind]; if (!D) throw new Error(`No deed "${d.kind}" in leaders-data.js.`); const same = C.truth.filter((x) => x.d === C.day && x.kind === d.kind && x.to === (d.to ?? null) && x.site === (d.site ?? null)).length, long = `${C.day}/${d.kind}/${d.to ?? '-'}/${d.site ?? '-'}/${same}`, t = { key: brief(C.day, long), d: C.day, kind: d.kind, to: d.to ?? null, for: d.for ?? null, site: d.site ?? null, size: Math.round((d.size ?? 1) * 100) / 100, left: d.left ?? true, hid: !!d.hid, near: d.near || [], family: d.family ?? null, power: Math.round(C.me.power * 100) / 100, body: C.me.body, robots: C.me.robots, sworn: C.me.sworn };
+  const D = DEEDS[d.kind]; if (!D) throw new Error(`No deed "${d.kind}" in leaders-data.js.`); const name = `${d.kind}/${d.to ?? '-'}/${d.site ?? '-'}`; if (!C.today) { C.today = { d: C.day, n: {} }; for (const x of C.truth) if (x.d === C.day) { const k = `${x.kind}/${x.to ?? '-'}/${x.site ?? '-'}`; C.today.n[k] = (C.today.n[k] ?? 0) + 1; } } /* an old save */ if (C.today.d !== C.day) C.today = { d: C.day, n: {} }; const same = C.today.n[name] ?? 0, long = `${C.day}/${name}/${same}`; C.today.n[name] = same + 1; const t = { key: brief(C.day, long), d: C.day, kind: d.kind, to: d.to ?? null, for: d.for ?? null, site: d.site ?? null, size: Math.round((d.size ?? 1) * 100) / 100, left: d.left ?? true, hid: !!d.hid, near: d.near || [], family: d.family ?? null, power: Math.round(C.me.power * 100) / 100, body: C.me.body, robots: C.me.robots, sworn: C.me.sworn };
   if (Object.hasOwn(NEWS.deeds, d.kind)) { const [kind, part] = NEWS.deeds[d.kind]; hold(C, { kind, about: t.to ?? (d.kind === 'xenokill' ? 'xft' : null), ref: t.key, place: t.site, size: t.size * part, note: noteOf(t) }); } if (C.out && t.to) C.out.push(['player.deed', { to: t.to, deed: t.kind, size: t.size }]); C.truth.push(t); if (C.truth.length > KEEP.truth) C.truth.splice(0, C.truth.length - KEEP.truth); news(C, war, t, long); return t.key;
 }
 const second = (src) => ['bought', 'sold', 'crew', 'leak'].includes(src); // somebody else told it: it says nothing about the player's strength, and it does not go on to others. An own witness comes after it and knows more
@@ -58,7 +58,7 @@ export function arrive(C, war, m) {
 }
 function spread(C, war, m, n) {
   if (!pass[m.src] || !war) return; if (STYLE[m.f].shares) for (const g of C.fs) if (g !== m.f && !war.foes[m.f]?.has(g)) queue(C, { f: g, src: 'shared', conf: m.conf * .9, due: C.day + 1, note: { ...n } });
-  for (const g of C.fs) if (g !== m.f && C.ties[pair(m.f, g)]?.kind === 'alliance') queue(C, { f: g, src: 'ally', conf: m.conf * .9, due: C.day + 2, note: { ...n } });
+  for (const g of C.fs) if (g !== m.f && C.ties[pair(m.f, g)]?.kind === 'alliance' && shares(C, m.f, g, n)) queue(C, { f: g, src: 'ally', conf: m.conf * .9, due: C.day + 2, note: { ...n } });
 }
 export const pair = (a, b) => [a, b].sort().join('|');
 // when each leader of that faction hears it. L.knows holds only what differs from the day it came home (-1: never), so a new leader has read all files of the house.
@@ -119,7 +119,7 @@ export function count(C, war) { C.might = {}; for (const f of C.fs) C.might[f] =
 // null: not a promise that anybody would take
 export function promise(C, id, p) { const L = C.L[id], days = Math.round(p.days ?? 60), open = C.promises.filter((x) => !x.done && x.f === L.f); if (!!p.do === !!p.not || (p.do ? !PROMISE.do.includes(p.do) : !PROMISE.not.includes(p.not)) || [p.to, p.for].some((g) => g != null && !C.fs.includes(g)) || !(days >= PROMISE.days[0] && days <= PROMISE.days[1]) || open.length >= PROMISE.open || open.some((x) => x.who === id || x.do === (p.do || null) && x.not === (p.not || null))) return null; const q = { id: `${C.day}-${id}-${C.promises.length}`, who: id, f: L.f, made: C.day, by: C.day + days, do: p.do || null, not: p.not || null, to: p.to ?? null, for: p.for ?? null, done: null, hit: null }, old = C.truth.filter((t) => t.d === C.day && t.kind === (p.do || p.not)).map((t) => t.key); if (old.length) q.skip = old; /* what was done before the word was given */ C.promises.push(q); return q; }
 export function oaths(C) {
-  for (const f in C.debts) if (C.day > C.debts[f].by) { direct(C, f, 'broke', 1.6, 'debt', C.L[C.debts[f].who] ? C.debts[f].who : null); tell(C, f, 'broke', C.debts[f].loan ? 'A loan is not paid back.' : 'A debt at their gates is not paid.'); delete C.debts[f]; } C.promises = C.promises.filter((p) => !p.done || C.day - p.by < KEEP.promises); if (C.promises.length > KEEP.oaths) { const done = C.promises.filter((p) => p.done); C.promises = C.promises.filter((p) => !p.done || done.indexOf(p) >= done.length - KEEP.oaths); }
+  for (const f in C.debts) if (C.day > C.debts[f].by) { direct(C, f, 'broke', 1.6, 'debt', C.L[C.debts[f].who] ? C.debts[f].who : null); tell(C, f, 'broke', 'A loan is not paid back.'); delete C.debts[f]; } for (const f in C.tolls) if (C.day > C.tolls[f].by) { direct(C, f, 'broke', 1.6, 'toll', C.L[C.tolls[f].who] ? C.tolls[f].who : null); tell(C, f, 'broke', 'A debt at their gates is not paid.'); delete C.tolls[f]; } C.promises = C.promises.filter((p) => !p.done || C.day - p.by < KEEP.promises); if (C.promises.length > KEEP.oaths) { const done = C.promises.filter((p) => p.done); C.promises = C.promises.filter((p) => !p.done || done.indexOf(p) >= done.length - KEEP.oaths); }
   for (const p of C.promises) { if (p.done) continue; const hit = p.hit != null, end = (done) => { p.done = done; direct(C, p.f, done, done === 'broke' ? 1.4 : PROMISE.worth[p.do ? 'do' : 'not'], p.id, C.L[p.who] ? p.who : null); tell(C, p.f, done, done === 'kept' ? 'A promise is kept.' : 'A promise is broken.', p.who); };
     if (p.do) { if (hit) end('kept'); else if (C.day > p.by + PROMISE.grace) end('broke'); } else if (hit) end('broke'); else if (C.day > p.by + PROMISE.grace) end('kept'); }
 }
