@@ -19,8 +19,8 @@ export const DEEDS = {
 // kinds that only other sessions report. abandon: a call for help that was heard and not answered. strip: goods taken from the dead
 Object.assign(DEEDS, { abandon: { to: -.5, mercy: -.8 }, strip: { to: -.25, law: -.3, profit: .2 } });
 // how the names of the rescue session (do) and of the law of the pirates session (crime) map to the deeds above. A name that is not here counts as `other`
-export const NAMES = { rescued: 'save', 'left-to-die': 'abandon', 'handed-over': 'sell', 'robbed-pod': 'rob', 'bodies-home': 'help', 'bodies-left': 'abandon', 'bodies-robbed': 'rob', 'stripped-wreck': 'strip', 'took-ship': 'rob', 'gave-ship-back': 'gift', 'core-returned': 'save', 'core-sold': 'sell', 'debt-paid': 'kept', 'debt-broken': 'broke', murder: 'kill', piracy: 'rob', robbery: 'rob', theft: 'rob', smuggling: 'smuggle', attack: 'attack', other: 'strip' };
-export const KEEP = { log: 150, news: 26, truth: 40, promises: 200 }; // how much a save holds: entries, news for each faction, deeds, days of old promises
+export const NAMES = { rescued: 'save', 'left-to-die': 'abandon', 'handed-over': 'sell', 'robbed-pod': 'rob', 'bodies-home': 'help', 'bodies-left': 'abandon', 'bodies-robbed': 'rob', 'stripped-wreck': 'strip', 'took-ship': 'rob', 'gave-ship-back': 'gift', 'core-returned': 'save', 'core-sold': 'sell', 'debt-paid': 'kept', 'debt-broken': 'broke', murder: 'kill', piracy: 'rob', robbery: 'rob', theft: 'rob', smuggling: 'smuggle', attack: 'attack', demand: 'strip', killing: 'kill', slavery: 'kill', graves: 'rob', desertion: 'betray', tech: 'smuggle', other: 'strip' };
+export const KEEP = { log: 100, news: 26, truth: 25, promises: 200 }; // how much a save holds: entries, news for each faction, deeds, days of old promises
 export const GOOD = ['help', 'save', 'food', 'serve', 'gift', 'spare', 'hand', 'trade'], BAD = ['attack', 'destroy', 'rob', 'kill', 'betray', 'broke', 'sell', 'abandon', 'strip'];
 
 // ---- how the factions look at each other before anybody does anything, -1 to 1. Leaders differ round it
@@ -142,6 +142,7 @@ export const DUTIES = {
   cng: ['No robot and no AI serves you.', 'The House votes on each question.'], mma: ['You hunt, or you are food.', 'The Reach signs no treaty.'], asi: ['Nothing binds you, and nothing protects you.'],
 };
 export const DUES = { spc: { every: 90, taxes: .1 }, nmb: { every: 90, money: 400000 }, uic: { every: 30 }, mma: { every: 60 }, cng: { every: 30 }, exu: {}, gfd: {}, jsn: {}, asi: {} };
+// per and please went from .6 and .15 to these when a decree could no longer be repeated on one day: with fewer orders each one must weigh more, or nobody ever falls
 export const PLOT = { per: 1.1, please: .3, heal: .002, at: 1, loved: 65 }; // unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
 
 // ---- between factions. signs: false = it signs no treaty (the Reach: an assumption)
@@ -162,5 +163,5 @@ export const SIDES = {
   asi: {},
 };
 // floor: no side falls below it. calm: share of the way back to the middle in one day. blame, praise: what a defeat takes from the side that rules, and a victory gives it. tired: what each day in the first seat takes from it. top: strength from which a side tries for the first seat, each `try` days with `luck`. back: what 100,000 cr do. out: chance in ten days that a secret comes out. dig: cr for a search, find: its chance. fall: what a scandal takes. deed: what one deed of the player does
-// rest: days before the same decree can be given again. most: secrets in the save. fades: what is left of the money after a day, for the next payment
+// rest: days before the same decree can be given again, and before a liked one calms the sides again. most: secrets in the save. fades: what is left of the money after a day, for the next payment
 export const PARTY = { floor: .1, calm: .003, blame: .1, praise: .06, tired: .0012, top: .52, try: 30, luck: .25, back: .3, out: .04, rest: 10, most: 40, fades: .995, dig: 60000, find: .5, fall: .5, incite: .3, least: 20000, deed: .05, harm: 5 };

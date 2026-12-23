@@ -56,4 +56,5 @@
 
 - Built: part 1 (`leaders.js`, `leaders-know.js`, `leaders-talk.js`, `leaders-rise.js`, `leaders-war.js`) and part 2 (`leaders-sides.js`). Tables: `leaders-data.js`. Tests: `leaders*.test.mjs`; `LEADERS_SEEDS=200` for the long run.
 - Other than planned: `expose()` needs proof that the player pays for (`dig()`), not a known deed. `conf` below .3 is blamed on nobody. Vassals follow their lord each day.
-- Open: the traits and names of the crew session (`source.person`), its own dice and witnesses in the world contract (`join-leaders.js`, not written yet), and no screen. All numbers are samples.
+- Seams that are agreed: rescue and law send facts to `report()`; the law of the pirates session gives the price on the player (`source.wanted`) and takes a pardon (`source.pardon`); the run session reads `hunts(C)` and decides what the hunters do; the campaigns session calls `questStep()` and `seat()`.
+- Open: `join-leaders.js` for the world contract (version 2 allows `x.r(key)` and gives the witnesses), names and traits of the crew session (`source.person`), and a screen. All numbers are samples.

@@ -2,9 +2,9 @@
 //   reach(C, war, id, { at })              { ok, how, cost, why }. at: the place where the player is (a site of the war)
 //   visitors(C)                            leaders who come to the player or call: [{ id, f, wants, why }]
 //   audience(C, war, id, { at })           opens it and takes the cost: { ok, left } or { ok: false, why }
-//   ask(C, war, id, what, { with, offer }) offer: { money, xenotech, demi, news, promise: { do | not, to, days } }. Gives { yes, why, short }: short = the points that are missing
+//   ask(C, war, id, what, { with, offer }) offer: { money, xenotech, demi, promise: { do | not, to, days } }. Gives { yes, why, short }: short = the points that are missing
 import { FACTION, LICENCE, CONTACT, ASKS, OFFERS, HUNT, RIVAL, LOAN, GIFT } from './leaders-data.js';
-import { head, isMe, say, sum, clamp, tell, relation } from './leaders.js';
+import { head, isMe, say, sum, clamp, tell, relation, source } from './leaders.js';
 import { opinion, stance, hates, liaison, trust, promise, deed, known, direct } from './leaders-know.js';
 const no = (why) => ({ ok: false, why });
 export const pays = (C, n) => { if (!(n >= 0) || C.me.money < n) return false; C.me.money -= n; return true; };
@@ -44,7 +44,7 @@ export function ask(C, war, id, what, { with: g = null, gate = null, offer = {} 
   if (what === 'calloff' && !C.hunts[f]) return { yes: false, why: 'We do not hunt you.' }; if (what === 'calloff') plus += O.fear * 40; if (what === 'pardon') plus += L.values.mercy * 20; if (what === 'vote' && C.ways[f]?.rival === id) return { yes: false, why: 'That seat is mine.' };
   const have = O.value * .7 + w + plus - (what === 'calloff' ? 0 : held), short = Math.round((cost - have) * 10) / 10; if (short > 0) return { yes: false, why: w > 0 ? 'It is not enough.' : 'No.', short };
   let p = null; if (offer.promise) { p = promise(C, id, offer.promise); if (!p) return { yes: false, why: 'That promise is worth nothing to me.' }; } if (offer.money) pays(C, offer.money); if (offer.xenotech) C.me.xenotech -= offer.xenotech; if (offer.demi) give(C, war, f); const until = C.day + (A.lasts || 0);
-  if (what === 'pardon') { for (const [q] of say(C, f)) if (!isMe(q) && (q === L || relation(C, q, L) > 0 || L === head(C, f))) q.pardon = C.day; } if (what === 'licence') C.grants[`${f}|${gate || 'trade'}`] = { until, by: id }; if (what === 'protection') C.grants[`${f}|protection`] = { until, by: id }; if (what === 'calloff' && C.hunts[f]) C.hunts[f].rest = until;
+  if (what === 'pardon') { source.pardon?.(f); for (const [q] of say(C, f)) if (!isMe(q) && (q === L || relation(C, q, L) > 0 || L === head(C, f))) q.pardon = C.day; } if (what === 'licence') C.grants[`${f}|${gate || 'trade'}`] = { until, by: id }; if (what === 'protection') C.grants[`${f}|protection`] = { until, by: id }; if (what === 'calloff' && C.hunts[f]) C.hunts[f].rest = until;
   if (what === 'peace' || what === 'war') { const l = say(C, f), k = l.find(([q]) => q === L)[1] / sum(l, (x) => x[1]); C.push[`${f}|${g}`] = clamp((C.push[`${f}|${g}`] || 0) + (what === 'peace' ? 1 : -1) * (.35 + .65 * k), -1.5, 1.5); } // one leader speaks for it. The faction decides (leaders-war.js)
   if (what === 'vote') L.votes = until; if (what === 'loan') { C.me.money += A.money; C.debts[f] = { sum: Math.round(A.money * LOAN.rate), by: until, who: id }; } if (what === 'invite') C.invites[f] = until; return { yes: true, why: 'Yes.', promise: p?.id ?? null, mission: what === 'mission' ? { f, for: f, by: id, aim: L.aims[0] } : null };
 }
