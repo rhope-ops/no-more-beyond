@@ -61,11 +61,11 @@ Rules of 2026-12-23 (order of the coordinator, all in `battle.js`; `play-choice.
 |---|---|---|---|
 | open (c1) | 66 to 78%, mean 72% | 31 to 37%, mean 33% | about 55% |
 | rocks (l1) | 65 to 83% | 27 to 39% | 60 to 70% |
-| ambush (a1) | 78 to 87% | 19 to 25% | about 37% |
+| ambush (a1) | 78 to 87% | 19 to 29% | about 37% |
 | start ship (yard1) | 76 to 81% | 24 to 28%, mean 25% | about 58% |
-| large ship (yard2) | 68 to 74%, mean 70% | 30 to 33%, mean 32% | about 48% |
+| large ship (yard2) | 78 to 83%, mean 81% | 26 to 34%, mean 31% | about 50% |
 
-The start ship has one laser and, since 2026-12-23, a small shield. Its first enemy has a fifth of the usual arms, aims at the drives, sends no boarders and leaves early (`RAIDER`). Before the shield no enemy gave both goals. The enemy of yard2 flies the same way since `exu-P-role5` has two inner guns; it has 40% of the usual arms and leaves when a tenth of its power is gone. In a1 most fights that auto does not win are draws (about 70% of all), as before. The numbers of the shield, and why auto in yard2 was at 15 to 18% before, are in `westerlund-small-shield.md`. In the open and in both yard places the start distance changes by up to 25% (yard1: 40%) from game to game (`vary`; the first game has the distance of the place), and the choice screen counts its trials at the distance of the fight that it shows. Reason: without it a small change of the enemy flipped most fights. At one fixed distance an escape is often all or nothing.
+The start ship has one laser and, since 2026-12-23, a small shield. Its first enemy has a fifth of the usual arms, aims at the drives, sends no boarders and leaves early (`RAIDER`). Before the shield no enemy gave both goals. The enemy of yard2 flies the same way since `exu-P-role5` has two inner guns; it has 40% of the usual arms and leaves when a tenth of its power is gone. In a1 most fights that auto does not win are draws (about 70% of all), as before. The numbers of the shield, and why auto in yard2 was at 15 to 18% before, are in `westerlund-small-shield.md`. In the open and in both yard places the start distance changes by up to 25% (yard1 and yard2: 40%) from game to game (`vary`; the first game has the distance of the place), and the choice screen counts its trials at the distance of the fight that it shows. Reason: without it a small change of the enemy flipped most fights. It helps, but it does not cure: in c1 the result by hand still falls from 85 to 58% between a mass of 1.18 and 1.22, so count again after each change of a rule. At one fixed distance an escape is often all or nothing.
 - Price: the usual plan of a good captain wins 85% against the Federation and 81% against the Reach (47 and 53% before). Their own habits must get stronger, not their mass.
 
 Not done: small groups, the frame rate on a graphics card, a test with a person.
