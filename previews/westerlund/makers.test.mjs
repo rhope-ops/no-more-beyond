@@ -111,4 +111,13 @@ test('head 2: studying unlocks maker shapes, craft topics unlock grades, built g
   const beforeN = w.sys.yard.mods.length;
   loose(w, w.sys.yard, x, w.me.ship, [bm]);
   assert.equal(w.sys.yard.mods.length, beforeN);
+  // Regression: a non-built saved module occupying bm.seat must not be silently deleted by a built refit
+  w.sys.yard.jobs = [];
+  w.ships[w.me.ship].state = 'fit';
+  const savedMark = { part: 'laser', share: 1, level: 3, maker: 'cng', grade: 3, perk: 'a', hurt: 0, kg: 60000, fleet: 'cng', from: 'keep-me', mine: false, seat: 'laser.10.2' };
+  w.sys.yard.fitted[w.me.ship] = [savedMark];
+  const clash = g.act('yard', 'refit', { design, built: [{ seat: 'laser.10.2', maker: 'cng', grade: 2 }] });
+  assert.equal(clash.ok, false);
+  assert.match(clash.why, /saved module/);
+  assert.equal(w.sys.yard.fitted[w.me.ship][0].from, 'keep-me');
 });
