@@ -102,7 +102,7 @@ export class Game {
 
   view() { const { w } = this, o = { day: w.day, seed: w.seed, fight: w.fight }; for (const s of this.systems) if (s.view) o[s.id] = s.view(this.see(s.id), w.sys[s.id]); return o; }
   save() { finite(this.w); return JSON.stringify(this.w); }
-  static load(text, o) { const w = JSON.parse(text); if (w.v !== VERSION) throw new Error(`This save has version ${w.v}. The game reads version ${VERSION}.`); return new Game({ ...o, w }); }
+  static load(text, o) { const w = JSON.parse(text); if (w.v !== VERSION) throw new Error(`This save has version ${w.v}. The game reads version ${VERSION}.`); for (const p in w.places) w.places[p].pos = centre(w, w.places[p].hex); /* it follows from the hex, also when a new version gives a hex another width */ return new Game({ ...o, w }); }
   // kg and credits: all that was made is in a store or was used. Gives the largest error, as a share
   balance() { const { w } = this, has = {}; for (const H of [...Object.values(w.places).map((p) => p.store), ...Object.values(w.ships).map((s) => s.hold)]) for (const g in H) has[g] = (has[g] || 0) + H[g]; has.credits = Object.values(w.money).reduce((a, b) => a + b, 0); let bad = 0; for (const g of new Set([...Object.keys(has), ...Object.keys(w.book)])) { const b = w.book[g] || { made: 0, used: 0 }; bad = Math.max(bad, Math.abs(b.made - b.used - (has[g] || 0)) / Math.max(1, b.made)); } return bad; }
 }
