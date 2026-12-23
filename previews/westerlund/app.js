@@ -14,6 +14,7 @@ import { dress, UNIT } from './colony.js';
 import { paintShip, bare } from './livery.js';
 import { makeWorld, setting } from './world.js';
 import { OwnFire } from './own-fire.js';
+import { gunSound } from './sound-fight.js';
 import { canLaunch, makeWing } from './launch.js';
 import { STATES as LIFE, States } from './states.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -209,7 +210,7 @@ function act(dt) {
   if (living()) { if (on) { const n = life.s.length(life.id); if (n && life.play) { life.x = Math.min(1, life.x + sec / n); if (life.x === 1) life.play = false; life.s.at(life.x); } life.s.step(sec); if (life.play && (life.dark = (life.dark || 0) + sec) > .2) { life.dark = 0; R.shadowMap.needsUpdate = true; } go = true; } if (on || dirty) lifeLine(); }
   else for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
   if (S.view === 'one') { const b = shown[0].userData.box, d = Math.max(b.min.distanceTo(allBox.min), b.max.distanceTo(allBox.max)); if (d > .5) { const k = on ? 1 - Math.exp(-sec * 2.6) : 1; allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (d < 1) allBox.copy(b); light(allBox); dirty = true; } }
-  if (own && on && own.step(sec)) { go = true; dirty = true; }
+  if (own && on && own.step(sec)) { go = true; dirty = true; } if (own?.told.length) for (const [w, k] of own.told.splice(0)) { const q = gunSound(w, k, S.f.slice(3)); if (q) sound.say(...q); }
   if (wing && on && !wing.over) { const was = wing.line; wing.step(sec); wing.play(sound); if (wing.line !== was) status(wing.line); go = true; dirty = true; }
   if (world && on) world.userData.step(shown[0].userData.st.t);
   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
@@ -351,7 +352,7 @@ function player(file, label, right, name) { const b = el('button', { className: 
 au.addEventListener('timeupdate', () => { if (on) $('i', on).style.width = `${au.currentTime / (au.duration || 1) * 100}%`; }); au.addEventListener('ended', stop);
 const secs = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 // form: 'full' is a complete track, without it the piece is a sketch. version 2 was made after the notes on version 1, which stays beside it
-function piece(m, title, label, d) { const n = m.version > 1 ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`), el('p', { textContent: `${m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }
+function piece(m, title, label, d) { const n = m.version > 1 && !m.part ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`), el('p', { textContent: `${m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }
 fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replaceChildren(...CUES.map(([id, title, sub]) => el('div', { className: 'cue' }, el('div', {}, el('h3', { textContent: title }), el('p', { textContent: sub })), ...(M.some((x) => x.cue === id && x.form !== 'full') ? DIRECTIONS : []).map(([d, dn]) => { return el('div', { className: 'pieces' }, ...M.filter((x) => x.cue === id && x.form !== 'full' && DIR_SLUG[x.direction] === d && !OUT.has(`music-${id}-${d}${x.version > 1 ? `-${x.version}` : ''}`)).map((m) => piece(m, title, dn, d))); }), ...M.filter((x) => x.cue === id && x.form === 'full').map((m) => el('div', { className: 'whole' }, piece(m, title, m.part || 'Full track', 'full')))))); paint(); noteSync(); }).catch(() => { $('#cues').textContent = 'The music is not on this page yet.'; });
 soundRows().then((X) => { $('#fx').replaceChildren(...SOUNDS.flatMap(([g, head]) => { const l = [...new Set(X.filter((x) => (x.group || '') === g).map((x) => x.sound))]; return l.length ? [el('h2', { textContent: head }), ...l] : []; }).map((s) => { if (s instanceof Node) return s; const L = X.filter((x) => x.sound === s), t = L[0].title.replace(' (bed)', ', continuous'); return el('div', { className: 'fx' }, el('h3', { textContent: t }), ...[['A', 'Your hull'], ['B', 'Film']].map(([w, wn]) => el('div', { className: 'world' }, el('h4', { textContent: wn }), ...L.filter((x) => x.world === w && !OUT.has(`sfx-${s}-${w}${x.version}`)).map((x) => { const key = `sfx-${s}-${w}${x.version}`; return el('div', { className: x.round > 1 ? 'v new' : 'v' }, player(cut(x.file), x.idea.split(/[:;]/)[0], '', `${t}, ${wn}, version ${x.version}: ${x.idea}`), rate(key, `${t} ${wn} ${x.version}`)); })))); })); paint(); }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
 

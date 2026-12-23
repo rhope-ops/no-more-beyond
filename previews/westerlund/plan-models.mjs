@@ -8,13 +8,13 @@ import { cut, ground, HAND } from './blueprint.js';
 const HERE = fileURLToPath(new URL('.', import.meta.url)), SETS = 'ABRKYD';
 // what we plan: id = fleet-set-key. axis (optional): 0, 1, 2 = cut the hull across x, y, z. share (optional): largest group that is put together in the jig, as a share of all. sections: how many we want. blocks: a ship with armour tiles on an inner hull is cut into this many slices along its axis, and each slice flies with all that is on it. tonnes: a ship keeps the mass of its class (FIT in parts.js); the plate is what is left after its modules. file: another file than plan-<fleet>.js, or none. thin (optional): 1 = a spire: the needle first, then the disk
 export const LIST = [
-  { id: 'exu-A-station1', sections: 64 }, { id: 'exu-Y-yard1', sections: 84 }, { id: 'exu-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'exu-D-def1', sections: 50, axis: 1, thin: 1 },
+  { id: 'exu-A-station1', sections: 64 }, { id: 'exu-Y-yard1', sections: 84 }, { id: 'exu-P-role3', sections: 30, blocks: 24, tonnes: 4000 }, { id: 'exu-D-def1', sections: 50, axis: 1, thin: 1 },
   { id: 'spc-A-station1', sections: 60, file: 'sample' }, { id: 'jsn-A-station1', sections: 50 }, { id: 'jsn-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'jsn-D-def1', sections: 84, axis: 1, thin: 1, share: .15, loose: .04 },
   { id: 'gfd-A-station1', sections: 60 }, { id: 'gfd-A-ship1', sections: 24, blocks: 16, tonnes: 4000 },
-  { id: 'nmb-A-station1', sections: 60 }, { id: 'nmb-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'nmb-D-def1', sections: 50, axis: 1, thin: 1 },
+  { id: 'nmb-A-station1', sections: 60 }, { id: 'nmb-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'nmb-P-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'nmb-D-def1', sections: 50, axis: 1, thin: 1 },
   { id: 'spc-A-ship1', sections: 24, blocks: 16, tonnes: 4000 }, { id: 'spc-D-def1', sections: 60, axis: 1, share: .15, loose: .04 },
-  { id: 'cng-P-station1', sections: 100, axis: 1 }, { id: 'cng-A-ship1', sections: 24, tonnes: 4000 },
-  { id: 'mma-A-station1', sections: 60, blocks: 40 }, { id: 'mma-A-ship1', sections: 24, blocks: 12, tonnes: 4000 }, { id: 'mma-D-def1', sections: 50, axis: 1, thin: 1 },
+  { id: 'cng-P-station1', sections: 170, axis: 1 }, { id: 'cng-A-ship1', sections: 24, tonnes: 4000 },
+  { id: 'mma-A-station1', sections: 60, blocks: 40 }, { id: 'mma-P-ship1', sections: 30, blocks: 16, share: .2, loose: .05, tonnes: 4000 }, { id: 'mma-D-def1', sections: 50, axis: 1, thin: 1 },
 ];
 let THREE, YARD; export async function library(dir) { if (YARD) return; registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s, c) }); THREE = await import('three'); YARD = await import('./yard.js'); }
 export async function model(id) { const [f, L, key] = id.split('-'), m = await import(`./fleet-${f}.js`), w = existsSync(new URL(`./works-${f}.js`, import.meta.url)) ? await import(`./works-${f}.js`) : {}, n = L === 'P' ? await import(`./new-${f}.js`) : {}, e = { ...m.models, P: n.models?.P, Y: w.yards || {}, D: w.defences || {} }[L]?.[key]; if (!e) return null; const k = new YARD.Yard((L === 'P' && n.pal) || m.pal, SETS.indexOf(L) * 31 + key.length * 7 + (+key.slice(-1) || 0) + 3); e[2](k); const g = YARD.assemble(k, (L === 'P' && n.look) || m.look, 3, f, /^(station|colony|yard|def)/.test(key)); return { u: g.userData, mods: k.mods, name: e[0], fleet: f }; }

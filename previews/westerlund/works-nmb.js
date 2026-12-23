@@ -51,7 +51,7 @@ export const defences = {
   def1: ['Burden of Proof', 'Beam spire: a needle that is open in the middle. What hangs there bends the beam', (k) => upright(k, (k) => {
     // The beam runs up the needle and meets a core so heavy that light bends round it. Coils hold the core and shift it by a hand's width, and the beam leaves to any side, with no gun that moves. The idea came from a Xenoform wreck
     k.info.free = 2; const X = 40;
-    k.mod('gun', 'Spine beam', X, 0, 0, 30, 0); k.loft(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI; return [X - Math.cos(a) * 12, Math.max(.05, Math.sin(a) * 12), Math.max(.05, Math.sin(a) * 12)]; }), 'round', '#020203', [1, 0, 0, 0]); k.ring(X, 15, .16, 5.4, '#6a4fc0', [.7, 0, .3, 0], { n: 48 }); k.ring(X, 12.3, .5, .5, 'nev', NEV, { n: 48 }); k.at(X, 0, 0, (q) => q.ring(0, 12.4, .5, .6, 'nev', NEV, { n: 48 }), 0, U / 4 - .5);
+    k.mod('gun', 'Spine beam', X, 0, 0, 30, 0); k.mouth('gravity', X + 20, 0, 0, 8); k.loft(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI; return [X - Math.cos(a) * 12, Math.max(.05, Math.sin(a) * 12), Math.max(.05, Math.sin(a) * 12)]; }), 'round', '#020203', [1, 0, 0, 0]); k.ring(X, 15, .16, 5.4, '#6a4fc0', [.7, 0, .3, 0], { n: 48 }); k.ring(X, 12.3, .5, .5, 'nev', NEV, { n: 48 }); k.at(X, 0, 0, (q) => q.ring(0, 12.4, .5, .6, 'nev', NEV, { n: 48 }), 0, U / 4 - .5);
     // two coils tie the blades together and hold the core
     for (const e of [-1, 1]) { k.ring(X + e * 26, 35, 3, 4, 'hull2', M.bare, { n: 48 }); k.ring(X + e * 26, 32.8, 1.2, .5, 'nev', NEV, { n: 48 }); }
     // three thin blades carry the upper half past the lens. The field coils sit in their inner faces
