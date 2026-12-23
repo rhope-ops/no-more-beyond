@@ -27,12 +27,12 @@ export const PACKS = {
 // courage: the believed chance at which it dares. nerve: share of a fleet that it loses before the rest leaves.
 // trust: how much one report counts against what everybody knows (high: it learns fast and learns too much). relay: chance that a dying ship gets a message out. slips, fast: yards, and speed of the work. mask: how often a fleet hides its size with holograms. price: what a report costs (it sells), pays: it buys
 export const STYLE = {
-  gfd: { fleet: [4, 7], sizes: [.5, .4, .1], likes: { screen: .6, chase: .3, wall: .4, spine: .3, dose: .2 }, never: ['pulse', 'salvo'], courage: .6, nerve: .5, trust: 1, relay: .5, slips: 4, fast: 1, mask: 0, pays: 2 },
+  gfd: { fleet: [4, 6], sizes: [.5, .4, .1], likes: { screen: .6, chase: .3, wall: .4, spine: .3, dose: .2 }, never: ['pulse', 'salvo'], courage: .6, nerve: .5, trust: 1, relay: .5, slips: 4, fast: 1, mask: 0, pays: 2 },
   exu: { fleet: [3, 5], sizes: [.4, .45, .15], likes: { screen: .4, chase: .1, wall: .5, light: .4 }, never: ['salvo', 'pulse', 'spine'], courage: .55, nerve: .7, trust: .5, relay: .4, slips: 3, fast: .8, mask: 0 },
-  jsn: { fleet: [3, 5], sizes: [.4, .4, .2], likes: { pulse: .7, wall: .5, screen: .4, spine: .2, chase: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, nerve: .35, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35 },
+  jsn: { fleet: [3, 6], sizes: [.4, .4, .2], likes: { pulse: .7, wall: .5, screen: .4, spine: .2, chase: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, nerve: .35, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35 },
   nmb: { fleet: [2, 3], sizes: [.4, .5, .1], likes: { wall: .7, light: .5, pulse: .5, spine: .3, screen: .3, dose: .2 }, never: ['salvo'], courage: .75, nerve: .4, trust: 1.5, relay: .6, slips: 2, fast: 1.2, mask: .1, pays: 3 },
   spc: { fleet: [2, 5], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, nerve: .3, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
-  mma: { fleet: [4, 8], sizes: [0, .75, .25], likes: { dose: .7, chase: .7, wall: .4, salvo: .2, screen: .2 }, never: ['pulse', 'light'], courage: .45, nerve: .9, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
+  mma: { fleet: [4, 6], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, nerve: .9, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
   cng: { fleet: [2, 5], sizes: [.3, .55, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, nerve: .4, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
   xft: { fleet: [1, 2], sizes: [0, .7, .3], likes: {}, never: Object.keys(PACKS), courage: 0, nerve: 1, trust: 0, relay: 0, slips: 0, fast: 0, mask: 0 },
 };
@@ -44,6 +44,6 @@ export const HOPDAYS = 2;                        // days for one hop, the time t
 export const LOOK = { near: 25000, warm: 3e8, drones: 6 }; // m at which a watcher can tell weapons apart. W of heat for which the range in parts.js holds
 // the places of the sample war: name, x, y (1 = the outer edge), owner, metal and nevenite for each day, rocks and dust that a watcher has in its way, station: sensor of the owner
 export const SITES = [
-  ['Calder', .06, .12, 'exu', 14, .2, 1, 0], ['Meridian', -.2, -.16, 'exu', 20, .3, 0, .1], ['Vane', .34, .1, 'exu', 9, 0, 2, 0], ['North Shoal', .44, -.18, 'spc', 18, .5, 9, .3], ['South Shoal', -.46, .1, 'nmb', 14, 1, 8, .3], ['Ostrava', -.1, -.6, 'gfd', 24, .5, 1, .2], ['Tern', .12, -.72, 'jsn', 12, .3, 1, 0], ['Sable', -.32, -.74, 'gfd', 14, .2, 2, 0], ['Corrie', -.16, .8, 'jsn', 16, .6, 1, .1], ['Lantern', .93, .1, 'mma', 32, .8, 4, .5], ['Quiet Reach', .6, .58, 'cng', 16, .8, 3, .2], ['The Narrows', .2, .46, null, 0, 0, 7, .6], ['West Drift', -.72, -.3, null, 0, 0, 5, .4], ['Cold Lane', .62, -.5, null, 0, 0, 3, .2],
+  ['Calder', .06, .12, 'exu', 14, .2, 1, 0], ['Meridian', -.2, -.16, 'exu', 20, .3, 0, .1], ['Vane', .34, .1, 'exu', 9, 0, 2, 0], ['North Shoal', .44, -.18, 'spc', 18, .5, 9, .3], ['South Shoal', -.46, .1, 'nmb', 14, 1, 8, .3], ['Ostrava', -.1, -.6, 'gfd', 24, .5, 1, .2], ['Tern', .12, -.72, 'jsn', 12, .3, 1, 0], ['Sable', -.32, -.74, 'gfd', 14, .2, 2, 0], ['Corrie', -.16, .8, 'jsn', 16, .6, 1, .1], ['Lantern', .93, .1, 'mma', 24, .6, 4, .5], ['Quiet Reach', .6, .58, 'cng', 16, .8, 3, .2], ['The Narrows', .2, .46, null, 0, 0, 7, .6], ['West Drift', -.72, -.3, null, 0, 0, 5, .4], ['Cold Lane', .62, -.5, null, 0, 0, 3, .2],
 ];
 export const WAR = [['gfd', 'exu'], ['mma', 'gfd'], ['mma', 'exu'], ['mma', 'jsn'], ['mma', 'spc'], ['mma', 'nmb'], ['mma', 'cng']]; // who always fights whom. The seed adds more

@@ -16,7 +16,7 @@ import { able } from './crew.js';
 import { PARTS, FIT } from './parts.js';
 import { block, field } from './field.js';
 import { ODDS } from './intel-odds.js';
-import { HABIT, HULLS, PACKS, STYLE, HALF, FOLLOW, COST, LOOK } from './intel-data.js';
+import { HABIT, HULLS, PACKS, STYLE, HALF, HOPDAYS, FOLLOW, COST, LOOK } from './intel-data.js';
 
 export const dice = (seed) => { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 export const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -34,7 +34,7 @@ export function dress(hull, packs = [], r = null) {
 export const size = (ship) => HULLS[ship.hull].cls;
 export const tonnes = (ship) => dress(ship.hull, ship.packs).tonnes;
 // which packs a hull can take in this style. A pack is not offered where the part is not there to grow
-export const offers = (f, hull, S = STYLE[f]) => Object.keys(PACKS).filter((p) => !S.never.includes(p) && HULLS[hull].cls >= (PACKS[p].least || 0) && !(PACKS[p].add && HABIT[f].add?.includes(PACKS[p].add)) && !(p === 'cold' && HABIT[f].cold) && Object.entries(PACKS[p].fit).every(([k, v]) => v <= 1 || HULLS[hull].parts.some((q) => q.arm === k || q.kind === k)));
+export const offers = (f, hull, S = STYLE[f]) => Object.keys(PACKS).filter((p) => !S.never.includes(p) && HULLS[hull].cls >= (PACKS[p].least || 0) && !(PACKS[p].add && HABIT[f].add?.includes(PACKS[p].add)) && !(p === 'cold' && HABIT[f].cold) && Object.entries(PACKS[p].fit).every(([k, v]) => v <= 1 || [hull, type(hull)].every((h) => HULLS[h].parts.some((q) => q.arm === k || q.kind === k)))); // also not where the type that the staff tests has no such part
 
 // ---- one duel. The wear of an earlier fight is set before the first turn; heat and batteries recover between two fights
 const wearOf = (S) => ({ parts: S.P.map((p) => [p.ok, p.hurt, p.stock, p.tiles && [...p.tiles]]), crew: S.crew.map((m) => (m.state === 'dead' ? 2 : m.state === 'hurt' || m.state === 'down' && m.wake === Infinity ? 1 : 0)), pods: S.pods });
@@ -70,7 +70,7 @@ const first = {}; for (const h of Object.values(HULLS)) first[h.fleet + h.cls] ?
 const memo = new Map(); export const SPENT = { duels: 0 }, N = 12;
 const name = (x) => `${type(x.hull)}|${(x.packs || [])[0] || ''}`;
 export function wins(a, b, n = N) { const base = hash(`${name(a)}#${name(b)}`) % 99991; const w = [0, 0, 0]; for (let i = 0; i < n; i++) { const s = i % 2, l = [a, b].map((z) => ({ hull: type(z.hull), packs: z.packs })), X = bout(...(s ? [l[1], l[0]] : l), base + i); SPENT.duels++; if (X.how === 'both') w[2]++; else if (X.winner != null) { w[(X.winner ^ s) === 0 ? 0 : 1]++; if (OUT[X.how] !== 'free') w[2]++; } } return w; } // fights that a won, that b won, and fights in which a ship was lost
-export function record(a, b) { const p = name(a), q = name(b); let w = memo.get(`${p}#${q}`); if (!w) { const back = memo.get(`${q}#${p}`); w = back ? [back[1], back[0], back[2]] : p === q ? [N / 2, N / 2, N / 3] : wins(a, b); memo.set(`${p}#${q}`, w); } return w; }
+export function record(a, b) { const p = name(a), q = name(b); let w = memo.get(`${p}#${q}`); if (!w) { const back = memo.get(`${q}#${p}`); w = back ? [back[1], back[0], back[2]] : p === q ? [N / 2, N / 2, N / 3] : p < q ? wins(a, b) : (([x, y, z]) => [y, x, z])(wins(b, a)); /* one order, so the answer does not depend on who asks first */ memo.set(`${p}#${q}`, w); } return w; }
 export const odds = (a, b) => { const [w, l] = record(a, b); return (w + (N - w - l) / 2) / N; };
 // the questions of the table, always in the same order: each type with each pack against each type of the others
 export function questions() { const l = [], F = Object.keys(STYLE).filter((f) => f !== 'xft'), T = (f, c) => { const h = first[f + c]; return [[], ...offers(f, h).map((p) => [p])].map((packs) => ({ hull: h, packs })); }; for (const c of [0, 1, 2]) for (let i = 0; i < F.length; i++) for (let j = 0; j < F.length; j++) { if (i === j) continue; if (i < j) for (const a of T(F[i], c)) for (const b of T(F[j], c)) l.push([a, b]); } for (const c of [0, 1, 2]) for (const f of F) for (const a of T(f, c)) l.push([a, { hull: `any-${c}`, packs: [] }]); return l; }
@@ -107,7 +107,8 @@ export const weight = (n, day) => n.conf * 2 ** (-(day - n.d) / HALF);
 export function bring(K, R, day) {
   if (K.heard.has(R.id)) return false; K.heard.add(R.id); const l = (K.about[R.about] ??= []);
   for (const o of R.seen || []) l.push({ d: R.d, conf: R.conf, src: R.src, hull: o.hull, packs: guess(R.about, o), tactic: o.tactic, obs: o, id: R.id });
-  if (R.fleet) { const was = K.fleets.get(R.fleet.id), clear = was && Math.abs(was.d - R.d) < 1.5 && was.site !== R.fleet.site; let conf = R.conf; if (clear) { conf *= .5; was.conf *= .5; } /* one fleet cannot be at two places: one of them is a trick, and nobody knows which */ if (!was || R.d >= was.d) K.fleets.set(R.fleet.id, { ...R.fleet, about: R.about, d: R.d, conf, src: R.src }); }
+  for (const o of R.own || []) l.push({ d: R.d, conf: R.conf, src: R.src, hull: o.hull, packs: [...o.packs], tactic: 'stand', obs: null, id: R.id }); // prisoners tell what they flew
+  if (R.fleet) { const was = K.fleets.get(R.fleet.id), clear = was && Math.abs(was.d - R.d) < HOPDAYS && was.site !== R.fleet.site && was.to !== R.fleet.site && R.fleet.to !== was.site; let conf = R.conf; if (clear) { conf *= .5; was.conf *= .5; } /* one fleet cannot be at two places: one of them is a trick, and nobody knows which */ if (!was || R.d >= was.d) K.fleets.set(R.fleet.id, { ...R.fleet, about: R.about, d: R.d, conf, src: R.src }); }
   if (l.length > 60) l.splice(0, l.length - 60); K.last = day; return true;
 }
 export const lose = (K, m) => K.missing.push(m); // { d, fleet, site, foe: null }: a fleet that does not answer. Nobody knows why
@@ -124,7 +125,7 @@ export function picture(K, foe, day) { const l = K.about[foe] || [], all = sum(l
 export const threat = (K, foes, day) => Object.fromEntries(foes.map((f) => [f, .15 + sum(K.about[f] || [], (n) => weight(n, day) * (sum(Object.values(n.obs?.broke || {}), (x) => x) ? 1.5 : 1))]));
 export const price = (ship) => { const s = dress(ship.hull, ship.packs); return { metal: s.tonnes * COST.tonne, nev: sum(s.parts, (p) => (PARTS[p.part]?.nev || 0) * (p.share || 0)) / 1000 }; };
 export const work = (f, ship, fresh) => Math.max(1, Math.round((fresh ? COST.build : COST.work)[size(ship)] / STYLE[f].fast));
-// ship: the ship that gets a refit, or null for a new one of size cls. purse: { metal, nev }. style: null switches the limits of the style off (a test). Gives { hull, packs, metal, nev, days, says } or null: nothing is better, or nothing can be paid
+// ship: the ship that gets a refit, or null for a new one of size cls. purse: { metal, nev }. style: another taste than that of the faction (a test). Gives { hull, packs, metal, nev, days, says } or null: nothing is better, or nothing can be paid
 export function answer(K, { ship = null, cls = null, foes, day, purse, r, style = STYLE[K.f], tries = 4, draws = 5 }) {
   const f = K.f, T = threat(K, foes, day), c = ship ? size(ship) : cls, against = Array.from({ length: draws }, () => { const e = draw(foes, (x) => T[x], r); return { e, ...believed(K, e, day, r, c) }; }).filter((x) => HULLS[x.hull].cls === c); if (!against.length) return null;
   const hulls = ship ? [ship.hull] : usual(f, c), opts = []; for (const h of hulls) { const l = offers(f, h, style); opts.push({ hull: h, packs: ship ? ship.packs : [] }); for (const p of l) if (!ship?.packs.includes(p)) opts.push({ hull: h, packs: [p], p }); }
