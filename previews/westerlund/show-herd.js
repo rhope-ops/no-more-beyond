@@ -4,9 +4,9 @@
 // A texture holds one row for the parts (they open at the same time in all copies) and one row for each copy (feet, aim, light).
 // Levels: the triangles lie in the order of the size of the small solid that they belong to, so a far rig draws only the first part of the same mesh: bolts and pipes go, plates and legs stay.
 import { THREE, hullMaterial } from './stage.js';
-import { LIGHT, light } from './body.js';
-const { max, min, floor, round, hypot, tan, PI } = Math, V0 = new THREE.Vector3(), Z2 = new THREE.Vector2();
-const KEEP = [1, .5, .2], LOSE = [3, 7]; // share of the triangles in each level; points on the screen that a lost solid may have (full, light)
+import { LIGHT, light, watch, leave } from './body.js';
+const { max, floor, round, hypot } = Math, V0 = new THREE.Vector3();
+const KEEP = [1, .5, .2], SMALL = [0, .3, .6], LOSE = [3, 7]; // share of the triangles in each level; a solid larger than SMALL metres is never left out (the Reach has large parts only); points on the screen that a lost solid may have (full, light)
 
 // the size of the solid of each triangle: triangles that share a point belong together
 function solids(P, mat) {
@@ -33,24 +33,25 @@ function patch(m, un, o, depth) {
     s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nmat4 herdM=herdPart();objectNormal=mat3(herdM)*objectNormal;').replace('vec3 rn=rnd;', 'vec3 rn=mat3(herdM)*rnd;');
     // light: the colour of the part and the shade of the whole rig, without the noise, the small plates and the wear
     s.fragmentShader = s.fragmentShader.replace('uSeed,uLive;', 'uSeed;').replace('void main() {', `flat varying vec2 vHerd;uniform float uLight;\n#define uLive vHerd.x\nvoid main() {${o.hide ? `if(vHerd.y>.5&&${o.hide})discard;` : ''}`).replace('hull();diffuseColor.rgb=gA;', `if(uLight>.5${o.look.sheen ? '&&false' : ''}){gA=vColor.rgb*uTint*.82;gR=clamp(vMat.x+.08,.1,1.);gM=vMat.y*mix(.25,1.,smoothstep(.55,.82,vMat.y));gB=vec3(0.);gOcc=clamp(1.-texture(uAO,(vO-uLo)/uSz+normalize(vON)*uP*1.6/uSz).r*1.5,.08,1.);gE=vMat.z>0.?vColor.rgb*vMat.z*1.5:vec3(0.);if(vMat.z>0.&&vMat.x>.95)gA=vec3(0.);}else hull();diffuseColor.rgb=gA;`); };
-  m.customProgramCacheKey = () => `herd${depth ? '-depth' : ''}${o.id}`; return m;
+  m.customProgramCacheKey = () => `herd${depth || ''}${o.id}`; return m;
 }
 export class Herd {
   constructor(u, list, o) {
     this.u = u; this.list = list; this.parts = u.parts.filter((p) => p.geo); const { g, n, size } = merge(this.parts); this.geo = g; this.n = n; const W = this.W = max(10, this.parts.length * 3), H = list.length + 1; this.data = new Float32Array(W * H * 4); this.tex = new THREE.DataTexture(this.data, W, H, THREE.RGBAFormat, THREE.FloatType);
-    const un = { uHerd: { value: this.tex }, uLight: LIGHT, ...o.uniforms }, base = this.parts[0].mesh[0].material.userData.u; this.mat = patch(hullMaterial(null, { fine: true, sheen: o.look.sheen }, base), un, o); this.dm = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), un, o, 1);
+    const un = { uHerd: { value: this.tex }, uLight: LIGHT, ...o.uniforms }, base = this.parts[0].mesh[0].material.userData.u; this.mat = patch(hullMaterial(null, { fine: true, sheen: o.look.sheen }, base), un, o); this.far = patch(new THREE.MeshDistanceMaterial(), un, o, 2); this.dm = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), un, o, 1);
     // what a level leaves out is not larger than drop metres (a part near the ground counts four times)
-    this.keep = (o.keep || KEEP).map((k) => max(1, floor(n * k))); this.drop = this.keep.map((k) => (k < n ? size[k] : 0)); this.g = new THREE.Group(); this.g.matrixAutoUpdate = false;
-    this.levels = this.keep.map((k, l) => { const q = new THREE.BufferGeometry(); for (const [name, a] of Object.entries(g.attributes)) q.setAttribute(name, a); q.boundingSphere = g.boundingSphere; q.setAttribute('aHerd', new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1)); q.setDrawRange(0, k * 3); const m = new THREE.InstancedMesh(q, this.mat, list.length); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = this.dm; m.matrixAutoUpdate = false;
-      m.onBeforeRender = (r, s, cam) => { if (!cam.isPerspectiveCamera) return; const t = r.getRenderTarget(); this.eye = cam.getWorldPosition(this.eye || new THREE.Vector3()); this.per = (t ? t.height : r.getDrawingBufferSize(Z2).y) * .5 / tan(cam.fov * PI / 360); };
+    this.keep = (o.keep || KEEP).map((k, l) => { let i = max(1, floor(n * k)); while (i < n && size[i] > SMALL[l]) i++; return i; }); this.drop = this.keep.map((k) => (k < n ? size[k] : 0)); this.g = new THREE.Group(); this.g.matrixAutoUpdate = false;
+    this.levels = this.keep.map((k, l) => { const q = new THREE.BufferGeometry(); for (const [name, a] of Object.entries(g.attributes)) q.setAttribute(name, a); q.boundingSphere = g.boundingSphere; q.setAttribute('aHerd', new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1)); q.setDrawRange(0, k * 3); const m = new THREE.InstancedMesh(q, this.mat, list.length); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = this.dm; m.customDistanceMaterial = this.far; m.matrixAutoUpdate = false;
       m.onBeforeShadow = () => { q.setDrawRange(0, this.keep[max(l, LIGHT.value ? 2 : 1)] * 3); }; m.onAfterShadow = () => { q.setDrawRange(0, k * 3); }; this.g.add(m); return m; });
     const up = this.g.updateMatrixWorld; this.g.updateMatrixWorld = (f) => { this.fill(); up.call(this.g, f); };
   }
-  pick(p) { if (!this.eye) return LIGHT.value; const px = this.per / max(.5, this.eye.distanceTo(p) - 2), lose = LOSE[LIGHT.value]; let l = 0; while (l < 2 && this.drop[l + 1] * px < lose) l++; return max(l, LIGHT.value); }
+  // px: points for one metre at the rig. was: its level in the last picture; it holds a little longer
+  pick(px, was) { let l = 0; while (l < 2 && this.drop[l + 1] * px < LOSE[LIGHT.value] * (was > l ? 1.12 : 1)) l++; return max(l, LIGHT.value); }
+  sort(eye, per) { for (const m of this.levels) m.count = 0; this.list.forEach((s, i) => { if (!s.g.visible) return; const l = eye ? this.pick(per / max(.5, eye.distanceTo(V0.setFromMatrixPosition(s.g.matrixWorld)) - 2), s.lv) : LIGHT.value, m = this.levels[l], j = m.count++; m.setMatrixAt(j, s.g.matrixWorld); m.geometry.attributes.aHerd.setX(j, i + 1); if (eye) s.lv = l; });
+    for (const m of this.levels) { m.visible = m.count > 0; if (m.visible) m.instanceMatrix.needsUpdate = m.geometry.attributes.aHerd.needsUpdate = true; } }
   row(y, x, m) { const d = this.data, e = m.elements, i = (y * this.W + x) * 4; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) d[i + r * 4 + c] = e.length > 9 ? e[c * 4 + r] : c < 3 ? e[c * 3 + r] : 0; }
   fill() {
-    light(); const d = this.data, G = this.u.parts; for (const p of G) { p.herdM ??= new THREE.Matrix4(); if (p.parent && p.home !== p) p.herdM.multiplyMatrices(p.parent.herdM, p.node.matrix); else p.herdM.copy(p.node.matrix); } this.parts.forEach((p, i) => this.row(0, i * 3, p.herdM)); for (const m of this.levels) m.count = 0;
-    this.list.forEach((s, i) => { if (!s.g.visible) return; const y = i + 1, o = (y * this.W) * 4, un = s.un; for (let k = 0; k < 6; k++) un.off[k].toArray(d, o + k * 4); d[o + 24] = un.live.value; d[o + 25] = un.drum; this.row(y, 7, un.aim); s.g.updateWorldMatrix(true, false); const m = this.levels[this.pick(V0.setFromMatrixPosition(s.g.matrixWorld))], j = m.count++; m.setMatrixAt(j, s.g.matrixWorld); m.geometry.attributes.aHerd.setX(j, y); });
-    for (const m of this.levels) { m.visible = m.count > 0; if (m.visible) m.instanceMatrix.needsUpdate = m.geometry.attributes.aHerd.needsUpdate = true; } this.tex.needsUpdate = true; }
-  dispose() { this.g.removeFromParent(); for (const m of this.levels) { m.dispose(); m.geometry.dispose(); } this.geo.dispose(); this.tex.dispose(); this.mat.dispose(); this.dm.dispose(); }
+    light(); const d = this.data, G = this.u.parts; for (const p of G) { p.herdM ??= new THREE.Matrix4(); if (p.parent && p.home !== p) p.herdM.multiplyMatrices(p.parent.herdM, p.node.matrix); else p.herdM.copy(p.node.matrix); } this.parts.forEach((p, i) => this.row(0, i * 3, p.herdM));
+    this.list.forEach((s, i) => { if (!s.g.visible) return; const y = i + 1, o = (y * this.W) * 4, un = s.un; for (let k = 0; k < 6; k++) un.off[k].toArray(d, o + k * 4); d[o + 24] = un.live.value; d[o + 25] = un.drum; this.row(y, 7, un.aim); s.g.updateWorldMatrix(true, false); }); this.tex.needsUpdate = true; watch(this); this.sort(null); }
+  dispose() { leave(this); this.g.removeFromParent(); for (const m of this.levels) { m.dispose(); m.geometry.dispose(); } this.geo.dispose(); this.tex.dispose(); this.mat.dispose(); this.dm.dispose(); this.far.dispose(); }
 }
