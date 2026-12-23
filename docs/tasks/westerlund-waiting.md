@@ -107,3 +107,9 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | # | Question | Options, REC first |
 |---|---|---|
 | 34 | The direction of the three ships (branch claude/westerlund-demiurge, previews/westerlund/stills/new/demi-ship-iris.jpg, -bud.jpg, -knot.jpg; soon also a picture of each beside its Xenoform relative) | A all three, the knot repaired first (REC) · B only some · C none |
+
+## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
+
+- Full audit of all models: toys, pointless shapes, doubts, as one list with sheets (docs/reviews/2026-12-23-westerlund-audit.md when it is ready).
+- Kilo structures: two forms for each of seven factions.
+- One interface: three proposals on the same five screens; a living negotiation for each faction.
