@@ -39,14 +39,14 @@
 **First pictures for seven factions (`stills/new/first-seven.jpg`): refused.** The Maintainer, 2026-12-22, through the coordinator: "i dont think any hit the mark; either too busy or too plain", forts "same as #1" (models: git history, 1293aa2).
 **Round 2 (`stills/new/yards-round-2.jpg`).** DEC (the Maintainer, 2026-12-23, through the coordinator): build the forts Standing Order, Royal Assent, Second Life and Keep Off (`works-pins.js`). "of that design i dont like basin, open house, mother load": refused (models: git history, d75812a). High Quay stays a drawing. **Round 3 (2026-12-23, `works-three.js`, `stills/new/yards-round-3.jpg`):** three new yard forms for each of the two factions; the Maintainer chooses. Not on the page. Shared parts: `works-mass.js`. **The four forts (2026-12-23, on the page: gfd def1 and def2, spc def2 and def3):** real guns, missile cells and all states (`stills/new/forts-states.jpg`). Test with the salvo rule of `own-fire.js`, 14 targets: Royal Assent 0 of 1,008 missiles hit their own fort. Standing Order: 10 of 4,032 touch the gun rails when the target is as near as the page allows (0.8 lengths). This small rest stays. Standing Order fires from the lower side of its decks, because it points its gun, its lower end, at the enemy.
 **No More Beyond (2026-12-23, `works-nmb-new.js`, on the page: nmb yard5 to yard8 and def5).** The Maintainer, 2026-12-23, through the coordinator: "NMB didn't get new structures ... do so now." First sheet with three forms of each: `stills/new/nmb-yards-1.jpg`. DEC (the Maintainer, 2026-12-23, about 6:10 AM Central, through the coordinator): yard form B "The sheath" and fort form 2 "The pin"; the fan and the wall of scales are out. On the stations of the same day: "the nmb stations all look too alien. they should be human with clever adaptations of XFT technology"; it applies here too. Built: `stills/new/nmb-yards-3.jpg` (far and near), `stills/new/nmb-yards-states.jpg`. The built models wait for a Yes. The old ones (yard1, def1) are in `ARCHIVE` (data.js); the build plan in `plan-nmb.js` still uses the old def1.
-- Language: a ship is made between blades. Outlines: 1 blade and a crane tower, 2 blades, 3 blades as steps, 3 + 3 blades. The inner walls are human: floors, lit rooms, lifts, bridges, cranes, warm light. The Xenoform parts are add-ons: loose plates on steel arms, violet light under them, the core of the fort.
+- Language: a ship is made between blades. Outlines: 1 blade and a crane tower, 2 blades, 3 blades as steps in a slim column, 3 blades that open wide with one much longer and 3 short ones at the foot. One can tell them apart at 200 pixels. The inner walls are human: floors, lit rooms, lifts, bridges, cranes, warm light. The Xenoform parts are add-ons: loose plates on steel arms, violet light under them, the core of the fort.
 
 | Model | High | Triangles yard / ships | Docks | Light textures |
 |---|---|---|---|---|
 | yard5 Lead Time | 2.2 km | 12,800 / 6,700 | 2 | 1 MB |
 | yard6 Work in Progress | 5.7 km | 29,800 / 9,500 | 3 | 3 MB |
-| yard7 Economies of Scope | 10.9 km | 53,200 / 20,500 | 5 | 7 MB |
-| yard8 Critical Path | 17.6 km | 74,300 / 25,900 | 6 | 14 MB |
+| yard7 Economies of Scope | 11.1 km | 53,200 / 20,500 | 5 | 7 MB |
+| yard8 Critical Path | 21.0 km | 74,200 / 25,900 | 6 | 14 MB |
 | def5 Exclusion Clause | 5.7 km | 23,200 / 0 | 0 | 14 MB |
 
 - Surface: that of `works-form.js` and the pearl of the fleet, which adds 2 reads of the noise volume for each pixel. Light cells: `info.cell` in metres.
