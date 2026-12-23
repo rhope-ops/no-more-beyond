@@ -38,8 +38,8 @@ export class Sound {
 
   // ---------- files: fetched when a film opens, decoded one time, the oldest go first
   get(f) {
-    let q = this.files.get(f); if (q) { this.files.delete(f); this.files.set(f, q); return q; } q = { b: null, late: null }; this.files.set(f, q);
-    bytes(`${f}.mp3`).then((d) => this.ctx.decodeAudioData(d)).then((b) => { q.b = b; const w = q.late; q.late = null; if (w && this.ctx.currentTime - w[0] < LATE) this.play(...w[1]); }, () => { this.files.delete(f); });
+    let q = this.files.get(f); if (q && !(performance.now() - q.bad > 5000)) { /* a load that failed waits 5 s before the next try */ this.files.delete(f); this.files.set(f, q); return q; } q = { b: null, late: null }; this.files.set(f, q);
+    bytes(`${f}.mp3`).then((d) => this.ctx.decodeAudioData(d)).then((b) => { q.b = b; const w = q.late; q.late = null; if (w && this.ctx.currentTime - w[0] < LATE) this.play(...w[1]); }, () => { q.bad = performance.now(); });
     if (this.files.size > KEEP) for (const k of this.files.keys()) { if (this.files.size <= KEEP) break; if (this.files.get(k).b) this.files.delete(k); } return q;
   }
   load() { const c = this.ctx && this.on && this.list; if (c) for (const x of [...(c.c || []).map((q) => q[1]), ...(c.l || []).map((q) => q[2])]) this.get(x); }

@@ -2,7 +2,7 @@
 // The pale shell protects both. Every tendon ends in a steel shoe, and every shoe is bolted to the frame.
 import { M } from './kit.js';
 import { sinew, duct, film, patch } from './arms-mma.js';
-import { slip, row, lamp, light, weld, upright } from './works-exu.js';
+import { slip, row, lamp, light, weld, upright, cool } from './works-exu.js';
 const U = Math.PI * 2, BONE = [.55, .05, 0, 4], WET = [.16, .02, 0, 4], HEART = [.3, 0, .55, 0], GON = Array.from({ length: 14 }, (_, i) => [Math.cos(i / 14 * U), Math.sin(i / 14 * U)]);
 // a smooth line through points, t from 0 to 1
 const along = (P) => (t) => { const n = P.length - 1, i = Math.min(n - 1, Math.floor(t * n)), u = t * n - i, g = (j) => P[Math.max(0, Math.min(n, j))]; return P[0].map((_, a) => { const [p, q, r, s] = [g(i - 1)[a], g(i)[a], g(i + 1)[a], g(i + 2)[a]]; return .5 * (2 * q + (r - p) * u + (2 * p - 5 * q + 4 * r - s) * u * u + (3 * q - p - 3 * r + s) * u ** 3); }); };
