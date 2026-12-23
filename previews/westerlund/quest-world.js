@@ -3,6 +3,7 @@ import { CONTENT } from './content.js';
 import { place, placeTags } from './space-gen.js';
 import { change, wreck, now } from './tags.js';
 import { random } from './quests.js';
+import { ruin } from './demi-form.js';
 const F = ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'uic', 'asi'], WAR = { 'uic|mma': .3, 'uic|asi': .25, 'uic|nmb': .02, 'uic|gfd': .03, 'uic|exu': .03, 'asi|spc': .45, 'asi|exu': .5, 'asi|jsn': .5, 'asi|nmb': .4, 'asi|gfd': .55, 'asi|cng': .4, 'asi|mma': .6, 'gfd|cng': .15, 'exu|cng': .15, 'jsn|cng': .05, 'nmb|cng': .02, 'spc|cng': .02, 'gfd|exu': .9, 'gfd|jsn': .35, 'exu|jsn': .2, 'spc|gfd': .1, 'spc|exu': .1, 'nmb|gfd': .05, 'nmb|exu': .05, 'nmb|jsn': .05, 'spc|jsn': .02, 'spc|nmb': .02 }, NAMES = ['Ansa', 'Bei', 'Corin', 'Dell', 'Esme', 'Farid', 'Gale', 'Hanne', 'Ilya', 'Jun', 'Kesh', 'Lune', 'Mirre', 'Noor', 'Oda', 'Pell', 'Quill', 'Rasmin', 'Sefa', 'Tove'];
 const JOBS = { asi: ['envoy'], uic: ['scholar', 'engineer', 'captain', 'officer', 'broker'], mma: ['preacher', 'captain'], spc: ['captain', 'broker', 'engineer', 'foreman'], cng: ['officer', 'scholar', 'engineer', 'broker'], any: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer'] };
 // Models marked No by the Maintainer never appear in a game
@@ -29,7 +30,15 @@ export function sampleWorld(seed) {
   if (r() < .3) { const at = pick(places); things.push({ id: 'gate/0', name: `the gate at ${at.name}`, place: at.id, tags: ['kind:gate', r() < .6 ? 'state:open' : 'state:shut'] }); }
   // people in the pods of a dead or drifting ship
   for (const t of things.filter((x) => x.model && x.faction !== 'xft' && x.faction !== 'cng' && x.faction !== 'asi' && x.live?.add.some((s) => s === 'state:wreck' || s === 'state:adrift'))) if (r() < .5) person(t.faction, 'survivor', places.find((p) => p.id === t.place));
+  // for the new systems, from their own random source, so old seeds keep their quests: ruins of the Demiurges, a prisoner and a specialist
+  const q = random(`system/${seed}/run`), any = (l) => l[Math.floor(q() * l.length)];
+  for (const p of places) if (q() < .12) p.tags = [...p.tags, 'demi:ruin'];
+  const jails = things.filter((t) => t.model && (t.tags.includes('kind:station') || t.tags.includes('kind:colony')));
+  if (jails.length && q() < .8) { const jail = any(jails), foes = here.filter((f) => f !== jail.faction && (standing[`${f}|${jail.faction}`] || standing[`${jail.faction}|${f}`]) === 'war' && f !== 'asi'); if (foes.length) person(any(foes), 'prisoner', places.find((p) => p.id === jail.place)); }
+  if (jails.length && q() < .7) { const at = any(jails).place; person(any(here.filter((f) => f !== 'asi' && f !== 'cng').concat('spc')), 'specialist', places.find((p) => p.id === at)); }
   // a front: a place where armed ships of two factions at war are at the same time
   for (const p of places) { const armed = [...new Set(things.filter((t) => t.place === p.id && now(t).has('can:fight')).map((t) => t.faction))]; if (armed.some((a) => armed.some((b) => (standing[`${a}|${b}`] || standing[`${b}|${a}`]) === 'war'))) p.tags = [...p.tags, 'war:front']; }
+  // what the Demiurges left. Its own random source, and last in the list, so the rest of a system is the same with it and without it
+  const d = random(`system/${seed}/demi`); if (d() < .4) { const at = places[Math.floor(d() * places.length)], it = ruin(`${seed}/work`, d() < .3 ? { role: 'sleeper' } : {}); things.push({ id: 'work/0', name: it.name, faction: 'dem', place: at.id, tags: it.tags }); }
   return { seed, things, standing };
 }
