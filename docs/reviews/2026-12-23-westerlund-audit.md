@@ -8,7 +8,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 - **Crew, robots, Precursor things, ports and scenes:** see "The scenes and the people" below.
 - **How:** one judge (Claude) looked at the pictures. It is an opinion, not a measurement. Some bare shapes of the Navy, the CNG and the Xenoforms can be intended.
 - **Result:** 91 models with a doubt: 34 high, 53 medium, 4 low. 25 of them show it also from far.
-- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the models without a draft, 12 on each, the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-5.jpg`: the 57 models with a draft, today and draft side by side, same camera.
+- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the models without a draft, 12 on each, the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-6.jpg`: the 67 models with a draft, today and draft side by side, same camera.
 
 | Model | Key | What is wrong | How sure | Also from far | Draft | Sheet |
 |---|---|---|---|---|---|---|
@@ -54,13 +54,13 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Cooling-Off Period | cng-O-role6 | Flat faces: a plain block, nothing shows the size | medium |  |  | audit-1 |
 | Good Offices | cng-O-role9 | Flat faces: a plain pyramid, nothing shows the size | medium |  |  | audit-1 |
 | Quartermaster | exu-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | yes | audit-drafts-3 |
-| Surveyor 40 | exu-P-role13 | Flat faces: smooth white rockets with yellow bands | medium | yes |  | audit-1 |
+| Surveyor 40 | exu-P-role13 | Flat faces: smooth white rockets with yellow bands | medium | yes | yes | audit-drafts-6 |
 | Aldrin Cycler | exu-P-role6 | Repeated boxes: containers in flat colors | medium |  | yes | audit-drafts-3 |
-| Lamplight | gfd-B-station1 | Wrong scale: very large half-round windows in the wheel | medium |  |  | audit-1 |
-| Victualling Yard | gfd-B-station2 | Wrong scale: very large windows; empty square rings | medium |  |  | audit-1 |
-| Concourse | gfd-B-station3 | Wrong scale: very large windows in two wheels | medium |  |  | audit-1 |
+| Lamplight | gfd-B-station1 | Wrong scale: very large half-round windows in the wheel | medium |  | yes | audit-drafts-6 |
+| Victualling Yard | gfd-B-station2 | Wrong scale: very large windows; empty square rings | medium |  | yes | audit-drafts-6 |
+| Concourse | gfd-B-station3 | Wrong scale: very large windows in two wheels | medium |  | yes | audit-drafts-6 |
 | Royal Assent | gfd-D-def2 | Flat faces: large plain sails | medium | yes |  | audit-1 |
-| Full Dress | gfd-R-role12 | Flat faces: smooth blue and gold limbs, like plastic | medium | yes |  | audit-2 |
+| Full Dress | gfd-R-role12 | Flat faces: smooth blue and gold limbs, like plastic | medium | yes | yes | audit-drafts-6 |
 | Ganymede | jsn-A-ship2 | Flat faces: a bare block with a hole | medium |  | yes | audit-drafts-4 |
 | Jupiter Ascending | jsn-A-ship3 | Flat faces: bare beams | medium |  | yes | audit-drafts-4 |
 | Zeus | jsn-A-ship4 | Flat faces: bare beams | medium |  | yes | audit-drafts-4 |
@@ -75,21 +75,21 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Autonoe | jsn-R-role9 | Flat faces: a bare block; only the paint shows on it | medium | yes | yes | audit-drafts-4 |
 | Branch Office | nmb-A-station1 | Wrong scale: a bow like a wire basket, large window blocks | medium |  | yes | audit-drafts-3 |
 | Head Office | nmb-B-station3 | Wrong scale: very large equal windows | medium |  | yes | audit-drafts-3 |
-| Cold Call | nmb-P-role13 | Flat faces: few large faces and two plain orange bars | medium |  |  | audit-2 |
+| Cold Call | nmb-P-role13 | Flat faces: few large faces and two plain orange bars | medium |  | yes | audit-drafts-6 |
 | Hundred Cousins | spc-A-ship3 | Repeated boxes: containers in flat colors, as The Co-op | medium |  | yes | audit-drafts-3 |
 | Enough | spc-A-ship4 | Repeated boxes: rows of equal red containers | medium |  |  | audit-2 |
 | Three Brothers | spc-B-ship1 | Flat faces: smooth barrels with one repeated leaf | medium |  |  | audit-2 |
 | Market Day | spc-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | yes | audit-drafts-3 |
 | Not For Sale | spc-R-role10 | Repeated boxes: disks of equal squares | medium |  |  | audit-2 |
-| Loud Uncle | spc-R-role2 | Repeated boxes: equal plates in two bright colors | medium |  |  | audit-2 |
+| Loud Uncle | spc-R-role2 | Repeated boxes: equal plates in two bright colors | medium |  | yes | audit-drafts-6 |
 | Family Meeting | spc-R-role5 | Repeated shapes: equal barrels with one repeated leaf | medium |  |  | audit-2 |
 | Final Notice | spc-R-role8 | Repeated boxes: equal boxes in equal steps on each ring | medium |  |  | audit-2 |
 | Finders Keepers | spc-R-role9 | Wrong scale: a row of very large containers on yellow posts | medium |  | yes | audit-drafts-3 |
-| Guest Lecture | uic-A-craft1 | Flat faces: a blank door as high as the hull | medium |  |  | audit-2 |
-| Shared Findings | uic-A-ship2 | Flat faces: a large blank panel on each side | medium |  |  | audit-2 |
+| Guest Lecture | uic-A-craft1 | Flat faces: a blank door as high as the hull | medium |  | yes | audit-drafts-6 |
+| Shared Findings | uic-A-ship2 | Flat faces: a large blank panel on each side | medium |  | yes | audit-drafts-6 |
 | Open Archive | uic-A-ship3 | Wrong scale: containers like drawers | medium |  | yes | audit-drafts-3 |
 | Reading Room | uic-A-station1 | Wrong scale: as nmb-A-station1, white | medium |  | yes | audit-drafts-3 |
-| Visiting Scholar | uic-B-craft1 | Flat faces: a blank door as high as the hull | medium |  |  | audit-3 |
+| Visiting Scholar | uic-B-craft1 | Flat faces: a blank door as high as the hull | medium |  | yes | audit-drafts-6 |
 | Long Study | uic-B-ship3 | Wrong scale: a tray of colored boxes | medium |  |  | audit-3 |
 | Far Campus | uic-B-station3 | Wrong scale: as nmb-B-station3, white | medium |  | yes | audit-drafts-3 |
 | Seed Count | xft-A-craft1 | Flat faces: large plain boards | medium | yes |  | audit-3 |
@@ -103,6 +103,26 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Ayes and Noes | cng-P-station2 | Flat faces: a plain dark spindle | low |  |  | audit-3 |
 | Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
 | Hundred Cousins | spc-P-ship3 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
+
+## Drafts of the medium doubts, group 1
+
+The ten that look most like a toy of the 34 that had no draft. Same switch and same rules. Code: `draft-mid.js`. Pictures: `stills/new/audit-drafts-6.jpg`.
+
+| Model | Key | What is new | Triangles today | Draft | Change | Time near | Time whole |
+|---|---|---|---|---|---|---|---|
+| Full Dress | gfd-R-role12 | dust, scratches and seams in the paint, dull brass, service strips, a name plate | 22,132 | 22,170 | 0.2 % | -0.7 % | -0.6 % |
+| Surveyor 40 | exu-P-role13 | dark noses, steel clamps in place of yellow blocks, lids and marks | 4,048 | 4,368 | 7.9 % | -1.7 % | -0.4 % |
+| Guest Lecture | uic-A-craft1 | a door with a seal, a window, hinges, a lever and rails | 5,548 | 5,644 | 1.7 % | +0.1 % | +0.6 % |
+| Visiting Scholar | uic-B-craft1 | the same door | 11,252 | 11,348 | 0.9 % | not measured | not measured |
+| Shared Findings | uic-A-ship2 | the lid over the gun with hinges, bolts and stripes | 23,757 | 23,853 | 0.4 % | not measured | not measured |
+| Cold Call | nmb-P-role13 | a dark clamp with a thin orange line | 1,268 | 1,280 | 0.9 % | +1.4 % | +0.3 % |
+| Lamplight | gfd-B-station1 | decks and posts behind each large window | 34,872 | 35,328 | 1.3 % | not measured | not measured |
+| Victualling Yard | gfd-B-station2 | the same | 56,768 | 59,062 | 4.0 % | +0.1 % | +1.1 % |
+| Concourse | gfd-B-station3 | the same | 73,090 | 77,612 | 6.2 % | +2.2 % | +1.7 % |
+| Loud Uncle | spc-R-role2 | real containers as armor on the gun beams, as on Walk You Home | 46,350 | 47,002 | 1.4 % | -3.0 % | -2.0 % |
+
+- **Time:** same method as above; about 3 % is noise. No time was measured for three models: they change by less than 1.5 % in triangles and use the same parts as a measured one, or a gun lid.
+- NOT RUN: a graphics card, Firefox.
 
 ## Drafts of the Precursor gates
 
