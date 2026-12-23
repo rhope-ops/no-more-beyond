@@ -2,13 +2,13 @@
 .hubs{font-family:"Barlow Semi Condensed",Barlow,sans-serif;color:#e9e7e1;font-size:24px;line-height:1.25;user-select:none}
 .hubs::before,.hubs::after{content:"";position:absolute;pointer-events:none}
 .hubs::before{left:0;top:0;width:640px;height:1080px;background:linear-gradient(90deg,#04070bd9,#04070b9c 55%,#04070b00)}
-.hubs::after{left:0;right:0;bottom:0;height:330px;background:linear-gradient(0deg,#04070bf0,#04070ba8 60%,#04070b00)}
+.hubs::after{left:0;right:0;bottom:0;height:400px;background:linear-gradient(0deg,#04070bf5,#04070bd0 62%,#04070b00)}
 .hubs>*{z-index:1}
 .hubs header,.hubs nav,.hubs .team,.hubs .plan,.hubs footer,.hubs .tag,.hubs .name{position:absolute;margin:0}
 .hubs p,.hubs h2,.hubs h3,.hubs ul{margin:0;padding:0;list-style:none}
 .hubs button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .hubs button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.hubs header{left:64px;top:44px;width:900px}.hubs h2{font-size:48px;font-weight:500}.hubs .say{color:#c6cbcd;min-height:30px;max-width:760px}
+.hubs header{left:64px;top:44px;width:1120px}.hubs h2{font-size:48px;font-weight:500}.hubs .say{color:#c6cbcd;min-height:30px;max-width:1100px}
 .hubs nav{left:64px;top:166px;width:412px;max-height:800px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 #0000}.hubs.held .cat.none{display:none}
 .hubs .cat>button{display:flex;gap:14px;align-items:baseline;width:100%;padding:5px 0;color:#c6cbcd}.hubs .cat>button span{flex:1}.hubs .cat.on>button{color:#fff;font-size:30px;font-weight:500}.hubs .cat.none>button{color:#8d969b;cursor:default}
 .hubs i{font-style:normal;font-variant-numeric:tabular-nums;color:#a9b1b5}.hubs em{font-style:normal;color:#ff9d8f}
