@@ -81,7 +81,7 @@ function spend(s, cost, k) {
   for (const [what, v] of Object.entries(cost || {})) {
     if (what === 'money') z = pays(z, Math.round(v * (m.price || 1)));
     else if (what === 'crew') z.crew = Math.max(0, z.crew - Math.max(0, v - (m.spare || 0)));
-    else if (what === 'hull') z.hull = Math.max(5, Math.round(z.hull - v * (m.hull || 1)));
+    else if (what === 'hull') z.hull = Math.max(Math.min(10, z.hull), Math.round(z.hull - v * (m.hull || 1))); // 10: below it a ship cannot fly any more (game-map.js), and no choice may do that
     else if (what === 'days') z.days += Math.round(v * (m.days || 1));
     else if (what === 'standing') { z.standing = { ...z.standing }; for (const [f, n] of Object.entries(v)) z.standing[f] = clamp(z.standing[f] + n - (m.down?.[f] || 0)); }
     else if (what === 'bond') z.bonds = [...new Set([...z.bonds, k ? `${k.id}/${v}` : v])];
@@ -114,7 +114,8 @@ function effects(s, o, links) {
   return z;
 }
 export const score = (s, m, list) => { const l = m.moments.filter((x) => !x.only || x.only === s.bg); return l.filter((_, i) => list[i]).length; };
-export function finish(s, { ok = true, choice: pick, moments = [], ship } = {}, links = LINKS) {
+export function finish(s, result, links = LINKS) {
+  const { ok = true, choice: pick, ship } = result || {}, moments = Array.isArray(result?.moments) ? result.moments : [];
   const m = current(s); if (!m) return s; if (waiting(s, links)) return s;
   const mods = BACKGROUNDS[s.bg].mods; let z = effects({ ...s, debt: Math.round(s.debt * (1 + (mods.interest || 0))) }, { war: m.war }, links), o = null, next = m.next;
   if (m.moments) { const n = score(s, m, moments), r = m.results.find((x) => n >= x.from); z = { ...z, tier: r.tier, ship: r.ships?.includes(ship) ? ship : r.ship, hull: 100, crew: r.crew, debt: z.debt + r.debt }; z = effects(gain(z, r.gain), { set: r.set }, links); }
