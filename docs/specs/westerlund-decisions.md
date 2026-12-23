@@ -717,3 +717,12 @@ What follows: each person has three loyalties: to the captain, to the faction th
 - "I want each major body and each system to feel enormous. like there's room anywhere to discover and find fight and explore."
 
 Measured on the joined world the same day (3 seeds, a simple player, 1,000 days): 4,700 to 14,600 hexes, 25 places, 119 ships; the player makes about 70 trips, meets 4 to 9 ships, has 0 or 1 fight and stands in fewer than 1 of 200 hexes. So the size is there and the life around the player is not: that is the work.
+
+## Three takes approved, and people in open space (the Maintainer, 2026-12-23, word for word)
+
+- "approved your 3 takes. take initiative and flesh them out with meaningful rewards and decisions."
+  The three takes, as the builder wrote them:
+  1. Missing: life around you while you travel, your own stations and territory, rivals who remember you, and a clear "this happened because…".
+  2. Overcomplicated: 12 goods with processing chains, and loyalty on top of morale and traits. Keep the depth, but show one number and its cause, such as "42 days of supplies" or "will probably obey".
+  3. Worth making deeper: exploration, piracy, Xenoform behavior, and using terrain in fights.
+- "when ships are broken open and modules cracked I want to see crew spill out into space"
