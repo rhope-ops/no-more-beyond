@@ -1,0 +1,10 @@
+// Spacers Guild: people first. A soft suit that three people wore before: sleeves and legs from other suits, patches, a wide clear helmet to see with, and everything that a hand can need on the outside.
+import { pressure, tool, torch, HUMAN, S, hoop, over, folds } from './body-suit.js';
+import { add, mul } from './body-move.js';
+const PAL = { suit: '#a88a5c', suit2: '#5a4a38', arm2: '#4e6a66', leg2: '#8a7f6c', patch: '#7a3f2a', white: '#b9b2a0', hull: '#7c7565', hull2: '#4a463e', visor: '#2b4450', glove: '#8a6a3c', boot: '#3f3328', strap: '#6b4e2a', lit: '#8cffb8', rope: '#b9a27a', red: '#9a3c22' };
+const suit = () => pressure(PAL, { look: { grime: 1.05, dust: '#5e4f3e', tint: [.5, .26, .1] }, gain: 1.35, chest: 0, helmet: { wide: 1.5, low: -.62, high: .8, shade: 0 },
+  paint: (p, n, T, t, a) => (T.name === 'arm' ? (p[2] < 0 ? 'arm2' : t > .3 ? 'suit' : 'leg2') : T.name === 'leg' ? (p[2] > 0 && t > .3 ? 'leg2' : p[2] < 0 && t > .12 && t < .3 && Math.cos(a) > .3 ? 'patch' : 'suit') : p[1] > 1.3 ? 'suit' : p[1] < 1.0 ? 'suit2' : 'suit'),
+  more: (mk, sh) => { mk.on('hip', (k) => { // a coil of line on the left, a bag of tools on the right, a hammer in its loop
+      for (let i = 0; i < 5; i++) hoop(k, [-.04 + (i % 2) * .012, .9 - (i % 3) * .006, -.222 - i * .007], [.1, 0, 1], .066 + (i % 3) * .004, .078, .005, .009, 'rope', S.cloth, { round: 1, n: 30 }); k.box(-.05, .915, .225, .16, .15, .075, 'suit2', S.cloth, { bevel: .018 }); k.box(-.05, .98, .228, .165, .05, .082, 'patch', S.cloth, { bevel: .014 }); if (k.lv > 1) return; k.at(.075, .93, .2, (q) => { q.cyl(-.16, .06, .009, .009, 0, 0, 'steel', S.metal); q.box(.07, 0, 0, .03, .03, .09, 'steel', S.metal, { bevel: .005 }); }, 0, 0, Math.PI / 2 - .1); }, 'nm');
+    mk.on('chest', (k) => { k.at(-.235, 1.62, 0, (q) => { q.cyl(-.17, .17, .055, .055, 0, 0, 'patch', S.cloth); for (const x of [-.09, .09]) q.cyl(x - .012, x + .012, .058, .058, 0, 0, 'strap', S.cloth); }, 0, Math.PI / 2); }); } });
+export const bodies = { suit, torch: () => tool(HUMAN, PAL, torch) };

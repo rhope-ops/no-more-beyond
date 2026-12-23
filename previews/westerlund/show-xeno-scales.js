@@ -65,7 +65,7 @@ const sky = { c: { a: '#04060a', b: '#1a2734', c: '#13344a', dust: .4 }, l: { a:
 
 const versions = {
   // ================= No More Beyond: a machine that people built
-  c1: ['Tile wall', 'Two racks deal out 128 ceramic tiles in rows. Strong against a salvo: one tile stops one round. Weak: a lost tile leaves a gap, and the gap stays open.', film({ loop: 13, still: 4.36, sky: sky.c, sun: 210, light: [1, .6, .6], fx: { metal: CLEAN, bits: 520, streaks: 1700 }, ships: [['A', 'nmbPship2', 0, 0, 0, .1]],
+  c1: ['Tile wall', 'Two racks deal out 128 ceramic tiles in rows. Strong against a salvo: one tile stops one round. Weak: a lost tile leaves a gap, and the gap stays open.', film({ loop: 13, still: 4.36, sky: sky.c, sun: 210, light: [1, .6, .6], fx: { metal: CLEAN, bits: 520, streaks: 1700 }, ships: [['A', 'nmbProle2', 0, 0, 0, .1]],
     shots: [[0, { p: [128, 78, 272], q: [116, 64, 246], l: [36, -2, 34], f: 38 }], [6.55, { p: [150, 40, 236], q: [142, 38, 226], l: [40, 0, 40], f: 36 }]] }, (api) => {
     const { A, fx } = api, L2W = A.g.matrixWorld, S = 3.6, PIT = S * 2.03, NC = 16, NR = 8, n = V(.66, .06, .75).normalize(), u = V(.75, 0, -.66).normalize(), v = V().crossVectors(n, u).normalize(); if (v.y < 0) v.negate(); const C = V(66, 2, 84), slot = [], wq = frame(u, n), rq = frame(V(0, 1, 0), V(1, 0, 0));
     for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const a = (c - 7.5) * PIT, top = r >= NR / 2, i = slot.length, k = top ? (r - 4) * NC + c : (3 - r) * NC + c; slot.push({ c, r, p: C.clone().addScaledVector(u, a).addScaledVector(v, (r - 3.5) * PIT).addScaledVector(n, -a * a / 260), rest: V(48 - k * 1.62, top ? 31 : -31, 27), e: top ? 1 : -1, t0: 1.75 + (top ? r - 4 : 3 - r) * .22 + c * .05, i, dead: 99 }); }

@@ -292,7 +292,7 @@ export class Port {
     for (const g in GOODS) if (GOODS[g].way === 'line' && ship.hold[g] > 0 && !over) { const n = Math.min(flow, ship.hold[g], this.cap - this.stock[g], this.cash / this.price(g)); if (n > 1e-9 && this.price(g) > GOODS[g].base * ship.least * .8) { const p = this.price(g) * n; ship.hold[g] -= n; if (ship.hold[g] < 1e-6) { this.stock[g] += ship.hold[g]; ship.hold[g] = 0; } this.stock[g] += n; ship.cash += p; this.cash -= p; busy = true; } }
     b.flow = busy;
     for (const w of b.workers) if (!w.job && !over && this.find(ship, b, w)) busy = true;
-    busy ||= !b.idle; ship.calm = busy ? 0 : ship.calm + dt;
+    busy ||= !b.idle || ship.due > 0; /* it waits for what it has bought */ ship.calm = busy ? 0 : ship.calm + dt;
     if (b.idle && (over || ship.calm > 12)) { ship.state = 'release'; b.recall(); b.flow = false; if (over) this.say('trade', `${ship.name} has waited long enough`); }
   }
   // the next job for a worker: bring a sold load off the ship, or put a bought load on it

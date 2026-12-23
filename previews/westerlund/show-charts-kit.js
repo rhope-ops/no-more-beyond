@@ -119,4 +119,4 @@ void main(){vec2 p=vP;for(int i=0;i<3;i++){vec2 d=p-uWell[i].xy;float k=length(d
 }
 export const rgb = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 // a film clock that the viewer can set back: the show gives t, a click starts a phase again
-export class Clock { constructor(loop) { this.loop = loop; this.off = 0; this.last = 0; } at(t) { if (t < this.last - .001) this.off = 0; this.last = t; const x = (t - this.off) % this.loop; return x < 0 ? x + this.loop : x; } from(x) { this.off = this.last - x; } }
+export class Clock { constructor(loop) { this.loop = loop; this.off = 0; this.last = 0; } at(t) { if (t < this.last - .001) this.off = 0; this.last = t; const x = (t - this.off) % this.loop; return this.now = x < 0 ? x + this.loop : x; } from(x) { this.off = this.last - x; } }

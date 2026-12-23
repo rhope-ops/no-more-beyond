@@ -4,6 +4,7 @@ import { SKIN, skinOff } from './skin.js';
 import { PAINT, paintOf } from './livery.js';
 import { SHEEN } from './sheen.js';
 import { PLATE, plateUniforms, volumeOf } from './plating.js';
+import { LITE } from './lite.js';
 
 const NOISE = `
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -21,8 +22,12 @@ float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 float vn(vec3 p){return texture(uN,p/12.).g;}
-float fbm(vec3 p){return texture(uN,p/12.).r+texture(uN,p*.6167+.37).r*.125;}
+float fbm(vec3 p){return texture(uN,p/12.).r+.055;}
+#ifdef FAR
+float vor(vec3 p){return .3;}
+#else
 float vor(vec3 p){vec3 i=floor(p-.5);float a=9.,b=9.;for(int k=0;k<8;k++){vec3 g=i+vec3(k&1,(k>>1)&1,k>>2),r=g+.12+.76*h33(g)-p;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+#endif
 `;
 let volume; export function noiseVolume() { if (volume) return volume; const N = 96, P = 12, d = new Uint8Array(N * N * N * 4), rnd = (() => { let q = 9176; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })();
   const add = (ch, per, amp) => { const L = Float32Array.from({ length: per ** 3 }, rnd), ix = new Int32Array(N * 2), w = new Float32Array(N); for (let i = 0; i < N; i++) { const x = i * per / N, f = x - Math.floor(x); ix[i * 2] = Math.floor(x); ix[i * 2 + 1] = (Math.floor(x) + 1) % per; w[i] = f * f * (3 - 2 * f); }
@@ -49,21 +54,26 @@ export function hullMaterial(geo, o = {}, shared, skin) {
   m.userData.first = new THREE.ShaderMaterial({ uniforms: { uTime: u.uTime, uDrift: u.uDrift, uK: u.uK, ...(o.burn ? { uSkin: u.uSkin, uCell: u.uCell, uPiece: u.uPiece } : {}) }, colorWrite: false, ...(skin ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 } : {}), side: o.burn ? THREE.DoubleSide : THREE.FrontSide, vertexShader: `invariant gl_Position;attribute vec4 mat;uniform float uTime,uDrift,uK;${o.burn ? SKIN : ''}void main(){vec3 transformed=vec3(position);${DRIFT}${o.burn ? 'skin();transformed=skinP(transformed);' : ''}vec4 mvPosition=vec4(transformed,1.0);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}`, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', 'invariant gl_Position;\n#include <common>\nattribute vec4 mat;varying vec4 vMat;varying vec3 vO,vON;uniform float uTime,uDrift,uK;' + PLATE.vertHead + (o.burn ? 'varying float vLive;' + SKIN : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat=mat;vO=position;vON=normal;' + DRIFT + (o.burn ? 'transformed=skinP(transformed);vLive=kL;' : '') + PLATE.vert(o.burn));
+    s.vertexShader = s.vertexShader.replace('#include <common>', 'invariant gl_Position;\n#include <common>\nattribute vec4 mat;varying vec4 vMat;varying vec3 vO,vON;uniform float uTime,uDrift,uK;' + PLATE.vertHead + LITE.vertHead + (o.burn ? 'varying float vLive;' + SKIN : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat=mat;vO=position;vON=normal;' + DRIFT + (o.burn ? 'transformed=skinP(transformed);vLive=kL;' : '') + PLATE.vert(o.burn) + LITE.vert);
     if (o.burn) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nskin();objectNormal=skinN(objectNormal);');
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;uniform float uGold;${o.burn ? 'uniform vec4 uHit[16];uniform float uAge[16];varying float vLive;vec3 gH;' : ''}varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `
+#ifndef LITE
+precision highp sampler3D;uniform sampler3D uAO;uniform vec3 uLo,uSz,uIri,uHaz,uTint;uniform float uP,uWear,uTime,uSeed,uLive;uniform vec3 uRim;uniform float uGold;${o.burn ? 'uniform vec4 uHit[16];uniform float uAge[16];varying float vLive;vec3 gH;' : ''}varying vec4 vMat;varying vec3 vO,vON;${HULL_NOISE}
 vec3 gA;float gR,gM,gOcc;vec3 gE,gB;
 float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}${PLATE.head}${SHEEN.head}${PAINT.head}void hull(){
  vec3 n=normalize(vON),an=abs(n);vec2 uv=an.y>an.x&&an.y>an.z?vO.xz:(an.z>an.x?vO.xy:vO.zy);float det=vMat.w;gA=vColor.rgb*uTint;gR=vMat.x;gM=vMat.y;if(vMat.w<9.)gM*=mix(.25,1.,smoothstep(.55,.82,gM)); // paint is not metal
  gE=vec3(0.);gB=vec3(0.);
  vec3 dx=dFdx(vO),dy=dFdy(vO);bool ay=an.y>an.x&&an.y>an.z,az=an.z>an.x;gU0=ay?dx.xz:az?dx.xy:dx.zy;gU1=ay?dy.xz:az?dy.xy:dy.zy;float px=length(abs(gU0)+abs(gU1));gV0=-dFdx(vViewPosition);gV1=-dFdy(vViewPosition);vec3 q=(vO-uLo)/uSz;
- vec4 v1=texture(uAO,q+n*uP*.9/uSz);float o1=v1.r,o2=texture(uAO,q+n*uP*2.4/uSz).r,o3=texture(uAO,q+n*uP*5./uSz).r;gOcc=clamp(1.-(o1*.9+o2*.75+o3*.55),.06,1.);
+ vec4 v1=texture(uAO,q+n*uP*.9/uSz);float o1=v1.r,o3=texture(uAO,q+n*uP*5./uSz).r,o2=(o1+o3)*.5;gOcc=clamp(1.-(o1*.9+o2*.75+o3*.55),.06,1.);
  float w=fbm(vO/uP*.7+uSeed),wear=uWear*smoothstep(.42,.75,w+.25*(1.-gOcc));${SHEEN.call}${PAINT.call} if(det>.5&&det<2.5||det>4.5&&det<5.5){
   vec4 wide=texture(uN,vO/uP*.045+.4);plates(an,uv,px,uPs.w,wide);
   gA=mix(gA,mix(gA*.45,vec3(.13,.10,.085),.45),wear*.85);gR=mix(gR,.85,wear*.6);
   float st=texture(uN,vec3(vO.x*.03,vO.y*.3,vO.z*.3)/uP).r;float lw=wide.a;gA*=(.62+.72*st)*(.70+.62*lw);gR=clamp(gR+(st-.45)*.35+(lw-.45)*.5,.08,1.);
  }
- if(px<uPs.z*8.)rim(w,px,uWear);
+ 
+#ifndef FAR
+if(px<uPs.z*8.)rim(w,px,uWear);
+#endif
  if(det>1.5&&det<2.5&&an.x<.8){vec2 W=vec2(2.6,3.9),g=uv/W;vec2 c=floor(g),f=fract(g);float deck=step(.5,h12(vec2(c.y,uSeed))),run=step(.52,vn(vec3(c.x*.13,c.y*1.7,uSeed))),on=step(.42,h12(c+uSeed))*deck*run,fade=clamp(1.4-px/1.5,0.,1.);
   float b=step(.25,f.x)*step(f.x,.75)*step(.3,f.y)*step(f.y,.68);vec3 lc=mix(vec3(1.,.72,.4),vec3(.75,.88,1.),step(.72,h12(c*1.7)));gE+=on*mix(lc*.075*deck*run,b*(px<.12?room(uv,W,px,lc)*2.6:lc),fade)*1.5;gA=mix(gA,vec3(.02),b*deck*run*fade);gR=mix(gR,.1,b*deck*run*fade);}
  if(det>2.5&&det<3.5){float a=vor(vO/uP*3.2),b=fbm(vO/uP*5.);gB=(h33(floor(vO/uP*5.+b*2.))-.5)*.5;gA*=.8+.35*b;gR=clamp(gR+.25*(b-.5)+.2*(1.-smoothstep(0.,.1,a)),.08,1.);}
@@ -83,7 +93,7 @@ void main() {`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+gB*.55);' + PLATE.normal)
       .replace('#include <emissivemap_fragment>', '// gold (look.gold): warm metal also mirrors a bright sun and a warm sky, so that it flashes and does not go black in a dark place\nif(uGold>0.){float gd=uGold*smoothstep(.72,.9,vMat.y)*smoothstep(.35,.6,(vColor.r-vColor.b)/max(vColor.r,.01));if(gd>0.){vec3 rW=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);float gs=max(dot(rW,normalize(vec3(-.50,.74,.45))),0.),gk=1.-smoothstep(.15,.6,mix(vMat.x,gR,.3));vec3 gl=vec3(1.,.9,.74)*(.02+.5*smoothstep(-.1,.95,rW.y)+.05*smoothstep(.2,.9,-rW.y)+.26*smoothstep(-.05,1.,rW.x)*smoothstep(-.7,.1,rW.y))+vec3(1.,.93,.8)*(.3*pow(gs,5.)+gk*(.5*pow(gs,28.)+.3*exp(-pow((rW.y-.12)*6.,2.))));gE+=gA*mix(gA/max(gA.r,.01),vec3(1.),smoothstep(.1,.9,gl.r))*gd*gOcc*gl*.36/(1.+gl.r*.9);}}' + SHEEN.rim + '\ntotalEmissiveRadiance=gE*uLive' + (o.burn ? '*vLive+gH' : '') + '+uRim*pow(1.-clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),1.6)*gOcc;')
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n// one invalid pixel would turn the whole frame black in the bloom pass\nif(!(dot(gl_FragColor.rgb,vec3(1.))<1e4))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,60.);')
-      .replace('#include <aomap_fragment>', 'if(vMat.w>9.)reflectedLight.indirectDiffuse*=vec3(.9,1.35,1.5);\n#ifdef SHEEN\nif(gC.a>0.){vec3 film=mix(vec3(1.),gC.rgb*.95,gC.a);reflectedLight.directSpecular*=film;reflectedLight.indirectSpecular*=film;} // a pearl throws back its own color, not white\n#endif\nreflectedLight.indirectDiffuse*=.32+.68*gOcc;reflectedLight.indirectSpecular*=gOcc*gOcc;reflectedLight.directDiffuse*=mix(.5,1.,gOcc);reflectedLight.directSpecular*=mix(.4,1.,gOcc);{vec3 sp=reflectedLight.directSpecular*mix(.5,1.,gM);reflectedLight.directSpecular=sp/(1.+max(sp.r,max(sp.g,sp.b))*mix(.45,2.4,gM));sp=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=sp/(1.+max(sp.r,max(sp.g,sp.b))*1.8);} // a glare keeps the form under it');
+      .replace('#include <aomap_fragment>', 'if(vMat.w>9.)reflectedLight.indirectDiffuse*=vec3(.9,1.35,1.5);\n#ifdef SHEEN\nif(gC.a>0.){vec3 film=mix(vec3(1.),gC.rgb*.95,gC.a);reflectedLight.directSpecular*=film;reflectedLight.indirectSpecular*=film;} // a pearl throws back its own color, not white\n#endif\nreflectedLight.indirectDiffuse*=.32+.68*gOcc;reflectedLight.indirectSpecular*=gOcc*gOcc;reflectedLight.directDiffuse*=mix(.5,1.,gOcc);reflectedLight.directSpecular*=mix(.4,1.,gOcc);{vec3 sp=reflectedLight.directSpecular*mix(.5,1.,gM);reflectedLight.directSpecular=sp/(1.+max(sp.r,max(sp.g,sp.b))*mix(.45,2.4,gM));sp=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=sp/(1.+max(sp.r,max(sp.g,sp.b))*1.8);} // a glare keeps the form under it') + '\n#else\n' + LITE.frag(o.burn) + '\n#endif\n';
   };
   return m;
 }

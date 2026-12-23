@@ -2,12 +2,12 @@
 import { btn } from './show-panels-kit.js';
 import { skyMenus } from './show-panels-menu-sky.js';
 const BACK = [
-  { name: 'Clan trader', side: 'Spacers Guild', text: 'You were born between two stations and have never walked on a world.', ship: 'Three Brothers, 146 m trader', crew: 'Five crew, all family', money: '12,000 credits' },
-  { name: 'Company contractor', side: 'No More Beyond Corp.', text: 'You fly their ship, and they own most of what you find.', ship: 'Advance Notice, 99 m scout', crew: 'Two crew', money: '4,000 credits of debt' },
-  { name: 'Fleet veteran', side: 'Extrasolar Union', text: 'You commanded a patrol ship. You know what a battle costs.', ship: 'Lunar Mail, 162 m courier', crew: 'Three old shipmates', money: '6,500 credits' },
-  { name: 'Envoy', side: 'Jovian Systems Navy', text: 'You carried messages between enemies. Both sides remember you.', ship: 'Amalthea, 160 m escort', crew: 'Four crew and one spy', money: '9,000 credits' },
+  { name: 'Clan trader', side: 'Spacers Guild', text: 'You were born between two stations and have never walked on a world.', ship: 'Fair Share, 157 m trader', crew: 'Five crew, all family', money: '12,000 credits' },
+  { name: 'Company contractor', side: 'No More Beyond Corp.', text: 'You fly their ship, and they own most of what you find.', ship: 'Due Diligence, 105 m picket', crew: 'Two crew', money: '4,000 credits of debt' },
+  { name: 'Fleet veteran', side: 'Extrasolar Union', text: 'You commanded a patrol ship. You know what a battle costs.', ship: 'Common Watch, 209 m patrol ship', crew: 'Three old shipmates', money: '6,500 credits' },
+  { name: 'Envoy', side: 'Jovian Systems Navy', text: 'You carried messages between enemies. Both sides remember you.', ship: 'Aitne, 144 m scout', crew: 'Four crew and one spy', money: '9,000 credits' },
   { name: 'Exile', side: 'Golden Federation', text: 'You had a great name and a great house. You still have the name.', ship: 'Colour Party, patrol frigate', crew: 'Two servants', money: '20,000 credits' },
-  { name: 'Runaway', side: 'Perdition’s Reach', text: 'You lived with people who wanted to become something else. You left in time.', ship: 'Trial Skin, corvette', crew: 'Nobody', money: '300 credits' },
+  { name: 'Runaway', side: 'Perdition’s Reach', text: 'You lived with people who wanted to become something else. You left in time.', ship: 'First Impression, 161 m corvette', crew: 'Nobody', money: '300 credits' },
 ];
 const SETS = [['sound', 'Sound', ['Off', 'Low', 'Normal', 'Loud']], ['text', 'Text size', ['Normal', 'Large', 'Largest']], ['stop', 'Fights stop for orders', ['Always', 'Only when hit', 'Never']], ['move', 'Camera movement', ['Full', 'Less', 'None']]];
 const ITEMS = [['go', 'Continue'], ['new', 'New game'], ['crew', 'Background and crew'], ['set', 'Settings']];

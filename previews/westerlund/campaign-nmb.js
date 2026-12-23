@@ -2,6 +2,7 @@
 // The hull language is that of fleet-nmb.js: white ceramic, black glass, one amber line, one violet core. The small helpers are repeated here because the fleet file does not export them.
 // The empty places of a starting ship are data too: k.info.slots = [{ kind: 'module' | 'gun' | 'armour' | 'spine', name, p, up, l, w, h }]. A carrier takes a craft by k.info.grips; k.info.eye is where the pilot looks from.
 import { M } from './kit.js';
+import { man } from './rig-kit.js';
 import './arms-nmb.js';
 const U = Math.PI * 2, G = M.glass, CER = [.34, .08, 0, 1], CW = [.34, .08, 0, 2], SM = [.3, .08, 0, 0], CARB = [.5, .35, 0, 1], LIT = [.2, 0, .8, 0], NEV = [.7, 0, .55, 0];
 const SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], CANS = ['c1', 'c2', 'c5', 'c1', 'c2', 'c3', 'c1', 'c4', 'c2', 'c5', 'c1', 'c3', 'c2', 'c4'];
@@ -50,8 +51,8 @@ const cabin = (k, x, y, z, o = {}) => k.at(x, y, z, (q) => {
   q.box(1.14, .36, 0, .22, .2, 1.24, 'dark', M.dark, { bevel: .03 }); q.at(1.02, .4, 0, (p) => { for (const [s, w, c] of [[-.38, .3, 'window'], [0, .36, 'fold'], [.38, .3, 'window']]) { p.box(.01, 0, s, .03, .17, w + .04, 'glassy', G, { bevel: .005 }); for (const [u, l] of [[.045, .8], [.01, .5], [-.025, .66]]) bar(p, -.008, u, s - w * (1 - l) * .4, .01, .012, w * l, c, [.2, 0, c === 'fold' ? .32 : .5, 0]); } }, 0, 0, -.35);
   for (const e of [-1, 1]) { q.box(.35, .26, e * .62, 1.3, .1, .2, 'hull2', M.dark, { bevel: .02 }); q.row(6, -.1, .8, (u, i) => bar(q, u, .318, e * .64, .07, .012, .05, i % 3 ? 'window' : 'trim', i % 3 ? [.2, 0, .35, 0] : M.plain)); q.strut([.5, .3, e * .5], [.52, .48, e * .47], .025, 'dark', M.bare, 5); q.box(.525, .5, e * .47, .06, .09, .06, 'trim', M.plain, { bevel: .01 }); }
   // the pilot: legs and hands stay when you sit in the seat, the rest does not
-  for (const e of [-1, 1]) { q.strut([-.1, -.1, e * .14], [.55, .12, e * .16], .1, 'suit', M.cloth, 7); q.strut([.55, .12, e * .16], [.98, -.38, e * .15], .08, 'suit', M.cloth, 7); q.ball(.55, .12, e * .16, .105, 'hull2', M.plain, 1, 6); q.strut([.16, .34, e * .36], [.48, .5, e * .45], .058, 'suit', M.cloth, 7); q.ball(.5, .52, e * .455, .062, 'dark', M.cloth, 1.2, 6); }
-  q.part('sweep', { axis: [0, 1, 0], amp: 0, ph: 0, slow: 1, pilot: 1 }, (p) => { p.loft([[-.42, .2, .12, .3], [-.3, .24, .3, .34], [-.12, .23, .3, .34], [-.02, .15, .2, .32]], 'soft', 'suit', M.cloth); for (const e of [-1, 1]) p.strut([-.24, .55, e * .22], [.16, .34, e * .36], .068, 'suit', M.cloth, 7); p.ball(-.2, .88, 0, .185, 'suit', M.plain, 1.05, 9); p.ball(-.13, .885, 0, .155, 'lens', G, 1, 8); p.box(-.24, 1.05, 0, .22, .03, .05, 'trim', M.plain, { bevel: .01 }); });
+  const sits = { hip: [-.2, .02, 0], neck: [-.27, .57, 0], head: [-.22, .84, 0], look: [1, -.06, 0], E: [.0, .3, .36], H: [.36, .45, .44], N: [.36, .2, .15], F: [.76, -.22, .15], toe: [.72, .7, 0], pack: 0 };
+  man(q, { ...sits, only: 'low' }); q.part('sweep', { axis: [0, 1, 0], amp: 0, ph: 0, slow: 1, pilot: 1 }, (p) => man(p, { ...sits, only: 'top' }));
 });
 // what the launch clamp of a carrier takes: a hard pad with an amber bow. All craft have two, 5 m apart, on the same line
 const grip = (k, x, y, s = 1) => { (k.info.grips ??= []).push(world(k, x, y + .42 * s, 0)); k.box(x, y + .06 * s, 0, .9 * s, .14 * s, .74 * s, 'hull2', M.bare, { bevel: .03 }); for (const e of [-1, 1]) k.strut([x - .3 * s * e, y + .1 * s, 0], [x - .16 * s * e, y + .42 * s, 0], .06 * s, 'trim', M.plain, 6); k.strut([x - .2 * s, y + .42 * s, 0], [x + .2 * s, y + .42 * s, 0], .07 * s, 'trim', M.plain, 6); };

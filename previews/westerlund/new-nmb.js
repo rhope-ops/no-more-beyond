@@ -1,6 +1,7 @@
 // No More Beyond, the new shapes: arrow hulls in ceramic scales (scale-form.js). The same form as the other fleet files; set C holds the two ships. pal and look are those of fleet-nmb.js.
 import { M } from './kit.js';
 import { fits as gunFits } from './gun-fit.js';
+import { lean } from './lean.js';
 import { pal, look as base } from './fleet-nmb.js';
 import * as F from './scale-form.js';
 import { wing, craft } from './wing-nmb.js';
@@ -86,3 +87,5 @@ export const models = { C: {
 } };
 models.P = { ...models.C, ...wing, ...roles, ...small }; // the page shows set P under New designs
 gunFits('nmb', { P: models.P });
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Pship1: 105, Pship2: 472, Pship4: 748, Pship3: 1488, Pfighter1: 19, Pdrone1: 7, Pcarrier1: 244, Prole1: 131, Prole2: 244, Prole3: 326, Prole4: 394, Prole5: 660, Prole6: 690, Prole8: 1074, Prole9: 336, Prole10: 2020, Prole11: 58, Prole13: 10, Pcraft1: 20, Pcraft2: 184, Pcraft3: 19 });

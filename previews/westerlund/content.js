@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = '74912beac9334f8a';
+export const SOURCE = '5c46bea2134e3002';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -99,7 +99,7 @@ export const CONTENT = [
   ["jsn/R/role13","Elara","can:scout faction:jsn kind:ship role:probe size:tiny"],
   ["jsn/A/craft1","Pebble","arms:flak? can:ferry faction:jsn kind:ship role:shuttle size:tiny"],
   ["jsn/B/craft1","Sliver","arms:flak? can:ferry faction:jsn kind:ship role:shuttle size:tiny"],
-  ["jsn/A/craft2","Undertow","arms:flak? can:carry can:mine cargo:hold faction:jsn has:bay has:cutter has:folder kind:ship role:miner size:tiny"],
+  ["jsn/A/craft2","Undertow","can:carry can:mine cargo:hold faction:jsn has:bay has:cutter has:folder kind:ship role:miner size:tiny"],
   ["jsn/B/craft2","Riptide","arms:flak? can:carry can:mine cargo:hold faction:jsn has:bay has:cutter has:folder kind:ship role:miner size:tiny"],
   ["jsn/A/craft3","Remora","can:tow faction:jsn kind:ship role:tug size:tiny"],
   ["jsn/B/craft3","Pilot Fish","can:tow faction:jsn kind:ship role:tug size:tiny"],
@@ -119,7 +119,7 @@ export const CONTENT = [
   ["jsn/R/role4","Aitne","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:habitat has:shield kind:ship role:missiles size:large"],
   ["jsn/R/role6","Lysithea","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:habitat has:shield kind:ship role:freighter size:large"],
   ["jsn/P/carrier1","Kallichore","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight can:launch cargo:hold faction:jsn has:folder has:hangar has:shield kind:ship role:carrier size:large"],
-  ["jsn/R/role9","Autonoe","arms:flak? arms:missiles? arms:rail? can:carry can:fight can:salvage can:tow cargo:hold faction:jsn has:cutter has:folder has:habitat has:shield kind:ship role:salvage size:large"],
+  ["jsn/R/role9","Autonoe","arms:flak? arms:rail? can:carry can:fight can:salvage can:tow cargo:hold faction:jsn has:cutter has:folder has:habitat kind:ship role:salvage size:large"],
   ["jsn/P/ship3","Hegemone","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:shield kind:ship role:flagship size:capital"],
   ["jsn/A/ship3","Jupiter Ascending","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:habitat has:shield kind:ship role:flagship size:capital"],
   ["jsn/B/ship3","Great Red","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:habitat has:shield kind:ship role:flagship size:capital"],
@@ -185,7 +185,7 @@ export const CONTENT = [
   ["uic/R/role1","Control Group","arms:flak arms:missiles arms:rail can:carry can:fight cargo:hold faction:uic has:folder has:sensors kind:ship role:gunboat size:small"],
   ["uic/R/role2","Counterexample","arms:flak arms:missiles arms:rail can:carry can:fight cargo:hold faction:uic has:folder has:sensors has:shield kind:ship role:gunship size:small"],
   ["uic/R/role3","Null Result","arms:flak arms:missiles arms:rail can:carry can:fight cargo:hold faction:uic has:folder has:sensors kind:ship role:frigate size:small"],
-  ["uic/A/ship2","Common Knowledge","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight cargo:hold faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:cruiser size:large"],
+  ["uic/A/ship2","Shared Findings","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight cargo:hold faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:cruiser size:large"],
   ["uic/R/role5","Working Theory","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight cargo:hold faction:uic has:folder has:habitat kind:ship role:cruiser size:large"],
   ["uic/R/role4","Safety Margin","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight cargo:hold faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:missiles size:large"],
   ["uic/A/ship3","Open Archive","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight cargo:containers faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:freighter size:large"],
@@ -204,6 +204,8 @@ export const CONTENT = [
   ["uic/B/station2","Shared Results","arms:flak arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:uic has:habitat has:sensors kind:station role:port size:base"],
   ["uic/A/station3","The Commons","arms:laser arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:uic has:habitat has:sensors kind:station role:port size:city"],
   ["uic/B/station3","Far Campus","arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:uic has:habitat has:sensors kind:station role:port size:city"],
+  ["uic/Y/yard3","Common Knowledge","can:build can:dock can:repair can:trade faction:uic has:habitat kind:station role:yard size:city"],
+  ["uic/D/def1","Safe Distance","faction:uic has:habitat has:shield kind:station role:defense size:city"],
   ["uic/K/colony1","Alma Mater","can:dock can:trade faction:uic has:habitat kind:colony mood:homely role:home size:seat"],
   ["uic/K/colony2","Five Gardens","can:dock can:trade faction:uic has:habitat kind:colony role:home size:normal"],
   ["uic/K/colony3","Work in Progress","can:dock can:trade faction:uic has:habitat kind:colony role:home size:crescent"],
