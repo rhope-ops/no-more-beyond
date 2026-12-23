@@ -12,8 +12,8 @@ export function read(text) {
   return { ok: true, save: { v: s.v, run: s.run, points: s.points, unlocked: [...s.unlocked] } };
 }
 export const write = (save) => JSON.stringify({ v: save.v, run: save.run, points: save.points, unlocked: save.unlocked });
-// the end of a run -> the start of the next one
-export const next = (save, { points = 0, unlocked = [] } = {}) => ({ v: VERSION, run: save.run + 1, points: Math.floor((save.points + points) * SHARE), unlocked: [...new Set([...save.unlocked, ...unlocked])].sort() });
+// the end of a run -> the start of the next one. points: all that the player earned, with those brought in (player.points of deeds.js, the crew work)
+export const next = (save, { points = save.points, unlocked = [] } = {}) => ({ v: VERSION, run: save.run + 1, points: Math.floor(points * SHARE), unlocked: [...new Set([...save.unlocked, ...unlocked])].sort() });
 
 // no pair of intel-data.js WAR: those fight in every game
 // New Game+ of the campaign: the same missions, a harder world. A screen of the campaign reads this; none does yet

@@ -5,6 +5,7 @@
 //   found(run, state, id, n)      the source gave what it had         failed(run, state, id, n)   it did not: the next source
 //   lose(run, state, id)          a carried key is gone, however     wrecked(run, state)         the ship is gone, the pod is not
 //   home(run, state)              where the home world is, or null    leave(run, state)           through its gate: the run ends
+//   stay(run, state)              at the home world of a campaign: the same world goes on as a sandbox, and the gate stays
 //
 // Three threads: where it is, how to open its gate, how to arrive. A step is one act at one place of one star system.
 // Sources have no end, so no loss ends a run. What the player knows stays; a key that is carried can be lost.

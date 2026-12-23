@@ -1,7 +1,7 @@
 // Tests of the frame of a run: the search, the hunt, the save and the new quests. No three.js. Run: node --test run.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, start, steps, open, found, failed, lose, wrecked, home, leave, LEAST, MOST, SYSTEMS } from './run.js';
+import { newRun, start, steps, open, found, failed, lose, wrecked, home, leave, stay, IDEAS as CLUES, LEAST, MOST, SYSTEMS } from './run.js';
 import { newHunt, hold, sight, deliver, catchReport, knows, relation, trail, act, refuse, give, drop, HUNTERS, LADDERS, MIND } from './hunt.js';
 import { fresh, read, write, next, ngPlus } from './runsave.js';
 import { place, placeTags } from './space-gen.js';
@@ -34,6 +34,11 @@ test('no run is finished too early: at least 7 finds, each in another star syste
 test('each place of a run exists, and runs differ', () => {
   for (const run of RUNS) for (const x of [...steps(run), run.home]) { const p = place(x.seed, x.family); assert.equal(p.family, x.family); assert.ok(placeTags(p).includes('kind:place')); }
   assert.equal(new Set(RUNS.map((r) => steps(r).map((x) => x.id).join())).size > 180, true); assert.deepEqual(newRun(5), RUNS[5]);
+});
+test('at the home world the campaign can go on as a sandbox, and the gate stays as its end; the clues give each idea', () => {
+  for (const run of RUNS) assert.deepEqual([...new Set(steps(run).map((x) => x.idea))].sort(), Object.keys(CLUES).sort());
+  const run = RUNS[0], all = { ...start('campaign'), done: steps(run).map((z) => z.id) }; assert.equal(stay(run, start('campaign')).mode, 'campaign');
+  const s = stay(run, all); assert.equal(s.mode, 'sandbox'); assert.ok(!s.ended && leave(run, s).ended); assert.equal(stay(run, leave(run, all)).mode, 'campaign');
 });
 test('an old source does nothing, and only a carried key can be lost', () => {
   const run = RUNS[0], x = open(run, start())[0], s = failed(run, start(), x.id, 0); assert.equal(found(run, s, x.id, 0), s); assert.equal(open(run, s).find((y) => y.id === x.id).source.n, 1);
@@ -77,7 +82,7 @@ test('a gift or a loss does not stop a report that is on its way, and old news d
   const long = newRun('a-very-long-name-of-a-campaign-seed-one'); assert.equal(new Set(long.systems.map((x) => x.seed)).size, SYSTEMS); assert.ok(long.systems.every((x) => x.seed.length <= 24));
 });
 test('the save keeps half the points and the unlocks, and refuses what it cannot read', () => {
-  const a = next(fresh(), { points: 41, unlocked: ['lance'] }), b = next(a, { points: 10, unlocked: ['lance', 'sail'] });
+  const a = next(fresh(), { points: 41, unlocked: ['lance'] }), b = next(a, { points: 30, unlocked: ['lance', 'sail'] });
   assert.deepEqual([a.run, a.points, b.run, b.points, b.unlocked], [2, 20, 3, 15, ['lance', 'sail']]); assert.deepEqual(read(write(b)), { ok: true, save: b });
   assert.deepEqual(Object.keys(JSON.parse(write(b))), ['v', 'run', 'points', 'unlocked']);
   for (const t of ['', '{}', 'null', '{"v":2}', '{"v":1,"run":0,"points":1,"unlocked":[]}', '{"v":1,"run":1,"points":-1,"unlocked":[]}', '{"v":1,"run":1,"points":1,"unlocked":[1]}']) { const x = read(t); assert.ok(!x.ok && x.why, t); }
