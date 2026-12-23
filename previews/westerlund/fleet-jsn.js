@@ -3,7 +3,7 @@ import { fits } from './gun-fit.js';
 import { lean } from './lean.js';
 import { M } from './kit.js';
 import { guide, holds } from './yard.js';
-import { push, blade as blades, blade2 } from './tug-jsn.js';
+import { parked, push, blade as blades, blade2 } from './tug-jsn.js';
 export const pal = { arms: 'jsn', suit: '#8f959c', ore: '#3a3430', hull: '#1b1e24', hull2: '#282c33', dark: '#08090b', trim: '#30343a', rad: '#15171a', tank: '#1a1d21', truss: '#24272c', window: '#cfe2ff', bay: '#d8e6ff', engine: '#dfe9ff', fold: '#b8d4ff', beacon: '#cfe2ff', lens: '#3a5a8a', hot: '#3a1c14', gun: '#4a4f57', c1: '#1d2025', c2: '#24272c', c3: '#1d2025' };
 export const look = { plate: .45, wear: .02, haz: '#3a3f46', iri: '#141a26', plume: '#cfe0ff', panel: 22, rim: '#35425c' };
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], B = [.4, .45, 0, 1], S = [.32, .5, 0, 0];
@@ -58,7 +58,7 @@ export const models = {
     craft2: ['Undertow', 'Mining ship: a black slab that opens to work', (k) => {
       for (const y of [-1, 1]) slab(k, 0, y * 12.6, 0, 84, 3.4, 44); slab(k, 0, 0, -20.4, 84, 23, 3.2); k.bay(-36, 40, -10.6, 20, 36, { n: 4 }); k.marks.folder = [-30, 14, 0]; k.marks.bridge = [44, 12, 0]; k.box(42.2, 12.6, 0, .4, .5, 30, 'dark', M.bare, { bevel: .05 });
       k.open({ slide: [0, 0, 0], ang: 2.9, axis: [1, 0, 0], at: [0, 14.3, 22], from: 0, to: .7 }, (g) => slab(g, 0, 0, 21.4, 84, 28, 1.6)); // the side wall folds up over the roof
-      k.mirY((q) => hatch(q, 26, 14.3, 0, 30, 20, 12, G((w) => w.cutter(-6, 0, 0, 5)), { from: .2 })); hatch(k, -14, 14.3, 0, 24, 14, 7, G((w) => { w.engine = function (x, y, z, r) { slit(this, x, y, z, r * 2, r * .8); }; w.tug(0, 1.6, 0); w.box(0, .3, 0, 5, .8, 3, 'hull2', B); }), { from: .3 });
+      k.mirY((q) => hatch(q, 26, 14.3, 0, 30, 20, 12, G((w) => w.cutter(-6, 0, 0, 5)), { from: .2 })); for (const z of [-9, 9]) hatch(k, -14, 14.3, z, 12, 17, 8, G((w) => parked(w, { slit })), { from: .3 });
       k.sec('Drive slab', [-44, 0, 0], [-1, 0, -.1], (q) => { q.torn(-45, 20, 10); q.box(-43, 0, 0, 6, 25, 41, 'hull2', B); slab(q, -58, 0, 0, 26, 28.6, 44); q.marks.reactor = [-58, 0, 0]; q.mod('reactor', 'Reactor', -58, 0, 0, 8); for (const y of [-7, 7]) slit(q, -72.4, y, 0, 36, 5); q.mir((p) => hatch(p, -58, 14.3, 12, 9, 9, 5, G((w) => w.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 })); }, { weak: 1, dist: 44 }); }],
     craft3: ['Remora', 'Tug: a cut black stone for two people. It puts its broad flat face to the rock and pushes. Eight posts shoot out of shut lids and carry the force', (k) => push(k, { slit })],
     station1: ['Listening Stone', 'Watch post: it listens first', (k) => {

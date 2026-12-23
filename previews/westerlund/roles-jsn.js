@@ -2,6 +2,7 @@
 import { fits } from './gun-fit.js';
 import { lean } from './lean.js';
 import { M } from './kit.js';
+import { parked } from './tug-jsn.js';
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], B = [.4, .45, 0, 1], S = [.32, .5, 0, 0];
 const slab = (k, x, y, z, l, h, w, o) => k.box(x, y, z, l, h, w, 'hull', B, { bevel: Math.min(l, h, w) * .02, ...o });
 // a weapon behind two flush doors. It is built below the surface and rises when the ship decides to fight. d = depth it needs
@@ -85,7 +86,7 @@ export const roles = {
     k.marks.bridge = [235, 58, 0]; k.box(255.2, 58, 0, .5, 1, 90, 'dark', M.bare, { bevel: .05 }); k.hold(20, 67, 3, 5.6); k.mir((q) => { hatch(q, 176, 67, 34, 66, 28, 17, gun('rail', 8.6, -8), { from: .2 }); hatch(q, 20, 67, 44, 15, 15, 9, gun('guard', 5), { from: .1 }); });
     k.box(-86, 0, 0, 40, 36, 36, 'hull2', B); halo(k, -88, 76, 7, 26, .4); k.marks.folder = [-88, 0, 0];
     { const C = '#5b6066', D = '#3b3f44'; k.loft([[-6, 20, 18, 0], [14, 31, 28, 0], [104, 33, 30, 0], [122, 29, 26, 0]], 'hexv', C, M.hull); for (let i = 0; i < 16; i++) { const a = i / 16 * U, r = k.rand(18, 27); k.box(122 + k.rand(0, 7), Math.cos(a) * r, Math.sin(a) * r * 1.1, k.rand(9, 22), k.rand(1, 2.4), k.rand(6, 13), i % 3 ? C : D, M.hull, { bevel: .2 }); } k.torn(123, 27, 24); k.box(50, 31, 0, 44, 8, 16, D, M.hull); for (const x of [20, 84]) { k.box(x, -39, 0, 9, 22, 46, 'hull2', B); k.box(x, 40, 0, 7, 20, 10, 'hull2', B); } } // the find: a hull of another fleet
-    k.mir((q) => { q.at(0, 0, 0, (p) => p.at(0, 0, 0, (w) => { for (const x of [40, 116]) w.cutter(x, -49, 34, 5); }, Math.PI)); for (const [x, z] of [[-30, 40], [30, 46], [70, 50], [150, 30]]) q.suit(x, -48, z, 2.6); }); k.tug(170, -46.7, 0, 1.6);
+    k.mir((q) => { q.at(0, 0, 0, (p) => p.at(0, 0, 0, (w) => { for (const x of [40, 116]) w.cutter(x, -49, 34, 5); }, Math.PI)); for (const [x, z] of [[-30, 40], [30, 46], [70, 50], [150, 30]]) q.suit(x, -48, z, 2.6); }); k.at(170, -44.6, 0, (p) => parked(p, { slit }));
     k.sec('Stern slab', [-108, 0, 0], [-1, 0, -.1], (q) => { q.torn(-112, 50, 40); q.box(-114, 0, 0, 12, 70, 70, 'hull2', B); slab(q, -182, 0, 0, 132, 134, 142); q.marks.reactor = [-186, 0, 0]; for (const y of [-36, 0, 36]) slit(q, -249.4, y, 0, 116, 10); q.mirY((p) => hatch(p, -182, 67, 0, 46, 40, 20, G((w) => w.shield(0, 0, 0, 13)), { from: .15 })); q.mir((p) => { hatch(p, -170, 34, 71, 66, 28, 18, gun('rail', 9, -8), { rx: U / 4, from: .1 }); hatch(p, -182, -30, 71, 62, 40, 10, cellsOf(7, 5, 7.6), { rx: U / 4, from: .15 }); }); }, { dist: 80 }); }],
   role10: ['Ouranos', 'Sovereign: one black slab, three kilometres long. In a fight it opens, and three beams are inside', (k) => {
     for (const x of [-94, 94]) k.box(x, 0, 0, 112, 130, 420, 'hull2', B); k.cyl(-40, 40, 64, 64, 0, 0, 'hull2', B); k.spin(0, 660, .9, (q) => { q.ring(0, 660, 34, 62, 'hull', S, { n: 150 }); q.ring(0, 625, 3, 42, 'hull2', M.win, { n: 150 }); q.ring(0, 696, 2, 5, 'fold', [1, 0, .5, 0], { n: 120 }); q.radial(4, (p) => p.box(0, 400, 0, 40, 470, 30, 'hull2', B)); q.cyl(-32, 32, 250, 250, 0, 0, 'hull2', B); }); k.marks.folder = [0, 0, 0];

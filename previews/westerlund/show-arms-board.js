@@ -133,7 +133,7 @@ async function spareKey(ctx) {
     const on = sat((w - 2.6) * 2) * sat((6.4 - w) * 3); if (on > 0) { gd.fire(fx, 0, w < 4.7 ? L.now : R[0].now, w, on); gd.fire(fx, 1, R[1].now, w, on * sat((w - 4.7) * 3)); shells(fx, w < 4.7 ? L.now : R[0].now, 9, w, on, 3); }
     if (w > go && w < go + 2.5) for (const s of [-1, 1]) for (let i = 0; i < 10; i++) { const u = w - go, q = Math.exp(-u * 1.6) * .3; fx.puff(-90 + i * 17, 9 * (i % 2 ? 1 : -1), s * (17 + u * 3), .8 + u * 2.4, q, q, q * 1.05, q * .5, 1, rnd(i)); }
     for (let i = 0; i < 2; i++) { const c = tug[i], e = i ? -1 : 1, k = ease(go + 1, go + 6, w); c.g.visible = w > 8.6; T0.set(-20, 4, e * 60); for (const [b, q] of D) if (q === e) T0.set(b.p[0] + 4, b.p[1] + 4, b.p[2] + e * 30); T1.set(260, 70, e * 240); c.g.position.lerpVectors(T1, T0, k); c.g.rotation.set(0, Math.PI + e * Math.PI * .5 * k, 0); c.power = .7 * (1 - ease(go + 4, go + 6, w)) + .55 * ease(go + 6.4, go + 7.4, w);
-      if (k >= 1) for (const [b, q] of D) if (q === e) for (const x of [-22, 22]) fx.line(T0.x + (x > 0 ? 2 : -2), T0.y, T0.z - e * 5, b.p[0] + x, b.p[1] + 1, b.p[2] + e * 7, .05, .05, .42, .4, .36); } };
+      if (k >= 1) for (const [b, q] of D) if (q === e) for (const x of [-22, 22]) fx.line(T0.x + (x > 0 ? 1 : -1), T0.y, T0.z - e * 9, b.p[0] + x, b.p[1] + 1, b.p[2] + e * 7, .05, .05, .42, .4, .36); } };
   return f.view();
 }
 
@@ -210,7 +210,7 @@ async function returned(ctx) {
     if (w > 11 && w < U) { const k = ease(11, U, w); for (let i = 0; i < 26; i++) { const u = (w * 1.9 + rnd(i)) % 1, b = rnd(i + 5) * 6.28, r = 2 + u * (3 + 8 * k), q = .3 * k * (1 - u); fx.puff(hot.x + Math.cos(b) * r, hot.y + Math.sin(b) * r, hot.z + .3 + u * 1.6, .25 + u * 1.3, q, q, q * 1.08, q * .3, 1, rnd(i)); } R.g.position.x += Math.sin(w * 60) * .03 * k; }
     B.forEach((q, i) => { const d = w - q.o.lost; q.step(Math.min(w, q.o.lost)); if (d > 0) { q.g.visible = !i && d < 9; if (!i) { q.g.position.addScaledVector(q.D, d * 40).addScaledVector(OFF, d * 26); q.g.quaternion.setFromAxisAngle(AX2, d * 2.1).multiply(q.q); q.c.burn(0, w); } popped(fx, q.now, BACK, d, i ? .6 : .35, 6 + i); } });
     const on = sat((w - 1.6) * 2) * sat((T - w) * 4); if (on > 0) for (let i = 0; i < 3; i++) { const q = w < B[0].o.lost + .1 && i < 2 ? B[0] : w < B[1].o.lost + .1 ? B[1] : R; gd.fire(fx, i, q.now, w, on); shells(fx, q.now, 9, w, on, i * 7); }
-    const k = ease(14.6, 20, w); tug.g.visible = w > 14; T0.copy(R.g.position).add(T1.set(15, 6, 10)); T1.set(150, 60, 10); tug.g.position.lerpVectors(T1, T0, k); tug.g.rotation.set(0, Math.PI * .75, -.1); if (k >= 1) fx.line(T0.x - 4, T0.y - 1.4, T0.z - 2.6, T0.x - 13.6, T0.y - 5.4, T0.z - 9, .03, .03, .5, .46, .38); /* a tow line */ tug.power = .7 * (1 - ease(18, 20, w)); };
+    const k = ease(14.6, 20, w); tug.g.visible = w > 14; T0.copy(R.g.position).add(T1.set(22, 9, 16)); T1.set(150, 60, 10); tug.g.position.lerpVectors(T1, T0, k); tug.g.rotation.set(0, Math.PI * .75 + 3.3 * ease(17.6, 20.4, w), -.1 * (1 - k)); if (w > 20.4) fx.line(T0.x - 7.3, T0.y, T0.z - 5.3, T0.x - 18, T0.y - 6.5, T0.z - 13, .03, .03, .5, .46, .38); /* it turns its stern to the ram, and then the tow line goes out */ tug.power = .7 * (1 - ease(18, 20, w)); };
   return f.view();
 }
 const PX2 = { n: 22, wide: .35, v: 34, s: .5, seed: 21 };
