@@ -36,7 +36,7 @@ export class FX {
   // a reactor: a hard white-blue heart, a fast uneven shell, then a red cloud that stays for a long time. r: about half of the width of the ship's hull, 80 to 200
   reactor(p, r, o = NONE) { this.blast(p, r, { grow: 6.5, life: 9, heat: 2.8, shell: 1.7, dust: 1.7, gain: .9, pace: 3, cool: 2.6, glare: 1.1, tint: [1, .95, .9], sparks: 420, scrap: 40, ...o }); this.blasts.spawn(p, r * .62, { heat: 3.6, grow: 3.4, life: 2, dust: 0, gas: .8, shell: .4, cool: 2.6, tint: [.5, .7, 1.25] }); }
   // ---------- a ship of show-damage-kit.js (Actor: u, G, sim, now, cell, world)
-  follow(a) { a.G.userData.dressed = true; /* yard.js makes no sparks and boxes of its own: they would be hidden */ this.ships.push({ a, sim: null, ev: [], jets: [], t: 0 }); this.solids.add(solidShip(a.G, a.u, true)); hotHull(a.G); return this; }
+  follow(a, dressed) { a.G.userData.dressed = !!dressed; this.ships.push({ a, sim: null, ev: [], jets: [], t: 0 }); this.solids.add(solidShip(a.G, a.u, true)); hotHull(a.G); return this; }
   // what flying pieces bounce off. A ship that only plays a part: solids.add(solidShip(group, userData of the model))
   get solids() { return this.scrap.solids; }
   // a new round of the simulation: listen to it from its first shot on
@@ -68,11 +68,11 @@ export class FX {
     for (let i = s.jets.length - 1; i >= 0; i--) { const j = s.jets[i], o = j.o, p = o.on && o.at === j.at && w - o.at < o.dur && a.now(j.c); if (p) { a.world(p, o.p); continue; } if (o.on && o.at === j.at) this.gas.shut(o); s.jets[i] = s.jets[s.jets.length - 1]; s.jets.pop(); } }
   wipe() { seedFx(77); this.load = 0; this.lit = undefined; this.motes.r.clear(); this.scrap.clear(); this.gas.clear(); this.blasts.clear(); }
   clear() { this.wipe(); for (const s of this.ships) { s.sim = null; s.jets.length = s.ev.length = 0; } }
-  free() { for (const k of [this.motes, this.gas, this.blasts, this.folds, this.scrap, this.lamps, this.pane]) k.free(); }
+  free() { for (const { a } of this.ships) a.G.userData.dressed = false; for (const k of [this.motes, this.gas, this.blasts, this.folds, this.scrap, this.lamps, this.pane]) k.free(); }
 }
 
 // makes a film of show-damage-kit.js (Film) use these effects. Call it last, before f.view(). The names boom, leak and air.put keep their form
-export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, fx = f.vfx = new FX(f.scene, f.cam, { sun: f.lights.sun, clock: air.m.uniforms.uW, ...o }), leaks = []; for (const a of f.ships) fx.follow(a); for (const c of f.extras || []) if (c.u?.parts) fx.solids.add(solidShip(c.g, c.u)); for (const m of f.loose) if (m.userData.rock) fx.solids.add(solidMesh(m)); // a loose rock too
+export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, fx = f.vfx = new FX(f.scene, f.cam, { sun: f.lights.sun, clock: air.m.uniforms.uW, ...o }), leaks = []; for (const a of f.ships) fx.follow(a, true); /* true: a film hides the sparks and boxes of yard.js in each picture, so yard.js does not make them. On the Ships tab its sparks show */ for (const c of f.extras || []) if (c.u?.parts) fx.solids.add(solidShip(c.g, c.u)); for (const m of f.loose) if (m.userData.rock) fx.solids.add(solidMesh(m)); // a loose rock too
   f.boom = (p, r, q = NONE) => r >= 80 ? fx.reactor(p, r, { v: q.v }) : fx.blast(p, r, { v: q.v, sparks: Math.min(420, 40 + (q.embers ?? 60) * 1.3) });
   // the old call comes once for each step, so a call near the same place is the same jet
   f.leak = (p, d, n, { v = 40, s = 1.2, wide = .09, k = .11 } = NONE) => { let b = null, m = 36; for (const l of leaks) { if (!l.o.on || l.o.at !== l.at) continue; const q = l.o.p.distanceToSquared(p); if (q < m) { m = q; b = l.o; } } if (!b) { b = fx.leak(p, d, { r: s * .55, v: v * 1.6, angle: .16 + wide * 1.6, life: 2.4, amount: 34 * k * Math.min(2, .6 + n * .2) }); leaks.push({ o: b, at: b.at }); if (leaks.length > 26) leaks.shift(); } b.p.copy(p); b.d.copy(d).normalize(); b.dur = fx.w - b.at + .15; };

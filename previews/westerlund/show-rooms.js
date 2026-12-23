@@ -21,6 +21,7 @@ const crate = (k, x, y, z, w, h, d, kind, col, seed) => k.at(x, y, z, (q) => { c
 const wheel = (k, x, y, z, r, col = '#7a2a22') => k.at(x, y, z, (q) => q.at(0, 0, 0, (p) => { p.ring(0, r, r * .11, r * .22, col, PAINT, { n: 14 }); p.radial(5, (v) => v.strut([0, 0, 0], [0, r, 0], r * .07, col, PAINT, 5)); p.cyl(-r * .5, r * .1, r * .14, r * .14, 0, 0, '#8a8e90', STEEL); }, 0, U / 4));
 
 export function hold(k) {
+  k.room = true; // it keeps large cells: small ones make three times as many triangles
   const BR = [.5, .85, 0, 1], EN = [.6, .05, 0, 1], Z = 8.2, H = 5.4, L = -4.5, W0 = '#2a3140', W1 = '#343c4c', DK = '#16191e';
   // walls: plate, frames every 3 m, stringers between them, a painted band
   for (const e of [-1, 1]) { k.box(0, .45, e * (Z + .4), 37, 9.9, .4, W0, PAINT); k.row(13, -18, 18, (x, i) => { const main = i % 2 === 0; bar(k, x, .45, e * (Z + .06), main ? .09 : .05, 9.8, .36, W1, PAINT); bar(k, x, .45, e * (Z - .12), main ? .34 : .18, 9.8, .05, main ? 'brass2' : W1, main ? BR : PAINT); if (main) for (let j = 0; j < 12; j++) for (const s of [-1, 1]) bar(k, x + s * .13, L + .5 + j * .85, e * (Z - .15), .035, .035, .025, '#8a8e90', STEEL); });
