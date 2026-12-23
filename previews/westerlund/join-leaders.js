@@ -5,7 +5,7 @@ import { STRENGTH, MATCH } from './strength.js';
 import { HULLS } from './intel-data.js';
 import { rocks } from './intel.js';
 import { rel, pair } from './game-core.js';
-import { court, leaders, head, isMe } from './leaders.js';
+import { court, leaders, head, isMe, relation } from './leaders.js';
 import { deed, report, stance, opinion, open, priceOf, fits, bounty } from './leaders-know.js';
 import { reach, audience, ask, weigh, gift, repay, buyOff, give, visitors, capital } from './leaders-talk.js';
 import { ways, next, take, questStep, seat, could, stay, bindings, trades } from './leaders-rise.js';
@@ -70,6 +70,7 @@ export default {
     deed(w, my, x, e) { const f = e.a === 'me' ? e.b : e.a; if (!knows(my, f) || SAID.includes(e.why)) return; if (e.why === 'start') { my.C.start[f] = (my.C.start[f] || 0) + e.change / 10; return; } fact(w, my, x, { kind: e.change > 0 ? 'help' : 'strip', to: f, size: Math.min(2, Math.abs(e.change) / 6) }); },
     // buying and selling are both trade. Food that is sold to them is help. A load of small worth is not worth a word
     trade(w, my, x, e) { const f = w.places[e.at]?.own, size = Math.min(1.5, Math.abs(e.credits || 0) / 60000); if (e.who === 'me' && knows(my, f) && size >= .05) fact(w, my, x, { kind: e.good === 'food' && e.credits > 0 ? 'food' : 'trade', to: f, site: e.at, size }); },
+    'law.settled'(w, my, x, e) { if (knows(my, e.f)) run(w, my, x, null, (C) => { const H = head(C, e.f); for (const L of leaders(C, e.f)) if (!isMe(L) && (e.how === 'prison' || L === H || H && relation(C, L, H) > 0)) L.pardon = C.day; }); }, // the player paid the law (the head and those who stand with the head forgive, as in a pardon that they give) or sat for it (all)
     'crime.known'(w, my, x, e) { run(w, my, x, null, (C, war) => report(C, war, { ...e, day: e.on ?? e.day })); }, 'rescue.fact'(w, my, x, e) { run(w, my, x, null, (C, war) => report(C, war, e)); },
     'hunt.given'(w, my, x, e) { if (e.by !== 'leaders' && knows(my, e.to)) run(w, my, x, e.to, (C, war) => { if (!C.me.holds.length) C.me.holds = [e.thing ?? 'thing']; give(C, war, e.to); }); },
     'gate.debt'(w, my, x, e) { if (knows(my, e.faction) && e.credits > 0) { my.C.me.money = 0; charge(my.C, e.faction, e.credits); } },
