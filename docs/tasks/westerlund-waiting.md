@@ -60,3 +60,15 @@ All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of
 A yes changes one line of a test: in `yard.test.mjs`, "each limit stops the part that is too much" expects that a second laser on Short Word is stopped by the power. New: without its battery bank the power stops it, with the bank the bridge stops it.
 
 Told, not asked: the stronger particle beam changes the numbers of one test calculated by hand, "the beam goes to the next crew after 200 Gy": the first and second crew each get about 200 Gy, and the third less than 10.
+
+## Campaigns (added 2026-12-23)
+
+All 9 campaigns and 20 backgrounds are written: 181 missions, 469 choices, about 33,000 words. No screen shows them yet.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 18 | Tone: some choices kill many civilians, above all in Perdition's Reach (up to 3,000 people) | A as written: the cost is shown, never enjoyed (REC) · B less explicit · C take these choices out of the Reach |
+| 19 | Changes of faction in one campaign | A one (REC, tested) · B more than one |
+| 20 | Voice of the texts: read one story, `story-uic.js` or `story-mma.js` (they are furthest apart) | A yes, this voice · B what to change |
+
+Answered here first if it comes sooner: are gates the only way between star systems (A, REC), or is there also a very slow and costly way around (B)?
