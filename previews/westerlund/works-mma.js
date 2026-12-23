@@ -2,7 +2,7 @@
 // The pale shell protects both. Every tendon ends in a steel shoe, and every shoe is bolted to the frame.
 import { M } from './kit.js';
 import { sinew, duct, film, patch } from './arms-mma.js';
-import { slip, row, lamp, light, weld, upright } from './works-exu.js';
+import { slip, row, lamp, light, weld, upright, cool } from './works-exu.js';
 const U = Math.PI * 2, BONE = [.55, .05, 0, 4], WET = [.16, .02, 0, 4], HEART = [.3, 0, .55, 0], GON = Array.from({ length: 14 }, (_, i) => [Math.cos(i / 14 * U), Math.sin(i / 14 * U)]);
 // a smooth line through points, t from 0 to 1
 const along = (P) => (t) => { const n = P.length - 1, i = Math.min(n - 1, Math.floor(t * n)), u = t * n - i, g = (j) => P[Math.max(0, Math.min(n, j))]; return P[0].map((_, a) => { const [p, q, r, s] = [g(i - 1)[a], g(i)[a], g(i + 1)[a], g(i + 2)[a]]; return .5 * (2 * q + (r - p) * u + (2 * p - 5 * q + 4 * r - s) * u * u + (3 * q - p - 3 * r + s) * u ** 3); }); };
@@ -51,7 +51,7 @@ export const defences = {
     const B = Array.from({ length: n }, () => along([[H + 10, 29, 0], [H + 56, 84, 0], [H + 66, 146, 0], [H + 44, 204, 0]]));
     k.radial(n, (q, i) => { const f = bone(q, [0, .33, .66, 1].map(B[i]), 7, 3, 14); q.box(H + 10, 30, 0, 16, 10, 12, 'hull2', M.bare, { bevel: 2 }); sinew(q, [H - 46, 30, 0], f(.42), 5.4, 2.2); q.strut([H + 96, 17, 0], f(.62), 1, 'hull2', M.bare, 5); q.strut([H + 96, 17, 0], f(.96), .8, 'hull2', M.bare, 5); q.box(H - 48, 28, 0, 12, 10, 9, 'hull2', M.bare, { bevel: 1.6 });
       // the winch at the tip, the tendon, and the shoe: a flat steel pad with magnets
-      const t = f(1), L = [-560, -470, -600, -500, -570, -450][i]; q.cyl(t[0] - 7, t[0] + 5, 6, 5, t[1], 0, 'hull2', M.bare, 'oct'); q.mod('gun', 'Winch', t[0], t[1], 0, 9, 0); sinew(q, [t[0] - 5, t[1], 0], [L + 14, t[1], 0], 3, 1); q.loft([[L - 4, 5, 5, t[1]], [L, 9, 9, t[1]], [L + 6, 9, 9, t[1]], [L + 18, 2.6, 2.6, t[1]]], 'hexv', 'hull2', M.bare, { smooth: false }); lamp(q, L + 8, t[1] + 7, 0, 1.4, 1, 1.4, 'beacon'); });
+      const t = f(1), L = [-560, -470, -600, -500, -570, -450][i]; q.cyl(t[0] - 7, t[0] + 5, 6, 5, t[1], 0, 'hull2', M.bare, 'oct'); q.mod('gun', 'Winch', t[0], t[1], 0, 9, 0); q.mouth('tether', L + 19, t[1], 0, 2.6); sinew(q, [t[0] - 5, t[1], 0], [L + 14, t[1], 0], 3, 1); q.loft([[L - 4, 5, 5, t[1]], [L, 9, 9, t[1]], [L + 6, 9, 9, t[1]], [L + 18, 2.6, 2.6, t[1]]], 'hexv', 'hull2', M.bare, { smooth: false }); lamp(q, L + 8, t[1] + 7, 0, 1.4, 1, 1.4, 'beacon'); });
     // the skin between the booms is the radiator: its vessels carry the coolant. It shades the lasers below
     k.radial(n, (q, i) => { const d = U / n; film(q, (u, v) => { const p = B[0](.1 + v * .66), a = (u - .5) * d * .97, s = 1 - .1 * Math.sin(Math.PI * u) * v; return [p[0] - 7 * Math.sin(Math.PI * u) - 1, Math.cos(a) * p[1] * s, Math.sin(a) * p[1] * s]; }, 1, 1.5); q.mod('radiator', 'Radiator', H + 50, 100, 0, 26); }, U / n / 2);
     // under the skin: the short lasers in one ring, and the flak that guards the tendons
