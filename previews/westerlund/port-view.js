@@ -68,7 +68,7 @@ export class PortView {
   *build(port, { model, pal, look, pier, home, rides }) {
     this.home = home; this.rides = rides; const style = this.style = gear(port.spec.fleet); this.held = new Map(); this.port = port; this.model = model; this.g = new THREE.Group(); this.S = port.size; this.ships = new Map(); this.vans = new Map(); this.puffs = []; this.trash = []; this.t = 0;
     const own = (x) => { this.trash.push(x); return x; }, S = this.S, paint = { ...PAL, ...pal }, b0 = port.berths[0], face = (b) => ({ port, r: b.r, top: b.top, clear: b.clear, wide: b.wide, long: b.long, slots: b.slots, style });
-    const shape = (n, b = b0) => own(SHAPES[n](paint, S, face(b), pier)), tool = (fn) => own(make(paint, fn));
+    const shape = (n, b = b0) => own(SHAPES[n](paint, S, face(b), pier)), tool = (fn) => own(make(paint, (k) => fn(k, S)));
     this.plain = own(worked(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .25, envMapIntensity: 2 }), undefined, style.wear));
     const hull = (g) => { const m = own(hullMaterial(g, { ...look, seed: 4, fine: true })); this.trash.push(m.userData.first, m.userData.u.uAO.value); return m; };
     const pool = (n, count, mat = this.plain) => { const m = new THREE.InstancedMesh(typeof n === 'string' ? shape(n) : own(n), mat, count); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.n = 0; this.g.add(m); own(m); return m; };

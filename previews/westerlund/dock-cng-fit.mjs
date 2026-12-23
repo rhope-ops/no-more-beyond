@@ -1,7 +1,7 @@
 // Do the ships of The Congress fit in their places? For each station and each place: the ship slides in and out and touches nothing, both sides have a slit, and the lines on which bodies and blocks cross go through no face. Run it by hand after a change of a ship or a station: the repo does not have the library.
 // Usage: node dock-cng-fit.mjs <folder of the npm package three> [station 1 to 4]. Exit 1 when something does not fit
 import { registerHooks } from 'node:module'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path';
-const [dir, only] = process.argv.slice(2); if (!dir) { console.error('usage: node dock-cng-fit.mjs <three folder>'); process.exit(2); }
+const [dir, only] = process.argv.slice(2); if (!dir || (only && !/^[1-4]$/.test(only))) { console.error('usage: node dock-cng-fit.mjs <three folder> [station 1 to 4]'); process.exit(2); }
 registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s.startsWith('three/addons/') ? pathToFileURL(resolve(dir, 'examples/jsm', s.slice(13))).href : s, c) });
 const T = await import('three'), { Yard, assemble } = await import('./yard.js'), { CongressPort } = await import('./dock-cng.js'), F = {}, fleet = async (f) => (F[f] ??= await import(`./${f}.js`)); let bad = 0; const fail = (t) => { bad++; console.log(`  FAIL ${t}`); };
 const build = async (f, set, key, name) => { const m = await fleet(set === 'O' ? 'diamond-cng' : f), k = new Yard((m.pal ? m : await fleet(f)).pal, 5); m.models[set][key][2](k); const g = assemble(k, m.look || (await fleet(f)).look, 1, name, /^station/.test(key)); g.updateMatrixWorld(true); return g.userData; };
