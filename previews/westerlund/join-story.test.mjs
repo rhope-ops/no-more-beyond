@@ -8,6 +8,7 @@ import { finite } from './game-core.js';
 import { BACKGROUNDS } from './backgrounds.js';
 import { mission } from './campaign.js';
 import { random } from './quests.js';
+import { real } from './story-real.mjs';
 import { ofCampaign, wrecked } from './run.js';
 
 const ends = new Set(), ALL = [...SYSTEMS, run, story], my = (g) => g.w.sys.story, KEYS = Object.keys(BACKGROUNDS);
@@ -59,3 +60,4 @@ test('the home world can move while the last mission is open', () => { const g =
 test('after each result the next mission or the thread to look for is there at once', () => { const g = at('nmb.pilot', 'nmb.clamp'); for (let i = 0; i < 6; i++) { const m = g.view().story.mission; fly(g, m.at); assert.ok(g.act('story', 'end', {}).ok); const v = g.view().story; assert.ok(v.mission && v.mission.id !== m.id || v.waits, m.id); } });
 test('a result that is empty or broken does not throw, and an enemy in front comes first', () => { for (const r of [undefined, null, { moments: null }, { choice: null }, { moments: 'x' }]) { const g = at('nmb.pilot', 'nmb.fight'); fly(g, g.view().story.mission.at); assert.ok(g.act('story', 'end', r).ok); } const g = at('nmb.pilot', 'nmb.clamp'); fly(g, g.view().story.mission.at); g.w.sys.me.meet = { ship: 's1', f: 'pir', foe: true }; assert.match(g.act('story', 'end', {}).why, /in front of you/); });
 test('no choice leaves a ship that cannot fly', () => { const g = at('gfd.heir', 'gfd.a-throne-is-missing', 1), x = g.x('test'); x.harm(g.w.me.ship, .8); for (const id of ['nmb.both-sides', 'nmb.preferred-stock', 'uic.the-question']) { Object.assign(my(g).state, { at: id }); my(g).cast = null; g.w.sys.me.meet = null; g.day(); fly(g, g.view().story.mission.at); assert.ok(g.act('story', 'end', { ok: false }).ok); assert.ok(g.w.ships[g.w.me.ship].wear <= .9 + 1e-9, `${id} ${g.w.ships[g.w.me.ship].wear}`); } });
+test('with the real travel, its fuel and its fights, a campaign ends too', () => { for (const [bg, seed] of [['gfd.commoner', 2], ['nmb.salvager', 2], ['asi.envoy', 2], ['cng.old', 4]]) { const q = real(bg, seed); assert.ok(q.end, JSON.stringify(q)); } }); // cng.new, seed 4, comes here when the rescue can tow from a port without nevenite
