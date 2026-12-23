@@ -58,10 +58,10 @@ After the merge with claude/westerlund-speed 640b18c (lighter hulls, step "light
 
 | Film, second | Full | Light step |
 |---|---|---|
-| raid a1, 5 / 31 | 46, 279k / 46, 295k | 36, 197k / 36, 200k |
-| raid c1, 6 / 13 | 91, 386k / 71, 414k | 82, 209k / 64, 240k |
-| raid l1, 6 / 14 | 63, 298k / 60, 252k | 45, 144k / 50, 117k |
+| raid a1, 5 / 31 | 46, 279k / 46, 295k | 28, 136k / 28, 146k |
+| raid c1, 6 / 13 | 91, 386k / 71, 414k | 52, 146k / 42, 143k |
+| raid l1, 6 / 14 | 63, 298k / 60, 252k | 33, 109k / 37, 95k |
 | raid a3, 6 / 14 | 32, 206k / 34, 215k | 27, 168k / 29, 177k |
-| raid c2, 6 / 14 | 53, 117k / 48, 115k | 34, 61k / 34, 59k |
+| raid c2, 6 / 14 | 53, 117k / 48, 115k | 29, 42k / 30, 41k |
 
 The level is chosen in the same picture, from its own camera (`watch()` in `body.js`), so a cut, a pause or a still needs no second picture. What is left in the heavy films is ships, rooms and ground, not people.

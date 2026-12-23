@@ -6,6 +6,7 @@
 // The arrays of a mesh are shared, only an index is new: first the triangles of the view, then those of the shadow.
 // When the person turns or zooms the camera, or the picture is wider than usual, the whole ship is drawn again.
 import { THREE } from './stage.js';
+import { LEVEL } from './fx-core.js';
 const { min, max, abs } = Math, WIDE = 1.86, STEPS = 12, M0 = new THREE.Matrix4(), P0 = new THREE.Vector3(), spins = (p) => { for (; p; p = p.parent) if (p.kind === 'spin') return true; return false; }, LEAST = 3000, FAR = 30;
 // the planes of what a camera sees, with some room at the sides for a shake of the camera
 const planes = (cam) => { const h = Math.tan(cam.fov * Math.PI / 360) * 1.12, w = h * WIDE, e = cam.matrixWorld.elements, p = [e[12], e[13], e[14]], out = []; for (const [x, y, z] of [[1, 0, -w], [-1, 0, -w], [0, 1, -h], [0, -1, -h], [0, 0, -1]]) { const l = Math.hypot(x, y, z), n = [0, 1, 2].map((i) => (e[i] * x + e[4 + i] * y + e[8 + i] * z) / l); out.push([...n, -(n[0] * p[0] + n[1] * p[1] + n[2] * p[2])]); } return out; };
@@ -47,6 +48,6 @@ export class Slim {
     for (const c of this.copies.values()) c?.run(this.eye, per, view, this.sun); }
   ball(a) { const S = a.sim, l = S.bodies.filter((b) => b.chunks.size), c = a.box.getBoundingSphere(B0); let r = c.radius; if (l.length === 1) { const b = l[0]; c.center.sub(C0.fromArray(b.com)).applyQuaternion(Q0.fromArray(b.q)).add(C0.fromArray(b.p)); } else { c.center.fromArray(S.main.p); let far = 0; for (const b of l) far = max(far, C0.fromArray(b.p).distanceTo(c.center)); r = far + 2 * r; }
     for (const p of a.u.parts) if (p.mesh?.[0].customDepthMaterial) for (const m of p.mesh) { (m.boundingSphere ||= new THREE.Sphere()).center.copy(c.center); m.boundingSphere.radius = r * 1.05 + 2; m.frustumCulled = true; this.hull.add(m); } }
-  depth(m, per) { const g = m.geometry; g.boundingSphere || g.computeBoundingSphere(); B0.copy(g.boundingSphere).applyMatrix4(m.matrixWorld); const d = B0.center.distanceTo(this.eye), r = d > B0.radius ? B0.radius / d / per : 1e6, n = min((g.index || g.attributes.position).count, g.drawRange.count); /* pixels against corners */ m.layers.mask = r * r * Math.PI * FILL < n ? 0 : 1; this.pre.add(m); }
+  depth(m, per) { const g = m.geometry; g.boundingSphere || g.computeBoundingSphere(); B0.copy(g.boundingSphere).applyMatrix4(m.matrixWorld); const d = B0.center.distanceTo(this.eye), r = d > B0.radius ? B0.radius / d / per : 1e6, n = min((g.index || g.attributes.position).count, g.drawRange.count); /* pixels against corners */ m.layers.mask = LEVEL.lite || r * r * Math.PI * FILL < n ? 0 : 1; /* a weak computer draws no depth first (show.js, lighten) */ this.pre.add(m); }
   free() { for (const c of this.copies.values()) c?.free(); this.copies.clear(); for (const m of this.pre) m.layers.mask = 1; this.pre.clear(); for (const m of this.hull) { m.frustumCulled = false; delete m.boundingSphere; } this.hull.clear(); }
 }
