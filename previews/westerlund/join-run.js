@@ -1,6 +1,6 @@
 // The search for the home world and the hunt, joined to the one world (contract: docs/tasks/westerlund-world.md). No drawing. Tests: join.test.mjs
 // The rules are in run.js and hunt.js. Here: each step of the search gets one place of the world, and the events of the world feed the hunt.
-import { newRun, start, steps, open, found, failed, wrecked, lose, home, leave, stay } from './run.js';
+import { newRun, start, steps, open, found, failed, wrecked, lose, home, leave, stay, ofCampaign } from './run.js';
 import { newHunt, hold, sight, deliver, drop, give, act, refuse, knows, holding, HUNTERS, MIND } from './hunt.js';
 
 const HATE = -100, FIND = .7; // the chance that a source gives what it has (sample)
@@ -53,10 +53,10 @@ export default {
     give(w, my, x, q) { if (!give(my.hunt, q.to, q.thing, { day: w.day })) return { ok: false, why: 'This cannot be given to them.' }; hate(w, my, x); return { ok: true }; },
     refuse(w, my, x, q) { refuse(my.hunt, q.f); return { ok: true }; },
     leave(w, my) { if (!home(my.run, my.state) || here(w) !== my.at.home) return { ok: false, why: 'The gate is not here.' }; my.state = leave(my.run, my.state); return { ok: true }; },
-    stay(w, my) { const s = stay(my.run, my.state); if (s === my.state) return { ok: false, why: 'There is no choice to make now.' }; my.state = s; return { ok: true }; },
+    stay(w, my) { if (here(w) !== my.at.home) return { ok: false, why: 'The gate is not here.' }; const s = stay(my.run, my.state); if (s === my.state) return { ok: false, why: 'There is no choice to make now.' }; my.state = s; return { ok: true }; },
   },
   asks: {
-    acts: (w, my, q) => act(my.hunt, q.f, q), knows: (w, my, q) => knows(my.hunt, q.f), holds: (w, my) => my.hunt.holds, ended: (w, my) => my.state.ended,
+    acts: (w, my, q) => act(my.hunt, q.f, q), knows: (w, my, q) => knows(my.hunt, q.f), holds: (w, my) => my.hunt.holds, ended: (w, my) => my.state.ended, campaign: (w, my) => ofCampaign(my.state),
   },
   fight() {},
   view(w, my) { // only what the player may know: not who has heard what
