@@ -1,7 +1,8 @@
 // The tab "Pending Approval": each design and each question that waits for the Maintainer, with its picture and the answers. This file is the list and the page of the tab.
 // An answer is a pick like all others on this page (app.js saves it): key pend-<id>, r = y, m, n for a design, or the letter of the option (x = none of them).
 // A question leaves this list when its answer stands in docs/specs/westerlund-decisions.md. Pictures: stills/pending/. Models with a draft: pending-drafts.js.
-import { DRAFTS } from './pending-drafts.js';
+import { DRAFTS, ALSO } from './pending-drafts.js';
+import { CONTENT } from './content.js';
 const DIR = 'stills/pending/', FACTION = { nmb: 'No More Beyond', gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', uic: 'UIC', asi: 'ASI', cng: 'The Congress', spc: 'Spacers Guild', mma: 'Perdition’s Reach', xft: 'Xenoforms' };
 const MAIN = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']], NONE = ['x', 'X None'];
 // g: group, id, t: title, w: what it is, p: pictures [file, words], o: options (none: Yes, Maybe, No), rec: the option that Claude would take, more: a tab of this page to open
@@ -91,7 +92,10 @@ const RULES = [
 ];
 // the gates are scenes, and the three bodies of Perdition's Reach have changed already: these have a picture only
 const IN3D = (d) => !/^(gate|mma)-/.test(d.key);
-const models = DRAFTS.map((d) => ({ ...q(`Models: ${FACTION[d.faction] || d.faction}`, `draft-${d.key}`, d.name, `Today: ${d.was} Proposal: ${d.now}${d.note ? ` ${d.note}` : ''}`, [[d.key, 'Left: today. Right: the proposal']], null, d.rec || 'y'), key: IN3D(d) ? d.key : null }));
+// models with no picture of their own that use the same parts as a draft of their faction: a yes can change them too
+const NAME = new Map(CONTENT.map(([id, name]) => [id.replaceAll('/', '-'), name])), group = (d) => `Models: ${FACTION[d.faction] || d.faction}`, SHIP = /^[a-z]{3}-[A-Z]-/, also = (key) => ALSO.filter((k) => k.slice(0, 4) === key.slice(0, 4)).map((k) => NAME.get(k));
+const SHARED = Object.fromEntries(DRAFTS.filter((d) => SHIP.test(d.key)).map((d) => [group(d), also(d.key)]).filter(([, l]) => l.length)), more = (d) => { const n = SHARED[group(d)]?.length; return n && SHIP.test(d.key) && IN3D(d) ? ` A Yes can also change other models with the same parts (${n} in this group, named above the group).` : ''; };
+const models = DRAFTS.map((d) => ({ ...q(group(d), `draft-${d.key}`, d.name, `Today: ${d.was} Proposal: ${d.now}${d.note ? ` ${d.note}` : ''}${more(d)}`, [[d.key, 'Left: today. Right: the proposal']], null, d.rec || 'y'), key: IN3D(d) ? d.key : null }));
 export const PENDING = [...DESIGNS.filter((d) => ![R, S].includes(d.g)), ...models, ...DESIGNS.filter((d) => d.g === S), ...RULES];
 export const drafted = new Set(DRAFTS.filter(IN3D).map((d) => d.key));
 
@@ -119,7 +123,7 @@ export class PendingPage {
         el('button', { textContent: `Take Claude’s pick for the ${here.length} open here`, disabled: !here.length || !this.ready(), onclick: () => { const l = here.filter((d) => !this.pick(this.key(d))); this.undo = l; for (const d of l) { this.fresh.add(d.id); this.save(this.key(d), { r: d.rec }); } this.fill(); } }), this.undo ? el('button', { textContent: 'Undo', onclick: () => { const l = this.undo.filter((d) => this.pick(this.key(d)) === d.rec); this.undo = null; for (const d of l) this.save(this.key(d), { r: '' }); this.fill(); } }) : ''));
     if (held >= 0) this.bar.querySelectorAll('button')[held]?.focus(); }
   fill() { const { el } = this, l = this.shown(); this.count(); let g = null; const out = [];
-    for (const d of l) { if (d.g !== g) { g = d.g; out.push(el('h3', { className: 'p-group', textContent: g })); } out.push(this.card(d)); }
+    for (const d of l) { if (d.g !== g) { g = d.g; out.push(el('h3', { className: 'p-group', textContent: g })); if (SHARED[g]) out.push(el('p', { className: 'p-shared', textContent: `These have no picture here, but they use the same parts, so a Yes in this group can change them too: ${SHARED[g].join(', ')}.` })); } out.push(this.card(d)); }
     this.list.replaceChildren(...(out.length ? out : [el('p', { className: 'p-none', textContent: 'Nothing is open here. Press “Only open ones” to see your answers again.' })])); this.told?.(this.left().length); }
   pic(d, i, cls) { return this.el('img', { src: `${DIR}${d.p[i][0]}.jpg`, alt: d.p[i][1] || d.t, loading: 'lazy', decoding: 'async', className: cls }); }
   side(d) { const { el } = this; return [d.key ? el('button', { textContent: 'Turn it in 3D', onclick: () => { this.big.open && this.big.close(); this.turn(d.key); } }) : null, d.more ? el('button', { textContent: d.more[1], onclick: () => { this.big.open && this.big.close(); this.go(d.more[0]); } }) : null]; }
