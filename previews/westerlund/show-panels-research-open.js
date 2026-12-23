@@ -5,7 +5,7 @@ import { METHODS, HOMES, FINDS, Study, outcome, learn, oddsOf, known, load, piec
 import { Shop } from './show-panels-build.js';
 import { PARTS } from './parts.js';
 import { gunShot } from './battle.js';
-import { planets } from './show-sky-planets.js';
+import { place } from './show-place.js';
 import { sky } from './show-sky-skies.js';
 
 const pct = (x) => `${Math.round(x * 100)}%`, slug = (id) => { const g = gunShot(PARTS[id].mw); return `${g.kg < 10 ? g.kg.toFixed(1) : Math.round(g.kg)} kg of metal`; };
@@ -17,7 +17,7 @@ const card = (o, fac, end) => (o.open ? `<p class="t">${HOMES[fac].short} can no
 
 // ================================================================ l1
 export async function range(ctx) {
-  const K = await load(), b = await planets.versions.l3[2](ctx), shop = new Shop(K, THREE, { parts: K.parts, burn: true }); ctx.undo?.(() => shop.free()); for (const g of b.scene.children.filter((x) => x.isGroup)) g.visible = false; const cam = b.cam, guns = await ctx.ship('exu', 'P', 'role3'); b.scene.add(guns.g); guns.g.position.set(-250, 30, -560); guns.g.quaternion.setFromUnitVectors(V(1, 0, 0), V(250, -30, 560).normalize());
+  const K = await load(), b = await place('l3')(ctx), shop = new Shop(K, THREE, { parts: K.parts, burn: true }); ctx.undo?.(() => shop.free()); for (const g of b.scene.children.filter((x) => x.isGroup)) g.visible = false; const cam = b.cam, guns = await ctx.ship('exu', 'P', 'role3'); b.scene.add(guns.g); guns.g.position.set(-250, 30, -560); guns.g.quaternion.setFromUnitVectors(V(1, 0, 0), V(250, -30, 560).normalize());
   // the stand: a hoop of steel with four clamps, and a wall of armour behind the part
   const mat = [], stand = shop.yard('exu', 71, (k) => { const { M } = K; k.at(0, 0, 0, (q) => { q.ring(0, 30, 1.5, 2.6, 'hull', M.hull, { n: 84 }); q.ring(2.4, 31.4, .5, .9, 'trim', M.haz, { n: 84 }); q.ring(-2.4, 31.4, .5, .9, 'dark', M.bare, { n: 84 }); q.radial(4, (r) => { r.strut([0, 29, 0], [0, 19, 0], .9, 'hull2', M.hull, 8); r.box(0, 17.6, 0, 3, 2.6, 4.6, 'trim', M.haz); r.box(0, 32.4, 0, 6, 3, 7, 'hull2', M.hull, { bevel: .3 }); r.box(0, 34.2, 0, 1, .4, 1, 'window', M.glow); }, Math.PI / 4); q.radial(12, (r) => r.box(0, 30.4, 0, 3.8, 2.2, 1.2, 'dark', M.bare), .1); }); }), sg = shop.cut(stand, () => true), sm = new THREE.Mesh(sg, shop.skin(sg, K.fleets.exu.look, 71)); mat.push(sm); b.scene.add(sm); const hoop = V(22, -2, 0); sm.position.copy(hoop); sm.rotation.set(0, -.95, 0);
   const key = new THREE.DirectionalLight('#ffe9d2', 3.2); key.position.set(-.7, .8, .75); b.scene.add(key); const flash = new THREE.PointLight('#cfe0ff', 0, 400, 1.5); b.scene.add(flash); const glow = new Glow(420); b.scene.add(glow.mesh); shop.bin.push(glow.mesh.geometry, glow.mesh.material);
