@@ -104,6 +104,10 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
 | Hundred Cousins | spc-P-ship3 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
 
+## Models that changed with the build order (repaired)
+
+Three small bodies of Perdition's Reach (`mma-P-craft1`, `mma-P-craft3`, `mma-P-role13`) took two numbers (detail and bone thickness, `Q` and `TH` in `reach-kit.js`) from the body that was built before them. So each had three forms. Now each build starts with the first values (`alone()` in `reach-kit.js`). Proof: all 393 models have the same hash in the forward and in the reverse order; `reach.test.mjs` fails on the old code and passes on the new code. The live look of these three models changes (at most 5,974 triangles, before 1,476 to 5,974): `stills/new/reach-same.jpg`, in the waiting list.
+
 ## The scenes and the people
 
 Seen: 74 of the 245 saved pictures of the page (boarding, holds, docks, gates, gravity, scales, wild places, mining, capital, building, campaign). NOT SEEN: fights, flight, weapons, shields, damage, menus, maps and hub. The pictures are from 2026-12-23, 04:36 Chicago time. Also seen: the ten kinds of crew, and the pictures of the port parts. These are saved pictures, not new ones, and one picture for each scene, so a doubt can hide in another moment. Sheet: `previews/westerlund/stills/new/audit-scenes.jpg`. No draft yet.

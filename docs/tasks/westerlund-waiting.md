@@ -15,6 +15,7 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 4 | Golden Federation shipyard, imperial might (more than one is possible) | `yards-round-4.jpg`, claude/westerlund-yards | Fleet Review · Seat of Power · Royal Arsenal · none |
 | 5 | Spacers Guild shipyard, ships lie flat (more than one is possible) | same picture | Sunny Side and Shade Tree · Market Street · none |
 | 5b | No More Beyond: the new outlines of the medium yard (Work in Progress) and the Sovereign yard (Critical Path); the other three are as approved | `nmb-yards-3.jpg`, claude/loving-turing-ahimfn, and the page | Good · change one (say what) |
+| 5c | Perdition's Reach: Polite Knock, Quiet Word and Hangnail had three different forms, because the ship built before them changed them. Now each one is always the same, with the full detail | `reach-same.jpg`, claude/westerlund-nmb-yards | Good (REC) · use the simpler form, column 1 or 2 |
 
 ## Sounds
 
