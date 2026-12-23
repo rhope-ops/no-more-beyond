@@ -27,10 +27,12 @@
 
 ## State, 2026-12-23
 
-Built and tested (`strength.test.mjs`, 9 tests). Large ships, 32 fights each: every faction wins 41 to 59% against its number of Union ships (The Congress 47% with 160 fights), the step of 4 gives 56, 38 and 58%. One to one, No More Beyond wins 88 to 100% against everybody but the Xenoforms, and 100% with auto on both sides. In a group each part keeps the level of its own ship.
+Built and tested (`strength.test.mjs`, 9 tests). Large ships, 32 fights each: every faction wins 41 to 59% against its number of Union ships (The Congress 47% with 160 fights), the step of 4 gives 56, 38 and 58%. `node strength.mjs check` before the last small changes of the levels, 60 fights each, all four sizes: 36 to 75%, and 30 of 36 faction lines at 40 to 60%, and the step of 4 at 54, 50 and 48%; the lines outside were corrected (Navy small and large, UIC capital, Reach small, Spacers capital, ASI). One to one, No More Beyond wins 82 to 100% in three sizes against everybody but the Xenoforms, 70% against small ASI ships, and 100% with auto on both sides. In a group each part keeps the level of its own ship.
 
-The ASI builds for its enemy: `armed()` takes the enemy, `HABITS.asi.against` says which fit. Against an unknown enemy it takes the first.
+The ASI builds for its enemy: `armed()` takes the enemy, `HABITS.asi.against` says which fit. Against an unknown enemy it takes the first. Two lines changed after measuring: light against the Union (95% of large fights at the same level, 45% with the great guns), and more light and flak against No More Beyond, because small ASI ships won there.
 
 Not equal yet: two hulls of one size have the same parts, but a hull that splits its guns differently still wins more (Union small ships 95% to 5%, Federation cruisers 96% to 4%). The test of the plan for this, 25 to 75%, does not hold and is not in the suite. The levels of small, capital and Sovereign ships come from 60 fights for each step and have no test in the suite: `node strength.mjs check`.
+
+Long tests (`balance.hand.mjs`, before the last ASI change): 16 pass, 10 are red. Five were red in 8f9c181 already (timing alone, careful, the beam, machines are taken, length of a fight). The others: the counter of the ASI and of The Congress, the usual plan against the Federation 69% (limit 65), boarders in 15% of fights, and auto (26.0% in total, the Union at 35.5%). No limit was moved.
 
 Open for the war (the intelligence session): `chance()` with MORE and BIG, the odds table, the films, the price of a ship with a high level.
