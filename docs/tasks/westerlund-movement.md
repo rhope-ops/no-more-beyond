@@ -36,3 +36,10 @@ Paths are in `previews/westerlund/`. Rules of cover: `westerlund-hazards.md`. **
 6. *Height* goes with each remembered or guessed place ([x, z, y]); nobody reads the live height of a ship that is not seen.
 7. *Tests* also ask for the damage that the ship deals, and compare the enemy with and without height.
 8. *Ring*: at flat angles it is a wall for sight and light. Grains at 100 m/s have 5 kJ/kg, so a dive costs nothing. *Wreck*: hides, and slugs in flight pass; that a laser cuts it open is not built.
+
+## State, 2026-12-23
+
+Built: `field-move.js` (hull, way, search, hard burn), `field-ring.js` (picture of the ring), changes in `field.js`, `field-battle.js`, `field-data.js`, `sight.js`, `play-choice.js`, `show-field*.js`; tests in `move.test.mjs`. `battle.js` is not changed. Keys: H hide, O over, U under, Page Up and Page Down (or the wheel on the chart) height, R hard burn; a click on a hex is the goal.
+- *Round rocks do not hide a 600 m ship*, so l1 and a1 have long rocks (`ridge()`). A Union ship against a stronger Jovian ship between two long rocks, 24 fights: hits 4.2 on the plane, 2.5 with height; damage 5.4 and 3.9; wins 1 and 18.
+- *Win rates* (by hand / auto): l1 63 to 71% / 28 to 46%, a1 83 to 90% / 17 to 23%, c2 (the ring) about 60% / 29% (few fights). Small changes of `mass` still move them much.
+- *Not built:* a laser that cuts a wreck open; weapons of the ring; pieces of a broken ship as cover. *Not measured:* frames on a graphics card, a person who plays.
