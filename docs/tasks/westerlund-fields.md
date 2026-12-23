@@ -65,3 +65,21 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 **State of the second step:** built: gas cloud, hot sun, minefield, the lines for danger and use (the page shows them before the fight), places for up to 4 enemies. In 16 fights of each kind with a sheet, rocks or clouds, both ships always met; nobody saw the other in 28 to 59% of the turns. Mines woke 30 times in 16 fights.
 **One table for which ships?** Checked with the 3 entries: `nmb-P-ship2` auto 33%, by hand 89%; `nmb-P-role5` 26% and 88%; `uic-A-ship3` 0% and 1%. So a table holds for a faction and a class, not for a class alone.
 **Not built:** station, yard, mine, Demiurge, Xenoform; glare of the sun; the captain does not know the mines or the heat of the sun; no field of the three new kinds is tested for fairness.
+
+## Third step: the field matches the sky (2026-12-23, ordered by the Maintainer)
+
+**Problem.** The field takes only two sky colours from the body. The ring has fixed brown colours, a random depth and a random thickness; the rocks are grey-brown everywhere; the light comes from one fixed direction; and each hex of one ring gets another ring, because the hex key is in the seed of the body. The Maintainer: the hex must match what the player sees. The first example that must be perfect: a fight deep in the ring of a gas giant.
+
+**Designs.** (1) The field reads the colours of a finished sky picture: simple, but the rules and the tests cannot check it. (2) One pure file turns the description of the body (`place()` in `space-gen.js`) into material and light, and the sky and the field both read it. (3) The sky session makes the whole ring, near and far: no seam, but the rules would not know what hides a ship. **Choice: 2.** The description exists, it is plain data, and each value can be tested.
+
+**What is built**
+- `noise.js`: the noise for the processor, moved out of `show-sky-kit.js` (which exports it as before), so files without three.js can use it.
+- `field-body.js` (pure): `across(ring, x)`: density and colour at x (0 inner edge, 1 outer edge), the formula of `ringPicture()`, which then calls it, so there is one formula. `ringAt(ring, x)`: colour, optical depth, half thickness, pieces. `spot(ring, x, wide, r)`: a hex is 100,000 km wide, so the fight stands at a place in it where the ring is dense enough to hide a ship. `turned(p, ...)`: the axes that turn the sky to the frame of the fight. `matter(p, kind)`: colours of the rocks, the ice, the gas.
+- Frame: the ring lies flat (normal = +y), the sun is on the side of the ships, the world stands near the enemy when the angle to the sun allows it. Without a ring the light stays behind the player, and the sky turns with it.
+- `makeField()` gives `body: { axes, light, ring, stone, gas }`. `content.body` can bring `{ seed, family, x, wide }` or a finished `place` from `skyOf`.
+- `field-ring.js`: the sheet takes colour, depth and sun from the body, with the scattering law of the far ring; grooves run round the world that the player sees; pieces of the ring stand around both ships (one draw for each ship, no work for each frame but one position).
+- The sky itself (world, sun, moons, far ring) comes from the sky session.
+
+**What can go wrong.** Another optical depth changes a tested fight: checked with the stock entry before and after. A faint ring hides nobody: the fight takes at least .12, stated here. Pieces cost time without a graphics card: measured, limit 10% of the frame. The two sessions choose different brightness: one constant, compared in one picture.
+
+**Test.** Same body and other hex: same material, same light colour, other place in the ring. Same formula: `across()` against numbers from `ringPicture()`. Axes: right-handed, the ring normal goes to +y, the sun goes over the ring. Every family gives a complete field. Pictures of three rings (ice, rock, dust) with their giant.
