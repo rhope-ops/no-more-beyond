@@ -8,6 +8,7 @@ import { hotHull } from './fx-fire.js';
 import { skin } from './fx-shield.js';
 import { streaks } from './fx-beam.js';
 import { debris } from './fx-hull.js';
+import { solidShip } from './fx-bounce.js';
 
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, H = V(), W = V();
 // kinds as before. 0 glow: a small hard middle and a wide weak edge, as light in a lens. 1 lit gas: a short march through a ball of thin threads. 2 ring. 3 flash
@@ -44,12 +45,12 @@ export function finer(fx, { vfx }) {
     for (let i = 0; i < 60; i++) { const li = .4 + rnd(i * 3 + seed) * 1.1, u = (t + rnd(i * 7 + seed) * li) % li; if (k < u) continue; const w = fx.way(n, i * 17 + Math.floor((t - u) / li) * 53 + seed, .85), v = s * (3 + 16 * rnd(i + seed + 40) ** 2), q = 1 - u / li, x = v * u, y = x - Math.min(u, .045) * v; drop(p.x + w.x * x, p.y + w.y * x, p.z + w.z * x, p.x + w.x * y, p.y + w.y * y, p.z + w.z * y, s * .03 * (.4 + rnd(i + 5)), 3.2 * (.45 + .55 * q), on * Math.min(1, q * 4)); } };
   // plates: no glow sprites on them
   const plates = fx.plates.bind(fx), PL = {}; fx.plates = (p, d, a, o) => { Object.assign(PL, o); PL.hot = 0; fx.heatNow = o.hot ? 1.9 * Math.exp(-Math.max(0, a) * .45) : 0; plates(p, d, a, PL); fx.heatNow = 0; };
-  const rubble = debris(fx);
+  const rubble = debris(fx); fx.solids = vfx.solids;
   // rings and black balls of the films are bent space (fx-space.js). A long black line pulls the view to it
   const { folds } = vfx, puff = fx.puff.bind(fx), line = fx.line.bind(fx), RGB = [0, 0, 0], LA = V(), LB = V();
   fx.puff = (x, y, z, s, r, g, b, k = 0, kind = 0, seed) => { if (kind === 2) { RGB[0] = r; RGB[1] = g; RGB[2] = b; folds.wave(LA.set(x, y, z), s, RGB); } else if (kind === 0 && k > .02 && r + g + b < .02) folds.hole(LA.set(x, y, z), s * .8, Math.min(1, k)); else puff(x, y, z, s, r, g, b, k, kind, seed); };
   fx.line = (ax, ay, az, bx, by, bz, w0, w1, r, g, b, k = 0, tail = 0) => { if (k > 1 && !tail) folds.line(LA.set(ax, ay, az), LB.set(bx, by, bz), w0 * 1.3, k); line(ax, ay, az, bx, by, bz, w0, w1, r, g, b, k, tail); };
-  const begin = fx.begin.bind(fx), end = fx.end.bind(fx), dispose = fx.dispose.bind(fx); fx.begin = () => { vfx.fresh(); begin(); }; fx.end = () => { now.value = performance.now() / 1000 % 600; end(); vfx.step(vfx.w); }; fx.dispose = () => { mat.dispose(); lines.dispose(); rubble.free(); dispose(); if (fx.alone) vfx.free(); };
+  const begin = fx.begin.bind(fx), end = fx.end.bind(fx), dispose = fx.dispose.bind(fx); fx.begin = () => { vfx.fresh(); vfx.solids.picture(); begin(); }; fx.end = () => { now.value = performance.now() / 1000 % 600; end(); vfx.step(vfx.w); }; fx.dispose = () => { mat.dispose(); lines.dispose(); rubble.free(); dispose(); if (fx.alone) vfx.free(); };
   return vfx; }
 // for a film that has no fx-kit.js yet. ships: things with g (the group) whose burnt places should be torn and hot. parts: what the film keeps, so its shields change too
-export function fine(fx, { scene, cam, sun, ships = [], parts = [] }) { const vfx = new FX(scene, cam, { sun, motes: 64, scrap: 4 }); fx.alone = true; for (const s of ships) hotHull(s.g); for (const x of parts) if (x?.u?.uHit && x.mat && x.geo) skin(x, vfx); return finer(fx, { vfx }); }
+export function fine(fx, { scene, cam, sun, ships = [], parts = [] }) { const vfx = new FX(scene, cam, { sun, motes: 64, scrap: 4 }); fx.alone = true; for (const s of ships) { hotHull(s.g); if (s.u?.parts) vfx.solids.add(solidShip(s.g, s.u)); } for (const x of parts) if (x?.u?.uHit && x.mat && x.geo) skin(x, vfx); return finer(fx, { vfx }); }

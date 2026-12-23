@@ -128,7 +128,7 @@ async function ship(f, id, c, big = false) { const g = await make(f, id, c), [se
 async function make(f, id, c) {
   [id, c] = real(f, id, c);
   const key = `${f}-${id}${c}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
-  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name: name + formOf(f, id), role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = (id === 'P' && m.next.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (id === 'Y') await (k.info.finish ? k.info.finish(THREE, G, calm) : atWork(G, m, c, k, f)); cache.set(key, G); trim(); return G;
+  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name: name + formOf(f, id), role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = ((id === 'P' || id === 'K') && m.next?.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (id === 'Y') await (k.info.finish ? k.info.finish(THREE, G, calm) : atWork(G, m, c, k, f)); cache.set(key, G); trim(); return G;
 }
 
 // ---------- combat, world and interface: nine versions of each element
@@ -174,7 +174,7 @@ async function openPort(me, g, L) {
   const home = S.f, size = +S.n, next = ports[{ 'f2-cng': 1, 'f2-mma': 2 }[home] || 0], list = next.constructor.guests(home, size), ships = new Map(), m = await loadMod(home), mine = []; let i = 0; const hold = (u) => { u.held = (u.held || 0) + 1; mine.push(u); }; hold(g.userData); if (next !== port) { port.close(); port = next; }
   try {
   for (const q of list) { L.textContent = `Building the ships that visit: ${i++} of ${list.length}`; await breathe(); if (me !== job) return; if (!(await loadMod(q.f)).models[q.lang][q.key]) continue; const s = await ship(q.f, q.lang, q.key); hold(s.userData); if (me !== job) return; ships.set(`${q.f}${q.lang}${q.key}`, { u: s.userData, fleet: q.f.slice(3), cls: q.cls, mines: q.mines, ride: q.ride }); }
-  L.textContent = 'Opening the port'; await breathe(); if (me !== job) return; await port.ready(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships); if (me !== job) return; clear(); guests = mine.splice(0); for (const s of ships.values()) s.u.reset?.(); shown = [g]; scene.add(g); scene.add(port.open(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look })); allBox.copy(port.box());
+  L.textContent = 'Opening the port'; await breathe(); if (me !== job) return; await port.ready(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look }, (x) => R.compileAsync(x, cam, scene)); if (me !== job) return; clear(); guests = mine.splice(0); for (const s of ships.values()) s.u.reset?.(); shown = [g]; scene.add(g); scene.add(port.open(shipKey(home, S.lang, `port${S.n}`), g.userData, home.slice(3), size, ships, { pal: m.pal, look: m.look })); allBox.copy(port.box());
   } finally { letGo(mine); }
 }
 
@@ -256,7 +256,10 @@ function dom() { dirty = true;
   loadMod(S.f).then((m) => { if (S.f === f) fleetDom(m, grid, card); }).catch((e) => console.error(e));
 }
 // size, then type, then the variants in the grid
-function shelves() {
+function shelves() { // the keyboard stays where it was, on the same button of the new row
+  const a = document.activeElement, row = a?.closest?.('#sizes, #types'), at = row ? [...row.querySelectorAll('button')].indexOf(a) : -1; fillShelves(); if (at >= 0) row.querySelectorAll('button')[at]?.focus({ preventScroll: true });
+}
+function fillShelves() {
   const k = sec(), free = (l) => l.filter((q) => q.fresh && !pick(`fleet2-${S.f.slice(3)}-${q.set}-${q.key}`)).length, all = list().filter((q) => q.sec === k), shelf = wanted(), port1 = S.kind === 'port';
   const b = (text, l, on, fn) => el('button', { onclick: fn, attr: { 'aria-pressed': on } }, el('span', { textContent: text }), el('small', { textContent: `${l.length}${free(l) ? `, ${free(l)} new` : ''}` }));
   $('#sizes').replaceChildren(...(port1 ? sizes().map((t, i) => el('button', { textContent: t, onclick: () => go({ n: String(i + 1) }), attr: { 'aria-pressed': S.n === String(i + 1) } })) : SHELVES[k].map((z) => [z, all.filter((q) => q.size === z)]).filter((x) => x[1].length).map(([z, l]) => b(z, l, !alone() && z === S.size[k], () => go({ kind: k, view: S.view === 'size' ? 'size' : 'nine', size: { ...S.size, [k]: z }, type: { ...S.type, [k]: '' } })))));
@@ -285,8 +288,8 @@ function lifeCard(tog) {
 }
 function lifeLine() { const b = $('#l-time'), t = $('#l-text'), p = $('#l-play'); if (b && document.activeElement !== b || b && life.play) b.value = Math.round(life.x * 1000); if (p) { const w = life.play ? 'Pause' : life.x >= 1 ? 'Play again' : 'Play'; if (p.textContent !== w) p.textContent = w; } if (t) { const w = life.s.text(); if (t.textContent !== w) t.textContent = w; } }
 // The battle panel: weapon, target, orders, what happened and what is left
-const suit = () => item()?.key === 'role12'; // a person in a suit is no target
-const dockable = () => S.f !== 'f2-cng' && /* its stations do not fit the star hulls yet */ /^station/.test(item()?.key || '') && !fleet()[4] && (S.f !== 'f2-mma' || item().set === 'P'); // the station has a living port
+const suit = () => /^(role12|rig\d)$/.test(item()?.key || ''); // a person in a suit is no target
+const dockable = () => /^station/.test(item()?.key || '') && !fleet()[4] && (S.f !== 'f2-mma' || item().set === 'P'); // the station has a living port
 const fightNow = () => (S.view === 'one' && !living() && !alone() && !suit() && shown[0]?.userData.sim ? shown[0].userData : null), ray = new THREE.Raycaster();
 function fire(j) { const u = fightNow(); if (!u) return; u.shoot(S.gun, j.j, new THREE.Vector3(...j.at).sub(cam.position).normalize().toArray()); after(u); }
 function aimAt(e) { const u = fightNow(); if (!u) return; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); shown[0].updateMatrixWorld(true); const h = ray.intersectObject(shown[0], true).find((x) => x.object.material.userData?.u?.uLive && seen(x.object)); if (!h) return status('No hit: click on the hull.'); u.shoot(S.gun, h.point.toArray(), ray.ray.direction.toArray()); after(u); }

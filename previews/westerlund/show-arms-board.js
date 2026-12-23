@@ -234,11 +234,9 @@ class Marines {
   }
 }
 
-// a3. The same forty seconds from the inside: a store room of the Federation frigate, when the nose of a Union ram comes through the wall
-async function inside(ctx) {
-  const T = 6.2, sl = slow(6.1, 9.1, .22), f = await open(ctx, { loop: 27, still: 15, fov: 52, rate: sl.rate, fx: { bits: 240, puffs: 520 }, sky: { a: '#05060a', b: '#141a26', c: '#1c2430', dust: .3 }, sun: 1.2, fill: .32 }), fx = f.fx, B = [.52, .8, 0, 1], EN = [.42, .1, 0, 1], m = await import('./fleet-gfd.js'), y = new Yard(m.pal, 27);
-  // the room: 36 x 10 x 17 m. Frames of brass, plates between them, a deck of grating, pipes, lamps, and what a store room has
-  ((k) => {
+// the store room, 36 x 10 x 17 m
+const store = (k) => {
+    const B = [.52, .8, 0, 1], EN = [.42, .1, 0, 1];
     const Z = 8.2, H = 5.4, L = -4.5; k.row(12, -16.5, 16.5, (x, i) => { for (const e of [-1, 1]) k.box(x, .45, e * (Z + .4), 2.9, 9.8, .5, i % 4 === 1 ? 'hull3' : 'hull', M.hull, { bevel: .06 }); }); k.box(0, L - .3, 0, 37, .5, 18, 'hull2', M.hull); k.box(0, H + .3, 0, 37, .5, 18, 'hull2', M.hull); for (const e of [-1, 1]) k.box(e * 18.4, .4, 0, .5, 10.4, 18, 'hull2', M.hull);
     k.row(7, -18, 18, (x) => { for (const e of [-1, 1]) { k.box(x, .45, e * (Z - .1), .4, 9.8, .7, 'brass2', B, { bevel: .06 }); k.strut([x, H - .1, e * (Z - .2)], [x, H - .1, e * 5.6], .2, 'brass2', B, 4); k.box(x, H - .5, e * (Z - .7), .3, 1.1, 1.1, 'brass', B, { bevel: .05 }); } k.box(x, H - .06, 0, .44, .4, 17, 'hull3', M.hull); });
     for (const e of [-1, 1]) { k.box(0, L + 1.2, e * (Z + .1), 36, .22, .16, 'brass', B); k.box(0, L + 2.9, e * (Z + .12), 36, .5, .08, 'enamel', EN); } k.row(12, -16.5, 16.5, (x) => k.box(x, L + .02, 0, 2.7, .16, 7.4, 'gun', M.bare, { bevel: .03 })); for (const z of [-3.9, 3.9]) k.box(0, L + .06, z, 36, .2, .2, 'brass2', B);
@@ -246,7 +244,12 @@ async function inside(ctx) {
     k.row(6, -15, 15, (x) => { k.box(x, H - .34, 0, 2.6, .24, .9, 'hull2', M.hull); k.box(x, H - .48, 0, 2.2, .08, .56, 'window', M.glow, { bevel: .02 }); }); k.row(6, -15, 15, (x) => k.box(x, L + .5, -7.86, .5, .14, .1, 'window', [1, 0, .5, 0], { bevel: .02 }));
     // crates on straps along the far wall, and a few near the camera
     const C = ['navy', 'ivory', 'ochre', 'green', 'ox']; for (let i = 0; i < 13; i++) { const x = -15.4 + i * 2.5, n = i % 5 === 3 ? 1 : 2 + (i % 3 === 0); for (let j = 0; j < n; j++) { k.box(x, L + 1.1 + j * 1.75, -6.2 + (i % 2) * .2, 2.1, 1.6, 2.2, C[(i * 3 + j) % 5], M.can || M.hull, { bevel: .08 }); k.box(x, L + 1.1 + j * 1.75, -5.02 + (i % 2) * .2, 1.7, .1, .08, 'dark', M.bare); } k.strut([x + 1.2, L, -4.9], [x + 1.2, L + n * 1.75, -4.9], .05, 'trim', M.plain, 4); } for (const [x, z] of [[-13, 6.4], [11, 6.2], [13.4, 6.4]]) k.box(x, L + .95, z, 1.9, 1.7, 1.9, C[Math.abs(x | 0) % 5], M.hull, { bevel: .1 });
-    k.box(18.1, -1.6, -1, .2, 5.4, 4, 'brass', B); for (const e of [-1, 1]) k.box(17.96, -1.6, -1 + e * .92, .2, 5, 1.8, 'hull3', M.hull, { bevel: .06 }); k.box(17.9, 1.6, -1, .1, .3, 1.2, 'window', M.glow, { bevel: .02 }); })(y);
+    k.box(18.1, -1.6, -1, .2, 5.4, 4, 'brass', B); for (const e of [-1, 1]) k.box(17.96, -1.6, -1 + e * .92, .2, 5, 1.8, 'hull3', M.hull, { bevel: .06 }); k.box(17.9, 1.6, -1, .1, .3, 1.2, 'window', M.glow, { bevel: .02 }); };
+// a3. The same forty seconds from the inside: a store room of the Federation frigate, when the nose of a Union ram comes through the wall
+async function inside(ctx) {
+  const T = 6.2, sl = slow(6.1, 9.1, .22), f = await open(ctx, { loop: 27, still: 15, fov: 52, rate: sl.rate, fx: { bits: 240, puffs: 520 }, sky: { a: '#05060a', b: '#141a26', c: '#1c2430', dust: .3 }, sun: 1.2, fill: .32 }), fx = f.fx, m = await import('./fleet-gfd.js'), y = new Yard(m.pal, 27);
+  // the room: 36 x 10 x 17 m. Frames of brass, plates between them, a deck of grating, pipes, lamps, and what a store room has
+  store(y);
   const G = assemble(y, m.look, 5, 'gfd'), u = G.userData; u.arm(); quiet(u.sim); f.scene.add(G); G.updateMatrixWorld(true); f.loose.push(G); f.trash.push({ dispose: () => { u.mend(); G.traverse((x) => { x.geometry?.dispose(); x.material?.userData?.u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); } });
   const a = { G, u, get sim() { return u.sim; }, world: (p, o = V()) => o.set(...p) }, kit = await craft(f, 'exu'), R = new Ram(f, kit, 0, a, survey(u, [1.5, -.75, 60], [0, 0, -1], 4.9), { T, v: 34, roll: Math.PI / 4, wait: 2.4, slow: 1.8, reach: 2.2, depth: 3 }), P1 = V(1.5, -.75, 7.6), IN = V(0, 0, -1), live = new Set(); G.traverse((o) => { const q = o.isMesh && o.material.userData.u?.uLive; if (q) live.add(q); });
   const lamps = [-8, 8].map((x) => { const l = new THREE.PointLight('#ffe0b4', 0, 0, 2); l.position.set(x, 4, 0); f.scene.add(l); return l; }), beam = new THREE.SpotLight('#eaf2ff', 0, 60, .42, .55, 2), mouth = new THREE.PointLight('#dfe8f5', 0, 40, 1.6); mouth.position.set(1.2, -2.6, -1); f.scene.add(mouth); beam.castShadow = true; beam.shadow.mapSize.set(1024, 1024); beam.shadow.bias = -.002; f.scene.add(beam, beam.target); f.trash.push(...lamps, beam, mouth);
@@ -284,3 +287,5 @@ const VERSIONS = {
   a3: ['Store room 6', 'The same seconds from the inside. The nose comes through the wall, the air runs out, the ring closes. Then the front opens, and seven marines go past two people on the deck.', inside],
 };
 export const board = { id: 'board', group: 'combat', name: 'Boarding by faction', brief: 'Each faction gets in its own way, and each has its own idea of victory. The end of a film shows it.', dirs: { c: 'Take it whole', l: 'By force', a: 'Not what you expect' }, versions: VERSIONS };
+// for show-arms-raid.js
+export { open, cuts, caption, slow, quiet, slices, power, uniformsOf, Hole, craft, Ram, shells, jolt, Marines, store };

@@ -15,7 +15,7 @@ async function hull(f, l, k) {
   if (!h) { h = { used: true }; hulls.set(id, h); try { const m = await import(l === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), y = new Yard(m.pal, 'AB'.indexOf(l) * 31 + k.length * 7 + +k.slice(-1) + 3); m.models[l][k][2](y); h.G = assemble(y, m.look, 'AB'.indexOf(l) * 3 + +k.slice(-1) + 1, f); h.u = h.G.userData; h.u.arm(); } catch (e) { hulls.delete(id); throw e; } }
   h.used = true; hulls.delete(id); hulls.set(id, h); return h;
 }
-function giveBack(h) { h.u.reset(); h.G.removeFromParent(); h.G.position.set(0, 0, 0); h.G.quaternion.identity(); h.used = false; trim(KEEP); }
+function giveBack(h) { if (h.own) { h.G.removeFromParent(); h.u.mend?.(); h.G.traverse((x) => { x.geometry?.dispose(); x.material?.userData?.u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); return; } h.u.reset(); h.G.removeFromParent(); h.G.position.set(0, 0, 0); h.G.quaternion.identity(); h.used = false; trim(KEEP); }
 function trim(keep) { for (const [k, o] of [...hulls]) { if (hulls.size <= keep) break; if (o.used || !o.u) continue; hulls.delete(k); o.u.mend(); o.G.traverse((x) => { x.geometry?.dispose(); const u = x.material?.userData?.u; u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); } }
 const purge = () => trim(0); // the show room calls this when it closes
 
@@ -70,6 +70,8 @@ export class Film {
     this.lamp = new THREE.PointLight('#fff0dc', 0, 0, 2); this.scene.add(this.lamp); this.fl = { at: -9, p: 0, l: 1 }; this.rods = []; this.eye = V(); this.aim = V(); this.el = null;
   }
   async ship(f, l, k, { p, yaw = 0, roll = 0, pit = 0, set } = {}) { const h = await hull(f, l, k); this.ctx.undo?.(() => giveBack(h)); const a = new Actor(h); a.set = set; if (p) a.G.position.set(...p); a.G.rotation.set(roll, yaw, pit); a.G.updateMatrixWorld(true); this.scene.add(a.G); this.ships.push(a); a.reset(); return a; }
+  // a ship that somebody else made (yard-ship.js). It goes away with the film
+  lend(G) { const h = { G, u: G.userData, own: true }, a = new Actor(h); this.scene.add(G); this.ships.push(a); a.reset(); return a; }
   // a ship that only plays a part: a light copy
   async extra(f, l, k, { p, yaw = 0, roll = 0, pit = 0, burn = .8, s = 1 } = {}) { const c = await this.ctx.ship(f, l, k); if (p) c.g.position.set(...p); c.g.rotation.set(roll, yaw, pit); c.g.scale.setScalar(s); c.power = burn; this.scene.add(c.g); this.extras.push(c); return c; }
   light(p, r) { fitSun(this.lights.sun, r); this.lights.sun.position.add(p); this.lights.sun.target.position.copy(p); this.lights.sun.target.updateMatrixWorld(); }

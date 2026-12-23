@@ -1,11 +1,12 @@
 // The living port on the page: opens a port for a station, runs the clock, gives the panel. Rules: port.js. Drawing: port-view.js.
 import { Port, TICK } from './port.js';
 import { PortView, STATE } from './port-view.js';
-import { berths, fitted, measure, racks } from './port-site.js';
+import { berthing, fitted, measuring, racks } from './port-site.js';
 import { CLASSES, GOODS, GUESTS, SIZES, WORKERS } from './port-data.js';
 
 const VIEWS = [['all', 'Station'], ['berth', 'Berth'], ['work', 'Work'], ['ship', 'Ship'], ['crew', 'Shuttle']], SPEEDS = [1, 4, 16];
 const WARM = 420;                                                   // seconds that a new port has already lived when it opens
+const SLICE = 9;                                                    // milliseconds of work before the page may draw again
 const cr = (n) => `${Math.round(n).toLocaleString()} cr`;
 
 export class PortPage {
@@ -15,16 +16,21 @@ export class PortPage {
   // which ships come here: both languages of the home fleet, and two fleets that trade with it
   static guests(home, size) { const all = [home.slice(3), ...GUESTS[home.slice(3)]].map((f) => `f2-${f}`), need = SIZES[size].classes; return [...[1, 2, 3].filter((n) => need[n - 1]).flatMap((n) => all.flatMap((f) => (f === home ? ['A', 'B'] : n < 3 ? ['A'] : []).map((lang) => ({ f, lang, key: `ship${n}`, cls: n - 1 })))), ...['A', 'B'].flatMap((lang) => [{ f: home, lang, key: 'craft1', ride: true }, { f: home, lang, key: 'craft2', cls: 0, mines: true }]), ...all.filter((f) => need[f === 'f2-spc' ? 2 : 1] && (size > 2 || f === home)).map((f) => ({ f, lang: 'R', key: 'role6', cls: f === 'f2-spc' ? 2 : 1 }))]; } // role6: the freighters. The one of the Spacers is as long as a capital ship
 
-  // station: the built model. ships: Map id -> { userData, fleet, cls }. survey: the slow part, in steps of some tens of milliseconds. ready() rests after each step, so that the page still draws; open() does what is left at once
+  // station: the built model. ships: Map id -> { userData, fleet, cls }. survey: the slow part, in steps of some tens of milliseconds. ready() rests between the steps, so that the page still draws; open() does what is left at once
   *survey(key, station, fleet, size, ships) {
     if (this.kept.has(key)) return; const guests = [...ships].filter(([, s]) => !s.ride), S = fitted(size, guests.map(([, s]) => s), fleet), models = [];
-    for (const [id, s] of guests) { const m = measure(s.u, size, CLASSES[s.cls].hold, S); if (m) models.push({ id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...m }); yield; } S.fit = Math.max(S.fit, ...models.map((m) => m.wide)); const site = berths(station, size, S); yield;
-    const port = new Port({ size, fitted: S, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)); for (let t = 0; t < WARM; t += 60) { this.run(port, 60); yield; } this.kept.set(key, { site, port });
+    for (const [id, s] of guests) { const m = yield* measuring(s.u, size, CLASSES[s.cls].hold, S); if (m) models.push({ id, fleet: s.fleet, cls: s.cls, mines: s.mines, ...m }); yield; } S.fit = Math.max(S.fit, ...models.map((m) => m.wide)); const site = yield* berthing(station, size, S); yield;
+    const port = new Port({ size, fitted: S, fleet, front: site.front, models, berths: site.list, open: racks(station) }, [...key].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, size)); for (let t = 0; t < WARM; t += 5) { this.run(port, 5); yield; } this.kept.set(key, { site, port });
   }
-  async ready(...a) { for (const _ of this.survey(...a)) await new Promise((r) => setTimeout(r)); }
+  // ready() does the survey and makes the picture of the port, a few milliseconds at a time. compile: gives the shaders to the graphics card and waits for them. A newer call stops an older one
+  async ready(key, station, fleet, size, ships, paint, compile) {
+    this.next?.view.dispose(); this.next = null; const me = this.turn = (this.turn || 0) + 1, slow = async (steps) => { let t = performance.now(); for (const _ of steps) if (performance.now() - t > SLICE) { await new Promise((r) => setTimeout(r)); if (me !== this.turn) return false; t = performance.now(); } return true; };
+    if (!await slow(this.survey(key, station, fleet, size, ships))) return; const view = this.draft(key, station, ships, paint); if (await slow(view.steps)) await compile?.(view.g); if (me === this.turn) this.next = { key, view }; else view.dispose();
+  }
+  draft(key, station, ships, paint) { const k = this.kept.get(key); return new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }, true); }
   open(key, station, fleet, size, ships, paint) {
-    this.close(); for (const _ of this.survey(key, station, fleet, size, ships)); const k = this.kept.get(key);
-    this.port = k.port; this.ships = ships; this.view = new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
+    this.close(); let view = this.next?.key === key ? this.next.view : null; if (this.next && !view) this.next.view.dispose(); this.next = null; if (!view) { for (const _ of this.survey(key, station, fleet, size, ships)); view = this.draft(key, station, ships, paint); for (const _ of view.steps); }
+    this.port = this.kept.get(key).port; this.ships = ships; this.view = view; const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }
   run(port, seconds) { for (let i = 0; i < seconds / TICK; i++) port.step(); port.fx.length = 0; }
