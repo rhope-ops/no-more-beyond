@@ -4,11 +4,11 @@ import { match, outfit } from './field-battle.js';
 import { autoOrders, fleeOrders, jump, range } from './play-choice.js';
 import { Eyes } from './play-plan.js';
 import * as B from './battle.js';
-import { HULLS } from './intel-hulls.js';
+import { HULLS } from './intel-hulls.js'; import { HULLS as OWN } from './play-ships.js'; // OWN: the player's ship
 import { panel, rocks, V, btn } from './show-panels-kit.js';
 import { place } from './show-place.js';
 
-const N = 24, WAIT = 12, ID = Object.fromEntries(HULLS.map((h) => [h.id, h])); // N: fights for each way. WAIT: ms of work in one step, so that the picture stays smooth
+const N = 24, WAIT = 12, ID = { ...OWN, ...Object.fromEntries(HULLS.map((h) => [h.id, h])) }; // N: fights for each way. WAIT: ms of work in one step, so that the picture stays smooth
 const SPOT = {
   c1: { place: 'Open', name: 'Standing Order', who: 'Union cruiser', say: 'It blocks your way, and there is nothing to hide behind.' },
   l1: { place: 'Rocks', name: 'Three Sisters', who: 'Spacer cruiser', say: 'It waits between the rocks, and it knows them. A rock stops shots, light and sight.' },
