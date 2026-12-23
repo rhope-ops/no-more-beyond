@@ -8,4 +8,4 @@ float side=q.x>(a-.5)*1.1?1.:0.;diffuseColor.rgb*=mix(.62,1.16,a*a*.5+b*.5)*(1.-
 float n=bn(p*3.1+vS*61.),m=bn(p*11.+vS*23.),e=max(abs(p.x),abs(p.y));diffuseColor.rgb*=.80+.34*n;
 float chip=smoothstep(.55,.62,m*.62+(e-.72)*1.1)*step(.3,c);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.14,.13),chip*.8);
 vec2 h=p-vec2(a-.5,c-.5)*1.3;float burn=step(.78,b)*exp(-dot(h,h)*(3.+9.*a))*(.6+.6*m);diffuseColor.rgb*=1.-.85*clamp(burn,0.,1.);
-float ck=abs(bn(p*2.3+vS*17.)-.5);diffuseColor.rgb*=1.-.7*step(.62,a)*(1.-smoothstep(.008,.008+w*1.6,ck))*clamp(1.-w*5.,0.,1.);}`;
+float ck=abs(n-.5);diffuseColor.rgb*=1.-.7*step(.62,a)*(1.-smoothstep(.008,.008+w*1.6,ck))*clamp(1.-w*5.,0.,1.);}diffuseColor.rgb*=1.-.75*min(1.,vG.y);`;

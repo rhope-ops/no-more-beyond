@@ -3,7 +3,7 @@ import { M } from './kit.js';
 import { block, hash } from './draft.js';
 const DIM = (g) => [.3, 0, g, 0], INK = [.6, .3, 0, 0];
 // a room behind a window: x, y, z = the middle of the pane, w along x, h along y. The room looks to e (1: +z, -1: -z). Its light is at the top, shelves and people's things stand before it, and no two rooms are equally bright. id: a number of the window
-export const pane = (k, x, y, z, w, h, e, id) => { const g = .10 + .22 * hash(id, 1), back = e > 0 ? 'z-' : 'z+', b = (X, Y, l, t, d, col, mat) => block(k, x + X * w, y + Y * h, z + e * d, l * w, t * h, .03, col, mat, back);
+export const pane = (k, x, y, z, w, h, e, id) => { const g = .10 + .22 * hash(id, 1), b = (X, Y, l, t, d, col, mat) => { const v = (p, q) => new k.V(x + (X + e * p * l / 2) * w, y + (Y + q * t / 2) * h, z + e * d); k.quad(v(-1, -1), v(1, -1), v(1, 1), v(-1, 1), k.c(col), mat); };
   b(0, 0, 1, 1, 0, k.c('bay').map((v) => v * (.25 + .5 * hash(id, 8))), DIM(g)); b(0, .42, .86, .05, .03, 'window', DIM(.75)); b(0, -.2, 1, .025, .03, 'dark', INK); if (hash(id, 2) < .7) b(0, .14, 1, .02, .03, 'dark', INK);
   for (let i = 0; i < 4; i++) { const l = .1 + .12 * hash(id, i, 3), t = .1 + .16 * hash(id, i, 4), low = hash(id, i, 5) < .6; b(-.38 + i * .25, (low ? -.5 : -.19) + t / 2, l, t, .035, hash(id, i, 6) < .3 ? 'hull2' : 'dark', INK); }
   b((hash(id, 7) - .5) * .5, 0, .035, 1, .05, 'hull2', INK); };

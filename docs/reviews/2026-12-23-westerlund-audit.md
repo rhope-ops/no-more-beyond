@@ -106,10 +106,11 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 
 ## Drafts of the Precursor gates
 
-Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a draft behind the same switch, `?draft`. The metal lies in bundles of long strips with slanted ends; some strips lie deep, some have fine ribs. No doors, windows or bricks: people did not build the gates. The change is only in the shader (`draft-gate.js`), so there are no more triangles and the forms stay. From far the gates look as today.
+Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a draft behind the same switch, `?draft`. The metal lies in bundles of long strips with slanted ends; some strips lie deep, some have fine ribs. No doors, windows or bricks: people did not build the gates. The change is only in the shader (`draft-gate.js`), so there are no more triangles and the forms stay. From far the strips fade out softly; the aperture keeps fine rays also from far.
 
 - **Pictures:** `stills/new/gate-drafts.jpg`, today and draft side by side, same camera and same second.
-- **Time** (software drawing, 960 x 540, two seconds of each film, best of 2 to 3 rounds; about 3 % is noise): a1 -2.0 and -1.4 %, c1 +0.3 and -0.8 %, a2 -6.7 and -8.8 %, l1 -5.5 and -4.3 %, l2 +3.3 and -1.9 %, l3 -4.7 and -1.0 %.
+- **Time** (software drawing, 960 x 540, best of 2 rounds, today against draft; about 3 % is noise): c1 +0.1 and -9.9 %, a1 -3.4 %, a2 -7.9 %, l1 -4.3 %, l2 +1.9 %, l3 -5.6 %.
+- **Repair after the review:** the pattern jumped when a film moved a disc to a different place in its list. Now it follows the disc. Changed pixels between two frames at such a moment: aperture 8.79 % before, 0.31 % now; cut 1.38 and 0.12 %; corridor 0.86 and 0.08 %. Also repaired: a straight seam on the ring of the aperture, and dark patches from far.
 - **Switch off:** one picture of each of the nine gates is the same, pixel for pixel, as before all drafts.
 - NOT RUN: a graphics card, Firefox, the whole films with the switch on.
 
@@ -118,9 +119,10 @@ Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a d
 Both behind `?draft`.
 
 - **Tile wall** (`scales-c1`, also `scales-c3`; `draft-tile.js`): each tile has its own age, joints, chips and burns. Only the shader changes.
-- **Dock hall** (`campaign-a1`; `draft-hall.js`): there are rooms behind the windows, and cast steel with a thin amber line in place of plain amber blocks. The drawn triangles of the scene grow by 2.2 to 3.0 %. The places for modules and guns keep their data.
+- **Dock hall** (`campaign-a1`; `draft-hall.js`): there are rooms behind the windows, and cast steel with a thin amber line in place of plain amber blocks. The drawn triangles of the scene grow by -0.2 to 0.6 %. The places for modules and guns keep their data.
 - **Pictures:** `stills/new/scene-drafts.jpg`. **Switch off:** one picture of each scene is the same, pixel for pixel, as before all drafts.
-- NOT RUN: drawing time (open), a fresh review, a graphics card, Firefox.
+- **Time** (same method): tile wall +1.2 %, dock hall +3.3 and -1.1 %.
+- NOT RUN: a graphics card, Firefox, the whole films with the switch on.
 
 ## Models that changed with the build order (repaired)
 
@@ -183,7 +185,7 @@ The other 20 models with a high doubt. Same switch and same rules as the first t
 - **Time:** software drawing, 960 x 540, one ship on a page, the fastest quarter of 24 frames for each side. A difference below about 3 % is noise. Control Group got more parts after its measurement. NOT RUN: a graphics card, Firefox, the full page.
 - **Containers:** `Yard.can` draws real containers behind the switch, so every ship and station that carries them changes, also those without a tag.
 - **Navy:** plates, recesses and decks are paint (`draft-jsn.js`) on every Navy ship and station that has paint. The Navy colonies have no paint and do not change. Ends that no paint reaches stay plain, except on Listening Stone.
-- **Live models:** all 393 compared with the version before the drafts, none different (corners, normals, colors, material, hit places).
+- **Live models:** all 393 compared with the version before the drafts, none different except the three Reach models below (corners, normals, colors, material, hit places).
 - **Repair after the review:** containers beside a tank or beside a shorter neighbor were hollow, and you saw their dark inside. Now 1.5 % of 35,636 test rays meet the back of a face, before 4.5 % (test "no open container in a load"). The triangle numbers are from after the repair, the times of Common Ground, Even Keel and Empty Nest are from after it, the other times from before it.
 - **Changed by the switch in geometry:** 80 models of the catalog. None has more than 10 % more triangles, and the hit places and cargo data are the same.
 - **What changes besides the form:** Long Shadow loses the emblem on its wall. On Hands On the limbs are gray cloth, not white.
