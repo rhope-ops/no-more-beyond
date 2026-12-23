@@ -1,7 +1,7 @@
 // Pirates in the real war of intel-run.js: four wars at the same time, one thread for each. Run: node --test previews/westerlund/pirates-war.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import { fileURLToPath } from 'node:url';
 import { War } from './intel-run.js'; import { Sea, nearest } from './pirates-war.js'; import { newPirates, step, pirateShips, heads } from './pirates.js'; import { newLaw } from './law.js'; import { MOST } from './pirates-data.js';
-const DAYS = 240; // a group lives for half a year or longer, so a shorter war shows no end
+const DAYS = 240; // why not 90: measured, 90 days bring 17 mutinies but only 1 end, 240 days bring 20 and 7. Most groups are still alive after 90 days. The rule stays: at least 3 ends (accepted by the coordinator, 2026-12-23)
 if (!isMainThread) {
   const w = new War({ seed: workerData }), W = new Sea(w), P = newPirates(workerData), L = newLaw(workerData), was = new Set(w.fleets.flatMap((m) => m.ships.map((s) => s.id))); let bad = 0, big = 0, ms = 0; // each ship of a pirate or a wreck must have flown in a fleet of the war before
   while (w.day < DAYS) { w.step(); for (const m of w.fleets) for (const s of m.ships) was.add(s.id); const t = performance.now(); step(P, W, L); ms += performance.now() - t; const l = [...w.fleets.flatMap((m) => m.ships), ...pirateShips(P), ...W.wrecks, ...W.scrapped].map((s) => s.id); if (new Set(l).size !== l.length || l.some((id) => !was.has(id)) || w.fleets.some((m) => !m.ships.length)) bad++; for (const g of P.groups) big = Math.max(big, heads(g)); }
