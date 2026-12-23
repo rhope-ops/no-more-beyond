@@ -514,3 +514,18 @@ Batch 1 of about 3. The answers are the Maintainer's.
 | 10 | New resources | A. Five: rare metals (sensors, lasers), gas from giant planets (reactor fuel), food (colonies), electronics (made; complex modules need them), salvaged technology (research). Each has its own places and buyers |
 
 Assumption (confidence high, earlier decision): robots do not learn, so their level stays where it starts.
+
+Batch 2 (the Maintainer, 2026-12-23, "All A"):
+
+| # | Question | Answer |
+|---|---|---|
+| 11 | Speed of a year | Travel, repair and building take days or weeks; a fight takes minutes. One year is about 5 hours of play |
+| 12 | Pay | A wage for each person by rank, kind and skill, all due on one yearly payday. Robots cost parts and service instead |
+| 13 | No pay | In steps: mood drops, then people work slower and turn unfriendly, then they leave at the next dock. Mutiny comes only when mood is very low and a leader supports it |
+| 14 | What else changes mood | Gravity, space and recreation on board; deaths and victories; whether the player's deeds fit the values of their faction |
+| 15 | Mutiny | A real event on the ship, with the boarding rules: some stay loyal, some do not. Talk, pay, fight with the marines, or give up the ship |
+| 16 | Traits | Each person has 1 to 3. Most have a good and a bad side; some show only after service |
+| 17 | Rare people | Four ranks: ordinary, veteran, expert, legendary. About 1 in 1,000 is legendary, with a story and a perk that nobody else has |
+| 18 | Where crew comes from | Stations of factions that like the player, rescue pods, prisoners who are won over, quests |
+| 19 | What stays between runs | The player's own level and perks, partly: a new run starts with a share of the points, plus what was unlocked. Ships, crew and money start new |
+| 20 | Skill lines of the player | Seven: Gunnery, Helm, Engineering, Command, Trade and industry, Salvage and science, Diplomacy |
