@@ -26,7 +26,7 @@ void sheen(vec2 uv,float px){float l=dot(vColor.rgb,vec3(.333)),s=vMat.z<=0.&&vM
   // the light of the sky at a flat angle. gM tells what lies over the film: paint, a seam, soot or a dark inside all lower it
   rim: `
 #ifdef SHEEN
-if(gC.a>0.){float sf=1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);vec3 sw=inverseTransformDirection(normal,viewMatrix);gE+=gC.rgb*gC.a*smoothstep(.45,.95,gM/.55)*gOcc*(.012+.34*sf*sf*sf*(.35+.65*smoothstep(-.6,.8,dot(sw,vec3(.62,.5,.6)))));}
+if(gC.a>0.){float sf=1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);vec3 sw=inverseTransformDirection(normal,viewMatrix);gE+=gC.rgb*gC.a*smoothstep(.45,.95,gM/.55)*gOcc*(.012+.34*sf*sf*sf*(.35+.65*smoothstep(-.6,.8,dot(sw,vec3(-.50,.74,.45)))));}
 #endif
 `,
 };

@@ -101,7 +101,7 @@ export function mulberry(seed) { let s = seed >>> 0 || 1; return () => { s = (s 
 export const hash = (text) => { let h = 2166136261; for (const c of String(text)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 // ---------- one ship
-const FLEETS = new Set(['exu', 'jsn', 'nmb', 'spc', 'gfd', 'mma']), mods = {}; // The Congress and the Xenoforms have no paint: nothing is loaded and no shader changes
+const FLEETS = new Set(['exu', 'jsn', 'nmb', 'uic', 'spc', 'gfd', 'mma']), mods = {}; // The Congress and the Xenoforms have no paint: nothing is loaded and no shader changes
 const load = (f) => (mods[f] ??= import(`./livery-${f}.js`).catch((e) => { console.warn('No paint file for', f, e.message); return null; }));
 const KIND = (key) => (/^role/.test(key) ? 'role' : /^craft/.test(key) ? 'craft' : /^(fighter|drone)/.test(key) ? 'fighter' : /^(station|colony|yard|def)/.test(key) ? 'station' : 'ship');
 const LARGE = [];
