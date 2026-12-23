@@ -2,13 +2,12 @@
 // node kilo-long.mjs [seeds] [years] [seeds to skip] [faction]   The war for 20 years without a player: who finishes a structure (first light), who finds, and when.
 import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { create, SYSTEMS } from './game-systems.js';
-import eco from './join-economy.js';
+import { create } from './game-systems.js';
 import { play } from './game-bot.js';
 import { fieldOf } from './game-hex.js';
 import { pair } from './game-core.js';
-import kilo, { lacks } from './join-kilo.js';
-export const LIST = [...SYSTEMS.filter((s) => s.id !== 'trade'), eco, kilo];
+import { lacks } from './join-kilo.js';
+
 // a player who helps: it flies in the field of its capital, meets who is there, and gives moons and rocks to its builder. Only acts, as the screen does
 export function helper(f) {
   let n = 0; return (g, until) => { const r = () => { const t = Math.sin(g.w.day * 12.9898 + ++n * 78.233 + g.w.seed) * 43758.5453; return t - Math.floor(t); };
@@ -22,7 +21,7 @@ const WANT = ['wreck', 'moon', 'rocks'], o_claims = { n: 0 };
 // a fleet of the war that waits for a ship that does not come: one check now and one later must find the same
 export const stuck = (w) => Object.values(w.sys.war.fleets).filter((m) => m.next && m.ships.some((s) => w.ships[s]?.at != null && w.ships[s].at !== m.next)).map((m) => `${m.id}/${m.next}`);
 export function run(seed, years, f = null) {
-  const g = create({ seed, systems: LIST }), help = f && helper(f), o = { seed, first: [], found: [], hits: 0, falls: 0, taken: 0, strikes: {} }; g.time = () => performance.now(); g.hear = (e) => { const y = Math.round(e.day / 36.5) / 10; if (e.kind === 'kilo.run' && !o.first.some((q) => q[0] === e.holder)) o.first.push([e.holder, y]); if (e.kind === 'kilo.find') o.found.push([e.holder, y, e.f]); if (e.kind === 'kilo.hit') { o.hits++; o.strikes[e.by] = (o.strikes[e.by] || 0) + 1; } if (e.kind === 'kilo.fall') o.falls++; if (e.kind === 'kilo.taken') o.taken++; };
+  const g = create({ seed }), help = f && helper(f), o = { seed, first: [], found: [], hits: 0, falls: 0, taken: 0, strikes: {} }; g.time = () => performance.now(); g.hear = (e) => { const y = Math.round(e.day / 36.5) / 10; if (e.kind === 'kilo.run' && !o.first.some((q) => q[0] === e.holder)) o.first.push([e.holder, y]); if (e.kind === 'kilo.find') o.found.push([e.holder, y, e.f]); if (e.kind === 'kilo.hit') { o.hits++; o.strikes[e.by] = (o.strikes[e.by] || 0) + 1; } if (e.kind === 'kilo.fall') o.falls++; if (e.kind === 'kilo.taken') o.taken++; };
   let was = []; for (let d = STEP; d <= years * 365; d += STEP) { if (help) { if (d === STEP) { g.w.me.faction = f; const H = g.w.sys.war.home[f]; g.w.me.at = g.w.ships[g.w.me.ship].at = H; g.w.standing[pair('me', f)] = 40; } help(g, d); } while (g.w.day < d) { g.days(d - g.w.day); if (g.w.fight) g.end({ won: null }); } if (d % 25 === 0) { const s = stuck(g.w); o.stuck = Math.max(o.stuck ?? 0, s.filter((q) => was.includes(q)).length); was = s; } }
   const c = g.cost.kilo; o.ms = c.sum / g.w.day; o.max = c.max; o.claims = o_claims.n; o_claims.n = 0; o.kb = JSON.stringify(g.w.sys.kilo).length / 1024; o.bad = g.balance(); o.away = Object.values(g.w.ships).filter((s) => s.state === 'away').length - g.w.sys.kilo.strikes.reduce((n, s) => n + s.ships.length, 0); o.ks = Object.values(g.w.sys.kilo.ks).map((k) => `${k.by}${k.f !== k.by ? '>' + k.f : ''}:${k.state[0]}${k.stage}${k.state === 'build' ? '(' + (Object.keys(k.got).length || k.days > 400 ? lacks(k) : '') + ')' : ' ' + Math.round(k.t / k.need * 100) + '%'}`).join(' '); o.alive = g.w.sys.war.fs.filter((f) => Object.values(g.w.ships).some((s) => s.own === f && s.state !== 'wreck' && s.tags.includes('can:fight'))).length; return o;
 }
