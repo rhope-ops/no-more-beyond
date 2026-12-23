@@ -14,13 +14,13 @@ export const DEEDS = {
   smuggle: { to: -.2, law: -.8, profit: .5, hush: true }, sell: { to: -.5, open: -.2, profit: .4, hush: true }, publish: { to: 0, open: 1, profit: -.6, open_to_all: true }, discover: { to: 0, open: .3 },
   xenokill: { to: 0, xeno: -1, might: .7, seen: true }, xenospare: { to: 0, xeno: .8, seen: true }, salvage: { to: 0, xeno: -.4, profit: .3, seen: true }, robots: { to: 0, machine: .8, seen: true },
   demi: { to: 0, seen: true }, hand: { to: 1, seen: true }, oath: { to: .6, kin: .5, open_to_all: true }, betray: { to: -1.3, kin: -.8, law: -.6, open_to_all: true }, office: { to: .2, open_to_all: true },
-  kept: { to: .5, law: .4 }, broke: { to: -1, law: -.7 },
+  backed: { to: 0 }, kept: { to: .5, law: .4 }, broke: { to: -1, law: -.7 },
 };
 // kinds that only other sessions report. abandon: a call for help that was heard and not answered. strip: goods taken from the dead
 Object.assign(DEEDS, { abandon: { to: -.5, mercy: -.8 }, strip: { to: -.25, law: -.3, profit: .2 } });
 // how the names of the rescue session (do) and of the law of the pirates session (crime) map to the deeds above. A name that is not here counts as `other`
-export const NAMES = { rescued: 'save', 'left-to-die': 'abandon', 'handed-over': 'sell', 'robbed-pod': 'rob', 'bodies-home': 'help', 'bodies-left': 'abandon', 'bodies-robbed': 'rob', 'stripped-wreck': 'strip', 'took-ship': 'rob', 'gave-ship-back': 'gift', 'core-returned': 'save', 'core-sold': 'sell', 'debt-paid': 'kept', 'debt-broken': 'broke', murder: 'kill', piracy: 'rob', robbery: 'rob', theft: 'rob', smuggling: 'smuggle', attack: 'attack', other: 'strip' };
-export const KEEP = { log: 150, news: 32, truth: 40, promises: 200 }; // how much a save holds: entries, news for each faction, deeds, days of old promises
+export const NAMES = { rescued: 'save', 'left-to-die': 'abandon', 'handed-over': 'sell', 'robbed-pod': 'rob', 'bodies-home': 'help', 'bodies-left': 'abandon', 'bodies-robbed': 'rob', 'stripped-wreck': 'strip', 'took-ship': 'rob', 'gave-ship-back': 'gift', 'core-returned': 'save', 'core-sold': 'sell', 'debt-paid': 'kept', 'debt-broken': 'broke', murder: 'kill', piracy: 'rob', robbery: 'rob', theft: 'rob', smuggling: 'smuggle', attack: 'attack', demand: 'strip', killing: 'kill', slavery: 'kill', graves: 'rob', desertion: 'betray', tech: 'smuggle', other: 'strip' };
+export const KEEP = { log: 100, news: 26, truth: 25, promises: 200 }; // how much a save holds: entries, news for each faction, deeds, days of old promises
 export const GOOD = ['help', 'save', 'food', 'serve', 'gift', 'spare', 'hand', 'trade'], BAD = ['attack', 'destroy', 'rob', 'kill', 'betray', 'broke', 'sell', 'abandon', 'strip'];
 
 // ---- how the factions look at each other before anybody does anything, -1 to 1. Leaders differ round it
@@ -72,9 +72,10 @@ export const ASKS = {
   peace: { cost: 40, all: true, text: 'Make peace with them.' }, war: { cost: 55, all: true, text: 'Go to war with them.' }, vote: { cost: 35, lasts: 200, text: 'Give me your vote.' }, loan: { cost: 38, money: 150000, lasts: 180, text: 'Lend me money.' }, invite: { cost: 15, lasts: 60, text: 'Bring me before the throne.' }, mission: { cost: 5, text: 'Give me work.' },
 };
 // what the player can give. for: the axis that makes it worth more to this leader
-export const OFFERS = { money: { axis: 'profit', per: 100000, points: 16 }, xenotech: { points: 14, likes: { nmb: 1.6, uic: 1.3, asi: 3, cng: .6, mma: -1, exu: 1, gfd: 1, spc: .8, jsn: .8 } }, demi: { points: 200 }, news: { axis: 'might', points: 8 }, promise: { points: 14 } };
+export const OFFERS = { money: { axis: 'profit', per: 100000, points: 16 }, xenotech: { points: 14, likes: { nmb: 1.6, uic: 1.3, asi: 3, cng: .6, mma: -1, exu: 1, gfd: 1, spc: .8, jsn: .8 } }, demi: { points: 200 }, promise: { points: 14 } };
 // open: promises to one faction at a time. days: the shortest and longest. not: what the player can promise to leave alone. worth: how much a kept one counts
 export const LOAN = { rate: 1.15 }, GIFT = { least: 10000, full: 100000 };
+export const LICENCE = ['dock', 'trade', 'missions', 'crew', 'modules', 'frames']; // what one leader can open for the player. Protection is a question of its own
 export const PROMISE = { grace: 20, trust: .3, open: 2, days: [15, 200], not: ['attack', 'destroy', 'rob', 'kill', 'smuggle', 'sell', 'xenokill', 'salvage', 'trade', 'robots'], do: ['help', 'save', 'food', 'serve', 'spare', 'publish', 'xenospare', 'attack', 'destroy'], worth: { do: 1, not: .4 } };
 export const FAITH = 60; // days after the end of a treaty in which a war still is a betrayal // days that the news of a kept promise may need. How much of a leader's trust each known broken promise takes away
 
@@ -136,12 +137,31 @@ export const CAMPAIGN = Object.fromEntries(FS.map((f) => [f, ['oath', 'price', '
 
 // ---- what an office binds the player to. every: days between two checks. The rule itself: DUTY in leaders-rise.js
 export const DUTIES = {
-  exu: ['The people vote again at the end of the term.', 'The Assembly must agree to each war and each treaty.'], gfd: ['Nobody votes, and nobody forgets: each order against the court feeds a plot.', 'The Emperor lives at the capital in the eyes of everybody.'], spc: ['A share of each season goes to the family.', 'War and peace need all four families.'],
+  exu: ['The people vote again at the end of the term.', 'The Assembly must agree to each war and each treaty.'], gfd: ['Nobody votes, and nobody forgets: each order that a side hates feeds a plot.', 'The Emperor lives at the capital in the eyes of everybody.'], spc: ['A share of each season goes to the family.', 'War and peace need all four families.'],
   jsn: ['You keep each treaty, also a bad one.', 'The Council decides by a majority.'], nmb: ['A dividend each quarter.', 'Whoever has more shares decides.'], uic: ['You publish each discovery within 30 days.', 'The Combine does not fire first.'],
   cng: ['No robot and no AI serves you.', 'The House votes on each question.'], mma: ['You hunt, or you are food.', 'The Reach signs no treaty.'], asi: ['Nothing binds you, and nothing protects you.'],
 };
 export const DUES = { spc: { every: 90, taxes: .1 }, nmb: { every: 90, money: 400000 }, uic: { every: 30 }, mma: { every: 60 }, cng: { every: 30 }, exu: {}, gfd: {}, jsn: {}, asi: {} };
-export const PLOT = { per: .3, heal: .004, at: 1 }; // what one order against the court adds, what a day takes away, where the coup comes
+// per and please went from .6 and .15 to these when a decree could no longer be repeated on one day: with fewer orders each one must weigh more, or nobody ever falls
+export const PLOT = { per: 1.1, please: .3, heal: .002, at: 1, loved: 65 }; // unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
 
 // ---- between factions. signs: false = it signs no treaty (the Reach: an assumption)
 export const PACTS = { each: 5, peace: .02, ally: .42, war: -.4, turn: .02, habit: .05, weary: .045, rest: .985, vassal: .3, tribute: .15, serves: 200, bored: .4, chance: .22, signs: { mma: false } };
+
+// ---- the sides inside a faction: what they want, and what makes them strong. All names are a proposal
+// values: added to the values of a leader of that side. feeds: how much one loss, one victory, one treaty or one new war of the own faction moves its strength (share of it). The player's deeds move the side whose values they fit
+const side = (name, values, [losses, wins, peace, war]) => ({ name, values, feeds: { losses, wins, peace, war } });
+export const SIDES = {
+  exu: { order: side('Party of Order', { law: .4, might: .4, mercy: -.2 }, [-.03, .05, -.08, .08]), homes: side('Party of the Homes', { mercy: .4, kin: .3, might: -.4 }, [.06, -.02, .08, -.06]), hand: side('The Open Hand', { open: .5, mercy: .3, law: -.2 }, [.01, -.02, .1, -.05]) },
+  gfd: { sword: side('The Sword', { might: .4, mercy: -.3 }, [-.04, .06, -.08, .08]), purse: side('The Purse', { profit: .6, might: -.3 }, [.02, -.01, .1, -.05]), houses: side('The Old Houses', { kin: .3, law: .3, machine: -.3 }, [.04, -.02, 0, 0]) },
+  spc: { halloran: side('Halloran, haulers', { profit: .2 }, [-.02, 0, .05, -.03]), adeyemi: side('Adeyemi, growers', { mercy: .2 }, [-.01, 0, .04, -.02]), varga: side('Varga, salvagers', { law: -.2 }, [.03, .03, -.03, .04]), castellane: side('Castellane, yard builders', { law: .2 }, [.02, .01, 0, .02]) },
+  jsn: { shield: side('The Shield', { might: .5, law: .2, mercy: -.2 }, [.05, .03, -.06, .07]), envoys: side('The Envoys', { mercy: .2, open: .3, might: -.3 }, [-.02, -.02, .08, -.05]) },
+  nmb: { salvage: side('Salvage', { profit: .1, xeno: -.4 }, [-.02, .02, 0, .02]), security: side('Security', { might: .5, mercy: -.3 }, [.06, .04, -.07, .07]), trade: side('Trade', { law: .3, might: -.4, mercy: .2 }, [-.03, -.01, .09, -.06]) },
+  uic: { archive: side('The Archive', { open: .1, xeno: .2 }, [-.03, 0, .05, -.03]), wards: side('The Wards', { mercy: .3, open: -.2 }, [.06, 0, .02, .04]) },
+  cng: { openers: side('The Openers', { open: .4, mercy: .2 }, [-.03, 0, .08, -.04]), keepers: side('The Keepers', { kin: .5, might: .3, open: -.3 }, [.06, .02, -.03, .06]) },
+  mma: { hungry: side('The Hungry', { might: .4, xeno: -.2 }, [-.03, .05, 0, 0]), devout: side('The Devout', { might: -.3, mercy: .2 }, [.05, -.02, 0, 0]) },
+  asi: {},
+};
+// floor: no side falls below it. calm: share of the way back to the middle in one day. blame, praise: what a defeat takes from the side that rules, and a victory gives it. tired: what each day in the first seat takes from it. top: strength from which a side tries for the first seat, each `try` days with `luck`. back: what 100,000 cr do. out: chance in ten days that a secret comes out. dig: cr for a search, find: its chance. fall: what a scandal takes. deed: what one deed of the player does
+// rest: days before the same decree can be given again, and before a liked one calms the sides again. most: secrets in the save. fades: what is left of the money after a day, for the next payment
+export const PARTY = { floor: .1, calm: .003, blame: .1, praise: .06, tired: .0012, top: .52, try: 30, luck: .25, back: .3, out: .04, rest: 10, most: 40, fades: .995, dig: 60000, find: .5, fall: .5, incite: .3, least: 20000, deed: .05, harm: 5 };

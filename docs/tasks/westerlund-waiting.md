@@ -40,3 +40,23 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 13 | Can the player retire from a sandbox run before the gate? | yes, but only the gate is the real ending |
 
 Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dialog of 6:30 AM said. The win rates in that dialog (a good player about 79 %, auto 26 %) are the measured ones for 14.5 km, so nothing changed.
+
+## The Demiurges (added 2026-12-23)
+
+All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of those Demi previews. be serious."). New pictures follow the direction that the Maintainer gave the same day (a giant structure at the home world, ships that recall the Xenoforms, ruins that still work like magic); they come here. The rules, texts and quests stay.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 14 | A broken Demiurge piece on the ship | A gone for good (REC) · B a rare quest repairs it |
+| 15 | Name of the gates | A keep Precursor Gates (REC) · B Demiurge Gates |
+| 16 | How often a system holds one of their works | A 4 of 10 systems (REC) · B 1 of 10 |
+
+## Ship builder (added 2026-12-23)
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 17 | May the guns in the builder use the battery when the reactor is too small? | A yes, as the ships of the factions do; the screen shows for how many seconds (REC) · B no, the reactor must carry them, as now |
+
+A yes changes one line of a test: in `yard.test.mjs`, "each limit stops the part that is too much" expects that a second laser on Short Word is stopped by the power. New: without its battery bank the power stops it, with the bank the bridge stops it.
+
+Told, not asked: the stronger particle beam changes the numbers of one test calculated by hand, "the beam goes to the next crew after 200 Gy": the first and second crew each get about 200 Gy, and the third less than 10.

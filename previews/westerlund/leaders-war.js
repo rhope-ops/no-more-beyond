@@ -7,8 +7,9 @@ import { might } from './intel.js';
 import { PACTS, HUNT, FS } from './leaders-data.js';
 import { rnd, clamp, sum, head, isMe, leaders, policy, tell, lives } from './leaders.js';
 import { post, count, oaths, hates, stance, pair, opinion } from './leaders-know.js';
+import { feed, parties } from './leaders-sides.js';
 import { invites } from './leaders-talk.js';
-import { climb, duty, decree, fill, vote } from './leaders-rise.js';
+import { climb, duty, decree, fill, vote, stir } from './leaders-rise.js';
 const signs = (f) => PACTS.signs[f] !== false;
 export const treaties = (C, a, b) => C.ties[pair(a, b)]?.kind ?? null;
 const at = (war, a, b) => !!war.foes[a]?.has(b), both = (war, a, b, on) => { for (const [x, y] of [[a, b], [b, a]]) if (war.foes[x]) war.foes[x][on ? 'add' : 'delete'](y); };
@@ -24,12 +25,13 @@ export function will(C, war, a, b) {
 // a vassal has the friends and the enemies of its lord, on each day. A treaty of its own with an enemy of the lord ends
 function follow(C, war, a, b) { for (const g of FS) { if (g === a || g === b || !war.foes[b] || !war.foes[g]) continue; const w = at(war, a, g); if (w) delete C.ties[pair(b, g)]; both(war, b, g, w); } }
 export function sign(C, war, a, b, kind) {
-  const k = pair(a, b); if (kind === 'war' || kind === 'free') { delete C.ties[k]; if (kind === 'war') both(war, a, b, true); } else { C.ties[k] = { kind, a, b, d: C.day }; both(war, a, b, false); if (kind === 'vassal') { follow(C, war, a, b); war.F[b].orders = { ...war.F[b].orders, peace: true }; } if (C.ways.jsn?.route === 'envoy' && Object.keys(C.push).some((q) => [`${a}|${b}`, `${b}|${a}`].includes(q))) C.brokered = 1; }
+  const k = pair(a, b), was = { war: at(war, a, b), kind: C.ties[k]?.kind }; if (kind === 'war' || kind === 'free') { delete C.ties[k]; if (kind === 'war') both(war, a, b, true); } else { C.ties[k] = { kind, a, b, d: C.day }; both(war, a, b, false); if (kind === 'vassal') { follow(C, war, a, b); war.F[b].orders = { ...war.F[b].orders, peace: true }; } if (C.ways.jsn?.route === 'envoy' && Object.keys(C.push).some((q) => [`${a}|${b}`, `${b}|${a}`].includes(q))) C.brokered = 1; }
   if (kind === 'war' || kind === 'free') for (const v of [a, b]) if (war.F[v]?.orders?.peace && !Object.values(C.ties).some((t) => t.kind === 'vassal' && t.b === v) && C.office?.f !== v) { const { peace: _, ...rest } = war.F[v].orders; war.F[v].orders = rest; }
+  if (kind === 'war' ? !was.war : kind !== 'free' && was.kind !== kind) for (const f of [a, b]) feed(C, f, kind === 'war' ? 'war' : 'peace');
   keep(C, war); tell(C, a, kind === 'war' ? 'war' : 'treaty', kind === 'war' ? `War between ${a} and ${b}.` : kind === 'free' ? `The treaty of ${a} and ${b} ends.` : kind === 'vassal' ? `${b} becomes a vassal of ${a}.` : `${a} and ${b} sign: ${kind}.`, b); return { signed: kind };
 }
 // a treaty that one side breaks. Everybody hears of it, and the others trust that faction less
-function turn(C, war, a, b) { sign(C, war, a, b, 'war'); C.log.at(-1).kind = 'betrayal'; for (const g of C.fs) for (const L of leaders(C, g)) if (g !== a && !isMe(L)) L.toward[a] = clamp((L.toward[a] ?? 0) - (g === b ? .4 : .05), -1, 1); }
+export function turn(C, war, a, b) { sign(C, war, a, b, 'war'); C.log.at(-1).kind = 'betrayal'; for (const g of C.fs) for (const L of leaders(C, g)) if (g !== a && !isMe(L)) L.toward[a] = clamp((L.toward[a] ?? 0) - (g === b ? .4 : .05), -1, 1); }
 
 // every PACTS.each days. The faction that the player leads signs nothing by itself: its offers wait for the player
 export function politics(C, war) {
@@ -46,7 +48,7 @@ export function politics(C, war) {
 const bored = (C, war, f) => C.weary[f] < .1 && policy(C, f).values.might > .05 && ![...war.foes[f]].some((g) => g !== 'mma' && g !== 'asi');
 const held = (C, a, b) => [[a, b], [b, a]].some(([g, h]) => { const q = C.sees[g].gave; return q?.to === h && C.day - q.d < HUNT.wars; });
 export const offers = (C) => C.offers || [];
-export function accept(C, war, i) { const o = C.offers?.[i]; if (!o || !C.office) return { ok: false, why: 'There is no such offer.' }; const V = vote(C, C.office.f, { kind: o.kind, with: o.f }); if (!V.ok) return { ok: false, why: 'The others vote against it.' }; C.offers.splice(i, 1); return { ok: true, ...sign(C, war, C.office.f, o.f, o.kind) }; }
+export function accept(C, war, i) { const o = C.offers?.[i]; if (!o || !C.office) return { ok: false, why: 'There is no such offer.' }; const V = vote(C, C.office.f, { kind: o.kind, with: o.f }); if (!V.ok) return { ok: false, why: 'The others vote against it.' }; stir(C, C.office.f, { kind: o.kind, with: o.f }); C.offers.splice(i, 1); return { ok: true, ...sign(C, war, C.office.f, o.f, o.kind) }; }
 // the other side must want it too
 function ties(C, war, f, g, kind) { if (kind === 'war' || kind === 'free') return sign(C, war, f, g, kind); const need = { peace: PACTS.peace, alliance: PACTS.ally, vassal: !vassal(C, f) && !Object.values(C.ties).some((t) => t.kind === 'vassal' && t.a === g) && C.might[g] < seems(C, war, g, f) * PACTS.vassal && C.weary[g] > .2 ? -1 : 9 }[kind], x = will(C, war, g, f); return x >= need ? sign(C, war, f, g, kind) : { ok: false, why: `${head(C, g)?.name ?? g} says no.`, short: Math.round((need - x) * 100) / 100 }; }
 export const rule = (C, war, q) => decree(C, war, q, ties);
@@ -58,10 +60,10 @@ function hunt(C, war) {
   for (const g of C.fs) { const q = C.sees[g].gave; if (!q || q.war || q.to === g || !C.fs.includes(q.to) || C.office?.f === g && C.office.how !== 'apart') continue; q.war = true; if (!at(war, g, q.to)) { sign(C, war, g, q.to, 'war'); C.log.at(-1).text += ' It is for the thing of the Demiurges.'; } } // now they want it from the one who has it
 }
 // what the war itself has brought home to a faction: its losses make it tired
-function losses(C, war) { for (let i = war.log.length - 1; i >= 0 && war.log[i].id > C.seen; i--) { const e = war.log[i]; if (e.kind === 'known' && C.weary[e.f] != null) { const q = war.log.find((x) => x.id === e.fight), k = q ? [q.a, q.b].indexOf(e.f) : -1; if (k >= 0 && q.lost[k]) { C.weary[e.f] = Math.min(1, C.weary[e.f] + q.lost[k] * PACTS.weary); const foe = k ? q.a : q.b; for (const L of leaders(C, e.f)) if (L.toward[foe] != null && !isMe(L)) L.toward[foe] = clamp(L.toward[foe] - .012 * q.lost[k], -1, 1); } } else if (e.kind === 'silence' && C.weary[e.f] != null) C.weary[e.f] = Math.min(1, C.weary[e.f] + PACTS.weary); } C.seen = war.ids; for (const f of C.fs) C.weary[f] *= PACTS.rest; }
+function losses(C, war) { for (let i = war.log.length - 1; i >= 0 && war.log[i].id > C.seen; i--) { const e = war.log[i]; if (e.kind === 'known' && C.weary[e.f] != null) { const q = war.log.find((x) => x.id === e.fight), k = q ? [q.a, q.b].indexOf(e.f) : -1; if (k >= 0) { const more = (q.lost[k] || 0) - (q.lost[1 - k] || 0); feed(C, e.f, 'losses', more > 0 ? Math.min(3, more) : q.lost[k] ? .3 : 0); if ((q.lost[1 - k] || 0) > (q.lost[k] || 0)) feed(C, e.f, 'wins'); } if (k >= 0 && q.lost[k]) { C.weary[e.f] = Math.min(1, C.weary[e.f] + q.lost[k] * PACTS.weary); const foe = k ? q.a : q.b; for (const L of leaders(C, e.f)) if (L.toward[foe] != null && !isMe(L)) L.toward[foe] = clamp(L.toward[foe] - .012 * q.lost[k], -1, 1); } } else if (e.kind === 'silence' && C.weary[e.f] != null) C.weary[e.f] = Math.min(1, C.weary[e.f] + PACTS.weary); } C.seen = war.ids; for (const f of C.fs) C.weary[f] *= PACTS.rest; }
 export function begin(C, war) { C.day = war.day; C.seen = war.ids; count(C, war); keep(C, war); return C; }
 export function step(C, war) {
-  C.day = war.day; if (C.day % 3 === 1 || !C.might) count(C, war); post(C, war); lives(C); oaths(C); invites(C); losses(C, war); climb(C, war); duty(C, war); fill(C); hunt(C, war); if (C.day % PACTS.each === 0) politics(C, war);
+  C.day = war.day; if (C.day % 3 === 1 || !C.might) count(C, war); post(C, war); lives(C); parties(C); oaths(C); invites(C); losses(C, war); climb(C, war); duty(C, war); fill(C); hunt(C, war); if (C.day % PACTS.each === 0) politics(C, war);
   for (const f of C.fs) if (war.foes[f] && !war.foes[f].size) { const T = policy(C, f).toward; war.F[f].orders = { ...war.F[f].orders, watch: Object.keys(T).sort((x, y) => T[x] - T[y]).slice(0, 2) }; } // no enemy: the yards build against those whom the leaders like least
   for (const t of Object.values(C.ties)) if (t.kind === 'vassal' && C.ties[pair(t.a, t.b)] === t) { follow(C, war, t.a, t.b); const n = Math.max(0, sum(war.sites.filter((s) => s.own === t.b), (s) => s.metal * .22) * PACTS.tribute); war.F[t.b].metal -= n; war.F[t.a].metal += n; } return C;
 }
