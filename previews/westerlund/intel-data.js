@@ -33,7 +33,7 @@ export const STYLE = {
   jsn: { fleet: [3, 6], sizes: [.4, .4, .2], likes: { chase: .7, wall: .5, screen: .2, spine: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, nerve: .35, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35 },
   nmb: { fleet: [2, 3], sizes: [.4, .5, .1], likes: { wall: .7, light: .5, pulse: .5, spine: .3, screen: .3, dose: .2 }, never: ['salvo'], courage: .75, nerve: .4, trust: 1.5, relay: .6, slips: 2, fast: 1.2, mask: .1, pays: 3 },
   spc: { fleet: [2, 5], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, nerve: .3, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
-  mma: { fleet: [3, 5], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, nerve: .9, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
+  mma: { fleet: [4, 6], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, nerve: .9, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
   cng: { fleet: [2, 5], sizes: [.3, .55, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, nerve: .4, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
   xft: { fleet: [1, 2], sizes: [0, .7, .3], likes: {}, never: Object.keys(PACKS), courage: 0, nerve: 1, trust: 0, relay: 0, slips: 0, fast: 0, mask: 0 },
 };
