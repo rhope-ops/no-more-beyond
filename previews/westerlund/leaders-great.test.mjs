@@ -110,3 +110,98 @@ test('leaders publish orders.dare every 5 days without leaking secrets into view
   assert.ok(g.balance() < 1e-9);
   finite(g.w);
 });
+
+import { GREAT as G2, mustering, onSeen, onDone } from './leaders-great.js';
+import { own as kiloOwn } from './leaders-kilo.js';
+import { pair } from './game-core.js';
+
+test('AG-D2: campaign muster lifecycle, kilo drop, visibility, enemy answer, and abort face loss', () => {
+  const C = court({ seed: 2 });
+  const war = {
+    day: 30, fs: C.fs,
+    sites: [
+      { i: 'p1', system: 'y1', own: 'exu', metal: 20, nev: 0.5 },
+      { i: 'p2', system: 'y1', own: 'gfd', metal: 20, nev: 0.5 },
+    ],
+    foes: Object.fromEntries(C.fs.map((f) => [f, new Set(f === 'exu' ? ['gfd'] : f === 'gfd' ? ['exu'] : [])])),
+    F: Object.fromEntries(C.fs.map((f) => [f, { home: f === 'exu' ? 'p1' : f === 'gfd' ? 'p2' : `h_${f}`, ships: 12, power: 20, hp: 1, plate: 1e9, food: 1e9, orders: {}, K: { fleets: new Map() } }])),
+  };
+  C.day = 30;
+  // Force favourable conditions for exu -> gfd
+  const baseKilo = kiloOwn(C, 'exu');
+  C.great = { scars: {}, last: { exu: 30 }, lastSys: { y1: 30 }, lastAll: 30, plans: { y1: { id: 'c1', f: 'exu', foe: 'gfd', aim: 'p2', rally: 'p1', sys: 'y1', allies: [], stage: 'muster', day: 30, march: 30 + G2.musterMin, sure: 0.8, seen: [], aimKnown: [], answer: null } }, n: 1, count: 1 };
+  assert.equal(mustering(C, 'exu'), true);
+  assert.ok(kiloOwn(C, 'exu') < baseKilo, 'kilo works should drop while mustering');
+
+  // Visibility triggers enemy answer (gfd counter-musters or strikes)
+  onSeen(C, { f: 'exu', by: 'gfd', place: 'p1' });
+  greatStep(C, war);
+  assert.ok(C.great.plans.y1.seen.includes('gfd'));
+  assert.ok(['defend', 'muster', 'strike', 'peace'].includes(C.great.plans.y1.answer));
+  assert.equal(war.F.exu.orders.great.id, 'c1');
+  assert.equal(war.F.exu.orders.great.role, 'lead');
+
+  // Abort when believed odds drop below threshold: head's side loses face
+  const H = head(C, 'exu'), sideBefore = C.sides.exu[H.side];
+  war.F.exu.power = 1;
+  war.F.exu.K.fleets = new Map([['k1', { about: 'gfd', d: 30, conf: 0.9, ships: Array(10).fill({ hull: 'gfd-A-ship3', packs: [] }) }]]);
+  C.day = war.day = 30 + G2.musterMin;
+  greatStep(C, war);
+  assert.equal(C.great.plans.y1, undefined, 'campaign should break off');
+  assert.ok(C.sides.exu[H.side] < sideBefore, 'head side should lose face on abort');
+  assert.equal(war.F.exu.orders.great, undefined, 'stale great order should be cleared');
+});
+
+test('AG-D2: campaign daily cost turns host back when stores empty, and multi-fleet battle groups allies', () => {
+  const g = create({ seed: 1, systems: fullSystems, guard: true });
+  g.days(5);
+  const C = g.w.sys.leaders.C, V = g.w.sys.war, H = V.home;
+  const f = 'exu', foe = 'gfd';
+  // Ensure war between exu and gfd, and alliance exu+jsn
+  g.x('test').stand(f, foe, -100 - (g.w.standing[pair(f, foe)] || 0), 'test');
+  g.x('test').stand(f, 'jsn', 100 - (g.w.standing[pair(f, 'jsn')] || 0), 'test');
+  g.x('test').stand('jsn', foe, -100 - (g.w.standing[pair('jsn', foe)] || 0), 'test');
+  const fA = Object.values(V.fleets).find((m) => m.f === f && m.at);
+  const fJ = Object.values(V.fleets).find((m) => m.f === 'jsn' && m.at);
+  const fB = Object.values(V.fleets).find((m) => m.f === foe && m.at);
+  assert.ok(fA && fJ && fB);
+  const target = H[foe];
+  // Put ally + lead + defender at the target and verify ONE combined fight
+  for (const m of [fA, fJ, fB]) { m.at = target; m.route = []; m.fresh = true; m.fought = -1; m.task = m.f === f ? 'campaign' : 'defend'; m.camp = 'c9'; for (const s of m.ships) g.w.ships[s].at = target; }
+  g.w.sys.leaders.orders[f] = { ...(g.w.sys.leaders.orders[f] || {}), great: { id: 'c9', role: 'lead', foe, aim: target, rally: H[f], stage: 'march' } };
+  g.w.sys.leaders.orders.jsn = { ...(g.w.sys.leaders.orders.jsn || {}), great: { id: 'c9', role: 'ally', lead: f, foe, aim: target, rally: H[f], stage: 'march' } };
+  g.w.sys.leaders.orders[foe] = { ...(g.w.sys.leaders.orders[foe] || {}), great: { id: 'c9', role: 'defend', foe: f, aim: target, rally: H[foe], stage: 'march' } };
+  C.great = { scars: {}, last: {}, lastSys: {}, lastAll: -9999, plans: { y1: { id: 'c9', f, foe, aim: target, rally: H[f], sys: 'y1', allies: ['jsn'], stage: 'march', day: 1, march: 1, marchDay: 1, sure: 0.7, seen: [foe], aimKnown: [foe], answer: 'defend' } }, n: 9, count: 1 };
+  const fights = [];
+  g.hear = (e) => { if (e.kind === 'fight.end') fights.push(e); };
+  g.days(1);
+  const big = fights.find((e) => e.place === target);
+  assert.ok(big, 'combined fight should happen at target');
+  const side0Owners = new Set(big.sides[0].map((s) => g.w.ships[s]?.own));
+  const side1Owners = new Set(big.sides[1].map((s) => g.w.ships[s]?.own));
+  assert.ok((side0Owners.has(f) && side0Owners.has('jsn')) || (side1Owners.has(f) && side1Owners.has('jsn')), 'exu and jsn allies should fight on ONE side');
+
+  // Emptying supplies turns remaining campaign fleet back with great.done(won:false)
+  const doneEvents = [];
+  g.hear = (e) => { if (e.kind === 'great.done') doneEvents.push(e); };
+  const g2 = create({ seed: 2, systems: fullSystems, guard: true });
+  g2.days(5);
+  const C2 = g2.w.sys.leaders.C, V2 = g2.w.sys.war, H2 = g2.w.sys.war.home;
+  const fM = Object.values(V2.fleets).find((m) => m.f === 'exu' && m.at);
+  assert.ok(fM);
+  const away = H2.gfd;
+  fM.at = away; fM.route = []; fM.task = 'campaign'; fM.camp = 'c7'; fM.goal = away; fM.until = g2.w.day;
+  for (const s of fM.ships) g2.w.ships[s].at = away;
+  g2.w.sys.leaders.orders.exu = { ...(g2.w.sys.leaders.orders.exu || {}), great: { id: 'c7', role: 'lead', foe: 'gfd', aim: away, rally: H2.exu, stage: 'march' } };
+  C2.great = { scars: {}, last: {}, lastSys: {}, lastAll: -9999, plans: { y1: { id: 'c7', f: 'exu', foe: 'gfd', aim: away, rally: H2.exu, sys: 'y1', allies: [], stage: 'march', day: 1, march: 1, marchDay: 1, sure: 0.7, seen: [], aimKnown: [], answer: null } }, n: 7, count: 1 };
+  // Drain supplies at home through x.use so books stay balanced
+  g2.x('test').use(H2.exu, 'supplies', g2.w.places[H2.exu].store.supplies || 0, 'test drain');
+  g2.hear = (e) => { if (e.kind === 'great.done') doneEvents.push(e); };
+  g2.days(1);
+  assert.equal(fM.task, 'back', 'empty store should turn campaign host back');
+  assert.equal(fM.camp, undefined, 'm.camp should be cleared on turn back');
+  assert.ok(doneEvents.some((e) => e.id === 'c7' && e.won === false), 'great.done(won:false) should fire');
+  assert.ok(g2.balance() < 1e-9);
+  onDone(C2, { id: 'c7', won: false, f: 'exu' });
+  assert.equal(C2.great.plans.y1, undefined);
+});
