@@ -7,10 +7,10 @@ import { catalog } from './data.js';
 export const sides = 'own', belly = true, finish = (s) => ({ rough: .74, metal: .03, wear: s.kind === 'fighter' ? .22 : .26 });
 // main, second, trim, dark: the four colors of a family. alt: a second tone of the main color, for old and new paint. tone: how bright the main color is, so the four differ without color too
 export const FAMILIES = {
-  marrow: { name: 'Marrow', trade: 'haulers', main: '#96543a', alt: '#83492f', second: '#ddd0ae', trim: '#c9a26a', dark: '#33231c' },
-  tallis: { name: 'Tallis', trade: 'growers', main: '#3d6b3f', alt: '#365f39', second: '#d6cfae', trim: '#94ab62', dark: '#1b2a20' },
-  quay: { name: 'Quay', trade: 'salvagers', main: '#c79a35', alt: '#b1872c', second: '#26251f', trim: '#a9adab', dark: '#1d1c18' },
-  ferrow: { name: 'Ferrow', trade: 'yard builders', main: '#37736f', alt: '#2d6462', second: '#bd7748', trim: '#d9d3c0', dark: '#16302f' },
+  marrow: { name: 'Halloran', trade: 'haulers', main: '#96543a', alt: '#83492f', second: '#ddd0ae', trim: '#c9a26a', dark: '#33231c' },
+  tallis: { name: 'Adeyemi', trade: 'growers', main: '#3d6b3f', alt: '#365f39', second: '#d6cfae', trim: '#94ab62', dark: '#1b2a20' },
+  quay: { name: 'Varga', trade: 'salvagers', main: '#c79a35', alt: '#b1872c', second: '#26251f', trim: '#a9adab', dark: '#1d1c18' },
+  ferrow: { name: 'Castellane', trade: 'yard builders', main: '#37736f', alt: '#2d6462', second: '#bd7748', trim: '#d9d3c0', dark: '#16302f' },
 }, ORDER = ['marrow', 'tallis', 'quay', 'ferrow'];
 // the home of each model: the family whose trade it is. What is not in the list goes by the number of its name
 const HOME = { fighter1: 'quay', carrier1: 'marrow', ship1: 'tallis', ship2: 'marrow', ship3: 'tallis', role1: 'quay', role2: 'ferrow', role3: 'ferrow', role4: 'marrow', role5: 'tallis', role6: 'marrow', role7: 'tallis', role8: 'ferrow', role9: 'quay', role13: 'quay', craft1: 'tallis', craft3: 'ferrow', craft4: 'marrow', rig1: 'marrow', rig2: 'quay' };
@@ -82,7 +82,7 @@ export function sheet(ctx, s) {
 //   'one', f                 one family, all round
 //   'round', R, turn, [f..]  hulls, guns or houses in a circle with radius R round the axis, the first one at `turn` (part of a full turn) from the top, then to starboard. The list goes round
 //   'rows', [[z, f]..], a, b, x   guns side by side: each one from port up to z. From the side you see a (starboard) or b (port) back to x, and the gun behind it from there to the bow
-// Families: 0 Marrow, 1 Tallis, 2 Quay, 3 Ferrow. From each side of each ship you see all four. sheet() and dye() both read this, so the caps follow their part
+// Families: 0 Halloran, 1 Adeyemi, 2 Varga, 3 Castellane. From each side of each ship you see all four. sheet() and dye() both read this, so the caps follow their part
 const turns = (n) => Array.from({ length: n }, (_, i) => i % 4);
 export const LAYOUT = {
   // four guns, each with its own wall of slag; the engines and the gardens belong to those who have no gun on that side

@@ -40,7 +40,7 @@ export function place(r, i, t, c) {
 const VERS = {
   l1: { f: 'gfd', D: 1180, B: -900, R: 2160, ring: [2500, 1500, 2500, .5], hull: [3500, -1050, 1500, -.35], ref: [-1900, -900, 2900, .5], town: [3900, 900, -1700, .9], gate: [.62 + Math.PI - .2, 3600, 6e4], anchor: 1 },
   c1: { f: 'nmb', D: 2360, B: -2300, R: 1024, ring: [2500, 1250, 2300, .4], hull: [600, -1250, 2500, -.15, .56], ref: [-2300, 1150, 2300, .4], town: [4300, 800, -1900, 1.0] },
-  a1: { f: 'mma', D: 2220, B: -2060, R: 760, ring: [600, 1700, -1900, -.6], hull: [3300, -900, -2100, .3], ref: [-2500, 500, -1900, -.5], town: [4500, -1300, 1800, -.8], gate: [1.02 + Math.PI + .2, 2600, 5.6e4], anchor: 1 },
+  a1: { f: 'mma', D: 2066, B: -2184, R: 1005, ring: [600, 1700, -1900, -.6], hull: [3300, -900, -2100, .3], ref: [-2500, 500, -1900, -.5], town: [4500, -1300, 1800, -.8], gate: [1.02 + Math.PI + .2, 2600, 5.6e4], anchor: 1 },
 };
 const BERTHS = 6, STEP = 215, HL = 1500; // the harbour: six berths on each of three sides
 const rot = (a, y) => a.clone().applyAxisAngle(Y, y);
@@ -181,7 +181,7 @@ const MOODS = {
 const PLACES = {
   l1: { colony: ['The Diadem', 'Capital of the ring worlds. Nine million people, one band of land'], harbour: ['State harbour', 'Eighteen berths. A ship comes in every seven seconds'], ring: ['Ring yard', 'A new station, section by section'], hull: ['Royal yard', 'A Sovereign gets its plates'], ref: ['Assay works', 'Rock and gas go in, plates come out'], town: ['Capital Roads', 'The city station'], gate: ['Precursor Gate', 'It was here first. Nobody built it'] },
   c1: { colony: ['No Fixed Address', 'Head office of No More Beyond. Seven million people, no flag'], harbour: ['Goods in, goods out', 'Eighteen berths. A ship comes in every seven seconds'], ring: ['Assembly 2', 'A new station, on time'], hull: ['Assembly 1', 'A Sovereign gets its plates'], ref: ['Raw materials', 'Rock and gas go in, plates come out'], town: ['Head Office annex', 'The city station'] },
-  a1: { colony: ['The Answer', 'Three million people live in the ribs and wait'], harbour: ['The open hand', 'Eighteen berths. Nobody checks the lamps'], ring: ['Second skin', 'A new station. The bones go up first'], hull: ['The nursery', 'A Sovereign gets its plates'], ref: ['The mill', 'Rock and gas go in, plates come out'], town: ['The Working Copy', 'The city station'], gate: ['Precursor Gate', 'They pray to it. It does not answer'] },
+  a1: { colony: ['The Answer', 'Three million minds lie in the walls and wait'], harbour: ['The open hand', 'Eighteen berths. Nobody checks the lamps'], ring: ['Second skin', 'A new station. The bones go up first'], hull: ['The nursery', 'A Sovereign gets its plates'], ref: ['The mill', 'Rock and gas go in, plates come out'], town: ['The Working Copy', 'The city station'], gate: ['Precursor Gate', 'They pray to it. It does not answer'] },
 };
 
 async function make(ctx, id) {
@@ -277,7 +277,7 @@ export const capital = {
   versions: {
     c1: ['Cold storage', 'A white ball over an ice moon. Three hundred and forty ships, and every one is on time.', (ctx) => make(ctx, 'c1')],
     l1: ['The empire at dusk', 'The Diadem over an ocean world. All the wealth of the rings comes through one harbour.', (ctx) => make(ctx, 'l1')],
-    a1: ['Waiting for an answer', 'The ribs stand against the light. They build fast, badly, and all the time.', (ctx) => make(ctx, 'a1')],
+    a1: ['Waiting for an answer', 'Three shells of bone close against the light. They build fast, badly, and all the time.', (ctx) => make(ctx, 'a1')],
   },
 };
 HALF.setFromAxisAngle(Y, Math.PI);

@@ -24,6 +24,7 @@ export const PARTS = {
   emp: { kind: 'gun', arm: 'emp', mass: 60, mw: 16, beam: 8, heat: 8, run: 'inter', seats: 1, big: 'emp2' }, emp2: { kind: 'gun', arm: 'emp', small: 'emp', big: 'emp3', over: OVER, mass: 240, mw: 80, beam: 40, heat: 40, run: 'inter', seats: 1 }, emp3: { kind: 'gun', arm: 'emp', small: 'emp2', over: HUGE, mass: 800, mw: 300, beam: 150, heat: 150, run: 'inter', seats: 1 },
   cells: { kind: 'missiles', mass: 110, mw: 3, heat: 1, run: 'ai', load: 9 },
   // defence. store MJ, shed MW that cool the coil
+  shield0: { kind: 'shield', comp: 1, mass: 25, mw: 6, heat: 4, run: 'ai', store: 80, cool: 7.4 }, // for the first ship. It has no larger form: the emitter takes its place
   shield: { kind: 'shield', comp: 1, big: 'score', mass: 60, mw: 12, heat: 8, run: 'ai', store: 200, cool: 12 }, score: { kind: 'shield', small: 'shield', big: 'score3', over: OVER, mass: 400, mw: 40, heat: 20, run: 'ai', store: 2200, cool: 80 }, score3: { kind: 'shield', small: 'score', over: HUGE, mass: 2400, mw: 240, heat: 120, run: 'ai', store: 14000, cool: 480 },
   scales: { kind: 'shield', mass: 190, mw: 55, heat: 14, run: 'inter', seats: 1, store: 1500, cool: 65 },
   plate: { kind: 'plate', comp: 1, big: 'belt', mm: 40 }, belt: { kind: 'belt', small: 'plate', over: OVER, mass: 1000, mw: 10, heat: 5, run: 'ai' }, belt3: { kind: 'belt', small: 'belt', over: HUGE, mass: 5000, mw: 40, heat: 20, run: 'ai' },
@@ -49,6 +50,7 @@ const WORDS = {
   beam: ['Particle beam', 'mma', 64000, 'Stops people, not machines. The ship stays whole. It does not go through 0.58 m of steel.'], beam2: ['Heavy particle beam', 'mma', 260000, 'Stops people, not machines. The ship stays whole.'], beam3: ['Great particle beam', 'mma', 830000, 'Stops people, not machines. The ship stays whole.'],
   emp: ['Pulse antenna', 'jsn', 40000, 'Stops machines and automatic modules for 30 seconds. People feel nothing.'], emp2: ['Heavy pulse antenna', 'jsn', 160000, 'Stops machines and automatic modules for 30 seconds.'], emp3: ['Great pulse antenna', 'jsn', 530000, 'Stops machines and automatic modules for 30 seconds.'],
   cells: ['Missile cells', 'jsn', 26000, 'Nine missiles. A hit on it can set them all off.'],
+  shield0: ['Small shield', 'nmb', 14000, 'Stops everything until its 80 MJ are full. Then it is off until it has cooled to 40%.'],
   shield: ['Shield emitter', 'nmb', 32000, 'Stops everything until its 200 MJ are full. Then it is off until it has cooled to 40%.'], score: ['Shield core', 'nmb', 320000, 'Stops everything until its 2,200 MJ are full. Each overload burns out some of its coils.'], score3: ['Great shield core', 'nmb', 1900000, 'Stops everything until its 14,000 MJ are full.'], scales: ['Scale shield, NMB copy', 'nmb', 96000, 'Learned from a Xenoform wreck. Small and light for its 1,500 MJ.'],
   plate: ['Armour plate', 'exu', 4000, 'Steel tiles round one part. A tile that was hit is weaker.'], belt: ['Powered armour belt', 'gfd', 190000, 'Breaks up the jet of a missile. Slugs and lasers meet only the plate.'], belt3: ['Great armour belt', 'gfd', 950000, 'Breaks up the jet of a missile.'],
   flak: ['Flak battery', 'exu', 18000, 'Shoots at two missiles or boarding craft at a time. Beams and slugs go through.'], guard: ['Point defence laser', 'jsn', 24000, 'Burns one missile at a time. A large salvo goes through.'], sand: ['Sand screen', 'spc', 9000, 'A cloud that takes three quarters of all light, also of your own. It stops nothing else.'], decoy: ['Decoy launcher', 'spc', 11000, 'Pulls missiles away from a silent ship. It does nothing against guns and beams.'],
@@ -65,7 +67,7 @@ for (const [id, by] of [['scales', ['nmb']], ['lancex', ['nmb']]]) Object.assign
 // Three tiers (the Maintainer, 2026-12-22): basic, complex, advanced. Only the advanced tier has nevenite in it. Which part is in which tier, and the 1 kg for each tonne, are samples
 export const TIERS = ['basic', 'complex', 'advanced'], NEVENITE = 1;
 const TIER = { basic: 'reactor1 bank rad1 rad2 sink rail laser cells plate flak guard sand decoy drive2 tank bridge1 berths wheel cargo green sensor cutter crane',
-  complex: 'reactor2 reactor3 bank2 bank3 rad3 cold cold3 rail2 rail3 spine laser2 lance beam beam2 emp emp2 shield score belt belt3 relay drive4 drive8 bridge2 bridge3 array rocks',
+  complex: 'reactor2 reactor3 bank2 bank3 rad3 cold cold3 rail2 rail3 spine laser2 lance beam beam2 emp emp2 shield0 shield score belt belt3 relay drive4 drive8 bridge2 bridge3 array rocks',
   advanced: 'folder1 folder2 scales lancex reactor4 laser3 lance3 beam3 emp3 score3' };
 for (const [tier, ids] of Object.entries(TIER)) for (const id of ids.split(' ')) Object.assign(PARTS[id], { tier, nev: tier === 'advanced' ? PARTS[id].mass * NEVENITE : 0 });
 // The usual fit of a ship by size, 150 / 600 / 1,500 m: how many parts of which kind the whole ship has. A model with other numbers of modules shares the same total, so two ships of one mass are a fair pair
