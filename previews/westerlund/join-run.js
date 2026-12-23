@@ -80,8 +80,10 @@ export default {
     leave(w, my) { if (my.state.ended || !home(my.run, my.state) || here(w) !== my.at.home) return { ok: false, why: 'The gate is not here.' }; my.state = leave(my.run, my.state); return { ok: true }; },
     stay(w, my) { if (here(w) !== my.at.home) return { ok: false, why: 'The gate is not here.' }; const s = stay(my.run, my.state); if (s === my.state) return { ok: false, why: 'There is no choice to make now.' }; my.state = s; return { ok: true }; },
   },
+  // another system can ask while the core still starts, before this part exists
   asks: {
-    acts: (w, my, q) => act(my.hunt, q.f, q), knows: (w, my, q) => knows(my.hunt, q.f), holds: (w, my) => my.hunt.holds, ended: (w, my) => my.state.ended, campaign: (w, my) => ofCampaign(my.state),
+    acts: (w, my, q) => (my?.hunt ? act(my.hunt, q.f, q) : null), knows: (w, my, q) => !!my?.hunt && knows(my.hunt, q.f), holds: (w, my) => my?.hunt?.holds ?? [],
+    ended: (w, my) => !!my?.state?.ended, campaign: (w, my) => !!my?.state && ofCampaign(my.state),
   },
   fight() {},
   view(w, my) { // only what the player may know: not who has heard what
