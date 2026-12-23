@@ -3,6 +3,7 @@ import { M } from './kit.js';
 import * as F from './scale-form.js';
 import { CER, SM, NEV, XEN, BLADE, C3, MID, bar, sink, pan, slit, deckOf, lockOn, free, beams, cowl } from './parts-nmb.js';
 import { stamp } from './carrier-bay.js';
+import { tug as pull } from './tug-nmb.js';
 const U = Math.PI * 2, T = F.TRI, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], OCT = Array.from({ length: 8 }, (_, i) => [Math.cos((i + .5) * U / 8), Math.sin((i + .5) * U / 8)]);
 const jet = (k, x, y, z, s = 1) => { bar(k, x, y, z, .5 * s, .3 * s, .2 * s, 'hull2', M.bare); bar(k, x, y, z + Math.sign(z) * .06 * s, .3 * s, .16 * s, .14 * s, 'dark', M.hot); };
 // one hot throat between the tail points
@@ -27,20 +28,13 @@ const shuttle = (k) => { const S = [[-1.9, 1.56, 0], [3.6, 1.24, 0], [9.2, .05, 
   k.at(-.4, -1.42, 0, (q) => q.dock(0, 0, 0, .8), 0, 0, -U / 4); k.sensor(-1.3, 2.7, 0, .8); F.seat(k, S, T, 3, 3.2, .5, (q) => sink(q, 0, 0, 0, .62, 'guard', { amp: .8 }), .1); for (const z of [-1, 1]) { jet(k, 5.6, -.55, z * 1.13); jet(k, -5.1, -.6, z * 2.6); }
   stern(k, D, { d, top: [-10.6, 4.4], side: [-10.2, 4.8] }); };
 
-// ---- 11 m. Three claws with violet gravity plates on the inside. They pull a load against three pads: no net, no line and no hook
-const tow = (k, C) => { const F0 = k.m.clone(), R = F0.clone().invert(); return (role) => ({ role, A: [2, 0, 0], C, B: C[0], F: F0, R }); };
-const tug = (k, load = 1) => { const S = [[-.5, 1.04, 0], [1.3, .96, 0], [3.3, .34, 0]], D = [[-4.1, .84, 0], [-2.6, 1.16, 0], [-1.7, 1.04, 0]], C = [7, 0, 0], r = 1.9, d = 1.05, sc = { d, w: 1.15, t: .09, glow: .35, mat: CER }, eye = eyes(S, .7, 2.7, .8);
-  F.hull(k, S, T); core(k, -1.7, -.5, 1.04, 1.04); for (const j of [1, 5]) F.scales(k, S, T, j, -.5, 3.3, { ...sc, mask: [eye(j)] }); F.scales(k, S, T, 3, -.5, 3.3, { ...sc, d: 1.6, w: 2 }); visor(k, S, .7, 2.7, .09); for (const e of [2, 4]) F.ridge(k, S, T, e, -.5, 3.2, { d: 1.5, t: .05, w: .26 }); k.loft([[3.1, .42, .42], [3.7, .16, .16]], T, 'hull', CER, { smooth: false }); k.marks.bridge = [1.3, .7, 0]; k.sensor(-.2, 1.76, 0, .5);
-  if (load) k.part('haul', tow(k, C)('rock'), (q) => q.rock(...C, r, 'ore'));
-  k.radial(3, (q) => { const y = (x) => 1.1 + (x + .6) * .285; // the claws go out from the middle of the faces, so the pilot sees the load between two of them
-    q.loft([[-.7, .06, .1, .98], [.1, .34, .34, 1.12], [3, .4, .32, y(3)], [5.4, .32, .26, 2.72], [8, .02, .03, 2.44]], [[.24, 1], [-.24, 1], [-1, -.5], [-.6, -1], [.6, -1], [1, -.5]], 'hull', CER, { smooth: false }); q.loft([[.4, .26, .06, y(.4) + .34], [2.9, .3, .06, y(2.9) + .33], [4.2, .04, .05, 2.76]], SQ, '#d2d2cc', SM, { smooth: false });
-    bar(q, 5.5, 2.45, 0, 2, .12, .42, 'dark', M.dark); for (const x of [4.8, 5.5, 6.2]) bar(q, x, 2.38, 0, .5, .08, .3, 'nev', NEV); q.strut([2.4, .5, 0], [3.7, 2.1, 0], .1, 'hull2', M.bare, 5); q.strut([4.3, 2.3, 0], [5.42, 1.5, 0], .1, 'hull2', M.bare, 5); q.at(5.5, 1.44, 0, (p) => p.cyl(-.12, .1, .3, .34, 0, 0, 'dark', M.plain, 'oct'), 0, 0, .7); q.strut([1, y(1) + .36, 0], [4.8, 3.02, 0], .03, 'trim', M.plain, 3); }, U / 6);
-  jet(k, 1.6, -.6, 1.3, .7); jet(k, 1.6, -.6, -1.3, .7); stern(k, D, { d, top: [-5.8, 2.9], side: [-5.8, 3.2] }); };
+// ---- 18 m. The tug: see tug-nmb.js
+const tug = (k) => pull(k, { core, eyes, visor, jet });
 
 // ---- 184 m. The point is the roof of a hall that is open ahead. Four lasers under the roof cut the rock, two tugs bring the pieces into the mouth, and people in suits take them apart inside
 const HALL = [[.8, 1], [-.8, 1], [-1, .6], [-1, -.5], [-.72, -1], [.72, -1], [1, -.5], [1, .6]]; // 2 and 6 the sides, 3 and 5 the lower corners, 4 the floor
 const WALL = [.6, 0, .22, 0]; // the walls of a lit room
-const parked = (k) => tug(k, 0);
+const parked = (k) => tug(k);
 const miner = (k) => { const S = [[-12, 18, 0, 13, 9], [34, 15, 0, 11, 10], [88, .7, 0, .6, 7]], H = [[-15, 19, 0, 8.6, -11.4], [35, 19.5, 0, 10.6, -10]], D = [[-72, 12.6, 0], [-50, 17, 0], [-36, 15, 0]], d = 6, sc = { d, w: 6.7, t: .55, glow: .1, mat: SM }, rd = { d: 10.6, t: .5, w: 6 }, by = (S, x) => { const i = x < S[1][0] ? 0 : 1, a = S[i], b = S[i + 1], t = (x - a[0]) / (b[0] - a[0]); return a.map((v, q) => v + (b[q] - v) * t); };
   // the core: the Folder engine and the violet part, open to both sides between the beams
   k.cyl(-44, -4, 4, 4, 0, 0, 'dark', M.bare, 'oct'); k.folder(-17.6, 0, 0, 9); k.marks.folder = [-17.6, 0, 0]; k.mod('core', 'Xenoform core', -26, 0, 0, 8); k.at(-26, 0, 0, (q) => F.shard(q, 27, 7.4)); for (const x of [-32, -22.4]) F.jaw(k, x, 4.6, 14.6, 2.2); k.mir((q) => { q.loft([[-41, 1.8, 4.6, -10, 21], [-36, 2.2, 5, -10.2, 21.4], [-12, 2.2, 5.4, -10.4, 17.6], [-6, 1.6, 4.6, -10.6, 17]], SQ, 'hull', CER, { smooth: false }); bar(q, -24, -10.3, 21.7, 13, .5, .5, 'nev', NEV); q.mod('tank', 'Tank', -8, 6, 9, 5); });
@@ -64,5 +58,5 @@ const miner = (k) => { const S = [[-12, 18, 0, 13, 9], [34, 15, 0, 11, 10], [88,
 export const small = {
   craft1: ['Lobby', 'Crew shuttle: fourteen seats and a contract to sign', shuttle],
   craft2: ['Gross Margin', 'Mining ship: four lasers under one white point, and an open mouth for what they cut', miner],
-  craft3: ['Errand', 'Tug: one pilot. Three claws with gravity plates pull a load against the pads. There is no net and no line', tug],
+  craft3: ['Errand', 'Tug: one pilot. It never touches the load. A gravity well between three tail blades makes the rock follow in the wake of the ship', tug],
 };

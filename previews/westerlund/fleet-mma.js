@@ -5,7 +5,7 @@ import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 import { patch } from './arms-mma.js';
 export const pal = { arms: 'mma', suit: '#b9b4a4', ore: '#5a4c40', hull: '#bdb6a4', hull2: '#3b3f44', dark: '#17151b', trim: '#8b8579', skin: '#2b2631', grey: '#5b5660', old: '#7c7e7a', rad: '#3d3c42', tank: '#8b8678', truss: '#565a5e', window: '#ffd9a0', bay: '#ffe2b8', engine: '#ffc48a', fold: '#9cc9cc', heart: '#7fa9ae', beacon: '#fff1da', lens: '#1f3038', hot: '#6a2a16', c1: '#6e5846', c2: '#4a5c66', c3: '#77716a', c4: '#5a4b62' };
-export const look = { wear: .05, haz: '#a38c50', iri: '#2f484c', plume: '#ffcb98' };
+export const look = { plate: .6, wear: .05, haz: '#a38c50', iri: '#2f484c', plume: '#ffcb98' };
 const U = Math.PI * 2, BONE = [.55, .05, 0, 4], WET = [.22, .3, 0, 4], HEART = [.3, 0, .7, 0], GON = Array.from({ length: 14 }, (_, i) => [Math.cos(i / 14 * U), Math.sin(i / 14 * U)]);
 // smooth curve through [x, value] points
 const curve = (P) => (x) => { if (x <= P[0][0]) return P[0][1]; const n = P.length - 1; if (x >= P[n][0]) return P[n][1]; let i = 0; while (x > P[i + 1][0]) i++; const s = (j) => (j <= 0 || j >= n ? (P[Math.min(n, j + 1)][1] - P[Math.max(0, j - 1)][1]) / (P[Math.min(n, j + 1)][0] - P[Math.max(0, j - 1)][0]) : (P[j + 1][1] - P[j - 1][1]) / (P[j + 1][0] - P[j - 1][0])), h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, a = t * t, b = a * t; return P[i][1] * (2 * b - 3 * a + 1) + s(i) * h * (b - 2 * a + t) + P[i + 1][1] * (3 * a - 2 * b) + s(i + 1) * h * (b - a); };

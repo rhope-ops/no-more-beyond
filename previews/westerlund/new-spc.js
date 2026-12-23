@@ -1,6 +1,7 @@
 // Spacers Guild, the new shapes: a fighter for one person and the hauler that carries it. pal and look are those of fleet-spc.js.
 // The fighter is a dock tug, and on most days it still works as one. For the bad days it has one real gun under the frame, out of a wreck. All that breaks can be reached from outside with a hand tool: open frame, tanks on straps, bolted plates. The Guild flies no drones.
 import { M } from './kit.js';
+import { lean } from './lean.js';
 import { fits as gunFits } from './gun-fit.js';
 import { pal, look } from './fleet-spc.js';
 import { carrierBay, bayBox, stamp } from './carrier-bay.js';
@@ -21,7 +22,7 @@ const tug = (k) => {
   k.loft([[.7, .5, .5, .55], [1.1, 1.0, 1.0, .5], [1.7, 1.16, 1.2, .45], [3.05, 1.16, 1.2, .45], [3.4, 1.06, 1.08, .45]], ROUND, 'ochre', M.hull, { smooth: true }); k.loft([[3.3, .96, .98, .45], [3.86, .66, .62, .32]], ROUND, 'dark', M.dark, { smooth: false }); k.loft([[3.78, .7, .62, .3], [3.82, .84, .78, .3], [4.3, .72, .62, .14], [4.7, .4, .34, .02]], ROUND, 'ochre', M.hull, { smooth: false });
   for (let i = 0; i < 6; i++) k.at(0, .4, 0, (q) => { if (i < 5) q.at(0, 0, 0, (p) => p.at(3.56, .88, 0, (v) => bar(v, 0, 0, 0, .34, .05, .3, 'window', [.3, 0, .5, 0]), 0, 0, -.52), .27); q.at(3.56, .92, 0, (v) => bar(v, 0, 0, 0, .56, .16, .09, 'hull2', M.bare), 0, 0, -.52); }, (i - 2.5) * .54);
   for (const e of [-1, 1]) { bar(k, 2.4, .1, e * 1.16, 1.2, 1.1, .08, e > 0 ? 'teal' : 'rust', M.hull); k.strut([1.9, -.1, e * 1.28], [3.0, -.1, e * 1.28], .035, 'bone', M.bare, 4); }
-  k.strut([1.2, 1.8, -.7], [.9, 3, -.8], .025, 'truss', M.bare, 4); bar(k, 1.0, 2.75, -.76, .4, .22, .02, 'teal', M.cloth); // a flag of the family on the whip
+  k.strut([1.2, 1.1, -.7], [.9, 3, -.8], .025, 'truss', M.bare, 4); bar(k, 1.0, 2.75, -.76, .4, .22, .02, 'teal', M.cloth); // a flag of the family on the whip
   k.loft([[4.4, .84, .3, -.32], [4.85, .8, .26, -.34]], SQ, 'trim', M.haz, { smooth: false });
   // the two arms of the dock tug, folded along the sides. On work days they hold a hull while somebody welds
   for (const s of [-1, 1]) { bar(k, .6, -.5, s * 1.0, .7, .6, .6, 'hull2', M.bare); k.strut([.7, -.6, s * 1.35], [3.2, -1.0, s * 1.55], .15, 'trim', M.haz, 6); k.strut([3.2, -1.0, s * 1.55], [4.9, -.62, s * 1.3], .11, 'hull2', M.bare, 6); for (const e of [-1, 1]) k.strut([4.8, -.64, s * 1.3], [5.5, -.62 + e * .24, s * 1.24], .06, 'dark', M.bare, 4); }
@@ -66,3 +67,5 @@ export const models = { P: {
   carrier1: ['Full House', 'Carrier: a hauler with racks for twenty-two tugs, a ring for the families, and still some cargo', carrier],
 } };
 gunFits('spc', models);
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Pship1: 157, Pship2: 573, Pship3: 1677, Pship4: 3275, Prole1: 172, Prole3: 201, Prole4: 585, Prole5: 575, Prole6: 1599, Prole2: 178, Prole7: 1551, Prole8: 1573, Prole9: 553, Prole10: 2870, Prole13: 5, Pcraft1: 16, Pcraft3: 15, Pcraft4: 31, Pfighter1: 16, Pcarrier1: 364 });
