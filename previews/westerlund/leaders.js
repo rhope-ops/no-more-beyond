@@ -45,12 +45,14 @@ export function policy(C, f) { const l = say(C, f), all = sum(l, ([, w]) => w) |
 
 // ---- a new game
 export function court({ seed = 1, of = null, mode = 'sandbox', me = {}, fs = FS } = {}) {
-  const C = { seed, mode, day: 0, fs: [...fs], me: { of, sworn: of, body: of ? FACTION[of].kind : 'person', money: 100000, power: .25, ships: 1, xenotech: 0, shares: 0, holds: [], dirt: [], robots: false, fleet: [{ hull: 'nmb-P-role1', packs: [] }], ...me }, L: {}, births: {}, sides: {}, backs: [], funds: {}, shown: {}, decreed: {}, start: {}, chair: {}, news: {}, book: {}, sees: {}, mail: [], truth: [], log: [], next: {}, ties: {}, weary: {}, push: {}, freed: {}, debts: {}, grants: {}, promises: [], ways: {}, quest: {}, harm: {}, office: null, unrest: 0, hunts: {}, orders: {}, talks: {}, invites: {}, float: null, bids: [], seen: 0 };
+  const C = { seed, mode, day: 0, fs: [...fs], me: { of, sworn: of, body: of ? FACTION[of].kind : 'person', money: 100000, power: .25, ships: 1, xenotech: 0, shares: 0, holds: [], dirt: [], robots: false, fleet: [{ hull: 'nmb-P-role1', packs: [] }], ...me }, L: {}, births: {}, sides: {}, backs: [], funds: {}, shown: {}, decreed: {}, start: {}, chair: {}, news: {}, book: {}, sees: {}, mail: [], truth: [], log: [], next: {}, ties: {}, weary: {}, gates: {}, shut: {}, passage: {}, push: {}, freed: {}, debts: {}, grants: {}, promises: [], ways: {}, quest: {}, harm: {}, office: null, unrest: 0, hunts: {}, orders: {}, talks: {}, invites: {}, float: null, bids: [], seen: 0 };
   for (const f of fs) { C.news[f] = {}; C.book[f] = {}; C.sees[f] = {}; C.weary[f] = 0; C.harm[f] = 0; start(C, f); const F = FACTION[f], fam = Object.keys(F.families || {}); for (const [seat, , n] of F.seats) for (let i = 0; i < n; i++) place(C, f, seat, seat === 'member' ? i + 1 : i, { family: fam[i] }); /* the President has number 0 */ if (F.term) C.next[f] = Math.round(F.term * (.35 + .65 * rnd(C, 'term', f))); elect(C, f, true); }
   C.log.length = 0; return C;
 }
 const tell = (C, f, kind, text, who = null) => { C.log.push({ d: C.day, f, kind, text, who }); if (C.log.length > KEEP.log) C.log.splice(0, C.log.length - KEEP.log); };
 export { tell };
+// a broken word: b trusts a much less, and all others a little
+export function distrust(C, a, b) { for (const g of C.fs) for (const L of leaders(C, g)) if (g !== a && !isMe(L)) L.toward[a] = clamp((L.toward[a] ?? 0) - (g === b ? .4 : .05), -1, 1); }
 export function place(C, f, seat, i, o = {}) {
   const k = `${f}/${i}/${C.day}/${o.salt || ''}`, more = {};
   if (f === 'gfd' && seat === 'emperor') o.age ??= 58 + rnd(C, k, 'age') * 24; if (f === 'gfd' && seat === 'heir') { o.age ??= 20 + rnd(C, k, 'age') * 24; }

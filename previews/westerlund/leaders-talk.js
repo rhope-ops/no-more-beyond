@@ -5,7 +5,7 @@
 //   ask(C, war, id, what, { with, offer }) offer: { money, xenotech, demi, promise: { do | not, to, days } }. Gives { yes, why, short }: short = the points that are missing
 import { FACTION, LICENCE, CONTACT, ASKS, OFFERS, HUNT, RIVAL, LOAN, GIFT } from './leaders-data.js';
 import { head, isMe, say, sum, clamp, tell, relation, source } from './leaders.js';
-import { opinion, stance, hates, liaison, trust, promise, deed, known, direct } from './leaders-know.js';
+import { opinion, stance, hates, liaison, trust, promise, deed, known, direct, pair } from './leaders-know.js';
 const no = (why) => ({ ok: false, why });
 export const pays = (C, n) => { if (!(n >= 0) || C.me.money < n) return false; C.me.money -= n; return true; };
 export const capital = (war, f) => war.F[f]?.home ?? null;
@@ -46,7 +46,7 @@ export function ask(C, war, id, what, { with: g = null, gate = null, offer = {} 
   let p = null; if (offer.promise) { p = promise(C, id, offer.promise); if (!p) return { yes: false, why: 'That promise is worth nothing to me.' }; } if (offer.money) pays(C, offer.money); if (offer.xenotech) C.me.xenotech -= offer.xenotech; if (offer.demi) give(C, war, f); const until = C.day + (A.lasts || 0);
   if (what === 'pardon') { source.pardon?.(f); for (const [q] of say(C, f)) if (!isMe(q) && (q === L || relation(C, q, L) > 0 || L === head(C, f))) q.pardon = C.day; } if (what === 'licence') C.grants[`${f}|${gate || 'trade'}`] = { until, by: id }; if (what === 'protection') C.grants[`${f}|protection`] = { until, by: id }; if (what === 'calloff' && C.hunts[f]) C.hunts[f].rest = until;
   if (what === 'peace' || what === 'war') { const l = say(C, f), k = l.find(([q]) => q === L)[1] / sum(l, (x) => x[1]); C.push[`${f}|${g}`] = clamp((C.push[`${f}|${g}`] || 0) + (what === 'peace' ? 1 : -1) * (.35 + .65 * k), -1.5, 1.5); } // one leader speaks for it. The faction decides (leaders-war.js)
-  if (what === 'vote') L.votes = until; if (what === 'loan') { C.me.money += A.money; C.debts[f] = { sum: Math.round(A.money * LOAN.rate), by: until, who: id }; } if (what === 'invite') C.invites[f] = until; return { yes: true, why: 'Yes.', promise: p?.id ?? null, mission: what === 'mission' ? { f, for: f, by: id, aim: L.aims[0] } : null };
+  if (what === 'vote') L.votes = until; if (what === 'passage') C.passage[pair('me', f)] = until; if (what === 'loan') { C.me.money += A.money; C.debts[f] = { sum: Math.round(A.money * LOAN.rate), by: until, who: id }; } if (what === 'invite') C.invites[f] = until; return { yes: true, why: 'Yes.', promise: p?.id ?? null, mission: what === 'mission' ? { f, for: f, by: id, aim: L.aims[0] } : null };
 }
 // the player gives the Demiurge things to one faction. The others learn it when the news reaches them
 export function give(C, war, f) { if (!C.me.holds.length) return false; C.me.holds = []; const L = head(C, f), n = deed(C, war, { kind: 'hand', to: f, site: capital(war, f), size: 2.5, near: L && !isMe(L) ? [L.id] : [] }); tell(C, f, 'hand', `The player gives a thing of the Demiurges to ${f}.`); return n; }
