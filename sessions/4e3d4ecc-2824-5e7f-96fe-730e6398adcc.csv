@@ -1,5 +1,5 @@
 message_id,timestamp,turn,session_id,repo,model,source,agent,agent_id,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,cache_write_1h_tokens,speed,web_search_requests,inference_geo,skill_use
-msg_011CiHgWN1VEujuVQidvatu9,2026-12-23T00:06:25.261Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,41672,58237,309,41672,standard,0,global,
+msg_011CiHgWN1VEujuVQidvatu9,2026-12-23T00:06:25.261Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,41672,58237,309,41672,standard,0,global,"{""nmb-rules"":{""slice"":1}}"
 msg_011CiHgWiSooqGdMiBZjdYTn,2026-12-23T00:06:29.720Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,14945,99909,334,14945,standard,0,global,
 msg_011CiHgXdiaP6U5GSmGjMVDp,2026-12-23T00:06:41.802Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,3369,114854,571,3369,standard,0,global,
 msg_011CiHgYdoZh7WqjWxhRvZ4f,2026-12-23T00:06:56.708Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,1,56680,118223,593,56680,standard,0,global,
@@ -50,3 +50,8 @@ msg_011CiHiLRUJj2EcXuWj2qJms,2026-12-23T00:30:27.745Z,1,4e3d4ecc-2824-5e7f-96fe-
 msg_011CiHiQXdFjttwD7Xje6smb,2026-12-23T00:31:21.880Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,5244,442992,972,5244,standard,0,global,
 msg_011CiHiVAHFNcNxrYQG1LHFG,2026-12-23T00:32:23.147Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,2118,448236,1124,2118,standard,0,global,
 msg_011CiHiVvY34mGbs6i1VeTLG,2026-12-23T00:32:36.629Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,1228,450354,661,1228,standard,0,global,
+msg_011CiHiWeviBYT2WeW3gmVBk,2026-12-23T00:32:42.694Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,1026,451582,334,1026,standard,0,global,
+msg_011CiHimLX6df5mSsbPcwQcx,2026-12-23T00:36:01.274Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,1142,452608,271,1142,standard,0,global,
+msg_011CiHivvhuTgAgL28iKpMom,2026-12-23T00:38:11.893Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,1486,453750,470,1486,standard,0,global,
+msg_011CiHiwt5vjg9qSg2aqeraa,2026-12-23T00:38:25.704Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,1231,455236,375,1231,standard,0,global,
+msg_011CiHixF6ULDjiq1oUjKeBz,2026-12-23T00:38:31.987Z,1,4e3d4ecc-2824-5e7f-96fe-730e6398adcc,no-more-beyond,claude-opus-5-6,main,main,,2,390,456467,404,390,standard,0,global,
