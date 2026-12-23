@@ -22,7 +22,7 @@ float vn(vec3 p){return texture(uN,p/12.).g;}
 float fbm(vec3 p){return texture(uN,p/12.).r+texture(uN,p*.6167+.37).r*.125;}
 float vor(vec3 p){vec3 i=floor(p-.5);float a=9.,b=9.;for(int k=0;k<8;k++){vec3 g=i+vec3(k&1,(k>>1)&1,k>>2),r=g+.12+.76*h33(g)-p;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 `;
-let volume; function noiseVolume() { if (volume) return volume; const N = 96, P = 12, d = new Uint8Array(N * N * N * 4), rnd = (() => { let q = 9176; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })();
+let volume; export function noiseVolume() { if (volume) return volume; const N = 96, P = 12, d = new Uint8Array(N * N * N * 4), rnd = (() => { let q = 9176; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })();
   const add = (ch, per, amp) => { const L = Float32Array.from({ length: per ** 3 }, rnd), ix = new Int32Array(N * 2), w = new Float32Array(N); for (let i = 0; i < N; i++) { const x = i * per / N, f = x - Math.floor(x); ix[i * 2] = Math.floor(x); ix[i * 2 + 1] = (Math.floor(x) + 1) % per; w[i] = f * f * (3 - 2 * f); }
     for (let z = 0, o = 0; z < N; z++) { const z0 = ix[z * 2] * per * per, z1 = ix[z * 2 + 1] * per * per, wz = w[z]; for (let y = 0; y < N; y++) { const y0 = ix[y * 2] * per, y1 = ix[y * 2 + 1] * per, wy = w[y]; for (let x = 0; x < N; x++, o++) { const a = ix[x * 2], b = ix[x * 2 + 1], wx = w[x], m = (r) => L[r + a] + (L[r + b] - L[r + a]) * wx, p = m(z0 + y0), q = m(z0 + y1), r = m(z1 + y0), t = m(z1 + y1), e = p + (q - p) * wy, f = r + (t - r) * wy; d[o * 4 + ch] += (e + (f - e) * wz) * amp * 255; } } } };
   add(1, P, .998); for (const ch of [0, 2, 3]) { add(ch, P, .5); add(ch, P * 2, .25); add(ch, P * 4, .125); }
