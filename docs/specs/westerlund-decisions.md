@@ -461,3 +461,22 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - Forts, to build in full: Standing Order and Royal Assent (Golden Federation), Second Life and Keep Off (Spacers Guild). Shipyards refused: "of that design i dont like basin, open house, mother load"; High Quay was not chosen. Both factions get new yard forms (the Maintainer, 2026-12-23, about 4:50 AM Central, question dialog and the message after it; picture: previews/westerlund/stills/new/yards-round-2.jpg on the yards branch)
 - Balance checks: `intel-pair.test.mjs` tests 2 and 8 stay as they are ("Change neither"); the ships and fleets change until they pass (the Maintainer, 2026-12-23, question dialog)
 - First ship: it gets a small shield ("Small shield") (the Maintainer, 2026-12-23, question dialog)
+
+## Open questions of all sessions, answered (the Maintainer, 2026-12-23, about 5:15 to 5:40 AM Central, question dialogs with pictures)
+
+- ASI: the dock (a mould with needles) and the stations Fixed Point, Steady State and Global Optimum are approved.
+- The Congress: Committee of the Whole, Upper House, Ayes and Noes and Vacant Seat are approved. The star colonies Lower House and First Reading were not chosen: they get new designs.
+- Perdition's Reach: the new colonies (living bodies under bone) replace all three present ones.
+- Golden Federation: the spire station replaces the barrel (Capital Roads) as the large station; the small and medium stations get the same style.
+- Navy: the second set (Aitne, Eukelade, Hegemone, Pax Iovis) stays. The fort Light Sleeper gets three new forms: one black monolith that opens to show its weapons.
+- Spacers families: colors and trades stay. New names: Halloran (haulers), Adeyemi (growers), Varga (salvagers), Castellane (yard builders).
+- Boarding by faction: "not all factions board: spacers like to cut off parts and modules and flee with their modified miners, JSN never boards, Union and Federation have boarding vessels loaded with military crews, but Union is more balanced and Federation is aggressive with the tactic if they sense opportunity. NMB boards if they think you have something interesting, but doesnt have a dedicated ship for this purpose."
+- Boarding, the other factions: "A, but the Reach takes valuable humans (xeno and meta) along with exceptionally promising humans and converts them, typically unwillingly, into pilots. the others are turned into biomass". A was: The Congress: its minds take ships with a dead bridge and drones. UIC: never, it is peaceful. ASI: never for the ship; it cuts out Xenoform technology and leaves.
+- A prize: "it doesnt have to be that taking the ship requires it to be whole, sometimes boarding is a faster means to victory as it neutralizes the enemy crew."
+- Shields: timing must pay. A shield that a well-timed salvo overwhelms stays off longer.
+- The particle beam becomes stronger against people. Boarders almost never take a ship that only machines run.
+- Length of a fight: the Maintainer plays first, then decides.
+- The Congress: a fifth of a pulse gets in through an open slit, also when the shield is up.
+- City builds: real times and one clock that the player speeds up, "but that's where technology and scale come into play. initial construction might be slower as factions expand their dominion and acquire resources and build up supply chains. it should get faster over time"
+- A lost Sovereign can be built again at full cost: its mass, its nevenite and a Sovereign yard that stands, one at a time.
+- Tests: tests 16, 17 and 24 of `balance.hand.mjs` and the time limit in `fx-bounce.test.mjs` may change as proposed (16 and 17 compare with the careful plan; 24 names No More Beyond, same limit; fx-bounce keeps the count of the work as its limit).
