@@ -3,7 +3,7 @@
 // The law is the one of collide.js: how much speed comes back depends on the speed, and torn metal rubs. A small piece weighs nothing against a ship, so the ship does not feel it. Two pieces share their momentum by their mass (r^3).
 // No drawing here and no library: it runs in a test (fx-bounce.test.mjs). Matrices are the 16 numbers of a three.js matrix
 import { bounce } from './collide.js';
-export const LIMITS = { legs: 3, cells: 72, walk: 110, near: 48, bodies: 6, picture: 40, reach: 1500 };   // legs of one piece, boxes along the longest side of a ship, looks on one line, large pieces that can meet each other, wreck pieces of one ship that count, pieces that get their way in one picture (one more flies straight, or waits for the next picture), metres to a ship that wreck pieces can still meet
+export const LIMITS = { legs: 3, cells: 72, walk: 110, near: 48, bodies: 6, picture: 40, reach: Infinity };   // legs of one piece, boxes along the longest side of a ship, looks on one line, large pieces that can meet each other, wreck pieces of one ship that count, pieces that get their way in one picture (one more flies straight, or waits for the next picture), metres between two ships from which on their wreck pieces do not meet (a fleet battle lowers it)
 const GRIP = .4, { min, max, abs, floor, ceil, sqrt } = Math;
 
 // ---------- the solid boxes of a ship, in its rest space
@@ -21,8 +21,8 @@ export function hullGrid(lists) {
 export function cellGrid(sim) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], list = []; let h = 0; for (const u of sim.units) { h = max(h, u.s); for (let i = 0; i < u.n; i++) { const c = u.cells[i]; for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], c[k]); hi[k] = max(hi[k], c[k]); } } } h = max(h, ...hi.map((x, i) => (x - lo[i]) / LIMITS.cells)); const g = new Grid(lo, hi, h); for (const u of sim.units) for (let i = 0; i < u.n; i++) { g.put(...u.cells[i], list.length); list.push(u, i); } g.list = list; return g; }
 
 // ---------- one straight line against one grid, in the space of the grid. alive(value of the box): is it there. Returns the time of contact, or -1; N gets the way out
-// looks into boxes since the start: a count of the work and not a clock, so a test of it gives the same answer on every computer
-export const LOOKS = { n: 0 };
+// looks into boxes (n) and ships that a line was tried against (ships) since the start: a count of the work and not a clock, so a test of it gives the same answer on every computer
+export const LOOKS = { n: 0, ships: 0 };
 const N = [0, 0, 0];
 function walk(g, px, py, pz, vx, vy, vz, r, T, alive) {
   const { lo, h, n, at } = g, P = [px, py, pz], W = [vx, vy, vz], v = sqrt(vx * vx + vy * vy + vz * vz); if (v < 1e-6) return -1; let t0 = 0, t1 = T; for (let k = 0; k < 3; k++) { const a = lo[k], b = lo[k] + n[k] * h; if (abs(W[k]) < 1e-9) { if (P[k] < a || P[k] > b) return -1; continue; } const x = (a - P[k]) / W[k], y = (b - P[k]) / W[k]; t0 = max(t0, min(x, y)); t1 = min(t1, max(x, y)); } if (t0 >= t1) return -1;
@@ -55,7 +55,7 @@ export class Solids {
   round(s) { let o = ROUND.get(s.key); if (!o) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const P of s.lists()) for (let i = 0; i < P.length; i++) { const k = i % 3; if (P[i] < lo[k]) lo[k] = P[i]; if (P[i] > hi[k]) hi[k] = P[i]; } ROUND.set(s.key, o = { c: lo.map((x, i) => (x + hi[i]) / 2), r: sqrt(lo.reduce((q, x, i) => q + (hi[i] - x) ** 2, 0)) / 2 * 1.1 }); } return o; }
   // the largest wreck pieces of a ship that breaks, and a ball round all of them. Worked out again only after a step or a change of the simulation
   wreck(s, S) {
-    const n = S.chunks.length; if (s.of === S && s.t === S.t && s.n === n && s.hits === S.hits) return s; s.of = S; s.t = S.t; s.n = n; s.hits = S.hits; const T = []; for (const b of S.bodies) if (b.chunks.size && (T.length < LIMITS.bodies || b.m > T[T.length - 1].m)) { let i = T.length; while (i > 0 && T[i - 1].m < b.m) i--; T.splice(i, 0, b); if (T.length > LIMITS.bodies) T.pop(); } s.top = T;
+    const n = S.chunks.length + S.bodies.length * 65536; if (!this.whole && s.of === S && s.t === S.t && s.n === n && s.hits === S.hits) return s; s.of = S; s.t = S.t; s.n = n; s.hits = S.hits; const T = []; for (const b of S.bodies) if (b.chunks.size && (T.length < LIMITS.bodies || b.m > T[T.length - 1].m)) { let i = T.length; while (i > 0 && T[i - 1].m < b.m) i--; T.splice(i, 0, b); if (T.length > LIMITS.bodies) T.pop(); } s.top = T;
     let u = 0, fast = 0; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const x of S.units) u = max(u, x.s); for (const b of T) { let r = 0; for (const c of b.chunks) { if (!c.mid) continue; const d = S.inBody(c, c.mid); r = max(r, sqrt((d[0] - b.com[0]) ** 2 + (d[1] - b.com[1]) ** 2 + (d[2] - b.com[2]) ** 2) + c.R); } r += u * 3; for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], b.p[k] - r); hi[k] = max(hi[k], b.p[k] + r); } fast = max(fast, sqrt(b.v[0] ** 2 + b.v[1] ** 2 + b.v[2] ** 2)); }
     s.c = lo.map((x, i) => (x + hi[i]) / 2); s.r = T.length ? sqrt(lo.reduce((q, x, i) => q + (hi[i] - x) ** 2, 0)) / 2 : -1e9; s.fast = fast; return s; }
   // can this line come near this ship at all? Most cannot, and that is the whole cost of them
@@ -63,12 +63,12 @@ export class Solids {
   // the other ships as balls in the space of the ship with this matrix, for the wreck pieces of collide.js: at most `most` balls for each. box: { lo, hi } of this ship. A ball that would touch it from the start is left out, and so is a ship farther away than LIMITS.reach. The balls of a hull are made one time
   others(m, box, most = 260) {
     const inv = back(m), out = [], ki = sqrt(inv[0] * inv[0] + inv[1] * inv[1] + inv[2] * inv[2]), mid = turn(m, ...box.lo.map((x, i) => (x + box.hi[i]) / 2), 1), R = sqrt(box.lo.reduce((q, x, i) => q + (box.hi[i] - x) ** 2, 0)) / 2 / ki;
-    for (const s of this.list) { const n = s.matrix(); if (n === m || !s.lists || s.there) continue; const k0 = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]), h = this.round(s), at = turn(n, ...h.c, 1); if (hypot(at[0] - mid[0], at[1] - mid[1], at[2] - mid[2]) > R + h.r * k0 + LIMITS.reach) continue;
+    for (const s of this.list) { const n = s.matrix(); if (n === m || !s.lists || s.there) continue; const k0 = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]), h = this.round(s), at = turn(n, ...h.c, 1); if (hypot(at[0] - mid[0], at[1] - mid[1], at[2] - mid[2]) > R + h.r * k0 + LIMITS.reach / ki) continue;
       const o = ballsOf(s, most), r = o.r * k0 * ki, balls = []; for (const q of o.at) { const p = turn(inv, ...turn(n, q[0], q[1], q[2], 1), 1); if (p.some((x, i) => x < box.lo[i] - r || x > box.hi[i] + r)) balls.push({ p, r }); } if (balls.length) out.push({ of: s, balls }); } return out; }
   // the first contact of a line with a ship: { t, n, v: speed of the thing that is hit } in world space
   meet(p, v, r, T) {
     let best = null; const take = (g, m, inv, q, w, k, alive, out, bv) => { const t = walk(g, q[0], q[1], q[2], w[0], w[1], w[2], r * k, best ? best.t : T, alive); if (t < 0 || (best && t >= best.t)) return; const n = turn(m, ...out(N), 0), l = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); best = { t, n: n.map((x) => x / l), v: bv }; };
-    for (const s of this.list) { if (s.there && !s.there()) continue; const m = s.matrix(), S = s.sim?.(); if (this.far(s, S, m, p, v, r, best ? best.t : T)) continue; const inv = back(m), k = sqrt(inv[0] * inv[0] + inv[1] * inv[1] + inv[2] * inv[2]), q = turn(inv, ...p, 1), w = turn(inv, ...v, 0);
+    for (const s of this.list) { if (s.there && !s.there()) continue; const m = s.matrix(), S = s.sim?.(); if (this.far(s, S, m, p, v, r, best ? best.t : T)) continue; LOOKS.ships++; const inv = back(m), k = sqrt(inv[0] * inv[0] + inv[1] * inv[1] + inv[2] * inv[2]), q = turn(inv, ...p, 1), w = turn(inv, ...v, 0);
       if (!S) { let g = HULLS.get(s.key); if (!g) HULLS.set(s.key, g = hullGrid(s.lists())); take(g, m, inv, q, w, k, always, (n) => n, [0, 0, 0]); continue; }
       let g = CELLS.get(S); if (!g) CELLS.set(S, g = cellGrid(S)); const L = g.list, B = this.wreck(s, S).top;
       for (const b of B) { let c = null; for (const x of b.chunks) if (x.cells.length && !x.pre && !x.live && (!c || x.cells.length > c.cells.length)) c = x; if (!c) continue; const rel = w.map((x, i) => x - b.v[i]), a = S.toRest(c, q), e = S.toRest(c, q.map((x, i) => x + rel[i])), d = e.map((x, i) => x - a[i]), back3 = (n) => { const o = S.place(c, [0, 0, 0]), z = S.place(c, n); return z.map((x, i) => x - o[i]); }; take(g, m, inv, a, d, k, (i) => { const o = L[i].own[L[i + 1]]; return o >= 0 && S.chunks[o].body === b; }, back3, turn(m, ...b.v, 0)); } }

@@ -12,7 +12,7 @@ import { FRONT, load } from './blast.js';
 export { STEP };
 export const PIECE = 9, POD = 7, RIB = 13, HEAD = 10, SPHERES = 8; // numbers for one piece: id, turn (4), place (3), power. For one pod: place, direction, burn. For one torn frame: cell, matrix (3 x 4)
 const HOT = 8, CALM = 3;              // steps after the last break in which each step looks for collisions, and how many steps one look covers after that
-LIMIT.work = 2500;                   // half of what one ship alone may look at in a step: here many ships break together
+LIMITS.reach = 1500; LIMIT.work = 2500;                   // half of what one ship alone may look at in a step: here many ships break together
 const RIBS = 40;                    // cells that get torn frames in one step of one ship. The flash hides the wait
 const PLATES = 24;                  // flying plates born in one step of one ship
 const { min, max, sqrt, floor, sin, PI } = Math;
@@ -100,7 +100,7 @@ export class Host {
   }
   // an explosion takes the plates with it that fly already: the law of Scrap.push (fx-core.js), which cannot be used here because it also draws. cut: from this leg on the way is new
   push(ev, s, S, P, r, t) { const m = s.m, k = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], lit = (q) => { const x = q[0] - m[12], y = q[1] - m[13], z = q[2] - m[14]; return S.front ? S.front.lit([(m[0] * x + m[1] * y + m[2] * z) / k, (m[4] * x + m[5] * y + m[6] * z) / k, (m[8] * x + m[9] * y + m[10] * z) / k]) : 1; }, top = FRONT.gas * 1.4;
-    for (const o of this.solids.live) { const l = leg(o.legs, t), at = (g, u) => g.p.map((x, i) => x + g.v[i] * (u - g.t)), q = at(l, t), n = [q[0] - P[0], q[1] - P[1], q[2] - P[2]], d = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) + .01, u = t + d / FRONT.speed; if (d > r * FRONT.reach || u >= o.end) continue; const v = top * (1 - Math.exp(-load(d, r, 2) / (.22 * max(.6, o.r)) / top)) * lit(q) * (.6 + s.r2() * .8); if (v < .3) continue;
+    for (const o of this.solids.live) { if (o.legs[0].t > t) continue; /* born later: the ships do not step in the order of time */ const l = leg(o.legs, t), at = (g, u) => g.p.map((x, i) => x + g.v[i] * (u - g.t)), q = at(l, t), n = [q[0] - P[0], q[1] - P[1], q[2] - P[2]], d = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) + .01, u = t + d / FRONT.speed; if (d > r * FRONT.reach || u >= o.end) continue; const v = top * (1 - Math.exp(-load(d, r, 2) / (.22 * max(.6, o.r)) / top)) * lit(q) * (.6 + s.r2() * .8); if (v < .3) continue;
       const g = leg(o.legs, u), i = o.legs.indexOf(g), p = at(g, u), w = g.v.map((x, j) => x + n[j] / d * v), more = this.solids.fresh++ < LIMITS.picture ? this.solids.path(p, w, o.r, o.end - u) : [{ t: 0, p, v: w }]; o.legs.length = i + 1; for (const x of more) o.legs.push({ ...x, t: x.t + u }); o.legs[i + 1].w = min(14, 1.7 + v * .25 / max(.6, o.r)); ev.push({ k: 'plate', id: o.tag, t, legs: o.legs.map((x) => ({ ...x })), cut: i + 1 }); } }
   // the whole way of a flying plate is known at its birth (fx-bounce.js)
   plate(ev, t, p, v, size, T, r) { const id = this.plates = (this.plates || 0) + 1, q = this.solids.piece(p, v, size * .5, 40, t, id, (o) => ev.push({ k: 'plate', id: o.tag, t, legs: o.legs.map((x) => ({ ...x })) })); ev.push({ k: 'plate', id, t, size, T, look: [r(), r(), r(), r(), r(), r(), r()], legs: q.legs.map((x) => ({ ...x })) }); }
