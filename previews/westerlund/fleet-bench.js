@@ -3,7 +3,7 @@ import { meter } from './fleet-meter.js';
 import { THREE, makeSky, addLights, fitSun } from './stage.js';
 import { mould } from './fleet-class.js';
 import { LEVEL, EASE } from './fx-core.js';
-import { Governor, Card } from './fleet-govern.js';
+import { Governor, Card, screenTime } from './fleet-govern.js';
 import { DELAY } from './fleet-draw.js';
 import { FleetBattle, makers, cellAt } from './fleet-battle.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -31,11 +31,9 @@ if (q.has('hold')) document.getElementById('card').hidden = true; else page();
 
 // ---------- the page for a person: one click, 60 seconds, a result that can be copied
 function page() {
-  // the time between two empty pictures, in ms
-  const rate = () => new Promise((r) => { const l = []; let was = 0; const f = (t) => { if (was) l.push(t - was); was = t; if (l.length < 40) requestAnimationFrame(f); else r(l.sort((x, y) => x - y)[20]); }; requestAnimationFrame(f); });
   const $ = (s) => document.querySelector(s), ships = +q.get('ships') || 60, SEC = +q.get('seconds') || 60, say = (t) => { $('#say').textContent = t; }, start = $('#start'); $('#n').textContent = ships;
   start.onclick = async () => {
-    start.hidden = $('#how').hidden = true; const screen = await rate(); $('#bar').hidden = false; const dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (innerWidth * innerHeight))), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); let B;
+    start.hidden = $('#how').hidden = true; const screen = await screenTime(); $('#bar').hidden = false; const dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (innerWidth * innerHeight))), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); let B;
     try { say('The page builds the ships.'); B = await open({ ships, seed: +q.get('seed') || 1, w: W, h: H, threads: undefined }, (n, of) => { $('#bar').value = n / of; say(`The page builds the ships: ${n} of ${of}.`); }); } catch (e) { console.error(e); $('#bar').hidden = true; say('The test did not start. Open this page in Chrome or Edge on a computer with a graphics card.'); return; }
     $('#card').hidden = true; const { R, battle: b, composer: c, draw } = B, gov = new Governor(10, screen), card = new Card(R), F = [], S = [], C = [], D = []; let was = 0, t0 = 0, left = false; const seen = () => { if (document.hidden) left = true; }; document.addEventListener('visibilitychange', seen); EASE.step = () => {}; EASE.value = 1;
     const apply = () => { const g = gov.now; b.fleet.bias = g.bias; b.every = g.shadow; LEVEL.value = g.level; R.setSize(Math.round(W * g.scale), Math.round(H * g.scale), false); c.setSize(Math.round(W * g.scale), Math.round(H * g.scale)); };

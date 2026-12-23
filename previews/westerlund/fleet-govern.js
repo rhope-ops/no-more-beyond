@@ -8,11 +8,17 @@ export const STEPS = [
   ...[.9, .8, .7, .6, .5].map((scale) => ({ name: `resolution ${scale * 100} %`, bias: 2.2, shadow: 6, level: scale < .75 ? .5 : .75, scale })),
 ];
 const WINDOW = 50, HIGH = 8.6, LOW = 5.6, mid = (l) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; }; // ms. The goal is 10 ms for one picture
+// the time between two pictures of this screen when there is nothing to do, in ms
+export const screenTime = () => new Promise((r) => { const l = []; let was = 0; const f = (t) => { if (was) l.push(t - was); was = t; if (l.length < 40) requestAnimationFrame(f); else r(l.sort((x, y) => x - y)[20]); }; requestAnimationFrame(f); setTimeout(() => r(16.7), 4000); });
 export class Governor {
-  constructor(goal = 10, screen = 0) { this.goal = goal; this.screen = Math.max(goal, screen); this.quick = Math.max(goal * .85, screen * 1.05); this.at = 0; this.l = []; this.calm = 0; this.hold = 3; this.changes = 0; }
+  // half: ms after which it decides; 0: after WINDOW pictures
+  constructor(goal = 10, screen = 0, half = 0) { this.half = half; this.sum = 0; this.low = Infinity; this.goal = goal; this.set(screen); this.at = 0; this.l = []; this.calm = 0; this.hold = 3; this.changes = 0; }
   get now() { return STEPS[this.at]; }
+  set(screen) { this.screen = Math.max(this.goal, screen); this.quick = Math.max(this.goal * .85, screen * 1.05); }
+  // a pause or a new film: what was seen before does not count
+  clear() { this.l = []; this.sum = 0; }
   feed(o) {
-    this.l.push(o); if (this.l.length < WINDOW) return false; const L = this.l, told = L.filter((x) => x.card != null), script = mid(L.map((x) => x.script)), frame = mid(L.map((x) => x.frame)), k = this.goal / 10, card = told.length > WINDOW / 2 ? mid(told.map((x) => x.card)) : null; this.l = []; this.last = { card, script, frame };
+    this.l.push(o); this.sum += o.frame; if (this.half ? this.sum < this.half || this.l.length < 4 : this.l.length < WINDOW) return false; this.sum = 0; const L = this.l, told = L.filter((x) => x.card != null), script = mid(L.map((x) => x.script)), frame = mid(L.map((x) => x.frame)), k = this.goal / 10, card = told.length > L.length / 2 ? mid(told.map((x) => x.card)) : null; this.l = []; this.last = { card, script, frame };
     // without a card time: a picture that comes late although the script is short is the work of the card
     const slow = card != null ? card > HIGH * k : frame > this.screen * 1.12 && script < frame * .6, busy = script > 7 * k, easy = script < 5 * k && (card != null ? card < LOW * k : frame < this.quick);
     if (slow && this.at < STEPS.length - 1 || busy && this.at < 2) { if (this.up) this.hold = Math.min(40, this.hold * 2); this.up = false; this.at++; this.calm = 0; this.changes++; return true; }
