@@ -3,11 +3,15 @@
 //   after(P)                what is left: [[number, hurt]] for each part that is not as new. The magazines belong to the economy (ship.ammo)
 //   kept(entry, S)          the same list, less what was repaired since then
 //   tame(ship, mass)        an enemy with less than its usual arms
+//   ready(setup)            the place and both ships for the page. told(battle, setup, was, systems): what the world hears at the end
 import { HULLS, HABIT } from './intel-data.js';
 import { dress } from './intel.js';
 import { PARTS } from './parts.js';
 import { dataOf, isOurs } from './join-yard.js';
 import { cls } from './game-map.js';
+import { arena, result } from './game-arena.js';
+import { looks } from './game-core.js';
+import { jump } from './play-choice.js';
 // THE SWITCH for the strength of the enemies in a fight of the world. true: level 1 and the weak arms of ARMS (game-arena.js), so that the first ship has a chance. A temporary step (the coordinator, 2026-12-23), until the common balance pass. false: the true level and the usual arms
 export const SOFT_ENEMIES = true;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
@@ -33,3 +37,9 @@ export function kept(E, S) {
 }
 export const fits = (E, S) => E.hull === S.hull && E.mods === JSON.stringify(S.mods || []); // a refit or another hull gives other parts
 export const apply = (ship, l) => { const by = new Map(l); return { ...ship, parts: ship.parts.map(({ worn, ...q }, i) => { void worn; return by.has(i) ? { ...q, worn: by.get(i) } : q; }) }; };
+// the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
+export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
+  const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship))), place = arena(setup, own, enemy); if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] }; return { place, own, foe: tame(enemy, place.mass, soft) };
+}
+// all that the world hears: the result, what each system reads in the battle, and the nevenite of an escape, as the screen said it
+export function told(b, setup, was, systems) { const r = result(b, setup, was), o = b.over; r.ships = looks(systems, b, setup); if (b.sides[0].flee && o?.how === 'leaves' && o.winner === 1) r.nevenite = jump(b); return r; }
