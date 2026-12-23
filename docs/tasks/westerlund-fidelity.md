@@ -75,13 +75,29 @@
 
 **Triangle limits for the small craft:** 10,000 (Union, Navy, Spacers), probes 5,000. `fit-out.js` puts its counts in `k.fitted` [placed, asked].
 
-**Hulls, group by group** (pictures: before, after, before near, after near). Limits in triangles: craft 10,000, probe 7,000, small ship 35,000, freighter 40,000. Draw calls and texture reads do not change.
+**Hulls, group by group.** Pictures in `stills/fidelity/` (before, after, before near, after near): `hulls-union-craft.jpg`, `hulls-navy-small.jpg`, `hulls-spacers-craft.jpg`, `hulls-reach-and-carrier.jpg`. Draw calls and texture reads do not change.
 
-| Group | Models: triangles before, after | Picture in `stills/fidelity/` |
-|---|---|---|
-| Union craft | fighter 3,612, 8,668; shuttle 5,434, about 9,900; tender 6,274, 8,362; probe 3,204, 4,312 | `hulls-union-craft.jpg` |
-| Small Navy boxes | fighter 1,544, 5,912; probe 2,752, 6,592; shuttle 3,008, 6,832; Io 13,532, 19,348; Thebe 17,052, 30,554; Lysithea 26,388, 35,352 | `hulls-navy-small.jpg` |
-| Spacers craft (were over the limit before; +424 to +3,876 each, `lean()` lowers them) | P shuttle 21,808, 24,144; A shuttle 29,496, 31,616; B shuttle 25,256, 27,872; P probe 13,432, 14,616; R probe 15,468, 15,892; tender 23,960, 27,836 | `hulls-spacers-craft.jpg` |
-| Reach stations of set B, Federation escort carrier | no new geometry. The new light and surface repaired the stations, and the carrier got a new hull from another session. A trial with small parts cost 5,000 to 13,000 triangles and did not show, so it is out | `hulls-reach-and-carrier.jpg` |
+Rule: a hull gets no heavier far away. Each added small part carries a mark in its detail code (`small.js`: a quarter more), and the far levels leave it out. The table counts with the rule of `weld()` in `fleet-class.js` plus this mark. Set B stations differ by up to 3 % both ways, because the parts change the length that sets the grid.
+
+| Model | Near: before, after | Level 1 (ship under 320 pixels) | Level 2 (under 110 pixels) |
+|---|---|---|---|
+| `exu-P-fighter1` | 3,612, 8,668 | 3,158, 3,158 | 2,460, 2,460 |
+| `exu-P-craft1` | 5,434, 9,034 | 4,166, 4,166 | 2,732, 2,732 |
+| `exu-P-craft4` | 6,274, 8,362 | 5,008, 5,008 | 3,032, 3,032 |
+| `exu-P-role13` | 3,204, 4,200 | 2,964, 2,964 | 2,402, 2,402 |
+| `jsn-P-fighter1` | 1,544, 3,856 | 1,512, 1,120 | 1,140, 924 |
+| `jsn-R-role13` | 2,752, 4,904 | 1,892, 1,864 | 1,127, 1,025 |
+| `jsn-A-craft1` | 3,008, 6,872 | 1,730, 1,674 | 1,072, 1,048 |
+| `jsn-A-ship1` | 10,636, 16,444 | 4,528, 4,472 | 2,334, 2,334 |
+| `jsn-R-role1` | 15,660, 29,220 | 7,420, 7,308 | 3,584, 3,584 |
+| `jsn-R-role6` | 22,160, 28,360 | 9,612, 9,500 | 6,216, 6,200 |
+| `spc-P-craft1` | 21,808, 24,248 | 16,040, 16,040 | 8,992, 8,992 |
+| `spc-A-craft1` | 29,512, 31,824 | 21,080, 21,080 | 11,244, 11,244 |
+| `spc-B-craft1` | 25,288, 28,160 | 20,592, 20,592 | 12,508, 12,508 |
+| `spc-P-role13` | 13,448, 14,632 | 10,172, 10,172 | 6,240, 6,240 |
+| `spc-R-role13` | 15,516, 15,940 | 13,414, 13,414 | 8,801, 8,801 |
+| `spc-P-craft4` | 23,928, 28,028 | 15,884, 15,884 | 7,978, 7,978 |
+
+Reach stations of set B and the Federation escort carrier: no new geometry. The new light and surface repaired the stations, and the carrier got a new hull from another session. A trial with small parts cost 5,000 to 13,000 triangles and did not show, so it is out. The Spacers craft were over the craft limit before this work; `lean()` lowers them.
 
 The Navy keeps its black slab: `slab-jsn.js` builds it from armour blocks round a dark core, with two trenches on each long face.

@@ -1,6 +1,7 @@
 // Extrasolar Union, the small craft in the new shape: crew shuttle, tug and cargo tender. People do all the work, and they do it behind plate: each one has a small citadel, half sunk in the hull, with one slit to look out. The same form as new-exu-roles.js
 import { M } from './kit.js';
 import { bay, fins, leg, pipe, slab, tank } from './craft-gear.js';
+import { small } from './small.js';
 import { CH, chisel, drives, seat, vane, jets, bar, hull } from './hull-exu.js';
 import { tug } from './tug-exu.js';
 import { cab, row, SQU, CHBOX, TONE } from './new-exu-roles.js';
@@ -26,8 +27,8 @@ export const craft = {
     bar(k, -8.6, 8.2, -.9, 0, .4, .5); // the loader stands at the front end of the deck, behind a rail, and sees each clamp
     // machines in the open: fuel and air under the deck, pumps in the stern, the arm of the loader folded on the bow, legs
     k.mir((q) => { tank(q, -5.2, -1.02, 1.55, .5, 4.4); tank(q, .4, -1.02, 1.55, .5, 5, 'hull2'); tank(q, 5.4, -.98, 1.55, .42, 3); pipe(q, [[-7.8, -.7, 2.5], [6.8, -.7, 2.5]], .09, 'trim'); pipe(q, [[-7.8, -.86, 2.75], [6.8, -.86, 2.75]], .05, 'mars'); for (let i = 0; i < 6; i++) slab(q, -6.9 + i * 2.7, -.55, 2.6, .18, .7, .5, 'hull2', M.bare);
-      seat(q, A, CH, 0, -10.7, .5, (p) => bay(p, 2, 1.5, 0)); q.at(-10.8, -1.66, 1, (p) => leg(p, 2.4), U / 2); for (let i = 0; i < 7; i++) q.strut([-7.4 + i * 2.45, .8, 3.66], [-7.4 + i * 2.45, 1.5, 3.66], .035, 'trim', M.bare, 4); pipe(q, [[-7.4, 1.5, 3.66], [7.3, 1.5, 3.66]], .035, 'trim'); });
-    k.at(-9.1, 1.72, 0, (q) => fins(q, .9, 2, 7, .3)); k.at(9.3, 1.5, 0, (q) => { q.cyl(-.5, .5, .42, .42, .2, 0, 'hull2', M.bare, 'oct'); slab(q, 1.2, .5, .2, 2.8, .26, .3, 'trim', M.haz); slab(q, .9, .8, -.1, 2.2, .2, .22, 'hull2'); for (const z of [-.12, .12]) slab(q, -.4, .8, z - .1, .7, .1, .07, 'dark', M.bare); }, 0, 0, -.17);
+      seat(q, A, CH, 0, -10.7, .5, (p) => bay(p, 2, 1.5, 0)); q.at(-10.8, -1.66, 1, (p) => leg(p, 2.4), U / 2); small(q, () => { for (let i = 0; i < 7; i++) q.strut([-7.4 + i * 2.45, .8, 3.66], [-7.4 + i * 2.45, 1.5, 3.66], .035, 'trim', M.bare, 4); }); pipe(q, [[-7.4, 1.5, 3.66], [7.3, 1.5, 3.66]], .035, 'trim'); });
+    k.at(-9.1, 1.72, 0, (q) => fins(q, .9, 2, 7, .3)); k.at(9.3, 1.5, 0, (q) => { small(q, () => q.cyl(-.5, .5, .42, .42, .2, 0, 'hull2', M.bare, 'oct')); slab(q, 1.2, .5, .2, 2.8, .26, .3, 'trim', M.haz); slab(q, .9, .8, -.1, 2.2, .2, .22, 'hull2'); for (const z of [-.12, .12]) slab(q, -.4, .8, z - .1, .7, .1, .07, 'dark', M.bare); }, 0, 0, -.17);
     k.sensor(-10, 1.6, .8, .7); k.guard(-11.6, 1.66, 0, .6); }],
 };
 export const models = { P: craft };
