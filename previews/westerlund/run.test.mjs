@@ -1,7 +1,7 @@
 // Tests of the frame of a run: the search, the hunt, the save and the new quests. No three.js. Run: node --test run.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, start, steps, open, found, failed, lose, wrecked, home, leave, stay, IDEAS as CLUES, LEAST, MOST, SYSTEMS } from './run.js';
+import { newRun, start, steps, open, found, failed, lose, wrecked, home, leave, stay, ofCampaign, IDEAS as CLUES, LEAST, MOST, SYSTEMS } from './run.js';
 import { newHunt, hold, sight, deliver, catchReport, knows, relation, trail, act, refuse, give, drop, HUNTERS, LADDERS, MIND } from './hunt.js';
 import { fresh, read, write, next, ngPlus } from './runsave.js';
 import { place, placeTags } from './space-gen.js';
@@ -39,6 +39,19 @@ test('at the home world the campaign can go on as a sandbox, and the gate stays 
   for (const run of RUNS) assert.deepEqual([...new Set(steps(run).map((x) => x.idea))].sort(), Object.keys(CLUES).sort());
   const run = RUNS[0], all = { ...start('campaign'), done: steps(run).map((z) => z.id) }; assert.equal(stay(run, start('campaign')).mode, 'campaign');
   const s = stay(run, all); assert.equal(s.mode, 'sandbox'); assert.ok(!s.ended && leave(run, s).ended); assert.equal(stay(run, leave(run, all)).mode, 'campaign');
+});
+test('after stay the gate stays through wrecks, lost keys and a saved copy, and the run still counts as a campaign', () => {
+  for (const run of RUNS) {
+    const all = { ...start('campaign'), done: steps(run).map((z) => z.id) }; let s = JSON.parse(JSON.stringify(wrecked(run, stay(run, all))));
+    for (const x of steps(run)) s = lose(run, s, x.id); assert.ok(home(run, s) && ofCampaign(s) && leave(run, s).ended);
+  }
+  assert.ok(!ofCampaign(start()) && ofCampaign(start('campaign')));
+});
+test('only ended campaigns raise New Game+, and bad points never break the save', () => {
+  const s = next(fresh(), { points: 8, unlocked: ['lance'] }); assert.equal(s.run, 1); assert.equal(ngPlus(s.run, 'x').strength, 1); assert.equal(next(s, { campaign: true }).run, 2);
+  assert.equal(next({ ...s, points: 9 }).points, 4, 'without points, those of the save');
+  for (const points of [NaN, Infinity, -3, '7']) { const x = next(s, { points }); assert.equal(x.points, 0); assert.deepEqual(read(write(x)).save, x); }
+  assert.match(read('{"v":2,"run":1,"points":0,"unlocked":[]}').why, /newer version/); assert.match(read('{"v":1,"run":1,"points":-1,"unlocked":[]}').why, /damaged/);
 });
 test('an old source does nothing, and only a carried key can be lost', () => {
   const run = RUNS[0], x = open(run, start())[0], s = failed(run, start(), x.id, 0); assert.equal(found(run, s, x.id, 0), s); assert.equal(open(run, s).find((y) => y.id === x.id).source.n, 1);
@@ -82,7 +95,7 @@ test('a gift or a loss does not stop a report that is on its way, and old news d
   const long = newRun('a-very-long-name-of-a-campaign-seed-one'); assert.equal(new Set(long.systems.map((x) => x.seed)).size, SYSTEMS); assert.ok(long.systems.every((x) => x.seed.length <= 24));
 });
 test('the save keeps half the points and the unlocks, and refuses what it cannot read', () => {
-  const a = next(fresh(), { points: 41, unlocked: ['lance'] }), b = next(a, { points: 30, unlocked: ['lance', 'sail'] });
+  const a = next(fresh(), { campaign: true, points: 41, unlocked: ['lance'] }), b = next(a, { campaign: true, points: 30, unlocked: ['lance', 'sail'] });
   assert.deepEqual([a.run, a.points, b.run, b.points, b.unlocked], [2, 20, 3, 15, ['lance', 'sail']]); assert.deepEqual(read(write(b)), { ok: true, save: b });
   assert.deepEqual(Object.keys(JSON.parse(write(b))), ['v', 'run', 'points', 'unlocked']);
   for (const t of ['', '{}', 'null', '{"v":2}', '{"v":1,"run":0,"points":1,"unlocked":[]}', '{"v":1,"run":1,"points":-1,"unlocked":[]}', '{"v":1,"run":1,"points":1,"unlocked":[1]}']) { const x = read(t); assert.ok(!x.ok && x.why, t); }

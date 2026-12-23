@@ -79,7 +79,10 @@ export function wrecked(run, state, days = POD_DAYS) { // days: what the rescue 
   const s = steps(run).reduce((a, x) => lose(run, a, x.id), state);
   return { ...s, day: s.day + days, wrecks: s.wrecks + 1 };
 }
-export const home = (run, state) => (steps(run).every((s) => state.done.includes(s.id)) ? { ...run.home, name: NAMES.home } : null);
+// once the player has stayed, the gate stays: a key that is lost later does not hide it
+export const home = (run, state) => (state.stayed || steps(run).every((s) => state.done.includes(s.id)) ? { ...run.home, name: NAMES.home } : null);
 // at the home world: leave ends the run (in the campaign: New Game+, runsave.js). stay keeps the same world as a sandbox, and the gate stays there
 export const leave = (run, state) => (home(run, state) && !state.ended ? { ...state, ended: true } : state);
-export const stay = (run, state) => (home(run, state) && !state.ended && state.mode === 'campaign' ? { ...state, mode: 'sandbox' } : state);
+export const stay = (run, state) => (home(run, state) && !state.ended && state.mode === 'campaign' ? { ...state, mode: 'sandbox', stayed: true } : state);
+// did this run belong to a campaign? A campaign that stayed and left later still counts (New Game+, runsave.js)
+export const ofCampaign = (state) => state.mode === 'campaign' || !!state.stayed;
