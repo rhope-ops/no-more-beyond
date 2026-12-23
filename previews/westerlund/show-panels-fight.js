@@ -62,7 +62,7 @@ export function fight(d) {
   return async (ctx) => {
     const mods = d.foe.mods, ships = [{ id: d.foe.id, at: d.foe.at, yaw: d.foe.yaw, roll: d.foe.roll, burn: d.foe.burn ?? .5 }], points = {}; if (d.own) ships.push({ id: d.own.id, at: V(...d.own.at), yaw: d.own.yaw || 0, roll: d.own.roll || 0, burn: d.own.burn ?? .6 }); for (const k in mods) points[k] = [0, mods[k].p]; GUNS.forEach((g, i) => { points[g.id] = d.own ? [1, d.own.guns[i]] : V(...d.muzzle).add(V(0, i * 6, i * 9 - 20)); }); for (const k in d.points || {}) points[k] = d.points[k];
     const calc = (s) => { s.r = resolve(s.plan, mods, d.reply); return s.r; }; let go = null, x = null, end = 0;
-    const v = await panel(ctx, { cls: `cb ${d.cls}`, sky: d.sky, ships, light: 0, cam: d.cam, dim: d.dim, back: d.back, sun: d.sun, points, held: d.held, still: 1, loop: 0,
+    const v = await panel(ctx, { cls: `cb ${d.cls}`, sky: d.sky, place: d.place, key: d.key, ground: d.ground, ships, light: 0, cam: d.cam, dim: d.dim, back: d.back, sun: d.sun, points, held: d.held, still: 1, loop: 0,
       state: { plan: d.plan.map(([to, hold = 0]) => ({ to, hold })), sel: d.sel ?? 3, run: null, done: false, ...(d.state || {}) },
       html: (s) => { const r = calc(s), run = s.run !== null; return d.html(s, r, { mods, run, on: (e) => run && s.run >= e.land }) + (run ? `<div class="run"><p class="now">${s.now || 'Go'}</p>${s.done ? btn('again', 'Plan the next exchange', 'plain') : ''}</div>` : ''); },
       act: (s, verb, val, view) => { const p = s.plan[s.sel]; if (s.run !== null && verb !== 'again') return; const was = s.plan.map((q) => q.hold);

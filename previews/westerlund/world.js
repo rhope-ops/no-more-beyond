@@ -5,10 +5,10 @@ import { Kit, M } from './kit.js';
 import { noise, TAU } from './colony.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), G4 = 'varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 // [chance of a planet, chance of an elevator when there is a planet that can have one]
-const ODDS = { gfd: [.88, .8], exu: [.92, .85], jsn: [.7, .45], nmb: [.3, .1], spc: [.35, 0], mma: [.35, 0], xft: [.3, 0], cng: [.5, 0] };
+const ODDS = { gfd: [.88, .8], exu: [.92, .85], jsn: [.7, .45], nmb: [.3, .1], uic: [.75, .5], spc: [.35, 0], mma: [.35, 0], xft: [.3, 0], cng: [.5, 0] };
 const KIND = [['an ocean world', .66], ['a gas giant', .8], ['an ice moon', .9], ['a dead world', 1]];
 // the first place of each colony is chosen: [kind (-1 none), elevator, near, how low the sun stands over it: 0 day, 1 night]
-const FIRST = { gfd: [[0, 1, 1, .55], [1, 0, 1, .3], [0, 1, 1, .1]], exu: [[0, 1, 1, .15], [3, 1, 1, .4], [0, 0, 1, .6]], jsn: [[0, 0, 1, 1], [2, 1, 1, .4], [1, 0, 1, .2]], nmb: [[-1], [0, 0, 0, 0], [-1]], spc: [[1, 0, 1, .35], [0, 0, 0, 0], [2, 0, 1, .25]], mma: [[-1], [3, 0, 1, .22], [-1]], xft: [[1, 0, 1, .55], [-1], [3, 0, 1, .15]], cng: [[1, 0, 0, .3], [0, 0, 1, .35], [2, 0, 1, .45]] };
+const FIRST = { gfd: [[0, 1, 1, .55], [1, 0, 1, .3], [0, 1, 1, .1]], exu: [[0, 1, 1, .15], [3, 1, 1, .4], [0, 0, 1, .6]], jsn: [[0, 0, 1, 1], [2, 1, 1, .4], [1, 0, 1, .2]], nmb: [[-1], [0, 0, 0, 0], [-1]], uic: [[0, 0, 1, .3], [0, 1, 1, .15], [2, 0, 1, .4]], spc: [[1, 0, 1, .35], [0, 0, 0, 0], [2, 0, 1, .25]], mma: [[-1], [3, 0, 1, .22], [-1]], xft: [[1, 0, 1, .55], [-1], [3, 0, 1, .15]], cng: [[1, 0, 0, .3], [0, 0, 1, .35], [2, 0, 1, .45]] };
 export function setting(f, n, turn) { // the same place for the same faction, colony and number
   let s = 2166136261; for (const c of `${f}/${n}/${turn}`) s = Math.imul(s ^ c.charCodeAt(0), 16777619); const r = () => { s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9E3779B9 | 0; let t = s ^ (s >>> 13); t = Math.imul(t, 3266489917); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; }; for (let i = 0; i < 4; i++) r();
   const [p, e] = ODDS[f] || [.5, .3], has = r() < p, q = r(), one = turn ? null : FIRST[f]?.[n - 1], kind = one ? one[0] : !has ? -1 : KIND.findIndex((k) => q < k[1]), lift = one ? !!one[1] : has && kind !== 1 && r() < e, near = one ? !!one[2] : lift || r() < .75; // nobody drops a cable into a gas giant
