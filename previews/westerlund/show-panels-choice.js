@@ -10,9 +10,9 @@ import { place } from './show-place.js';
 
 const N = 24, WAIT = 12, ID = { ...OWN, ...Object.fromEntries(HULLS.map((h) => [h.id, h])) }; // N: fights for each way. WAIT: ms of work in one step, so that the picture stays smooth
 const SPOT = {
-  c1: { place: 'Open', name: 'Standing Order', who: 'Union cruiser', say: 'It blocks your way, and there is nothing to hide behind.' },
-  l1: { place: 'Rocks', name: 'Three Sisters', who: 'Spacer cruiser', say: 'It waits between the rocks, and it knows them. A rock stops shots, light and sight.' },
-  a1: { place: 'Ambush', name: 'Eukelade', who: 'Jovian cruiser', say: 'It hides behind one of these rocks. It knows where you are, and you do not see it.' },
+  c1: { place: 'Open', who: 'Union cruiser', say: 'It blocks your way, and there is nothing to hide behind.' },
+  l1: { place: 'Rocks', who: 'Spacer cruiser', say: 'It waits between the rocks, and it knows them. A rock stops shots, light and sight.' },
+  a1: { place: 'Ambush', who: 'Jovian cruiser', say: 'It hides behind one of these rocks. It knows where you are, and you do not see it.' },
 };
 // one fight to its end, one turn for each step. hand: the usual plan of a captain, the same planner as the enemy. auto and flee: the crew alone, and it knows no more than the real one
 function* run(id, ships, how, seed) { const eyes = new Eyes(), see = (v, b) => eyes.see(v, b), m = match(id, ships, { seed, sims: false, ...(how === 'hand' ? {} : { style: null, see }) }), b = m.b; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'hand' ? m.own : how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see), m.enemy]); yield false; }
@@ -31,11 +31,11 @@ const mean = (t) => (t.n ? Math.round(t.lost / t.n) : 0), odds = (t) => { const 
 
 const screen = async (ctx) => {
   const own = 'nmb-P-ship4', foes = ['c1', 'l1', 'a1'], AT = V(250, 95, -900);
-  const v = await panel(ctx, { cls: 'sp-l chx', place: place('l3', { ground: .5 }), key: .9, still: 1, light: 1, rests: () => true, ships: [{ id: own, at: V(-430, -45, -330), yaw: .34, burn: .5 }, { id: 'exu-P-ship2', at: AT, yaw: 3.5, burn: .4 }, { id: 'spc-P-role5', at: AT, yaw: 3.5, burn: .3 }, { id: 'jsn-P-ship2', at: AT, yaw: 3.5, burn: 0 }],
+  const v = await panel(ctx, { cls: 'sp-l chx', place: place('l3', { ground: .5 }), key: .9, still: 1, light: 1, rests: () => true, ships: [{ id: own, at: V(-430, -45, -330), yaw: .34, burn: .5 }, { id: 'exu-P-role5', at: AT, yaw: 3.5, burn: .4 }, { id: 'spc-B-ship2', at: AT, yaw: 3.5, burn: .3 }, { id: 'jsn-A-ship2', at: AT, yaw: 3.5, burn: 0 }],
     cam: { yaw: .1, pit: .12, dist: 1900, at: V(40, 0, -200), y: -190, x: -60, fov: 34 }, state: { id: 'c1', way: '' },
     make(sc, v) { v.rocks = v.add(rocks({ n: 34, seed: 9, fine: ctx.small ? 10 : 22, place: (r, i) => (i ? V((r() - .5) * 3600, (r() - .5) * 700, -1500 - r() * 2600) : V(700, 40, -560)), size: (r, i) => (i ? 20 + 190 * r() ** 3 : 210) })); },
     html(s) { const S = SPOT[s.id], T = table(s.id), me = T.ships[0], n = me.parts.filter((p) => p.kind !== 'none').length, w = (k, name, body, verb) => `<section class="way${s.way === k ? ' on' : ''}"><h3>${name}</h3>${body}${btn(`way:${k}`, s.way === k ? 'This is your choice' : verb, 'take', s.way === k)}</section>`, all = waysOf(s.id).length * N, left = all - T.hand.n - T.auto.n - T.flee.n;
-      return `<div class="top"><h2>${S.name}</h2><p>${S.who}, ${T.ships[1].tonnes.toLocaleString('en-US')} t. Your ship has ${me.tonnes.toLocaleString('en-US')} t.<br>${S.say}</p></div><div class="where tl-p" role="group" aria-label="Another meeting">${foes.map((k) => btn(`spot:${k}`, SPOT[k].place, '', s.id === k)).join('')}</div>
+      return `<div class="top"><h2>${T.ships[1].name}</h2><p>${S.who}, ${T.ships[1].tonnes.toLocaleString('en-US')} t. Your ship has ${me.tonnes.toLocaleString('en-US')} t.<br>${S.say}</p></div><div class="where tl-p" role="group" aria-label="Another meeting">${foes.map((k) => btn(`spot:${k}`, SPOT[k].place, '', s.id === k)).join('')}</div>
       <section class="risk"><h3>What you can lose</h3><p>Your ship<b>${me.name}</b></p><p>People on board<b>${me.crew.length}</b></p><p>Working parts<b>${n}</b></p></section>
       <div class="three">${w('hand', 'Fight by hand', s.id === 'a1' ? '<p class="big">Depends on you</p><div class="dots"></div><ul><li>You plan each turn: targets, order, defense.</li><li>You must find it first. Look for heat behind the rocks.</li><li>Your officers cannot count this one ahead of time.</li></ul>' : `<p class="big">${T.hand.good} of ${T.hand.n} won${odds(T.hand)}</p>${dots(T.hand)}<ul><li>You plan each turn: targets, order, defense.</li><li>Counted with the usual plan. You can do better.</li><li>${few(mean(T.hand), 'part')} of ${n} lost in the mean fight.</li>${wrong(T.hand)}</ul>`, 'Take command')}
       ${w('auto', 'Let the crew fight', `<p class="big">${T.auto.good} of ${T.auto.n} won${odds(T.auto)}</p>${dots(T.auto)}<ul><li>You give no orders.</li><li>It does not time its shots, and it defends late.</li><li>${few(mean(T.auto), 'part')} of ${n} lost in the mean fight.</li>${wrong(T.auto)}</ul>`, 'Use auto')}
