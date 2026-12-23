@@ -113,7 +113,8 @@ export function begin(P, id, o) { const q = start(P, o).find((x) => x.id === id)
 export const mine = (P) => !!P.ship && !P.ship.lent, owned = (P, ship) => ({ ...ship, lent: !!P.ship?.lent });
 
 // ---- the calls of others. truth stays in the call: a page shows only what listen() and scan() give
-export function calls(w, { n = 3, day = 0 } = {}) {
+export function calls(w, { n = 3, day } = {}) {
+  if (!Number.isFinite(day)) throw new Error('A call needs its day.'); // it ends some days later
   return Array.from({ length: n }, (_, k) => { const r = rnd(w.seed, 'call', day, k), f = D.FLEETS[Math.floor(r() * D.FLEETS.length)], trap = r() < D.TRAP.chance * (D.TRAP.by[f] ?? 1), kind = { gfd: 'machine', jsn: 'cyborg', nmb: 'xeno', cng: 'body', mma: 'tissue', asi: 'machine' }[f] || 'person', n1 = 1 + Math.floor(r() * 5), b = { ...pod(`call${k}`, f, Math.max(2, n1), Array.from({ length: n1 }, (_, i) => ({ i, kind, hurt: r() < .35 }))) };
     b.o2 *= .3 + .7 * r(); b.J *= .3 + .7 * r(); return { id: `${w.seed}.${w.at.site}.${day}.${k}`, f, day, until: day + Math.min(D.SWEEP, limits(b, w.at).days), site: w.at.site, d: 1e9 * 100 ** r(), people: n1, boat: b, trap, by: trap ? (r() < .5 ? 'spc' : f) : null, pirates: trap && r() < .5, signs: [], odds: D.TRAP.chance * (D.TRAP.by[f] ?? 1) }; }); // odds: what an old hand would guess before any sign
 }

@@ -39,4 +39,13 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 12 | The hunt for Demiurge things: does it end when the player gives the thing to one faction? | yes, and that faction becomes a friend |
 | 13 | Can the player retire from a sandbox run before the gate? | yes, but only the gate is the real ending |
 
+## Rescue and towing (session of claude/westerlund-rescue)
+
+| # | Question | Options (REC first; it is built so now) |
+|---|---|---|
+| 14 | Does each friend come free? The proposal of 2026-12-23 says yes, but No More Beyond wants only credits and the ASI always wants something | A friend of No More Beyond pays a small fee, a friend of the ASI owes a favor · all friends come free |
+| 15 | How heavy may a tow be? The ship builder stops at 1.5 times the lift of the Folder engines; then a ship cannot tow an equal one | Together up to 3 times what the ship is rated for · 1.5 times · no limit, only slow and expensive |
+| 16 | The Reach catches the player | The player chooses: a pilot of the Reach for good, or a break-out with a month in bed · always a pilot · it never catches the player |
+| 17 | The small ship after a loss | On loan: it cannot be sold, and each loss means more days of work · it belongs to the player |
+
 Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dialog of 6:30 AM said. The win rates in that dialog (a good player about 79 %, auto 26 %) are the measured ones for 14.5 km, so nothing changed.
