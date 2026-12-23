@@ -72,9 +72,10 @@ export const ASKS = {
   peace: { cost: 40, all: true, text: 'Make peace with them.' }, war: { cost: 55, all: true, text: 'Go to war with them.' }, vote: { cost: 35, lasts: 200, text: 'Give me your vote.' }, loan: { cost: 38, money: 150000, lasts: 180, text: 'Lend me money.' }, invite: { cost: 15, lasts: 60, text: 'Bring me before the throne.' }, mission: { cost: 5, text: 'Give me work.' },
 };
 // what the player can give. for: the axis that makes it worth more to this leader
-export const OFFERS = { money: { axis: 'profit', per: 100000, points: 16 }, xenotech: { points: 14, likes: { nmb: 1.6, uic: 1.3, asi: 3, cng: .6, mma: -1, exu: 1, gfd: 1, spc: .8, jsn: .8 } }, demi: { points: 200 }, news: { axis: 'might', points: 8 }, promise: { points: 14 } };
+export const OFFERS = { money: { axis: 'profit', per: 100000, points: 16 }, xenotech: { points: 14, likes: { nmb: 1.6, uic: 1.3, asi: 3, cng: .6, mma: -1, exu: 1, gfd: 1, spc: .8, jsn: .8 } }, demi: { points: 200 }, promise: { points: 14 } };
 // open: promises to one faction at a time. days: the shortest and longest. not: what the player can promise to leave alone. worth: how much a kept one counts
 export const LOAN = { rate: 1.15 }, GIFT = { least: 10000, full: 100000 };
+export const LICENCE = ['dock', 'trade', 'missions', 'crew', 'modules', 'frames']; // what one leader can open for the player. Protection is a question of its own
 export const PROMISE = { grace: 20, trust: .3, open: 2, days: [15, 200], not: ['attack', 'destroy', 'rob', 'kill', 'smuggle', 'sell', 'xenokill', 'salvage', 'trade', 'robots'], do: ['help', 'save', 'food', 'serve', 'spare', 'publish', 'xenospare', 'attack', 'destroy'], worth: { do: 1, not: .4 } };
 export const FAITH = 60; // days after the end of a treaty in which a war still is a betrayal // days that the news of a kept promise may need. How much of a leader's trust each known broken promise takes away
 
@@ -141,7 +142,7 @@ export const DUTIES = {
   cng: ['No robot and no AI serves you.', 'The House votes on each question.'], mma: ['You hunt, or you are food.', 'The Reach signs no treaty.'], asi: ['Nothing binds you, and nothing protects you.'],
 };
 export const DUES = { spc: { every: 90, taxes: .1 }, nmb: { every: 90, money: 400000 }, uic: { every: 30 }, mma: { every: 60 }, cng: { every: 30 }, exu: {}, gfd: {}, jsn: {}, asi: {} };
-export const PLOT = { per: .6, please: .15, heal: .002, at: 1, loved: 65 }; // unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
+export const PLOT = { per: 1.1, please: .3, heal: .002, at: 1, loved: 65 }; // unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
 
 // ---- between factions. signs: false = it signs no treaty (the Reach: an assumption)
 export const PACTS = { each: 5, peace: .02, ally: .42, war: -.4, turn: .02, habit: .05, weary: .045, rest: .985, vassal: .3, tribute: .15, serves: 200, bored: .4, chance: .22, signs: { mma: false } };
@@ -161,4 +162,5 @@ export const SIDES = {
   asi: {},
 };
 // floor: no side falls below it. calm: share of the way back to the middle in one day. blame, praise: what a defeat takes from the side that rules, and a victory gives it. tired: what each day in the first seat takes from it. top: strength from which a side tries for the first seat, each `try` days with `luck`. back: what 100,000 cr do. out: chance in ten days that a secret comes out. dig: cr for a search, find: its chance. fall: what a scandal takes. deed: what one deed of the player does
-export const PARTY = { floor: .1, calm: .003, blame: .1, praise: .06, tired: .0012, top: .52, try: 30, luck: .25, back: .3, out: .04, dig: 60000, find: .5, fall: .5, incite: .3, least: 20000, deed: .05, harm: 5 };
+// rest: days before the same decree can be given again. most: secrets in the save. fades: what is left of the money after a day, for the next payment
+export const PARTY = { floor: .1, calm: .003, blame: .1, praise: .06, tired: .0012, top: .52, try: 30, luck: .25, back: .3, out: .04, rest: 10, most: 40, fades: .995, dig: 60000, find: .5, fall: .5, incite: .3, least: 20000, deed: .05, harm: 5 };

@@ -9,7 +9,7 @@ import { rnd, clamp, sum, head, isMe, leaders, policy, tell, lives } from './lea
 import { post, count, oaths, hates, stance, pair, opinion } from './leaders-know.js';
 import { feed, parties } from './leaders-sides.js';
 import { invites } from './leaders-talk.js';
-import { climb, duty, decree, fill, vote } from './leaders-rise.js';
+import { climb, duty, decree, fill, vote, stir } from './leaders-rise.js';
 const signs = (f) => PACTS.signs[f] !== false;
 export const treaties = (C, a, b) => C.ties[pair(a, b)]?.kind ?? null;
 const at = (war, a, b) => !!war.foes[a]?.has(b), both = (war, a, b, on) => { for (const [x, y] of [[a, b], [b, a]]) if (war.foes[x]) war.foes[x][on ? 'add' : 'delete'](y); };
@@ -25,9 +25,9 @@ export function will(C, war, a, b) {
 // a vassal has the friends and the enemies of its lord, on each day. A treaty of its own with an enemy of the lord ends
 function follow(C, war, a, b) { for (const g of FS) { if (g === a || g === b || !war.foes[b] || !war.foes[g]) continue; const w = at(war, a, g); if (w) delete C.ties[pair(b, g)]; both(war, b, g, w); } }
 export function sign(C, war, a, b, kind) {
-  const k = pair(a, b); if (kind === 'war' || kind === 'free') { delete C.ties[k]; if (kind === 'war') both(war, a, b, true); } else { C.ties[k] = { kind, a, b, d: C.day }; both(war, a, b, false); if (kind === 'vassal') { follow(C, war, a, b); war.F[b].orders = { ...war.F[b].orders, peace: true }; } if (C.ways.jsn?.route === 'envoy' && Object.keys(C.push).some((q) => [`${a}|${b}`, `${b}|${a}`].includes(q))) C.brokered = 1; }
+  const k = pair(a, b), was = { war: at(war, a, b), kind: C.ties[k]?.kind }; if (kind === 'war' || kind === 'free') { delete C.ties[k]; if (kind === 'war') both(war, a, b, true); } else { C.ties[k] = { kind, a, b, d: C.day }; both(war, a, b, false); if (kind === 'vassal') { follow(C, war, a, b); war.F[b].orders = { ...war.F[b].orders, peace: true }; } if (C.ways.jsn?.route === 'envoy' && Object.keys(C.push).some((q) => [`${a}|${b}`, `${b}|${a}`].includes(q))) C.brokered = 1; }
   if (kind === 'war' || kind === 'free') for (const v of [a, b]) if (war.F[v]?.orders?.peace && !Object.values(C.ties).some((t) => t.kind === 'vassal' && t.b === v) && C.office?.f !== v) { const { peace: _, ...rest } = war.F[v].orders; war.F[v].orders = rest; }
-  if (kind !== 'free') for (const f of [a, b]) feed(C, f, kind === 'war' ? 'war' : 'peace');
+  if (kind === 'war' ? !was.war : kind !== 'free' && was.kind !== kind) for (const f of [a, b]) feed(C, f, kind === 'war' ? 'war' : 'peace');
   keep(C, war); tell(C, a, kind === 'war' ? 'war' : 'treaty', kind === 'war' ? `War between ${a} and ${b}.` : kind === 'free' ? `The treaty of ${a} and ${b} ends.` : kind === 'vassal' ? `${b} becomes a vassal of ${a}.` : `${a} and ${b} sign: ${kind}.`, b); return { signed: kind };
 }
 // a treaty that one side breaks. Everybody hears of it, and the others trust that faction less
@@ -48,7 +48,7 @@ export function politics(C, war) {
 const bored = (C, war, f) => C.weary[f] < .1 && policy(C, f).values.might > .05 && ![...war.foes[f]].some((g) => g !== 'mma' && g !== 'asi');
 const held = (C, a, b) => [[a, b], [b, a]].some(([g, h]) => { const q = C.sees[g].gave; return q?.to === h && C.day - q.d < HUNT.wars; });
 export const offers = (C) => C.offers || [];
-export function accept(C, war, i) { const o = C.offers?.[i]; if (!o || !C.office) return { ok: false, why: 'There is no such offer.' }; const V = vote(C, C.office.f, { kind: o.kind, with: o.f }); if (!V.ok) return { ok: false, why: 'The others vote against it.' }; C.offers.splice(i, 1); return { ok: true, ...sign(C, war, C.office.f, o.f, o.kind) }; }
+export function accept(C, war, i) { const o = C.offers?.[i]; if (!o || !C.office) return { ok: false, why: 'There is no such offer.' }; const V = vote(C, C.office.f, { kind: o.kind, with: o.f }); if (!V.ok) return { ok: false, why: 'The others vote against it.' }; stir(C, C.office.f, { kind: o.kind, with: o.f }); C.offers.splice(i, 1); return { ok: true, ...sign(C, war, C.office.f, o.f, o.kind) }; }
 // the other side must want it too
 function ties(C, war, f, g, kind) { if (kind === 'war' || kind === 'free') return sign(C, war, f, g, kind); const need = { peace: PACTS.peace, alliance: PACTS.ally, vassal: !vassal(C, f) && !Object.values(C.ties).some((t) => t.kind === 'vassal' && t.a === g) && C.might[g] < seems(C, war, g, f) * PACTS.vassal && C.weary[g] > .2 ? -1 : 9 }[kind], x = will(C, war, g, f); return x >= need ? sign(C, war, f, g, kind) : { ok: false, why: `${head(C, g)?.name ?? g} says no.`, short: Math.round((need - x) * 100) / 100 }; }
 export const rule = (C, war, q) => decree(C, war, q, ties);
