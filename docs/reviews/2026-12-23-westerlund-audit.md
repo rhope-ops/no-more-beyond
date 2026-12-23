@@ -160,7 +160,7 @@ The other 20 models with a high doubt. Same switch and same rules as the first t
 - **Containers:** `Yard.can` draws real containers behind the switch, so every ship and station that carries them changes, also those without a tag.
 - **Navy:** plates, recesses and decks are paint (`draft-jsn.js`) on every Navy ship and station that has paint. The Navy colonies have no paint and do not change. Ends that no paint reaches stay plain, except on Listening Stone.
 - **Live models:** all 393 compared with the version before the drafts, none different (corners, normals, colors, material, hit places).
-- **Repair after the review:** containers beside a tank or beside a shorter neighbor were open, and the back of the scrap armor looked inward. Now 1.5 % of 35,636 test rays meet the back of a face, before 4.5 % (test "no open container in a load"). The triangle numbers are from after the repair, the times are from before it.
+- **Repair after the review:** containers beside a tank or beside a shorter neighbor were hollow, and you saw their dark inside. Now 1.5 % of 35,636 test rays meet the back of a face, before 4.5 % (test "no open container in a load"). The triangle numbers are from after the repair, the times are from before it.
 - **Changed by the switch in geometry:** 80 models of the catalog. None has more than 10 % more triangles, and the hit places and cargo data are the same.
 - **What changes besides the form:** Long Shadow loses the emblem on its wall. On Hands On the limbs are gray cloth, not white.
 - **Weakest drafts:** Control Group, Hands On, Buoy Zero.
