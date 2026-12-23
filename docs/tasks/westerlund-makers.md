@@ -41,3 +41,5 @@ Grade 5 comes later, for each kind one trick of its best maker. Usual grade: No 
 **Asks.** Intelligence session (battle.js, intel.js): `crafted()` in `side()`, and hooks for spread, first shot, back, coils. Rescue: maker and grade in `module.saved`, `value()`.
 
 **Review of version 1** (fresh reviewer, with fights): 8 MAJOR, 4 MINOR, all taken in. Version 2: 9 closed, 5 new MAJOR, taken in here.
+
+**State** (2026-12-23): `makers.js` with guns and shields, grades 1 to 4 (`makers.test.mjs`); saved modules have maker, grade, perk and force, the check reads them, `refit { design, use }`, asks `module`, price by what a module gives. `FOREIGN` is gone. The ships of the factions do not use it yet: `ON` in `makers.js` is false until size and force are measured. Not built: the rest of 1a (tables (a) and (b)), 1b, 2, 3.

@@ -9,6 +9,7 @@
 import * as D from './rescue-data.js';
 import { able } from './crew.js';
 import { PARTS } from './parts.js';
+import { priceOf } from './makers.js';
 import { stand } from './rescue.js';
 const { JOB, BACK, rnd } = D, sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const put = (o, g, kg) => { if (kg) o[g] = (o[g] || 0) + kg; };
@@ -98,7 +99,7 @@ export function judge(P, w, act, seen = true) { const key = seen ? act : `${act}
 export function bodies(w, P, how, seen = how === 'home' ? true : rnd(w.id, 'witness')() < .4) { if (!w.bodies) return P; const Q = judge(P, w, how, seen), cr = how === 'robbed' ? w.bodies * 60 : 0; w.bodies = how === 'left' ? w.bodies : 0; return { ...Q, cr: Q.cr + cr }; }
 
 // ---- money. value: what a used part brings when nobody has sold one here
-export const value = (m) => (PARTS[m.part]?.cost || 0) * m.share * D.USED.part * (1 - Math.max(m.hurt, m.patch || 0)); // patch: the damage under a repair on the spot
+export const value = (m) => (PARTS[m.part]?.cost || 0) * (m.maker || m.grade > 1 ? priceOf(m) : 1) * m.share * D.USED.part * (1 - Math.max(m.hurt, m.patch || 0)); // patch: the damage under a repair on the spot
 export const wreckWorth = (w) => sum(w.mods, value) + (w.hull + sum(w.pieces, (p) => p.kg * .3)) * BACK.plate * D.BASE.plate + sum(Object.keys(w.goods), (g) => w.goods[g] * D.BASE[g]) + w.study * D.BASE.salvage;
 export class Market {
   constructor() { this.sold = {}; }
