@@ -8,7 +8,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 - **Crew, robots, Precursor things, ports and scenes:** see "The scenes and the people" below.
 - **How:** one judge (Claude) looked at the pictures. It is an opinion, not a measurement. Some bare shapes of the Navy, the CNG and the Xenoforms can be intended.
 - **Result:** 91 models with a doubt: 34 high, 53 medium, 4 low. 25 of them show it also from far.
-- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the 34 models that had no draft at the audit, 12 on each (25 of them have one now), the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-8.jpg`: 82 of the 83 models with a draft, today and draft side by side, same camera.
+- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the 34 models that had no draft at the audit, 12 on each (all have one now), the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-8.jpg`: 82 of the 92 models with a draft, today and draft side by side, same camera.
 
 | Model | Key | What is wrong | How sure | Also from far | Draft | Sheet |
 |---|---|---|---|---|---|---|
@@ -46,13 +46,13 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | The Idle Proof | xft-R-role4 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-5 |
 | Interval | xft-R-role5 | Repeated boxes: towers of the same tile | high | yes | yes | toy-drafts |
 | The Slow Equal | xft-R-role6 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-5 |
-| Fixed Point | asi-A-station1 | Flat faces: a dark blade with no sign of its size; the three stations look the same | medium |  |  | audit-1 |
-| Steady State | asi-A-station2 | As asi-A-station1 | medium |  |  | audit-1 |
-| Global Optimum | asi-A-station3 | As asi-A-station1 | medium |  |  | audit-1 |
-| Line Item | cng-O-craft2 | Flat faces: two plain cut stones, nothing shows the size | medium | yes |  | audit-1 |
-| Seconder | cng-O-craft3 | Flat faces: a plain pyramid, nothing shows the size | medium | yes |  | audit-1 |
-| Cooling-Off Period | cng-O-role6 | Flat faces: a plain block, nothing shows the size | medium |  |  | audit-1 |
-| Good Offices | cng-O-role9 | Flat faces: a plain pyramid, nothing shows the size | medium |  |  | audit-1 |
+| Fixed Point | asi-A-station1 | Flat faces: a dark blade with no sign of its size; the three stations look the same | medium |  | yes | stills/pending |
+| Steady State | asi-A-station2 | As asi-A-station1 | medium |  | yes | stills/pending |
+| Global Optimum | asi-A-station3 | As asi-A-station1 | medium |  | yes | stills/pending |
+| Line Item | cng-O-craft2 | Flat faces: two plain cut stones, nothing shows the size | medium | yes | yes | stills/pending |
+| Seconder | cng-O-craft3 | Flat faces: a plain pyramid, nothing shows the size | medium | yes | yes | stills/pending |
+| Cooling-Off Period | cng-O-role6 | Flat faces: a plain block, nothing shows the size | medium |  | yes | stills/pending |
+| Good Offices | cng-O-role9 | Flat faces: a plain pyramid, nothing shows the size | medium |  | yes | stills/pending |
 | Quartermaster | exu-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | yes | audit-drafts-3 |
 | Surveyor 40 | exu-P-role13 | Flat faces: smooth white rockets with yellow bands | medium | yes | yes | audit-drafts-6 |
 | Aldrin Cycler | exu-P-role6 | Repeated boxes: containers in flat colors | medium |  | yes | audit-drafts-3 |
@@ -99,8 +99,8 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Uneven Pair | xft-R-role2 | Flat faces: smooth bands and balls | medium |  | yes | audit-drafts-7 |
 | The Open Bracket | xft-R-role8 | Flat faces: a smooth tube with rings, like a toy track | medium |  | yes | audit-drafts-7 |
 | Dust That Counts | xft-R-role9 | Repeated boxes: equal knots of plain blocks | medium |  | yes | audit-drafts-8 |
-| Upper House | cng-P-station1 | Flat faces: a plain dark spike | low |  |  | audit-3 |
-| Ayes and Noes | cng-P-station2 | Flat faces: a plain dark spindle | low |  |  | audit-3 |
+| Upper House | cng-P-station1 | Flat faces: a plain dark spike | low |  | yes | stills/pending |
+| Ayes and Noes | cng-P-station2 | Flat faces: a plain dark spindle | low |  | yes | stills/pending |
 | Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
 | Hundred Cousins | spc-P-ship3 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
 
@@ -144,7 +144,7 @@ Same switch and same rules. Code: `draft-more.js`. Pictures: `stills/new/audit-d
 
 - **Time:** same method. Still Water: my runs give +3.0 to +5.3 % from far, the run of the reviewer +2.1 %, so it is at the border of the noise. The Open Bracket and the colonies were 5 to 9 % slower at first, and got a simpler material.
 - **Not Yet Named** (`jsn-K-colony3`) uses the same slabs, so it gets the plates too: 22,208 to 23,348 triangles (+5.1 %), +0.6 % near and +1.2 % whole.
-- **No draft:** four ships and two stations of The Congress and the three ASI stations. Their smooth bodies are decisions of the Maintainer ("seamless, vertical"; "the original design was fine"). The question is row 5e of the waiting list.
+- **No draft in this group:** four ships and two stations of The Congress and the three ASI stations. They have their own section below.
 - **Repair after the review:** the plates on the sides of Still Water were longer than their box and hung in space.
 - NOT RUN: a graphics card, Firefox.
 
@@ -154,15 +154,26 @@ The last five. Same switch and same rules. Code: `draft-more.js` and `slab` in `
 
 | Model | Key | What is new | Triangles today | Draft | Change | Time near | Time whole |
 |---|---|---|---|---|---|---|---|
-| Royal Assent | gfd-D-def2 | craters with soot and newer plates on the armor, panels on the cooling plates | 7,774 | 8,329 | 7.1 % | +2.8 % | +1.9 % |
-| Enough | spc-A-ship4 | the slag wall: old containers of many lengths in two rows, about 70 % have the paint of their family | 184,268 | 191,668 | 4.0 % | -2.3 % | -1.8 % |
+| Royal Assent | gfd-D-def2 | craters with soot and newer plates on the armor, panels on the cooling plates | 7,774 | 8,545 | 9.9 % | +2.0 % | +2.6 % |
+| Enough | spc-A-ship4 | the slag wall: old containers of many lengths in two rows, about 70 % have the paint of their family | 184,268 | 191,878 | 4.1 % | -2.3 % | -1.8 % |
 | Seed Count | xft-A-craft1 | uneven plates, some corners broken off, dark roots | 21,040 | 20,728 | -1.5 % | -6.1 % | -3.2 % |
 | Second Knot | xft-A-ship1 | the same | 21,266 | 20,786 | -2.3 % | -4.0 % | -2.5 % |
 | Long Study | uic-B-ship3 | nothing new: the container draft of the first groups already changes its cargo | 52,796 | 51,814 | -1.9 % | -0.5 % | -0.5 % |
 
 - **Eight earlier drafts have the same plates**, so they changed again: The Remainder, Carry the One, Colonnade, The Closed Sum, City of No One, The Nearest Zero, Folded Twice, Dust That Counts. Their new pictures are on `audit-drafts-8.jpg`; older sheets show them before this change. All eight take the same time as today or less.
 - **Time:** same method. Royal Assent was 8 % slower at first, because each long thin tube on the cooling plates has edges that cost time; now there are five wide panels on each side.
+- **Repair after the review:** patches on the armor of Royal Assent lay at one height and flickered where they overlap; now each has its own height, and sides. On Enough a container is missing only in the lower row, so nobody looks into the open back of another one. Known and left: on Seed Count at most 2.9 % of the pixels show the dark inner side of a plate (1.2 % today); closing the plates costs more than 10 % triangles.
 - NOT RUN: a graphics card, Firefox.
+
+## Drafts of the smooth bodies: The Congress and the ASI
+
+Asked by the Maintainer through the coordinator on 2026-12-23: proposals also for approved ships. Same switch. Only the shader changes (`draft-glass.js`): no triangle more, the same forms, the same dark skins. Pictures: `stills/pending/`.
+
+- **The Congress** (Line Item, Seconder, Cooling-Off Period, Good Offices, Upper House, Ayes and Noes): closed needle seats in the glass, in few upright rows. On a ship each is as tall as a machine body (about 1.3 to 2.5 m), on a station as tall as a fighter (about 21 m). About one in nine has a weak warm light. No paint, no text, no parts at the sides.
+- **The ASI** (Fixed Point, Steady State, Global Optimum): the layers of the hull have one real thickness, 1.6 m, on all three. Some end early and leave a black gap with a thin cold lip.
+- **Time** (same method, near and whole): Good Offices 0.0 and +0.7 %, Ayes and Noes -1.1 and +0.5 %, Upper House -0.4 and -0.2 %, Fixed Point +0.8 and +0.9 %, Global Optimum +0.1 and -2.2 %. The other four are not measured.
+- **Limits:** a row of seats does not know the edges and the slits, so here and there a seat lies across one of them. Upper House and Global Optimum change little.
+- NOT RUN: a graphics card, Firefox, a moving camera.
 
 ## Drafts of the Precursor gates
 

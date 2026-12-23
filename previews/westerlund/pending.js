@@ -97,7 +97,8 @@ const NAME = new Map(CONTENT.map(([id, name]) => [id.replaceAll('/', '-'), name]
 const REPAINT = { jsn: 'all other painted ships and stations of the Navy get the new paint', spc: 'the other ships with the leaves of the growers get the new paint' };
 const SHARED = Object.fromEntries(DRAFTS.filter((d) => SHIP.test(d.key)).map((d) => { const l = also(d.key), t = REPAINT[d.key.slice(0, 3)]; return [group(d), [l.length && `models that use the same parts can change too: ${l.join(', ')}`, t].filter(Boolean).join('; ')]; }).filter(([, t]) => t));
 const more = (d) => (SHIP.test(d.key) && IN3D(d) && SHARED[group(d)] ? `With a Yes in this group, ${SHARED[group(d)]}. These have no picture here.` : '');
-const models = DRAFTS.map((d) => ({ ...q(group(d), `draft-${d.key}`, d.name, `Today: ${d.was} Proposal: ${d.now}${d.note ? ` ${d.note}` : ''}`, [[d.key, 'Left: today. Right: the proposal']], null, d.rec || 'y'), key: IN3D(d) ? d.key : null, also: more(d) }));
+const KEEP = new Set(['cng-P-station1', 'asi-A-station3']); // the change is small, and the look of today has a yes: Claude would keep it
+const models = DRAFTS.map((d) => ({ ...q(group(d), `draft-${d.key}`, d.name, `Today: ${d.was} Proposal: ${d.now}${d.note ? ` ${d.note}` : ''}`, [[d.key, 'Left: today. Right: the proposal']], null, KEEP.has(d.key) ? 'n' : 'y'), key: IN3D(d) ? d.key : null, also: more(d) }));
 export const PENDING = [...DESIGNS.filter((d) => ![R, S].includes(d.g)), ...models, ...DESIGNS.filter((d) => d.g === S), ...RULES];
 export const drafted = new Set(DRAFTS.filter(IN3D).map((d) => d.key));
 
