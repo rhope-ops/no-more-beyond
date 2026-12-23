@@ -1,5 +1,5 @@
 message_id,timestamp,turn,session_id,repo,model,source,agent,agent_id,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,cache_write_1h_tokens,speed,web_search_requests,inference_geo,skill_use
-msg_011CiHhmw6MhMfpCXtrVXBz8,2026-12-23T00:23:02.237Z,1,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,42471,58237,443,42471,standard,0,global,
+msg_011CiHhmw6MhMfpCXtrVXBz8,2026-12-23T00:23:02.237Z,1,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,42471,58237,443,42471,standard,0,global,"{""nmb-rules"":{""slice"":1}}"
 msg_011CiHhnwvzBgcSKUNR1kPfr,2026-12-23T00:23:17.562Z,1,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,5874,100708,502,5874,standard,0,global,
 msg_011CiHhoJ9AE6xAxXzUxKTXk,2026-12-23T00:23:21.625Z,1,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,9974,106582,546,9974,standard,0,global,
 msg_011CiHhoeFPGptoZbR7fUTCD,2026-12-23T00:23:40.039Z,1,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,1,25446,116556,1937,25446,standard,0,global,
@@ -31,3 +31,11 @@ msg_011CiHirrmQVu1D17RkRNaYG,2026-12-23T00:37:17.790Z,1,4651a3e1-30e0-5abf-8aa3-
 msg_011CiHivAhVxBztrUz7gBcww,2026-12-23T00:38:02.279Z,1,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,1559,339663,1670,1559,standard,0,global,
 msg_011CiHiwDo4GUCg92JsAagTb,2026-12-23T00:38:20.082Z,1,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,1774,341222,668,1774,standard,0,global,
 msg_011CiHix8TrvNqnzkNeqjdQt,2026-12-23T00:38:30.427Z,1,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,1039,342996,372,1039,standard,0,global,
+msg_011CiHkhrtLC81t7CL6xV7Mb,2026-12-23T01:01:27.692Z,2,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,4,690,344035,30,690,standard,0,global,
+msg_011CiHkhyn5DYw5XdicC1ow9,2026-12-23T01:02:11.149Z,2,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,1601,344725,8641,1601,standard,0,global,
+msg_011CiHkohbQWGRhLfA1ASvLw,2026-12-23T01:02:48.141Z,2,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,1,10783,346326,1797,10783,standard,0,global,
+msg_011CiHkxtZD7K5qjde4zp2RQ,2026-12-23T01:04:52.452Z,2,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,3230,357109,500,3230,standard,0,global,
+msg_011CiHkyjJNXD15fK69T3WHT,2026-12-23T01:05:06.517Z,2,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,4613,360339,1292,4613,standard,0,global,
+msg_011CiHm1XnPJ5qXbZFNwzd42,2026-12-23T01:05:29.815Z,2,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,5009,364952,1425,5009,standard,0,global,
+msg_011CiHm7tQHZArkhKg39Fw4N,2026-12-23T01:06:54.811Z,2,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,2,6480,369961,1938,6480,standard,0,global,
+msg_011CiHm95mgEE5GZRSYVQkPL,2026-12-23T01:07:14.517Z,2,4651a3e1-30e0-5abf-8aa3-461772915b97,no-more-beyond,claude-opus-5-6,main,main,,1,2219,376441,707,2219,standard,0,global,
