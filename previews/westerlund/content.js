@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = 'ea98fe7d8cc46690';
+export const SOURCE = '89b1fe41442654ed';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -99,7 +99,7 @@ export const CONTENT = [
   ["jsn/R/role13","Elara","can:scout faction:jsn kind:ship role:probe size:tiny"],
   ["jsn/A/craft1","Pebble","arms:flak? can:ferry faction:jsn kind:ship role:shuttle size:tiny"],
   ["jsn/B/craft1","Sliver","arms:flak? can:ferry faction:jsn kind:ship role:shuttle size:tiny"],
-  ["jsn/A/craft2","Undertow","arms:flak? can:carry can:mine cargo:hold faction:jsn has:bay has:cutter has:folder kind:ship role:miner size:tiny"],
+  ["jsn/A/craft2","Undertow","can:carry can:mine cargo:hold faction:jsn has:bay has:cutter has:folder kind:ship role:miner size:tiny"],
   ["jsn/B/craft2","Riptide","arms:flak? can:carry can:mine cargo:hold faction:jsn has:bay has:cutter has:folder kind:ship role:miner size:tiny"],
   ["jsn/A/craft3","Remora","can:tow faction:jsn kind:ship role:tug size:tiny"],
   ["jsn/B/craft3","Pilot Fish","can:tow faction:jsn kind:ship role:tug size:tiny"],
@@ -119,7 +119,7 @@ export const CONTENT = [
   ["jsn/R/role4","Aitne","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:habitat has:shield kind:ship role:missiles size:large"],
   ["jsn/R/role6","Lysithea","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:habitat has:shield kind:ship role:freighter size:large"],
   ["jsn/P/carrier1","Kallichore","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight can:launch cargo:hold faction:jsn has:folder has:hangar has:shield kind:ship role:carrier size:large"],
-  ["jsn/R/role9","Autonoe","arms:flak? arms:missiles? arms:rail? can:carry can:fight can:salvage can:tow cargo:hold faction:jsn has:cutter has:folder has:habitat has:shield kind:ship role:salvage size:large"],
+  ["jsn/R/role9","Autonoe","arms:flak? arms:rail? can:carry can:fight can:salvage can:tow cargo:hold faction:jsn has:cutter has:folder has:habitat kind:ship role:salvage size:large"],
   ["jsn/P/ship3","Hegemone","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:shield kind:ship role:flagship size:capital"],
   ["jsn/A/ship3","Jupiter Ascending","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:habitat has:shield kind:ship role:flagship size:capital"],
   ["jsn/B/ship3","Great Red","arms:flak? arms:laser? arms:missiles? arms:rail? can:carry can:fight cargo:hold faction:jsn has:folder has:habitat has:shield kind:ship role:flagship size:capital"],
