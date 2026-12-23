@@ -3,7 +3,7 @@
 // place that the player cannot see: while the ship is not in sight, the model and the camera stay at the last known place (at).
 import * as THREE from 'three';
 
-const IN = 1.1, OUT = .8, N = 2200, P = new THREE.Vector3(), M = new THREE.Matrix4();
+const IN = 1.1, OUT = .8, N = 7000, P = new THREE.Vector3(), M = new THREE.Matrix4();
 export class Ghost {
   constructor(scene, ship, host) {
     this.G = ship.G; this.len = ship.len; this.at = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.f = 0; this.has = this.hide = this.held = false; this.now = null; this.truth = new THREE.Vector3(); this.turn = new THREE.Quaternion();
@@ -13,7 +13,7 @@ export class Ghost {
     const every = Math.max(1, Math.floor(all / N)), pos = []; let k = 0;
     for (const o of hulls) { const a = o.geometry.attributes.position, m = M.clone().multiply(o.matrixWorld); for (; k < a.count; k += every) { P.fromBufferAttribute(a, k).applyMatrix4(m); pos.push(P.x, P.y, P.z); } k -= a.count; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    this.pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#7fc4e8', size: 2.4, sizeAttenuation: false, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+    this.pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#7fc4e8', size: 1.3, sizeAttenuation: false, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
     this.pts.frustumCulled = false; this.pts.renderOrder = 4; this.pts.visible = false; scene.add(this.pts);
     this.tag = document.createElement('p'); Object.assign(this.tag.style, { position: 'absolute', left: '0', top: '0', margin: '0', font: '500 22px "Barlow Semi Condensed",sans-serif', color: '#a9dcf2', textShadow: '0 0 6px #000,0 0 12px #000', whiteSpace: 'nowrap', pointerEvents: 'none', display: 'none' }); host.append(this.tag);
   }
@@ -33,7 +33,7 @@ export class Ghost {
     this.hide = !vis && (this.has || !!blind); this.hold();
     G.visible = vis || this.has && f > 0; if (G.visible) this.fade(f);
     const p = this.pts, on = p.visible = this.has && f < 1, age = Math.max(0, seen - this.seen) || 0;
-    if (on) { if (!vis) { p.position.copy(this.at); p.quaternion.copy(this.q); } p.material.opacity = (1 - f) * (.16 + .6 * Math.exp(-age / 30)); p.updateMatrixWorld(); }
+    if (on) { if (!vis) { p.position.copy(this.at); p.quaternion.copy(this.q); } p.material.opacity = (1 - f) ** 3 * (.1 + .32 * Math.exp(-age / 30)); p.updateMatrixWorld(); }
     const words = !vis && this.has; this.tag.style.display = words ? '' : 'none';
     if (words) { P.copy(this.at); P.y += this.len * .16; const s = film.screen(P, [0, 0, 0]), t = age < 1 ? 'Last seen just now' : `Last seen ${Math.round(age)} s ago`; if (this.tag.textContent !== t) this.tag.textContent = t; this.tag.style.transform = `translate(${Math.round(s[0])}px,${Math.round(s[1])}px) translate(-50%,-100%)`; }
   }

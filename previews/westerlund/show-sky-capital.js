@@ -175,7 +175,7 @@ const NOW = { nmb: { war: 'ship2', sov: 'ship3' }, mma: { war: 'ship2', sov: 'sh
 const CLASS = { bulk: ['R', 'role6', 'Freighter', 2, 5, .045], frig: ['R', 'role3', 'Frigate', 1, 4, .06], war: ['A', 'ship2', 'Cruiser', 1, 5, .05], shuttle: ['A', 'craft1', 'Shuttle', 1, 2.2, .1], tug: ['A', 'craft3', 'Tug', 2, 2, .1], miner: ['A', 'craft2', 'Mining ship', 1, 4, .06], gas: [null, null, 'Gas carrier', 0, 5, .05] };
 const MOODS = {
   l1: { world: { kind: 0, lift: true, near: true, low: .555, side: 1.6, seed: 2.2, hue: .3 }, sky: { a: '#0a0a0e', b: '#5e3a22', c: '#20304a', dust: .42 }, sun: ['#ffe2bd', 4.6], fill: ['#6f8fc4', 1.5], under: ['#c98a58', 1.1], cam: [.62, .2, 7800, [700, -150, 300]], still: 26, flame: '#ffc896' },
-  c1: { world: { kind: 2, lift: false, near: true, low: .16, side: -1.2, seed: 2.2, hue: .1 }, sky: { a: '#060a12', b: '#22304a', c: '#24466a', dust: .40 }, sun: ['#eaf2ff', 4.4], fill: ['#7a94d8', .8], under: ['#9fb8d8', .9], cam: [.66, .17, 4100, [650, -40, 260]], drift: .42, still: 26, flame: '#a9c6ff' },
+  c1: { world: { kind: 2, lift: false, near: true, low: .16, side: -1.2, seed: 2.2, hue: .1 }, sky: { a: '#060a12', b: '#22304a', c: '#24466a', dust: .40 }, sun: ['#eaf2ff', 4.4], fill: ['#7a94d8', .8], under: ['#9fb8d8', .9], cam: [.66, .07, 5300, [600, 260, 260]], drift: .42, still: 26, flame: '#a9c6ff' },
   a1: { world: { kind: 3, lift: false, near: true, low: .25, side: 1.4, seed: 2.0, hue: .8 }, sky: { a: '#0a0b08', b: '#6b5632', c: '#2b2c2a', dust: .6 }, sun: ['#ffd9b8', 4.8], fill: ['#8fb0a4', 1.4], under: ['#a88a5c', 1.5], cam: [1.02, .2, 5900, [1000, -120, 0]], still: 26, flame: '#ffcb98' },
 };
 const PLACES = {
