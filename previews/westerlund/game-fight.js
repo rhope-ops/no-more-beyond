@@ -15,5 +15,8 @@ async function shown(ship) {
 }
 export async function fightView(ctx, setup, done, systems = []) {
   const q = ready(setup); let was = [0, 0];
-  const v = await open(ctx, { place: q.place, own: await shown(q.own), foe: await shown(q.foe), done: (b) => done(told(b, setup, was, systems)) }); was = v.fight.b.sides.map(share); return v;
+  const opts = q.all?.length > 2
+    ? { place: q.place, own: await shown(q.own), foe: await shown(q.foe), all: await Promise.all(q.all.map(shown)), teams: q.teams, done: (b) => done(told(b, setup, was, systems)) }
+    : { place: q.place, own: await shown(q.own), foe: await shown(q.foe), done: (b) => done(told(b, setup, was, systems)) };
+  const v = await open(ctx, opts); was = v.fight.b.sides.map(share); return v;
 }

@@ -36,8 +36,8 @@ export function contacts(b, k) {
     const seen = isNow ? 'now' : teamHit ? 'contact' : T ? 'memory' : 'never';
     if (seen === 'never') continue;
     const wholeParts = F.P.filter((p) => p.kind !== 'none'), hurt = wholeParts.length ? 1 - wholeParts.filter((p) => p.ok).length / wholeParts.length : 0;
-    const cap = b.cap(F), aimedAtMe = F.guns.some((p) => p.ok && p.aim != null && (p.on ?? b.mark(F)?.k) === k) || b.fly.some((m) => m.side === F.k && m.to === k && !m.dead);
-    const row = { k: F.k, name: F.ship.name, fleet: F.ship.fleet, team: F.team, hostile: b.hostile(S, F), seen, age: isNow || teamHit ? 0 : b.t - T.t, d: Math.round(isNow || teamHit ? b.away(S, F) : Math.max(3000, dot(S.at, T.at))), place: isNow || teamHit ? [...F.at] : [...T.at], aimedAtMe, incoming: b.fly.filter((m) => m.side === F.k && m.to === k && m.kind !== 'slug' && !m.dead).length };
+    const aimedAtMe = isNow ? (F.guns.some((p) => p.ok && p.aim != null && (p.on ?? b.mark(F)?.k) === k) || b.fly.some((m) => m.side === F.k && m.to === k && !m.dead && b.canSee(k, m))) : false;
+    const row = { k: F.k, name: F.ship.name, fleet: F.ship.fleet, team: F.team, hostile: b.hostile(S, F), seen, age: isNow || teamHit ? 0 : b.t - T.t, d: Math.round(isNow || teamHit ? b.away(S, F) : Math.max(3000, dot(S.at, T.at))), place: isNow || teamHit ? [...F.at] : [...T.at], aimedAtMe, incoming: b.fly.filter((m) => m.side === F.k && m.to === k && m.kind !== 'slug' && !m.dead && b.canSee(k, m)).length };
     if (isNow) { const v = sight(b, k, null, F.k); row.shield = v.foe.shield; row.hurt = Math.round(hurt * 100); row.parts = v.foe.parts; row.hot = v.foe.hot; }
     else if (seen === 'memory') { row.shield = T.foe.shield; row.parts = T.foe.parts.map((p) => ({ ...p, line: false })); }
     else { row.shield = null; row.parts = []; } // contact: no parts!

@@ -41,8 +41,48 @@ export const fits = (E, S) => E.hull === S.hull && E.mods === JSON.stringify(S.m
 export const apply = (ship, l) => { const by = new Map(l); return { ...ship, parts: ship.parts.map(({ worn, ...q }, i) => { void worn; return by.has(i) ? { ...q, worn: by.get(i) } : q; }) }; };
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
-  for (const q of setup.sides.map((l) => l[0])) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
+  for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
+  const total = setup.sides.reduce((n, l) => n + l.length, 0);
+  if (total > 2) {
+    const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
+    const foes = setup.sides[1].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
+    const place = arena(setup, owns, foes);
+    if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
+    const tamedFoes = foes.map((f) => tame(f, place.mass, soft));
+    const all = [...owns, ...tamedFoes];
+    const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1)];
+    return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams };
+  }
   const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship))), place = arena(setup, own, enemy); if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] }; return { place, own, foe: tame(enemy, place.mass, soft) };
 }
 // all that the world hears: the result, what each system reads in the battle, and the nevenite of an escape, as the screen said it
-export function told(b, setup, was, systems) { const r = result(b, setup, was), o = b.over; r.ships = looks(systems, b, setup); if (b.sides[0].flee && o?.how === 'leaves' && o.winner === 1) r.nevenite = jump(b); return r; }
+export function told(b, setup, was, systems) {
+  const r = result(b, setup, was), o = b.over;
+  if (b.many) {
+    const ships = {};
+    const entries = [];
+    setup.sides.forEach((l, side) => l.forEach((q) => entries.push({ q, side, slot: setup.at?.[q.id] ?? entries.length })));
+    for (const { q, side, slot } of entries) {
+      const S = b.sides[slot]; if (!S) continue;
+      const other = entries.find((e) => e.side !== side) || entries[0];
+      const otherS = b.sides[other.slot] || S;
+      const won = o?.winner != null && o.winner === S.team;
+      const subOver = S.end
+        ? { winner: S.end.gone ? 1 - side : (S.end.by != null ? 1 - side : (won ? side : 1 - side)), how: S.end.how, t: S.end.t, turn: S.end.turn, gone: S.end.gone ? side : undefined }
+        : { winner: o?.winner == null ? null : (won ? side : 1 - side), how: o?.how || 'time', t: b.t, turn: b.turns };
+      const sub = Object.assign(Object.create(b), {
+        sides: side === 0 ? [S, otherS] : [otherS, S],
+        over: subOver,
+        many: false,
+      });
+      const subSetup = { ...setup, sides: side === 0 ? [[q], [other.q]] : [[other.q], [q]] };
+      const out = looks(systems, sub, subSetup);
+      ships[q.id] = out[q.id] || {};
+    }
+    r.ships = ships;
+  } else {
+    r.ships = looks(systems, b, setup);
+  }
+  if ((b.many ? b.sides[0].end?.how === 'leaves' : (b.sides[0].flee && o?.how === 'leaves' && o.winner === 1))) r.nevenite = jump(b);
+  return r;
+}

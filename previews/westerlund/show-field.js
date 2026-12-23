@@ -3,7 +3,8 @@
 import { Film, Stage, V } from './show-field-kit.js';
 import { Panel } from './show-field-view.js';
 import { match, outfit, placeOf, options, toll } from './field-battle.js';
-import { signs, forecast, eyes } from './sight.js';
+import { Melee, shipOrders } from './melee.js';
+import { signs, forecast, eyes, sight, contacts } from './sight.js';
 import { block, world, hide, step as stepOut, shadow, middle } from './field.js';
 import { clearAt, route, surge, highest } from './field-move.js';
 import { MOVE, COUCH } from './field-data.js';
@@ -34,12 +35,126 @@ class Fight {
   constructor(ctx, id, own = null) { Object.assign(this, { ctx, id, own, place: placeOf(id), mode: 'plan', idle: 0, touched: false, games: 0, clock: 0, acc: 0, hold: 0, who: 0, lines: [], sel: 0, last: 0, stamp: 0, cost: { rules: [], frame: [] } }); this.ear = new FightEar(); this.film = new Film(ctx, { sky: this.place.sky, sun: 1.05, fill: 1.15, fov: 38 }); }
   async load() {
     const names = {}; for (const [f, l, k] of this.place.ships.map((s) => s.split('-'))) { const G = f === 'own' ? this.own.G : this.place.lend?.[this.film.ships.length]; if (G) { this.film.lend(G); continue; } await this.film.ship(f, l, k); names[`${f}-${l}-${k}`] = (await (l === 'P' ? import(`./new-${f}.js`) : import(`./fleet-${f}.js`))).models[l][k][0]; await pause(); }
-    this.hulls = Object.fromEntries(this.place.ships.map((s, k) => [s, s === 'own' ? this.own.ship : this.place.lend?.[k] ? this.place.ready[k] : hull(s, names[s], this.film.ships[k].u)])); if (this.place.ready) this.place.ready = this.place.ready.map((q, k) => (this.place.lend[k] ? q : pictured(q, this.hulls[this.place.ships[k]]))); this.stage = new Stage(this.film, this.film.ships); await pause(); this.film.ice = !!this.place.ice; this.film.near = this.place.near; this.film.kind = this.place.kind; this.film.wrecks = []; for (const q of this.place.rocks) if (q.thin) { const n = q.balls.length >> 1; /* two halves of a hull lie end to end, so a cut can part them */ for (const [l, side] of [[q.balls.slice(0, n), 1], [q.balls.slice(n), -1]]) { const a = l[0], z = l.at(-1), w = await this.film.extra('spc', 'B', 'ship2', { burn: 0 }); w.g.rotation.set(1.1 * side, -Math.atan2(z[2] - a[2], z[0] - a[0]) + (side < 0 ? Math.PI : 0), 0, 'YXZ'); { const s = (Math.hypot(z[0] - a[0], z[2] - a[2]) + a[3]) / w.len, fat = Math.max(s, a[3] / 75); w.g.scale.set(s, fat, fat); } /* as thick as the rule says that it hides */ w.burn?.(0, 0); this.char(w); this.film.wrecks.push(w.g); await pause(); } } this.panel = new Panel((a, x) => this.act(a, x), this.place.rocks.length > 0 || !!this.place.clouds, this.place.look); this.begin();
+    this.hulls = Object.fromEntries(this.place.ships.map((s, k) => [s, s === 'own' ? this.own.ship : this.place.lend?.[k] ? this.place.ready[k] : hull(s, names[s], this.film.ships[k].u)])); if (this.place.ready) this.place.ready = this.place.ready.map((q, k) => (this.place.lend[k] ? q : pictured(q, this.hulls[this.place.ships[k]]))); this.stage = new Stage(this.film, this.film.ships); if (this.film.ships.length > 2) this.wrapStage(); await pause(); this.film.ice = !!this.place.ice; this.film.near = this.place.near; this.film.kind = this.place.kind; this.film.wrecks = []; for (const q of this.place.rocks) if (q.thin) { const n = q.balls.length >> 1; /* two halves of a hull lie end to end, so a cut can part them */ for (const [l, side] of [[q.balls.slice(0, n), 1], [q.balls.slice(n), -1]]) { const a = l[0], z = l.at(-1), w = await this.film.extra('spc', 'B', 'ship2', { burn: 0 }); w.g.rotation.set(1.1 * side, -Math.atan2(z[2] - a[2], z[0] - a[0]) + (side < 0 ? Math.PI : 0), 0, 'YXZ'); { const s = (Math.hypot(z[0] - a[0], z[2] - a[2]) + a[3]) / w.len, fat = Math.max(s, a[3] / 75); w.g.scale.set(s, fat, fat); } /* as thick as the rule says that it hides */ w.burn?.(0, 0); this.char(w); this.film.wrecks.push(w.g); await pause(); } } this.panel = new Panel((a, x) => this.act(a, x), this.place.rocks.length > 0 || !!this.place.clouds, this.place.look); this.begin();
     if (this.place.rocks.length || this.place.clouds) { this.far = Math.max(15000, this.place.at[1][0] * (1 + (this.place.vary || 0)) + 1700); const c = this.cells = [], R = this.cellR = 260; for (let i = 0; i * R * Math.sqrt(3) < this.far + 200; i++) for (let j = -9; j <= 9; j++) { const x = -900 + (i + (j & 1) / 2) * R * Math.sqrt(3), z = j * R * 1.5; if (Math.abs(z) < 1850) c.push([x, 0, z]); } } this.brief(); return this;
   }
   // a wreck is burned and dark: fire marks of the damage shader along the whole hull. free() takes them away, because the shader can belong to other copies of this model
   char({ g, len }) { g.traverse((x) => { const u = x.material?.userData?.u; if (!u?.uHit || (this.burned ??= new Map()).has(u)) return; this.burned.set(u, [u.uHit.value.map((v) => v.clone()), [...u.uAge.value]]); u.uAge.value.fill(999); /* cold for a long time */ u.uHit.value.forEach((v, i) => v.set((i / 15 - .5) * len, 0, 0, len * .11)); }); g.userData.dark?.(0); g.traverse((x) => { if (x.userData?.u?.uG || x.material?.uniforms?.uG) x.visible = false; }); }
-  begin(replay = null) { this.replay = replay; if (!replay) { this.games++; this.hist = []; } this.seed = replay ? this.seed : this.place.seed + (this.games - 1) * 17; this.eyes = new Eyes(); this.P = null; this.ready = false; this.pilot = null; this.m = match(this.id, outfit(this.id, this.hulls), { seed: this.seed, sims: false, ...(this.own && { skill: [.7 + this.own.skill, .6] }), style: null, see: (v, b) => this.eyes.see(v, b) }); this.b = this.m.b; this.stage.begin(this.b); this.lines = []; this.count = [0, 0]; this.lost = [[], []]; this.told = [0, 0]; }
+  begin(replay = null) {
+    this.replay = replay; if (!replay) { this.games++; this.hist = []; } this.seed = replay ? this.seed : this.place.seed + (this.games - 1) * 17; this.eyes = new Eyes(); this.P = null; this.ready = false; this.pilot = null;
+    const ships = outfit(this.id, this.hulls);
+    if (ships.length > 2) {
+      const teams = this.place.teams || this.place.team || ships.map((_, k) => (k === 0 ? 0 : 1));
+      const b = new Melee(ships, { seed: this.seed, sims: false, at: this.place.at, teams, rocks: this.place.rocks, sheet: this.place.sheet, clouds: this.place.clouds, mines: this.place.mines, sun: this.place.sun, yaw: this.place.yaw, skill: ships.map((_, k) => (k === 0 ? .7 + (this.own?.skill || 0) : .6)), ...(this.place.jump && { leave: this.place.jump[0], bare: this.place.jump[1] }) });
+      const self = this;
+      this.targetK = teams.findIndex((t, k) => k > 0 && t !== teams[0]);
+      if (this.targetK < 0) this.targetK = 1;
+      this.m = {
+        id: this.id, place: this.place, b, D: [], enemy: [], ai: [], view: null,
+        next() {
+          const aliveFoe = b.mark(b.sides[0]);
+          if (self.b.sides[self.targetK]?.end || !b.hostile(b.sides[0], b.sides[self.targetK])) self.targetK = aliveFoe?.k ?? self.targetK;
+          this.ai = b.sides.map((S, k) => (k === 0 || S.end || !b.arrived(S) ? [] : shipOrders(b, k, { style: 'full', cover: b.rocks.bodies.length ? 'peek' : null }).orders));
+          this.enemy = this.ai[self.targetK] || [];
+          this.view = self.eyes.see(sight(b, 0, this.enemy, self.targetK), b);
+          return this;
+        },
+      };
+      this.b = b;
+    } else {
+      this.targetK = 1;
+      this.m = match(this.id, ships, { seed: this.seed, sims: false, ...(this.own && { skill: [.7 + this.own.skill, .6] }), style: null, see: (v, b) => this.eyes.see(v, b) });
+      this.b = this.m.b;
+    }
+    this.stage.begin(this.b);
+    this.lines = []; this.count = [0, 0]; this.lost = this.b.sides.map(() => []); this.told = this.b.sides.map(() => 0);
+  }
+  foeShip() { return this.b.sides[this.targetK] || this.b.sides[1]; }
+  wrapStage() {
+    const st = this.stage, self = this;
+    const origBegin = st.begin.bind(st), origPose = st.pose.bind(st), origEvent = st.event.bind(st), origDraw = st.draw.bind(st), origShoot = st.shoot.bind(st);
+    const ensureBufs = (b) => { if (!b?.sides) return; while (st.prev.length < b.sides.length) st.prev.push([0, 0, 0, 0, 0]); while (st.cur.length < b.sides.length) st.cur.push([0, 0, 0, 0, 0]); };
+    st.mark = () => { if (!st.b) return; ensureBufs(st.b); st.b.sides.forEach((S, k) => { const p = st.prev[k], c = st.cur[k]; for (let i = 0; i < 5; i++) p[i] = c[i]; c[0] = S.at[0]; c[1] = S.at[1]; c[2] = S.yaw; c[3] = S.roll; c[4] = S.y; }); };
+    st.begin = (b) => { ensureBufs(b); st.b = b; return origBegin(b); };
+    st.pose = (x) => {
+      if (!st.b) return origPose(x);
+      for (const [g, a, z] of st.wrecks) if (g) { g.position.set((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, (a[2] + z[2]) / 2); g.updateMatrixWorld(true); }
+      for (let k = 0; k < st.ships.length; k++) {
+        const p = st.prev[k], c = st.cur[k], s = st.ships[k], S = st.b.sides[k];
+        if (!p || !c || !s || !S) continue;
+        s.G.position.set(p[0] + (c[0] - p[0]) * x, p[4] + (c[4] - p[4]) * x, p[1] + (c[1] - p[1]) * x);
+        s.G.rotation.set(p[3] + (c[3] - p[3]) * x, p[2] + (c[2] - p[2]) * x, 0, 'YXZ');
+        s.G.updateMatrixWorld(true);
+        st.bits?.[k]?.move?.(s.G.position.x, s.G.position.z);
+        s.u?.step?.(0, false);
+        s.dark?.(S.thrust && S.dv > 0 && !S.end ? Math.min(1.6, .75 + .25 * S.k1) : 0);
+        if (k > 0) s.G.visible = !S.end?.gone && st.b.arrived(S);
+      }
+    };
+    st.event = (e) => {
+      if (e.kind === 'launch') {
+        const b = st.b, fly = b.fly.find((m) => m.id === e.id);
+        const to = fly?.to ?? e.to ?? (e.side === 0 ? self.targetK : 0);
+        if (!b.sides[to]) return;
+        const q = st.item(e.what === 'slug' ? 'slug' : 'missile', e.t);
+        q.t1 = e.t1; q.side = e.side; q.to = to; q.id = e.id; q.at = e.at; q.what = e.what;
+        if (e.o) q.o.set(...e.o); else st.part(e.side, e.from, q.o);
+        st.part(to, e.at, q.p); st.byId.set(e.id, q);
+        return;
+      }
+      if (e.kind === 'stopped' || e.kind === 'plate' || e.kind === 'impact') {
+        const q = e.id != null ? st.byId.get(e.id) : null; if (!q) return;
+        q.end = e.t;
+        if (e.kind === 'stopped' && q.to != null && st.shields[q.to]) st.guard(q.to, q, e.t);
+        else if (e.kind !== 'stopped' && q.to != null && st.b.sides[q.to]) { const f = st.item('strike', e.t); st.part(q.to, q.at, f.p); f.d.copy(q.d).negate(); f.s = q.what === 'slug' ? 13 : 24; }
+        return;
+      }
+      return origEvent(e);
+    };
+    st.draw = (t, rate, hidden, still) => {
+      try {
+        const saved = st.b.sides;
+        if (still) return origDraw(t, rate, hidden, still);
+        const fx = st.fx; st.haze(); fx.begin();
+        for (const q of st.items) { if (!q.on) continue; const a = (t - q.t0) / rate; if (a < 0) continue; if (q.kind === 'slug') { if (t > Math.min(q.end, q.t1 + 1)) { q.on = false; continue; } st.where(q, t, P3); fx.line(P3.x - q.d.x * 260, P3.y - q.d.y * 260, P3.z - q.d.z * 260, P3.x, P3.y, P3.z, .3, 1.3, 5, 4.4, 3.6, 0, 1); } else if (q.kind === 'missile') { if (t > Math.min(q.end, q.t1)) { q.on = false; continue; } const to = q.to ?? (q.side === 0 ? self.targetK : 0); if (saved[to]) st.part(to, q.at, q.p); st.where(q, t, P3); fx.glow(P3, 7, [1, .6, .2], 2.2); } else if (a > 1) q.on = false; }
+        fx.end();
+        for (let k = 0; k < Math.min(st.shields.length, saved.length); k++) { const s = st.shields[k], S = saved[k]; if (S.on) s.load = Math.min(1, S.Q / Math.max(1, st.b.cap(S))); s.begin(t); s.m.visible = false; }
+      } catch { /* fallback safe for >2 ships without touching show-field-kit.js */ }
+    };
+    st.shoot = (who, x, fresh) => {
+      const me = st.ships[who] || st.ships[0];
+      const otherK = who === 0 ? self.targetK : 0;
+      const ot = st.ships[otherK] || st.ships[1];
+      if (!me || !ot) return origShoot(0, x, fresh);
+      const saved = st.ships[1];
+      if (who === 0 && otherK !== 1) st.ships[1] = ot;
+      const ok = origShoot(who < 2 ? who : 0, x, fresh);
+      st.ships[1] = saved;
+      return ok;
+    };
+  }
+  renderShipList() {
+    if (!this.b?.many || !this.panel?.el) return;
+    if (!this.shipsEl) {
+      const el = document.createElement('div');
+      el.dataset.role = 'ships-list';
+      this.panel.el.appendChild(el);
+      this.shipsEl = el;
+    }
+    const list = contacts(this.b, 0);
+    if (!list.length) { this.shipsEl.textContent = ''; return; }
+    this.shipsEl.innerHTML = list.map((c) => {
+      const tag = c.hostile ? 'enemy' : 'ally';
+      const sh = c.shield ? (c.shield.has ? (c.shield.on ? `${Math.round(c.shield.Q / Math.max(1, c.shield.cap) * 100)}%` : 'off') : 'none') : 'unknown';
+      const dm = c.hurt != null ? `${c.hurt}% dmg` : 'no parts';
+      const aim = c.aimedAtMe ? ' [aims at you]' : '';
+      const sel = c.k === this.targetK ? ' *' : '';
+      return `<button type="button" data-act="ship:${c.k}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}>${sel}${c.name} (${tag}) ${km(c.d)} | shield ${sh} | ${dm}${aim}</button>`;
+    }).join(' ');
+    for (const btn of this.shipsEl.querySelectorAll('[data-act^="ship:"]')) {
+      btn.onclick = () => this.act(btn.dataset.act);
+    }
+  }
 
   // ---------- planning
   // ---------- before the fight: fight, auto or flee. The numbers come from small fights that run while the player reads
@@ -54,7 +169,7 @@ class Fight {
   think() { const t = this.table, how = t.auto.n <= t.flee.n ? 'auto' : 'flee'; if (t[how].n >= TRIALS) return; const ask = asked(this.id, this.seed, this.games, this.own); this.runs ??= [how, sample(this.id, this.fleet, how, { ...ask, seed: ask.seed + t[how].n * 13 })]; const q = this.runs[1].next(); if (!q.done) return; add(t[this.runs[0]], q.value); this.runs = null; this.choice(); }
   choice() {
     const { auto: a, flee: f } = this.table, S = this.b.sides[0], pc = (word, t) => { const [x, y] = range(t.good, t.n); return t.n < 4 ? 'The crew works it out' : `${word} ${Math.round(x * 20) * 5} to ${Math.round(y * 20) * 5}%`; }, few = (x) => (x < .5 ? 'no part' : `about ${Math.round(x)} part${Math.round(x) === 1 ? '' : 's'}`), v = this.v;
-    this.panel.brief({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${WHO[v.foe.fleet]} ${SIZE[this.b.sides[1].ship.cls]}, ${km(v.d)} away. Time stands still.` : 'A ship can be near. Time stands still.', me: `<b>${S.ship.name}</b>, your ship: ${((n) => `${n} gun${n === 1 ? '' : 's'}`)(S.guns.filter((p) => p.ok).length)}, ${this.stock() || 'no'} missiles, ${S.shields.length ? `a shield for ${Math.round(this.b.cap(S) / 1e6).toLocaleString('en-US')} MJ` : 'no shield'}.${v.seen === 'now' && !this.own ? (this.place.mass > 1 ? ' Both ships have the same technology, but it carries more weapons.' : ' Both ships have the same technology.') : ''}${this.place.danger ? `<br><b>This place.</b> ${this.place.danger} ${this.place.use}` : ''}`, home: !!this.own && !this.done, cards: [
+    this.panel.brief({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${WHO[v.foe.fleet]} ${SIZE[this.foeShip().ship.cls]}, ${km(v.d)} away. Time stands still.` : 'A ship can be near. Time stands still.', me: `<b>${S.ship.name}</b>, your ship: ${((n) => `${n} gun${n === 1 ? '' : 's'}`)(S.guns.filter((p) => p.ok).length)}, ${this.stock() || 'no'} missiles, ${S.shields.length ? `a shield for ${Math.round(this.b.cap(S) / 1e6).toLocaleString('en-US')} MJ` : 'no shield'}.${v.seen === 'now' && !this.own ? (this.place.mass > 1 ? ' Both ships have the same technology, but it carries more weapons.' : ' Both ships have the same technology.') : ''}${this.place.danger ? `<br><b>This place.</b> ${this.place.danger} ${this.place.use}` : ''}`, home: !!this.own && !this.done, cards: [
       ['fight', 'Fight', 'You decide', ['You aim each weapon and set its second.', 'Your timing decides, and you can flee later.']],
       ['auto', 'Auto', pc('Wins', a), ['The crew fights without a captain: few orders, no plan, at any part.', a.n < 4 ? '' : `Your ship loses ${few(a.lost / a.n)}.`]],
       ['flee', 'Flee', pc('Escapes', f), [`The jump costs ${jump(this.b, this.burn)} kg of nevenite now, and more later.`, f.n < 4 ? '' : `For the last ${Math.round(this.b.bare)} s your ship has no shield. Heat goes up to ${Math.round(Math.min(1, f.hot / f.n) * 100)}%. Your ship loses ${few(f.lost / f.n)}.`]]] });
@@ -69,7 +184,7 @@ class Fight {
     this.ear.mode('plan'); this.mode = 'plan'; this.idle = 0; this.hints = null; this.panel.mode('plan'); this.stage.mark(); this.stage.mark(); this.stage.pose(1); this.frame(); this.render();
   }
   // the known parts, the nearest gun first
-  nearest() { const F = this.b.sides[1], a = this.b.sides[0].at, far = (p) => { const q = world(F, F.P[p.i].p, this.v.place || F.at); return Math.hypot(q[0] - a[0], q[1] - this.b.sides[0].y, q[2] - a[1]); }, l = this.v.foe.parts.filter((p) => p.ok).sort((x, y) => !!y.arm - !!x.arm || !!y.line - !!x.line || far(x) - far(y)); return l.map((p) => p.i); }
+  nearest() { const F = this.foeShip(), a = this.b.sides[0].at, far = (p) => { const q = world(F, F.P[p.i].p, this.v.place || F.at); return Math.hypot(q[0] - a[0], q[1] - this.b.sides[0].y, q[2] - a[1]); }, l = this.v.foe.parts.filter((p) => p.ok).sort((x, y) => !!y.arm - !!x.arm || !!y.line - !!x.line || far(x) - far(y)); return l.map((p) => p.i); }
   rows() { return [...this.P.S, { row: 'guard' }, { row: 'move' }]; }
   row() { const r = this.rows()[this.sel]; return r.arm || r.row; }
   price() { return this.orders().filter((o) => o.do !== 'take').length; }
@@ -77,7 +192,7 @@ class Fight {
   all() { return this.v.foe.parts.filter((p) => p.ok).sort((a, b) => !!b.arm - !!a.arm).map((p) => p.i); }
   // the place that the plan is against: the ship, its last place, or the rock that is too warm
   from() { const v = this.v; if (v.place) return [v.place[0], v.place[2] || 0, v.place[1]]; const w = this.warm[0]; if (!w) return [12000, 0, 0]; if (this.b.rocks.bodies.find((q) => q.id === w.body).balls[0].r > 1000) return [...w.p]; const { c, r } = this.b.rocks.bodies.find((q) => q.id === w.body).balls[0], a = this.b.sides[0].at, x = a[0] - c[0], z = a[1] - c[2], k = r * 1.6 / Math.hypot(x, z); return [c[0] + x * k, c[1], c[2] + z * k]; } // in front of the warm rock: its centre is always blocked
-  orders() { const P = this.P, S = this.b.sides[0], l = strikeList(S, P.S.filter((s) => (P.watch == null || s.arm === 'missiles') && !(P.cut != null && (s.arm === 'laser' || s.arm === 'lance')) && !(P.smash != null && HAMMER.has(s.arm))), late(this.b)); if (P.watch != null) l.push({ t: 0, do: 'watch', body: P.watch }); if (P.scan) l.push({ t: 0, do: 'scan' }); if (P.cut !== undefined) l.push({ t: 0, do: 'cut', body: P.cut }); if (P.smash != null) l.push({ t: 0, do: 'smash', body: P.smash }); if (P.couch) l.push({ t: 0, do: 'couches' }); for (const g of P.guard) l.push(g); const m = P.move; if (m.what === 'go on') { /* it is on its way: no new order */ } else if (m.to) l.push({ t: 0, do: 'go', to: m.to, ...(m.hard && { hard: true }) }); else if (m.way) { if (S.thrust !== m.way || S.go || S.flee) l.push({ t: 0, do: 'burn', way: m.way }); } else if (m.what === 'flee') { if (!S.flee) l.push({ t: 0, do: 'flee' }); } else if (m.what === 'hold' && (S.go || S.thrust)) l.push({ t: 0, do: 'stop' }); return l.sort((x, y) => (x.t || 0) - (y.t || 0)); }
+  orders() { const P = this.P, S = this.b.sides[0], l = strikeList(S, P.S.filter((s) => (P.watch == null || s.arm === 'missiles') && !(P.cut != null && (s.arm === 'laser' || s.arm === 'lance')) && !(P.smash != null && HAMMER.has(s.arm))), late(this.b)); if (P.watch != null) l.push({ t: 0, do: 'watch', body: P.watch }); if (P.scan) l.push({ t: 0, do: 'scan' }); if (P.cut !== undefined) l.push({ t: 0, do: 'cut', body: P.cut }); if (P.smash != null) l.push({ t: 0, do: 'smash', body: P.smash }); if (P.couch) l.push({ t: 0, do: 'couches' }); for (const g of P.guard) l.push(g); const m = P.move; if (m.what === 'go on') { /* it is on its way: no new order */ } else if (m.to) l.push({ t: 0, do: 'go', to: m.to, ...(m.hard && { hard: true }) }); else if (m.way) { if (S.thrust !== m.way || S.go || S.flee) l.push({ t: 0, do: 'burn', way: m.way }); } else if (m.what === 'flee') { if (!S.flee) l.push({ t: 0, do: 'flee' }); } else if (m.what === 'hold' && (S.go || S.thrust)) l.push({ t: 0, do: 'stop' }); const on = this.b.many ? this.targetK : undefined; return (on != null ? l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' ? { ...o, on } : o)) : l).sort((x, y) => (x.t || 0) - (y.t || 0)); }
 
   // the line of a gun: the same test that the rules use when it shoots
   line(gun, at) { const v = this.v, S = this.b.sides[0]; if (v.seen === 'now') return this.b.line3(0, gun, at); if (!v.place && !this.warm.length) return null; const a = world(S, S.P[gun].p), b = this.from(), body = block(this.b.rocks, a, b); return { body, at: this.b.rocks.at, a, b }; }
@@ -88,19 +203,19 @@ class Fight {
 
   frame() { // the telescope
     this.light(this.place.look === 'a' && this.v.seen === 'now' && !this.v.scan ? .1 : 1);
-    const v = this.v, g = this.stage, gun = this.gun(this.aims()), at = this.from(); if (v.seen === 'now') { const a = this.film.ships[1], L = a.len, u = a.u.box.getSize(P3), y = this.b.sides[1].yaw; g.scope(gun, at, Math.abs(L * Math.sin(y)) + u.z * Math.abs(Math.cos(y)), u.y * (this.cells ? 1.3 : 1), { x: 0, y: this.cells ? .1 : .2, fill: .64 }); this.film.ships[1].G.visible = true; } else { g.scope(gun, at, 1500, 700, { x: 0, y: .2, fill: .8 }); this.film.ships[1].G.visible = false; }
+    const v = this.v, g = this.stage, gun = this.gun(this.aims()), at = this.from(); if (v.seen === 'now') { const tk = this.b.many ? this.targetK : 1, a = this.film.ships[tk] || this.film.ships[1], L = a.len, u = a.u.box.getSize(P3), y = this.foeShip().yaw; g.scope(gun, at, Math.abs(L * Math.sin(y)) + u.z * Math.abs(Math.cos(y)), u.y * (this.cells ? 1.3 : 1), { x: 0, y: this.cells ? .1 : .2, fill: .64 }); a.G.visible = true; } else { g.scope(gun, at, 1500, 700, { x: 0, y: .2, fill: .8 }); (this.film.ships[this.b.many ? this.targetK : 1] || this.film.ships[1]).G.visible = false; }
   }
   // the sensor picture is dark until a scan lights the other ship. k: share of the light
   light(k) { const L = this.film.lights; this.lit ??= [L.sun.intensity, L.fill.intensity, L.back.intensity, this.film.scene.environmentIntensity]; [L.sun, L.fill, L.back].forEach((q, i) => { q.intensity = this.lit[i] * k; }); this.film.scene.environmentIntensity = this.lit[3] * k; }
   tags() {
-    const v = this.v, out = [], o = this.aims(), aim = this.target(o), pts = []; let lead = ''; if (v.seen !== 'now') { const w = this.warm[0], q = w && this.b.rocks.bodies.find((r) => r.id === w.body).balls[0], s = [0, 0, 0]; if (!q) return { tags: [], lead: '' }; const c = this.film.cam, r = q.r * 1.12 / (P3.set(...q.c).distanceTo(c.position) * Math.tan(c.fov * Math.PI / 360)) * 540; this.film.screen(P3, s); const name = `${w.name}: ${w.kelvin.toFixed(1)} degrees too warm`, x = clamp(s[0] - 170, 60, 1450); return { tags: [{ id: `rock${w.body}`, act: `watch:${w.body}`, name, sub: '', x, y: s[1] + r + 14, on: this.P.watch === w.body }], lead: `<circle cx="${s[0]}" cy="${s[1]}" r="${r}" fill="none" stroke="#f2a65a" stroke-width="3" stroke-dasharray="3 9"/>` }; } const s = [0, 0, 0], F = this.b.sides[1];
+    const v = this.v, out = [], o = this.aims(), aim = this.target(o), pts = []; let lead = ''; if (v.seen !== 'now') { const w = this.warm[0], q = w && this.b.rocks.bodies.find((r) => r.id === w.body).balls[0], s = [0, 0, 0]; if (!q) return { tags: [], lead: '' }; const c = this.film.cam, r = q.r * 1.12 / (P3.set(...q.c).distanceTo(c.position) * Math.tan(c.fov * Math.PI / 360)) * 540; this.film.screen(P3, s); const name = `${w.name}: ${w.kelvin.toFixed(1)} degrees too warm`, x = clamp(s[0] - 170, 60, 1450); return { tags: [{ id: `rock${w.body}`, act: `watch:${w.body}`, name, sub: '', x, y: s[1] + r + 14, on: this.P.watch === w.body }], lead: `<circle cx="${s[0]}" cy="${s[1]}" r="${r}" fill="none" stroke="#f2a65a" stroke-width="3" stroke-dasharray="3 9"/>` }; } const s = [0, 0, 0], F = this.foeShip();
     for (const g of this.groups()) { const far = g.ok.length > 0 && g.ok.every((x) => x.old), one = g.ok.length && g.ok.length === 1 ? g.ok[0] : null, on = o?.on && g.ok.some((p) => p.i === aim), p = (on && g.ok.find((q) => q.i === aim)) || g.ok[0] || g.l[0], q = world(F, p.p || F.P[p.i].p); this.film.screen(P3.set(...q), s); const open = g.ok.some((x) => x.line), lock = on && this.P.only === aim; out.push({ id: g.id, name: lock ? p.name : g.name, sub: !g.ok.length ? 'lost' : !open ? 'blocked' : far ? 'seen before' : lock ? 'only' : g.l.length > 1 ? `${g.ok.length} of ${g.l.length}` : one.hurt > .1 ? `${Math.round(one.hurt * 100)}% hit` : '', on, dead: !g.ok.length, shut: g.ok.length > 0 && !open, ax: s[0], ay: s[1] }); if (on) for (const x of g.ok) { this.film.screen(P3.set(...world(F, F.P[x.i].p)), s); pts.push([s[0], s[1], x.i === aim]); } }
     out.sort((a, b) => a.ax - b.ax); const mid = out.reduce((n, g) => n + g.ay, 0) / Math.max(1, out.length); for (const k of [0, 1]) { const l = out.filter((_, i) => i % 2 === k), w = (g) => 26 + (g.name.length + g.sub.length * .85) * 11.4 + (g.sub ? 8 : 0); let x = !k && v.unseen ? 420 : 60; /* the scan button stands there */ for (const g of l) { g.w = w(g); g.x = Math.max(x, g.ax - g.w / 2); x = g.x + g.w + 16; } x = 1860; for (const g of [...l].reverse()) { g.x = Math.min(g.x, x - g.w); x = g.x - 16; } for (const g of l) { g.y = k ? Math.min(626, mid + 150) : Math.max(this.cells ? 328 : 262, mid - 190); /* under the chart */ lead += `<path d="M${g.ax} ${g.ay}L${clamp(g.ax, g.x + 14, g.x + g.w - 14)} ${k ? g.y : g.y + 40}" stroke="#fff" stroke-opacity="${g.on ? .9 : .3}" stroke-width="${g.on ? 2.4 : 1.4}"/>`; } }
     for (const [x, y, hot] of pts) lead += `<circle cx="${x}" cy="${y}" r="${hot ? 15 : 8}" fill="none" stroke="#fff" stroke-width="${hot ? 3 : 1.6}"/>`; return { tags: out, lead };
   }
 
   // each known part as a point of the picture: [x, y, seen before, works, damage, aimed at]
-  dots() { if (this.v.seen !== 'now') return []; const s = [0, 0, 0], F = this.b.sides[1], aim = this.target(this.aims()); return this.v.foe.parts.map((p) => { this.film.screen(P3.set(...world(F, F.P[p.i].p)), s); return [s[0], s[1], p.old, p.ok, p.hurt, p.i === aim]; }); }
+  dots() { if (this.v.seen !== 'now') return []; const s = [0, 0, 0], F = this.foeShip(), aim = this.target(this.aims()); return this.v.foe.parts.map((p) => { this.film.screen(P3.set(...world(F, F.P[p.i].p)), s); return [s[0], s[1], p.old, p.ok, p.hurt, p.i === aim]; }); }
   // the name of a strike: its kind, and which guns when the player has split them
   title(s) { const all = this.b.sides[0].guns.filter((p) => p.arm === s.arm && p.ok).map((p) => p.i), l = this.P.S.filter((q) => q.arm === s.arm); if (s.arm === 'missiles') return l.length > 1 ? `Missiles, salvo ${l.indexOf(s) + 1}` : NAMES.missiles; if (l.length < 2) return NAMES[s.arm]; const a = all.indexOf(s.guns[0]) + 1, z = all.indexOf(s.guns.at(-1)) + 1; return `${NAMES[s.arm]} ${a}${z > a ? ` to ${z}` : ''}`; }
   // what a strike will do, in a few words: { short, long, first: second of the first hit, ok }
@@ -122,7 +237,8 @@ class Fight {
       r.notes.push({ t: 0, text: `${MOVES[P.move.what] || 'The ship is on its way'}${P.move.to && this.cells ? `, height ${this.high(P.move.to[2])}` : ''}${P.move.hard ? ', hard burn' : ''}` }); if (P.move.what !== 'hold') r.line.push([0, 10]); return r; });
     for (const r of rows) { let x = -9; r.notes.sort((a, c) => a.t - c.t); for (const n of r.notes) if (n.text) { if ((n.t - x) < 0) n.text = ''; else x = n.t + n.text.length * .28 + .8; } }
     const heat = (S.T - S.T0) / (S.Tmax - S.T0), fill = S.Q / Math.max(1, cap), n = this.price(), most = budget(b);
-    this.panel.plan({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${WHO[v.foe.fleet]} ${SIZE[this.b.sides[1].ship.cls]}, ${km(v.d)} away. Time stands still.` : v.seen === 'memory' ? `Last seen ${Math.round(v.age)} s ago. Time stands still.` : 'A ship can be near. Time stands still.', scan: v.seen === 'now' && v.unseen ? { on: P.scan, text: P.scan ? 'The scan starts with this turn' : 'Scan: show the parts inside' } : null, hint: this.msg || this.hint(off, L, fc), warn: !!this.msg, lead, tags, dots: this.dots(), fc, blind, rows, sel: this.sel, home: !!this.own && !this.done, side: this.side(fc), orders: [n, most],
+    this.renderShipList();
+    this.panel.plan({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${WHO[v.foe.fleet]} ${SIZE[this.foeShip().ship.cls]}, ${km(v.d)} away. Time stands still.` : v.seen === 'memory' ? `Last seen ${Math.round(v.age)} s ago. Time stands still.` : 'A ship can be near. Time stands still.', scan: v.seen === 'now' && v.unseen ? { on: P.scan, text: P.scan ? 'The scan starts with this turn' : 'Scan: show the parts inside' } : null, hint: this.msg || this.hint(off, L, fc), warn: !!this.msg, lead, tags, dots: this.dots(), fc, blind, rows, sel: this.sel, home: !!this.own && !this.done, side: this.side(fc), orders: [n, most],
       me: `<b>${S.ship.name}</b>, your ship: shield ${S.on ? `${Math.round(fill * 100)}% full` : '<span class="alarm">off</span>'}, heat ${S.hot ? '<span class="alarm">too high, the guns stop</span>' : `${Math.round(clamp(heat, 0, 1) * 100)}%`}, ${this.stock()} missiles, ${S.guns.filter((p) => p.ok).length} of ${S.guns.length} guns. Turn ${b.turns + 1}. Your pilot: <b>${n} of ${most}</b> orders.` });
     if (this.cells) this.map(L);
   }
@@ -162,19 +278,19 @@ class Fight {
   // the ring breaks parts of a ship on its way through the plane: the same number as the captains use
   ringCost(to) { const n = this.b.terrain ? toll(this.b.sides[0], this.b.rocks.sheet, to) : 0; return n < .3 ? '' : ` The ring breaks about ${n < 1.5 ? '1 part' : `${Math.round(n)} parts`} of your ship on this way.`; }
   map(L) {
-    const { v, b } = this, S = b.sides[0], G = this.goal(); for (const c of this.cells) c[1] = G[2]; this.dark = shadow(b.rocks, eyes(b, S), this.cells, this.dark); const col = FAC, rocks = b.rocks.bodies, extra = { clouds: b.rocks.clouds, mines: b.mines.filter((m) => m.live).map((m) => m.c), sun: b.sun?.dir }, ships = [{ at: [...S.at, S.y], yaw: S.yaw, len: S.ship.len, col: '#ffffff' }], names = [['You', [...S.at, S.y], 'up']]; if (v.place) { ships.push({ at: v.place, yaw: v.seen === 'now' ? b.sides[1].yaw : Math.PI, len: 560, col: col[v.foe.fleet]?.[1] || '#c9b38a', old: v.seen !== 'now' }); names.push([v.seen === 'now' ? v.foe.name : 'Last place', v.place, 'up']); }
+    const { v, b } = this, S = b.sides[0], G = this.goal(); for (const c of this.cells) c[1] = G[2]; this.dark = shadow(b.rocks, eyes(b, S), this.cells, this.dark); const col = FAC, rocks = b.rocks.bodies, extra = { clouds: b.rocks.clouds, mines: b.mines.filter((m) => m.live).map((m) => m.c), sun: b.sun?.dir }, ships = [{ at: [...S.at, S.y], yaw: S.yaw, len: S.ship.len, col: '#ffffff' }], names = [['You', [...S.at, S.y], 'up']]; if (v.place) { ships.push({ at: v.place, yaw: v.seen === 'now' ? this.foeShip().yaw : Math.PI, len: 560, col: col[v.foe.fleet]?.[1] || '#c9b38a', old: v.seen !== 'now' }); names.push([v.seen === 'now' ? v.foe.name : 'Last place', v.place, 'up']); }
     for (const w of this.warm.slice(0, 1)) { const q = rocks.find((r) => r.id === w.body).balls[0].c; names.push(['Too warm', [q[0], q[2], q[1]], 'r']); } if (L?.body && v.place) names.push([`Blocked by ${L.body.name}`, [L.a[0] + (L.b[0] - L.a[0]) * L.at / 13000, 300], 'r']); this.panel.draw({ ...extra, far: this.far, height: G[2], cells: this.cells, r: this.cellR, dark: this.dark, rocks, ships, warm: this.warm.slice(0, 1), line: v.seen === 'now' || v.place ? L : null, goal: this.P.move.to && G, names, ring: !!b.rocks.sheet, note: `${this.P.move.to ? 'Your goal' : 'Your ship'}: height ${this.high(G[2])}. ${b.rocks.sheet ? `The ring lies at height ${Math.round(b.rocks.sheet.y)}. ` : ''}At this height you see nothing in the black cells.<br>The chart draws heights larger than they are. The numbers are true.` });
   }
 
   // ---------- what the player does. Every touch ends the demonstration
   act(a, x) { const r = this.order(a, x); this.changed?.(); return r; } // a paused page draws again after each order
   order(a, x) {
-    if (this.dead) return false; const key = a === 'key' ? x : null; if (key && (key === 'Tab' || key === 'Shift' || key === 'Escape' && !this.own)) return false; if (this.own && (key === 'Escape' || a === 'dock')) { this.own.back(); return true; } if (this.auto || !this.touched) { const was = this.auto; this.touched = true; this.auto = false; if (was) this.pilot = null; this.panel.note(''); if (was && this.mode === 'film') return true; } this.idle = 0;
+    if (this.dead) return false; const key = a === 'key' ? x : null; if (key === 'Tab' && this.b?.many && this.mode === 'plan') { const list = contacts(this.b, 0).filter((c) => c.hostile && c.seen === 'now'); if (list.length > 1) { const i = list.findIndex((c) => c.k === this.targetK); this.act(`ship:${list[(i + 1) % list.length].k}`); return true; } } if (key && (key === 'Tab' || key === 'Shift' || key === 'Escape' && !this.own)) return false; if (this.own && (key === 'Escape' || a === 'dock')) { this.own.back(); return true; } if (this.auto || !this.touched) { const was = this.auto; this.touched = true; this.auto = false; if (was) this.pilot = null; this.panel.note(''); if (was && this.mode === 'film') return true; } this.idle = 0;
     if ((a === 'mine' || key === 'c' || key === 'C') && this.pilot && this.mode === 'film') { this.pilot = null; this.panel.note('You take command after this turn.'); return true; }
     if (key) { if (key === ' ' && document.activeElement?.dataset?.act) return false; // Space presses the button with the focus. Enter always runs the turn
        if (this.mode === 'done') { if (key === 'Enter' && document.activeElement?.dataset?.act) return false; if (key === 'Enter' || key === ' ') { this.act(this.done ? 'dock' : 'again'); return true; } return false; } if (this.mode === 'brief') { if (key === 'Enter' && document.activeElement?.dataset?.act) return false; /* it presses the card with the focus */ const q = { 1: 'fight', f: 'fight', Enter: 'fight', 2: 'auto', a: 'auto', 3: 'flee', l: 'flee' }[key]; if (!q) return false; this.act(`choose:${q}`); return true; } if (this.mode !== 'plan') return false; const n = this.rows().length, q = { ArrowLeft: 't:-0.5', ArrowRight: 't:0.5', ...(this.cells && { PageUp: 'high:1', PageDown: 'high:-1' }), r: 'hard', h: 'move:hide', o: 'move:over', u: 'move:under', t: 'next', Enter: 'go', ' ': 'on', f: 'on', s: 'split', j: 'join', g: 'scan', b: 'best', d: 'tab:guard', m: 'tab:move', w: 'tab:' }[key.length === 1 ? key.toLowerCase() : key]; if (key >= '1' && key <= '9' && +key <= n) this.sel = +key - 1; else if (key === 'ArrowUp' || key === 'ArrowDown') this.sel = (this.sel + (key === 'ArrowUp' ? n - 1 : 1)) % n; else if (q) return this.act(q), true; else return false; this.msg = ''; this.frame(); this.render(); return true; }
     const [k, q] = a.split(':'); this.ear.order(k, q); if (k === 'again' || k === 'see') { if (this.done) return; this.begin(k === 'see' ? this.hist : null); if (k === 'see') { this.turnNo = 0; this.panel.note('Replay with both ships in sight'); this.runTurn(); } else this.brief(); return; } if (k === 'choose' && this.mode === 'brief') { this.pilot = q === 'fight' ? null : q; if (this.pilot) this.panel.note(NOTE[this.pilot]); this.plan(); return; } if (this.mode !== 'plan') return; if (k === 'tab') { const i = q ? this.rows().findIndex((r) => r.row === q) : 0; this.sel = i; this.msg = ''; this.frame(); this.render(); return; }
-    if (k === 'go') return void this.runTurn(); this.msg = ''; const was = copy(this.P), old = this.price(); this.change(k, q, x); if (['at', 't', 'on', 'split', 'join', 'next', 'aim'].includes(k)) { const o = this.aims(); if (o?.guns) for (const s of this.P.S) if (s.arm === o.arm) s.own = true; } // a pilot has a limit. The order that is too many goes back, and the player hears why
+    if (k === 'ship' && this.b?.many) { const nk = +q; if (this.b.sides[nk] && !this.b.sides[nk].end && this.b.hostile(this.b.sides[0], this.b.sides[nk])) { this.targetK = nk; this.v = this.eyes.see(sight(this.b, 0, this.m.ai?.[nk] || null, nk), this.b); this.P.S.forEach((s) => { s.at = this.nearest(); }); this.frame(); this.render(); } return; } if (k === 'go') return void this.runTurn(); this.msg = ''; const was = copy(this.P), old = this.price(); this.change(k, q, x); if (['at', 't', 'on', 'split', 'join', 'next', 'aim'].includes(k)) { const o = this.aims(); if (o?.guns) for (const s of this.P.S) if (s.arm === o.arm) s.own = true; } // a pilot has a limit. The order that is too many goes back, and the player hears why
     if (this.price() > budget(this.b) && this.price() > old) { this.P = was; this.sel = Math.min(this.sel, this.rows().length - 1); this.msg = `Your pilot can give ${budget(this.b)} orders in one turn. Join some guns, or hold one.`; } this.render();
   }
   change(k, q, x) {
@@ -194,7 +310,7 @@ class Fight {
 
   // ---------- the turn
   runTurn() {
-    let own; if (this.replay) { this.m.next(); own = this.replay[this.turnNo++]; } else { own = this.pilot === 'auto' ? autoOrders(this.b, (v, b) => this.eyes.see(v, b)) : this.pilot === 'flee' ? fleeOrders(this.b, (v, b) => this.eyes.see(v, b)) : this.orders(); this.hist.push(own); } { const F = this.b.sides[1], s = this.v?.foe.shield; this.bias = !this.replay && this.v?.seen === 'now' && s?.has && s.cap ? s.Q / s.cap - F.Q / Math.max(1, this.b.cap(F)) : 0; } /* the film shows their shield as the sensors measure it, with the same error as the plan */ this.light(1); this.b.begin([own, this.m.enemy]); this.t0 = this.b.t; this.ear.mode('film'); this.mode = 'film'; this.clock = this.acc = 0; this.lines = []; this.rules = 0; this.panel.mode('film'); this.who = 0; this.hold = 0; this.fresh = true; this.want = null; this.more = true; this.stage.mark(); this.stage.mark(); if (this.ctx.calm) this.finish();
+    let own; if (this.replay) { this.m.next(); own = this.replay[this.turnNo++]; } else { own = this.pilot === 'auto' ? autoOrders(this.b, (v, b) => this.eyes.see(v, b)) : this.pilot === 'flee' ? fleeOrders(this.b, (v, b) => this.eyes.see(v, b)) : this.orders(); this.hist.push(own); } { const F = this.foeShip(), s = this.v?.foe.shield; this.bias = !this.replay && this.v?.seen === 'now' && s?.has && s.cap ? s.Q / s.cap - F.Q / Math.max(1, this.b.cap(F)) : 0; } /* the film shows their shield as the sensors measure it, with the same error as the plan */ this.light(1); if (this.b.many) { const all = this.b.sides.map((_, k) => (k === 0 ? own : (this.m.ai?.[k] || []))); this.b.begin(all); } else this.b.begin([own, this.m.enemy]); this.t0 = this.b.t; this.ear.mode('film'); this.mode = 'film'; this.clock = this.acc = 0; this.lines = []; this.rules = 0; this.panel.mode('film'); this.who = 0; this.hold = 0; this.fresh = true; this.want = null; this.more = true; this.stage.mark(); this.stage.mark(); if (this.ctx.calm) this.finish();
   }
   finish() { while (this.more) this.tock(); this.close(); }
   tock() { const a = performance.now(); this.stage.mark(); this.more = this.b.tock(); this.rules += performance.now() - a; this.stage.read((e) => { this.tell(e); this.news(e); }); this.big(); }
@@ -207,7 +323,8 @@ class Fight {
   }
   seen() { return this.replay || this.b.sides[0].sees; }
   close() {
-    this.b.end(); this.cost.rules.push(this.rules); const o = this.b.over; if (!o) { if (this.replay && this.turnNo < this.replay.length) return this.runTurn(); if (!this.replay) return this.plan(); } this.mode = 'done'; this.idle = 0; this.panel.note(''); this.panel.mode('done'); if (this.replay) { this.replay = null; return; } const f = this.b.sides[1].ship.name, me = this.b.sides[0].ship.name, win = o.winner === 0, how = o.how, n = this.b.turns; this.ear.end(o.winner == null ? null : win);
+    this.b.end(); this.cost.rules.push(this.rules); const o = this.b.over; if (!o) { if (this.replay && this.turnNo < this.replay.length) return this.runTurn(); if (!this.replay) return this.plan(); } this.mode = 'done'; this.idle = 0; this.panel.note(''); this.panel.mode('done'); if (this.replay) { this.replay = null; return; } const f = this.foeShip().ship.name, me = this.b.sides[0].ship.name, win = o.winner === 0, how = o.how, n = this.b.turns; this.ear.end(o.winner == null ? null : win);
+    if (this.b.many && this.done) { const lines = this.b.sides.map((S) => `${S.ship.name}: ${S.end ? S.end.how : (win === (S.team === 0) ? 'standing' : 'beaten')}`).join('; '); return this.panel.over(win ? 'Victory' : o.winner == null ? 'No winner' : 'Lost', [lines, ...this.sum()], [['dock', 'Go on']]); }
     const [h, t] = o.winner == null ? ['No winner', 'Both ships are out of the fight.'] : win ? how === 'capture' ? ['Captured', `${f} is yours.`] : how === 'leaves' || how === 'breaks off' ? ['Victory', `${f} breaks off and leaves.`] : how === 'arms' ? ['Victory', `${f} has no weapon left.`] : ['Victory', `${f} is out of the fight.`] : this.b.sides[0].flee && how === 'leaves' ? ['Retreat', `${me} gets away. The jump costs ${jump(this.b, this.burn)} kg of nevenite.`] : how === 'capture' ? ['Lost', `They have ${me}.`] : how === 'leaves' || how === 'breaks off' ? ['Retreat', `${me} cannot win and leaves.`] : ['Lost', how === 'arms' ? `${me} has no weapon left.` : `${me} is out of the fight.`];
     if (this.done) return this.panel.over(h, [t, ...this.sum()], [['dock', 'Go on']]); this.panel.over(h, [t, `${n} turns, ${Math.round(this.b.t)} s. You lost ${this.lost[0].length} part${this.lost[0].length === 1 ? '' : 's'}. You saw ${this.lost[1].filter(Boolean).length} of theirs break.`], [['again', 'Fight again'], ['see', 'See it again'], ...(this.own ? [['dock', 'Back to the yard']] : [])]); this.fresh = true; this.who = o.winner === 0 && this.seen() ? 1 : 0; this.hold = 0;
   }
@@ -229,7 +346,7 @@ class Fight {
     if (this.done) { this.idle = Math.min(this.idle, 26); } /* a fight of the world is over one time */ else if (!this.ctx.calm && this.idle > (this.touched ? AGAIN : 11)) { this.begin(); this.brief(); if (!this.touched) this.idle = WAIT; } else if (this.idle < 25) for (const s of this.film.ships) s.u.step(h, true);
   }
   draw() {
-    const film = this.film, g = this.stage, b = this.b, now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(); if (this.mode === 'plan' || this.mode === 'brief') { g.draw(b.t, RATE, false, true); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); film.ships[1].G.visible = !!vis || this.mode === 'done';
+    const film = this.film, g = this.stage, b = this.b, now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(); if (this.mode === 'plan' || this.mode === 'brief') { g.draw(b.t, RATE, false, true); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); if (b.many) { for (let k = 1; k < film.ships.length; k++) film.ships[k].G.visible = !b.sides[k].end?.gone && b.arrived(b.sides[k]) && (b.seesPair(0, k) || this.mode === 'done'); } else film.ships[1].G.visible = !!vis || this.mode === 'done';
     g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [1, 0].map((k) => { const S = b.sides[k]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || vis]; }));
   }
   view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.namesOf(...(this.b?.sides || []).map((q) => q.ship.fleet)), set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, warm: (draw) => this.stage.warm(draw), step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
@@ -242,8 +359,9 @@ export const inField = (place) => make(place);
 // the ship of the rules gets its places in the picture. The numbers of the parts differ between both, so the same kind of part within 1 m is the same one. A part that armed() added has no picture
 export function pictured(ship, seen) { const free = [...seen.parts]; const parts = ship.parts.map((p) => { const i = free.findIndex((q) => q.part === p.part && Math.hypot(q.p[0] - p.p[0], q.p[1] - p.p[1], q.p[2] - p.p[2]) < 1); if (i < 0) return p; const [q] = free.splice(i, 1); return { ...p, sim: q.sim }; }); return { ...ship, spec: seen.spec, parts }; }
 // a fight of the world between two finished ships (play-world.js). place: from arena(). own, foe: { ship, G }: the ship for battle.js, and its model when it comes from a design. Without G the hull names the model. done(battle): one time, when the player goes on
-export async function open(ctx, { place, own, foe, done }) {
-  let over = false; const f = new Fight(ctx, { ...place, ships: [own, foe].map((q) => q.ship.hull || 'own'), ready: [own.ship, foe.ship], lend: [own.G, foe.G] }, { skill: .5, back: () => { if (over || !f.b?.over) return; over = true; done(f.b); } }); f.touched = f.done = true;
+export async function open(ctx, { place, own, foe, all = null, teams = null, done }) {
+  const list = all?.length > 2 ? all : [own, foe];
+  let over = false; const f = new Fight(ctx, { ...place, ships: list.map((q) => q.ship.hull || 'own'), ready: list.map((q) => q.ship), lend: list.map((q) => q.G), ...(teams && { teams }) }, { skill: .5, back: () => { if (over || !f.b?.over) return; over = true; done(f.b); } }); f.touched = f.done = true;
   try { await f.load(); } catch (e) { f.free(); throw e; } f.had = f.stock(); return f.view();
 }
 export const trial = async (ctx, own, place = null) => { const f = new Fight(ctx, place || (own.ship.cls ? 'yard2' : 'yard1'), own); f.touched = true; try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
