@@ -36,5 +36,7 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 9 | Mining page: rating below the text | yes |
 | 10 | Main menus keep moving in the background | yes |
 | 11 | Price of growth in construction: 10.5 days of industry bring a city from 163 days down to 25 | keep the laws, set the price when the research tree is fixed |
+| 12 | The hunt for Demiurge things: does it end when the player gives the thing to one faction? | yes, and that faction becomes a friend |
+| 13 | Can the player retire from a sandbox run before the gate? | yes, but only the gate is the real ending |
 
 Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dialog of 6:30 AM said. The win rates in that dialog (a good player about 79 %, auto 26 %) are the measured ones for 14.5 km, so nothing changed.

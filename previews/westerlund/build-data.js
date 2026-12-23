@@ -31,8 +31,9 @@ export const FLEET = { miner: 3, freighter: 2 };
 // technology: what a tool of level 1, 2 or 3 does, times level 1. The level is fixed on the day the tool is built. light, load: miner. load: freighter. lift: tug. line: refinery. arms: slip of a yard
 export const TECH = { light: [1, 1.6, 2.4], load: [1, 1.5, 2.2], lift: [1, 2, 4], line: [1, 1.6, 2.5], arms: [1, 1.5, 2.2] };
 export const HUB = { near: 5e4, host: 3e5, works: .7, trips: 3 };         // m: a refinery so near to a hub is a part of it. m: how near its station must be. share of the mass that a refinery, station or yard needs to work. trips to the ice in the first fuel of a new hub
-export const SLIP = { yard1: 330, yard2: 900, yard3: 2600, yard4: 5600, home: 2600 }; // m: the longest ship of a slip
-export const ARMS = { yard1: 8, yard2: 16, yard3: 30, yard4: 60 };        // gangs of a yard. While its slip is empty they work at a site
+export const SLIP = { yard1: 330, yard2: 900, yard3: 2600, yard4: 5600, yard5: 330, yard6: 900, yard7: 2600, yard8: 5600, home: 2600 }; // m: the longest ship of a slip. yard5 to yard8: the four sizes again, in a new form
+export const ARMS = { yard1: 8, yard2: 16, yard3: 30, yard4: 60, yard5: 8, yard6: 16, yard7: 30, yard8: 60 }; // gangs of a yard. While its slip is empty they work at a site
+export const SOVYARD = /yard[48]$/;                                         // the id of a Sovereign yard
 export const REACH = 5e6, SEAM = 500;                                     // m: how far a yard sends its gangs. m of seam for one gang
 export const REPLACE = { days: 1, from: 'the home yards' };             // a craft that is lost comes back from there
 // ---------- what each structure needs for each kg of plate, beside its modules: cable, pipes and motors, then gas, wire and paint, then fuel for the first days
