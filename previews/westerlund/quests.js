@@ -14,6 +14,7 @@ import { HAND } from './quests-hand.js';
 import { FRAMES } from './quests-frames.js';
 import { DEMI } from './quests-demi.js';
 export const REWARDS = { crew: ['demi-mind'] };
+import { RUN_FRAMES } from './quests-run.js';
 export const VERBS = ['go', 'talk', 'carry', 'mine', 'salvage', 'tow', 'scan', 'guard', 'disable', 'destroy', 'board', 'wait', 'choose'];
 const faction = (t) => [...now(t)].find((x) => x.startsWith('faction:'))?.slice(8), at = (t) => (now(t).has('kind:place') ? t.id : t.place);
 export const COSTS = { money: 'credits paid or given up', crew: 'people of your crew lost', lives: 'other people lost', hull: 'per cent of your hull', days: 'days lost', load: 'containers lost', bond: 'a role that does not deal with you again', standing: '{ faction: change below 0 }' };
@@ -59,7 +60,7 @@ export function cast(q, world, seed = 0) {
 // A quest with its cast and its numbers, ready to show
 export function make(q, world, seed = 0) {
   const c = cast(q, world, seed); if (!c.ok) return c; const r = random(`${q.id}/${world.seed}/${seed}/numbers`), num = (v) => (Array.isArray(v) ? v[0] + Math.round(r() * (v[1] - v[0])) : v), pay = q.pay === undefined ? 0 : Math.round(num(q.pay) / 100) * 100;
-  const place = (t) => world.things.find((x) => x.id === at(t))?.name || 'open space', say = (text, s = {}) => text.replace(/\{(\w+)(\.at)?\}/g, (_, k, dot) => (dot ? place(c.cast[k]) : k === 'pay' ? pay.toLocaleString('en-US') : k === 'goods' ? { xenotech: 'Xenoform parts', parts: 'machine parts', supplies: 'crew supplies' }[s.goods] || s.goods : ['count', 'days'].includes(k) ? s[k].toLocaleString('en-US') : c.cast[k].name));
+  const place = (t) => world.things.find((x) => x.id === at(t))?.name || 'open space', say = (text, s = {}) => text.replace(/\{(\w+)(\.at)?\}/g, (_, k, dot) => (dot ? place(c.cast[k]) : k === 'pay' ? pay.toLocaleString('en-US') : k === 'goods' ? { xenotech: 'Xenoform parts', parts: 'machine parts', supplies: 'crew supplies', raremetal: 'rare metals', gas: 'gas', electronics: 'electronics', salvage: 'salvaged technology' }[s.goods] || s.goods : ['count', 'days'].includes(k) ? s[k].toLocaleString('en-US') : c.cast[k].name));
   const named = (cost) => ({ ...cost, ...(cost.bond && { bond: c.cast[cost.bond].name }) });
   const steps = q.steps.map((s) => { const z = { ...s }; for (const k of ['count', 'days']) if (k in s) z[k] = num(s[k]); if (s.goods) z.goods = [s.goods].flat()[Math.floor(r() * [s.goods].flat().length)]; const same = q.steps.findIndex((x) => x !== s && x.goods === s.goods && s.goods); return { ...z, same }; });
   steps.forEach((s, i) => { if (s.same >= 0 && s.same < i) { s.goods = steps[s.same].goods; if (q.steps[s.same].count === q.steps[i].count || String(q.steps[s.same].count) === String(q.steps[i].count)) s.count = steps[s.same].count; } delete s.same; s.text = say(q.steps[i].text, s); if (s.options) s.options = s.options.map((o) => ({ ...o, text: say(o.text), cost: named(o.cost), ...(o.later && { later: { ...o.later, text: say(o.later.text), cost: named(o.later.cost) } }) })); }); // the same goods in two steps are the same load
@@ -81,4 +82,4 @@ export function play(m, { choose = () => 0, lost = () => null } = {}) {
   return { done: true, pay: m.pay, ...(m.reward && { reward: m.reward }), costs, later, seen };
 }
 export { describe };
-export const QUESTS = [...HAND, ...DEMI, ...FRAMES];
+export const QUESTS = [...HAND, ...DEMI, ...FRAMES, ...RUN_FRAMES];

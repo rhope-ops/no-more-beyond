@@ -610,7 +610,7 @@ Assumptions (the builder's, easy to change):
 
 - Order: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
 - So "Precursor" and "Demiurge" are the same builders. The gates keep the name Precursor Gates until the Maintainer says more. What the Xenoforms are stays open in every text.
-- Proposal, not decided: the form language The Opening, the crew member Keeper, the 12 technologies and the rule for their use. Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.
+- Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.
 
 ## Hexes hold places, and the fight takes its field from them (the Maintainer, 2026-12-23)
 
@@ -620,4 +620,5 @@ Assumptions (the builder's, easy to change):
 
 ## Demiurge pictures refused (the Maintainer, 2026-12-23)
 
-- "I don't like any of those Demi previews. be serious." All pictures of ruins, worlds, ships, artifacts, the mind and the home world are refused, with the form language The Opening. The rules, the technologies and the quests stay. New: four directions with one finished picture each, at the level of the planets.
+- "I don't like any of those Demi previews. be serious." All pictures of ruins, worlds, ships, artifacts, the mind and the home world are refused, with the form language The Opening. The rules, the technologies and the quests stay.
+- Direction (the Maintainer, 2026-12-23): "the Demi world should be an absolutely massive hyper structure. maybe a ring around an empty gaia planet. be creative. their ships should be ever so reminiscent of XFTs to the point where you can't be sure which one came from which. their ruins all seem like functional, nearly magical places."
