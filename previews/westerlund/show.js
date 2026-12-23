@@ -22,6 +22,7 @@ import { DIRECTIONS, OUT } from './data.js';
 import { RANKS } from './ranks.js';
 import { Governor, screenTime, LIGHT } from './fleet-govern.js';
 import { LEVEL, EASE } from './fx-core.js';
+import { lite } from './lite.js';
 
 const PARTS = ['weapons', 'damage', 'sky', 'charts', 'panels'], IDS = ['c1', 'l1', 'a1', 'c2', 'l2', 'a2', 'c3', 'l3', 'a3'], W = 1920, H = 1080;
 export const GROUPS = { combat: 'Combat', world: 'World', interface: 'Interface' };
@@ -113,9 +114,9 @@ export class Show {
   }
 }
 // the light level (lite.js): hulls with one texture read, no depth drawing before them, no shadows. Safe to call again: it changes only what is new
-function lighten(scenes) { const first = new Set(), all = []; for (const q of scenes) q.traverse((x) => { if (x.isLight) { if (x.castShadow) { x.castShadow = false; LAMPS.add(x); } return; } if (!x.material) return; all.push(x); for (const m of Array.isArray(x.material) ? x.material : [x.material]) if (m.isMeshStandardMaterial && m.userData.u?.uAO) { if (m.userData.first) first.add(m.userData.first); if (!m.defines.LITE) { m.defines.LITE = m.defines.FAR = 1; m.needsUpdate = true; LIT.add(m); } } }); for (const x of all) if (first.has(x.material) && x.layers.mask) { DARK.set(x, x.layers.mask); x.layers.mask = 0; } }
+function lighten(scenes) { const first = new Set(), all = []; for (const q of scenes) q.traverse((x) => { if (x.isLight) { if (x.castShadow) { x.castShadow = false; LAMPS.add(x); } return; } if (!x.material) return; all.push(x); for (const m of Array.isArray(x.material) ? x.material : [x.material]) if (m.isMeshStandardMaterial && m.userData.u?.uAO) { const was = !!m.defines?.LITE; if (!lite(m, true)) continue; /* a film that adds its own effect to a hull keeps the full one */ if (m.userData.first) first.add(m.userData.first); if (!was) LIT.add(m); } }); for (const x of all) if (first.has(x.material) && x.layers.mask) { DARK.set(x, x.layers.mask); x.layers.mask = 0; } }
 // the models are shared with the Ships tab and with the next film, so all of it can go back
-const LIT = new Set(), DARK = new Map(), LAMPS = new Set(), unlight = () => { for (const m of LIT) { delete m.defines.LITE; delete m.defines.FAR; m.needsUpdate = true; } for (const [x, mask] of DARK) x.layers.mask = mask; for (const x of LAMPS) x.castShadow = true; LAMPS.clear(); LIT.clear(); DARK.clear(); };
+const LIT = new Set(), DARK = new Map(), LAMPS = new Set(), unlight = () => { for (const m of LIT) lite(m, false); for (const [x, mask] of DARK) x.layers.mask = mask; for (const x of LAMPS) x.castShadow = true; LAMPS.clear(); LIT.clear(); DARK.clear(); };
 // three.js forgets a shader text with its last material, and makes the program again for the next one. So the first material of each text is not thrown away: it stays, empty, and its program stays with it. One for each text, not one for each film
 function keepShaders(R) { const kept = new Map(), P = THREE.ShaderMaterial.prototype, away = P.dispose; P.dispose = function () { if (!R.properties.has(this)) return away.call(this); const k = `${this.vertexShader}\n${this.fragmentShader}\n${JSON.stringify(this.defines)}`; if (kept.get(k) === this) return; if (kept.has(k) || kept.size > 500) return away.call(this); kept.set(k, this); R.properties.get(this).uniforms = this.uniforms = {}; }; }
 // a still that was made before (one cell of stills/sheets/<element>.jpg, written by sheets.py), or nothing: then the page draws it itself
