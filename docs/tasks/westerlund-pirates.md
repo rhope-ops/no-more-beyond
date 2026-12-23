@@ -12,9 +12,9 @@ Status: reviewed on 2026-12-23 (5 MAJOR, 7 MINOR, all accepted, worked into this
 - `pirates-data.js`: numbers, traits, and the switch `FIRM = null` (later a faction id, a name, a home: then groups do not fight each other, help each other, and stand under one name).
 - `pirates.js`: `step(P, W, L)`. *Mutiny* follows answers 13 and 15: only at very low mood and with an officer who supports it. Some stay loyal: the mutiny can fail; if it wins, the loyal ones go home in boats and tell. Reach: a mind that flees its conversion. ASI and Xenoforms: never. People who only leave at a dock belong to the crew session. *Group:* 1 to 5 ships, the ships of the player count too. Each ship has its captain (name, skill, 2 traits); one leads. *Day:* hide, hunt, sell, move, mend, buy guns with loot (one of `PACKS`), quarrel, split. *End:* caught, destroyed, amnesty, scrap, starved.
 - *Tactics:* demand first, ambush from a hiding place, engines first, cargo or people, run from what is stronger. `styleOf()` gives the words of `battle.js`. Strength is `might` by the faction that built each hull; `clash` takes one faction for a side, so it gets the one that is nearest to the true sum.
-- `law-data.js`, `law.js`: the table below. `tell()` makes reports (boats, stations, fleets at the place, last message) with the delays of the war; `arrive()` opens a case against a *look* (hull and paint), and against a name only if somebody knew it. For the player no second witness: `fromNews(L, C)` reads `C.news` of `leaders-know.js`; standing and the bounty on the player stay there, sentence, fine and pardon are here.
+- `law-data.js`, `law.js`: the table below. `tell()` makes reports (boats, stations, fleets at the place, last message) with the delays of the war; `arrive()` opens a case against a *look* (hull and paint), and against a name only if somebody knew it. The player is one more name. By agreement with the leaders session a crime of the player goes only through `tell()`; the leaders read the events of `arrive()` and ask `wanted()` for the price.
 - `pirates-player.js`: meet, pay, hire, trade, join, lead, take in deserters, inform; `crewSays()`; `outlaw()`.
-- `pirates-war.js`: `W` on the real war. `pirates-try.mjs`: `W` as a light world for many seeds.
+- `join-pirates.js`: both in the one world (contract of claude/westerlund-world), tested on `join-try.mjs`. `pirates-war.js`: `W` on the real war. `pirates-try.mjs`: `W` as a light world for many seeds.
 
 | `W` | in the real war |
 |---|---|
@@ -28,3 +28,11 @@ Status: reviewed on 2026-12-23 (5 MAJOR, 7 MINOR, all accepted, worked into this
 **What can go wrong.** A ship in two lists: one function moves it, a test counts all each day. · No pirates for good, or a flood: inflow follows mood, outflow grows with their number; no hidden refill. · The law knows the truth: `law.js` never gets `P`. · An empty pass in the real war: a test asks for a least number of mutinies and ends. · Farming by the player: each act is a deed, and groups remember it. · Cartoon pirates: plain words, painted-over numbers, no emblem.
 
 **Test, numbers fixed before the code.** Light world, 200 seeds x 2 years: at middle strain 2 to 12 % of all ships are pirates on average, never over 20 %; at high strain never zero for more than 120 days after the first; war, no pay and hunger, each alone, raise the mean at least 1.5 times; calm: under a third of the middle. No group over 5, the player's ships counted. Each end happens. Each ship is in one list on each day. Same crime, other answer by faction. An unseen deed leaves the law the same, byte for byte. Save and load in the middle give the same run. Real war, 4 x 90 days: at least 8 mutinies, 3 ends, ledger exact.
+
+## State, 2026-12-23
+
+Built, as above. No page uses it. Two fresh reviews: the plan (5 MAJOR), the code (9 MAJOR); all accepted, each code fix has a test.
+- **Changed after the code:** the real war is tested over 240 days, not 90. At 90 days it has 17 mutinies but 1 end (3 were wanted): a group lives for half a year or longer. At high strain the plan had no upper bound; the test uses 15 % on average and 35 % at most.
+- Stolen ships get old: no yard takes them. This was added because in the real war they lived for ever.
+- Stand-ins: food and pay of a fleet, the guard of a load, the core of the joined game. A crew that deserts has a captain made here until the crew session gives real people to every ship (today only the crew of the player has a mood).
+- Not built: pictures and screens; the player's own captains who desert; what a firm faction would add (leaders, a home, a law).

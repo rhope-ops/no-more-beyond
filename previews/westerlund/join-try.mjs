@@ -23,6 +23,7 @@ export class Core {
       harm: (id, d) => { if (!w.ships[id] || !(d >= 0)) return false; C.each((q) => { q.ships[id].wear = Math.min(1, q.ships[id].wear + d); }); return true; }, mend: (id, d) => { C.each((q) => { q.ships[id].wear = Math.max(0, q.ships[id].wear - d); }); return true; },
       lose: (id, why) => { const s = w.ships[id]; if (!s || s.state === 'wreck') return false; const e = { ship: id, own: s.own, at: s.at, by: null, pods: 1, why }; C.each((q) => { q.ships[id].state = 'wreck'; }); C.x.say('ship.lost', e); return true; },
       scrap: (id) => { if (!w.ships[id]) return false; C.gone = (C.gone || 0) + 1; C.used += sum(Object.values(w.ships[id].hold), (n) => n); C.each((q) => { delete q.ships[id]; }); return true; },
+      set: (id, o) => { if (!w.ships[id]) return false; C.each((q) => Object.assign(q.ships[id], o)); return true; },
       stand: (a, b, n) => { const k = [a, b].sort().join('|'); C.each((q) => { q.standing[k] = Math.max(-100, Math.min(100, (q.standing[k] || 0) + n)); }); return true; },
       clash: ([a, b], at) => { const p = [a, b].map((l) => sum(l, (id) => might(HULLS[w.ships[id].hull].fleet, w.ships[id]) || 1)), win = C.x.r() < p[0] / (p[0] + p[1]) ? 0 : 1; for (const id of [a, b][1 - win].filter((_, i) => i % 2 === 0)) C.x.lose(id, 'fight'); return { won: win, place: at }; } };
   }
