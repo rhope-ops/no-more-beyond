@@ -329,6 +329,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - DEC, The Congress: "congress ships should have slits open when they use internal weaponry. i hate "division bell" that's an immediate try again. docking with their stations, like the reach, should be unique looking and feeling, as humans do not go inside their structures but their machine bodies can come and go." The station Division Bell is refused.
 - DEC, Golden Federation: "Golden federation ships could be much more intimidating if they ended in wedges/triangles that were midpointed opposed to that "nose down" parrotfish feel." The bow is a wedge with its point at mid-height.
 - DEC, The Congress: "make joint session and plenary's vertices more smooth/seamless when they flow into each other." and "their ships do need some kind of open slits in the rear for engines, unless that white thin light is engine? it's not obvious".
+- DEC, Congress stations: Standing Committee (twenty fused blades) is refused: "standing committee too silly and alien. veers into XFT design language". Front Bench (one block with deep, equal bays) takes its place and waits for a Yes. How the builders read it (not the owner's words): no groups of thin spikes and no uneven heights on work for The Congress.
 - DEC, Jovian Systems Navy: "if you were going to remove the current JSN style B ships, do not. they look distinctive enough from the Congress ships." The Navy keeps set A and set B. The second square set is still built and shown ("no, don't cancel it: show me the 2nd set").
 - DEC, The Congress and the Reach in a fight: "make point of order more symmetrical as a diamond. congress ships and reach ships should be able to have excessive speed and maneveurability as they dont have considerations for normal human crew. reach still has biological needs and components to consider and congress is more vulnerable to electromagnetic weaponry. like JSN it can't vent heat as well in longer fights". Counterplay: a long fight against The Congress and the Navy, and EM weapons against The Congress.
 - DEC, shipyards: "no, the current shipyards in that "yards2.jpg" don't look like 2499 futuristic shipyards but instead something a childish roblox game. they need to be massive, massive things, that aren't as boxy as you have them shown". Both new yards are refused. One yard is made first, several km long; the other factions follow after a Yes.
@@ -347,3 +348,41 @@ How the builders apply it (working text, not a decision of the Maintainer):
   - The Congress: prefers machine bodies, but has nothing against biological humans. It dislikes AI: "it doesnt think it has a soul, and they do". So a digital human controls every body, drone and gun; no AI is on board.
   - Perdition's Reach: forces humans into its collective biomass and uses any tool to do so, but has no robots inside its ships.
   - No More Beyond: xenohumans, robots and AI, each with its own purpose.
+
+## Kinds of crew: one strength, one price (the Maintainer, 2026-12-22)
+
+- DEC, the principles: "1. baseline humans are more susceptible to effects than others 2. xenohumans are apex humans 3. metahumans are adapted to space environments, and can tolerate g-forces and heat better 4. cybernetic humans are adapted to spaceships, with less tolerance for heat 5. robots are all-rounders".
+- DEC, on three choices: "1rec 2slower, dont gain proficiency over time at skills. 3rec". So:
+  - Xenohumans have no weak side in the body. Their limit is number and cost: few, and hard to replace.
+  - Robots do every job, but slower, and they never get better at a skill. All other kinds learn from service.
+  - Metahumans take very high g for a short time, then their living parts are hurt. The Congress has no such limit.
+- Start values, 1 (poor) to 5 (best). They are the builder's proposal and tests may change them; the order between the kinds stays.
+
+| Kind | G-force | Heat | Radiation | Electric pulse | Skill at start | Speed of work | Learns | Easy to replace |
+|---|---|---|---|---|---|---|---|---|
+| Baseline human | 1 | 2 | 1 | 5 | 3 | 3 | yes | 5 |
+| Xenohuman | 3 | 3 | 3 | 5 | 5 | 4 | yes | 1 |
+| Metahuman (the Reach) | 4 | 4 | 4 | 3 | 4 | 3 | yes | 2 |
+| Cybernetic human | 3 | 1 | 2 | 2 | 5 at a station, 3 elsewhere | 5 at a station, 3 elsewhere | yes | 2 |
+| Robot | 4 | 3 | 5 | 1 | 3 | 2 | no | 4 |
+| Digital human (The Congress) | 5 | 2 | 5 | 1 | 4 | 4 | yes | 3 |
+
+## Hull paint (the Maintainer, 2026-12-22)
+
+- DEC: "i want to see ships painted/colored now. JSN puts inscrutable geometric designs on their hulls, GF puts elaborate painted designs, Exun puts EXUN followed by ship designation and number like EXUN XXX9443 (XXX shorthand for ship class). Reach has unique "warpaints" designed by their pilots, Congress has nothing at all, NMB has stark lines".
+- "EXUN" is the mark on the hull. In all other visible text the name stays Extrasolar Union.
+- The Spacers Guild is not named in the order. The builder's proposal, until the owner says more: hand-made family marks over the old colors of the parts.
+
+## The Federation has too much gold (the Maintainer, 2026-12-22)
+
+- DEC: "golden federation is now too gold. should be strong accents and contrasts, not overwhelming gold". This limits the earlier order for more gold: the hull is dark, and gold is an accent on edges, bow points and frames.
+
+## Spacers bows, page layout, structures (the Maintainer, 2026-12-22)
+
+- DEC: "many of the new spacers guild ships lost their charm and look too aggressively militant now. i asked for the old version of 2 ships to be saved and want to see the noses fair share, long credit, and hundred cousins to be reverted. "enough" is perfect." So: round old bows on the new bodies of these three; Enough stays; every ship of set A stays.
+- DEC, page: "remove the "new designs" tab and instead have each faction's ships be divided up by size, then category/archetype, then variants thereof."
+- DEC, page: "for non-ships, the next tab is "structures" by size and then category/archetype and variants thereof. i should be able to click on an entry and see it in various states, like construction start to finish, death, etc."
+
+## Intelligence (the Maintainer, 2026-12-22)
+
+- DEC: "have survivors of combat report strategies and fleet compositions back to their faction for construction of new ships and modification of fleets for strategic/tactical edge in future encounters. simultaneously, surveillance of enemy fleets might push another faction to intercept/interdict a fleet if they can defeat it to current fleet comp."

@@ -13,7 +13,9 @@ const leaf = (k, x, z, y0) => k.at(0, y0, 0, (k) => { const l = 13.6, h = 3.6, w
 const body = (k) => { leaf(k, 1.1, 1.75, -.75); leaf(k, -1.1, -1.75, .35);
   bar(k, -.6, -1.75, 0, 12.4, .5, 2.4, 'hull2', B); for (const x of [-6.4, -.7, 4.6]) bar(k, x, -.2, 0, .5, 2.6, 2.4, 'hull2', B); // keel and frames
   // the pod: a closed box on shock legs. A cable as thick as an arm goes from it to the reactor: the pilot is a part of the craft
-  k.loft([[-.2, .72, .7, .85], [.1, .95, .95, .85], [3.9, .95, .95, .85], [4.3, .7, .7, .85]], SQ, '#4a4f57', M.hull); for (const y of [-.12, 1.82]) bar(k, 2, y, 0, 3.6, .06, 1.3, 'fold', COLD); for (const x of [.7, 3.3]) k.loft([[x - .09, 1, 1, .85], [x + .09, 1, 1, .85]], SQ, 'dark', M.bare); bar(k, 1.95, 1.9, 0, 1.1, .1, .9, 'hull', B); k.strut([-.2, 1.2, .3], [-5.6, 1.2, .3], .13, 'gun', M.bare, 5); k.strut([-.2, 1.2, -.3], [-5.6, 1.2, -.3], .13, 'gun', M.bare, 5);
+  k.loft([[-.2, .72, .7, .85], [.1, .95, .95, .85], [3.9, .95, .95, .85], [4.3, .7, .7, .85]], SQ, '#4a4f57', M.hull); for (const y of [-.12, 1.82]) bar(k, 2, y, 0, 3.6, .06, 1.3, 'fold', COLD); for (const x of [.7, 3.3]) k.loft([[x - .09, 1, 1, .85], [x + .09, 1, 1, .85]], SQ, 'dark', M.bare); k.strut([-.2, 1.2, .3], [-5.6, 1.2, .3], .13, 'gun', M.bare, 5); k.strut([-.2, 1.2, -.3], [-5.6, 1.2, -.3], .13, 'gun', M.bare, 5);
+  // the roof: a third slab, flush with the port one. It closes the craft from above. A cold square shows the hatch over the pod
+  { const x0 = -7, x1 = 5.7, y = 2.02, z = 1.16; bar(k, (x0 + x1) / 2, y - .1, 0, x1 - x0, .3, z * 2, 'hull', B); for (const e of [-1, 1]) bar(k, (x0 + x1) / 2, y + .04, e * (z - .03), x1 - x0, .07, .08, '#6a7480', EDGE); for (const x of [x0, x1]) bar(k, x, y - .1, 0, .06, .32, z * 2, '#6a7480', EDGE); for (const e of [-1, 1]) { bar(k, 2.4 + e * .6, y + .06, 0, .05, .02, 1.3, 'fold', COLD); bar(k, 2.4, y + .06, e * .62, 1.2, .02, .05, 'fold', COLD); } }
   // eyes of the pilot: four lenses in the step of the bow
   bar(k, 6, 1.1, 0, 2.4, .7, 1.5, 'hull2', B); for (const [y, z] of [[1.25, -.45], [1.25, 0], [1.25, .45], [.95, 0]]) bar(k, 7.21, y, z, .04, .16, .26, 'lens', [.1, .3, .5, 0]);
   // tanks and reactor
@@ -23,7 +25,7 @@ const body = (k) => { leaf(k, 1.1, 1.75, -.75); leaf(k, -1.1, -1.75, .35);
   for (const [x, y, z] of TUBE) { bar(k, x + .14, y, z, .12, .56, .56, '#4a4f57', M.bare); bar(k, x + .21, y, z, .03, .4, .4, 'void', M.void); } // one missile in each slab
   // drive: one slit across the stern between the slabs
   bar(k, -7.4, .1, 0, 1.6, 3.4, 2.3, 'hull2', B); k.loft([[-8.7, 1.0, 1.6, .1], [-7.8, .8, 1.3, .1]], SQ, 'dark', M.hot, { open: true, smooth: false }); k.loft([[-8.7, 1.08, 1.75, .1], [-7.6, 1.15, 1.85, .1]], SQ, '#4a4f57', M.bare, { open: true, smooth: false }); for (const y of [-.8, .1, 1]) bar(k, -8.22, y, 0, .04, .34, 1.4, 'engine', M.glow);
-  for (const [x, y] of GRIPS) { bar(k, x, 1.95, 0, .9, .9, 2.4, 'hull2', B); bar(k, x, 2.5, 0, .6, .5, .5, '#4a4f57', M.bare); } };
+  for (const [x, y] of GRIPS) { bar(k, x, 2.38, 0, .6, .76, .5, '#4a4f57', M.bare); } };
 const CRAFT = { box: [-8.8, 8, -2.7, 2.8, -2.55, 2.55], grips: GRIPS, draw: body };
 const fighter = (k) => { stamp(k, body); k.info.eye = [2.4, .95, 0]; k.info.look = [1, 0, 0]; k.info.grips = GRIPS.map(([x, y]) => [x, y, 0]); k.marks.bridge = [2, .85, 0]; k.marks.reactor = [-7, .1, 0]; k.mod('bridge', 'Pilot pod', 2, .85, 0, 1.1); k.mod('reactor', 'Reactor', -7, .1, 0, 1.2); for (const z of [-.6, .6]) k.mod('tank', 'Tank', -3.3, .15, z, .6);
   k.mod('gun', 'Spine railgun', 1, GUN.y, 0, .8); k.mouth('spine', GUN.x + GUN.l + .02, GUN.y, 0, .1, { in: 3 }); k.mod('missiles', 'Missile tube', 5, .9, 0, .8); k.mods.at(-1).n = 2; for (const [x, y, z] of TUBE) k.mouth('tube', x + .24, y, z, .22, { in: 2.4 }); for (const y of [-.7, .9]) k.exhaust(-8.5, y, 0, .5, 1.2); };

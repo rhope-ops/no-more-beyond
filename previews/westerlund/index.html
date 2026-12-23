@@ -16,7 +16,7 @@
 <header>
   <h1>Westerlund shipyard</h1>
   <nav id="tabs" aria-label="Sections">
-    <button data-tab="ships">Ships</button><button data-tab="combat">Combat</button><button data-tab="world">World</button><button data-tab="interface">Interface</button><button data-tab="music">Music</button><button data-tab="sounds">Sounds</button>
+    <button data-tab="ships">Ships</button><button data-tab="structures">Structures</button><button data-tab="combat">Combat</button><button data-tab="world">World</button><button data-tab="interface">Interface</button><button data-tab="music">Music</button><button data-tab="sounds">Sounds</button>
   </nav>
   <div id="top"><p id="saved" role="status"></p><p>Finish: 1 rework, 2 improve, 3 perfect</p></div>
 </header>
@@ -26,9 +26,10 @@
       <p id="nocard" hidden>This browser draws without your graphics card, so the page is slow. In the browser settings, search for “graphics acceleration”, turn it on, then restart the browser.</p>
       <h2>Factions</h2><div id="fleets" class="list"></div>
       <p id="about"></p>
-      <div id="kindbox"><h2>Show</h2><div id="kinds" class="seg"></div></div>
-      <div id="sizebox"><h2>Size</h2><div id="classes" class="seg"></div></div>
-      <h2>View</h2><div id="views" class="seg"><button data-view="nine">All</button><button data-view="one">One</button><button data-view="size">Sizes</button></div>
+      <h2>Size</h2><div id="sizes" class="list"></div>
+      <div id="typebox"><h2>Type</h2><div id="types" class="list"></div></div>
+      <h2>View</h2><div id="views" class="seg"><button data-view="nine">All</button><button data-view="one">One</button><button data-view="size">True size</button></div>
+      <button id="extra">Module guide</button>
     </aside>
     <div id="stage">
       <canvas id="gl" tabindex="0" role="img" aria-label="Three-dimensional ships. Drag or use the arrow keys to turn, scroll or use plus and minus to zoom."></canvas>

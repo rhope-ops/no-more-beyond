@@ -4,8 +4,10 @@ import { holds } from './yard.js';
 import { bodiesA, farA } from './reach-a.js';
 import { bodiesB, farB } from './reach-b.js';
 import { craftC, farC } from './reach-c.js';
+import { rolesA, farR } from './reach-r.js';
+import { rolesS, farS } from './reach-s.js';
 const next = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => ['ship' + (+k.slice(4) + 4), v])); // the second family stands behind the first: ship5 to ship8 are B ship1 to ship4
 export { pal, look };
 export const langs = { P: ['Living Hull', 'The pilot is the ship. Bone bands over living tissue, thick bone over the core, the reactor and the drive.'] };
-export const models = { P: { ...bodiesA, ...next(bodiesB), ...craftC } }, far = { P: { ...farA, ...next(farB), ...farC } };
+export const models = { P: { ...bodiesA, ...next(bodiesB), ...craftC, ...rolesA, ...rolesS } }, far = { P: { ...farA, ...next(farB), ...farC, ...farR, ...farS } };
 holds(models, { Pship1: [17, 10.3, 1, 2.8, 0, 3], Pship2: [66, 26.3, 1, 5.6, 0, 4], Pship3: [161, 60.5, 1, 8.4, 0, 8], Pship5: [18, 11.4, 1, 2.8, 0, 3], Pship6: [104, 41, 1, 5.6, 0, 4], Pship7: [222, 100, 1, 8.4, 0, 8] });
