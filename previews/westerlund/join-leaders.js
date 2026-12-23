@@ -79,6 +79,7 @@ export default {
     'crime.known'(w, my, x, e) { run(w, my, x, null, (C, war) => report(C, war, { ...e, day: e.on ?? e.day })); }, 'rescue.fact'(w, my, x, e) { run(w, my, x, null, (C, war) => report(C, war, e)); },
     'hunt.given'(w, my, x, e) { if (e.by !== 'leaders' && knows(my, e.to)) run(w, my, x, e.to, (C, war) => { if (!C.me.holds.length) C.me.holds = [e.thing ?? 'thing']; give(C, war, e.to); }); },
     'gate.debt'(w, my, x, e) { if (knows(my, e.faction) && e.credits > 0) { my.C.me.money = 0; charge(my.C, e.faction, e.credits); } },
+    'gate.paid'(w, my, x, e) { const D = knows(my, e.faction) ? my.C.debts[e.faction] : null; if (D && e.credits > 0) { D.sum = Math.max(0, Math.round(D.sum - e.credits)); if (!D.sum) delete my.C.debts[e.faction]; } }, // the money went by x.pay already
     // the campaigns
     'story.begin'(w, my, x, e) { const C = my.C; if (KIND[e.body]) C.me.body = KIND[e.body]; if (e.leaders) C.start = { ...C.start, ...e.leaders }; if (!C.fs.includes(e.faction)) { C.me.of = C.me.sworn = null; my.side = w.me.faction ?? null; return; } C.me.of = C.me.sworn = my.side = e.faction; },
     'story.end'(w, my, x, e) { if (e.end === 'stay') stay(my.C); }, // from here on the routes of the sandbox are open
@@ -95,6 +96,8 @@ export default {
     back: act((C, war, o) => back(C, o.f, o.side, o)), dig: act((C, war, o) => dig(C, o.f, o.side)), expose: act((C, war, o) => expose(C, o.f, o.side)), incite: act((C, war, o) => incite(C, o.f, o.a, o.b, o)),
   },
   asks: Object.fromEntries(Object.entries({
+    // what the player owes to the faction f: { sum, by: the last day, loan } or null. Without f: all of them, { f: … }. This is the only book of debts
+    debt: (w, my, q) => { const d = (D) => (D ? { sum: D.sum, by: D.by, loan: !!D.loan } : null); return q.f != null ? d(knows(my, q.f) ? my.C.debts[q.f] : null) : Object.fromEntries(Object.entries(my.C.debts).map(([f, D]) => [f, d(D)])); },
     // what the crew could tell the faction f: [{ id, kind, d, matters, secret }]. Only what the player knows, held back on an earlier visit
     kept: (w, my, q) => (knows(my, q.f) ? kept(renew(my.C), warOf(w, my, { ask: () => null, near: () => null }), q.f) : null),
     // the great structures: { will, spare, aim, shares, by }, and likes for the Spacers. A wish of the leaders. null: they are not here
