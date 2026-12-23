@@ -1,6 +1,6 @@
 // Third drawings: three new yard forms each for the Golden Federation and the Spacers Guild. For one picture sheet; the page does not load them. The owner chooses before anybody builds them in full.
 // What the approved works share, and what each form here keeps: one thin axis or one clear figure, large calm bodies that repeat, and docks with ships between them. No closed lump, and no flat ship shape.
-import { hull, BARE, WARM, COLD, RED, GREEN, U, mix, clamp, add, sub, lerp, unit, cross, skin, strut, girder, laceGirder, chip, lathe, sheet } from './works-form.js';
+import { hull, BARE, WARM, COLD, RED, GREEN, U, mix, clamp, add, sub, lerp, unit, cross, skin, strut, laceGirder, lathe, sheet } from './works-form.js';
 import { plan, hoop, jib } from './works-uic.js';
 import { UP, X, Z, V, kit, hide, street, goliath, berth, sparks, GFD, GC, GM, GW, edge, spireBlade, SPC, SC, FAM, SM, SW, SG } from './works-mass.js';
 const out = (a) => V(a, 1), side = (a) => [Math.cos(a), 0, -Math.sin(a)], T3 = Math.sqrt(3);
@@ -105,7 +105,6 @@ function spcStair(k) { const q = kit(k, SD, { far: 4300, skin: SM, fine: 90, dee
     if (h) inDock(q, h, w === 'half' ? H.a : H.b, at(t, R(t) + 60), d, UP, { cl: 30, deep: 36 }); lamp(at(t, R(t) * .7, 460), WARM, 3.4, 640); lamp(at(t, R(t) * .7, -460), COLD, 2.8, 600); }
   lathe(k, [0, 0, 0], [[-5000, 8], [-4600, 60], [-4500, 230], [-4050, 250], [-3950, 90], [-3300, 110], [-3000, 300], [2700, 260], [3050, 330], [3250, 330], [3400, 120], [4200, 60], [5200, 6]], 28, (i, j) => HUL[(i + 4 + (j >> 2)) % 4], SW); dome(q, 3255, 470);
   for (let i = 0; i < 5; i++) { const a = i / 5 * U; for (let e = 0; e < 3; e++) sheet(k, [V(a, 90, -3380 - e * 190), V(a, 620, -3420 - e * 190), V(a, 620, -3580 - e * 190), V(a, 90, -3550 - e * 190)], side(a), 3, MID, [.6, .3, 0, 1]); } q.dot([0, 5210, 0], RED, 13, 1); q.dot([0, -5010, 0], RED, 10, 1); ship(H.a, V(.9, 4900, -600), side(.9)); k.mod('reactor', 'Reactor', 0, -4270, 0, 250); k.marks.reactor = [0, -4270, 0]; }
-void [clamp, girder, chip, X, SW];
 
 const g = { pal: GFD.pal, look: GFD.look }, s = { pal: SPC.pal, look: SPC.look };
 export const three = { gy2: { ...g, name: 'High Quay', make: gfdArrow }, gy3: { ...g, name: 'Triple Crown', make: gfdTower }, gy4: { ...g, name: 'Coronation', make: gfdCrown }, gy5: { ...g, name: 'Victory Gate', make: gfdGate }, sy3: { ...s, name: 'Round Table', make: spcWheel }, sy4: { ...s, name: 'Shade Tree', make: spcShade }, sy5: { ...s, name: 'Long Stair', make: spcStair } };
