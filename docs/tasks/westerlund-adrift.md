@@ -1,42 +1,28 @@
-# Westerlund: people adrift, what comes after the fight (plan, 2026-12-23)
+# Westerlund: people adrift, what comes after the fight (plan, version 2, 2026-12-23)
 
-**Status:** plan, waits for its fresh review. Order: coordinator, 2026-12-23 ("people adrift after a fight: rescue them, or leave them, with results"). Split agreed with the boarding session: the field is theirs (`adrift.js`, plan `westerlund-spill.md`), the world after it is mine. Words of the Maintainer: `westerlund-decisions.md`, "people in open space", and "depends."
+**Status:** version 1 had a fresh review (8 MAJOR, 4 MINOR); all are worked into this text. Order: coordinator, 2026-12-23. The field belongs to the boarding session (`adrift.js`, plan `westerlund-spill.md`), the world after it to me. Words of the Maintainer: `westerlund-decisions.md`, "people in open space", and "depends."
 
-**Problem.** After a fight `aftermath(b)` says for each person who went out: saved, taken, left or dead. The world hears nothing of it. People of others whom the player took on board vanish, and nobody can act on people who were left alive.
+**Problem.** `aftermath(b)` says for each person who went out: saved, taken, left or dead. The world hears nothing of it: people of others on board vanish, people left alive too, and no deed counts.
 
-**Input.** In my `look()`: `q = aftermath(b)`; into `e.ships[id].rescue`: `fate` (their word where it is not null, else mine from `boats()`), `adrift` = lines with `side` or `by` of this side: `{ who, side, id, fleet, kind, name, state, by, what, inside, hurt, air }`. In a group only the first ship of a side carries the list, so nobody is counted two times.
+**Designs, simplest first.** A. Only words and a change of standing: no choice after the fight. B. *Guests*: a small list in my state until a port, and the choice is there. C. Full persons in the crew system: a second crew. **Choice: B.**
 
-**Designs, simplest first.**
-A. Only words: a line in the log and a change of standing. Cheap, but no choice after the fight.
-B. *Guests*: people of others on board are a small list in my state until a port; there the player chooses. People left alive become a call that lives for hours. Uses `answer()`, `fate()`, `feel()`, which exist.
-C. Each guest is a full person in the crew system, with needs and mood. Rich, but it is a second crew, and prisoners have a home there already (`cells`).
-**Choice: B**, and a prisoner goes to `cells` of the crew system, not to my list.
+**1. Input.** The page asks the player on the field and calls `aftermath(b, choice)` once, before `looks()` (boarding session, in `game-fight.js`). My `look()` only reads `b.after`; when it is missing, there is no list and all is as today. The full list and the deeds go one time into the first ship of the side of the player: `rescue: { fate, adrift, deeds }`. `fate`: their word where it is not null; mine from `boats()` only for a lost ship.
+The owner of a person is the owner of the ship in the world, not `fleet` (the builder of the hull). I note the owners at `fight.start`; a pirate stays `pir`.
+**2. Who becomes a guest.** Only lines of people from the other side, `state: taken`, `by` = side of the player, `inside: false`. Captives out of a taken ship (`inside`) stay with the crew system, which makes prisoners for each taken ship already. Own people: only `fate`.
+Each guest: `{ id, f, kind, name, hurt, held, aim, day }`. `aim` = `what` of the field. `held` = all but `save`. I say `guests.new { guests }`. Another system can take some: it says `guests.took { ids, why }`, and only then I drop them (crew: recruit, join, convert; research: study; economy: food). When nobody listens, they stay guests, and the port decides.
+**3. Room:** 8, 16, 24, 24 by class. Who has no place goes into a pod with a beacon: a call as those of `ship.lost`. The ship is lost or taken: the guests are in pods too, a call in that hex. The player changes the ship: they come along.
+**4. At a port that lets the player in:** act `guests { f, how }` for all of one owner. `view.rescue.guests` = for each owner: number, names, hurt, held, days, and each `how` with `{ ok, why, cr, says }`; the page shows only that.
+| how | where | money | fact |
+|---|---|---|---|
+| free | any port not at war with them | 0 | `rescued` |
+| fee | their port or a friend of theirs, not `held` | 300 each | `help`, smaller than `rescued` |
+| ransom | the same ports, `held` | 600 each | `robbed-pod` |
+| hand | port of an enemy of theirs | 1,200 each | `handed-over` |
 
-**1. Who becomes what** (only lines with `by` = the side of the player, and people of another side):
-| `what` on the field | after the fight |
-|---|---|
-| save | guest |
-| exchange, ransom | guest, marked as a prisoner: the port of their people pays |
-| recruit | event `crew.join`; if the crew system refuses: guest |
-| convert, join, repair, study, keep, food | event `people.taken { what, people }`; the crew, research and economy systems decide. Nobody hears it: guest, and food never becomes a gain by itself |
-Own people who were saved: only `fate`, the crew system does the rest.
+Pirates: only `hand` (any port: 300 each, no thanks from pirates) or `free` (no fact).
+Money comes only from the purse of the one who pays, never from nothing; an empty purse pays nothing, and the screen says so first. One owner pays for at most 10 people in 90 days, then only `free` is left. After 60 days the guests leave at the next port as `free`, without a fact; so nobody is stuck with a full list.
+**5. Left alive** (`state: left`, 1 to 6 h of air). The world steps in days, and no finder can come in 6 h (measured by the review: 9 % at the least distance). So only the player can still save them, on the same day: a call `{ hex, f, n, kinds, day, until: day }` of people of the other side. Its boat is built from `n` and `kinds` (today a call has 5 people at most and one kind: that is repaired with it). Who waits a day finds nobody alive. Calls of one hex and one owner become one.
+**6. Deeds.** I say them: for each kind and owner one `rescue.fact` at `fight.end`, with the number of people: save → `rescued`, shoot → `murder`, left → `left-to-die`, refused → nothing. The later choice at a port is a fact of its own, but `free` after `save` is not said again: one rescue, one thanks.
 
-**2. Guests.** `my.guests = [{ f, kind, name, hurt, held, day }]`, at most 24 (a small ship 8, by class). No room: the rest goes into a pod with a beacon, so it becomes a call. They cost nothing until the supply system asks (`asks guests -> n`). When the ship is lost, they are in the pods with the others and go home. When another ship is boarded, they come along.
-**3. At a port that lets the player in** the act `guests { f, how }`, one choice for all of one faction:
-- `free`: any port that is not at war with them. Standing with them as for a pod (`FEEL.rescued`), each 10 people count one time more, at most 3.
-- `fee`: only at a place of their own or of a friend of theirs: `REWARD.other` for each, a third of the standing.
-- `ransom`: only for `held`: 2 x the fee, no thanks, standing down as `robbed`.
-- `hand:<f>`: to an enemy of theirs who is the owner here: money and standing as `answer()` has it.
-After 60 days without a choice they leave at the next port by themselves, as `free` without thanks. So the list never stays full.
-**4. Left alive** (`state: left`, air of 1 to 6 h: machines and Congress bodies). One entry for each hex and faction in `my.calls`: `{ hex, f, n, kinds, day, until: day, hours }`. The player who is still there can answer it, as any call. At the next day `R.fate` decides with who is really near; a finder who needs more than `hours` comes too late. No new ship and nobody out of nothing.
-**5. Deeds.** What was done on the field is said by the fight (their `deeds`), never by me. I say `rescue.fact` only for the choice at the port. One deed, one fact.
-**6. Not mine:** air, boats, shooting, the Reach in the fight, the picture, how many die.
-
-**What can go wrong.**
-- *A money press:* sink a ship, sell its crew. The fee comes from the purse of the faction, only for people who really lived, and an attack is a crime already. Test: a year of it earns less than trade.
-- *People two times:* as crew and as guest. Test: out = saved + taken + left + dead, and guests + prisoners + joined + calls = taken + left.
-- *The save grows:* limits of 24 guests and 12 calls.
-- *An old save:* version 3 of my state adds `guests: []`.
-- *Their code changes:* one function `after(q, k)` reads it; without `adrift.js` or a fight without a list everything is as today.
-
-**Test** (`join-rescue.test.mjs`): each row of the table with a made list; each choice at right and wrong ports; no room; loss of the ship with guests; 60 days; a call of hours with and without a finder; 40 real fights through `aftermath` with the two sums above; the money test; old save; guard mode, books, one seed one game.
+**What can go wrong.** A money press (limit, purse, test) · people two times (each person has an id; test by id) · the save grows (24 guests, 12 calls) · old saves (version 3 adds `guests: []`, `paid: {}`) · deeds two times (the boarding session says none).
+**Test.** Each row with a made list · 40 real fights: each foreign `who` that is taken, by id, is exactly one of guest, call, taken over · nobody listens; somebody takes some · leaders on: fee thanks less than free · 12 people left · a pirate in a Union hull brings no thanks of the Union · own ship lost and taken · an empty purse · a year of selling crews earns less than trade, also at war · 60 days · old save, guard mode, books, one seed one game.
