@@ -726,3 +726,5 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
   2. Overcomplicated: 12 goods with processing chains, and loyalty on top of morale and traits. Keep the depth, but show one number and its cause, such as "42 days of supplies" or "will probably obey".
   3. Worth making deeper: exploration, piracy, Xenoform behavior, and using terrain in fights.
 - "when ships are broken open and modules cracked I want to see crew spill out into space"
+- "some factions can capture crew lost that way, for instance. I want the Reach to enjoy ripping open ships to pull out crew for consumption."
+  So: people adrift can be rescued, captured or left, by each side in its own way. The Reach aims at crew parts, tears them open, holds the ship and takes the people as food. This changes how the Reach fights (it wants people more than wrecks), what it gains (food and growth) and how others fear it. Shown by what happens at a distance and by what is missing afterwards, not by close pictures of wounds.
