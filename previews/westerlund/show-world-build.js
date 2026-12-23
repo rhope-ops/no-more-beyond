@@ -5,6 +5,7 @@ import { Works, RATE, DAY, NAMES, BUILD } from './build.js';
 import { DOCK, START, FIELD } from './build-data.js';
 import { Quarry } from './build-mine.js';
 import { model, purge, SiteView, Fleet, Glints } from './build-view.js';
+import { race } from './build-race.js';
 
 const FACTION = 'exu', KEY = { station: '-A-station1', yard: '-Y-yard1', ship: '-P-role3', fort: '-D-def1' }, ID = (k) => FACTION + KEY[k], INK = 'text-shadow:0 0 12px #000,0 0 4px #000';
 const tons = (kg) => (kg < 1000 ? `${Math.round(kg)} kg` : `${Math.round(kg / 1000).toLocaleString('en-US')} t`), day = (t) => `Day ${(t / DAY + 1 - .5e-9 | 0)}`, box = (css, html = '') => { const e = document.createElement('div'); e.style.cssText = `position:absolute;color:#e9e7e1;font:500 26px/1.35 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;${css}`; e.innerHTML = html; return e; };
@@ -88,6 +89,7 @@ export const build = {
   versions: {
     c1: ['From the first beam', 'One rock becomes an outpost. Freighters bring the plate, tugs fly in the sections, an attack breaks pieces off, and the crews repair them.', (ctx) => month(ctx)],
     c2: ['Open to everybody', 'The Ultramarine Interstellar Combine builds an outpost of white plate. People of every kind do all the work: no robot and no AI. An attack breaks it, and they build it again.', (ctx) => month(ctx, 'uic')],
+    c3: ['Early and late', 'The same city two times on one clock. Left: the first fleet of a faction. Right: the same faction after it has built refineries, a yard, craft and tugs. Attack its outpost, and the refineries stop.', (ctx) => race(ctx, sky)],
     l1: ['One seam', 'A tug brings in a section, and a crew in suits closes the seam.', seam],
     a1: ['The ledger', 'An orbital gun grows from its needle to its disk. You set the speed, hold the plate, send goods or attack.', ledger],
   },

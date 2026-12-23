@@ -3,6 +3,7 @@
 //              { k: 'ship', id, key, seed, m, v, t0, phase, own } m: 16 numbers, where the ship is at time t0. v: its speed. phase: 0 to 1, so that the ships do not all step at one moment. own: false when another thread has the damage of this ship
 //              { k: 'hit', id, w, r, d, step }                    a weapon goes in at this step. r: 0 to 1 picks the hull cell. The cell is picked here, so a late message never changes the fight: pieces, cells, blasts and fires. Only the way of a flying plate can differ, because a plate sees the broken ships of its own thread and the others as whole
 //              { k: 'drop', id }                                  the ship leaves the battle
+//              { k: 'clear' }                                     no plate flies any more: a new fight begins
 // Out (run):   one packet { f, n, ev } for all steps up to time t. f and n are flat lists, so they move between threads without a copy; give() takes them back. The page reads them with read()
 // A ship that nobody has hit has no simulation at all: the page turns its wheels and guns by itself.
 import { Sim, STEP, WEAPONS, cleanSpec } from './sim.js';
@@ -10,7 +11,7 @@ import { body as rigid, LIMIT } from './collide.js';
 import { Solids, LIMITS, leg } from './fx-bounce.js';
 import { FRONT, load } from './blast.js';
 export { STEP };
-export const PIECE = 9, POD = 7, RIB = 13, HEAD = 10, SPHERES = 8; // numbers for one piece: id, turn (4), place (3), power. For one pod: place, direction, burn. For one torn frame: cell, matrix (3 x 4)
+export const PIECE = 9, POD = 7, RIB = 13, HEAD = 10, SPHERES = 4; // numbers for the ball round all pieces: middle, radius. For one piece: id, turn (4), place (3), power. For one pod: place, direction, burn. For one torn frame: cell, matrix (3 x 4)
 const HOT = 8, CALM = 3;              // steps after the last break in which each step looks for collisions, and how many steps one look covers after that
 LIMITS.reach = 1500; LIMIT.work = 2500;                   // half of what one ship alone may look at in a step: here many ships break together
 const RIBS = 40;                    // cells that get torn frames in one step of one ship. The flash hides the wait
@@ -27,6 +28,7 @@ export class Host {
   take(o) {
     if (o.k === 'class') { this.kinds.set(o.key, { ...o, lists: [o.hull] }); return; }
     if (o.k === 'ship') { const K = this.kinds.get(o.key), s = { ...o, K, m0: o.m, m: Float64Array.from(o.m), sim: null, n: 0, at: 0, hits: [], held: null, r: dice(o.seed * 31 + 7), r2: dice(o.seed * 17 + 3), /* for things that depend on which plates fly now: they must not move the numbers of the fires */ walls: [] }; this.ships.set(o.id, s); s.solid = { key: K, lists: () => K.lists, matrix: () => s.m, sim: () => (s.live ? s.sim : null) }; this.solids.add(s.solid); this.move(s, this.t); return; }
+    if (o.k === 'clear') { this.solids.clear(); return; }
     const s = this.ships.get(o.id); if (!s) return; if (o.k === 'hit') { s.hits.push(o); if (s.hits.length > 1) s.hits.sort((a, b) => a.step - b.step); } else if (o.k === 'drop') { this.ships.delete(o.id); this.solids.list = this.solids.list.filter((q) => q.matrix !== s.solid.matrix); }
   }
   move(s, t) { for (let k = 0; k < 3; k++) s.m[12 + k] = s.m0[12 + k] + s.v[k] * (t - (s.t0 || 0)); }
@@ -60,17 +62,19 @@ export class Host {
   write(s, p, S, K, move) {
     let np = 0; for (const c of S.chunks) if (c.cells.length) np++; let pods = 0; for (const q of S.pods) if (q.ok) pods++; this.room(p, SPHERES + np * PIECE + pods * POD + RIBS * 3 * RIB, HEAD); const f = p.f, at = p.nn, nf0 = p.nf; p.nn += HEAD; let o = p.nf + SPHERES;
     // where the pieces are. The place is that of the rest space of the ship, turned by the piece
-    let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9, X0 = 1e9, Y0 = 1e9, Z0 = 1e9, X1 = -1e9, Y1 = -1e9, Z1 = -1e9;
+    let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
     for (const c of S.chunks) { if (!c.cells.length) continue; const b = c.body; let q = b.q, v; if (c.pre) { q = qmul(b.q, c.pre.q); v = [c.pre.p[0] - b.com[0], c.pre.p[1] - b.com[1], c.pre.p[2] - b.com[2]]; } else if (c.live) { const a = c.u.ang / 2, w = sin(a), h = [c.u.axis[0] * w, c.u.axis[1] * w, c.u.axis[2] * w, Math.cos(a)], g = turnBy(h, c.u.at); q = qmul(b.q, h); v = [c.u.at[0] - g[0] - b.com[0], c.u.at[1] - g[1] - b.com[1], c.u.at[2] - g[2] - b.com[2]]; } else v = [-b.com[0], -b.com[1], -b.com[2]]; v = turnBy(b.q, v); const d = c.on === 0 ? S.t - c.off : -1;
       f[o] = c.id; f[o + 1] = q[0]; f[o + 2] = q[1]; f[o + 3] = q[2]; f[o + 4] = q[3]; f[o + 5] = v[0] + b.p[0]; f[o + 6] = v[1] + b.p[1]; f[o + 7] = v[2] + b.p[2]; f[o + 8] = c.bit ? 0 : d < 0 ? 1 : d < 1.6 ? (1 - d / 1.6) * (sin(d * 41) > -.2 ? 1 : .15) : 0; 
-      const m = c.mid || [0, 0, 0], e = turnBy(q, m), R = c.R || K.spec.len, x = e[0] + f[o + 5], y = e[1] + f[o + 6], z = e[2] + f[o + 7]; x0 = min(x0, x - R); y0 = min(y0, y - R); z0 = min(z0, z - R); x1 = max(x1, x + R); y1 = max(y1, y + R); z1 = max(z1, z + R); if (!c.bit) { X0 = min(X0, x - R); Y0 = min(Y0, y - R); Z0 = min(Z0, z - R); X1 = max(X1, x + R); Y1 = max(Y1, y + R); Z1 = max(Z1, z + R); } o += PIECE; }
-    if (X1 < X0) { X0 = x0; Y0 = y0; Z0 = z0; X1 = x1; Y1 = y1; Z1 = z1; } f[nf0] = (x0 + x1) / 2; f[nf0 + 1] = (y0 + y1) / 2; f[nf0 + 2] = (z0 + z1) / 2; f[nf0 + 3] = sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2) / 2; f[nf0 + 4] = (X0 + X1) / 2; f[nf0 + 5] = (Y0 + Y1) / 2; f[nf0 + 6] = (Z0 + Z1) / 2; f[nf0 + 7] = sqrt((X1 - X0) ** 2 + (Y1 - Y0) ** 2 + (Z1 - Z0) ** 2) / 2;
+      const m = c.mid || [0, 0, 0], e = turnBy(q, m), R = c.R || K.spec.len, x = e[0] + f[o + 5], y = e[1] + f[o + 6], z = e[2] + f[o + 7]; x0 = min(x0, x - R); y0 = min(y0, y - R); z0 = min(z0, z - R); x1 = max(x1, x + R); y1 = max(y1, y + R); z1 = max(z1, z + R); o += PIECE; }
+    f[nf0] = (x0 + x1) / 2; f[nf0 + 1] = (y0 + y1) / 2; f[nf0 + 2] = (z0 + z1) / 2; f[nf0 + 3] = sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2) / 2;
     for (const q of S.pods) if (q.ok) { f[o] = q.p[0]; f[o + 1] = q.p[1]; f[o + 2] = q.p[2]; f[o + 3] = q.d[0]; f[o + 4] = q.d[1]; f[o + 5] = q.d[2]; f[o + 6] = q.burn; o += POD; }
     // who holds each cell now: only what changed
-    let cells = 0; if (S.changed.size) { const seen = new Set(); for (const c of S.changed) { seen.add(c.u); s.todo.add(c); } for (const u of seen) { const was = s.held[u.id], own = u.own; for (let i = 0; i < own.length; i++) if (own[i] !== was[i]) { if (p.nn + 2 > p.n.length) this.room(p, 0, 4096); p.n[p.nn++] = K.bases[u.id] + i; p.n[p.nn++] = own[i]; was[i] = own[i]; cells++; } } S.changed.clear(); }
+    const ev0 = p.ev.length; let cells = 0; if (S.changed.size) { const seen = new Set(); for (const c of S.changed) { seen.add(c.u); s.todo.add(c); } for (const u of seen) { const was = s.held[u.id], own = u.own; for (let i = 0; i < own.length; i++) if (own[i] !== was[i]) { if (p.nn + 2 > p.n.length) this.room(p, 0, 4096); p.n[p.nn++] = K.bases[u.id] + i; p.n[p.nn++] = own[i]; was[i] = own[i]; cells++; } } this.forms(S, S.changed, p.ev, s.id, (s.n - 1 + s.phase) * STEP); S.changed.clear(); }
     const before = o; o = this.ribs(s, S, p.f, o); const ribs = (o - before) / RIB, t = (s.n - 1 + s.phase) * STEP;
-    p.n[at] = s.id; p.n[at + 1] = s.n - 1; p.n[at + 2] = np; p.n[at + 3] = pods; p.n[at + 4] = cells; p.n[at + 5] = ribs; p.n[at + 6] = p.ev.length; this.events(s, S, K, p.ev, t); p.n[at + 7] = p.ev.length; p.n[at + 8] = move ? s.span : 0; p.n[at + 9] = 0; p.nf = o;
+    p.n[at] = s.id; p.n[at + 1] = s.n - 1; p.n[at + 2] = np; p.n[at + 3] = pods; p.n[at + 4] = cells; p.n[at + 5] = ribs; p.n[at + 6] = ev0; this.events(s, S, K, p.ev, t); p.n[at + 7] = p.ev.length; p.n[at + 8] = move ? s.span : 0; p.n[at + 9] = 0; p.nf = o;
   }
+  // the box round each large piece that has changed, in its rest space: how near the camera is to the ship picks its level of detail (fleet-draw.js). An id alone: this is no large piece, or it is gone
+  forms(S, list, ev, id, t) { const of = []; for (const c of list) { if (c.bit || !c.cells.length) { of.push([c.id]); continue; } const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], h = c.u.s; for (const i of c.cells) { const e = c.u.cells[i]; for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], e[k] - h); hi[k] = max(hi[k], e[k] + h); } } of.push([c.id, ...lo, ...hi]); } ev.push({ k: 'form', id, t, of }); }
   // torn frames and decks at the open edge (the same law as ribs() in yard.js)
   ribs(s, S, f, o) {
     let left = RIBS; const f1 = (i, z) => { const t = sin(i * 12.9 + z * 78.2) * 43758.5; return t - floor(t); };

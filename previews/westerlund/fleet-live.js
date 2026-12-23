@@ -1,0 +1,7 @@
+// Which triangles of a broken ship are still there. No three.js: it runs in a test (fleet.test.mjs).
+// The triangles of a cut hull (fleet-class.js) lie in the order of cid, the number of their cell or moving part + 1. So each number is one run in the index list, and the list of what is left is a copy of some runs.
+// ix: index list. cid: one number for each corner. top: the largest number. Returns start: the run of number c goes from start[c] to start[c + 1], in places of the list
+export function runs(ix, cid, top) { const start = new Uint32Array(top + 2); let was = 0; for (let i = 0; i < ix.length; i += 3) { const c = cid[ix[i]]; if (c < was || c > top) throw Error('fleet-live: the triangles are not in the order of their cells'); while (was < c) start[++was] = i; } while (was <= top) start[++was] = ix.length; return start; }
+// H: the table of holders, below 0 for a number that is gone, at: where the numbers of this ship begin in it
+export function left(start, H, at) { let n = 0; for (let c = 0; c + 1 < start.length; c++) if (!c || H[at + c] >= 0) n += start[c + 1] - start[c]; return n; }
+export function live(ix, start, H, at) { const out = new ix.constructor(left(start, H, at)); let n = 0; for (let c = 0; c + 1 < start.length;) { if (c && H[at + c] < 0) { c++; continue; } const a = start[c]; do c++; while (c + 1 < start.length && H[at + c] >= 0); out.set(ix.subarray(a, start[c]), n); n += start[c] - a; } return out; }

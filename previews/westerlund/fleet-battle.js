@@ -9,6 +9,8 @@ import { FX } from './fx-kit.js';
 import { Fx, HOT, ARC, WHITE } from './show-weapons-kit.js';
 import { fitSun, SUN } from './stage.js';
 import { Fleet } from './fleet-draw.js';
+import { STEP } from './fleet-host.js';
+import { LEVEL } from './fx-core.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const WAVE = 10;
 const AGE = 25; // seconds after which a broken ship leaves and a new one of its class takes its place, so that a long battle has as much to do at its end as at its start
@@ -18,7 +20,7 @@ const SIDES = [
   { sov: [['mma', 'P', 'ship4'], ['jsn', 'P', 'ship4']], cap: [['mma', 'P', 'ship3'], ['cng', 'A', 'ship3'], ['jsn', 'P', 'ship3'], ['xft', 'A', 'ship3']], large: [['jsn', 'P', 'ship2'], ['mma', 'P', 'role5'], ['cng', 'A', 'ship2'], ['xft', 'B', 'ship2']], small: [['jsn', 'P', 'ship1'], ['mma', 'P', 'role1'], ['cng', 'A', 'ship1'], ['xft', 'A', 'ship1']] },
 ];
 const SHARE = [['sov', .034], ['cap', .13], ['large', .33], ['small', 1]];
-const dice = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const dice = (s) => Object.assign(() => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, { now: () => s, back: (x) => { s = x; } });
 const mods = {}; async function model([f, set, key]) { const m = mods[f + set] ??= await import(set === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), base = mods[f] ??= await import(`./fleet-${f}.js`); return { fn: m.models[set][key][2], pal: m.pal || base.pal, look: m.look || base.look, dress: m.dress || base.dress }; }
 // makes one ship that can break. The one place that the speed work replaces
 export const makers = {
@@ -39,9 +41,19 @@ export class FleetBattle {
     // two walls of ships that look at each other. The large ones take their places first
     const wide = 900 + 330 * Math.sqrt(this.n), at = [[], []]; for (const s of [...this.ships].sort((a, b) => b.len - a.len)) { for (let k = 0; ; k++) { const w = wide * (1 + k * .01), a = this.r() * 6.2832, d = Math.sqrt(this.r()) * w, p = V((s.side ? 1 : -1) * (2300 + s.len * .5 + this.rand(0, 900)), Math.sin(a) * d * .42, Math.cos(a) * d); if (at[s.side].some((q) => q.p.distanceTo(p) < (q.len + s.len) * .52)) continue; s.p = p; at[s.side].push(s); break; } }
     for (const s of this.ships) { s.v = s.size === 'small' ? V(this.rand(-5, 5), this.rand(-6, 6), this.rand(-40, 40)) : V(); s.gun = this.rand(0, 2); s.tube = this.rand(0, 4); if (this.fleet) { await this.fresh(s); continue; } s.at = s.G.position; s.G.position.copy(s.p); s.G.rotation.y = s.side ? Math.PI : 0; s.G.updateMatrixWorld(true); this.scene.add(s.G); this.vfx.follow({ G: s.G, u: s.u, get sim() { return s.u.sim; }, cell: (x, y, z) => cellAt(s.u.sim, x, y, z), now: (c) => { const o = c && c.u.own[c.i]; return !c || o == null || o < 0 ? null : s.u.sim.place(s.u.sim.chunks[o], c.u.cells[c.i]); }, world: (p, out = V()) => s.G.localToWorld(out.set(p[0], p[1], p[2])) }); }
-    this.wide = wide; const o = [...this.ships].filter((s) => s.size !== 'sov'); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(this.r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } this.doom = o; if (this.n) this.look(0); return this;
+    this.wide = wide; const o = [...this.ships].filter((s) => s.size !== 'sov'); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(this.r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } this.doom = o; this.first = { dice: this.r.now(), of: this.ships.map((s) => [s.gun, s.tube]) }; if (this.n) this.look(0); return this;
   }
-  async fresh(s) { s.at = s.p; const old = s.f; s.f = null; s.f = await this.fleet.add(s.id, { p: s.p, turn: new THREE.Quaternion().setFromAxisAngle(UP, s.side ? Math.PI : 0), v: s.v, seed: (this.made = (this.made || 100) + 1) }); s.at = s.f.p; if (old) this.replaced = (this.replaced || 0) + 1; }
+  // the same fight from its first moment, with new ships in the same places. Then skip(seconds): on to a later moment, as fast as this computer can and without a picture. So two tests can start from the same moment
+  async restart() {
+    await this.idle();
+    for (const s of this.ships) { this.fleet.remove(s.f); s.f = null; s.hurtAt = 0; } this.free.push(...this.shots.splice(0)); this.hits = []; this.vfx.clear(); this.r.back(this.first.dice); this.t = this.tick = this.wave = this.broken = this.made = 0; this.hero = undefined; for (const T of this.fleet.threads) this.fleet.tell(T, { k: 'clear' }); this.fleet.t = .37 * STEP; /* the clock too, because a turning habitat stands where the clock says; and between two steps, so rounding cannot move a hit to the next one */
+    for (let i = 0; i < this.ships.length; i++) { const s = this.ships[i]; [s.gun, s.tube] = this.first.of[i]; await this.fresh(s); } this.replaced = 0;
+  }
+  async idle() { while (!this.fleet.failed && this.fleet.threads.some((T) => T.busy)) await new Promise((r) => setTimeout(r)); }
+  async skip(seconds, told) { const end = this.t + seconds; for (let i = 0; this.t < end - 1e-6; i++) { await this.idle(); this.step(Math.min(1 / 30, end - this.t)); if (i % 15 === 0) { told?.(1 - (end - this.t) / seconds); await new Promise((r) => setTimeout(r)); } } await this.idle(); }
+  // what the governor (fleet-govern.js) decided. Gives back the resolution, which the page sets
+  obey(o) { const F = this.fleet; F.bias = o.bias; this.every = o.shadow; if (!!F.light !== !!o.lite) { this.part('hull', !o.lite); this.part('shadow', !o.lite); } LEVEL.value = o.level; return o.scale; }
+  async fresh(s) { s.at = s.p; const old = s.f; s.f = null; s.f = await this.fleet.add(s.id, { p: s.p, turn: new THREE.Quaternion().setFromAxisAngle(UP, s.side ? Math.PI : 0), v: s.v, seed: 100 + (this.made = (this.made || 0) + 1), phase: (this.made - 1) * .618034 % 1 }); s.at = s.f.p; if (old) this.replaced = (this.replaced || 0) + 1; }
   // every program and every buffer before the first shot. draw(): one picture. parts: also the programs without shadows, for part()
   async warm(draw, parts) { const v = this.vfx, p = this.ships[0].at.clone(), d = V(0, 1, 0); v.clock.value = 1; v.reactor(p, 100); v.blast(p, 20); v.leak(p, d); v.flame(p, d); v.scrap.put(p.x, p.y, p.z, 1, 1, 1, 3); v.step(1.1); this.fx.begin(); this.fx.glow(p, 1, HOT); this.fx.ray(p, p, 1, HOT); this.fx.end(); this.shadows = true; if (this.fleet) this.fleet.send(-1); if (this.fleet) { await this.fleet.warm(() => { this.shadows = true; draw(); }); await this.fleet.warm(() => draw(), true); if (parts) { this.sun.castShadow = false; await this.fleet.warm(() => draw()); await this.fleet.warm(() => draw(), true); this.sun.castShadow = true; } } else draw(); v.clear(); v.clock.value = 0; }
   // switches one part off, to find what costs the time: 'hull' (light hulls), 'shadow', 'spark'. on: the part is there

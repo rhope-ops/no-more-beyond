@@ -76,3 +76,26 @@ Assumptions: one version of each yard and defence at first, more later (medium).
 8. **Sizes.** Yard V fits each faction's own Sovereign (NMB about 1.5 km, the others 2.9 to 3.7 km). A finished wheel turns: standing hull has one piece for each unit. The cost limit counts shadow passes, measured in the page.
 
 **Steps.** (1) One slice: the Union with an outpost, yard S, one small ship from that yard and one rail fort; full ledger, one stop, one attack, one film. At the same time: yard S and one defense with a law for all 7 factions as models, compared side by side. (2) Yards M, L, V and the other defenses. (3) Cities and colonies. (4) The page: Shipyards and Defenses in the Ships tab. Who decides what to build where stays open until the interview on the war.
+
+## Round 5: building gets faster for real reasons, and a lost Sovereign (2026-12-23)
+
+Status: reviewed on 2026-12-23 (fresh agent: 9 MAJOR, 3 MINOR, all accepted and worked in below). Request: decisions file, "City builds" and "A lost Sovereign".
+
+**Problem.** An empire cannot get faster now: no order adds a miner, a refinery or a tug. The laws also fail at the size of a city [M, by the reviewer]: with 40 miners the city Four Flags (3.5 km, 11.1 Mt) stops at 99.4% for ever, because the store is 4e-5 kg short and the test allows 1e-6 kg. The rocks of a war hold 6 to 9 Mt of ore, and one city needs 20.5 Mt.
+
+**Designs.** (1) A factor for each age of the empire: the hidden multiplier that the request forbids. (2) Industry as things that are ordered, have mass and a place, and can be hit. (3) A full economy with trade and people: too large, and "who decides what" is open. **Choice: 2.**
+
+**First, the faults of today.** The tolerance follows the mass of the site. Loose plates take one gang for each 1,000 t and a seam one gang for each 500 m, as the jigs do. The rocks of a war hold about 200 Mt (sample, the number is in `ROCKS`).
+
+**What makes it faster.**
+1. *Craft.* `order({ what: 'miner' | 'freighter' | 'tug' })` builds one in a slip for its dry mass, in competition with warships. The first fleet comes back from home after a loss, as now. A craft above that number is gone. The ledger gets a column for craft.
+2. *Refinery.* `order({ what: 'refinery', place })`, beside a working station or at the capital. Near a hub it adds one line. Else it opens a new **hub** with its own store, lines, fuel reserve and nearest rocks. Each site belongs to the nearest hub, and only that hub digs for it. Every hub may send what it has. Idle craft fly to the hub that has too few. It opens when a freighter has brought its first fuel. It stops when it or its station is broken.
+3. *Tugs.* Each site has one tug of its own, as now. Tugs of the pool fly to the sites and help. One tug pushes 2,000 t at full speed; a heavier section comes in slower, in proportion. The sections of the city have up to 332,000 t, so this counts most there.
+4. *Yards.* A working yard with an empty slip sends its gangs to the site with the highest rank. They need the time of the flight. They leave when the yard starts a ship or is broken. Slips at home send nobody.
+5. *Technology.* `war.tech(by, 1 to 3)` comes from outside (research). It is written into each tool on the day it is built: miner (light, load), freighter (load), tug (mass that it pushes), refinery (rate), yard (arms). Old tools stay old. The values are samples in `TECH`.
+
+**Sovereign.** `order({ what: 'sovereign' })` is refused with a reason when one flies, one is in work or in the queue, or no Sovereign yard works. `war.fell(by)`: the ship is lost. Mass 2.8 Mt with the fit of a Sovereign (`FIT[3]`, which `bill()` did not know) and its nevenite. A faction starts with the ship and one Sovereign yard, and can order the yard again. No model of that yard exists, and the cutter refuses the Sovereigns of the Navy, No More Beyond and the ASI (more than 15% by hand): plain stand-in plans give mass, sections and damage (`build-plain.js`). A slip refuses a ship that is too long for it.
+
+**Film.** `c3` "Early and late": one city two times in one scene, one clock: the first fleet against an empire with hubs, tugs, yards and level 3. Numbers under each. Speed buttons, and a button that hits a refinery of the late empire.
+
+**Test.** (a) Mass law with hubs, craft built and lost, hubs lost. (b) Each cause alone is faster when it is the limit. (c) Hit it, and the site is slower. (d) A new level changes nothing until a new tool stands. (e) An empire that orders industry builds a second city faster than a control empire that waits the same time without it. (f) No lock: a city, and many seeds with losses, end. (g) Sovereign: each refusal, module counts, nevenite, one at a time. (h) Same seed, one jump or slices. (i) 20 ms for each hour of war, with hubs and tugs.
