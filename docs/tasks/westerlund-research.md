@@ -43,3 +43,5 @@ Contract: `westerlund-world.md`, version 2. Files: `join-research.js`, `join-yar
 - Yards: the design is one line of text in `mods[0]` of the ship; refit, new ship, board, sell, price, parts. Only ships under 300 m for the player, until the map of the world knows larger ships from the builder.
 - The price of growth is one table, `GROWTH` in `research.js` (A now).
 - Open: the war of the world does not ask for `level`, `days` and `thrift` yet; the trade stand-in does not know `salvage` and `xenotech`; the screen of both.
+- Reviews of the joins: first 3 MAJOR and 9 MINOR, then 2 MAJOR and 4 MINOR in the fixes; the review of the coordinator of 808caef3: 5 MAJOR and 3 MINOR. All fixed with tests. The last fixes have only a self-review.
+- `BATTERY` in `ship-rules.js`: guns on the battery in the builder, off, waits for row 17 of `westerlund-waiting.md`.
