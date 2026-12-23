@@ -10,7 +10,7 @@
 |---|---|
 | Federation | Rams. One sign of weakness is enough: silent or hot guns, a quarter of the flak out, no bridge, a shield that stays off |
 | Union | Rams. Few people left, half of the flak out, or no bridge and some guns out |
-| No More Beyond | 2 ordinary shuttles, only for something interesting (the Maintainer, 2026-12-23): Xenoform technology, a special module (advanced tier; not the Folder engine, because every ship has one), special crew, or a ship of the Xenoforms, ASI, The Congress or the Reach. Every capital ship and Sovereign has a special module (20 of 20), no smaller ship has one (0 of 38). `ship.notable` = `[{ name, i }]`, i = index in `ship.crew`: the crew system fills it, and the person is taken alive |
+| No More Beyond | 2 ordinary shuttles, only for something interesting (the Maintainer, 2026-12-23): Xenoform technology, a special module (advanced tier; not the Folder engine, because every ship has one), special crew, or a ship of the Xenoforms, ASI, The Congress or the Reach. Every capital ship and Sovereign has a special module (20 of 20), no smaller ship has one (0 of 38). `ship.notable` = `[{ name, kind, at }]` (kind of `KINDS`, at = index of the part, or nothing for the reserve): the crew system fills it, the people come in addition to `ship.crew`, and they are taken alive |
 | Spacers | Craft `miner`: comes with cold engines from nearer than 15 km, cuts one part off, flies home. With 2 parts (or 1 and no craft left) the ship runs. If it jumps, it wins: `robbed` |
 | ASI | The same craft, only for Xenoform technology, 1 part. Nothing else is boarded |
 | The Congress | Goes for the bridge when the guns are silent, and boards a ship without a bridge or a ship that only machines run. Beaten machines fight for it |
