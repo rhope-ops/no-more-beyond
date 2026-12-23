@@ -14,7 +14,7 @@ function bind(w, run, x) { const take = picker(w.places, x); return { ...Object.
 // star systems that the world has now. When it gets more, what is not yet found spreads over them
 const count = (w) => Object.keys(w.systems || {}).length;
 function spread(w, my, x) {
-  if (count(w) <= my.systems || my.state.stayed) return; my.systems = count(w);
+  if (count(w) <= my.systems || home(my.run, my.state)) return; // a home world that is found stays where it is my.systems = count(w);
   const at = bind(w, my.run, x); for (const k of Object.keys(my.at)) if (!my.state.done.includes(k)) my.at[k] = at[k];
 }
 const here = (w) => w.me.at;
@@ -46,7 +46,7 @@ export default {
     meet(w, my, x, e) { const s = w.ships[e.ship], f = s?.own; if (!x.ask('leaders', 'hunts', {}) && s?.at === here(w) && holding(my.hunt) && HUNTERS.includes(f)) sight(my.hunt, 'scan', f, { day: w.day, r: x.r }); },
     'ship.lost'(w, my, x, e) {
       if (e.own !== 'me' || (w.me.ship && w.me.ship !== e.ship)) return; // `me` hears it first and takes the ship away
-      my.state = wrecked(my.run, my.state, x.ask('rescue', 'days', {}) ?? undefined);
+      my.state = wrecked(my.run, my.state, x.ask('rescue', 'days', {}) ?? 0); // the days of the world pass in the world
       for (const t of my.hunt.holds.filter((t) => t !== MIND)) drop(my.hunt, t, { day: w.day }); // the piece stays with the ship; the mind goes with the pod (assumption)
     },
     // a place that is gone: what was there shows itself at another one
@@ -69,6 +69,7 @@ export default {
   },
   acts: {
     search(w, my, x) {
+      if (!w.me.ship) return { ok: false, why: 'You have no ship.' };
       const s = open(my.run, my.state).find((s) => my.at[s.id] === here(w)); if (!s) return { ok: false, why: 'There is nothing to find here now.' };
       const got = x.r() < FIND; my.state = (got ? found : failed)(my.run, my.state, s.id, s.source.n);
       if (got) x.say('run.found', { step: s.id }); return got ? { ok: true, days: s.source.days } : { ok: true, days: s.source.days, why: 'This source gave nothing. Another one will show itself.' };
