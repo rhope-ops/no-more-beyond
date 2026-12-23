@@ -6,7 +6,7 @@
 // thin: a wreck. It hides a ship, and a slug goes through it. sheet: a ring, { y, half (m), tau: optical depth straight through }. It hides too, and what flies goes through it.
 // Field: { bodies: [...], sheet, veil: optical depth of the ring on the last line, at: where the last blocked line stopped, in m from its start }
 import { deposit, mine, size } from './deposit.js';
-import { WARM, ROUND, STEP, MOVE, WRECK } from './field-data.js';
+import { WARM, ROUND, STEP, MOVE, WRECK, DUST } from './field-data.js';
 import { seek, route } from './field-move.js';
 
 // one ball round all balls of a rock: most lines miss it, so the test of a line is short. A rock only gets smaller, so it stays true
@@ -15,6 +15,14 @@ export const rock = (id, name, balls, kelvin = WARM.rock) => ({ id, name, kelvin
 export const field = (list = [], sheet = null, clouds = []) => { let n = 0, w = 0; return { bodies: list.map((q, i) => Object.assign(rock(i, q.thin ? `Wreck ${++w}` : `Rock ${++n}`, q.balls, q.kelvin), q.thin && { thin: true })), clouds: clouds.map((q, i) => ({ ...q, body: { id: `gas ${i}`, name: 'The gas cloud', balls: [] } })), sheet: sheet && { ...sheet, body: { id: 'ring', name: 'The ring', balls: [] } }, veil: 0, at: 0 }; };
 // the energy of a shot that the rock takes. One rule for slugs and light (deposit.js)
 export function wear(body, joules) { if (body.thin || !body.dep) return; mine(body.dep, joules); const k = size(body.dep); for (const b of body.balls) b.r = b.r0 * k; }
+
+// the energy of guns breaks rock or ice, and what breaks off hangs round it as a ball of dust. law: mine() in deposit.js, and DUST in field-data.js. Gives the ball
+export function crush(F, q, joules) {
+  if (q.thin || !q.dep) return null; const kg = mine(q.dep, joules).kg, k = size(q.dep), was = q.balls.reduce((n, b) => Math.max(n, b.r), 0); for (const b of q.balls) b.r = b.r0 * k; let d = F.clouds.find((c) => c.rock === q.id); if (!d) { const m = middle0(q), id = `dust ${q.id}`; F.clouds.push(d = { c: m, r: was * 1.2, per: 0, kg: 0, dust: true, rock: q.id, body: { id, name: 'The dust', balls: [] } }); } d.kg += kg; d.idle = 0; thin(d); return d;
+}
+const middle0 = (q) => [0, 1, 2].map((j) => q.balls.reduce((n, b) => n + b.c[j], 0) / q.balls.length), thin = (d) => { d.per = 1.5 * d.kg * DUST.area / (Math.PI * d.r * d.r) / (2 * d.r); };
+// the dust goes out into space and gets thin
+export function spread(F, h) { for (let i = F.clouds.length - 1; i >= 0; i--) { const d = F.clouds[i]; if (!d.dust) continue; d.r += DUST.grow * h; d.idle += h; thin(d); if (d.idle > 3 && d.per * 2 * d.r < DUST.less) F.clouds.splice(i, 1); } /* a weak laser needs its time: while guns still work on the rock the ball stays */ }
 
 // light cuts a wreck in two at its middle. law: energy to heat, melt and boil the steel of the cut (LIGHT.boil in battle.js): length x width of the spot x walls. wide: m of the spot. True: the wreck is in two parts now
 export const slit = (q, wide, boil) => Math.max(...q.balls.map((b) => b.r)) * WRECK.across * WRECK.steel * wide * 7850 * boil;
