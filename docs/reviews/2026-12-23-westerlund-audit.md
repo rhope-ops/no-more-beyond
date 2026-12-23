@@ -169,10 +169,11 @@ The last five. Same switch and same rules. Code: `draft-more.js` and `slab` in `
 
 Asked by the Maintainer through the coordinator on 2026-12-23: proposals also for approved ships. Same switch. Only the shader changes (`draft-glass.js`): no triangle more, the same forms, the same dark skins. Pictures: `stills/pending/`.
 
-- **The Congress** (Line Item, Seconder, Cooling-Off Period, Good Offices, Upper House, Ayes and Noes): closed needle seats in the glass, in few upright rows. On a ship each is as tall as a machine body (about 1.3 to 2.5 m), on a station as tall as a fighter (about 21 m). About one in nine has a weak warm light. No paint, no text, no parts at the sides.
+- **The Congress** (Line Item, Seconder, Cooling-Off Period, Good Offices, Upper House, Ayes and Noes): closed needle seats in the glass, in few upright rows. A seat is 2.5 m tall on the two larger ships, 1.8 m on Line Item, 1.4 m on Seconder and 21 m on a station. They are mirrored left and right, top and bottom, front and back. About one in nine has a weak warm light. No paint, no text, no parts at the sides.
 - **The ASI** (Fixed Point, Steady State, Global Optimum): the layers of the hull have one real thickness, 1.6 m, on all three. Some end early and leave a black gap with a thin cold lip.
-- **Time** (same method, near and whole): Good Offices 0.0 and +0.7 %, Ayes and Noes -1.1 and +0.5 %, Upper House -0.4 and -0.2 %, Fixed Point +0.8 and +0.9 %, Global Optimum +0.1 and -2.2 %. The other four are not measured.
-- **Limits:** a row of seats does not know the edges and the slits, so here and there a seat lies across one of them. Upper House and Global Optimum change little.
+- **Time** (same method, near and whole): Good Offices 0.0 and +0.7 %, Ayes and Noes -1.1 and +0.5 %, Upper House -0.4 and -0.2 %, Fixed Point +0.8 and +0.9 %, Global Optimum +0.1 and -2.2 % (these five before the repair below), Cooling-Off Period -0.1 and 0.0 %, Steady State +1.7 and 0.0 %. Line Item and Seconder are not measured.
+- **Repair after the review:** the rows of seats were not mirrored left and right, and the ASI was a little darker from near. Now the seats are mirrored, and the mean light of the ASI is near to today: from far 0.98 to 1.03 of it, from very near 0.83 to 1.34, by the view (15 views of the reviewer).
+- **Limits:** a row of seats does not know the slits and the outer edges, so here and there a seat is cut by one (Line Item, Cooling-Off Period). Upper House and Global Optimum change little.
 - NOT RUN: a graphics card, Firefox, a moving camera.
 
 ## Drafts of the Precursor gates
