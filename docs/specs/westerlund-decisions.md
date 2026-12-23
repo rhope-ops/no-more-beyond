@@ -495,3 +495,37 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - Crew: "so that hundreds of crew dont all have their own traits and perks, break up the management of the ship into categories. Pilot/Captain/Commander/Admiral: rank of player/crew that control the ship. identify the other categories that need a name and role and ensure that more are needed as a ship gets bigger. there's 1 crew member per category who acts as the leader of that team and the number of their subordinates increases per module and ship size but if they have too many and are under leveled/developed they'll be ineffective. that said about crew, if individual members of a ship can all have traits and experience I'd love that. opportunity for massive numbers of personnel and diversity making rarer, more powerful crew even more special. crew also have an annual upkeep cost or they'll leave when you dock, become sullen and unfriendly, or even mutiny. this is a lot at once so grill me about these systems"
 - Boarding (dialog): the four test texts 3, 8, 10 and 25 of the long fight tests may change to the new rules. "Interesting" for No More Beyond is Xenoform technology and rare ships (Xenoforms, ASI, The Congress, the Reach).
 - Boarding, addition (about 8:20 AM Central): "xenoform tech, special modules, or special crew too for NMB".
+
+## Interview: crew, experience, economy (the Maintainer, 2026-12-23)
+
+Batch 1 of about 3. The answers are the Maintainer's.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | How much of a person is each crew member? | A. Everyone has a name, a kind, a skill level and experience. Only leaders and rare people have perks that change the ship |
+| 2 | Departments | A. Nine: Command, Helm, Gunnery, Engineering (reactor, drive, heat), Damage control, Sensors and signals, Medical, Marines (boarding and defense), Deck (cargo, mining, fighters) |
+| 3 | When does a department need its own leader? | A. When the ship has its modules and enough crew. A small ship starts with Command, Engineering and Gunnery; a capital ship needs all nine |
+| 4 | A leader with too many people | A. A leader can lead a certain number, set by rank and skill. Above it each extra person helps less; far above it the whole team gets worse. Deputies raise the number |
+| 5 | The player on the ship | A. The commander, with own skills, who can also lead one department. The title (Pilot, Captain, Commander, Admiral) follows what the player commands |
+| 6 | How experience is earned | A. By what you do. Easy targets and repeated jobs give almost nothing |
+| 7 | Bonus point | C. Every 3 levels, free to use anywhere (this replaces "into a different specialization" in the order of the morning) |
+| 8 | Limit | "faction dependent. baseline humans have the lowest level. crew can level faster/slower and have a greater cap based on their type. for the player in particular, there's persistence between runs in sandbox and NG+ with campaign" |
+| 9 | Death | A. Final for crew and leaders; many are only wounded and come back. The player escapes in a pod and loses the ship |
+| 10 | New resources | A. Five: rare metals (sensors, lasers), gas from giant planets (reactor fuel), food (colonies), electronics (made; complex modules need them), salvaged technology (research). Each has its own places and buyers |
+
+Assumption (confidence high, earlier decision): robots do not learn, so their level stays where it starts.
+
+Batch 2 (the Maintainer, 2026-12-23, "All A"):
+
+| # | Question | Answer |
+|---|---|---|
+| 11 | Speed of a year | Travel, repair and building take days or weeks; a fight takes minutes. One year is about 5 hours of play |
+| 12 | Pay | A wage for each person by rank, kind and skill, all due on one yearly payday. Robots cost parts and service instead |
+| 13 | No pay | In steps: mood drops, then people work slower and turn unfriendly, then they leave at the next dock. Mutiny comes only when mood is very low and a leader supports it |
+| 14 | What else changes mood | Gravity, space and recreation on board; deaths and victories; whether the player's deeds fit the values of their faction |
+| 15 | Mutiny | A real event on the ship, with the boarding rules: some stay loyal, some do not. Talk, pay, fight with the marines, or give up the ship |
+| 16 | Traits | Each person has 1 to 3. Most have a good and a bad side; some show only after service |
+| 17 | Rare people | Four ranks: ordinary, veteran, expert, legendary. About 1 in 1,000 is legendary, with a story and a perk that nobody else has |
+| 18 | Where crew comes from | Stations of factions that like the player, rescue pods, prisoners who are won over, quests |
+| 19 | What stays between runs | The player's own level and perks, partly: a new run starts with a share of the points, plus what was unlocked. Ships, crew and money start new |
+| 20 | Skill lines of the player | Seven: Gunnery, Helm, Engineering, Command, Trade and industry, Salvage and science, Diplomacy |
