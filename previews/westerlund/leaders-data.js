@@ -129,7 +129,7 @@ export const ROUTES = {
     apart: { name: 'Stay apart, as an equal', only: 'asi', rival: 'mind', splinter: 'apart', steps: [S('hide', 'Cut the last line to the one mind.', [['power', .3]], { price: { power: .1 } }), S('equal', 'Show it that a war against you costs more than you are worth.', [['power', .7]], { force: true })] },
   },
 };
-export const PACE = 85; // days between two steps on a way to an office, at the least. It makes an office take two to three times longer than the needs alone (recommended, the Maintainer has not decided)
+export const PACE = 110; // days between two steps on a way to an office, at the least. It makes most offices take two to three times longer than the needs alone. Ways that were long already grow little (recommended, the Maintainer has not decided)
 export const SPLINTER = ['replace', 'apart']; // which of the two ways are open
 export const SHARES = { firm: 40000000, float: .34, rise: 1.2 }; // the whole company in cr (the economy session agrees), share that is for sale at the exchange, how much the price climbs while the player buys
 export const RIVAL = { each: 30, harm: 4, most: 20, pay: 250000 }; // days between two moves, points of opinion that a move takes from the player in that faction, the most of it, cr that buys the rival off
@@ -143,8 +143,8 @@ export const DUTIES = {
   cng: ['No robot and no AI serves you.', 'The House votes on each question.'], mma: ['You hunt, or you are food.', 'The Reach signs no treaty.'], asi: ['Nothing binds you, and nothing protects you.'],
 };
 export const DUES = { spc: { every: 90, taxes: .1 }, nmb: { every: 90, money: 400000 }, uic: { every: 30 }, mma: { every: 60 }, cng: { every: 30 }, exu: {}, gfd: {}, jsn: {}, asi: {} };
-// per and please went from .6 and .15 to these when a decree could no longer be repeated on one day: with fewer orders each one must weigh more, or nobody ever falls
-export const PLOT = { war: .6, shut: .5, per: 1.3, please: .35, heal: .002, at: 1, loved: 65 }; // war: how convinced one leader must be to vote for a war. shut: the same for a shut gate. unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
+// per and please went up from .6 and .15 when a decree could no longer be repeated on one day: with fewer orders each one must weigh more, or nobody ever falls
+export const PLOT = { war: .6, shut: .5, per: 1.45, please: .45, heal: .002, at: 1, loved: 65 }; // war: how convinced one leader must be to vote for a war. shut: the same for a shut gate. unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
 
 // ---- the gates between stars. toll: may a holder ask for money? NOT approved: the decision of 2026-12-22 calls gates free, and the question waits for the Maintainer. false = free for all who may pass
 // base: cr for one passage. most: the highest toll of a decree. pass: stance below which the player is kept out. friend: from here on it is free. shuts, opens: how a holder must look at another faction to keep it out, and to let it in again
