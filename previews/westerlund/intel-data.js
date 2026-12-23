@@ -33,10 +33,10 @@ export const STYLE = {
   spc: { fleet: [7, 11], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
   mma: { fleet: [6, 9], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
   cng: { fleet: [2, 4], sizes: [0, .85, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
-  // peace: it never raids, and it hunts only who has attacked it in the last PROVOKED days. shares: its friends get what it sees. fickle: it chooses its enemies again and again (turn() in intel-run.js)
+  // peace: it never raids, and it hunts only who has attacked it in the last PROVOKED days. shares: its friends get what it sees. fickle: it chooses its enemies again and again (turn() in intel-run.js). one: it builds each ship for one enemy, the way its fits are made (HABITS), so its answers differ more than those of a staff that plans against all
   uic: { fleet: [2, 3], sizes: [.4, .45, .15], likes: { wall: .8, screen: .7, light: .4, pulse: .3 }, never: ['salvo', 'dose'], courage: .8, trust: 1.3, relay: .8, slips: 2, fast: 1.1, mask: .1, peace: true, shares: true },
   // the ASI: its fit against each enemy brings the missiles already (HABITS), so more of them is no answer of its yards
-  asi: { fleet: [2, 4], sizes: [.4, .5, .1], likes: {}, never: ['salvo'], courage: .5, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8 },
+  asi: { fleet: [2, 4], sizes: [.4, .5, .1], likes: {}, never: ['salvo'], courage: .5, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8, one: true },
   xft: { fleet: [1, 2], sizes: [0, .7, .3], likes: {}, never: Object.keys(PACKS), courage: 0, trust: 0, relay: 0, slips: 0, fast: 0, mask: 0 },
 };
 export const NAMES = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'No More Beyond Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', cng: 'The Congress', uic: 'Ultramarine Interstellar Combine', asi: 'Aggregate Super Intelligence', xft: 'Xenoform Threats' };
