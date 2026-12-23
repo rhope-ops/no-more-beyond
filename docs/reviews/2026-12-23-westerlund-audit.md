@@ -119,7 +119,7 @@ Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a d
 Both behind `?draft`.
 
 - **Tile wall** (`scales-c1`, also `scales-c3`; `draft-tile.js`): each tile has its own age, joints, chips and burns. Only the shader changes.
-- **Dock hall** (`campaign-a1`; `draft-hall.js`): there are rooms behind the windows, and cast steel with a thin amber line in place of plain amber blocks. The drawn triangles of the scene change by -0.2 to +0.6 %. The places for modules and guns keep their data.
+- **Dock hall** (`campaign-a1`; `draft-hall.js`): there are rooms behind the windows, and cast steel with a thin amber line in place of plain amber blocks. The drawn triangles of the scene change by -1.1 to -0.1 %, and no part of the hall has more than 2.4 % more. The places for modules and guns keep their data.
 - **Pictures:** `stills/new/scene-drafts.jpg`. **Switch off:** one picture of each scene is the same, pixel for pixel, as before all drafts.
 - **Time** (same method): tile wall +1.2 %, dock hall +3.3 and -1.1 %.
 - NOT RUN: a graphics card, Firefox, the whole films with the switch on.
@@ -130,7 +130,7 @@ Three small bodies of Perdition's Reach (`mma-P-craft1`, `mma-P-craft3`, `mma-P-
 
 ## The scenes and the people
 
-Seen: all 245 saved pictures of the page, 74 in the first look and 171 in the second (fights, flight, weapons, shields, damage, sky, planets, menus, maps, hub, dock, research). Most are small (480 x 270). The pictures are from 2026-12-23, 04:36 Chicago time. Also seen: the ten kinds of crew, and the pictures of the port parts. These are saved pictures, not new ones, and one picture for each scene, so a doubt can hide in another moment. Sheet: `previews/westerlund/stills/new/audit-scenes.jpg`. The six gates, the tile wall and the dock hall have a draft (below), the other things have none.
+Seen: all 245 saved pictures of the page, 74 in the first look and 171 in the second (fights, flight, weapons, shields, damage, sky, planets, menus, maps, hub, dock, research). Most are small (480 x 270). The pictures are from 2026-12-23, 04:36 Chicago time. Also seen: the ten kinds of crew, and the pictures of the port parts. These are saved pictures, not new ones, and one picture for each scene, so a doubt can hide in another moment. Sheet: `previews/westerlund/stills/new/audit-scenes.jpg`. The six gates, the tile wall and the dock hall have a draft (above), the other things have none.
 
 | Thing | Key | What is wrong | How sure |
 |---|---|---|---|
@@ -185,7 +185,7 @@ The other 20 models with a high doubt. Same switch and same rules as the first t
 - **Time:** software drawing, 960 x 540, one ship on a page, the fastest quarter of 24 frames for each side. A difference below about 3 % is noise. Control Group got more parts after its measurement. NOT RUN: a graphics card, Firefox, the full page.
 - **Containers:** `Yard.can` draws real containers behind the switch, so every ship and station that carries them changes, also those without a tag.
 - **Navy:** plates, recesses and decks are paint (`draft-jsn.js`) on every Navy ship and station that has paint. The Navy colonies have no paint and do not change. Ends that no paint reaches stay plain, except on Listening Stone.
-- **Live models:** all 393 compared with the version before the drafts, none different except the three Reach models below (corners, normals, colors, material, hit places).
+- **Live models:** all 393 compared with the version before the drafts, none different except the three Reach models above (corners, normals, colors, material, hit places).
 - **Repair after the review:** containers beside a tank or beside a shorter neighbor were hollow, and you saw their dark inside. Now 1.5 % of 35,636 test rays meet the back of a face, before 4.5 % (test "no open container in a load"). The triangle numbers are from after the repair, the times of Common Ground, Even Keel and Empty Nest are from after it, the other times from before it.
 - **Changed by the switch in geometry:** 80 models of the catalog. None has more than 10 % more triangles, and the hit places and cargo data are the same.
 - **What changes besides the form:** Long Shadow loses the emblem on its wall. On Hands On the limbs are gray cloth, not white.
