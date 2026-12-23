@@ -1,0 +1,320 @@
+// Piracy as three trades (victim, hunter, pirate): pure rules for stolen-goods ledger, dens, protection, bait & trap, escort, ransom, amnesty, deserter wishes, and player-group policy.
+// Plan: docs/tasks/westerlund-piracy.md. No drawing, no Math.random, no Date. Every number is a sample.
+import { hexAt, apart, parse } from './game-hex.js';
+import { BASE } from './eco-data.js';
+import { LAW } from './law-data.js';
+import { rel } from './game-core.js';
+
+export const DEALS = {
+  denAge: 60, maxDensPerSystem: 3, findShare: .3, fenceMin: .42, fenceMax: .6,
+  protectDays: 60, protectCost: 4000, baitRange: 6, baitDays: 10,
+  badRobberies: 3, badChanceMin: .2, badChanceMax: .6, quietChance: .02,
+  escortWarnRate: .85, escortTurnBase: .15, ransomDays: 60,
+  wishReward: 3500, sellDenBase: 6000,
+};
+const FS = Object.keys(LAW), no = (why) => ({ ok: false, why }), clip = (n, a, b) => Math.max(a, Math.min(b, n));
+export const freshDeals = () => ({
+  hot: {},       // hot[ship][good][owner] = kg
+  dens: {},      // dens[groupId] = { ship, hex, known: false, sold: false, day }
+  protect: {},   // protect[groupId] = { until, informed }
+  bait: null,    // { hex, good, kg, until, by }
+  escort: null,  // { group, until, warn, turned, days }
+  ransoms: [],   // [{ id, group, faction, people, cr, until, carried }]
+  amnesties: [], // [{ id, group, faction, offered }]
+  wishes: [],    // [{ id, group, kind, resolved }]
+  policy: { prey: 'any', captives: 'ransom', rep: 0, witnesses: 0 }, // player pirate group
+  robLog: [],    // [{ hex, day }] last 100 days for bad-place detection
+  claimed: [],   // ["robId|owner"] prevents finder's share pumping
+});
+export const ensureDeals = (my) => {
+  if (!my.deals) my.deals = freshDeals();
+  const D = my.deals;
+  D.hot ??= {}; D.dens ??= {}; D.protect ??= {}; D.ransoms ??= []; D.amnesties ??= []; D.wishes ??= [];
+  D.policy ??= { prey: 'any', captives: 'ransom', rep: 0, witnesses: 0 };
+  D.robLog ??= []; D.claimed ??= [];
+  return D;
+};
+// record stolen cargo on a ship by its true owner
+export function markHot(D, ship, good, owner, kg) {
+  if (!ship || !good || !owner || !(kg > 0)) return;
+  const s = (D.hot[ship] ??= {});
+  const g = (s[good] ??= {});
+  g[owner] = (g[owner] || 0) + Math.floor(kg);
+}
+export function hotOf(D, ship, good) {
+  const g = D?.hot?.[ship]?.[good];
+  if (!g) return null;
+  const owners = {};
+  let kg = 0;
+  for (const [o, n] of Object.entries(g)) if (n > 0) { owners[o] = n; kg += n; }
+  return kg > 0 ? { kg, owners } : null;
+}
+function drainHot(D, ship, good, kg) {
+  const h = hotOf(D, ship, good);
+  if (!h || !(kg > 0)) return {};
+  const take = Math.min(kg, h.kg), out = {};
+  for (const [o, n] of Object.entries(h.owners)) {
+    const share = Math.min(n, Math.round((take * n) / h.kg));
+    if (share > 0) {
+      out[o] = share;
+      D.hot[ship][good][o] -= share;
+      if (D.hot[ship][good][o] <= 0) delete D.hot[ship][good][o];
+    }
+  }
+  if (!Object.keys(D.hot[ship][good]).length) delete D.hot[ship][good];
+  if (!Object.keys(D.hot[ship]).length) delete D.hot[ship];
+  return out;
+}
+export function recentRobberies(D, w, hex, range = DEALS.baitRange) {
+  if (!hex) return 0;
+  return (D.robLog || []).filter((r) => w.day - r.day <= 100 && apart(r.hex, hex) <= range).length;
+}
+// step dens, protection, bait, escort, ransoms (called every 5 days or on demand)
+export function stepDeals(w, my, x) {
+  const D = ensureDeals(my);
+  D.robLog = D.robLog.filter((r) => w.day - r.day <= 100).slice(-60);
+  for (const gid in D.protect) if (D.protect[gid].until < w.day) delete D.protect[gid];
+  D.ransoms = D.ransoms.filter((r) => w.day <= r.until);
+  // keep dens valid; allow living groups >= 60 days old to pick a den (max 3 per star system)
+  const perSys = {};
+  for (const gid in D.dens) {
+    const d = D.dens[gid], g = my.P.groups.find((q) => q.id === gid && !q.over);
+    if (!g || !w.ships[d.ship] || w.ships[d.ship].own !== 'pir') { delete D.dens[gid]; continue; }
+    const y = parse(d.hex).y;
+    perSys[y] = (perSys[y] || 0) + 1;
+  }
+  for (const g of my.P.groups) {
+    if (g.over || D.dens[g.id] || g.ships.length < 2) continue;
+    const age = w.day - (g.born ?? 0);
+    if (age < DEALS.denAge) continue;
+    const hx = hexAt(w, g.at); if (!hx) continue;
+    const y = parse(hx).y;
+    if ((perSys[y] || 0) >= DEALS.maxDensPerSystem) continue;
+    const lair = my.lairs.find((k) => parse(k).y === y) || hx;
+    const worst = [...g.ships].sort((a, b) => (w.ships[a.id]?.wear || 0) < (w.ships[b.id]?.wear || 0) ? 1 : -1)[0];
+    if (!worst || !w.ships[worst.id]) continue;
+    D.dens[g.id] = { ship: worst.id, hex: lair, known: false, sold: false, day: w.day };
+    g.den = worst.id;
+    perSys[y] = (perSys[y] || 0) + 1;
+  }
+  // bait check
+  if (D.bait) {
+    if (w.day >= D.bait.until || !w.me.ship || hexAt(w, w.me.ship) !== D.bait.hex) D.bait = null;
+    else {
+      const robs = recentRobberies(D, w, D.bait.hex), bad = robs >= DEALS.badRobberies;
+      const p = bad ? clip(DEALS.badChanceMin + robs * .05, DEALS.badChanceMin, DEALS.badChanceMax) : DEALS.quietChance;
+      if (x.r('bait') < p) {
+        const g = my.P.groups.find((q) => !q.over && q.id !== my.me.group && hexAt(w, q.at) && apart(hexAt(w, q.at), D.bait.hex) <= DEALS.baitRange);
+        if (g) {
+          g.to = D.bait.hex; g.until = w.day + 1;
+          x.say('confront', { ship: g.ships[0]?.id || g.lead, at: D.bait.hex, asks: Math.round((D.bait.kg || 1e4) * (BASE[D.bait.good] || .1) * .3) });
+          D.bait = null;
+        }
+      }
+    }
+  }
+  // escort check: warn sign before turning
+  if (D.escort) {
+    const e = D.escort, g = my.P.groups.find((q) => q.id === e.group && !q.over);
+    if (!g || w.day >= e.until) D.escort = null;
+    else if (!e.turned && e.turnAt != null && w.day >= e.turnAt) {
+      e.turned = true;
+      x.say('confront', { ship: g.ships[0]?.id || g.lead, at: hexAt(w, w.me.ship) || g.at, asks: DEALS.protectCost });
+      D.escort = null;
+    }
+  }
+}
+// deal acts: all refuse gracefully on bad input, close books via x.pay/x.move, and prevent pumping
+export const dealActs = {
+  dispose(w, my, x, { good, kg = Infinity, how = 'fence' } = {}) {
+    const D = ensureDeals(my), ship = w.me.ship, S = w.ships[ship];
+    if (!S || S.at == null) return no('Dock or stop before disposing of cargo.');
+    if (!['return', 'fence', 'market'].includes(how)) return no('Choose return, fence, or market.');
+    const h = hotOf(D, ship, good);
+    if (!h) return no('That cargo is not marked as stolen.');
+    const n = Math.floor(Math.min(kg, h.kg, S.hold[good] || 0));
+    if (!(n > 0)) return no('You have none of that good on board.');
+    const baseVal = n * (BASE[good] || .1);
+    const portOwn = w.places[S.at]?.own;
+    if (how === 'return') {
+      const owner = Object.keys(h.owners)[0];
+      if (!owner || owner === 'me') return no('Cannot return goods to yourself.');
+      if (my.me.group) return no('Pirates cannot claim a finder share.');
+      const key = `${owner}|${good}`;
+      if (D.claimed.includes(key)) return no('Finder share already claimed for this lot.');
+      drainHot(D, ship, good, n);
+      D.claimed.push(key); if (D.claimed.length > 40) D.claimed.shift();
+      const share = Math.round(Math.min(baseVal * DEALS.findShare, Math.floor(w.money[owner] || 0)));
+      if (share > 0) x.pay(owner, 'me', share, 'finder share');
+      x.use(ship, good, n, 'returned');
+      if (n >= 1000) x.stand('me', owner, 4, 'returned stolen goods');
+      return { ok: true, credits: share, kg: n, said: `Returned ${n} kg to ${owner} for ${share} credits.` };
+    }
+    if (how === 'fence') {
+      drainHot(D, ship, good, n);
+      const rate = DEALS.fenceMin + (DEALS.fenceMax - DEALS.fenceMin) * x.r('fence');
+      const paid = Math.round(Math.min(baseVal * rate, Math.floor(w.money.pir || w.money.free || 0)));
+      const src = (w.money.pir || 0) >= paid ? 'pir' : 'free';
+      if (paid > 0) x.pay(src, 'me', paid, 'fence');
+      x.use(ship, good, n, 'fenced');
+      return { ok: true, credits: paid, kg: n, said: `Fenced ${n} kg safely for ${paid} credits.` };
+    }
+    // market: require a real port with an owner; full value if clean, else seized and crime logged
+    if (!portOwn) return no('Dock at a port before selling on the open market.');
+    const taken = drainHot(D, ship, good, n);
+    const victim = Object.keys(taken)[0];
+    const risk = portOwn && taken[portOwn] ? clip(.25 + n / 2e5, .25, .85) : FS.includes(portOwn) && rel(w, portOwn, victim) === 'ally' ? .35 : .1;
+    if (x.r('market') < risk) {
+      x.use(ship, good, n, 'seized');
+      x.say('crime', { crime: 'robbery', by: 'me', victim, at: S.at, worth: Math.round(baseVal) });
+      return { ok: true, credits: 0, seized: true, said: 'Port inspectors seized the stolen cargo.' };
+    }
+    const paid = Math.round(Math.min(baseVal, Math.floor(w.money[portOwn] || 0)));
+    if (paid > 0) x.pay(portOwn, 'me', paid, 'market sale');
+    x.use(ship, good, n, 'market sale');
+    return { ok: true, credits: paid, kg: n, said: `Sold ${n} kg on the open market for ${paid} credits.` };
+  },
+  den(w, my, x, { group, how = 'trade' } = {}) {
+    const D = ensureDeals(my), d = D.dens[group];
+    if (!d || !d.known) return no('No such pirate den is known.');
+    if (!['take', 'sell', 'trade'].includes(how)) return no('Choose take, sell, or trade.');
+    const S = w.ships[w.me.ship]; if (!S) return no('You have no ship.');
+    if (how === 'sell') {
+      if (d.sold) return no('You already sold that den location.');
+      const portOwn = w.places[S.at]?.own, buyer = FS.includes(portOwn) ? portOwn : FS.find((f) => rel(w, 'me', f) !== 'war');
+      if (!buyer) return no('No buyer wants that location.');
+      const paid = Math.round(Math.min(DEALS.sellDenBase, Math.floor(w.money[buyer] || 0)));
+      d.sold = true;
+      if (paid > 0) x.pay(buyer, 'me', paid, 'den tip');
+      x.stand('me', buyer, 5, 'sold pirate den location');
+      delete D.dens[group];
+      return { ok: true, credits: paid, said: `Sold den coordinates to ${buyer} for ${paid} credits.` };
+    }
+    if (!S.at || hexAt(w, w.me.ship) !== d.hex) return no('Fly to the den hex first.');
+    if (how === 'take') {
+      const denShip = w.ships[d.ship];
+      if (!denShip) { delete D.dens[group]; return no('The den ship is gone.'); }
+      x.give(d.ship, 'me');
+      delete D.dens[group];
+      return { ok: true, ship: d.ship, said: 'You took the pirate den ship.' };
+    }
+    // trade at den: risk of witness if near a faction port
+    const seen = x.r('den.seen') < .25;
+    if (seen) {
+      const v = FS.find((f) => f !== w.me.faction) || 'exu';
+      x.say('crime', { crime: 'demand', by: 'me', victim: v, at: d.hex, worth: 0 });
+    }
+    return { ok: true, seen, said: seen ? 'Traded quietly, though someone logged your drive mark.' : 'Traded quietly at the den.' };
+  },
+  protect(w, my, x, { group, how = 'pay' } = {}) {
+    const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over);
+    if (!g) return no('No such pirate group.');
+    if (!['pay', 'refuse', 'inform'].includes(how)) return no('Choose pay, refuse, or inform.');
+    if (how === 'refuse') return { ok: true, said: 'You refused protection.' };
+    if (D.protect[group]?.until >= w.day) return no('You already have protection from this group.');
+    if (!x.pay('me', 'pir', DEALS.protectCost, 'protection')) return no(`Protection costs ${DEALS.protectCost} credits.`);
+    D.protect[group] = { until: w.day + DEALS.protectDays, informed: how === 'inform' };
+    if (how === 'inform') {
+      const f = FS.find((k) => rel(w, 'me', k) !== 'war') || 'exu';
+      x.say('crime', { crime: 'demand', by: 'pir', victim: f, at: hexAt(w, g.at), worth: DEALS.protectCost });
+      x.stand('me', f, 2, 'informed on pirates');
+    }
+    return { ok: true, until: D.protect[group].until, said: how === 'inform' ? 'Paid for 60 days of peace and tipped off the law.' : 'Paid for 60 days of peace with this group.' };
+  },
+  bait(w, my, x, { good = 'parts', kg = 1e4, days = DEALS.baitDays } = {}) {
+    const D = ensureDeals(my), S = w.ships[w.me.ship], hex = S?.at && hexAt(w, w.me.ship);
+    if (!S || !hex) return no('Stop in space or at a port before laying bait.');
+    if ((S.hold[good] || 0) < 1) return no('Load the bait good first.');
+    const n = clip(Math.round(days) || DEALS.baitDays, 1, 30);
+    D.bait = { hex, good, kg: Math.min(kg, S.hold[good]), until: w.day + n, by: 'me' };
+    const robs = recentRobberies(D, w, hex);
+    const bad = robs >= DEALS.badRobberies;
+    return { ok: true, days: n, bad, chance: bad ? clip(DEALS.badChanceMin + robs * .05, DEALS.badChanceMin, DEALS.badChanceMax) : DEALS.quietChance, said: bad ? 'This lane sees heavy raiding. You wait with your hold open.' : 'This lane is quiet. Few raiders pass here.' };
+  },
+  escort(w, my, x, { group, days = 10 } = {}) {
+    const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over && q.id !== my.me.group);
+    if (!g) return no('No such pirate group can escort you.');
+    const cost = 1500;
+    if (!x.pay('me', 'pir', cost, 'escort')) return no(`Escort costs ${cost} credits.`);
+    const n = clip(Math.round(days) || 10, 1, 45);
+    const willTurn = x.r(`esc/${group}/turn`) < DEALS.escortTurnBase;
+    const warn = willTurn ? x.r(`esc/${group}/warn`) < DEALS.escortWarnRate : x.r(`esc/${group}/noise`) < .1;
+    D.escort = { group, until: w.day + n, warn, turned: false, turnAt: willTurn ? w.day + Math.max(1, Math.floor(n / 2)) : null, days: n };
+    return { ok: true, credits: -cost, warn, said: warn ? 'They accept, though their leader eyes your hold closely.' : 'They accept and fall in beside you.' };
+  },
+  ransom(w, my, x, { id, how = 'pay' } = {}) {
+    const D = ensureDeals(my), r = D.ransoms.find((q) => q.id === id) || D.ransoms[0];
+    if (!r) return no('No captives wait for ransom.');
+    if (!['pay', 'force', 'carry'].includes(how)) return no('Choose pay, force, or carry.');
+    if (how === 'pay') {
+      if (!x.pay('me', 'pir', r.cr, 'ransom')) return no(`Ransom costs ${r.cr} credits.`);
+      x.stand('me', r.faction, 5, 'paid captive ransom');
+    } else if (how === 'carry') {
+      r.carried = true;
+      return { ok: true, said: 'You carry the faction ransom toward the group.' };
+    } else {
+      const g = my.P.groups.find((q) => q.id === r.group && !q.over);
+      if (g && (!w.me.ship || !w.ships[w.me.ship]?.at || hexAt(w, w.me.ship) !== hexAt(w, g.at))) return no('Fly to the pirate group before freeing captives by force.');
+      x.stand('me', r.faction, 4, 'freed captives by force');
+    }
+    D.ransoms = D.ransoms.filter((q) => q.id !== r.id);
+    return { ok: true, freed: r.people, said: how === 'pay' ? 'You paid the ransom and freed the captives.' : 'You forced the captives free.' };
+  },
+  amnesty(w, my, x, { group, faction, how = 'true' } = {}) {
+    const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over);
+    if (!g) return no('No such pirate group.');
+    if (!['true', 'betray'].includes(how)) return no('Choose true or betray.');
+    const f = FS.includes(faction) ? faction : w.me.faction;
+    if (D.amnesties.some((a) => a.group === group && a.faction === f)) return no('An amnesty offer was already carried to this group.');
+    D.amnesties.push({ id: `a${w.day}_${group}`, group, faction: f, offered: true });
+    if (D.amnesties.length > 40) D.amnesties.shift();
+    if (how === 'true') {
+      x.stand('me', f, 3, 'carried amnesty');
+      return { ok: true, said: 'You carried the amnesty offer truthfully.' };
+    }
+    x.stand('me', f, 5, 'sold out pirate group');
+    x.say('met.deed', { what: 'lied', ship: g.ships[0]?.id || g.lead, with: 'pir', at: hexAt(w, g.at) });
+    return { ok: true, said: 'You betrayed the group at the meeting. Word will travel.' };
+  },
+  wish(w, my, x, { group, how = 'help' } = {}) {
+    const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over);
+    if (!g) return no('No such pirate group.');
+    if (!['help', 'use', 'refuse'].includes(how)) return no('Choose help, use, or refuse.');
+    if (D.wishes.some((q) => q.group === group)) return no('You already answered their wish.');
+    D.wishes.push({ id: `w${w.day}_${group}`, group, how });
+    if (D.wishes.length > 40) D.wishes.shift();
+    if (how === 'help') {
+      if (D.dens[group]) D.dens[group].known = true;
+      return { ok: true, den: !!D.dens[group], said: D.dens[group] ? 'They thank you and share the location of their den.' : 'They owe you one job without pay.' };
+    }
+    if (how === 'use') {
+      const f = FS.find((k) => k !== w.me.faction) || 'exu';
+      x.say('crime', { crime: 'demand', by: 'me', victim: f, at: hexAt(w, g.at), worth: 0 });
+      return { ok: true, said: 'You used their wish against them.' };
+    }
+    return { ok: true, said: 'You refused their request.' };
+  },
+  prey(w, my, x, { who = 'any', captives = 'ransom' } = {}) {
+    const D = ensureDeals(my);
+    if (!my.me.group) return no('Join or lead a pirate group first.');
+    if (!['any', 'trader', 'kilo'].includes(who) || !['release', 'ransom', 'take'].includes(captives)) return no('Invalid policy.');
+    D.policy.prey = who;
+    D.policy.captives = captives;
+    D.policy.rep = clip(D.policy.rep + (captives === 'release' ? 1 : captives === 'take' ? -1 : 0), -10, 10);
+    return { ok: true, policy: { ...D.policy }, said: `Group policy set: hunt ${who}, captives ${captives}.` };
+  },
+};
+// safe view projection: hides unknown dens and internal escort turnAt!
+export function dealsView(w, my) {
+  const D = my.deals;
+  if (!D) return { hot: [], dens: [], protect: [], bait: null, escort: null, ransoms: [], policy: { prey: 'any', captives: 'ransom', rep: 0 } };
+  const S = w.ships[w.me.ship], hot = [];
+  if (S && D.hot[w.me.ship]) for (const [good, by] of Object.entries(D.hot[w.me.ship])) {
+    const kg = Object.values(by).reduce((a, b) => a + b, 0);
+    if (kg > 0) hot.push({ good, kg });
+  }
+  const dens = Object.entries(D.dens).filter(([, d]) => d.known).map(([group, d]) => ({ group, hex: d.hex, sold: d.sold }));
+  const protect = Object.entries(D.protect).filter(([, p]) => p.until >= w.day).map(([group, p]) => ({ group, until: p.until }));
+  const escort = D.escort ? { group: D.escort.group, until: D.escort.until, warn: !!D.escort.warn } : null;
+  return { hot, dens, protect, bait: D.bait ? { hex: D.bait.hex, good: D.bait.good, until: D.bait.until } : null, escort, ransoms: D.ransoms.map((r) => ({ id: r.id, faction: r.faction, people: r.people, cr: r.cr, until: r.until })), policy: { prey: D.policy.prey, captives: D.policy.captives, rep: D.policy.rep } };
+}

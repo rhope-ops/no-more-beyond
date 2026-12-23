@@ -1,0 +1,142 @@
+// Rivals who remember in the one world (contract: docs/tasks/westerlund-world.md, plan: docs/tasks/westerlund-rivals.md).
+// Ties named captains to real ships that existed before the deed. Up to 12 live; <=1 scene every 20 days; no numeric feel leaked in view().
+import { hexAt, apart } from './game-hex.js';
+import { RIVAL, nameFor, pickTraits, applyDeed, moodOf, wordOf, whySentence, skillMod, feelingPower, pickScene } from './rivals.js';
+
+const no = (why) => ({ ok: false, why });
+const placeLabel = (w, at) => w.places?.[at]?.name || at || 'open space';
+const kindFor = (w, ship, deed) => {
+  if (deed === 'former') return 'former';
+  const S = w.ships[ship];
+  if (!S) return 'trader';
+  if (S.own === 'pir') return 'pirate';
+  if (S.tags?.includes('role:trader')) return 'trader';
+  return 'war';
+};
+function evict(my, day) {
+  if (my.list.length < RIVAL.max) return true;
+  const old = my.list.filter((q) => !q.due && q.state === 'live' && day - q.last >= RIVAL.dropDays).sort((a, b) => feelingPower(a) - feelingPower(b))[0];
+  if (old) { my.list = my.list.filter((q) => q.id !== old.id); my.log.push({ id: old.id, name: old.name, end: 'forgotten', day, why: 'Not seen for a year.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return true; }
+  const weak = my.list.filter((q) => !q.due && q.state === 'live').sort((a, b) => feelingPower(a) - feelingPower(b) || a.last - b.last)[0];
+  if (!weak) return false;
+  my.list = my.list.filter((q) => q.id !== weak.id);
+  my.log.push({ id: weak.id, name: weak.name, end: 'forgotten', day, why: 'Replaced by stronger scores.' });
+  if (my.log.length > RIVAL.maxLog) my.log.shift();
+  return true;
+}
+function recordDeed(w, my, x, { what, ship, with: from, at }) {
+  if (!ship || !w.ships[ship] || ship === w.me.ship) return;
+  let r = my.list.find((q) => q.ship === ship && q.state === 'live');
+  if (!r) {
+    if (!evict(my, w.day)) return;
+    const name = nameFor(x.r);
+    const person = x.person({ name, kind: 'person', job: 'captain', at: w.ships[ship].at || w.me.at, own: w.ships[ship].own });
+    r = {
+      id: `rv${++my.n}`, person: person || null, name, ship,
+      kind: kindFor(w, ship, what), from: from || w.ships[ship].own,
+      traits: pickTraits(x.r), feel: { debt: 0, grudge: 0, respect: 0 },
+      past: [], level: 0, scar: 0, due: null, last: w.day, first: w.day, state: 'live',
+    };
+    my.list.push(r);
+  }
+  applyDeed(r, what, w.day, at || hexAt(w, w.ships[ship].at || w.me.at));
+  if (what === 'beat') r.scar = Math.min(3, (r.scar || 0) + 1);
+}
+function openScene(w, my, x, r, inPerson) {
+  const s = pickScene(r, x.r);
+  if (!s) return false;
+  const p = r.past?.[0], why = whySentence(r, placeLabel(w, p?.at));
+  my.lastScene = w.day;
+  my.scene = { id: `sc${++my.n}`, rival: r.id, name: r.name, ship: r.ship, mood: s.mood, kind: s.kind, line: s.line, why, choices: s.choices, face: !!inPerson, day: w.day };
+  r.last = w.day;
+  x.say('rival.scene', { rival: r.id, scene: s.kind, mood: s.mood, face: !!inPerson });
+  return true;
+}
+
+export default {
+  id: 'rivals', v: 1, up: {}, after: ['me', 'pirates', 'rescue', 'crew'], every: 5,
+  start: () => ({ n: 0, list: [], lastScene: -30, scene: null, log: [] }),
+  step(w, my, x) {
+    // prune lost ships (survivors wait ashore, dead otherwise)
+    for (const r of my.list) {
+      if (r.state !== 'live') continue;
+      if (w.day - r.first >= 365 && Math.floor((w.day - r.first) / 365) > (r.years || 0)) { r.years = (r.years || 0) + 1; r.level = Math.min(5, r.level + 1); }
+      const S = w.ships[r.ship];
+      if (!S) { r.state = 'ruined'; my.log.push({ id: r.id, name: r.name, end: 'ruined', day: w.day, why: 'Ship scrapped.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
+    }
+    if (my.scene || w.day - my.lastScene < RIVAL.gapDays || !w.me.ship || w.me.at == null) return;
+    const meHex = hexAt(w, w.me.ship);
+    if (!meHex) return;
+    const ready = my.list.filter((r) => r.state === 'live' && w.day - r.first >= RIVAL.firstDays && moodOf(r.feel));
+    if (!ready.length) return;
+    // prefer face-to-face within 3 hexes, else letter
+    const near = ready.find((r) => { const hx = hexAt(w, r.ship); return hx && apart(hx, meHex) <= RIVAL.nearHex; });
+    const pick = near || ready[Math.floor(x.r() * ready.length)];
+    openScene(w, my, x, pick, !!near);
+  },
+  on: {
+    'met.deed'(w, my, x, e) { recordDeed(w, my, x, e); },
+    'call.done'(w, my, x, e) { if (e.ship && e.how !== 'leave') recordDeed(w, my, x, { what: e.how === 'rob' ? 'robbed' : 'rescued', ship: e.ship, with: e.f, at: e.at }); },
+    'call.passed'(w, my, x, e) { if (e.ship) recordDeed(w, my, x, { what: 'passed', ship: e.ship, with: e.f, at: e.at }); },
+    'ship.lost'(w, my, x, e) {
+      const r = my.list.find((q) => q.ship === e.ship && q.state === 'live');
+      if (!r) return;
+      if (e.pods) { r.scar = Math.min(3, r.scar + 1); r.last = w.day; }
+      else { r.state = 'dead'; my.log.push({ id: r.id, name: r.name, end: 'dead', day: w.day, why: 'Lost with the ship.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
+    },
+    'fight.end'(w, my, x, e) {
+      if (!e.mine) return;
+      const foe = e.sides[1]?.[0];
+      const r = my.list.find((q) => q.ship === foe && q.state === 'live');
+      if (!r) return;
+      if (e.won === 1) r.level = Math.min(5, r.level + 1);
+      else if (e.won === 0) r.scar = Math.min(3, r.scar + 1);
+    },
+  },
+  acts: {
+    answer(w, my, x, { do: how } = {}) {
+      const sc = my.scene;
+      if (!sc) return no('No rival calls you now.');
+      if (!sc.choices.includes(how)) return no('That choice is not open here.');
+      const r = my.list.find((q) => q.id === sc.rival);
+      my.scene = null;
+      if (!r) return { ok: true, said: 'They are gone.' };
+      if (how === 'friend') { r.state = 'friend'; r.feel.grudge = 0; x.stand('me', r.from, 4, 'made peace with a captain'); my.log.push({ id: r.id, name: r.name, end: 'friend', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `${r.name} is now your friend.` }; }
+      if (how === 'end') { r.state = 'even'; r.feel.debt = 0; r.feel.grudge = 0; my.log.push({ id: r.id, name: r.name, end: 'even', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `You and ${r.name} are even.` }; }
+      if (how === 'hire') { r.state = 'hired'; my.log.push({ id: r.id, name: r.name, end: 'hired', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `${r.name} agrees to serve with you.` }; }
+      if (how === 'pay') { const cr = 1000; if (!x.pay('me', r.from, cr, 'rival settlement')) return no(`Settling costs ${cr} credits.`); r.feel.grudge = 0; return { ok: true, credits: -cr, said: `You paid ${r.name} to settle the grudge.` }; }
+      if (how === 'take') { r.feel.debt = Math.max(0, r.feel.debt - 2); return { ok: true, said: `You accepted help from ${r.name}.` }; }
+      if (how === 'more') { r.feel.debt = 0; r.feel.respect -= 1; return { ok: true, said: 'You pushed for more. The debt is gone.' }; }
+      if (how === 'sorry') { r.feel.grudge = Math.max(0, r.feel.grudge - 1); return { ok: true, said: 'You made amends.' }; }
+      if (how === 'fight') { if (w.ships[r.ship]?.state === 'fit') x.say('confront', { ship: r.ship, at: w.me.at, foe: true }); return { ok: true, said: `${r.name} brings guns around.` }; }
+      if (how === 'share') { r.feel.respect += 1; return { ok: true, said: 'You traded news.' }; }
+      return { ok: true, said: 'You parted ways.' };
+    },
+  },
+  asks: {
+    list: (w, my) => my.list.filter((r) => r.state === 'live').map((r) => ({ id: r.id, name: r.name, ship: r.ship, kind: r.kind, mood: wordOf(r.feel) })),
+    count: (w, my) => my.list.filter((r) => r.state === 'live').length,
+  },
+  fight(w, my, x, setup) {
+    for (const q of setup.sides.flat()) {
+      const r = my.list.find((k) => k.ship === q.id && k.state === 'live');
+      if (r && q.ship) q.ship.rivalSkill = skillMod(r);
+    }
+  },
+  // NO numeric feel in view() — only words!
+  view(w, my) {
+    return {
+      list: my.list.filter((r) => r.state === 'live').map((r) => ({
+        id: r.id, name: r.name, ship: r.ship, kind: r.kind, from: r.from,
+        mood: wordOf(r.feel), level: r.level, scar: r.scar,
+        why: whySentence(r, placeLabel(w, r.past?.[0]?.at)),
+      })),
+      scene: my.scene ? {
+        id: my.scene.id, name: my.scene.name, kind: my.scene.kind,
+        mood: my.scene.mood, line: my.scene.line, why: my.scene.why,
+        choices: [...my.scene.choices], face: my.scene.face,
+      } : null,
+      log: my.log.slice(-6).map((l) => ({ name: l.name, end: l.end, day: l.day })),
+    };
+  },
+};
