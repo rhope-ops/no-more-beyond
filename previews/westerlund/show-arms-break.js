@@ -2,6 +2,7 @@
 // Hulls that break run the damage simulation (show-damage-kit.js). This file adds four tools to it: light inside plates, metal that melts, clouds of hot gas, and weapons built from the parts of a faction.
 import { Film, THREE, V, ball, ease, mix, plate, rnd } from './show-damage-kit.js';
 import { Fx } from './show-weapons-kit.js';
+import { leg } from './fx-bounce.js';
 import { stone, rockAt, rockGeo, shatter, rocks, volume, NOISE } from './show-sky-kit.js';
 import { SKIN } from './skin.js';
 import { Yard, assemble } from './yard.js';
@@ -173,8 +174,10 @@ async function thrown(ctx) {
 
 // ====================================================================== THROWN ASTEROIDS
 // many loose stones with one shape. show(age, from, way): they leave one place and slow down a little
+const FLY = V(), flown = (legs, t) => { const l = leg(legs, t), a = t - l.t; return FLY.set(l.p[0] + l.v[0] * a, l.p[1] + l.v[1] * a, l.p[2] + l.v[2] * a); };
 function shards(f, mat, n, size, v, sd = 5) { const m = new THREE.InstancedMesh(rockGeo(rockAt(sd), 1, 5), mat, n), L = Array.from({ length: n }, () => [ball(V()).multiplyScalar(v * (.12 + rnd() ** 2)), ball(V()), .3 + rnd() * 1.4, size * (.12 + rnd() ** 4)]), q = new THREE.Quaternion(), x4 = new THREE.Matrix4(), s = V(); m.frustumCulled = false; m.castShadow = true; m.visible = false; f.scene.add(m); f.loose.push(m); f.trash.push(m.geometry, mat, m);
-  return { m, show: (age, from, way, k = 1) => { m.visible = age > 0; if (age > 0) { const z = (1 - Math.exp(-age * .22)) / .22; L.forEach(([d, ax, w, r], i) => m.setMatrixAt(i, x4.compose(P.copy(from).addScaledVector(d, z).addScaledVector(way, z * (.3 + r / size * .5)), q.setFromAxisAngle(ax, age * w), s.set(r * k, r * k * .8, r * k * 1.1)))); m.instanceMatrix.needsUpdate = true; } } }; }
+  return { m, show: (age, from, way, k = 1) => { m.visible = age > 0; if (age > 0) { const z = (1 - Math.exp(-age * .22)) / .22; const F = f.vfx?.solids.fan(`stones ${sd} ${n}`, [from.x, from.y, from.z], n, 6, (i) => { const [d, , , r] = L[i], e = .3 + r / size * .5; return { p: [from.x, from.y, from.z], v: [d.x + way.x * e, d.y + way.y * e, d.z + way.z * e], r: r * k }; }); // they bounce off ships. z is their clock: they slow down in the dust
+    L.forEach(([d, ax, w, r], i) => m.setMatrixAt(i, x4.compose(P.copy(from).addScaledVector(d, z).addScaledVector(way, z * (.3 + r / size * .5)).copy(F?.ways[i]?.length > 1 ? flown(F.ways[i], z) : P), q.setFromAxisAngle(ax, age * w), s.set(r * k, r * k * .8, r * k * 1.1)))); m.instanceMatrix.needsUpdate = true; } } }; }
 const steer = (g, d) => g.quaternion.setFromUnitVectors(X, d);
 const SMOKE = { n: 34, life: 8, dur: .8, wide: 1, v: 190, s: 60, grow: 190, k: .34, c: [.30, .25, .21], seed: 21 }, FIRE = { n: 46, life: 7, dur: 1.6, wide: 1.1, v: 260, s: 80, grow: 230, k: .36, c: [.42, .29, .19], seed: 33 };
 

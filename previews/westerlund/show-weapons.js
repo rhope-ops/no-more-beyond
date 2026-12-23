@@ -6,6 +6,7 @@ import { scales } from './show-xeno-scales.js';
 import { disable } from './show-arms-disable.js';
 import { gravity } from './show-xeno-gravity.js';
 import { board } from './show-arms-board.js';
+import { raid } from './show-arms-raid.js';
 import { hold } from './show-arms-hold.js';
 import { smash } from './show-arms-break.js';
 import { heat } from './show-arms-heat.js';
@@ -13,7 +14,7 @@ import { reach } from './show-arms-reach.js';
 import { emAttack } from './show-weapons-em.js';
 import { field } from './show-field.js';
 export const ELEMENTS = [
-  { ...field, versions: { c1: field.versions.c1 } }, // l1 and a1 are not checked yet
+  field,
   { id: 'guns', group: 'combat', name: 'Guns and lasers', brief: 'A railgun shot and a thin beam in every film. Human weapons are real: a short flash, a long wait, metal that comes off. Alien weapons are not.', versions: guns },
   { id: 'missiles', group: 'combat', name: 'Missiles', brief: 'Every missile has a burn, a dark flight and a last turn. The other ship shoots back at it.', versions: missiles },
   { id: 'shields', group: 'combat', name: 'Shields', brief: 'You see a shield only where something touches it, and only for a moment. The rest of the time you see the ship.', versions: shields },
@@ -25,5 +26,6 @@ export const ELEMENTS = [
   smash,
   heat,
   board,
+  raid,
   reach,
 ];
