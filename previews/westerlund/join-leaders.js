@@ -12,7 +12,7 @@ import { ways, next, take, questStep, seat, could, stay, bindings, trades } from
 import { begin, step, sign, rule, accept, offers, hunts, treaties, turn } from './leaders-war.js';
 import { CAMPAIGN, DEEDS, ASKS, GATES, PROMISE } from './leaders-data.js';
 import { pass, buy, charge } from './leaders-gates.js';
-import { hold, pass as tellNews, kept, told, gone, visit, list, HOW } from './leaders-news.js';
+import { hold, pass as tellNews, bar, kept, told, gone, visit, list, HOW } from './leaders-news.js';
 import { wish, heard as built } from './leaders-kilo.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
 const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
@@ -54,7 +54,7 @@ const act = (fn, whose = (o) => o.f ?? null) => (w, my, x, given) => { const o =
 const fact = (w, my, x, d) => { const C = renew(my.C); wallet(w, C, x); C.day = w.day; C.out = []; deed(C, warOf(w, my, x), { site: w.me.at ?? null, ...d }); aloud(C, x); }, learn = (w, my, q) => { if (my) { const C = renew(my.C); C.day = w.day; hold(C, q); } }, knows = (my, f) => !!my?.C?.fs.includes(f); // nobody is there before start()
 const SAID = ['you fought them', 'the enemy of an enemy', 'the roads are safer', 'trade', 'your employer', 'leaders'], KIND = { baseline: 'person', xeno: 'xeno', cyber: 'cyborg', meta: 'tissue', digital: 'body', machine: 'machine' }; // changes that others ask for, and that the leaders work out for themselves
 
-const OWN = ['money', 'power', 'xenotech', 'shares', 'clean', 'since', 'found', 'home', 'peace']; // what the player knows about itself. How near an opinion is stays with the leader
+const OWN = ['money', 'power', 'xenotech', 'shares', 'clean', 'since', 'home', 'peace']; // what the player knows about itself. How near an opinion is stays with the leader
 const seen = (needs) => needs.map((q) => ({ what: q.what, want: q.want, ok: q.ok, ...(OWN.includes(q.what) && { have: q.have }) }));
 // the system of the great structures says these. f: who began it, id: only when one faction has two
 const KILO = ['stage', 'rumour', 'hit', 'taken', 'fall', 'lead', 'find', 'lacks', 'ally'], kilo = Object.fromEntries(KILO.map((what) => [`kilo.${what}`, (w, my, x, e) => { if (my) run(w, my, x, null, (C, war) => built(C, war, { ...e, what }, { sign, turn })); }]));
@@ -65,7 +65,7 @@ export default {
   step(w, my, x) { run(w, my, x, null, (C, war) => { for (const t of Object.values(C.ties)) if (war.foes[t.a].has(t.b)) turn(C, war, t.a === 'asi' ? t.a : t.b === 'asi' ? t.b : t.a, t.a === 'asi' ? t.b : t.b === 'asi' ? t.a : t.b); /* somebody else in the world broke it */ step(C, war); }); my.news = my.news.filter((e) => e.d > w.day - 60).slice(-60); my.fights = my.fights.filter((q) => q.d > w.day - 60).slice(-20); },
   on: {
     // news for the player. Any system can say news.new { what, about, ref, place, size, secret }: what is a word of NEWS.base
-    'news.new'(w, my, x, e) { learn(w, my, { ...e, kind: e.what }); }, 'module.new'(w, my, x, e) { learn(w, my, { kind: 'module', about: e.about, ref: e.id, from: e.from, part: e.part, place: w.ships[e.at] ? null : e.at, size: e.share }); }, lesson(w, my, x, e) { learn(w, my, { kind: 'drawing', about: e.about, ref: e.topic, place: e.at }); }, find(w, my, x, e) { if (e.ship === w.me.ship) learn(w, my, { kind: 'find', ref: `${e.what}@${e.at}`, place: e.at }); },
+    'news.new'(w, my, x, e) { learn(w, my, { kind: e.what, about: e.about, ref: e.ref, place: e.place, size: e.size, secret: e.secret }); }, 'module.new'(w, my, x, e) { learn(w, my, { kind: 'module', about: e.about, ref: e.id, from: e.from, part: e.part, place: w.ships[e.at] ? null : e.at, size: e.share }); }, lesson(w, my, x, e) { learn(w, my, { kind: 'drawing', about: e.about, ref: e.topic, place: e.at }); }, find(w, my, x, e) { if (e.ship === w.me.ship) learn(w, my, { kind: 'find', ref: `${e.what}@${e.at}`, place: e.at }); },
     'module.gone'(w, my, x, e) { run(w, my, x, null, (C) => gone(C, { ref: e.id, how: e.how, to: e.to, worth: e.worth })); }, 'crew.told'(w, my, x, e) { if (knows(my, e.to)) run(w, my, x, null, (C, war) => told(C, war, { f: e.to, id: e.item, sure: e.sure })); }, dock(w, my, x, e) { const f = w.places[e.at]?.own; if (e.ship === w.me.ship && knows(my, f)) { renew(my.C).day = w.day; visit(my.C, f); } },
     ...kilo, 'kilo.deed'(w, my, x, e) { const to = e.holder ?? e.f; if (knows(my, to) && Object.hasOwn(DEEDS, e.deed ?? '')) fact(w, my, x, { kind: e.deed, to, ...(e.at != null && { site: e.at }), size: Number.isFinite(e.size) ? clamp(e.size, 0, 2) : 1 }); }, // what the player did at a structure: said one time, and never as a trade too
     'fight.start'(w, my, x, e) { if (my) my.foe = w.ships[e.sides[1][0]]?.own ?? null; }, // whose ship it was: after the fight it can belong to the player
@@ -88,7 +88,7 @@ export default {
   },
   // no act gives a step of a story, a seat of a story or a deed: those come as events (story.seat, story.end, rescue.fact ...) from the system that has seen them happen
   acts: {
-    ...Object.fromEntries(HOW.map((how) => [how, act((C, war, o, x, w) => { const it = C.hand.find((q) => q.id === o.id), R = it?.kind === 'drawing' && w.sys.research ? x.ask('research', 'worth', { topic: it.ref, to: o.to }) : null; if (R?.fresh === false) return { ok: false, why: R.why || 'They know that already.' }; return tellNews(C, war, { id: o.id, to: o.to, how, at: o.at, base: Number.isFinite(R?.credits) ? R.credits : null, purse: w.money[o.to] || 0 }); }, (o) => o.to ?? null)])),
+    ...Object.fromEntries(HOW.map((how) => [how, act((C, war, o, x, w) => { const stop = bar(C, war, { id: o.id, to: o.to, how, at: o.at }); if (stop) return stop; const it = C.hand.find((q) => q.id === o.id), R = it?.kind === 'drawing' && w.sys.research ? x.ask('research', 'worth', { topic: it.ref, to: o.to }) : null; if (R?.fresh === false) return { ok: false, why: R.why || 'They know that already.' }; return tellNews(C, war, { id: o.id, to: o.to, how, at: o.at, base: Number.isFinite(R?.credits) ? R.credits : null, purse: w.money[o.to] || 0 }); }, (o) => o.to ?? null)])),
     passage: act((C, war, o) => buy(C, war, o.f, o)),
     call: act((C, war, o) => audience(C, war, o.id, o)), ask: act((C, war, o) => (Object.hasOwn(ASKS, o.what ?? '') ? ask(C, war, o.id, o.what, o) : { ok: false, why: 'There is no such question.' })), gift: act((C, war, o) => gift(C, war, o.f, o.money)), repay: act((C, war, o) => repay(C, o.f)), buyOff: act((C, war, o) => buyOff(C, o.f)),
     take: act((C, war, o) => { const r = take(C, war, o.f, o.route, o); return r.needs ? { ...r, needs: seen(r.needs) } : r; }), decree: act((C, war, o) => rule(C, war, o), (o, C) => C.office?.f ?? null), accept: act((C, war, o) => accept(C, war, o.i), (o, C) => C.office?.f ?? null),
@@ -100,7 +100,7 @@ export default {
     // the great structures: { will, spare, aim, shares, by }, and likes for the Spacers. A wish of the leaders. null: they are not here
     kilo: (w, my, q) => wish(my.C, q.f),
     // how far a leader is from a yes, for a scale: { short: 0, 10, 20 … } or { short: null, why }. null: no audience now
-    weigh: (w, my, q) => (my.C.day === w.day ? weigh(my.C, q.id, q.what, { with: q.with ?? null, offer: q.offer || {} }) : null),
+    weigh: (w, my, q) => (my.C.day === w.day ? weigh(my.C, q.id, q.what, { with: q.with ?? null, gate: q.gate ?? null, offer: q.offer || {} }) : null),
     // may this one go from gate to gate? { ok, toll, why, by }. The world takes the toll with x.pay, or says gate.debt { faction, credits } when the player cannot pay
     // the short form: how the faction f treats this one at all its gates
     gate: (w, my, q) => { if (!knows(my, q.f)) return null; const p = pass(my.C, { ...warOf(w, my, { ask: () => null, near: () => null }), gates: [{ id: '*', own: q.f }] }, null, '*', q.who ?? 'me'); return !p.ok ? 'shut' : p.toll ? 'toll' : 'open'; },
