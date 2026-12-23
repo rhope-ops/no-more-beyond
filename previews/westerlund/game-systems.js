@@ -5,8 +5,9 @@ import pirates from './game-pirates.js'; // stand-in
 import me, { fieldOf } from './game-me.js';
 import trade from './game-trade.js';     // stand-in
 import rescue from './game-rescue.js';   // stand-in
+import gates from './game-gates.js';
 import { Game } from './game-core.js';
-export const SYSTEMS = [map, war, pirates, me, trade, rescue];
+export const SYSTEMS = [map, war, pirates, me, gates, trade, rescue];
 const join = (g) => { g.field = fieldOf; g.clash = (sides, place, x) => clash(g.w, sides, place, x); return g; };
 export const create = (o = {}) => join(new Game({ systems: SYSTEMS, ...o }));
 export const open = (text, o = {}) => join(Game.load(text, { systems: SYSTEMS, ...o }));
