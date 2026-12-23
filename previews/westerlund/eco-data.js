@@ -31,7 +31,7 @@ export const gasFor = (gw) => gw * 1e9 * 86400 / FUSE / BURN;            // kg f
 export const LOAD = .3, HOMEPOWER = 5e-6, EAT = .8;                      // share of its full power that a ship uses on a usual day. GW for each person at home. kg of food for each person (deposit.js)
 export const HEAT = [0, 1, 2, 3].map((c) => FIT[c].reactor[1] * (PARTS[FIT[c].reactor[0]].out + PARTS[FIT[c].reactor[0]].heat) / 1000); // GW of heat of a ship at full power
 export const SPARE = 2e-5;                                               // kg of electronics for each kg of the fleet: what breaks
-export const CREWS = 1.2e-4;                                             // kg of supplies for each kg of the fleet: water and air. No food: ships never eat it (the Maintainer)
+export const CREWS = 1.2e-4;                                             // kg of supplies for each kg of the fleet: water and air. The food of crews is small beside that of the people at home; the player's own ship counts it (eco-supply.js)
 export const LAB = { level: [0, 1500, 6000], fade: .004, edge: .029, half: 1500 }; // kg of study for level 1, 2, 3. After that a lead: up to edge more strength, half of it at half kg of study, and it fades by this share each day, because the others learn too
 export const STUDY = { wreck: 2e-5, xft: 4000 };                         // kg worth a study in each kg of a wreck, times worth of its builder (strength.js). kg in a dead Xenoform
 // ---------- the places: what each site of intel-data.js gives. [site, good, kg for each day, days until it is used up at this rate, or 0 = it does not end in any run]. body: what is there

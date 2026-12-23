@@ -11,7 +11,7 @@ Status: built on 2026-12-23. Plan review (fresh agent): 13 MAJOR, 7 MINOR; the l
 
 **Recipes.** Mass in = mass out. Electronics = rare metals + machine parts. Food = supplies. The rest stays as it is. A module holds electronics and rare metals as a share of its machine parts: basic nearly none, complex and advanced more, sensors and lasers rare metals too; advanced ones nevenite as now. A structure holds a little for its wiring. A kit from the market goes into `Works` as machine parts, so both ledgers close.
 
-**Use.** Gas: law of fusion heat for each GW and day, with the share that burns as a sample. Food: `demand()` of `deposit.js` for people in colonies, never ships. Salvage: laboratories turn it into a level (`war.tech`). Electronics: new modules and spares.
+**Use.** Gas: law of fusion heat for each GW and day, with the share that burns as a sample. Food: `demand()` of `deposit.js` for people in colonies (the player's ship: `westerlund-supply.md`). Salvage: laboratories turn it into a level (`war.tech`). Electronics: new modules and spares.
 
 **Factions.** Each has a homeland (Union: fields, metal, no gas. Federation: gas and ice, no rare metals. Navy: gas, electronics, little ore. NMB: nevenite, salvage, no food, no gas. Spacers: salvage, food, carriers for others. Reach: grows its food, no trade partner, robs. Congress and ASI: eat nothing. UIC: electronics, food, wants salvage). Union and Federation do not trade, nobody trades with the Reach (decisions, line 100).
 
