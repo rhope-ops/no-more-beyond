@@ -1,6 +1,6 @@
 // The kilo structures: numbers and words. No logic. The order and the plan: docs/tasks/westerlund-kilo.md. Every number is a sample, if the line does not say who decided it
 // kg, days, credits. The bill is for the whole structure; SHAPE says how much of it each stage takes
-export const SIZE = 1.06;                                                  // times each bill. The one lever for how many finish: measure again with kilo-long.mjs when the war or the economy changes
+export const SIZE = 1.05;                                                   // times each bill. The one lever for how many finish: measure again with kilo-long.mjs when the war or the economy changes
 export const STAGES = ['drawings', 'hidden yards', 'frame', 'organs', 'first light'];
 export const DAYS = [130, 190, 280, 280, 240];                           // the least days of each stage: 1,120 together, so nobody finishes before year 3
 export const SHAPE = { heavy: [.02, .13, .45, .3, .1], fine: [.05, .1, .15, .35, .35] };
