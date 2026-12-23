@@ -691,7 +691,7 @@ So: making modules exist for every size of ship. The smaller the module, the mor
 What follows:
 
 1. How a fight was fought decides what is left: a module that was not hit can be recovered whole, a damaged one can be repaired, a destroyed one is scrap. A recovered module keeps its size and tier and fits only a ship with the room for it.
-2. Recovering one gives the research of the player a large step toward making it. One time for each kind and tier: a second one of the same kind teaches little. "the players section" is read as the player's own research (confidence medium: it can also mean the player's faction; both get something, the player more).
+2. Recovering one gives the research of the player a large step toward making it. One time for each kind and tier: a second one of the same kind teaches little. "the players section" is the player's own research. Nothing goes to a faction by itself. The Maintainer, 2026-12-23: "no, the player can decide to keep the knowledge to themselves, give the module to another faction, their own faction, sell it, etc. many options".
 3. Xenoform modules still cannot be installed: they teach only (earlier decision). A Demiurge piece keeps its own rules.
 4. Who works at a module changes its yield, speed and waste: kind, skill and traits. Robots are good at electronics. Who eats: a veteran less than a recruit, xenohumans and cyborgs more.
 
