@@ -448,7 +448,7 @@ def theme(out, notes_only):
             parts = dict(zip(P, ex.map(play, P, P.values())))
         y = sum(parts.values()); y = tone(y - y.mean(axis=1, keepdims=True), (45, -6, -1), (1500, 4, 1))
         for _ in range(3):
-            y = limit(y * db(-18 - loudness(y)), db(-3))
+            y = limit(y * db(-16 - loudness(y)), db(-2))
         path = Path(out) / 'music' / 'theme-congress.mp3'; path.parent.mkdir(parents=True, exist_ok=True); title = 'The Congress'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-ar', '44100', '-c:a', 'libmp3lame', '-abr', '1', '-b:a', '80k', '-metadata', f'title={title}', path], input=y.T.astype('<f4').tobytes(), check=True)
         z = decode(path); lead = parts['one'] + parts['tower'] + parts['person']; band = lambda q: (sosfiltfilt(butter(2, (180, 2500), 'band', fs=SR, output='sos'), q) ** 2).mean(axis=0); a, c = band(lead), band(sum(parts.values()) - lead); jump = np.abs(np.diff(z, axis=1)).max(axis=0)
