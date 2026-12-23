@@ -3,6 +3,7 @@
 //   tags    what it is. Models: content.js (written by tag-models.mjs). Places: the generator. By hand: TOLD in tag-models.mjs
 //   live    what happened to it in this game. drop takes a tag away, or a whole group with `can:*`
 //   hidden  true, but the player does not know it. A search sees it; describe() and quest text do not
+import { WORK_TAGS } from './demi-form.js'; // the words for the works of the Demiurges
 import { PLACE_TAGS } from './space-gen.js'; // the words for places live with the generator that makes them
 export const VOCAB = {
   kind: ['ship', 'suit', 'station', 'colony', 'place', 'gate', 'person'],
@@ -13,14 +14,15 @@ export const VOCAB = {
   has: ['folder', 'habitat', 'crane', 'cutter', 'sensors', 'shield', 'bay', 'greenhouse', 'hangar', 'tether'],
   arms: ['rail', 'cannon', 'laser', 'beam', 'missiles', 'flak', 'rocks', 'unknown'],
   cargo: ['containers', 'hold'],
-  goods: ['food', 'ore', 'parts', 'supplies', 'water', 'fuel', 'nevenite', 'xenotech'],
-  job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher', 'survivor', 'envoy'],
+  goods: ['food', 'ore', 'parts', 'supplies', 'water', 'fuel', 'nevenite', 'xenotech', 'raremetal', 'gas', 'electronics', 'salvage'],
+  job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher', 'survivor', 'envoy', 'prisoner', 'specialist'],
   state: ['wreck', 'damaged', 'adrift', 'abandoned', 'besieged', 'hidden', 'building', 'intercepted', 'open', 'shut', 'stolen'],
+  demi: ['ruin', 'gate', 'tech', 'mind'], // work of the Demiurges
   war: ['front'], hide: ['place'], // a place where ships of enemy factions are; a place where a ship can lie hidden
   mood: ['grand', 'homely'],
   story: ['relic', 'debt', 'family', 'faith', 'spoils', 'secret'],
 };
-for (const [g, l] of Object.entries(PLACE_TAGS)) VOCAB[g] = [...new Set([...(VOCAB[g] || []), ...l])];
+for (const [g, l] of [...Object.entries(PLACE_TAGS), ...Object.entries(WORK_TAGS)]) VOCAB[g] = [...new Set([...(VOCAB[g] || []), ...l])];
 const ALL = new Set(Object.entries(VOCAB).flatMap(([g, l]) => l.map((v) => `${g}:${v}`)));
 export const known = (tag) => ALL.has(tag);
 export const check = (tag) => { if (!ALL.has(tag)) throw new Error(`Unknown tag "${tag}". The list is VOCAB in tags.js.`); return tag; };

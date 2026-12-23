@@ -40,4 +40,4 @@ export const PAYS = { exu: .7, gfd: .55, jsn: .8, nmb: .95, spc: .9, uic: 1, cng
 export const SORE = 45;                                   // days for which a place where it was hunted is avoided
 export const RUN = .62;                                   // chance to get away from a fleet that found it
 export const PURSE = 26000;                              // cr for each ship that a group keeps. What is above it goes to the crew in port, and is gone the next day
-export const FENCE = { spc: .5, asi: .55, nmb: .35, none: .45 }; // share of the worth that a buyer pays who does not ask. The owner of the goods never buys. A proposal; the economy session has the last word
+export const FENCE = { spc: .5, asi: .55, nmb: .35, none: .45, free: .42 }; // share of the worth that a buyer pays who does not ask. free: the free ports buy from everybody, and pay less than the Spacers Guild. The owner of the goods never buys. A proposal; the economy session has the last word

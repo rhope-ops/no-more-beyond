@@ -18,7 +18,7 @@ export const LAW = Object.assign(Object.create(null), {
   mma: { grave: g(1, 0, 0, 2, 0, 0, 3, 0, 3), half: 900, fine: 0, jail: 0, end: 'Conversion', price: null, mercy: 0, tech: 'cutting up a Xenoform', ours: ['desertion'] },
   asi: { grave: g(2, 2, 2, 0, 0, 0, 0, 0, 3), half: 60, fine: 40000, jail: 0, end: 'Removal', price: 1, mercy: 0, tech: 'Xenoform parts in the hands of others' }, // it does not forgive, it counts: when nothing more is lost, nothing more is owed
 });
-export const REWARD = { from: 2.5, per: 7000, most: 90000 }; // a price on a ship or a person: from this guilt on, cr for one step. LAW says how grave
+export const REWARD = { from: 1.2, per: 9000, most: 90000 }; // a price on a ship or a person: from this guilt on, cr for one step. LAW says how grave
 export const PAY = { exu: 1, gfd: 1.5, jsn: .8, nmb: 2, spc: .7, uic: .6, cng: .7, mma: 0, asi: 3 };                 // how much of that the faction pays. The Reach pays nobody
 export const OUTLAW = 5;      // guilt from which a faction treats somebody as an enemy at sight
 export const OPEN = 40;       // days that an amnesty stays open

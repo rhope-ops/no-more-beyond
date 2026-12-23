@@ -44,7 +44,7 @@ export class Game {
       // r(): the next roll of today. r(key): a roll that depends only on the day and the key, so a roll more or less somewhere else does not move it
       r: (key) => { if (key != null) return hash(hash(seed, w.day), word(String(key))) / 4294967296; const n = w.dice[id] = (w.dice[id] || 0) + 1; return hash(hash(seed, w.day), n) / 4294967296; },
       say, stop: (why) => { me.why ??= why; return true; }, rel: (a, b) => rel(w, a, b),
-      ask: (to, what, q) => me.by.get(to)?.asks?.[what]?.(me.see(null), w.sys[to], q) ?? null,
+      ask: (to, what, q) => me.by.get(to)?.asks?.[what]?.(me.see(null), w.sys[to], q, me.x(to)) ?? null,
       // ---- goods and money. null in from or to of pay(): the world outside this star
       move: (from, to, g, kg) => { const A = me.hold(from), B = me.hold(to); if (!A || !B || !good(kg) || (A[g] || 0) < kg - EPS) return false; if (from === to || !kg) return true; kg = Math.min(kg, A[g]); me.put(A, g, -kg); me.put(B, g, kg); return true; },
       make: (at, g, kg, why) => { const H = me.hold(at); if (!H || !good(kg)) return false; if (kg) { me.put(H, g, kg); me.book(g, 'made', kg); } void why; return true; },
@@ -60,11 +60,13 @@ export class Game {
       lose: (s, why, { by = null, pods = false } = {}) => { const S = w.ships[s]; if (!S || S.state === 'wreck') return false; const own = S.own; if (S.at == null) { S.at = S.from; } S.state = 'wreck'; S.crew = 0; S.since = w.day; delete S.to; delete S.due; delete S.from; say('ship.lost', { ship: s, hull: S.hull, own, at: S.at, by, pods: !!pods, why }); return true; },
       scrap: (s) => { const S = w.ships[s]; if (!S || w.me.ship === s) return false; /* the player's ship first has to be lost */ for (const g in S.hold) me.book(g, 'used', S.hold[g]); delete w.ships[s]; return true; },
       // ---- places, people, owners
-      system: ({ name, bodies = {}, ...more }) => { const y = me.id('y'); w.systems[y] = { name, near: [], bodies, ...more }; return y; },
+      system: ({ name, bodies = {}, ...more }) => { const y = `y${Object.keys(w.systems).length + 1}`; w.systems[y] = { name, near: [], bodies, ...more }; return y; },
       // a hex that somebody changed: seen (day), done (what lay there is taken)
       mark: (k, f) => { if (!real(w, k) || Object.keys(f).some((q) => !['seen', 'done'].includes(q))) return false; Object.assign(w.hexes[k] ??= {}, f); return true; },
       // hex: exactly there. near: a place or a hex, then the next free hex of the same field. system, body and pos follow from the hex and are only read
       place: ({ name, kind, hex, near, pos, system, body, own = null, tags = [], rock = {}, ...more }) => { hex ??= near && hexAt(w, near) ? free(w, hexAt(w, near)) : null; if (pos || system || body || !hex || !real(w, hex) || placesAt(w, hex).length) return false; const p = me.id('p'), h = parse(hex); w.places[p] = { name, kind, hex, system: h.y, body: h.b, pos: centre(w, hex), own, store: {}, rock: { ...rock }, tags: [...tags], ...more }; if (w.day) say('place.made', { place: p, own, was: null }); return p; },
+      // two gates become the two ends of one way between stars
+      link: (a, b) => { const A = w.places[a], B = w.places[b]; if (!A || !B || A.kind !== 'gate' || B.kind !== 'gate' || A.link || B.link || A.system === B.system) return false; A.link = b; B.link = a; for (const [P, Q] of [[A, B], [B, A]]) { P.tags = [...P.tags.filter((t) => t !== 'state:shut'), 'state:open']; const l = w.systems[P.system].near; if (!l.includes(Q.system)) l.push(Q.system); } return true; },
       raze: (p, why) => { const P = w.places[p]; if (!P) return false; const own = P.own; P.own = null; say('place.lost', { place: p, own: null, was: own, why }); return true; }, // what people built is gone. The rocks stay, so the place stays
       give: (q, own) => { const T = w.places[q] || w.ships[q]; if (!T) return false; const was = T.own; if (was === own) return true; T.own = own; say(...(w.places[q] ? ['place.taken', { place: q, own, was }] : ['ship.taken', { ship: q, own, was }])); return true; },
       person: ({ name, kind = 'person', job, at = null, own = null, ...more }) => { const p = me.id('h'); w.people[p] = { name, kind, job, at, own, ...more }; say('person.joined', { person: p }); return p; },
@@ -91,7 +93,7 @@ export class Game {
   days(n) { let ran = 0; this.why = null; while (ran < n && !this.why && !this.w.fight) { this.day(); ran++; } return { ran, why: this.why }; }
   act(id, name, o = {}) { const s = this.by.get(id), f = s?.acts?.[name]; if (!f) return { ok: false, why: `Nobody here can do: ${name}.` }; if (this.w.fight) return { ok: false, why: 'First the fight.' }; this.why = null; const a = this.run(s, f, o) || { ok: true }; this.drain(); if (a.ok && a.days && !this.why) { const d = this.days(a.days); return { ...a, ran: d.ran, why: d.why }; } return { ...a, why: a.why ?? this.why }; }
   // the page asks for the ships of a fight, plays it and gives the result back
-  ask(id, what, q) { return this.by.get(id)?.asks?.[what]?.(this.see(null), this.w.sys[id], q) ?? null; }
+  ask(id, what, q) { return this.by.get(id)?.asks?.[what]?.(this.see(null), this.w.sys[id], q, this.x(id)) ?? null; }
   setup(make) { const F = this.w.fight; if (!F) return null; const S = { sides: F.sides.map((l) => l.map((id) => ({ id, ship: make(this.w.ships[id], id) }))), place: F.place, why: F.why, seed: F.seed, field: F.field ?? null, rules: {} }; for (const s of this.systems) this.run(s, s.fight, S); return S; }
   end(o) { const F = this.w.fight; if (!F) return false; this.w.fight = null; this.why = null; const e = { kind: 'fight.end', day: this.w.day, mine: true, place: F.place, sides: F.sides, won: null, lost: [], hurt: {}, fled: [], taken: [], dead: {}, ships: {}, ...o }, x = this.x('core'), side = (s) => F.sides.findIndex((l) => l.includes(s)), own = F.sides.map((l) => this.w.ships[l[0]].own); this.queue.push(e); /* what the fight did to the ships is true before anybody hears of it */ for (const s in e.hurt) x.harm(s, e.hurt[s]); for (const s in e.dead) x.set(s, { crew: Math.max(0, this.w.ships[s].crew - e.dead[s]) }); for (const s of e.lost) x.lose(s, 'a fight', { by: own[1 - side(s)], pods: true }); for (const s of e.taken) x.give(s, own[1 - side(s)]); this.drain(); return { why: this.why }; }
 

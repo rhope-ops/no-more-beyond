@@ -40,3 +40,69 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 | 13 | Can the player retire from a sandbox run before the gate? | yes, but only the gate is the real ending |
 
 Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dialog of 6:30 AM said. The win rates in that dialog (a good player about 79 %, auto 26 %) are the measured ones for 14.5 km, so nothing changed.
+
+## The Demiurges (added 2026-12-23)
+
+All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of those Demi previews. be serious."). New pictures follow the direction that the Maintainer gave the same day (a giant structure at the home world, ships that recall the Xenoforms, ruins that still work like magic); they come here. The rules, texts and quests stay.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 14 | A broken Demiurge piece on the ship | A gone for good (REC) · B a rare quest repairs it |
+| 15 | Name of the gates | A keep Precursor Gates (REC) · B Demiurge Gates |
+| 16 | How often a system holds one of their works | A 4 of 10 systems (REC) · B 1 of 10 |
+
+## Ship builder (added 2026-12-23)
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 17 | May the guns in the builder use the battery when the reactor is too small? | A yes, as the ships of the factions do; the screen shows for how many seconds (REC) · B no, the reactor must carry them, as now |
+
+A yes changes one line of a test: in `yard.test.mjs`, "each limit stops the part that is too much" expects that a second laser on Short Word is stopped by the power. New: without its battery bank the power stops it, with the bank the bridge stops it.
+
+Told, not asked: the stronger particle beam changes the numbers of one test calculated by hand, "the beam goes to the next crew after 200 Gy": the first and second crew each get about 200 Gy, and the third less than 10.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 22 | Ten models that look most like a toy: `previews/westerlund/stills/new/toy-list.jpg` on branch claude/westerlund-nmb-yards; before and after pictures are being made | A change all ten (REC, after the before and after sheet) · B name the ones that stay |
+
+## Campaigns (added 2026-12-23)
+
+All 9 campaigns and 20 backgrounds are written: 181 missions, 469 choices, about 33,000 words. No screen shows them yet.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 18 | Tone: some choices kill many civilians, above all in Perdition's Reach (up to 3,000 people) | A as written: the cost is shown, never enjoyed (REC) · B less explicit · C take these choices out of the Reach |
+| 19 | Changes of faction in one campaign | A one (REC, tested) · B more than one |
+| 20 | Voice of the texts: read one story, `story-uic.js` or `story-mma.js` (they are furthest apart) | A yes, this voice · B what to change |
+| 21 | Does the player see before a choice that it counts for leadership? | A no, the new number shows after it, so that people choose the deed (REC) · B yes, before |
+
+## Rescue, salvage and leaders (added 2026-12-23)
+
+All of it is built as recommended; an answer changes one value each.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 23 | Rescue by friends: who pays | A friends of No More Beyond pay a small fee, friends of the ASI owe a favor, other friends free (REC) · B all friends free |
+| 24 | How heavy a ship can be towed | A up to 3 times the rated mass of the tug (REC) · B 1.5 times · C no limit |
+| 25 | Caught by Perdition's Reach after a lost fight | A you fly for them for good, or try a hard break-out (REC) · B always their pilot · C never caught |
+| 26 | The small ship after a total loss | A on loan (REC) · B yours |
+| 27 | The player as leader of the ASI | A both ends are open: take its place, or stay apart (REC) · B only apart · C only take its place |
+| 28 | Treaties with Perdition's Reach | A it signs none, also when you lead it (REC) · B only with The Congress · C free |
+| 29 | Fastest way to an office: now 80 to 140 days in the game, 1 to 2 hours of play | A 2 to 3 times longer (REC) · B keep · C decide after playing |
+| 30 | Names of the sides inside each faction (Party of Order, The Sword, The Envoys) | A keep for now (REC) · B new names |
+
+## Pirates and law (added 2026-12-23)
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 31 | The laws: 9 crimes for 9 factions (table in docs/tasks/westerlund-pirates.md, branch claude/westerlund-pirates). Examples: the Golden Federation does not punish holding people, the Spacers Guild does not punish smuggling | A accept as a start (REC) · B go through it row by row |
+| 32 | How many pirate ships in one star system | A 0 to 7, as built (REC, "a handful") · B about twice as many · C fewer, a rare event |
+| 33 | The player leads pirates | A in the campaign and in the sandbox, and is an outlaw then (REC, as built) · B only in the sandbox, as with faction leaders |
+
+## Demiurges (added 2026-12-23)
+
+The Maintainer: "keep notes and we can go over all visual questions when prompted". Nobody asks about a picture or a sound before that.
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 34 | The direction of the three ships (branch claude/westerlund-demiurge, previews/westerlund/stills/new/demi-ship-iris.jpg, -bud.jpg, -knot.jpg; soon also a picture of each beside its Xenoform relative) | A all three, the knot repaired first (REC) · B only some · C none |
