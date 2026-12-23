@@ -55,8 +55,10 @@ export function newRun(seed) {
   const total = LEAST + Math.floor(r() * (MOST - LEAST + 1)), size = { where: 2, open: 2, arrive: 2 }, names = Object.keys(size);
   for (let n = 6; n < total;) { const k = names[Math.floor(r() * names.length)]; if (size[k] < 4) { size[k]++; n++; } }
   const where = mix(systems, r), at = (s, families) => { const family = families[Math.floor(r() * families.length)], p = place(s.seed, family); return { system: s.i, family, seed: s.seed, place: p.name }; };
+  // the gate always needs a key that is carried: what only looks and listens (a kilo structure) can never do the whole search
+  const pick = (t, n) => { const l = mix(STEPS[t], r), out = l.slice(0, n); if (t === 'open' && !out.some((s) => s.carried)) out[n - 1] = l.find((s) => s.carried); return out; };
   let k = 0, c = 0; const ideas = mix(Object.keys(IDEAS), r);
-  const threads = Object.fromEntries(names.map((t) => [t, mix(STEPS[t], r).slice(0, size[t]).map((s) => ({ ...s, thread: t, idea: ideas[c++ % ideas.length], ...at(where[k++], s.families) }))]));
+  const threads = Object.fromEntries(names.map((t) => [t, pick(t, size[t]).map((s) => ({ ...s, thread: t, idea: ideas[c++ % ideas.length], ...at(where[k++], s.families) }))]));
   return { seed, systems, threads, home: at(where[k], ['hole', 'rogue', 'tide']) };
 }
 export const steps = (run) => Object.values(run.threads).flat();
