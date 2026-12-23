@@ -44,7 +44,7 @@ pl=plate(vU+sh,uS,uSe+floor(vI),pd);
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vU),s1=dFdy(vU);vec3 Tn=q0*s1.y-q1*s0.y,Bn=q1*s0.x-q0*s1.x;float dt=s0.x*s1.y-s1.x*s0.y;Tn=normalize(Tn*sign(dt)+1e-9);Bn=normalize(Bn*sign(dt)+1e-9);float bv=exp(-max(pl.x-uJ,0.)/(uJ*1.3))*clamp(uJ*3./px-.4,0.,1.);normal=normalize(normal+(Tn*pd.x+Bn*pd.y)*bv*BEVEL+vis*(Tn*(fract(pl.y*131.7)-.5)+Bn*(fract(pl.y*77.9)-.5))*${(o.tilt ?? .03).toFixed(3)});${fine ? fineNormal : ''}}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{float e=0.;${o.light || 'e=uW*lg*step(.7,fract(pl.y*41.9));'}totalEmissiveRadiance+=uGl*e;}`)
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif(!(dot(gl_FragColor.rgb,vec3(1.))<1e4))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(1.8));'); };
-  m.customProgramCacheKey = () => `alloy${JSON.stringify([o.inst, o.box, o.light, o.tilt, o.even, fine && [o.fine, o.fineU]])}`; m.defines = { ...m.defines, CUTS: o.cuts ?? 4, BEVEL: (o.bevel ?? .5).toFixed(2) }; m.u = u; return m; }
+  m.customProgramCacheKey = () => `alloy${JSON.stringify([o.inst, o.box, o.light, o.tilt, o.even, fine && [o.fine, o.fineU]])}`; m.defines = { ...m.defines, CUTS: fine ? Math.min(1, o.cuts ?? 4) : o.cuts ?? 4, BEVEL: (o.bevel ?? .5).toFixed(2) }; m.u = u; return m; }
 
 // ---------- parts
 // a plate with an outline and sharp, cut edges

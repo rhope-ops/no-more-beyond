@@ -104,6 +104,15 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
 | Hundred Cousins | spc-P-ship3 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
 
+## Drafts of the Precursor gates
+
+Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a draft behind the same switch, `?draft`. The metal lies in bundles of long strips with slanted ends; some strips lie deep, some have fine ribs. No doors, windows or bricks: people did not build the gates. The change is only in the shader (`draft-gate.js`), so there are no more triangles and the forms stay. From far the gates look as today.
+
+- **Pictures:** `stills/new/gate-drafts.jpg`, today and draft side by side, same camera and same second.
+- **Time** (software drawing, 960 x 540, two seconds of each film, best of 2 to 3 rounds; about 3 % is noise): a1 -2.0 and -1.4 %, c1 +0.3 and -0.8 %, a2 -6.7 and -8.8 %, l1 -5.5 and -4.3 %, l2 +3.3 and -1.9 %, l3 -4.7 and -1.0 %.
+- **Switch off:** one picture of each of the nine gates is the same, pixel for pixel, as before all drafts.
+- NOT RUN: a graphics card, Firefox, the whole films with the switch on.
+
 ## Models that changed with the build order (repaired)
 
 Three small bodies of Perdition's Reach (`mma-P-craft1`, `mma-P-craft3`, `mma-P-role13`) took two numbers (detail and bone thickness, `Q` and `TH` in `reach-kit.js`) from the body that was built before them. So each had three forms. Now each build starts with the first values (`alone()` in `reach-kit.js`). Proof: all 393 models have the same hash in the forward and in the reverse order; `reach.test.mjs` fails on the old code and passes on the new code. The live look of these three models changes (at most 5,974 triangles, before 1,476 to 5,974): `stills/new/reach-same.jpg`, in the waiting list.
@@ -136,7 +145,7 @@ The other 20 models with a high doubt. Same switch and same rules as the first t
 | Model | Key | Triangles today | Draft | Change | Time near | Time whole |
 |---|---|---|---|---|---|---|
 | Undertow | jsn-A-craft2 | 11,988 | 11,988 | 0.0 % (paint only) | -1.3 % | -2.7 % |
-| Listening Stone | jsn-A-station1 | 1,952 | 2,140 | 9.6 % | -3.6 % | +0.8 % |
+| Listening Stone | jsn-A-station1 | 1,952 | 2,144 | 9.8 % | -3.6 % | +0.8 % |
 | Buoy Zero | jsn-B-station1 | 3,232 | 3,232 | 0.0 % (paint only) | -1.4 % | +0.3 % |
 | Ananke | jsn-R-role2 | 6,218 | 6,218 | 0.0 % (paint only) | +0.3 % | +0.1 % |
 | Regional Headquarters | nmb-A-station2 | 34,108 | 30,330 | -11.1 % | -3.2 % | -3.5 % |
@@ -146,9 +155,9 @@ The other 20 models with a high doubt. Same switch and same rules as the first t
 | Way Post | spc-A-station1 | 34,198 | 33,122 | -3.1 % | -2.1 % | -1.9 % |
 | Mutual Aid | spc-B-ship2 | 42,822 | 39,074 | -8.8 % | -3.5 % | -3.2 % |
 | Long Shadow | spc-P-role3 | 22,929 | 24,783 | 8.1 % | -3.6 % | -0.6 % |
-| Common Ground | spc-P-role6 | 76,498 | 82,272 | 7.5 % | -2.5 % | -0.5 % |
-| Even Keel | spc-P-ship2 | 51,391 | 53,023 | 3.2 % | -3.3 % | -0.1 % |
-| Empty Nest | spc-R-role7 | 99,104 | 106,716 | 7.7 % | +3.8 % | +2.1 % |
+| Common Ground | spc-P-role6 | 76,498 | 82,272 | 7.5 % | -0.3 % | +0.1 % |
+| Even Keel | spc-P-ship2 | 51,391 | 53,023 | 3.2 % | -4.0 % | +0.4 % |
+| Empty Nest | spc-R-role7 | 99,104 | 106,040 | 7.0 % | -0.6 % | -0.5 % |
 | The Institute | uic-A-station2 | 34,108 | 30,330 | -11.1 % | -2.4 % | -2.5 % |
 | Preprint | uic-B-ship2 | 34,342 | 33,230 | -3.2 % | -0.4 % | -0.4 % |
 | Shared Results | uic-B-station2 | 46,820 | 42,908 | -8.4 % | -5.6 % | -3.8 % |
@@ -160,7 +169,7 @@ The other 20 models with a high doubt. Same switch and same rules as the first t
 - **Containers:** `Yard.can` draws real containers behind the switch, so every ship and station that carries them changes, also those without a tag.
 - **Navy:** plates, recesses and decks are paint (`draft-jsn.js`) on every Navy ship and station that has paint. The Navy colonies have no paint and do not change. Ends that no paint reaches stay plain, except on Listening Stone.
 - **Live models:** all 393 compared with the version before the drafts, none different (corners, normals, colors, material, hit places).
-- **Repair after the review:** containers beside a tank or beside a shorter neighbor were hollow, and you saw their dark inside. Now 1.5 % of 35,636 test rays meet the back of a face, before 4.5 % (test "no open container in a load"). The triangle numbers are from after the repair, the times are from before it.
+- **Repair after the review:** containers beside a tank or beside a shorter neighbor were hollow, and you saw their dark inside. Now 1.5 % of 35,636 test rays meet the back of a face, before 4.5 % (test "no open container in a load"). The triangle numbers are from after the repair, the times of Common Ground, Even Keel and Empty Nest are from after it, the other times from before it.
 - **Changed by the switch in geometry:** 80 models of the catalog. None has more than 10 % more triangles, and the hit places and cargo data are the same.
 - **What changes besides the form:** Long Shadow loses the emblem on its wall. On Hands On the limbs are gray cloth, not white.
 - **Weakest drafts:** Control Group, Hands On, Buoy Zero.
