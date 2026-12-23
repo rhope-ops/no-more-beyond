@@ -12,6 +12,47 @@ import { cls } from './game-map.js';
 import { arena, result } from './game-arena.js';
 import { looks } from './game-core.js';
 import { jump } from './play-choice.js';
+import { aftermath } from './adrift.js';
+import { fieldOf, hexAt } from './game-hex.js';
+// Gather all ships for a world meeting: own second ships & escorts travel with the player, meeting group joins, nearby friends arrive late.
+export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
+  const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
+  const me = own[0], meShip = w.ships[me], myHex = meShip?.at ? hexAt(w, me) : hexAt(w, place);
+  const myField = myHex ? fieldOf(myHex) : null;
+  const captains = w.sys?.crew?.captains || {};
+  // Own second ships at this place OR hired escorts travel with the player
+  for (const id of Object.keys(w.ships)) {
+    const S = w.ships[id];
+    if (!S || S.own !== 'me' || S.state === 'wreck' || own.includes(id) || foe.includes(id)) continue;
+    const isEscort = captains[id]?.do === 'escort';
+    const here = S.at != null && (S.at === place || (myHex && hexAt(w, id) === myHex));
+    if (isEscort || here) own.push(id);
+  }
+  // Extra ships from the meeting group (capped at own.length + maxExtra per plan)
+  const meet = w.sys?.me?.meet;
+  const cap = own.length + maxExtra;
+  if (meet && meet.n > foe.length && foe.length < cap && meet.f) {
+    for (const id of Object.keys(w.ships)) {
+      if (foe.length >= Math.min(meet.n, cap)) break;
+      const S = w.ships[id];
+      if (!S || S.own !== meet.f || S.state === 'wreck' || own.includes(id) || foe.includes(id)) continue;
+      if (S.at === place || (myHex && S.at != null && hexAt(w, id) === myHex)) foe.push(id);
+    }
+  }
+  // Nearby friendly ships (same faction, same field, different hex) can arrive late on turn 2
+  const late = [];
+  const allyFac = w.me?.faction;
+  if (allyFac && myField) {
+    for (const id of Object.keys(w.ships)) {
+      if (late.length >= maxLate) break;
+      const S = w.ships[id];
+      if (!S || S.own !== allyFac || S.state === 'wreck' || own.includes(id) || foe.includes(id)) continue;
+      const h = S.at != null ? hexAt(w, id) : null;
+      if (h && fieldOf(h) === myField && h !== myHex) late.push({ id, team: 0, come: { turn: 2 } });
+    }
+  }
+  return { sides: [own, foe], late, place };
+}
 // THE SWITCH for the strength of the enemies in a fight of the world. true: level 1 and the weak arms of ARMS (game-arena.js), so that the first ship has a chance. A temporary step (the coordinator, 2026-12-23), until the common balance pass. false: the true level and the usual arms
 export const SOFT_ENEMIES = true;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
@@ -57,7 +98,9 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
 }
 // all that the world hears: the result, what each system reads in the battle, and the nevenite of an escape, as the screen said it
 export function told(b, setup, was, systems) {
+  const after = b.out ? aftermath(b, b.choice || [], { me: 0 }) : null;
   const r = result(b, setup, was), o = b.over;
+  if (after) r.after = { adrift: after.adrift.map(({ name, what, ...q }) => ({ ...q, ...(name != null && { name }), ...(what != null && { what }) })), food: after.food, growth: after.growth, deeds: after.deeds, minutes: after.minutes };
   if (b.many) {
     const ships = {};
     const entries = [];

@@ -5,6 +5,7 @@ import { Panel } from './show-field-view.js';
 import { match, outfit, placeOf, options, toll } from './field-battle.js';
 import { Melee, shipOrders } from './melee.js';
 import { signs, forecast, eyes, sight, contacts } from './sight.js';
+import { offers } from './adrift.js';
 import { block, world, hide, step as stepOut, shadow, middle } from './field.js';
 import { clearAt, route, surge, highest } from './field-move.js';
 import { MOVE, COUCH } from './field-data.js';
@@ -125,7 +126,8 @@ class Fight {
       const me = st.ships[who] || st.ships[0];
       const otherK = who === 0 ? self.targetK : 0;
       const ot = st.ships[otherK] || st.ships[1];
-      if (!me || !ot) return origShoot(0, x, fresh);
+      if (!me || !ot) return origShoot(0, x, true);
+      if (st.cut && st.cut.kind == null) { st.cut.kind = 0; fresh = true; }
       const saved = st.ships[1];
       if (who === 0 && otherK !== 1) st.ships[1] = ot;
       const ok = origShoot(who < 2 ? who : 0, x, fresh);
@@ -149,7 +151,8 @@ class Fight {
       const dm = c.hurt != null ? `${c.hurt}% dmg` : 'no parts';
       const aim = c.aimedAtMe ? ' [aims at you]' : '';
       const sel = c.k === this.targetK ? ' *' : '';
-      return `<button type="button" data-act="ship:${c.k}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}>${sel}${c.name} (${tag}) ${km(c.d)} | shield ${sh} | ${dm}${aim}</button>`;
+      const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+      return `<button type="button" data-act="ship:${c.k}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}>${sel}${esc(c.name)} (${tag}) ${km(c.d)} | shield ${sh} | ${dm}${aim}</button>`;
     }).join(' ');
     for (const btn of this.shipsEl.querySelectorAll('[data-act^="ship:"]')) {
       btn.onclick = () => this.act(btn.dataset.act);
@@ -195,7 +198,7 @@ class Fight {
   orders() { const P = this.P, S = this.b.sides[0], l = strikeList(S, P.S.filter((s) => (P.watch == null || s.arm === 'missiles') && !(P.cut != null && (s.arm === 'laser' || s.arm === 'lance')) && !(P.smash != null && HAMMER.has(s.arm))), late(this.b)); if (P.watch != null) l.push({ t: 0, do: 'watch', body: P.watch }); if (P.scan) l.push({ t: 0, do: 'scan' }); if (P.cut !== undefined) l.push({ t: 0, do: 'cut', body: P.cut }); if (P.smash != null) l.push({ t: 0, do: 'smash', body: P.smash }); if (P.couch) l.push({ t: 0, do: 'couches' }); for (const g of P.guard) l.push(g); const m = P.move; if (m.what === 'go on') { /* it is on its way: no new order */ } else if (m.to) l.push({ t: 0, do: 'go', to: m.to, ...(m.hard && { hard: true }) }); else if (m.way) { if (S.thrust !== m.way || S.go || S.flee) l.push({ t: 0, do: 'burn', way: m.way }); } else if (m.what === 'flee') { if (!S.flee) l.push({ t: 0, do: 'flee' }); } else if (m.what === 'hold' && (S.go || S.thrust)) l.push({ t: 0, do: 'stop' }); const on = this.b.many ? this.targetK : undefined; return (on != null ? l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' ? { ...o, on } : o)) : l).sort((x, y) => (x.t || 0) - (y.t || 0)); }
 
   // the line of a gun: the same test that the rules use when it shoots
-  line(gun, at) { const v = this.v, S = this.b.sides[0]; if (v.seen === 'now') return this.b.line3(0, gun, at); if (!v.place && !this.warm.length) return null; const a = world(S, S.P[gun].p), b = this.from(), body = block(this.b.rocks, a, b); return { body, at: this.b.rocks.at, a, b }; }
+  line(gun, at) { const v = this.v, S = this.b.sides[0]; if (v.seen === 'now') return this.b.many ? this.b.line3Pair(0, this.targetK, gun, at) : this.b.line3(0, gun, at); if (!v.place && !this.warm.length) return null; const a = world(S, S.P[gun].p), b = this.from(), body = block(this.b.rocks, a, b); return { body, at: this.b.rocks.at, a, b }; }
   aims() { return this.P.S[this.sel] || null; }
   target(o) { return o?.at.find((i) => this.v.foe.parts.find((p) => p.i === i)?.ok); }
   gun(s) { const S = this.b.sides[0]; return (S.P[s?.guns?.find((i) => S.P[i].ok)] || S.guns.find((p) => p.ok && p.arm === 'rail') || S.guns.find((p) => p.ok) || S.P[0]).i; }
@@ -324,9 +327,32 @@ class Fight {
   seen() { return this.replay || this.b.sides[0].sees; }
   close() {
     this.b.end(); this.cost.rules.push(this.rules); const o = this.b.over; if (!o) { if (this.replay && this.turnNo < this.replay.length) return this.runTurn(); if (!this.replay) return this.plan(); } this.mode = 'done'; this.idle = 0; this.panel.note(''); this.panel.mode('done'); if (this.replay) { this.replay = null; return; } const f = this.foeShip().ship.name, me = this.b.sides[0].ship.name, win = o.winner === 0, how = o.how, n = this.b.turns; this.ear.end(o.winner == null ? null : win);
-    if (this.b.many && this.done) { const lines = this.b.sides.map((S) => `${S.ship.name}: ${S.end ? S.end.how : (win === (S.team === 0) ? 'standing' : 'beaten')}`).join('; '); return this.panel.over(win ? 'Victory' : o.winner == null ? 'No winner' : 'Lost', [lines, ...this.sum()], [['dock', 'Go on']]); }
+    if (this.b.many && this.done) { const lines = this.b.sides.map((S) => `${S.ship.name}: ${S.end ? S.end.how : (win === (S.team === 0) ? 'standing' : 'beaten')}`).join('; '); this.panel.over(win ? 'Victory' : o.winner == null ? 'No winner' : 'Lost', [lines, ...this.sum()], [['dock', 'Go on']]); this.renderOffers(); return; }
     const [h, t] = o.winner == null ? ['No winner', 'Both ships are out of the fight.'] : win ? how === 'capture' ? ['Captured', `${f} is yours.`] : how === 'leaves' || how === 'breaks off' ? ['Victory', `${f} breaks off and leaves.`] : how === 'arms' ? ['Victory', `${f} has no weapon left.`] : ['Victory', `${f} is out of the fight.`] : this.b.sides[0].flee && how === 'leaves' ? ['Retreat', `${me} gets away. The jump costs ${jump(this.b, this.burn)} kg of nevenite.`] : how === 'capture' ? ['Lost', `They have ${me}.`] : how === 'leaves' || how === 'breaks off' ? ['Retreat', `${me} cannot win and leaves.`] : ['Lost', how === 'arms' ? `${me} has no weapon left.` : `${me} is out of the fight.`];
-    if (this.done) return this.panel.over(h, [t, ...this.sum()], [['dock', 'Go on']]); this.panel.over(h, [t, `${n} turns, ${Math.round(this.b.t)} s. You lost ${this.lost[0].length} part${this.lost[0].length === 1 ? '' : 's'}. You saw ${this.lost[1].filter(Boolean).length} of theirs break.`], [['again', 'Fight again'], ['see', 'See it again'], ...(this.own ? [['dock', 'Back to the yard']] : [])]); this.fresh = true; this.who = o.winner === 0 && this.seen() ? 1 : 0; this.hold = 0;
+    if (this.done) { this.panel.over(h, [t, ...this.sum()], [['dock', 'Go on']]); this.renderOffers(); return; }
+    this.panel.over(h, [t, `${n} turns, ${Math.round(this.b.t)} s. You lost ${this.lost[0].length} part${this.lost[0].length === 1 ? '' : 's'}. You saw ${this.lost[1].filter(Boolean).length} of theirs break.`], [['again', 'Fight again'], ['see', 'See it again'], ...(this.own ? [['dock', 'Back to the yard']] : [])]); this.fresh = true; this.who = o.winner === 0 && this.seen() ? 1 : 0; this.hold = 0;
+  }
+  renderOffers() {
+    if (this.offersEl) { this.offersEl.remove(); this.offersEl = null; }
+    if (!this.done || !this.panel?.el || !this.b?.out) return;
+    const live = this.b.out.filter((p) => p.side !== 0 && (p.alive || p.is === 'taken'));
+    if (!live.length) return;
+    const fleet = this.b.sides[0].ship.own || this.b.sides[0].ship.fleet;
+    const list = offers(live, fleet);
+    if (!list.length) return;
+    const el = document.createElement('div');
+    el.dataset.role = 'adrift-offers';
+    const draw = () => {
+      const pick = this.b.choice?.[0]?.do || 'save';
+      const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+      el.innerHTML = `<p>${live.length} ${live.length === 1 ? 'person' : 'people'} outside:</p>` + list.map((o) => `<button type="button" data-offer="${esc(o.do)}">${o.do === pick ? '* ' : ''}${esc(o.say)} (${esc(o.gain)} ${esc(o.price)})</button>`).join(' ');
+      for (const btn of el.querySelectorAll('[data-offer]')) {
+        btn.onclick = () => { this.b.choice = [{ do: btn.dataset.offer }]; draw(); };
+      }
+    };
+    draw();
+    this.panel.el.appendChild(el);
+    this.offersEl = el;
   }
   // the end of a fight of the world, in words
   sum() { const S = this.b.sides[0], n = S.crew.filter((m) => m.state === 'dead').length, gone = this.b.over.winner === 1 && !/leaves|breaks off/.test(this.b.over.how), was = this.had ?? 0, used = was - this.stock(), l = S.P.filter((p) => p.kind !== 'none' && !p.ok && !(p.worn >= 1)).map((p) => p.name); return [l.length ? `Lost: ${l.slice(0, 4).join(', ')}${l.length > 4 ? ` and ${l.length - 4} more` : ''}.` : 'No part of your ship is lost.', `${gone ? '' : n ? `${n} of your crew ${n === 1 ? 'is' : 'are'} down. ` : 'All of your crew can still work. '}${used > 0 ? `${used} of ${was} missiles are gone.` : was ? 'No missile is gone.' : ''}`]; }
@@ -347,10 +373,10 @@ class Fight {
   }
   draw() {
     const film = this.film, g = this.stage, b = this.b, now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(); if (this.mode === 'plan' || this.mode === 'brief') { g.draw(b.t, RATE, false, true); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); if (b.many) { for (let k = 1; k < film.ships.length; k++) film.ships[k].G.visible = !b.sides[k].end?.gone && b.arrived(b.sides[k]) && (b.seesPair(0, k) || this.mode === 'done'); } else film.ships[1].G.visible = !!vis || this.mode === 'done';
-    g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [1, 0].map((k) => { const S = b.sides[k]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || vis]; }));
+    g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [b.many ? this.targetK : 1, 0].map((k) => { const S = b.sides[k] || b.sides[0]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || (b.many ? b.seesPair(0, k) : vis)]; }));
   }
   view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.namesOf(...(this.b?.sides || []).map((q) => q.ship.fleet)), set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, warm: (draw) => this.stage.warm(draw), step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
-  free() { if (this.dead) return; this.dead = true; for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.panel?.free(); this.stage?.free(); this.film.free(); }
+  free() { if (this.dead) return; this.dead = true; this.offersEl?.remove(); this.shipsEl?.remove(); for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.panel?.free(); this.stage?.free(); this.film.free(); }
 }
 const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
 // a fight in a field of makeField() (field-make.js), for the hexes of the map

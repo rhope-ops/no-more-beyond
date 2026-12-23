@@ -679,6 +679,7 @@ export class Melee extends FieldBattle {
     const n = Math.round(TURN / TICK);
     for (let i = 0; i < n && !this.over; i++) this.tick();
     this.turns++;
+    this._arrive();
     this.field();
     return { t0, t1: this.t, events: this.log.slice(from), frames: this.frames, over: this.over, state: this.state() };
   }
