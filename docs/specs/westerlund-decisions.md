@@ -645,3 +645,9 @@ Assumptions (the builder's, easy to change):
 - "I can't approve visuals until later. stop asking. I want you to keep notes and we can go over all visual questions when prompted."
 
 What follows (the builder's reading): the first goal of every faction in the war is its kilo structure: stock, build, guard, run. The Spacers Guild build none and choose an ally; the ASI builds none and takes one. A structure that runs can be attacked, starved or stolen before it finds the home world.
+
+## A place looks like what it is (the Maintainer, 2026-12-23, word for word)
+
+- "one thing I must stress: procgen content is amazing but ensure it matches the skybox of the major body and the star system behind it. like fighting in the rings of a gas giant sounds amazing and the hex should match what the player is seeing. do you understand?"
+
+What follows: one description of a place, made from the seed of its star system, body and hex. The map hex, the field of the fight, the sky, the light, the station view and the words all read it, and none of them invents its own. The body has its true size in the sky for the distance of the hex, the ring lies in its true plane, moons and the star stand where the map has them, and the background of a star system is the same in all its fights and different from that of the next system. Test: from a picture of a fight a person can point to its hex kind and its body on the map.
