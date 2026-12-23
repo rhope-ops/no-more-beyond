@@ -51,3 +51,9 @@
 **What can go wrong.** A side wins for good: strength has a floor of .1 and a pull to the middle. More changes of leaders break offices that are held: the two-year test and the test of the living war run again.
 
 **Test.** Paired games with the same seed: with backing the side is stronger by at least .1 and gets more of the next free seats, in each faction; secret backing changes no opinion until it is out; a change in one faction leaves the leaders of the others the same; the harmed side acts against the player; in office, who angers the strong side falls and who balances holds two years.
+
+## State (2026-12-23)
+
+- Built: part 1 (`leaders.js`, `leaders-know.js`, `leaders-talk.js`, `leaders-rise.js`, `leaders-war.js`) and part 2 (`leaders-sides.js`). Tables: `leaders-data.js`. Tests: `leaders*.test.mjs`; `LEADERS_SEEDS=200` for the long run.
+- Other than planned: `expose()` needs proof that the player pays for (`dig()`), not a known deed. `conf` below .3 is blamed on nobody. Vassals follow their lord each day.
+- Open: the traits and names of the crew session (`source.person`), its own dice and witnesses in the world contract (`join-leaders.js`, not written yet), and no screen. All numbers are samples.

@@ -5,6 +5,7 @@
 import { spot, dice, hash, might } from './intel.js';
 import { STYLE, HOPDAYS } from './intel-data.js';
 import { FACTION, DEEDS, GATES, CUTS, WORDS, GOOD, BAD, BOUNTY, HUNT, PROMISE, KEEP, NAMES } from './leaders-data.js';
+import { heard, feels, link } from './leaders-sides.js';
 import { rnd, clamp, sum, best, leaders, head, say, isMe, tell, source } from './leaders.js';
 
 // ---- the truth, and who saw it
@@ -36,7 +37,7 @@ function learn(C, m, n) {
 const pass = { ship: 1, message: 1, pod: 1, station: 1, probe: 1, fleet: 1, told: 1 }; // only news of one's own goes on to others
 function arrive(C, war, m) {
   const N = C.news[m.f], n = m.note, was = N[n.key]; if (was) { if (m.conf > was.conf) { was.conf = m.conf; was.src = m.src; learn(C, m, n); } if (m.who) knows(C, m, was); return; }
-  const { key, d, kind, to, size, family, power, body, robots, sworn, site } = n, x = N[key] = { key, d, kind, to, for: n.for, size, family, power, body, robots, sworn, site, conf: Math.round(m.conf * 1000) / 1000, src: m.src, home: C.day }; for (const q in x) if (x[q] == null || x[q] === false) delete x[q]; /* a small save */ knows(C, m, x);
+  const { key, d, kind, to, size, family, power, body, robots, sworn, site } = n, x = N[key] = { key, d, kind, to, for: n.for, size, family, power, body, robots, sworn, site, conf: Math.round(m.conf * 1000) / 1000, src: m.src, home: C.day }; for (const q in x) if (x[q] == null || x[q] === false) delete x[q]; /* a small save */ knows(C, m, x); if (n.what) Object.assign(x, { side: n.side, other: n.other, what: n.what }); heard(C, m.f, x);
   learn(C, m, n);
   const l = Object.values(N); if (l.length > KEEP.news) { const w = (q) => q.size * q.conf * 2 ** ((q.d - C.day) / HALF) * (q.to === m.f || q.for === m.f || ['demi', 'hand'].includes(q.kind) ? 3 : 1), o = l.sort((a, b) => w(a) - w(b) || (a.key < b.key ? -1 : 1))[0]; /* the least important one is forgotten */ delete N[o.key]; for (const L of leaders(C, m.f)) delete L.knows[o.key]; }
   if (!pass[m.src] || !war) return; if (STYLE[m.f].shares) for (const g of C.fs) if (g !== m.f && !war.foes[m.f]?.has(g)) C.mail.push({ f: g, src: 'shared', conf: m.conf * .9, due: C.day + 1, note: { ...n } });
@@ -49,7 +50,8 @@ function knows(C, m, n) {
   const F = FACTION[m.f], put = (L, d) => { const was = L.knows[n.key] ?? (n.home === C.day && !(n.key in L.knows) ? Infinity : n.home); if (was === -1 || d < was) { if (d === n.home) delete L.knows[n.key]; else L.knows[n.key] = d; } }; for (const L of leaders(C, m.f)) { if (L.id === m.who) { put(L, C.day); continue; } if (m.who && m.src === 'told') { put(L, C.day + 3); continue; } if (F.least && n.size < F.least) { L.knows[n.key] ??= -1; continue; } let lag = F.lag?.[L.seat] ?? 0; if (F.lag?.other && !(m.f === 'spc' ? !n.family || L.family === n.family : L.id === liaison(C)?.id)) lag = F.lag.other; put(L, C.day + lag); }
 }
 // news that needs no witness, because the one who hears it was a party to it: a promise that was kept or broken
-export function direct(C, f, kind, size, key, who = null) { const n = { key: `${C.day}/${kind}/${f}/${key}`, d: C.day, kind, to: f, for: null, size, family: C.L[who]?.family ?? null, power: C.sees[f].power, body: C.sees[f].body, robots: C.sees[f].robots, sworn: C.sees[f].sworn, site: null }; arrive(C, null, { f, src: 'party', conf: 1, note: n, who: who || undefined }); }
+link.told = (C, f, kind, size, key, more) => direct(C, f, kind, size, key, null, more);
+export function direct(C, f, kind, size, key, who = null, more = {}) { const n = { key: `${C.day}/${kind}/${f}/${key}`, d: C.day, kind, to: f, for: null, size, family: C.L[who]?.family ?? null, power: C.sees[f].power, body: C.sees[f].body, robots: C.sees[f].robots, sworn: C.sees[f].sworn, site: null, ...more }; arrive(C, null, { f, src: 'party', conf: 1, note: n, who: who || undefined }); }
 export const liaison = (C) => best(leaders(C, 'jsn').filter((L) => !isMe(L)), (L) => L.since + (L.id === C.liaison ? 1e6 : 0) - L.n * .1); // the youngest member of the Council gets the player
 
 // ---- the opinion of one leader, with its reasons
@@ -57,7 +59,7 @@ const HALF = 150; // days after which a deed counts half. A leader with much sen
 const gave = (C, f) => HUNT.ends && C.sees[f].gave;
 export function hates(C, f) { return C.sees[f].demi != null && !gave(C, f); }
 export function worth(L, n, k) { // what one known deed is worth to this leader. k: how many of the same kind came before it, because repeating brings less
-  const D = DEEDS[n.kind], f = L.f, fam = L.family && n.family && n.family !== L.family ? .35 : 1; let v = 0; if (n.to === f) v += D.to * 1.25 * fam; else if (n.to) v += D.to * clamp(L.toward[n.to] ?? 0, -1, 1) * .6; if (n.for === f) v += .5 * fam; else if (n.for) v += .3 * (L.toward[n.for] ?? 0);
+  if (n.what) return 22 * feels(L, n) / (1 + .22 * k); const D = DEEDS[n.kind], f = L.f, fam = L.family && n.family && n.family !== L.family ? .35 : 1; let v = 0; if (n.to === f) v += D.to * 1.25 * fam; else if (n.to) v += D.to * clamp(L.toward[n.to] ?? 0, -1, 1) * .6; if (n.for === f) v += .5 * fam; else if (n.for) v += .3 * (L.toward[n.for] ?? 0);
   for (const a in L.values) if (D[a]) v += D[a] * L.values[a] * .55; return v * (f === 'asi' ? 8 : 20 * (FACTION[f].zeal || 1)) * Math.min(2.5, n.size) * n.conf / (1 + .22 * k);
 }
 export function memory(C, L) { const N = C.news[L.f], o = []; for (const k in N) { const d = L.knows[k] ?? N[k].home; if (d !== -1 && d <= C.day && N[k].conf >= .3) o.push(N[k]); } /* a weaker report says that it was somebody, not who */ return o.sort((a, b) => a.d - b.d || (a.key < b.key ? -1 : 1)); }
