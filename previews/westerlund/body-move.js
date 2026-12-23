@@ -4,7 +4,7 @@
 //   r.solve(pose, out, o)                            writes 12 numbers for each bone (three rows of a 3 x 4 matrix) into out from place o
 //   magnetWalk(phase, gait), lope(), run(), stand(), float(), work() ...   give a pose for a phase (0 to 1) of their cycle
 // pose: { hip: [x, y, z], turn: [yaw, pitch, roll] of the pelvis, bend: [yaw, pitch, roll] of the whole back, look: [yaw, pitch] of the head,
-//         hand: [right, left], foot: [right, left] }
+//         hand: [right, left], foot: [right, left], gear: turns of the two joints of a machine on the back }
 //   hand: { p: the wrist, out: the way of the elbow, d: the way of the fingers, n: the way the palm looks, grip: 0 open to 1 closed }
 //   foot: { p: the ball of the foot on the ground, peel: how far the heel is up (angle), yaw, out: the way of the knee, roll }
 const { sin, cos, PI, min, max, abs, hypot, acos, sqrt, floor } = Math, TAU = PI * 2;
@@ -25,7 +25,7 @@ export const half = (m, k = .5) => { const c = clamp((m[0] + m[4] + m[8] - 1) / 
 
 // ---------- the skeleton. Names of the bones; R and L follow each other
 const SIDE = ['clav', 'shH', 'uarm', 'elH', 'farm', 'hand', 't1', 't2', 'i1', 'i2', 'm1', 'm2', 'r1', 'r2', 'l1', 'l2', 'hipH', 'thigh', 'knH', 'shin', 'foot', 'toe'];
-export const BONES = ['hip', 'waist', 'chest', 'neck', 'head', ...SIDE.map((s) => s + 'R'), ...SIDE.map((s) => s + 'L')], B = Object.fromEntries(BONES.map((n, i) => [n, i])), NB = BONES.length;
+export const BONES = ['hip', 'waist', 'chest', 'neck', 'head', ...SIDE.map((s) => s + 'R'), ...SIDE.map((s) => s + 'L'), 'gear1', 'gear2'], B = Object.fromEntries(BONES.map((n, i) => [n, i])), NB = BONES.length;
 const FINGERS = ['i', 'm', 'r', 'l'];
 // Measures of an adult of 1.80 m: the head is 0.235 m high, so the body is 7.7 heads. arm: the way of the arm in the rest shape (down and out)
 export const HUMAN = { hip: .955, waist: 1.07, chest: 1.23, neck: 1.5, head: 1.575, top: 1.8, clav: [0, 1.445, .04], sh: [-.005, 1.44, .188], arm: 40 * PI / 180, up: .3, fore: .258, palm: .092, hipz: .093, hipy: .925, leg: .055, thigh: .43, shin: .41, ball: [.135, .012], heel: -.065, ankle: .085,
@@ -38,6 +38,7 @@ export class Rig {
       const hp = Z([0, S.hipy, S.hipz]), G = [0, -cos(S.leg), sin(S.leg) * s], kn = add(hp, mul(G, S.thigh)), an = add(kn, mul(G, S.shin)); put('clav' + n, Z(S.clav)); for (const q of ['shH', 'uarm']) put(q + n, sh); for (const q of ['elH', 'farm']) put(q + n, el); put('hand' + n, wr);
       FINGERS.forEach((f, i) => { const [x, l] = S.knuckle[i]; put(f + 1 + n, at(x, l)); put(f + 2 + n, at(x, l + S.finger[i][0])); }); const T = S.thumb, td = unit(add([T.d[0], 0, 0], mul(D, T.d[1]))), t0 = add(at(...T.at), mul(N, .012)); put('t1' + n, t0); put('t2' + n, add(t0, mul(td, T.l[0])));
       for (const q of ['hipH', 'thigh']) put(q + n, hp); for (const q of ['knH', 'shin']) put(q + n, kn); put('foot' + n, an); const ball = [an[0] + S.ball[0], S.ball[1], an[2]]; put('toe' + n, ball); return { s, n, D, N, G, td, sh, el, wr, hp, kn, an, ball }; });
+    (S.gear || [[0, S.chest, 0], [0, S.chest, 0]]).forEach((p, i) => put('gear' + (i + 1), p)); // two joints of a machine on the back
     this.R = Array.from({ length: NB }, () => [1, 0, 0, 0, 1, 0, 0, 0, 1]); this.P = P.map((p) => [...p]); this.bent = {}; }
   solve(q, out, o = 0) {
     const { S, rest: P0, R, P, side } = this, set = (n, r, p) => { R[B[n]] = r; P[B[n]] = p; }, from = (a, n) => add(P[B[a]], mv(R[B[a]], sub(P0[B[n]], P0[B[a]]))), I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -55,6 +56,7 @@ export class Rig {
       // the leg: the ball of the foot is the place that stays on the ground, the heel can come up
       const hp = from('hip', nm('thigh')), Ry = f.r || mm(turnY(-(f.yaw || 0) * s), turnX((f.roll || 0) * s)), Rf = mm(Ry, turnZ(-(f.peel || 0))), an = add(f.p, mv(Rf, sub(g.an, g.ball))), leg = this.reach(hp, an, f.out || mv(Ry, [1, 0, .12 * s]), S.thigh, S.shin, S.limit.knee, g.G, [-1, 0, 0], 1); this.bent[nm('kn')] = leg.bend;
       set(nm('thigh'), leg.a, hp); set(nm('hipH'), mm(half(mm(leg.a, flip(Rh))), Rh), hp); const kn = add(hp, mul(leg.d1, S.thigh)); set(nm('shin'), leg.b, kn); set(nm('knH'), mm(half(mm(leg.b, flip(leg.a))), leg.a), kn); set(nm('foot'), Rf, add(kn, mul(leg.d2, S.shin))); set(nm('toe'), f.peel > 0 && !f.free ? Ry : Rf, from(nm('foot'), nm('toe'))); });
+    const e = q.gear || []; set('gear1', e[0] ? mm(C, e[0]) : C, from('chest', 'gear1')); set('gear2', e[1] ? mm(R[B.gear1], e[1]) : R[B.gear1], from('gear1', 'gear2'));
     if (out) for (let i = 0; i < NB; i++) { const r = R[i], p = sub(P[i], mv(r, P0[i])), k = o + i * 12; for (let a = 0; a < 3; a++) { out[k + a * 4] = r[a * 3]; out[k + a * 4 + 1] = r[a * 3 + 1]; out[k + a * 4 + 2] = r[a * 3 + 2]; out[k + a * 4 + 3] = p[a]; } }
     return this;
   }
@@ -97,5 +99,11 @@ export function lope(ph, S = HUMAN, o = LOPE) {
 // Hands on a tool that points at a place. p: the grip in the frame of the figure, d: the way it points. The feet hold
 export function work(t, S = HUMAN, o = {}) { const p = o.p || [.29, S.chest - .1, .07], d = unit(o.d || [1, -.35, 0]), a = t * TAU, j = [.003 * sin(a * 7), .004 * sin(a * 5 + 1), .003 * sin(a * 6 + 2)], g = add(p, j), side = unit(cross(d, [0, 1, 0])), up = cross(side, d);
   return { hip: [-.07, S.hip - .075 + .006 * sin(a), .01], turn: [.1, .12, 0], bend: [.08, .16 + .01 * sin(a * 2), 0], look: [-.1, .22 - d[1] * .3], foot: [{ p: [S.ball[0] - .2, S.ball[1], S.hipz + .07], yaw: .5 }, { p: [S.ball[0] + .14, S.ball[1], -S.hipz - .05], yaw: .05 }], hand: [{ p: add(g, mul(d, -.07)), out: [-.5, -.7, .65], d: unit(add(d, mul(up, -.45))), n: mul(side, -1), grip: .8 }, { p: add(add(g, mul(d, .14)), mul(side, -.03)), out: [-.1, -.8, -.6], d: unit(add(mul(d, .55), add(mul(side, .75), mul(up, .2)))), n: unit(add(up, mul(side, .25))), grip: .72 }] }; }
+// Work without a floor. carry: the figure floats over a load and holds two grips on its top edge (y = 0 is that edge); push: it floats behind a load and holds it at chest height.
+// The hands are the only contact, so the body hangs behind them and follows late: legs trail, small slow corrections
+const hang = (t, S, hx, hy, tip, k) => { const a = t * TAU, b = sin(a), c = sin(a * 2 + 1), R = S.up + S.fore, L = S.sh[1] - S.hip, th = tip + .03 * c, sh = tip > 1 ? [hx - .2, hy + R * .72 + .01 * b] : [hx - R * .62 * sin(th) - .1, hy + R * .62 * cos(th) + .02], hip = [sh[0] - L * sin(th), sh[1] - L * cos(th), .012 * b], leg = S.thigh + S.shin, w = tip > 1 ? th + .06 : th * .75 + .3; return { hip, turn: [.02 * b, th, .03 * b], bend: [0, .04, 0], look: [.12 * b, -min(th * .75, .8)], hand: [1, -1].map((s) => ({ p: [hx, hy, s * .24], out: [-.3, .4, .9 * s], d: unit([.75, -.65, -.1 * s]), n: unit([-.6, -.8, 0]), grip: .85 })), foot: [1, -1].map((s, i) => ({ p: [hip[0] - sin(w + .12 * i + .05 * sin(a + s)) * leg * (.94 - .07 * i), hip[1] - cos(w + .12 * i) * leg * (.94 - .07 * i) + k, s * (S.hipz + .04)], r: spin([0, 0, 1], -w - .5), free: 1, out: unit([cos(w), -sin(w) + .3, .25 * s]) })) }; };
+export const carry = (t, S = HUMAN) => hang(t, S, .1, .05, 1.5, 0), push = (t, S = HUMAN) => hang(t, S, .42, 1.02, .5, 0);
+// a weapon at the chest, level, ready to go up
+export const ready = (t, S = HUMAN, o = {}) => { const q = work(t, S, { p: [.24, S.chest + .02, .1], d: [1, .03, -.1], ...o }); q.look = [-.08, .02]; q.turn = [.22, .06, 0]; q.bend = [-.02, .06, 0]; return q; };
 // from pose a to pose b
 export const blend = (a, b, k) => { if (k <= 0) return a; if (k >= 1) return b; const m = (x, y) => (x && y ? x.map((v, i) => mix(v, y[i], k)) : k < .5 ? x : y), u = (x, y) => (x && y ? unit(m(x, y)) : k < .5 ? x : y); return { hip: m(a.hip, b.hip), turn: m(a.turn, b.turn), bend: m(a.bend, b.bend), look: m(a.look, b.look), hand: a.hand.map((h, i) => { const g = b.hand[i]; return { p: m(h.p, g.p), out: u(h.out, g.out), d: u(h.d, g.d), n: u(h.n, g.n), grip: mix(h.grip ?? .3, g.grip ?? .3, k) }; }), foot: a.foot.map((f, i) => { const g = b.foot[i]; return { p: m(f.p, g.p), yaw: mix(f.yaw || 0, g.yaw || 0, k), roll: mix(f.roll || 0, g.roll || 0, k), peel: mix(f.peel || 0, g.peel || 0, k), free: k < .5 ? f.free : g.free, out: u(f.out || [1, 0, 0], g.out || [1, 0, 0]) }; }) }; };

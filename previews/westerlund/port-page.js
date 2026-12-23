@@ -34,7 +34,7 @@ export class PortPage {
   draft(key, station, ships, paint) { const k = this.kept.get(key); return new PortView(k.port, { ...paint, model: (id) => ships.get(id).u, pier: k.site.pier, home: station.box, rides: [...ships].filter(([, s]) => s.ride).map(([id]) => id) }, true); }
   open(key, station, fleet, size, ships, paint) {
     this.close(); let view = this.next?.key === key ? this.next.view : null; if (this.next && !view) this.next.view.dispose(); this.next = null; if (!view) { for (const _ of this.survey(key, station, fleet, size, ships)); view = this.draft(key, station, ships, paint); for (const _ of view.steps); }
-    this.port = this.kept.get(key).port; this.ships = ships; this.view = view; const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
+    this.port = this.kept.get(key).port; this.ships = ships; this.view = view; view.again = () => this.change(); const i = this.port.berths.findIndex((b) => b.ship?.state === 'work'); this.index = Math.max(0, i); this.view.update(9); if (this.look === 'work') this.aim(this.view.side(this.index)); return this.view.g;
   }
   close() { this.view?.dispose(); this.view = null; }
   run(port, seconds) { for (let i = 0; i < seconds / TICK; i++) port.step(); port.fx.length = 0; }
