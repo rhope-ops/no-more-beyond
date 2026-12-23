@@ -28,7 +28,7 @@ vec3 rough3(vec3 p,vec3 n,float h){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2=cro
 `;
 const A = 'diffuseColor.rgb=gA;', B = '#include <normal_fragment_maps>', C = 'void main() {';
 // call it after hotHull (fx-fire.js), which does so itself. A material is changed one time only
-export function worn(group, { cell = 0, chip = -1, streak = 1, parts = 1 } = {}) { let n = 0; group.traverse((x) => { const m = x.material; if (!m?.isMeshStandardMaterial || m.userData.fxWorn || !m.userData.u?.uAO) return; const key = m.customProgramCacheKey?.() || ''; if (!/^(hull|burn)/.test(key)) return; m.userData.fxWorn = 1; const old = m.onBeforeCompile;
+export function worn(group, { cell = 0, chip = -1, streak = 1, parts = 1 } = {}) { let n = 0; group.traverse((x) => { const m = x.material; if (!m?.isMeshStandardMaterial || m.userData.fxWorn || !m.userData.u?.uAO || m.userData.u.uPs?.value.w > 0) return; /* plating.js draws the plates of such a hull */ const key = m.customProgramCacheKey?.() || ''; if (!/^(hull|burn)/.test(key)) return; m.userData.fxWorn = 1; const old = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => { old.call(m, s, r); const f = s.fragmentShader; for (const q of [A, B, C]) if (!f.includes(q)) return; s.uniforms.uNear = { value: [cell, chip, streak, parts] }; const i = f.lastIndexOf(C); s.fragmentShader = (f.slice(0, i) + NEAR + f.slice(i)).replace(A, `near();${A}`).replace(B, `${B}\nif(gHi!=0.)normal=rough3(-vViewPosition,normal,gHi);`); };
     m.customProgramCacheKey = () => `${key}-worn`; m.needsUpdate = true; n++; }); return n; }
 
