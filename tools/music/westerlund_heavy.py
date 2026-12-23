@@ -13,7 +13,8 @@ mic() is the small microphone near the gun: the hit overloads it, its gain falls
   python3 tools/music/westerlund_heavy.py --measure FILE.mp3 ...
 
 Versions: B.1 to B.4 near (film), A.1 and A.2 through the own hull. <sound>-far: one far version, mono, dull and long. <sound>-hold: the steady middle of a
-beam or a battery, for a loop. The page picks the version (previews/westerlund/sound-bus.js). Rows go into sfx-new.json. Plan, targets and results:
+beam or a battery, for a loop. The page picks the version (previews/westerlund/sound-bus.js). The guns of a faction (heavy-exurail: WHO and
+KIND) have only the four near versions; far away they use the common one. Rows go into sfx-new.json. Plan, targets and results:
 docs/reviews/2026-12-22-westerlund-heavy-sound-plan.md. Own synthesis: numpy, scipy and ffmpeg; no recordings, nothing from the first game.
 
 --measure: seconds; peak (dBFS); loud (loudest 400 ms, LUFS); hit (dB, loudest 2 ms over the level 50 to 100 ms later); attack (ms from 10% to the loudest 2 ms);
@@ -264,6 +265,70 @@ def charge(h, r, hold=False):
     """Too much power goes into one place: the deck begins to lean, the coils growl upward, and it stops one moment before the shot."""
     d = 1.7; n = N(d); u = T(n) / d; k = np.exp(curve(n, (0, np.log(41)), (d, np.log(98)))); ph = 2 * np.pi * np.cumsum(k) / SR
     h.add(drive(np.sin(ph) + .7 * np.sin(2.01 * ph) + .5 * np.sin(3.02 * ph), 4) * (.15 + .85 * u ** 1.6), (0, -2)); h.add(roar(r, d, ((0, .4), (d, 1.5)), .3, .1, d, .8, 3.4, 96) * (.05 + .95 * u ** 2.2), (-10, -4)); h.add(machine(r, 66, 8), (-5, -7)); h.add(weight(r, 46), (-3, -4)); return h.out(2.2, (1.4, 2200, -16), 1.8, .15)
+
+
+# ================================================================ the guns of each faction: the same weight, another source, pitch and end
+def chord_(r, fs, dur, tau, d=2.6):
+    """Low notes driven into one mass."""
+    n = N(dur); t = T(n); return drive(sum(np.cos(2 * np.pi * f * r.uniform(.997, 1.003) * t + i) * .8 ** i for i, f in enumerate(fs)) * np.minimum(1, t / .003) * np.exp(-t / tau), d)
+
+
+# who: body pitch, scream, roughness, brightness of the edge, path of the roar, room (seconds, brightness, level), grit of the microphone, words
+WHO = {
+    'exu': (112, 1.0, .9, 9000, ((0, 1.35), (.12, 1.0), (.8, .62)), (2.8, 2600, -11), .28, 'The Union: a great gun of a state. A low brass mass stands behind the blow, and the hall is large.'),
+    'jsn': (98, .55, .6, 5500, ((0, 1.0), (.1, .75), (.5, .5)), (.9, 1500, -18), .2, 'The Navy: a gun behind a door. Dark, close and dry; a piston takes the recoil, and then nothing.'),
+    'spc': (134, 1.35, 1.7, 9500, ((0, 1.25), (.2, 1.0), (1.1, .8)), (1.9, 2600, -14), .5, 'Spacers Guild: too much charge in an old barrel. Rough, torn and very loud, and the frame groans under it.'),
+    'nmb': (92, 1.3, 1.1, 10000, ((0, .8), (.12, 1.0), (.55, 1.9)), (2.6, 3200, -12), .32, 'No More Beyond: a small ship with terrible power. The scream goes up, not down, as if something answers.'),
+    'uic': (110, .75, .35, 10000, ((0, 1.6), (.05, 1.1), (.5, 1.0)), (1.5, 3000, -15), .12, 'UIC: exact and clean. One hard straight blow, an open fifth under it, and a controlled end.'),
+    'gfd': (122, 1.05, 1.0, 9000, ((0, 1.5), (.1, 1.0), (.7, .7)), (3.4, 2800, -10), .3, 'The Federation: two barrels as one command. The second blow is a tenth of a second behind, and the empire hears it.'),
+    'mma': (84, 1.6, 2.0, 7000, ((0, 1.1), (.25, .8), (1.3, .38)), (2.4, 1800, -12), .42, "Perdition's Reach: it is not only a gun. A throat the size of a room opens and roars down into the deep."),
+    'cng': (110, .9, .5, 9500, ((0, 1.9), (.03, 1.2), (.4, 1.2)), (1.1, 2400, -17), .16, 'The Congress: many bodies, one thought. Four octaves strike in the same instant and are gone in the same instant.'),
+}
+
+
+def sign(h, r, who, f, big, at=0.):
+    """What nobody else has."""
+    if who == 'exu':
+        h.add(chord_(r, (73, 110, 147, 220), 1.3 * big, .36 * big), -6, at)
+    elif who == 'jsn':
+        h.add(machine(r, 46, 9, .9, .4), -3, at + .055 * big); h.add(weight(r, 40, .1), -5, at + .06 * big)
+    elif who == 'spc':
+        h.add(roar(r, 1.3 * big, ((0, 1.6), (1.2, .9)), .006, .32 * big, .1, 2, 5, f * .75), -5, at); h.add(machine(r, 64, 8, 1.6, 1.1), -8, at + .2 * big)
+    elif who == 'nmb':
+        n = N(.75 * big); x = roar(r, .75 * big, ((0, .55), (.7 * big, 2.0)), .02, .2, .4 * big, .7, 3, 104); h.add(x * np.linspace(.35, 1, x.shape[1]), -7, at + .03)
+    elif who == 'uic':
+        h.add(chord_(r, (110, 165, 330), .8 * big, .17 * big, 1.8), -5, at)
+    elif who == 'gfd':
+        h.add(attack(r, 3), 0, at + .1 * big ** .5); h.add(body(r, f * .93, .14 * big, .8 * big), -2.5, at + .1 * big ** .5)
+    elif who == 'mma':
+        h.add(roar(r, 1.8 * big, ((0, .85), (.2, 1.05), (1.6, .36)), .012, .5 * big, .12, 1.8, 4.5, 88), -4, at); h.add(chord_(r, (55, 82), 1.2 * big, .3 * big), -6, at)
+    elif who == 'cng':
+        n = N(.34 * big); e = np.minimum(1, (n - np.arange(n)) / N(.012)); h.add(chord_(r, (55, 110, 220, 440, 880), .34 * big, .5, 3) * e, -3, at)
+
+
+def arm(who, kind):
+    f, scream, rough, high, path, room, grit, words = WHO[who]
+
+    def make(h, r, hold=False):
+        h.grit = grit; v = r.uniform(.96, 1.04)
+        if kind in ('rail', 'spine'):
+            big = 1. if kind == 'rail' else 1.9; sign(h, r, who, f * v, big)
+            return gun(h, r, f * v / big ** .45, (84 / big ** .3, 30 / big ** .3), .16, big, scream, rough, tuple((t * big, q) for t, q in path), .13, 2.8 if big < 1.5 else 4.6, (room[0] * big ** .5, room[1], room[2]), 1 if big < 1.5 else 2, 3 + big, high=high)
+        if kind in ('laser', 'beam'):  # the field burns: blow, torn roar, floor, end
+            big = 1. if kind == 'laser' else 1.7; d = .62 if kind == 'laser' else 1.7; n = N(d + .4); t = T(n); e = np.exp(-np.maximum(t - d, 0) / .07); sign(h, r, who, f * v, big)
+            h.add(attack(r, 2 + big, high), 3.5); h.add(body(r, 150 * f / 112 / big, .1 * big, .7 * big), 1); h.add(drop(r, 88 / big ** .3, 34 / big ** .3, .22 * big, .05, 1.1 * big), 0)
+            h.add(roar(r, d + .4, tuple((q * d / path[-1][0], 1.25 * g) for q, g in path), .002, .08, d, rough, 3.8, 150 * f / 112), -4 + 20 * np.log10(scream)); h.add(drive(shaped(wide(n, r, .4), lambda q, s: G_bp(q, 1.25 * f / big, .7), 1024), 3) * e, -6); h.add(machine(r, 70 / big, 6), -13, d + .05)
+            return h.out(2.4 if kind == 'laser' else 4.2, (room[0] * big ** .5, room[1], room[2]), size=big)
+        h.add(body(r, 92 * f / 112, .13), 1); h.add(drop(r, 72, 29, .3), 0); h.add(attack(r, 4, high), 4); h.add(machine(r, 58), -10, .06); sign(h, r, who, f * v, 1.)  # the cells of a whole salvo open as one
+        x = roar(r, 2.2, tuple((q * 2.2 / path[-1][0], g) for q, g in path), .02, .55, .2, rough, 3.6, 98 * f / 112); h.add(x, -5 + 20 * np.log10(scream), .11, curve(x.shape[1], (0, -.1), (2.2, .45))); return h.out(3.2, room, dip=.35)
+    make.__doc__ = words
+    return make
+
+
+KIND = {'rail': ('railgun', 'rail'), 'spine': ('spine gun', 'spine'), 'laser': ('laser', 'laser'), 'beam': ('beam', 'siege'), 'cells': ('missile cells', 'launch')}
+for _who in WHO:
+    for _kind, (_word, _) in KIND.items():
+        SOUNDS[f'heavy-{_who}{_kind}'] = (f'{_who.upper()}: {_word}, heavy', 'weapons', (None, -11.7 if _kind in ('spine', 'beam') else -12.8), arm(_who, _kind), 'near', [('B', v) for v in (1, 2, 3, 4)])
 
 
 # ================================================================ files

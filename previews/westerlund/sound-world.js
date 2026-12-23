@@ -2,6 +2,8 @@
 // The files: tools/music/westerlund_sfx_world.py (list audio/sfx-new.json). sound-cues.js takes WORLD, WORLD_FILMS, WORLD_LEAD and WORLD_SHIPS into its own lists; the words of a line are explained there.
 // Each film has its own sound, with the name of the film: sky-c1, hex-a3. A bed lies under it. '~': heard inside the hull.
 // A film whose clock can jump (a click sets it back) cannot use seconds from the start, so it says itself what happens: ear() for the clock of the film.
+import { ARMS, FLEETS } from './sound-bus.js';
+
 const ELEMENTS = ['sky', 'planets', 'wild', 'hex', 'map', 'hub', 'dock'], NINE = ['c1', 'c2', 'c3', 'l1', 'l2', 'l3', 'a1', 'a2', 'a3'];
 const BEDS = { cab: 'bed-ship', con: 'bed-console', far: 'bed-far' };
 
@@ -30,6 +32,7 @@ const ORDERS = Object.fromEntries([
 // The heavy set (tools/music/westerlund_heavy.py; the page picks version and distance in sound-bus.js). It takes the place of the old files under the same names. Third value: seconds of one beat of the loop
 const HEAVY = {
   ...Object.fromEntries(Object.entries({ rail: 'rail rail2 rail3', spine: 'spine', siege: 'particle particle2 heat', laser: 'laser', launch: 'launch volley', pd: 'pd pop pop2', shield: 'shield shield2', hull: 'hit heavy', impact: 'boom boom2 inside', death: 'broken chain', reactor: 'reactor', charge: 'charge' }).flatMap(([f, l]) => l.split(' ').map((n) => [n, [`heavy-${f}.1`]]))),
+  ...Object.fromEntries(FLEETS.flatMap((f) => Object.keys(ARMS).map((k) => [`${f}-${k}`, [`heavy-${f}${k}.1`]]))), // exu-rail: the railgun of the Union
   flak: ['heavy-flak.1', .8, 1.3333], flak2: ['heavy-flak.1', .8, 1.3333], slab: ['heavy-hull.1', .8], laser: ['heavy-laser.1', .8], pop: ['heavy-pd.1', .8], pop2: ['heavy-pd.1', .8], heat: ['heavy-siege.1', .8],
 };
 // the hidden weapons of The Congress and of the Navy in the Ships tab: [name, level, shortest pause in seconds]

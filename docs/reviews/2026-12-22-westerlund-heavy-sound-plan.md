@@ -86,3 +86,53 @@ Nobody has listened yet; these are measurements of the 99 files.
 | heavy-siege.B.1.mp3 | 4.5 | -1.3 | -12.9 | 5.7 | 24.4 | 51/29/19/1 | -15.0 | 0.0 | 6 |
 | heavy-spine-far.B.1.mp3 | 4.0 | -10.4 | -20.5 | 9.6 | 19.1 | 78/22/0/0 | -30.3 | 0.0 | 0 |
 | heavy-spine.B.1.mp3 | 3.4 | -1.7 | -11.9 | 7.0 | 263.3 | 54/27/17/1 | -13.4 | 0.0 | 5 |
+
+## Results, second part (2026-12-22): the guns of eight factions
+
+160 files: railgun, spine gun, laser, beam and missile cells for the Union, the Navy, Spacers Guild, No More Beyond, UIC, the Federation, Perdition's Reach and The Congress, four versions each (`WHO` in the tool says in words how each one sounds). Far away all use the common far version. Not listened to.
+- Factions differ: compared by their spectrum over time, 159 of 160 files are nearest to their own faction. Two versions of one gun are about 3 dB apart, two factions 6.5 to 7.9 dB.
+- On real models in the page (Ships tab, 9 ships): each gun that fired took the sound of its faction. The spine guns and beams did not come to bear in 25 s.
+- Several files reach their loudest point after the 15 ms target (see the table), most of them beams, spine guns and guns with a second blow.
+
+| file | s | peak | loud | hit dB | attack ms | 25-120/-600/-4k/over % | small | buzz | grains |
+|---|---|---|---|---|---|---|---|---|---|
+| heavy-cngrail.B.1.mp3 | 1.2 | -2.7 | -13.2 | 6.7 | 4.9 | 52/31/15/1 | -15.2 | 0.0 | 0 |
+| heavy-exurail.B.1.mp3 | 2.1 | -2.9 | -13.3 | 6.6 | 5.6 | 54/30/14/1 | -15.2 | 0.0 | 0 |
+| heavy-gfdrail.B.1.mp3 | 2.4 | -3.1 | -13.2 | 6.2 | 6.1 | 49/35/15/1 | -15.0 | 0.0 | 2 |
+| heavy-jsnrail.B.1.mp3 | 1.2 | -2.2 | -13.3 | 7.2 | 24.9 | 52/33/13/2 | -15.5 | 0.0 | 0 |
+| heavy-mmarail.B.1.mp3 | 2.2 | -3.1 | -13.2 | 6.7 | 5.5 | 51/25/22/1 | -14.5 | 0.0 | 1 |
+| heavy-nmbrail.B.1.mp3 | 1.9 | -3.2 | -13.2 | 5.6 | 12.6 | 49/24/25/1 | -14.7 | 0.0 | 0 |
+| heavy-spcrail.B.1.mp3 | 1.5 | -4.2 | -13.2 | 4.6 | 4.9 | 36/28/34/1 | -14.2 | 0.0 | 1 |
+| heavy-uicrail.B.1.mp3 | 1.2 | -2.5 | -13.2 | 6.4 | 67.9 | 46/38/15/1 | -14.7 | 0.0 | 0 |
+| heavy-cngspine.B.1.mp3 | 2.3 | -1.2 | -12.2 | 7.7 | 161.7 | 52/29/17/1 | -14.0 | 0.0 | 0 |
+| heavy-exuspine.B.1.mp3 | 3.3 | -1.6 | -12.3 | 6.7 | 5.3 | 55/27/15/1 | -14.1 | 0.0 | 3 |
+| heavy-gfdspine.B.1.mp3 | 3.4 | -2.6 | -12.2 | 6.2 | 4.1 | 53/27/15/1 | -13.9 | 0.0 | 2 |
+| heavy-jsnspine.B.1.mp3 | 2.2 | -1.6 | -12.1 | 6.5 | 37.3 | 54/31/13/1 | -14.4 | 0.0 | 3 |
+| heavy-mmaspine.B.1.mp3 | 3.4 | -2.0 | -12.1 | 7.8 | 302.2 | 53/21/25/1 | -13.5 | 0.0 | 2 |
+| heavy-nmbspine.B.1.mp3 | 2.8 | -2.6 | -12.1 | 5.1 | 6.3 | 53/22/22/1 | -14.0 | 0.0 | 0 |
+| heavy-spcspine.B.1.mp3 | 2.5 | -3.5 | -12.1 | 7.5 | 158.8 | 51/19/28/1 | -13.3 | 0.0 | 2 |
+| heavy-uicspine.B.1.mp3 | 2.3 | -1.9 | -12.1 | 7.1 | 27.9 | 49/31/15/1 | -14.0 | 0.0 | 1 |
+| heavy-cnglaser.B.1.mp3 | 1.1 | -3.1 | -13.2 | 7.8 | 4.9 | 38/41/19/1 | -15.1 | 0.0 | 0 |
+| heavy-exulaser.B.1.mp3 | 2.3 | -1.4 | -13.2 | 9.0 | 23.8 | 45/39/15/1 | -15.0 | 0.0 | 2 |
+| heavy-gfdlaser.B.1.mp3 | 2.4 | -2.9 | -13.2 | 6.1 | 5.1 | 39/43/17/1 | -14.7 | 0.0 | 2 |
+| heavy-jsnlaser.B.1.mp3 | 1.1 | -2.3 | -13.2 | 5.6 | 5.4 | 40/45/14/1 | -15.0 | 0.0 | 2 |
+| heavy-mmalaser.B.1.mp3 | 2.1 | -2.9 | -13.2 | 7.0 | 177.6 | 38/37/24/1 | -14.3 | 0.0 | 4 |
+| heavy-nmblaser.B.1.mp3 | 2.1 | -4.4 | -13.2 | 6.3 | 6.8 | 37/26/35/2 | -13.8 | 0.0 | 0 |
+| heavy-spclaser.B.1.mp3 | 1.7 | -5.1 | -13.2 | 5.1 | 7.1 | 38/25/35/1 | -14.3 | 0.0 | 0 |
+| heavy-uiclaser.B.1.mp3 | 1.3 | -1.7 | -13.2 | 8.1 | 69.2 | 37/47/15/1 | -15.0 | 0.0 | 0 |
+| heavy-cngbeam.B.1.mp3 | 2.5 | -2.2 | -12.1 | 5.5 | 17.6 | 45/28/26/1 | -14.4 | 0.0 | 0 |
+| heavy-exubeam.B.1.mp3 | 3.8 | -1.2 | -12.1 | 7.6 | 133.4 | 47/31/20/1 | -14.2 | 0.0 | 2 |
+| heavy-gfdbeam.B.1.mp3 | 4.2 | -1.2 | -12.1 | 6.5 | 137.7 | 44/37/18/1 | -14.0 | 0.0 | 2 |
+| heavy-jsnbeam.B.1.mp3 | 2.3 | -1.9 | -12.1 | 5.6 | 3.4 | 52/31/16/1 | -14.8 | 0.0 | 1 |
+| heavy-mmabeam.B.1.mp3 | 3.5 | -3.4 | -12.1 | 6.6 | 59.6 | 40/29/29/1 | -13.4 | 0.0 | 1 |
+| heavy-nmbbeam.B.1.mp3 | 3.7 | -4.3 | -12.0 | 7.0 | 14.7 | 37/15/45/2 | -12.5 | 0.0 | 1 |
+| heavy-spcbeam.B.1.mp3 | 3.0 | -3.5 | -12.1 | 5.7 | 6.9 | 36/22/40/1 | -13.2 | 0.0 | 7 |
+| heavy-uicbeam.B.1.mp3 | 2.8 | -2.1 | -12.1 | 7.5 | 101.2 | 49/32/18/1 | -14.7 | 0.06 | 0 |
+| heavy-cngcells.B.1.mp3 | 2.3 | -2.5 | -13.2 | 9.0 | 142.9 | 56/28/15/1 | -15.8 | 0.0 | 2 |
+| heavy-exucells.B.1.mp3 | 2.3 | -1.8 | -13.2 | 7.6 | 14.2 | 54/29/16/1 | -15.5 | 0.0 | 4 |
+| heavy-gfdcells.B.1.mp3 | 2.6 | -3.5 | -13.2 | 7.7 | 23.2 | 52/32/14/1 | -15.3 | 0.0 | 3 |
+| heavy-jsncells.B.1.mp3 | 2.2 | -2.2 | -13.2 | 10.2 | 57.0 | 57/28/14/1 | -16.1 | 0.0 | 3 |
+| heavy-mmacells.B.1.mp3 | 2.3 | -2.2 | -13.2 | 7.0 | 4.4 | 54/22/22/1 | -15.0 | 0.0 | 2 |
+| heavy-nmbcells.B.1.mp3 | 2.3 | -2.3 | -13.2 | 9.0 | 18.6 | 53/26/20/1 | -15.4 | 0.0 | 2 |
+| heavy-spccells.B.1.mp3 | 2.3 | -3.7 | -13.2 | 7.6 | 5.9 | 47/26/26/1 | -14.8 | 0.0 | 2 |
+| heavy-uiccells.B.1.mp3 | 2.2 | -2.6 | -13.3 | 6.4 | 5.1 | 51/34/14/1 | -15.6 | 0.0 | 2 |

@@ -8,12 +8,15 @@ export const VOICES = 24, BURST = 4; // voices at one time; new ones in one pict
 
 // The heavy set (tools/music/westerlund_heavy.py): family -> [prio, loop: 1 a steady hold after one blow, 2 a battery whose loop has its own blows]. Each family has 4 near versions in the film, 2 in the hull, and one far version
 export const HEAVY = { rail: [2], spine: [3], siege: [3, 1], laser: [2, 1], launch: [2], flak: [2, 2], pd: [1, 2], shield: [2], hull: [2], impact: [3], death: [4], reactor: [4], charge: [1] };
+// The guns of each faction: four near versions, and the common far one. ARMS: kind -> [prio, common family]
+export const FLEETS = ['exu', 'jsn', 'spc', 'nmb', 'uic', 'gfd', 'mma', 'cng'], ARMS = { rail: [2, 'rail'], spine: [3, 'spine'], laser: [2, 'laser'], beam: [3, 'siege'], cells: [2, 'launch'] };
+for (const f of FLEETS) for (const [k, [prio, far]] of Object.entries(ARMS)) HEAVY[f + k] = [prio, 0, far];
 const last = new Map();
-export const family = (f) => { const m = /^heavy-([a-z]+)\.([AB])\.\d+$/.exec(f); return m && HEAVY[m[1]] ? { name: m[1], world: m[2], prio: HEAVY[m[1]][0], hold: HEAVY[m[1]][1] || 0, key: `${m[1]}.${m[2]}` } : null; };
+export const family = (f) => { const m = /^heavy-([a-z]+)\.([AB])\.\d+$/.exec(f); return m && HEAVY[m[1]] ? { name: m[1], world: m[2], prio: HEAVY[m[1]][0], hold: HEAVY[m[1]][1] || 0, far: `heavy-${HEAVY[m[1]][2] || m[1]}-far.B.1`, key: `${m[1]}.${m[2]}` } : null; };
 // all files of a family, so that nothing has to be fetched or decoded in a fight
-export const files = (f) => { const q = family(f); if (!q) return [f]; const n = q.world === 'A' ? 2 : 4; return [...Array.from({ length: n }, (_, i) => `heavy-${q.name}.${q.world}.${i + 1}`), `heavy-${q.name}-far.B.1`, ...(q.hold ? [`heavy-${q.name}-hold.${q.world}.1`] : [])]; };
+export const files = (f) => { const q = family(f); if (!q) return [f]; const n = q.world === 'A' ? 2 : 4; return [...Array.from({ length: n }, (_, i) => `heavy-${q.name}.${q.world}.${i + 1}`), q.far, ...(q.hold ? [`heavy-${q.name}-hold.${q.world}.1`] : [])]; };
 // the file for this moment: far, or a near version that is not the one before
-export const version = (q, dist = 0, r = Math.random()) => { if (dist >= .7 && q.world === 'B') return `heavy-${q.name}-far.B.1`; const n = q.world === 'A' ? 2 : 4, was = last.get(q.key) ?? -1; let i = Math.floor(r * (was < 0 ? n : n - 1)); if (was >= 0 && i >= was) i++; last.set(q.key, i); return `heavy-${q.name}.${q.world}.${i + 1}`; };
+export const version = (q, dist = 0, r = Math.random()) => { if (dist >= .7 && q.world === 'B') return q.far; const n = q.world === 'A' ? 2 : 4, was = last.get(q.key) ?? -1; let i = Math.floor(r * (was < 0 ? n : n - 1)); if (was >= 0 && i >= was) i++; last.set(q.key, i); return `heavy-${q.name}.${q.world}.${i + 1}`; };
 // a cue without a distance: a quiet one is far away
 export const away = (level, dist) => dist ?? (level < .3 ? .75 : level < .5 ? .5 : level < .65 ? .25 : 0);
 

@@ -1,0 +1,42 @@
+--- a/previews/westerlund/app.js
++++ b/previews/westerlund/app.js
+@@ -211,7 +211,7 @@
+   if (living()) { if (on) { const n = life.s.length(life.id); if (n && life.play) { life.x = Math.min(1, life.x + sec / n); if (life.x === 1) life.play = false; life.s.at(life.x); } life.s.step(sec); if (life.play && (life.dark = (life.dark || 0) + sec) > .2) { life.dark = 0; R.shadowMap.needsUpdate = true; } go = true; } if (on || dirty) lifeLine(); }
+   else for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
+   if (S.view === 'one') { const b = shown[0].userData.box, d = Math.max(b.min.distanceTo(allBox.min), b.max.distanceTo(allBox.max)); if (d > .5) { const k = on ? 1 - Math.exp(-sec * 2.6) : 1; allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (d < 1) allBox.copy(b); light(allBox); dirty = true; } }
+-  if (own && on && own.step(sec)) { go = true; dirty = true; } if (own?.told.length) for (const [w, k] of own.told.splice(0)) { const q = gunSound(w, k, S.f.slice(3)); if (q) sound.say(...q); }
++  if (own && on && own.step(sec)) { go = true; dirty = true; } if (own?.told.length) for (const [w, k] of own.told.splice(0)) { if (w === 'load') sound.arms(S.f.slice(3)); const q = gunSound(w, k, S.f.slice(3)); if (q) sound.say(...q); }
+   if (wing && on && !wing.over) { const was = wing.line; wing.step(sec); wing.play(sound); if (wing.line !== was) status(wing.line); go = true; dirty = true; }
+   if (world && on) world.userData.step(shown[0].userData.st.t);
+   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
+--- a/previews/westerlund/show-field.js
++++ b/previews/westerlund/show-field.js
+@@ -175,7 +175,7 @@
+   big() { this.b.sides.forEach((S, k) => { const l = S.sim?.log || []; if (this.told[k] > l.length) this.told[k] = 0; for (; this.told[k] < l.length; this.told[k]++) { const e = BIG.find(([q]) => q.test(l[this.told[k]].text)); if (!e || k && !this.seen()) continue; const text = `${k ? 'Their' : 'Your'} ${e[1]}`; if (!this.lines.includes(text)) this.say(text); if (e[2]) { this.who = k; this.hold = -2; this.fresh = true; } else if (k) this.want = 1; } }); }
+   say(l) { this.age = 0; this.lines.push(l); if (this.lines.length > 2) this.lines.shift(); }
+   tell(e) {
+-    this.ear.log(e);
++    this.ear.log(e, this.b.sides[e.side]?.ship.fleet);
+     if (e.kind === 'sight' && e.on && !e.side) this.bias = 0; const mine = e.side === 0, S = this.b.sides[e.side]; let l = null; if (e.kind === 'shield') l = e.on ? mine ? 'Your shield is on again.' : 'Their shield is on again.' : e.why === 'full' ? mine ? 'Your shield is full and goes off.' : 'Their shield is full and goes off. Strike now.' : null; else if (e.kind === 'lost') { const known = mine || this.replay || this.eyes.sees(this.b, e.part); this.lost[e.side].push(known); if (!known && this.seen()) l = 'Something inside it breaks.'; else if (mine || this.seen()) l = `${mine ? 'You lose' : 'They lose'}: ${S.P[e.part].name}.`; } else if (e.kind === 'sight' && mine) { l = e.on ? 'A ship comes out from behind the rock.' : 'The rock hides the other ship.'; if (e.on) this.want = 1; } else if (e.kind === 'heat' && e.hot) l = mine ? 'Your ship is too hot. The guns stop.' : this.seen() ? 'They are too hot. Their guns stop.' : null; else if (e.kind === 'blocked' && mine && e.body != null && !this.lines.some((q) => q.includes('blocks'))) l = `${this.rock(e.body)} blocks your guns.`; else if (e.kind === 'miss' && e.what === 'slug' && !this.lines.some((q) => q.includes('miss'))) l = mine ? 'You moved: their shots miss.' : 'It moved: your shots miss.'; else if (e.kind === 'rock' && !this.lines.some((q) => q.includes('stops'))) l = `${this.rock(e.body)} stops ${mine ? 'their' : 'your'} shot.`; else if (e.kind === 'order' && e.do === 'missiles' && !e.failed) l = mine ? 'Your missiles leave.' : this.seen() ? 'Their missiles leave.' : 'Missiles come from behind a rock.'; else if (e.kind === 'leave') l = mine ? 'Your crew leaves the ship.' : 'Their crew leaves the ship.'; else if (e.kind === 'stun' && mine && !this.lines.some((q) => q.includes('pulse'))) l = 'A pulse stops your machines for 30 s.'; if (l) this.say(l);
+   }
+   seen() { return this.replay || this.b.sides[0].sees; }
+@@ -203,7 +203,7 @@
+     const film = this.film, g = this.stage, b = this.b, now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(); if (this.mode === 'plan' || this.mode === 'brief') { g.draw(b.t, RATE, false, true); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); film.ships[1].G.visible = !!vis || this.mode === 'done';
+     g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [1, 0].map((k) => { const S = b.sides[k]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || vis]; }));
+   }
+-  view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.names, set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
++  view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.namesOf(...(this.b?.sides || []).map((q) => q.ship.fleet)), set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
+   free() { if (this.dead) return; this.dead = true; clearInterval(this.timer); this.panel?.free(); this.stage?.free(); this.film.free(); }
+ }
+ const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
+--- a/previews/westerlund/show-sound.js
++++ b/previews/westerlund/show-sound.js
+@@ -46,6 +46,8 @@
+   }
+   // a file, or all versions of a heavy sound. keep: it stays decoded until the next film opens
+   fetchAll(f, keep) { for (const x of files(f)) { if (keep) this.pin.add(x); this.get(x); } }
++  // the guns of a faction, before its ship fires for the first time
++  arms(fleet) { if (this.ctx && this.on) for (const k of ['rail', 'spine', 'laser', 'beam', 'cells']) { const f = one(`${fleet}-${k}`); if (f) this.fetchAll(f[0]); } }
+   load() { const c = this.ctx && this.on && this.list; if (c) for (const x of [...(c.c || []).map((q) => q[1]), ...(c.l || []).map((q) => q[2])]) this.fetchAll(x); if (this.ctx && this.on) for (const n of this.view?.names || []) { const f = one(n); if (f) this.fetchAll(f[0], true); } }
+ 
+   // ---------- one voice. until: seconds after which it fades out. loop: the middle of the file, joined end to start
