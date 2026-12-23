@@ -63,7 +63,7 @@ Told, not asked: the stronger particle beam changes the numbers of one test calc
 
 | # | Question | Options, REC first |
 |---|---|---|
-| 22 | Ten models that look most like a toy: `previews/westerlund/stills/new/toy-list.jpg` on branch claude/westerlund-nmb-yards; before and after pictures are being made | A change all ten (REC, after the before and after sheet) · B name the ones that stay |
+| 22 | Ten models that look most like a toy: `previews/westerlund/stills/new/toy-list.jpg` on branch claude/westerlund-nmb-yards; before and after: `toy-drafts.jpg` beside it | A change all ten (REC) · B name the ones that stay |
 
 ## Campaigns (added 2026-12-23)
 
