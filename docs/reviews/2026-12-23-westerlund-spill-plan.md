@@ -19,3 +19,8 @@ Order: "when ships are broken open and modules cracked I want to see crew spill 
 10. Can go wrong: cost in the worker step; draw calls (+3, limit 300); too many figures near one camera; a wreck vents twice.
 11. Test: node test (numbers, one vent per cell, asi none, determinism); fleet-bench.mjs 60 ships before and after;
     three rounds of pictures, each with a fresh reviewer.
+
+More (the Maintainer, 2026-12-23): "some factions can capture crew lost that way, for instance. I want the Reach to enjoy
+ripping open ships to pull out crew for consumption." Collectors: nets and pods, robots, the bodies of The Congress; the Reach
+opens a crew part with living limbs and hooks, holds the ship, draws the people in one by one, slowly. Far view only, no gore.
+12. The boarding session owns the rules: spill-draw shows its list { who, by, fleet, t, take }. A taken person follows the line.
