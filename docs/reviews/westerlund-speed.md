@@ -69,7 +69,16 @@ Laptop, integrated AMD graphics, Firefox 162, 60 Hz, 1859 x 935: 15 FPS median, 
 
 110 films make no program after they start. scales a2 had one pause of 778 ms; a second run gave 11 ms, so it is not in the table. Pauses over 50 ms: gravity a3, smash l1, gravity c2, disable l1.
 
-## Tried and taken out, 2026-12-23 UTC
+## Tried and taken out, 2026-12-22 America/Chicago
 
 - Two simpler far shapes (boxes of 1/50 and 1/24 of the length, commit ae61e88). The gain of 1.82 to 1.18 million triangles was false: broken ships lost 7 to 85 % of their outline (seventh review). With the shape only for whole ships the gain is 0, because most ships of the battle are hit. What stays: triangles that became the same one are drawn once (1.82 to 1.79 million, no change of the picture).
 - All shader programs of a film asked for at one time (`compileAsync`). Five films: 8.0, 9.1, 9.6, 8.4, 8.8 s with it, 7.9, 7.4, 11.1, 8.9, 6.4 s without. No gain on this computer; a real graphics card was not tested.
+
+## Loose plates and small ships in `yard.js`, 2026-12-23 America/Chicago
+
+The loose plates of a hit ship were boxes. They are now the torn plate, frame and cable of `fx-hull.js` (`torn()`), with a hot edge, in one draw as before. Hull cells of a ship under 60 m go down to 1.5 m (before: 5 m), and the flash is at most 0.6 of the length of the ship.
+
+| One hit, script for one step of 1/30 s | Before | After |
+|---|---|---|
+| exu fighter1, 17.7 m: cells / mean over 1.5 s / worst | 19 / 0.44 ms / 2.5 ms | 139 / 0.90 ms / 5.1 ms |
+| exu role5, 572 m: cells / mean over 1.5 s / worst | 5,666 / 4.02 ms / 15.9 ms | 5,666 / 4.19 ms / 12.2 ms |
