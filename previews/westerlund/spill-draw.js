@@ -55,7 +55,7 @@ export class SpillDraw {
     const w = q.w || [0, 0, 0]; for (let n = 0; n < PUFF; n++) { const i = this.nFrost++ % FROST; put(fg, i, 'a0', q.p[0], q.p[1], q.p[2], q.t + R() * .6); put(fg, i, 'a1', (q.v[0] - w[0]) * 1.6 + (R() - .5) * 7, (q.v[1] - w[1]) * 1.6 + (R() - .5) * 7, (q.v[2] - w[2]) * 1.6 + (R() - .5) * 7, 6 + R() * 8); put(fg, i, 'a2', w[0], w[1], w[2], 0); }
     tg.instanceCount = Math.min(this.nThing, THINGS); fg.setDrawRange(0, Math.min(this.nFrost, FROST)); this.send(tg, NAMES, t0 + 2 > THINGS ? 0 : t0, t0 + 2 > THINGS ? THINGS : 2); this.send(fg, ['a0', 'a1', 'a2'], f0 + PUFF > FROST ? 0 : f0, f0 + PUFF > FROST ? FROST : PUFF);
   }
-  // one act of the rules list { who, do: 'pick' | 'take' | 'shoot' | 'spare', t, take }. from [3]: where the collector or the shooter is, in scene space
+  // one act of the rules list { who, do: 'pick' | 'take' | 'shoot', t, take }. from [3]: where the collector or the shooter is, in scene space
   act(a, from) {
     const q = this.rows.find((r) => r.id === a.who); if (!q) return; const t1 = a.t + (a.take || 0);
     if (a.do === 'pick' || a.do === 'take') { Object.assign(q, { hook: from, pull: a.t, secs: a.take, hole: null }); this.point(q); } else { this.ends.push([t1, q]); if (a.do === 'shoot') this.shot.push({ t: t1, from, q }); } this.tick = 0;
