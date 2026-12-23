@@ -21,3 +21,12 @@
 
 **What can go wrong.** Too harsh: the reviewer's example of 20 seeds x 3 years with pay and no attack must give no talk and no refusal · a crew of the served faction's enemies after a change of sides: rule 6 keeps two thirds at work, rule 10 brings them back · one bad roll loses a fight: rule 8.
 **Test.** Average crews: fights equal to today. The example above. Attacks on a home: the steps in order, 20 days apart, betrayal reached after five. Two crews that differ only in a hidden trait look equal in every view and preview. 100 dockings in 30 days = one roll. The shown chance = the measured one over 10,000 cases, for talk and obey. Never two misses in a row. Each answer moves what it says. The order of `mood.test.mjs` holds.
+
+## State, 2026-12-23
+Built: `loyal.js`, its place in `people.js` (save version 3), `staff.js`, `mood.js`, `captains.js`, `join-crew.js` (part version 3), `loyal.test.mjs`.
+- Three years of normal play, 40 crews: 17 of 2,080 people torn, 3 of 1,440 visits home ended with a talk. The plan said none: it is a schemer or somebody like that, so it stays. Nobody refused.
+- An attack on their home every 60 days: the first betrayal comes after attack 4, each step at least 20 days after the one before.
+- 100 fights against their own people: a steady crew wins 51, a completely torn one 28.
+- Changed from the plan: a trait moves the start by 1 step and not 1.5, an attack takes .15 of the bond and not .2, `ashore` off counts after the limit of all together.
+- `inFight()` and `heed()` are gone: `captainOf()`, `obey()`, `instead()`, `answer()`, `quality()`.
+- Waits for others: `asks.kept`, `player.deed` (leaders), the chance on the screen (playable), the open door for boarders of a traitor (fight side).
