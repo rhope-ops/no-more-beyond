@@ -1,6 +1,6 @@
 # Westerlund: fight rules after the owner's answers (2026-12-23)
 
-**Status:** built on `claude/westerlund-boarding`. Plan reviewed (8 MAJOR, worked in), code reviewed three times (2, 3 and 2 MAJOR, all repaired). The repairs after the third review and `ship.notable` have tests, but no review.
+**Status:** built on `claude/westerlund-boarding`. Plan reviewed (8 MAJOR, worked in), code reviewed five times; the last review (beam, `ship.notable`) found no MAJOR. Three MINOR repairs after it have no review.
 
 **Problem.** The Maintainer answered the open questions of `westerlund-red-tests.md`; words: `docs/specs/westerlund-decisions.md`, "Open questions of all sessions, answered". The engine did something else. No hull data, no fight length and no strength number changed.
 
@@ -32,7 +32,7 @@
 | Union sends boarders against auto | 1 of 100 | 101 of 300 |
 | Strength table, large ships (goal 50%) | not run with this count | 42 to 63% |
 
-**Tests, last run on `aa907717`.** Long (`balance.hand.mjs`): 23 pass, 4 red; before 16 and 10. Red: "nobody defends" (14 won, 22 lost), the beam (64% against people, 47% against machines, so 17 points of 20), fight length (the Maintainer plays first), and "no plan above 65%" (`screen` wins 11 of 16 against No More Beyond, the limit is 10). Short: 414 pass, 10 red. Two were red before (`intel-pair.test.mjs`), eight compare the stored campaign films and odds with the present rules.
+**Tests, last run with the stronger beam (`cf34d0f9`).** Long (`balance.hand.mjs`): 22 pass, 5 red; before all this work 16 and 10. The beam is green (71% against people, 45% against machines). Red: "nobody defends" (11 won, 25 lost); fight length (117 of 292; the Maintainer plays first); "no plan above 65%" (`full` wins 12 of 16 against No More Beyond); and two that the stronger beam turned red: UIC (`closein` wins 11 of 16, as many as the counter `swarm`) and auto against No More Beyond (36.75%, the limit is 35). Those two belong to the new measurement of `mass`, `level` and `COUNTERS` after the intelligence merge. Short tests without the campaign files: all pass. `intel*.test.mjs`: not run with the stronger beam; they need new films and odds.
 
 **New test texts** (`balance.hand.mjs`, allowed by the Maintainer on 2026-12-23, no limit changed): 3 compares `timed`; its second half (nobody defends) is a test of its own with the old text, still red; 8 without "80% of the other parts are whole"; 10 with 400 fights; 25 with a special person on board for No More Beyond. Before that 16, 17 and 24.
 
@@ -47,6 +47,8 @@
 | 54 MW | 32.0 | 24.2 | not run | |
 
 More dose on each person (`HARM` 3 and 6) and an earlier change of the crew (`DOSED` 75 to 150) did almost nothing: the gun crews sit behind 0.36 m of steel.
+
+**Open for the crew system.** A special person who is hurt or dead in a fight must be carried to the next one: `wear` in `intel.js` does not hold them yet.
 
 **Found.** The nevenite lance: the test ship with one lance wins 100 of 100 close fights against No More Beyond, without it 1 of 100. Nothing changed there.
 
