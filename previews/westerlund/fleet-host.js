@@ -81,7 +81,7 @@ export class Host {
   // who goes out of the ship with this step (spill.js), in the space of the scene. The dice are its own, so the fight stays as it was
   people(s, S, ev, t) {
     s.spill ??= new Spill(S, { seed: s.seed }); const rows = s.spill.scan(S.changed); if (!rows.length) return;
-    for (const q of rows) { q.p = this.world(s, q.p); q.v = this.way(s, q.v).map((x, k) => x + s.v[k]); q.spin = this.way(s, q.spin); if (q.hole) q.hole = this.world(s, q.hole); q.t = t; q.id = `${s.id}-${q.id}`; q.ship = s.id; }
+    for (const q of rows) { q.p = this.world(s, q.p); q.v = this.way(s, q.v).map((x, k) => x + s.v[k]); q.spin = this.way(s, q.spin); q.w = this.way(s, q.w).map((x, k) => x + s.v[k]); if (q.hole) q.hole = this.world(s, q.hole); q.t = t + q.t - S.t; q.id = `${s.id}-${q.id}`; q.ship = s.id; }
     ev.push({ k: 'spill', id: s.id, t, rows });
   }
   // the box round each large piece that has changed, in its rest space: how near the camera is to the ship picks its level of detail (fleet-draw.js). An id alone: this is no large piece, or it is gone

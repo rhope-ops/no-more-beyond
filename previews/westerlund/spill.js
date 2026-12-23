@@ -6,6 +6,7 @@
 import { FIT, cls } from './parts.js'; import { STAFF } from './doctrine.js';
 export const SMALL = 60;                       // m: a ship below this is a fighter with one pilot
 export const GAS = [3, 14];                    // m/s: the air takes a person out of a hole (sample)
+const STREAM = 2.5;                            // s: so long it takes until the last one of a hole is out (sample)
 const HELD = .2;                               // share of the living who are held by a line (sample)
 const SUITED = { person: .35, xeno: .35, cyborg: .4, meta: .35, body: .6, machine: .8, tissue: .9 }; // share still alive: in a suit, or made to bear the vacuum
 const MANNED = new Set(['bridge', 'reactor', 'gun', 'missiles']);
@@ -55,7 +56,8 @@ export class Spill {
     const wreck = v, suit = r() < SUITED[kind], alive = suit; // without a suit nobody lives out there
     const held = alive && kind !== 'tissue' && r() < HELD, hole = held ? add(at, o, -u.s * .3) : null; // some hold on to a line at the hole and go with the wreck
     const from = held ? add(at, o, 3 + r() * 6) : at; v = held ? wreck : add(wreck, unit3(add(o, rnd(), .5)), GAS[0] + r() * r() * (GAS[1] - GAS[0]));
-    return { hole, id: `${this.fleet}-${this.n}`, kind, fleet: this.fleet, unit: u.id, suit, alive, air: alive ? Math.round(600 + r() * 3000) : 0, t: S.t, p: from, v, spin: unit3(rnd()), rate: (.2 + r() * 1.4) * (kind === 'tissue' || held ? .2 : 1), phase: r() * 6.2832 };
+    const late = held ? 0 : r() * STREAM; // they come out one after another, not all in one moment
+    return { hole, w: wreck, id: `${this.fleet}-${this.n}`, kind, fleet: this.fleet, unit: u.id, suit, alive, air: alive ? Math.round(600 + r() * 3000) : 0, t: S.t + late, p: add(from, wreck, late), v, spin: unit3(rnd()), rate: (.2 + r() * 1.4) * (kind === 'tissue' || held ? .2 : 1), phase: r() * 6.2832 };
   }
 }
 // where a person is at sim second t, and what is left of the air. rows: of Spill.scan. The list for the rescue

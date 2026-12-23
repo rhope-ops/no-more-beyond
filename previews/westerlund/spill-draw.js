@@ -3,7 +3,7 @@
 //   const D = new SpillDraw(scene);  D.add(rows);  each picture: D.step(t, cam, height);  D.act(row of the rules, from);  D.clear();  D.free()
 import { THREE, SUN } from './stage.js';
 export const NEAR = 200, FAR = 2000;
-const PUFF = 9, TALL = 4, CUT = 8, THINGS = 400, FROST = 3600, LINES = 300, EVERY = 20;
+const PUFF = 9, TALL = 4, CUT = 4, THINGS = 400, FROST = 3600, LINES = 300, EVERY = 20;
 // colour of the clothes by kind, for a person without a suit; a suit is the same for all who wear one
 const TINT = { person: '#66707c', xeno: '#5a7264', cyborg: '#706755', meta: '#6c5a74', body: '#9d998c', machine: '#474c52', tissue: '#5c3f3e' }, SUIT = '#aaa79e', DEAD = .72;
 const GLSL = 'attribute vec4 a0,a1,a2,a3,a4;uniform float uT;varying vec3 vC;'
@@ -22,11 +22,11 @@ const solid = (limbs) => new THREE.ShaderMaterial({ uniforms: sun(), vertexShade
   + (limbs ? 'if(limb!=0.&&a1.w>0.){float an=limb*(limb>0.?1.2+sin(uT*.6+a2.w)*.4:.3+sin(uT*.4+a2.w*2.)*.12)*a1.w;vec3 o=vec3(limb*.26,.5,0.);p=turn(p-o,vec3(0.,0.,1.),an)+o;n=turn(n,vec3(0.,0.,1.),an);}' : '')
   + 'float r=a2.w+a*length(a2.xyz);vec3 k=normalize(a2.xyz);p=turn(p,k,r);n=turn(n,k,r);if(a<0.)p*=0.;vec3 w=where(uT)+p;vC=a3.rgb*(.14+.86*max(0.,dot(normalize(n),uSun)));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: 'varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}' });
 // far people, and the small light of who lives. size in m, at least `least` points of the picture
-const dots = (lamp) => new THREE.ShaderMaterial({ uniforms: sun(), transparent: true, depthWrite: false, vertexShader: GLSL + 'uniform float uH;void main(){vec4 v=viewMatrix*vec4(where(uT),1.);gl_Position=projectionMatrix*v;'
-  + (lamp ? 'float on=step(.82,fract(uT*.45+a2.w));vC=vec3(1.,.55,.3)*2.5*on;gl_PointSize=a1.w>0.&&uT>=a0.w?clamp(uH*.5/max(1.,-v.z),3.,4.)*on:0.;' : 'float g=pow(abs(sin(a2.w+uT*length(a2.xyz))),8.);vC=mix(a3.rgb,vec3(.72,.8,.92),.55)*(.85+1.1*g);float px=uH*1.85/max(1.,-v.z);gl_PointSize=uT>=a0.w&&px<4.?clamp(px,3.,4.):0.;') + '}',
-  fragmentShader: 'varying vec3 vC;void main(){if(length(gl_PointCoord-.5)>.5)discard;gl_FragColor=vec4(vC,1.);}' });
+const dots = (lamp) => new THREE.ShaderMaterial({ uniforms: sun(), transparent: true, depthWrite: false, vertexShader: GLSL + 'uniform float uH;attribute float fig;varying float vR;void main(){vec4 v=viewMatrix*vec4(where(uT),1.);gl_Position=projectionMatrix*v;'
+  + (lamp ? 'vC=vec3(.45,.95,.7)*(.75+.25*sin(uT*1.6+a2.w));vR=-1.;gl_PointSize=a1.w>0.&&uT>=a0.w?3.:0.;' : 'vR=a2.w+uT*length(a2.xyz);vC=mix(a3.rgb,vec3(.62,.57,.5),.6)*(.9+.2*abs(sin(vR)));gl_PointSize=uT>=a0.w&&fig<.5?clamp(uH*9./max(1.,-v.z),6.,8.):0.;') + '}',
+  fragmentShader: 'varying vec3 vC;varying float vR;void main(){vec2 p=gl_PointCoord-.5;if(vR<0.){if(length(p)>.5)discard;}else{float c=cos(vR),s=sin(vR);p=vec2(c*p.x-s*p.y,s*p.x+c*p.y);if(abs(p.x)>.2||abs(p.y)>.5)discard;}gl_FragColor=vec4(vC,1.);}' });
 // frozen air: it slows and fades
-const frost = () => new THREE.ShaderMaterial({ uniforms: sun(), transparent: true, depthWrite: false, vertexShader: 'attribute vec4 a0,a1;uniform float uT,uH;varying float vA;void main(){float a=uT-a0.w,k=.35;vec4 v=viewMatrix*vec4(a0.xyz+a1.xyz*(1.-exp(-k*max(0.,a)))/k,1.);gl_Position=projectionMatrix*v;vA=a<0.||a>a1.w?0.:.45*(1.-a/a1.w);gl_PointSize=vA>0.?clamp(uH*(.2+a*.12)/max(1.,-v.z),1.,9.):0.;}',
+const frost = () => new THREE.ShaderMaterial({ uniforms: sun(), transparent: true, depthWrite: false, vertexShader: 'attribute vec4 a0,a1,a2;uniform float uT,uH;varying float vA;void main(){float a=uT-a0.w,k=.35;vec4 v=viewMatrix*vec4(a0.xyz+a2.xyz*max(0.,a)+a1.xyz*(1.-exp(-k*max(0.,a)))/k,1.);gl_Position=projectionMatrix*v;vA=a<0.||a>a1.w?0.:.45*(1.-a/a1.w);gl_PointSize=vA>0.?clamp(uH*(.2+a*.12)/max(1.,-v.z),1.,9.):0.;}',
   fragmentShader: 'varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(.75,.82,.9,vA*max(0.,1.-d));}' });
 const NAMES = ['a0', 'a1', 'a2', 'a3', 'a4'];
 const lists = (g, n, names, instanced) => { const Ctor = instanced ? THREE.InstancedBufferAttribute : THREE.BufferAttribute; for (const k of names) g.setAttribute(k, new Ctor(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); return g; };
@@ -35,14 +35,14 @@ export class SpillDraw {
     this.rows = []; this.ends = []; this.shot = []; this.tick = this.nThing = this.nFrost = this.n = 0; this.dist = new Float64Array(FAR); this.order = []; this.byDist = (a, b) => this.dist[a] - this.dist[b];
     const f = figure(), ig = new THREE.InstancedBufferGeometry(); ig.setAttribute('position', f.attributes.position); ig.setAttribute('normal', f.attributes.normal); ig.setAttribute('limb', f.attributes.limb); lists(ig, NEAR, NAMES, true); ig.instanceCount = 0;
     const tg = new THREE.InstancedBufferGeometry(), b = new THREE.BoxGeometry(.5, .35, .2); tg.setIndex(b.index); tg.setAttribute('position', b.attributes.position); tg.setAttribute('normal', b.attributes.normal); lists(tg, THINGS, NAMES, true); tg.instanceCount = 0;
-    const dg = lists(new THREE.BufferGeometry(), FAR, NAMES), fg = lists(new THREE.BufferGeometry(), FROST, ['a0', 'a1']); for (const g of [dg, fg]) { g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((g === fg ? FROST : FAR) * 3), 3)); g.setDrawRange(0, 0); }
+    const dg = lists(new THREE.BufferGeometry(), FAR, NAMES), fg = lists(new THREE.BufferGeometry(), FROST, ['a0', 'a1', 'a2']); dg.setAttribute('fig', new THREE.BufferAttribute(new Float32Array(FAR), 1).setUsage(THREE.DynamicDrawUsage)); for (const g of [dg, fg]) { g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((g === fg ? FROST : FAR) * 3), 3)); g.setDrawRange(0, 0); }
     const line = new THREE.BufferGeometry(); line.setAttribute('position', new THREE.BufferAttribute(new Float32Array(LINES * 6), 3).setUsage(THREE.DynamicDrawUsage)); line.setAttribute('color', new THREE.BufferAttribute(new Float32Array(LINES * 6), 3).setUsage(THREE.DynamicDrawUsage)); line.setDrawRange(0, 0);
     this.fig = new THREE.Mesh(ig, solid(true)); this.things = new THREE.Mesh(tg, solid(false)); this.far = new THREE.Points(dg, dots(false)); this.lamps = new THREE.Points(dg, dots(true)) /* the same list as the points: no second copy */; this.frost = new THREE.Points(fg, frost()); this.lines = new THREE.LineSegments(line, new THREE.LineBasicMaterial({ vertexColors: true }));
     this.all = [this.fig, this.things, this.far, this.lamps, this.frost, this.lines]; for (const o of this.all) { o.frustumCulled = false; scene.add(o); }
   }
   // rows of spill.js, p, v and hole in scene space. Each person has one place in the list of points for good, so it goes to the card one time. Past FAR the oldest place is used again
   add(rows) {
-    for (const q of rows) { const slot = this.n++ % FAR, r = { ...q, slot, hook: null, pull: -1, secs: 0 }; this.rows[slot] = r; this.point(r); this.scatter(r); }
+    for (const q of rows) { const slot = this.n++ % FAR, r = { ...q, slot, hook: null, pull: -1, secs: 0 }; this.rows[slot] = r; this.far.geometry.attributes.fig.array[slot] = 0; this.fresh = true; this.point(r); this.scatter(r); }
     this.far.geometry.setDrawRange(0, this.rows.length);
   }
   point(q) { const g = this.far.geometry; this.write(g, q.slot, q); this.send(g, NAMES, q.slot, 1); }
@@ -52,8 +52,8 @@ export class SpillDraw {
   scatter(q) {
     const R = Math.random, t0 = this.nThing % THINGS, f0 = this.nFrost % FROST, put = (g, i, k, x, y, z, w) => g.attributes[k].setXYZW(i, x, y, z, w), tg = this.things.geometry, fg = this.frost.geometry;
     for (let n = 0; n < 2; n++) { const i = this.nThing++ % THINGS; C.set(R() < .3 ? '#8a7a52' : R() < .5 ? '#b9b4a6' : '#4a4f55'); put(tg, i, 'a0', q.p[0], q.p[1], q.p[2], q.t); put(tg, i, 'a1', q.v[0] + (R() - .5) * 6, q.v[1] + (R() - .5) * 6, q.v[2] + (R() - .5) * 6, 0); put(tg, i, 'a2', R() - .5, R() * 2, R() - .5, R() * 6); put(tg, i, 'a3', C.r, C.g, C.b, 1); put(tg, i, 'a4', 0, 0, 0, -1); }
-    for (let n = 0; n < PUFF; n++) { const i = this.nFrost++ % FROST; put(fg, i, 'a0', q.p[0], q.p[1], q.p[2], q.t + R() * .6); put(fg, i, 'a1', q.v[0] * 1.6 + (R() - .5) * 7, q.v[1] * 1.6 + (R() - .5) * 7, q.v[2] * 1.6 + (R() - .5) * 7, 6 + R() * 8); }
-    tg.instanceCount = Math.min(this.nThing, THINGS); fg.setDrawRange(0, Math.min(this.nFrost, FROST)); this.send(tg, NAMES, t0 + 2 > THINGS ? 0 : t0, t0 + 2 > THINGS ? THINGS : 2); this.send(fg, ['a0', 'a1'], f0 + PUFF > FROST ? 0 : f0, f0 + PUFF > FROST ? FROST : PUFF);
+    const w = q.w || [0, 0, 0]; for (let n = 0; n < PUFF; n++) { const i = this.nFrost++ % FROST; put(fg, i, 'a0', q.p[0], q.p[1], q.p[2], q.t + R() * .6); put(fg, i, 'a1', (q.v[0] - w[0]) * 1.6 + (R() - .5) * 7, (q.v[1] - w[1]) * 1.6 + (R() - .5) * 7, (q.v[2] - w[2]) * 1.6 + (R() - .5) * 7, 6 + R() * 8); put(fg, i, 'a2', w[0], w[1], w[2], 0); }
+    tg.instanceCount = Math.min(this.nThing, THINGS); fg.setDrawRange(0, Math.min(this.nFrost, FROST)); this.send(tg, NAMES, t0 + 2 > THINGS ? 0 : t0, t0 + 2 > THINGS ? THINGS : 2); this.send(fg, ['a0', 'a1', 'a2'], f0 + PUFF > FROST ? 0 : f0, f0 + PUFF > FROST ? FROST : PUFF);
   }
   // one act of the rules list { who, do: 'pick' | 'take' | 'shoot' | 'spare', t, take }. from [3]: where the collector or the shooter is, in scene space
   act(a, from) {
@@ -69,7 +69,7 @@ export class SpillDraw {
   // which ones are figures: the nearest of those that are TALL points or more. It runs one time in EVERY pictures. The shader of the points leaves those out
   sort(t, cam, focal) {
     const reach = (focal * 1.85 / TALL) ** 2, R = this.rows, D = this.dist, order = this.order, fg = this.fig.geometry; order.length = 0; for (let i = 0; i < R.length; i++) { D[i] = this.where(R[i], t, V).distanceToSquared(cam.position); if (D[i] < reach) order.push(i); } order.sort(this.byDist);
-    const n = Math.min(order.length, NEAR); for (let k = 0; k < n; k++) this.write(fg, k, R[order[k]]); fg.instanceCount = n; if (n) { for (const a of NAMES) fg.attributes[a].clearUpdateRanges(); this.send(fg, NAMES, 0, n); }
+    const n = Math.min(order.length, NEAR), mark = this.far.geometry.attributes.fig, F = mark.array; F.fill(0, 0, R.length); for (let k = 0; k < n; k++) F[order[k]] = 1; mark.clearUpdateRanges(); if (R.length) { mark.addUpdateRange(0, R.length); mark.needsUpdate = true; } for (let k = 0; k < n; k++) this.write(fg, k, R[order[k]]); fg.instanceCount = n; if (n) { for (const a of NAMES) fg.attributes[a].clearUpdateRanges(); this.send(fg, NAMES, 0, n); }
   }
   // lines: who holds on to the wreck (it parts after CUT seconds), the threads between the people of the Reach, a collector's line and a shot
   threads(t) {
@@ -85,7 +85,7 @@ export class SpillDraw {
   // t: the sim second of the picture. height: of the picture in points
   step(t, cam, height = 900) {
     for (const o of this.all) { const u = o.material.uniforms; if (u) { u.uT.value = t; u.uH.value = height / (2 * Math.tan(cam.fov * Math.PI / 360)); } o.visible = this.warming || this.rows.length > 0; }
-    if (!this.rows.length) return; for (let i = this.ends.length - 1; i >= 0; i--) if (t >= this.ends[i][0]) { const q = this.ends[i][1]; q.alive = false; this.point(q); this.ends.splice(i, 1); this.tick = 0; } if (this.tick++ % EVERY === 0) this.sort(t, cam, height / (2 * Math.tan(cam.fov * Math.PI / 360))); this.threads(t);
+    if (!this.rows.length) return; for (let i = this.ends.length - 1; i >= 0; i--) if (t >= this.ends[i][0]) { const q = this.ends[i][1]; q.alive = false; this.point(q); this.ends.splice(i, 1); this.tick = 0; } if (this.tick++ % EVERY === 0 || this.fresh && this.tick % 4 === 0) this.fresh = false, this.sort(t, cam, height / (2 * Math.tan(cam.fov * Math.PI / 360))); this.threads(t);
   }
   clear() { this.ends.length = this.shot.length = 0; this.rows.length = 0; this.tick = this.nThing = this.nFrost = this.n = 0; this.things.geometry.instanceCount = this.fig.geometry.instanceCount = 0; for (const o of [this.far, this.frost, this.lines]) o.geometry.setDrawRange(0, 0); for (const o of this.all) o.visible = false; }
   free() { for (const o of this.all) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } /* the lamps share a list: a second dispose does nothing */ }

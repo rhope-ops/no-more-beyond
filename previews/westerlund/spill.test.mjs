@@ -21,6 +21,6 @@ test('who left in pods does not go out, and an empty ship gives nobody', () => {
   const S = new Sim(spec('exu'), 3), P = new Spill(S, { seed: 5 }); S.crew = 'gone'; S.hit([20, 0, 0], 'torpedo'); assert.equal(P.scan(S.changed).length, 0);
 });
 test('the list for the rescue: they drift on, and the air runs out', () => {
-  const { rows } = fight('exu'), a = castaways(rows, 10), b = castaways(rows, 1e5); assert.equal(a.length, rows.length); assert.ok(a.some((q) => q.alive)); assert.ok(b.every((q) => !q.alive && q.air === 0));
+  const { rows } = fight('mma'), a = castaways(rows, 10) /* the Reach: nearly all of them live */, b = castaways(rows, 1e5); assert.equal(a.length, rows.length); assert.ok(a.some((q) => q.alive)); assert.ok(b.every((q) => !q.alive && q.air === 0));
   const q = rows[0], w = castaways([q], q.t + 2)[0].where; assert.ok(Math.abs(w[0] - q.p[0] - 2 * q.v[0]) < 1e-9);
 });
