@@ -26,3 +26,11 @@
 **Test.** `ship-rules.test.mjs`: all hulls of the factions, with a list of those that fail and why; 300 random designs: each allowed one shoots, moves and keeps its energy account in a fight; each fault alone gives its sentence; save and load. `research.test.mjs`: 200 seeds x 10 laboratories: every topic and every part can be reached; two runs differ; the sum has a limit; 20 years give no more than the caps; no plan of four wins in more than half of the runs. `research-war.test.mjs`: a short war with laboratories, the same seed gives the same war. All present tests stay as they are.
 
 **Review (2026-12-23, fresh reviewer): 5 MAJOR, 5 MINOR, all taken in.** Not reproduced: 533 t for a section; with the shares of the parts the most is 448 t.
+
+## State, 2026-12-23
+
+Built: `ship-rules.js`, `ship-yard.js`, `research.js`, `xeno-lab.js` (the rules of the research screen, moved), `research-war.js`, and four test files. `trouble()` of the builder and `toShip()` of `yard-ship.js` use the new rules.
+- Hulls of the factions: 43 of 53 pass. Too heavy for the Folder engine: `exu-P-role1`, `exu-P-role3`. No Folder engine: all six ASI hulls. No cooling in a fight (a fault in `shipdata.js`, told to the balance session): the two small Navy hulls and the two small ASI hulls.
+- Four plans of research in 120 runs: better parts 12 wins, counters 44, Xenoform copies 30, Demiurges 34.
+- Stand-ins: `insideOf()` until `eco-data.js` is merged; the ids in `DEMI` until `demi-lore.js` is merged; in the war of `intel-run.js` five new ships count as one structure.
+- Not built: a screen for the web, the buttons of the player's own laboratory, and salvage from the rescue branch.

@@ -1,0 +1,19 @@
+// node --test previews/westerlund/ship-yard.test.mjs   Price, goods, days and place of a build and a refit
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { bill, build, refit, sells, prize, place, insideOf } from './ship-yard.js';
+import { fromScreen, sheet, put } from './ship-rules.js';
+import { PARTS } from './parts.js';
+import { SLIP } from './build-data.js';
+import { START, LARGE, EXAMPLES, totals } from './show-panels-build.js';
+const d = fromScreen(START), L = fromScreen(LARGE);
+test('the price is that of the screen, and the goods weigh what the ship weighs, without what is loaded', () => { for (const s of [START, LARGE, ...EXAMPLES]) { const q = fromScreen(s), b = bill(q), T = totals(s); assert.ok(Math.abs(b.credits - T.cost) <= 40, `${b.credits} ${T.cost}`); const load = q.parts.reduce((n, [id]) => n + PARTS[id].mass * 1000 * ({ cargo: .85, tank: .7 }[id] || 0), 0), kg = Object.values(b.goods).reduce((a, x) => a + x, 0); assert.ok(Math.abs(kg + load - sheet(q).tonnes * 1000) < 1000, `${kg + load}`); } });
+test('only advanced parts take nevenite, 1 kg for each tonne', () => { for (const id in PARTS) { const n = insideOf(id).nevenite; assert.equal(n, PARTS[id].tier === 'advanced' ? PARTS[id].mass : 0, id); } });
+test('days: weeks for a small ship, more for a large one, fewer with technology, and each faction has its own speed', () => { const a = build(d), b = build(L); assert.ok(a.days > 7 && a.days < 30, `${a.days}`); assert.ok(b.days > a.days); assert.ok(build(d, { level: 3 }).days < build(d, { level: 2 }).days && build(d, { level: 2 }).days < a.days); assert.notEqual(build(d, { by: 'nmb' }).days, a.days); });
+test('place: the smallest yard that is long enough, and a design with a fault is not built', () => { assert.equal(place(d, ['yard1', 'yard2', 'home']), 'yard1'); assert.equal(place(L, ['yard1', 'yard2', 'home']), 'yard2'); assert.match(build(L, { yards: ['yard1'] }).why, /long enough/); assert.equal(place(d, ['yard4']), null, 'a Sovereign yard builds only Sovereigns'); assert.ok(SLIP.yard4 > 3000); const bad = { ...d, parts: d.parts.filter(([id]) => id !== 'bridge1'), armor: [] }; assert.match(build(bad).why, /No bridge/); });
+test('a refit pays for what changes, and nobody earns by changing there and back', () => {
+  const b = put({ ...d, parts: d.parts.filter(([id]) => id !== 'laser') }, 'cells'), go = refit(d, b), home = refit(b, d); assert.ok(go.ok, go.why); assert.deepEqual([go.fresh, go.old], [['cells'], ['laser']]); assert.ok(go.credits + home.credits > 0); assert.ok(go.days < build(b).days); assert.deepEqual(refit(d, d).days, 0); assert.match(refit(d, { ...d, n: 15 }).why, /length of the frame/);
+  for (const [x, y] of [[EXAMPLES[1], EXAMPLES[2]], [START, EXAMPLES[1]], [START, EXAMPLES[2]]].map((l) => l.map(fromScreen))) { const p = refit(x, y), q = refit(y, x); assert.ok(p.ok && q.ok, p.why || q.why); assert.ok(p.credits + q.credits > 0); assert.ok(p.credits < bill(y).credits); }
+});
+test('who sells what: the maker, to those it trusts, and a human copy only after the study', () => { assert.ok(sells('exu', 'laser', { standing: 1 }).ok); assert.match(sells('exu', 'laser', { standing: 0 }).why, /standing is 0/); assert.match(sells('spc', 'laser', { standing: 5 }).why, /does not make/); assert.match(sells('nmb', 'scales', { standing: 5 }).why, /laboratory/); assert.ok(sells('nmb', 'scales', { standing: 3, knows: new Set(['scales']) }).ok); assert.ok(!sells('jsn', 'reactor4', { standing: 2 }).ok); });
+test('a prize: worth less than new, and its repair costs less than new', () => { const p = prize(d, d.parts.map((_, i) => (i % 3 ? .4 : 1))), n = d.parts.reduce((s, [id]) => s + PARTS[id].cost, 0); assert.ok(p.worth < n * .35 && p.worth > 0); assert.ok(p.repair < n && p.worth + p.repair < n); assert.equal(p.lost.length, Math.ceil(d.parts.length / 3)); assert.equal(prize(d).repair, 0); });
