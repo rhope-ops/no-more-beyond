@@ -83,9 +83,12 @@ export const TABS = [
 export function asked(v) { const q = v.life?.ask; if (!q) return ''; const L = { hide: 'Hide', round: 'Fly around', on: 'Fly on', aside: 'Look at it', wait: 'Watch it', call: 'Call them', follow: 'Follow them' }; return `<h3>${esc(q.foe ? 'Danger' : 'Your sensors see something')}</h3>${v.life.region ? `<p class="o">${esc(v.life.region.name)}</p>` : ''}${p(`${up(q.looks)}${q.d != null ? `, ${many(q.d, 'hex', 'hexes')} from you` : ''}.`)}${q.hunts ? p('It comes to your way. Somebody has told them of your load.', 'warn') : ''}${q.choices.map((c) => `<div class="line"><span>${esc(c.say)}${c.days ? ` ${up(many(c.days, 'day'))}.` : ''}${c.chance != null ? ` Works ${Math.round(c.chance * 100)} of 100 times.` : ''}</span>${btn('life', 'choose', { do: c.do }, L[c.do], 'small', !c.ok)}</div>`).join('')}`; }
 // the part of space where the ship is, all that the sensors have there, and layered finds
 export function around(v, ui = { form: {} }) {
-  const q = v.life; if (!q?.region) return '';
+  const q = v.life, sc = v.rivals?.scene;
+  let out = '';
+  if (sc) out += h(`${sc.name}`) + p(sc.line) + p(sc.why, 'dim') + row(...sc.choices.map((c) => btn('rivals', 'answer', { do: c }, up(c))));
+  if (!q?.region) return out;
   const F = factions(v), sites = (q.sites || []).slice(0, 6);
-  let out = h(q.region.name) + p(q.region.say) + q.near.slice(0, 6).map((c) => p(`${up(c.looks)}.`, c.foe ? 'warn' : 'dim')).join('');
+  out += h(q.region.name) + p(q.region.say) + q.near.slice(0, 6).map((c) => p(`${up(c.looks)}.`, c.foe ? 'warn' : 'dim')).join('');
   if (sites.length) {
     out += h('Layered finds');
     for (const s of sites) {
