@@ -7,7 +7,7 @@ export const SEEK = 300;                        // sample: m/s that a missile ca
 export const STEP = 350;                        // m that a ship of 60,000 t goes to the side in two turns (law: push / mass, 4.3 m/s2)
 export const CRUISE = 60;                       // sample: m/s at which a ship passes a rock
 // how a ship moves in space (field-move.js). room: m of free space round the hull at a goal. guard: nearer than this it stops. high: m over or under the plane, the most that a pilot looks at. work: share of the g of KINDS (crew.js) at which people still work at their stations: 1.5 g for a person. most: times the usual thrust that a drive can give. tanks: propellant of a ship on which nobody needs beds, air and food (dry). swing: the thrust turns so much faster than the hull, and quick times that on a dry ship. glow: W of a burn that fall on the rocks near it. veil: optical depth at which nobody sees anything (5% of the light is left). All samples
-export const MOVE = { room: 40, guard: 25, high: 500, work: .3, most: 6, tanks: 2.5, dry: new Set(['tissue', 'body', 'machine']), swing: 10, quick: 3, glow: 3e8, veil: 3 };
+export const MOVE = { room: 40, guard: 25, high: 500, work: .3, most: 6, tanks: 2.5, dry: new Set(['tissue', 'body', 'machine']), swing: 10, quick: 3, glow: 2e7, veil: 3 };
 export const PATIENT = 3;                      // sample: turns that a hot ship without a shield waits behind a rock before it gives up
 
 // ---- the places. ships: 0 is the player. at: [x, z] in m. yaw: rad, 0 = nose to +x. rocks: balls [x, y, z, r]
@@ -32,6 +32,9 @@ export const PLACES = {
     rocks: [ridge(620, 60, 170, 800, 1.5, -170), big(1500, 940, 190, .4, 40), big(4600, 900, 230, .8, -90), big(7300, -760, 260, 2.2, 60), big(9400, 900, 220, .2), ridge(11950, 130, 170, 800, 1.6, 150), big(11500, -900, 230, 1.2, -40)] },
   a1: { look: 'a', seed: 31, ships: ['nmb-P-role5', 'jsn-A-ship2'], mass: 1.29, jump: [45, 30], plan: { style: 'flank', cover: 'peek' }, fit: { mass: 1.1, missiles: .2 }, at: [[0, 0], [12600, -235, -150]], yaw: [1.3, Math.PI - 1.35], enemy: { style: 'habit', cover: 'peek', knows: true }, sky: { a: '#04060a', b: '#1d2b38', c: '#28384c', dust: .45 },
     rocks: [ridge(640, 0, 170, 800, 1.65, -170), big(1300, -1000, 180, .8, -40), big(6200, 1100, 250, .2), ridge(11950, -235, 180, 800, 1.57, -150), big(12700, -960, 260, 1.9, 40), big(13300, 500, 240, 1.1), big(9300, -1300, 220, .5, 50)] },
+  // the ring: a thin sheet of ice and dust at height 0. Both ships start over it. Who dives through it is out of sight, and wrecks of an old battle lie in it. The Reach ship has no human limits: it burns harder and carries more propellant
+  c2: { seed: 41, ships: ['nmb-P-role5', 'mma-P-role5'], mass: 1.65, vary: .15, jump: [22, 6], plan: { style: 'stop', cover: 'peek' }, fit: { mass: 1 }, at: [[0, 0, 160], [15000, -200, 190]], yaw: [1.2, Math.PI - 1.1], enemy: { style: 'habit', cover: 'peek' }, sky: { a: '#07080c', b: '#4a4f5c', c: '#6b5a48', dust: .3 }, sheet: { y: 0, half: 9, tau: .5 },
+    rocks: [ridge(900, 420, 80, 700, 1.4, 30, { thin: true }), big(1500, -900, 190, .4, -60), big(6800, 700, 240, 1.2, 40), ridge(9200, -500, 90, 800, 1.1, -40, { thin: true }), big(13900, 900, 210, .7, 60)] },
 };
 // what the player's ship carries in these fights: more railguns and missiles than its faction likes (sample). mass: share of the usual mass of arms
 export const FIT = { missiles: 1, rail: 1, mass: 1 };

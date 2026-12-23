@@ -8,6 +8,7 @@ import { fitSun } from './stage.js';
 import { arena } from './fx-live.js';
 import { Sim, STEP } from './sim.js';
 import { world, gap, round } from './field.js';
+import { ringMesh } from './field-ring.js';
 import { near, path, point } from './mouths.js';
 export { V, Film };
 
@@ -23,19 +24,19 @@ const SUN = V(-.5, .52, .69).normalize(); // the light comes from behind the pla
 const MANY = 220, P = V(), Q = V(), D = V(), A3 = [0, 0, 0], B3 = [0, 0, 0], O3 = [0, 0, 0], PLUME = [1.1, .75, .45], LIGHT = { laser: [.35, .75, 1.3], lance: [1.5, .5, .2], beam: [.6, .5, 1.4], emp: [.4, .9, .9] };
 export class Stage {
   constructor(film, ships) {
-    Object.assign(this, { film, ships, scene: film.scene, fx: new Fx(film.scene), items: Array.from({ length: MANY }, () => ({ kind: '', on: false, t0: 0, t1: 0, o: V(), p: V(), d: V(), s: 1, side: 0, seed: 0, id: 0, at: -1, end: Infinity, bend: null })), next: 0, rocks: [], prev: [[0, 0, 0, 0], [0, 0, 0, 0]], cur: [[0, 0, 0, 0], [0, 0, 0, 0]], cut: { who: -1, at: -9, n: 0 }, byId: new Map() });
+    Object.assign(this, { film, ships, scene: film.scene, fx: new Fx(film.scene), items: Array.from({ length: MANY }, () => ({ kind: '', on: false, t0: 0, t1: 0, o: V(), p: V(), d: V(), s: 1, side: 0, seed: 0, id: 0, at: -1, end: Infinity, bend: null })), next: 0, rocks: [], prev: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], cur: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], cut: { who: -1, at: -9, n: 0 }, byId: new Map() });
     this.shields = ships.map((a) => { const s = new Shield(film.scene, { g: a.G, box: a.u.box }, 'panes', { d: [26, 0, 0] }); s.hits = Array.from({ length: 12 }, () => ({ e: V(), t: -99 })); s.k = 0; return s; }); film.lights.sun.shadow.autoUpdate = false; film.cam.far = 4e5; this.fx.from = SUN; arena(this); // the shared fire, gas and explosions
   }
   // ---------- a new fight. The hull model of the page is the hull model of the rules: Battle asks it for a step, and the page moves its pieces and its fire at the same time
   begin(b) {
     this.b = b; this.log = 0; this.byId.clear(); this.ways?.clear(); this.guns = []; for (const q of this.items) q.on = false; for (const s of this.shields) for (const h of s.hits) h.t = -99; this.cut.who = -1;
     b.sides.forEach((S, k) => { const a = this.ships[k], u = a.u; u.fight = true; u.reset(); u.fight = true; u.sim.held = true; let inside = false; const sim = u.sim; sim.step = function () { if (inside) return Sim.prototype.step.call(this); inside = true; u.step(STEP + 1e-9, true); inside = false; }; S.sim = sim; if (u.hides) u.st.want = u.st.open = 1; });
-    if (!this.mat) { this.mat = stone({ scale: 70, color: '#7a7065', color2: '#37322d', bump: .8 }); } for (const r of this.rocks) { r.removeFromParent(); r.geometry.dispose(); } this.rocks = b.rocks.bodies.map((q) => { const m = rockMesh(q, this.mat); this.scene.add(m); m.updateMatrixWorld(true); return m; }); { const L = this.vfx.solids; L.drop(this.stones ?? new Set()); this.stones = new Set(this.rocks.map((m) => m.geometry)); for (const m of this.rocks) L.add(solidMesh(m)); } this.mark(); this.mark(); this.pose(1);
+    if (!this.mat) { this.mat = stone({ scale: 70, color: '#7a7065', color2: '#37322d', bump: .8 }); } for (const r of this.rocks) { r.removeFromParent(); r.geometry.dispose(); } this.ring?.free(); this.ring = b.rocks.sheet ? ringMesh(this.scene, b.rocks.sheet) : null; this.rocks = b.rocks.bodies.filter((q) => !q.thin /* a wreck is a ship model, show-field.js puts it there */).map((q) => { const m = rockMesh(q, this.mat); this.scene.add(m); m.updateMatrixWorld(true); return m; }); { const L = this.vfx.solids; L.drop(this.stones ?? new Set()); this.stones = new Set(this.rocks.map((m) => m.geometry)); for (const m of this.rocks) L.add(solidMesh(m)); } this.mark(); this.mark(); this.pose(1);
   }
   // every program and buffer of a fight, before the first shot
   warm(draw) { const P0 = V(0, 0, 0), f = this.fx; f.begin(); f.glow(P0, 9, HOT, 1); f.line(0, 0, 0, 9, 9, 9, 1, 1, 1, 1, 1); f.strike(P0, V(0, 1, 0), .3, 9, 1); f.end(); this.vfx.warm(draw); f.begin(); f.end(); }
-  mark() { this.b.sides.forEach((S, k) => { const p = this.prev[k], c = this.cur[k]; for (let i = 0; i < 4; i++) p[i] = c[i]; c[0] = S.at[0]; c[1] = S.at[1]; c[2] = S.yaw; c[3] = S.roll; }); }
-  pose(x) { for (let k = 0; k < 2; k++) { const p = this.prev[k], c = this.cur[k], G = this.ships[k].G; G.position.set(p[0] + (c[0] - p[0]) * x, 0, p[1] + (c[1] - p[1]) * x); G.rotation.set(p[3] + (c[3] - p[3]) * x, p[2] + (c[2] - p[2]) * x, 0, 'YXZ'); G.updateMatrixWorld(true); this.ships[k].u.step(0, false); for (const o of this.guns || []) if (o.k === k && this.b.t - o.t < 3) point(o.m, o.to); const S = this.b.sides[k]; this.ships[k].dark(S.thrust && S.dv > 0 ? 1 : 0); } } // a ship at rest burns nothing
+  mark() { this.b.sides.forEach((S, k) => { const p = this.prev[k], c = this.cur[k]; for (let i = 0; i < 5; i++) p[i] = c[i]; c[0] = S.at[0]; c[1] = S.at[1]; c[2] = S.yaw; c[3] = S.roll; c[4] = S.y; }); }
+  pose(x) { for (let k = 0; k < 2; k++) { const p = this.prev[k], c = this.cur[k], G = this.ships[k].G; G.position.set(p[0] + (c[0] - p[0]) * x, p[4] + (c[4] - p[4]) * x, p[1] + (c[1] - p[1]) * x); G.rotation.set(p[3] + (c[3] - p[3]) * x, p[2] + (c[2] - p[2]) * x, 0, 'YXZ'); G.updateMatrixWorld(true); this.ships[k].u.step(0, false); for (const o of this.guns || []) if (o.k === k && this.b.t - o.t < 3) point(o.m, o.to); const S = this.b.sides[k]; this.ships[k].dark(S.thrust && S.dv > 0 ? Math.min(1.6, .75 + .25 * S.k1) : 0); } } // a ship at rest burns nothing
 
   // ---------- the log makes the picture
   item(kind, t0) { let q = null; for (let i = 0; i < MANY; i++) { const c = this.items[(this.next + i) % MANY]; if (!c.on) { q = c; this.next = (this.next + i + 1) % MANY; break; } } q ??= this.items[this.next = (this.next + 1) % MANY]; q.on = true; q.kind = kind; q.t0 = t0; q.t1 = Infinity; q.end = Infinity; q.bend = null; q.seed = this.next * 13; return q; }
@@ -76,10 +77,10 @@ export class Stage {
   // who: 0 the own ship and what it looks at, 1 the other ship. x: 0 to 1, how long the picture already stands
   shoot(who, x, fresh) {
     const me = this.ships[who], L = me.len, o = this.ships[1 - who].G.position, p = me.G.position, c = this.cut; D.subVectors(o, p).normalize(); const sx = -D.z, sz = D.x; this.ships[0].G.visible = true;
-    if (fresh) { c.side = sx * SUN.x + sz * SUN.z > 0 ? 1 : -1; if (who === 0 && c.n % 2) c.side *= -1; c.kind = c.n % 3; c.n++; for (let i = 0; i < 2; i++) { const [f, s, h] = this.shot(who, c.kind); A3[0] = p.x + (D.x * f + sx * s * c.side) * L; A3[1] = h * L; A3[2] = p.z + (D.z * f + sz * s * c.side) * L; if (gap(this.b.rocks, A3) > 60) break; c.side *= -1; } this.light(p, L * .75); }
-    const [f, s, h, a, fov] = this.shot(who, c.kind), k = 1 - x * .06; this.film.look(p.x + (D.x * f + sx * s * c.side) * L * k, h * L * k, p.z + (D.z * f + sz * s * c.side) * L * k, p.x + D.x * a * L, 0, p.z + D.z * a * L, fov);
+    if (fresh) { c.side = sx * SUN.x + sz * SUN.z > 0 ? 1 : -1; if (who === 0 && c.n % 2) c.side *= -1; c.kind = c.n % 3; c.n++; for (let i = 0; i < 2; i++) { const [f, s, h] = this.shot(who, c.kind); A3[0] = p.x + (D.x * f + sx * s * c.side) * L; A3[1] = p.y + h * L; A3[2] = p.z + (D.z * f + sz * s * c.side) * L; if (gap(this.b.rocks, A3) > 60) break; c.side *= -1; } this.light(p, L * .75); }
+    const [f, s, h, a, fov] = this.shot(who, c.kind), k = 1 - x * .06; this.film.look(p.x + (D.x * f + sx * s * c.side) * L * k, p.y + h * L * k, p.z + (D.z * f + sz * s * c.side) * L * k, p.x + D.x * a * L, p.y, p.z + D.z * a * L, fov);
   }
   shot(who, n) { return who ? [[.62, .78, .24, .02, 40], [.95, .42, .3, 0, 38], [.2, 1.02, .2, .02, 38]][n] : [[-.78, .5, .3, .5, 42], [-.5, .82, .2, .12, 42], [-.98, .28, .34, .6, 38]][n]; }
   screen(p, out) { return this.film.screen(p, out); }
-  free() { this.vfx?.free(); this.fx.dispose(); for (const s of this.shields) s.dispose(); for (const r of this.rocks) { r.removeFromParent(); r.geometry.dispose(); } this.mat?.dispose(); this.b?.sides.forEach((S) => { delete S.sim?.step; }); for (const a of this.ships) a.G.visible = true; }
+  free() { this.ring?.free(); this.vfx?.free(); this.fx.dispose(); for (const s of this.shields) s.dispose(); for (const r of this.rocks) { r.removeFromParent(); r.geometry.dispose(); } this.mat?.dispose(); this.b?.sides.forEach((S) => { delete S.sim?.step; }); for (const a of this.ships) a.G.visible = true; }
 }
