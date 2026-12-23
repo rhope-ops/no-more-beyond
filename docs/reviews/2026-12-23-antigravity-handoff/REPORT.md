@@ -121,6 +121,7 @@ Green at baseline though flagged in §4 old tree: `join-rescue.test.mjs` (18 ok,
 | Task | Branch / SHA | Merge SHA | Command | Result | Not done, not proved |
 |---|---|---|---|---|---|
 | AG-E2 + AG-E4 | `ag/westerlund-e` `580c4e7d` | `580c4e7d` (fast-forward) | `git diff --check`; `python3 tools/check.py --lint`; `run-tests.mjs --jobs=4 clear.test game.test game-panels` | Verifier-2 PASS (`#32`). `CHECK PASS: lint ok`; `4 of 4 files green` (`clear.test` 8 ok, `game-panels` 3 ok, `join-game` 19 ok, `game.test` 49 ok). | `game-desk.mjs` skipped (another `chrome-headless-shell` process active). |
+| AG-B1 | `ag/westerlund-b` `c719ac15` | merged (this commit) | `git diff --check`; `python3 tools/check.py --lint`; `run-tests.mjs --jobs=4 melee-group.test adrift.test battle.test play-world.test game.test game-panels`; `game.test` #5 alone | Verifier PASS (`#36`). `CHECK PASS: lint ok`; `adrift` 15, `play-world` 13, `battle` 64, `melee-group` 5, `game-panels` 3, `join-game` 19, `game.test` 48/49 parallel (#5 pass alone 9.8 s). | Minor non-blocking items noted in `#36`. |
 
 ## Faults that I found and did not repair
 
