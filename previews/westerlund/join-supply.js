@@ -1,9 +1,10 @@
 // The stores of the player's ship in the one world: water and air, food, reactor gas, fuel, spare parts, and ammunition (contract: docs/tasks/westerlund-world.md, plan: docs/tasks/westerlund-supply.md). They lie in the hold of the ship in kg, so they are bought, robbed and counted as all goods
-//   acts: fill { ammo }: full tanks and full magazines from the stores of the owner of this port, as far as the money goes · unload { good, kg }: leaves something at a port, for no money · help { }: a tug brings stores for some days, dear, also as a debt
-//   asks: tank { ship } kg that the tanks hold · price { ammo } { credits, kg, lines } or null · state { ship } { share: { supplies, … } 0 to 1, empty: [goods], slow } slow: how many times longer a trip takes · ammo { ship } { missiles, slugs } in the hold, in shots
+//   acts: fill { ammo }: full tanks and full magazines from the stores of the owner of this port, as far as the money goes · unload { good, kg }: leaves something at a port, for no money · work { id, on }: a module that makes goods starts or stops · help { }: a tug brings stores for some days, dear, also as a debt
+//   asks: makers { } [{ id, step, form, on, in, out, gas } or { …, why }]: what each module does in a day now
+//         tank { ship } kg that the tanks hold · price { ammo } { credits, kg, lines } or null · state { ship } { share: { supplies, … } 0 to 1, empty: [goods], slow } slow: how many times longer a trip takes · ammo { ship } { missiles, slugs } in the hold, in shots
 //   says: stores { ship, good, level }: 40, 20 or 0% are left · tug { ship, credits }
 // An empty store makes everything worse, and nothing of it kills. Only the ship that the player flies uses its stores: another one lies in its port
-import { STORES, NAME, DAYS, use, tanks, load, MISSILE, HEAVY, ARMS } from './eco-supply.js';
+import { STORES, NAME, DAYS, use, tanks, load, make, STEPS, MISSILE, HEAVY, ARMS } from './eco-supply.js';
 import { BASE } from './eco-data.js';
 import { cls } from './game-map.js';
 import { HULLS } from './intel-data.js';
@@ -47,12 +48,22 @@ function tug(w, my, x) {
   const { kg, credits: c } = bill(w, my, x), cash = Math.min(c, Math.floor(w.money.me || 0)); if (my.debt + c - cash > TUG.debt) return no('Nobody comes any more. Your debt to the tugs is too large.'); if (cash > 0 && !x.pay('me', w.money.free == null ? null : 'free', cash, 'tug')) return no('Nobody comes.'); my.debt += c - cash; my.tugs++; for (const g in kg) x.make(w.me.ship, g, kg[g], 'tug'); my.none = 0; my.warn = {}; x.say('tug', { ship: w.me.ship, credits: c }); return { ok: true, credits: -cash, debt: my.debt, kg };
 }
 
-const repair = (w, my) => { if (!plain(my.ships)) my.ships = {}; for (const s in my.ships) if (!w.ships[s]) delete my.ships[s]; if (!plain(my.warn)) my.warn = {}; my.debt = Math.round(num(my.debt, 0, TUG.debt, 0)); my.tugs = Math.floor(num(my.tugs, 0, 12, 0)); my.none = Math.floor(num(my.none, 0, 1e6, 0)); if (!['gate', 'way'].includes(my.fly)) my.fly = null; };
+// ---------- modules that make goods. join-yard.js says which ones have somebody at them. They take from the hold, and what they make goes there. They never take the last fifth of a tank, so a workshop does not starve its crew
+export const KEEP = .2;
+const rooms = (w, x) => (x.ask('yard', 'rooms', { ship: w.me.ship, kind: 'maker' }) || []).filter((r) => STEPS[r.step] && r.tonnes > 0).map((r) => ({ ...r, id: r.seat ?? r.id })), tech = (f) => (['uic', 'nmb'].includes(f) ? 'master' : 'usual');
+// what one module can do today: { in, out, gas } or { why }
+function today(w, S, T, r) {
+  const free = (g) => Math.max(0, (S.hold[g] || 0) - (T[g] || 0) * KEEP), m = { step: r.step, form: r.form || 0, tonnes: r.tonnes, tech: tech(w.me.faction) }, full = make(m); if (free('gas') < full.gas) return { why: 'Too little reactor gas.' }; let k = 1, low = null; for (const g in full.in) { const q = full.in[g] > 0 ? free(g) / full.in[g] : 1; if (q < k) { k = q; low = g; } } if (k < .01) return { why: `It needs ${low}.` };
+  const all = Object.values(full.in).reduce((a, b) => a + b, 0), q = make({ ...m, kg: all * k / Object.values(STEPS[r.step].in).reduce((a, b) => a + b, 0) }); return q; // the goods that go in leave the hold, and less comes out, so it always fits
+}
+function works(w, my, x) { const S = mine(w), id = w.me.ship, T = tank(w, id); for (const r of rooms(w, x)) { if (!my.on.includes(r.id)) continue; const q = today(w, S, T, r); if (q.why) continue; for (const g in q.in) if (q.in[g] > 0) x.use(id, g, q.in[g], 'made on board'); x.use(id, 'gas', q.gas, 'made on board'); for (const g in q.out) if (g !== 'slag' && q.out[g] > 0) x.make(id, g, q.out[g], 'made on board'); } }
+
+const repair = (w, my) => { my.on = (Array.isArray(my.on) ? my.on : []).filter((k) => typeof k === 'string').slice(0, 40); if (!plain(my.ships)) my.ships = {}; for (const s in my.ships) if (!w.ships[s]) delete my.ships[s]; if (!plain(my.warn)) my.warn = {}; my.debt = Math.round(num(my.debt, 0, TUG.debt, 0)); my.tugs = Math.floor(num(my.tugs, 0, 12, 0)); my.none = Math.floor(num(my.none, 0, 1e6, 0)); if (!['gate', 'way'].includes(my.fly)) my.fly = null; };
 const SUPPLY = whole({
   id: 'supply', v: 1, up: {}, after: ['me', 'trade', 'yard'], every: 1, // after the yard: it makes the ship for the fight, and this part loads it
-  start(w, x) { const my = { ships: {}, warn: {}, debt: 0, tugs: 0, none: 0, fly: null }; if (mine(w)) first(w, my, x, w.me.ship, true); return my; },
+  start(w, x) { const my = { ships: {}, warn: {}, debt: 0, tugs: 0, none: 0, fly: null, on: [] }; if (mine(w)) first(w, my, x, w.me.ship, true); return my; },
   step(w, my, x) {
-    for (const s in my.ships) if (!w.ships[s] || w.ships[s].state === 'wreck') delete my.ships[s]; const S = mine(w), id = w.me.ship; if (!S) { my.none = 0; my.warn = {}; return; } first(w, my, x, id); if (port(w, S) || S.state !== 'fit' && S.at != null) { my.none = 0; my.warn = {}; return; }
+    for (const s in my.ships) if (!w.ships[s] || w.ships[s].state === 'wreck') delete my.ships[s]; const S = mine(w), id = w.me.ship; if (!S) { my.none = 0; my.warn = {}; return; } first(w, my, x, id); if (S.state === 'fit' && my.on.length) works(w, my, x); /* also in a port, and it uses its gas there */ if (port(w, S) || S.state !== 'fit' && S.at != null) { my.none = 0; my.warn = {}; return; }
     const u = day(w, x, id, (S.at == null || !!my.fly) && my.fly !== 'gate'), T = tank(w, id); for (const g of STORES) { const n = Math.min(u[g], S.hold[g] || 0); if (n > 0) x.use(id, g, n, 'stores'); }
     if (S.at != null) my.fly = null; const gone = empty(w, id); my.none = gone.length ? my.none + 1 : 0; if (gone.includes('parts') && w.day % WORN.each === 0 && S.wear < WORN.most) x.harm(id, Math.min(WORN.wear, WORN.most - S.wear));
     let stop = false; for (const g of STORES) { if (!(T[g] > 0)) continue; const k = share(S, T, g) * 100, now = k <= 0 ? 0 : k <= 20 ? 20 : k <= 40 ? 40 : null; if (now == null) delete my.warn[g]; else if (!(my.warn[g] <= now)) { my.warn[g] = now; x.say('stores', { ship: id, good: g, level: now }); stop = true; } }
@@ -68,6 +79,7 @@ const SUPPLY = whole({
   acts: {
     fill(w, my, x, { ammo = true } = {}) { const S = mine(w); if (!S) return no('You have no ship.'); if (w.sys.me?.meet) return FIRST; if (!port(w, S)) return no('Nobody here fills your tanks.'); first(w, my, x, w.me.ship); const T = tank(w, w.me.ship), q = lines(w, x, ammo, Math.floor(w.money.me || 0)), at = S.at, l = stores(w, at); if (!q.length) return no([...STORES, ...(ammo ? ARMED : [])].every((g) => share(S, T, g) > .999) ? 'Your tanks are full.' : 'They have nothing for you, or you have no money.'); let all = 0; const kg = {}; for (const o of q) { if (o.credits && !x.pay('me', w.places[at].own, o.credits, 'stores')) break; all += o.credits; kg[o.good] = o.kg; if (ARMED.includes(o.good)) { for (const g in o.from) take(w, x, l, g, o.from[g], null); x.make(w.me.ship, o.good, o.kg, 'ammunition'); } else if (o.from) take(w, x, l, o.good, o.kg, w.me.ship); else x.make(w.me.ship, o.good, o.kg, 'private stores'); } my.warn = {}; my.none = 0; const days = Math.ceil((kg.missiles || 0) / HEAVY / PACE.missiles + (kg.slugs || 0) / PACE.slugs); return { ok: true, credits: -all, kg, ...(days && { days }), full: [...STORES, ...(ammo ? ARMED : [])].every((g) => share(S, T, g) > .999) }; },
     unload(w, my, x, { good, kg = Infinity } = {}) { const S = mine(w); if (!S) return no('You have no ship.'); if (w.sys.me?.meet) return FIRST; if (!port(w, S)) return no('Nobody here takes it.'); const n = Math.min(kg, S.hold[good] || 0); if (!(n > 0)) return no('You have none.'); if (ARMED.includes(good)) x.use(w.me.ship, good, n, 'unloaded'); else x.move(w.me.ship, S.at, good, n); return { ok: true, kg: n }; },
+    work(w, my, x, { id, on = true } = {}) { if (!mine(w)) return no('You have no ship.'); if (!rooms(w, x).some((r) => r.id === id)) return no('Nobody works in this module.'); my.on = my.on.filter((k) => k !== id); if (on) my.on.push(id); return { ok: true }; },
     help: (w, my, x) => tug(w, my, x),
   },
   asks: {
@@ -83,5 +95,6 @@ const SUPPLY = whole({
 }, repair);
 // whole() gives a question no tools, and this one asks the economy
 const price = (w, my, q, x) => { const S = mine(w); if (!plain(my) || !S || !port(w, S)) return null; const l = lines(w, x, q?.ammo ?? true, Infinity); return { credits: l.reduce((n, o) => n + o.credits, 0), kg: Object.fromEntries(l.map((o) => [o.good, o.kg])) }; };
-export default { ...SUPPLY, asks: { ...SUPPLY.asks, price } };
+const makers = (w, my, q, x) => { const S = mine(w); if (!plain(my) || !S) return []; const T = tank(w, w.me.ship); return rooms(w, x).map((r) => { const d = today(w, S, T, r); return { id: r.id, step: r.step, form: r.form || 0, on: my.on.includes(r.id), ...(d.why ? { why: d.why } : { in: d.in, out: d.out, gas: d.gas }) }; }); };
+export default { ...SUPPLY, asks: { ...SUPPLY.asks, price, makers } };
 const shots = (S) => ({ missiles: Math.floor((S.hold.missiles || 0) / HEAVY + 1e-6), slugs: arms(S).slug ? Math.floor((S.hold.slugs || 0) / arms(S).slug + 1e-6) : 0 });
