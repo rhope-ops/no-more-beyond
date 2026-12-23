@@ -7,6 +7,8 @@
 // The page keeps no simulation: fleet-host.js sends places, holders of cells and events, and this file consumes them at their time.
 import { THREE, hullMaterial } from './stage.js';
 import { SKIN } from './skin.js';
+import { motionTo as motion } from './yard.js';
+import { bounced } from './sound-fight.js';
 import { hotHull } from './fx-fire.js';
 import { HEAT, volume, rn } from './fx-core.js';
 import { mould, LEVELS } from './fleet-class.js';
@@ -22,15 +24,6 @@ export const TEXT = swap(SKIN, TABLE);
 const inFleet = (m, u, key) => { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.vertexShader = swap(s.vertexShader, [[SKIN, TEXT]]); Object.assign(s.uniforms, u); if (s.vertexShader.includes('varying vec3 vE;')) s.vertexShader = s.vertexShader.replace('vE=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-position;', 'vec3 eW=cameraPosition-vec3(k0.w,k1.w,k2.w);vE=k0.xyz*eW.x+k1.xyz*eW.y+k2.xyz*eW.z-position;'); }; const old = m.customProgramCacheKey.bind(m), k = `${old()}-fleet`; m.customProgramCacheKey = () => k; return m; };
 const depthOf = (u) => { const m = new THREE.MeshDepthMaterial(); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = swap(s.vertexShader, [['#include <common>', '#include <common>\n' + TEXT], ['void main() {', 'void main() {\nskin();'], ['#include <begin_vertex>', '#include <begin_vertex>\ntransformed=skinP(transformed);']]); }; m.customProgramCacheKey = () => 'fleet-depth'; return m; };
 
-// ---------- own motion of a part: the law of motion() in yard.js, which that file does not give out. fleet-bench.mjs --pair compares the pictures
-const ease = (t) => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }, mark = (n) => { const q = sin(n * 127.1) * 43758.5453; return (q - floor(q)) * 2 - 1; };
-const aim = (t, o) => { const T = (o.slow ? 16 : 5) + (o.ph % 1) * 8, u = t / T + o.ph, n = floor(u), f = ease((u - n) * T / (o.slow ? 7 : 1.6)); return mark(n + o.ph) * (1 - f) + mark(n + 1 + o.ph) * f; };
-// writes 12 numbers (3 rows of 4)
-export function motion(p, t, alert, open, L, i) {
-  let ang = 0, e = 0; const o = p.o; if (p.kind === 'spin') ang = o.w * t; else if (p.kind === 'sweep') ang = o.amp * aim(t, o) * (o.slow ? 1 : alert) * (o.wait ? ease(open * 3 - 2) : 1); else if (p.kind === 'open') { e = ease((open - (o.from ?? 0)) / ((o.to ?? 1) - (o.from ?? 0))); if (o.ang) ang = o.ang * e; }
-  let r0 = 1, r1 = 0, r2 = 0, r3 = 0, r4 = 1, r5 = 0, r6 = 0, r7 = 0, r8 = 1; if (ang && p.axis) { const { x, y, z } = p.axis, c = cos(ang), s = sin(ang), k = 1 - c; r0 = k * x * x + c; r1 = k * x * y - s * z; r2 = k * x * z + s * y; r3 = k * x * y + s * z; r4 = k * y * y + c; r5 = k * y * z - s * x; r6 = k * x * z - s * y; r7 = k * y * z + s * x; r8 = k * z * z + c; }
-  const { x, y, z } = p.at, d = p.slide; L[i] = r0; L[i + 1] = r1; L[i + 2] = r2; L[i + 3] = x - r0 * x - r1 * y - r2 * z + (d ? d.x * e : 0); L[i + 4] = r3; L[i + 5] = r4; L[i + 6] = r5; L[i + 7] = y - r3 * x - r4 * y - r5 * z + (d ? d.y * e : 0); L[i + 8] = r6; L[i + 9] = r7; L[i + 10] = r8; L[i + 11] = z - r6 * x - r7 * y - r8 * z + (d ? d.z * e : 0);
-}
 // out = a x b, all 3 rows of 4
 const mul = (a, i, b, j, o, k) => { const b0 = b[j], b1 = b[j + 1], b2 = b[j + 2], b3 = b[j + 3], b4 = b[j + 4], b5 = b[j + 5], b6 = b[j + 6], b7 = b[j + 7], b8 = b[j + 8], b9 = b[j + 9], b10 = b[j + 10], b11 = b[j + 11]; for (let r = 0; r < 12; r += 4) { const x = a[i + r], y = a[i + r + 1], z = a[i + r + 2]; o[k + r] = x * b0 + y * b4 + z * b8; o[k + r + 1] = x * b1 + y * b5 + z * b9; o[k + r + 2] = x * b2 + y * b6 + z * b10; o[k + r + 3] = x * b3 + y * b7 + z * b11 + a[i + r + 3]; } };
 
@@ -127,7 +120,7 @@ export class Fleet {
 
   // ---------- events
   event(s, e) {
-    const v = this.vfx, B = this.v2; if (e.k === 'plate') { const own = s.T.plates ??= new Array(1024).fill(null); let o = own[e.id & 1023]; /* each thread counts its own plates */ if (e.look) { const l = e.look, k = l[0], r = v.scrap.k[k < .62 ? 0 : k < .88 ? 1 : 2].r, a = l[1] * 6.2832, z = l[2] * 2 - 1, q = sqrt(1 - z * z); o = own[e.id & 1023] = { id: e.id, r, w: e.t, life: 40, at: [], S: [e.size, .6 + l[3] * .9, e.T * (.75 + l[4] * .4), l[5]], X: [cos(a) * q, z, sin(a) * q, .3 + l[6] * 3.4] }; } if (o?.id === e.id) v.scrap.legs({ legs: e.legs, tag: o }); return; }
+    const v = this.vfx, B = this.v2; if (e.k === 'plate') { const own = s.T.plates ??= new Array(1024).fill(null); let o = own[e.id & 1023]; /* each thread counts its own plates */ if (e.look) { const l = e.look, k = l[0], r = v.scrap.k[k < .62 ? 0 : k < .88 ? 1 : 2].r, a = l[1] * 6.2832, z = l[2] * 2 - 1, q = sqrt(1 - z * z); o = own[e.id & 1023] = { id: e.id, r, w: e.t, life: 40, at: [], S: [e.size, .6 + l[3] * .9, e.T * (.75 + l[4] * .4), l[5]], X: [cos(a) * q, z, sin(a) * q, .3 + l[6] * 3.4] }; } if (o?.id === e.id) { if (e.cut) for (const q of o.at.splice(e.cut)) if (o.r.n - q.n <= o.r.max) { o.r.a.iL.setX(q.i, -1); o.r.touch(q.i); } v.scrap.legs({ legs: e.legs, tag: o }); if (e.look && e.legs[1]) bounced(e.legs[1].t, e.size); } return; }
     if (e.k === 'out') { const m = s.C.mods.find((q) => q.unit === e.unit && q.mod === e.mod); if (m.stop >= 0 && s.stop[m.stop] < 0) s.stop[m.stop] = e.t; if (m.jet >= 0) s.jets[m.jet] = 0; return; }
     B.set(e.p[0], e.p[1], e.p[2]); const N = this.v1.set(e.n[0], e.n[1], e.n[2]);
     if (e.k === 'blast') { if (e.rest) { const i = s.hits++ % 16; s.u.uHit.value[i].set(e.rest[0], e.rest[1], e.rest[2], e.r * (e.line ? 1 : 1.15)); s.marks[i] = e.t; } if (e.line) { v.sparks(B, N, { n: 80, v: 120, size: .12 }); v.blast(B, e.r * .55, { n: N, scrap: 0, sparks: 30 }); } else if (e.r >= 90) v.reactor(B, e.r * .8, { scrap: 0 }); else v.blast(B, e.r, { n: N, scrap: 0 });

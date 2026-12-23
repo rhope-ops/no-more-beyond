@@ -9,12 +9,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1{font-size:22px;font-weight:600;margin:0 0 8px}p{margin:0 0 12px;color:#b9bdc6}ul{margin:0 0 20px;padding-left:20px;color:#b9bdc6}
 button{font:600 16px system-ui,sans-serif;min-height:44px;padding:0 20px;border-radius:4px;border:1px solid #d9a441;background:#d9a441;color:#14100a;cursor:pointer}
 button.plain{background:none;color:#e9e7e1;border-color:#4a5468}button:focus-visible{outline:3px solid #9fc4ff;outline-offset:2px}
+#big{margin:0 0 16px}#big div{padding:6px 0;border-bottom:1px solid #232a37}#big b{display:block;font-size:30px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}#big span{color:#9aa1ae}
 progress{width:100%;height:8px;accent-color:#d9a441}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;margin:0 0 20px;font-variant-numeric:tabular-nums}dt{color:#9aa1ae}dd{margin:0;overflow-wrap:anywhere}
 </style></head>
 <body><canvas id="gl"></canvas>
 <main id="card"><h1 id="title">Fleet battle speed test</h1>
-<div id="result" hidden><dl id="out"></dl><button id="copy">Copy the result</button> <button id="again" class="plain">Run the test again</button></div>
+<div id="result" hidden><div id="big"></div><p><button id="copy">Copy the result</button> <button id="again" class="plain">Run the test again</button></p><dl id="out"></dl></div>
 <progress id="bar" max="1" value="0" hidden></progress><p id="say" role="status"><span id="n">60</span> ships fight. The ships load for about one minute, then the battle runs for 60 seconds.</p>
 <ul id="how"><li>Use Chrome or Edge.</li><li>Make this window full size before you start.</li><li>Keep this window in front until the result shows.</li><li>A 60 Hz screen shows at most 60 FPS. The result then also gives the time of the graphics card.</li></ul>
 <button id="start">Start the 60 second test</button></main>

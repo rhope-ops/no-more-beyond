@@ -8,8 +8,8 @@
 import { THREE, hullMaterial } from './stage.js';
 import { Yard, assemble } from './yard.js';
 import { cleanSpec } from './sim.js';
-import { ballsOf } from './fleet-solids.js';
-const KEEP = [['position', 3], ['normal', 3], ['color', 3], ['mat', 4], ['cid', 1]], mods = {};
+import { EDGE_DATA } from './plating.js';
+const KEEP = [['position', 3], ['normal', 3], ['color', 3], ['mat', 4], ['cid', 1], ...Object.entries(EDGE_DATA)], mods = {};
 export const LEVELS = [0, 1 / 320, 1 / 110]; // size of a cluster as a share of the length
 const load = async ([f, set, key]) => { const base = mods[f] ??= await import(`./fleet-${f}.js`), m = set === 'A' || set === 'B' || set === 'C' ? base : mods[f + set] ??= await import(`./new-${f}.js`); return { fn: m.models[set][key][2], pal: m.pal || base.pal, look: m.look || base.look, dress: m.dress || base.dress }; };
 
@@ -21,12 +21,12 @@ class Soup {
 const F = new Float32Array(1), I = new Int32Array(F.buffer), bits = (x) => { F[0] = x; return I[0]; };
 // size 0: only equal corners become one. Else all corners in one box of this size, with the same cell and about the same direction, take the place of the first of them; triangles that become a line go away
 function weld(s, size) {
-  const n = s.n, { position: P, normal: N, color: C, mat: M, cid: D } = s.a, H = 1 << Math.ceil(Math.log2(n * 1.6 + 16)), head = new Int32Array(H).fill(-1), next = new Int32Array(n), of = new Int32Array(n), first = new Int32Array(n), q = size ? 1 / size : 0; let m = 0;
+  const n = s.n, { position: P, normal: N, color: C, mat: M, cid: D, edg: E } = s.a, H = 1 << Math.ceil(Math.log2(n * 1.6 + 16)), head = new Int32Array(H).fill(-1), next = new Int32Array(n), of = new Int32Array(n), first = new Int32Array(n), q = size ? 1 / size : 0; let m = 0;
   const same = size ? (i, j) => D[i] === D[j] && Math.floor(P[i * 3] * q) === Math.floor(P[j * 3] * q) && Math.floor(P[i * 3 + 1] * q) === Math.floor(P[j * 3 + 1] * q) && Math.floor(P[i * 3 + 2] * q) === Math.floor(P[j * 3 + 2] * q) && N[i * 3] * N[j * 3] + N[i * 3 + 1] * N[j * 3 + 1] + N[i * 3 + 2] * N[j * 3 + 2] > .8 && M[i * 4 + 3] === M[j * 4 + 3] && (M[i * 4 + 2] > 0) === (M[j * 4 + 2] > 0)
-    : (i, j) => { for (let k = 0; k < 3; k++) if (P[i * 3 + k] !== P[j * 3 + k] || N[i * 3 + k] !== N[j * 3 + k] || C[i * 3 + k] !== C[j * 3 + k]) return false; for (let k = 0; k < 4; k++) if (M[i * 4 + k] !== M[j * 4 + k]) return false; return D[i] === D[j]; };
+    : (i, j) => { for (let k = 0; k < 3; k++) if (P[i * 3 + k] !== P[j * 3 + k] || N[i * 3 + k] !== N[j * 3 + k] || C[i * 3 + k] !== C[j * 3 + k]) return false; for (let k = 0; k < 4; k++) if (M[i * 4 + k] !== M[j * 4 + k] || E[i * 4 + k] !== E[j * 4 + k]) return false; return D[i] === D[j]; };
   for (let i = 0; i < n; i++) { const o = i * 3, x = size ? Math.floor(P[o] * q) : bits(P[o]), y = size ? Math.floor(P[o + 1] * q) : bits(P[o + 1]), z = size ? Math.floor(P[o + 2] * q) : bits(P[o + 2]); let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ Math.imul(D[i], 2654435); h = (h ^ (h >>> 15)) & (H - 1); let j = head[h]; while (j >= 0 && !same(i, first[j])) j = next[j]; if (j < 0) { j = m++; first[j] = i; next[j] = head[h]; head[h] = j; } of[i] = j; }
   const ix = new Uint32Array(n); let t = 0; for (let i = 0; i < n; i += 3) { const a = of[i], b = of[i + 1], c = of[i + 2]; if (a === b || b === c || a === c) continue; ix[t++] = a; ix[t++] = b; ix[t++] = c; }
-  const g = new THREE.BufferGeometry(); for (const [k, z] of KEEP) { const from = s.a[k], to = new Float32Array(m * z); for (let i = 0; i < m; i++) for (let c = 0; c < z; c++) to[i * z + c] = from[first[i] * z + c]; g.setAttribute(k, new THREE.BufferAttribute(to, z)); } g.setIndex(new THREE.BufferAttribute(m < 65535 ? Uint16Array.from(ix.subarray(0, t)) : ix.slice(0, t), 1)); return g;
+  const g = new THREE.BufferGeometry(); for (const [k, z] of KEEP) { const from = s.a[k], to = new Float32Array(m * z); for (let i = 0; i < m; i++) for (let c = 0; c < z; c++) to[i * z + c] = from[first[i] * z + c]; if (size && k === 'edg') to.fill(1e3); /* far away no edge has a width */ g.setAttribute(k, new THREE.BufferAttribute(to, z)); } g.setIndex(new THREE.BufferAttribute(m < 65535 ? Uint16Array.from(ix.subarray(0, t)) : ix.slice(0, t), 1)); return g;
 }
 const all = new Map();
 export const mould = (id) => { const key = id.join('-'); if (!all.has(key)) all.set(key, make(id)); return all.get(key); };
@@ -44,7 +44,7 @@ async function make(id) {
   for (const p of parts) for (const [i, e] of p.engines.entries()) C.engines.push({ p: e.p, d: e.d, r: e.r, h: e.h, part: no.has(p) ? no.get(p) : -1, cell: p.home.base + nearest(p.home.lat.at, e.p), from: p, i });
   C.spec = cleanSpec(L.spec); C.mods = L.spec.units.flatMap((u, i) => u.mods.map((m, j) => ({ unit: i, mod: j, cell: units[i].base + m.cell, stop: m.m.move && no.has(parts[m.m.move]) ? no.get(parts[m.m.move]) : -1, jet: m.m.jet == null ? -1 : C.engines.findIndex((e) => e.from === m.m.part && e.i === m.m.jet) }))); for (const e of C.engines) delete e.from;
   // the hull material that can break, with what the fleet does to it; each ship makes its own from it (fleet-draw.js)
-  C.o = { ...look, seed: 3, burn: true, fine: true }; const m = hulls[0].mesh[0].material; C.u = m.userData.u; C.dress = dress; C.sheet = more?.jet ? { geometry: more.jet.geometry, material: more.jet.material, cell: sheetCell(more.jet.geometry, units) } : null; /* an exhaust that is one flat sheet and no row of flames */ C.balls = ballsOf({ key: C, lists: () => hulls.map((p) => before[p.id].attributes.position.array) }, 200); { const g = C.whole[2], ix = g.index.array, P = g.attributes.position.array; C.hull2 = new Float32Array(ix.length * 3); for (let i = 0; i < ix.length; i++) for (let c = 0; c < 3; c++) C.hull2[i * 3 + c] = P[ix[i] * 3 + c]; }
+  C.o = { ...look, seed: 3, burn: true, fine: true }; const m = hulls[0].mesh[0].material; C.u = m.userData.u; C.dress = dress; C.sheet = more?.jet ? { geometry: more.jet.geometry, material: more.jet.material, cell: sheetCell(more.jet.geometry, units) } : null; /* an exhaust that is one flat sheet and no row of flames */ { const g = C.whole[2], ix = g.index.array, P = g.attributes.position.array; C.hull2 = new Float32Array(ix.length * 3); for (let i = 0; i < ix.length; i++) for (let c = 0; c < 3; c++) C.hull2[i * 3 + c] = P[ix[i] * 3 + c]; }
   const n = (g) => g.index.count / 3; C.tris = { cut: C.cut.map(n), whole: C.whole.map(n) }; for (const p of parts) p.geo?.dispose(); for (const g of [...C.cut, ...C.whole]) for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(drop); /* no closure may stay on C: it would keep every list of this function in memory */ return C;
 }
 function drop() { this.array = null; } // the card has it now

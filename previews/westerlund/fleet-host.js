@@ -7,8 +7,8 @@
 // A ship that nobody has hit has no simulation at all: the page turns its wheels and guns by itself.
 import { Sim, STEP, WEAPONS, cleanSpec } from './sim.js';
 import { body as rigid, LIMIT } from './collide.js';
-import { FleetSolids } from './fleet-solids.js';
-import { LIMITS } from './fx-bounce.js';
+import { Solids, LIMITS, leg } from './fx-bounce.js';
+import { FRONT, load } from './blast.js';
 export { STEP };
 export const PIECE = 9, POD = 7, RIB = 13, HEAD = 10, SPHERES = 8; // numbers for one piece: id, turn (4), place (3), power. For one pod: place, direction, burn. For one torn frame: cell, matrix (3 x 4)
 const HOT = 8, CALM = 3;              // steps after the last break in which each step looks for collisions, and how many steps one look covers after that
@@ -23,11 +23,11 @@ const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a
 export const stepAt = (t, phase) => Math.ceil(t / STEP - phase); // the first step of a ship at or after time t
 
 export class Host {
-  constructor() { this.kinds = new Map(); this.ships = new Map(); this.solids = new FleetSolids(); this.pool = []; this.t = 0; this.late = 0; this.from = 0; }
+  constructor() { this.kinds = new Map(); this.ships = new Map(); this.solids = new Solids(); this.pool = []; this.t = 0; this.late = 0; this.from = 0; }
   take(o) {
     if (o.k === 'class') { this.kinds.set(o.key, { ...o, lists: [o.hull] }); return; }
-    if (o.k === 'ship') { const K = this.kinds.get(o.key), s = { ...o, K, m0: o.m, m: Float64Array.from(o.m), sim: null, n: 0, at: 0, hits: [], held: null, r: dice(o.seed * 31 + 7), walls: [] }; this.ships.set(o.id, s); s.solid = { key: K, lists: () => K.lists, matrix: () => s.m, sim: () => s.view }; this.solids.add(s.solid); this.move(s, this.t); return; }
-    const s = this.ships.get(o.id); if (!s) return; if (o.k === 'hit') { s.hits.push(o); if (s.hits.length > 1) s.hits.sort((a, b) => a.step - b.step); } else if (o.k === 'drop') { this.ships.delete(o.id); this.solids.drop(s.solid); }
+    if (o.k === 'ship') { const K = this.kinds.get(o.key), s = { ...o, K, m0: o.m, m: Float64Array.from(o.m), sim: null, n: 0, at: 0, hits: [], held: null, r: dice(o.seed * 31 + 7), r2: dice(o.seed * 17 + 3), /* for things that depend on which plates fly now: they must not move the numbers of the fires */ walls: [] }; this.ships.set(o.id, s); s.solid = { key: K, lists: () => K.lists, matrix: () => s.m, sim: () => (s.live ? s.sim : null) }; this.solids.add(s.solid); this.move(s, this.t); return; }
+    const s = this.ships.get(o.id); if (!s) return; if (o.k === 'hit') { s.hits.push(o); if (s.hits.length > 1) s.hits.sort((a, b) => a.step - b.step); } else if (o.k === 'drop') { this.ships.delete(o.id); this.solids.list = this.solids.list.filter((q) => q.matrix !== s.solid.matrix); }
   }
   move(s, t) { for (let k = 0; k < 3; k++) s.m[12 + k] = s.m0[12 + k] + s.v[k] * (t - (s.t0 || 0)); }
   at(t) { for (const s of this.ships.values()) this.move(s, t); this.solids.picture(); } // all ships at the moment of one step, so nothing depends on when the messages come
@@ -44,7 +44,7 @@ export class Host {
   room(p, f, n) { if (p.nf + f > p.f.length) { const a = new Float32Array(max(p.f.length * 2, p.nf + f)); a.set(p.f); p.f = a; } if (p.nn + n > p.n.length) { const a = new Int32Array(max(p.n.length * 2, p.nn + n)); a.set(p.n); p.n = a; } }
   fresh(s) { const S = new Sim(cleanSpec(s.K.spec), s.seed); for (const u of S.units) { u.rib = new Uint8Array(u.n); u.mid = null; } return S; }
   begin(s, step) {
-    const K = s.K, S = s.sim ??= this.fresh(s); s.live = true; s.n = step; for (const u of S.units) { if (u.w) u.ang = u.w * (step + s.phase) * STEP; } s.held = S.units.map((u) => new Int32Array(u.n).fill(u.id)); s.world = S.world; S.world.solo = false; s.next = step; s.hot = step; /* the largest pieces, looked up once for each step and not once for each plate */ s.view = { units: S.units, chunks: S.chunks, bodies: [], toRest: (c, p) => S.toRest(c, p), place: (c, p) => S.place(c, p), inBody: (c, p) => S.inBody(c, p) }; s.todo = new Set(); s.out = new Set(); s.fire = 0;
+    const K = s.K, S = s.sim ??= this.fresh(s); s.live = true; s.n = step; for (const u of S.units) { if (u.w) u.ang = u.w * (step + s.phase) * STEP; } s.held = S.units.map((u) => new Int32Array(u.n).fill(u.id)); s.world = S.world; S.world.solo = false; s.next = step; s.hot = step; s.todo = new Set(); s.out = new Set(); s.fire = 0;
     // the ships near by stand in the space of this one as balls that do not move
     for (const { of, balls } of this.solids.others(s.m, K.box)) { let V = 0; const c = [0, 0, 0]; for (const q of balls) { const v = q.r ** 3; V += v; for (let k = 0; k < 3; k++) c[k] += q.p[k] * v; } const wall = rigid({ balls, m: 1e9, p: c.map((x) => x / V), fixed: true }); S.world.add(wall); s.walls.push({ wall, of, m: [...s.m], n: [...of.matrix()] }); }
   }
@@ -54,7 +54,6 @@ export class Host {
     S.step(); if (S.fx.length || S.changed.size) s.hot = s.n;
     // Collisions. While things break: in each step. When only pieces drift: one long step in place of CALM short ones, made at its start, so the page knows the way ahead and shows it smoothly
     const move = s.n >= s.next; if (move) { s.span = s.n - s.hot < HOT ? 1 : CALM; s.world.step(s.span * STEP); s.next = s.n + s.span; if (S.changed.size) s.hot = s.n; } s.n++;
-    if (S.fx.length || s.n % 3 === 0) { const T = []; for (const b of S.bodies) if (b.chunks.size && (T.length < LIMITS.bodies || b.m > T[T.length - 1].m)) { let i = T.length; while (i > 0 && T[i - 1].m < b.m) i--; T.splice(i, 0, b); if (T.length > LIMITS.bodies) T.pop(); } s.view.bodies = T; }
     if (move || S.changed.size || S.fx.length) this.write(s, p, S, K, move);
   }
   // step: the moment (the start of this step). span: the places of the pieces are those `span` steps later; 0: no piece has moved since the last message
@@ -92,14 +91,18 @@ export class Host {
     const r = s.r; let plates = 0;
     for (const e of S.fx) { const P = this.world(s, e.p), v = e.v ? this.way(s, e.v) : null;
       if (e.kind === 'blast') { const M = S.main.p; let d = [(e.p[0] - M[0]) * .3, (e.p[1] - M[1]) * 2, (e.p[2] - M[2]) * 2]; if (d[0] ** 2 + d[1] ** 2 + d[2] ** 2 < 1) d = [0, 1, 0]; d = unit(d); const n = this.way(s, d), jets = []; for (let i = 0; i < (e.line ? 1 : 3); i++) { const a = this.ball(r), c = this.near(S, s, e.p[0] + a[0] * e.r * 1.05, e.p[1] + a[1] * e.r * 1.05, e.p[2] + a[2] * e.r * 1.05); if (c >= 0) jets.push([c, this.way(s, unit([a[0] + d[0] * .8, a[1] + d[1] * .8, a[2] + d[2] * .8]))]); }
-        ev.push({ k: 'blast', id: s.id, t, p: P, r: e.r, line: !!e.line, n, jets, rest: e.rest || null }); const N = e.line ? 4 : e.r >= 90 ? 40 : min(40, 10 + e.r * .7), R = e.line ? e.r * .55 : e.r >= 90 ? e.r * .8 : e.r; for (let i = 0; i < N && plates < PLATES; i++, plates++) { let c = this.ball(r); if (e.r < 90) c = unit([c[0] + n[0] * .5, c[1] + n[1] * .5, c[2] + n[2] * .5]); const q = R * .35 * r(), w = R * (.12 + r() ** 2.4 * 1.7); this.plate(ev, t, [P[0] + c[0] * q, P[1] + c[1] * q, P[2] + c[2] * q], [c[0] * w, c[1] * w, c[2] * w], R * (.04 + .2 * r() ** 2.6), 2, r); } }
+        ev.push({ k: 'blast', id: s.id, t, p: P, r: e.r, line: !!e.line, n, jets, rest: e.rest || null }); if (!e.line) this.push(ev, s, S, P, e.r >= 90 ? e.r * .8 : e.r, t); const N = e.line ? 4 : e.r >= 90 ? 40 : min(40, 10 + e.r * .7), R = e.line ? e.r * .55 : e.r >= 90 ? e.r * .8 : e.r; for (let i = 0; i < N && plates < PLATES; i++, plates++) { let c = this.ball(r); if (e.r < 90) c = unit([c[0] + n[0] * .5, c[1] + n[1] * .5, c[2] + n[2] * .5]); const q = R * .35 * r(), w = R * (.12 + r() ** 2.4 * 1.7); this.plate(ev, t, [P[0] + c[0] * q, P[1] + c[1] * q, P[2] + c[2] * q], [c[0] * w, c[1] * w, c[2] * w], R * (.04 + .2 * r() ** 2.6), 2, r); } }
       else { const n = min(10, e.kind === 'debris' ? 3 : 8); for (let i = 0; i < n && plates < PLATES; i++, plates++) { const c = this.ball(r), q = e.r * (.08 + r() ** 2 * .9); this.plate(ev, t, [P[0] + c[0] * e.r * .3, P[1] + c[1] * e.r * .3, P[2] + c[2] * e.r * .3], [c[0] * q + (v?.[0] || 0), c[1] * q + (v?.[1] || 0), c[2] * q + (v?.[2] || 0)], max(.5, e.r * (.03 + .1 * r() ** 3)), 1.35, r); } } }
     S.fx.length = 0;
     if (S.fires.size && S.t - s.fire > .22) { s.fire = S.t; let i = floor(r() * S.fires.size), f = null; for (const q of S.fires.values()) if (!i--) { f = q; break; } const c = f && S.chunks[f.u.own[f.i]]; if (c) { const q = S.place(c, f.u.cells[f.i]), a = this.ball(r), b = unit([(q[0] - c.body.p[0]) * .3, q[1] - c.body.p[1], q[2] - c.body.p[2]]); ev.push({ k: 'fire', id: s.id, t, p: this.world(s, q), n: this.way(s, unit([b[0] + a[0] * .8, b[1] + a[1] * .8, b[2] + a[2] * .8])), s: f.u.s, cell: this.cell(s, f.u, f.i) }); } }
     for (const u of S.units) u.mods.forEach((m, j) => { if (m.out && !s.out.has(m)) { s.out.add(m); ev.push({ k: 'out', id: s.id, t, unit: u.id, mod: j }); } });
     if (S.log.length !== s.said) { s.said = S.log.length; }
   }
+  // an explosion takes the plates with it that fly already: the law of Scrap.push (fx-core.js), which cannot be used here because it also draws. cut: from this leg on the way is new
+  push(ev, s, S, P, r, t) { const m = s.m, k = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], lit = (q) => { const x = q[0] - m[12], y = q[1] - m[13], z = q[2] - m[14]; return S.front ? S.front.lit([(m[0] * x + m[1] * y + m[2] * z) / k, (m[4] * x + m[5] * y + m[6] * z) / k, (m[8] * x + m[9] * y + m[10] * z) / k]) : 1; }, top = FRONT.gas * 1.4;
+    for (const o of this.solids.live) { const l = leg(o.legs, t), at = (g, u) => g.p.map((x, i) => x + g.v[i] * (u - g.t)), q = at(l, t), n = [q[0] - P[0], q[1] - P[1], q[2] - P[2]], d = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) + .01, u = t + d / FRONT.speed; if (d > r * FRONT.reach || u >= o.end) continue; const v = top * (1 - Math.exp(-load(d, r, 2) / (.22 * max(.6, o.r)) / top)) * lit(q) * (.6 + s.r2() * .8); if (v < .3) continue;
+      const g = leg(o.legs, u), i = o.legs.indexOf(g), p = at(g, u), w = g.v.map((x, j) => x + n[j] / d * v), more = this.solids.fresh++ < LIMITS.picture ? this.solids.path(p, w, o.r, o.end - u) : [{ t: 0, p, v: w }]; o.legs.length = i + 1; for (const x of more) o.legs.push({ ...x, t: x.t + u }); o.legs[i + 1].w = min(14, 1.7 + v * .25 / max(.6, o.r)); ev.push({ k: 'plate', id: o.tag, t, legs: o.legs.map((x) => ({ ...x })), cut: i + 1 }); } }
   // the whole way of a flying plate is known at its birth (fx-bounce.js)
-  plate(ev, t, p, v, size, T, r) { const id = this.plates = (this.plates || 0) + 1, q = this.solids.piece(p, v, size * .5, 40, t, id, (o) => ev.push({ k: 'plate', id: o.tag, t, legs: o.legs })); ev.push({ k: 'plate', id, t, size, T, look: [r(), r(), r(), r(), r(), r(), r()], legs: q.legs }); }
+  plate(ev, t, p, v, size, T, r) { const id = this.plates = (this.plates || 0) + 1, q = this.solids.piece(p, v, size * .5, 40, t, id, (o) => ev.push({ k: 'plate', id: o.tag, t, legs: o.legs.map((x) => ({ ...x })) })); ev.push({ k: 'plate', id, t, size, T, look: [r(), r(), r(), r(), r(), r(), r()], legs: q.legs.map((x) => ({ ...x })) }); }
 }
 export { WEAPONS };

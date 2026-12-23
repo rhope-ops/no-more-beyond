@@ -9,7 +9,6 @@ import { FX } from './fx-kit.js';
 import { Fx, HOT, ARC, WHITE } from './show-weapons-kit.js';
 import { fitSun, SUN } from './stage.js';
 import { Fleet } from './fleet-draw.js';
-import { FleetSolids } from './fleet-solids.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const WAVE = 10;
 const AGE = 25; // seconds after which a broken ship leaves and a new one of its class takes its place, so that a long battle has as much to do at its end as at its start
@@ -24,14 +23,13 @@ const mods = {}; async function model([f, set, key]) { const m = mods[f + set] ?
 // makes one ship that can break. The one place that the speed work replaces
 export const makers = {
   page: async (id) => { const { fn, pal, look, dress } = await model(id), k = new Yard(pal, 7); fn(k); const G = assemble(k, look, 3, id[0], false); G.userData.arm(); dress?.(THREE, G); return G; },
-  solids: (id) => makers.page(id), // the page as it is, with the shorter work for flying plates (fleet-solids.js)
 };
 
 const UP = V(0, 1, 0), A = V(), B = V(), C = V(), D = V(), T = V(), M = new THREE.Matrix4();
 export class FleetBattle {
   constructor({ scene, cam, sun, renderer, ships = 60, seed = 1, make = 'fleet', threads }) {
     Object.assign(this, { scene, cam, sun, n: ships, seed, make: makers[make] }); this.r = dice(seed * 7717 + 5); this.t = 0; this.ships = []; this.shots = []; this.free = []; this.tick = 0; this.wave = 0; this.broken = 0;
-    this.fx = new Fx(scene, { streaks: 6000, puffs: 3000, bits: 8 }); this.vfx = new FX(scene, cam, { sun, motes: 12000, scrap: 900 }); if (make !== 'page') this.vfx.scrap.solids = new FleetSolids(); if (make === 'fleet') this.fleet = new Fleet({ scene, cam, renderer, vfx: this.vfx, threads });
+    this.fx = new Fx(scene, { streaks: 6000, puffs: 3000, bits: 8 }); this.vfx = new FX(scene, cam, { sun, motes: 12000, scrap: 900 }); if (make === 'fleet') this.fleet = new Fleet({ scene, cam, renderer, vfx: this.vfx, threads });
   }
   get pane() { return this.vfx.pane; }
   rand(a, b) { return a + (b - a) * this.r(); }
@@ -63,7 +61,7 @@ export class FleetBattle {
     const fx = this.fx; fx.begin(); for (let i = this.shots.length - 1; i >= 0; i--) { const q = this.shots[i], x = (t - q.t0) / (q.t1 - q.t0); if (x >= 1) { if (q.kind !== 'beam' && this.r() < (q.kind === 'missile' ? .1 : .03)) this.hurt(q.to, q.kind === 'missile' ? 'missile' : 'rail', q.d); if (x > 1.3 || q.kind === 'beam') { this.free.push(q); this.shots[i] = this.shots[this.shots.length - 1]; this.shots.pop(); continue; } }
       if (x >= 1) { const f = Math.exp(-(x - 1) * 14); fx.glow(q.p, 60, HOT, 4 * f); fx.glow(q.p, 22, WHITE, 6 * f, 3); } else if (q.kind === 'slug') { A.lerpVectors(q.o, q.p, x); B.copy(A).addScaledVector(q.d, -260); fx.ray(B, A, 1.6, HOT, 2, 0, 1); if (x < .12) fx.glow(q.o, 40, ARC, 5 * (1 - x * 8)); } else if (q.kind === 'beam') { fx.ray(q.o, q.p, 1.4, ARC, 1.6); fx.glow(q.p, 46, HOT, 2 + Math.sin(t * 40) * .4); }
       else { const way = (y, out) => out.lerpVectors(q.o, q.p, y * y * (1.6 - .6 * y)).addScaledVector(q.b, Math.sin(Math.PI * y)); way(x, A); for (let k = 1; k < 5; k++) { way(Math.max(0, x - k * .012), B); fx.ray(B, A, 2.4, HOT, .9 / k); A.copy(B); } way(x, A); fx.glow(A, 16, HOT, 2.6); } } fx.end();
-    const v = this.vfx; if (this.fleet) { this.look(t); this.fleet.step(dt); v.tick(dt); v.step(v.w); } else { v.clock.value += dt; v.solids.picture?.(); v.tick(dt); for (const s of this.ships) s.u.step(dt, true); v.step(v.w); this.look(t); } if (this.tick % (this.every || 3) === 0) this.shadows = true; return t0;
+    const v = this.vfx; if (this.fleet) { this.look(t); this.fleet.step(dt); v.tick(dt); v.step(v.w); } else { v.clock.value += dt; v.tick(dt); for (const s of this.ships) s.u.step(dt, true); v.step(v.w); this.look(t); } if (this.tick % (this.every || 3) === 0) this.shadows = true; return t0;
   }
   counts() { if (this.fleet) return { ...this.fleet.counts(), shots: this.shots.length }; let bodies = 0, bits = 0, hot = 0, cells = 0; for (const s of this.ships) { const S = s.u.sim; if (!S) continue; for (const b of S.bodies) if (b.chunks.size) bodies++; for (const c of S.chunks) if (c.bit) bits++; if (S.busy) hot++; for (const u of S.units) cells += u.n; } return { bodies, bits, hot, cells, shots: this.shots.length }; }
 }
