@@ -36,19 +36,22 @@ git switch -c ag/westerlund origin/claude/loving-turing-ahimfn
 bash scripts/check.sh --kit-install
 ```
 ```bash
-npm install --prefix ../nmb-three three@0.187.0
+npm install --prefix ../nmb-three three@0.187.0 playwright@1.63.0
+```
+```bash
+npx --prefix ../nmb-three playwright install chromium
 ```
 
-Then set `THREE_DIR` to the full path of `../nmb-three/node_modules/three`. In bash:
+These two packages are test tools beside the repo, not dependencies of the game. Then set `THREE_DIR` (the rules tests and scripts read it) and `NODE_PATH` (the browser scripts find `playwright` there). In bash:
 
 ```bash
-export THREE_DIR="$(cd ../nmb-three/node_modules/three && pwd)"
+export NODE_PATH="$(cd ../nmb-three/node_modules && pwd)"; export THREE_DIR="$NODE_PATH/three"
 ```
 
 In PowerShell:
 
 ```powershell
-$env:THREE_DIR = (Resolve-Path ../nmb-three/node_modules/three).Path
+$env:NODE_PATH = (Resolve-Path ../nmb-three/node_modules).Path; $env:THREE_DIR = "$env:NODE_PATH/three"
 ```
 
 Node 22 or later. The hook `pre-push` runs the fast checks and the content check at each push. If it says `DENYLIST` or `KIT PACKAGE`, read its text; if it still blocks, stop and report it. Do not go round it.
@@ -94,15 +97,15 @@ The branch holds all systems in one tree: map with 24 star systems, war of 9 fac
 
 | Result | Files |
 |---|---|
-| Green | `game.test` (49), `join-leaders` (40), `leaders.test` (35), `leaders-news` (28), `join-economy` (38), `join-story` (25), `game-panels` (3) |
-| Red | `join-modules` 3 · `join-salvage` 1, 5, 15, 18 · `join-holdings` 4 · `join-supply` 3 (a careful simple player) |
+| Green | `game.test` (49), `join-leaders` (40), `leaders.test` (35), `leaders-news` (28), `join-economy` (38), `join-story` (25), `join-game` (19), `leaders-gates` (12), `game-arena` (4) |
+| Red | `join-modules` 3 · `join-salvage` 1, 5, 15, 18 · `join-holdings` 4 · `join-supply` 3 (a careful simple player) · `game-panels` 1 (the act `supply.work` has no control on the page: AG-A1) |
 | Red on the old tree, not repeated here | `join-rescue` 5, 8, 16 · `pirates-talk` 2 · `intel`, `intel-film`, `intel-pair` · `eco` "real ships: without gas" · `game-long` |
 | In a browser | `game-desk.mjs`: 15 controls work, broken 0. `game-meet.mjs`: a meeting becomes a fight and 10 seconds of it run; no page error. The forecast for auto was 0 to 5 % there (goal: 25 to 30 %, AG-B5) |
 | Not run | `scripts/check.sh` in full, Firefox, a graphics card |
 
 `net::ERR_FAILED` in the two browser scripts is an outside file that this computer could not load; it is not a fault of the page.
 
-What must stay true at each commit: the game starts from `game.html`, `game-desk.mjs` says `broken 0`, `game.test.mjs` and `game-panels.test.mjs` are green.
+What must stay true at each commit after AG-A1: the game starts from `game.html`, `game-desk.mjs` says `broken 0`, `game.test.mjs` and `game-panels.test.mjs` are green.
 
 ## 5. The work, in order
 
@@ -110,29 +113,31 @@ One task = one or more commits; each title starts with the id: `AG-A2 rescue: �
 
 ### Block A. One green tree
 
-**AG-A1 Baseline.** Run all tests one time. Put the table into `REPORT.md`. Compare it with section 4. No code.
+**AG-A1 Baseline.** Run all tests one time. Put the table into `REPORT.md`. Compare it with section 4. Then one small repair: modules that make goods on board (`join-supply.js`, act `work { id, on }`, ask `makers`) have no control. Give `view` a list of them (name, what goes in and out in a day, or why it stands still) and the desk a button for start and stop.
+Done: the table; `game-panels.test.mjs` is green.
 
 **AG-A2 Bring in the finished systems.** Merge these heads in this order, one merge each. After each merge: lint, `run-tests.mjs` for the files that the merge touched plus `game.test` and `game-panels`, push. Read the plan of the system before you solve a conflict. A conflict is solved when both intents work, not when the markers are gone.
 
 | Order | Head | What it brings | Conflicts, and how to decide |
 |---|---|---|---|
 | 1 | `40098fd8` (claude/westerlund-construction) | repairs of 3 MAJOR faults in the economy | none. One red test comes with it: AG-A3 |
-| 2 | `ba647580` (claude/westerlund-rescue) | nobody is lost in salvage, cutting pace, plan for hauling | `game-war.js`: keep the leaders' orders and the change for wrecks. A later WIP commit on that branch holds `space.js` (hauling step 1): do not merge it here, use it in AG-C2 |
+| 2 | `ba647580` (claude/westerlund-rescue) | nobody is lost in salvage, cutting pace, plan for hauling | `game-war.js`: keep the leaders' orders and the change for wrecks. A newer commit can appear on that branch: do not merge it here |
 | 3 | `6a8f8bc6` (claude/westerlund-research) | makers and grades of saved modules; cargo bays as modules; `FOREIGN` is gone | `battle.js`: keep the words `mark`, `foes`, `gap`, `end` of the battle of several ships and put `crafted()` in. `yard-modules.js`: keep `mend`, `sell`, `fills` in `view` and the copy of the market in `worthOf`. `ON` in `makers.js` stays `false` |
 | 4 | `494b54af` (claude/westerlund-pirates) | law, free ports, a fight of a mixed group no longer stops a day | `game-bot.js`: both answers. `join-crew.js`: `crew.join`, `asks.beds` and what is there. `join-leaders.js`, `leaders-know.js`: `law.settled` forgives only crimes of the law |
 | 5 | `ed91d92f` (claude/westerlund-campaigns) | attack, rob, patrol; news pays for kills; the salvager; long tables | `game-me.js`: **one book of debts**: the leaders hold tolls and debts, `my.owe` is not a second one. `sandbox-play.mjs`: all roles |
-| 6 | `845bc4bb` (claude/westerlund-crew) | loyalty to captain, home and served faction (`loyal.js`) | `CODEMAP.md`. A later WIP commit on that branch is not proved: read it, take from it only what you test |
+| 6 | `845bc4bb` (claude/westerlund-crew) | loyalty to captain, home and served faction (`loyal.js`) | `CODEMAP.md`. A newer commit can appear on that branch: do not merge it |
 | 7 | `0556616a` (claude/westerlund-boarding) | people outside an opened ship, boats, who saves, takes or shoots them (`adrift.js`) | none |
 | 8 | `d0a7a17a` (claude/westerlund-kilo) | great structures: build, find, steal, ally | `game-systems.js`: keep the whole list and add `kilo` at the end. Each act of `join-kilo.js` needs a control in `game-panels.js` |
 | 9 | `bff3ae43` (claude/westerlund-speed) | one fight is 2.2 times as fast, one day of the world about a fifth faster | `battle.js`: the fast loops are the base; then the words of the battle of several ships again. Proof: `melee.test.mjs` (59 stored fights) stays equal. `join-leaders.js`: ours |
-| 10 | `bfde1b96` (claude/westerlund-world, WIP) | contacts while you travel (`game-life.js`) | `game-systems.js`: whole list. Four tests in `game.test.mjs` go red: AG-C1 |
+
+The world branch (`bfde1b96`) and the group battle branch (`8f9f3d1b`) are half done: they come with AG-C1 and AG-B1. The conflicts above were measured for each head against the start alone; more can appear when the heads follow each other. The pirates head has 13 red tests that nobody compared with its base: after that merge, list them, and repair them in AG-A3.
 
 Do **not** merge: `-intelligence` (Claude measures the balance), `-interface`, `-quality`, `-sky`, `-nmb-yards`, `-demiurge`, `-congress-stations`, `-union-roles`, `-port`, `-yards`, `-sounds`, `-music`, `-hub`.
 
-Done: ten merge commits, `git diff --check` is clean, no conflict marker in the tree, each act of each system has a control, `game-desk.mjs` says `broken 0`.
+Done: nine merge commits, `git diff --check` is clean, no conflict marker in the tree, each act of each system has a control, `game-desk.mjs` says `broken 0`.
 
 **AG-A3 Red tests.** Find the cause of each red test and repair the code. One commit for each cause; its message says the cause and the proof. Known candidates (red on the old joined head too): `join-rescue` 5, 8, 16; `join-salvage` 5, 15, 16; `join-story` 1, 4, 17; `pirates-talk` 2; `join-modules` 3 (repair prices after the economy merge); `join-supply` "a careful simple player", seed 19 (empty on 248 of 595 days in space; the cause is not known); `game-long` (a simple player gets stuck, seed 3); `join-pirates` never ended on old heads. **Leave these red and only list them:** `intel`, `intel-film`, `intel-pair`, `eco` "real ships: without gas". Claude owns them.
-Done: all other files green, two times in a row, with `--jobs=2`.
+Done: all other files green, two times in a row, with `--jobs=2`. A test that you cannot repair in two tries stays red, with its cause in `REPORT.md`; then go on.
 
 **AG-A4 Tests in 8 minutes.** The job `checks` on GitHub stops at 20 minutes. Make the test files faster, not weaker: load a stored save in place of playing the same days again; split a long file into files that run at the same time; share one world between read-only tests. The number of seeds, days and asserts stays.
 Done: a table before and after for each file over 60 s; `node --test previews/westerlund/*.test.mjs` under 8 minutes on 4 cores; the count of tests is not lower.
@@ -149,7 +154,7 @@ Done: a table before and after for each file over 60 s; `node --test previews/we
 
 The Maintainer: "what does the multi ship battle look like? … you choose your target from anything you can see, I assume." Plan, with 20 repaired findings: `docs/tasks/westerlund-group.md`. Read `docs/tasks/westerlund-joined-fight.md` too. Files: `battle.js`, `field-battle.js`, `sight.js`, `play-plan.js`, new `melee.js`, `game-arena.js`, `play-world.js`, `game-fight.js`.
 
-**AG-B1 N ships in one battle.** Steps A of the plan: each ship has its own place, shield, heat, damage, crew, targets and end; `team` says who is hostile; a shot hits the ship that it was fired at.
+**AG-B1 N ships in one battle.** First merge `8f9f3d1b` (claude/westerlund-playable): the words for target, enemy, distance and end in `battle.js`, half of step A, not reviewed. Steps A of the plan: each ship has its own place, shield, heat, damage, crew, targets and end; `team` says who is hostile; a shot hits the ship that it was fired at.
 Done: tests 1 to 5 of the plan ("Test." in the plan). Test 1 is hard: 59 stored fights of one against one are equal to the last digit. Report the time of one turn with 2, 8 and 60 ships.
 
 **AG-B2 On the page.** 1 against 2 from a real meeting. A plain list of all ships that the sensors see: name, distance, shield, damage, who aims at me. Click or Tab chooses a ship, then its parts. A ship that is not seen has no parts in the data. Use the screen that is there; add only the list (limit L2).
@@ -169,7 +174,7 @@ Done: `danger.test.mjs`; table of 200 fights for each class of enemy and place; 
 
 The Maintainer: "I want each major body and each system to feel enormous. like there's room anywhere to discover and find fight and explore." Measured before: a simple player had 0 or 1 fight in 1,000 days. The size is there; the life around the player is not.
 
-**AG-C1 Life while you travel.** Finish `game-life.js` (its header and `docs/tasks/westerlund-world.md`): true ships that are really there meet the player on the way: at most 3 choices, each with price and chance. First repair the 4 red tests: their loops must answer a contact. Goal for 100 days: danger with a warning 2 for a trader, 1 for a miner, 1.5 for a searcher; at least 1 of 4 trips is quiet; no choice is always the best.
+**AG-C1 Life while you travel.** First merge `bfde1b96` (claude/westerlund-world); at `game-systems.js` keep the whole list. Four tests of `game.test.mjs` go red with it, so repair them before you push. Then finish `game-life.js` (its header and `docs/tasks/westerlund-world.md`): true ships that are really there meet the player on the way: at most 3 choices, each with price and chance. First repair the 4 red tests: their loops must answer a contact. Goal for 100 days: danger with a warning 2 for a trader, 1 for a miner, 1.5 for a searcher; at least 1 of 4 trips is quiet; no choice is always the best.
 Then **finds in layers**: a place shows more when you look longer or with a better laboratory: a sign, then what it is, then what is inside, then who else knows. Small places in far hexes: wrecks with a story, hidden stores, a silent outpost, a rich vein, a den of pirates, a ruin. All from the seed, none beside the player by magic.
 Done: tests for secrets, equal result after a load, and the numbers above on 6 seeds and 300 days (`game-feel.mjs`).
 
@@ -225,6 +230,8 @@ Goal of the Maintainer: laptop without a graphics card 60 for one ship, steady 3
 | Shared, one agent at a time, small commits | `game-systems.js` `game-panels.js` `game-bot.js` `sandbox-play.mjs` `CODEMAP.md` |
 
 If the time is short, this order brings the most: A1, A2, A3, B1, B2, C1, B4, B5, C2, D1 to D3, C4, E2, C5, C3, E1, A4. A finished small part is worth more than five half parts.
+
+A line in a file of another block (for example `game-war.js` for hauling, `game-me.js` for the battle): the agent of that block writes it, or you wait until its branch is merged. Name it in the commit.
 
 ## 7. Before each commit
 
