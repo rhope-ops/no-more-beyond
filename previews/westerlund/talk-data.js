@@ -53,5 +53,5 @@ export const BID = { first: 90000, up: .5, most: 5 };
 // the Form: what it can take and give. pull: middle of what one thing is worth to it. The seed moves each by up to 60 %, and turns one of them into something that it hates. what: what really happens in the world; null: no system can do it yet
 export const STILL = {
   give: [['days', 'Eleven days', 3, { days: 11 }], ['credits', '4,000 credits', .4, { credits: 4000 }], ['name', 'The name of your ship', 4, null], ['seen', 'What you saw at Vane', 5, null], ['cook', 'Your cook, for one night', 6, null], ['fuel', 'A little of your nevenite', 2, { nevenite: 20 }]],
-  want: [['nevenite', 'Nevenite, 80 kg', 7, { nevenite: 80 }], ['path', 'A path that no gate has', 12, null], ['forget', 'It forgets you', 9, null]], tell: 'What it takes, you do not have any more.',
+  want: [['nevenite', 'Nevenite, 50 kg', 7, { nevenite: 50 }], ['path', 'A path that no gate has', 12, null], ['forget', 'It forgets you', 9, null]], tell: 'What it takes, you do not have any more.',
 };

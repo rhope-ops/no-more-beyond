@@ -61,7 +61,7 @@ Map of all screens: star system, world (hexes), ship and crew, talk, fight are t
 
 - Base: the joined world (`game-systems.js`, all systems), two months old at the start. `talk.js` reads the leaders and changes the world only by acts: `trade` buy and sell, `leaders` call, ask, passage, gift. One purse, that of the core. The preview only: `room()` gives goods, credits and opinions, `visit()` puts the ship at the port.
 - Built: three proposals on five screens; talks with all eleven peoples. Pirates use `pirates-talk.js` by the act `answer`: each answer shows its price and its odds in words, and the voice in the noise is as clear as the odds are good.
-- Three rounds of criticism with pictures, one code review (4 MAJOR in pushed code, 1 in work in progress; all corrected, each MAJOR has a test). The corrections after round 3 and the pirates had no look by a fresh critic.
+- Three rounds of criticism with pictures, two code reviews (6 MAJOR in pushed code, 1 in work in progress; all corrected, with tests). The corrections after round 3 and the pirates had no look by a fresh critic.
 - Kept against the critic: the white selected row (the Maintainer said yes to it in the ship hub l2), flat lists in the talks of proposal 3 (tilted ones were hard to read).
 - Samples without a rule: ransom, the Form, `GRUDGE`, `HOUSE`, `BID`. The own ship is a stand-in model until the session of the ship hub delivers.
 - NOT RUN: a real graphics card, Firefox.

@@ -10,9 +10,11 @@
 // Goods: quote, buy and sell of join-economy.js. Everything else: call, ask, passage and gift of join-leaders.js. Its own rules are samples: STILL (the Forms), GRUDGE (the families), HOUSE (the Congress), and one subject without a home, ransom
 import { create, open as load } from './game-systems.js';
 import { rel } from './game-core.js';
+import { newShip, TANK } from './game-me.js';
+import { cls } from './game-map.js';
 import { head, say as deciders, leaders, rnd, source } from './leaders.js';
 import { opinion, liaison, stance } from './leaders-know.js';
-import { reach, ask, value, leaveTalk } from './leaders-talk.js';
+import { reach, ask, value } from './leaders-talk.js';
 import { ASKS, FACTION, GIFT } from './leaders-data.js';
 import { CLAIMS, ODDS } from './pirates-talk-data.js';
 import { SUBJECT, PEOPLE, CARE, GRUDGE, HOUSE, STILL, BID } from './talk-data.js';
@@ -20,19 +22,22 @@ const PART = 1000; // kg of one Xenoform part (join-leaders.js)
 const clip = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sum = (l, f = (x) => x) => l.reduce((n, x) => n + f(x), 0), nice = (n) => { const p = 10 ** Math.floor(Math.log10(n)), q = n / p; return (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * p; };
 const copy = (o) => JSON.parse(JSON.stringify(o)), no = (why) => ({ ok: false, why }), purse = (R) => R.g.w.money.me || 0;
 
+const stock = (R) => { const { g } = R; for (const [good, kg] of [['parts', 40000], ['electronics', 9000], ['food', 60000], ['rare', 6000], ['xenotech', 3 * PART]]) g.x('leaders').make(g.w.me.ship, good, kg, 'for the preview'); };
+// for the preview only: a fight that began on the radio is over by odds, and who lost the ship gets another one
+function calm(R) { const { g } = R, { w } = g; if (w.fight) g.auto(); w.sys.me.meet = null; if (w.ships[w.me.ship]?.at == null || w.ships[w.me.ship].state === 'wreck') { const x = g.x('me'), n = newShip(x, home(R, w.me.faction) || Object.keys(w.places)[0]); x.set('me', { ship: n }); x.make(n, 'nevenite', 200, 'for the preview'); g.drain(); stock(R); } }
 const OLD = new Map(); // a world of that age is made one time
 export function room({ seed = 7, credits = 260000, like = {}, days = 60 } = {}) {
   const k = `${seed}/${days}`; if (!OLD.has(k)) { const n = create({ seed }); while (n.w.day < days) { n.days(days - n.w.day); if (n.w.fight) n.auto(); } OLD.set(k, n.save()); } const g = load(OLD.get(k)), x = g.x('leaders'); const R = { seed, g, last: {}, told: [], get C() { return g.w.sys.leaders.C; } }, { C } = R, s = g.w.me.ship; x.pay(...(credits > purse(R) ? [null, 'me', credits - purse(R)] : ['me', null, purse(R) - credits]), 'for the preview');
-  for (const [good, kg] of [['parts', 40000], ['electronics', 9000], ['food', 60000], ['rare', 6000], ['xenotech', 3 * PART]]) x.make(s, good, kg, 'for the preview'); C.invites.gfd = C.day + 60; C.sees.asi.xeno = C.day;
+  void s; stock(R); C.invites.gfd = C.day + 60; C.sees.asi.xeno = C.day;
   if (like.mma != null) for (let i = 0; i < 3; i++) C.news.mma[`p${i}`] = { key: `p${i}`, d: C.day, kind: i ? 'attack' : 'xenospare', to: i ? 'gfd' : null, size: 1, conf: 1, src: 'told', home: C.day }; /* the Reach comes only to somebody whom it has seen fight */
   for (const f in like) { for (const L of leaders(C, f)) L.nature += like[f]; x.stand('me', f, stance(C, f).value - (g.w.standing[pair('me', f)] || 0), 'for the preview'); } return R;
 }
 const pair = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`), held = (R) => Math.floor((R.g.w.ships[R.g.w.me.ship]?.hold.xenotech || 0) / PART), warOf = (R) => ({ day: R.g.w.day, F: Object.fromEntries(Object.keys(FACTION).map((f) => [f, { home: home(R, f) ?? null }])) });
 const home = (R, f) => Object.keys(R.g.w.places).find((p) => R.g.w.places[p].kind === 'capital' && R.g.w.places[p].own === f);
 // for the preview only, which has no way between the ports: the ship is there. Call it before begin()
-export function visit(R, who) { if (who === 'pir') return waylay(R); const { w } = R.g; w.sys.me.meet = null; if (w.fight) R.g.auto(); const p = home(R, who); if (p) w.ships[w.me.ship].at = w.me.at = p; }
+export function visit(R, who) { if (who === 'pir') return waylay(R); calm(R); const { w } = R.g; const p = home(R, who); if (p) w.ships[w.me.ship].at = w.me.at = p; }
 // the same for pirates: a group stops the ship. Some look at it and fly on, so the next one is asked
-function waylay(R) { const { g } = R, { w } = g; if (w.fight) g.auto(); if (g.view().pirates.talk) return; for (const k of w.sys.pirates.P.groups) { const s = w.ships[w.me.ship]; if (!s || k.to || !w.ships[k.lead]?.at) continue; s.at = w.me.at = w.ships[k.lead].at; w.sys.me.meet = null; k.rests = 0; g.x('me').say('confront', { ship: k.lead }); g.drain(); if (g.view().pirates.talk) return; } w.sys.me.meet = null; }
+function waylay(R) { const { g } = R, { w } = g; if (g.view().pirates.talk) return; calm(R); for (const k of w.sys.pirates.P.groups) { const s = w.ships[w.me.ship]; if (!s || k.to || !w.ships[k.lead]?.at) continue; s.at = w.me.at = w.ships[k.lead].at; w.sys.me.meet = null; k.rests = 0; g.x('me').say('confront', { ship: k.lead }); g.drain(); if (g.view().pirates.talk) return; } w.sys.me.meet = null; }
 const spoken = (R) => R.g.view().pirates.talk, mass = (q) => (q.good === 'nevenite' ? `${Math.round(q.kg)} kg of nevenite` : `${Math.max(1, Math.round(q.kg / 1000))} t of ${{ parts: 'machine parts', rare: 'rare metals' }[q.good] || q.good}`), worthOf = (p) => (p.cr != null ? `${p.cr.toLocaleString('en-US')} cr` : mass(p));
 // their demand and your answers, each with its price before you give it
 const answersOf = (T) => (spoken(T.R)?.answers || []).filter((a) => a.ok).map((a) => ({ id: a.claim ? `${a.do}-${a.claim}` : a.do, a, name: { pay: `Pay ${a.do === 'pay' ? worthOf(a.price) : ''}`, bargain: 'Ask for less', bluff: CLAIMS[a.claim]?.say.split('. ')[0], run: `Run, ${a.price.nev} kg of nevenite`, shoot: 'Shoot first', refuse: 'Say no' }[a.do] }));
@@ -40,8 +45,8 @@ export function begin(R, who, topic = PEOPLE[who].subjects[0]) {
   const S = SUBJECT[topic], T = { R, who, topic, S, at: null, mine: {}, theirs: {}, want: null, state: 'talk', door: { ok: true, cost: 0 }, tries: 0 };
   if (S.kind === 'still') { T.taste = tastes(R.seed); T.want = STILL.want[0][0]; return T; }
   if (S.kind === 'radio') { if (!spoken(R)) { T.door = no('No ship is near.'); T.calm = false; } return T; }
-  if (S.kind === 'bid') { T.silent = 0; T.end = 2 + Math.floor(rnd(R.C, 'bid', R.C.day) * (BID.most - 1)); T.theirs.credits = 1; if (!held(R)) T.door = no('You have no Xenoform parts.'); else T.mine.xenotech = 1; return T; } if (S.kind === 'goods') { const p = home(R, who), w = R.g.w; if (!p) return { ...T, door: no('They have no port in this star system.') }; if (w.me.at !== p) return { ...T, door: no('You are not at their port.') }; T.at = p; if (!R.g.view().trade.goods) T.door = no(PEOPLE[who].voice.no); return T; }
-  if (S.kind === 'pass') { const q = way(T); if (!q.ok && q.price == null) { T.door = no(q.why); T.calm = true; } T.want = 'it'; T.theirs.it = 1; return T; }
+  if (S.kind === 'bid') { const B = R.bid?.day === R.g.w.day ? R.bid : (R.bid = { day: R.g.w.day, silent: 0 }); T.silent = B.silent; T.end = 2 + Math.floor(rnd(R.C, 'bid', R.C.day) * (BID.most - 1)); T.theirs.credits = 1; if (T.silent >= T.end) T.door = no('It does not want them any more today.'); else if (!held(R)) T.door = no('You have no Xenoform parts.'); else T.mine.xenotech = 1; return T; } if (S.kind === 'goods') { const p = home(R, who), w = R.g.w; if (!p) return { ...T, door: no('They have no port in this star system.') }; if (w.me.at !== p) return { ...T, door: no('You are not at their port.') }; T.at = p; if (!R.g.view().trade.goods) T.door = no(PEOPLE[who].voice.no); return T; }
+  if (S.kind === 'pass') { const q = way(T); T.price = q.price; if (!q.ok && q.price == null) { T.door = no(q.why); T.calm = true; } T.want = 'it'; T.theirs.it = 1; return T; }
   T.with = chair(R, who, S); T.want = 'it'; T.theirs.it = 1; if (topic === 'peace') { T.foe = foe(R, who); if (!T.foe) return { ...T, calm: true, door: no('They have no war that you could end.') }; } const A = R.C.talks[T.with]; if (A?.open && A.d === R.C.day) { T.inside = true; return T; } /* the same audience, another subject */ const q = reach(R.C, warOf(R), T.with, { at: R.g.w.me.at }); T.door = q.ok ? { ok: true, cost: q.cost, how: q.how } : q; return T;
 }
 // the one who answers for them: who rules alone, the family that has the thing, or the one who likes you best
@@ -51,13 +56,13 @@ export function enter(T) { if (!T.door.ok) return T.door; if (['goods', 'still',
 // ---------- what can lie on the table
 const WORD = (f) => [['peaceful', 'My word: I do not attack you, 60 days', { not: 'attack', to: f, days: 60 }], ['help', 'My word: I help you one time, 90 days', { do: 'help', to: f, days: 90 }], ['clean', 'My word: I do not smuggle, 60 days', { not: 'smuggle', to: f, days: 60 }]];
 // a word that you gave already is worth nothing a second time, and nobody takes more than two (PROMISE in leaders-data.js)
-const promises = (T) => { const L = T.R.C.promises.filter((p) => !p.done && p.f === T.who); return L.length > 1 || L.some((p) => p.who === T.with) ? [] : WORD(T.who).filter(([, , q]) => !L.some((p) => (q.do && p.do === q.do) || (q.not && p.not === q.not))); };
+const promises = (T) => { if (T.S.kind !== 'ask') return []; /* a sample subject cannot hold a word */ const L = T.R.C.promises.filter((p) => !p.done && p.f === T.who); return L.length > 1 || L.some((p) => p.who === T.with) ? [] : WORD(T.who).filter(([, , q]) => !L.some((p) => (q.do && p.do === q.do) || (q.not && p.not === q.not))); };
 export function give(T) {
   const { R } = T, w = R.g.w, n = (id) => T.mine[id] || 0; if (T.S.kind === 'still') return STILL.give.map(([id, name]) => ({ id, name, n: n(id), step: 1, max: 1, one: true }));
   if (T.S.kind === 'radio') return answersOf(T).map((q) => ({ id: q.id, name: q.name, n: n(q.id), step: 1, max: 1, one: true, word: true }));
   if (T.S.kind === 'bid') return [{ id: 'xenotech', name: 'Xenoform parts', n: n('xenotech'), step: 1, max: held(R), unit: '' }];
   const cash = { id: 'credits', name: 'Credits', n: n('credits'), step: T.S.kind === 'goods' ? 500 : 10000, max: purse(R), unit: 'cr' };
-  if (T.S.kind === 'goods') return [...goods(T, w.ships[w.me.ship].hold, T.mine), cash]; if (T.S.kind === 'pass') return [cash];
+  if (T.S.kind === 'goods') return [...goods(T, w.ships[w.me.ship].hold, T.mine), cash]; if (T.S.kind === 'pass') return [{ ...cash, max: Math.min(cash.max, T.price ?? 0) }];
   return [cash, ...(held(R) ? [{ id: 'xenotech', name: 'Xenoform parts', n: n('xenotech'), step: 1, max: held(R), unit: '' }] : []), ...promises(T).map(([id, name]) => ({ id, name, n: n(id), step: 1, max: 1, one: true, word: true }))];
 }
 const goods = (T, H, side) => T.R.g.view().trade.goods.filter((q) => (H[q.id] || 0) >= 1).map((q) => ({ id: q.id, name: q.name, n: side[q.id] || 0, step: Math.max(1, nice(2500 / (q.price / 1000))), max: Math.floor(H[q.id]), unit: q.id === 'nevenite' ? 'kg' : 't', price: q.price / 1000, usual: q.usual / 1000 }));
@@ -72,7 +77,7 @@ function trim(T) { if (T.S.kind === 'goods') for (let i = 0; i < 6; i++) { const
 
 const bid = (T) => Math.round(BID.first * (1 + BID.up) ** T.silent / 1000) * 1000 * (T.mine.xenotech || 0);
 // silence: the offer grows, or it stops to want the thing
-export function silent(T) { if (T.S.kind !== 'bid' || T.state !== 'talk') return false; if (++T.silent >= T.end) { T.state = 'left'; return false; } return true; }
+export function silent(T) { if (T.S.kind !== 'bid' || T.state !== 'talk') return false; T.R.bid.silent = ++T.silent; if (T.silent >= T.end) { T.state = 'left'; return false; } return true; }
 
 // ---------- how near
 export function tastes(seed) { const C = { seed }, l = STILL.give, bad = l[1 + Math.floor(rnd(C, 'form', 'hates') * (l.length - 1))][0]; return Object.fromEntries(l.map(([id, , pull]) => [id, id === bad ? -pull * .6 : pull * (.7 + .9 * rnd(C, 'form', id))])); }
@@ -84,7 +89,7 @@ function one(T, L, base) { const { R, S } = T, o = offer(T), O = opinion(R.C, L)
 const foe = (R, f) => Object.keys(FACTION).find((g) => g !== 'mma' && g !== f && rel(R.g.w, f, g) === 'war') || null;
 export function hear(T) {
   const V = PEOPLE[T.who].voice, end = (o) => ({ over: 0, feel: 0, parts: [], sums: [], why: '', ...o, line: T.said && T.state !== 'talk' ? T.said : T.state === 'talk' && o.say ? o.say : o.closed ? 'Nobody speaks before you are inside.' : T.state === 'done' ? V.done : T.state === 'left' ? V.bye : !T.door.ok ? (T.calm ? 'There is nothing to decide here.' : V.no) : o.near >= 1 && o.can ? (o.over > .35 ? V.much : V.yes) : o.near > .72 ? V.almost : o.near > .4 ? V.near : o.near > .08 ? V.some : V.far }); if (!T.door.ok) return end({ near: 0, can: false, why: T.door.why, feel: -1 });
-  if (T.S.kind === 'still') { const parts = STILL.give.map(([id, name]) => ({ id, name, near: T.mine[id] ? T.taste[id] : 0, weight: T.taste[id], feel: 0, yes: !!T.mine[id] })), s = sum(parts, (p) => p.near) - T.tries * .35, cost = STILL.want.find((q) => q[0] === T.want)[2]; return end({ near: clip(s / cost), over: Math.max(0, s / cost - 1), feel: clip(s / cost * 1.4 - .4 - T.tries * .12, -1, 1), parts, can: s >= cost, sums: [['It feels', s], ['It wants', cost]] }); }
+  if (T.S.kind === 'still') { const parts = STILL.give.map(([id, name]) => ({ id, name, near: T.mine[id] ? T.taste[id] : 0, weight: T.taste[id], feel: 0, yes: !!T.mine[id] })), s = sum(parts, (p) => p.near) - T.tries * .35, cost = STILL.want.find((q) => q[0] === T.want)[2], S0 = T.R.g.w.ships[T.R.g.w.me.ship], gets = STILL.want.find((q) => q[0] === T.want)[3]?.nevenite || 0, full = gets > TANK[cls(S0)] - (S0.hold.nevenite || 0) + (T.mine.fuel ? STILL.give.find((q) => q[0] === 'fuel')[3].nevenite : 0); return end({ near: full ? Math.min(.99, clip(s / cost)) : clip(s / cost), over: Math.max(0, s / cost - 1), feel: clip(s / cost * 1.4 - .4 - T.tries * .12, -1, 1), parts, can: s >= cost && !full, why: full ? 'Your tank has no room for it.' : '', sums: [['It feels', s], ['It wants', cost]] }); }
   if (T.S.kind === 'radio') { const k = spoken(T.R), q = answersOf(T).find((x) => T.mine[x.id]), i = q?.a.odds ? ODDS.findIndex(([, w]) => w === q.a.odds) : -1, sure = q?.a.do === 'pay'; return end({ near: !q ? .3 : sure ? 1 : i < 0 ? .08 : (i + .5) / ODDS.length, can: !!q, feel: sure ? .6 : !q ? -.3 : i < 0 ? -1 : (i - 2) / 2, say: T.said || k?.says, note: q ? `${q.a.odds && !sure ? `It works ${q.a.odds}. ` : ''}${q.a.do === 'bluff' ? 'If not, it costs half as much again, or they fire.' : q.a.why}` : k?.sign }); }
   if (T.S.kind === 'bid') { const n = T.mine.xenotech || 0, k = (T.silent + 1) / T.end; return end({ near: n ? clip(.3 + .7 * k, 0, .999) : 0, can: n > 0 && n <= held(T.R), feel: 1 - 2 * k, line: '', parts: [], sums: [['For one part, cr', n ? bid(T) / n : 0]], ...(T.state === 'talk' && n && { say: [V.near, V.almost, V.yes, V.much][Math.min(3, T.silent)] }) }); }
   if (T.S.kind === 'pass') { const q = way(T), c = T.mine.credits || 0; return end({ near: q.price ? clip(c / q.price) : +q.ok, can: q.ok, over: q.ok && q.price ? Math.max(0, c / q.price - 1) : 0, why: q.price || q.ok ? '' : q.why, feel: clip(stance(T.R.C, T.who).value / 60, -1, 1), parts: leaders(T.R.C, T.who).map((L) => ({ id: L.id, name: L.name, family: L.family || null, seat: L.seat, near: q.price ? clip(c / q.price) : +q.ok, yes: q.ok, feel: clip(opinion(T.R.C, L).value / 60, -1, 1), weight: 1 / leaders(T.R.C, T.who).length })), sums: q.price ? [['The passage costs, cr', q.price]] : [] }); }
@@ -126,4 +131,4 @@ export function close(T) {
 export function again(T) { if (T.S.kind === 'radio') return false; const l = T.R.last[`${T.who}/${T.topic}`]; if (!l || T.state !== 'talk') return false; T.want = l.want; const fit = (old, rows) => Object.fromEntries(rows.map((q) => [q.id, clip(old[q.id] || 0, 0, q.max)]).filter(([, n]) => n > 0)); T.mine = fit(l.mine, give(T)); T.theirs = fit(l.theirs, want(T)); return trim(T); } // only what you still have, and what they still have
 // a word that binds: the screen asks one time more
 export const binds = (T) => ['loan', 'peace', 'protection'].includes(T.topic) || promises(T).some(([id]) => T.mine[id]) || T.S.kind === 'still' || !!T.mine.shoot;
-export function leave(T) { if (T.state === 'talk') T.state = 'left'; if (T.with) leaveTalk(T.R.C, T.with); return true; } // it ends the audience. For another subject with the same people: only begin() again
+export function leave(T) { if (T.state === 'talk') T.state = 'left'; return true; } // the audience itself ends with the day: the leaders have no act to end it sooner
