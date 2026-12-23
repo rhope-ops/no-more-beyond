@@ -44,7 +44,7 @@ const HOW = ['the first trace', 'a second trace', 'a rumor that you bought', 'a 
 const mix = (l, r) => { const out = [...l]; for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; };
 
 export function newRun(seed) {
-  const r = random(`run/${seed}`), systems = Array.from({ length: SYSTEMS }, (_, i) => ({ i, seed: `${seed}.${i}` }));
+  const r = random(`run/${seed}`), key = Math.floor(random(`run-places/${seed}`)() * 2 ** 32).toString(36), systems = Array.from({ length: SYSTEMS }, (_, i) => ({ i, seed: `${key}.${i}` })) /* short: space-gen cuts a long seed */;
   const total = LEAST + Math.floor(r() * (MOST - LEAST + 1)), size = { where: 2, open: 2, arrive: 2 }, names = Object.keys(size);
   for (let n = 6; n < total;) { const k = names[Math.floor(r() * names.length)]; if (size[k] < 4) { size[k]++; n++; } }
   const where = mix(systems, r), at = (s, families) => { const family = families[Math.floor(r() * families.length)], p = place(s.seed, family); return { system: s.i, family, seed: s.seed, place: p.name }; };

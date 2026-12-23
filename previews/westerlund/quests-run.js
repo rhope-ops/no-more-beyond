@@ -7,7 +7,7 @@ const t = (frame, id, title, needs, links, pay, steps, lost) => ({ id, title, by
 export const NEW_GOODS = ['raremetal', 'gas', 'food', 'electronics', 'salvage'];
 export const IDEAS = ['heirs', 'seekers', 'other'];
 const carry = (goods, count, days) => [{ do: 'carry', role: 'from', to: 'to', goods: [goods], count, days, text: 'Take {count} containers of {goods} from {from} to {to} in {days} days.' }];
-const deliver = (id, title, goods, to, count, pay) => t('goods', id, title, { from: 'kind:station can:trade', to }, [['from', 'away', 'to'], ['from', 'trades', 'to']], pay, carry(goods, count, [4, 18]), { from: S('{from} is gone. The load on your ship is yours.'), to: F('Nobody is left at {to} to pay you.') });
+const deliver = (id, title, goods, to, count, pay) => t('goods', id, title, { from: 'kind:station can:trade', to }, [['from', 'away', 'to'], ['from', 'trades', 'to']], pay, carry(goods, count, [4, 18]), { from: F('{from} is gone. There is no load for you.'), to: F('Nobody is left at {to} to pay you.') });
 // a ruin: the same frame for each idea, so none is more frequent than another
 const ruin = (idea, title, seen, claim) => ({ ...t('ruins', `ruin-${idea}`, title, { ruin: 'kind:place demi:ruin', scholar: 'kind:person job:scholar|engineer' }, [['scholar', 'away', 'ruin']], [18000, 90000],
   [{ do: 'go', role: 'ruin', text: 'Fly to the ruin at {ruin}.' }, { do: 'scan', role: 'ruin', days: [2, 9], text: seen }, C('scholar', claim, O('Give {scholar} every measurement.', { days: 3 }, { money: 30000 }), O('Sell the measurements to the highest bidder.', { bond: 'scholar' }, { money: 90000 }), O('Keep them. Say nothing.', { money: 30000 }))],

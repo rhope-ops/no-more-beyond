@@ -8,6 +8,7 @@ import { place, placeTags } from './space-gen.js';
 import { make, play, random, QUESTS } from './quests.js';
 import { RUN_FRAMES, NEW_GOODS, IDEAS } from './quests-run.js';
 import { sampleWorld } from './quest-world.js';
+import { WAR } from './intel-data.js';
 
 const RUNS = Array.from({ length: 200 }, (_, i) => newRun(i));
 // plays a run with bad luck: sources that fail, losses of keys and three wrecks, one of them when all is found
@@ -45,7 +46,7 @@ test('no faction acts before it knows, and each faction reaches the player by it
   for (const f of HUNTERS) { assert.equal(act(H, f), null, f); assert.equal(relation(H, f), null); assert.equal(trail(H, f, 0), 0); }
   const acts = new Set();
   for (const f of HUNTERS) { const G = holding(); assert.ok(sight(G, 'scan', f, { day: 1, hops: 2 }), f); if (f !== 'xft') { deliver(G, 1); assert.ok(!knows(G, f), 'the report is on its way'); } deliver(G, 30, () => false, none);
-    assert.ok(knows(G, f) && relation(G, f).war && !relation(G, f).ports, f); assert.equal(act(G, f)[0], LADDERS[f][0][0]); for (let i = 0; i < 9; i++) refuse(G, f); assert.equal(act(G, f)[0], LADDERS[f].at(-1)[0]); acts.add(LADDERS[f].map((x) => x[0]).join()); }
+    assert.ok(knows(G, f) && relation(G, f).war && !relation(G, f).ports, f); assert.equal(act(G, f)[0], LADDERS[f][0][0]); for (let i = 0; i < 9; i++) refuse(G, f); assert.equal(act(G, f, { deadBridge: true })[0], LADDERS[f].at(-1)[0]); acts.add(LADDERS[f].map((x) => x[0]).join()); }
   assert.equal(acts.size, HUNTERS.length);
   for (const f of ['uic', 'jsn']) assert.ok(!LADDERS[f].some(([a]) => a === 'board'), f);
 });
@@ -67,6 +68,13 @@ test('a gift ends the hunt by the others when word reaches them, on one switch',
   const two = holding(); hold(two, MIND); sight(two, 'use', 'exu'); deliver(two, 9); give(two, 'gfd', 'latch', { day: 9 }); deliver(two, 99); assert.ok(knows(two, 'exu'), 'the mind is still aboard');
   assert.ok(drop(two, MIND, { day: 99 })); deliver(two, 200); assert.ok(!knows(two, 'exu'));
   assert.ok(!give(holding(), 'xft', 'latch'));
+});
+test('a gift or a loss does not stop a report that is on its way, and old news does not start the hunt again', () => {
+  for (const ends of [true, false]) { const H = holding(); sight(H, 'use', 'exu', { day: 0, hops: 5 }); give(H, 'gfd', 'latch', { day: 8, ends }); deliver(H, 10, () => false, none); assert.ok(knows(H, 'exu'), 'the report arrives'); deliver(H, 99); assert.equal(knows(H, 'exu'), !ends); }
+  const L = holding(); sight(L, 'use', 'exu', { day: 0, hops: 20 }); drop(L, 'latch', { day: 1 }); deliver(L, 30); deliver(L, 90); assert.ok(!knows(L, 'exu'), 'the sight is older than the word');
+  const C = holding(); sight(C, 'use', 'cng'); deliver(C, 9); refuse(C, 'cng'); refuse(C, 'cng'); assert.notEqual(act(C, 'cng')[0], 'board'); assert.equal(act(C, 'cng', { deadBridge: true })[0], 'board');
+  for (const w of ngPlus(9, 'x').wars) assert.ok(!WAR.some((p) => p.includes(w[0]) && p.includes(w[1])), `${w}`);
+  const long = newRun('a-very-long-name-of-a-campaign-seed-one'); assert.equal(new Set(long.systems.map((x) => x.seed)).size, SYSTEMS); assert.ok(long.systems.every((x) => x.seed.length <= 24));
 });
 test('the save keeps half the points and the unlocks, and refuses what it cannot read', () => {
   const a = next(fresh(), { points: 41, unlocked: ['lance'] }), b = next(a, { points: 10, unlocked: ['lance', 'sail'] });
