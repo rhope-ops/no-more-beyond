@@ -2,7 +2,7 @@
 import { Port, TICK } from './port.js';
 import { PortView, STATE } from './port-view.js';
 import { berthing, fitted, measuring, racks } from './port-site.js';
-import { CLASSES, GOODS, GUESTS, SIZES, WORKERS } from './port-data.js';
+import { CLASSES, GOODS, GUESTS, SIZES, WORKERS, DRIVEN } from './port-data.js';
 
 const VIEWS = [['all', 'Station'], ['berth', 'Berth'], ['work', 'Work'], ['ship', 'Ship'], ['crew', 'Shuttle']], SPEEDS = [1, 4, 16];
 const WARM = 420;                                                   // seconds that a new port has already lived when it opens
@@ -50,7 +50,7 @@ export class PortPage {
 
   // ---------- panel
   panel() {
-    const { el } = this, S = this.port.size, hand = this.port.spec.fleet === 'uic' /* no robots there */, people = this.port.berths.length, crew = S.workers.map(([k, n]) => `${n * people} ${n * people > 1 ? { pair: 'pairs of crew', hand: 'single crew', crane: 'cranes', drone: hand ? 'cargo pods with a driver' : 'drones' }[k] : k === 'drone' && hand ? 'cargo pod with a driver' : WORKERS[k].name.toLowerCase()}`).join(', ');
+    const { el } = this, S = this.port.size, driven = DRIVEN[this.port.spec.fleet], people = this.port.berths.length, crew = S.workers.map(([k, n]) => `${n * people} ${n * people > 1 ? { pair: 'pairs of crew', hand: 'single crew', crane: 'cranes', drone: driven?.[1] || 'drones' }[k] : k === 'drone' && driven ? driven[0] : WORKERS[k].name.toLowerCase()}`).join(', ');
     const press = (text, on, fn, id) => el('button', { id: id || '', textContent: text, onclick: () => { fn(); this.change(); }, attr: { 'aria-pressed': on } });
     return el('div', { id: 'port' }, el('p', { className: 'facts', textContent: `${people} berths. ${crew}. The deck moves along each ship to the place where its cargo is.` }),
       el('div', { className: 'row', attr: { role: 'group', 'aria-label': 'Camera' } }, ...VIEWS.map(([k, n]) => press(n, this.look === k, () => this.see(k), `p-${k}`))),
