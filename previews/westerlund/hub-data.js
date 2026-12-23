@@ -23,11 +23,13 @@ export function modulesOf(d) {
 }
 export const groups = (mods) => Object.keys(CATEGORIES).map((id) => ({ id, name: CATEGORIES[id].name, mods: mods.filter((m) => m.cat === id) }));
 const fit = (p) => !p.bed;
-// who has no station is off watch: a bed, any free place in crew space, the bridge. Who is hurt lies in a bed first. Nobody is lost
+// who has no station is off watch: a bed, any free place in crew space, the bridge. Who is hurt comes first and lies in the sickbay (BEDS for each 12 m), else in a bed. A robot needs no bed: it waits in the stores or at the machines. Nobody is lost
+const BEDS = 2, WAITS = ['stores', 'power', 'engines'];
 export function settle(mods, people, stations = {}) {
   const at = new Map(), n = new Map(mods.map((m) => [m.key, 0])), put = (p, key) => { at.set(p.id, key); n.set(key, n.get(key) + 1); }, home = mods.filter((m) => m.cat === 'crew'), bridge = mods.find((m) => m.kind === 'bridge') || mods[0];
   for (const p of people) if (fit(p) && n.has(stations[p.id])) put(p, stations[p.id]);
-  for (const p of [...people].sort((a, b) => fit(a) - fit(b))) if (!at.has(p.id)) { const m = home.find((q) => n.get(q.key) < q.beds) || home.find((q) => n.get(q.key) < q.room) || bridge; if (m) put(p, m.key); }
+  const ward = mods.filter((m) => m.cat === 'medical'), robot = (p) => p.kind === 'machine', space = WAITS.flatMap((c) => mods.filter((m) => m.cat === c && m.room)), rank = (p) => (fit(p) ? (robot(p) ? 2 : 1) : 0), lying = new Map();
+  for (const p of [...people].sort((a, b) => rank(a) - rank(b))) if (!at.has(p.id)) { const m = (!fit(p) && !robot(p) && ward.find((q) => (lying.get(q.key) || 0) < BEDS * q.len / S)) || (robot(p) ? space.find((q) => n.get(q.key) < q.room) : home.find((q) => n.get(q.key) < q.beds)) || home.find((q) => n.get(q.key) < q.room) || bridge; if (m) { put(p, m.key); if (m.cat === 'medical') lying.set(m.key, (lying.get(m.key) || 0) + 1); } }
   return at;
 }
 export const teamAt = (at, people, key) => people.filter((p) => at.get(p.id) === key);
