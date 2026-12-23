@@ -1,6 +1,6 @@
 # The fight that starts from the world: true ships in, true damage out
 
-**Order.** The coordinator, 2026-12-23: "make the fight that a player starts from the world yours: from game.html into the fight and back, with the true ships, crew, damage, magazines, wrecks. The world session owns game.html, you own the fight screen. Then the chance that an order is followed." The Maintainer, same day: "ammunition needs to be considered". Reviewed one time (8 MAJOR, 6 MINOR); the repairs are in this text.
+**Order.** The coordinator, 2026-12-23: "make the fight that a player starts from the world yours: from game.html into the fight and back, with the true ships, crew, damage, magazines, wrecks. The world session owns game.html, you own the fight screen. Then the chance that an order is followed." The Maintainer, same day: "ammunition needs to be considered". Plan reviewed one time (8 MAJOR, 6 MINOR), code one time (3 MAJOR, 8 MINOR); the repairs are in, and have no review of their own.
 
 **Problem** (code of cc60e2c4).
 1. `fightView()` in `game-fight.js` ignores the data of both ships. It builds the start ship new and arms the enemy from its hull. Lost for the fight: the own design, the crew, research, hunger, pirate modules.
@@ -15,15 +15,16 @@
 - Strength of an enemy: one switch, `SOFT_ENEMIES` in `play-world.js`. **It is on**: level 1 and the weak arms of `ARMS` (`game-arena.js`), a temporary step until the common balance pass (the coordinator, 2026-12-23). Measured with `world-odds.mjs`, 40 fights each, open space: with the switch off the start ship wins 0% against all 16 small enemies, by auto and by hand. So none is fair with its true level. On: auto 5 to 88%, the captain by hand 100% against 14 of 16, and an escape is all or nothing, because each fight starts at one fixed distance.
 - Asked from other sessions: world: `setup: () => g.setup(fighter)` and a line for `join-fight.js` (`after`: yard, pirates, research, crew). Yard and pirates: skip a ship that has `parts` already (pirates keep the style). Until these lines are there, `game-fight.js` does the same in the page, without the systems for the enemy.
 - `arena()` and `result()` of the movement session (`game-arena.js`) stay the base: the field of the hex, and what lies there after the fight. `open(ctx, { place, own, foe, done })` in `show-field.js` takes that place and two finished ships. An id of a place still works, for the show room.
-- The picture: an own ship is raised from its design, others from their model. The order of parts is NOT the same (42 of 53 hulls differ), so `sim` goes to the part of the same kind within 1 m. A part that `armed()` added has no picture. A model part without a partner stops the fight with a clear error.
+- The picture: an own ship is raised from its design, others from their model. The order of parts is NOT the same (42 of 53 hulls differ), so `sim` goes to the part of the same kind within 1 m. A part that `armed()` added has no picture. Checked in review: on all 53 hulls each part of the model finds its partner. A hull that the player took, and a yard ship that pirates stole, have their own model too.
 
 **Out**, to `done(battle)` and `fight.end`: as today, and the nevenite of an escape, which nobody pays now. New file `join-fight.js`:
 - First version: only the ship of the player keeps damage for each part (system id `damage`). Enemies keep `wear`, as today.
-- `look()`: `[number, hurt]` for each changed part. The entry also holds hull, design text and wear after the fight. When hull or design differ, it is dropped. A repair pays the worst part first, and a destroyed part works again only when all of it is paid. `gone` is never set on a yard ship.
+- `look()`: `[number, hurt]` for each changed part. The entry also holds hull, design text and wear after the fight. When hull or design differ, it is dropped. A repair pays the hurt parts first, then the destroyed ones, and a destroyed part works again only when all of it is paid. Wear from a storm or a job comes on top, the same for each part. `gone` is never set on a yard ship.
 - A ship without an entry starts with hurt = wear x .5 on each part, and wear after a fight = share of lost parts x 1.6, both as before.
 - Magazines: `ship.ammo = { missiles, slugs }` from `join-supply.js` (economy session): what is loaded. No number = full. `battle.sides[k].slugs` and the stock of each cell are what is left; the economy reads them.
 - Wrecks: `salvage.look()` reads the battle already, now with the true ship.
-- Screen: "Go on" only. It names lost parts, dead people and missiles used.
+- Screen: "Go on" only. It names lost parts, people who are down and missiles used. Who is dead decides the crew system later.
+- Open, with the economy session: a ship that has only railguns and no slug left counts as having no weapon, so it loses the fight and becomes a wreck.
 
 **Then: the chance that an order is followed**, with `loyal.js`: see `westerlund-group.md`. The own crew first, because a world fight has one ship on each side.
 
