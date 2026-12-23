@@ -205,3 +205,176 @@ test('AG-D2: campaign daily cost turns host back when stores empty, and multi-fl
   onDone(C2, { id: 'c7', won: false, f: 'exu' });
   assert.equal(C2.great.plans.y1, undefined);
 });
+
+import { GREAT_WAR } from './game-war.js';
+
+test('AG-D3: siege waits until year 1.5, drops capital to 0, balances loot/burn, moves home, and protects story faction', () => {
+  const g = create({ seed: 3, systems: fullSystems, guard: true });
+  g.days(5);
+  const V = g.w.sys.war, H = V.home, C = g.w.sys.leaders.C;
+  const att = 'gfd', def = 'exu', target = H[def];
+  g.x('test').stand(att, def, -100 - (g.w.standing[pair(att, def)] || 0), 'test');
+  const m = Object.values(V.fleets).find((f) => f.f === att && f.at);
+  assert.ok(m);
+  // Move attacker fleet directly to defender seat with hp=.35
+  m.at = target; m.goal = target; m.route = []; m.task = 'campaign'; m.camp = 'c3'; m.until = g.w.day;
+  for (const s of m.ships) g.w.ships[s].at = target;
+  V.works[target].hp = 0.35;
+  g.w.sys.leaders.orders[att] = { ...(g.w.sys.leaders.orders[att] || {}), great: { id: 'c3', role: 'lead', foe: def, aim: target, rally: H[att], stage: 'march' } };
+  C.great = { scars: {}, last: {}, lastSys: {}, lastAll: -9999, plans: { y1: { id: 'c3', f: att, foe: def, aim: target, rally: H[att], sys: 'y1', allies: [], stage: 'march', day: 1, march: 1, marchDay: 1, sure: 0.8, seen: [], aimKnown: [], answer: null } }, n: 3, count: 1 };
+
+  // Remove defender fleets at target so siege test is uninterrupted
+  for (const fm of Object.values(V.fleets)) if (fm.f === def && fm.at === target) delete V.fleets[fm.id];
+  // Before year 1.5, seat does not drop below .35
+  V.works[target].last = g.w.day;
+  g.days(3);
+  assert.equal(V.works[target].hp, 0.35);
+  assert.equal(g.ask('war', 'siege', { at: target }), null);
+
+  // Advance clock to year 1.5 and run siege until seat.fall with a fresh heavy host
+  g.w.day = GREAT_WAR.siegeDay;
+  g.w.sys.leaders.C.great = { scars: {}, last: {}, lastSys: {}, lastAll: GREAT_WAR.siegeDay, plans: { y1: { id: 'c3', f: att, foe: def, aim: target, rally: H[att], sys: 'y1', allies: [], stage: 'march', day: GREAT_WAR.siegeDay, march: GREAT_WAR.siegeDay, marchDay: GREAT_WAR.siegeDay, sure: 0.8, seen: [], aimKnown: [], answer: null } }, n: 3, count: 1 };
+  const fresh = Array.from({ length: 10 }, () => g.x('test').ship({ hull: 'gfd-A-ship3', own: att, at: target, crew: 20, tags: ['can:fight'] }));
+  m.ships = fresh;
+  m.at = target; m.goal = target; m.route = []; m.task = 'campaign'; m.camp = 'c3'; m.until = g.w.day;
+  V.fleets[m.id] = m;
+  for (const fm of Object.values(V.fleets)) if (fm.f !== att && fm.at === target) delete V.fleets[fm.id];
+  V.works[target].last = g.w.day;
+  for (const [g0, kg] of [['nevenite', 1e5], ['supplies', 1e8], ['fuel', 1e8]]) g.x('test').make(H[att], g0, kg, 'test');
+  g.w.sys.leaders.orders[att] = { ...(g.w.sys.leaders.orders[att] || {}), great: { id: 'c3', role: 'lead', foe: def, aim: target, rally: H[att], stage: 'march' } };
+  const falls = [];
+  g.hear = (e) => { if (e.kind === 'seat.fall') falls.push(e); };
+  g.days(1);
+  assert.ok(g.ask('war', 'siege', { at: target }), `asks.siege should report active siege (hp=${V.works[target].hp}, task=${m.task}, ships=${m.ships.length})`);
+  for (let d = 0; d < 60 && !falls.length; d++) {
+    // Keep attacker supplied and target clear during the synthetic siege test
+    for (const fm of Object.values(V.fleets)) {
+      if (fm.f === att && fm.at === target) fm.until = g.w.day;
+      if (fm.f !== att && fm.at === target) delete V.fleets[fm.id];
+    }
+    g.days(1);
+  }
+  assert.equal(falls.length, 1, `seat.fall should fire (hp=${V.works[target].hp}, task=${m.task}, siege=${JSON.stringify(g.ask('war', 'siege', { at: target }))})`);
+  assert.equal(falls[0].f, def);
+  assert.equal(falls[0].by, att);
+  assert.equal(g.ask('war', 'siege', { at: target }), null, 'siege should clear after fall');
+  assert.ok(g.balance() < 1e-9, 'loot and burn must keep books in balance');
+  const Cafter = g.w.sys.leaders.C;
+  assert.equal(Cafter.great.scars[def] > g.w.day, true, 'seat.fall should record revenge scar');
+  assert.ok(g.ask('war', 'home', { f: def }) !== target || g.w.places[target].own === def, 'government moved or stayed as vassal');
+  assert.deepEqual(Object.keys(g.w.sys.leaders.people).sort(), Object.keys(Cafter.L).sort(), 'people and C.L stay matched');
+});
+
+test('AG-D3: protected faction never ends, and extinction emits faction.end cleanly', () => {
+  const g = create({ seed: 4, systems: fullSystems, guard: true });
+  g.days(5);
+  assert.equal(g.ask('leaders', 'protected', { f: 'nmb' }), true);
+  assert.equal(g.ask('leaders', 'protected', { f: 'mma' }), false);
+  const V = g.w.sys.war;
+  // Force mma with zero other places, zero free places, zero allies -> faction.end
+  const target = V.home.mma;
+  for (const [p, P] of Object.entries(g.w.places)) {
+    if (p !== target && P.kind !== 'gate' && (!P.own || P.own === 'mma')) P.own = 'gfd';
+  }
+  const m = Object.values(V.fleets).find((f) => f.f === 'gfd' && f.at);
+  assert.ok(m);
+  m.at = target; m.goal = target; m.route = []; m.task = 'campaign'; m.camp = 'c8';
+  for (const s of m.ships) g.w.ships[s].at = target;
+  for (const fm of Object.values(V.fleets)) if (fm.f === 'mma' && fm.at === target) delete V.fleets[fm.id];
+  V.works[target].hp = 0.01;
+  V.works[target].last = GREAT_WAR.siegeDay + 1;
+  g.w.day = GREAT_WAR.siegeDay + 1; m.until = g.w.day;
+  g.w.sys.leaders.orders.gfd = { ...(g.w.sys.leaders.orders.gfd || {}), great: { id: 'c8', role: 'lead', foe: 'mma', aim: target, rally: V.home.gfd, stage: 'march' } };
+  const ends = [];
+  g.hear = (e) => { if (e.kind === 'faction.end') ends.push(e); };
+  g.days(1);
+  const Cafter = g.w.sys.leaders.C;
+  assert.equal(ends.length, 1, 'faction.end should fire when no continuation exists');
+  assert.equal(ends[0].f, 'mma');
+  assert.equal(g.ask('war', 'home', { f: 'mma' }), null);
+  assert.ok(Cafter.great.ended.includes('mma'));
+  assert.equal(Object.values(Cafter.L).filter((L) => L.f === 'mma').length, 0);
+  assert.deepEqual(Object.keys(g.w.sys.leaders.people).sort(), Object.keys(Cafter.L).sort());
+  assert.ok(g.balance() < 1e-9);
+});
+
+import { questStep, seat } from './leaders-rise.js';
+import { CAMPAIGN } from './leaders-data.js';
+import { run as runLeaders } from './join-leaders.js';
+
+test('AG-D3 regression: protected fallback never steals another faction capital or player holding', () => {
+  const g = create({ seed: 5, systems: fullSystems, guard: true });
+  g.days(5);
+  const V = g.w.sys.war, target = V.home.nmb;
+  // Make every non-gate place either another faction's capital or owned by 'me'
+  const otherHomes = new Map(Object.entries(V.home).filter(([f]) => f !== 'nmb').map(([f, h]) => [f, h]));
+  for (const [p, P] of Object.entries(g.w.places)) {
+    if (p !== target && P.kind !== 'gate' && ![...otherHomes.values()].includes(p)) P.own = 'me';
+  }
+  const m = Object.values(V.fleets).find((f) => f.f === 'mma' && f.at);
+  assert.ok(m);
+  m.at = target; m.goal = target; m.route = []; m.task = 'campaign'; m.camp = 'c9';
+  for (const s of m.ships) g.w.ships[s].at = target;
+  for (const fm of Object.values(V.fleets)) if (fm.f !== 'mma' && fm.at === target) delete V.fleets[fm.id];
+  V.works[target].hp = 0.01;
+  V.works[target].last = GREAT_WAR.siegeDay + 1;
+  g.w.day = GREAT_WAR.siegeDay + 1; m.until = g.w.day;
+  g.w.sys.leaders.orders.mma = { ...(g.w.sys.leaders.orders.mma || {}), great: { id: 'c9', role: 'lead', foe: 'nmb', aim: target, rally: V.home.mma, stage: 'march' } };
+  g.days(1);
+  // Every other faction's home stays untouched and no player holding was stolen
+  for (const [f, h] of otherHomes) assert.equal(V.home[f], h, `${f} home must not be stolen`);
+  assert.equal(g.ask('war', 'home', { f: 'nmb' }), target, 'protected nmb keeps its own seat when no safe non-home site exists');
+  assert.equal(Object.values(g.w.places).some((P) => P.own === 'me'), true, 'player holdings untouched');
+});
+
+test('AG-D4: player sees plan news, warns enemy, joins, supplies with balanced books, and starts campaign from office', () => {
+  const g = create({ seed: 6, systems: fullSystems, guard: true, options: { mode: 'campaign' } });
+  g.days(5);
+  const V = g.w.sys.war, H = V.home;
+  // Seed an active muster of exu against gfd and put the player at exu's rally
+  const C0 = g.w.sys.leaders.C;
+  C0.great = { scars: {}, last: {}, lastSys: {}, lastAll: g.w.day, plans: { y1: { id: 'c1', f: 'exu', foe: 'gfd', aim: H.gfd, rally: H.exu, sys: 'y1', allies: [], stage: 'muster', day: g.w.day, march: g.w.day + 60, sure: 0.72, seen: [], aimKnown: [], answer: null } }, n: 1, count: 1 };
+  g.w.sys.leaders.orders.exu = { ...(g.w.sys.leaders.orders.exu || {}), great: { id: 'c1', role: 'lead', foe: 'gfd', aim: H.gfd, rally: H.exu, stage: 'muster' } };
+  // Before seeing, greatView is empty and hides sure/aim
+  assert.deepEqual(g.view().leaders.great, []);
+  // Player spots the muster
+  g.x('test').say('great.seen', { id: 'c1', f: 'exu', by: 'me', place: H.exu, ships: 12 });
+  g.days(1);
+  const gv = g.view().leaders.great;
+  assert.equal(gv.length, 1);
+  assert.equal(gv[0].aim, null, 'unrevealed enemy aim stays hidden');
+  assert.equal('sure' in gv[0], false, 'sure never leaks in view');
+  const planItem = g.view().leaders.hand.find((q) => q.kind === 'plan');
+  assert.ok(planItem, 'player receives plan news when seeing a muster');
+
+  // Warn enemy (gfd) by giving the plan news at gfd's capital
+  g.w.me.at = H.gfd; g.w.ships[g.w.me.ship].at = H.gfd;
+  g.x('test').stand('me', 'gfd', 50 - (g.w.standing[pair('me', 'gfd')] || 0), 'test');
+  const res = g.act('leaders', 'give', { id: planItem.id, to: 'gfd' });
+  assert.ok(res.ok, res.why);
+  assert.ok(g.w.sys.leaders.C.great.plans.y1.seen.includes('gfd'), 'warning adds gfd to seen');
+  assert.ok(g.w.sys.leaders.C.great.plans.y1.aimKnown.includes('gfd'), 'full warning reveals aim to gfd');
+
+  // Join and supply with balanced books
+  const jr = g.act('leaders', 'join', { side: 'exu' });
+  assert.ok(jr.ok && jr.side === 'exu', jr.why);
+  g.x('test').make(g.w.me.ship, 'supplies', 2000, 'test');
+  const sr = g.act('leaders', 'supply', { id: 'c1', good: 'supplies', kg: 1500 });
+  assert.ok(sr.ok && sr.kg === 1500, sr.why);
+  assert.ok(g.balance() < 1e-9);
+
+  // Office decree 'great'
+  const g2 = create({ seed: 7, systems: fullSystems, guard: true, options: { mode: 'campaign' } });
+  g2.days(3);
+  for (const k of CAMPAIGN.gfd) assert.ok(runLeaders(g2.w, g2.w.sys.leaders, g2.x('leaders'), 'gfd', (C) => questStep(C, 'gfd', { binds: k, choice: 'yes' })));
+  assert.ok(runLeaders(g2.w, g2.w.sys.leaders, g2.x('leaders'), 'gfd', (C, war) => seat(C, war, 'gfd')).ok);
+  const H2 = g2.w.sys.war.home;
+  g2.x('test').stand('gfd', 'exu', -100 - (g2.w.standing[pair('gfd', 'exu')] || 0), 'test');
+  g2.x('test').make(H2.gfd, 'plate', 1e9, 'test');
+  g2.days(1);
+  const dr = g2.act('leaders', 'decree', { kind: 'great', with: 'exu' });
+  assert.ok(dr.ok, dr.why);
+  assert.equal(g2.view().leaders.great.length, 1);
+  assert.equal(g2.view().leaders.great[0].f, 'gfd');
+  assert.ok(g2.balance() < 1e-9);
+});

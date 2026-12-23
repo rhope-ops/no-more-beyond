@@ -4,7 +4,7 @@
 // Numbers in GREAT are samples; game-war.js keeps exact legacy courage - .1 and 2-fleet pairing when no leaders/great orders exist.
 import { STYLE } from './intel-data.js';
 import { might } from './intel.js';
-import { head, policy, rnd, clamp, tell, sum } from './leaders.js';
+import { head, policy, rnd, clamp, tell, sum, leaders, leave, drop } from './leaders.js';
 import { pair } from './leaders-know.js';
 import { lead } from './leaders-kilo.js';
 import { push } from './leaders-sides.js';
@@ -54,6 +54,9 @@ export const GREAT = {
   dayNev: 10,         // daily cost per ship away from home on campaign (kg)
   daySup: 1e4,
   dayFuel: 2e4,
+  // Capitals that fall (Step C)
+  siegeAimDay: 450,   // prefer enemy capitals after day 450 so sieges occur from year 1.5
+  headDie: .3,        // chance the head dies when the capital falls
 };
 
 const round3 = (n) => Math.round(n * 1000) / 1000;
@@ -123,9 +126,7 @@ function hostPower(war, f, allies = [], boost = 1.6) {
 
 const odds = (a, b) => round3((a * a) / (a * a + b * b));
 
-function siteOf(war, id) {
-  return id != null ? war.sites?.[id] || null : null;
-}
+const isEnded = (C, f) => !!C.great?.ended?.includes(f);
 
 function chooseAim(C, war, f, foe, busySys) {
   const sites = (war.sites || []).filter((s) => s && s.own === foe && !busySys.has(s.system));
@@ -134,7 +135,7 @@ function chooseAim(C, war, f, foe, busySys) {
   const kilo = C.kilo?.all ? Object.values(C.kilo.all).find((q) => q.holder === foe && q.stage >= 3) : null;
   const score = (s) => {
     let v = (s.metal || 0) + (s.nev || 0) * 15;
-    if (s.i === foeHome) v += 50;
+    if (s.i === foeHome) v += C.day >= GREAT.siegeAimDay ? 120 : 50;
     if (s.gate) v += 30;
     if (kilo && s.i === kilo.place) v += 40;
     return v;
@@ -145,7 +146,7 @@ function chooseAim(C, war, f, foe, busySys) {
 function pickAllies(C, war, f, foe, busyF) {
   const out = [];
   for (const g of C.fs) {
-    if (g === f || g === foe || busyF.has(g) || !war.F?.[g]?.home) continue;
+    if (g === f || g === foe || busyF.has(g) || isEnded(C, g) || !war.F?.[g]?.home) continue;
     const T = C.ties?.[pair(f, g)];
     if (!T) continue;
     const isVassal = T.kind === 'vassal' && T.a === f;
@@ -162,26 +163,26 @@ function tryStart(C, war, G) {
   const busyF = new Set();
   for (const p of Object.values(G.plans)) { busyF.add(p.f); busyF.add(p.foe); for (const a of p.allies || []) busyF.add(a); }
   const cands = C.fs.filter((f) => {
-    if (busyF.has(f) || !war.F?.[f]?.home || STYLE[f]?.peace) return false;
+    if (busyF.has(f) || isEnded(C, f) || !war.F?.[f]?.home || STYLE[f]?.peace) return false;
     if (C.office?.f === f && C.office.how !== 'apart') return false;
     if ((C.weary?.[f] || 0) >= GREAT.maxWeary) return false;
     if ((G.last[f] ?? -GREAT.cooldown) + GREAT.cooldown > C.day) return false;
     if ((war.F[f].plate || 0) < GREAT.minPlate) return false;
     if ((war.F[f].ships || 0) < 5) return false;
-    return [...(war.foes?.[f] || [])].some((g) => C.fs.includes(g) && !busyF.has(g));
+    return [...(war.foes?.[f] || [])].some((g) => C.fs.includes(g) && !isEnded(C, g) && !busyF.has(g));
   });
   for (const f of cands.sort((a, b) => (war.F[b].ships || 0) - (war.F[a].ships || 0) || (a < b ? -1 : 1))) {
-    const foes = [...(war.foes[f] || [])].filter((g) => C.fs.includes(g) && !busyF.has(g) && war.F?.[g]?.home);
+    const foes = [...(war.foes[f] || [])].filter((g) => C.fs.includes(g) && !isEnded(C, g) && !busyF.has(g) && war.F?.[g]?.home);
     if (!foes.length) continue;
     const T = policy(C, f).toward || {};
     const { dare } = risk(C, war, f);
-    // Prioritize most-hated enemy with an available target site.
-    let pick = null;
-    for (const foe of foes.sort((a, b) => (T[a] ?? 0) - (T[b] ?? 0) || (a < b ? -1 : 1))) {
-      const aim = chooseAim(C, war, f, foe, busySys);
-      if (aim) { pick = { foe, aim }; break; }
-    }
-    if (!pick) continue;
+    // Weight enemies by hate (and skip recently fallen seats when other foes exist) so factions do not dogpile mma.
+    const scored = foes.map((g) => ({ g, aim: chooseAim(C, war, f, g, busySys), w: Math.max(.05, -(T[g] ?? 0)) * ((C.great?.scars?.[g] || 0) > C.day ? .25 : 1) })).filter((q) => q.aim);
+    if (!scored.length) continue;
+    const totalW = sum(scored, (q) => q.w);
+    let roll = rnd(C, 'great', 'foe', C.day, f) * totalW, pick = scored[scored.length - 1];
+    for (const q of scored) if ((roll -= q.w) <= 0) { pick = { foe: q.g, aim: q.aim }; break; }
+    if (!pick.foe) pick = { foe: pick.g, aim: pick.aim };
     const sys = pick.aim.system || 'y1';
     if (busySys.has(sys)) continue;
     const allies = pickAllies(C, war, f, pick.foe, busyF);
@@ -289,6 +290,21 @@ function advancePlans(C, war, G) {
   }
 }
 
+export function onSeatFall(C, { f, by }) {
+  noteSeat(C, f);
+  const H = head(C, f);
+  if (H && rnd(C, 'fall', C.day, f) < GREAT.headDie) leave(C, H, 'fell with the capital');
+  tell(C, f, 'seat', `${f}'s capital fell to ${by}.`, by);
+}
+
+export function onFactionEnd(C, { f, by }) {
+  const G = state(C);
+  (G.ended ??= []);
+  if (!G.ended.includes(f)) G.ended.push(f);
+  for (const L of leaders(C, f)) drop(C, L);
+  tell(C, f, 'end', `${f} has fallen to ${by}.`, by);
+}
+
 function publish(C, war, G) {
   clearGreat(war, C.fs);
   for (const p of Object.values(G.plans)) {
@@ -301,7 +317,6 @@ function publish(C, war, G) {
       const aim = role === 'strike' ? p.rally : (p.aimKnown?.includes(p.foe) ? p.aim : war.F[p.foe].home);
       war.F[p.foe].orders = { ...war.F[p.foe].orders, great: { id: p.id, role, foe: p.f, aim, rally: war.F[p.foe].home, stage: p.stage, sys: p.sys, maxHost: GREAT.maxHost } };
     }
-    void siteOf;
   }
 }
 
@@ -312,9 +327,96 @@ export function step(C, war) {
   if (C.day % GREAT.every === 0 && war.sites?.length) tryStart(C, war, G);
   for (const f of C.fs) {
     const F = war.F?.[f];
-    if (!F) continue;
+    if (!F || isEnded(C, f)) continue;
     const { dare } = risk(C, war, f);
     F.orders = { ...F.orders, dare };
   }
   publish(C, war, G);
+}
+
+// ---- Player interaction (Step D): view, warn via plan news, join, supply, and office decree `great`
+export function greatView(C) {
+  const G = C.great;
+  if (!G?.plans) return [];
+  const off = C.office && C.office.how !== 'apart' ? C.office.f : null;
+  const out = [];
+  for (const p of Object.values(G.plans)) {
+    const leadMine = off && (p.f === off || p.allies?.includes(off));
+    const foeMine = off && p.foe === off && p.seen?.includes(off);
+    const seenMe = p.seen?.includes('me') || p.aimKnown?.includes('me');
+    if (!leadMine && !foeMine && !seenMe) continue;
+    const knowsAim = !!(leadMine || p.aimKnown?.includes('me') || (foeMine && p.aimKnown?.includes(off)));
+    out.push({
+      id: p.id, f: p.f, foe: p.foe, stage: p.stage, rally: p.rally,
+      aim: knowsAim ? p.aim : null, march: p.march,
+      joined: G.joined?.id === p.id ? G.joined.side : null,
+    });
+  }
+  return out;
+}
+
+export function warn(C, { ref, to, full = true }) {
+  const G = C.great;
+  if (!G?.plans || !to) return false;
+  let hit = false;
+  for (const p of Object.values(G.plans)) {
+    if (p.id !== ref) continue;
+    if (!p.seen.includes(to)) p.seen.push(to);
+    if (full && !(p.aimKnown ??= []).includes(to)) p.aimKnown.push(to);
+    hit = true;
+  }
+  return hit;
+}
+
+export function joinPlan(C, war, { side, at }) {
+  const G = state(C);
+  if (!side || !C.fs.includes(side)) return { ok: false, why: 'Name a faction.' };
+  const p = Object.values(G.plans).find((q) => q.f === side || q.allies?.includes(side) || q.foe === side);
+  if (!p) return { ok: false, why: 'There is no active campaign for them.' };
+  const known = p.seen?.includes('me') || p.aimKnown?.includes('me') || (C.office?.f && [p.f, p.foe, ...(p.allies || [])].includes(C.office.f));
+  if (!known) return { ok: false, why: 'You know of no such campaign.' };
+  const role = p.foe === side ? 'defend' : p.f === side ? 'lead' : 'ally';
+  G.joined = { id: p.id, side, role, at: p.stage === 'muster' ? p.rally : p.aim };
+  if (C.out) C.out.push(['great.join', { id: p.id, side, role, place: G.joined.at }]);
+  void at; void war;
+  return { ok: true, id: p.id, side, role, place: G.joined.at };
+}
+
+export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000 }) {
+  const G = state(C);
+  const p = Object.values(G.plans).find((q) => q.id === id);
+  if (!p) return { ok: false, why: 'There is no such campaign.' };
+  if (!['supplies', 'fuel', 'nevenite'].includes(good)) return { ok: false, why: 'A host needs supplies, fuel or nevenite.' };
+  if (!Number.isFinite(kg) || kg <= 0) return { ok: false, why: 'Name a positive amount.' };
+  const to = war.F?.[p.f]?.home;
+  if (!to) return { ok: false, why: 'They have no seat to supply.' };
+  return { ok: true, id: p.id, f: p.f, to, good, kg };
+}
+
+export function greatCheck(C, war, f, q) {
+  if (!C.office || C.office.f !== f || C.office.how === 'apart') return 'You lead no fleet.';
+  const foe = q.with;
+  if (!foe || !C.fs.includes(foe) || !war.foes?.[f]?.has(foe)) return 'You are not at war with them.';
+  if (isEnded(C, f) || isEnded(C, foe)) return 'That power is gone.';
+  if ((war.F?.[f]?.plate || 0) < GREAT.minPlate) return 'Not enough plate to start a campaign.';
+  const G = state(C), busy = new Set(Object.keys(G.plans));
+  const aim = q.place != null ? war.sites?.[q.place] : chooseAim(C, war, f, foe, busy);
+  if (!aim || aim.own !== foe) return 'Name a place that they hold.';
+  if (busy.has(aim.system || 'y1')) return 'There is a campaign in that star system already.';
+  return null;
+}
+
+export function greatDecree(C, war, f, q) {
+  const G = state(C), foe = q.with, busy = new Set(Object.keys(G.plans));
+  const aim = q.place != null ? war.sites?.[q.place] : chooseAim(C, war, f, foe, busy);
+  if (!aim) return { ok: false, why: 'No target found.' };
+  const sys = aim.system || 'y1', busyF = new Set();
+  const allies = pickAllies(C, war, f, foe, busyF);
+  const sure = odds(hostPower(war, f, allies, 1.6), believed(C, war, f, foe));
+  const id = `c${++G.n}`;
+  G.plans[sys] = { id, f, foe, aim: aim.i, rally: war.F[f].home, sys, allies, stage: 'muster', day: C.day, march: C.day + GREAT.musterMin, sure, seen: ['me'], aimKnown: ['me'], answer: null };
+  G.last[f] = C.day; G.lastSys[sys] = C.day; G.lastAll = C.day; G.count++;
+  tell(C, f, 'campaign', `${f} begins to muster against ${foe}.`);
+  publish(C, war, G);
+  return { ok: true, id };
 }
