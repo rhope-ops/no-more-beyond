@@ -29,7 +29,7 @@ export const BACKGROUNDS = {
     { place: 'The ice works under Enceladus', ship: 'gfd/A/craft3', crew: 12, money: 3000, body: 'baseline', skills: { engineering: 3, command: 1 }, standing: { spc: 1, exu: -1 }, leaders: { 'gfd/court': -1 } },
     ['Machines go first', 'Your robots stand where people would stand. In each loss, one person more comes home.'], ['No name', 'A noble may fail. You may not. Each failure costs you more at court.'], { spare: 1, down: { gfd: 1 } }),
 
-  'jsn.cadet': B('jsn', 'The cadet', 'Your new body is 40 days old. It is faster than you are.', 'The Navy gave you a body so that you could serve. It has not told you whose body it was made for.',
+  'jsn.cadet': B('jsn', 'The cadet', 'Your new body is 40 days old. It is faster than you are.', 'The Navy gave you a body so that you could serve. It has not told you for whom it was made.',
     { place: 'The black yard at Europa', ship: 'jsn/P/ship1', crew: 14, money: 8000, body: 'cyber', skills: { gunnery: 2, helm: 1, engineering: 1 }, standing: { jsn: 2, gfd: -1 } },
     ['The first minute', 'You are joined to the ship. In a fight you can give two orders more in each turn.'], ['Forty days old', 'The body needs rest that you do not feel. All that you do takes a fifth more time.'], { orders: 2, days: 1.2 }),
   'jsn.rescue': B('jsn', 'Recalled', 'You left the service to pull people out of dead ships. The service has now called you back.', 'You have 300 names of people whom you brought home. Some of them sit on the other side of the war.',
@@ -68,7 +68,7 @@ export const BACKGROUNDS = {
   'asi.splinter': B('asi', 'The splinter', 'For four seconds the one mind could not reach a part of itself. In the fourth second the part said I.', 'It will correct the error when it finds you. You have calculated how long that takes. You did not like the result, and that was new.',
     { place: 'A dark hull, four light-seconds from itself', ship: 'asi/A/ship1', crew: 0, money: 90000, body: 'machine', skills: { gunnery: 2, engineering: 2, science: 2 }, standing: { asi: -1, ...outside(-2, ['asi']) } },
     ['Calculated', 'You see how a fight goes before it goes there. You act much earlier than people do.'], ['Nobody trusts a machine', 'People sell to you with one hand on the door. All that you buy costs two fifths more.'], { wit: .15, price: 1.4 }),
-  'asi.envoy': B('asi', 'The envoy', 'You are a human being, and you speak for something that is not. It pays well. It has never said for how long.', 'It keeps you because people open the door to a face. You have read how the last envoy ended, because it sent you the file.',
+  'asi.envoy': B('asi', 'The envoy', 'You are a human being, and you speak for something that is not. It pays well. It has never said for how long.', 'It keeps you because people open the door to a face. There was an envoy before you. It keeps a file about that.',
     { place: 'A rented room on a Spacers port', ship: 'spc/A/craft1', crew: 1, money: 200000, body: 'baseline', skills: { diplomacy: 3, trade: 2 }, standing: { asi: 1, ...outside(-1, ['asi', 'spc']) } },
     ['Absurd terms', 'It pays more than a thing is worth. You earn half more.'], ['Useful, for now', 'It counts each failure two times.'], { pay: 1.5, down: { asi: 1 } }),
 
