@@ -39,7 +39,7 @@ export class Game {
   put(H, g, kg) { const n = (H[g] || 0) + kg; if (n < EPS) { this.book(g, 'used', n); delete H[g]; } else H[g] = n; }
 
   x(id) {
-    if (this.tools.has(id)) return this.tools.get(id); const { w } = this, me = this, seed = hash(word(id), w.seed), say = (kind, data = {}) => { me.queue.push({ kind, day: w.day, ...data }); if (me.queue.length > LIMIT) throw new Error(`More than ${LIMIT} events wait. The last one: ${kind} from ${id}`); return true; };
+    if (this.tools.has(id)) return this.tools.get(id); const { w } = this, me = this, seed = hash(word(id), w.seed), say = (kind, data = {}) => { if ('kind' in data || 'day' in data) throw new Error(`${id} says ${kind} with a field kind or day. The core needs these names`); me.queue.push({ kind, day: w.day, ...data }); if (me.queue.length > LIMIT) throw new Error(`More than ${LIMIT} events wait. The last one: ${kind} from ${id}`); return true; };
     const x = {
       // r(): the next roll of today. r(key): a roll that depends only on the day and the key, so a roll more or less somewhere else does not move it
       r: (key) => { if (key != null) return hash(hash(seed, w.day), word(String(key))) / 4294967296; const n = w.dice[id] = (w.dice[id] || 0) + 1; return hash(hash(seed, w.day), n) / 4294967296; },
@@ -53,11 +53,11 @@ export class Game {
       pay: (from, to, cr, why = '') => { if (!good(cr) || (from != null && (w.money[from] || 0) < cr)) return false; cr = Math.round(cr); if (from != null) w.money[from] -= cr; else me.book('credits', 'made', cr); if (to != null) w.money[to] = (w.money[to] || 0) + cr; else me.book('credits', 'used', cr); if (from === 'me' || to === 'me') say('pay', { from, to, credits: cr, why }); return true; },
       // ---- ships
       ship: ({ hull, own, at, crew = 0, mods = [], hold = {}, wear = 0, state = 'fit', tags = [], name }) => { if (!hull || !own || !me.spot(at) || !good(crew) || !good(wear) || !Array.isArray(mods) || Object.values(hold).some((n) => !good(n))) return false; const s = me.id('s'); w.ships[s] = { hull, own, at, crew, mods: [...mods], hold: {}, wear, state, tags: [...tags], ...(name && { name }) }; for (const g in hold) x.make(s, g, hold[g], 'with the ship'); say('ship.made', { ship: s, at, own }); return s; },
-      go: (s, to, days) => { const S = w.ships[s]; if (!S || S.at == null || !me.spot(to) || S.state === 'wreck' || !good(days)) return false; say('leave', { ship: s, at: S.at, to }); S.from = S.at; S.at = null; S.to = to; S.due = w.day + days; if (w.me.ship === s) w.me.at = null; return true; },
+      go: (s, to, days) => { const S = w.ships[s]; if (!S || S.at == null || !me.spot(to) || S.state === 'wreck' || S.state === 'yard' || !good(days)) return false; say('leave', { ship: s, at: S.at, to }); S.from = S.at; S.at = null; S.to = to; S.due = w.day + days; if (w.me.ship === s) w.me.at = null; return true; },
       fit: (s, mods) => { const S = w.ships[s]; if (!S || !Array.isArray(mods)) return false; S.mods = [...mods]; return true; },
       harm: (s, wear) => { const S = w.ships[s]; if (!S || !good(wear)) return false; S.wear = Math.min(1, S.wear + wear); say('ship.hurt', { ship: s, wear: S.wear }); return true; },
       mend: (s, wear) => { const S = w.ships[s]; if (!S || !good(wear)) return false; const was = S.wear; S.wear = Math.max(0, S.wear - wear); if (was > 0 && !S.wear) say('ship.fixed', { ship: s, at: S.at }); return true; },
-      lose: (s, why, { by = null, pods = false } = {}) => { const S = w.ships[s]; if (!S || S.state === 'wreck') return false; const own = S.own; if (S.at == null) { S.at = S.from; } S.state = 'wreck'; S.crew = 0; S.since = w.day; delete S.to; delete S.due; delete S.from; say('ship.lost', { ship: s, own, at: S.at, by, pods: !!pods, why }); return true; },
+      lose: (s, why, { by = null, pods = false } = {}) => { const S = w.ships[s]; if (!S || S.state === 'wreck') return false; const own = S.own; if (S.at == null) { S.at = S.from; } S.state = 'wreck'; S.crew = 0; S.since = w.day; delete S.to; delete S.due; delete S.from; say('ship.lost', { ship: s, hull: S.hull, own, at: S.at, by, pods: !!pods, why }); return true; },
       scrap: (s) => { const S = w.ships[s]; if (!S || w.me.ship === s) return false; /* the player's ship first has to be lost */ for (const g in S.hold) me.book(g, 'used', S.hold[g]); delete w.ships[s]; return true; },
       // ---- places, people, owners
       system: ({ name, ...more }) => { const y = me.id('y'); w.systems[y] = { name, near: [], ...more }; return y; },

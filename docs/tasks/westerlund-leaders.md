@@ -68,20 +68,21 @@
 
 **Designs.** (1) The war system decides by standing alone (friends free, neutrals pay, enemies not): simple, but no leader, side or treaty has a say. (2) A small rule for each gate, set by the leaders of its holder; one question answers for all: may this one pass, and what does it cost. (3) Bargains over each gate one by one, as a market: rich, but nobody can read it. **Choice: 2, with (1) as the rule when no leader has said more.**
 
-**Shape** (`leaders-gates.js`, table `GATES` in `leaders-data.js`, state `C.gates[id]` = { own, link, toll, shut: [factions, or 'me'], since }; `own` is read from the world each day)
-- The gate has the form of the world session: a place with `own` and `link`. A raid on its fort changes the holder; these rules never do that.
-- `pass(C, id, who, { with })` gives { ok, toll, why, by }. Own people, allies, a vassal and its lord, and who has a right of passage: free. At war, or shut by name: no. Others: the toll. The Demiurge hunt: hunters shut their gates to the player when they know.
-- Toll and closing come from the policy of the holder: profit raises the toll, openness lowers it, weariness and fear close. Sides differ: The Purse and Trade want traffic, The Sword and Security want gates shut and new ones. Both feed `taste()` and unrest.
-- Treaties: a right of passage is a clause (`C.passage[pair]`). An alliance has it; a peace can bring it, and the side that wants it more pays for it. Closing a gate to somebody with that right is a breach, as a broken treaty.
-- War aims: a war can name a gate (`C.aims[pair]`). It is chosen when a faction has no gate of its own, or few, or one is shut to it. When the attacker holds it, or after a year without success, its will to peace rises. The war system reads aims and blockades from `orders`: { aims: [gate], block: [gate] }.
-- Decrees of the player in office: toll, shut, let in, passage, aim, blockade. The present votes hold for them. A question to a leader: `passage` for the player, for a time.
-- Money: a toll goes through `x.pay` from the one who passes to the holder. Who cannot pay gets a debt in `C.debts` (one for each faction, as now).
+**Shape** (`leaders-gates.js`, table `GATE` in `leaders-data.js`, state `C.gates[id]` = only what differs from the usual rule: { toll, shut: [names], since })
+- The gate has the form of the world session: a place with `own` and `link`. Raids and forts change the holder in the world; these rules only read `own`. A new holder starts with its usual rule.
+- `pass(C, war, from, to, who)` gives { ok, toll, why, by }. The holder of the far end `to` decides, and there is one toll. A gate without a holder is free. A blockade is a fleet at the near end: it stops exits there, and it is the work of the war, not of this answer.
+- In this order: 1 the own people: free. 2 war: no. For the player "war" is a faction that hunts the player now (`hunts(C)`), or a stance below the row `pass` of the gate table. 3 shut by name: no. 4 a right of passage, an ally, a vassal or its lord: free. 5 all others: the toll.
+- **Assumption, not approved: a toll.** The decision of 2026-12-22 calls gates free; the world plan asks the Maintainer (its question 2). So the toll is one switch, `GATE.toll`; off means free for all who may pass.
+- The usual toll follows the policy of the holder: profit raises it, openness lowers it. Small numbers, so that a trip still pays.
+- Treaties: a right of passage is an own list (`C.passage[pair]` = until day). An alliance has it. It ends with `war` and `free`. Shutting a gate to somebody with that right is a breach: trust falls in all factions as in `turn()`, but no war starts (the loss of trust becomes a function of its own).
+- Decrees: `toll`, `shut`, `admit`, `passage`; the 10 days of rest count for each gate; rows in `taste()` (The Purse and Trade like traffic, The Sword and Security like shut gates) and in `vote()`. A question to a leader: `passage`, for the player and for a time.
+- A toll that the player cannot pay goes on `C.debts[f]`: the sum grows, the day stays; a new debt gets 180 days.
+- Second step, when the war of the world reads `orders`: aims (a war names a gate; when it is taken, or after a year, the will to peace rises) and blockades, both worked out from `C` each day.
 
 **What can go wrong**
-- The player is locked in. Then these ways stay: a toll as a debt, a question to any leader who answers calls, the two ways of the world plan (slip through, work in the port). Test: with all gates shut to the player, at least one of the first two is open in each game, or the system has a port that is not at war with the player.
-- All gates shut for all, and the economy stops: a holder shuts only to enemies and to names, never to everybody.
-- War without end over one gate: an aim ends after a year, and the same pair takes it up again only after another year.
-- A leak: a gate reacts to the player by what its holder knows (`C.sees`, news), not by the truth.
-- The world has no gate with a holder yet (its step 2): the rules run in a stand-in with 6 gates, and the adapter gives an empty list until then.
+- The player is locked in by all. Then the world gives a port with work and an attempt to slip through; here a leader must be able to say yes to `passage`. So a leader who holds a gate always answers a call about passage, for a price, except the Reach and hunters.
+- Nobody can pass and trade stops: `shut` takes names only, never everybody.
+- A leak: a gate knows the player by `C.sees` and news, as each other door.
+- 24 star systems have up to 96 gates: only differences are saved.
 
-**Test.** 40 games: the holder's people and friends pass free, enemies do not; the mean toll is higher under leaders who love profit; a new holder brings its own rule on the same day; a breach of passage counts as a betrayal; wars with an aim end more often in the year in which the aim is reached; no player is locked in; the save stays under 100 KB with 60 gates.
+**Test.** 40 games in a stand-in with 12 gates: own people, friends and rights pass free, enemies and hunters do not; the toll is higher under leaders who love profit (paired seeds, same gate, other leaders); a new holder has its own rule on the same day; a breach costs trust and starts no war; one debt for each faction; a player whom all hate can still buy a passage in each game from at least one holder; the save stays under 100 KB with 96 gates. In the world: the adapter answers `pass`, with an empty list as long as no gate has a holder.
