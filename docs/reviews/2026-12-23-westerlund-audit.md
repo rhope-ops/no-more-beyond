@@ -8,7 +8,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 - **Crew, robots, Precursor things, ports and scenes:** see "The scenes and the people" below.
 - **How:** one judge (Claude) looked at the pictures. It is an opinion, not a measurement. Some bare shapes of the Navy, the CNG and the Xenoforms can be intended.
 - **Result:** 91 models with a doubt: 34 high, 53 medium, 4 low. 25 of them show it also from far.
-- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the models without a draft, 12 on each, the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-7.jpg`: the 77 models with a draft, today and draft side by side, same camera.
+- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the 34 models that had no draft at the audit, 12 on each (20 of them have one now), the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-7.jpg`: 77 of the 78 models with a draft, today and draft side by side, same camera.
 
 | Model | Key | What is wrong | How sure | Also from far | Draft | Sheet |
 |---|---|---|---|---|---|---|
@@ -110,7 +110,7 @@ The ten that look most like a toy of the 34 that had no draft. Same switch and s
 
 | Model | Key | What is new | Triangles today | Draft | Change | Time near | Time whole |
 |---|---|---|---|---|---|---|---|
-| Full Dress | gfd-R-role12 | dust, scratches and seams in the paint, dull brass, service strips, a name plate | 22,132 | 22,160 | 0.1 % | -0.7 % | -0.6 % |
+| Full Dress | gfd-R-role12 | dust, scratches and seams in the paint, dull brass, service strips, a name plate | 22,132 | 22,284 | 0.7 % | -0.7 % | -0.6 % |
 | Surveyor 40 | exu-P-role13 | dark noses, steel clamps in place of yellow blocks, lids and marks | 4,048 | 4,368 | 7.9 % | -1.7 % | -0.4 % |
 | Guest Lecture | uic-A-craft1 | a door with a seal, a window, hinges, a lever and rails | 5,548 | 5,644 | 1.7 % | +0.1 % | +0.6 % |
 | Visiting Scholar | uic-B-craft1 | the same door | 11,252 | 11,348 | 0.9 % | not measured | not measured |
@@ -122,7 +122,7 @@ The ten that look most like a toy of the 34 that had no draft. Same switch and s
 | Loud Uncle | spc-R-role2 | real containers as armor on the gun beams, as on Walk You Home | 46,350 | 47,002 | 1.4 % | -3.0 % | -2.0 % |
 
 - **Time:** same method as above; about 3 % is noise. The time of Victualling Yard is from before the repair below. No time was measured for Visiting Scholar and Shared Findings: they change by less than 1 % in triangles.
-- **Repair after the review:** the floors on one side of each wheel looked inward and stood over the round end of the window; the name plate and the scratches of Full Dress hung in the air. Now the floors have the shape of the arch, and a ray finds the surface of the suit. In the small wheel a level is 3.6 m high. The large wheels have halls with galleries, 5 m (Victualling Yard) and 15 to 19 m (Concourse) apart, because there are hundreds of windows. New test: "decks look out".
+- **Repair after the review:** the floors on one side of each wheel looked inward and stood over the round end of the window; the name plate and the scratches of Full Dress hung in the air. Now the floors have the shape of the arch, and rays find the surface of the suit, and each thing follows its curve in short pieces. The dark blocks in the windows were too near to the glass and flickered; they stand further out now. In the small wheel a level is 3.6 m high. The large wheels have halls with galleries, 5 m (Victualling Yard) and 15 to 19 m (Concourse) apart, because there are hundreds of windows. New test: "decks look out".
 - NOT RUN: a graphics card, Firefox.
 
 ## Drafts of the medium doubts, group 2
@@ -142,9 +142,11 @@ Same switch and same rules. Code: `draft-more.js`. Pictures: `stills/new/audit-d
 | The Long Table | jsn-K-colony1 | plates, recesses and small windows on the slabs, dark as before | 32,232 | 34,536 | 7.1 % | +3.2 % | +2.2 % |
 | Still Water | jsn-K-colony2 | the same | 23,656 | 25,036 | 5.8 % | +1.3 to +1.9 % | +3.0 to +5.3 % |
 
-- **Time:** same method. Still Water is 3 to 5 % slower from far; less detail did not change that, so the cause is not known. The Open Bracket and the colonies were 5 to 9 % slower at first, and got a simpler material.
+- **Time:** same method. Still Water: my runs give +3.0 to +5.3 % from far, the run of the reviewer +2.1 %, so it is at the border of the noise. The Open Bracket and the colonies were 5 to 9 % slower at first, and got a simpler material.
+- **Not Yet Named** (`jsn-K-colony3`) uses the same slabs, so it gets the plates too: 22,208 to 23,348 triangles (+5.1 %), +0.6 % near and +1.2 % whole.
 - **No draft:** four ships and two stations of The Congress and the three ASI stations. Their smooth bodies are decisions of the Maintainer ("seamless, vertical"; "the original design was fine"). The question is row 5e of the waiting list.
-- NOT RUN: a fresh review of this group (open), a graphics card, Firefox.
+- **Repair after the review:** the plates on the sides of Still Water were longer than their box and hung in space.
+- NOT RUN: a graphics card, Firefox.
 
 ## Drafts of the Precursor gates
 
