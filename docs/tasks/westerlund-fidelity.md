@@ -81,5 +81,6 @@
 |---|---|---|
 | Union craft | fighter 3,612, 8,668; shuttle 5,434, about 9,900; tender 6,274, 8,362; probe 3,204, 4,312 | `hulls-union-craft.jpg` |
 | Small Navy boxes | fighter 1,544, 5,912; probe 2,752, 6,592; shuttle 3,008, 6,832; Io 13,532, 19,348; Thebe 17,052, 30,554; Lysithea 26,388, 35,352 | `hulls-navy-small.jpg` |
+| Spacers craft (were over the limit before; +424 to +3,876 each, `lean()` lowers them) | P shuttle 21,808, 24,144; A shuttle 29,496, 31,616; B shuttle 25,256, 27,872; P probe 13,432, 14,616; R probe 15,468, 15,892; tender 23,960, 27,836 | `hulls-spacers-craft.jpg` |
 
 The Navy keeps its black slab: `slab-jsn.js` builds it from armour blocks round a dark core, with two trenches on each long face.
