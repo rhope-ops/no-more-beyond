@@ -9,12 +9,12 @@ export const STEPS = [
 ];
 const WINDOW = 50, HIGH = 8.6, LOW = 5.6, mid = (l) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; }; // ms. The goal is 10 ms for one picture
 export class Governor {
-  constructor(goal = 10, screen = 0) { this.goal = goal; this.screen = Math.max(goal, screen); this.at = 0; this.l = []; this.calm = 0; this.hold = 3; this.changes = 0; }
+  constructor(goal = 10, screen = 0) { this.goal = goal; this.screen = Math.max(goal, screen); this.quick = Math.max(goal * .85, screen * 1.05); this.at = 0; this.l = []; this.calm = 0; this.hold = 3; this.changes = 0; }
   get now() { return STEPS[this.at]; }
   feed(o) {
     this.l.push(o); if (this.l.length < WINDOW) return false; const L = this.l, told = L.filter((x) => x.card != null), script = mid(L.map((x) => x.script)), frame = mid(L.map((x) => x.frame)), k = this.goal / 10, card = told.length > WINDOW / 2 ? mid(told.map((x) => x.card)) : null; this.l = []; this.last = { card, script, frame };
     // without a card time: a picture that comes late although the script is short is the work of the card
-    const slow = card != null ? card > HIGH * k : frame > this.screen * 1.12 && script < frame * .6, busy = script > 7 * k, easy = script < 5 * k && (card != null ? card < LOW * k : frame < this.screen * (this.screen > this.goal ? 1.05 : .85));
+    const slow = card != null ? card > HIGH * k : frame > this.screen * 1.12 && script < frame * .6, busy = script > 7 * k, easy = script < 5 * k && (card != null ? card < LOW * k : frame < this.quick);
     if (slow && this.at < STEPS.length - 1 || busy && this.at < 2) { if (this.up) this.hold = Math.min(40, this.hold * 2); this.up = false; this.at++; this.calm = 0; this.changes++; return true; }
     this.calm = easy ? this.calm + 1 : 0; if (this.calm >= this.hold && this.at) { this.at--; this.calm = 0; this.up = true; this.changes++; return true; } return false;
   }

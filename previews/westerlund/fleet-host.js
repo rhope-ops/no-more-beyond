@@ -1,6 +1,6 @@
 // The damage simulation of a whole fleet, away from the picture. No three.js and no page: it runs in a Worker (fleet-worker.js), or on the page when no Worker is allowed. sim.js and collide.js do the work, unchanged.
 // In (take):   { k: 'class', key, spec, bases, hull, box }        what all ships of a class share
-//              { k: 'ship', id, key, seed, m, v, t0, phase }      m: 16 numbers, where the ship is at time t0. v: its speed. phase: 0 to 1, so that the ships do not all step at one moment
+//              { k: 'ship', id, key, seed, m, v, t0, phase, own } m: 16 numbers, where the ship is at time t0. v: its speed. phase: 0 to 1, so that the ships do not all step at one moment. own: false when another thread has the damage of this ship
 //              { k: 'hit', id, w, r, d, step }                    a weapon goes in at this step. r: 0 to 1 picks the hull cell. The cell is picked here, so a late message never changes the fight: pieces, cells, blasts and fires. Only the way of a flying plate can differ, because a plate sees the broken ships of its own thread and the others as whole
 //              { k: 'drop', id }                                  the ship leaves the battle
 // Out (run):   one packet { f, n, ev } for all steps up to time t. f and n are flat lists, so they move between threads without a copy; give() takes them back. The page reads them with read()
@@ -26,7 +26,7 @@ export class Host {
   constructor() { this.kinds = new Map(); this.ships = new Map(); this.solids = new FleetSolids(); this.pool = []; this.t = 0; this.late = 0; this.from = 0; }
   take(o) {
     if (o.k === 'class') { this.kinds.set(o.key, { ...o, lists: [o.hull] }); return; }
-    if (o.k === 'ship') { const K = this.kinds.get(o.key), s = { ...o, K, m0: o.m, m: Float64Array.from(o.m), sim: null, n: 0, at: 0, hits: [], own: null, r: dice(o.seed * 31 + 7), walls: [] }; this.ships.set(o.id, s); s.solid = { key: K, lists: () => K.lists, matrix: () => s.m, sim: () => s.view }; this.solids.add(s.solid); this.move(s, this.t); return; }
+    if (o.k === 'ship') { const K = this.kinds.get(o.key), s = { ...o, K, m0: o.m, m: Float64Array.from(o.m), sim: null, n: 0, at: 0, hits: [], held: null, r: dice(o.seed * 31 + 7), walls: [] }; this.ships.set(o.id, s); s.solid = { key: K, lists: () => K.lists, matrix: () => s.m, sim: () => s.view }; this.solids.add(s.solid); this.move(s, this.t); return; }
     const s = this.ships.get(o.id); if (!s) return; if (o.k === 'hit') { s.hits.push(o); if (s.hits.length > 1) s.hits.sort((a, b) => a.step - b.step); } else if (o.k === 'drop') { this.ships.delete(o.id); this.solids.drop(s.solid); }
   }
   move(s, t) { for (let k = 0; k < 3; k++) s.m[12 + k] = s.m0[12 + k] + s.v[k] * (t - (s.t0 || 0)); }
@@ -37,14 +37,14 @@ export class Host {
     const end = performance.now() + limit; this.t = t; this.more = false; let p = null; const L = [...this.ships.values()], n = L.length;
     for (let i = 0; i < n; i++) { const s = L[(i + this.from) % n]; if (!s.live) { const h = s.hits[0]; if (!h || (h.step + s.phase) * STEP > t) continue; this.at((h.step + s.phase) * STEP); this.begin(s, h.step); }
       for (let k = 0; (s.n + s.phase) * STEP <= t; k++) { if (performance.now() > end) { this.more = true; this.from = (i + this.from) % n; return p; } if (k > 5) this.late++; p ??= this.packet(); this.at((s.n + s.phase) * STEP); this.step(s, p); } }
-    if (!p) for (const s of L) if (!s.sim) { s.sim = this.fresh(s); break; } // nothing to do: get the simulation of a whole ship ready, so its first hit costs less
+    if (!p) for (const s of L) if (!s.sim && s.own !== false) { s.sim = this.fresh(s); break; } // nothing to do: get the simulation of a whole ship ready, so its first hit costs less
     return p;
   }
   packet() { const b = this.pool.pop(); return { f: b?.f || new Float32Array(1 << 16), n: b?.n || new Int32Array(1 << 15), nf: 0, nn: 0, ev: [] }; }
   room(p, f, n) { if (p.nf + f > p.f.length) { const a = new Float32Array(max(p.f.length * 2, p.nf + f)); a.set(p.f); p.f = a; } if (p.nn + n > p.n.length) { const a = new Int32Array(max(p.n.length * 2, p.nn + n)); a.set(p.n); p.n = a; } }
   fresh(s) { const S = new Sim(cleanSpec(s.K.spec), s.seed); for (const u of S.units) { u.rib = new Uint8Array(u.n); u.mid = null; } return S; }
   begin(s, step) {
-    const K = s.K, S = s.sim ??= this.fresh(s); s.live = true; s.n = step; for (const u of S.units) { if (u.w) u.ang = u.w * (step + s.phase) * STEP; } s.own = S.units.map((u) => new Int32Array(u.n).fill(u.id)); s.world = S.world; S.world.solo = false; s.next = step; s.hot = step; /* the largest pieces, looked up once for each step and not once for each plate */ s.view = { units: S.units, chunks: S.chunks, bodies: [], toRest: (c, p) => S.toRest(c, p), place: (c, p) => S.place(c, p), inBody: (c, p) => S.inBody(c, p) }; s.todo = new Set(); s.out = new Set(); s.fire = 0;
+    const K = s.K, S = s.sim ??= this.fresh(s); s.live = true; s.n = step; for (const u of S.units) { if (u.w) u.ang = u.w * (step + s.phase) * STEP; } s.held = S.units.map((u) => new Int32Array(u.n).fill(u.id)); s.world = S.world; S.world.solo = false; s.next = step; s.hot = step; /* the largest pieces, looked up once for each step and not once for each plate */ s.view = { units: S.units, chunks: S.chunks, bodies: [], toRest: (c, p) => S.toRest(c, p), place: (c, p) => S.place(c, p), inBody: (c, p) => S.inBody(c, p) }; s.todo = new Set(); s.out = new Set(); s.fire = 0;
     // the ships near by stand in the space of this one as balls that do not move
     for (const { of, balls } of this.solids.others(s.m, K.box)) { let V = 0; const c = [0, 0, 0]; for (const q of balls) { const v = q.r ** 3; V += v; for (let k = 0; k < 3; k++) c[k] += q.p[k] * v; } const wall = rigid({ balls, m: 1e9, p: c.map((x) => x / V), fixed: true }); S.world.add(wall); s.walls.push({ wall, of, m: [...s.m], n: [...of.matrix()] }); }
   }
@@ -68,7 +68,7 @@ export class Host {
     if (X1 < X0) { X0 = x0; Y0 = y0; Z0 = z0; X1 = x1; Y1 = y1; Z1 = z1; } f[nf0] = (x0 + x1) / 2; f[nf0 + 1] = (y0 + y1) / 2; f[nf0 + 2] = (z0 + z1) / 2; f[nf0 + 3] = sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2) / 2; f[nf0 + 4] = (X0 + X1) / 2; f[nf0 + 5] = (Y0 + Y1) / 2; f[nf0 + 6] = (Z0 + Z1) / 2; f[nf0 + 7] = sqrt((X1 - X0) ** 2 + (Y1 - Y0) ** 2 + (Z1 - Z0) ** 2) / 2;
     for (const q of S.pods) if (q.ok) { f[o] = q.p[0]; f[o + 1] = q.p[1]; f[o + 2] = q.p[2]; f[o + 3] = q.d[0]; f[o + 4] = q.d[1]; f[o + 5] = q.d[2]; f[o + 6] = q.burn; o += POD; }
     // who holds each cell now: only what changed
-    let cells = 0; if (S.changed.size) { const seen = new Set(); for (const c of S.changed) { seen.add(c.u); s.todo.add(c); } for (const u of seen) { const was = s.own[u.id], own = u.own; for (let i = 0; i < own.length; i++) if (own[i] !== was[i]) { if (p.nn + 2 > p.n.length) this.room(p, 0, 4096); p.n[p.nn++] = K.bases[u.id] + i; p.n[p.nn++] = own[i]; was[i] = own[i]; cells++; } } S.changed.clear(); }
+    let cells = 0; if (S.changed.size) { const seen = new Set(); for (const c of S.changed) { seen.add(c.u); s.todo.add(c); } for (const u of seen) { const was = s.held[u.id], own = u.own; for (let i = 0; i < own.length; i++) if (own[i] !== was[i]) { if (p.nn + 2 > p.n.length) this.room(p, 0, 4096); p.n[p.nn++] = K.bases[u.id] + i; p.n[p.nn++] = own[i]; was[i] = own[i]; cells++; } } S.changed.clear(); }
     const before = o; o = this.ribs(s, S, p.f, o); const ribs = (o - before) / RIB, t = (s.n - 1 + s.phase) * STEP;
     p.n[at] = s.id; p.n[at + 1] = s.n - 1; p.n[at + 2] = np; p.n[at + 3] = pods; p.n[at + 4] = cells; p.n[at + 5] = ribs; p.n[at + 6] = p.ev.length; this.events(s, S, K, p.ev, t); p.n[at + 7] = p.ev.length; p.n[at + 8] = move ? s.span : 0; p.n[at + 9] = 0; p.nf = o;
   }
