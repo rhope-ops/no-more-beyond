@@ -35,3 +35,11 @@ Built: `ship-rules.js`, `ship-yard.js`, `research.js`, `xeno-lab.js` (the rules 
 - Stand-ins: `insideOf()` until `eco-data.js` is merged; the ids in `DEMI` until `demi-lore.js` is merged; in the war of `intel-run.js` five new ships count as one structure.
 - Code review (2026-12-23, fresh reviewer): 4 MAJOR, 8 MINOR, all fixed. Review of the fixes (another fresh reviewer): 2 MAJOR, 3 MINOR, all fixed with tests; these last five fixes have only a self-review. The builder screen keeps its stricter stop for power and heat until the Maintainer decides.
 - Not built: a save of a complete `LabWar` (the war of `intel-run.js` has none; `World.save()` keeps the research), a screen for the web, the buttons of the player's own laboratory, and salvage from the rescue branch.
+
+## Joined to the one world, 2026-12-23
+
+Contract: `westerlund-world.md`, version 2. Files: `join-research.js`, `join-yard.js`, test `join.test.mjs` with the real core. The branch `claude/westerlund-world` (648ea65) is merged into this one for the test.
+- Research: a laboratory at each capital; it eats `salvage` and `xenotech` from the store there. The player rents one, chooses topics, brings goods. Five years, 3 seeds: 0.1 ms for a day, 33 to 36 KB, level 2 from day 233 to 1,450, level 3 from day 567.
+- Yards: the design is one line of text in `mods[0]` of the ship; refit, new ship, board, sell, price, parts. Only ships under 300 m for the player, until the map of the world knows larger ships from the builder.
+- The price of growth is one table, `GROWTH` in `research.js` (A now).
+- Open: the war of the world does not ask for `level`, `days` and `thrift` yet; the trade stand-in does not know `salvage` and `xenotech`; the screen of both.
