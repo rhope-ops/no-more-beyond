@@ -60,19 +60,20 @@ export const crewOf = (q, ship) => { const [k, , [, , c0, c1]] = place(q, ship);
 export const partsOf = (q, ship) => { const [k, , [p0, p1]] = place(q, ship); return [q.B.sides[k].P.slice(p0, p1), crewOf(q, ship)]; };
 const harm = (q, ship) => { const [k, , [p0, p1]] = place(q, ship), l = q.B.sides[k].P.slice(p0, p1).filter((p) => p.kind !== 'none'); return sum(l, (p) => p.hurt) / l.length; };
 
-// ---- a fight of two fleets: at most two rounds of LONG turns, and in each one all ships of the one fleet fight all ships of the other as two groups. The numbers of the Maintainer (strength.js) are measured with whole groups too; split into small fights, the larger number would win each of them
+// ---- a fight of two fleets: all ships of the one fleet against all ships of the other, as two groups, for one fight of normal length. The numbers of the Maintainer (strength.js) are measured in the same way; split into small fights, the larger number would win each of them
 // what happens to the beaten ships: they left (free), were boarded (taken), their people left them or are down (lost), or they have no weapon (they stay, and belong to whoever holds the field). Of a beaten group only the ship with the most damage and those that are badly hurt (WRECK) are taken or lost; the others get away
 const OUT = { leaves: 'free', 'breaks off': 'free', capture: 'taken', abandoned: 'lost', crew: 'lost', arms: 'silent', both: 'silent' }, CLEAR = 1.3, WRECK = .5; // sample: a side with CLEAR times the worth of the other one keeps the field when nobody has won. WRECK: share of the damage of all its parts
-// each: what one round does -> { winner, how, down: the ships of the beaten side that do not get away }. The odds and the war use the same frame
-function frame(A, B, each, rounds = 2) {
-  const st = new Map(), met = new Map(), up = (F) => F.ships.filter((s) => !st.has(s));
-  for (let n = 0; n < rounds; n++) { const l = [up(A), up(B)]; if (!l[0].length || !l[1].length) break; const q = each(l[0], l[1], met); for (const s of l.flat()) met.set(s, (met.get(s) || 0) + 1); if (q.how === 'both') { for (const s of l.flat()) st.set(s, 'silent'); } else if (q.winner != null) { const o = OUT[q.how] || 'free'; for (const s of l[1 - q.winner]) st.set(s, o === 'silent' || q.down.includes(s) ? o : 'free'); } }
-  const left = [A, B].map((F) => sum(up(F), (s) => might(F.f, s))), hold = left[0] > left[1] * CLEAR ? 0 : left[1] > left[0] * CLEAR ? 1 : null; // what is still there, in Union ships and not in heads
-  for (const [k, F] of [[0, A], [1, B]]) for (const s of F.ships) if (st.get(s) === 'silent') st.set(s, hold === k || hold == null ? 'free' : 'taken'); return { st, hold, left };
+// q: how the fight went -> { winner, how, down: the ships of the beaten side that do not get away }. The odds and the war use the same rule
+function result(A, B, q) {
+  const F = [A, B], st = new Map(); if (q.how === 'both') { for (const s of [...A.ships, ...B.ships]) st.set(s, 'silent'); } else if (q.winner != null) { const o = OUT[q.how] || 'free'; for (const s of F[1 - q.winner].ships) st.set(s, o === 'silent' || q.down.includes(s) ? o : 'free'); }
+  const left = F.map((m) => sum(m.ships.filter((s) => !st.has(s)), (s) => might(m.f, s))), hold = left[0] > left[1] * CLEAR ? 0 : left[1] > left[0] * CLEAR ? 1 : null; // what is still there, in Union ships and not in heads
+  F.forEach((m, k) => { for (const s of m.ships) if (st.get(s) === 'silent') st.set(s, hold === k || hold == null ? 'free' : 'taken'); }); return { st, hold, left };
 }
 export function clash(A, B, seed) {
-  const bouts = [], last = new Map(), R = frame(A, B, (a, b) => { const q = bout(a, b, seed * 101 + bouts.length * 7, { log: true }); bouts.push(q); for (const g of q.G) for (const x of g) last.set(x.ship, q); q.G.forEach((g, k) => { const w = g.map((x, n) => wearOf(q.B.sides[k], range(g, n), g.length, x.ship.wear)); g.forEach((x, n) => { x.ship.wear = { ...w[n], foe: x.ship.wear?.foe ?? HULLS[q.G[1 - k][0].ship.hull].fleet }; }); }); if (q.winner != null) { const bad = [a, b][1 - q.winner], worst = bad.reduce((m, s) => (harm(q, s) > harm(q, m) ? s : m)); q.down = bad.filter((s) => s === worst || harm(q, s) > WRECK); } return q; });
-  return { ...R, bouts, last, of: (s) => bouts.filter((q) => q.G.some((g) => g.some((x) => x.ship === s))), fate: (s) => R.st.get(s) || 'free' };
+  const l = [A.ships, B.ships], q = bout(...l, seed * 101, { log: true }), last = new Map(l.flat().map((s) => [s, q])), w = q.G.map((g, k) => g.map((_, n) => wearOf(q.B.sides[k], range(g, n), g.length, g[n].ship.wear)));
+  if (q.winner != null) { const bad = l[1 - q.winner], worst = bad.reduce((m, s) => (harm(q, s) > harm(q, m) ? s : m)); q.down = bad.filter((s) => s === worst || harm(q, s) > WRECK); }
+  q.G.forEach((g, k) => g.forEach((x, n) => { x.ship.wear = { ...w[k][n], foe: x.ship.wear?.foe ?? HULLS[q.G[1 - k][0].ship.hull].fleet }; }));
+  const R = result(A, B, q); return { ...R, bouts: [q], last, of: (s) => (last.has(s) ? [q] : []), fate: (s) => R.st.get(s) || 'free' };
 }
 
 // ---- the odds of two ships: the share that a wins against b in N real duels. The staff tests a type, not one hull. Hulls of one faction and size have the same mass of parts and still are not equal, because they split it in other ways, so the duels take all hulls of the type in turn
@@ -112,14 +113,11 @@ const second = (a, b) => { const p = type(a), q = type(b), w = twos.get(`${p}#${
 // how good the people of a are against those of b when both sides are worth the same, in the logarithm of the odds
 const edge = (a, b) => { const p = type(a), q = type(b), one = (x, y) => { const w = sides.get(`${x}#${y}`); if (!w) return null; const X = { hull: x }, Y = { hull: y }, [n, m] = matched(X, Y), ratio = Math.log2(n * might(HULLS[x].fleet, X) / (m * might(HULLS[y].fleet, Y))); return clamp(logit(...w), -2.5, 2.5) - ratio * second(ratio > 0 ? x : y, ratio > 0 ? y : x); }, u = one(p, q); return u ?? -(one(q, p) ?? 0); };
 { const Q = ODDS ? questions() : []; if (Q.length * 4 === ODDS.length) Q.forEach(([a, b], i) => memo.set(`${name(a)}#${name(b)}`, [0, 1, 2, 3].map((k) => parseInt(ODDS[i * 4 + k], 36)))); if (TILTS.length === questions3().length) setTilts(TILTS); const Z = GROUPS ? questions3().filter(real3) : []; if (Z.length * 2 === GROUPS.length) Z.forEach(([p, q], i) => sides.set(`${p.hull}#${q.hull}`, [0, 1].map((k) => parseInt(GROUPS[i * 2 + k], 36)))); const R = TWOS ? questions2() : []; if (R.length * 2 === TWOS.length) R.forEach(([a, b], i) => twos.set(`${a}#${b}`, [0, 1].map((k) => +TWOS[i * 2 + k]))); }
-// the odds of two fleets: the same frame as clash(), with the memory in place of the duels
-// TIRED: what is left of the odds of a ship after each earlier duel in the same fight. might(): a ship counts as so many Union ships, and as MATCH of the next smaller size (the Maintainer, 2026-12-22). Numbers: second() for twice the strength, and in proportion to the logarithm for other numbers
-const TIRED = .6;
-export function chance(A, B, seed = 1, n = 80) {
-  const r = dice(seed * 13 + 5); let w = 0; const of = new Map([A, B].flatMap((F) => F.ships.map((x) => [x, might(F.f, x)]))), weight = (g) => sum(g, (x) => of.get(x)); // by the faction of the fleet: a staff knows whose ship it is, also when it does not know the ship
-  const each = (a, b, met) => { let o = 0, m = 0, draw = 0, more = 0; const dead = [0, 0]; const ratio = Math.log2(weight(a) / weight(b)), heavy = ratio > 0; for (const x of a) for (const y of b) if (size(x) === size(y)) { const [u, v, za, zb] = record(x, y), k = of.get(x); m += k; o += k * (logit(u, v) + edge(x.hull, y.hull)); more += k * (heavy ? second(x.hull, y.hull) : second(y.hull, x.hull)); draw += k * (N - u - v) / N; dead[0] += k * (za + .3) / (v + .6); dead[1] += k * (zb + .3) / (u + .6); } if (m) { o /= m; draw /= m; dead[0] /= m; dead[1] /= m; more /= m; } else { dead.fill(.5); more = 3; } /* no two ships of one size: only the weight decides */
-    const tired = (g) => TIRED ** (sum(g, (x) => met.get(x) || 0) / g.length), k = Math.exp(o + more * ratio) * tired(a) / tired(b); if (r() < draw / (1 + Math.abs(Math.log(k)))) return { winner: null, how: 'time' }; const win = r() < k / (1 + k) ? 0 : 1; return { winner: win, how: r() < dead[1 - win] ? 'capture' : 'leaves', down: [] }; };
-  for (let i = 0; i < n; i++) { const R = frame(A, B, each); w += R.hold === 0 ? 1 : R.hold == null ? .5 : 0; } return w / n;
+// the odds of two fleets, with the memory in place of the fight: what the refits do in an even fight (record), how good the one people is against the other (edge), and the worth of both sides (might), which counts as second() for twice the strength and in proportion to the logarithm for other numbers. An open fight goes to the side that is worth CLEAR times the other one, as in result()
+export function chance(A, B) {
+  let o = 0, m = 0, open = 0, more = 0; const worth = (F) => sum(F.ships, (x) => might(F.f, x)), a = worth(A), b = worth(B), ratio = Math.log2(a / b), heavy = ratio > 0; // by the faction of the fleet: a staff knows whose ship it is, also when it does not know the ship
+  for (const x of A.ships) for (const y of B.ships) if (size(x) === size(y)) { const [u, v] = record(x, y), k = might(A.f, x) * might(B.f, y); m += k; o += k * (logit(u, v) + edge(x.hull, y.hull)); more += k * (heavy ? second(x.hull, y.hull) : second(y.hull, x.hull)); open += k * (N - u - v) / N; } if (m) { o /= m; open /= m; more /= m; } else more = 3; // no two ships of one size: only the worth decides
+  const k = Math.exp(o + more * ratio), none = open / (1 + Math.abs(Math.log(k))), field = a > b * CLEAR ? 1 : b > a * CLEAR ? 0 : .5; return none * field + (1 - none) * k / (1 + k);
 }
 
 // ---- what one ship saw. From each kind of event only what an eye outside or a sailor inside can know. No damage of the enemy, no crew, no name of a part
@@ -192,6 +190,6 @@ export function think(ships, K, foe, day, r) { return ships.map((s) => { if (s.p
 export const fuel = (fleet, hops) => sum(fleet.ships, (s) => tonnes(s)) * COST.nev * COST.hop * hops / 8;
 export function hunt(K, me, it, { hops, back, there, day, nev, r }) {
   const S = STYLE[K.f], need = fuel(me, hops + back), no = (why) => ({ go: false, why, need }); if (it.conf < .2) return no('The picture is too weak'); if (there == null) return no('We cannot be there in time'); if (need > nev) return no('Not enough nevenite');
-  const foe = { f: it.about, ships: think(it.ships, K, it.about, day, r) }, p = chance(me, foe, day + 1), prize = sum(foe.ships, (s) => price(s).metal) / 100, dare = S.courage - Math.min(.12, prize * .02) + (1 - it.conf) * .1; return p >= dare ? { go: true, p, need, prize, dare } : { ...no('The odds are bad'), p, dare };
+  const foe = { f: it.about, ships: think(it.ships, K, it.about, day, r) }, p = chance(me, foe), prize = sum(foe.ships, (s) => price(s).metal) / 100, dare = S.courage - Math.min(.12, prize * .02) + (1 - it.conf) * .1; return p >= dare ? { go: true, p, need, prize, dare } : { ...no('The odds are bad'), p, dare };
 }
 export { FIT, power, jet, able, pick };

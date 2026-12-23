@@ -23,21 +23,21 @@ export const PACKS = {
   chase: { name: 'Fast attack', more: { drive: 2.7, radiator: 2.7 }, plan: { missiles: 'window', shots: 'drives', few: 6, rail: 'arms', laser: 'arms', beam: true, near: 6000, guard: true, shed: true, seal: true } },
 };
 // fleet: ships in one fleet, least and most: a stronger faction has a smaller fleet (the Maintainer, 2026-12-22), so that fleets of two factions are about equal. The Congress 2 to 5 and the Reach medium to large are the Maintainer's too. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
-// courage: the believed chance at which it dares. nerve: share of a fleet that it loses before the rest leaves.
+// courage: the believed chance at which it dares.
 // trust: how much one report counts against what everybody knows (high: it learns fast and learns too much). relay: chance that a dying ship gets a message out. slips, fast: yards, and speed of the work. mask: how often a fleet hides its size with holograms. price: what a report costs (it sells), pays: it buys
 export const STYLE = {
-  gfd: { fleet: [4, 6], sizes: [.5, .4, .1], likes: { screen: .6, chase: .3, wall: .4, spine: .3, dose: .2 }, never: ['pulse', 'salvo'], courage: .6, nerve: .5, trust: 1, relay: .5, slips: 4, fast: 1, mask: 0, pays: 2 },
-  exu: { fleet: [4, 7], sizes: [.4, .45, .15], likes: { screen: .4, chase: .1, wall: .5, light: .4 }, never: ['salvo', 'pulse', 'spine'], courage: .55, nerve: .7, trust: .5, relay: .4, slips: 3, fast: .8, mask: 0 },
-  jsn: { fleet: [3, 5], sizes: [.4, .4, .2], likes: { screen: .5, spine: .5, chase: .4, wall: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, nerve: .35, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35, shares: true },
-  nmb: { fleet: [2, 3], sizes: [.4, .5, .1], likes: { wall: .7, light: .5, pulse: .5, spine: .3, screen: .3, dose: .2 }, never: ['salvo'], courage: .75, nerve: .4, trust: 1.5, relay: .6, slips: 2, fast: 1.2, mask: .1, pays: 3 },
-  spc: { fleet: [7, 11], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, nerve: .3, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
-  mma: { fleet: [6, 9], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, nerve: .9, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
-  cng: { fleet: [2, 4], sizes: [0, .85, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, nerve: .4, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
+  gfd: { fleet: [4, 6], sizes: [.5, .4, .1], likes: { screen: .6, chase: .3, wall: .4, spine: .3, dose: .2 }, never: ['pulse', 'salvo'], courage: .6, trust: 1, relay: .5, slips: 4, fast: 1, mask: 0, pays: 2 },
+  exu: { fleet: [4, 7], sizes: [.4, .45, .15], likes: { screen: .4, chase: .1, wall: .5, light: .4 }, never: ['salvo', 'pulse', 'spine'], courage: .55, trust: .5, relay: .4, slips: 3, fast: .8, mask: 0 },
+  jsn: { fleet: [3, 5], sizes: [.4, .4, .2], likes: { screen: .5, spine: .5, chase: .4, wall: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35, shares: true },
+  nmb: { fleet: [2, 3], sizes: [.4, .5, .1], likes: { wall: .7, light: .5, pulse: .5, spine: .3, screen: .3, dose: .2 }, never: ['salvo'], courage: .75, trust: 1.5, relay: .6, slips: 2, fast: 1.2, mask: .1, pays: 3 },
+  spc: { fleet: [7, 11], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
+  mma: { fleet: [6, 9], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
+  cng: { fleet: [2, 4], sizes: [0, .85, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
   // peace: it never raids, and it hunts only who has attacked it in the last PROVOKED days. shares: its friends get what it sees. fickle: it chooses its enemies again and again (turn() in intel-run.js)
-  uic: { fleet: [2, 3], sizes: [.4, .45, .15], likes: { wall: .8, screen: .7, light: .4, pulse: .3 }, never: ['salvo', 'dose'], courage: .8, nerve: .3, trust: 1.3, relay: .8, slips: 2, fast: 1.1, mask: .1, peace: true, shares: true },
+  uic: { fleet: [2, 3], sizes: [.4, .45, .15], likes: { wall: .8, screen: .7, light: .4, pulse: .3 }, never: ['salvo', 'dose'], courage: .8, trust: 1.3, relay: .8, slips: 2, fast: 1.1, mask: .1, peace: true, shares: true },
   // the ASI: its fit against each enemy brings the missiles already (HABITS), so more of them is no answer of its yards
-  asi: { fleet: [3, 5], sizes: [.4, .5, .1], likes: {}, never: ['salvo'], courage: .5, nerve: 1, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8 },
-  xft: { fleet: [1, 2], sizes: [0, .7, .3], likes: {}, never: Object.keys(PACKS), courage: 0, nerve: 1, trust: 0, relay: 0, slips: 0, fast: 0, mask: 0 },
+  asi: { fleet: [3, 5], sizes: [.4, .5, .1], likes: {}, never: ['salvo'], courage: .5, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8 },
+  xft: { fleet: [1, 2], sizes: [0, .7, .3], likes: {}, never: Object.keys(PACKS), courage: 0, trust: 0, relay: 0, slips: 0, fast: 0, mask: 0 },
 };
 export const NAMES = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'No More Beyond Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', cng: 'The Congress', uic: 'Ultramarine Interstellar Combine', asi: 'Aggregate Super Intelligence', xft: 'Xenoform Threats' };
 export const FOLLOW = .85;                       // share of its fights in which a ship follows the plan of its doctrine; in the others the habit of its people wins
