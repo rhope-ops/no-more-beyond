@@ -704,3 +704,9 @@ What follows:
 - "correct, intelligence must be passed back to a faction. if the player salvages a module or gets kills and doesn't tell its leaders, they're blind. there must be an incentive to do withhold info. selling or giving it to another faction might yield rewards"
 
 What follows: kills, finds, recovered modules, places and enemy fleets seen are pieces of news in the hands of the player. For each one the player chooses: report it, keep it, sell or give it to another faction. No credit, trust or bounty without a report. Keeping it has its own gain (an own lead in technology, a find not shared, no blame, a better price elsewhere) and its own risk (it comes out through crew, witnesses or spies).
+
+## Loyalty of the crew (the Maintainer, 2026-12-23, word for word)
+
+- "give crew a loyalty modifier for the captain and their original faction vs current faction (if they were rescued or hired for instance) that affects their performance. if a player withholds information at a station but their crew are loyal to the faction more than their captain they might share what they know"
+
+What follows: each person has three loyalties: to the captain, to the faction they come from, to the faction they serve now. They change how well that person works and fights, most of all against their own people. At a station each person who knows a withheld thing and is more loyal to the faction there than to the captain can tell it. The player can see the risk first (who, how likely) and act: pay, trust, leave them on board, send them away, or report it.
