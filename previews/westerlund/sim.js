@@ -10,7 +10,7 @@ export const WEAPONS = {
 };
 // how much a joint takes before it can fail, and how each navy acts under fire
 const HOLD = { loose: .8, weak: 2, tear: 1.6, hab: 4.5, frame: 9 };
-export const DOCTRINE = { spc: { nerve: [.25, .8], dump: .8, scuttle: .04 }, exu: { nerve: [.5, 1.1], dump: .35, scuttle: .1 }, jsn: { nerve: [.5, 1.1], dump: 0, scuttle: .2 },
+export const DOCTRINE = { asi: { nerve: [2, 3], dump: 0, scuttle: .8 }, spc: { nerve: [.25, .8], dump: .8, scuttle: .04 }, exu: { nerve: [.5, 1.1], dump: .35, scuttle: .1 }, jsn: { nerve: [.5, 1.1], dump: 0, scuttle: .2 },
   nmb: { nerve: [.2, .6], dump: .6, scuttle: .15 }, uic: { nerve: [.2, .6], dump: .9, scuttle: .02 }, gfd: { nerve: [.8, 1.6], dump: .1, scuttle: .25 }, mma: { nerve: [1.2, 2], dump: 0, scuttle: .5 }, xft: { nerve: [9, 9], dump: 0, scuttle: 0 } };
 // Xenoforms: no crew, and nobody can tell what a part is. The log says only what a person can see
 const ODD = { reactor: 'The light inside changes', blast: 'A discharge. The cause is not known', mod: 'Some of the parts stop moving', fire: 'Something burns. It is not fuel', joint: 'The parts bend, but they hold', part: 'A piece comes away', crew: '', cargo: '', pod: '' };

@@ -6,7 +6,7 @@ import { traffic, sparks } from './colony.js';
 import { M } from './kit.js';
 import { dia, shard } from './hull-cng.js';
 import { facet, plane, folds, slitOn, FRONT, BACK, WALL } from './station-cng.js';
-const { sin, cos, PI, abs, max, min } = Math, LINE = '#ffe9c4', EMBER = '#ff8a3a', EDGE = [.34, .6, 0, 0], V = (x, y, z) => new THREE.Vector3(x, y, z), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), RAD = PI / 180;
+const { sin, cos, PI, abs, max, min } = Math, LINE = '#ffe9c4', EMBER = '#ff8a3a', EDGE = [.34, .6, 0, 13], V = (x, y, z) => new THREE.Vector3(x, y, z), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), RAD = PI / 180;
 // groups of ships in open space, the same on both sides
 const groups = (k, L, s) => { for (const [x, y, z] of L) for (const e of [1, -1]) for (const [a, b] of [[0, 1], [-1, 0], [1, 0]]) k.at(x * e + a * s * .7, y + b * s * .5, z * e, (q) => shard(q, dia(-s * .5, 0, s * .5, s * .12, s * .13, s * .13), 0)); };
 const marks = (k, low, a, b) => { k.mod('bridge', 'First mind store', 0, a, 0, 60); k.marks.bridge = [0, a, 0]; k.mod('reactor', 'Reactor', 0, b, 0, 50); k.marks.reactor = [0, b, 0]; k.marks.anchor = [0, low, 0]; };

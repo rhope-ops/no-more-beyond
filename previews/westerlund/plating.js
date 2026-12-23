@@ -28,6 +28,7 @@ export function platePicture(big = 0) {
 
 // ---------- edges: for each corner, the distance to up to 4 sharp edges of its flat face (below 0: an inner corner), and the rounded normal. No new triangles
 export const EDGE_DATA = { edg: 4, rnd: 3 };
+export const edgeData = (parts) => (parts.every((p) => p.geo.attributes.edg) ? EDGE_DATA : {}); // for code that joins the parts of a ship in one mesh
 export function edges(P, Q, end = P.length / 9) { // P: positions, Q: normals, three corners for each triangle. end: triangles from here on (doors) get none
   const n = P.length / 9, E = new Float32Array(n * 12).fill(1e3), S = new Float32Array(n * 9), V = new Int32Array(n * 3); if (!n) return { edg: E, rnd: S };
   let size = 1; while (size < n * 6) size *= 2; const tab = new Int32Array(size).fill(-1), at = [], ax = new Float64Array(3); let m = 0; const grid = 256; // points nearer than 4 mm are one point
@@ -48,7 +49,7 @@ export function edges(P, Q, end = P.length / 9) { // P: positions, Q: normals, t
 // ---------- the volume of a ship: what is solid (r), how near a drive (g), light of its own lamps (b), soot of its guns (a). The hull shader reads it three times for shade, so the other three cost nothing
 // info: { jets: [{ p, r }], lamps: [x, y, z, power, ...], muzzles: [{ p, r }] }, in the space of the ship
 export function volumeOf(geo, info = {}) {
-  const b = geo.boundingBox, s = b.getSize(new THREE.Vector3()), L = Math.max(s.x, s.y, s.z), big = geo.attributes.position.count > 9000, G = [s.x, s.y, s.z].map((v) => Math.max(24, Math.min(big ? 144 : 96, Math.ceil(v / L * (big ? 144 : 96) / 8 + 2) * 8))), pad = Math.max(s.x / G[0], s.y / G[1], s.z / G[2]) * 3, lo = b.min.clone().subScalar(pad), sz = s.clone().addScalar(pad * 2), [X, Y, Z] = G, c = [sz.x / X, sz.y / Y, sz.z / Z], step = Math.min(...c) * .8, p = geo.attributes.position.array, o = lo.toArray();
+  const b = geo.boundingBox, s = b.getSize(new THREE.Vector3()), L = Math.max(s.x, s.y, s.z), big = geo.attributes.position.count > 9000, G = [s.x, s.y, s.z].map((v) => Math.max(24, Math.min(big ? 144 : 96, Math.ceil(v / L * (big ? 144 : 96) / 8 + 2) * 8))), fit = Math.min(1, Math.cbrt(7e5 / (G[0] * G[1] * G[2]))); if (fit < 1) for (let i = 0; i < 3; i++) G[i] = Math.max(24, Math.round(G[i] * fit / 4) * 4); const pad = Math.max(s.x / G[0], s.y / G[1], s.z / G[2]) * 3, lo = b.min.clone().subScalar(pad), sz = s.clone().addScalar(pad * 2), [X, Y, Z] = G, c = [sz.x / X, sz.y / Y, sz.z / Z], step = Math.min(...c) * .8, p = geo.attributes.position.array, o = lo.toArray();
   let v = new Float32Array(X * Y * Z); for (let i = 0; i < p.length; i += 9) { const ax = (p[i] - o[0]) / c[0], ay = (p[i + 1] - o[1]) / c[1], az = (p[i + 2] - o[2]) / c[2], bx = (p[i + 3] - p[i]) / c[0], by = (p[i + 4] - p[i + 1]) / c[1], bz = (p[i + 5] - p[i + 2]) / c[2], cx = (p[i + 6] - p[i]) / c[0], cy = (p[i + 7] - p[i + 1]) / c[1], cz = (p[i + 8] - p[i + 2]) / c[2], n = Math.min(90, Math.ceil(Math.max(Math.hypot(p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]), Math.hypot(p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2])) / step)) || 1;
     for (let a = 0; a <= n; a++) for (let d = 0; d <= n - a; d++) { const u = a / n, w = d / n, x = Math.min(X - 1, Math.max(0, (ax + bx * u + cx * w) | 0)), y = Math.min(Y - 1, Math.max(0, (ay + by * u + cy * w) | 0)), z = Math.min(Z - 1, Math.max(0, (az + bz * u + cz * w) | 0)); v[x + X * (y + Y * z)] = 1; } }
   let w = new Float32Array(v.length); for (let pass = 0; pass < 2; pass++) for (const st of [1, X, X * Y]) { for (let i = 0; i < v.length; i++) w[i] = ((v[i - st] || 0) + 2 * v[i] + (v[i + st] || 0)) / 4; [v, w] = [w, v]; }
@@ -71,17 +72,26 @@ export const PLATE = {
   vert: (burn) => `vEd=edg;{vec3 rn=rnd;${burn ? 'rn=skinN(rn);' : ''}\n#ifdef USE_INSTANCING\nrn=mat3(instanceMatrix)*rn;\n#endif\nvRn=normalMatrix*rn;}`,
   head: `
 uniform sampler2D uPl,uPb;uniform vec4 uPs;uniform vec3 uLampC,uJetC;varying vec4 vEd;varying vec3 vRn;
-vec2 gS=vec2(0.),gU0,gU1;float gV=0.,gEd=0.;
+vec2 gS=vec2(0.),gU0,gU1;vec3 gV0,gV1;float gV=0.,gEd=0.;
 void plates(vec3 an,vec2 uv,float px,float k,vec4 wide){
+ if(px>uPs.x*.17)return; // the large plates are under 2 pixels
  float T=uPs.x,B=uPs.y,sd=an.y>an.x&&an.y>an.z?1.:an.z>an.x?2.:3.,row=floor(uv.y/B+sd*.37);vec2 q=vec2(uv.x/(B*(.9+1.3*h12(vec2(row,uSeed+sd))))+row*.618,row);vec3 h=h33(vec3(floor(q.x),row+uSeed*3.,sd));bool turn=h.z>.5;
- vec2 z=turn?uv.yx:uv,g0=turn?gU0.yx:gU0,g1=turn?gU1.yx:gU1;vec4 a=vec4(.502,.502,.88,.5);if(px<T*.05)a=textureGrad(uPl,z/T+h.xy,g0/T,g1/T);vec4 b=textureGrad(uPb,uv/(T*4.7)+uSeed*.31,gU0/(T*4.7),gU1/(T*4.7));
+ vec2 z=turn?uv.yx:uv,g0=turn?gU0.yx:gU0,g1=turn?gU1.yx:gU1;vec4 a=vec4(.502,.502,.88,.5);if(px<T*.036)a=textureGrad(uPl,z/T+h.xy,g0/T,g1/T);vec4 b=textureGrad(uPb,uv/(T*4.7)+uSeed*.31,gU0/(T*4.7),gU1/(T*4.7));
  vec2 s=(a.xy-.502)*4.,t=(b.xy-.502)*4.;if(turn)s=s.yx;float far=clamp(1.5-px/B*6.,0.,1.);
  float kb=k*mix(.4,1.,smoothstep(.1,1.,px*900./(T*4.7)));float k1=k*mix(.22,1.,smoothstep(.40,.60,wide.b)); // calm areas and busy ones
  // every plate leans a little, so one large face is never one mirror
  gS=(s*.8*k1/max(k,.01)+t*.34*kb/max(k,.01)+(h.xy-.5)*.030*far+(vec2(a.a,1.-a.a)-.5)*.055+(vec2(b.a,1.-b.a)-.5)*.022)*k;gV=(abs(a.a-.5)+.3)*k;
  float cv=mix(1.,a.b,k1)*mix(1.,b.b,kb*.7);gA*=(1.+((a.a-.5)*.30*k1+(b.a-.5)*.62*k+(h.z-.5)*.10*far*k))*(.45+.55*cv);gOcc*=.3+.7*cv;gR=clamp(gR+(a.a-.5)*.36*k1+(b.a-.5)*.26*k+(1.-cv)*.25,.09,1.);gM*=cv;}
+// a room behind a window: the ray from the eye goes on through the pane to a wall, the floor or the lamp under the ceiling. q: place on the pane in metres, c: size of one room
+vec3 room(vec2 q,vec2 c,float px,vec3 tint){vec2 id=floor(q/c),f=(q/c-id)*c;float h=h12(id+uSeed*1.3),h2=h12(id*1.7+9.);vec3 lc=tint*mix(vec3(1.,.93,.84),vec3(.72,.90,1.15),step(.8,h2)),mean=lc*(h<.22?.03:.26);float near=clamp(1.6-px*14.,0.,1.);if(near<=0.)return mean;
+ vec3 V=normalize(vViewPosition),N=normalize(cross(gV0,gV1));N*=sign(dot(N,V));vec3 t0=cross(gV1,N),t1=cross(N,gV0),T=normalize(t0*gU0.x+t1*gU1.x+1e-9),B=normalize(t0*gU0.y+t1*gU1.y+1e-9);vec3 d=vec3(-dot(V,T),-dot(V,B),max(.08,dot(V,N)));float D=c.y*1.25;
+ vec3 e=vec3(((d.x>0.?c.x:0.)-f.x)/(abs(d.x)<1e-4?1e-4:d.x),((d.y>0.?c.y:0.)-f.y)/(abs(d.y)<1e-4?1e-4:d.y),D/d.z);float t=min(e.x,min(e.y,e.z));vec3 p=vec3(f,0.)+d*t;float dep=p.z/D,s;
+ vec2 g=t==e.z?p.xy:t==e.y?p.xz:p.zy;vec2 z=g*vec2(1.7,2.6);float r0=h12(vec2(floor(z.x),3.)+id);z.y+=r0;vec2 zf=min(fract(z),1.-fract(z));float k=h12(floor(z)+id*7.),seam=smoothstep(0.,.05,min(zf.x,zf.y)); // lockers, shelves and screens of about half a metre
+ float lamp=exp(-2.2*length(vec2((p.x-c.x*.5)*.6,c.y-p.y)))*1.5;
+ if(t==e.y&&d.y>0.)s=abs(p.x/c.x-.5)<.10?4.5:.05+.05*seam;else if(t==e.y)s=.015+.03*seam;else s=(.012+.16*k*k*k)*(.25+.75*seam)*(.35+lamp*1.6)+step(.95,k)*seam*.45;
+ s*=1.-.35*dep;float rim=smoothstep(0.,.05,min(min(f.x,c.x-f.x),min(f.y,c.y-f.y)));return mix(mean,lc*(.022+s*2.6)*(h<.22?.12:1.)*(.3+.7*rim),near);}
 // outer edges lose their paint, inner corners keep the dirt. vEd: metres to each sharp edge
-void rim(float w,float px,float wear){if(dot(vRn,vRn)<.1)return;vec4 o=mix(vec4(1e3),vEd,step(0.,vEd)),i=mix(-vEd,vec4(1e3),step(0.,vEd));float d=min(min(o.x,o.y),min(o.z,o.w)),e=min(min(i.x,i.y),min(i.z,i.w)),bw=max(uPs.z,px*.85);gEd=(1.-smoothstep(0.,bw,min(d,e)))*min(1.,uPs.z*3./px);
+void rim(float w,float px,float wear){if(dot(vRn,vRn)<.1)return;vec4 o=mix(vec4(1e3),vEd,step(0.,vEd)),i=mix(-vEd,vec4(1e3),step(0.,vEd));float d=min(min(o.x,o.y),min(o.z,o.w)),e=min(min(i.x,i.y),min(i.z,i.w)),bw=max(uPs.z,px*.85);gEd=(1.-smoothstep(0.,bw,min(d,e)))*min(1.,uPs.z*uPs.z*5./(px*px));
  if(vMat.z>0.)return;float r=uPs.z*(1.+5.*smoothstep(.42,.72,w)),c=(1.-smoothstep(r*.55,r+px,d))*min(1.,r*r*2./(px*px))*min(1.,.05+wear*1.6)*smoothstep(.36,.56,w);gA=mix(gA,vec3(.30,.29,.275)*(.5+.6*w)+gA*.2,c*.75);gM=mix(gM,.9,c);gR=mix(gR,.46,c);
  float g=(1.-smoothstep(0.,uPs.z*7.+px,e))*.55;gA*=1.-g*.6;gOcc*=1.-g*.5;}
 `,
@@ -90,6 +100,6 @@ void rim(float w,float px,float wear){if(dot(vRn,vRn)<.1)return;vec4 o=mix(vec4(
  {float ht=v1.g,so=v1.a*smoothstep(.25,.7,w+v1.a*.35),lm=v1.b*v1.b;if(vMat.z<=0.){float f=ht*(.6+.8*w);gA=mix(gA,gA*mix(vec3(1.25,.95,.62),vec3(.55,.60,.95),smoothstep(.35,.6,f)),smoothstep(.12,.4,f)*.75);float sk=max(smoothstep(.38,.95,f)*.8,so*.75);gA*=1.-sk*.82;gR=mix(gR,.88,sk);gM*=1.-sk*.6;gE+=gA*(uLampC*lm*3.2+uJetC*ht*ht*ht*1.5)*(.3+.7*gOcc);}}`,
   normal: `
 if(gEd>0.)normal=normalize(mix(normal,normalize(vRn)*faceDirection,gEd*.9));
-if(dot(gS,gS)>0.){vec3 q0=-dFdx(vViewPosition),q1=-dFdy(vViewPosition),t0=cross(q1,normal),t1=cross(normal,q0),T=t0*gU0.x+t1*gU1.x,B=t0*gU0.y+t1*gU1.y;float m=max(dot(T,T),dot(B,B));if(m>0.)normal=normalize(normal-(T*gS.x+B*gS.y)*inversesqrt(m)*faceDirection);}
+if(dot(gS,gS)>0.){vec3 t0=cross(gV1,normal),t1=cross(normal,gV0),T=t0*gU0.x+t1*gU1.x,B=t0*gU0.y+t1*gU1.y;float m=max(dot(T,T),dot(B,B));if(m>0.)normal=normalize(normal-(T*gS.x+B*gS.y)*inversesqrt(m)*faceDirection);}
 `,
 };

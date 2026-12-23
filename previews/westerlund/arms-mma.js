@@ -1,6 +1,6 @@
 // Metahuman accelerationists: human guns under grown-looking hoods. The hood is a plate of the ship's own body, so a parked gun looks like one more rib or scale.
 // o.stem: length of the lift column below the mount, in units of s. The fleet file uses it to raise a gun out of the body.
-import { ARMS } from './arms.js';
+import { ARMS, spare } from './arms.js';
 import { M } from './kit.js';
 const Q = Math.PI / 2, BONE = [.5, .06, 0, 4], WET = [.24, .3, 0, 4], U = Math.PI * 2;
 // curved plate: f(u, v) gives a point, u and v go from 0 to 1. th = thickness, out = a direction that the front faces
@@ -27,7 +27,7 @@ const stem = (k, s, o, r = .3) => { k.at(0, 0, 0, (q) => { q.cyl(-s * (o?.stem |
 const claw = (k, x, y, r, t, l, n, a0, col = 'hull') => { for (let i = 0; i < n; i++) k.at(0, y, 0, (q) => q.tube([[x, r * .7, 0], [x + l * .4, r * 1.12, 0], [x + l, r * .8, 0]], (u) => t * (1 - u * .6), col, BONE, { n: 5, k: 5, flat: 1.5 }), a0 + i / n * U); };
 const hoop = (k, x, r, t, y = 0, col = 'hull') => k.ring(x, r, t, t * 1.3, col, BONE, { y, n: 10 });
 
-ARMS.mma = {
+ARMS.mma = spare({
   spine(k, l, r, beam) { // the ship's breastbone: hoops at one exact step, bolted to the rails that they hide
     const n = Math.max(3, Math.round(l / (r * 2.1))); k.row(n, r * .4, l - r * .5, (x, i) => { const g = 1 - .22 * i / n; k.ring(x, r * g * (beam ? .94 : .76), r * .12, r * (beam ? .3 : i % 5 === 4 ? .8 : .62), i % 5 === 4 ? 'skin' : 'hull', BONE, { n: 24 }); for (const e of [-1, 1]) k.box(x, 0, e * r * .8 * g, r * .5, r * .3, r * .36, 'hull2', M.bare); });
     k.mir((q) => { q.box(l * .49, 0, r * .56, l * .98, r * .2, r * .2, 'hull2', M.bare); q.tube([[0, -r * .6, r * .5], [l * .3, -r * .86, r * .3], [l * .62, -r * .7, r * .4]], r * .09, 'dark', M.dark, { n: 8, k: 5 }); });
@@ -62,4 +62,4 @@ ARMS.mma = {
   sensor(k, s) { // three bristles that bend a little, in a very ordinary bracket
     k.box(0, s * .1, 0, s * .5, s * .2, s * .34, 'hull2', M.hull); for (const [x, z, h] of [[-.14, 0, 1.3], [.06, .1, 1], [.06, -.1, 1]]) k.tube([[s * x, s * .1, s * z], [s * (x - .03), s * h * .5, s * z * 1.6], [s * (x - .24), s * h, s * z * 2.4]], (t) => s * .035 * (1 - t * .7), 'hull', BONE, { n: 5, k: 5 }); k.box(0, s * .22, 0, s * .3, s * .06, s * .4, 'trim', M.bare);
   },
-};
+});

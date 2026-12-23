@@ -36,3 +36,37 @@
 **Changes after the fresh review.** Edge data is made in `geo()` of yard.js, after all cuts, so `carve` and `unfinished` need nothing; the other copies (`launch`, `states-body`, `build-view`, `show-*`) get it or show no bevel: zero means "no data". A face that goes on over a diagonal uses the edges of its neighbour. Doors get no bevel, because they turn. `fx-hull.js` (near plates for films) skips a hull that has the new plating: one home. Drive and lamp light follow the power of the piece. A check fails when an anchor text of a patch is gone. Sun, fill and sky light are tested one by one.
 
 **State 2026-12-22, step c.** Built: plating, edges, volume, material, light, sun at a new place (it stood behind the default camera, so every hull was lit flat). Pictures: `previews/westerlund/stills/fidelity/first-four.jpg`. Counts: draw calls and triangles do not change; 2 new pictures of 1024 x 1024 for all ships together. Texture reads on a plated pixel: 9 (before 7), and the loop of panel sizes with its hashes is gone. Time in software, near view: x 1.07 to x 1.60 (about half of it is the slanted filter, which a graphics card does in hardware). A frame rate on a graphics card is NOT MEASURED.
+
+**Ranking of all 342 models** (step d; pictures with colors: `previews/westerlund/stills/fidelity/rank-<fleet>.jpg`). My own judgment from one far and one near picture of each model with the new shader. Other agent: tugs, miners, suits, white ships for the UIC.
+
+| Fleet | Keep | Shader is enough | New geometry | Other agent |
+|---|---|---|---|---|
+| xft | 8 | 5 | 13 | 4 |
+| exu | 8 | 7 | 10 | 4 |
+| spc | 16 | 28 | 6 | 8 |
+| jsn | 5 | 27 | 6 | 7 |
+| gfd | 8 | 19 | 7 | 7 |
+| cng | 10 | 22 | 3 | 6 |
+| mma | 26 | 6 | 3 | 4 |
+| nmb | 19 | 3 | 0 | 37 |
+
+1. xft: A-craft1, A-ship1, R-role1, R-role3, A-ship2, R-role5, R-role6, A-ship3, R-role7, A-ship4, A-station1, A-station2, A-station3. rows of plain cubes and square plates; all are made from the same three parts.
+2. exu: P-fighter1, P-role13, P-craft1, P-craft4, A-station1, B-station1, A-station2, B-station2, A-station3, B-station3. craft: closed blocks with no machinery and huge numbers. Stations: drums and boxes in a row.
+3. spc: P-role13, R-role13, P-craft1, A-craft1, B-craft1, P-craft4. barrels with an emblem, no gaps, no machinery.
+4. jsn: P-fighter1, R-role13, A-craft1, A-ship1, R-role1, R-role6. one closed box; needs deep slots so that the size can be read.
+5. gfd: R-role7, A-station1, B-station1, A-station2, B-station2, A-station3, B-station3. stations: rows of equal lit blocks.
+6. cng: P-station4, P-station2, P-station3. almost black and thin; the light and the scale are missing.
+7. mma: B-station1, B-station2, B-station3. barrel with four posts.
+
+**State 2026-12-22, step d, first part.** Pictures: `previews/westerlund/stills/fidelity/second-four.jpg`.
+- Built: Xenoform set A (13 models) from leaning blades and lapped plates (`arms-xft.js`); windows as rooms (`M.room`); gold as metal, not neon; smaller letters and emblems on small craft; `fit-out.js`: covers, pipes, tanks, fins, hatches and masts on 9 Union ships, 6 Union stations and 6 Federation stations.
+- Known limits: a room behind a window looks like patchwork from very near. The parts do not help small craft, so craft do not get them.
+- Next, worst first: Union shuttle, tender, fighter and probe (new hull shapes); Spacer shuttles and probes; Navy small boxes (deep slots); Congress stations 2 to 4 (light and scale); Reach stations of set B.
+- Fresh review of the code done: 2 MAJOR findings (parts missing on some stations, parts in parked fighters) repaired. The repairs have only a self-review.
+
+**State 2026-12-22, speed and repairs.** Pictures: `stills/fidelity/pearl.jpg`.
+- No More Beyond is dark violet, teal and blue again at all distances: the mirror light of the pearl has the color of the film.
+- The Congress: the dark skin of its own session is in force, no crystal. Mean color of a face under this light 67/85/95, in the approved commit ce2f929 71/89/99, so it did not get lighter.
+- Containers: `mat.w = 6` in `hull()` is pressed steel (from the port session). `can()` in yard.js does not use it yet.
+- Detail stops when a plate is under 2 pixels: no read of the two pictures, no bevel.
+- Cost, software, middle of 5 frames, Union cruiser. 60 ships far away: 1309 ms before the fidelity work, 1381 ms with its first part, 1119 ms now (x 0.85). One ship near: x 1.46 (Navy capital x 1.38). A graphics card is NOT MEASURED.

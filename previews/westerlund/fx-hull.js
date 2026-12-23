@@ -4,7 +4,7 @@
 import { THREE, NOISE, HEAT, volume, plateGeo, frameGeo, pipeGeo } from './fx-core.js';
 
 const NEAR = `uniform vec4 uNear;float gHi;
-void near(){gHi=0.;float det=vMat.w,px=length(fwidth(vO));bool plate=det>.5&&det<2.5||det>4.5;if(px>.5||det>2.5&&det<4.5||vMat.z>0.||(det<.5&&vMat.x<.2))return;
+void near(){gHi=0.;float det=vMat.w,px=length(fwidth(vO));bool plate=det>.5&&det<2.5||det>4.5&&det<5.5;if(px>.5||det>2.5&&det<4.5||vMat.z>0.||(det<.5&&vMat.x<.2))return;
  vec3 n=normalize(vON),an=abs(n);vec2 uv=an.y>an.x&&an.y>an.z?vO.xz:(an.z>an.x?vO.xy:vO.zy);float S=uNear.x>0.?uNear.x:clamp(uP*.42,1.6,5.5),chipK=uNear.y>=0.?uNear.y:.35+1.5*uWear,lum=dot(gA,vec3(.33)),old=smoothstep(.10,.75,uNear.y>=0.?uNear.y*.4:uWear),clean=smoothstep(.035,.10,lum);
  vec4 a=texture(uN,vO*.031+uSeed*.17),b=texture(uN,vO*.137+.3),c=texture(uN,vO*.61);float fine=clamp(1.3-px*9.,0.,1.),mid=clamp(1.3-px*3.,0.,1.),edge=1e3,ln=0.,bolt=0.,hole=0.;
  if(plate){vec2 g=uv/vec2(S*2.4,S);float row=floor(g.y);g.x+=h12(vec2(row,uSeed+4.))*5.;vec2 id=vec2(floor(g.x),row),f=fract(g);float r=h12(id+uSeed),r2=h12(id*1.7+uSeed+9.),zone=smoothstep(.60,.64,h12(floor(uv/(S*vec2(9.6,4.)))+uSeed*2.3)*.7+h12(id*.7+3.)*.3);
