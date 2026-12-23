@@ -146,11 +146,11 @@ def heavy(name, title, group, level=(-15, -12.5), hold=False):
 
 
 # ================================================================ the first thirteen
-def gun(h, r, f=128, deep=(84, 30), tau=.16, big=1., scream=1., rough=1., path=((0, 1.5), (.1, 1.05), (.6, .7)), breech=.13, dur=2.6, room=(2.2, 2600, -13), size=1., ms=3, mech=(-8, -11), high=10000):
+def gun(h, r, f=128, deep=(84, 30), tau=.16, big=1., scream=1., rough=1., path=((0, 1.5), (.1, 1.05), (.6, .7)), breech=.13, dur=2.6, room=(2.2, 2600, -13), size=1., ms=3, mech=(-9, -14), high=10000):
     """One heavy gun. All factions use it with other numbers."""
     v = r.uniform(.95, 1.05)
-    h.add(attack(r, ms, high), (-3, 0)); h.add(body(r, f * v, tau * big, .9 * big), (-1, -1.5)); h.add(drop(r, deep[0] * v, deep[1], .32 * big, .06 * big, 1.5 * big), (0, -2))
-    h.add(roar(r, 1.9 * big, path, .003, .27 * big, .05, rough, pitch=f * 1.1), (-10, -1.5 + 20 * np.log10(scream))); h.add(machine(r, 70 / big ** .3), mech, breech * big * r.uniform(.92, 1.08)); h.add(weight(r, 44, .14 * big), (-7, -10), breech * big * 1.02)
+    h.add(attack(r, ms, high), (-3, 2.5)); h.add(body(r, f * v, tau * big, .9 * big), (-1, -1.5)); h.add(drop(r, deep[0] * v, deep[1], .32 * big, .06 * big, 1.5 * big), (0, -2))
+    h.add(roar(r, 1.9 * big, path, .003, .27 * big, .05, rough, pitch=f * 1.1), (-10, -1.5 + 20 * np.log10(scream))); h.add(machine(r, 70 / big ** .3), mech, breech * big * r.uniform(.92, 1.08)); h.add(weight(r, 44, .14 * big), (-9, -14), breech * big * 1.02)
     return h.out(dur, room, size=size)
 
 
@@ -163,7 +163,7 @@ def rail(h, r, hold=False):
 @heavy('heavy-spine', 'Spine gun, heavy', 'weapons', (-13.5, -11.5))
 def spine(h, r, hold=False):
     """The gun that is as long as the ship: the hit, then the whole keel roars, and a second blow comes back from the far end."""
-    h.add(body(r, 61, .4, 1.6), (-3, -5), .30); h.add(drop(r, 58, 24, .7, .2, 2.2), (-3, -6), .31)
+    h.add(body(r, 61, .4, 1.6), (-5, -9), .30); h.add(drop(r, 58, 24, .7, .2, 2.2), (-5, -9), .31)
     return gun(h, r, 88, (70, 25), .22, 2.1, 1.1, 1.1, ((0, 1.6), (.12, .95), (1.6, .5)), .16, 4.6, (3.8, 2000, -11), 2.2, 5)
 
 
@@ -191,14 +191,14 @@ def laser(h, r, hold=False):
 @heavy('heavy-launch', 'Missile launch, heavy', 'weapons')
 def launch(h, r, hold=False):
     """The cell throws it out with one kick, then the engine lights and tears away into the dark."""
-    t0 = .12; h.add(body(r, 92, .13), (0, 0)); h.add(drop(r, 72, 29, .3), (1, -1)); h.add(attack(r, 4, 4500), (-6, 1)); h.add(machine(r, 60), (-5, -9), .05)
+    t0 = .12; h.add(body(r, 92, .13), (0, 0)); h.add(drop(r, 72, 29, .3), (1, -1)); h.add(attack(r, 4, 7000), (-6, 4)); h.add(machine(r, 60), (-5, -9), .05)
     x = roar(r, 2.4, ((0, .8), (.2, 1.15), (2.4, .55)), .02, .62, .25, 1.3, 3.6, 98); n = x.shape[1]; h.add(x, (-10, -3), t0, curve(n, (0, -.1), (2.4, .5)))
     h.add(drive(shaped(wide(n, r, .6), lambda q, s: G_bp(q, np.interp(s, (0, 2.4), (120, 70)), .8), 1024) * np.minimum(1, T(n) / .02) * np.exp(-T(n) / .55), 3), (-5, -8), t0); return h.out(3.4, (2.8, 2200, -12), dip=.35)
 
 
 def round_(r, f):
     """One flak round: short, hard, deep."""
-    h = Heavy('B', r); h.add(attack(r, 2.5, 5500), 0); h.add(body(r, f, .085, .5, 5), 0); h.add(drop(r, 78, 34, .14, .04, .6), 0); h.add(roar(r, .5, ((0, 1.3), (.2, .8)), .002, .07, .01, 1), -8); return h.sum(.6)
+    h = Heavy('B', r); h.add(attack(r, 2.5, 7000), 2.5); h.add(body(r, f, .085, .5, 5), 0); h.add(drop(r, 78, 34, .14, .04, .6), 0); h.add(roar(r, .5, ((0, 1.3), (.2, .8)), .002, .07, .01, 1), -8); return h.sum(.6)
 
 
 @heavy('heavy-flak', 'Flak, heavy', 'defenses', (-15, -12.5), True)
@@ -226,20 +226,20 @@ def pd(h, r, hold=False):
 @heavy('heavy-shield', 'Shield hit, heavy', 'defenses')
 def shield(h, r, hold=False):
     """The field takes it: a huge soft wall is struck, bends, and pushes back with a groan in the chest."""
-    h.add(attack(r, 3, 5000), (-7, 1)); h.add(body(r, 104, .2, 1.1), (0, 0)); h.add(drop(r, 88, 33, .45, .14), (1, -1)); h.add(roar(r, 1.6, ((0, .75), (.12, 1.2), (1.4, .55)), .004, .3, .04, .7, 3, 104), (-9, -5))
+    h.add(attack(r, 3, 7000), (-7, 3)); h.add(body(r, 104, .2, 1.1), (0, 0)); h.add(drop(r, 88, 33, .45, .14), (1, -1)); h.add(roar(r, 1.6, ((0, .75), (.12, 1.2), (1.4, .55)), .004, .3, .04, .7, 3, 104), (-9, -5))
     n = N(1.5); t = T(n); k = 1 + .22 * np.exp(-t / .18); h.add(drive(sum(a * np.cos(2 * np.pi * np.cumsum(f * k) / SR) for f, a in ((147, 1), (220, .7), (330, .4))) * np.exp(-t / .34), 2.4), (-9, -9)); return h.out(2.9, (2.8, 2400, -12), size=1.4)
 
 
 @heavy('heavy-hull', 'Hull hit, heavy', 'defenses', (-14, -12))
 def hull(h, r, hold=False):
     """It is in the armor: tons of plate are struck, bend, and the blow goes through your feet."""
-    h.add(attack(r, 4, 6000), (-3, 1)); h.add(body(r, 98, .19, 1.0, 6), (0, 0)); h.add(drop(r, 74, 28, .4), (1, 0)); h.add(machine(r, 58, 5, 1.6, 1.0), (-2, -3), .004); h.add(roar(r, 1.0, ((0, 1.2), (.3, .7), (1, .5)), .003, .16, .02, 1.2, 3.6, 92), (-10, -6)); h.add(body(r, 66, .16, .8), (-6, -9), .19); return h.out(2.8, (2.2, 2000, -12), size=1.2)
+    h.add(attack(r, 4, 8000), (-3, 3)); h.add(body(r, 98, .19, 1.0, 6), (0, 0)); h.add(drop(r, 74, 28, .4), (1, 0)); h.add(machine(r, 58, 5, 1.6, 1.0), (-2, -3), .004); h.add(roar(r, 1.0, ((0, 1.2), (.3, .7), (1, .5)), .003, .16, .02, 1.2, 3.6, 92), (-10, -6)); h.add(body(r, 66, .16, .8), (-6, -9), .19); return h.out(2.8, (2.2, 2000, -12), size=1.2)
 
 
 @heavy('heavy-impact', 'Missile impact, heavy', 'weapons', (-13.5, -11.5))
 def impact(h, r, hold=False):
     """The warhead: a hard white hit, then fire that rolls over the hull and falls into the deep."""
-    h.add(attack(r, 5), (-2, 2)); h.add(body(r, 84, .26, 1.4, 6), (0, 0)); h.add(drop(r, 76, 25, .6, .1, 2), (1, 0)); h.add(roar(r, 2.4, ((0, 1.35), (.15, .85), (2, .4)), .003, .36, .05, 1.4, 4, 84), (-8, -4)); h.add(body(r, 58, .3, 1.3), (-8, -12), r.uniform(.21, .27)); return h.out(3.8, (3.2, 2000, -11), size=1.6)
+    h.add(attack(r, 5), (-2, 4)); h.add(body(r, 84, .26, 1.4, 6), (0, 0)); h.add(drop(r, 76, 25, .6, .1, 2), (1, 0)); h.add(roar(r, 2.4, ((0, 1.35), (.15, .85), (2, .4)), .003, .36, .05, 1.4, 4, 84), (-8, -4)); h.add(body(r, 58, .3, 1.3), (-8, -12), r.uniform(.21, .27)); return h.out(3.8, (3.2, 2000, -11), size=1.6)
 
 
 @heavy('heavy-death', 'Ship explosion, heavy', 'ships', (-13, -11))
