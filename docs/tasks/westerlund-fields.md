@@ -44,3 +44,12 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 - Every function takes a place as an object, also the worker. The statistics run by hand with 200 fights or more for each kind; the suite has a small test.
 - `after(fight).left` is plain JSON: { kind, pos, yaw, len }. Over 12 bodies the smallest go first.
 - Moon: aim at the warm point, not at the middle. Ice has no cloud in the first step. Comet, storm, tide, pair, pulsar, hole: they get the kind that `content.kind` says, else quiet.
+
+## State, 2026-12-23 (first step built, the stock waits for the new balance)
+
+- `field-make.js`: six kinds (quiet, rocks, ice, wreck, ring, moon), `makeField()`. `field-battle.js`: `fightIn()`, `after()`. `show-field.js`: `inField(place)` opens one. Other words of the world give the nearest of the six. Tests: `field-make.test.mjs`. All six played to the end in a test page, no errors.
+- One command: `node field-stock.mjs` searches, checks on other seeds and writes the table; `--check` only checks.
+- **The first search** (96 layouts, old rules): 14 had fair win rates, mean auto 27%, by hand 79%. But 11 of them, ice, wreck and moon, had no cover for most ships: win rates alone do not show that a field is fair. These kinds are repaired (thicker blocks and wrecks, a higher horizon), their entries are out, and the search now refuses a layout without cover.
+- **What holds now:** 3 entries. On other seeds: auto 27%, by hand 88%. By hand is over the goal. The ring went from 73% to 100%: to choose with 40 fights flatters.
+- **Where it does not hold:** against Union and Spacer cruisers 1 of 48 layouts passed, and that one had no cover. Auto often beats them even with 2.6 times the arms.
+- Not built: gas cloud, hot sun, minefield, station and yard, mine, Demiurge, Xenoform; the danger and the thing to use of each kind; a table for more than one own ship.
