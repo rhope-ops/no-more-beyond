@@ -58,7 +58,7 @@ export class SpillDraw {
   // one act of the rules list { who, do: 'pick' | 'take' | 'shoot', t, take }. from [3]: where the collector or the shooter is, in scene space
   act(a, from) {
     const q = this.rows.find((r) => r.id === a.who); if (!q) return; const t1 = a.t + (a.take || 0);
-    if (a.do === 'pick' || a.do === 'take') { Object.assign(q, { hook: from, pull: a.t, secs: a.take, hole: null }); this.point(q); } else { this.ends.push([t1, q]); if (a.do === 'shoot') this.shot.push({ t: t1, from, q }); } this.tick = 0;
+    if (a.do === 'pick' || a.do === 'take') { Object.assign(q, { hook: from, pull: a.t, secs: a.take, hole: null }); this.point(q); } else { this.ends.push([t1, q]); if (a.do === 'shoot' && from) this.shot.push({ t: t1, from, q }); } this.tick = 0;
   }
   write(g, i, q) {
     const at = g.attributes; C.set(q.suit && q.kind !== 'machine' && q.kind !== 'body' && q.kind !== 'tissue' ? SUIT : TINT[q.kind]); const dim = q.alive ? 1 : DEAD;

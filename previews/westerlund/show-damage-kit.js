@@ -82,8 +82,9 @@ export class Film {
     const rows = a.spill.scan(sim.changed); if (!rows.length) return; const G = a.G; G.updateMatrixWorld();
     const at = (p) => G.localToWorld(T0.fromArray(p)).toArray(), way = (v) => T0.fromArray(v).applyQuaternion(G.quaternion).toArray();
     for (const q of rows) { q.p = at(q.p); q.v = way(q.v); q.spin = way(q.spin); q.w = way(q.w); if (q.hole) q.hole = at(q.hole); q.t = this.w + q.t - sim.t; q.ship = this.ships.indexOf(a); q.id = `${q.ship}-${q.id}`; }
-    (this.people ??= new SpillDraw(this.scene)).add(rows);
+    this.crowd().add(rows);
   }
+  crowd() { return this.people ??= new SpillDraw(this.scene); }
   light(p, r) { fitSun(this.lights.sun, r); this.lights.sun.position.add(p); this.lights.sun.target.position.copy(p); this.lights.sun.target.updateMatrixWorld(); }
   on(w, fn) { this.ev.push([w, fn]); this.ev.sort((a, b) => a[0] - b[0]); return this; }
   flash(p, power, l = .5, color = '#ffe9cf') { this.fl.at = this.w; this.fl.p = power; this.fl.l = l; this.lamp.color.set(color); this.lamp.position.copy(p); }
