@@ -74,3 +74,12 @@
 **State 2026-12-22, evening.** The owner tests on a laptop with integrated graphics, so each surface now states its cost. Texture reads in the hull for each pixel (each program, without livery, shadow map and surroundings): before this work 7; near now 7; `FAR` 6; `LITE` 1, and that program has no noise, no shadow map, no surroundings and no livery picture. Time in software, one near Union cruiser: near x 1.04 of the old shader, `LITE` x 0.42. 60 far cruisers: near x 0.86, `FAR` x 0.80, `LITE` x 0.80 (there the draws and the corners cost most). A graphics card is NOT MEASURED. Pictures: `previews/westerlund/stills/fidelity/lite.jpg` (left the near hull, right `LITE`).
 
 **Triangle limits for the small craft:** 10,000 (Union, Navy, Spacers), probes 5,000. `fit-out.js` puts its counts in `k.fitted` [placed, asked].
+
+**Hulls, group by group** (pictures: before, after, before near, after near). Limits in triangles: craft 10,000, probe 7,000, small ship 35,000, freighter 40,000. Draw calls and texture reads do not change.
+
+| Group | Models: triangles before, after | Picture in `stills/fidelity/` |
+|---|---|---|
+| Union craft | fighter 3,612, 8,668; shuttle 5,434, about 9,900; tender 6,274, 8,362; probe 3,204, 4,312 | `hulls-union-craft.jpg` |
+| Small Navy boxes | fighter 1,544, 5,912; probe 2,752, 6,592; shuttle 3,008, 6,832; Io 13,532, 19,348; Thebe 17,052, 30,554; Lysithea 26,388, 35,352 | `hulls-navy-small.jpg` |
+
+The Navy keeps its black slab: `slab-jsn.js` builds it from armour blocks round a dark core, with two trenches on each long face.
