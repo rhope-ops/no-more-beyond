@@ -1,6 +1,6 @@
 // How a ship moves in three dimensions: the hull against rocks, the free way, the hard burn and what the people on board can bear. Pure: no drawing, no library. SI units.
 //
-// Height is S.y (m over the hex plane, + is up) and S.vy (m/s). S.at stays [x, z]. A goal is [x, z] on the height that the ship has, or [x, z, y].
+// Height is S.y (m over the hex plane, + is up), the third number of S.at [x, z, y], and S.vy (m/s). A goal is [x, z] on the height that the ship has, or [x, z, y].
 import { KINDS, able } from './crew.js';
 import { MOVE } from './field-data.js';
 const G = 9.81;

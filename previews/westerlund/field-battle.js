@@ -1,6 +1,6 @@
 // The fight of battle.js in a place with rocks. Pure: no drawing, no library.
 //
-// Places and speeds of the ships are the only state of the motion: S.at [x, z] and S.y in m, S.vel [x, z] and S.vy in m/s. y is the height over the hex plane. How a ship moves in space: field-move.js. `d` and `drift` of battle.js are read from them.
+// Places and speeds of the ships are the only state of the motion: S.at [x, z, y] in m (S.y is its third number), S.vel [x, z] and S.vy in m/s. y is the height over the hex plane. How a ship moves in space: field-move.js. `d` and `drift` of battle.js are read from them.
 // It joins battle.js only by this subclass. An empty place gives the same fight as Battle (field.test.mjs); if a method changes its name there, that test turns red.
 //   const b = new FieldBattle(ships, { at: [[x, z], [x, z]], rocks: [{ balls }], seed, yaw }); b.turn([orders0, orders1]) or, step by step: b.begin(orders); while (b.tock()); b.end();
 // More orders than Battle has: go { to: [x, z] or [x, z, y], hard }, burn { dir: [x, z] or [x, z, y], dur }, stop, watch { body }, flee.
@@ -16,7 +16,7 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], 
 export class FieldBattle extends Battle {
   constructor(ships, { at, rocks = [], sheet = null, knows = [], roll, ...o } = {}) {
     super(ships, at ? { ...o, d: Math.hypot(...sub(at[1], at[0]), (at[1][2] || 0) - (at[0][2] || 0)) } : o); this.rocks = field(rocks, sheet); const [A, B] = this.sides;
-    A.at = at ? at[0].slice(0, 2) : [0, 0]; B.at = at ? at[1].slice(0, 2) : [this.d0, 0]; for (const S of this.sides) { S.y = at?.[S.k][2] || 0; S.vy = 0; S.k1 = 1; S.k2 = 1; S.jet = [Math.cos(S.yaw), -Math.sin(S.yaw), 0]; if (at) S.dv *= tanks(S); } if (roll) this.sides.forEach((S, k) => { S.roll = roll[k]; }); A.vel = [0, 0]; B.vel = [this.drift0, 0]; this.n = 0; this.moved = -1; this.placed = !!at;
+    A.at = at ? at[0].slice(0, 2) : [0, 0]; B.at = at ? at[1].slice(0, 2) : [this.d0, 0]; for (const S of this.sides) { S.at[2] = at?.[S.k][2] || 0; Object.defineProperty(S, 'y', { get: () => S.at[2] || 0, set: (y) => { S.at[2] = y; } }); /* one home: S.at is [x, z, y], so a remembered place keeps its height */ S.vy = 0; S.k1 = 1; S.k2 = 1; S.jet = [Math.cos(S.yaw), -Math.sin(S.yaw), 0]; if (at) S.dv *= tanks(S); } if (roll) this.sides.forEach((S, k) => { S.roll = roll[k]; }); A.vel = [0, 0]; B.vel = [this.drift0, 0]; this.n = 0; this.moved = -1; this.placed = !!at;
     for (const S of this.sides) Object.assign(S, { go: null, dir: null, sees: true, ready: -1, watch: null, track: null, flee: 0, shut: new Map() }); for (const k of knows) remember(this, k); for (const S of this.sides) S.sees = sees(this, S.k); for (const S of this.sides) if (S.sees) remember(this, S.k);
   }
   // Battle writes d and drift. Before the places exist it sets the start, and later it writes once in each tick, after the shots have landed: that is the moment at which the ships move
@@ -32,7 +32,7 @@ export class FieldBattle extends Battle {
     const t = this.t; this.t = t - h; const pa = this.pushed(0) * h, pb = this.pushed(1) * h; this.t = t; const [A, B] = this.sides, u = this.to(A); // the drives as they were in this tick
     for (const S of this.sides) { const a = S.k ? pb : pa, q = S.k ? 1 : -1; if (this.rocks.bodies.length && this.ahead(S)) { if (S.go) S.go.brake = true; else { S.go = { stop: true }; S.dir = null; S.thrust = 1; } }
       if (S.go) this.steer(S, a, h); else if (S.dir) { S.vel[0] += S.dir[0] * a; S.vel[1] += S.dir[1] * a; S.vy += S.dir[2] * a; if (t >= S.burnEnd - 1e-9) { S.dir = null; S.thrust = 0; } } else if (a) { S.vel[0] += S.thrust * u[0] * a * q; S.vel[1] += S.thrust * u[1] * a * q; S.vy += S.thrust * u[2] * a * q; } }
-    for (const S of this.sides) { const x = S.at[0] + S.vel[0] * h, z = S.at[1] + S.vel[1] * h, y = S.y + S.vy * h; if (this.touch(S, x, y, z)) { S.vel = [0, 0]; S.vy = 0; S.go = S.dir = null; S.thrust = 0; this.tell('stop', S.k, {}, 'The ship stops before the rock'); } else { S.at = [x, z]; S.y = y; } }
+    for (const S of this.sides) { const x = S.at[0] + S.vel[0] * h, z = S.at[1] + S.vel[1] * h, y = S.y + S.vy * h; if (this.touch(S, x, y, z)) { S.vel = [0, 0]; S.vy = 0; S.go = S.dir = null; S.thrust = 0; this.tell('stop', S.k, {}, 'The ship stops before the rock'); } else S.at = [x, z, y]; }
     const d = this.d; if (d < 3000) { const w = this.to(A), m = (3000 - d) / 2 * (1 + 1e-9), c = Math.min(0, this.drift) / 2; for (const [S, q] of [[A, -1], [B, 1]]) { if (!this.touch(S, S.at[0] + w[0] * m * q, S.y + w[2] * m * q, S.at[1] + w[1] * m * q)) { S.at[0] += w[0] * m * q; S.at[1] += w[1] * m * q; S.y += w[2] * m * q; } S.vel[0] -= w[0] * c * q; S.vel[1] -= w[1] * c * q; S.vy -= w[2] * c * q; } } // Battle keeps 3 km between the ships
   }
   pushed(k) { const S = this.sides[k]; return S.thrust && S.dv > 0 ? this.push(S) * S.k1 : 0; }
