@@ -1,32 +1,36 @@
-# Westerlund: crew, the fight side (plan, 2026-12-23; no code before the coordinator names the commit)
+# Westerlund: crew, the fight side (plan, 2026-12-23, version 2 after its review; no code before the coordinator names the commit)
 
-**Order** (the coordinator, 2026-12-23): the 17 timed abilities of `abilities.js`, an effect in a fight for Command, Helm, Sensors and Deck, and hurt or dead special people in `intel.js`. How the ships of a group follow their captain is work of the playable session.
-**Problem.** `abilities.js` is data that no rule reads. Four departments with a bad leader cost nothing in a fight. A special person who dies in one duel of the war is whole in the next.
-**Designs.** A. A `case` in `obey()` and a flag for each ability. Simple, but 17 flags in a file that four sessions edit. **B (chosen). One order `{ do: 'use', id, at }`, one small table of the times on each side, and one question `fx(S, word)` that gives a number (1 when nothing works), at the lines that have the rule already.** The numbers stand in `abilities.js`. C. Each ability as a function that changes the battle from outside. No lines in `battle.js`, but it would write into its inner state.
+**Order** (the coordinator, 2026-12-23): the 17 timed abilities of `abilities.js`, an effect in a fight for Command, Helm, Sensors and Deck, and hurt or dead special people in the war. How the ships of a group follow their captain is work of the playable session.
+**Problem.** `abilities.js` is data that no rule reads. Four departments with a bad leader cost nothing in a fight. The war forgets what happened to a special person.
+**Designs.** A. A flag for each ability in `obey()`: simple, but 17 flags in a file that four sessions edit. **B (chosen). One order `{ do: 'use', id, at }`, one small clock for each ability on a side, and one question `fx(S, word)` (1 when nothing works) at the lines that have the rule already. The numbers stand in `abilities.js`.** C. Functions that change the battle from outside: they would write into its inner state.
 
 **Rules**
-1. `ship.can` = list of ids, set by `aboard()` from leaders and perks. A ship without the list can use only what is `all: true`. So an average crew, all enemies and all present tests change nothing until somebody gives the order.
-2. `use` costs one order of the turn, like each other order. It fails, and says why, when it is unknown, still waits (`rest`), was used (`rest: 0`), when its leader is down, or when its part is lost.
-3. Time: `S.use[id] = { end, ready }` in seconds of the battle. Two abilities that change the same number do not add up: the stronger one counts.
-4. The log says `order` with `do: 'use'` and the id, so the screen, the sound and `fought()` can read it. A failed one teaches nothing.
-5. Departments: the factor of `ship.teams` with the weight `TEAM`, as for Gunnery and Engineering. Command: delay of the orders in `take()`. Helm: `agile()` (roll, turn, dodge). Sensors: `eye` in `look()`, so what the captain sees is less exact. Deck: time until a boarding craft leaves. Factor 1 = the same number as today, bit by bit.
+1. `ship.can = [{ id, who }]`: who = place of the leader in the order of `muster()`, or null for a perk of the player. `aboard()` makes it, `join()` puts the lists together and shifts `who` (people of `crew` and of `notable` shift by different numbers), `muster()` copies `dept`. A ship without the list has only `all: true`. Nobody gives the order by itself (`plan()`, `auto()`), so the present fights stay equal.
+2. `use` costs one order. It fails, and says why: unknown, still waits, used up, leader down, part lost, or the case in the table. A refused order also uses the dice of `take()`, so abilities are measured over many seeds, never as pairs.
+3. Clock: `S.use[id] = { from, end, after, ready }`, in seconds: a time before it works, the work, an after-effect, and `ready` = end + rest (as for couches). What `look()` reads works by turn number, like `S.scan`. Two abilities on one number: the stronger one counts.
+4. `use couches` passes on to the order `couches` of the movement session: one clock. Each ability is tested in `Battle` and in `FieldBattle`.
+5. Departments: factor of `ship.teams` (a closed department: that of its parent) with the weight `TEAM`: Command = delay in `take()`, Helm = `agile()`, Sensors = `eye` in `look()`, Deck = time until a boarding craft leaves. .33 is only 7% at this weight, so each one is measured and may get an own weight.
 
-**Which rule each one changes**
-| Kind | Abilities | Line |
-|---|---|---|
-| A number for some seconds | hard burn, spray cooling, perfect salvo, hot loading, short fuses, second repair team, every hand a rifle, ward in the corridor | `push()`, heat of the drives, heat to space, `spread()`, load of the rails, `flak()`, `mend()`, `brawl()` through `pace` |
-| A state that exists already | dead ship (like decoys: silent, shield off), offer terms (nerve in `leave()`), with me (worst team = 1), couches (rule of the movement session) | `obey()`, `leave()`, `team()` |
-| Something new | blow the section, ghost echo, read their orders, breaching charge, roll with the hit | `lose()` and `S.party`, `aimAt()`, leaks in `look()`, door time in `brawl()`, choice of the roll before a hit |
+| Ability | Gain: line | Price: line | Refused |
+|---|---|---|---|
+| Hot loading | load of the rails x 1.4 | heat of that load x 2, 1 of 20 shots: hurt + .2 | no rail works |
+| Short fuses | chance in `flak()` x 1.5 | `S.reload` + 10 s, set at the end | flak loads |
+| Second repair team | `WORK.mend` x 2.5 in two parts | people of Marines do not count in `brawl()` | boarders inside |
+| Hard burn | `push()` x 1.5, also over the limit of the crew in `surge()` | `dv` x 4/3 on top, drive heat x 2, hurt + .05 | no drive, no `dv` |
+| Perfect salvo | `spread()` x .5, light: spot in `shine()` x .7 | no gun for 6 s before, no dodge and roll | guns hot |
+| Every hand a rifle | hand in `brawl()` x 1.8 | load, flak and `mend()` x .5 | no boarders inside |
+| Roll with the hit | the side with the most plate meets the next hit in `land()` | energy of a roll, `lock` + 2 s | no battery, no drive |
+| Dead ship | silent like decoys | shield off (keeps `why` and `held` of one that failed, `raise` refused), no load, 5 s after-effect | while it flees |
+| With me | worst team = 1 | two orders fewer in the NEXT two turns | |
+| Offer terms | nerve of the other captain - .2 in `leave()` | all guns hold for one turn | the other side has over half of its strength; Reach, ASI, Xenoforms |
+| Breaching charge | the next door in `brawl()` opens in 1 s: a charge that waits, it has no seconds | one boarding craft stays | no craft left |
+| Spray cooling | heat to space x 1.6 | the enemy's `spread()` x .7; the fight tells `after()`: mood - 3 | ship with a cold store |
+| Read their orders | all leaks in the next `look()` | an active scan: `S.bright` | no sensor |
+| Ghost echo | `aimAt()` and the place in `shine()` are 60 m off | own `eye` = .2 for that turn | no sensor |
+| Blow the section | boarders within half a section die, at most 12 | a working part with people in it is lost, and `after()` counts them dead for good | part lost or empty, no boarders near it |
+| Couches | as built by the movement session | as built there | as there |
+| Ward in the corridor | hurt people at full speed | medics stand at the wounded and are hit there, `rest` 0 | no medic fit |
 
-**Steps.** (1) departments and the order with its times; (2) the eight numbers; (3) the states; (4) the five new ones, each alone; (5) `intel.js`: `wear` keeps the state of `ship.notable` by name: dead is dead, hurt works at half speed in the next duel. Each step is one commit with its measure.
-**Who uses them.** The player by hand. `plan()` of an enemy does not, at first: then the tuned odds hold. `auto()` neither. Question for later: one signature ability for each faction.
-
-**What can go wrong**
-- One ability decides the fight: measure each one, used at a fixed simple moment, 600 even fights: at most 10 points, and with a bad moment it must cost. All together at most 15.
-- The price is forgotten: each test checks the gain and the price.
-- Dice: no new roll of `this.r()` before an order is given, else all seeds move. A roll of an ability has its own dice from seed, side and time.
-- A joined group: `can` is the union, but the leader must be on a ship that still works (after the playable session).
-- `offer terms` as a sure win: not under half of the strength lost, one time, never for the Reach, the ASI and Xenoforms.
-- A save in a fight does not exist (the world holds the state before it), so `S.use` needs no save.
-
-**Test.** Without an order: logs of 40 fights (all factions, three sizes, hull model on and off) equal to those of the start commit. For each ability: refused in each case of rule 2, gain, price, end, waiting time. Departments: factor .33 in each of the four alone, measured. `intel`: a dead special person does not come back after 10 duels.
+**Steps**, each one commit with its measure: (1) order, clock, `can`, departments; (2) the first four of the table, they fit one number each; (3) the others one by one, the new rules last. An ability whose price does not hold in the measure is dropped and reported. (4) The war: today no ship of the war has special people, so nothing can be forgotten yet. When a session puts them there, they stand on the ship record beside `wear` (a repair clears `wear`): dead stays dead, hurt = half speed until healed. Until then this step waits.
+**What can go wrong.** One ability decides fights: used at a fixed simple moment, 600 even fights: at most 10 points, all together at most 15, and a bad moment must cost · lines that move with the merges: each step starts from the newest base · `offer terms` as a sure win: the limit in the table.
+**Test.** No order given: logs of 40 fights equal to the start commit. Each ability: every refusal, gain, price, end, wait, use at the last tick of a turn, leader falls while it works. Departments: .33 in each of the four alone. A joined group: each `who` is the right person.
