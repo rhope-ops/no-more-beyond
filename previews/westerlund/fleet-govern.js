@@ -12,15 +12,15 @@ export const STEPS = [
 export const LIGHT = STEPS.findIndex((s) => s.lite);
 const SLOWEST = 34, FILM = 43; // ms: a page that is held at 30 pictures a second; a screen of 24 Hz, which must also be what screenTime() saw. Slower than that is never the screen
 const WINDOW = 50, HIGH = 8.6, LOW = 5.6, mid = (l) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; }; // ms. The goal is 10 ms for one picture
-// the time between two pictures of this screen when there is nothing to do, in ms
-export const screenTime = () => new Promise((r) => { const l = []; let was = 0; const f = (t) => { if (was) l.push(t - was); was = t; if (l.length < 40) requestAnimationFrame(f); else r(l.sort((x, y) => x - y)[20]); }; requestAnimationFrame(f); setTimeout(() => r(16.7), 4000); });
+// the time between two pictures of this screen when there is nothing to do, in ms. null: no pictures came, for example in a hidden tab
+export const screenTime = (n = 40) => new Promise((r) => { const l = []; let was = 0; const f = (t) => { if (was) l.push(t - was); was = t; if (l.length < n) requestAnimationFrame(f); else r(l.sort((x, y) => x - y)[n >> 1]); }; requestAnimationFrame(f); setTimeout(() => r(null), 4000); });
 export class Governor {
   // half: ms after which it decides; 0: after WINDOW pictures
   constructor(goal = 10, screen = 0, half = 0) { this.half = half; this.sum = 0; this.low = Infinity; this.goal = goal; this.set(screen); this.at = 0; this.l = []; this.calm = 0; this.hold = 3; this.changes = 0; this.skip = 0; this.slows = 0; this.base = null; this.found = false; this.seen = screen; this.doubt = false; this.still = 0; }
   get now() { return STEPS[this.at]; }
-  set(screen, proved = false) { if (!proved) screen = Math.min(screen, 17.5); /* measured while the page was busy, a screen looks slower than it is */ this.proved = proved; this.screen = Math.max(this.goal, screen); this.quick = Math.max(this.goal * .85, screen * 1.05); }
+  set(screen, proved = false) { if (!proved) screen = Math.min(screen, 17.5); /* measured while the page was busy, a screen looks slower than it is */ this.proved = proved; if (!proved) this.found = false; this.screen = Math.max(this.goal, screen); this.quick = Math.max(this.goal * .85, screen * 1.05); }
   // the time between two pictures while the page has nothing to do. Only a faster one counts: a busy page looks slower than the screen is
-  idle(ms) { if (ms < this.screen * .8) { if (this.proved) this.doubt = true; /* the screen is fast after all: such a proof does not count again */ this.set(ms); } if (!this.seen || ms < this.seen) this.seen = ms; }
+  idle(ms) { if (!ms) return; if (ms < this.screen * .8) { if (this.proved) this.doubt = true; /* the screen is fast after all: such a proof does not count again */ this.set(ms); } if (!this.seen || ms < this.seen) this.seen = ms; }
   // a pause or a new film: what was seen before does not count
   clear(film) { this.l = []; this.sum = 0; this.slows = 0; if (film) { this.skip = this.half * 2; /* the first second of a film is not a measure */ this.base = null; this.hold = 3; this.calm = 0; this.up = false; } }
   feed(o) {
