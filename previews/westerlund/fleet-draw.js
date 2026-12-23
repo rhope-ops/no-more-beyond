@@ -5,7 +5,7 @@
 //   F.remove(s), F.free()
 // Time: the damage simulation makes 30 steps a second. The picture shows the state between its last two steps, DELAY seconds late, so pieces move smoothly at any number of pictures a second.
 // The page keeps no simulation: fleet-host.js sends places, holders of cells and events, and this file consumes them at their time.
-import { THREE, hullMaterial } from './stage.js';
+import { THREE, hullMaterial, SUN } from './stage.js';
 import { SKIN } from './skin.js';
 import { motionTo as motion } from './yard.js';
 import { bounced } from './sound-fight.js';
@@ -16,6 +16,10 @@ import { Host, STEP, PIECE, POD, RIB, HEAD, SPHERES, stepAt } from './fleet-host
 export const DELAY = STEP * 1.6;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { min, max, sqrt, sin, cos, floor } = Math;
 const SLOTS = 16384, WIDE = 1024, RIBS = 6000, PODS = 600, JETS = 1500;
+
+// ---------- the light hull: colour, lamps and one sun, worked out for each corner and not for each point of the picture. No noise, plates, soot or shadow. For small ships, and for computers with a weak graphics card
+export function lightHull(u) { return new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...u, uSunD: { value: SUN } }, vertexShader: `attribute vec3 color;attribute vec4 mat;uniform vec3 uSunD,uTint;varying vec3 vC;${TEXT}void main(){skin();vec3 n=normalize(skinN(normal)),p=skinP(position);float m=smoothstep(.55,.82,mat.y),d=max(dot(n,uSunD),0.);vec3 c=color*uTint,e=normalize(cameraPosition-p);float s=pow(max(dot(n,normalize(uSunD+e)),0.),mix(40.,8.,mat.x))*(1.-mat.x*.8);
+vC=c*(vec3(1.,1.02,1.05)*d*mix(1.3,.75,m)+mix(vec3(.035,.045,.06),vec3(.10,.12,.15),n.y*.5+.5))+mix(vec3(.04),c,m)*s*2.2+(mat.z>0.?color*mat.z*1.2*kL:vec3(0.));gl_Position=kOn&&k0==vec4(0.)?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: 'varying vec3 vC;void main(){gl_FragColor=vec4(min(vC,vec3(60.)),1.);}' }); }
 
 // ---------- the hull shader reads the tables of the fleet in place of those of one ship. The text of skin.js stays the one source
 const swap = (t, pairs) => { for (const [a, b] of pairs) { if (!t.includes(a)) throw Error(`fleet-draw: the shader has changed, "${a}" is not there`); t = t.replace(a, b); } return t; };
@@ -60,7 +64,7 @@ export class Fleet {
   take() { if (!this.nfree) throw Error('fleet: too many pieces for the table'); return this.free1[--this.nfree]; }
   slot(s, id) { let k = s.slots[id]; if (k === undefined || k < 0) { while (s.slots.length < id) s.slots.push(-1); k = s.slots[id] = this.take(); this.old[k] = 0; } return k; }
   touch(at, n) { for (let r = at >> 12; r <= (at + n - 1) >> 12; r++) this.dirtyC[r] = 1; }
-  remove(s) { if (s.dead) return; s.dead = true; this.byId.delete(s.id); this.ships.splice(this.ships.indexOf(s), 1); for (const q of this.threads) this.tell(q, { k: 'drop', id: s.id }); s.T.load -= s.C.cells + 500; for (const k of s.slots) if (k >= 0) this.free1[this.nfree++] = k; for (const k of s.W) this.free1[this.nfree++] = k; this.holes.push({ at: s.base, n: s.need }); for (const q of s.wait) if (!--q.p.left) this.done(q.p); s.wait.length = 0; s.G.removeFromParent(); s.sheet?.material.dispose(); s.M.material.dispose(); s.E.material.dispose(); s.M.customDepthMaterial.dispose();
+  remove(s) { if (s.dead) return; s.dead = true; this.byId.delete(s.id); this.ships.splice(this.ships.indexOf(s), 1); for (const q of this.threads) this.tell(q, { k: 'drop', id: s.id }); s.T.load -= s.C.cells + 500; for (const k of s.slots) if (k >= 0) this.free1[this.nfree++] = k; for (const k of s.W) this.free1[this.nfree++] = k; this.holes.push({ at: s.base, n: s.need }); for (const q of s.wait) if (!--q.p.left) this.done(q.p); s.wait.length = 0; s.G.removeFromParent(); s.sheet?.material.dispose(); s.cheap?.dispose(); (s.full || s.M.material).dispose(); s.E.material.dispose(); s.M.customDepthMaterial.dispose();
     const a = this.rib, C = a.a.aCell.array; for (let i = 0; i < min(this.nr, RIBS); i++) if (C[i] >= s.base && C[i] < s.base + s.need) { C[i] = 0; a.a.aCell.addUpdateRange(i, 1); a.a.aCell.needsUpdate = true; } this.jets = this.jets.filter((j) => { if (j.s !== s) return true; this.vfx.gas.shut(j.o); return false; }); }
   // d: direction in the scene. w: a name of WEAPONS. r: 0 to 1, which cell
   hit(s, w, d, r = .5) { const q = this.v1.copy(d).applyQuaternion(this.q1 ??= new THREE.Quaternion().copy(s.q).invert()); this.q1 = null; const step = max(stepAt(this.t, s.phase) + 1, s.next || 0); s.next = s.sim ? 0 : step; this.tell(s.T, { k: 'hit', id: s.id, w, r, d: [q.x, q.y, q.z], step }); if (!s.sim) { s.sim = true; s.first = step; } }
@@ -71,7 +75,7 @@ export class Fleet {
     for (const s of this.ships) {
       s.p.copy(s.v).multiplyScalar(this.now - s.t0).add(s.p0); this.consume(s, now);
       // how large a metre is in the picture: it picks the level and how often the guns move
-      const m = s.m; m[12] = s.p.x; m[13] = s.p.y; m[14] = s.p.z; this.put(s.ball.center, m, s.far); s.ball.radius = s.farR; const c = this.put(this.v1, m, s.near), d = max(1, sqrt((c.x - cx) ** 2 + (c.y - cy) ** 2 + (c.z - cz) ** 2) - s.nearR), px = pix / d; s.px = px * s.len; let l = 0; for (let k = LEVELS.length - 1; k > 0; k--) if (s.C.error[k] * px < this.bias * (s.level >= k ? 1.15 : 1)) { l = k; break; } s.level = l; const set = s.broken ? s.C.cut : s.C.whole; s.M.geometry = set[l]; s.E.visible = l === 0 && s.px > 240; if (s.E.visible) s.E.geometry = set[l];
+      const m = s.m; m[12] = s.p.x; m[13] = s.p.y; m[14] = s.p.z; this.put(s.ball.center, m, s.far); s.ball.radius = s.farR; const c = this.put(this.v1, m, s.near), d = max(1, sqrt((c.x - cx) ** 2 + (c.y - cy) ** 2 + (c.z - cz) ** 2) - s.nearR), px = pix / d; s.px = px * s.len; let l = 0; for (let k = LEVELS.length - 1; k > 0; k--) if (s.C.error[k] * px < this.bias * (s.level >= k ? 1.15 : 1)) { l = k; break; } s.level = l; const set = s.broken ? s.C.cut : s.C.whole; s.M.geometry = set[l]; const plain = this.light; if (s.plain !== plain) { s.plain = plain; s.full ??= s.M.material; s.M.material = plain ? (s.cheap ??= lightHull(s.u)) : s.full; } s.E.visible = !plain && l === 0 && s.px > 240; if (s.E.visible) s.E.geometry = set[l];
       const every = s.px > 300 ? 1 : s.px > 90 ? 3 : 8; if (s.last < 0 || (this.tick + s.id) % every === 0) this.guns(s, now); this.pose(s, now); s.u.uTime.value = now; if (s.hits) { const a = s.u.uAge.value; for (let i = 0; i < min(16, s.hits); i++) a[i] = now - s.marks[i]; }
       jet = this.flames(s, jet); if (s.sheet) { const h = this.C[s.base + s.C.sheet.cell + 1], P = this.P, o = h * 16; s.sheet.visible = h >= 0 && P[o + 12] > .01; if (s.sheet.visible) { s.sheet.matrixWorld.set(P[o], P[o + 1], P[o + 2], P[o + 3], P[o + 4], P[o + 5], P[o + 6], P[o + 7], P[o + 8], P[o + 9], P[o + 10], P[o + 11], 0, 0, 0, 1); s.sheet.material.uniforms.uG.value = P[o + 12]; } } pod = this.podsOf(s, pod);
     }
@@ -79,7 +83,7 @@ export class Fleet {
     this.smoke(now); this.upload();
   }
   put(o, m, p) { return o.set(m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12], m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13], m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14]); }
-  upload() { for (const [t, d] of [[this.pieces, this.dirtyP], [this.cells, this.dirtyC]]) { let any = false; for (let i = 0; i < d.length; i++) if (d[i]) { if (!t.fresh) t.addUpdateRange(i * WIDE * 4, WIDE * 4); d[i] = 0; any = true; } if (any) t.needsUpdate = true; } }
+  upload() { this.bytes = 0; for (const [t, d] of [[this.pieces, this.dirtyP], [this.cells, this.dirtyC]]) { let any = false; for (let i = 0; i < d.length; i++) if (d[i]) { if (!t.fresh) t.addUpdateRange(i * WIDE * 4, WIDE * 4); this.bytes += WIDE * 16; d[i] = 0; any = true; } if (any) t.needsUpdate = true; } }
   // takes the messages whose step has begun
   consume(s, now) {
     while (s.wait.length && (s.wait[0].step - 1 + s.phase) * STEP <= now) { const { p, at, f: f0, step } = s.wait.shift(), n = p.n, f = p.f, A = this.A, B = this.B; let o = f0; if (!s.shape) { s.shape = new Int32Array(64); s.count = 0; }
