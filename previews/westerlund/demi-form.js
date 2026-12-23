@@ -1,0 +1,8 @@
+// The Demiurges: names and tags of what they left, as data. No three.js. The first look (one mass with one opening) was refused on 2026-12-23; its code is in the git history (41be222c). A new look is in work, so nothing here says what a work looks like.
+//   ruin(seed, { state })   -> { seed, name, size, state, tags }. The same seed gives the same ruin
+export const random = (seed) => { let s = 2166136261; for (const c of String(seed)) s = Math.imul(s ^ c.charCodeAt(0), 16777619); return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+export const WORD = ['Sill', 'Lintel', 'Jamb', 'Threshold', 'Postern', 'Transom', 'Casement', 'Embrasure', 'Mullion', 'Vestibule', 'Hatch', 'Wicket', 'Portal', 'Narthex', 'Sash', 'Latch', 'Hinge', 'Keep'];
+const HOW = { dead: ['Broken', 'Cold', 'Empty', 'Lost', 'Fallen', 'Last'], dormant: ['Patient', 'Uneven', 'Late', 'Restless', 'Slow', 'Second'], awake: ['Open', 'Quiet', 'Exact', 'Waiting', 'First', 'Long'] };
+export const STATES = Object.keys(HOW), SIZES = ['large', 'capital', 'vast'];
+export const WORK_TAGS = { kind: ['work'], faction: ['dem'], size: ['vast'], role: ['ruin', 'sleeper', 'artifact'], state: ['dead', 'dormant', 'awake'], demi: ['ruin', 'gate', 'tech', 'mind', 'home'] };
+export function ruin(seed, o = {}) { const r = random(`demi/${seed}`), pick = (l) => l[Math.floor(r() * l.length)], size = pick(SIZES), state = o.state || pick(STATES), role = o.role || 'ruin'; return { seed, name: `${pick(HOW[state])} ${pick(WORD)}`, size, state, tags: ['kind:work', 'faction:dem', `size:${size}`, `role:${role}`, `state:${state}`, 'mood:wrong', 'story:relic', 'demi:ruin'].sort() }; }

@@ -495,3 +495,138 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - Crew: "so that hundreds of crew dont all have their own traits and perks, break up the management of the ship into categories. Pilot/Captain/Commander/Admiral: rank of player/crew that control the ship. identify the other categories that need a name and role and ensure that more are needed as a ship gets bigger. there's 1 crew member per category who acts as the leader of that team and the number of their subordinates increases per module and ship size but if they have too many and are under leveled/developed they'll be ineffective. that said about crew, if individual members of a ship can all have traits and experience I'd love that. opportunity for massive numbers of personnel and diversity making rarer, more powerful crew even more special. crew also have an annual upkeep cost or they'll leave when you dock, become sullen and unfriendly, or even mutiny. this is a lot at once so grill me about these systems"
 - Boarding (dialog): the four test texts 3, 8, 10 and 25 of the long fight tests may change to the new rules. "Interesting" for No More Beyond is Xenoform technology and rare ships (Xenoforms, ASI, The Congress, the Reach).
 - Boarding, addition (about 8:20 AM Central): "xenoform tech, special modules, or special crew too for NMB".
+
+## Interview: crew, experience, economy (the Maintainer, 2026-12-23)
+
+Batch 1 of about 3. The answers are the Maintainer's.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | How much of a person is each crew member? | A. Everyone has a name, a kind, a skill level and experience. Only leaders and rare people have perks that change the ship |
+| 2 | Departments | A. Nine: Command, Helm, Gunnery, Engineering (reactor, drive, heat), Damage control, Sensors and signals, Medical, Marines (boarding and defense), Deck (cargo, mining, fighters) |
+| 3 | When does a department need its own leader? | A. When the ship has its modules and enough crew. A small ship starts with Command, Engineering and Gunnery; a capital ship needs all nine |
+| 4 | A leader with too many people | A. A leader can lead a certain number, set by rank and skill. Above it each extra person helps less; far above it the whole team gets worse. Deputies raise the number |
+| 5 | The player on the ship | A. The commander, with own skills, who can also lead one department. The title (Pilot, Captain, Commander, Admiral) follows what the player commands |
+| 6 | How experience is earned | A. By what you do. Easy targets and repeated jobs give almost nothing |
+| 7 | Bonus point | C. Every 3 levels, free to use anywhere (this replaces "into a different specialization" in the order of the morning) |
+| 8 | Limit | "faction dependent. baseline humans have the lowest level. crew can level faster/slower and have a greater cap based on their type. for the player in particular, there's persistence between runs in sandbox and NG+ with campaign" |
+| 9 | Death | A. Final for crew and leaders; many are only wounded and come back. The player escapes in a pod and loses the ship |
+| 10 | New resources | A. Five: rare metals (sensors, lasers), gas from giant planets (reactor fuel), food (colonies), electronics (made; complex modules need them), salvaged technology (research). Each has its own places and buyers |
+
+Assumption (confidence high, earlier decision): robots do not learn, so their level stays where it starts.
+
+Batch 2 (the Maintainer, 2026-12-23, "All A"):
+
+| # | Question | Answer |
+|---|---|---|
+| 11 | Speed of a year | Travel, repair and building take days or weeks; a fight takes minutes. One year is about 5 hours of play |
+| 12 | Pay | A wage for each person by rank, kind and skill, all due on one yearly payday. Robots cost parts and service instead |
+| 13 | No pay | In steps: mood drops, then people work slower and turn unfriendly, then they leave at the next dock. Mutiny comes only when mood is very low and a leader supports it |
+| 14 | What else changes mood | Gravity, space and recreation on board; deaths and victories; whether the player's deeds fit the values of their faction |
+| 15 | Mutiny | A real event on the ship, with the boarding rules: some stay loyal, some do not. Talk, pay, fight with the marines, or give up the ship |
+| 16 | Traits | Each person has 1 to 3. Most have a good and a bad side; some show only after service |
+| 17 | Rare people | Four ranks: ordinary, veteran, expert, legendary. About 1 in 1,000 is legendary, with a story and a perk that nobody else has |
+| 18 | Where crew comes from | Stations of factions that like the player, rescue pods, prisoners who are won over, quests |
+| 19 | What stays between runs | The player's own level and perks, partly: a new run starts with a share of the points, plus what was unlocked. Ships, crew and money start new |
+| 20 | Skill lines of the player | Seven: Gunnery, Helm, Engineering, Command, Trade and industry, Salvage and science, Diplomacy |
+
+Batch 3 (the Maintainer, 2026-12-23): "All A, except: having Demi technology/modules/crew makes you the most hated in the game and all factions want to claim it for themselves, and Sandbox ends if you find the Demi home world in westerlund and travel out of the galaxy using its gate".
+
+| # | Question | Answer |
+|---|---|---|
+| 21 | Demiurge technology on the player's ship | Yes, one piece per ship; each has a strength, a price and a risk. Xenoform modules stay research only. **Whoever has Demiurge technology, modules or crew is the most hated in the game, and all factions want to claim it for themselves** |
+| 22 | A Demiurge crew member | A mind that the Demiurges made, found asleep in a ruin. At most one per run, after a long quest. It cannot be hired or replaced. The same hatred follows it |
+| 23 | Is the mystery ever solved? | Never. There is good evidence for all three ideas, and it stays open |
+| 24 | Prices | They follow local stock, need, war and distance. The player knows only the prices of places visited or with contacts |
+| 25 | Hired captains | Crew members with their own ship and traits. They take orders (escort, trade, mine, guard) and carry them out in their own way. They can fail, die or leave |
+| 26 | A fight with several own ships | The player commands the own ship by hand and gives each captain a target and a style each turn |
+| 27 | Size of the empire | Command skill and title limit the number of ships. Later the player can own stations and hold territory, and factions treat the player as a power |
+| 28 | End of a sandbox run | **When the player finds the home world of the Demiurges in Westerlund and travels out of the galaxy through its gate.** After losing everything the player can start again from the escape pod in the same world |
+| 29 | New Game+ in the campaign | The same story line, but stronger enemies, different wars and different events. The player keeps a share of the points |
+
+Assumptions (the builder's, easy to change):
+- The player can still retire from a sandbox run at any time, but only the gate is the real ending · confidence medium.
+- Factions hunt the player once they know: a scan, a fight in which it was used, or a witness tells them. Giving the thing to one faction ends the hunt by the others and wins that faction · confidence low, ask before the final balance.
+- What lies behind the gate is not told, because of answer 23 · confidence high.
+
+## End of the campaign and faction leaders (the Maintainer, 2026-12-23, after the interview)
+
+- Campaign: "campaign ends after a certain point and becomes sandbox, likely when the player finds the Demi home world and decides what to do. leave is NG stay is sandbox." So the home world is the last choice of the campaign too: leave through the gate starts New Game+, stay goes on as a sandbox.
+- Leaders: "all factions have "politicians" of an appropriate kind based on their politics. Spacers have the 4 family heads, Exun has an egalitarian democracy, Federation is led by an emperor, etc. these leaders react to your behaviors and can shun or embrace you accordingly as you grow in power and influence during the game and you can become one by various means. you communicate with them differing on their faction; some you can call any time others demand your personal presence at their capital"
+- The builder's proposal for the factions that the Maintainer did not name (each can change):
+
+| Faction | Who leads | How the player reaches them | How the player becomes one |
+|---|---|---|---|
+| Extrasolar Union | elected assembly and president (Maintainer: egalitarian democracy) | call at any time | win an election |
+| Golden Federation | the emperor and the court (Maintainer: an emperor) | in person at the capital, after an invitation | rise in rank, then heir or usurper |
+| Spacers Guild | the heads of the four families (Maintainer) | call the family that likes you; the four together only in person | be adopted into a family, then follow its head |
+| Jovian Systems Navy | a council of admirals | through the officer who is responsible for you | service, promotion, a cybernetic body |
+| No More Beyond | a board of directors | call, but their time costs credits | buy shares, win the vote |
+| UIC | a council of researchers, chosen by their peers | open calls | a great discovery that is shared with all |
+| The Congress | the minds vote; a Speaker answers | in person, through a borrowed machine body | become a digital mind |
+| Perdition's Reach | the oldest pilots, as one voice | they come to you | conversion, for good |
+| ASI | no leader: it is one mind | it calls you, when it wants something | not possible; at most an equal partner |
+| Xenoforms | unknown | not possible | not possible |
+- The table is approved, all rows (the Maintainer, 2026-12-23: "A for both").
+- Becoming a leader: "becoming a faction leader for another faction is only possible during campaign by following quests and making certain choices. in sandbox you can pursue several routes". Read as: in the campaign the only way to lead another faction is its quests and certain choices; in the sandbox there are several routes for each faction.
+- Particle beam: it may leave a crew after a smaller dose, so that it is stronger against people (goal: 20 points), and the hand-calculated number of the test "the beam goes to the next crew after 200 Gy" changes with it ("A for both").
+
+## A campaign and two backgrounds for every faction (the Maintainer, 2026-12-23)
+
+- "there's a campaign for every faction. you may become the leader of your faction during your campaign or another (like NMB to UIC) for instance. NMB was the first and default background but now you need to add two for every faction plus two for agnostic use in sandbox exclusively"
+- So: nine playable factions with a campaign and two backgrounds each, and two backgrounds without a faction, only in the sandbox: 20 in all. The present start of No More Beyond stays as its first one. In a campaign the player can lead the own faction or go over to another one and lead that.
+- The builder's proposal (each can change):
+
+| Faction | Background 1 | Background 2 |
+|---|---|---|
+| No More Beyond | the single pilot from the carrier (exists) | a salvager in debt who found a Xenoform piece and is hired for it |
+| Extrasolar Union | a young officer with a patrol ship | a freight pilot who joins the volunteers after a raid |
+| Golden Federation | the youngest child of a noble house, with a name and enemies | a commoner who commands robots better than any noble |
+| Jovian Systems Navy | a cadet in a new cybernetic body | a rescue pilot who is called back to service |
+| Spacers Guild | born into one of the four families (the player chooses) | an outsider whom a family pulled from an escape pod |
+| UIC | a researcher with a survey ship | someone who left No More Beyond to share what they knew |
+| The Congress | a mind that became digital yesterday, in its first body | a very old mind that wakes up and does not know this age |
+| Perdition's Reach | a human who was taken and still remembers | a volunteer who was grown into the ship |
+| ASI | a splinter of the one mind that became someone of its own | a human envoy who trades for it and is useful, for now |
+| none, sandbox only | a free trader with an old ship and a debt | a person in an escape pod without a past |
+
+- Assumptions: the Xenoforms are not playable (nobody knows what they are) · confidence high. In the ASI campaign, to lead means that the splinter takes the place of the one mind, or stays apart as its equal; this is the one exception to the table of leaders · confidence low.
+- Approved (the Maintainer, 2026-12-23): "all 20 backgrounds fit, keep working".
+
+## List of the systems, and rescue (the Maintainer, 2026-12-23)
+
+- "there should be politics (internal and external) / crew (morale, experience and traits, needs) / combat (weaponry, movement, heat, timed abilities) / ship building / trade / research / quests / construction / expansion / war / depletion of resources / salvage? / I think there needs to be a call for help / rescue. if you jettison and/or crew does you can be picked up and brought somewhere for a fee/free"
+- The builder's proposal for the rescue: a pod or a dead ship calls for help; who hears it depends on distance, sensors and hiding, and an enemy can hear it too. Who comes depends on standing: friends come free, neutrals for a fee that can become a debt, the Reach takes people, The Congress is polite but wants to convert, the ASI wants something in return. The player can choose silence and wait. The player can answer the calls of others in the same way.
+- The builder's proposal for salvage: yes, as its own system: a wreck belongs to someone, others race for it, and it can be cut up, towed home or repaired.
+
+## Beam, one game, pirates (the Maintainer, 2026-12-23)
+
+- "strengthen the beam and start joining the systems now. Piracy will be a real thing and they don't have a firm faction yet. generally they're made of Deserters and are a handful of ships at most at a time."
+- Beam: the particle beam itself gets more power (about 30 %, all three sizes in the same ratio), tuned to a gap of 20 points against people; the balance is measured again after it. The yes to the 200 Gy number of the test is not used: a measurement showed that it has no effect.
+- One game: the systems are joined now. First version: one star system where the player flies, fights, trades, is rescued and saves; every other system plugs into it later.
+- Pirates: no faction, as decided on 2026-12-21 (any faction's ship can turn up stolen, with a repaint and added guns). They are mostly deserters, in groups of a handful of ships at most. "yet" leaves room for a firm pirate faction later.
+
+## The Demiurges (the Maintainer, 2026-12-23, through the coordinator)
+
+- Order: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
+- So "Precursor" and "Demiurge" are the same builders. The gates keep the name Precursor Gates until the Maintainer says more. What the Xenoforms are stays open in every text.
+- Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.
+
+## Hexes hold places, and the fight takes its field from them (the Maintainer, 2026-12-23)
+
+- "so I want the player to navigate across hexes and encounter things there. are you making it so hexes can contain places where combat happens on a semi random field that's thematically tied to the content of the hex?"
+- So: the player travels over hexes and meets things there. Each hex can hold a place. A fight in a hex takes place on a field that a seed makes from the content of that hex: a ring gives ring rocks, a dead fleet gives wrecks, a gas giant gives clouds. The same hex keeps its place; what stands there changes with the war.
+- State before this order: the places of the playable fight are made by hand, one by one, and no hex leads to them.
+
+## Demiurge pictures refused (the Maintainer, 2026-12-23)
+
+- "I don't like any of those Demi previews. be serious." All pictures of ruins, worlds, ships, artifacts, the mind and the home world are refused, with the form language The Opening. The rules, the technologies and the quests stay.
+- Direction (the Maintainer, 2026-12-23): "the Demi world should be an absolutely massive hyper structure. maybe a ring around an empty gaia planet. be creative. their ships should be ever so reminiscent of XFTs to the point where you can't be sure which one came from which. their ruins all seem like functional, nearly magical places."
+
+## A star system has two levels (the Maintainer, 2026-12-23)
+
+- "star systems have a randomish number of major bodies and their size determines how many hexes the major body system has. major bodies systems have minor bodies as well. please look at the artifact AG built for baseline. it makes systems more or less valuable. the entire star system might only have a few gates in or out and its why factions fight to control them"
+- So: a star system is a star with a random number of major bodies on orbits. Each major body has its own hex field, and its size class gives the number of hexes. Moons, rocks, stations and wrecks lie in that field. Bodies and what they hold make a star system more or less valuable. The whole star system has only a few gates in or out, and the factions fight for them.
+- Baseline, the first version: size class 1 (dwarf planet) to 7 (brown dwarf), field radius = class x 5 hexes: 84, 324, 702, 1,242, 1,914, 2,754, 3,720 free hexes; none to 10 moons; deposits by distance from the star. There, each body had a gate; that changes.
+- This replaces the one sheet of 265 hexes for a star system, which was a choice of the builder.
+- "gates only way between stars, yes": there is no other way in or out of a star system. A blockade can lock a player in; the game must always leave something to do then.
