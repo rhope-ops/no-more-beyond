@@ -82,6 +82,32 @@ export const TABS = [
     if (K.news.length) o += h('Reports') + K.news.slice(-6).reverse().map((n) => p(n.text || `${WHO[n.f] || n.f}: ${n.what}.`)).join(''); return o; } },
   { id: 'call', name: 'Call for help', html(v, ui) { const q = v.rescue.signal; if (!q) return ''; return `${p(`Somebody from ${WHO[q.f] || 'nowhere'} calls: ${many(q.people, 'person', 'people')} in a pod. A trap is ${q.odds > .5 ? 'likely' : q.odds > .2 ? 'possible' : 'not likely'}.`)}${q.signs.map((s) => p(s.text, s.yes ? 'warn' : '')).join('')}${row(q.listened ? '' : btn('rescue', 'listen', {}, 'Listen to the call'), q.scanned ? '' : btn('rescue', 'scan', {}, 'Look with all sensors, 1 day'))}${row(btn('rescue', 'answer', { how: 'free' }, 'Take them on board', 'go'), btn('rescue', 'answer', { how: 'fee' }, 'Ask for money'), btn('rescue', 'answer', { how: 'rob' }, 'Rob them'), btn('rescue', 'answer', { how: 'leave' }, 'Fly on'))}${row(pick(ui, 'hand', factions(v, [q.f]), 'Or give them to'), btn('rescue', 'answer', { how: '@hand', hand: true }, 'Bring them there'))}`; } },
 ];
+// what the sensors show and what the player can do about it, each answer with its price and its chance
+export function asked(v) { const q = v.life?.ask; if (!q) return ''; const L = { hide: 'Hide', round: 'Fly around', on: 'Fly on', aside: 'Look at it', wait: 'Watch it', call: 'Call them', follow: 'Follow them' }; return `<h3>${esc(q.foe ? 'Danger' : 'Your sensors see something')}</h3>${v.life.region ? `<p class="o">${esc(v.life.region.name)}</p>` : ''}${p(`${up(q.looks)}${q.d != null ? `, ${many(q.d, 'hex', 'hexes')} from you` : ''}.`)}${q.hunts ? p('It comes to your way. Somebody has told them of your load.', 'warn') : ''}${q.choices.map((c) => `<div class="line"><span>${esc(c.say)}${c.days ? ` ${up(many(c.days, 'day'))}.` : ''}${c.chance != null ? ` Works ${Math.round(c.chance * 100)} of 100 times.` : ''}</span>${btn('life', 'choose', { do: c.do }, L[c.do], 'small', !c.ok)}</div>`).join('')}`; }
+// the part of space where the ship is, all that the sensors have there, and layered finds
+export function around(v, ui = { form: {} }) {
+  const q = v.life; if (!q?.region) return '';
+  const F = factions(v), sites = (q.sites || []).slice(0, 6);
+  let out = h(q.region.name) + p(q.region.say) + q.near.slice(0, 6).map((c) => p(`${up(c.looks)}.`, c.foe ? 'warn' : 'dim')).join('');
+  if (sites.length) {
+    out += h('Layered finds');
+    for (const s of sites) {
+      const title = s.name ? `${s.name} (layer ${s.depth} of 3)` : `Unknown sign (layer 0 of 3)`;
+      const desc = s.depth === 0 ? `${up(s.sign)}.` : s.depth === 1 ? s.what : s.depth === 2 ? `${s.what} Inside: ${s.inside}` : `${s.what} Inside: ${s.inside} Others who know: ${s.who.length ? s.who.map((f) => WHO[f] || f).join(', ') : 'nobody'}.`;
+      out += h(title) + p(desc, s.here ? '' : 'dim');
+      if (s.here) {
+        out += row(
+          s.depth < 3 ? btn('life', 'study', { id: s.id }, `Study further, ${many(s.studyDays, 'day')}`, 'go') : '',
+          s.depth >= 2 && !s.taken ? btn('life', 'take', { id: s.id }, 'Take what is inside') : '',
+        );
+      }
+      if (s.depth >= 1 && !s.sold && F.length) {
+        out += row(pick(ui, `lifeF-${s.id}`, F, 'Tell'), btn('life', 'share', { id: s.id, faction: `@lifeF-${s.id}` }, 'Share location'));
+      }
+    }
+  }
+  return out + `<details><summary>When to stop on a trip</summary>${row(...[['all', 'For all'], ['some', 'For what matters'], ['danger', 'For danger only']].map(([k, t]) => btn('life', 'watch', { level: k }, t, 'small', q.watch === k)))}</details>`;
+}
 // a crew that turns against the player: it stands before all other things on the screen
 export function revolt(v) { const r = v.crew?.revolt; return r ? h('The crew takes the ship') + p(`${r.name} leads ${many(r.rebels, 'person', 'people')}. ${many(r.loyal, 'person', 'people')} stand by you.`, 'warn') + row(btn('crew', 'answer', { how: 'talk' }, `Talk${r.chance ? `, works ${Math.round(r.chance * 100)} of 100 times` : ''}`, 'go', !r.chance), btn('crew', 'answer', { how: 'pay' }, `Pay ${num(r.price)} credits`), btn('crew', 'answer', { how: 'fight' }, 'Fight them'), btn('crew', 'answer', { how: 'give' }, 'Give up the ship')) : ''; }
 // pirates in front of the player: what they say, and the answers with their price and their chance

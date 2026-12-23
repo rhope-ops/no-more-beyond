@@ -67,7 +67,7 @@ export class Game {
       // ---- places, people, owners
       system: ({ name, bodies = {}, ...more }) => { const y = `y${Object.keys(w.systems).length + 1}`; w.systems[y] = { name, near: [], bodies, ...more }; return y; },
       // a hex that somebody changed: seen (day), done (what lay there is taken)
-      mark: (k, f) => { if (!real(w, k) || Object.keys(f).some((q) => !['seen', 'done'].includes(q))) return false; Object.assign(w.hexes[k] ??= {}, f); return true; },
+      mark: (k, f) => { if (!real(w, k) || Object.keys(f).some((q) => !['seen', 'done', 'hint'].includes(q))) return false; Object.assign(w.hexes[k] ??= {}, f); return true; },
       // hex: exactly there. near: a place or a hex, then the next free hex of the same field. system, body and pos follow from the hex and are only read
       place: ({ name, kind, hex, near, pos, system, body, own = null, tags = [], rock = {}, ...more }) => { hex ??= near && hexAt(w, near) ? free(w, hexAt(w, near)) : null; if (pos || system || body || !hex || !real(w, hex) || placesAt(w, hex).length) return false; const p = me.id('p'), h = parse(hex); w.places[p] = { name, kind, hex, system: h.y, body: h.b, pos: centre(w, hex), own, store: {}, rock: { ...rock }, tags: [...tags], ...more }; if (w.day) say('place.made', { place: p, own, was: null }); return p; },
       // two gates become the two ends of one way between stars
