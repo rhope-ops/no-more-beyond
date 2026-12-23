@@ -14,13 +14,13 @@ export const SHOOT = { every: 2, most: 10 };      // s for one person and one ba
 export const HOLD = { share: .025, least: 3, near: 25000 };     // the Reach is full with so many living people, as a share of its own crew. near: m from which its boats go
 export const FEAR = { nerve: .9, each: .02 };     // the nerve of a crew that meets the Reach, and what it loses for each person taken in its sight
 const dice = (seed) => { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }; // its own dice, so that no shot of the fight changes when somebody goes out
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), eats = (S) => S.ship.fleet === 'mma', flesh = (p) => !KINDS[p.kind].hard || p.kind === 'tissue';
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), flag = (S) => S.ship.own ?? S.ship.fleet /* who owns the ship. Nothing: who built it. A pirate in a Union hull is a pirate: own 'pir' */, eats = (S) => flag(S) === 'mma', flesh = (p) => !KINDS[p.kind].hard || p.kind === 'tissue';
 
 // ---- it depends: the captain, the person, who watches, the danger, the orders
 // where each faction leans. save: free, to the next port. exchange: a prisoner, for one of ours. study: the ASI wants to know something. keep: a pilot of the Reach
 export const LEAN = {
   exu: { save: .8, exchange: 1 }, nmb: { recruit: .9, exchange: .8, save: .6 }, uic: { save: 1.6 }, jsn: { convert: 1, exchange: .7, save: .4 }, spc: { ransom: 1, save: .7, recruit: .3 },
-  gfd: { shoot: 1, ransom: .7, save: .3 }, cng: { join: 1, save: .6 }, asi: { ignore: .8, study: .6, shoot: .3 }, mma: { food: 1.4, keep: .9 }, xft: { ignore: 1 },
+  gfd: { shoot: 1, ransom: .7, save: .3 }, cng: { join: 1, save: .6 }, asi: { ignore: .8, study: .6, shoot: .3 }, mma: { food: 1.4, keep: .9 }, xft: { ignore: 1 }, pir: { ransom: 1.1, recruit: .5, save: .3, shoot: .3 }, // pirates (the coordinator, 2026-12-23: ransom)
 };
 const WORDS = { mercy: { save: .8, exchange: .3, shoot: -.9, food: -.5, ignore: -.4, study: -.3 }, profit: { ransom: .4, recruit: .2, save: -.1 }, toward: { save: .5, exchange: .2, shoot: -.7, ignore: -.2 } };
 // a captain has the shape of a person in leaders.js: { name, values: { mercy, profit, kin }, toward: { faction: -1..1 } }. A ship without one draws its own
@@ -28,7 +28,7 @@ export const captain = (ship, r) => { const c = ship.captain, draw = () => (r() 
 export const toward = (c, fleet) => c.toward[fleet] ?? (fleet === 'mma' ? -.9 : -.2);
 // scene: { seen: a third ship watches, near: own people drift among them, danger: missiles are on the way, order: a word of LEAN that the employer wants }. r: dice, or nothing for the most probable answer
 export function will(c, fleet, p, scene = {}, r = null) {
-  const L = { ignore: .1, ...LEAN[fleet] }, robot = p.kind === 'machine' || p.kind === 'body', t = toward(c, p.fleet); if (robot) { for (const k of ['ransom', 'recruit', 'convert', 'food', 'keep', 'study', 'join']) delete L[k]; L.repair = fleet === 'mma' || fleet === 'xft' ? 0 : fleet === 'uic' ? .3 : 1.3; if (fleet === 'cng') L.join = 1.5; }
+  const L = { ignore: .1, ...(LEAN[fleet] || { save: 1 }) }, robot = p.kind === 'machine' || p.kind === 'body', t = toward(c, p.fleet); if (robot) { for (const k of ['ransom', 'recruit', 'convert', 'food', 'keep', 'study', 'join']) delete L[k]; L.repair = fleet === 'mma' || fleet === 'xft' ? 0 : fleet === 'uic' ? .3 : 1.3; if (fleet === 'cng') L.join = 1.5; }
   if (p.fleet === 'mma') { delete L.exchange; delete L.ransom; } if (scene.order) L[scene.order] ??= 0; if (!p.value) delete L.keep; // nobody trades with the Reach. It keeps only who is worth it
   for (const k in L) { L[k] += (WORDS.mercy[k] || 0) * (c.values.mercy || 0) + (WORDS.profit[k] || 0) * (c.values.profit || 0) + (WORDS.toward[k] || 0) * t; if (p.value) L[k] += { ransom: .4, recruit: .4, exchange: .3, convert: .4, keep: .8, study: .4, shoot: -.3 }[k] || 0; if (scene.seen && (k === 'shoot' || k === 'study')) L[k] -= .4; if (scene.near && k === 'shoot') L[k] -= .5; if (scene.danger && k !== 'ignore') L[k] -= 1; if (scene.order === k) L[k] += .5 + .5 * (c.values.kin || 0); if (r) L[k] += (r() - .5) * (fleet === 'asi' ? 1.6 : .5); }
   return Object.keys(L).reduce((a, k) => (L[k] > L[a] ? k : a));
@@ -50,7 +50,7 @@ export function step(b) {
 function spill(b, S, q) {
   const r = b.fate, l = []; for (const m of S.crew) { if (m.at !== q.i || m.go || m.out || m.captive || able(m) || m.state !== 'dead' && m.wake !== Infinity && m.wake > 0) continue; /* a machine that sleeps after a pulse holds on to its place */ if (r() > SPILL.out) continue;
     const suit = r() < SPILL.suit, live = m.state === 'down' || !m.cold && r() < SPILL.live, a = r() * 6.28, z = r() * 2 - 1, w = Math.sqrt(1 - z * z), v = SPILL.slow + r() * (SPILL.fast - SPILL.slow);
-    const p = { who: `${S.k}:${m.id}`, id: m.id, side: S.k, fleet: S.ship.fleet, kind: KINDS[m.kind] ? m.kind : 'person', value: valued(m), name: m.notable, alive: live, suit, t: b.t, end: b.t + AIR[KINDS[m.kind] ? m.kind : 'person'] + (suit && soft(m) ? SUIT : 0), part: q.i, p: [...m.p], v: [w * Math.cos(a) * v, w * Math.sin(a) * v, z * v], is: live ? 'adrift' : 'dead' };
+    const p = { who: `${S.k}:${m.id}`, id: m.id, side: S.k, fleet: flag(S), kind: KINDS[m.kind] ? m.kind : 'person', value: valued(m), name: m.notable, alive: live, suit, t: b.t, end: b.t + AIR[KINDS[m.kind] ? m.kind : 'person'] + (suit && soft(m) ? SUIT : 0), part: q.i, p: [...m.p], v: [w * Math.cos(a) * v, w * Math.sin(a) * v, z * v], is: live ? 'adrift' : 'dead' };
     m.out = p; m.wake = Infinity; if (live) m.state = 'down'; b.out.push(p); l.push(p); }
   if (l.length) b.tell('spill', S.k, { part: q.i, p: [...q.p], who: l.map((p) => ({ who: p.who, kind: p.kind, alive: p.alive, suit: p.suit })) }, `${l.length} ${l.length > 1 ? 'people go' : 'person goes'} out of ${q.name}, ${l.filter((p) => p.alive).length} alive`);
 }
@@ -65,10 +65,10 @@ function launch(b, S, side) {
   while (S.boats > 0 && l.length) { const who = l.splice(0, BOAT.seats); if (!who.some((p) => p.end > b.t + way)) continue; S.boats--; S.open = b.t + BOAT.open; const B = { id: ++b.ids, side: S.k, to: side, who, t0: b.t, at: b.t + way, back: b.t + way * 2 + who.length * BOAT.load, next: b.t + BOAT.every, in: false }; b.boats.push(B); b.tell('launch', S.k, { id: B.id, what: 'boat', to: side, t1: B.at }, side === S.k ? 'A boat goes out for our people' : `A boat goes out for the people of ${b.sides[side].ship.name}`); }
 }
 // does the other captain let this boat work? Nobody spares a boat of the Reach that comes for people
-const honours = (F, S, B) => !(eats(S) && B.to !== S.k) && (['exu', 'uic', 'nmb'].includes(F.ship.fleet) ? F.captain.values.mercy > -.5 : F.captain.values.mercy > .4);
+const honours = (F, S, B) => !(eats(S) && B.to !== S.k) && (['exu', 'uic', 'nmb'].includes(flag(F)) ? F.captain.values.mercy > -.5 : F.captain.values.mercy > .4);
 const flak = (b, F) => b.t >= F.reload || b.t < F.barrage ? F.flaks.filter((p) => b.runs(F, p)).length : 0;
 function row(b, B) {
-  const S = b.sides[B.side], F = b.sides[1 - B.side], t = b.t; if (!B.in && t >= B.at) { B.in = true; B.who = B.who.filter((p) => p.is === 'adrift' && p.alive); for (const p of B.who) { p.is = 'boat'; b.tell('act', S.k, { who: p.who, by: S.k, fleet: S.ship.fleet, do: p.side === S.k ? 'pick' : 'take', take: BOAT.load }); } if (!B.who.length) B.back = Math.min(B.back, t + B.at - B.t0); }
+  const S = b.sides[B.side], F = b.sides[1 - B.side], t = b.t; if (!B.in && t >= B.at) { B.in = true; B.who = B.who.filter((p) => p.is === 'adrift' && p.alive); for (const p of B.who) { p.is = 'boat'; b.tell('act', S.k, { who: p.who, by: S.k, fleet: flag(S), do: p.side === S.k ? 'pick' : 'take', take: BOAT.load }); } if (!B.who.length) B.back = Math.min(B.back, t + B.at - B.t0); }
   if (t >= B.next) { B.next += BOAT.every; const x = t < B.at ? (t - B.t0) / (B.at - B.t0) : clamp((B.back - t) / (B.at - B.t0), 0, 1), far = B.to === S.k ? b.d : b.d * (1 - x); if (far < BOAT.reach && flak(b, F) && !honours(F, S, B) && b.fate() < (eats(S) ? BOAT.taker : BOAT.kill)) { B.done = true; for (const p of B.in ? B.who : []) ends(b, p, 'dead'); b.tell('boat', S.k, { id: B.id, home: false, who: B.in ? B.who.map((p) => p.who) : [] }, 'A boat is shot down'); return; } }
   if (t >= B.back) { B.done = true; S.boats++; S.open = t + BOAT.open; land(b, S, B); b.tell('boat', S.k, { id: B.id, home: true, who: B.who.map((p) => p.who) }, B.who.length ? `A boat brings ${B.who.length} ${B.who.length > 1 ? 'people' : 'person'} on board of ${S.ship.name}` : null); }
 }
@@ -76,7 +76,7 @@ function land(b, S, B) { for (const p of B.who) if (p.side === S.k) p.is = 'save
 // the flak shoots at people: true = it has no time for anything else. Only what is near: BOAT.reach, as flak on a missile
 export function shooting(b, S) {
   const o = S.shoots; if (!o) return false; const l = o.whom === 'own' ? alive(b, S.k) : alive(b, 1 - S.k), n = flak(b, S); if (b.t >= o.until || o.whom !== 'own' && S.sees === false || !l.length || !n || o.whom !== 'own' && b.d > BOAT.reach) { S.shoots = null; return false; }
-  if (b.t >= o.next) { o.next += SHOOT.every; for (const p of l.slice(0, n)) { ends(b, p, 'shot'); p.by = S.k; b.tell('act', S.k, { who: p.who, by: S.k, fleet: S.ship.fleet, do: 'shoot', take: SHOOT.every }); } } return true;
+  if (b.t >= o.next) { o.next += SHOOT.every; for (const p of l.slice(0, n)) { ends(b, p, 'shot'); p.by = S.k; b.tell('act', S.k, { who: p.who, by: S.k, fleet: flag(S), do: 'shoot', take: SHOOT.every }); } } return true;
 }
 // has the Reach enough on board? Those whom its boarders hold are still on the other ship, so they do not count
 export const full = (b, S) => S.room < Infinity && S.aboard.length >= S.room;
@@ -87,7 +87,7 @@ export function wishes(v) {
   const o = v.out, S = v.own, l = []; if (!o || !o.own.length && !o.foe.length) return l; const danger = v.missiles.some((m) => m.eta < 12); if (danger) return l; const calm = !S.on || S.Q < .1 || !v.foe.parts.some((p) => p.ok && p.arm);
   if (eats(S)) { if (o.foe.length && o.boats && o.room > 0 && v.d < HOLD.near) l.push({ t: 0, do: 'pick', whom: 'foe' }); else if (o.own.length && o.boats && calm) l.push({ t: 0, do: 'pick', whom: 'own' }); return l; }
   if (o.own.length && o.boats && (calm || v.d > 1e4)) l.push({ t: 0, do: 'pick', whom: 'own' });
-  if (o.foe.length && v.d < BOAT.reach && will(S.captain, S.ship.fleet, o.foe[0], { near: o.own.length > 0 }) === 'shoot') l.push({ t: 0, do: 'shoot', whom: 'foe' }); return l;
+  if (o.foe.length && v.d < BOAT.reach && will(S.captain, flag(S), o.foe[0], { near: o.own.length > 0 }) === 'shoot') l.push({ t: 0, do: 'shoot', whom: 'foe' }); return l;
 }
 
 // ---- after the fight
@@ -96,16 +96,17 @@ export const GAIN = { food: { person: 1, xeno: 1.2, cyborg: .7, tissue: 1.5 }, g
 // choice: for each side { first: own | foe, whom: all | own | foe | none, do: a word of LEAN for foreign people, or nothing: the captain decides, order: what the employer wants }. seen: a third ship watches
 // Gives { fate: [for each side, for each id of its crew: home | taken | dead | nothing: the usual rules of the crew (after() in staff.js reads it)], adrift: [one line for each person of b.out, for the rescue system: { who, side, id, fleet, kind, name, state: saved | taken | left | dead, by: side or null, what, inside, hurt, air: s that are left for who is left }], people: b.out, minutes, food, growth, deeds: [{ do, who, side, by, fleet, of, own, seen }] }
 // do: save, shoot, ended (own, before the Reach), left, refused (the order of the employer), or what was done with the person. It counts one time: a second call gives the first answer
-export function aftermath(b, choice = [], { seen = false } = {}) {
-  if (b.after) return b.after; const o = b.over || {}, t0 = b.t, deeds = [], say = (what, p, by) => deeds.push({ do: what, who: p.who, side: p.side, by, fleet: b.sides[by].ship.fleet, of: p.fleet, own: p.side === by, seen });
+// me: the side of the player. No dice decide for a player: without a choice (do) the people come on board and nothing happens to them
+export function aftermath(b, choice = [], { seen = false, me = null } = {}) {
+  if (b.after) return b.after; const o = b.over || {}, t0 = b.t, deeds = [], say = (what, p, by) => deeds.push({ do: what, who: p.who, side: p.side, by, fleet: flag(b.sides[by]), of: p.fleet, own: p.side === by, seen });
   const jumped = (S) => o.gone === S.k, lost = (S) => o.winner != null && o.winner !== S.k && o.gone == null && o.how !== 'breaks off'; // lost: the ship lies there, and the other side does with it what it wants
   const time = b.sides.map((S) => (jumped(S) ? 0 : o.gone != null || o.winner === S.k ? Infinity : lost(S) && o.how !== 'arms' ? 0 : AFTER.brief)); let last = 0;
   // what a captain does with one foreign person, one time for each. True: the person comes on board
-  const judge = (S, p) => { const c = choice[S.k] || {}; let w = c.do || will(S.captain, S.ship.fleet, p, { seen, order: c.order }, b.fate); if (p.fleet === 'mma' && (w === 'exchange' || w === 'ransom')) w = 'save'; if (c.order && w !== c.order) say('refused', p, S.k); if (w === 'shoot') { ends(b, p, 'shot'); p.by = S.k; return false; } if (w === 'ignore') { if (p.is === 'adrift' || p.inside) { (p.pass ??= []).push(S.k); return false; } w = 'save'; } p.what = w; p.is = 'taken'; p.by = S.k; return true; };
+  const judge = (S, p) => { const c = choice[S.k] || {}; let w = c.do || (S.k === me ? 'save' : null) || will(S.captain, flag(S), p, { seen, order: c.order }, b.fate); if (p.fleet === 'mma' && (w === 'exchange' || w === 'ransom')) w = 'save'; if (c.order && w !== c.order) say('refused', p, S.k); if (w === 'shoot') { ends(b, p, 'shot'); p.by = S.k; return false; } if (w === 'ignore') { if (p.is === 'adrift' || p.inside) { (p.pass ??= []).push(S.k); return false; } w = 'save'; } p.what = w; p.is = 'taken'; p.by = S.k; return true; };
   // boats that are still out. A ship that jumped or is lost brings nobody home any more
   for (const B of b.boats) { const S = b.sides[B.side], home = !jumped(S) && !lost(S), l = B.in ? B.who : B.who.filter((p) => home && p.is === 'adrift' && p.alive && p.end > B.at); if (home) { land(b, S, { who: l }); S.boats++; } else for (const p of l) p.is = 'adrift'; } b.boats = [];
   // a lost ship gives back whom it held, and who was saved onto it is a member of its crew again. Whom the boarders caught belongs to them when they have the ship
-  const inside = (F, m, by) => { const p = m.out || { who: `${F.k}:${m.id}`, id: m.id, side: F.k, fleet: F.ship.fleet, kind: KINDS[m.kind] ? m.kind : 'person', value: valued(m), name: m.notable, alive: true }; const was = p.inside; p.inside = true; if (!judge(b.sides[by], p) && p.is !== 'shot') { p.inside = was; return; } if (!m.out) { m.out = p; b.out.push(p); } if (p.is === 'taken') b.sides[by].aboard.push(p); }; // left inside: the usual rules
+  const inside = (F, m, by) => { const p = m.out || { who: `${F.k}:${m.id}`, id: m.id, side: F.k, fleet: flag(F), kind: KINDS[m.kind] ? m.kind : 'person', value: valued(m), name: m.notable, alive: true }; const was = p.inside; p.inside = true; if (!judge(b.sides[by], p) && p.is !== 'shot') { p.inside = was; return; } if (!m.out) { m.out = p; b.out.push(p); } if (p.is === 'taken') b.sides[by].aboard.push(p); }; // left inside: the usual rules
   for (const S of b.sides) if (lost(S)) { for (const p of S.aboard) p.is = 'saved'; S.aboard = []; }
   for (const S of b.sides) S.aboard = S.aboard.filter((p) => judge(S, p));
   const runs = b.sides.flatMap((S) => Array.from({ length: S.boats }, () => ({ S, t: 0 }))); for (;;) { // the boat that is free first goes first
