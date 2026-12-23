@@ -78,7 +78,7 @@ export default {
     // the same, with how all of it looks (sky-of.js). looks: of each body of one star system
     sky: (w, my, { key }) => skyAt(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null }), looks: (w, my, { y }) => looksOf(w, y),
     system: (w, my, { y }) => (w.systems[y] ? look(w, y) : null),
-    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), sky: skyOf(w, `${f}:${radius(B)},0`), hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
+    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), sky: { ...skyOf(w, `${f}:${radius(B)},0`), sight: null } /* the facts of that hex are not for the player */, hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
   view: (w) => look(w, parse(hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? `${Object.keys(w.systems)[0]}.o:0,0`).y),
 };
 // one star system for the screen. Its bodies and places everybody can read on a chart

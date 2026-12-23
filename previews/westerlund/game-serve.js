@@ -1,8 +1,9 @@
 // The world behind a small list of commands. It runs in a worker (game-worker.js), or in the page where a worker is not possible (game-host.js). Plain data in, plain data out
 import { create, open } from './game-systems.js';
-import { skyOf } from './sky-of.js';
+import { skyAt } from './sky-of.js';
+import { hexAt, isHex } from './game-hex.js';
 // a fight also gets the sky of its hex, as plain data (sky-of.js). It is not in the saved game, because the seed makes it again
-export const withSky = (w, s) => { const k = s.field?.content?.sight?.here.key; return k ? { ...s, field: { ...s.field, content: { ...s.field.content, view: skyOf(w, k, { from: k }) } } } : s; };
+export const withSky = (w, s) => { const k = s.field?.content?.sight?.here.key ?? (s.place && hexAt(w, s.place)); return k && isHex(k) && s.field ? { ...s, field: { ...s.field, content: { ...s.field.content, view: skyAt(w, k, { from: k }) } } } : s; };
 let g = null, news = [];
 // what everybody in the system hears about: who took what, and what the factions think of the player. Fights far away stay out of it
 const LOUD = new Set(['place.taken', 'place.lost', 'thieves', 'visit', 'rescued', 'learned', 'treaty', 'leader.new', 'quest.done', 'crew.mood', 'deed']);
