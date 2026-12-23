@@ -73,7 +73,7 @@ export default {
     // a ship that cannot fly any more is towed to the next port that takes it, also from a port that has no nevenite to sell. Where no other port takes it, somebody brings the nevenite for one jump. It costs, also as a debt
     // to: the player names the place. A tug pulls the ship there when it cannot come there itself with what it has and what it can buy here now. The price goes with mass and way
     tow(w, my, x, { to: goal } = {}) {
-      const s = w.ships[w.me.ship]; if (w.sys.me.meet) return FIRST; if (w.sys.me.trip) return { ok: false, why: 'The jumps of your trip are paid. Fly on, or stay here first.' }; const q = goal != null && goal !== s?.at ? pull(w, my, goal) : tug(w); if (q.no) return { ok: false, why: q.no };
+      const s = w.ships[w.me.ship]; if (w.sys.me.meet) return FIRST; if (w.sys.me.trip) return { ok: false, why: 'The jumps of your trip are paid. Fly on, or stay here first.' }; const q = goal != null && goal !== s?.at ? pull(w, my, goal, x.ask('story', 'mode', {}) === 'campaign') : tug(w); if (q.no) return { ok: false, why: q.no };
       if (q.to) { const own = w.places[q.to].own || 'spc', cr = q.credits ?? FEE; if (!x.pay('me', own, cr, 'tow')) owe(my, own, cr); x.go(w.me.ship, q.to, q.days); return { ok: true, days: q.days, credits: -cr }; }
       const own = w.places[s.at]?.own || 'spc'; x.make(w.me.ship, 'nevenite', q.kg, 'loan'); owe(my, own, q.credits); return { ok: true, days: q.days, kg: q.kg, said: `Somebody brings you ${q.kg} kg of nevenite. You owe for it.` };
     },
@@ -100,8 +100,8 @@ export default {
 const way0 = (o) => ({ id: o.id, says: o.says, days: o.days, cr: o.cr, sure: o.sure, debt: o.debt || 0 });
 const sign = (w, my, what, days) => { if (w.sys.me.meet) return FIRST; const q = signal(w, my); if (!q) return { ok: false, why: 'Nobody calls.' }; const l = my.signs[q.hex] ??= []; if (l.includes(what)) return { ok: false, why: 'You know that already.' }; l.push(what); return { ok: true, days }; };
 // a tug to a place that the player names: { to, days, credits } or { no }
-function pull(w, my, to) {
-  const s = w.ships[w.me.ship], P = w.places[to]; if (s?.at == null) return { no: 'You need no tow here.' }; if (!P || P.system !== sys(w, s.at)) return { no: 'No tug goes there.' }; if (P.own && rel(w, 'me', P.own) === 'war') return { no: 'No tug goes to your enemies.' }; if (debt(my) >= CREDIT) return { no: 'You owe too much. First pay a part of it.' };
+function pull(w, my, to, tale = false) { // tale: a campaign can give a large ship to a player without money, so there the credit has no end
+  const s = w.ships[w.me.ship], P = w.places[to]; if (s?.at == null) return { no: 'You need no tow here.' }; if (!P || P.system !== sys(w, s.at)) return { no: 'No tug goes there.' }; if (P.own && rel(w, 'me', P.own) === 'war') return { no: 'No tug goes to your enemies.' }; if (!tale && debt(my) >= CREDIT) return { no: 'You owe too much. First pay a part of it.' };
   const q = way(w, s, to), have = s.hold.nevenite || 0, price = w.places[s.at] && welcome(w, s.at) ? BUY : Infinity, more = q.no ? Infinity : q.kg - have; if (!q.no && (more <= 0 || (more <= Math.min(sells(w, s.at), TANK[cls(s)] - have) && more * price <= (w.money.me || 0)))) return { no: 'You can fly there yourself.' };
   const n = Math.max(1, Math.ceil(far(w, s.at, to) / EDGE / .4)); return { to, days: 6 + 6 * n, credits: Math.round(D.TOW.tug * n * (mass(s) / 1e4) ** .8 / 100) * 100 };
 }
