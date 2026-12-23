@@ -110,14 +110,14 @@ export const score = (s, m, list) => { const l = m.moments.filter((x) => !x.only
 export function finish(s, { ok = true, choice: pick, moments = [], ship } = {}, links = LINKS) {
   const m = current(s); if (!m) return s; if (waiting(s, links)) return s;
   const mods = BACKGROUNDS[s.bg].mods; let z = { ...s, debt: Math.round(s.debt * (1 + (mods.interest || 0))) }, o = null, next = m.next;
-  if (m.moments) { const n = score(s, m, moments), r = m.results.find((x) => n >= x.from); z = { ...z, tier: r.tier, ship: r.ships?.includes(ship) ? ship : r.ship, hull: 100, crew: r.crew, debt: z.debt + r.debt }; z = effects(gain(z, r.gain), r, links); }
+  if (m.moments) { const n = score(s, m, moments), r = m.results.find((x) => n >= x.from); z = { ...z, tier: r.tier, ship: r.ships?.includes(ship) ? ship : r.ship, hull: 100, crew: r.crew, debt: z.debt + r.debt }; z = effects(gain(z, r.gain), { set: r.set }, links); }
   else if (!ok) { const f = m.fail; z = effects(spend(z, f.cost, m), f, links); next = f.next || next; }
   else {
     const c = choice(m); if (c) { o = c.options[pick]; if (!o || !holds(s, o.if)) return s; if (o.go && o.go.split('.')[0] !== s.of && s.turned) return s; z = spend(z, o.cost, m); }
     z = gain(z, { money: m.pay || 0 }); z = effects(z, m, links); if (o) { z = effects(gain(z, o.gain), o, links); if (o.go) next = o.go; }
   }
   z.log = [...s.log, { id: m.id, ok: m.moments ? z.tier : ok, ...(o && { choice: pick }) }];
-  z.at = z.end ? null : way(z, next); return z;
+  z.at = z.end ? null : next ? way(z, next) : s.at; return z; // the last mission is tried again until the player chooses
 }
 // what a fight gets. wit: the skill of the pilot (battle.js), 0 to 1. orders: more or fewer in each turn. strength: of the enemies in New Game+
 export const fight = (s) => { const m = BACKGROUNDS[s.bg].mods; return { wit: Math.max(.2, Math.min(.98, +(.5 + .05 * s.skills.gunnery + .04 * s.skills.helm + .02 * s.skills.command + (m.wit || 0)).toFixed(3))), orders: m.orders || 0, hull: s.hull, crew: s.crew, strength: s.strength }; };
@@ -130,12 +130,12 @@ const found = new Map();
 function newPlace(q, r) {
   const own = parse(q).filter((w) => ADDED.includes(w.g) && !w.no), rest = q.split(' ').filter((w) => !ADDED.some((g) => w.startsWith(`${g}:`))).join(' ');
   if (!found.has(rest)) { const l = []; for (let i = 0; i < 4000 && l.length < 12; i++) { const p = place(`story/${i}`), t = { name: p.name, tags: placeTags(p), seed: p.seed, family: p.family }; if (fits(t, rest)) l.push(t); } found.set(rest, l); }
-  const l = found.get(rest); if (!l.length) return null; const p = l[Math.floor(r() * l.length)]; return { ...p, tags: [...p.tags, ...own.flatMap((w) => w.any.slice(0, 1).map((v) => `${w.g}:${v}`))] };
+  const l = found.get(rest); if (!l.length) return null; const p = l[Math.floor(r() * l.length)]; return { ...p, tags: [...p.tags, ...own.map((w) => w.any[0])] };
 }
 function newThing(q, r) {
   const p = person(q); if (p) return p; const w = parse(q), states = w.filter((x) => x.g === 'state' && !x.no).map((x) => x.any[0]), base = q.split(' ').filter((x) => !x.startsWith('state:')).join(' ');
-  const l = POOL.filter((m) => fits(m, base)); if (!l.length) return null; let t = { ...l[Math.floor(r() * l.length)] }; t.faction = t.tags.find((x) => x.startsWith('faction:')).slice(8);
-  for (const s of states) t = s === 'wreck' ? wreck(t) : change(t, [`state:${s}`]); return t;
+  const crown = /size:\S*(sovereign|seat)/.test(q), l = POOL.filter((m) => fits(m, base) && (crown || !m.tags.some((x) => x === 'size:sovereign' || x === 'size:seat'))); if (!l.length) return null; let t = { ...l[Math.floor(r() * l.length)] }; t.faction = t.tags.find((x) => x.startsWith('faction:')).slice(8);
+  for (const s of states) t = s === 'state:wreck' ? wreck(t) : change(t, [s]); return t;
 }
 export function stage(s, m, world) {
   const r = random(`stage/${m.id}/${world.seed}/${s.seed}`), standing = { ...world.standing }, put = (key, v) => { const [a, b] = key.split('|'); delete standing[`${b}|${a}`]; standing[key] = v === 'peace' ? 'trade' : v; };
@@ -143,7 +143,7 @@ export function stage(s, m, world) {
   let w = { ...world, standing, things: [...world.things] }; if (make(m, w).ok) return w;
   const roles = Object.keys(m.needs), have = {}, links = m.links || [];
   for (const k of roles) if (isPlace(m.needs[k])) { have[k] = w.things.find((t) => !Object.values(have).includes(t) && fits(t, m.needs[k])); if (!have[k]) { const p = newPlace(m.needs[k], r); if (!p) return null; w.things.push(have[k] = { ...p, id: `place/story-${k}` }); } }
-  const places = w.things.filter((t) => t.tags.includes('kind:place')), only = (q) => /size:(sovereign|seat)/.test(q); // one of these for each faction, never a second one
+  const places = w.things.filter((t) => t.tags.includes('kind:place')), only = (q) => /size:\S*(sovereign|seat)/.test(q); // one of these for each faction, never a second one
   for (const k of roles) { if (have[k]) continue; const old = only(m.needs[k]) || person(m.needs[k]) ? w.things.find((t) => fits(t, m.needs[k]) || t.id === person(m.needs[k])?.id) : null, t = old || newThing(m.needs[k], r); if (!t) return null; have[k] = { ...t, id: t.id || `story/${k}`, place: t.place || places[Math.floor(r() * places.length)].id }; }
   const free = roles.filter((k) => !isPlace(m.needs[k])), good = () => links.every(([a, rel, b]) => RELATIONS[rel](w, have[a], have[b]));
   const seat = (i) => { if (i === free.length) return good(); for (const p of places) { have[free[i]] = { ...have[free[i]], place: p.id }; if (links.every(([a, rel, b]) => (free.indexOf(a) > i || free.indexOf(b) > i) || RELATIONS[rel](w, have[a], have[b])) && seat(i + 1)) return true; } return false; };
