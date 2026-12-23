@@ -17,6 +17,7 @@ const ofWhom = (g) => [...g.hold].sort((a, b) => b.worth - a.worth)[0]?.f ?? nul
 export function demand(P, W, g, me) { const own = strength(W, g), c = lead(g), dare = own > me.power * (1.1 - trait(c, 'dare')); return { dares: dare && knows(g, me) < 2 && !g.hired, cr: r100(clamp(.12 * (1 + trait(c, 'greed')) * (me.cr + me.hold), 500, 60000)), own }; }
 const HIRE = 6, TRADE = .3; // times the supplies of a day; share of the worth at which they sell stolen goods to somebody who pays at once
 // the player paid what they asked (the meeting is a thing of the joined game)
+export const shot = (g, me) => learn(g, me, -1); // the player fired first
 export function tolled(P, g, me, cr) { g.cr += cr; g.dry = P.day; learn(g, me, .5); say(P, 'player paid', { g: g.id, cr }); }
 export function choices(P, W, L, g, me) {
   if (g.over || !g.ships.length) return []; // it ended or joined another one

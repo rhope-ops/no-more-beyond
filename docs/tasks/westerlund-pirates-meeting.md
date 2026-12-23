@@ -1,6 +1,6 @@
 # Plan: a meeting with pirates (order of the coordinator, 2026-12-23; pure modules, no pictures)
 
-Status: reviewed on 2026-12-23 (7 MAJOR, 9 MINOR, all accepted, worked into this text). Step 0 is done; step A is next.
+Status: reviewed on 2026-12-23 (7 MAJOR, 9 MINOR, all accepted, worked into this text). Steps 0 and A are built; the code review of both is next. The screen needs three lines of the world session (below).
 
 **Outcome.** Pirates speak before they shoot. They ask for cargo, fuel or credits; the player pays, bargains, bluffs, runs or fights; later also people, and a deserter who wants to go home. Each answer shows its price before it is given. Done = the tests below pass on the real core.
 
@@ -23,8 +23,8 @@ Status: reviewed on 2026-12-23 (7 MAJOR, 9 MINOR, all accepted, worked into this
 |---|---|---|
 | Pay | 8 to 25 % of what they think is there | nothing; they trust the player a little more, as today |
 | Bargain | two rounds at most | their patience ends, and the demand grows by a quarter |
-| Bluff | nothing, if it works | the demand grows by half, and this group believes no other one |
-| Run | nevenite of one jump, with the chance in words | caught: the demand again, or a fight nearby |
+| Bluff | nothing, if it works | the demand grows by half, this group hardly believes another one, and 1 of 5 seen lies ends in shots |
+| Run | about a third of the nevenite of a jump, with the chance in words | caught: the demand again, or a fight nearby |
 | Shoot first | a fight at the present distance, the first window is the player's | their trust is gone |
 | Refuse | nothing | they attack when they are stronger and the leader dares; a careful one goes |
 
@@ -35,3 +35,5 @@ Status: reviewed on 2026-12-23 (7 MAJOR, 9 MINOR, all accepted, worked into this
 **What can go wrong.** One best answer: the test plays all. · A reload rolls again: each roll has a key, `x.r(key)`. · The view tells a secret (true strength, a bluff of theirs): only signs go to the screen. · Goods from nothing: all moves go through `x.move`, `x.use` and `x.pay`.
 
 **Test of A, numbers fixed before the code** (real core, 200 meetings from 20 seeds). Value of an end = credits + goods + fuel at local prices - repair - chance of a loss x price of the ship; a fight by odds from strength (own² / (own² + theirs²)). By this value pay, bluff, run and fight is each the best in at least 10 % of the meetings, none in more than 50 %. In at least 70 % they take a payment and no shot falls. A bluff with facts works in 60 % or more, without facts in 30 % or less. An empty whole ship gets away from worn pirates in 70 % or more, a full one in 35 % or less. Each demand happens. Who could reach a port before the meeting can reach it after a payment. Money and goods balance; save and load in the middle of a talk give the same end; each answer shows its price; no talk leaves the player without an answer.
+
+**Measured for A** (200 meetings, 112 bring a demand): best answer pay 55, run 21, fight 20, bluff 16. A payment ends 111 of 112. Bluffs work in 78 % with facts and 20 % without. Run: 84 % empty, 59 % half full, 34 % full. 31 of the 112 only look strong; the sensor crew doubts 26 of these, and 10 of the 81 honest ones. The share of shots after a seen lie, the fuel of an escape and the purse were tuned to these limits after the first run (bluff was the best in 95).
