@@ -135,13 +135,18 @@ Measure: one fight differs from the next by what this computer and the cleaning 
 | Longest hold of a thread, ms (4 runs, 2 and 4 threads) | 149 to 396 | 36 to 73 |
 | Damage behind the picture at most, s | 3.3 to 4.4 | 0.9 to 1.7 |
 | Late steps in 20 s | 1,147 to 4,665 | 38 to 1,406 |
-| Memory of the page, MB | 176 | 110 |
+| Memory of the page before the fight, MB | 176 | 110 |
+| The same at the end of a fight in real time, MB (the review; a busy computer) | 325, 337 | 138, 144, once 354 |
 
 - The old code was inside the budgets too, by this measure. What went over them in round 3 was mostly the computer and the cleaning of memory. Single fights still show 99 % at 4.6 to 5.2 ms in a fast hour and 6.6 to 8.1 in a slow one; the first fight after loading 8.7 to 13.9.
-- Script: a ship has a block of its own in the table of places. A ship gets new places only when a message came, its guns moved, or something can have moved by a third of a point of the picture. Sparks, legs of plates and torn frames are written straight into their lists.
+- Script: a ship has a block of its own in the table of places. A ship gets new places only when a message came, its guns moved, or something can have moved by a third of a point of the picture. A piece that flies faster than 40 m/s gets its place in each picture. Sparks, legs of plates and torn frames are written straight into their lists.
 - Threads: the cause of the long holds was work at the first hit: the balls of the hulls near by (up to 132 ms), and code that the browser had not compiled yet. Both are ready before the fight now. The cause of the late steps was the load: the way of each flying plate was 46 % of it. A plate now asks a wreck piece only when its line comes near it. The fight is the same: 21.6 million numbers with the real ships.
 - Memory: the shadow volumes of the hulls (50 MB) leave the page when the card has them; the index lists are packed in half the space.
 - The time of the fx-bounce scene is in the report of the runner. The test has no limit on time any more.
 - The colonies of the Reach: bone and brood belong to their shell, roots to their rock, stays to their spar. Draws 17 / 15 / 17 before, 9 / 10 / 9 now; the calls with shadows 48 to 54 before, 30 to 33 now. The whole colony looks the same (0 to 6 of 518,400 pixels). They break into other pieces than before, and their mass in the simulation is lower (The Answer 38 %), because it follows the number of cells. No text on the page changes.
+
+**Fault found by the review, repaired.** In 8885268 all pieces counted as slower than 40 m/s. Small torn pieces are faster, so they were drawn late: the worst cell of a picture was 1.8 points off in the middle case, 5.9 at 99 %, 17 at most. Now the simulation tells the speed of each piece: 0.25 / 0.62 / 1.35 points in the same 1,260 pictures.
+
+`--again` leaves out the first three pictures after each restart (all ships are new in them), and with `--budget` it checks only the script. The limits for counts and memory are checked by a run without `--again`. In real time (without `--alone`) the limits for memory can fail on a busy computer.
 
 Not proved: the owner's computers. In the waves the damage still falls behind the picture for some time on a processor as slow as this one.
