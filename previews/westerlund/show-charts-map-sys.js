@@ -12,7 +12,7 @@ import { ear, HOP_SOUND } from './sound-world.js';
 export { THREE, TAU, clamp, mix, ease, V, rng, FAC, $, say, planet, glare, NOISE };
 
 export const R = 1000, HOP = 8, TANK = 40, RED = '#ff6b57', VIO = '#b79cff', INK = '#e9eef0';
-const own = ['gfd', 'gfd', 'exu', 'spc', 'nmb', 'gfd', 'jsn', 'uic', 'asi', 'mma'];
+const own = ['gfd', 'gfd', 'exu', 'spc', 'nmb', 'jsn', 'jsn', 'uic', 'asi', 'mma'];
 // what the player finds there; safe: the tank is filled there; bad: danger now
 const FACTS = [['Hot metal works.', 0], ['Capital colony, 4 million people.', 0], ['Repair yard and shops.', 1], ['Mining field with rich ore.', 1], ['Mining field of your employer.', 1], ['Gas works and a large shipyard.', 0], ['Navy station. Repairs.', 1], ['Research station. They pay for what you learn.', 0], ['Machines that buy Xenoform parts.', 1, 'Xenoforms were seen here 2 days ago'], ['A dark base.', 0, 'Perdition’s Reach attacks every ship']];
 export const SYS = BODY.map((b, i) => { let [x, z] = at(i, 0); if (b[5] != null) { const p = at(b[5], 0); x = p[0] + (x - p[0]) * 2.2; z = p[1] + (z - p[1]) * 2.2; } return { i, name: b[0], kind: b[1], x: x * R, z: z * R, own: own[i], what: FACTS[i][0], safe: !!FACTS[i][1], bad: FACTS[i][2] || '', moon: b[5] ?? null }; });
