@@ -69,6 +69,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Spacer ships and stations have clear greenhouses: terrestrial life in the far corners of space.
 - The simulation tests run in the full lane (`scripts/check.local.sh`).
 - Variants (2026-12-22): all variants of languages A and B stay, except those marked "no" on the page: Odd Job (Spacers, A, small ship) and the Spacers Sovereign of language A.
+- DEC, Spacers Guild (the Maintainer, 2026-12-22, 5:25 PM Central): "i actually like long credit, keep a version of it in the game", and to the question which one: "it's the old "enough" and the old "long credit"". So `ship2` (Long Credit) and `ship4` (Enough) of set A in `fleet-spc.js` stay in the game as they are. This replaces the "no" above for the Spacers Sovereign of language A, and the rings of Enough stay. The new hulls in `spc-hulls.js` are extra proposals with other names (Even Keel, Paid in Full) and replace neither of them.
 - Destruction (2026-12-22): it must not cost frame rate. A fight keeps the hull mesh, the materials and the draw calls near those of the whole ship.
 - Cargo (2026-12-22): containers move without stutter, have more than one color on each ship, and do not go through hulls or each other.
 - The other 4 factions (2026-12-22): built now, 2 languages each. NMB Corp: Clean Room, Long Haul. Golden Federation: Line of State, Regalia. Accelerationists: Ribcage, Second Skin. Xenoforms: Accretion, Absent Body. Assumption (confidence medium): the Xenoforms have no port, no module guide and no crew messages, because nobody can tell what they are.
@@ -386,3 +387,13 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ## Intelligence (the Maintainer, 2026-12-22)
 
 - DEC: "have survivors of combat report strategies and fleet compositions back to their faction for construction of new ships and modification of fleets for strategic/tactical edge in future encounters. simultaneously, surveillance of enemy fleets might push another faction to intercept/interdict a fleet if they can defeat it to current fleet comp."
+
+## The Congress: sphere and inverted pyramid (the Maintainer, 2026-12-22)
+
+- DEC: "no, front bench still isn't it. let's make their colonies and massive shipyards into sphere-like objects, or something like a T that fans out at the top with massive overhanging edges and a flat top. like an inverted pyramid that stretches out". Front Bench is refused. Both forms are built: Upper House (inverted pyramid, station and shipyard) and Committee of the Whole (sphere). The three colonies follow this direction, so the crystal forms of The House, The Public Gallery and the third colony go when the new ones are ready. This does not change the ships.
+
+## The Congress: the star (the Maintainer, 2026-12-22, about 6:19 PM Central)
+
+- DEC, verbatim: "for the congress ships: no assymetry, make "upper house" taller with the top wider to support more ships, make the "committee of the whole" the capital so its enormous. i want them to have more severe angles. i want to see shapes like this star, and remove any ships that have "dangling bits" on the sides." The drawing (a four-pointed star with straight edges, long points and a small waist): `previews/westerlund/stills/new/congress-star-drawing.jpg`.
+- Removed from the page (separate parts at the sides): Proxy, Open Letter, Seconder, Good Offices, Cooling-Off Period, Visitors' Pass. New hulls take over their jobs.
+- Not symmetric, so they change: Filibuster, Casting Vote, Second Reading, Last Word, Plenary. This replaces the earlier wish for some asymmetric diamonds.
