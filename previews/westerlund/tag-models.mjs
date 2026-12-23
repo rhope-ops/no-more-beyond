@@ -37,7 +37,7 @@ const COLONY = { 'Capital colony': 'seat', Colony: 'normal', 'Colony under const
 // module name -> tag. '' = nothing worth a tag. A name that is not here stops the tool, so a new module cannot slip through as a gun
 const MODULE = {
   'Relativistic lance': 'arms:rail', Graser: 'arms:beam', 'Cutting graser': 'has:cutter', 'Antimatter warhead': 'arms:missiles', 'Antimatter warheads': 'arms:missiles', 'Warhead sliver': 'arms:missiles', 'Vapor plates': 'has:bay', 'Sealed vault': 'cargo:hold', 'Cargo slivers': 'cargo:hold', Claw: 'has:crane', Grip: '', 'Passive array': 'has:sensors', 'Voice slats': 'has:sensors', 'Blade berths': 'has:hangar', Mind: '', 'Second mind': '', // the ASI
-  'Still warm (?)': '', // the Demiurges
+  'Core (?)': '', // the Demiurges
   Railgun: 'arms:rail', 'Spine railgun': 'arms:rail', 'Spine gun': 'arms:rail', Drone: 'arms:rail', 'Drone gun': 'arms:rail', 'Broadside gun': 'arms:cannon', Laser: 'arms:laser', 'Nose laser': 'arms:laser', 'Spine beam': 'arms:beam', 'Missile cells': 'arms:missiles', 'Launch tubes': 'arms:missiles', 'Point defence': 'arms:flak', 'Rock thrower': 'arms:rocks',
   'Unknown emitter': 'arms:unknown', 'Small unknown emitter': 'arms:unknown', 'The empty line': 'arms:unknown', 'Full pits': 'arms:unknown', 'Field source (?)': 'has:shield', 'Bends space (?)': 'has:folder', 'Heat source (?)': '', 'Grazing comb': '',
   'Shield emitter': 'has:shield', Sensor: 'has:sensors', Telescope: 'has:sensors', 'Survey head': 'has:sensors', Crane: 'has:crane', 'Mining laser': 'has:cutter', 'Hand laser': 'has:cutter', 'Processing bay': 'has:bay', 'Processing cage': 'has:bay', Greenhouse: 'has:greenhouse', 'Cargo hold': 'cargo:hold', 'Folder engine': 'has:folder',
@@ -51,7 +51,7 @@ const MODULE = {
 };
 // what the model cannot say about itself. Only for things that a story can hang on
 const TOLD = {
-  'dem/A/ship1': ['mood:wrong', 'story:relic', 'state:dormant'], 'dem/A/ship2': ['mood:wrong', 'story:relic', 'state:awake'], 'dem/A/station1': ['mood:wrong', 'story:relic', 'state:awake'], 'dem/A/station2': ['mood:wrong', 'story:relic', 'state:awake'], 'dem/A/station3': ['mood:wrong', 'story:relic', 'state:dormant'],
+  'dem/A/ship1': ['demi:ruin', 'mood:wrong', 'story:relic', 'state:dormant'], 'dem/A/ship2': ['demi:ruin', 'mood:wrong', 'story:relic', 'state:awake'], 'dem/A/station1': ['demi:ruin', 'mood:wrong', 'story:relic', 'state:awake'], 'dem/A/station2': ['demi:ruin', 'mood:wrong', 'story:relic', 'state:awake'], 'dem/A/station3': ['demi:ruin', 'mood:wrong', 'story:relic', 'state:dormant'],
   'asi/R/role9': ['story:relic'], 'asi/R/role6': ['story:debt'], 'asi/A/ship4': ['mood:wrong'],
   'spc/R/role6': ['mood:homely', 'story:family'], 'spc/R/role7': ['mood:homely', 'story:family'], 'spc/R/role9': ['story:spoils'], 'spc/K/colony1': ['mood:homely', 'story:family'], 'spc/K/colony2': ['mood:calm'],
   'exu/P/role9': ['story:spoils'], 'exu/K/colony1': ['mood:grand'], 'gfd/K/colony1': ['mood:grand'], 'gfd/R/role10': ['mood:grand'], 'gfd/R/role9': ['story:spoils'], 'jsn/K/colony1': ['mood:calm'],

@@ -9,7 +9,7 @@ const COL = ['hull', 'cut', 'dark', 'edge', 'cut'], CODE = [-11, -12, -13, -14, 
 export function draw(k, S, e) { for (const F of edged(S, e)) { const n = normal(F), v = F.p.map((p) => new k.V(...p)), c = k.c(COL[F.k]), m = [ROUGH[F.k], .85, 0, CODE[F.k]], N = new k.V(...n); for (let i = 2; i < v.length; i++) k.tri(v[0], v[i - 1], v[i], c, m, N, N, N); } return k; }
 // one block of each length stays, the other ones slide on it. late: how much later each length starts
 function build(k, w, o = {}) {
-  const L = w.len, a0 = w.blocks[0].way, groups = new Map(); k.marks.way = [0, 0, 0]; k.mod('reactor', 'Still warm (?)', 0, 0, 0, w.thick * .5); if (o.folds) { k.mod('folder', 'Bends space (?)', -L * .2, 0, 0, w.wide); k.marks.folder = [-L * .2, 0, 0]; }
+  const L = w.len, a0 = w.blocks[0].way, groups = new Map(); k.marks.way = [0, 0, 0]; k.mod('reactor', 'Core (?)', 0, 0, 0, w.thick * .5); if (o.folds) { k.mod('folder', 'Bends space (?)', -L * .2, 0, 0, w.wide); k.marks.folder = [-L * .2, 0, 0]; }
   for (const b of w.blocks) { const g = Math.floor(b.j / w.cuts * (o.steps || 1)), id = b.i ? `${g}/${b.i}` : 'still'; groups.has(id) ? groups.get(id).push(b) : groups.set(id, [b]); }
   for (const [id, l] of groups) { if (id === 'still') { for (const b of l) draw(k, b.S, w.edge); continue; } const g = +id.split('/')[0], way = add(l[0].way, a0, -1).map((v) => v * w.wide), T = g / (o.steps || 1) * .5; k.open({ slide: way, from: T, to: T + .5 }, (q) => { for (const b of l) draw(q, b.S, w.edge); }); }
   return k; }

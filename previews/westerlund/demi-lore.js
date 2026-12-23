@@ -1,13 +1,15 @@
 // The Demiurges in the game: what their technology does, what a crew member is, and what people believe. Data and small rules, no three.js. All numbers are samples; nothing here is in the fight yet.
-//   TECH      twelve technologies. part: the fields of parts.js. gives / price / risk: one each. study: what a human laboratory can make from it, always weaker
-//   KEEPER    a crew member, only as the reward of a quest. row: the fields of KINDS in crew.js
+//   TECH      twelve technologies. part: the fields of parts.js. strength / price / risk: one each. study: what a human laboratory can make from it, always weaker
+//   KEEPER    the crew member: a mind that the Demiurges made, only as the reward of a quest. row: the fields of KINDS in crew.js
 //   KNOWN     what every scholar can prove. BELIEFS[faction]: how that faction sees them. Each line has a speaker, so it is never the truth of the game
+//   WANTS[faction]  why this faction wants a work or the mind, how it tries to take it, and what it says. The rules of the hunt are in hunt.js
+//   NAMES     the home world, its gate, and the words for works
 //   line(faction, seed, about)   one line for a quest. hint(seed): what the Xenoforms do near a work in this run: it is different in each run, and no text explains it
-import { random } from './quests.js';
+import { random, WORD } from './demi-form.js';
 
-// Rule of the builders (open, see docs/tasks/westerlund-demiurge.md): one work for each ship, as it was found. Nobody can make, repair or copy it. When it breaks, it is gone.
+// Decided (the Maintainer, 2026-12-23): one piece for each ship. Whoever has it is the most hated in the game. Proposal: as it was found, so nobody can make, repair or copy it, and when it breaks, it is gone.
 export const RULE = { most: 1, repair: false, copy: false, chance: .02 }; // chance: of the risk, for each use
-const t = (id, name, slot, part, gives, price, risk, study) => ({ id, name, slot, part: { mass: 0, mw: 0, heat: 0, run: 'none', ...part }, gives, price, risk, study });
+const t = (id, name, slot, part, strength, price, risk, study) => ({ id, name, slot, part: { mass: 0, mw: 0, heat: 0, run: 'none', ...part }, strength, price, risk, study });
 export const TECH = [
   t('door', 'Still Door', 'folder', { kind: 'folder', mass: 900, mw: 0, lift: 10800, burn: 0 }, 'A jump that burns no nevenite.', 'It opens one time in 10 days, and the ship cannot choose the day.', 'You arrive at a gate, but not always at the gate that you named.', 'A Folder engine that burns a tenth less nevenite.'),
   t('drain', 'Cold Side', 'radiator', { kind: 'radiator', mass: 300, shed: 480, kelvin: 0 }, 'It takes 480 MW of heat and shows no hot surface.', 'It takes the heat of the crew rooms too: the crew works a tenth slower.', 'All the heat comes back in one second.', 'A radiator that is a tenth smaller.'),
@@ -23,12 +25,28 @@ export const TECH = [
   t('voice', 'The Answer', 'relay', { kind: 'relay', mass: 40 }, 'All your ships act at the same moment, at any distance.', 'Each captain hears what the other captains think.', 'There is one voice more on the line than there are captains.', 'A radio link that is harder to jam.'),
 ];
 
+// Decided (the Maintainer, 2026-12-23): a mind that the Demiurges made, found asleep in a ruin, at most one in a run, after a long quest. Nobody can hire or replace it
 export const KEEPER = {
-  id: 'keeper', name: 'Keeper', only: 'reward',
-  what: 'A body as tall as a tall person, made as the works are made: a few old blocks, and one opening through the head. It walks onto a ship, chooses a station and works. It does not speak, eat or sleep. Nobody knows if it is a Demiurge, a tool of one, or an empty suit.',
-  row: { one: 'One Keeper', hand: 0, tough: .3, g: [Infinity, Infinity, Infinity, ''], hot: 0, hard: Infinity, skill: 7, best: 7, work: 1.4, cost: Infinity },
-  gives: 'The station where it stands never stops, also when the part is damaged.', price: 'It works at no weapon, and it defends nobody.', risk: 'One time in each run it leaves its station and stands at a wall. What is behind that wall is different each time.',
+  id: 'demi-mind', name: 'The Keeper', only: 'reward',
+  what: 'A mind that the Demiurges made. It was asleep in a ruin. Its body is made as the works are made: at rest it is one standing stone, taller than a person, with an opening in its top. It chooses a station and works there. It does not speak, eat or sleep. It has never answered the question what it was made for.',
+  row: { one: 'The Keeper', hand: 0, tough: .3, g: [Infinity, Infinity, Infinity, ''], hot: 0, hard: Infinity, skill: 7, best: 7, work: 1.4, cost: Infinity },
+  strength: 'The station where it stands never stops, also when the part is damaged.', price: 'It works at no weapon, and it defends nobody.', risk: 'All factions want it, and one time in each run it leaves its station without a reason that you can find.',
   most: 1, forms: ['keeper', 'porter', 'warden'],
+};
+export const NAMES = { home: 'Hearth', gate: 'the Last Door', works: [...WORD] };
+
+const w = (why, how, say) => ({ why, how, say });
+export const WANTS = {
+  gfd: w('An empire that holds the oldest thing in space needs no other proof that it is the first.', 'It demands the piece under its flag. Then come missiles from many ships, and then ten boarding craft.', '“Give it to the Throne, and your name stays on it. Keep it, and your name goes on a list.”'),
+  exu: w('In its eyes the piece is property without an owner, and the Union is the heir of all such property.', 'A line of ships closes the way. Then armored craft bring marines, straight to the bridge.', '“You carry state property. The state has arrived.”'),
+  jsn: w('It fears what a war for the piece would do, and it trusts only itself to lock it away.', 'It offers an alliance first. If that fails, it strikes from the dark to stop the ship. It does not board.', '“We would like to bury it. We would like to do that with you, and not without you.”'),
+  nmb: w('No other company has one, so the price is whatever the owner says. The owner should be the company.', 'It sends a contract. Then machines cut exactly that piece out of the hull.', '“The offer covers you, the ship and the piece. In that order, if you sign today.”'),
+  uic: w('One piece in an open laboratory could teach every world. In a private hull it teaches nobody.', 'It asks, and asks again. Then all its ports are shut to you, until you agree.', '“We will not take it from you. We will only stop helping you to keep it.”'),
+  spc: w('The families can live for a generation on what others pay for it.', 'A trader names a price. Then nets hold the ship, they cut the piece off, and they flee.', '“No hard feelings, cousin. It was too heavy for you anyway.”'),
+  mma: w('The Reach sees a holy thing in the hands of people who use it as a tool.', 'It comes close and is silent. Boarding spears open the hull, and people of value go with them.', '“You bolted it to a wall. We will carry it in our arms.”'),
+  cng: w('The mind is the only other mind they know that lives in a made body. They want to ask it one question.', 'They invite you to join them and to bring it. If you refuse, long beams empty the ship, and drones bring it home.', '“Come with it, please. It will be less lonely, and so will you.”'),
+  asi: w('It has calculated that nobody else may have it.', 'It offers a price that is too good. Then it sends ships that do not plan to return. One of them cuts the piece out.', '“Name a number. I have already added one to it.”'),
+  xft: w('Not known.', 'Sometimes one comes. It does not always come nearer.', '(There is no message.)'),
 };
 
 export const KNOWN = ['The gates were there before there were people.', 'All works have one opening, and nothing is fixed to them from outside.', 'A shut work has the same temperature as the space round it.', 'The youngest work that anybody has dated is four million years old.', 'No body, no picture and no word of a Demiurge has been found.', 'Xenoforms and works of the Demiurges were seen in the same place nine times. In nine other places there was only one of the two.', 'The metal is common. The way in which it is cut is not.', 'No work has ever been seen to repair another one.'];

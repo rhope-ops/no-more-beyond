@@ -21,6 +21,7 @@ export const SHEETS = {
   'guns': 'c1 l1 a1 l2 a2 c3 l3 a3',
   'hex': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'hold': 'c1 l1 a1 c2 l2 a2 c3 l3',
+  'home': 'c1 l1 a1',
   'hub': 'l1 a1 c2 l2 a2 l3 a3',
   'intel': 'c1 l1 a1',
   'keeper': 'c1 l1 a1',

@@ -5,14 +5,15 @@
 //   lost.then          'fail', 'skip' (the quest goes on without that role) or a step number
 //   options            of a choose step: [{ text, cost, gain? }]. Every option costs something. COSTS says what each word means
 //                      later: { days, text, cost } is a cost that the player learns only `days` days after that choice
-//   reward             { crew: 'keeper' }: a crew member that nobody can hire (KEEPER in demi-lore.js). pay stays a number
+//   reward             { crew: 'demi-mind' }: a crew member that nobody can hire (KEEPER in demi-lore.js). pay stays a number
 //   faction            of a hand-made quest: whose voice it is. frame: of a template, the kind of state it uses
 //   text               {role} {role.at} (the place it is at) {goods} {count} {days} {pay}
 // world: { seed, things: [...], standing: { 'gfd|exu': 'war' } }
 import { VOCAB, parse, fits, now, describe } from './tags.js';
 import { HAND } from './quests-hand.js';
 import { FRAMES } from './quests-frames.js';
-export const REWARDS = { crew: ['keeper', 'porter', 'warden'] };
+import { DEMI } from './quests-demi.js';
+export const REWARDS = { crew: ['demi-mind'] };
 export const VERBS = ['go', 'talk', 'carry', 'mine', 'salvage', 'tow', 'scan', 'guard', 'disable', 'destroy', 'board', 'wait', 'choose'];
 const faction = (t) => [...now(t)].find((x) => x.startsWith('faction:'))?.slice(8), at = (t) => (now(t).has('kind:place') ? t.id : t.place);
 export const COSTS = { money: 'credits paid or given up', crew: 'people of your crew lost', lives: 'other people lost', hull: 'per cent of your hull', days: 'days lost', load: 'containers lost', bond: 'a role that does not deal with you again', standing: '{ faction: change below 0 }' };
@@ -80,4 +81,4 @@ export function play(m, { choose = () => 0, lost = () => null } = {}) {
   return { done: true, pay: m.pay, ...(m.reward && { reward: m.reward }), costs, later, seen };
 }
 export { describe };
-export const QUESTS = [...HAND, ...FRAMES];
+export const QUESTS = [...HAND, ...DEMI, ...FRAMES];

@@ -1,7 +1,7 @@
 // Artifacts of the Demiurges, seen from near: one in your own gloves, one on the deck of a store room, one that fills the room. The generator is the one of the ruins (demi-form.js).
 import { THREE, V, orbit, head, mix, rnd, clamp } from './show-sky-kit.js';
 import { DARK, film, pulse, world, set } from './show-sky-gate-kit.js';
-import { work, describe, workTags, put, extent } from './demi-form.js';
+import { work, describe, workTags, put, extent, radii } from './demi-form.js';
 import { shape } from './demi-draw.js';
 import { family } from './show-demi.js';
 import { Yard, assemble } from './yard.js';
@@ -19,15 +19,15 @@ async function room(ctx, o = {}) {
   const inner = new THREE.PointLight('#cfe0ff', 0, 14, 1.8); S.scene.add(inner); S.scene.add(new THREE.HemisphereLight('#9fb4d6', '#4a4038', .30)); return { S, G, lamp, inner, f: { scene: S.scene, cam: S.cam, trash: S.bin, t: 0 } }; }
 const facts = (id, w) => ({ seed: id, name: w.name, text: describe(w), tags: workTags(w), work: w });
 // a work as it lies on the deck: its lowest point is on the deck
-const seat = (w, turn) => { let y = Infinity; const N = [0, Math.cos(turn), -Math.sin(turn)].map((v) => v); for (const b of w.blocks) y = Math.min(y, extent(put(b, w, w.wide), N)[0]); return -y; };
+const seat = (w, k) => { let y = Infinity; const R = radii(w, k); for (const b of w.blocks) y = Math.min(y, extent(put(b, w, R[b.j]), [0, 1, 0])[0]); return -y; };
 
 const stand = (seed, o, view) => family(seed, 'artifact', async (ctx, id) => {
-  const w = work(id, o), { S, lamp, inner, f } = await room(ctx, view), m = shape(S, w), L = w.len, h = seat(w, 0) * 1.02, c = orbit(S), low = w.size === 'crate' ? .42 : .25, C = V(view.x || 0, DECK + low + h, view.z || 0); m.x.position.copy(C); m.sky(world(S, FAR, { dense: 1 })); inner.position.copy(C);
+  const w = work(id, o), { S, lamp, inner, f } = await room(ctx, view), m = shape(S, w), L = w.len, h = seat(w, 1), h0 = seat(w, 0), c = orbit(S), low = w.size === 'crate' ? .42 : .25, C = V(view.x || 0, DECK + low + h, view.z || 0); m.x.position.copy(C); m.sky(world(S, FAR, { dense: 1 })); inner.position.copy(C);
   lamp('#ffe9cc', 60 + 11 * L, [C.x + 2.6, 5.0, C.z + 5.2], [C.x, C.y, C.z], true); lamp('#a9c4ff', 90, [C.x - 7, 3.2, C.z - 5.5], [C.x, C.y, C.z]);
   // two beams hold it off the deck
   const steel = new THREE.MeshStandardMaterial({ color: '#7d6a35', roughness: .7, metalness: .4 }); S.own(steel); for (const e of [-.24, .24]) S.mesh(new THREE.BoxGeometry(.18, low, L * .5), steel, V(C.x + e * L, DECK + low / 2, C.z));
   const crew = await people(f, 'uic', 'suit', 3), r = rnd(+id), at = view.men(L, r); f.trash.push(steel);
-  const g = film(S, c, 40, 18, (t) => { f.t = t; const k = w.state === 'dead' ? 0 : pulse(t, 6, 14, 28, 36); m.open(k).glow(k * .8, mix(w.X[0], w.X.at(-1), (t % 7) / 7)); inner.intensity = k * L * 1.6; crew.begin(); at.forEach(([x, z, back], i) => { const X = C.x + x, Z = C.z + z, away = k * (back || 0); crew.put(X + Math.sign(x) * away, DECK, Z + Math.sign(z) * away, Math.atan2(-(C.z - Z), C.x - X), { dirt: i * .2 }); }); crew.end(); const [ya, pi, zo, up] = view.cam; c.set(V(C.x, DECK + (up ?? 1.3), C.z), ya + t * .003, pi, zo); });
+  const g = film(S, c, 40, 18, (t) => { f.t = t; const k = w.state === 'dead' ? 0 : pulse(t, 6, 14, 28, 36); m.x.position.y = C.y - h + mix(h0, h, k); m.open(k).glow(k * .8, mix(w.X[0], w.X.at(-1), (t % 7) / 7)); inner.intensity = k * L * 1.6; crew.begin(); at.forEach(([x, z, back], i) => { const X = C.x + x, Z = C.z + z, away = k * (back || 0); crew.put(X + Math.sign(x) * away, DECK, Z + Math.sign(z) * away, Math.atan2(-(C.z - Z), C.x - X), { dirt: i * .2 }); }); crew.end(); const [ya, pi, zo, up] = view.cam; c.set(V(C.x, DECK + (up ?? 1.3), C.z), ya + t * .003, pi, zo); });
   return { film: g, info: facts(id, w) }; });
 
 // in your own gloves
@@ -40,7 +40,7 @@ const inHand = (seed) => family(seed, 'artifact', async (ctx, id) => {
 export const relics = { id: 'relics', group: 'world', name: 'Artifacts of the Demiurges', brief: 'What a ship can take home. A small work does the same as a large one: something goes in, and something else comes out.', dirs: { c: 'In the hand', l: 'On the deck', a: 'Fills the room' },
   versions: {
     c1: ['In your hands', 'It has no weight for a moment when it opens. Then it has all of it again.', inHand('3')],
-    l1: ['Do not stand in front', 'Two metres long. The team learned in one day which side is the front.', stand('24', { size: 'crate', state: 'awake', mass: 'wedge', len: 3.4 }, { cam: [.62, .10, 7.2, 1.25], men: (L) => [[-2.6, 1.6, .6], [2.9, 1.3, .8], [-1.2, -2.7, .3]] })],
+    l1: ['Do not stand in front', 'Three metres long. The team learned in one day which side is the front.', stand('24', { size: 'crate', state: 'awake', mass: 'wedge', len: 3.4 }, { cam: [.62, .10, 7.2, 1.25], men: (L) => [[-2.6, 1.6, .6], [2.9, 1.3, .8], [-1.2, -2.7, .3]] })],
     a1: ['The whole hold', 'They took it in through the wall. It is not known how it will leave.', stand('31', { size: 'hangar', state: 'half', len: 13 }, { fov: 52, x: 0, cam: [1.10, .07, 14.6, 2.4], men: () => [[-3.0, 5.0, 0], [4.6, 3.9, 0], [8.2, -2.2, .4]] })],
   } };
 
