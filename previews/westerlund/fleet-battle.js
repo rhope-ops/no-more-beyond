@@ -20,7 +20,7 @@ const SIDES = [
   { sov: [['mma', 'P', 'ship4'], ['jsn', 'P', 'ship4']], cap: [['mma', 'P', 'ship3'], ['cng', 'A', 'ship3'], ['jsn', 'P', 'ship3'], ['xft', 'A', 'ship3']], large: [['jsn', 'P', 'ship2'], ['mma', 'P', 'role5'], ['cng', 'A', 'ship2'], ['xft', 'B', 'ship2']], small: [['jsn', 'P', 'ship1'], ['mma', 'P', 'role1'], ['cng', 'A', 'ship1'], ['xft', 'A', 'ship1']] },
 ];
 const SHARE = [['sov', .034], ['cap', .13], ['large', .33], ['small', 1]];
-const dice = (s) => Object.assign(() => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, { now: () => s, back: (x) => { s = x; } });
+const dice = (from) => { const S = new Int32Array([from]); return Object.assign(() => { const s = S[0] = S[0] + 0x6D2B79F5 | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, { now: () => S[0], back: (x) => { S[0] = x; } }); };
 const mods = {}; async function model([f, set, key]) { const m = mods[f + set] ??= await import(set === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), base = mods[f] ??= await import(`./fleet-${f}.js`); return { fn: m.models[set][key][2], pal: m.pal || base.pal, look: m.look || base.look, dress: m.dress || base.dress }; }
 // makes one ship that can break. The one place that the speed work replaces
 export const makers = {

@@ -39,9 +39,13 @@ export class Host {
     const end = performance.now() + limit; this.t = t; this.more = false; let p = null; const L = [...this.ships.values()], n = L.length;
     for (let i = 0; i < n; i++) { const s = L[(i + this.from) % n]; if (!s.live) { const h = s.hits[0]; if (!h || (h.step + s.phase) * STEP > t) continue; this.at((h.step + s.phase) * STEP); this.begin(s, h.step); }
       for (let k = 0; (s.n + s.phase) * STEP <= t; k++) { if (performance.now() > end) { this.more = true; this.from = (i + this.from) % n; return p; } if (k > 5) this.late++; p ??= this.packet(); this.at((s.n + s.phase) * STEP); this.step(s, p); } }
-    if (!p) for (const s of L) if (!s.sim && s.own !== false) { s.sim = this.fresh(s); break; } // nothing to do: get the simulation of a whole ship ready, so its first hit costs less
+    if (!p) this.ready = !this.prepare(L);
     return p;
   }
+  // nothing to do: get ONE thing ready that a first hit needs. The balls of a hull near by (one time for each class, up to 130 ms), the simulation of a ship, the code itself. False: all is ready
+  prepare(L) { for (const s of L) if (this.solids.ready(s.solid)) return true; for (const s of L) if (!s.sim && s.own !== false) { s.sim = this.fresh(s); return true; } if (this.drilled || !L.length) return false; this.drilled = true; this.drill(L[0]); return true; }
+  // one time, before the fight: some hits on a ship that nobody sees, so that the browser has compiled this code when the first real hit comes
+  drill({ K }) { for (let k = 0; k < 2; k++) { const S = this.fresh({ K, seed: k + 1 }); S.world.solo = false; for (let i = 0; i < 24; i++) { if (i % 8 === 0) { const c = S.main.chunks.values().next().value; if (c?.cells.length) S.hit(S.place(c, c.u.cells[c.cells[c.cells.length >> 1]]), i ? 'torpedo' : 'siege', [0, 0, 1]); } S.step(); S.world?.step(STEP); } } }
   packet() { const b = this.pool.pop(); return { f: b?.f || new Float32Array(1 << 16), n: b?.n || new Int32Array(1 << 15), nf: 0, nn: 0, ev: [] }; }
   room(p, f, n) { if (p.nf + f > p.f.length) { const a = new Float32Array(max(p.f.length * 2, p.nf + f)); a.set(p.f); p.f = a; } if (p.nn + n > p.n.length) { const a = new Int32Array(max(p.n.length * 2, p.nn + n)); a.set(p.n); p.n = a; } }
   fresh(s) { const S = new Sim(cleanSpec(s.K.spec), s.seed); for (const u of S.units) { u.rib = new Uint8Array(u.n); u.mid = null; } return S; }
