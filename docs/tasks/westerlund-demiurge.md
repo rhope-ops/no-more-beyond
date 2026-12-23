@@ -26,19 +26,19 @@ In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps 
 
 - Rules: no plain blocks, no glowing seams, no symbols, no toy look; detail at three scales; a known size beside it; light from a real source. A likeness of the ships to the Xenoforms that you feel, never the same mesh, and no text answers it.
 - Each picture: three rounds beside our best planet picture with a fresh reviewer who says what looks cheap.
-- Each picture is one shader: a ray for each pixel, true depth, so ships can stand in it (`demi-field.js`). On the page such a place is worked out one time for each turn of the eye: first small, then in tiles of 96 pixels. The ships and people in front of it move at full speed; the water and the clouds stand still.
+- Each picture is one shader: a ray for each pixel, true depth, so ships can stand in it (`demi-field.js`). On the page such a place is worked out one time for each turn of the eye: first small, then in tiles of 64 pixels. The ships and people in front of it move at full speed; the water and the clouds stand still.
 
-**Three settings and the time.** Measured on software drawing (no graphics card) in this cloud computer, 2026-12-23. The page takes a lower setting by itself when a picture would need more than about 6 s on the clock (at most 8 s in a simulation). A finished picture costs almost nothing. The time on a graphics card is NOT measured.
+**No pause without a graphics card.** Goal: no stop over 50 ms. Each view has a finished picture that is 1.25 times wider than the view (`stills/ring/<id>.jpg`). Measured on the real page on software drawing, 2026-12-23:
 
-| View | Full: 1920 wide, 4 samples | Light: 1280 wide, 1 sample | On the real page, from the click to the sharp picture |
-|---|---|---|---|
-| From space | 8 s | 3 s | 12 s (it chose the middle setting: 1600 wide, 2 samples) |
-| Round sea | 39 s | 21 s | 29 s |
-| Coast | 90 s | 24 s | 29 s |
-| Fall | 218 s | 33 s | 46 s |
-| City | 222 s | 23 s | 59 s |
+| | Before | After |
+|---|---|---|
+| Longest stop when a view opens | from space 3.3 s, round sea 14.5 s, coast 10.6 s | none over 50 ms in all five views |
+| From the click to the sharp picture | 13 s, 24 s, 23 s | 31 to 43 ms, sharp at once |
+| Longest gap between two pictures while you drag | not measured | 17 ms |
 
-The page stands still for up to 18 s one time, when it makes the first program of a near view on software drawing. After that the longest stop was about 1.5 s.
+- Without a graphics card the view is this picture: drag and zoom move it, no 3D runs, the ship in it stands still.
+- With one, the picture shows at once and the live place is worked out behind it (`demi-field.js`), with its program made beside the page. The live place takes over only on the full setting (1920 wide, 4 samples). On a lower setting the stored picture stays, because it is sharper. NOT measured on a graphics card.
+- When a shader of the ring changes, make the five pictures again (2400 x 1350, second 10, 4 samples) and the sheet.
 
 **What a fresh reviewer said** (our best planet picture = 7): from space 7.5, fall 7, round sea 6.5, city 6, coast 6 (last look, after three rounds). Known weak points: the trees of the coast are too equal, the stone floor at the round sea is plain, the towers near the eye need openings and ledges, the river bank is too smooth.
 
@@ -46,5 +46,5 @@ The page stands still for up to 18 s one time, when it makes the first program o
 
 1. Ships: which of the three becomes a real hull. The iris has the weakest likeness.
 2. Ruins: which of the three stay. The well is the strongest, the bridge the weakest.
-3. Ring: may the water and the clouds stand still? To move them needs a new way to draw, and time on a graphics card is NOT measured.
+3. Ring: may the water, the clouds and (without a graphics card) the ship stand still? To move them needs a new way to draw.
 4. Story: Hearth goes round a star that is on no map. Before, it was far from each star.

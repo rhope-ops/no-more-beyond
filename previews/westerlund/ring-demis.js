@@ -10,7 +10,7 @@ export const gaze = (S, wide, tall) => head(S, { wide, tall });
 export const sail = (s, speed) => { const p = s.g.position.clone(), d = V(1, 0, 0).applyQuaternion(s.g.quaternion).multiplyScalar(speed); return (t) => s.g.position.copy(p).addScaledVector(d, t - 10); };
 // what the show room needs to know of a slow picture: no rehearsal of the whole film, only the programs
 // While the film is on pause the room takes a step only when something has changed, so an unfinished picture asks for the next one
-export const still = (q, view) => { const step = view.step; return Object.assign(view, { field: q, warm: (draw) => draw(), step: (t, dt) => { step(t, dt); if (!q.done && view.changed) setTimeout(view.changed); } }); };
+export const still = async (q, view) => { const step = view.step; await q.compiled; return Object.assign(view, { field: q, warm: (draw) => draw(), step: (t, dt) => { step(t, dt); if (!q.done && view.changed) setTimeout(view.changed); } }); };
 
 // living ground at a point x of space, so that a ball and a band have the same land. px: width of a pixel there. Height above the sea in about -1 to 1
 export const LIFE = `float oc(vec3 x,float f,float px){float v=smoothstep(.55,.14,px*f*6.);return v<=0.?0.:(T(x*f).r-.5)*v;}float od(vec3 x,float f,float px){float v=smoothstep(.55,.14,px*f*6.);return v<=0.?0.:(T(x*f+.37).g-.5)*v;}

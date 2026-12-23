@@ -10,7 +10,7 @@ import { LEVEL } from './fx-core.js';
 const VERT = 'uniform mat4 uI;uniform vec2 uJ;varying vec3 vR;void main(){vec2 q=position.xy+uJ;vec4 a=uI*vec4(q,-1.,1.),b=uI*vec4(q,1.,1.);vR=b.xyz/b.w-a.xyz/a.w;gl_Position=vec4(position.xy,0.,1.);}';
 // the three settings of the page: size of the picture, and samples for each pixel. A drawing that would need longer than WAIT ms on the clock takes the next one
 export const TIERS = [{ name: 'full', w: 1920, n: 4 }, { name: 'middle', w: 1600, n: 2 }, { name: 'light', w: 1280, n: 1 }], FIRST = 240, WAIT = 6000;
-const JIT = [[-.125, -.375], [.375, -.125], [-.375, .125], [.125, .375]], TILE = 96, BUDGET = 7;
+const JIT = [[-.125, -.375], [.375, -.125], [-.375, .125], [.125, .375]], TILE = 64, BUDGET = 7;
 
 export function field(S, body, uniforms = {}, o = {}) {
   const u = { uN: { value: volume() }, uE: { value: S.w.cube }, uI: { value: new THREE.Matrix4() }, uJ: { value: new THREE.Vector2() }, uVP: { value: new THREE.Matrix4() }, uO: { value: V() }, uSun: { value: S.w.sun }, uT: { value: 0 }, ...uniforms };
@@ -30,23 +30,24 @@ export function field(S, body, uniforms = {}, o = {}) {
   // the second output is 1 / distance: it is 0 far away, and the middle value of two samples is still sensible
   const R = S.ctx.R, W = make('layout(location=1) out highp vec4 oDist;', 'gl_FragColor=c;oDist=vec4(D<1e8?1./D:0.,0.,0.,1.);', { depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor });
   const page = new THREE.Scene(), sheet = new THREE.Mesh(q.geometry, W), eye = new THREE.Camera(), old = new THREE.Matrix4(), pj = new THREE.Matrix4(), dot = new Uint16Array(4); sheet.frustumCulled = false; page.add(sheet);
-  let sizes = [], targets = [], at = 0, n = 0, tile = 0, tier = -1, floor = 0, perPixel = 0, from = 0, best = false, cold = true, ask = false, steps = 0, least = Infinity, ended = performance.now();
+  let sizes = [], targets = [], at = 0, n = 0, tile = 0, tier = -1, floor = 0, perPixel = 0, from = 0, best = false, cold = true, first = 0, ask = false, steps = 0, least = Infinity, ended = performance.now();
   const target = (w) => { const t = new THREE.WebGLRenderTarget(w, Math.round(w * 9 / 16), { count: 2, type: THREE.HalfFloatType, depthBuffer: false }); t.scissorTest = true; return t; }, free = () => { for (const t of targets) t.dispose(); targets = []; };
   S.bin.push({ dispose: () => { free(); W.dispose(); } });
   const wish = () => Math.max(floor, LEVEL.lite || LEVEL.value <= .5 ? 2 : LEVEL.value < 1 ? 1 : 0);
   // one tile. The card does its work later than the page asks for it, so one pixel is read back: only then is the time true
   const draw = () => {
-    if (!at) R.readRenderTargetPixels(targets[0], 0, 0, 1, 1, dot); // work that is left from the last picture does not count
     const t0 = performance.now();
-    const t = targets[at], cols = Math.ceil(t.width / TILE), rows = Math.ceil(t.height / TILE), all = at ? cols * rows : 1, k = tile, J = at === sizes.length - 1 && TIERS[tier].n > 1 ? JIT[n % 4] : [0, 0], was = R.getRenderTarget(), clear = R.autoClear;
-    if (at) t.scissor.set((k % cols) * TILE, (rows - 1 - Math.floor(k / cols)) * TILE, TILE, TILE); else t.scissor.set(0, 0, t.width, t.height);
+    const t = targets[at], cols = Math.ceil(t.width / TILE), rows = Math.ceil(t.height / TILE), all = cols * rows, k = tile, J = at === sizes.length - 1 && TIERS[tier].n > 1 ? JIT[n % 4] : [0, 0], was = R.getRenderTarget(), clear = R.autoClear;
+    t.scissor.set((k % cols) * TILE, (rows - 1 - Math.floor(k / cols)) * TILE, TILE, TILE);
     u.uJ.value.set(J[0] * 2 / t.width, J[1] * 2 / t.height); u.uS.value = at === sizes.length - 1 ? 1 / Math.sqrt(TIERS[tier].n) : 1; W.blendAlpha = 1 / (n + 1); R.autoClear = false; R.setRenderTarget(t); R.render(page, eye); R.readRenderTargetPixels(t, Math.min(t.scissor.x, t.width - 1), Math.max(0, t.scissor.y), 1, 1, dot); R.setRenderTarget(was); R.autoClear = clear;
-    const ms = performance.now() - t0, area = at ? Math.min(TILE, t.width - t.scissor.x) * Math.min(TILE, t.height - Math.max(0, t.scissor.y)) : t.width * t.height; q.info.cost += ms; q.info.longest = Math.max(q.info.longest, at ? ms : 0); if (!at) perPixel = ms / area;
+    const ms = performance.now() - t0; q.info.cost += ms; q.info.longest = Math.max(q.info.longest, ms); if (!at) { first = k ? first + ms : ms; if (k === all - 1) { perPixel = first / (t.width * t.height); ask = true; } }
     if (++tile < all) return ms; tile = 0; const last = at === sizes.length - 1; if (!last || ++n >= TIERS[tier].n || n === 1) { show.tC.value = t.textures[0]; show.tD.value = t.textures[1]; }
     if (last && n >= TIERS[tier].n) { q.done = true; q.info.time = performance.now() - from; } else if (!last) { at++; n = 0; }
     return ms; };
   // the first drawing of all makes the shader program: that time says nothing about the picture, so one pixel goes first
   const warm = () => { const t = targets[0], was = R.getRenderTarget(), clear = R.autoClear; cold = false; t.scissor.set(0, 0, 1, 1); R.autoClear = false; R.setRenderTarget(t); R.render(page, eye); R.readRenderTargetPixels(t, 0, 0, 1, 1, dot); R.setRenderTarget(was); R.autoClear = clear; };
+  // the program is made beside the page (await q.compiled before the first step), so the page does not stop
+  const target0 = new THREE.WebGLRenderTarget(4, 4, { count: 2, type: THREE.HalfFloatType, depthBuffer: false }), was0 = R.getRenderTarget(); R.setRenderTarget(target0); q.compiled = R.compileAsync(page, eye).finally(() => target0.dispose()); R.setRenderTarget(was0);
   const restart = () => { at = n = tile = 0; q.done = false; q.info = { tier: TIERS[tier].name, w: TIERS[tier].w, samples: TIERS[tier].n, cost: 0, longest: 0 }; from = performance.now(); };
   const setTier = (k) => { tier = k; free(); sizes = k === 2 ? [FIRST, TIERS[2].w] : [FIRST, 640, TIERS[k].w]; targets = sizes.map(target); restart(); };
   q.work = () => {
@@ -55,6 +56,6 @@ export function field(S, body, uniforms = {}, o = {}) {
     const rest = performance.now() - ended, share = (r) => Math.max(BUDGET, Math.min(80, r * .5)); steps++; if (steps > 1) least = Math.min(least, rest); if (cold) warm();
     if (steps > 5 && ask && !best && !q.done) { ask = false; const T = TIERS[tier], m = share(least), need = perPixel * T.w * T.w * 9 / 16 * T.n * (m + least) / m; if (need > WAIT && tier < 2) setTier(floor = tier + 1); }
     if (!q.done) R.readRenderTargetPixels(targets[0], 0, 0, 1, 1, dot); // what the card still has to do for the last picture is not the work of a tile
-    let spent = 0; const most = share(rest); while (!q.done && spent < most) { if (at === 0) ask = true; spent += draw(); }
+    let spent = 0; const most = share(rest); while (!q.done && spent < most) spent += draw();
     ended = performance.now(); };
   q.all = (full) => { best = !!full; if (best) { floor = 0; if (tier !== wish()) setTier(wish()); } do q.work(); while (!q.done); }; return q; }
