@@ -1,7 +1,7 @@
 // Tests of salvage, towing and refit in the one world, with the real core and its guard. Run: node --test join-salvage.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, open } from './game-systems.js';
+import { create as whole, open as again } from './game-systems.js';
 import { finite } from './game-core.js';
 import { content, hexAt } from './game-hex.js';
 import { HULLS } from './intel-data.js';
@@ -9,7 +9,8 @@ import { SHIPS } from './battle-ships.js';
 import { Battle, auto, look } from './battle.js';
 import { total } from './salvage.js';
 import { line, guess } from './join-salvage.js';
-import { BASIC } from './join-test-kit.js';
+import { BASIC, PLAIN } from './join-test-kit.js';
+const create = (o) => whole({ systems: PLAIN, ...o }), open = (t) => again(t, { systems: PLAIN });
 
 const { my, at, still, hexes } = BASIC, quiet = (g) => hexes(g).filter((q) => content(g.w, q).kind === 'quiet');
 // a wreck in an empty hex, with the player at it. empty: nobody else is in the world who could come

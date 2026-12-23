@@ -1,7 +1,8 @@
 // node --test previews/westerlund/join.test.mjs   Research and yards in the one world, with the real core and all its systems
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, SYSTEMS } from './game-systems.js';
+import { create } from './game-systems.js';
+import { PLAIN as SYSTEMS } from './join-test-kit.js';
 import { finite } from './game-core.js';
 import { play } from './game-bot.js';
 import research, { PIECE, COST } from './join-research.js';

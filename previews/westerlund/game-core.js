@@ -22,7 +22,7 @@ export function finite(o, path = 'w') { if (typeof o === 'number') { if (!Number
 
 export class Game {
   constructor({ seed = 1, systems = [], w = null, options = {}, guard = false } = {}) {
-    this.systems = order(systems); this.by = new Map(this.systems.map((s) => [s.id, s])); this.queue = []; this.why = null; this.guard = guard; this.log = []; this.tools = new Map(); this.busy = false; this.cost = {}; this.keeper = systems.find((s) => s.keeps === 'standing')?.id ?? null;
+    this.systems = order([...new Map(systems.map((s) => [s.id, s])).values()]); /* two with one id: the later one counts */ this.by = new Map(this.systems.map((s) => [s.id, s])); this.queue = []; this.why = null; this.guard = guard; this.log = []; this.tools = new Map(); this.busy = false; this.cost = {}; this.keeper = systems.find((s) => s.keeps === 'standing')?.id ?? null;
     const fresh = !w; this.w = w || { v: VERSION, seed, day: 0, n: 0, me: { ship: null, at: null, faction: 'nmb' }, systems: {}, hexes: {}, places: {}, ships: {}, people: {}, money: {}, standing: {}, dice: {}, book: {}, fight: null, options, sys: {}, parts: {} };
     for (const s of this.systems) { const x = this.x(s.id), have = this.w.parts[s.id]; if (have == null) { this.w.sys[s.id] = {}; const my = s.start?.(this.see(s.id), x); if (my) this.w.sys[s.id] = my; } else for (let v = have; v < s.v; v++) { if (!s.up?.[v]) throw new Error(`${s.id}: no way from version ${v} to ${v + 1}`); this.w.sys[s.id] = s.up[v](this.w.sys[s.id]); } this.w.parts[s.id] = s.v; }
     if (fresh) this.drain();
