@@ -7,12 +7,12 @@
 import { KINDS, pace } from './crew.js';
 import { DEPT, KIND, HOME, HAND, LEADER, DEAD, GONE, CALM, hash, dice } from './people.js';
 import { nature, perksOf, able, SULLEN, succeed } from './staff.js';
-import { effects } from './perks.js';
+import { effects } from './perks.js'; import { TRAITS, known } from './traits.js';
 export const YEAR = 365;
 // ---- pay
 export const WAGE = 2500, SERVICE = 1800, RANKED = [1, 1.2, 1.5, 2, 3, 4], RARITY = [1, 1.3, 1.8, 3], STEP = .05; // cr a year: a baseline human who begins, and the parts for one robot (the Maintainer: robots cost parts and service). RANKED: by rank. STEP: for each level
 export const LOCAL = { exu: 1, gfd: 1.1, jsn: .9, spc: .95, nmb: .8, uic: .7, mma: .5, cng: .6, asi: .4 };            // what people of a faction ask. The Reach and The Congress want other things than credits
-export function wage(crew, i) { const kind = KIND[crew.kind[i]], home = HOME[crew.home[i]]; return kind === 'machine' ? SERVICE * (LOCAL[home] ?? 1) : Math.round(WAGE * Math.cbrt(KINDS[kind].cost) * RANKED[crew.rank[i]] * RARITY[crew.rare[i]] * (1 + STEP * (crew.level(i) - 1)) * (LOCAL[home] ?? 1) * (nature(crew, i)?.wage ?? 1)); }
+export function wage(crew, i) { const kind = KIND[crew.kind[i]], home = HOME[crew.home[i]]; return kind === 'machine' ? SERVICE * (LOCAL[home] ?? 1) : Math.round(WAGE * Math.cbrt(KINDS[kind].cost) * RANKED[crew.rank[i]] * RARITY[crew.rare[i]] * (1 + STEP * (crew.level(i) - 1)) * (LOCAL[home] ?? 1) * (crew.own ? known(crew.id[i], crew.days[i]).reduce((n, t) => n * (TRAITS[t].wage ?? 1), 1) : 1)); } // who has a hidden trait asks for another wage only when it shows, so the pay tells no secret
 const here = (crew) => [...crew.id.keys()].filter((i) => crew.out[i] >= 0), sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), human = (crew, i) => KIND[crew.kind[i]] !== 'machine';
 const E = (crew, player) => effects(perksOf(crew, player));
 export const payroll = (crew, player) => Math.round(sum(here(crew), (i) => wage(crew, i)) * E(crew, player).wage);         // for a full year

@@ -5,7 +5,7 @@
 // Every number is a sample
 import { Crew, CALM, DEPT, KIND, RARE, hash, dice, need, capOf, nameOf } from './people.js';
 import { STAFF } from './doctrine.js';
-import { TRAITS, rareOf, known, storyOf } from './traits.js';
+import { rareOf, known, storyOf } from './traits.js';
 import { LEGEND, EXPERT, ALL, expertOf, effects } from './perks.js';
 import { NEEDS, perksOf } from './staff.js';
 import { wage } from './mood.js';
@@ -19,7 +19,7 @@ export function born(faction, id, { rare = null, luck = 1, dept = null, kind = n
   const [a, z] = LEVELS[k], cap = capOf(kin, faction), level = Math.min(cap, a + Math.floor(r() * (Math.min(z, cap) - a + 1))), rank = k === 0 ? 0 : Math.max(0, NEEDS.findLastIndex((l) => level >= l) - (r() < .4 ? 1 : 0)); if (k === 2) more.perk = expertOf(d, id);
   return { id, home: faction, kind: kin, dept: d, xp: need(level), rank, rare: RARE[k], mood: 60, days: 0, more: Object.keys(more).length ? more : null };
 }
-const show = (p, player, price = 1) => { const c = new Crew(p.home, 1), i = c.join(p), seen = p.kind === 'machine' ? [] : known(p.id, p.days), w = Math.round(wage(c, i) * seen.reduce((n, t) => n * (TRAITS[t].wage ?? 1), 1)); /* what the player can know: a hidden trait does not show in the price */ return { name: c.name(i), kind: p.kind, dept: p.dept, rank: p.rank, rare: p.rare, level: c.level(i), traits: seen, story: p.more?.story || null, perk: p.more?.perk ? { id: p.more.perk, ...ALL[p.more.perk] } : null, wage: w, fee: p.kind === 'machine' ? Math.round(w * 4 * price) : Math.round(w * FEE * (1 + RARE.indexOf(p.rare)) * price), person: p }; }; // a robot is bought
+const show = (p, player, price = 1) => { const c = new Crew(p.home, 1, true), i = c.join(p), seen = p.kind === 'machine' ? [] : known(p.id, p.days), w = wage(c, i); return { name: c.name(i), kind: p.kind, dept: p.dept, rank: p.rank, rare: p.rare, level: c.level(i), traits: seen, story: p.more?.story || null, perk: p.more?.perk ? { id: p.more.perk, ...ALL[p.more.perk] } : null, wage: w, fee: p.kind === 'machine' ? Math.round(w * 4 * price) : Math.round(w * FEE * (1 + RARE.indexOf(p.rare)) * price), person: p }; }; // a robot is bought
 // hunted: the player has something of the Demiurges, and every faction wants it (the Maintainer): nobody signs on at a station
 export function candidates(faction, place, day, { like = 0, hunted = false, run = null, crew = null, player = null } = {}) {
   if (hunted || like < MIN || !STAFF[faction]) return []; const week = Math.floor(day / WEEK), key = text(`${faction}/${place}/${week}/${run?.seed ?? 0}`), n = Math.min(MOST, Math.round(3 + 7 * Math.max(0, like) + 2 * dice(key)())) /* who likes the player shows more people, never other people: so waiting for a better mood is no new throw of the dice */, P = effects([...(player?.perks || []), ...(crew ? perksOf(crew, null) : [])]), taken = { legends: [...(run?.legends || [])] };
