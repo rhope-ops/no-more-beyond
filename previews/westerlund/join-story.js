@@ -48,23 +48,23 @@ function cast(w, my, x) {
     if (have.has(t.id)) return t.id; const own = t.faction || null, k = tag(t, 'kind'), at = there(t.place);
     if (k === 'person') { if (my.gone.includes(t.model)) return null; return my.people[t.model] = must(x.person({ name: t.name, job: tag(t, 'job'), at, own }), t.name); }
     if (k === 'ship' || k === 'suit') { const h = hull(t.model); return must(x.ship({ hull: h, name: t.name, own, at, crew: HULLS[h]?.crew?.length || CREW[tag(t, 'size')] || 0, tags: t.tags, state: t.live?.add.includes('state:wreck') ? 'wreck' : 'fit' }), t.name); }
-    const near = w.places[at] || Object.values(w.places)[0], wide = Math.max(1, ...Object.values(w.places).filter((p) => p.system === near.system).flatMap((p) => p.pos.map(Math.abs))), pos = near.pos.map((v, i) => (i === 1 ? v : v + (x.r() - .5) * .08 * wide)); const p = must(x.place({ name: t.name, kind: k === 'place' ? 'field' : k, system: near.system, pos, own, dust: 0, tags: [...new Set([...t.tags, 'kind:place'])] }), t.name); if (k !== 'place') for (const [g, kg] of Object.entries(STOCK)) x.make(p, g, kg, 'stores of a port'); return p; };
+    const near = w.places[at] ? at : Object.keys(w.places)[0], p = must(x.place({ name: t.name, kind: k === 'place' ? 'field' : k, near, own, dust: 0, tags: [...new Set([...t.tags, 'kind:place'])] }), t.name); if (k !== 'place') for (const [g, kg] of Object.entries(STOCK)) x.make(p, g, kg, 'stores of a port'); return p; };
   const all = Object.entries(q.cast), first = (t) => (t.tags.includes('kind:place') ? 0 : /^(station|colony)$/.test(tag(t, 'kind')) ? 1 : 2);
   const home = m.act === 'home' && w.sys.run?.at?.home; if (home && w.places[home]) { made[q.cast.world.id] = home; have.add(q.cast.world.id); q.cast.world.name = w.places[home].name; } // the home world is the place that the search found
   for (const t of q.world.things.filter((y) => !have.has(y.id) && first(y) < 2).sort((a, b) => first(a) - first(b))) made[t.id] = put(t);
   my.cast = Object.fromEntries(all.map(([k, t]) => { const id = t.id in made ? made[t.id] : put(t); return [k, { id, name: t.name, at: first(t) < 2 ? id : there(t.place), lost: false }]; }));
 }
-// the employer lends the nevenite for the way to a mission, and four jumps for each thing to find: one time for each, for ever. A large ship burns more than any mission pays. Not more than that way needs, and not more than the vault holds
+// the employer lends the nevenite for the way to a mission and to each thing to find: one time for each, for ever. A large ship burns more than any mission pays. Not more than that way needs, and not more than the vault holds
 // It is lent: what is left goes back after the mission, and what the player sells of it, the employer takes. my.loan: { kg, had: in the vault when last looked at, ship }
 const vault = (w) => mine(w)?.hold.nevenite || 0;
 function burned(w, my) { const L = my.loan, h = vault(w); if (L.ship !== w.me.ship) my.loan = { kg: 0, had: h, ship: w.me.ship }; else { if (h < L.had) L.kg = Math.max(0, L.kg - (L.had - h)); L.had = h; } }
-function lend(w, my, x, what, to = null) {
-  const s = mine(w); if (!s?.at || s.state === 'wreck' || my.given.includes(what)) return; const q = to && s.at !== to ? way(w, s, to) : null; if (q?.no) return; // no way now: later, when there is one
-  burned(w, my); my.given.push(what); const need = to ? (q ? q.kg * 1.1 : 0) : burn(s) * 4, have = vault(w), kg = Math.ceil(Math.min(TANK[cls(s)], need) - have); if (kg > 0 && x.make(w.me.ship, 'nevenite', kg, 'orders')) my.loan = { kg: my.loan.kg + kg, had: vault(w), ship: w.me.ship };
+function lend(w, my, x, what, to) {
+  const s = mine(w); if (!s?.at || s.state === 'wreck' || my.given.includes(what)) return; const q = s.at !== to ? way(w, s, to) : null; if (q?.no) return; // no way now: later, when there is one
+  burned(w, my); my.given.push(what); const need = q ? q.kg * 1.1 : 0, have = vault(w), kg = Math.ceil(Math.min(TANK[cls(s)], need) - have); if (kg > 0 && x.make(w.me.ship, 'nevenite', kg, 'orders')) my.loan = { kg: my.loan.kg + kg, had: vault(w), ship: w.me.ship };
 }
 function provide(w, my, x) {
   const s = my.state; if (!s || s.end) return; if (my.cast) return lend(w, my, x, s.at, site(w, my, current(s))); const t = waiting(s, search(w)); if (!t) return;
-  const step = open(w.sys.run.run, w.sys.run.state).find((q) => t === 'arrive' || q.thread === t); if (step) lend(w, my, x, `find ${step.id}`); // the search is a part of the campaign
+  const step = open(w.sys.run.run, w.sys.run.state).find((q) => t === 'arrive' || q.thread === t); if (step) lend(w, my, x, `find ${step.id}`, w.sys.run.at[step.id]); // the search is a part of the campaign
 }
 const words = (w, my, t) => t?.replace(/\{(\w+)(\.at)?\}/g, (_, k, at) => (at ? w.places[my.cast[k].at]?.name || 'open space' : my.cast[k].name));
 // the player flies to the first thing of the mission that is not only a voice
