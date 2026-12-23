@@ -1,0 +1,26 @@
+// Shared by the tests of the leaders: a stand-in for the war without its battles (places, eyes, ways and foes are those of intel-run.js), and players who play in one way.
+import { War } from './intel-run.js'; import { court, leaders, head, isMe, rnd } from './leaders.js'; import { deed, opinion, stance } from './leaders-know.js'; import { begin, step, rule } from './leaders-war.js'; import { next, take, support } from './leaders-rise.js'; import { reach, audience, ask, capital, buyOff } from './leaders-talk.js'; import { ROUTES } from './leaders-data.js';
+export { court, leaders, head, isMe, deed, opinion, stance, begin, step, rule, next, take, reach, audience, ask, capital, support };
+// a day without battles. Each fifth day one pair of enemies loses ships, and both know it
+export function quietDay(war, C) { war.day++; if (war.day % 5) return; const p = war.fs.flatMap((a) => [...war.foes[a]].filter((b) => a < b).map((b) => [a, b])); if (!p.length) return; const [a, b] = p[Math.floor(rnd(C, 'stand-in', war.day) * p.length)], e = war.say('fight', { a, b, lost: [1 + war.day % 2, 1 + (war.day >> 1) % 2] }); for (const f of [a, b]) war.say('known', { f, fight: e.id }); }
+export function game(o = {}, { war: more = {}, setup = null } = {}) { const war = new War({ seed: o.seed ?? 1, ...more }), C = court(o); setup?.(C, war); begin(C, war); return { C, war, day(n = 1, act = null) { for (let i = 0; i < n; i++) { quietDay(war, C); act?.(C, war); step(C, war); } return this; } }; }
+const HUMAN = ['exu', 'gfd', 'spc', 'jsn', 'nmb', 'uic', 'cng'];
+// seven ways to play. Each does one deed in eight days, at the capital of somebody in turn
+export const PLAYS = {
+  trader: (C, w, i) => ({ kind: i % 4 ? 'trade' : 'help' }), saver: (C, w, i) => ({ kind: ['save', 'food', 'spare', 'help'][i % 4] }), pirate: (C, w, i) => ({ kind: ['rob', 'attack', 'kill'][i % 3] }), scholar: (C, w, i) => ({ kind: ['discover', 'publish', 'xenospare'][i % 3], to: null }),
+  union: (C, w, i) => (i % 2 ? { kind: 'serve', to: 'exu', site: w.F.exu.home } : { kind: 'attack', to: 'gfd', for: 'exu', site: w.F.gfd.home }), crown: (C, w, i) => (i % 2 ? { kind: 'serve', to: 'gfd', site: w.F.gfd.home } : { kind: 'attack', to: 'exu', for: 'gfd', site: w.F.exu.home }), hunter: (C, w, i) => ({ kind: i % 2 ? 'xenokill' : 'salvage', to: null }),
+};
+export const play = (name) => (C, war) => { if (war.day % 8) return; const i = war.day / 8, d = PLAYS[name](C, war, i), to = 'to' in d ? d.to : HUMAN[i % 7]; deed(C, war, { site: war.F[to ?? HUMAN[i % 7]].home, ...d, to }); };
+
+// a player who works for one office by one route: looks at what is missing, and does that. all: takes each step only when it is allowed
+export function worker(f, route, { confirm = true, earn = true } = {}) {
+  let mate = null; return (C, war) => {
+    const at = capital(war, f), o = { at, mate }, foe = [...war.foes[f]].find((g) => g !== f) || 'mma'; C.me.money += 25000; C.me.power += .03; if (war.day % 3 || C.office) return; const N = next(C, war, f, route, o); if (!N.needs) return; if (confirm) { const r = take(C, war, f, route, { ...o, confirm: N.step }); if (r.ok) return; } if (!earn) return;
+    if (C.ways[f]?.rival && !C.ways[f].quiet && C.me.money > 700000) buyOff(C, f); const miss = N.needs.filter((n) => !n.ok).map((n) => n.what), i = war.day / 3, D = (d) => deed(C, war, { site: at, family: C.ways.spc?.family ?? null, ...d });
+    for (const m of miss) { if (m === 'fought') D({ kind: 'attack', to: foe, for: f }); else if (m === 'spared') D({ kind: 'spare', to: 'spc', for: f }); else if (m === 'saved') D({ kind: ['save', 'food'][i % 2], to: f }); else if (m === 'xenospared') D({ kind: 'xenospare' }); else if (m === 'found') D({ kind: 'discover' }); else if (m === 'published') D({ kind: 'publish' }); else if (m === 'xenotech') C.me.xenotech++; else if (m === 'wanted') D({ kind: 'attack', to: 'gfd', site: war.F.mma.home }); else if (m === 'peace') broker(C, war); else if (m === 'votes') { const L = leaders(C, 'nmb').filter((q) => !isMe(q) && !(q.votes > C.day) && q.id !== C.ways.nmb?.rival && reach(C, war, q.id).ok).sort((a, b) => opinion(C, b).value - opinion(C, a).value)[0]; if (L && audience(C, war, L.id).ok) ask(C, war, L.id, 'vote', { offer: { money: Math.min(400000, Math.floor(C.me.money / 2)) } }); } }
+    if (f === 'mma') { if (i % 2) D({ kind: 'destroy', to: foe, for: 'mma' }); } else if (miss.length && i % 2) D({ kind: ['serve', 'save', 'food', 'help'][(i >> 1) % 4], to: f });
+  };
+}
+// speaks for peace between two enemies, at both tables
+function broker(C, war) { const l = HUMAN.flatMap((a) => HUMAN.filter((b) => a < b && war.foes[a].has(b)).map((b) => [a, b])); if (!l.length) return; const [f, g] = l[Math.floor(war.day / 60) % l.length]; for (const [a, b] of [[f, g], [g, f]]) { for (const L of leaders(C, a)) { const o = { at: capital(war, a) }; if (reach(C, war, L.id, o).ok && audience(C, war, L.id, o).ok) { ask(C, war, L.id, 'peace', { with: b, offer: { money: Math.min(200000, C.me.money / 3) } }); break; } } } for (const h of [f, g]) deed(C, war, { kind: 'save', to: h, site: war.F[h].home }); }
+export const all = Object.entries(ROUTES).flatMap(([f, R]) => Object.keys(R).map((r) => [f, r]));
