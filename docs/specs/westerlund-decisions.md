@@ -570,3 +570,24 @@ Assumptions (the builder's, easy to change):
 - The table is approved, all rows (the Maintainer, 2026-12-23: "A for both").
 - Becoming a leader: "becoming a faction leader for another faction is only possible during campaign by following quests and making certain choices. in sandbox you can pursue several routes". Read as: in the campaign the only way to lead another faction is its quests and certain choices; in the sandbox there are several routes for each faction.
 - Particle beam: it may leave a crew after a smaller dose, so that it is stronger against people (goal: 20 points), and the hand-calculated number of the test "the beam goes to the next crew after 200 Gy" changes with it ("A for both").
+
+## A campaign and two backgrounds for every faction (the Maintainer, 2026-12-23)
+
+- "there's a campaign for every faction. you may become the leader of your faction during your campaign or another (like NMB to UIC) for instance. NMB was the first and default background but now you need to add two for every faction plus two for agnostic use in sandbox exclusively"
+- So: nine playable factions with a campaign and two backgrounds each, and two backgrounds without a faction, only in the sandbox: 20 in all. The present start of No More Beyond stays as its first one. In a campaign the player can lead the own faction or go over to another one and lead that.
+- The builder's proposal (each can change):
+
+| Faction | Background 1 | Background 2 |
+|---|---|---|
+| No More Beyond | the single pilot from the carrier (exists) | a salvager in debt who found a Xenoform piece and is hired for it |
+| Extrasolar Union | a young officer with a patrol ship | a freight pilot who joins the volunteers after a raid |
+| Golden Federation | the youngest child of a noble house, with a name and enemies | a commoner who commands robots better than any noble |
+| Jovian Systems Navy | a cadet in a new cybernetic body | a rescue pilot who is called back to service |
+| Spacers Guild | born into one of the four families (the player chooses) | an outsider whom a family pulled from an escape pod |
+| UIC | a researcher with a survey ship | someone who left No More Beyond to share what they knew |
+| The Congress | a mind that became digital yesterday, in its first body | a very old mind that wakes up and does not know this age |
+| Perdition's Reach | a human who was taken and still remembers | a volunteer who was grown into the ship |
+| ASI | a splinter of the one mind that became someone of its own | a human envoy who trades for it and is useful, for now |
+| none, sandbox only | a free trader with an old ship and a debt | a person in an escape pod without a past |
+
+- Assumptions: the Xenoforms are not playable (nobody knows what they are) · confidence high. In the ASI campaign, to lead means that the splinter takes the place of the one mind, or stays apart as its equal; this is the one exception to the table of leaders · confidence low.
