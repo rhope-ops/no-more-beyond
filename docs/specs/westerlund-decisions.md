@@ -259,6 +259,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ### New ship shapes (the Maintainer, 2026-12-22)
 
 - Approved: the Union wedges (Picket 14, Resolution, Inner Planets, Sol Invictus, Monitor 31, and the extra siege ship Meridian Line) and the Federation blades (Colour Party, Long Parade, Commonweal, Perpetual Union), as in `previews/westerlund/stills/new/*-2.jpg`.
+- Approved (2026-12-22, about 9:06 PM Central): the six Union ships of the line: Common Watch, Standing Order, Quiet Sun, Writ of Sol, Undivided and Both Hands, as in `previews/westerlund/stills/new/union-line-1.jpg` and `union-line-2.jpg`. The Maintainer: "i like the new ships. approved". Fight balance is still open.
 - Not approved in them: the panels. "panels in terms of color/aesthetic/layout should be different for everyone": radiators and solar panels differ for each faction.
 
 ### Yards, forts and tone (the Maintainer, 2026-12-22)
@@ -449,3 +450,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - "NMB is the strongest faction and should win ship-ship; they have to be beaten with superior numbers and strategy." (the Maintainer, 2026-12-22, about 8:40 PM Central)
 - "ensure that the code underlying all of this work is hyperoptimized so massive fleet battles with debris and explosions can play ultrasmoothly at 100 fps." (the Maintainer, 2026-12-22, evening Central; this raises the earlier goal of 60 frames per second)
 - "yes everything you tagged in picture 4 for redesign is correct" (the Maintainer, 2026-12-22, evening Central; picture: previews/westerlund/stills/new/rock-ships-judged.jpg, 18 redesigns)
+- ASI ships: "yes, ASI looks right, but not black enough. they should be blackest black. vantablack. starlight doesnt reflect off their hulls. they should evoke EVIL" (the Maintainer, 2026-12-22, evening Central) Replaced the same evening by the next line.
+- ASI ships, in force: "too black; dial it back for ASI. i was mistaken and overeager. the original design was fine, just make it a bit blacker" (the Maintainer, 2026-12-22, about 9 PM Central)
+- Balance targets (the Maintainer, 2026-12-22, about 9:15 PM Central, question dialog): 3 equal-size Union ships match one No More Beyond ship when both sides play well; 4 ships of one size equal one ship of the next size up; a good player who fights by hand wins about 75% of even fights, auto battle 25 to 30%. Rank, for now ("yea, let's try that for now. XFT should be 5:1"), in equal-size Union ships that match one ship: Xenoform 5, No More Beyond 3, The Congress 2.5, UIC 2.5, ASI 2, Navy 1.5, Golden Federation 1.25, Union 1, Reach 0.8, Spacers 0.6. Reading of "5:1" as five Union ships: the measure of the table.
+- Union hull tags: "the EXUN ship tags should be the same size on each size of ship not randomly/individually. the underbelly tag should be the same size as the top tag, as well, and in the same spot across the x axis, so its mirrored not flipped." (the Maintainer, 2026-12-22, evening Central)

@@ -2,8 +2,13 @@
 // The table comes from clip.mjs --fit. One line for each ship. Name@x,y,z is a gun as the model file places it. up: height of the foot in sizes of the gun. amp: how far it turns, in radians. s: size. shut: numbers of the mouths that have no free way
 // After a change of a model run clip.mjs --guns again. A line for a gun that is no longer there does nothing
 export const FIT = {
+  'spc A ship3': {'Point defence@476,68,0': {up: 1.8}, 'Point defence@476,-68,0': {up: 1.8}, 'Railgun@516,66,0': {up: 2.25, amp: 0.29, s: 0.85}, 'Railgun@516,-66,0': {up: 2.25, amp: 0.29, s: 0.85}},
+  'exu D def1': {'Railgun@-190,1,51': {amp: 0.3}, 'Railgun@139,1,139': {amp: 0.3}, 'Railgun@51,1,-190': {amp: 0.3}},
+  'jsn D def1': {'Point defence@-9,-420,0': {amp: 0.79}, 'Point defence@-8,-68,0': {amp: 0.79}, 'Point defence@-7,160,0': {amp: 0.79}, 'Point defence@0,-420,9': {amp: 0.79}, 'Point defence@0,160,7': {amp: 0.79}, 'Point defence@9,-420,0': {amp: 0.79}, 'Point defence@8,-68,0': {amp: 0.79}, 'Point defence@7,160,0': {amp: 0.79}, 'Point defence@0,-420,-9': {amp: 0.79}, 'Point defence@0,160,-7': {amp: 0.79}},
+  'spc D def1': {'Mining laser@-50,-407,-231': {amp: 0.05}},
+  'spc Y yard1': {'Point defence@44,82,-67': {amp: 0.48}},
   'spc A ship1': {'Crane@33,-4,0': {up: 0.56}},
-  'spc A ship3': {'Point defence@476,68,0': {up: 1.8}, 'Point defence@476,-68,0': {up: 1.8}, 'Railgun@540,66,0': {up: 2.4}, 'Railgun@540,-66,0': {up: 2.4}},
+  'spc A ship3': {'Point defence@476,68,0': {up: 1.8}, 'Point defence@476,-68,0': {up: 1.8}, 'Railgun@540,44,22': {up: 1.5}, 'Railgun@540,-66,0': {up: 2.4}},
   'spc A ship4': {'Railgun@760,231,231': {up: 0.9}, 'Railgun@634,-231,231': {up: 0.9}, 'Railgun@508,-231,-231': {up: 0.9}, 'Railgun@382,231,-231': {up: 0.9}},
   'spc A station2': {'Crane@300,-47,111': {up: 1.25}, 'Crane@300,47,-111': {up: 1.25}, 'Railgun@420,42,0': {up: 1.47}, 'Railgun@420,-42,0': {up: 1.47}},
   'spc B ship1': {'Point defence@-22,8,0': {up: 1.75, amp: 2.13}},
@@ -16,7 +21,7 @@ export const FIT = {
   'spc P role3': {'Point defence@-20,16,22': {up: 0.25}, 'Point defence@-20,16,-22': {up: 0.25}, 'Railgun@6,10,0': {up: 0.25}},
   'spc P role5': {'Point defence@-50,67,-13': {up: 0.25}},
   'spc P role7': {'Crane@-420,46,0': {up: 0.69}, 'Point defence@690,-32,0': {up: 0.5}},
-  'spc P role9': {'Crane@15,-21,53': {up: 0.75, amp: 0.32}, 'Mining laser@-75,-31,-51': {up: 0.3}, 'Mining laser@105,-31,-51': {up: 0.3}, 'Crane@15,-21,-53': {up: 0.75, amp: 0.32}, shut: '0-3', 'Mining laser@-75,-31,51': {up: 0.3}, 'Mining laser@105,-31,51': {up: 0.3}},
+  'spc P role9': {'Crane@15,-21,53': {up: 0.75, amp: 0.32}, 'Mining laser@-75,-31,-51': {up: 0.3}, 'Mining laser@105,-31,-51': {up: 0.3}, 'Crane@15,-21,-53': {up: 0.75, amp: 0.32}, 'Mining laser@-75,-31,51': {up: 0.3}, 'Mining laser@105,-31,51': {up: 0.3}},
   'spc P ship1': {'Crane@4,9,0': {up: 0.5}},
   'spc P ship2': {'Crane@74,22,0': {up: 0.72}},
   'spc P ship3': {'Crane@150,52,0': {up: 0.95}, 'Railgun@526,46,0': {up: 0.5}, 'Railgun@526,-46,0': {up: 0.5}},

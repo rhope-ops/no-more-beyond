@@ -82,7 +82,7 @@ export function pack(mk) {
 // A complete pressure suit. pal: colours over SUIT. o: { look, spec, puff, gain: depth of the folds, rings: 0 no convolutes, helmet: options of helmet() or a function(mk), pack: a function(mk) or 0, chest: 0 no hard shell, box: 0 no control box, pads: 0, straps: 0, belt: 0, cloth: surface, more(mk, sh, F): what else it wears }
 export function pressure(pal = {}, o = {}) {
   const mk = new Maker(o.spec || HUMAN, { ...SUIT, ...pal }), sh = shape(mk, o.puff, o.body), { trunk, side } = sh; mk.look = { grime: .62, dust: '#57504a', tint: [.16, .36, .62], ...o.look };
-  const { F } = mk.skin(sh.t, { h: .0145, fold: wrinkle(sh, { gain: o.gain, rings: o.rings }), paint: (p, n, T, t, a) => { const own = o.paint?.(p, n, T, t, a); return [own || 'suit', o.cloth || S.cloth, 0, T.name === 'leg' ? .25 + .5 * smooth(.1, .8, t) : .12]; } });
+  const { F } = mk.skin(sh.t, { h: .0145, fold: wrinkle(sh, { gain: o.gain, rings: o.rings }), paint: (p, n, T, t, a) => { const own = o.paint?.(p, n, T, t, a); const two = Array.isArray(own); return [two ? own[0] : own || 'suit', two ? own[1] : o.cloth || S.cloth, 0, T.name === 'leg' ? .25 + .5 * smooth(.1, .8, t) : .12]; } });
   for (const g of side) { glove(mk, g, { col: 'glove', tip: 'grip' }); boot(mk, g); }
   // chest and back: one hard shell in two halves, a belt line of bolts between them
   if (o.chest !== 0) mk.on('chest', (k, l) => { const f = { field: F }, P = (t, a, c = 'hull', o = {}) => mk.plate(k, trunk, t, a, .013, .016, c, S.shell, { ...f, nu: 14, nv: 22, ...o }), cut = (u, v) => [u, v * (1 - .0) + 0]; const neck = (u, v) => [u, mix(v, .5, .42 * smooth(.45, 1, u) ** 1.3 + .1 * smooth(.3, 0, u))];

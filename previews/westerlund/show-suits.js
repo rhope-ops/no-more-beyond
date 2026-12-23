@@ -9,20 +9,20 @@ import { THREE, hullMaterial } from './stage.js';
 import { Yard, assemble } from './yard.js';
 import { mouths } from './mouths.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { sin, cos, PI, min, max, floor, hypot, abs } = Math, D = PI / 180;
-// legs: hip x, z, azimuth in degrees to starboard, length on the ground, half width at the hip, extra width at the foot, share of the step at which it lifts
+// legs: hip x, z, azimuth in degrees to starboard, length on the ground, half width at the hip, extra width at the foot, share of the step at which it lifts. still: the share of a leg line that lies in the body and does not move
 const ray = (l, wide, more) => l.map(([x, z, a, r, ph]) => [x, z, x + cos(a * D) * r, z + sin(a * D) * r, wide, more, ph]);
 const GAIT = {
-  spc: { stride: .9, duty: .72, up: .3, legs: ray([[1.2, .56, 38, 1.2, 0], [1.2, -.56, -42, 1.15, .4], [-.1, .6, 88, 1.25, .6], [-1.45, .56, 145, 1.15, .2], [-1, -.6, -118, 1.25, .8]], .3, .28) },
-  exu: { stride: .8, duty: .7, up: .24, legs: ray([[1.05, .62, 42, 1.08, 0], [1.05, -.62, -42, 1.08, .5], [-1.2, .62, 138, 1.08, .5], [-1.2, -.62, -138, 1.08, 0]], .3, .2) },
+  spc: { still: .12, stride: .9, duty: .72, up: .3, legs: ray([[1.2, .56, 38, 1.2, 0], [1.2, -.56, -42, 1.15, .4], [-.1, .6, 88, 1.25, .6], [-1.45, .56, 145, 1.15, .2], [-1, -.6, -118, 1.25, .8]], .3, .28) },
+  exu: { still: .25, stride: .8, duty: .7, up: .24, legs: ray([[1.05, .62, 42, 1.08, 0], [1.05, -.62, -42, 1.08, .5], [-1.2, .62, 138, 1.08, .5], [-1.2, -.62, -138, 1.08, 0]], .3, .2) },
   mma: { stride: .7, duty: .76, up: .22, legs: [[.3, .22, 1.26, 1.08, .35, .75, 0], [-.35, .25, -1.1, 1.2, .35, .75, .5], [-.4, -.2, -1.54, -.86, .35, .75, .75], [.32, -.25, .86, -1.28, .35, .75, .25]] },
-  cng: { stride: .8, duty: .62, up: .2, legs: ray([[0, 0, 45, 1.3, 0], [0, 0, 135, 1.3, .5], [0, 0, 225, 1.3, 0], [0, 0, 315, 1.3, .5]], .22, .1) },
-  jsn: { stride: .7, duty: .75, up: .16, legs: [[1.3, .85, 1.3, 2.1, .3, .3, 0], [-1.3, .85, -1.3, 2.1, .3, .3, .5], [1.3, -.85, 1.3, -2.1, .3, .3, .5], [-1.3, -.85, -1.3, -2.1, .3, .3, 0]], far: 1 },
+  cng: { still: .5, stride: .8, duty: .62, up: .2, legs: ray([[0, 0, 45, 1.3, 0], [0, 0, 135, 1.3, .5], [0, 0, 225, 1.3, 0], [0, 0, 315, 1.3, .5]], .22, .1) },
+  jsn: { still: .22, stride: .7, duty: .75, up: .16, legs: [[1.3, .85, 1.3, 2.1, .3, .3, 0], [-1.3, .85, -1.3, 2.1, .3, .3, .5], [1.3, -.85, 1.3, -2.1, .3, .3, .5], [-1.3, -.85, -1.3, -2.1, .3, .3, 0]], far: 1 },
   nmb: { stride: .5, duty: .62, up: .1, two: 1, legs: [[0, .115, 0, .19, 0, 0, 0], [0, -.115, 0, -.19, 0, 0, .5], [.1, -.8, .1, -.5, 0, 0, .1], [.1, -1.3, .1, -1.6, 0, 0, .6], [-.8, -.8, -.8, -.5, 0, 0, .6], [-.8, -1.3, -.8, -1.6, 0, 0, .1]] } };
 const HEAD = `uniform mat4 uRoot,uRootI;uniform vec4 uLeg[6];uniform vec3 uLegW[6];uniform vec3 uOff[6];uniform int uLegs;uniform float uTwo;uniform mat3 uAim;
 const vec3 PIV=vec3(-.12,1.86,.24);
 vec3 gait(vec3 p){vec3 o=vec3(0.);float best=0.;if(uTwo>.5){if(p.z>.155&&p.y>1.8)return uAim*(p-PIV)+PIV-p;int i=-1;float w=0.;if(p.z>-.52){i=p.z>0.?0:1;w=clamp((.98-p.y)/.72,0.,1.);if(abs(p.z)>.33)w=0.;}else{i=(p.x>-.42?2:4)+(p.z<-1.05?1:0);w=clamp((.52-p.y)/.42,0.,1.)*smoothstep(.12,.3,abs(p.z+1.05));}
  for(int k=0;k<6;k++)if(k==i)o=uOff[k]*w;return o;}
- for(int i=0;i<6;i++){if(i>=uLegs)break;vec2 a=uLeg[i].xy,d=uLeg[i].zw-a;float L=dot(d,d),t=dot(p.xz-a,d)/L,q=length(p.xz-a-d*clamp(t,0.,1.3)),w=clamp(t*1.12-.04,0.,1.)*step(q,uLegW[i].x+uLegW[i].y*clamp(t,0.,1.));if(w>best){best=w;o=uOff[i]*w;}}return o;}
+ for(int i=0;i<6;i++){if(i>=uLegs)break;vec2 a=uLeg[i].xy,d=uLeg[i].zw-a;float L=dot(d,d),t=dot(p.xz-a,d)/L,q=length(p.xz-a-d*clamp(t,0.,1.3)),w=clamp((t-uLegW[i].z)/(1.-uLegW[i].z)*1.12-.04,0.,1.)*step(q,uLegW[i].x+uLegW[i].y*clamp(t,0.,1.));if(w>best){best=w;o=uOff[i]*w;}}return o;}
 `, MOVE = '\n{vec4 rp=uRootI*modelMatrix*vec4(transformed,1.);vec4 mv=viewMatrix*uRoot*vec4(gait(rp.xyz),0.);mvPosition+=mv;gl_Position=projectionMatrix*mvPosition;}\n';
 const wear = (m, u, key, hide) => { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was?.call(m, s, r); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('void main() {', `${HEAD}void main() {`).replace('#include <project_vertex>', `#include <project_vertex>${MOVE}`).replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\n{vec4 rp=uRootI*modelMatrix*vec4(transformed,1.);worldPosition+=uRoot*vec4(gait(rp.xyz),0.);}\n#endif'); if (hide) s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uDrum;void main() {if(uDrum>.5&&${hide})discard;`); }; m.customProgramCacheKey = () => key; return m; };
 
@@ -31,7 +31,7 @@ const HIDE = { spc: 'abs(vO.z)<.9&&distance(vO.xy,vec2(-1.62,1.51))<.462', exu: 
 const T0 = V(), T1 = V(), M0 = new THREE.Matrix4(), Q0 = new THREE.Quaternion(), E0 = new THREE.Euler(), PIV = V(-.12, 1.86, .24), mix = (a, b, k) => a + (b - a) * k;
 class Suit {
   constructor(set, c) { this.set = set; this.c = c; this.g = c.g; this.node = c.node; this.u = set.u; const G = set.gait, n = G.legs.length, pad = (f) => Array.from({ length: 6 }, (_, i) => f(G.legs[i % n]));
-    this.un = { uRoot: { value: new THREE.Matrix4() }, uRootI: { value: new THREE.Matrix4() }, uLeg: { value: pad((l) => new THREE.Vector4(l[0], l[1], l[2], l[3])) }, uLegW: { value: pad((l) => V(l[4], l[5], 0)) }, uOff: { value: pad(() => V()) }, uLegs: { value: n }, uTwo: { value: G.two || 0 }, uDrum: { value: 0 }, uAim: { value: new THREE.Matrix3() } };
+    this.un = { uRoot: { value: new THREE.Matrix4() }, uRootI: { value: new THREE.Matrix4() }, uLeg: { value: pad((l) => new THREE.Vector4(l[0], l[1], l[2], l[3])) }, uLegW: { value: pad((l) => V(l[4], l[5], G.still || 0)) }, uOff: { value: pad(() => V()) }, uLegs: { value: n }, uTwo: { value: G.two || 0 }, uDrum: { value: 0 }, uAim: { value: new THREE.Matrix3() } };
     this.mats = []; const drum = set.key === 'rig2' && HIDE[set.fleet], mat = new Map(); c.g.traverse((o) => { if (!o.isMesh) return; if (o.renderOrder === -.5) { o.visible = false; o.userData.off = 1; return; } const u = o.material.userData.u; if (!u?.uN) return; let m = mat.get(o.material); if (!m) { m = wear(hullMaterial(null, { fine: true, sheen: set.sheen }, u), this.un, `suit${drum ? set.fleet : ''}${set.sheen ? 'p' : ''}`, drum); m.userData.u.uLive = this.live = { value: 1 }; mat.set(o.material, m); this.mats.push(m); } o.material = m; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.customDepthMaterial = set.depth(this); });
     this.up = V(); this.feet = G.legs.map(() => ({ p: V(), on: true })); this.hit = V(); }
   // where the suit is. o.walk: metres walked. o.dir: which way it walks, in its own frame (default +x). o.sway [x, y, z] and o.tilt (a turn): how the body moves over feet that stay

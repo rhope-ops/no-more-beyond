@@ -201,13 +201,17 @@ export class Crew {
 }
 // who works outside in each fleet, and the tool in the hand. Nobody works for the Xenoform Threats
 export const WHO = { exu: 'suit', spc: 'suit', jsn: 'suit', uic: 'suit', nmb: 'oversuit', gfd: 'steward', cng: 'member', mma: 'reacher' };
-// A crew that comes when its mesh is ready; until then it draws nothing. at(matrix, clip, phase, o) puts one figure. o.tool: with the tool in its hand
+// a crew of many kinds: [body, size], one line for each tenth of the crew (the shares are those of doctrine.js)
+const KIN = { uic: [['suit', 1], ['xeno', 1.1], ['suit', .94], ['cyborg', 1], ['meta', 1.06], ['suit', 1.03], ['xeno', 1.07], ['cyborg', .97], ['suit', .97], ['meta', 1.09]] };
+const place = (w) => { if (typeof w === 'number') return abs(floor(w)); let h = 7; for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w.charCodeAt(i), 0x01000193) >>> 0; return h ^ (h >>> 13); };
+// A crew that comes when its mesh is ready; until then it draws nothing. at(matrix, clip, phase, o) puts one figure. o.tool: with the tool in its hand. o.who: a number or a name that stays with one person, so that a mixed crew does not change bodies
 export class Gang {
-  constructor(scene, fleet, n, o = {}) { this.gone = false; this.g = new THREE.Group(); scene.add(this.g); const name = o.name || WHO[fleet], add = (k, f) => { if (!this.gone) this[k] = new Crew(this.g, f, n, o); }; this.ready = !name ? Promise.resolve() : Promise.all([figure(fleet, name).then((f) => add('men', f)), o.tool && figure(fleet, o.tool).then((f) => add('tools', f))]); this.p = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.s = new THREE.Vector3(); }
-  begin() { this.men?.begin(); this.tools?.begin(); }
-  at(m, clip, at = 0, o = {}) { if (!this.men) return; m.decompose(this.p, this.q, this.s); const pose = typeof clip === 'string' ? { clip, at } : clip; o = { size: this.s.x, ...o }; this.men.put(this.p, this.q, pose, o); if (o.tool) this.tools?.put(this.p, this.q, pose, o); }
-  end() { this.men?.end(); this.tools?.end(); }
-  dispose() { this.gone = true; this.men?.dispose(); this.tools?.dispose(); this.g.removeFromParent(); }
+  constructor(scene, fleet, n, o = {}) { this.gone = false; this.g = new THREE.Group(); scene.add(this.g); this.kin = o.name ? null : KIN[fleet]; this.crews = {}; const name = o.name || WHO[fleet], names = this.kin ? [...new Set(this.kin.map((k) => k[0]))] : name ? [name] : [], add = (f) => (this.gone ? null : new Crew(this.g, f, n, o));
+    this.ready = Promise.all([...names.map((k) => figure(fleet, k).then((f) => { const c = add(f); if (c) { this.crews[k] = c; if (k === names[0]) this.men = c; } })), name && o.tool && figure(fleet, o.tool).then((f) => { this.tools = add(f); })]); this.i = 0; this.p = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.s = new THREE.Vector3(); }
+  begin() { this.i = 0; for (const k in this.crews) this.crews[k].begin(); this.tools?.begin(); }
+  at(m, clip, at = 0, o = {}) { const k = this.kin?.[place(o.who ?? this.i++) % this.kin.length], c = k ? this.crews[k[0]] : this.men; if (!c) return; m.decompose(this.p, this.q, this.s); const pose = typeof clip === 'string' ? { clip, at } : clip; o = { ...o, size: (o.size || this.s.x) * (k ? k[1] : 1) }; c.put(this.p, this.q, pose, o); if (o.tool) this.tools?.put(this.p, this.q, pose, o); }
+  end() { for (const k in this.crews) this.crews[k].end(); this.tools?.end(); }
+  dispose() { this.gone = true; for (const k in this.crews) this.crews[k].dispose(); this.tools?.dispose(); this.g.removeFromParent(); }
 }
 const made = new Map();
 // each figure is made one time for a session of the page
