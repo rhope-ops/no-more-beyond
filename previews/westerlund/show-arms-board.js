@@ -6,6 +6,7 @@ import { hullMaterial, fitSun } from './stage.js';
 import { Yard, assemble } from './yard.js';
 import { M } from './kit.js';
 import { board as CRAFT } from './board-craft.js';
+import { Grid } from './show-arms-disable.js';
 import { Gang } from './body.js';
 import { ready, run as runs, float, stand, blend } from './body-move.js';
 

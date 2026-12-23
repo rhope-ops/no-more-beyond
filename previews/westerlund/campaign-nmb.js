@@ -2,6 +2,7 @@
 // The hull language is that of fleet-nmb.js: white ceramic, black glass, one amber line, one violet core. The small helpers are repeated here because the fleet file does not export them.
 // The empty places of a starting ship are data too: k.info.slots = [{ kind: 'module' | 'gun' | 'armour' | 'spine', name, p, up, l, w, h }]. A carrier takes a craft by k.info.grips; k.info.eye is where the pilot looks from.
 import { M } from './kit.js';
+import { man } from './rig-kit.js';
 import './arms-nmb.js';
 const U = Math.PI * 2, G = M.glass, CER = [.34, .08, 0, 1], CW = [.34, .08, 0, 2], SM = [.3, .08, 0, 0], CARB = [.5, .35, 0, 1], LIT = [.2, 0, .8, 0], NEV = [.7, 0, .55, 0];
 const SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], CANS = ['c1', 'c2', 'c5', 'c1', 'c2', 'c3', 'c1', 'c4', 'c2', 'c5', 'c1', 'c3', 'c2', 'c4'];
