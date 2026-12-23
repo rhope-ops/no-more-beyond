@@ -60,7 +60,7 @@ vec3 globe(vec3 p,vec3 pc,vec3 up,vec3 rd,vec3 L,float px,float S,vec3 glow,floa
  float c1=sky0((pc+to*.0035)*1.55+1.7,pk*1.55),rel=clamp(1.+(cx-c1)*3.2,.55,1.35);c=mix(c,vec3(.74)*(SUN*warm*day*(max(s0,0.)*.8+.13)*rel+am*1.6),ck*.96);
  float od1=1.-exp(-.075/max(mu,.05));vec3 air=mix(vec3(1.,.45,.22),AIR*1.25,smoothstep(-.05,.22,s0))*smoothstep(-.12,.22,s0)*.42*(.15+.85*S)+glow*AIR*2.;return mix(c,air,clamp(od1,0.,.9));}
 vec3 limb(float al,vec3 n,vec3 L,float S,out float k){float s=dot(n,L);k=exp(-al/.0085)*.95+exp(-al/.0028)*.5;return mix(vec3(1.,.42,.2),AIR*1.3,smoothstep(-.05,.25,s))*smoothstep(-.22,.2,s)*S*k*1.1;}`;
-const globe = (off, more, pole = '0.,1.,0.') => GLOBE.replace('OFFSET', off).replace('POLE', `vec3(${pole})`).replaceAll('COVER', more);
+export const globe = (off, more, pole = '0.,1.,0.') => GLOBE.replace('OFFSET', off).replace('POLE', `vec3(${pole})`).replaceAll('COVER', more);
 // ---------- 2. A shell of slow leaves: 2,600 of them, each as long as a country. They turn, and that is day and night
 const LEAF = `uniform vec3 uC;uniform float uR;uniform mat3 uF;${globe('.55,.30,.92', '.05')}
 const float RS=1.33,NN=2600.,CE=.0925,PI=3.14159265,PH=1.61803399;
