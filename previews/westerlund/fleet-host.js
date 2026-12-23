@@ -10,6 +10,7 @@ import { Sim, STEP, WEAPONS, cleanSpec } from './sim.js';
 import { body as rigid, LIMIT } from './collide.js';
 import { Solids, LIMITS, leg } from './fx-bounce.js';
 import { FRONT, load } from './blast.js';
+import { Spill } from './spill.js';
 export { STEP };
 export const PIECE = 10, POD = 7, RIB = 13, HEAD = 10, SPHERES = 4; // numbers for the ball round all pieces: middle, radius. For one piece: id, turn (4), place (3), power, speed of its fastest corner (m/s). For one pod: place, direction, burn. For one torn frame: cell, matrix (3 x 4)
 const HOT = 8, CALM = 3;              // steps after the last break in which each step looks for collisions, and how many steps one look covers after that
@@ -73,9 +74,15 @@ export class Host {
     f[nf0] = (x0 + x1) / 2; f[nf0 + 1] = (y0 + y1) / 2; f[nf0 + 2] = (z0 + z1) / 2; f[nf0 + 3] = sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2) / 2;
     for (const q of S.pods) if (q.ok) { f[o] = q.p[0]; f[o + 1] = q.p[1]; f[o + 2] = q.p[2]; f[o + 3] = q.d[0]; f[o + 4] = q.d[1]; f[o + 5] = q.d[2]; f[o + 6] = q.burn; o += POD; }
     // who holds each cell now: only what changed
-    const ev0 = p.ev.length; let cells = 0; if (S.changed.size) { const seen = new Set(); for (const c of S.changed) { seen.add(c.u); s.todo.add(c); } for (const u of seen) { const was = s.held[u.id], own = u.own; for (let i = 0; i < own.length; i++) if (own[i] !== was[i]) { if (p.nn + 2 > p.n.length) this.room(p, 0, 4096); p.n[p.nn++] = K.bases[u.id] + i; p.n[p.nn++] = own[i]; was[i] = own[i]; cells++; } } this.forms(S, S.changed, p.ev, s.id, (s.n - 1 + s.phase) * STEP); S.changed.clear(); }
+    const ev0 = p.ev.length; let cells = 0; if (S.changed.size) { const seen = new Set(); for (const c of S.changed) { seen.add(c.u); s.todo.add(c); } for (const u of seen) { const was = s.held[u.id], own = u.own; for (let i = 0; i < own.length; i++) if (own[i] !== was[i]) { if (p.nn + 2 > p.n.length) this.room(p, 0, 4096); p.n[p.nn++] = K.bases[u.id] + i; p.n[p.nn++] = own[i]; was[i] = own[i]; cells++; } } this.forms(S, S.changed, p.ev, s.id, (s.n - 1 + s.phase) * STEP); this.people(s, S, p.ev, (s.n - 1 + s.phase) * STEP); S.changed.clear(); }
     const before = o; o = this.ribs(s, S, p.f, o); const ribs = (o - before) / RIB, t = (s.n - 1 + s.phase) * STEP;
     p.n[at] = s.id; p.n[at + 1] = s.n - 1; p.n[at + 2] = np; p.n[at + 3] = pods; p.n[at + 4] = cells; p.n[at + 5] = ribs; p.n[at + 6] = ev0; this.events(s, S, K, p.ev, t); p.n[at + 7] = p.ev.length; p.n[at + 8] = move ? s.span : 0; p.n[at + 9] = 0; p.nf = o;
+  }
+  // who goes out of the ship with this step (spill.js), in the space of the scene. The dice are its own, so the fight stays as it was
+  people(s, S, ev, t) {
+    s.spill ??= new Spill(S, { seed: s.seed }); const rows = s.spill.scan(S.changed); if (!rows.length) return;
+    for (const q of rows) { q.p = this.world(s, q.p); q.v = this.way(s, q.v).map((x, k) => x + s.v[k]); q.spin = this.way(s, q.spin); if (q.hole) q.hole = this.world(s, q.hole); q.t = t; q.id = `${s.id}-${q.id}`; q.ship = s.id; }
+    ev.push({ k: 'spill', id: s.id, t, rows });
   }
   // the box round each large piece that has changed, in its rest space: how near the camera is to the ship picks its level of detail (fleet-draw.js). An id alone: this is no large piece, or it is gone
   forms(S, list, ev, id, t) { const of = []; for (const c of list) { if (c.bit || !c.cells.length) { of.push([c.id]); continue; } const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], h = c.u.s; for (const i of c.cells) { const e = c.u.cells[i]; for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], e[k] - h); hi[k] = max(hi[k], e[k] + h); } } of.push([c.id, ...lo, ...hi]); } ev.push({ k: 'form', id, t, of }); }
