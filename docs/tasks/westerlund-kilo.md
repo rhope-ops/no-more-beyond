@@ -36,13 +36,15 @@
 3. How often does somebody finish without the player? A: a third to a half of the games in 20 years (REC, as ordered). B: almost always, a real race against time. C: almost never.
 4. Names of the seven structures: A: as in the table (REC). B: the Maintainer gives others.
 
-**Measured** (2026-12-23, `kilo-long.mjs`; joined = with the leaders `5ece3bee` and the search `6e3c8e46` in a copy; without a player, if the column does not say so)
-| | Joined, seeds 1 to 20, 14 years | Joined, 21 to 40, 14 years | This branch, 1 to 20, 20 years | This branch, 21 to 40, 20 years | Joined, a player helps No More Beyond, 1 to 20, 10 years |
-|---|---|---|---|---|---|
-| Games in which somebody finishes (first light) | 9 | 11 | 11 | 14 | 18 |
-| First to finish | Navy 3, The Congress 2, No More Beyond 2, UIC 1, ASI 1 | Navy 3, UIC 3, ASI 3, The Congress 2 | Navy 3, The Congress 2, Union 2, No More Beyond 1, Reach 1, ASI 1, Federation 1 | UIC 4, Navy 4, Federation 2, ASI 2, Union 1, No More Beyond 1 | No More Beyond 15, Navy 2, UIC 1 |
-| Earliest | year 3.4 | year 3.3 | year 3.6 | year 3.2 | year 3.2 |
-| Games with a find | 9 | 9 | 9 | 12 | 17 |
-The bills are tuned for the joined world. One lever, `SIZE` in `kilo-data.js`, moves how many finish: measure again when the war or the economy changes.
-A day costs 0.03 ms alone and 0.14 ms joined, at most 16 ms; the save grows by 9 KB; the books close; no ship and no fleet is stuck.
+**Measured** (2026-12-23, `kilo-long.mjs`, the whole game with all systems of `3036d6fb`)
+| | Seeds 1 to 20, 20 years, no player | Seeds 21 to 40, 20 years, no player | Seeds 1 to 20, 8 years, a player helps No More Beyond |
+|---|---|---|---|
+| Games in which somebody finishes (first light) | 8 | 13 | 17 |
+| First to finish | ASI 3, Navy 3, Union 1, UIC 1 | UIC 5, ASI 4, Navy 2, No More Beyond 1, Union 1 | No More Beyond 10, ASI 3, Navy 2, UIC 2 |
+| Earliest | year 4.0 | year 3.3 | year 3.3 |
+| Games with a find | 8 | 12 | 16 |
+| First to find | ASI 3, Navy 3, Union 1, UIC 1 | UIC 6, ASI 2, Navy 1, The Congress 1, No More Beyond 1, Union 1 | No More Beyond 9, ASI 4, UIC 2, Navy 1 |
+The helper brings No More Beyond to first light in 11 of 20 games, in year 3.3 to 4.4. The ASI is named as first to finish when it takes a structure in its last stage and completes it.
+The number moves with each change of the war: 6 to 16 of 20 were seen on one day. One lever, `SIZE` in `kilo-data.js`, sets it: measure again with `node kilo-long.mjs 20 20` when the war or the economy changes.
+A day costs 0.16 ms on average; the save grows by 8 KB; the books close; no ship and no fleet is stuck; a fleet is away with a strike for at most 100 days.
 **Known limits.** The rock of the one star system ends: also without the structures only 1.3 of 9 factions still have a warship in year 20 (8 seeds). More star systems or new rock must mend this, not this file. A hex that the player claims can still be mined one time by hand on the same visit (about 50 t): `game-me.js` must look at `hexes[h].done`.
