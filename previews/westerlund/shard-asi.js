@@ -1,6 +1,7 @@
 // Aggregate Super Intelligence: the tools that build its ships. A hull is one closed crystal with flat, uneven faces. It is cut by planes, so the slivers of a closed ship fit together without a gap, and an open ship shows the true cut faces.
 // Units: metres. x = the way the ship flies. A solid is a list of flat faces { p: [[x, y, z], ...] seen from outside, k: 0 outer face, 1 cut face, 2 wall of a hollow }.
 // Surface codes, all below zero in `detail`, so a page without dress() still shows plain dark metal: -1 outer face, -2 cut face, -3 to -3.9 sharp edge (sharper: more light), -4 seam, -5 machine. The grain (the way of the layers) is packed in the first two values of `mat`
+import { layers } from './draft-glass.js';
 const { abs, hypot, sign, max, min, PI, cos, sin } = Math, EPS = 1e-6;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = hypot(...a) || 1; return a.map((v) => v / l); }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export const vec = { sub, add, dot, cross, unit, mix };
@@ -143,13 +144,13 @@ const HEAD = '\n#define BLACK .55\nuniform vec3 uRim;uniform float uHeat;varying
   else{float l=clamp(1.2-px/uP*12.,0.,1.),r=.5+.5*sin(dot(vO,vec3(1.,.31,.17))/uP*38.);gA=BLACK*vColor.rgb*(.75+.5*g)*mix(1.,.6+.7*r,l*.6);gM=.92;gR=.34+.2*g;gE+=cold*.03*pow(1.-c,3.)*gOcc;gE+=vec3(.45,.65,1.)*uHeat*pow(g,6.)*.22;}
  }`;
 const OCT = 'vec3 asiT(vec2 q){vec2 f=q*2.-1.;vec3 n=vec3(f,1.-abs(f.x)-abs(f.y));float t=max(-n.z,0.);n.x+=n.x>=0.?-t:t;n.y+=n.y>=0.?-t:t;return normalize(n);}';
-export function wear(m, heat) { const was = m.onBeforeCompile; m.onBeforeCompile = (s) => { was(s); s.uniforms.uHeat = heat; const skin = s.vertexShader.includes('vec3 skinN('); s.vertexShader = s.vertexShader.replace('varying vec4 vMat;', `varying vec4 vMat;varying vec3 vT;${OCT}`).replace('vON=normal;', `vON=normal;{vec3 t=asiT(mat.xy);${skin ? 't=skinN(t);' : ''}
+export function wear(m, heat, fine) { const was = m.onBeforeCompile; m.onBeforeCompile = (s) => { was(s); s.uniforms.uHeat = heat; const skin = s.vertexShader.includes('vec3 skinN('); s.vertexShader = s.vertexShader.replace('varying vec4 vMat;', `varying vec4 vMat;varying vec3 vT;${OCT}`).replace('vON=normal;', `vON=normal;{vec3 t=asiT(mat.xy);${skin ? 't=skinN(t);' : ''}
 #ifdef USE_INSTANCING
 t=mat3(instanceMatrix)*t;
 #endif
 vT=(modelViewMatrix*vec4(t,0.)).xyz;if(mat.w<-2.9&&mat.w>-4.5){float z=-(modelViewMatrix*vec4(position,1.)).z;transformed+=normal*max(0.,z)*(mat.w>-3.99?.95:.6)/(projectionMatrix[1][1]*900.);}}`);
-    s.fragmentShader = s.fragmentShader.replace('uniform vec3 uRim;', HEAD).replace(' if(vMat.z>0.){gE+=', ` ${FACE}\n if(vMat.z>0.&&vMat.w>-.5){gE+=`); }; m.customProgramCacheKey = () => 'burn-asi'; m.needsUpdate = true; }
-export function dress(THREE, G) { const heat = { value: 0 }, done = new Set(), L = G.userData, one = (m) => { if (!m?.userData?.u || done.has(m)) return; done.add(m); wear(m, heat); }, skin = () => { G.traverse((o) => one(o.material)); for (const p of L.parts || []) one(p.home?.mat); }; skin(); let hand = null; L.heat = (v) => { hand = v; heat.value = v ?? 0; };
+    s.fragmentShader = s.fragmentShader.replace('uniform vec3 uRim;', HEAD).replace(' if(vMat.z>0.){gE+=', ` ${fine ? FACE.replace('gE+=pale*lip', layers + 'gE+=pale*lip') : FACE}\n if(vMat.z>0.&&vMat.w>-.5){gE+=`); }; m.customProgramCacheKey = () => (fine ? 'burn-asi-fine' : 'burn-asi'); m.needsUpdate = true; }
+export function dress(THREE, G) { const heat = { value: 0 }, done = new Set(), L = G.userData, one = (m) => { if (!m?.userData?.u || done.has(m)) return; done.add(m); wear(m, heat, L.info?.fine); }, skin = () => { G.traverse((o) => one(o.material)); for (const p of L.parts || []) one(p.home?.mat); }; skin(); let hand = null; L.heat = (v) => { hand = v; heat.value = v ?? 0; };
   for (const f of ['arm', 'step']) { const was = L[f]; if (was) L[f] = (...a) => { const v = was(...a); if (f === 'arm' || L.sim?.hits) skin(); if (f === 'step') { if (hand == null) heat.value = max(0, (L.st.open - .15) / .85); for (const p of L.parts) if (p.plume) { const u = p.plume.userData.u; if (u.uG.value > DIM) u.uG.value = DIM; } } return v; }; } // the exhaust is thin and faint: the heat goes into the cold stores
   L.step?.(0, false, true); return { heat }; }
 const DIM = .16;
