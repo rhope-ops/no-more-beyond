@@ -1,6 +1,7 @@
 // No More Beyond Corporation: shipyards and defenses. White ceramic with exact gaps, black glass, one amber line. Machines do the work, so a yard is a clean room with one door.
 // Violet light is nevenite: it shows only through thin slots, at a sealed core or at a part that was learned from a Xenoform.
 import { M } from './kit.js';
+import * as now from './works-nmb-new.js';
 import './arms-nmb.js';
 import { slip, row, bar as plain, light, weld, upright, sector, cool } from './works-exu.js';
 const U = Math.PI * 2, G = M.glass, CER = [.34, .08, 0, 1], CW = [.34, .08, 0, 2], SM = [.3, .08, 0, 0], CARB = [.5, .35, 0, 1], LIT = [.2, 0, .8, 0], NEV = [.7, 0, .55, 0], SOFTLIT = [.6, 0, .35, 0];
@@ -26,7 +27,7 @@ const joint = (k, p, r) => { k.cyl(p[0] - r * 1.1, p[0] + r * 1.1, r, r, p[1], p
 
 export const inSlip = { yard1: { set: 'A', key: 'ship1', done: .66 } };
 
-export const yards = {
+const oldYards = {
   yard1: ['Clean Handover', 'Small shipyard: ten arms, a floor of light, and no people in the room', (k) => {
     // the ship hangs free between ten arms. Machines do the work, so there is no air, no floor and no scaffold
     slip(k, [6, 0, 0], [1, 0, 0], [0, 1, 0], 108, 31.4, 58);
@@ -47,7 +48,7 @@ export const yards = {
   }],
 };
 
-export const defences = {
+const oldDefences = {
   def1: ['Burden of Proof', 'Beam spire: a needle that is open in the middle. What hangs there bends the beam', (k) => upright(k, (k) => {
     // The beam runs up the needle and meets a core so heavy that light bends round it. Coils hold the core and shift it by a hand's width, and the beam leaves to any side, with no gun that moves. The idea came from a Xenoform wreck
     k.info.free = 2; const X = 40;
@@ -69,3 +70,5 @@ export const defences = {
     for (let i = 0; i < 4; i++) { const a = X + 156 + i * 58, r = (x) => 8 - (x - X - 156) * .028; S(a, a + 58, r(a), r(a + 58)); } k.loft([[X + 150, 4, 4], [X + 388, 1.2, 1.2], [X + 470, .3, .3]], HEX, 'dark', CARB, { smooth: false }); k.radial(3, (q) => q.shield(X + 214, 6, 0, 6)); k.at(X + 330, 0, 0, (q) => q.at(0, 3, 0, (p) => p.sensor(0, 0, 0, 8)));
   })],
 };
+// yard1 and def1 are the old white ones (ARCHIVE in data.js takes them off the page; a saved plan still uses def1). The present ones are in works-nmb-new.js
+export const yards = { ...oldYards, ...now.yards }, defences = { ...oldDefences, ...now.defences };
