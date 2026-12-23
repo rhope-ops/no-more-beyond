@@ -391,3 +391,9 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ## The Congress: sphere and inverted pyramid (the Maintainer, 2026-12-22)
 
 - DEC: "no, front bench still isn't it. let's make their colonies and massive shipyards into sphere-like objects, or something like a T that fans out at the top with massive overhanging edges and a flat top. like an inverted pyramid that stretches out". Front Bench is refused. Both forms are built: Upper House (inverted pyramid, station and shipyard) and Committee of the Whole (sphere). The three colonies follow this direction, so the crystal forms of The House, The Public Gallery and the third colony go when the new ones are ready. This does not change the ships.
+
+## The Congress: the star (the Maintainer, 2026-12-22, about 6:19 PM Central)
+
+- DEC, verbatim: "for the congress ships: no assymetry, make "upper house" taller with the top wider to support more ships, make the "committee of the whole" the capital so its enormous. i want them to have more severe angles. i want to see shapes like this star, and remove any ships that have "dangling bits" on the sides." The drawing (a four-pointed star with straight edges, long points and a small waist): `previews/westerlund/stills/new/congress-star-drawing.jpg`.
+- Removed from the page (separate parts at the sides): Proxy, Open Letter, Seconder, Good Offices, Cooling-Off Period, Visitors' Pass. New hulls take over their jobs.
+- Not symmetric, so they change: Filibuster, Casting Vote, Second Reading, Last Word, Plenary. This replaces the earlier wish for some asymmetric diamonds.
