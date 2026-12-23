@@ -10,7 +10,7 @@
 //
 // Fleet: { id, f, ships: [ship] }. Ship: { id, hull, packs: [one doctrine of PACKS, or none], wear: null | what the last fight left }. A fight always uses the true ships, a decision always the believed ones.
 // All fights run without the hull model (sims: false), in the odds and in the war, so both mean the same thing.
-import { Battle, plan, look, habit, STYLES, jet, power } from './battle.js';
+import { Battle, plan, look, habit, STYLES, jet, power, LONG } from './battle.js';
 import { armed, staff, join } from './shipdata.js'; import { ranked, levelOf, STRENGTH, MATCH } from './strength.js';
 import { able } from './crew.js';
 import { PARTS, FIT, better } from './parts.js';
@@ -48,7 +48,7 @@ function putOn(S, w, [p0, , c0]) { w.parts.forEach(([ok, hurt, stock, tiles], i)
 // how a ship fights: by the plan of its doctrine, or by the habit of its people. What it calls a victory and when it leaves stays with its people
 export function ways(x, r) { if (HULLS[x.hull].fleet === 'any') return STYLES.full; const H = HABIT[HULLS[x.hull].fleet], P = PACKS[x.packs?.[0]]; return P && r() < FOLLOW ? { board: H.wants === 'ship', ...P.plan, wants: H.wants, leaves: H.leaves } : habit(H, r); }
 // a, b: a ship, or a list of ships that stay together
-export function bout(a, b, seed, { log = false, turns = 14, d } = {}) {
+export function bout(a, b, seed, { log = false, turns = LONG, d } = {}) {
   const r = dice(seed * 31 + 7), G = [a, b].map((x, k) => [x].flat().map((ship) => ({ ship, data: dress(ship.hull, ship.packs, r, ship.level, HULLS[[[a, b][1 - k]].flat()[0].hull].fleet) }))), styles = G.map((g) => ways(g[0].ship, r)), B = new Battle(G.map((g) => join(g.map((x) => x.data))), { seed, sims: false, record: log, d: d ?? 12000 + r() * 40000 }), D = [B.d];
   G.forEach((g, k) => { const S = B.sides[k]; if (!g.some((x) => x.ship.wear)) return; g.forEach((x, n) => x.ship.wear && putOn(S, x.ship.wear, range(g, n))); S.pods = sum(g, (x) => x.ship.wear?.pods ?? x.data.fit.pods); S.on = S.P.some((p) => p.kind === 'shield' && p.ok); S.batt = sum(S.P, (p) => (p.ok && p.kind === 'battery' ? p.T.hold * p.share : 0)) * 1e6; }); B.first = B.sides.map((S) => B.energy(S));
   while (!B.over && B.turns < turns) { B.turn([0, 1].map((k) => plan(look(B, k), styles[k], B.mind[k]))); D.push(B.d); } return { B, D, G, how: B.over?.how || 'time', winner: B.over?.winner ?? null, t: B.t };

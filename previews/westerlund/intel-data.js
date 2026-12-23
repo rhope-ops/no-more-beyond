@@ -35,7 +35,8 @@ export const STYLE = {
   cng: { fleet: [2, 4], sizes: [0, .85, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, nerve: .4, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
   // peace: it never raids, and it hunts only who has attacked it in the last PROVOKED days. shares: its friends get what it sees. fickle: it chooses its enemies again and again (turn() in intel-run.js)
   uic: { fleet: [2, 3], sizes: [.4, .45, .15], likes: { wall: .8, screen: .7, light: .4, pulse: .3 }, never: ['salvo', 'dose'], courage: .8, nerve: .3, trust: 1.3, relay: .8, slips: 2, fast: 1.1, mask: .1, peace: true, shares: true },
-  asi: { fleet: [2, 4], sizes: [.4, .5, .1], likes: {}, never: [], courage: .5, nerve: 1, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8 },
+  // the ASI: its fit against each enemy brings the missiles already (HABITS), so more of them is no answer of its yards
+  asi: { fleet: [2, 4], sizes: [.4, .5, .1], likes: {}, never: ['salvo'], courage: .5, nerve: 1, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8 },
   xft: { fleet: [1, 2], sizes: [0, .7, .3], likes: {}, never: Object.keys(PACKS), courage: 0, nerve: 1, trust: 0, relay: 0, slips: 0, fast: 0, mask: 0 },
 };
 export const NAMES = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'No More Beyond Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', cng: 'The Congress', uic: 'Ultramarine Interstellar Combine', asi: 'Aggregate Super Intelligence', xft: 'Xenoform Threats' };
