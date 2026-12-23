@@ -617,3 +617,7 @@ Assumptions (the builder's, easy to change):
 - "so I want the player to navigate across hexes and encounter things there. are you making it so hexes can contain places where combat happens on a semi random field that's thematically tied to the content of the hex?"
 - So: the player travels over hexes and meets things there. Each hex can hold a place. A fight in a hex takes place on a field that a seed makes from the content of that hex: a ring gives ring rocks, a dead fleet gives wrecks, a gas giant gives clouds. The same hex keeps its place; what stands there changes with the war.
 - State before this order: the places of the playable fight are made by hand, one by one, and no hex leads to them.
+
+## Demiurge pictures refused (the Maintainer, 2026-12-23)
+
+- "I don't like any of those Demi previews. be serious." All pictures of ruins, worlds, ships, artifacts, the mind and the home world are refused, with the form language The Opening. The rules, the technologies and the quests stay. New: four directions with one finished picture each, at the level of the planets.
