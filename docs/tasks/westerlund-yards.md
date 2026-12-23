@@ -43,13 +43,14 @@
 
 | Model | High | Triangles yard / ships | Docks | Light textures |
 |---|---|---|---|---|
-| yard5 Lead Time | 2.2 km | 8,000 / 7,000 | 2 | under 1 MB |
+| yard5 Lead Time | 2.2 km | 8,000 / 7,000 | 2 | 1 MB |
 | yard6 Work in Progress | 5.7 km | 21,000 / 9,000 | 3 | 3 MB |
-| yard7 Economies of Scope | 11.2 km | 48,000 / 23,000 | 5 | 97 MB |
-| yard8 Critical Path | 17.6 km | 51,000 / 26,000 | 6 | 68 MB |
+| yard7 Economies of Scope | 11.2 km | 48,000 / 23,000 | 5 | 20 MB |
+| yard8 Critical Path | 17.6 km | 51,000 / 26,000 | 6 | 14 MB |
 | def5 Exclusion Clause | 5.7 km | 15,000 / 0 | 0 | 6 MB |
 
 - Surface: that of `works-form.js` and the pearl of the fleet, which adds 2 reads of the noise volume for each pixel.
 - Test: `THREE_DIR=... node --test works-nmb.test.mjs`: each ship can leave its dock with 10 m free on all sides (its own dock walls swing out first), triangle limits, archive. The clip and connect checks are clear.
-- Open: light textures of yard7 and yard8 are too large. A light cell of 100 m in place of 58 m gives about 19 MB and 13 MB with the same look; it needs one option in `finish()` of `works-form.js`. Missiles of the fort: 70 of 1,764 (4 %) touch the fort when the target is on the other side, because a salvo uses all magazines in turn (`own-fire.js`).
+- Light cells: `info.cell` in metres (`finish()` in `works-form.js`): 100 for yard7 and yard8 (97 MB and 68 MB with the usual 58), 30 for yard5.
+- Open: missiles of the fort: 70 of 1,764 (4 %) touch the fort when the target is on the other side, because a salvo uses all magazines in turn (`own-fire.js`).
 - Not measured: frame rate on a graphics card.
