@@ -5,7 +5,7 @@ import { NAMES } from './intel-data.js';
 import { Host } from './game-host.js';
 import { mapView, hereView, tint } from './game-look.js';
 import { ship } from './game-models.js';
-import { isHex, fieldOf, deep } from './game-hex.js';
+import { isHex, fieldOf } from './game-hex.js';
 const $ = (s) => document.querySelector(s), face = $('#face'), hud = $('#hud'), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const el = (tag, o = {}, ...kids) => { const { attr, ...p } = o, e = Object.assign(document.createElement(tag), p); for (const k in attr) e.setAttribute(k, attr[k]); e.append(...kids.filter((k) => k != null)); return e; };
 const SAVE = 'westerlund-game', LOOK = 'westerlund-look', store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
@@ -54,7 +54,7 @@ class Page {
 
   // the view from the ship: a place, a hex, or who stands in front of you
   async do_here() { await this.see(); }
-  async see() { this.other = null; const { me, map } = this.v, m = me.meet, at = me.at || this.v.rescue.call?.at, place = map.places[at] || null; this.mode = 'here'; if (!at) { this.draw(); return; } const key = me.hex || map.places[at]?.hex || at, f = fieldOf(key), h = await this.host.call('ask', { id: 'map', what: 'hex', q: { key } }), look = { id: at, seed: this.v.seed, place, kind: h.kind, body: map.bodies[f] || null, field: f, deep: deep(key), ship: m?.hull ? m.hull.split('-') : null }; this.hexInfo = h; this.draw(); await this.stage.show((ctx) => hereView(ctx, look), 'Your sensors look around.'); this.draw(); }
+  async see() { this.other = null; const { me, map } = this.v, m = me.meet, at = me.at || this.v.rescue.call?.at, place = map.places[at] || null; this.mode = 'here'; if (!at) { this.draw(); return; } const key = me.hex || map.places[at]?.hex || at, [h, sky] = await Promise.all(['hex', 'sight'].map((what) => this.host.call('ask', { id: 'map', what, q: { key } }))), look = { id: at, seed: this.v.seed, place, kind: h.kind, sky, ship: m?.hull ? m.hull.split('-') : null }; this.hexInfo = h; this.draw(); await this.stage.show((ctx) => hereView(ctx, look), 'Your sensors look around.'); this.draw(); }
   async do_tab(k) { this.tab = k; this.draw(); }
   async do_buy(g, kg) { const a = await this.act('trade', 'buy', { good: g, kg: +kg }); if (a.ok) this.says = `You bought ${g === 'nevenite' ? `${num(a.kg)} kg` : `${t(a.kg)} t`} of ${GOOD[g]} for ${num(-a.credits)} credits.`; this.draw(); }
   async do_sell(g) { const a = await this.act('trade', 'sell', { good: g, kg: 1e12 }); if (a.ok) this.says = `You sold ${t(a.kg)} t of ${GOOD[g]} for ${num(a.credits)} credits.`; this.draw(); }

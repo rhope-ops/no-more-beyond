@@ -43,7 +43,7 @@ export const FAMILY = { quiet: 'quiet', rocks: 'belt', ice: 'comet', dust: 'rogu
 export const WORD = { quiet: 'Empty space', rocks: 'Rocks', ice: 'Ice', dust: 'Dust cloud', gas: 'Gas from the giant', ring: 'The ring', moon: 'A moon', wreck: 'An old wreck', cache: 'Drifting containers', signal: 'A call for help', body: 'The world itself' };
 const once = (n) => n === 'wreck' || n === 'cache' || n === 'signal', MINE = new Set(['rocks', 'ice', 'gas', 'ring', 'moon']);
 const plans = new Map(); // of each field: its clouds and its moons. Never saved
-const bands = (B, id) => { if (!B.ring) return null; const [a, b] = B.ring, g = a + (.45 + .25 * share(`${id}/gap`)) * (b - a); return { in: a, out: b, gap: b - a >= 5 && share(`${id}/gap?`) < .6 ? [g, g + 1.2] : null }; };
+const bands = (B, id) => { if (!B.ring) return null; const a = B.ring[0], b = Math.max(a + 2, B.ring[1]) /* old saves have rings without width */, g = a + (.45 + .25 * share(`${id}/gap`)) * (b - a); return { in: a, out: b, gap: b - a >= 5 && share(`${id}/gap?`) < .6 ? [g, g + 1.2] : null }; };
 // inside a cloud: an ellipse, x and z in hexes
 const within = (c, x, z) => { const s = Math.sin(c.turn), o = Math.cos(c.turn); return Math.hypot(((x - c.x) * o + (z - c.z) * s) / c.long, -(x - c.x) * s + (z - c.z) * o) < c.r; };
 export function plan(w, f) { const S = w.systems[f.split('.')[0]], id = `${S.seed}/${S.rank}/${f}`; let P = plans.get(id); if (P) return P; if (plans.size > 300) plans.clear(); const B = bodyOf(w, `${f}:0,0`), R = radius(B), T = THEME[B.kind], n = 2 + Math.floor(B.class * 1.5), all = T.reduce((a, t) => a + t[1], 0), clouds = [], moons = new Map();
@@ -66,11 +66,15 @@ export function content(w, k) {
 }
 export const bodySeed = (w, k) => `${w.systems[parse(k).y].seed}.${fieldOf(k)}`.slice(-24);
 // the picture and the words of a hex, from the generator of places. Only for a hex that somebody looks at
-export const scene = (w, k) => { const c = content(w, k), f = w.places[c.places[0]]?.kind === 'gate' ? 'quiet' : c.places.length ? 'ring' : FAMILY[c.kind], p = place(bodySeed(w, k), f); return { seed: p.seed, family: f, tags: placeTags(p) }; };
+export const scene = (w, k, kind = shown(w, k)) => { const p0 = placesAt(w, k).find((q) => !hidden(w.places[q])), f = w.places[p0]?.kind === 'gate' ? 'quiet' : p0 ? 'ring' : FAMILY[kind], p = place(bodySeed(w, k), f); return { seed: p.seed, family: f, tags: placeTags(p) }; };
 // ---- what the player knows of a hex, by distance and by friends. 2: what it is. 1: there is something. 0: nothing. Moons, the ring, the large clouds and the body itself everybody can see, so a find in them that is not known looks like them
 export const SENSE = { near: 4, far: 9, friend: 5 };                   // sample: hexes
 const pals = (w, f) => Object.values(w.places).filter((p) => p.own && fieldOf(p.hex) === f && ['trade', 'ally', 'own'].includes(rel(w, 'me', p.own))).map((p) => p.hex), plain = (w, k, n) => !once(n) && base(w, k, false).kind === n && n !== 'quiet';
-export function known(w, k, from, friends = pals(w, fieldOf(k)), n = null) { if (w.hexes[k]?.seen != null) return 2; const d = from ? apart(from, k) : Infinity; return d <= SENSE.near || friends.some((h) => apart(h, k) <= SENSE.friend) || plain(w, k, n ?? what(w, k)) ? 2 : d <= SENSE.far ? 1 : 0; }
+// what the sensors tell, without what everybody can see from far away
+export function sensed(w, k, from, friends = pals(w, fieldOf(k))) { if (w.hexes[k]?.seen != null) return 2; const d = from ? apart(from, k) : Infinity; return d <= SENSE.near || friends.some((h) => apart(h, k) <= SENSE.friend) ? 2 : d <= SENSE.far ? 1 : 0; }
+export const known = (w, k, from, friends, n = null) => (plain(w, k, n ?? what(w, k)) ? 2 : sensed(w, k, from, friends));
+// the hex as the player knows it, for every answer to the screen. n: as known(). A find in the ring that is out of reach is only the ring, with n = 2 as for each other hex there, so nobody sees a difference. from undefined: all of it
+export function seenAs(w, k, from) { const all = from === undefined, kind = shown(w, k), n = all || kind === 'place' ? 2 : known(w, k, from), big = base(w, k, all || sensed(w, k, from) === 2).kind, take = (q) => (!w.hexes[k]?.done && (once(q) || MINE.has(q)) ? q : null); return n === 2 ? { n, kind, find: take(kind) } : !n && big !== 'quiet' ? { n: 2, kind: big, find: take(big) } : { n, kind: n && kind !== 'quiet' ? 'something' : n ? 'quiet' : 'unknown', find: null }; }
 // the word for the player: a hidden place looks like the hex around it
 export const shown = (w, k) => { const p = placesAt(w, k); return p.some((q) => !hidden(w.places[q])) ? 'place' : what(w, k); };
 // what the map of one field shows: [key, kind], '' for an empty hex, '?' for something unknown. Places have their own list
