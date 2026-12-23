@@ -15,6 +15,9 @@ const big = (x, z, r, a = 0, y = 0) => ({ balls: [[x, y, z, r * .82], [x + Math.
 export const PLACES = {
   // nothing in the way: to learn
   c1: { seed: 11, ships: ['nmb-A-ship3', 'exu-A-ship2'], fit: { missiles: .3, rail: .7 }, at: [[0, 0], [16000, 0]], yaw: [Math.PI / 2 - .5, Math.PI * .72], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
+  // a ship from the builder ('own') against a Union ship of its size
+  yard1: { seed: 5, ships: ['own', 'exu-A-ship1'], at: [[0, 0], [14000, 0]], yaw: [Math.PI / 2 - .4, Math.PI * .7], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
+  yard2: { seed: 5, ships: ['own', 'exu-A-ship2'], mass: .3, at: [[0, 0], [16000, 0]], yaw: [Math.PI / 2 - .4, Math.PI * .72], rocks: [], enemy: { style: 'habit' }, sky: { a: '#05070a', b: '#2c3540', c: '#16283a', dust: .35 } },
   l1: { seed: 23, ships: ['nmb-A-ship3', 'spc-B-ship2'], fit: { mass: .75 }, at: [[0, 60], [12600, 130]], yaw: [.16, Math.PI - .2], enemy: { style: 'habit', cover: 'peek', gives: true }, sky: { a: '#080706', b: '#50464f', c: '#54382a', dust: .5 },
     rocks: [big(760, -250, 210, 1.4), big(1500, 640, 190, .4, 40), big(4600, 900, 230, .8, -90), big(7300, -760, 260, 2.2, 60), big(9400, 900, 220, .2), big(12000, 430, 215, 1.5), big(11500, -700, 230, 1.2, -40)] },
   a1: { seed: 31, ships: ['nmb-A-ship3', 'jsn-A-ship2'], fit: { mass: .8 }, at: [[0, 0], [12600, -235]], yaw: [.12, Math.PI + .1], enemy: { style: 'habit', cover: 'ambush', wait: 1, knows: true, gives: true }, sky: { a: '#04060a', b: '#1d2b38', c: '#28384c', dust: .45 },
