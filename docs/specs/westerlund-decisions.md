@@ -164,7 +164,7 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 - Weapons (same day): build all nine new categories: electromagnetic, boarding, mines, decoys and jamming, particle beam, plasma, tethers, cutter swarms, thrown asteroids.
 - Clipping (same day): parts that cut through each other are fixed on every ship, also on those not marked No. The look of an approved ship stays.
 - Combat and defense (same day): ship design considers armor around vulnerable spots, and shields as a general deterrent against incoming fire. Ships also need flak weapons, screens and other defensive options. Manual combat gives the player the chance to assault a ship in a clever way and defeat it with carefully targeted and timed attacks. An overwhelmed shield is off for a window of time, perhaps through overheating. It must be a real simulation with real mechanics, not a pretended one.
-- Resources (same day): collecting a resource makes it physically smaller until it is exhausted. Food and water are goods to trade. The player and ships do not consume them; mostly colonies need them.
+- Resources (same day): collecting a resource makes it physically smaller until it is exhausted. Food and water are goods to trade. The player and ships do not consume them; mostly colonies need them. (The part about the player and ships is replaced on 2026-12-23: crews eat now, see "Supply, ammunition and the chain of goods".)
 - Heat weapon (same day): a weapon that vents the waste heat of the ship as a laser.
 - Components and modules (same day): a ship has two classes of parts. Components: armor, smaller sensors, radiators and similar. Some components become a module on a bigger ship: size decides. The module version is much more efficient and powerful, but much bigger, and needs much more power. Armor can do this too.
 - Crew (same day): some weapons kill only the crew or disable it, so that a ship can be acquired with minimal damage. Crew can be killed when a module is damaged or destroyed.
@@ -651,3 +651,82 @@ What follows (the builder's reading): the first goal of every faction in the war
 - "one thing I must stress: procgen content is amazing but ensure it matches the skybox of the major body and the star system behind it. like fighting in the rings of a gas giant sounds amazing and the hex should match what the player is seeing. do you understand?"
 
 What follows: one description of a place, made from the seed of its star system, body and hex. The map hex, the field of the fight, the sky, the light, the station view and the words all read it, and none of them invents its own. The body has its true size in the sky for the distance of the hex, the ring lies in its true plane, moons and the star stand where the map has them, and the background of a star system is the same in all its fights and different from that of the next system. Test: from a picture of a fight a person can point to its hex kind and its body on the map.
+
+## Supply, ammunition and the chain of goods (the Maintainer, 2026-12-23, word for word)
+
+- "I don't want the sim to be over punishing. ammunition needs to be considered but some rare resources might not be needed during a battle. explain your reasoning. the player shouldn't be allowed to just stay in space indefinitely without resupplying. bigger ships or a specialized ship can produce ammunition and harvest the raw materials to do so. buying raw and converting up to processed materials is a key element of the chain. some factions can't do certain things well and forced to trade/research to improve"
+
+What follows (the builder's reading): a shortage acts only where the thing is used.
+
+1. In a fight counts what is on board: missiles, slugs, reactor gas in the tank. Rare metals and electronics are already in the parts: they count when somebody builds, improves or repairs a ship, never in the fight. This replaces the builder's rule that a ship of a faction without gas or rare metals wins 15 to 25 % against its equal. A faction that lacks gas sends fewer ships out; each ship that sails fights at full strength.
+2. A ship has stores for a time: water and air (supplies), fuel, reactor gas, ammunition, spare parts. No food (decision of 2026-12-21 stays). It warns early and gets worse in steps, never dead at once; the call for help is the last way out.
+3. Slugs are plain metal. Missiles need metal, machine parts, fuel and electronics. Lasers and beams need no ammunition.
+4. A large ship with a foundry, or a factory ship of its own, digs, refines and makes ammunition on the way. Electronics and reactor gas it cannot make: so the time in space becomes longer, never endless.
+5. Raw to processed is a trade of its own: each step adds worth, and the player can own the steps.
+6. Each faction does some steps badly (waste, slow, or not at all) and must trade for them or learn them.
+
+- The next message (the Maintainer, 2026-12-23): "let's start considering food. and no, bigger ships and better modules can produce stuff like electronics. it's why NMB and UIC is so powerful; their technology is ahead and they've got mastery of these things. the scale and efficiency of local production can't match what's made at faction structures, obviously. XFT tech does this almost magically, and Demi tech is actually magical and incredibly over efficient--get more than you put in."
+
+This changes the reading above:
+
+- Point 2: crews eat now. Food is one of the stores of a ship. This replaces the decision of 2026-12-21 that the player and ships do not consume food. Who eats: people, cyborgs and xenohumans; the Reach by its own way; machine bodies and robots do not.
+- Point 4: large ships and better modules make electronics too, and grow food. No More Beyond and UIC are the masters of it. Making it on board is slower and wastes more than a station or a yard of a faction.
+- Knowledge from Xenoforms makes it almost without waste (human copies from research; a Xenoform part itself is still never installed). A Demiurge piece gives more than goes in: the only thing in the game that breaks the law of mass, and the books say so.
+- Nobody stays out for ever, also with all of this (the builder's proposal): the raw materials must be found, wear needs a dock, and the crew wants land, pay and other people.
+
+- The next message (the Maintainer, 2026-12-23): "let's be more specific: there can be modules at any size ship for producing processed materials from raw materials, but they're less efficient the smaller they are and it's generally not possible to have a self sufficient small ship without giving up other types of weapons and modules. understand? it should be more desirable for a smaller ship to resuuolt then to try and do it on its own" ("resuuolt": resupply)
+
+So: making modules exist for every size of ship. The smaller the module, the more it wastes. No rule forbids a self-sufficient small ship: the room, power, heat and crew do it, because it then has no place for weapons and other modules. For a small ship a dock is the cheaper way, in credits and in days, in the usual case.
+
+## Gates cost no fuel, sandbox first (the Maintainer, 2026-12-23, word for word)
+
+- "gates cost nothing to travel in terms of fuel but a faction can charge a ship to use them". So: a trip through a gate burns nothing. Who holds the gate can ask for a toll. This settles row 43 of the waiting list.
+- "don't worry too much about the campaign yet; get these sandbox sim components and functions working and wired together". So: the sandbox with all systems joined comes first; new campaign work waits.
+
+## Recovered modules, and the crew at the resources (the Maintainer, 2026-12-23, word for word)
+
+- "ok so trying not to destroy an advanced ship now has an incentive beyond resources if a salvageable module can be recovered and repaired. not only does the player "keep it" (at the size it is) the players section gets a significant progress towards the research needed to unlock the technology to make more."
+- "resources: the nature of the crew interacting it with it affects how much is earned or used. veterans of war eat less than a fresh crew member. xeno and cyber humans might eat more. you might want robots working in an electronics module, for instance."
+
+What follows:
+
+1. How a fight was fought decides what is left: a module that was not hit can be recovered whole, a damaged one can be repaired, a destroyed one is scrap. A recovered module keeps its size and tier and fits only a ship with the room for it.
+2. Recovering one gives the research of the player a large step toward making it. One time for each kind and tier: a second one of the same kind teaches little. "the players section" is the player's own research. Nothing goes to a faction by itself. The Maintainer, 2026-12-23: "no, the player can decide to keep the knowledge to themselves, give the module to another faction, their own faction, sell it, etc. many options".
+3. Xenoform modules still cannot be installed: they teach only (earlier decision). A Demiurge piece keeps its own rules.
+4. Who works at a module changes its yield, speed and waste: kind, skill and traits. Robots are good at electronics. Who eats: a veteran less than a recruit, xenohumans and cyborgs more.
+
+## The ship hub shows the real ship and its crew at work (the Maintainer, 2026-12-23, word for word)
+
+- "the ship hub/management screen needs to show every category of ship modules and in real time go to each where crew are so they can be moved/swapped to better optimize their work. show them working, too. just like the shipyard/builder actually adds and removes modules so the player sees their ship as it really is"
+
+## Leaders know only what is reported (the Maintainer, 2026-12-23, word for word)
+
+- "correct, intelligence must be passed back to a faction. if the player salvages a module or gets kills and doesn't tell its leaders, they're blind. there must be an incentive to do withhold info. selling or giving it to another faction might yield rewards"
+
+What follows: kills, finds, recovered modules, places and enemy fleets seen are pieces of news in the hands of the player. For each one the player chooses: report it, keep it, sell or give it to another faction. No credit, trust or bounty without a report. Keeping it has its own gain (an own lead in technology, a find not shared, no blame, a better price elsewhere) and its own risk (it comes out through crew, witnesses or spies).
+
+## Loyalty of the crew (the Maintainer, 2026-12-23, word for word)
+
+- "give crew a loyalty modifier for the captain and their original faction vs current faction (if they were rescued or hired for instance) that affects their performance. if a player withholds information at a station but their crew are loyal to the faction more than their captain they might share what they know"
+
+What follows: each person has three loyalties: to the captain, to the faction they come from, to the faction they serve now. They change how well that person works and fights, most of all against their own people. At a station each person who knows a withheld thing and is more loyal to the faction there than to the captain can tell it. The player can see the risk first (who, how likely) and act: pay, trust, leave them on board, send them away, or report it.
+- "loyalty affects how likely another hired ship follows your orders or crew does, especially in dangerous or critical situations. their skill and level affect how well they do their orders". So these are two things: loyalty says IF an order is followed (nearly always in quiet times, less in danger), skill and level say HOW WELL.
+
+## Enormous (the Maintainer, 2026-12-23, word for word)
+
+- "I want each major body and each system to feel enormous. like there's room anywhere to discover and find fight and explore."
+
+Measured on the joined world the same day (3 seeds, a simple player, 1,000 days): 4,700 to 14,600 hexes, 25 places, 119 ships; the player makes about 70 trips, meets 4 to 9 ships, has 0 or 1 fight and stands in fewer than 1 of 200 hexes. So the size is there and the life around the player is not: that is the work.
+
+## Three takes approved, and people in open space (the Maintainer, 2026-12-23, word for word)
+
+- "approved your 3 takes. take initiative and flesh them out with meaningful rewards and decisions."
+  The three takes, as the builder wrote them:
+  1. Missing: life around you while you travel, your own stations and territory, rivals who remember you, and a clear "this happened because…".
+  2. Overcomplicated: 12 goods with processing chains, and loyalty on top of morale and traits. Keep the depth, but show one number and its cause, such as "42 days of supplies" or "will probably obey".
+  3. Worth making deeper: exploration, piracy, Xenoform behavior, and using terrain in fights.
+- "when ships are broken open and modules cracked I want to see crew spill out into space"
+- "some factions can capture crew lost that way, for instance. I want the Reach to enjoy ripping open ships to pull out crew for consumption."
+  So: people adrift can be rescued, captured or left, by each side in its own way. The Reach aims at crew parts, tears them open, holds the ship and takes the people as food. This changes how the Reach fights (it wants people more than wrecks), what it gains (food and growth) and how others fear it. Shown by what happens at a distance and by what is missing afterwards, not by close pictures of wounds.
+- "Other factions would shoot to kill spilled crew, like the Federation". So the Golden Federation shoots at people adrift. What each faction does with them is part of who it is (first table by the builder: Federation shoots; Reach eats; Union and No More Beyond rescue and take prisoners; UIC rescues everyone; Navy takes and converts; The Congress takes minds; ASI ignores or experiments; Spacers Guild rescues, for a fee; pirates ransom).
+- "depends." (right after the line on the Federation). Read by the builder as: no fixed rule for each faction (confidence medium). The table is only the leaning of a faction; the captain (character, loyalty, old scores), who is adrift (worth, own people, a hated enemy), who watches, the danger of the moment and the orders decide.
