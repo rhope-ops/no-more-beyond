@@ -44,7 +44,7 @@ export const PLACES = [
   ['The Narrows', 'a storm giant that nobody owns', ['gas', 800, 0], ['salvage', 40, 200]], ['West Drift', 'an ice world with gardens', ['ice', 8e6, 800], ['ore', 0.9e7, 500], ['food', 1.9e6, 0, 'farm']], ['Cold Lane', 'a lava world', ['rare', 4.4e4, 400], ['ore', 2e7, 700], ['ice', 3e6, 500], ['nevenite', 350, 400]],
 ];
 export const HEART = { ore: 3e6, ice: 2e6 };                             // the rock at the capital of each faction. Nobody can take it, so a faction can always begin again
-export const CORE = { gas: .4, food: .4 };                               // share of the first need of a faction that its capital makes itself: old gardens, and gas out of ice. Little, but nobody can take it
+export const CORE = { gas: .45, food: .45 };                               // share of the first need of a faction that its capital makes itself: old gardens, and gas out of ice. Little, but nobody can take it
 // ---------- the factions: people in colonies (they eat), tonnes of electronics that the workshops can make in a day, kg that the laboratories study in a day, credits. way: how it lives
 export const FACTION = {
   exu: { people: 3.0e6, shops: 4.5e4, labs: 15, purse: 6e6, way: 'The inner worlds: oceans, metal and people. No gas giant is theirs.' },
