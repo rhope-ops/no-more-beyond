@@ -1,5 +1,6 @@
 // Jovian Systems Navy, the roles: ships for one job each. In flight they are closed black slabs and blades; what the job is shows only in the outline, and the tools of the job are behind doors. The small helpers are repeated here because the fleet file does not export them.
 import { fits } from './gun-fit.js';
+import { lean } from './lean.js';
 import { M } from './kit.js';
 const U = Math.PI * 2, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], B = [.4, .45, 0, 1], S = [.32, .5, 0, 0];
 const slab = (k, x, y, z, l, h, w, o) => k.box(x, y, z, l, h, w, 'hull', B, { bevel: Math.min(l, h, w) * .02, ...o });
@@ -132,3 +133,5 @@ export const roles = {
     k.mir((q) => q.open({ slide: [0, 0, .4], from: 0, to: .4 }, (g) => g.box(.15, .625, .2, 1.5, .05, .4, 'hull', B, { bevel: .008 }))); k.open({ slide: [0, .62, 0], from: .35, to: .9 }, (g) => { g.box(.15, .2, 0, .9, .76, .3, 'hull2', B, { bevel: .015 }); for (const x of [-.12, .15, .42]) g.box(x, .3, 0, .04, .6, .26, 'gun', S, { bevel: .005 }); }); }],
 };
 fits('jsn', { R: roles });
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ R: roles }, { Rrole1: 159, Rrole2: 157, Rrole3: 160, Rrole4: 508, Rrole5: 510, Rrole6: 512, Rrole7: 1242, Rrole8: 1249, Rrole9: 509, Rrole10: 3055, Rrole11: 32, Rrole12: 3, Rrole13: 7 });

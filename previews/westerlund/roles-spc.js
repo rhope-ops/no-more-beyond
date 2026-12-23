@@ -1,6 +1,7 @@
 // Spacers, round 2: one ship for each role, a swarm and a mining suit. Same parts and helpers as fleet-spc.js.
 import { fits } from './gun-fit.js';
 import { M } from './kit.js';
+import { lean } from './lean.js';
 import { lookout } from './spc-hulls.js';
 const C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'rust'], U = Math.PI * 2;
 // pressure can: the one habitat module that Spacers use everywhere
@@ -160,3 +161,5 @@ export const roles = {
     k.strut([.3, .6, 0], [.3, 1.15, 0], .05); k.at(.3, 1.12, 0, (q) => { q.box(0, 0, 0, .07, .5, .62, 'bone', M.hull, { bevel: .012 }); for (const y of [-.15, 0, .15]) for (const z of [-.2, 0, .2]) q.box(.04, y, z, .02, .12, .17, 'dark', M.glass, { bevel: .003 }); q.box(-.06, 0, 0, .06, .24, .24, 'hull2', M.bare, { bevel: .01 }); }, 0, 0, .3); k.strut([-.5, .3, 0], [-.7, 1.7, .1], .022); k.strut([.5, -.5, -.2], [1.1, -.95, -.2], .05, 'ochre', M.bare); k.strut([1.1, -.95, -.2], [1.8, -.72, -.2], .04, 'ochre', M.bare); k.ball(1.1, -.95, -.2, .08, 'dark', M.bare, 1, 6); for (const e of [-1, 1]) k.strut([1.8, -.72, -.2], [2.02, -.72 + e * .07, -.2], .022, 'dark', M.bare); }],
 };
 fits('spc', { R: roles });
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean({ R: roles }, { Rrole1: 154, Rrole2: 184, Rrole3: 194, Rrole4: 605, Rrole5: 623, Rrole6: 1645, Rrole7: 1673, Rrole8: 1723, Rrole9: 601, Rrole10: 3254, Rrole11: 33, Rrole12: 5, Rrole13: 6 });

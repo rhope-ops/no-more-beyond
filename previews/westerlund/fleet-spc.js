@@ -1,6 +1,7 @@
 // Spacers, round 2. Working haulers owned by families: everything is a standard part, clamped on where it is needed, and paid for twice.
 import { fits } from './gun-fit.js';
 import { M } from './kit.js';
+import { lean } from './lean.js';
 import { lookout, wheelhouse } from './spc-hulls.js';
 import { guide, holds } from './yard.js';
 import { appetite, brother, soup, terrier } from './tug-spc.js';
@@ -100,7 +101,7 @@ export const models = {
       cargo(k, 'Cargo rack', -30, 28, 10, { rows: 2, group: 2, dir: [0, -.6, .8] }); }],
     station2: ['Tally', 'Ring town and market', (k) => {
       k.truss(-420, 420, 46); ringTown(k, 60, 400, 34, 34, .8, 1, 6); k.cyl(-10, 130, 60, 60, 0, 0, 'hull', M.win); k.drum(-380, 60, 96); k.mir((q) => q.heat(-380, 0, 50, 120, 300)); k.radial(5, (q) => { q.capsule(-240, 78, 0, 40, 70, 'foil', M.foil); q.box(-240, 30, 0, 14, 26, 14, 'hull2', M.bare); }); for (const x of [230, 262]) k.folder(x, 0, 0, 96);
-      k.radial(4, (q, i) => { q.at(340, 0, 0, (p) => p.truss(20, 210, 22), 0, 0, U / 4); q.at(340, 214, 0, (p) => p.dock(0, 0, 0, 20)); if (i % 2) q.crane(300, 120, 0, 44); can(q, 340, 120, 24, 80, 18, C[i]); }, .4); can(k, 440, 0, 0, 130, 40, 'bone'); k.mirY((q) => { q.box(200, 34, 0, 20, 30, 20, 'hull2', M.bare); house(q, 200, 72, 0, 150, 36); }); k.sensor(460, 40, 0, 40); k.mirY((q) => q.rail(420, 42, 0, 13));
+      k.radial(4, (q, i) => { q.at(340, 0, 0, (p) => p.truss(20, 210, 22), 0, 0, U / 4); q.at(340, 214, 0, (p) => p.dock(0, 0, 0, 20)); if (i % 2) q.crane(300, 120, 0, 44); can(q, 340, 120, 24, 80, 18, C[i]); }, .4); can(k, 440, 0, 0, 130, 40, 'bone'); k.mirY((q) => { q.box(200, 34, 0, 20, 30, 20, 'hull2', M.bare); house(q, 200, 72, 0, 150, 36); }); k.at(0, 0, 0, (q) => q.sensor(460, 40, 0, 40), U / 4); k.mirY((q) => q.rail(420, 42, 0, 13));
       cargo(k, 'Market racks', -170, -20, 26, { per: 6, rows: 2, group: 4, r: 44, dir: [0, -.6, .8] }); }],
     station3: ['Commons', 'Port city: three rings and a cargo field', (k) => {
       k.truss(-1500, 1500, 150); [[-420, 1050, .9, 1], [120, 1250, 1, -1], [660, 1050, .9, 1]].forEach(([x, R, g, w]) => { ringTown(k, x, R, 48, 74, g, w, 6, 318); k.ring(x, 267, 13, 60, 'hull2', M.bare, { n: 60 }); }); k.radial(6, (q, i) => (i % 2 ? house(q, 120, 176, 0, 1180, 78) : can(q, 120, 190, 0, 1180, 62, ['hull', 'bone', 'teal', 'hull', 'rust', 'hull'][i]))); k.drum(-1400, 190, 300); k.mir((q) => q.heat(-1400, 0, 150, 380, 900)); for (const x of [980, 1060]) k.folder(x, 0, 0, 330);
@@ -151,3 +152,6 @@ export const models = {
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [51, 8.3, 1, 2.8, 0, 2.6], Aship2: [255, 17.6, 1, 4.2, 0, 4.5], Aship3: [607, 121.3, 2, 8.4, 0, 8], Acraft2: [36, 18.2, 1, 2.8, 0, 2], Bship1: [51, 7.6, 1, 2.1, 0, 7], Bship2: [-42, 46.6, 1, 4.2, 0, 5], Bship3: [430, 135.5, 1, 8.4, 0, 6], Bcraft2: [47, 23.2, 1, 2.8, 0, 2.4] });
 fits('spc', models);
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Aship1: 163, Aship2: 604, Aship3: 1713, Aship4: 3100, Acraft1: 19, Acraft2: 179, Acraft3: 14, Astation1: 307, Astation2: 954, Astation3: 3280,
+  Bship1: 146, Bship2: 569, Bship3: 1592, Bship4: 3182, Bcraft1: 18, Bcraft2: 163, Bcraft3: 15, Bstation1: 343, Bstation2: 1217, Bstation3: 3190 });
