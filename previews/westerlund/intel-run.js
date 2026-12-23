@@ -1,10 +1,10 @@
 // A small war that runs on the rules of intel.js: places, yards, fleets on their way, reports on their way. Pure. The same seed gives the same war.
 //   const w = new War({ seed, focus }); while (w.day < 120) w.step();   w.log: what really happened.   view(w, f): only what f may know
 // A place is a stop of the Folder engine. A fleet waits HOPDAYS there until the engine is cool, and only there it can be seen or caught.
-import { dice, dress, clash, witness, foesOf, crewOf, mind, bring, lose, believed, picture, answer, hunt, spot, rocks, fuel, price, size, chance, think, tonnes, able, draw, pick, weight } from './intel.js';
+import { dice, dress, clash, witness, foesOf, crewOf, mind, bring, lose, believed, picture, answer, hunt, spot, rocks, fuel, price, size, chance, might, think, tonnes, able, draw, pick, weight } from './intel.js';
 import { SITES, STYLE, HULLS, WAR, PROVOKED, TURN, HOPDAYS, COST, PACKS, NAMES } from './intel-data.js';
 import { PARTS } from './parts.js';
-const FS = ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'cng'], ALL = [...FS, 'uic', 'asi'], RANGE = .72, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const FS = ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'cng', 'uic', 'asi'], RANGE = .72, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const sum = (l, f) => l.reduce((n, x) => n + f(x), 0);
 
 export class War {
@@ -90,7 +90,7 @@ export class War {
   plant(t) { const id = ++this.ids; this.lies.push(id); const h = Object.keys(HULLS).filter((k) => HULLS[k].fleet === t.by && HULLS[k].cls === 1); this.look(t.foe, { about: t.by, id, site: t.site, to: t.to, ships: [{ hull: h[0], packs: [] }], conf: .8, near: true, what: 'probe', trick: true }); this.say('trail', { ...t, fleet: id }); }
 
   // A fickle faction looks at each of the others: who has nevenite that it wants, or looks stronger than itself, is a friend for now; the enemy of an enemy too, sometimes. All others are prey. Strength is only what its scouts have seen
-  choose(f) { const K = this.F[f].K, mine = sum(this.fleets.filter((m) => m.f === f), (m) => m.ships.length); for (const g of this.fs) { if (g === f || g === 'mma') continue; const l = [...K.fleets.values()].filter((q) => q.about === g && this.day - q.d < 40), seen = l.length ? sum(l, (q) => q.ships.length) : mine * .8, has = this.sites.some((s) => s.own === g && s.nev >= .6), ally = [...this.foes[g]].some((e) => e !== f && this.foes[f].has(e)), good = (has ? .45 : 0) + (seen > mine ? .5 : 0) + (ally ? .15 : 0), war = this.r() > good, was = this.foes[f].has(g); if (war === was) continue; if (war) { this.foes[f].add(g); this.foes[g].add(f); } else { this.foes[f].delete(g); this.foes[g].delete(f); } this.say('turn', { f, about: g, war }); } }
+  choose(f) { const K = this.F[f].K, mine = sum(this.fleets.filter((m) => m.f === f), (m) => sum(m.ships, (s) => might(f, s))); for (const g of this.fs) { if (g === f || g === 'mma') continue; const l = [...K.fleets.values()].filter((q) => q.about === g && this.day - q.d < 40), seen = l.length ? sum(l, (q) => sum(q.ships, (s) => might(g, s))) : mine * .8, has = this.sites.some((s) => s.own === g && s.nev >= .6), ally = [...this.foes[g]].some((e) => e !== f && this.foes[f].has(e)), good = (has ? .45 : 0) + (seen > mine ? .5 : 0) + (ally ? .15 : 0), war = this.r() > good, was = this.foes[f].has(g); if (war === was) continue; if (war) { this.foes[f].add(g); this.foes[g].add(f); } else { this.foes[f].delete(g); this.foes[g].delete(f); } this.say('turn', { f, about: g, war }); } }
 
   // one fleet is not enough: ships of a second one that is at home, up to the size that this faction likes
   gather(f, me, idle) { const n = STYLE[f].fleet[1] - me.ships.length, b = idle.find((m) => m !== me && m.task === 'home' && m.at === me.at); if (n < 1 || !b) return null; const ships = [...b.ships].sort((x, y) => size(y) - size(x)).slice(0, n); return { ships, take: () => { me.ships.push(...ships); b.ships = b.ships.filter((q) => !ships.includes(q)); if (!b.ships.length) this.fleets.splice(this.fleets.indexOf(b), 1); } }; }
@@ -119,4 +119,4 @@ export function view(w, f) {
   const P = w.F[f], K = P.K; return { f, day: w.day, metal: P.metal, nev: P.nev, jobs: P.jobs.map((j) => ({ hull: j.hull, pack: j.pack, fresh: !j.ship, end: j.end, foe: j.foe, win: j.win, was: j.was })), own: [...w.fleets.filter((m) => m.f === f).filter((m) => !P.out.has(m.id)).map((m) => ({ id: m.id, at: m.at, task: m.task, goal: m.goal ?? null, ships: m.ships.map(mine) })), ...[...P.out].map(([id, o]) => ({ id, at: o.at, task: o.task, goal: o.goal, ships: o.ships.map((s) => ({ hull: s.hull, packs: [...s.packs], hurt: false })) }))], // a fleet that has fought far away stands where it last was, as it was sent, until the news comes
     foes: [...w.foes[f]].map((g) => picture(K, g, w.day)), notes: Object.fromEntries(Object.entries(K.about).map(([g, l]) => [g, l.slice(-12).map(note)])), looks: [...K.fleets.values()].filter((q) => w.day - q.d < 12).map((q) => ({ id: q.id, about: q.about, d: q.d, conf: q.conf, site: q.site, to: q.to, n: q.ships.length, hulls: q.ships.map((s) => s.hull) })), missing: K.missing.filter((m) => m.d <= w.day).map((m) => ({ d: m.d, fleet: m.fleet, site: m.site })) };
 }
-export { FS, ALL, NAMES, PACKS, weight, chance, think, price, dress, believed };
+export { FS, NAMES, PACKS, weight, chance, think, price, dress, believed };
