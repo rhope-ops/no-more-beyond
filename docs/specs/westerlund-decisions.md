@@ -529,3 +529,44 @@ Batch 2 (the Maintainer, 2026-12-23, "All A"):
 | 18 | Where crew comes from | Stations of factions that like the player, rescue pods, prisoners who are won over, quests |
 | 19 | What stays between runs | The player's own level and perks, partly: a new run starts with a share of the points, plus what was unlocked. Ships, crew and money start new |
 | 20 | Skill lines of the player | Seven: Gunnery, Helm, Engineering, Command, Trade and industry, Salvage and science, Diplomacy |
+
+Batch 3 (the Maintainer, 2026-12-23): "All A, except: having Demi technology/modules/crew makes you the most hated in the game and all factions want to claim it for themselves, and Sandbox ends if you find the Demi home world in westerlund and travel out of the galaxy using its gate".
+
+| # | Question | Answer |
+|---|---|---|
+| 21 | Demiurge technology on the player's ship | Yes, one piece per ship; each has a strength, a price and a risk. Xenoform modules stay research only. **Whoever has Demiurge technology, modules or crew is the most hated in the game, and all factions want to claim it for themselves** |
+| 22 | A Demiurge crew member | A mind that the Demiurges made, found asleep in a ruin. At most one per run, after a long quest. It cannot be hired or replaced. The same hatred follows it |
+| 23 | Is the mystery ever solved? | Never. There is good evidence for all three ideas, and it stays open |
+| 24 | Prices | They follow local stock, need, war and distance. The player knows only the prices of places visited or with contacts |
+| 25 | Hired captains | Crew members with their own ship and traits. They take orders (escort, trade, mine, guard) and carry them out in their own way. They can fail, die or leave |
+| 26 | A fight with several own ships | The player commands the own ship by hand and gives each captain a target and a style each turn |
+| 27 | Size of the empire | Command skill and title limit the number of ships. Later the player can own stations and hold territory, and factions treat the player as a power |
+| 28 | End of a sandbox run | **When the player finds the home world of the Demiurges in Westerlund and travels out of the galaxy through its gate.** After losing everything the player can start again from the escape pod in the same world |
+| 29 | New Game+ in the campaign | The same story line, but stronger enemies, different wars and different events. The player keeps a share of the points |
+
+Assumptions (the builder's, easy to change):
+- The player can still retire from a sandbox run at any time, but only the gate is the real ending · confidence medium.
+- Factions hunt the player once they know: a scan, a fight in which it was used, or a witness tells them. Giving the thing to one faction ends the hunt by the others and wins that faction · confidence low, ask before the final balance.
+- What lies behind the gate is not told, because of answer 23 · confidence high.
+
+## End of the campaign and faction leaders (the Maintainer, 2026-12-23, after the interview)
+
+- Campaign: "campaign ends after a certain point and becomes sandbox, likely when the player finds the Demi home world and decides what to do. leave is NG stay is sandbox." So the home world is the last choice of the campaign too: leave through the gate starts New Game+, stay goes on as a sandbox.
+- Leaders: "all factions have "politicians" of an appropriate kind based on their politics. Spacers have the 4 family heads, Exun has an egalitarian democracy, Federation is led by an emperor, etc. these leaders react to your behaviors and can shun or embrace you accordingly as you grow in power and influence during the game and you can become one by various means. you communicate with them differing on their faction; some you can call any time others demand your personal presence at their capital"
+- The builder's proposal for the factions that the Maintainer did not name (each can change):
+
+| Faction | Who leads | How the player reaches them | How the player becomes one |
+|---|---|---|---|
+| Extrasolar Union | elected assembly and president (Maintainer: egalitarian democracy) | call at any time | win an election |
+| Golden Federation | the emperor and the court (Maintainer: an emperor) | in person at the capital, after an invitation | rise in rank, then heir or usurper |
+| Spacers Guild | the heads of the four families (Maintainer) | call the family that likes you; the four together only in person | be adopted into a family, then follow its head |
+| Jovian Systems Navy | a council of admirals | through the officer who is responsible for you | service, promotion, a cybernetic body |
+| No More Beyond | a board of directors | call, but their time costs credits | buy shares, win the vote |
+| UIC | a council of researchers, chosen by their peers | open calls | a great discovery that is shared with all |
+| The Congress | the minds vote; a Speaker answers | in person, through a borrowed machine body | become a digital mind |
+| Perdition's Reach | the oldest pilots, as one voice | they come to you | conversion, for good |
+| ASI | no leader: it is one mind | it calls you, when it wants something | not possible; at most an equal partner |
+| Xenoforms | unknown | not possible | not possible |
+- The table is approved, all rows (the Maintainer, 2026-12-23: "A for both").
+- Becoming a leader: "becoming a faction leader for another faction is only possible during campaign by following quests and making certain choices. in sandbox you can pursue several routes". Read as: in the campaign the only way to lead another faction is its quests and certain choices; in the sandbox there are several routes for each faction.
+- Particle beam: it may leave a crew after a smaller dose, so that it is stronger against people (goal: 20 points), and the hand-calculated number of the test "the beam goes to the next crew after 200 Gy" changes with it ("A for both").
