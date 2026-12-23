@@ -11,9 +11,9 @@
 // Fleet: { id, f, ships: [ship] }. Ship: { id, hull, packs: [one doctrine of PACKS, or none], wear: null | what the last fight left }. A fight always uses the true ships, a decision always the believed ones.
 // All fights run without the hull model (sims: false), in the odds and in the war, so both mean the same thing.
 import { Battle, plan, look, habit, STYLES, jet, power } from './battle.js';
-import { armed, staff } from './shipdata.js';
+import { armed, staff, join } from './shipdata.js'; import { ranked } from './strength.js';
 import { able } from './crew.js';
-import { PARTS, FIT } from './parts.js';
+import { PARTS, FIT, better } from './parts.js';
 import { block, field } from './field.js';
 import { ODDS } from './intel-odds.js';
 import { HABIT, HULLS, PACKS, STYLE, HALF, HOPDAYS, FOLLOW, COST, LOOK } from './intel-data.js';
@@ -25,12 +25,13 @@ const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a, b) => Math
 
 // ---- a ship from its bare hull and its packs. Always one call of armed(), so nothing stacks
 const made = new Map();
-export function dress(hull, packs = [], r = null) {
-  const h = HULLS[hull], H = HABIT[h.fleet]; if (h.fleet === 'any') return h; if (H.any) return armed(h, H, r || (() => 0)); // nobody refits a Xenoform ship, and it is another one in each fight
-  const key = `${hull}|${[...packs].sort()}`; if (made.has(key)) return made.get(key);
+// level: only for strength.mjs, which looks for the right one
+export function dress(hull, packs = [], r = null, level = null) {
+  const h = HULLS[hull], H = HABIT[h.fleet]; if (h.fleet === 'any') return h; if (H.any) return { ...ranked(armed(h, H, r || (() => 0)), h.fleet), ...(level && { level }) }; // nobody refits a Xenoform ship, and it is another one in each fight
+  const key = `${hull}|${[...packs].sort()}|${level ?? ''}`; if (made.has(key)) return made.get(key);
   const P = PACKS[packs[0]], D = P?.add && !H.add?.includes(P.add) ? { ...H, add: [...(H.add || []), P.add] } : H, a = armed(h, D); let s = a, added = 0;
   if (P) { const parts = a.parts.map((q, i) => { const b = h.parts[i], m = b && (P.more[b.arm] ?? P.more[b.kind]); if (!m) return q; const share = Math.max(q.share || 0, b.share * .7) * m; added += (PARTS[b.part].mass || 0) * (share - (q.share || 0)); return q.kind === 'none' ? { ...b, share } : { ...q, share }; }); s = { ...a, parts, added, tonnes: a.tonnes + Math.round(added), fit: { ...a.fit, ...(P.decoy && { decoy: P.decoy }) } }; if (H.staff) s = { ...staff(s, H.staff), added }; } // new guns bring their hands with them
-  made.set(key, s); return s;
+  s = level ? { ...s, level } : ranked(s, h.fleet); made.set(key, s); return s;
 }
 export const size = (ship) => HULLS[ship.hull].cls;
 export const tonnes = (ship) => dress(ship.hull, ship.packs).tonnes;
@@ -39,7 +40,6 @@ export const offers = (f, hull, S = STYLE[f]) => Object.keys(PACKS).filter((p) =
 
 // ---- one duel, or a group against a group. battle.js knows two sides, so ships that fight side by side are one side: all their real parts, crews, shields and drives together, 350 m apart. So two ships that shoot at one moment overload a shield, as in space
 // The wear of an earlier duel is set before the first turn; heat and batteries recover between two rounds
-const join = (l) => { if (l.length === 1) return l[0]; const parts = [], crew = [], a = l[0]; l.forEach((s, k) => { const n = parts.length, up = (p) => [p[0], p[1] + 350 * k, p[2]]; parts.push(...s.parts.map((q) => ({ ...q, p: up(q.p) }))); crew.push(...s.crew.map((c) => ({ ...c, at: c.at < 0 ? -1 : c.at + n, p: up(c.p) }))); }); const ice = parts.filter((q) => q.kind === 'cold'); if (ice.length > 1) { ice[0].share = sum(ice, (q) => q.share); for (const q of ice.slice(1)) Object.assign(q, { kind: 'none', share: 0 }); } /* battle.js reads one cold store for a side */ const all = (k) => sum(l, (s) => s.fit[k] || 0); return { ...a, parts, crew, tonnes: sum(l, (s) => s.tonnes), fit: { ...a.fit, loop: all('loop'), pods: all('pods'), sand: all('sand'), decoy: all('decoy') } }; };
 // what belongs to ship n of a side: [first part, end, first member of the crew, end]
 const range = (G, n) => { const d = G.map((x) => x.data), p = sum(d.slice(0, n), (s) => s.parts.length), c = sum(d.slice(0, n), (s) => s.crew.length); return [p, p + d[n].parts.length, c, c + d[n].crew.length]; };
 const wearOf = (S, [p0, p1, c0, c1], n) => ({ parts: S.P.slice(p0, p1).map((p) => [p.ok, p.hurt, p.stock, p.tiles && [...p.tiles]]), crew: S.crew.slice(c0, c1).map((m) => (m.state === 'dead' ? 2 : m.state === 'hurt' || m.state === 'down' && m.wake === Infinity ? 1 : 0)), pods: Math.floor(S.pods / n) });
@@ -48,7 +48,7 @@ function putOn(S, w, [p0, , c0]) { w.parts.forEach(([ok, hurt, stock, tiles], i)
 export function ways(x, r) { if (HULLS[x.hull].fleet === 'any') return STYLES.full; const H = HABIT[HULLS[x.hull].fleet], P = PACKS[x.packs?.[0]]; return P && r() < FOLLOW ? { board: H.wants === 'ship', ...P.plan, wants: H.wants, leaves: H.leaves } : habit(H, r); }
 // a, b: a ship, or a list of ships that stay together
 export function bout(a, b, seed, { log = false, turns = 14, d } = {}) {
-  const r = dice(seed * 31 + 7), G = [a, b].map((x) => [x].flat().map((ship) => ({ ship, data: dress(ship.hull, ship.packs, r) }))), styles = G.map((g) => ways(g[0].ship, r)), B = new Battle(G.map((g) => join(g.map((x) => x.data))), { seed, sims: false, record: log, d: d ?? 12000 + r() * 40000 }), D = [B.d];
+  const r = dice(seed * 31 + 7), G = [a, b].map((x) => [x].flat().map((ship) => ({ ship, data: dress(ship.hull, ship.packs, r, ship.level) }))), styles = G.map((g) => ways(g[0].ship, r)), B = new Battle(G.map((g) => join(g.map((x) => x.data))), { seed, sims: false, record: log, d: d ?? 12000 + r() * 40000 }), D = [B.d];
   G.forEach((g, k) => { const S = B.sides[k]; if (!g.some((x) => x.ship.wear)) return; g.forEach((x, n) => x.ship.wear && putOn(S, x.ship.wear, range(g, n))); S.pods = sum(g, (x) => x.ship.wear?.pods ?? x.data.fit.pods); S.on = S.P.some((p) => p.kind === 'shield' && p.ok); S.batt = sum(S.P, (p) => (p.ok && p.kind === 'battery' ? p.T.hold * p.share : 0)) * 1e6; }); B.first = B.sides.map((S) => B.energy(S));
   while (!B.over && B.turns < turns) { B.turn([0, 1].map((k) => plan(look(B, k), styles[k], B.mind[k]))); D.push(B.d); } return { B, D, G, how: B.over?.how || 'time', winner: B.over?.winner ?? null, t: B.t };
 }
@@ -107,7 +107,7 @@ export function witness(q, me, last = Infinity, it = 0) {
 }
 // The staff at home compares what was seen with what the ships of this enemy can carry. It takes the pack that fits best. What was not seen says nothing, so the staff can be wrong
 const traits = new Map();
-export function trait(hull, packs) { const key = `${hull}|${[...packs].sort()}`; if (traits.has(key)) return traits.get(key); const s = dress(hull, packs), of = (arm) => sum(s.parts.filter((p) => p.arm === arm), (p) => (PARTS[p.part].beam || 0) * p.share), rails = s.parts.filter((p) => p.arm === 'rail'), T = { tonnes: s.tonnes, missiles: sum(s.parts.filter((p) => p.kind === 'missiles'), (p) => Math.round(PARTS[p.part].load * p.share)), slug: rails.length ? Math.max(...rails.map((p) => PARTS[p.part].mw * p.share * 5)) : 0, light: of('laser'), dose: of('beam'), pulse: of('emp'), store: sum(s.parts.filter((p) => p.kind === 'shield'), (p) => PARTS[p.part].store * p.share), rate: sum(s.parts.filter((p) => p.kind === 'flak'), (p) => p.share) }; traits.set(key, T); return T; }
+export function trait(hull, packs) { const key = `${hull}|${[...packs].sort()}`; if (traits.has(key)) return traits.get(key); const s = dress(hull, packs), its = (p) => better(PARTS[p.part], s.level), of = (arm) => sum(s.parts.filter((p) => p.arm === arm), (p) => (its(p).beam || 0) * p.share), rails = s.parts.filter((p) => p.arm === 'rail'), T = { tonnes: s.tonnes, missiles: sum(s.parts.filter((p) => p.kind === 'missiles'), (p) => Math.round(its(p).load * p.share)), slug: rails.length ? Math.max(...rails.map((p) => its(p).mw * p.share * 5)) : 0, light: of('laser'), dose: of('beam'), pulse: of('emp'), store: sum(s.parts.filter((p) => p.kind === 'shield'), (p) => its(p).store * p.share), rate: sum(s.parts.filter((p) => p.kind === 'flak'), (p) => p.share * s.level) }; traits.set(key, T); return T; }
 export function guess(f, o) {
   if (HABIT[f].any) return []; const near = (a, b) => Math.abs(Math.log((a + 1) / (b + 1))), sets = [[], ...offers(f, o.hull).map((p) => [p])]; let best = null, low = Infinity;
   for (const s of sets) { const T = trait(o.hull, s); let e = .12 * s.length; e += near(o.tonnes, T.tonnes) * 2; for (const k of ['slug', 'light', 'dose', 'pulse', 'store']) if (o[k] != null) e += near(o[k], T[k]); if (o.missiles != null) e += o.missiles > T.missiles ? near(o.missiles, T.missiles) * 2 : near(o.missiles, T.missiles) * (o.t > 40 ? .8 : .3); else if (o.t > 40 && T.missiles) e += .3; if (o.t > 40) for (const k of ['light', 'dose']) if (o[k] == null && T[k] > 1) e += .15; /* a long look that shows no missile says something too */ if (o.flak != null) e += Math.abs(o.flak - clamp(T.rate * .35, 0, .9)) * .6; const P = PACKS[s[0]]?.plan || HABIT[f].plan; if (o.tactic !== 'stand' || P.near || P.away) e += (P.near ? 'close' : P.away ? 'away' : 'stand') === o.tactic ? 0 : .5; if (e < low) { low = e; best = s; } } return best;
@@ -149,7 +149,7 @@ export function answer(K, { ship = null, cls = null, foes, day, purse, r, style 
   return { hull: best.hull, packs: best.packs, pack: best.p || null, metal: best.metal, nev: best.nev, days: work(f, best, !ship), win: best.win, was: keep.win, foe: main, from: [...new Set(against.map((x) => x.from).filter(Boolean))] };
 }
 // ---- sensors. eye: { sees: m of its sensor (parts.js), at: [x, z] m from the middle of the site }. The range holds for a ship that gives off LOOK.warm; law: it goes with the root of the heat. A ship with ice in place of radiators keeps its heat, so it is seen from much nearer
-export const glow = (ship) => { const s = dress(ship.hull, ship.packs), ice = s.parts.some((p) => p.kind === 'cold'); return sum(s.parts.filter((p) => p.kind === 'reactor'), (p) => PARTS[p.part].heat * p.share) * 1e6 * (ice ? .04 : 1); };
+export const glow = (ship) => { const s = dress(ship.hull, ship.packs), ice = s.parts.some((p) => p.kind === 'cold'); return sum(s.parts.filter((p) => p.kind === 'reactor'), (p) => PARTS[p.part].heat * p.share) * s.level * 1e6 * (ice ? .04 : 1); };
 // site: { rocks: field, dust 0..1 }. at: where the fleet stands. Gives null or { ships: [obs-like], conf, near, shape }
 export function spot(site, fleet, eye, at, r) {
   const d = Math.hypot(at[0] - eye.at[0], at[1] - eye.at[1]); if (block(site.rocks, [eye.at[0], 0, eye.at[1]], [at[0], 0, at[1]])) return null; const thin = 1 - .8 * site.dust, seen = fleet.ships.filter((s) => d < eye.sees * thin * Math.sqrt(glow(s) / LOOK.warm)); if (!seen.length) return null; const near = d < LOOK.near * thin * (eye.sees > 5e5 ? 6 : 1), conf = clamp(.9 - .5 * d / (eye.sees * thin), .25, .9);

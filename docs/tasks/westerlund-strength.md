@@ -1,0 +1,26 @@
+# Westerlund: strength of the factions and of the ship sizes (plan, 2026-12-23)
+
+**Order** (the Maintainer, 2026-12-22, `docs/specs/westerlund-decisions.md`, "Balance targets"): that many Union ships match ONE ship of the same size when both sides play well: XFT 5, NMB 3, Congress 2.5, UIC 2.5, ASI 2, Navy 1.5, Federation 1.25, Union 1, Reach .8, Spacers .6. 4 ships of one size match one of the next size: small, large, capital, Sovereign. A good player wins 75% of even fights, auto 25 to 30%. Done = group fights at 40 to 60% for each line.
+
+**Problem** (measured on the merged tree, 30 fights each, `bout()` of `intel.js`):
+1. All ships of a size have the same parts, so technology does not exist. NMB against 3 Union cruisers: 0%, also with three times the mass of arms.
+2. Hulls of one size are not equal. A ship gets a shield, a laser or railguns only if its model shows one: 9 of 17 small hulls have no shield, two Navy and two Reach cruisers have none, and one Union cruiser (Baikonur) has no railgun, 1,788 t of arms against 3,350 t. This is why some ships win 12 of 12 and others lose 12 of 12.
+3. There are three sizes; a Sovereign (2,900 to 3,350 m) gets the parts of a capital ship.
+4. The step of 4 holds today by itself for Union ships: 58% (small against large) and 43% (large against capital).
+
+**Designs.** A: more arms by the factor `mass` in HABITS. Simple, but it has to be tuned for each hull, and 3 times the arms still loses 3 against 1, because reactor, heat and plate stay behind. B: a hidden bonus on damage. Forbidden by the order. **C (chosen): a level of technology for each faction that multiplies what each tonne of a part gives.** Prototype: with level 2.5 to 2.7 one NMB cruiser is even with 3 Union cruisers, so the level follows the owner's number closely.
+
+**What is built** (changed after the review of the plan: equal hulls first, no silent level, war formula)
+- `strength.js`, the only table. `STRENGTH[f] = { worth, level: [small, large, capital, Sovereign] }`; `MATCH = 4`; `SIZE`: what a tonne gives in each size. `worth` and `MATCH` are the owner's numbers, `level` and `SIZE` are measured, so that they come true. One level for all sizes was tried first: it fits the large ships only (Navy 0% small, 68% large, 8% capital).
+- `better(part, level)` in `parts.js`: reactor, battery, guns and light, shield store and cooling, radiators, cold store, missiles in a cell and flak x level. Plate: as good as level x its steel. Guns: spread / root of the level. Mass, thrust, people and the speed of a slug stay.
+- `ranked(ship, faction)` gives a ship the technology of its faction. The war (`dress()` in `intel.js`) calls it. Without it a ship has level 1, so a fight is even: the style tests and the page places are even fights.
+- `mass` in HABITS only makes the styles equal at one level (auto 15 to 35%), one number for each faction.
+- `shipFrom()`: every hull of a size has the same total of each kind of part. What its model does not show is inside.
+- A fourth size in `parts.js`: Sovereign, from 2,500 m, with 4 times the parts of a capital ship. `intel-hulls.js` has one for seven factions; UIC, ASI and XFT have none, and their fourth level is the one of the capital ship.
+- `strength.mjs` measures: `size`, `level`, `check`. `join()` is in `shipdata.js` now.
+
+**Player.** The page places stay even fights, so auto 25 to 30% and a good plan about 75% hold, and the page says so. An uneven fight (3 Union ships against one of No More Beyond) needs small groups on the page.
+
+**What can go wrong.** The band is narrow: 40 to 60% is a level range of about .2 · small ships have one gun and one reactor, so a group of three kills one ship before its level counts: they may need a higher level than the owner's number · battle.js knows two ships: a joined group has one captain, one shield store and one distance, so numbers count more than in a real group; the numbers hold for this model only · STAFF, habits and odds of the war change: the intelligence session builds its table again after the push · three workers read `cls`: a fourth value can break lists of three.
+
+**Test** (`strength.test.mjs`, seeded, under 60 s, and a long one by hand): energy balance at level 3 · level 1 changes no fight · each faction and size against its number of Union ships, 40 to 60% with 200 fights by hand, 30 to 70% in the short test · 4 against 1 for the three steps · two hulls of one faction and size: 25 to 75% · NMB against each faction one to one: over 50%, also auto against auto · all old suites.
