@@ -1,0 +1,27 @@
+# Plan: rescue, salvage and towing (order of the Maintainer, 2026-12-23; pure modules, no pictures)
+
+**Outcome.** After a fight, people in pods and dead ships call for help or stay silent, somebody comes and wants something, and a wreck can be cut up, towed or repaired and becomes the player's ship. Done = the tests below pass over many seeds.
+
+**Problem.** `battle.js` ends with "the crew leaves" or "is out of the fight", and nothing follows. `Sim.salvage()` gives words, no goods. A lost ship ends the game for the player.
+
+**Designs, simplest first**
+1. One table: faction x standing gives an outcome and a price. Small, but distance, silence, a race and the state of the wreck would do nothing.
+2. A timeline of days made from facts: limits of the boat (laws), ears that hear it, ships that travel, terms from a table for each faction. A wreck is a ledger of kg made from the real state of the fight. Pure functions on plain data.
+3. Ships as agents in the running war (`intel-run.js`, about 0.1 s for each day). True, but slow, and hard to prove that nobody is stuck.
+**Choice: 2.** Each result names its cause, thousands of seeds run in seconds, and the war can supply the ears later through one object (`sky`).
+
+**Rescue (`rescue.js`)** `boats(S)`: seats, jammed pods, who gets in, who stays on the hulk. `limits(boat, place, mode)`: days of air (0.84 kg of oxygen for a person and day), power, heat (Stefan and Boltzmann, starlight, ice), fall (an orbit that ends). Cold sleep makes air and power last ten times longer and has a risk. Modes: open call (all in range hear it), aimed call to one faction (others seldom hear it), silence (only the glow, about 100 km: the winner of the fight can still see it). Range from the sensor, dust and rocks. `drift()`: who hears, who decides to come (duty, standing, gain, danger), who arrives first. The player accepts, or refuses those who ask; captors do not ask. A stolen ship can lie about who it is.
+Terms by faction and by friend / neutral / foe: free, fee, debt, favor, prison, conversion, robbery. They follow the boarding answers of 2026-12-23. Result: place, days, dead, taken, lost things, and `next`, never empty.
+Never stuck, by construction: (a) the pod of the player is always found before its limit (a rule of the game, not a law; other pods can die); (b) each state (prison, conversion, debt, no ship) has a way on that costs only time and needs no money and no friend; (c) a station always gives work and then a small ship.
+Calls of others: `calls()` makes them with the same limits and ears. Signs (`listen`, `scan`) move the chance of a trap, never to certainty. Who does not go lets the same rules decide what happens to them.
+
+**Salvage (`salvage.js`)** `wreckOf(S)`: each kg of the ship is in one of: modules with their damage, plate, cargo, pieces adrift, dust. `claims()`: the winner on the field, the fleet of the builder, the owner of the place, after some time nobody; differs by faction. `racers()`: the same ears. `work()`: day by day, gives goods into the hold and takes them from the ledger; hazards: reactor, ammunition, radiation, survivors who fight, others who arrive (share, pay, leave, fight). Cutting gives goods by `CUT.back`; the rest is slag. Bodies: bring home, leave, rob. `opinion()`: what the builder's people think, only if somebody knows. Demiurge pieces go to `hunt.js`, Xenoform pieces are research goods.
+Money: a used part sells at a quarter of its price less its damage, and each sale at one place lowers the next one. Repair costs more than it adds to the sale price, so a wreck pays as a ship to fly, not to resell.
+
+**Towing and refit (`tow.js`)** More mass on the same Folder engine means shorter hops (as `trip()` in the ship builder): with r = whole mass / own mass, r times the hops, each with r times the nevenite; above r = 20 no field. A weak hull can lose a piece. Enemies on the way. Spot repair: only from parts of the wreck and spares aboard. Yard: slip long enough, standing, money and days from the present damage of each part, plate for lost structure. `shipOf(wreck)` gives a ship that `Battle` accepts, with what works now. Not for humans: Xenoform and Reach hulls (research, cutting); Congress and ASI hulls need crew rooms first, at a price.
+
+**Joins.** One object of stand-ins (`STAND`): standing and deeds (leaders), prices (economy, `cr`), crew in pods (crew session), what follows a lost ship (run: `wrecked()`). A swap is one line. No edit in files of others, except tags or one export if needed.
+
+**What can go wrong.** A foe of all factions has nobody: rule (a) and the scavengers still come, at a price. · Pods as a free taxi: days, the ship and a debt are always lost. · Farming calls or wrecks: each ledger ends, prices fall. · Fleets joined in one `Side`: `wreckOf` takes the part and crew range of one ship. · A Sovereign: 640 people, few pods. · Hulls without `spec` (no hull model): damage from the parts only.
+
+**Test.** 400 seeds x all standings: always a way on to a ship, in bounded days, with 0 cr and all factions hostile. Friend, neutral and foe differ in price and end; near and far, dusty and clear differ in days and who comes. Silence hides from far enemies. Mass before = mass after in cutting, pieces, towing and refit, to 1e-9. No loop of buy, break, salvage, repair, sell gains money; a year with endless wrecks at one place earns less than a trader. Each hazard and each trap happens and can be avoided. Real fights from `battle.js` feed all of it.
