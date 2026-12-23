@@ -90,3 +90,9 @@ test('a question before the start gets an empty answer and does not throw', () =
   for (const sys of [run, quests]) for (const [name, ask] of Object.entries(sys.asks)) for (const my of [undefined, {}]) assert.doesNotThrow(() => ask({}, my, { f: 'exu' }), `${sys.id} ${name}`);
   assert.deepEqual(run.asks.holds({}, undefined), []);
 });
+test('a finished quest names its giver, a taken target is a defeated one, and a ship on its way has a port and a day', () => {
+  const c = stub(2), my = quests.start(c.w, c.x), id = Object.keys(c.w.ships).find((s) => s !== c.w.me.ship), cast = { foe: { id, name: 'F', at: 'place/0', faction: 'gfd' } }, q = (key, how) => ({ key, id: key, pay: 0, cast, i: 0, gone: [], loaded: 0, said: '', lost: {}, steps: [{ do: how, role: 'foe', text: '' }] });
+  my.run.push(q('t', 'disable')); quests.on['ship.taken'](c.w, my, c.x, { ship: id, own: 'gfd', was: 'exu' }); assert.equal(my.run.length, 1); quests.on['ship.taken'](c.w, my, c.x, { ship: id, own: 'me', was: 'gfd' }); assert.equal(my.run.length, 0);
+  const e = [...c.log, ...c.events].findLast((l) => JSON.stringify(l).includes('quest.done')); assert.ok(e, 'said'); assert.ok(JSON.stringify(e).includes('"faction":"gfd"') && JSON.stringify(e).includes('"how":"done"'));
+  my.run.push(q('w', 'scan')); const w = { ...c.w, ships: { ...c.w.ships, [id]: { ...c.w.ships[id], at: null, to: 'place/1', due: 9 } } }, v = quests.view(w, my).running[0]; assert.equal(v.at, 'place/1'); assert.equal(v.due, 9);
+});
