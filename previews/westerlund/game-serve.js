@@ -1,5 +1,8 @@
 // The world behind a small list of commands. It runs in a worker (game-worker.js), or in the page where a worker is not possible (game-host.js). Plain data in, plain data out
 import { create, open } from './game-systems.js';
+import { skyOf } from './sky-of.js';
+// a fight also gets the sky of its hex, as plain data (sky-of.js). It is not in the saved game, because the seed makes it again
+export const withSky = (w, s) => { const k = s.field?.content?.sight?.here.key; return k ? { ...s, field: { ...s.field, content: { ...s.field.content, view: skyOf(w, k, { from: k }) } } } : s; };
 let g = null, news = [];
 // what everybody in the system hears about: who took what, and what the factions think of the player. Fights far away stay out of it
 const LOUD = new Set(['place.taken', 'place.lost', 'thieves', 'visit', 'rescued', 'learned', 'treaty', 'leader.new', 'quest.done', 'crew.mood', 'deed']);
@@ -9,6 +12,6 @@ const DO = {
   load: ({ text }) => { g = open(text); news = []; hear(); return state(); },
   save: () => g.save(), view: () => state(), ask: ({ id, what, q }) => g.ask(id, what, q),
   act: ({ id, name, o }) => { const a = g.act(id, name, o); return { a, ...state() }; },
-  setup: () => g.setup((s) => ({ ...s, hold: { ...s.hold }, mods: [...s.mods], tags: [...s.tags] })), auto: () => { const a = g.auto(); return { a, ...state() }; }, end: ({ o }) => { const a = g.end(o); return { a, ...state() }; },
+  setup: () => { const s = g.setup((s) => ({ ...s, hold: { ...s.hold }, mods: [...s.mods], tags: [...s.tags] })); return s && withSky(g.w, s); }, auto: () => { const a = g.auto(); return { a, ...state() }; }, end: ({ o }) => { const a = g.end(o); return { a, ...state() }; },
 };
 export const serve = (cmd, args = {}) => { if (!g && cmd !== 'new' && cmd !== 'load') throw new Error('No game is open.'); return DO[cmd](args); };
