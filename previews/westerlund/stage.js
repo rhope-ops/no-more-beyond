@@ -21,8 +21,12 @@ float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 float vn(vec3 p){return texture(uN,p/12.).g;}
-float fbm(vec3 p){return texture(uN,p/12.).r+texture(uN,p*.6167+.37).r*.125;}
+float fbm(vec3 p){return texture(uN,p/12.).r+.055;}
+#ifdef FAR
+float vor(vec3 p){return .3;}
+#else
 float vor(vec3 p){vec3 i=floor(p-.5);float a=9.,b=9.;for(int k=0;k<8;k++){vec3 g=i+vec3(k&1,(k>>1)&1,k>>2),r=g+.12+.76*h33(g)-p;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+#endif
 `;
 let volume; export function noiseVolume() { if (volume) return volume; const N = 96, P = 12, d = new Uint8Array(N * N * N * 4), rnd = (() => { let q = 9176; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })();
   const add = (ch, per, amp) => { const L = Float32Array.from({ length: per ** 3 }, rnd), ix = new Int32Array(N * 2), w = new Float32Array(N); for (let i = 0; i < N; i++) { const x = i * per / N, f = x - Math.floor(x); ix[i * 2] = Math.floor(x); ix[i * 2 + 1] = (Math.floor(x) + 1) % per; w[i] = f * f * (3 - 2 * f); }
@@ -57,13 +61,16 @@ float line(float d,float w,float a){return 1.-smoothstep(w,w+a,abs(d));}${PLATE.
  vec3 n=normalize(vON),an=abs(n);vec2 uv=an.y>an.x&&an.y>an.z?vO.xz:(an.z>an.x?vO.xy:vO.zy);float det=vMat.w;gA=vColor.rgb*uTint;gR=vMat.x;gM=vMat.y;if(vMat.w<9.)gM*=mix(.25,1.,smoothstep(.55,.82,gM)); // paint is not metal
  gE=vec3(0.);gB=vec3(0.);
  vec3 dx=dFdx(vO),dy=dFdy(vO);bool ay=an.y>an.x&&an.y>an.z,az=an.z>an.x;gU0=ay?dx.xz:az?dx.xy:dx.zy;gU1=ay?dy.xz:az?dy.xy:dy.zy;float px=length(abs(gU0)+abs(gU1));gV0=-dFdx(vViewPosition);gV1=-dFdy(vViewPosition);vec3 q=(vO-uLo)/uSz;
- vec4 v1=texture(uAO,q+n*uP*.9/uSz);float o1=v1.r,o2=texture(uAO,q+n*uP*2.4/uSz).r,o3=texture(uAO,q+n*uP*5./uSz).r;gOcc=clamp(1.-(o1*.9+o2*.75+o3*.55),.06,1.);
+ vec4 v1=texture(uAO,q+n*uP*.9/uSz);float o1=v1.r,o3=texture(uAO,q+n*uP*5./uSz).r,o2=(o1+o3)*.5;gOcc=clamp(1.-(o1*.9+o2*.75+o3*.55),.06,1.);
  float w=fbm(vO/uP*.7+uSeed),wear=uWear*smoothstep(.42,.75,w+.25*(1.-gOcc));${SHEEN.call}${PAINT.call} if(det>.5&&det<2.5||det>4.5&&det<5.5){
   vec4 wide=texture(uN,vO/uP*.045+.4);plates(an,uv,px,uPs.w,wide);
   gA=mix(gA,mix(gA*.45,vec3(.13,.10,.085),.45),wear*.85);gR=mix(gR,.85,wear*.6);
   float st=texture(uN,vec3(vO.x*.03,vO.y*.3,vO.z*.3)/uP).r;float lw=wide.a;gA*=(.62+.72*st)*(.70+.62*lw);gR=clamp(gR+(st-.45)*.35+(lw-.45)*.5,.08,1.);
  }
- if(px<uPs.z*8.)rim(w,px,uWear);
+ 
+#ifndef FAR
+if(px<uPs.z*8.)rim(w,px,uWear);
+#endif
  if(det>1.5&&det<2.5&&an.x<.8){vec2 W=vec2(2.6,3.9),g=uv/W;vec2 c=floor(g),f=fract(g);float deck=step(.5,h12(vec2(c.y,uSeed))),run=step(.52,vn(vec3(c.x*.13,c.y*1.7,uSeed))),on=step(.42,h12(c+uSeed))*deck*run,fade=clamp(1.4-px/1.5,0.,1.);
   float b=step(.25,f.x)*step(f.x,.75)*step(.3,f.y)*step(f.y,.68);vec3 lc=mix(vec3(1.,.72,.4),vec3(.75,.88,1.),step(.72,h12(c*1.7)));gE+=on*mix(lc*.075*deck*run,b*(px<.12?room(uv,W,px,lc)*2.6:lc),fade)*1.5;gA=mix(gA,vec3(.02),b*deck*run*fade);gR=mix(gR,.1,b*deck*run*fade);}
  if(det>2.5&&det<3.5){float a=vor(vO/uP*3.2),b=fbm(vO/uP*5.);gB=(h33(floor(vO/uP*5.+b*2.))-.5)*.5;gA*=.8+.35*b;gR=clamp(gR+.25*(b-.5)+.2*(1.-smoothstep(0.,.1,a)),.08,1.);}
