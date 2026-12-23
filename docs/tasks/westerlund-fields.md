@@ -83,3 +83,12 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 **What can go wrong.** Another optical depth changes a tested fight: checked with the stock entry before and after. A faint ring hides nobody: the fight takes at least .12, stated here. Pieces cost time without a graphics card: measured, limit 10% of the frame. The two sessions choose different brightness: one constant, compared in one picture.
 
 **Test.** Same body and other hex: same material, same light colour, other place in the ring. Same formula: `across()` against numbers from `ringPicture()`. Axes: right-handed, the ring normal goes to +y, the sun goes over the ring. Every family gives a complete field. Pictures of three rings (ice, rock, dust) with their giant.
+
+**State of the third step (2026-12-23).** Built and tested, with the plan review (5 MAJOR) and the first code review (5 MAJOR) repaired:
+- One body gives one ring, one rock and one light in all its hexes. With the real world branch (e809ffa0): 17,400 hexes in 2 games, none fails, one ring for each body.
+- `content.in` (what lies round a place) gives the ground: a station, a signal or a wreck in a ring has the ring. Until `skyOf` is there, one body has rock in the field where the map says ice.
+- The young ring has clumps along its circle in the sky and not in the field.
+- Each hex has its own layout. Of eight hexes of a kind at most the tested share says `fair`. The table keeps one entry (quiet: auto 28%, by hand 75%, 80 fights); rocks and ring went out, because by hand they won 95 and 98%. `node field-stock.mjs --check --prune` does this.
+- Ships up to 3.3 km: cover, distance and the search of the pilot grow with the ship. Ships up to 900 m are as before.
+- `after(fight).left` is the whole list for the next fight: new and old wrecks, cuts, halves, wear. Places are those of the layout, so the start distance does not move them. A ship that left or was taken is no wreck.
+- Not built: the world, the star and the far ring behind the field (sky session); clumps of a young ring.
