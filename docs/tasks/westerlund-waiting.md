@@ -9,7 +9,7 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 
 | # | Question | Picture, branch | Options (REC first) |
 |---|---|---|---|
-| 1 | No More Beyond: form of the stations | `nmb-structures-2.jpg`, claude/westerlund-port | C Lit street · A Keep · B Work line · none |
+| 1 | No More Beyond: form of the stations | `nmb-structures-2.jpg`, claude/westerlund-port | B Work line · A Keep · C Lit street · none |
 | 2 | No More Beyond: capital and normal colony | same picture | capital B and colony B · A and A · capital C and colony B · none |
 | 3 | Navy fort that evokes Jupiter | `navy-fort-forms-2.jpg`, claude/westerlund-union-roles | B The storm (guns on the back too) · A The belts · C The orbits · none |
 | 4 | Golden Federation shipyard, imperial might (more than one is possible) | `yards-round-4.jpg`, claude/westerlund-yards | Fleet Review · Seat of Power · Royal Arsenal · none |

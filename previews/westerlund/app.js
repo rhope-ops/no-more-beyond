@@ -24,7 +24,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { putRef } from './scale-bar.js';
-import { PendingPage, drafted } from './pending.js'; import { DRAFT } from './draft.js';
+import { PendingPage, drafted } from './pending.js';
 import { FLEETS, SHELVES, catalog, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, wasKey } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -74,13 +74,13 @@ const RATE = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']], GRADE = [['1', 'Rework
 function rate(key, name) { const w = el('div', { className: 'rate', attr: { role: 'group', 'aria-label': `Your pick for ${name}` } }); w.dataset.key = key; for (const [r, t] of RATE) w.append(el('button', { textContent: t, onclick: () => save(key, { r: pick(key) === r ? '' : r }), attr: { 'data-r': r } }));
   const g = el('div', { className: 'grade', attr: { role: 'group', 'aria-label': `Finish of ${name}` } }), mine = RANKS[key]; for (const [q, t] of GRADE) g.append(el('button', { textContent: q, title: `${q}: ${t}`, onclick: () => save(key, { q: grade(key) === q ? '' : q }), attr: { 'data-q': q, 'aria-label': `${q}: ${t}` } }));
   if (mine) g.append(el('span', { textContent: `Claude: ${mine[0]}`, title: mine[1] })); w.append(g); return w; }
-function paint() { pageOf.pending?.told(pageOf.pending.left().length); for (const w of $$('.rate')) for (const b of w.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.q ? grade(w.dataset.key) === b.dataset.q : pick(w.dataset.key) === b.dataset.r);
+function paint() { pageOf.pending?.look(); for (const w of $$('.rate')) for (const b of w.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.q ? grade(w.dataset.key) === b.dataset.q : pick(w.dataset.key) === b.dataset.r);
   for (const c of $$('.cell')) c.className = `cell${c.classList.contains('shot') ? ' shot' : ''} r-${pick(c.dataset.key)}`;
   for (const b of $$('#fleets button')) { const f = b.dataset.f.slice(3), x = catalog(f).filter((q) => q.fresh && q.sec === sec() && !pick(`fleet2-${f}-${q.set}-${q.key}`)).length; $('small', b).textContent = x ? `${x} new` : ''; } }
 (async () => { keepLocal(); tell(); const free = setTimeout(() => { ready = true; noteSync(); }, 15000); try { db = await window.claude?.use?.('db'); } catch { db = null; } clearTimeout(free); if (!db) { ready = true; noteSync(); } tell(); if (db) sync(); })();
 function noteBox(key, label) { const t = el('textarea', { rows: 2, value: rec(key)?.n || '', id: `note-${key}`, readOnly: !ready }); t.dataset.note = key; t.addEventListener('input', () => save(key, { n: t.value }, 600)); return el('label', {}, label, t); }
 // Each key press is stored before anything else runs, so the stored text is always the newest: also in a box that has the focus, and in a second tab.
-function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = rec(t.dataset.note)?.n || ''; if (t.value !== n) t.value = n; } }
+function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; const n = rec(t.dataset.note)?.n || ''; if (t.value !== n) t.value = n; } pageOf.pending?.look(); }
 
 // ---------- state
 const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kind: 'ship', lang: 'A', n: '3', motion: null, gun: 'missile', place: 0, ...store.get('wl-state', {}) };
@@ -132,12 +132,12 @@ async function atWork(G, m, c, k, f) {
 }
 // paint: small for grids, films and ports, large for the one ship in view
 // a model with a proposal (tab Pending Approval): the card shows it as it is today, or as proposed. Films and grids always take today's
-const BASE = DRAFT.on; /* two builds can run at one time, so each goes back to this and not to what it found */ let proposed = false; const hasDraft = () => S.view === 'one' && !!item() && drafted.has(`${S.f.slice(3)}-${item().set}-${item().key}`);
-async function ship(f, id, c, big = false, draft = false) { const g = await make(f, id, c, draft), [set, key] = real(f, id, c); if (S.paint === false && f !== 'f2-mma') bare(g); else { try { DRAFT.on = BASE || draft; await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big, kills: S.kills || 0, raids: S.raids || 0 }); } finally { DRAFT.on = BASE; } } return g; }
+let proposed = false; const hasDraft = () => S.view === 'one' && !!item() && drafted.has(`${S.f.slice(3)}-${item().set}-${item().key}`);
+async function ship(f, id, c, big = false, draft = false) { const g = await make(f, id, c, draft), [set, key] = real(f, id, c); if (S.paint === false && f !== 'f2-mma') bare(g); else await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big, kills: S.kills || 0, raids: S.raids || 0, draft }); return g; }
 async function make(f, id, c, draft = false) {
   [id, c] = real(f, id, c);
   draft &&= drafted.has(`${f.slice(3)}-${id}-${c}`); const key = `${f}-${id}${c}${draft ? '+' : ''}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
-  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); k.draft = BASE || draft; fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name: name + formOf(f, id), role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = ((id === 'P' || id === 'K') && m.next?.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (k.info.finish) await k.info.finish(THREE, G, calm); else if (id === 'Y') await atWork(G, m, c, k, f); cache.set(key, G); trim(); return G;
+  const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); if (draft) k.draft = true; fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name: name + formOf(f, id), role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = ((id === 'P' || id === 'K') && m.next?.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (k.info.finish) await k.info.finish(THREE, G, calm); else if (id === 'Y') await atWork(G, m, c, k, f); cache.set(key, G); trim(); return G;
 }
 
 // ---------- combat, world and interface: nine versions of each element
@@ -342,7 +342,7 @@ function tab(t) { S.tab = t; const h = hulls(), was = S.kind; if (h) { fits(); i
 $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f }) }, n, el('small')); b.dataset.f = f; return b; }));
 
 
-const pending = pageOf.pending = new PendingPage({ root: $('#pending'), el, pick, save, note: noteBox, state: S, keep, go: tab, told: (n) => { $('#tabs [data-tab=pending]').textContent = n ? `Pending Approval (${n})` : 'Pending Approval'; },
+const pending = pageOf.pending = new PendingPage({ ready: () => ready, root: $('#pending'), el, pick, save, note: noteBox, state: S, keep, go: tab, told: (n) => { $('#tabs [data-tab=pending]').textContent = n ? `Pending Approval (${n})` : 'Pending Approval'; },
   turn: (key) => { const [f, set, k] = key.split('-'), i = catalog(f).findIndex((q) => q.set === set && q.key === k); if (i < 0) return; const it = catalog(f)[i], struct = it.sec === 'struct'; Object.assign(S, { size: { ...S.size, [it.sec]: it.size }, type: { ...S.type, [it.sec]: '' }, f: `f2-${f}`, kind: struct ? 'struct' : 'ship', view: 'one', lang: 'N', n: String(i + 1) }); proposed = true; tab(struct ? 'structures' : 'ships'); rebuild(); } });
 for (const b of $$('#views button')) b.onclick = () => go({ view: b.dataset.view }); for (const b of $$('#tabs button')) { b.onclick = () => tab(b.dataset.tab); }
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.includes(t)) tab(t); });
