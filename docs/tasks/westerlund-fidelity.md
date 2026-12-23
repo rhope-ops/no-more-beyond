@@ -70,3 +70,7 @@
 - Containers: `mat.w = 6` in `hull()` is pressed steel (from the port session). `can()` in yard.js does not use it yet.
 - Detail stops when a plate is under 2 pixels: no read of the two pictures, no bevel.
 - Cost, software, middle of 5 frames, Union cruiser. 60 ships far away: 1309 ms before the fidelity work, 1381 ms with its first part, 1119 ms now (x 0.85). One ship near: x 1.46 (Navy capital x 1.38). A graphics card is NOT MEASURED.
+
+**State 2026-12-22, evening.** The owner tests on a laptop with integrated graphics, so each surface now states its cost. Texture reads in the hull for each pixel (each program, without livery, shadow map and surroundings): before this work 7; near now 7; `FAR` 6; `LITE` 1, and that program has no noise, no shadow map, no surroundings and no livery picture. Time in software, one near Union cruiser: near x 1.04 of the old shader, `LITE` x 0.42. 60 far cruisers: near x 0.86, `FAR` x 0.80, `LITE` x 0.80 (there the draws and the corners cost most). A graphics card is NOT MEASURED. Pictures: `previews/westerlund/stills/fidelity/lite.jpg` (left the near hull, right `LITE`).
+
+**Triangle limits for the small craft:** 10,000 (Union, Navy, Spacers), probes 5,000. `fit-out.js` puts its counts in `k.fitted` [placed, asked].

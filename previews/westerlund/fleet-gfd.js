@@ -394,7 +394,7 @@ export const models = {
 };
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [-62, 14.7, 2, 1.9, 0, 1.4], Aship2: [-212, 47.4, 2, 4.2, 0, 3], Aship3: [-556, 117.6, 3, 8.4, 0, 6], Acraft2: [-20, 19.7, 1, 2.8], Bship1: [-68, 9.7, 1, 2.1, 0, 2], Bship2: [-206, 31.8, 2, 4.2, 0, 3], Bship3: [-525, 76.5, 2, 8.4, 0, 9], Bcraft2: [30, 10.4, 1, 2.8] });
-fitOut(models, { Astation1: { n: 195, s: 2.21 }, Bstation1: { n: 195, s: 2.21 }, Astation2: { n: 330, s: 4.68 }, Bstation2: { n: 330, s: 4.68 }, Astation3: { n: 450, s: 7.8 }, Bstation3: { n: 450, s: 7.8 } });
+fitOut(models, { Astation1: { n: 155, s: 2.21 }, Bstation1: { n: 155, s: 2.21 }, Astation2: { n: 265, s: 4.68 }, Bstation2: { n: 265, s: 4.68 }, Astation3: { n: 360, s: 7.8 }, Bstation3: { n: 360, s: 7.8 } });
 fits('gfd', models);
 // shared with roles-gfd.js
 export { DEC, EDGE, G1, G2, G3, HEXA, KEEN, LINE, PLAN, RIDGE, TOPA, V, annulus, array, atop, back, blade, both, bottle, brim, broad, brow, bx, cheeks, column, cutA, deck, dirk, drum, fan, flange, frames, gilt, hoop, house, metal, mule, onFlange, pane, parked, petals, plate, ram, relief, seat, shell, sides, slat, slope, stern, stow, trough, vault, vent, wide };
