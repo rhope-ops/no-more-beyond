@@ -14,9 +14,9 @@ test('every kg of every good has a place after every event, with attacks and los
   let events = 0, hits = 0; for (let seed = 1; seed <= 6; seed++) { const w = new Works({ seed }), S = w.order({ plan: seed % 2 ? WAY : of('station') }); let n = 0; for (const d of [.7, 1.4, 2.2]) w.threaten(S, d * DAY * (1 + seed * .05), { hits: 3 + seed, joules: 5e8 * seed });
     w.run(3 * DAY + seed * 1000, (q) => { n++; books(q, `seed ${seed}, event ${n}`); if (n === 300) q.lose(q.craft.find((c) => c.kind === 'freighter' && c.state === 'out') || q.craft[0]); }); events += n; hits += S.hit ? 1 : 0; assert.ok(w.book.plate.lost > 0, 'an attack destroys nothing'); } assert.ok(events > 2000 && hits === 6, `${events} events`);
 });
-test('the numbers by hand: 23,300 t of plate, 46,600 t of ore, 7,770 s of mining, 14 trips', () => {
-  near(WAY.kg, 23.3e6, 23.3e4, 'plate of Way Post'); near(RATE, 6000, 1e-6, 'kg of rock a second'); assert.equal(CRAFT.freighter.load, 1.68e6);
-  const w = new Works({ seed: 3, fleet: { miner: 1, freighter: 1 } }), S = w.order({ plan: bare(WAY, 23.3e6), mix: ONLY }); let ore = 0; assert.ok(finish(w, S)); ore = w.book.ore.dug; near(ore, 46.6e6, 10, 'ore'); near(ore / RATE, 7767, 1, 'seconds of mining'); assert.equal(w.trips, 14); near(S.have.plate.reduce((a, b) => a + b, 0), 23.3e6, 1, 'plate that stands');
+test('the numbers by hand: 23,040 t of plate, 46,080 t of ore, 7,680 s of mining, 14 trips', () => {
+  near(WAY.area * 120, 23.04e6, 23.04e4, 'skin of Way Post times 120 kg/m2'); near(WAY.kg, 23.04e6, 23.04e4, 'plate of Way Post'); near(RATE, 6000, 1e-6, 'kg of rock a second'); assert.equal(CRAFT.freighter.load, 1.68e6);
+  const w = new Works({ seed: 3, fleet: { miner: 1, freighter: 1 } }), S = w.order({ plan: bare(WAY, 23.04e6), mix: ONLY }); let ore = 0; assert.ok(finish(w, S)); ore = w.book.ore.dug; near(ore, 46.08e6, 10, 'ore'); near(ore / RATE, 7680, 1, 'seconds of mining'); assert.equal(w.trips, 14); near(S.have.plate.reduce((a, b) => a + b, 0), 23.04e6, 1, 'plate that stands');
 });
 test('no section floats, at any event, before and after attacks', () => {
   for (let seed = 1; seed <= 4; seed++) { const w = new Works({ seed }), S = w.order({ plan: seed % 2 ? WAY : of('station') }); for (const d of [1, 1.8]) w.threaten(S, d * DAY, { hits: 8, joules: 2e9 }); let last = -1; w.run(4 * DAY, () => { if (S.ver !== last) { last = S.ver; assert.equal(w.floating(S), 0, `seed ${seed}, day ${(w.t / DAY).toFixed(2)}`); } }); assert.ok(S.up.some((x) => x)); }

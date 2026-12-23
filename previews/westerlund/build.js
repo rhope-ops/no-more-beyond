@@ -65,12 +65,12 @@ export class Works {
   // ---------- one look over everything that is idle. It runs after each event
   plan() {
     this.ver++; for (const S of this.sites) if (S.open) this.crews(S); const miss = this.sites.map((S) => (S.open ? this.missing(S) : none())), want = none(); for (const m of miss) for (const g of BUILD) want[g] += m[g];
-    for (const c of this.craft) if (c.kind === 'freighter' && c.state === 'idle') this.load(c, miss, want);
     for (const k of ['ore', 'ice']) this.line(k);
     // rock that the miners still have to bring. The base keeps some fuel for its craft
     const B = this.base.store, coming = none(); for (const c of this.craft) if (c.kind === 'miner' && c.state !== 'idle') coming[c.good] += c.want; for (const k of ['ore', 'ice']) coming[k] += B[k] + (this.base.line[k]?.kg || 0); const lean = this.reserve * 6; // the store wants fuel for six trips
     const net = (g, o, k) => Math.max(0, (want[g] + o - B[g]) / RECIPE[k][g] - coming[k]), ore = Math.max(net('plate', 0, 'ore'), net('parts', 0, 'ore')), ice = Math.max(net('fuel', lean, 'ice'), net('supplies', 0, 'ice')), nev = Math.max(0, (want.nevenite - B.nevenite) / NEVENITE.parts.nevenite - coming.nevenite), left = { ore, ice, nevenite: this.field.nevenite.length ? nev : 0 };
     for (const c of this.craft) if (c.kind === 'miner' && c.state === 'idle') { const low = B.fuel < this.reserve * 3 && left.ice > 0, k = low ? 'ice' : left.nevenite > 1 ? 'nevenite' : left.ice > left.ore * .7 ? 'ice' : left.ore > 1 ? 'ore' : left.ice > 1 ? 'ice' : null; if (!k || left[k] <= 1) continue; /* never a trip for a few kg of ordinary rock */ if (this.dig(c, k, Math.min(CRAFT.miner.load, k === 'nevenite' ? left[k] + 1 : Math.max(left[k], CRAFT.miner.load * .25)))) left[k] -= c.want; }
+    for (const c of this.craft) if (c.kind === 'freighter' && c.state === 'idle') this.load(c, miss, want); // last: only when the miners have their orders does a freighter know if more goods come, or if a part of a load must do
   }
   // takes fuel for the way out and back. Only a trip to the ice may use the reserve
   fuel(c, d, out, back, last, cargo = 0) { const f = tripFuel(c.kind, d, out, back), sum = f.out + f.back; if (this.base.store.fuel - sum - cargo < (last ? 0 : this.reserve) - EPS) return false; this.base.store.fuel -= sum; c.tank = sum; c.out = f.out; c.back = f.back; c.d = d; return true; }
