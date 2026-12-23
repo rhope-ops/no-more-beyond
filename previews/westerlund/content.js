@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = 'ca8457e8ffa23f40';
+export const SOURCE = 'c67256bec2674adc';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -170,7 +170,7 @@ export const CONTENT = [
   ["nmb/A/station2","Regional Headquarters","arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:nmb has:habitat has:sensors has:shield kind:station role:port size:base"],
   ["nmb/B/station2","Clearing House","arms:flak arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:nmb has:habitat has:sensors kind:station role:port size:base"],
   ["nmb/Y/yard6","Work in Progress","can:build can:dock can:repair can:trade faction:nmb has:habitat kind:station role:yard size:base"],
-  ["nmb/D/def5","Exclusion Clause","arms:missiles arms:rail can:fight faction:nmb has:habitat has:sensors has:shield kind:station role:defense size:base"],
+  ["nmb/D/def5","Exclusion Clause","arms:flak arms:missiles arms:rail can:fight faction:nmb has:habitat has:sensors has:shield kind:station role:defense size:base"],
   ["nmb/A/station3","The Atrium","arms:laser arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:nmb has:habitat has:sensors kind:station role:port size:city"],
   ["nmb/B/station3","Head Office","arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:nmb has:habitat has:sensors kind:station role:port size:city"],
   ["nmb/Y/yard7","Economies of Scope","can:build can:dock can:repair can:trade faction:nmb has:habitat kind:station role:yard size:city"],

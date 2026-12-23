@@ -38,19 +38,18 @@
 **Light version (2026-12-22, Central).** Common Knowledge: 116,970 triangles (277,092 before), its ships 169,772 (371,762 before). Far lattices are lace: flat panels where the shader draws the bars. The Long Quay keeps round struts, because lace was slower from near; its surface reads the light volume one time less.
 **First pictures for seven factions (`stills/new/first-seven.jpg`): refused.** The Maintainer, 2026-12-22, through the coordinator: "i dont think any hit the mark; either too busy or too plain", forts "same as #1" (models: git history, 1293aa2).
 **Round 2 (`stills/new/yards-round-2.jpg`).** DEC (the Maintainer, 2026-12-23, through the coordinator): build the forts Standing Order, Royal Assent, Second Life and Keep Off (`works-pins.js`). "of that design i dont like basin, open house, mother load": refused (models: git history, d75812a). High Quay stays a drawing. **Round 3 (2026-12-23, `works-three.js`, `stills/new/yards-round-3.jpg`):** three new yard forms for each of the two factions; the Maintainer chooses. Not on the page. Shared parts: `works-mass.js`. **The four forts (2026-12-23, on the page: gfd def1 and def2, spc def2 and def3):** real guns, missile cells and all states (`stills/new/forts-states.jpg`). Test with the salvo rule of `own-fire.js`, 14 targets: Royal Assent 0 of 1,008 missiles hit their own fort. Standing Order: 10 of 4,032 touch the gun rails when the target is as near as the page allows (0.8 lengths). This small rest stays. Standing Order fires from the lower side of its decks, because it points its gun, its lower end, at the enemy.
-**No More Beyond (2026-12-23, `works-nmb-new.js`, on the page: nmb yard5 to yard8 and def5).** The Maintainer, 2026-12-23, through the coordinator: "NMB didn't get new structures ... do so now." First sheet with three forms of each: `stills/new/nmb-yards-1.jpg`. Built: `stills/new/nmb-yards-2.jpg`, states: `stills/new/nmb-yards-states.jpg`. The look waits for a Yes. The old ones (yard1, def1) are in `ARCHIVE` (data.js); the build plan in `plan-nmb.js` still uses the old def1.
-- Language: a ship is made between blades. More blades make a larger yard: 2, 3, 6 round a mast, 3 + 3. The outside is closed (long faces, one black band, a thin violet line); the work is on the inner walls.
+**No More Beyond (2026-12-23, `works-nmb-new.js`, on the page: nmb yard5 to yard8 and def5).** The Maintainer, 2026-12-23, through the coordinator: "NMB didn't get new structures ... do so now." First sheet with three forms of each: `stills/new/nmb-yards-1.jpg`. DEC (the Maintainer, 2026-12-23, about 6:10 AM Central, through the coordinator): yard form B "The sheath" and fort form 2 "The pin"; the fan and the wall of scales are out. On the stations of the same day: "the nmb stations all look too alien. they should be human with clever adaptations of XFT technology"; it applies here too. Built: `stills/new/nmb-yards-3.jpg` (far and near), `stills/new/nmb-yards-states.jpg`. The built models wait for a Yes. The old ones (yard1, def1) are in `ARCHIVE` (data.js); the build plan in `plan-nmb.js` still uses the old def1.
+- Language: a ship is made between blades. Outlines: 1 blade and a crane tower, 2 blades, 3 blades as steps, 3 + 3 blades. The inner walls are human: floors, lit rooms, lifts, bridges, cranes, warm light. The Xenoform parts are add-ons: loose plates on steel arms, violet light under them, the core of the fort.
 
 | Model | High | Triangles yard / ships | Docks | Light textures |
 |---|---|---|---|---|
-| yard5 Lead Time | 2.2 km | 8,000 / 7,000 | 2 | 1 MB |
-| yard6 Work in Progress | 5.7 km | 21,000 / 9,000 | 3 | 3 MB |
-| yard7 Economies of Scope | 11.2 km | 48,000 / 23,000 | 5 | 20 MB |
-| yard8 Critical Path | 17.6 km | 51,000 / 26,000 | 6 | 14 MB |
-| def5 Exclusion Clause | 5.7 km | 15,000 / 0 | 0 | 6 MB |
+| yard5 Lead Time | 2.2 km | 12,800 / 6,700 | 2 | 1 MB |
+| yard6 Work in Progress | 5.7 km | 29,800 / 9,500 | 3 | 3 MB |
+| yard7 Economies of Scope | 10.9 km | 53,200 / 20,500 | 5 | 7 MB |
+| yard8 Critical Path | 17.6 km | 74,300 / 25,900 | 6 | 14 MB |
+| def5 Exclusion Clause | 5.7 km | 23,200 / 0 | 0 | 14 MB |
 
-- Surface: that of `works-form.js` and the pearl of the fleet, which adds 2 reads of the noise volume for each pixel.
-- Test: `THREE_DIR=... node --test works-nmb.test.mjs`: each ship can leave its dock with 10 m free on all sides (its own dock walls swing out first), triangle limits, archive. The clip and connect checks are clear.
-- Light cells: `info.cell` in metres (`finish()` in `works-form.js`): 100 for yard7 and yard8 (97 MB and 68 MB with the usual 58), 30 for yard5.
-- Open: missiles of the fort: 70 of 1,764 (4 %) touch the fort when the target is on the other side, because a salvo uses all magazines in turn (`own-fire.js`).
+- Surface: that of `works-form.js` and the pearl of the fleet, which adds 2 reads of the noise volume for each pixel. Light cells: `info.cell` in metres.
+- Test: `THREE_DIR=... node --test works-nmb.test.mjs`: each ship can leave its dock with about 10 m free on all sides (its own dock walls swing out first), triangle limits, archive. The clip and connect checks are clear.
+- Open: 62 of 1,890 test missiles (3 %) touch the fort when the target is on the other side, because a salvo uses all magazines in turn (`own-fire.js`).
 - Not measured: frame rate on a graphics card.
