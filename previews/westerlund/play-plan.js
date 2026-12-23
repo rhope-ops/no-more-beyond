@@ -19,7 +19,7 @@ export class Eyes {
     if (v.seen === 'never') return v; const all = scans(b, this.k), s = v.foe.shield, now = v.seen === 'now';
     if (now) { for (const p of v.foe.parts) if (this.sees(b, p.i)) this.parts.set(p.i, { ...p, people: all ? p.people : null, old: false, t: v.t }); else { const q = this.parts.get(p.i); if (q) this.parts.set(p.i, { ...q, line: p.line, open: q.open && p.line, old: true }); } if (s.has && (!this.shield || all)) this.shield = { cap: s.cap, cool: s.cool }; }
     const parts = v.foe.parts.filter((p) => this.parts.has(p.i)).map((p) => this.parts.get(p.i)), S = this.shield, cores = v.foe.parts.filter((p) => p.kind === 'shield'), gone = !S || cores.length > 0 && cores.every((p) => this.parts.get(p.i)?.ok === false); // only who has seen each emitter dead knows that the shield never comes back
-    return { ...v, scan: all, unseen: now ? v.foe.parts.length - parts.length > 0 : true, foe: { ...v.foe, parts, citadel: all ? v.foe.citadel : null, shield: gone ? { ...s, has: false, on: false, stun: 0 } : { has: true, on: s.on, broke: s.broke || !s.has, cap: S.cap, cool: S.cool, Q: s.cap ? Math.min(1, s.Q / s.cap) * S.cap : S.cap, stun: all ? s.stun : 0 } } };
+    return { ...v, scan: all, unseen: now ? v.foe.parts.length - parts.length > 0 : true, foe: { ...v.foe, bridge: all ? v.foe.bridge : true, only: all && v.foe.only, /* only a scan shows who is alive inside */ parts, citadel: all ? v.foe.citadel : null, shield: gone ? { ...s, has: false, on: false, stun: 0 } : { has: true, on: s.on, broke: s.broke || !s.has, cap: S.cap, cool: S.cool, Q: s.cap ? Math.min(1, s.Q / s.cap) * S.cap : S.cap, stun: all ? s.stun : 0 } } };
   }
 }
 
