@@ -119,7 +119,7 @@ Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a d
 Both behind `?draft`.
 
 - **Tile wall** (`scales-c1`, also `scales-c3`; `draft-tile.js`): each tile has its own age, joints, chips and burns. Only the shader changes.
-- **Dock hall** (`campaign-a1`; `draft-hall.js`): there are rooms behind the windows, and cast steel with a thin amber line in place of plain amber blocks. The drawn triangles of the scene grow by -0.2 to 0.6 %. The places for modules and guns keep their data.
+- **Dock hall** (`campaign-a1`; `draft-hall.js`): there are rooms behind the windows, and cast steel with a thin amber line in place of plain amber blocks. The drawn triangles of the scene change by -0.2 to +0.6 %. The places for modules and guns keep their data.
 - **Pictures:** `stills/new/scene-drafts.jpg`. **Switch off:** one picture of each scene is the same, pixel for pixel, as before all drafts.
 - **Time** (same method): tile wall +1.2 %, dock hall +3.3 and -1.1 %.
 - NOT RUN: a graphics card, Firefox, the whole films with the switch on.
