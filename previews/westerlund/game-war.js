@@ -7,6 +7,7 @@ import { PARTS } from './parts.js';
 import { rel, pair } from './game-core.js';
 import { EDGE } from './game-stars.js';
 import { linked } from './game-gates.js';
+import { stow } from './space.js';
 // every number is a sample. KG: kg of plate for one unit of metal of intel-data.js: a ship of 60,000 t costs 60 units, so 60,000 t. NEVKG: kg of nevenite for one unit of a hop there (2.4 kg for 1,000 t, parts.js, and one unit for 60,000 t)
 export const KG = 1e6, NEVKG = 144, SHARE = { plate: .85, parts: .1, supplies: .05 };
 export const MINE = { plate: 1.2e6, parts: 2.8e5, fuel: 5e5, supplies: 2.5e5, nevenite: 520, most: 8, full: { plate: 1.2e9, parts: 1.6e8, fuel: 2e8, supplies: 1e8, nevenite: 4e5 } }; // kg in a day for one miner that works 1 day in 10 for the war (the rest of what build.js lets it dig feeds the towns). nevenite: for each unit of the place, by the whole station. full: a store that takes no more
@@ -187,7 +188,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   raid(m, own) {
     const { w, x, my } = this, p = m.at, W = my.works[p], P = w.places[p]; if (!W) return false; const strong = sum(m.ships, (s) => might(m.f, ship(w, s)) * (1 - w.ships[s].wear)), fort = W.fort * 1.2 * W.hp, seat = p === this.home(own); my.hit[own] = { ...my.hit[own], [m.f]: w.day }; W.last = w.day; m.rounds = (m.rounds || 0) + 1;
     for (const s of m.ships) if (fort) x.harm(s, clip(.25 * fort / Math.max(.3, strong) * this.r(), 0, .5)); for (const s of m.ships.filter((q) => w.ships[q].wear > .85)) { x.lose(s, 'a fort', { by: own, pods: this.r() < .5 }); m.ships.splice(m.ships.indexOf(s), 1); } if (!m.ships.length) { delete my.fleets[m.id]; return true; }
-    W.hp = clip(W.hp - .12 * strong / (1 + fort * 1.5), seat ? .35 : 0, 1); for (const g of ['nevenite', 'parts', 'plate']) { const kg = Math.min((P.store[g] || 0) * (g === 'nevenite' ? .04 : .15), (g === 'nevenite' ? 1e3 : 2e6) * m.ships.length); if (kg > 1) x.move(p, m.ships[0], g, kg); } if (W.miners > 1 && this.r() < .5) W.miners--; x.stand(m.f, own, -2, 'raid'); x.say('raid', { place: p, by: m.f, own, left: Math.round(W.hp * 100) / 100 });
+    W.hp = clip(W.hp - .12 * strong / (1 + fort * 1.5), seat ? .35 : 0, 1); for (const g of ['nevenite', 'parts', 'plate']) { const kg = Math.min((P.store[g] || 0) * (g === 'nevenite' ? .04 : .15), (g === 'nevenite' ? 1e3 : 2e6) * m.ships.length); if (kg > 1) { if (g === 'nevenite') x.move(p, m.ships[0], g, kg); else stow(w, x, p, m.ships, g, kg); } /* only what fits into the ships */ } if (W.miners > 1 && this.r() < .5) W.miners--; x.stand(m.f, own, -2, 'raid'); x.say('raid', { place: p, by: m.f, own, left: Math.round(W.hp * 100) / 100 });
     if (P.kind === 'gate') { if (W.hp >= DEAD) return m.rounds < 4 && m.ships.every((s) => w.ships[s].wear < .5); x.give(p, m.f); my.works[p] = { miners: 0, fort: 0, hp: .5, last: w.day }; my.count.gates = (my.count.gates || 0) + 1; return false; } // nobody can break a gate. Who takes the fort has it
     if (!seat && W.hp < DEAD) { delete my.works[p]; x.raze(p, 'raid'); for (const g in P.store) if (P.store[g]) x.use(p, g, P.store[g] * .7, 'lost with the station'); return false; } return m.rounds < 4 && m.ships.every((s) => w.ships[s].wear < .5);
   }
@@ -234,7 +235,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       }
     });
     // the side that holds the field cuts up the wrecks of the other one
-    if (e.won != null) { const m = groups[e.won].find((q) => q.ships.length), H = !m || m.f === 'xft' ? null : m.ships[0]; if (H) for (const s of e.lost.filter((q) => sides[1 - e.won].includes(q))) if (this.r() < .6) { x.make(H, 'plate', Math.min(4e6, tonnes(ship(w, s)) * 100), 'wreck'); my.cut.push(s); } }
+    if (e.won != null) { const m = groups[e.won].find((q) => q.ships.length), H = !m || m.f === 'xft' ? null : m.ships[0]; if (H) for (const s of e.lost.filter((q) => sides[1 - e.won].includes(q))) if (this.r() < .6) { stow(w, x, null, m.ships, 'plate', Math.min(4e6, tonnes(ship(w, s)) * 100), 'wreck'); my.cut.push(s); } }
   }
   // who comes home tells what the enemy flew. A ship needs the days of its way, a message one day, a pod longer; the picture is not exact
   report(m, foe, p, ships, alive, lost) { const { w, my, r } = this, S = STYLE[m.f], hops = this.hops(p, this.home(m.f)), post = (src, conf, days) => my.mail.push({ id: `r${++my.n}`, to: m.f, about: foe.f, src, d: w.day, conf, due: w.day + days, own: ships.map((s) => ({ hull: s.hull, packs: s.packs.filter(() => r() < conf) })), from: p, fleet: { id: foe.id, site: p, to: null, ships: ships.map((s) => ({ hull: s.hull, packs: null })) } }); if (alive) post('ship', .95, HOPDAYS * hops); else if (lost.length && r() < S.relay) post('message', .55, 1); else if (lost.length && r() < .35) post('pod', .7, 8 + HOPDAYS * hops); }
