@@ -19,7 +19,7 @@ const INSIDE = { cng: (B, c, r) => [['Shield core', 'shield', [c[0] * .3 + r[0] 
 export const FITOUT = {
   // its bow guns stand open and are shot away (38% of its guns left at the end). Four fifths of the mass are two inner guns side by side near the stern, each with the radius of the inner gun of its sister Baikonur. One gun was as good against No More Beyond, but it lost to small ships
   'exu-P-role5': [['rail', 'Inner railgun', 4 / 5, 10, [[-170, 12, 14], [-170, 12, -14]]]],
-  // all missiles stood in one magazine. The gain is not that the missiles are apart, it is the plate round more magazines, which stops shots on their way through the ship: with the same split and no plate on them both ships lose as before (.23 and .06), with plate .52 and .41 (64 fights). Ganymede now has 6 magazines like its sister Aitne, Economies of Scale 4 (its sister 3)
+  // all missiles stood in one magazine. Most of the gain is not that the missiles are apart, it is the plate round more magazines, which stops shots on their way through the ship: with the same split and no plate on them the ships win .18 and .12, with plate .64 and .45, before .04 and .06 (128 fights). Ganymede now has 6 magazines like its sister Aitne, Economies of Scale 4 (its sister 3)
   'jsn-A-ship2': [['missiles', 'Inner missile cells', 5 / 6, 12, [[-60, 0, 0], [20, 0, 20], [20, 0, -20], [60, 8, 0], [-90, 8, 0]]]],
   'uic-A-ship3': [['missiles', 'Inner missile cells', 3 / 4, 12, [[-120, 0, 0], [-20, 0, 0], [60, 0, 0]]]],
 };
