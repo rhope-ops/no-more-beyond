@@ -5,22 +5,25 @@
 // far: the file itself is a far version, so it is not made darker.
 //   const bus = new Bus(ctx);  bus.play(buffer, { level, pan, dist, prio, rate, loop, until });  bus.fade(v, sec, after);  bus.calm()
 // dist: 0 near to 1 far. prio: 0 a bed or a tone of the interface, 1 small, 2 a hit or a gun, 3 a large gun, 4 the end of a ship.
+import { MORE } from './sound-heavy.js';
+
 export const VOICES = 24, BURST = 4; // voices at one time; new ones in one picture (20 ms)
 
 // The heavy set (tools/music/westerlund_heavy.py): family -> [prio, loop: 1 a steady hold after one blow, 2 a battery whose loop has its own blows]. Each family has 4 near versions in the film, 2 in the hull, and one far version
 export const HEAVY = { rail: [2], spine: [3], siege: [3, 1], laser: [2, 1], launch: [2], flak: [2, 2], pd: [1, 2], shield: [2], hull: [2], impact: [3], death: [4], reactor: [4], charge: [1],
   tear: [3], vent: [2], poweroff: [2], ram: [3], hatch: [3], fall: [3], glance: [2], rock: [3], keel: [2], jump: [3], plasma: [2], gravity: [3], line: [2], clamp: [2], unclamp: [2], plate: [1],
-  uiselect: [1, 0, 0], uiconfirm: [1, 0, 0], uicannot: [1, 0, 0], uiwarning: [2, 0, 0] }; // third value: the family of the far version, 0: never far
+  uiselect: [1, 0, 0], uiconfirm: [1, 0, 0], uicannot: [1, 0, 0], uiwarning: [2, 0, 0], ...MORE }; // third value: the family of the far version, 0: never far. Fourth and fifth: versions in the film (4) and in the hull (2)
 // The guns of each faction: four near versions, and the common far one. ARMS: kind -> [prio, common family]
 export const FLEETS = ['exu', 'jsn', 'spc', 'nmb', 'uic', 'gfd', 'mma', 'cng'], ARMS = { rail: [2, 'rail'], spine: [3, 'spine'], laser: [2, 'laser'], beam: [3, 'siege'], cells: [2, 'launch'] };
 for (const f of FLEETS) for (const [k, [prio, far]] of Object.entries(ARMS)) HEAVY[f + k] = [prio, 0, far];
 for (const f of FLEETS) HEAVY[`${f}drive`] = [1, 1, 'drive'];
 const last = new Map();
-export const family = (f) => { const m = /^heavy-([a-z]+)\.([AB])\.\d+$/.exec(f); return m && HEAVY[m[1]] ? { name: m[1], world: m[2], prio: HEAVY[m[1]][0], hold: HEAVY[m[1]][1] || 0, far: HEAVY[m[1]][2] === 0 ? '' : `heavy-${HEAVY[m[1]][2] || m[1]}-far.B.1`, key: `${m[1]}.${m[2]}` } : null; };
+const count = (q, world) => (world === 'A' ? q[4] ?? 2 : q[3] ?? 4);
+export const family = (f) => { const m = /^heavy-([a-z0-9]+)\.([AB])\.\d+$/.exec(f), q = m && HEAVY[m[1]]; if (!q) return null; const world = count(q, m[2]) ? m[2] : m[2] === 'A' ? 'B' : 'A'; /* a sound that exists only on the other side of the hull */ return { name: m[1], world, n: count(q, world), prio: q[0], hold: q[1] || 0, far: q[2] === 0 ? '' : `heavy-${q[2] || m[1]}-far.B.1`, key: `${m[1]}.${world}` }; };
 // all files of a family, so that nothing has to be fetched or decoded in a fight
-export const files = (f) => { const q = family(f); if (!q) return [f]; const n = q.world === 'A' ? 2 : 4; return [...Array.from({ length: n }, (_, i) => `heavy-${q.name}.${q.world}.${i + 1}`), ...(q.far ? [q.far] : []), ...(q.hold ? [`heavy-${q.name}-hold.${q.world}.1`] : [])]; };
+export const files = (f) => { const q = family(f); if (!q) return [f]; return [...Array.from({ length: q.n }, (_, i) => `heavy-${q.name}.${q.world}.${i + 1}`), ...(q.far && q.world === 'B' ? [q.far] : []), ...(q.hold ? [`heavy-${q.name}-hold.${q.world}.1`] : [])]; };
 // the file for this moment: far, or a near version that is not the one before
-export const version = (q, dist = 0, r = Math.random()) => { if (dist >= .7 && q.far && q.world === 'B') return q.far; const n = q.world === 'A' ? 2 : 4, was = last.get(q.key) ?? -1; let i = Math.floor(r * (was < 0 ? n : n - 1)); if (was >= 0 && i >= was) i++; last.set(q.key, i); return `heavy-${q.name}.${q.world}.${i + 1}`; };
+export const version = (q, dist = 0, r = Math.random()) => { if (dist >= .7 && q.far && q.world === 'B') return q.far; const was = q.n > 1 ? last.get(q.key) ?? -1 : -1; let i = Math.floor(r * (was < 0 ? q.n : q.n - 1)); if (was >= 0 && i >= was) i++; last.set(q.key, i); return `heavy-${q.name}.${q.world}.${i + 1}`; };
 // a cue without a distance: a quiet one is far away
 export const away = (level, dist) => dist ?? (level < .3 ? .75 : level < .5 ? .5 : level < .65 ? .25 : 0);
 
