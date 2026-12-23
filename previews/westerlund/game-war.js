@@ -5,6 +5,7 @@ import { chance, might, mind, bring, answer, hunt, spot, rocks, fuel, think, ton
 import { STYLE, HULLS, WAR, PROVOKED, TURN, HOPDAYS, COST } from './intel-data.js';
 import { PARTS } from './parts.js';
 import { rel, pair } from './game-core.js';
+import { EDGE } from './game-stars.js';
 // every number is a sample. KG: kg of plate for one unit of metal of intel-data.js: a ship of 60,000 t costs 60 units, so 60,000 t. NEVKG: kg of nevenite for one unit of a hop there (2.4 kg for 1,000 t, parts.js, and one unit for 60,000 t)
 export const KG = 1e6, NEVKG = 144, SHARE = { plate: .85, parts: .1, supplies: .05 };
 export const MINE = { plate: 1.2e6, parts: 2.8e5, fuel: 5e5, supplies: 2.5e5, nevenite: 520, most: 8, full: { plate: 1.2e9, parts: 1.6e8, fuel: 2e8, supplies: 1e8, nevenite: 4e5 } }; // kg in a day for one miner that works 1 day in 10 for the war (the rest of what build.js lets it dig feeds the towns). nevenite: for each unit of the place, by the whole station. full: a store that takes no more
@@ -35,11 +36,13 @@ class Staff { // what one step needs. It lives for one day and is never saved
   held(f) { return Object.keys(this.w.places).filter((p) => this.w.places[p].own === f); }
 
   // ---- the roads of the fleets: from place to place, never through a gate (a fleet does not trust them)
-  near(p) { return (this.net ??= Object.fromEntries(this.sites().map((a) => [a, this.sites().filter((b) => b !== a && this.gap(a, b) < .72 * 4.5e12)])))[p]; }
+  // places at one body are neighbours, and so are those of two bodies that one hop joins. A body that is too far from all others is joined to the next one: there the fleet makes more hops. Never from one star to another: that needs a gate
+  near(p) { return (this.net ??= this.roads())[p]; }
+  roads() { const L = this.sites(), N = Object.fromEntries(L.map((a) => [a, []])), on = (a, b) => this.w.places[a].system === this.w.places[b].system, join = (a, b) => { N[a].push(b); N[b].push(a); }; L.forEach((a, i) => { for (const b of L.slice(i + 1)) if (on(a, b) && this.gap(a, b) < .72 * EDGE) join(a, b); }); for (const y of new Set(L.map((p) => this.w.places[p].system))) for (;;) { const all = L.filter((p) => this.w.places[p].system === y), seen = new Set([all[0]]); for (const a of seen) for (const b of N[a]) seen.add(b); const rest = all.filter((p) => !seen.has(p)); if (!rest.length) break; let best = null; for (const a of seen) for (const b of rest) if (!best || this.gap(a, b) < best[0]) best = [this.gap(a, b), a, b]; join(best[1], best[2]); } return N; }
   sites() { return Object.keys(this.w.places).filter((p) => this.w.places[p].site != null); }
   gap(a, b) { const p = this.w.places[a].pos, q = this.w.places[b].pos; return Math.hypot(p[0] - q[0], p[2] - q[2]); }
-  path(a, b) { if (a === b) return [a]; const D = { [a]: 0 }, P = {}, open = [a]; while (open.length) { open.sort((u, v) => D[u] - D[v]); const c = open.shift(); if (c === b) break; for (const n of this.near(c)) { const d = D[c] + 1 + this.gap(c, n) / 4.5e14; if (d < (D[n] ?? Infinity)) { D[n] = d; P[n] = c; open.push(n); } } } const l = [b]; while (l[0] !== a) { if (!P[l[0]]) return [a]; l.unshift(P[l[0]]); } return l; }
-  hops(a, b) { return this.path(a, b).length - 1; }
+  path(a, b) { if (a === b) return [a]; const D = { [a]: 0 }, P = {}, open = [a]; while (open.length) { open.sort((u, v) => D[u] - D[v]); const c = open.shift(); if (c === b) break; for (const n of this.near(c)) { const d = D[c] + Math.max(1, Math.ceil(this.gap(c, n) / (.72 * EDGE))) + this.gap(c, n) / 4.5e14; if (d < (D[n] ?? Infinity)) { D[n] = d; P[n] = c; open.push(n); } } } const l = [b]; while (l[0] !== a) { if (!P[l[0]]) return null; l.unshift(P[l[0]]); } return l; } // null: no road
+  hops(a, b) { const l = this.path(a, b); return l ? l.length - 1 : Infinity; }
 
   // ---- goods
   dig() {
@@ -48,7 +51,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       if ((s.nevenite || 0) < MINE.full.nevenite) { const n = x.dig(p, 'nevenite', P.nev * MINE.nevenite * W.hp); if (n) x.make(p, 'nevenite', n, 'mine'); }
       if (W.hp < 1 && W.last + 5 < w.day) { const plate = OUTPOST * SCARS; if (x.use(p, 'plate', plate, 'repair')) W.hp = Math.min(1, W.hp + SCARS * (STYLE[P.own]?.fast || 1)); } if (W.hp >= .999) W.hp = 1; }
     // convoys bring what an outpost has to the capital, one trip for each 4 days and hop. Enemies on the road stop them
-    if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own; if (!f || p === this.home(f) || this.path(p, this.home(f)).slice(1, -1).some((q) => this.block(q, f))) continue; let room = CARRY / Math.max(1, this.hops(p, this.home(f))); for (const g of ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const kg = Math.min(room, (w.places[p].store[g] || 0) * .8); if (kg > 1) { x.move(p, this.home(f), g, kg); room -= kg; } } }
+    if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own; if (!f || p === this.home(f) || !this.path(p, this.home(f)) || this.path(p, this.home(f)).slice(1, -1).some((q) => this.block(q, f))) continue; let room = CARRY / Math.max(1, this.hops(p, this.home(f))); for (const g of ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const kg = Math.min(room, (w.places[p].store[g] || 0) * .8); if (kg > 1) { x.move(p, this.home(f), g, kg); room -= kg; } } }
   }
   block(p, f) { return Object.values(this.my.fleets).some((m) => m.at === p && this.enemy(m.f, f)); }
 
@@ -69,14 +72,14 @@ class Staff { // what one step needs. It lives for one day and is never saved
   }
 
   // ---- fleets on their way
-  send(m, to, task, more = {}) { const go = this.path(m.at, to); if (go.length < 2 && to !== m.at) return false; const kg = fuel(this.force(m), go.length - 1) * NEVKG * 2; if (!this.x.use(this.home(m.f), 'nevenite', kg, 'jump')) return false; m.route = go.slice(1); m.task = task; m.until = this.w.day; m.goal = to; m.met = false; Object.assign(m, more); const S = STYLE[m.f]; m.mask = this.r() < S.mask ? (sum(m.ships, (s) => tonnes(ship(this.w, s))) > 9e4 && this.r() < .5 ? 'less' : 'more') : null; return true; }
+  send(m, to, task, more = {}) { const go = this.path(m.at, to); if (!go || go.length < 2 && to !== m.at) return false; const kg = fuel(this.force(m), go.length - 1) * NEVKG * 2; if (!this.x.use(this.home(m.f), 'nevenite', kg, 'jump')) return false; m.route = go.slice(1); m.task = task; m.until = this.w.day; m.goal = to; m.met = false; Object.assign(m, more); const S = STYLE[m.f]; m.mask = this.r() < S.mask ? (sum(m.ships, (s) => tonnes(ship(this.w, s))) > 9e4 && this.r() < .5 ? 'less' : 'more') : null; return true; }
   move(m) {
     const { w, x, my, r } = this; if (m.next) { if (!m.ships.every((s) => w.ships[s].at === m.next)) return; m.at = m.next; m.next = null; m.until = w.day + HOPDAYS - 1; const a = r() * 6.283, d = 5000 + r() * 65000; m.spot = [Math.round(Math.cos(a) * d), Math.round(Math.sin(a) * d)]; m.fresh = true; m.seen = []; return; }
     if (m.task === 'home' || m.until > w.day) return; if (m.f === 'xft') { for (const s of m.ships) x.scrap(s); delete my.fleets[m.id]; return; }
     if (m.route.length) { m.next = m.route.shift(); for (const s of m.ships) x.go(s, m.next, 1); m.at = null; return; }
     const H = this.home(m.f); if (m.at === H) { m.task = 'home'; m.mask = null; m.prey = null; m.ready = w.day + 3; return; }
     const own = w.places[m.at].own; if (m.task === 'raid' && own && this.enemy(m.f, own) && this.raid(m, own)) { m.until = w.day + 2; return; } // it stays as long as there is something to break
-    m.route = this.path(m.at, H).slice(1); m.task = 'back'; m.goal = H;
+    m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H;
   }
   // a raid with nobody in the way: the fort answers first, then the raiders break the station and take what they can carry
   raid(m, own) {
@@ -90,7 +93,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   }
   fight(p, A, B) {
     const { w, x, my } = this, who = [A, B], sides = who.map((m) => m.ships.filter((s) => w.ships[s].state === 'fit')), was = who.map((m, k) => sides[k].map((s) => ({ ...ship(w, s), packs: [...w.ships[s].mods] }))), e = x.clash(sides, p); A.fought = B.fought = w.day; A.met = B.met = true; if (!e) return; const T = w.places[p].tags; if (!T.includes('war:front')) my.front[p] = w.day + 40;
-    who.forEach((m, k) => { const foe = who[1 - k], lost = m.ships.filter((s) => e.lost.includes(s)), keep = m.ships.filter((s) => !e.lost.includes(s)); m.ships = keep; if (m.f !== 'xft') { my.hit[m.f] = { ...my.hit[m.f], [foe.f]: w.day }; this.report(m, foe, p, was[1 - k], keep.length, lost); } if (!keep.length) { delete my.fleets[m.id]; return; } if (m.f !== 'xft' && e.won !== k && p !== this.home(m.f)) { m.route = this.path(p, this.home(m.f)).slice(1); m.task = 'back'; m.until = w.day + 1; m.goal = this.home(m.f); } });
+    who.forEach((m, k) => { const foe = who[1 - k], lost = m.ships.filter((s) => e.lost.includes(s)), keep = m.ships.filter((s) => !e.lost.includes(s)); m.ships = keep; if (m.f !== 'xft') { my.hit[m.f] = { ...my.hit[m.f], [foe.f]: w.day }; this.report(m, foe, p, was[1 - k], keep.length, lost); } if (!keep.length) { delete my.fleets[m.id]; return; } if (m.f !== 'xft' && e.won !== k && p !== this.home(m.f)) { m.route = (this.path(p, this.home(m.f)) || [p]).slice(1); m.task = 'back'; m.until = w.day + 1; m.goal = this.home(m.f); } });
     // the side that holds the field cuts up the wrecks of the other one
     if (e.won != null) { const m = who[e.won], H = m.f === 'xft' ? null : m.ships[0]; if (H) for (const s of e.lost.filter((q) => sides[1 - e.won].includes(q))) if (this.r() < .6) { x.make(H, 'plate', Math.min(4e6, tonnes(ship(w, s)) * 100), 'wreck'); my.cut.push(s); } }
   }
@@ -150,7 +153,7 @@ export default {
     for (const f of my.fs) for (const m of S.of(f)) if (m.at === S.home(f)) for (const s of m.ships) for (const g of Object.keys(w.ships[s].hold)) x.move(s, m.at, g, w.ships[s].hold[g]); for (const s in w.ships) if (w.ships[s].state === 'wreck' && w.day - w.ships[s].since > 60 && w.ships[s].own !== 'me') x.scrap(s); for (const p in my.front) if (my.front[p] <= w.day) delete my.front[p]; if (w.day % 30 === 0) for (const f of my.fs) x.pay(null, f, 6e4 * S.held(f).length, 'taxes'); void COST; S.done();
   },
   // eyes: who sees what happens at a place. hops: jumps of a fleet between two places
-  asks: { eyes: (w, my, { at }) => [...(my.works[at] && w.places[at].own ? [{ f: w.places[at].own, what: 'station', sees: PARTS.array.sees * my.works[at].hp, at: [0, 0] }] : []), ...my.probes.filter((q) => q.site === at).map((q) => ({ f: q.f, what: 'probe', sees: q.sees, at: q.at })), ...Object.values(my.fleets).filter((m) => m.at === at && m.f !== 'xft').map((m) => ({ f: m.f, what: 'fleet', sees: PARTS.sensor.sees, at: m.spot }))], hops: (w, my, { from, to }) => new Staff(w, my, { r: () => 0 }).hops(from, to),
+  asks: { eyes: (w, my, { at }) => [...(my.works[at] && w.places[at].own ? [{ f: w.places[at].own, what: 'station', sees: PARTS.array.sees * my.works[at].hp, at: [0, 0] }] : []), ...my.probes.filter((q) => q.site === at).map((q) => ({ f: q.f, what: 'probe', sees: q.sees, at: q.at })), ...Object.values(my.fleets).filter((m) => m.at === at && m.f !== 'xft').map((m) => ({ f: m.f, what: 'fleet', sees: PARTS.sensor.sees, at: m.spot }))], hops: (w, my, { from, to }) => { const n = new Staff(w, my, { r: () => 0 }).hops(from, to); return Number.isFinite(n) ? n : null; },
     fleets: (w, my, { at }) => Object.values(my.fleets).filter((m) => m.at === at && (m.task !== 'home' || at !== my.home[m.f])).map((m) => ({ id: m.id, f: m.f, ships: [...m.ships], task: m.task })), guard: (w, my, { at }) => Object.values(my.fleets).filter((m) => m.at === at && m.task === 'home').flatMap((m) => m.ships), works: (w, my, { at }) => my.works[at] || null, front: (w, my, { at }) => at in my.front },
   // the player knows who holds what, where fights were, and who fights whom. Fleets only where the player is (game-me.js)
   view: (w, my) => ({ front: Object.keys(my.front), wars: my.fs.flatMap((a, i) => my.fs.slice(i + 1).filter((b) => rel(w, a, b) === 'war').map((b) => [a, b])), power: Object.fromEntries(my.fs.map((f) => [f, Object.keys(w.places).filter((p) => w.places[p].own === f).length])) }),

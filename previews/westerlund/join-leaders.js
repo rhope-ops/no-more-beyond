@@ -13,14 +13,14 @@ import { begin, step, sign, rule, accept, offers, hunts, treaties, turn } from '
 import { CAMPAIGN } from './leaders-data.js';
 import { pass, buy, charge } from './leaders-gates.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
-const KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
+const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
 const worth = (s) => { const h = HULLS[s.hull]; return (STRENGTH[h?.fleet]?.worth ?? 1) * MATCH ** ((h?.cls ?? 0) - 1) * (1 - (s.wear || 0)); }, mine = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && s.state !== 'wreck'), round = (n) => Math.round(n * 1000) / 1000;
 
 // the War that the leaders read, made from the world for one step. It is never saved
 function warOf(w, my, x) {
   const V = w.sys.war, fs = my.C.fs, sites = Object.entries(w.places).filter(([, p]) => p.site != null).map(([i, p]) => ({ i, own: fs.includes(p.own) ? p.own : null, nev: p.nev, metal: p.metal, dust: p.dust, get rocks() { return rocks(p.tags.includes('hide:place') ? 7 : 2, w.seed * 20 + p.site); } })); for (const s of sites) sites[s.i] = s;
   const home = (f) => V?.home[f] ?? null, near = (at) => (at == null ? null : w.places[at]?.site != null ? at : x.near(at, 'place', (p) => p.site != null)), fleets = Object.values(V?.fleets || {}).map((m) => ({ f: m.f, at: m.at, task: m.task, ships: m.ships.filter((s) => HULLS[w.ships[s]?.hull]).map((s) => ({ hull: w.ships[s].hull, packs: [] })) }));
-  return { day: w.day, fs, sites, eyes: [], eyesAt: (at) => (w.places[at] ? x.ask('war', 'eyes', { at }) || [] : []).filter((e) => e.what !== 'fleet').map((e) => ({ ...e, site: at })), fleets, gates: Object.entries(w.places).filter(([, p]) => p.kind === 'gate' && p.link).map(([id, p]) => ({ id, own: fs.includes(p.own) ? p.own : null, link: p.link })), hops: (a, b) => { const p = near(a), q = near(b); return p && q ? x.ask('war', 'hops', { from: p, to: q }) ?? 0 : 0; }, foes: Object.fromEntries(fs.map((f) => [f, new Set(fs.filter((g) => g !== f && rel(w, f, g) === 'war'))])), keeps: new Set(),
+  return { day: w.day, fs, sites, eyes: [], eyesAt: (at) => (w.places[at] ? x.ask('war', 'eyes', { at }) || [] : []).filter((e) => e.what !== 'fleet').map((e) => ({ ...e, site: at })), fleets, gates: Object.entries(w.places).filter(([, p]) => p.kind === 'gate' && p.link).map(([id, p]) => ({ id, own: fs.includes(p.own) ? p.own : null, link: p.link })), hops: (a, b) => { const p = near(a), q = near(b); if (p && p === q) return 0; return (p && q ? x.ask('war', 'hops', { from: p, to: q }) : null) ?? (a == null || !V ? 0 : FAR); }, foes: Object.fromEntries(fs.map((f) => [f, new Set(fs.filter((g) => g !== f && rel(w, f, g) === 'war'))])), keeps: new Set(),
     F: Object.fromEntries(fs.map((f) => [f, { home: home(f), metal: 0, orders: my.orders[f], hit: new Map(Object.entries(V?.hit[f] || {})), K: { fleets: new Map(V?.K[f]?.fleets || []) } }])), log: my.news, ids: my.ids };
 }
 // what the player has: read before, written back after, always through x, so that no credit and no kg comes from nothing
@@ -66,7 +66,8 @@ export default {
     'hunt.given'(w, my, x, e) { if (e.by !== 'leaders' && knows(my, e.to)) run(w, my, x, e.to, (C, war) => { if (!C.me.holds.length) C.me.holds = [e.thing ?? 'thing']; give(C, war, e.to); }); },
     'gate.debt'(w, my, x, e) { if (knows(my, e.faction) && e.credits > 0) { my.C.me.money = 0; charge(my.C, e.faction, e.credits); } },
     // the campaigns
-    'story.begin'(w, my, x, e) { const C = my.C; if (!C.fs.includes(e.faction)) { C.me.of = C.me.sworn = null; my.side = w.me.faction ?? null; return; } C.me.of = C.me.sworn = my.side = e.faction; },
+    'story.begin'(w, my, x, e) { const C = my.C; if (KIND[e.body]) C.me.body = KIND[e.body]; if (e.leaders) C.start = { ...C.start, ...e.leaders }; if (!C.fs.includes(e.faction)) { C.me.of = C.me.sworn = null; my.side = w.me.faction ?? null; return; } C.me.of = C.me.sworn = my.side = e.faction; },
+    'story.end'(w, my, x, e) { if (e.end === 'stay') stay(my.C); }, // from here on the routes of the sandbox are open
     'story.war'(w, my, x, e) { if (knows(my, e.a) && knows(my, e.b)) run(w, my, x, null, (C, war) => sign(C, war, e.a, e.b, 'war')); }, 'story.peace'(w, my, x, e) { if (knows(my, e.a) && knows(my, e.b)) run(w, my, x, null, (C, war) => sign(C, war, e.a, e.b, 'peace')); },
     'story.work'(w, my, x, e) { if (e.work === 'give' && knows(my, e.faction)) run(w, my, x, e.faction, (C, war) => { if (!C.me.holds.length) C.me.holds = ['thing']; give(C, war, e.faction); }); },
     'story.seat'(w, my, x, e) { const f = e.faction; if (!knows(my, f)) return; run(w, my, x, null, (C, war) => { C.me.body = KIND[e.body] || C.me.body; const old = C.mode; C.mode = 'campaign'; for (const k of CAMPAIGN[f]) questStep(C, f, { line: 'story', step: k, binds: k, choice: k === 'seat' ? (['replace', 'apart'].includes(e.how) ? e.how : 'yes') : 'yes' }); const r = seat(C, war, f); C.mode = old; if (!r.ok) x.say('office.lost', { f, why: r.why }); }); },
@@ -79,6 +80,8 @@ export default {
   },
   asks: {
     // may this one go from gate to gate? { ok, toll, why, by }. The world takes the toll with x.pay, or says gate.debt { faction, credits } when the player cannot pay
+    // the short form: how the faction f treats this one at all its gates
+    gate: (w, my, q) => { if (!knows(my, q.f)) return null; const p = pass(my.C, { ...warOf(w, my, { ask: () => null, near: () => null }), gates: [{ id: '*', own: q.f }] }, null, '*', q.who ?? 'me'); return !p.ok ? 'shut' : p.toll ? 'toll' : 'open'; },
     pass: (w, my, q) => pass(my.C, warOf(w, my, { ask: () => null, near: () => null }), q.from ?? null, q.to, q.who ?? 'me'),
     seat: (w, my, q) => (knows(my, q.faction) ? (q.own && my.C.me.of !== q.faction ? { ok: false, why: 'They are not your people.' } : could(my.C, q.faction, q)) : { ok: false, why: 'They are not here.' }),
     stance: (w, my, q) => (knows(my, q.f) ? stance(my.C, q.f) : null), open: (w, my, q) => open(my.C, q.f, q.what), price: (w, my, q) => (knows(my, q.f) ? priceOf(my.C, q.f) : null), hunts: (w, my) => hunts(my.C), orders: (w, my, q) => my.orders[q.f] ?? null, treaty: (w, my, q) => treaties(my.C, q.a, q.b), trades: (w, my, q) => trades(my.C, q.a, q.b), fits: (w, my, q) => fits(my.C, q.f, q.kind),
