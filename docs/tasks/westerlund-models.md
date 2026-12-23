@@ -1,5 +1,7 @@
 # Plan: three weak ships are repaired, and the ASI answers one enemy at a time (2026-12-23, second form after review)
 
+**The places for Syrtis Major and Ganymede and all levels below are old:** the inner parts stood in the open. See `westerlund-models-2.md`.
+
 **Order of the Maintainer.** "I change the ships and fleets until both checks pass as they are." No line of any test changes. The rank table (`worth`, MATCH), the hull outlines and the start ship `nmb-P-role5` stay.
 
 **Problem 1: "worth the same is an even fight".** The check takes the first large model of each faction. Two first causes were wrong and are refused: "a great gun fills the shield" (it was luck of 24 seeds: .58, with other seeds .19) and "the lance is weak" (the trial had made the ship heavier). The clean method: the ship takes ONE group of parts from its sister, 32 to 48 fights with fresh seeds.
