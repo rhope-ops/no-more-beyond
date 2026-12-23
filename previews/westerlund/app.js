@@ -10,7 +10,7 @@ import { ReachPort } from './dock-mma.js';
 import { ShardPort } from './dock-asi.js';
 import { RANKS } from './ranks.js';
 import { Sound, rows as soundRows, bytes } from './show-sound.js';
-import { soundName } from './sound-names.js';
+import { soundTable } from './sound-tab.js';
 import { Show, GROUPS } from './show.js';
 import { dress, UNIT } from './colony.js';
 import { paintShip, bare } from './livery.js';
@@ -24,7 +24,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { putRef } from './scale-bar.js';
-import { FLEETS, SHELVES, catalog, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, SOUNDS, wasKey } from './data.js';
+import { FLEETS, SHELVES, catalog, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, wasKey } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const [k, v] of Object.entries(props.attr || {})) e.setAttribute(k, v); e.append(...kids.filter((x) => x != null)); return e; };
@@ -95,7 +95,7 @@ const NS = () => (alone() ? sizes().map((_, i) => String(i + 1)) : inType().map(
 const cells = () => NS().map((n, i) => ({ id: SETS_(S.kind)[0], c: key(n), n, x: i % wide(), y: Math.floor(i / wide()) }));
 
 const COUNT = { 'f2-mma': ['kills', 'Confirmed kills', 'A ship of the Reach gets warpaint only after a confirmed kill in combat: one ring round the body for each kill. From 5 kills on it has the full paint of its pilot', [0, 1, 4, 12, 38]], 'f2-spc': ['raids', 'Ships robbed', 'The Spacers paint one small ship for each ship that they robbed or took, in the shape and color of its faction', [0, 1, 4, 11, 27]] };
-const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite });
+const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, inside: S.inside, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite });
 const rows = () => Math.max(1, ...cells().map((q) => q.y + 1)), half = () => (shown.length < 6 ? shown.length : Math.ceil(shown.length / 2)); // half: models in the left column of the view of true sizes
 const real = (f, id, c) => { const q = id === 'N' && catalog(f.slice(3))[c.slice(3) - 1]; return q ? [q.set, q.key] : [id, c]; }; // the model behind a number of the catalog
 const shipKey = (f, id, c) => { const [s, k] = real(f, id, c); return `fleet2-${f.slice(3)}-${s}-${k}`; };
@@ -358,7 +358,15 @@ const secs = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart
 // form: 'full' is a complete track, without it the piece is a sketch. version 2 was made after the notes on version 1, which stays beside it
 function piece(m, title, label, d) { const n = m.version > 1 && !m.part ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`), el('p', { textContent: `${m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }
 fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replaceChildren(...CUES.map(([id, title, sub]) => el('div', { className: 'cue' }, el('div', {}, el('h3', { textContent: title }), el('p', { textContent: sub })), ...(M.some((x) => x.cue === id && x.form !== 'full') ? DIRECTIONS : []).map(([d, dn]) => { return el('div', { className: 'pieces' }, ...M.filter((x) => x.cue === id && x.form !== 'full' && DIR_SLUG[x.direction] === d && !OUT.has(`music-${id}-${d}${x.version > 1 ? `-${x.version}` : ''}`)).map((m) => piece(m, title, dn, d))); }), ...M.filter((x) => x.cue === id && x.form === 'full').map((m) => el('div', { className: 'whole' }, piece(m, title, m.part || 'Full track', 'full')))))); paint(); noteSync(); }).catch(() => { $('#cues').textContent = 'The music is not on this page yet.'; });
-soundRows().then((X) => { $('#fx').replaceChildren(...SOUNDS.flatMap(([g, head]) => { const l = [...new Set(X.filter((x) => (x.group || '') === g).map((x) => x.sound))].sort((a, b) => /^heavy/.test(b) - /^heavy/.test(a)); if (!l.length) return []; const box = el('details', { open: g === SOUNDS[0][0] }, el('summary', {}, el('h2', { textContent: `${head} (${l.length})` })), ...l.map((s) => { const L = X.filter((x) => x.sound === s), t = soundName(L[0].title); return el('div', { className: 'fx' }, el('h3', { textContent: t }), ...[['A', 'Your hull'], ['B', 'Film']].map(([w, wn]) => el('div', { className: 'world' }, el('h4', { textContent: wn }), ...L.filter((x) => x.world === w && !OUT.has(`sfx-${s}-${w}${x.version}`)).map((x) => { const key = `sfx-${s}-${w}${x.version}`; return el('div', { className: x.round > 1 ? 'v new' : 'v' }, player(cut(x.file), x.idea.split(/[:;]/)[0], '', `${t}, ${wn}, version ${x.version}: ${x.idea}`), rate(key, `${t} ${wn} ${x.version}`)); })))); })); return [box]; })); paint(); }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
+function soundList() {
+  return soundRows().then((X) => {
+    const first = !$('#fx details'), open = new Set($$('#fx details[open]').map((d) => d.dataset.head)), takes = (r, l) => el('div', { className: 'takes' }, ...(l.length ? l.map(([n, f]) => player(cut(f), n, '', `${r.name}, ${n}`)) : [el('span', { textContent: 'No old sound' })]));
+    $('#fx').replaceChildren(...soundTable(X, S.inside).map((q) => el('details', { open: first ? q.open : open.has(q.head), attr: { 'data-head': q.head } }, el('summary', {}, el('h2', { textContent: `${q.head} (${q.rows.length})` })), ...q.rows.map((r) => el('div', { className: 'fx' }, el('div', {}, el('h3', { textContent: r.name }), el('p', { textContent: r.idea })), takes(r, r.now), takes(r, r.old), rate(r.key, r.name))))));
+    for (const b of $$('#ears button')) b.setAttribute('aria-pressed', !!S.inside === (b.dataset.in === '1')); paint();
+  }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
+}
+for (const b of $$('#ears button')) b.onclick = () => { S.inside = b.dataset.in === '1'; au.pause(); stop(); keep(); soundList(); };
+soundList();
 
 // The screen's own rate, from about 12 empty frames before the first ship is built
 if (!dead && !document.hidden) await new Promise((r) => { const g = []; let l = 0, over = false; setTimeout(() => { over = true; r(); }, 700); const f = (t) => { if (over) return; if (l) g.push(t - l); l = t; if (g.length < 12) requestAnimationFrame(f); else { Q.refresh = Math.max(4, Math.min(34, g.sort((x, y) => x - y)[3])); settle(); r(); } }; requestAnimationFrame(f); });
