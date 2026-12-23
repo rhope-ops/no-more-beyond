@@ -3,7 +3,7 @@
 // No text says which came first. Not on the page until the Maintainer has chosen. Unit in the shaders: about half of the length of the ship.
 import { THREE, V, orbit } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
-import { field } from './hero-demis.js';
+import { field } from './demi-field.js';
 import { globe } from './home-demis.js';
 
 // what all three share: how a ray meets the ship, its skin and its light. A ship gives: float shape(vec3 p, float px) and vec4 skin(vec3 p, float px): x tone 0..1, y how deep in an opening, z how worn

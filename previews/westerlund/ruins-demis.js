@@ -3,7 +3,7 @@
 // Not on the page until the Maintainer has chosen. Unit: metres, so people and ships stand in them at their true size.
 import { THREE, V, orbit, rnd, stone } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
-import { field } from './hero-demis.js';
+import { field } from './demi-field.js';
 import { Crew, figure } from './body.js';
 
 const BASE = `float lens2(vec2 q,float a,float b){float R=(a*a+b*b)/(2.*b);return length(vec2(q.x,abs(q.y)+R-b))-R;}float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}

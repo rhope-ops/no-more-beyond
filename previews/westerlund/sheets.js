@@ -32,6 +32,7 @@ export const SHEETS = {
   'raid': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'reach': 'c1 l1 a1',
   'research': 'c1 l1 a1',
+  'ring': 'c1 l1 a1 l2 a2',
   'scales': 'c1 l1 a1 l2 a2 c3 l3 a3',
   'shields': 'l1 a1 c2 l2 a2 l3 a3',
   'sky': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
