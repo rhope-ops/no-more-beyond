@@ -8,7 +8,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 - **Crew, robots, Precursor things, ports and scenes:** see "The scenes and the people" below.
 - **How:** one judge (Claude) looked at the pictures. It is an opinion, not a measurement. Some bare shapes of the Navy, the CNG and the Xenoforms can be intended.
 - **Result:** 91 models with a doubt: 34 high, 53 medium, 4 low. 25 of them show it also from far.
-- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the 34 models that had no draft at the audit, 12 on each (20 of them have one now), the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-7.jpg`: 77 of the 78 models with a draft, today and draft side by side, same camera.
+- **Pictures:** `previews/westerlund/stills/new/audit-1.jpg` to `audit-3.jpg`, the 34 models that had no draft at the audit, 12 on each (25 of them have one now), the far view in the corner. `toy-drafts.jpg` and `audit-drafts-1.jpg` to `-8.jpg`: 82 of the 83 models with a draft, today and draft side by side, same camera.
 
 | Model | Key | What is wrong | How sure | Also from far | Draft | Sheet |
 |---|---|---|---|---|---|---|
@@ -38,11 +38,11 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Counterexample | uic-R-role2 | Flat faces: a white box with blank strips | high | yes | yes | toy-drafts |
 | Free of Charge | uic-R-role6 | Wrong scale: containers like drawers | high |  | yes | toy-drafts |
 | Field Season | uic-R-role7 | Repeated boxes: an empty shelf of equal cells | high | yes | yes | toy-drafts |
-| The Remainder | xft-A-craft2 | Repeated boxes and a rock with flat faces | high |  | yes | audit-drafts-2 |
-| Carry the One | xft-A-craft3 | Flat faces: smooth blocks, a rock without craters | high | yes | yes | toy-drafts |
+| The Remainder | xft-A-craft2 | Repeated boxes and a rock with flat faces | high |  | yes | audit-drafts-8 |
+| Carry the One | xft-A-craft3 | Flat faces: smooth blocks, a rock without craters | high | yes | yes | audit-drafts-8 |
 | The Removed Third | xft-A-ship2 | Repeated boxes: a wall of the same brick | high |  | yes | toy-drafts |
-| The Nearest Zero | xft-R-role1 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-4 |
-| Folded Twice | xft-R-role3 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-5 |
+| The Nearest Zero | xft-R-role1 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-8 |
+| Folded Twice | xft-R-role3 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-8 |
 | The Idle Proof | xft-R-role4 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-5 |
 | Interval | xft-R-role5 | Repeated boxes: towers of the same tile | high | yes | yes | toy-drafts |
 | The Slow Equal | xft-R-role6 | Repeated boxes: the brick surface | high |  | yes | audit-drafts-5 |
@@ -59,7 +59,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Lamplight | gfd-B-station1 | Wrong scale: very large half-round windows in the wheel | medium |  | yes | audit-drafts-6 |
 | Victualling Yard | gfd-B-station2 | Wrong scale: very large windows; empty square rings | medium |  | yes | audit-drafts-6 |
 | Concourse | gfd-B-station3 | Wrong scale: very large windows in two wheels | medium |  | yes | audit-drafts-6 |
-| Royal Assent | gfd-D-def2 | Flat faces: large plain sails | medium | yes |  | audit-1 |
+| Royal Assent | gfd-D-def2 | Flat faces: large plain sails | medium | yes | yes | audit-drafts-8 |
 | Full Dress | gfd-R-role12 | Flat faces: smooth blue and gold limbs, like plastic | medium | yes | yes | audit-drafts-6 |
 | Ganymede | jsn-A-ship2 | Flat faces: a bare block with a hole | medium |  | yes | audit-drafts-4 |
 | Jupiter Ascending | jsn-A-ship3 | Flat faces: bare beams | medium |  | yes | audit-drafts-4 |
@@ -77,7 +77,7 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Head Office | nmb-B-station3 | Wrong scale: very large equal windows | medium |  | yes | audit-drafts-3 |
 | Cold Call | nmb-P-role13 | Flat faces: few large faces and two plain orange bars | medium |  | yes | audit-drafts-6 |
 | Hundred Cousins | spc-A-ship3 | Repeated boxes: containers in flat colors, as The Co-op | medium |  | yes | audit-drafts-3 |
-| Enough | spc-A-ship4 | Repeated boxes: rows of equal red containers | medium |  |  | audit-2 |
+| Enough | spc-A-ship4 | Repeated boxes: rows of equal red containers | medium |  | yes | audit-drafts-8 |
 | Three Brothers | spc-B-ship1 | Flat faces: smooth barrels with one repeated leaf | medium |  | yes | audit-drafts-7 |
 | Market Day | spc-P-craft4 | Wrong scale: two very large plain containers; they show most from far | medium | yes | yes | audit-drafts-3 |
 | Not For Sale | spc-R-role10 | Repeated boxes: disks of equal squares | medium |  | yes | audit-drafts-7 |
@@ -90,15 +90,15 @@ Asked by the coordinator for the Maintainer: which models still look like a toy,
 | Open Archive | uic-A-ship3 | Wrong scale: containers like drawers | medium |  | yes | audit-drafts-3 |
 | Reading Room | uic-A-station1 | Wrong scale: as nmb-A-station1, white | medium |  | yes | audit-drafts-3 |
 | Visiting Scholar | uic-B-craft1 | Flat faces: a blank door as high as the hull | medium |  | yes | audit-drafts-6 |
-| Long Study | uic-B-ship3 | Wrong scale: a tray of colored boxes | medium |  |  | audit-3 |
+| Long Study | uic-B-ship3 | Wrong scale: a tray of colored boxes | medium |  | yes | audit-drafts-8 |
 | Far Campus | uic-B-station3 | Wrong scale: as nmb-B-station3, white | medium |  | yes | audit-drafts-3 |
-| Seed Count | xft-A-craft1 | Flat faces: large plain boards | medium | yes |  | audit-3 |
-| Second Knot | xft-A-ship1 | Repeated boxes: chains of equal boards | medium |  |  | audit-3 |
-| The Closed Sum | xft-A-station2 | Repeated boxes: equal boards in a ring | medium |  | yes | audit-drafts-4 |
+| Seed Count | xft-A-craft1 | Flat faces: large plain boards | medium | yes | yes | audit-drafts-8 |
+| Second Knot | xft-A-ship1 | Repeated boxes: chains of equal boards | medium |  | yes | audit-drafts-8 |
+| The Closed Sum | xft-A-station2 | Repeated boxes: equal boards in a ring | medium |  | yes | audit-drafts-8 |
 | Held Breath | xft-B-craft3 | Flat faces: a plain brown block for a rock | medium |  | yes | audit-drafts-7 |
 | Uneven Pair | xft-R-role2 | Flat faces: smooth bands and balls | medium |  | yes | audit-drafts-7 |
 | The Open Bracket | xft-R-role8 | Flat faces: a smooth tube with rings, like a toy track | medium |  | yes | audit-drafts-7 |
-| Dust That Counts | xft-R-role9 | Repeated boxes: equal knots of plain blocks | medium |  | yes | audit-drafts-7 |
+| Dust That Counts | xft-R-role9 | Repeated boxes: equal knots of plain blocks | medium |  | yes | audit-drafts-8 |
 | Upper House | cng-P-station1 | Flat faces: a plain dark spike | low |  |  | audit-3 |
 | Ayes and Noes | cng-P-station2 | Flat faces: a plain dark spindle | low |  |  | audit-3 |
 | Full House | spc-P-carrier1 | Repeated boxes: containers in flat colors | low |  | yes | audit-drafts-3 |
@@ -110,7 +110,7 @@ The ten that look most like a toy of the 34 that had no draft. Same switch and s
 
 | Model | Key | What is new | Triangles today | Draft | Change | Time near | Time whole |
 |---|---|---|---|---|---|---|---|
-| Full Dress | gfd-R-role12 | dust, scratches and seams in the paint, dull brass, service strips, a name plate | 22,132 | 22,284 | 0.7 % | -0.7 % | -0.6 % |
+| Full Dress | gfd-R-role12 | dust, scratches and seams in the paint, dull brass, service strips, a name plate | 22,132 | 22,284 | 0.7 % | -0.7 % (before the repair) | -0.6 % (before the repair) |
 | Surveyor 40 | exu-P-role13 | dark noses, steel clamps in place of yellow blocks, lids and marks | 4,048 | 4,368 | 7.9 % | -1.7 % | -0.4 % |
 | Guest Lecture | uic-A-craft1 | a door with a seal, a window, hinges, a lever and rails | 5,548 | 5,644 | 1.7 % | +0.1 % | +0.6 % |
 | Visiting Scholar | uic-B-craft1 | the same door | 11,252 | 11,348 | 0.9 % | not measured | not measured |
@@ -146,6 +146,22 @@ Same switch and same rules. Code: `draft-more.js`. Pictures: `stills/new/audit-d
 - **Not Yet Named** (`jsn-K-colony3`) uses the same slabs, so it gets the plates too: 22,208 to 23,348 triangles (+5.1 %), +0.6 % near and +1.2 % whole.
 - **No draft:** four ships and two stations of The Congress and the three ASI stations. Their smooth bodies are decisions of the Maintainer ("seamless, vertical"; "the original design was fine"). The question is row 5e of the waiting list.
 - **Repair after the review:** the plates on the sides of Still Water were longer than their box and hung in space.
+- NOT RUN: a graphics card, Firefox.
+
+## Drafts of the medium doubts, group 3
+
+The last five. Same switch and same rules. Code: `draft-more.js` and `slab` in `arms-xft.js`. Pictures: `stills/new/audit-drafts-8.jpg`.
+
+| Model | Key | What is new | Triangles today | Draft | Change | Time near | Time whole |
+|---|---|---|---|---|---|---|---|
+| Royal Assent | gfd-D-def2 | craters with soot and newer plates on the armor, panels on the cooling plates | 7,774 | 8,329 | 7.1 % | +2.8 % | +1.9 % |
+| Enough | spc-A-ship4 | the slag wall: old containers of many lengths in two rows, about 70 % have the paint of their family | 184,268 | 191,668 | 4.0 % | -2.3 % | -1.8 % |
+| Seed Count | xft-A-craft1 | uneven plates, some corners broken off, dark roots | 21,040 | 20,728 | -1.5 % | -6.1 % | -3.2 % |
+| Second Knot | xft-A-ship1 | the same | 21,266 | 20,786 | -2.3 % | -4.0 % | -2.5 % |
+| Long Study | uic-B-ship3 | nothing new: the container draft of the first groups already changes its cargo | 52,796 | 51,814 | -1.9 % | -0.5 % | -0.5 % |
+
+- **Eight earlier drafts have the same plates**, so they changed again: The Remainder, Carry the One, Colonnade, The Closed Sum, City of No One, The Nearest Zero, Folded Twice, Dust That Counts. Their new pictures are on `audit-drafts-8.jpg`; older sheets show them before this change. All eight take the same time as today or less.
+- **Time:** same method. Royal Assent was 8 % slower at first, because each long thin tube on the cooling plates has edges that cost time; now there are five wide panels on each side.
 - NOT RUN: a graphics card, Firefox.
 
 ## Drafts of the Precursor gates

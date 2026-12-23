@@ -46,7 +46,6 @@ const DESIGNS = [
   q(W, 'ring-fight', 'A fight over the rings of a gas giant', 'The sky, the light and the rocks come from the hex on the map, so the place is the one that you flew to.', ['sky-ring-fight', ['sky-pairs-fights', 'Twelve places from one star system and its neighbors']]),
   q(W, 'ring-fields', 'Battlefields in the rings: ice, rust and rock', 'Three fields as they look in the playable fight.', [['field-ring-ice', 'Ice'], ['field-ring-rust', 'Rust'], ['field-ring-game', 'In the game']]),
   q(W, 'planet-size', 'Size of planets in the sky', 'A: as large as on the map, about 5 times their true size, so map and sky agree. B: true size, small in the sky.', ['sky-ring-fight'], [['a', 'A As on the map'], ['b', 'B True size']], 'a'),
-  q('Perdition’s Reach', 'reach-same', 'Three ships of Perdition’s Reach now always look the same', 'Polite Knock, Quiet Word and Hangnail had three different forms, because the ship built before them changed them. Now each has one form with the full detail, in the third column.', ['reach-same']),
   q('Scenes', 'scenes', 'A wall of scales and the dock hall of the campaign, made again', 'Both looked like toys: equal squares, plain blocks and blank panes. Today beside the proposal.', ['scene-drafts']),
   q(S, 'sounds', 'Are the new sounds heavy enough?', 'Listen in the tab Sounds: New beside Old, and mark each row there. The free recordings are about 203 MB from two websites that you must allow.', [], [['a', 'A Good'], ['b', 'B Use free recordings'], NONE], 'a', ['sounds', 'Open Sounds']),
 ];
@@ -90,10 +89,11 @@ const RULES = [
   r('menus-move', 'The main menus move in the background all the time', ['Keep', 'Stand still']),
   r('reach-fleet', 'Largest fleet of Perdition’s Reach', ['6 ships', 'Larger']),
 ];
-const models = DRAFTS.map((d) => ({ ...q(`Models: ${FACTION[d.faction] || d.faction}`, `draft-${d.key}`, d.name, `Today: ${d.was}. Proposal: ${d.now}.${d.note ? ` ${d.note}` : ''}`, [[d.key, 'Left: today. Right: the proposal']], null, d.rec || 'y'), key: d.key }));
-const sheets = DRAFTS.length ? [] : [q('Models', 'sheets', 'Models that look like toys, made again: ships, stations, robots and gates', 'Each pair is today on the left and the proposal on the right. This is the short way: one answer for all, and a note for the ones that must stay. Single cards with 3D come here later tonight.', [['sheet-toy', 'The ten worst'], ...[1, 2, 3, 4, 5, 6, 7].map((i) => [`sheet-${i}`, `Sheet ${i} of 7`]), ['sheet-gates', 'Precursor gates']])];
-export const PENDING = [...DESIGNS.filter((d) => ![R, S].includes(d.g)), ...sheets, ...models, ...DESIGNS.filter((d) => d.g === S), ...RULES];
-export const drafted = new Set(DRAFTS.map((d) => d.key));
+// the gates are scenes, and the three bodies of Perdition's Reach have changed already: these have a picture only
+const IN3D = (d) => !/^(gate|mma)-/.test(d.key);
+const models = DRAFTS.map((d) => ({ ...q(`Models: ${FACTION[d.faction] || d.faction}`, `draft-${d.key}`, d.name, `Today: ${d.was} Proposal: ${d.now}${d.note ? ` ${d.note}` : ''}`, [[d.key, 'Left: today. Right: the proposal']], null, d.rec || 'y'), key: IN3D(d) ? d.key : null }));
+export const PENDING = [...DESIGNS.filter((d) => ![R, S].includes(d.g)), ...models, ...DESIGNS.filter((d) => d.g === S), ...RULES];
+export const drafted = new Set(DRAFTS.filter(IN3D).map((d) => d.key));
 
 export class PendingPage {
   // el, pick(key), save(key, change), note(key, label), open(tab), turn(key): show this model in 3D, state: S, keep
