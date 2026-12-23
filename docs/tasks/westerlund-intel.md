@@ -1,6 +1,6 @@
 # Plan: intelligence in the Westerlund war (ordered by the Maintainer, 2026-12-22)
 
-Status: version 2, built 2026-12-23. A fresh review of version 1 gave 8 MAJOR findings; all are in the text now. A code review found 4 MAJOR faults (news before its day, a true count too early, ships that nobody saw, ships in a yard that fight); they are fixed and tested in `intel-news.test.mjs`.
+Status: version 2, built 2026-12-23. A fresh review of version 1 gave 8 MAJOR findings; all are in the text now. A code review found 4 MAJOR faults (news before its day, a true count too early, ships that nobody saw, ships in a yard that fight); they are fixed and tested in `intel-news.test.mjs`. A second review found 2 more (a fleet that turns home, one message that tells all); fixed and tested too.
 
 **Outcome.** What a survivor saw changes what its faction builds and where it attacks. Done: the tests below pass, and one page with 3 versions plays a real run: a fight, survivors go home, a refit, a later interception.
 
