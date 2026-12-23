@@ -152,6 +152,10 @@ export const PLOT = { war: .6, shut: .5, per: 1.45, please: .45, heal: .002, at:
 export const GATE = { toll: true, base: 3000, most: 50000, pass: -35, friend: 50, shuts: -.45, opens: -.3, price: 40000, days: 60, right: 365, debt: 180, never: ['mma'] };
 
 // ---- between factions. signs: false = it signs no treaty (the Reach: an assumption)
+// the great structures. will = base + pull * (the motive of the leaders above that of the faction) + aims + sides - weary, from least to 1. All numbers are samples, to be tuned together with the system of the structures
+export const KILO = { base: .87, pull: .5, least: .4, weary: .2, side: .25, race: .08, aims: { name: .08, tech: .05 }, motive: { exu: 'kin', gfd: 'might', nmb: 'profit', uic: 'open', jsn: 'law', cng: 'xeno', mma: 'xeno' }, none: ['spc', 'asi'], never: ['uic', 'spc'], loved: ['uic'], // none: build nothing. never: strike nobody. loved: nobody fears it, its results are public
+  sides: { exu: { order: .2, homes: -.5, hand: .3 }, gfd: { sword: .4, purse: -.6, houses: .3 }, jsn: { shield: -.3, envoys: .3 }, nmb: { salvage: .5, security: -.2, trade: -.4 }, uic: { archive: .6, wards: -.4 }, cng: { openers: .4, keepers: -.3 }, mma: { hungry: -.4, devout: .6 } }, // what each side wants with the goods: above 0 the structure
+  open: 3, honour: .5, worth: .15, fear: .2, sore: .1, sulk: 60, step: .08, fall: .2, blame: .1, hit: .35, taken: .9, share: .35, behind: .08, luck: .05, again: 30 }; // open: the first stage that everybody sees. sulk: days of a quarrel. again: days until a standing order is felt again
 export const PACTS = { each: 5, peace: .02, ally: .42, war: -.4, turn: .02, habit: .05, weary: .045, rest: .985, vassal: .3, tribute: .15, serves: 200, bored: .4, chance: .22, signs: { mma: false } };
 
 // ---- the sides inside a faction: what they want, and what makes them strong. All names are a proposal

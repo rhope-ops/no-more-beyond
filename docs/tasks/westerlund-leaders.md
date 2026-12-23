@@ -79,6 +79,51 @@
 
 **Test.** 40 games in a stand-in with 12 gates: own people, friends and rights pass free, enemies and hunters do not; the toll is higher under leaders who love profit (paired seeds, same gate, other leaders); a new holder has its own rule on the same day; a breach costs trust and starts no war; one debt for each faction; a player whom all hate can still buy a passage in each game from at least one holder; the save stays under 100 KB with 96 gates. In the world: the adapter answers `pass`, with an empty list as long as no gate has a holder.
 
+## Part 4: the leaders and the kilo structures (the Maintainer, 2026-12-23: "their primary goal is to accumulate enough resources to do so")
+
+**Outcome.** The structure of a faction is the first aim of its leaders. How much they give to it, whom they help, whom they fear and what the player in office orders follow from who rules and which side is strong. Done: the tests below pass in a stand-in, and in the world as soon as `join-kilo.js` runs.
+
+**Problem.** The kilo session (plan 1f6bde3) owns goods, stages, the run, strikes, thefts and the ally of the Spacers. It has no person in it: a careful Assembly and a hungry Emperor would build in the same way.
+
+**Designs.** (1) Nothing: the structure takes all that lies above the reserve. (2) One small answer for each faction, worked out from policy, sides and news: how much, against whom, with whom. (3) The leaders plan the whole race. **Choice: 2.** (3) would be a second owner of strikes.
+
+**Shape** (`leaders-kilo.js`, table `KILO`; state `C.kilo`: structures with builder, holder, stage and who was told; ally of the Spacers; shares; quarrels; orders). Repaired after a fresh review (6 MAJOR, all taken in).
+- `x.ask('leaders', 'kilo', { f })` gives { will, spare, aim, shares, by }. will, .4 to 1: the part of what lies above the reserve that goes in. Each faction has a motive of its own (the Federation: glory; the company: profit; the UIC: openness …): a leader with more of it than the faction has on average gives more. A tired faction gives less, a side that wants the goods for something else gives less, a rival that is ahead gives more. A builder with no leader system uses 1.
+- spare: allies, vassals, its lord, partners in a share, and partners in a peace when its leaders have honour. aim: whose structure it wants to break or take first. It is a wish: who strikes whom stays with the kilo session. The ASI spares nobody; when it takes from a partner, that is a betrayal and a war.
+- What a faction knows of others: stage 3 and later is seen by everybody; stages 1 and 2 only when the kilo session says who was told (`kilo.rumour`). They never go into the log, which the player can read.
+- Fear: who has no share in a structure that runs (or nearly runs) makes no NEW alliance with its holder so easily (at most .2). It never breaks a treaty: most treaties stand less than .2 above the line where they break. The UIC is feared by nobody, because its results are public.
+- Quarrels: who holds what a structure lacks and does not sell is less of a friend (.1), who sells is more of one. It counts between those without a treaty only. A strike or a theft by somebody who is known is a push that fades, and between partners a betrayal.
+- `share`: two partners share what one structure finds. It is kept apart from the treaty and ends with it. The player in office who takes it back has broken a word: it costs the player trust, and starts no war.
+- The sides: a stage feeds the sides that wanted the structure, a fall or a false lead feeds the others and hurts the side in the first seat, which can cost that seat by the way that `rise()` has.
+- The Spacers: their choice comes from the kilo session. I sign it as an alliance with a mark: `politics()` leaves it alone, and only this one ends when they choose anew (the treaty from before comes back). The answer gives `likes`, without the bonus of the alliance, so that the choice cannot lock itself. No mark when they are vassals, at war with that faction, or led by the player; a faction that the player leads gets an offer.
+- Decrees: `works` (0 to 1; more than the leaders want makes unrest, less than they want too, again each 30 days), `share`, `spare`.
+- The player's acts at a structure are deeds, said one time (`kilo.deed`). A find brings no hunt.
+
+**What can go wrong**
+- Two owners of one fact: `will` is a wish, the goods stay with the kilo session.
+- `will` can only slow the race: the mean over factions and seeds is .8 or more, and both sessions tune their numbers together, with my answer on.
+- Mass wars: the count of wars and treaties with and without structures is a test.
+
+**Test.** Paired seeds: other leaders, other `will`; the mean; the count of wars with it on and off; fear with and without a share; an early stage that nobody was told changes nothing for others; the choice of the Spacers changes and leaves no trace; unrest above and below; strengths of the sides stay numbers; save and load.
+
+## Part 5: news in the hands of the player (the Maintainer, 2026-12-23: "intelligence must be passed back to a faction … they're blind … selling or giving it to another faction might yield rewards")
+
+**Outcome.** A faction knows only what its own people saw or what somebody told it, and to tell, sell or keep is a choice with a price each way. Done: tests over 20 seeds and more; no path gives credits, trust, rank or a bounty for a deed that nobody told; each choice is the best one in some measured case.
+**Problem.** `news()` sends each deed "for" a faction home by itself (`t.for`, line "the player reports what was done for them"). Checked by reading: this is the only path that needs no witness, no public word and no party. Stations, probes and fleets of a faction are its own people; allies, the Navy and the UIC share what they saw; a victim with survivors tells its own side.
+**Designs.** (1) Only delete that line: blind, but nothing to decide. (2) A list of news items; an item is told to a faction by an act, and goes in as a normal report (`arrive()`), so opinion, promises, routes and hunts work as they are. (3) News as goods on a market. **Choice: 2.** (3) makes a pump.
+**Shape** (`leaders-news.js`, table `NEWS`, state `C.hand`, 60 items at most, the least worth goes first)
+1. Item: { id, d, kind, about, ref, place, size, proof, told: { f: day }, kept: { f: day } }. Kinds: kill, module, drawing, find, place, fleet, xeno, demi. proof 0 to 1: a record of the own guns .7, a witness .8, a wreck or a module 1. A deed makes its item; other systems make items by events (`module.saved`, `lesson`, `find`, `demi.found`, `report` to the player).
+2. worth(f, item) = base of the kind x size x proof x half after some days x (what f knows already: nothing left) x .7 for each other faction that knows x how much f wants it (a kill of its enemy, a fleet of its enemy) x .8 for each item that f bought in 30 days. A drawing asks the research session for its worth.
+3. Acts, at a port of f or in an audience: `report` (own faction or employer: 40 % of the worth and trust), `sell` (all of it, little trust), `give` (no money, most trust). Each item goes to each faction one time. The deed itself then counts by the reasons that exist: who hates the victim is glad, a friend of the victim is not.
+4. Leave out or lie: `part` leaves the ref or the place out (half the worth, the rest stays in hand); `claim` makes a kill larger or gives it another victim (more pay). Each has a chance to come out, more when f gets its own report of the same deed. A lie that is found is the deed `broke`.
+5. Why keep: a lead (nobody else learns the drawing or empties the find), no blame for a deed against a friend, a better price from a rival, and no order: a leader who hears of a module, a Xenoform or a Demiurge thing can want it handed over in 30 days; to refuse costs trust. Why report: pay, trust, the steps of an office that count known deeds, and the faction acts: `news.passed` { id, kind, ref, about, place, to, how, credits } goes to research and war.
+6. How it comes out that the player kept something: crew who talk (the crew session decides who and when, and says `crew.told { person, to, item }`; it asks `kept { f }` for what is there to tell), spies (a small chance each 30 days), a buyer who tells (its allies, or by its nature). Then f learns the item and the new deed `withheld`, as large as the item mattered to f. Only a faction to which the player belongs or that has the player in its pay can blame for it. A sale to its enemy is worse (`sell`).
+7. The view shows for each item: age, proof, who knows it as far as the player can know, a rough price of who is here. Never what a faction knows from its own people: a price of 0 says "we know that".
+8. Tests that play for a faction report at its port: the helper does it with the act, not the rules.
+**Factions among each other (after that):** the same worth decides what a faction sells or keeps from another; today they share all.
+**What can go wrong.** A pump by many small kills: one bounty for each kill, .8 for each more, and size by the worth of the ship. The routes to office become too slow: measured before and after, `pace` test. A save over 100 KB: 60 items of about 150 bytes. A double count: a deed that f knows from its own people brings no pay and no second opinion, because the key is the same.
+**Test.** Nothing told: standing, money, doors and routes equal to a game without the deed, unless a witness was there. Report, sell, give, keep: each wins in one case. Nothing twice. 200 random chains bring no more than the sum of the worths. Kept news comes out in some seeds, and costs more when it mattered more. Save and load.
+
 ## State (2026-12-23)
 
 - Built: part 1 (`leaders.js`, `leaders-know.js`, `leaders-talk.js`, `leaders-rise.js`, `leaders-war.js`) and part 2 (`leaders-sides.js`). Tables: `leaders-data.js`. Tests: `leaders*.test.mjs`; `LEADERS_SEEDS=200` for the long run.
@@ -86,4 +131,5 @@
 - Seams that are agreed: rescue and law send facts to `report()`; the law of the pirates session gives the price on the player (`source.wanted`) and takes a pardon (`source.pardon`); the run session reads `hunts(C)` and decides what the hunters do; the campaigns session calls `questStep()` and `seat()`.
 - `join-leaders.js` joins the leaders to the one world (contract version 2): the standing of the player, treaties, hunts, offices, and leaders as people. The world session adds its line to `game-systems.js`.
 - Open: the war of the world does not read `x.ask("leaders", "orders", { f })` yet, so an order about raids or yards has no effect there; names and traits of the crew session (`source.person`); a screen. All numbers are samples.
+- Part 4 is built (`leaders-kilo.js`), against a stand-in: `join-kilo.js` is not there yet. It hears `kilo.stage | rumour | hit | taken | fall | lead | find | lacks | ally | deed` (fields: top of `leaders-kilo.js`).
 - Part 3, first step, is built: `leaders-gates.js` (pass, toll, shut, passage, decrees). A toll is NOT approved: one switch, `GATE.toll`. Not built: war aims and blockades (they wait for a war that reads `orders`). Built as recommended and not decided: `PACE` (an office takes about twice as long as before), `SPLINTER`, no treaty with the Reach.
