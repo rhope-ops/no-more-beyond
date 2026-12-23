@@ -13,7 +13,7 @@ vec3 deep(float h){return mix(vec3(.045,.150,.165),vec3(.0045,.018,.045),1.-exp(
 // clouds: fronts, cells, and wind that turns them
 float sky0(vec3 x,float px){vec3 w=x*vec3(1.,1.35,1.);w+=.33*(vec3(T(w*.62).g,T(w*.62+.3).g,T(w*.62+.7).g)-.5);w+=.10*(vec3(T(w*1.9).r,T(w*1.9+.3).r,T(w*1.9+.7).r)-.5);float c=oc(w,.75,px)*1.5+od(w,2.2,px)*.95+oc(w,5.6,px)*.55+od(w,14.,px)*.33+oc(w,36.,px)*.21+od(w,92.,px)*.13+oc(w,240.,px)*.08+od(w,640.,px)*.045;return c;}
 float cl(float c){return smoothstep(.10,.52,c);}`;
-const BAND = `uniform vec3 uC;uniform float uR;uniform mat3 uF;const float RR=1.40,WD=.135,AH=.0052,CH=.0034,WL=.021;${LIFE}
+export const BAND = `uniform vec3 uC;uniform float uR;uniform mat3 uF;const float RR=1.40,WD=.135,AH=.0052,CH=.0034,WL=.021;${LIFE}
 const vec3 SUN=vec3(1.,.955,.88)*2.3,AIR=vec3(.20,.42,1.);
 // how much sun comes to a point: the world stands in the way for a part of the ring
 float shade(vec3 p,vec3 L){float b=dot(p,L);return b>0.?1.:smoothstep(.985,1.03,length(p-L*b));}
