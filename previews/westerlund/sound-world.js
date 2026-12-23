@@ -2,6 +2,8 @@
 // The files: tools/music/westerlund_sfx_world.py (list audio/sfx-new.json). sound-cues.js takes WORLD, WORLD_FILMS, WORLD_LEAD and WORLD_SHIPS into its own lists; the words of a line are explained there.
 // Each film has its own sound, with the name of the film: sky-c1, hex-a3. A bed lies under it. '~': heard inside the hull.
 // A film whose clock can jump (a click sets it back) cannot use seconds from the start, so it says itself what happens: ear() for the clock of the film.
+import { ARMS, FLEETS } from './sound-bus.js';
+
 const ELEMENTS = ['sky', 'planets', 'wild', 'hex', 'map', 'hub', 'dock'], NINE = ['c1', 'c2', 'c3', 'l1', 'l2', 'l3', 'a1', 'a2', 'a3'];
 const BEDS = { cab: 'bed-ship', con: 'bed-console', far: 'bed-far' };
 
@@ -29,13 +31,16 @@ const ORDERS = Object.fromEntries([
 ]);
 // The heavy set (tools/music/westerlund_heavy.py; the page picks version and distance in sound-bus.js). It takes the place of the old files under the same names. Third value: seconds of one beat of the loop
 const HEAVY = {
-  ...Object.fromEntries(Object.entries({ rail: 'rail rail2 rail3', spine: 'spine', siege: 'particle particle2 heat', laser: 'laser', launch: 'launch volley', pd: 'pd pop pop2', shield: 'shield shield2', hull: 'hit heavy', impact: 'boom boom2 inside', death: 'broken chain', reactor: 'reactor', charge: 'charge' }).flatMap(([f, l]) => l.split(' ').map((n) => [n, [`heavy-${f}.1`]]))),
+  ...Object.fromEntries(Object.entries({ rail: 'rail rail2 rail3', spine: 'spine', siege: 'particle particle2 heat', laser: 'laser', launch: 'launch volley', pd: 'pd pop pop2', shield: 'shield shield2', hull: 'hit heavy', impact: 'boom boom2 inside', death: 'broken chain', reactor: 'reactor', charge: 'charge',
+    tear: 'shear snap buckle', vent: 'vent', poweroff: 'power power2 seize', ram: 'ram ram2', hatch: 'hatch', fall: 'down down2', glance: 'glance', rock: 'rock rockcrack', keel: 'bendhull', jump: 'jump jump1 jumpbig', plasma: 'plasma plasma2', gravity: 'gfire gfire2', line: 'cut cut2', clamp: 'clamp', unclamp: 'clampoff', plate: 'plate', uiselect: 'select', uiconfirm: 'ack', uicannot: 'cannot', uiwarning: 'warn' }).flatMap(([f, l]) => l.split(' ').map((n) => [n, [`heavy-${f}.1`]]))),
+  ...Object.fromEntries(FLEETS.flatMap((f) => Object.keys(ARMS).map((k) => [`${f}-${k}`, [`heavy-${f}${k}.1`]]))), // exu-rail: the railgun of the Union
+  ...Object.fromEntries(FLEETS.map((f) => [`${f}-drive`, [`heavy-${f}drive.1`]])), thunk: ['heavy-clamp.1', .6], notch: ['heavy-plate.1', .6],
   flak: ['heavy-flak.1', .8, 1.3333], flak2: ['heavy-flak.1', .8, 1.3333], slab: ['heavy-hull.1', .8], laser: ['heavy-laser.1', .8], pop: ['heavy-pd.1', .8], pop2: ['heavy-pd.1', .8], heat: ['heavy-siege.1', .8],
 };
 // the hidden weapons of The Congress and of the Navy in the Ships tab: [name, level, shortest pause in seconds]
 export const WORLD_SHIPS = { 'cng-mouth': ['cng-mouth', .9, .5], 'cng-shut': ['cng-shut', .9, .5], 'jsn-open': ['jsn-open', .9, .5], 'jsn-shut': ['jsn-shut', .9, .5] };
 export const WORLD = Object.fromEntries([...ELEMENTS.flatMap((e) => NINE.map((v, i) => [`${e}-${v}`, [`${e}.${i + 1}`]])), ...Object.entries(BEDS).flatMap(([k, f]) => ['c', 'l', 'a'].map((d, i) => [k + d, [`${f}.${i + 1}`, .8]])), ...Object.entries(CONGRESS), ...Object.entries(CREWS), ...Object.entries(ORDERS), ...Object.entries(HEAVY)]);
-export const WORLD_LEAD = { 'heavy-reactor.1': .52, 'planets.6': .5, 'sky.8': .7, 'wild.7': 1.9, 'sky.5': 1.5 };
+export const WORLD_LEAD = { 'heavy-reactor.1': .52, 'heavy-jump.1': .7, 'planets.6': .5, 'sky.8': .7, 'wild.7': 1.9, 'sky.5': 1.5 };
 
 // the same words again every `step` seconds, for a film without an end (ten minutes)
 const every = (step, from, words, to = 600) => { const l = []; for (let t = from; t < to; t += step) l.push(`${t.toFixed(2)} ${words}`); return l.join('; '); };

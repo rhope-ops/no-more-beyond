@@ -13,7 +13,8 @@ mic() is the small microphone near the gun: the hit overloads it, its gain falls
   python3 tools/music/westerlund_heavy.py --measure FILE.mp3 ...
 
 Versions: B.1 to B.4 near (film), A.1 and A.2 through the own hull. <sound>-far: one far version, mono, dull and long. <sound>-hold: the steady middle of a
-beam or a battery, for a loop. The page picks the version (previews/westerlund/sound-bus.js). Rows go into sfx-new.json. Plan, targets and results:
+beam or a battery, for a loop. The page picks the version (previews/westerlund/sound-bus.js). The guns of a faction (heavy-exurail: WHO and
+KIND) have only the four near versions; far away they use the common one. Rows go into sfx-new.json. Plan, targets and results:
 docs/reviews/2026-12-22-westerlund-heavy-sound-plan.md. Own synthesis: numpy, scipy and ffmpeg; no recordings, nothing from the first game.
 
 --measure: seconds; peak (dBFS); loud (loudest 400 ms, LUFS); hit (dB, loudest 2 ms over the level 50 to 100 ms later); attack (ms from 10% to the loudest 2 ms);
@@ -146,11 +147,11 @@ def heavy(name, title, group, level=(-15, -12.5), hold=False):
 
 
 # ================================================================ the first thirteen
-def gun(h, r, f=128, deep=(84, 30), tau=.16, big=1., scream=1., rough=1., path=((0, 1.5), (.1, 1.05), (.6, .7)), breech=.13, dur=2.6, room=(2.2, 2600, -13), size=1., ms=3, mech=(-8, -11), high=10000):
+def gun(h, r, f=128, deep=(84, 30), tau=.16, big=1., scream=1., rough=1., path=((0, 1.5), (.1, 1.05), (.6, .7)), breech=.13, dur=2.6, room=(2.2, 2600, -13), size=1., ms=3, mech=(-9, -14), high=10000):
     """One heavy gun. All factions use it with other numbers."""
     v = r.uniform(.95, 1.05)
-    h.add(attack(r, ms, high), (-3, 0)); h.add(body(r, f * v, tau * big, .9 * big), (-1, -1.5)); h.add(drop(r, deep[0] * v, deep[1], .32 * big, .06 * big, 1.5 * big), (0, -2))
-    h.add(roar(r, 1.9 * big, path, .003, .27 * big, .05, rough, pitch=f * 1.1), (-10, -1.5 + 20 * np.log10(scream))); h.add(machine(r, 70 / big ** .3), mech, breech * big * r.uniform(.92, 1.08)); h.add(weight(r, 44, .14 * big), (-7, -10), breech * big * 1.02)
+    h.add(attack(r, ms, high), (-3, 2.5)); h.add(body(r, f * v, tau * big, .9 * big), (-1, -1.5)); h.add(drop(r, deep[0] * v, deep[1], .32 * big, .06 * big, 1.5 * big), (0, -2))
+    h.add(roar(r, 1.9 * big, path, .003, .27 * big, .05, rough, pitch=f * 1.1), (-10, -1.5 + 20 * np.log10(scream))); h.add(machine(r, 70 / big ** .3), mech, breech * big * r.uniform(.92, 1.08)); h.add(weight(r, 44, .14 * big), (-9, -14), breech * big * 1.02)
     return h.out(dur, room, size=size)
 
 
@@ -163,7 +164,7 @@ def rail(h, r, hold=False):
 @heavy('heavy-spine', 'Spine gun, heavy', 'weapons', (-13.5, -11.5))
 def spine(h, r, hold=False):
     """The gun that is as long as the ship: the hit, then the whole keel roars, and a second blow comes back from the far end."""
-    h.add(body(r, 61, .4, 1.6), (-3, -5), .30); h.add(drop(r, 58, 24, .7, .2, 2.2), (-3, -6), .31)
+    h.add(body(r, 61, .4, 1.6), (-5, -9), .30); h.add(drop(r, 58, 24, .7, .2, 2.2), (-5, -9), .31)
     return gun(h, r, 88, (70, 25), .22, 2.1, 1.1, 1.1, ((0, 1.6), (.12, .95), (1.6, .5)), .16, 4.6, (3.8, 2000, -11), 2.2, 5)
 
 
@@ -191,14 +192,14 @@ def laser(h, r, hold=False):
 @heavy('heavy-launch', 'Missile launch, heavy', 'weapons')
 def launch(h, r, hold=False):
     """The cell throws it out with one kick, then the engine lights and tears away into the dark."""
-    t0 = .12; h.add(body(r, 92, .13), (0, 0)); h.add(drop(r, 72, 29, .3), (1, -1)); h.add(attack(r, 4, 4500), (-6, 1)); h.add(machine(r, 60), (-5, -9), .05)
+    t0 = .12; h.add(body(r, 92, .13), (0, 0)); h.add(drop(r, 72, 29, .3), (1, -1)); h.add(attack(r, 4, 7000), (-6, 4)); h.add(machine(r, 60), (-5, -9), .05)
     x = roar(r, 2.4, ((0, .8), (.2, 1.15), (2.4, .55)), .02, .62, .25, 1.3, 3.6, 98); n = x.shape[1]; h.add(x, (-10, -3), t0, curve(n, (0, -.1), (2.4, .5)))
     h.add(drive(shaped(wide(n, r, .6), lambda q, s: G_bp(q, np.interp(s, (0, 2.4), (120, 70)), .8), 1024) * np.minimum(1, T(n) / .02) * np.exp(-T(n) / .55), 3), (-5, -8), t0); return h.out(3.4, (2.8, 2200, -12), dip=.35)
 
 
 def round_(r, f):
     """One flak round: short, hard, deep."""
-    h = Heavy('B', r); h.add(attack(r, 2.5, 5500), 0); h.add(body(r, f, .085, .5, 5), 0); h.add(drop(r, 78, 34, .14, .04, .6), 0); h.add(roar(r, .5, ((0, 1.3), (.2, .8)), .002, .07, .01, 1), -8); return h.sum(.6)
+    h = Heavy('B', r); h.add(attack(r, 2.5, 7000), 2.5); h.add(body(r, f, .085, .5, 5), 0); h.add(drop(r, 78, 34, .14, .04, .6), 0); h.add(roar(r, .5, ((0, 1.3), (.2, .8)), .002, .07, .01, 1), -8); return h.sum(.6)
 
 
 @heavy('heavy-flak', 'Flak, heavy', 'defenses', (-15, -12.5), True)
@@ -226,20 +227,20 @@ def pd(h, r, hold=False):
 @heavy('heavy-shield', 'Shield hit, heavy', 'defenses')
 def shield(h, r, hold=False):
     """The field takes it: a huge soft wall is struck, bends, and pushes back with a groan in the chest."""
-    h.add(attack(r, 3, 5000), (-7, 1)); h.add(body(r, 104, .2, 1.1), (0, 0)); h.add(drop(r, 88, 33, .45, .14), (1, -1)); h.add(roar(r, 1.6, ((0, .75), (.12, 1.2), (1.4, .55)), .004, .3, .04, .7, 3, 104), (-9, -5))
+    h.add(attack(r, 3, 7000), (-7, 3)); h.add(body(r, 104, .2, 1.1), (0, 0)); h.add(drop(r, 88, 33, .45, .14), (1, -1)); h.add(roar(r, 1.6, ((0, .75), (.12, 1.2), (1.4, .55)), .004, .3, .04, .7, 3, 104), (-9, -5))
     n = N(1.5); t = T(n); k = 1 + .22 * np.exp(-t / .18); h.add(drive(sum(a * np.cos(2 * np.pi * np.cumsum(f * k) / SR) for f, a in ((147, 1), (220, .7), (330, .4))) * np.exp(-t / .34), 2.4), (-9, -9)); return h.out(2.9, (2.8, 2400, -12), size=1.4)
 
 
 @heavy('heavy-hull', 'Hull hit, heavy', 'defenses', (-14, -12))
 def hull(h, r, hold=False):
     """It is in the armor: tons of plate are struck, bend, and the blow goes through your feet."""
-    h.add(attack(r, 4, 6000), (-3, 1)); h.add(body(r, 98, .19, 1.0, 6), (0, 0)); h.add(drop(r, 74, 28, .4), (1, 0)); h.add(machine(r, 58, 5, 1.6, 1.0), (-2, -3), .004); h.add(roar(r, 1.0, ((0, 1.2), (.3, .7), (1, .5)), .003, .16, .02, 1.2, 3.6, 92), (-10, -6)); h.add(body(r, 66, .16, .8), (-6, -9), .19); return h.out(2.8, (2.2, 2000, -12), size=1.2)
+    h.add(attack(r, 4, 8000), (-3, 3)); h.add(body(r, 98, .19, 1.0, 6), (0, 0)); h.add(drop(r, 74, 28, .4), (1, 0)); h.add(machine(r, 58, 5, 1.6, 1.0), (-2, -3), .004); h.add(roar(r, 1.0, ((0, 1.2), (.3, .7), (1, .5)), .003, .16, .02, 1.2, 3.6, 92), (-10, -6)); h.add(body(r, 66, .16, .8), (-6, -9), .19); return h.out(2.8, (2.2, 2000, -12), size=1.2)
 
 
 @heavy('heavy-impact', 'Missile impact, heavy', 'weapons', (-13.5, -11.5))
 def impact(h, r, hold=False):
     """The warhead: a hard white hit, then fire that rolls over the hull and falls into the deep."""
-    h.add(attack(r, 5), (-2, 2)); h.add(body(r, 84, .26, 1.4, 6), (0, 0)); h.add(drop(r, 76, 25, .6, .1, 2), (1, 0)); h.add(roar(r, 2.4, ((0, 1.35), (.15, .85), (2, .4)), .003, .36, .05, 1.4, 4, 84), (-8, -4)); h.add(body(r, 58, .3, 1.3), (-8, -12), r.uniform(.21, .27)); return h.out(3.8, (3.2, 2000, -11), size=1.6)
+    h.add(attack(r, 5), (-2, 4)); h.add(body(r, 84, .26, 1.4, 6), (0, 0)); h.add(drop(r, 76, 25, .6, .1, 2), (1, 0)); h.add(roar(r, 2.4, ((0, 1.35), (.15, .85), (2, .4)), .003, .36, .05, 1.4, 4, 84), (-8, -4)); h.add(body(r, 58, .3, 1.3), (-8, -12), r.uniform(.21, .27)); return h.out(3.8, (3.2, 2000, -11), size=1.6)
 
 
 @heavy('heavy-death', 'Ship explosion, heavy', 'ships', (-13, -11))
@@ -264,6 +265,202 @@ def charge(h, r, hold=False):
     """Too much power goes into one place: the deck begins to lean, the coils growl upward, and it stops one moment before the shot."""
     d = 1.7; n = N(d); u = T(n) / d; k = np.exp(curve(n, (0, np.log(41)), (d, np.log(98)))); ph = 2 * np.pi * np.cumsum(k) / SR
     h.add(drive(np.sin(ph) + .7 * np.sin(2.01 * ph) + .5 * np.sin(3.02 * ph), 4) * (.15 + .85 * u ** 1.6), (0, -2)); h.add(roar(r, d, ((0, .4), (d, 1.5)), .3, .1, d, .8, 3.4, 96) * (.05 + .95 * u ** 2.2), (-10, -4)); h.add(machine(r, 66, 8), (-5, -7)); h.add(weight(r, 46), (-3, -4)); return h.out(2.2, (1.4, 2200, -16), 1.8, .15)
+
+
+# ================================================================ the guns of each faction: the same weight, another source, pitch and end
+def chord_(r, fs, dur, tau, d=2.6):
+    """Low notes driven into one mass."""
+    n = N(dur); t = T(n); return drive(sum(np.cos(2 * np.pi * f * r.uniform(.997, 1.003) * t + i) * .8 ** i for i, f in enumerate(fs)) * np.minimum(1, t / .003) * np.exp(-t / tau), d)
+
+
+# who: body pitch, scream, roughness, brightness of the edge, path of the roar, room (seconds, brightness, level), grit of the microphone, words
+WHO = {
+    'exu': (112, 1.0, .9, 9000, ((0, 1.35), (.12, 1.0), (.8, .62)), (2.8, 2600, -11), .28, 'The Union: a great gun of a state. A low brass mass stands behind the blow, and the hall is large.'),
+    'jsn': (98, .55, .6, 5500, ((0, 1.0), (.1, .75), (.5, .5)), (.9, 1500, -18), .2, 'The Navy: a gun behind a door. Dark, close and dry; a piston takes the recoil, and then nothing.'),
+    'spc': (134, 1.35, 1.7, 9500, ((0, 1.25), (.2, 1.0), (1.1, .8)), (1.9, 2600, -14), .5, 'Spacers Guild: too much charge in an old barrel. Rough, torn and very loud, and the frame groans under it.'),
+    'nmb': (92, 1.3, 1.1, 10000, ((0, .8), (.12, 1.0), (.55, 1.9)), (2.6, 3200, -12), .32, 'No More Beyond: a small ship with terrible power. The scream goes up, not down, as if something answers.'),
+    'uic': (110, .75, .35, 10000, ((0, 1.6), (.05, 1.1), (.5, 1.0)), (1.5, 3000, -15), .12, 'UIC: exact and clean. One hard straight blow, an open fifth under it, and a controlled end.'),
+    'gfd': (122, 1.05, 1.0, 9000, ((0, 1.5), (.1, 1.0), (.7, .7)), (3.4, 2800, -10), .3, 'The Federation: two barrels as one command. The second blow is a tenth of a second behind, and the empire hears it.'),
+    'mma': (84, 1.6, 2.0, 7000, ((0, 1.1), (.25, .8), (1.3, .38)), (2.4, 1800, -12), .42, "Perdition's Reach: it is not only a gun. A throat the size of a room opens and roars down into the deep."),
+    'cng': (110, .9, .5, 9500, ((0, 1.9), (.03, 1.2), (.4, 1.2)), (1.1, 2400, -17), .16, 'The Congress: many bodies, one thought. Four octaves strike in the same instant and are gone in the same instant.'),
+}
+
+
+def sign(h, r, who, f, big, at=0.):
+    """What nobody else has."""
+    if who == 'exu':
+        h.add(chord_(r, (73, 110, 147, 220), 1.3 * big, .36 * big), -6, at)
+    elif who == 'jsn':
+        h.add(machine(r, 46, 9, .9, .4), -3, at + .055 * big); h.add(weight(r, 40, .1), -5, at + .06 * big)
+    elif who == 'spc':
+        h.add(roar(r, 1.3 * big, ((0, 1.6), (1.2, .9)), .006, .32 * big, .1, 2, 5, f * .75), -5, at); h.add(machine(r, 64, 8, 1.6, 1.1), -8, at + .2 * big)
+    elif who == 'nmb':
+        n = N(.75 * big); x = roar(r, .75 * big, ((0, .55), (.7 * big, 2.0)), .02, .2, .4 * big, .7, 3, 104); h.add(x * np.linspace(.35, 1, x.shape[1]), -7, at + .03)
+    elif who == 'uic':
+        h.add(chord_(r, (110, 165, 330), .8 * big, .17 * big, 1.8), -5, at)
+    elif who == 'gfd':
+        h.add(attack(r, 3), 0, at + .1 * big ** .5); h.add(body(r, f * .93, .14 * big, .8 * big), -2.5, at + .1 * big ** .5)
+    elif who == 'mma':
+        h.add(roar(r, 1.8 * big, ((0, .85), (.2, 1.05), (1.6, .36)), .012, .5 * big, .12, 1.8, 4.5, 88), -4, at); h.add(chord_(r, (55, 82), 1.2 * big, .3 * big), -6, at)
+    elif who == 'cng':
+        n = N(.34 * big); e = np.minimum(1, (n - np.arange(n)) / N(.012)); h.add(chord_(r, (55, 110, 220, 440, 880), .34 * big, .5, 3) * e, -3, at)
+
+
+def arm(who, kind):
+    f, scream, rough, high, path, room, grit, words = WHO[who]
+
+    def make(h, r, hold=False):
+        h.grit = grit; v = r.uniform(.96, 1.04)
+        if kind in ('rail', 'spine'):
+            big = 1. if kind == 'rail' else 1.9; sign(h, r, who, f * v, big)
+            return gun(h, r, f * v / big ** .45, (84 / big ** .3, 30 / big ** .3), .16, big, scream, rough, tuple((t * big, q) for t, q in path), .13, 2.8 if big < 1.5 else 4.6, (room[0] * big ** .5, room[1], room[2]), 1 if big < 1.5 else 2, 3 + big, high=high)
+        if kind in ('laser', 'beam'):  # the field burns: blow, torn roar, floor, end
+            big = 1. if kind == 'laser' else 1.7; d = .62 if kind == 'laser' else 1.7; n = N(d + .4); t = T(n); e = np.exp(-np.maximum(t - d, 0) / .07); sign(h, r, who, f * v, big)
+            h.add(attack(r, 2 + big, high), 3.5); h.add(body(r, 150 * f / 112 / big, .1 * big, .7 * big), 1); h.add(drop(r, 88 / big ** .3, 34 / big ** .3, .22 * big, .05, 1.1 * big), 0)
+            h.add(roar(r, d + .4, tuple((q * d / path[-1][0], 1.25 * g) for q, g in path), .002, .08, d, rough, 3.8, 150 * f / 112), -4 + 20 * np.log10(scream)); h.add(drive(shaped(wide(n, r, .4), lambda q, s: G_bp(q, 1.25 * f / big, .7), 1024), 3) * e, -6); h.add(machine(r, 70 / big, 6), -13, d + .05)
+            return h.out(2.4 if kind == 'laser' else 4.2, (room[0] * big ** .5, room[1], room[2]), size=big)
+        h.add(body(r, 92 * f / 112, .13), 1); h.add(drop(r, 72, 29, .3), 0); h.add(attack(r, 4, high), 4); h.add(machine(r, 58), -10, .06); sign(h, r, who, f * v, 1.)  # the cells of a whole salvo open as one
+        x = roar(r, 2.2, tuple((q * 2.2 / path[-1][0], g) for q, g in path), .02, .55, .2, rough, 3.6, 98 * f / 112); h.add(x, -5 + 20 * np.log10(scream), .11, curve(x.shape[1], (0, -.1), (2.2, .45))); return h.out(3.2, room, dip=.35)
+    make.__doc__ = words
+    return make
+
+
+KIND = {'rail': ('railgun', 'rail'), 'spine': ('spine gun', 'spine'), 'laser': ('laser', 'laser'), 'beam': ('beam', 'siege'), 'cells': ('missile cells', 'launch')}
+for _who in WHO:
+    for _kind, (_word, _) in KIND.items():
+        SOUNDS[f'heavy-{_who}{_kind}'] = (f'{_who.upper()}: {_word}, heavy', 'weapons', (None, -11.7 if _kind in ('spine', 'beam') else -12.8), arm(_who, _kind), 'near', [('B', v) for v in (1, 2, 3, 4)])
+
+
+# ================================================================ everything else that has mass
+@heavy('heavy-clamp', 'Clamp closes, heavy', 'world', (-15, -13))
+def clamp(h, r, hold=False):
+    """Two jaws of ten tonnes shut on the hull, and the whole ship is held."""
+    h.add(attack(r, 3, 4500), (-8, 0)); h.add(machine(r, 47, 6, 1.6, 1.0), (0, 0)); h.add(body(r, 88, .12, .8), (-2, 0)); h.add(drop(r, 66, 27, .3), (0, -2)); h.add(machine(r, 60, 9), (-6, -7), .24); h.add(roar(r, .8, ((0, .7), (.7, .4)), .05, .3, .1, .6, 3, 90), (-16, -13), .28); return h.out(2.4, (2.0, 1900, -13), size=1.3)
+
+
+@heavy('heavy-unclamp', 'Clamp opens, heavy', 'world', (-15, -13))
+def unclamp(h, r, hold=False):
+    """The jaws let go: one deep release, a storm of gas, and the weight is gone from under you."""
+    h.add(attack(r, 2.5, 5000), (-9, -1)); h.add(body(r, 74, .15, .9), (-1, 0)); h.add(drop(r, 58, 24, .45), (0, 0)); h.add(roar(r, 1.6, ((0, 1.2), (.3, .9), (1.5, .5)), .01, .3, .08, .8, 3.2, 90), (-9, -4), .02); return h.out(2.4, (2.2, 2000, -13))
+
+
+@heavy('heavy-tear', 'A module breaks off, heavy', 'ships', (-14, -12))
+def tear(h, r, hold=False):
+    """The frame gives way: it breaks with one blow, then steel as thick as a wall is torn open to the end."""
+    h.add(attack(r, 5, 7500), (-4, 3)); h.add(body(r, 92, .2, 1.1, 6), (0, 0)); h.add(drop(r, 78, 26, .5), (1, -1)); x = roar(r, 1.9, ((0, .7), (.35, 1.35), (1.1, .8), (1.8, .5)), .02, .35, .55, 1.5, 4.4, 78); h.add(x, (-7, -3), .05); h.add(body(r, 64, .24, 1.1), (-3, -5), r.uniform(.62, .74)); h.add(machine(r, 41, 9, 1.8, 1.2), (-4, -7), .7); return h.out(3.6, (2.8, 2100, -11), size=1.6)
+
+
+@heavy('heavy-vent', 'The air goes, heavy', 'ships', (-14, -12.5))
+def vent(h, r, hold=False):
+    """The hull is open: the pressure of a whole deck goes out through one hole, and pulls at everything."""
+    h.add(attack(r, 5, 7000), (-5, 3)); h.add(body(r, 80, .16, 1), (0, 1)); h.add(drop(r, 70, 26, .5), (1, -1)); h.add(roar(r, 3.2, ((0, 1.3), (.3, .95), (3, .5)), .004, .8, .4, 1.1, 3.4, 82), (-6, -3)); n = N(3.2); h.add(drive(shaped(wide(n, r, .6), lambda q, s: G_bp(q, 95, .7), 1024), 3) * np.exp(-T(n) / .9), (-3, -5)); return h.out(3.9, (2.4, 2200, -13), size=1.3)
+
+
+@heavy('heavy-poweroff', 'The power goes, heavy', 'world', (-15, -13))
+def poweroff(h, r, hold=False):
+    """One breaker as large as a man falls open, and all that turned in the ship comes down with a long low growl."""
+    h.add(attack(r, 3, 6000), (-6, 2)); h.add(machine(r, 52, 5, 1.2, .8), (-1, -1)); h.add(body(r, 96, .13, .8), (-1, 0)); n = N(2.4); t = T(n); k = 2 * np.pi * np.cumsum(98 * np.exp(-t / 1.5) + 14) / SR; h.add(drive(np.sin(k) + .7 * np.sin(2.01 * k) + .5 * np.sin(3.02 * k), 4) * np.exp(-t / .8), (-1, -4)); h.add(roar(r, 2.2, ((0, .9), (2, .3)), .02, .6, .1, .5, 3, 88), (-12, -9)); return h.out(3.0, (2.4, 1900, -13), size=1.4)
+
+
+@heavy('heavy-ram', 'Boarding ram, heavy', 'boarding', (-13, -11))
+def ram(h, r, hold=False):
+    """Forty tonnes come through the wall: the blow throws the deck up, and the armour bends round the head of the ram."""
+    h.add(attack(r, 6, 7000), (0, 4)); h.add(body(r, 72, .28, 1.5, 7), (1, 1)); h.add(drop(r, 72, 23, .7, .1, 2), (2, 1)); h.add(machine(r, 44, 8, 2, 1.4), (0, -3), .01); h.add(roar(r, 1.8, ((0, 1.1), (.4, .75), (1.7, .5)), .01, .4, .3, 1.5, 4.4, 74), (-6, -4), .06); h.add(machine(r, 36, 12, 1.6, 1), (-3, -7), .62); return h.out(3.6, (2.6, 1900, -11), size=1.5)
+
+
+@heavy('heavy-hatch', 'Hatch blown, heavy', 'boarding', (-14, -12))
+def hatch(h, r, hold=False):
+    """A charge in a small room: the air is a fist, and then the door comes down flat."""
+    h.add(attack(r, 4), (-2, 4)); h.add(body(r, 112, .14, .8, 7), (0, 1)); h.add(drop(r, 84, 30, .3), (0, -1)); h.add(roar(r, .9, ((0, 1.4), (.2, .8)), .003, .14, .03, 1.2, 4, 105), (-9, -4)); h.add(machine(r, 49, 10, 1.4, .8), (-2, -5), r.uniform(.42, .5)); return h.out(2.6, (1.5, 2400, -11), size=.7)
+
+
+@heavy('heavy-fall', 'The shield falls, heavy', 'defenses', (-13.5, -11.5))
+def shieldfall(h, r, hold=False):
+    """The wall that carried everything breaks: a huge blow, and the field goes down past you like a building."""
+    h.add(attack(r, 5, 8000), (-2, 4)); h.add(body(r, 90, .26, 1.4, 6), (0, 0)); h.add(drop(r, 92, 24, .9, .3, 2.4), (2, 0)); h.add(roar(r, 2.6, ((0, 1.5), (.3, 1.0), (2.4, .35)), .004, .55, .12, 1, 3.8, 98), (-7, -3)); n = N(2.2); t = T(n); k = np.exp(-t / 1.1); h.add(drive(sum(a * np.cos(2 * np.pi * np.cumsum(f * k) / SR) for f, a in ((220, 1), (165, .8), (330, .5))) * np.exp(-t / .6), 2.6), (-7, -8)); return h.out(3.9, (3.2, 2200, -11), size=1.8)
+
+
+@heavy('heavy-glance', 'A round glances off, heavy', 'defenses')
+def glance(h, r, hold=False):
+    """It hits at a flat angle: the plate takes one hard blow, and the round goes away with a torn low howl."""
+    h.add(attack(r, 3, 9000), (-4, 3)); h.add(body(r, 126, .12, .8, 6), (0, 0)); h.add(drop(r, 80, 32, .24), (0, -2)); h.add(machine(r, 72, 4), (-3, -7)); h.add(roar(r, 1.1, ((0, 1.5), (.9, .6)), .01, .22, .08, .7, 3.4, 150), (-11, -4), .02, np.linspace(-.1, .6, N(1.1))); return h.out(2.4, (2.2, 2400, -13))
+
+
+@heavy('heavy-rock', 'Rock breaks, heavy', 'world', (-13.5, -11.5))
+def rock(h, r, hold=False):
+    """A mountain in space splits: the crack goes through it, and the halves grind apart."""
+    h.add(attack(r, 6, 5500), (-3, 3)); h.add(body(r, 62, .3, 1.5, 7), (0, 0)); h.add(drop(r, 64, 22, .8, .14, 2.2), (2, 1)); h.add(roar(r, 2.4, ((0, .95), (.3, .6), (2.2, .38)), .01, .5, .2, 1.4, 4, 72), (-7, -4)); h.add(body(r, 50, .28, 1.3), (-3, -7), r.uniform(.33, .42)); return h.out(3.7, (3.0, 1500, -11), size=2)
+
+
+@heavy('heavy-keel', 'The keel bends, heavy', 'ships', (-15, -13.5))
+def keel(h, r, hold=False):
+    """The whole ship is a bow under load: it groans from end to end, deep and slow, and then it holds."""
+    n = N(3.0); t = T(n); k = np.exp(curve(n, (0, np.log(50)), (1.1, np.log(68)), (3, np.log(44)))) * np.exp(.03 * smooth_noise(n, 5, r)); ph = np.cumsum(k) / SR; saw = sum(np.sin(2 * np.pi * ph * i) / i ** .8 for i in range(1, 14)); e = np.sin(np.pi * np.clip(t / 3, 0, 1)) ** .7
+    h.add(shaped(st(drive(saw, 2.4)), lambda q, s: .5 / (1 + q / 160) + .9 * G_bp(q, 250 + 160 * np.sin(s * 1.1), .4) + .4 * G_bp(q, 900, .4), 2048) * e, (0, 0)); h.add(machine(r, 38, 12, 1.8, 1.4), (-1, -2)); h.add(drop(r, 52, 25, .6), (-2, -4)); h.add(machine(r, 45, 10, 1.6, 1.2), (-6, -8), r.uniform(1.3, 1.6)); return h.out(3.8, (3.2, 1600, -11), size=2)
+
+
+@heavy('heavy-jump', 'Folder jump, heavy', 'world', (-13.5, -11.5))
+def jump(h, r, hold=False):
+    """Space shuts like a vault: the air is drawn in, one blow without any edge of metal, and a wave comes back through the hull."""
+    n = N(.68); u = T(n) / .68; h.add(shaped(wide(n, r, .7), lambda q, s: G_bp(q, 120 * 6 ** (s / .68), .6), 1024) * u ** 2.5, (-8, -7)); h.add(chord_(r, (55, 110, 165), .68, 9) * u ** 2, (-6, -9)); t = .7
+    h.add(attack(r, 6, 7000), (-3, 3), t); h.add(body(r, 66, .3, 1.6, 6), (0, 0), t); h.add(drop(r, 98, 21, 1, .2, 2.8), (2, 1), t); h.add(roar(r, 2.2, ((0, 1.6), (.2, .8), (2, .45)), .004, .45, .06, .8, 3.6, 92), (-9, -5), t); h.add(chord_(r, (82, 123, 247), 2, .5), (-7, -9), t + .05); return h.out(4.6, (4, 2000, -10), size=2.2)
+
+
+@heavy('heavy-plasma', 'Plasma, heavy', 'weapons')
+def plasma(h, r, hold=False):
+    """The coils let go with a clap, and a ball of burning gas as large as a truck rolls away."""
+    h.add(attack(r, 4, 8000), (-3, 3)); h.add(body(r, 100, .18, 1.0, 6), (0, 0)); h.add(drop(r, 80, 28, .4), (0, -1)); x = roar(r, 2.1, ((0, 1.1), (.2, .9), (2, .42)), .006, .5, .15, 1.7, 4.6, 86); h.add(x, (-6, -2), .02, np.linspace(-.15, .45, x.shape[1])); return h.out(3.2, (2.4, 2200, -12))
+
+
+@heavy('heavy-gravity', 'Gravity gun, heavy', 'weapons', (-13, -11))
+def gravity(h, r, hold=False):
+    """The floor falls three octaves. It has no flame and no steel: only weight, and the room is bent round it."""
+    h.add(attack(r, 8, 3500), (-5, 2)); h.add(drop(r, 150, 19, 1.3, .28, 3.6), (3, 3)); h.add(body(r, 52, .5, 2.4, 7), (0, 1)); n = N(2.8); t = T(n); k = np.exp(-t / .9); h.add(drive(sum(np.cos(2 * np.pi * np.cumsum(f * (.25 + .75 * k)) / SR) * a for f, a in ((294, 1), (441, .6), (147, .9))) * np.exp(-t / .8), 3.4), (-8, -4)); h.add(roar(r, 2.6, ((0, 1.7), (1.8, .3)), .01, .6, .1, .5, 3.6, 90), (-12, -7)); return h.out(4.6, (4.5, 1700, -9), size=2.5)
+
+
+@heavy('heavy-plate', 'A heavy part is set down', 'world', (-15.5, -13.5))
+def plate_(h, r, hold=False):
+    """Twenty tonnes meet the frame, exactly flat."""
+    h.add(attack(r, 3, 4000), (-9, -1)); h.add(machine(r, 54, 8, 1.4, .8), (0, 0)); h.add(body(r, 82, .1, .7), (-2, -1)); h.add(drop(r, 60, 29, .26), (0, -2)); return h.out(2.0, (1.9, 1800, -13), size=1.3)
+
+
+@heavy('heavy-line', 'A line parts, heavy', 'boarding', (-15, -13))
+def line_(h, r, hold=False):
+    """A cable as thick as a leg parts under full load: a crack like a gun, and the ship swings free."""
+    h.add(attack(r, 2.5, 9000), (-3, 3)); h.add(body(r, 118, .11, .8, 6), (0, 0)); h.add(drop(r, 76, 30, .3), (0, -2)); h.add(roar(r, 1.2, ((0, 1.6), (.2, 1.0), (1.1, .5)), .005, .24, .05, 1, 3.6, 120), (-10, -4)); h.add(weight(r, 38, .3, 1.2), (-3, -7), .28); return h.out(2.5, (2.2, 2400, -12))
+
+
+def key(name, title, f, level, words, notes=((0, 0),), snap=1.):
+    """The interface: a switch of an armoured console. Short and dry, with a small weight behind each touch. No beep."""
+    def make(h, r, hold=False):
+        h.grit = .12; v = r.uniform(.98, 1.02)
+        for at, up in notes:
+            k = f * v * 2 ** (up / 12); h.add(attack(r, 1.2, 5000), -5 + 20 * np.log10(snap), at); h.add(body(r, k, .045, .3, 2.6), 0, at); h.add(chord_(r, (k * 2, k * 3), .3, .07, 1.6), -6, at); h.add(weight(r, 62, .05, .3), -3, at)
+        return h.out(notes[-1][0] + .55, (.5, 2400, -18), 1.5, .2, size=.5)
+    make.__doc__ = words; SOUNDS[name] = (title, 'interface', (level - 2, level), make, 'near', [(w, v) for w, n in (('A', 2), ('B', 4)) for v in range(1, n + 1)])
+
+
+key('heavy-uiselect', 'Interface: select, heavy', 128, -21, 'A thick key goes down.'); key('heavy-uiconfirm', 'Interface: confirm, heavy', 110, -19.5, 'Two keys, the second a fifth higher: it is locked in.', ((0, 0), (.11, 7)))
+key('heavy-uicannot', 'Interface: not possible, heavy', 87, -19.5, 'A bolt that does not move, two times.', ((0, 0), (.13, -1)), .7); key('heavy-uiwarning', 'Interface: warning, heavy', 98, -17, 'Three hard blows on the hull of the console. You look up.', ((0, 6), (.22, 0), (.44, 6)), 1.4)
+
+
+def engine(who):
+    """The drive of a faction: it lights with a kick, and its hold is an even roar for a loop."""
+    f, scream, rough, high, path, room, grit, words = WHO[who]
+
+    def make(h, r, hold=False):
+        d = 5.0 if hold else 1.9; n = N(d + .6); t = T(n); e = np.exp(-np.maximum(t - d, 0) / .25); h.grit = grit * .6; big = f / 112; p = .78 if who in ('jsn', 'mma') else 1.12 if who in ('nmb', 'uic') else .95
+        low = sum(a * np.cos(2 * np.pi * np.cumsum(q * big * (1 + .003 * smooth_noise(n, 3, r))) / SR + i) for i, (q, a) in enumerate(((44, 1), (66, .7), (110, .45)))); up = 1 if hold else np.minimum(1, .3 + t / .35)
+        h.add(drive(low, 2.6) * e * up, -2); h.add(roar(r, d + .6, ((0, p), (d, p)), .02, .25, d, rough * .7, 3.2, 84 * big) * up, -7 + 14 * np.log10(scream)); h.add(drive(shaped(wide(n, r, .5), lambda q, s: G_bp(q, 170 * big, .8), 1024), 2.5) * e * up, -5)
+        if hold:
+            return h.out(d + .3, (1, 1800, -18), 1.5, .1)
+        h.add(attack(r, 4, high * .7), 1); h.add(body(r, 78 * big, .16, .9), 1); h.add(drop(r, 66, 27, .4), 1); return h.out(3.2, room, dip=.3, size=1.4)
+    make.__doc__ = 'The drive. ' + words; return make
+
+
+for _who in WHO:
+    _e = engine(_who); SOUNDS[f'heavy-{_who}drive'] = (f'{_who.upper()}: drive, heavy', 'world', (None, -14.5), _e, 'near', [('B', v) for v in (1, 2, 3, 4)]); SOUNDS[f'heavy-{_who}drive-hold'] = (f'{_who.upper()}: drive, steady (bed)', 'world', (None, -18), _e, 'hold', [('B', 1)])
+SOUNDS['heavy-drive-far'] = ('A drive, far away', 'world', (None, -19), engine('exu'), 'far', [('B', 1)])
 
 
 # ================================================================ files
@@ -293,14 +490,14 @@ def finish(y, level, near=True):
 def render(name, world, version):
     title, group, level, f, kind, _ = SOUNDS[name]; r = np.random.default_rng(zlib.crc32(f'heavy.{name}.{world}.{version}'.encode())); h = Heavy(world, r)
     y = f(h, r, hold=kind == 'hold')
-    if world == 'B' and name != 'heavy-charge':
+    if world == 'B' and name != 'heavy-charge' and group != 'interface':
         y = balance(y)
     if kind == 'far':  # kilometres away: the top is gone, the hit is round, the end is long
         m = y.mean(axis=0); m = hi(lo(np.pad(m, (0, N(1.2))), 800, 1), 150, 1); k = np.hanning(N(.009)); m = np.convolve(m, k / k.sum(), 'same'); w = conv(m, space(r, 4.2, 900, .06)).mean(axis=0)[:len(m)]; y = st(m / np.abs(m).max() + db(-4) * w / np.abs(w).max())
         y = y[:, N(.004):]
     if kind != 'hold':
         w = N(.05); e = np.sqrt(np.convolve((y ** 2).mean(axis=0), np.ones(w) / w, 'same')); y = y[:, :np.flatnonzero(e > e.max() * db(-46))[-1] + 1]; k = min(N(.35), y.shape[1] // 2); y[:, -k:] *= np.cos(np.linspace(0, np.pi / 2, k)) ** 2
-    y = finish(y, level['AB'.index(world)]); return finish(calm(y), level['AB'.index(world)]) if buzz(y)[0] > .1 or grains(y) > 8 else y
+    y = finish(y, level['AB'.index(world)]); return finish(calm(y), level['AB'.index(world)]) if buzz(y)[0] > .08 or grains(y) > 8 else y
 
 
 def decode(p):

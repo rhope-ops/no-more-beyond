@@ -1,0 +1,145 @@
+--- a/previews/westerlund/app.js
++++ b/previews/westerlund/app.js
+@@ -211,7 +211,7 @@
+   if (living()) { if (on) { const n = life.s.length(life.id); if (n && life.play) { life.x = Math.min(1, life.x + sec / n); if (life.x === 1) life.play = false; life.s.at(life.x); } life.s.step(sec); if (life.play && (life.dark = (life.dark || 0) + sec) > .2) { life.dark = 0; R.shadowMap.needsUpdate = true; } go = true; } if (on || dirty) lifeLine(); }
+   else for (const g of shown) { const u = g.userData, was = u.busy; if (!on && !u.busy && !u.fresh) continue; const jump = !on; u.busy = u.step(sec, on, jump); if (jump || (was && !u.busy)) R.shadowMap.needsUpdate = true; go ||= !jump; if (u.fresh || u.busy || was) logs(u); if (jump && (u.fresh || was && !u.busy)) dirty = true; u.fresh = false; }
+   if (S.view === 'one') { const b = shown[0].userData.box, d = Math.max(b.min.distanceTo(allBox.min), b.max.distanceTo(allBox.max)); if (d > .5) { const k = on ? 1 - Math.exp(-sec * 2.6) : 1; allBox.min.lerp(b.min, k); allBox.max.lerp(b.max, k); if (d < 1) allBox.copy(b); light(allBox); dirty = true; } }
+-  if (own && on && own.step(sec)) { go = true; dirty = true; } if (own?.told.length) for (const [w, k] of own.told.splice(0)) { const q = gunSound(w, k, S.f.slice(3)); if (q) sound.say(...q); }
++  if (own && on && own.step(sec)) { go = true; dirty = true; } if (own?.told.length) for (const [w, k] of own.told.splice(0)) { if (w === 'load') sound.arms(S.f.slice(3)); const q = gunSound(w, k, S.f.slice(3)); if (q) sound.say(...q); }
+   if (wing && on && !wing.over) { const was = wing.line; wing.step(sec); wing.play(sound); if (wing.line !== was) status(wing.line); go = true; dirty = true; }
+   if (world && on) world.userData.step(shown[0].userData.st.t);
+   if (go && ++tick % 3 === 0) R.shadowMap.needsUpdate = true; return go;
+@@ -297,7 +297,7 @@
+ function aimAt(e) { const u = fightNow(); if (!u) return; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); shown[0].updateMatrixWorld(true); const h = ray.intersectObject(shown[0], true).find((x) => x.object.material.userData?.u?.uLive && seen(x.object)); if (!h) return status('No hit: click on the hull.'); u.shoot(S.gun, h.point.toArray(), ray.ray.direction.toArray()); after(u); }
+ const seen = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+ // the ship in view fires its own weapons at the point of the click
+-function ownShot(e) { const g = shown[0]; if (!g?.userData.fleet || living() || inPort()) return; if (!run()) return status('Turn motion on to see the weapons fire.'); const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); if (own?.g !== g) { own?.free(); own = new OwnFire(scene, g); } const l = own.at(own.pick(ray.ray)); status(l.length ? '' : 'No weapon of this ship can point there now. Click another place.'); sound.warm?.(); dirty = true; }
++function ownShot(e) { const g = shown[0]; if (!g?.userData.fleet || living() || inPort()) return; if (!run()) return status('Turn motion on to see the weapons fire.'); const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); if (own?.g !== g) { own?.free(); own = new OwnFire(scene, g); sound.arms(S.f.slice(3)); } const l = own.at(own.pick(ray.ray)); status(l.length ? '' : 'No weapon of this ship can point there now. Click another place.'); sound.warm?.(); dirty = true; }
+ // the carrier in view sends its fighters
+ async function sendFighters() {
+   const g = shown[0], me = job, L = $('#load'); if (!run()) return status('Turn motion on to see the fighters.'); own?.free(); own = null; land(); L.hidden = false; L.textContent = 'Preparing the fighters'; await breathe();
+--- a/previews/westerlund/launch.js
++++ b/previews/westerlund/launch.js
+@@ -191,7 +191,7 @@
+   losses(t) { const { fx, lost } = this; let n = 0; for (let i = 0; i < lost.length; i++) { const c = lost[i], a = t - c.dead; if (a < -1.5 || a > 4) continue; if (a < .05) { if (n++ > 2) continue; const m = this.guard(c); if (!m) continue; this.where(c, t, P1); GUN.muzzle.copy(m.p); burst(fx, GUN, P1, t + i * .13, sat((a + 1.5) * 4)); } else { this.where(c, c.dead, P0); this.where(c, c.dead + .1, P1); D.copy(P1).sub(P0); const v = D.length() * 10; D.normalize(); P0.addScaledVector(D, v * .55 * (1 - Math.exp(-a * 1.1))); popped(fx, P0, D, a, .8, c.i + 3); } } }
+   guard(c) { if (c.guard !== undefined) return c.guard; const l = ['guard', 'laser', 'rail'].map((k) => mouths(this.foe, k)).find((q) => q.length) || []; this.where(c, c.dead - .5, P1); let b = null, d = 1e9; for (const m of l) { m.now(); P2.copy(P1).sub(m.p); const q = P2.length(); P2.divideScalar(q); const e = q - 700 * P2.dot(m.d); if (e < d) { d = e; b = m; } } return c.guard = b; }
+ 
+-  play(sound) { const { cues, t } = this; if (!this.warm && sound.ctx) { this.warm = true; for (const n of new Set(cues.map((c) => c[1]))) { const f = one(n); if (f) sound.get(f[0]); } } // the files first, so that none comes late
++  play(sound) { const { cues, t } = this; if (!this.warm && sound.ctx) { this.warm = true; for (const n of new Set(cues.map((c) => c[1]))) { const f = one(n); if (f) sound.fetchAll(f[0]); } } // the files first, so that none comes late
+     while (this.heard < cues.length && cues[this.heard][0] <= t) { const [s, name, level, pan] = cues[this.heard++], f = one(name); if (f && t - s < .4) sound.play(f[0], level * f[1], pan); } }
+   free() { this.berths.free(); this.fx.dispose(); this.root.removeFromParent(); this.foe.removeFromParent(); this.foe.position.set(0, 0, 0); this.foe.rotation.y = 0; this.foe.userData.held--; for (const T of Object.values(this.types)) { T.g.userData.held--; T.m.dispose(); T.geo.dispose(); T.mat.dispose(); } if (this.u.hides && this.u.st.want) this.u.show(false); this.over = true; }
+ }
+--- a/previews/westerlund/show-field.js
++++ b/previews/westerlund/show-field.js
+@@ -175,7 +175,7 @@
+   big() { this.b.sides.forEach((S, k) => { const l = S.sim?.log || []; if (this.told[k] > l.length) this.told[k] = 0; for (; this.told[k] < l.length; this.told[k]++) { const e = BIG.find(([q]) => q.test(l[this.told[k]].text)); if (!e || k && !this.seen()) continue; const text = `${k ? 'Their' : 'Your'} ${e[1]}`; if (!this.lines.includes(text)) this.say(text); if (e[2]) { this.who = k; this.hold = -2; this.fresh = true; } else if (k) this.want = 1; } }); }
+   say(l) { this.age = 0; this.lines.push(l); if (this.lines.length > 2) this.lines.shift(); }
+   tell(e) {
+-    this.ear.log(e);
++    this.ear.log(e, this.b.sides[e.side]?.ship.fleet);
+     if (e.kind === 'sight' && e.on && !e.side) this.bias = 0; const mine = e.side === 0, S = this.b.sides[e.side]; let l = null; if (e.kind === 'shield') l = e.on ? mine ? 'Your shield is on again.' : 'Their shield is on again.' : e.why === 'full' ? mine ? 'Your shield is full and goes off.' : 'Their shield is full and goes off. Strike now.' : null; else if (e.kind === 'lost') { const known = mine || this.replay || this.eyes.sees(this.b, e.part); this.lost[e.side].push(known); if (!known && this.seen()) l = 'Something inside it breaks.'; else if (mine || this.seen()) l = `${mine ? 'You lose' : 'They lose'}: ${S.P[e.part].name}.`; } else if (e.kind === 'sight' && mine) { l = e.on ? 'A ship comes out from behind the rock.' : 'The rock hides the other ship.'; if (e.on) this.want = 1; } else if (e.kind === 'heat' && e.hot) l = mine ? 'Your ship is too hot. The guns stop.' : this.seen() ? 'They are too hot. Their guns stop.' : null; else if (e.kind === 'blocked' && mine && e.body != null && !this.lines.some((q) => q.includes('blocks'))) l = `${this.rock(e.body)} blocks your guns.`; else if (e.kind === 'miss' && e.what === 'slug' && !this.lines.some((q) => q.includes('miss'))) l = mine ? 'You moved: their shots miss.' : 'It moved: your shots miss.'; else if (e.kind === 'rock' && !this.lines.some((q) => q.includes('stops'))) l = `${this.rock(e.body)} stops ${mine ? 'their' : 'your'} shot.`; else if (e.kind === 'order' && e.do === 'missiles' && !e.failed) l = mine ? 'Your missiles leave.' : this.seen() ? 'Their missiles leave.' : 'Missiles come from behind a rock.'; else if (e.kind === 'leave') l = mine ? 'Your crew leaves the ship.' : 'Their crew leaves the ship.'; else if (e.kind === 'stun' && mine && !this.lines.some((q) => q.includes('pulse'))) l = 'A pulse stops your machines for 30 s.'; if (l) this.say(l);
+   }
+   seen() { return this.replay || this.b.sides[0].sees; }
+@@ -203,7 +203,7 @@
+     const film = this.film, g = this.stage, b = this.b, now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(); if (this.mode === 'plan' || this.mode === 'brief') { g.draw(b.t, RATE, false, true); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); film.ships[1].G.visible = !!vis || this.mode === 'done';
+     g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [1, 0].map((k) => { const S = b.sides[k]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || vis]; }));
+   }
+-  view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.names, set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
++  view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.namesOf(...(this.b?.sides || []).map((q) => q.ship.fleet)), set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
+   free() { if (this.dead) return; this.dead = true; clearInterval(this.timer); this.panel?.free(); this.stage?.free(); this.film.free(); }
+ }
+ const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
+--- a/previews/westerlund/show-sound.js
++++ b/previews/westerlund/show-sound.js
+@@ -6,8 +6,10 @@
+ // A browser gives no sound before the first click or key. After that sound is on, and the button "Sound" switches it off; the page keeps the choice.
+ import { BEAT, CUES, SHIP, one, read } from './sound-cues.js';
+ import { clearTouches, fallen } from './sound-fight.js';
++import { Bus, away, family, files, version } from './sound-bus.js';
++import { WORLD_LEAD } from './sound-world.js';
+ 
+-const NONE = { c: [], l: [] }, VOICES = 12, KEEP = 70, LATE = .35, SAME = .08; // voices at one time, decoded files kept, seconds after which a missed cue stays silent, shortest pause between two equal sounds
++const NONE = { c: [], l: [] }, KEEP = 330, LATE = .35, SAME = .08; // seconds of decoded sound kept (about 130 MB), seconds after which a missed cue stays silent, shortest pause between two equal sounds
+ const DRIFT = [1, .965, 1.03, .985, 1.045, .95], near = (x, a, b) => Math.min(b, Math.max(a, x)), pick = (l) => (Array.isArray(l) ? l[Math.floor(Math.random() * l.length)] : l);
+ 
+ // Several sounds lie one after the other in one file (tools/music/westerlund_pack.py). rows(): the list. bytes(): one version, cut out of its file
+@@ -22,7 +24,7 @@
+ export class Sound {
+   // state: the settings of the page (state.sound: false = off). keep: saves them
+   constructor(state = {}, keep = () => {}) {
+-    Object.assign(this, { S: state, keep, ctx: null, files: new Map(), voices: [], last: new Map(), key: null, t: -1, next: 0, beds: new Map(), run: true, seen: new WeakMap(), rest: new Map(), turn: 0 });
++    Object.assign(this, { S: state, keep, ctx: null, files: new Map(), pin: new Set(), last: new Map(), key: null, t: -1, next: 0, beds: new Map(), run: true, seen: new WeakMap(), rest: new Map(), turn: 0 });
+     const wake = () => { this.wake(); }; for (const k of ['pointerup', 'keydown']) addEventListener(k, wake, true); document.addEventListener('visibilitychange', () => this.power());
+   }
+   get on() { return this.S.sound !== false; }
+@@ -31,7 +33,7 @@
+ 
+   wake() {
+     if (!this.on) { this.power(); return; }
+-    if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C({ latencyHint: 'interactive' }), l = c.createDynamicsCompressor(); Object.assign(this, { out: c.createGain() }); this.out.gain.value = .75; for (const [k, v] of [['threshold', -12], ['knee', 8], ['ratio', 8], ['attack', .003], ['release', .22]]) l[k].value = v; this.out.connect(l).connect(c.destination); this.load(); if (this.want) this.warm(); }
++    if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C({ latencyHint: 'interactive' }); this.bus = new Bus(c); this.load(); if (this.want) this.warm(); }
+     this.power();
+   }
+   // a pause of the film stops the clock of the sound too, so each sound goes on where it was
+@@ -40,36 +42,46 @@
+   // ---------- files: fetched when a film opens, decoded one time, the oldest go first
+   get(f) {
+     let q = this.files.get(f); if (q) { this.files.delete(f); this.files.set(f, q); return q; } q = { b: null, late: null }; this.files.set(f, q);
+-    bytes(`${f}.mp3`).then((d) => this.ctx.decodeAudioData(d)).then((b) => { q.b = b; const w = q.late; q.late = null; if (w && this.ctx.currentTime - w[0] < LATE) this.play(...w[1]); }, () => { this.files.delete(f); });
+-    if (this.files.size > KEEP) for (const k of this.files.keys()) { if (this.files.size <= KEEP) break; if (this.files.get(k).b) this.files.delete(k); } return q;
++    bytes(`${f}.mp3`).then((d) => this.ctx.decodeAudioData(d)).then((b) => { q.b = b; if (f.includes('-hold.')) q.ring = ring(this.ctx, b, BEAT[f.replace('-hold', '').replace(/\.[AB]\./, '.')]); const w = q.late; if (w) for (const y of this.files.values()) if (y.late === w) y.late = null; q.late = null; if (w && this.ctx.currentTime - w[0] < LATE) this.play(...w[1]); }, () => { this.files.delete(f); });
++    let sum = 0; for (const x of this.files.values()) sum += x.b?.duration || 0; if (sum > KEEP) for (const [k, x] of this.files) { if (sum <= KEEP) break; if (x.b && !this.pin.has(k)) { sum -= x.b.duration; this.files.delete(k); } } return q;
+   }
+-  load() { const c = this.ctx && this.on && this.list; if (c) for (const x of [...(c.c || []).map((q) => q[1]), ...(c.l || []).map((q) => q[2])]) this.get(x); }
++  // a file, or all versions of a heavy sound. keep: it stays decoded until the next film opens
++  fetchAll(f, keep) { for (const x of files(f)) { if (keep) this.pin.add(x); this.get(x); } }
++  // the guns of a faction, before its ship fires for the first time
++  arms(fleet) { if (this.ctx && this.on) for (const k of ['rail', 'spine', 'laser', 'beam', 'cells']) { const f = one(`${fleet}-${k}`); if (f) this.fetchAll(f[0]); } }
++  load() { const c = this.ctx && this.on && this.list; if (c) for (const x of [...(c.c || []).map((q) => q[1]), ...(c.l || []).map((q) => q[2])]) this.fetchAll(x); if (this.ctx && this.on) for (const n of this.view?.names || []) { const f = one(n); if (f) this.fetchAll(f[0], true); } }
+ 
+   // ---------- one voice. until: seconds after which it fades out. loop: the middle of the file, joined end to start
+-  play(f, level = 1, pan = 0, { until = 0, loop = false, rate } = {}) {
+-    const c = this.ctx; if (!c || !this.on) return null; const q = this.get(f); if (!q.b) { if (!loop) q.late = [c.currentTime, [f, level, pan, { until, rate }]]; return null; } const now = c.currentTime, was = this.last.get(f) ?? -9; if (!loop && now - was < SAME) return null; if (!loop) this.last.set(f, now);
+-    if (this.voices.length >= VOICES) { const o = this.voices.find((v) => !v.loop); if (!o) return null; this.fade(o, .04); }
+-    const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), v = { s, g, loop, f }; s.buffer = loop ? (q.ring ??= ring(c, q.b, BEAT[f.replace(/\.[AB]\./, '.')])) : q.b; s.loop = loop; s.playbackRate.value = rate ?? (loop || now - was > 6 ? 1 : DRIFT[this.turn++ % DRIFT.length]); p.pan.value = near(pan, -.85, .85); const L = level * (now - was < .3 ? .75 : 1);
+-    if (loop) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(L, now + .25); } else g.gain.value = L; s.connect(g).connect(p).connect(this.out); s.onended = () => { this.voices = this.voices.filter((x) => x !== v); p.disconnect(); }; s.start(); this.voices.push(v); if (until) this.fade(v, .12, until); return v;
++  play(f, level = 1, pan = 0, { until = 0, loop = false, rate, dist, since, event } = {}) {
++    const c = this.ctx; if (!c || !this.on) return null; const h = family(f), now = c.currentTime, id = h ? h.key : f, [was, wasD] = this.last.get(id) ?? [-9, 0], D = h?.far ? away(level, dist) : h ? 0 : dist ?? 0; if (!loop && now - was < SAME && !(h && D < wasD - .2)) return null; // of two equal sounds the nearer one counts
++    let x = !h ? f : loop ? (h.hold ? `heavy-${h.name}-hold.${h.world}.1` : f) : version(h, D), q = this.get(x); if (h) this.fetchAll(f);
++    if (!q.b && h && !loop) { const o = files(f).find((y) => !/-(far|hold)\./.test(y) && this.files.get(y)?.b); if (o) q = this.get(x = o); } // another version is ready: it plays now
++    if (!q.b) { if (!loop) { const w = [since ?? now, [f, level, pan, { until, rate, dist, event, since: since ?? now }]]; for (const y of h ? files(f) : [x]) if (!y.includes('-hold')) this.get(y).late = w; } return null; // the version that is ready first plays
++    }
++    if (!loop) this.last.set(id, [now, D]);
++    const beat = BEAT[f.replace(/\.[AB]\./, '.')], b = loop ? (q.ring ??= ring(c, q.b, beat)) : q.b, a = q.b.duration * .12, from = loop && h?.hold === 2 && beat ? Math.max(0, Math.ceil(a / beat) * beat - a - .004) : event && h ? Math.max(0, (WORLD_LEAD[f.replace(/\.[AB]\./, '.')] || 0) - .03) : 0; // an event is now: the part before the blow is left out. // a battery starts with the first blow of a beat
++    if (loop && h?.hold === 1) this.play(f, level, pan, { dist }); // a beam starts with its blow, then the steady part goes on
++    const L = level * (h || now - was >= .3 ? 1 : .75) * (h && !loop ? (D >= .7 && x.includes('-far') ? 1.8 : 1) * 10 ** ((Math.random() - .5) * .15) : 1);
++    return this.bus.play(b, { level: L, pan, dist: loop ? Math.min(D, .65) : D, prio: h ? h.prio : loop ? 0 : 1, loop, until, from, far: x.includes('-far'), rate: rate ?? (loop ? 1 : h ? .97 + Math.random() * .06 : now - was > 6 ? 1 : DRIFT[this.turn++ % DRIFT.length]) });
+   }
+-  say(name, level = 1, pan = 0) { const f = one(name); if (f) this.play(f[0], level * f[1], pan); }
+-  fade(v, sec, after = 0) { const t = this.ctx.currentTime + after, g = v.g.gain; if (!after) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); this.voices = this.voices.filter((x) => x !== v); } else g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec); try { v.s.stop(t + sec + .01); } catch { /* it has stopped already */ } }
+-  hush(sec = .05) { this.beds.clear(); for (const q of this.files.values()) q.late = null; if (this.ctx) for (const v of [...this.voices]) this.fade(v, sec); }
++  say(name, level = 1, pan = 0, dist) { const f = one(name); if (f) this.play(f[0], level * f[1], pan, { dist, event: true }); }
++  fade(v, sec, after = 0) { this.bus.fade(v, sec, after); }
++  hush(sec = .05) { this.beds.clear(); for (const q of this.files.values()) q.late = null; this.bus?.calm(sec); }
+ 
+   // ---------- films. The show room calls film() when a version opens, at() on every picture, stop() when it closes
+-  film(key, view = {}) { this.stop(); this.key = key; this.view = view; this.list = view.cues ? read(view.cues) : CUES[key]; clearTouches(); if (this.ctx) for (const n of view.names || []) { const f = one(n); if (f) this.get(f[0]); } this.t = -1; this.next = 0; this.run = true; this.load(); this.power(); }
++  film(key, view = {}) { this.stop(); this.key = key; this.view = view; this.list = view.cues ? read(view.cues) : CUES[key]; clearTouches(); this.pin.clear(); this.t = -1; this.next = 0; this.run = true; this.load(); this.power(); }
+   stop() { this.key = this.list = this.view = null; this.hush(); this.run = true; this.power(); }
+   at(t, play) {
+     if (this.run !== play) { this.run = play; this.power(); } const q = this.list || NONE, said = [...(this.view?.heard?.splice(0) || []), ...fallen()]; if (!this.ctx || !this.on || !play) { if (t < this.t) { this.hush(); this.next = 0; } this.t = t; return; }
+-    if (t < this.t - 1e-4) { this.hush(); this.next = 0; } for (const [n, level, pan] of said) { const f = one(n); if (f) this.play(f[0], (level ?? 1) * f[1], pan); }
++    if (t < this.t - 1e-4) { this.hush(); this.next = 0; } for (const [n, level, pan, dist] of said) this.say(n, level ?? 1, pan, dist);
+     const c = q.c || []; if (this.next === 0) this.t = Math.min(this.t, t); this.t = t;
+     while (this.next < c.length && c[this.next][0] <= t) { const [s, f, level, pan, sec] = c[this.next++]; if (t - s < LATE) this.play(f, level, pan, { until: sec }); }
+     for (const [i, [a, b, f, level, pan, rate]] of (q.l || []).entries()) { const v = this.beds.get(i), on = t >= a && t < b; if (on && !v) { const n = this.play(f, level, pan, { loop: true, rate }); if (n) this.beds.set(i, n); } else if (!on && v) { this.beds.delete(i); this.fade(v, .35); } }
+   }
+ 
+   // ---------- ships under fire. shot(): right after a shot or an order. ship(): on every picture; it plays what is new in the simulation
+-  cue(name, now = performance.now() / 1000) { const q = SHIP[name]; if (!q || (this.rest.get(name) ?? -9) > now) return false; this.rest.set(name, now + q.rest); this.play(pick(q.f), q.level, (Math.random() - .5) * .3, { rate: q.rate, until: q.until }); return true; }
+-  warm() { this.want = true; if (!this.ctx || !this.on || this.warmed) return; this.warmed = true; for (const q of Object.values(SHIP)) for (const f of [q.f].flat()) this.get(f); }
++  cue(name, now = performance.now() / 1000) { const q = SHIP[name]; if (!q || (this.rest.get(name) ?? -9) > now) return false; this.rest.set(name, now + q.rest); this.play(pick(q.f), q.level, (Math.random() - .5) * .3, { rate: q.rate, until: q.until, event: true }); return true; }
++  warm() { this.want = true; if (!this.ctx || !this.on || this.warmed) return; this.warmed = true; for (const q of Object.values(SHIP)) for (const f of [q.f].flat()) this.fetchAll(f); }
+   shot(u, gun) { const s = u.sim; if (!s) return; this.warm(); const old = this.seen.has(s), q = this.note(s), i = s.log.findIndex((x) => x.t >= s.t - 1e-6); if (!old) { q.n = i < 0 ? s.log.length : i; q.hits = s.hits - 1; } this.cue(gun); this.ship(u); }
+   note(s) { let q = this.seen.get(s); if (!q) this.seen.set(s, q = s.t < .5 ? { n: 0, hits: 0, pods: 0, gas: 0 } : { n: s.log.length, hits: s.hits, pods: s.pods.length, gas: 0 }); return q; }
+   ship(u) {
