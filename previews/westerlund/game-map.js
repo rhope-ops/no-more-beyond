@@ -16,8 +16,8 @@ export const GATES = ['West Gate', 'East Gate', 'South Gate']; // the Maintainer
 export const HOP = [.26, .42, .72, .9], WASTE = [2, 1.4, 1, 1], PACE = [12, 10, 8, 8];
 export const ROCK = { ore: 1e9, ice: 4e9, nevenite: 1e6 };   // kg in the ground for each unit of metal (ore), for each place (ice) and for each unit of nevenite
 const far = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
-export const cls = (s) => HULLS[s.hull]?.cls ?? 0;                                                            // a ship from the builder (hull 'yard:small') is of the smallest size
-export const mass = (s) => (HULLS[s.hull]?.tonnes ?? 4000) + Object.values(s.hold || {}).reduce((a, b) => a + b, 0) / 1000; // t, with its load
+export const cls = (s) => HULLS[s.hull]?.cls ?? s.cls ?? 0;                                                            // a ship from the builder has its own size (x.ship, x.set: cls, t), else it is a small one
+export const mass = (s) => (HULLS[s.hull]?.tonnes ?? s.t ?? 4000) + Object.values(s.hold || {}).reduce((a, b) => a + b, 0) / 1000; // t, with its load
 export const range = (s) => HOP[cls(s)] * EDGE * (1 - .5 * (s.wear || 0));
 export const pace = (s) => PACE[cls(s)] * (1 - .5 * (s.wear || 0));
 export const burn = (s) => NEV * mass(s) / 1000 * WASTE[cls(s)];                                               // law of parts.js (folder2), times WASTE

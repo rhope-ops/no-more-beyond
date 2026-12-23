@@ -1,0 +1,6 @@
+// Random numbers from a seed, and noise from a lattice, for the processor. No three.js, so the rules and the tests can use it too (show-sky-kit.js gives it to the pictures)
+export const rnd = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const LAT = (() => { const r = rnd(4711), a = new Float32Array(32768); for (let i = 0; i < a.length; i++) a[i] = r(); return a; })();
+export function n3(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let u = x - X, v = y - Y, w = z - Z; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); w *= w * (3 - 2 * w); const a = X & 31, A = (X + 1) & 31, b = (Y & 31) << 5, B = ((Y + 1) & 31) << 5, c = (Z & 31) << 10, C = ((Z + 1) & 31) << 10, l = LAT;
+  const p = l[a + b + c] + (l[A + b + c] - l[a + b + c]) * u, q = l[a + B + c] + (l[A + B + c] - l[a + B + c]) * u, r = l[a + b + C] + (l[A + b + C] - l[a + b + C]) * u, s = l[a + B + C] + (l[A + B + C] - l[a + B + C]) * u, e = p + (q - p) * v, f = r + (s - r) * v; return e + (f - e) * w; }
+export function fb(x, y, z, o = 5) { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * n3(x, y, z); x = x * 2.03 + 7.1; y = y * 2.03 + 3.7; z = z * 2.03 + 1.3; a *= .5; } return s; }

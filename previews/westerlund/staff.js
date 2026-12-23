@@ -40,7 +40,8 @@ export const ALONE = .25;                                                       
 export const factor = (n, span) => { const x = n / span; return x <= 1 ? 1 : Math.max(ALONE, work(x) / x); };
 const span1 = (q) => spanOf(q.rank, q.skill) * (q.x ?? 1);
 // what the traits of a person change. Only in the crew of the player, and a robot has none
-export const nature = (crew, i) => (crew.own && KIND[crew.kind[i]] !== 'machine' ? sumOf(crew.id[i]) : null);
+// seen: only the traits that show, for everything that the player can read outside of a fight
+export const nature = (crew, i, seen = false) => (crew.own && KIND[crew.kind[i]] !== 'machine' ? sumOf(crew.id[i], seen ? crew.days[i] : undefined) : null);
 // the perks that work now: those of the player, and that of each expert or legend who leads a department
 export const perksOf = (crew, player) => (crew.own ? [...(player?.perks || []), ...[...crew.id.keys()].filter((i) => crew.role[i] === LEADER && crew.fit(i)).map((i) => crew.more[crew.id[i]]?.perk || (RARE[crew.rare[i]] === 'expert' ? expertOf(DEPT[crew.dept[i]], crew.id[i]) : null)).filter(Boolean)] : []);
 export const SULLEN = 45, SLOW = .7; // under this mood people work slower, down to SLOW at 0
@@ -48,8 +49,8 @@ export const will = (crew, i) => (!crew.own || KIND[crew.kind[i]] === 'machine' 
 export const HAND_MOST = 1.5; // no more than that, for any number of points
 export const HANDS_ON = .1; // each step of the player in a line above the start makes its departments so much better. Measured, 300 even fights, wins to losses: skill 6 in four lines 62 to 32, with all 28 perks 66 to 24 (aim of the builder: about 65%)
 // span of a list of people of one department. player: { rank, skill } when the player leads it: the leader is then the first deputy
-export function reach(crew, list, player, more = 1) {
-  const by = (role) => list.filter((i) => crew.role[i] === role).map((i) => ({ rank: crew.rank[i], skill: crew.skill(i), x: nature(crew, i)?.span ?? 1 })).sort((a, b) => span1(b) - span1(a)), l = [...(player ? [player] : []), ...by(LEADER), ...by(DEPUTY)];
+export function reach(crew, list, player, more = 1, seen = false) {
+  const by = (role) => list.filter((i) => crew.role[i] === role).map((i) => ({ rank: crew.rank[i], skill: crew.skill(i), x: nature(crew, i, seen)?.span ?? 1 })).sort((a, b) => span1(b) - span1(a)), l = [...(player ? [player] : []), ...by(LEADER), ...by(DEPUTY)];
   if (!l.length) return SPAN[0]; const [top, ...rest] = l; return more * (span1(top) + rest.slice(0, top.rank).reduce((n, q) => n + HALF * span1(q), 0)); // nobody leads: like a beginner
 }
 export const mayRise = (crew, i) => crew.fit(i) && crew.rank[i] < 5 && crew.level(i) >= NEEDS[crew.rank[i] + 1];
@@ -68,13 +69,15 @@ export function recruit(ship, seed = 1, { level = 1, spread = 0 } = {}) {
 
 // The ship with these people on it. Everybody goes to a place of the own department and kind, then of the own department; a station that is still empty takes somebody from the reserve. Who is not fit stays in bed
 // Gives { ship, who: the person at each place of ship.crew, dept: where each works on this ship, team: { department: { n, span, factor } } }
-export function aboard(ship, crew, player = null) {
+// posts: { person id: [key of a part, day] } that the player gave (join-crew.js). Without them everything is as it was
+export function aboard(ship, crew, player = null, posts = null) {
   if (ship.staffed) throw new Error('These people are on this ship already: give aboard() the ship without them.');
   const E = crew.own ? effects(perksOf(crew, player)) : null, O = open(ship), D = berths(ship), place = D.map(() => -1), free = new Set([...crew.out.keys()].filter((i) => crew.fit(i))), home = (i) => inside(O, DEPT[crew.dept[i]]), first = new Set(), rank = ship.crew.map((c) => (c.at < 0 ? 2 : first.has(c.at) ? 1 : (first.add(c.at), 0))), order = [...D.keys()].sort((a, b) => rank[a] - rank[b] || a - b);
   const fill = (ok) => { const todo = [...free]; for (const j of order) { if (place[j] >= 0) continue; const k = todo.findIndex((i) => ok(i, j)); if (k < 0) continue; place[j] = todo[k]; free.delete(todo[k]); todo.splice(k, 1); } };
+  const aside = [], fixed = new Set(); if (posts) for (const i of [...free]) { const key = posts[crew.id[i]]?.[0], n = key ? ship.parts.findIndex((q) => q.key === key && q.kind !== 'none') : -1; if (n < 0) continue; free.delete(i); const j = order.find((q) => place[q] < 0 && ship.crew[q].at === n); if (j == null) aside.push(i); else { place[j] = i; fixed.add(j); } } // a part without a free station: they stand by in the citadel
   fill((i, j) => home(i) === D[j] && KIND[crew.kind[i]] === ship.crew[j].kind); fill((i, j) => home(i) === D[j]); fill((i, j) => KIND[crew.kind[i]] === ship.crew[j].kind); fill(() => true);
-  for (const [n, j] of order.entries()) { if (rank[j] > 1) break; if (place[j] >= 0) continue; const from = order.findLast((q, k) => k > n && place[q] >= 0); if (from == null) break; /* the last place gives somebody: the reserve, then second seats, then the station that a captain fills last */ place[j] = place[from]; place[from] = -1; }
-  const list = [...place.keys()].filter((j) => place[j] >= 0).map((j) => [place[j], ship.crew[j]]); for (const i of free) list.push([i, { at: -1, p: ship.citadel }]); // more people than places: they wait in the citadel
+  for (const [n, j] of order.entries()) { if (rank[j] > 1) break; if (place[j] >= 0) continue; if (aside.length && rank[j] === 0) { place[j] = aside.shift(); continue; } const from = order.findLast((q, k) => k > n && place[q] >= 0 && !fixed.has(q)) ?? (ship.parts[ship.crew[j].at]?.kind === 'bridge' ? order.findLast((q, k) => k > n && place[q] >= 0) : null); /* a post of the player holds, only an empty bridge takes everybody */ if (from == null) break; /* the last place gives somebody: the reserve, then second seats, then the station that a captain fills last */ place[j] = place[from]; place[from] = -1; }
+  const list = [...place.keys()].filter((j) => place[j] >= 0).map((j) => [place[j], ship.crew[j]]); for (const i of [...free, ...aside]) list.push([i, { at: -1, p: ship.citadel }]); // more people than places: they wait in the citadel
   const special = ([i]) => crew.own && crew.rare[i] > 1 || !!crew.more[crew.id[i]]?.special; list.sort((a, b) => special(a) - special(b)); const plain = list.filter((q) => !special(q)).length; // experts, legends and a mind of the Demiurges stand in ship.notable and not in ship.crew: No More Beyond boards for them. muster() puts them behind the others, so who, dept and the members of the battle have one order
   const who = list.map(([i]) => i), dept = who.map(home), team = {}; for (const d of O) { const l = who.filter((_, k) => dept[k] === d), lead = player?.leads && inside(O, player.leads) === d ? player.lead(player.leads) : null /* a weak player in charge makes a large team worse: that is their choice */, n = Math.max(0, l.length - (lead ? 0 : 1)), span = reach(crew, l, lead, (E?.span[d] || 1) * (E?.span.all || 1)), mood = l.length ? l.reduce((s, i) => s + will(crew, i), 0) / l.length : 1; team[d] = { n, span, factor: factor(n, span) * (E && player ? Math.min(HAND_MOST, 1 + HANDS_ON * (player.skill(LINE[d]) - 2)) : 1), mood }; }
   const out = list.map(([i, c], k) => ({ ...c, kind: KIND[crew.kind[i]], skill: E ? able(crew, i, dept[k], E) : crew.skill(i), team: team[dept[k]].factor * will(crew, i) })), notable = [...out.slice(plain).map((c, k) => ({ name: crew.name(who[plain + k]), ...c })), ...(ship.notable || [])];
