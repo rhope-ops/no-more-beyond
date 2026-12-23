@@ -57,6 +57,15 @@ Then: No More Beyond (a ledger that both sign, its clock costs credits), UIC (tw
 
 Map of all screens: star system, world (hexes), ship and crew, talk, fight are the five places; all others hang on one of them: market, yard, hire, research on *ship* at a port; pirates, rescue, xenoform on *talk*; powers and news on *star system*; menu on Escape everywhere.
 
+## State (2026-12-23)
+
+- Base: the joined world (`game-systems.js`, all systems), two months old at the start. `talk.js` reads the leaders and changes the world only by acts: `trade` buy and sell, `leaders` call, ask, passage, gift. One purse, that of the core. The preview only: `room()` gives goods, credits and opinions, `visit()` puts the ship at the port.
+- Built: three proposals on five screens; talks with ten peoples. Not built: pirates (`pirates-talk.js` is in the base now, so it is next).
+- Three rounds of criticism with pictures, one code review (4 MAJOR in pushed code, 1 in work in progress; all corrected, each MAJOR has a test). The corrections after round 3 had no fourth look.
+- Kept against the critic: the white selected row (the Maintainer said yes to it in the ship hub l2), flat lists in the talks of proposal 3 (tilted ones were hard to read).
+- Samples without a rule: ransom, the Form, `GRUDGE`, `HOUSE`, `BID`. The own ship is a stand-in model until the session of the ship hub delivers.
+- NOT RUN: a real graphics card, Firefox.
+
 ## Open choices
 
 | # | Question | Options, REC first |
