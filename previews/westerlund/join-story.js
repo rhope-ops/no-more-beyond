@@ -1,14 +1,13 @@
 // The campaigns and the backgrounds, joined to the one world (contract: docs/tasks/westerlund-world.md). No drawing. Tests: join-story.test.mjs
 // The rules are in campaign.js. Here: money, crew, standing and the ship live in the world, so each result reads them there first and changes them only through the tools.
 //   acts    begin { bg, family, save }   once, for a new game        end { ok, choice, moments, ship }   the result of the mission of now (as in finish())
-//   events  story.begin { bg, faction } · story.mission { id, how } · story.war { a, b } · story.peace { a, b } · story.turn { to } · story.seat { faction, body, claim } · story.work { work, faction } · story.end { end }
-import { begin, current, waiting, options, finish, show, holds, fight as gets, asPlay, LINKS, mission, pair } from './campaign.js';
+//   events  story.begin { bg, faction } · story.mission { id, how } · story.war { a, b } · story.peace { a, b } · story.turn { to } · story.seat { faction, how, body, claim } · story.work { work, faction } · story.end { end }
+import { begin, current, waiting, options, price, finish, show, holds, fight as gets, asPlay, LINKS, mission, pair } from './campaign.js';
 import { BACKGROUNDS } from './backgrounds.js';
 import { searchLinks } from './campaign-search.js';
 import { VOCAB } from './tags.js';
 import { CONTENT } from './content.js';
 import { HULLS } from './intel-data.js';
-import { EDGE } from './game-hex.js';
 import { burn } from './game-map.js';
 
 const F = VOCAB.faction, TEN = 10, CREW = { tiny: 2, small: 14, large: 60, capital: 200, sovereign: 600 }; // CREW: sample, for a hull that the fights do not know
@@ -23,12 +22,12 @@ const bank = (s) => s.of || 'spc'; // who pays a player and who is paid. Without
 const must = (ok, what) => { if (!ok) throw new Error(`The world refused: ${what}.`); return ok; }; // state and world must never disagree in silence
 function newShip(w, x, s, at) { const old = w.me.ship, id = must(x.ship({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship', own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry'] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } x.make(id, 'nevenite', Math.ceil(burn(w.ships[id]) * 3), 'first tank'); must(x.set('me', { ship: id }), 'your ship'); }
 // what changed in the state goes to the world. A faction that cannot pay now pays later (step)
-function apply(w, my, x, a, b, ship) {
+function apply(w, my, x, a, b, ship, how) {
   if (b.money > a.money) { if (!x.pay(bank(a), 'me', b.money - a.money, 'story')) my.owed.push([bank(a), b.money - a.money]); } else if (b.money < a.money) must(x.pay('me', w.money[bank(a)] == null ? null : bank(a), a.money - b.money, 'story'), 'your payment');
   for (const f of F) if (b.standing[f] !== a.standing[f]) x.stand(f, 'me', (b.standing[f] - a.standing[f]) * TEN, 'story'); // where the leaders keep the standing, they hear it as a deed and decide
   if (ship) newShip(w, x, b, w.me.at); else { if (b.crew !== a.crew) x.set(w.me.ship, { crew: b.crew }); if (b.hull < a.hull) x.harm(w.me.ship, (a.hull - b.hull) / 100); }
   for (const [k, v] of Object.entries(b.pairs)) if (a.pairs[k] !== v) { const [p, q] = k.split('|'); x.say(`story.${v}`, { a: p, b: q }); }
-  if (b.of !== a.of) { x.set('me', { faction: b.of }); x.say('story.turn', { to: b.of }); } if (b.leads && !a.leads) x.say('story.seat', { faction: b.leads, body: b.body, claim: b.claim });
+  if (b.of !== a.of) { x.set('me', { faction: b.of }); x.say('story.turn', { to: b.of }); } if (b.leads && !a.leads) x.say('story.seat', { faction: b.leads, how, body: b.body, claim: b.claim });
   if (b.work !== a.work) x.say('story.work', { work: b.work, faction: bank(b) }); if (b.end) x.say('story.end', { end: b.end });
 }
 // the things of the world with the words that the missions search for. Not the own ship, no pirate, and nothing that is in open space
@@ -46,7 +45,7 @@ function cast(w, my, x) {
     if (have.has(t.id)) return t.id; const own = t.faction || null, k = tag(t, 'kind'), at = there(t.place);
     if (k === 'person') { if (my.gone.includes(t.model)) return null; return my.people[t.model] = must(x.person({ name: t.name, job: tag(t, 'job'), at, own }), t.name); }
     if (k === 'ship' || k === 'suit') { const h = hull(t.model); return must(x.ship({ hull: h, name: t.name, own, at, crew: HULLS[h]?.crew?.length || CREW[tag(t, 'size')] || 0, tags: t.tags, state: t.live?.add.includes('state:wreck') ? 'wreck' : 'fit' }), t.name); }
-    const near = w.places[at] || Object.values(w.places)[0], pos = near.pos.map((v, i) => (i === 1 ? v : v + (x.r() - .5) * .08 * EDGE)); const p = must(x.place({ name: t.name, kind: k === 'place' ? 'field' : k, system: near.system, pos, own, dust: 0, tags: [...new Set([...t.tags, 'kind:place'])] }), t.name); if (k !== 'place') for (const [g, kg] of Object.entries(STOCK)) x.make(p, g, kg, 'stores of a port'); return p; };
+    const near = w.places[at] || Object.values(w.places)[0], wide = Math.max(1, ...Object.values(w.places).filter((p) => p.system === near.system).flatMap((p) => p.pos.map(Math.abs))), pos = near.pos.map((v, i) => (i === 1 ? v : v + (x.r() - .5) * .08 * wide)); const p = must(x.place({ name: t.name, kind: k === 'place' ? 'field' : k, system: near.system, pos, own, dust: 0, tags: [...new Set([...t.tags, 'kind:place'])] }), t.name); if (k !== 'place') for (const [g, kg] of Object.entries(STOCK)) x.make(p, g, kg, 'stores of a port'); return p; };
   const all = Object.entries(q.cast), first = (t) => (t.tags.includes('kind:place') ? 0 : /^(station|colony)$/.test(tag(t, 'kind')) ? 1 : 2);
   const home = m.act === 'home' && w.sys.run?.at?.home; if (home && w.places[home]) { made[q.cast.world.id] = home; have.add(q.cast.world.id); q.cast.world.name = w.places[home].name; } // the home world is the place that the search found
   for (const t of q.world.things.filter((y) => !have.has(y.id) && first(y) < 2).sort((a, b) => first(a) - first(b))) made[t.id] = put(t);
@@ -78,7 +77,7 @@ export default {
       if (!mine(w)) return { ok: false, why: 'You have no ship.' }; if (!w.me.at) return { ok: false, why: 'You are on your way.' }; if (!my.cast) cast(w, my, x);
       const to = site(w, my, m); if (to && w.me.at !== to) return { ok: false, why: `Fly to ${w.places[to].name} first.` };
       const a = fresh(w, my.state), b = finish(a, r, l); if (b === a) return { ok: false, why: options(a)[r.choice]?.why || 'Choose one of the options.' }; if (b.refused !== a.refused) { my.state = { ...my.state, refused: b.refused }; return { ok: false, why: options(b)[r.choice].why }; }
-      apply(w, my, x, a, b, !!m.moments || b.ship !== a.ship || (r.ok !== false && !!m.steps.find((q) => q.options)?.options[r.choice]?.ship)); my.state = b; my.cast = null; const how = b.log.at(-1).ok; x.say('story.mission', { id: m.id, how }); x.say('quest.done', { quest: m.id, how: how ? 'done' : 'failed', reward: Math.max(0, b.money - a.money) });
+      const o = r.ok !== false ? m.steps.find((q) => q.options)?.options[r.choice] : null; apply(w, my, x, a, b, !!m.moments || b.ship !== a.ship || !!o?.ship, typeof o?.seat === 'string' ? o.seat : 'campaign'); my.state = b; my.cast = null; const how = b.log.at(-1).ok; x.say('story.mission', { id: m.id, how }); x.say('quest.done', { quest: m.id, how: how ? 'done' : 'failed', reward: Math.max(0, b.money - a.money) });
       return { ok: true, ...(b.days > a.days && { days: b.days - a.days }), ...(r.ok !== false && r.choice !== undefined && { mission: m.id, choice: r.choice }) };
     },
   },
@@ -88,7 +87,7 @@ export default {
   view(w, my) {
     const s = my.state; if (!s) return { begin: Object.entries(BACKGROUNDS).map(([id, b]) => ({ id, faction: b.faction, name: b.name, who: b.who, reason: b.reason, strength: b.strength, burden: b.burden, families: b.families ? Object.keys(b.families) : null })) };
     const m = current(s), base = { bg: s.bg, mode: s.mode, faction: s.of, leads: s.leads, claim: s.claim, debt: s.debt, end: s.end }; if (!m || !my.cast) return { ...base, mission: null, waits: m?.waits || null }; const f = fresh(w, s), t = (y) => words(w, my, y);
-    return { ...base, mission: { id: m.id, title: t(m.title), place: m.place, at: site(w, my, m), goal: m.goal || null, lost: Object.keys(my.cast).filter((k) => my.cast[k].lost), also: (m.also || []).filter(([c]) => holds(f, c)).map(([, y]) => t(y)), steps: m.steps.map((q) => ({ do: q.do, text: t(q.text) })), options: options(f).map((o) => ({ ...o, text: t(o.text), why: t(o.why) })), battle: m.moments ? m.moments.filter((q) => !q.only || q.only === s.bg).map((q) => q.moment) : null, play: asPlay(m, f) } };
+    return { ...base, mission: { id: m.id, title: t(m.title), place: m.place, at: site(w, my, m), goal: m.goal || null, lost: Object.keys(my.cast).filter((k) => my.cast[k].lost), also: (m.also || []).filter(([c]) => holds(f, c)).map(([, y]) => t(y)), steps: m.steps.map((q) => ({ do: q.do, text: t(q.text), who: m.needs[q.role].startsWith('model:@') ? my.cast[q.role].name : null })), options: options(f).map((o) => { const c = price(f, o.i); return { ...o, text: t(o.text), why: t(o.why), cost: { ...c, ...(c.bond && { bond: my.cast[c.bond].name }) } }; }), battle: m.moments ? m.moments.filter((q) => !q.only || q.only === s.bg).map((q) => q.moment) : null, play: asPlay(m, f) } };
   },
 };
 // the words after a choice, for the screen: act end gives { mission, choice }. Before the act, because then the names are still there: after(w, my, i)

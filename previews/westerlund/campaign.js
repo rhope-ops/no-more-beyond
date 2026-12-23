@@ -88,6 +88,12 @@ function spend(s, cost, k) {
   }
   return z; // lives and load are told, not counted
 }
+// what an option costs this player, with the strength and the burden in it. The screen shows it before the choice. What an option gives is not shown
+export function price(s, i) {
+  const c = choice(current(s)).options[i].cost, m = BACKGROUNDS[s.bg].mods, out = {};
+  for (const [k, v] of Object.entries(c)) out[k] = k === 'money' ? Math.round(v * (m.price || 1)) : k === 'crew' ? Math.max(0, v - (m.spare || 0)) : k === 'hull' ? Math.round(v * (m.hull || 1)) : k === 'days' ? Math.round(v * (m.days || 1)) : k === 'standing' ? Object.fromEntries(Object.entries(v).map(([f, n]) => [f, n - (m.down?.[f] || 0)])) : v;
+  if (out.money > s.money) out.debt = out.money - s.money; return out;
+}
 function gain(s, g) {
   const m = BACKGROUNDS[s.bg].mods, z = { ...s };
   for (const [what, v] of Object.entries(g || {})) { if (what === 'money') z.money += Math.round(v * (m.pay || 1)); else if (what === 'crew') z.crew += v; else if (what === 'standing') { z.standing = { ...z.standing }; for (const [f, n] of Object.entries(v)) z.standing[f] = clamp(z.standing[f] + n + (m.up?.[f] || 0)); } }
