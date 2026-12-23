@@ -8,7 +8,7 @@ export const FLEETS = [
   ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire on Saturn, rich from its rings and moons. You are a friend or an enemy, and nothing else.', 'gfd'],
   ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
   ['f2-cng', 'The Congress', 'Digital humans. One mind lives in many machine bodies, and makes no copies of itself. Polite, but they convert. Their ships stand upright and have no human crew.', 'cng'],
-  ['f2-xft', 'Xenoform Threats', 'They guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
+  ['f2-xft', 'Xenoform Threats', 'Crews say that they guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
 ];
 export const KINDS = [['ship', 'Ships'], ['struct', 'Structures'], ['port', 'Port'], ['mod', 'Module guide']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks

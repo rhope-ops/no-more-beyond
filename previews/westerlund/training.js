@@ -10,7 +10,7 @@ export const holds = ([m, op, v], sample, at) => { const x = sample[`${m}:${at}`
 // ---------- the campaign: seven missions that teach, and the fight that asks for all of it. All names and numbers are samples. The pilot is "you".
 // skill: what the fight needs later. twist: what goes wrong
 export const MISSIONS = [
-  { id: 'clamp', title: 'First day', teaches: ['fly', 'dock'], place: 'The carrier Outsourcing, over an ocean world', goal: 'Leave the bay. Fly round the carrier. Come back into the clamp at less than 1 metre a second.', twist: 'The clamp of your bay does not close. Dock in the bay below, by hand, while the carrier turns.' },
+  { id: 'clamp', title: 'First day', teaches: ['fly', 'dock'], place: 'The carrier Human Resources, over an ocean world', goal: 'Leave the bay. Fly round the carrier. Come back into the clamp at less than 1 metre a second.', twist: 'The clamp of your bay does not close. Dock in the bay below, by hand, while the carrier turns.' },
   { id: 'rock', title: 'Paid by the tonne', teaches: ['scan', 'mine'], place: 'A slow field of ice and iron, two hours from the carrier', goal: 'Fly to the field. Scan the rocks and find the one with nevenite. Cut it with the mining laser until nothing is left. Dock with the load.', twist: 'The last part of the rock holds an old suit with a live beacon. Cut round it.' },
   { id: 'one', title: 'Only the engine', teaches: ['target one module'], place: 'The same field, on the far side', goal: 'A stolen hauler runs with the ore. Scan it to see its modules. Put your shots into the drive, and into nothing else.', twist: 'It hides behind the rocks that you left. The rocks that you cut are not there any more.' },
   { id: 'window', title: 'Eight seconds', teaches: ['break a shield', 'use the time when it is off'], place: 'The lane between two moons', goal: 'A raider has a shield. Fill it with fire until it fails. It is off for 8 seconds. Hit its shield emitter in that time.', twist: 'There are two raiders. One covers the other, so you must choose which shield fails first.' },
@@ -62,7 +62,7 @@ export const PLAY = {
   tow: { craft: 'craft6', actors: { courier: A('model:exu/P/craft1', 'none'), carrier, patrol: A('model:mma/P/fighter1', 'foe', 3) },
     steps: [step('tow', 'courier', 'Put a line on the courier. Its mass is 20 times yours.', ['towed', '=', 0], ['distance', '<', 100]), step('guard', 'courier', 'A patrol finds you. Use flak and your shield, and do not let go.', ['stopped', '>=', 6]), step('tow', 'carrier', 'Brake early. Bring it to the carrier.', ['towed', '=', 1], ['speed', '<', 2])],
     fail: [fail('hit', '=', 'courier', 'The courier is broken. Start again.'), fail('hull', '<=', 0, 'Your craft is lost. Start again.')] },
-  fight: { craft: 'craft6', actors: { carrier, form: A('faction:xft size:capital', 'foe'), picket: A('model:nmb/R/role3'), cruiser: A('model:nmb/R/role5'), tug: A('model:nmb/A/craft3') },
+  fight: { craft: 'craft6', actors: { carrier, form: A('faction:xft size:capital', 'foe'), picket: A('model:nmb/P/role3'), cruiser: A('model:nmb/P/role5'), tug: A('model:nmb/P/craft3') },
     steps: [], fail: [] }, // the moments of MISSIONS are its steps. No moment is tried again
 };
 
