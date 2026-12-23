@@ -53,3 +53,15 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 - **What holds now:** 3 entries. On other seeds: auto 27%, by hand 88%. By hand is over the goal. The ring went from 73% to 100%: to choose with 40 fights flatters.
 - **Where it does not hold:** against Union and Spacer cruisers 1 of 48 layouts passed, and that one had no cover. Auto often beats them even with 2.6 times the arms.
 - Not built: gas cloud, hot sun, minefield, station and yard, mine, Demiurge, Xenoform; the danger and the thing to use of each kind; a table for more than one own ship.
+
+## Second step: rules (2026-12-23, ordered by the coordinator)
+
+- *Gas cloud* (`clouds`): balls of gas. Law: light left = e^-depth, depth = way in the gas x depth for each m. Over 3 nobody sees through, under it a laser is weaker. Slugs and missiles go through. Danger: your laser fades too. Use: come near unseen.
+- *Hot sun* (`sun`: direction, W/m2): a ship in the light gets flux x its lit side x .3 as heat (law; .3 sample). A rock between ship and sun gives shade. Not built: glare, because it would blind one side for the whole fight.
+- *Minefield* (`mines`): a mine wakes when a ship burns within 500 m of it, flies at it with 200 m/s and hits like four missiles; flak can stop it. Who drifts past wakes nothing. Danger: a burn. Use: the enemy that closes in burns.
+- *Ice* is at 90 K, so a hidden ship shows more on it. Each kind has one line for the danger and one for the use, and each line names a rule that exists.
+- *Several enemies*: `at` holds one place for each ship, each with its own cover. The group fight itself is built by the playable session. The Union and the Spacers stay weak: the Maintainer wants 3 Union ships to equal one NMB ship.
+
+**State of the second step:** built: gas cloud, hot sun, minefield, the lines for danger and use (the page shows them before the fight), places for up to 4 enemies. In 16 fights of each kind with a sheet, rocks or clouds, both ships always met; nobody saw the other in 28 to 59% of the turns. Mines woke 30 times in 16 fights.
+**One table for which ships?** Checked with the 3 entries: `nmb-P-ship2` auto 33%, by hand 89%; `nmb-P-role5` 26% and 88%; `uic-A-ship3` 0% and 1%. So a table holds for a faction and a class, not for a class alone.
+**Not built:** station, yard, mine, Demiurge, Xenoform; glare of the sun; the captain does not know the mines or the heat of the sun; no field of the three new kinds is tested for fairness.

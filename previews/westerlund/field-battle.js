@@ -4,18 +4,18 @@
 // It joins battle.js only by this subclass. An empty place gives the same fight as Battle (field.test.mjs); if a method changes its name there, that test turns red.
 //   const b = new FieldBattle(ships, { at: [[x, z], [x, z]], rocks: [{ balls }], seed, yaw }); b.turn([orders0, orders1]) or, step by step: b.begin(orders); while (b.tock()); b.end();
 // More orders than Battle has: go { to: [x, z] or [x, z, y], hard }, burn { dir: [x, z] or [x, z, y], dur }, stop, watch { body }, flee.
-import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit, power, spot, LIGHT as LAW } from './battle.js';
+import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit, power, spot, jet, LIGHT as LAW } from './battle.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
 import { field, block, world, centre, wear, round, hide, step, clear, cut, middle, shift } from './field.js';
 import { hullGap, route, seek, surge, allday, pace, propellant, warmth, tanks } from './field-move.js';
 import { sight, sees, remember, signs } from './sight.js';
-import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, PATIENT, MOVE, WRECK, COUCH } from './field-data.js';
+import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, PATIENT, MOVE, WRECK, COUCH, MINE, SUNLIT } from './field-data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), up = (S) => [S.at[0], S.at[1], S.y || 0] /* the place with its height */, LIGHT = new Set(['laser', 'lance', 'beam', 'emp']), turnTo = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 export class FieldBattle extends Battle {
-  constructor(ships, { at, rocks = [], sheet = null, knows = [], roll, ...o } = {}) {
-    super(ships, at ? { ...o, d: Math.hypot(...sub(at[1], at[0]), (at[1][2] || 0) - (at[0][2] || 0)) } : o); this.rocks = field(rocks, sheet); const [A, B] = this.sides;
+  constructor(ships, { at, rocks = [], sheet = null, clouds = [], mines = [], sun = null, knows = [], roll, ...o } = {}) {
+    super(ships, at ? { ...o, d: Math.hypot(...sub(at[1], at[0]), (at[1][2] || 0) - (at[0][2] || 0)) } : o); this.rocks = field(rocks, sheet, clouds); this.mines = mines.map((c) => ({ c: [...c], live: true })); this.sun = sun; const [A, B] = this.sides;
     A.at = at ? at[0].slice(0, 2) : [0, 0]; B.at = at ? at[1].slice(0, 2) : [this.d0, 0]; for (const S of this.sides) { S.at[2] = at?.[S.k][2] || 0; Object.defineProperty(S, 'y', { get: () => S.at[2] || 0, set: (y) => { S.at[2] = y; } }); /* one home: S.at is [x, z, y], so a remembered place keeps its height */ S.vy = 0; S.k1 = 1; S.k2 = 1; S.jet = [Math.cos(S.yaw), -Math.sin(S.yaw), 0]; if (at) S.dv *= tanks(S); } if (roll) this.sides.forEach((S, k) => { S.roll = roll[k]; }); A.vel = [0, 0]; B.vel = [this.drift0, 0]; this.n = 0; this.moved = -1; this.placed = !!at;
     for (const S of this.sides) Object.assign(S, { go: null, dir: null, sees: true, ready: -1, watch: null, track: null, flee: 0, shut: new Map() }); for (const k of knows) remember(this, k); for (const S of this.sides) S.sees = sees(this, S.k); for (const S of this.sides) if (S.sees) remember(this, S.k);
   }
@@ -75,7 +75,7 @@ export class FieldBattle extends Battle {
   line3(k, gun, i, from, to) { const S = this.sides[k], F = this.sides[1 - k], a = world(S, S.P[gun]?.p || S.ship.citadel, from || S.at), b = world(F, i < 0 ? F.ship.citadel : F.P[i].p, to || F.at), body = block(this.rocks, a, b); return { body, at: this.rocks.at, a, b }; }
   // what this gun may shoot at now: its own list without the parts that it has no line to. null: it waits
   aimed(S, F, p) {
-    if (!S.sees || this.t < S.ready) return null; if (!this.rocks.bodies.length) return p.aim; const list = Array.isArray(p.aim), l = list ? p.aim.filter((i) => i < 0 || F.P[i].ok) : [p.aim]; if (!l.length) l.push(this.target(F, p.aim)); let body = null; const open = l.filter((i) => { const q = this.line3(S.k, p.i, i).body; body ??= q; return !q; });
+    if (!S.sees || this.t < S.ready) return null; if (!this.rocks.bodies.length && !this.rocks.sheet && !this.rocks.clouds.length) return p.aim; const list = Array.isArray(p.aim), l = list ? p.aim.filter((i) => i < 0 || F.P[i].ok) : [p.aim]; if (!l.length) l.push(this.target(F, p.aim)); let body = null; const open = l.filter((i) => { const q = this.line3(S.k, p.i, i).body; body ??= q; return !q; });
     if (open.length) { this.free(S, p); return list ? open : open[0]; } if (S.shut.get(p.i) !== body.id) { S.shut.set(p.i, body.id); this.tell('blocked', S.k, { gun: p.i, body: body.id }); } return null;
   }
   free(S, p) { if (S.shut.has(p.i)) { S.shut.delete(p.i); this.tell('blocked', S.k, { gun: p.i, body: null }); } }
@@ -142,7 +142,11 @@ export class FieldBattle extends Battle {
   rise(S) { if (!S.couched || this.t < S.couchEnd || S.go?.hard && this.t < S.couchEnd + COUCH.secs) return; /* nobody gets up while the ship still brakes hard */ S.couched = false; S.couchEnd = this.t; if (S.held0?.length) { const l = S.held0; S.held0 = null; S.orders.unshift(...l.map((o) => ({ ...o, t: this.t }))); } const x = (S.most || 0) / 9.81 / allday(S), f = S.most > 0 ? COUCH.hurt.base * 10 * x * x + COUCH.hurt.tired * (S.lain || 0) : 0; S.lain = (S.lain || 0) + 1; S.most = 0; let n = 0; if (f > 0 && x > MOVE.work) for (const m of S.crew) if (m.state === 'fit' && this.r() < f) { m.state = 'hurt'; n++; } this.tell('order', S.k, { do: 'stations', hurt: n }, `Back to the stations${n ? `. The burn hurt ${n} ${n === 1 ? 'person' : 'people'}` : ''}`); }
   runs(S, p) { return !(S.couched && p.kind === 'missiles' && p.run === 'inter') && super.runs(S, p); } // nobody stands at the launchers
   mend(S, dt) { return S.couched ? [] : super.mend(S, dt); }
-  tick() { this.loose(TICK); for (const S of this.sides) this.rise(S); for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
+  // mines hear a burn
+  hear() { for (const q of this.mines) { if (!q.live) continue; for (const S of this.sides) { if (!S.thrust || !(S.dv > 0) || this.pushed(S.k) <= 0) continue; const g = hullGap({ bodies: [{ balls: [{ c: q.c, r: 0 }] }] }, S, S.at[0], S.y, S.at[1]); if (g > MINE.wake) continue; q.live = false; const near = S.P.reduce((b, p) => { if (p.kind === 'none' || !p.ok) return b; const d = len3(world(S, p.p), q.c); return d < b[1] ? [p.i, d] : b; }, [-1, Infinity]); this.tell('mine', S.k, { at: [...q.c] }, 'A mine wakes'); for (let i = 0; i < MINE.like; i++) { const m = { id: ++this.ids, side: 1 - S.k, kind: 'missile', mine: true, from: -1, at: near[0], t0: this.t, t1: this.t + g / MINE.speed + 1 + i * .05, c: 0, o: [...q.c], goal: null, lead: null }; this.fly.push(m); this.tell('launch', m.side, { id: m.id, what: 'missile', from: -1, at: m.at, t1: m.t1, o: m.o, mine: true }); } break; } } }
+  // law: heat = flux x lit side of the hull x share that it takes up. A rock between the ship and the sun gives shade
+  shine0(h) { const D = this.sun.dir; for (const S of this.sides) { const a = centre(S); S.lit = !block(this.rocks, a, [a[0] + D[0] * 3e4, a[1] + D[1] * 3e4, a[2] + D[2] * 3e4], 'missile'); if (!S.lit) continue; const e = this.sun.flux * S.ship.len * S.ship.len / 9 * SUNLIT * h; S.ins += e; S.T += e / S.C; } }
+  tick() { this.loose(TICK); if (this.mines.length && this.n % 2 === 0) this.hear(); if (this.sun) this.shine0(TICK); for (const S of this.sides) this.rise(S); for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
   frame() { const f = super.frame(); f.s.forEach((s, k) => { const S = this.sides[k]; s.at = [...S.at]; s.y = S.y; s.sees = S.sees; }); return f; }
 }
 const HEAT = new Set(['laser', 'lance']);
@@ -159,7 +163,7 @@ export const start = (id, seed) => { const L = placeOf(id); if (!L.vary || seed 
 // style: a plan for the player's crew. Without it the crew plays the good plan of the place (plan in field-data.js). null: a person plays
 // The fight of one version: the place, two ships, and for each turn first the plan of the other captain, then the plan of the player's own crew. The page and the hand trials use this one
 export function match(id, ships, { seed, style, see, flat = false, still = false, ...o } = {}) { // flat, still: for tests. flat: nobody uses height, 0 or 1: that side does not. still: the own ship uses no cover
-  const L = placeOf(id), at = o.at ?? start(id, seed), dx = at[1][0] - L.at[1][0], dz = at[1][1] - L.at[1][1], rocks = L.made && (dx || dz) ? L.rocks.map((q) => (q.balls[0][0] > L.at[1][0] / 2 ? { ...q, balls: q.balls.map(([x, y, z, r]) => [x + dx, y, z + dz, r]) } : q)) : L.rocks /* in a made field the cover of the enemy goes with it when the distance changes */, b = new FieldBattle(ships, { seed: seed ?? L.seed, yaw: L.yaw, roll: [.12, -.1], rocks, sheet: L.sheet, knows: L.enemy.knows ? [1] : [], ...(L.jump && { leave: L.jump[0], bare: L.jump[1] }), skill: [.7, .6], ...o, at }), D = ships.map((s) => habit(HABITS[s.fleet], b.r));
+  const L = placeOf(id), at = o.at ?? start(id, seed), dx = at[1][0] - L.at[1][0], dz = at[1][1] - L.at[1][1], rocks = L.made && (dx || dz) ? L.rocks.map((q) => (q.balls[0][0] > L.at[1][0] / 2 ? { ...q, balls: q.balls.map(([x, y, z, r]) => [x + dx, y, z + dz, r]) } : q)) : L.rocks /* in a made field the cover of the enemy goes with it when the distance changes */, b = new FieldBattle(ships, { seed: seed ?? L.seed, yaw: L.yaw, roll: [.12, -.1], rocks, sheet: L.sheet, clouds: L.clouds, mines: L.mines, sun: L.sun, knows: L.enemy.knows ? [1] : [], ...(L.jump && { leave: L.jump[0], bare: L.jump[1] }), skill: [.7, .6], ...o, at }), D = ships.map((s) => habit(HABITS[s.fleet], b.r));
   return { id, place: L, b, D, enemy: null, next() { this.enemy = captain(b, 1, { ...L.enemy, flat: flat === true || flat === 1, style: L.enemy.style === 'habit' ? D[1] : L.enemy.style }).orders; const own = style === null ? { v: (see || ((x) => x))(sight(b, 0, this.enemy), b), orders: [] } /* a player: nobody plans for this side */ : captain(b, 0, { ...(style ? { style, cover: L.rocks.length && !still ? 'peek' : null } : { style: 'full', ...L.plan }), ...(still && { cover: null }), flat: flat === true || flat === 0, see }, this.enemy); this.view = own.v; this.own = own.orders; return this; } };
 }
 
@@ -180,7 +184,7 @@ export function worth(b, S, v) {
   const rails = S.guns.filter((p) => p.ok && p.need), ready = S.Q < cap * .1 && !S.hot && S.T < S.T0 + (S.Tmax - S.T0) * .3 && rails.every((p) => p.cap >= p.need * .9); S.held = ready || a <= z * 1.2 ? 0 : (S.held || 0) + 1; return !S.held || S.held > 3;
 }
 export function shelter(b, k, v, l, { cover = 'peek', wait = 0, gives = false, flat = false, calm = false } = {}) {
-  const S = b.sides[k], R = b.rocks, place = where(b, k, v); if (!place || !R.bodies.length && !R.sheet) return l;
+  const S = b.sides[k], R = b.rocks, place = where(b, k, v); if (!place || !R.bodies.length && !R.sheet && !R.clouds.length) return l;
   const g = S.guess, near = g ? g.r * 1.6 : 0, f = [S.at[0] - place[0], S.y - (place[2] || 0), S.at[1] - place[1]], n = Math.hypot(...f) || 1, from = [place[0] + f[0] / n * near, (place[2] || 0) + f[1] / n * near, place[1] + f[2] / n * near], alive = v.foe.parts.some((p) => p.ok && p.arm), hidden = v.seen !== 'now', weak = S.shields.length > 0 && !S.on && S.why !== 'order' || S.hot, e = v.foe.shield, even = !hidden && e.has && (!e.on || e.Q > e.cap * .3) && !S.hot /* their shield is off or fills too: who hides now lets it cool */, o = { flat, close: v.foe.parts.some((p) => p.ok && p.kind === 'missiles') };
   const rest = () => { l = l.filter((q) => q.do !== 'burn'); }, go = (to, hard) => { if (to && Math.hypot(to[0] - S.at[0], to[1] - S.at[1], (to[2] ?? S.y) - S.y) > 30) { rest(); l.unshift({ t: 0, do: 'go', to, ...(hard && !calm && b.trip(S, to, true).cost < S.dv * .4 && { hard: true }) }); } };
   if (cover === 'ambush' && b.turns < wait) { rest(); return l.filter((q) => q.do !== 'missiles'); } // silent and cold

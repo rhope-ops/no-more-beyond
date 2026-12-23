@@ -12,7 +12,7 @@ import { seek, route } from './field-move.js';
 // one ball round all balls of a rock: most lines miss it, so the test of a line is short. A rock only gets smaller, so it stays true
 const round1 = (l) => { const c = [0, 1, 2].map((j) => l.reduce((n, b) => n + b[j] / l.length, 0)); return { c, r: Math.max(...l.map((b) => Math.hypot(b[0] - c[0], b[1] - c[1], b[2] - c[2]) + b[3])) }; };
 export const rock = (id, name, balls, kelvin = WARM.rock) => ({ id, name, kelvin, bound: round1(balls), balls: balls.map(([x, y, z, r]) => ({ c: [x, y, z], r, r0: r })), dep: deposit(balls.reduce((n, b) => n + 4 / 3 * Math.PI * b[3] ** 3, 0) * 2700, 2700, { stone: 1 }, id) }); // the balls overlap, so the mass is a little too large
-export const field = (list = [], sheet = null) => { let n = 0, w = 0; return { bodies: list.map((q, i) => Object.assign(rock(i, q.thin ? `Wreck ${++w}` : `Rock ${++n}`, q.balls, q.kelvin), q.thin && { thin: true })), sheet: sheet && { ...sheet, body: { id: 'ring', name: 'The ring', balls: [] } }, veil: 0, at: 0 }; };
+export const field = (list = [], sheet = null, clouds = []) => { let n = 0, w = 0; return { bodies: list.map((q, i) => Object.assign(rock(i, q.thin ? `Wreck ${++w}` : `Rock ${++n}`, q.balls, q.kelvin), q.thin && { thin: true })), clouds: clouds.map((q, i) => ({ ...q, body: { id: `gas ${i}`, name: 'The gas cloud', balls: [] } })), sheet: sheet && { ...sheet, body: { id: 'ring', name: 'The ring', balls: [] } }, veil: 0, at: 0 }; };
 // the energy of a shot that the rock takes. One rule for slugs and light (deposit.js)
 export function wear(body, joules) { if (body.thin || !body.dep) return; mine(body.dep, joules); const k = size(body.dep); for (const b of body.balls) b.r = b.r0 * k; }
 
@@ -38,6 +38,9 @@ export function block(F, a, b, what, own) {
   const R = what ? null : F.sheet; if (R) { // law: light left = e^-(tau / sin of the angle), so a flat look through a thin ring sees nothing
     const lo = R.y - R.half, hi = R.y + R.half; let s = 0, e = L; if (Math.abs(uy) < 1e-9) { if (a[1] < lo || a[1] > hi) e = -1; } else { const p = (lo - a[1]) / uy, q = (hi - a[1]) / uy; s = Math.max(0, Math.min(p, q)); e = Math.min(L, Math.max(p, q)); }
     if (e > s) { const deep = R.tau / (2 * R.half); F.veil = (e - s) * deep; const t = s + MOVE.veil / deep; if (F.veil > MOVE.veil && t < at) { at = t; best = R.body; } } }
+  if (!what && F.clouds?.length) for (const q of F.clouds) { // law: light left = e^-(way in the gas x depth for each m)
+    const ex = q.c[0] - a[0], ey = q.c[1] - a[1], ez = q.c[2] - a[2], m = ex * ux + ey * uy + ez * uz, h2 = q.r * q.r - (ex * ex + ey * ey + ez * ez - m * m); if (h2 <= 0) continue; const h = Math.sqrt(h2), s = Math.max(0, m - h), e = Math.min(L, m + h); if (e <= s) continue;
+    const was = F.veil; F.veil += (e - s) * q.per; if (F.veil > MOVE.veil) { const t = s + Math.max(0, MOVE.veil - was) / q.per; if (t < at) { at = t; best = q.body; } } }
   F.at = best ? at : L; return best;
 }
 // how far a place is from the nearest rock, in m (less than 0: inside)
@@ -53,7 +56,7 @@ export function shown(F, S, from, at = S.at) { let n = 0, all = 0; for (const p 
 export function hide(F, S, from, o) { const d = [from[0] - S.at[0], from[2] - S.at[1]], l = Math.hypot(...d) || 1, x = d[1] / l * STEP, z = d[0] / l * STEP, E = [from, [from[0] - x, from[1], from[2] + z], [from[0] + x, from[1], from[2] - z], [from[0], from[1] + STEP, from[2]], [from[0], from[1] - STEP, from[2]]]; const out = (at) => E.every((e, i) => !i || dark(F, S, e, at)); 
   // one search: it keeps the first good place, and looks a little farther for one that is also close to the rock (o.close: so close that no missile comes round it). The other ship can dive through a ring too, or look over the horizon of a moon, so there it is enough to be out of sight now
   const wide = F.bodies.some((q) => q.balls[0].r > 1000); let any = null, now = null, far = Infinity; const way = (at) => Math.hypot(at[0] - S.at[0], at[1] - S.at[1], at[2] - (S.y || 0)), hit = seek(F, S, (at) => {
-    if (way(at) > far) return null; if (!dark(F, S, from, at)) return false; if ((F.sheet || wide) && !now && route(F, S, at)) { now = at; far = way(at) * 1.5 + 200; } if (!out(at)) return false; if (!o?.close || !round(F, from, centre(S, at))) return true; if (!any && route(F, S, at)) { any = at; far = way(at) * 1.5 + 150; } return false; }, o);
+    if (way(at) > far) return null; if (!dark(F, S, from, at)) return false; if ((F.sheet || F.clouds?.length || wide) && !now && route(F, S, at)) { now = at; far = way(at) * 1.5 + 200; } if (!out(at)) return false; if (!o?.close || !round(F, from, centre(S, at))) return true; if (!any && route(F, S, at)) { any = at; far = way(at) * 1.5 + 150; } return false; }, o);
   return hit || any || now; }
 const dark = (F, S, from, at) => { for (const p of S.P) if (p.kind !== 'none' && !block(F, from, world(S, p.p, at, A), undefined, S.k)) return false; return true; }; // it stops at the first part that shows
 // to shoot: the hull is out of the shadow, and so are the guns. A ship can show most of its hull while its best gun still looks at the rock, so 70% of the power of its guns needs a line

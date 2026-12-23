@@ -6,4 +6,7 @@ export const STOCK = {
   wreck: [],
   ring: [[26, "jsn-A-ship2", 1.2, "full"]],
   moon: [],
+  gas: [],
+  sun: [],
+  mines: [],
 };
