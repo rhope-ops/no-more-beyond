@@ -1,8 +1,14 @@
 // Great campaigns and leader risk-taking (docs/tasks/westerlund-great-war.md). Pure.
 // Step A: `dare` per faction every PACTS.each days, written into war.F[f].orders.dare.
-// Numbers in GREAT are samples; game-war.js keeps exact legacy courage - .1 when orders.dare is absent.
-import { head } from './leaders.js';
+// Step B: `C.great.plans` (at most one active campaign per star system) with muster, visibility, enemy answer, march/abort, and completion.
+// Numbers in GREAT are samples; game-war.js keeps exact legacy courage - .1 and 2-fleet pairing when no leaders/great orders exist.
+import { STYLE } from './intel-data.js';
+import { might } from './intel.js';
+import { head, policy, rnd, clamp, tell, sum } from './leaders.js';
+import { pair } from './leaders-know.js';
 import { lead } from './leaders-kilo.js';
+import { push } from './leaders-sides.js';
+import { PACTS } from './leaders-data.js';
 
 export const GREAT = {
   // Risk (Step A)
@@ -22,10 +28,43 @@ export const GREAT = {
   mercy: -.1,         // head's mercy value (> 0) up to -.1
   floor: .15,         // lowest raid/campaign chance threshold
   ceil: .9,           // highest raid/campaign chance threshold
+
+  // Campaigns (Step B)
+  every: 30,          // days between campaign choice checks
+  cooldown: 700,      // days after last campaign before same faction starts another
+  sysCooldown: 900,   // days between campaigns in the same star system
+  globalCooldown: 700,// days between campaigns across the whole sector (targets 2-6/game in 10y)
+  maxWeary: .6,       // cannot start a campaign if weary >= maxWeary
+  minPlate: 4.2e8,    // plate for ~7 average ships (7 * 60e6 kg)
+  musterMin: 60,      // shortest muster (days, >= 45)
+  musterMax: 90,      // longest muster (days)
+  fleetScale: 3.5,    // yards build up to 3.5x S.fleet[1] during muster
+  defendScale: 3.5,   // defender muster cap multiplier
+  slipsScale: 2,      // double slips during muster
+  maxHost: 35,        // max ships per side so combined battle stays <= 70
+  spotShips: 9,       // > 9 ships together reports a muster
+  allyToward: .3,     // allies/vassals send one fleet if toward[f] > .3 (or vassal)
+  startBase: .4,      // base campaign roll (plus hate, dare, forecast)
+  strikeDare: .2,     // defender strikes first if dare >= strikeDare
+  kneelOdds: .2,      // defender considers peace/vassal if believed forecast < .2
+  faceLoss: .12,      // head's side loses face on aborted muster
+  winWeary: .4,       // victory adds weariness so one faction does not eat all
+  kiloDrop: .4,       // lower kilo works while mustering
+  maxMarchDays: 120,  // safety timeout for stuck march/siege
+  dayNev: 10,         // daily cost per ship away from home on campaign (kg)
+  daySup: 1e4,
+  dayFuel: 2e4,
 };
 
 const round3 = (n) => Math.round(n * 1000) / 1000;
-const state = (C) => (C.great ??= { scars: {} });
+const state = (C) => {
+  const G = (C.great ??= { scars: {}, last: {}, lastSys: {}, lastAll: -9999, plans: {}, n: 0, count: 0 });
+  G.scars ??= {}; G.last ??= {}; G.lastSys ??= {}; G.lastAll ??= -9999; G.plans ??= {}; G.n ??= 0; G.count ??= 0;
+  return G;
+};
+
+export const mustering = (C, f) => !!Object.values(C.great?.plans || {}).some((p) => p.f === f && p.stage === 'muster');
+export const activePlan = (C, f) => Object.values(C.great?.plans || {}).find((p) => p.f === f || p.allies?.includes(f) || (p.foe === f && p.seen?.includes(f))) || null;
 
 export function noteLoss(C, f, lost, foeLost) {
   if (f && lost >= GREAT.bigLoss && lost > foeLost) state(C).scars[f] = C.day + GREAT.revengeDays;
@@ -68,12 +107,214 @@ export function risk(C, war, f) {
   return { dare, why };
 }
 
+// Believed strength of `g` according to `f`'s own reports (never omniscient truth).
+function believed(C, war, f, g) {
+  const K = war.F?.[f]?.K?.fleets;
+  const l = K ? [...K.values()].filter((q) => q.about === g && war.day - q.d < 40 && !(q.conf < .2)) : [];
+  if (l.length) return Math.max(1, sum(l, (q) => sum(q.ships || [], (s) => might(g, s))));
+  return Math.max(1, (war.F?.[f]?.power || 10) * .8);
+}
+
+// Estimated own power during/after muster (f's current warships + allies).
+function hostPower(war, f, allies = [], boost = 1.6) {
+  const own = Math.max(1, (war.F?.[f]?.power || 0) * boost);
+  return own + sum(allies, (g) => Math.max(0, (war.F?.[g]?.power || 0) * .8));
+}
+
+const odds = (a, b) => round3((a * a) / (a * a + b * b));
+
+function siteOf(war, id) {
+  return id != null ? war.sites?.[id] || null : null;
+}
+
+function chooseAim(C, war, f, foe, busySys) {
+  const sites = (war.sites || []).filter((s) => s && s.own === foe && !busySys.has(s.system));
+  if (!sites.length) return null;
+  const foeHome = war.F?.[foe]?.home;
+  const kilo = C.kilo?.all ? Object.values(C.kilo.all).find((q) => q.holder === foe && q.stage >= 3) : null;
+  const score = (s) => {
+    let v = (s.metal || 0) + (s.nev || 0) * 15;
+    if (s.i === foeHome) v += 50;
+    if (s.gate) v += 30;
+    if (kilo && s.i === kilo.place) v += 40;
+    return v;
+  };
+  return sites.sort((a, b) => score(b) - score(a) || (a.i < b.i ? -1 : 1))[0];
+}
+
+function pickAllies(C, war, f, foe, busyF) {
+  const out = [];
+  for (const g of C.fs) {
+    if (g === f || g === foe || busyF.has(g) || !war.F?.[g]?.home) continue;
+    const T = C.ties?.[pair(f, g)];
+    if (!T) continue;
+    const isVassal = T.kind === 'vassal' && T.a === f;
+    const isAlly = T.kind === 'alliance' && !war.foes?.[g]?.has(f) && (policy(C, g).toward?.[f] ?? 0) > GREAT.allyToward;
+    if (isVassal || isAlly) out.push(g);
+  }
+  return out;
+}
+
+function tryStart(C, war, G) {
+  if (G.lastAll + GREAT.globalCooldown > C.day) return;
+  const busySys = new Set(Object.keys(G.plans));
+  for (const [sys, d] of Object.entries(G.lastSys)) if (d + GREAT.sysCooldown > C.day) busySys.add(sys);
+  const busyF = new Set();
+  for (const p of Object.values(G.plans)) { busyF.add(p.f); busyF.add(p.foe); for (const a of p.allies || []) busyF.add(a); }
+  const cands = C.fs.filter((f) => {
+    if (busyF.has(f) || !war.F?.[f]?.home || STYLE[f]?.peace) return false;
+    if (C.office?.f === f && C.office.how !== 'apart') return false;
+    if ((C.weary?.[f] || 0) >= GREAT.maxWeary) return false;
+    if ((G.last[f] ?? -GREAT.cooldown) + GREAT.cooldown > C.day) return false;
+    if ((war.F[f].plate || 0) < GREAT.minPlate) return false;
+    if ((war.F[f].ships || 0) < 5) return false;
+    return [...(war.foes?.[f] || [])].some((g) => C.fs.includes(g) && !busyF.has(g));
+  });
+  for (const f of cands.sort((a, b) => (war.F[b].ships || 0) - (war.F[a].ships || 0) || (a < b ? -1 : 1))) {
+    const foes = [...(war.foes[f] || [])].filter((g) => C.fs.includes(g) && !busyF.has(g) && war.F?.[g]?.home);
+    if (!foes.length) continue;
+    const T = policy(C, f).toward || {};
+    const { dare } = risk(C, war, f);
+    // Prioritize most-hated enemy with an available target site.
+    let pick = null;
+    for (const foe of foes.sort((a, b) => (T[a] ?? 0) - (T[b] ?? 0) || (a < b ? -1 : 1))) {
+      const aim = chooseAim(C, war, f, foe, busySys);
+      if (aim) { pick = { foe, aim }; break; }
+    }
+    if (!pick) continue;
+    const sys = pick.aim.system || 'y1';
+    if (busySys.has(sys)) continue;
+    const allies = pickAllies(C, war, f, pick.foe, busyF);
+    const sure = odds(hostPower(war, f, allies, 1.6), believed(C, war, f, pick.foe));
+    const bar = clamp((STYLE[f]?.courage ?? .6) - dare, GREAT.floor, GREAT.ceil);
+    const hate = clamp(-(T[pick.foe] ?? 0), 0, 1);
+    const chance = clamp(GREAT.startBase + hate * .25 + dare * .4 + (sure - bar) * .6, 0, .95);
+    if (sure < bar * .85 || rnd(C, 'great', 'start', C.day, f) >= chance) continue;
+    const musterDays = GREAT.musterMin + Math.floor(rnd(C, 'great', 'days', C.day, f) * (GREAT.musterMax - GREAT.musterMin + 1));
+    const id = `c${++G.n}`;
+    G.plans[sys] = { id, f, foe: pick.foe, aim: pick.aim.i, rally: war.F[f].home, sys, allies, stage: 'muster', day: C.day, march: C.day + musterDays, sure, seen: [], aimKnown: [], answer: null };
+    G.last[f] = C.day;
+    G.lastSys[sys] = C.day;
+    G.lastAll = C.day;
+    G.count++;
+    busySys.add(sys);
+    busyF.add(f); busyF.add(pick.foe); for (const a of allies) busyF.add(a);
+    tell(C, f, 'campaign', `${f} begins to muster against ${pick.foe}.`);
+    break;
+  }
+}
+
+export function onSeen(C, { f, by, place }) {
+  const G = state(C);
+  for (const p of Object.values(G.plans)) {
+    if (p.f !== f || p.stage !== 'muster') continue;
+    if (by && !p.seen.includes(by)) p.seen.push(by);
+    void place;
+  }
+}
+
+export function onDone(C, { id, won, f }) {
+  const G = state(C);
+  for (const [sys, p] of Object.entries(G.plans)) {
+    if (p.id !== id && !(id == null && p.f === f)) continue;
+    if (won) C.weary[p.f] = Math.min(1, (C.weary[p.f] || 0) + GREAT.winWeary);
+    tell(C, p.f, 'campaign', won ? `${p.f}'s campaign against ${p.foe} succeeds.` : `${p.f}'s campaign against ${p.foe} turns back.`);
+    delete G.plans[sys];
+  }
+}
+
+// Clear stale orders from old plans before publishing fresh ones.
+function clearGreat(war, fs) {
+  for (const f of fs) {
+    const F = war.F?.[f];
+    if (F?.orders?.great) {
+      const { great: _, ...rest } = F.orders;
+      F.orders = rest;
+    }
+  }
+}
+
+function advancePlans(C, war, G) {
+  for (const [sys, p] of Object.entries(G.plans)) {
+    // Peace or dead home ends the campaign cleanly.
+    if (!war.foes?.[p.f]?.has(p.foe) || !war.F?.[p.f]?.home || !war.F?.[p.foe]?.home) {
+      tell(C, p.f, 'campaign', `${p.f}'s campaign against ${p.foe} ends with peace.`);
+      delete G.plans[sys];
+      continue;
+    }
+    // Safety timeout for stuck march/siege.
+    if (p.stage !== 'muster' && C.day - (p.marchDay ?? p.march) > GREAT.maxMarchDays) {
+      delete G.plans[sys];
+      continue;
+    }
+    // Enemy answer when it knows about the muster.
+    if (p.stage === 'muster' && p.seen.includes(p.foe) && !p.answer) {
+      const foeSure = odds(hostPower(war, p.foe, [], 1.2), believed(C, war, p.foe, p.f));
+      const { dare: foeDare } = risk(C, war, p.foe);
+      if (foeSure < GREAT.kneelOdds && PACTS.signs[p.foe] !== false && p.foe !== 'asi' && !(C.office?.f === p.foe && C.office.how !== 'apart')) {
+        p.answer = 'peace';
+        if (C.office?.f === p.f && C.office.how !== 'apart') {
+          C.offers = (C.offers || []).filter((o) => o.f !== p.foe);
+          C.offers.push({ d: C.day, f: p.foe, kind: 'peace' });
+        }
+        tell(C, p.foe, 'campaign', `${p.foe} fears ${p.f}'s muster and seeks peace.`);
+      } else if (foeDare >= GREAT.strikeDare && (war.F[p.foe].ships || 0) >= 4) {
+        p.answer = 'strike';
+        tell(C, p.foe, 'campaign', `${p.foe} strikes first against ${p.f}'s muster.`);
+      } else if ((war.F[p.foe].plate || 0) >= 1e8) {
+        p.answer = 'muster';
+        tell(C, p.foe, 'campaign', `${p.foe} begins a counter-muster.`);
+      } else {
+        p.answer = 'defend';
+        tell(C, p.foe, 'campaign', `${p.foe} calls its fleets home to defend.`);
+      }
+    }
+    // End of muster: march or break off.
+    if (p.stage === 'muster' && C.day >= p.march) {
+      const { dare } = risk(C, war, p.f);
+      const bar = clamp((STYLE[p.f]?.courage ?? .6) - dare, GREAT.floor, GREAT.ceil);
+      const sure = odds(hostPower(war, p.f, p.allies, 1.0), believed(C, war, p.f, p.foe));
+      p.sure = sure;
+      if (sure < bar) {
+        const H = head(C, p.f);
+        if (H?.side) push(C, p.f, H.side, -GREAT.faceLoss);
+        tell(C, p.f, 'campaign', `${p.f} breaks off its campaign against ${p.foe}.`);
+        delete G.plans[sys];
+        continue;
+      }
+      p.stage = 'march';
+      p.marchDay = C.day;
+      tell(C, p.f, 'campaign', `${p.f} marches against ${p.foe}.`);
+    }
+  }
+}
+
+function publish(C, war, G) {
+  clearGreat(war, C.fs);
+  for (const p of Object.values(G.plans)) {
+    if (war.F?.[p.f]) war.F[p.f].orders = { ...war.F[p.f].orders, great: { id: p.id, role: 'lead', foe: p.foe, aim: p.aim, rally: p.rally, stage: p.stage, march: p.march, sys: p.sys, maxHost: GREAT.maxHost } };
+    for (const a of p.allies || []) {
+      if (war.F?.[a]) war.F[a].orders = { ...war.F[a].orders, great: { id: p.id, role: 'ally', lead: p.f, foe: p.foe, aim: p.aim, rally: p.rally, stage: p.stage, march: p.march, sys: p.sys } };
+    }
+    if (p.answer && war.F?.[p.foe]) {
+      const role = p.answer === 'strike' ? 'strike' : p.answer === 'muster' ? 'muster' : 'defend';
+      const aim = role === 'strike' ? p.rally : (p.aimKnown?.includes(p.foe) ? p.aim : war.F[p.foe].home);
+      war.F[p.foe].orders = { ...war.F[p.foe].orders, great: { id: p.id, role, foe: p.f, aim, rally: war.F[p.foe].home, stage: p.stage, sys: p.sys, maxHost: GREAT.maxHost } };
+    }
+    void siteOf;
+  }
+}
+
 export function step(C, war) {
-  if (C.great?.scars) for (const f in C.great.scars) if (C.great.scars[f] <= C.day) delete C.great.scars[f];
+  const G = state(C);
+  for (const f in G.scars) if (G.scars[f] <= C.day) delete G.scars[f];
+  advancePlans(C, war, G);
+  if (C.day % GREAT.every === 0 && war.sites?.length) tryStart(C, war, G);
   for (const f of C.fs) {
     const F = war.F?.[f];
     if (!F) continue;
     const { dare } = risk(C, war, f);
     F.orders = { ...F.orders, dare };
   }
+  publish(C, war, G);
 }

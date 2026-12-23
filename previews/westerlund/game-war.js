@@ -14,6 +14,7 @@ export const CARRY = 1.68e6 * 12;                                            // 
 export const OUTPOST = 2.5e7, FORT = 8e7, SHIPYARD = { days: 1 };         // kg of plate. The catalog of build-war.js: a station has 18,000 to 81,000 t, a small fort 64,000 to 205,000 t
 export const AIMED = .75, HOLD = 24;                                      // samples: the share of the sorties that are raids when the leaders have named an aim (.45 without), and the days that a fleet holds a gate
 export const DEAD = .25, SCARS = .004;                                    // share of a structure at which it is given up (build-war.js). SCARS: share that crews mend in a day, for .004 of its plate
+export const GREAT_WAR = { slips: 2, lead: 3.5, defend: 3.0, maxHost: 35, maxBattle: 70, spot: 9, nev: 10, sup: 1e4, fuel: 2e4 }; // samples: campaign muster, visibility, battle cap, daily ship burn (kg)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), clip = (n, a, b) => Math.max(a, Math.min(b, n));
 
 const fields = new Map(), sea = (w, p) => { const k = `${w.seed}:${p.site}`; if (!fields.has(k)) fields.set(k, rocks(p.tags.includes('hide:place') ? 7 : 2, w.seed * 20 + (p.site ?? 77))); return fields.get(k); }; // the rocks of a place follow from the seed
@@ -83,12 +84,17 @@ class Staff { // what one step needs. It lives for one day and is never saved
   send(m, to, task, more = {}) { if (task !== 'home') { const sail = this.x.ask('trade', 'sail', { f: m.f }) ?? 1; if (sail < 1 && this.r() > sail) return false; } /* a faction without gas or arms sends fewer ships, each at full strength */ const go = this.path(m.at, to); if (!go || go.length < 2 && to !== m.at) return false; const jumps = go.filter((q, i) => i && this.w.places[q].link !== go[i - 1]).length /* the way through a gate burns nothing (the Maintainer) */, kg = fuel(this.force(m), jumps) * NEVKG * 2; if (kg > 0 && !this.x.use(this.home(m.f), 'nevenite', kg, 'jump')) return false; m.route = go.slice(1); m.task = task; m.until = this.w.day; m.goal = to; m.met = false; Object.assign(m, more); const S = STYLE[m.f]; m.mask = this.r() < S.mask ? (sum(m.ships, (s) => tonnes(ship(this.w, s))) > 9e4 && this.r() < .5 ? 'less' : 'more') : null; return true; }
   move(m) {
     const { w, x, my, r } = this; if (m.next) { if (!m.ships.every((s) => w.ships[s].at === m.next)) return; m.at = m.next; m.next = null; m.until = w.day + HOPDAYS - 1; const a = r() * 6.283, d = 5000 + r() * 65000; m.spot = [Math.round(Math.cos(a) * d), Math.round(Math.sin(a) * d)]; m.fresh = true; m.seen = []; return; }
-    if (m.task === 'hold' && m.held && !this.order(m.f).block?.includes(m.at)) m.until = w.day; /* the order has ended: it goes home */ if (m.task === 'home' || m.until > w.day) return; if (m.f === 'xft') { for (const s of m.ships) x.scrap(s); delete my.fleets[m.id]; return; }
+    if (m.task === 'hold' && m.held && !this.order(m.f).block?.includes(m.at)) m.until = w.day; /* the order has ended: it goes home */
+    if (m.task === 'muster' || m.task === 'defend') { const G = this.order(m.f).great; if (!G || G.id !== m.camp) { delete m.camp; const H = this.home(m.f); if (m.at === H) { m.task = 'home'; m.until = w.day; } else { m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; m.until = w.day; } return; } if (!m.route.length) return; }
+    if (m.camp && m.task === 'raid' && this.order(m.f).great?.id !== m.camp) delete m.camp;
+    if (m.task === 'campaign') { const G = this.order(m.f).great, H = this.home(m.f); if (!G || G.id !== m.camp) { delete m.camp; if (m.at === H) { m.task = 'home'; m.until = w.day; } else { m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; m.until = w.day; } return; } if (m.at !== H && H) { const n = m.ships.length, S = this.store(m.f), ok = (S.nevenite || 0) >= GREAT_WAR.nev * n && (S.supplies || 0) >= GREAT_WAR.sup * n && (S.fuel || 0) >= GREAT_WAR.fuel * n; if (!ok) { if (G.role === 'lead') x.say('great.done', { id: m.camp, f: m.f, won: false }); delete m.camp; m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; m.until = w.day; return; } x.use(H, 'nevenite', GREAT_WAR.nev * n, 'campaign'); x.use(H, 'supplies', GREAT_WAR.sup * n, 'campaign'); x.use(H, 'fuel', GREAT_WAR.fuel * n, 'campaign'); } }
+    if (m.task === 'home' || m.until > w.day) return; if (m.f === 'xft') { for (const s of m.ships) x.scrap(s); delete my.fleets[m.id]; return; }
     if (m.route.length) { m.next = m.route.shift(); for (const s of m.ships) x.go(s, m.next, 1); m.at = null; return; }
-    const H = this.home(m.f); if (m.at === H) { m.task = 'home'; m.mask = null; m.prey = null; m.ready = w.day + 3; return; }
+    const H = this.home(m.f); if (m.at === H && m.task !== 'campaign') { m.task = 'home'; m.mask = null; m.prey = null; delete m.camp; m.ready = w.day + 3; return; }
     if (m.task === 'hold' && m.at === m.goal && !m.held && this.order(m.f).block?.includes(m.at)) { m.held = true; m.until = w.day + HOLD; return; } // a blockade: it waits at the gate, fights who comes and stops the convoys
     const own = w.places[m.at].own; if (m.task === 'raid' && own && this.enemy(m.f, own) && this.raid(m, own)) { m.until = w.day + 2; return; } // it stays as long as there is something to break
-    m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H;
+    if (m.task === 'campaign') { if (own && this.enemy(m.f, own)) { if (this.raid(m, own)) { m.until = w.day + 2; return; } if (this.order(m.f).great?.role === 'lead') x.say('great.done', { id: m.camp, f: m.f, won: true }); } else if (this.order(m.f).great?.role === 'lead') x.say('great.done', { id: m.camp, f: m.f, won: false }); delete m.camp; }
+    m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; delete m.camp;
   }
   // a raid with nobody in the way: the fort answers first, then the raiders break the station and take what they can carry
   raid(m, own) {
@@ -99,20 +105,56 @@ class Staff { // what one step needs. It lives for one day and is never saved
     if (!seat && W.hp < DEAD) { delete my.works[p]; x.raze(p, 'raid'); for (const g in P.store) if (P.store[g]) x.use(p, g, P.store[g] * .7, 'lost with the station'); return false; } return m.rounds < 4 && m.ships.every((s) => w.ships[s].wear < .5);
   }
   meet() {
-    const { w } = this; for (const p of this.sites()) for (let n = 0; n < 4; n++) { const here = Object.values(this.my.fleets).filter((m) => m.at === p && m.ships.length && m.fought !== w.day && m.ships.some((s) => w.ships[s].state === 'fit')), two = here.flatMap((a, i) => here.slice(i + 1).filter((b) => this.enemy(a.f, b.f) && (a.fresh || b.fresh || a.f === 'xft' || b.f === 'xft')).map((b) => [a, b]))[0]; if (!two) break; this.fight(p, ...two); } for (const m of Object.values(this.my.fleets)) m.fresh = false;
+    const { w } = this, anyGreat = this.fs.some((f) => this.order(f).great);
+    for (const p of this.sites()) for (let n = 0; n < 4; n++) {
+      const here = Object.values(this.my.fleets).filter((m) => m.at === p && m.ships.length && m.fought !== w.day && m.ships.some((s) => w.ships[s].state === 'fit'));
+      const two = here.flatMap((a, i) => here.slice(i + 1).filter((b) => this.enemy(a.f, b.f) && (a.fresh || b.fresh || a.f === 'xft' || b.f === 'xft' || a.task === 'campaign' || b.task === 'campaign')).map((b) => [a, b]))[0];
+      if (!two) break;
+      if (!anyGreat) { this.fight(p, ...two); continue; }
+      const [a, b] = two, sideA = [a], sideB = [b]; let total = a.ships.length + b.ships.length;
+      const canJoin = (m, mine, foe) => m !== a && m !== b && (m.f === mine.f || (!this.enemy(m.f, mine.f) && this.enemy(m.f, foe.f))) && total + m.ships.length <= GREAT_WAR.maxBattle;
+      for (const m of here) {
+        if (canJoin(m, a, b)) { sideA.push(m); total += m.ships.length; }
+        else if (canJoin(m, b, a)) { sideB.push(m); total += m.ships.length; }
+      }
+      this.fight(p, sideA, sideB);
+    }
+    for (const m of Object.values(this.my.fleets)) m.fresh = false;
   }
   fight(p, A, B) {
-    const { w, x, my } = this, who = [A, B], sides = who.map((m) => m.ships.filter((s) => w.ships[s].state === 'fit')), was = who.map((m, k) => sides[k].map((s) => ({ ...ship(w, s), packs: [...w.ships[s].mods] }))), e = x.clash(sides, p); A.fought = B.fought = w.day; A.met = B.met = true; if (!e) return; const T = w.places[p].tags; if (!T.includes('war:front')) my.front[p] = w.day + 40;
-    who.forEach((m, k) => { const foe = who[1 - k], lost = m.ships.filter((s) => e.lost.includes(s)), keep = m.ships.filter((s) => !e.lost.includes(s)); m.ships = keep; if (m.f !== 'xft') { my.hit[m.f] = { ...my.hit[m.f], [foe.f]: w.day }; this.report(m, foe, p, was[1 - k], keep.length, lost); } if (!keep.length) { delete my.fleets[m.id]; return; } if (m.f !== 'xft' && e.won !== k && p !== this.home(m.f)) { m.route = (this.path(p, this.home(m.f)) || [p]).slice(1); m.task = 'back'; m.until = w.day + 1; m.goal = this.home(m.f); } });
+    const { w, x, my } = this, groups = [Array.isArray(A) ? A : [A], Array.isArray(B) ? B : [B]];
+    const sides = groups.map((g) => g.flatMap((m) => m.ships.filter((s) => w.ships[s].state === 'fit')));
+    const was = groups.map((g, k) => sides[k].map((s) => ({ ...ship(w, s), packs: [...w.ships[s].mods] })));
+    const e = x.clash(sides, p);
+    for (const g of groups) for (const m of g) { m.fought = w.day; m.met = true; }
+    if (!e) return;
+    const T = w.places[p].tags; if (!T.includes('war:front')) my.front[p] = w.day + 40;
+    groups.forEach((g, k) => {
+      const foeLead = groups[1 - k][0];
+      for (const m of g) {
+        const lost = m.ships.filter((s) => e.lost.includes(s)), keep = m.ships.filter((s) => !e.lost.includes(s));
+        m.ships = keep;
+        if (m.f !== 'xft') { my.hit[m.f] = { ...my.hit[m.f], [foeLead.f]: w.day }; this.report(m, foeLead, p, was[1 - k], keep.length, lost); }
+        if (!keep.length) { delete my.fleets[m.id]; continue; }
+        if (m.f !== 'xft' && e.won !== k && p !== this.home(m.f)) {
+          if (m.task === 'campaign' && this.order(m.f).great?.role === 'lead') x.say('great.done', { id: m.camp, f: m.f, won: false });
+          delete m.camp; m.route = (this.path(p, this.home(m.f)) || [p]).slice(1); m.task = 'back'; m.until = w.day + 1; m.goal = this.home(m.f);
+        }
+      }
+    });
     // the side that holds the field cuts up the wrecks of the other one
-    if (e.won != null) { const m = who[e.won], H = m.f === 'xft' ? null : m.ships[0]; if (H) for (const s of e.lost.filter((q) => sides[1 - e.won].includes(q))) if (this.r() < .6) { x.make(H, 'plate', Math.min(4e6, tonnes(ship(w, s)) * 100), 'wreck'); my.cut.push(s); } }
+    if (e.won != null) { const m = groups[e.won].find((q) => q.ships.length), H = !m || m.f === 'xft' ? null : m.ships[0]; if (H) for (const s of e.lost.filter((q) => sides[1 - e.won].includes(q))) if (this.r() < .6) { x.make(H, 'plate', Math.min(4e6, tonnes(ship(w, s)) * 100), 'wreck'); my.cut.push(s); } }
   }
   // who comes home tells what the enemy flew. A ship needs the days of its way, a message one day, a pod longer; the picture is not exact
   report(m, foe, p, ships, alive, lost) { const { w, my, r } = this, S = STYLE[m.f], hops = this.hops(p, this.home(m.f)), post = (src, conf, days) => my.mail.push({ id: `r${++my.n}`, to: m.f, about: foe.f, src, d: w.day, conf, due: w.day + days, own: ships.map((s) => ({ hull: s.hull, packs: s.packs.filter(() => r() < conf) })), from: p, fleet: { id: foe.id, site: p, to: null, ships: ships.map((s) => ({ hull: s.hull, packs: null })) } }); if (alive) post('ship', .95, HOPDAYS * hops); else if (lost.length && r() < S.relay) post('message', .55, 1); else if (lost.length && r() < .35) post('pod', .7, 8 + HOPDAYS * hops); }
   post() { const { w, my } = this; for (const q of my.mail.filter((m) => m.due <= w.day)) { bring(this.mind(q.to), q, w.day); this.x.say('report', { to: q.to, about: q.about, src: q.src, at: q.from }); } my.mail = my.mail.filter((m) => m.due > w.day); }
   watch() {
-    const { w, x, my, r } = this, eyes = {}; for (const p in my.works) if (w.places[p].own) (eyes[p] ??= []).push({ f: w.places[p].own, sees: PARTS.array.sees * my.works[p].hp, at: [0, 0] }); for (const q of my.probes) (eyes[q.site] ??= []).push(q); void x;
+    const { w, x, my, r } = this, eyes = {}; for (const p in my.works) if (w.places[p].own) (eyes[p] ??= []).push({ f: w.places[p].own, sees: PARTS.array.sees * my.works[p].hp, at: [0, 0] }); for (const q of my.probes) (eyes[q.site] ??= []).push(q);
     for (const m of Object.values(my.fleets)) { if (m.task === 'home' || m.f === 'xft' || !m.at) continue; for (const e of eyes[m.at] || []) { if (e.f === m.f || m.seen.includes(e.f)) continue; const P = w.places[m.at], q = spot({ rocks: sea(w, P), dust: P.dust }, { ...this.force(m), mask: m.mask }, e, m.spot, r); if (!q) continue; m.seen.push(e.f); const to = q.near || q.conf > .5 ? m.route[0] ?? null : null, look = (f, conf, src) => bring(this.mind(f), { id: `l${++my.n}`, about: m.f, src, d: w.day, conf, seen: [], fleet: { id: m.id, site: m.at, to, ships: q.ships } }, w.day); look(e.f, q.conf, 'look'); if (STYLE[e.f].shares) for (const g of this.fs) if (g !== e.f && g !== m.f && rel(w, e.f, g) !== 'war' && this.enemy(g, m.f)) look(g, q.conf * .9, 'shared'); } }
+    // A muster of more than GREAT_WAR.spot ships waiting together is visible to any other faction's eye at that place.
+    const musters = {}; for (const m of Object.values(my.fleets)) if (m.task === 'muster' && m.camp && m.at) { const k = `${m.camp}|${m.at}`; (musters[k] ??= { camp: m.camp, at: m.at, n: 0, lead: this.order(m.f).great?.lead || m.f }).n += m.ships.length; }
+    for (const q of Object.values(musters)) if (q.n > GREAT_WAR.spot) for (const e of eyes[q.at] || []) { if (e.f === q.lead) continue; const key = `${q.camp}:${e.f}`; if ((my.seenCamp ??= {})[key]) continue; my.seenCamp[key] = w.day; x.say('great.seen', { place: q.at, f: q.lead, by: e.f, ships: q.n }); }
+    if (my.seenCamp) for (const k in my.seenCamp) if (w.day - my.seenCamp[k] > 180) delete my.seenCamp[k];
   }
   // the Xenoforms come without a warning, at the place with the most ships, and go again
   visit() { const { w, x } = this; if (w.day % 48 !== 30) return; const n = (p) => sum(Object.values(this.my.fleets).filter((m) => m.at === p), (m) => m.ships.length), p = this.sites().sort((a, b) => n(b) - n(a) || (a < b ? -1 : 1))[0], big = this.r() < .3 ? 2 : 1, hull = Object.keys(HULLS).find((h) => HULLS[h].fleet === 'xft' && HULLS[h].cls === big), s = x.ship({ hull, own: 'xft', at: p, tags: ['can:fight'] }), m = this.fleet('xft', [s], p); m.until = w.day + 2; m.task = 'visit'; x.say('visit', { place: p }); }
@@ -122,12 +164,27 @@ class Staff { // what one step needs. It lives for one day and is never saved
   guards(f, p) { const { w } = this, own = w.places[p].own, l = [...this.mind(f).fleets.values()].filter((q) => q.about === own && w.day - q.d < 40), q = l.find((o) => o.site === p) || l.sort((a, b) => b.ships.length - a.ships.length)[0]; return { f: own, ships: think(q ? q.ships : [0, 1, 1].map((c) => ({ hull: Object.keys(HULLS).find((h) => HULLS[h].fleet === own && HULLS[h].cls >= c), packs: null })), this.mind(f), own, w.day, this.r) }; }
   idle(f) { return this.of(f).filter((m) => m.task === 'home' && m.ships.length && m.ready <= this.w.day && m.ships.every((s) => this.w.ships[s].state === 'fit' && this.w.ships[s].wear < .15)); }
   hunts(f) {
-    const { w, my, r } = this, K = this.mind(f), idle = this.idle(f); if (!idle.length) return; for (const it of [...K.fleets.values()].sort((a, b) => b.d - a.d || (a.id < b.id ? -1 : 1))) { if (w.day - it.d > 5 || it.done || it.to == null || !this.enemy(f, it.about) || this.style(f).peace && !(w.day - (my.hit[f]?.[it.about] ?? -999) < PROVOKED)) continue; const m = idle.shift(); if (!m) break; const go = this.hops(m.at, it.to), come = it.d + HOPDAYS, there = w.day + 1 + HOPDAYS * (go - 1) < come + HOPDAYS ? come : null; it.done = true; if (!go) { idle.unshift(m); continue; } const q = hunt(K, this.force(m), it, { hops: go, back: this.hops(it.to, this.home(f)), there, day: w.day, nev: (this.store(f).nevenite || 0) / NEVKG, r }); if (q.go && this.send(m, it.to, 'hunt', { prey: it.id })) my.count.hunts++; else idle.unshift(m); }
+    const { w, my, r } = this, G = this.order(f).great; if (G && (G.stage === 'muster' || G.stage === 'march') && ['lead', 'muster', 'defend'].includes(G.role)) return;
+    const K = this.mind(f), idle = this.idle(f); if (!idle.length) return; for (const it of [...K.fleets.values()].sort((a, b) => b.d - a.d || (a.id < b.id ? -1 : 1))) { if (w.day - it.d > 5 || it.done || it.to == null || !this.enemy(f, it.about) || this.style(f).peace && !(w.day - (my.hit[f]?.[it.about] ?? -999) < PROVOKED)) continue; const m = idle.shift(); if (!m) break; const go = this.hops(m.at, it.to), come = it.d + HOPDAYS, there = w.day + 1 + HOPDAYS * (go - 1) < come + HOPDAYS ? come : null; it.done = true; if (!go) { idle.unshift(m); continue; } const q = hunt(K, this.force(m), it, { hops: go, back: this.hops(it.to, this.home(f)), there, day: w.day, nev: (this.store(f).nevenite || 0) / NEVKG, r }); if (q.go && this.send(m, it.to, 'hunt', { prey: it.id })) my.count.hunts++; else idle.unshift(m); }
   }
   staff(f) {
-    const { w, x, my, r } = this, S = this.style(f), O = this.order(f), foes = this.foes(f), J = my.jobs[f], ships = J.filter((j) => /ship|refit/.test(j.what)).length, slips = Math.ceil(S.slips * clip(my.works[this.home(f)].hp * 1.3, 0, 1));
-    this.grow(f); if (ships < slips) { const home = this.of(f).filter((m) => m.task === 'home'), have = sum(this.of(f), (m) => m.ships.length) + J.filter((j) => j.what === 'ship').length, want = S.fleet[1] * 2, open = home.flatMap((m) => m.ships.filter((s) => w.ships[s].state === 'fit').map((s) => [m, s])), fresh = have < want && (r() < .7 || !open.length), busy = open.filter(([m]) => m.ships.some((s) => w.ships[s].state !== 'fit')), old = !fresh && open.length && r() < .35 ? pick(busy.length ? busy : open, r) : null;
-      if (fresh || old) { const a = answer(this.mind(f), { ship: old && ship(w, old[1]), cls: fresh ? draw([0, 1, 2], (i) => S.sizes[i], r) : null, foes: foes.length ? foes : O.watch?.length ? O.watch : ['mma'].filter((g) => g !== f).concat(f === 'mma' ? ['exu'] : []), day: w.day, purse: this.purse(f), r, style: S, tries: S.tries }); if (a && this.spend(f, Math.max(a.metal, 0), Math.max(a.nev, 0), fresh ? 'ship' : 'refit')) { if (old) x.set(old[1], { state: 'yard' }); J.push({ what: fresh ? 'ship' : 'refit', hull: a.hull, mods: [...a.packs], ship: old ? old[1] : null, end: w.day + a.days, foe: a.foe }); } } }
+    const { w, x, my, r } = this, S = this.style(f), O = this.order(f), G = O.great, foes = this.foes(f), J = my.jobs[f], ships = J.filter((j) => /ship|refit/.test(j.what)).length;
+    const mustering = G && G.stage === 'muster' && (G.role === 'lead' || G.role === 'muster');
+    const slips = Math.ceil(S.slips * (mustering ? GREAT_WAR.slips : 1) * clip(my.works[this.home(f)].hp * 1.3, 0, 1));
+    this.grow(f); const slots = mustering ? Math.max(0, slips - ships) : (ships < slips ? 1 : 0);
+    for (let k = 0; k < slots; k++) { const home = this.of(f).filter((m) => m.task === 'home'), have = sum(this.of(f), (m) => m.ships.length) + J.filter((j) => j.what === 'ship').length, want = mustering ? Math.min(G.maxHost || GREAT_WAR.maxHost, Math.ceil(S.fleet[1] * (G.role === 'lead' ? GREAT_WAR.lead : GREAT_WAR.defend))) : S.fleet[1] * 2, open = home.flatMap((m) => m.ships.filter((s) => w.ships[s].state === 'fit').map((s) => [m, s])), fresh = have < want && (mustering || r() < .7 || !open.length), busy = open.filter(([m]) => m.ships.some((s) => w.ships[s].state !== 'fit')), old = !fresh && open.length && r() < .35 ? pick(busy.length ? busy : open, r) : null;
+      if (fresh || old) { const a = answer(this.mind(f), { ship: old && ship(w, old[1]), cls: fresh ? draw([0, 1, 2], (i) => S.sizes[i], r) : null, foes: foes.length ? foes : O.watch?.length ? O.watch : ['mma'].filter((g) => g !== f).concat(f === 'mma' ? ['exu'] : []), day: w.day, purse: this.purse(f), r, style: S, tries: S.tries }); if (a && this.spend(f, Math.max(a.metal, 0), Math.max(a.nev, 0), fresh ? 'ship' : 'refit')) { if (old) x.set(old[1], { state: 'yard' }); J.push({ what: fresh ? 'ship' : 'refit', hull: a.hull, mods: [...a.packs], ship: old ? old[1] : null, end: w.day + a.days, foe: a.foe }); } else break; } else break; }
+    if (G) {
+      const idle = this.idle(f);
+      if (G.stage === 'muster' && G.role === 'lead') { for (const m of idle) this.send(m, G.rally, 'muster', { camp: G.id }); return; }
+      if (G.stage === 'muster' && G.role === 'ally' && !this.of(f).some((m) => m.camp === G.id) && idle[0]) { this.send(idle[0], G.rally, 'muster', { camp: G.id }); return; }
+      if (['defend', 'muster'].includes(G.role) && G.aim) { for (const m of idle) if (m.at !== G.aim) this.send(m, G.aim, 'defend', { camp: G.id }); else { m.task = 'defend'; m.camp = G.id; } return; }
+      if (G.role === 'strike' && G.aim && idle[0]) { this.send(idle[0], G.aim, 'raid', { rounds: 0, camp: G.id }); return; }
+      if (G.stage === 'march' && (G.role === 'lead' || G.role === 'ally')) {
+        for (const m of this.of(f)) if ((m.task === 'muster' && m.camp === G.id || G.role === 'lead' && m.task === 'home' && m.ships.length && m.ships.every((s) => w.ships[s].state === 'fit')) && m.at) this.send(m, G.aim, 'campaign', { camp: G.id, rounds: 0 });
+        return;
+      }
+    }
     const m = this.idle(f)[0]; if (m && w.day >= my.rest[f] && m.ships.length >= Math.min(2, S.fleet[0])) { my.rest[f] = w.day + 7 + Math.floor(r() * 7); const gate = O.block?.find((p) => linked(w.places[p]) && p !== m.at && !this.of(f).some((q) => q.goal === p && q.task === 'hold')); if (gate && this.send(m, gate, 'hold', { held: false })) return; const bar = O.dare != null ? clip(S.courage - O.dare, .15, .9) : S.courage - .1, aimed = (p) => !!O.aims?.some((a) => a === p || a === w.places[p].own), roll = !S.peace && foes.length ? r() : 1, raid = roll < (O.aims?.length ? AIMED : .45), goals = this.sites().filter((p) => { const own = w.places[p].own; return p !== m.at && (raid ? own && foes.includes(own) && chance(this.force(m), this.guards(f, p)) >= bar : !own || own === f); }), best = raid ? goals.filter(aimed) : [], p = goals.length && !(raid && roll >= .45 && !best.length) /* more raids only for the aim. It is too strong today: the fleet waits */ && pick(best.length ? best : [...goals, ...goals.filter((q) => w.places[q].kind === 'gate')], r); if (p) this.send(m, p, raid ? 'raid' : 'patrol', { rounds: 0 }); }
   }
   // the Spacers sell what they know about a buyer's enemies
