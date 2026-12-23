@@ -6,7 +6,7 @@
 const PLAIN = /^(hull|burn)(-cng\d+)?(-worn|-fxfire)*$/;
 export const lite = (m, on = true) => { const ok = !!m?.userData?.u?.uPl && PLAIN.test(m.customProgramCacheKey()); if (on && !ok) return false; if (!m.defines || !!m.defines.LITE === !!on) return ok; if (on) m.defines.LITE = m.defines.FAR = 1; else { delete m.defines.LITE; delete m.defines.FAR; } m.needsUpdate = true; return ok; };
 // effects that are written into the full hull: arcs and dead lamps, melting, the tide cut, hot gear, a hull that grows, plating from near. The light hull would drop them without a word
-const OWN = /^(melt|gear|grow|grid(-image)?|burn-near)$|-tide$|-life3\d$/;
+const OWN = /^(melt|gear|grow|grid|burn-near)|-tide|-life3/; // other effects can add their own word after it (-fxfire)
 export const full = (m) => OWN.test(m.customProgramCacheKey());
 export const LITE = {
   vertHead: '\n#ifdef LITE\nvarying vec3 vSu;\n#endif\n',
