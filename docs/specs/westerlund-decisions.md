@@ -677,3 +677,8 @@ This changes the reading above:
 - The next message (the Maintainer, 2026-12-23): "let's be more specific: there can be modules at any size ship for producing processed materials from raw materials, but they're less efficient the smaller they are and it's generally not possible to have a self sufficient small ship without giving up other types of weapons and modules. understand? it should be more desirable for a smaller ship to resuuolt then to try and do it on its own" ("resuuolt": resupply)
 
 So: making modules exist for every size of ship. The smaller the module, the more it wastes. No rule forbids a self-sufficient small ship: the room, power, heat and crew do it, because it then has no place for weapons and other modules. For a small ship a dock is the cheaper way, in credits and in days, in the usual case.
+
+## Gates cost no fuel, sandbox first (the Maintainer, 2026-12-23, word for word)
+
+- "gates cost nothing to travel in terms of fuel but a faction can charge a ship to use them". So: a trip through a gate burns nothing. Who holds the gate can ask for a toll. This settles row 43 of the waiting list.
+- "don't worry too much about the campaign yet; get these sandbox sim components and functions working and wired together". So: the sandbox with all systems joined comes first; new campaign work waits.

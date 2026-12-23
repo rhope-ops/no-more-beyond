@@ -114,7 +114,7 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 40 | Names: The Crown (Golden Federation), The Due Date (No More Beyond), Open Question (UIC), The Long Watch (Navy), The Meridian (Union), Quorum (The Congress), First Nerve (Reach) | A as here (REC) · B other names |
 | 41 | Size of planets in the sky | A as large as on the map, about 5 times true size, so map and sky agree (REC) · B true size, small in the sky |
 | 42 | A campaign takes about 400 days, a kilo structure over 1,400. What does the player see of it in a campaign? | A only the building; the sandbox shows the rest · B the structures are years old when a campaign starts, so the player sees first light and leads (REC, in work) · C longer campaigns |
-| 43 | May the holder of a gate ask for a toll? (You called gates free on 2026-12-22; later you said factions fight to control them.) | A yes, 1,000 to 6,000 credits (REC, built, one switch) · B no toll, the holder can only close the gate |
+| 43 | May the holder of a gate ask for a toll? (You called gates free on 2026-12-22; later you said factions fight to control them.) | A yes, 1,000 to 6,000 credits (REC, built, one switch) · B no toll, the holder can only close the gate | ANSWERED 2026-12-23: A, and a gate costs no fuel |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
