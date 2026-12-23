@@ -3,13 +3,9 @@ import { THREE } from './stage.js';
 import { M } from './kit.js';
 export { THREE, M };
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), col = (c) => new THREE.Color(c), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
-export const rnd = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+import { rnd, n3, fb } from './noise.js'; export { rnd, n3, fb };
 
-// ---------- noise: a lattice for the processor, and one small volume that tiles for the graphics card (r, g soft fractal; b plain; a hard ridges)
-const LAT = (() => { const r = rnd(4711), a = new Float32Array(32768); for (let i = 0; i < a.length; i++) a[i] = r(); return a; })();
-export function n3(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let u = x - X, v = y - Y, w = z - Z; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); w *= w * (3 - 2 * w); const a = X & 31, A = (X + 1) & 31, b = (Y & 31) << 5, B = ((Y + 1) & 31) << 5, c = (Z & 31) << 10, C = ((Z + 1) & 31) << 10, l = LAT;
-  const p = l[a + b + c] + (l[A + b + c] - l[a + b + c]) * u, q = l[a + B + c] + (l[A + B + c] - l[a + B + c]) * u, r = l[a + b + C] + (l[A + b + C] - l[a + b + C]) * u, s = l[a + B + C] + (l[A + B + C] - l[a + B + C]) * u, e = p + (q - p) * v, f = r + (s - r) * v; return e + (f - e) * w; }
-export function fb(x, y, z, o = 5) { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * n3(x, y, z); x = x * 2.03 + 7.1; y = y * 2.03 + 3.7; z = z * 2.03 + 1.3; a *= .5; } return s; }
+// ---------- noise: a lattice for the processor (noise.js), and one small volume that tiles for the graphics card (r, g soft fractal; b plain; a hard ridges)
 let vol; export function volume() { if (vol) return vol; const N = 64, d = new Uint16Array(N * N * N * 4), r = rnd(99), H = THREE.DataUtils.toHalfFloat, F = [0, 1, 2, 3].map(() => new Float32Array(N * N * N));
   const add = (c, per, amp, ridge) => { const L = Float32Array.from({ length: per ** 3 }, r), i0 = new Int32Array(N), i1 = new Int32Array(N), w = new Float32Array(N); for (let i = 0; i < N; i++) { const x = i * per / N, f = x - Math.floor(x); i0[i] = Math.floor(x); i1[i] = (i0[i] + 1) % per; w[i] = f * f * (3 - 2 * f); }
     let o = 0; for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++, o++) { const a = i0[x], b = i1[x], u = w[x], p = (q) => L[q + a] + (L[q + b] - L[q + a]) * u, y0 = i0[y] * per, y1 = i1[y] * per, z0 = i0[z] * per * per, z1 = i1[z] * per * per, e = p(z0 + y0) + (p(z0 + y1) - p(z0 + y0)) * w[y], f = p(z1 + y0) + (p(z1 + y1) - p(z1 + y0)) * w[y], v = e + (f - e) * w[z]; F[c][o] += (ridge ? 1 - Math.abs(v * 2 - 1) : v) * amp; } };
