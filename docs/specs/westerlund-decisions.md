@@ -651,3 +651,16 @@ What follows (the builder's reading): the first goal of every faction in the war
 - "one thing I must stress: procgen content is amazing but ensure it matches the skybox of the major body and the star system behind it. like fighting in the rings of a gas giant sounds amazing and the hex should match what the player is seeing. do you understand?"
 
 What follows: one description of a place, made from the seed of its star system, body and hex. The map hex, the field of the fight, the sky, the light, the station view and the words all read it, and none of them invents its own. The body has its true size in the sky for the distance of the hex, the ring lies in its true plane, moons and the star stand where the map has them, and the background of a star system is the same in all its fights and different from that of the next system. Test: from a picture of a fight a person can point to its hex kind and its body on the map.
+
+## Supply, ammunition and the chain of goods (the Maintainer, 2026-12-23, word for word)
+
+- "I don't want the sim to be over punishing. ammunition needs to be considered but some rare resources might not be needed during a battle. explain your reasoning. the player shouldn't be allowed to just stay in space indefinitely without resupplying. bigger ships or a specialized ship can produce ammunition and harvest the raw materials to do so. buying raw and converting up to processed materials is a key element of the chain. some factions can't do certain things well and forced to trade/research to improve"
+
+What follows (the builder's reading): a shortage acts only where the thing is used.
+
+1. In a fight counts what is on board: missiles, slugs, reactor gas in the tank. Rare metals and electronics are already in the parts: they count when somebody builds, improves or repairs a ship, never in the fight. This replaces the builder's rule that a ship of a faction without gas or rare metals wins 15 to 25 % against its equal. A faction that lacks gas sends fewer ships out; each ship that sails fights at full strength.
+2. A ship has stores for a time: water and air (supplies), fuel, reactor gas, ammunition, spare parts. No food (decision of 2026-12-21 stays). It warns early and gets worse in steps, never dead at once; the call for help is the last way out.
+3. Slugs are plain metal. Missiles need metal, machine parts, fuel and electronics. Lasers and beams need no ammunition.
+4. A large ship with a foundry, or a factory ship of its own, digs, refines and makes ammunition on the way. Electronics and reactor gas it cannot make: so the time in space becomes longer, never endless.
+5. Raw to processed is a trade of its own: each step adds worth, and the player can own the steps.
+6. Each faction does some steps badly (waste, slow, or not at all) and must trade for them or learn them.
