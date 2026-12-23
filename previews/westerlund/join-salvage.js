@@ -16,8 +16,8 @@ export const SEE = 3, COMES = { claim: .3, pir: .15 }, MOST = 8e4, PRIZE = 4; //
 const plain = (o) => JSON.parse(JSON.stringify(o)), sum = (l, f) => l.reduce((n, q) => n + f(q), 0);
 const me = (w) => w.ships[w.me.ship], who = (w) => whose(w, w.sys.rescue);
 const model = (S) => HULLS[S.hull] || HULLS[`any-${Math.min(2, cls(S))}`]; // a ship from the builder has no plan here: the usual one of its size
-// what the rules need of the plan of a ship. The places of the parts stay in the models
-const design = (H) => ({ id: H.id, name: H.name, fleet: H.fleet, cls: H.cls, len: H.len, tonnes: H.tonnes, parts: H.parts.map((p) => ({ part: p.part, kind: p.kind, share: p.share })), crew: [] });
+// what the rules need of the plan of a ship. An armor plate keeps its place in the list, but it is no module: its steel is in the hull. The places of the parts stay in the models
+const design = (H) => ({ id: H.id, name: H.name, fleet: H.fleet, cls: H.cls, len: H.len, tonnes: H.tonnes, parts: H.parts.map((p) => ({ part: p.part, kind: p.kind === 'plate' ? 'none' : p.kind, share: p.share })), crew: [] });
 // the plan of a ship from the builder: join-yard.js knows it, as plain data { id, name, fleet, cls, len, tonnes, parts: [{ part, kind, share }] }. Without an answer: the usual ship of its size
 const learn = (w, my, x, s) => { const S = w.ships[s]; if (!S || HULLS[S.hull] || my.plans[s]) return; const H = x.ask('yard', 'plan', { ship: s }); if (H?.parts?.length && H.parts.every((p) => PARTS[p.part])) my.plans[s] = plain(design(H)); };
 const slim = (rec) => { const { sim, people, lost, ...o } = rec; o.mods = o.mods.map(({ name, ...m }) => ({ ...m, kg: Math.round(m.kg * 10) / 10, hurt: Math.round(m.hurt * 1000) / 1000 })); /* the names are in the models */ void sim; void lost; return plain({ ...o, people: people.map(({ i, kind, hurt }) => ({ i, kind, hurt })), ship: design(rec.ship), goods: {} }); };
