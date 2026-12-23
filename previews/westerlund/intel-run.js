@@ -77,7 +77,7 @@ export class War {
   learn(x) { const o = this.F[x.to].out.get(x.of); if (!o) return; if (x.lost != null) { o.ships = o.ships.filter((q) => q.id !== x.lost); if (o.ships.length) return; } this.free(x.to, x.of, x.lost == null); }
   // all that this fleet did is known now: each of its fights, and, when it is home itself, what it found and what else it did
   free(f, id, home = true) { const P = this.F[f], o = P.out.get(id); P.out.delete(id); for (const fight of o.fights) this.say('known', { f, fight, fleet: id }); if (home) { P.metal += o.metal; for (const [kind, q] of o.held) this.say(kind, q); } }
-  // wrecks and loot travel with the fleet: they count when it is home, and are lost with it. What it does after a fight is told with the rest
+  // After a fight whose news is not home yet, wrecks and loot count only when the fleet is home; when it dies far away they are lost. (A raid with no fight before it counts at once: that fleet still reports.) What it does after a fight is told with the rest
   loot(m, n) { const o = this.F[m.f].out.get(m.id); if (o) o.metal += n; else this.F[m.f].metal += n; }
   tell(m, kind, q) { const o = this.F[m.f].out.get(m.id); if (o) o.held.push([kind, { ...q, on: this.day }]); else this.say(kind, q); }
   // who catches a report learns from its people what they flew
