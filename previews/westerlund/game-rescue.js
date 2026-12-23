@@ -1,6 +1,6 @@
 // Rescue, a stand-in: who is near hears the call and comes. The session "Rescue, salvage and towing" replaces this file
 import { rel } from './game-core.js';
-import { point } from './game-hex.js';
+import { point, hexAt, parse } from './game-hex.js';
 import { newShip, START, welcome, FIRST } from './game-me.js';
 export const FEE = 6000, LOAN = 25000;                          // credits. Samples. LOAN: an old ship from your employer
 export default {
@@ -17,5 +17,5 @@ export default {
   view: (w, my) => ({ call: my.call, debt: my.debt }),
 };
 const far = (w, a, b) => { const p = point(w, a) || [0, 0, 0], q = w.places[b].pos; return Math.hypot(p[0] - q[0], p[2] - q[2]); };
-// the nearest port that lets the player in. The employer always does, whatever happened
-export const harbour = (w, at) => Object.keys(w.places).filter((p) => welcome(w, p) || w.places[p].kind === 'capital' && w.places[p].own === w.me.faction).sort((a, b) => far(w, at, a) - far(w, at, b))[0];
+// the nearest port that lets the player in. In the same star system: a free port always does
+export const harbour = (w, at) => Object.keys(w.places).filter((p) => w.places[p].kind !== 'gate' && w.places[p].system === parse(hexAt(w, at) || at).y && welcome(w, p)).sort((a, b) => far(w, at, a) - far(w, at, b))[0];

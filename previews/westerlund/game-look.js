@@ -17,7 +17,7 @@ export async function mapView(ctx, o) {
   // where something stands on this map: [x, z]
   const hexPos = (k) => { const [x, z] = flat(k); return [x * U, z * U]; }, sys = (p) => [p[0] * K, p[2] * K], wide = (B) => 9 + B.class * 5.5, put = (k) => (k.includes('.o:') || !F ? null : k.startsWith(`${F.f}:`) ? hexPos(k) : null);
   // on the star map everything of a body stands at that body
-  const at = (k) => { if (!isHex(k)) return null; if (F) return put(k); const f = k.split(':')[0], B = map0.bodies[f]; if (B) return sys(B.pos); const [x, z] = flat(k); return [x * OPEN, z * OPEN]; };
+  const at = (k) => { if (!isHex(k)) return null; if (F) return put(k); const f = k.split(':')[0], B = map0.bodies[f]; if (B) return sys(B.pos); if (!k.startsWith(`${map0.id}.`)) return null; const [x, z] = flat(k); return [x * OPEN, z * OPEN]; };
   if (F) { const B = { ...F, ...map0.bodies[F.f] }, m = add(planet({ ...LOOK[B.kind][hash(F.f) % LOOK[B.kind].length], r: U * (GROUND[B.class] + .35), seed: hash(F.f) % 50, gain: .95 })); m.position.set(0, 0, 0); m.rotation.set(.25, hash(F.f) % 6, .12); balls.push(m); }
   else { add(star(24)); const gl = add(glare(SUN_OF[map0.star] || '#bcd4ff', 380)); gl.material.uniforms.uG.value = .7; add(disc(.24)); for (const [f, B] of Object.entries(map0.bodies)) { const [x, z] = sys(B.pos), l = LOOK[B.kind][hash(f) % LOOK[B.kind].length], m = add(planet({ ...l, ring: B.ring ? [1.35, 1.8] : undefined, r: wide(B), seed: hash(f) % 50, gain: .95 })); m.position.set(x, 0, z); m.rotation.set(.2, hash(f) % 6, .12); balls.push(m); } }
   const lamp = new THREE.PointLight('#e8f0ff', 5, 0, 0); if (F) { const p = map0.bodies[F.f].pos, l = Math.hypot(p[0], p[2]) || 1; lamp.position.set(-p[0] / l * 4000, 900, -p[2] / l * 4000); } S.scene.add(lamp);
