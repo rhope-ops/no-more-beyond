@@ -23,3 +23,10 @@
 **What can go wrong.** A quest with no cast (return the reason, never half a quest). A target that dies in a quest (each step names what happens then: `lost`). The vocabulary grows without order (the test lists tags used by nothing). Same seed, other result (own random source, sorted ids). Quest text shows a secret.
 
 **Test** (`tags.test.mjs`, node): every tag is in the vocabulary; every model has kind, faction and size; known ships have the right tags (a miner can mine, a Sovereign has no cargo); search logic; 5 hand-made quests and 10 templates over 2,000 invented worlds: each quest has a full cast of different things or a reason, the same seed gives the same quest, no secret is printed, and no template is never used. Quest rules and rewards are samples until the economy interview.
+
+## State (2026-12-23)
+
+- `content.js` holds each model of `catalog()` (data.js). Run `node tag-models.mjs <three folder>` after a model or the catalog changes.
+- Quests by hand: `quests-hand.js`. Frames: `quests-frames.js`. Training missions, the fight and its cost: `training.js` (a screen calls `start`, `tick`, `judge`, `outcome`).
+- Tests: `tags.test.mjs`, `variety.test.mjs`, `training.test.mjs`.
+- Open: `shipdata.js` table `NAMED` has no line for the new module names. No page panel or screen shows tags, quests or missions yet.

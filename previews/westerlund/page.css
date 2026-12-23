@@ -88,3 +88,4 @@ table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:12px 16p
 .cell .ref{left:14px;top:40px}#grid.many .cell .ref{top:62px}
 .v-size #card{flex-wrap:wrap}.v-size #card>:first-child{min-width:230px}
 @container (max-width:300px){.cell .ref{top:62px}}
+#life{display:grid;gap:8px}#life input[type=range]{flex:1;min-width:140px;height:24px;accent-color:#e9e7e1}

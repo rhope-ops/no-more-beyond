@@ -57,6 +57,34 @@ The tables here are hand-written: update them when a system moves. Load order an
 | Performance, quality scaling | `performance.js` (F3 panel), `adaptive-swarm.js`, `density.js` | |
 | Benchmark | `bench.js` | `#bench`; see `bench/README.md` |
 
+## Westerlund preview (`previews/westerlund/`)
+
+One static three.js page. It does not change the game. State: `docs/status/westerlund.md`. All names below are in that folder; `stills/` holds pictures.
+
+| Area | Files | Notes |
+|---|---|---|
+| Page shell | `index.html` `page.css` `show.css` `show-charts.css` `show-panels.css` `app.js` `data.js` `ranks.js` `stage.js` `scale-bar.js` | `app.js`: tabs, views, picks (database `picks` and localStorage). `data.js`: fleets, `catalog()`, cues, sounds |
+| Ship building | `yard.js` `kit.js` `form.js` `scale-form.js` `arms.js` `arms-gfd.js` `arms-mma.js` `arms-nmb.js` `arms-xft.js` `gun-fit.js` `mouths.js` `true-size.js` `panels.js` `skin.js` | `yard.js` `assemble()` turns a yard's parts into a model; `mouths.js`: where shots start |
+| Fleets and roles | `fleet-cng.js` `fleet-exu.js` `fleet-gfd.js` `fleet-jsn.js` `fleet-mma.js` `fleet-nmb.js` `fleet-spc.js` `fleet-xft.js` `roles-cng.js` `roles-exu.js` `roles-gfd.js` `roles-jsn.js` `roles-mma.js` `roles-nmb.js` `roles-spc.js` `roles-xft.js` `hull-cng.js` `hull-exu.js` `hull-gfd.js` `spc-hulls.js` `station-cng.js` | One file per faction; `hull-*.js` and `spc-hulls.js` are shared hull shapes |
+| New shapes | `new-cng.js` `new-exu.js` `new-exu-craft.js` `new-exu-roles.js` `new-jsn.js` `new-mma.js` `new-nmb.js` `new-spc.js` `wing-jsn.js` `wing-nmb.js` `campaign-nmb.js` `carrier-bay.js` `board-craft.js` `weapon-things.js` | Sets that wait for a Yes; fighters, carriers, campaign and boarding craft |
+| Perdition's Reach bodies | `reach-kit.js` `reach-a.js` `reach-b.js` `reach-c.js` `reach-r.js` `reach-s.js` |  |
+| Mining and boarding rigs | `rig-kit.js` `rig-cng.js` `rig-exu.js` `rig-jsn.js` `rig-mma.js` `rig-nmb.js` `rig-spc.js` |  |
+| Colonies and places | `colony.js` `colony-cng.js` `colony-exu.js` `colony-gfd.js` `colony-jsn.js` `colony-mma.js` `colony-nmb.js` `colony-spc.js` `colony-xft.js` `world.js` |  |
+| Shipyards and defenses | `works-exu.js` `works-jsn.js` `works-mma.js` `works-nmb.js` `works-spc.js` `works-xft.js` `works-yard.js` `works-form.js` | List `WORKS` in `data.js` |
+| Living port | `port.js` `port-data.js` `port-site.js` `port-view.js` `port-page.js` `port-gear.js` `dock-cng.js` | Rules `port.js` (no drawing); `dock-cng.js`: The Congress |
+| Combat and damage (rules) | `battle.js` `battle-ships.js` `shipdata.js` `parts.js` `doctrine.js` `sight.js` `sim.js` `collide.js` `crew.js` `field.js` `field-battle.js` `field-data.js` `deposit.js` | No drawing; `battle-ships.js` is written by `shipdata.js` |
+| Construction | `build.js` `build-data.js` `build-view.js` `build-gear.js` `blueprint.js` `plan-models.mjs` `plan-exu.js` `plan-sample.js` | `plan-*.js` are written by `plan-models.mjs` |
+| Tags, quests, generator | `tags.js` `content.js` `tag-models.mjs` `quests.js` `quest-world.js` `space-gen.js` | `content.js` is written by `tag-models.mjs` |
+| Effects | `fx-core.js` `fx-kit.js` `fx-live.js` `fx-fine.js` `fx-pane.js` `fx-beam.js` `fx-blast.js` `fx-fire.js` `fx-gas.js` `fx-gather.js` `fx-hull.js` `fx-planet.js` `fx-shield.js` `fx-space.js` `own-fire.js` | `fx-kit.js` for films, `fx-live.js` for live views |
+| Sound | `show-sound.js` `sound-cues.js` `sound-world.js` | Audio files come from `tools/music/westerlund_*.py` |
+| Show room: frame | `show.js` `show-field.js` `show-field-kit.js` `show-field-view.js` | `show.js`: the elements that are not ships |
+| Show room: weapons | `show-weapons.js` `show-weapons-kit.js` `show-weapons-guns.js` `show-weapons-guns9.js` `show-weapons-missiles.js` `show-weapons-shields.js` `show-weapons-panes.js` `show-weapons-iron.js` `show-weapons-needles.js` `show-weapons-em.js` `show-arms-board.js` `show-arms-break.js` `show-arms-disable.js` `show-arms-heat.js` `show-arms-hold.js` `show-arms-reach.js` `show-xeno-flesh.js` `show-xeno-gravity.js` `show-xeno-scales.js` |  |
+| Show room: damage | `show-damage.js` `show-damage-kit.js` `show-damage-blasts.js` `show-damage-camera.js` `show-damage-crew.js` `show-damage-modules.js` |  |
+| Show room: world | `show-sky.js` `show-sky-kit.js` `show-sky-capital.js` `show-sky-gates.js` `show-sky-gate-kit.js` `show-sky-gate-ways.js` `show-sky-mining.js` `show-sky-planets.js` `show-sky-skies.js` `show-sky-wild.js` `show-world-build.js` `show-world-campaign.js` |  |
+| Show room: charts and screens | `show-charts.js` `show-charts-kit.js` `show-charts-ai.js` `show-charts-dock.js` `show-charts-dock-trade.js` `show-charts-hex.js` `show-charts-hex-turns.js` `show-charts-hub.js` `show-charts-hub-orders.js` `show-charts-map.js` `show-charts-map-sys.js` `show-charts-map-trips.js` `show-charts-map-ways.js` `show-charts-war.js` `show-panels.js` `show-panels-kit.js` `show-panels-build.js` `show-panels-combat.js` `show-panels-fight.js` `show-panels-flight.js` `show-panels-menu.js` `show-panels-research.js` |  |
+| Tests (`node --test`) | `battle.test.mjs` `blueprint.test.mjs` `build.test.mjs` `collide.test.mjs` `deposit.test.mjs` `dock-cng.test.mjs` `field.test.mjs` `port.test.mjs` `port-traffic.test.mjs` `port-spec.mjs` `sim.test.mjs` `tags.test.mjs` | Full lane runs them (`scripts/check.local.sh`) |
+| Model checks (by hand, need three) | `aim-check.mjs` `build-fit.mjs` `clip.mjs` `connect.mjs` `dock-cng-fit.mjs` `port-fit.mjs` | Usage: the header of each file |
+
 ## Large files: don't read in full
 
 | File | KB | Why it's large | Instead |

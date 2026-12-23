@@ -371,7 +371,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ## Hull paint (the Maintainer, 2026-12-22)
 
 - DEC: "i want to see ships painted/colored now. JSN puts inscrutable geometric designs on their hulls, GF puts elaborate painted designs, Exun puts EXUN followed by ship designation and number like EXUN XXX9443 (XXX shorthand for ship class). Reach has unique "warpaints" designed by their pilots, Congress has nothing at all, NMB has stark lines".
-- "EXUN" is the mark on the hull. In all other visible text the name stays Extrasolar Union.
+- Replaced on 2026-12-22, about 7:20 PM Central: "the EXUN have that tag on too many parts of the ship. put it on the top and bottom asymm", then "dont make them say EXUN either, sorry". DEC: the class code and the number only, two times on one ship (roof and belly, each off the middle line). The word EXUN is on no hull; in text the name stays Extrasolar Union.
 - The Spacers Guild is not named in the order. The builder's proposal, until the owner says more: hand-made family marks over the old colors of the parts.
 
 ## The Federation has too much gold (the Maintainer, 2026-12-22)
@@ -397,3 +397,52 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - DEC, verbatim: "for the congress ships: no assymetry, make "upper house" taller with the top wider to support more ships, make the "committee of the whole" the capital so its enormous. i want them to have more severe angles. i want to see shapes like this star, and remove any ships that have "dangling bits" on the sides." The drawing (a four-pointed star with straight edges, long points and a small waist): `previews/westerlund/stills/new/congress-star-drawing.jpg`.
 - Removed from the page (separate parts at the sides): Proxy, Open Letter, Seconder, Good Offices, Cooling-Off Period, Visitors' Pass. New hulls take over their jobs.
 - Not symmetric, so they change: Filibuster, Casting Vote, Second Reading, Last Word, Plenary. This replaces the earlier wish for some asymmetric diamonds.
+
+## Faction weapons, defense and auto battle (the Maintainer, 2026-12-22)
+
+- DEC: "with the addition of all these weapons ensure the factions preferred styles are updated. is there a missing category? how about defense or utility? does combat currently have evasive maneuvers, overloaded shields, and other options?"
+- DEC: "I want auto to have a significantly reduced chance of winning forcing the player to meaningfully choose when to fight or flee."
+- True today (`battle.js`): dodge, burn, roll, turn, shield overcharge, early shield drop, flak barrage, decoys, sand, one emergency vent, sealed doors, crew shelter, scan, boarding. Guns: rail, laser, heat lance, particle beam, pulse, missiles, cutters.
+- Gap: gravity weapons, plasma, mines, tethers and nets, jamming, thrown rocks and fighters exist as films only. `doctrine.js` cannot use them until the fight can calculate them.
+- Proposal, new categories: point-defense laser; a shield or flak screen that covers a second ship; repair drones; sensor probes; a Folder anchor that stops an escape (it makes "fight or flee" a real choice).
+- Proposal, auto battle: a crew without its captain. Same ship and same laws, but fewer orders, no timed salvo, late defense. Goal (sample): 25 to 30% wins in an even fight, against 65% or more for a good manual plan. Before the fight the page shows the auto chance as a range, and what an escape costs. The planner of the enemy does not get weaker.
+
+## The Congress: stars and diamonds (the Maintainer, 2026-12-22, about 7:00 PM Central)
+
+- DEC: "you took my instructions too literal; i said some congress ships could have 4 points, not all of them. change a few to be diamond-like as they were before". The split into stars and diamonds is a proposal: 8 stars (Casting Vote, Second Reading, Joint Session, Last Word, Plenary, Good Offices, Proxy, Whips) and 8 diamonds (Point of Order, Filibuster, Delegation, Cooling-Off Period, Open Letter, Visitors' Pass, Line Item, Seconder). No asymmetry and no parts at the sides, for both.
+
+## Counts on the hull (the Maintainer, 2026-12-22, about 7:20 to 7:35 PM Central)
+
+- DEC: "only let Reach ships have warpaint after they've gotten confirmed kills in combat, too". "put some kind of kill count on their hull, too".
+- DEC: "spacers: should mark the number of ships they've pillaged/stolen from". "other factions find it undignified to mark their ships".
+- Read as: the counts are only for the Reach (kills) and the Spacers Guild (robbed ships). The ordered paint of the other factions stays.
+- Proposal: one soot ring round the body for each kill, each fifth one wide; full warpaint from 5 kills on. The Spacers paint one small ship for each victim, in the shape and color of its faction. In the game both numbers come from the fights.
+
+## Four families of the Spacers Guild, and no holdovers (the Maintainer, 2026-12-22)
+
+- "the spacers guild is made up of 4 great families; let their ships have paint/colored hulls/armor to reflect their family. the sovereign ship is a thoughtfully blended patchwork".
+- The names, trades and colors are a proposal, not yet confirmed: Marrow (haulers, rust and cream, level bands), Tallis (growers, green, leaves), Quay (salvagers, mustard and black, slanted plates), Ferrow (yard builders, teal and copper, riveted panels).
+- "audit the rest of the ships, please. there should be no holdovers like that." The example was the Golden Federation probe Court Circular: a barrel with a hole in front.
+- Rebuilt as closed blades: the Federation probe, shuttles, miners, tug, freighter and salvage ship. New craft in the present look: No More Beyond shuttle, miner and tug; Union miner.
+- Open: whether the old-style ships of the Reach, No More Beyond and the Union leave where a new ship does the same job.
+
+## The Congress in two forms, bridges, Sovereigns (2026-12-22)
+
+- Every ship of The Congress has version A (a diamond) and version B (a star). A: hard faces only. The Maintainer: "only keep hard diamonds and reinvent the curvy ones with multiple angles so they're like a hybrid between diamond and star". Eleven are one diamond or two, four are a cut gem with star points (Joint Session, Plenary, Second Reading, Delegation). No side parts. Files: `diamond-cng.js` (A), `fleet-cng.js` and `roles-cng.js` (B).
+- Every Spacers ship of the size Sovereign wears all four families, never one.
+- No bridge stands as a cab on a roof, in any faction. The Maintainer: "they could be on the underside, recessed inside (like JSN), or heavily armored, sloped, etc." Union: sloped armoured citadel. Spacers: a gallery in the round bow. Navy: nothing visible. No More Beyond: deep inside, one line of light. Golden Federation: under the blade of the spine. The Reach and The Congress have no bridge.
+
+## Two new factions, and blasts that push (the Maintainer, 2026-12-22, about 8:10 PM Central)
+
+- "the new ship destruction is extremely impressive, but when the reactor goes or an explosion occurs nearby detached pieces need to be blown around/away."
+- "nothing happens for some ships when i click "weapons out," like penalty clause."
+- "for NMB, the "old" designs are actually all quite good for a more pacifist faction. let this new faction keep the white, and give the NMB ships an iridescent sheen that evokes cosmic dust and space."
+- UIC: "The new faction using the old NMB designs: Ultramarine Interstellar Combine (UIC), another corporation that seeks XFT secrets but is committed to sharing their knowledge with greater humanity. they're research and development focused and pacifists unless provoked. they accept humans of all kinds, but shun robotics and AI. the UIC has a slightly worse level of technology than the NMB."
+- ASI: "I want another faction: Aggregate Super Intelligence, or ASI. The ASI wants XFT knowledge for itself, and only itself, and is willing to offer absurd trade deals to the player and other factions for XFT tech and materials. it's unpredictable and always seeks the most advantageous opportunity for itself, making it unreliable in diplomacy and highly warlike and aggressive. enemy of my enemy is my friend, and it will only consider you a friend if you have something it wants or if you're more powerful than it. the ASI is highly malleable and always trying to have diverse fleets that target counter its enemies and XFTs. ASI ships are alien, with hyper optimized designs. they have no consideration for collateral damage and use extremely lethal offensive weaponry with an emphasis on suicidal strikes. they should look and feel like slivers of black darkness and can be difficult to detect."
+- "all the rock-catching ships still look stupid as well and need a total redesign across every faction. be serious." Rule from it: no ship holds a rock with its nose; each faction moves rock by its own real method (lines, push plate, gravity, drones, tissue).
+- "not all, but most." (the rock-catching ships). "you can archive all of the old Reach ships". "archive the Exun ships too": the old sets leave the catalog (`ARCHIVE` in data.js), the models stay in their files.
+
+## Fidelity bar (the Maintainer, 2026-12-22, about 8:30 PM Central)
+
+- ""all look like toys" apply this thinking to anything that looks like a lego-model version of a ship. the game has amazing physics and destruction with photoreal combat and space--the ships should be on that same level of fidelity, along with the human crew, robots, UI, etc."
+- Test for each model: a still picture beside the skies, wormholes and explosions of this game must not look like a different, cheaper game. Frame rate stays first: 60 FPS at 4K on a graphics card.

@@ -5,17 +5,18 @@
 //   hidden  true, but the player does not know it. A search sees it; describe() and quest text do not
 import { PLACE_TAGS } from './space-gen.js'; // the words for places live with the generator that makes them
 export const VOCAB = {
-  kind: ['ship', 'station', 'colony', 'place', 'gate', 'person'],
-  faction: ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'xft'],
+  kind: ['ship', 'suit', 'station', 'colony', 'place', 'gate', 'person'],
+  faction: ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'xft'],
   size: ['tiny', 'small', 'large', 'capital', 'sovereign', 'outpost', 'base', 'city', 'seat', 'normal', 'crescent'],
-  role: ['line', 'sovereign', 'shuttle', 'miner', 'tug', 'gunboat', 'gunship', 'frigate', 'missiles', 'cruiser', 'freighter', 'carrier', 'siege', 'salvage', 'drones', 'suit', 'probe', 'port', 'home', 'unknown'],
-  can: ['fight', 'carry', 'mine', 'tow', 'salvage', 'ferry', 'launch', 'scout', 'dock', 'trade', 'repair'],
-  has: ['folder', 'habitat', 'crane', 'cutter', 'sensors', 'shield', 'bay', 'greenhouse'],
+  role: ['patrol', 'cruiser', 'flagship', 'sovereign', 'gunboat', 'gunship', 'frigate', 'missiles', 'siege', 'freighter', 'trader', 'clan', 'carrier', 'salvage', 'tender', 'boarding', 'radiation', 'fighter', 'drones', 'attack', 'probe', 'shuttle', 'miner', 'tug', 'suit', 'port', 'yard', 'defense', 'home', 'unknown'],
+  can: ['fight', 'carry', 'mine', 'tow', 'salvage', 'ferry', 'launch', 'scout', 'dock', 'trade', 'repair', 'board', 'build'],
+  has: ['folder', 'habitat', 'crane', 'cutter', 'sensors', 'shield', 'bay', 'greenhouse', 'hangar', 'tether'],
   arms: ['rail', 'cannon', 'laser', 'beam', 'missiles', 'flak', 'rocks', 'unknown'],
   cargo: ['containers', 'hold'],
   goods: ['food', 'ore', 'parts', 'supplies', 'water', 'fuel', 'nevenite', 'xenotech'],
-  job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher'],
-  state: ['wreck', 'damaged', 'adrift', 'abandoned', 'besieged', 'hidden', 'building'],
+  job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher', 'survivor'],
+  state: ['wreck', 'damaged', 'adrift', 'abandoned', 'besieged', 'hidden', 'building', 'intercepted', 'open', 'shut'],
+  war: ['front'], hide: ['place'], // a place where ships of enemy factions are; a place where a ship can lie hidden
   mood: ['grand', 'homely'],
   story: ['relic', 'debt', 'family', 'faith', 'spoils', 'secret'],
 };
@@ -26,7 +27,8 @@ export const check = (tag) => { if (!ALL.has(tag)) throw new Error(`Unknown tag 
 
 // what is true of a thing now
 const covers = (p, tag) => p === tag || (p.endsWith(':*') && tag.startsWith(p.slice(0, -1)));
-export function now(thing) { const { add = [], drop = [] } = thing.live || {}; return new Set([...thing.tags.filter((t) => !drop.some((d) => covers(d, t))), ...add]); }
+const still = new WeakMap(); // most things have no live part: one set for each list of tags. Do not change the set
+export function now(thing) { if (!thing.live) { let s = still.get(thing.tags); if (!s) still.set(thing.tags, (s = new Set(thing.tags))); return s; } const { add = [], drop = [] } = thing.live; return new Set([...thing.tags.filter((t) => !drop.some((d) => covers(d, t))), ...add]); }
 export const change = (thing, add = [], drop = []) => { add.forEach(check); drop.forEach((d) => d.endsWith(':*') ? VOCAB[d.slice(0, -2)] || check(d) : check(d)); const l = thing.live || { add: [], drop: [] }; return { ...thing, live: { add: [...new Set([...l.add.filter((t) => !drop.some((d) => covers(d, t))), ...add])], drop: [...new Set([...l.drop.filter((d) => !add.includes(d)), ...drop])] } }; };
 export const wreck = (thing) => change(thing, ['state:wreck'], ['can:*', 'arms:*']); // a dead ship does nothing and shoots at nobody. What it has can still be taken
 export const describe = (thing) => [...now(thing)].filter((t) => !(thing.hidden || []).some((h) => covers(h, t))).sort();
