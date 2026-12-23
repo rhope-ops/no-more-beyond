@@ -35,7 +35,7 @@ export class Spill {
     for (const c of changed) { const u = c.u; if (!u.crew) continue; const done = this.done.get(u.id);
       for (const i of c.cells) { if (done[i]) continue; if (c.bit) this.vent(u, c, i, rows); else for (const n of u.near[i]) if (u.own[n] !== c.id) { this.vent(u, c, i, rows); if (u.own[n] < 0 && !done[n]) this.vent(u, c, n, rows, true); break; } } }
     // a junction that broke: the cells at it are open to space, although their own unit is whole
-    for (const j of S.joints) { if (j.ok || this.seen.has(j)) continue; this.seen.add(j); for (const [u, l] of [[j.u, j.a], [j.P, j.b]]) if (u.crew) for (const i of l) { const o = u.own[i]; if (o >= 0 && !this.done.get(u.id)[i]) this.vent(u, S.chunks[o], i, rows); } }
+    for (const j of S.joints) { if (j.ok || this.seen.has(j) || j.u.kind === 'loose') continue; /* cargo that is let go opens nobody's room */ this.seen.add(j); for (const [u, l] of [[j.u, j.a], [j.P, j.b]]) if (u.crew) for (const i of l) { const o = u.own[i]; if (o >= 0 && !this.done.get(u.id)[i]) this.vent(u, S.chunks[o], i, rows); } }
     // a module that is manned and knocked out cracks: some of the people at it go out, also in a unit that is no crew unit
     for (const u of S.units) for (const m of u.mods) { if (!m.out || this.out.has(m) || !MANNED.has(m.kind)) continue; this.out.add(m); const o = u.own[m.cell]; if (o < 0) continue; this.owe += Math.min(this.aboard, Math.max(1, this.aboard * .06)) * this.left(); this.drain(u, S.chunks[o], m.cell, rows); }
     return rows;
@@ -48,8 +48,9 @@ export class Spill {
   person(kind, u, c, i, gone) {
     const S = this.sim, r = this.r, b = c.body, e = u.cells[i], rnd = () => [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1];
     // out of the open side
-    let o = [0, 0, 0]; for (const n of u.near[i]) if (u.own[n] !== c.id) o = add(o, sub(u.cells[n], e)); o = len3(o) > .01 ? unit3(turn(b.q, unit3(o))) : unit3(rnd());
-    const at = add(S.place(c, e), o, u.s * (gone ? 1.2 : .6)), rel = sub(at, b.p); let v = add(b.v, cross(b.o, rel)); // the speed of the wreck and of its spin
+    let o = [0, 0, 0]; for (const n of u.near[i]) if (u.own[n] !== c.id) o = add(o, sub(u.cells[n], e)); const open = len3(o) > .01; if (!open) o = sub(e, u.mid0 ??= u.cells.reduce((s, x) => add(s, x, 1 / u.n), [0, 0, 0])); // no open side: away from the middle, from outside the skin
+    o = len3(o) > .01 ? unit3(turn(b.q, unit3(o))) : unit3(rnd());
+    const at = add(S.place(c, e), o, u.s * (gone ? 1.2 : open ? .6 : 1.5)), rel = sub(at, b.p); let v = add(b.v, cross(b.o, rel)); // the speed of the wreck and of its spin
     if (c.live && u.w) v = add(v, cross(turn(b.q, u.axis.map((x) => x * u.w)), sub(at, add(turn(b.q, sub(u.at, b.com)), b.p)))); // a turning habitat throws along its tangent
     const wreck = v, suit = r() < SUITED[kind], alive = suit; // without a suit nobody lives out there
     const held = alive && kind !== 'tissue' && r() < HELD, hole = held ? add(at, o, -u.s * .3) : null; // some hold on to a line at the hole and go with the wreck
