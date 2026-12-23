@@ -17,8 +17,8 @@ const INSIDE = { cng: (B, c, r) => [['Shield core', 'shield', [c[0] * .3 + r[0] 
 // What a ship has inside besides what its model shows, where the model alone makes it much weaker than its sister ship of the same size. Only the split changes: the total of each kind of part stays, and the hull stays. Found by exchange of one group of parts at a time with the sister, 32 to 48 fights each (docs/tasks/westerlund-models.md)
 // inner: [kind or arm, name, share of the total that goes inside, m, places]
 export const FITOUT = {
-  // its bow guns stand open and are shot away (38% of its guns left at the end). Half of the mass is one inner gun near the stern, like in its sister Baikonur
-  'exu-P-role5': [['rail', 'Inner railgun', 1 / 2, 20, [[-150, 12, 0]]]],
+  // its bow guns stand open and are shot away (38% of its guns left at the end). Four fifths of the mass are two inner guns side by side near the stern, each as large as the inner gun of its sister Baikonur. One gun was as good against No More Beyond, but it lost to small ships
+  'exu-P-role5': [['rail', 'Inner railgun', 4 / 5, 10, [[-170, 12, 14], [-170, 12, -14]]]],
   // all missiles in one magazine: one hit took them all
   'jsn-A-ship2': [['missiles', 'Inner missile cells', 5 / 6, 12, [[-60, 0, 0], [20, 0, 20], [20, 0, -20], [60, 8, 0], [-90, 8, 0]]]],
   'uic-A-ship3': [['missiles', 'Inner missile cells', 3 / 4, 12, [[-120, 0, 0], [-20, 0, 0], [60, 0, 0]]]],
