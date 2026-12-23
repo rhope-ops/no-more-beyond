@@ -29,3 +29,95 @@ test('what the player reads: finished sentences with units, no multiplier; a bet
   const nmb = { part: 'shield', ...usual('nmb', 0, PARTS.shield), level: forceOf('nmb', 0) }, poor = { part: 'rail', ...usual('spc', 0, PARTS.rail), level: forceOf('spc', 0) }; assert.ok(priceOf(nmb) > 3 && priceOf(poor) < 1); assert.match(sayOf(nmb).cost, /MW more/); assert.equal(sayOf(poor).gain, null); assert.deepEqual(sayOf({ part: 'rail' }), { gain: null, perk: null, cost: null });
 });
 test('damaged data of a module does no harm', () => { for (const q of [{ maker: 'nobody' }, { maker: 'constructor' }, { grade: 99 }, { grade: 3 }, { grade: 3, perk: 'zz' }, { maker: 'nmb' }]) for (const id of ['rail', 'laser', 'shield', 'berths']) for (const v of Object.values(crafted(PARTS[id], q, 1.5))) assert.ok(typeof v !== 'number' || Number.isFinite(v)); assert.doesNotThrow(() => sayOf({ part: 'nothing' })); });
+test('reactors and drives: shapes, grades 2 to 4, sayOf, priceOf, and table (d) limit', async () => {
+  for (const id of ['reactor1', 'drive2']) {
+    const T = PARTS[id], base = crafted(T, {}, 1);
+    assert.ok(crafted(T, { grade: 2 }).heat < base.heat, `${id} grade 2 lowers heat`);
+    assert.notDeepEqual(crafted(T, { grade: 3, perk: 'a' }), crafted(T, { grade: 3, perk: 'b' }));
+    if (id === 'reactor1') {
+      assert.equal(crafted(T, { grade: 4 }).restart, true);
+      assert.ok(crafted(T, { maker: 'gfd' }).heat > base.heat);
+      assert.ok(crafted(T, { maker: 'jsn' }).glow < 1);
+    } else {
+      assert.equal(crafted(T, { grade: 4 }).jumpSoon, 5);
+      assert.ok(crafted(T, { maker: 'nmb' }).thrust < base.thrust);
+      assert.ok(crafted(T, { maker: 'asi' }).thrust > base.thrust);
+    }
+    for (const f in MAKERS) {
+      const q = { part: id, ...usual(f, 0, T), level: forceOf(f, 0) }, s = sayOf(q);
+      for (const t of [s.gain, s.perk, s.cost]) if (t) assert.ok(/\.$/.test(t) && t.length < 90 && !/NaN|undefined|times|x\d/.test(t), `${f} ${id}: ${t}`);
+      assert.ok(priceOf(q) > 0);
+    }
+  }
+  const score = {
+    rail: (S) => (S.mw || 1) * (S.quick || 1) / (S.spread || 1) ** .5,
+    light: (S) => (S.beam || 1) / (S.spread || 1) ** .5 / (S.mw || 1) ** .5,
+    shield: (S) => (S.store || 1) * (S.cool || 1) ** .5 / (S.wear ? 1.2 : 1),
+    reactor: (S) => (S.out || 1) / ((S.heat || 1) ** .5 * (S.glow || 1) ** .5),
+    drive: (S) => (S.thrust || 1) * (S.propellant || 1) ** .5 / (S.heat || 1) ** .5,
+  };
+  const wins = {};
+  for (const k of Object.keys(score)) {
+    const best = Object.keys(MAKERS).map((f) => [f, score[k](MAKERS[f][k] || {})]).sort((a, b) => b[1] - a[1])[0][0];
+    wins[best] = (wins[best] || 0) + 1;
+  }
+  assert.ok(Object.values(wins).every((n) => n <= 2), `table (d) violated: ${JSON.stringify(wins)}`);
+  const { ON } = await import('./makers.js');
+  assert.equal(ON, false, 'L7: ON must remain false in commit');
+});
+test('head 2: studying unlocks maker shapes, craft topics unlock grades, built grades use level 1 and stay out of salvage', async () => {
+  const { create } = await import('./game-systems.js');
+  const g = create({ seed: 3 }), w = g.w, x = g.x('test'), s = w.ships[w.me.ship], at = w.me.at;
+  x.pay(null, 'me', 1e7);
+  // Seed a foreign module in port and study it
+  const added = g.w.sys.yard;
+  x.say('module.saved', { ship: null, at, part: 'lance', share: 1, hurt: 0, kg: 4000, tier: 'complex', cls: 0, level: 4, maker: 'cng', grade: 3, perk: 'a', fleet: 'cng', from: 'test-wreck' });
+  g.drain();
+  const mod = added.mods.find((m) => m.from === 'test-wreck');
+  assert.ok(mod);
+  assert.equal(g.ask('research', 'makers', { f: 'me' }).includes('cng'), false);
+  const st = g.act('yard', 'study', { id: mod.id });
+  assert.equal(st.ok, true);
+  assert.equal(g.ask('research', 'makers', { f: 'me' }).includes('cng'), true);
+  // Before research, grade 2 is refused
+  const design = s.mods[0];
+  const bad = g.act('yard', 'price', { design, built: [{ seat: 'laser.10.2', maker: 'cng', grade: 2 }] });
+  assert.equal(bad.ok, false);
+  assert.match(bad.why, /grade 1/);
+  // Unlock craft:light:1 in own lab -> grade 2 allowed, grade 3 still refused
+  assert.equal(g.act('research', 'open').ok, true);
+  w.sys.research.own.lab.done['craft:light:1'] = w.day;
+  assert.equal(g.ask('research', 'grade', { f: 'me', part: 'laser' }), 2);
+  const bad3 = g.act('yard', 'price', { design, built: [{ seat: 'laser.10.2', maker: 'cng', grade: 3 }] });
+  assert.equal(bad3.ok, false);
+  // Unlearned maker still refused
+  const badM = g.act('yard', 'price', { design, built: [{ seat: 'laser.10.2', maker: 'asi', grade: 2 }] });
+  assert.equal(badM.ok, false);
+  // Valid own grade costs more than plain refit, forces level: 1 (never copies 4), and sets built: true
+  const baseP = g.act('yard', 'price', { design });
+  const upP = g.act('yard', 'price', { design, built: [{ seat: 'laser.10.2', maker: 'cng', grade: 2 }] });
+  assert.equal(upP.ok, true);
+  assert.ok(upP.cost > baseP.cost);
+  const rf = g.act('yard', 'refit', { design, built: [{ seat: 'laser.10.2', maker: 'cng', grade: 2 }] });
+  assert.equal(rf.ok, true, rf.why);
+  const bm = (w.sys.yard.jobs[0]?.set || w.sys.yard.fitted[w.me.ship] || []).find((m) => m.seat === 'laser.10.2');
+  assert.ok(bm);
+  assert.equal(bm.level, 1);
+  assert.equal(bm.built, true);
+  assert.equal(bm.maker, 'cng');
+  assert.equal(bm.grade, 2);
+  // Removing a built mark via loose() never puts it into the saved module list
+  const { loose } = await import('./yard-modules.js');
+  const beforeN = w.sys.yard.mods.length;
+  loose(w, w.sys.yard, x, w.me.ship, [bm]);
+  assert.equal(w.sys.yard.mods.length, beforeN);
+  // Regression: a non-built saved module occupying bm.seat must not be silently deleted by a built refit
+  w.sys.yard.jobs = [];
+  w.ships[w.me.ship].state = 'fit';
+  const savedMark = { part: 'laser', share: 1, level: 3, maker: 'cng', grade: 3, perk: 'a', hurt: 0, kg: 60000, fleet: 'cng', from: 'keep-me', mine: false, seat: 'laser.10.2' };
+  w.sys.yard.fitted[w.me.ship] = [savedMark];
+  const clash = g.act('yard', 'refit', { design, built: [{ seat: 'laser.10.2', maker: 'cng', grade: 2 }] });
+  assert.equal(clash.ok, false);
+  assert.match(clash.why, /saved module/);
+  assert.equal(w.sys.yard.fitted[w.me.ship][0].from, 'keep-me');
+});
