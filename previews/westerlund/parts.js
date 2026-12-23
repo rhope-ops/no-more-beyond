@@ -2,8 +2,8 @@
 // Places and pictures stay with the builder ({ ...places, ...PARTS[id] }). No drawing, no library.
 // mass t. mw: electric power it uses, out: power it gives, heat: waste heat, shed: heat it takes away (MW). comp: a component (sits on the hull, takes no module place). small, big: the other form of the same part.
 // over: the module form needs a frame over that length in m. run: 'ai' or 'inter' (needs an interfacer: a person or a machine). seats: stations. Every number is a sample, if the line does not say law
-export const OVER = 400, SMALL = 300, HUGE = 1000;                // m. Between 300 and 400 m a ship is medium but takes components only
-export const cls = (len) => (len < SMALL ? 0 : len < HUGE ? 1 : 2);
+export const OVER = 400, SMALL = 300, HUGE = 1000, GIANT = 2500;                // m. Between 300 and 400 m a ship is medium but takes components only
+export const cls = (len) => (len < SMALL ? 0 : len < HUGE ? 1 : len < GIANT ? 2 : 3); // small, large, capital, Sovereign
 const g = (mw, mass, o) => ({ kind: 'gun', arm: 'rail', mass, mw, heat: mw / 2, run: 'inter', seats: 1, ...o });
 export const PARTS = {
   // power
@@ -74,5 +74,10 @@ export const FIT = [
   { tonnes: 60000, plate: .55, rail: ['rail2', 6], laser: ['laser2', 1], beam: ['beam2', 1], emp: ['emp2', 1], shield: ['score', 1], missiles: ['cells', 30 / 9], flak: ['flak', 4], reactor: ['reactor3', 1], bank: ['bank2', 1], radiator: ['rad3', 1.1], cold: ['cold', 1], drive: ['drive8', 2], folder: ['folder2', 2], bridge: ['bridge3', 1], belt: ['belt', 1], loop: 16, crew: 40, pods: 6, roll: .10, turn: .03, push: 1.5, dv: 600 },
   { tonnes: 700000, plate: .85, rail: ['rail3', 12], laser: ['laser3', 1], beam: ['beam3', 1], emp: ['emp3', 1], shield: ['score3', 1], missiles: ['cells', 10], flak: ['flak', 10], reactor: ['reactor4', 1], bank: ['bank3', 1], radiator: ['rad3', 7], cold: ['cold3', 1], drive: ['drive8', 6], folder: ['folder2', 6], bridge: ['bridge3', 3], belt: ['belt3', 1], loop: 100, crew: 160, pods: 20, roll: .05, turn: .012, push: .4, dv: 300 },
 ]; // loop: heat capacity of the coolant, MJ/K. roll, turn: rad/s. push: m/s2 to the side. dv: m/s of propellant for the fight (the rest must bring the ship home). pods: boarding craft
+// a Sovereign: four times the parts of a capital ship, so the step of MATCH (strength.js) starts at the right place. It turns and dodges slower (sample)
+{ const F = FIT[2], G = {}; for (const [k, v] of Object.entries(F)) G[k] = Array.isArray(v) ? [v[0], v[1] * 4] : ['tonnes', 'loop', 'crew', 'pods'].includes(k) ? v * 4 : v; FIT.push({ ...G, plate: 1.1, roll: .03, turn: .007, push: .25, dv: 240 }); }
+// What a better technology changes: each tonne of a part gives more. level 1: the numbers of the table. Mass, size, people, thrust and the speed of a slug stay, and a slug follows from the power of its gun (law), so energy in is still energy out
+const MORE = ['out', 'hold', 'heat', 'shed', 'sink', 'mw', 'beam', 'draw', 'cold', 'store', 'cool', 'load', 'rate'];
+export const better = (T, level = 1) => { if (level === 1) return T; const q = { ...T }; for (const k of MORE) if (typeof q[k] === 'number') q[k] *= level; return q; };
 export const VITAL = { reactor: 1, bridge: 1, missiles: 1, battery: 1, folder: 1, gun: .5, flak: .25 }; // plate round them, as a share of the full thickness. Radiators, nozzles, emitters and sensors stay bare
 export const form = (id, len) => { let p = PARTS[id]; if (!p) throw new Error(`No part ${id}.`); while (p.big && len > (PARTS[p.big].over || 0)) p = PARTS[id = p.big]; while (p.over && len <= p.over && p.small) p = PARTS[id = p.small]; return p.over && len <= p.over ? null : id; };

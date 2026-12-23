@@ -1,8 +1,8 @@
 // Test of what a report is worth: the answer of a yard, judged in fresh fights. Apart from intel.test.mjs, so that both run at the same time
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { bout, witness, mind, bring, answer, dice, offers, type } from './intel.js';
-import { STYLE, HULLS } from './intel-data.js';
-const S = (hull, ...packs) => ({ id: hull, hull, packs, wear: null });
+import { bout, clash, partsOf, witness, guess, mind, bring, lose, believed, picture, weight, answer, hunt, spot, rocks, dice, odds, wins, questions, chance, offers, dress, glow, type, N } from './intel.js';
+import { STYLE, HULLS, PACKS, HABIT } from './intel-data.js'; import { ODDS } from './intel-odds.js'; import { field } from './field.js'; import { PARTS } from './parts.js';
+const S = (hull, ...packs) => ({ id: hull, hull, packs, wear: null }), fleet = (f, ...ships) => ({ id: f, f, ships });
 const rep = (id, about, d, seen, more = {}) => ({ id, about, src: 'ship', d, conf: .95, seen, ...more });
 // what a real fight shows of an enemy: n duels, all seen by the other side
 const seenBy = (me, foe, n, at = 0) => { const l = []; for (let i = 0; i < n; i++) l.push(witness(bout(me, foe, 500 + at + i, { log: true }), 0)); return l; };

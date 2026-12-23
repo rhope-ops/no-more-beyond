@@ -2,7 +2,7 @@
 // The page plays the turn while the rules calculate it, tick by tick. The other captain plans with plan() and the habit of its faction, from what its own ship can see.
 import { Film, Stage, V } from './show-field-kit.js';
 import { Panel } from './show-field-view.js';
-import { match, outfit } from './field-battle.js';
+import { match, outfit, start } from './field-battle.js';
 import { signs, forecast, eyes } from './sight.js';
 import { block, world, hide, step as stepOut, shown, shadow } from './field.js';
 import { PLACES } from './field-data.js';
@@ -14,7 +14,7 @@ import { FAC } from './show-charts-kit.js';
 import { FightEar } from './sound-fight.js';
 
 const RATE = 1.5, WAIT = 9, AGAIN = 45, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sec = (t) => `${t.toFixed(1)} s`, km = (d) => `${(d / 1000).toFixed(1)} km`, pause = () => new Promise((r) => setTimeout(r, 0)), P3 = V();
-const NOTE = { auto: 'The crew fights alone. Press C to take command.', flee: 'Your ship runs. Press C to take command.' }, SIZE = ['frigate', 'cruiser', 'battleship'], WHO = { exu: 'Union', spc: 'Spacer', jsn: 'Jovian' };
+const NOTE = { auto: 'The crew fights alone. Press C to take command.', flee: 'Your ship runs. Press C to take command.' }, SIZE = ['frigate', 'cruiser', 'battleship', 'Sovereign'], WHO = { exu: 'Union', spc: 'Spacer', jsn: 'Jovian' };
 const GROUPS = [['rail', 'Railguns', (p) => p.arm === 'rail'], ['beams', 'Laser', (p) => p.kind === 'gun' && p.arm !== 'rail'], ['cells', 'Missile cells', (p) => p.kind === 'missiles'], ['flak', 'Point defence', (p) => p.kind === 'flak'], ['shield', 'Shield', (p) => p.kind === 'shield'], ['bridge', 'Bridge', (p) => p.kind === 'bridge'], ['reactor', 'Reactor', (p) => p.kind === 'reactor'], ['battery', 'Battery', (p) => p.kind === 'battery'], ['folder', 'Folder engine', (p) => p.kind === 'folder'], ['relay', 'Relays', (p) => p.kind === 'relay'], ['drive', 'Drives', (p) => p.kind === 'drive']];
 const NAMES = { rail: 'Railguns', laser: 'Laser', lance: 'Heat lance', beam: 'Particle beam', emp: 'Pulse', missiles: 'Missiles' }, ARM = new Set(ARMS), copy = (x) => JSON.parse(JSON.stringify(x));
 const GUARDS = [ // [order, name, price in a few words, what it does]
@@ -44,14 +44,14 @@ class Fight {
   // the small fights run in a worker. Where the page may not start one, a timer makes one turn at a time here
   estimate() {
     this.hush(); if (this.ctx.small) return; const seed = 7000 + this.games, skill = this.own && [.7 + this.own.skill, .6], slow = () => { if (this.dead || this.timer || this.mode !== 'brief') return; this.worker = null; this.timer = setInterval(() => { if (this.dead || this.mode !== 'brief' || this.table.flee.n >= TRIALS && this.table.auto.n >= TRIALS) this.hush(); else if (!document.hidden) this.think(); }, 30); };
-    try { const w = this.worker = new Worker(new URL('./play-worker.js', import.meta.url), { type: 'module' }), t = this.table; w.onmessage = ({ data }) => { if (this.worker !== w) return; if (data.end) { this.hush(); return; } add(t[data.how], data.row); if (this.mode === 'brief') this.choice(); }; w.onerror = (e) => { e.preventDefault(); if (this.worker !== w) return; w.terminate(); slow(); }; w.postMessage({ id: this.id, ships: this.fleet.map(({ spec, ...s }) => s), seed, n: TRIALS, skill }); } catch { slow(); }
+    try { const w = this.worker = new Worker(new URL('./play-worker.js', import.meta.url), { type: 'module' }), t = this.table; w.onmessage = ({ data }) => { if (this.worker !== w) return; if (data.end) { this.hush(); return; } add(t[data.how], data.row); if (this.mode === 'brief') this.choice(); }; w.onerror = (e) => { e.preventDefault(); if (this.worker !== w) return; w.terminate(); slow(); }; w.postMessage({ id: this.id, ships: this.fleet.map(({ spec, ...s }) => s), seed, n: TRIALS, skill, at: start(this.id, this.seed) }); } catch { slow(); }
   }
   hush() { clearInterval(this.timer); this.timer = 0; this.worker?.terminate(); this.worker = null; }
   // one turn of one small fight for each picture of the screen
-  think() { const t = this.table, how = t.auto.n <= t.flee.n ? 'auto' : 'flee'; if (t[how].n >= TRIALS) return; this.runs ??= [how, sample(this.id, this.fleet, how, { seed: 7000 + t[how].n * 13 + this.games, ...(this.own && { skill: [.7 + this.own.skill, .6] }) })]; const q = this.runs[1].next(); if (!q.done) return; add(t[this.runs[0]], q.value); this.runs = null; this.choice(); }
+  think() { const t = this.table, how = t.auto.n <= t.flee.n ? 'auto' : 'flee'; if (t[how].n >= TRIALS) return; this.runs ??= [how, sample(this.id, this.fleet, how, { at: start(this.id, this.seed) /* the distance of the fight on the screen */, seed: 7000 + t[how].n * 13 + this.games, ...(this.own && { skill: [.7 + this.own.skill, .6] }) })]; const q = this.runs[1].next(); if (!q.done) return; add(t[this.runs[0]], q.value); this.runs = null; this.choice(); }
   choice() {
     const { auto: a, flee: f } = this.table, S = this.b.sides[0], pc = (word, t) => { const [x, y] = range(t.good, t.n); return t.n < 4 ? 'The crew works it out' : `${word} ${Math.round(x * 20) * 5} to ${Math.round(y * 20) * 5}%`; }, few = (x) => (x < .5 ? 'no part' : `about ${Math.round(x)} part${Math.round(x) === 1 ? '' : 's'}`), v = this.v;
-    this.panel.brief({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${WHO[v.foe.fleet]} ${SIZE[this.b.sides[1].ship.cls]}, ${km(v.d)} away. Time stands still.` : 'A ship can be near. Time stands still.', me: `<b>${S.ship.name}</b>, your ship: ${S.guns.filter((p) => p.ok).length} guns, ${this.stock()} missiles.`, home: !!this.own, cards: [
+    this.panel.brief({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${WHO[v.foe.fleet]} ${SIZE[this.b.sides[1].ship.cls]}, ${km(v.d)} away. Time stands still.` : 'A ship can be near. Time stands still.', me: `<b>${S.ship.name}</b>, your ship: ${S.guns.filter((p) => p.ok).length} guns, ${this.stock()} missiles.${v.seen === 'now' && !this.own ? (this.place.mass > 1 ? ' Both ships have the same technology, but it carries more weapons.' : ' Both ships have the same technology.') : ''}`, home: !!this.own, cards: [
       ['fight', 'Fight', 'You decide', ['You aim each weapon and set its second.', 'Your timing decides, and you can flee later.']],
       ['auto', 'Auto', pc('Wins', a), ['The crew fights without a captain: few orders, no plan, at any part.', a.n < 4 ? '' : `Your ship loses ${few(a.lost / a.n)}.`]],
       ['flee', 'Flee', pc('Escapes', f), [`The jump costs ${jump(this.b, this.burn)} kg of nevenite now, and more later.`, f.n < 4 ? '' : `For the last ${Math.round(this.b.bare)} s your ship has no shield. Heat goes up to ${Math.round(Math.min(1, f.hot / f.n) * 100)}%. Your ship loses ${few(f.lost / f.n)}.`]]] });

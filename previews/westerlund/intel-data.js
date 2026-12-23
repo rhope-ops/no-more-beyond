@@ -1,15 +1,13 @@
 // Numbers and styles for intel.js. Data only. Every number is a sample, if the line does not say law.
-import { HABITS, STAFF } from './doctrine.js';
+import { HABITS } from './doctrine.js';
 import { HULLS as REAL } from './intel-hulls.js';
 
-// The Congress has no line in HABITS yet. This is a proposal for doctrine.js: beams that kill a crew, then boarders; fast; it holds its heat inside, so a long fight is bad for it
-export const CONGRESS = { name: 'Strip, empty, take', says: 'The beam first, then the bodies', share: .85, fit: { missiles: 0, rail: .6, laser: 3, beam: 3, flak: 1.2, shield: 1.8 }, thrust: 1.5, cold: 1.2, plan: { missiles: 'never', rail: 'arms', laser: 'arms', beam: true, guard: true, shed: true, board: true }, board: { craft: 'pod', count: 5, men: 6, dead: 0, takes: true, robots: true, when: 14, offer: 'You can come with us, if you wish' }, wants: 'ship', leaves: .15, staff: STAFF.cng };
-export const HABIT = { ...HABITS, cng: HABITS.cng || CONGRESS };
+export const HABIT = HABITS;
 
-const own = (f, ids) => ids.map((k) => { const s = REAL.find((h) => h.id === `jsn-${k}`); return { ...s, id: `${f}-${k}`, fleet: f, name: f === 'cng' ? `Congress ${s.name}` : 'Unknown shape', borrowed: true }; });
+const own = (f, ids) => ids.map((k) => { const s = REAL.find((h) => h.id === `jsn-${k}`); return { ...s, id: `${f}-${k}`, fleet: f, name: 'Unknown shape', borrowed: true }; });
 // any: what a staff plans against when it has no report: a ship with the usual fit of parts.js and the usual plan
-// The Congress and the Xenoforms have models, but shipdata.js does not know their modules yet, so they borrow hulls of the Navy
-export const HULLS = Object.fromEntries([...REAL.filter((h) => !['jsn-B-ship1', 'jsn-B-ship2'].includes(h.id)), ...own('cng', ['B-ship1', 'B-ship2', 'B-ship3']), ...own('xft', ['B-ship2', 'B-ship3']), ...['A-ship1', 'A-ship2', 'A-ship3'].map((k, c) => ({ ...REAL.find((h) => h.id === `exu-${k}`), id: `any-${c}`, fleet: 'any', name: 'Nobody knows' }))].map((h) => [h.id, h]));
+// shipdata.js does not know the modules of the Xenoforms, so they borrow hulls of the Navy
+export const HULLS = Object.fromEntries([...REAL.filter((h) => !['jsn-B-ship1', 'jsn-B-ship2'].includes(h.id)), ...own('xft', ['B-ship2', 'B-ship3']), ...['P-role1', 'P-role5', 'P-role7'].map((k, c) => ({ ...REAL.find((h) => h.id === `exu-${k}`), id: `any-${c}`, fleet: 'any', name: 'Nobody knows' }))].map((h) => [h.id, h]));
 
 // What a yard can make of a ship in one refit: a doctrine, that is more of one kind of part and the plan that uses it (words of STYLES in battle.js). A ship has room for one
 // more: times the share that the ship has of this part, or times 0.7 of the usual share when its people do not carry it. It comes on top of all the rest, so the ship gets heavier and costs more: flak helps only against what flies, and is dead weight against light. least: the smallest size at which it does something
@@ -24,27 +22,31 @@ export const PACKS = {
   wall: { name: 'Great shield', more: { shield: 2.5 }, least: 1, plan: { missiles: 'window', rail: 'arms', laser: 'arms', shed: true, guard: true } },
   chase: { name: 'Fast attack', more: { drive: 2.7, radiator: 2.7 }, plan: { missiles: 'window', shots: 'drives', few: 6, rail: 'arms', laser: 'arms', beam: true, near: 6000, guard: true, shed: true, seal: true } },
 };
-// fleet: ships in one fleet, least and most. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
+// fleet: ships in one fleet, least and most: a stronger faction has a smaller fleet (the Maintainer, 2026-12-22), so that fleets of two factions are about equal. The Congress 2 to 5 and the Reach medium to large are the Maintainer's too. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
 // courage: the believed chance at which it dares. nerve: share of a fleet that it loses before the rest leaves.
 // trust: how much one report counts against what everybody knows (high: it learns fast and learns too much). relay: chance that a dying ship gets a message out. slips, fast: yards, and speed of the work. mask: how often a fleet hides its size with holograms. price: what a report costs (it sells), pays: it buys
 export const STYLE = {
   gfd: { fleet: [4, 6], sizes: [.5, .4, .1], likes: { screen: .6, chase: .3, wall: .4, spine: .3, dose: .2 }, never: ['pulse', 'salvo'], courage: .6, nerve: .5, trust: 1, relay: .5, slips: 4, fast: 1, mask: 0, pays: 2 },
-  exu: { fleet: [3, 5], sizes: [.4, .45, .15], likes: { screen: .4, chase: .1, wall: .5, light: .4 }, never: ['salvo', 'pulse', 'spine'], courage: .55, nerve: .7, trust: .5, relay: .4, slips: 3, fast: .8, mask: 0 },
-  jsn: { fleet: [3, 6], sizes: [.4, .4, .2], likes: { chase: .7, wall: .5, screen: .2, spine: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, nerve: .35, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35 },
+  exu: { fleet: [4, 7], sizes: [.4, .45, .15], likes: { screen: .4, chase: .1, wall: .5, light: .4 }, never: ['salvo', 'pulse', 'spine'], courage: .55, nerve: .7, trust: .5, relay: .4, slips: 3, fast: .8, mask: 0 },
+  jsn: { fleet: [3, 5], sizes: [.4, .4, .2], likes: { screen: .5, spine: .5, chase: .4, wall: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, nerve: .35, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35, shares: true },
   nmb: { fleet: [2, 3], sizes: [.4, .5, .1], likes: { wall: .7, light: .5, pulse: .5, spine: .3, screen: .3, dose: .2 }, never: ['salvo'], courage: .75, nerve: .4, trust: 1.5, relay: .6, slips: 2, fast: 1.2, mask: .1, pays: 3 },
-  spc: { fleet: [2, 5], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, nerve: .3, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
-  mma: { fleet: [4, 6], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, nerve: .9, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
-  cng: { fleet: [2, 5], sizes: [.3, .55, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, nerve: .4, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
+  spc: { fleet: [5, 9], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, nerve: .3, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
+  mma: { fleet: [5, 8], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, nerve: .9, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
+  cng: { fleet: [2, 4], sizes: [0, .85, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, nerve: .4, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
+  // peace: it never raids, and it hunts only who has attacked it in the last PROVOKED days. shares: its friends get what it sees. fickle: it chooses its enemies again and again (turn() in intel-run.js)
+  uic: { fleet: [2, 3], sizes: [.4, .45, .15], likes: { wall: .8, screen: .7, light: .4, pulse: .3 }, never: ['salvo', 'dose'], courage: .8, nerve: .3, trust: 1.3, relay: .8, slips: 2, fast: 1.1, mask: .1, peace: true, shares: true },
+  asi: { fleet: [2, 4], sizes: [.4, .5, .1], likes: {}, never: [], courage: .5, nerve: 1, trust: 3, relay: .8, slips: 4, fast: 1.5, mask: .5, pays: 5, fickle: true, tries: 8 },
   xft: { fleet: [1, 2], sizes: [0, .7, .3], likes: {}, never: Object.keys(PACKS), courage: 0, nerve: 1, trust: 0, relay: 0, slips: 0, fast: 0, mask: 0 },
 };
-export const NAMES = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'No More Beyond Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', cng: 'The Congress', xft: 'Xenoform Threats' };
+export const NAMES = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'No More Beyond Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', cng: 'The Congress', uic: 'Ultramarine Interstellar Combine', asi: 'Aggregate Super Intelligence', xft: 'Xenoform Threats' };
 export const FOLLOW = .85;                       // share of its fights in which a ship follows the plan of its doctrine; in the others the habit of its people wins
 export const HALF = 30;                          // days after which a report counts half
-export const COST = { tonne: 1 / 1000, arms: 1 / 120, nev: 1 / 60000, hop: 8, refit: .25, build: [14, 26, 48], work: [4, 7, 12], heal: .5 }; // metal for a tonne of new ship, and for a tonne that a doctrine adds; nevenite for a tonne and a hop (HOP of the system map: 8 for a ship of 60,000 t); share of the price of a ship that a refit costs; days for a new ship and for a refit, by size; days of repair for each size step and full damage
+export const COST = { tonne: 1 / 1000, arms: 1 / 120, nev: 1 / 60000, hop: 8, refit: .25, build: [14, 26, 48, 90], work: [4, 7, 12, 22], heal: .5 }; // metal for a tonne of new ship, and for a tonne that a doctrine adds; nevenite for a tonne and a hop (HOP of the system map: 8 for a ship of 60,000 t); share of the price of a ship that a refit costs; days for a new ship and for a refit, by size; days of repair for each size step and full damage
 export const HOPDAYS = 2;                        // days for one hop, the time that the Folder engine cools at a stop (the system map uses the same)
 export const LOOK = { near: 25000, warm: 3e8, drones: 6 }; // m at which a watcher can tell weapons apart. W of heat for which the range in parts.js holds
 // the places of the sample war: name, x, y (1 = the outer edge), owner, metal and nevenite for each day, rocks and dust that a watcher has in its way, station: sensor of the owner
 export const SITES = [
-  ['Calder', .06, .12, 'exu', 14, .2, 1, 0], ['Meridian', -.2, -.16, 'exu', 20, .3, 0, .1], ['Vane', .34, .1, 'exu', 9, 0, 2, 0], ['North Shoal', .44, -.18, 'spc', 18, .5, 9, .3], ['South Shoal', -.46, .1, 'nmb', 14, 1, 8, .3], ['Ostrava', -.1, -.6, 'gfd', 24, .5, 1, .2], ['Tern', .12, -.72, 'jsn', 12, .3, 1, 0], ['Sable', -.32, -.74, 'gfd', 14, .2, 2, 0], ['Corrie', -.16, .8, 'jsn', 16, .6, 1, .1], ['Lantern', .93, .1, 'mma', 24, .6, 4, .5], ['Quiet Reach', .6, .58, 'cng', 16, .8, 3, .2], ['The Narrows', .2, .46, null, 0, 0, 7, .6], ['West Drift', -.72, -.3, null, 0, 0, 5, .4], ['Cold Lane', .62, -.5, null, 0, 0, 3, .2],
+  ['Calder', .06, .12, 'exu', 14, .2, 1, 0], ['Meridian', -.2, -.16, 'exu', 20, .3, 0, .1], ['Vane', .34, .1, 'exu', 9, 0, 2, 0], ['North Shoal', .44, -.18, 'spc', 18, .5, 9, .3], ['South Shoal', -.46, .1, 'nmb', 14, 1, 8, .3], ['Ostrava', -.1, -.6, 'gfd', 24, .5, 1, .2], ['Tern', .12, -.72, 'jsn', 12, .3, 1, 0], ['Sable', -.32, -.74, 'gfd', 14, .2, 2, 0], ['Corrie', -.16, .8, 'jsn', 16, .6, 1, .1], ['Lantern', .93, .1, 'mma', 24, .6, 4, .5], ['Quiet Reach', .6, .58, 'cng', 16, .8, 3, .2], ['The Narrows', .2, .46, null, 0, 0, 7, .6], ['West Drift', -.72, -.3, 'uic', 18, .8, 5, .4], ['Cold Lane', .62, -.5, 'asi', 22, .6, 3, .2],
 ];
-export const WAR = [['gfd', 'exu'], ['mma', 'gfd'], ['mma', 'exu'], ['mma', 'jsn'], ['mma', 'spc'], ['mma', 'nmb'], ['mma', 'cng']]; // who always fights whom. The seed adds more
+export const WAR = [['gfd', 'exu'], ['mma', 'gfd'], ['mma', 'exu'], ['mma', 'jsn'], ['mma', 'spc'], ['mma', 'nmb'], ['mma', 'cng'], ['mma', 'uic'], ['asi', 'mma']];
+export const PROVOKED = 30, TURN = 15; // days that a peaceful faction remembers an attack; days between two decisions of a fickle one // who always fights whom. The seed adds more
