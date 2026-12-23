@@ -1,12 +1,12 @@
 // The economy in the one world (contract: docs/tasks/westerlund-world.md). It takes the place of game-trade.js and keeps its id, trade. Plain data only: goods lie in the stores of the places, credits in w.money, loads in the holds of real ships.
 // The war digs and spends ore, ice, plate, parts, supplies, fuel and nevenite. This part adds rare metals, gas, food, electronics and salvage, the price of everything, the trade between the factions, and what a faction lacks. Laws and numbers: eco.js, eco-data.js.
 //   acts: buy { good, kg }, sell { good, kg }, contact { }: somebody at this place writes to you about its prices
-//   asks: price { at, good } cr for 1 kg · quote { at, good, kg } cr, kg > 0: buy there · need { f, good } kg a day · short { f } { gas, arms, food } 0 to 1 · worth { f, place } cr a day: what the place would give to f, so the war can choose its goals
+//   asks: price { at, good } cr for 1 kg · quote { at, good, kg } cr, kg > 0: buy there · need { f, good } kg a day · short { f } { gas, arms, food } 0 to 1 · sail { f } the share of its ships that can leave home. Each one that sails has its full strength · worth { f, place } cr a day: what the place would give to f, so the war can choose its goals
 //         traffic { at } the loads that are there or leave from there · known { at, good } { price, day, age, how } or null: what the player has heard
 //   hears: want { own, place, goods: { good: kg } }: a faction saves for a great work. goods: what shall lie in the store of that place. {} ends it, and so does the loss of the place. The place is its own or that of an ally, never its seat. Only what is over KEEP of its own stock goes there, in convoys that can be seen and robbed
 //         saved { f } { place, missing: { good: kg }, share } or null
 //   says: dry { place, good }: a source has ended · vein { place, good }: a new one was found somewhere else · convoy { ship, from, to, good, kg, credits } · hungry { own } · dark { own }
-import { phi, PHI, H, back, vigour } from './eco.js';
+import { phi, PHI, H, back, sail } from './eco.js';
 import { BASE, NAMES, PLACES, FACTION, PAYS, RECIPE, CORE, STUDY, SPARE, LOAD, HOMEPOWER, EAT, HEAT, MARKET, NEW, OLD, shipGoods, gasFor } from './eco-data.js';
 import { SITES, HULLS, STYLE, COST } from './intel-data.js';
 import { HABITS } from './doctrine.js';
@@ -165,16 +165,14 @@ const ECO = {
     contact(w, my, x) { if (w.sys.me?.meet) return FIRST; const at = mine(w)?.at, own = w.places[at]?.own; if (!own || !my.need[own] || !welcome(w, at)) return no('Nobody here writes to you.'); if (my.friends.includes(at)) return no('Somebody here writes to you already.'); if (!x.pay('me', own, 2000, 'contact')) return no('A contact costs 2,000 credits.'); my.friends.push(at); return { ok: true, credits: -2000 }; },
   },
   asks: {
-    price: (w, my, { at, good }) => (w.places[at] ? price(w, my, at, good) : null), quote: (w, my, { at, good, kg }) => (w.places[at] ? quote(w, my, at, good, kg) : null), need: (w, my, { f, good }) => my.need[f]?.[good] ?? null, short: (w, my, { f }) => short(w, my, f),
+    price: (w, my, { at, good }) => (w.places[at] ? price(w, my, at, good) : null), quote: (w, my, { at, good, kg }) => (w.places[at] ? quote(w, my, at, good, kg) : null), need: (w, my, { f, good }) => my.need[f]?.[good] ?? null, short: (w, my, { f }) => short(w, my, f), sail: (w, my, { f }) => (my.state[f] && my.home[f] ? sail(my.state[f].lit, my.state[f].spare) : null),
     worth: (w, my, { f, place }) => { const P = w.places[place], H0 = w.places[my.home[f]]?.own === f ? my.home[f] : null; if (!P || !H0) return null; let v = sum(my.src.filter((q) => q.p === place && !q.wreck), (q) => q.rate * (q.left == null ? 1 : Math.min(1, q.left / (q.rate * 60))) * Math.max(0, price(w, my, H0, q.g) - (q.farm ? 1.1 * price(w, my, H0, 'supplies') : 0))); if (P.rock?.ore > 1e8) v += 3e6 * price(w, my, H0, 'plate'); if (P.rock?.nevenite > 1e3) v += (P.nev || 0) * 520 * price(w, my, H0, 'nevenite'); return Math.round(v); },
     traffic: (w, my, { at }) => my.way.filter((q) => w.ships[q.s] && (!at || q.from === at || q.to === at || w.ships[q.s].at === at)).map((q) => ({ ship: q.s, own: w.ships[q.s].own, from: q.from, to: q.to, good: q.g, kg: w.ships[q.s].hold[q.g] || 0, due: w.ships[q.s].due ?? null })), known: (w, my, { at, good }) => { const n = my.news[at]; return n && good in n.p ? { price: n.p[good], day: n.day, age: w.day - n.day, how: n.how } : null; },
     saved: (w, my, { f }) => { const S = my.save?.[f]; if (!S) return null; const m = missing(w, my, f), all = Object.keys(S.goods); return { place: S.p, missing: m, share: sum(all, (g) => 1 - (m[g] || 0) / S.goods[g]) / all.length }; },
     left: (w, my, { at }) => my.src.filter((q) => q.p === at).map((q) => ({ good: q.g, rate: q.rate, days: q.left == null ? null : Math.round(q.left / q.rate) })),
   },
-  // a faction without gas or rare metals has weaker ships (vigour), whoever flies them for it. The other mix of arms (habit) is for new ships
-  fight(w, my, x, setup) { for (const l of setup.sides) for (const q of l) { const f = w.ships[q.id]?.own, s = my.need[f] && short(w, my, f); if (s && q.ship) q.ship = { ...q.ship, level: (q.ship.level || 1) * vigour(s) }; } },
   view(w, my) { const at = mine(w)?.at, own = w.places[at]?.own, ok = own && market(w, my, at) && welcome(w, at); return { goods: ok ? GOODS.map((g) => ({ id: g, name: NAMES[g], price: price(w, my, at, g) * 1000, usual: BASE[g] * 1000, stock: has(w, at, g), ...(port(w, at) && { pays: BASE[g] * FREE.pays * bad(deep(w, at, g)) * 1000 }) })) : null, contact: ok ? my.friends.includes(at) : null, news: Object.fromEntries(Object.entries(my.news).map(([p, n]) => [p, { age: w.day - n.day, how: n.how, price: Object.fromEntries(Object.entries(n.p).map(([g, v]) => [g, v * 1000])) }])) }; },
 };
 // an old save has an empty part: start it at the first step or act. Until then nobody gets an answer
 const awake = (w, my, x) => { if (!my.fs) Object.assign(my, ECO.start(w, x)); }, wake = (f) => (w, my, x, o) => { awake(w, my, x); return f(w, my, x, o); }, each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
-export default { ...ECO, step: wake(ECO.step), fight: wake(ECO.fight), on: each(ECO.on, wake), acts: each(ECO.acts, wake), asks: each(ECO.asks, (f) => (w, my, q) => (my.fs ? f(w, my, q || {}) : null)), view: (w, my) => (my.fs ? ECO.view(w, my) : { goods: null, contact: null, news: {} }) };
+export default { ...ECO, step: wake(ECO.step), on: each(ECO.on, wake), acts: each(ECO.acts, wake), asks: each(ECO.asks, (f) => (w, my, q) => (my.fs ? f(w, my, q || {}) : null)), view: (w, my) => (my.fs ? ECO.view(w, my) : { goods: null, contact: null, news: {} }) };
