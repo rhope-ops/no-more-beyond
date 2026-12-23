@@ -673,3 +673,7 @@ This changes the reading above:
 - Point 4: large ships and better modules make electronics too, and grow food. No More Beyond and UIC are the masters of it. Making it on board is slower and wastes more than a station or a yard of a faction.
 - Knowledge from Xenoforms makes it almost without waste (human copies from research; a Xenoform part itself is still never installed). A Demiurge piece gives more than goes in: the only thing in the game that breaks the law of mass, and the books say so.
 - Nobody stays out for ever, also with all of this (the builder's proposal): the raw materials must be found, wear needs a dock, and the crew wants land, pay and other people.
+
+- The next message (the Maintainer, 2026-12-23): "let's be more specific: there can be modules at any size ship for producing processed materials from raw materials, but they're less efficient the smaller they are and it's generally not possible to have a self sufficient small ship without giving up other types of weapons and modules. understand? it should be more desirable for a smaller ship to resuuolt then to try and do it on its own" ("resuuolt": resupply)
+
+So: making modules exist for every size of ship. The smaller the module, the more it wastes. No rule forbids a self-sufficient small ship: the room, power, heat and crew do it, because it then has no place for weapons and other modules. For a small ship a dock is the cheaper way, in credits and in days, in the usual case.
