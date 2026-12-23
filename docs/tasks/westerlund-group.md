@@ -3,12 +3,10 @@
 **Order.** The Maintainer, 2026-12-23, answer 26: "The player commands the own ship by hand and gives each captain a target and a style each turn". The coordinator, 2026-12-23: each ship of a group follows the style and target of its captain, in the form of `inFight()` in `captains.js` (`claude/westerlund-crew`). Code starts only on the commit that has boarding, the new levels and the crew. Plan reviewed one time (5 MAJOR, 10 MINOR), all repairs are in this text.
 
 **Problem.** `battle.js` knows two sides. `join()` in `shipdata.js` makes one ship of a group: one list of parts, one shield store, one heat, one distance, one plan. No part knows its ship, so no order can go to one ship.
-
 **Designs.**
 1. *An own plan for each ship inside the joined side.* Each part gets the number of its ship. `plan()` runs one time for each ship, with only its guns and missiles. Shield, heat, movement and defense stay common. One new file, few lines in `battle.js`.
 2. *A battle with n ships*, each with its own shield, heat and place. Right, but a new `battle.js`, and all levels and odds must be counted again.
 3. *Many duels.* Two ships can never fire at one target, and that is the reason to have a group.
-
 **Choice: 1.** It gives the owner's answer with the numbers of today. The form of the orders stays the same if design 2 comes later.
 
 **Form.** New file `play-group.js`, pure. `shipdata.js` does not change.
