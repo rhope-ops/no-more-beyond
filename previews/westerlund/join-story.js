@@ -87,6 +87,8 @@ export default {
   on: { 'run.found'(w, my, x) { provide(w, my, x); },
     trade(w, my, x, e) { if (!my.state || e.who !== 'me' || e.good !== 'nevenite' || my.loan.ship !== w.me.ship) return; const L = my.loan, h = vault(w), sold = L.had - h, theirs = Math.min(L.kg, Math.max(0, sold - (L.had - L.kg))); L.had = h; if (theirs > 0) { L.kg -= theirs; const cr = Math.min(Math.floor(w.money.me || 0), Math.round((e.credits || 0) * theirs / sold)); if (cr > 0) x.pay('me', bank(my.state), cr, 'their nevenite'); } },
     'place.lost'(w, my, x, e) { lost(w, my, x, e.place); },
+    // the leaders took the office away: from now on no text speaks to a leader
+    'office.lost'(w, my, x, e) { if (my.state?.leads === e.f) my.state = { ...my.state, leads: null, set: { ...my.state.set, 'office-lost': true } }; },
     'ship.lost'(w, my, x, e) { lost(w, my, x, e.ship); }, 'person.gone'(w, my, x, e) { lost(w, my, x, e.person); } },
   acts: {
     begin(w, my, x, q) {

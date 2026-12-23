@@ -4,9 +4,10 @@
 import { create, SYSTEMS } from './game-systems.js';
 import story from './join-story.js';
 import run from './join-run.js';
+import leaders from './join-leaders.js';
 import { random } from './quests.js';
 export function real(bg, seed, most = 4000) {
-  const g = create({ seed, systems: [...SYSTEMS, run, story] }), r = random(`real/${bg}/${seed}`), my = () => g.w.sys.story.state; g.act('story', 'begin', { bg }); let why = [];
+  const g = create({ seed, systems: [...SYSTEMS, run, story, leaders] }), r = random(`real/${bg}/${seed}`), my = () => g.w.sys.story.state; let led = 0; g.hear = (e) => { if (e.kind === 'office') led++; }; g.act('story', 'begin', { bg }); let why = [];
   for (let i = 0; i < 6000 && !my().end && g.w.day < most; i++) {
     const v = g.view();
     if (g.w.fight) { g.end({ won: 0, lost: [g.w.fight.sides[1][0]] }); continue; }
@@ -22,6 +23,6 @@ export function real(bg, seed, most = 4000) {
     const near = Object.entries(v.me.ways || {}).filter(([, q]) => q.can).sort((x, y) => (g.w.places[y[0]].store?.nevenite || 0) - (g.w.places[x[0]].store?.nevenite || 0))[0]; if (near && (g.w.places[near[0]].store?.nevenite || 0) > 100 && g.act('me', 'go', { to: near[0] }).ok) continue;
     if (g.act('me', 'work').ok) { why.push(a.why + ' / ' + b.why); continue; } g.days(5);
   }
-  return { end: my().end, at: my().at, day: g.w.day, where: g.w.me.at, why: why.slice(-3) };
+  return { led, office: g.ask('leaders', 'office', {})?.f ?? null, leads: my().leads, end: my().end, at: my().at, day: g.w.day, where: g.w.me.at, why: why.slice(-3) };
 }
 if (process.argv[1]?.endsWith('story-real.mjs')) for (const q of process.argv.slice(2)) { const [bg, s] = q.split(':'); const t = Date.now(); console.log(q, JSON.stringify(real(bg, +s)), Date.now() - t, 'ms'); }
