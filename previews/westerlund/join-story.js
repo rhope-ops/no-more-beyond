@@ -48,6 +48,7 @@ function cast(w, my, x) {
     if (k === 'ship' || k === 'suit') { const h = hull(t.model); return must(x.ship({ hull: h, name: t.name, own, at, crew: HULLS[h]?.crew?.length || CREW[tag(t, 'size')] || 0, tags: t.tags, state: t.live?.add.includes('state:wreck') ? 'wreck' : 'fit' }), t.name); }
     const near = w.places[at] || Object.values(w.places)[0], pos = near.pos.map((v, i) => (i === 1 ? v : v + (x.r() - .5) * .08 * EDGE)); const p = must(x.place({ name: t.name, kind: k === 'place' ? 'field' : k, system: near.system, pos, own, dust: 0, tags: [...new Set([...t.tags, 'kind:place'])] }), t.name); if (k !== 'place') for (const [g, kg] of Object.entries(STOCK)) x.make(p, g, kg, 'stores of a port'); return p; };
   const all = Object.entries(q.cast), first = (t) => (t.tags.includes('kind:place') ? 0 : /^(station|colony)$/.test(tag(t, 'kind')) ? 1 : 2);
+  const home = m.act === 'home' && w.sys.run?.at?.home; if (home && w.places[home]) { made[q.cast.world.id] = home; have.add(q.cast.world.id); q.cast.world.name = w.places[home].name; } // the home world is the place that the search found
   for (const t of q.world.things.filter((y) => !have.has(y.id) && first(y) < 2).sort((a, b) => first(a) - first(b))) made[t.id] = put(t);
   my.cast = Object.fromEntries(all.map(([k, t]) => { const id = t.id in made ? made[t.id] : put(t); return [k, { id, name: t.name, at: first(t) < 2 ? id : there(t.place), lost: false }]; }));
 }
@@ -81,7 +82,8 @@ export default {
       return { ok: true, ...(b.days > a.days && { days: b.days - a.days }), ...(r.ok !== false && r.choice !== undefined && { mission: m.id, choice: r.choice }) };
     },
   },
-  asks: { state: (w, my) => my.state && { bg: my.state.bg, of: my.state.of, own: my.state.own, body: my.state.body, leads: my.state.leads, skills: my.state.skills, mode: my.state.mode, debt: my.state.debt }, peace: (w, my, { a, b }) => my.state?.pairs[pair(a, b)] === 'peace' },
+  // mode: for the run (join-run.js). After a leave it is still 'campaign', because that end is New Game+
+  asks: { mode: (w, my) => (my.state && (my.state.mode === 'campaign' || my.state.end === 'leave') ? 'campaign' : 'sandbox'), state: (w, my) => my.state && { bg: my.state.bg, of: my.state.of, own: my.state.own, body: my.state.body, leads: my.state.leads, skills: my.state.skills, mode: my.state.mode, debt: my.state.debt }, peace: (w, my, { a, b }) => my.state?.pairs[pair(a, b)] === 'peace' },
   fight(w, my, x, setup) { if (my.state) setup.story = gets(fresh(w, my.state)); }, // { wit, orders, hull, crew, strength }: for the side of the player
   view(w, my) {
     const s = my.state; if (!s) return { begin: Object.entries(BACKGROUNDS).map(([id, b]) => ({ id, faction: b.faction, name: b.name, who: b.who, reason: b.reason, strength: b.strength, burden: b.burden, families: b.families ? Object.keys(b.families) : null })) };
