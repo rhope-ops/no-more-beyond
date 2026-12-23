@@ -387,3 +387,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ## Intelligence (the Maintainer, 2026-12-22)
 
 - DEC: "have survivors of combat report strategies and fleet compositions back to their faction for construction of new ships and modification of fleets for strategic/tactical edge in future encounters. simultaneously, surveillance of enemy fleets might push another faction to intercept/interdict a fleet if they can defeat it to current fleet comp."
+
+## The Congress: sphere and inverted pyramid (the Maintainer, 2026-12-22)
+
+- DEC: "no, front bench still isn't it. let's make their colonies and massive shipyards into sphere-like objects, or something like a T that fans out at the top with massive overhanging edges and a flat top. like an inverted pyramid that stretches out". Front Bench is refused. Both forms are built: Upper House (inverted pyramid, station and shipyard) and Committee of the Whole (sphere). The three colonies follow this direction, so the crystal forms of The House, The Public Gallery and the third colony go when the new ones are ready. This does not change the ships.
