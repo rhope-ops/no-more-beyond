@@ -121,3 +121,34 @@ Not proved: pictures a second on the laptop (test 5 tells), and that fewer trian
 All parts: 144 pictures a second (6.9 ms, 13.9 at 99 %), worst pause 20.8 ms, 0 of 4,415 pictures over 50 ms. So 100 a second for 60 ships at 4K is proved on this one computer, and its full picture stays as it is.
 
 One test was slower: light hulls, 72 (13.9 ms), with 10 ms of script. That is over the 6.9 ms of one picture, so the script set the pace. Cause: the moment of the fight, not the light step (high confidence for the script). It was the second test, 6 to 12 s, when the first wave breaks. The old code in Firefox here (a fast hour), script in the middle after 6 / 12 / 18 s: light hulls 13.1 / 25.3 / 13.8 ms, full hulls 10.0 / 21.2 / 15.9. With the new code in the same hour (e007e22): 4.6 / 6.9 / 5.4 and 5.6 / 9.0 / 6.1. Not proved: what the light shader costs on that card. Test 5 tells, because all its parts start from the same moment.
+
+## Round 4: script budgets, damage threads, memory (2026-12-23)
+
+Measure: one fight differs from the next by what this computer and the cleaning of memory add, up to 10 ms. The fight can be repeated exactly, so `fleet-bench.mjs --mute --again=4` runs it four times and takes the smallest time of each picture. Old: 7dc210e.
+
+| 60 ships | Old | New |
+|---|---|---|
+| Script, smallest of 4 fights: median / 99 % / worst, ms (budgets 4 / 7 / 16). Old and new in turns, 3 times, with the repaired code | 3.70 / 5.72 / 9.37, 3.13 / 4.91 / 6.33, 3.27 / 5.25 / 6.27 | 2.61 / 4.13 / 5.98, 2.84 / 4.29 / 6.56, 2.45 / 3.80 / 5.76 |
+| One fight without repetition, all noise included: 99 % / worst, ms | 10.1 / 20.0 (one run, another hour) | 9.7 / 16.9 (one run) |
+| New memory a picture, KB | 453 | 357 |
+| Work of the damage threads for the same 25 s of fight, s | 36.2 | 25.1 |
+| Longest hold of a thread, ms (4 runs, 2 and 4 threads) | 149 to 396 | 36 to 73 |
+| Damage behind the picture at most, s | 3.3 to 4.4 | 0.9 to 1.7 |
+| Late steps in 20 s | 1,147 to 4,665 | 38 to 1,406 |
+| Memory of the page before the fight, MB | 176 | 110 |
+| The same at the end of a fight in real time, MB (the review; a busy computer) | 325, 337 | 138, 144, once 354 |
+
+- The old code was inside the budgets too, by this measure. What went over them in round 3 was mostly the computer and the cleaning of memory. Single fights still show 99 % at 4.6 to 5.2 ms in a fast hour and 6.6 to 8.1 in a slow one; the first fight after loading 8.7 to 13.9.
+- Script: a ship has a block of its own in the table of places. A ship gets new places only when a message came, its guns moved, or something can have moved by a third of a point of the picture. Sparks, legs of plates and torn frames are written straight into their lists.
+- Threads: the cause of the long holds was work at the first hit: the balls of the hulls near by (up to 132 ms), and code that the browser had not compiled yet. Both are ready before the fight now. The cause of the late steps was the load: the way of each flying plate was 46 % of it. A plate now asks a wreck piece only when its line comes near it. The fight is the same: 21.6 million numbers with the real ships.
+- Memory: the shadow volumes of the hulls (50 MB) leave the page when the card has them; the index lists are packed in half the space.
+- The time of the fx-bounce scene is in the report of the runner. The test has no limit on time any more.
+- The colonies of the Reach: bone and brood belong to their shell, roots to their rock, stays to their spar. Draws 17 / 15 / 17 before, 9 / 10 / 9 now; the calls with shadows 48 to 54 before, 30 to 33 now. The whole colony looks the same (0 to 6 of 518,400 pixels). They break into other pieces than before, and their mass in the simulation is lower (The Answer 38 %), because it follows the number of cells. No text on the page changes.
+
+**Fault found by the review, repaired.** In 8885268 all pieces counted as slower than 40 m/s. Small torn pieces are faster, so they were drawn late: the worst cell of a picture was 1.8 points off in the middle case, 5.9 at 99 %, 17 at most. Now the simulation tells the speed of each piece, and three speed groups have their own times: 0.27 / 0.62 / 1.35 points in the same 1,260 pictures. The saving is smaller than first reported: at 60 pictures a second 82 % of the pieces still get a new place in each picture. Without it the code takes 2.84 / 4.59 / 7.45 ms in place of 2.61 / 4.13 / 5.98, so it stays.
+
+`--again` leaves out the first three pictures after each restart (all ships are new in them), and with `--budget` it checks only the script. The limits for counts and memory are checked by a run without `--again`. In real time (without `--alone`) the limits for memory can fail on a busy computer.
+
+Not proved: the owner's computers. In the waves the damage still falls behind the picture for some time on a processor as slow as this one.
+
+The show room on the forced light level (`walk.mjs`, code of fdaec2c with changes of the fleet files during the walk; no film uses those): 250 versions, 0 with an error. The packed copy of the page (`pack-page.mjs` of the quality branch 37541f4) runs the battle with its threads to the end.
