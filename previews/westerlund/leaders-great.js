@@ -333,3 +333,90 @@ export function step(C, war) {
   }
   publish(C, war, G);
 }
+
+// ---- Player interaction (Step D): view, warn via plan news, join, supply, and office decree `great`
+export function greatView(C) {
+  const G = C.great;
+  if (!G?.plans) return [];
+  const off = C.office && C.office.how !== 'apart' ? C.office.f : null;
+  const out = [];
+  for (const p of Object.values(G.plans)) {
+    const leadMine = off && (p.f === off || p.allies?.includes(off));
+    const foeMine = off && p.foe === off && p.seen?.includes(off);
+    const seenMe = p.seen?.includes('me') || p.aimKnown?.includes('me');
+    if (!leadMine && !foeMine && !seenMe) continue;
+    const knowsAim = !!(leadMine || p.aimKnown?.includes('me') || (foeMine && p.aimKnown?.includes(off)));
+    out.push({
+      id: p.id, f: p.f, foe: p.foe, stage: p.stage, rally: p.rally,
+      aim: knowsAim ? p.aim : null, march: p.march,
+      joined: G.joined?.id === p.id ? G.joined.side : null,
+    });
+  }
+  return out;
+}
+
+export function warn(C, { ref, to, full = true }) {
+  const G = C.great;
+  if (!G?.plans || !to) return false;
+  let hit = false;
+  for (const p of Object.values(G.plans)) {
+    if (p.id !== ref) continue;
+    if (!p.seen.includes(to)) p.seen.push(to);
+    if (full && !(p.aimKnown ??= []).includes(to)) p.aimKnown.push(to);
+    hit = true;
+  }
+  return hit;
+}
+
+export function joinPlan(C, war, { side, at }) {
+  const G = state(C);
+  if (!side || !C.fs.includes(side)) return { ok: false, why: 'Name a faction.' };
+  const p = Object.values(G.plans).find((q) => q.f === side || q.allies?.includes(side) || q.foe === side);
+  if (!p) return { ok: false, why: 'There is no active campaign for them.' };
+  const known = p.seen?.includes('me') || p.aimKnown?.includes('me') || (C.office?.f && [p.f, p.foe, ...(p.allies || [])].includes(C.office.f));
+  if (!known) return { ok: false, why: 'You know of no such campaign.' };
+  const role = p.foe === side ? 'defend' : p.f === side ? 'lead' : 'ally';
+  G.joined = { id: p.id, side, role, at: p.stage === 'muster' ? p.rally : p.aim };
+  if (C.out) C.out.push(['great.join', { id: p.id, side, role, place: G.joined.at }]);
+  void at; void war;
+  return { ok: true, id: p.id, side, role, place: G.joined.at };
+}
+
+export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000 }) {
+  const G = state(C);
+  const p = Object.values(G.plans).find((q) => q.id === id);
+  if (!p) return { ok: false, why: 'There is no such campaign.' };
+  if (!['supplies', 'fuel', 'nevenite'].includes(good)) return { ok: false, why: 'A host needs supplies, fuel or nevenite.' };
+  if (!Number.isFinite(kg) || kg <= 0) return { ok: false, why: 'Name a positive amount.' };
+  const to = war.F?.[p.f]?.home;
+  if (!to) return { ok: false, why: 'They have no seat to supply.' };
+  return { ok: true, id: p.id, f: p.f, to, good, kg };
+}
+
+export function greatCheck(C, war, f, q) {
+  if (!C.office || C.office.f !== f || C.office.how === 'apart') return 'You lead no fleet.';
+  const foe = q.with;
+  if (!foe || !C.fs.includes(foe) || !war.foes?.[f]?.has(foe)) return 'You are not at war with them.';
+  if (isEnded(C, f) || isEnded(C, foe)) return 'That power is gone.';
+  if ((war.F?.[f]?.plate || 0) < GREAT.minPlate) return 'Not enough plate to start a campaign.';
+  const G = state(C), busy = new Set(Object.keys(G.plans));
+  const aim = q.place != null ? war.sites?.[q.place] : chooseAim(C, war, f, foe, busy);
+  if (!aim || aim.own !== foe) return 'Name a place that they hold.';
+  if (busy.has(aim.system || 'y1')) return 'There is a campaign in that star system already.';
+  return null;
+}
+
+export function greatDecree(C, war, f, q) {
+  const G = state(C), foe = q.with, busy = new Set(Object.keys(G.plans));
+  const aim = q.place != null ? war.sites?.[q.place] : chooseAim(C, war, f, foe, busy);
+  if (!aim) return { ok: false, why: 'No target found.' };
+  const sys = aim.system || 'y1', busyF = new Set();
+  const allies = pickAllies(C, war, f, foe, busyF);
+  const sure = odds(hostPower(war, f, allies, 1.6), believed(C, war, f, foe));
+  const id = `c${++G.n}`;
+  G.plans[sys] = { id, f, foe, aim: aim.i, rally: war.F[f].home, sys, allies, stage: 'muster', day: C.day, march: C.day + GREAT.musterMin, sure, seen: ['me'], aimKnown: ['me'], answer: null };
+  G.last[f] = C.day; G.lastSys[sys] = C.day; G.lastAll = C.day; G.count++;
+  tell(C, f, 'campaign', `${f} begins to muster against ${foe}.`);
+  publish(C, war, G);
+  return { ok: true, id };
+}
