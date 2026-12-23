@@ -39,3 +39,18 @@ Done = a person who sees a still and a motion strip beside the skies and blasts 
 - The parent or another session changes the same film: only the figure calls change there; merge often.
 
 **Test** `body.test.mjs` (joins the full lane): height of the body in the suit 7.5 to 8 heads, joint limits hold in all cycles, a planted foot moves less than 5 mm, one boot is always on the deck in the magnet walk, no loose part, triangle limits for each level, faction table. Pictures by eye, near and far.
+
+**Light level** (asked 2026-12-22, for integrated graphics). On when the governor of `show.js` sets LEVEL below 1. People: middle mesh at most, no surface noise, two kinds in a mixed crew, nothing under 12 points. Rigs: at most half of the triangles (Congress: all, the small parts are its skin), no surface noise. At every level all copies of a rig are one draw call for each level of detail (`show-herd.js`). Draw calls and triangles with shadows, before (abb78d2), full, light:
+
+| Film, second | Before | Full | Light |
+|---|---|---|---|
+| raid a1, 5 / 31 | 141, 302k / 169, 312k | 45, 302k / 45, 312k | 45, 261k / 45, 259k |
+| raid c1, 6 / 13 | 191, 583k / 170, 573k | 91, 538k / 70, 528k | 91, 467k / 70, 457k |
+| raid l1, 6 / 14 | 69, 412k / 66, 324k | 63, 355k / 60, 267k | 63, 264k / 60, 176k |
+| raid c2, 6 / 14 | 55, 154k / 50, 152k | 53, 137k / 48, 135k | 53, 109k / 48, 107k |
+| raid a3, 6 / 14 | 32, 279k / 34, 289k | 32, 266k / 34, 276k | 32, 246k / 34, 256k |
+| disable l3, 6 / 12 | 63, 330k / 65, 350k | 61, 312k / 63, 331k | 61, 283k / 63, 302k |
+| dig a1, 5 / 14 | 46, 639k / 51, 644k | 42, 639k / 47, 644k | 42, 633k / 47, 637k |
+| board a1, a3, c3, 16 | 65, 86k; 43, 348k; 81, 634k | the same | the same |
+
+What is left in the heavy films is ships, rooms and ground, not people.

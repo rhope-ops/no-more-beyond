@@ -197,16 +197,16 @@ function haul(o, t, out) {
     else { const w = P.map((p, i) => (p - A[i] - s * (C[i] - A[i])) / (o.B - A[0])), q = w.map((v, i) => A[i] - s * A[i] - v * A[0]); H.set(s + w[0], 0, 0, q[0], w[1], s, 0, q[1], w[2], 0, s, q[2], 0, 0, 0, 1); } }
   return out.multiplyMatrices(o.F, H).multiply(o.R);
 }
-// Own motion of a moving part. st: { t: clock, open: 0..1 }
-function motion(p, st, out) {
-  let ang = 0, off = null; const o = p.o, t = p.stop ?? st.t;
-  if (p.kind === 'haul') return haul(o, t, out);
-  if (p.kind === 'spin') ang = o.w * t; else if (p.kind === 'sweep') ang = o.amp * aim(t, o) * (o.slow ? 1 : st.alert || 0) * (o.wait ? ease(st.open * 3 - 2) : 1);
-  else if (p.kind === 'open') { const e = ease((st.open - (o.from ?? 0)) / ((o.to ?? 1) - (o.from ?? 0))); if (o.ang) ang = o.ang * e; if (p.slide) off = p.slide.clone().multiplyScalar(e); }
-  if (!ang && !off) return out.identity();
-  if (p.axis) Qn.setFromAxisAngle(p.axis, ang); else Qn.identity();
-  A.compose(off ? p.at.clone().add(off) : p.at, Qn, ONE); return out.multiplyMatrices(A, B.makeTranslation(-p.at.x, -p.at.y, -p.at.z));
+// Own motion of a moving part, as 12 numbers (3 rows of 4) from L[i] on. t: its clock, alert and open: 0..1 (see st in assemble()). It makes no new object, so a fleet can call it thousands of times for one picture
+export function motionTo(p, t, alert, open, L, i) {
+  let ang = 0, e = 0; const o = p.o; if (p.kind === 'haul') { const m = haul(o, t, A).elements; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) L[i + r * 4 + c] = m[c * 4 + r]; return; }
+  if (p.kind === 'spin') ang = o.w * t; else if (p.kind === 'sweep') ang = o.amp * aim(t, o) * (o.slow ? 1 : alert) * (o.wait ? ease(open * 3 - 2) : 1); else if (p.kind === 'open') { e = ease((open - (o.from ?? 0)) / ((o.to ?? 1) - (o.from ?? 0))); if (o.ang) ang = o.ang * e; }
+  let a = 1, b = 0, c = 0, d = 0, f = 1, g = 0, h = 0, j = 0, k = 1; if (ang && p.axis) { const { x, y, z } = p.axis, n = Math.cos(ang), s = Math.sin(ang), u = 1 - n; a = u * x * x + n; b = u * x * y - s * z; c = u * x * z + s * y; d = u * x * y + s * z; f = u * y * y + n; g = u * y * z - s * x; h = u * x * z - s * y; j = u * y * z + s * x; k = u * z * z + n; }
+  let x = 0, y = 0, z = 0, q = p.slide; if (p.at) { x = p.at.x; y = p.at.y; z = p.at.z; } if (!e) q = null;
+  L[i] = a; L[i + 1] = b; L[i + 2] = c; L[i + 3] = x - a * x - b * y - c * z + (q ? q.x * e : 0); L[i + 4] = d; L[i + 5] = f; L[i + 6] = g; L[i + 7] = y - d * x - f * y - g * z + (q ? q.y * e : 0); L[i + 8] = h; L[i + 9] = j; L[i + 10] = k; L[i + 11] = z - h * x - j * y - k * z + (q ? q.z * e : 0);
 }
+const ML = new Float64Array(12);
+function motion(p, st, out) { motionTo(p, p.stop ?? st.t, st.alert || 0, st.open, ML, 0); return out.set(ML[0], ML[1], ML[2], ML[3], ML[4], ML[5], ML[6], ML[7], ML[8], ML[9], ML[10], ML[11], 0, 0, 0, 1); }
 // A leaf of a cargo door, 0 closed to 1 open. It folds up and out like the door of a cargo bay, or (slide) it lifts and slides to the side
 export function leaf(q, e, slide, out) {
   if (!slide) { A.compose(P0.set(...q.at), Qn.setFromAxisAngle(P2.set(...q.axis), e * 1.66), ONE); return out.multiplyMatrices(A, B.makeTranslation(-q.at[0], -q.at[1], -q.at[2])); }

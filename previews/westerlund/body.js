@@ -5,10 +5,14 @@
 // A figure is made in this order: a body surface from a distance field (cloth or skin, with folds), then hard parts that are fitted on it, then shade and wear for each point, then the coarser levels.
 import { THREE, noiseVolume } from './stage.js';
 import { Kit } from './kit.js';
+import { LEVEL } from './fx-core.js';
 import { Rig, HUMAN, B, BONES, NB, stand, float, magnetWalk, run, lope, work, ready, carry, push, clamp, smooth, add, sub, mul, dot, cross, len, unit, mix } from './body-move.js';
 const { sin, cos, PI, min, max, abs, hypot, floor, sqrt, sign, exp } = Math, TAU = PI * 2;
 // what a surface is. [roughness, metal, light, kind]. Kind: 0 plain, 1 cloth, 2 painted shell, 3 bare metal, 4 rubber, 5 glass, 6 living tissue, 7 ceramic, 8 bone, 9 skin, 10 pearl (No More Beyond)
 export const S = { plain: [.5, 0, 0, 0], cloth: [.86, 0, 0, 1], shell: [.42, .05, 0, 2], metal: [.34, 1, 0, 3], dark: [.5, .7, 0, 3], rubber: [.74, 0, 0, 4], glass: [.04, .9, 0, 5], tissue: [.36, 0, 0, 6], ceramic: [.2, .1, 0, 7], bone: [.5, 0, 0, 8], skin: [.5, 0, 0, 9], pearl: [.2, .35, 0, 10], lamp: [1, 0, 1, 0], sign: [.5, 0, .35, 0] };
+
+// The page asks for less work when it is slow: the governor of show.js lowers LEVEL. People and rigs (show-herd.js) read LIGHT in the shader, so no program is made again. Light people: no near mesh, no surface noise, two kinds in a mixed crew, nothing under 12 points
+export const LIGHT = { value: 0 }, light = () => (LIGHT.value = LEVEL.value < .99 ? 1 : 0);
 
 // ---------- the field. A tube is a line with stations [t, half depth (forward), half width (side), shift forward, shift to the side]; t in metres from its start
 const N0 = 48;
@@ -139,10 +143,11 @@ const BEND = `attribute vec4 bone,share;attribute vec3 aRow;uniform highp sample
 mat4 boneAt(int b,int r){vec4 a=texelFetch(uPal,ivec2(b*3,r),0),c=texelFetch(uPal,ivec2(b*3+1,r),0),d=texelFetch(uPal,ivec2(b*3+2,r),0);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}
 mat4 bend(){mat4 m=mat4(0.);int r0=int(aRow.x+.5),r1=int(aRow.y+.5);float k=aRow.z;for(int i=0;i<4;i++){float w=share[i];if(w<=0.)continue;int b=int(bone[i]+.5);m+=boneAt(b,r0)*w*(1.-k);if(k>0.)m+=boneAt(b,r1)*w*k;}return m;}
 `;
-const DETAIL = `precision highp sampler3D;uniform sampler3D uN;uniform float uGrime,uTime;uniform vec3 uDust;varying vec4 vMat,vAux;varying vec3 vO,vON;varying vec4 vLook;flat varying float vKind;
+const DETAIL = `precision highp sampler3D;uniform sampler3D uN;uniform float uGrime,uTime,uLight;uniform vec3 uDust;varying vec4 vMat,vAux;varying vec3 vO,vON;varying vec4 vLook;flat varying float vKind;
 vec3 gA;float gR,gM,gE,gOcc;vec3 gB;float gSheen;vec4 nz(vec3 p){return texture(uN,p/12.);}
 void figure(){
  float det=floor(vKind+.5);vec3 n=normalize(vON),p=vO;gA=mix(vColor.rgb,vColor.rgb*vLook.rgb*1.6,step(.5,vAux.z));gR=vMat.x/255.;gM=vMat.y/255.;gE=vMat.z/60.;gB=vec3(0.);gSheen=0.;gOcc=vAux.x;
+ if(uLight>.5){if(det==1.)gSheen=.16;else if(det==10.){float e=1.-clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.);gA=vec3(.03,.032,.05)+vec3(.05,.10,.19)*e*e;gR=.24;gM=.55;}gA=mix(gA*.94,uDust*.6,uGrime*vLook.w*.18*(1.-gOcc+smoothstep(.62,.02,p.y)*.5));gR=clamp(gR,.05,1.);return;}
  float px=length(fwidth(p)),fine=clamp(1.6-px*900.,0.,1.),mid=clamp(1.5-px*160.,0.,1.);vec4 a=nz(p*9.+3.),b=nz(p*46.),c=nz(p*210.);float grime=uGrime*vLook.w*(.35+vAux.w*1.6),low=smoothstep(.62,.02,p.y);
  float dirt=clamp(grime*(smoothstep(.75,.2,gOcc)*.9+low*.8*smoothstep(.35,.7,a.r+.2*b.r)+.55*smoothstep(.56,.74,a.b+.25*(b.r-.5))),0.,1.);
  if(det==1.){ // cloth: a woven outer layer, soft small creases, bright at the edge like fibre
@@ -167,7 +172,7 @@ void figure(){
 }
 `;
 export function figureMaterial(pal, o = {}) {
-  const u = { uPal: { value: pal }, uN: { value: noiseVolume() }, uGrime: { value: o.grime ?? .5 }, uDust: { value: new THREE.Color(o.dust || '#5a5148') }, uTime: { value: 0 }, uGlow: { value: 1 } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: o.env ?? 2.2 }); m.userData.u = u;
+  const u = { uPal: { value: pal }, uN: { value: noiseVolume() }, uGrime: { value: o.grime ?? .5 }, uDust: { value: new THREE.Color(o.dust || '#5a5148') }, uTime: { value: 0 }, uGlow: { value: 1 }, uLight: LIGHT }, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: o.env ?? 2.2 }); m.userData.u = u;
   const vert = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BEND}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${s.isDepth ? 'mat4 fig=bend();' : ''}transformed=(fig*vec4(position,1.)).xyz;`); };
   m.onBeforeCompile = (s) => { vert(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 mat,aux,aLook;varying vec4 vMat,vAux,vLook;flat varying float vKind;varying vec3 vO,vON;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nmat4 fig=bend();objectNormal=mat3(fig)*normal;vMat=mat;vKind=mat.w;vAux=aux;vLook=aLook;vO=position;vON=normal;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `vec3 an3(vec3 n){return abs(n);}\n${DETAIL}uniform float uGlow;\nvoid main() {`).replace('#include <color_fragment>', 'figure();diffuseColor.rgb=gA;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
@@ -188,14 +193,14 @@ export class Crew {
     this.tex = new THREE.DataTexture(this.data, NB * 3, r, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.mat = figureMaterial(this.tex, { ...fig.look, ...o.look }); this.g = new THREE.Group(); const use = o.levels || 'nmf';
     this.meshes = fig.geos.map((g, i) => { if (!use.includes('nmf'[i])) return null; const c = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) c.setAttribute(k, a); c.setIndex(g.index); c.boundingSphere = g.boundingSphere; c.setAttribute('aRow', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); c.setAttribute('aLook', new THREE.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4)); const m = new THREE.InstancedMesh(c, this.mat, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = this.mat.userData.depth; m.customDistanceMaterial = this.mat.userData.far; m.count = 0; m.onBeforeRender = (r, s, cam) => { if (!cam.isPerspectiveCamera) return; const t = r.getRenderTarget(); this.level(cam, t ? t.height : r.getDrawingBufferSize(Z2).y); }; this.g.add(m); return m; });
     this.k = 0; this.lv = use.includes('m') ? 1 : 'nmf'.indexOf(use[0]); scene?.add(this.g); }
-  begin() { this.k = 0; for (const m of this.meshes) if (m) m.count = 0; this.moved = false; return this; }
+  begin() { light(); this.k = 0; for (const m of this.meshes) if (m) m.count = 0; this.moved = false; return this; }
   // q2: a pose, { clip, at } (at: phase 0 to 1), or { still: 1 }: a thing without a skeleton. o.level: 0 near, 1 middle, 2 far. o.tint: [r, g, b] of the marked parts, o.dirt, o.size
   put(p, q, q2, o = {}) {
-    if (this.k >= this.n) return false; const i = this.k++, m = this.meshes[o.level ?? this.pick(p)] || this.meshes.find(Boolean), j = m.count++, R = m.geometry.attributes.aRow, L = m.geometry.attributes.aLook, s = o.size || 1; m.setMatrixAt(j, M0.compose(p, q, S0.set(s, s, s))); m.instanceMatrix.needsUpdate = R.needsUpdate = L.needsUpdate = true;
+    if (this.k >= this.n) return false; const lv = o.level ?? this.pick(p); if (lv < 0) return false; const i = this.k++, m = this.meshes[lv] || this.meshes.find(Boolean), j = m.count++, R = m.geometry.attributes.aRow, L = m.geometry.attributes.aLook, s = o.size || 1; m.setMatrixAt(j, M0.compose(p, q, S0.set(s, s, s))); m.instanceMatrix.needsUpdate = R.needsUpdate = L.needsUpdate = true;
     if (q2.clip) { const [r, k] = this.row[q2.clip], x = (q2.at - floor(q2.at)) * k, a = floor(x) % k; R.setXYZ(j, r + a, r + (a + 1) % k, x - floor(x)); } else { if (q2.still) for (let c = 0; c < NB; c++) for (let e = 0; e < 12; e++) this.data[i * NB * 12 + c * 12 + e] = e % 5 ? 0 : 1; else this.fig.rig.solve(q2, this.data, i * NB * 12); R.setXYZ(j, i, i, 0); this.moved = true; } const t = o.tint || this.fig.look.tint || [1, 1, 1]; L.setXYZW(j, t[0], t[1], t[2], o.dirt ?? 1); return true; }
   // the camera decides the level of the next copies. px: height of the picture in pixels
   level(cam, px) { this.eye = cam.getWorldPosition(this.eye || new THREE.Vector3()); this.per = px * .9 / Math.tan(cam.fov * PI / 360); return this; }
-  pick(p) { if (!this.eye) return this.lv; const h = this.per / max(.1, this.eye.distanceTo(p)); return h > 420 ? 0 : h > 90 ? 1 : 2; }
+  pick(p) { if (!this.eye) return this.lv; const h = this.per / max(.1, this.eye.distanceTo(p)); if (LIGHT.value) return h < 12 ? -1 : h > 90 ? 1 : 2; return h > 420 ? 0 : h > 90 ? 1 : 2; }
   end() { if (this.moved) this.tex.needsUpdate = true; for (const m of this.meshes) if (m) m.visible = m.count > 0; return this; }
   dispose() { this.g.removeFromParent(); for (const m of this.meshes) if (m) { const g = m.geometry; for (const k of Object.keys(g.attributes)) if (k !== 'aRow' && k !== 'aLook') g.deleteAttribute(k); g.setIndex(null); m.dispose(); g.dispose(); } /* the other buffers belong to the figure */ this.tex.dispose(); this.mat.userData.depth.dispose(); this.mat.userData.far.dispose(); this.mat.dispose(); }
 }
@@ -209,7 +214,7 @@ export class Gang {
   constructor(scene, fleet, n, o = {}) { this.gone = false; this.g = new THREE.Group(); scene.add(this.g); this.kin = o.name ? null : KIN[fleet]; this.crews = {}; const name = o.name || WHO[fleet], names = this.kin ? [...new Set(this.kin.map((k) => k[0]))] : name ? [name] : [], add = (f) => (this.gone ? null : new Crew(this.g, f, n, o));
     this.ready = Promise.all([...names.map((k) => figure(fleet, k).then((f) => { const c = add(f); if (c) { this.crews[k] = c; if (k === names[0]) this.men = c; } })), name && o.tool && figure(fleet, o.tool).then((f) => { this.tools = add(f); })]); this.i = 0; this.p = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.s = new THREE.Vector3(); }
   begin() { this.i = 0; for (const k in this.crews) this.crews[k].begin(); this.tools?.begin(); }
-  at(m, clip, at = 0, o = {}) { const k = this.kin?.[place(o.who ?? this.i++) % this.kin.length], c = k ? this.crews[k[0]] : this.men; if (!c) return; m.decompose(this.p, this.q, this.s); const pose = typeof clip === 'string' ? { clip, at } : clip; o = { ...o, size: (o.size || this.s.x) * (k ? k[1] : 1) }; c.put(this.p, this.q, pose, o); if (o.tool) this.tools?.put(this.p, this.q, pose, o); }
+  at(m, clip, at = 0, o = {}) { let k = this.kin?.[place(o.who ?? this.i++) % this.kin.length]; if (k && LIGHT.value && k[0] !== this.kin[0][0]) k = [this.kin[1][0], k[1]]; const c = k ? this.crews[k[0]] : this.men; if (!c) return; m.decompose(this.p, this.q, this.s); const pose = typeof clip === 'string' ? { clip, at } : clip; o = { ...o, size: (o.size || this.s.x) * (k ? k[1] : 1) }; c.put(this.p, this.q, pose, o); if (o.tool) this.tools?.put(this.p, this.q, pose, o); }
   end() { for (const k in this.crews) this.crews[k].end(); this.tools?.end(); }
   dispose() { this.gone = true; for (const k in this.crews) this.crews[k].dispose(); this.tools?.dispose(); this.g.removeFromParent(); }
 }
