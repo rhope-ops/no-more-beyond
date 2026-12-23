@@ -3,7 +3,7 @@
 // seen: 'now' (a free line), 'memory' (the last place and the last look) or 'never'. The result is an allow-list: each field is written down here by name, so a new field in look() cannot leak.
 import { look, windows, slugTime, flightTime, jet, lanceShare, GUN, SHIELD, WORK } from './battle.js';
 import { block, world, centre } from './field.js';
-import { WARM } from './field-data.js';
+import { WARM, MOVE } from './field-data.js'; import { warmth } from './field-move.js';
 const SIGMA = 5.67e-8, dot = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // where a ship looks from: each sensor and each gun sight that works, else the middle of the ship
 export const eyes = (b, S) => { const l = S.P.filter((p) => (p.kind === 'sensor' || p.kind === 'gun') && b.runs(S, p)); return l.length ? l.map((p) => world(S, p.p)) : [world(S, S.ship.citadel)]; };
@@ -23,11 +23,12 @@ export function remember(b, k) { const v = sight(b, k); if (v.seen === 'now') b.
 
 // The heat of a ship behind a rock falls on the other rocks near it. The warmest point of each rock that this side can see: { body, name, kelvin (how much too warm), p }.
 // law: flux = power / (4 pi r2), and eps sigma T^4 on both sides. The hull has the temperature of the rocks and gives off the heat of an idle reactor, 3% of its power (sample). A ship with a cold store keeps that heat in it, until it opens its doors
+const SKINS = [0, .6, -.6, .95, -.95].flatMap((y) => Array.from({ length: y ? Math.abs(y) > .9 ? 6 : 16 : 24 }, (_, i, r = Math.sqrt(1 - y * y)) => [Math.cos(i / (y ? Math.abs(y) > .9 ? 6 : 16 : 24) * Math.PI * 2) * r, y, Math.sin(i / (y ? Math.abs(y) > .9 ? 6 : 16 : 24) * Math.PI * 2) * r])); // directions from the middle of a rock: a ship can hide above or below it too
 export function signs(b, k) {
-  const S = b.sides[k], F = b.sides[1 - k], l = []; if (S.sees || !b.rocks.bodies.length) return l; const from = centre(F), P = WARM.skin * WARM.eps * SIGMA * WARM.rock ** 4 + (F.cold ? (F.wide ? F.cold.glow : 0) : F.reactors.reduce((n, p) => n + (p.ok ? p.T.out * p.share * .03 * 1e6 : 0), 0)), E = eyes(b, S), far = [0, 0, 0], p = [0, 0, 0];
+  const S = b.sides[k], F = b.sides[1 - k], l = []; if (S.sees || !b.rocks.bodies.length) return l; const from = centre(F), P = WARM.skin * WARM.eps * SIGMA * WARM.rock ** 4 + (F.cold ? (F.wide ? F.cold.glow : 0) : F.reactors.reduce((n, p) => n + (p.ok ? p.T.out * p.share * .03 * 1e6 : 0), 0)) + (F.thrust && F.dv > 0 ? MOVE.glow * warmth(F.k1 || 1) : 0), E = eyes(b, S), far = [0, 0, 0], p = [0, 0, 0];
   for (const q of b.rocks.bodies) { const { c, r } = q.balls[0]; let best = 0, at = null;
-    for (let i = 0; i < 24; i++) { const x = Math.cos(i / 24 * Math.PI * 2), z = Math.sin(i / 24 * Math.PI * 2); far[0] = c[0] + x * r * 3; far[1] = c[1]; far[2] = c[2] + z * r * 3; if (block(b.rocks, far, c) !== q) continue; const out = 3 * r - b.rocks.at + 2; p[0] = c[0] + x * out; p[1] = c[1]; p[2] = c[2] + z * out; // the skin of the rock on this side
-      const d = Math.hypot(from[0] - p[0], from[1] - p[1], from[2] - p[2]), cos = (x * (from[0] - p[0]) + z * (from[2] - p[2])) / d; if (cos <= .05 || block(b.rocks, from, p) || E.every((e) => block(b.rocks, e, p))) continue; const T = (q.kelvin ** 4 + P * cos / (4 * Math.PI * d * d) / (WARM.eps * SIGMA)) ** .25 - q.kelvin; if (T > best) { best = T; at = [...p]; } }
+    for (const [x, y, z] of SKINS) { far[0] = c[0] + x * r * 3; far[1] = c[1] + y * r * 3; far[2] = c[2] + z * r * 3; if (block(b.rocks, far, c) !== q) continue; const out = 3 * r - b.rocks.at + 2; p[0] = c[0] + x * out; p[1] = c[1] + y * out; p[2] = c[2] + z * out; // the skin of the rock on this side
+      const d = Math.hypot(from[0] - p[0], from[1] - p[1], from[2] - p[2]), cos = (x * (from[0] - p[0]) + y * (from[1] - p[1]) + z * (from[2] - p[2])) / d; if (cos <= .05 || block(b.rocks, from, p) || E.every((e) => block(b.rocks, e, p))) continue; const T = (q.kelvin ** 4 + P * cos / (4 * Math.PI * d * d) / (WARM.eps * SIGMA)) ** .25 - q.kelvin; if (T > best) { best = T; at = [...p]; } }
     if (best > WARM.see) l.push({ body: q.id, name: q.name, kelvin: best, p: at }); } return l.sort((x, y) => y.kelvin - x.kelvin);
 }
 
