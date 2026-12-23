@@ -13,7 +13,7 @@ export const TIERS = [{ name: 'full', w: 1920, n: 4 }, { name: 'middle', w: 1600
 const JIT = [[-.125, -.375], [.375, -.125], [-.375, .125], [.125, .375]], TILE = 64, BUDGET = 7;
 
 export function field(S, body, uniforms = {}, o = {}) {
-  const u = { uN: { value: volume() }, uE: { value: S.w.cube }, uI: { value: new THREE.Matrix4() }, uJ: { value: new THREE.Vector2() }, uVP: { value: new THREE.Matrix4() }, uO: { value: V() }, uSun: { value: S.w.sun }, uT: { value: 0 }, ...uniforms };
+  const u = { uN: { value: volume() }, uE: { value: S.w.cube }, uI: { value: new THREE.Matrix4() }, uJ: { value: new THREE.Vector2() }, uVP: { value: new THREE.Matrix4() }, uO: { value: V() }, uSun: { value: S.w.sun }, uT: { value: 10 }, ...uniforms };
   const HEAD = `uniform samplerCube uE;uniform vec3 uO,uSun;uniform mat4 uVP;uniform float uT;varying vec3 vR;${NOISE}`;
   const make = (head, end, more) => new THREE.ShaderMaterial({ uniforms: u, depthTest: true, depthWrite: true, transparent: true, vertexShader: VERT, fragmentShader: `${head}${HEAD}${slow ? `uniform float uS;${body.replaceAll('fwidth(', 'uS*fwidth(')}` : body}\nvoid main(){float D=1e9;vec4 c=hero(uO,normalize(vR),D);if(!(dot(c,vec4(1.))<1e5))c=vec4(0.);${end}}`, ...more });
   const MIX = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, PUT = 'if(D<1e8){vec4 q=uVP*vec4(uO+normalize(vR)*D,1.);gl_FragDepth=clamp(q.z/q.w*.5+.5,0.,1.);}else gl_FragDepth=.9999999;';

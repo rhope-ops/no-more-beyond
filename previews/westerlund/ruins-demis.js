@@ -1,6 +1,6 @@
 // Ruins of the Demiurges that still work, one picture each (order of the Maintainer, 2026-12-23): "functional, nearly magical places". Beautiful first, frightening second.
 // sea: water falls upward into a sea that hangs in a hall (Lost Weight). well: a shaft that shows the sky of a million years ago (Late Light). bridge: a way that makes itself under your feet (As It Was).
-// Not on the page until the Maintainer has chosen. Unit: metres, so people and ships stand in them at their true size.
+// On the page as a proposal: the Maintainer has not chosen yet. Unit: metres, so people and ships stand in them at their true size.
 import { THREE, V, rnd, stone } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
 import { field } from './demi-field.js';
