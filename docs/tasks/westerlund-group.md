@@ -1,32 +1,29 @@
 # Captains in a fight: each ship of a group has its own plan
 
-**Order.** The Maintainer, 2026-12-23, answer 26: "The player commands the own ship by hand and gives each captain a target and a style each turn". The coordinator, 2026-12-23: each ship of a group follows the style and target of its captain, in the form of `inFight()` in `captains.js` of `claude/westerlund-crew`: `{ style, at, late, listens }`, or nothing when no captain can lead.
+**Order.** The Maintainer, 2026-12-23, answer 26: "The player commands the own ship by hand and gives each captain a target and a style each turn". The coordinator, 2026-12-23: each ship of a group follows the style and target of its captain, in the form of `inFight()` in `captains.js` (`claude/westerlund-crew`). Code starts only on the commit that has boarding, the new levels and the crew. Plan reviewed one time (5 MAJOR, 10 MINOR), all repairs are in this text.
 
 **Problem.** `battle.js` knows two sides. `join()` in `shipdata.js` makes one ship of a group: one list of parts, one shield store, one heat, one distance, one plan. No part knows its ship, so no order can go to one ship.
 
 **Designs.**
-1. *An own plan for each ship inside the joined side.* Each part gets the number of its ship. `plan()` runs one time for each ship, with only its guns and missiles in view. Shield, heat, flight and defense stay common and follow the flagship. Small: one new file and about 4 lines in `battle.js`.
-2. *A battle with n ships.* Each ship has its own shield, heat and place. It is right, but it is a new `battle.js`, and all levels and odds must be counted again.
-3. *Many duels.* Each ship fights one enemy ship. Simple, but two ships can never fire at one target, and that is the reason to have a group.
+1. *An own plan for each ship inside the joined side.* Each part gets the number of its ship. `plan()` runs one time for each ship, with only its guns and missiles. Shield, heat, movement and defense stay common. One new file, few lines in `battle.js`.
+2. *A battle with n ships*, each with its own shield, heat and place. Right, but a new `battle.js`, and all levels and odds must be counted again.
+3. *Many duels.* Two ships can never fire at one target, and that is the reason to have a group.
 
-**Choice: 1.** It gives the owner's answer (target and style) with the numbers of today. Design 2 stays open; the form of the orders does not change then.
+**Choice: 1.** It gives the owner's answer with the numbers of today. The form of the orders stays the same if design 2 comes later.
 
-**Form.** New file `play-group.js`, pure:
-- `group(ships)`: `join()`, and `ship: k` on each part, by the count of parts of each ship. `shipdata.js` does not change (the intelligence session has it).
-- `lead(b, side, v, says)`: the orders of the other ships for this turn. `says[k]`: the answer of `inFight()` for ship k; 0 is the flagship and gets no order here: a person or `plan()` leads it, with its own guns only. `target`: number of an enemy ship, when the enemy is a group.
-- For each ship: a view with only its own guns and missiles, and a memory of its own (`plan()` keeps notes such as `feint` and `waiting`). `style` picks from `STYLES`. `at` replaces the aim of rails, lasers and missiles. `target` leaves only the parts of that enemy ship; when none works any more, it sees all again. `late` moves each order back by so many seconds, at most to the end of the turn.
-- Only `fire`, `hold` and `missiles` of a captain count. Shield, dodge, roll, flight, flak and boarding belong to the common hull, so the flagship decides.
-- No captain (`null`): the guns of that ship keep their last aim, and no new salvo leaves.
+**Form.** New file `play-group.js`, pure. `shipdata.js` does not change.
+- `group(ships)`: `join()` with copies of the parts, each with `ship: k`, by the count of parts of each ship. Ship 0 is the flagship.
+- The order to a captain: `{ style, at: { ship, part } }`. `ship`: number of an enemy ship. `part`: `arms`, `drives` and the other aims of `plan()`. Both sit in `at`, because `inFight()` passes `at` on, and gives null for it when the captain does not listen: then the captain also picks the own target.
+- `lead(b, side, v, says)`: orders of ships 1 to n for this turn. `says[k]`: the answer of `inFight()`. Each ship has one `Object.create(S)` for the whole fight, with own `P` and `guns`: heat and shield are always the present ones, and the notes of `plan()` (`feint`, `waiting`) are its own. A new style clears the notes and counts its turns from 0, or `atonce` and `now` never launch after turn 1.
+- `part` replaces the aim of rails, lasers and missiles. `ship` leaves only the parts of that enemy ship, until none of its weapons works, or until the named part is gone. `take` and `board` are off for a captain: they would replace the aim and wait for boarders that do not come. An order with an empty aim is dropped.
+- `late` moves each order back, to the end of the turn at most. Only `fire`, `hold` and `missiles` count; all else is for the flagship.
+- No captain (`null`), or no bridge of this ship works: its guns keep their last aim, and no salvo leaves. When the bridges of ship 0 are out, the player still leads it, as today with one ship.
+- `flag(orders)` puts `ship: 0` on `fire`, `hold` and `missiles` of the flagship. When `plan()` leads the flagship too (enemy, tests), `captain()` gets the view of ship 0 through its option `see`.
 
-`battle.js`: `fire`, `hold` and `missiles` take `ship: k` (only the parts of that ship); `take()` counts the limit of orders for each ship alone; `plan()` adds the power of the other ships (`S.mates`) when it guesses the end of the enemy shield. An order without `ship` works as today.
+`battle.js`: `fire`, `hold`, `missiles` obey `ship`, and their `order` events name it, for the film; `take()` counts its limit by `o.ship ?? 0`; `plan()` adds the power of the other ships (`S.mates`) when it guesses the end of the enemy shield. `sight.js` `forecast()` obeys `ship`; `play-plan.js` `strikes()` and `full()` list only guns of ship 0, but never a shorter `S.P`, because they read it by index.
 
-**What can go wrong.**
-- The flagship aims the guns of all: its orders without `ship` would undo the captains. So `flag(orders)` adds `ship: 0` to its fire orders when the side is a group.
-- All existing fights must give the same result for the same seed. No order without `ship` may change, and no dice may move.
-- One dead ship of a group: its parts are out, but the shared shield still covers the others. This is a limit of design 1. The text says it; the page must not show a shield for each ship.
-- A better style can make a group stronger than its level says. The fleet war does not use this file, so its odds stay.
-- The boarding and crew branches change `battle.js` too: keep the lines few, and merge theirs when the coordinator says so.
+**What can go wrong.** An old fight changes: orders without `ship` take the old path, with the same dice. The common shield also covers a dead ship: the page must not show a shield for each ship. Styles that give a captain the same orders (`stagger`, `shed`, `flank`, `breaker`, `evade`, `full`; `crew`, `away`, `closein`): the page offers one of each set. A target may be worth little, because the end of the fight is common: then the Maintainer must know it.
 
-**Test.** (1) 200 old fights, before and after: equal logs. (2) By hand: two ships, captain 1 aims at `drives`, ship 0 at `arms`: each gun has the right first target. (3) Target: all shots of ship 1 go to enemy ship 1 while it works. (4) `late: 3` moves the salvo by 3 s. (5) Salvo of ship 1 takes missiles only from ship 1. (6) `null`: no salvo. (7) Six captains give orders: none is cut by the limit of one crew. (8) Measured, 300 fights, two against two: one target for all against spread targets, and `full` against `atonce`; both sets must give different results, or the order has no worth. Report the numbers, no limit yet.
+**Test.** (1) Stored results of old fights, also `FieldBattle` and joined groups: equal after the change. (2) Ship 1 aims at `drives`, ship 0 at `arms`: each gun has the right first target. (3) Shots of ship 1 go to enemy ship 1 while a weapon works there; a captain who does not listen picks another. (4) `exact`, early salvo, `late: 3`: 3 s later. (5) A salvo of a ship takes only its own missiles. (6) `null`, or a lost bridge: no salvo. (7) Six captains: no order is cut, and the flagship has one limit, not two. (8) `atonce` at turn 3 launches. (9) `forecast()` for ship 0 has no shot of ship 1. (10) Measured, two against two, 300 fights with the same seeds: one target against spread targets, `full` against `atonce`. The 95% interval of the difference must not hold 0, or the order has no proved worth and I report that.
 
-**Not in this step.** The panel for the orders, the film of several ships, own shields. Then come the timed abilities.
+**Next, not in this step.** The panel for the orders and the film of several ships. In the one world: `group()` in `game-fight.js` (it uses only the first ship of a side), hurt, dead and lost for each ship, and who calls `inFight()` each turn (nobody does now).
