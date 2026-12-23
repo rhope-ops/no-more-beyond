@@ -15,8 +15,8 @@
 - `better(part, level)` in `parts.js`: reactor, battery, guns and light, shield store and cooling, radiators, cold store, missiles in a cell and flak x level. Plate: as good as level x its steel. Guns: spread / root of the level. Mass, thrust, people and the speed of a slug stay.
 - `ranked(ship, faction)` gives a ship the technology of its faction. The war (`dress()` in `intel.js`) calls it. Without it a ship has level 1, so a fight is even: the style tests and the page places are even fights.
 - `mass` in HABITS only makes the styles equal at one level (auto 15 to 35%), one number for each faction.
-- `shipFrom()`: every hull of a size has the same total of each kind of part. What its model does not show is inside.
-- A fourth size in `parts.js`: Sovereign, from 2,500 m, with 4 times the parts of a capital ship. `intel-hulls.js` has one for seven factions; UIC, ASI and XFT have none, and their fourth level is the one of the capital ship.
+- `shipFrom()`: every hull of a size has the same total of each kind of part (The Congress: the same mass of arms in all). What its model does not show is inside.
+- A fourth size in `parts.js`: Sovereign, from 2,500 m, with 4 times the parts of a capital ship. `intel-hulls.js` has one for eight factions. UIC and XFT have none, and their fourth level is the one of the capital ship.
 - `strength.mjs` measures: `size`, `level`, `check`. `join()` is in `shipdata.js` now.
 
 **Player.** The page places stay even fights, so auto 25 to 30% and a good plan about 75% hold, and the page says so. An uneven fight (3 Union ships against one of No More Beyond) needs small groups on the page.
@@ -24,3 +24,13 @@
 **What can go wrong.** The band is narrow: 40 to 60% is a level range of about .2 · small ships have one gun and one reactor, so a group of three kills one ship before its level counts: they may need a higher level than the owner's number · battle.js knows two ships: a joined group has one captain, one shield store and one distance, so numbers count more than in a real group; the numbers hold for this model only · STAFF, habits and odds of the war change: the intelligence session builds its table again after the push · three workers read `cls`: a fourth value can break lists of three.
 
 **Test** (`strength.test.mjs`, seeded, under 60 s, and a long one by hand): energy balance at level 3 · level 1 changes no fight · each faction and size against its number of Union ships, 40 to 60% with 200 fights by hand, 30 to 70% in the short test · 4 against 1 for the three steps · two hulls of one faction and size: 25 to 75% · NMB against each faction one to one: over 50%, also auto against auto · all old suites.
+
+## State, 2026-12-23
+
+Built and tested (`strength.test.mjs`, 9 tests). Large ships, 32 fights each: every faction wins 41 to 59% against its number of Union ships (The Congress 47% with 160 fights), the step of 4 gives 56, 38 and 58%. One to one, No More Beyond wins 88 to 100% against everybody but the Xenoforms, and 100% with auto on both sides. In a group each part keeps the level of its own ship.
+
+The ASI builds for its enemy: `armed()` takes the enemy, `HABITS.asi.against` says which fit. Against an unknown enemy it takes the first.
+
+Not equal yet: two hulls of one size have the same parts, but a hull that splits its guns differently still wins more (Union small ships 95% to 5%, Federation cruisers 96% to 4%). The test of the plan for this, 25 to 75%, does not hold and is not in the suite. The levels of small, capital and Sovereign ships come from 60 fights for each step and have no test in the suite: `node strength.mjs check`.
+
+Open for the war (the intelligence session): `chance()` with MORE and BIG, the odds table, the films, the price of a ship with a high level.
