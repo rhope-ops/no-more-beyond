@@ -567,3 +567,6 @@ Assumptions (the builder's, easy to change):
 | Perdition's Reach | the oldest pilots, as one voice | they come to you | conversion, for good |
 | ASI | no leader: it is one mind | it calls you, when it wants something | not possible; at most an equal partner |
 | Xenoforms | unknown | not possible | not possible |
+- The table is approved, all rows (the Maintainer, 2026-12-23: "A for both").
+- Becoming a leader: "becoming a faction leader for another faction is only possible during campaign by following quests and making certain choices. in sandbox you can pursue several routes". Read as: in the campaign the only way to lead another faction is its quests and certain choices; in the sandbox there are several routes for each faction.
+- Particle beam: it may leave a crew after a smaller dose, so that it is stronger against people (goal: 20 points), and the hand-calculated number of the test "the beam goes to the next crew after 200 Gy" changes with it ("A for both").
