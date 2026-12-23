@@ -28,12 +28,12 @@
 
 ## State, 2026-12-23
 
-Built with tests (`mood.test.mjs` 27, `staff.test.mjs` 23): `traits.js`, `perks.js`, `mood.js`, `hire.js`, `captains.js`, `abilities.js`. No page uses them yet. The plan above has the changes of its review and of the code review.
+Built with tests (`mood.test.mjs` 29, `staff.test.mjs` 23): `traits.js`, `perks.js`, `mood.js`, `hire.js`, `captains.js`, `abilities.js`. No page uses them yet. The plan above has the changes of its review and of the code review.
 - **Order after a fight:** `after()`, then `earn()`, then `worked()`. `worked()` and `payday()` take the dead off the list, so older indexes are wrong after them.
 - **Pay:** 10 to 33% of a year of play for each size and people (level 1 and 8; the ASI, which has only robots, under 10%). Payday comes by itself; what is not paid is a debt after 30 days.
 - **No pay:** in the test payday in month 13, sullen and first leavers 15, a warning 18, mutiny 19.
 - **Perks:** 28 of the player, 18 of experts, 12 of legends. All perks and skill 6 in four lines: 53 to 33 in even fights; an average crew has 43 to 43 (300 fights).
 - **Timed abilities:** data only, 17 in `abilities.js`, each with cause, price, time and who brings it. `does` says what a rule must change. The fight side waits for the merges of -boarding, balance and -movement.
-- **Captains:** trade in a quiet place gives about 295,000 cr a year for a large ship, before 157,000 cr of pay. At a front an escort loses 51 of 60 ships in a year. `inFight()` gives a style and a target; an own plan for each ship in one fight is work of the fight screen, because `battle.js` knows two sides.
+- **Captains:** trade in a quiet place gives about 316,000 cr a year for a large ship, before 157,000 cr of pay. Its crew costs a fee at the start (`C.fee`). At a front an escort loses 52 of 60 ships in a year. `inFight()` gives a style and a target; an own plan for each ship in one fight is work of the fight screen, because `battle.js` knows two sides.
 - **Special people** (experts, legends, a mind of the Demiurges) stand in `ship.notable`, the contract of -boarding.
 - **Open:** income of small, capital and Sovereign ships is an assumption · a home of the ship (`ship.home`) comes from the research session · `join-crew.js` for the one world.
