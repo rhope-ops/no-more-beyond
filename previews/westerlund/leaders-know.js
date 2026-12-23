@@ -14,7 +14,7 @@ export function deed(C, war, d) {
   if (d.kind === 'discover') C.me.found = (C.me.found || 0) + 1; C.truth.push(t); if (C.truth.length > KEEP.truth) C.truth.splice(0, C.truth.length - KEEP.truth); news(C, war, t); return t.key;
 }
 // the same news on two ways to the same faction: only the way that is better or sooner stays
-const queue = (C, m) => { if (!m.who) { const old = C.news[m.f]?.[m.note.key]; if (old && old.conf >= m.conf || C.mail.some((q) => q.f === m.f && q.note.key === m.note.key && q.conf >= m.conf && q.due <= m.due)) return; } C.mail.push(m); };
+const queue = (C, m) => { if (!m.who) { const old = C.news[m.f]?.[m.note.key]; if (old && old.conf >= m.conf && old.src !== 'bought' || C.mail.some((q) => q.f === m.f && q.note.key === m.note.key && q.conf >= m.conf && q.due <= m.due)) return; } C.mail.push(m); };
 const way = (war, site, f) => { const h = war.F[f] && site != null ? war.hops(site, war.F[f].home) : 0; return h ? HOPDAYS * (h - 1) + 1 : 0; };
 function news(C, war, t) {
   const D = DEEDS[t.kind], k = t.key, send = (f, src, conf, due, more = {}) => { if (C.fs.includes(f)) queue(C, { f, src, conf: t.hid && src !== 'told' ? conf * .3 : conf, due: C.day + due, note: { key: k, d: t.d, kind: t.kind, to: t.to, for: t.for, size: t.size, family: t.family, power: t.power, body: t.body, robots: t.robots, sworn: t.sworn, site: t.site }, ...more }); };
@@ -39,8 +39,8 @@ function learn(C, m, n) {
 }
 const pass = { ship: 1, message: 1, pod: 1, station: 1, probe: 1, fleet: 1, told: 1 }; // only news of one's own goes on to others
 function arrive(C, war, m) {
-  const N = C.news[m.f], n = m.note, was = N[n.key]; if (was) { if (m.conf > was.conf) { was.conf = m.conf; was.src = m.src; learn(C, m, n); } if (m.who) knows(C, m, was); return; }
-  const { key, d, kind, to, size, family, site } = n, x = N[key] = { key, d, kind, to, for: n.for, size, family, site, conf: Math.round(m.conf * 1000) / 1000, src: m.src, home: C.day }; for (const q in x) if (x[q] == null || x[q] === false) delete x[q]; /* a small save */ knows(C, m, x); if (n.what) Object.assign(x, { side: n.side, other: n.other, what: n.what }); heard(C, m.f, x);
+  const N = C.news[m.f], n = m.note, was = N[n.key]; if (was) { if (m.conf > was.conf) { was.conf = m.conf; was.src = m.src; learn(C, m, n); } else if (was.src === 'bought') { was.src = m.src; learn(C, m, n); } /* an own witness knows more than the seller */ if (m.who) knows(C, m, was); return; }
+  const { key, d, kind, to, size, family, site } = n, x = N[key] = { key, d, kind, to, for: n.for, size, family, site, day0: n.day0, conf: Math.round(m.conf * 1000) / 1000, src: m.src, home: C.day }; for (const q in x) if (x[q] == null || x[q] === false) delete x[q]; /* a small save */ knows(C, m, x); if (n.what) Object.assign(x, { side: n.side, other: n.other, what: n.what }); heard(C, m.f, x);
   learn(C, m, n);
   const l = Object.values(N); if (l.length > KEEP.news) { const w = (q) => q.size * q.conf * 2 ** ((q.d - C.day) / HALF) * (q.to === m.f || q.for === m.f || ['demi', 'hand'].includes(q.kind) ? 3 : 1), o = l.sort((a, b) => w(a) - w(b) || (a.key < b.key ? -1 : 1))[0]; /* the least important one is forgotten */ delete N[o.key]; for (const L of leaders(C, m.f)) delete L.knows[o.key]; }
   if (!pass[m.src] || !war) return; if (STYLE[m.f].shares) for (const g of C.fs) if (g !== m.f && !war.foes[m.f]?.has(g)) queue(C, { f: g, src: 'shared', conf: m.conf * .9, due: C.day + 1, note: { ...n } });
