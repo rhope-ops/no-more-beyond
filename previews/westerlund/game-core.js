@@ -39,7 +39,7 @@ export class Game {
   put(H, g, kg) { const n = (H[g] || 0) + kg; if (n < EPS) { this.book(g, 'used', n); delete H[g]; } else H[g] = n; }
 
   x(id) {
-    if (this.tools.has(id)) return this.tools.get(id); const { w } = this, me = this, seed = hash(word(id), w.seed), say = (kind, data = {}) => { me.queue.push({ kind, day: w.day, ...data }); if (me.queue.length > LIMIT) throw new Error(`More than ${LIMIT} events wait. The last one: ${kind} from ${id}`); return true; };
+    if (this.tools.has(id)) return this.tools.get(id); const { w } = this, me = this, seed = hash(word(id), w.seed), say = (kind, data = {}) => { if ('kind' in data || 'day' in data) throw new Error(`${id} says ${kind} with a field kind or day. The core needs these names`); me.queue.push({ kind, day: w.day, ...data }); if (me.queue.length > LIMIT) throw new Error(`More than ${LIMIT} events wait. The last one: ${kind} from ${id}`); return true; };
     const x = {
       // r(): the next roll of today. r(key): a roll that depends only on the day and the key, so a roll more or less somewhere else does not move it
       r: (key) => { if (key != null) return hash(hash(seed, w.day), word(String(key))) / 4294967296; const n = w.dice[id] = (w.dice[id] || 0) + 1; return hash(hash(seed, w.day), n) / 4294967296; },
