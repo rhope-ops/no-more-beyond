@@ -56,7 +56,7 @@ const light = (ctx) => chart(ctx, { cls: 'light', tank: 24, demo: 2, range: 220,
 const el = (e) => { for (const b of e.el.querySelectorAll('.tabs button')) b.setAttribute('aria-pressed', b.dataset.a === `eng:${e.eng}`); };
 
 // ================================================================ l2: whose space it is, and two roads through it
-const LAND = [[170, -345, 'gfd'], [215, 415, 'exu'], [520, 60, 'spc'], [-440, -330, 'nmb'], [-630, 340, 'asi'], [690, 540, 'mma'], [SYS[7].x - 540, SYS[7].z - 10, 'uic']], IDX = ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'uic', 'asi'];
+const LAND = [[SYS[1].x + 20, SYS[1].z + 95, 'gfd'], [SYS[5].x + 70, SYS[5].z + 240, 'jsn'], [215, 415, 'exu'], [520, 60, 'spc'], [-440, -330, 'nmb'], [-630, 340, 'asi'], [690, 540, 'mma'], [SYS[7].x - 540, SYS[7].z - 10, 'uic']], IDX = ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'uic', 'asi'];
 const land = (ctx) => chart(ctx, { cls: 'land', tank: 64, demo: 3, range: 170, look: { a: '#030406', b: '#12110f', c: '#0d131a', dust: .25 }, space: { fov: 30, near: 20, env: .3 }, cam: { yaw: 0, pit: 1.12, d: 2640, at: [40, 0, 60], min: 1000, max: 3200, low: .4 }, still: 6, film: 20, lift: .1, nogate: true,
   html: CARD.replace('<p class="row">', '<p class="row two"><button data-a="way:0"></button><button data-a="way:1"></button></p><p class="row">'), css: '.s-land .card{right:72px;top:64px;width:420px}.s-land .tank{left:80px;top:990px}',
   more: { way(e, a) { e.take(); e.safe = a === '1'; e.set = e.now; e.plan(); } }, reset(e) { e.safe = true; }, aim(e) { e.safe = true; e.plan(); },

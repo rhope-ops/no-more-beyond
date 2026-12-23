@@ -17,8 +17,8 @@ export function day(jobs) { let guns = 0, pay = 0, wages = 0, crew = 0, near = 0
 
 // ================================================================ l1
 export async function line(ctx) {
-  const [{ over, onSheet, glide, THREE, V, clamp, mix }, { btn }, { planets }] = await Promise.all([import('./show-panels-sky.js'), import('./show-panels-kit.js'), import('./show-sky-planets.js')]), num = (n) => Math.round(n).toLocaleString('en-US');
-  const b = await planets.versions.c2[2](ctx), cam = b.cam; for (const x of b.scene.children) if (x.isGroup || (x.isPoints && x.geometry.attributes.born)) x.visible = false; const F = OWN.map((o) => facts(o.id)), S = []; for (const o of OWN) { const m = await ctx.ship(...o.set); b.scene.add(m.g); S.push(m); } const k1 = new THREE.DirectionalLight('#ffe8cc', 2.4); k1.position.set(-.6, .5, .8); b.scene.add(k1);
+  const [{ over, onSheet, glide, THREE, V, clamp, mix }, { btn }, { place }] = await Promise.all([import('./show-panels-sky.js'), import('./show-panels-kit.js'), import('./show-place.js')]), num = (n) => Math.round(n).toLocaleString('en-US');
+  const b = await place('c2', { bare: 1 })(ctx), cam = b.cam; for (const x of b.scene.children) if (x.isGroup || (x.isPoints && x.geometry.attributes.born)) x.visible = false; const F = OWN.map((o) => facts(o.id)), S = []; for (const o of OWN) { const m = await ctx.ship(...o.set); b.scene.add(m.g); S.push(m); } const k1 = new THREE.DirectionalLight('#ffe8cc', 2.4); k1.position.set(-.6, .5, .8); b.scene.add(k1);
   // where a ship stands for each task. Beside you: at your side and at true scale. The others are far away, so they are small
   const FAR = { guard: V(-1420, 720, -2600), trade: V(1400, 700, -2600), dock: V(560, 760, -2600) }, LANE = [[-60, 200, 0], [-110, -5, 60], [610, 225, -60], [610, 40, -60]], pos = S.map(() => V()), q = V(), way = V(1, .0, .05).normalize(), wq = new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), way), A = V(), B = V();
   const goal = (i, j, o) => { if (j === 'with') return o.set(...LANE[i]); o.copy(FAR[j]); o.x += (i - 2) * 260; o.y -= (i % 2) * 90; return o; };
