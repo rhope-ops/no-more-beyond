@@ -371,7 +371,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ## Hull paint (the Maintainer, 2026-12-22)
 
 - DEC: "i want to see ships painted/colored now. JSN puts inscrutable geometric designs on their hulls, GF puts elaborate painted designs, Exun puts EXUN followed by ship designation and number like EXUN XXX9443 (XXX shorthand for ship class). Reach has unique "warpaints" designed by their pilots, Congress has nothing at all, NMB has stark lines".
-- "EXUN" is the mark on the hull. In all other visible text the name stays Extrasolar Union.
+- Replaced on 2026-12-22, about 7:20 PM Central: "the EXUN have that tag on too many parts of the ship. put it on the top and bottom asymm", then "dont make them say EXUN either, sorry". DEC: the class code and the number only, two times on one ship (roof and belly, each off the middle line). The word EXUN is on no hull; in text the name stays Extrasolar Union.
 - The Spacers Guild is not named in the order. The builder's proposal, until the owner says more: hand-made family marks over the old colors of the parts.
 
 ## The Federation has too much gold (the Maintainer, 2026-12-22)
@@ -410,3 +410,24 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ## The Congress: stars and diamonds (the Maintainer, 2026-12-22, about 7:00 PM Central)
 
 - DEC: "you took my instructions too literal; i said some congress ships could have 4 points, not all of them. change a few to be diamond-like as they were before". The split into stars and diamonds is a proposal: 8 stars (Casting Vote, Second Reading, Joint Session, Last Word, Plenary, Good Offices, Proxy, Whips) and 8 diamonds (Point of Order, Filibuster, Delegation, Cooling-Off Period, Open Letter, Visitors' Pass, Line Item, Seconder). No asymmetry and no parts at the sides, for both.
+
+## Counts on the hull (the Maintainer, 2026-12-22, about 7:20 to 7:35 PM Central)
+
+- DEC: "only let Reach ships have warpaint after they've gotten confirmed kills in combat, too". "put some kind of kill count on their hull, too".
+- DEC: "spacers: should mark the number of ships they've pillaged/stolen from". "other factions find it undignified to mark their ships".
+- Read as: the counts are only for the Reach (kills) and the Spacers Guild (robbed ships). The ordered paint of the other factions stays.
+- Proposal: one soot ring round the body for each kill, each fifth one wide; full warpaint from 5 kills on. The Spacers paint one small ship for each victim, in the shape and color of its faction. In the game both numbers come from the fights.
+
+## Four families of the Spacers Guild, and no holdovers (the Maintainer, 2026-12-22)
+
+- "the spacers guild is made up of 4 great families; let their ships have paint/colored hulls/armor to reflect their family. the sovereign ship is a thoughtfully blended patchwork".
+- The names, trades and colors are a proposal, not yet confirmed: Marrow (haulers, rust and cream, level bands), Tallis (growers, green, leaves), Quay (salvagers, mustard and black, slanted plates), Ferrow (yard builders, teal and copper, riveted panels).
+- "audit the rest of the ships, please. there should be no holdovers like that." The example was the Golden Federation probe Court Circular: a barrel with a hole in front.
+- Rebuilt as closed blades: the Federation probe, shuttles, miners, tug, freighter and salvage ship. New craft in the present look: No More Beyond shuttle, miner and tug; Union miner.
+- Open: whether the old-style ships of the Reach, No More Beyond and the Union leave where a new ship does the same job.
+
+## The Congress in two forms, bridges, Sovereigns (2026-12-22)
+
+- Every ship of The Congress has version A (a diamond) and version B (a star). A: hard faces only. The Maintainer: "only keep hard diamonds and reinvent the curvy ones with multiple angles so they're like a hybrid between diamond and star". Eleven are one diamond or two, four are a cut gem with star points (Joint Session, Plenary, Second Reading, Delegation). No side parts. Files: `diamond-cng.js` (A), `fleet-cng.js` and `roles-cng.js` (B).
+- Every Spacers ship of the size Sovereign wears all four families, never one.
+- No bridge stands as a cab on a roof, in any faction. The Maintainer: "they could be on the underside, recessed inside (like JSN), or heavily armored, sloped, etc." Union: sloped armoured citadel. Spacers: a gallery in the round bow. Navy: nothing visible. No More Beyond: deep inside, one line of light. Golden Federation: under the blade of the spine. The Reach and The Congress have no bridge.

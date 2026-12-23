@@ -1,4 +1,4 @@
-// The Congress: the tools that build its star hulls. A hull is one closed body with flat faces and hard edges. All of it comes from one quarter of the front, so it is the same left and right, top and bottom, and front and back.
+// The Congress: the tools that build its hulls, stars and diamonds. A hull is one closed body with flat faces and hard edges. All of it comes from one quarter of the front, so it is the same left and right, top and bottom, and front and back.
 // Units: metres. x = the way the ship flies, y up, z across. A place on a face is [y, z], because each face looks to the front or to the back
 import { M, V, SKIN, BACK, CER, DK, COP, BD, EDGE } from './hull-cng.js';
 const { min, max, abs, hypot, sign } = Math, EPS = 1e-7;
@@ -11,17 +11,34 @@ export function star(H, W, D, c = [.24, .24], o = {}) {
   const at = ([y, z]) => [y * H, z * W], Q = [[1, 0], ...(o.twin ? [o.twin[2], [o.twin[0], o.twin[1]], o.twin[3]] : [c]), [0, 1]].map(at), F = []; // Q: the outline of one quarter, from the upper point to the side point
   if (o.solid) { const b = o.solid, B = [b, ...c], S = B.reduce((a, v) => a + 1 / (2 * v - 1), 0) / (1 + B.reduce((a, v) => a + (1 - v) / (2 * v - 1), 0)), I = B.map((v) => v * (1 - (1 - v) * S) / (2 * v - 1)), X = [D, 0, 0], Y = [0, H, 0], Z = [0, 0, W], xy = [b * D, c[0] * H, 0], xz = [b * D, 0, c[1] * W], yz = [0, c[0] * H, c[1] * W], m = [I[0] * D, I[1] * H, I[2] * W]; F.push([X, xy, m, xz], [Y, yz, m, xy], [Z, xz, m, yz]); }
   else for (let i = 1; i < Q.length; i++) F.push([[D, 0, 0], [0, ...Q[i - 1]], [0, ...Q[i]]]);
+  const ridges = [[[0, 0], ...(o.solid ? [[c[0] * H, 0]] : []), [H, 0]], [[0, 0], ...(o.solid ? [[0, c[1] * W]] : []), [0, W]], ...(o.twin ? [[[0, 0], Q[2]]] : [])];
+  return form(H, W, D, Q, F, ridges);
+}
+// a closed diamond, the same top and bottom. Without o: eight flat faces. o.at: a shoulder at this share of H, o.wide: its share of W and D, o.mid: the share of W and D in the middle. mid = wide: a straight middle, mid < wide: two diamonds one above the other, mid > wide: a broad leaf
+export function diamond(H, W, D, o) {
+  if (!o) return form(H, W, D, [[H, 0], [0, W]], [[[D, 0, 0], [0, H, 0], [0, 0, W]]], [[[0, 0], [H, 0]], [[0, 0], [0, W]]]);
+  const y = o.at * H, { wide: a, mid: b } = o; return { ...form(H, W, D, [[H, 0], [y, a * W], [0, b * W]], [[[a * D, y, 0], [0, H, 0], [0, y, a * W]], [[b * D, 0, 0], [a * D, y, 0], [0, y, a * W], [0, 0, b * W]]], [[[0, 0], [y, 0], [H, 0]], ...(b > a ? [[[0, 0], [0, b * W]]] : [])]), belt: y };
+}
+// between a diamond and a star, cut like a gem. L: the outline of one quarter from the upper point to the side point, as [share of H, share of W]; each outer corner is one more point of the star
+// The faces run from one front point to the outline. t, b: at this share of the way out the hull still has this share of its depth, and there each face changes its angle
+export function gem(H, W, D, L, t = .5, b = .66) {
+  const Q = L.map(([y, z]) => [y * H, z * W]), F = [], I = Q.map((p) => p.map((v) => v * t));
+  for (let i = 1; i < Q.length; i++) F.push([[D, 0, 0], [b * D, ...I[i - 1]], [b * D, ...I[i]]], [[b * D, ...I[i - 1]], [0, ...Q[i - 1]], [0, ...Q[i]], [b * D, ...I[i]]]);
+  const tips = Q.filter((p, i) => { const q = Q[i - 1], r = Q[i + 1]; return !q || (r ? (p[1] - q[1]) * (r[0] - p[0]) - (p[0] - q[0]) * (r[1] - p[1]) < 0 : p[1] >= q[1]); });
+  return { ...form(H, W, D, Q, F, tips.map((p) => [[0, 0], p.map((v) => v * t), p])), tips, belt: H * .5, folds: I.slice(1).map((p, i) => [I[i], p]) };
+}
+export const on = (C, u, y) => [y, u * C.half(y)]; // a place at height y, u: 0 middle, 1 edge
+// H, W, D: half sizes. Q: outline of one quarter, F: its flat faces, ridges: the sharp edges from the middle of the front to each point, as places [y, z]
+function form(H, W, D, Q, F, ridges) {
   const faces = F.map((P) => { const [a, b, d] = P.map(([x, y, z]) => [x, y, z]), u = b.map((v, i) => v - a[i]), v = d.map((t, i) => t - a[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], gy = -n[1] / n[0], gz = -n[2] / n[0]; return { P: P.map((p) => [p[1], p[2]]), gy, gz, x0: a[0] - gy * a[1] - gz * a[2] }; }); // x = x0 + gy y + gz z on each face
   const inside = (f, y, z) => { let s = 0; for (let i = 0; i < f.P.length; i++) { const a = f.P[i], b = f.P[(i + 1) % f.P.length], t = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (y - a[0]); if (abs(t) < 1e-6 * H * W) continue; if (s && sign(t) !== s) return false; s = sign(t); } return true; };
   const face = (y, z) => faces.find((f) => inside(f, abs(y), abs(z))), X = (y, z) => { const f = face(y, z); return f ? max(0, f.x0 + f.gy * abs(y) + f.gz * abs(z)) : 0; };
   // half: how far the hull goes to the side at height y. tall: how far it goes up at the side z
   const line = (i, j) => (v) => { v = abs(v); let m = 0; for (let n = 1; n < Q.length; n++) { const a = Q[n - 1], b = Q[n], lo = min(a[i], b[i]), hi = max(a[i], b[i]); if (v < lo || v > hi || hi - lo < EPS) continue; m = max(m, a[j] + (b[j] - a[j]) * (v - a[i]) / (b[i] - a[i])); } return m; };
-  // ridges: the sharp edges from the middle of the front to each point, as places [y, z]
-  const ridges = [[[0, 0], ...(o.solid ? [[c[0] * H, 0]] : []), [H, 0]], [[0, 0], ...(o.solid ? [[0, c[1] * W]] : []), [0, W]], ...(o.twin ? [[[0, 0], Q[2]]] : [])];
   return { H, W, D, Q, faces, face, X, half: line(0, 1), tall: line(1, 0), ridges, y0: -H, y1: H };
 }
 // the outline for a place in a station, from the upper point to the lower one: [half width, height]. The gap between two points of a double star is closed, so each height has one width. m: some metres more for the lines on the edges
-export const outline = (C) => { const P = C.Q.map(([y, z]) => [z, y]), top = [], m = C.H * .006; P.forEach((p, i) => { const n = P[i + 1]; if (n && n[1] > p[1]) { const a = P[i - 1], t = (a[1] - n[1]) / (a[1] - p[1]); top.push([a[0] + (p[0] - a[0]) * t, n[1] + m + 1], [n[0], n[1] + m]); } else top.push(p); }); top.splice(-1, 1, [C.W, m]); return [...top, ...[...top].reverse().map(([z, y]) => [z, -y])]; };
+export const outline = (C) => { const P = C.Q.map(([y, z]) => [z, y]), top = [], m = C.H * .006; P.forEach((p, i) => { const n = P[i + 1]; if (n && n[1] > p[1]) { const a = P[i - 1], t = (a[1] - n[1]) / (a[1] - p[1]); top.push([a[0] + (p[0] - a[0]) * t, n[1] + m + 1], [n[0], n[1] + m]); } else top.push(p); }); top.splice(-1, 1, [top.at(-1)[0], m]); return [...top, ...[...top].reverse().map(([z, y]) => [z, -y])]; };
 // a place in the upper arm at height y, u: 0 middle, 1 edge. And a place in the side arm at the distance z. Two places with the same u are on a line to the point of the arm
 export const up = (C, u, y) => { const q = C.Q[1]; return [y, u * q[1] * (C.H - y) / (C.H - q[0])]; }, side = (C, u, z) => { const q = C.Q.at(-2); return [u * q[0] * (C.W - z) / (C.W - q[1]), z]; };
 
@@ -87,6 +104,6 @@ export const mini = (k, H, W, D, c = [.2, .24], col = 'hull3') => { const C = st
 // one engine slit in the back, from a to b. jet: length of its exhaust. row: n places
 export const engine = (a, b, w, deep, jet) => ({ kind: 'drive', a, b, w, deep, jet }), row = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 // what every hull has: small slits for hard turns near the points, on both sides, and two fine lines: a small copy of the outline (t: its size) and one line in each arm. w: half width of the small slits
-export function trim(C, w, t = .5, at = .8) { const n = C.Q.length, j = { kind: 'jet', w, deep: w * 3 }, jets = [{ ...j, a: up(C, .45, C.H * (at - .035)), b: up(C, .45, C.H * (at + .035)) }, { ...j, a: side(C, .45, C.W * (at - .05)), b: side(C, .45, C.W * (at + .05)) }]; const S = C.Q.map((p) => p.map((v) => v * t)); return { jets, seams: [...S.slice(1).map((p, i) => [S[i], p]), [up(C, .78, C.Q[1][0] * 1.15), up(C, .78, C.H * .95)], [side(C, .78, C.Q[n - 2][1] * 1.15), side(C, .78, C.W * .95)]] }; }
+export function trim(C, w, t = .5, at = .8) { const n = C.Q.length, j = { kind: 'jet', w, deep: w * 3 }, jets = [{ ...j, a: up(C, .45, C.H * (at - .035)), b: up(C, .45, C.H * (at + .035)) }, C.belt ? { ...j, a: [C.belt * .3, .84 * C.half(C.belt * .3)], b: [C.belt * .62, .84 * C.half(C.belt * .62)] } : { ...j, a: side(C, .45, C.W * (at - .05)), b: side(C, .45, C.W * (at + .05)) }]; const S = C.Q.map((p) => p.map((v) => v * t)); return { jets, seams: [...S.slice(1).map((p, i) => [S[i], p]), [up(C, .78, C.Q[1][0] * 1.15), up(C, .78, C.H * .95)], ...(n > 2 && !C.belt ? [[side(C, .78, C.Q[n - 2][1] * 1.15), side(C, .78, C.W * .95)]] : [])] }; }
 // names the inner modules of a hull. L: [kind, name, x, y, r]
 export const put = (k, L) => { for (const [kind, name, x, y, r] of L) { k.mod(kind, name, x, y, 0, r); k.marks[kind] ??= [x, y, 0]; } k.marks.folder = [0, 0, 0]; };

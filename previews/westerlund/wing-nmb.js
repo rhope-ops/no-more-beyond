@@ -38,7 +38,7 @@ const HULL = [[-2.4, .62, 0], [.2, .74, 0], [3.4, .1, 0]], robot = (k) => { k.lo
   k.loft([[1.5, .2, .2, .62], [2.1, .2, .2, .48], [2.2, .12, .12, .46]], OCT, 'dark', M.bare, { smooth: false }); bar(k, 2.21, .46, 0, .02, .16, .16, 'nev', [1, 0, 1, 0]); bar(k, .6, -.95, 0, 4.4, .16, .2, 'dark', M.bare); bar(k, -.5, -.82, 0, 1.8, .42, .5, 'hull2', M.bare); bar(k, 2.75, -.95, 0, .3, .3, .3, 'hull2', M.bare); bar(k, 1.5, -.72, 0, .3, .6, .16, 'hull2', M.bare);
   k.loft([[-3.2, .52, .52], [-2.8, .6, .6], [-2.3, .5, .5]], OCT, 'hull2', M.bare, { open: true, smooth: false }); k.loft([[-2.6, .2, .2], [-3.2, .5, .5]], OCT, 'dark', M.hot, { open: true, smooth: false }); k.loft([[-2.66, .34, .34], [-2.6, .34, .34]], OCT, 'engine', M.glow);
   k.radial(3, (q, i) => { q.loft([[-3.7, .02, .05, 1.75], [-2.6, .07, .3, 1.35], [-1.2, .05, .2, .85]], SQ, 'hull', SM); if (!i) return; q.strut([-1.4, 1.12, 0], [-3.6, 1.8, 0], .03, 'trim', M.plain, 3); }, U / 2); bar(k, -.4, 1.32, 0, .9, .16, .24, 'trim'); };
-const ROBOT = { box: [-3.8, 3.5, -1.9, 1.45, -1.7, 1.7], grips: [[-.4, 1.4]], draw: robot };
+const ROBOT = { box: [-3.8, 3.5, -1.9, 1.45, -1.7, 1.7], grips: [[-.4, 1.4]], draw: robot, type: 'drone1' };
 const escort = (k) => { stamp(k, robot); k.info.grips = [[-.4, 1.4, 0]]; k.marks.reactor = [-2, 0, 0]; k.mod('reactor', 'Reactor', -2, 0, 0, .6); k.mod('gun', 'Spine railgun', .6, -.95, 0, .5); k.mouth('spine', 2.92, -.95, 0, .06, { in: 1, bore: 1 }); k.exhaust(-2.9, 0, 0, .45); };
 
 // ---- the carrier: 250 m. A narrow arrow, so the bays on its shoulders look past the bow

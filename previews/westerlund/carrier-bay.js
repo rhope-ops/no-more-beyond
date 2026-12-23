@@ -35,7 +35,7 @@ export const carrierBay = (k, o) => {
     for (const e of [-1, 1]) bar(q, -.5, -top + .06, e * wide * .5, 1, .12, wide * .9, s.mark, M.haz);
     if (home) { // recovery: two arms reach out of the bay with a net of cables between them. The fighter comes in slowly, tail first, so it is ready to fly again
       for (const e of [-1, 1]) { q.strut([-2, -top * .5, e * (wide - .5)], [R, -top * .62, e * (wide - .3)], .28, s.mark, M.haz, 6); q.strut([-2, top * .3, e * (wide - .5)], [R, -top * .62, e * (wide - .3)], .14, s.rail, M.bare, 5); q.box(R, -top * .62, e * (wide - .3), .7, .7, .7, s.rail, M.bare, { bevel: .1 }); bar(q, R + .37, -top * .62, e * (wide - .3), .08, .4, .4, 'beacon', M.glow); } for (const x of [.3, .55, .8]) q.strut([-deep * x, -top * .5, -wide], [-deep * x, -top * .5, wide], .07, s.mark, M.plain, 4); bar(q, -deep + .1, 0, 0, .1, h * .5, w * .5, s.lamp, LIT); }
-    if (!home && !out.has(id)) { q.at(X, Y, Z, (p) => stamp(p, C.draw, o.lit ?? .16)); for (const [gx, gy] of C.grips) { const a = Y + gy, b = top - .5; bar(q, X + gx, b, Z, 1.1, .5, 1.3, s.mark, M.plain); for (const e of [-1, 1]) bar(q, X + gx, (a + b) / 2 - .1, Z + e * .3, .5, b - a + .3, .16, s.rail, M.bare); } }
+    if (!home && !out.has(id)) { q.at(X, Y, Z, (p) => p.berth(C.type || 'fighter1', [1, 0, 0], (b) => stamp(b, C.draw, o.lit ?? .16))); for (const [gx, gy] of C.grips) { const a = Y + gy, b = top - .5; bar(q, X + gx, b, Z, 1.1, .5, 1.3, s.mark, M.plain); for (const e of [-1, 1]) bar(q, X + gx, (a + b) / 2 - .1, Z + e * .3, .5, b - a + .3, .16, s.rail, M.bare); } }
     q.info.stalls = [...(q.info.stalls || []), { p: new k.V(X, Y, Z).applyMatrix4(k.m).toArray(), home, full: !home && !out.has(id) }];
   });
   // the rim: a thick frame with a bright inner edge

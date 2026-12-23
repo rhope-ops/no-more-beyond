@@ -12,7 +12,7 @@ import { catalog } from './data.js';
 const HERE = dirname(fileURLToPath(import.meta.url)), FLEETS = ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'xft'];
 const entries = (f) => catalog(f).map((q) => ({ id: `${f}/${q.set}/${q.key}`, set: q.set, key: q.key, size: q.size, type: q.type }));
 // the folder of the model files of one set. P and S use their own paint (pal, look)
-const FILE = { A: 'fleet', B: 'fleet', C: 'fleet', P: 'new', S: 'rig', R: 'roles', K: 'colony', Y: 'works', D: 'works' }, NAME = { R: 'roles', K: 'colonies', Y: 'yards', D: 'defences' };
+const FILE = { A: 'fleet', B: 'fleet', C: 'fleet', P: 'new', S: 'rig', R: 'roles', O: 'diamond', K: 'colony', Y: 'works', D: 'works' }, NAME = { R: 'roles', K: 'colonies', Y: 'yards', D: 'defences' };
 // every file that a model is built from: the files of the sets in the catalog and all that they import
 function sources() {
   const seen = new Set(), add = (f) => { if (seen.has(f) || !existsSync(resolve(HERE, f))) return; seen.add(f); for (const [, g] of readFileSync(resolve(HERE, f), 'utf8').matchAll(/(?:from|import)\s*\(?\s*'\.\/([\w.-]+\.js)'/g)) add(g); };
@@ -24,10 +24,10 @@ export const fingerprint = () => { const h = createHash('sha256'); for (const f 
 // the type of the catalog (data.js) -> [kind, role, what it can do because of its job]. The size comes from the catalog too
 const TYPES = {
   'Patrol ship': ['ship', 'patrol'], Cruiser: ['ship', 'cruiser'], Flagship: ['ship', 'flagship'], Sovereign: ['ship', 'sovereign'], Gunboat: ['ship', 'gunboat'], Gunship: ['ship', 'gunship'], Frigate: ['ship', 'frigate'], 'Missile ship': ['ship', 'missiles'], 'Siege ship': ['ship', 'siege'],
-  Freighter: ['ship', 'freighter', 'carry'], Trader: ['ship', 'trader', 'carry', 'trade'], 'Clan ship': ['ship', 'clan', 'carry'], Carrier: ['ship', 'carrier', 'launch'], 'Salvage ship': ['ship', 'salvage', 'salvage', 'tow'], Tender: ['ship', 'tender', 'repair'], 'Boarding ship': ['ship', 'boarding', 'board'], 'Radiation ship': ['ship', 'radiation'],
+  Freighter: ['ship', 'freighter', 'carry'], Trader: ['ship', 'trader', 'carry', 'trade'], 'Clan ship': ['ship', 'clan', 'carry'], 'Home ship': ['ship', 'clan', 'carry'], Carrier: ['ship', 'carrier', 'launch'], 'Salvage ship': ['ship', 'salvage', 'salvage', 'tow'], Tender: ['ship', 'tender', 'repair'], 'Boarding ship': ['ship', 'boarding', 'board'], 'Radiation ship': ['ship', 'radiation'],
   Fighter: ['ship', 'fighter'], Drones: ['ship', 'drones'], 'Attack boats': ['ship', 'attack'], Probe: ['ship', 'probe', 'scout'], Shuttle: ['ship', 'shuttle', 'ferry'], 'Guest shuttle': ['ship', 'shuttle', 'ferry'], 'Mining ship': ['ship', 'miner', 'mine'], Tug: ['ship', 'tug', 'tow'], 'Cargo tender': ['ship', 'tender', 'tow', 'ferry'],
   'Mining suit': ['suit', 'suit', 'mine'], 'Boarding suit': ['suit', 'suit', 'board'],
-  Outpost: ['station', 'port'], Base: ['station', 'port', 'repair'], City: ['station', 'port', 'repair'], Station: ['station', 'port', 'repair'], Shipyard: ['station', 'yard', 'repair', 'build'], Defense: ['station', 'defense'],
+  Outpost: ['station', 'port'], Base: ['station', 'port', 'repair'], City: ['station', 'port', 'repair'], Station: ['station', 'port', 'repair'], Shipyard: ['station', 'yard', 'repair', 'build'], 'Shipyard and station': ['station', 'yard', 'repair', 'build'], Defense: ['station', 'defense'],
   'Capital colony': ['colony', 'home'], Colony: ['colony', 'home'], 'Colony under construction': ['colony', 'home'], Form: ['ship', 'unknown'],
 };
 const SIZE = { ship: { Craft: 'tiny', Small: 'small', Large: 'large', Capital: 'capital', Sovereign: 'sovereign' }, station: { Small: 'outpost', Medium: 'base', Large: 'city', Huge: 'city' } };
@@ -41,7 +41,7 @@ const MODULE = {
   'Fighter slot': 'has:hangar', 'Carrier bay': 'has:hangar', 'Crew rings': 'has:habitat', 'Crew quarters': 'has:habitat', 'Cold store': 'cargo:hold', Magazine: '', Ammunition: '', 'Fighter magazine': '', 'Mind core': '', 'Mind cells': '', Core: '', 'Xenoform core': '', Cab: '', Cockpit: '', 'Pilot pod': '', 'Yard reactor': '', 'Reactor pack': '', 'Power unit': '', 'Gyro housing': '',
   'Dart slits': 'arms:missiles', 'Missile slits': 'arms:missiles', 'Fighter slits': 'has:hangar', 'Hull blade': 'arms:beam', 'Upper blade': 'arms:beam', 'Lower blade': 'arms:beam', 'Long blade': 'arms:beam', Beam: 'has:cutter', 'Cutting blade': 'has:cutter', 'X-ray slits': '', 'Cold stores': 'cargo:hold', Ore: 'cargo:hold', Voice: 'has:sensors', 'Guest cabin': 'has:habitat',
   'Beam lance': 'arms:beam', 'Blade gun': 'arms:beam', 'Center blade': 'arms:beam', 'Upper and lower blade': 'arms:beam', 'Rocket crate': 'arms:missiles',
-  'Mind store': '', 'First mind store': '', 'Shared mind': '', 'Second mind core': '', 'Second reactor': '', Cell: '',
+  'Mind store': '', 'The old mind': '', 'First mind store': '', 'Shared mind': '', 'Second mind core': '', 'Second reactor': '', Cell: '',
   Tank: '', 'Air and gas': '', Radiator: '', Drive: '', Reactor: '', Bridge: '', 'Power pack': '', 'Power cell': '', 'Suit power cell': '',
 };
 // what the model cannot say about itself. Only for things that a story can hang on

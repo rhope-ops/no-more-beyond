@@ -34,7 +34,7 @@ export const bodies = {
 
 // ---- the stars. The drawing of the owner is one star with four long points, and each type is one member of its family. The tools are in star-cng.js. Every hull is one closed body, the same left and right, top and bottom. Only the engine slits (back) and the weapon slits (front) differ
 const gun = (a, b, w, deep, name, more) => ({ kind: 'gun', a: [a, 0], b: [b, 0], w, deep, name, ...more });
-export const langs = { A: ['The Star', 'Closed bodies with four long points. Nobody sees a door until it opens.'], C: ['The Star', 'More ships of the same family.'] };
+export const langs = { O: ['The Diamond', 'Closed crystals that stand. Nobody sees a door until it opens.'], A: ['The Star', 'Closed bodies with four long points. Nobody sees a door until it opens.'], C: ['The Star', 'More ships of the same family.'] };
 // the ships that dock. The stations read the outline of each one here, so a new hull changes its place too: see `outline` in star-cng.js
 export const stars = { ship1: star(160, 48, 30, [.2, .2]), ship2: star(300, 226.8, 92), ship3: star(951, 640, 250, 0, { twin: [.4, .4, [.27, .13], [.13, .27]] }), heavy: star(550.5, 341, 118, [.1, .1]), carrier: star(500, 962.5, 215, [.26, .2]) };
 export const models = { A: {

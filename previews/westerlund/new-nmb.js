@@ -8,6 +8,7 @@ import { CER, SM, NEV, XEN, BLADE, C3, C5, MID, bar, sink, waist, pan, slit, dec
 import { roles } from './roles-new-nmb.js';
 import { carrierBay, bayBox } from './carrier-bay.js';
 import { gallery, lock, walk } from './true-size.js';
+import { small } from './new-nmb-craft.js';
 export { pal, look };
 const U = Math.PI * 2, G = M.glass;
 
@@ -83,5 +84,5 @@ export const models = { C: {
   ship4: ['Economies of Scale', 'Capital ship: one beam gun, a high fin, and seven fighters under the chin. A larger ship is cheaper for each dead enemy', ship4],
   ship3: ['Force Majeure', 'Sovereign: a beam gun with a hull closed round it. Two hundred crew', ship3],
 } };
-models.P = { ...models.C, ...wing, ...roles }; // the page shows set P under New designs
+models.P = { ...models.C, ...wing, ...roles, ...small }; // the page shows set P under New designs
 gunFits('nmb', { P: models.P });
