@@ -7,7 +7,7 @@ import { rocks } from './intel.js';
 import { rel, pair } from './game-core.js';
 import { court, leaders, head, isMe } from './leaders.js';
 import { deed, report, stance, opinion, open, priceOf, fits, bounty } from './leaders-know.js';
-import { reach, audience, ask, gift, repay, buyOff, give, visitors, capital } from './leaders-talk.js';
+import { reach, audience, ask, weigh, gift, repay, buyOff, give, visitors, capital } from './leaders-talk.js';
 import { ways, next, take, questStep, seat, could, stay, bindings, trades } from './leaders-rise.js';
 import { begin, step, sign, rule, accept, offers, hunts, treaties, turn } from './leaders-war.js';
 import { CAMPAIGN } from './leaders-data.js';
@@ -80,6 +80,8 @@ export default {
     back: act((C, war, o) => back(C, o.f, o.side, o)), dig: act((C, war, o) => dig(C, o.f, o.side)), expose: act((C, war, o) => expose(C, o.f, o.side)), incite: act((C, war, o) => incite(C, o.f, o.a, o.b, o)), did: act((C, war, o) => (o.kind ? { ok: true, key: deed(C, war, { site: o.at, ...o }) } : false)),
   },
   asks: {
+    // how far a leader is from a yes, for a scale: { short: 0, 10, 20 … } or { short: null, why }. null: no audience now
+    weigh: (w, my, q) => (my.C.day === w.day ? weigh(my.C, q.id, q.what, { with: q.with ?? null, offer: q.offer || {} }) : null),
     // may this one go from gate to gate? { ok, toll, why, by }. The world takes the toll with x.pay, or says gate.debt { faction, credits } when the player cannot pay
     // the short form: how the faction f treats this one at all its gates
     gate: (w, my, q) => { if (!knows(my, q.f)) return null; const p = pass(my.C, { ...warOf(w, my, { ask: () => null, near: () => null }), gates: [{ id: '*', own: q.f }] }, null, '*', q.who ?? 'me'); return !p.ok ? 'shut' : p.toll ? 'toll' : 'open'; },

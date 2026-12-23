@@ -87,24 +87,24 @@
 
 **Designs.** (1) Nothing: the structure takes all that lies above the reserve. (2) One small answer for each faction, worked out from policy, sides and news: how much, against whom, with whom. (3) The leaders plan the whole race. **Choice: 2.** (3) would be a second owner of strikes.
 
-**Shape** (`leaders-kilo.js`, table `KILO` in `leaders-data.js`; state `C.kilo[f]` = what this faction has heard of the structure of each other one: { stage, d, hits })
-- `x.ask('leaders', 'kilo', { f })` gives { will, spare, by }. will, .4 to 1: the part of what lies above the reserve that goes in. It rises with openness and with respect for the Xenoforms, falls with weariness and with a strong side that wants the goods for something else (Purse, Trade, Homes: food). A builder with no leader system uses 1. spare: factions that it does not strike (allies, vassals, its lord, a right by treaty).
-- Who strikes whom stays with the kilo session; it leaves out `spare`. The ASI has no `spare`: it takes from friends too, and that is a betrayal as now.
-- What a faction knows: stage 3 and later is seen by everybody (event with a place, open news); stages 1 and 2 only by a witness, as each deed.
-- Fear of the first: a faction that knows of a structure that runs, and has no share in it, looks at its owner as less of a friend (in `will()`, at most -.2), more when its own is far behind. So late in the race alliances break and new ones form against the first one. A strike or a theft lowers `toward` of the victim to the one who did it, when it knows who.
-- Treaty clause `share`: two factions share what one structure finds. An alliance does not bring it by itself; it is offered by who is behind. Breaking it is a breach, as with a gate.
-- The sides: each stage that is reached feeds the side that wanted it, a fall or a false lead feeds the others (table). A fall can cost the first seat, by the way that `rise()` has.
-- The Spacers: I read their choice from the kilo session and sign it as an alliance; when they choose anew, that alliance ends without a betrayal.
-- Decrees: `works` (0 to 1, more than the leaders want makes unrest), `share` with a faction, `spare` a faction. The player's help or harm at a structure is a deed at its place; the kilo session says it (`serve`, `help`, `destroy`, `rob`, `sell`).
-- A find: who finds the home world is hunted by nobody for it. It is no Demiurge thing, and the kilo plan lets it wait at the closed gate. The fear above stays.
+**Shape** (`leaders-kilo.js`, table `KILO`; state `C.kilo`: structures with builder, holder, stage and who was told; ally of the Spacers; shares; quarrels; orders). Repaired after a fresh review (6 MAJOR, all taken in).
+- `x.ask('leaders', 'kilo', { f })` gives { will, spare, aim, shares, by }. will, .4 to 1: the part of what lies above the reserve that goes in. Each faction has a motive of its own (the Federation: glory; the company: profit; the UIC: openness …): a leader with more of it than the faction has on average gives more. A tired faction gives less, a side that wants the goods for something else gives less, a rival that is ahead gives more. A builder with no leader system uses 1.
+- spare: allies, vassals, its lord, partners in a share, and partners in a peace when its leaders have honour. aim: whose structure it wants to break or take first. It is a wish: who strikes whom stays with the kilo session. The ASI spares nobody; when it takes from a partner, that is a betrayal and a war.
+- What a faction knows of others: stage 3 and later is seen by everybody; stages 1 and 2 only when the kilo session says who was told (`kilo.rumour`). They never go into the log, which the player can read.
+- Fear: who has no share in a structure that runs (or nearly runs) makes no NEW alliance with its holder so easily (at most .2). It never breaks a treaty: most treaties stand less than .2 above the line where they break. The UIC is feared by nobody, because its results are public.
+- Quarrels: who holds what a structure lacks and does not sell is less of a friend (.1), who sells is more of one. It counts between those without a treaty only. A strike or a theft by somebody who is known is a push that fades, and between partners a betrayal.
+- `share`: two partners share what one structure finds. It is kept apart from the treaty and ends with it. The player in office who takes it back has broken a word: it costs the player trust, and starts no war.
+- The sides: a stage feeds the sides that wanted the structure, a fall or a false lead feeds the others and hurts the side in the first seat, which can cost that seat by the way that `rise()` has.
+- The Spacers: their choice comes from the kilo session. I sign it as an alliance with a mark: `politics()` leaves it alone, and only this one ends when they choose anew (the treaty from before comes back). The answer gives `likes`, without the bonus of the alliance, so that the choice cannot lock itself. No mark when they are vassals, at war with that faction, or led by the player; a faction that the player leads gets an offer.
+- Decrees: `works` (0 to 1; more than the leaders want makes unrest, less than they want too, again each 30 days), `share`, `spare`.
+- The player's acts at a structure are deeds, said one time (`kilo.deed`). A find brings no hunt.
 
 **What can go wrong**
-- Two owners of one fact: `will` is a wish, the goods stay with the kilo session; it can ignore it when the store is empty.
-- The low `will` stops the race (their goal: 7 to 10 of 20 seeds finish): .4 is the floor, and the mean over all factions and seeds must be .8 or more. They measure with it on and off.
-- All against the first one, always: the fear has a limit, and an ally with a share has none.
-- A leak: stages 1 and 2 of others. The view and all answers read `C.kilo`, never the truth of another faction.
+- Two owners of one fact: `will` is a wish, the goods stay with the kilo session.
+- `will` can only slow the race: the mean over factions and seeds is .8 or more, and both sessions tune their numbers together, with my answer on.
+- Mass wars: the count of wars and treaties with and without structures is a test.
 
-**Test.** Paired seeds: other leaders, other `will` in the same faction; the mean is .8 or more; with a structure that runs, others trust its owner less, an ally with a share does not; an unseen early stage changes nothing; a broken share costs trust and starts no war; the Spacers have at most one such alliance; a decree of more than the leaders want makes unrest; save and load.
+**Test.** Paired seeds: other leaders, other `will`; the mean; the count of wars with it on and off; fear with and without a share; an early stage that nobody was told changes nothing for others; the choice of the Spacers changes and leaves no trace; unrest above and below; strengths of the sides stay numbers; save and load.
 
 ## State (2026-12-23)
 
