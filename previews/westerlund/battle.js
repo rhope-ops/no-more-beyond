@@ -5,7 +5,7 @@
 // order: { t: second in the turn, do, ... }  fire { arm | gun, at }, hold { arm | gun }, missiles { n, at }, board { n }, overcharge, barrage, sand, decoy, roll { dur }, dodge { dur }, turn { yaw }, burn { way: -1 closer, 1 away }, flee, seal, take { what: ship | arms | kill }, drop, raise, vent, scan, shelter, stations
 // at: index of a part of the other ship, a list of them (the first that still works; missiles share the list out), or -1 for the citadel.
 import { PARTS, FIT, better } from './parts.js'; import { Sim, STEP, cleanSpec } from './sim.js';
-import { muster, able, manned, roll as folk, wound, radiate, stun, live, brawl, count, soft, trips, KINDS, pace, craft } from './crew.js';
+import { muster, able, manned, roll as folk, wound, radiate, stun, live, brawl, count, soft, trips, KINDS, pace, craft } from './crew.js'; import { STAFF } from './doctrine.js';
 export const LONG = 20; // sample: turns
 export const LEAVE_IN = 20, BARE = 5; // an escape: seconds of running until the jump, and seconds without a shield at its end (samples)
 export const TURN = 10, TICK = .1, SUB = Math.round(TICK / STEP);
@@ -30,9 +30,9 @@ export const podTime = (d, c = 0) => d / (POD.speed + c) + POD.slow;
 export const JETS = { eff: .5 };                       // sample: share of the electric power that turns the ship. The rest is heat. A ship turns only with a drive that works: its side jets are fed from there
 export const CUTTER = { speed: 600, kill: .5, rate: .012, stay: 25 };  // sample: m/s, chance of a burst, damage for each second to a part of 100 t, s until it is used up
 // when a crew leaves its ship. Each term is a thing that the crew knows; the sum is held against the nerve of the faction for stay seconds. wait: a person who is down counts half, because nobody carries him to a pod: a captain does not leave him. sample: all of it. The Union and the Reach stay long, the Spacers go early, JSN counts lives first
-export const LEAVE = { dark: .25, flat: .3, air: 1.2, people: .7, wait: .5, arms: .25, engine: .2, danger: .3, stay: 6, nerve: { exu: 1.05, gfd: .85, mma: 1.6, jsn: .65, nmb: .75, spc: .55, cng: .9 } };
+export const LEAVE = { dark: .25, flat: .3, air: 1.2, people: .7, wait: .5, arms: .25, engine: .2, danger: .3, stay: 6, nerve: { exu: 1.05, gfd: .85, mma: 1.6, jsn: .65, nmb: .75, uic: .5, spc: .55, cng: .9 } };
 // boarders for each sailor who can still act, at which a crew gives up. Nobody gives up to people who leave no survivors
-export const YIELD = { exu: 3, gfd: 2.5, mma: Infinity, jsn: 1, nmb: 1.5, spc: 1.2, cng: 2 };
+export const YIELD = { exu: 3, gfd: 2.5, mma: Infinity, jsn: 1, nmb: 1.5, uic: 1, spc: 1.2, cng: 2 };
 export const HOLDS = 1.5; // law: a field at its limit holds the pressure p = B2 / 2 mu0, and plasma of that pressure holds 3/2 p V of heat. So 1 J of field, from the guns, holds 1.5 J of what hits the shield
 const VENT = { left: .85, shed: .92 }; // left: sample, share of the coolant that stays. shed: what the radiators still do with it. By hand: coolant gives off 20% of its temperature on its way through the panels (sample). With .85 of the flow that is 23.5%, so the mean panel is at .8825 and not at .9, and (.8825 / .9)^4 = .92
 export const DOSED = 200; // sample: Gy after which the beam goes to the next crew. These people fall in 10 s (FALL in crew.js), and a machine feels nothing of it
@@ -115,7 +115,7 @@ export class Battle {
 
   // ---- damage
   lose(S, p, cause) { if (!p.ok) return; p.ok = false; p.hurt = 1; if (p.cap) { S.outs += p.cap; p.cap = 0; } if (p.store) { S.outs += p.store; p.store = 0; } if (p.kind === 'battery') { S.outs += S.batt; S.batt = 0; } if (p.kind === 'missiles') p.stock = 0; if (p.sim && S.sim) S.ruin?.push(p.sim); this.tell('lost', S.k, { part: p.i, cause: cause.id, by: cause.by }, `${p.name} lost: ${cause.text}`); }
-  crewSay(S) { return (state, m, cause) => { if (state === 'walk') this.tell('walk', S.k, { who: m.id, to: m.go.to, t1: m.go.t }); else if (state === 'arrive' || state === 'up') this.tell(state, S.k, { who: m.id, part: m.at }); else this.tell('crew', S.k, { who: m.id, state, part: m.at, cause: cause.id, by: cause.by }, `${KINDS[m.kind].one} ${state} in ${m.at < 0 ? 'the citadel' : S.P[m.at].name}: ${cause.text}`); }; }
+  crewSay(S) { return (state, m, cause) => { if (state === 'walk') this.tell('walk', S.k, { who: m.id, to: m.go.to, t1: m.go.t }); else if (state === 'arrive' || state === 'up') this.tell(state, S.k, { who: m.id, part: m.at }); else this.tell('crew', S.k, { who: m.id, state, part: m.at, cause: cause.id, by: cause.by }, `${STAFF[S.ship.fleet]?.names?.[m.kind] || KINDS[m.kind].one} ${state} in ${m.at < 0 ? 'the citadel' : S.P[m.at].name}: ${cause.text}`); }; }
   // everything on a line through p: parts and plates, the nearest first
   line(S, p, dir) {
     const l = []; for (const q of S.P) { if (q.kind === 'none') continue; const e = [q.p[0] - p[0], q.p[1] - p[1], q.p[2] - p[2]], a = dot(e, dir), b2 = dot(e, e) - a * a, ball = b2 < q.r * q.r; let box = null; if (q.plate) { let lo = -1e9, hi = 1e9, ax = 0; for (let k = 0; k < 3; k++) { const h = q.plate.half[k]; if (Math.abs(dir[k]) < 1e-9) { if (Math.abs(e[k]) > h) lo = 1e9; continue; } const m = e[k] / dir[k], w = h / Math.abs(dir[k]); if (m - w > lo) { lo = m - w; ax = k; } hi = Math.min(hi, m + w); } if (lo < hi) { const u = (ax + 1) % 3, v = (ax + 2) % 3, at = (k) => Math.floor((p[k] + dir[k] * lo - q.p[k] + 200) / TILE.size); box = { key: (((ax * 2 + (dir[ax] > 0 ? 1 : 0)) * 128 + at(u)) * 128) + at(v), t: q.plate.t / Math.abs(dir[ax]), a: lo }; } }
