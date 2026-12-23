@@ -1,13 +1,16 @@
 // node --test previews/westerlund/yard.test.mjs   The rules of the ship builder: one table of numbers, limits, example ships, life on board. No drawing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { MODS, START, LARGE, PRIZE, EXAMPLES, Build, totals, limits, trouble, fit, places } from './show-panels-build.js';
-import { RESULTS } from './show-panels-research.js';
 import { PARTS } from './parts.js';
 import { ship } from './yard-life.js';
 import { toShip, unarmed } from './yard-ship.js';
 import { FieldBattle, captain } from './field-battle.js';
 import { SHIPS } from './battle-ships.js';
+// the research screen draws with three.js, which is not installed here. The test reads only its table, so the part that draws is empty
+registerHooks({ resolve: (s, c, next) => (s.endsWith('/show-panels-research-open.js') ? { url: 'data:text/javascript,export const range%3D0,copy%3D0', shortCircuit: true } : next(s, c)) });
+const { RESULTS } = await import('./show-panels-research.js');
 const clone = (x) => JSON.parse(JSON.stringify(x)), limit = (s, k) => limits(totals(s)).find((q) => q[0] === k);
 
 test('every number of a part is the number of parts.js', () => { for (const [id, d] of Object.entries(MODS)) for (const k of ['name', 'from', 'cost', 'mass', 'mw', 'heat', 'out', 'shed', 'hold', 'store', 'thrust', 'lift', 'beds', 'parts', 'size', 'over', 'nev']) if (PARTS[id][k] != null || k === 'over') assert.equal(d[k], PARTS[id][k], `${id} ${k}`); assert.equal(MODS.laser.mw, 20); assert.equal(MODS.bank.hold, 4000); });

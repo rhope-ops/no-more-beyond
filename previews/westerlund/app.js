@@ -256,7 +256,10 @@ function dom() { dirty = true;
   loadMod(S.f).then((m) => { if (S.f === f) fleetDom(m, grid, card); }).catch((e) => console.error(e));
 }
 // size, then type, then the variants in the grid
-function shelves() {
+function shelves() { // the keyboard stays where it was, on the same button of the new row
+  const a = document.activeElement, row = a?.closest?.('#sizes, #types'), at = row ? [...row.querySelectorAll('button')].indexOf(a) : -1; fillShelves(); if (at >= 0) row.querySelectorAll('button')[at]?.focus({ preventScroll: true });
+}
+function fillShelves() {
   const k = sec(), free = (l) => l.filter((q) => q.fresh && !pick(`fleet2-${S.f.slice(3)}-${q.set}-${q.key}`)).length, all = list().filter((q) => q.sec === k), shelf = wanted(), port1 = S.kind === 'port';
   const b = (text, l, on, fn) => el('button', { onclick: fn, attr: { 'aria-pressed': on } }, el('span', { textContent: text }), el('small', { textContent: `${l.length}${free(l) ? `, ${free(l)} new` : ''}` }));
   $('#sizes').replaceChildren(...(port1 ? sizes().map((t, i) => el('button', { textContent: t, onclick: () => go({ n: String(i + 1) }), attr: { 'aria-pressed': S.n === String(i + 1) } })) : SHELVES[k].map((z) => [z, all.filter((q) => q.size === z)]).filter((x) => x[1].length).map(([z, l]) => b(z, l, !alone() && z === S.size[k], () => go({ kind: k, view: S.view === 'size' ? 'size' : 'nine', size: { ...S.size, [k]: z }, type: { ...S.type, [k]: '' } })))));
@@ -285,7 +288,7 @@ function lifeCard(tog) {
 }
 function lifeLine() { const b = $('#l-time'), t = $('#l-text'), p = $('#l-play'); if (b && document.activeElement !== b || b && life.play) b.value = Math.round(life.x * 1000); if (p) { const w = life.play ? 'Pause' : life.x >= 1 ? 'Play again' : 'Play'; if (p.textContent !== w) p.textContent = w; } if (t) { const w = life.s.text(); if (t.textContent !== w) t.textContent = w; } }
 // The battle panel: weapon, target, orders, what happened and what is left
-const suit = () => item()?.key === 'role12'; // a person in a suit is no target
+const suit = () => /^(role12|rig\d)$/.test(item()?.key || ''); // a person in a suit is no target
 const dockable = () => /^station/.test(item()?.key || '') && !fleet()[4] && (S.f !== 'f2-mma' || item().set === 'P'); // the station has a living port
 const fightNow = () => (S.view === 'one' && !living() && !alone() && !suit() && shown[0]?.userData.sim ? shown[0].userData : null), ray = new THREE.Raycaster();
 function fire(j) { const u = fightNow(); if (!u) return; u.shoot(S.gun, j.j, new THREE.Vector3(...j.at).sub(cam.position).normalize().toArray()); after(u); }
