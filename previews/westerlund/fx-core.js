@@ -2,6 +2,7 @@
 // All motion follows from the time of birth. The page writes only new things; the graphics card moves them. So a film can jump, stop and run slowly.
 import { THREE } from './stage.js';
 import { volume, NOISE } from './show-sky-kit.js';
+import { Solids } from './fx-bounce.js';
 export { THREE, volume, NOISE };
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -13,6 +14,13 @@ export const ball = (o) => { const a = rn() * 6.2832, z = rn() * 2 - 1, s = Math
 // ---------- the light of a hot body, in linear light with no upper limit. T: thousands of kelvin. The hue is that of a real black body (Wien); the range is pressed together, as film does it
 // one number for slow graphics cards, .5 to 1: fewer steps through gas, and a smaller picture for it. The page can change it at any time: LEVEL.value = .7
 export const LEVEL = { value: 1 };
+// Fire must not cost frames. Each picture tells this how long it took. The calm frame time is the measure: when pictures with fire take a quarter longer than that, the gas is drawn in fewer steps (1, .75, .5). It goes back up only when the fire is out
+export class Ease {
+  constructor() { this.value = 1; this.calm = 16.7; this.t = []; this.last = 0; this.out = 0; }
+  step(now, busy) { const d = now - this.last; this.last = now; if (!(d > 1 && d < 250)) return; const l = this.t; if (busy !== this.was) { this.was = busy; l.length = 0; } l.push(d); if (!busy && this.value < 1 && (this.out += d) > 900) { this.value = 1; l.length = 0; } if (busy) this.out = 0; if (l.length < 14) return; const m = l.sort((a, b) => a - b)[7]; l.length = 0;
+    if (!busy) this.calm = this.value < 1 ? this.calm : m; else if (m > this.calm * 1.25 && this.value > .5) this.value -= .25; }
+}
+export const EASE = new Ease(), quality = { get value() { return Math.max(.5, Math.min(1, LEVEL.value * EASE.value)); } };
 export const HEAT = `vec3 heat(float T){float q=1./max(T,.35);return exp(9.6*(.5556-q))*vec3(1.,exp(-3.05*(q-.154)),exp(-7.35*(q-.154)))*1.6;}
 `;
 export const heat = (T, o = V()) => { const q = 1 / Math.max(T, .35), k = 1.6 * Math.exp(9.6 * (.5556 - q)); return o.set(k, k * Math.exp(-3.05 * (q - .154)), k * Math.exp(-7.35 * (q - .154))); };
@@ -21,10 +29,11 @@ export const OVER = { transparent: true, depthWrite: false, blending: THREE.Cust
 
 // a ring of instances: the oldest one makes room. Only what is new goes to the graphics card
 export class Ring {
-  constructor(geo, max, names) { this.g = geo; this.max = max; this.n = 0; this.from = 0; this.dirty = 0; this.a = {}; for (const [k, n] of Object.entries(names)) geo.setAttribute(k, this.a[k] = new THREE.InstancedBufferAttribute(new Float32Array(max * n), n).setUsage(THREE.DynamicDrawUsage)); geo.instanceCount = 0; this.list = Object.values(this.a); }
+  constructor(geo, max, names) { this.g = geo; this.max = max; this.n = 0; this.from = 0; this.dirty = 0; this.old = []; this.a = {}; for (const [k, n] of Object.entries(names)) geo.setAttribute(k, this.a[k] = new THREE.InstancedBufferAttribute(new Float32Array(max * n), n).setUsage(THREE.DynamicDrawUsage)); geo.instanceCount = 0; this.list = Object.values(this.a); }
   next() { this.dirty++; return this.n++ % this.max; }
-  send() { if (!this.dirty) return; const { max, list } = this, d = Math.min(this.dirty, max), b = this.n - d; for (const a of list) { const z = a.itemSize; a.clearUpdateRanges(); const s = b % max, l = Math.min(d, max - s); a.addUpdateRange(s * z, l * z); if (l < d) a.addUpdateRange(0, (d - l) * z); a.needsUpdate = true; } this.g.instanceCount = Math.min(this.n, max); this.dirty = 0; }
-  clear() { this.n = this.dirty = 0; this.g.instanceCount = 0; }
+  touch(i) { this.old.push(i); } // an instance that is on the card already has a new value
+  send() { if (!this.dirty && !this.old.length) return; const { max, list } = this, d = Math.min(this.dirty, max), b = this.n - d; for (const a of list) { const z = a.itemSize; a.clearUpdateRanges(); const s = b % max, l = Math.min(d, max - s); if (l) a.addUpdateRange(s * z, l * z); if (l < d) a.addUpdateRange(0, (d - l) * z); for (const i of this.old) a.addUpdateRange(i * z, z); a.needsUpdate = true; } this.old.length = 0; this.g.instanceCount = Math.min(this.n, max); this.dirty = 0; }
+  clear() { this.n = this.dirty = this.old.length = 0; this.g.instanceCount = 0; }
 }
 
 // ---------- sparks (0), ice in the sun (1), glare (2). One draw call, 2 triangles each
@@ -62,17 +71,22 @@ export function frameGeo(light) { const L = [], bar = (x0, y0, z0, x1, y1, z1, w
 export function pipeGeo(light) { const L = []; for (let k = 0; k < (light ? 2 : 4); k++) { const c = new THREE.CatmullRomCurve3([V(-1 + k * .1, k * .07, k * .06), V(-.4, .1 * k - .1, .1), V(.2, -.12 + .06 * k, -.05 * k), V(.7 - k * .12, .25 * Math.sin(k * 2.1), .3 * Math.cos(k * 1.7))]); L.push([new THREE.TubeGeometry(c, light ? 5 : 10, .03 + .012 * (k % 2), light ? 3 : 5), (x) => Math.max(0, x - .35) * 2.4]); } return weld(L); }
 export class Scrap {
   constructor(scene, max = 90, color = '#7b7f82') {
+    this.solids = new Solids(); // what the pieces bounce off
     this.u = { uW: { value: 0 } }; this.mat = new THREE.MeshStandardMaterial({ color, roughness: .52, metalness: .75, side: THREE.DoubleSide, envMapIntensity: 2.2 }); this.mat.customProgramCacheKey = () => 'fx-scrap';
-    this.mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u, { uN: { value: volume() } }); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iP,iV,iS,iX;attribute float edge;uniform float uW;varying vec4 vH;varying vec3 vQ;vec3 tw(vec3 v){float a=iX.w*(uW-iP.w)+iS.w*9.;float c=cos(a),n=sin(a);return v*c+cross(iX.xyz,v)*n+iX.xyz*dot(iX.xyz,v)*(1.-c);}`)
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=tw(normal/vec3(1.,iS.y,1.));').replace('#include <begin_vertex>', 'float age=uW-iP.w;vQ=position+iS.w*7.;vH=vec4(edge,age,iS.z,step(0.,age)*step(age,iV.w));vec3 transformed=iP.xyz+iV.xyz*age+tw(position*vec3(1.,iS.y,1.)*iS.x*smoothstep(iV.w,iV.w*.8,age))*vH.w;');
+    this.mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u, { uN: { value: volume() } }); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iP,iV,iS,iX;attribute vec3 iL;attribute float edge;uniform float uW;varying vec4 vH;varying vec3 vQ;vec3 tw(vec3 v){float a=iX.w*(uW-iP.w)+iS.w*9.+iL.z;float c=cos(a),n=sin(a);return v*c+cross(iX.xyz,v)*n+iX.xyz*dot(iX.xyz,v)*(1.-c);}`)
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=tw(normal/vec3(1.,iS.y,1.));').replace('#include <begin_vertex>', 'float age=uW-iP.w,old=age+iL.y;vQ=position+iS.w*7.;vH=vec4(edge,old,iS.z,step(0.,age)*step(age,iL.x)*step(old,iV.w));vec3 transformed=iP.xyz+iV.xyz*age+tw(position*vec3(1.,iS.y,1.)*iS.x*smoothstep(iV.w,iV.w*.8,old))*vH.w;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vH;varying vec3 vQ;${NOISE}${HEAT}`).replace('#include <color_fragment>', 'if(vH.w<.5)discard;float nq=fbm(vQ*2.6),nr=T(vQ*.9).a;if(vH.x+(T(vQ*1.5).a-.6)*2.4>1.02)discard;float soot=smoothstep(.62,.3,nq);diffuseColor.rgb*=mix(1.,.16,soot)*(.7+.6*nr);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness+.4*soot-.3*(nr-.5),.2,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metalness*(1.-.7*soot);')
         .replace('#include <emissivemap_fragment>', 'float Tq=vH.z*exp(-vH.y*.32)*(.42+.62*smoothstep(0.,1.,vH.x+(nq-.5)*.9));totalEmissiveRadiance+=heat(Tq)*1.5*smoothstep(.72,1.,Tq);'); };
-    this.k = [plateGeo(), frameGeo(), pipeGeo()].map((g, i) => { const n = [max, max >> 1, max >> 2][i], r = new Ring(g, n, { iP: 4, iV: 4, iS: 4, iX: 4 }), m = new THREE.Mesh(g, this.mat); m.frustumCulled = false; scene.add(m); return { r, m }; });
+    this.k = [plateGeo(), frameGeo(), pipeGeo()].map((g, i) => { const n = [max, max >> 1, max >> 2][i], r = new Ring(g, n, { iP: 4, iV: 4, iS: 4, iX: 4, iL: 3 }), m = new THREE.Mesh(g, this.mat); m.frustumCulled = false; scene.add(m); return { r, m }; });
   }
   // size: half of its length. T: heat of its torn edge
-  put(x, y, z, vx, vy, vz, size, T = 1.7, life = 40) { const k = rn(), { r } = this.k[k < .62 ? 0 : k < .88 ? 1 : 2], i = r.next(), A = r.a; ball(B0); A.iP.setXYZW(i, x, y, z, this.u.uW.value); A.iV.setXYZW(i, vx, vy, vz, life); A.iS.setXYZW(i, size, .6 + rn() * .9, T * (.75 + rn() * .4), rn()); A.iX.setXYZW(i, B0.x, B0.y, B0.z, .3 + rn() * 3.4); }
+  // A piece bounces off ships and off other large pieces: its way is a few straight legs (fx-bounce.js), and each leg is one instance that shows from its own time on. iL: when the leg ends, how old the piece was at its start, how far it had turned
+  put(x, y, z, vx, vy, vz, size, T = 1.7, life = 40) { const k = rn(), r = this.k[k < .62 ? 0 : k < .88 ? 1 : 2].r; ball(B0); const w = this.u.uW.value, o = { r, w, life, at: [], S: [size, .6 + rn() * .9, T * (.75 + rn() * .4), rn()], X: [B0.x, B0.y, B0.z, .3 + rn() * 3.4] };
+    const q = this.solids.piece([x, y, z], [vx, vy, vz], size * .5, life, w, o, (p) => this.legs(p)); this.legs(q); }
+  // writes the legs of a piece. A leg that is already on the card only gets a new end
+  legs({ legs, tag: o }) { let turned = 0; for (let i = 0; i < legs.length; i++) { const l = legs[i], end = legs[i + 1] ? legs[i + 1].t - l.t : 1e9, spin = o.X[3] * (i % 2 ? -.6 : 1); let s = o.at[i]; if (s && o.r.n - s.n > o.r.max) return; const A = o.r.a; if (s) { if (s.end !== end) { s.end = end; A.iL.setX(s.i, end); o.r.touch(s.i); } } else { const n = o.r.n, j = o.r.next(); o.at[i] = { i: j, n, end }; A.iP.setXYZW(j, l.p[0], l.p[1], l.p[2], l.t); A.iV.setXYZW(j, l.v[0], l.v[1], l.v[2], o.life); A.iS.setXYZW(j, ...o.S); A.iX.setXYZW(j, o.X[0], o.X[1], o.X[2], spin); A.iL.setXYZ(j, end, l.t - o.w, turned); } turned += spin * Math.min(end, o.life); } }
   send() { for (const q of this.k) q.r.send(); }
-  clear() { for (const q of this.k) q.r.clear(); }
+  clear() { this.solids.clear(); for (const q of this.k) q.r.clear(); }
   free() { for (const q of this.k) { q.m.removeFromParent(); q.m.geometry.dispose(); } this.mat.dispose(); }
 }
 const B0 = V();

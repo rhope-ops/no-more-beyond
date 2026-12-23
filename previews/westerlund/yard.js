@@ -54,7 +54,7 @@ export class Yard extends Kit {
   // weapons and sensors: every fleet has its own shapes (arms.js). They stay parked and only turn in a fight
   arm(job, name, x, y, z, s, o, still) { this.mod('gun', name, x, y, z, s, still ? 0 : 1); if (still) return this.at(x, y, z, (k) => ARMS[k.pal.arms || 'exu'][job](k, s, o), o.rx || 0, o.ry || 0, o.rz || 0); return this.seat(name, x, y, z, s, o, (k, s) => ARMS[k.pal.arms || 'exu'][job](k, s, o)); }
   // a mount that aims, with the small moves of gun-fit.js: on a round foot, a smaller turn, a smaller size
-  seat(name, x, y, z, s, o, fn) { const f = this.fit?.[spot(name, this.mods.at(-1).p)]; if (!f) return this.track(x, y, z, (k) => fn(k, s), o); const q = s * (f.s ?? 1), h = s * (f.up || 0); return this.at(x, y, z, (k) => { if (h) k.at(0, 0, 0, (g) => { g.cyl(-q * .3, h, q * .56, q * .46, 0, 0, 'hull2', M.bare); g.cyl(h - q * .08, h + q * .02, q * .52, q * .52, 0, 0, 'dark', M.bare); }, 0, 0, Math.PI / 2); k.track(0, h, 0, (g) => fn(g, q), { amp: f.amp ?? o.amp, slow: o.slow }); }, o.rx || 0, o.ry || 0, o.rz || 0); }
+  seat(name, x, y, z, s, o, fn) { const f = this.fit?.[o.key || spot(name, this.mods.at(-1).p)]; if (!f) return this.track(x, y, z, (k) => fn(k, s), o); const q = s * (f.s ?? 1), h = s * (f.up || 0); return this.at(x, y, z, (k) => { if (h) k.at(0, 0, 0, (g) => { g.cyl(-q * .3, h, q * .56, q * .46, 0, 0, 'hull2', M.bare); g.cyl(h - q * .08, h + q * .02, q * .52, q * .52, 0, 0, 'dark', M.bare); }, 0, 0, Math.PI / 2); k.track(0, h, 0, (g) => fn(g, q), { amp: f.amp ?? o.amp, slow: o.slow }); }, o.rx || 0, o.ry || 0, o.rz || 0); }
   rail(x, y, z, s, o = {}) { return this.arm('rail', 'Railgun', x, y, z, s, { amp: .55, ...o }); }
   laser(x, y, z, s, o = {}) { return this.arm('laser', 'Laser', x, y, z, s, { amp: 1.1, ...o }); }
   cells(x, y, z, nx, nz, s) { this.mod('missiles', 'Missile cells', x, y, z, s * Math.sqrt(nx * nz) * .5); this.mods.at(-1).n = nx * nz; const h = s * (this.fit?.[spot('Missile cells', this.mods.at(-1).p)]?.up || 0); return this.at(x, y, z, (k) => { if (h) k.box(0, h * .5, 0, nx * s, h, nz * s, 'hull2', M.bare); k.at(0, h, 0, (q) => ARMS[k.pal.arms || 'exu'].cells(q, s, nx, nz)); }); }
@@ -167,7 +167,7 @@ export class Yard extends Kit {
   }
 }
 // the cargo places of a fleet, one line for each model: { Aship1: [x, y, n, s, z, d] }, see Yard.hold
-export const holds = (models, list) => { for (const [at, h] of Object.entries(list)) { const m = models[at[0]][at.slice(1)], fn = m[2]; m[2] = (k) => { fn(k); k.hold(...h); }; } return models; };
+export const holds = (models, list) => { for (const [at, h] of Object.entries(list)) { const m = models[at[0]][at.slice(1)], fn = m[2]; m[2] = (k) => { fn(k); for (const q of Array.isArray(h[0]) ? h : [h]) k.hold(...q); }; } return models; };
 export const guide = (k) => { // the module guide: every module once, on one bench
   const T = (name, x, z, fn) => k.at(x, 0, z, (q) => { q.marks[name] = [x, 0, z]; fn(q); }), a = -150, d = 60;
   k.at(0, -14, 0, (q) => { q.truss(-190, 190, 10, 0, -45); q.truss(-190, 190, 10, 0, 45); q.row(7, -180, 180, (x) => q.box(x, 0, 0, 5, 4, 100, 'dark', M.dark)); });
