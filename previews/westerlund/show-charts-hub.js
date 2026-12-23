@@ -1,6 +1,7 @@
 // The ship hub: your own ship, its modules, its crew and its limits.
 import { THREE, W, H, TAU, clamp, mix, V, rng, num, sheet, $, act, pen, wipe, say, Labels, spot, space, twin } from './show-charts-kit.js';
 import { voices, power } from './show-charts-hub-orders.js';
+import { shipAI } from './show-charts-ai.js';
 
 // a screen with one real ship. o: { cls, html, look, space, ship: [fleet, set, key], solid, sel, cam: { at, d, yaw, pit, ortho }, acts(e), render(e), build(e), draw(e, t, dt), focus(e) -> { at, d, yaw, pit } }
 export async function screen(ctx, o) {
@@ -28,6 +29,8 @@ const H9 = {
   l2: ['Watch bill', 'A warship is its people. Who runs each module: a person with an interface, a machine, or nobody.', (ctx) => { const M = [['Bridge', 'Cmdr. Adeyemi', 'Person', 'On watch for 14 hours. Relief sleeps in berth 3.', 212, 27, 0], ['Spine beam', 'Ito, interfacer', 'Person', 'Joined to the beam. It fires in 1.8 seconds with Ito, and in 6 without.', 264, 0, 0], ['Port railgun', 'Gunner 2', 'Machine', 'Good aim, slow choices. It never asks why.', 166, 0, -21], ['Starboard railgun', 'Nobody', 'Empty', 'The gun is sound, and nobody can fire it. Hire an interfacer or a machine.', 166, 0, 21], ['Missile cells', 'Okafor', 'Person', 'Also runs the point defence. Too much work in a long fight.', 166, 22, 0], ['Shields', 'Warden 4', 'Machine', 'Moves the shield to the side that is hit. 0.2 seconds.', 148, 12, -17], ['Folder engine', 'Sól, interfacer', 'Person', 'One jump each 30 hours, then Sól must sleep.', 112, 40, 0], ['Crew ring', 'Dr. Lindqvist', 'Person', 'Two injured. Both walk again on Friday.', -20, 80, 0], ['Reactor', 'Stoker 1', 'Machine', '1,150 megawatts, 940 in use.', -150, 0, 0]]; return screen(ctx, { cls: 'hub l2', ship: ['exu', 'B', 'ship2'], look: { a: '#07090b', b: '#2a1f18', c: '#1c242c', dust: .55 }, space: { fov: 26, env: .7 }, sel: 3, cam: { at: [40, -30, 0], d: 1050, yaw: .95, pit: .16 }, html: `<div class="bill"><h3>Tharsis</h3><table>${M.map((m, i) => `<tr data-live data-a="sel:${i}" class="${m[2]}"><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('')}</table><p class="det"></p><p class="fit">38 people and 11 machines. The bridge can command 60.</p></div>`,
     focus: (e) => { const m = M[e.sel]; return { at: [mix(40, m[4], .45) , -20, 0], d: 1000, yaw: m[4] > 0 ? .95 : 1.35, pit: .16 }; }, render(e) { e.el.querySelectorAll('tr').forEach((b, i) => b.classList.toggle('on', i === e.sel)); say($(e.el, '.det'), M[e.sel][3]); },
     build(e) { const f = e.S.cam; f.setViewOffset(1600, 900, 370, 0, 1600, 900); }, draw(e, t) { const { g, S } = e; e.ship.burn(.35, t); const m = M[e.sel], p = spot(S.cam, V(m[4], m[5], m[6])), y = 186 + e.sel * 66; line(g, [[p[0], p[1]], [900, y], [960, y]], '#fff', 2); dot(g, p[0], p[1], 7, '#fff'); g.beginPath(); g.arc(p[0], p[1], 20, 0, TAU); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); } }); }],
+
+  a1: shipAI,
 
   a2: voices,
 
