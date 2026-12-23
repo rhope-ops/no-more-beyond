@@ -10,6 +10,7 @@ export const DEED_FEEL = {
   passed:  { debt: 0, grudge: 2, respect: -1, verb: 'left my call unanswered' },
   lied:    { debt: 0, grudge: 1, respect: 0, verb: 'lied to me' },
   paid:    { debt: 1, grudge: 0, respect: 1, verb: 'kept your word' },
+  former:  { debt: 0, grudge: 1, respect: 1, verb: 'parted ways with my crew' },
 };
 export const SCENES = {
   debt: [

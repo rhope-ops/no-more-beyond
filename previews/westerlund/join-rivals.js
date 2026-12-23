@@ -99,12 +99,12 @@ export default {
       if (!sc) return no('No rival calls you now.');
       if (!sc.choices.includes(how)) return no('That choice is not open here.');
       const r = my.list.find((q) => q.id === sc.rival);
+      if (how === 'pay' && r) { const cr = 1000; if (!x.pay('me', r.from, cr, 'rival settlement')) return no(`Settling costs ${cr} credits.`); my.scene = null; r.feel.grudge = 0; return { ok: true, credits: -cr, said: `You paid ${r.name} to settle the grudge.` }; }
       my.scene = null;
       if (!r) return { ok: true, said: 'They are gone.' };
       if (how === 'friend') { r.state = 'friend'; r.feel.grudge = 0; x.stand('me', r.from, 4, 'made peace with a captain'); my.log.push({ id: r.id, name: r.name, end: 'friend', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `${r.name} is now your friend.` }; }
       if (how === 'end') { r.state = 'even'; r.feel.debt = 0; r.feel.grudge = 0; my.log.push({ id: r.id, name: r.name, end: 'even', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `You and ${r.name} are even.` }; }
       if (how === 'hire') { r.state = 'hired'; my.log.push({ id: r.id, name: r.name, end: 'hired', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `${r.name} agrees to serve with you.` }; }
-      if (how === 'pay') { const cr = 1000; if (!x.pay('me', r.from, cr, 'rival settlement')) return no(`Settling costs ${cr} credits.`); r.feel.grudge = 0; return { ok: true, credits: -cr, said: `You paid ${r.name} to settle the grudge.` }; }
       if (how === 'take') { r.feel.debt = Math.max(0, r.feel.debt - 2); return { ok: true, said: `You accepted help from ${r.name}.` }; }
       if (how === 'more') { r.feel.debt = 0; r.feel.respect -= 1; return { ok: true, said: 'You pushed for more. The debt is gone.' }; }
       if (how === 'sorry') { r.feel.grudge = Math.max(0, r.feel.grudge - 1); return { ok: true, said: 'You made amends.' }; }
