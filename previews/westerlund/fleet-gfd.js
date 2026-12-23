@@ -3,6 +3,7 @@ import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 import './arms-gfd.js';
 import { fits } from './gun-fit.js';
+import { lean } from './lean.js';
 import { dray, usher } from './tug-gfd.js';
 import { BLADE, web, spineBeam, edge, wings, warren as lace, bar, conn, jets, hull as armour } from './hull-gfd.js';
 export const pal = { arms: 'gfd', suit: '#c9c3b0', ore: '#5b4636', hull: '#18244a', hull2: '#0b0e17', hull3: '#4d5764', gold: '#f5c65c', gold2: '#dfae52', gold3: '#76531f', dark: '#121419', trim: '#c8963e', brass: '#dba443', brass2: '#9a7230', verd: '#666b4e', enamel: '#cbc5b4', gun: '#4b4f55', rad: '#3a3a40', tank: '#b9b3a2', truss: '#6b5a38', window: '#ffc878', bay: '#ffd08a', engine: '#ffd0a0', fold: '#ffc070', beacon: '#ff7a50', lens: '#1a2230', hot: '#6a2a14', navy: '#2b3c62', ivory: '#b8b2a0', ochre: '#94712f', green: '#2f5f48', ox: '#6a2226', c1: '#2b3c62', c2: '#94712f', c3: '#6a2226' };
@@ -395,3 +396,6 @@ holds(models, { Aship1: [-62, 14.7, 2, 1.9, 0, 1.4], Aship2: [-212, 47.4, 2, 4.2
 fits('gfd', models);
 // shared with roles-gfd.js
 export { DEC, EDGE, G1, G2, G3, HEXA, KEEN, LINE, PLAN, RIDGE, TOPA, V, annulus, array, atop, back, blade, both, bottle, brim, broad, brow, bx, cheeks, column, cutA, deck, dirk, drum, fan, flange, frames, gilt, hoop, house, metal, mule, onFlange, pane, parked, petals, plate, ram, relief, seat, shell, sides, slat, slope, stern, stow, trough, vault, vent, wide };
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Aship1: 184, Aship2: 619, Aship3: 1554, Aship4: 3210, Acraft1: 19, Acraft2: 196, Acraft3: 19, Astation1: 274, Astation2: 1352, Astation3: 3364,
+  Bship1: 185, Bship2: 611, Bship3: 1479, Bship4: 3226, Bfighter1: 17, Bfighter2: 12, Bcarrier1: 1400, Bcraft1: 15, Bcraft2: 193, Bcraft3: 19, Bstation1: 294, Bstation2: 1272, Bstation3: 3295 });

@@ -2,6 +2,7 @@
 // The ships are the white hulls of fleet-nmb.js and roles-nmb.js, dressed again: ultramarine for saffron and violet, other names, other work. The geometry stays in those files, so a change there is a change here.
 import { langs as was, models as old, pal as base, look as shine } from './fleet-nmb.js';
 import './arms-nmb.js';
+import { lean } from './lean.js';
 export const pal = { ...base, trim: '#2a45b4', nev: '#6f8dff', c3: '#2f4cae', fold: '#8fb0ff', beacon: '#dfe6ff', bay: '#eaf0ff', window: '#fff0d8', engine: '#c4d6ff' }; // arms: 'nmb' stays: they buy the same guns and the same radiators
 const { sheen, ...plain } = shine; export const look = { ...plain, iri: '#1f3570', plume: '#b4caff' }; // white: the pearl belongs to No More Beyond
 // new names and new text on an old model. The builder keeps its place in the list, so guns, holds and seeds stay
@@ -38,3 +39,5 @@ export const models = {
     station3: ['Far Campus', 'City: a university with a hull. Half of its people were born on other worlds'],
   }),
 };
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Acraft1: 16, Acraft2: 171, Acraft3: 15, Bcraft1: 21, Bcraft2: 177, Bcraft3: 14 }); // the other ships come from fleet-nmb.js and have it already

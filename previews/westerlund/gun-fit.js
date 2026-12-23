@@ -63,7 +63,7 @@ export const FIT = {
   'jsn A ship4': {shut: '716,794,888,966'},
   'jsn R role5': {'Railgun@-8,0,11': {amp: 0.27}, 'Railgun@-8,0,-11': {amp: 0.27}},
   'nmb A ship3': {'Point defence@262,26,12': {up: 0.25, amp: 1.22}, 'Point defence@262,26,-12': {up: 0.25, amp: 1.22}},
-  'nmb A ship4': {'Point defence@-584,84,58': {up: 0.38}, 'Point defence@-584,84,-58': {up: 0.38}},
+  'nmb A ship4': {'Point defence@-584,84,58': {up: 0.38}, 'Point defence@-584,84,-58': {up: 0.38}, 'Point defence@500,-98,0': {up: 0.1}, 'Missile cells@-460,-103,0': {up: 0.1}},
   'nmb B ship4': {'Missile cells@-478,62,107': {up: 0.3}, 'Missile cells@-478,-124,0': {up: 0.3}, 'Missile cells@-478,62,-107': {up: 0.3}},
   'nmb B station2': {'Point defence@217,41,0': {up: 2.4, s: 0.85}},
   'nmb R role5': {'Point defence@66,12,21': {up: 0.45, amp: 0.7}, 'Point defence@66,-24,0': {up: 0.45, amp: 0.7}, 'Point defence@66,12,-21': {up: 0.45, amp: 0.7}},
