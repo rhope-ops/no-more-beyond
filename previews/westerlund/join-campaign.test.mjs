@@ -96,3 +96,18 @@ test('a finished quest names its giver, a taken target is a defeated one, and a 
   const e = [...c.log, ...c.events].findLast((l) => JSON.stringify(l).includes('quest.done')); assert.ok(e, 'said'); assert.ok(JSON.stringify(e).includes('"faction":"gfd"') && JSON.stringify(e).includes('"how":"done"'));
   my.run.push(q('w', 'scan')); const w = { ...c.w, ships: { ...c.w.ships, [id]: { ...c.w.ships[id], at: null, to: 'place/1', due: 9 } } }, v = quests.view(w, my).running[0]; assert.equal(v.at, 'place/1'); assert.equal(v.due, 9);
 });
+test('a report of a kilo structure does knowledge steps only, and never ends the search alone', () => {
+  for (let seed = 0; seed < 20; seed++) {
+    const c = core(seed), my = run.start(c.w, c.x); run.on['kilo.report'](c.w, my, c.x, { to: 'exu', all: true }); assert.deepEqual(my.state.done, []);
+    run.on['kilo.report'](c.w, my, c.x, { to: 'me', all: true }); for (let i = 0; i < 40; i++) run.on['kilo.report'](c.w, my, c.x, { to: 'me', all: false });
+    const carried = Object.values(my.run.threads).flat().filter((s) => s.carried); assert.ok(carried.length && carried.every((s) => !my.state.done.includes(s.id)));
+    assert.equal(run.view(c.w, my).home, null, `seed ${seed}`);
+    for (let i = 0; i < 200 && !run.view(c.w, my).home; i++) { c.w.me.at = run.view(c.w, my).leads[0].at; run.acts.search(c.w, my, c.x); days(c, run, my, 1); }
+    assert.ok(run.view(c.w, my).home, `seed ${seed}: the reports that wait are used and the search still ends`); plain(my);
+  }
+});
+test('at the home world of a campaign without an open story, stay works and the gate stays', () => {
+  const c = core(3), my = run.start(c.w, c.x); my.state.mode = 'campaign';
+  for (let i = 0; i < 400 && !run.view(c.w, my).home; i++) { c.w.me.at = run.view(c.w, my).leads[0].at; run.acts.search(c.w, my, c.x); }
+  c.w.me.at = run.view(c.w, my).home.at; assert.ok(run.acts.stay(c.w, my, c.x).ok); assert.equal(my.state.mode, 'sandbox'); assert.ok(my.state.stayed && run.view(c.w, my).home);
+});

@@ -29,17 +29,19 @@ export function free(F, S, a, b, far = MOVE.room) {
 // The way to a goal: [goal], or [a place over, under or beside the rock, goal]. null: no way with one turn
 export function route(F, S, to, from = S.at) {
   if (free(F, S, from, to)) return [to]; const y0 = high(S, from), y1 = high(S, to), dx = to[0] - from[0], dz = to[1] - from[1], l = Math.hypot(dx, dz) || 1, sx = -dz / l, sz = dx / l; let best = null, most = Infinity;
-  for (const k of [.5, .3, .7]) for (let i = 0; i < 8; i++) for (let r = 100; r <= 500; r += 100) { const a = i * Math.PI / 4, h = Math.sin(a) * r, w = Math.cos(a) * r, m = [from[0] + dx * k + sx * w, from[1] + dz * k + sz * w, y0 + (y1 - y0) * k + h]; if (Math.abs(m[2]) > MOVE.high) continue;
+  for (const k of [.5, .3, .7]) for (let i = 0; i < 8; i++) for (let r = 100; r <= 500; r += 100) { const a = i * Math.PI / 4, h = Math.sin(a) * r, w = Math.cos(a) * r, m = [from[0] + dx * k + sx * w, from[1] + dz * k + sz * w, y0 + (y1 - y0) * k + h]; if (Math.abs(m[2]) > highest(S)) continue;
     const way = Math.hypot(m[0] - from[0], m[1] - from[1], m[2] - y0) + Math.hypot(to[0] - m[0], to[1] - m[1], y1 - m[2]); if (way < most && free(F, S, from, m) && free(F, S, m, to)) { most = way; best = m; } }
   return best && [best, to];
 }
 // places in space round a ship, the nearest first: [dx, dz, dy]. Far out the grid is wider
+// a ship of 3 km must go farther to hide than one of 600 m, so its pilot looks farther. Up to 900 m of length: as MOVE says
+export const reach = (S) => Math.max(1, (S.ship?.len || 0) / 900), highest = (S) => MOVE.high * reach(S);
 const RINGS = [[0, 0, 0]]; { for (let c = 50; c <= 1800; c += Math.max(50, c / 8)) { const dh = Math.max(50, c / 6); for (let h = 0; h <= Math.min(c, MOVE.high); h += dh) { const r = Math.sqrt(c * c - h * h), n = r < 1 ? 1 : Math.max(8, Math.min(28, Math.round(r / 24))); for (const s of h ? [1, -1] : [1]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; RINGS.push([Math.cos(a) * r, Math.sin(a) * r, h * s]); } } } }
 // the nearest place where want(at) holds, and to which a way leads. flat: only on the height that the ship has. up: 1 only higher, -1 only lower
 export function seek(F, S, want, { far = 1100, flat = false, up = 0 } = {}) {
   const y = S.y || 0, end = (F.looks || 0) + MOVE.looks; let tries = 12; /* to look for a way is slow */
-  for (const [dx, dz, dy] of RINGS) {
-    if (dx * dx + dz * dz + dy * dy > far * far || F.looks > end) break; if (flat && dy || up && dy * up <= 0 || Math.abs(y + dy) > MOVE.high) continue; const at = [S.at[0] + dx, S.at[1] + dz, y + dy];
+  const g = reach(S), top = highest(S); far *= g; for (const [x, z, h] of RINGS) { const dx = x * g, dz = z * g, dy = h * g;
+    if (dx * dx + dz * dz + dy * dy > far * far || F.looks > end) break; if (flat && dy || up && dy * up <= 0 || Math.abs(y + dy) > top) continue; const at = [S.at[0] + dx, S.at[1] + dz, y + dy];
     if (clearAt(F, S, at)) { const w = want(at); if (w === null) break; if (w) { if (route(F, S, at)) return at; if (!--tries) return null; } } // null: nothing better can come
   } return null;
 }

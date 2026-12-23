@@ -11,6 +11,7 @@ import { gates } from './leaders-gates.js';
 import { feed, parties } from './leaders-sides.js';
 import { fear, sore, shares, join, cut, offer, daily, over } from './leaders-kilo.js';
 import { leaks } from './leaders-news.js';
+import { aims } from './leaders-aims.js';
 import { invites } from './leaders-talk.js';
 import { climb, duty, decree, fill, vote, stir } from './leaders-rise.js';
 const signs = (f) => PACTS.signs[f] !== false;
@@ -66,7 +67,7 @@ function hunt(C, war) {
 function losses(C, war) { for (let i = war.log.length - 1; i >= 0 && war.log[i].id > C.seen; i--) { const e = war.log[i]; if (e.kind === 'known' && C.weary[e.f] != null) { const q = war.log.find((x) => x.id === e.fight), k = q ? [q.a, q.b].indexOf(e.f) : -1; if (k >= 0) { const more = (q.lost[k] || 0) - (q.lost[1 - k] || 0); feed(C, e.f, 'losses', more > 0 ? Math.min(3, more) : q.lost[k] ? .3 : 0); if ((q.lost[1 - k] || 0) > (q.lost[k] || 0)) feed(C, e.f, 'wins'); } if (k >= 0 && q.lost[k]) { C.weary[e.f] = Math.min(1, C.weary[e.f] + q.lost[k] * PACTS.weary); const foe = k ? q.a : q.b; for (const L of leaders(C, e.f)) if (L.toward[foe] != null && !isMe(L)) L.toward[foe] = clamp(L.toward[foe] - .012 * q.lost[k], -1, 1); } } else if (e.kind === 'silence' && C.weary[e.f] != null) C.weary[e.f] = Math.min(1, C.weary[e.f] + PACTS.weary); } C.seen = war.ids; for (const f of C.fs) C.weary[f] *= PACTS.rest; }
 export function begin(C, war) { renew(C); C.day = war.day; C.seen = war.ids; count(C, war); keep(C, war); return C; }
 export function step(C, war) {
-  C.day = war.day; if (C.day % 3 === 1 || !C.might) count(C, war); post(C, war); leaks(C, war); lives(C); parties(C); oaths(C); invites(C); losses(C, war); climb(C, war); duty(C, war); fill(C); daily(C, war, (f, q) => stir(C, f, { ...q, over: over(C, f, q.what) })); hunt(C, war); if (C.day % PACTS.each === 0) { politics(C, war); gates(C, war); }
+  C.day = war.day; if (C.day % 3 === 1 || !C.might) count(C, war); post(C, war); leaks(C, war); lives(C); parties(C); oaths(C); invites(C); losses(C, war); climb(C, war); duty(C, war); fill(C); daily(C, war, (f, q) => stir(C, f, { ...q, over: over(C, f, q.what) })); hunt(C, war); if (C.day % PACTS.each === 0) { politics(C, war); gates(C, war); aims(C, war); }
   for (const f of C.fs) if (war.foes[f] && !war.foes[f].size) { const T = policy(C, f).toward; war.F[f].orders = { ...war.F[f].orders, watch: Object.keys(T).sort((x, y) => T[x] - T[y]).slice(0, 2) }; } // no enemy: the yards build against those whom the leaders like least
   for (const t of Object.values(C.ties)) if (t.kind === 'vassal' && C.ties[pair(t.a, t.b)] === t) { follow(C, war, t.a, t.b); const n = Math.max(0, sum(war.sites.filter((s) => s.own === t.b), (s) => s.metal * .22) * PACTS.tribute); war.F[t.b].metal -= n; war.F[t.a].metal += n; } return C;
 }

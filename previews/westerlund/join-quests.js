@@ -67,8 +67,9 @@ const worth = (w, x, g, kg) => Math.ceil(Math.max(FINE * kg / (PER[g] || KG), ..
 function giveBack(w, my, x, m) {
   if (!m.loaded?.good) return;
   // the giver, or when it is gone another place of its faction, wants the goods back, or their worth
-  if (w.me.ship && [m.loaded.from, ...Object.keys(w.places).filter((p) => w.places[p].own === patron(m))].some((to) => x.move(w.me.ship, to, m.loaded.good, m.loaded.kg))) return;
-  const to = patron(m) || 'spc', all = worth(w, x, m.loaded.good, m.loaded.kg), now = Math.min(all, w.money?.me || 0), paid = now > 0 && x.pay('me', to, now, 'lost load') ? now : 0;
+  const back = w.me.ship ? Math.min(m.loaded.kg, held(w, m.loaded.good)) : 0, homes = [m.loaded.from, ...Object.keys(w.places).filter((p) => w.places[p].own === patron(m))];
+  const gone = m.loaded.kg - (back > 0 && homes.some((to) => x.move(w.me.ship, to, m.loaded.good, back)) ? back : 0); if (gone <= 0) return; // only what is missing is paid for
+  const to = patron(m) || 'spc', all = worth(w, x, m.loaded.good, gone), now = Math.min(all, w.money?.me || 0), paid = now > 0 && x.pay('me', to, now, 'lost load') ? now : 0;
   if (all > paid) my.debts.push({ to, cr: all - paid });
   x.stand(to, 'me', -10, 'lost load');
 }
@@ -142,14 +143,21 @@ export default {
       if (!w.me.ship) return { ok: false, why: 'You have no ship.' };
       const s = m.steps[m.i], c = m.cast[s.role], to = s.to && m.cast[s.to], kg = load(s), ship = w.me.ship, two = to && (s.do === 'carry' || s.do === 'tow');
       const where = two && m.loaded ? to : c, at = live(w, where); // first to the source, then to the goal
-      if (w.me.at !== at) { // ships move: at the place where it was seen last, people say where it went
+      // a word to a ship reaches it by radio in its star system, from the place where it was seen last. A tow, a load or a boarding needs the ship itself
+      const radio = w.ships[where.id] && ['talk', 'scan', 'go', 'guard', 'choose'].includes(s.do) && w.me.at === where.at && (!at || w.places[at].system === w.places[w.me.at].system);
+      if (w.me.at !== at && !radio) { // ships move: at the place where it was seen last, people say where it went
         if (w.me.at !== where.at) return { ok: false, why: two && !m.loaded ? `Start at ${c.name}.` : `You are not where ${where.name} is.` };
         if (!at) return { ok: false, why: `${where.name} has left and is on its way.` };
         where.at = at; where.seen = w.day; return { ok: false, why: `${where.name} has left. People here know where it went.` };
       }
-      where.at = at; where.seen = w.day;
+      if (!radio) where.at = at;
+      where.seen = w.day;
       if (two && !m.loaded) { const from = holder(w, c); if (s.do === 'carry' && (kg > free(w, good(s.goods)) || !x.move(from, ship, good(s.goods), kg))) return { ok: false, why: 'This load is not here, or your hold is full.' }; m.loaded = s.do === 'carry' ? { from, good: good(s.goods), kg } : {}; return { ok: true }; }
-      if (s.do === 'destroy' || s.do === 'disable') { const t = target(w, c); if (t && t.state !== 'wreck' && !(s.do === 'disable' && t.state === 'disabled')) return { ok: false, why: `Defeat ${c.name} first.` }; }
+      if (s.do === 'destroy' || s.do === 'disable') { const t = target(w, c); if (t && t.state !== 'wreck' && !(s.do === 'disable' && t.state === 'disabled')) {
+        // the player opens the fight here. A target that is beaten ends the step (ship.lost by the player)
+        if (w.ships[w.me.ship] && x.fight?.({ sides: [[ship], [c.id]], place: w.me.at, why: `You attack ${c.name}.` })) return { ok: true, fight: true };
+        return { ok: false, why: `Defeat ${c.name} first.` };
+      } }
       if (s.do === 'carry') { if ((two || made(m, s)) && (held(w, good(s.goods)) < kg || !x.move(ship, holder(w, where), good(s.goods), kg))) return { ok: false, why: 'You do not have this load.' }; }
       if (two) { m.loaded = 0; m.delivered = (m.delivered || 0) + 1; }
       if ((s.do === 'mine' || s.do === 'salvage') && s.goods && (kg > free(w, good(s.goods)) || !x.make(ship, good(s.goods), kg, s.do))) return { ok: false, why: 'Your hold is full.' };
