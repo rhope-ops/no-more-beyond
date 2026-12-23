@@ -52,4 +52,23 @@ Laptop, integrated AMD graphics, Firefox 162, 60 Hz, 1859 x 935: 15 FPS median, 
 
 ## Combat films (`show-bench.mjs`), script and counts only
 
-116 films before, commit bd402ce: median script about 1 ms in most films; 1 to 15 programs made in the middle of each film; worst pauses 9 to 352 ms (two values of 10.5 s came from this computer without memory). 36 films measured twice, with commit 94245ab: middle worst pause 53 to 22 ms, late programs 6 to 0, but the middle opening time 2.0 to 10.4 s. Commit ae9c8f6 repaired the opening: hold c1 to c3 and smash a1 to a3 make no late program, worst pause 2 to 40 ms, and open in 0.8 to 2.7 s after the first film (8 to 10 s). All films with that commit: NOT RUN.
+116 films before, commit bd402ce: median script about 1 ms in most films; 1 to 15 programs made in the middle of each film; worst pauses 9 to 352 ms (two values of 10.5 s came from this computer without memory). 36 films measured twice, with commit 94245ab: middle worst pause 53 to 22 ms, late programs 6 to 0, but the middle opening time 2.0 to 10.4 s. Commit ae9c8f6 repaired the opening: hold c1 to c3 and smash a1 to a3 make no late program, worst pause 2 to 40 ms, and open in 0.8 to 2.7 s after the first film (8 to 10 s). All films: next section.
+
+## All Combat films, the code of 5e3fa1a, 2026-12-22 23:02 to 23:07 America/Chicago
+
+`node show-bench.mjs <three> --dt=.05`, two halves at the same time. 116 of 116 films run. Counts and script time only.
+
+| | Middle film | Worst film |
+|---|---|---|
+| Opens in, ms | 1,652 | 31,288 |
+| Script median, ms | 1.0 | 4.4 |
+| Script 99 %, ms | 8.9 | 66 (gravity a3) |
+| Worst pause, ms | 13.8 | 104 (gravity a3) |
+| Draw calls, median | 68 | 227 |
+| Programs made in the film | 0 | 3 (raid c2) |
+
+110 films make no program after they start. scales a2 had one pause of 778 ms; a second run gave 11 ms, so it is not in the table. Pauses over 50 ms: gravity a3, smash l1, gravity c2, disable l1.
+
+## Far shapes (levels 1/50 and 1/24), 2026-12-22
+
+60 ships, `--mute --alone`, two runs of old and new: triangles median 1.82 to 1.18 million, worst 4.30 to 3.47 million. Draw calls (94 / 156) and bytes did not change. Most classes have 3,000 to 5,000 triangles at about 50 points and 1,300 to 3,000 at about 24 points. The order was less than 300 for a far ship: NOT met; that needs a picture on a card. Pictures of four classes at 42 and 20 points: at most 0.06 % of the pixels off by more than 24; the mean light of the smallest shape is 21 % lower for exu role1 and 34 % higher for gfd ship3.

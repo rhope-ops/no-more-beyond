@@ -43,7 +43,7 @@ export class Show {
   constructor({ root, el, rate, note, ship, calm, state, keep, sound, closed }) { Object.assign(this, { closed, sound, root, el, rate, note, ship, calm, S: state, keep }); this.job = 0; this.stills = new Map(); this.skies = new Map(); this.purges = new Set(); this.t = 0; this.play = !calm; this.size = 1; this.times = []; this.pictures = true; this.bare = new Set(); /* versions with no picture file */ this.settle(); new ResizeObserver(() => { for (const x of this.root.querySelectorAll('.flat')) this.fit(x, x.parentNode); }).observe(root); }
 
   async open(group) {
-    this.group = group; this.on = true; EASE.off = true; LEVEL.lite = !!this.lite; if (this.gov) this.apply(); if (!this.hz) { this.hz = 16.7; screenTime().then((ms) => { this.hz = ms; if (!this.gov.proved) this.gov.set(ms); }); } const list = (await load()).filter((e) => e.group === group); if (!this.on || this.group !== group) return; this.list = list; const s = (this.S.show ??= {}); this.e = list.find((e) => e.id === s[group]) || list[0]; this.id = null; this.build();
+    this.group = group; this.on = true; EASE.off = true; LEVEL.lite = !!this.lite; if (this.gov) this.apply(); if (!this.hz) { this.hz = 16.7; screenTime().then((ms) => { this.hz = ms; if (!this.gov.proved) this.gov.set(ms); this.gov.seen = ms; }); } const list = (await load()).filter((e) => e.group === group); if (!this.on || this.group !== group) return; this.list = list; const s = (this.S.show ??= {}); this.e = list.find((e) => e.id === s[group]) || list[0]; this.id = null; this.build();
   }
   close() { this.on = false; LEVEL.value = EASE.value = 1; LEVEL.lite = false; EASE.off = false; this.job++; this.drop(); for (const f of this.purges) f(); this.clean(); this.closed?.(); if (this.R) { this.k = null; this.C.setSize(4, 4); this.R.setSize(4, 4, false); } }
   clean() { for (const q of this.skies.values()) q.free(); this.skies.clear(); }
@@ -102,7 +102,7 @@ export class Show {
   // the page calls this on every picture of the screen
   frame(ms) { try { this.tick(ms); } catch (x) { this.fail(`el-${this.e?.id}-${this.id}`, x); } }
   tick(ms) {
-    if (!this.on || document.hidden) return; const from = performance.now(), v = this.view; if (!v) return; this.sound?.at(this.t, this.play); const dt = Math.min(ms, 100) / 1000, w = this.face.clientWidth, h = this.face.clientHeight; if (!w) return;
+    if (!this.on || document.hidden) return; const from = performance.now(), v = this.view; if (!v || !this.play) { const l = this.quiet ??= []; l.push(ms); if (l.length > 20) { this.gov.idle(l.sort((a, b) => a - b)[10]); this.quiet = []; } } else this.quiet = null; if (!v) return; if (this.lite && this.n % 60 === 30) lighten(this.scenes); /* ships that came later */ this.sound?.at(this.t, this.play); const dt = Math.min(ms, 100) / 1000, w = this.face.clientWidth, h = this.face.clientHeight; if (!w) return;
     if (this.w !== w || this.h !== h) { this.w = w; this.h = h; if (v.el) this.fit(v.el, this.face); this.dirty = true; } if (this.play) { this.t += dt; if (v.loop && this.t > v.loop) this.t = 0; v.step(this.t, dt); } else if (!this.dirty) return; else v.step(this.t, 0); const calm = !!v.rest; if (calm && !this.dirty && this.sharp) return; this.sharp = calm; /* nothing moves: one last picture with all its pixels, then the graphics card has no work */ this.dirty = false;
     // the picture keeps its 16:9 shape. Fewer pixels when the screen cannot follow, at most 4K
     if (v.scene) { this.R.shadowMap.autoUpdate = this.n++ % (this.play ? this.gov.now.shadow - 1 : 1) === 0; /* shadows every second picture */ const s = Math.min(w / 16, h / 9), a = Math.floor(s * 16), b = Math.floor(s * 9), dpr = Math.min(devicePixelRatio || 1, 3840 / a); Object.assign(this.R.domElement.style, { width: `${a}px`, height: `${b}px`, left: `${(w - a) / 2}px`, top: `${(h - b) / 2}px` }); this.draw(v, a, b, dpr * (calm ? 1 : this.size)); }
@@ -110,7 +110,7 @@ export class Show {
   // light: hulls, shadows and glow for a weak computer. It stays for the film, because each change makes programs. A new film tries the full picture one time more; after the second time it stays light for this visit, and the next visit starts light
   goLite() { if (this.lite) return; this.lite = LEVEL.lite = true; this.lites = (this.lites || 0) + 1; this.S.lite = true; this.keep(); this.k = null; if (this.view?.scenes) lighten(this.view.scenes); }
   goFull() { this.lite = LEVEL.lite = this.S.lite = false; this.keep(); this.k = null; unlight(); }
-  apply() { const g = this.gov.now; if (g.lite) this.goLite(); else if (this.lite && this.gov.proved) { this.goFull(); this.lites = 0; } /* it was only a slow screen */ this.size = g.scale; LEVEL.value = g.level; EASE.value = 1; this.dirty = true;
+  apply() { const g = this.gov.now; if (g.lite) this.goLite(); else if (this.lite && this.gov.found) { this.goFull(); this.lites = 0; } /* it was only a slow screen */ this.gov.found = false; this.size = g.scale; LEVEL.value = g.level; EASE.value = 1; this.dirty = true;
   }
 }
 // the light level (lite.js): hulls with one texture read, no depth drawing before them, no shadows. Safe to call again: it changes only what is new
