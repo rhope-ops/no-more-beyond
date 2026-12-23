@@ -5,7 +5,7 @@
 import { pal, look as base } from './fleet-nmb.js';
 import { M } from './kit.js';
 import { U, C8, C12, SQ, CUT, sin, cos, abs, lerp, along, link, rod, bar, disc, pin, jet, limb, sheet, tubeOf } from './rig-kit.js';
-export { pal }; export const look = { ...base, wear: .02, panel: .4 };
+export { pal }; export const look = { ...base, wear: .02, panel: .4, sheen: 1 };
 export const langs = { P: ['Oversuits', 'One white pressure suit with gravity boots and a laser on a short arm, and a robot porter that walks beside it. The mining fit takes the ore apart; the boarding fit does the same to a ship.'] };
 const CER = [.17, .1, 0, 0], GRAPH = [.42, .55, 0, 0], FIT = [.75, .1, 0, 3], NEV = [.6, 0, .8, 0], ALIEN = [.24, .7, 0, 4], VIO = '#7d4df2', XEN = ['#3b2a63', '#2c2350', '#48337a', '#241d3e'], WHITE = ['#d6d6d1', '#cdcdc8', '#dcdcd7', '#c2c3be'], W0 = '#dcdcd7', DK = '#1d2126', J = '#3a4046';
 // a smooth shell round the line P, with half widths and depths R, and long panel lines on it: [t0, a0, t1, a1]

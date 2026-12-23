@@ -87,7 +87,7 @@ export class CongressPort {
     this.lamp = new T.PointLight('#ffdcae', 0, 0, 1.25); this.g.add(this.lamp); // the light that falls out of the slits of the place in view. One lamp, no shadow
     this.index = min(this.index, seats.length - 1); if (port.seats[this.index].state === 'free') this.index = max(0, port.seats.findIndex((x) => x.state === 'work')); this.update(); if (this.look !== 'all') this.aim(this.side()); return this.g;
   }
-  close() { if (!this.g) return; for (const m of [this.body, this.block, this.slits, this.lock, this.still, this.fly]) { m?.geometry.dispose(); if (!m?.userData.lent) m?.material.dispose(); m?.dispose?.(); } this.lock = this.van = null; this.g.removeFromParent(); this.g = null; }
+  close() { if (!this.g) return; for (const s of this.seats) s.v?.free?.(); this.van?.v?.free?.(); for (const m of [this.body, this.block, this.slits, this.lock, this.still, this.fly]) { m?.geometry.dispose(); if (!m?.userData.lent) m?.material.dispose(); m?.dispose?.(); } this.lock = this.van = null; this.g.removeFromParent(); this.g = null; }
 
   // finds the two faces on each side of a place and puts a slit in each
   survey(q) {

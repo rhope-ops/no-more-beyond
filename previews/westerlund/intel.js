@@ -1,0 +1,152 @@
+// What a faction knows about the fleets of the others, where it comes from, and what it does with it. Pure: no drawing, no page. Tests: intel.test.mjs. A war that uses it: intel-run.js.
+//
+//   clash(A, B, seed)            a fight of two fleets as a row of real duels of battle.js -> what is left of both, and the bouts
+//   witness(bout, k, last)       what the ship of side k really saw until second `last`
+//   bring(K, report, day)        a report comes home into the knowledge K of one faction
+//   believed(K, foe, day, r)     a ship of the enemy as this faction thinks it is
+//   answer(K, ship, day, r)      what the yard makes of it: a refit or a new ship
+//   chance(mine, theirs)         the odds of two fleets, from a memory of duels
+//   spot(site, fleet, eye, r)    what a watcher sees by the rules of sensors
+//
+// Fleet: { id, f, ships: [ship] }. Ship: { id, hull, packs: [one doctrine of PACKS, or none], wear: null | what the last fight left }. A fight always uses the true ships, a decision always the believed ones.
+// All fights run without the hull model (sims: false), in the odds and in the war, so both mean the same thing.
+import { Battle, plan, look, habit, STYLES, jet, power } from './battle.js';
+import { armed } from './shipdata.js';
+import { able } from './crew.js';
+import { PARTS, FIT } from './parts.js';
+import { block, field } from './field.js';
+import { ODDS } from './intel-odds.js';
+import { HABIT, HULLS, PACKS, STYLE, HALF, HOPDAYS, FOLLOW, COST, LOOK } from './intel-data.js';
+
+export const dice = (seed) => { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+export const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+export const draw = (l, w, r) => { const all = l.reduce((n, x) => n + w(x), 0); let x = r() * all; for (const q of l) if ((x -= w(q)) <= 0) return q; return l.at(-1); };
+const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), pick = (l, r) => l[Math.floor(r() * l.length)];
+
+// ---- a ship from its bare hull and its packs. Always one call of armed(), so nothing stacks
+const made = new Map();
+export function dress(hull, packs = [], r = null) {
+  const h = HULLS[hull], H = HABIT[h.fleet]; if (h.fleet === 'any') return h; if (H.any) return armed(h, H, r || (() => 0)); // nobody refits a Xenoform ship, and it is another one in each fight
+  const key = `${hull}|${[...packs].sort()}`; if (made.has(key)) return made.get(key);
+  const D = { ...H, fit: { ...H.fit }, add: [...(H.add || [])] }; for (const id of packs) { const P = PACKS[id]; for (const [k, v] of Object.entries(P.fit || {})) D.fit[k] = v; if (P.plate) D.plate = (D.plate || 1) * P.plate; if (P.thrust) D.thrust = (D.thrust || 1) * P.thrust; if (P.radiator && !D.cold) D.fit.radiator = (D.fit.radiator || 1) * P.radiator; if (P.decoy) D.fit.decoy = P.decoy; if (P.add && !D.add.includes(P.add)) D.add.push(P.add); }
+  const s = armed(h, D); made.set(key, s); return s;
+}
+export const size = (ship) => HULLS[ship.hull].cls;
+export const tonnes = (ship) => dress(ship.hull, ship.packs).tonnes;
+// which packs a hull can take in this style. A pack is not offered where the part is not there to grow
+export const offers = (f, hull, S = STYLE[f]) => Object.keys(PACKS).filter((p) => !S.never.includes(p) && HULLS[hull].cls >= (PACKS[p].least || 0) && !(PACKS[p].add && HABIT[f].add?.includes(PACKS[p].add)) && !(p === 'cold' && HABIT[f].cold) && Object.entries(PACKS[p].fit).every(([k, v]) => v <= 1 || [hull, type(hull)].every((h) => HULLS[h].parts.some((q) => q.arm === k || q.kind === k)))); // also not where the type that the staff tests has no such part
+
+// ---- one duel. The wear of an earlier fight is set before the first turn; heat and batteries recover between two fights
+const wearOf = (S) => ({ parts: S.P.map((p) => [p.ok, p.hurt, p.stock, p.tiles && [...p.tiles]]), crew: S.crew.map((m) => (m.state === 'dead' ? 2 : m.state === 'hurt' || m.state === 'down' && m.wake === Infinity ? 1 : 0)), pods: S.pods });
+function putOn(S, w) { S.P.forEach((p, i) => { const [ok, hurt, stock, tiles] = w.parts[i]; if (!ok) { p.ok = false; p.hurt = 1; p.cap = p.store = p.stock = 0; } else { p.hurt = hurt; p.stock = stock; } if (tiles) p.tiles = new Map(tiles); }); S.crew.forEach((m, i) => { if (w.crew[i]) m.state = w.crew[i] === 2 ? 'dead' : 'hurt'; }); S.pods = w.pods; S.on = S.P.some((p) => p.kind === 'shield' && p.ok); S.batt = sum(S.P, (p) => (p.ok && p.kind === 'battery' ? p.T.hold * p.share : 0)) * 1e6; }
+// how a ship fights: by the plan of its doctrine, or by the habit of its people. What it calls a victory and when it leaves stays with its people
+export function ways(x, r) { if (HULLS[x.hull].fleet === 'any') return STYLES.full; const H = HABIT[HULLS[x.hull].fleet], P = PACKS[x.packs?.[0]]; return P && r() < FOLLOW ? { board: H.wants === 'ship', ...P.plan, wants: H.wants, leaves: H.leaves } : habit(H, r); }
+export function bout(a, b, seed, { log = false, turns = 14, d } = {}) {
+  const r = dice(seed * 31 + 7), ships = [a, b].map((x) => dress(x.hull, x.packs, r)), styles = [a, b].map((x) => ways(x, r)), B = new Battle(ships, { seed, sims: false, record: log, d: d ?? 12000 + r() * 40000 }), D = [B.d];
+  [a, b].forEach((x, k) => x.wear && putOn(B.sides[k], x.wear)); B.first = B.sides.map((S) => B.energy(S));
+  while (!B.over && B.turns < turns) { B.turn([0, 1].map((k) => plan(look(B, k), styles[k], B.mind[k]))); D.push(B.d); } return { B, D, ships: [a, b], how: B.over?.how || 'time', winner: B.over?.winner ?? null, t: B.t };
+}
+
+// ---- a fight of two fleets. battle.js knows two ships, so a fleet fight is a row of duels: pairs of one size first, then the small ones go at a big one in turn
+// what happens to the beaten ship: it left (free), it was boarded (taken), its people left it or are down (lost), or it has no weapon (it stays, and belongs to whoever holds the field)
+const OUT = { leaves: 'free', 'breaks off': 'free', capture: 'taken', abandoned: 'lost', crew: 'lost', arms: 'silent', both: 'silent' };
+// each ship of the larger fleet takes the enemy that fits its size best and has the fewest others on it. So numbers count: a ship can meet two or three in one round, one after the other
+const target = (x, foes, busy) => foes.reduce((m, y) => { const c = (busy.get(y) || 0) * 2 + Math.abs(size(x) - size(y)) * 1.5 + (size(y) > size(x) ? .7 : 0); return !m || c < m[0] ? [c, y] : m; }, null)?.[1];
+// each: what one pair does -> { winner, how }. The odds and the war use the same frame
+function frame(A, B, each, r, rounds = 2) {
+  const st = new Map(), met = new Map(), up = (F) => F.ships.filter((s) => !st.has(s)), gone = (F) => F.ships.filter((s) => ['taken', 'lost', 'silent'].includes(st.get(s))).length, quit = [false, false];
+  for (let n = 0; n < rounds; n++) { const a = up(A), b = up(B); if (!a.length || !b.length || quit[0] || quit[1]) break; const flip = b.length > a.length, busy = new Map(); for (const u of [...(flip ? b : a)].sort((x, y) => size(y) - size(x))) { if (st.has(u)) continue; const v = target(u, up(flip ? A : B), busy); if (!v) break; busy.set(v, (busy.get(v) || 0) + 1); const [x, y] = flip ? [v, u] : [u, v], q = each(x, y, met.get(x) || 0, met.get(y) || 0); met.set(x, (met.get(x) || 0) + 1); met.set(y, (met.get(y) || 0) + 1); if (q.how === 'both') { st.set(x, 'silent'); st.set(y, 'silent'); } else if (q.winner != null) st.set(q.winner ? x : y, OUT[q.how] || 'free'); } for (const [k, F] of [[0, A], [1, B]]) quit[k] = gone(F) / F.ships.length > STYLE[F.f].nerve; }
+  const left = [quit[0] ? 0 : up(A).length, quit[1] ? 0 : up(B).length], hold = left[0] && !left[1] ? 0 : left[1] && !left[0] ? 1 : left[0] && left[1] ? (left[0] === left[1] ? null : left[0] > left[1] ? 0 : 1) : null;
+  for (const [k, F] of [[0, A], [1, B]]) for (const s of F.ships) if (st.get(s) === 'silent') st.set(s, hold === k || hold == null ? 'free' : 'taken'); return { st, hold, left };
+}
+export function clash(A, B, seed) {
+  const bouts = [], last = new Map(), R = frame(A, B, (x, y) => { const q = bout(x, y, seed * 101 + bouts.length * 7, { log: true }); q.pair = [x, y]; bouts.push(q); x.wear = wearOf(q.B.sides[0]); y.wear = wearOf(q.B.sides[1]); last.set(x, q); last.set(y, q); return q; }, dice(seed));
+  return { ...R, bouts, last, fate: (s) => R.st.get(s) || 'free' };
+}
+
+// ---- the odds of two ships: the share that a wins against b in N real duels. The staff tests a type, not one hull: ships of one faction and size have the same mass of parts, so the first hull of the size stands for all of them
+// All the usual questions are fought once by intel-odds.mjs and kept in intel-odds.js. A question that is not in the table is fought at once
+const first = {}; for (const h of Object.values(HULLS)) first[h.fleet + h.cls] ??= h.id; export const type = (h) => first[HULLS[h].fleet + HULLS[h].cls];
+const memo = new Map(); export const SPENT = { duels: 0 }, N = 12;
+const name = (x) => `${type(x.hull)}|${(x.packs || [])[0] || ''}`;
+export function wins(a, b, n = N) { const base = hash(`${name(a)}#${name(b)}`) % 99991; const w = [0, 0, 0]; for (let i = 0; i < n; i++) { const s = i % 2, l = [a, b].map((z) => ({ hull: type(z.hull), packs: z.packs })), X = bout(...(s ? [l[1], l[0]] : l), base + i); SPENT.duels++; if (X.how === 'both') w[2]++; else if (X.winner != null) { w[(X.winner ^ s) === 0 ? 0 : 1]++; if (OUT[X.how] !== 'free') w[2]++; } } return w; } // fights that a won, that b won, and fights in which a ship was lost
+export function record(a, b) { const p = name(a), q = name(b); let w = memo.get(`${p}#${q}`); if (!w) { const back = memo.get(`${q}#${p}`); w = back ? [back[1], back[0], back[2]] : p === q ? [N / 2, N / 2, N / 3] : p < q ? wins(a, b) : (([x, y, z]) => [y, x, z])(wins(b, a)); /* one order, so the answer does not depend on who asks first */ memo.set(`${p}#${q}`, w); } return w; }
+export const odds = (a, b) => { const [w, l] = record(a, b); return (w + (N - w - l) / 2) / N; };
+// the questions of the table, always in the same order: each type with each pack against each type of the others
+export function questions() { const l = [], F = Object.keys(STYLE).filter((f) => f !== 'xft'), T = (f, c) => { const h = first[f + c]; return [[], ...offers(f, h).map((p) => [p])].map((packs) => ({ hull: h, packs })); }; for (const c of [0, 1, 2]) for (let i = 0; i < F.length; i++) for (let j = 0; j < F.length; j++) { if (i === j) continue; if (i < j) for (const a of T(F[i], c)) for (const b of T(F[j], c)) l.push([a, b]); } for (const c of [0, 1, 2]) for (const f of F) for (const a of T(f, c)) l.push([a, { hull: `any-${c}`, packs: [] }]); return l; }
+{ const Q = ODDS ? questions() : []; if (Q.length * 3 === ODDS.length) Q.forEach(([a, b], i) => memo.set(`${name(a)}#${name(b)}`, [0, 1, 2].map((k) => parseInt(ODDS[i * 3 + k], 36)))); }
+// the odds of two fleets: the same frame as clash(), with the memory in place of the duels
+const TIRED = .6; // sample: what is left of the odds of a ship after each earlier duel in the same fight. In the real fight the damage itself does this
+export function chance(A, B, seed = 1, n = 60) { const r = dice(seed * 13 + 5); let w = 0; for (let i = 0; i < n; i++) { const R = frame(A, B, (x, y, tx, ty) => { if (size(x) !== size(y)) return { winner: size(x) > size(y) ? 0 : 1, how: r() < .5 ? 'leaves' : 'capture' }; const [a0, b0, dead] = record(x, y), k = a0 * TIRED ** tx + b0 * TIRED ** ty, all = a0 + b0, a = k ? all * a0 * TIRED ** tx / k : 0, b = all - a, q = r() * N; return q > a + b ? { winner: null, how: 'time' } : { winner: q < a ? 0 : 1, how: r() * Math.max(1, a + b) < dead ? 'capture' : 'leaves' }; }, r); w += R.hold === 0 ? 1 : R.hold == null ? .5 : 0; } return w / n; }
+
+// ---- what one ship saw. From each kind of event only what an eye outside or a sailor inside can know. No damage of the enemy, no crew, no name of a part
+// obs: { cls, len, tonnes, missiles, cutters, slug (MJ), guns, light, dose, pulse (MW), lance, flak, store (MJ), boards, tactic, left, own: { arm: [sent, worked] }, broke: { arm: parts that we lost to it }, t } ; a value that nobody saw is null
+export function witness(q, k, last = Infinity) {
+  const { B, D } = q, S = B.sides[k], F = B.sides[1 - k], log = B.log.filter((e) => e.t <= last), foe = (kind, f = () => true) => log.filter((e) => e.side === 1 - k && e.kind === kind && f(e)), mine = (kind, f = () => true) => log.filter((e) => e.side === k && e.kind === kind && f(e)), r = dice(B.seed * 17 + k), blur = (x, e) => x * (1 + (r() - .5) * 2 * e), end = Math.min(last, B.t), wit = S.sensors.some((p) => p.ok) ? .1 : .3;
+  const shot = foe('launch', (e) => e.what === 'slug'), lit = (arm) => { const g = new Set(foe('beam', (e) => e.on && e.arm === arm).map((e) => e.gun)); return g.size ? blur(sum([...g], (i) => F.P[i].light), wit) : null; }, many = (what) => foe('launch', (e) => e.what === what).length;
+  const slugs = new Set(shot.map((e) => e.from)), hit = shot.length ? blur(Math.max(...[...slugs].map((i) => F.P[i].shot.J)) / 1e6, wit) : null; // the flash of a slug on the shield or the plate gives its energy
+  const own = {}, note = (arm, ok) => { const o = (own[arm] ??= [0, 0]); o[0]++; if (ok) o[1]++; }; for (const e of foe('impact')) note(e.what, true); for (const e of [...foe('stopped'), ...foe('flak'), ...foe('miss'), ...foe('decoyed')]) note(e.what, false);
+  const broke = {}; for (const e of mine('lost')) { const p = F.P[e.by], a = p ? p.arm || (p.kind === 'missiles' ? 'missile' : null) : e.by === -1 ? 'boarders' : null; if (a) broke[a] = (broke[a] || 0) + 1; } // what flew at us, and what broke
+  const down = foe('shield', (e) => !e.on && e.why === 'full')[0], stopped = foe('stopped', (e) => e.by === 'shield' && (!down || e.t <= down.t)), store = down && stopped.length ? blur(sum(stopped, (e) => e.J || 0) / 1e6, wit * 2) : null;
+  const turns = clamp(Math.floor(end / 10), 0, D.length - 1), way = turns ? (D[0] - D[turns]) / (turns * 10) : 0, came = many('missile') + many('cutter'), killed = foe('flak').length, sent = mine('launch', (e) => e.what !== 'slug').length;
+  return { cls: F.ship.cls, len: F.ship.len, hull: F.ship.id, tonnes: blur(F.ship.tonnes, wit * 1.5), missiles: came || null, cutters: many('cutter') > 0, slug: hit, guns: slugs.size || null, light: lit('laser'), dose: lit('beam'), pulse: lit('emp'), lance: lit('lance'), flak: sent > 5 ? killed / sent : null, store, boards: many('ram') + many('pod'), tactic: way > 120 ? 'close' : way < -80 ? 'away' : 'stand', left: q.winner === k && /leaves|breaks/.test(q.how) && end >= q.t, own, broke, t: end };
+}
+// The staff at home compares what was seen with what the ships of this enemy can carry. It takes the pack that fits best. What was not seen says nothing, so the staff can be wrong
+const traits = new Map();
+export function trait(hull, packs) { const key = `${hull}|${[...packs].sort()}`; if (traits.has(key)) return traits.get(key); const s = dress(hull, packs), of = (arm) => sum(s.parts.filter((p) => p.arm === arm), (p) => (PARTS[p.part].beam || 0) * p.share), rails = s.parts.filter((p) => p.arm === 'rail'), T = { tonnes: s.tonnes, missiles: sum(s.parts.filter((p) => p.kind === 'missiles'), (p) => Math.round(PARTS[p.part].load * p.share)), slug: rails.length ? Math.max(...rails.map((p) => PARTS[p.part].mw * p.share * 5)) : 0, light: of('laser'), dose: of('beam'), pulse: of('emp'), store: sum(s.parts.filter((p) => p.kind === 'shield'), (p) => PARTS[p.part].store * p.share), rate: sum(s.parts.filter((p) => p.kind === 'flak'), (p) => p.share) }; traits.set(key, T); return T; }
+export function guess(f, o) {
+  if (HABIT[f].any) return []; const near = (a, b) => Math.abs(Math.log((a + 1) / (b + 1))), sets = [[], ...offers(f, o.hull).map((p) => [p])]; let best = null, low = Infinity;
+  for (const s of sets) { const T = trait(o.hull, s); let e = .12 * s.length; e += near(o.tonnes, T.tonnes) * 2; for (const k of ['slug', 'light', 'dose', 'pulse', 'store']) if (o[k] != null) e += near(o[k], T[k]); if (o.missiles != null) e += o.missiles > T.missiles ? near(o.missiles, T.missiles) * 2 : near(o.missiles, T.missiles) * (o.t > 40 ? .8 : .3); else if (o.t > 40 && T.missiles) e += .3; if (o.t > 40) for (const k of ['light', 'dose']) if (o[k] == null && T[k] > 1) e += .15; /* a long look that shows no missile says something too */ if (o.flak != null) e += Math.abs(o.flak - clamp(T.rate * .35, 0, .9)) * .6; const P = PACKS[s[0]]?.plan || HABIT[f].plan; if (o.tactic !== 'stand' || P.near || P.away) e += (P.near ? 'close' : P.away ? 'away' : 'stand') === o.tactic ? 0 : .5; if (e < low) { low = e; best = s; } } return best;
+}
+
+// ---- the knowledge of one faction. K: { f, about: { foe: [note] }, missing: [], fleets: Map(id -> last look) }
+// note: { d (day it was seen), conf, src, by, hull, packs, tactic, obs }
+export const mind = (f) => ({ f, about: {}, missing: [], fleets: new Map(), heard: new Set() });
+export const weight = (n, day) => n.conf * 2 ** (-(day - n.d) / HALF);
+// report: { id, about, src: ship | pod | message | mind | look | bought | trail | caught, d, conf, seen: [obs], fleet: { id, site, to, ships, shape } }
+export function bring(K, R, day) {
+  if (K.heard.has(R.id)) return false; K.heard.add(R.id); const l = (K.about[R.about] ??= []);
+  for (const o of R.seen || []) l.push({ d: R.d, conf: R.conf, src: R.src, hull: o.hull, packs: guess(R.about, o), tactic: o.tactic, obs: o, id: R.id });
+  for (const o of R.own || []) l.push({ d: R.d, conf: R.conf, src: R.src, hull: o.hull, packs: [...o.packs], tactic: 'stand', obs: null, id: R.id }); // prisoners tell what they flew
+  if (R.fleet) { const was = K.fleets.get(R.fleet.id), clear = was && Math.abs(was.d - R.d) < HOPDAYS && was.site !== R.fleet.site && was.to !== R.fleet.site && R.fleet.to !== was.site; let conf = R.conf; if (clear) { conf *= .5; was.conf *= .5; } /* one fleet cannot be at two places: one of them is a trick, and nobody knows which */ if (!was || R.d >= was.d) K.fleets.set(R.fleet.id, { ...R.fleet, about: R.about, d: R.d, conf, src: R.src }); }
+  if (l.length > 60) l.splice(0, l.length - 60); K.last = day; return true;
+}
+export const lose = (K, m) => K.missing.push(m); // { d, fleet, site, foe: null }: a fleet that does not answer. Nobody knows why
+// One ship of the enemy as K thinks it is. An unknown average ship stands against the reports; trust says how fast the reports win
+const usual = (f, cls) => Object.keys(HULLS).filter((h) => HULLS[h].fleet === f && HULLS[h].cls === cls);
+export function believed(K, foe, day, r, cls = null) {
+  const l = (K.about[foe] || []).filter((n) => (cls == null || HULLS[n.hull].cls === cls)), all = sum(l, (n) => weight(n, day)) * (STYLE[K.f]?.trust ?? 1), base = 1; if (l.length && r() < all / (all + base)) { const n = draw(l, (x) => weight(x, day), r); return { hull: n.hull, packs: n.packs, from: n.id }; }
+  return { hull: `any-${cls ?? 1}`, packs: [], from: null };
+}
+// for the page: the shares of packs that K sees in this enemy, with the weight behind them
+export function picture(K, foe, day) { const l = K.about[foe] || [], all = sum(l, (n) => weight(n, day)), has = {}, way = {}; for (const n of l) { const w = weight(n, day) / (all || 1); for (const p of n.packs) has[p] = (has[p] || 0) + w; way[n.tactic] = (way[n.tactic] || 0) + w; } return { foe, weight: all, notes: l.length, last: l.length ? Math.max(...l.map((n) => n.d)) : null, packs: has, tactics: way }; }
+
+// ---- the answer of the staff and the yard. Which enemy counts most: the one that hurt us last
+export const threat = (K, foes, day) => Object.fromEntries(foes.map((f) => [f, .15 + sum(K.about[f] || [], (n) => weight(n, day) * (sum(Object.values(n.obs?.broke || {}), (x) => x) ? 1.5 : 1))]));
+export const price = (ship) => { const s = dress(ship.hull, ship.packs); return { metal: s.tonnes * COST.tonne, nev: sum(s.parts, (p) => (PARTS[p.part]?.nev || 0) * (p.share || 0)) / 1000 }; };
+export const work = (f, ship, fresh) => Math.max(1, Math.round((fresh ? COST.build : COST.work)[size(ship)] / STYLE[f].fast));
+// ship: the ship that gets a refit, or null for a new one of size cls. purse: { metal, nev }. style: another taste than that of the faction (a test). Gives { hull, packs, metal, nev, days, says } or null: nothing is better, or nothing can be paid
+export function answer(K, { ship = null, cls = null, foes, day, purse, r, style = STYLE[K.f], tries = 4, draws = 5 }) {
+  const f = K.f, T = threat(K, foes, day), c = ship ? size(ship) : cls, against = Array.from({ length: draws }, () => { const e = draw(foes, (x) => T[x], r); return { e, ...believed(K, e, day, r, c) }; }).filter((x) => HULLS[x.hull].cls === c); if (!against.length) return null;
+  const hulls = ship ? [ship.hull] : usual(f, c), opts = []; for (const h of hulls) { const l = offers(f, h, style); opts.push({ hull: h, packs: ship ? ship.packs : [] }); for (const p of l) if (!ship?.packs.includes(p)) opts.push({ hull: h, packs: [p], p }); }
+  const keep = opts.shift(), some = []; for (let i = 0; i < tries && opts.length; i++) { const q = draw(opts, (o) => .15 + (style.likes[o.p] || 0), r); opts.splice(opts.indexOf(q), 1); some.push(q); } // the staff has time for a few drawings only
+  const full = price(keep), score = (o) => { const p = price(o), more = ship ? p.metal * COST.refit + Math.max(0, p.metal - full.metal) : p.metal; o.win = sum(against, (e) => odds(o, { hull: e.hull, packs: e.packs })) / against.length; o.metal = more; o.nev = ship ? Math.max(0, p.nev - full.nev) : p.nev; return o.win + .15 * (style.likes[o.p] || 0) + .1 * r() - .3 * Math.max(0, p.metal / full.metal - 1); };
+  const base = score(keep) + (ship ? .08 : 0), l = [...(ship ? [] : [[keep, base]]), ...some.map((o) => [o, score(o)])].filter(([o, s]) => o.metal <= purse.metal && o.nev <= purse.nev && (!ship || s > base)).sort((a, b) => b[1] - a[1]); if (!l.length) return null; const [best] = l[0], main = draw(against, () => 1, r).e;
+  return { hull: best.hull, packs: best.packs, pack: best.p || null, metal: best.metal, nev: best.nev, days: work(f, best, !ship), win: best.win, was: keep.win, foe: main, from: [...new Set(against.map((x) => x.from).filter(Boolean))] };
+}
+// ---- sensors. eye: { sees: m of its sensor (parts.js), at: [x, z] m from the middle of the site }. The range holds for a ship that gives off LOOK.warm; law: it goes with the root of the heat. A ship with ice in place of radiators keeps its heat, so it is seen from much nearer
+export const glow = (ship) => { const s = dress(ship.hull, ship.packs), ice = s.parts.some((p) => p.kind === 'cold'); return sum(s.parts.filter((p) => p.kind === 'reactor'), (p) => PARTS[p.part].heat * p.share) * 1e6 * (ice ? .04 : 1); };
+// site: { rocks: field, dust 0..1 }. at: where the fleet stands. Gives null or { ships: [obs-like], conf, near, shape }
+export function spot(site, fleet, eye, at, r) {
+  const d = Math.hypot(at[0] - eye.at[0], at[1] - eye.at[1]); if (block(site.rocks, [eye.at[0], 0, eye.at[1]], [at[0], 0, at[1]])) return null; const thin = 1 - .8 * site.dust, seen = fleet.ships.filter((s) => d < eye.sees * thin * Math.sqrt(glow(s) / LOOK.warm)); if (!seen.length) return null; const near = d < LOOK.near * thin * (eye.sees > 5e5 ? 6 : 1), conf = clamp(.9 - .5 * d / (eye.sees * thin), .25, .9);
+  let ships = seen.map((s) => (near ? { hull: s.hull, packs: s.packs.filter(() => r() < .8) } : { hull: s.hull, packs: null })), trick = false; if (fleet.mask && !(near && r() < .5)) { ships = fleet.mask === 'more' ? [...ships, ...ships.map((s) => ({ ...s }))].slice(0, 8) : ships.slice(0, Math.max(1, Math.floor(ships.length / 2))); trick = true; } return { ships, conf, near, trick };
+}
+export const rocks = (n, seed) => { const r = dice(seed * 77 + 3); return field(Array.from({ length: n }, () => { const a = r() * 6.283, d = 9000 + r() * 60000, R = 2500 + r() * 5500; return { balls: [[Math.cos(a) * d, 0, Math.sin(a) * d, R]] }; })); };
+// ---- shall we go? me: our fleet. it: the last look in K. Only believed ships go in
+export function think(ships, K, foe, day, r) { return ships.map((s) => { if (s.packs) return { id: s.id, hull: s.hull, packs: s.packs }; const b = believed(K, foe, day, r, HULLS[s.hull].cls); return { id: s.id, hull: b.from ? s.hull : b.hull, packs: b.packs }; }); }
+export const fuel = (fleet, hops) => sum(fleet.ships, (s) => tonnes(s)) * COST.nev * COST.hop * hops / 8;
+export function hunt(K, me, it, { hops, back, there, day, nev, r }) {
+  const S = STYLE[K.f], need = fuel(me, hops + back), no = (why) => ({ go: false, why, need }); if (it.conf < .2) return no('The picture is too weak'); if (there == null) return no('We cannot be there in time'); if (need > nev) return no('Not enough nevenite');
+  const foe = { f: it.about, ships: think(it.ships, K, it.about, day, r) }, p = chance(me, foe, day + 1), prize = sum(foe.ships, (s) => price(s).metal) / 100, dare = S.courage - Math.min(.12, prize * .02) + (1 - it.conf) * .1; return p >= dare ? { go: true, p, need, prize, dare } : { ...no('The odds are bad'), p, dare };
+}
+export { FIT, power, jet, able, pick };

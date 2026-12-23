@@ -1,4 +1,4 @@
-// Extrasolar Union, the mining ship in the new shape: a flat wedge over an open hall, and two armoured prongs that carry the lasers. People do all the work, so each laser has a cab with a person in it. new-exu.js puts it into set P.
+// Extrasolar Union, the mining ship in the new shape: a flat wedge over an open hall, and two armoured prongs that carry the lasers. People do all the work, so a person works each laser, in a low armoured post that grows out of the prong. new-exu.js puts it into set P.
 import { M } from './kit.js';
 import { CH, chisel, cheek, drives, seat, vane, conn, jets, bar, hull, top, ports } from './hull-exu.js';
 import { cab, TONE, LIT } from './new-exu-roles.js';

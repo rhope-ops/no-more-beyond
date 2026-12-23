@@ -5,7 +5,7 @@
 //   fx.flame(p, d, { r, dur }), fx.sparks(p, d, { n, v })
 //   fx.follow(ship)                         a ship with a damage simulation: its hits, fires, vents and broken metal use these effects, and the old ones are hidden
 //   fx.step(w), fx.clear(), fx.free()
-import { THREE, V, rn, ball, seedFx, Motes, Scrap, Lamps } from './fx-core.js';
+import { THREE, V, rn, ball, seedFx, Motes, Scrap, Lamps, EASE } from './fx-core.js';
 import { Gas } from './fx-gas.js';
 import { Blasts } from './fx-blast.js';
 import { hotHull } from './fx-fire.js';
@@ -14,6 +14,8 @@ import { finer } from './fx-fine.js';
 import { skin } from './fx-shield.js';
 import { rod } from './fx-beam.js';
 import { Folds } from './fx-space.js';
+import { solidShip } from './fx-bounce.js';
+import { body as rigid } from './collide.js';
 
 const A = V(), B = V(), C = V(), D = V(), N0 = V(), M = new THREE.Matrix4(), NONE = {}, AIR = [.8, .88, 1], ROT = new THREE.Quaternion();
 export class FX {
@@ -34,16 +36,21 @@ export class FX {
   // a reactor: a hard white-blue heart, a fast uneven shell, then a red cloud that stays for a long time. r: about half of the width of the ship's hull, 80 to 200
   reactor(p, r, o = NONE) { this.blast(p, r, { grow: 6.5, life: 9, heat: 2.8, shell: 1.7, dust: 1.7, gain: .9, pace: 3, cool: 2.6, glare: 1.1, tint: [1, .95, .9], sparks: 420, scrap: 40, ...o }); this.blasts.spawn(p, r * .62, { heat: 3.6, grow: 3.4, life: 2, dust: 0, gas: .8, shell: .4, cool: 2.6, tint: [.5, .7, 1.25] }); }
   // ---------- a ship of show-damage-kit.js (Actor: u, G, sim, now, cell, world)
-  follow(a) { this.ships.push({ a, sim: null, ev: [], jets: [], t: 0 }); hotHull(a.G); return this; }
+  follow(a) { this.ships.push({ a, sim: null, ev: [], jets: [], t: 0 }); this.solids.add(solidShip(a.G, a.u, true)); hotHull(a.G); return this; }
+  // what flying pieces bounce off. A ship that only plays a part: solids.add(solidShip(group, userData of the model))
+  get solids() { return this.scrap.solids; }
   // a new round of the simulation: listen to it from its first shot on
-  hook() { for (const s of this.ships) { const S = s.a.sim; if (!S || s.sim === S) continue; s.sim = S; s.jets.length = s.ev.length = 0; s.t = 0; hotHull(s.a.G); const push = S.fx.push, note = (q) => { if (s.ev.length < 40) s.ev.push({ kind: q.kind, p: [...q.p], r: q.r, line: q.line, v: q.v ? [...q.v] : null }); }; S.fx.forEach(note); /* a shot that came before the first look */ S.fx.push = function (...e) { e.forEach(note); return push.apply(this, e); }; } }
+  hook() { for (const s of this.ships) { const S = s.a.sim; if (!S || s.sim === S) continue; s.sim = S; s.jets.length = s.ev.length = 0; s.t = 0; hotHull(s.a.G); const push = S.fx.push, note = (q) => { if (s.ev.length < 40) s.ev.push({ kind: q.kind, p: [...q.p], r: q.r, line: q.line, v: q.v ? [...q.v] : null }); }; S.fx.forEach(note); /* a shot that came before the first look */ S.fx.push = function (...e) { e.forEach(note); return push.apply(this, e); }; this.meet(s, S); } }
+  // Each ship has a space of its own for its wreck pieces (collide.js). The other ships stand in it as fixed balls, so a piece bounces off them too. Only as long as both ships stay where they are: a ship that a film moves goes out of it
+  meet(s, S) { s.walls = []; if (!S.world || this.solids.list.length < 2) return; s.a.G.updateMatrixWorld(true); const m = s.a.G.matrixWorld.elements, b = s.a.u.box; if (!b) return; for (const { of, balls } of this.solids.others(m, { lo: b.min.toArray(), hi: b.max.toArray() })) { const wall = rigid({ balls, m: 1e9, p: [0, 1, 2].map((k) => { let v = 0, c = 0; for (const q of balls) { v += q.r ** 3; c += q.p[k] * q.r ** 3; } return c / v; }), fixed: true }); S.world.add(wall); s.walls.push({ wall, of, m: [...m], n: [...of.matrix()] }); } }
+  apart(s) { const m = s.a.G.matrixWorld.elements, off = (a, b) => a.some((x, i) => Math.abs(x - b[i]) > (i > 11 ? .5 : .002)); s.walls = s.walls.filter((w) => { if (!off(w.m, m) && !off(w.n, w.of.matrix())) return true; s.sim.world?.remove(w.wall); return false; }); }
   // for each step of the simulation
-  tick(dw) { this.hook(); for (const s of this.ships) if (s.a.sim) this.ship(s, dw); if (dw <= 0) return; const w = this.w; for (const o of this.gas.l) { if (!o.on || !o.ice || w - o.at > o.dur) continue; const n = Math.min(12, o.ice * dw * o.gain + rn()); for (let i = 1; i <= n; i++) { ball(A).multiplyScalar(o.angle * .9 * rn()).add(o.d).normalize(); const q = o.v * (.25 + .7 * rn()); this.motes.ice(o.p.x, o.p.y, o.p.z, A.x * q, A.y * q, A.z * q, 3 + rn() * 6, o.iceSize * (.5 + rn()), 1, -rn() * dw); } } }
+  tick(dw) { this.hook(); for (const s of this.ships) if (s.a.sim) { if (s.walls?.length) this.apart(s); this.ship(s, dw); } if (dw <= 0) return; const w = this.w; for (const o of this.gas.l) { if (!o.on || !o.ice || w - o.at > o.dur) continue; const n = Math.min(12, o.ice * dw * o.gain + rn()); for (let i = 1; i <= n; i++) { ball(A).multiplyScalar(o.angle * .9 * rn()).add(o.d).normalize(); const q = o.v * (.25 + .7 * rn()); this.motes.ice(o.p.x, o.p.y, o.p.z, A.x * q, A.y * q, A.z * q, 3 + rn() * 6, o.iceSize * (.5 + rn()), 1, -rn() * dw); } } }
   // for films that are a pure function of time (fx-fine.js): fresh() before each picture, then gas.now(), blasts.now() and lamp()
   fresh() { this.gas.fresh(); this.blasts.fresh(); this.folds.fresh(); this.nw = 0; }
   lamp(p, k, r = 1, g = .75, b = .5) { if (this.nw > 11 || !(k > 0)) return; const o = this.wish[this.nw++] ??= { p: V(), k: 0, c: V() }; o.p.copy(p); o.k = k; o.c.set(r, g, b); }
   // for each picture
-  step(w) { this.clock.value = w; this.lamps.begin(); for (let i = 0; i < this.nw; i++) { const o = this.wish[i]; this.lamps.want(o.p, o.k, o.c.x, o.c.y, o.c.z); }
+  step(w) { EASE.step(performance.now(), this.blasts.l.some((o) => o.on) || this.gas.l.some((o) => o.on)); this.clock.value = w; this.lamps.begin(); for (let i = 0; i < this.nw; i++) { const o = this.wish[i]; this.lamps.want(o.p, o.k, o.c.x, o.c.y, o.c.z); }
     for (const { a } of this.ships) for (const x of a.G.children) if (x.isPoints || (x.isInstancedMesh && x.instanceMatrix.count === 260)) x.visible = false; // the old sparks and boxes of yard.js
     for (const o of this.gas.l) if (o.on && o.kind === 'fire' && w - o.at < o.dur) this.lamps.want(A.copy(o.p).addScaledVector(o.d, o.r * 5), o.r * o.r * 900 * (.75 + .25 * Math.sin(w * 31 + o.seed * 40) * Math.sin(w * 19.7 + o.seed * 9)), 1, .5, .2);
     this.blasts.step(w, this.lamps); this.gas.step(w); this.lamps.end(); this.motes.r.send(); this.scrap.send(); }
@@ -60,7 +67,7 @@ export class FX {
 }
 
 // makes a film of show-damage-kit.js (Film) use these effects. Call it last, before f.view(). The names boom, leak and air.put keep their form
-export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, fx = f.vfx = new FX(f.scene, f.cam, { sun: f.lights.sun, clock: air.m.uniforms.uW, ...o }), leaks = []; for (const a of f.ships) fx.follow(a);
+export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, fx = f.vfx = new FX(f.scene, f.cam, { sun: f.lights.sun, clock: air.m.uniforms.uW, ...o }), leaks = []; for (const a of f.ships) fx.follow(a); for (const c of f.extras || []) if (c.u?.parts) fx.solids.add(solidShip(c.g, c.u));
   f.boom = (p, r, q = NONE) => r >= 80 ? fx.reactor(p, r, { v: q.v }) : fx.blast(p, r, { v: q.v, sparks: Math.min(420, 40 + (q.embers ?? 60) * 1.3) });
   // the old call comes once for each step, so a call near the same place is the same jet
   f.leak = (p, d, n, { v = 40, s = 1.2, wide = .09, k = .11 } = NONE) => { let b = null, m = 36; for (const l of leaks) { if (!l.o.on || l.o.at !== l.at) continue; const q = l.o.p.distanceToSquared(p); if (q < m) { m = q; b = l.o; } } if (!b) { b = fx.leak(p, d, { r: s * .55, v: v * 1.6, angle: .16 + wide * 1.6, life: 2.4, amount: 34 * k * Math.min(2, .6 + n * .2) }); leaks.push({ o: b, at: b.at }); if (leaks.length > 26) leaks.shift(); } b.p.copy(p); b.d.copy(d).normalize(); b.dur = fx.w - b.at + .15; };
