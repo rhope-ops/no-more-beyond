@@ -5,6 +5,7 @@
 //   view.heard = []; then view.heard.push(['boom', .8, .2]) at the moment when it happens (name, level, place). The player empties the list on each picture.
 // A browser gives no sound before the first click or key. After that sound is on, and the button "Sound" switches it off; the page keeps the choice.
 import { BEAT, CUES, SHIP, one, read } from './sound-cues.js';
+import { clearTouches, fallen } from './sound-fight.js';
 
 const NONE = { c: [], l: [] }, VOICES = 12, KEEP = 70, LATE = .35, SAME = .08; // voices at one time, decoded files kept, seconds after which a missed cue stays silent, shortest pause between two equal sounds
 const DRIFT = [1, .965, 1.03, .985, 1.045, .95], near = (x, a, b) => Math.min(b, Math.max(a, x)), pick = (l) => (Array.isArray(l) ? l[Math.floor(Math.random() * l.length)] : l);
@@ -51,14 +52,15 @@ export class Sound {
     const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), v = { s, g, loop, f }; s.buffer = loop ? (q.ring ??= ring(c, q.b, BEAT[f.replace(/\.[AB]\./, '.')])) : q.b; s.loop = loop; s.playbackRate.value = rate ?? (loop || now - was > 6 ? 1 : DRIFT[this.turn++ % DRIFT.length]); p.pan.value = near(pan, -.85, .85); const L = level * (now - was < .3 ? .75 : 1);
     if (loop) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(L, now + .25); } else g.gain.value = L; s.connect(g).connect(p).connect(this.out); s.onended = () => { this.voices = this.voices.filter((x) => x !== v); p.disconnect(); }; s.start(); this.voices.push(v); if (until) this.fade(v, .12, until); return v;
   }
+  say(name, level = 1, pan = 0) { const f = one(name); if (f) this.play(f[0], level * f[1], pan); }
   fade(v, sec, after = 0) { const t = this.ctx.currentTime + after, g = v.g.gain; if (!after) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); this.voices = this.voices.filter((x) => x !== v); } else g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec); try { v.s.stop(t + sec + .01); } catch { /* it has stopped already */ } }
   hush(sec = .05) { this.beds.clear(); for (const q of this.files.values()) q.late = null; if (this.ctx) for (const v of [...this.voices]) this.fade(v, sec); }
 
   // ---------- films. The show room calls film() when a version opens, at() on every picture, stop() when it closes
-  film(key, view = {}) { this.stop(); this.key = key; this.view = view; this.list = view.cues ? read(view.cues) : CUES[key]; this.t = -1; this.next = 0; this.run = true; this.load(); this.power(); }
+  film(key, view = {}) { this.stop(); this.key = key; this.view = view; this.list = view.cues ? read(view.cues) : CUES[key]; clearTouches(); if (this.ctx) for (const n of view.names || []) { const f = one(n); if (f) this.get(f[0]); } this.t = -1; this.next = 0; this.run = true; this.load(); this.power(); }
   stop() { this.key = this.list = this.view = null; this.hush(); this.run = true; this.power(); }
   at(t, play) {
-    if (this.run !== play) { this.run = play; this.power(); } const q = this.list || NONE, said = this.view?.heard?.splice(0) || []; if (!this.ctx || !this.on || !play) { if (t < this.t) { this.hush(); this.next = 0; } this.t = t; return; }
+    if (this.run !== play) { this.run = play; this.power(); } const q = this.list || NONE, said = [...(this.view?.heard?.splice(0) || []), ...fallen()]; if (!this.ctx || !this.on || !play) { if (t < this.t) { this.hush(); this.next = 0; } this.t = t; return; }
     if (t < this.t - 1e-4) { this.hush(); this.next = 0; } for (const [n, level, pan] of said) { const f = one(n); if (f) this.play(f[0], (level ?? 1) * f[1], pan); }
     const c = q.c || []; if (this.next === 0) this.t = Math.min(this.t, t); this.t = t;
     while (this.next < c.length && c[this.next][0] <= t) { const [s, f, level, pan, sec] = c[this.next++]; if (t - s < LATE) this.play(f, level, pan, { until: sec }); }

@@ -1,4 +1,5 @@
 // Jovian Systems Navy: shipyards and defenses. A closed black stone, and lines of cold light where a door will be. Stores and weapons come out only when the doors open.
+import { fits as gunFits } from './gun-fit.js';
 import { M } from './kit.js';
 import { bar, upright, cool } from './works-exu.js';
 const U = Math.PI * 2, B = [.4, .45, 0, 1], S = [.32, .5, 0, 0], S0 = [.3, .5, 0, 1];
@@ -24,7 +25,7 @@ export const defences = {
     for (const [a, b] of [[60, 146], [150, 236], [240, 326]]) { const m = (a + b) / 2; k.box(m, -60, 0, b - a, 9, 112, 'hull', S0, { bevel: .8 }); k.mir((q) => { bar(q, m, -53, 30, b - a - 14, 6, 6, 'hull2', B); q.strut([a + 12, -56.4, 56.2], [b - 12, -56.4, 56.2], .4, 'fold', [1, 0, .8, 0], 4); if (b < 300) for (const x of [a + 14, b - 14]) { q.strut([x, -12, 9], [x, -51, 30], 2, 'hull2', B, 4); q.strut([x, -12, 9], [x + (x < m ? 20 : -20), -51, 30], 1.1, 'hull2', B, 4); } else q.strut([254, -20, 18], [254, -51, 30], 2.4, 'hull2', B, 4); }); }
     k.box(236, 0, 0, 34, 46, 46, 'hull', S0, { bevel: 1.6 }); k.mir((q) => { bar(q, 240, 6, 23.2, 1.4, 22, .4, 'window', M.glow); bar(q, 230, -8, 23.2, 1.2, 12, .4, 'window', M.glow); }); k.mod('crew', 'Crew quarters', 236, 0, 0, 26); k.marks.bridge = [0, 240, 23];
     // the head: a flat mirror in a square block. The beam comes up out of the shaft, meets the mirror and leaves to the side, above the shield. The whole head turns on one ring
-    k.cyl(308, 326, 22, 22, 0, 0, 'hull2', B, 'oct'); k.part('sweep', { at: [326, 0, 0], axis: [1, 0, 0], amp: .5, ph: 1, slow: 1 }, (h) => h.at(0, 0, 0, (q) => { q.mod('gun', 'Laser', 350, 0, 0, 34, 1); q.cyl(327, 334, 25, 25, 0, 0, 'hull', S0, 'oct');
+    k.cyl(308, 326, 22, 22, 0, 0, 'hull2', B, 'oct'); k.part('sweep', { at: [326, 0, 0], axis: [1, 0, 0], amp: .5, ph: 1, slow: 1 }, (h) => h.at(0, 0, 0, (q) => { q.mod('gun', 'Laser', 350, 0, 0, 34, 1); q.mouth('laser', 362, 29, 0, 14, { d: [0, 1, 0] }); q.cyl(327, 334, 25, 25, 0, 0, 'hull', S0, 'oct');
       q.mir((p) => p.box(362, 0, 20, 62, 54, 6, 'hull', S0, { bevel: .8 })); q.box(390, 0, 0, 6, 54, 46, 'hull', S0, { bevel: .8 }); // two walls and a lid: a black block, open to one side
       q.at(359, -2, 0, (p) => p.at(0, 0, 0, (v) => { v.box(0, 0, 0, 46, 3.6, 32, 'hull2', B, { bevel: .6 }); v.box(0, 2, 0, 43, .5, 29, '#2b3440', [.04, 1, 0, 0], { bevel: .1 }); for (const e of [-1, 1]) v.strut([0, -1, e * 15], [0, -1, e * 17.6], 3, 'hull2', B, 8); }, 0, 0, U / 8)); q.loft([[333, 2, 17.4], [388, 2, 17.4]].map(([u, a, b]) => [u, b, a, -24.6, 0]), [[1, 1], [-1, 1], [-1, -1], [1, -1]], 'hull', S0, { smooth: false }); bar(q, 334.6, 8, 0, .8, 24, 18, 'hull2', B); }, U / 2));
     // sensors stand far out on thin booms: far from the heat of the shaft, and far from each other, so that together they measure distance
@@ -35,3 +36,4 @@ export const defences = {
     k.box(-548, 0, 0, 46, 54, 54, 'hull', S0, { bevel: 2 }); k.mod('cold', 'Cold store', -548, 0, 0, 30); k.radial(4, (q) => cool(q, -642, -578, 14, 62)); black([[-668, 40, 40], [-660, 40, 40], [-648, 17, 17]]); k.cyl(-700, -664, 9, 9, 0, 0, 'hull2', B, 'oct'); black([[-744, 14, 14], [-734, 25, 25], [-694, 25, 25], [-686, 14, 14]]); k.mod('reactor', 'Reactor', -714, 0, 0, 24); k.marks.reactor = [0, -714, 0];
   })],
 };
+gunFits('jsn', { Y: yards, D: defences });
