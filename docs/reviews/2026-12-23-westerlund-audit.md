@@ -113,13 +113,22 @@ Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a d
 - **Switch off:** one picture of each of the nine gates is the same, pixel for pixel, as before all drafts.
 - NOT RUN: a graphics card, Firefox, the whole films with the switch on.
 
+## Drafts of the tile wall and the dock hall
+
+Both behind `?draft`.
+
+- **Tile wall** (`scales-c1`, also `scales-c3`; `draft-tile.js`): each tile has its own age, joints, chips and burns. Only the shader changes.
+- **Dock hall** (`campaign-a1`; `draft-hall.js`): there are rooms behind the windows, and cast steel with a thin amber line in place of plain amber blocks. The drawn triangles of the scene grow by 2.2 to 3.0 %. The places for modules and guns keep their data.
+- **Pictures:** `stills/new/scene-drafts.jpg`. **Switch off:** one picture of each scene is the same, pixel for pixel, as before all drafts.
+- NOT RUN: drawing time (open), a fresh review, a graphics card, Firefox.
+
 ## Models that changed with the build order (repaired)
 
 Three small bodies of Perdition's Reach (`mma-P-craft1`, `mma-P-craft3`, `mma-P-role13`) took two numbers (detail and bone thickness, `Q` and `TH` in `reach-kit.js`) from the body that was built before them. So each had three forms. Now each build starts with the first values (`alone()` in `reach-kit.js`). Proof: all 393 models have the same hash in the forward and in the reverse order; `reach.test.mjs` fails on the old code and passes on the new code. The live look of these three models changes (at most 5,974 triangles, before 1,476 to 5,974): `stills/new/reach-same.jpg`, in the waiting list.
 
 ## The scenes and the people
 
-Seen: 74 of the 245 saved pictures of the page (boarding, holds, docks, gates, gravity, scales, wild places, mining, capital, building, campaign). NOT SEEN: fights, flight, weapons, shields, damage, menus, maps and hub. The pictures are from 2026-12-23, 04:36 Chicago time. Also seen: the ten kinds of crew, and the pictures of the port parts. These are saved pictures, not new ones, and one picture for each scene, so a doubt can hide in another moment. Sheet: `previews/westerlund/stills/new/audit-scenes.jpg`. No draft yet.
+Seen: all 245 saved pictures of the page, 74 in the first look and 171 in the second (fights, flight, weapons, shields, damage, sky, planets, menus, maps, hub, dock, research). Most are small (480 x 270). The pictures are from 2026-12-23, 04:36 Chicago time. Also seen: the ten kinds of crew, and the pictures of the port parts. These are saved pictures, not new ones, and one picture for each scene, so a doubt can hide in another moment. Sheet: `previews/westerlund/stills/new/audit-scenes.jpg`. The six gates, the tile wall and the dock hall have a draft (below), the other things have none.
 
 | Thing | Key | What is wrong | How sure |
 |---|---|---|---|
@@ -133,9 +142,15 @@ Seen: 74 of the 245 saved pictures of the page (boarding, holds, docks, gates, g
 | Precursor gate, triangle | gates-l3 | Flat faces: smooth beams with few joints | medium |
 | Living scales of the Xenoforms | scales-a1 | Repeated boxes: equal small plates | medium |
 | Ground of a boarding | raid-a1, raid-c1 | Flat faces: a white deck with few lines | medium |
+| Hull under a boarding team | raid-l1, disable-l2 | Flat faces: very large smooth planks, nothing shows the size | medium |
+| Pieces of ice that hit a ship | smash-a2 | Repeated shapes: equal white lumps with flat faces | medium |
+| Planet behind the missile | missiles-c1 | Smooth painted bands, softer than the other planets | low |
+| Ball of white stars in many fights | blasts-l1, guns-l3, raid-c2 | Repeated points of one size and one color | low |
+| Round needle gauges | flight-c3 | Style, not form: they look like an old car | low |
 | Person without a suit | people | Smooth, soft cloth and skin, like clay | medium |
 
 - **No doubt:** the nine other kinds of crew (the cut stone body of The Congress is intended), port arms, tubes and tanks, rocks, mines, planets, and the capital.
+- **Not a toy doubt, but seen:** labels lie on other labels or on a ship in map-a1, map-l2, menu-l1, flight-a2 and build-c1. The pictures are old, so look at the page first.
 - **Other session:** the Demiurge ruins and artifacts are plain cut stones on purpose, as far as I can see. Tag only: low.
 
 ## The drafts of the second group
