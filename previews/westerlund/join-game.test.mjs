@@ -44,7 +44,7 @@ test('each freight on offer can be loaded when it is offered', () => {
 });
 test('a ship that has moved is followed: the last place says where it went', () => {
   const g = game(2), ids = Object.keys(g.w.places), s = Object.keys(g.w.ships).find((k) => k !== g.w.me.ship && g.w.places[g.w.ships[k].at]), was = g.w.ships[s].at, to = ids.find((p) => p !== was);
-  my(g).offers.push({ key: 'm', id: 'test', title: 't', pay: 100, cast: { target: { id: s, name: 'T', at: was, seen: g.w.day, faction: g.w.ships[s].own } }, steps: [{ do: 'talk', role: 'target', text: 'x' }], lost: {} }); g.act('quests', 'take', { key: 'm' });
+  my(g).offers.push({ key: 'm', id: 'test', title: 't', pay: 100, cast: { target: { id: s, name: 'T', at: was, seen: g.w.day, faction: g.w.ships[s].own } }, steps: [{ do: 'board', role: 'target', text: 'x' }], lost: {} }); g.act('quests', 'take', { key: 'm' });
   g.w.ships[s].at = to; g.w.me.at = was; assert.match(g.act('quests', 'do', { key: 'm' }).why, /has left/); assert.equal(g.view().quests.running[0].at, to); g.w.me.at = to; assert.ok(g.act('quests', 'do', { key: 'm' }).ok);
 });
 test('a delivery has a last day, and a loaded freight is still delivered when its giver is gone', () => {
@@ -82,7 +82,7 @@ test('a lost role that leads past a delivery pays nothing', () => {
   g.w.me.at = g.w.places[cast.to.at] ? cast.to.at : g.w.me.at; g.act('quests', 'do', { key: 'k' }); assert.ok(!('test' in my(g).done)); assert.equal(my(g).run.length, 0);
 });
 test('when the world gets more star systems, the leads move one time and then stay', () => {
-  const g = game(2); g.x('map').system({ name: 'Second', seed: 1, pos: [0, 0, 0] }); g.days(1); const was = JSON.stringify(g.w.sys.run.at); g.days(10); assert.equal(JSON.stringify(g.w.sys.run.at), was);
+  const g = game(2); const y = g.x('map').system({ name: 'Second', seed: 1, pos: [0, 0, 0] }); g.days(1); const before = JSON.stringify(g.w.sys.run.at); for (let i = 0; i < 12; i++) assert.ok(g.x('map').place({ name: `Far ${i}`, kind: 'rock', hex: `${y}.o:${i * 3},0` }), 'a place in the new system'); g.days(1); assert.notEqual(JSON.stringify(g.w.sys.run.at), before, 'the new places get leads'); const was = JSON.stringify(g.w.sys.run.at); g.days(10); assert.equal(JSON.stringify(g.w.sys.run.at), was);
 });
 test('a system that asks the run while the game starts gets an answer', () => {
   const early = { id: 'leaders', v: 1, up: {}, after: ['map'], every: 0, start: (w, x) => ({ holds: x.ask('run', 'holds', {}) }) }; assert.doesNotThrow(() => game(1, [story, early]));
@@ -91,4 +91,21 @@ test('an order with a wrong argument is refused and does not throw', () => {
   const g = game(1); put(g, [{ do: 'choose', role: 'from', text: 'x', options: [{ text: 'a', cost: { days: 1 } }, { text: 'b', cost: { days: 2 } }] }]); g.w.me.at = my(g).run[0].cast.from.at;
   for (const option of ['length', 'map', 1.5, -1, null]) assert.equal(g.act('quests', 'do', { key: 'k', option }).ok, false, `${option}`);
   for (const [sys, name] of [['quests', 'take'], ['quests', 'do'], ['quests', 'drop'], ['run', 'give'], ['run', 'refuse'], ['run', 'lose']]) assert.doesNotThrow(() => g.act(sys, name, null), `${sys} ${name}`);
+});
+test('a load that is partly gone costs only the missing part', () => {
+  const g = game(4), { at } = freight(g, {}); g.x('map').use(g.w.me.ship, 'supplies', 100, 'sold'); ship(g).hold.supplies = Math.min(ship(g).hold.supplies, 900);
+  const money = g.w.money.me, aboard = ship(g).hold.supplies; assert.ok(g.act('quests', 'drop', { key: 'k' }).ok); const paid = money - g.w.money.me + my(g).debts.reduce((n, d) => n + d.cr, 0);
+  assert.equal(aboard - (ship(g).hold.supplies || 0), 900); assert.ok(paid > 0 && paid < 2000, `${paid}`); assert.ok(at.length);
+});
+test('a fight step starts a fight, and a beaten target ends the step', () => {
+  const g = game(2), s = Object.keys(g.w.ships).find((k) => k !== g.w.me.ship && g.w.ships[k].state !== 'wreck' && g.w.places[g.w.ships[k].at]), at = g.w.ships[s].at;
+  my(g).offers.push({ key: 'f', id: 'test', title: 't', pay: 100, cast: { target: { id: s, name: 'T', at, seen: g.w.day, faction: g.w.ships[s].own } }, steps: [{ do: 'destroy', role: 'target', text: 'x' }], lost: { target: { then: 'fail', text: 'gone' } } });
+  g.act('quests', 'take', { key: 'f' }); g.w.me.at = at; assert.ok(g.act('quests', 'do', { key: 'f' }).fight && g.w.fight); g.end({ won: 0, lost: [s] }); assert.ok('test' in my(g).done);
+});
+test('a word reaches a ship by radio where it was seen last; a tow needs the ship', () => {
+  for (const [verb, ok] of [['talk', true], ['salvage', false]]) {
+    const g = game(2), s = Object.keys(g.w.ships).find((k) => k !== g.w.me.ship && g.w.places[g.w.ships[k].at]), was = g.w.ships[s].at, to = Object.keys(g.w.places).find((p) => p !== was && g.w.places[p].system === g.w.places[was].system);
+    my(g).offers.push({ key: 'r', id: 'test', title: 't', pay: 100, cast: { a: { id: s, name: 'T', at: was, seen: g.w.day, faction: g.w.ships[s].own } }, steps: [{ do: verb, role: 'a', text: 'x' }], lost: {} });
+    g.act('quests', 'take', { key: 'r' }); g.w.ships[s].at = to; g.w.me.at = was; assert.equal(g.act('quests', 'do', { key: 'r' }).ok, ok, verb);
+  }
 });
