@@ -16,11 +16,11 @@ const ALL = {
   heat: 'a1 1 plain c1 2 plain l1 3 good', board: 'a1 1 plain a2 1 smoke a3 2 plain c2 2 plain c3 2 plain l1 2 smoke l2 1 smoke l3 1 dark', modules: 'a1 2 dark a3 2 plain c1 2 dark c2 3 good c3 1 dark l1 2 plain l2 2 dark l3 3 good',
   blasts: 'a1 3 good a2 2 rings c1 2 plain c2 2 dark c3 3 good l1 3 good l2 3 good l3 3 good', camera: 'a1 2 cells2 a2 2 plain c1 3 good c2 2 beam c3 2 dark l1 2 beam l2 2 beam l3 2 type',
   sky: 'a1 3 good a2 2 beam a3 1 cells2 c1 3 good c2 3 good c3 1 dark l1 3 good l2 3 good l3 3 good', planets: 'a1 2 fire a2 3 good a3 1 cells2 c1 1 marble c2 2 plain c3 3 good l1 1 marble l2 3 good l3 2 fire', wild: 'a1 2 smoke a2 3 good a3 3 good c1 3 good c2 3 good c3 3 good l1 2 fire l2 3 good l3 3 good',
-  gates: 'a1 3 good a2 2 plain c1 3 good c2 3 good', mining: 'a1 2 plain a2 1 plain a3 2 plain c1 2 plain c2 3 good c3 2 plain l1 1 dark l2 2 plain l3 1 dark', flight: 'c1 3 good c2 2 type c3 3 good l1 2 plain l2 3 good l3 2 type a1 3 good a2 3 good a3 2 dark',
+  gates: 'a1 3 good a2 2 plain c1 3 good c2 3 good', mining: 'a1 2 plain a2 1 plain a3 2 plain c1 2 plain c2 3 good c3 2 plain l1 1 dark l2 2 plain l3 1 dark', flight: 'c1 3 good c2 2 type c3 3 good l1 3 good l2 3 good l3 3 good a1 3 good a2 3 good a3 2 dark',
   capital: 'a1 2 plain c1 3 good l1 3 good', campaign: 'a1 2 plain c1 3 good l1 1 beam',
   // the interface against its best three: the menus c2 and l3 and the crew deck. Judged 2026-12-23, also from the pictures only
   menu: 'c1 3 good l1 3 good a1 3 good c2 3 good l2 3 good a2 3 good c3 3 good l3 3 good a3 2 plain', research: 'c1 2 plain l1 3 good a1 3 good', crew: 'c1 3 good', fleet: 'l1 2 plain', build: 'c1 3 good l1 2 dense a1 2 dense',
   map: 'c1 2 dark l1 3 good a1 2 flat c2 3 good l2 2 flat a2 3 good c3 2 flat l3 2 flat a3 2 dark', hub: 'l1 3 good a1 3 good c2 3 good l2 2 plain a2 3 good l3 2 dark a3 2 type',
-  combat: 'c1 2 dark l1 3 good a1 2 dark c2 3 good l2 3 good a2 2 type c3 3 good l3 3 good a3 3 good', hex: 'c1 3 good l1 2 flat a1 3 good c2 2 flat l2 3 good a2 3 good c3 3 good l3 2 flat a3 3 good', dock: 'c1 2 dense a1 2 dark l2 3 good l3 3 good a3 2 dark',
+  combat: 'c1 3 good l1 3 good a1 3 good c2 3 good l2 3 good a2 2 type c3 3 good l3 3 good a3 3 good', hex: 'c1 3 good l1 3 good a1 3 good c2 3 good l2 3 good a2 3 good c3 3 good l3 2 flat a3 3 good', dock: 'c1 2 dense a1 2 dark l2 3 good l3 3 good a3 2 dark',
 };
 export const RANKS = Object.fromEntries(Object.entries(ALL).flatMap(([e, s]) => s.match(/\w+ \d \w+/g).map((x) => { const [id, n, why] = x.split(' '); return [`el-${e}-${id}`, [+n, WHY[why]]]; })));

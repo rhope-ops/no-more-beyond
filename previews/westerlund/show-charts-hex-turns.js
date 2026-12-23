@@ -2,7 +2,7 @@
 //   c1 a scout searches for you, and each rock throws a shadow in which it cannot see you
 //   c2 a ship in space does not stop: its speed carries it on, and the engine changes only a little
 import { THREE, W, H, TAU, clamp, mix, ease, span, V, FAC, sheet, tap, pen, wipe, say, Labels, space, planet, Hex, DIRS, dist, near, $ } from './show-charts-kit.js';
-import { planets } from './show-sky-planets.js';
+import { place } from './show-place.js';
 import { rockGeo, rockAt, stone } from './show-sky-kit.js';
 import { ear } from './sound-world.js';
 
@@ -33,7 +33,7 @@ function rocksOf(S, h, list, small) { const g = rockGeo(rockAt(4, { lump: .8 }),
 
 // ================================================================ c1: in the shadow
 const ROCK = [[[-4, 1], 120], [[-2, 3], 150], [[-1, 1], 150], [[1, 2], 165], [[2, -2], 110], [[-2, -2], 120], [[3, 3], 120], [[-5, 5], 110], [[0, -4], 130]], POST = [[6, -3], [5, 0], [7, -5]], PACE = 3;
-const shadow = (ctx) => plane(ctx, { ear: 'hex-c1', place: (c) => planets.versions.c2[2](c), space: { fov: 30, near: 20 }, hex: { s: 100, lineCol: '#dbe6ea', lineGain: .16, line: .9, border: 1.5, fade: [0, 0, 900, 2300] }, cam: { yaw: -.12, pit: .76, d: 2950, at: [-60, 0, 20] }, still: 6,
+const shadow = (ctx) => plane(ctx, { ear: 'hex-c1', place: place('c2'), space: { fov: 30, near: 20 }, hex: { s: 100, lineCol: '#dbe6ea', lineGain: .16, line: .9, border: 1.5, fade: [0, 0, 900, 2300] }, cam: { yaw: -.12, pit: .76, d: 2950, at: [-60, 0, 20] }, still: 6,
   html: '<div class="card"><h3></h3><p class="w"></p><p class="d"></p><p class="row two"><button data-a="way:1"></button><button data-a="way:0"></button></p><p class="row"><button class="go" data-a="go">Go</button></p></div>',
   async build(e) {
     const { S, h, ctx } = e; rocksOf(S, h, ROCK, ctx.small);
@@ -64,9 +64,9 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1]], WALL = [[[0, 0], 95], [[1, -1]
 const hit = (a, v) => { const n = Math.max(1, dist([0, 0], v)) * 2; for (let i = 1; i <= n; i++) { const q = a[0] + v[0] * i / n + 1e-6, r = a[1] + v[1] * i / n + 2e-6, s = -q - r; let x = Math.round(q), y = Math.round(r); const z = Math.round(s), dx = Math.abs(x - q), dy = Math.abs(y - r), dz = Math.abs(z - s); if (dx > dy && dx > dz) x = -y - z; else if (dy > dz) y = -x - z; if (HARD.has(key([x, y]))) return i / n; } return 0; };
 // the shortest safe way to the port, turn by turn
 function solve(p, v) { const id = (a, b) => `${a}|${b}`, seen = new Set([id(p, v)]), l = [{ p, v, up: null }]; for (let i = 0; i < l.length && i < 20000; i++) { const s = l[i]; if (same(s.p, PORT) && dist([0, 0], s.v) <= 1) { const o = []; for (let q = s; q; q = q.up) o.unshift(q); return o; } for (const d of SIDES) { const w = add(s.v, d), n = add(s.p, w), k = id(n, w); if (dist([0, 0], w) > 5 || dist(n, [0, 0]) > 11 || seen.has(k) || hit(s.p, w)) continue; seen.add(k); l.push({ p: n, v: w, up: s }); } } return null; }
-const drift = (ctx) => plane(ctx, { ear: 'hex-c2', look: { a: '#04070b', b: '#1c2630', c: '#16303c', dust: .4 }, space: { fov: 30, near: 20, env: .6, key: 3.4 }, hex: { s: 100, lineCol: '#bccad2', lineGain: .32, line: 1, border: 3.4 }, cam: { yaw: .06, pit: .84, d: 2950, at: [-20, 0, 60] }, still: 1.5,
+const drift = (ctx) => plane(ctx, { ear: 'hex-c2', place: place('c3', { ground: .42, lamp: ['#ffe9cc', 1, -.3, .7, 1] }), space: { fov: 30, near: 20 }, hex: { s: 100, lineCol: '#dbe6ea', lineGain: .26, line: .9, border: 1.6, fade: [0, 0, 900, 2300] }, cam: { yaw: .06, pit: .84, d: 2950, at: [-20, 0, 60] }, still: 1.5,
   html: '<div class="card"><h3></h3><p class="w"></p><p class="d"></p><p class="row"><button class="go" data-a="new">Start again</button></p></div>',
-  async build(e) { const { S, h, ctx } = e; rocksOf(S, h, WALL, ctx.small); const P = planet({ r: 5200, kind: 'gas', a: '#5f7f8c', b: '#b9c9c6', c: '#8a6a58', air: '#7fb0c8', seed: 4, gain: .3 }); P.position.set(2600, -7000, -3600); S.scene.add(P); S.keep(P); e.a = await S.ship('spc', 'B', 'ship1', true); e.a.node.scale.setScalar(170 / e.a.len); e.b = await S.ship('spc', 'A', 'station1', true); e.b.node.scale.setScalar(210 / e.b.len); e.b.node.position.copy(h.pos(PORT)); e.p = V(); e.demo = solve(...START); },
+  async build(e) { const { S, h, ctx } = e; rocksOf(S, h, WALL, ctx.small); { const q = new THREE.DirectionalLight('#ffe9cc', 1.7); q.position.set(-.3, .7, 1); S.scene.add(q); } e.a = await S.ship('spc', 'B', 'ship1', true); e.a.node.scale.setScalar(170 / e.a.len); e.b = await S.ship('spc', 'A', 'station1', true); e.b.node.scale.setScalar(210 / e.b.len); e.b.node.position.copy(h.pos(PORT)); e.p = V(); e.demo = solve(...START); },
   reset(e) { e.me = START[0]; e.v = START[1]; e.from = e.me; e.g_ = 1; e.t0 = -9; e.turn = 1; e.end = ''; e.crash = 0; e.miss = false; },
   film(e, t) { const T = 2.6, n = e.demo.length - 1, x = t % (n * T + 6), k = Math.min(n, Math.floor(Math.max(0, x - 1.8) / T)), f = x < 1.8 ? 0 : k >= n ? 1 : ease(span((x - 1.8) % T, 0, 1.4)), a = e.demo[k], b = e.demo[Math.min(n, k + 1)], mv = f > 0 && f < 1; if (mv || e.k !== k + f) e.dirty = true; e.k = k + f; e.from = a.p; e.me = f > 0 ? b.p : a.p; e.v = f > 0 ? b.v : a.v; e.g_ = f > 0 ? f : 1; e.turn = Math.min(n, k + (f >= 1 ? 1 : 0)) + 1; e.end = k >= n ? 'in' : ''; if (f === 0) e.from = e.me; },
   user(e, t, still) { if (e.g_ >= 1 || e.end) return; e.g_ = still ? 1 : ease((t - e.t0) / 1.3); e.dirty = true; const stop = e.crash ? Math.max(.05, e.crash - .5 / Math.max(1, dist([0, 0], e.v))) : 1; if (e.g_ >= stop) { e.g_ = stop; finish(e); } },

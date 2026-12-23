@@ -12,9 +12,9 @@ import { ear, HOP_SOUND } from './sound-world.js';
 export { THREE, TAU, clamp, mix, ease, V, rng, FAC, $, say, planet, glare, NOISE };
 
 export const R = 1000, HOP = 8, TANK = 40, RED = '#ff6b57', VIO = '#b79cff', INK = '#e9eef0';
-const own = ['gfd', 'gfd', 'exu', 'spc', 'nmb', 'gfd', 'jsn', 'gfd', 'jsn', 'mma'];
+const own = ['gfd', 'gfd', 'exu', 'spc', 'nmb', 'gfd', 'jsn', 'uic', 'asi', 'mma'];
 // what the player finds there; safe: the tank is filled there; bad: danger now
-const FACTS = [['Hot metal works.', 0], ['Capital colony, 4 million people.', 0], ['Repair yard and shops.', 1], ['Mining field with rich ore.', 1], ['Mining field of your employer.', 1], ['Gas works and a large shipyard.', 0], ['Navy station. Repairs.', 1], ['Ice mine.', 0], ['Old wrecks to salvage.', 1, 'Xenoforms were seen here 2 days ago'], ['A dark base.', 0, 'Perdition’s Reach attacks every ship']];
+const FACTS = [['Hot metal works.', 0], ['Capital colony, 4 million people.', 0], ['Repair yard and shops.', 1], ['Mining field with rich ore.', 1], ['Mining field of your employer.', 1], ['Gas works and a large shipyard.', 0], ['Navy station. Repairs.', 1], ['Research station. They pay for what you learn.', 0], ['Machines that buy Xenoform parts.', 1, 'Xenoforms were seen here 2 days ago'], ['A dark base.', 0, 'Perdition’s Reach attacks every ship']];
 export const SYS = BODY.map((b, i) => { let [x, z] = at(i, 0); if (b[5] != null) { const p = at(b[5], 0); x = p[0] + (x - p[0]) * 2.2; z = p[1] + (z - p[1]) * 2.2; } return { i, name: b[0], kind: b[1], x: x * R, z: z * R, own: own[i], what: FACTS[i][0], safe: !!FACTS[i][1], bad: FACTS[i][2] || '', moon: b[5] ?? null }; });
 for (const [name, x, z] of [['West Gate', -.70, -.22], ['East Gate', .53, .02], ['South Gate', -.32, .90]]) SYS.push({ i: SYS.length, name, kind: 'Precursor Gate', x: x * R, z: z * R, own: null, what: 'Takes you to any other gate. It is free.', safe: false, bad: '', gate: true, moon: null });
 // the whole system is turned, so that it fills a wide screen
@@ -34,7 +34,7 @@ export function trip(me, to, range, use = true) {
 export function along(c, u, out) { let q = Math.min(u, c.U); for (const l of c.legs) { const n = l[4] || 1; if (q > n && l !== c.legs[c.legs.length - 1]) { q -= n; continue; } const f = clamp(q / n), s = q - Math.floor(Math.min(q, n - 1e-4)); out.x = mix(l[0], l[2], f); out.z = mix(l[1], l[3], f); out.up = l[4] ? 4 * s * (1 - s) * (l[5] ?? 1) : 0; out.k = Math.hypot(l[2] - l[0], l[3] - l[1]) / n; out.gate = !l[4]; return out; } return out; }
 
 // the areas of control: [x, z, radius]. A place belongs to the nearest area, measured from its edge
-export const AREA = [185, 265, 215, 200, 215, 300, 0, 175, 330, 270], CLOSED = { gfd: 1, mma: 1 };
+export const AREA = [185, 265, 215, 200, 215, 265, 0, 250, 330, 270], CLOSED = { gfd: 1, mma: 1, asi: 1 };
 export const areaOf = (x, z) => { let b = -1, m = 0; for (let i = 0; i < 10; i++) { if (!AREA[i]) continue; const d = (x - SYS[i].x) ** 2 + (z - SYS[i].z) ** 2 - AREA[i] ** 2; if (d < m) { m = d; b = i; } } return b; };
 export const closed = (x, z) => { const i = areaOf(x, z); return i >= 0 && !!CLOSED[SYS[i].own]; };
 const G = 61, STEP = 36, cx = (i) => (i % G - 30) * STEP, cz = (i) => (Math.floor(i / G) - 30) * STEP, cellOf = (s) => (Math.round(s.z / STEP) + 30) * G + Math.round(s.x / STEP) + 30;
