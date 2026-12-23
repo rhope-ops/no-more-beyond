@@ -14,9 +14,10 @@ export const VOCAB = {
   has: ['folder', 'habitat', 'crane', 'cutter', 'sensors', 'shield', 'bay', 'greenhouse', 'hangar', 'tether'],
   arms: ['rail', 'cannon', 'laser', 'beam', 'missiles', 'flak', 'rocks', 'unknown'],
   cargo: ['containers', 'hold'],
-  goods: ['food', 'ore', 'parts', 'supplies', 'water', 'fuel', 'nevenite', 'xenotech'],
-  job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher', 'survivor', 'envoy'],
+  goods: ['food', 'ore', 'parts', 'supplies', 'water', 'fuel', 'nevenite', 'xenotech', 'raremetal', 'gas', 'electronics', 'salvage'],
+  job: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer', 'preacher', 'survivor', 'envoy', 'prisoner', 'specialist'],
   state: ['wreck', 'damaged', 'adrift', 'abandoned', 'besieged', 'hidden', 'building', 'intercepted', 'open', 'shut'],
+  demi: ['ruin', 'gate', 'tech', 'mind'], // work of the Demiurges
   war: ['front'], hide: ['place'], // a place where ships of enemy factions are; a place where a ship can lie hidden
   mood: ['grand', 'homely'],
   story: ['relic', 'debt', 'family', 'faith', 'spoils', 'secret'],

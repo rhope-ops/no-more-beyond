@@ -43,7 +43,7 @@ Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dia
 
 ## The Demiurges (added 2026-12-23)
 
-All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of those Demi previews. be serious."). Four new directions with one picture each are in work; they come here. The rules, texts and quests stay.
+All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of those Demi previews. be serious."). New pictures follow the direction that the Maintainer gave the same day (a giant structure at the home world, ships that recall the Xenoforms, ruins that still work like magic); they come here. The rules, texts and quests stay.
 
 | # | Question | Options, REC first |
 |---|---|---|

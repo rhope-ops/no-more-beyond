@@ -29,6 +29,12 @@ export function sampleWorld(seed) {
   if (r() < .3) { const at = pick(places); things.push({ id: 'gate/0', name: `the gate at ${at.name}`, place: at.id, tags: ['kind:gate', r() < .6 ? 'state:open' : 'state:shut'] }); }
   // people in the pods of a dead or drifting ship
   for (const t of things.filter((x) => x.model && x.faction !== 'xft' && x.faction !== 'cng' && x.faction !== 'asi' && x.live?.add.some((s) => s === 'state:wreck' || s === 'state:adrift'))) if (r() < .5) person(t.faction, 'survivor', places.find((p) => p.id === t.place));
+  // for the new systems, from their own random source, so old seeds keep their quests: ruins of the Demiurges, a prisoner and a specialist
+  const q = random(`system/${seed}/run`), any = (l) => l[Math.floor(q() * l.length)];
+  for (const p of places) if (q() < .12) p.tags = [...p.tags, 'demi:ruin'];
+  const jails = things.filter((t) => t.model && (t.tags.includes('kind:station') || t.tags.includes('kind:colony')));
+  if (jails.length && q() < .8) { const jail = any(jails), foes = here.filter((f) => f !== jail.faction && (standing[`${f}|${jail.faction}`] || standing[`${jail.faction}|${f}`]) === 'war' && f !== 'asi'); if (foes.length) person(any(foes), 'prisoner', places.find((p) => p.id === jail.place)); }
+  if (jails.length && q() < .7) { const at = any(jails).place; person(any(here.filter((f) => f !== 'asi' && f !== 'cng').concat('spc')), 'specialist', places.find((p) => p.id === at)); }
   // a front: a place where armed ships of two factions at war are at the same time
   for (const p of places) { const armed = [...new Set(things.filter((t) => t.place === p.id && now(t).has('can:fight')).map((t) => t.faction))]; if (armed.some((a) => armed.some((b) => (standing[`${a}|${b}`] || standing[`${b}|${a}`]) === 'war'))) p.tags = [...p.tags, 'war:front']; }
   // what the Demiurges left. Its own random source, and last in the list, so the rest of a system is the same with it and without it
