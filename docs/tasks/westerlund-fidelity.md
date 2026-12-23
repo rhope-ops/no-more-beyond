@@ -1,0 +1,36 @@
+# Westerlund: ships and structures at the level of the skies (plan, 2026-12-22)
+
+**Outcome.** A still of any ship beside the skies and explosions of this game does not look like a cheaper game. Done = before and after pictures of 4 ships, then all; counts of draw calls, triangles, texture reads; tests, `clip.mjs` and `connect.mjs` as before.
+
+**Causes, worst first** (13 models rendered large, near and far, beside the stills of blasts, gates, skies and planets)
+1. Seams are dark lines painted on a flat face. No depth, so they react to no light. On gold they are bright. Small hulls show brick patterns.
+2. Two fill lights (1.5 and .75 against a sun of 4.1) light every shadow. A shadow side reads as gray plastic. The skies are black and hard.
+3. Each edge is a mathematical line. No bevel catches the sun, and no edge shows wear.
+4. One large face is one mirror: the sun makes one white cloud on it (Navy, Union). Real plates are never in one plane.
+5. No true scale: panel size follows ship length, and nothing of 0.1 to 2 m exists. A 17 m fighter and a 1.4 km ship show the same plate.
+6. Paint and metal are mixed (metalness .35 to .55), so hulls look like gray plastic. White hulls are clean paper.
+7. The hull does not know its own drives, lamps and guns: no light, soot or heat tint near them. Contact shadow is coarse (15 m cells on a 1.4 km ship).
+8. Shape: thick boxes in rows, few small parts, no machinery in gaps (Union cruiser, Spacer cargo, Xenoform fingers). The Congress has one plain face over 700 m.
+
+**Designs**
+- A. More computed detail in the hull shader. Simple, but each octave costs hashes for each pixel, and lines shimmer.
+- B. One picture of real plating, made one time at load (1024 x 1024: slope x, slope y, cavity, plate tone), read by true position. Mipmaps fade it, so no shimmer. It replaces the loop of three panel sizes, so the cost stays near today.
+- C. New geometry for each ship. It is needed for cause 8 only, and costs triangles in all fleets.
+**Choice: B for causes 1, 4, 5, 6; vertex data for 3; the present volume for 7; new lights for 2; then C for the worst models only.**
+
+**Build** (new module `plating.js`; stage.js only calls it, so the pearl hull of the other agent stays separate)
+1. Plating: uneven plates, seams with a slope, fasteners, hatches, vents. Two reads: true size (tile 8 m on a fighter to 32 m on a capital ship) and large armour blocks by ship size. Each block takes its own window and turn of the picture, so nothing repeats. Each plate leans a little.
+2. Edges: at build time each triangle gets the distance to its sharp edges and a rounded normal. The shader bends the normal inside the bevel (a few cm to 1 m) and wears the paint off outer edges. No new triangles.
+3. Volume: 160 x 64 x 64 with 4 channels: solid, drive heat, lamp light, soot. The present reads give all four, so no new read.
+4. Material: paint is not metal, bare metal is. Streaks and dust by faction (`look`), The Congress and the Navy stay smooth.
+5. Light: fill down to a weak bounce, sun up. Check all places that call `addLights`.
+6. Geometry of the worst models, after a ranking of all. Not: bridges, tugs, miners, ASI, UIC, archived sets.
+
+**What can go wrong**
+- Other files patch the shader text by anchors (`fx-fire`, `fx-hull`, `fleet-cng`, `station-cng`, `states-body`, `show-*`): keep the anchors, run a page check of all of them for shader errors.
+- Destruction cuts and sorts triangles: the new vertex data must go through `dice`, `sortCells`, `carve`, lids and cargo doors. A mesh without the data must look as today.
+- Black ships vanish without fill: the Navy keeps its rim light.
+- Memory: 28 bytes more for each vertex (52 today), at most 2.6 MB for each volume. Measure on the largest model (536,000 triangles).
+- This computer has no graphics card: I report counts and software times before and after, not a frame rate.
+
+**Changes after the fresh review.** Edge data is made in `geo()` of yard.js, after all cuts, so `carve` and `unfinished` need nothing; the other copies (`launch`, `states-body`, `build-view`, `show-*`) get it or show no bevel: zero means "no data". A face that goes on over a diagonal uses the edges of its neighbour. Doors get no bevel, because they turn. `fx-hull.js` (near plates for films) skips a hull that has the new plating: one home. Drive and lamp light follow the power of the piece. A check fails when an anchor text of a patch is gone. Sun, fill and sky light are tested one by one.
