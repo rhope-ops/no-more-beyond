@@ -109,7 +109,7 @@ What must stay true at each commit after AG-A1: the game starts from `game.html`
 
 ## 5. The work, in order
 
-One task = one or more commits; each title starts with the id: `AG-A2 rescue: …`. Push after each task. Do block A first and in order. After that, blocks B to E can run in parallel with one agent for each block, each in its own git worktree on a branch `ag/westerlund-<block>`, merged into `ag/westerlund` when its tests are green. Never let two agents change the same file at one time; the table in section 6 says who owns what.
+One task = one or more commits; each title starts with the id: `AG-A2 rescue: …`. Push after each task. Do block A first and in order. After that, blocks B to E and G can run in parallel with one agent for each block, each in its own git worktree on a branch `ag/westerlund-<block>`, merged into `ag/westerlund` when its tests are green. Never let two agents change the same file at one time; the table in section 6 says who owns what.
 
 ### Block A. One green tree
 
@@ -211,6 +211,45 @@ Done: a browser script opens it, moves one person, closes it, and the world and 
 
 **AG-E4 Xenoforms: a plan, no code.** The Maintainer: "Worth making deeper: … Xenoform behavior". At most 40 lines in `docs/tasks/westerlund-xenoforms.md`: problem; 2 or 3 designs, simplest first; choice and why; what the player can learn, use and fear; what can go wrong; tests with numbers. Limits: they are not playable; nothing of theirs is installed on a ship, only studied; their mystery is never solved; they win 5 to 1 ship against ship; dread comes from what one does not know. Claude reviews the plan before any code.
 
+### Block G. Missing systems (added 2026-12-23, 4:30 PM)
+
+A check of all orders of the Maintainer found these. Each one is wanted, has rules or a plan, and does not reach the player. The limits of section 1 hold. The numbers of a new rule are samples in one table at the top of its file.
+
+**AG-G1 People matter each day.** `join-supply.js` asks `x.ask('crew', 'food', { ship })`, and `join-crew.js` gives no answer, so all people eat the same. Only for this function, read `bcabe070` (claude/westerlund-crew, `join-crew.js`, about line 174) with `git show`; do not merge that commit. In a day: person 1.8 kg, cyborg 2.1, xenohuman 2.6; a recruit times 1.1, a veteran of 3 years times 0.85; a machine eats nothing. Then `work.js`: who works at a module sets how much it makes (`work()`), so `join-supply.js` must use its answer for the modules that make goods.
+Done: a test with two equal ships and different crews: the food and the goods differ by the numbers of the table; the hub plan and the day use the same answer.
+
+**AG-G2 Room and mood.** The values of living space, recreation and gravity come out of `toShip()` in `ship-yard.js`, but `size()` in `join-yard.js` drops them. Give them to the ship in the world and let the mood rules (`mood.js`) use them.
+Done: a test: the same crew on a ship with a habitat ring and on one without has a different mood after 60 days; an old save opens.
+
+**AG-G3 The start of a sandbox.** On the start screen the player chooses one of the 20 backgrounds of `backgrounds.js`; it sets the ship, people, credits, standing and, where it has one, the faction. Join `join-story.js` and `runsave.js`: the player can leave a sandbox and continue it. Only an ended campaign raises New Game+. A loan is a loan (AG-A5, item 2).
+Done: each of the 20 starts lives 60 days with a simple player; a browser script starts two of them, saves, closes and continues.
+
+**AG-G4 What Xenoform and Demiurge knowledge makes.** `make()` in `eco-supply.js` has the rule `demiurge`; `join-supply.js` never uses it. The Maintainer: Demiurge technology gives more than one puts in, and Xenoform technology is almost magical. Demiurge pieces are rare: one on each ship. Nothing of the Xenoforms is installed; a studied piece opens better makers of human design.
+Done: the books name the extra goods as a source of its own; 100 turns of any circle of trades make no endless profit.
+
+**AG-G5 A count for each ship.** Each ship of the player and each named ship of a faction keeps `kills` and `robbed` (ships that it destroyed, and ships that it robbed). A sold, stolen or lost ship keeps its count. Claude paints them on the hull; you make only the numbers and put them into `view` where the player can know them.
+Done: a test from fight and robbery to count, save and load.
+
+**AG-G6 Sovereigns in the war.** Each faction has at most one Sovereign, only for war. It moves, needs its supply, can be seen, hurt and lost. A lost one is built again at full cost and time. Do this after AG-D2.
+Done: 10 years on seeds 1 to 6: never two for one faction; at least one is lost in some game; the books close.
+
+**AG-G7 More orders in a fight (after AG-B2).** Three parts, one commit each:
+1. **Boarding.** The rules are in `battle.js` (order `board`, table `BOARD`); the player has no order for it on the page. Add it: boarders go to a ship that is seen, near and slow enough. The screen says the chance and who can die. A taken ship goes to salvage and yard, its crew to prisoners. Reach takes people who are worth much; machine ships are almost never taken.
+2. **Junctions.** On haulers and small ships the player can aim at a joint between two parts; when it breaks, the part comes off with all that is in it. Use the joints that the ship data has. A ship without visible joints offers none.
+3. **Last strike.** An ASI ship can choose to ram or to blow up its reactor when it cannot win and the damage is worth the ship. A sign comes one turn before.
+Done: a test for each; auto uses each one; a browser script gives the order for 1 and 2.
+
+**AG-G8 The other weapons (after AG-B3).** `docs/tasks/westerlund-battle.md` names nine weapons. In the fight of the game these are missing: tethers and nets, mines, jamming, fighters from a carrier, gravity, plasma, thrown rocks. Build the rules in `battle.js` and its helpers, one commit for each weapon, each with a cost, a counter and a use for the style of its faction. Show them only with the effects that exist, or with a row of text.
+Done: a test for each weapon and its counter; no weapon wins more than 60 % against an equal ship that knows the counter; the 59 stored fights stay equal.
+
+**AG-G9 Sound events, no sound.** The game is silent. Make a pure file `cues.js`: `cues(before, after)` gives a list `{ id, place, force, ship }` for what happened: shot, hit, part lost, alarm, gate, dock, order, message, place, start and end of a fight. Make no sound and choose none; Claude joins them to the sounds that exist.
+Done: `cues.test.mjs`: each kind comes one time from a made scene; a fight of 60 ships gives at most 40 cues in a second, the strongest first.
+
+**AG-G10 Minds of the Reach.** A pilot of Perdition's Reach who dies can return in another body, with what they learned about the player. It costs a body and time, and it does not always work.
+Done: a test: one named pilot returns after a death, knows the last trick of the player, and says so; the count of people closes.
+
+Work that is **not** for you, so that you do not look for it: balance of the factions and the red intelligence tests, all pictures and models, the talk and hub screens, music and sounds. Claude has them.
+
 ### Block F. Measure on a real computer (only if you run on one with a graphics card)
 
 Numbers only, no change. For each: computer class (not its name), browser, window size, screen rate.
@@ -226,10 +265,11 @@ Goal of the Maintainer: laptop without a graphics card 60 for one ship, steady 3
 | B | `battle.js` `field-battle.js` `sight.js` `melee.js` `play-*.js` `game-arena.js` `game-fight.js` `danger.js` `adrift.js` `captains.js` |
 | C | `game-life.js` `game-me.js` `game-regions.js` `space.js` `join-salvage.js` `join-rescue.js` `join-holdings.js` `holdings.js` `hold-data.js` `join-pirates.js` `pirates*.js` `law.js` rivals |
 | D | `game-war.js` `leaders*.js` `join-leaders.js` |
+| G | `join-supply.js` `eco-supply.js` `join-crew.js` `mood.js` `work.js` `backgrounds.js` `join-story.js` `runsave.js` `cues.js`; G6 with block D, G7 and G8 with block B, `size()` of `join-yard.js` with block E |
 | E | `makers.js` `join-yard.js` `yard-modules.js` `join-research.js` `clear.js` `join-hub.js` `game.js` `game-serve.js` |
 | Shared, one agent at a time, small commits | `game-systems.js` `game-panels.js` `game-bot.js` `sandbox-play.mjs` `CODEMAP.md` |
 
-If the time is short, this order brings the most: A1, A2, A3, B1, B2, C1, B4, B5, C2, D1 to D3, C4, E2, C5, C3, E1, A4. A finished small part is worth more than five half parts.
+If the time is short, this order brings the most: A1, A2, A3, G1, G2, G3, B1, B2, C1, B4, B5, C2, D1 to D3, C4, E2, G7, G4, G5, C5, C3, E1, G8, G6, G9, G10, A4. A finished small part is worth more than five half parts.
 
 A line in a file of another block (for example `game-war.js` for hauling, `game-me.js` for the battle): the agent of that block writes it, or you wait until its branch is merged. Name it in the commit.
 
