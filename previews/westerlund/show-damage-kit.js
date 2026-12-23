@@ -12,7 +12,7 @@ export const mix = (a, b, k) => a + (b - a) * k;
 const hulls = new Map(), KEEP = 4;
 async function hull(f, l, k) {
   let i = 0, id; while (hulls.get(id = `${f}${l}${k}#${i}`)?.used) i++; let h = hulls.get(id);
-  if (!h) { h = { used: true }; hulls.set(id, h); try { const m = await import(`./fleet-${f}.js`), y = new Yard(m.pal, 'AB'.indexOf(l) * 31 + k.length * 7 + +k.slice(-1) + 3); m.models[l][k][2](y); h.G = assemble(y, m.look, 'AB'.indexOf(l) * 3 + +k.slice(-1) + 1, f); h.u = h.G.userData; h.u.arm(); } catch (e) { hulls.delete(id); throw e; } }
+  if (!h) { h = { used: true }; hulls.set(id, h); try { const m = await import(l === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), y = new Yard(m.pal, 'AB'.indexOf(l) * 31 + k.length * 7 + +k.slice(-1) + 3); m.models[l][k][2](y); h.G = assemble(y, m.look, 'AB'.indexOf(l) * 3 + +k.slice(-1) + 1, f); h.u = h.G.userData; h.u.arm(); } catch (e) { hulls.delete(id); throw e; } }
   h.used = true; hulls.delete(id); hulls.set(id, h); return h;
 }
 function giveBack(h) { h.u.reset(); h.G.removeFromParent(); h.G.position.set(0, 0, 0); h.G.quaternion.identity(); h.used = false; trim(KEEP); }

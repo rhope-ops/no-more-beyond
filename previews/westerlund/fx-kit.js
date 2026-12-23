@@ -13,10 +13,11 @@ import { Pane } from './fx-pane.js';
 import { finer } from './fx-fine.js';
 import { skin } from './fx-shield.js';
 import { rod } from './fx-beam.js';
+import { Folds } from './fx-space.js';
 
 const A = V(), B = V(), C = V(), D = V(), N0 = V(), M = new THREE.Matrix4(), NONE = {}, AIR = [.8, .88, 1], ROT = new THREE.Quaternion();
 export class FX {
-  constructor(scene, cam, { sun, lamps = 3, motes = 3200, scrap = 90, color, clock = { value: 0 } } = {}) { this.scene = scene; this.clock = clock; /* one second hand for all parts: { value } */ this.motes = new Motes(scene, motes); this.pane = new Pane(scene, cam); this.gas = new Gas(this.pane, sun); this.blasts = new Blasts(this.pane, sun); this.scrap = new Scrap(scene, scrap, color); this.lamps = new Lamps(scene, lamps); this.ships = []; this.last = 0; this.out = []; this.wish = []; this.nw = 0; for (const k of [this.motes, this.scrap]) k.u.uW = k.m ? (k.m.material.uniforms.uW = clock) : clock; this.gas.clock = this.blasts.clock = clock; }
+  constructor(scene, cam, { sun, lamps = 3, motes = 3200, scrap = 90, color, clock = { value: 0 } } = {}) { this.scene = scene; this.clock = clock; /* one second hand for all parts: { value } */ this.motes = new Motes(scene, motes); this.pane = new Pane(scene, cam); this.gas = new Gas(this.pane, sun); this.blasts = new Blasts(this.pane, sun); this.folds = new Folds(this.pane, clock); this.scrap = new Scrap(scene, scrap, color); this.lamps = new Lamps(scene, lamps); this.ships = []; this.last = 0; this.out = []; this.wish = []; this.nw = 0; for (const k of [this.motes, this.scrap]) k.u.uW = k.m ? (k.m.material.uniforms.uW = clock) : clock; this.gas.clock = this.blasts.clock = clock; }
   get w() { return this.clock.value; }
   sparks(p, d, { n = 60, v = 90, wide = .6, size = .16, life = 2.2, T = 2.5, gain = 2.2, late = 0, vel } = NONE) { for (let i = 0; i < n; i++) { ball(A); A.multiplyScalar(wide); if (d) A.add(d); A.normalize(); const s = v * (.12 + .88 * rn() ** 2.2), x = vel?.x || 0, y = vel?.y || 0, z = vel?.z || 0; this.motes.spark(p.x, p.y, p.z, A.x * s + x, A.y * s + y, A.z * s + z, life * (.25 + rn() * .75), size * (.35 + 1.2 * rn() ** 3), T * (.72 + rn() * .43), gain, late * rn(), .012 + .04 * rn()); } }
   ice(p, d, { n = 6, v = 40, wide = .3, size = .12, life = 7, gain = 1.1, late = .05 } = NONE) { for (let i = 0; i < n; i++) { ball(A).multiplyScalar(wide * rn()).add(d).normalize(); const s = v * (.25 + .7 * rn()); this.motes.ice(p.x, p.y, p.z, A.x * s, A.y * s, A.z * s, life * (.4 + .6 * rn()), size * (.5 + rn()), gain, late * rn()); } }
@@ -39,7 +40,7 @@ export class FX {
   // for each step of the simulation
   tick(dw) { this.hook(); for (const s of this.ships) if (s.a.sim) this.ship(s, dw); if (dw <= 0) return; const w = this.w; for (const o of this.gas.l) { if (!o.on || !o.ice || w - o.at > o.dur) continue; const n = Math.min(12, o.ice * dw * o.gain + rn()); for (let i = 1; i <= n; i++) { ball(A).multiplyScalar(o.angle * .9 * rn()).add(o.d).normalize(); const q = o.v * (.25 + .7 * rn()); this.motes.ice(o.p.x, o.p.y, o.p.z, A.x * q, A.y * q, A.z * q, 3 + rn() * 6, o.iceSize * (.5 + rn()), 1, -rn() * dw); } } }
   // for films that are a pure function of time (fx-fine.js): fresh() before each picture, then gas.now(), blasts.now() and lamp()
-  fresh() { this.gas.fresh(); this.blasts.fresh(); this.nw = 0; }
+  fresh() { this.gas.fresh(); this.blasts.fresh(); this.folds.fresh(); this.nw = 0; }
   lamp(p, k, r = 1, g = .75, b = .5) { if (this.nw > 11 || !(k > 0)) return; const o = this.wish[this.nw++] ??= { p: V(), k: 0, c: V() }; o.p.copy(p); o.k = k; o.c.set(r, g, b); }
   // for each picture
   step(w) { this.clock.value = w; this.lamps.begin(); for (let i = 0; i < this.nw; i++) { const o = this.wish[i]; this.lamps.want(o.p, o.k, o.c.x, o.c.y, o.c.z); }
@@ -55,7 +56,7 @@ export class FX {
     if (dw > 0 && S.fires.size && w - s.t > .22) { s.t = w; const L = this.out; L.length = 0; for (const f of S.fires.values()) L.push(f); const f = L[(rn() * L.length) | 0]; let n = 0; for (const j of s.jets) if (j.o.kind === 'fire') n++; const c = S.chunks[f.u.own[f.i]]; if (n < 9 && c) { const p = S.place(c, f.u.cells[f.i]); ball(A); const q = V((p[0] - c.body.p[0]) * .3, p[1] - c.body.p[1], p[2] - c.body.p[2]).normalize().addScaledVector(A, .8).normalize().applyQuaternion(a.G.getWorldQuaternion(ROT)), o = this.flame(a.world(p, B), q, { r: f.u.s * (.1 + rn() * .12), dur: 1 + rn() * 2.4, T: 2.1 + rn() * .6 }); s.jets.push({ o, c: { u: f.u, i: f.i }, at: o.at }); this.sparks(B, q, { n: 7, v: 26, size: .1, T: 2.2 }); } }
     for (let i = s.jets.length - 1; i >= 0; i--) { const j = s.jets[i], o = j.o, p = o.on && o.at === j.at && w - o.at < o.dur && a.now(j.c); if (p) { a.world(p, o.p); continue; } if (o.on && o.at === j.at) this.gas.shut(o); s.jets[i] = s.jets[s.jets.length - 1]; s.jets.pop(); } }
   clear() { seedFx(77); this.load = 0; this.lit = undefined; this.motes.r.clear(); this.scrap.clear(); this.gas.clear(); this.blasts.clear(); for (const s of this.ships) { s.sim = null; s.jets.length = s.ev.length = 0; } }
-  free() { for (const k of [this.motes, this.gas, this.blasts, this.scrap, this.lamps, this.pane]) k.free(); }
+  free() { for (const k of [this.motes, this.gas, this.blasts, this.folds, this.scrap, this.lamps, this.pane]) k.free(); }
 }
 
 // makes a film of show-damage-kit.js (Film) use these effects. Call it last, before f.view(). The names boom, leak and air.put keep their form
@@ -66,7 +67,7 @@ export function better(f, o = {}) { if (f.vfx) return f.vfx; const air = f.air, 
   for (const m of f.loose) if (m.show && m.geometry.type === 'SphereGeometry') m.show = () => { m.visible = false; }; // the old bubbles of show-damage-blasts.js
   const put = air.put.bind(air), send = air.send.bind(air), clear = air.clear.bind(air), start = f.start, tick = f.tick, free = f.free.bind(f);
   air.put = (x, y, z, vx, vy, vz, life, size, grow, r, g, b, k, q = NONE) => { if (q.soft === false && size < 30) fx.motes.spark(x, y, z, vx, vy, vz, life, size * .55, 1.7 + Math.min(1.2, g / (r + .01)), Math.min(3, r * .4), 0); else put(x, y, z, vx, vy, vz, life, size, grow, r, g, b, k, q); };
-  air.clear = () => { fx.clear(); leaks.length = 0; clear(); }; f.start = () => { fx.hook(); start?.(); }; f.tick = (dw, h) => { tick?.(dw, h); fx.tick(dw); }; air.send = (w) => { fx.step(w); send(w); }; f.free = () => { fx.free(); free(); };
+  air.clear = () => { fx.clear(); leaks.length = 0; clear(); }; f.start = () => { fx.hook(); start?.(); }; f.tick = (dw, h) => { tick?.(dw, h); fx.tick(dw); }; air.send = (w) => { fx.folds.fresh(); fx.step(w); send(w); }; f.free = () => { fx.free(); free(); };
   for (const x of f.trash) if (x.pm && x.sa) finer(x, { vfx: fx }); // effects of show-weapons-kit.js in the same film
   for (const m of f.rods || []) { rod(m, fx.clock); f.trash.push(m.beam); }
   for (const x of f.trash) if (x.u?.uHit && x.mat && x.geo) skin(x, fx);

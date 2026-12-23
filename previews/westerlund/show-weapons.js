@@ -9,6 +9,8 @@ import { board } from './show-arms-board.js';
 import { hold } from './show-arms-hold.js';
 import { smash } from './show-arms-break.js';
 import { heat } from './show-arms-heat.js';
+import { reach } from './show-arms-reach.js';
+import { emAttack } from './show-weapons-em.js';
 import { field } from './show-field.js';
 export const ELEMENTS = [
   { ...field, versions: { c1: field.versions.c1 } }, // l1 and a1 are not checked yet
@@ -18,8 +20,10 @@ export const ELEMENTS = [
   scales,
   gravity,
   disable,
+  { id: 'pulse', group: 'combat', name: 'Electric attack', brief: 'One more way to stop a ship and keep it whole. Pulses close a field round the other ship, and its machines sleep.', versions: { c1: emAttack } },
   hold,
   smash,
   heat,
   board,
+  reach,
 ];

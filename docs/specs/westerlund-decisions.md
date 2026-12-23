@@ -376,3 +376,13 @@ How the builders apply it (working text, not a decision of the Maintainer):
 ## The Federation has too much gold (the Maintainer, 2026-12-22)
 
 - DEC: "golden federation is now too gold. should be strong accents and contrasts, not overwhelming gold". This limits the earlier order for more gold: the hull is dark, and gold is an accent on edges, bow points and frames.
+
+## Spacers bows, page layout, structures (the Maintainer, 2026-12-22)
+
+- DEC: "many of the new spacers guild ships lost their charm and look too aggressively militant now. i asked for the old version of 2 ships to be saved and want to see the noses fair share, long credit, and hundred cousins to be reverted. "enough" is perfect." So: round old bows on the new bodies of these three; Enough stays; every ship of set A stays.
+- DEC, page: "remove the "new designs" tab and instead have each faction's ships be divided up by size, then category/archetype, then variants thereof."
+- DEC, page: "for non-ships, the next tab is "structures" by size and then category/archetype and variants thereof. i should be able to click on an entry and see it in various states, like construction start to finish, death, etc."
+
+## Intelligence (the Maintainer, 2026-12-22)
+
+- DEC: "have survivors of combat report strategies and fleet compositions back to their faction for construction of new ships and modification of fleets for strategic/tactical edge in future encounters. simultaneously, surveillance of enemy fleets might push another faction to intercept/interdict a fleet if they can defeat it to current fleet comp."
