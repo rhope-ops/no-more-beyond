@@ -25,6 +25,7 @@ GIVE_ENDS_HUNT (one switch, default true): the gift wins that faction; the other
 - Quest texts settle the mystery: a test reads all of them.
 - Other sessions change interfaces: stand-ins sit in one object each, so a swap is one line.
 
-**State (2026-12-23).** Code and tests are in `run.js`, `hunt.js`, `runsave.js`, `quests-run.js`; names and keys are stand-ins; no screen reads them.
+**State (2026-12-23).** Code and tests are in `run.js`, `hunt.js`, `runsave.js`, `quests-run.js`; names and keys are stand-ins; no screen reads them. The home world is also the last choice of the campaign: leave (New Game+) or stay (the same world as a sandbox, the gate stays). Quest lines to leadership belong to the campaigns work.
+**Open.** Pay of the delivery quests is a sample until eco.js is merged (pay from the price, never more than the worth of goods that the player can buy).
 
 **Test** (`run.test.mjs`): 200 seeds finish with random failures, 3 wrecks and losses of carried keys each; none finishes in fewer than 7 finds; runs differ; the hunt reaches the player by each faction's way and never before it knows; save round trip and refusals; quests fit and can be finished.

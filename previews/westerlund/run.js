@@ -13,7 +13,13 @@ import { place } from './space-gen.js';
 import { random } from './quests.js';
 
 export const SYSTEMS = 24, LEAST = 7, MOST = 10, POD_DAYS = 30;
-export const NAMES = { home: 'the home world of the Demiurges' };
+export const NAMES = { home: 'Hearth', gate: 'the Last Door' }; // the names of demi-lore.js (Demiurge branch)
+// the three ideas about the makers. Each clue points to one and proves none; each run gives all three
+export const IDEAS = {
+  legacy: 'Some read it as a sign that the Xenoforms are what the makers left. It proves nothing.',
+  seeker: 'Some read it as a sign that the Xenoforms came from outside to learn about the makers. It proves nothing.',
+  other: 'Some read it as a sign of something else, which made both. It proves nothing.',
+};
 export const THREADS = { where: 'Where it is', open: 'How to open its gate', arrive: 'How to arrive' };
 // id, verb, the families of place that it can be at, days, carried (a thing on the ship), text ({place})
 const S = (id, verb, families, days, carried, text) => ({ id, verb, families, days, carried, text });
@@ -48,16 +54,17 @@ export function newRun(seed) {
   const total = LEAST + Math.floor(r() * (MOST - LEAST + 1)), size = { where: 2, open: 2, arrive: 2 }, names = Object.keys(size);
   for (let n = 6; n < total;) { const k = names[Math.floor(r() * names.length)]; if (size[k] < 4) { size[k]++; n++; } }
   const where = mix(systems, r), at = (s, families) => { const family = families[Math.floor(r() * families.length)], p = place(s.seed, family); return { system: s.i, family, seed: s.seed, place: p.name }; };
-  let k = 0;
-  const threads = Object.fromEntries(names.map((t) => [t, mix(STEPS[t], r).slice(0, size[t]).map((s) => ({ ...s, thread: t, ...at(where[k++], s.families) }))]));
+  let k = 0, c = 0; const ideas = mix(Object.keys(IDEAS), r);
+  const threads = Object.fromEntries(names.map((t) => [t, mix(STEPS[t], r).slice(0, size[t]).map((s) => ({ ...s, thread: t, idea: ideas[c++ % ideas.length], ...at(where[k++], s.families) }))]));
   return { seed, systems, threads, home: at(where[k], ['hole', 'rogue', 'tide']) };
 }
 export const steps = (run) => Object.values(run.threads).flat();
-export const start = () => ({ done: [], tries: {}, day: 0, wrecks: 0, finds: 0, ended: false });
+// mode: 'sandbox' | 'campaign'. The campaign and the sandbox share the search and its end
+export const start = (mode = 'sandbox') => ({ mode, done: [], tries: {}, day: 0, wrecks: 0, finds: 0, ended: false });
 const step = (run, id) => { const s = steps(run).find((x) => x.id === id); if (!s) throw new Error(`No step "${id}" in this run.`); return s; };
 export const source = (run, s, n) => ({ n, how: HOW[(n + Math.floor(random(`${run.seed}/${s.id}`)() * HOW.length)) % HOW.length], days: s.days + Math.floor(random(`${run.seed}/${s.id}/${n}`)() * 6) });
 // in each thread the first step that is not done
-export const open = (run, state) => (state.ended ? [] : Object.values(run.threads).map((l) => l.find((s) => !state.done.includes(s.id))).filter(Boolean).map((s) => ({ ...s, text: s.text.replace('{place}', s.place), source: source(run, s, state.tries[s.id] || 0) })));
+export const open = (run, state) => (state.ended ? [] : Object.values(run.threads).map((l) => l.find((s) => !state.done.includes(s.id))).filter(Boolean).map((s) => ({ ...s, text: `${s.text.replace('{place}', s.place)} ${IDEAS[s.idea]}`, source: source(run, s, state.tries[s.id] || 0) })));
 const current = (run, state, id, n) => { const s = open(run, state).find((x) => x.id === id); return s && s.source.n === n ? s : null; };
 export function found(run, state, id, n) { const s = current(run, state, id, n); return s ? { ...state, done: [...state.done, id], day: state.day + s.source.days, finds: state.finds + 1 } : state; }
 export function failed(run, state, id, n) { const s = current(run, state, id, n); return s ? { ...state, tries: { ...state.tries, [id]: n + 1 }, day: state.day + s.source.days } : state; }
@@ -72,4 +79,6 @@ export function wrecked(run, state) {
   return { ...s, day: s.day + POD_DAYS, wrecks: s.wrecks + 1 };
 }
 export const home = (run, state) => (steps(run).every((s) => state.done.includes(s.id)) ? { ...run.home, name: NAMES.home } : null);
+// at the home world: leave ends the run (in the campaign: New Game+, runsave.js). stay keeps the same world as a sandbox, and the gate stays there
 export const leave = (run, state) => (home(run, state) && !state.ended ? { ...state, ended: true } : state);
+export const stay = (run, state) => (home(run, state) && !state.ended && state.mode === 'campaign' ? { ...state, mode: 'sandbox' } : state);
