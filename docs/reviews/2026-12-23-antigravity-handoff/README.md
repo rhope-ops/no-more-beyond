@@ -94,9 +94,9 @@ The branch holds all systems in one tree: map with 24 star systems, war of 9 fac
 
 | Result | Files |
 |---|---|
-| Green | `game.test` (49), `join-leaders` (40), `leaders.test` (35), `leaders-news` (28), `join-economy` (38), `game-panels` (3) |
-| Red | `join-modules` 3 · `join-salvage` 1, 5, 15, 18 · `join-holdings` 4 |
-| Red on the old tree, not repeated here | `join-rescue` 5, 8, 16 · `join-story` 1, 4, 17 · `pirates-talk` 2 · `intel`, `intel-film`, `intel-pair` · `eco` "real ships: without gas" · `game-long` |
+| Green | `game.test` (49), `join-leaders` (40), `leaders.test` (35), `leaders-news` (28), `join-economy` (38), `join-story` (25), `game-panels` (3) |
+| Red | `join-modules` 3 · `join-salvage` 1, 5, 15, 18 · `join-holdings` 4 · `join-supply` 3 (a careful simple player) |
+| Red on the old tree, not repeated here | `join-rescue` 5, 8, 16 · `pirates-talk` 2 · `intel`, `intel-film`, `intel-pair` · `eco` "real ships: without gas" · `game-long` |
 | In a browser | `game-desk.mjs`: 15 controls work, broken 0. `game-meet.mjs`: a meeting becomes a fight and 10 seconds of it run; no page error. The forecast for auto was 0 to 5 % there (goal: 25 to 30 %, AG-B5) |
 | Not run | `scripts/check.sh` in full, Firefox, a graphics card |
 
@@ -173,7 +173,7 @@ The Maintainer: "I want each major body and each system to feel enormous. like t
 Then **finds in layers**: a place shows more when you look longer or with a better laboratory: a sign, then what it is, then what is inside, then who else knows. Small places in far hexes: wrecks with a story, hidden stores, a silent outpost, a rich vein, a den of pirates, a ruin. All from the seed, none beside the player by magic.
 Done: tests for secrets, equal result after a load, and the numbers above on 6 seeds and 300 days (`game-feel.mjs`).
 
-**AG-C2 Hauling.** Plan `docs/tasks/westerlund-haul.md`, steps 1 to 5 (step 6 needs a picture: leave it). Step 1 is begun: look for `space.js` in the newest commit of `claude/westerlund-rescue`. The Maintainer: "a depending on role a ship should have limited internal space for salvage"; "a cargo bay is a module, yes. ships would have different sized ones or multiples of them based on their role." Space comes from bays, containers and role; ways home: load and leave the rest, cut small, tow, tug, second ship, come back.
+**AG-C2 Hauling.** Plan `docs/tasks/westerlund-haul.md`, steps 1 to 5 (step 6 needs a picture: leave it). Step 1 is begun: look for `space.js` in the newest commit of `claude/westerlund-rescue`. If the file is not there, write step 1 from the plan. The Maintainer: "a depending on role a ship should have limited internal space for salvage"; "a cargo bay is a module, yes. ships would have different sized ones or multiples of them based on their role." Space comes from bays, containers and role; ways home: load and leave the rest, cut small, tow, tug, second ship, come back.
 Done: the list "Test." in the plan; a table for a small warship, the start ship and a hauler at 20 equal wrecks, before and after.
 
 **AG-C3 Your own stations.** `join-holdings.js` is in the tree and not in the list. Add its line to `SYSTEMS`, a control for each act, then step 2 of `docs/tasks/westerlund-holdings.md` (farm, refinery, dock, post, own ships with orders, a holding that is taken and not razed; `Staff.held` counts only places with `site` and gates).
