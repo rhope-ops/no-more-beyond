@@ -1,3 +1,5 @@
+.hubface{position:absolute;inset:0;overflow:hidden;background:#04070b}
+.hubnone{position:absolute;inset:0;display:grid;place-content:center;gap:24px;justify-items:center;color:#e9e7e1;font:28px "Barlow Semi Condensed",Barlow,sans-serif}.hubnone button{font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid #ffffff80;padding:6px 2px;cursor:pointer}
 /* The ship hub (hub-view.js): words on the dark, no boxes. The frame of the interface session can replace all of it */
 .hubs{font-family:"Barlow Semi Condensed",Barlow,sans-serif;color:#e9e7e1;font-size:24px;line-height:1.25;user-select:none}
 .hubs::before,.hubs::after{content:"";position:absolute;pointer-events:none}
@@ -19,3 +21,4 @@
 .hubs footer{left:64px;right:64px;bottom:36px;display:flex;gap:36px;align-items:baseline}.hubs footer button{border-bottom:2px solid #ffffff80;padding:4px 0}.hubs footer p{color:#a9b1b5;font-size:22px}
 .hubs .tag,.hubs .name{left:0;top:0;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}.hubs .name{translate:-50% 0;font-weight:500}
 .hubs nav button:focus-visible{outline-offset:-3px}
+.hubs .crew .many{display:flex;align-items:stretch;gap:2px}.hubs .crew .many>button:first-child{min-width:180px}.hubs .crew .step{min-width:0;display:grid;place-content:center;width:36px;border-top:2px solid #ffffff2e;cursor:pointer;font-size:28px;padding:0}.hubs .crew .amount{display:grid;place-content:center;min-width:74px;border-top:2px solid #ffffff2e;color:#fff}
