@@ -2,6 +2,7 @@
 //   skyOf(w, hex, { from }) -> { hex, sight, night, back, turn, near, gate, looks, p }   null in open space between the bodies: use skyAt(w, hex)
 //   p: a place { seed, world, ring, moons, sun, sunAt, power, light, sky } as in space-gen.js. Lengths in m, `at` from the eye. field-body.js (matter, heading and light of a fight) reads it too
 // turn: three rows that take a direction of the star system into the frame of the field. The background, the stars and the neighbour stars go through it, as sight() does with the star and the other bodies. So all angles between them stay true
+// A body of the map can carry `work`: a structure that stands in place of a plain world. 'hearth': the home world of the Demiurges with its ring of land (home-demis.js). Nothing in the world has one yet
 // Every number is a sample, if the line does not say who decided it
 import { bodyOf, centre, parse, sun as place } from './game-hex.js';
 import { facts, lean, sight } from './game-sight.js';
@@ -45,7 +46,7 @@ const behind = (w, id) => { const P = w.places[id], O = P?.kind === 'gate' && w.
 
 export function skyOf(w, k, o = {}) {
   const S = sight(w, k, o); if (!S) return null; const { y } = parse(k), { body: b, star: s } = S, sun = sunOf(s), l = lean(b.tilt), cols = SAME.map(l), turn = [0, 1, 2].map((i) => nn(cols.map((c) => c[i]))), back = backOf(w, y), far = len(centre(w, `${b.id}:0,0`)), world = worldLook(b, s.kind, far), T = b.class === 7 ? 200 : world.T, night = S.here.dark;
-  const looks = looksOf(w, y), p = { seed: `${b.id}/${b.seed}`, id: k, family: 'map', light: night ? 'eclipse' : 'half', power: 1, sun, sunAt: s.dir, sky: back, world: { ...world, R: b.r, at: b.at, half: b.size / D2R, how: 'map' }, ring: S.ring && { ...ringLook(S.ring, b, S.moons), inside: S.here.ring != null, high: S.here.at[1] }, moons: S.moons.map((m) => ({ ...moonLook(m, T), R: m.r, at: m.at, a: m.orbit / b.r, air: 0, clouds: 0, here: m.key === k })), field: null, event: null, comet: null };
+  const looks = looksOf(w, y), p = { seed: `${b.id}/${b.seed}`, id: k, family: 'map', light: night ? 'eclipse' : 'half', power: 1, sun, sunAt: s.dir, sky: back, world: { ...world, R: b.r, at: b.at, half: b.size / D2R, how: 'map', work: bodyOf(w, k).work ?? null }, ring: S.ring && { ...ringLook(S.ring, b, S.moons), inside: S.here.ring != null, high: S.here.at[1] }, moons: S.moons.map((m) => ({ ...moonLook(m, T), R: m.r, at: m.at, a: m.orbit / b.r, air: 0, clouds: 0, here: m.key === k })), field: null, event: null, comet: null };
   return { hex: k, sight: S, night, back, turn, near: near(w, y, turn), gate: behind(w, S.here.place), looks, p };
 }
 // between the bodies: the star, the bodies as points and the background
