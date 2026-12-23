@@ -5,10 +5,10 @@ import * as R from './rescue.js';
 import * as D from './rescue-data.js';
 import { rel } from './game-core.js';
 import { point, hexAt, content, apart, parse, EDGE } from './game-hex.js';
-import { way, burn, cls } from './game-map.js';
+import { way, burn, cls, mass } from './game-map.js';
 import { newShip, START, TANK, CREW, welcome, FIRST } from './game-me.js';
 import { HULLS } from './intel-data.js';
-export const FEE = 6000, DROP = 140, FUEL = 60, SCALE = 40, NEAR = 5;       // samples. FEE: a tow, cr. DROP: for each kg of nevenite that somebody brings, more than any port pays. FUEL: for each kg in the tank of the ship on loan. SCALE: m of the map for one m of rescue.js. NEAR: hexes, how far a trap waits
+export const FEE = 6000, DROP = 140, FUEL = 60, BUY = 120, CREDIT = 4e5, SCALE = 40, NEAR = 5;       // samples. FEE: a tow, cr. DROP: for each kg of nevenite that somebody brings, more than any port pays. FUEL: for each kg in the tank of the ship on loan. BUY: cr for a kg, the most that a port asks. CREDIT: cr of debt at which no tug to a chosen place comes any more; the tow to the next port always does. SCALE: m of the map for one m of rescue.js. NEAR: hexes, how far a trap waits
 const KIND = { nmb: 'xeno', jsn: 'cyborg', cng: 'body', mma: 'tissue', asi: 'machine' }, sys = (w, at) => (hexAt(w, at) ? parse(hexAt(w, at)).y : null), here = (w, at) => { const y = sys(w, at); return Object.keys(w.places).filter((p) => w.places[p].system === y); };
 const far = (w, a, b) => { const p = point(w, a) || [0, 0, 0], q = point(w, b) || p; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 // the nearest port of this star system that lets the player in. The employer always does. When there is none: any port of somebody here, because work and a way out are there too
@@ -71,9 +71,10 @@ export default {
     refuse(w, my, x) { const c = my.call; if (!c) return { ok: false, why: 'You are not in a pod.' }; if (!c.r.ask || c.r.asleep) return { ok: false, why: 'They do not ask you.' }; void x; c.no.push(c.r.day); plan(w, my); return { ok: true, said: 'They go on. You wait.' }; },
     silent(w, my) { const c = my.call; if (!c) return { ok: false, why: 'You are not in a pod.' }; if (c.quiet || c.no.length) return { ok: false, why: 'The call is out already.' }; c.quiet = true; plan(w, my); return { ok: true, said: 'You switch the beacon off. Only the heat of the pod can be seen now.' }; },
     // a ship that cannot fly any more is towed to the next port that takes it, also from a port that has no nevenite to sell. Where no other port takes it, somebody brings the nevenite for one jump. It costs, also as a debt
-    tow(w, my, x) {
-      const s = w.ships[w.me.ship]; if (w.sys.me.meet) return FIRST; if (w.sys.me.trip) return { ok: false, why: 'The jumps of your trip are paid. Fly on, or stay here first.' }; const q = tug(w); if (q.no) return { ok: false, why: q.no };
-      if (q.to) { const own = w.places[q.to].own; if (!x.pay('me', own, FEE, 'tow')) owe(my, own, FEE); x.go(w.me.ship, q.to, q.days); return { ok: true, days: q.days, credits: -FEE }; }
+    // to: the player names the place. A tug pulls the ship there when it cannot come there itself with what it has and what it can buy here now. The price goes with mass and way
+    tow(w, my, x, { to: goal } = {}) {
+      const s = w.ships[w.me.ship]; if (w.sys.me.meet) return FIRST; if (w.sys.me.trip) return { ok: false, why: 'The jumps of your trip are paid. Fly on, or stay here first.' }; const q = goal != null && goal !== s?.at ? pull(w, my, goal) : tug(w); if (q.no) return { ok: false, why: q.no };
+      if (q.to) { const own = w.places[q.to].own || 'spc', cr = q.credits ?? FEE; if (!x.pay('me', own, cr, 'tow')) owe(my, own, cr); x.go(w.me.ship, q.to, q.days); return { ok: true, days: q.days, credits: -cr }; }
       const own = w.places[s.at]?.own || 'spc'; x.make(w.me.ship, 'nevenite', q.kg, 'loan'); owe(my, own, q.credits); return { ok: true, days: q.days, kg: q.kg, said: `Somebody brings you ${q.kg} kg of nevenite. You owe for it.` };
     },
     repay(w, my, x, { credits = Infinity } = {}) { let left = Math.floor(Math.min(credits, debt(my), w.money.me || 0)), all = 0; if (!(left > 0)) return { ok: false, why: debt(my) ? 'You have no money.' : 'You have no debt.' }; for (const d of my.debts) { const n = Math.min(left, d.cr); if (n <= 0 || !x.pay('me', d.to, n, 'debt')) continue; d.cr -= n; left -= n; all += n; if (d.cr <= 0) feel(w, x, d.to, 2, 'a debt was paid', { do: 'debt-paid', of: d.to, seen: [d.to] }); } my.debts = my.debts.filter((d) => d.cr > 0); return { ok: true, credits: -all }; },
@@ -86,7 +87,7 @@ export default {
       if (a.saved) x.say('rescued', { who: c.f, by: 'me', fee: a.cr, end: how }); if (a.hire.length) x.say('pod.people', { people: a.hire }); return { ok: true, days: how === 'leave' ? 0 : 1, f: c.f, credits: a.cr, saved: a.saved, said: how === 'leave' ? 'You fly on.' : a.saved ? `${a.saved} of ${c.people} people are on board.` : 'Nobody is alive there.' };
     },
   },
-  asks: { days: (w, my) => my.call?.days ?? null, debt: (w, my) => debt(my), signal: (w, my) => !!signal(w, my) },
+  asks: { tow: (w, my, { to }) => pull(w, my, to), days: (w, my) => my.call?.days ?? null, debt: (w, my) => debt(my), signal: (w, my) => !!signal(w, my) },
   // after a fight that the player saw: who gets into which pod, and what the crew system needs: home or dead for each place in the crew. Who does not get out of a lost ship is dead
   look(battle, side, id, setup) { void setup; const S = battle.sides[side], o = battle.over; if (!o || o.winner == null || o.winner === side || /leaves|breaks off/.test(o.how)) return null; const g = R.boats(S, { seed: id }), out = new Set(g.boats.filter((b) => b.kind === 'pod').flatMap((b) => b.who.map((q) => q.i))), J = (v) => (Number.isFinite(v) ? v : 1e12); return { fate: S.crew.map((_, i) => (out.has(i) ? 'home' : 'dead')), boats: { fleet: g.fleet, n: g.n, dead: S.crew.map((_, i) => i).filter((i) => !out.has(i)), boats: g.boats.filter((b) => b.kind === 'pod').map((b) => ({ ...b, me: !!b.me, o2: J(b.o2), J: J(b.J), ice: J(b.ice) })) } }; },
   view(w, my) {
@@ -98,6 +99,12 @@ export default {
 };
 const way0 = (o) => ({ id: o.id, says: o.says, days: o.days, cr: o.cr, sure: o.sure, debt: o.debt || 0 });
 const sign = (w, my, what, days) => { if (w.sys.me.meet) return FIRST; const q = signal(w, my); if (!q) return { ok: false, why: 'Nobody calls.' }; const l = my.signs[q.hex] ??= []; if (l.includes(what)) return { ok: false, why: 'You know that already.' }; l.push(what); return { ok: true, days }; };
+// a tug to a place that the player names: { to, days, credits } or { no }
+function pull(w, my, to) {
+  const s = w.ships[w.me.ship], P = w.places[to]; if (s?.at == null) return { no: 'You need no tow here.' }; if (!P || P.system !== sys(w, s.at)) return { no: 'No tug goes there.' }; if (P.own && rel(w, 'me', P.own) === 'war') return { no: 'No tug goes to your enemies.' }; if (debt(my) >= CREDIT) return { no: 'You owe too much. First pay a part of it.' };
+  const q = way(w, s, to), have = s.hold.nevenite || 0, price = w.places[s.at] && welcome(w, s.at) ? BUY : Infinity, more = q.no ? Infinity : q.kg - have; if (!q.no && (more <= 0 || (more <= Math.min(sells(w, s.at), TANK[cls(s)] - have) && more * price <= (w.money.me || 0)))) return { no: 'You can fly there yourself.' };
+  const n = Math.max(1, Math.ceil(far(w, s.at, to) / EDGE / .4)); return { to, days: 6 + 6 * n, credits: Math.round(D.TOW.tug * n * (mass(s) / 1e4) ** .8 / 100) * 100 };
+}
 // what a tug can do here: { to, days } or { kg, days, credits } or { no }
 function tug(w) {
   const s = w.ships[w.me.ship]; if (s?.at == null) return { no: 'You need no tow here.' }; const port = welcome(w, s.at), need = lacks(w, s); if (port && !(need > 0)) return { no: 'You need no tow here.' }; const other = (p) => p !== s.at, to = harbour(w, s.at, (p) => other(p) && sells(w, p) >= 2 * burn(s)) || harbour(w, s.at, (p) => other(p) && !port); // a port without nevenite only when the ship lies in the open

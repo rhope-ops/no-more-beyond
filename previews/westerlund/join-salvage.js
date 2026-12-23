@@ -11,13 +11,13 @@ import { hexAt, apart } from './game-hex.js';
 import { way, burn, cls, mass } from './game-map.js';
 import { TANK, room, welcome, nameOf, FIRST } from './game-me.js';
 import { HULLS } from './intel-data.js';
-export const SEE = 3, COMES = { claim: .3, pir: .15 }, MOST = 12, PRIZE = 4; // samples. SEE: hexes at which somebody sees the work. COMES: chance for each day that such a ship comes. MOST: ledgers in the save. PRIZE: people who bring a ship home
+export const SEE = 3, COMES = { claim: .3, pir: .15 }, MOST = 9e4, PRIZE = 4; // samples. SEE: hexes at which somebody sees the work. COMES: chance for each day that such a ship comes. MOST: bytes of all ledgers in the save. PRIZE: people who bring a ship home
 const KIND = { nmb: 'xeno', jsn: 'cyborg', cng: 'body', mma: 'tissue', asi: 'machine' }, plain = (o) => JSON.parse(JSON.stringify(o)), sum = (l, f) => l.reduce((n, q) => n + f(q), 0);
 const me = (w) => w.ships[w.me.ship], who = (w) => player({ kind: KIND[w.me.faction] || 'person', faction: w.me.faction, cr: Math.floor(w.money.me || 0), stand: Object.fromEntries(D.FLEETS.map((f) => [f, (w.standing[f < 'me' ? `${f}|me` : `me|${f}`] || 0) / 100])), day: w.day });
 const model = (S) => HULLS[S.hull] || HULLS[`any-${Math.min(2, cls(S))}`]; // a ship from the builder has no plan here: the usual one of its size
 // what the rules need of the plan of a ship. The places of the parts stay in the models
 const design = (H) => ({ id: H.id, name: H.name, fleet: H.fleet, cls: H.cls, len: H.len, tonnes: H.tonnes, parts: H.parts.map((p) => ({ part: p.part, kind: p.kind, share: p.share })), crew: [] });
-const slim = (rec) => { const { sim, people, lost, ...o } = rec; o.mods = o.mods.map(({ name, ...m }) => m); /* the names are in the models */ void sim; void lost; return plain({ ...o, people: people.map(({ i, kind, hurt }) => ({ i, kind, hurt })), ship: design(rec.ship), goods: {} }); };
+const slim = (rec) => { const { sim, people, lost, ...o } = rec; o.mods = o.mods.map(({ name, ...m }) => ({ ...m, kg: Math.round(m.kg * 10) / 10, hurt: Math.round(m.hurt * 1000) / 1000 })); /* the names are in the models */ void sim; void lost; return plain({ ...o, people: people.map(({ i, kind, hurt }) => ({ i, kind, hurt })), ship: design(rec.ship), goods: {} }); };
 // nobody saw the fight: the ledger follows from the hull, its wear and the dice of this wreck
 export function guess(w, s) {
   const S = w.ships[s], H = model(S), r = D.rnd(w.seed, s, 'wreck'), P = H.parts.map((p) => { const x = Math.min(1, S.wear * .5 + r() ** 1.3 * 1.15); return { ...p, ok: p.kind !== 'none' && x < .75, hurt: p.kind === 'none' ? 1 : Math.min(1, x), stock: p.kind === 'missiles' && x < .5 ? 6 : 0 }; });
@@ -26,7 +26,8 @@ export function guess(w, s) {
 const near = (w, s, test) => { const k = hexAt(w, s); return Object.keys(w.ships).filter((q) => q !== s && q !== w.me.ship && w.ships[q].at != null && w.ships[q].state === 'fit' && test(w.ships[q]) && apart(hexAt(w, q), k) <= SEE).sort((a, b) => apart(hexAt(w, a), k) - apart(hexAt(w, b), k))[0]; };
 export const owners = (w, my, s) => { const rec = my.wrecks[s], S = w.ships[s]; if (!rec || S.own === 'me') return []; const at = w.places[S.at]?.own, l = R.claims({ ...rec, site: null }, w.day).map(({ f, why }) => ({ f, why })); if (at && !l.some((c) => c.f === at)) l.push({ f: at, why: 'it lies in their space' }); return l.filter((c) => c.f !== 'me' && c.f !== w.me.faction && !rec.paid.includes(c.f)); };
 const open = (w, my, s) => { const S = w.ships[s]; if (!S || S.state !== 'wreck') return null; const m = me(w); return m?.at != null && hexAt(w, s) === hexAt(w, w.me.ship) ? S : null; };
-const room4 = (w, my) => { const l = Object.keys(my.wrecks); if (l.length >= MOST) delete my.wrecks[l.filter((q) => w.ships[q]?.own !== 'me')[0] ?? l[0]]; }, ledger = (w, my, s) => { if (my.wrecks[s]) return my.wrecks[s]; room4(w, my); return my.wrecks[s] = guess(w, s); };
+// a ledger more: the oldest ones go when all together are too large. First those of others
+const size = (o) => JSON.stringify(o).length, room4 = (w, my, rec) => { for (;;) { const l = Object.keys(my.wrecks).filter((q) => q !== my.job?.ship); if (!l.length || size(my.wrecks) + size(rec) < MOST) return rec; delete my.wrecks[l.find((q) => w.ships[q]?.own !== 'me') ?? l[0]]; } }, ledger = (w, my, s) => { if (my.wrecks[s]) return my.wrecks[s]; return my.wrecks[s] = room4(w, my, guess(w, s)); };
 // what the builder's people think of it, when they know it, and the others who say that it is theirs
 function act(w, my, x, s, what) {
   const rec = my.wrecks[s], P = who(w), f = rec.fleet, seen = !!near(w, s, (S) => S.own === f) || w.places[w.ships[s].at]?.own === f || D.rnd(w.seed, s, what, 'heard')() < .3 /* one time for each deed, not each day */ || ['home', 'back'].includes(what), Q = what === 'home' || what === 'robbed' || what === 'left' ? R.bodies(rec, P, what, seen) : R.judge(P, { ...rec, site: null, judged: rec.judged }, what, seen);
@@ -58,7 +59,7 @@ export default {
   id: 'salvage', v: 1, up: {}, after: ['me', 'rescue', 'war'], every: 1, start: () => ({ wrecks: {}, job: null, hauls: [], news: null }),
   step(w, my, x) { for (const s in my.wrecks) if (!w.ships[s] || !['wreck', 'towed'].includes(w.ships[s].state)) delete my.wrecks[s]; my.hauls = my.hauls.filter((s) => w.ships[s]?.state === 'towed'); if (my.job) day(w, my, x); },
   on: {
-    'fight.end'(w, my, x, e) { if (!e.mine) return; for (const s of e.lost) { const rec = e.ships?.[s]?.salvage; if (rec && w.ships[s]?.state === 'wreck') { room4(w, my); my.wrecks[s] = { ...rec, day: w.day, winner: e.won === 0 ? null : w.ships[e.sides[1][0]]?.own ?? null }; } } },
+    'fight.end'(w, my, x, e) { if (!e.mine) return; for (const s of e.lost) { const rec = e.ships?.[s]?.salvage; if (rec && w.ships[s]?.state === 'wreck') my.wrecks[s] = room4(w, my, { ...rec, day: w.day, winner: e.won === 0 ? null : w.ships[e.sides[1][0]]?.own ?? null }); } },
     pay(w, my, x, e) { if (e.from !== 'me' || e.why !== 'toll') return; for (const s in my.wrecks) if (w.ships[s] && w.me.at != null && hexAt(w, s) === hexAt(w, w.me.ship) && !my.wrecks[s].paid.includes(e.to)) my.wrecks[s].paid.push(e.to); }, // who was paid lets the player work
     leave(w, my, x, e) { if (e.ship === w.me.ship) my.job = null; },
     arrive(w, my, x, e) { if (!my.hauls.includes(e.ship)) return; x.set(e.ship, { state: 'wreck' }); my.hauls = my.hauls.filter((s) => s !== e.ship); },
