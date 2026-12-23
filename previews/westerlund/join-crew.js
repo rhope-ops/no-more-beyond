@@ -51,7 +51,7 @@ function report(w, my, x, s, c) {
 // the people as columns: one place for each person in all lists. at: the post that the player gave, or null. secret: there is a trait that does not show yet
 const columns = (c, posts) => { const o = { id: [...c.id], name: [], kind: [], dept: [], rank: [...c.rank], role: [...c.role], level: [], rare: [], mood: [], bed: [], traits: [], secret: [], at: [] }; c.id.forEach((id, i) => { const p = c.who(i), man = p.kind !== 'machine', l = man ? known(id, p.days) : []; o.name.push(c.name(i)); o.kind.push(p.kind); o.dept.push(p.dept); o.level.push(c.level(i)); o.rare.push(p.rare); o.mood.push(Math.round(p.mood)); o.bed.push(Math.max(0, Math.ceil(p.out))); o.traits.push(l); o.secret.push(man && traitsOf(id).all.length > l.length); o.at.push(posts[id]?.[0] ?? null); }); return o; };
 export default {
-  id: 'crew', v: 2, up: { 1: (old) => ({ ...old, posts: {} }) }, after: ['me', 'war'], every: EVERY,
+  id: 'crew', v: 2, up: { 1: (old) => ({ ...old, posts: {} }) }, after: ['me', 'war', 'yard'], every: EVERY,
   start(w, x) { const my = { crews: {}, player: plain(new Player({ faction: w.me.faction, kind: Object.keys(STAFF[w.me.faction]?.crew || { person: 1 })[0] })), run: { seed: w.seed, legends: [], signed: [] }, sits: {}, pods: null, auto: true, rebels: null, news: [], captains: {}, cells: [], kind: true, posts: {} }; for (const s in w.ships) board(w, my, x, s); return my; },
   step(w, my, x) {
     for (const s in w.ships) if (w.ships[s].own === 'me') board(w, my, x, s); if (my.rebels && w.day > my.rebels.day) answer(w, my, x, 'fight'); // who does not decide has to fight
