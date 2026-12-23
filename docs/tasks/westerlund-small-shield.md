@@ -34,4 +34,6 @@ Paths are in `previews/westerlund/`. The Maintainer's words: "The player learns 
 
 **A choice for the Maintainer, not built.** yard1 at `mass` .184, start at 37,000 m, `vary` .25, `jump` [16, 2]: auto 22 to 26%, the captain 95 to 97%, a player who keeps the shield up 95 to 97%, and the shield comes back in 96% of the fights in which it failed. It is nearer to "one mistake is not the end", and further from the goal of 75%. No enemy was found (about 60 tries) that gives both.
 
-**Open.** The intelligence session changes `exu-P-role5` and perhaps `exu-P-role1`, the two enemies: count both places again after that. `craft5` and `craft6` use a shield in later missions and still show no emitter.
+**After the new `exu-P-role5` (two inner guns).** The numbers of yard2 above are for the old ship. Now: `mass` .398, start 24 km, enemy style of yard1 with `leaves` .9; auto 32%, hand 70%, escape 48% (three sets of 300). The shield of the player fails in 98% of the auto fights and comes back in 78% of those. yard1 did not change.
+
+**Open.** `craft5` and `craft6` use a shield in later missions and still show no emitter.

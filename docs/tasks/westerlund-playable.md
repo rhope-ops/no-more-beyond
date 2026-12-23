@@ -55,17 +55,17 @@ Rules of 2026-12-23 (order of the coordinator, all in `battle.js`; `play-choice.
 
 - *Dodge* (`SHIFT`): a jink of 4 s at most, at 8 times the usual side push. Slugs land beside the aimed part from about 5 km on. The own guns wait, propellant is spent, and the jets rest 20 s. One jink at the right second, 150 salvos: 0.75 lost parts become 0.50 at 13 km and 0.39 at 16 km. A jink each time the jets are cold gives nothing sure (50 to 53% against the same plan without it, 400 fights): the moment decides.
 - *Escape* (`LEAVE_IN`, `BARE`): 20 s, and the shield is off for the last 5 s. Each damaged or lost drive or Folder engine makes it later; without one of the two kinds, or without propellant, it stops and the shield comes back. The other captain aims at the drives and times the salvo for the bare seconds. Mean of all factions: it works in 20, 69 and 94% at 10, 16 and 45 km, so distance decides. The page places have their own times (`jump` in `field-data.js`), because these hulls carry armor over two Folder engines. The numbers of each place are in the table below.
-- *Page places*, the same technology on both sides, the ships of 2026-12-23 (`nmb-P-role5` against `exu-P-role5`, `spc-B-ship2`, `jsn-A-ship2`; the yard ships against `exu-P-role1` and `exu-P-role5`). Light model, 80 fights at the final or the nearest numbers, two or three sets of seeds; goal: by hand about 75%, auto 25 to 30%:
+- *Page places*, the same technology on both sides, the ships of 2026-12-23 (`nmb-P-role5` against `exu-P-role5`, `spc-B-ship2`, `jsn-A-ship2`; the yard ships against `exu-P-role1` and `exu-P-role5`). Light model, three sets of 300 fights with the ships of 570fe468 (l1: older count, 80 fights); goal: by hand about 75%, auto 25 to 30%:
 
 | Place | By hand | Auto | Escape |
 |---|---|---|---|
-| open (c1) | 69 to 88% | 28 to 45% | about 55 to 65% |
+| open (c1) | 66 to 78%, mean 72% | 31 to 37%, mean 33% | about 55% |
 | rocks (l1) | 65 to 83% | 27 to 39% | 60 to 70% |
-| ambush (a1) | 80 to 83% | 21 to 31% | 35 to 45% |
-| start ship (yard1) | 78 to 81% | 21 to 29%, mean 26% | about 60% |
-| large ship (yard2) | 75 to 81% | 23 to 27%, mean 25% | about 57% |
+| ambush (a1) | 78 to 87% | 19 to 25% | about 37% |
+| start ship (yard1) | 76 to 81% | 24 to 28%, mean 25% | about 58% |
+| large ship (yard2) | 68 to 74%, mean 70% | 30 to 33%, mean 32% | about 48% |
 
-The start ship has one laser and, since 2026-12-23, a small shield. Its first enemy has a fifth of the usual arms, aims at the drives, sends no boarders and leaves early (`RAIDER`). Before the shield no enemy gave both goals. The numbers of the shield, and why auto in yard2 was at 15 to 18% before, are in `westerlund-small-shield.md`. In the open and in both yard places the start distance changes by up to 25% (yard1: 40%) from game to game (`vary`; the first game has the distance of the place), and the choice screen counts its trials at the distance of the fight that it shows. Reason: without it a small change of the enemy flipped most fights. At one fixed distance an escape is often all or nothing.
+The start ship has one laser and, since 2026-12-23, a small shield. Its first enemy has a fifth of the usual arms, aims at the drives, sends no boarders and leaves early (`RAIDER`). Before the shield no enemy gave both goals. The enemy of yard2 flies the same way since `exu-P-role5` has two inner guns; it has 40% of the usual arms and leaves when a tenth of its power is gone. In a1 most fights that auto does not win are draws (about 70% of all), as before. The numbers of the shield, and why auto in yard2 was at 15 to 18% before, are in `westerlund-small-shield.md`. In the open and in both yard places the start distance changes by up to 25% (yard1: 40%) from game to game (`vary`; the first game has the distance of the place), and the choice screen counts its trials at the distance of the fight that it shows. Reason: without it a small change of the enemy flipped most fights. At one fixed distance an escape is often all or nothing.
 - Price: the usual plan of a good captain wins 85% against the Federation and 81% against the Reach (47 and 53% before). Their own habits must get stronger, not their mass.
 
 Not done: small groups, the frame rate on a graphics card, a test with a person.

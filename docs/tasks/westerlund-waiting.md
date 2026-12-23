@@ -70,5 +70,6 @@ All 9 campaigns and 20 backgrounds are written: 181 missions, 469 choices, about
 | 18 | Tone: some choices kill many civilians, above all in Perdition's Reach (up to 3,000 people) | A as written: the cost is shown, never enjoyed (REC) · B less explicit · C take these choices out of the Reach |
 | 19 | Changes of faction in one campaign | A one (REC, tested) · B more than one |
 | 20 | Voice of the texts: read one story, `story-uic.js` or `story-mma.js` (they are furthest apart) | A yes, this voice · B what to change |
+| 21 | Does the player see before a choice that it counts for leadership? | A no, the new number shows after it, so that people choose the deed (REC) · B yes, before |
 
 Answered here first if it comes sooner: are gates the only way between star systems (A, REC), or is there also a very slow and costly way around (B)?
