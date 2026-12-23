@@ -66,7 +66,8 @@ export default {
     'hunt.given'(w, my, x, e) { if (e.by !== 'leaders' && knows(my, e.to)) run(w, my, x, e.to, (C, war) => { if (!C.me.holds.length) C.me.holds = [e.thing ?? 'thing']; give(C, war, e.to); }); },
     'gate.debt'(w, my, x, e) { if (knows(my, e.faction) && e.credits > 0) { my.C.me.money = 0; charge(my.C, e.faction, e.credits); } },
     // the campaigns
-    'story.begin'(w, my, x, e) { const C = my.C; if (!C.fs.includes(e.faction)) { C.me.of = C.me.sworn = null; my.side = w.me.faction ?? null; return; } C.me.of = C.me.sworn = my.side = e.faction; },
+    'story.begin'(w, my, x, e) { const C = my.C; if (KIND[e.body]) C.me.body = KIND[e.body]; if (e.leaders) C.start = { ...C.start, ...e.leaders }; if (!C.fs.includes(e.faction)) { C.me.of = C.me.sworn = null; my.side = w.me.faction ?? null; return; } C.me.of = C.me.sworn = my.side = e.faction; },
+    'story.end'(w, my, x, e) { if (e.end === 'stay') stay(my.C); }, // from here on the routes of the sandbox are open
     'story.war'(w, my, x, e) { if (knows(my, e.a) && knows(my, e.b)) run(w, my, x, null, (C, war) => sign(C, war, e.a, e.b, 'war')); }, 'story.peace'(w, my, x, e) { if (knows(my, e.a) && knows(my, e.b)) run(w, my, x, null, (C, war) => sign(C, war, e.a, e.b, 'peace')); },
     'story.work'(w, my, x, e) { if (e.work === 'give' && knows(my, e.faction)) run(w, my, x, e.faction, (C, war) => { if (!C.me.holds.length) C.me.holds = ['thing']; give(C, war, e.faction); }); },
     'story.seat'(w, my, x, e) { const f = e.faction; if (!knows(my, f)) return; run(w, my, x, null, (C, war) => { C.me.body = KIND[e.body] || C.me.body; const old = C.mode; C.mode = 'campaign'; for (const k of CAMPAIGN[f]) questStep(C, f, { line: 'story', step: k, binds: k, choice: k === 'seat' ? (['replace', 'apart'].includes(e.how) ? e.how : 'yes') : 'yes' }); const r = seat(C, war, f); C.mode = old; if (!r.ok) x.say('office.lost', { f, why: r.why }); }); },
