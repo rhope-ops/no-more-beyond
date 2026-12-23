@@ -15,6 +15,8 @@ const s = make(3).find((q) => q.p.ring?.inside), cam = new THREE.PerspectiveCame
 await once(); const a = await once(), b = await once(); say(a === b, 'memory after closed views: textures, geometries ' + a + ' and ' + b);
 // an early close
 { const rr = R.render, was = R.info.memory.textures; let n = 0; const v = skyView({ R }, s, {}); await rest(400); v.free(); await rest(400); R.render = function (...q) { n++; return rr.apply(this, q); }; await rest(2500); R.render = rr; say(n === 0 && await v === null, 'draws after an early close: ' + n); say(R.info.memory.textures <= was, 'textures after an early close: ' + was + ' and ' + R.info.memory.textures); }
+// a place that closes without free(), as when the page opens another view while this one still loads
+{ const ctx = { R, closed: false }, rr = R.render, was = R.info.memory.textures; let n = 0; const v = skyView(ctx, s, {}); await rest(400); ctx.closed = true; await rest(400); R.render = function (...q) { n++; return rr.apply(this, q); }; await rest(2500); R.render = rr; say(n === 0 && await v === null && R.info.memory.textures <= was, 'draws after the page went on: ' + n); }
 window.out = out;
 </script>`;
 const TYPE = { '.js': 'text/javascript', '.html': 'text/html' }, srv = createServer(async (q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); try { const root = u.startsWith('/three/') ? resolve(lib) : here, f = resolve(root, `.${u.startsWith('/three/') ? u.slice(6) : u}`); if (u !== '/' && !f.startsWith(root)) throw 0; const d = u === '/' ? page : await readFile(f); r.writeHead(200, { 'content-type': TYPE[u === '/' ? '.html' : extname(f)] || 'application/octet-stream' }); r.end(d); } catch { r.writeHead(404); r.end(); } }).listen(0, '127.0.0.1', async () => {
