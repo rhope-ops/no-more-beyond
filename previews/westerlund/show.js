@@ -86,7 +86,7 @@ export class Show {
   frame(ms) { try { this.tick(ms); } catch (x) { this.fail(`el-${this.e?.id}-${this.id}`, x); } }
   tick(ms) {
     if (!this.on || document.hidden) return; const v = this.view; if (!v) return; this.sound?.at(this.t, this.play); const dt = Math.min(ms, 100) / 1000, w = this.face.clientWidth, h = this.face.clientHeight; if (!w) return;
-    if (this.w !== w || this.h !== h) { this.w = w; this.h = h; if (v.el) this.fit(v.el, this.face); this.dirty = true; } if (this.play) { this.t += dt; if (v.loop && this.t > v.loop) this.t = 0; v.step(this.t, dt); } else if (!this.dirty) return; else v.step(this.t, 0); this.dirty = false;
+    if (this.w !== w || this.h !== h) { this.w = w; this.h = h; if (v.el) this.fit(v.el, this.face); this.dirty = true; } if (this.play) { this.t += dt; if (v.loop && this.t > v.loop) this.t = 0; v.step(this.t, dt); } else if (!this.dirty) return; else v.step(this.t, 0); if (v.rest && !this.dirty) return; /* nothing moves: the last picture stays, and the graphics card has no work */ this.dirty = false;
     // the picture keeps its 16:9 shape. Fewer pixels when the screen cannot follow, at most 4K
     if (v.scene) { const s = Math.min(w / 16, h / 9), a = Math.floor(s * 16), b = Math.floor(s * 9), dpr = Math.min(devicePixelRatio || 1, 3840 / a); Object.assign(this.R.domElement.style, { width: `${a}px`, height: `${b}px`, left: `${(w - a) / 2}px`, top: `${(h - b) / 2}px` }); this.draw(v, a, b, dpr * this.size); }
     this.times.push(ms); if (this.times.length < 40) return; const m = this.times.sort((x, y) => x - y)[20]; this.times = [];
