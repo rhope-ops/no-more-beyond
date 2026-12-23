@@ -49,7 +49,8 @@ export class Stage {
   event(e) {
     const b = this.b;
     if (e.kind === 'launch') { const q = this.item(e.what === 'slug' ? 'slug' : 'missile', e.t); q.t1 = e.t1; q.side = e.side; q.id = e.id; q.at = e.at; q.what = e.what; if (e.o) { q.o.set(...e.o); this.b.mines.forEach((m, i) => { if (!m.live) this.mines?.show(i, false); }); } else this.part(e.side, e.from, q.o); this.part(1 - e.side, e.at, q.p); this.byId.set(e.id, q); const m0 = this.mouth(e.side, e.from, e.what === 'slug' ? 'slug' : 'missile'); q.way = null; if (m0) { if (e.what === 'slug') { point(m0, q.p); this.turned(e.side, m0, q.p, e.t); } q.o.copy(m0.p); } D.subVectors(q.p, q.o).normalize(); q.d.copy(D); if (e.what === 'slug') { const m = this.item('muzzle', e.t); m.o.copy(q.o); m.d.copy(D); m.s = m0 ? Math.max(4, m0.r * 6) : 9; } else if (b.rocks.bodies.length) { q.o.toArray(O3); q.p.toArray(B3); const v = round(b.rocks, O3, B3); if (v && v !== O3) q.bend = v; } if (m0 && e.what !== 'slug') { const k = 60 + 260 * rnd(q.seed), a = rnd(q.seed + 1) * 6.28; P.set(0, Math.sin(a) * k + 40, Math.cos(a) * k); if (q.bend) P.set((q.bend[0] - (q.o.x + q.p.x) / 2) * 1.33, P.y * .3 + (q.bend[1] - (q.o.y + q.p.y) / 2) * 1.33, P.z * .3 + (q.bend[2] - (q.o.z + q.p.z) / 2) * 1.33); q.way = path(m0, q.p, 0, { time: Math.max(2, e.t1 - e.t), side: P.clone() }); } return; }
-    if (this.b.out && (e.kind === 'spill' || e.kind === 'act' || e.kind === 'air')) return this.adrift(e);
+    if (this.b.out && (e.kind === 'spill' || e.kind === 'act' || e.kind === 'air' || e.kind === 'boat')) return this.adrift(e);
+    if (e.kind === 'launch' && e.what === 'boat') return; // no missile: the boat shows with the lines to its people
     const q = e.id != null ? this.byId.get(e.id) : null; if (!q) return;
     if (e.kind === 'flak' || e.kind === 'decoyed') { this.where(q, e.t, P); const f = this.item('burst', e.t); f.p.copy(P); f.s = 14; q.end = e.t; } else if (e.kind === 'stopped') { q.end = e.t; this.guard(1 - q.side, q, e.t); } else if (e.kind === 'plate' || e.kind === 'impact') { q.end = e.t; const f = this.item('strike', e.t); this.part(1 - q.side, q.at, f.p); f.p.addScaledVector(q.d, -14); f.d.copy(q.d).negate(); f.s = q.what === 'slug' ? 13 : 24; } else if (e.kind === 'rock') { q.end = e.t; const f = this.item('dust', e.t); f.p.set(...e.p); f.d.copy(q.d).negate(); f.s = 30; } else if (e.kind === 'miss') { q.end = e.t + 1.2; }
   }
@@ -57,8 +58,9 @@ export class Stage {
   adrift(e) {
     const D = this.film.crowd(), at = (S, p) => world(S, p, S.at, [0, 0, 0]);
     if (e.kind === 'air') return D.act({ who: e.who, do: 'air', t: e.t }, null);
+    if (e.kind === 'boat') return e.home ? undefined : (e.who || []).forEach((who) => D.act({ who, do: 'air', t: e.t }, null)); // a boat that is shot down: its people are dead, and no line draws them in
     if (e.kind === 'act') { const S = this.b.sides[e.by ?? 1 - e.side]; return D.act(e, at(S, S.ship.citadel)); }
-    const S = this.b.sides[e.side], own = [S.vel?.[0] || 0, 0, S.vel?.[1] || 0];
+    const S = this.b.sides[e.side], own = [S.vel?.[0] || 0, S.vy || 0, S.vel?.[1] || 0];
     D.add(e.who.map((m, i) => { const o = this.b.out.find((x) => x.who === m.who), p = o?.p || e.p, v = o?.v || [0, 0, 0], a = at(S, p), way = at(S, p.map((x, k) => x + v[k])).map((x, k) => x - a[k] + own[k]), n = i + e.side * 97 + e.part * 13;
       return { id: m.who, ship: e.side, g: `${e.side}:${e.part}:${Math.floor(e.t)}`, kind: m.kind === 'tissue' && S.ship.fleet === 'uic' ? 'meta' : m.kind, suit: m.suit, alive: m.alive, air: 1, t: e.t + (rnd(n) * 1.5), p: a, v: way, w: own, spin: [rnd(n + 1) - .5, rnd(n + 2) - .5, rnd(n + 3) - .5], rate: .2 + rnd(n + 4), phase: rnd(n + 5) * 6.28, hole: null }; }));
   }
