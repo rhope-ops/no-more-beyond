@@ -21,7 +21,7 @@ In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps 
 |---|---|
 | 1. Home world, three ideas | pictures made, `home-demis.js`: `ring` (a band with land and weather, the gate is a round sea), `leaves` (2,600 leaves that turn make day and night), `chain` (a woven column holds a moon and lifts the sea). `stills/new/demi-home-*.jpg`. Waits for the choice of the Maintainer |
 | 2. Three ships: calmer, older, more whole than the Xenoforms, on the same body plan | pictures made, `ships-demis.js`: `knot` (Second Knot), `bud` (The Unworn), `iris` (The Occultation). `stills/new/demi-ship-*.jpg`. Pictures only: no hull for the yard until the Maintainer has chosen |
-| 3. Three ruins that do something, then more; each tied to the technologies and quests | next |
+| 3. Three ruins that do something, then more; each tied to the technologies and quests | pictures made, `ruins-demis.js`: `sea` (water falls up into a hanging sea; Lost Weight), `well` (the other end of a shaft is an old sky; Late Light), `bridge` (it makes itself under your feet; As It Was). `stills/new/demi-ruin-*.jpg`. The tie to the quests is NOT made yet |
 | Artifacts and the mind; texts that describe the refused forms | after 1 to 3 are liked |
 
 - Rules: no plain blocks, no glowing seams, no symbols, no toy look; detail at three scales; a known size beside it; light from a real source. A likeness of the ships to the Xenoforms that you feel, never the same mesh, and no text answers it.
