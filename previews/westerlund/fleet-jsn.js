@@ -1,5 +1,6 @@
 // Jovian Systems Navy, round 2. A black slab tells you nothing. Everything that could name the ship is behind a door.
 import { fits } from './gun-fit.js';
+import { lean } from './lean.js';
 import { M } from './kit.js';
 import { guide, holds } from './yard.js';
 import { push, blade as blades, blade2 } from './tug-jsn.js';
@@ -112,3 +113,6 @@ export const models = {
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [-57.8, 8.5, 2, 2.8, 0, .6], Aship2: [-220.6, 22.1, 3, 4.2, 0, 1.4], Aship3: [104.8, 168, 3, 8.4, 0, 1], Acraft2: [-34.2, 14.8, 1, 2.8, 0, 2.4], Bship1: [18, 11.5, 2, 2.1, 0, 2.3], Bship2: [-44.8, 37.9, 2, 5.6, 0, 6], Bship3: [-160, 97.9, 3, 8.4, 0, 9], Bcraft2: [-10, 12.8, 2, 2.8, 0, .8] });
 fits('jsn', models);
+// the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
+lean(models, { Aship1: 158, Aship2: 511, Aship3: 1237, Aship4: 2922, Acraft1: 18, Acraft2: 117, Acraft3: 14, Astation1: 111, Astation2: 1196, Astation3: 3190,
+  Bship1: 164, Bship2: 514, Bship3: 1367, Bship4: 3129, Bcraft1: 20, Bcraft2: 168, Bcraft3: 18, Bstation1: 126, Bstation2: 1720, Bstation3: 2700 });
