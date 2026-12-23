@@ -9,7 +9,7 @@ export const NEV = 2.4, HASTE = .15;            // NEV: kg of nevenite for 1,000
 // the orders of the crew without a captain. see: Eyes, so it knows no more than the player. Call it once for each turn
 export const autoOrders = (b, see = (v) => v) => { const v = see(sight(b, 0), b), l = auto(v, b.mind[0]).filter((o) => !Array.isArray(o.at) || o.at.length); return b.sides[0].flee ? l : shelter(b, 0, v, l, { calm: true }); }; // it also takes cover, over, under or behind a rock, when it is in need
 // it runs, and defends itself as well as it can alone
-export const fleeOrders = (b, see) => (b.stuck(b.sides[0]) ? autoOrders(b, see) : [...(b.sides[0].flee ? [] : [{ t: 0, do: 'flee' }]), ...autoOrders(b, see).filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'go' && o.do !== 'cut' /* a new place would stop the escape */)]); // a ship that cannot jump any more has to fight
+export const fleeOrders = (b, see) => (b.stuck(b.sides[0]) ? autoOrders(b, see) : [...(b.sides[0].flee ? [] : [{ t: 0, do: 'flee' }]), ...autoOrders(b, see).filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'go' && o.do !== 'cut' && o.do !== 'smash' /* a new place would stop the escape */)]); // a ship that cannot jump any more has to fight
 export const heat = (S) => Math.max(0, (S.T - S.T0) / (S.Tmax - S.T0));
 // what the hop out costs now, in kg
 export const jump = (b, burn = NEV) => { const S = b.sides[0]; return Math.round(burn * S.ship.tonnes / 1000 * (1 + HASTE * b.turns + heat(S))); };

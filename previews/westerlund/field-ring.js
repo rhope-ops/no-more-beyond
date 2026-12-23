@@ -1,17 +1,18 @@
 // The ring from near: one flat sheet, one draw call, no texture. Its colour, depth and light come from the body (field-body.js), so it is the ring in the sky.
+// The narrow gaps are only in the picture: they are narrower than a ship, so for the rules the ring stays whole
 // law: what the sheet hides = 1 - e^-(tau / sin of the angle), so it is thin from above and a wall from the side. law: the light that thin layers give back = the formula of the far ring in space-gen.js
 import { THREE } from './show-damage-kit.js';
 import { rnd } from './noise.js';
 const BARE = { colour: '#8c7a6c', colours: ['#a08a70', '#5c4e42'], fine: .2, pieces: { shape: 'lump', r0: .7, r1: 9, many: .5 } }, LIT = { sun: [-.5, .52, .69], world: null, colour: '#ffffff', power: 1 };
 export const SHINE = 1.7, NEAR = [2.2e4, 4.5e4];                        // SHINE: brightness of a ring in full light, one number for the near ring and the far one. NEAR: the sheet fades between these distances, m, and the far ring goes on
-const c3 = (h, k = 1) => new THREE.Color(h).multiplyScalar(k), sunOf = (l) => c3(l.colour).lerp(c3('#fff'), .3).multiplyScalar(SHINE * l.power);
+const c3 = (h, k = 1) => new THREE.Color(h).multiplyScalar(k), sunOf = (l) => c3(l.colour).lerp(c3('#fff'), .3).multiplyScalar(SHINE * l.power * (l.night ? .3 : 1)); // night: the fight lies in the shadow of the body, and the ring is dark there
 export function ringMesh(scene, { y, tau }, ring, light) {
   const q = ring || BARE, l = light || LIT, w = l.world || [-.26, 0, -.96], n = Math.hypot(w[0], w[2]) || 1, g = new THREE.PlaneGeometry(9.4e4, 9.4e4), m = new THREE.ShaderMaterial({ transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: { value: tau }, uA: { value: c3(q.colour) }, uB: { value: c3(q.colours[0]).add(c3(q.colours[1])).multiplyScalar(.5) }, uS: { value: new THREE.Vector3(...l.sun) }, uL: { value: sunOf(l) }, uF: { value: q.fine }, uW: { value: new THREE.Vector2(w[0] / n * 1.6e5, w[2] / n * 1.6e5) }, uN: { value: new THREE.Vector2(...NEAR) } },
     vertexShader: 'varying vec3 vP;void main(){vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader: `varying vec3 vP;uniform float uT,uF;uniform vec3 uA,uB,uS,uL;uniform vec2 uW,uN;float h(float n){return fract(sin(n*12.9898)*43758.5453);}float n1(float x){float i=floor(x),f=fract(x);f*=f*(3.-2.*f);return mix(h(i),h(i+1.),f);}float sq(float x){return x*x;}
 float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float n2(vec2 x){vec2 i=floor(x),f=fract(x);f*=f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){float d=distance(cameraPosition,vP),r=length(vP.xz-uW);vec3 e=(vP-cameraPosition)/d;float near=smoothstep(2.4e4,2e3,d),b=n1(r/2600.)*.45+n1(r/610.)*.3+(n1(r/140.)*.15+n2(vP.xz/90.)*.1)*near+.125*(1.-near);
-float t=uT*(.4+1.2*b),mu=max(abs(e.y),.012),v0=max(abs(uS.y),.03),A=1.-exp(-t/mu),I;if((cameraPosition.y-vP.y)*uS.y>0.)I=v0/(v0+mu)*(1.-exp(-t*(1./v0+1./mu)));else{float k=mu-v0;k=abs(k)<.004?.004:k;I=v0/k*(exp(-t/mu)-exp(-t/v0));}
+float q1=abs(n1(r/1700.+3.)-.5),q2=abs(n1(r/420.+7.)-.5),px=fwidth(r),gap=mix(1.,smoothstep(.004,.03+px/1700.,q1),smoothstep(500.,120.,px))*mix(1.,smoothstep(.003,.05,q2),smoothstep(160.,30.,px));float t=uT*(.4+1.2*b)*gap*gap,mu=max(abs(e.y),.012),v0=max(abs(uS.y),.03),A=1.-exp(-t/mu),I;if((cameraPosition.y-vP.y)*uS.y>0.)I=v0/(v0+mu)*(1.-exp(-t*(1./v0+1./mu)));else{float k=mu-v0;k=abs(k)<.004?.004:k;I=v0/k*(exp(-t/mu)-exp(-t/v0));}
 float ph=dot(e,uS),f=mix(.85+.5*sq(max(-ph,0.)),.35+4.*pow(max(ph,0.),14.),clamp(uF+.12,0.,1.)),o=smoothstep(uN.y,uN.x,length(vP.xz))*smoothstep(20.,260.,d);
 vec3 c=mix(uB,uA,.35+.65*b)*uL*(.55+.9*b)*(abs(I)*f*.95+.012);gl_FragColor=vec4(c,A);
 #include <tonemapping_fragment>
@@ -40,7 +41,7 @@ export function gasMesh(scene, { c, r, per }, two = null) {
     vertexShader: 'varying vec3 vP;void main(){vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader: `varying vec3 vP;uniform vec3 uC;uniform vec3 uLo,uHi;uniform float uR,uT;float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5453);}float n(vec3 x){vec3 i=floor(x),f=fract(x);f*=f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){vec3 d=normalize(vP-cameraPosition),o=cameraPosition-uC;float b=dot(o,d),q=uR*uR-dot(o,o)+b*b;if(q<=0.)discard;float s=sqrt(q),a=max(0.,-b-s),e=-b+s,w=(e-a)/(2.*uR);vec3 p=(cameraPosition+d*mix(a,e,.5)-uC)/uR;float t=.55*n(p*3.+7.)+.3*n(p*7.)+.15*n(p*15.);float k=1.-exp(-w*w*uT*uR*(.35+1.3*t));gl_FragColor=vec4(mix(uLo,uHi,t),k*.9);}` });
-  const o = new THREE.Mesh(g, m); o.position.set(...c); o.renderOrder = 3; scene.add(o); return { o, free() { o.removeFromParent(); g.dispose(); m.dispose(); } };
+  const o = new THREE.Mesh(g, m); o.position.set(...c); o.renderOrder = 3; scene.add(o); return { o, set(q) { o.visible = !!q; if (!q) return; o.scale.setScalar(q.r / r); o.position.set(q.c[0], q.c[1], q.c[2]); m.uniforms.uC.value.copy(o.position); m.uniforms.uR.value = q.r; m.uniforms.uT.value = q.per * .5; } /* dust that spreads. null: none */, free() { o.removeFromParent(); g.dispose(); m.dispose(); } };
 }
 // mines: dark balls with a red light, one mesh for all. show(i, false): it has flown away
 export function mineMesh(scene, list) {

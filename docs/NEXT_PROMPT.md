@@ -2,7 +2,9 @@
 
 Status lives in `docs/status/`, one file per open workstream; read them as `.claude/skills/handoff/PROJECT.md` says. Queue: `docs/tasks/master-plan.md`. Branches not on main: `python3 tools/branches.py`.
 
-**Current hand-off (2026-12-12 09:00 CST, to Antigravity): read `docs/reviews/2026-12-12-antigravity-handoff/README.md` and its `LESSONS.md` first.** They hold the state at the stop, open PRs (#119 first), the work order, the rebuild and publish steps, the rules and the lessons. The older hand-off `docs/reviews/2026-12-12-handoff.md` is background only.
+**Current hand-off for Westerlund (2026-12-23, to Antigravity, code and systems only, no visuals): `docs/reviews/2026-12-23-antigravity-handoff/README.md`; its report: `REPORT.md` beside it.** Branch `ag/westerlund`, from `claude/loving-turing-ahimfn`.
+
+**Older hand-off (2026-12-12 09:00 CST, to Antigravity): read `docs/reviews/2026-12-12-antigravity-handoff/README.md` and its `LESSONS.md` first.** They hold the state at the stop, open PRs (#119 first), the work order, the rebuild and publish steps, the rules and the lessons. The older hand-off `docs/reviews/2026-12-12-handoff.md` is background only.
 
 Update 2026-12-12 08:00 CST: merged #102, #106/#107, #108 (Esc menu), #104 (Blend recolor), #111 (M2.5 off in the live game; old M2.5 saves are backed up). Game artifact 1797083432-9456. Order and visual gate: `docs/DECISIONS.md` 2026-12-12 "Work order after M2.5". The coordinator "NMB · Lag fix and probe look · 2026-12-12" runs the Sim lane (S2 #105, #98, S5, S6) and the Visual lane (replay #109, then the probe rebuild to match the preview; it waits for the Maintainer's yes). Status: `docs/status/m25-expansion.md`.
 

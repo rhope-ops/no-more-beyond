@@ -45,3 +45,7 @@ export const PLACES = {
 };
 // what the player's ship carries in these fights: more railguns and missiles than its faction likes (sample). mass: share of the usual mass of arms
 export const FIT = { missiles: 1, rail: 1, mass: 1 };
+// broken rock: a ball of dust. law: depth through its middle = 1.5 x kg x area / (pi r^2), area = 3 / (2 x density x radius of a grain) = 11 m2/kg. sample: grains of .1 mm, grow: m/s at which the ball grows, secs: how long the guns work on the rock. less: a thinner ball hides nothing and is gone
+export const DUST = { area: 11, grow: 12, secs: 10, less: .5 };
+// the plane of a ring: its pieces hit a ship that is in it, and a shield does not stop slow things. law: hits = depth of the ring x area of the ship x speed x time. sample: hit: so many of them break something, for each m3 of that way; hurt: what one of them does to a part on the outside; least: m/s between a ship at rest and the pieces
+export const CROWD = { hit: 8e-9, hurt: .5, least: 3 };

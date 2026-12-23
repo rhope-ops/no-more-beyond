@@ -31,7 +31,7 @@ export const gasFor = (gw) => gw * 1e9 * 86400 / FUSE / BURN;            // kg f
 export const LOAD = .3, HOMEPOWER = 5e-6, EAT = .8;                      // share of its full power that a ship uses on a usual day. GW for each person at home. kg of food for each person (deposit.js)
 export const HEAT = [0, 1, 2, 3].map((c) => FIT[c].reactor[1] * (PARTS[FIT[c].reactor[0]].out + PARTS[FIT[c].reactor[0]].heat) / 1000); // GW of heat of a ship at full power
 export const SPARE = 2e-5;                                               // kg of electronics for each kg of the fleet: what breaks
-export const CREWS = 1.2e-4;                                             // kg of supplies for each kg of the fleet: water and air. No food: ships never eat it (the Maintainer)
+export const CREWS = 1.2e-4;                                             // kg of supplies for each kg of the fleet: water and air. The food of crews is small beside that of the people at home; the player's own ship counts it (eco-supply.js)
 export const LAB = { level: [0, 1500, 6000], fade: .004, edge: .029, half: 1500 }; // kg of study for level 1, 2, 3. After that a lead: up to edge more strength, half of it at half kg of study, and it fades by this share each day, because the others learn too
 export const STUDY = { wreck: 2e-5, xft: 4000 };                         // kg worth a study in each kg of a wreck, times worth of its builder (strength.js). kg in a dead Xenoform
 // ---------- the places: what each site of intel-data.js gives. [site, good, kg for each day, days until it is used up at this rate, or 0 = it does not end in any run]. body: what is there
@@ -44,7 +44,7 @@ export const PLACES = [
   ['The Narrows', 'a storm giant that nobody owns', ['gas', 800, 0], ['salvage', 40, 200]], ['West Drift', 'an ice world with gardens', ['ice', 8e6, 800], ['ore', 0.9e7, 500], ['food', 1.9e6, 0, 'farm']], ['Cold Lane', 'a lava world', ['rare', 4.4e4, 400], ['ore', 2e7, 700], ['ice', 3e6, 500], ['nevenite', 350, 400]],
 ];
 export const HEART = { ore: 3e6, ice: 2e6 };                             // the rock at the capital of each faction. Nobody can take it, so a faction can always begin again
-export const CORE = { gas: .4, food: .4 };                               // share of the first need of a faction that its capital makes itself: old gardens, and gas out of ice. Little, but nobody can take it
+export const CORE = { gas: .45, food: .45 };                               // share of the first need of a faction that its capital makes itself: old gardens, and gas out of ice. Little, but nobody can take it
 // ---------- the factions: people in colonies (they eat), tonnes of electronics that the workshops can make in a day, kg that the laboratories study in a day, credits. way: how it lives
 export const FACTION = {
   exu: { people: 3.0e6, shops: 4.5e4, labs: 15, purse: 6e6, way: 'The inner worlds: oceans, metal and people. No gas giant is theirs.' },
