@@ -6,7 +6,7 @@ import { ST, SK, DK, lit, rule, hoop, post } from './arms-xft.js';
 import { ARMS } from './arms.js';
 const U = Math.PI * 2, Q = Math.PI / 2, PHI = 2.39996, X = [1, 0, 0], O3 = [0, 0, 0];
 export const pal = { arms: 'xft', hull: '#48434e', hull2: '#2b2732', dark: '#121017', nacre: '#857c8c', ink: '#08070b', heart: '#d8301a', cold: '#b7a0ff', skin: '#15131d', skin2: '#352e48', ore: '#4a423a', c1: '#2f2b36', c2: '#5b5661', c3: '#9a92a0', gun: '#5b5661' };
-export const look = { wear: 0, iri: '#4a2f8a', drift: 0, plume: '#000000', panel: 14, rim: '#2c2148' };
+export const look = { plate: 0, wear: 0, iri: '#4a2f8a', drift: 0, plume: '#000000', panel: 14, rim: '#2c2148' };
 
 // ---- names. The kind is for the damage model; the text is all that a salvage crew can say
 const ODD = { rail: 'Unknown emitter', laser: 'Unknown emitter', guard: 'Small unknown emitter', shield: 'Field source (?)', cut: 'Grazing comb', sensor: 'Unknown part' };

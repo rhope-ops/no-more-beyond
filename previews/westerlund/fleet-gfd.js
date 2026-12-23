@@ -5,7 +5,7 @@ import './arms-gfd.js';
 import { fits } from './gun-fit.js';
 import { BLADE, web, spineBeam, edge, wings, warren as lace, bar, conn, jets, hull as armour } from './hull-gfd.js';
 export const pal = { arms: 'gfd', suit: '#c9c3b0', ore: '#5b4636', hull: '#18244a', hull2: '#0b0e17', hull3: '#4d5764', gold: '#f5c65c', gold2: '#dfae52', gold3: '#76531f', dark: '#121419', trim: '#c8963e', brass: '#dba443', brass2: '#9a7230', verd: '#666b4e', enamel: '#cbc5b4', gun: '#4b4f55', rad: '#3a3a40', tank: '#b9b3a2', truss: '#6b5a38', window: '#ffc878', bay: '#ffd08a', engine: '#ffd0a0', fold: '#ffc070', beacon: '#ff7a50', lens: '#1a2230', hot: '#6a2a14', navy: '#2b3c62', ivory: '#b8b2a0', ochre: '#94712f', green: '#2f5f48', ox: '#6a2226', c1: '#2b3c62', c2: '#94712f', c3: '#6a2226' };
-export const look = { wear: .22, haz: '#a8843f', iri: '#2c2a22', plume: '#ffc896', gold: 1 };
+export const look = { plate: .85, wear: .22, haz: '#a8843f', iri: '#2c2a22', plume: '#ffc896', gold: 1 };
 const U = Math.PI * 2, B = [.52, .8, 0, 1], E = [.42, .1, 0, 1], LIT = [1, 0, .5, 0], CG = ['navy', 'ivory', 'ochre', 'green', 'ox', 'navy', 'ochre'], SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 // The body is midnight blue and black enamel in large calm plates, with cold steel on the slopes. Gold is only where it counts: the point of the bow, the leading edges, the crest lines, the frames of guns and bays, the rims of the drives. Beside the dark plates it shines more
 const G1 = [.2, 1, 0, 1], G2 = [.34, 1, 0, 1], G3 = [.5, .92, 0, 1], GM = { gold: G1, gold2: G2, gold3: G3 }, metal = (c) => GM[c] || M.hull;
