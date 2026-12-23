@@ -29,20 +29,20 @@ Picture, today and draft side by side with the same camera: `previews/westerlund
 
 | # | Model | Triangles today | Draft | Change | Time near | Time whole |
 |---|---|---|---|---|---|---|
-| 1 | The Co-op | 102,316 | 94,766 | -7.4 % | +0.6 % | +1.7 % |
+| 1 | The Co-op | 102,316 | 97,608 | -4.6 % | +1.5 % | +2.7 % |
 | 2 | Carry the One | 3,292 | 3,183 | -3.3 % | -2.0 % | -1.5 % |
-| 3 | Field Season | 42,382 | 46,582 | +9.9 % | +2.2 % | 0.0 % |
+| 3 | Field Season | 42,382 | 45,526 | +7.4 % | +2.6 % | +1.6 % |
 | 4 | Interval | 90,680 | 60,832 | -32.9 % | -5.3 % | -11.7 % |
 | 5 | The Removed Third | 46,980 | 39,744 | -15.4 % | -4.2 % | -5.0 % |
 | 6 | Walk You Home | 33,374 | 36,022 | +7.9 % | -13.0 % | -0.5 % |
-| 7 | Free of Charge | 38,212 | 31,314 | -18.1 % | -10.6 % | -4.5 % |
+| 7 | Free of Charge | 38,212 | 32,124 | -15.9 % | -5.0 % | -4.7 % |
 | 8 | Counterexample | 15,602 | 16,530 | +5.9 % | -0.3 % | +0.2 % |
 | 9 | Remora | 644 | 588 | -8.7 % | -4.1 % | -3.6 % |
 | 10 | Unpaid Intern | 460 | 496 | +7.8 % | -0.8 % | 0.0 % |
 
 - **Time:** software drawing, 960 x 540, a page with one ship. Mean of the fastest quarter of 30 frames for each side, in turns. Today against today gives -3.0 to -0.6 %, so a difference below about 3 % is noise. NOT RUN: a graphics card, Firefox, the full page.
-- **Others that get the new Xenoform surface with the switch:** craft1, craft2, ship1, ship3, ship4 of set A and role1, role3, role4, role6: 1.5 to 35 % fewer triangles. The carrier of the navy (nmb-P-carrier1) carries ten of number 10: +0.9 %.
+- **Others that get the new Xenoform surface with the switch:** craft1, craft2, ship1, ship3, ship4 of set A and role1, role3, role4, role6; also the three stations and the module of set A. All have fewer triangles (1.5 to 41 %). The carrier of the navy (nmb-P-carrier1) carries ten of number 10: +0.9 %.
 - **Hit places:** the same in all of them. **Outer size:** the same to 1.5 % for the ten, except Carry the One (4.5 % lower, 4.8 % wider: a round stone in place of a block).
-- **What changes besides the form:** on Walk You Home and Counterexample the paint finds another free place, so the number and the emblem move.
+- **What changes besides the form:** Walk You Home loses the large number and the emblem on its starboard wall, because the containers have their own paint; on Counterexample the number moves to the stern block. Field Season shows 16 probes and 32 rooms with other work; today it shows 48 probes.
 - **Weakest draft:** number 10. It has new paint and two lamps only, because 10 % of 460 triangles is 46.
 - **Test:** `draft.test.mjs` (needs `THREE_DIR`).
