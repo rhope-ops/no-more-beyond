@@ -1,16 +1,9 @@
 // Hearth, the home world of the Demiurges: a ring round a living world, as wide as a continent. Nobody is there. This is the view from space; near-demis.js has the views from its ground.
 // Unit in the shaders: the radius of the world.
-import { THREE, V, head } from './show-sky-kit.js';
+import { THREE, V } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
 import { field } from './demi-field.js';
-
-// the eye stands still and turns only a little: the place is worked out again for each turn
-export const gaze = (S, wide, tall) => head(S, { wide, tall });
-// a ship goes straight on. At second 10 it is where the picture wants it
-export const sail = (s, speed) => { const p = s.g.position.clone(), d = V(1, 0, 0).applyQuaternion(s.g.quaternion).multiplyScalar(speed); return (t) => s.g.position.copy(p).addScaledVector(d, t - 10); };
-// what the show room needs to know of a slow picture: no rehearsal of the whole film, only the programs
-// While the film is on pause the room takes a step only when something has changed, so an unfinished picture asks for the next one
-export const still = async (q, view) => { const step = view.step; await q.compiled; return Object.assign(view, { field: q, warm: (draw) => draw(), step: (t, dt) => { step(t, dt); if (!q.done && view.changed) setTimeout(view.changed); } }); };
+import { gaze, sail, still } from './place-demis.js';
 
 // living ground at a point x of space, so that a ball and a band have the same land. px: width of a pixel there. Height above the sea in about -1 to 1
 export const LIFE = `float oc(vec3 x,float f,float px){float v=smoothstep(.55,.14,px*f*6.);return v<=0.?0.:(T(x*f).r-.5)*v;}float od(vec3 x,float f,float px){float v=smoothstep(.55,.14,px*f*6.);return v<=0.?0.:(T(x*f+.37).g-.5)*v;}

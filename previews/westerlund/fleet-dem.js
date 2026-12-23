@@ -34,6 +34,17 @@ const blade = (k, i, lay, s, x0) => { const w = U / NB, id = h1(i, lay + 7), tip
   shell(k, f(0), lay < 2 ? 14 : 8, lay < 2 ? 5 : 3, th * IR, { a: c[0], b: c[1], ph: id * 6, oil: .45, mat: FLAT }); if (lay < 2) { edge(k, top, -th * .5 * IR, .04, .97); for (let m = 0; m < 4; m++) line(k, top, () => .5 + (m - 1.5) * .18, .20 + .2 * h1(m, i), .97, .012, -th * .4 * IR, 7); } };
 const ring = (k, lay, s, x0) => { for (let i = 0; i < NB; i++) blade(k, i, lay, s, x0); for (let l = 0; l < 3; l++) collar(k, (x0 + (-.135 + .055 * l) * s) * IR, (1.045 - .016 * l) * s * IR, 17 + 4 * l, .066 * s * IR, .024 * s * IR); k.ring((x0 - .10 * s) * IR, 1.02 * s * IR, .02 * s * IR, .05 * s * IR, 'dark', DK, { n: 72 }); };
 
+// ---------- the knot: one closed band of plates that crosses itself three times, and a needle through it that it never touches
+const KR = 560, NP = 104, C0 = (t) => { const a = 3 * t, r = .60 + .205 * Math.cos(a); return [.56 * Math.sin(a), r * Math.cos(2 * t), r * Math.sin(2 * t)]; };
+// the place on the band at t: its middle, its way, and the two sides of a plate there. A plate turns a little more than the one before it: three half turns in all, so the band closes on itself
+const frame = (k, t) => { const V3 = (a) => new k.V(...a), o = V3(C0(t)), T = V3(C0(t + 1e-3)).sub(V3(C0(t - 1e-3))).normalize(), R = new k.V(0, Math.cos(2 * t), Math.sin(2 * t)).multiplyScalar(.60), N0 = o.clone().sub(R); N0.addScaledVector(T, -N0.dot(T)).normalize(); const B0 = T.clone().cross(N0), w = 1.5 * t, c = Math.cos(w), n = Math.sin(w); return { o, T, B: B0.clone().multiplyScalar(c).addScaledVector(N0, n), N: N0.clone().multiplyScalar(c).addScaledVector(B0, -n) }; };
+const knot = (k) => { for (let i = 0; i < NP; i++) { const id = h1(i, 3), c = id < .3 ? ['skin', 'hull2'] : id < .8 ? ['skin', 'skin2'] : ['hull', 'pale'], pit = U / NP, W = .166 + .010 * id;
+    // one plate: a lens across the band, thick in front, its back under the next one. Two faces, each one a shell
+    for (const side of [-1, 1]) shell(k, (u, v) => { const F = frame(k, (i + (u - .5) * 1.10) * pit), q = (2 * v - 1), z = side * (.0045 + (.028 + .017 * u) * (1 - q * q)); return F.o.addScaledVector(F.B, q * W).addScaledVector(F.N, z).multiplyScalar(KR); }, 2, 8, 4, { a: c[0], b: c[1], ph: id * 6, oil: .4, mat: SM, flip: side < 0 ? 1 : 0 }); }
+  // the dark band under the plates closes every joint
+  shell(k, (u, v) => { const F = frame(k, u * U), a = v * U; return F.o.addScaledVector(F.B, Math.cos(a) * .150).addScaledVector(F.N, Math.sin(a) * .020).multiplyScalar(KR); }, 156, 8, 1, { loop: 1, a: 'ink', b: 'dark', mat: DK }); };
+const needle = (k) => { const R = (x) => .074 * Math.pow(Math.max(1 - (x / 1.52) ** 2, 0), .8) + .012 * Math.exp(-(((x + .1) / .35) ** 2)), n = 46; for (let i = 0; i < n; i++) { const id = h1(i, 9), a = lerp(-1.51, 1.50, i / n), b = lerp(-1.51, 1.50, (i + 1.12) / n); shell(k, (u, v) => polar(k, lerp(a, b, u) * KR, Math.max(.4, (R(lerp(a, b, u)) + .0055 * (1 - u)) * KR), v * U + i * .19), 1, 18, 1.6, { loop: 1, a: id < .5 ? 'hull2' : 'skin', b: 'skin2', ph: id * 5, oil: .4, mat: FLAT }); } };
+
 export const models = { A: {
   ship1: ['Unopened', 'A closed bud, more than one kilometre long. Each leaf lies on the next, and none is missing', (k) => {
     k.wide = 1; k.mod('reactor', 'Heat source (?)', -.05 * BL, 0, 0, .12 * BL); k.marks.reactor = [-.05 * BL, 0, 0]; k.mod('folder', 'Bends space (?)', .45 * BL, 0, 0, .1 * BL); k.marks.folder = [.45 * BL, 0, 0];
@@ -45,4 +56,7 @@ export const models = { A: {
     k.wide = 1; k.mod('reactor', 'Heat source (?)', .5 * IR, 0, 0, .12 * IR); k.marks.reactor = [.5 * IR, 0, 0]; k.mod('folder', 'Bends space (?)', 0, 0, 0, .3 * IR); k.marks.folder = [0, 0, 0];
     let s = 1, x = 0; for (let i = 0; i < 6; i++) { const S = s, Y = x; if (!i) ring(k, 0, S, Y); else k.turn(O3, X, (i % 2 ? -1 : 1) * .00004 * (1 + i * .3), (g) => g.at(0, 0, 0, (q) => ring(q, i, S, Y), i * 1.7)); x += s * .27; s *= .64; }
     k.ball(x * IR, 0, 0, s * IR, 'ink', [.3, .2, 0, 0], .4, 16); k.ring(x * IR - s * IR * .3, s * IR * 1.0, s * IR * .09, s * IR * .09, 'rib', SM, { n: 60 }); }],
+  ship3: ['Without End', 'One band, closed on itself, and a needle that it never touches. The band has no first plate', (k) => {
+    k.wide = 1; k.mod('reactor', 'Heat source (?)', 0, 0, 0, .1 * KR); k.marks.reactor = [0, 0, 0]; k.mod('folder', 'Bends space (?)', .5 * KR, 0, 0, .08 * KR); k.marks.folder = [.5 * KR, 0, 0];
+    needle(k); k.turn(O3, X, .00005, (g) => knot(g)); }],
 } };

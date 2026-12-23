@@ -20,8 +20,8 @@ In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps 
 | Step | State |
 |---|---|
 | 1. Home world | **"Ring"** (the Maintainer, 2026-12-23). From space: `ring-demis.js`. From near: `near-demis.js` (`coast`, `gate`: the round sea, `fall`: the inner wall, `city`). On the page: World, "The ring" (`show-ring.js`). `stills/new/demi-home-ring.jpg`, `demi-ring-*.jpg`. The leaves and the chain are drafts in `home-demis.js`, not on the page |
-| 2. Three ships: calmer, older, more whole than the Xenoforms, on the same body plan | **Real models of two** in `fleet-dem.js`: `ship1` "Unopened" (the bud, 69,000 triangles) and `ship2` "Slow Noon" (the iris; 24,000 without its five slow rings). On the page: World, "Sleeping ships" (`show-demi-ships.js`), `stills/new/demi-model-*.jpg`. They are not in the Ships tab, the catalog or the tags yet, and they have no weapon and no part that opens. The knot is still a picture. Pictures of all three: `ships-demis.js`, beside their Xenoform relatives: `stills/new/demi-ship-pairs.jpg`. Blind test (one fresh reviewer): relation 7, 7 and 5 of 10; only 55 to 60 % sure which one is older |
-| 3. Three ruins that do something, then more; each tied to the technologies and quests | pictures made, `ruins-demis.js`: `sea` (water falls up into a hanging sea; Lost Weight), `well` (the other end of a shaft is an old sky; Late Light), `bridge` (it makes itself under your feet; As It Was). `stills/new/demi-ruin-*.jpg`. The tie to the quests is NOT made yet |
+| 2. Three ships: calmer, older, more whole than the Xenoforms, on the same body plan | **Real models** in `fleet-dem.js`: "Unopened" (the bud, 69,000 triangles), "Slow Noon" (the iris; 24,000 without its five slow rings), "Without End" (the knot; 7,000 without its slow band). On the page: World, "Sleeping ships" (`show-demi-ships.js`), `stills/new/demi-model-*.jpg`. They are not in the Ships tab, the catalog or the tags, and they have no weapon and no part that opens. The first pictures: `ships-demis.js`, beside their Xenoform relatives: `stills/new/demi-ship-pairs.jpg`. Blind test of the pictures (one fresh reviewer): relation 7, 7 and 5 of 10; only 55 to 60 % sure which one is older |
+| 3. Three ruins that do something, then more; each tied to the technologies and quests | **On the page**: World, "Ruins that work" (`show-demi-ruins.js`, places in `ruins-demis.js`): the well (the other end of a shaft is an old sky; Late Light), the hanging sea (water falls up; Lost Weight), the bridge (it makes itself under your feet; As It Was). Built as the ring is: `demi-field.js` and a finished picture. `stills/new/demi-ruin-*.jpg`. The tie to the quests is NOT made yet |
 | Artifacts and the mind; texts that describe the refused forms | after 1 to 3 are liked |
 
 - Rules: no plain blocks, no glowing seams, no symbols, no toy look; detail at three scales; a known size beside it; light from a real source. A likeness of the ships to the Xenoforms that you feel, never the same mesh, and no text answers it.
@@ -38,13 +38,14 @@ In a fight only Lee, Lost Weight and Spring change the ship, and the mind keeps 
 
 - Without a graphics card the view is this picture: drag and zoom move it, no 3D runs, the ship in it stands still.
 - With one, the picture shows at once and the live place is worked out behind it (`demi-field.js`), with its program made beside the page. The live place takes over only on the full setting (1920 wide, 4 samples). On a lower setting the stored picture stays, because it is sharper. NOT measured on a graphics card.
-- When a shader of the ring changes, make the five pictures again (2400 x 1350, second 10, 4 samples) and the sheet.
+- The ships and the ruins open in the same way (22 to 35 ms, no stop over 50 ms).
+- When a shader or a model changes, make its picture again (2400 x 1350, second 10, 4 samples; ships at 1.6 times the size) and the sheet.
 
 **What a fresh reviewer said** (our best planet picture = 7): from space 7.5, fall 7, round sea 6.5, city 6, coast 6 (last look, after three rounds). Known weak points: the trees of the coast are too equal, the stone floor at the round sea is plain, the towers near the eye need openings and ledges, the river bank is too smooth.
 
 **Open choices** (collected by the coordinator; the Maintainer looks at them later)
 
-1. Ships: do the two real models stay as they are, and their names "Unopened" and "Slow Noon"? What do they do when they wake?
+1. Ships: do the three real models stay as they are, and their names "Unopened", "Slow Noon" and "Without End"? What do they do when they wake?
 2. Ruins: which of the three stay. The well is the strongest, the bridge the weakest.
 3. Ring: may the water, the clouds and (without a graphics card) the ship stand still? To move them needs a new way to draw.
 4. Story: Hearth goes round a star that is on no map. Before, it was far from each star.

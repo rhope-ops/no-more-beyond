@@ -3,7 +3,8 @@
 import { THREE, V } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
 import { field } from './demi-field.js';
-import { BAND, gaze, sail, still } from './ring-demis.js';
+import { gaze, sail, still } from './place-demis.js';
+import { BAND } from './ring-demis.js';
 import { OLDSKY, people } from './ruins-demis.js';
 
 const RING = 1.40, SUN = V(-.27, .80, .13).normalize(), FRAME = new THREE.Matrix4().makeBasis(V(0, -1, 0), V(-1, 0, 0), V(0, 0, 1)); // up is toward the world, forward is along the ring
