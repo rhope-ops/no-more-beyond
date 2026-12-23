@@ -1,0 +1,84 @@
+// Pirates and law in the one world (contract: docs/tasks/westerlund-world.md). It holds two parts of plain data: P (pirates.js) and L (law.js). A pirate ship is a ship of w.ships with own 'pir'; P knows only its past, its captain and its group. Tests: join-pirates.test.mjs
+// New events: 'crime.known' { f, who, crime, grave, victim, site, day, known, sure } (for the leaders, as law.js gives it) · 'crime.reward' { f, at, sum } (for the war: a faction wants ships there) · 'pirates.end' { how }
+// It listens to 'crime' { crime, by, victim, at, worth, left, hidden } from any system: a deed that is a crime somewhere. by: an owner, 'me' for the player
+import { might, dress, offers } from './intel.js';
+import { HULLS } from './intel-data.js';
+import { newPirates, step as day, part, lead, pirateThings, callers, styleOf } from './pirates.js';
+import { newLaw, tell, wanted, outlaw, sentence, settle } from './law.js';
+import { LAW } from './law-data.js';
+import { moodOf, FENCE, FIND } from './pirates-data.js';
+import { newMe, choices, act, demand, leave, shareOf, tellFor, crewSays, split100 } from './pirates-player.js';
+export const FOOD = 3, WAGE = 9000, CRKG = 2; // samples: kg of food for a person and day; cr that a faction should have for each ship to pay its people; cr for a kg when no system knows the price
+const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), known = (s) => s && HULLS[s.hull] && s.state !== 'wreck', FS = Object.keys(LAW);
+const far = (a, b) => Math.hypot(...a.pos.map((v, i) => v - b.pos[i])), price = (x, good, at) => x.ask('eco', 'price', { good, at }) ?? CRKG;
+// ---- W of pirates.js, made new for each day from the shared world. Nothing of it is saved
+function port(w, my, x) {
+  const ids = Object.keys(w.places).sort(), sites = Object.fromEntries(ids.map((i) => [i, { i, name: w.places[i].name, own: FS.includes(w.places[i].own) ? w.places[i].own : null, hide: (w.places[i].tags || []).some((t) => t === 'hide:place' || /^body:(belt|ringed|broken)$/.test(t)) ? .7 : .1 }])), near = Object.fromEntries(ids.map((i) => [i, ids.filter((j) => j !== i).sort((a, b) => far(w.places[i], w.places[a]) - far(w.places[i], w.places[b])).slice(0, 4)])), at = {}, ships = Object.entries(w.ships); let list = null;
+  for (const [id, s] of ships) if (s.at && w.places[s.at]) (at[s.at] ??= []).push([id, s]);
+  const fleets = () => (list ??= Object.values(ships.reduce((o, [id, s]) => { if (!FS.includes(s.own) || !known(s) || !s.at || !sites[s.at]) return o; const k = `${s.own}@${s.at}`; (o[k] ??= { id: k, f: s.own, at: s.at, ships: [] }).ships.push({ id, hull: s.hull, packs: [] }); return o; }, {}))), worn = (s) => clamp(w.ships[s.id]?.wear || 0), pay = (who, cr) => { const n = Math.floor(Math.min(cr, w.money[who] || 0)); return n > 0 && x.pay(who, 'pir', n, 'pirates') ? n : 0; }, home = (f) => ids.filter((i) => sites[i].own === f);
+  const food = {}, purse = {}; const poor = (f) => (purse[f] ??= (() => { const mine = ships.filter(([, s]) => s.own === f), n = mine.length || 1, men = sum(mine, ([, s]) => s.crew || 0); food[f] = clamp(1 - sum(home(f), (i) => w.places[i].store?.food || 0) / Math.max(1, men * FOOD * 30)); return clamp(1 - (w.money[f] || 0) / (n * WAGE)); })());
+  const W = { day: w.day, sites, near, fleets, worn, goods: null,
+    way: (i, f) => { const h = home(f); return !h.length ? 6 : h.includes(i) ? 0 : near[i].some((j) => sites[j].own === f) ? 1 : 3; },
+    mood: (F, s) => { const q = { pay: poor(F.f), food: food[F.f] || 0, lost: clamp((my.lost[F.f]?.v || 0) + worn(s) * .4), away: sites[F.at].own === F.f ? 0 : .5 }, n = [...`${s.id}/${Math.floor(w.day / 90)}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, my.P.seed); return { low: (my.calm[s.id] || 0) > w.day ? 0 : moodOf(q), backer: n % 1000 < 350, forced: F.f === 'mma' && n % 7 === 0, why: F.f === 'mma' ? 'conversion' : ['pay', 'food', 'lost'].reduce((a, b) => (q[b] > q[a] ? b : a)) }; },
+    take: (fid, id) => { const F = fleets().find((q) => q.id === fid), s = F?.ships.find((q) => q.id === id); if (!s || !x.give(id, 'pir')) return null; F.ships = F.ships.filter((q) => q !== s); if (!F.ships.length) list = list.filter((q) => q !== F); return s; },
+    calm: (fid, id) => { my.calm[id] = w.day + 120; },
+    // what can be robbed: a ship with goods on board that lies at this place. The own station and the ships of its people there help it
+    loads: (i) => (at[i] || []).filter(([, s]) => s.own !== 'pir' && s.own !== 'me' && s.state !== 'wreck').map(([id, s]) => ({ id, f: s.own, worth: sum(Object.entries(s.hold || {}), ([g, kg]) => kg * price(x, g, i)), guard: (known(s) ? might(HULLS[s.hull].fleet, s) * (HULLS[s.hull].fleet === 'xft' ? 1 : .3) : .1) + (sites[i].own === s.own ? 1.5 : 0) + sum(fleets().filter((F) => F.at === i && F.f === s.own), (F) => sum(F.ships.filter((q) => q.id !== id), (q) => might(F.f, q))) })).filter((l) => l.worth > 0),
+    flow: (i) => (sites[i].own ? .4 : 0) + Math.min(.6, (at[i]?.length || 0) * .05),
+    rob: (id, worth, g) => { W.goods = {}; const s = w.ships[id], own = g.ships.find((q) => w.ships[q.id]); let got = 0; if (!s || !own) return 0; for (const [good, kg] of Object.entries(s.hold || {}).sort((a, b) => price(x, b[0], g.at) - price(x, a[0], g.at))) { const p = price(x, good, g.at), n = Math.min(kg, (worth - got) / p); if (n > 0 && x.move(id, own.id, good, n)) { got += n * p; W.goods[good] = n; } } return got; },
+    pay: (id, cr) => (w.ships[id] ? pay(w.ships[id].own, cr) : 0), ransom: pay, spend: (i, cr) => { const n = Math.floor(Math.min(cr, w.money.pir || 0)); if (n > 0 && sites[i].own) x.pay('pir', sites[i].own, n, 'supplies'); },
+    sells: (i, f) => { const o = sites[i].own; return !o || o === f ? 0 : FENCE[o] || 0; }, // no owner, no money
+    sale: (g, h, k) => { const to = sites[g.at].own, all = sum(Object.entries(h.goods || {}), ([good, kg]) => kg * price(x, good, g.at)); if (!all) return 0; let cr = 0; for (const [good, kg] of Object.entries(h.goods)) { let left = kg; for (const s of g.ships) { const n = Math.min(left, w.ships[s.id]?.hold?.[good] || 0), c = Math.floor(n * price(x, good, g.at) * k); if (n <= 0 || c < 1 || (w.money[to] || 0) < c || !x.move(s.id, g.at, good, n)) continue; x.pay(to, 'pir', c, 'stolen goods'); left -= n; cr += c; } } return cr; },
+    sees: (F, g, hidden) => x.r() < (hidden ? .08 + .15 * (1 - sites[g.at].hide) : .45),
+    harm: (s, d) => { x.harm(s.id, Math.min(d, .95 - worn(s))); }, mend: (s, d, floor) => { const n = Math.min(d, worn(s) - floor); if (n > 0) x.mend(s.id, n); },
+    arm: (s) => { if (s.packs.length) return null; const l = offers(HULLS[s.hull].fleet, s.hull); if (!l.length) return null; s.packs = [l[Math.floor(x.r() * l.length)]]; return s.packs[0]; },
+    // the core decides and takes the losses out of the shared world. What it says comes back at once, or as 'ship.lost' later today
+    fight: (g, F) => { const had = g.ships.map((s) => s.id), R = x.clash([had, F.ships.map((s) => s.id)], g.at), gone = had.filter((id) => !mine(w, id)); return { won: (R?.won ?? null) === 0, lost: gone, done: true }; },
+    give: (f, s) => mine(w, s.id) && x.give(s.id, f) !== false, scrap: (i, s) => { const cr = Math.round(9000 * 4 ** HULLS[s.hull].cls * (1 - worn(s))), to = sites[i].own; if (!mine(w, s.id) || !x.scrap(s.id)) return 0; return to ? pay(to, cr) : 0; }, wreck: (i, s, why) => { if (mine(w, s.id)) x.lose(s.id, why); },
+    short: (f) => { const n = ships.filter(([, s]) => s.own === f && s.state !== 'wreck').length, top = my.top[f] = Math.max(n, (my.top[f] || n) * .999); return clamp(1 - n / Math.max(1, top)); },
+    send: (f, i) => { const r = my.asked[f]; if (r && w.day - r < 20) return false; my.asked[f] = w.day; x.say('crime.reward', { f, at: i, sum: 0 }); return true; } }; return W;
+}
+const mine = (w, id) => w.ships[id]?.own === 'pir' && w.ships[id].state !== 'wreck';
+// a pirate ship that is gone in the shared world, for whatever reason, leaves its group
+function tidy(w, my) { for (const g of [...my.P.groups]) { for (const s of [...g.ships]) if (!mine(w, s.id)) part(my.P, null, g, s, 'gone', { end: 'destroyed' }); if (!w.places[g.at]) g.at = Object.keys(w.places).sort()[0]; if (g.to && !w.places[g.to]) g.to = null; if (g.over && my.me.group === g.id) leave(my.P, g, my.me); } if (my.me.group && !my.P.groups.some((g) => g.id === my.me.group)) my.me.group = null; if (my.meet && !my.P.groups.some((g) => g.id === my.meet)) my.meet = null; }
+const fleetOf = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && known(s));
+const self = (w, my, x) => { const l = fleetOf(w); return newMe({ ...my.me, id: 'player', ships: Math.max(1, l.length), power: sum(l, ([, s]) => might(HULLS[s.hull].fleet, s) * (1 - .6 * clamp(s.wear || 0))) || .02, cr: w.money.me || 0, hold: sum(l, ([, s]) => sum(Object.entries(s.hold || {}), ([g, kg]) => kg * price(x, g, s.at))) }); };
+const place = (w) => w.ships[w.me.ship]?.at ?? w.me.at, met = (my) => my.P.groups.find((g) => g.id === my.meet || g.id === my.me.group);
+const hear = (w, my, x, events) => { for (const e of events) { x.say('crime.known', e); if (e.who === 'player' && x.ask('leaders', 'stance', { f: e.f }) == null) x.stand('me', e.f, -Math.round(e.grave * e.sure * 12), e.crime); } }; // without the leaders system the standing falls by itself
+const crimes = (my, W, me, deeds) => { for (const d of deeds) tellFor(my.P, W, my.L, me, d); };
+// an order of the player to the group that is here. The money of both sides is one line in the shared books
+function deal(w, my, x, what, o) {
+  const g = met(my); if (!g) return { ok: false, why: 'No pirates are here.' }; my.P.day = w.day; const W = port(w, my, x), me = self(w, my, x), had = me.cr, r = act(my.P, W, my.L, g, me, what, o); if (!r.ok) return { ok: false, why: r.says };
+  const cr = Math.round(me.cr - had); if (cr < 0) x.pay('me', 'pir', -cr, what); if (cr > 0) x.pay('pir', 'me', cr, what); for (const h of r.goods || []) for (const [good, kg] of Object.entries(h.goods || {})) { let left = kg; for (const s of g.ships) { const n = Math.min(left, w.ships[s.id]?.hold?.[good] || 0); if (n > 0 && x.move(s.id, w.me.ship, good, n)) left -= n; } }
+  my.me.group = me.group; crimes(my, W, me, r.deeds); if (r.claim) my.claims.push(r.claim); if (r.fight) x.fight({ sides: [fleetOf(w).filter(([, s]) => s.at === g.at).map(([id]) => id), g.ships.map((s) => s.id)], place: g.at, why: 'pirates' }); if (['pay', 'refuse', 'fight', 'leave'].includes(what)) my.meet = null; return { ok: true, says: r.says, ...(r.people && { people: r.people }) };
+}
+const acts = Object.fromEntries(['pay', 'refuse', 'fight', 'trade', 'hire', 'join', 'lead', 'leave', 'take in', 'inform'].map((k) => [k, (w, my, x, o) => deal(w, my, x, k, o)]));
+export default { id: 'pirates', v: 1, up: {}, after: ['war', 'eco'], every: 1,
+  start: (w, x) => ({ P: newPirates(Math.floor(x.r() * 2 ** 31)), L: newLaw(Math.floor(x.r() * 2 ** 31)), me: { group: null, known: true }, meet: null, lost: {}, calm: {}, top: {}, asked: {}, claims: [] }),
+  step(w, my, x) {
+    tidy(w, my); const P = my.P, W = port(w, my, x), was = new Map(P.groups.map((g) => [g.id, g.to])); for (const f in my.lost) if ((my.lost[f].v -= .01) <= 0) delete my.lost[f]; for (const id in my.calm) if (my.calm[id] < w.day) delete my.calm[id];
+    hear(w, my, x, day(P, W, my.L)); tidy(w, my); for (const g of P.groups) if (g.to && g.to !== was.get(g.id)) for (const s of g.ships) if (w.ships[s.id].at !== g.to) x.go(s.id, g.to, Math.max(1, g.until - w.day));
+    if (P.log.length > 80) P.log.splice(0, P.log.length - 80); if (P.caught.length > 20) P.caught.splice(0, P.caught.length - 20);
+    const rest = Math.floor((w.money.pir || 0) - sum(P.groups, (g) => g.cr)), towns = Object.values(w.places).map((q) => q.own).filter((f) => FS.includes(f)); if (rest > 500 && towns.length) x.pay('pir', towns[Math.floor(x.r() * towns.length)], rest, 'spent ashore'); // the money of a group that ended goes back into the world
+    const g = P.groups.find((q) => q.id === my.me.group), me = self(w, my, x); if (g?.did?.day === w.day) crimes(my, W, me, shareOf(g, me).deeds); // who flies with them, did it too
+    for (const c of [...my.claims]) { if (P.groups.some((q) => q.id === c.g)) continue; my.claims.splice(my.claims.indexOf(c), 1); x.pay(c.f, 'me', Math.min(c.cr, Math.floor(w.money[c.f] || 0)), 'reward'); }
+    const here = place(w); if (!here || my.meet || my.me.group) return; const q = P.groups.find((h) => h.at === here && !h.to && !h.hired && h.lie <= w.day && demand(P, W, h, me).dares); if (!q || (my.spared || 0) > w.day || x.r() >= FIND * .5) return; my.meet = q.id; my.spared = w.day + 15; x.say('meet', { ship: q.lead, at: here }); x.stop('Pirates are here.'); // the player decides. Nobody robs the player without a word
+  },
+  on: {
+    'ship.lost'(w, my, x, e) { if (FS.includes(e.own)) my.lost[e.own] = { v: Math.min(1, (my.lost[e.own]?.v || 0) + 2 / Math.max(4, my.top[e.own] || 8)) }; tidy(w, my); },
+    'fight.end'(w, my) { tidy(w, my); },
+    crime(w, my, x, e) { tell(my.L, port(w, my, x), { id: `x${++my.P.ids}`, crime: e.crime, victim: e.victim, site: e.at, look: null, name: e.hidden ? null : e.by === 'me' ? 'player' : e.by, worth: e.worth, left: e.left }); },
+  },
+  acts: { ...acts,
+    order(w, my, x, o) { const g = met(my); if (!g || g.boss !== 'player' && !g.hired) return { ok: false, why: 'They do not take orders from you.' }; if (!['go', 'hide', 'hunt'].includes(o?.do) || o.site != null && !w.places[o.site]) return { ok: false, why: 'They do not understand this order.' }; g.order = { do: o.do, site: o.site ?? null, demand: o.demand !== false }; return { ok: true }; },
+    share(w, my, x) { const g = met(my), me = self(w, my, x); if (!g || my.me.group !== g.id) return { ok: false, why: 'You are not one of them.' }; const cr = Math.floor(split100(g, me)); return cr > 0 && x.pay('pir', 'me', Math.min(cr, w.money.pir || 0), 'share') ? { ok: true } : { ok: false, why: 'There is nothing to share.' }; },
+    pardon(w, my, x, o) { const s = LAW[o?.f] && sentence(my.L, o.f, { name: 'player' }, w.day); if (!s) return { ok: false, why: 'They hold nothing against you.' }; if (s.pardon == null) return { ok: false, why: 'Money buys no pardon there.' }; if (!x.pay('me', o.f, s.pardon, 'pardon')) return { ok: false, why: `A pardon costs ${s.pardon} cr.` }; settle(my.L, o.f, { name: 'player' }); return { ok: true }; },
+    surrender(w, my, x, o) { const s = LAW[o?.f] && sentence(my.L, o.f, { name: 'player' }, w.day); if (!s) return { ok: false, why: 'They hold nothing against you.' }; if (w.places[place(w)]?.own !== o.f) return { ok: false, why: 'You must be at one of their places.' }; const cr = Math.min(s.fine, Math.floor(w.money.me || 0)); if (cr) x.pay('me', o.f, cr, 'fine'); settle(my.L, o.f, { name: 'player' }); return { ok: true, days: s.jail, says: s.end }; },
+  },
+  asks: {
+    wanted: (w, my, q) => wanted(my.L, q.f, q.who === 'me' || !q.who ? 'player' : q.who, w.day), outlaw: (w, my, q) => outlaw(my.L, q.f, { name: 'player' }, w.day), forgive: (w, my, q) => sentence(my.L, q.f, { name: 'player' }, w.day),
+    danger: (w, my, q) => clamp(sum(Object.values(my.L.cases).flat().flatMap((c) => c.acts).filter((a) => a.site === q.at && ['robbery', 'demand', 'attack'].includes(a.crime) && w.day - a.day < 60), () => .15)), // from known robberies only
+    callers: (w, my, q) => callers(my.P, q.at).map((c) => ({ group: c.group, ship: c.ship.id, says: c.says, ships: c.ships })), things: (w, my) => pirateThings(my.P, null, (s) => w.ships[s.id]?.name || HULLS[s.hull].name).map((t) => ({ ...t, place: w.ships[t.ship]?.at ?? null })), opinion: (w, my, q) => crewSays(q.people, q.kind, { to: q.to }) },
+  // the ships of the pirates fight with the guns that they bought, and by their own plan
+  fight(w, my, x, setup) { setup.sides.forEach((l, k) => { for (const e of l) { const g = my.P.groups.find((q) => q.ships.some((s) => s.id === e.id)), s = g?.ships.find((q) => q.id === e.id); if (!s) continue; if (s.packs.length) e.ship = dress(s.hull, s.packs); (setup.styles ??= [null, null])[k] = styleOf(g); } }); },
+  view(w, my) { const g = my.P.groups.find((q) => q.id === my.meet || q.id === my.me.group), me = { ...newMe(my.me), id: 'player', cr: w.money.me || 0, ships: Math.max(1, fleetOf(w).length), power: sum(fleetOf(w), ([, s]) => might(HULLS[s.hull].fleet, s)) }; return { group: my.me.group, leads: g?.boss === 'player', met: g ? { ships: g.ships.map((s) => ({ hull: s.hull, look: s.stolen.look })), leader: lead(g).name, asks: demand(my.P, { worn: (s) => w.ships[s.id]?.wear || 0 }, g, me).cr, choices: choices(my.P, { worn: (s) => w.ships[s.id]?.wear || 0 }, my.L, g, me) } : null, wanted: FS.map((f) => ({ f, ...wanted(my.L, f, 'player', w.day) })).filter((r) => r.sum) }; } };

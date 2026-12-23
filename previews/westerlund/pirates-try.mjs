@@ -1,6 +1,7 @@
 // A light world for the tests of pirates.js: fleets that fight, pay, eat and build, loads that fly between places. Not the war of the game (that is pirates-war.js). Every ship is in one list, and a ship is built only from metal.
 import { dice, hash, might } from './intel.js'; import { SITES, STYLE, HULLS, HOPDAYS, WAR } from './intel-data.js'; import { MATCH } from './strength.js';
-import { moodOf, FENCE } from './pirates-data.js'; import { newPirates, step, pirateShips } from './pirates.js'; import { newLaw } from './law.js';
+import { moodOf, FENCE } from './pirates-data.js'; import { newPirates, step, pirateShips, heads } from './pirates.js'; import { newLaw } from './law.js';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import { fileURLToPath } from 'node:url'; import { availableParallelism } from 'node:os';
 export const FS = ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'cng', 'uic', 'asi'];
 const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x) => Math.min(1, Math.max(0, x)), far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), HULL = {}; for (const h of Object.values(HULLS)) (HULL[h.fleet + h.cls] ??= []).push(h.id);
 export class Light {
@@ -46,3 +47,8 @@ export class Light {
 // every ship that ever was: in one list and only one
 export function ledger(W, P) { const l = [...W.list.flatMap((m) => m.ships), ...pirateShips(P), ...W.wrecks, ...W.scrapped].map((s) => s.id); return { n: l.length, one: new Set(l).size === l.length, whole: l.length === W.start + W.built && W.all.length === l.length }; }
 export function run(o, days, each = () => {}) { const W = new Light(o), P = newPirates(o.seed), L = newLaw(o.seed); for (let i = 0; i < days; i++) { W.next(); step(P, W, L); each(W, P, L); } return { W, P, L }; }
+// share: pirates among all ships, mean and most. gap: the longest time with none after the first ones
+export function many(o, seeds) { const R = { mean: 0, most: 0, gap: 0, big: 0, bad: 0, count: {}, n: 0, seen: 0 }; for (let seed = 1; seed <= seeds; seed++) { let z = 0, seen = false; const { P } = run({ seed, ...o }, 730, (W, P) => { const p = pirateShips(P).length, x = p / (sum(W.list, (m) => m.ships.length) + p); R.mean += x; R.n++; R.most = Math.max(R.most, x); for (const g of P.groups) R.big = Math.max(R.big, heads(g)); if (p) { seen = true; z = 0; } else if (seen) R.gap = Math.max(R.gap, ++z); const l = ledger(W, P); if (!l.one || !l.whole) R.bad++; }); if (seen) R.seen++; for (const k in P.count) R.count[k] = (R.count[k] || 0) + P.count[k]; } R.mean /= R.n; return R; }
+// many() for each line of the list, one thread for each core
+export const lots = (list) => new Promise((ok, no) => { const out = [], n = Math.min(list.length, availableParallelism()); let next = 0, done = 0; for (let k = 0; k < n; k++) { const w = new Worker(fileURLToPath(import.meta.url), { workerData: 'pirates' }), go = () => { if (next < list.length) { const i = next++; w.postMessage([i, list[i]]); } else w.terminate(); }; w.on('error', no); w.on('message', ([i, x]) => { out[i] = x; if (++done === list.length) ok(out); go(); }); go(); } });
+if (!isMainThread && workerData === 'pirates') parentPort.on('message', ([i, a]) => parentPort.postMessage([i, many(...a)]));

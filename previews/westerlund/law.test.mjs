@@ -1,6 +1,6 @@
 // Tests of law.js: whose law, who knows, price, pardon. Run: node --test previews/westerlund/law.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { newLaw, tell, arrive, guilt, reward, sentence, settle, outlaw, mercy, forgiven, view, fromNews } from './law.js';
+import { newLaw, tell, arrive, guilt, reward, sentence, settle, outlaw, mercy, forgiven, view, wanted } from './law.js';
 import { LAW, CRIMES } from './law-data.js';
 const world = (own = null, fleets = [], day = 1) => ({ day, sites: [{ own }], fleets: () => fleets.map((f) => ({ f, at: 0 })), way: () => 3 }), look = 'exu-P-role1#abc', FS = Object.keys(LAW);
 const judge = (f, crime, o = {}) => { const L = newLaw(1), W = world(o.own); tell(L, W, { id: 'a', crime, look, victim: f, site: 0, ...o }); arrive(L, 4); return guilt(L, f, { looks: [look] }, 4); };
@@ -25,4 +25,4 @@ test('price, sentence, pardon and the time that heals', () => {
 });
 test('an amnesty opens only when ships are missing, and it ends', () => { const L = newLaw(2); for (let d = 0; d < 400; d++) assert.ok(!mercy(L, 'jsn', 0, d)); let n = 0; for (let d = 0; d < 400; d += 10) if (mercy(L, 'jsn', .6, d)) { n++; assert.ok(forgiven(L, 'jsn', d + 1) && !forgiven(L, 'jsn', d + 41)); } assert.ok(n > 2); for (let d = 0; d < 400; d++) assert.ok(!mercy(L, 'mma', 1, d)); });
 test('others look at it in their own way', () => { assert.equal(view('gfd', 'exu', 'slavery'), 0); assert.equal(view('jsn', 'exu', 'slavery'), 1); assert.ok(view('exu', 'gfd', 'robbery', true) < 0 && view('exu', 'gfd', 'robbery') > 0); });
-test('the player: news of the leaders becomes one case and no second report', () => { const C = { news: { exu: { k1: { kind: 'rob', to: 'exu', site: 0, d: 5, conf: .9 }, k2: { kind: 'help', to: 'exu', site: 0, d: 5, conf: .9 }, k3: { kind: 'kill', to: 'exu', site: 0, d: 6, conf: .1 } }, gfd: {} } }, L = newLaw(1); assert.equal(fromNews(L, C, () => null), 1); assert.equal(fromNews(L, C, () => null), 0); assert.ok(guilt(L, 'exu', { name: 'player' }, 6) > 1); assert.equal(L.mail.length, 0); });
+test('the player is judged by name, and the leaders get one event for one crime', () => { const L = newLaw(1), W = world(); for (let i = 0; i < 3; i++) tell(L, W, { id: `k${i}`, crime: 'robbery', look: null, name: 'player', victim: 'exu', site: 0 }); const e = arrive(L, 9); assert.equal(e.filter((x) => x.f === 'exu').length, 3); assert.ok(e.every((x) => x.who === 'player' && x.grave > 0 && x.grave <= 1)); assert.ok(wanted(L, 'exu', 'player', 9).sum > 0); assert.equal(wanted(L, 'gfd', 'player', 9), null); });

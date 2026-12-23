@@ -3,12 +3,13 @@
 //   tell(L, W, deed)                      deed: { id, crime, look, name, victim, site, worth, left }. look: what an eye sees, the hull and its paint. name: only when the witnesses know it. left: false = nobody of the victims can tell
 //   arrive(L, day)                        reports that are due open cases -> the events of today: { f, who, crime, grave 0..1, victim, site, day, known, sure }. The leaders can read them
 //   guilt(L, f, { name, looks }, day)     how much this faction holds against somebody whom it looks at now
-//   reward, sentence, settle, outlaw      the rest. fromNews(L, C, owner): the player, from the news of leaders-know.js
+//   reward, wanted, sentence, settle, outlaw      the rest
 import { dice, hash } from './intel.js';
 import { STYLE } from './intel-data.js';
 import { LAW, REWARD, PAY, OUTLAW, OPEN, CRIMES } from './law-data.js';
 
 export const newLaw = (seed = 1) => ({ v: 1, seed, mail: [], cases: {}, amnesty: {} });
+const FILES = 25; // cases that a faction keeps
 const rnd = (L, ...k) => dice(hash(`${L.seed}/law/${k.join('/')}`))();
 // W: { day, sites: [{ own }], fleets() -> [{ f, at }], way(site, f) -> days home }
 export function tell(L, W, d) {
@@ -27,13 +28,13 @@ function open(L, m) {
   const all = (L.cases[m.f] ??= []), hit = all.filter((c) => (m.name && c.name === m.name) || (m.look && c.looks.includes(m.look))); let c = hit[0]; if (!c) all.push(c = { name: null, looks: [], acts: [] });
   for (const o of hit.slice(1)) { if (o.name && c.name && o.name !== c.name) continue; c.name ??= o.name; c.looks = [...new Set([...c.looks, ...o.looks])]; c.acts.push(...o.acts.filter((a) => !c.acts.some((b) => b.id === a.id))); all.splice(all.indexOf(o), 1); }
   if (m.name) c.name ??= m.name; if (m.look && !c.looks.includes(m.look)) c.looks.push(m.look); const was = c.acts.find((a) => a.id === m.id && a.crime === m.crime); if (was) { was.sure = Math.max(was.sure, m.sure); return null; }
-  c.acts.push({ id: m.id, crime: m.crime, day: m.day, site: m.site, victim: m.victim, worth: m.worth, sure: m.sure, grave: counts(m.f, m) }); if (c.acts.length > 40) c.acts.shift(); return c;
+  c.acts.push({ id: m.id, crime: m.crime, day: m.day, site: m.site, victim: m.victim, worth: m.worth, sure: m.sure, grave: counts(m.f, m) }); if (c.acts.length > 20) c.acts.shift(); return c;
 }
 export function arrive(L, day) {
   const out = [], due = L.mail.filter((m) => m.due <= day); if (!due.length) return out; L.mail = L.mail.filter((m) => m.due > day);
   for (const m of due) { if (STYLE[m.f]?.shares && m.src !== 'shared') for (const g of Object.keys(LAW)) if (g !== m.f && STYLE[g].shares) L.mail.push({ ...m, f: g, src: 'shared', sure: m.sure * .9, due: day + 1 }); // the Navy and the Combine tell each other
     if (!counts(m.f, m)) continue; const c = open(L, m); if (c) out.push({ f: m.f, who: c.name ?? m.look, crime: m.crime, grave: counts(m.f, m) / 3, victim: m.victim, site: m.site, day: m.day, known: day, sure: m.sure }); }
-  if (day % 60 === 0) for (const f in L.cases) L.cases[f] = L.cases[f].filter((c) => weigh(f, c, day) > .05); return out;
+  for (const f in L.cases) if (L.cases[f].length > FILES) L.cases[f] = L.cases[f].map((c) => [c.name === 'player' ? 1e9 : weigh(f, c, day), c]).sort((a, b) => b[0] - a[0]).slice(0, FILES * .8).map((x) => x[1]); return out; // old and small things are forgotten first
 }
 const weigh = (f, c, day) => c.acts.reduce((n, a) => n + a.grave * a.sure * 2 ** (-(day - a.day) / LAW[f].half), 0);
 const about = (L, f, { name = null, looks = [] }) => (L.cases[f] || []).filter((c) => (name && c.name === name) || c.looks.some((x) => looks.includes(x)));
@@ -52,6 +53,5 @@ export const forgiven = (L, f, day) => (L.amnesty[f] || 0) > day;
 // how one faction looks at a crime against another one: -1 (they approve a little) to 1 (as bad as at home). war: the two fight
 export const view = (f, victim, crime, war = false) => { const n = (LAW[f]?.grave[crime] || 0) / 3; return f === victim ? n : n === 1 && !LAW[f].ours?.includes(crime) ? 1 : war ? (['attack', 'robbery', 'demand'].includes(crime) ? -.3 : n * .3) : n * .5; };
 
-// ---- the player. Who saw a deed of the player is decided one time, in leaders-know.js. Here its news becomes a case. The price on the player is bounty() there; sentence(), settle() and outlaw() are here. name: 'player'
-const KIND = { rob: 'robbery', attack: 'attack', destroy: 'killing', kill: 'killing', smuggle: 'smuggling' };
-export function fromNews(L, C, owner = () => null) { let n = 0; L.read ??= {}; for (const f in C.news) for (const k in C.news[f]) { const x = C.news[f][k], crime = KIND[x.kind], id = `${f}|${k}`; if (!crime || x.conf < .3 || L.read[id]) continue; L.read[id] = 1; const m = { f, id: k, crime, look: null, name: 'player', victim: x.to, site: x.site, owner: x.site == null ? null : owner(x.site), day: x.d, worth: 0, sure: x.conf }; if (counts(f, m) && open(L, m)) n++; } return n; }
+// ---- the player is one more name here: 'player'. A crime of the player goes through tell() and through nothing else; the leaders get the events of arrive(). This is what they ask for open(C, f, 'bounty')
+export const wanted = (L, f, who, day) => { const sum = reward(L, f, typeof who === 'string' ? { name: who } : who, day); return sum ? { sum } : null; };

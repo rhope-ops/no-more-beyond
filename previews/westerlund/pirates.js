@@ -6,13 +6,14 @@
 //   mood(fleet, ship) -> { low, backer, forced, why }    take(fleet id, ship id) -> ship | null    calm(fleet id, ship id)
 //   loads(site) [{ id, f, worth, guard }]   rob(id, worth) -> worth   pay(id, cr) -> cr   ransom(f, cr) -> cr   sells(site, f) -> share   sees(F, group, hidden) -> bool
 //   worn(ship) 0..1   harm(ship, x)   mend(ship, x, floor)   arm(ship) -> pack | null   fight(group, F, seed) -> { won, lost: [ids] }
+//   optional: goods { good: kg } of the last rob(), sale(group, hold line, share) -> cr, spend(site, cr)
 //   give(f, ship) -> bool   scrap(site, ship) -> cr   wreck(site, ship, why)   short(f) 0..1
 // Ship: the same object that flew in the fleet. ship.stolen: { f, from, day, why, paint, look, gun }
 // Group: { id, ships, caps: { ship id: captain }, lead: ship id, at, to, until, food (days), cr, hold: [{ f, worth }], held: [{ f, n, day }], lie (day until it hides), dry (last good day), sore: { site: day }, with (ships of the player), boss, hired, order, did (the last robbery) }
 import { dice, hash, might, dress } from './intel.js';
 import { HULLS } from './intel-data.js';
 import { nameOf, hash as mix } from './people.js';
-import { FIRM, MOST, LOW, RATE, BIG, RISE, CREW, TRAITS, FOOD, SUPPLY, HOPS, FIND, AMBUSH, ASK, BOLDNESS, SPARE, ROOM, LIE, MEND, AGE, GUN, PAINT, QUARREL, MERGE, PAYS, SORE, RUN } from './pirates-data.js';
+import { FIRM, MOST, LOW, RATE, BIG, RISE, CREW, TRAITS, FOOD, SUPPLY, HOPS, FIND, AMBUSH, ASK, BOLDNESS, SPARE, ROOM, LIE, MEND, AGE, GUN, PAINT, QUARREL, MERGE, PAYS, SORE, RUN, PURSE } from './pirates-data.js';
 import { tell, arrive, guilt, reward, sentence, mercy, forgiven } from './law.js';
 
 const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), best = (l, f) => l.reduce((a, b) => (a == null || f(b) > f(a) ? b : a), null);
@@ -21,15 +22,17 @@ export const roll = (P, ...k) => dice(hash(`${P.seed}/pir/${P.day}/${k.join('/')
 export const say = (P, kind, o = {}) => { P.count[kind] = (P.count[kind] || 0) + 1; P.log.push({ d: P.day, kind, ...o }); if (P.log.length > 400) P.log.splice(0, 100); };
 const cls = (s) => HULLS[s.hull].cls, builder = (s) => HULLS[s.hull].fleet;
 export const lead = (g) => g.caps[g.lead];
-export const trait = (c, k) => sum(c?.traits || [], (t) => TRAITS[t][k] || 0);
-const often = (c) => (c?.traits || []).reduce((n, t) => n * (TRAITS[t].quarrel ?? 1), 1);
+export const trait = (c, k) => sum(c?.traits || [], (t) => TRAITS[t]?.[k] || 0);
+const often = (c) => (c?.traits || []).reduce((n, t) => n * (TRAITS[t]?.quarrel ?? 1), 1);
 export const heads = (g) => g.ships.length + (g.with?.ships || 0);
 export const strength = (W, g) => sum(g.ships, (s) => might(builder(s), s) * (1 - .6 * W.worn(s)) * (s.stolen?.gun ? 1.15 : 1)) + (g.with?.power || 0); // in large Union ships, each by the faction that built it
 export const looks = (g) => g.ships.map((s) => s.stolen.look);
 export const worthOf = (g) => sum(g.hold, (h) => h.worth);
 const lookOf = (s) => `${s.hull}#${mix(hash(`${s.id}`), s.stolen.paint).toString(36)}`; // an eye sees a hull and its paint, nothing else
 // money that two kinds of owners move: goods with the faction from which they come
-const put = (g, f, worth) => { const h = g.hold.find((x) => x.f === f); if (h) h.worth += worth; else g.hold.push({ f, worth }); };
+// goods: { good: kg }, only when the world counts them (join-pirates.js)
+const put = (g, f, worth, goods = null) => { let h = g.hold.find((x) => x.f === f); if (!h) g.hold.push(h = { f, worth: 0 }); h.worth += worth; if (goods) { h.goods ??= {}; for (const k in goods) h.goods[k] = (h.goods[k] || 0) + goods[k]; } };
+export const cut = (goods, k) => goods && Object.fromEntries(Object.entries(goods).map(([g, n]) => [g, n * k]));
 // a deed becomes known only by tell(). The leader is known by name to a crew that served under them, or when the group shows its face
 const deed = (P, W, L, g, crime, victim, o = {}) => tell(L, W, { id: `p${++P.ids}`, crime, victim, site: g.at, look: o.look ?? g.ships[0]?.stolen.look, name: o.name ?? null, worth: o.worth, left: o.left });
 
@@ -38,7 +41,7 @@ export function captain(P, f, id) { const r = dice(hash(`${P.seed}/captain/${id}
 // ---- the one place where a ship leaves a group. to: 'home' | 'wreck' | 'scrap' | 'taken' | 'split'
 export function part(P, W, g, ship, to, o = {}) {
   g.ships = g.ships.filter((s) => s !== ship); const cap = g.caps[ship.id]; delete g.caps[ship.id]; const was = ship.stolen; let got = 0;
-  if (to === 'split') return cap; delete ship.stolen;
+  if (to === 'split') return cap; delete ship.stolen; // 'gone': the world did it already
   if (to === 'home' && !W.give(o.f ?? was.f, ship)) W.wreck(g.at, ship, 'nobody took it'); if (to === 'wreck') W.wreck(g.at, ship, o.why || 'destroyed'); if (to === 'scrap') got = W.scrap(g.at, ship);
   if (to === 'taken') { if (o.f === builder(ship)) W.give(o.f, ship) || W.wreck(g.at, ship, 'nobody took it'); else W.scrap(g.at, ship, o.f); } // who did not build it cuts it up
   if (g.lead === ship.id) g.lead = best(g.ships, (s) => g.caps[s.id].skill)?.id ?? null; if (!g.ships.length) end(P, g, o.end || to); return to === 'scrap' ? got : cap;
@@ -64,9 +67,10 @@ const hopTo = (P, W, g, want) => { const seen = new Map([[g.at, null]]), l = [g.
 const buys = (W, i, hold) => sum(hold, (h) => h.worth * W.sells(i, h.f)), port = (W, i) => W.sells(i, null) > 0;
 const daily = (g) => sum(g.ships, (s) => SUPPLY[cls(s)]);
 function shop(P, W, g) { // sell, eat, repair, guns, paint
-  const r = roll(P, 'shop', g.id); let got = 0; g.hold = g.hold.filter((h) => { const k = W.sells(g.at, h.f); if (!k) return true; got += h.worth * k; return false; }); if (got) { g.cr += got; say(P, 'sold', { g: g.id, cr: Math.round(got), site: g.at }); }
-  const need = Math.max(0, FOOD.full - g.food), buy = Math.min(need, g.cr / daily(g)); g.food += buy; g.cr -= buy * daily(g); if (buy) g.empty = 0;
+  const r = roll(P, 'shop', g.id); let got = 0; g.hold = g.hold.filter((h) => { const k = W.sells(g.at, h.f), cr = k && (W.sale ? W.sale(g, h, k) : h.worth * k); if (!cr) return true; got += cr; return false; }); if (got) { g.cr += got; say(P, 'sold', { g: g.id, cr: Math.round(got), site: g.at }); }
+  const had = g.cr, need = Math.max(0, FOOD.full - g.food), buy = Math.min(need, g.cr / daily(g)); g.food += buy; g.cr -= buy * daily(g); if (buy) g.empty = 0;
   for (const s of g.ships) { const floor = MEND.floor + AGE.floor * (P.day - s.stolen.day) / 365; if (W.worn(s) > floor && g.cr > MEND.cr * 2) { g.cr -= MEND.cr; W.mend(s, MEND.less, floor); } if (!s.stolen.paint && g.cr > PAINT) { g.cr -= PAINT; repaint(s); } if (!s.stolen.gun && g.cr > GUN * 1.3 && r() < .5) { const p = W.arm(s); if (p) { g.cr -= GUN; s.stolen.gun = p; say(P, 'gun', { g: g.id, pack: p }); } } }
+  g.cr = Math.min(g.cr, PURSE * g.ships.length); W.spend?.(g.at, had - g.cr); // the port has the money now
 }
 export const repaint = (s) => { s.stolen.paint++; s.stolen.look = lookOf(s); };
 
@@ -77,7 +81,7 @@ export function rob(P, W, L, g, load, { demand = true, must = false } = {}) {
   if (demand && r() < clamp(ratio / (ratio + .8)) * (PAYS[load.f] ?? .6) * (1 - ask / load.worth * .5)) { const cr = W.pay(load.id, ask); if (cr > 0) { g.cr += cr; g.dry = P.day; tellIt('demand', { worth: cr }); say(P, 'paid', { g: g.id, f: load.f, cr: Math.round(cr) }); return done({ how: 'paid', cr }); } }
   if (!must && load.guard > own * BOLDNESS * (1 + trait(c, 'dare'))) { say(P, 'let go', { g: g.id }); return done({ how: 'let go' }); }
   const hurt = (k) => { const s = g.ships[Math.floor(r() * g.ships.length)]; if (s) W.harm(s, k * load.guard / (load.guard + own)); }; if (r() > ratio / (ratio + .5) + (hid ? .15 : 0)) { hurt(.6); tellIt('attack'); say(P, 'beaten off', { g: g.id, f: load.f }); return done({ how: 'beaten off' }); }
-  hurt(.15); const got = W.rob(load.id, Math.min(load.worth, sum(g.ships, (s) => ROOM[cls(s)]) - worthOf(g))); put(g, load.f, got); if (got > 0) g.dry = P.day; const harsh = trait(c, 'harsh'), dead = r() < (harsh > 0 ? .4 : harsh < 0 ? .02 : .1), took = harsh >= 0 && r() < (harsh > 0 ? .35 : .06);
+  hurt(.15); const got = W.rob(load.id, Math.max(0, Math.min(load.worth, sum(g.ships, (s) => ROOM[cls(s)]) - worthOf(g))), g); put(g, load.f, got, W.goods); if (got > 0) g.dry = P.day; const harsh = trait(c, 'harsh'), dead = r() < (harsh > 0 ? .4 : harsh < 0 ? .02 : .1), took = harsh >= 0 && r() < (harsh > 0 ? .35 : .06);
   tellIt('robbery', { worth: got, left: !(dead && r() < .5) }); if (dead) tellIt('killing'); if (took) { g.held.push({ f: load.f, n: 2 + Math.floor(r() * 8), day: P.day }); tellIt('slavery'); say(P, 'people taken', { g: g.id, f: load.f }); } say(P, 'robbed', { g: g.id, f: load.f, worth: Math.round(got) }); return done({ how: 'robbed', worth: got, dead, took });
 }
 // people who are held are sold back to their own faction, or let go. They are never goods
@@ -119,9 +123,9 @@ function quarrel(P, W, g, r) {
   if (g.ships.length < 2) return false; const c = lead(g), dry = P.day - g.dry; if (r() >= QUARREL * (g.ships.length - 1) * often(c) * (1 + dry / 30)) return false; const rest = g.ships.filter((s) => s.id !== g.lead), s = rest[Math.floor(r() * rest.length)], x = r();
   if (x < .6) { split(P, W, g, s); return true; } if (x < .88 && !g.boss) { g.lead = s.id; say(P, 'new leader', { g: g.id }); return true; } const who = g.caps[s.id]; g.caps[s.id] = { ...captain(P, s.stolen.f, `${s.id}/${P.day}`) }; say(P, 'captain put off', { g: g.id, who: who.name }); return true; // the mate takes the ship, the captain goes into a boat
 }
-export function split(P, W, g, s) { const n = g.ships.length, share = 1 / n, cap = part(P, W, g, s, 'split'), q = group(P, W, g.at, [s], { [s.id]: cap }, { food: g.food, cr: g.cr * share, sore: { ...g.sore }, dry: g.dry, not: g.id, known: g.known }); g.cr -= q.cr; g.not = q.id; if (g.lead === s.id) g.lead = g.ships[0].id; g.hold.forEach((h) => { put(q, h.f, h.worth * share); h.worth *= 1 - share; }); say(P, 'split', { g: g.id, to: q.id }); go(P, q, W.near[q.at][Math.floor(roll(P, 'off', q.id)() * W.near[q.at].length)]); return q; }
+export function split(P, W, g, s) { const n = g.ships.length, share = 1 / n, cap = part(P, W, g, s, 'split'), q = group(P, W, g.at, [s], { [s.id]: cap }, { food: g.food, cr: g.cr * share, sore: { ...g.sore }, dry: g.dry, not: g.id, known: g.known }); g.cr -= q.cr; g.not = q.id; if (g.lead === s.id) g.lead = g.ships[0].id; g.hold.forEach((h) => { put(q, h.f, h.worth * share, cut(h.goods, share)); h.worth *= 1 - share; if (h.goods) h.goods = cut(h.goods, 1 - share); }); say(P, 'split', { g: g.id, to: q.id }); go(P, q, W.near[q.at][Math.floor(roll(P, 'off', q.id)() * W.near[q.at].length)]); return q; }
 function meet(P, W) { for (const a of [...P.groups]) { if (a.over || a.to != null) continue; const b = P.groups.find((x) => x !== a && !x.over && x.to == null && x.at === a.at && x.id > a.id && heads(x) + heads(a) <= MOST && a.not !== x.id && x.not !== a.id && !x.boss && !x.with); if (!b || roll(P, 'meet', a.id, b.id)() >= MERGE * (P.firm ? 3 : 1)) continue; join(P, a, b); } }
-export function join(P, a, b) { const first = lead(a).skill >= lead(b).skill || a.boss ? a.lead : b.lead; a.ships.push(...b.ships); Object.assign(a.caps, b.caps); a.lead = first; const n = a.ships.length, m = b.ships.length; a.food = (a.food * (n - m) + b.food * m) / n; a.empty = Math.min(a.empty, b.empty); a.cr += b.cr; b.hold.forEach((h) => put(a, h.f, h.worth)); a.held.push(...b.held); for (const i in b.sore) a.sore[i] = Math.max(a.sore[i] ?? 0, b.sore[i]); a.dry = Math.max(a.dry, b.dry); P.groups = P.groups.filter((x) => x !== b); b.over = 'joined'; say(P, 'joined', { g: a.id, b: b.id }); }
+export function join(P, a, b) { const first = lead(a).skill >= lead(b).skill || a.boss ? a.lead : b.lead; a.ships.push(...b.ships); Object.assign(a.caps, b.caps); a.lead = first; const n = a.ships.length, m = b.ships.length; a.food = (a.food * (n - m) + b.food * m) / n; a.empty = Math.min(a.empty, b.empty); a.cr += b.cr; b.hold.forEach((h) => put(a, h.f, h.worth, h.goods)); a.held.push(...b.held); for (const i in b.sore) a.sore[i] = Math.max(a.sore[i] ?? 0, b.sore[i]); a.dry = Math.max(a.dry, b.dry); P.groups = P.groups.filter((x) => x !== b); b.over = 'joined'; say(P, 'joined', { g: a.id, b: b.id }); }
 // orders of the player who leads. order: { do: 'go' | 'hide' | 'hunt', site, spare }
 function command(P, W, L, g) { const o = g.order; if (!o) return; if (o.site != null && o.site !== g.at) { hopTo(P, W, g, (s) => s.i === o.site); return; } if (o.do === 'hide') { g.lie = P.day + 2; return; } if (o.do === 'hunt') { const l = best(W.loads(g.at).filter((x) => x.guard < strength(W, g) * 1.2), (x) => x.worth); if (l && roll(P, 'hunt', g.id)() < FIND) rob(P, W, L, g, l, { demand: o.demand !== false }); } }
 

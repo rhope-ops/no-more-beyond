@@ -13,13 +13,13 @@ export const CREW = { exu: 'person', gfd: 'person', jsn: 'cyborg', nmb: 'xeno', 
 // a stand-in until the crew session gives the mood. Each input 0 to 1: pay that is owed, food that is missing, lost fights, days from home
 export const moodOf = ({ pay = 0, food = 0, lost = 0, away = 0 }) => Math.min(1, pay * .7 + food * .7 + lost * .75 + away * .15);
 
-// ---- captains. Each trait has a good and a bad side. dare: how much of its own strength it risks. greed: what it asks and keeps. quarrel: times. home: wish to go back. harsh: people get hurt
+// ---- captains. The words are those of traits.js of the crew session, so a captain who was a person of a crew keeps them; a word that is not here changes nothing. Each trait has a good and a bad side. dare: how much of its own strength it risks. greed: what it asks and keeps. quarrel: times. home: wish to go back. harsh: people get hurt
 export const TRAITS = {
   careful: { dare: -.2, says: 'Counts the guns twice, and misses good days' }, bold: { dare: .25, says: 'Goes first, also when nobody should' },
-  greedy: { greed: .5, quarrel: 1.8, says: 'Finds the money, and keeps too much of it' }, fair: { greed: -.3, quarrel: .5, says: 'Equal shares, small demands' },
-  harsh: { harsh: 1, quarrel: 1.3, says: 'Is obeyed at once, and hated' }, decent: { harsh: -1, home: .3, says: 'No people are taken, no boats are shot at' },
-  patient: { wait: 1, says: 'Can lie in the dark for weeks' }, homesick: { home: 1, says: 'Still writes letters home' },
-  proud: { quarrel: 1.5, home: -1, says: 'Never bows, never goes back' }, bitter: { grudge: 1, home: -.5, says: 'Knows who did not pay, and looks for their ships' },
+  greedy: { greed: .5, quarrel: 1.8, says: 'Finds the money, and keeps too much of it' }, honest: { greed: -.3, quarrel: .5, says: 'Equal shares, small demands' },
+  cold: { harsh: 1, quarrel: 1.3, says: 'Is obeyed at once, and hated' }, kind: { harsh: -1, home: .3, says: 'No people are taken, no boats are shot at' },
+  steady: { wait: 1, says: 'Can lie in the dark for weeks' }, homesick: { home: 1, says: 'Still writes letters home' },
+  proud: { quarrel: 1.5, home: -1, says: 'Never bows, never goes back' }, stubborn: { grudge: 1, home: -.5, says: 'Knows who did not pay, and looks for their ships' },
 };
 
 // ---- the life of a group
@@ -39,4 +39,5 @@ export const QUARREL = .0035, MERGE = .12;                // for each day; QUARR
 export const PAYS = { exu: .7, gfd: .55, jsn: .8, nmb: .95, spc: .9, uic: 1, cng: .8, mma: .2, asi: .3 }; // how readily a hauler of this faction pays. Nobody bargains with the Reach
 export const SORE = 45;                                   // days for which a place where it was hunted is avoided
 export const RUN = .62;                                   // chance to get away from a fleet that found it
+export const PURSE = 26000;                              // cr for each ship that a group keeps. What is above it goes to the crew in port, and is gone the next day
 export const FENCE = { spc: .5, asi: .55, nmb: .35, none: .45 }; // share of the worth that a buyer pays who does not ask. The owner of the goods never buys. A proposal; the economy session has the last word
