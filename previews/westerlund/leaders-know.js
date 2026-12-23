@@ -24,7 +24,7 @@ function news(C, war, t) {
   if (t.to && !D.hush) { const go = way(war, t.site, t.to); if (t.left) send(t.to, 'ship', .95, go); else { if (rnd(C, k, 'relay') < (STYLE[t.to]?.relay ?? 0)) send(t.to, 'message', .55, 1); if (rnd(C, k, 'pod') < .35) { const by = foeAt(t.to); if (by && rnd(C, k, 'caught') < .35) send(by.f, 'caught', .6, way(war, t.site, by.f)); else send(t.to, 'pod', .7, 8 + go); } } }
   if (t.for && t.for !== t.to) send(t.for, 'ship', .9, way(war, t.site, t.for)); // the player reports what was done for them
   if (!D.seen || t.site == null) return; const r = dice(hash(`${C.seed}/${k}/eye`)), a = r() * 6.283, far = 5000 + r() * 65000, at = [Math.cos(a) * far, Math.sin(a) * far], fleet = { ships: C.me.fleet, mask: t.hid ? 'less' : null };
-  war.eyes.forEach((e, i) => { if (e.site !== t.site) return; const q = spot(war.sites[t.site], fleet, e, at, dice(hash(`${C.seed}/${k}/eye/${i}`))); if (q) send(e.f, e.what === 'station' ? 'station' : 'probe', q.near ? q.conf : q.conf * .6, 0); });
+  (war.eyesAt?.(t.site) ?? war.eyes).forEach((e, i) => { if (e.site !== t.site) return; const q = spot(war.sites[t.site], fleet, e, at, dice(hash(`${C.seed}/${k}/eye/${i}`))); if (q) send(e.f, e.what, q.near ? q.conf : q.conf * .6, 0); });
   for (const f of new Set(war.fleets.filter((m) => m.at === t.site && m.task !== 'home' && m.f !== 'xft' && m.f !== t.to).map((m) => m.f))) send(f, 'fleet', .8, way(war, t.site, f));
 }
 // one day: what is due comes home. Then those who share send it on, and the Spacers sell
@@ -37,7 +37,7 @@ function learn(C, m, n) {
   if (m.conf >= .5) for (const p of C.promises) if (!p.done && p.f === m.f && p.hit == null && n.kind === (p.do || p.not) && n.d >= p.made && n.d <= p.by && (!p.to || n.to === p.to) && (!p.for || n.for === p.for) && !p.skip?.includes(n.key) && !(n.day0 && n.d <= p.made)) p.hit = n.d; // here, and not later: the news itself can be forgotten
   if (m.conf < .3) return; const { kind, to, d, power, body, robots, sworn } = n, s = C.sees[m.f]; if (!(s.d > d) && power != null) Object.assign(s, { d, power, body, robots, sworn }); /* a sold report says what was done, not how strong the player is */ if (kind === 'demi') { if (s.gave && d > s.gave.on) { delete s.gave; s.demi = C.day; } else s.demi ??= C.day; } if (kind === 'hand') { s.demi ??= C.day; s.gave = { to, d: C.day, on: d }; } if (kind === 'salvage') s.xeno = Math.max(s.xeno ?? 0, d); 
 }
-const pass = { ship: 1, message: 1, pod: 1, station: 1, probe: 1, fleet: 1, told: 1 }; // only news of one's own goes on to others
+const pass = { ship: 1, message: 1, pod: 1, station: 1, probe: 1, trader: 1, fleet: 1, told: 1 }; // only news of one's own goes on to others
 function arrive(C, war, m) {
   const N = C.news[m.f], n = m.note, was = N[n.key]; if (was) { if (m.conf > was.conf) { was.conf = m.conf; was.src = m.src; learn(C, m, n); } else if (was.src === 'bought') { was.src = m.src; learn(C, m, n); } /* an own witness knows more than the seller */ if (m.who) knows(C, m, was); return; }
   const { key, d, kind, to, size, family, site } = n, x = N[key] = { key, d, kind, to, for: n.for, size, family, site, day0: n.day0, conf: Math.round(m.conf * 1000) / 1000, src: m.src, home: C.day }; for (const q in x) if (x[q] == null || x[q] === false) delete x[q]; /* a small save */ knows(C, m, x); if (n.what) Object.assign(x, { side: n.side, other: n.other, what: n.what }); heard(C, m.f, x);

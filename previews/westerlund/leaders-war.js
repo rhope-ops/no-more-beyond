@@ -31,7 +31,7 @@ export function sign(C, war, a, b, kind) {
   keep(C, war); tell(C, a, kind === 'war' ? 'war' : 'treaty', kind === 'war' ? `War between ${a} and ${b}.` : kind === 'free' ? `The treaty of ${a} and ${b} ends.` : kind === 'vassal' ? `${b} becomes a vassal of ${a}.` : `${a} and ${b} sign: ${kind}.`, b); return { signed: kind };
 }
 // a treaty that one side breaks. Everybody hears of it, and the others trust that faction less
-function turn(C, war, a, b) { sign(C, war, a, b, 'war'); C.log.at(-1).kind = 'betrayal'; for (const g of C.fs) for (const L of leaders(C, g)) if (g !== a && !isMe(L)) L.toward[a] = clamp((L.toward[a] ?? 0) - (g === b ? .4 : .05), -1, 1); }
+export function turn(C, war, a, b) { sign(C, war, a, b, 'war'); C.log.at(-1).kind = 'betrayal'; for (const g of C.fs) for (const L of leaders(C, g)) if (g !== a && !isMe(L)) L.toward[a] = clamp((L.toward[a] ?? 0) - (g === b ? .4 : .05), -1, 1); }
 
 // every PACTS.each days. The faction that the player leads signs nothing by itself: its offers wait for the player
 export function politics(C, war) {

@@ -1,0 +1,75 @@
+// The leaders in the one world: the adapter between leaders*.js and the core. The contract: docs/tasks/westerlund-world.md. No rule of the leaders is here.
+// The part of the save: { C, people, fights }. C: the state of leaders.js. people: leader -> id in w.people. fights: the last battles, until their report is home.
+// Dice: the leaders use a hash of the seed and a key of their own (rnd() in leaders.js), like x.r(key), because some draws must stay the same on every day.
+import { STRENGTH, MATCH } from './strength.js';
+import { HULLS } from './intel-data.js';
+import { rocks } from './intel.js';
+import { rel, pair } from './game-core.js';
+import { court, leaders, head, isMe } from './leaders.js';
+import { deed, report, stance, opinion, open, priceOf, fits, bounty } from './leaders-know.js';
+import { reach, audience, ask, gift, repay, buyOff, give, visitors, capital } from './leaders-talk.js';
+import { ways, next, take, questStep, seat, stay, bindings, trades } from './leaders-rise.js';
+import { begin, step, rule, accept, offers, hunts, treaties, turn } from './leaders-war.js';
+import { sides, back, dig, expose, incite } from './leaders-sides.js';
+const KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
+const worth = (s) => { const h = HULLS[s.hull]; return (STRENGTH[h?.fleet]?.worth ?? 1) * MATCH ** ((h?.cls ?? 0) - 1) * (1 - (s.wear || 0)); }, mine = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && s.state !== 'wreck'), round = (n) => Math.round(n * 1000) / 1000;
+
+// the War that the leaders read, made from the world for one step. It is never saved
+function warOf(w, my, x) {
+  const V = w.sys.war, fs = my.C.fs, sites = Object.entries(w.places).filter(([, p]) => p.site != null).map(([i, p]) => ({ i, own: fs.includes(p.own) ? p.own : null, nev: p.nev, metal: p.metal, dust: p.dust, get rocks() { return rocks(p.tags.includes('hide:place') ? 7 : 2, w.seed * 20 + p.site); } })); for (const s of sites) sites[s.i] = s;
+  const home = (f) => V?.home[f] ?? null, near = (at) => (at == null ? null : w.places[at]?.site != null ? at : x.near(at, 'place', (p) => p.site != null)), fleets = Object.values(V?.fleets || {}).map((m) => ({ f: m.f, at: m.at, task: m.task, ships: m.ships.filter((s) => HULLS[w.ships[s]?.hull]).map((s) => ({ hull: w.ships[s].hull, packs: [] })) }));
+  return { day: w.day, fs, sites, eyes: [], eyesAt: (at) => (w.places[at] ? x.ask('war', 'eyes', { at }) || [] : []).filter((e) => e.what !== 'fleet').map((e) => ({ ...e, site: at })), fleets, hops: (a, b) => { const p = near(a), q = near(b); return p && q ? x.ask('war', 'hops', { from: p, to: q }) ?? 0 : 0; }, foes: Object.fromEntries(fs.map((f) => [f, new Set(fs.filter((g) => g !== f && rel(w, f, g) === 'war'))])), keeps: new Set(),
+    F: Object.fromEntries(fs.map((f) => [f, { home: home(f), metal: 0, orders: my.orders[f], hit: new Map(Object.entries(V?.hit[f] || {})), K: { fleets: new Map(V?.K[f]?.fleets || []) } }])), log: my.news, ids: my.ids };
+}
+// what the player has: read before, written back after, always through x, so that no credit and no kg comes from nothing
+function wallet(w, C, x) { const S = mine(w); C.me.money = w.money.me || 0; C.me.power = round(S.reduce((n, [, s]) => n + worth(s), 0)); C.me.ships = S.length; C.me.fleet = S.filter(([, s]) => HULLS[s.hull]).slice(0, 8).map(([, s]) => ({ hull: s.hull, packs: [] })); if (!C.me.fleet.length) C.me.fleet = [{ hull: 'nmb-P-role1', packs: [] }]; C.me.xenotech = Math.floor(S.reduce((n, [, s]) => n + (s.hold.xenotech || 0), 0) / PART); const h = x.ask('run', 'holds', {}); if (Array.isArray(h)) C.me.holds = [...h]; return { money: C.me.money, power: C.me.power, tech: C.me.xenotech, S }; }
+function settle(w, C, x, was, f) {
+  const m = Math.round(C.me.money - was.money); if (m < 0) x.pay('me', f, -m, 'leaders'); if (m > 0 && !x.pay(f, 'me', m, 'leaders')) x.pay(null, 'me', m, 'leaders');
+  let kg = (was.tech - C.me.xenotech) * PART; for (const [s] of was.S) { const n = Math.min(kg, w.ships[s].hold.xenotech || 0); if (n > 0 && x.use(s, 'xenotech', n, 'leaders')) kg -= n; } if (was.power && C.me.power < was.power) for (const [s, S] of was.S) x.harm(s, round((1 - C.me.power / was.power) * (1 - S.wear)));
+}
+const TELL = { treaty: (e) => ({ a: e.f, b: e.who, kind: e.text.split('sign: ')[1]?.slice(0, -1) || (/vassal/.test(e.text) ? 'vassal' : 'end') }), war: (e) => ({ a: e.f, b: e.who, kind: 'war' }), betrayal: (e) => ({ a: e.f, b: e.who }), hunt: (e, C) => ({ f: e.f, how: C.hunts[e.f]?.how ?? null, by: e.who ?? null, strength: C.hunts[e.f]?.strength ?? 0 }), office: (e, C) => ({ f: e.f, seat: C.office?.seat ?? null }), fall: (e) => ({ f: e.f, why: e.text }), invite: (e) => ({ f: e.f, by: e.who }) }, NAME = { fall: 'office.lost', war: 'treaty' };
+
+// everything that uses the rules goes through here: world -> rules -> world. f: the faction that gets or gives the money
+function run(w, my, x, f, fn) {
+  const C = my.C, war = warOf(w, my, x), was = wallet(w, C, x), last = C.log.at(-1), before = new Set(C.fs.flatMap((a) => [...war.foes[a]].map((b) => pair(a, b)))); C.day = w.day; const out = fn(C, war); settle(w, C, x, was, f);
+  for (const a of C.fs) for (const b of C.fs) if (a < b) { const k = pair(a, b), n = w.standing[k] || 0, on = war.foes[a].has(b), tie = C.ties[k]?.kind, to = on && !before.has(k) ? Math.min(n, WAR) : !on && before.has(k) ? Math.max(n, tie ? FLOOR[tie] : CALM) : tie && n < FLOOR[tie] ? FLOOR[tie] : n; if (to !== n) x.stand(a, b, to - n, tie || (on ? 'war' : 'peace')); }
+  for (const a of C.fs) { const n = -war.F[a].metal; my.orders[a] = war.F[a].orders ?? null; if (n > 0) { const t = Object.values(C.ties).find((q) => q.kind === 'vassal' && q.b === a); if (t && war.F[a].home && war.F[t.a].home) x.move(war.F[a].home, war.F[t.a].home, 'plate', Math.min(n * KG, w.places[war.F[a].home].store.plate || 0)); } }
+  for (const g of C.fs) { const k = pair('me', g), d = stance(C, g).value - (w.standing[k] || 0); if (Math.abs(d) >= .5) x.stand('me', g, d, 'leaders'); }
+  for (const id in C.L) if (!my.people[id] && !isMe(C.L[id])) { const L = C.L[id]; my.people[id] = x.person({ name: L.name, kind: L.kind, job: 'leader', at: war.F[L.f].home, own: L.f }); if (w.day) x.say('leader.new', { f: L.f, person: my.people[id], seat: L.seat }); } for (const id in my.people) if (!C.L[id]) { x.gone(my.people[id], 'no longer a leader'); delete my.people[id]; }
+  for (const e of C.log.slice(last ? C.log.lastIndexOf(last) + 1 : 0)) if (TELL[e.kind]) x.say(NAME[e.kind] || e.kind, TELL[e.kind](e, C)); my.C = JSON.parse(JSON.stringify(C)); return out; // plain data only: no undefined
+}
+const act = (fn, whose = (o) => o.f ?? null) => (w, my, x, o = {}) => { const L = my.C.L[o.id], r = run(w, my, x, L?.f ?? whose(o, my.C), (C, war) => fn(C, war, { at: w.me.at, ...o }, x)); return r === true ? { ok: true } : r === false || r == null ? { ok: false, why: 'That is not possible now.' } : { ok: r.ok ?? r.yes ?? true, ...r }; };
+// a fact about the player, at the place where the player is
+const fact = (w, my, x, d) => run(w, my, x, null, (C, war) => deed(C, war, { site: w.me.at ?? null, ...d })), knows = (my, f) => my.C.fs.includes(f);
+const SAID = ['you fought them', 'the enemy of an enemy', 'your employer', 'leaders']; // changes that others ask for, and that the leaders work out for themselves
+
+export default {
+  id: 'leaders', v: 1, up: {}, after: ['war'], every: 1, keeps: 'standing',
+  start(w, x) { const my = { C: null, people: {}, fights: [], news: [], ids: 0, orders: {} }, fs = w.sys.war?.fs || [...new Set(Object.values(w.places).map((p) => p.own).filter((f) => STRENGTH[f] && f !== 'xft'))]; my.C = court({ seed: w.seed, of: fs.includes(w.me.faction) ? w.me.faction : null, mode: w.options?.mode === 'campaign' ? 'campaign' : 'sandbox', fs }); my.C.day = w.day; for (const f in my.C.next) my.C.next[f] += w.day; for (const L of Object.values(my.C.L)) { L.since = w.day; L.born += w.day; if (L.leaves) L.leaves += w.day; } run(w, my, x, null, (C, war) => { begin(C, war); }); return my; },
+  step(w, my, x) { run(w, my, x, null, (C, war) => { for (const t of Object.values(C.ties)) if (war.foes[t.a].has(t.b)) turn(C, war, t.a === 'asi' ? t.a : t.b === 'asi' ? t.b : t.a, t.a === 'asi' ? t.b : t.b === 'asi' ? t.a : t.b); /* somebody else in the world broke it */ step(C, war); }); my.news = my.news.filter((e) => e.d > w.day - 60).slice(-60); my.fights = my.fights.filter((q) => q.d > w.day - 60).slice(-20); },
+  on: {
+    'fight.end'(w, my, x, e) {
+      if (e.mine) { const foe = e.sides[1][0], F = w.ships[foe], f = F && (e.taken.includes(foe) ? HULLS[F.hull]?.fleet : F.own); if (knows(my, f)) fact(w, my, x, { kind: e.lost.includes(foe) || e.taken.includes(foe) ? 'destroy' : 'attack', to: f, site: e.place, size: .8, left: !e.lost.includes(foe) || !!e.dead && !e.dead[foe] }); else if (f === 'xft') fact(w, my, x, { kind: 'xenokill', site: e.place }); return; }
+      const own = e.sides.map((l) => w.ships[l[0]]?.own); if (own.some((f) => knows(my, f))) my.fights.push({ d: w.day, at: e.place, own, lost: e.sides.map((l) => l.filter((s) => e.lost.includes(s)).length) }); },
+    report(w, my, x, e) { const q = my.fights.findLast((k) => k.at === e.at && k.own.includes(e.to) && k.own.includes(e.about) && !k.known?.includes(e.to)); if (!q || !['ship', 'message', 'pod', 'mind'].includes(e.src)) return; (q.known ??= []).push(e.to); const id = ++my.ids; my.news.push({ id, d: w.day, kind: 'fight', a: q.own[0], b: q.own[1], lost: q.lost }); my.news.push({ id: ++my.ids, d: w.day, kind: 'known', f: e.to, fight: id }); },
+    deed(w, my, x, e) { const f = e.a === 'me' ? e.b : e.a; if (!knows(my, f) || SAID.includes(e.why)) return; fact(w, my, x, { kind: e.change > 0 ? 'help' : 'strip', to: f, size: Math.min(2, Math.abs(e.change) / 6) }); },
+    trade(w, my, x, e) { const f = w.places[e.at]?.own; if (e.who === 'me' && knows(my, f)) fact(w, my, x, { kind: e.good === 'food' ? 'food' : 'trade', to: f, site: e.at, size: Math.min(1.5, .2 + (e.credits || 0) / 60000) }); },
+    'crime.known'(w, my, x, e) { run(w, my, x, null, (C, war) => report(C, war, e)); }, 'rescue.fact'(w, my, x, e) { run(w, my, x, null, (C, war) => report(C, war, e)); },
+    'hunt.given'(w, my, x, e) { if (knows(my, e.to)) run(w, my, x, e.to, (C, war) => { if (!C.me.holds.length) C.me.holds = [e.thing ?? 'thing']; give(C, war, e.to); }); },
+  },
+  acts: {
+    call: act((C, war, o) => audience(C, war, o.id, o)), ask: act((C, war, o) => ask(C, war, o.id, o.what, o)), gift: act((C, war, o) => gift(C, war, o.f, o.money)), repay: act((C, war, o) => repay(C, o.f)), buyOff: act((C, war, o) => buyOff(C, o.f)),
+    take: act((C, war, o) => take(C, war, o.f, o.route, o)), decree: act((C, war, o) => rule(C, war, o), (o, C) => C.office?.f ?? null), accept: act((C, war, o) => accept(C, war, o.i), (o, C) => C.office?.f ?? null), quest: act((C, war, o) => questStep(C, o.f, o)), seat: act((C, war, o) => seat(C, war, o.f)), stay: act((C) => { stay(C); return true; }),
+    back: act((C, war, o) => back(C, o.f, o.side, o)), dig: act((C, war, o) => dig(C, o.f, o.side)), expose: act((C, war, o) => expose(C, o.f, o.side)), incite: act((C, war, o) => incite(C, o.f, o.a, o.b, o)), did: act((C, war, o) => (o.kind ? { ok: true, key: deed(C, war, { site: o.at, ...o }) } : false)),
+  },
+  asks: {
+    stance: (w, my, q) => (knows(my, q.f) ? stance(my.C, q.f) : null), open: (w, my, q) => open(my.C, q.f, q.what), price: (w, my, q) => (knows(my, q.f) ? priceOf(my.C, q.f) : null), hunts: (w, my) => hunts(my.C), orders: (w, my, q) => my.orders[q.f] ?? null, treaty: (w, my, q) => treaties(my.C, q.a, q.b), trades: (w, my, q) => trades(my.C, q.a, q.b), fits: (w, my, q) => fits(my.C, q.f, q.kind),
+    leaders: (w, my, q) => leaders(my.C, q.f).map((L) => ({ id: L.id, person: my.people[L.id] ?? null, name: L.name, seat: L.seat, family: L.family ?? null, side: L.side ?? null, head: head(my.C, q.f) === L })), office: (w, my) => my.C.office, bounty: (w, my, q) => (knows(my, q.f) ? bounty(my.C, q.f) : null), build: (w, my) => my.C.orders,
+  },
+  // what the player may know: who leads, how a faction treats the player, and what the player did, was told or decides. Never the values or the plans of a leader
+  view(w, my) {
+    const C = my.C, H = Object.fromEntries(C.fs.map((f) => [f, w.sys.war?.home[f] ?? null])), war = { F: Object.fromEntries(C.fs.map((f) => [f, { home: H[f] }])) }, o = { at: w.me.at };
+    return { day: w.day, office: bindings(C), offers: offers(C), hunts: hunts(C).map(({ f, how }) => ({ f, how })), promises: C.promises.filter((p) => !p.done).map(({ who, f, by, do: d, not, to }) => ({ who, f, by, do: d, not, to })), debts: C.debts, visitors: C.office ? [] : visitors(C), news: C.log.slice(-20).map(({ d, f, kind, text }) => ({ d, f, kind, text })),
+      factions: Object.fromEntries(C.fs.map((f) => { const s = stance(C, f); return [f, { word: s.word, value: s.value, capital: capital(war, f), doors: Object.fromEntries(['dock', 'trade', 'missions', 'crew', 'modules', 'frames', 'protection'].map((g) => [g, open(C, f, g).ok])), sides: sides(C, f).map(({ id, name }) => ({ id, name })), leaders: leaders(C, f).map((L) => { const r = reach(C, war, L.id, o); return { id: L.id, name: L.name, seat: L.seat, family: L.family ?? null, me: isMe(L), likes: isMe(L) ? null : opinion(C, L).value > 25 ? 'yes' : opinion(C, L).value < -25 ? 'no' : 'not sure', call: r.ok, cost: r.cost ?? 0, why: r.why ?? null }; }), ways: ways(C, f).map((id) => { const n = next(C, war, f, id, o); return { id, ok: n.ok, step: n.step ?? null, text: n.text ?? null, price: n.price ?? null, needs: n.needs ?? null, why: n.why ?? null }; }) }]; })) };
+  },
+};
