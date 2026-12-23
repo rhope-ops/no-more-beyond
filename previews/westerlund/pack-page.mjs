@@ -7,8 +7,9 @@
 // How it groups: the file names stay the same from one build to the next, so a publish names only what changed.
 //   core: what the start needs (core-sim: the part that a worker needs too, with no three). sim: more for a worker.
 //   f-<faction>, show-<part>, plans, bodies, data-*: what only that one "door" needs, so a faction loads when it is opened.
-//   shared-fleet, shared-show, shared: what two or more doors need. A module in a shared file imports only modules that
-//   the same doors or more need, so no two files can import each other in a ring.
+//   shared-<factions>: what those factions need together (shared-many: MANY or more). shared-show, shared: of no
+//   faction. A module in a shared file imports only modules that
+//   the same factions or more need, so no two files can import each other in a ring.
 // --no-bench leaves the speed test page out (the shipyard does not need it). With an old output folder, the tool
 // prints what a publish must send ("changed:", "new:") and remove ("gone:").
 import { createRequire } from 'node:module';
@@ -17,7 +18,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), BENCH = !process.argv.includes('--no-bench');
-const ENTRIES = ['app', ...(BENCH ? ['fleet-bench'] : []), 'fleet-worker', 'play-worker'], MOST = 45, SIZE = 1.9e6;
+const ENTRIES = ['app', ...(BENCH ? ['fleet-bench'] : []), 'fleet-worker', 'play-worker'], MOST = 45, SIZE = 1.9e6, MANY = 7;
 const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
 const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench');
 if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder> [old output folder] [--no-bench]'); process.exit(2); }
@@ -43,9 +44,11 @@ const plain = {
 
 // the group that a file belongs to, by its name alone: a faction, a part of the show room, or a kind of plain data
 const owner = (file) => {
-  const own = [[/^plan-/, 'plans'], [/^body-/, 'bodies'], [/^battle-ships\./, 'data-battle'], [/^intel-hulls\./, 'data-intel']].find(([r]) => r.test(file));
+  const own = [[/^plan-/, 'plans'], [/^battle-ships\./, 'data-battle'], [/^intel-hulls\./, 'data-intel']].find(([r]) => r.test(file));
   if (own) return own[1];
-  let m = file.match(/^show-([a-z]+)/);
+  let m = file.match(/^body-(\w+)\.js$/);
+  if (m) return `b-${m[1]}`;
+  m = file.match(/^show-([a-z]+)/);
   if (m) return `show-${m[1]}`;
   m = file.match(/(?:^|-)([a-z]{3})(?=[-.])/g)?.map((x) => x.replace('-', '')).find((x) => FACTIONS.includes(x));
   return m ? `f-${m}` : null;
@@ -64,8 +67,14 @@ function group(id, { getModuleInfo, getModuleIds }) {
     }
     for (const [x, set] of doors) {
       if (getModuleInfo(x).isEntry) continue;
-      const worker = set.has('fleet-worker') || set.has('play-worker'), one = set.size === 1 && [...set][0], all = (re) => [...set].every((d) => re.test(d));
-      groups.set(x, set.has('app') ? (worker ? 'core-sim' : 'core') : worker ? 'sim' : one ? (/^(f-|show-|data-|plans$|bodies$)/.test(one) ? one : 'extra') : all(/^f-/) ? 'shared-fleet' : all(/^show-/) ? 'shared-show' : 'shared');
+      const worker = set.has('fleet-worker') || set.has('play-worker'), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
+      let key;
+      if (set.has('app')) key = worker ? 'core-sim' : 'core';
+      else if (worker) key = 'sim';
+      else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|plans$)/.test(one) ? one : 'extra';
+      else if (fans.length) key = fans.length >= MANY ? 'shared-many' : `shared-${fans.join('-')}`;
+      else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
+      groups.set(x, key);
     }
   }
   return groups.get(id);
@@ -79,7 +88,7 @@ const bundle = await rollup({
   // cycles are in the source already; the browser run of the copy is the proof that the order is right
   onwarn: (w) => { if (!['CIRCULAR_DEPENDENCY', 'CIRCULAR_CHUNK', 'EMPTY_MANUAL_CHUNK'].includes(w.code)) throw new Error(`${w.code}: ${w.message}`); },
 });
-const { output } = await bundle.generate({ format: 'es', manualChunks: group, onlyExplicitManualChunks: true, entryFileNames: '[name].js', chunkFileNames: '[name].js', hoistTransitiveImports: false });
+const { output } = await bundle.generate({ format: 'es', manualChunks: group, onlyExplicitManualChunks: true, entryFileNames: '[name].js', chunkFileNames: '[name].js', hoistTransitiveImports: false, minifyInternalExports: false });
 
 // checks of the output, before anything is written
 const files = new Map(output.map((c) => [c.fileName, c])), wrong = [];
@@ -106,5 +115,5 @@ if (oldArg) {
   const now = all(out), was = all(resolve(oldArg)), say = (word, l) => console.log(`${word}: ${l.sort().join(' ') || '-'}`);
   say('changed', [...now.keys()].filter((f) => was.has(f) && !readFileSync(now.get(f)).equals(readFileSync(was.get(f)))));
   say('new', [...now.keys()].filter((f) => !was.has(f)));
-  say('gone', [...was.keys()].filter((f) => !now.has(f)));
+  say('gone', [...was.keys()].filter((f) => !now.has(f) && (existsSync(join(HERE, 'audio')) || !f.startsWith('audio'))));
 }

@@ -8,6 +8,7 @@ import { usual, priceOf, sayOf, forceOf, MAKERS, TOP } from './makers.js';
 import { PRICE, work as hours } from './ship-yard.js';
 import { Market, value } from './salvage.js';
 import { scrap } from './rescue-data.js';
+import { SCALE } from './eco-ship.js';
 import { HULLS } from './intel-data.js';
 import { welcome, room, TANK } from './game-me.js';
 import { cls } from './game-map.js';
@@ -20,7 +21,8 @@ const GOOD = 'modules', sum = (l, f) => l.reduce((n, q) => n + f(q), 0), mark = 
 const me = (w) => { const s = w.ships[w.me.ship]; return s?.own === 'me' ? s : null; }, spot = (w, at) => (w.places[at] ? at : w.ships[at]?.at ?? null), port = (w) => { const at = me(w)?.at, P = w.places[at]; return P?.own && welcome(w, at) ? { at, P, f: P.own } : null; };
 const work = (id) => (SEATS[id] ? hours(id) : HANDS); // a part that no builder of the player knows yet
 const slip = (w) => { const H = port(w); return H && YARD.includes(H.P.kind) ? H : null; };
-const market = (my) => Object.assign(new Market(), { sold: my.sold });
+// one market for modules and whole ships: what trade.ship has sold (join-economy.js) lowers the price here too, and is not counted a second time
+const market = (w, my) => { const m = Object.assign(new Market(), { sold: my.sold }), own = (k, d) => Market.prototype.old.call(m, k, d), T = w.sys.trade?.used; if (T) { const t = Object.assign(new Market(), { sold: T }); m.old = (k, d) => own(k, d) + (k === 'all' ? t.old(k, d) : 0); m.add = (k, d, n) => { m.sold[k] = { n: own(k, d) + n, day: d }; }; } return m; };
 export const reach = (w, my) => { const s = me(w); return s?.at == null ? [] : my.mods.filter((m) => spot(w, m.at) === s.at && (w.places[m.at] ? !!port(w) : w.ships[m.at]?.own === 'me')); }; // what the player can touch now
 const find = (w, my, id) => reach(w, my).find((m) => m.id === id) || null, NONE = { ok: false, why: 'This module is not here.' }, BUSY = { ok: false, why: 'First answer the ship in front of you.' };
 // ---------- the list
@@ -63,8 +65,8 @@ export function take(w, my, x, q) {
 export const loose = (w, my, x, ship, out) => { for (const m of out) add(w, my, x, w.ships[ship].at, m); };
 export const lift = (my, ship, q, d) => { const l = marksOf(my.fitted[ship]); if (!l.size || !q || !d) return q; return { ...q, parts: q.parts.map((p, i) => { const m = d.parts[i] && d.parts[i][0] === p.part && l.get(seatOf(d.parts[i])); return m ? { ...p, ...m } : p; }) }; }; // for the fight. The parts of the design come first, in their order (toShip)
 // ---------- repair. In a yard: credits and machine parts of the place. On board: machine parts of the hold, and two times the days
-export function repairs(w, my, m) { const H = slip(w), P = PARTS[m.part], parts = Math.ceil(m.kg * m.hurt * KIT), days = Math.max(1, Math.ceil(work(m.part) * m.share * m.hurt / HANDS)); return m.hurt < 1e-3 ? { ok: false, why: 'It is whole.' } : H ? { ok: true, credits: Math.ceil(P.cost * Math.max(1, priceOf(m)) * m.share * m.hurt * PRICE.mend), parts, days, at: H.at, f: H.f } : m.hurt > BOARD ? { ok: false, why: 'It is too damaged for your people. Bring it to a yard.' } : { ok: true, credits: 0, parts, days: days * 2, at: w.me.ship, f: null }; }
-const price = (w, my, m, H) => market(my).quote(m, H.at, w.day), sure = (w) => (w.sys.me?.meet ? BUSY : null), hands = (w) => (me(w)?.crew > 0 ? null : { ok: false, why: 'You have no people for this.' });
+export function repairs(w, my, m) { const H = slip(w), P = PARTS[m.part], parts = Math.ceil(m.kg * m.hurt * KIT), days = Math.max(1, Math.ceil(work(m.part) * m.share * m.hurt / HANDS)); return m.hurt < 1e-3 ? { ok: false, why: 'It is whole.' } : H ? { ok: true, credits: Math.ceil(P.cost * Math.max(1, priceOf(m)) * m.share * m.hurt * PRICE.mend * SCALE), parts, days, at: H.at, f: H.f } : m.hurt > BOARD ? { ok: false, why: 'It is too damaged for your people. Bring it to a yard.' } : { ok: true, credits: 0, parts, days: days * 2, at: w.me.ship, f: null }; }
+const price = (w, my, m, H) => market(w, my).quote(m, H.at, w.day), sure = (w) => (w.sys.me?.meet ? BUSY : null), hands = (w) => (me(w)?.crew > 0 ? null : { ok: false, why: 'You have no people for this.' });
 export const acts = {
   mend(w, my, x, { id } = {}) { const no = sure(w) || hands(w), m = find(w, my, id); if (no || !m) return no || NONE; const q = repairs(w, my, m); if (!q.ok) return q; if ((w.money.me || 0) < q.credits) return { ok: false, why: `The yard asks for ${q.credits} credits.` }; if (!x.use(q.at, 'parts', q.parts, 'module')) return { ok: false, why: q.f ? 'The port has too few machine parts now.' : `Your people need ${q.parts} kg of machine parts in your hold.` }; if (q.credits) x.pay('me', payee(w, q.at), q.credits, 'module'); m.hurt = 0; return { ok: true, credits: -q.credits, kg: q.parts, days: q.days }; },
   // from ship to ship, or between a ship and the port
@@ -74,7 +76,7 @@ export const acts = {
   // open: it is taken apart, and more is learned
   study(w, my, x, { id, open = false } = {}) { const no = sure(w) || hands(w), m = find(w, my, id); if (no || !m) return no || NONE; const t = x.ask('research', 'teaches', m); if (!open && !(t?.study > 0)) return { ok: false, why: t?.why || 'Nobody here can learn from it.' }; x.say('module.studied', { part: m.part, share: m.share, from: m.from, mine: m.mine, open: !!open }); const days = t?.days ?? 5; if (!open) return { ok: true, days, learned: t.study };
     const g = scrap(m.part, m.kg), k = 1 - m.hurt * .5; drop(w, my, x, m, 'open'); for (const q in g) { const s = me(w), n = Math.floor(Math.min(g[q] * k, q === 'nevenite' ? Math.max(0, TANK[cls(s)] - (s.hold.nevenite || 0)) : room(s))); if (n > 0) x.make(w.me.ship, q, n, 'module'); } return { ok: true, days, learned: t?.open || 0 }; },
-  trade(w, my, x, { id } = {}) { const no = sure(w), m = find(w, my, id), H = port(w); if (no || !m) return no || NONE; if (!H || H.f === 'me') return { ok: false, why: 'Nobody buys it here.' }; const cr = Math.round(price(w, my, m, H)); if (!x.pay(H.f, 'me', cr, 'module')) return { ok: false, why: 'They have no money now.' }; const M = market(my); M.part(m, H.at, w.day); my.sold = M.sold; drop(w, my, x, m, 'sell', H.f, cr); return { ok: true, credits: cr }; },
+  trade(w, my, x, { id } = {}) { const no = sure(w), m = find(w, my, id), H = port(w); if (no || !m) return no || NONE; if (!H || H.f === 'me') return { ok: false, why: 'Nobody buys it here.' }; const cr = Math.round(price(w, my, m, H)); if (!x.pay(H.f, 'me', cr, 'module')) return { ok: false, why: 'They have no money now.' }; const M = market(w, my); M.part(m, H.at, w.day); my.sold = M.sold; drop(w, my, x, m, 'sell', H.f, cr); return { ok: true, credits: cr }; },
   hand(w, my, x, { id } = {}) { const no = sure(w), m = find(w, my, id), H = port(w); if (no || !m) return no || NONE; if (!H || H.f === 'me') return { ok: false, why: 'Nobody takes it here.' }; const how = m.fleet === H.f ? 'back' : 'give'; drop(w, my, x, m, how, H.f, value(m)); return { ok: true, how, to: H.f }; },
   destroy(w, my, x, { id } = {}) { const no = sure(w), m = find(w, my, id); if (no || !m) return no || NONE; drop(w, my, x, m, 'destroy', null, value(m)); return { ok: true }; },
 };
@@ -86,7 +88,7 @@ export function choices(w, my, { id }, x) {
 // an order that nobody finishes: the modules go into the hold of the ship when there is room, else they are lost with the yard
 export function undo(w, my, x, j, sunk = false) { for (const m of j.set || []) { const S = w.ships[j.ship]; if (!sunk && S?.own === 'me' && room(S) >= m.kg) add(w, my, x, j.ship, m); else x.say('module.gone', { id: 0, part: m.part, how: 'lost', to: w.places[j.at]?.own ?? null, worth: Math.round(value(m)) }); } }
 // a ship is sold: each part goes to the same few buyers as a module, so the price falls in the same way
-export function worthOf(w, my, x, at, parts, wear) { const K = market({ sold: { ...my.sold } }); /* a copy: a sale that is refused changes nothing */ let cr = 0; for (const [id] of parts) cr += K.part({ part: id, share: 1, hurt: wear, kg: PARTS[id].mass * 1000 }, at, w.day); return { cr: Math.round(cr), done: () => { my.sold = K.sold; } }; }
+export function worthOf(w, my, x, at, parts, wear) { const K = market(w, { sold: { ...my.sold } }); /* a copy: a sale that is refused changes nothing */ let cr = 0; for (const [id] of parts) cr += K.part({ part: id, share: 1, hurt: wear, kg: PARTS[id].mass * 1000 }, at, w.day); return { cr: Math.round(cr), done: () => { my.sold = K.sold; } }; }
 export const holds = (my, at) => my.mods.some((m) => m.at === at);
 export const view = (w, my) => reach(w, my).slice(0, MANY).map((m) => ({ ...m, name: PARTS[m.part].name, tier: PARTS[m.part].tier, ...sayOf(m) }));
 // one line for the screens: a module of the list, or a mark in a ship { ship, seat }
