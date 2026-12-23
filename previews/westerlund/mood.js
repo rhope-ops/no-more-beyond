@@ -6,7 +6,7 @@
 // Every number is a sample, if the line does not say who decided it. 1 cr is the credit of parts.js
 import { KINDS, pace } from './crew.js';
 import { DEPT, KIND, HOME, HAND, LEADER, DEAD, GONE, CALM, hash, dice } from './people.js';
-import { nature, perksOf, able, SULLEN, succeed } from './staff.js';
+import { nature, perksOf, able, SULLEN, succeed } from './staff.js'; import { lean, deed } from './loyal.js';
 import { effects } from './perks.js'; import { TRAITS, known } from './traits.js';
 export const YEAR = 365;
 // ---- pay
@@ -18,8 +18,8 @@ const E = (crew, player) => effects(perksOf(crew, player));
 export const payroll = (crew, player) => Math.round(sum(here(crew), (i) => wage(crew, i)) * E(crew, player).wage);         // for a full year
 export const owed = (crew, i) => wage(crew, i) * crew.earned[i] / YEAR;                               // it grows each day, so nobody works for nothing who leaves or is sent away before payday
 export const due = (crew, player) => Math.round(crew.debt + sum(here(crew), (i) => owed(crew, i)) * E(crew, player).wage);
-export function payday(crew, paid = Infinity, player = null) { farewell(crew); const all = due(crew, player); crew.debt = Math.max(0, all - Math.max(0, paid)); crew.since = 0; crew.bill = 0; crew.earned.fill(0); return { due: all, paid: Math.min(all, Math.max(0, paid)), debt: crew.debt }; }
-export function dismiss(crew, i) { const p = crew.who(i); crew.debt = Math.round(crew.debt + owed(crew, i)); crew.drop(new Set([i])); succeed(crew); return p; }
+export function payday(crew, paid = Infinity, player = null) { farewell(crew); const all = due(crew, player); crew.debt = Math.max(0, all - Math.max(0, paid)); crew.since = 0; crew.bill = 0; crew.earned.fill(0); if (crew.debt <= 0 && all > 0) deed(crew, 'payday'); return { due: all, paid: Math.min(all, Math.max(0, paid)), debt: crew.debt }; }
+export function dismiss(crew, i) { if (crew.debt > 0) deed(crew, 'unpaid'); const p = crew.who(i); crew.debt = Math.round(crew.debt + owed(crew, i)); crew.drop(new Set([i])); succeed(crew); return p; }
 export function farewell(crew) { const l = [...crew.id.keys()].filter((i) => crew.out[i] < 0); crew.debt = Math.round(crew.debt + sum(l, (i) => owed(crew, i))); const names = l.map((i) => ({ name: crew.name(i), gone: crew.out[i] === GONE })); crew.bury(); succeed(crew); return names; } // the pay of the dead goes to their people
 // what a ship of each size brings in a year of normal play. The large one is measured: a trader who makes no mistake earns 1.4 to 2.4 million, the economy session takes 800,000 for a normal player (confidence low). The other sizes are an ASSUMPTION: a step of 4 to 4.5. The aim: pay takes 15 to 30% of it
 export const INCOME = [180000, 800000, 3200000, 12800000];
@@ -47,9 +47,9 @@ export const pulse = (crew) => { const l = here(crew).filter((i) => human(crew, 
 export const stir = (crew, i, steps) => { if (human(crew, i)) crew.mood[i] = clamp(Math.round(crew.mood[i] + steps), 0, 100); };
 export const GRACE = 30; // days that people wait for their pay without a bad word
 export const LEAVES = 30, REVOLT = 15, QUARTER = .25, WARN = 45;                                                          // under LEAVES somebody goes at the next dock. A leader under REVOLT and a QUARTER of the crew under LEAVES for WARN days: mutiny. Loyal people hold out longer
-export const limit = (crew, i) => LEAVES - (nature(crew, i)?.loyal || 0) + (hash(crew.id[i], 61) % 17) - 8; // no two people have the same patience
+export const limit = (crew, i) => LEAVES + lean(crew, i) + (hash(crew.id[i], 61) % 17) - 8; // no two people have the same patience
 const angry = (crew, i) => human(crew, i) && crew.fit(i) && crew.mood[i] < limit(crew, i);
-const head = (crew) => here(crew).filter((i) => crew.role[i] === LEADER && crew.fit(i) && human(crew, i) && crew.mood[i] < REVOLT - (nature(crew, i)?.loyal || 0)).sort((a, b) => crew.mood[a] - crew.mood[b])[0];
+const head = (crew) => here(crew).filter((i) => crew.role[i] === LEADER && crew.fit(i) && human(crew, i) && crew.mood[i] < REVOLT + lean(crew, i)).sort((a, b) => crew.mood[a] - crew.mood[b])[0];
 export function worked(crew, ship, days, { fits = 0, player = null } = {}) {
   if (!crew.own) throw new Error('Only the crew of the player has a mood.'); const news = [], P = E(crew, player), lost = farewell(crew), l = here(crew); let bill = 0; if (lost.length) news.push({ kind: 'lost', names: lost, say: `${lost.length} are not with us any more.` }); const was = l.filter((i) => human(crew, i) && crew.mood[i] < SULLEN).length;
   for (let left = days; left > 1e-9;) { const step = Math.min(30, left, YEAR - crew.since), L = needs(ship, crew), all = payroll(crew, player), k = 1 - Math.exp(-step / MONTHS), near = {}; for (const i of l) { const x = nature(crew, i)?.near; if (x) near[crew.dept[i]] = clamp((near[crew.dept[i]] || 0) + x, -8, 8); }
@@ -64,7 +64,7 @@ export function dock(crew) { crew.away = 0; const l = here(crew).filter((i) => a
 
 // ---- mutiny: a real event, some stay loyal. The Maintainer: talk, pay, fight with the marines, or give up the ship
 export const AGAIN = 90; // days until rebels listen to a second talk
-export function mutiny(crew) { if (crew.brew < WARN) return null; const lead = head(crew); if (lead == null) return null; const r = dice(hash(crew.seed, 5e6 + Math.floor(crew.clock) + crew.fights * 1e4)), rebels = [], loyal = []; for (const i of here(crew)) { if (!crew.fit(i)) continue; const x = r(), p = human(crew, i) ? clamp((SULLEN - crew.mood[i] - (nature(crew, i)?.loyal || 0)) / 30, 0, .95) : 0; (i === lead || x < p ? rebels : loyal).push(i); } return { lead, name: crew.name(lead), rebels, loyal, talked: crew.clock - crew.talked < AGAIN, r }; } // a robot follows the ship, so it stays
+export function mutiny(crew) { if (crew.brew < WARN) return null; const lead = head(crew); if (lead == null) return null; const r = dice(hash(crew.seed, 5e6 + Math.floor(crew.clock) + crew.fights * 1e4)), rebels = [], loyal = []; for (const i of here(crew)) { if (!crew.fit(i)) continue; const x = r(), p = human(crew, i) ? clamp((SULLEN - crew.mood[i] + (50 - crew.captain[i]) / 3) / 30, 0, .95) : 0; (i === lead || x < p ? rebels : loyal).push(i); } return { lead, name: crew.name(lead), rebels, loyal, talked: crew.clock - crew.talked < AGAIN, r }; } // a robot follows the ship, so it stays
 const calm = (crew, l, to) => { for (const i of l) crew.mood[i] = Math.max(crew.mood[i], to); crew.brew = 0; };
 export const chance = (crew, M, player) => clamp(.1 + .07 * ((player?.skill('diplomacy') ?? 2) - 2) + .04 * ((player?.skill('command') ?? 2) - 2) + E(crew, player).talk + sum(M.rebels, (i) => crew.mood[i]) / M.rebels.length / 100 - (crew.debt > 0 ? .1 : 0), .02, .9);
 export function talk(crew, M, player) { if (M.talked) return false; M.talked = true; crew.talked = crew.clock; const ok = M.r() < chance(crew, M, player); if (ok) calm(crew, M.rebels, LEAVES + 8); return ok; } // one time. It wins time and no more: the reasons stay
