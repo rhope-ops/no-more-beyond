@@ -1,14 +1,15 @@
 // Westerlund ship kit: a parts library for procedural hulls. 1 unit = 1 metre, +x = bow, +y = up, +z = starboard.
 // A ship is one merged mesh. Each vertex carries colour and `mat` = (roughness, metalness, emission, detail).
-// detail: 0 = plain, 1 = panel lines, 2 = panels + lit windows, 3 = foil/fabric, 4 = grown surface (no panels), 5 = hazard paint.
+// detail: 0 = plain, 1 = panel lines, 2 = panels + lit windows, 3 = foil/fabric, 4 = grown surface (no panels), 5 = hazard paint, 7 = a window with a lit room behind it.
 import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const M = {
   hull: [0.55, 0.35, 0, 1], win: [0.5, 0.35, 0, 2], bare: [0.38, 0.9, 0, 1], dark: [0.7, 0.5, 0, 1], plain: [0.5, 0.6, 0, 0],
-  glass: [0.06, 0.6, 0, 0], foil: [0.28, 0.95, 0, 3], cloth: [0.9, 0, 0, 3], glow: [1, 0, 1, 0], hot: [0.6, 0.7, 0.12, 0],
+  glass: [0.06, 0.6, 0, 0], foil: [0.28, 0.95, 0, 3], cloth: [0.9, 0, 0, 3], glow: [1, 0, 1, 0], room: [.12, 0, .6, 7], hot: [0.6, 0.7, 0.12, 0],
   grown: [0.32, 0.55, 0, 4], bone: [0.62, 0.05, 0, 4], mirror: [0.05, 1, 0, 0], void: [1, 0, 0, 0], haz: [0.7, 0.2, 0, 5],
 };
+const pane = (col, mat) => (col === 'window' && mat[2] > .3 && mat[3] === 0 ? M.room : mat); // a window is a room, not a lamp
 const hex = (c) => { if (Array.isArray(c)) return c; const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
 // Unit cross-sections, counter-clockwise seen from the bow; y up, z right.
@@ -64,6 +65,7 @@ export class Kit {
   // ---- solids
   // loft: sections [x, halfWidth, halfHeight, yCentre, zCentre, twist]; the profile is a key of P or a point list
   loft(secs, prof = 'box', col = 'hull', mat = M.hull, o = {}) {
+    mat = pane(col, mat);
     const pts = typeof prof === 'string' ? P[prof] : prof, n = pts.length, sm = o.smooth ?? SMOOTH.has(prof); col = this.c(col);
     const R = secs.map(([x, w, h, y = 0, z = 0, t = 0]) => pts.map(([a, b]) => { const p = a * w, q = b * h, c = Math.cos(t), s = Math.sin(t); return V(x, y + p * s + q * c, z + p * c - q * s); }));
     const N = sm && R.map((ring, i) => ring.map((p, j) => {
@@ -112,7 +114,7 @@ export class Kit {
     return this;
   }
   // plate: polygon [x, z] extruded in y (lies flat); turn it with at()
-  plate(poly, th, col = 'hull', mat = M.hull, y = 0) {
+  plate(poly, th, col = 'hull', mat = M.hull, y = 0) { mat = pane(col, mat);
     let A = 0; poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length]; A += p[0] * q[1] - q[0] * p[1]; });
     const pg = A > 0 ? poly : [...poly].reverse(), c = this.c(col), h = th / 2, sh = new THREE.Shape(pg.map((p) => new THREE.Vector2(...p)));
     for (const f of THREE.ShapeUtils.triangulateShape(sh.getPoints(), [])) { const [a, b, d] = f.map((i) => pg[i]);

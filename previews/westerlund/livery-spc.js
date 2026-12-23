@@ -73,7 +73,7 @@ export function sheet(ctx, s) {
   if (id === 'all') { const m = blend(ctx, s, L, big, hand); return void robbed(ctx, s, m ? [m] : [], H * .05); }
   const f = FAMILIES[id]; ctx.fillStyle = f.main; ctx.fillRect(0, 0, W, H); for (const b of L.slice().sort((p, q) => q.w * q.h - p.w * p.h)) if (b.a > 6) inBox(ctx, b, () => PATTERN[id](ctx, b, f, { hand, fine: big && b.u > 26, nose: /craft|fighter/.test(s.kind) && b.x + b.w > W * .97 }));
   // the emblem, as large as the plate allows, and the number of the ship in the hand of the family
-  const m = s.place(1, { x: s.view === 'side' ? .74 : .6, y: .5, pull: .45, cover: .9, steps: .7, min: 6, max: H * .6, pad: .04 }); if (m) { used.push(m); s.word(ctx, m.x + m.w / 2, () => sign(ctx, id, m.x + m.w / 2, m.y + m.h / 2, m.h * .96, rnd)); }
+  const m = s.place(1, { x: s.view === 'side' ? .74 : .6, y: .5, pull: .45, cover: .9, steps: .7, min: 6, max: H * .6, pad: .04 }); if (m) { used.push(m); s.word(ctx, m.x + m.w / 2, () => sign(ctx, id, m.x + m.w / 2, m.y + m.h / 2, m.h * (s.L < 45 ? .6 : .96), rnd)); }
   if (big) { const q = s.place(2.3, { x: .25, y: .5, pull: .6, cover: .93, steps: .6, min: 8, max: m ? m.h * .6 : px * 6 }); if (q && free(q)) { used.push(q); s.word(ctx, q.x + q.w / 2, () => { ctx.fillStyle = id === 'quay' ? f.main : f.dark; ctx.fillRect(q.x, q.y, q.w, q.h); ctx.fillStyle = id === 'quay' ? f.dark : id === 'ferrow' ? f.trim : f.second; letters(ctx, num, q.x + q.w / 2, q.y + q.h * .16, q.h * .68, { align: .5, weight: 1.25, gap: .8 }); }); } }
   robbed(ctx, s, used, m ? m.h * .3 : H * .12); // last, and beside the emblem and the number, so that no mark hides another one
 }

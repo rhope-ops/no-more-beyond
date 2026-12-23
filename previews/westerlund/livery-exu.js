@@ -14,7 +14,7 @@ export function sheet(ctx, s) {
   let at = .2, top = -1; for (let i = 0; i < 16; i++) { const q = .1 + i * .014, n = Math.min(s.girth(q), s.girth(q + .03)) * (1 - Math.abs(q - .24)); if (n > top) { top = n; at = q; } }
   const bx = W * at, bw = W * .026; ctx.globalAlpha = .82; ctx.fillStyle = world[1]; ctx.fillRect(bx, 0, bw, H); ctx.fillRect(bx - bw * .42, 0, bw * .16, H); ctx.fillRect(bx + bw * 1.26, 0, bw * .16, H); ctx.globalAlpha = 1;
   // the mark, two times on one ship: on the roof to starboard and nearer to the bow, on the belly to port and nearer to the stern (the Maintainer, 2026-12-22).
-  ctx.fillStyle = WHITE; if (s.view === 'top') { const line = code + num, r = ratio(line) * 1.04, want = { ...(s.belly ? { x: .4, y: .27, from: 0 } : { x: .68, y: .73, from: at + .05 }), pull: .6, cover: .95, steps: .3, min: Math.max(5, px * .5), max: Math.max(px * 26, H * .3) };
+  ctx.fillStyle = WHITE; if (s.view === 'top') { const line = code + num, r = ratio(line) * 1.04, want = { ...(s.belly ? { x: .4, y: .27, from: 0 } : { x: .68, y: .73, from: at + .05 }), pull: .6, cover: .95, steps: .3, min: Math.max(5, px * .5), max: s.L < 45 ? H * .11 : Math.max(px * 26, H * .3) }; // the letters on a small craft are as tall as an arm, not as a person
     const a = s.place(r, { ...want, cover: .985 }) || s.place(r, want) || s.place(r, { ...want, from: 0, cover: .88, steps: .6, pad: 0, min: Math.max(4, px * .2) }); if (a) put(line, a); }
   if (small) return;
   // scale marks at the bow and the stern: a row of ticks in metres up the plate, long at each fifth
