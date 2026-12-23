@@ -15,7 +15,7 @@ import { pass, buy, charge } from './leaders-gates.js';
 import { hold, pass as tellNews, bar, bid, wait, part, kept, told, gone, visit, list, HOW } from './leaders-news.js';
 import { wish, heard as built } from './leaders-kilo.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
-import { onSeen as greatSeen, onDone as greatDone } from './leaders-great.js';
+import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd } from './leaders-great.js';
 const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
 const worth = (s) => { const h = HULLS[s.hull]; return (STRENGTH[h?.fleet]?.worth ?? 1) * MATCH ** ((h?.cls ?? 0) - 1) * (1 - (s.wear || 0)); }, mine = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && s.state !== 'wreck'), round = (n) => Math.round(n * 1000) / 1000;
 
@@ -75,6 +75,9 @@ export default {
     ...kilo, 'kilo.deed'(w, my, x, e) { const to = e.holder ?? e.f; if (knows(my, to) && Object.hasOwn(DEEDS, e.deed ?? '')) fact(w, my, x, { kind: e.deed, to, ...(e.at != null && { site: e.at }), size: Number.isFinite(e.size) ? clamp(e.size, 0, 2) : 1 }); }, // what the player did at a structure: said one time, and never as a trade too
     'great.seen'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => greatSeen(C, e)); },
     'great.done'(w, my, x, e) { if (my) { for (const f in my.orders) if (my.orders[f]?.great?.id === e.id) { const { great: _, ...rest } = my.orders[f]; my.orders[f] = rest; } run(w, my, x, null, (C) => greatDone(C, e)); } },
+    'seat.fall'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSeatFall(C, e)); },
+    'seat.vassal'(w, my, x, e) { if (my && knows(my, e.f) && knows(my, e.lord)) run(w, my, x, null, (C, war) => sign(C, war, e.lord, e.f, 'vassal')); },
+    'faction.end'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onFactionEnd(C, e)); },
     'fight.start'(w, my, x, e) { if (my) { my.foe = w.ships[e.sides[1][0]]?.own ?? null; my.law = !!x.ask('pirates', 'struck', {}); } }, // whose ship it was: after the fight it can belong to the player
     'fight.end'(w, my, x, e) {
       if (e.mine) { const foe = e.sides[1][0], f = my.foe ?? (e.taken.includes(foe) ? null : w.ships[foe]?.own); my.foe = null; if (my.law) my.judged = [...(my.judged || []).filter((q) => q.d > w.day - 60), { d: w.day, f }].slice(-12); my.law = false; /* the law judges this fight too: its report of the same deed is left out (crime.known) */ if (knows(my, f)) fact(w, my, x, { kind: e.lost.includes(foe) || e.taken.includes(foe) ? 'destroy' : 'attack', to: f, site: e.place, size: .8, left: !e.lost.includes(foe) || !!e.dead && !e.dead[foe] }); else if (f === 'xft') fact(w, my, x, { kind: 'xenokill', site: e.place }); return; }
@@ -125,6 +128,7 @@ export default {
     pass: (w, my, q) => pass(my.C, warOf(w, my, { ask: () => null, near: () => null }), q.from ?? null, q.to, q.who ?? 'me'),
     seat: (w, my, q) => (knows(my, q.faction) ? (q.own && my.C.me.of !== q.faction ? { ok: false, why: 'They are not your people.' } : could(my.C, q.faction, q)) : { ok: false, why: 'They are not here.' }),
     stance: (w, my, q) => (knows(my, q.f) ? stance(my.C, q.f) : null), open: (w, my, q) => (knows(my, q.f) && (q.what === 'bounty' || Object.hasOwn(GATES, q.what ?? '')) ? open(my.C, q.f, q.what) : null), price: (w, my, q) => (knows(my, q.f) ? priceOf(my.C, q.f) : null), hunts: (w, my) => hunts(my.C), orders: (w, my, q) => my.orders[q.f] ?? null, treaty: (w, my, q) => treaties(my.C, q.a, q.b), trades: (w, my, q) => trades(my.C, q.a, q.b), fits: (w, my, q) => (knows(my, q.f) && Object.hasOwn(DEEDS, q.kind ?? '') ? fits(my.C, q.f, q.kind) : null),
+    protected: (w, my, q) => !!(my.C.me.of === q.f || my.C.office?.f === q.f || (my.C.mode === 'campaign' && my.C.me.sworn === q.f)),
     leaders: (w, my, q) => leaders(my.C, q.f).map((L) => ({ id: L.id, person: my.people[L.id] ?? null, name: L.name, seat: L.seat, family: L.family ?? null, side: L.side ?? null, head: head(my.C, q.f) === L })), office: (w, my) => my.C.office, bounty: (w, my, q) => (knows(my, q.f) ? bounty(my.C, q.f) : null), build: (w, my) => my.C.orders,
   }).map(([k, fn]) => [k, (w, my, q) => { if (my?.C) renew(my.C); const o = plain(q); return o ? fn(w, my, o) : null; }])),
   // what the player may know: who leads, how a faction treats the player, and what the player did, was told or decides. Never the values or the plans of a leader

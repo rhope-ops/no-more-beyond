@@ -205,3 +205,95 @@ test('AG-D2: campaign daily cost turns host back when stores empty, and multi-fl
   onDone(C2, { id: 'c7', won: false, f: 'exu' });
   assert.equal(C2.great.plans.y1, undefined);
 });
+
+import { GREAT_WAR } from './game-war.js';
+
+test('AG-D3: siege waits until year 1.5, drops capital to 0, balances loot/burn, moves home, and protects story faction', () => {
+  const g = create({ seed: 3, systems: fullSystems, guard: true });
+  g.days(5);
+  const V = g.w.sys.war, H = V.home, C = g.w.sys.leaders.C;
+  const att = 'gfd', def = 'exu', target = H[def];
+  g.x('test').stand(att, def, -100 - (g.w.standing[pair(att, def)] || 0), 'test');
+  const m = Object.values(V.fleets).find((f) => f.f === att && f.at);
+  assert.ok(m);
+  // Move attacker fleet directly to defender seat with hp=.35
+  m.at = target; m.goal = target; m.route = []; m.task = 'campaign'; m.camp = 'c3'; m.until = g.w.day;
+  for (const s of m.ships) g.w.ships[s].at = target;
+  V.works[target].hp = 0.35;
+  g.w.sys.leaders.orders[att] = { ...(g.w.sys.leaders.orders[att] || {}), great: { id: 'c3', role: 'lead', foe: def, aim: target, rally: H[att], stage: 'march' } };
+  C.great = { scars: {}, last: {}, lastSys: {}, lastAll: -9999, plans: { y1: { id: 'c3', f: att, foe: def, aim: target, rally: H[att], sys: 'y1', allies: [], stage: 'march', day: 1, march: 1, marchDay: 1, sure: 0.8, seen: [], aimKnown: [], answer: null } }, n: 3, count: 1 };
+
+  // Remove defender fleets at target so siege test is uninterrupted
+  for (const fm of Object.values(V.fleets)) if (fm.f === def && fm.at === target) delete V.fleets[fm.id];
+  // Before year 1.5, seat does not drop below .35
+  V.works[target].last = g.w.day;
+  g.days(3);
+  assert.equal(V.works[target].hp, 0.35);
+  assert.equal(g.ask('war', 'siege', { at: target }), null);
+
+  // Advance clock to year 1.5 and run siege until seat.fall with a fresh heavy host
+  g.w.day = GREAT_WAR.siegeDay;
+  g.w.sys.leaders.C.great = { scars: {}, last: {}, lastSys: {}, lastAll: GREAT_WAR.siegeDay, plans: { y1: { id: 'c3', f: att, foe: def, aim: target, rally: H[att], sys: 'y1', allies: [], stage: 'march', day: GREAT_WAR.siegeDay, march: GREAT_WAR.siegeDay, marchDay: GREAT_WAR.siegeDay, sure: 0.8, seen: [], aimKnown: [], answer: null } }, n: 3, count: 1 };
+  const fresh = Array.from({ length: 10 }, () => g.x('test').ship({ hull: 'gfd-A-ship3', own: att, at: target, crew: 20, tags: ['can:fight'] }));
+  m.ships = fresh;
+  m.at = target; m.goal = target; m.route = []; m.task = 'campaign'; m.camp = 'c3'; m.until = g.w.day;
+  V.fleets[m.id] = m;
+  for (const fm of Object.values(V.fleets)) if (fm.f !== att && fm.at === target) delete V.fleets[fm.id];
+  V.works[target].last = g.w.day;
+  for (const [g0, kg] of [['nevenite', 1e5], ['supplies', 1e8], ['fuel', 1e8]]) g.x('test').make(H[att], g0, kg, 'test');
+  g.w.sys.leaders.orders[att] = { ...(g.w.sys.leaders.orders[att] || {}), great: { id: 'c3', role: 'lead', foe: def, aim: target, rally: H[att], stage: 'march' } };
+  const falls = [];
+  g.hear = (e) => { if (e.kind === 'seat.fall') falls.push(e); };
+  g.days(1);
+  assert.ok(g.ask('war', 'siege', { at: target }), `asks.siege should report active siege (hp=${V.works[target].hp}, task=${m.task}, ships=${m.ships.length})`);
+  for (let d = 0; d < 60 && !falls.length; d++) {
+    // Keep attacker supplied and target clear during the synthetic siege test
+    for (const fm of Object.values(V.fleets)) {
+      if (fm.f === att && fm.at === target) fm.until = g.w.day;
+      if (fm.f !== att && fm.at === target) delete V.fleets[fm.id];
+    }
+    g.days(1);
+  }
+  assert.equal(falls.length, 1, `seat.fall should fire (hp=${V.works[target].hp}, task=${m.task}, siege=${JSON.stringify(g.ask('war', 'siege', { at: target }))})`);
+  assert.equal(falls[0].f, def);
+  assert.equal(falls[0].by, att);
+  assert.equal(g.ask('war', 'siege', { at: target }), null, 'siege should clear after fall');
+  assert.ok(g.balance() < 1e-9, 'loot and burn must keep books in balance');
+  const Cafter = g.w.sys.leaders.C;
+  assert.equal(Cafter.great.scars[def] > g.w.day, true, 'seat.fall should record revenge scar');
+  assert.ok(g.ask('war', 'home', { f: def }) !== target || g.w.places[target].own === def, 'government moved or stayed as vassal');
+  assert.deepEqual(Object.keys(g.w.sys.leaders.people).sort(), Object.keys(Cafter.L).sort(), 'people and C.L stay matched');
+});
+
+test('AG-D3: protected faction never ends, and extinction emits faction.end cleanly', () => {
+  const g = create({ seed: 4, systems: fullSystems, guard: true });
+  g.days(5);
+  assert.equal(g.ask('leaders', 'protected', { f: 'nmb' }), true);
+  assert.equal(g.ask('leaders', 'protected', { f: 'mma' }), false);
+  const V = g.w.sys.war;
+  // Force mma with zero other places, zero free places, zero allies -> faction.end
+  const target = V.home.mma;
+  for (const [p, P] of Object.entries(g.w.places)) {
+    if (p !== target && P.kind !== 'gate' && (!P.own || P.own === 'mma')) P.own = 'gfd';
+  }
+  const m = Object.values(V.fleets).find((f) => f.f === 'gfd' && f.at);
+  assert.ok(m);
+  m.at = target; m.goal = target; m.route = []; m.task = 'campaign'; m.camp = 'c8';
+  for (const s of m.ships) g.w.ships[s].at = target;
+  for (const fm of Object.values(V.fleets)) if (fm.f === 'mma' && fm.at === target) delete V.fleets[fm.id];
+  V.works[target].hp = 0.01;
+  V.works[target].last = GREAT_WAR.siegeDay + 1;
+  g.w.day = GREAT_WAR.siegeDay + 1; m.until = g.w.day;
+  g.w.sys.leaders.orders.gfd = { ...(g.w.sys.leaders.orders.gfd || {}), great: { id: 'c8', role: 'lead', foe: 'mma', aim: target, rally: V.home.gfd, stage: 'march' } };
+  const ends = [];
+  g.hear = (e) => { if (e.kind === 'faction.end') ends.push(e); };
+  g.days(1);
+  const Cafter = g.w.sys.leaders.C;
+  assert.equal(ends.length, 1, 'faction.end should fire when no continuation exists');
+  assert.equal(ends[0].f, 'mma');
+  assert.equal(g.ask('war', 'home', { f: 'mma' }), null);
+  assert.ok(Cafter.great.ended.includes('mma'));
+  assert.equal(Object.values(Cafter.L).filter((L) => L.f === 'mma').length, 0);
+  assert.deepEqual(Object.keys(g.w.sys.leaders.people).sort(), Object.keys(Cafter.L).sort());
+  assert.ok(g.balance() < 1e-9);
+});
