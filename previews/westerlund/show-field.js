@@ -1,6 +1,7 @@
 // The fight: one duel in turns of 10 s, playable. The rules are in field-battle.js (battle.js with places, rocks and sight). This file joins them to the stage (show-field-kit.js) and to the panel (show-field-view.js).
 // The page plays the turn while the rules calculate it, tick by tick. The other captain plans with plan() and the habit of its faction, from what its own ship can see.
 import { Film, Stage, V } from './show-field-kit.js';
+import { Ghost } from './show-field-sight.js';
 import { Panel } from './show-field-view.js';
 import { match, outfit, placeOf, options, toll } from './field-battle.js';
 import { signs, forecast, eyes } from './sight.js';
@@ -39,7 +40,7 @@ class Fight {
   }
   // a wreck is burned and dark: fire marks of the damage shader along the whole hull. free() takes them away, because the shader can belong to other copies of this model
   char({ g, len }) { g.traverse((x) => { const u = x.material?.userData?.u; if (!u?.uHit || (this.burned ??= new Map()).has(u)) return; this.burned.set(u, [u.uHit.value.map((v) => v.clone()), [...u.uAge.value]]); u.uAge.value.fill(999); /* cold for a long time */ u.uHit.value.forEach((v, i) => v.set((i / 15 - .5) * len, 0, 0, len * .11)); }); g.userData.dark?.(0); g.traverse((x) => { if (x.userData?.u?.uG || x.material?.uniforms?.uG) x.visible = false; }); }
-  begin(replay = null) { this.replay = replay; if (!replay) { this.games++; this.hist = []; } this.seed = replay ? this.seed : this.place.seed + (this.games - 1) * 17; this.eyes = new Eyes(); this.P = null; this.ready = false; this.pilot = null; this.m = match(this.id, outfit(this.id, this.hulls), { seed: this.seed, sims: false, ...(this.own && { skill: [.7 + this.own.skill, .6] }), style: null, see: (v, b) => this.eyes.see(v, b) }); this.b = this.m.b; this.stage.begin(this.b); this.lines = []; this.count = [0, 0]; this.lost = [[], []]; this.told = [0, 0]; }
+  begin(replay = null) { this.gh?.reset(); this.replay = replay; if (!replay) { this.games++; this.hist = []; } this.seed = replay ? this.seed : this.place.seed + (this.games - 1) * 17; this.eyes = new Eyes(); this.P = null; this.ready = false; this.pilot = null; this.m = match(this.id, outfit(this.id, this.hulls), { seed: this.seed, sims: false, ...(this.own && { skill: [.7 + this.own.skill, .6] }), style: null, see: (v, b) => this.eyes.see(v, b) }); this.b = this.m.b; this.stage.begin(this.b); this.lines = []; this.count = [0, 0]; this.lost = [[], []]; this.told = [0, 0]; }
 
   // ---------- planning
   // ---------- before the fight: fight, auto or flee. The numbers come from small fights that run while the player reads
@@ -88,7 +89,7 @@ class Fight {
 
   frame() { // the telescope
     this.light(this.place.look === 'a' && this.v.seen === 'now' && !this.v.scan ? .1 : 1);
-    const v = this.v, g = this.stage, gun = this.gun(this.aims()), at = this.from(); if (v.seen === 'now') { const a = this.film.ships[1], L = a.len, u = a.u.box.getSize(P3), y = this.b.sides[1].yaw; g.scope(gun, at, Math.abs(L * Math.sin(y)) + u.z * Math.abs(Math.cos(y)), u.y * (this.cells ? 1.3 : 1), { x: 0, y: this.cells ? .1 : .2, fill: .64 }); this.film.ships[1].G.visible = true; } else { g.scope(gun, at, 1500, 700, { x: 0, y: .2, fill: .8 }); this.film.ships[1].G.visible = false; }
+    const v = this.v, g = this.stage, gun = this.gun(this.aims()), at = this.from(); if (v.seen === 'now') { const a = this.film.ships[1], L = a.len, u = a.u.box.getSize(P3), y = this.b.sides[1].yaw; g.scope(gun, at, Math.abs(L * Math.sin(y)) + u.z * Math.abs(Math.cos(y)), u.y * (this.cells ? 1.3 : 1), { x: 0, y: this.cells ? .1 : .2, fill: .64 }); } else g.scope(gun, at, 1500, 700, { x: 0, y: .2, fill: .8 });
   }
   // the sensor picture is dark until a scan lights the other ship. k: share of the light
   light(k) { const L = this.film.lights; this.lit ??= [L.sun.intensity, L.fill.intensity, L.back.intensity, this.film.scene.environmentIntensity]; [L.sun, L.fill, L.back].forEach((q, i) => { q.intensity = this.lit[i] * k; }); this.film.scene.environmentIntensity = this.lit[3] * k; }
@@ -229,11 +230,11 @@ class Fight {
     if (this.done) { this.idle = Math.min(this.idle, 26); } /* a fight of the world is over one time */ else if (!this.ctx.calm && this.idle > (this.touched ? AGAIN : 11)) { this.begin(); this.brief(); if (!this.touched) this.idle = WAIT; } else if (this.idle < 25) for (const s of this.film.ships) s.u.step(h, true);
   }
   draw() {
-    const film = this.film, g = this.stage, b = this.b, now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(); if (this.mode === 'plan' || this.mode === 'brief') { g.draw(b.t, RATE, false, true); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); film.ships[1].G.visible = !!vis || this.mode === 'done';
-    g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [1, 0].map((k) => { const S = b.sides[k]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || vis]; }));
+    const film = this.film, g = this.stage, b = this.b, now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(), planning = this.mode === 'plan' || this.mode === 'brief'; const gh = this.gh ??= new Ghost(film.scene, film.ships[1], this.panel.el), sight = (on) => gh.set(on, this.last, b.t, film, on ? null : this.from()); gh.real(); if (planning) { sight(this.v.seen === 'now'); gh.real(); g.draw(b.t, RATE, false, true); gh.hold(); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); sight(!!vis || this.mode === 'done');
+    g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; gh.real() /* shots and hits use true places; the model goes back before the picture */; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); gh.hold(); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [1, 0].map((k) => { const S = b.sides[k]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || vis]; }));
   }
   view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.namesOf(...(this.b?.sides || []).map((q) => q.ship.fleet)), set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, warm: (draw) => this.stage.warm(draw), step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
-  free() { if (this.dead) return; this.dead = true; for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.panel?.free(); this.stage?.free(); this.film.free(); }
+  free() { if (this.dead) return; this.dead = true; for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.gh?.free(); this.panel?.free(); this.stage?.free(); this.film.free(); }
 }
 const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
 // a fight in a field of makeField() (field-make.js), for the hexes of the map
