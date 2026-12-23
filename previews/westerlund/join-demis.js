@@ -2,7 +2,7 @@
 // Not here: who knows about it and who hunts for it (the hunt), and the search for the home world (the run). They hear the events: demi.found { place }, demi.taken { ship, id, place }, demi.used { ship, id }, demi.woke { person, ship, place }, demi.gone { id, why }
 // my: { ruins: { place: { piece, mind, seen, study } }, tries, piece: { id, ship, rest } | null, mind: { person, ship } | null, woken }
 import { TECH, KEEPER, RULE } from './demi-lore.js';
-import { work, workTags } from './demi-form.js';
+import { ruin } from './demi-form.js';
 import { PARTS } from './parts.js';
 
 export const SEARCH = 6, STUDY = 4, DEEP = 5, REST = 10; // samples: days of a search, days of a study, studies before the mind wakes, days until a piece works again
@@ -22,7 +22,7 @@ const find = (w, my, x, id) => { const R = my.ruins[id]; if (!R || R.seen) retur
 export default { id: 'demis', v: 1, up: {}, after: [], every: 1,
   start(w, x) {
     const far = Math.max(1, ...Object.values(w.places).map((p) => Math.hypot(...p.pos))), my = { ruins: {}, tries: 0, piece: null, mind: null, woken: false }, n = 2 + (x.r() < .5), ids = TECH.map((t) => t.id);
-    for (let i = 0; i < n; i++) { const seed = Math.floor(x.r() * 1e6), a = x.r() * 6.2832, d = far * (.4 + 1.1 * x.r()), it = work(seed, { state: i ? undefined : 'half' }), id = x.place({ name: it.name, kind: 'ruin', pos: [Math.round(Math.cos(a) * d), Math.round((x.r() - .5) * .1 * d), Math.round(Math.sin(a) * d)], own: null, store: {}, tags: [...workTags(it), 'state:hidden'], seed }); if (!id) continue;
+    for (let i = 0; i < n; i++) { const seed = Math.floor(x.r() * 1e6), a = x.r() * 6.2832, d = far * (.4 + 1.1 * x.r()), it = ruin(seed, i ? {} : { state: 'dormant' }), id = x.place({ name: it.name, kind: 'ruin', pos: [Math.round(Math.cos(a) * d), Math.round((x.r() - .5) * .1 * d), Math.round(Math.sin(a) * d)], own: null, store: {}, tags: [...it.tags, 'state:hidden'], seed }); if (!id) continue;
       my.ruins[id] = { piece: i < 2 ? ids.splice(Math.floor(x.r() * ids.length), 1)[0] : null, mind: i === n - 1, seen: false, study: 0 }; }
     return my; },
   step(w, my, x) {
