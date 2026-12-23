@@ -11,5 +11,7 @@ export function whole(sys, repair) {
 export const list = (l) => (Array.isArray(l) ? l.filter(plain) : []), num = (v, a, b, none = a) => (Number.isFinite(v) && v >= a && v <= b ? v : none), own = (o, k) => (typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : undefined);
 // the economy joins under the id trade; the stand-in of the same id keeps nothing
 export const economy = (w) => !!w.sys.trade?.need;
+// who gets the money of the player at a place. At a place of the player it goes to other people (null: the world outside), else the work would cost nothing
+export const payee = (w, at) => { const f = w.places[at]?.own ?? null; return f === 'me' ? null : f; };
 // somebody who can owe money: an owner with a purse, but not the player and not the outside world
 export const purse = (w, f) => typeof f === 'string' && f !== 'me' && Object.hasOwn(w.money, f);
