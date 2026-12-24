@@ -10,7 +10,7 @@ function panel(go) {
   return { el, show: (p) => { name.textContent = p.name; what.textContent = describe(p); tags.textContent = placeTags(p).map((t) => t.slice(t.indexOf(':') + 1)).filter((t, i, l) => t !== 'place' && l.indexOf(t) === i).join('  ·  '); input.value = p.seed; } }; }
 
 // the ring as thousands of thin rings and gaps, not as broad bands of paint
-const BANDS = 'R.a*=1.+.35*(T(vec3(rr*31.,.2,.6)).r-.5)*smoothstep(.02,.004,rw);', RINGS = 'float gr=1.+(T(vec3(rr*31.+uS.x,.2,.6)).r-.5)*2.4*smoothstep(.02,.004,rw)+(T(vec3(rr*170.+uS.x,.33,.6)).r-.5)*2.4*smoothstep(.0036,.0007,rw)+(T(vec3(rr*900.,.46,.6)).r-.5)*2.4*smoothstep(.0007,.00013,rw);R.a*=clamp(gr,.05,2.4);R.rgb*=clamp(.35+.55*gr,.2,1.3)*mix(vec3(dot(R.rgb,vec3(.33))),R.rgb,.35)*.9/max(R.rgb,vec3(.01));';
+const BANDS = 'R.a*=1.+.35*(T(vec3(rr*31.,.2,.6)).r-.5)*smoothstep(.02,.004,rw);', RINGS = 'float gr=1.+(T(vec3(rr*31.+uS.x,.2,.6)).r-.5)*2.4*smoothstep(.02,.004,rw)+(T(vec3(rr*170.+uS.x,.33,.6)).r-.5)*2.4*smoothstep(.0036,.0007,rw);R.rgb=mix(R.rgb,textureLod(uRing,vec2(.5),9.).rgb,.6);R.a*=clamp(gr,.05,2.4);R.rgb*=clamp(.35+.55*gr,.2,1.3)*mix(vec3(dot(R.rgb,vec3(.33))),R.rgb,.35)*.9/max(R.rgb,vec3(.01));';
 const fine = (scene) => scene.traverse((x) => { if (x.material?.uniforms?.uRing) x.material.fragmentShader = x.material.fragmentShader.replace(BANDS, RINGS); });
 // one version. ships: the models that can stand in the picture; they are loaded once and move from place to place
 const family = (kind, seed, still, ships) => async (ctx) => {
