@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 4:35 PM Central';
+export const AS_OF = 'December 24, 4:55 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The capital and the colony follow its form next.'],
@@ -57,7 +57,8 @@ export const ORDERS = [
     ['One campaign from start to end', 'next', 'The texts of nine campaigns are written.'],
   ]],
   ['Direction of the game', [
-    ['Limits that make the game feel like the age of sail', 'you', 'The study is finished. Six limits stand in Pending Approval, best first. Nothing goes into the game before your Yes.'],
+    ['Limits like the age of sail: 1 to 5', 'work', 'You chose 1 to 5. The test of each rule comes first, then the build: prizes, Startide, star side or dark side, blockade, old orders.'],
+    ['The Startide: half understood, and each faction reads it in its own way', 'work', 'The plan is written. Test players try it now.'],
     ['The guided tour with a rating after each event', 'next', 'The last thing before new features, as you said.'],
     ['Music at knife range must sound more serious', 'next', ''],
     ['Heavy sounds: launch, siege and laser were only Maybe', 'next', ''],
