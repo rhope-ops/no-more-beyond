@@ -1,0 +1,26 @@
+name: simulation
+# The simulation tests of the Westerlund preview (previews/westerlund/*.test.mjs) in parallel jobs: in one job with the
+# other checks they reached the 20-minute limit (the Maintainer, 2026-12-23). Every test file runs in exactly one part.
+# Pull requests and manual runs only, never on push (AGENTS.md "Project rules": GitHub Actions; the repo is public).
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  part:
+    name: simulation ${{ matrix.part }} of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install three (some tests measure the real models with it and skip without it)
+        run: npm install --prefix "$RUNNER_TEMP/three" --ignore-scripts --no-audit --no-fund three@0.187.0 && test -f "$RUNNER_TEMP/three/node_modules/three/build/three.module.js"
+      - name: Simulation tests, part ${{ matrix.part }} of 8
+        run: THREE_DIR="$RUNNER_TEMP/three/node_modules/three" node previews/westerlund/run-tests.mjs --part=${{ matrix.part }}/8 --jobs=2 --minutes=18 --show
