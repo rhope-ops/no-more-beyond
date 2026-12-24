@@ -22,8 +22,9 @@ import life from './game-life.js';
 import rivals from './join-rivals.js';
 import holdings from './join-holdings.js';
 import story from './join-story.js';
+import log from './join-ships.js'; // its orders (ORDERS there) wait for their controls in game-panels.js: docs/tasks/westerlund-names-lines.md
 import { Game } from './game-core.js';
-export const SYSTEMS = [map, war, pirates, me, gates, trade, yard, research, leaders, run, quests, demis, crew, supply, hub, damage, rescue, salvage, kilo, life, rivals, holdings, story];
+export const SYSTEMS = [map, war, pirates, me, gates, trade, yard, research, leaders, run, quests, demis, crew, supply, hub, damage, rescue, salvage, kilo, life, rivals, holdings, story, log];
 const join = (g) => { g.field = fieldOf; g.clash = (sides, place, x) => clash(g.w, sides, place, x); return g; };
 export const create = (o = {}) => join(new Game({ systems: SYSTEMS, ...o }));
 export const open = (text, o = {}) => join(Game.load(text, { systems: SYSTEMS, ...o }));
