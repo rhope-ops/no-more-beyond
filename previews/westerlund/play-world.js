@@ -88,7 +88,7 @@ export const apply = (ship, l) => { const by = new Map(l); return { ...ship, par
 const ARMED = new Set(['gun', 'missiles', 'flak', 'shield']);
 // one enemy for the fight: level, wear and arms of its profile. All enemies together carry the arms of one for each own ship: its share is min(1, own / foes), and mass 1 is what its people usually carry (doctrine.js). Nobody weakens a Xenoform
 const equip = (ship, prof, own, foes) => {
-  const p = prof || { mass: 1 }, k = p.mass * (p.cls === 'xeno' ? 1 : Math.min(1, own / foes)); let out = { ...ship, level: p.level ?? ship.level ?? 1 };
+  const p = prof || { mass: 1 }, crowd = p.group?.[Math.min(p.group.length, foes - own) - 1] ?? 1, k = p.mass * crowd * (p.cls === 'xeno' ? 1 : Math.min(1, own / foes)); let out = { ...ship, level: p.level ?? ship.level ?? 1 };
   if (p.wear > (ship.wear || 0)) out = { ...out, wear: p.wear, parts: spread(out.parts, p.wear) };
   return k === 1 ? out : { ...out, parts: out.parts.map((q) => (ARMED.has(q.kind) ? { ...q, share: Math.max(.001, Math.round(q.share * k * 1000) / 1000) } : q)) }; // all arms alike, also a dear one that came on top. A weapon with share 0 has no heat and no mass, and the battle divides by both
 };
