@@ -143,16 +143,22 @@ You can start with these, because the tests are red now:
 | Test | What to do |
 |---|---|
 | `join-economy` 2 and 17 | Find the cause and repair the code |
-| `eco` 27 (time limit) | Run it alone with `--jobs=1`. If it is green alone, write only that |
+| `field-make` 9 (mines) | `battle.js:254` in `land()` reads `end` of something that is undefined after your changes. A mine has no ship that fired it. Repair the code |
+| `join-rescue` 5 | A player with a wreck and no money finds no work (`work` is missing). A player must always have a way to go on. Repair the code |
+| `join-story` 1 and 19 | 1: each background must play its campaign to its end. 19: a lost key must not make nevenite. Repair the code |
+| `move-enemy` 2 | On the ring, a good plan wins 3 fights and Auto wins 4. The good plan must win more. Find the commit that changed it with `git bisect`. Write the commit and the cause in `REPORT.md`. Do not change balance numbers |
+| `eco` 27 (time limit) | Nothing. It is green when it runs alone |
+
+These four files (`field-make`, `join-rescue`, `join-story`, `move-enemy`) are green on the version from before your work. Claude ran each one alone.
 
 Not yours: `melee-old.json`, `intel*`, and the balance of `join-pirates` 1. Claude decides these.
 
 ## 5. Order and end
 
-1. Merge `origin/claude/loving-turing-ahimfn` into `ag/westerlund`. It brings only documents.
+1. Merge `origin/claude/loving-turing-ahimfn` into `ag/westerlund`. It brings documents and the split of the GitHub checks. It brings no game code.
 2. Do P1 to P5 and B0 to B8. Push after each repair.
 3. Do B9, then B10, B11 and P6 to P11.
-4. Do section 4.
+4. Do section 4. Before the last push, run all tests: `node previews/westerlund/run-tests.mjs --jobs=3 --out=run-tests.txt`. Put the list of red files in `REPORT.md`.
 5. Write `REPORT.md` again from the start, with the three words of section 1. Push it.
 
 Stop when all rows are proved, or when a row fails two times for the same reason. Then write the reason and go on with the next row.
