@@ -38,14 +38,14 @@ export const URGENCY = {
   yardNow: 45,
   sign: 44,
   wreck: 42,
-  dear: 41,
+  dear: 20,
   promise: 40,
   questSoon: 38,
   yard: 22,
   supplyOk: 15,
 };
 
-export const DEAR = 1.5; // a sample: so many times the usual price is worth a line
+export const DEAR = 2, WAR_GOODS = ['supplies', 'fuel', 'nevenite', 'food', 'gas', 'parts', 'plate']; // DEAR: a sample, so many times the usual price is worth a line. WAR_GOODS: what a war uses up. Ore, ice and salvage cost six times the usual price in nearly every port, so they say nothing
 const WHO = { ...NAMES, pir: 'Pirates', free: 'Free port' };
 const num = (n) => Math.round(n).toLocaleString('en-US');
 const who = (f) => WHO[f] || f || 'unknown';
@@ -623,7 +623,7 @@ export function clear(v) {
   };
   if (comes) line(`sign:comes:${comes.id}`, URGENCY.warComes, comes, comes.kind === 'fleet' ? 'Warships come to this port' : 'War over this port');
   if (other) line(`sign:near:${other.id}`, URGENCY.sign, other, 'Near you');
-  const dear = (v.trade?.goods || []).filter((g) => g.usual > 0 && g.price >= g.usual * DEAR).sort((a, b) => b.price / b.usual - a.price / a.usual)[0];
+  const dear = (v.trade?.goods || []).filter((g) => WAR_GOODS.includes(g.id) && g.usual > 0 && g.price >= g.usual * DEAR).sort((a, b) => b.price / b.usual - a.price / a.usual)[0];
   if (dear) addCandidate(items, URGENCY.dear, { id: `price:${dear.id}`, says: `${dear.name}: a very high price here`, number: Math.round(dear.price), unit: 'credits', cause: `The usual price is ${num(dear.usual)} credits.`, until: null, act: null });
 
   return items

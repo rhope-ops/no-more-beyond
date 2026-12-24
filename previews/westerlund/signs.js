@@ -8,6 +8,7 @@
 import { rel } from './game-core.js';
 import { hexAt, fieldOf, apart, centre, parse, EDGE } from './game-hex.js';
 import { cls, way } from './game-map.js';
+import { welcome } from './game-me.js';
 import { NAMES } from './intel-data.js';
 import { NAMES as GOODS } from './eco-data.js';
 // urge: what comes first. keep: days in the book. ask: it can become a question at a dock. news: what listening gives (a word of NEWS.base in leaders-data.js)
@@ -15,18 +16,18 @@ export const SIGN = {
   raid: { urge: 5, keep: 4, ask: true, news: 'fleet' }, fleet: { urge: 8 }, foe: { urge: 7, ask: true }, call: { urge: 6, ask: true }, battle: { urge: 5, keep: 14, ask: true, news: 'fleet' }, pirates: { urge: 5, keep: 10, ask: true, news: 'fleet' }, xeno: { urge: 5, keep: 8, ask: true, news: 'xeno' },
   wrecks: { urge: 4, ask: true }, fall: { urge: 4, keep: 12, ask: true, news: 'fleet' }, hurt: { urge: 3, keep: 8, ask: true, news: 'fleet' }, rival: { urge: 3 }, convoy: { urge: 2 },
 };
-export const HEAR = { most: 24, slow: 2, late: 4, cold: 6, port: 9, staff: 8, burnt: .3, soon: 5, gap: 7, fight: 20, again: 45, size: .25 }; // most: entries in the book. slow, late: days of delay for each width of a system, and at most. cold: days until a fight is only its wrecks. port: hexes that a port sees. staff: days that its knowledge of a fleet is good for. burnt: wear that everybody sees. soon: days. gap: days between two questions at docks. fight: after so many days without the offer of a fight, one does not wait for the gap. again: days until one sign asks again. size: of a piece of news
+export const HEAR = { most: 24, slow: 2, late: 4, cold: 6, port: 9, staff: 8, burnt: .3, soon: 5, gap: 7, fight: 20, again: 45, size: .1 }; // most: entries in the book. slow, late: days of delay for each width of a system, and at most. cold: days until a fight is only its wrecks. port: hexes that a port sees. staff: days that its knowledge of a fleet is good for. burnt: wear that everybody sees. soon: days. gap: days between two questions at docks. fight: after so many days without the offer of a fight, one does not wait for the gap. again: days until one sign asks again. size: of a piece of news
 const SIZE = ['a small ship', 'a ship of middle size', 'a large ship', 'a very large ship'], who = (f) => (f === 'pir' ? 'pirates' : f === 'free' ? 'a free port' : !NAMES[f] ? 'people without a flag' : ['mma', 'cng'].includes(f) ? NAMES[f] : f === 'xft' ? 'the Xenoforms' : `the ${NAMES[f]}`), up = (t) => t[0].toUpperCase() + t.slice(1), many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`, ago = (n) => (n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`);
 const FLAT = { battle: 1, pirates: 1, raid: 1, xeno: 1, fall: 1 }; // seen or told in the whole star system. The others only in the same port
 export const lag = (w, a, b) => { if (fieldOf(a) === fieldOf(b)) return 0; const p = centre(w, a), q = centre(w, b); return Math.min(HEAR.late, 1 + Math.floor(Math.hypot(p[0] - q[0], p[2] - q[2]) / EDGE * HEAR.slow)); };
 const nameAt = (w, hex, at) => { if (w.places[at] && !w.places[at].tags.includes('state:hidden')) return w.places[at].name; let best = null, low = Infinity; for (const p in w.places) { const P = w.places[p]; if (P.tags.includes('state:hidden')) continue; const d = apart(P.hex, hex); if (d < low) { low = d; best = P.name; } } return best ?? w.systems[parse(hex).y]?.bodies?.[parse(hex).b]?.name ?? 'open space'; };
 
 export function note(w, my, k, at, more = {}) {
-  const hex = hexAt(w, at); if (!hex || hex.includes('.o:')) return null; const book = my.signs ??= {}, id = `${k}/${hex}`, was = book[id], same = was && w.day - was.day <= HEAR.cold;
+  const hex = hexAt(w, at); if (!hex || hex.includes('.o:')) return null; const book = my.signs ??= {}, id = `${k}/${hex}`, was = book[id], same = was && w.day - was.day <= HEAR.cold; if (!same) { delete my.told?.[id]; } if (!same || more.a !== undefined && (was.a !== (more.a ?? null) || was.b !== (more.b ?? null))) delete my.knew?.[id]; /* another fight at an old place: nobody has told of it yet */
   const s = book[id] = { k, at, hex, day: w.day, first: same ? was.first : w.day, n: (same ? was.n : 0) + (more.n ?? 1), a: more.a ?? null, b: more.b ?? null, won: more.won ?? null, lost: (same ? was.lost : 0) + (more.lost || 0) };
-  const all = Object.keys(book); if (all.length > HEAR.most) { const old = all.filter((q) => q !== id).sort((p, q) => book[p].day - book[q].day || (p < q ? -1 : 1))[0]; delete book[old]; } return s;
+  const all = Object.keys(book); if (all.length > HEAR.most) { const old = all.filter((q) => q !== id).sort((p, q) => book[p].day - book[q].day || (p < q ? -1 : 1))[0]; delete book[old]; delete my.knew?.[old]; } return s;
 }
-export const forget = (w, my) => { for (const id in my.signs) if (w.day - my.signs[id].day > (SIGN[my.signs[id].k]?.keep ?? 0) + (my.signs[id].k === 'battle' ? 30 : HEAR.late)) delete my.signs[id]; for (const id in my.told) if (w.day - my.told[id] > HEAR.again) delete my.told[id]; };
+export const forget = (w, my) => { for (const id in my.signs) if (w.day - my.signs[id].day > (SIGN[my.signs[id].k]?.keep ?? 0) + (my.signs[id].k === 'battle' ? 30 : HEAR.late)) { delete my.signs[id]; delete my.knew?.[id]; } for (const id in my.told) if (w.day - my.told[id] > HEAR.again) delete my.told[id]; };
 // the ships that a player at this hex can hear of, in one pass: wrecks by the place where they lie, the nearest enemy of the player that nobody shelters, and the next convoy to this port
 function ships(w, hex, at, P) {
   const wrecks = new Map(), f = fieldOf(hex), y = parse(hex).y, me = w.me.faction, war = {}, bad = (g) => (war[g] ??= g === 'pir' || g !== me && g !== 'xft' && rel(w, 'me', g) === 'war'), open = P && P.own !== 'free' && P.own !== 'me', trust = open && (P.own === me || ['trade', 'ally', 'own'].includes(rel(w, 'me', P.own))), rests = new Set((w.sys.pirates?.P?.groups || []).filter((g) => g.rests > w.day).flatMap((g) => g.ships.map((q) => q.id))); let foe = null, load = null;
@@ -75,7 +76,9 @@ const says = (w, s) => TEXT[s.k](s, ago(w.day - s.day));
 export function offer(w, my, s, hex) {
   const l = [], o = (what, say, more = {}) => l.push({ do: what, ok: true, say, ...more }), me = w.ships[w.me.ship], mates = Object.keys(w.ships).some((q) => q !== w.me.ship && w.ships[q].own === 'me' && w.ships[q].at === me.at && w.ships[q].state === 'fit');
   const T = s.k === 'raid' && s.far === 0 ? raider(w, s) : s.k === 'foe' && s.far != null ? s.src : null; if (T) o('call', `Fly out to them${s.k === 'raid' ? `. The smallest is ${SIZE[cls(w.ships[T])]}` : ''}. It can become a fight.`);
-  if (s.hex !== hex && !T) { const to = w.places[s.at] ? s.at : s.hex, q = way(w, me, to); if (!q.no && !q.gates?.length && (q.kg ? q.kg <= (me.hold.nevenite || 0) && !mates /* other own ships take their own nevenite: then the map is the way */ : true)) o('aside', `Fly there.${q.kg ? ` It takes ${q.kg} kg of nevenite.` : ''}`, { days: q.days, burn: q.kg }); }
+  if (s.hex !== hex && !T) { // only with the nevenite for the way back, or to a port that sells some
+    const to = w.places[s.at] ? s.at : s.hex, q = way(w, me, to), need = q.kg * (welcome(w, to) && !w.sys.war?.sieges?.[to] ? 1 : 2);
+    if (!q.no && !q.gates?.length && (q.kg ? need <= (me.hold.nevenite || 0) && !mates /* other own ships take their own nevenite: then the map is the way */ : true)) o('aside', `Fly there.${q.kg ? ` It takes ${q.kg} kg of nevenite.` : ''}`, { days: q.days, burn: q.kg }); }
   if (SIGN[s.k].news && l.length < 2 && my.knew?.[s.id] == null) o('wait', 'Listen to the radio and ask in the port. What you learn can be sold as news.', { days: 1 });
   o('on', 'Leave it. It costs nothing.'); return { l, T };
 }

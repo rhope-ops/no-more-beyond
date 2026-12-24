@@ -5,7 +5,9 @@ import { performance } from 'node:perf_hooks';
 import { create, open } from './game-systems.js';
 import { play } from './game-bot.js';
 import { hexAt } from './game-hex.js';
-import { SIGN, HEAR, lag, note, signs } from './signs.js';
+import { SIGN, HEAR, lag, note, signs, offer } from './signs.js';
+import { way } from './game-map.js';
+import { welcome } from './game-me.js';
 import life from './game-life.js';
 import { clear } from './clear.js';
 const DAYS = 60, SEEDS = [1, 2, 3, 4], rnd = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -40,6 +42,31 @@ test('a parked player: no ear and no sign changes the world, and all of them cos
   } assert.ok(notes > 5, 'the book is empty'); assert.ok(ms / days <= .2, `${(ms / days).toFixed(3)} ms a day`);
 });
 
+test('in play too, with docks and arrivals, the new work of life costs at most 0.2 ms for a day', () => {
+  let ms = 0, days = 0, docks = 0; const keep = {}, ears = ['dock', 'arrive', 'fight.end', 'raid', 'place.taken', 'crime', 'visit'];
+  for (const k of ears) { const f = keep[k] = life.on[k]; life.on[k] = (w, my, x, e) => { if (k === 'arrive' && e.ship === w.me.ship) return f(w, my, x, e); /* that ear is old */ if (k === 'dock') docks++; const t = performance.now(); try { return f(w, my, x, e); } finally { ms += performance.now() - t; } }; }
+  try { for (const seed of SEEDS) { run(seed, 0); days += DAYS; } } finally { for (const k of ears) life.on[k] = keep[k]; } assert.ok(docks > 12, `${docks} docks`); assert.ok(ms / days <= .2, `${(ms / days).toFixed(3)} ms a day`);
+});
+
+test('who listens to each sign and sells the news is not richer by more than a tenth, and the news sells', () => {
+  const go = (seed, hear, k) => { const g = create({ seed }), w = g.w, v0 = g.view.bind(g); let paid = 0; g.view = () => { for (let i = 0; i < 5 && asked(g); i++) { const q = asked(g), wait = hear && q.sign && q.choices.find((c) => c.do === 'wait'), r = g.act('life', 'choose', { do: (wait || (q.foe && !q.sign ? [...q.choices].sort((x, y) => (y.chance ?? 0) - (x.chance ?? 0))[0] : q.choices.find((c) => c.do === 'on'))).do }); if (r.days && !w.fight && wait) g.days(r.days); }
+    const v = v0(), own = w.places[w.me.at]?.own; if (hear && own) for (const n of v.leaders.hand || []) if (String(n.ref).startsWith('sign/')) { const was = w.money.me; if (g.act('leaders', 'sell', { id: n.id, to: own }).ok) paid += w.money.me - was; } return v; }; play(g, DAYS, { r: rnd(seed * 7 + 1 + k * 1000) }); return { money: w.money.me, paid }; };
+  let a = 0, b = 0, paid = 0; for (const seed of SEEDS) for (const k of [0, 1, 2]) { /* 12 plays: one more day in a port changes all that follows, so one play swings by 40 % */ a += go(seed, false, k).money; const l = go(seed, true, k); b += l.money; paid += l.paid; } assert.ok(paid > 0, 'nobody buys it'); assert.ok(paid / a <= .1, `${paid} of ${a}`); assert.ok(b / a <= 1.1, `${b} and ${a}`);
+});
+
+test('pirates as the subject of a piece of news: it can be held, shown and saved', () => {
+  const g = create({ seed: 1 }), w = g.w, my = w.sys.life; note(w, my, 'pirates', w.me.at, { a: 'pir', b: 'exu' }); const id = `pirates/${w.places[w.me.at].hex}`; my.ask = { id: 'x', sign: 'pirates', ref: id, src: null, kind: 'sign', own: 'pir', foe: false, hunts: false, hex: w.places[w.me.at].hex, at: w.places[w.me.at].hex, looks: 'x', d: 0, sure: 0, area: null, choices: [{ do: 'wait', ok: true, days: 1 }] };
+  assert.ok(g.act('life', 'choose', { do: 'wait' }).ok); g.drain(); const n = g.view().leaders.hand.find((q) => q.ref === `sign/${id}`); assert.equal(n?.about, 'pir'); assert.equal(open(g.save()).save(), g.save()); g.act('leaders', 'sell', { id: n.id, to: w.places[w.me.at].own });
+});
+
+test('a new fight at an old place is new: nobody has told of it, and it can be asked about again', () => {
+  const g = create({ seed: 1 }), w = g.w, my = w.sys.life, p = Object.keys(w.places)[3]; note(w, my, 'battle', p, { a: 'cng', b: 'mma' }); const id = Object.keys(my.signs)[0]; (my.knew ??= {})[id] = w.day; (my.told ??= {})[id] = w.day; note(w, my, 'battle', p, { a: 'cng', b: 'mma' }); assert.ok(id in my.knew, 'the same fight goes on'); note(w, my, 'battle', p, { a: 'jsn', b: 'mma' }); assert.ok(!(id in my.knew), 'others fight now'); my.knew[id] = w.day; my.signs[id].day -= 20; note(w, my, 'battle', p, { a: 'jsn', b: 'mma' }); assert.ok(!(id in my.knew) && !(id in my.told), 'a later fight');
+});
+
+test('nobody is sent on a way without a way back: the hold covers it, or a port that sells to the player waits there', () => {
+  let n = 0; for (const seed of [1, 2]) { const g = create({ seed }), w = g.w, me = w.ships[w.me.ship], hex = w.places[w.me.at].hex; for (const s of Object.keys(w.ships)) if (s !== w.me.ship && w.ships[s].own === 'me') w.ships[s].at = 'far'; for (const p in w.places) { if (w.places[p].hex === hex || w.places[p].tags.includes('state:hidden')) continue; const q = way(w, me, p); if (q.no || !q.kg || q.gates?.length) continue; me.hold.nevenite = q.kg * 1.5; const has = offer(w, w.sys.life, { k: 'battle', id: 'x', hex: w.places[p].hex, at: p }, hex).l.some((c) => c.do === 'aside'); assert.equal(has, welcome(w, p), w.places[p].name); n++; } } assert.ok(n > 6);
+});
+
 test('each sign is true: it names an event of that day and place or a ship that is there, and it is never heard before its time', () => {
   let n = 0, late = 0; const of = { battle: 'fight.end', xeno: null, raid: 'raid', fall: 'place.taken' };
   for (const seed of [1, 2]) { const g = create({ seed }), w = g.w, my = w.sys.life, log = new Set(); g.hear = (e) => { if (e.place != null) log.add(`${e.kind}/${hexAt(w, e.place)}/${w.day}`); };
@@ -72,6 +99,6 @@ test('an old save without a book opens and plays on. The departure of another sh
 });
 
 test('the desk says it: a fleet that comes stands before other news, a high price has its number', () => {
-  const s = (kind, more) => ({ id: kind, kind, says: `text of ${kind}`, place: 'X', day: 8, far: null, foe: false, here: false, days: null, ...more }), l = clear({ day: 10, life: { signs: [s('fleet', { days: 3 }), s('battle')] }, trade: { goods: [{ id: 'food', name: 'Food', price: 30, usual: 10 }, { id: 'ore', name: 'Ore', price: 11, usual: 10 }] } });
+  const s = (kind, more) => ({ id: kind, kind, says: `text of ${kind}`, place: 'X', day: 8, far: null, foe: false, here: false, days: null, ...more }), l = clear({ day: 10, life: { signs: [s('fleet', { days: 3 }), s('battle')] }, trade: { goods: [{ id: 'food', name: 'Food', price: 30, usual: 10 }, { id: 'ore', name: 'Ore', price: 60, usual: 10 }] } });
   assert.deepEqual(l.map((q) => [q.id, q.number, q.unit]), [['sign:comes:fleet', 3, 'days'], ['sign:near:battle', 2, 'days ago'], ['price:food', 30, 'credits']]);
 });
