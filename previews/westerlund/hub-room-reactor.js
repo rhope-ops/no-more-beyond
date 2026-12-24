@@ -44,7 +44,7 @@ export const reactor = {
   L, H, W: 7.4, F: .8, door: { x: -1, z: -.9 }, aisle: -.9, rest: -.7, open: .02, age: .7, seed: 5,
   eye: [5.35, 1.66, -.42], look: [-1.6, 1.12, -1.5], lens: 50, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], sky: [.006, .007, .009], gain: 22,
   lamps: [[0, 1.9, -1.2], [2.9, 2.2, -.95]], shine: [{ at: [0, 1.3, -2.9], c: '#8fb4ff', k: 1.2 }, { at: [-.8, 2.3, -.98], c: '#fff0dc', k: 1 }, { at: [2.9, 2.3, -.98], c: '#fff0dc', k: 1 }], people: { spot: 5, glow: 1.2, fill: .35, tones: ['#dde4f2', '#fff0dc'] },
-  ride: [[1.9, -.8], [.6, -.8], [-.7, -.8], [-2, -.8]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })),
+  ride: [[1.9, -.8], [.6, -.8], [-.7, -.8], [-2, -.8], [-3.2, -.8], [-4.4, -.8]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })),
   posts: [hold(WIN[1]), reach(-2.11, A + .92, BACK, 'desk', [-2.01, 1.1, A + .48], [-2.23, 1.1, A + .48], [-2.15, 1.42, A + .1]), hold(WIN[2]), P(1.2, -.4, -BACK, 'slate'), hold(WIN[0]), P(-3.2, -.8, .3, 'look')],
   build: [wall, chamber, gallery, post],
 };

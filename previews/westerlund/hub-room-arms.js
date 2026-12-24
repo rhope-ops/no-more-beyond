@@ -26,7 +26,7 @@ function lane(f) {
 }
 export const BASE = { near: .06, turns: [.45, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], door: { x: 1, z: -1.2 } };
 export const missiles = { ...BASE, L: 11.2, H: 2.8, W: 3.1, F: .5, aisle: -1.2, rest: -1.0, open: -.5, age: .7, eye: [4.9, 1.68, -.85], look: [-2.4, 1.0, -1.5], lens: 50, sky: [.006, .007, .008], gain: 20, lamps: [[-1, 2.4, -1.3], [2.8, 2.4, -1.3]], people: { spot: 8, glow: 1.2, fill: .35 },
-  ride: [[1.2, -1.0], [-.1, -1.0], [-1.4, -1.0]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), posts: [P(-1.5, -1.17, BACK, 'strap'), P(1.0, -1.35, 1.2, 'slate'), P(-4.88, -.9, PI, 'tool')], build: [...[-1, 1].flatMap((s) => [0, 1, 2].map((c) => (f) => rack(f, s, c))), lane] };
+  ride: [[1.2, -1.0], [-.1, -1.0], [-1.4, -1.0], [-2.6, -1.0], [-3.8, -1.0]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), posts: [P(-1.5, -1.17, BACK, 'strap'), P(1.0, -1.35, 1.2, 'slate'), P(-4.88, -.9, PI, 'tool')], build: [...[-1, 1].flatMap((s) => [0, 1, 2].map((c) => (f) => rack(f, s, c))), lane] };
 
 // ---------- the railgun: its breech comes through the wall like the end of a bridge girder. Condensers stand behind a cage, slugs come up in a chain
 function breech(f) {
@@ -57,7 +57,7 @@ function gunwalls(f) {
   jacket(f, 4.75, 1.8, -3.2, m.cloth('#55604f'), { l: .76, seed: 3 });
 }
 export const railgun = { ...BASE, L: 10.8, H: 3.1, W: 3.4, F: .6, aisle: -.75, rest: -.6, open: .0, age: .8, eye: [4.7, 1.72, -.25], look: [-1.6, 1.1, -1.75], lens: 50, sky: [.006, .007, .009], gain: 20, lamps: [[-.6, 2.6, -.85], [2.6, 2.6, -.85]], shine: [{ at: [-.6, 2.8, -.85], c: '#d8e8ff', k: 1.4 }, { at: [1, 2.45, -2.15], c: '#ffcf94', k: 1.2 }, { at: [2.6, 2.8, -.85], c: '#d8e8ff', k: 1.4 }], people: { spot: 10, glow: 1.2, fill: .35, tones: ['#d8e8ff', '#d8e8ff'] },
-  ride: [[1.7, -.7], [.4, -.7], [-.9, -.7]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), posts: [P(1.45, -1.05, BACK, 'tool'), reach(3.2, -1.06, BACK, 'desk', [3.2, 1.29, -1.49], [3.0, 1.29, -1.44], [3.0, 1.5, -1.75]), P(-.9, -.95, BACK, 'tool', { d: [1, -.1, 0] }), P(-2.6, -.8, .4, 'slate')], build: [breech, gunroom, charge(0), charge(1), gundress, gunwalls] };
+  ride: [[1.7, -.7], [.4, -.7], [-.9, -.7], [-2.1, -.7], [-3.3, -.7], [-4.3, -.7]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), posts: [P(1.45, -1.05, BACK, 'tool'), reach(3.2, -1.06, BACK, 'desk', [3.2, 1.29, -1.49], [3.0, 1.29, -1.44], [3.0, 1.5, -1.75]), P(-.9, -.95, BACK, 'tool', { d: [1, -.1, 0] }), P(-2.6, -.8, .4, 'slate')], build: [breech, gunroom, charge(0), charge(1), gundress, gunwalls] };
 
 // ---------- the laser: a clean dark room. The light runs through a sealed tube to a bench that floats on springs; nobody touches a mirror with a bare hand
 function optics(f) {
@@ -81,4 +81,4 @@ function clean(f) {
   fixture(f, -2.3, 2.42, -1.7, 1.1, m.cold(1.2, 6)); fixture(f, 1.4, 2.42, -1.7, 1.1, m.cold(1.2, 6)); for (const z of [-3.05, .4]) f.box(0, .04, z, 9.6, .014, .014, S('#8a7bff', 1, 0, { e: .8, w: .5, k: KIND.lamp })); for (const x of [-1.2, 3.4]) f.box(x, 2.44, -.35, .3, .05, .12, m.warm(1.4, 5)); f.at([-5.18, 0, -.75], (q) => { hatch(q, 0, 0, { name: 'plate0', c: '#4b5a64' }); }, { ry: BACK }); grab(f, [-3.2, 1.1, .46], [-.6, 1.1, .46], [0, 0, -1]);
 }
 export const laser = { ...BASE, L: 10.4, H: 2.6, W: 3.2, F: .5, aisle: -.75, rest: -.7, open: -.02, age: .25, eye: [4.55, 1.68, -.3], look: [-1.8, 1.05, -1.55], lens: 50, sky: [.006, .007, .010], gain: 26, lamps: [[-1.2, 2.3, -.6], [3.2, 2.3, -.6]], shine: [{ at: [-2.3, 1.32, -1.6], c: '#8a7bff', k: .8 }, { at: [1.4, 2.35, -1.7], c: '#d8e8ff', k: 1.2 }, { at: [-2.3, 2.35, -1.7], c: '#d8e8ff', k: 1.2 }], people: { spot: 6, glow: 1.2, fill: .3, tones: ['#d8e0ff', '#ffe0b8'] },
-  ride: [[1.7, -.6], [.4, -.6], [-.9, -.6]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), posts: [reach(-.6, -1.12, BACK, 'bench', [-.46, 1.3, -1.6], [-.74, 1.28, -1.58], [-.6, 1.32, -1.7]), P(1.95, -.72, 1.1, 'slate'), P(1.0, -1.05, BACK, 'tool')], build: [optics, clean] };
+  ride: [[1.7, -.6], [.4, -.6], [-.9, -.6], [-2.1, -.6], [-3.3, -.6]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), posts: [reach(-.6, -1.12, BACK, 'bench', [-.46, 1.3, -1.6], [-.74, 1.28, -1.58], [-.6, 1.32, -1.7]), P(1.95, -.72, 1.1, 'slate'), P(1.0, -1.05, BACK, 'tool')], build: [optics, clean] };
