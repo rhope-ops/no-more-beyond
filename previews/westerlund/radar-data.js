@@ -1,5 +1,6 @@
 // The numbers behind the ship hexagon. Pure: no drawing. Tests: radar.test.mjs. The sources of each spoke: docs/tasks/westerlund-radar.md
 //   foeFacts(w, id)        what another ship can do, plain numbers. Secret: only for the host. The world keeps no stores and no mood for ships of others: these are null
+//                          then: how it was on the day of some news, { wear, crew, mods, gone }. asBuilt(w, id): as its yard made it, for news that only names the ship
 //   onScale(facts, size)   the same as { spoke: 0 to 1 } on the scale of a usual ship of that size (the size of the own ship, so that both outlines have one scale)
 //   shipRadar(w, v)        w: the world, v: its view. { size, spokes: [{ id, side, name, at, now, than, weak, falls, danger, cat }], weakest: [two spokes] } or null
 import { HULLS } from './intel-data.js';
@@ -23,10 +24,17 @@ export function usualShip(cls) {
   for (const k in l[0]) { const a = l.map((q) => q[k]).sort((x, y) => x - y); o[k] = a[Math.floor(a.length / 2)] || sum(a, (n) => n) / a.length; } usual.set(cls, o); return o;
 }
 const spot = (ratio) => (ratio == null ? null : clip(USUAL * (ratio > 1 ? Math.sqrt(ratio) : ratio), 0, 1)); // 1.9 times a usual ship is at the edge
-export function foeFacts(w, id) {
-  const S = w.ships[id]; if (!S || !HULLS[S.hull]) return null; const F = fighter(S), f = facts(F), crew = HULLS[S.hull].crew?.length || 0;
+export function foeFacts(w, id, then = null) {
+  const S = w.ships[id] && { ...w.ships[id], ...then }; if (!S || !HULLS[S.hull]) return null; const F = fighter(S), f = facts(F), crew = HULLS[S.hull].crew?.length || 0;
   return { ...Object.fromEntries(Object.entries(f).map(([k, n]) => [k, +n.toPrecision(4)])), hands: crew ? (S.crew || 0) / crew : null, mood: null, loyal: null, food: null, fuel: null, supplies: null, ammo: null, jump: null };
 }
+// the last that the player heard of this ship, from the register of join-ships.js (w.sys.log), as `news` of foeChart(): { day, from, conf, facts } or null. A ship that is met now is no news. The register keeps two things not yet: who told it (4th item of a sighting) and how the ship was ({ wear, crew, mods, gone }, 5th item). Until then: "Reports", and the ship as its yard made it, never as it is now
+const CONF = .9; // sample: how sure a fresh report is
+export function newsOf(w, id) {
+  const R = w.sys.log?.L?.ships?.[id]; if (!R) return null; const old = (q) => q && q[0] < w.day, saw = (R.s?.me || []).find(old), did = R.e.filter((e) => e[5] && old(e)).at(-1), q = saw && !(did?.[0] > saw[0]) ? saw : did && [did[0], did[1]]; if (!q) return null;
+  return { day: q[0], from: !q[3] ? 'Reports' : q[3] === w.me.faction ? 'Your faction' : q[3], conf: CONF, facts: foeFacts(w, id, q[4] || asBuilt(w, id)) };
+}
+export const asBuilt = (w, id) => ({ wear: 0, crew: HULLS[w.ships[id]?.hull]?.crew?.length || 0, mods: [], gone: [] });
 export function onScale(f, size) {
   const U = usualShip(clip(size, 0, 3)), o = {}; for (const k in f) o[k] = k === 'glow' ? null : spot(k in U && k !== 'feed' ? (U[k] ? f[k] / U[k] : f[k] ? 2 : 0) : f[k]);
   delete o.glow; o.quiet = spot(U.glow / Math.max(1e-9, f.glow)); return o;

@@ -13,23 +13,36 @@ Tests: `radar.test.mjs`, `foresee.test.mjs`. Commands of the host, in `game-serv
 
 ## Lines for the owner of game-me.js
 
-Without these lines the meeting shows no hexagon. They were tried in a copy: the same look gives the same guess, and the save does not change. After `import { left } from './space.js';`:
+Without these lines the meeting shows no hexagon. They were tried in a copy with this branch and `local/westerlund-names`; `game-me.js` of `origin/ag/westerlund-3` takes them too. After `import { left } from './space.js';`:
 
 ```js
 import { foeChart } from './radar.js';
-import { foeFacts, onScale } from './radar-data.js';
+import { foeFacts, newsOf, onScale } from './radar-data.js';
 ```
 
 In `view()`, directly after the statement `o.meet = { ...my.meet, name: ... };`:
 
 ```js
-{ const F = q && s && foeFacts(w, my.meet.ship), N = null; /* the news of this ship, see below */ if (F) o.meet.chart = foeChart({ name: o.meet.name, truth: onScale(F, cls(s)), quality: sightNow(w, w.me.ship).quality, news: N && { day: N.day, from: N.from, conf: N.conf, at: onScale(N.facts, cls(s)) }, today: w.day, seed: `${w.me.ship}|${my.meet.ship}` }); }
+{ const id = my.meet.ship, F = q && s && foeFacts(w, id), N = F && newsOf(w, id); if (F) o.meet.chart = foeChart({ name: o.meet.name, truth: onScale(F, cls(s)), quality: sightNow(w, w.me.ship).quality, news: N && { day: N.day, from: N.from, conf: N.conf, at: onScale(N.facts, cls(s)) }, today: w.day, seed: `${w.seed}|${w.me.ship}|${id}` }); }
 ```
 
-- `foeFacts` and `onScale` give true values. They stay in the host. Only the answer of `foeChart` goes into the view.
-- `N` comes from the store of the news, which is not built: `{ day, from, conf: 0 to 1, facts }`. `facts` is `foeFacts(w, id)` of the day of the news, kept as it was. `from` is the text on the screen ("Your faction") or the id of a faction.
-- News is half as sure after 60 days (`HALF`). A sensor reading of now wins over old news on each axis that sensors can read.
+- `foeFacts`, `newsOf` and `onScale` give true values. They stay in the host. Only the answer of `foeChart` goes into the view.
+- `newsOf` reads the register of the ships (`w.sys.log`, `join-ships.js`): the newest sighting or deed that the player was told, before today. Without the register it gives null: "Sensors only".
+- Sensors and news count in steps of a quarter, and each step has its own error. News is half as sure after 60 days (`HALF`). A sensor reading of now wins over old news on each axis that sensors can read.
 - The world keeps no stores, mood or loyalty for ships of others, and no nevenite in their tanks. These axes are always a guess ("not known") until the world has them.
+
+## What the register of the ships lacks (owner of ships-log.js and join-ships.js)
+
+Two items more in a sighting of `s.me`, now `[day, place, flag]`. `newsOf` reads them already when they are there.
+
+| Item | Why | Smallest addition |
+|---|---|---|
+| 4th: the faction that told it | The chart says "Your faction, 40 days old". Now it says "Reports, 40 days old" | `hear()` has it as `f`: give it to `note()` |
+| 5th: `{ wear, crew, mods, gone }` of the ship on that day | News shows the ship as it was. Now it shows the ship as its yard made it, never as it is today | keep it with the sighting in `s[f]` when `note()` is called, and copy it in `hear()` |
+
+The register has no number for how sure a report is. `CONF` in `radar-data.js` is a sample, .9 for all.
+
+When the two branches meet, `game-systems.js` and `game.js` need a hand: `moods` and `log` both stand in `SYSTEMS`.
 
 ## Line for the owner of hub-view.js (optional)
 
@@ -63,14 +76,16 @@ Weak: under half of the measure. Falls: damage took a part of it, a store is und
 
 ## The word before a choice
 
-`foresee` does the act in copies of the saved game, with four sets of dice, and asks the true leaders. It gives only what all copies agree on. So it has no numbers of its own. It takes 10 to 220 ms in the worker, after 140 ms of hover, and one time for each button and view.
+`foresee` does the act in copies of the saved game, with four sets of dice, and asks the true leaders. It says nothing when two copies disagree about the sign. When only some copies have an effect, the word says the risk ("if they catch you", "if you win"), never whether it happens. So it has no numbers of its own. It takes 10 to 220 ms in the worker, after 140 ms of hover, and one time for each button and view.
 
 | | Acts |
 |---|---|
-| A test does the act and compares the sign | trade sell; research bring; run give; me attack, rob, help; leaders report, give, sell, gift; quests take, drop; crew free (a prisoner) |
+| A test does the act and compares the sign | trade sell; research bring; run give; me attack, rob, help; leaders report, give, sell, gift; quests take, drop; crew free (a prisoner); kilo sabotage, steal, spy; me gate (slip through) |
 | Same engine, no comparison of its own | trade buy, ship; supply unload, help; yard hand, trade, sell; me fight, leave, talk; quests do; leaders part, repay, supply, back, expose, incite, take, leave; crew answer; rescue; salvage; life share; rivals answer; holdings flag, answer; kilo; pirates |
 | No leader judges it today, so no word comes | hire each kind of crew; turn a prisoner; refuse a person (run refuse); fill stores; work; patrol (only the end of a mission is judged); take a Demiurge thing (the hunt comes later) |
 
+A mission against a ship names the owner of that ship only when this is its first step. A later step is a secret, as in the view of `join-quests.js`. Who hears of the player for the first time and only learns whom it serves is left out: this happens with each act.
+
 "Neven goods" are not in the world: only nevenite as a fuel. Xenoform finds are not sold on a market, only with `research bring`. To sell news pleases a faction only a little, because they pay for it.
 
-Who speaks: the person on board with the highest place who comes from that faction, is not a machine and is not in bed. Without one the text starts with "We think", and an effect of the size "a little" is left out.
+Who speaks: the person on board with the highest place who comes from that faction, is not a machine and is not in bed. Without one the text starts with "We think", and an effect of the size "a little" is left out, but not the plain risk to be caught.

@@ -12,7 +12,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 // the act behind a button: [system, act, data], or null
 export function actOf(text, form = {}) {
   const [k, a, b, c] = (text || '').split('|'); if (k === 'x') { try { return judged(a, b) ? [a, b, data(a, b, c, form)] : null; } catch { return null; } }
-  if (k === 'buy') return ['trade', 'buy', { good: a, kg: +b }]; if (k === 'sell') return ['trade', 'sell', { good: a, kg: 1e12 }]; return k === 'me' && judged('me', a) ? ['me', a, {}] : null;
+  if (k === 'buy') return ['trade', 'buy', { good: a, kg: +b }]; if (k === 'sell') return ['trade', 'sell', { good: a, kg: 1e12 }]; if (k === 'gate') return a === 'slip' ? ['me', 'gate', { how: a }] : null; return k === 'me' && a !== 'gate' && judged('me', a) ? ['me', a, {}] : null;
 }
 export function onPage(page, hud) {
   if (!document.querySelector('link[href="radar.css"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'radar.css' }));

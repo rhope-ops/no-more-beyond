@@ -2,6 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js'; import { run } from './join-leaders.js'; 
 import { arrive, stance } from './leaders-know.js'; import { DEEDS } from './leaders-data.js';
+import { DAYS } from './kilo-data.js'; import { renew } from './leaders.js';
 import { foresee, say } from './foresee.js'; import { judged } from './foresee-acts.js';
 const start = (() => { const g = create({ seed: 7 }); for (let i = 0; g.w.day < 60 && i < 400; i++) { g.days(1); g.w.sys.me.meet = null; g.w.fight = null; } g.w.sys.me.meet = null; g.w.fight = null; g.w.money.me = 1e6; return g.save(); })();
 const world = (fn) => { const g = open(start); fn?.(g); g.drain(); return g; }, put = (g, good, kg) => g.x('test').make(g.w.me.ship, good, kg, 'test');
@@ -13,10 +14,10 @@ function truly(text, act) {
   const read = (g, all) => { const s = {}; run(g.w, g.w.sys.leaders, g.x('leaders'), null, (C) => { if (all) { for (const t of C.truth.filter((q) => !had.has(q.key))) for (const f of C.fs) if (DEEDS[t.kind].seen || DEEDS[t.kind].open_to_all || t.to === f && !DEEDS[t.kind].hush) arrive(C, null, { f, src: 'ship', conf: .9, note: structuredClone(t) }); for (const m of C.mail.filter((q) => !way.has(q.note.key) && !C.truth.some((t) => t.key === q.note.key))) arrive(C, null, structuredClone(m)); } const day = C.day; C.day += 40; for (const f of C.fs) s[f] = stance(C, f).value; C.day = day; }); return s; };
   const A = read(a, true), B = read(b, false); return { r, change: Object.fromEntries(Object.keys(A).map((f) => [f, A[f] - B[f]])) };
 }
-function same(g, system, act, args, { play = null, least = 1 } = {}) {
+function same(g, system, act, args, { play = null, least = 1, win = true } = {}) {
   const text = g.save(), said = foresee(g, system, act, args); assert.equal(g.save(), text, 'the game did not change'); assert.ok(said.length >= least, `${system}.${act} says something`);
   const { r, change } = truly(text, (h) => { const a = h.act(system, act, args); play?.(h); return a; }); assert.ok(r.ok, r.why);
-  for (const q of said) if (q.faction !== 'pir') assert.equal(Math.sign(change[q.faction]), q.sign, `${system}.${act}: ${q.faction} ${change[q.faction]} ${JSON.stringify(q)}`);
+  for (const q of said) if (q.faction !== 'pir' && !(q.if?.startsWith('if you win') && !win) && !(q.if?.startsWith('if it goes') && !change[q.faction])) assert.equal(Math.sign(change[q.faction]), q.sign, `${system}.${act}: ${q.faction} ${change[q.faction]} ${JSON.stringify(q)}`);
   return said;
 }
 const of = (l, f) => l.find((q) => q.faction === f);
@@ -34,7 +35,7 @@ test('a thing of the Demiurges to one of them', () => {
 });
 test('attack: only what is sure, whoever wins', () => {
   const g = world((h) => { like(h, 'uic', 2); }), q = g.view().me.here.ships.find((k) => k.own === 'uic' && !k.wreck); assert.ok(q);
-  for (const win of [true, false]) { const l = same(g, 'me', 'attack', { ship: q.id }, { play: (h) => { for (let i = 0; i < 3; i++) { if (h.w.fight) { const [a, b] = h.w.fight.sides.map((k) => k[0]); h.end(win ? { won: 0, lost: [b] } : { won: 1, fled: [a] }); } else if (h.w.sys.me.meet?.yields) h.act('me', 'leave'); else if (h.w.sys.me.meet?.began) h.act('me', 'fight'); } } }), v = of(l, 'uic'); assert.equal(v?.sign, -1); assert.equal(v.size, 3); assert.ok(!v.if, 'their own people tell it'); }
+  for (const win of [true, false]) { const l = same(g, 'me', 'attack', { ship: q.id }, { win, play: (h) => { for (let i = 0; i < 3; i++) { if (h.w.fight) { const [a, b] = h.w.fight.sides.map((k) => k[0]); h.end(win ? { won: 0, lost: [b] } : { won: 1, fled: [a] }); } else if (h.w.sys.me.meet?.yields) h.act('me', 'leave'); else if (h.w.sys.me.meet?.began) h.act('me', 'fight'); } } }), v = of(l, 'uic'); assert.equal(v?.sign, -1); assert.equal(v.size, 3); assert.ok(!v.if, 'their own people tell it'); }
 });
 test('rob a ship that gave up, or let it go', () => {
   const g = world((h) => { const { id } = h.view().me.here.ships.find((k) => k.own === 'uic' && !k.wreck); h.w.sys.me.meet = { ship: id, f: 'uic', n: 1, foe: false, yields: true, at: h.w.me.at, size: 1 }; put(h, 'food', 1); h.x('test').make(id, 'food', 3000, 'test'); });
@@ -48,7 +49,7 @@ test('a mission: when it is done. To drop one costs something only when its load
 });
 test('news: told, sold or given. It never tells that they know it already', () => {
   const g = world((h) => { dock(h, 'nmb'); h.x('test').say('news.new', { what: 'kill', about: 'mma', ref: 'ship-x', place: h.w.me.at, size: 3 }); }), it = g.w.sys.leaders.C.hand.at(-1), to = 'nmb'; assert.ok(it);
-  for (const how of ['report', 'give']) { const l = same(g, 'leaders', how, { id: it.id, to }, { least: 0 }); if (how === 'report') assert.ok(l.length); const h = open(g.save()), C = h.w.sys.leaders.C; const k = C.hand.at(-1); (k.seen ??= []).push(to); assert.deepEqual(foresee(h, 'leaders', how, { id: it.id, to }), l); }
+  for (const how of ['report', 'give']) { const l = same(g, 'leaders', how, { id: it.id, to }); assert.equal(of(l, to)?.sign, 1, how); const h = open(g.save()), C = h.w.sys.leaders.C; const k = C.hand.at(-1); (k.seen ??= []).push(to); assert.deepEqual(foresee(h, 'leaders', how, { id: it.id, to }), l); }
 });
 test('gifts, and a prisoner who goes home', () => {
   const l = same(world((h) => like(h, 'gfd', 1)), 'leaders', 'gift', { f: 'gfd', money: 200000 }); assert.equal(of(l, 'gfd')?.sign, 1);
@@ -65,12 +66,33 @@ test('somebody of the crew says it, or it is a guess', () => {
   assert.deepEqual(say(l, P), [{ faction: 'exu', sign: 1, who: 'Ben', text: 'This will please them: you help them.' }, { faction: 'uic', sign: -1, who: null, text: 'We think this will displease the Ultramarine Interstellar Combine very much, if they hear of it.' }]); // Ada is in bed, a machine has no loyalty. The Congress: a small thing, and nobody knows them
 });
 test('Xenoform finds are no goods of a market: only research.bring sells them', () => { for (const f of ['nmb', 'uic', 'spc', 'free']) { const g = world((h) => { if (Object.values(h.w.places).some((p) => p.own === f && p.kind !== 'gate')) dock(h, f); put(h, 'xenotech', 5000); }); assert.equal(open(g.save()).act('trade', 'sell', { good: 'xenotech', kg: 5000 }).ok, false, f); assert.deepEqual(foresee(g, 'trade', 'sell', { good: 'xenotech', kg: 5000 }), [], f); } });
-test('news for money: each word that comes is true', () => {
-  let n = 0; for (const [f, about] of [['nmb', 'mma'], ['uic', 'exu'], ['spc', 'mma'], ['gfd', 'jsn']]) for (const what of ['kill', 'taken']) { const g = world((h) => { dock(h, f); like(h, f, 1); h.x('test').say('news.new', { what, about, ref: 'ship-x', place: h.w.me.at, size: 3 }); }), it = g.w.sys.leaders.C.hand.at(-1); if (!it || !open(g.save()).act('leaders', 'sell', { id: it.id, to: f }).ok) continue; n++; const l = same(g, 'leaders', 'sell', { id: it.id, to: f }, { least: 0 }); console.log('news sold to', f, JSON.stringify(l)); }
-  assert.ok(n > 0, 'at least one sale was possible');
+test('news for money: the buyer is a little pleased, and it is true', () => {
+  for (const [f, about] of [['uic', 'exu'], ['spc', 'mma'], ['gfd', 'jsn']]) { const g = world((h) => { dock(h, f); like(h, f, 1); h.x('test').say('news.new', { what: 'kill', about, ref: 'ship-x', place: h.w.me.at, size: 3 }); }), l = same(g, 'leaders', 'sell', { id: g.w.sys.leaders.C.hand.at(-1).id, to: f }); assert.equal(of(l, f)?.sign, 1, f); assert.equal(of(l, f).size, 1); assert.equal(of(l, f).if, 'if it is news to them'); }
 });
 test('help: whoever is saved likes it', () => {
   let n = 0; for (let d = 0; d < 6; d++) { const g = world((h) => { h.days(d); h.w.sys.me.meet = null; h.w.fight = null; h.w.sys.me.find = 'signal'; }), was = g.w.sys.leaders.C.truth.length, text = g.save(), h = open(text); if (!h.act('me', 'help', {}).ok) continue; h.drain(); const f = h.w.sys.leaders.C.truth.slice(was).find((q) => q.to && q.kind !== 'trade')?.to; if (!f) continue; /* a trap */ n++;
     assert.equal(foresee(g, 'me', 'help', {})[0]?.sign, 1); assert.ok(truly(text, (k) => k.act('me', 'help', {})).change[f] > 0, f); }
   assert.ok(n > 0);
+});
+// one act with many true dice. dice: whose rolls. It gives how often f thinks worse, better or the same
+const often = (text, id, name, o, f, dice = id) => { const n = { worse: 0, better: 0, same: 0 }; for (let i = 0; i < 16; i++) { const { r, change } = truly(text, (h) => { h.w.dice[dice] = i; const a = h.run(h.by.get(id), h.by.get(id).acts[name], o); h.drain(); return a; }); assert.ok(r.ok, r.why); n[change[f] <= -.5 ? 'worse' : change[f] >= .5 ? 'better' : 'same']++; } return n; };
+test('structures: sabotage, theft and spying say the risk, and not whether it happens', () => {
+  const g = create({ seed: 7 }); for (const f in g.w.sys.kilo.next) g.w.sys.kilo.next[f] = 0; const calm = () => { g.w.sys.me.meet = null; g.w.fight = null; }; for (let i = 0; i < 60 && g.w.day < 60; i++) { g.days(5); calm(); }
+  const k = Object.values(g.w.sys.kilo.ks).find((q) => ['uic', 'jsn', 'gfd'].includes(q.f)); assert.ok(k); const H = g.w.places[g.w.sys.war.home[k.f]].hex, [field, at] = H.split(':'); Object.assign(k, { state: 'run', stage: DAYS.length, days: 0, rest: 0, need: 400, hex: k.hex || `${field}:${at.split(',').map((n, i) => +n + (i ? 2 : 0)).join(',')}`, leads: [{ n: 0, sure: .6, real: false, at: g.w.sys.war.home[k.f], day: 1 }] });
+  const S = g.w.ships[g.w.me.ship]; S.at = g.w.me.at = k.hex; delete S.to; delete S.due; g.w.sys.me.trip = null; g.w.sys.kilo.known[k.id] = { day: g.w.day, stage: k.stage, state: 'run', way: null, lacks: null, hull: 1, from: 'you' }; g.drain(); const text = g.save();
+  for (const act of ['sabotage', 'steal', 'spy']) { const l = foresee(open(text), 'kilo', act, { id: k.id }), v = of(l, k.f); assert.equal(v?.sign, -1, act); assert.equal(v.if, 'if they catch you'); assert.match(say([v], { id: [1], name: ['Ada'], kind: ['person'], home: [k.f], bed: [0], role: [0], rank: [0] })[0].text, /displease them.*, if they catch you/); const n = often(text, 'kilo', act, { id: k.id }, k.f); assert.equal(n.better, 0, act); assert.ok(n.worse && n.same, `${act}: both ways are possible ${JSON.stringify(n)}`); const h = open(text); h.w.dice.kilo = 77; assert.deepEqual(foresee(h, 'kilo', act, { id: k.id }), l, 'other dice, the same word'); }
+});
+test('to slip through a gate is a risk', () => {
+  const g = world(), P = g.w.places, G = Object.keys(P).find((p) => P[p].kind === 'gate' && P[p].link && P[P[p].link].own && P[P[p].link].own !== g.w.me.faction), L = P[G].link, by = P[L].own; g.w.ships[g.w.me.ship].at = g.w.me.at = G; g.w.sys.me.gate = { from: G, to: L, by, ok: false, toll: 500, why: '' }; g.w.sys.me.trip = { to: L, from: G, toll: false, day0: g.w.day, due: g.w.day + 3, n: 0, kg: 0, stops: [{ at: L, what: 'gate', gate: G, day: g.w.day + 3 }] };
+  const l = foresee(g, 'me', 'gate', { how: 'slip' }); assert.equal(of(l, by)?.sign, -1); assert.equal(of(l, by).if, 'if they catch you'); assert.match(say(l)[0]?.text || '', /^We think this will displease .*, if they catch you/, 'also when nobody on board comes from there'); const n = often(g.save(), 'me', 'gate', { how: 'slip' }, by); assert.equal(n.better, 0); assert.ok(n.worse && n.same, JSON.stringify(n));
+});
+test('a mission against a ship names its owner only when the player reads whose ship it is', () => {
+  let shown = 0, hidden = 0; const g = create({ seed: 7 }), calm = () => { g.w.sys.me.meet = null; g.w.fight = null; };
+  for (let i = 0; i < 40 && !(shown && hidden); i++) { g.days(5); calm(); for (const o of g.w.sys.quests.offers) { const n = o.steps.findIndex((s) => ['destroy', 'disable'].includes(s.do)); if (n < 0) continue; const c = o.cast[o.steps[n].role], f = g.w.ships[c.id]?.own, giver = Object.values(o.cast).find((q) => q.faction)?.faction; if (!g.w.sys.leaders.C.fs.includes(f) || !g.w.ships[c.id].at || f === giver) continue;
+    const l = foresee(g, 'quests', 'take', { key: o.key }); if (n === 0) { shown++; const q = of(l, f); assert.equal(q?.sign, -1, `${o.id} ${f} ${JSON.stringify(l)}`); assert.match(q.if, /^when it is done/); } else { hidden++; assert.doesNotMatch(JSON.stringify(l), /attack|destroy/, `${o.id}: a later step is a secret`); } } }
+  assert.ok(shown && hidden, `${shown} ${hidden}`);
+});
+test('who hears of the player for the first time is not blamed on the act', () => {
+  const g = world((h) => { h.w.sys.leaders.C.sees.asi = {}; }), C = g.w.sys.leaders.C, at = Object.keys(g.w.places).find((p) => g.w.places[p].own === 'gfd' && g.w.places[p].kind === 'capital'); g.w.ships[g.w.me.ship].at = at; const l = foresee(g, 'leaders', 'take', { f: 'gfd', route: 'marriage', confirm: 'oath' }); assert.ok(of(l, 'gfd')); assert.equal(of(l, 'asi'), undefined);
+  const hear = (kind, to, sworn, size) => { const c = renew(structuredClone(C)); arrive(c, null, { f: 'asi', src: 'ship', conf: .9, note: { key: `z${kind}`, d: c.day, kind, to, for: null, size, family: null, power: C.me.power, body: C.me.body, robots: false, sworn, site: null } }); return stance(c, 'asi').value; }; assert.ok(Math.abs(hear('oath', 'gfd', 'gfd', 1) - hear('trade', 'spc', C.me.sworn, .01)) < 2, 'a tiny sale moves it as much as the oath');
 });

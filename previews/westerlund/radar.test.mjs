@@ -1,7 +1,7 @@
 // The two hexagons: true numbers for the own ship, and never more than the player was told about the powers. Run: node --test radar.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js';
-import { policy } from './leaders.js'; import { shipRadar, foeFacts, onScale } from './radar-data.js'; import { factionRadar, SIDES, USUAL } from './radar-powers.js'; import { ship, faction, foeChart } from './radar.js'; import { actOf } from './radar-page.js';
+import { policy } from './leaders.js'; import { shipRadar, foeFacts, newsOf, onScale } from './radar-data.js'; import { factionRadar, SIDES, USUAL } from './radar-powers.js'; import { ship, faction, foeChart } from './radar.js'; import { actOf } from './radar-page.js';
 const fresh = () => { const g = create({ seed: 7 }); g.days(3); return g; }, of = (r, id) => r.spokes.find((q) => q.id === id), mine = (g) => g.w.ships[g.w.me.ship];
 
 test('the ship: six sides with three spokes, each with a number, a measure and a place on the ship', () => {
@@ -28,7 +28,7 @@ test('the powers: old news stays old after the player leaves', () => {
 });
 test('no port: the chart says what to do', () => { const g = fresh(), v = g.view(); assert.match(faction(factionRadar({ ...v, moods: { ...v.moods, here: null, seen: {} } })), /Dock at a port/); });
 test('the act behind a button', () => {
-  assert.deepEqual(actOf('buy|food|50000'), ['trade', 'buy', { good: 'food', kg: 50000 }]); assert.deepEqual(actOf('me|fight'), ['me', 'fight', {}]); assert.equal(actOf('me|repair'), null); assert.equal(actOf('tab|people'), null); assert.equal(actOf(undefined), null);
+  assert.deepEqual(actOf('buy|food|50000'), ['trade', 'buy', { good: 'food', kg: 50000 }]); assert.deepEqual(actOf('me|fight'), ['me', 'fight', {}]); assert.equal(actOf('me|repair'), null); assert.equal(actOf('tab|people'), null); assert.equal(actOf(undefined), null); assert.deepEqual(actOf('gate|slip'), ['me', 'gate', { how: 'slip' }]); assert.equal(actOf('gate|pay'), null);
   assert.deepEqual(actOf(`x|leaders|gift|${encodeURIComponent(JSON.stringify({ f: 'gfd', money: '#gift' }))}`, { gift: '200000' }), ['leaders', 'gift', { f: 'gfd', money: 200000 }]);
 });
 test('a chart takes less than 2 ms', () => {
@@ -58,4 +58,14 @@ test('the enemy: both outlines on one scale, dots and "?" for a guess, nothing m
   const g = fresh(), r = shipRadar(g.w, g.view()), id = Object.keys(g.w.ships).find((k) => g.w.ships[k].own === 'uic' && g.w.ships[k].state !== 'wreck'), truth = onScale(foeFacts(g.w, id), g.view().me.ship.size); for (const k of ['guns', 'plate', 'push', 'eye', 'quiet', 'hands']) assert.ok(truth[k] >= 0 && truth[k] <= 1, k); assert.equal(truth.fuel, null, 'the world has no stores for ships of others');
   const other = foeChart({ name: 'Cold <Harbor>', truth, quality: .8, seed: 'q' }), t = ship(r, { other }), part = t.match(/<g class="other">[\s\S]*?<\/g>/)[0]; assert.equal(part.match(/<line/g).length, 18); assert.equal(other.axes.fuel.sure, false); assert.equal(part.match(/>\?</g).length, r.spokes.filter((q) => !other.axes[q.id].sure).length); assert.match(part, /class="guess"/); assert.doesNotMatch(t, /<Harbor>/); assert.match(t, /Sensors only\./); assert.match(t, /aria-label="Your ship and Cold/); assert.doesNotMatch(t, /data-go/);
   assert.doesNotMatch(ship(r), /class="other"/); assert.equal(ship(r, { other, list: true }).match(/<tr/g).length, 19);
+});
+test('the enemy: two looks with different sensors, or news of different age, do not give the true value', () => {
+  const SEEN = .95, TOLD = .7, off = (c) => .04 + .34 * (1 - c), solve = (a, ca, b, cb) => (b * off(ca) - a * off(cb)) / (off(ca) - off(cb)); let one = 0, two = 0, old = 0, older = 0; const n = 600;
+  for (let i = 0; i < n; i++) { const t = .15 + .7 * rnd(i + .3), eye = (quality) => foeChart({ truth: { guns: t }, quality, seed: `two|${i}` }).axes.guns.value, word = (day) => foeChart({ truth: {}, news: { day, from: 'x', conf: 1, at: { guns: t } }, today: 100, seed: `two|${i}` }).axes.guns.value; const a = eye(.5), b = eye(1), c = word(40), d = word(100); one += Math.abs(b - t); two += Math.abs(solve(a, .5 * SEEN, b, SEEN) - t); older += Math.abs(d - t); old += Math.abs(solve(c, .5 * TOLD, d, TOLD) - t); }
+  console.log(`best look ${(one / n).toFixed(3)}, worked out from two ${(two / n).toFixed(3)}; news ${(older / n).toFixed(3)}, worked out ${(old / n).toFixed(3)}`); assert.ok(two > one, 'sensors'); assert.ok(old > older, 'news');
+});
+test('the enemy: news from the register of the ships is of an older day, and does not know what is true now', () => {
+  const g = fresh(), w = g.w, id = Object.keys(w.ships).find((k) => w.ships[k].own === 'uic' && w.ships[k].state !== 'wreck'), R = { f: 'uic', e: [], s: {} }; w.day = 100; assert.equal(newsOf(w, id), null, 'no register'); w.sys.log = { L: { ships: { [id]: R } } }; assert.equal(newsOf(w, id), null);
+  R.s = { uic: [[95, 'p1', 96]], me: [[100, 'p1', 'uic']] }; assert.equal(newsOf(w, id), null, 'nobody told the player, and what it sees now is no news'); R.s.me.push([70, 'p1', 'uic']); const a = newsOf(w, id); assert.equal(a.day, 70); assert.equal(a.from, 'Reports'); w.ships[id].crew = 1; w.ships[id].wear = .4; assert.deepEqual(newsOf(w, id), a, 'the change of today is not in it');
+  R.e = [[80, 'p2', 'beat', null, 82, 0], [75, 'p2', 'fled', null, 76, 1]]; assert.equal(newsOf(w, id).day, 75, 'the newest one that the player was told'); R.s.me[1] = [90, 'p1', 'uic', w.me.faction, { wear: .4, crew: 1 }]; const b = newsOf(w, id); assert.equal(b.from, 'Your faction'); assert.deepEqual(b.facts, foeFacts(w, id)); R.s.me[1][3] = 'spc'; assert.equal(newsOf(w, id).from, 'spc');
 });
