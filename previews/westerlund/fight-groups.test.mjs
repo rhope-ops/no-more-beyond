@@ -1,0 +1,22 @@
+// Fights of the world with several ships on the real modules: who is in the fight, what each one carries, and what the world hears of each one. node --test fight-groups.test.mjs
+// Plan: docs/tasks/westerlund-takeover.md, block F
+import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { create } from './game-systems.js'; import { fields, grid, content } from './game-hex.js'; import { gather, ready, told, fighter } from './play-world.js'; import { share } from './game-arena.js'; import { Melee } from './melee.js'; import { HULLS } from './intel-data.js';
+const quiet = (g) => Object.keys(g.w.systems).flatMap((y) => fields(g.w, y)).flatMap((f) => grid(g.w, f)).find((k) => content(g.w, k).kind === 'quiet');
+const make = (g, hull, own, at) => g.x('test').ship({ hull, own, at, crew: HULLS[hull].crew.length });
+const battle = (q, S) => new Melee(q.all, { seed: S.seed, at: q.place.at, teams: q.teams, come: q.come, rocks: q.place.rocks, sims: false });
+const turns = (b, n) => { for (let i = 0; i < n; i++) b.turn(b.sides.map(() => [])); };
+
+// ---------- F5: every ship of the list is in the fight, and the world hears of each one
+const lateFight = (own = 'spc', team = 0) => { const g = create({ seed: 14 }), w = g.w, k = quiet(g), foe = make(g, 'exu-P-role1', 'exu', k), late = make(g, 'exu-P-role3', own, k); assert.ok(g.x('test').fight({ sides: [[w.me.ship], [foe]], place: k, late: [{ id: late, team, come: { turn: 2 } }] })); const S = g.setup(fighter), q = ready(S), b = battle(q, S); return { g, w, S, q, b, foe, late, was: b.sides.map(share) }; };
+test('F5 a friend that comes late and is lost: the world hears it, with its owner and who did it', () => {
+  const { g, w, S, b, foe, late, was } = lateFight(); turns(b, 3); assert.ok(b.arrived(b.sides[2])); b.beat(b.sides[2], 'arms', 'late friend is out', 1); b.beat(b.sides[1], 'arms', 'foe is out', 0); b.over ??= { winner: 0, how: 'arms', t: b.t, turn: b.turns };
+  const r = told(b, S, was, g.systems); assert.deepEqual([...r.lost].sort(), [foe, late].sort()); assert.ok(r.ships[late], 'each system reads the late ship');
+  let by = null, end = null; g.hear = (e) => { if (e.kind === 'ship.lost' && e.ship === late) by = e.by; if (e.kind === 'fight.end') end = e; }; g.end(r); assert.equal(w.ships[late].state, 'wreck'); assert.equal(by, 'exu'); assert.ok(end.sides[0].includes(late), 'the event names it on its side'); });
+test('F5 a late ship that the enemy takes belongs to the enemy, and one that never came is not in the fight', () => {
+  const a = lateFight(); turns(a.b, 3); a.b.beat(a.b.sides[2], 'capture', 'taken', 1); a.b.beat(a.b.sides[0], 'arms', 'out', 1); a.b.over ??= { winner: 1, how: 'arms', t: a.b.t, turn: a.b.turns }; const r = told(a.b, a.S, a.was, a.g.systems); assert.deepEqual(r.taken, [a.late]); a.g.end(r); assert.equal(a.w.ships[a.late].own, 'exu');
+  const c = lateFight(); c.b.over = { winner: 1, how: 'arms', t: 5, turn: 0 }; const q = told(c.b, c.S, c.was, c.g.systems); assert.equal(q.lost.includes(c.late), false); assert.deepEqual(q.absent, [c.late]); let e; c.g.hear = (x) => { if (x.kind === 'fight.end') e = x; }; c.g.end(q); assert.equal(e.sides.flat().includes(c.late), false); assert.deepEqual(e.absent, [c.late]); assert.equal(c.w.ships[c.late].state, 'fit'); });
+test('F5 ready() keeps every enemy of the list, and who makes the group applies the cap and tells who stays out', () => {
+  const g = create({ seed: 14 }), w = g.w, k = quiet(g), foes = Array.from({ length: 4 }, () => make(g, 'exu-P-role1', 'pir', k)), late = make(g, 'exu-P-role3', 'spc', k); assert.ok(g.x('test').fight({ sides: [[w.me.ship], foes], place: k, late: [{ id: late, team: 0, come: { turn: 2 } }] })); const S = g.setup(fighter), q = ready(S); assert.equal(q.foes.length, 4); assert.equal(q.all.length, 6); assert.equal(q.all[S.at[late]].hull, 'exu-P-role3', 'the late ship has its own number');
+  const G = gather(w, [[w.me.ship], foes], k); assert.equal(G.sides[1].length, 3); assert.deepEqual(G.absent, [foes[3]]);
+  const h = create({ seed: 14 }), m = quiet(h), l = Array.from({ length: 4 }, () => make(h, 'exu-P-role1', 'pir', m)); assert.ok(h.x('test').fight({ ...gather(h.w, [[h.w.me.ship], l], m), why: 'den' })); assert.deepEqual(h.w.fight.absent, [l[3]]); let e; h.hear = (x) => { if (x.kind === 'fight.end') e = x; }; h.end({ won: 0, lost: l.slice(0, 3) }); assert.deepEqual(e.absent, [l[3]]); assert.equal(h.w.ships[l[3]].state, 'fit'); });

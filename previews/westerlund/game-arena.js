@@ -13,12 +13,13 @@ export function arena(setup, ship, foe = null) {
   return { ...F, ships: ['own', hull], seed: setup.seed, mass: ARMS[hull]?.[cover ? 1 : 0] ?? LEAST, jump: FIRST.jump, enemy: { ...FIRST.enemy, ...(cover && { cover: 'peek', nerve: F.enemy.nerve }) }, ...(cover && { plan: { style: 'full', cover: 'peek' } }), fair: false, ...setup.rules, vary: 0 };
 }
 export const share = (S) => { const l = S.P.filter((p) => p.kind !== 'none'); return Math.round(l.reduce((n, p) => n + (p.ok ? p.hurt * .5 : 1), 0) / Math.max(1, l.length) * 1000) / 1000; };
+// every ship of the fight: both lists, then who comes late. slot: its number in the battle
+export function roster(setup) { const l = []; setup.sides.forEach((L, side) => L.forEach((q) => l.push({ q, id: q.id, side, hull: q.ship.hull, slot: setup.at?.[q.id] ?? l.length }))); for (const q of setup.late || []) if (q?.ship) l.push({ q, id: q.id, side: (q.team ?? 0) === 0 ? 0 : 1, late: true, hull: q.ship.hull, slot: setup.at?.[q.id] ?? l.length }); return l; }
 // b: the finished battle. 'leaves' and 'breaks off': that ship is gone, not lost. left: all that lies in the hex now, for content.left of the next fight there. A lost ship has the id that it has in the world
 export function result(b, setup, was = [0, 0]) {
   if (b.many) {
     const o = b.over || { winner: null, how: 'time' }, r = { won: o.winner ?? null, how: o.how, lost: [], fled: [], taken: [], hurt: {}, dead: {}, ships: {}, ammo: {} };
-    const entries = [];
-    setup.sides.forEach((l, side) => l.forEach((q) => entries.push({ id: q.id, side, hull: q.ship.hull, slot: setup.at?.[q.id] ?? entries.length })));
+    const entries = roster(setup).filter((e) => { const S = b.sides[e.slot], here = !e.late || !S || !!S.end || b.arrived(S); if (!here) (r.absent ??= []).push(e.id); return here; }); // who did not come before the end has no part in it
     const bySlot = new Map(entries.map((e) => [e.slot, e]));
     for (const e of entries) {
       const S = b.sides[e.slot]; if (!S) continue;

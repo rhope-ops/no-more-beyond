@@ -9,7 +9,7 @@ import { dress } from './intel.js';
 import { PARTS } from './parts.js';
 import { dataOf, isOurs } from './join-yard.js';
 import { cls } from './game-map.js';
-import { arena, result } from './game-arena.js';
+import { arena, result, roster } from './game-arena.js';
 import { looks } from './game-core.js';
 import { jump } from './play-choice.js';
 import { aftermath } from './adrift.js';
@@ -41,6 +41,8 @@ export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
       if (S.at === place || (myHex && S.at != null && hexAt(w, id) === myHex)) foe.push(id);
     }
   }
+  // More enemies than the player can meet: the rest stays out, and the fight tells who
+  const absent = foe.splice(cap);
   // Nearby friendly ships (same faction, same field, different hex) can arrive late on turn 2
   const late = [];
   const allyFac = w.me?.faction;
@@ -48,12 +50,12 @@ export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
     for (const id of Object.keys(w.ships)) {
       if (late.length >= maxLate) break;
       const S = w.ships[id];
-      if (!S || S.own !== allyFac || S.state !== 'fit' || own.includes(id) || foe.includes(id)) continue;
+      if (!S || S.own !== allyFac || S.state !== 'fit' || own.includes(id) || foe.includes(id) || absent.includes(id)) continue;
       const h = S.at != null ? hexAt(w, id) : null;
       if (h && fieldOf(h) === myField && h !== myHex) late.push({ id, team: 0, come: { turn: 2 } });
     }
   }
-  return { sides: [own, foe], late, place };
+  return { sides: [own, foe], late, place, ...(absent.length && { absent }) };
 }
 // TEST OPTION ONLY: default is now false (replaced by danger.js profile by class & place).
 export const SOFT_ENEMIES = false;
@@ -121,13 +123,11 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   const total = setup.sides.reduce((n, l) => n + l.length, 0) + late.length;
   const dangerInfo = !soft ? setup.danger : null;
   if (total > 2) {
-    const maxFoes = setup.sides[0].length + 2;
-    const foeEntries = setup.sides[1].length > maxFoes ? setup.sides[1].slice(0, maxFoes) : setup.sides[1];
-    const arenaSetup = foeEntries.length === setup.sides[1].length ? setup : { ...setup, sides: [setup.sides[0], foeEntries] };
+    const foeEntries = setup.sides[1];
     const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
     const foes = foeEntries.map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
-    const place = arena(arenaSetup, owns, foes);
-    if (arenaSetup !== setup && arenaSetup.at) setup.at = arenaSetup.at;
+    const place = arena(setup, owns, foes);
+    late.forEach((q, i) => { setup.at[q.id] = owns.length + foes.length + i; });
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
     const shareK = foes.length > 0 ? Math.min(1, owns.length / foes.length) : 1;
     const perFoeMass = soft && foes.length > 0 ? place.mass * (owns.length / foes.length) : place.mass;
@@ -162,8 +162,7 @@ export function told(b, setup, was, systems) {
   if (after) r.after = { adrift: after.adrift.map(({ name, what, ...q }) => ({ ...q, ...(name != null && { name }), ...(what != null && { what }) })), food: after.food, growth: after.growth, deeds: after.deeds, minutes: after.minutes };
   if (b.many) {
     const ships = {};
-    const entries = [];
-    setup.sides.forEach((l, side) => l.forEach((q) => entries.push({ q, side, slot: setup.at?.[q.id] ?? entries.length })));
+    const entries = roster(setup).filter((e) => !r.absent?.includes(e.id));
     for (const { q, side, slot } of entries) {
       const S = b.sides[slot]; if (!S) continue;
       const other = entries.find((e) => e.side !== side) || entries[0];
