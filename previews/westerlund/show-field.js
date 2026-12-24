@@ -332,7 +332,8 @@ class Fight {
   renderOffers() {
     if (this.offersEl) { this.offersEl.remove(); this.offersEl = null; }
     if (!this.done || !this.panel?.el || !this.b?.out) return;
-    const live = this.b.out.filter((p) => p.side !== 0 && (p.alive || p.is === 'taken'));
+    const myTeam = this.b.sides[0]?.team ?? 0;
+    const live = this.b.out.filter((p) => (this.b.sides[p.side]?.team ?? p.side) !== myTeam && (p.alive || p.is === 'taken'));
     if (!live.length) return;
     const fleet = this.b.sides[0].ship.own || this.b.sides[0].ship.fleet;
     const list = offers(live, fleet);
