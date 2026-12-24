@@ -232,7 +232,7 @@ L.map(([, p]) => p.name).slice(0, 3).join(', '), 'sm ctr dim', '#97a2a9'); seenA
 
 A Reach ship shows its real kills, a ship of the Spacers Guild the ships it robbed. `join-ships.js` gives `kills`, `robbed` and `name` to each ship of a fight.
 
-In a fight each ship has a model of its own (`hull()` in `show-damage-kit.js`), so two ships of one hull show different marks. The view before a fight shows a copy that shares its material with the kept model, but only one ship stands there, and `marked()` paints or cleans it each time.
+In a fight each ship has a model of its own (`hull()` in `show-damage-kit.js`), so two ships of one hull show different marks. The view before a fight shows a copy that shares its material with the kept model, but only one ship stands there, `marked()` paints or cleans it, and the model is cleaned when the view closes.
 
 ### `previews/westerlund/livery.js`
 Why: one place that decides who shows marks. A model is used again for another ship, so a ship without marks is cleaned.
@@ -290,7 +290,18 @@ import { station } from './game-models.js';
 New:
 ```js
 import { station } from './game-models.js';
-import { marked } from './livery.js';
+import { marked, bare } from './livery.js';
+```
+
+### `previews/westerlund/game-look.js`
+Why: the kept model must not take the marks into another scene. A wreck in a fight can be a copy of the same model.
+Old:
+```js
+dispose() { sky.free(); S.free(); } }; return api;
+```
+New:
+```js
+dispose() { if (o.ship && main[0]?.model) bare(main[0].model); sky.free(); S.free(); } }; return api;
 ```
 
 ### `previews/westerlund/game-look.js`
