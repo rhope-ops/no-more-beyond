@@ -17,11 +17,14 @@ const pickFoes = (g, n) => Object.keys(g.w.ships).filter((s) => g.w.ships[s].own
 test('gather() includes own second ship, hired escort, meeting group, and nearby late friend', () => {
   const g = create({ seed: 5 });
   const w = g.w, me = w.me.ship, at = w.me.at, myHex = hexAt(w, me), myField = fieldOf(myHex);
-  const pool = pickFoes(g, 5);
-  // Make pool[0] own second ship at same place, pool[1] hired escort elsewhere
+  const pool = pickFoes(g, 6);
+  // Make pool[0] own second ship at same place, pool[1] hired escort beside the player, pool[5] an escort in another hex
   w.ships[pool[0]].own = 'me'; w.ships[pool[0]].at = at;
-  w.ships[pool[1]].own = 'me'; w.ships[pool[1]].at = null;
+  w.ships[pool[1]].own = 'me'; w.ships[pool[1]].at = at;
   w.sys.crew.captains[pool[1]] = { do: 'escort', name: 'Escort' };
+  const far = Object.keys(w.places).find((p) => hexAt(w, p) !== myHex);
+  w.ships[pool[5]].own = 'me'; w.ships[pool[5]].at = far;
+  w.sys.crew.captains[pool[5]] = { do: 'escort', name: 'Far escort' };
   // Make pool[2] an extra pirate ship at same place for meeting n=2
   const foe0 = pool[2];
   w.ships[foe0].own = 'pir'; w.ships[foe0].at = at;
@@ -34,7 +37,8 @@ test('gather() includes own second ship, hired escort, meeting group, and nearby
   const out = gather(w, [[me], [foe0]], at);
   assert.ok(out.sides[0].includes(me), 'player included');
   assert.ok(out.sides[0].includes(pool[0]), 'own second ship at same place included');
-  assert.ok(out.sides[0].includes(pool[1]), 'hired escort travels with player');
+  assert.ok(out.sides[0].includes(pool[1]), 'hired escort beside the player joins');
+  assert.ok(far && !out.sides[0].includes(pool[5]) && !(out.late || []).some((q) => q.id === pool[5]), 'an escort in another hex does not join');
   assert.ok(out.sides[1].includes(foe0) && out.sides[1].includes(pool[3]), 'meeting group joins');
   if (otherPlace) assert.ok(out.late.some((q) => q.id === pool[4] && q.come.turn === 2), 'nearby friend arrives late on turn 2');
 });

@@ -47,24 +47,31 @@ Measured, **not in the code yet**: Golden Federation small 59, large 63, Soverei
 - A new salvager costs a faction 4,000 t of plate and 3,600 credits. A den pays 60 % for goods. A ransom ends on day 12. Thanks for a carried person: 4.
 - Hide or fly on: with a real find behind the fight, "fly on" is almost never the best choice. The goal of 20 % is missed there.
 
-## Tests that ask for old rules (they are red; the Maintainer decides)
+## The 14 red test files (repaired 2026-12-24, with the yes of the Maintainer: "yes, change the red tests")
 
-| Test | Why it is red | Recommendation |
+| Test | What was wrong | What changed |
 |---|---|---|
-| game-life 3, pirates-deals 5, w5-amnesty 2, melee-world 1, g7-join 1, leaders-great AG-D4, play-world 7 and 11 | They ask for rules that the repairs changed on order: no share after a take, no amnesty without a meeting, friends must be there, the ship travels to a battle, enemies are not soft | Write them for the new rules |
-| join-story 19, join-economy 17 | The test sets up a state that the game does not make | Correct the setup |
+| game-life 3, pirates-deals 5, w5-amnesty 2, melee-world 1, g7-join 1, leaders-great 10, play-world 7 and 11 | They asked for old rules | They check the new rules and, where an action was closed, that it is refused |
+| join-story 19 | The crew got no pay for two years and took the ship | The player has money |
+| join-economy 17 | The hold of the first ship is smaller than what the port sells in a day | The ship is emptied and buys again until the port sells no more |
+| join-supply 3 | World 11: no port in reach lets the player dock. This hid a real fault in world 12: pirates took the air and water out of the tanks of the crew as payment | The player calls the tow that the game offers, at most 3 times in the 20 worlds together. The game is repaired: only cargo is a payment (`facts` in join-pirates.js, new test in pirates-deals) |
+| join-leaders 12 | Limit of 20 ms for the longest day; GitHub measured 24.8 ms | Limit of 30 ms |
+| melee 1 | The stored fights had the ship levels from before the balance pass | Stored again: 17 of 59 fights changed |
+| fix-w2-salvagers 1 | The count did not know salvage ships that pirates took | Ships that were taken are left out |
+| fix-w4-station 2 | The one pirate ship of the test was gone early | A new pirate ship comes |
+
+## Tests that are green but can turn red with other worlds (not changed; the Maintainer decides)
+
+| Test | Why | Recommendation |
+|---|---|---|
 | join-lost 1 (green now, with other worlds; it can turn red again) | The player of the test (`story-real.mjs`) has no money and flies between two ports for 1,500 days; it never takes the work that the port offers. With work, the campaign ends (day 2,301) | Let the player of the test work when it has no money |
 | join-story 1 and 4 (green now, with other worlds; it can turn red again) | The player of the test never buys food; the crew is hungry and takes the ship (day 845). Test 4 needs an event of test 1 | Fill the stores in the test |
 | join-economy 35 (green since farms make 5 % more food) | One world of 8 has a famine of 254 days. Over 20 worlds: .72 % of the days are hungry or dark now, .44 % before; a time over 120 days in 1 world of 20, now and before. Cause: farms make only 3 % more than all people eat, and in that world the Spacers Guild keeps 40,000 t while three factions have none | Next balance pass: more food, or a limit to what one faction keeps back |
 | pirates-talk 2 (green now, with other worlds; it can turn red again) | "Bluff" must be the best answer in 10 % of the talks: 8 % in its 20 worlds, 14 % over 60 worlds | Use 60 worlds |
 | intel-pair 8 (green now, with other worlds; it can turn red again) | The ASI must use 5 doctrines in 5 wars: 4, 6 and 4 in three groups of 5 wars (before: 6, 5, 5); over 15 wars it uses all 6, now and before | Use 15 wars |
 | join-leaders 28 | It compares only 4 seeds; over 24 seeds the value is 1.55, asked is 1.4 | Use 12 seeds |
-| join-leaders 12, join-pirates 1 (12 is red on GitHub at 997f503f, green before) | Time limits of 20 and 40 ms; 13 to 22 and 44 to 46 ms measured, before the repairs too | Measure on the GitHub computer, then set the limit |
-| melee 1 | It compares 59 stored fights with the fights of now. The balance pass changed the levels of the ships on purpose, so each fight with such a ship has another end | Store the fights again: `node melee-old.mjs write` |
-| fix-w2-salvagers 1 | In world 2 pirates take a salvage ship on day 390 and sell its plate in another port. That is right; the count of the test does not know ships that were taken | Leave out ships that were taken |
-| fix-w4-station 2 | The one pirate ship of the test is gone early, so the test sees 3 demands without a guard and 2 with one; it asks for more than 5 without | Let a new pirate ship come when the first is gone |
-| join-supply 3 | In world 11 the player of the test sits between two places of The Congress that do not let it dock, with 4 kg of nevenite. The game offers a tug to a free port (6,000 credits, 12 days, tried: it arrives). The player of the test never calls it | Let the player of the test call the tug when no port that it can reach takes it |
+| join-pirates 1 (not red on GitHub) | A time limit of 40 ms; 44 to 46 ms measured on a slower computer | Measure on the GitHub computer, then set the limit |
 
 ## Not checked
 
-A real graphics card, Firefox, a long game by a person, and the sound of the game page (it has none yet).
+A real graphics card, Firefox, a long game by a person, and how the sound of the game page is to hear (it is measured only).

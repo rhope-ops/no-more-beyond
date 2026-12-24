@@ -40,10 +40,17 @@ test('W5b: betray leads group into a fight with that faction and other groups he
   const { g, w, my, q1, q2 } = readyTwoGroups(3);
   w.ships[w.me.ship].at = w.me.at = w.ships[q1.lead].at;
   q2.knows.player = 2;
+  // nobody of that faction is here: there is nobody to betray the group to, and nothing changes
+  const here = hexAt(w, q1.lead);
+  for (const id in w.ships) if (w.ships[id].own === 'exu' && w.ships[id].at != null && hexAt(w, id) === here) w.ships[id].at = w.sys.war.home.exu;
+  const none = g.act('pirates', 'amnesty', { group: q1.id, faction: 'exu', how: 'betray' });
+  assert.equal(none.ok, false, 'a betrayal needs ships of that faction here');
+  assert.ok(!q1.betrayed && q2.heardBetrayal == null && q2.knows.player === 2, 'a refusal changes nothing');
+  g.x('test').ship({ hull: 'exu-P-role1', own: 'exu', at: w.ships[q1.lead].at, crew: 12 }); g.drain();
   const hadLog = g.log.length;
   const a = g.act('pirates', 'amnesty', { group: q1.id, faction: 'exu', how: 'betray' });
   assert.ok(a.ok, a.why);
-  assert.ok(a.clashed || q1.betrayed, 'betray must lead group into a fight with the faction');
+  assert.ok(a.clashed && q1.betrayed, 'betray must lead group into a fight with the faction');
   const events = g.log.slice(hadLog);
   assert.ok(events.some((e) => e.kind === 'crime' && e.by === 'pir' && e.victim === 'exu') || events.some((e) => e.kind === 'fight.end'), 'fight/clash event recorded');
   assert.ok(q2.heardBetrayal != null, 'other pirate groups must hear of the betrayal');
