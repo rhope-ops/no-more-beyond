@@ -33,3 +33,14 @@ test('in each new room people, waiting places, couches, the way and the eye are 
     (d.ride || []).forEach((p, i) => { for (const e of [-.4, 0, .45]) free(`couch ${i}`, p.p[0] + e, p.p[1], [.45, .9], .27); }); const lie = [...(d.ride || []), ...d.posts.filter((p) => p.do === 'sit')].map((p) => p.p); lie.forEach((a, i) => lie.slice(i + 1).forEach((b) => { if (Math.abs(a[0] - b[0]) < 1 && Math.abs(a[1] - b[1]) < .76) wrong.push(`${n}: two couches in one place, ${a} and ${b}`); })); for (let x = -d.L / 2 + .9; x < d.eye[0] - .6; x += .6) free('the way', x, d.aisle, [.5, 1.0, 1.5], .16); free('the eye', d.eye[0], d.eye[2], [d.eye[1]], .12); }
   assert.deepEqual(wrong, []);
 });
+test('no closed sheet of a room shows its inside, and no flat round one looks down', async () => { // this was wrong three times: coats with a black body, pools and food that nobody saw
+  const { DESIGNS } = await import('./hub-room.js'), { Form } = await import('./hub-room-kit.js'), make = Form.prototype.sheet, wrong = []; let room = '';
+  Form.prototype.sheet = function (fn, nu, nv, m, o = {}) {
+    const G = (i, j) => fn(i / nu, j / nv), near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6, every = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i)).every(Boolean);
+    if (!o.two && (every(nv, (j) => near(G(0, j), G(nu, j))) || every(nu, (i) => near(G(i, 0), G(i, nv))))) {
+      const all = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) all.push(G(i, j)); const c = [0, 1, 2].map((k) => all.reduce((a, p) => a + p[k], 0) / all.length), size = [0, 1, 2].map((k) => Math.max(...all.map((p) => p[k])) - Math.min(...all.map((p) => p[k]))); let out = 0, up = 0;
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [a, b, e, f] = [G(i, j), G(i + 1, j), G(i + 1, j + 1), G(i, j + 1)], u = [0, 1, 2].map((k) => e[k] - a[k]), v = [0, 1, 2].map((k) => f[k] - b[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; up += n[1]; out += [0, 1, 2].reduce((s, k) => s + n[k] * ((a[k] + b[k] + e[k] + f[k]) / 4 - c[k]), 0); }
+      if (size[1] < .3 * Math.min(size[0], size[2]) ? up < 0 : out < 0) wrong.push(`${room}: a sheet of ${size.map((q) => q.toFixed(2)).join(' x ')} m`);
+    } return make.call(this, fn, nu, nv, m, o); };
+  try { for (const [n, d] of Object.entries(DESIGNS)) { room = n; const f = new Form(d.seed || 7); for (const b of d.build) b(f); } } finally { Form.prototype.sheet = make; } assert.deepEqual(wrong, []);
+});
