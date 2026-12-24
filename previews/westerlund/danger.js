@@ -2,7 +2,8 @@
 // Pure: no drawing, no Math.random/Date, never invents threats that are not in the world.
 import { chance, might } from './intel.js';
 import { STRENGTH } from './strength.js';
-import { HULLS, NAMES } from './intel-data.js';
+import { PARTS } from './parts.js';
+import { HULLS, NAMES, LOOK } from './intel-data.js';
 import { hexAt, fieldOf, apart } from './game-hex.js';
 import { rel } from './game-core.js';
 
@@ -23,6 +24,9 @@ export const DANGER = {
     foe: [9000, 12000],
   },
 };
+
+// Who sees whom first. bare, broken: a ship without a sensor looks with its gun sights, one with a broken sensor hardly (as look() in battle.js). thin: share of the sight that full dust takes (as spot() in intel.js). sun: W for each m2 of a side in the light, len x len / 4 (law: 1361 W, a third goes back). clear: m of free sight between rocks, per: so many rocks halve it. luck: a sun or a rock behind one ship helps or hides it, up to so many times. band: so many times farther is "first"
+export const SIGHT = { bare: .94, broken: .22, thin: .8, sun: 110, clear: 90000, per: 6, luck: 2.5, band: 1.2 };
 
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0);
 const toEntry = (w, id) => {
@@ -184,8 +188,8 @@ export function enemyProfile(w, foeId, place) {
   return { cls, zone, level: p.level, mass: p.mass, wear: p.wear, label, where };
 }
 
-// Sensor-gated sign of enemy strength shown before the choice. Does not leak exact hidden stats.
-export function strengthSign(ownShip, foeShip, profile, { sensorQuality = 0.7 } = {}) {
+// The sign of the strength of the enemy, before the choice. It leaks no exact numbers. own, foe: how many ships on each side. quality: how good the sensors of the player see (sightOf)
+export function strengthSign(ownShip, foeShip, profile, { quality = .7, own = 1, foe = 1 } = {}) {
   const ownSize = ownShip ? (HULLS[ownShip.hull]?.cls ?? ownShip.cls ?? 0) : 0;
   const foeSize = foeShip ? (HULLS[foeShip.hull]?.cls ?? foeShip.cls ?? 0) : 0;
   const ownWear = ownShip?.wear || 0;
@@ -194,29 +198,32 @@ export function strengthSign(ownShip, foeShip, profile, { sensorQuality = 0.7 } 
   const foeMass = profile?.mass ?? 1;
   const foeLevel = profile?.level ?? 2;
   const levelK = foeLevel >= 4 ? 5 : 1 + (foeLevel - 1) * .22;
-  const rawRatio = ((1 + foeSize * 1.4) * (0.35 + 1.9 * foeMass) * levelK * (1 - foeWear * .4)) / Math.max(.2, ownPower);
-  // Sensor uncertainty: lower sensor quality blurs boundary slightly in the wording without inventing fake threats
-  const ratio = Math.round(rawRatio * (sensorQuality >= .8 ? 20 : 10)) / (sensorQuality >= .8 ? 20 : 10);
+  const rawRatio = ((1 + foeSize * 1.4) * (0.35 + 1.9 * foeMass) * levelK * (1 - foeWear * .4)) / Math.max(.2, ownPower) * foe / own;
+  const step = quality >= .8 ? 20 : quality >= .5 ? 10 : 4, ratio = Math.round(rawRatio * step) / step; // bad sensors give a rough word, never an invented threat
   const sign = ratio > 2.0 ? 'Overwhelming' : ratio > 1.25 ? 'Dangerous' : ratio >= .75 ? 'Well matched' : 'Worn and light';
   const bits = [];
+  if (foe > 1) bits.push(`${foe} ships against ${own}`);
   if (profile?.where) bits.push(profile.where);
   if (profile?.label) bits.push(profile.label);
   if (foeWear >= .2) bits.push('worn hull');
   else if (foeMass <= .35) bits.push('lightly armed');
   else if (foeMass >= .95 && (profile?.cls === 'patrol' || profile?.cls === 'war')) bits.push('full strength');
-  return { sign, why: bits.join(', '), band: ratio > 2.0 ? 'over' : ratio > 1.25 ? 'high' : ratio >= .75 ? 'even' : 'low' };
+  return { sign, why: bits.join(', '), quality, band: ratio > 2.0 ? 'over' : ratio > 1.25 ? 'high' : ratio >= .75 ? 'even' : 'low' };
 }
 
-// Start distance from who saw whom first (sensors, size, heat/low-gas, dust/cover).
-export function startDistance(ownShip, foeShip, place, { seed = 1, dust = false, rocks = 0 } = {}) {
-  const ownSize = ownShip ? (HULLS[ownShip.hull]?.cls ?? ownShip.cls ?? 0) : 0;
-  const foeSize = foeShip ? (HULLS[foeShip.hull]?.cls ?? foeShip.cls ?? 0) : 0;
-  const ownSight = 1 + (ownShip?.mods?.some((m) => /sensor/i.test(m)) ? .35 : 0) + foeSize * .35 + (foeShip?.hold?.gas <= 0 ? .2 : 0) - (dust ? .3 : 0) - (rocks > 3 ? .15 : 0);
-  const foeSight = 1 + (foeShip?.mods?.some((m) => /sensor/i.test(m)) ? .35 : 0) + ownSize * .35 + (ownShip?.hold?.gas <= 0 ? .2 : 0) - (dust ? .3 : 0) - (rocks > 3 ? .15 : 0);
-  const diff = ownSight - foeSight;
-  const first = diff > .2 ? 'me' : diff < -.2 ? 'foe' : 'both';
-  const [lo, hi] = DANGER.dist[first];
-  const d = Math.round(lo + (hi - lo) * frac(`dist/${seed}/${place}/${ownShip?.id || 'a'}/${foeShip?.id || 'b'}`));
-  const reason = first === 'me' ? 'you saw them first' : first === 'foe' ? 'they saw you first' : 'spotted at the same time';
-  return { d, first, reason };
+// The sight of a ship of the fight, from its own parts: those of its hull and those of its modules. The same for both sides. place: { dust: 0 to 1, rocks: how many }
+// eye: m at which it sees a ship that gives off LOOK.warm. glow: W that it gives off, by its reactors (ice in place of radiators keeps them) and by its size in the sun. clear: m of free sight. quality: 0 to 1, for the sign
+export function sightOf(ship, { dust = 0, rocks = 0 } = {}) {
+  let eye = 0, any = false, heat = 0, ice = false; const tech = ship.level || 1, thin = 1 - SIGHT.thin * Math.min(1, Math.max(0, dust));
+  for (const p of ship.parts) { const works = p.kind !== 'none' && !(p.worn >= 1); if (p.kind === 'sensor') { any = true; if (works) eye = Math.max(eye, PARTS[p.part]?.sees || PARTS.sensor.sees); } else if (p.kind === 'reactor' && works) heat += (PARTS[p.part]?.heat || 0) * (p.share ?? 1); else if (p.kind === 'cold') ice = true; }
+  const far = eye || PARTS.sensor.sees * (any ? SIGHT.broken : SIGHT.bare), len = ship.len || 100;
+  return { eye: far * thin * Math.sqrt(tech), glow: heat * tech * 1e6 * (ice ? .04 : 1) + SIGHT.sun * len * len, clear: SIGHT.clear * thin / (1 + rocks / SIGHT.per), quality: Math.min(1, .7 * Math.cbrt(far / PARTS.sensor.sees)) * (.6 + .4 * thin) };
+}
+// m at which one side sees the other: its best eye, and the ship of the other side that shows most
+export function firstSight(own, foes, place = {}) { let eye = 0, glow = 0, clear = SIGHT.clear; for (const s of own) { const q = sightOf(s, place); eye = Math.max(eye, q.eye); clear = q.clear; } for (const s of foes) glow = Math.max(glow, sightOf(s, place).glow); return { free: eye * Math.sqrt(glow / LOOK.warm), clear }; }
+// Where the fight starts: who saw whom first. own, foes: the ships of the fight with their parts. at: the place in the world, for the dice
+export function startDistance(own, foes, { seed = 1, at = '', dust = 0, rocks = 0 } = {}) {
+  const place = { dust, rocks }, luck = (who) => SIGHT.luck ** (2 * frac(`${who}/${seed}/${at}`) - 1), A = firstSight(own, foes, place), B = firstSight(foes, own, place), me = Math.min(A.clear, A.free * luck('me')), foe = Math.min(B.clear, B.free * luck('foe'));
+  const first = me > foe * SIGHT.band ? 'me' : foe > me * SIGHT.band ? 'foe' : 'both', [lo, hi] = DANGER.dist[first], d = Math.round(lo + (hi - lo) * frac(`dist/${seed}/${at}`));
+  return { d, first, reason: first === 'me' ? 'you saw them first' : first === 'foe' ? 'they saw you first' : 'spotted at the same time' };
 }

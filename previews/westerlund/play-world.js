@@ -13,7 +13,8 @@ import { arena, result, roster } from './game-arena.js';
 import { looks } from './game-core.js';
 import { jump } from './play-choice.js';
 import { aftermath } from './adrift.js';
-import { fieldOf, hexAt } from './game-hex.js';
+import { fieldOf, hexAt, content } from './game-hex.js';
+import { sightOf, startDistance, strengthSign } from './danger.js';
 // Gather all ships for a world meeting: own second ships & escorts travel with the player, meeting group joins, nearby friends arrive late.
 export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
@@ -94,6 +95,7 @@ function applyStartDist(place, start, teams) {
   if (!start?.d || !Array.isArray(place?.at) || place.at.length < 2) return;
   const x0 = place.at[0][0], firstFoe = teams ? teams.findIndex((t) => t !== 0) : 1;
   if (firstFoe < 1 || !place.at[firstFoe]) return;
+  place.startNote = start.reason;
   const cur = Math.abs(place.at[firstFoe][0] - x0);
   if (!(cur > 100)) return;
   const dx = (start.d - cur) * Math.sign(place.at[firstFoe][0] - x0 || 1);
@@ -113,8 +115,14 @@ function applyStartDist(place, start, teams) {
       return { ...rk, balls: rk.balls.map(([bx, by, bz, br]) => [bx + dx, by, bz, br]) };
     });
   }
-  place.startNote = start.reason;
 }
+// who sees whom first gives the distance, and the sensors of the player say how exact the sign is. Here, because the parts and the rocks are known only now
+function meetAt(setup, place, owns, foes, teams) {
+  const { dust = 0, foes: P } = setup.danger, rocks = place.rocks?.length || 0, id = setup.sides[1][0].id; applyStartDist(place, startDistance(owns, foes, { seed: setup.seed, at: setup.place, dust, rocks }), teams);
+  place.dangerSign = strengthSign(owns[0], foes[0], P?.[id], { quality: Math.max(...owns.map((s) => sightOf(s, { dust, rocks }).quality)), own: owns.length, foe: foes.length });
+}
+// the sight of a ship of the world as it is now, with the damage of its last fight. For the sign before a fight
+export function sightNow(w, id) { const S = w.ships[id], E = w.sys.damage?.ships?.[id], k = hexAt(w, id), ship = fighter(S); return sightOf(E && fits(E, S) ? apply(ship, kept(E, S)) : ship, { dust: k ? content(w, k).dust : 0 }); }
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
@@ -134,15 +142,13 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
     const all = [...owns, ...tamedFoes, ...lateShips];
     const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1), ...late.map((q) => q.team ?? 0)];
     const come = late.length ? [...owns.map(() => null), ...tamedFoes.map(() => null), ...late.map((q) => q.come || null)] : null;
-    if (dangerInfo?.start) applyStartDist(place, dangerInfo.start, teams);
-    if (dangerInfo?.sign) place.dangerSign = dangerInfo.sign;
+    if (dangerInfo) meetAt(setup, place, owns, tamedFoes, teams);
     return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams, ...(come && { come }) };
   }
   const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(setup, own, enemy);
   if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
   const foeOut = soft ? tame(enemy, place.mass, true) : equip(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, 1);
-  if (dangerInfo?.start) applyStartDist(place, dangerInfo.start, null);
-  if (dangerInfo?.sign) place.dangerSign = dangerInfo.sign;
+  if (dangerInfo) meetAt(setup, place, [own], [foeOut], null);
   return { place, own, foe: foeOut };
 }
 // all that the world hears: the result, what each system reads in the battle, and the nevenite of an escape, as the screen said it
