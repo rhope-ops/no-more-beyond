@@ -83,3 +83,4 @@ Cleared 2026-12-24, about 3:50 PM Central, because the cards changed:
 Still open from 3:26 to 3:37 PM: `el-scales-c1`, `el-surge-a1`, `el-surge-c1`, `pend-draft-gfd-R-role9`. `pend-hub-2`: three of ten bridges are on the tab.
 - `pend-bridge-mma`: "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (the card is gone; the new inside comes)
 - `pend-demi-names-2`: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." (the card is gone; all names change)
+- `pend-bridge-spc`: "mmm, a little silly. they love these reminders of home but not they're plant cultists." (the card is gone; a new room comes)
