@@ -4,15 +4,51 @@ import { DARK, X4, at, after, pulse, alloy, cut, turned, join, many, voyage } fr
 
 // the light of a far part of the galaxy: a bright band with dust in front of it
 const CORE = (n, warm, cold) => `vec4 at(vec3 d){vec3 n=normalize(vec3(${n}));float l=dot(d,n)+.10*(fbm(d*2.4+2.)-.5);float f=fbm(d*3.+1.4*fbm(d*2.+6.)),b=exp(-l*l*22.),w=exp(-l*l*4.);float g=pow(max(-d.z*.92+.1,0.),5.);vec3 c=vec3(.004,.006,.010)+${cold}*w*(.30+.9*smoothstep(.36,.66,f));c+=${warm}*b*(.05+.55*g)*(.2+1.1*f*f);c*=1.-.86*smoothstep(.49,.60,fbm(d*5.+f*2.)+.05*b)*smoothstep(.5,.0,abs(l))*.9;return vec4(c,1.);}`;
-const X = V(), Y = V(), Z = V(), p = V(), q = new THREE.Quaternion(), s = V(1, 1, 1), M = new THREE.Matrix4(), AZ = V(0, 0, 1), C1 = new THREE.Color();
+const X = V(), Y = V(), Z = V(), p = V(), q = new THREE.Quaternion(), s = V(1, 1, 1), M = new THREE.Matrix4(), AZ = V(0, 0, 1);
+
+// ---------- the way between two gates of c2: a long bent throat. The sky of both ends is folded round its wall, and clouds of light hang in front of it. One screen, one shader: a ray goes along the way until it meets the wall
+const BENDS = (S, L, o) => { const e = at(S, 900, 5200) * at(L - S, 700, 5200); o.x = e * (760 * Math.sin(S * .00061 + .6) + 260 * Math.sin(S * .00137)); o.y = e * (520 * Math.sin(S * .00049 + 2.1) + 240 * Math.sin(S * .00118 + 1.)); return o; };
+const THROAT = `uniform float uSt,uL,uEn,uTi,uGo;uniform vec4 uQ;uniform vec3 uCa,uCb;
+float es(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+vec2 way(float S){return es((S-900.)/4300.)*es((uL-S-700.)/4500.)*vec2(760.*sin(S*.00061+.6)+260.*sin(S*.00137),520.*sin(S*.00049+2.1)+240.*sin(S*.00118+1.));}
+vec2 mid(float w){return way(uSt+w)-uQ.xy-uQ.zw*w;}
+// from the wall: less than 0 is inside. The throat is not round: folds go along it and turn
+float gap(vec2 q,float w){float S=uSt+w,l=length(q)+1e-4,a=S*.0011,b=S*.0019;vec2 u=q/l,v=vec2(cos(a)*u.x-sin(a)*u.y,sin(a)*u.x+cos(a)*u.y),z=vec2(cos(b)*u.x+sin(b)*u.y,cos(b)*u.y-sin(b)*u.x);return l-430.*(1.+.14*sin(S*.0021)+.06*v.x*(4.*v.x*v.x-3.)+.09*(z.x*z.x-z.y*z.y)+.04*sin(v.y*4.+S*.0043)*v.x)-900.*exp(-max(uEn-w,0.)/260.);}
+vec4 throat(vec3 d,float t){vec3 o=cameraPosition;float a=t*.8,fa=-1.,f=-1.,w=0.;bool hit=false;
+ for(int i=0;i<38;i++){vec3 P=o+d*t;w=-P.z;if(w>uEn)break;f=gap(P.xy-mid(w),w);if(f>0.){hit=true;break;}a=t;fa=f;t*=1.16;}
+ if(!hit){return vec4(w>uEn?0.:-1.);}
+ float b=t;for(int i=0;i<4;i++){float m=mix(a,b,clamp(fa/(fa-f),.06,.94));vec3 P=o+d*m;w=-P.z;float g=gap(P.xy-mid(w),w);if(g>0.){b=m;f=g;}else{a=m;fa=g;}}
+ t=mix(a,b,fa/(fa-f));vec3 P=o+d*t;w=-P.z;return vec4(normalize(P.xy-mid(w)),w,t);}
+float dots(vec2 g,float n,float w){vec2 i=floor(g),f=g-i-.2-.6*vec2(h1(vec3(mod(i.x,n),i.y,7.1)),h1(vec3(mod(i.x,n),i.y,3.7)));float r=h1(vec3(mod(i.x,n),i.y,n));return step(.86,r)*(.12+6.*pow(fract(r*57.3),9.))*exp(-dot(f,f)/(w*w))*min(1.,.0012/(w*w));}
+vec3 inside(vec3 d,vec4 h,float px,float go){float S=uSt+h.z,k=S/430.,tw=S*.00016+uTi*.02,cs=cos(tw),sn=sin(tw);vec2 u=mat2(cs,sn,-sn,cs)*h.xy;
+ // space itself: the sky of the far end, folded round the wall, and round stars in it
+ float fi=.95*sin(k*.31),an=atan(u.y,u.x)/6.2831853+.5,sp=px*h.w/430./6.2831853;vec3 c=textureLod(uE,vec3(u*cos(fi),sin(fi)).xzy,1.).rgb*.9;
+ vec3 st=vec3(.8,.9,1.)*(dots(vec2(an,k/6.2831853)*34.,34.,max(.03,sp*34.*1.5))+.6*dots(vec2(an,k/6.2831853)*89.+.5,89.,max(.04,sp*89.*1.5)));
+ // clouds of light, two depths
+ vec3 p=vec3(u*1.15,k*.50);vec4 q=T(p*.13+vec3(0.,0.,uTi*.008));vec3 r=p+(q.rgb-.5)*1.7;float n=fbm(r*1.5+3.),m=T(r*.23+.6).r,l=T(r*vec3(.9,.9,.7)).g;
+ float n2=T(vec3(u*.44,(S+h.w*.10)/430.*.09+.7)+q.bra*.07).r,big=smoothstep(.46,.64,T(vec3(u*.13+.3,k*.045+uTi*.004)).r+.05*u.y),lit=smoothstep(.45,.72,n*.72+m*.28+(l-.5)*.14),deep=smoothstep(.42,.68,n2);
+ vec3 A=mix(uCa,uCb,smoothstep(.15,.85,go+(m-.5)*.9)),B=mix(uCb,vec3(1.,.93,.84),.4);float dk=smoothstep(.54,.42,n);c*=1.-.8*dk;
+ c+=st*(1.-.9*lit)*(1.-.7*deep);c+=A*deep*.10*(.25+big)+A*lit*(.05+.60*big)+B*lit*lit*lit*big*.70*(.4+l);
+ // the light of the far end comes round each bend
+ float f=1.-exp(-h.w/4200.);return mix(c*(.35+.65*smoothstep(100.,2200.,h.w)),mix(A,B,.6)*(.30+1.1*m+.9*lit),f*f*.90);}
+vec3 paint(vec3 d,vec4 h,float px){vec3 c=vec3(0.);float to=gap((cameraPosition+d*((uEn+cameraPosition.z)/max(-d.z,.01))).xy-mid(uEn),uEn),sky=h.w==0.?1.:h.w<0.?0.:exp(-(uEn-h.z)/700.)*smoothstep(900.,0.,to);if(h.w<0.)c=mix(uCa,uCb,.35+.65*uGo)*.8;else if(h.w>0.)c=inside(d,h,px,uGo);if(sky>.004){float f=1.-exp(-max(uEn,0.)/4200.);float m=T(d*2.7+uTi*.004).r*.6+T(d*7.1+.3).g*.4;vec3 g=mix(mix(uCa,uCb,.3+.7*uGo),vec3(1.,.93,.84),.45)*(.22+.55*smoothstep(.3,.7,m));c=mix(c,mix(look(d,px),g,smoothstep(900.,6000.,uEn)*.85),sky);}return c;}`;
+function throat(e) { const { S, B } = e, u = { ...B.u(), uSt: { value: 0 }, uL: { value: 1 }, uEn: { value: 1 }, uTi: { value: 0 }, uGo: { value: 0 }, uQ: { value: new THREE.Vector4() }, uCa: { value: V(.16, .30, .62) }, uCb: { value: V(.92, .56, .30) } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 vR;void main(){vec4 v=inverse(projectionMatrix)*vec4(position.xy,1.,1.);vR=transpose(mat3(viewMatrix))*(v.xyz/v.w);gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `varying vec3 vR;${B.glsl}${THROAT}void main(){vec3 d=normalize(vR);float px=length(fwidth(d));vec4 h=throat(d,40.);vec3 c=paint(d,h,px);
+ // a bend has no hard edge: where a ray only touches the inner side of it, the eye sees through
+ if(h.w>0.){float t=h.w,m=0.;for(int i=0;i<9;i++){t+=22.+.05*t;vec3 P=cameraPosition+d*t;float g=gap(P.xy-mid(-P.z),-P.z);if(g<0.)break;m=max(m,g);if(m>200.)break;}float k=smoothstep(0.,200.,m);if(k<.995)c=mix(paint(d,throat(d,t),px),c,k);}gl_FragColor=vec4(c,1.);}` })), a = V(), b = V();
+  // it is soft everywhere, so it is drawn with half the points in each direction, and then once more over the whole screen
+  const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, depthBuffer: false }), sc = new THREE.Scene(), z = new THREE.Vector2(); sc.add(m); m.frustumCulled = false; const show = new THREE.Mesh(m.geometry, new THREE.ShaderMaterial({ blending: THREE.CustomBlending /* it blends, but it stays behind the ship: a transparent one comes after all solid things */, depthTest: false, depthWrite: false, uniforms: { uP: { value: rt.texture }, uO: { value: 1 } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: 'uniform sampler2D uP;uniform float uO;varying vec2 vU;void main(){vec2 e=.6/vec2(textureSize(uP,0));gl_FragColor=vec4((texture2D(uP,vU+e).rgb+texture2D(uP,vU-e).rgb+texture2D(uP,vU+vec2(e.x,-e.y)).rgb+texture2D(uP,vU+vec2(-e.x,e.y)).rgb)*.25,uO);}' }));
+  show.onBeforeRender = (R, _, cam) => { const was = R.getRenderTarget(), w = was ? was.width : R.getDrawingBufferSize(z).x, h = was ? was.height : z.y, a = Math.ceil(w / 2), b = Math.ceil(h / 2), auto = R.shadowMap.autoUpdate; if (rt.width !== a || rt.height !== b) rt.setSize(a, b); R.shadowMap.autoUpdate = false; R.setRenderTarget(rt); R.render(sc, cam); R.setRenderTarget(was); R.shadowMap.autoUpdate = auto; };
+  S.own({ dispose: () => { rt.dispose(); m.material.dispose(); } }); show.own = true; show.frustumCulled = false; show.renderOrder = -4.5; show.visible = false; S.scene.add(show);
+  return { m: show, o: show.material.uniforms.uO, step(t, s, L, end) { BENDS(s, L, a); BENDS(s + 20, L, b).sub(a).divideScalar(20); u.uQ.value.set(a.x, a.y, b.x, b.y); u.uSt.value = s; u.uL.value = L; u.uEn.value = end; u.uTi.value = t; u.uGo.value = s / L; return b; } }; }
 
 // ================================================================ c2
-export const needles = ['Two needles', 'Two machines, each one twenty kilometres long. Collars turn, sleeves slide back, eight arms open and hold a ball of another sky. The ship goes in, passes the gates of other stars, and comes out under a new sun.', (ctx) => {
-  const LEN = 20000, r = (y) => 3 + 1330 * Math.pow(Math.max(0, y) / LEN, .86), B = [0, 210, 520, 980, 1700, 2900, 4900, 8300, LEN], T = 21, T2 = 31.5, STEP = 3200, PAIRS = 15, parts = [], core = [], gears = []; let arms, pairs, rims, steel, inner;
-  return voyage(ctx, { ship: ['nmb', 'P', 'ship1'], T, T2, loop: 54, still: 18.6, v: 200, fast: 11500, hole: { r: 205 }, wide: (t) => (t < 26 ? pulse(t, 11.5, 16.5, 90, 91) : 1 - at(t, 37, 42.5)),
+export const needles = ['Two needles', 'Two machines, each one twenty kilometres long. Collars turn, sleeves slide back, eight arms open and hold a ball of another sky. The ship goes in, falls through a bent throat of light, and comes out under a new sun.', (ctx) => {
+  const LEN = 20000, r = (y) => 3 + 1330 * Math.pow(Math.max(0, y) / LEN, .86), B = [0, 210, 520, 980, 1700, 2900, 4900, 8300, LEN], T = 21, T2 = 31.5, parts = [], core = [], gears = []; let arms, steel, inner, way;
+  return voyage(ctx, { ship: ['nmb', 'P', 'ship1'], T, T2, loop: 54, still: 26.2, v: 200, fast: 4300, up: 2.2, down: 1.7, hole: { r: 205 }, wide: (t) => (t < 26 ? pulse(t, 11.5, 16.5, 90, 91) : 1 - at(t, 37, 42.5)),
     A: DARK('vec3(.030,.036,.052)'), a: { sun: V(-.62, .40, .62), sunC: '#f3f4ff' }, B: CORE('.25,.93,.12', 'vec3(.95,.62,.34)', 'vec3(.035,.055,.085)'), sunB: '#ffe6c8', lumB: 4.2, lumA: 6.5,
     b: { sun: V(.62, .40, -.60), key: 'vec3(1.1,.95,.75)', band: 'vec3(.10,.085,.07)', body: 'orb(c,d,vec3(-.80,-.20,1.),.30,vec3(.62,.40,-.60),vec3(.105,.125,.150),vec3(.045,.062,.085),vec3(.10,.17,.28),11.);' },
-    cues: '0-54 gatehum .45; 6.8 gateopen 1; 13.2 notch .5 -.1; 14.6 notch .5 .1; 21 pass 1; 23.6 pass .5 -.2; 25 pass .5 .2; 31.4 pass 1; 37.4 gateshut .9',
+    cues: '0-54 gatehum .45; 6.8 gateopen 1; 13.2 notch .5 -.1; 14.6 notch .5 .1; 21 pass 1; 31.4 pass 1; 37.4 gateshut .9',
     cams: [[0, 'g', [8200, 3000, 21000], [-600, 0, 0], -.46], [5.5, 'g', [2100, 900, 3100], [0, 420, 0], -.40], [9, 'g', [560, 420, 960], [0, 520, 0], -.34], [12.4, 'g', [520, 150, 1000], [0, 190, 0], -.30], [15.4, 'g', [500, 60, 1250], [-20, 30, 100], -.26], [18.2, 's', [105, 46, 330], [-10, 0, -300], -.22], [21, 's', [30, 34, 310], [0, 0, -400], -.12], [24, 's', [0, 28, 300], [0, 0, -500], .05], [28, 's', [-26, -18, 280], [0, 4, -500], .14], [31, 's', [60, 24, 300], [0, 0, -300], 0], [33.6, 's', [300, 40, 40], [0, 0, 20], -.10], [36.4, 's', [170, 26, -330], [-40, -10, 200], -.20], [41, 's', [420, 60, -560], [-120, 0, 500], -.30], [54, 'g', [5200, 1400, -13500], [-1500, 0, 0], -.46]],
     build(e) {
       const { S, gate, small } = e, add = (m) => { gate.add(m); return m; };
@@ -25,18 +61,16 @@ export const needles = ['Two needles', 'Two machines, each one twenty kilometres
           if (i && i < 7) { const y = B[i], R = r(y) * 1.06 + 2, h = 6 + y * .012, n = 30, G = turned(() => R, () => R * .86, -h / 2, h / 2, 0, TAU, 48, 1, h * .08, true).map((g) => [g, null, i]); for (let j = 0; j < n; j++) { const a = j / n * TAU, w = R * .10; G.push([new THREE.BoxGeometry(R * .05, h * .62, w), new THREE.Matrix4().makeRotationY(a).multiply(new THREE.Matrix4().makeTranslation(R * 1.02, 0, 0)), i + 3]); } const m = add(S.mesh(join(G), steel)); gears.push([m, k, i]); } } }
       // eight arms. Their points stand on the edge of the opening and keep its size
       const blade = cut([[0, -9], [70, -15], [392, 0], [70, 8], [0, 9]], 10, 2); arms = many(S, blade, alloy({ inst: 1, cuts: 0, joint: .5, mirror: .5, rough: .2, color: '#8d95a0', tilt: 0, light: 'e=uW*smoothstep(26.,0.,392.-vU.x)*2.5;' }), 8); gate.add(arms);
-      // the gates of other stars that stand along the way: the same two needles, each pair turned a little further
-      const one = join([1, -1].flatMap((k) => [...turned((y) => r(y) * .5, () => .05, 0, LEN, 0, TAU, 6, 14, .5), ...[520, 1700, 4900].flatMap((y) => turned(() => r(y) * .56 + 2, () => r(y) * .4, y - y * .012, y + y * .012, 0, TAU, 12, 1, 1))].map((g) => [g, new THREE.Matrix4().makeScale(1, k, 1).premultiply(new THREE.Matrix4().makeTranslation(0, k * 330, 0)), k + 2])));
-      pairs = many(S, one, alloy({ inst: 1, cuts: 0, joint: .5, mirror: .4, rough: .3, color: '#59606a', tilt: 0 }), PAIRS); pairs.castShadow = pairs.receiveShadow = false; rims = many(S, new THREE.TorusGeometry(205, .8, 4, 110), new THREE.MeshBasicMaterial({ color: '#ffffff', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }), PAIRS); rims.castShadow = rims.receiveShadow = false; for (let i = 0; i < PAIRS; i++) rims.setColorAt(i, C1.set('#000000'));
+      way = throat(e);
     },
     step(e, t) {
       // near gate: opens. Far gate: open when the ship comes out, then it closes. u: 0 shut, 1 open, for a part with the delay d
-      const f = e.far, u = (d, l) => (f ? 1 - at(t, 37.5 + (3.5 - d) * .9, 40.5 + (3.5 - d) * .9 + l) : at(t, 6.4 + d, 8.6 + d + l)), w = f ? 1 - at(t, 37, 44) : at(t, 7, 14), gap = 170 + 175 * w, near = e.fast < .999 || e.s < 6000 || e.L - e.s < 26000; e.gate.visible = near;
+      const f = e.far, u = (d, l) => (f ? 1 - at(t, 37.5 + (3.5 - d) * .9, 40.5 + (3.5 - d) * .9 + l) : at(t, 6.4 + d, 8.6 + d + l)), w = f ? 1 - at(t, 37, 44) : at(t, 7, 14), gap = 170 + 175 * w, near = !e.far || e.L - e.s < 420; e.gate.visible = near;
       inner.u.uW.value = w; inner.u.uF.value.set(f ? mix(200, 9000, at(t, 33, 41)) : mix(12000, 0, at(t, 6.5, 14.5)), f ? 1500 : 1700, 90, 0); arms.material.u.uW.value = e.k;
       for (const [m, k] of core) m.position.y = k * gap; for (const [m, k, i] of parts) { const a = u(i * .42, .4); m.position.y = k * (gap + a * (.055 * B[i] + 26)); m.rotation.y = (i % 2 ? 1 : -1) * a * TAU / 6; m.scale.x = m.scale.z = 1 + .13 * a * (i < 7 ? 1 : .2); } for (const [m, k, i] of gears) { const a = u(i * .42 - .3, .8); m.position.y = k * (gap + B[i] * (1 + .030 * a) + 12 * a); m.rotation.y = (i % 2 ? -1 : 1) * a * TAU * 1.1; m.scale.x = m.scale.z = 1 + .10 * a; }
       for (let i = 0; i < 8; i++) { const k = i < 4 ? 1 : -1, az = (i % 4 + .5) * TAU / 4, a = mix(.10, 2.548, f ? 1 - at(t, 38.5, 42.5) : at(t, 11.2 + (i % 4) * .22, 15.2 + (i % 4) * .22)), sn = Math.sin(a), cs = Math.cos(a), rh = 25; X.set(Math.cos(az) * sn, k * cs, Math.sin(az) * sn); Y.set(Math.cos(az) * cs, -k * sn, Math.sin(az) * cs); Z.crossVectors(X, Y); M.makeBasis(X, Y, Z); M.setPosition(Math.cos(az) * rh, k * (gap + 150), Math.sin(az) * rh); arms.setMatrixAt(i, M); } arms.instanceMatrix.needsUpdate = true;
-      const on = e.passed && t > T && t < T2 + 1; pairs.visible = rims.visible = on; if (!on) return; const first = Math.max(1, Math.floor((e.s - 1500) / STEP)), last = Math.floor(e.L / STEP + 1e-6) - 1;
-      for (let i = 0; i < PAIRS; i++) { const n = first + i, z = e.s - n * STEP - (e.L % STEP), ok = n <= last; q.setFromAxisAngle(AZ, (last + 1 - n) * .30); pairs.setMatrixAt(i, X4.compose(p.set(0, 0, z), q, s.setScalar(ok ? 1 : 0))); rims.setMatrixAt(i, X4); const d = Math.abs(z), g = ok ? (.10 + 2.2 * Math.exp(-d / 1500)) * e.fast : 0; rims.setColorAt(i, C1.setRGB(.6 * g, .78 * g, g)); } s.setScalar(1); pairs.instanceMatrix.needsUpdate = rims.instanceMatrix.needsUpdate = rims.instanceColor.needsUpdate = true;
+      const on = way.m.visible = e.passed && t > T && e.L - e.s > 40; e.S.scene.environmentRotation.set(0, 0, 0); if (!on) return; const left = e.L - e.s; way.o.value = at(left, 40, 1500); /* the sharp sky comes back before the ship is out */ e.domeB.visible = left < 1500; e.gate.visible = left < 420; const k = at(t, T + .2, T + 2.5); e.S.scene.environmentIntensity = mix(e.S.scene.environmentIntensity, 2.4, at(t, T, T + 1.5) * (1 - at(t, T2 - .6, T2 + .8)));
+      const b = way.step(t, e.s, e.L, Math.min(left, mix(60, left, k * k * k))); e.S.scene.environmentRotation.set(b.y * .8 * e.fast, -b.x * .8 * e.fast, e.s * .0004 * e.fast);
     } });
 }];
 

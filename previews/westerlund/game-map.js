@@ -8,6 +8,7 @@ import { starSystem, radius, nature, hexes, CLASS, share } from './game-stars.js
 import { sight, facts } from './game-sight.js';
 import supply from './join-supply.js';
 import { EDGE, hexAt, centre, content, scene, seenAs, chart, isHex, real, WORD, fieldOf, bodyOf, apart, hidden, flat, round, open, outside, deep, free, sun, placesAt, parse } from './game-hex.js';
+import { looksOf, skyAt, skyOf } from './sky-of.js';
 import { rel } from './game-core.js';
 import { linked } from './game-gates.js';
 export { EDGE };
@@ -82,8 +83,10 @@ export default {
     // what the player sees around a hex: the facts for the sky, the light and the words, without what is not known
     sight: (w, my, { key }) => sight(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null }),
     way: (w, my, { ship, to }) => way(w, w.ships[ship], to), days: (w, my, { from, to }) => { const q = way(w, { hull: 'exu-P-role1', at: from }, to); return q.no ? (hexAt(w, from) === hexAt(w, to) ? 0 : null) : q.days; },
+    // the same, with how all of it looks (sky-of.js). looks: of each body of one star system
+    sky: (w, my, { key }) => skyAt(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null }), looks: (w, my, { y }) => looksOf(w, y),
     system: (w, my, { y }) => (w.systems[y] ? look(w, y) : null),
-    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), sky: (({ body, ring, star }) => ({ body, ring, star }))(sight(w, `${f}:${radius(B)},0`)), hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
+    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), sky: { ...skyOf(w, `${f}:${radius(B)},0`), sight: null } /* the facts of that hex are not for the player */, hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
   view: (w) => look(w, parse(hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? `${Object.keys(w.systems)[0]}.o:0,0`).y),
 };
 // one star system for the screen. Its bodies and places everybody can read on a chart
