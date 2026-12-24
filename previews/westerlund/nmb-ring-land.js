@@ -118,7 +118,7 @@ void main(){vec3 o=cameraPosition,d=vW-o;float D=length(d);d/=D;vec3 N=normalize
  float r1=0.,jn=0.,tone=0.;{vec2 cs=vec2(2300.,520.);for(int i=0;i<3;i++){float v=smoothstep(.45,.12,max(pm/cs.y,pw/cs.y));if(v>0.){vec2 g=p/cs;g.x+=h1(vec3(floor(g.y),id,float(i)));vec2 gi=floor(g),gf=(.5-abs(fract(g)-.5))*cs;float h=h1(vec3(gi,id+float(i)));tone+=(h-.5)*v*(i==0?.13:i==1?.22:.26);r1+=h*v*.33;float w=i==0?5.:i==1?2.:.7;jn=max(jn,v*max(smoothstep(w+px.x,w,gf.x)*min(1.,w*2./px.x),smoothstep(w+px.y,w,gf.y)*min(1.,w*2./px.y)));}cs*=vec2(.21,.24);}}
  if(k==0||k==5){al=(k==5?vec3(.060,.062,.074):vec3(.034,.034,.043))*(1.+tone)*(.7+.6*na.g);ro=.27+tone*.16+.12*nb.g;pearl=k==5?1.:.55+.45*smoothstep(.42,.62,na.r);al*=1.-.6*jn;F0=.15;
   float w=k==5?3.:7.;float ln=smoothstep(w+pw*.8,w-pw*.3,vU.z)*min(1.,w*1.6/max(pw,1.))+.025*exp(-vU.z/90.);em+=vec3(.46,.24,1.)*ln*(k==5?.35:1.1);}
- else if(k==1||k==4||k==7){al=(k==7?vec3(.115,.118,.125):vec3(.235,.245,.270))*(1.+tone);ro=.38;F0=.09;float hw=k==1?1.:.8;vec2 a=win(p,vec2(7.5,4.8),id,.36*hw,px),b=win(p+3.,vec2(74.,8.),id+9.,.10,px);float band=smoothstep(.5,.2,abs(fract(p.y/38.)-.5)),area=.12+1.7*smoothstep(.40,.62,T(vL/3300.+id*.013).r*.7+T(vL/800.).g*.3);a.x*=area;b.x*=area;em+=mix(c1,c2,step(.80,a.y))*a.x*(.5+1.1*a.y)*mix(.075,band*1.3,smoothstep(9.,2.5,pm))*1.15;em+=mix(c1,vec3(1.,.90,.74),b.y)*b.x*mix(.05,.55,smoothstep(12.,4.,pm));al*=mix(.9,.75+.35*band,smoothstep(20.,8.,pm));ao=mix(.42,1.,smoothstep(0.,60.,p.y));al*=1.-.4*a.x;}
+ else if(k==1||k==4||k==7){al=(k==7?vec3(.115,.118,.125):vec3(.185,.195,.218))*(1.+tone);ro=.38;F0=.09;if(k==1){float gl=abs(fract(p.y/62.)-.5)*62.;al*=1.-.55*smoothstep(9.+px.y,9.-px.y*.5,gl)*min(1.,18./px.y);}float hw=k==1?1.:.8;vec2 a=win(p,vec2(7.5,4.8),id,.36*hw,px),b=win(p+3.,vec2(74.,8.),id+9.,.10,px);float band=smoothstep(.5,.2,abs(fract(p.y/38.)-.5)),area=.12+1.7*smoothstep(.40,.62,T(vL/3300.+id*.013).r*.7+T(vL/800.).g*.3);a.x*=area;b.x*=area;em+=mix(c1,c2,step(.80,a.y))*a.x*(.5+1.1*a.y)*mix(.075,band*1.3,smoothstep(9.,2.5,pm))*1.15;em+=mix(c1,vec3(1.,.90,.74),b.y)*b.x*mix(.05,.55,smoothstep(12.,4.,pm));al*=mix(.9,.75+.35*band,smoothstep(20.,8.,pm));ao=mix(.42,1.,smoothstep(0.,60.,p.y));al*=1.-.4*a.x;}
  else if(k==2){float tr=smoothstep(.45,.58,T(vL/170.).r*.6+T(vL/47.).g*.4)*step(30.,p.y);al=mix(vec3(.050,.051,.056),vec3(.016,.034,.014),tr*.9);ro=.6;F0=.04;vec2 lg=p/vec2(38.,30.),li=floor(lg);float ld=smoothstep(.22,.03,length(fract(lg)-.5))*step(.55,h1(vec3(li,id)));em+=c1*mix(ld*1.6,.030,smoothstep(8.,26.,pm))*step(30.,p.y);if(p.y<45.&&vU.z<60.){float w=5.;em+=vec3(.55,.30,1.)*smoothstep(w+pw*.8,w-pw*.3,vU.z)*min(1.,w*1.5/max(pw,1.))*.35;}ao=.75;}
  else if(k==6){al=vec3(.008,.026,.040);ro=.16;F0=.03;N=normalize(N+(vec3(T(vL/160.).r,.5,T(vL/140.+.4).g)-.5)*.05);}
  else{al=vec3(.055,.056,.062);ro=.42;F0=.08;vec2 a=win(p,vec2(29.,16.),id,.55,px),b=win(p,vec2(210.,120.),id+4.,.35,px);em+=mix(c1,c2,step(.45,a.y))*a.x*mix(.22,.9,smoothstep(20.,6.,pm))+mix(c2,c1,b.y)*b.x*.2;al*=.8+.4*r1;}
@@ -134,7 +134,7 @@ void main(){vec3 o=cameraPosition,d=vW-o;float D=length(d);d/=D;vec3 N=normalize
 #endif
  float nv=max(dot(N,V0),0.);vec3 up=normalize(vec3(-vW.x,0.,-vW.z)),lc=uCore-vW;float dc=length(lc);lc/=dc;float r=length(vW.xz);
  // the inner sun: strong near it. The ground at 14 km has 1
- float cv=coreVis(vW),fall=min(sq(${f(R)}/dc),k==2||k==3?2.2:4.);if(r>RR+20.)cv=0.;
+ float cv=coreVis(vW),fall=min(sq(${f(R)}/dc),k==1?2.4:k==2||k==3||k==4?1.7:4.);if(r>RR+20.)cv=0.;
 #if VER>0
  if(dc<2500.)cv=1.;
 #endif
