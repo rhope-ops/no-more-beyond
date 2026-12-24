@@ -12,7 +12,7 @@ import { regionOf } from './game-regions.js';
 import { GROUND, radius, share } from './game-stars.js';
 import { NAMES } from './intel-data.js';
 import { BASE } from './eco-data.js';
-export const SEE = { sure: 4, some: 9 }, REST = 11, AGAIN = 45, FOE_AGAIN = 10;  // hexes for a usual ship in usual space. REST: days between non-danger stops. AGAIN/FOE_AGAIN: days until the same ship is asked about again
+export const SEE = { sure: 4, some: 9 }, REST = 20, AGAIN = 45, FOE_AGAIN = 18;  // hexes for a usual ship in usual space. REST: days between non-danger stops. AGAIN/FOE_AGAIN: days until the same ship is asked about again
 const SIZE = [.8, 1.2, 1.7, 2.4], clip = (n, a, b) => Math.max(a, Math.min(b, n)), no = (why) => ({ ok: false, why }), pct = (n) => Math.round(n * 100) / 100, here = (w) => w.ships[w.me.ship]?.at ?? null;
 const SHAPE = ['a small ship', 'a ship of middle size', 'a large ship', 'a very large ship'], ECHO = { wreck: 'something broken', cache: 'some small things, cold', signal: 'a weak call' };
 export const SITE_KINDS = ['wreck', 'store', 'outpost', 'vein', 'den', 'ruin'];
@@ -95,13 +95,13 @@ function first(w, my, x, hex) {
     if (c.foe || hunts) return { ...c, hunts };
     if (my.watch === 'danger' || w.day - my.last < REST) continue;
     const care = my.watch === 'all' ? 1 : x.r(`${c.id}/care`);
-    if (c.kind === 'echo' ? c.d <= 6 && care > .68 : care > (c.sure > 1 ? .68 : .85)) return c;
+    if (c.kind === 'echo' ? c.d <= 6 && care > .85 : care > (c.sure > 1 ? .85 : .92)) return c;
   }
   return null;
 }
 // what the player can do, with its price and its chance, at most three
 function choices(w, x, c, hex) {
-  const v = seen(w, x, hex), hide = clip(1.05 - .45 * v - (c.hunts ? .15 : 0), .15, .95), pass = clip(.95 - .4 * v + .05 * c.d - (c.hunts ? .3 : 0), .1, .95), round = clip(.98 - .2 * v, .5, .95), days = Math.max(1, Math.ceil(c.d / 6)), o = (what, ok, say, more = {}) => ({ do: what, ok, say, ...more });
+  const v = seen(w, x, hex), hide = clip(.95 - .2 * v + .03 * c.d - (c.hunts ? .1 : 0), .25, .95), pass = clip(.55 - .3 * v + .06 * c.d - (c.hunts ? .25 : 0), .1, .9), round = clip(.98 - .2 * v, .5, .95), days = Math.max(1, Math.ceil(c.d / 6)), o = (what, ok, say, more = {}) => ({ do: what, ok, say, ...more });
   if (c.kind === 'echo') return [o('aside', true, 'Fly there and look.', { days: days * 2 }), o('on', true, 'It is not worth the time.')];
   if (c.foe || c.hunts) return [o('hide', true, 'Engines off, and wait until they are gone.', { days: 1, chance: pct(hide) }), o('round', true, 'A long way around them.', { days: 2, chance: pct(round) }), o('on', true, 'Fly on and hope.', { chance: pct(pass) })];
   if (c.sure === 1) return [o('wait', true, 'Watch it for a day.', { days: 1 }), o('round', true, 'A long way around it.', { days: 2, chance: pct(round) }), o('on', true, 'Fly on.', { chance: pct(clip(pass + .2, 0, .98)) })];
