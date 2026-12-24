@@ -101,8 +101,8 @@ function first(w, my, x, hex) {
   return null;
 }
 // ---- three ways past a ship that is no friend. v: how well the own ship is seen, d: hexes, hunts: it looks for this ship. Tried on 342 cases with hide-grid.mjs: each way is the cheapest in a part of them
-// hide: good for a dark ship, a day, and two when it looks for you. round: nearly as good for a ship that shines, but two days, and what lies near the way is passed by. on: costs nothing when they are far, but a hunter stays on your way
-export const PAST = { hide: { base: .95, seen: .2, far: .03, hunted: .1, low: .25, days: 1, wait: 1 }, round: { base: .98, seen: .15, far: 0, hunted: 0, low: .5, days: 2, wait: 0 }, on: { base: .85, seen: .3, far: .06, hunted: .25, low: .1, days: 0, wait: 0 }, high: .95 }; // samples
+// hide: good for a dark ship, a day, and two when it looks for you, and then it often fails. round: as good for a ship that shines, but two days, and what lies near the way is passed by. on: costs nothing when they are far, but a hunter stays on your way
+export const PAST = { hide: { base: .99, seen: .25, far: .08, hunted: .43, low: .05, days: 1, wait: 1 }, round: { base: .96, seen: 0, far: .09, hunted: .03, low: .39, days: 2, wait: 0 }, on: { base: .91, seen: .3, far: .06, hunted: .43, low: .18, days: 0, wait: 0 }, high: .95 }; // samples
 export const ways = (v, d, hunts) => Object.fromEntries(['hide', 'round', 'on'].map((k) => { const q = PAST[k]; return [k, { days: q.days + (hunts ? q.wait : 0), chance: pct(clip(q.base - q.seen * v + q.far * d - (hunts ? q.hunted : 0), q.low, PAST.high)), find: k === 'round', waits: k === 'on' && !!hunts }]; }));
 // the price that one can expect, in credits. day: a day with its stores. loss: what they want when they come. find: what a sign near the way is worth, 0 without one. A hunter that stays on the way tries it one time more
 export const expected = (q, { day, loss, find = 0 }) => q.days * day + (1 - q.chance) * loss * (q.waits ? 1 + q.chance : 1) + (q.find ? find : 0);
