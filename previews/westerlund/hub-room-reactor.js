@@ -1,7 +1,7 @@
 // The reactor gallery: people never see the reactor without a metre of shield between. They work through thick windows, with hands of steel. Seen along the gallery. Plain numbers, no three.js.
 // Space of the room: the shield wall is z -1.95 (front) to -2.75, the chamber behind it to -7. The heat pipes are at z .1 to .7. The gallery is z -1.9 to .05
 import { S, KIND, lerp } from './hub-room-kit.js';
-import { m, print, bolt, grab, loom, pipe, cup, scuff, dress, jacket, hang, netBag, books, plant, fixture, hatch, panels } from './hub-room-things.js';
+import { m, reach, print, bolt, grab, loom, pipe, cup, scuff, dress, jacket, hang, netBag, books, plant, fixture, hatch, panels } from './hub-room-things.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const L = 12, e = L / 2, H = 2.75, A = -1.95, B = -2.75, WIN = [-3.3, -.6, 2.1], Y0 = .98, Y1 = 1.72, WW = .72, shield = S('#77807c', .5), lead = S('#5a5f60', .45), blue = (a, w) => S('#8fb4ff', 1, 0, { e: a, w, k: KIND.lamp });
 function wall(f) {
@@ -38,11 +38,12 @@ function post(f) {
   f.at([-4.55, 0, A + .08], (q) => { for (let i = 0; i < 3; i++) hang(q, -.3 + i * .3, 1.75, .05, .34, .98, S('#3e4a45', .7, 0, { k: KIND.cloth }), { n: 2, fold: .03, seed: i + 1, taper: .2 }); q.box(0, 1.79, .02, 1.1, .06, .05, m.iron); });
   f.at([-e + .02, 0, -.9], (q) => { panels(q, -1.0, 1.4, 0, H, -.0, { nx: 3, ny: 2, no: (i) => i === 1 }); hatch(q, .2, .0, { name: 'plate2' }); }, { ry: BACK }); f.quad([e, 0, A], [e, 0, .8], [e, H, .8], [e, H, A], m.paint); f.quad([-e, 0, .8], [-e, 0, A], [-e, H, A], [-e, H, .8], m.paint);
 }
+const hold = (c) => reach(c, A + .84, BACK, 'bench', [c + .31, 1.18, A + .45], [c - .31, 1.18, A + .45], [c, 1.2, A - 1.6], { d: [.5, .85, 0], n: [.85, -.5, 0], grip: .95 }); // both hands round the grips
 export const reactor = {
   L, H, W: 7.4, F: .8, door: { x: -1, z: -.9 }, aisle: -.9, rest: -.7, open: .02, age: .7, seed: 5,
   eye: [5.35, 1.66, -.42], look: [-1.6, 1.12, -1.5], lens: 50, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], sky: [.006, .007, .009], gain: 22,
   lamps: [[-.6, 1.9, -1.2], [2.9, 2.2, -.95]], shine: [{ at: [-.6, 1.3, -2.9], c: '#8fb4ff', k: 1.2 }, { at: [-.8, 2.3, -.98], c: '#fff0dc', k: 1 }, { at: [2.9, 2.3, -.98], c: '#fff0dc', k: 1 }], people: { spot: 8, glow: 1.4, fill: .3, tones: ['#a9c2ff', '#fff0dc'] },
   ride: [[1.9, -.8], [.6, -.8], [-.7, -.8], [-2, -.8]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })),
-  posts: [P(-.6, A + .62, BACK, 'glove'), P(3.5, A + .96, BACK, 'desk'), P(2.1, A + .62, BACK, 'glove'), P(-1.9, -.35, -BACK, 'slate'), P(-3.3, A + .62, BACK, 'glove'), P(.75, -.9, BACK, 'look')],
+  posts: [hold(WIN[1]), reach(3.54, A + .92, BACK, 'desk', [3.64, 1.1, A + .48], [3.42, 1.1, A + .48], [3.5, 1.42, A + .1]), hold(WIN[2]), P(-1.9, -.35, -BACK, 'slate'), hold(WIN[0]), P(.75, -.9, BACK, 'look')],
   build: [wall, chamber, gallery, post],
 };

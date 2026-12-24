@@ -1,7 +1,7 @@
 // The bridge: low and dark. Two seats at the window, two at the sides, a chart of light between them that all can reach. Seen from the hatch, past the back of an empty seat. Plain numbers, no three.js.
 // Space of the room: x to the bow, the window at x = 5.2. The middle of the room is z = -1.5
 import { S, KIND, lerp, rgb } from './hub-room-kit.js';
-import { m, print, bolt, grab, loom, pipe, cup, scuff, quilt, jacket, hang, netBag, books, plant } from './hub-room-things.js';
+import { m, reach, print, bolt, grab, loom, pipe, cup, scuff, quilt, jacket, hang, netBag, books, plant } from './hub-room-things.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const L = 10.8, e = L / 2, H = 2.42, C = -1.5, HALF = 2.0, Z0 = C - HALF, Z1 = C + HALF, amber = (a, w) => S('#ffb768', 1, 0, { e: a, w, k: KIND.lamp }), leather = m.cloth('#2c3338'), skin = S('#414b52', .42), cool = (a, w) => S('#a9cdea', 1, 0, { e: a, w, k: KIND.lamp }), foil = S('#a9a69c', .35, .5), plate = S('#b9bcba', .5);
 // a seat that can take the thrust of the drive: shell, worn pads, head rest, belts, arm rests with small controls, a rail in the deck. It looks to +x, the hip at 0
@@ -74,6 +74,6 @@ export const bridge = {
   L, H, W: -Z0, F: Z1, door: { x: -1, z: C }, aisle: C, tone: 'dark', rest: C + .4, open: .1, seed: 3,
   eye: [-4.05, 1.66, C - .28], look: [2.6, 1.06, C + .1], lens: 48, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [-.3, 1.5, 12], sky: [.010, .012, .016], gain: 32, age: .6,
   lamps: [[.55, 1.9, C], [3.4, 1.7, C]], shine: [{ at: [.55, 1.3, C], c: '#9fdce8', k: .5 }, { at: [3.3, 1.2, C], c: '#8fd0d6', k: .5 }, { at: [-3.7, 2.2, C], c: '#ffb768', k: .6 }], people: { spot: 4, glow: 1, fill: .22, tones: ['#a8dbe6', '#a8dbe6'] },
-  posts: [P(2.5, C - .86, 0, 'sit'), P(2.5, C + .86, 0, 'sit'), P(-.42, C + .06, 0, 'table'), P(-1.05, C - .98, BACK, 'sit'), P(1.0, C + .98, -BACK, 'sit'), P(-2.55, C + .62, 0, 'sit'), P(.6, C - 1.05, -1.3, 'slate')],
+  posts: [...[-.86, .86].map((z) => reach(2.5, C + z, 0, 'sit', [2.95, .98, C + z + .11], [2.95, .98, C + z - .11], [3.32, 1.12, C + z])), reach(-.4, C + .06, 0, 'bench', [.0, .84, C + .3], [.0, .84, C - .16], [.55, 1.18, C], { grip: .8 }), reach(-1.05, C - .98, BACK, 'sit', [-.95, .88, C - 1.42], [-1.2, .88, C - 1.42], [-1.3, 1.2, C - 1.72]), reach(1.0, C + .98, -BACK, 'sit', [.9, .88, C + 1.42], [1.14, .88, C + 1.42], [1.3, 1.2, C + 1.72]), reach(-2.55, C + .62, 0, 'sit', [-2.27, .74, C + .93], [-2.27, .74, C + .31], [-1.95, .95, C + .32], { d: [1, -.05, 0], grip: .6 }), P(.6, C - 1.05, -1.3, 'slate')],
   build: [shell, bow, (f) => pilot(f, -1), (f) => pilot(f, 1), (f) => side(f, -1, -1.05), (f) => side(f, 1, 1.0), chart, near],
 };

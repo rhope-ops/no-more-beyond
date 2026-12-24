@@ -1,7 +1,7 @@
 // Berths: a passage along four closed bunks, and the place at its end where the crew eats. Seen from the entry along the passage. Plain numbers, no three.js.
 // Space of the room: x to the bow, y up from the deck, z = -2.95 the wall behind the bunks, z = .5 the wall of the lockers. The passage is z -1.95 to -.45
 import { S, lerp, seeded } from './hub-room-kit.js';
-import { m, print, bolt, grab, loom, pipe, cup, boot, hang, jacket, netBag, scuff, plant, quilt, books } from './hub-room-things.js';
+import { m, reach, print, bolt, grab, loom, pipe, cup, boot, hang, jacket, netBag, scuff, plant, quilt, books } from './hub-room-things.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const L = 10.4, H = 2.36, Z0 = -2.95, Z1 = .5, BED = [.4, 1.33], BAY = [1.62, -.62], ZB = -2.42; // BED: height under the mattress. BAY: the middle of each bay
 const COVER = ['#3e5360', '#7d6638', '#4c5a3c', '#54626a'], CURTAIN = ['#4a5046', '#3f4a49', '#5a5340', '#454c58'], LINING = ['#7f8583', '#8a887c', '#7a837c', '#868079'], DOOR = ['#5c6769', '#63695c', '#56616a', '#6d6a5e', '#5a6361'];
@@ -86,7 +86,7 @@ export const berths = {
   eye: [3.35, 1.62, -.98], look: [-3.2, 1.12, -1.42], lens: 50, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], sky: [.01, .01, .012], gain: 17, open: -.44,
   lamps: [[-3.55, 1.9, -1.5], [1.2, 2.1, -1.12]],
   people: { spot: 9, glow: 1.2, fill: .35 },
-  posts: [P(-4.38, -1.75, 0, 'sit'), P(BAY[0], ZB, 0, 'lie', { y: BED[0] + .15 }), P(-3.5, -.62, -BACK, 'bench'), P(-.62, ZB, 0, 'lie', { y: BED[0] + .15 }), P(-1.5, -.98, -BACK, 'slate'), P(-2.84, -1.35, PI, 'sit'), P(BAY[0], ZB, 0, 'lie', { y: BED[1] + .15 }), P(-.62, ZB, 0, 'lie', { y: BED[1] + .15 })],
+  posts: [reach(-4.38, -1.75, 0, 'sit', [-3.88, .94, -1.6], [-3.9, .94, -1.92], [-3.53, .92, -1.55]), P(BAY[0], ZB, 0, 'lie', { y: BED[0] + .15 }), reach(-3.75, -.44, -BACK, 'bench', [-3.88, .99, .04], [-3.62, .99, .04], [-3.74, 1.0, .3]), P(-.62, ZB, 0, 'lie', { y: BED[0] + .15 }), P(-1.5, -.98, -BACK, 'slate'), reach(-2.78, -1.35, PI, 'sit', [-3.24, .94, -1.5], [-3.24, .94, -1.2], [-3.53, .92, -1.5]), P(BAY[0], ZB, 0, 'lie', { y: BED[1] + .15 }), P(-.62, ZB, 0, 'lie', { y: BED[1] + .15 })],
   ride: [[-.15, -.84], [-.15, -1.58], [-1.3, -.84], [-1.3, -1.58], [.95, -1.2]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), // couches under drive, away from the eye
   build: [hull, bunks, lockers, entry, mess],
 };
