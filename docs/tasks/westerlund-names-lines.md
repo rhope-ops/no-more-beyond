@@ -196,11 +196,11 @@ New:
 Why: the class as the second line in the list of the ships here.
 Old:
 ```js
-<span>${esc(q.name)} (${esc(WHO[q.own] || q.own)}${q.kills
+<span>${esc(q.name)} (${esc(WHO[q.own] || q.own)}${q.size === 3 ? ', Sovereign' : ''}${q.kills
 ```
 New:
 ```js
-<span>${esc(q.name)} (${esc(WHO[q.own] || q.own)}${q.sort ? `, ${esc(q.sort)}` : ''}${q.kills
+<span>${esc(q.name)} (${esc(WHO[q.own] || q.own)}${q.sort ? `, ${esc(q.sort)}` : ''}${q.size === 3 ? ', Sovereign' : ''}${q.kills
 ```
 
 ### `previews/westerlund/game.js`
@@ -366,3 +366,7 @@ ship: m?.hull ? m.hull.split('-') : null, coat: m ? { name: m.name, kills: m.kil
 - `game.test.mjs` or a new file: `g.view().me.here.ships` has no two ships of one owner with one name, and no `Convoy`.
 - `join-rescue.test.mjs` or a new file: after a rescue `w.ships[w.me.ship].name` is `called(w.seed, w.me.ship, w.me.faction)` and not `Second Shift`; the first ship still has that name.
 - In the browser: dock, open News, hear the news, open a ship, open the map, choose its place, read its age.
+
+## One small point from the second review (for wave 3)
+
+- `join-yard.js`, the line that builds a ship (`name: d.name || 'New ship'`): a ship takes the name of its design, and the first design is named "Second Shift". Two builds of one design then give two living ships one name. When a living ship of the player has that name, take a name from `called()`.
