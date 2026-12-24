@@ -11,7 +11,7 @@ const LIDS = [1.6, -1.6].flatMap((y) => [-4.2, -1.4, 1.4, 4.2].map((z) => [y, z]
 const HX = [[1, 0], [.72, 1], [-.72, 1], [-1, 0], [-.72, -1], [.72, -1]], CUT = [[-5.4, 3.5, 1.15], [1.7, 7.2, 2.95]], wh = (x) => [1, 2].map((j) => CUT[0][j] + (CUT[1][j] - CUT[0][j]) * (x + 5.4) / 7.1);
 export const push = (k, t) => { const F = 2.6; k.loft(CUT, HX, 'hull', B, { smooth: false }); k.loft([[1.7, 7, 2.8], [1.86, 7, 2.8]], HX, 'dark', M.dark, { smooth: false }); k.loft([[1.86, 7.2, 2.95], [2.3, 7.2, 2.95], [F, 6.95, 2.75]], HX, 'hull', B, { smooth: false });
   // the broad face: eight shut lids for the posts, each with a hairline gap
-  if (k.draft && !t.rest) face(k, F, LIDS); else for (const [y, z] of t.rest ? [] : LIDS) { bx(k, F, y, z, .03, 1.3, 1.3); bx(k, F + .015, y, z, .04, 1.2, 1.2, 'hull2', S); } if (!k.draft || t.rest) bx(k, F, 0, 0, .03, .04, 12.4);
+  if (!t.rest) face(k, F, LIDS); else bx(k, F, 0, 0, .03, .04, 12.4);
   // flush fields on the upper and lower slopes. u: -1 to 1 across the slope
   const top = (e, x0, x1, u0, u1, d, col, mat) => { const p = (x, u) => { const [w, h] = wh(x); return new k.V(x - d * .25, e * (h + d), u * .72 * w); }, q = [p(x0, u0), p(x1, u0), p(x1, u1), p(x0, u1)]; k.quad(...(e > 0 ? q.reverse() : q), k.c(col), mat); };
   // the crew of two sits behind the face. They see through one flush slit across the upper slope
