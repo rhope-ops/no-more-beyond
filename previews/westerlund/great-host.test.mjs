@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js';
 import { finite, pair } from './game-core.js';
+import { run } from './join-leaders.js';
+import { questStep, seat } from './leaders-rise.js';
+import { CAMPAIGN } from './leaders-data.js';
 
 // a campaign of the Union (exu) against the Federation (gfd), as tryStart() of leaders-great.js writes it. at: where the player is
 const setup = (seed, { stage = 'muster', at = 'rally', plan = {}, ...o } = {}) => {
@@ -120,4 +123,19 @@ test('G4: who joins does not learn the target', () => {
   const o = setup(2, { stage: 'march' }), { g, w } = o, { a } = stage(o); Object.assign(a, { at: o.rally, goal: o.rally, task: 'muster' }); for (const s of a.ships) w.ships[s].at = o.rally;
   const r = g.act('leaders', 'join', { side: 'exu' }); assert.ok(r.ok, r.why); assert.ok(!JSON.stringify(r).includes(`"${o.aim}"`), JSON.stringify(r)); assert.equal(g.view().leaders.great[0].aim, null); assert.ok(g.act('leaders', 'leave').ok);
   const said = [o.H.jsn, o.H.spc, o.aim].map((p) => { o.put(p); if (p === o.aim) o.w.sys.war.fleets = Object.fromEntries(Object.entries(o.V.fleets).filter(([, m]) => m !== a)); return g.act('leaders', 'join', { side: 'gfd' }).why; }); assert.equal(new Set(said).size, 1, said.join(' / '));
+});
+
+// ---- G5: an offer of peace
+const offer = (o, will) => { const { C, V, x, w } = o; for (const m of Object.values(V.fleets)) if (m.f === 'gfd') { for (const s of m.ships.splice(1)) x.scrap(s); } o.plan().seen.push('gfd'); for (const L of Object.values(C().L)) if (L.f === 'exu') { L.toward.gfd = will; L.values.might = 0; } C().weary.exu = 0; C().push = {}; V.K.gfd.fleets = [['t1', { id: 't1', about: 'exu', d: w.day, conf: .9, site: o.rally, to: null, ships: Array(60).fill({ hull: Object.values(w.ships).find((s) => s.own === 'exu').hull, packs: [] }) }]]; };
+test('G5: an offer of peace has an answer: yes ends the campaign, no makes them defend themselves', () => {
+  const yes = setup(1); offer(yes, 1); assert.ok(until(yes, () => !yes.plan(), 6)); assert.notEqual(yes.g.ask('leaders', 'treaty', { a: 'exu', b: 'gfd' }), null); assert.match(yes.text(), /makes peace/); assert.equal(yes.of('great.done').length, 1);
+  const no = setup(1); offer(no, -1); assert.ok(until(no, () => no.plan()?.answer, 6)); const p = no.plan(); assert.equal(p.peaceOffer.answer, 'no'); assert.ok(['strike', 'muster', 'defend'].includes(p.answer), p.answer); assert.match(no.text(), /refuses the peace/); assert.equal(no.g.ask('leaders', 'orders', { f: 'gfd' }).great.role, p.answer);
+});
+test('G5: the player who leads the campaign answers the offer: yes, no, and no word for 20 days', () => {
+  for (const how of ['yes', 'no', 'wait']) {
+    const o = setup(1, { options: { mode: 'campaign' } }), rules = (fn) => run(o.w, o.w.sys.leaders, o.g.x('leaders'), 'exu', fn); for (const k of CAMPAIGN.exu) assert.ok(rules((C) => questStep(C, 'exu', { binds: k, choice: 'yes' }))); assert.ok(rules((C, war) => seat(C, war, 'exu')).ok); offer(o, -1); assert.ok(until(o, () => o.plan()?.answer === 'peace', 6), how); const i = () => o.C().offers.findIndex((q) => q.f === 'gfd' && q.kind === 'peace'); assert.ok(i() >= 0); assert.equal(o.g.view().leaders.offers[i()].f, 'gfd');
+    if (how === 'yes') { const r = o.g.act('leaders', 'accept', { i: i() }); if (!r.ok) { assert.match(r.why, /vote/); continue; } assert.ok(until(o, () => !o.plan(), 6)); assert.equal(o.of('great.done').length, 1); continue; }
+    if (how === 'no') { assert.equal(o.g.act('leaders', 'refuse', { i: 99 }).ok, false); const r = o.g.act('leaders', 'refuse', { i: i() }); assert.ok(r.ok, r.why); assert.equal(i(), -1); }
+    assert.ok(until(o, () => o.plan()?.answer !== 'peace', how === 'no' ? 6 : 30), how); if (o.plan()) { assert.equal(o.plan().peaceOffer.answer, 'no'); assert.match(o.text(), /refuses the peace/); }
+  }
 });

@@ -54,6 +54,8 @@ const bored = (C, war, f) => C.weary[f] < .1 && policy(C, f).values.might > .05 
 const held = (C, a, b) => [[a, b], [b, a]].some(([g, h]) => { const q = C.sees[g].gave; return q?.to === h && C.day - q.d < HUNT.wars; });
 export const offers = (C) => C.offers || [];
 export function accept(C, war, i) { const o = C.offers?.[i]; if (!o || !C.office) return { ok: false, why: 'There is no such offer.' }; const V = vote(C, C.office.f, { kind: o.kind, with: o.f }); if (!V.ok) return { ok: false, why: 'The others vote against it.' }; stir(C, C.office.f, { kind: o.kind, with: o.f }); C.offers.splice(i, 1); return { ok: true, ...sign(C, war, C.office.f, o.f, o.kind) }; }
+// the player says no. Who made the offer goes on without it (leaders-great.js)
+export function refuse(C, i) { if (!C.offers?.[i] || !C.office) return { ok: false, why: 'There is no such offer.' }; const [o] = C.offers.splice(i, 1); return { ok: true, f: o.f, kind: o.kind }; }
 // the other side must want it too
 function ties(C, war, f, g, kind) { if (kind === 'war' || kind === 'free') return sign(C, war, f, g, kind); if (kind === 'share') return shares(C, g, f, will(C, war, g, f)) ? join(C, f, g) : { ok: false, why: `${head(C, g)?.name ?? g} says no.` }; const need = { peace: PACTS.peace, alliance: PACTS.ally, vassal: !vassal(C, f) && !Object.values(C.ties).some((t) => t.kind === 'vassal' && t.a === g) && C.might[g] < seems(C, war, g, f) * PACTS.vassal && C.weary[g] > .2 ? -1 : 9 }[kind], x = will(C, war, g, f) - (kind === 'alliance' ? fear(C, g, f) : 0); return x >= need ? sign(C, war, f, g, kind) : { ok: false, why: `${head(C, g)?.name ?? g} says no.`, short: Math.round((need - x) * 100) / 100 }; }
 export const rule = (C, war, q) => decree(C, war, q, ties);

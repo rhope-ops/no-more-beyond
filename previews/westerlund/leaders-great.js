@@ -257,6 +257,16 @@ function clearGreat(war, fs) {
   }
 }
 
+// The enemy of a campaign fights: it strikes first, gathers a host of its own, or calls its fleets home.
+function takeArms(C, war, p) {
+  const foe = who(p.foe), F = war.F[p.foe];
+  let text;
+  if (risk(C, war, p.foe).dare >= GREAT.strikeDare && (F.ships || 0) >= 4) { p.answer = 'strike'; text = `${foe} strikes first against ${who(p.f)}'s muster.`; }
+  else if ((F.plate || 0) >= 1e8) { p.answer = 'muster'; text = `${foe} begins a counter-muster.`; }
+  else { p.answer = 'defend'; text = `${foe} calls its fleets home to defend.`; }
+  if (visibleToMe(C, p)) tell(C, p.foe, 'campaign', text);
+}
+
 function advancePlans(C, war, G, onPeace = null) {
   for (const [sys, p] of Object.entries(G.plans)) {
     // Peace or dead home ends the campaign cleanly.
@@ -269,33 +279,27 @@ function advancePlans(C, war, G, onPeace = null) {
       endPlan(C, G, sys, 'late');
       continue;
     }
-    // Enemy answer when it knows about the muster.
+    // Enemy answer when it knows about the muster: an offer of peace, or arms.
+    const led = C.office?.f === p.f && C.office.how !== 'apart';
     if (p.stage === 'muster' && p.seen.includes(p.foe) && !p.answer) {
       const foeSure = odds(hostPower(war, p.foe, [], 1.2), believed(C, war, p.foe, p.f));
-      const { dare: foeDare } = risk(C, war, p.foe);
-      const show = visibleToMe(C, p);
       if (foeSure < GREAT.kneelOdds && PACTS.signs[p.foe] !== false && p.foe !== 'asi' && !(C.office?.f === p.foe && C.office.how !== 'apart')) {
         p.answer = 'peace';
-        p.peaceOffer = { from: p.foe, to: p.f, kind: 'peace', d: C.day };
-        if (C.office?.f === p.f && C.office.how !== 'apart') {
-          C.offers = (C.offers || []).filter((o) => o.f !== p.foe);
-          C.offers.push({ d: C.day, f: p.foe, kind: 'peace' });
-        } else if (onPeace?.(C, war, p.f, p.foe)) {
-          if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and makes peace.`);
-          endPlan(C, G, sys, 'peace');
-          continue;
-        }
-        if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and seeks peace.`);
-      } else if (foeDare >= GREAT.strikeDare && (war.F[p.foe].ships || 0) >= 4) {
-        p.answer = 'strike';
-        if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} strikes first against ${who(p.f)}'s muster.`);
-      } else if ((war.F[p.foe].plate || 0) >= 1e8) {
-        p.answer = 'muster';
-        if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} begins a counter-muster.`);
-      } else {
-        p.answer = 'defend';
-        if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} calls its fleets home to defend.`);
+        p.peaceOffer = { from: p.foe, to: p.f, kind: 'peace', d: C.day, answer: null };
+        if (led) C.offers = [...(C.offers || []).filter((o) => o.f !== p.foe), { d: C.day, f: p.foe, kind: 'peace' }];
+        if (visibleToMe(C, p)) tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and seeks peace.`);
+      } else takeArms(C, war, p);
+    }
+    // The answer to the offer. The player who leads the campaign has as long as the offer stands (offers of leaders-war.js); no word is a no.
+    if (p.answer === 'peace' && !(led && C.offers?.some((o) => o.f === p.foe && o.kind === 'peace'))) {
+      if (!led && onPeace?.(C, war, p.f, p.foe)) {
+        if (visibleToMe(C, p)) tell(C, p.f, 'campaign', `${who(p.f)} takes the offer and makes peace with ${who(p.foe)}.`);
+        endPlan(C, G, sys, 'peace');
+        continue;
       }
+      p.peaceOffer = { from: p.foe, to: p.f, kind: 'peace', d: C.day, ...p.peaceOffer, answer: 'no' };
+      if (visibleToMe(C, p)) tell(C, p.f, 'campaign', `${who(p.f)} refuses the peace that ${who(p.foe)} offers.`);
+      takeArms(C, war, p);
     }
     // End of muster: march or break off.
     if (p.stage === 'muster' && C.day >= p.march) {

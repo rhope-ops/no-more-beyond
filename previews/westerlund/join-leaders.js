@@ -9,7 +9,7 @@ import { court, leaders, head, isMe, clamp, renew, relation } from './leaders.js
 import { deed, report, stance, opinion, open, priceOf, fits, bounty, direct, frozen } from './leaders-know.js';
 import { reach, audience, ask, weigh, gift, repay, buyOff, give, visitors, capital } from './leaders-talk.js';
 import { ways, next, take, questStep, seat, could, stay, bindings, trades } from './leaders-rise.js';
-import { begin, step, sign, rule, accept, offers, hunts, treaties, turn } from './leaders-war.js';
+import { begin, step, sign, rule, accept, refuse, offers, hunts, treaties, turn } from './leaders-war.js';
 import { CAMPAIGN, DEEDS, ASKS, GATES, PROMISE, FAVOUR, PACTS, LOAD } from './leaders-data.js';
 import { pass, buy, charge } from './leaders-gates.js';
 import { hold, pass as tellNews, bar, bid, wait, part, kept, told, gone, visit, list, HOW } from './leaders-news.js';
@@ -119,7 +119,7 @@ export default {
     }),
     passage: act((C, war, o) => buy(C, war, o.f, o)),
     call: act((C, war, o) => audience(C, war, o.id, o), ofLeader), ask: act((C, war, o) => (Object.hasOwn(ASKS, o.what ?? '') ? ask(C, war, o.id, o.what, o) : { ok: false, why: 'There is no such question.' }), ofLeader), gift: act((C, war, o) => gift(C, war, o.f, o.money)), repay: act((C, war, o) => repay(C, o.f, o.what)), buyOff: act((C, war, o) => buyOff(C, o.f)),
-    take: act((C, war, o) => { const r = take(C, war, o.f, o.route, o); return r.needs ? { ...r, needs: seen(r.needs) } : r; }), decree: act((C, war, o) => rule(C, war, o), (o, C) => C.office?.f ?? null), accept: act((C, war, o) => accept(C, war, o.i), (o, C) => C.office?.f ?? null),
+    take: act((C, war, o) => { const r = take(C, war, o.f, o.route, o); return r.needs ? { ...r, needs: seen(r.needs) } : r; }), decree: act((C, war, o) => rule(C, war, o), (o, C) => C.office?.f ?? null), accept: act((C, war, o) => accept(C, war, o.i), (o, C) => C.office?.f ?? null), refuse: act((C, war, o) => refuse(C, o.i)),
     back: act((C, war, o) => back(C, o.f, o.side, o)), dig: act((C, war, o) => dig(C, o.f, o.side)), expose: act((C, war, o) => expose(C, o.f, o.side)), incite: act((C, war, o) => incite(C, o.f, o.a, o.b, o)),
   },
   asks: Object.fromEntries(Object.entries({
