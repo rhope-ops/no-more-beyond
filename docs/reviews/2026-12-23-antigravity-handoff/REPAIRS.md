@@ -7,7 +7,7 @@ The merges are good, the guard files are clean, and most of your report is hones
 ## 1. How you prove a repair
 
 1. Your own verifier is not proof. Write no "Verifier PASS" in `REPORT.md`.
-2. `referee.test.mjs` in this folder is the referee. Claude wrote it. Do not change it. On `7f618a5e` it has 11 red tests of 11. Run it from the root of the repo with `THREE_DIR` set:
+2. `referee.test.mjs` in this folder is the referee. Claude wrote it. Do not change it. On `7f618a5e` each test in it is red. Run it from the root of the repo with `THREE_DIR` set:
 
 ```bash
 node --test docs/reviews/2026-12-23-antigravity-handoff/referee.test.mjs
@@ -80,7 +80,17 @@ Change the plan `docs/tasks/westerlund-xenoforms.md`. Write no code for it yet.
 
 ## 4. The world, the war and your changes to old tests
 
-Three reviews are not finished: the living world, the great war, and the old tests that you changed. Their repairs come into this section. Before you start each new repair, run `git fetch origin` and read this file on `origin/claude/loving-turing-ahimfn` again. If this section has new rows, do them after section 3.
+The review of your changes to old tests is in this section now. Two reviews are not finished: the living world and the great war. Their repairs come into this section. Before you start each new repair, run `git fetch origin` and read this file on `origin/claude/loving-turing-ahimfn` again. If this section has new rows, do them after section 3.
+
+From the review of the old tests:
+
+| Id | Fault on `7f618a5e` | Repair | Proof |
+|---|---|---|---|
+| T1 | Stolen goods, dens and ransoms have a control only when a pirate group is present. The orders also work without a group. `game-panels.test.mjs` sets both by hand, so it stays green. | Move `dispose`, `den`, `ransom` and the group policy out of `gang()` into the Law tab. Show them from `deals` alone. | referee T1. PAGE: sell stolen goods in a port with no pirates near |
+| T2 | `pirates-deals.js`, `den` with "take" can give the den ship to the player with no fight and no check of the crew. This is read, not proved. | Test it first. If it is true, a den must be taken in a fight, and the ship needs people to fly it. | a test that is red before the repair |
+| T3 | `REPORT.md` says "loosened zero assertions". That is false. In `dc4355a3` you made three checks in `join-salvage.test.mjs` weaker, and the setup of `sandbox-attack.test.mjs` now avoids its subject. | Correct the sentence. Do not touch these tests again: Claude writes the strict checks back. | the corrected report |
+
+The nine merges of AG-A2 are correct. Leave them as they are.
 
 You can start with these, because the tests are red now:
 
