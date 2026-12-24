@@ -43,7 +43,7 @@ export function faults(q) {
   if (q.reward && !(Object.keys(q.reward).join() === 'crew' && REWARDS.crew.includes(q.reward.crew))) out.push('reward: { crew: one of REWARDS.crew }');
   for (const r of roles) if (!/kind:place/.test(q.needs[r]) && !q.lost?.[r]) out.push(`lost: nothing says what happens when "${r}" is gone`);
   for (const [r, l] of Object.entries(q.lost || {})) { role(r, 'lost'); if (!l.text || !(l.then === 'fail' || l.then === 'skip' || (Number.isInteger(l.then) && l.then >= 1 && l.then <= q.steps.length))) out.push(`lost, ${r}: text and then ('fail', 'skip' or a step number) are necessary`); }
-  if ((q.steps || []).filter((s) => s.do === 'carry' || s.do === 'tow').length > 1) out.push('steps: at most one carry or tow step');
+  if ((q.steps || []).filter((s) => (s.do === 'carry' || s.do === 'tow') && s.to).length > 1) out.push('steps: at most one carry or tow step');
   return out;
 }
 
