@@ -6,7 +6,7 @@ import { Host } from './game-host.js';
 import { mapView, hereView, tint } from './game-look.js';
 import { ship } from './game-models.js';
 import { isHex, fieldOf } from './game-hex.js';
-import { TABS, GOOD, WHO, pod, contact, tug, gate, revolt, talk, gang, summary, asked, around, data, redo, said } from './game-panels.js';
+import { TABS, GOOD, WHO, pod, contact, tug, gate, ESCORT, revolt, talk, gang, summary, asked, around, data, redo, said } from './game-panels.js';
 const $ = (s) => document.querySelector(s), face = $('#face'), hud = $('#hud'), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const el = (tag, o = {}, ...kids) => { const { attr, ...p } = o, e = Object.assign(document.createElement(tag), p); for (const k in attr) e.setAttribute(k, attr[k]); e.append(...kids.filter((k) => k != null)); return e; };
 const SAVE = 'westerlund-game', LOOK = 'westerlund-look', store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
@@ -32,7 +32,7 @@ class Page {
     if (this.busy) return; this.busy = true; this.sheet.classList.add('wait'); try { await this[`do_${k}`]?.(...a); } catch (x) { console.error(x); this.says = `That did not work: ${x.message}`; $('#load').textContent = ''; this.draw(); } finally { this.busy = false; this.sheet.classList.remove('wait'); }
   }
   take(q) { this.v = q.view;  for (const e of q.news || []) { const l = this.line(e); if (l) this.news.unshift(l); } this.news.length = Math.min(this.news.length, 4); return q.a; }
-  line(e) { const p = this.v.map.places[e.place]?.name; if (e.kind === 'thieves') return `Thieves took ${num(e.credits)} credits from you.`; if (!p) return null; return e.kind === 'place.taken' ? (e.own ? `${WHO[e.own]} now holds ${p}.` : null) : e.kind === 'place.lost' ? `The station at ${p} is lost.` : e.kind === 'visit' ? `Xenoforms were seen at ${p}.` : null; }
+  line(e) { const p = this.v.map.places[e.place]?.name; if (e.kind === 'thieves') return `Thieves took ${num(e.credits)} credits from you.`; if (ESCORT[e.kind]) return ESCORT[e.kind](e); if (!p) return null; return e.kind === 'place.taken' ? (e.own ? `${WHO[e.own]} now holds ${p}.` : null) : e.kind === 'place.lost' ? `The station at ${p} is lost.` : e.kind === 'visit' ? `Xenoforms were seen at ${p}.` : null; }
   async save() { if (!store.set(SAVE, await this.host.call('save')) && !this.full) { this.full = true; this.news.unshift('This browser cannot save the game. It is lost when you close the page.'); } }
   async do_new() { const seed = +this.sheet.querySelector('.seed')?.value || 1 + Math.floor(Math.random() * 99999), old = store.get(SAVE); if (old) store.set(`${SAVE}-old`, old); this.news = []; this.take(await this.host.call('new', { seed })); this.says = 'You start with an old ship and a small sum of money. Buy goods here, or open the map and choose a place.'; await this.save(); await this.see(); }
   async do_load() { try { this.take(await this.host.call('load', { text: store.get(SAVE) })); } catch (x) { console.error(x); this.says = 'This saved game does not open. Start a new game.'; this.draw(); return; } this.says = ''; await (this.v.fight ? this.fight() : this.see()); }
