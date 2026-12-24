@@ -3,14 +3,7 @@
 import { THREE, V, col, orbit, planet, rnd, rocks, rockGeo, rockAt, stone, volume, NOISE } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
 import { JOVE, CLOUDS } from './fx-planet.js';
-
-// a picture that is worked out for each pixel. body: GLSL with vec4 hero(vec3 ro, vec3 rd, inout float depth): colour times cover, cover. depth: distance along the ray, for the things of the scene
-export function field(S, body, uniforms = {}, o = {}) {
-  const u = { uN: { value: volume() }, uE: { value: S.w.cube }, uI: { value: new THREE.Matrix4() }, uVP: { value: new THREE.Matrix4() }, uO: { value: V() }, uSun: { value: S.w.sun }, uT: { value: 0 }, ...uniforms };
-  const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: true, depthTest: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'uniform mat4 uI;varying vec3 vR;void main(){vec4 a=uI*vec4(position.xy,-1.,1.),b=uI*vec4(position.xy,1.,1.);vR=b.xyz/b.w-a.xyz/a.w;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform samplerCube uE;uniform vec3 uO,uSun;uniform mat4 uVP;uniform float uT;varying vec3 vR;${NOISE}${body}
-void main(){float D=1e9;vec4 c=hero(uO,normalize(vR),D);if(!(dot(c,vec4(1.))<1e5))c=vec4(0.);if(c.a<.002&&dot(c.rgb,vec3(1.))<.0005)discard;gl_FragColor=c;if(D<1e8){vec4 q=uVP*vec4(uO+normalize(vR)*D,1.);gl_FragDepth=clamp(q.z/q.w*.5+.5,0.,1.);}else gl_FragDepth=.9999999;}` });
-  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), im = new THREE.Matrix4(); q.own = true; q.frustumCulled = false; q.renderOrder = o.order ?? -.5; S.scene.add(q);
-  q.onBeforeRender = (r, s, cam) => { u.uO.value.setFromMatrixPosition(cam.matrixWorld); im.extractRotation(cam.matrixWorld); u.uI.value.multiplyMatrices(im, cam.projectionMatrixInverse); u.uVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); m.uniformsNeedUpdate = true; }; q.u = u; return q; }
+import { field } from './demi-field.js';
 
 // ---------- A. Worlds as the material: a ring of ice, plaited in three strands, exact all the way round a giant
 const TWINE = `const float K=46.,R0=1.86,A=.037,B=.0017,W=.0220;

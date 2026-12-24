@@ -36,7 +36,7 @@ const menger = (i, j, l) => { for (let p = 1; p < 9; p *= 3) { const a = Math.fl
 
 // ---- language B
 // a curved plate from a surface f(u, v). It is thick in the middle and thin at the edge. The colour moves with the angle of the surface, as oil does
-const shell = (k, f, nu, nv, th, o = {}) => {
+export const shell = (k, f, nu, nv, th, o = {}) => {
   const P = [], N = [], e = 1e-3, g = (u, v) => f(Math.min(1, Math.max(0, u)), v), c0 = k.c(o.a || 'skin'), c1 = k.c(o.b || 'skin2'), way = o.flip ? -1 : 1;
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, v = j / nv, p = g(u, v), a = g(u + e, v).sub(g(u - e, v)), b = g(u, o.loop ? v + e : Math.min(1, v + e)).sub(g(u, o.loop ? v - e : Math.max(0, v - e))), n = b.cross(a); if (n.lengthSq() < 1e-16) n.set(0, 1, 0); n.normalize().multiplyScalar(way); const edge = Math.min(1, 5 * Math.min(u, 1 - u, ...(o.loop ? [] : [v * 1.4, (1 - v) * 1.4])) + .12); P.push([p.clone().addScaledVector(n, th * edge / 2), p.addScaledVector(n, -th * edge / 2)]); N.push(n); }
   const at = (i, j) => i * (nv + 1) + j, tint = (n, u, v, back) => { if (back) return c0.map((x, i) => x * .6 + c1[i] * .18); const t = .5 + .5 * Math.sin((n.x * 1.7 + n.y * 1.1 + n.z * .6) * 3 + u * 4 + (o.ph || 0)), m = Math.max(0, 1 - 9 * Math.min(u, 1 - u)); return c0.map((x, i) => x + (c1[i] - x) * t + [.012, .05, .055][i] * Math.max(0, Math.sin(t * 5 + 1)) * (o.oil ?? 1.5) + m * .05); };
@@ -46,18 +46,18 @@ const shell = (k, f, nu, nv, th, o = {}) => {
   const rim = (L) => { for (let i = 0; i < L.length - 1; i++) { const a = P[L[i]], b = P[L[i + 1]]; way > 0 ? put(a[0], a[1], b[1], b[0], null, null, mat) : put(a[0], b[0], b[1], a[1], null, null, mat); } }, R = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i));
   rim(R(nv, (j) => at(0, j))); rim(R(nv, (j) => at(nu, nv - j))); if (!o.loop) { rim(R(nu, (i) => at(nu - i, 0))); rim(R(nu, (i) => at(i, nv))); } };
 // large bodies have no fine grain, because it would glitter from far away
-const SM = [.3, .62, 0, 0], polar = (k, x, r, a, sy = 1) => new k.V(x, Math.cos(a) * r * sy, Math.sin(a) * r);
+export const SM = [.3, .62, 0, 0], polar = (k, x, r, a, sy = 1) => new k.V(x, Math.cos(a) * r * sy, Math.sin(a) * r);
 // leaf: a plate with two round ends that lies on a body of radius R(x). a = its angle, w = half its width in radians
-const leaf = (k, x0, x1, a, w, R, th, o = {}) => shell(k, (u, v) => { u = (1 - Math.cos(Math.PI * u)) / 2; const x = x0 + (x1 - x0) * u, h = w * Math.pow(Math.max(.004, Math.sin(Math.PI * Math.pow(Math.min(1, u), o.p || 1))), o.q || .55); return polar(k, x, R(x, u) + (o.lift || 0) * u, a + (o.skew || 0) * u + (2 * v - 1) * h, o.sy); }, o.nu || 8, o.nv || 6, th, o);
+export const leaf = (k, x0, x1, a, w, R, th, o = {}) => shell(k, (u, v) => { u = (1 - Math.cos(Math.PI * u)) / 2; const x = x0 + (x1 - x0) * u, h = w * Math.pow(Math.max(.004, Math.sin(Math.PI * Math.pow(Math.min(1, u), o.p || 1))), o.q || .55); return polar(k, x, R(x, u) + (o.lift || 0) * u, a + (o.skew || 0) * u + (2 * v - 1) * h, o.sy); }, o.nu || 8, o.nv || 6, th, o);
 // cup: a shell round the axis with a slanted edge. cut = the slant, ph = the side where it is longest
 const cup = (k, x0, x1, R, th, o = {}) => { const a0 = o.a0 || 0, da = o.arc || U; shell(k, (u, v) => { const a = a0 + da * v, e = x1 + (o.cut || 0) * Math.cos(a - (o.ph || 0)), b = x0 + (o.cut0 || 0) * Math.cos(a - (o.ph0 || 0)), x = b + (e - b) * u; return polar(k, x, R(x, u), a, o.sy); }, o.nu || 10, o.nv || 36, th, { loop: !o.arc, ...o }); };
 const ovoid = (l, r, p = .5) => (x) => r * Math.pow(Math.max(.0001, 1 - (x / l) ** 2), p);
 // dark bones: a rod on the axis from a to b, and three thin arms at x that reach the plates at height h
-const bones = (k, a, b, x, h, t = 1.6, n = 3, a0 = 0) => { k.cyl(a, b, t, t, 0, 0, 'ink', DK, 'hex'); k.radial(n, (q) => q.box(x, h / 2, 0, t * 1.6, h, t, 'ink', DK), a0); };
+export const bones = (k, a, b, x, h, t = 1.6, n = 3, a0 = 0) => { k.cyl(a, b, t, t, 0, 0, 'ink', DK, 'hex'); k.radial(n, (q) => q.box(x, h / 2, 0, t * 1.6, h, t, 'ink', DK), a0); };
 // a rock that comes apart along four threads
 const grit = (k, x0, x1, r0, r1, n) => { k.radial(4, (q) => q.strut([x0, r0, 0], [x1, r1, 0], .35, 'dark', DK, 4)); for (let i = 0; i < n; i++) { const t = (i + .4) / n, a = (i % 4) * Q, q = r0 + (r1 - r0) * t; k.rock(x0 + (x1 - x0) * t, Math.cos(a) * q, Math.sin(a) * q, 2.6 - 1.8 * t, 'ore'); } };
 // the thing inside: a black body with one thin line of cold light behind its edge
-const eclipse = (k, x, r, o = {}) => { k.ball(x, 0, 0, r, 'ink', [.3, .2, 0, 0], o.sx || .5, 10); k.ring(x - r * .16, r * 1.03, r * .012, r * .02, 'cold', lit(o.e || .8), { n: 48 }); };
+export const eclipse = (k, x, r, o = {}) => { k.ball(x, 0, 0, r, 'ink', [.3, .2, 0, 0], o.sx || .5, 10); k.ring(x - r * .16, r * 1.03, r * .012, r * .02, 'cold', lit(o.e || .8), { n: 48 }); };
 
 // puts +x along dir
 const along = (k, p, d, roll, fn) => { const y = new k.V(0, 1, 0), x = new k.V(...d).normalize(), z = x.clone().cross(y).normalize(), u = z.clone().cross(x), m = k.m.clone(); m.set(x.x, u.x, z.x, p[0], x.y, u.y, z.y, p[1], x.z, u.z, z.z, p[2], 0, 0, 0, 1); k.st.push(k.m.clone()); k.m.multiply(m); k.at(0, 0, 0, fn, roll); k.m = k.st.pop(); };

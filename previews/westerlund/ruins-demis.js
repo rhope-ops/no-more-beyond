@@ -1,9 +1,10 @@
 // Ruins of the Demiurges that still work, one picture each (order of the Maintainer, 2026-12-23): "functional, nearly magical places". Beautiful first, frightening second.
 // sea: water falls upward into a sea that hangs in a hall (Lost Weight). well: a shaft that shows the sky of a million years ago (Late Light). bridge: a way that makes itself under your feet (As It Was).
-// Not on the page until the Maintainer has chosen. Unit: metres, so people and ships stand in them at their true size.
-import { THREE, V, orbit, rnd, stone } from './show-sky-kit.js';
+// On the page as a proposal: the Maintainer has not chosen yet. Unit: metres, so people and ships stand in them at their true size.
+import { THREE, V, rnd, stone } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
-import { field } from './hero-demis.js';
+import { field } from './demi-field.js';
+import { gaze, still } from './place-demis.js';
 import { Crew, figure } from './body.js';
 
 const BASE = `float lens2(vec2 q,float a,float b){float R=(a*a+b*b)/(2.*b);return length(vec2(q.x,abs(q.y)+R-b))-R;}float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
@@ -72,22 +73,24 @@ vec4 hero(vec3 ro,vec3 rd,inout float D){float PX=length(fwidth(rd)),t=.5,h;bool
  return vec4(c,1.);}`;
 // one leaf of the bridge: as wide as the way, with a spine and worn edges
 const leafGeo = () => { const s = new THREE.Shape(), a = 1.75, b = .74, n = 14; for (let i = 0; i <= n; i++) { const x = -a + 2 * a * i / n, y = b * (1 - (x / a) ** 2) ** .8; i ? s.lineTo(x, y) : s.moveTo(x, y); } for (let i = 1; i < n; i++) { const x = a - 2 * a * i / n, y = -b * (1 - (x / a) ** 2) ** .8; s.lineTo(x, y); } const g = new THREE.ExtrudeGeometry(s, { depth: .10, bevelEnabled: true, bevelSize: .035, bevelThickness: .035, bevelSegments: 3, curveSegments: 20 }); g.rotateX(-Math.PI / 2); g.translate(0, -.135, 0); return g; };
-const people = async (S, list) => { const f = {}, out = []; for (const o of list) f[o.who || 'exu'] ??= new Crew(S.scene, await figure(o.who || 'exu', 'suit'), 6); for (const o of list) { const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), o.turn || 0); out.push([f[o.who || 'exu'], V(...o.at), q, o.pose || { clip: 'stand', at: .2 }]); } const go = () => { for (const c of Object.values(f)) c.begin(); for (const [c, p, q, s] of out) c.put(p, q, s); for (const c of Object.values(f)) { c.end(); c.level?.(S.cam, 1080); } }; go(); S.bin.push({ dispose: () => { for (const c of Object.values(f)) c.dispose?.(); } }); return go; };
+// the sky of a million years ago, for other works: vec3 OLD(vec3 d, float px)
+export const OLDSKY = `const vec3 SA=vec3(.0924,-.9240,-.3696),SB=vec3(-.0355,-.8864,-.4610);${WELL.slice(WELL.indexOf('vec3 OLD('), WELL.indexOf('float plain('))}`;
+export const people = async (S, list) => { const f = {}, out = []; for (const o of list) f[o.who || 'exu'] ??= new Crew(S.scene, await figure(o.who || 'exu', 'suit'), 6); for (const o of list) { const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), o.turn || 0); out.push([f[o.who || 'exu'], V(...o.at), q, o.pose || { clip: 'stand', at: .2 }]); } const go = () => { for (const c of Object.values(f)) c.begin(); for (const [c, p, q, s] of out) c.put(p, q, s); for (const c of Object.values(f)) { c.end(); c.level?.(S.cam, 1080); } }; go(); S.bin.push({ dispose: () => { for (const c of Object.values(f)) c.dispose?.(); } }); return go; };
 export const HEROES = {
   sea: async (ctx) => {
-    const sun = V(-.80, .46, -.38).normalize(), S = set(ctx, DARK('vec3(.10,.13,.16)', '.03,.04,.05'), { fov: 62, near: .1, sun, lum: 3, sunC: '#ffd9a8' }), c = orbit(S), st = [[14, -74, 5.2, .1], [-36, -150, 4.2, .4], [40, -205, 5, .7], [-12, -290, 5.6, .2], [30, -420, 6, .9]].map((a) => new THREE.Vector4(...a));
-    const q = field(S, SEA, { uSt: { value: st }, uLamp: { value: V(-3.2, 2.4, -10.5) } }), go = await people(S, [{ at: [-2.9, .02, -11], turn: 1.75 }, { who: 'spc', at: [1.1, .02, -15.5], turn: 1.35 }]);
+    const sun = V(-.80, .46, -.38).normalize(), S = set(ctx, DARK('vec3(.10,.13,.16)', '.03,.04,.05'), { fov: 62, near: .1, sun, lum: 3, sunC: '#ffd9a8' }), c = gaze(S, .4, .2), st = [[14, -74, 5.2, .1], [-36, -150, 4.2, .4], [40, -205, 5, .7], [-12, -290, 5.6, .2], [30, -420, 6, .9]].map((a) => new THREE.Vector4(...a));
+    const q = field(S, SEA, { uSt: { value: st }, uLamp: { value: V(-3.2, 2.4, -10.5) } }, { slow: true }), go = await people(S, [{ at: [-2.9, .02, -11], turn: 1.75 }, { who: 'spc', at: [1.1, .02, -15.5], turn: 1.35 }]);
     // drops that leave the wet floor and rise between the people: slow and round below, long and fast above
     const N = 420, rr = rnd(12), D = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 3), new THREE.MeshPhysicalMaterial({ color: '#cfeef0', roughness: .04, metalness: .05, transparent: true, opacity: .62, envMapIntensity: 5, specularIntensity: 1, clearcoat: 1 }), N), X = new THREE.Matrix4(), QI = new THREE.Quaternion(), A = Array.from({ length: N }, () => { const near = rr() < .55, z = near ? -4 - 18 * rr() : -20 - 60 * rr(); return [(rr() - .5) * (near ? 15 : 60), z, rr(), .006 + .016 * rr() ** 3, .5 + rr()]; }); D.own = true; D.frustumCulled = false; S.scene.add(D);
     const rise = (t) => { A.forEach(([x, z, u, w, v], i) => { const k = (u + t * .035 * v) % 1, y = 26 * k ** 2.1; D.setMatrixAt(i, X.compose(V(x, y, z), QI, V(w * (1 - .4 * k), w * (1 + 13 * k), w * (1 - .4 * k)))); }); D.instanceMatrix.needsUpdate = true; };
-    return film(S, c, 60, 10, (t) => { q.u.uT.value = t; go(); rise(t); c.set(V(0, 1.75, 0), .06, -.40, .2); }); },
+    return still(q, film(S, c, 60, 10, (t) => { go(); rise(t); c.set(V(.01, 1.67, .18), .06, .40); q.work(); })); },
   well: async (ctx) => {
-    const sun = V(.75, .10, -.62).normalize(), S = set(ctx, DARK('vec3(.030,.030,.038)', '.0035,.0045,.0075'), { fov: 58, near: 1, sun, lum: .5, sunC: '#ffc090' }), c = orbit(S), at = V(-60, 120, 60), s = await S.ship('exu', 'P', 'role5', at, V(.8, -.04, -.6), .20); S.sun(V(.0924, -.924, -.3696), '#a8c8ff', 5); S.sun(V(-.0355, -.8864, -.461), '#ff9c55', 3);
-    const q = field(S, WELL, { uLamp: { value: V(-60, 80, 60) } });
-    return film(S, c, 60, 10, (t) => { q.u.uT.value = t; s.burn(.15, t); s.step?.(t); c.set(V(120, 420, 600), .16, .70, .2); }); },
+    const sun = V(.75, .10, -.62).normalize(), S = set(ctx, DARK('vec3(.030,.030,.038)', '.0035,.0045,.0075'), { fov: 58, near: 1, sun, lum: .5, sunC: '#ffc090' }), c = gaze(S, .4, .2), at = V(-60, 120, 60), s = await S.ship('exu', 'P', 'role5', at, V(.8, -.04, -.6), .20); S.sun(V(.0924, -.924, -.3696), '#a8c8ff', 5); S.sun(V(-.0355, -.8864, -.461), '#ff9c55', 3);
+    const q = field(S, WELL, { uLamp: { value: V(-60, 80, 60) } }, { slow: true });
+    return still(q, film(S, c, 60, 10, (t) => { s.burn(.15, t); s.step?.(t); c.set(V(120, 420, 600), .16, -.70); q.work(); })); },
   bridge: async (ctx) => {
-    const sun = V(.22, .85, -.48).normalize(), S = set(ctx, DARK('vec3(.10,.10,.10)', '.03,.035,.04'), { fov: 54, near: .1, sun, lum: 0, sunC: '#ffd9a8' }), c = orbit(S), key = S.sun(sun, '#ffcf98', 1.9, 26); key.aim(V(0, 0, -12)); S.sun(V(.05, .14, -1), '#ffc88c', 5.5); S.sun(V(.8, -.25, .5), '#5f7f8c', .9);
-    const q = field(S, GORGE, { uLamp: { value: V(.2, 1.9, -7.2) } }), N = 150, STEP = .92, m = new THREE.InstancedMesh(leafGeo(), stone({ color: '#7f786f', color2: '#6a635c', scale: .42, bump: .55, inst: true }), N), X = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), O = V(1, 1, 1), E = new THREE.Euler(), r = rnd(5), R = Array.from({ length: N }, () => [r() - .5, r() - .5, r() - .5, r() - .5, r()]); m.own = m.castShadow = m.receiveShadow = true; m.frustumCulled = false; S.scene.add(m); { const C = new THREE.Color(); for (let i = 0; i < N; i++) { const v = .62 + .5 * R[i][4]; m.setColorAt(i, C.setRGB(v, v * (.97 + .05 * R[i][0]), v * (.93 + .08 * R[i][1]))); } }
+    const sun = V(.22, .85, -.48).normalize(), S = set(ctx, DARK('vec3(.10,.10,.10)', '.03,.035,.04'), { fov: 54, near: .1, sun, lum: 0, sunC: '#ffd9a8' }), c = gaze(S, .4, .2), key = S.sun(sun, '#ffcf98', 1.9, 26); key.aim(V(0, 0, -12)); S.sun(V(.05, .14, -1), '#ffc88c', 5.5); S.sun(V(.8, -.25, .5), '#5f7f8c', .9);
+    const q = field(S, GORGE, { uLamp: { value: V(.2, 1.9, -7.2) } }, { slow: true }), N = 150, STEP = .92, m = new THREE.InstancedMesh(leafGeo(), stone({ color: '#7f786f', color2: '#6a635c', scale: .42, bump: .55, inst: true }), N), X = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), O = V(1, 1, 1), E = new THREE.Euler(), r = rnd(5), R = Array.from({ length: N }, () => [r() - .5, r() - .5, r() - .5, r() - .5, r()]); m.own = m.castShadow = m.receiveShadow = true; m.frustumCulled = false; S.scene.add(m); { const C = new THREE.Color(); for (let i = 0; i < N; i++) { const v = .62 + .5 * R[i][4]; m.setColorAt(i, C.setRGB(v, v * (.97 + .05 * R[i][0]), v * (.93 + .08 * R[i][1]))); } }
     // the way at z: it bends a little, as if it knew where the person will go
     const way = (z) => [.9 * Math.sin(z * .055 + .4) - .35, .16 * Math.sin(z * .09)], walk = -6.6;
     const lay = (t) => { for (let i = 0; i < N; i++) { const z = 5 - i * STEP, w = R[i], [x, y] = way(z), ahead = Math.max(0, walk - .75 - z), back = Math.max(0, z - walk - 7.5 - w[4] * 2);
@@ -96,5 +99,5 @@ export const HEROES = {
       P.set(x + .55 * k * u * Math.sin(k * .23 + .4) + w[0] * (.5 * q + 14 * e), y - .16 * k ** 1.75 + bob + w[1] * .3 * q - 13 * e, z - 1.02 * k * u + w[2] * (.3 * q + 8 * e));
       E.set(-(.35 + .10 * Math.min(k, 9)) * q + w[1] * 1.3 * q + .02 * w[3] + 4 * w[1] * e, (.7 * Math.sin(k * .5) + 1.5 * w[0]) * .6 * q + .04 * w[2], (.55 * Math.sin(k * .42) + .9 * w[2]) * q + .02 * w[1]); m.setMatrixAt(i, X.compose(P, Q.setFromEuler(E), O)); } m.instanceMatrix.needsUpdate = true; };
     const [x, y] = way(walk), go = await people(S, [{ at: [x, y - .012, walk], turn: 1.62, pose: { clip: 'walk', at: .12 } }]);
-    return film(S, c, 60, 10, (t) => { q.u.uT.value = t; lay(t); go(); c.set(V(8.6, 1.5, -2.2), .50, .0, .2); }); },
+    return still(q, film(S, c, 60, 10, (t) => { lay(t); go(); c.set(V(8.7, 1.5, -2.02), .50, 0); q.work(); })); },
 };

@@ -26,7 +26,7 @@ const mine = (w, q) => !!q && w.ships[q.ship]?.own === 'me' && w.ships[q.ship].s
 const check = (w, my, x) => { for (const what of ['piece', 'mind']) if (my[what] && !mine(w, my[what])) lose(w, my, x, what, 'the ship is not yours any more'); if (my.piece && !w.ships[my.piece.ship].mods.includes(mod(my.piece.id))) lose(w, my, x, 'piece', 'it was taken off the ship'); if (my.mind && !w.people[my.mind.person]) my.mind = null; };
 const act = (f) => (w, my, x, q = {}) => { check(w, my, x); return f(w, my, x, q); };
 
-export default { id: 'demis', v: 1, up: {}, after: ['map'], every: 1,
+export default { id: 'demis', v: 1, up: {}, after: ['map', 'me'], every: 1,
   start(w, x) {
     // a ruin lies near a place that people know, and nobody has looked there: the first two in the system where the run starts, the third one anywhere
     const my = { hidden: [], ruins: {}, tries: 0, piece: null, mind: null, woken: false }, n = 2 + (x.r() < .5), ids = TECH.map((t) => t.id), all = Object.keys(w.places), home = systemOf(w, w.me.at ?? here(w)), in1 = all.filter((id) => systemOf(w, id) === home), pick = (l) => l[Math.floor(x.r() * l.length)];
@@ -49,7 +49,7 @@ export default { id: 'demis', v: 1, up: {}, after: ['map'], every: 1,
     drop: act((w, my, x, q) => { if (q.what === 'piece' && my.piece && !x.fit(my.piece.ship, w.ships[my.piece.ship].mods.filter((m) => m !== mod(my.piece.id)))) return no('It does not come off here.'); return lose(w, my, x, q.what, q.why || 'you let it go') ? { ok: true } : no('You do not have it.'); }),
     // door: a jump without nevenite, one time in ten days, and sometimes to another place. mend: one damage is as it was
     use: act((w, my, x, q) => { const p = my.piece; if (!p) return no('You have no piece.'); if (p.ship !== w.me.ship) return no('The piece is on another ship.'); if (p.rest > 0) return no(`It stays shut for ${p.rest} days.`); if (!OUTSIDE.includes(p.id)) return no('It does nothing that you can order.');
-      if (p.id === 'mend') { if (!x.mend(p.ship, .25)) return no('Nothing on the ship is damaged.'); }
+      if (p.id === 'mend') { if (!(w.ships[p.ship]?.wear > 0) || !x.mend(p.ship, .25)) return no('Nothing on the ship is damaged.'); }
       else { if (!w.places[q.to] || q.to === here(w)) return no('Name another place.'); const l = Object.keys(w.places).filter((id) => id !== here(w)), to = x.r() < RULE.chance ? l[Math.floor(x.r() * l.length)] : q.to; if (!x.go(p.ship, to, 1)) return no('The door does not open here.'); }
       p.rest = REST; x.say('demi.used', { ship: p.ship, id: p.id }); return { ok: true, days: 1 }; }),
   },
