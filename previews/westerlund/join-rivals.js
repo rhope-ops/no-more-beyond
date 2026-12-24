@@ -70,8 +70,9 @@ export default {
       if (r.state !== 'live') continue;
       if (w.day - r.first >= 365 && Math.floor((w.day - r.first) / 365) > (r.years || 0)) { r.years = (r.years || 0) + 1; r.level = Math.min(5, r.level + 1); }
       const S = w.ships[r.ship];
-      if (!S) { r.state = 'ruined'; my.log.push({ id: r.id, name: r.name, end: 'ruined', day: w.day, why: 'Ship scrapped.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
+      if (!S) { r.state = 'ruined'; if (my.scene?.rival === r.id) my.scene = null; my.log.push({ id: r.id, name: r.name, end: 'ruined', day: w.day, why: 'Ship scrapped.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
     }
+    if (my.scene && !my.list.some((r) => r.id === my.scene.rival && r.state === 'live')) my.scene = null;
     if (my.scene || w.day - my.lastScene < RIVAL.gapDays || !w.me.ship || w.me.at == null) return;
     const meHex = hexAt(w, w.me.ship);
     if (!meHex) return;
@@ -90,7 +91,7 @@ export default {
       const r = my.list.find((q) => q.ship === e.ship && q.state === 'live');
       if (!r) return;
       if (e.pods) { r.scar = Math.min(3, r.scar + 1); r.last = w.day; }
-      else { r.state = 'dead'; my.log.push({ id: r.id, name: r.name, end: 'dead', day: w.day, why: 'Lost with the ship.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
+      else { r.state = 'dead'; if (my.scene?.rival === r.id) my.scene = null; my.log.push({ id: r.id, name: r.name, end: 'dead', day: w.day, why: 'Lost with the ship.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
     },
     'fight.end'(w, my, x, e) {
       if (!e.mine) return;
