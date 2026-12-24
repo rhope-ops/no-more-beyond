@@ -84,6 +84,9 @@ function group(id, { getModuleInfo, getModuleIds }) {
       if (PAGE && key === 'shared-show') key = 'shared';
       groups.set(x, key);
     }
+    // shared-show was near the size limit: a module of it that needs no other module of it goes down into shared, so shared never imports shared-show
+    const show = [...groups].filter(([, k]) => k === 'shared-show').map(([x]) => x), down = show.filter((x) => ![...walk(x, () => {})].some((y) => y !== x && show.includes(y)));
+    for (const x of down) groups.set(x, 'shared');
   }
   return groups.get(id);
 }
