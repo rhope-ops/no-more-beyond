@@ -48,6 +48,8 @@ Decided by the Maintainer: the words and answers in the decisions file. All numb
 6. *The new faction in a fight.* All its ships that hear each other share sight, targets and skill (+15 %). A ship that dies takes 30 % of the skill of its ships within 20 km for one phase, less with each phase. A pulse or loud radio cuts the link of a ship for the fight: no shared sight, skill -15 %. So: kill fast, or make noise.
 7. *Mixed crews.* In a module: work x (1 + .25 x share of machines); people in it work x (1 - .3 x share of machines), less when they are used to machines or have machine parts. On the ship: a quarter of that effect for people everywhere, as mood. Each faction has its own wish: Union, Spacers and UIC want people; Navy wants people with machine parts; Federation and The Congress want machines; No More Beyond wants a mix. Two numbers on the screen: work and trust, each with its cause.
 
+   Cohesion (decided: it grows with time and shared fights): the share of pairs on board that know each other, so a crew that keeps the part k of its people keeps k x k of it. Half new people leave 25 %, a tenth new leaves 81 %. It grows with months, faster with a fight that they win. It wears down the distrust between kinds. A module counts its own pairs, the ship counts its leaders. Loyalty to a faction moves to the captain and the present faction with victories (`loyal.js` has the three numbers and `deed`).
+
 *What can go wrong:* `now` makes the ASI too strong in the war (measure with `intel-odds.mjs` before and after); balance numbers of the approved ranks move (run `strength.mjs`); one more kind of news breaks old saves (a save without the field reads as today); neven becomes the only good choice (each fight of the test player with and without it, gain at most 1.3 for its price).
 *Tests:* one for each law with a case that the old code fails; 300 duels for ranks; five years of the world on four seeds with and without the new faction.
 
@@ -58,7 +60,7 @@ Decided by the Maintainer: the words and answers in the decisions file. All numb
 
 ## 4. Open for the talk
 
-Whether the player can hire one of the new faction; whether a mixed crew grows together with time.
+Whether the player can hire one of the new faction.
 
 ## 5. Film: anchors (`show-anchors.js`, element `anchors`)
 
