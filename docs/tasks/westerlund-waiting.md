@@ -124,5 +124,5 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 64 | The talks and the main screens in style 3 (tab, `talks-3`, `screens-3`) | Yes · Maybe · No |
 | 65 | Told, not asked: fights over a ring are off the tab. In the new pictures the stones lie in one straight line and the ring has hard dashes; that is repaired first, then the question comes back | none |
 | 66 | Told, not asked: the films of mines, strikes, anchors and neven weapons are off the tab until they are made again (`westerlund-weapon-films.md`) | none |
-| 67 | Told, not asked: No More Beyond stations, capital and colony are off the tab; three versions of a small ringworld come (`westerlund-nmb-ring.md`) | none |
+| 67 | No More Beyond stations: three versions of a small ringworld are on the tab (`nmb-ring`, `westerlund-nmb-ring.md`) | A tower · B crown (REC) · C shore |
 | 68 | The bridge in the style of each faction (`westerlund-hub-styles.md`), when the pictures are ready | Yes · Maybe · No for each |
