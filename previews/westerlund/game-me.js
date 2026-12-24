@@ -49,8 +49,31 @@ const face = (w, my, x, q, at, more = {}) => { my.meet = { ship: q.ship, f: q.f,
 function meet(w, my, x, at, fly) { const hex = hexAt(w, at), l = around(w, x, hex, fly ? 3 : 8); if (!l.length) return false; const q = l[Math.floor(x.r() * l.length)], foe = rel(w, 'me', q.f) === 'war', hide = content(w, hex).dust * .5; return x.r() < (foe ? .75 : .3) * (fly ? .5 : 1) - hide && face(w, my, x, q, at); }
 // the player comes into a hex: it is known from now on. Somebody may be there, or something. Most hexes are quiet
 function enter(w, my, x, at, fly = false) { const hex = hexAt(w, at); if (w.hexes[hex]?.seen == null) x.mark(hex, { seen: w.day }); const c = seenAs(w, hex); /* a hidden place gives no sign */ my.find = c.find; if (meet(w, my, x, at, fly)) return true; if (c.find && FIND[c.find].act !== 'mine') { x.say('find', { ship: w.me.ship, at: hex, what: c.find }); x.stop('find'); return true; } return false; }
+function moveEscorts(w, x, fromHex, stop, days) {
+  if (!fromHex || !stop?.at) return;
+  const captains = w.sys?.crew?.captains || {};
+  const esc = w.sys?.pirates?.deals?.escort;
+  const pirGroup = esc && !esc.turned && esc.until >= w.day ? w.sys?.pirates?.P?.groups?.find((g) => g.id === esc.group && !g.over) : null;
+  const pirIds = new Set(pirGroup ? pirGroup.ships.map((k) => (typeof k === 'string' ? k : k.id)) : []);
+  for (const id of Object.keys(w.ships)) {
+    if (id === w.me.ship) continue;
+    const S = w.ships[id];
+    if (!S || S.state !== 'fit' || S.at == null || hexAt(w, id) !== fromHex) continue;
+    const ownEsc = S.own === 'me' && captains[id]?.do === 'escort';
+    const pirEsc = pirIds.has(id);
+    if (!ownEsc && !pirEsc) continue;
+    const kg = stop.what === 'hop' ? Math.round(burn(S) * 10) / 10 : 0;
+    if (ownEsc) {
+      if (kg > 0 && (S.hold.nevenite || 0) < kg) continue;
+      if (kg > 0) x.use(id, 'nevenite', kg, 'escort jump');
+    } else if (kg > 0 && (S.hold.nevenite || 0) > 0) {
+      x.use(id, 'nevenite', Math.min(kg, S.hold.nevenite), 'escort jump');
+    }
+    x.go(id, stop.at, days);
+  }
+}
 function hop(w, my, x, free = false) { my.find = null; const t = my.trip, q = t.stops[t.n]; if (!q) { my.trip = null; return false; }
-  if (q.gate && !free) { const p = pass(w, x, q.gate, q.at); if (!p.ok || p.toll && !(t.toll && x.pay('me', p.by, p.toll, 'gate toll'))) { my.gate = { from: q.gate, to: q.at, ...p }; x.stop('gate'); return false; } } my.gate = null; return x.go(w.me.ship, q.at, Math.max(0, q.day - w.day)); }
+  if (q.gate && !free) { const p = pass(w, x, q.gate, q.at); if (!p.ok || p.toll && !(t.toll && x.pay('me', p.by, p.toll, 'gate toll'))) { my.gate = { from: q.gate, to: q.at, ...p }; x.stop('gate'); return false; } } my.gate = null; const fromHex = mine(w)?.at != null ? hexAt(w, w.me.ship) : null, days = Math.max(0, q.day - w.day), ok = x.go(w.me.ship, q.at, days); if (ok) moveEscorts(w, x, fromHex, q, days); return ok; }
 // a trip that waited goes on: all later days move
 function resume(w, my, x, free) { const t = my.trip, late = w.day - (t.n ? t.stops[t.n - 1].day : t.day0); for (const q of t.stops.slice(t.n)) q.day += late; t.due += late; return hop(w, my, x, free); }
 // what each find takes, and what it can give. trace: a dear good in the same rock, and kg of it at most: a miner lives from that. Samples

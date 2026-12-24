@@ -19,14 +19,16 @@ export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
   const me = own[0], meShip = w.ships[me], myHex = meShip?.at ? hexAt(w, me) : hexAt(w, place);
   const myField = myHex ? fieldOf(myHex) : null;
-  const captains = w.sys?.crew?.captains || {};
-  // Own second ships at this place OR hired escorts travel with the player
+  // Own second ships & escorts join only when fit and in the same hex/place
+  const esc = w.sys?.pirates?.deals?.escort;
+  const pirGroup = esc && !esc.turned && esc.until >= w.day ? w.sys?.pirates?.P?.groups?.find((g) => g.id === esc.group && !g.over) : null;
+  const pirIds = new Set(pirGroup ? pirGroup.ships.map((q) => (typeof q === 'string' ? q : q.id)) : []);
   for (const id of Object.keys(w.ships)) {
     const S = w.ships[id];
-    if (!S || S.own !== 'me' || S.state === 'wreck' || own.includes(id) || foe.includes(id)) continue;
-    const isEscort = captains[id]?.do === 'escort';
-    const here = S.at != null && (S.at === place || (myHex && hexAt(w, id) === myHex));
-    if (isEscort || here) own.push(id);
+    if (!S || S.state !== 'fit' || S.at == null || own.includes(id) || foe.includes(id)) continue;
+    const here = S.at === place || (myHex && hexAt(w, id) === myHex);
+    if (!here) continue;
+    if (S.own === 'me' || pirIds.has(id)) own.push(id);
   }
   // Extra ships from the meeting group (capped at own.length + maxExtra per plan)
   const meet = w.sys?.me?.meet;
@@ -35,7 +37,7 @@ export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
     for (const id of Object.keys(w.ships)) {
       if (foe.length >= Math.min(meet.n, cap)) break;
       const S = w.ships[id];
-      if (!S || S.own !== meet.f || S.state === 'wreck' || own.includes(id) || foe.includes(id)) continue;
+      if (!S || S.own !== meet.f || S.state !== 'fit' || own.includes(id) || foe.includes(id)) continue;
       if (S.at === place || (myHex && S.at != null && hexAt(w, id) === myHex)) foe.push(id);
     }
   }
