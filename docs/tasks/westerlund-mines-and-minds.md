@@ -51,9 +51,12 @@ Decided by the Maintainer: the words and answers in the decisions file. All numb
 *What can go wrong:* `now` makes the ASI too strong in the war (measure with `intel-odds.mjs` before and after); balance numbers of the approved ranks move (run `strength.mjs`); one more kind of news breaks old saves (a save without the field reads as today); neven becomes the only good choice (each fight of the test player with and without it, gain at most 1.3 for its price).
 *Tests:* one for each law with a case that the old code fails; 300 duels for ranks; five years of the world on four seeds with and without the new faction.
 
+8. *The new faction and the player.* It wants Demiurge finds and Xenoform technology, and human help against the Xenoforms, up to a limit. Builder's proposal for the cause: it fights by hearing the mind of its enemy, and in a Xenoform it hears nothing; also, each of its dead hurts the others. Work it offers: go where it cannot (a ruin, a Xenoform wreck), escort, bring a sample. It pays in news of other factions first, then credits, then its own modules. It cannot lie. A lie that it finds out is known to all its ships at once. It never asks for a war on its behalf, and it leaves when its own losses are too high.
+9. *Neven and people.* Who loads or guards neven gets exposure, a number for each person, slow to fall. Steps: answers before the question; remembers what did not happen; two exposed people move alike; does something at night that nobody ordered. Gain on the way: faster hands and a sense for danger. Machines feel nothing. Care: change the people, let machines load, sickbay. The new faction hears exposed people from far away and does not like it.
+
 ## 4. Open for the talk
 
-What the new faction wants from the player and offers; whether it can lie or be lied to; whether the player can hire one of them; what neven does over years to the crew that handles it.
+Whether the player can hire one of the new faction; whether a mixed crew grows together with time.
 
 ## 5. Film: anchors (`show-anchors.js`, element `anchors`)
 
