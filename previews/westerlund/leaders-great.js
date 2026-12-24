@@ -33,19 +33,19 @@ export const GREAT = {
 
   // Campaigns (Step B)
   every: 30,          // days between campaign choice checks
-  cooldown: 700,      // days after last campaign before same faction starts another
-  sysCooldown: 900,   // days between campaigns in the same star system
-  globalCooldown: 700,// days between campaigns across the whole sector (targets 2-6/game in 10y)
+  cooldown: 650,      // days after last campaign before same faction starts another
+  sysCooldown: 850,   // days between campaigns in the same star system
+  globalCooldown: 600,// days between campaigns across the whole sector (targets 2-6/game in 10y)
   maxWeary: .6,       // cannot start a campaign if weary >= maxWeary
   minPlate: 4.2e8,    // plate for ~7 average ships (7 * 60e6 kg)
-  musterMin: 60,      // shortest muster (days, >= 45)
-  musterMax: 90,      // longest muster (days)
+  musterMin: 75,      // shortest muster (days, >= 45)
+  musterMax: 110,     // longest muster (days)
   fleetScale: 3.5,    // yards build up to 3.5x S.fleet[1] during muster
   defendScale: 3.5,   // defender muster cap multiplier
   slipsScale: 2,      // double slips during muster
   maxHost: 35,        // max ships per side so combined battle stays <= 70
   spotShips: 9,       // > 9 ships together reports a muster
-  allyToward: .3,     // allies/vassals send one fleet if toward[f] > .3 (or vassal)
+  allyToward: .2,     // allies/vassals send one fleet if toward[f] > .2 (or vassal)
   startBase: .4,      // base campaign roll (plus hate, dare, forecast)
   strikeDare: .2,     // defender strikes first if dare >= strikeDare
   kneelOdds: .2,      // defender considers peace/vassal if believed forecast < .2
