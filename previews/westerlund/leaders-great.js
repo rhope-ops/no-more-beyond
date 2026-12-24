@@ -2,13 +2,15 @@
 // Step A: `dare` per faction every PACTS.each days, written into war.F[f].orders.dare.
 // Step B: `C.great.plans` (at most one active campaign per star system) with muster, visibility, enemy answer, march/abort, and completion.
 // Numbers in GREAT are samples; game-war.js keeps exact legacy courage - .1 and 2-fleet pairing when no leaders/great orders exist.
-import { STYLE } from './intel-data.js';
+import { STYLE, NAMES } from './intel-data.js';
 import { might } from './intel.js';
 import { head, policy, rnd, clamp, tell, sum, leaders, leave, drop } from './leaders.js';
 import { pair } from './leaders-know.js';
 import { lead } from './leaders-kilo.js';
 import { push } from './leaders-sides.js';
 import { PACTS } from './leaders-data.js';
+
+const who = (f) => NAMES[f] || (f === 'pir' ? 'Pirates' : f === 'free' ? 'Free port' : f);
 
 export const GREAT = {
   // Risk (Step A)
@@ -200,7 +202,7 @@ function tryStart(C, war, G) {
     G.count++;
     busySys.add(sys);
     busyF.add(f); busyF.add(pick.foe); for (const a of allies) busyF.add(a);
-    tell(C, f, 'campaign', `${f} begins to muster against ${pick.foe}.`);
+    tell(C, f, 'campaign', `${who(f)} begins to muster against ${who(pick.foe)}.`);
     break;
   }
 }
@@ -219,7 +221,7 @@ export function onDone(C, { id, won, f }) {
   for (const [sys, p] of Object.entries(G.plans)) {
     if (p.id !== id && !(id == null && p.f === f)) continue;
     if (won) C.weary[p.f] = Math.min(1, (C.weary[p.f] || 0) + GREAT.winWeary);
-    tell(C, p.f, 'campaign', won ? `${p.f}'s campaign against ${p.foe} succeeds.` : `${p.f}'s campaign against ${p.foe} turns back.`);
+    tell(C, p.f, 'campaign', won ? `${who(p.f)}'s campaign against ${who(p.foe)} succeeds.` : `${who(p.f)}'s campaign against ${who(p.foe)} turns back.`);
     delete G.plans[sys];
   }
 }
@@ -239,7 +241,7 @@ function advancePlans(C, war, G) {
   for (const [sys, p] of Object.entries(G.plans)) {
     // Peace or dead home ends the campaign cleanly.
     if (!war.foes?.[p.f]?.has(p.foe) || !war.F?.[p.f]?.home || !war.F?.[p.foe]?.home) {
-      tell(C, p.f, 'campaign', `${p.f}'s campaign against ${p.foe} ends with peace.`);
+      tell(C, p.f, 'campaign', `${who(p.f)}'s campaign against ${who(p.foe)} ends with peace.`);
       delete G.plans[sys];
       continue;
     }
@@ -258,16 +260,16 @@ function advancePlans(C, war, G) {
           C.offers = (C.offers || []).filter((o) => o.f !== p.foe);
           C.offers.push({ d: C.day, f: p.foe, kind: 'peace' });
         }
-        tell(C, p.foe, 'campaign', `${p.foe} fears ${p.f}'s muster and seeks peace.`);
+        tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and seeks peace.`);
       } else if (foeDare >= GREAT.strikeDare && (war.F[p.foe].ships || 0) >= 4) {
         p.answer = 'strike';
-        tell(C, p.foe, 'campaign', `${p.foe} strikes first against ${p.f}'s muster.`);
+        tell(C, p.foe, 'campaign', `${who(p.foe)} strikes first against ${who(p.f)}'s muster.`);
       } else if ((war.F[p.foe].plate || 0) >= 1e8) {
         p.answer = 'muster';
-        tell(C, p.foe, 'campaign', `${p.foe} begins a counter-muster.`);
+        tell(C, p.foe, 'campaign', `${who(p.foe)} begins a counter-muster.`);
       } else {
         p.answer = 'defend';
-        tell(C, p.foe, 'campaign', `${p.foe} calls its fleets home to defend.`);
+        tell(C, p.foe, 'campaign', `${who(p.foe)} calls its fleets home to defend.`);
       }
     }
     // End of muster: march or break off.
@@ -279,13 +281,13 @@ function advancePlans(C, war, G) {
       if (sure < bar) {
         const H = head(C, p.f);
         if (H?.side) push(C, p.f, H.side, -GREAT.faceLoss);
-        tell(C, p.f, 'campaign', `${p.f} breaks off its campaign against ${p.foe}.`);
+        tell(C, p.f, 'campaign', `${who(p.f)} breaks off its campaign against ${who(p.foe)}.`);
         delete G.plans[sys];
         continue;
       }
       p.stage = 'march';
       p.marchDay = C.day;
-      tell(C, p.f, 'campaign', `${p.f} marches against ${p.foe}.`);
+      tell(C, p.f, 'campaign', `${who(p.f)} marches against ${who(p.foe)}.`);
     }
   }
 }
@@ -294,7 +296,7 @@ export function onSeatFall(C, { f, by }) {
   noteSeat(C, f);
   const H = head(C, f);
   if (H && rnd(C, 'fall', C.day, f) < GREAT.headDie) leave(C, H, 'fell with the capital');
-  tell(C, f, 'seat', `${f}'s capital fell to ${by}.`, by);
+  tell(C, f, 'seat', `${who(f)}'s capital fell to ${who(by)}.`, by);
 }
 
 export function onFactionEnd(C, { f, by }) {
@@ -302,7 +304,7 @@ export function onFactionEnd(C, { f, by }) {
   (G.ended ??= []);
   if (!G.ended.includes(f)) G.ended.push(f);
   for (const L of leaders(C, f)) drop(C, L);
-  tell(C, f, 'end', `${f} has fallen to ${by}.`, by);
+  tell(C, f, 'end', `${who(f)} has fallen to ${who(by)}.`, by);
 }
 
 function publish(C, war, G) {
@@ -416,7 +418,7 @@ export function greatDecree(C, war, f, q) {
   const id = `c${++G.n}`;
   G.plans[sys] = { id, f, foe, aim: aim.i, rally: war.F[f].home, sys, allies, stage: 'muster', day: C.day, march: C.day + GREAT.musterMin, sure, seen: ['me'], aimKnown: ['me'], answer: null };
   G.last[f] = C.day; G.lastSys[sys] = C.day; G.lastAll = C.day; G.count++;
-  tell(C, f, 'campaign', `${f} begins to muster against ${foe}.`);
+  tell(C, f, 'campaign', `${who(f)} begins to muster against ${who(foe)}.`);
   publish(C, war, G);
   return { ok: true, id };
 }

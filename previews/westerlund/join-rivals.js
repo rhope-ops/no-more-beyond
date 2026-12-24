@@ -4,7 +4,15 @@ import { hexAt, apart } from './game-hex.js';
 import { RIVAL, nameFor, pickTraits, applyDeed, moodOf, wordOf, whySentence, skillMod, feelingPower, pickScene } from './rivals.js';
 
 const no = (why) => ({ ok: false, why });
-const placeLabel = (w, at) => w.places?.[at]?.name || at || 'open space';
+const placeLabel = (w, at) => {
+  if (!at) return 'open space';
+  if (w.places?.[at]?.name) return w.places[at].name;
+  if (/^y\d+\./.test(at)) {
+    const sys = w.systems?.[at.split('.')[0]];
+    return sys?.name ? `deep space in ${sys.name}` : 'open space';
+  }
+  return at;
+};
 const kindFor = (w, ship, deed) => {
   if (deed === 'former') return 'former';
   const S = w.ships[ship];

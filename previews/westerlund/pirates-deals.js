@@ -3,6 +3,7 @@
 import { hexAt, apart, parse } from './game-hex.js';
 import { BASE } from './eco-data.js';
 import { LAW } from './law-data.js';
+import { NAMES } from './intel-data.js';
 import { rel } from './game-core.js';
 
 export const DEALS = {
@@ -13,6 +14,7 @@ export const DEALS = {
   wishReward: 3500, sellDenBase: 6000,
 };
 const FS = Object.keys(LAW), no = (why) => ({ ok: false, why }), clip = (n, a, b) => Math.max(a, Math.min(b, n));
+const whoName = (f) => NAMES[f] || (f === 'pir' ? 'Pirates' : f === 'free' ? 'Free port' : f);
 export const freshDeals = () => ({
   hot: {},       // hot[ship][good][owner] = kg
   dens: {},      // dens[groupId] = { ship, hex, known: false, sold: false, day }
@@ -148,7 +150,7 @@ export const dealActs = {
       if (share > 0) x.pay(owner, 'me', share, 'finder share');
       x.use(ship, good, n, 'returned');
       if (n >= 1000) x.stand('me', owner, 4, 'returned stolen goods');
-      return { ok: true, credits: share, kg: n, said: `Returned ${n} kg to ${owner} for ${share} credits.` };
+      return { ok: true, credits: share, kg: n, said: `Returned ${n} kg to ${whoName(owner)} for ${share} credits.` };
     }
     if (how === 'fence') {
       drainHot(D, ship, good, n);
@@ -188,7 +190,7 @@ export const dealActs = {
       if (paid > 0) x.pay(buyer, 'me', paid, 'den tip');
       x.stand('me', buyer, 5, 'sold pirate den location');
       delete D.dens[group];
-      return { ok: true, credits: paid, said: `Sold den coordinates to ${buyer} for ${paid} credits.` };
+      return { ok: true, credits: paid, said: `Sold den coordinates to ${whoName(buyer)} for ${paid} credits.` };
     }
     if (!S.at || hexAt(w, w.me.ship) !== d.hex) return no('Fly to the den hex first.');
     if (how === 'take') {

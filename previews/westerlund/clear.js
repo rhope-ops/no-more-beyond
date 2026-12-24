@@ -46,7 +46,9 @@ const WHO = { ...NAMES, pir: 'Pirates', free: 'Free port' };
 const num = (n) => Math.round(n).toLocaleString('en-US');
 const who = (f) => WHO[f] || f || 'unknown';
 const placeOf = (v, id) => v?.map?.places?.[id]?.name || (id ? 'another place' : 'this area');
-const cleanFactions = (t) => String(t ?? '').replace(/\b(exu|spc|nmb|gfd|jsn|mma|cng|uic|asi)\b/g, (k) => who(k));
+const cleanFactions = (t) => String(t ?? '')
+  .replace(/\b(exu|spc|nmb|gfd|jsn|mma|cng|uic|asi|xft|pir)\b/g, (k) => who(k))
+  .replace(/\by\d+\.[a-zA-Z0-9:,_-]+/g, 'open space');
 const sameLine = (s) => String(s ?? '').trim();
 
 const LOYAL_BAD = new Set(['torn', 'doubtful']);
