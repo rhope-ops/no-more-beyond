@@ -15,6 +15,7 @@ import { rel } from './game-core.js';
 import { plan } from './join-crew.js';
 import { whole, plain, list, own as has } from './join-safe.js';
 import { cls, way } from './game-map.js';
+import { left as spaceFor } from './space.js';
 import { TANK, FIRST, room, welcome } from './game-me.js';
 import { hexAt, apart, content, placesAt, fieldOf, parse } from './game-hex.js';
 import * as D from './hold-data.js';
@@ -152,8 +153,8 @@ function settle(w, my, x, p, H, c, how) {
   const B = strong(w, left), Q = defence(H, c) + strong(w, onGuard(w, p, H).filter((s) => !HULLS[w.ships[s].hull])) /* a ship from the builder does not fight in a clash, but it is there */; if (x.r() < Q / (Q + B)) { tell(w, my, p, 'They looked at the guns and the people, and went away.'); return 'They did not dare.'; } return rob(w, my, x, p, H, c, A.by, left, B / (B + Q));
 }
 function rob(w, my, x, p, H, c, by, ships, k) {
-  let v = 0; for (const [g, kg] of goods(w.places[p].store).sort((a, b) => (BASE[b[0]] || 0) - (BASE[a[0]] || 0))) { let left = kg * D.ROB.store * k; for (const s of ships) { const S = w.ships[s], n = Math.min(left, g === 'nevenite' ? Math.max(0, TANK[cls(S)] - (S.hold.nevenite || 0)) : Math.max(0, room(S))); if (n > 0 && x.move(p, s, g, n)) { left -= n; v += n * price(w, x, H, g); } } } const hurt = D.ROB.hull[0] + (D.ROB.hull[1] - D.ROB.hull[0]) * k * x.r(); H.hp -= hurt; const l = [...c.id.keys()].filter((i) => c.fit(i)); if (l.length > 2) c.out[l[Math.floor(x.r() * l.length)]] = 10 + Math.floor(30 * x.r()); c.air = Math.max(-40, c.air - 5);
-  x.say('holding.robbed', { place: p, by, worth: Math.round(v) }); tell(w, my, p, `${nameOf(by)} took goods for ${Math.round(v).toLocaleString('en-US')} credits. The hull is at ${Math.round(Math.max(0, H.hp) * 100)}%.`); x.stop('holding'); if (H.hp < D.DEAD) { H.crew = c.save(); fall(w, my, x, p, `${nameOf(by)} broke it.`); return 'They broke it. The people got away.'; } return 'They took a part of the store.';
+  let v = 0; for (const [g, kg] of goods(w.places[p].store).sort((a, b) => (BASE[b[0]] || 0) - (BASE[a[0]] || 0))) { let left = kg * D.ROB.store * k; for (const s of ships) { const S = w.ships[s], n = Math.min(left, g === 'nevenite' ? Math.max(0, TANK[cls(S)] - (S.hold.nevenite || 0)) : spaceFor(S, g)); if (n > 0 && x.move(p, s, g, n)) { left -= n; v += n * price(w, x, H, g); } } } const hurt = D.ROB.hull[0] + (D.ROB.hull[1] - D.ROB.hull[0]) * k * x.r(); H.hp -= hurt; const l = [...c.id.keys()].filter((i) => c.fit(i)); if (l.length > 2) c.out[l[Math.floor(x.r() * l.length)]] = 10 + Math.floor(30 * x.r()); c.air = Math.max(-40, c.air - 5);
+  x.say('holding.robbed', { place: p, by, worth: Math.round(v) }); tell(w, my, p, v < 1 ? `${nameOf(by)} shot at the place, but they had no room for goods.` : `${nameOf(by)} took goods for ${Math.round(v).toLocaleString('en-US')} credits. The hull is at ${Math.round(Math.max(0, H.hp) * 100)}%.`); x.stop('holding'); if (H.hp < D.DEAD) { H.crew = c.save(); fall(w, my, x, p, `${nameOf(by)} broke it.`); return 'They broke it. The people got away.'; } return 'They took a part of the store.';
 }
 function fly(w, x, H, f) { const was = H.flag; if (was === f) return; H.flag = f; if (f && H.ask?.what === 'claim' && H.ask.by === f) H.ask = null; if (was) x.stand('me', was, -5, 'you took their flag down'); if (f) x.stand('me', f, 3, 'their flag flies on your station'); }
 
