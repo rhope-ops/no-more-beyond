@@ -26,8 +26,8 @@ export const DANGER = {
   },
 };
 
-// Who sees whom first. bare, broken: a ship without a sensor looks with its gun sights, one with a broken sensor hardly (as look() in battle.js). thin: share of the sight that full dust takes (as spot() in intel.js). sun: W for each m2 of a side in the light, len x len / 4 (law: 1361 W, a third goes back). clear: m of free sight between rocks, per: so many rocks halve it. luck: a sun or a rock behind one ship helps or hides it, up to so many times. band: so many times farther is "first"
-export const SIGHT = { bare: .94, broken: .22, thin: .8, sun: 110, clear: 90000, per: 6, luck: 2.5, band: 1.2 };
+// Who sees whom first. bare, broken: a ship without a sensor looks with its gun sights, one with a broken sensor hardly (as look() in battle.js). thin: share of the sight that full dust takes (as spot() in intel.js). sun: W for each m2 of a side in the light, len x len / 4 (law: 1361 W, a third goes back). clear: m of free sight between rocks, per: so many rocks halve it. luck: a sun or a rock behind one ship helps or hides it, up to so many times. watch: more ships look in more directions, so n ships see n ** watch times as far. band: so many times farther is "first". Moved off the edge: a merge had brought "they first" to 19.8 of 100, now it is about 26, and "you first" about 38 (seeds 1 to 24)
+export const SIGHT = { bare: .94, broken: .22, thin: .8, sun: 110, clear: 105000, per: 6, luck: 3, watch: .5, band: 1.1 };
 
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0);
 const toEntry = (w, id) => {
@@ -221,7 +221,7 @@ export function sightOf(ship, { dust = 0, rocks = 0 } = {}) {
   return { eye: far * thin * Math.sqrt(tech), glow: heat * tech * 1e6 * (ice ? .04 : 1) + SIGHT.sun * len * len, clear: SIGHT.clear * thin / (1 + rocks / SIGHT.per), quality: Math.min(1, .7 * Math.cbrt(far / PARTS.sensor.sees)) * (.6 + .4 * thin) };
 }
 // m at which one side sees the other: its best eye, and the ship of the other side that shows most
-export function firstSight(own, foes, place = {}) { let eye = 0, glow = 0, clear = SIGHT.clear; for (const s of own) { const q = sightOf(s, place); eye = Math.max(eye, q.eye); clear = q.clear; } for (const s of foes) glow = Math.max(glow, sightOf(s, place).glow); return { free: eye * Math.sqrt(glow / LOOK.warm), clear }; }
+export function firstSight(own, foes, place = {}) { let eye = 0, glow = 0, clear = SIGHT.clear; for (const s of own) { const q = sightOf(s, place); eye = Math.max(eye, q.eye); clear = q.clear; } for (const s of foes) glow = Math.max(glow, sightOf(s, place).glow); return { free: eye * own.length ** SIGHT.watch * Math.sqrt(glow / LOOK.warm), clear }; }
 // Where the fight starts: who saw whom first. own, foes: the ships of the fight with their parts. at: the place in the world, for the dice
 export function startDistance(own, foes, { seed = 1, at = '', dust = 0, rocks = 0 } = {}) {
   const place = { dust, rocks }, luck = (who) => SIGHT.luck ** (2 * frac(`${who}/${seed}/${at}`) - 1), A = firstSight(own, foes, place), B = firstSight(foes, own, place), me = Math.min(A.clear, A.free * luck('me')), foe = Math.min(B.clear, B.free * luck('foe'));
