@@ -14,7 +14,7 @@ import { looks } from './game-core.js';
 import { jump } from './play-choice.js';
 import { aftermath, flown } from './adrift.js';
 import { fieldOf, hexAt, content } from './game-hex.js';
-import { sightOf, startDistance, strengthSign } from './danger.js';
+import { DANGER, frac, sightOf, startDistance, strengthSign } from './danger.js';
 // Gather all ships for a world meeting: own second ships & escorts travel with the player, meeting group joins, nearby friends arrive late.
 export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
@@ -119,6 +119,7 @@ function applyStartDist(place, start, teams) {
 }
 // who sees whom first gives the distance, and the sensors of the player say how exact the sign is. Here, because the parts and the rocks are known only now
 function meetAt(setup, place, owns, foes, teams) {
+  const [lo, hi] = DANGER.quick, n = teams?.length || 2; place.quick = Array.from({ length: n }, (_, k) => lo + (hi - lo) * frac(`hot/${setup.seed}/${setup.place}/${k}`)); // for each ship, one time: the page shows it, and its small fights count with it
   const { dust = 0, foes: P } = setup.danger, rocks = place.rocks?.length || 0, id = setup.sides[1][0].id; applyStartDist(place, startDistance(owns, foes, { seed: setup.seed, at: setup.place, dust, rocks }), teams);
   place.dangerSign = strengthSign(owns[0], foes[0], P?.[id], { quality: Math.max(...owns.map((s) => sightOf(s, { dust, rocks }).quality)), own: owns.length, foe: foes.length });
 }

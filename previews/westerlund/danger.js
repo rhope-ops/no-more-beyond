@@ -19,6 +19,7 @@ export const DANGER = {
     war:      { port: { level: 3, mass: 1.0, wear: .00 }, border: { level: 3, mass: 1.0, wear: .00 }, deep: { level: 3, mass: 1.0, wear: .00 } },
     xeno:     { port: { level: 4, mass: 1.0, wear: .00 }, border: { level: 4, mass: 1.0, wear: .00 }, deep: { level: 4, mass: 1.0, wear: .00 } },
   },
+  quick: [.1, .8], // least and most share of the usual time to the jump, for a ship that turns to run in its first turn: its Folder engine is still hot from the way here, more or less (battle.js). About 10 s of 20
   dist: {
     me: [20000, 26000],
     both: [14000, 17000],
@@ -147,7 +148,7 @@ export function danger(w, from, to, ships = null, { me = 'me' } = {}) {
 }
 
 const hash32 = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ (h >>> 13)) >>> 0; };
-const frac = (seed) => (hash32(seed) % 10000) / 10000;
+export const frac = (seed) => (hash32(seed) % 10000) / 10000;
 
 export function zoneOf(w, place) {
   const h = w.places?.[place]?.hex || hexAt(w, place);
