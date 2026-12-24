@@ -154,6 +154,8 @@ class Staff { // what one step needs. It lives for one day and is never saved
     const canSign = own !== 'mma' && by !== 'mma' && own !== 'asi' && by !== 'asi';
     const host = this.fs.find((g) => g !== own && g !== by && this.alive(g) && rel(w, own, g) === 'ally');
     let mode = 'end';
+    const homes = new Set(Object.values(my.home).filter(Boolean));
+    const victorBack = this.sites().find((q) => q !== p && w.places[q].own === by && w.places[q].kind !== 'gate' && q !== my.home[by] && !homes.has(q));
     if (others.length) {
       my.home[own] = others[0]; delete my.guest?.[own]; mode = 'moved';
     } else if (free.length) {
@@ -164,8 +166,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       }
       my.home[own] = q; delete my.guest?.[own]; mode = 'outpost';
     } else if (prot) {
-      const homes = new Set(Object.values(my.home).filter(Boolean));
-      const back = this.sites().find((q) => {
+      const back = victorBack || this.sites().find((q) => {
         const o = w.places[q].own;
         return q !== p && o && o !== own && o !== 'me' && w.places[q].kind !== 'gate' && !homes.has(q) && !x.ask('leaders', 'protected', { f: o });
       });
@@ -178,6 +179,8 @@ class Staff { // what one step needs. It lives for one day and is never saved
       x.say('seat.vassal', { f: own, lord: by, at: p });
     } else if (host) {
       (my.guest ??= {})[own] = host; my.home[own] = my.home[host]; mode = 'guest';
+    } else if (victorBack) {
+      x.give(victorBack, own); my.works[victorBack] = { miners: 2, fort: 0, hp: .4, last: w.day }; my.home[own] = victorBack; delete my.guest?.[own]; mode = 'reclaimed';
     } else {
       my.home[own] = null; (my.ended ??= {})[own] = w.day;
       for (const fm of this.of(own)) { for (const s of fm.ships) if (w.ships[s]) x.give(s, 'pir'); delete my.fleets[fm.id]; }

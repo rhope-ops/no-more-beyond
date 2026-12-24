@@ -271,10 +271,10 @@ test('AG-D3: protected faction never ends, and extinction emits faction.end clea
   assert.equal(g.ask('leaders', 'protected', { f: 'nmb' }), true);
   assert.equal(g.ask('leaders', 'protected', { f: 'mma' }), false);
   const V = g.w.sys.war;
-  // Force mma with zero other places, zero free places, zero allies -> faction.end
+  // Force mma with zero other places, zero free places, zero allies, and zero non-seat victor stations -> faction.end
   const target = V.home.mma;
   for (const [p, P] of Object.entries(g.w.places)) {
-    if (p !== target && P.kind !== 'gate' && (!P.own || P.own === 'mma')) P.own = 'gfd';
+    if (p !== target && P.kind !== 'gate' && (!P.own || P.own === 'mma' || (P.own === 'gfd' && p !== V.home.gfd))) P.own = 'exu';
   }
   const m = Object.values(V.fleets).find((f) => f.f === 'gfd' && f.at);
   assert.ok(m);
