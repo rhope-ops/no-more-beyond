@@ -50,6 +50,7 @@ const face = (w, my, x, q, at, more = {}) => { my.meet = { ship: q.ship, f: q.f,
 function meet(w, my, x, at, fly) { const hex = hexAt(w, at), l = around(w, x, hex, fly ? 3 : 8); if (!l.length) return false; const q = l[Math.floor(x.r() * l.length)], foe = rel(w, 'me', q.f) === 'war', hide = content(w, hex).dust * .5; return x.r() < (foe ? .75 : .3) * (fly ? .5 : 1) - hide && face(w, my, x, q, at); }
 // the player comes into a hex: it is known from now on. Somebody may be there, or something. Most hexes are quiet
 function enter(w, my, x, at, fly = false) { const hex = hexAt(w, at); if (w.hexes[hex]?.seen == null) x.mark(hex, { seen: w.day }); const c = seenAs(w, hex); /* a hidden place gives no sign */ my.find = c.find; if (meet(w, my, x, at, fly)) return true; if (c.find && FIND[c.find].act !== 'mine') { x.say('find', { ship: w.me.ship, at: hex, what: c.find }); x.stop('find'); return true; } return false; }
+// escorts go where the ship of the player goes, whoever sent it: a trip, a watch, a tow. Only a jump of a trip takes nevenite
 function moveEscorts(w, x, fromHex, stop, days) {
   if (!fromHex || !stop?.at) return;
   const captains = w.sys?.crew?.captains || {};
@@ -65,7 +66,7 @@ function moveEscorts(w, x, fromHex, stop, days) {
     if (!ownEsc && !pirEsc) continue;
     const kg = stop.what === 'hop' ? Math.round(burn(S) * 10) / 10 : 0;
     if (ownEsc) {
-      if (kg > 0 && (S.hold.nevenite || 0) < kg) continue;
+      if (kg > 0 && (S.hold.nevenite || 0) < kg) { x.say('escort.stays', { ship: id, needs: kg, has: Math.floor(S.hold.nevenite || 0) }); continue; }
       if (kg > 0) x.use(id, 'nevenite', kg, 'escort jump');
     } else if (kg > 0 && (S.hold.nevenite || 0) > 0) {
       x.use(id, 'nevenite', Math.min(kg, S.hold.nevenite), 'escort jump');
@@ -74,7 +75,7 @@ function moveEscorts(w, x, fromHex, stop, days) {
   }
 }
 function hop(w, my, x, free = false) { my.find = null; const t = my.trip, q = t.stops[t.n]; if (!q) { my.trip = null; return false; }
-  if (q.gate && !free) { const p = pass(w, x, q.gate, q.at); if (!p.ok || p.toll && !(t.toll && x.pay('me', p.by, p.toll, 'gate toll'))) { my.gate = { from: q.gate, to: q.at, ...p }; x.stop('gate'); return false; } } my.gate = null; const fromHex = mine(w)?.at != null ? hexAt(w, w.me.ship) : null, days = Math.max(0, q.day - w.day), ok = x.go(w.me.ship, q.at, days); if (ok) moveEscorts(w, x, fromHex, q, days); return ok; }
+  if (q.gate && !free) { const p = pass(w, x, q.gate, q.at); if (!p.ok || p.toll && !(t.toll && x.pay('me', p.by, p.toll, 'gate toll'))) { my.gate = { from: q.gate, to: q.at, ...p }; x.stop('gate'); return false; } } my.gate = null; return x.go(w.me.ship, q.at, Math.max(0, q.day - w.day)); } // the escorts hear of it: leave, below
 // a trip that waited goes on: all later days move
 function resume(w, my, x, free) { const t = my.trip, late = w.day - (t.n ? t.stops[t.n - 1].day : t.day0); for (const q of t.stops.slice(t.n)) q.day += late; t.due += late; return hop(w, my, x, free); }
 // what each find takes, and what it can give. trace: a dear good in the same rock, and kg of it at most: a miner lives from that. Samples
@@ -102,6 +103,7 @@ export default {
   id: 'me', v: 1, up: {}, after: ['map', 'war', 'pirates'], every: 0,
   start(w, x) { const f = w.me.faction, H = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === f) || Object.keys(w.places).find((p) => w.places[p].own), s = newShip(x, H); x.make(s, 'nevenite', START.nevenite, 'first tank'); x.pay(null, 'me', START.credits, 'first money'); x.set('me', { ship: s }); for (const g of [...new Set(Object.values(w.places).map((p) => p.own).filter(Boolean))]) x.stand('me', g, g === f ? 40 : g === 'mma' ? -80 : clip((w.standing[f < g ? `${f}|${g}` : `${g}|${f}`] || 0) * .4, -30, 20), 'your employer'); x.stand('me', 'xft', -60, 'nobody knows why'); x.stand('me', 'pir', -80, 'robbers'); x.mark(hexAt(w, H), { seen: 0 }); return { trip: null, meet: null, find: null, gate: null, owe: {}, log: [], won: 0, lost: 0 }; },
   on: {
+    leave(w, my, x, e) { if (e.ship !== w.me.ship) return; const S = w.ships[e.ship], q = my.trip?.stops[my.trip.n]; if (S?.at == null) moveEscorts(w, x, hexAt(w, e.at), { at: e.to, what: q?.at === e.to ? q.what : 'fly' }, Math.max(0, S.due - w.day)); },
     // the talk of the pirates is over (join-pirates.js)
     'meet.end'(w, my, x, e) { if (my.meet?.ship === e.ship) my.meet = null; },
     arrive(w, my, x, e) { if (e.ship !== w.me.ship) return; const hunt = my.hunt; my.hunt = null; if (hunt && !my.meet && w.ships[hunt]?.state === 'fit' && w.ships[hunt].at && hexAt(w, hunt) === hexAt(w, w.me.ship)) { my.trip = null; x.mark(hexAt(w, hunt), { seen: w.day }); face(w, my, x, { ship: hunt, f: w.ships[hunt].own, n: 1 }, w.ships[w.me.ship].at, { foe: true }); return; } // a watch finds the ship of the report, if it is still there
