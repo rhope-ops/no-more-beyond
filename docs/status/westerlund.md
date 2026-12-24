@@ -1,6 +1,6 @@
 # Westerlund visuals and audio
 
-Part 1 is on main (PR #146, 2026-12-22). In work: round 5 on claude/loving-turing-ahimfn (PR #149, open), its merge waits for the Maintainer's yes.
+Parts 1 and 2 are on main (PR #146, 2026-12-22; PR #149, 2026-12-24, a7306964, with the yes of the Maintainer; the visuals are not approved by it: `docs/tasks/westerlund-waiting.md`). In work on claude/loving-turing-ahimfn, a new pull request: the ship hub (claude/westerlund-hub) and Antigravity's round 3 (ag/westerlund-3).
 
 State of the game systems (2026-12-24): `docs/reviews/2026-12-23-antigravity-handoff/TAKEOVER.md`. The lines below are older.
 

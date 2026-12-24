@@ -364,9 +364,12 @@ test('AG-D4: player sees plan news, warns enemy, joins, supplies with balanced b
   assert.equal(g.view().leaders.great[0].aim, H.gfd, 'player view now shows the aim');
 
   // Join and supply at rally (G4) with balanced books
+  const far = g.act('leaders', 'join', { side: 'exu' });
+  assert.equal(far.ok, false, 'a player at another port cannot join');
+  assert.match(far.why, /First fly to the place where the host gathers/);
+  g.w.me.at = H.exu; g.w.ships[g.w.me.ship].at = H.exu;
   const jr = g.act('leaders', 'join', { side: 'exu' });
   assert.ok(jr.ok && jr.side === 'exu', jr.why);
-  g.w.me.at = H.exu; g.w.ships[g.w.me.ship].at = H.exu;
   g.x('test').make(g.w.me.ship, 'supplies', 2000, 'test');
   const sr = g.act('leaders', 'supply', { id: 'c1', good: 'supplies', kg: 1500 });
   assert.ok(sr.ok && sr.kg === 1500, sr.why);
