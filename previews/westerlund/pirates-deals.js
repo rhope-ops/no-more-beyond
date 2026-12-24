@@ -6,6 +6,7 @@ import { LAW } from './law-data.js';
 import { NAMES } from './intel-data.js';
 import { rel } from './game-core.js';
 import { gather } from './play-world.js';
+import { end } from './pirates.js';
 
 export const DEALS = {
   denAge: 60, maxDensPerSystem: 3, findShare: .3, fenceMin: .42, fenceMax: .6,
@@ -294,17 +295,38 @@ export const dealActs = {
     const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over);
     if (!g) return no('No such pirate group.');
     if (!['true', 'betray'].includes(how)) return no('Choose true or betray.');
+    const meAt = w.ships[w.me.ship]?.at, meHex = meAt ? hexAt(w, w.me.ship) : null;
+    const leadHex = w.ships[g.lead]?.at ? hexAt(w, g.lead) : (g.at ? hexAt(w, g.at) : null);
+    const meeting = (my.talk?.group === group) || !!(meHex && leadHex && meHex === leadHex);
+    if (!meeting) return no('Meet with the pirate group first.');
     const f = FS.includes(faction) ? faction : w.me.faction;
-    if (D.amnesties.some((a) => a.group === group && a.faction === f)) return no('An amnesty offer was already carried to this group.');
-    D.amnesties.push({ id: `a${w.day}_${group}`, group, faction: f, offered: true });
+    if (D.amnesties.some((a) => a.group === group)) return no('An amnesty offer was already carried to this group.');
+    D.amnesties.push({ id: `a${w.day}_${group}`, group, faction: f, offered: true, how });
     if (D.amnesties.length > 40) D.amnesties.shift();
     if (how === 'true') {
+      for (const s of [...g.ships]) if (w.ships[s.id]?.own === 'pir') x.give(s.id, f);
+      end(my.P, g, 'amnesty');
       x.stand('me', f, 3, 'carried amnesty');
-      return { ok: true, said: 'You carried the amnesty offer truthfully.' };
+      return { ok: true, ended: true, said: 'You carried the amnesty offer truthfully. The group left piracy.' };
     }
     x.stand('me', f, 5, 'sold out pirate group');
-    x.say('met.deed', { what: 'lied', ship: g.ships[0]?.id || g.lead, with: 'pir', at: hexAt(w, g.at) });
-    return { ok: true, said: 'You betrayed the group at the meeting. Word will travel.' };
+    const at = hexAt(w, g.at) || meHex || g.at;
+    const gShips = g.ships.map((s) => s.id).filter((id) => w.ships[id]?.state === 'fit');
+    const foeShips = Object.keys(w.ships).filter((id) => w.ships[id]?.own === f && w.ships[id]?.state === 'fit' && w.ships[id]?.at != null).slice(0, 2);
+    let clashed = false;
+    if (gShips.length && foeShips.length && at) { clashed = !!x.clash([gShips, foeShips], at); }
+    g.betrayed = true;
+    g.rests = 0;
+    if (g.at) g.sore[g.at] = w.day;
+    for (const o of my.P.groups) {
+      if (o.id === g.id || o.over) continue;
+      o.knows ??= {};
+      o.knows.player = Math.max(0, (o.knows.player || 0) - 2);
+      o.heardBetrayal = w.day;
+    }
+    x.say('crime', { crime: 'attack', by: 'pir', victim: f, at, worth: 0 });
+    x.say('met.deed', { what: 'lied', ship: g.ships[0]?.id || g.lead, with: 'pir', at });
+    return { ok: true, clashed, said: 'You betrayed the group at the meeting. Other pirates hear of it.' };
   },
   wish(w, my, x, { group, how = 'help' } = {}) {
     const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over);
