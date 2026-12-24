@@ -72,3 +72,11 @@ Cleared 2026-12-24, about 1:50 PM Central, because the work is live:
 
 - `el-menu-l3`: "have this show the player's main ship, change the fonts; remove "background and crew" and no need for both continue and "go through"--one or the other"
 - `pend-draft-jsn-A-craft3`: "i dont want the dust."
+
+Cleared 2026-12-24, about 3:50 PM Central, because the cards changed:
+
+- `pend-growth-3`: "i still dont understand this question." (the question is written again)
+- `pend-mine-rating`: "show me the picture." (the question is deleted: the tab does not exist any more)
+- `pend-draft-nmb-A-station3`: "aren't th" (the six old No More Beyond stations are off the tab; new outposts come)
+
+Still open from 3:26 to 3:37 PM: `el-scales-c1`, `el-surge-a1`, `el-surge-c1`, `pend-draft-gfd-R-role9`. `pend-hub-2`: three of ten bridges are on the tab.
