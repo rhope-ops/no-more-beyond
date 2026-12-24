@@ -788,3 +788,7 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 - Mixed crews (the Maintainer, 2026-12-24): "yes mixed crews build up cohesion over time. faction loyalty can shift with victories and successes to make a crew into an efficient effective force. mass replacing crew can be really bad then"
 - One of the new aliens as crew (the Maintainer, 2026-12-24): "yes, one at most, late and by trust only."
 - Weapon marks (the Maintainer, 2026-12-24): "weapon marks: is this in the game now? faction specific damage? brilliant"
+
+## Radar charts and "this will please" (the Maintainer, 2026-12-24, about 7:50 AM Central)
+
+- "there needs to be a complex radar chart contained in a hexagon representing the ship. crew feelings, inventories, ship strengths/weaknesses. make sense? I want to see this on the hub/home screen. when docked the player can see their factions updated current chart with its feelings for every other faction. that one may be more complex to show because you might need 1 chart per faction unless you can get them all on one. then if the player chooses behaviors not aligned with their faction they will know before selecting it. like "this will please/displease the {FactionName}""
