@@ -8,7 +8,7 @@ import { Tendrils } from './show-mines-kit.js';
 const A = V(), B = V(), C = V(), D = V(), P = V(), X = V(1, 0, 0), ONE = [1, .97, .93], NOW = {}, SIDE = V(), UP = V(), RING = [0, 210, 0, 1e5];
 // the parts that all six films share. o.at: second of the strain. o.shot: options of fx-surge.js. o.cut: [rest place where the line meets the target first, rest place where it leaves it]. The target drifts, the line does not move. o.wound: radius of the slot where the light goes in and where it comes out (in core radii), o.cuts: seconds of the cut
 // o.also: ships behind the first one, on the same line: { ship, behind: metres, turn: [roll, yaw, pit], cut }. o.cams: [[from second, (k, w) => camera]]
-async function duel(ctx, o) {
+export async function duel(ctx, o) {
   const f = new Duel(ctx, { still: 6, ...o.film }), { fx, sg } = f, g = await f.ship(...o.gun, { set: quiet }), a = await f.ship(...o.prey, { ...o.place, set: quiet }), m = f.gun(g, ...(o.kinds || ['beam', 'spine'])), S = { strain: 3.4, hold: .26, burn: 1.9, fade: 4, seed: 1, ...o.shot }, r = S.r ?? m.r, FIRE = o.at + S.strain + S.hold, HIT = FIRE + (S.late ?? .06), glare = 1 - .75 * (S.calm || 0) /* the wound of a bright colour gives less light to the sky */, CUT = o.cuts ?? S.burn - (HIT - FIRE) - .25, DIE = HIT + CUT;
   g.G.updateMatrixWorld(true); a.G.updateMatrixWorld(true); const home = g.G.position.clone(), rest = m.p.clone().applyMatrix4(g.G.matrixWorld.clone().invert()), mark = a.G.localToWorld(V(...o.aim)), mouth = m.p.clone(), way = mark.clone().sub(mouth).normalize(), box = a.u.box, [c0, c1] = o.cut || [[o.aim[0] - 8, mix(o.aim[1], box.max.y, .6), o.aim[2]], [o.aim[0] + 8, mix(o.aim[1], box.min.y, .75), o.aim[2]]], wound = o.wound || [1.5, 3.6], T = { r: r * wound[0], R: r * wound[1], t0: HIT, time: CUT, v: o.tear, kick: o.kick, heat: 1 - .4 * (S.calm || 0) };
   const cut = new Cut(f, a, mark, way, { ...T, from: c0, to: c1 }), cuts = [cut], hit = mark.clone().addScaledVector(way, cut.ends[0][0]); for (const q of o.also || []) { const p = mark.clone().addScaledVector(way, q.behind), b = await f.ship(...q.ship, { p: p.toArray(), roll: q.turn[0], yaw: q.turn[1], pit: q.turn[2], set: quiet }); b.G.updateMatrixWorld(true); cuts.push(new Cut(f, b, p, way, { ...T, ...q, from: q.cut[0], to: q.cut[1] })); }
@@ -34,7 +34,7 @@ async function duel(ctx, o) {
 }
 const FLAME = [1.5, .86, .42];
 // a camera at p from place o, that looks at q from place o
-const cam = (f, o, x, y, z, u, v, w, fov) => f.look(o.x + x, o.y + y, o.z + z, o.x + u, o.y + v, o.z + w, fov);
+export const cam = (f, o, x, y, z, u, v, w, fov) => f.look(o.x + x, o.y + y, o.z + z, o.x + u, o.y + v, o.z + w, fov);
 
 // c1. The gun is as long as the ship. Rings of light run to the bow in step, as on a parade. Then one ring is not in step any more
 const parade = (ctx) => duel(ctx, {
@@ -141,7 +141,7 @@ const lateLight = (ctx) => duel(ctx, {
   film: { loop: 19, still: 7.9, fov: 40, sky: { a: '#07060c', b: '#3a2a58', c: '#1c3050', dust: .8 }, sun: 1.2, fill: 1.4 }, gun: ['nmb', 'P', 'role8'], prey: ['exu', 'P', 'ship3'], place: { p: [1850, 20, -260], yaw: 1.95, roll: .3, pit: .05 }, aim: [40, 0, 0], at: .4,
   shot: { r: 13, c: [.62, .30, 1.5], strain: 4, hold: .5, burn: 4.2, late: 1.2, fade: 4, dark: 1, seed: 6 }, push: 34, back: 330, soft: 5, wound: [1.5, 4], tear: 22, kick: 230,
   also: [{ ship: ['exu', 'P', 'role5'], behind: 900, turn: [-.5, 1.2, .1], cut: [[-12, 30, 0], [14, -30, 0]] }],
-  before: (e, t, w, u, q, gl) => { gl.bend = 3 * (q.load || 0) + (u > 0 ? 6 * Math.exp(-u * .5) : 0); },
+  before: (e, t, w, u, q, gl) => { gl.bend = .45 * (q.load || 0) + (u > 0 ? .6 * Math.exp(-u * .5) : 0); /* more, and the plates sink under the dark frame of the hull: black holes that nobody shot */ },
   mark: ({ fx, m, r }, t, w, u, q) => { if (u < 0 && q.load) fx.puff(m.p.x, m.p.y, m.p.z, r * (1 + 1.6 * q.load), 0, 0, 0, sat(q.load)); }, // the mouth takes light away before it gives any
   cams: [[0, ({ f, m }, k) => { cam(f, m.p, mix(330, 250, k), mix(150, 60, k), mix(430, 260, k), mix(20, 10, k), 0, 0, 46); return 'gun'; }],
     [4.88, ({ f, m, hit }, k) => { f.look(mix(620, 660, k), 330, 1080, mix(m.p.x, hit.x, .46), 0, -120, 56); return 'both'; }],
