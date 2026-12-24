@@ -1,6 +1,6 @@
 # Limits that make Westerlund deeper: the ranked list
 
-2026-12-24. The order: `docs/tasks/westerlund-limits.md`. Nothing of this is in the game. The Maintainer chooses first (tab Pending Approval, group "Limits like the age of sail").
+2026-12-24. The order: `docs/tasks/westerlund-limits.md`. The Maintainer chose 1 to 5 on 2026-12-24; number 6 is not built. Number 3 is now the Startide: `docs/tasks/westerlund-startide.md`. Nothing is in the game yet.
 
 **How it was found.** All limits of today were read from the code. Sources of 1750 to 1815 gave nine ideas. Test players tried five of them in a scratch copy: 6 fixed worlds, 2 game years, 192 different runs. A fresh reviewer, who did not know the opinion of the builder, then attacked all nine. Four ideas failed alone: three of them became parts of number 1, one was refused. The reviewer added number 2.
 

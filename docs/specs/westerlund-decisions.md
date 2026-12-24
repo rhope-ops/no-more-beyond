@@ -881,3 +881,12 @@ Rule for each text on a screen:
 - `gfd-R-role9` Yes: "those guns look like toys." `surge-a1` Yes, 3 of 3: "this looks like stolen XFT tech and i like it. however, it shouldnt make a black hole it should pierce right through and go a great distance". `surge-c1` Yes, 3 of 3: "fix the mouth of the lance's barrel". The other four energy films: Yes, 3 of 3.
 - `scales-c1` Maybe: "this is UIC technology, not NMB. NMB ships should have the scales that make up the ship's out layer fly off, not this rack system." `scales-l3` No.
 - Question on factories: "i still dont understand this question." Question on the buttons in Mining: "show me the picture." The first is written again. The second is deleted: the tab does not exist any more.
+
+**2026-12-24, 4:48 PM Central, on the list of limits (`docs/reviews/2026-12-24-westerlund-limits.md`):**
+
+"1-5 sounds good. let's make the Startide a little understood phenomena believed to be an artifact of the Demis on this region of the galaxy. The XFTs intuitively ride it, some factions like the ASI try to solve it through pure computation but machines can't sense it like humans. others have charts trying to predict it to varying degrees of success. stations might sell their information on it. the Reach seems to understand it the best. NMB, some how, seems to have perfect foreknowledge of it."
+
+- Limits 1 to 5 are approved. Limit 6 (false flag) is not chosen and is not built. The Startide: `docs/tasks/westerlund-startide.md`.
+- 5:07 PM Central: "rec approved for NMB." Read as: No More Beyond gives a date of the Startide one at a time, and only to a captain with an office or their high trust. The form of their colony (three proposals, shown the same minute) stays open.
+- 5:12 PM Central: "why are you making a colony on the ground?" A mistake of the builder: nobody asked for it, and the rule of 2026-12-21 says that colonies are in space and orbit a planet. The three ground colonies are off the page (the last commit that has their pictures: b9731b43).
+- 5:13 PM Central, on the same three: "some of them promising. could be a moon base or a base built into an asteroid or ice rock. NMB having a colony on a comet that orbits around the star is really cool, too". Three new proposals: comet, rock or ice, moon.
