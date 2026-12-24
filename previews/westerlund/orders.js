@@ -1,12 +1,14 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 2:47 PM Central';
+export const AS_OF = 'December 24, 4:05 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
-    ['No More Beyond stations again, as a small ringworld', 'you', 'Three versions with pictures. Pending Approval, first group. Nothing changes in the game before your choice.'],
+    ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The two smaller sizes, the capital and the colony follow its form.'],
+    ['New outposts for No More Beyond', 'work', 'Three proposals in the form of the tower are in work. No picture yet.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
-    ['The same new look for 26 more models that share parts', 'you', 'Pending Approval, groups Models.'],
+    ['The same new look for 24 more models that share parts', 'work', 'You said Yes. They go into the tab Ships and the game next.'],
+    ['Serious guns for Receiver of Wreck, no toys', 'work', 'Golden Federation.'],
     ['No dust on the Navy tug', 'live', 'Ships, Jovian Systems Navy.'],
     ['Yards and forts: Seat of Power, Shade Tree, Market Street, Navy fort C', 'next', 'You said Yes. They must still become real models.'],
     ['Fleet Review and Sunny Side again', 'next', 'You said Maybe. They need a better version.'],
@@ -19,7 +21,7 @@ export const ORDERS = [
   ]],
   ['Ship hub and crew', [
     ['Rooms that feel lived in, and people who do not frighten you', 'live', 'Game now, Ship hub. The cargo hold is one of the rooms.'],
-    ['One bridge in the style of each faction, from the future and not from the 90s', 'work', 'No More Beyond, Spacers Guild and Perdition’s Reach come first. No picture yet.'],
+    ['One bridge in the style of each faction, from the future and not from the 90s', 'you', 'The first three stand in Pending Approval. The other seven are in work.'],
     ['Hexagon chart of your ship: crew, stores, strong and weak points', 'live', 'Game now, Ship hub.'],
     ['Hexagon chart of what each faction thinks of the others, at a dock', 'work', 'Built. It comes into the game with the next large merge.'],
     ['Hexagon of an enemy before a fight, not exact, without food, fuel and mood', 'work', 'Built. It comes into the game with the next large merge.'],
@@ -35,7 +37,9 @@ export const ORDERS = [
   ]],
   ['Weapons and fights', [
     ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. New heavy sounds are made and come next.'],
-    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'Three of the new films are ready. All come back to Pending Approval together.'],
+    ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'work', 'The films in Combat still show the old beams.'],
+    ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Combat, Scales, version c1 still shows the old one.'],
+    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'you', 'Three new films stand in Pending Approval and in Combat: Open bow, Gravity mine, Heart failure. The others are in work.'],
     ['Mines, anchors, tethers, jamming, gravity, plasma, fighters in real fights', 'work', 'Built. Faults from the check are in repair.'],
     ['Neven weapons: buy, smuggle, steal, later make', 'next', ''],
     ['Boarding ships with anchors and marines on the hull', 'next', 'The films exist. The rules do not.'],

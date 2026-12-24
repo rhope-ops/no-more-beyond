@@ -2,10 +2,6 @@
 // key: fleet-set-key of the model. The proposals are drawn only with the switch of draft.js; the model file names the same keys in waits().
 // note: a cost or a doubt, only if there is one
 export const DRAFTS = [
-  { key: 'nmb-A-station2', name: 'Regional Headquarters', faction: 'No More Beyond Corp.', was: 'The windows are far too large, so the station looks small', now: 'Decks of normal height behind the large windows, so you see how big the station is' },
-  { key: 'nmb-B-station2', name: 'Clearing House', faction: 'No More Beyond Corp.', was: 'The windows are far too large, so the station looks small. Its cargo looks like colored toy blocks', now: 'Decks of normal height behind the large windows, so you see how big the station is. The cargo is real containers' },
-  { key: 'nmb-A-station1', name: 'Branch Office', faction: 'No More Beyond Corp.', was: 'The bow looks like a wire basket, and the window blocks are too large', now: 'Decks of normal height behind the large windows, so you see how big the station is' },
-  { key: 'nmb-B-station3', name: 'Head Office', faction: 'No More Beyond Corp.', was: 'The windows are far too large, so the station looks small', now: 'Decks of normal height behind the large windows, so you see how big the station is' },
   // these share parts with models that got their yes on 2026-12-24. Nobody saw them before and after, so they wait
   { key: 'exu-A-station3', name: 'Four Flags', faction: 'Extrasolar Union', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
   { key: 'exu-B-station3', name: 'Tereshkova', faction: 'Extrasolar Union', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
@@ -13,8 +9,6 @@ export const DRAFTS = [
   { key: 'gfd-A-station3', name: 'Capital Roads', faction: 'Golden Federation', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
   { key: 'gfd-R-role6', name: 'Ways and Means', faction: 'Golden Federation', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
   { key: 'gfd-R-role9', name: 'Receiver of Wreck', faction: 'Golden Federation', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'nmb-A-station3', name: 'The Atrium', faction: 'No More Beyond Corp.', was: 'The windows are far too large, so the station looks small. Its cargo looks like colored toy blocks', now: 'Decks of normal height behind the large windows, so you see how big the station is. The cargo is real containers' },
-  { key: 'nmb-B-station1', name: 'Field Office', faction: 'No More Beyond Corp.', was: 'The round window at the bow has a few very large panes, so the station looks like a toy', now: 'Decks of normal height behind the round window. This is a small change' },
   { key: 'spc-A-ship1', name: 'Odd Job', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
   { key: 'spc-A-station2', name: 'Tally', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
   { key: 'spc-A-station3', name: 'Commons', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
