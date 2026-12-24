@@ -5,6 +5,7 @@
 //   says: prey { at, days, worth } · contact.aside { hex, days, back } and contact.meet { ship } to game-me.js · contact.end { how, ok } · find.layer { id, depth, hex }
 // Signs of the war and of people near the player: the book, the ears and the question at a dock are here, the words and the rules in signs.js (plan: docs/tasks/westerlund-life.md)
 // Every number is a sample
+import { earned } from './backgrounds.js';
 import { rel } from './game-core.js';
 import { grid, apart, hexAt, fieldOf, seenAs, isHex, flat, round, real, parse, plan, deep, placesAt } from './game-hex.js';
 import { whereabouts, cls } from './game-map.js';
@@ -165,7 +166,7 @@ function siteView(w, id, rec, meHex, lab = false) {
   const L = LAYERS[s.kind], depth = rec.depth || 0, atHere = !!meHex && meHex === s.hex;
   const out = { id, hex: s.hex, depth, sign: L.sign, here: atHere, studyDays: depth < 3 ? studyDays(s, depth, lab) : 0 };
   if (depth >= 1) { out.kind = s.kind; out.name = L.name; out.what = L.what; }
-  if (depth >= 2) { out.inside = L.inside; out.reward = { ...L.reward }; out.risk = L.risk || 0; out.taken = !!rec.taken; out.sell = L.sell; out.sold = !!rec.sold; out.told = [...(rec.told || [])]; }
+  if (depth >= 2) { out.inside = L.inside; out.reward = { ...L.reward }; out.risk = L.risk || 0; out.taken = !!rec.taken; out.sell = earned(w, L.sell); out.sold = !!rec.sold; out.told = [...(rec.told || [])]; }
   if (depth >= 3) { out.who = [...s.who]; }
   return out;
 }
@@ -267,7 +268,7 @@ export default {
       if (rec.told.includes(faction)) return no('You already told them.');
       rec.told.push(faction);
       if (site.who.includes(faction)) return { ok: true, credits: 0, said: 'They already knew of it.' };
-      const L = LAYERS[site.kind], want = Math.round(L.sell * (rec.depth >= 2 ? 1 : .5));
+      const L = LAYERS[site.kind], want = earned(w, L.sell * (rec.depth >= 2 ? 1 : .5));
       const paid = Math.min(want, Math.floor(w.money[faction] || 0));
       if (paid > 0 && x.pay(faction, 'me', paid, 'find')) {
         rec.sold = true;

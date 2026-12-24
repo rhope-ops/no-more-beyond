@@ -82,14 +82,17 @@ export const BACKGROUNDS = {
 export const SANDBOX_ONLY = Object.keys(BACKGROUNDS).filter((k) => !BACKGROUNDS[k].faction);
 
 // ---------- what a background changes outside its missions (the coordinator, 2026-12-24): prices, pay and debt, in a campaign and in a sandbox. Nothing else has a system there yet, so the start screen names nothing else
-// LEND: days of a month, interest of a month, the part of the debt that the lender asks for in a port, at least so much, missed payments until a hunter comes, and the standing that each one costs. Samples, except the month, the interest and the 3 payments
-export const LEND = { month: 30, interest: .02, part: .05, least: 500, missed: 3, standing: -5 };
+// LEND: days of a month, interest of a month, the part of the debt that the lender asks for in a port, at least so much, missed payments until a hunter comes, the standing that each one costs, and the days until the fuel for a mission that is not ended is a part of the debt. Samples, except the month, the interest and the 3 payments
+export const LEND = { month: 30, interest: .02, part: .05, least: 500, missed: 3, standing: -5, fuel: 90 };
 export const termsOf = (w) => { const m = BACKGROUNDS[w.sys.story?.state?.bg]?.mods; return { price: m?.price || 1, pay: m?.pay || 1 }; };
+export const earned = (w, cr) => Math.round(cr * termsOf(w).pay); // what the player gets for work, quests and rewards that are worth cr. Each text and each payment asks here
+export const costs = (w, cr) => Math.ceil(cr * termsOf(w).price); // what the player pays for stores, repairs and yard work
+export const goodsCost = (w, cr) => Math.ceil(cr * Math.max(1, termsOf(w).price)); // what the player pays for goods. No discount: goods can be sold and given again in the same port, so a discount would be money for nothing
 export const lenderOf = (bg) => BACKGROUNDS[bg].owes || BACKGROUNDS[bg].faction || 'spc'; // without a faction: the bank of the Guild
 export function promises(bg) {
   const B = BACKGROUNDS[bg], { pay = 1, price = 1 } = B.mods, l = [], per = (k) => `${Math.round(Math.abs(k - 1) * 100)}%`;
   if (pay !== 1) l.push({ name: (pay > 1 ? B.strength : B.burden).name, text: pay > 1 ? `Work, quests and rewards pay you ${per(pay)} more.` : `You give away ${per(pay)} of your pay for work, quests and rewards.` });
-  if (price !== 1) l.push({ name: (price < 1 ? B.strength : B.burden).name, text: `Goods, stores, repairs and work of a yard cost you ${per(price)} ${price < 1 ? 'less' : 'more'}.${price < 1 ? ' When you sell such goods again, you give the discount back.' : ''}` });
+  if (price !== 1) l.push({ name: (price < 1 ? B.strength : B.burden).name, text: price < 1 ? `Stores for your ship, repairs and work of a yard cost you ${per(price)} less. Goods for trade cost what they cost all.` : `Goods, stores, repairs and work of a yard cost you ${per(price)} more.` });
   if (B.debt) l.push({ name: 'Debt', text: `You owe ${B.debt.toLocaleString('en-US')} credits. The debt grows ${LEND.interest * 100}% each month. Every ${LEND.month} days the lender asks for a part of it in a port.` }); return l;
 }
 

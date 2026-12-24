@@ -2,6 +2,7 @@
 // my: { crews: { ship: text of Crew.save() }, player: plain Player, run: { legends, signed }, sits: { ship: who sits where in the open fight }, pods: people who lost their ship and wait for a new one, auto: pay by itself, rebels: { ship, day } | null, news: [],
 //      captains: { ship: { id, name, do: order or null, days: worked on it, skimmed } }, cells: [{ person, days, fair }], kind: true when prisoners are treated well }
 // It says: crew.mood { ship, mood: 'sullen' | 'leaving' | 'brewing' | 'mutiny', n }, crew.payday { ship, due }, crew.left { ship, n, unpaid }, crew.back { n }
+import { costs } from './backgrounds.js';
 import { Crew, DEPT, KIND, DEAD } from './people.js';
 import { recruit, aboard, after, perksOf, succeed } from './staff.js';
 import { worked, payday, due, dock, farewell, mutiny, talk, settle, price, fight, yield_, chance, payroll, pulse, dismiss } from './mood.js';
@@ -64,7 +65,7 @@ const risk = (w, x, at) => { let n = .2; for (const id in w.ships) { const S = w
 // 30 days of a captain who has an order. The ship stays at its place: the trips are inside the month
 function report(w, my, x, s, c) {
   const K = my.captains[s], S = w.ships[s];
-  if (S.wear > WORN && welcome(w, S.at)) { const part = Math.min(S.wear, .5), cr = Math.ceil(REPAIR.credits * 4 ** cls(S) * part), kg = mass(S) * 100 * part; if ((w.places[S.at].store?.parts || 0) >= kg && (w.money.me || 0) >= cr && x.pay('me', payee(w, s), cr, 'repair')) { x.use(S.at, 'parts', kg, 'repair'); x.mend(s, part); tell(w, my, { say: `${K.name} has the ship repaired for ${cr.toLocaleString('en-US')} credits.` }); return; } } // a month in the yard, for the price that the player pays too. Without money or parts the ship goes on worn
+  if (S.wear > WORN && welcome(w, S.at)) { const part = Math.min(S.wear, .5), cr = costs(w, REPAIR.credits * 4 ** cls(S) * part), kg = mass(S) * 100 * part; if ((w.places[S.at].store?.parts || 0) >= kg && (w.money.me || 0) >= cr && x.pay('me', payee(w, s), cr, 'repair')) { x.use(S.at, 'parts', kg, 'repair'); x.mend(s, part); tell(w, my, { say: `${K.name} has the ship repaired for ${cr.toLocaleString('en-US')} credits.` }); return; } } // a month in the yard, for the price that the player pays too. Without money or parts the ship goes on worn
   const C = { id: K.id, name: K.name, ship: asHome(S), crew: c, hurt: S.wear, skimmed: K.skimmed, lost: '' }, P = player(my), was = S.wear, q = month(C, { do: K.do, danger: risk(w, x, S.at) }, { days: 0, player: P, income: (.4 + .6 * Math.min(1, S.crew / CREWED[cls(S)])) * effects([...P.perks, ...perksOf(my.crews[w.me.ship] ? read(my, w.me.ship) : c, null)]).income }); if (!q) return;
   K.skimmed = Math.round(C.skimmed); if (C.hurt > was) x.harm(s, C.hurt - was); if (q.cr > 0 && !x.pay(payee(w, s), 'me', q.cr, 'captain')) x.pay(null, 'me', q.cr, 'captain'); if (q.say) tell(w, my, { say: q.say });
   if (q.lost) { x.say('captain.gone', { ship: s, how: q.lost }); if (q.lost === 'left') { farewell(c); delete my.captains[s]; keep(w, my, x, s, c); } else if (q.lost === 'stolen') { delete my.crews[s]; delete my.captains[s]; delete my.posts[s]; x.give(s, 'pir'); } else { lostShip(my, s, c, w.me.ship === s || !w.me.ship); x.lose(s, 'a captain lost it', { pods: true }); } x.stop('captain'); return; }
