@@ -8,11 +8,11 @@ Rows 16, 17, 10 and 18 of `docs/reviews/2026-12-24-westerlund-inventory.md`. The
 node -e "const fs=require('fs'),t=fs.readFileSync('../../docs/tasks/westerlund-people-lines.md','utf8'),R=/\x60{3}old (\S+)\n([\s\S]*?)\n\x60{3}\n\x60{3}new\n([\s\S]*?)\n\x60{3}/g,F={};for(const[,f,a,b]of t.matchAll(R)){const s=F[f]??=fs.readFileSync(f,'utf8');if(s.split(a).length!==2)throw Error(f+': '+a);F[f]=s.replace(a,()=>b)}for(const f in F)fs.writeFileSync(f,F[f])"
 ```
 
-It changes nothing when one old text is missing. Then rename `crew-lines.hand.mjs` to `crew-lines.test.mjs` (until then it is red without the lines, so it is no `.test.mjs`) and run `node run-tests.mjs crew-lines mood.test staff.test loyal.test work.test hub.test join-crew game-panels.test game.test join-story join-campaign join-salvage join-rescue`.
+It changes nothing when one old text is missing. Then rename `crew-lines.hand.mjs` to `crew-lines.test.mjs` (until then it is red without the lines, so it is no `.test.mjs`) and run `node run-tests.mjs crew-lines mood.test staff.test loyal.test work.test hub.test join-crew game-panels.test game.test join-story join-campaign join-salvage join-rescue sandbox-play`.
 
 **No line for `battle.js` and `crew.js`.** A fight reads the number of each person in `team` and `teams`, which `aboard()` writes already. `strength.mjs` builds its ships without `aboard()`, and each new factor is 1 for a crew that is not the player's, so the ranks of the factions cannot move.
 
-**Files beyond the list of the task:** `captains.js` (neven in a captain), `join-leaders.js` (news told with leave is a report and no leak), `game.js` (the question on the first screen), `game-bot.js` and `story-real.mjs` (the test players answer it), `game-me.js` (the hold), `join-hub.js` (the two words, from the real room of each person).
+**Files beyond the list of the task:** `captains.js` (neven in a captain), `join-leaders.js` (news told with leave is a report and no leak), `game.js` (the question on the first screen), `game-bot.js`, `story-real.mjs`, `sandbox-play.mjs`, `game-feel.mjs` and `kilo-long.mjs` (the test players answer it), `game-me.js` (the hold), `join-hub.js` (the two words, from the real room of each person).
 
 **Measured in a patched copy of the branch, 2026-12-24** (one computer with other work on it).
 
@@ -703,9 +703,51 @@ if (v.crew?.revolt) return `<div class="pan wide">${revolt(v)}</div>`; if (v.cre
     if (v.life?.ask) { const l
 ```
 
+## `sandbox-play.mjs`
+
+**70.** The view of the crew asks the leaders, so it gets the same third value as in `game-core.js`. Test: `sandbox-play.test.mjs`.
+
+```old sandbox-play.mjs
+o[q.id] = q.view(g.see(null), g.w.sys[q.id]); return o; };
+```
+```new
+o[q.id] = q.view(g.see(null), g.w.sys[q.id], g.x(q.id)); return o; };
+```
+
+**71.** The third test player answers too. Test: `sandbox-play.test.mjs`.
+
+```old sandbox-play.mjs
+    if (v.me.at == null) { g.days(1); continue; } if (v.me.gate)
+```
+```new
+    if (v.crew?.secrets) { const Q = v.crew.secrets; if (act('crew', 'hush', { f: Q.f, items: Q.items.map((q) => q.id), how: r() < .5 ? 'keep' : 'tell' }).ok) continue; }
+    if (v.me.at == null) { g.days(1); continue; } if (v.me.gate)
+```
+
+## `game-feel.mjs` and `kilo-long.mjs`
+
+**72.** The player of the measurement by hand answers. Test: `crew-lines.hand.mjs 22`.
+
+```old game-feel.mjs
+    if (v.life?.ask) { busy = true;
+```
+```new
+    if (v.crew?.secrets) { const Q = v.crew.secrets; if (g.act('crew', 'hush', { f: Q.f, items: Q.items.map((q) => q.id), how: r() < .5 ? 'keep' : 'tell' }).ok) continue; }
+    if (v.life?.ask) { busy = true;
+```
+
+**73.** The helper leaves the question to `play()`. Test: `by hand, node kilo-long.mjs 1 1 0 gfd`.
+
+```old kilo-long.mjs
+if (v.fight || v.rescue.call || v.me.meet || !k
+```
+```new
+if (v.crew?.secrets || v.fight || v.rescue.call || v.me.meet || !k
+```
+
 ## `hub-view.js`
 
-**70.** The words come from small functions that a test can call without a browser. Test: `crew-lines.hand.mjs 20`.
+**74.** The words come from small functions that a test can call without a browser. Test: `crew-lines.hand.mjs 20`.
 
 ```old hub-view.js
 import { Staff, bodiesFor } from './hub-people.js';
@@ -714,7 +756,7 @@ import { Staff, bodiesFor } from './hub-people.js';
 import { Staff, bodiesFor } from './hub-people.js'; import { withWords, brief, lines } from './crew-read.js';
 ```
 
-**71.** The words of the hub go to its people. Test: `crew-lines.hand.mjs 20, crew-read.test.mjs`; look at the page by hand too.
+**75.** The words of the hub go to its people. Test: `crew-lines.hand.mjs 20, crew-read.test.mjs`; look at the page by hand too.
 
 ```old hub-view.js
 people = peopleOf(o.people)
@@ -723,7 +765,7 @@ people = peopleOf(o.people)
 people = withWords(peopleOf(o.people), o.hub.words)
 ```
 
-**72.** The same after each move. Test: `crew-lines.hand.mjs 20, crew-read.test.mjs`; look at the page by hand too.
+**76.** The same after each move. Test: `crew-lines.hand.mjs 20, crew-read.test.mjs`; look at the page by hand too.
 
 ```old hub-view.js
 people = peopleOf(q.people)
@@ -732,7 +774,7 @@ people = peopleOf(q.people)
 people = withWords(peopleOf(q.people), q.hub.words)
 ```
 
-**73.** The two words in place of the mood, which is one of the causes. Test: `crew-lines.hand.mjs 20, crew-read.test.mjs`; look at the page by hand too.
+**77.** The two words in place of the mood, which is one of the causes. Test: `crew-lines.hand.mjs 20, crew-read.test.mjs`; look at the page by hand too.
 
 ```old hub-view.js
 : p.kind === 'machine' ? '' : WORD(p.mood).toLowerCase()].filter(Boolean)
@@ -741,7 +783,7 @@ people = withWords(peopleOf(q.people), q.hub.words)
 : brief(p) ?? (p.kind === 'machine' ? '' : WORD(p.mood).toLowerCase())].filter(Boolean)
 ```
 
-**74.** A click on a person opens the causes beside the choice of a module. Test: `crew-lines.hand.mjs 20, crew-read.test.mjs`; look at the page by hand too.
+**78.** A click on a person opens the causes beside the choice of a module. Test: `crew-lines.hand.mjs 20, crew-read.test.mjs`; look at the page by hand too.
 
 ```old hub-view.js
 ' Plus and minus change how many go.' : ''}</p>`
