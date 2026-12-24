@@ -11,7 +11,7 @@ import { whereabouts, cls } from './game-map.js';
 import { room, TANK } from './game-me.js';
 import { regionOf } from './game-regions.js';
 import { GROUND, radius, share } from './game-stars.js';
-import { NAMES } from './intel-data.js';
+import { NAMES, HULLS } from './intel-data.js';
 import { BASE } from './eco-data.js';
 import { demand } from './pirates-player.js';
 import { SIGN, HEAR, note, forget, signs, offer, learned } from './signs.js';
@@ -116,10 +116,33 @@ export const ways = (v, d, hunts) => Object.fromEntries(['hide', 'round', 'on'].
 export const expected = (q, { day, loss, find = 0 }) => q.days * day + (1 - q.chance) * loss * (q.waits ? 1 + q.chance : 1) + (q.find ? find : 0);
 // what the player can do, with its price and its chance, at most three
 // a Xenoform turns on the ship. kg: nevenite to tear away, most: how much it burns. jump and slow: share of the hull that it costs, with and without the nevenite. drain: share of the nevenite that a harvest takes
-export const PING = { kg: 15, most: 30, jump: [.12, .3], slow: [.45, .8], drain: .3 }; // samples
+export const PING = { kg: 15, most: 30, jump: [.12, .3], slow: [.45, .8], drain: .3 }, DOCK = { guards: 3, thanks: 5, hide: .85, launch: .7, hit: [.12, .3] }; // samples. DOCK: it strikes the port where the player lies
 const pc = ([a, b]) => `${Math.round(a * 100)} to ${Math.round(b * 100)}%`, hurt = (w, x, [a, b]) => { const s = w.me.ship; x.harm(s, a + (b - a) * x.r()); if (!(w.ships[s]?.wear >= 1)) return false; x.lose(s, 'an unknown craft', { by: 'xft', pods: true }); return true; };
 // one price for each way to be hit by it, and one check for the loss. It gives the words when the ship is lost or cannot tear away, else null
 function rake(w, x) { const s = w.me.ship, nev = w.ships[s]?.hold?.nevenite || 0, jump = nev >= PING.kg; if (jump) x.use(s, 'nevenite', Math.min(PING.most, Math.floor(nev)), 'escape'); return hurt(w, x, jump ? PING.jump : PING.slow) ? 'The beam goes through the hull. Your ship breaks up, and you reach the pods.' : jump ? null : 'No answer comes back. Without jump fuel you cannot get away, and the unknown craft closes in silence.'; }
+// it strikes the port where the player lies: a meeting, not only a line of news
+function struck(w, my, x, e) {
+  const s = w.me.ship, S = w.ships[s], M = w.sys.me, hex = S && hexAt(w, s); if (!S || S.state !== 'fit' || S.at !== e.place || w.me.at !== e.place || !hex || w.fight || M?.meet || M?.trip || w.ships[e.ship]?.state !== 'fit') return;
+  const guards = (x.ask('war', 'guard', { at: e.place }) || []).filter((q) => w.ships[q]?.state === 'fit' && w.ships[q].at === e.place && cls(w.ships[q]) < 3).slice(0, DOCK.guards), own = !!HULLS[S.hull], side = own ? [s, ...guards] : guards, p = side.length ? x.ask('war', 'odds', { sides: [side, [e.ship]] }) : 0, name = w.places[e.place].name, o = (what, ok, say, more = {}) => ({ do: what, ok, say, ...more });
+  my.last = w.day; my.ask = { id: `x${Math.floor(share(`${w.seed}/${e.ship}/dock`) * 1e9).toString(36)}`, src: e.ship, kind: 'dock', own: 'xft', foe: true, hunts: false, hex, at: hex, place: e.place, side, looks: `an unreadable silhouette over ${name}, sensors drifting. It cuts into the station`, d: 0, sure: 2, area: null, choices: [
+    o('stand', own, own ? `Stay with ${name} and fight from the dock${guards.length ? `, with ${guards.length === 1 ? 'one ship' : `${guards.length} ships`} of the guard` : ', alone'}. If you lose, your ship can be lost.` : 'Your ship has no place in the line of the guard.', { chance: pct(p) }),
+    o('launch', true, `Cut the lines and fly out. If it sees you, it costs ${pc(DOCK.hit)} of the hull.`, { chance: pct(clip(DOCK.launch - .08 * cls(S), .05, .95)), days: 1 }),
+    o('hide', true, `Lie still with cold reactors. If it finds you, it costs ${pc(DOCK.hit)} of the hull.`, { chance: pct(clip(DOCK.hide - .08 * cls(S), .05, .95)), days: 1 }),
+  ] }; x.stop('contact');
+}
+function docked(w, my, x, q, c, lucky, end) {
+  const s = w.me.ship, P = w.places[q.place], name = P?.name || 'the station';
+  if (c.do === 'stand') {
+    const side = q.side.filter((k) => w.ships[k]?.state === 'fit' && w.ships[k].at === q.place), e = side.length ? x.clash([side, [q.src]], q.place) : null; if (!e) return end(true, 'It is gone.');
+    if (P?.own && P.own !== 'me' && P.own !== 'free') x.stand('me', P.own, DOCK.thanks, 'you stood with them against a Xenoform');
+    if (e.lost.includes(s)) return end(false, 'You fight from the dock until your ship breaks up. You reach the pods.');
+    if (e.won === 0) x.ask('war', 'drive', { ship: q.src }); return end(e.won === 0, e.won === 0 ? `It breaks off. ${name} still stands, and they saw who stayed.` : 'It goes through your fire as if nobody were there. Then it stops, for no reason that you can see.', { days: 1 });
+  }
+  const gone = !lucky && hurt(w, x, DOCK.hit); if (gone) return end(false, 'A cold beam finds you. Your ship breaks up, and you reach the pods.');
+  if (c.do === 'hide') return end(lucky, lucky ? 'You lie dark in the dock. It passes over you.' : 'It finds the warm spot that you are. A cold beam cuts through the dock and your hull.', { days: 1 });
+  const to = grid(w, fieldOf(q.hex)).filter((k) => { const d = apart(k, q.hex); return d >= 1 && d <= 4 && !placesAt(w, k).length; }).sort((a, b) => apart(b, q.hex) - apart(a, q.hex) || (a < b ? -1 : 1))[0];
+  if (to) x.say('contact.aside', { hex: to, days: 1, back: false }); return end(lucky, lucky ? 'You are out before it turns.' : 'You fly out through its beam. The hull is torn, but you are out.', { days: 1 });
+}
 function choices(w, x, c, hex) {
   const W = ways(seen(w, x, hex), c.d, c.hunts), kg = x.ask('supply', 'day', {})?.kg || 0, loss = usual(w.money.me || 0, worth(w)), signs = finds(w, x, hex).length, past = (k) => ({ ...(W[k].days && { days: W[k].days, kg: Math.round(W[k].days * kg) }), chance: W[k].chance, ...(W[k].find && signs && { find: signs }), ...(W[k].waits && { waits: true }) }), days = Math.max(1, Math.ceil(c.d / 6)), o = (what, ok, say, more = {}) => ({ do: what, ok, say, ...more });
   if (c.kind === 'echo') return [o('aside', true, 'Fly there and look.', { days: days * 2 }), o('on', true, 'It is not worth the time.')];
@@ -195,6 +218,7 @@ export default {
     raid(w, my, x, e) { note(w, my, 'raid', e.place, { a: e.by, b: e.own }); if (w.ships[w.me.ship]?.at === e.place && question(w, my, x, true)) x.stop('sign'); },
     'place.taken'(w, my, x, e) { if (w.day && w.places[e.place] && e.own !== 'me') note(w, my, 'fall', e.place, { a: e.own, b: e.was }); },
     crime(w, my, x, e) { if (e.by === 'pir' && e.crime === 'robbery' && e.at != null) note(w, my, 'pirates', e.at, { a: 'pir', b: e.victim ?? null }); },
+    'xeno.strike'(w, my, x, e) { if (e.place && e.place === w.me.at) struck(w, my, x, e); },
     visit(w, my, x, e) { note(w, my, 'xeno', e.place, { a: 'xft' }); },
     // the player leaves: somebody can have seen what lies in the hold. The richer the load and the darker the way, the more
     leave(w, my, x, e) { if (e.ship !== w.me.ship) return; my.ask = null; if (my.prey || w.day < my.last + 1) return; const v = worth(w), to = hexAt(w, e.to), R = to && regionOf(w, to), S = w.ships[e.ship], wait = S.due - w.day; if (!to || !(wait >= 1)) return; /* the trip can end before this word is heard: then there is no day of arrival */ const p = clip(.01 + v / 3.5e5, 0, .14) * (R && R.seen < .6 ? 1.5 : 1) * (w.places[e.at]?.own && w.places[e.at].own !== 'free' ? .7 : 1.35); if (x.r() < p) { my.prey = { hex: to, until: w.day + 30, worth: Math.round(v) }; x.say('prey', { at: to, days: wait, worth: Math.round(v) }); } },
@@ -207,6 +231,7 @@ export default {
     choose(w, my, x, { do: what } = {}) {
       const q = my.ask, c = q?.choices.find((k) => k.do === what); if (!q) return no('Nobody is there.'); if (!c?.ok) return no('This is not possible.'); if (here(w) == null) { my.ask = null; return no('It is gone.'); } my.ask = null; if (q.sign) return answered(w, my, x, q, c); const lucky = c.chance == null || x.r() < c.chance, S = w.ships[q.src], alive = q.kind === 'echo' || S?.state === 'fit', end = (ok, said, more = {}) => { x.say('contact.end', { how: what, ok }); return { ok: true, said, ...more }; };
       if (!alive) return end(true, 'It is gone.');
+      if (q.kind === 'dock') return docked(w, my, x, q, c, lucky, end);
       if (q.own === 'xft') {
         if (what === 'round') for (const k of finds(w, x, q.at)) my.heard[k.id] = w.day;
         const motive = x.ask('war', 'xenoIntent', { ship: q.src }), nev = S?.own === 'xft' ? w.ships[w.me.ship]?.hold?.nevenite || 0 : 0;

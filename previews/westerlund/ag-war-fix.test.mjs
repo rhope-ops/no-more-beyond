@@ -68,3 +68,10 @@ test('minor: a strike on a capital takes one fort or one miner, and never the la
   W.fort = 2; V.jobs.exu = []; hit(); assert.equal(W.fort, 1); W.fort = 1; W.miners = 1; V.jobs.exu = []; hit(); assert.ok(W.fort >= 1 && W.miners >= 1);
 });
 test('minor: what a player learns after a visit links the sign to the arrival, and says that a quiet station draws less', () => { assert.ok(SIGN.xeno); const w = create({ seed: 1 }).w, t = learned(w, { k: 'xeno', place: 'Aster', a: 'xft', b: null }); assert.match(t, /sign/); assert.match(t, /quiet one draws less/); });
+test('presence: a strike on the port of the player asks the player: stay and fight, fly out, or hide', () => {
+  const seen = {}; for (const how of ['stand', 'launch', 'hide']) for (let seed = 1; seed <= 6; seed++) {
+    const g = create({ seed }), w = g.w, me = w.me.ship, at = w.me.at; quiet(g); const s = xeno(g, at, 'strike'); g.x('war').say('xeno.strike', { place: at, hex: w.places[at].hex, by: 'xft', ship: s }); g.drain(); const v = g.view(), q = v.life.ask; assert.ok(q, 'no question'); assert.deepEqual(q.choices.map((c) => c.do), ['stand', 'launch', 'hide']); assert.doesNotMatch(asked(v), /undefined|NaN/); assert.match(asked(v), /Stay and fight/);
+    const c = q.choices.find((k) => k.do === how); if (!c.ok) continue; assert.ok(c.chance >= 0 && c.chance <= 1); let fought = false; g.hear = (e) => { if (e.kind === 'fight.end' && e.sides.flat().includes(me)) fought = true; }; const h = open(g.save()); assert.deepEqual(h.view().life.ask, q); const a = g.act('life', 'choose', { do: how }); g.drain(); assert.ok(a.ok, a.why); assert.ok(a.said); assert.equal(fought, how === 'stand'); if (how === 'launch' && w.me.ship === me) assert.notEqual(w.me.at, at, 'it left the port'); assert.ok(g.balance() < 1e-9); assert.doesNotThrow(() => g.save()); (seen[how] ??= []).push(a.said);
+  } assert.ok(seen.launch && seen.hide, 'each way was tried');
+  const g = create({ seed: 1 }), w = g.w, p = far(w); g.x('war').say('xeno.strike', { place: p, hex: w.places[p].hex, by: 'xft', ship: xeno(g, p, 'strike') }); g.drain(); assert.equal(w.sys.life.ask, null, 'a strike far away asks nothing');
+});
