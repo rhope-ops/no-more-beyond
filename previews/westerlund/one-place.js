@@ -5,7 +5,7 @@
 // All rectangles are [left, top, right, bottom] in px of the sheet (1920 x 1080). The window can be larger than the sheet, so numbers under 0 are normal
 export const TUNE = {
   tilt: { label: [.55, .45], leaf: [.55, .45] },   // how far words lie in the plane of the world: along the line, and down. 0: they stand straight
-  px: { name: 78, lead: 33, fact: 28, act: 42, two: 33, small: 26, label: 33, under: 27 }, // sizes on the sheet. 21 is 14 px on a window of 1280
+  px: { name: 78, lead: 33, fact: 28, act: 42, two: 33, small: 26, label: 33, under: 27 }, // sizes on the sheet. 23 is 14 px on a window of 1280 x 720 with the bar of this page
   far: { val: true },                                                                       // a label far away: its name, and its one value too
   leaf: 570, edge: 52, air: 14,                                                             // width of the text of the chosen thing, margin of the window, free space round a word
   flight: 4.2, fade: 5, shade: .62,                                                         // speed of the eye, of the words after it, and the dark behind the text of the chosen thing
