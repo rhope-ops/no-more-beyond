@@ -8,7 +8,7 @@ import { makeField } from './field-make.js';
 import { Melee, shipOrders } from './melee.js';
 import { sight } from './sight.js';
 import { SHIPS } from './battle-ships.js';
-import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, PLASMA, nevenOf, makeMine, hasMineSign, grantMineSign, fighterPilotNeeded, plasmaFlux } from './weapons.js';
+import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, PLASMA, ROCKS, nevenOf, makeMine, hasMineSign, grantMineSign, fighterPilotNeeded, plasmaFlux, rockEnergy, rockRecoil } from './weapons.js';
 import { Game } from './game-core.js';
 import { field as hexField } from './game-sight.js';
 import map from './game-map.js';
@@ -495,3 +495,63 @@ test('AG-G8.6 Plasma: 1/d^2 flux at 2/5/10 km, strips bare parts at short range,
   const pRate = pWins / 200;
   assert.ok(pRate <= 0.60, `Plasma 3v3 win rate against countering equal side must be <= 60%, got ${(pRate * 100).toFixed(1)}% (${pWins}-${cWins})`);
 });
+
+test('AG-G8.7 Thrown rocks: 5e11 J momentum law, thrower recoil, drive steps aside vs drive-less hit, railgun breaks rock, 3v3 Melee <=60%', () => {
+  // 1. Exact momentum & KE law: 1,000 t at 1 km/s = 5e11 J; recoil = (m_rock * v) / m_ship
+  assert.equal(ROCKS.mass, 1000);
+  assert.equal(ROCKS.speed, 1000);
+  assert.equal(rockEnergy(), 5e11, '1,000 t at 1 km/s must equal 5e11 J');
+  const expRecoil = (1000 * 1000 * 1000) / (R.tonnes * 1000);
+  assert.ok(Math.abs(rockRecoil(R.tonnes) - expRecoil) < 1e-6, 'Thrower recoil must conserve momentum');
+
+  // 2. Thrower takes momentum push back
+  const bRec = new Battle([clone(R, { rocks: 2 }), clone(R)], { seed: 41, d: 8000, drift: 0, sims: false, record: true });
+  bRec.obey(bRec.sides[0], { t: 0, do: 'rock', on: 1 });
+  assert.ok(bRec.drift >= expRecoil - 1e-6, `Thrower must take recoil push back (${bRec.drift} vs ${expRecoil})`);
+
+  // 3. Ship WITH working drive steps aside and is NOT hit; ship WITHOUT drive IS hit hard
+  const bDrive = new Battle([clone(R, { rocks: 2 }), clone(R)], { seed: 42, d: 6000, drift: 0, sims: false, record: true });
+  bDrive.sides[1].on = false; bDrive.sides[1].why = 'order';
+  const dvBefore = bDrive.sides[1].dv;
+  bDrive.turn([[{ t: 0, do: 'rock', on: 1 }], []]);
+  assert.ok(bDrive.log.some((e) => e.kind === 'miss' && e.what === 'rock' && e.by === 'move'), 'Ship with working drive must step aside');
+  assert.ok(!bDrive.log.some((e) => e.kind === 'rock_hit'), 'Ship with working drive must not be hit by thrown rock');
+  assert.ok(bDrive.sides[1].dv < dvBefore, 'Stepping aside must spend propellant');
+
+  const bDeadDrive = new Battle([clone(R, { rocks: 2 }), clone(R)], { seed: 42, d: 6000, drift: 0, sims: false, record: true });
+  bDeadDrive.sides[1].on = false; bDeadDrive.sides[1].why = 'order';
+  for (const p of bDeadDrive.sides[1].drives) p.ok = false;
+  bDeadDrive.turn([[{ t: 0, do: 'rock', on: 1 }], []]);
+  assert.ok(bDeadDrive.log.some((e) => e.kind === 'rock_hit'), 'Ship without working drive must be hit by thrown rock');
+  assert.ok(bDeadDrive.sides[1].P.some((p) => p.kind !== 'none' && (!p.ok || p.hurt > 0.2)), 'Thrown rock hit must deal heavy damage');
+
+  // 4. Counter: railguns break incoming rock even when target has no drive
+  const bBreak = new Battle([clone(R, { rocks: 2 }), clone(R)], { seed: 43, d: 8000, drift: 0, sims: false, record: true });
+  bBreak.sides[1].on = false; bBreak.sides[1].why = 'order';
+  for (const p of bBreak.sides[1].drives) p.ok = false;
+  bBreak.turn([[{ t: 0, do: 'rock', on: 1 }], [{ t: 1, do: 'break_rock' }]]);
+  assert.ok(bBreak.log.some((e) => e.kind === 'stopped' && e.by === 'rail' && e.what === 'rock'), 'Railguns must shatter incoming rock');
+  assert.ok(!bBreak.log.some((e) => e.kind === 'rock_hit'), 'Shattered rock must not hit ship');
+
+  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, rock-throwing side <= 60% against equal countering side
+  let rWins = 0, cWins = 0;
+  for (let i = 0; i < 200; i++) {
+    const ships = [
+      clone(R, { name: 'R1', rocks: 3 }), clone(R, { name: 'R2', rocks: 3 }), clone(R, { name: 'R3', rocks: 3 }),
+      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
+    ];
+    const m = new Melee(ships, {
+      seed: 7000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
+      at: [[-5500, -1500, 0], [-5500, 0, 0], [-5500, 1500, 0], [5500, -1500, 0], [5500, 0, 0], [5500, 1500, 0]],
+    });
+    while (!m.over && m.turns < 25) {
+      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
+      m.turn(orders);
+    }
+    if (m.over?.winner === 0) rWins++;
+    else if (m.over?.winner === 1) cWins++;
+  }
+  const rRate = rWins / 200;
+  assert.ok(rRate <= 0.60, `Thrown rocks 3v3 win rate against countering equal side must be <= 60%, got ${(rRate * 100).toFixed(1)}% (${rWins}-${cWins})`);
+});
+

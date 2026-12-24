@@ -189,3 +189,27 @@ export function plasmaFlux(dist, sand = false) {
   const flux = PLASMA.energy / (Math.PI * r * r);
   return sand ? flux * PLASMA.sandMult : flux;
 }
+
+// Table 7: Thrown rocks (Reach, Spacers Guild).
+// Law: momentum: 1,000 t at 1 km/s carry 5e11 J, and thrower takes recoil dv = (m_rock * v) / m_ship.
+// Slow, so a ship with a working drive steps aside; counter: move or break with railguns.
+export const ROCKS = {
+  mass: 1000,        // t (1e6 kg)
+  speed: 1000,       // m/s (1 km/s)
+  range: 18000,      // m max throw range
+  minWarn: 2.0,      // s flight time needed to step aside
+  stepDv: 15,        // m/s dv spent by a target with working drive to step aside
+  hitShare: .015,    // coupled share of 5e11 J on direct hull/shield impact (7.5 GJ)
+  hitDeep: .9,       // m steel penetration on direct hit
+  heat: 350,         // MJ launcher heat cost
+  reload: 20,        // s cooldown
+};
+
+export function rockEnergy(mass = ROCKS.mass, speed = ROCKS.speed) {
+  return .5 * (mass * 1000) * speed * speed;
+}
+
+export function rockRecoil(shipTonnes, mass = ROCKS.mass, speed = ROCKS.speed) {
+  return (mass * 1000 * speed) / Math.max(1, shipTonnes * 1000);
+}
+
