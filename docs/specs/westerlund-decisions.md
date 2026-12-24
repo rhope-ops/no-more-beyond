@@ -863,3 +863,11 @@ Rule for each text on a screen:
 - For all others a person speaks. The screen shows who it is (The Speaker, The deck boss, The duty officer, Gunner) and puts the words in quotation marks.
 - A line of the game itself has no speaker and no quotation marks. A part of a ship never says "I".
 - Test: `talk.test.mjs`, "a person says each line of a people".
+
+### The shipyard shows what is there now (the Maintainer, 2026-12-24, about 1:35 PM Central)
+
+"there's too much going on at once; the shipyard has sections that aren't current, especially with the updated cargo visuals. i need you to collect my inputs and requests, then push everything to the shipyard so what i see is what it looks like NOW. do you understand?"
+
+- The new first tab, Game now, opens the real pages (ship hub, talks, game). They are not copies.
+- Main menu, 1:31 to 1:32 PM: No to six menus, Maybe to `a2`, Yes to `l3` (finish 3) with this note: "have this show the player's main ship, change the fonts; remove "background and crew" and no need for both continue and "go through"--one or the other". Done. 1:39 PM: No to the map `c1`.
+- No new work starts before the shipyard is current.

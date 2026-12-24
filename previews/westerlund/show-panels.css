@@ -194,3 +194,4 @@
 .fd.film [data-role=captain-orders],.fd.done [data-role=captain-orders],.fd.brief [data-role=captain-orders]{display:none}
 .fd [data-role=captain-orders] div{padding:9px 14px;background:#0a1218d9}.fd [data-role=captain-orders] b{font-weight:500;color:#c6cbcd}
 .fd [data-role=captain-orders] button{padding:3px 8px;border:0;background:#1b2a34e6;color:#c6cbcd;font:inherit;cursor:pointer}
+.ml3 h1{font-family:Archivo,sans-serif;font-size:74px;line-height:1.02;font-weight:300;font-stretch:125%;letter-spacing:.06em;text-transform:uppercase;margin-bottom:64px}.ml3 nav{gap:14px}.ml3 nav button{font-family:Archivo,sans-serif;font-size:31px;font-weight:400;font-stretch:112%;letter-spacing:.02em}.ml3 .st,.ml3 .more{font-family:Archivo,sans-serif;font-size:21px;line-height:1.4}.ml3 nav .st{margin:-10px 0 14px;color:#b9bdc4}.ml3 .more .go{font-family:Archivo,sans-serif;font-weight:500}

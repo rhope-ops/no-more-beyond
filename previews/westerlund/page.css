@@ -101,3 +101,5 @@ table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:12px 16p
 .p-foot{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:12px 20px 16px;border-top:1px solid var(--line);background:var(--bg)}.p-say{display:grid;gap:6px;align-content:start}.p-say h3{font-size:24px;line-height:1.15}.p-say p{margin:0;color:#c8cacc;max-width:75ch}.p-say .p-n{color:var(--dim);font-size:14px}.p-do{display:grid;gap:8px;align-content:start}
 @media (max-width:900px){.p-list,.p-foot{grid-template-columns:minmax(0,1fr)}.p-bar{position:static}}@media (max-height:560px),(max-width:900px){.p-big[open]{display:block;overflow:auto}.p-view{height:max(230px,46vh)}}
 @media (max-width:1240px){#tabs{flex-wrap:wrap;overflow:visible}#tabs button{flex:none}}
+
+#now{height:100%;display:flex;flex-direction:column}#now[hidden]{display:none}.nowbar{padding:12px 20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}.nowbar p{margin:0;color:var(--dim,#a9b0b6)}.nowbar .showtabs{display:flex;gap:6px;flex-wrap:wrap}.nowbox{flex:1;min-height:0}.nowbox>a{display:inline-block;margin:20px}
