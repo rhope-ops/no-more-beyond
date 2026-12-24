@@ -126,3 +126,16 @@ export const TETHERS = {
   reload: 20,        // s cooldown between launches
   flak: .08,         // flak intercept chance per burst (heavy steel anchors)
 };
+
+// Table 4: Jamming (Law 6, noise only). Loud radio passes shields, jams foes, blinds sender sensors/missiles, and shows sender place.
+export const JAMMING = {
+  range: 40000,      // m: effective radio noise reach
+  burnThrough: 10000,// m: inside this range, enemy sensors and aim burn through noise
+  duration: 10,      // s: lasts one phase
+  foeSpread: 1.58,   // widens enemy gun spread outside burn-through
+  foeMissileMiss: .28,// chance an enemy guided missile loses lock outside burn-through
+  selfSpread: 2.6,   // blinds sender sensors & widens sender spread
+  selfMissileMiss: .75,// blinds sender own missile guidance
+  heat: 650,         // MJ heat cost to broadcast loud radio
+  reload: 9,         // s cooldown (allows continuous jamming at ongoing heat/blindness/beacon cost)
+};

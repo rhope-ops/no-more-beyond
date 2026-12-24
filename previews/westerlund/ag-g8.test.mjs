@@ -6,8 +6,9 @@ import { Battle, plan, auto, look } from './battle.js';
 import { FieldBattle, after } from './field-battle.js';
 import { makeField } from './field-make.js';
 import { Melee, shipOrders } from './melee.js';
+import { sight } from './sight.js';
 import { SHIPS } from './battle-ships.js';
-import { GRAVITY, MINES, TETHERS, nevenOf, makeMine, hasMineSign, grantMineSign } from './weapons.js';
+import { GRAVITY, MINES, TETHERS, JAMMING, nevenOf, makeMine, hasMineSign, grantMineSign } from './weapons.js';
 import { Game } from './game-core.js';
 import { field as hexField } from './game-sight.js';
 import map from './game-map.js';
@@ -308,4 +309,77 @@ test('AG-G8.3 Tethers (Law 4): anchored state removes 3 km floor, blocks dodge/j
   }
   const tRate = tWins / 200;
   assert.ok(tRate <= 0.60, `Tethers 3v3 win rate against countering equal side must be <= 60%, got ${(tRate * 100).toFixed(1)}% (${tWins}-${cWins})`);
+});
+
+test('AG-G8.4 Jamming (Law 6, noise only): passes shield, jams foe spread/missiles, blinds sender sensors & missiles, shows sender place, burn-through counter, 3v3 Melee <=60%', () => {
+  assert.ok(JAMMING.burnThrough > 0 && JAMMING.range > JAMMING.burnThrough);
+
+  // 1. Passes live shield, jams foe spread & lowers foe sensor q; blinds sender sensors & reveals sender (bright)
+  const bPlain = new Battle([clone(R, { jammer: 2 }), clone(R)], { seed: 12, d: 18000, sims: false, record: true });
+  const bJam = new Battle([clone(R, { jammer: 2 }), clone(R)], { seed: 12, d: 18000, sims: false, record: true });
+  const gun1 = bPlain.sides[1].guns.find((p) => p.arm === 'rail');
+  const spPlain = bPlain.spread(bPlain.sides[1], gun1);
+  const q0Before = look(bJam, 0).q, q1Before = look(bJam, 1).q;
+
+  bJam.turn([[{ t: 0, do: 'jam' }], []]); // runs 10s, jam lasts 10s; check at t=5 by stepping or 2nd jam
+  // Start a fresh jam on turn 2 and inspect mid-jam via direct obey or short check
+  const bMid = new Battle([clone(R, { jammer: 2 }), clone(R)], { seed: 12, d: 18000, sims: false, record: true });
+  assert.equal(bMid.sides[1].on, true, 'Target shield is live');
+  bMid.obey(bMid.sides[0], { t: 0, do: 'jam' });
+  const gunMid1 = bMid.sides[1].guns.find((p) => p.arm === 'rail');
+  const spJammed = bMid.spread(bMid.sides[1], gunMid1);
+  assert.ok(spJammed > spPlain * 1.5, `Jamming must widen enemy spread even through live shield (${spJammed} vs ${spPlain})`);
+  assert.ok(look(bMid, 0).q < q0Before * 0.5, 'Jamming must blind sender sensors');
+  assert.ok(look(bMid, 1).q < q1Before, 'Jamming must degrade enemy sensors outside burn-through');
+  assert.ok(bMid.sides[0].bright > bMid.t, 'Jamming must show the place of the sender (bright)');
+
+  // 2. Blinds sender's own missile guidance AND disrupts enemy missiles outside burn-through
+  const bMis = new Battle([clone(R, { jammer: 2 }), clone(R)], { seed: 13, d: 18000, sims: false, record: true });
+  for (const S of bMis.sides) { S.flaks.forEach((p) => { p.ok = false; }); for (const p of S.P) if (p.kind === 'missiles') p.stock = 24; }
+  bMis.turn([
+    [{ t: 0, do: 'jam' }, { t: 0.2, do: 'missiles', n: 20, at: [0] }],
+    [{ t: 0.2, do: 'missiles', n: 20, at: [0] }],
+  ]);
+  bMis.turn([[{ t: 0, do: 'jam' }], []]);
+  const selfLost = bMis.log.filter((e) => e.kind === 'miss' && e.by === 'jam_self');
+  const foeLost = bMis.log.filter((e) => e.kind === 'miss' && e.by === 'jam');
+  assert.ok(selfLost.length > 0, 'Sender own missiles must suffer guidance blindness while jamming');
+  assert.ok(foeLost.length > 0, 'Enemy missiles must suffer jamming outside burn-through');
+
+  // 3. Shows place of hidden sender in FieldBattle behind a rock
+  const rock = { id: 0, name: 'Boulder', balls: [[6000, 0, 0, 1200]] };
+  const bHide = new FieldBattle([clone(R, { jammer: 2 }), clone(R)], { seed: 14, at: [[0, 0], [12000, 0]], rocks: [rock], sims: false, record: true });
+  assert.equal(sight(bHide, 1).place, null, 'Hidden ship starts without a known place');
+  bHide.obey(bHide.sides[0], { t: 0, do: 'jam' });
+  const sAfter = sight(bHide, 1);
+  assert.ok(Array.isArray(sAfter.place), 'Jamming must reveal sender place even behind cover');
+
+  // 4. Burn-through counter: inside burnThrough range, enemy spread is not jammed
+  const bClose = new Battle([clone(R, { jammer: 2 }), clone(R)], { seed: 15, d: JAMMING.burnThrough - 1000, sims: false, record: true });
+  const gunClose = bClose.sides[1].guns.find((p) => p.arm === 'rail');
+  const spCloseBefore = bClose.spread(bClose.sides[1], gunClose);
+  bClose.obey(bClose.sides[0], { t: 0, do: 'jam' });
+  const spCloseAfter = bClose.spread(bClose.sides[1], gunClose);
+  assert.ok(Math.abs(spCloseAfter - spCloseBefore) < 1e-6, `Burn-through inside ${JAMMING.burnThrough} m must defeat jamming (${spCloseAfter} vs ${spCloseBefore})`);
+
+  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, jamming side <= 60% against equal countering side
+  let jWins = 0, cWins = 0;
+  for (let i = 0; i < 200; i++) {
+    const ships = [
+      clone(R, { name: 'J1', jammer: 3 }), clone(R, { name: 'J2', jammer: 3 }), clone(R, { name: 'J3', jammer: 3 }),
+      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
+    ];
+    const m = new Melee(ships, {
+      seed: 4000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
+      at: [[-10000, -1500, 0], [-10000, 0, 0], [-10000, 1500, 0], [10000, -1500, 0], [10000, 0, 0], [10000, 1500, 0]],
+    });
+    while (!m.over && m.turns < 25) {
+      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
+      m.turn(orders);
+    }
+    if (m.over?.winner === 0) jWins++;
+    else if (m.over?.winner === 1) cWins++;
+  }
+  const jRate = jWins / 200;
+  assert.ok(jRate <= 0.60, `Jamming 3v3 win rate against countering equal side must be <= 60%, got ${(jRate * 100).toFixed(1)}% (${jWins}-${cWins})`);
 });
