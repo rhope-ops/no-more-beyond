@@ -67,10 +67,10 @@ Weak: under half of the measure. Falls: damage took a part of it, a store is und
 
 | | Acts |
 |---|---|
-| A test does the act and compares the sign | trade sell; research bring; run give; me attack; leaders report, give, gift; quests take, drop; crew free (a prisoner) |
-| Same engine, no comparison of its own | trade buy, ship; supply unload, help; yard hand, trade, sell; me fight, rob, leave, talk, help; quests do; leaders sell, part, repay, supply, back, expose, incite, take, leave; crew answer; rescue; salvage; life share; rivals answer; holdings flag, answer; kilo; pirates |
+| A test does the act and compares the sign | trade sell; research bring; run give; me attack, rob, help; leaders report, give, sell, gift; quests take, drop; crew free (a prisoner) |
+| Same engine, no comparison of its own | trade buy, ship; supply unload, help; yard hand, trade, sell; me fight, leave, talk; quests do; leaders part, repay, supply, back, expose, incite, take, leave; crew answer; rescue; salvage; life share; rivals answer; holdings flag, answer; kilo; pirates |
 | No leader judges it today, so no word comes | hire each kind of crew; turn a prisoner; refuse a person (run refuse); fill stores; work; patrol (only the end of a mission is judged); take a Demiurge thing (the hunt comes later) |
 
-"Neven goods" are not in the world: only nevenite as a fuel. To sell news to a faction mostly changes nothing, because they pay for it; then no word comes.
+"Neven goods" are not in the world: only nevenite as a fuel. Xenoform finds are not sold on a market, only with `research bring`. To sell news pleases a faction only a little, because they pay for it.
 
-Who speaks: the person on board with the highest place who comes from that faction and is not in bed. Without one the text starts with "We think", and an effect of the size "a little" is left out.
+Who speaks: the person on board with the highest place who comes from that faction, is not a machine and is not in bed. Without one the text starts with "We think", and an effect of the size "a little" is left out.

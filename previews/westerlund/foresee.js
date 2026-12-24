@@ -76,11 +76,11 @@ export function foresee(g, system, act, args = {}) {
 }
 const level = (d) => 1 + SIZE.filter((n) => Math.abs(d) >= n).length;
 const HOW = ['', ' a little', '', ' very much'];
-// who can speak for a faction: the one with the highest place on board who comes from there and is not in bed
-const from = (P, f) => (P?.id || []).map((_, i) => i).filter((i) => P.home[i] === f && !(P.bed[i] > 0)).sort((a, b) => P.role[a] - P.role[b] || P.rank[b] - P.rank[a] || a - b)[0];
+// who can speak for a faction: the one with the highest place on board who comes from there and is not in bed. A machine has no loyalty
+const from = (P, f) => (P?.id || []).map((_, i) => i).filter((i) => P.home[i] === f && P.kind[i] !== 'machine' && !(P.bed[i] > 0)).sort((a, b) => P.role[a] - P.role[b] || P.rank[b] - P.rank[a] || a - b)[0];
 export function say(list, people = null) {
   return list.flatMap((q) => {
     const i = q.faction && from(people, q.faction), who = i != null && i !== false ? people.name[i] : null; if (!who && q.size < 2) return [];
-    const t = `this will ${q.sign > 0 ? 'please' : 'displease'} ${q.faction ? named(q.faction) : 'the people that you save'}${HOW[q.size]}${q.if ? `, ${q.if}` : ''}${q.why ? `: ${q.why}` : ''}.`; return [{ faction: q.faction, sign: q.sign, who, text: who ? `T${t.slice(1)}` : `We think ${t}` }];
+    const t = `this will ${q.sign > 0 ? 'please' : 'displease'} ${who ? 'them' : q.faction ? named(q.faction) : 'the people that you save'}${HOW[q.size]}${q.if ? `, ${q.if}` : ''}${q.why ? `: ${q.why}` : ''}.`; return [{ faction: q.faction, sign: q.sign, who, text: who ? `T${t.slice(1)}` : `We think ${t}` }];
   });
 }
