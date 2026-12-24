@@ -1,6 +1,6 @@
 // Pure rules for rivals who remember: deeds -> feelings -> scenes -> choices.
 // Plan: docs/tasks/westerlund-rivals.md. No drawing, no Math.random, no Date. Every number is a sample.
-export const RIVAL = { max: 12, gapDays: 20, firstDays: 15, dropDays: 365, nearHex: 3, maxPast: 6, maxLog: 20 };
+export const RIVAL = { max: 12, gapDays: 20, firstDays: 15, dropDays: 365, nearHex: 3, maxPast: 6, maxLog: 20, payCost: 1000 };
 export const TRAITS = ['kind', 'honest', 'proud', 'cold', 'bold', 'careful', 'greedy', 'loyal'];
 export const DEED_FEEL = {
   spared:  { debt: 2, grudge: 0, respect: 1, verb: 'spared me' },

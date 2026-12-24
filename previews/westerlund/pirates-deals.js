@@ -10,7 +10,7 @@ export const DEALS = {
   denAge: 60, maxDensPerSystem: 3, findShare: .3, fenceMin: .42, fenceMax: .6,
   protectDays: 60, protectCost: 4000, baitRange: 6, baitDays: 10,
   badRobberies: 3, badChanceMin: .2, badChanceMax: .6, quietChance: .02,
-  escortWarnRate: .85, escortTurnBase: .15, ransomDays: 60,
+  escortCost: 1500, escortWarnRate: .85, escortTurnBase: .15, ransomDays: 60,
   wishReward: 3500, sellDenBase: 6000,
 };
 const FS = Object.keys(LAW), no = (why) => ({ ok: false, why }), clip = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -236,7 +236,7 @@ export const dealActs = {
   escort(w, my, x, { group, days = 10 } = {}) {
     const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over && q.id !== my.me.group);
     if (!g) return no('No such pirate group can escort you.');
-    const cost = 1500;
+    const cost = DEALS.escortCost;
     if (!x.pay('me', 'pir', cost, 'escort')) return no(`Escort costs ${cost} credits.`);
     const n = clip(Math.round(days) || 10, 1, 45);
     const willTurn = x.r(`esc/${group}/turn`) < DEALS.escortTurnBase;

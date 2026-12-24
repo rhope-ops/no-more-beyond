@@ -108,7 +108,7 @@ export default {
       if (!sc) return no('No rival calls you now.');
       if (!sc.choices.includes(how)) return no('That choice is not open here.');
       const r = my.list.find((q) => q.id === sc.rival);
-      if (how === 'pay' && r) { const cr = 1000; if (!x.pay('me', r.from, cr, 'rival settlement')) return no(`Settling costs ${cr} credits.`); my.scene = null; r.feel.grudge = 0; return { ok: true, credits: -cr, said: `You paid ${r.name} to settle the grudge.` }; }
+      if (how === 'pay' && r) { const cr = RIVAL.payCost; if (!x.pay('me', r.from, cr, 'rival settlement')) return no(`Settling costs ${cr} credits.`); my.scene = null; r.feel.grudge = 0; return { ok: true, credits: -cr, said: `You paid ${r.name} to settle the grudge.` }; }
       my.scene = null;
       if (!r) return { ok: true, said: 'They are gone.' };
       if (how === 'friend') { r.state = 'friend'; r.feel.grudge = 0; x.stand('me', r.from, 4, 'made peace with a captain'); my.log.push({ id: r.id, name: r.name, end: 'friend', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `${r.name} is now your friend.` }; }
