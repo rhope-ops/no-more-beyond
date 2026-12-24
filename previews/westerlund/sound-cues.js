@@ -62,7 +62,7 @@ const FILMS = {
   // ---------- gravity weapons
   'gravity-l1': '1 gcharge2 .9; 7.6 gfire2 1; 10.8-16.5 gpull .8; 12 shear .6 -.1; 12.8 snap .5; 15.5 shear .6 .1; 16.6 collapse 1',
   'gravity-a1': '3.8-16.4 gpullx .8; 4 xeno3 .5; 6.65 shear .5 .4; 9.5 buckle .5 .2; 12.35 shear .5 -.1; 14.25 snap .5 -.3; 16.63 collapse .9',
-  'gravity-c2': '2.6 seize .4; 5.4 warn .5; 6.4 gfire 1; 6.8-12.9 gpull .8; 7.65 shear .6 .3; 9.25 snap .5 .1; 10.85 shear .5; 12.93 collapse 1 .2',
+  'gravity-c2': '1.6 clampoff .5 .3; 6.1 gfire 1 .1; 7.2-13.3 gpull .8; 8.1 shear .6 -.1; 9.6 snap .5; 11.1 shear .6 -.2; 13.55 collapse 1',
   'gravity-l2': '1.4 cold .7; 5.72 clampoff .7 .4; 7.2 gfire2 .9; 8.97 broken .8',
   'gravity-c3': '1-11.9 bend .8; 2.4 strange .3 -.3; 5 strange2 .3 .3; 8 strange .3; 11.9 power .6',
   // ---------- weapons that disable

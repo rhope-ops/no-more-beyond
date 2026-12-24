@@ -1,6 +1,6 @@
 // Gravity weapons: eight films. Two of the Xenoforms, three that NMB built from salvage, three of others who want the same power.
 // The tools come first: a glass that follows real light paths round a hole, a tide that bends the hull itself, and matter that falls in. The films use the damage simulation of show-damage-kit.js.
-import { coil, field, nozzles } from './weapon-things.js';
+import { field } from './weapon-things.js';
 import { THREE, SUN, hullMaterial } from './stage.js';
 import { Kit, M } from './kit.js';
 import { Film, V, ease, mix } from './show-damage-kit.js';
@@ -145,7 +145,7 @@ class Blasts {
 const FIRE0 = [1.7, 1.55, 1.35], FIRE1 = [2.6, 1.5, .7], SPIT = { n: 130, wide: 1, life: 3.2, tail: .07, c: [3.2, 1.7, .7] }, SOOT = { n: 12, wide: 1, life: 4, k: .16, c: [.06, .055, .052] };
 // a hole that closes: what is left of its energy leaves as light. a: seconds since then
 const close = (fx, p, a, s, c) => { if (a < 0 || a > 2.4) return; fx.glow(p, s * 2.6, c, 5 * Math.exp(-a * 9)); fx.puff(p.x, p.y, p.z, s * (.6 + a * 9), c[0] * .22 * Math.exp(-a * 6), c[1] * .22 * Math.exp(-a * 6), c[2] * .22 * Math.exp(-a * 6), 0, 2); SHUT.v = s * 9; SHUT.w = s * .012; SHUT.c = c; fx.sparks(p, NIL, a, SHUT); }, SHUT = { n: 90, wide: 1, life: 1.6, tail: .05, seed: 71 }, NIL = V(1e-3, 0, 0);
-const kitOf = (p, more) => ({ ...p, nev: '#8a55ff', ...more }), XX = V(1, 0, 0), VI = [1.1, .62, 2.4], VC = V(.75, .45, 1.6);
+const kitOf = (p, more) => ({ ...p, nev: '#8a55ff', ...more }), VC = V(.75, .45, 1.6);
 
 // ================================================================ Xenoforms
 // a1. A point opens before the bow. The ship goes in from end to end, and becomes a thread
@@ -206,18 +206,26 @@ async function openBow(ctx) {
 }
 const ION = [.8, 1.1, 1.7], SNAP = { n: 150, v: 260, w: .3, wide: 1, life: 2.2, tail: .05, seed: 71, c: [1.6, 1.3, 1] };
 
-// c2. A mine. It opens a hole for six seconds, and then it is a dead ring
+// c2. A mine. A small ship runs from a large one and lets a black plate fall. The hunter flies on, bow first, into a hole in space. Then the hole shuts, and only splinters are there
+const plate = (k) => k.loft([[-3.5, .02, .04], [-1.2, .11, .5], [1, .13, .62], [3.5, .02, .04]], 'dia', 'ink', M.mirror);
 async function mine(ctx) {
-  const f = new Dark(ctx, { loop: 19, still: 10.2, fov: 34, sky: { a: '#07070b', b: '#4a3340', c: '#1d3a58', dust: .7 }, sun: 1.3, fill: 1.5 }), c = await f.extra('nmb', 'P', 'ship1', { p: [70, 12, -90], yaw: -.5, burn: 1 }), a = await f.ship('mma', 'P', 'ship6', { p: [-668, 0, 0], yaw: .16, set: quiet }), P = V(130, 14, 40), fx = f.fx({ streaks: 700, puffs: 200, bits: 40 }), PAL = kitOf(NMB), T = 6.4, END = 13, N = V(.35, 1, .42).normalize(), fall = new Fall(f, 900, '#8d8778');
-  const rig = new THREE.Group(); f.scene.add(rig); f.loose.push(rig); const h1 = f.gear(PAL, { wear: .06 }, (k) => coil(k, 8.4, .4, { n: 8 }), rig), h2 = f.gear(PAL, { wear: .06 }, (k) => coil(k, 6.5, .34), rig), h3 = f.gear(PAL, { wear: .06 }, (k) => { coil(k, 4.8, .28); k.radial(4, (q) => { q.strut([0, 4.7, 0], [0, 3, 0], .2, 'hull', M.hull, 8); q.strut([0, 3, 0], [0, 2, 0], .12, 'dark', M.bare, 8); q.ball(0, 1.95, 0, .12, 'nev', M.glow, 1, 6); }, .4); }, rig), core = f.gear(PAL, {}, (k) => { k.ball(0, 0, 0, .8, 'nev', M.glow); }, rig), body = f.gear(PAL, { wear: .06 }, (k) => { for (const s of [-1, 1]) { k.at(0, 0, 0, (q) => { q.cyl(2.1, 5.8, 1.1, 1.9, 0, 0, 'hull', M.hull, 'oct'); q.cyl(1.3, 2.1, .5, 1.1, 0, 0, 'dark', M.bare); q.cyl(5.8, 6.5, 1.5, 1.2, 0, 0, 'trim', M.plain, 'oct'); q.radial(4, (z) => { z.box(3.8, 1.75, 0, 2.6, .3, .5, 'dark', M.bare); }); nozzles(q, 5.4, 1.75, 1.6, 4, Math.PI / 4); q.radial(2, (z) => { z.strut([5.6, 1.5, 0], [6.1, 2.6, 0], .09, 'dark', M.bare, 6); z.box(6.15, 2.75, 0, .7, .42, .6, 'hull2', M.bare, { bevel: .06 }); z.cyl(6.5, 6.58, .13, .13, 2.75, -.14, 'lens', M.bare); z.cyl(6.5, 6.58, .09, .09, 2.75, .16, 'nev', M.glow); }, Math.PI / 2); /* thrusters and eyes */ }, 0, s < 0 ? Math.PI : 0); } }, rig), white = new THREE.Color('#ffffff'), dead = new THREE.Color('#3a3330');
-  const hoops = [h1, h2, h3], MID = V(-60, 0, 0), gone = (w) => 238 * ease(T + .4, END - .8, w), X0 = (w) => -668 + 78 * Math.min(w, 7) + 78 * (1 - Math.exp(-Math.max(0, w - 7) * 1.2)) / 1.2;
-  a.tick = (h) => { a.sim.fires.clear(); a.G.position.x = X0(f.w); if (f.w > T) { f.eat(a, P, gone(f.w), 7); if (f.w < END) f.draw(a, P, h, 10, .7); } if (f.w > 8.5) a.dark(); for (const b of a.sim.bodies) if (b.chunks.size) { b.vent = 0; if (b.m > a.sim.whole * .03) slow(b, .975); } }; f.on(END - .1, () => f.eat(a, P, gone(END) * 1.13, -1)); for (let i = 0; i < 6; i++) f.on(7.6 + i * .8, () => { const q = a.snap(a.len * (.42 - i * .085), 0, { e: .4, r: 16 }); if (q) { a.sim.hit(q, { r: 20, e: 1.2 }); a.sim.fx.length = 0; } });
-  f.shot = (t, w) => { const open = ease(2.6, 4.4, w), H = f.H, live = ease(T, T + .7, w) * (1 - ease(END - .35, END, w)), shot = t < 5 ? 0 : t < 14 ? 1 : 2; a.G.position.x = X0(w); a.G.updateMatrixWorld(true); f.pull(a, P, gone(w), { spin: .2, axis: N, cut: w > END - .1 ? 1.1 : 0 });
-    c.g.position.set(70 + 9 * w + 5 * w * w, 12 + .6 * w * w, -90 - 6 * w - 3 * w * w); rig.position.copy(P); rig.rotation.set(.5 + w * .07, .5 + w * .05, .3); h1.rotation.set(w * .3, 0, 0); h2.rotation.set(0, open * 1.57 + (w > T ? 0 : w * .2 * open), 0); h3.rotation.set(0, 0, open * 1.57 + w * .5 * open * (w > T ? 0 : 1));
-    if (!shot) { f.sunAt(0, P, 60); f.look(P.x + mix(26, 20, t / 5), P.y + 7, P.z + mix(40, 33, t / 5), P.x + 1, P.y, P.z, 38); } else if (shot === 1) { f.sunAt(1, MID, 520); f.look(mix(-90, 0, (t - 5) / 9), 230, mix(960, 900, (t - 5) / 9), -70, 0, 0, 36); } else { f.sunAt(2, P, 60); f.look(P.x + mix(20, 25, (t - 14) / 5), P.y + 4, P.z + mix(30, 36, (t - 14) / 5), P.x - 5, P.y, P.z, 40); }
-    const g = w < T ? .25 + 1.3 * open * (.8 + .2 * Math.sin(w * w * 6)) : w < END ? 1.5 : 0; for (const o of hoops) { o.u.uLive.value = g; o.u.uTint.value.lerpColors(white, dead, ease(END - 1, END, w)); const q = w > END ? Math.exp(-(w - END) * .35) : 0; o.u.uHeat.value = .62 * q; } core.u.uLive.value = g * 1.2; core.visible = w < T + .5; core.scale.setScalar(1 + .3 * open); body.u.uTint.value.copy(h1.u.uTint.value); rig.visible = w < T + .3 || w > END - .3;
-    H.p.copy(P); H.s = mix(4, 22, ease(T, T + 3.5, w)) * live; H.pull = .5; H.ring = .9 * live; H.col.copy(VC); H.disc = 1.25 * ease(T + .6, T + 3.2, w) * live; H.din = 2.9; H.dout = 9.5; H.dn.copy(N); H.da.set(1.35, 1.1, 2.1); H.db.set(.62, .2, 1.25); fall.show(P, N, w, ease(T + 1, T + 4, w) * live, { out: 330, r: 58, flat: .22, spin: 1.7, rate: .075, size: 8, hot: .3 }); f.grey = .12 * live;
-    fx.begin(); if (!shot) fx.glow(P, 7, VI, .14 * open); else if (w < T) fx.glow(P, 16, VI, .5 + .5 * Math.sin(w * 9)); close(fx, P, w - END, 30, VI); fx.end(); f.lamp.color.setRGB(.62, .4, 1); f.lamp.position.copy(P); f.lamp.position.z += shot === 1 ? 120 : 0; f.lamp.position.y += shot === 1 ? 60 : 0; f.lamp.intensity = shot === 1 ? live * 1.4e5 : shot ? 0 : 160 * open; }; return f.view();
+  const f = new Dark(ctx, { loop: 19, still: 9.6, fov: 34, sky: { a: '#07070b', b: '#4a3a34', c: '#1d3a58', dust: .8 }, sun: 1.25, fill: .7 }), c = await f.extra('nmb', 'P', 'ship1', { yaw: 0, burn: 1 }), a = await f.ship('mma', 'P', 'ship6', { p: [-900, 0, 0], set: quiet }), P = V(120, 4, 0), fx = f.fx({ streaks: 700, puffs: 260, bits: 40 }), fall = new Fall(f, 620, '#8d8778'), chip = f.gear({ ...NMB, ink: '#15181d' }, { wear: 0 }, plate), boom = new Blasts(fx, 6);
+  const DROP = 1.6, T = 6.1, END = 13.6, N = V(.3, 1, .4).normalize(), H = f.H, BOW = a.box.max.x, gone = (w) => (a.len + 60) * ease(T + 1.1, END - .3, w) ** 1.25, X0 = (w) => P.x - BOW - 640 + 78 * Math.min(w, 7) + 78 * (1 - Math.exp(-Math.max(0, w - 7) * .8)) / .8, cx = (w) => 30 + 46 * w + 3.4 * w * w;
+  a.tick = (h) => { a.sim.fires.clear(); a.G.position.x = X0(f.w); if (f.w > T + 1) { f.eat(a, P, gone(f.w), 9); if (f.w < END) f.draw(a, P, h, 12, .5); } a.dark(f.w < T + 1.4 ? 1 : 0); for (const b of a.sim.bodies) if (b.chunks.size) { b.vent = 0; if (b.m > a.sim.whole * .03) slow(b, .975); } };
+  f.on(END - .1, () => f.eat(a, P, gone(END) * 1.13, -1)); f.start = () => boom.clear();
+  for (let i = 0; i < 5; i++) { f.on(T + 2 + i, () => { const q = a.snap(a.len * (.38 - i * .13), 0, { e: .4, r: 16 }); if (q) { boom.put(a.world(q, A), f.w, 9 + 6 * rn(i)); a.sim.fx.length = 0; } }); }
+  f.shot = (t, w) => { const shot = t < 4.4 ? 0 : t < 6.55 ? 1 : t < 14.8 ? 2 : 3, live = ease(T, T + 1.2, w) * (1 - ease(END - .25, END, w)), x = cx(w);
+    a.G.position.x = X0(w); a.G.rotation.x = .1 * ease(T, END, w); a.G.updateMatrixWorld(true); f.pull(a, P, gone(w), { spin: .24, axis: N, cut: w > END - .1 ? 1.1 : 0 }); c.g.position.set(x, 26 + .5 * w * w, -8 - .4 * w * w); c.power = 1;
+    // the plate falls out of the belly and stays behind
+    const d = Math.max(0, w - DROP), fx0 = cx(DROP); chip.visible = w > DROP - .2 && w < T + .5; if (d <= 0) chip.position.set(x - 10, 18, -9); else chip.position.set(mix(fx0 - 10, P.x, ease(0, 3.2, d)), mix(18, P.y, ease(0, 3, d)), mix(-9, 0, ease(0, 3, d))); chip.rotation.set(.5 + .35 * d, .4 + .22 * d, .2 * d);
+    H.p.copy(P); H.s = mix(3, 27, ease(T, T + 4.5, w)) * live; const K = f.L[0]; K.p.copy(chip.position); K.a = 3.4; K.k = .085 * ease(DROP + .5, 5.2, w) * (1 - ease(T, T + .3, w)); K.near = 5; H.pull = .75; H.ring = .2 * live; H.col.set(.95, .97, 1); H.near = 0; H.disc = 0;
+    fall.show(P, N, w, ease(T + 1.2, T + 3.6, w) * live * (shot === 2 ? 1 : 0), { out: 340, r: H.s * 2.7 + 2, flat: 1.1, spin: .7, rate: .07, size: 7, hot: .2 });
+    if (!shot) { f.sunAt(0, V(60, 0, 0), 330); const q = t / 4.4; f.look(mix(262, 276, q), mix(44, 38, q), mix(118, 96, q), mix(-10, 20, q), mix(12, 6, q), -20, 46); }
+    else if (shot === 1) { f.sunAt(1, P, 200); const q = (t - 4.4) / 2.15; f.look(P.x + mix(17, 24, q), P.y + mix(2.4, 3.4, q), P.z + mix(10, 15, q), P.x - 60, P.y, P.z - 22, 46); }
+    else if (shot === 2) { f.sunAt(2, V(-60, 0, 0), 520); const q = (t - 6.55) / 8.25; f.look(mix(250, 290, q), mix(150, 170, q), mix(640, 690, q), mix(0, 30, q), 0, 0, 40); }
+    else { f.sunAt(3, c.g.position, 200); const q = (t - 14.8) / 4.2; f.look(x + mix(70, 86, q), c.g.position.y + mix(26, 22, q), c.g.position.z + mix(78, 92, q), x - mix(60, 40, q), c.g.position.y - 6, c.g.position.z - 20, 44); }
+    fx.begin(); boom.draw(w); fx.end(); if (w > END && w < END + 1.5) f.shake(.006 * Math.exp(-(w - END) * 4)); };
+  return f.view();
 }
 
 // c3. A defence: space round the ship is bent, so shells go past. All of it turns into heat
@@ -305,7 +313,7 @@ export const gravity = { id: 'gravity', group: 'combat', name: 'Gravity weapons'
   c1: ['Open bow', 'Good against one ship at long range. The bow parts on its seam, and a hole in space forms between the halves. It crosses three kilometres and cuts the enemy in two. Then the bow shuts, and the ship is whole. It charges for five seconds, and in that time its engines are dead.', openBow],
   l1: ['The Crown', 'Golden Federation. It swallows a squadron, ship after ship. The fleet gives all its power for one shot and lies dark for a minute.', crown],
   a1: ['The thread', 'It takes one large ship from bow to stern. It is slow: the crew has ten seconds to understand.', thread],
-  c2: ['Mine', 'It closes a lane to any size of ship. It works one time and uses up a core that costs as much as a ship.', mine],
+  c2: ['Mine', 'A small ship runs and lets a black plate fall, seven metres long. The hunter flies into the hole that opens there, bow first, and only splinters are left. The mine works one time, and its core costs as much as a ship. The ship that laid it is far away and whole.', mine],
   l2: ['One round', 'Extrasolar Union. An armoured box that never fails. One round, and the box is lost with it.', casket],
   c3: ['Bent space', 'It turns every shell away for ten seconds, and the ship stays whole. All of it becomes heat: then the ring must cool for a minute, and in that minute shells hit again.', bender],
   l3: ['It bites both', 'Perdition’s Reach. A suicide attack at close range. It takes the enemy, and nothing is left of the ship that fires it.', both],

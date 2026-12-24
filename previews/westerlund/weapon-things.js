@@ -7,7 +7,7 @@ import { M } from './kit.js';
 const TAU = Math.PI * 2;
 
 // a coil: a thin winding in light clamps. t: thickness of the winding. arc: part of a circle, for a coil that breaks
-export function coil(k, R, t, { n = 6, arc = 1, live = 'nev', x = 0 } = {}) {
+function coil(k, R, t, { n = 6, arc = 1, live = 'nev', x = 0 } = {}) {
   const o = { n: Math.round(96 * arc), arc }; k.ring(x, R, t, t * 1.25, 'hull2', M.bare, o); for (const s of [-1, 1]) k.ring(x + s * t * 1.1, R, t * .8, t * .22, 'dark', M.bare, o); k.ring(x, R - t * 1.12, t * .16, t * .5, live, M.glow, o);
   for (let i = 0; i < Math.round(n * arc); i++) k.at(x, 0, 0, (q) => { q.box(0, R, 0, t * 3.4, t * 2.7, t * 2.6, 'hull', M.hull, { bevel: t * .3 }); q.box(0, R + t * 1.45, 0, t * 1.7, t * .3, t * .9, 'trim', M.plain, { bevel: t * .06 }); }, (i + .5) / n * TAU);
 }
