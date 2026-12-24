@@ -36,6 +36,7 @@ const HIGH = 100, MOVES = { hold: 'Stay', hide: 'Hide', out: 'Step out', over: '
 const hull = (id, name, u) => shipFrom({ id, name, fleet: u.spec.fleet, len: u.len, mods: u.spec.units.flatMap((q, i) => q.mods.map((m, k) => ({ name: m.m.name, p: [m.m.p.x, m.m.p.y, m.m.p.z], r: m.m.r, sim: [i, k] }))), folder: u.marks.folder, spec: u.spec });
 
 // the next ship in the picture: 0 the player's, enemy: the one that the player aims at, -1: no change. who: the ship that it shows now, hold: s that it shows it. want: something breaks there, out and come: a shot is about to land there or here
+const FATE = { arms: 'no weapon works', capture: 'taken', abandoned: 'left by its crew', crew: 'nobody can fly it', leaves: 'got away', 'breaks off': 'broke off', both: 'out of the fight' }; // the end of one ship, for the last page
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
 // the chart of a fight with 3 ships or more: each ship that the player knows, but not the target, which the chart draws itself. What is only remembered has no height and is drawn as an outline
 export const others = (list, b, target) => list.filter((c) => c.k !== target && c.place).map((c) => { const F = b.sides[c.k], real = c.seen !== 'memory'; return { k: c.k, name: `${c.hostile ? '' : 'Friend: '}${esc(c.name)}${real ? '' : ', last place'}`, at: [c.place[0], c.place[1], real ? F.y || 0 : 0], yaw: c.seen === 'now' ? F.yaw : Math.PI, len: 560, col: c.hostile ? FAC[c.fleet]?.[1] || '#c9b38a' : '#9fd0e8', old: !real }; });
@@ -312,7 +313,7 @@ class Fight {
   seen() { return this.replay || this.b.sides[0].sees; }
   close() {
     this.markSeen(); this.b.end(); this.cost.rules.push(this.rules); const o = this.b.over; if (!o) { if (this.replay && this.turnNo < this.replay.length) return this.runTurn(); if (!this.replay) return this.plan(); } this.mode = 'done'; this.idle = 0; this.panel.note(''); this.panel.mode('done'); if (this.replay) { this.replay = null; return; } const myTeam = this.b.sides[0]?.team ?? 0, nameOf = (S) => (S && ((S.team ?? S.k) === myTeam || this.saw?.[S.k]) ? S.ship.name : 'an unknown ship'), f = nameOf(this.foeShip()), me = this.b.sides[0].ship.name, win = o.winner === 0, how = o.how, n = this.b.turns; this.ear.end(o.winner == null ? null : win);
-    if (this.b.many && this.done) { const lines = this.b.sides.map((S) => `${nameOf(S)}: ${S.end ? S.end.how : (win === (S.team === 0) ? 'standing' : 'beaten')}`).join('; '); this.panel.over(win ? 'Victory' : o.winner == null ? 'No winner' : 'Lost', [lines, ...this.sum()], [['dock', 'Go on']]); this.renderOffers(); return; }
+    if (this.b.many && this.done) { const lines = this.b.sides.map((S) => `${nameOf(S)}: ${S.end ? FATE[S.end.how] || S.end.how : win === (S.team === 0) ? 'still fights' : 'beaten'}`).join('. ') + '.'; this.panel.over(win ? 'Victory' : o.winner == null ? 'No winner' : 'Lost', [lines, ...this.sum()], [['dock', 'Go on']]); this.renderOffers(); return; }
     const [h, t] = o.winner == null ? ['No winner', 'Both ships are out of the fight.'] : win ? how === 'capture' ? ['Captured', `${f} is yours.`] : how === 'leaves' || how === 'breaks off' ? ['Victory', `${f} breaks off and leaves.`] : how === 'arms' ? ['Victory', `${f} has no weapon left.`] : ['Victory', `${f} is out of the fight.`] : this.b.sides[0].flee && how === 'leaves' ? ['Retreat', `${me} gets away. The jump costs ${jump(this.b, this.burn)} kg of nevenite.`] : how === 'capture' ? ['Lost', `They have ${me}.`] : how === 'leaves' || how === 'breaks off' ? ['Retreat', `${me} cannot win and leaves.`] : ['Lost', how === 'arms' ? `${me} has no weapon left.` : `${me} is out of the fight.`];
     if (this.done) { this.panel.over(h, [t, ...this.sum()], [['dock', 'Go on']]); this.renderOffers(); return; }
     this.panel.over(h, [t, `${n} turns, ${Math.round(this.b.t)} s. You lost ${this.lost[0].length} part${this.lost[0].length === 1 ? '' : 's'}. You saw ${this.lost[1].filter(Boolean).length} of theirs break.`], [['again', 'Fight again'], ['see', 'See it again'], ...(this.own ? [['dock', 'Back to the yard']] : [])]); this.fresh = true; this.who = o.winner === 0 && this.seen() ? 1 : 0; this.hold = 0;
@@ -330,7 +331,7 @@ class Fight {
     el.dataset.role = 'adrift-offers';
     const draw = () => {
       const pick = this.b.choice?.[0]?.do || 'save';
-        el.innerHTML = `<p>${live.length} ${live.length === 1 ? 'person' : 'people'} outside:</p>` + list.map((o) => `<button type="button" data-offer="${esc(o.do)}">${o.do === pick ? '* ' : ''}${esc(o.say)} (${esc(o.gain)} ${esc(o.price)})</button>`).join(' ');
+        el.innerHTML = `<p>${live.length} ${live.length === 1 ? 'person' : 'people'} outside:</p>` + list.map((o) => `<button type="button" data-offer="${esc(o.do)}" aria-pressed="${o.do === pick}"><b>${esc(o.say)}</b><span>${esc(o.gain)} ${esc(o.price)}</span></button>`).join('');
       for (const btn of el.querySelectorAll('[data-offer]')) {
         btn.onclick = () => { this.b.choice = [{ do: btn.dataset.offer }]; draw(); };
       }

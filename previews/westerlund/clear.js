@@ -234,7 +234,7 @@ export function clear(v) {
         : stopped
           ? `${stopped.name} is stopped: ${stopped.why}`
           : daily != null && daily > 0
-            ? `${low.name} is at ${Math.round(low.share * 100)}% of tank (about ${num(daily)} kg used each day${crewStore && crewN != null ? ` for ${crewN} ${crewN === 1 ? 'person' : 'people'}` : ''}).`
+            ? `${low.name} is at ${Math.round(low.share * 100)}% of tank (about ${num(daily)} kg used each day${low.id === 'food' && crewN != null ? ` for ${crewN} ${crewN === 1 ? 'person' : 'people'}` : low.id === 'supplies' ? ' by the whole ship' : ''}).`
             : `${low.name} is at ${Math.round(low.share * 100)}% of tank at the current daily use rate.`;
       const urg = low.days <= 5 ? URGENCY.supplyNow : low.days <= 14 ? URGENCY.supplySoon : low.days <= 30 ? URGENCY.supplyMid : URGENCY.supplyOk;
       addCandidate(items, urg, {

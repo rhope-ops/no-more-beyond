@@ -126,6 +126,13 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 53 | The Demiurge home world from far (branch claude/westerlund-sky, previews/westerlund/stills/new/sky-hearth.jpg): the ring leans 27 degrees, and its outer side is dark, bare stone with ribs | A as here (REC) · B the outer side is something else (say what) · C the ring lies level |
 | 54 | A fight over a ring (sky-ring-fight.jpg, and all 12 places in sky-pairs-fights.jpg, same branch) | A this look (REC) · B change it (say what) |
 
+## Added in the night to 2026-12-24
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 55 | New sheet of the No More Beyond stations (commit 1f115f4d, branch claude/westerlund-port). It would replace stations that you approved, so it is not merged | A look at old and new side by side, then decide (REC) · B keep the old ones |
+| 56 | People of the ship hub: body, walk and hands are good; hair and faces near the camera are the weak part (7 look rounds, 14 reviewers, not passed) | A look at the hub first, then decide about a second hair and face step (REC) · B do that step now |
+
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
 - Full audit of all models: toys, pointless shapes, doubts, as one list with sheets (docs/reviews/2026-12-23-westerlund-audit.md when it is ready).
