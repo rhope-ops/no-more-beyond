@@ -75,7 +75,7 @@ const BALL_F = (cheap) => `varying vec3 vP;varying vec4 vB,vC,vK;uniform float u
 
 const NAMES = { iA: 3, iB: 3, iC: 4, iD: 4, iE: 4 }, TNAMES = { iA: 3, iB: 3, iC: 3, iD: 3, iE: 4, iF: 4 }, BNAMES = { iP: 4, iC: 4, iK: 4 };
 const strip = (n) => { const p = [], x = []; for (let i = 0; i <= n; i++) { p.push(i / n, -1, 0, i / n, 1, 0); if (i < n) x.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(x); return g; };
-const pool = (g, names, n) => { const A = []; for (const k in names) { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * names[k]), names[k]).setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); A.push(a); } g.instanceCount = 0; return A; };
+const pool = (g, names, n) => { const A = []; for (const k in names) { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * names[k]), names[k]).setUsage(THREE.DynamicDrawUsage); a.addUpdateRange(0, 1); a.clearUpdateRanges = () => {}; g.setAttribute(k, a); A.push(a); } g.instanceCount = 0; return A; };
 const P = V(), A = V(), B = V(), C = V(), D = V(), E = V(), U = V(), W = V(), H = V(), AT = V(), GASO = { r: 4, v: 60, angle: .9, amount: 2, dur: .5, life: 1.8, color: [1, 1, 1], heat: 0, glow: .5, reach: 40, reachMax: 200, seed: 3 }, GASH = { ...GASO, seed: 7 }, BLAST = { d: V(), life: 3, dust: 1.2, grow: 4, heat: 3, tint: WHITE, seed: 5, gas: 1 };
 
 export class Surge {
@@ -87,7 +87,9 @@ export class Surge {
     this.line.onBeforeRender = this.threads.onBeforeRender = (r, _, c) => { const k = r.getRenderTarget(); this.u.uPx.value = 2 / (c.projectionMatrix.elements[5] * (k ? k.height : r.getDrawingBufferSize(z).y)); };
   }
   begin(w) { this.n = this.nt = this.nb = 0; if (w !== undefined) this.u.uW.value = w; }
-  end() { for (const [m, l, n] of [[this.line, this.L, this.n], [this.threads, this.T, this.nt], [this.ball, this.B, this.nb]]) { m.geometry.instanceCount = n; m.visible = n > 0; if (n) for (const a of l) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } } }
+  end() { this.send(this.line, this.L, this.n); this.send(this.threads, this.T, this.nt); this.send(this.ball, this.B, this.nb); }
+  // the ranges are made once (pool) and stay after the upload: a picture makes no object
+  send(m, l, n) { m.geometry.instanceCount = n; m.visible = n > 0; if (n) for (let i = 0; i < l.length; i++) { const a = l[i]; a.updateRanges[0].count = n * a.itemSize; a.needsUpdate = true; } }
   dispose() { for (const m of this.made) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } this.made.length = 0; }
   // jag: metres that the line breaks to the side. gaps 0 to 1
   thread(a, b, c, d, w0, w1, col, k, jag, seed, gaps = 0) { if (this.nt >= this.cap.threads || !(k > .004)) return; const i = this.nt++, [x0, x1, x2, x3, e, f] = this.T; x0.setXYZ(i, a.x, a.y, a.z); x1.setXYZ(i, b.x, b.y, b.z); x2.setXYZ(i, c.x, c.y, c.z); x3.setXYZ(i, d.x, d.y, d.z); e.setXYZW(i, col[0] * k, col[1] * k, col[2] * k, gaps); f.setXYZW(i, w0, w1, jag, (seed * .618) % 97); }
