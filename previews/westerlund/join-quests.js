@@ -4,6 +4,7 @@ import { QUESTS, make, random } from './quests.js';
 import { CONTENT } from './content.js';
 import { room, TANK } from './game-me.js';
 import { cls } from './game-map.js';
+import { gather } from './play-world.js';
 
 const EVERY = 7, OFFERS = 6, TRIES = 10, KG = 1000; // days between new offers; offers at one time; kg in one container (sample)
 const PER = { nevenite: 10, xenotech: 100 }; // kg in one container of what is dear and rare; all else KG
@@ -155,7 +156,7 @@ export default {
       if (two && !m.loaded) { const from = holder(w, c); if (s.do === 'carry' && (kg > free(w, good(s.goods)) || !x.move(from, ship, good(s.goods), kg))) return { ok: false, why: 'This load is not here, or your hold is full.' }; m.loaded = s.do === 'carry' ? { from, good: good(s.goods), kg } : {}; return { ok: true }; }
       if (s.do === 'destroy' || s.do === 'disable') { const t = target(w, c); if (t && t.state !== 'wreck' && !(s.do === 'disable' && t.state === 'disabled')) {
         // the player opens the fight here. A target that is beaten ends the step (ship.lost by the player)
-        if (w.ships[w.me.ship] && x.fight?.({ sides: [[ship], [c.id]], place: w.me.at, why: `You attack ${c.name}.` })) return { ok: true, fight: true };
+        if (w.ships[w.me.ship] && x.fight?.({ ...gather(w, [[ship], [c.id]], w.me.at), why: `You attack ${c.name}.` })) return { ok: true, fight: true };
         return { ok: false, why: `Defeat ${c.name} first.` };
       } }
       if (s.do === 'carry') { if ((two || made(m, s)) && (held(w, good(s.goods)) < kg || !x.move(ship, holder(w, where), good(s.goods), kg))) return { ok: false, why: 'You do not have this load.' }; }

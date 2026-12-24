@@ -58,18 +58,24 @@ test('1v2 runs cleanly to end with auto-style orders and zero leaked parts on hi
   const q = ready(setup);
   const b = new Melee(q.all, {
     seed: setup.seed,
-    at: [[0, 0, 0], [10000, 0, 0], [12000, 0, 0]],
+    at: [[0, 0, 0], [10000, 0, 0], [10000, 4000, 0]],
     teams: q.teams,
     rocks: [{ id: 1, name: 'Boulder', balls: [[6000, 0, 0, 1200]] }],
     sims: false,
   });
+  assert.equal(b.seesPair(0, 1), false, 'ship 1 is hidden behind the boulder');
+  assert.equal(b.seesPair(0, 2), true, 'ship 2 is visible off to the side');
   const list = contacts(b, 0);
-  for (const c of list) {
-    if (c.seen !== 'now') {
-      assert.deepEqual(c.parts, [], 'unseen ship has no parts');
-      assert.equal(c.aimedAtMe, false, 'unseen ship does not leak aimedAtMe');
-    }
+  const hiddenRow = list.find((c) => c.k === 1);
+  if (hiddenRow) {
+    assert.notEqual(hiddenRow.seen, 'now');
+    assert.deepEqual(hiddenRow.parts, [], 'unseen ship has no parts');
+    assert.equal(hiddenRow.aimedAtMe, false, 'unseen ship does not leak aimedAtMe');
   }
+  const seenRow = list.find((c) => c.k === 2);
+  assert.ok(seenRow, 'seen ship is present in contacts');
+  assert.equal(seenRow.seen, 'now', 'seen ship has seen === now');
+  assert.ok(seenRow.parts.length > 0, 'seen ship exposes visible parts');
   const was = b.sides.map(share);
   for (let i = 0; i < 30 && !b.over; i++) {
     b.turn(b.sides.map((S, idx) => (S.end || !b.arrived(S) ? [] : shipOrders(b, idx, { style: idx === 0 ? 'now' : 'full' }).orders)));

@@ -27,7 +27,7 @@ export function sight(b, k, plan = null, on = null) {
 // what stays in the memory when the line is lost
 export function remember(b, k, j = null) { const S = b.sides[k]; if (b.many && j != null) { const v = sight(b, k, null, j); if (v.seen === 'now') (S.tracks ??= new Map()).set(j, { t: b.t, at: v.place, foe: v.foe }); return; } const v = sight(b, k); if (v.seen === 'now') S.track = { t: b.t, at: v.place, foe: v.foe }; }
 // all ships in the battle as seen by side k: unseen/contact ships never carry parts
-export function contacts(b, k) {
+export function contacts(b, k, eye = null) {
   const S = b.sides[k], list = [];
   for (const F of b.here()) {
     if (F.k === k) continue;
@@ -35,12 +35,25 @@ export function contacts(b, k) {
     const T = b.many && S.tracks ? S.tracks.get(F.k) : (F.k === 1 - k ? S.track : null);
     const seen = isNow ? 'now' : teamHit ? 'contact' : T ? 'memory' : 'never';
     if (seen === 'never') continue;
-    const wholeParts = F.P.filter((p) => p.kind !== 'none'), hurt = wholeParts.length ? 1 - wholeParts.filter((p) => p.ok).length / wholeParts.length : 0;
     const aimedAtMe = isNow ? (F.guns.some((p) => p.ok && p.aim != null && (p.on ?? b.mark(F)?.k) === k) || b.fly.some((m) => m.side === F.k && m.to === k && !m.dead && b.canSee(k, m))) : false;
     const row = { k: F.k, name: F.ship.name, fleet: F.ship.fleet, team: F.team, hostile: b.hostile(S, F), seen, age: isNow || teamHit ? 0 : b.t - T.t, d: Math.round(isNow || teamHit ? b.away(S, F) : Math.max(3000, dot(S.at, T.at))), place: isNow || teamHit ? [...F.at] : [...T.at], aimedAtMe, incoming: b.fly.filter((m) => m.side === F.k && m.to === k && m.kind !== 'slug' && !m.dead && b.canSee(k, m)).length };
-    if (isNow) { const v = sight(b, k, null, F.k); row.shield = v.foe.shield; row.hurt = Math.round(hurt * 100); row.parts = v.foe.parts; row.hot = v.foe.hot; }
-    else if (seen === 'memory') { row.shield = T.foe.shield; row.parts = T.foe.parts.map((p) => ({ ...p, line: false })); }
-    else { row.shield = null; row.parts = []; } // contact: no parts!
+    if (isNow) {
+      const raw = sight(b, k, null, F.k);
+      const v = eye ? eye.see(raw, b) : raw;
+      const parts = v.foe.parts;
+      const hurt = parts.length ? 1 - parts.filter((p) => p.ok).length / parts.length : null;
+      row.shield = v.foe.shield;
+      row.hurt = hurt != null ? Math.round(hurt * 100) : null;
+      row.parts = parts;
+      row.hot = v.foe.hot;
+    } else if (seen === 'memory') {
+      const v = eye ? eye.see({ seen: 'memory', on: F.k, t: b.t, foe: T.foe }, b) : { foe: T.foe };
+      const parts = v.foe.parts.map((p) => ({ ...p, line: false }));
+      const hurt = parts.length ? 1 - parts.filter((p) => p.ok).length / parts.length : null;
+      row.shield = v.foe.shield;
+      row.hurt = hurt != null ? Math.round(hurt * 100) : null;
+      row.parts = parts;
+    } else { row.shield = null; row.hurt = null; row.parts = []; } // contact: no parts!
     list.push(row);
   }
   return list.sort((a, c) => (c.hostile ? 1 : 0) - (a.hostile ? 1 : 0) || a.d - c.d);

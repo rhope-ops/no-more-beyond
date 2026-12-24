@@ -10,6 +10,7 @@ import { cls, way as road, burn } from './game-map.js';
 import { rel } from './game-core.js';
 import { open, answers, answer } from './pirates-talk.js';
 import { REST, NEAR as CLOSE } from './pirates-talk-data.js';
+import { gather } from './play-world.js';
 import { newPirates, step as day, desert, part, lead, heads, strength, trait, pirateThings, callers, styleOf, fate } from './pirates.js';
 import { newLaw, tell, wanted, outlaw, sentence, settle } from './law.js';
 import { LAW, CALLED, CRIMES } from './law-data.js';
@@ -97,7 +98,7 @@ const live = (w, my) => !!my.talk && w.sys.me?.meet?.ship === my.talk.ship && !!
 function speak(w, my, x, o) {
   const T = my.talk, g = T && my.P.groups.find((q) => q.id === T.group), me = w.me.ship; if (T && (!g || !mine(w, T.ship))) { hush(w, my, x, 'gone'); return { ok: false, why: 'They are gone.' }; } if (!live(w, my)) { hush(w, my, x, null); return { ok: false, why: 'Nobody is there.' }; } const S = facts(w, my, x, g), r = answer(T, S, o || {}); if (!r.ok) return { ok: false, why: r.says };
   if (r.nev) x.use(me, 'nevenite', Math.min(r.nev, w.ships[me].hold.nevenite || 0), 'escape'); if (r.pay) { const a = r.pay; if (a.what === 'credits') { x.pay('me', 'pir', Math.round(a.cr), 'demand'); tolled(my.P, g, self(w, my), Math.round(a.cr)); } else { let left = a.kg; for (const s of g.ships) { const n = Math.min(left, space(w.ships[s.id], a.good)); if (n > 0 && x.move(me, s.id, a.good, n)) left -= n; } if (left > 1e-6) x.use(me, a.good, Math.min(left, w.ships[me].hold[a.good] || 0), 'left behind'); tolled(my.P, g, self(w, my), 0); } count(w, my, x); } // what they cannot carry drifts away
-  if (r.first) shot(g, self(w, my)); if (r.end === 'fight') { my.near = r.at; const foe = T.ship; hush(w, my, x, null); if (!x.fight({ sides: [[me], [foe]], place: w.ships[me].at, why: 'fight' })) { my.near = null; x.say('meet.end', { ship: foe, how: 'gone' }); } } else if (r.end) hush(w, my, x, r.end); else cards(w, my, x, S); return { ok: true, says: r.says };
+  if (r.first) shot(g, self(w, my)); if (r.end === 'fight') { my.near = r.at; const foe = T.ship; hush(w, my, x, null); if (!x.fight({ ...gather(w, [[me], [foe]], w.ships[me].at), why: 'fight' })) { my.near = null; x.say('meet.end', { ship: foe, how: 'gone' }); } } else if (r.end) hush(w, my, x, r.end); else cards(w, my, x, S); return { ok: true, says: r.says };
 }
 // what the screen shows, made when something changes, because view() may not roll dice or ask for prices
 function cards(w, my, x, S) { const T = my.talk; T.cards = answers(T, S).map(({ claim = null, ...q }) => ({ ...q, claim })); }

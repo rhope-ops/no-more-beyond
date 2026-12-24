@@ -10,6 +10,7 @@ import { SIZE, STAGES, DAYS, SHAPE, HEAVY, SECRET, KEEP, KEEPDAYS, NEED, READ, F
 import { BASE } from './eco-data.js';
 import { HULLS, STYLE, HOPDAYS } from './intel-data.js';
 import { fuel } from './intel.js';
+import { gather } from './play-world.js';
 import { forecast, NEVKG } from './game-war.js';
 import { free, hexAt, fieldOf, parse, isHex, content } from './game-hex.js';
 import { rel, pair } from './game-core.js';
@@ -104,7 +105,7 @@ function strikes(w, my, x) {
     if (s.phase === 'stay') { if (k.f !== s.f || k.state === 'done' || k.state === 'gone' || w.day >= s.until) back(w, my, x, s); continue; }
     if (s.due > w.day || s.ships.some((q) => w.ships[q].at == null)) continue;
     if (!k.hex || k.state === 'done' || k.state === 'gone' || k.f === s.f) { back(w, my, x, s); continue; }
-    const me = w.me.ship; if (s.phase === 'out' && my.guard === k.id && me && w.me.at === k.hex) { s.phase = 'duel'; const foe = [...s.ships].sort((a, b) => HULLS[w.ships[a].hull].cls - HULLS[w.ships[b].hull].cls || (a < b ? -1 : 1))[0]; if (x.fight({ sides: [[me], [foe]], place: k.hex, why: `They attack ${name(k)}. You are in front of it.` })) { deed(w, x, k, 'help'); break; } }
+    const me = w.me.ship; if (s.phase === 'out' && my.guard === k.id && me && w.me.at === k.hex) { s.phase = 'duel'; const foe = [...s.ships].sort((a, b) => HULLS[w.ships[a].hull].cls - HULLS[w.ships[b].hull].cls || (a < b ? -1 : 1))[0]; if (x.fight({ ...gather(w, [[me], [foe]], k.hex), why: `They attack ${name(k)}. You are in front of it.` })) { deed(w, x, k, 'help'); break; } }
     hit(w, my, x, s, k);
   }
 }
