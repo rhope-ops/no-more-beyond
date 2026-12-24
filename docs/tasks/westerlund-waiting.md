@@ -9,12 +9,15 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 
 | # | Question | Picture, branch | Options (REC first) |
 |---|---|---|---|
-| 1 | No More Beyond: form of the stations | `nmb-structures-2.jpg`, claude/westerlund-port | C Lit street · A Keep · B Work line · none |
+| 1 | No More Beyond: form of the stations | `nmb-structures-2.jpg`, claude/westerlund-port | B Work line · A Keep · C Lit street · none |
 | 2 | No More Beyond: capital and normal colony | same picture | capital B and colony B · A and A · capital C and colony B · none |
 | 3 | Navy fort that evokes Jupiter | `navy-fort-forms-2.jpg`, claude/westerlund-union-roles | B The storm (guns on the back too) · A The belts · C The orbits · none |
 | 4 | Golden Federation shipyard, imperial might (more than one is possible) | `yards-round-4.jpg`, claude/westerlund-yards | Fleet Review · Seat of Power · Royal Arsenal · none |
 | 5 | Spacers Guild shipyard, ships lie flat (more than one is possible) | same picture | Sunny Side and Shade Tree · Market Street · none |
 | 5b | No More Beyond: the new outlines of the medium yard (Work in Progress) and the Sovereign yard (Critical Path); the other three are as approved | `nmb-yards-3.jpg`, claude/loving-turing-ahimfn, and the page | Good · change one (say what) |
+| 5c | Perdition's Reach: Polite Knock, Quiet Word and Hangnail had three different forms, because the ship built before them changed them. Now each one is always the same, with the full detail | `reach-same.jpg`, claude/westerlund-nmb-yards | Good (REC) · use the simpler form, column 1 or 2 |
+| 5d | Drafts for models that look like toys: 92 ships, stations and robots, a tile wall and the dock hall of the campaign. They are only behind `?draft` | `toy-drafts.jpg`, `audit-drafts-1.jpg` to `-8.jpg`, `scene-drafts.jpg`, and one picture for each in `stills/pending/`, claude/westerlund-nmb-yards | Take all (REC) · take some (say which) · none |
+| 5e | Smooth bodies that show no size: four ships and two stations of The Congress, and the three stations of the ASI. The drafts keep the form and the dark skin and add only small seats (The Congress) or finer layers (ASI) | `stills/pending/cng-*.jpg` and `asi-*.jpg`, claude/westerlund-nmb-yards | Take the refinement · keep them smooth, as approved (REC for Upper House and Global Optimum: the change is small) |
 
 ## Sounds
 

@@ -15,7 +15,7 @@ const core = (k, s, seed, n, arms) => { const w = s * .075, r = s * .0006, G = [
 // the places of a station: [s: half length of the core, seed, number of splinters, [ship, angle round the core, x]]. Moulds side by side do not touch when they are open, and no ship flies through the mould of another one (dock-asi.test.mjs)
 export const PLAN = { station1: [260, 4, 7, [['ship1', .5, -10], ['ship1', 3.5, 40]]], station2: [620, 7, 10, [['ship2', .2, -60], ['ship1', 2.0, 120], ['ship2', 3.5, 60], ['ship1', 5.1, -160]]], station3: [1500, 2, 13, [['ship3', 0.09, -466], ['ship2', 1.44, 1007], ['ship1', 2.17, -269], ['ship3', 3.27, 653], ['ship2', 4.66, -669], ['ship1', 5.32, 583]]] };
 export const far = (s, ship) => s * .1 + room(ship) * 1.02;   // from the axis of the core to the axis of a mould
-const build = (key) => (k) => { const [s, seed, n, list] = PLAN[key], arms = []; for (const [ship, a, x] of list) { const R = far(s, ship); mould(k, ship, a, R, x); arms.push([a, R - BODY[ship].r * (1.95 + OPEN), x, BODY[ship].r * .035]); } core(k, s, seed, n, arms); };
+const build = (key) => (k) => { if (k.draft) k.info.fine = 1; const [s, seed, n, list] = PLAN[key], arms = []; for (const [ship, a, x] of list) { const R = far(s, ship); mould(k, ship, a, R, x); arms.push([a, R - BODY[ship].r * (1.95 + OPEN), x, BODY[ship].r * .035]); } core(k, s, seed, n, arms); };
 export const stationsA = {
   station1: ['Fixed Point', 'Outpost: a black core and two empty moulds. An escort comes in at full speed, and the form closes on it', build('station1')],
   station2: ['Steady State', 'Base: four moulds. From outside you see nothing of the ship, only the stars that are missing', build('station2')],

@@ -29,13 +29,13 @@ Picture, today and draft side by side with the same camera: `previews/westerlund
 
 | # | Model | Triangles today | Draft | Change | Time near | Time whole |
 |---|---|---|---|---|---|---|
-| 1 | The Co-op | 102,316 | 100,362 | -1.9 % | +1.5 % | +3.4 % |
+| 1 | The Co-op | 102,316 | 103,336 | +1.0 % | +1.5 % | +3.4 % |
 | 2 | Carry the One | 3,292 | 3,183 | -3.3 % | -2.0 % | -1.5 % |
 | 3 | Field Season | 42,382 | 45,526 | +7.4 % | +2.6 % | +1.6 % |
 | 4 | Interval | 90,680 | 60,832 | -32.9 % | -5.3 % | -11.7 % |
 | 5 | The Removed Third | 46,980 | 39,744 | -15.4 % | -4.2 % | -5.0 % |
-| 6 | Walk You Home | 33,374 | 36,182 | +8.4 % | -13.0 % | -0.5 % |
-| 7 | Free of Charge | 38,212 | 32,680 | -14.5 % | -5.0 % | -4.7 % |
+| 6 | Walk You Home | 33,374 | 36,528 | +9.5 % | -9.5 % | -3.0 % |
+| 7 | Free of Charge | 38,212 | 32,916 | -13.9 % | -5.0 % | -4.7 % |
 | 8 | Counterexample | 15,602 | 16,530 | +5.9 % | -0.3 % | +0.2 % |
 | 9 | Remora | 644 | 588 | -8.7 % | -4.1 % | -3.6 % |
 | 10 | Unpaid Intern | 460 | 496 | +7.8 % | -0.8 % | 0.0 % |

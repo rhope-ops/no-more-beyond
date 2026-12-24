@@ -6,6 +6,7 @@ import { holds } from './yard.js';
 import { bodiesA, farA } from './reach-a.js';
 import { bodiesB, farB } from './reach-b.js';
 import { craftC, farC } from './reach-c.js';
+import { alone } from './reach-kit.js';
 import { rolesA, farR } from './reach-r.js';
 import { rolesS, farS } from './reach-s.js';
 import { stationsP } from './station-mma.js';
@@ -17,3 +18,4 @@ holds(models, { Pship1: [17, 10.3, 1, 2.8, 0, 3], Pship2: [66, 26.3, 1, 5.6, 0, 
 gunFits('mma', models);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Pship1: 161, Pship2: 432, Pship3: 1379, Pship4: 2822, Pship5: 178, Pship6: 538, Pship7: 1414, Pship8: 2938, Pfighter1: 21, Pcarrier1: 1024, Ptaker1: 43, Prole1: 130, Prole2: 303, Prole3: 423, Prole4: 491, Prole6: 483, Prole5: 647, Prole8: 1362, Prole10: 3008, Prole9: 463, Prole11: 65, Prole13: 6, Pcraft1: 22, Pcraft2: 191, Pcraft3: 18, Pstation1: 983, Pstation2: 2674, Pstation3: 7074 });
+for (const m of Object.values(models.P)) m[2] = alone(m[2]);
