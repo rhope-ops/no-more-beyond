@@ -209,12 +209,18 @@ test('war at your place: hostile meeting, active front, and hostile owner appear
 
   v.me.meet = null;
   v.war.front = [v.me.at];
-  const placeOwn = v.map.places[v.me.at]?.own;
-  const hereF = new Set((v.me.here?.ships || []).filter((s) => !s.wreck && s.own).map((s) => s.own));
-  const localN = (v.war.wars || []).filter(([a, b]) => a === placeOwn || b === placeOwn || (hereF.has(a) && hereF.has(b))).length || 1;
+  // the numbers are written here by hand, and not made by the formula of clear.js
+  v.map.places[v.me.at].own = 'exu';
+  v.me.here.ships = [{ own: 'jsn' }, { own: 'gfd' }, { own: 'uic', wreck: true }];
+  v.war.wars = [['exu', 'spc'], ['gfd', 'jsn'], ['uic', 'gfd'], ['asi', 'mma']];
   const front = clear(v).find((l) => l.id === `war:front:${v.me.at}`);
   assert.ok(front);
-  assert.equal(front.number, localN);
+  assert.equal(front.number, 2, 'exu against spc, and gfd against jsn');
+  assert.equal(front.unit, 'wars');
+  v.war.wars = [['asi', 'mma']];
+  const quiet = clear(v).find((l) => l.id === `war:front:${v.me.at}`);
+  assert.equal(quiet.number, 1);
+  assert.equal(quiet.unit, 'front', 'no war is known here, so no war is counted');
 
   v.war.front = [];
   const own = v.map.places[v.me.at]?.own;
@@ -259,13 +265,13 @@ test('rivals and secrets: rival scene shows why without numeric feel, secrets ar
   v.rivals = {
     ...v.rivals,
     list: [
-      { id: 'r1', name: 'Captain Soren', ship: 's99', kind: 'trader', from: 'exu', mood: 'grudge', level: 0, scar: 0, why: 'You left me at Tar Heel on day 40.' },
+      { id: 'r1', name: 'Captain Soren', ship: 's99', kind: 'trader', from: 'exu', mood: 'grudge', level: 0, scar: 0, why: 'You left me at Tar Heel on day 40.', feel: { grudge: 99, debt: -50 } },
     ],
     scene: {
       id: 'sc1', name: 'Captain Soren', kind: 'debt', mood: 'debt',
       line: 'You owe me an answer.',
       why: 'You left me at Tar Heel on day 40.',
-      choices: ['take', 'more'], face: true,
+      choices: ['take', 'more'], face: true, feel: { grudge: 99, debt: -50 },
     },
     log: [],
   };
@@ -289,7 +295,8 @@ test('rivals and secrets: rival scene shows why without numeric feel, secrets ar
   assert.equal(rv.unit, 'choices');
   assert.match(rv.says, /Captain Soren/);
   assert.match(rv.cause, /Tar Heel/);
-  assert.ok(!JSON.stringify(lines).includes('feel'));
+  for (const secret of ['feel', 'grudge', '99', '-50']) assert.ok(!JSON.stringify(lines).includes(secret), `${secret} leaked`);
+  assert.ok(!summary(v).includes('99'), 'the page tells no number of a feeling');
 
   const evs = recent(v, 30);
   assert.ok(evs.length >= 3);
