@@ -13,7 +13,7 @@ import { stock, Crowd, BONES } from './human.js';
 import { ready, sample, mix, flex, clip, speed, Rig, Feet, B } from './human-act.js';
 import { WAYS, lying, CAST, ROUND, FAST, float } from './human-ways.js';
 const { sin, cos, PI, floor, hypot, atan2, abs, min, max, exp } = Math, TAU = PI * 2;
-export const MOST = 24, FULL = 6, CLOSE = 10, WAIT = 5, NEAR = 24000; // NEAR: triangles of all who are drawn in full on a weak computer. The view sets in most what all people and their couches can use together. WAIT: so many without a task are shown in a room; the list tells the others, so no room is a crowd. FULL: so many in full on a weak computer; those at work come first, the others have the far shape. CLOSE: so many in the finest shape on a strong computer
+export const MOST = 24, FULL = 6, CLOSE = 10, WAIT = 5, NEAR = 32000; // NEAR: triangles of all who are drawn in full on a weak computer. The view sets in most what all people and their couches can use together. WAIT: so many without a task are shown in a room; the list tells the others, so no room is a crowd. FULL: so many in full on a weak computer; those at work come first, the others have the far shape. CLOSE: so many in the finest shape on a strong computer
 const rng = (s) => { s = (s >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
