@@ -1,0 +1,19 @@
+// node --test previews/westerlund/names.test.mjs   Each ship has a name of its own, and it keeps it
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SAID, FIRST, LAST, STYLES, all, called, named, token, said, sort } from './ship-names.js';
+import { HULLS, NAMES } from './intel-data.js';
+import { create, open } from './game-systems.js';
+const LEAST = 150, LIVING = 5000; // names for each style. LIVING: numbers of the world in more than 20 years
+const calm = (g, days) => { while (g.w.day < days) { g.w.sys.me.meet = null; if (g.w.fight) g.auto(); g.days(10); } return g; };
+
+test('a style for each faction and for pirates, at least 150 names in it, and none two times', () => { for (const f of [...Object.keys(NAMES).filter((k) => k !== 'xft'), 'pir']) { assert.ok(STYLES.includes(f), f); const l = all(f); assert.ok(l.length >= LEAST, `${f} ${l.length}`); assert.equal(new Set(l).size, l.length, f); for (const n of [...SAID[f], ...FIRST[f], ...LAST[f]]) assert.ok(n && n === n.trim() && n[0] === n[0].toUpperCase(), n); } });
+test('no word stands two times in a list', () => { for (const f of STYLES) for (const T of [SAID, FIRST, LAST]) assert.equal(new Set(T[f]).size, T[f].length, `${f}: ${T[f].filter((n, i) => T[f].indexOf(n) !== i)}`); });
+test('names that are in use for the ships of a faction stay, and only a Sovereign has the name of its class', () => { for (const h of Object.values(HULLS)) { if (!SAID[h.fleet]) continue; assert.equal(all(h.fleet).includes(h.name), h.cls !== 3, `${h.fleet} ${h.name}`); } assert.equal(called(1, 's9', 'gfd', true), 'Perpetual Union'); for (const f of STYLES) assert.ok(!all(f).includes('Second Shift'), 'the ship of the player'); });
+test('two numbers of one faction never share a name, in any world', () => { for (const seed of [1, 2, 77]) for (const f of STYLES) { const s = new Set(); for (let i = 0; i < LIVING; i++) s.add(called(seed, `s${i}`, f)); assert.equal(s.size, LIVING, `${seed} ${f}`); } });
+test('the same world gives the same name, another world another one', () => { for (const f of STYLES) { assert.equal(called(5, 's40', f), called(5, 's40', f)); let n = 0; for (let i = 0; i < 100; i++) n += called(5, `s${i}`, f) === called(6, `s${i}`, f); assert.ok(n < 25, `${f} ${n}`); } });
+test('in worlds of 300 days: no name two times among the living ships of a faction, nobody is called Convoy, and the names cost nothing of the world', () => { for (const seed of [1, 2, 3]) { const g = calm(create({ seed }), 300), was = g.save(), by = {}; for (const id in g.w.ships) { const S = g.w.ships[id]; if (S.state === 'wreck') continue; const n = named(g.w, id); assert.ok(!['Convoy', 'Salvager', 'Charter', 'A ship'].includes(n), n); assert.ok(!(by[S.own] ??= new Set()).has(n), `${S.own} ${n}`); by[S.own].add(n); assert.match(sort(S), /class/); } assert.equal(g.save(), was); } });
+test('a name stays: when others die, after a load, when the ship is gone; and a ship that is taken gets a new one', () => {
+  const g = calm(create({ seed: 1 }), 60), w = g.w, id = Object.keys(w.ships).find((s) => w.ships[s].own === 'gfd' && !w.ships[s].name), n = named(w, id), t = token(w, id); assert.equal(named(open(g.save()).w, id), n); for (const s in w.ships) if (s !== id) delete w.ships[s]; assert.equal(named(w, id), n); g.x('test').give(id, 'pir'); assert.notEqual(named(w, id), n); assert.ok(all('pir').includes(named(w, id))); delete w.ships[id]; assert.equal(said(w, t), n);
+});
+test('a ship of the player keeps the name of the people it came from, and the first ship is the Second Shift', () => { const g = create({ seed: 2 }), w = g.w; assert.equal(named(w, w.me.ship), 'Second Shift'); const id = Object.keys(w.ships).find((s) => w.ships[s].own === 'exu'), n = named(w, id); g.x('test').give(id, 'me'); assert.equal(named(w, id), n); assert.equal(said(w, token(w, id)), n); });
