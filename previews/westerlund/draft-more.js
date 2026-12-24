@@ -1,4 +1,4 @@
-// Drafts for models with a medium doubt, group 2 (docs/reviews/2026-12-23-westerlund-audit.md): lines of growth on the smooth skins of the Xenoforms, real stones, power banks of a rock thrower, walls of old hull plates. No dice of the model (k.r) are used here
+// Parts for models that had a medium doubt, group 2 (docs/reviews/2026-12-23-westerlund-audit.md): lines of growth on the smooth skins of the Xenoforms, real stones, power banks of a rock thrower, walls of old hull plates. No dice of the model (k.r) are used here
 import { M } from './kit.js';
 import { hash, noise, tint } from './draft.js';
 const mul = (c, f) => c.map((v) => v * f), PIT = [.95, 0, 0, 0], STEEL = [.42, .8, 0, 0], INK = [.7, .3, 0, 0], LAMP = [1, 0, .7, 0], OLD = [.8, .12, 0, 0]; // no pattern of the shader on the small faces: it costs time and nobody sees it

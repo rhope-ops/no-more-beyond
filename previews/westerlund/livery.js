@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { DRAFT } from './draft.js';
+import * as THREE from 'three';
 // Paint on the hulls: a picture for each ship, projected on the hull in the space of the ship and read in the hull shader (stage.js, PAINT). No decal meshes.
 //
 // ===== INTERFACE for livery-<fleet>.js =====
@@ -107,12 +107,10 @@ const KIND = (key) => (/^role/.test(key) ? 'role' : /^craft/.test(key) ? 'craft'
 const LARGE = [];
 const uniforms = (G) => { let u = null; G.traverse((o) => { u ??= o.material?.userData?.u?.uPaint ? o.material.userData.u : null; }); return u; };
 export function bare(G) { const u = uniforms(G); if (!u?.uPaint.value) return; u.uPaint.value.dispose(); u.uPaint.value = null; for (const m of u.uPaint.on) { delete m.defines.PAINT; m.needsUpdate = true; } delete G.userData.paint; G.userData.undye?.(); const i = LARGE.findIndex((x) => x.G === G); if (i >= 0) LARGE.splice(i, 1); }
-// draft: the sheet of the proposal (draft.js). The switch is on only while this one sheet is drawn, with no wait inside, so two ships at one time do not mix
 export async function paintShip(G, o) {
-  if (!FLEETS.has(o.fleet) || o.set === 'K') return null; const mod = await load(o.fleet), was = DRAFT.on; try { DRAFT.on ||= !!o.draft; return paintNow(G, o, mod); } finally { DRAFT.on = was; } }
-function paintNow(G, o, mod) {
+  if (!FLEETS.has(o.fleet) || o.set === 'K') return null; const mod = await load(o.fleet);
   const L = G.userData, u = uniforms(G); if (!mod?.sheet || !u || !L.parts) return null; const raids = o.fleet === 'spc' ? o.raids || 0 : 0, kills = mod.earned ? o.kills || 0 : 0; if (mod.earned && !kills) { bare(G); return null; } const t0 = performance.now();
-  const seed = o.seed ?? 1, big = !!o.big, id = `${o.fleet}-${o.set}-${o.key}-${seed}-${big}-${kills}-${raids}${o.draft ? '-draft' : ''}`; if (L.paint?.id === id && u.uPaint.value) return L.paint;
+  const seed = o.seed ?? 1, big = !!o.big, id = `${o.fleet}-${o.set}-${o.key}-${seed}-${big}-${kills}-${raids}`; if (L.paint?.id === id && u.uPaint.value) return L.paint;
   if (mod.dye) { mod.dye(L.parts, { key: o.key, seed: o.seed ?? 1 }); L.undye = () => mod.dye(L.parts, null); } const Q = (L.survey ??= survey(L.parts, mod.guns)), { T, mark, lo, hi, D, V, g } = Q, t1 = performance.now();
   if (!L.surveyed) { L.surveyed = true; for (const t of T) { const m = t.M.array; let hit = false; for (let i = 0; i < t.n; i++) if (mark[t.at + i]) { m[i * 12 + 2] = m[i * 12 + 6] = m[i * 12 + 10] = -1; hit = true; } if (hit) t.M.needsUpdate = true; } Q.T = Q.mark = null; }
   // the cells: right side, left side (only when it is drawn), top. Two ways to lay them out; the one with more pixels for a metre wins

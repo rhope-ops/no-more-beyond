@@ -1,4 +1,4 @@
-// Draft: the black slabs of the Navy keep their form, but they are built things: plates of many sizes, recesses with machines, decks with small windows, seams with bolts. All of it is paint in real metres (livery-jsn.js calls it before the signs), so it costs no triangles.
+// The black slabs of the Navy keep their form, but they are built things: plates of many sizes, recesses with machines, decks with small windows, seams with bolts. All of it is paint in real metres (livery-jsn.js calls it before the signs), so it costs no triangles.
 import { M } from './kit.js';
 import { hash } from './draft.js';
 const TONE = ['#05060a', '#0c0f15', '#171b24', '#232935', '#2d3541', '#3a4452'];
