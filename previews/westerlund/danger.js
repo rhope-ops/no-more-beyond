@@ -12,8 +12,9 @@ export const DANGER = {
   portDist: 3,
   borderDist: 10,
   profile: {
-    deserter: { port: { level: 1, mass: .22, wear: .35 }, border: { level: 1, mass: .35, wear: .22 }, deep: { level: 2, mass: .50, wear: .12 } },
-    pirate:   { port: { level: 1, mass: .28, wear: .25 }, border: { level: 2, mass: .55, wear: .12 }, deep: { level: 2, mass: .80, wear: .05 } },
+    // fitted (fight-groups.test.mjs, F2): the start ship on auto wins 60, 45, 30 of 100 against one deserter and 45, 30, 20 against one pirate, as a mean over the makers of their ships
+    deserter: { port: { level: 1, mass: .213, wear: .25 }, border: { level: 1, mass: .235, wear: .22 }, deep: { level: 1, mass: .36, wear: .12 } },
+    pirate:   { port: { level: 1, mass: .24, wear: .25 }, border: { level: 1, mass: .37, wear: .12 }, deep: { level: 2, mass: .255, wear: .05 } },
     patrol:   { port: { level: 2, mass: 1.0, wear: .00 }, border: { level: 2, mass: 1.0, wear: .00 }, deep: { level: 3, mass: 1.0, wear: .00 } },
     war:      { port: { level: 3, mass: 1.0, wear: .00 }, border: { level: 3, mass: 1.0, wear: .00 }, deep: { level: 3, mass: 1.0, wear: .00 } },
     xeno:     { port: { level: 4, mass: 1.0, wear: .00 }, border: { level: 4, mass: 1.0, wear: .00 }, deep: { level: 4, mass: 1.0, wear: .00 } },

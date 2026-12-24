@@ -85,11 +85,12 @@ export function kept(E, S) {
 export function more(E, S) { const d = (S.wear || 0) - E.wear; if (d <= 1e-9) return E; const by = new Map(E.parts); return { ...E, wear: S.wear, parts: fighter({ ...S, wear: 0 }).parts.flatMap((p, i) => { const h = by.get(i) || 0; return p.kind === 'none' ? [] : [[i, h >= 1 ? 1 : r3(Math.min(.99, h + d * HURT))]]; }) }; }
 export const fits = (E, S) => E.hull === S.hull && E.mods === JSON.stringify(S.mods || []); // a refit or another hull gives other parts
 export const apply = (ship, l) => { const by = new Map(l); return { ...ship, parts: ship.parts.map(({ worn, ...q }, i) => { void worn; return by.has(i) ? { ...q, worn: by.get(i) } : q; }) }; };
+const ARMED = new Set(['gun', 'missiles', 'flak', 'shield']);
 // one enemy for the fight: level, wear and arms of its profile. All enemies together carry the arms of one for each own ship: its share is min(1, own / foes), and mass 1 is what its people usually carry (doctrine.js). Nobody weakens a Xenoform
 const equip = (ship, prof, own, foes) => {
   const p = prof || { mass: 1 }, k = p.mass * (p.cls === 'xeno' ? 1 : Math.min(1, own / foes)); let out = { ...ship, level: p.level ?? ship.level ?? 1 };
   if (p.wear > (ship.wear || 0)) out = { ...out, wear: p.wear, parts: spread(out.parts, p.wear) };
-  return k === 1 ? out : tame(out, k * (HABIT[HULLS[ship.hull]?.fleet]?.mass || 1), true);
+  return k === 1 ? out : { ...out, parts: out.parts.map((q) => (ARMED.has(q.kind) ? { ...q, share: Math.max(.001, Math.round(q.share * k * 1000) / 1000) } : q)) }; // all arms alike, also a dear one that came on top. A weapon with share 0 has no heat and no mass, and the battle divides by both
 };
 function applyStartDist(place, start, teams) {
   if (!start?.d || !Array.isArray(place?.at) || place.at.length < 2) return;
