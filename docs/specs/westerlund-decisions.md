@@ -891,3 +891,9 @@ Rule for each text on a screen:
 - 5:12 PM Central: "why are you making a colony on the ground?" A mistake of the builder: nobody asked for it, and the rule of 2026-12-21 says that colonies are in space and orbit a planet. The three ground colonies are off the page (the last commit that has their pictures: b9731b43).
 - 5:13 PM Central, on the same three: "some of them promising. could be a moon base or a base built into an asteroid or ice rock. NMB having a colony on a comet that orbits around the star is really cool, too". Three new proposals: comet, rock or ice, moon.
 - 5:16 PM Central: "no, the comet base will be a Demi one." So the comet is a base of the Demiurges. No More Beyond gets the asteroid, the ice rock and the moon.
+
+**2026-12-24, 5:15 to 5:18 PM Central, in the tab:**
+
+- Outpost of No More Beyond: A, the ribbon. The tower and the ribbon become live models. The middle station has no answer yet.
+- Inside of Perdition's Reach: No. "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (The same as the decision of 2026-12-22, "the pilot is the ship".)
+- Names: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." It holds for all of them, not only for the bud and the iris.
