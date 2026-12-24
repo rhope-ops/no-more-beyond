@@ -33,7 +33,7 @@ export function person(C, f, seat, n, o = {}) {
 // a new leader comes from a side by chance, and a strong side has more of them. A head of a family is that side
 function sideOf(C, f, key, family) { if (family) return family.toLowerCase(); let x = rnd(C, key, 'side'); const l = Object.entries(C.sides[f] || {}); for (const [id, s] of l) if ((x -= s) <= 0) return id; return l.at(-1)?.[0]; }
 export const age = (C, L) => (C.day - L.born) / 365;
-export const leaders = (C, f, seat = null) => Object.values(C.L).filter((L) => L.f === f && (!seat || L.seat === seat));
+export function leaders(C, f, seat = null) { const l = []; for (const id in C.L) { const L = C.L[id]; if (L.f === f && (!seat || L.seat === seat)) l.push(L); } return l; }
 export const isMe = (L) => !!L?.me;
 // how two leaders of one faction get on: the nearer their values, the better, and a part that nobody can explain
 export const relation = (C, a, b) => (a === b ? 1 : clamp(.5 - sum(AXES, (x) => Math.abs(a.values[x] - b.values[x])) / 5 + (rnd(C, 'rel', ...[a.id, b.id].sort()) - .5) * .8, -1, 1));
@@ -70,6 +70,7 @@ export const drop = (C, L) => { delete C.L[L.id]; if (C.chair[L.f] === L.id) del
 
 // ---- offices that change on a day of their own
 export function elect(C, f, first = false) {
+  if (C.great?.ended?.includes(f)) return;
   const l = leaders(C, f);
   if (f === 'exu') { if (!first) for (const L of l) { if (isMe(L)) continue; // the people keep who thinks as they do: tired of war, or ready for it
         const keeps = .55 + .25 * L.values.law - .5 * C.weary.exu * Math.max(0, L.values.might) + (rnd(C, 'poll', C.day, L.id) - .5) * .7 + (C.sides.exu[L.side] - 1 / 3) * .9; if (keeps < .42 || age(C, L) > 78) { drop(C, L); place(C, f, 'member', L.n, { salt: 'e' }); tell(C, f, 'election', `${L.name} loses the seat.`, L.id); } }
@@ -96,5 +97,5 @@ export function leave(C, L, why, by = null) {
 const risk = (C, L) => (L.f === 'asi' ? 0 : L.kind === 'body' ? .00006 : L.f === 'mma' ? .0005 : 3e-5 * 2 ** ((age(C, L) - 50) / 8));
 export function lives(C) { if (C.day % 20 === 0) for (const L of Object.values(C.L)) { for (const g in L.toward) L.toward[g] = round(L.toward[g]); L.born = Math.round(L.born); } /* long numbers only make the save large */
   for (const L of Object.values(C.L)) { if (isMe(L) || !C.L[L.id]) continue; if (rnd(C, 'life', C.day, L.id) < risk(C, L)) leave(C, L, L.f === 'mma' ? 'did not come back, and the core is lost' : 'dies'); else if (L.leaves && L.leaves <= C.day) leave(C, L, 'retires from the Council'); else if (L.f === 'spc' && age(C, L) > 80) leave(C, L, 'gives the chair to a younger one'); }
-  for (const f of C.fs) if (C.next[f] === C.day) { C.next[f] += FACTION[f].term; elect(C, f); }
+  for (const f of C.fs) if (!C.great?.ended?.includes(f) && C.next[f] === C.day) { C.next[f] += FACTION[f].term; elect(C, f); }
 }

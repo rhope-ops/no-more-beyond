@@ -35,5 +35,5 @@ function breach(C, f, g) { delete C.passage[`${g}>${f}`]; distrust(C, f, g); tel
 // ---- every few days: the leaders of each holder decide whom they keep out, and old orders go
 export function gates(C, war) {
   if (!war.gates?.length) return; const own = Object.fromEntries(war.gates.map((g) => [g.id, g.own])); for (const id in C.gates) if (C.gates[id].own !== own[id]) delete C.gates[id]; for (const k in C.passage) if (C.passage[k] < C.day) delete C.passage[k];
-  for (const f of C.fs) { if (C.office?.f === f && C.office.how !== 'apart' || !war.gates.some((g) => g.own === f)) continue; const T = policy(C, f).toward, was = C.shut[f] || [], now = Object.keys(T).filter((g) => C.fs.includes(g) && !near(C, f, g) && !right(C, f, g) && T[g] < (was.includes(g) ? GATE.opens : GATE.shuts)); if (now.join() !== was.join()) C.shut[f] = now; }
+  for (const f of C.fs) { if (C.great?.ended?.includes(f) || C.office?.f === f && C.office.how !== 'apart' || !war.gates.some((g) => g.own === f)) continue; const T = policy(C, f).toward, was = C.shut[f] || [], now = Object.keys(T).filter((g) => C.fs.includes(g) && !C.great?.ended?.includes(g) && !near(C, f, g) && !right(C, f, g) && T[g] < (was.includes(g) ? GATE.opens : GATE.shuts)); if (now.join() !== was.join()) C.shut[f] = now; }
 }
