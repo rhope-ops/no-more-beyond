@@ -143,28 +143,52 @@ function haulsOf(w, my, s, to) {
   ];
 }
 const isHeld = (w, my, s) => { const r = my.wrecks[s] || my.old[s]; return !!r && (r.buoy > w.day || w.day - (r.last ?? -Infinity) <= HOLDS); };
+function ensureSalvagers(w, x) {
+  const fs = new Set(Object.values(w.places).map((p) => p.own).filter((f) => f && f !== 'me' && f !== 'xft' && f !== 'pir' && f !== 'free' && f !== 'war'));
+  for (const f of fs) {
+    const want = f === 'spc' ? 2 : 1;
+    const have = Object.values(w.ships).filter((s) => s.own === f && s.state === 'fit' && s.tags?.includes('role:salvage')).length;
+    if (have >= want) continue;
+    const home = Object.keys(w.places).find((p) => w.places[p].own === f && w.places[p].kind === 'capital') || Object.keys(w.places).find((p) => w.places[p].own === f && w.places[p].kind !== 'gate');
+    if (!home) continue;
+    const hull = Object.keys(HULLS).find((h) => HULLS[h].fleet === f && h.includes('role9')) || Object.keys(HULLS).find((h) => HULLS[h].fleet === f && HULLS[h].cls === 1) || Object.keys(HULLS).find((h) => HULLS[h].fleet === f && HULLS[h].cls === 0);
+    if (!hull) continue;
+    for (let i = have; i < want; i++) x.ship({ hull, own: f, at: home, crew: 12, state: 'fit', tags: ['role:salvage', 'can:carry'], name: 'Salvager' });
+  }
+}
 // step 5: compact stub for faction salvagers (max 8 active trips); respects holds/buoy and never exceeds wreck mass
 function aiStep(w, my, x) {
+  if (w.day >= 5) ensureSalvagers(w, x);
   my.ai = (my.ai || []).filter((j) => w.ships[j.ship]?.state === 'wreck' && w.ships[j.by]?.state === 'fit' && !isHeld(w, my, j.ship));
   for (const j of my.ai) {
     if (w.day < j.due) continue;
-    const B = w.ships[j.by], roomKg = Math.floor(left(B, 'plate'));
+    const B = w.ships[j.by];
+    if (B.at == null) { j.due = w.day + 1; continue; }
+    const roomKg = Math.floor(left(B, 'plate'));
     const takeKg = Math.min(roomKg, Math.max(0, j.left || 0));
     if (takeKg > 1) { x.make(j.by, 'plate', takeKg, 'wreck'); j.left -= takeKg; ledger(w, my, j.ship).hull = Math.max(0, j.left); }
     if (j.left <= 1) { x.scrap(j.ship); delete my.wrecks[j.ship]; }
+    if (j.home && B.at !== j.home && w.places[j.home]) x.go(j.by, j.home, 5);
     j.due = -1;
   }
   my.ai = my.ai.filter((j) => j.due >= 0);
   if (my.ai.length >= 8) return;
+  const busy = new Set(my.ai.map((j) => j.by));
   for (const s in w.ships) {
     if (my.ai.length >= 8) break;
     const S = w.ships[s];
     if (S.state !== 'wreck' || S.own === 'me' || S.at == null || isHeld(w, my, s) || my.ai.some((j) => j.ship === s)) continue;
     const k = hexAt(w, s); if (!k) continue;
-    const salvager = Object.keys(w.ships).find((q) => { const Q = w.ships[q]; if (Q.own === 'me' || Q.own === 'xft' || Q.state !== 'fit' || Q.at == null || !Q.tags?.includes('role:salvage')) return false; const qk = hexAt(w, q); return !!qk && apart(qk, k) <= 4; });
-    if (!salvager) continue;
+    const sys = k.split('.')[0];
+    const cands = Object.keys(w.ships).filter((q) => { const Q = w.ships[q]; if (busy.has(q) || Q.own === 'me' || Q.own === 'xft' || Q.state !== 'fit' || Q.at == null || !Q.tags?.includes('role:salvage')) return false; const qk = hexAt(w, q); return !!qk && qk.split('.')[0] === sys; });
+    if (!cands.length) continue;
+    cands.sort((a, b) => apart(hexAt(w, a), k) - apart(hexAt(w, b), k));
+    const salvager = cands[0], Q = w.ships[salvager], dist = apart(hexAt(w, salvager), k);
+    let wait = 5, home = null;
+    if (dist > 4) { const travel = Math.max(1, Math.min(10, Number.isFinite(dist) ? Math.ceil(dist / 5) : 5)); home = Q.at; x.go(salvager, S.at, travel); wait = travel + 5; }
     const rec = peek(w, my, s);
-    my.ai.push({ ship: s, by: salvager, due: w.day + 5, left: Math.max(0, Math.round(rec.hull || 0)) });
+    busy.add(salvager);
+    my.ai.push({ ship: s, by: salvager, due: w.day + wait, left: Math.max(0, Math.round(rec.hull || 0)), ...(home && { home }) });
   }
 }
 
