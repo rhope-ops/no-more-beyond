@@ -8,7 +8,7 @@ import { sight, sees, remember, contacts } from './sight.js';
 import { able, count } from './crew.js';
 import { answer as loyalAnswer } from './loyal.js';
 import { MINE, MOVE, DUST, COUCH, WRECK, CROWD, KEEP, REACT, SLEW, SEEK } from './field-data.js';
-import { mineWakes } from './weapons.js';
+import { TETHERS, mineWakes } from './weapons.js';
 
 const SEP = 3000;
 const MJ = 1e6;
@@ -94,8 +94,8 @@ export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat
   let l = plan(v, useStyle, b.mind[k]);
   if (holdFire) l = l.filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'board');
   if (extraLate > 0) l = l.map((o) => ({ ...o, t: Math.min(9.9, (o.t || 0) + extraLate) }));
-  // Aim every fire, missiles, board, last strike, gravity, and mine order at the chosen ship F.k
-  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' || o.do === 'mine' ? { ...o, on: F.k } : o));
+  // Aim every fire, missiles, board, last strike, gravity, mine, and tether order at the chosen ship F.k
+  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether' ? { ...o, on: F.k } : o));
   // Align turn yaw toward F from S's actual position
   if (b.placed) {
     const u = b.toPair(S, F), baseYaw = Math.atan2(-u[1], u[0]);
@@ -382,7 +382,7 @@ export class Melee extends FieldBattle {
       if (!seenNow && !(T && this.t - T.t < KEEP)) return void no('No target for the missiles');
       return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
     }
-    if (o.do === 'last' || o.do === 'gravity' || o.do === 'mine') {
+    if (o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether') {
       const F = o.on != null ? this.sides[o.on] : this.mark(S);
       if (o.do !== 'mine') {
         if (!F || F.end || !this.arrived(F)) return void no('Target ship is not in the fight');
@@ -531,17 +531,17 @@ export class Melee extends FieldBattle {
         S.at[0] = x; S.at[1] = z; S.at[2] = y;
       }
     }
-    // Pairwise 3 km separation (fast scalar loop)
-    const sep2 = SEP * SEP;
+    // Pairwise 3 km separation (removed for an anchored pair)
     for (let i = 0; i < alive.length; i++) {
       const A = alive[i];
       for (let j = i + 1; j < alive.length; j++) {
         const B = alive[j];
+        const floor = this.anchoredPair(A, B) ? TETHERS.minDist : SEP;
         const dx = B.at[0] - A.at[0], dz = B.at[1] - A.at[1], dy = B.at[2] - A.at[2];
         const d2 = dx * dx + dz * dz + dy * dy;
-        if (d2 >= sep2) continue;
+        if (d2 >= floor * floor) continue;
         const d = Math.sqrt(d2) || 1, ux = dx / d, uz = dz / d, uy = dy / d;
-        const m = (SEP - d) * .5 * (1 + 1e-9);
+        const m = (floor - d) * .5 * (1 + 1e-9);
         const relV = (B.vel[0] - A.vel[0]) * ux + (B.vel[1] - A.vel[1]) * uz + (B.vy - A.vy) * uy;
         const c = Math.min(0, relV) * .5;
         A.at[0] -= ux * m; A.at[1] -= uz * m; A.at[2] -= uy * m;

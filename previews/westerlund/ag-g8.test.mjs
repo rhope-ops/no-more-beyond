@@ -7,7 +7,7 @@ import { FieldBattle, after } from './field-battle.js';
 import { makeField } from './field-make.js';
 import { Melee, shipOrders } from './melee.js';
 import { SHIPS } from './battle-ships.js';
-import { GRAVITY, MINES, nevenOf, makeMine, hasMineSign, grantMineSign } from './weapons.js';
+import { GRAVITY, MINES, TETHERS, nevenOf, makeMine, hasMineSign, grantMineSign } from './weapons.js';
 import { Game } from './game-core.js';
 import { field as hexField } from './game-sight.js';
 import map from './game-map.js';
@@ -222,4 +222,90 @@ test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 act
   }
   const mRate = mWins / 200;
   assert.ok(mRate <= 0.60, `Mines 3v3 win rate against countering equal side must be <= 60%, got ${(mRate * 100).toFixed(1)}% (${mWins}-${cWins})`);
+});
+
+test('AG-G8.3 Tethers (Law 4): anchored state removes 3 km floor, blocks dodge/jump, shield stops anchors, >8x mass full thrust breaks in 1 phase, cut_cables & burn+roll answers, 3v3 Melee <=60%', () => {
+  assert.equal(TETHERS.massRatio, 8);
+  assert.equal(TETHERS.breakSecs, 10);
+
+  // 1. Live shield stops anchors
+  const A1 = clone(R, { tethers: 2 }), B1 = clone(R);
+  const bShield = new Battle([A1, B1], { seed: 5, d: 4000, sims: false, record: true });
+  bShield.sides[1].flaks.forEach((p) => { p.ok = false; });
+  bShield.turn([[{ t: 0, do: 'tether', on: 1 }], []]);
+  assert.equal(bShield.sides[1].anchored, null, 'Live shield must stop anchors');
+  assert.ok(bShield.log.some((e) => e.kind === 'stopped' && e.by === 'shield' && e.what === 'anchor'), 'Stopped-by-shield event must be logged for anchor');
+
+  // 2. Without shield: anchors set state `anchored` on both ships, 3 km floor goes away, neither ship dodges or jumps
+  const A2 = clone(R, { tethers: 2 }), B2 = clone(R);
+  const bAnc = new Battle([A2, B2], { seed: 6, d: 3500, sims: false, record: true });
+  bAnc.sides[1].on = false; bAnc.sides[1].why = 'order'; bAnc.sides[1].flaks.forEach((p) => { p.ok = false; });
+  bAnc.turn([[{ t: 0, do: 'tether', on: 1 }, { t: 0, do: 'burn', way: -1 }], []]);
+  assert.ok(bAnc.sides[0].anchored && bAnc.sides[1].anchored, 'Both ships must enter anchored state');
+  assert.equal(bAnc.sides[0].anchored.with, 1);
+  assert.equal(bAnc.sides[1].anchored.with, 0);
+  // 3 km floor goes away for the anchored pair
+  bAnc.turn([[{ t: 0, do: 'burn', way: -1 }], []]);
+  assert.ok(bAnc.d < 3000, `3 km floor must go away for anchored pair, got d=${bAnc.d}`);
+  // Neither ship dodges or jumps while anchored
+  assert.ok(bAnc.stuck(bAnc.sides[0]), 'Anchored shooter cannot jump');
+  assert.ok(bAnc.stuck(bAnc.sides[1]), 'Anchored target cannot jump');
+  bAnc.turn([[{ t: 0, do: 'dodge' }, { t: 0, do: 'flee' }], [{ t: 0, do: 'dodge' }, { t: 0, do: 'flee' }]]);
+  assert.equal(bAnc.sides[0].flee, 0, 'Anchored shooter cannot start flee');
+  assert.equal(bAnc.sides[1].flee, 0, 'Anchored target cannot start flee');
+  assert.ok(bAnc.log.some((e) => e.kind === 'order' && e.do === 'dodge' && e.failed), 'Dodge must fail while anchored');
+
+  // Also check 3 km floor removal in FieldBattle (3D)
+  const b3d = new FieldBattle([clone(R, { tethers: 2 }), clone(R)], { seed: 7, at: [[0, 0], [3200, 0]], sims: false, record: true });
+  b3d.sides[1].on = false; b3d.sides[1].why = 'order'; b3d.sides[1].flaks.forEach((p) => { p.ok = false; });
+  b3d.turn([[{ t: 0, do: 'tether', on: 1 }, { t: 0, do: 'burn', way: -1 }], []]);
+  b3d.turn([[{ t: 0, do: 'burn', way: -1 }], []]);
+  assert.ok(b3d.d < 3000, `FieldBattle 3 km floor must go away for anchored pair, got d=${b3d.d}`);
+
+  // 3. >8x mass with full thrust breaks cables in one phase (10 s)
+  const smallA = clone(R, { tonnes: 4000, tethers: 2 });
+  const hugeB = clone(R, { tonnes: 40000 }); // 10x mass (> 8x)
+  const bMass = new Battle([smallA, hugeB], { seed: 8, d: 3200, sims: false, record: true });
+  bMass.sides[1].on = false; bMass.sides[1].why = 'order'; bMass.sides[1].flaks.forEach((p) => { p.ok = false; });
+  bMass.turn([[{ t: 0, do: 'tether', on: 1 }], []]);
+  assert.ok(bMass.sides[1].anchored, 'Huge ship anchored before thrusting');
+  bMass.turn([[], [{ t: 0, do: 'burn', way: 1 }]]);
+  assert.equal(bMass.sides[1].anchored, null, 'Ship > 8x mass with full thrust must break cables in one phase (10 s)');
+  assert.equal(bMass.sides[0].anchored, null, 'Both ships must be unanchored when cables break');
+
+  // 4. Answers: cut_cables AND burn + roll both break anchors
+  const bCut = new Battle([clone(R, { tethers: 2 }), clone(R)], { seed: 9, d: 3200, sims: false, record: true });
+  bCut.sides[1].on = false; bCut.sides[1].why = 'order'; bCut.sides[1].flaks.forEach((p) => { p.ok = false; });
+  bCut.turn([[{ t: 0, do: 'tether', on: 1 }], []]);
+  assert.ok(bCut.sides[1].anchored);
+  bCut.turn([[], [{ t: 0, do: 'cut_cables' }]]);
+  assert.equal(bCut.sides[1].anchored, null, 'cut_cables must cut anchor cables');
+
+  const bRoll = new Battle([clone(R, { tethers: 2 }), clone(R)], { seed: 10, d: 3200, sims: false, record: true });
+  bRoll.sides[1].on = false; bRoll.sides[1].why = 'order'; bRoll.sides[1].flaks.forEach((p) => { p.ok = false; });
+  bRoll.turn([[{ t: 0, do: 'tether', on: 1 }], []]);
+  assert.ok(bRoll.sides[1].anchored);
+  bRoll.turn([[], [{ t: 0, do: 'burn', way: 1 }, { t: 0, do: 'roll', dur: 10 }]]);
+  assert.equal(bRoll.sides[1].anchored, null, 'Burn and roll must break anchor cables');
+
+  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, tether side <= 60% against equal countering side
+  let tWins = 0, cWins = 0;
+  for (let i = 0; i < 200; i++) {
+    const ships = [
+      clone(R, { name: 'T1', tethers: 2 }), clone(R, { name: 'T2', tethers: 2 }), clone(R, { name: 'T3', tethers: 2 }),
+      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
+    ];
+    const m = new Melee(ships, {
+      seed: 3000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
+      at: [[-8000, -1500, 0], [-8000, 0, 0], [-8000, 1500, 0], [8000, -1500, 0], [8000, 0, 0], [8000, 1500, 0]],
+    });
+    while (!m.over && m.turns < 25) {
+      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
+      m.turn(orders);
+    }
+    if (m.over?.winner === 0) tWins++;
+    else if (m.over?.winner === 1) cWins++;
+  }
+  const tRate = tWins / 200;
+  assert.ok(tRate <= 0.60, `Tethers 3v3 win rate against countering equal side must be <= 60%, got ${(tRate * 100).toFixed(1)}% (${tWins}-${cWins})`);
 });

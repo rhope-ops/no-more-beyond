@@ -113,3 +113,16 @@ export function mineWakes(mine, S, dist, pushing, day = 0) {
   if (dist <= MINES.wakeHeat && (S.hot || S.T > S.T0 + MINES.heatDelta)) return true;
   return false;
 }
+
+// Table 3: Tethers (Law 4, anchored state only). Live shield stops anchors.
+export const TETHERS = {
+  range: 15000,      // m: max range to launch anchors
+  speed: 650,        // m/s: anchor flight speed
+  massRatio: 8,      // > 8x mass with full thrust breaks cables in one phase (10 s)
+  breakSecs: 10,     // s: one phase break time
+  cutSecs: 4,        // s: lasers or flak cut anchor cables
+  minDist: 250,      // m: hull floor once 3 km floor is removed for anchored pair
+  heat: 140,         // MJ heat cost to fire anchors
+  reload: 20,        // s cooldown between launches
+  flak: .08,         // flak intercept chance per burst (heavy steel anchors)
+};

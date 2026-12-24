@@ -5,7 +5,7 @@
 //   const b = new FieldBattle(ships, { at: [[x, z], [x, z]], rocks: [{ balls }], seed, yaw }); b.turn([orders0, orders1]) or, step by step: b.begin(orders); while (b.tock()); b.end();
 // More orders than Battle has: go { to: [x, z] or [x, z, y], hard }, burn { dir: [x, z] or [x, z, y], dur }, stop, watch { body }, flee.
 import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit, power, spot, jet, LIGHT as LAW } from './battle.js';
-import { normalizeMine, mineWakes } from './weapons.js';
+import { TETHERS, normalizeMine, mineWakes } from './weapons.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
 import { field, block, world, centre, wear, round, hide, step, clear, cut, middle, shift, crush, spread } from './field.js';
@@ -35,7 +35,7 @@ export class FieldBattle extends Battle {
     for (const S of this.sides) { const a = S.k ? pb : pa, q = S.k ? 1 : -1; if (this.rocks.bodies.length && S.thrust && !S.go && !S.flee && S.dv < Math.hypot(S.vel[0], S.vel[1], S.vy) * 1.1 + 10) { S.dir = null; S.thrust = 0; } /* between rocks a pilot keeps propellant to brake */ if (this.rocks.bodies.length && this.ahead(S)) { if (S.go) S.go.brake = true; else { S.go = { stop: true }; S.dir = null; S.thrust = 1; } }
       if (S.go) this.steer(S, a, h); else if (S.dir) { S.vel[0] += S.dir[0] * a; S.vel[1] += S.dir[1] * a; S.vy += S.dir[2] * a; if (t >= S.burnEnd - 1e-9) { S.dir = null; S.thrust = 0; } } else if (a) { S.vel[0] += S.thrust * u[0] * a * q; S.vel[1] += S.thrust * u[1] * a * q; S.vy += S.thrust * u[2] * a * q; } }
     for (const S of this.sides) { const x = S.at[0] + S.vel[0] * h, z = S.at[1] + S.vel[1] * h, y = S.y + S.vy * h; if (this.touch(S, x, y, z)) { S.vel = [0, 0]; S.vy = 0; const w = S.go?.to && !S.go.again && route(this.rocks, S, S.go.to); if (w) { S.go.way = w; S.go.again = true; continue; } /* one more try from here */ S.go = S.dir = null; S.thrust = 0; this.tell('stop', S.k, {}, 'The ship stops before the rock'); } else S.at = [x, z, y]; }
-    const d = this.d; if (d < 3000) { const w = this.to(A), m = (3000 - d) / 2 * (1 + 1e-9), c = Math.min(0, this.drift) / 2; for (const [S, q] of [[A, -1], [B, 1]]) { if (!this.touch(S, S.at[0] + w[0] * m * q, S.y + w[2] * m * q, S.at[1] + w[1] * m * q)) { S.at[0] += w[0] * m * q; S.at[1] += w[1] * m * q; S.y += w[2] * m * q; } S.vel[0] -= w[0] * c * q; S.vel[1] -= w[1] * c * q; S.vy -= w[2] * c * q; } } // Battle keeps 3 km between the ships
+    const d = this.d, floor = this.anchoredPair(A, B) ? TETHERS.minDist : 3000; if (d < floor) { const w = this.to(A), m = (floor - d) / 2 * (1 + 1e-9), c = Math.min(0, this.drift) / 2; for (const [S, q] of [[A, -1], [B, 1]]) { if (!this.touch(S, S.at[0] + w[0] * m * q, S.y + w[2] * m * q, S.at[1] + w[1] * m * q)) { S.at[0] += w[0] * m * q; S.at[1] += w[1] * m * q; S.y += w[2] * m * q; } S.vel[0] -= w[0] * c * q; S.vel[1] -= w[1] * c * q; S.vy -= w[2] * c * q; } } // Battle keeps 3 km between the ships unless anchored
   }
   pushed(k) { const S = this.sides[k]; return S.thrust && S.dv > 0 ? this.push(S) * S.k1 : 0; }
   // speed up, coast, brake, so that the ship stands still at its goal. On the way it goes past the places of route(). Only a tick with thrust can change the speed
