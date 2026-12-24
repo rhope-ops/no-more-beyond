@@ -13,8 +13,8 @@ export class Score {
   level(d, t = this.c.currentTime) { return t >= d.t1 ? d.to : t <= d.t0 ? d.from : d.from + (d.to - d.from) * (t - d.t0) / (d.t1 - d.t0); }
   ramp(d, to, sec) { const t = this.c.currentTime, g = d.g.gain; d.from = this.level(d, t); d.to = to; d.t0 = t; d.t1 = t + sec; g.cancelScheduledValues(t); g.setValueAtTime(d.from, t); g.linearRampToValueAtTime(to, t + sec); }
   to(role, first) {
-    if (role === this.role) return; const was = this.role, sec = FADE[role ?? 'off']; this.role = role; this.wait = 0; for (const d of this.decks) if (d.on) { d.on = false; this.ramp(d, 0, sec); } if (!role) return;
-    if (first) { for (const d of this.decks) if (d.role === role) d.old = true; } let d = this.decks.find((q) => q.role === role && !q.old && !q.over); if (!role || role === 'map') for (const q of this.decks) q.ready = false; if (d) { d.on = true; d.ready = false; this.ramp(d, LEVEL[role], sec); this.play(d); } else this.start(role, was ? sec : 1.5, first);
+    if (role === this.role) return; const was = this.role, sec = FADE[role ?? 'off']; this.role = role; this.wait = 0; for (const d of this.decks) if (d.on) { d.on = false; this.ramp(d, 0, sec); } if (!role || role === 'map') for (const q of this.decks) q.ready = false; if (!role) return;
+    if (first) { for (const d of this.decks) if (d.role === role) d.old = true; } let d = this.decks.find((q) => q.role === role && !q.old && !q.over); if (d) { d.on = true; d.ready = false; this.ramp(d, LEVEL[role], sec); this.play(d); } else this.start(role, was ? sec : 1.5, first);
   }
   // the player of a role before it is needed, silent: to make one costs some ms
   ready(role) { if (role === this.role || this.held || this.decks.some((d) => d.role === role && !d.old && !d.over)) return; this.start(role, 0, null, true); }
