@@ -217,7 +217,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   // a raid with nobody in the way: the fort answers first, then the raiders break the station and take what they can carry
   raid(m, own) {
     const { w, x, my } = this, p = m.at, W = my.works[p], P = w.places[p]; if (!W) return false; const strong = sum(m.ships, (s) => might(m.f, ship(w, s)) * (1 - w.ships[s].wear)), fort = W.fort * 1.2 * W.hp, seat = p === this.home(own); my.hit[own] = { ...my.hit[own], [m.f]: w.day }; W.last = w.day; m.rounds = (m.rounds || 0) + 1;
-    for (const s of m.ships) if (fort) x.harm(s, clip(.25 * fort / Math.max(.3, strong) * this.r(), 0, .5)); for (const s of m.ships.filter((q) => w.ships[q].wear > .85)) { x.lose(s, 'a fort', { by: own, pods: this.r() < .5 }); m.ships.splice(m.ships.indexOf(s), 1); } if (!m.ships.length) { delete my.fleets[m.id]; return true; }
+    for (const s of m.ships) if (fort) x.harm(s, clip(.25 * fort / Math.max(.3, strong) * this.r(), 0, .5)); for (const s of m.ships.filter((q) => w.ships[q].wear > .85)) { x.lose(s, 'a fort', { by: own, pods: this.r() < .5 }); m.ships.splice(m.ships.indexOf(s), 1); } if (!m.ships.length) { delete my.fleets[m.id]; if (m.camp && this.order(m.f).great?.role === 'lead' && !this.of(m.f).some((q) => q.camp === m.camp)) this.finishCamp(m.camp, m.f, false); /* the fort broke the last of the host */ return true; }
     W.hp = clip(W.hp - .12 * strong / (1 + fort * 1.5), seat ? .35 : 0, 1); for (const g of ['nevenite', 'parts', 'plate']) { const kg = Math.min((P.store[g] || 0) * (g === 'nevenite' ? .04 : .15), (g === 'nevenite' ? 1e3 : 2e6) * m.ships.length); if (kg > 1) { if (g === 'nevenite') x.move(p, m.ships[0], g, kg); else stow(w, x, p, m.ships, g, kg); } /* only what fits into the ships */ } if (W.miners > 1 && this.r() < .5) W.miners--; x.stand(m.f, own, -2, 'raid'); x.say('raid', { place: p, by: m.f, own, left: Math.round(W.hp * 100) / 100 });
     if (P.kind === 'gate') { if (W.hp >= DEAD) return m.rounds < 4 && m.ships.every((s) => w.ships[s].wear < .5); x.give(p, m.f); my.works[p] = { miners: 0, fort: 0, hp: .5, last: w.day }; my.count.gates = (my.count.gates || 0) + 1; return false; } // nobody can break a gate. Who takes the fort has it
     if (!seat && W.hp < DEAD) { delete my.works[p]; x.raze(p, 'raid'); for (const g in P.store) if (P.store[g]) x.use(p, g, P.store[g] * .7, 'lost with the station'); return false; } return m.rounds < 4 && m.ships.every((s) => w.ships[s].wear < .5);
@@ -355,6 +355,7 @@ export default {
   },
   step(w, my, x) {
     for (const s of (my.cut ??= []).splice(0)) if (w.ships[s]?.state === 'wreck' && w.ships[s].own !== 'me' && !x.ask('salvage', 'holds', { ship: s })) x.scrap(s); /* the player can have taken it */ /* cut up since yesterday */ const S = new Staff(w, my, x); for (const m of Object.values(my.fleets)) { m.ships = m.ships.filter((s) => w.ships[s] && w.ships[s].state !== 'wreck' && w.ships[s].own === m.f); if (!m.ships.length) delete my.fleets[m.id]; } // others may have taken or lost one
+    if (my.joined && x.ask('leaders', 'plan', { id: my.joined.id }) === false) delete my.joined; // an old save: that campaign is long over
     S.dig(); S.yards(); S.visit(); for (const m of Object.values(my.fleets)) S.move(m); S.meet(); S.watch(); S.post();
     if (my.sieges) { for (const p in my.sieges) { const q = my.sieges[p]; if (!w.places[p] || w.places[p].own !== q.own || !S.enemy(q.by, q.own) || !Object.values(my.fleets).some((m) => m.at === p && m.f === q.by && m.task === 'campaign')) delete my.sieges[p]; } if (!Object.keys(my.sieges).length) delete my.sieges; }
     if (my.doneCamp) { for (const id in my.doneCamp) if (w.day - my.doneCamp[id] > 365) delete my.doneCamp[id]; if (!Object.keys(my.doneCamp).length) delete my.doneCamp; }
@@ -365,7 +366,8 @@ export default {
   },
   on: {
     'great.join'(w, my, x, e) { my.joined = { id: e.id, side: e.side, role: e.role, place: e.place, day: w.day }; },
-    'great.done'(w, my, x, e) { if (my.joined?.id === e.id) delete my.joined; if (my.campBattle?.id === e.id) delete my.campBattle; },
+    'great.leave'(w, my, x, e) { if (my.joined?.id === e.id) delete my.joined; },
+    'great.done'(w, my, x, e) { if (my.joined?.id === e.id) delete my.joined; (my.doneCamp ??= {})[e.id] ??= w.day; /* whoever said it: the fleets do not say it again */ if (my.campBattle?.id === e.id) delete my.campBattle; },
     'fight.end'(w, my, x, e) {
       if (!e.mine || !my.campBattle) return;
       const B = my.campBattle; delete my.campBattle;

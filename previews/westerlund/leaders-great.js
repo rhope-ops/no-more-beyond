@@ -216,13 +216,33 @@ export function onSeen(C, { f, by, place }) {
   }
 }
 
+// The one end of a plan, however it comes: the news, the player is free, and the world hears great.done. heard: the war said it, so it is not said again
+const ENDS = {
+  won: (a, b) => `${a}'s campaign against ${b} succeeds.`,
+  lost: (a, b) => `${a}'s campaign against ${b} turns back.`,
+  peace: (a, b) => `${a}'s campaign against ${b} ends with peace.`,
+  gone: (a, b) => `${a}'s campaign against ${b} ends. One of them has no home any more.`,
+  late: (a, b) => `${a}'s campaign against ${b} took too long. The host goes home.`,
+  broken: (a, b) => `${a} breaks off its campaign against ${b}.`,
+};
+function endPlan(C, G, sys, how, { heard = false } = {}) {
+  const p = G.plans[sys], flies = G.joined?.id === p.id;
+  if (flies || visibleToMe(C, p) || p.stage === 'march') tell(C, p.f, 'campaign', ENDS[how](who(p.f), who(p.foe)));
+  if (flies) free(C, G, p.f);
+  delete G.plans[sys];
+  if (!heard) C.out?.push(['great.done', { id: p.id, f: p.f, won: how === 'won' }]);
+}
+function free(C, G, f, why = '') {
+  delete G.joined;
+  tell(C, f, 'campaign', `${why}You no longer fly with the host.`);
+}
+
 export function onDone(C, { id, won, f }) {
   const G = state(C);
   for (const [sys, p] of Object.entries(G.plans)) {
     if (p.id !== id && !(id == null && p.f === f)) continue;
     if (won) C.weary[p.f] = Math.min(1, (C.weary[p.f] || 0) + GREAT.winWeary);
-    if (visibleToMe(C, p) || p.stage === 'march') tell(C, p.f, 'campaign', won ? `${who(p.f)}'s campaign against ${who(p.foe)} succeeds.` : `${who(p.f)}'s campaign against ${who(p.foe)} turns back.`);
-    delete G.plans[sys];
+    endPlan(C, G, sys, won ? 'won' : 'lost', { heard: true });
   }
 }
 
@@ -241,13 +261,12 @@ function advancePlans(C, war, G, onPeace = null) {
   for (const [sys, p] of Object.entries(G.plans)) {
     // Peace or dead home ends the campaign cleanly.
     if (!war.foes?.[p.f]?.has(p.foe) || !war.F?.[p.f]?.home || !war.F?.[p.foe]?.home) {
-      if (visibleToMe(C, p) || p.stage === 'march') tell(C, p.f, 'campaign', `${who(p.f)}'s campaign against ${who(p.foe)} ends with peace.`);
-      delete G.plans[sys];
+      endPlan(C, G, sys, war.F?.[p.f]?.home && war.F?.[p.foe]?.home ? 'peace' : 'gone');
       continue;
     }
     // Safety timeout for stuck march/siege.
     if (p.stage !== 'muster' && C.day - (p.marchDay ?? p.march) > GREAT.maxMarchDays) {
-      delete G.plans[sys];
+      endPlan(C, G, sys, 'late');
       continue;
     }
     // Enemy answer when it knows about the muster.
@@ -263,7 +282,7 @@ function advancePlans(C, war, G, onPeace = null) {
           C.offers.push({ d: C.day, f: p.foe, kind: 'peace' });
         } else if (onPeace?.(C, war, p.f, p.foe)) {
           if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and makes peace.`);
-          delete G.plans[sys];
+          endPlan(C, G, sys, 'peace');
           continue;
         }
         if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and seeks peace.`);
@@ -287,8 +306,7 @@ function advancePlans(C, war, G, onPeace = null) {
       if (sure < bar) {
         const H = head(C, p.f);
         if (H?.side) push(C, p.f, H.side, -GREAT.faceLoss);
-        if (visibleToMe(C, p)) tell(C, p.f, 'campaign', `${who(p.f)} breaks off its campaign against ${who(p.foe)}.`);
-        delete G.plans[sys];
+        endPlan(C, G, sys, 'broken');
         continue;
       }
       p.stage = 'march';
@@ -414,6 +432,15 @@ export function joinPlan(C, war, { side, at }) {
   if (C.out) C.out.push(['great.join', { id: p.id, side, role, place: G.joined.at }]);
   void at; void war;
   return { ok: true, id: p.id, side, role, place: G.joined.at };
+}
+
+// the player goes on alone. The campaign stays
+export function leavePlan(C) {
+  const G = state(C), id = G.joined?.id;
+  if (!id) return { ok: false, why: 'You fly with no host.' };
+  free(C, G, G.joined.side);
+  C.out?.push(['great.leave', { id }]);
+  return { ok: true, id };
 }
 
 export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000, at = null }) {

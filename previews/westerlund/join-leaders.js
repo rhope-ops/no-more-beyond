@@ -15,7 +15,7 @@ import { pass, buy, charge } from './leaders-gates.js';
 import { hold, pass as tellNews, bar, bid, wait, part, kept, told, gone, visit, list, HOW } from './leaders-news.js';
 import { wish, heard as built } from './leaders-kilo.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
-import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd, greatView, warn as greatWarn, learnAim, joinPlan, supplyPlan } from './leaders-great.js';
+import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd, greatView, warn as greatWarn, learnAim, joinPlan, leavePlan, supplyPlan } from './leaders-great.js';
 const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
 const worth = (s) => { const h = HULLS[s.hull]; return (STRENGTH[h?.fleet]?.worth ?? 1) * MATCH ** ((h?.cls ?? 0) - 1) * (1 - (s.wear || 0)); }, mine = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && s.state !== 'wreck'), round = (n) => Math.round(n * 1000) / 1000;
 
@@ -104,7 +104,7 @@ export default {
   acts: {
     hold: act((C, war, o) => wait(C, war, o)), part: act((C, war, o, x, w) => part(C, war, { f: o.f, n: o.n ?? 1, at: o.at, purse: w.money[o.f] || 0 })),
     ...Object.fromEntries(HOW.map((how) => [how, act((C, war, o, x, w) => { const stop = bar(C, war, { id: o.id, to: o.to, how, at: o.at, less: o.less === true, claim: o.claim ?? null }); if (stop) return stop; const it = C.hand.find((q) => q.id === o.id), R = it?.kind === 'drawing' && w.sys.research ? x.ask('research', 'worth', { topic: it.ref, to: o.to }) : null; if (R?.fresh === false) return { ok: false, why: R.why || 'They know that already.' }; const res = tellNews(C, war, { id: o.id, to: o.to, how, at: o.at, less: o.less === true, claim: o.claim ?? null, base: Number.isFinite(R?.credits) ? R.credits : null, purse: w.money[o.to] || 0 }); if (res?.ok && it?.kind === 'plan') greatWarn(C, { ref: it.ref, to: o.to, full: o.less !== true }); return res; }, (o) => o.to ?? null)])),
-    join: act((C, war, o) => joinPlan(C, war, o)),
+    join: act((C, war, o) => joinPlan(C, war, o)), leave: act((C) => leavePlan(C)),
     supply: act((C, war, o, x, w) => { const r = supplyPlan(C, war, o); if (!r.ok) return r; const s = w.me.ship; if (!s || !x.move(s, r.to, r.good, r.kg)) return { ok: false, why: `Your ship does not carry ${r.kg} kg of ${r.good}.` }; const pay = w.sys.trade ? x.ask('trade', 'quote', { at: r.to, good: r.good, kg: -r.kg }) : null; if (pay > 0) x.pay(r.f, 'me', pay, 'supply'); direct(C, r.f, r.good === 'supplies' ? 'food' : 'help', clamp(r.kg / 5000, 0, 1), `supply/${r.id}/${w.day}`); return { ok: true, id: r.id, f: r.f, good: r.good, kg: r.kg, ...(pay > 0 && { pay }) }; }),
     passage: act((C, war, o) => buy(C, war, o.f, o)),
     call: act((C, war, o) => audience(C, war, o.id, o), ofLeader), ask: act((C, war, o) => (Object.hasOwn(ASKS, o.what ?? '') ? ask(C, war, o.id, o.what, o) : { ok: false, why: 'There is no such question.' }), ofLeader), gift: act((C, war, o) => gift(C, war, o.f, o.money)), repay: act((C, war, o) => repay(C, o.f, o.what)), buyOff: act((C, war, o) => buyOff(C, o.f)),
@@ -130,6 +130,7 @@ export default {
     pass: (w, my, q) => pass(my.C, warOf(w, my, { ask: () => null, near: () => null }), q.from ?? null, q.to, q.who ?? 'me'),
     seat: (w, my, q) => (knows(my, q.faction) ? (q.own && my.C.me.of !== q.faction ? { ok: false, why: 'They are not your people.' } : could(my.C, q.faction, q)) : { ok: false, why: 'They are not here.' }),
     stance: (w, my, q) => (knows(my, q.f) ? stance(my.C, q.f) : null), open: (w, my, q) => (knows(my, q.f) && (q.what === 'bounty' || Object.hasOwn(GATES, q.what ?? '')) ? open(my.C, q.f, q.what) : null), price: (w, my, q) => (knows(my, q.f) ? priceOf(my.C, q.f) : null), hunts: (w, my) => hunts(my.C), orders: (w, my, q) => my.orders[q.f] ?? null, treaty: (w, my, q) => treaties(my.C, q.a, q.b), trades: (w, my, q) => trades(my.C, q.a, q.b), fits: (w, my, q) => (knows(my, q.f) && Object.hasOwn(DEEDS, q.kind ?? '') ? fits(my.C, q.f, q.kind) : null),
+    plan: (w, my, q) => Object.values(my.C.great?.plans || {}).some((p) => p.id === q.id), // is this campaign still on?
     protected: (w, my, q) => !!(my.C.me.of === q.f || my.C.office?.f === q.f || (my.C.mode === 'campaign' && my.C.me.sworn === q.f)),
     leaders: (w, my, q) => leaders(my.C, q.f).map((L) => ({ id: L.id, person: my.people[L.id] ?? null, name: L.name, seat: L.seat, family: L.family ?? null, side: L.side ?? null, head: head(my.C, q.f) === L })), office: (w, my) => my.C.office, bounty: (w, my, q) => (knows(my, q.f) ? bounty(my.C, q.f) : null), build: (w, my) => my.C.orders,
   }).map(([k, fn]) => [k, (w, my, q) => { if (my?.C) renew(my.C); const o = plain(q); return o ? fn(w, my, o) : null; }])),
