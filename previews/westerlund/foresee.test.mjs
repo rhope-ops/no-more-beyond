@@ -1,0 +1,66 @@
+// The word before a choice: it must be what happens. Each act is really done in the game with its true dice, all who can hear it are told, and the leaders are asked. Run: node --test foresee.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { create, open } from './game-systems.js'; import { run } from './join-leaders.js'; 
+import { arrive, stance } from './leaders-know.js'; import { DEEDS } from './leaders-data.js';
+import { foresee, say } from './foresee.js'; import { judged } from './foresee-acts.js';
+const start = (() => { const g = create({ seed: 7 }); for (let i = 0; g.w.day < 60 && i < 400; i++) { g.days(1); g.w.sys.me.meet = null; g.w.fight = null; } g.w.sys.me.meet = null; g.w.fight = null; g.w.money.me = 1e6; return g.save(); })();
+const world = (fn) => { const g = open(start); fn?.(g); g.drain(); return g; }, put = (g, good, kg) => g.x('test').make(g.w.me.ship, good, kg, 'test');
+const dock = (g, f) => { const at = Object.keys(g.w.places).find((p) => g.w.places[p].own === f && g.w.places[p].kind === 'capital') ?? Object.keys(g.w.places).find((p) => g.w.places[p].own === f && g.w.places[p].kind !== 'gate'); g.w.ships[g.w.me.ship].at = at; g.w.me.at = at; return at; };
+const like = (g, f, n) => { const C = g.w.sys.leaders.C; C.start[f] = n; g.w.standing[f < 'me' ? `${f}|me` : `me|${f}`] = n * 6; };
+// the true game: with the act and without it. Each faction hears each deed of the act, and what a report has on its way arrives
+function truly(text, act) {
+  const [a, b] = [open(text), open(text)], had = new Set(a.w.sys.leaders.C.truth.map((t) => t.key)), way = new Set(a.w.sys.leaders.C.mail.map((m) => m.note.key)), r = act(a);
+  const read = (g, all) => { const s = {}; run(g.w, g.w.sys.leaders, g.x('leaders'), null, (C) => { if (all) { for (const t of C.truth.filter((q) => !had.has(q.key))) for (const f of C.fs) if (DEEDS[t.kind].seen || DEEDS[t.kind].open_to_all || t.to === f && !DEEDS[t.kind].hush) arrive(C, null, { f, src: 'ship', conf: .9, note: structuredClone(t) }); for (const m of C.mail.filter((q) => !way.has(q.note.key) && !C.truth.some((t) => t.key === q.note.key))) arrive(C, null, structuredClone(m)); } const day = C.day; C.day += 40; for (const f of C.fs) s[f] = stance(C, f).value; C.day = day; }); return s; };
+  const A = read(a, true), B = read(b, false); return { r, change: Object.fromEntries(Object.keys(A).map((f) => [f, A[f] - B[f]])) };
+}
+function same(g, system, act, args, { play = null, least = 1 } = {}) {
+  const text = g.save(), said = foresee(g, system, act, args); assert.equal(g.save(), text, 'the game did not change'); assert.ok(said.length >= least, `${system}.${act} says something`);
+  const { r, change } = truly(text, (h) => { const a = h.act(system, act, args); play?.(h); return a; }); assert.ok(r.ok, r.why);
+  for (const q of said) if (q.faction !== 'pir') assert.equal(Math.sign(change[q.faction]), q.sign, `${system}.${act}: ${q.faction} ${change[q.faction]} ${JSON.stringify(q)}`);
+  return said;
+}
+const of = (l, f) => l.find((q) => q.faction === f);
+
+test('trade: the port hears it, its enemy needs a witness', () => {
+  const g = world((h) => { dock(h, 'spc'); like(h, 'spc', 3); put(h, 'food', 250000); put(h, 'xenotech', 5000); }); const l = same(g, 'trade', 'sell', { good: 'food', kg: 250000 }), s = of(l, 'spc'); assert.equal(s?.sign, 1); assert.equal(s.if, null);
+  const m = of(l, 'mma'); assert.equal(m?.sign, -1); assert.match(m.why, /their enemy/); assert.equal(m.if, 'if they hear of it');
+  assert.deepEqual(foresee(g, 'trade', 'sell', { good: 'food', kg: 1 }), [], 'a small load is not worth a word');
+});
+test('a Xenoform piece for the port, and one for the Intelligence', () => {
+  same(world((h) => put(h, 'xenotech', 3000)), 'research', 'bring', { good: 'xenotech', to: 'faction' });
+});
+test('a thing of the Demiurges to one of them', () => {
+  const g = world(); g.x('test').say('demi.taken', { id: 'demi-test' }); g.drain(); const l = same(g, 'run', 'give', { to: 'uic', thing: 'demi-test' }); assert.equal(of(l, 'uic')?.sign, 1);
+});
+test('attack: only what is sure, whoever wins', () => {
+  const g = world((h) => { like(h, 'uic', 2); }), q = g.view().me.here.ships.find((k) => k.own === 'uic' && !k.wreck); assert.ok(q);
+  for (const win of [true, false]) { const l = same(g, 'me', 'attack', { ship: q.id }, { play: (h) => { for (let i = 0; i < 3; i++) { if (h.w.fight) { const [a, b] = h.w.fight.sides.map((k) => k[0]); h.end(win ? { won: 0, lost: [b] } : { won: 1, fled: [a] }); } else if (h.w.sys.me.meet?.yields) h.act('me', 'leave'); else if (h.w.sys.me.meet?.began) h.act('me', 'fight'); } } }), v = of(l, 'uic'); assert.equal(v?.sign, -1); assert.equal(v.size, 3); assert.ok(!v.if, 'their own people tell it'); }
+});
+test('rob a ship that gave up, or let it go', () => {
+  const g = world((h) => { const { id } = h.view().me.here.ships.find((k) => k.own === 'uic' && !k.wreck); h.w.sys.me.meet = { ship: id, f: 'uic', n: 1, foe: false, yields: true, at: h.w.me.at, size: 1 }; put(h, 'food', 1); h.x('test').make(id, 'food', 3000, 'test'); });
+  const crime = (h) => { const w = h.w; h.x('test').say('crime.known', { f: 'uic', who: 'player', crime: 'robbery', grave: 1 / 3, victim: 'uic', site: w.me.at, known: w.day, on: w.day, sure: .9 }); h.drain(); }; const text = g.save(), l = foresee(g, 'me', 'rob', {}), { change } = truly(text, (h) => { const a = h.act('me', 'rob', {}); crime(h); return a; }); assert.equal(of(l, 'uic')?.sign, -1); assert.ok(change.uic < 0);
+});
+test('help: nobody knows yet whose people they are', () => { const l = foresee(world((h) => { h.w.sys.me.find = 'signal'; }), 'me', 'help', {}); assert.equal(l.length, 1); assert.equal(l[0].faction, null); assert.equal(l[0].sign, 1); assert.match(say(l)[0].text, /people that you save/); });
+test('a mission: when it is done. To drop one costs something only when its load is gone', () => {
+  const g = world(), o = g.w.sys.quests.offers[0]; assert.ok(o); const l = foresee(g, 'quests', 'take', { key: o.key }); assert.equal(l[0].sign, 1); assert.equal(l[0].if, 'when it is done');
+  const { change } = truly(g.save(), (h) => { h.act('quests', 'take', { key: o.key }); h.x('quests').say('quest.done', { quest: o.id, how: 'done', faction: l[0].faction, pay: o.pay }); h.drain(); return { ok: true }; }); assert.ok(change[l[0].faction] > 0);
+  g.act('quests', 'take', { key: o.key }); assert.deepEqual(foresee(g, 'quests', 'drop', { key: o.key }), []); Object.assign(g.w.sys.quests.run.at(-1), { loaded: { from: g.w.me.at, good: 'food', kg: 9000 } }); const d = same(g, 'quests', 'drop', { key: o.key }); assert.ok(d.some((q) => q.sign < 0));
+});
+test('news: told, sold or given. It never tells that they know it already', () => {
+  const g = world((h) => { dock(h, 'nmb'); h.x('test').say('news.new', { what: 'kill', about: 'mma', ref: 'ship-x', place: h.w.me.at, size: 3 }); }), it = g.w.sys.leaders.C.hand.at(-1), to = 'nmb'; assert.ok(it);
+  for (const how of ['report', 'give']) { const l = same(g, 'leaders', how, { id: it.id, to }, { least: 0 }); if (how === 'report') assert.ok(l.length); const h = open(g.save()), C = h.w.sys.leaders.C; const k = C.hand.at(-1); (k.seen ??= []).push(to); assert.deepEqual(foresee(h, 'leaders', how, { id: it.id, to }), l); }
+});
+test('gifts, and a prisoner who goes home', () => {
+  const l = same(world((h) => like(h, 'gfd', 1)), 'leaders', 'gift', { f: 'gfd', money: 200000 }); assert.equal(of(l, 'gfd')?.sign, 1);
+  const g = world(); g.w.sys.crew.cells = [{ person: { home: 'jsn' } }]; assert.equal(of(same(g, 'crew', 'free', { n: 0 }), 'jsn')?.sign, 1);
+});
+test('the news travels by itself: a sale to the port, some days later', () => {
+  const g = world((h) => { dock(h, 'spc'); like(h, 'spc', 3); put(h, 'food', 250000); }), args = { good: 'food', kg: 250000 }, l = foresee(g, 'trade', 'sell', args), text = g.save(), [a, b] = [open(text), open(text)]; assert.ok(a.act('trade', 'sell', args).ok);
+  for (const h of [a, b]) for (let i = 0; h.w.day < 75 && i < 90; i++) { h.w.sys.me.meet = null; h.w.fight = null; h.days(1); } assert.equal(Math.sign(a.ask('leaders', 'stance', { f: 'spc' }).value - b.ask('leaders', 'stance', { f: 'spc' }).value), of(l, 'spc').sign);
+});
+test('luck stays a secret: other dice in the game, the same word', () => { const g = world(), q = g.view().me.here.ships.find((k) => !k.wreck), one = foresee(g, 'me', 'attack', { ship: q.id }); for (let i = 0; i < 5; i++) { g.w.dice.me = (g.w.dice.me || 0) + 1; g.w.dice.leaders = i; assert.deepEqual(foresee(g, 'me', 'attack', { ship: q.id }), one); } });
+test('nobody judges these today', () => { for (const [s, a] of [['crew', 'hire'], ['crew', 'turn'], ['run', 'refuse'], ['supply', 'fill'], ['me', 'work']]) assert.equal(judged(s, a), false); assert.deepEqual(foresee(world(), 'crew', 'hire', { n: 0 }), []); assert.deepEqual(foresee(world(), 'no', 'constructor'), []); });
+test('somebody of the crew says it, or it is a guess', () => {
+  const l = [{ faction: 'exu', sign: 1, size: 2, why: 'you help them', if: null }, { faction: 'uic', sign: -1, size: 3, why: '', if: 'if they hear of it' }, { faction: 'cng', sign: -1, size: 1, why: '', if: null }], P = { id: [1, 2, 3], name: ['Ada', 'Ben', 'Cor'], home: ['exu', 'exu', 'nmb'], bed: [4, 0, 0], role: [0, 2, 1], rank: [3, 1, 1] };
+  assert.deepEqual(say(l, P), [{ faction: 'exu', sign: 1, who: 'Ben', text: 'This will please the Extrasolar Union: you help them.' }, { faction: 'uic', sign: -1, who: null, text: 'We think this will displease the Ultramarine Interstellar Combine very much, if they hear of it.' }]); // Ada is in bed. The Congress: a small thing, and nobody knows them
+});
