@@ -23,7 +23,7 @@ const search = (w) => ({ ...LINKS, ...(w.sys.run?.run && searchLinks(w.sys.run.r
 const links = (w, x) => ({ ...search(w), seat: (q) => x.ask('leaders', 'seat', q) ?? { ok: true } });
 const bank = (s) => s.of || 'spc'; // who pays a player and who is paid. Without a faction: the Guild, which trades with all
 const must = (ok, what) => { if (!ok) throw new Error(`The world refused: ${what}.`); return ok; }; // state and world must never disagree in silence
-function newShip(w, my, x, s, at) { const old = w.me.ship, id = must(x.ship({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship', own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry'] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } const gift = Math.ceil(burn(w.ships[id]) * 3), made = x.make(id, 'nevenite', gift, 'first tank') ? gift : 0; must(x.set('me', { ship: id }), 'your ship'); my.loan = { kg: (my.loan?.ship === old ? my.loan.kg : 0) + made, had: vault(w), ship: id }; }
+function newShip(w, my, x, s, at) { const old = w.me.ship, id = must(x.ship({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship', own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry'] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } const gift = Math.ceil(burn(w.ships[id]) * 3), made = x.make(id, 'nevenite', gift, 'first tank') ? gift : 0; must(x.set('me', { ship: id }), 'your ship'); my.loan = { kg: my.loan.kg + made, had: vaults(w) }; }
 // what changed in the state goes to the world. A faction that cannot pay now pays later (step)
 function apply(w, my, x, a, b, ship, how) {
   if (b.money > a.money) { if (!x.pay(bank(a), 'me', b.money - a.money, 'story')) my.owed.push([bank(a), b.money - a.money]); } else if (b.money < a.money) must(x.pay('me', w.money[bank(a)] == null ? null : bank(a), a.money - b.money, 'story'), 'your payment');
@@ -55,12 +55,14 @@ function cast(w, my, x) {
   my.cast = Object.fromEntries(all.map(([k, t]) => { const id = t.id in made ? made[t.id] : put(t); return [k, { id, name: t.name, at: first(t) < 2 ? id : there(t.place), lost: false }]; }));
 }
 // the employer lends the nevenite for the way to a mission and to each thing to find: one time for each, for ever. A large ship burns more than any mission pays. Not more than that way needs, and not more than the vault holds
-// It is lent: what is left goes back after the mission, and what the player sells of it, the employer takes. my.loan: { kg, had: in the vault when last looked at, ship }
-const vault = (w) => mine(w)?.hold.nevenite || 0;
-function burned(w, my) { const L = my.loan, h = vault(w); if (L.ship !== w.me.ship) my.loan = { kg: 0, had: h, ship: w.me.ship }; else { if (h < L.had) L.kg = Math.max(0, L.kg - (L.had - h)); L.had = h; } }
+// It is lent: what is left goes back after the mission, and what the player sells of it, the employer takes. The loan belongs to the player and not to one ship: it counts what all ships of the player hold. my.loan: { kg, had: in all vaults when last looked at }
+const vault = (w) => mine(w)?.hold.nevenite || 0, vaults = (w) => Object.values(w.ships).reduce((n, S) => n + (S.own === 'me' && S.state !== 'wreck' ? S.hold.nevenite || 0 : 0), 0);
+function burned(w, my, h = vaults(w)) { const L = my.loan; if (h < L.had) L.kg = Math.max(0, L.kg - (L.had - h)); L.had = h; } // the lent part burns first
+// a sale of kg for credits, when the vaults hold h before it: the part of the employer. The player sells the own part first
+const theirs = (L, h, kg, credits) => { const n = Math.max(0, Math.min(L.kg, kg, kg - (h - L.kg))); return { kg: n, credits: kg > 0 ? Math.round(credits * n / kg) : 0 }; };
 function lend(w, my, x, what, to) {
   const s = mine(w); if (!s?.at || s.state === 'wreck' || my.given.includes(what)) return; const q = s.at !== to ? way(w, s, to) : null; if (q?.no) return; // no way now: later, when there is one
-  burned(w, my); my.given.push(what); const need = q ? q.kg * 1.1 : 0, have = vault(w), kg = Math.ceil(Math.min(TANK[cls(s)], need) - have); if (kg > 0 && x.make(w.me.ship, 'nevenite', kg, 'orders')) my.loan = { kg: my.loan.kg + kg, had: vault(w), ship: w.me.ship };
+  burned(w, my); my.given.push(what); const need = q ? q.kg * 1.1 : 0, have = vault(w), kg = Math.ceil(Math.min(TANK[cls(s)], need) - have); if (kg > 0 && x.make(w.me.ship, 'nevenite', kg, 'orders')) my.loan = { kg: my.loan.kg + kg, had: vaults(w) };
 }
 function provide(w, my, x) {
   const s = my.state; if (!s || s.end) return; if (my.cast) return lend(w, my, x, s.at, site(w, my, current(s))); const t = waiting(s, search(w)); if (!t) return;
@@ -80,12 +82,12 @@ const stale = (w, my) => { const m = current(my.state), home = w.sys.run?.at?.ho
 
 export default {
   id: 'story', v: 1, up: {}, after: ['map', 'war', 'me', 'run', 'leaders'], every: 1,
-  start: () => ({ state: null, cast: null, people: {}, gone: [], owed: [], given: [], loan: { kg: 0, had: 0, ship: null } }),
+  start: () => ({ state: null, cast: null, people: {}, gone: [], owed: [], given: [], loan: { kg: 0, had: 0 } }),
   step(w, my, x) { if (!my.state) return; burned(w, my);
     const S = w.sys.run?.state; if (!my.state.end && my.state.mode === 'campaign' && (S?.ended || S?.stayed)) { const end = S.ended ? 'leave' : 'stay'; my.state = { ...my.state, end, at: null, mode: end === 'stay' ? 'sandbox' : 'ended' }; my.cast = null; x.say('story.end', { end }); } // somebody ended the run without the last mission: then the story is over too
     my.owed = my.owed.filter(([f, n]) => !x.pay(f, 'me', n, 'story')); if (stale(w, my)) my.cast = null; if (!my.cast && !my.state.end) cast(w, my, x); provide(w, my, x); },
   on: { 'run.found'(w, my, x) { provide(w, my, x); },
-    trade(w, my, x, e) { if (!my.state || e.who !== 'me' || e.good !== 'nevenite' || my.loan.ship !== w.me.ship) return; const L = my.loan, h = vault(w), sold = L.had - h, theirs = Math.min(L.kg, Math.max(0, sold - (L.had - L.kg))); L.had = h; if (theirs > 0) { L.kg -= theirs; const cr = Math.min(Math.floor(w.money.me || 0), Math.round((e.credits || 0) * theirs / sold)); if (cr > 0) x.pay('me', w.money[bank(my.state)] == null ? null : bank(my.state), cr, 'their nevenite'); } },
+    trade(w, my, x, e) { if (!my.state || e.who !== 'me' || e.good !== 'nevenite' ) return; const L = my.loan, h = vaults(w); if (!(e.credits > 0)) { burned(w, my); return; } burned(w, my, h + e.kg); const q = theirs(L, h + e.kg, e.kg, e.credits), cr = Math.min(Math.floor(w.money.me || 0), q.credits); L.kg -= q.kg; L.had = h; if (cr > 0) x.pay('me', w.money[bank(my.state)] == null ? null : bank(my.state), cr, 'their nevenite'); },
     'place.lost'(w, my, x, e) { lost(w, my, x, e.place); },
     // the leaders took the office away: from now on no text speaks to a leader
     'office.lost'(w, my, x, e) { if (my.state?.leads === e.f) my.state = { ...my.state, leads: null, set: { ...my.state.set, 'office-lost': true } }; },
@@ -96,7 +98,7 @@ export default {
       if (my.state) return { ok: false, why: 'This game has begun already.' }; if (w.sys.me?.trip || !w.me.at) return { ok: false, why: 'Finish your trip first.' }; if (!Object.hasOwn(BACKGROUNDS, bg ?? '')) return { ok: false, why: 'Choose a background.' }; if (family && !Object.hasOwn(BACKGROUNDS[bg].families || {}, family)) return { ok: false, why: 'Choose one of the four families.' }; const old = save == null ? null : readSave(JSON.stringify(save)); if (old && !old.ok) return { ok: false, why: old.why };
       const s = my.state = begin({ bg, family, save: old?.save, seed: w.seed }); if (sandbox) { s.mode = 'sandbox'; s.at = null; }
       const at = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === s.own) || w.me.at || Object.keys(w.places)[0], had = w.money.me ?? 0;
-      x.set('me', { faction: s.own }); newShip(w, my, x, s, at); if (w.day === 0) my.loan = { kg: vault(w), had: vault(w), ship: w.me.ship }; if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
+      x.set('me', { faction: s.own }); newShip(w, my, x, s, at); if (w.day === 0) my.loan = { kg: vault(w), had: vaults(w) }; if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
       for (const f of F) { const d = w.sys.leaders?.C ? s.standing[f] * TEN : s.standing[f] * TEN - stands(w, f); if (d) x.stand(f, 'me', d, 'start'); } x.say('story.begin', { bg, faction: s.own, body: s.body, leaders: s.leaders }); cast(w, my, x); provide(w, my, x); return { ok: true };
     },
     end(w, my, x, r) {
@@ -105,14 +107,15 @@ export default {
       if (!mine(w)) return { ok: false, why: 'You have no ship.' }; if (!w.me.at) return { ok: false, why: 'You are on your way.' }; if (w.sys.me?.meet) return { ok: false, why: 'First answer the ship in front of you.' }; if (!my.cast || stale(w, my)) cast(w, my, x);
       const to = site(w, my, m); if (to && w.me.at !== to) return { ok: false, why: `Fly to ${w.places[to].name} first.` };
       const a = fresh(w, my.state), b = finish(a, r, l); if (b === a) return { ok: false, why: options(a)[r.choice]?.why || 'Choose one of the options.' }; if (b.refused !== a.refused) { my.state = { ...my.state, refused: b.refused }; return { ok: false, why: options(b)[r.choice].why }; }
-      const o = r?.ok !== false ? m.steps.find((q) => q.options)?.options[r.choice] : null; burned(w, my); apply(w, my, x, a, b, !!m.moments || b.ship !== a.ship || !!o?.ship, typeof o?.seat === 'string' ? o.seat : 'campaign'); my.state = b; my.cast = null; const how = b.log.at(-1).ok; x.say('story.mission', { id: m.id, how }); x.say('quest.done', { quest: m.id, how: how ? 'done' : 'failed', reward: Math.max(0, b.money - a.money) }); my.loan.ship = w.me.ship; my.loan.had = vault(w); if (!b.end) cast(w, my, x); // the next mission is there at once
-      const left = Math.floor(Math.min(my.loan.kg, vault(w))), next = my.cast ? b.at : null; if (left > 0 && !(next && my.given.includes(next)) && x.use(w.me.ship, 'nevenite', left, 'back to the employer')) my.loan = { kg: 0, had: vault(w), ship: w.me.ship }; provide(w, my, x);
+      const o = r?.ok !== false ? m.steps.find((q) => q.options)?.options[r.choice] : null; burned(w, my); apply(w, my, x, a, b, !!m.moments || b.ship !== a.ship || !!o?.ship, typeof o?.seat === 'string' ? o.seat : 'campaign'); my.state = b; my.cast = null; const how = b.log.at(-1).ok; x.say('story.mission', { id: m.id, how }); x.say('quest.done', { quest: m.id, how: how ? 'done' : 'failed', reward: Math.max(0, b.money - a.money) }); my.loan.had = vaults(w); if (!b.end) cast(w, my, x); // the next mission is there at once
+      const left = Math.floor(Math.min(my.loan.kg, vault(w))), next = my.cast ? b.at : null; if (left > 0 && !(next && my.given.includes(next)) && x.use(w.me.ship, 'nevenite', left, 'back to the employer')) my.loan = { kg: my.loan.kg - left < 1 ? 0 : my.loan.kg - left, had: vaults(w) }; provide(w, my, x);
       return { ok: true, ...(b.days > a.days && { days: b.days - a.days }), ...(r.ok !== false && r.choice !== undefined && { mission: m.id, choice: r.choice }) };
     },
   },
   // my?: another system can ask before this one has started
   // mode: for the run (join-run.js). After a leave it is still 'campaign', because that end is New Game+
-  asks: { mode: (w, my) => (!my?.state ? w.options?.mode || 'sandbox' : my.state.mode === 'campaign' || my.state.end === 'leave' ? 'campaign' : 'sandbox'), state: (w, my) => my?.state && { bg: my.state.bg, of: my.state.of, own: my.state.own, body: my.state.body, leads: my.state.leads, skills: my.state.skills, mode: my.state.mode, debt: my.state.debt }, peace: (w, my, { a, b }) => my?.state?.pairs[pair(a, b)] === 'peace',
+  asks: { lent: (w, my, { kg = 0, credits = 0 }) => (my?.state ? theirs(my.loan, vaults(w), kg, credits) : { kg: 0, credits: 0 }), // the part of the employer, before nevenite is sold
+    mode: (w, my) => (!my?.state ? w.options?.mode || 'sandbox' : my.state.mode === 'campaign' || my.state.end === 'leave' ? 'campaign' : 'sandbox'), state: (w, my) => my?.state && { bg: my.state.bg, of: my.state.of, own: my.state.own, body: my.state.body, leads: my.state.leads, skills: my.state.skills, mode: my.state.mode, debt: my.state.debt }, peace: (w, my, { a, b }) => my?.state?.pairs[pair(a, b)] === 'peace',
     runSave: (w, my, q = {}, x) => { const raw = q?.save == null ? null : readSave(typeof q.save === 'string' ? q.save : JSON.stringify(q.save)), base = raw?.ok ? raw.save : freshRun(), ended = !!x?.ask('run', 'ended', {}) || my?.state?.end === 'leave'; if (!ended) return base; const campaign = !!x?.ask('run', 'campaign', {}) || my?.state?.end === 'leave', pts = Number.isFinite(q?.points) ? q.points : (x?.ask('crew', 'points', {}) ?? 0) + Math.max(my?.state?.points || 0, base.points || 0); return nextRun(base, { points: pts, unlocked: Array.isArray(q?.unlocked) ? q.unlocked : [], campaign }); } },
   fight(w, my, x, setup) { if (my.state) setup.story = gets(fresh(w, my.state)); }, // { wit, orders, hull, crew, strength }: for the side of the player
   view(w, my) {
