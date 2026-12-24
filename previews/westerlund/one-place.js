@@ -27,27 +27,29 @@ export const crossed = (r, l) => { let n = 0; for (let i = 1; i < l.length; i++)
 const WAYS = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6].map((i) => i * Math.PI / 6);
 
 // where the line from a thing meets its word
-const tie = (R, x, y, big) => [R[0] > x ? R[0] : R[2] < x ? R[2] : clamp(x, R[0], R[2]), big ? R[1] + Math.min(60, (R[3] - R[1]) / 2) : clamp(y, R[1], R[3])];
+export const tie = (R, x, y, big) => { const side = R[0] > x ? R[0] : R[2] < x ? R[2] : null; return big ? (side != null ? [side, R[1] + Math.min(60, (R[3] - R[1]) / 2)] : [clamp(x, R[0] + 20, R[2] - 20), y > R[3] ? R[3] : R[1]]) : [side ?? x, clamp(y, R[1], R[3])]; };
 // a mark at the edge does not lie on a fixed part of the page: it goes to the nearest side of it
-const aside = (x, y, walls, f) => { for (const b of walls) if (x > b[0] - 16 && x < b[2] + 16 && y > b[1] - 16 && y < b[3] + 16) return [[b[0] - 24, y], [b[2] + 24, y], [x, b[1] - 24], [x, b[3] + 24]].filter(([a, c]) => a >= f[0] && a <= f[2] && c >= f[1] && c <= f[3]).sort((a, c) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(c[0] - x, c[1] - y))[0] || [x, y]; return [x, y]; };
-// words: [{ id, x, y: its thing, r: size of the thing, box: the rectangle of the word when its first corner stands at 0 0, must, big, rank }]. Important ones first: must, then rank
+const ARROW = 34, aside = (x, y, walls, f) => { for (const b of walls) if (x > b[0] - 16 && x < b[2] + 16 && y > b[1] - 16 && y < b[3] + 16) return [[b[0] - 24, y], [b[2] + 24, y], [x, b[1] - 24], [x, b[3] + 24]].filter(([a, c]) => a >= f[0] && a <= f[2] && c >= f[1] && c <= f[3]).sort((a, c) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(c[0] - x, c[1] - y))[0] || [x, y]; return [x, y]; };
+// words: [{ id, x, y: its thing, r: size of the thing, box: the rectangle of the word when its first corner stands at 0 0, must, big, first: before the big one, home: [x, y] a good place, fast: it stays there, rank }]. Important ones first: must, then rank
 // o: { free: the window without its margin, walls: fixed parts of the page, balls: [[x, y, r]] hulls and worlds, lines: [{ l: points, w: how bad }], air }
 // gives a Map: id -> { x, y: first corner of the word, rect, hide: no free place, so only its mark stays, edge: the thing is outside, and x, y is at the edge }
 export function spread(words, { free, walls = [], balls = [], lines = [], air = TUNE.air }) {
-  const out = new Map(), taken = [], list = [...words].sort((a, b) => !!b.must - !!a.must || !!b.big - !!a.big || (a.rank || 0) - (b.rank || 0));
+  const out = new Map(), taken = [], list = [...words].sort((a, b) => !!b.fast - !!a.fast || !!b.first - !!a.first || !!b.must - !!a.must || !!b.big - !!a.big || (a.rank || 0) - (b.rank || 0));
   for (const q of list) {
-    const w = q.box[2] - q.box[0], h = q.box[3] - q.box[1], cx = clamp(q.x, free[0], free[2]), cy = clamp(q.y, free[1], free[3]), gone = Math.hypot(cx - q.x, cy - q.y) > 1, [ax, ay] = gone ? aside(cx, cy, walls, free) : [cx, cy]; let best = null, low = Infinity;
-    const r = gone ? 8 : q.r, tries = []; for (const step of q.big ? [40, 90, 170, 280, 420] : [12, 34, 66, 110, 170, 240]) for (const a of WAYS) { const c = Math.cos(a), s = Math.sin(a), px = ax + c * (r + step), py = ay + s * (r + step); /* the word hangs on its near side */ tries.push([px - w * (1 - c) / 2, py - h * (1 - s) / 2, step, a]); }
+    const cx = clamp(q.x, free[0], free[2]), cy = clamp(q.y, free[1], free[3]), gone = Math.hypot(cx - q.x, cy - q.y) > 1, [ax, ay] = gone ? aside(cx, cy, walls, free) : [cx, cy], t0 = Math.atan2(q.y - ay, q.x - ax), box = gone && !q.big ? [q.box[0] - (Math.cos(t0) < 0 ? ARROW : 0), q.box[1], q.box[2] + (Math.cos(t0) < 0 ? 0 : ARROW), q.box[3]] : q.box, w = box[2] - box[0], h = box[3] - box[1]; let best = null, low = Infinity;
+    const r = gone ? 8 : q.r, tries = []; for (const step of q.big ? [40, 90, 170, 280, 420] : [12, 34, 66, 110, 170, 240, 330]) for (const a of WAYS) { const c = Math.cos(a), s = Math.sin(a), px = ax + c * (r + step), py = ay + s * (r + step); /* the word hangs on its near side */ tries.push([px - w * (1 - c) / 2, py - h * (1 - s) / 2, step, a]); }
     if (q.big) for (const x of [free[2] - w, free[0], (free[0] + free[2] - w) / 2]) for (let i = 0; i <= 6; i++) tries.push([x, free[1] + (free[3] - free[1] - h) * i / 6, 460, 0]);
+    if (q.home) tries.push([...q.home, q.fast ? -4000 : 240, 0]); /* a word with a home of its own stays there */
     for (const [x0, y0, step, a] of tries) {
       const x = clamp(x0, free[0], free[2] - w), y = clamp(y0, free[1], free[3] - h), R = [x, y, x + w, y + h]; let bad = 0, cost = step + Math.abs(a) * 14 + (a < 0 ? 4 : 0) + Math.hypot(x - x0, y - y0) * 1.5;
       for (const b of walls) bad += over(R, b, air); for (const b of taken) bad += over(R, b, air); if (bad && !q.must) continue; if (bad) cost += 1e5 + bad * 10;
-      for (const b of balls) { const k = inBall(R, b); if (k) cost += 260 + k * 5; } if (!gone) { const k = inBall(R, [ax, ay, q.r + 6]); if (k) cost += 1500 + k * 30; } for (const { l, w: k } of lines) { const n = crossed(R, l); if (n) cost += 14 * k + n * k * .35; }
-      const t = tie(R, ax, ay, q.big); for (const b of taken) { const n = crossed(b, [[ax, ay], t]); if (n) cost += 300 + n * 3; }
-      if (cost < low) { low = cost; best = { x: x - q.box[0], y: y - q.box[1], rect: R }; }
+      for (const b of balls) { const k = inBall(R, b); if (k) cost += q.big ? 500 + k * 14 : 700 + k * 14; } if (!gone) { const k = inBall(R, [ax, ay, q.r + 6]); if (k) cost += 1500 + k * 30; } for (const { l, w: k } of lines) { const n = crossed(R, l); if (n) cost += 14 * k + n * k * .35; }
+      const t = tie(R, ax, ay, q.big); for (const b of taken) { const n = crossed(b, [[ax, ay], t]); if (n) cost += 900 + n * 6; } if (q.big) for (const b of words) if (b !== q && b.x > R[0] && b.x < R[2] && b.y > R[1] && b.y < R[3]) cost += 700; /* it does not hide other things */
+      if (cost < low) { low = cost; best = { x: x - box[0], y: y - box[1], rect: R }; }
     }
-    if (best) { taken.push(best.rect); const t = tie(best.rect, ax, ay, q.big); if (Math.hypot(t[0] - ax, t[1] - ay) > r + 30) lines = [...lines, { l: [[ax, ay], t], w: q.big ? 14 : 5 }]; /* the next words keep off the line that ties this one to its thing */ }
-    out.set(q.id, best ? { ...best, hide: false, edge: gone && [ax, ay, Math.atan2(q.y - ay, q.x - ax)] } : { x: ax, y: ay, rect: null, hide: true, edge: gone && [ax, ay, Math.atan2(q.y - ay, q.x - ax)] });
+    if (!q.must && low > 4200) best = null; /* better a mark than a word on a hull */
+    if (best) { taken.push(best.rect); const t = tie(best.rect, ax, ay, q.big); if (Math.hypot(t[0] - ax, t[1] - ay) > r + 30) lines = [...lines, { l: [[ax, ay], t], w: 30 }]; /* the next words keep off the line that ties this one to its thing */ }
+    out.set(q.id, best ? { ...best, hide: false, edge: gone && [ax, ay, t0] } : { x: ax, y: ay, rect: null, hide: true, edge: gone && [ax, ay, t0] });
   }
   return out;
 }

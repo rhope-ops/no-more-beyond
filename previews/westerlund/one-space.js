@@ -5,7 +5,7 @@
 //   balls(node, n)    a hull as a chain of balls in the world, so that words can keep off it. balls.far: its farthest points, for the camera. down(node, x, z): the point of a hull under a point
 import { THREE, W, H, V, clamp } from './show-charts-kit.js';
 import { onSheet, lay, perPx, aim, full } from './one-look.js';
-import { TUNE, frame, spread } from './one-place.js';
+import { TUNE, frame, spread, tie } from './one-place.js';
 const A = V(), B = V(), C = V(), R = V(), U = V(), F = V(), eye = new THREE.PerspectiveCamera(), rad = Math.PI / 180, ray = new THREE.Raycaster();
 // the sizes of TUNE for the style sheet
 export const dress = (el) => { for (const k in TUNE.px) el.style.setProperty(`--${k}`, `${TUNE.px[k]}px`); el.style.setProperty('--leaf', `${TUNE.leaf}px`); el.style.setProperty('--shade', TUNE.shade); };
@@ -18,7 +18,7 @@ export function goal(e, user) {
   F.set(Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)); R.set(Math.cos(yaw), 0, -Math.sin(yaw)); U.crossVectors(F, R);
   const pts = q.map(([p, r]) => ({ x: p.dot(R), y: p.dot(U), z: p.dot(F), r: r || 0 })), z0 = pts.reduce((s, p) => s + p.z, 0) / pts.length; for (const p of pts) p.z -= z0;
   const room = m.wide ? 0 : TUNE.leaf + 150, f = H / 2 / Math.tan((P.fov || 30) * rad / 2), free = [x0 + 90, y0 + 190, Math.max(x0 + 700, x1 - 210 - room), Math.min(w ? w[1] - (m.wide ? 330 : 40) : y1 - 150, y1 - 150)], s = frame(pts, { f, free, near: n.d || 0 });
-  return { at: V().addScaledVector(R, s.x).addScaledVector(U, s.y).addScaledVector(F, z0), yaw, pit, d: s.d * user.z };
+  return { at: V().addScaledVector(R, s.x).addScaledVector(U, s.y).addScaledVector(F, z0), yaw, pit, d: s.d * user.z, side: free[2] + 50 };
 }
 
 const slant = (cam, kind) => { cam.matrixWorld.extractBasis(R, U, F); const [a, b] = TUNE.tilt[kind]; return { right: R.clone(), down: U.clone().negate(), a, b }; }, dirs = (s, P) => { B.copy(P.u).multiplyScalar(s.a).add(s.right).normalize(); C.copy(P.v).multiplyScalar(s.b).add(s.down).normalize(); };
@@ -27,22 +27,23 @@ function paper(e) { const [x0, y0, x1, y1] = window3(), c = e.g.canvasEl, k = e.
 export const clean = (e) => { const [x0, y0, x1, y1] = window3(); e.g.clearRect(x0, y0, x1 - x0, y1 - y0); };
 export function settle(e, user) {
   paper(e);
-  const { el, P, m } = e, cam = P.S.cam, g = goal(e, user), [x0, y0, x1, y1] = window3(), E = TUNE.edge, walls = []; e.goal = g; eye.copy(cam); place(eye, g); aim(eye, P.fov || 30, el.parentNode); eye.updateMatrixWorld();
+  const { el, P, m } = e, cam = P.S.cam, [x0, y0, x1, y1] = window3(), E = TUNE.edge, walls = [];
+  el.style.setProperty('--x', `${-x0}px`); el.style.setProperty('--y', `${-y0}px`);
   e.walls = {}; for (const x of el.querySelectorAll('.fix>*,.body>header,.body>.time')) { const b = boxOf(el, x); if (b[2] > b[0]) { walls.push(b); if (x.classList.contains('time')) e.walls.time = b; } }
+  const g = e.goal = goal(e, user); eye.copy(cam); place(eye, g); aim(eye, P.fov || 30, el.parentNode); eye.updateMatrixWorld();
   const balls = (P.balls?.() || []).map(([p, r]) => { const [x, y, ok] = onSheet(eye, p); return ok ? [x, y, r / perPx(eye, p)] : null; }).filter(Boolean), lines = [], words = [], way = m.sel !== 'me' && P.route?.(m.sel); if (way) lines.push({ l: way.filter((_, i) => i % 6 === 0).map((p) => onSheet(eye, p)).filter((q) => q[2]), w: 5 }); for (const l of P.soft?.() || []) lines.push({ l: l.map((p) => onSheet(eye, p)).filter((q) => q[2]), w: .06 });
   for (const x of e.pins) {
     const id = x.dataset.pin, big = x.classList.contains('leaf'), p = P.at(id), [sx, sy] = onSheet(eye, p), k = perPx(eye, p), s = slant(eye, big ? 'leaf' : 'label'), w = x.offsetWidth, h = x.offsetHeight, r = P.size(id) / k; dirs(s, P); const c = [[0, 0], [w, 0], [0, h], [w, h]].map(([i, j]) => onSheet(eye, A.copy(p).addScaledVector(B, i * k).addScaledVector(C, j * k)));
-    words.push({ id: `${big ? '*' : ''}${id}`, x: sx, y: sy, r, box: [Math.min(...c.map((q) => q[0])) - sx, Math.min(...c.map((q) => q[1])) - sy, Math.max(...c.map((q) => q[0])) - sx, Math.max(...c.map((q) => q[1])) - sy], big, must: big || x.classList.contains('must'), rank: +x.dataset.rank || 0 });
+    words.push({ id: `${big ? '*' : ''}${id}`, x: sx, y: sy, r, box: [Math.min(...c.map((q) => q[0])) - sx, Math.min(...c.map((q) => q[1])) - sy, Math.max(...c.map((q) => q[0])) - sx, Math.max(...c.map((q) => q[1])) - sy], big, must: big || x.classList.contains('must'), first: x.classList.contains('tell'), home: big ? [g.side, m.steady ? y0 + 70 : clamp(sy - h * .35, y0 + E, y1 - E - h)] : null, fast: big && m.steady, rank: +x.dataset.rank || 0 });
   }
   e.spots = spread(words, { free: [x0 + E, y0 + E, x1 - E, y1 - E], walls, balls, lines });
   for (const x of e.pins) { const big = x.classList.contains('leaf'), id = x.dataset.pin, q = e.spots.get(`${big ? '*' : ''}${id}`), p = P.at(id), [sx, sy] = onSheet(eye, p); q.dx = q.x - sx; q.dy = q.y - sy; x.classList.toggle('mark', q.hide); x.classList.toggle('far', !!q.edge && !big); }
-  el.style.setProperty('--x', `${-x0}px`); el.style.setProperty('--y', `${-y0}px`);
 }
 export function hold(e) {
   const { P } = e, cam = P.S.cam; if (!e.spots) return; for (const x of e.pins) {
     const big = x.classList.contains('leaf'), id = x.dataset.pin, q = e.spots.get(`${big ? '*' : ''}${id}`); if (!q) continue; const p = P.at(id), [sx, sy, ok] = onSheet(cam, p);
     if (q.hide || (q.edge && !big)) { const t = q.hide ? `translate(${((q.edge ? q.edge[0] : sx) - 20).toFixed(1)}px,${((q.edge ? q.edge[1] : sy) - 20).toFixed(1)}px)` : `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; x.style.visibility = ok || q.edge ? '' : 'hidden'; if (x._t !== t) x.style.transform = x._t = t; continue; }
-    const s = slant(cam, big ? 'leaf' : 'label'), k = perPx(cam, p); dirs(s, P); lay(x, cam, p, B, C, k, q.dx, q.dy); if (big) e.leafAt = [sx + q.dx, sy + q.dy + TUNE.px.name * .62];
+    const s = slant(cam, big ? 'leaf' : 'label'), k = perPx(cam, p); dirs(s, P); lay(x, cam, p, B, C, k, q.dx, q.dy);
   }
 }
 
@@ -55,8 +56,8 @@ function way(e, g) {
 export function draw(e) {
   const { g, P, m } = e, cam = P.S.cam; if (!e.spots) return; if (P.route && m.items.find((q) => q.id === m.sel && !q.me)) way(e, g); const ink = `rgba(255,255,255,${.75 * e.calm})`;
   for (const x of e.pins) { const big = x.classList.contains('leaf'), id = x.dataset.pin, q = e.spots.get(`${big ? '*' : ''}${id}`), [sx, sy, ok] = e.spot(id), r = P.size(id) / perPx(cam, P.at(id)), bad = x.classList.contains('bad'), col = bad ? '#ff8d7d' : '#fff'; if (!q || x.classList.contains('tell')) continue;
-    if (q.edge) { const [ax, ay, t] = q.edge; g.beginPath(); for (const s of [2.5, 0, -2.5]) g.lineTo(ax + (s ? Math.cos(t + s) * 18 : Math.cos(t) * 6), ay + (s ? Math.sin(t + s) * 18 : Math.sin(t) * 6)); g.closePath(); g.fillStyle = col; g.fill(); continue; } if (!ok) continue;
-    if (big) { const R0 = Math.max(9, r + 8), to = e.leafAt; ring(g, sx, sy, R0, 2.5, '#fff'); if (R0 < 14) disc(g, sx, sy, 3.5, '#fff'); if (to && e.calm > .02) { const left = to[0] >= sx, end = [left ? to[0] - 16 : to[0] + Math.min(x.firstElementChild?._w || 300, 560) + 16, to[1]], t = Math.atan2(end[1] - sy, end[0] - sx), d = Math.hypot(end[0] - sx, end[1] - sy); if (d > R0 + 12) line(g, [sx + Math.cos(t) * R0, sy + Math.sin(t) * R0], end, 2.5, `rgba(255,255,255,${e.calm})`); } continue; }
+    if (q.edge) { const t = q.edge[2], R2 = q.rect, [ax, ay] = R2 ? [Math.cos(t) < 0 ? R2[0] + 14 : R2[2] - 14, (R2[1] + R2[3]) / 2] : q.edge; /* the arrow stands at its word */ g.beginPath(); for (const s of [2.5, 0, -2.5]) g.lineTo(ax + (s ? Math.cos(t + s) * 18 : Math.cos(t) * 6), ay + (s ? Math.sin(t + s) * 18 : Math.sin(t) * 6)); g.closePath(); g.fillStyle = col; g.fill(); continue; } if (!ok) continue;
+    if (big) { const R0 = Math.max(9, r + 8), D = [sx + q.dx - q.x, sy + q.dy - q.y]; ring(g, sx, sy, R0, 2.5, '#fff'); if (R0 < 14) disc(g, sx, sy, 3.5, '#fff'); if (e.calm > .02) { const end = tie(q.rect.map((v, i) => v + D[i % 2]), sx, sy, true), t = Math.atan2(end[1] - sy, end[0] - sx), d = Math.hypot(end[0] - sx, end[1] - sy); if (d > R0 + 12) line(g, [sx + Math.cos(t) * R0, sy + Math.sin(t) * R0], [end[0] - Math.cos(t) * 8, end[1] - Math.sin(t) * 8], 2.5, `rgba(255,255,255,${e.calm})`); } continue; }
     if (q.hide) { disc(g, sx, sy, 5, col); ring(g, sx, sy, 11, 1.5, ink); continue; } if (m.dots) disc(g, sx, sy, 4.5, col);
     const R1 = q.rect, w = R1[2] - R1[0], h = R1[3] - R1[1], X = sx + q.dx, Y = sy + q.dy, nx = clamp(sx, X, X + w), ny = clamp(sy, Y, Y + h), d = Math.hypot(nx - sx, ny - sy), r1 = m.dots ? 6 : r + 5; if (d > r1 + 34) { const t = Math.atan2(ny - sy, nx - sx); line(g, [sx + Math.cos(t) * r1, sy + Math.sin(t) * r1], [nx - Math.cos(t) * 6, ny - Math.sin(t) * 6], 1.5, `rgba(255,255,255,${.5 * e.calm})`); } }
 }
