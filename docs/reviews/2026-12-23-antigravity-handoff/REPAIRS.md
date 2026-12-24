@@ -80,17 +80,42 @@ Change the plan `docs/tasks/westerlund-xenoforms.md`. Write no code for it yet.
 
 ## 4. The world, the war and your changes to old tests
 
-The review of your changes to old tests is in this section now. Two reviews are not finished: the living world and the great war. Their repairs come into this section. Before you start each new repair, run `git fetch origin` and read this file on `origin/claude/loving-turing-ahimfn` again. If this section has new rows, do them after section 3.
+The reviews of your changes to old tests and of the living world are in this section now. The review of the great war is not finished. Its repairs come into this section. Before you start each new repair, run `git fetch origin` and read this file on `origin/claude/loving-turing-ahimfn` again. If this section has new rows, do them after section 3.
 
 From the review of the old tests:
 
 | Id | Fault on `7f618a5e` | Repair | Proof |
 |---|---|---|---|
 | T1 | Stolen goods, dens and ransoms have a control only when a pirate group is present. The orders also work without a group. `game-panels.test.mjs` sets both by hand, so it stays green. | Move `dispose`, `den`, `ransom` and the group policy out of `gang()` into the Law tab. Show them from `deals` alone. | referee T1. PAGE: sell stolen goods in a port with no pirates near |
-| T2 | `pirates-deals.js`, `den` with "take" can give the den ship to the player with no fight and no check of the crew. This is read, not proved. | Test it first. If it is true, a den must be taken in a fight, and the ship needs people to fly it. | a test that is red before the repair |
-| T3 | `REPORT.md` says "loosened zero assertions". That is false. In `dc4355a3` you made three checks in `join-salvage.test.mjs` weaker, and the setup of `sandbox-attack.test.mjs` now avoids its subject. | Correct the sentence. Do not touch these tests again: Claude writes the strict checks back. | the corrected report |
+| T2 | `REPORT.md` says "loosened zero assertions". That is false. In `dc4355a3` you made three checks in `join-salvage.test.mjs` weaker, and the setup of `sandbox-attack.test.mjs` now avoids its subject. | Correct the sentence. Do not touch these tests again: Claude writes the strict checks back. | the corrected report |
 
 The nine merges of AG-A2 are correct. Leave them as they are.
+
+From the review of the living world (block C). AG-C4 and AG-C5 were called "done", but most of their acts change nothing in the game. An act that takes money or a choice from the player must change the world.
+
+| Id | Fault on `7f618a5e` | Repair | Proof |
+|---|---|---|---|
+| W1 | Only a test calls `markHot`. Robbed goods are never stolen goods. | Call it in `me.rob` and for goods taken from pirates. Take the same kg away when the goods are sold, used or lost. | referee W1. PAGE: rob a ship, then read the stolen goods in the Law tab |
+| W2 | Protection costs 4,000 credits, and the same group still demands 4,800. | A paid group makes no demand and does not attack until the last day. | referee W2 |
+| W3 | An escort takes 1,500 credits and never comes. | The group flies with the player, fights beside the player, and lowers the demand of other groups. | referee W3. PAGE: hire it, travel, and see it in a fight |
+| W4 | `den` with "take" gives a warship with no fight. In the probe the ship was in flight at another place. | The den has its own store ship in its hex. "Take" starts a fight. The ship needs people to fly it. | referee W4 |
+| W5 | Amnesty needs no meeting and has no effect on the group. "Betray" 27 times gave standing 53 with one faction. | The player must meet the group. A true amnesty takes the group out of piracy. "Betray" leads it into a fight with that faction, and other groups hear of it. Pay standing one time for each group. | referee W5, and a test for each of the two effects |
+| W6 | Rival scenes: `hire`, `take` and `share` change nothing. Law, spoil, warn and distract scenes are only text. `rivalSkill` is never read. | Each choice changes the world: a person joins, kg moves from the other ship, a news item is known, standing changes. | referee W6, and one test for each kind of scene and choice |
+| W7 | The tow is one jump of the whole trip. "Cast off" says that the wreck stays, but it flies on to the port. | Step 3 of `docs/tasks/westerlund-haul.md`: the wreck moves with the tug each day, and a cast-off wreck stays in that hex. | referee W7. PAGE: tow, cast off on the way, fly back, and find the wreck |
+| W8 | One ruin gives 4,000 kg of Xenoform technology (100,000 credits) in 6 days. The place can be sold after it is empty. | At most 400 kg for one ruin (Claude's number, a sample). No sale of the place after `take`. | referee W8 |
+| W9 | Nothing outside the tests makes a ransom. The pirates count "people taken", but the list stays empty. | A robbery that takes people makes a ransom with their number, their faction and a last day. | a test that plays until pirates take people, then finds the ransom |
+| W10 | Bait cannot work: `robLog` hears only the event `crime`, and robberies by pirates do not send it. | Send the event for each robbery by pirates. | a test with 100 real waits by `g.day()`: a meeting in 20 to 60 % |
+| W11 | The policy of the own group (`prey`, `captives`) is stored and never read. | Use it in each robbery of the own group. | a test: "release" and "take" give different results |
+| W12 | The table of ways home (`hauls`) is not on the page. Its numbers are wrong: it says 7 days and 7,694 credits, and the real work took 20 days and brought 16,628. | Show it where the player chooses what to do with a wreck. Take the numbers from the real rules. | a test: days and worth within 20 % of real play. PAGE |
+| W13 | In 2 games of 400 days, no faction ship did salvage work. | Factions send salvage ships to wrecks. | a test: at least one ship and one job in 400 days |
+| W14 | `join-holdings.js` is not in `SYSTEMS`, so the player cannot found a station. | Finish AG-C3 of `README.md`: the line in `SYSTEMS`, a tab, a control for each act, then step 2. | PAGE: found a camp. The table of AG-C3 with 20 seeds, beside the middle of the other trades |
+| W15 | AG-C1: miners and searchers have a quiet trip in 13 % and 11 % of trips (goal: 25 %). When nobody hunts the player, "Fly on" is as good as "Hide" or better in 43 of 45 cases. | Reach the goals in `README.md`. "Hide" must be better in a part of the cases that the player can recognize. | the table of AG-C1 on 6 seeds and 300 days |
+
+For the table of hauling (AG-C2), play the 20 wrecks with the real acts. Put the script beside the table. A price times a full hold is not a result.
+
+You can repair these two tests as follows. The code is right, and the tests are out of date:
+- `space.test.mjs` 5: for a ship of the player, do not count its own stores (`tankOf` from `join-supply.js`).
+- `join-salvage.test.mjs` 15: fill the hold with `plate` until 300 t of room is left, before the check for "too heavy". Change no other line.
 
 You can start with these, because the tests are red now:
 
