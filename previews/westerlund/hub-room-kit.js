@@ -1,9 +1,9 @@
 // The builder for the rooms of the ship hub: forms with a place in a light picture. Plain numbers, no three.js, so the page and the light tool (hub-bake.mjs) make the same room, corner for corner.
 //   const f = new Form(); f.at([x, y, z], (f) => { f.box(...); }, { ry }); const g = f.done()
 //   g: { pos, nor, col, mat, lu, pu: Float32Array, n: corners, W, H: size of the light picture, key: check number }
-// Each corner has: col (linear colour), mat (roughness, metal, own light, kind), lu (place in the light picture, x < 0: the light of this corner is in the second picture), pu (place in the picture of prints)
+// Each corner has: col (linear colour), mat (roughness, metal, own light, kind), lu (place in the light picture, x < 0: the light of this corner is in the second picture), pu (place in the picture of prints; on a flat face without a print: metres from its first corner), es (length and height of that face, 0: none), so that the edges can wear
 // Large flat faces (more than FLAT) get a place in the light picture, DENSE points for each metre. All others get one light for each corner
-export const DENSE = 52, FLAT = .055, WIDE = 1024, KIND = { paint: 0, print: 1, glow: 2, cloth: 3, metal: 4, lamp: 5, plank: 6, quilt: 7 };
+export const DENSE = 52, FLAT = .055, WIDE = 1024, KIND = { paint: 0, print: 1, glow: 2, cloth: 3, metal: 4, lamp: 5, plank: 6, quilt: 7, scuff: 8 };
 const { PI, sin, cos, hypot, min, max, round, ceil, floor, abs } = Math, TAU = PI * 2;
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, lerp = (a, b, t) => a + (b - a) * t;
 export const seeded = (s) => { s = (s >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -14,7 +14,7 @@ export const S = (c, r = .6, m = 0, o = {}) => ({ c, r, m, e: 0, k: m > .5 ? KIN
 export const lamp = (c, e, w = e) => S(c, 1, 0, { e, w, k: KIND.lamp });
 
 export class Form {
-  constructor(seed = 1) { this.r = seeded(seed); this.pos = []; this.nor = []; this.col = []; this.mat = []; this.lu = []; this.pu = []; this.pow = []; this.charts = []; this.M = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; this.flip = false; }
+  constructor(seed = 1, dense = DENSE) { this.dense = dense; this.r = seeded(seed); this.pos = []; this.nor = []; this.col = []; this.mat = []; this.lu = []; this.pu = []; this.es = []; this.pow = []; this.charts = []; this.M = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; this.flip = false; }
   rand(a, b) { return a + (b - a) * this.r(); }
   // ---------- places. M: three columns for the directions, then the point
   p(v) { const M = this.M; return [M[0] * v[0] + M[3] * v[1] + M[6] * v[2] + M[9], M[1] * v[0] + M[4] * v[1] + M[7] * v[2] + M[10], M[2] * v[0] + M[5] * v[1] + M[8] * v[2] + M[11]]; }
@@ -27,15 +27,15 @@ export class Form {
     this.M = [...q(R[0]), ...q(R[1]), ...q(R[2]), ...this.p(o)]; if (mz * mx < 0) this.flip = !f; fn(this); this.M = was; this.flip = f; return this;
   }
   // ---------- corners. n: one direction for each corner. chart: [number, u, v] for each corner
-  tri(P, N, m, uv, chart) {
-    const o = this.flip ? [0, 2, 1] : [0, 1, 2], c = rgb(m.c), n = this.pos.length / 3; for (const i of o) { this.pos.push(...P[i]); this.nor.push(...N[i]); this.col.push(...(m.f ? m.f(P[i], c) : c)); this.mat.push(m.r, m.m, m.e, m.k); this.pu.push(...(uv ? uv[i] : [0, 0])); this.lu.push(-1, 0); }
+  tri(P, N, m, uv, chart, es = [0, 0]) {
+    const o = this.flip ? [0, 2, 1] : [0, 1, 2], c = rgb(m.c), n = this.pos.length / 3; for (const i of o) { this.pos.push(...P[i]); this.nor.push(...N[i]); this.col.push(...(m.f ? m.f(P[i], c) : c)); this.mat.push(m.r, m.m, m.e, m.k); this.pu.push(...(uv ? uv[i] : [0, 0])); this.lu.push(-1, 0); this.es.push(...es); }
     if (chart) o.forEach((i, j) => chart[0].at.push([n + j, chart[1][i][0], chart[1][i][1]])); this.pow.push(m.w ?? m.e);
   }
   // a flat face, corners against the clock when you look at it. uv: places of its corners in the print picture
   quad(a, b, c, d, m, o = {}) {
     const [A, B, C, D] = [a, b, c, d].map((v) => this.p(v)), n0 = unit(cross(sub(C, A), sub(D, B))), n = this.flip ? mul(n0, -1) : n0, N = o.n ? o.n.map((v) => this.d(v)) : [n, n, n, n], w = max(hypot(...sub(B, A)), hypot(...sub(C, D))), h = max(hypot(...sub(D, A)), hypot(...sub(C, B)));
-    let ch = null; if (!o.n && !m.e && min(w, h) > .09 && w * h > FLAT || o.map) { ch = { w: min(WIDE - 4, ceil(w * DENSE) + 1), h: ceil(h * DENSE) + 1, at: [] }; this.charts.push(ch); } const U = [[0, 0], [1, 0], [1, 1], [0, 1]];
-    for (const t of [[0, 1, 2], [0, 2, 3]]) this.tri(t.map((i) => [A, B, C, D][i]), t.map((i) => N[i]), m, o.uv && t.map((i) => o.uv[i]), ch && [ch, t.map((i) => U[i])]); return this;
+    let ch = null; if (!o.n && !m.e && min(w, h) > .09 && w * h > FLAT || o.map) { ch = { w: min(WIDE - 4, ceil(w * this.dense) + 1), h: ceil(h * this.dense) + 1, at: [] }; this.charts.push(ch); } const U = [[0, 0], [1, 0], [1, 1], [0, 1]], flat = !o.uv && !o.n && min(w, h) > .05;
+    for (const t of [[0, 1, 2], [0, 2, 3]]) this.tri(t.map((i) => [A, B, C, D][i]), t.map((i) => N[i]), m, o.uv ? t.map((i) => o.uv[i]) : flat && t.map((i) => [U[i][0] * w, U[i][1] * h]), ch && [ch, t.map((i) => U[i])], flat ? [w, h] : undefined); return this;
   }
   // ---------- solids
   // a box with its middle at x, y, z. b: width of the soft edge, which has the surface e (default: the same, a little lighter). no: sides that nobody sees, for example '-y+x'
@@ -77,6 +77,6 @@ export class Form {
     const L = this.charts.map((c, i) => [c, i]).sort((a, b) => b[0].h - a[0].h || b[0].w - a[0].w || a[1] - b[1]).map((q) => q[0]); let x = 2, y = 2, row = 0; for (const c of L) { if (x + c.w + 2 > WIDE) { x = 2; y += row + 3; row = 0; } c.x = x; c.y = y; x += c.w + 3; row = max(row, c.h); } let H = 64; while (H < y + row + 2) H += 64;
     const lu = Float32Array.from(this.lu); for (const c of L) for (const [i, u, v] of c.at) { lu[i * 2] = (c.x + .5 + u * (c.w - 1)) / WIDE; lu[i * 2 + 1] = (c.y + .5 + v * (c.h - 1)) / H; }
     const pos = Float32Array.from(this.pos); let key = 2166136261; const eat = (v) => { key = Math.imul(key ^ v, 16777619) >>> 0; }; for (let i = 0; i < pos.length; i++) eat(round(pos[i] * 200)); for (const v of this.pow) eat(round(v * 50)); eat(H);
-    return { pos, nor: Float32Array.from(this.nor), col: Float32Array.from(this.col), mat: Float32Array.from(this.mat), pu: Float32Array.from(this.pu), lu, pow: Float32Array.from(this.pow), n: pos.length / 3, W: WIDE, H, key: key.toString(36), charts: L.map(({ x, y, w, h }) => [x, y, w, h]) };
+    return { pos, nor: Float32Array.from(this.nor), col: Float32Array.from(this.col), mat: Float32Array.from(this.mat), pu: Float32Array.from(this.pu), es: Float32Array.from(this.es), lu, pow: Float32Array.from(this.pow), n: pos.length / 3, W: WIDE, H, key: key.toString(36), charts: L.map(({ x, y, w, h }) => [x, y, w, h]) };
   }
 }
