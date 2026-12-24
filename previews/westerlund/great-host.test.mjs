@@ -194,3 +194,11 @@ test('SUPPLY: the host takes no more in one day than the port deals, together wi
   const sold = g.act('trade', 'sell', { good, kg: 1e5 }); assert.ok(sold.ok && sold.kg <= all - half); const no = deliver(o, good, 100); assert.equal(no.ok, false); assert.match(no.why, /today/); assert.ok(g.balance() < 1e-9);
   g.days(1); if (w.sys.me.meet) x.say('meet.end', { ship: w.sys.me.meet.ship }); g.drain(); assert.ok(deliver(o, good, half).ok, 'the next day has its own limit');
 });
+
+// ---- which campaign
+test('ID: with two campaigns of one faction the player joins the one of the button', () => {
+  const o = setup(1), { g, C, H } = o, p = { ...o.plan(), id: 'c8', f: 'gfd', foe: 'jsn', aim: H.jsn, rally: o.aim, sys: 'y2', aimKnown: [] }; C().great.plans = { y2: p, y1: { ...o.plan(), aimKnown: ['me'] } }; o.put(o.aim);
+  const lead = g.act('leaders', 'join', { side: 'gfd', id: 'c8' }); assert.ok(lead.ok, lead.why); assert.equal(lead.role, 'lead'); assert.ok(g.act('leaders', 'leave').ok);
+  const def = g.act('leaders', 'join', { side: 'gfd', id: 'c7' }); assert.ok(def.ok, def.why); assert.equal(def.id, 'c7'); assert.equal(def.role, 'defend'); assert.equal(g.w.sys.war.joined.id, 'c7'); assert.ok(g.act('leaders', 'leave').ok);
+  for (const q of [{ side: 'jsn', id: 'c7' }, { side: 'gfd', id: 'c99' }]) assert.equal(g.act('leaders', 'join', q).ok, false); assert.equal(g.act('leaders', 'join', { side: 'gfd' }).id, 'c8', 'without an id: as before');
+});

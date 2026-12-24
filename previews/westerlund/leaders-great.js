@@ -426,10 +426,10 @@ export function learnAim(C, { f }) {
 }
 
 // The player joins where the host is: at the muster, or at a place on its way. A defender joins at the place under attack. at: where the ship of the player is
-export function joinPlan(C, war, { side, at }) {
+export function joinPlan(C, war, { side, id = null, at }) {
   const G = state(C);
   if (!side || !C.fs.includes(side)) return { ok: false, why: 'Name a faction.' };
-  const p = Object.values(G.plans).find((q) => q.f === side || q.allies?.includes(side) || q.foe === side);
+  const p = Object.values(G.plans).find((q) => (id == null || q.id === id) && (q.f === side || q.allies?.includes(side) || q.foe === side)); // id: the campaign of the button; without it the first one of that faction
   if (!p) return { ok: false, why: 'There is no active campaign for them.' };
   const known = p.seen?.includes('me') || p.aimKnown?.includes('me') || (C.office?.f && [p.f, p.foe, ...(p.allies || [])].includes(C.office.f));
   if (!known) return { ok: false, why: 'You know of no such campaign.' };
