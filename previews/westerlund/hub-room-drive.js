@@ -1,7 +1,7 @@
 // The drive room: a narrow gallery on a grating, along the cold field coils that hold the throat of the drive. Seen along the gallery. Plain numbers, no three.js.
 // Space of the room: x to the bow, the throat lies along x at y 1.12, z -2.8. The gallery is z -1.15 to .3. The heat is at the stern end, x = -5.2
-import { S, KIND, rgb, lerp, seeded } from './hub-room-kit.js';
-import { m, reach, keys, print, bolt, grab, loom, pipe, cup, scuff, quilt, jacket, hang, netBag, books } from './hub-room-things.js';
+import { S, KIND, lerp } from './hub-room-kit.js';
+import { m, reach, keys, print, bolt, grab, loom, pipe, cup, scuff, jacket, netBag } from './hub-room-things.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const L = 11, e = L / 2, Y = 1.12, Z = -2.8, R = 1.5, COILS = [-3.9, -2.35, -.8, .75, 2.3, 3.85], Z1 = .42;
 const frost = S('#b9c6cc', .8), frosted = { ...S('#8f9aa0', .6), f: (p, c) => { const k = max(0, min(1, .5 + 1.4 * sin(p[0] * 3.1 + p[2] * 2) * sin(p[1] * 4 + p[0]) - (p[1] - 1) * .3)); return c.map((v, i) => lerp(v * .55, [.55, .62, .66][i], k)); } }, cryo = S('#a7a69c', .42), rim = S('#6d7173', .32, .9);
@@ -61,10 +61,10 @@ function ends(f) {
   f.quad([e, -.75, -4.3], [e, -.75, .45], [e, 2.75, .45], [e, 2.75, -4.3], m.paint); f.box(4.9, 2.36, -.62, .5, .05, .12, m.dark); for (const x of [4.0, 1.5, -2.9]) { f.box(x, 2.42, -.78, 1.0, .07, .2, m.dark, { b: .015, e: m.worn }); for (const s of [-1, 1]) { f.box(x + s * .49, 2.36, -.78, .03, .09, .2, m.worn, { b: .008 }); f.rod([x - .48, 2.325, -.78 + s * .06], [x + .48, 2.325, -.78 + s * .06], .006, m.worn, { n: 6 }); } for (let i = 0; i < 4; i++) f.box(x - .36 + i * .24, 2.325, -.78, .012, .012, .16, m.worn); f.box(x, 2.38, -.78, .9, .012, .11, m.cold(1.5, 10)); }
 }
 export const drive = {
-  L, H: 2.7, W: 4.3, F: Z1, door: { x: 1, z: -.35 }, aisle: -.5, tone: 'plain', rest: -.35, open: .02,
+  L, H: 2.7, W: 4.3, F: Z1, door: { x: 1, z: -.35 }, aisle: -.5, wait: [], tone: 'plain', rest: -.35, open: .02,
   eye: [4.5, 1.7, -.02], look: [-1.6, .98, -1.02], lens: 50, near: .06, turns: [.45, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], sky: [.004, .005, .007], gain: 20, age: .75,
   lamps: [[-.25, 2.2, -.7], [2.6, 2.3, -.7]], shine: [{ at: [-.25, 1.98, -.9], c: '#ffcf94', k: 1.4 }, { at: [1.5, 2.3, -.78], c: '#cfe2ff', k: 1.2 }, { at: [4.0, 2.3, -.78], c: '#cfe2ff', k: 1.2 }], people: { spot: 9, glow: 1, fill: .3, tones: ['#ffcf94', '#d8e8ff'] },
-  posts: [reach(1.0, -.52, BACK, 'desk', [1.1, 1.2, -.96], [.9, 1.2, -.92], [.98, 1.48, -1.16]), P(-.95, -.66, BACK, 'tool'), reach(-1.6, -.28, -BACK, 'bench', [-1.72, 1.32, .13], [-1.5, 1.3, .13], [-1.6, 1.36, .3]), P(-.3, -.3, 2.6, 'slate'), P(-2.7, -.66, BACK, 'tool', { d: [1, .25, 0] }), P(-3.7, -.42, .2, 'look')],
+  posts: [reach(1.0, -.52, BACK, 'desk', [1.1, 1.2, -.96], [.9, 1.2, -.92], [.98, 1.48, -1.16]), P(-.95, -.66, BACK, 'tool'), reach(-1.6, -.28, -BACK, 'bench', [-1.72, 1.32, .13], [-1.5, 1.3, .13], [-1.6, 1.36, .3]), P(-.27, -.3, 2.6, 'slate'), P(-2.7, -.66, BACK, 'tool', { d: [1, .25, 0] }), P(-3.7, -.42, .2, 'look')],
   ride: [[.5, -.45], [-.75, -.45], [-2.0, -.45], [1.7, -.45], [-3.2, -.45], [-4.35, -.45]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })),
   build: [throat, coils(0, 2), coils(2, 4), coils(4, 6), deck, wall, work, ends],
 };
