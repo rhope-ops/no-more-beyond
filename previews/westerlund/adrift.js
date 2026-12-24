@@ -16,6 +16,8 @@ export const FEAR = { nerve: .9, each: .02 };     // the nerve of a crew that me
 const dice = (seed) => { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }; // its own dice, so that no shot of the fight changes when somebody goes out
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), flag = (S) => S.ship.own ?? S.ship.fleet /* who owns the ship. Nothing: who built it. A pirate in a Union hull is a pirate: own 'pir' */, eats = (S) => flag(S) === 'mma', flesh = (p) => !KINDS[p.kind].hard || p.kind === 'tissue';
 
+// whose people are on board: a pirate in a Union hull is a pirate (flag()). A ship of the player has no such mark, as before: its people belong to who built it
+export const flown = (S) => (S.own && S.own !== 'me' ? { own: S.own } : {});
 // ---- it depends: the captain, the person, who watches, the danger, the orders
 // where each faction leans. save: free, to the next port. exchange: a prisoner, for one of ours. study: the ASI wants to know something. keep: a pilot of the Reach
 export const LEAN = {
