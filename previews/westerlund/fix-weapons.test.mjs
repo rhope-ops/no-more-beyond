@@ -9,6 +9,8 @@ import { Melee, shipOrders } from './melee.js';
 import { autoOrders, fleeOrders } from './play-choice.js';
 import { FieldBattle } from './field-battle.js';
 import { fighter, ready, told } from './play-world.js';
+import { shift } from './field.js';
+import { result } from './game-arena.js';
 import { create, open } from './game-systems.js';
 
 const clone = (s, more = {}) => ({ ...JSON.parse(JSON.stringify(s)), ...more }), ship = (id, more) => clone(SHIPS.find((s) => s.id === id), more);
@@ -81,3 +83,11 @@ test('a shot at a joint can miss it: out of range it goes at the part, a wide sh
   for (const arm of ['rail', 'laser']) { assert.ok(run(6000, { arm }).hurt > 0, `${arm} near by`); assert.equal(run(30000, { arm }).hits, 0, `${arm} from 30 km`); assert.equal(run(6000, { arm, plate: 1e5 }).hits, 0, `${arm} behind plate`); }
   const sum = (o) => [1, 2, 3, 4, 5, 6].reduce((n, seed) => n + run(6000, { seed, ...o }).hurt, 0); assert.ok(sum({ wide: 30 }) < sum({ wide: 1 }) / 2, `${sum({ wide: 30 })} with a wide shot, ${sum({ wide: 1 })} with a good one`);
 });
+
+const melee = (a, c, d, o) => new Melee([clone(R, { owner: 'me', ...a }), clone(R, { owner: 'gfd', ...c })], { ...far, teams: [0, 1], at: [[0, 0], [d, 0]], ...o }), stopped = (S) => { for (const p of S.drives) p.ok = false; };
+test('a crew throws rocks only at a ship that cannot step aside, and a weapon that cannot fire keeps nobody in the fight', () => {
+  const throws = (l) => l.some((o) => o.do === 'rock'); for (const f of [(b) => shipOrders(b, 0).orders, autoOrders]) { const b = melee({ rocks: 3 }, {}, 9000); assert.equal(throws(f(b)), false, 'its drives work'); stopped(b.sides[1]); assert.equal(throws(f(b)), true, 'its drives are out'); const c = melee({ rocks: 3 }, {}, 9000); c.sides[1].anchored = { with: 0, by: 0, strain: 0, len: 9000 }; assert.equal(throws(f(c)), true, 'anchors hold it'); }
+  const bare = (more, d, f = () => {}) => { const b = melee(more, {}, d); for (const p of b.sides[0].P) if (p.arm || p.stock) { p.ok = false; p.stock = 0; } f(b); return b.armed(b.sides[0]); };
+  assert.equal(bare({}, 9000), false); assert.equal(bare({ rocks: 3 }, 9000), false, 'a rock at a ship that moves'); assert.equal(bare({ rocks: 3 }, 9000, (b) => stopped(b.sides[1])), true); assert.equal(bare({ plasma: 2 }, 40000), true, 'it can come nearer'); assert.equal(bare({ plasma: 2 }, 40000, (b) => stopped(b.sides[0])), false, 'too far, and it cannot move'); assert.equal(bare({ gravity: 1 }, 60000, (b) => stopped(b.sides[0])), false); assert.equal(bare({ fighters: 4 }, 9000, (b) => { for (const m of b.sides[0].crew) m.state = 'dead'; }), b0(), 'nobody can fly them'); function b0() { return ['asi', 'cng'].includes(R.fleet); }
+});
+
