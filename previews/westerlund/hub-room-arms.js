@@ -25,7 +25,7 @@ function lane(f) {
   f.at([4.35, 0, -.2], (q) => { q.box(0, 1.2, .1, .7, 1.1, .05, S('#59615e', .5), { b: .015, e: m.worn }); print(q, 'paper', -.16, 1.42, .1255, .24, .33, { turn: .02 }); print(q, 'photo1', .17, 1.5, .1255, .2, .15, { turn: -.05 }); print(q, 'card1', .17, 1.32, .1255, .15, .1, { turn: .04 }); cup(q, .22, 1.02, .2, '#5c7a6a'); q.box(0, 1.0, .19, .66, .02, .16, m.dark, { b: .004 }); for (const s of [-1, 1]) hang(q, -.2 + s * .06, .98, .22, .1, .24, m.cloth('#7d7450'), { n: 1, fold: .02, seed: s }); }, { ry: PI });
 }
 export const BASE = { near: .06, turns: [.45, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], door: { x: 1, z: -1.2 } };
-export const missiles = { ...BASE, L: 11.2, H: 2.8, W: 3.1, F: .5, aisle: -1.2, rest: -1.0, open: -.5, age: .7, eye: [4.9, 1.68, -.85], look: [-2.4, 1.0, -1.5], lens: 50, sky: [.006, .007, .008], gain: 20, lamps: [[-1, 2.4, -1.3], [2.8, 2.4, -1.3]], people: { spot: 8, glow: 1.2, fill: .35 },
+export const missiles = { ...BASE, L: 11.2, H: 2.8, W: 3.1, F: .5, aisle: -1.2, wait: [[0, -1.2, 1.2], [-3.9, -1.2, 1.2], [1.9, -1.2, 1.2]], rest: -1.0, open: -.5, age: .7, eye: [4.9, 1.68, -.85], look: [-2.4, 1.0, -1.5], lens: 50, sky: [.006, .007, .008], gain: 20, lamps: [[-1, 2.4, -1.3], [2.8, 2.4, -1.3]], people: { spot: 8, glow: 1.2, fill: .35 },
   ride: [[1.2, -1.0], [-.1, -1.0], [-1.4, -1.0], [-2.6, -1.0], [-3.8, -1.0]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), posts: [P(-1.5, -1.17, BACK, 'strap'), P(1.0, -1.35, 1.2, 'slate'), P(-4.88, -.9, PI, 'tool')], build: [...[-1, 1].flatMap((s) => [0, 1, 2].map((c) => (f) => rack(f, s, c))), lane] };
 
 // ---------- the railgun: its breech comes through the wall like the end of a bridge girder. Condensers stand behind a cage, slugs come up in a chain
