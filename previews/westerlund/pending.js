@@ -57,8 +57,6 @@ const DESIGNS = [
   q('Violent energy weapons', 'surge-l1', 'Plasma throat', 'Perdition’s Reach. Living muscle holds the throat of the gun, burns, and does not let go.', ['surge-l1'], null, 'y', ['combat', 'Open the films']),
   q('Violent energy weapons', 'surge-l2', 'Joined beam', 'ASI. Many small ships give their light to one line; those that give too much go out.', ['surge-l2'], null, 'y', ['combat', 'Open the films']),
   q('Violent energy weapons', 'surge-a1', 'Late light', 'No More Beyond, with nevenite. Space bends round a dark line, and the light arrives one second later.', ['surge-a1'], null, 'y', ['combat', 'Open the films']),
-  q('Scenes', 'scenes', 'A wall of scales and the dock hall of the campaign, made again', 'Both looked like toys: equal squares, plain blocks and blank panes. Today beside the proposal.', ['scene-drafts']),
-  q('Scenes', 'beam-two', 'A beam that hits a shield in a fight of two ships', 'Today the beam ends inside the shield, short of the hull. In a fight with three or more ships it already ends on the shield and lights it. Left: today. Right: the proposal.', ['beam-two-ships']),
   q(S, 'sounds', 'Are the new sounds heavy enough?', 'Listen in the tab Sounds: New beside Old, and mark each row there. The free recordings are about 203 MB from two websites that you must allow.', [], [['a', 'A Good'], ['b', 'B Use free recordings'], NONE], 'a', ['sounds', 'Open Sounds']),
 ];
 const r = (id, t, o, rec = 'a', w = '') => q(R, id, t, w, [], o.map((x, i) => ['abcd'[i], `${'ABCD'[i]}: ${x}`]), rec);

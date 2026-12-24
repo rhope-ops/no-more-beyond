@@ -1,32 +1,6 @@
 // What waits for a yes of the Maintainer: one line for each picture in stills/pending/<key>.jpg (today on the left, the proposal on the right).
 // key: fleet-set-key of the model. The proposals are drawn only with the switch of draft.js; the model file names the same keys in waits().
 // note: a cost or a doubt, only if there is one
-export const DRAFTS = [
-  // these share parts with models that got their yes on 2026-12-24. Nobody saw them before and after, so they wait
-  { key: 'exu-A-station3', name: 'Four Flags', faction: 'Extrasolar Union', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'exu-B-station3', name: 'Tereshkova', faction: 'Extrasolar Union', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'exu-P-role9', name: 'Leading Hand', faction: 'Extrasolar Union', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'gfd-A-station3', name: 'Capital Roads', faction: 'Golden Federation', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'gfd-R-role6', name: 'Ways and Means', faction: 'Golden Federation', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'gfd-R-role9', name: 'Receiver of Wreck', faction: 'Golden Federation', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-A-ship1', name: 'Odd Job', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-A-station2', name: 'Tally', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-A-station3', name: 'Commons', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-B-craft1', name: 'Bus Stop', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-B-ship3', name: 'Everybody Owns It', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-B-station1', name: 'Breakwater', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-B-station2', name: 'Harbour Wall', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-B-station3', name: 'Drift', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-P-role10', name: 'Everybody Home', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-P-ship1', name: 'Fair Share', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-R-role1', name: 'Not Today', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'spc-R-role4', name: 'Bulk Mail', faction: 'Spacers Guild', was: 'The cargo looks like colored toy blocks: equal boxes in flat colors', now: 'Real, used containers in many sizes, with doors, rods, dirt and old paint' },
-  { key: 'uic-A-station3', name: 'The Commons', faction: 'Ultramarine Interstellar Combine', was: 'The windows are far too large, so the station looks small. Its cargo looks like colored toy blocks', now: 'Decks of normal height behind the large windows, so you see how big the station is. The cargo is real containers' },
-  { key: 'uic-B-station1', name: 'Field Station', faction: 'Ultramarine Interstellar Combine', was: 'The round window at the bow has a few very large panes, so the station looks like a toy', now: 'Decks of normal height behind the round window. This is a small change' },
-  { key: 'xft-A-ship3', name: 'Colonnade', faction: 'Xenoform Threats', was: 'The surface is made of equal bricks or tiles, like building blocks', now: 'Folded scales in many sizes that press against each other, as if the surface grew' },
-  { key: 'xft-A-ship4', name: 'The Long Division', faction: 'Xenoform Threats', was: 'The surface is made of equal bricks or tiles, like building blocks', now: 'Folded scales in many sizes that press against each other, as if the surface grew' },
-  { key: 'xft-A-station1', name: 'Tally of Three', faction: 'Xenoform Threats', was: 'The surface is made of equal bricks or tiles, like building blocks', now: 'Folded scales in many sizes that press against each other, as if the surface grew' },
-  { key: 'xft-A-station3', name: 'City of No One', faction: 'Xenoform Threats', was: 'The surface is made of equal bricks or tiles, like building blocks', now: 'Folded scales in many sizes that press against each other, as if the surface grew' },
-];
+export const DRAFTS = [];
 // The Navy: a lift bay in place of flat doors over each gun (fleet-jsn.js). It costs 10 to 115 % more triangles, so it has no line in the tab. The switch shows it.
 export const ALSO = ['jsn-A-craft1', 'jsn-A-craft2', 'jsn-A-ship1', 'jsn-A-ship2', 'jsn-A-ship3', 'jsn-A-ship4', 'jsn-A-station2', 'jsn-A-station3', 'jsn-B-craft1', 'jsn-B-craft2', 'jsn-B-ship1', 'jsn-B-ship2', 'jsn-B-ship3', 'jsn-B-ship4', 'jsn-B-station1', 'jsn-B-station2'];

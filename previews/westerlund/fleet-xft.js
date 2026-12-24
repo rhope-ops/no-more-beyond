@@ -1,7 +1,6 @@
 // Xenoforms, round 2. Machines that copy themselves and look grown. No window, no engine, no gun, no front. Nobody can read them.
 // A: one small part, repeated and turned by one exact rule. B: smooth plates that follow a shape that is not there.
 // Every size comes from index math, never from chance: the order is exact, and it has no reason.
-import { waits } from './draft.js';
 import { fits } from './gun-fit.js';
 import { ST, SK, DK, lit, rule, hoop, post, slab } from './arms-xft.js';
 import { ARMS } from './arms.js';
@@ -25,7 +24,7 @@ const ponder = (k, at, amp, ph, fn) => k.part('sweep', { at, axis: X, amp, ph, s
 // ---- language A
 const TONE = ['hull2', 'hull2', 'hull2', 'hull', 'hull', 'hull', 'nacre'], tone = (n) => TONE[Math.min(6, n)];
 // a field of blades on +y, m side by side and a in line, in a rectangle w (z) by l (x). The rule sets each height, and each blade falls toward +x
-const field = (k, x, y, z, l, w, a, m, h, o = {}) => { if (!k.old) return grown(k, x, y, z, l, w, a, m, h, tone, o); for (let i = 0; i < a; i++) for (let j = 0; j < m; j++) { const n = rule(i + (o.i || 0)) + rule(j + (o.j || 0)); if (o.skip?.(i, j)) continue; const q = Math.min(l / a, w / m) * .4; post(k, x + ((i + .5) / a - .5) * l, y, z + ((j + .5) / m - .5) * w, q, h * (.2 + n * .2), tone(n + (o.c || 0)), { sx: l / a * .47 / q, sz: w / m * .4 / q, sl: o.sl ?? .5 }); } };
+const field = (k, x, y, z, l, w, a, m, h, o = {}) => grown(k, x, y, z, l, w, a, m, h, tone, o);
 // square frame with blades on its four sides and on its faces
 const frame = (k, x0, x1, R, r, a, m, h, o = {}) => { hoop(k, x0, x1, 4, R, r, 0, 'hull2', ST, { in: 'dark', inMat: DK }); const c = (x0 + x1) / 2, l = x1 - x0, b = R - r; k.radial(4, (q) => { field(q, c, R, 0, l, R * 2, a, m, h, o); const f = o.f || Math.max(2, Math.round(m * (R + r) / 2 / R)); for (const s of o.faces || [1]) q.at(s > 0 ? x1 : x0, r + b / 2, b / 2, (p) => field(p, 0, 0, 0, b, R + r, o.fa || 1, f, h * .4, { c: 1 }), 0, 0, -s * Q); }); };
 // twisted column along x: thin square plates, each turned by the same angle. The rule sets the size
@@ -185,4 +184,3 @@ export const models = {
   },
 };
 fits('xft', models);
-waits(models, ['Aship3', 'Aship4', 'Astation1', 'Astation3']);

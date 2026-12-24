@@ -1,5 +1,4 @@
 // Golden Federation, round 3: one ship for each role. Both languages of the fleet (fleet-gfd.js): plates between brass frames, and rings round one gun
-import { waits } from './draft.js';
 import { fits } from './gun-fit.js';
 import { M } from './kit.js';
 import { medals, veteran } from './draft-mid.js';
@@ -200,6 +199,5 @@ export const roles = {
     k.sensor(1.9, H(1.9) + .01, 0, .16); k.marks.reactor = [-3.2, 0, 0]; k.mod('reactor', 'Reactor', -3.2, 0, 0, .5); k.mir((q) => q.mod('tank', 'Tank', -2.2, 0, .5, .3)); }],
 };
 fits('gfd', { R: roles });
-waits({ R: roles }, ['Rrole6', 'Rrole9']);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean({ R: roles }, { Rrole1: 166, Rrole2: 168, Rrole3: 156, Rrole4: 573, Rrole5: 524, Rrole6: 650, Rrole7: 441, Rrole8: 1394, Rrole9: 656, Rrole10: 2938, Rrole11: 59, Rrole12: 1, Rrole13: 9 });

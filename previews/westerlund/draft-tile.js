@@ -1,4 +1,4 @@
-// The draft of the ceramic tiles of a scale wall (switch: draft.js, scales-c1 and scales-c3). Today all tiles are equal: a white square with a black square in it. Here each tile has its own age, joints, chips and burns, the clamp in the middle is small and dull, and few tiles have an amber mark.
+// The ceramic tiles of a scale wall (scales-c1 and scales-c3). Each tile has its own age, joints, chips and burns, the clamp in the middle is small and dull, and few tiles have an amber mark.
 // Only the paint in the shader changes. vS: a number of the tile, vT: the place on the tile from -1 to 1
 export const TILE = `{vec2 p=vT;float a=fract(vS*37.1),b=fract(vS*91.7),c=fract(vS*53.3),w=length(fwidth(p));vec3 body=vec3(.50,.50,.47);
 float amber=step(diffuseColor.b*2.,diffuseColor.r),mid=step(max(abs(p.x),abs(p.y)),.36);
