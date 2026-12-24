@@ -114,6 +114,8 @@ function haul(w, my, x, p, H, c) {
 
 // ---------- own ships with an order. H.ships: { ship: 'guard' | 'haul' }, H.to: { ship: the other own place of a haul }
 // guard: it flies to its station and stays there. haul: it brings what this place has to spare to the other place, and comes back with what is missing here. It really flies, and the jumps use nevenite of the ship or of the store
+const WORTH = 2; // a haul through gates starts when its load is worth this many times the tolls, or when the other place misses something in it
+const tolls2 = (w, x, S, to) => { const q = way(w, S, to); return q.no ? 0 : sum(q.gates || [], ([a, b]) => pass(w, x, a, b).toll || 0) * 2; }; // there and back
 const tanked = (w, x, s, to, from) => { const q = way(w, w.ships[s], to); if (q.no) return null; const need = Math.ceil(q.kg), own = w.ships[s].hold.nevenite || 0, more = need - own; if (more > 0 && !(w.places[from]?.own === 'me' && (w.places[from].store.nevenite || 0) >= more && x.use(from, 'nevenite', more, 'jump'))) return null; const kg = Math.min(own, need); if (kg > 0) x.use(s, 'nevenite', kg, 'jump'); return Math.max(1, Math.ceil(q.days)); };
 // a ship with an order starts. Gives the days, or in words why it stays: then nothing is paid and nothing is burned
 function starts(w, x, H, s, to) { const q = way(w, w.ships[s], to); if (q.no) return `there is no way. ${q.no}`;
@@ -123,9 +125,10 @@ function starts(w, x, H, s, to) { const q = way(w, w.ships[s], to); if (q.no) re
 const stays = (H) => (plain(H.stuck) ? H.stuck : (H.stuck = {})), calledOff = (H, s) => { delete H.ships?.[s]; delete H.to?.[s]; if (plain(H.stuck)) delete H.stuck[s]; };
 const ordered = (w, H, what) => Object.keys(H.ships || {}).filter((s) => H.ships[s] === what && w.ships[s]?.own === 'me' && w.ships[s].state === 'fit' && s !== w.me.ship);
 const onGuard = (w, p, H) => ordered(w, H, 'guard').filter((s) => w.ships[s].at === p);
-function load2(w, x, s, a, b, all) { // from the place a into the ship for the place b. all: also goods that b does not miss
+function load2(w, x, s, a, b, all, dry = false) { // from the place a into the ship for the place b. all: also goods that b does not miss. dry: nothing moves; gives { cr: the usual price of the load, need: something in it is missing there }
   const S = w.ships[s], A = the(w.sys.holdings, a), B = the(w.sys.holdings, b), ca = read(A), cb = read(B), keep = keeps(A, ca), miss = Object.fromEntries(lacks(w, b, B, cb)); let free1 = Math.max(0, KINDS[B.what].store - sum(Object.values(w.places[b].store), (n) => n)), kg = 0;
   const l = goods(w.places[a].store).filter(([g]) => g !== 'nevenite' && BASE[g]).map(([g, n]) => [g, Math.min(n - (keep[g] || 0), all ? Infinity : miss[g] || 0)]).filter(([, n]) => n > 1).sort((q, r) => (miss[r[0]] ? 1 : 0) - (miss[q[0]] ? 1 : 0) || BASE[r[0]] - BASE[q[0]] || (q[0] < r[0] ? -1 : 1));
+  if (dry) { let r = Math.max(0, room(S)), cr = 0, need = false; for (const [g, n] of l) { const m = Math.min(n, free1, r); if (m > 1) { free1 -= m; r -= m; cr += m * BASE[g]; need ||= !!miss[g]; } } return { cr, need }; }
   for (const [g, n] of l) { const m = Math.min(n, free1, Math.max(0, room(S))); if (m > 1 && x.move(a, s, g, m)) { free1 -= m; kg += m; } } return kg;
 }
 function errand(w, my, x, p, H, s) {
@@ -133,6 +136,8 @@ function errand(w, my, x, p, H, s) {
   if (S.at == null || S.state !== 'fit') return; const fly2 = (b) => { const d = starts(w, x, H, s, b), l = stays(H); if (typeof d === 'string') { if (!l[s]) tell(w, my, p, `${S.name || 'A ship'} stays at ${w.places[S.at]?.name || 'its place'}: ${d}`); l[s] = d; return; } delete l[s]; x.go(s, b, d); };
   if (S.at !== p && S.at !== to) return fly2(p); if (what === 'guard') { delete stays(H)[s]; return; }
   const end = S.at === p ? to : p; for (const [g, kg] of goods(S.hold)) { if (g === 'nevenite') continue; const n = Math.min(kg - (x.ask('supply', 'tank', { ship: s })?.[g] || 0), KINDS[the(my, S.at).what].store - sum(Object.values(w.places[S.at].store), (q) => q)); if (n > 1) x.move(s, S.at, g, n); }
+  if (S.at === p) { const l = load2(w, x, s, p, end, true, true), toll = tolls2(w, x, S, end);
+    if (toll && l.cr > 0 && !l.need && l.cr < toll * WORTH) { const L = stays(H); if (!L[s]) tell(w, my, p, `${S.name || 'A ship'} waits for more goods: this load is worth ${Math.round(l.cr)} credits, and the gates ask for ${toll} credits there and back.`); L[s] = 'It waits for more goods.'; return; } }
   const kg = load2(w, x, s, S.at, end, S.at === p); if (kg > 1 || S.at !== p) fly2(end); // it waits here until there is something to bring
 }
 
@@ -213,8 +218,8 @@ export default whole({
       for (const q in my.H) calledOff(my.H[q], ship);
       if (what === null) return { ok: true, ship, what, said: 'It has no order from this place.' };
       if (S.at != null && S.at !== place && way(w, S, place).no) return no('There is no way from the ship to this place.');
-      (H.ships ??= {})[ship] = what; if (b) (H.to ??= {})[ship] = b; errand(w, my, x, place, H, ship); const there = w.ships[ship].at === place, why = stays(H)[ship];
-      return { ok: true, ship, what, said: why ? `It has the order, but it stays for now: ${why}` : what === 'guard' ? (there ? 'It guards this place. Fewer raiders come.' : 'It flies there. Then it guards the place.') : `It flies between ${w.places[place].name} and ${w.places[b].name}, when there is something to bring.` };
+      (H.ships ??= {})[ship] = what; if (b) (H.to ??= {})[ship] = b; const fee = b ? tolls2(w, x, { ...S, at: place }, b) : 0; errand(w, my, x, place, H, ship); const there = w.ships[ship].at === place, why = stays(H)[ship];
+      return { ok: true, ship, what, said: why ? `It has the order, but it stays for now: ${why}` : what === 'guard' ? (there ? 'It guards this place. Fewer raiders come.' : 'It flies there. Then it guards the place.') : `It flies between ${w.places[place].name} and ${w.places[b].name}, when there is something to bring.${fee ? ` The gates on the way ask for ${fee} credits there and back.` : ''}` };
     },
   },
   asks: { mine: (w, my) => Object.keys(my.H), what: (w, my, { place }) => { const H = the(my, place); return H ? { what: H.what, hp: H.hp, flag: H.flag, people: read(H).n } : null; } },

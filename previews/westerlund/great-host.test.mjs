@@ -1,4 +1,5 @@
 // Block G of docs/tasks/westerlund-takeover.md: the great war on the real modules. Run: node --test great-host.test.mjs
+import { markHot, ensureDeals } from './pirates-deals.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js';
@@ -112,6 +113,10 @@ test('G3: no goods without pay, and the pay is the price of the port', () => {
   const o = setup(1), { g, w, x } = o; x.make(w.me.ship, 'supplies', 1e5); const S = w.ships[w.me.ship], kg = S.hold.supplies, m = w.money.me, purse = w.money.exu; assert.ok(x.pay('exu', null, purse - 3, 'test'));
   const r = deliver(o, 'supplies', 9e4); assert.equal(r.ok, false, 'an empty purse gets nothing'); assert.match(r.why, /pay|money/); assert.equal(S.hold.supplies, kg); assert.equal(w.money.me, m); assert.ok(x.pay(null, 'exu', 1e6, 'test'));
   const price = g.ask('trade', 'quote', { at: o.rally, good: 'supplies', kg: -9e4 }), y = deliver(o, 'supplies', 9e4); assert.ok(y.ok, y.why); assert.ok(price > 0); assert.equal(y.pay, price); assert.equal(w.money.me, m + price); assert.equal(S.hold.supplies, kg - 9e4); assert.ok(g.balance() < 1e-9); assert.equal(deliver(o, 'supplies', 1e9).ok, false);
+});
+test('G3: stolen cargo is no gift: the port asks for papers, and clean cargo beside it is taken', () => {
+  const o = setup(1), { g, w, x } = o, s = w.me.ship; x.use(s, 'supplies', w.ships[s].hold.supplies || 0, 'test'); x.make(s, 'supplies', 6e4, 'test'); markHot(ensureDeals(w.sys.pirates), s, 'supplies', 'exu', 5e4); const m = w.money.me, r = deliver(o, 'supplies', 2e4); assert.equal(r.ok, false); assert.match(r.why, /stolen/); assert.equal(w.money.me, m); assert.equal(w.ships[s].hold.supplies, 6e4);
+  const y = deliver(o, 'supplies', 5000); assert.ok(y.ok, y.why);
 });
 test('G3: small loads inside the limit of the port are paid and buy no trust', () => {
   const o = setup(1), { g, w, x } = o; x.make(w.me.ship, 'supplies', 2e5); const s0 = liked(o), m = w.money.me; let pay = 0; assert.ok(g.ask('trade', 'lot', { at: o.rally, good: 'supplies' }) > 30 * 5000);

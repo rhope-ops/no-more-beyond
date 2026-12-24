@@ -113,6 +113,8 @@ export default {
       if (!((w.ships[s]?.hold[r.good] || 0) >= r.kg)) return { ok: false, why: `Your ship does not carry ${r.kg} kg of ${r.good}.` };
       const lot = w.sys.trade ? x.ask('trade', 'lot', { at: r.to, good: r.good }) : Infinity; // one limit for a day, with all other trade there
       if (!(lot >= r.kg)) return { ok: false, why: lot >= 1 ? `They take only ${Math.floor(lot)} kg more of it today.` : 'They take no more of it today.' };
+      const hot = Object.entries(x.ask('pirates', 'hot', { ship: s, good: r.good })?.owners || {}).reduce((n, [f, k]) => n + (C.fs.includes(f) ? k : 0), 0); // the same papers as for a sale (deal() in join-economy.js)
+      if (w.ships[s].hold[r.good] - hot < r.kg) return { ok: false, why: 'This cargo is stolen, and the port asks for papers.' };
       const pay = w.sys.trade ? x.ask('trade', 'quote', { at: r.to, good: r.good, kg: -r.kg }) : 0; // a world without trade has no prices
       if (w.sys.trade && !(pay > 0)) return { ok: false, why: 'They pay nothing for this load now.' };
       if (pay > 0 && !x.pay(r.f, 'me', pay, 'supply')) return { ok: false, why: 'They have no money for it now.' };
