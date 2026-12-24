@@ -61,6 +61,24 @@ export default {
   start: () => fresh(),
   step(w, my, x) {
     wake(w, my);
+    if (my.settling) {
+      const q = my.settling, s = w.ships[q.ship];
+      if (!s || w.me.ship !== q.ship || s.at !== q.port) delete my.settling;
+      else {
+        if (!welcome(w, s.at)) {
+          const alt = harbour(w, s.at, (p) => p !== s.at) || harbourAll(w, s.at).find((p) => p !== s.at && D.lives(who(w, my), w.places[p].own)) || harbourAll(w, s.at).find((p) => p !== s.at);
+          if (alt) {
+            x.halt(q.ship, alt);
+            q.port = alt;
+            if (!welcome(w, alt)) {
+              const f = w.places[alt]?.own;
+              if (f) feel(w, x, f, Math.max(0, -5 - (w.standing[f < 'me' ? `${f}|me` : `me|${f}`] || 0)), 'your work for them', { do: 'favor', of: f, seen: [f] });
+            }
+          }
+        }
+        if (w.day >= q.until) delete my.settling;
+      }
+    }
     for (const c of my.calls.filter((q) => w.day > q.until)) { const s = skyOf(w, c.hex, { day: c.day }), r = R.fate(s, { boat: R.pod('call', c.f, Math.max(2, c.n), Array.from({ length: c.n }, (_, i) => ({ i, kind: KIND[c.f] || 'person', hurt: false }))), f: c.f, people: c.n, id: c.hex, trap: false }); if (r.by && r.end !== 'dead') x.say('rescued', { who: c.f, by: r.by, fee: r.cr || 0, end: r.end }); if (my.signs[c.hex]) x.say('call.passed', { at: c.hex, ship: c.ship || null, f: c.f }); }
     my.lent = my.lent.filter((s) => w.ships[s]); my.calls = my.calls.filter((q) => w.day <= q.until); for (const k in my.signs) if (!my.calls.some((c) => c.hex === k) && hexAt(w, w.me.ship) !== k) delete my.signs[k];
   },
@@ -90,7 +108,7 @@ export default {
       const c = wake(w, my).call; if (!c) return { ok: false, why: 'You are not in a pod.' }; const l = ways(w, my), o = id && !c.r.pirate /* whatever the player says to a thief */ ? l.find((q) => q.id === id) : best(w, l) || l.find((q) => q.sure && !q.cr); if (!o) return { ok: false, why: 'This way is not open.' }; let boss = null; const P = who(w, my), r = c.r, Q = R.take(P, r, o.id, { seed: `${w.seed}/${c.day}` }), paid = P.cr - Q.cr, to = r.pirate ? 'pir' : r.by;
       if (paid > 0) x.pay('me', to, paid, 'rescue'); for (const d of Q.debts) owe(my, d.to, d.cr); for (const f in Q.stand) if (Q.stand[f] !== P.stand[f]) feel(w, x, f, Math.round((Q.stand[f] - P.stand[f]) * 100), 'after a rescue', Q.deeds.at(-1)); if (Q.faction !== P.faction) { my.body = Q.kind; x.set('me', { faction: Q.faction }); x.say('converted', { faction: Q.faction, body: Q.kind }); }
       const port = w.places[Q.site]?.own !== 'me' && (welcome(w, Q.site) || w.places[Q.site]?.own === w.me.faction) ? Q.site : harbour(w, Q.site) || harbour(w, c.at) || fits(w, my, c.at) || r.refuge, work = Q.faction !== P.faction ? 0 : R.start({ ...Q, ship: null })[0].id === 'work' ? R.start({ ...Q, ship: null })[0].days : R.start({ ...Q, ship: null }).find((q) => q.id === 'work').days, days = Math.round(Q.day - P.day + work), s = newShip(x, port); if (!welcome(w, port)) { const f = w.places[port]?.own; if (f) { feel(w, x, f, Math.max(0, -5 - (w.standing[f < 'me' ? `${f}|me` : `me|${f}`] || 0)), 'your work for them', { do: 'favor', of: f, seen: [f] }); if (!c.tale && Q.faction === P.faction && D.lives(P, f)) { my.body = P.kind; x.set('me', { faction: f }); x.say('employer', { faction: f }); boss = f; } } } /* no port in this star system takes the player: then those who took them in are the new employer */ x.make(s, 'nevenite', START.nevenite / 2, 'loan'); if (work) my.lent.push(s); if (work) owe(my, w.places[port].own, START.nevenite / 2 * FUEL); /* the ship is on loan and paid with work, what is in its tank is owed */ x.set('me', { ship: s });
-      const n = (f) => r.fates.filter((q) => q === f).length; x.say('rescued', { who: 'me', by: r.by, fee: paid, end: r.end }); my.losses = Q.losses; my.done++; my.call = null; my.group = null; return { ok: true, days, end: r.end, home: n('home'), dead: n('dead'), taken: n('taken'), said: `${r.pirate ? 'The ship was stolen, and so are your credits.' : paid ? `They took ${paid} credits.` : 'They took nothing.'} ${o.says}. ${work ? `You work ${work} days, and then you fly a small ship on loan.` : 'Your new people give you a ship.'}${boss ? ` You work for ${NAMES[boss]} from now on.` : ''}` };
+      const n = (f) => r.fates.filter((q) => q === f).length; x.say('rescued', { who: 'me', by: r.by, fee: paid, end: r.end }); my.losses = Q.losses; my.done++; my.call = null; my.group = null; if (days > 0) my.settling = { ship: s, port, until: w.day + days }; return { ok: true, days, end: r.end, home: n('home'), dead: n('dead'), taken: n('taken'), said: `${r.pirate ? 'The ship was stolen, and so are your credits.' : paid ? `They took ${paid} credits.` : 'They took nothing.'} ${o.says}. ${work ? `You work ${work} days, and then you fly a small ship on loan.` : 'Your new people give you a ship.'}${boss ? ` You work for ${NAMES[boss]} from now on.` : ''}` };
     },
     // no to this offer. Somebody else comes, or the last finder at the end of the air
     refuse(w, my, x) { const c = wake(w, my).call; if (!c) return { ok: false, why: 'You are not in a pod.' }; if (!c.r.ask || c.r.asleep) return { ok: false, why: 'They do not ask you.' }; void x; c.no.push(c.r.day); plan(w, my); return { ok: true, said: 'They go on. You wait.' }; },
