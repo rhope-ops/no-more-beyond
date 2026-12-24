@@ -186,8 +186,9 @@ function aiStep(w, my, x) {
   my.ai = (my.ai || []).filter((j) => w.ships[j.ship]?.state === 'wreck' && w.ships[j.ship].own !== 'me' && w.ships[j.by]?.state === 'fit' && !isHeld(w, my, j.ship));
   for (const j of [...my.ai]) {
     const B = w.ships[j.by]; if (w.day < j.due || B.at == null) continue; my.ai.splice(my.ai.indexOf(j), 1); if (!here(j.by, j.ship)) continue;
+    const xkg = w.ships[j.ship]?.hold?.xenotech || 0; if (xkg > 0) { const take = Math.min(xkg, left(B, 'xenotech')); if (take > 0) x.move(j.ship, j.by, 'xenotech', take); }
     const rec = my.wrecks[j.ship] || peek(w, my, j.ship), hull = Math.max(0, Math.min(rec.hull || 0, j.left ?? Infinity)), kg = Math.floor(Math.min(left(B, 'plate'), hull)); if (kg > 1) { x.make(j.by, 'plate', kg, 'wreck'); const L = ledger(w, my, j.ship); L.hull = Math.max(0, hull - kg); /* no `last`: the player and the war find it as before */ }
-    if ((my.wrecks[j.ship]?.hull ?? rec.hull) <= 1) { x.scrap(j.ship); delete my.wrecks[j.ship]; }
+    if ((my.wrecks[j.ship]?.hull ?? rec.hull) <= 1 && !(w.ships[j.ship]?.hold?.xenotech > 0)) { x.scrap(j.ship); delete my.wrecks[j.ship]; }
   }
   const busy = new Set(my.ai.map((j) => j.by)), free = [];
   for (const s of helpers(w)) {
@@ -195,9 +196,9 @@ function aiStep(w, my, x) {
     if (here(s, H)) { for (const [g, kg] of load) x.move(s, H, g, kg); if (S.at !== H) { x.go(s, H, 0); continue; } free.push(s); continue; }
     if (load.length || S.wear > .5) { const d = days(S.at, H); if (d != null) x.go(s, H, Math.max(1, d)); continue; } free.push(s);
   }
-  const taken = new Set(my.ai.map((j) => j.ship)), wrecks = Object.keys(w.ships).filter((s) => { const S = w.ships[s]; return S.state === 'wreck' && S.own !== 'me' && S.own !== 'xft' && S.at != null && !taken.has(s) && !isHeld(w, my, s) && hexAt(w, s); });
+  const taken = new Set(my.ai.map((j) => j.ship)), wrecks = Object.keys(w.ships).filter((s) => { const S = w.ships[s]; return S.state === 'wreck' && S.own !== 'me' && S.at != null && !taken.has(s) && !isHeld(w, my, s) && hexAt(w, s); });
   for (const s of wrecks) {
-    if (my.ai.length >= FLEET.most || !free.length) break; const k = hexAt(w, s), y = k.split('.')[0], l = free.filter((q) => hexAt(w, q).split('.')[0] === y); if (!l.length) continue; const rec = peek(w, my, s); if (!(rec.hull > 1)) continue;
+    if (my.ai.length >= FLEET.most || !free.length) break; const k = hexAt(w, s), y = k.split('.')[0], l = free.filter((q) => hexAt(w, q).split('.')[0] === y); if (!l.length) continue; const rec = peek(w, my, s); if (!(rec.hull > 1) && !(w.ships[s].hold?.xenotech > 0)) continue;
     const q = l.sort((a, b) => apart(hexAt(w, a), k) - apart(hexAt(w, b), k) || (a < b ? -1 : 1))[0], d = here(q, s) ? 0 : days(w.ships[q].at, w.ships[s].at); if (d == null) continue; if (d) x.go(q, w.ships[s].at, d); free.splice(free.indexOf(q), 1); my.ai.push({ ship: s, by: q, due: w.day + d + FLEET.work, left: Math.round(rec.hull) });
   }
   for (const s of free) { const S = w.ships[s], H = homeOf(w, x, S.own), d = S.at != null && S.at !== H ? days(S.at, H) : 0; if (d) x.go(s, H, d); } // nothing to do: home

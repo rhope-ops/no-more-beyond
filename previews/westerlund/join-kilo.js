@@ -88,7 +88,7 @@ const garrison = (w, my, k) => { const s = my.strikes.find((q) => q.k === k.id &
 const aim = (k, f) => (k.by === f && k.f !== f ? 'retake' : RULES[f] || null);
 const would = (w, my, f, k) => { const a = aim(k, f); return a && k.f !== f && k.hex && k.rest <= w.day && !my.strikes.some((s) => s.k === k.id && s.phase !== 'back' && s.phase !== 'stay') && (a === 'retake' || (a === 'take' ? ready(k) && !holds(my, f) : rel(w, f, k.f) === 'war')); };
 // whole fleets that wait at home, never a part of one and never one with orders: the war waits for each ship of a fleet
-function crew(w, f, H) { const ok = new Set(able(w, f, H)), out = []; for (const m of Object.values(w.sys.war?.fleets || {})) if (m.f === f && m.task === 'home' && m.at === H && m.ships.length && m.ships.every((s) => ok.has(s)) && out.length + m.ships.length <= STRIKE.most) out.push(...m.ships); return out; }
+function crew(w, f, H) { const ok = new Set(able(w, f, H)), out = []; for (const m of Object.values(w.sys.war?.fleets || {})) if (m.f === f && !m.sov && m.task === 'home' && m.at === H && m.ships.length && m.ships.every((s) => ok.has(s)) && out.length + m.ships.length <= STRIKE.most) out.push(...m.ships); return out; }
 function launch(w, my, x, f, k, bold = 0) {
   const H = home(w, f); if (!H || my.strikes.some((s) => s.f === f)) return false; const ships = crew(w, f, H), G = garrison(w, my, k), S = x.ask('war', 'works', { at: home(w, k.f) }), door = k.door > w.day; if (ships.length < STRIKE.least) return false;
   const p = (G.length ? forecast(force(w, f, ships), force(w, k.f, G)) : 1) * (door || k.f !== k.by ? 1 : 1 - .08 * (S?.fort || 0) * (S?.hp ?? 1)); if (p + bold < (STYLE[f].courage ?? .6) - .1) return false;
@@ -200,6 +200,7 @@ export default {
     'ship.lost'(w, my, x, e) { delete my.freight[e.ship]; }, 'ship.taken'(w, my, x, e) { delete my.freight[e.ship]; },
     'kilo.taken'(w, my, x, e) { if (e.holder === 'asi' && my.deal?.id === e.id && my.deal.until >= w.day) { x.pay('asi', 'me', Math.min(PRICE.hijack, w.money.asi || 0), 'kilo'); if (!heads(x, 'asi')) x.stand('me', 'asi', 15, 'kilo'); have(my, x, my.ks[e.id]); my.deal = null; } },
     dock(w, my, x, e) { const f = w.places[e.at]?.own; if (e.ship !== w.me.ship || !f || !welcome(w, e.at)) return; for (const k of live(my)) if (!loud(k) && my.known[k.id] == null && my.seen[f]?.[k.id] && x.r() < .3) { my.known[k.id] = { day: w.day, stage: my.seen[f][k.id], state: 'build', way: null, lacks: null, hull: null, from: f }; news(w, my, k, 'rumour'); } },
+    'xeno.strike'(w, my, x, e) { const h = e.hex || (e.place && w.places[e.place]?.hex); if (!h) return; const fld = fieldOf(h); for (const k of live(my)) if (k.state === 'run' && k.hex && fieldOf(k.hex) === fld) harm(w, my, x, k, STRIKE.hull * .35, 'xft'); },
   },
   acts: Object.fromEntries(Object.entries(ACTS).map(([n, f]) => [n, (w, my, x, o) => (w.sys.me?.meet ? FIRST : f(w, my, x, o || {}))])),
   asks: {
@@ -207,6 +208,7 @@ export default {
     of: (w, my, { f }) => { const k = my.ks && (holds(my, f) || Object.values(my.ks).find((q) => q.f === f && q.state === 'done')); return k ? { id: k.id, by: k.by, f: k.f, state: k.state, stage: k.stage, hull: k.hp, hex: k.hex, way: k.state === 'done' ? 1 : round(k.t / k.need) } : null; },
     wants: (w, my, { f }) => { const k = holds(my, f); return k ? Object.fromEntries((k.state === 'run' ? Object.entries(KILO[k.by].run).map(([g, n]) => [g, n * STEP]) : Object.keys(KILO[k.by].bill).map((g) => [g, Math.max(0, part(k, g) - (k.got[g] || 0) - (k.pre[g] || 0))])).filter(([g, n]) => n > 0 && g !== 'people')) : null; },
     words: (w, my, { f, what }) => WORDS[f]?.[what] ?? null, ally: (w, my) => my.ally, found: (w, my) => my.found.map((q) => ({ ...q })), aims: (w, my, { f }) => live(my).filter((k) => would(w, my, f, k)).map((k) => ({ id: k.id, at: k.hex, aim: aim(k, f) })),
+    running: (w, my) => live(my).filter((k) => k.state === 'run').map((k) => ({ id: k.id, f: k.f, hex: k.hex, place: home(w, k.f) })),
   },
   // only what the player may know: no need of the good days, no truth of a lead, no secret stage
   view(w, my) {
