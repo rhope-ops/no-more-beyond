@@ -1,11 +1,11 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 4:05 PM Central';
+export const AS_OF = 'December 24, 4:20 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The two smaller sizes, the capital and the colony follow its form.'],
-    ['New outposts for No More Beyond', 'work', 'Three proposals in the form of the tower are in work. No picture yet.'],
+    ['New outposts for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
     ['The same new look for 24 more models that share parts', 'work', 'You said Yes. They go into the tab Ships and the game next.'],
     ['Serious guns for Receiver of Wreck, no toys', 'work', 'Golden Federation.'],
@@ -56,7 +56,7 @@ export const ORDERS = [
     ['One campaign from start to end', 'next', 'The texts of nine campaigns are written.'],
   ]],
   ['Direction of the game', [
-    ['Limits that make the game feel like the age of sail', 'work', 'Nine ideas are found. Test players try the best five now. You get one list with at most eight.'],
+    ['Limits that make the game feel like the age of sail', 'you', 'The study is finished. Six limits stand in Pending Approval, best first. Nothing goes into the game before your Yes.'],
     ['The guided tour with a rating after each event', 'next', 'The last thing before new features, as you said.'],
     ['Music at knife range must sound more serious', 'next', ''],
     ['Heavy sounds: launch, siege and laser were only Maybe', 'next', ''],
