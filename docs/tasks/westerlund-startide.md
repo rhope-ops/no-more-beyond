@@ -7,26 +7,27 @@ The Maintainer, 2026-12-24, 4:48 PM Central: "1-5 sounds good. let's make the St
 **Designs.** 1: one true tide and one forecast with an error for each source (simplest). 2: a tide on each way between two places. 3: a field that flows through the hexes. **Choice: 1.** It gives the choice with one number for each star; 2 and 3 need a map that the player must study.
 
 **The rule**
-- Each star has one Startide. It runs out from the star or in to it. A jump with it takes 1 day, across it 2, against it 4. All ships obey it: fleets, convoys, pirates, news.
-- It turns after 12 to 40 days. About one turn in five is a slip: it comes much too early or too late. The course comes from the seed of the world; nobody can change it.
-- The player always sees the tide of now at the place where they are. What comes next is only a forecast: a day, and how sure its owner says it is.
+- One Startide for the whole region. It runs out from the stars or in to them, and it reaches each star some days after the last one. So news from one star says something about the next.
+- It turns after 12 to 40 days. About one turn in five is a slip: much too early or too late. The course is a hash of the world's seed (never the shared dice), so nothing is saved but the forecasts that the player has.
+- A jump with it takes 1 day, across it 2, against it 4, by the angle to the star (limit .38; about a third of the ways each). The days of each jump are set when that jump begins, so a turn on the way counts. The page says "about N days".
+- One function `legDays(world, from, to, day)` for four movers: player, fleets, convoys, pirates. A slow leg is flown slowly, and the rest at each stop stays at least 1 day, so ships can still be met. News, tugs and kilo strikes stay at 2 days a jump: small couriers. Cost and price of a convoy keep the number of jumps; only its days follow the tide. Last days of deliveries get the days of the worst tide.
+- The player sees the tide of now where they are. Another star shows "unknown" and 2 days a jump, until there is news.
 
-**Who knows what**
+**Who knows what. Each faction also sends its fleets by its own forecast, so the player can see who understands it.**
 | Who | Forecast |
 |---|---|
-| Xenoforms | They always move with it and say nothing. Who sees where they go, sees the tide |
-| No More Beyond | Each date is right, slips too. They give no reason. Only a captain with their trust gets a date |
-| Perdition's Reach | The best understanding: this turn and the next, almost always right, slips too. They know why; they speak of it as of a living thing |
-| ASI | Exact to the day when the tide is regular, wrong at each slip, and always "certain" |
-| Spacers Guild | Good near their own ports, weak far away |
-| Navy, Union, UIC, Golden Federation, The Congress | Charts, from fair to poor, each with its own habit of error |
+| Xenoforms | They arrive with the tide and leave with it on a real way, and say nothing. Who sees where they go, sees the tide |
+| No More Beyond | Each date is right, slips too. They give no reason. A captain gets one date at a time, only with an office or their high trust; the start background is not enough |
+| Perdition's Reach | The best understanding: this turn and the next, almost always right. Their raids come with the tide. They speak of it as of a living thing |
+| ASI, and The Congress less exactly | They compute: exact when the tide is regular, wrong at each slip. The ASI is always "certain" |
+| All others | Charts with one error each: Spacers Guild good near their ports, Navy and Union fair, UIC and Golden Federation poor |
 | A seasoned human on board | Feels a turn 1 to 3 days before, a slip too. Cyborgs feel less, robots nothing |
 
-- Stations sell the forecast of their owner. It has a date and gets old. The ship's log keeps each forecast and what came true, so the player learns whom to believe.
+- Stations sell the forecast of their owner as one more kind of news in the dock offer (branch names). It has a date and gets old. The log keeps each forecast and what came true.
 - Origin: people believe that the Demiurges left it. The game never confirms it, and never says how No More Beyond knows.
 
-**What can go wrong.** No More Beyond becomes too strong (their fleets already win; measure wars with and without). The player waits all the time (then a wait must cost: food, pay, prices). Too many forecasts on the screen (one line at the place, the rest in the log). Old saves: a world without a tide gets one from its seed.
+**What can go wrong.** A faction becomes too strong: no faction gains more than 15 % of its wins or ports, No More Beyond first. The player waits all the time: a wait costs food, pay and prices. Old saves: ships on their way keep their day of arrival; the memory of `trade.hops` is emptied once, and only that. The true next turn never goes to the page (secrets test).
 
-**Test before the build** (6 worlds, 730 days, same players as the study): waiting wins sometimes and never always; a player who buys forecasts beats one who does not by more than the price; the days with nothing to do do not grow; wars end as before within the noise. A failure goes back to the Maintainer with numbers.
+**Test before the build** (6 worlds, 730 days, the players of the study): waiting wins sometimes and never always; a player who buys forecasts beats one who does not by more than the price; the days with nothing to do do not grow. A failure goes back to the Maintainer with numbers.
 
-**Order of all five:** 1 Give up and prizes; 3 Startide; 4 Star side or dark side; 2 Blockade; 5 Old orders. Code starts on the joined round-3 repairs, not before.
+**Order of all five:** 1 Give up and prizes; 3 Startide; 4 Star side or dark side; 2 Blockade; 5 Old orders. Code starts on the joined round-3 repairs, not before. Fresh review of the first text, 2026-12-24: 5 MAJOR, all repaired here.
