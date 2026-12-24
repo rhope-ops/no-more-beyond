@@ -4,11 +4,11 @@
 //         tank { ship } kg that the tanks hold · price { ammo } { credits, kg, lines } or null · state { ship } { share: { supplies, … } 0 to 1, empty: [goods], slow } slow: how many times longer a trip takes · ammo { ship } { missiles, slugs } in the hold, in shots · day { } { kg, credits } of all stores that one day of flight uses
 //   says: stores { ship, good, level }: 40, 20 or 0% are left · tug { ship, credits }
 // An empty store makes everything worse, and nothing of it kills. Only the ship that the player flies uses its stores: another one lies in its port
-import { STORES, NAME, DAYS, use, tanks, load, make, STEPS, MISSILE, HEAVY, ARMS } from './eco-supply.js';
+import { STORES, NAME, DAYS, use, tanks, load, make, STEPS, MISSILE, HEAVY, ARMS, DEMIURGE } from './eco-supply.js';
 import { BASE } from './eco-data.js';
 import { cls } from './game-map.js';
 import { HULLS } from './intel-data.js';
-import { welcome, FIRST } from './game-me.js';
+import { welcome, FIRST, room } from './game-me.js';
 import { dataOf, designOf, LOAN } from './join-yard.js';
 import { PARTS } from './parts.js';
 import { whole, plain, num } from './join-safe.js';
@@ -26,7 +26,7 @@ const day = (w, x, id, moves) => { const S = w.ships[id]; return use({ ...facts(
 // the first ship, a loan and the ship of an old save get full tanks one time. A ship that is bought or taken comes empty: else each one would be free goods. The flag stays
 function first(w, my, x, id, full = false) { if (my.ships[id]) return; my.ships[id] = 1; const T = tank(w, id), S = w.ships[id]; if (!full && w.day && !S.tags?.includes(LOAN)) return; for (const g in T) { const n = T[g] - (S.hold[g] || 0); if (n > 0) x.make(id, g, n, 'with the ship'); } }
 const share = (S, T, g) => (T[g] ? Math.min(1, (S.hold[g] || 0) / T[g]) : 1);
-export const empty = (w, id) => { const S = w.ships[id], T = tank(w, id); return S ? STORES.filter((g) => T[g] > 0 && !((S.hold[g] || 0) > 0)) : []; };
+export const empty = (w, id, x = null) => { const S = w.ships[id], T = tank(w, id), eats = x ? (x.ask('crew', 'food', { ship: id }) ?? 1) > 0 : true; return S ? STORES.filter((g) => T[g] > 0 && (g !== 'food' || eats) && !((S.hold[g] || 0) > 0)) : []; };
 
 // ---------- a port. All stores of the owner count, not only this place
 const stores = (w, at) => { const own = w.places[at].own; return own === 'free' ? [at] : Object.keys(w.places).filter((p) => w.places[p].own === own).sort((a, b) => (a !== at) - (b !== at)); }, there = (w, l, g) => l.reduce((n, p) => n + (w.places[p].store[g] || 0), 0);
@@ -45,30 +45,44 @@ const take = (w, x, l, g, kg, to) => { for (const p of l) { const n = Math.min(k
 // ---------- help. The goods come from the smugglers of the free ports, who sell to everybody
 const bill = (w, my, x) => { const S = mine(w), T = tank(w, w.me.ship), u = use({ ...facts(S), food: x.ask('crew', 'food', { ship: w.me.ship }) ?? null }), kg = {}; for (const g of STORES) { const n = Math.min(u[g] * TUG.days, T[g] - (S.hold[g] || 0)); if (n > 0) kg[g] = n; } return { kg, credits: Math.ceil(Math.max(TUG.least, TUG.times * Object.entries(kg).reduce((n, [g, k]) => n + k * BASE[g], 0)) * 2 ** my.tugs) }; };
 function tug(w, my, x) {
-  const S = mine(w); if (!S) return no('You have no ship.'); if (w.sys.me?.meet) return FIRST; if (port(w, S)) return no('This port has what you need.'); if (S.state !== 'fit') return no('Your ship is in the yard.'); const T = tank(w, w.me.ship); if (!STORES.some((g) => share(S, T, g) < .2)) return no('Your tanks are not low enough for a tug.');
+  const S = mine(w); if (!S) return no('You have no ship.'); if (w.sys.me?.meet) return FIRST; if (port(w, S)) return no('This port has what you need.'); if (S.state !== 'fit') return no('Your ship is in the yard.'); const T = tank(w, w.me.ship), eats = (x.ask('crew', 'food', { ship: w.me.ship }) ?? 1) > 0; if (!STORES.some((g) => (g !== 'food' || eats) && share(S, T, g) < .2)) return no('Your tanks are not low enough for a tug.');
   const b = bill(w, my, x), most = Math.floor(w.money.me || 0) + TUG.debt - my.debt, part = Math.min(1, most / b.credits), kg = Object.fromEntries(Object.entries(b.kg).map(([g, n]) => [g, n * part])), c = Math.ceil(b.credits * part); if (part < .02 || c < 1) return no('Nobody comes any more. Your debt to the tugs is too large.'); /* a large ship gets as much as the money and the debt allow */ const cash = Math.min(c, Math.floor(w.money.me || 0)); if (my.debt + c - cash > TUG.debt + 1) return no('Nobody comes any more. Your debt to the tugs is too large.'); if (cash > 0 && !x.pay('me', w.money.free == null ? null : 'free', cash, 'tug')) return no('Nobody comes.'); my.debt = Math.min(TUG.debt, my.debt + c - cash); my.tugs++; for (const g in kg) x.make(w.me.ship, g, kg[g], 'tug'); my.none = 0; my.warn = {}; x.say('tug', { ship: w.me.ship, credits: c }); return { ok: true, credits: -cash, debt: my.debt, kg };
 }
 
 // ---------- modules that make goods. join-yard.js says which ones have somebody at them. They take from the hold, and what they make goes there. They never take the last fifth of a tank, so a workshop does not starve its crew
 export const KEEP = .2;
-const rooms = (w, x) => (x.ask('yard', 'rooms', { ship: w.me.ship, kind: 'maker' }) || []).filter((r) => STEPS[r.step] && r.tonnes > 0).map((r) => ({ ...r, id: r.seat ?? r.id })), tech = (f) => (['uic', 'nmb'].includes(f) ? 'master' : 'usual');
+const rooms = (w, x) => (x.ask('yard', 'rooms', { ship: w.me.ship, kind: 'maker' }) || []).filter((r) => STEPS[r.step] && r.tonnes > 0).map((r) => ({ ...r, id: r.seat ?? r.id })), techOf = (w, x) => ((x?.ask('research', 'xeno', { f: 'me' }) || 0) > 0 ? 'xeno' : ['uic', 'nmb'].includes(w.me.faction) ? 'master' : 'usual');
+const hasDemi = (w, x, id) => { const h = x?.ask('demis', 'holds', {}); return !!(h?.piece && h.ship === id); }, sumOut = (q) => Object.entries(q || {}).filter(([g]) => g !== 'slag').reduce((n, [, v]) => n + v, 0);
 const viewRooms = (w) => { const d = designOf(w.ships[w.me.ship]); return d ? d.parts.filter(([id, , , op]) => PARTS[id]?.civil && PARTS[id].kind === 'maker' && op).map(([id, x, t = 0, op]) => ({ id: `${id}.${x}.${t}`, name: PARTS[id].name, step: PARTS[id].makes ?? null, form: PARTS[id].form, tonnes: PARTS[id].mass, op })).filter((r) => STEPS[r.step] && r.tonnes > 0) : []; };
-// what one module can do today: { in, out, gas } or { why }
-function today(w, S, T, r) {
-  const free = (g) => Math.max(0, (S.hold[g] || 0) - (T[g] || 0) * KEEP), m = { step: r.step, form: r.form || 0, tonnes: r.tonnes, tech: tech(w.me.faction) }, full = make(m); if (free('gas') < full.gas) return { why: 'Too little reactor gas.' }; let k = 1, low = null; for (const g in full.in) { const q = full.in[g] > 0 ? free(g) / full.in[g] : 1; if (q < k) { k = q; low = g; } } if (k < .01) return { why: `It needs ${low}.` };
-  const all = Object.values(full.in).reduce((a, b) => a + b, 0), q = make({ ...m, kg: all * k / Object.values(STEPS[r.step].in).reduce((a, b) => a + b, 0) }); return q; // the goods that go in leave the hold, and less comes out, so it always fits
+// what one module can do today: { in, out, gas, tech, demiurge } or { why }
+function today(w, S, T, r, W = null, x = null, demi = false, cap = Infinity) {
+  if (W && !(W.speed > 0)) return { why: 'Nobody works in this module.' };
+  const t = techOf(w, x), useDemi = !!(demi && cap >= DEMIURGE.most * .01), free = (g) => Math.max(0, (S.hold[g] || 0) - (T[g] || 0) * KEEP);
+  const m = { step: r.step, form: r.form || 0, tonnes: r.tonnes, tech: t, ...(W && { crew: W.good, speed: W.speed }), ...(useDemi && { demiurge: true }) }, full = make(m);
+  if (free('gas') < full.gas) return { why: 'Too little reactor gas.', tech: t, ...(useDemi && { demiurge: true }) };
+  let k = 1, low = null; for (const g in full.in) { const q = full.in[g] > 0 ? free(g) / full.in[g] : 1; if (q < k) { k = q; low = g; } } if (k < .01) return { why: `It needs ${low}.`, tech: t, ...(useDemi && { demiurge: true }) };
+  if (useDemi) { const outKg = sumOut(full.out), inKg = Object.values(full.in).reduce((a, b) => a + b, 0); if (outKg > cap) k = Math.min(k, cap / outKg); const net = outKg - inKg; if (net > 0) { const sp = room(S); if (sp < net) { k = Math.min(k, sp / net); if (k < .01) return { why: 'Your hold is full.', tech: t, demiurge: true }; } } }
+  const all = Object.values(full.in).reduce((a, b) => a + b, 0), q = make({ ...m, kg: all * k / Object.values(STEPS[r.step].in).reduce((a, b) => a + b, 0) }); return { ...q, tech: t, ...(useDemi && { demiurge: true }) };
 }
-function works(w, my, x) { const S = mine(w), id = w.me.ship, T = tank(w, id); for (const r of rooms(w, x)) { if (!my.on.includes(r.id)) continue; const q = today(w, S, T, r); if (q.why) continue; for (const g in q.in) if (q.in[g] > 0) x.use(id, g, q.in[g], 'made on board'); x.use(id, 'gas', q.gas, 'made on board'); for (const g in q.out) if (g !== 'slag' && q.out[g] > 0) x.make(id, g, q.out[g], 'made on board'); } }
+function planMakers(w, my, x, list) {
+  const S = mine(w), id = w.me.ship, T = tank(w, id), H = list.length ? x?.ask('hub', 'work', {}) || null : null; let demiLeft = hasDemi(w, x, id) ? DEMIURGE.most : 0; const ran = new Map();
+  for (const r of list) { if (!my.on.includes(r.id)) continue; const d = today(w, S, T, r, H?.[r.id] || null, x, demiLeft >= DEMIURGE.most * .01, demiLeft); if (!d.why && d.demiurge) demiLeft = Math.max(0, demiLeft - sumOut(d.out)); ran.set(r.id, d); }
+  return list.map((r) => { const d = ran.get(r.id) || today(w, S, T, r, H?.[r.id] || null, x, demiLeft >= DEMIURGE.most * .01, demiLeft); return { id: r.id, ...(r.name && { name: r.name }), step: r.step, form: r.form || 0, on: my.on.includes(r.id), tech: d.tech || techOf(w, x), demiurge: !!d.demiurge, ...(d.why ? { why: d.why } : { in: d.in, out: d.out, gas: d.gas }) }; });
+}
+function works(w, my, x) {
+  const S = mine(w), id = w.me.ship, T = tank(w, id), H = x.ask('hub', 'work', {}) || null; let demiLeft = hasDemi(w, x, id) ? DEMIURGE.most : 0;
+  for (const r of rooms(w, x)) { if (!my.on.includes(r.id)) continue; const q = today(w, S, T, r, H?.[r.id] || null, x, demiLeft >= DEMIURGE.most * .01, demiLeft); if (q.why) continue; for (const g in q.in) if (q.in[g] > 0) x.use(id, g, q.in[g], 'made on board'); x.use(id, 'gas', q.gas, 'made on board'); let made = 0; for (const g in q.out) if (g !== 'slag' && q.out[g] > 0) { if (q.demiurge) { const base = q.out[g] / DEMIURGE.gives, extra = q.out[g] - base; if (base > 0) x.make(id, g, base, 'made on board'); if (extra > 0) x.make(id, g, extra, 'demiurge'); made += q.out[g]; } else x.make(id, g, q.out[g], 'made on board'); } if (q.demiurge) demiLeft = Math.max(0, demiLeft - made); }
+}
 
 const repair = (w, my) => { const on = (Array.isArray(my.on) ? my.on : []).filter((k) => typeof k === 'string').slice(0, 40); if (!Array.isArray(my.on) || on.length !== my.on.length || on.some((v, i) => v !== my.on[i])) my.on = on; if (!plain(my.ships)) my.ships = {}; for (const s in my.ships) if (!w.ships[s]) delete my.ships[s]; if (!plain(my.warn)) my.warn = {}; const debt = Math.round(num(my.debt, 0, TUG.debt, 0)); if (my.debt !== debt) my.debt = debt; const tugs = Math.floor(num(my.tugs, 0, 12, 0)); if (my.tugs !== tugs) my.tugs = tugs; const none = Math.floor(num(my.none, 0, 1e6, 0)); if (my.none !== none) my.none = none; if (!['gate', 'way'].includes(my.fly) && my.fly !== null) my.fly = null; };
 const SUPPLY = whole({
-  id: 'supply', v: 1, up: {}, after: ['me', 'trade', 'yard'], every: 1, // after the yard: it makes the ship for the fight, and this part loads it
+  id: 'supply', v: 1, up: {}, after: ['me', 'trade', 'yard', 'crew', 'hub', 'demis', 'research'], every: 1, // after yard, crew, hub, demis and research: ship, people, stations, relics and knowledge are ready
   start(w, x) { const my = { ships: {}, warn: {}, debt: 0, tugs: 0, none: 0, fly: null, on: [] }; if (mine(w)) first(w, my, x, w.me.ship, true); return my; },
   step(w, my, x) {
     for (const s in my.ships) if (!w.ships[s] || w.ships[s].state === 'wreck') delete my.ships[s]; const S = mine(w), id = w.me.ship; if (!S) { my.none = 0; my.warn = {}; return; } first(w, my, x, id); if (S.state === 'fit' && my.on.length) works(w, my, x); /* also in a port, and it uses its gas there */ const land = S.at != null && my.fly === 'way'; if (S.at != null) my.fly = null; if (land && port(w, S)) { const n = Math.min(day(w, x, id, true).fuel, S.hold.fuel || 0); if (n > 0) x.use(id, 'fuel', n, 'stores'); } /* the last day of a flight */ if (port(w, S) || S.state !== 'fit' && S.at != null) { my.none = 0; my.warn = {}; return; }
     const u = day(w, x, id, land || S.at == null && my.fly !== 'gate'), T = tank(w, id); for (const g of STORES) { const n = Math.min(u[g], S.hold[g] || 0); if (n > 0) x.use(id, g, n, 'stores'); }
-    const gone = empty(w, id); my.none = gone.length ? my.none + 1 : 0; if (gone.includes('parts') && w.day % WORN.each === 0 && S.wear < WORN.most) x.harm(id, Math.min(WORN.wear, WORN.most - S.wear));
-    let stop = false; for (const g of STORES) { if (!(T[g] > 0)) continue; const k = share(S, T, g) * 100, now = k <= 0 ? 0 : k <= 20 ? 20 : k <= 40 ? 40 : null; if (now == null) delete my.warn[g]; else if (!(my.warn[g] <= now)) { my.warn[g] = now; x.say('stores', { ship: id, good: g, level: now }); stop = true; } }
+    const gone = empty(w, id, x); my.none = gone.length ? my.none + 1 : 0; if (gone.includes('parts') && w.day % WORN.each === 0 && S.wear < WORN.most) x.harm(id, Math.min(WORN.wear, WORN.most - S.wear));
+    let stop = false; for (const g of STORES) { if (!(T[g] > 0) || (g === 'food' && !(u.food > 0))) continue; const k = share(S, T, g) * 100, now = k <= 0 ? 0 : k <= 20 ? 20 : k <= 40 ? 40 : null; if (now == null) delete my.warn[g]; else if (!(my.warn[g] <= now)) { my.warn[g] = now; x.say('stores', { ship: id, good: g, level: now }); stop = true; } }
     if (stop && (S.at != null || w.sys.me?.trip)) x.stop('stores'); // never in a tow: there nobody could go on
     if (my.none >= TUG.wait && my.none % 5 === 0) tug(w, my, x); // it asks again every 5 days, and stops when nobody comes for that debt
   },
@@ -86,18 +100,18 @@ const SUPPLY = whole({
   },
   asks: {
     tank: (w, my, { ship = w.me.ship }) => tank(w, ship),
-    state: (w, my, { ship = w.me.ship }) => { const S = w.ships[ship], T = tank(w, ship); if (!S) return null; const out = my.ships[ship] ? empty(w, ship) : []; return { share: Object.fromEntries(STORES.map((g) => [g, my.ships[ship] || !S.tags?.includes(LOAN) ? share(S, T, g) : 1])), empty: out, slow: Math.max(1, ...out.map((g) => SLOW[g] || 1)) }; },
-    day: (w) => { const S = mine(w); if (!S) return null; const u = day(w, null, w.me.ship, true), l = Object.entries(u).filter(([g, n]) => n > 0 && BASE[g]); return { kg: l.reduce((n, [, q]) => n + q, 0), credits: l.reduce((n, [g, q]) => n + q * BASE[g], 0) }; }, // what one day of flight uses
+    state: (w, my, { ship = w.me.ship }, x) => { const S = w.ships[ship], T = tank(w, ship); if (!S) return null; const out = my.ships[ship] ? empty(w, ship, x) : []; return { share: Object.fromEntries(STORES.map((g) => [g, my.ships[ship] || !S.tags?.includes(LOAN) ? share(S, T, g) : 1])), empty: out, slow: Math.max(1, ...out.map((g) => SLOW[g] || 1)) }; },
+    day: (w, my, q, x) => { const S = mine(w); if (!S) return null; const u = day(w, x, w.me.ship, true), l = Object.entries(u).filter(([g, n]) => n > 0 && BASE[g]); return { kg: l.reduce((n, [, q]) => n + q, 0), credits: l.reduce((n, [g, q]) => n + q * BASE[g], 0) }; }, // what one day of flight uses
     ammo: (w, my, { ship = w.me.ship }) => { const S = w.ships[ship]; return S && my.ships[ship] ? shots(S) : null; },
   },
   // only what is on board counts in a fight. ammo: what is loaded. No field: a full ship (battle.js)
-  fight(w, my, x, setup) { if (mine(w)) first(w, my, x, w.me.ship); for (const l of setup.sides) for (const q of l) if (my.ships[q.id] && w.ships[q.id]?.own === 'me' && q.ship) { const S = w.ships[q.id], a = arms(S), n = shots(S), out = empty(w, q.id); q.ship = { ...q.ship, ...(a.known && { ammo: { missiles: Math.min(a.missiles, n.missiles), slugs: Math.min(a.slugs, n.slugs) } }), /* a hull that no builder knows is loaded as always */ ...(out.includes('gas') && { low: true }) }; } },
+  fight(w, my, x, setup) { if (mine(w)) first(w, my, x, w.me.ship); for (const l of setup.sides) for (const q of l) if (my.ships[q.id] && w.ships[q.id]?.own === 'me' && q.ship) { const S = w.ships[q.id], a = arms(S), n = shots(S), out = empty(w, q.id, x); q.ship = { ...q.ship, ...(a.known && { ammo: { missiles: Math.min(a.missiles, n.missiles), slugs: Math.min(a.slugs, n.slugs) } }), /* a hull that no builder knows is loaded as always */ ...(out.includes('gas') && { low: true }) }; } },
   // pieces that were fired, or lost with their magazine. slugs only when the fight counts them
   look: (battle, side, id, setup) => { const S = battle.sides?.[side], q = setup.sides[side].find((k) => k.id === id)?.ship; if (!S?.P || setup.sides[side].length > 1 || !q?.ammo) return null; return { missiles: Math.max(0, q.ammo.missiles - S.P.reduce((n, p) => n + (p.stock || 0), 0)), ...(Number.isFinite(S.slugs) && { slugs: Math.max(0, q.ammo.slugs - S.slugs) }) }; },
-  view(w, my) { const S = mine(w); if (!S) return { stores: null, debt: my.debt, makers: [] }; const id = w.me.ship, T = tank(w, id), u = use({ ...facts(S) }), n = shots(S), a = arms(S), known = my.ships[id] || !S.tags?.includes(LOAN) /* a loan is full from its first day */, makers = viewRooms(w).map((r) => { const d = today(w, S, T, r); return { id: r.id, name: r.name, step: r.step, form: r.form || 0, on: my.on.includes(r.id), ...(d.why ? { why: d.why } : { in: d.in, out: d.out, gas: d.gas }) }; }); return { stores: STORES.filter((g) => T[g] > 0).map((g) => ({ id: g, name: NAME[g], kg: known ? S.hold[g] || 0 : T[g], tank: T[g], share: known ? share(S, T, g) : 1, days: known ? Math.floor((S.hold[g] || 0) / u[g]) : DAYS[cls(S)] })), ammo: { missiles: a.missiles ? { n: n.missiles, full: a.missiles * ARMS.fights } : null, slugs: a.slugs ? { n: n.slugs, full: a.slugs * ARMS.fights } : null }, empty: known ? empty(w, id) : [], port: port(w, S), debt: my.debt, tugs: my.tugs, makers }; },
+  view(w, my, x) { const S = mine(w); if (!S) return { stores: null, debt: my.debt, makers: [] }; const id = w.me.ship, T = tank(w, id), u = use({ ...facts(S), food: x?.ask('crew', 'food', { ship: id }) ?? null }), n = shots(S), a = arms(S), known = my.ships[id] || !S.tags?.includes(LOAN) /* a loan is full from its first day */, makers = planMakers(w, my, x, viewRooms(w)); return { stores: STORES.filter((g) => T[g] > 0 && (g !== 'food' || u.food > 0)).map((g) => ({ id: g, name: NAME[g], kg: known ? S.hold[g] || 0 : T[g], tank: T[g], share: known ? share(S, T, g) : 1, days: known ? (u[g] > 0 ? Math.floor((S.hold[g] || 0) / u[g]) : DAYS[cls(S)]) : DAYS[cls(S)] })), ammo: { missiles: a.missiles ? { n: n.missiles, full: a.missiles * ARMS.fights } : null, slugs: a.slugs ? { n: n.slugs, full: a.slugs * ARMS.fights } : null }, empty: known ? empty(w, id, x) : [], port: port(w, S), debt: my.debt, tugs: my.tugs, makers }; },
 }, repair);
-// whole() gives a question no tools, and this one asks the economy
+// asks that query other systems directly
 const price = (w, my, q, x) => { const S = mine(w); if (!plain(my) || !S || !port(w, S)) return null; const l = lines(w, x, q?.ammo ?? true, Infinity); return { credits: l.reduce((n, o) => n + o.credits, 0), kg: Object.fromEntries(l.map((o) => [o.good, o.kg])) }; };
-const makers = (w, my, q, x) => { const S = mine(w); if (!plain(my) || !S) return []; const T = tank(w, w.me.ship); return rooms(w, x).map((r) => { const d = today(w, S, T, r); return { id: r.id, step: r.step, form: r.form || 0, on: my.on.includes(r.id), ...(d.why ? { why: d.why } : { in: d.in, out: d.out, gas: d.gas }) }; }); };
+const makers = (w, my, q, x) => { const S = mine(w); if (!plain(my) || !S) return []; return planMakers(w, my, x, rooms(w, x)); };
 export default { ...SUPPLY, asks: { ...SUPPLY.asks, price, makers } };
 const shots = (S) => ({ missiles: Math.floor((S.hold.missiles || 0) / HEAVY + 1e-6), slugs: arms(S).slug ? Math.floor((S.hold.slugs || 0) / arms(S).slug + 1e-6) : 0 });

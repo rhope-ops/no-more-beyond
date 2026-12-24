@@ -59,8 +59,8 @@ function quote(w, my, x, H, d, old, loan = false, use = [], built = []) {
   for (const id of new Set(q.fresh)) { const s = offer(w, x, id, H.f); if (!s.ok) return { ok: false, why: `${PARTS[id].name}: ${s.why}` }; } q.goods = goods(w, q.goods); for (const g in q.goods) if ((H.P.store[g] || 0) < q.goods[g]) return { ok: false, why: `The yard has too little: ${WORD[g] || g}.` }; q.credits += B.extra; q.mods = m; q.built = B.list; return q;
 }
 const pay = (w, x, H, q, why) => { if (q.credits > 0 && !x.pay('me', H.f, q.credits, why)) return `That costs ${q.credits} credits.`; /* money back for old parts comes when the work is done */ for (const g in q.goods) x.use(H.at, g, q.goods[g], why); return ''; };
-// class and tonnes without load, for the map of the world. They follow the design
-const size = (d) => { const q = toShip(d); return { cls: q.cls, t: q.tonnes }; }, fit = (x, id, text) => { x.fit(id, [text]); x.set(id, size(load(text))); };
+// class, tonnes without load, and living conditions, for the world. They follow the design
+const size = (d) => { const q = toShip(d); return { cls: q.cls, t: q.tonnes, home: q.home }; }, fit = (x, id, text) => { x.fit(id, [text]); x.set(id, size(load(text))); };
 export const LOAN = 'loan'; // a tag of the ship
 const lent = (s) => !!s?.tags?.includes(LOAN);
 const hands = (w, x, id) => { if (w.sys.crew == null) x.set(id, { crew: toShip(designOf(w.ships[id])).crew.length }); }; // the crew system counts them when it is there
@@ -78,7 +78,7 @@ export default whole({
   step(w, my, x) {
     M.tally(w, my, x);
     for (const id in w.ships) if (isOurs(w.ships[id]) && !sound(w.ships[id].mods?.[0])) { fit(x, id, FIRST); x.say('design.lost', { ship: id }); }
-    for (const id in w.ships) if (isOurs(w.ships[id]) && w.ships[id].t == null) x.set(id, size(designOf(w.ships[id]))); // an older save
+    for (const id in w.ships) if (isOurs(w.ships[id]) && (w.ships[id].t == null || w.ships[id].home == null)) x.set(id, size(designOf(w.ships[id]))); // an older save
     for (const id in w.ships) if (w.ships[id].own === 'me' && w.ships[id].state === 'yard' && !my.jobs.some((q) => q.ship === id)) x.set(id, { state: 'fit' }); // no order holds it
     for (const j of my.jobs.filter((q) => q.end <= w.day && w.places[q.at]?.own !== q.by)) stop(w, my, x, j); // the yard was lost today, and nobody has said it yet
     for (const d of my.due.filter((q) => x.pay(q.by, 'me', q.cr, 'old parts'))) my.due.splice(my.due.indexOf(d), 1);
@@ -110,7 +110,7 @@ export default whole({
     bays: (w, my, { ship }) => { const d = designOf(w.ships[ship]); return d ? d.parts.filter(([id]) => PARTS[id].carries).map(([id, x, t = 0]) => ({ id, seat: `${id}.${x}.${t}`, carries: PARTS[id].carries, room: PARTS[id].room, door: PARTS[id].door })) : null; },
     choices: M.choices, design: (w, my, { ship }) => { const d = designOf(w.ships[ship]); return d && save(d); }, plan: (w, my, { ship }) => { const S = w.ships[ship], q = S && dataOf(S); return q && { id: ship, name: q.name, fleet: q.fleet, cls: q.cls, len: q.len, tonnes: q.tonnes, parts: q.parts.map(({ part, kind, share }) => ({ part, kind, share })) }; }, /* for the wreck of such a ship */ module: M.line, check: (w, my, { design, ship }) => { const r = read(design); if (r.why) return { ok: false, faults: [{ key: 'text', say: r.why }], notes: [] }; const c = check(sheet(r.d, M.marksOf(my.fitted[ship]))); return { ok: c.ok, faults: c.faults, notes: c.notes, n: plain(c.n) }; } },
   fight(w, my, x, setup) { for (const l of setup.sides) for (const q of l) { const S = w.ships[q.id]; if (isOurs(S)) q.ship = M.lift(my, q.id, q.ship?.parts ? q.ship /* made already, with its people (play-world.js) */ : dataOf(S), designOf(S)); } },
-  view(w, my) { const s = mine(w), H = here(w), o = { design: null, check: null, jobs: my.jobs.map((j) => ({ ...j })), ships: Object.keys(w.ships).filter((k) => w.ships[k].own === 'me' && w.ships[k].state !== 'wreck').map((k) => ({ id: k, name: w.ships[k].name, at: w.ships[k].at, active: k === w.me.ship, state: w.ships[k].state })), modules: M.view(w, my), fitted: (my.fitted[w.me.ship] || []).map((m) => ({ ...m, name: PARTS[m.part]?.name || m.part, ...sayOf(m) })), here: !!H, trust: H ? trust(stands(w, H.f)) : 0 }; if (isOurs(s)) { const d = designOf(s), c = check(sheet(d, M.marksOf(my.fitted[w.me.ship]))); o.design = save(d); o.check = { ok: c.ok, faults: c.faults, notes: c.notes, n: plain(c.n) }; } return o; },
+  view(w, my) { const s = mine(w), H = here(w), o = { design: null, check: null, jobs: my.jobs.map((j) => ({ ...j })), ships: Object.keys(w.ships).filter((k) => w.ships[k].own === 'me' && w.ships[k].state !== 'wreck').map((k) => ({ id: k, name: w.ships[k].name, at: w.ships[k].at, active: k === w.me.ship, state: w.ships[k].state, kills: w.ships[k].kills || 0, robbed: w.ships[k].robbed || 0, ...(w.ships[k].was && { was: w.ships[k].was }) })), modules: M.view(w, my), fitted: (my.fitted[w.me.ship] || []).map((m) => ({ ...m, name: PARTS[m.part]?.name || m.part, ...sayOf(m) })), here: !!H, trust: H ? trust(stands(w, H.f)) : 0 }; if (isOurs(s)) { const d = designOf(s), c = check(sheet(d, M.marksOf(my.fitted[w.me.ship]))); o.design = save(d); o.check = { ok: c.ok, faults: c.faults, notes: c.notes, n: plain(c.n) }; } return o; },
 }, repair);
 // numbers for the screen: JSON knows no Infinity
 const plain = (n) => Object.fromEntries(Object.entries(n).filter(([, v]) => typeof v === 'number' || typeof v === 'boolean').map(([k, v]) => [k, v === Infinity ? null : v]));
