@@ -19,7 +19,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), PAGE = process.argv.find((a) => a.startsWith('--page='))?.slice(7), BENCH = !PAGE && !process.argv.includes('--no-bench');
-const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])].filter((n) => existsSync(join(HERE, `${n}.js`))), ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = 7;
+const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])].filter((n) => existsSync(join(HERE, `${n}.js`))), ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = PAGE ? 4 : 7;
 const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
 const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench' && !a.startsWith('--page='));
 if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder> [old output folder] [--no-bench]'); process.exit(2); }
@@ -66,6 +66,10 @@ function group(id, { getModuleInfo, getModuleIds }) {
       const info = getModuleInfo(root);
       if (info.isEntry || info.dynamicImporters.length) walk(root, (x) => (doors.get(x) ?? doors.set(x, new Set()).get(x)).add(door(name(root))));
     }
+    const clean = new Map(), low = (x) => clean.get(x) ?? clean.set(x, ![...walk(x, () => {})].some((y) => getModuleInfo(y).importedIds.some((i) => i.startsWith('three')))).get(x);
+    const at = new Map(); let sum = 0; const deep = (x) => { if (at.has(x) || getModuleInfo(x).isExternal) return; at.set(x, 0); for (const y of getModuleInfo(x).importedIds) deep(y); if (low(x)) { sum += Buffer.byteLength(getModuleInfo(x).code); at.set(x, Math.floor(sum / 1.5e6)); } };
+    if (PAGE) for (const x of doors.keys()) if (getModuleInfo(x).isEntry) deep(x);
+    const part = (x) => (low(x) ? `core-sim${at.get(x) || ''}` : 'core');
     for (const [x, set] of doors) {
       if (getModuleInfo(x).isEntry) continue;
       const worker = WORKERS.some((q) => set.has(q)), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
@@ -75,6 +79,9 @@ function group(id, { getModuleInfo, getModuleIds }) {
       else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|plans$)/.test(one) ? one : 'extra';
       else if (fans.length) key = fans.length >= MANY || (!getModuleInfo(x).importedIds.length && getModuleInfo(x).code.length < 4000) ? 'shared-many' : `shared-${fans.join('-')}`;
       else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
+      // a page of its own: a start file over the size limit goes in parts. A part holds only modules whose imports are all in it or in a deeper part, so no two files import each other
+      if (PAGE && key === 'core') key = part(x);
+      if (PAGE && key === 'shared-show') key = 'shared';
       groups.set(x, key);
     }
   }
@@ -99,7 +106,7 @@ for (const c of files.values()) {
 }
 const closure = (name, seen = new Set()) => { if (!seen.has(name) && files.has(name)) { seen.add(name); for (const i of files.get(name).imports) closure(i, seen); } return seen; };
 for (const w of WORKERS.map((q) => `${q}.js`)) for (const n of closure(w)) if (files.get(n).imports.some((i) => i.startsWith('three'))) wrong.push(`${w} gets ${n}, which imports three: a worker has no import map`);
-if (files.size > MOST) wrong.push(`${files.size} code files: the limit of the copy is ${MOST}`);
+if (files.size > MOST) wrong.push(`${[...files.values()].sort((a, b) => a.code.length - b.code.length).slice(0, 14).map((c) => c.fileName + ' ' + c.code.length).join(', ')}; ${files.size} code files: the limit of the copy is ${MOST}`);
 for (const c of files.values()) if (Buffer.byteLength(c.code) > SIZE) wrong.push(`${c.fileName} has ${Buffer.byteLength(c.code)} bytes: the limit of one file is ${SIZE}`);
 if (wrong.length) { console.error([...new Set(wrong)].join('\n')); process.exit(1); }
 

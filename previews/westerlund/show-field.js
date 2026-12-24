@@ -98,13 +98,8 @@ class Fight {
     const list = contacts(this.b, 0, this.eyes);
     if (!list.length) { this.shipsEl.textContent = ''; return; }
     this.shipsEl.innerHTML = list.map((c) => {
-      const tag = c.hostile ? 'enemy' : 'ally';
-      const sh = c.shield ? (c.shield.has ? (c.shield.on ? `${Math.round(c.shield.Q / Math.max(1, c.shield.cap) * 100)}%` : 'off') : 'none') : 'unknown';
-      const dm = c.hurt != null ? `${c.hurt}% dmg` : 'no parts';
-      const aim = c.aimedAtMe ? ' [aims at you]' : '';
-      const sel = c.k === this.targetK ? ' *' : '';
-      const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
-      return `<button type="button" data-act="ship:${c.k}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}>${sel}${esc(c.name)} (${tag}) ${km(c.d)} | shield ${sh} | ${dm}${aim}</button>`;
+      const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`), sh = c.shield ? (c.shield.has ? (c.shield.on ? `shield ${Math.round(c.shield.Q / Math.max(1, c.shield.cap) * 100)}% full` : 'shield off') : 'no shield') : 'shield unknown';
+      return `<button type="button" data-act="ship:${c.k}" class="${c.hostile ? 'foe' : 'friend'}${c.k === this.targetK ? ' on' : ''}" aria-pressed="${c.k === this.targetK}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}><b>${esc(c.name)}</b><em>${c.hostile ? '' : 'Friend, '}${km(c.d)}</em><span>${sh}${c.hurt ? `, ${c.hurt}% damaged` : ''}${c.aimedAtMe ? ', aims at you' : ''}</span></button>`;
     }).join(' ');
     for (const btn of this.shipsEl.querySelectorAll('[data-act^="ship:"]')) {
       btn.onclick = () => this.act(btn.dataset.act);
