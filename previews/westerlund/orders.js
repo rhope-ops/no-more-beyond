@@ -35,7 +35,7 @@ export const ORDERS = [
   ]],
   ['Weapons and fights', [
     ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. New heavy sounds are made and come next.'],
-    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'Two of the new films are ready. All come back to Pending Approval together.'],
+    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'Three of the new films are ready. All come back to Pending Approval together.'],
     ['Mines, anchors, tethers, jamming, gravity, plasma, fighters in real fights', 'work', 'Built. Faults from the check are in repair.'],
     ['Neven weapons: buy, smuggle, steal, later make', 'next', ''],
     ['Boarding ships with anchors and marines on the hull', 'next', 'The films exist. The rules do not.'],
