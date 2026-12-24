@@ -70,11 +70,20 @@ export function guess(b, v, s, k = 0, fc = null) { // fc: forecast(), for the li
 export function best(f) { for (const [a, z] of f.off) { const t = Math.max(0, a + .7 - f.fall); if (t < 9.6 && t + f.fall < z - .5) return Math.ceil(t * 2) / 2; } return null; }
 
 // Measured boarding estimate using the exact flak, shield, lock, yield and brawl laws of battle.js and crew.js.
-export function boardChance(b, v, k = 0, { n = null, t = 0, fc = null, trials = 200 } = {}) {
+// All trials at once stop the page for half a second, so the page takes them in slices: boardWork() below. The dice keep their order, so both ways give the same chance.
+export const boardChance = (b, v, k = 0, o = {}) => { const g = boardTrials(b, v, k, o); let q; do q = g.next(); while (!q.done); return q.value; };
+// { q: the chance after the trials so far, q.n of q.of trials, done, step(ms): works for about ms and says if it is done }. now: the clock, in ms. It holds for one second of one fight only: b must not move under it
+export const SLICE = 5; // ms of one picture that the page may give to this work. The rest of a picture has 11 ms
+export function boardWork(b, v, k = 0, o = {}, now = () => performance.now()) {
+  const g = boardTrials(b, v, k, o), W = { q: null, done: false, step(ms = SLICE) { const end = now() + ms; do { if (W.done) break; const q = g.next(); W.done = !!q.done; W.q = q.value; } while (now() < end); return W.done; } };
+  const first = g.next(); W.q = first.value; W.done = !!first.done; return W;
+}
+const BITE = 40; // steps of one brawl between two looks at the clock
+function* boardTrials(b, v, k = 0, { n = null, t = 0, fc = null, trials = 200 } = {}) {
   const S = b.sides[k], F = b.sides[v?.on ?? 1 - k], B = S?.board || BOARD;
   const menEach = B.men ?? BOARD.men, craft = B.craft || 'pod';
   const pods = Math.min(n ?? S?.pods ?? 0, S?.pods ?? 0), men = pods * menEach;
-  const foeUp = F ? F.crew.filter(able).length : 0, machine = !!F?.only;
+  const known = v?.scan !== false /* only a scan shows who is alive inside */, foeUp = F && known ? F.crew.filter(able).length : null, machine = known && !!F?.only;
   const no = (why) => ({ ok: false, why, chance: 0, pods, men, fly: 0, ownDie: 0, foeDie: 0, foeUp, machine, craft, t });
   if (!S || !F || F.end) return no('No target');
   if (craft === 'miner' || !(menEach > 0)) return no('This ship has no boarding troops');
@@ -104,8 +113,11 @@ export function boardChance(b, v, k = 0, { n = null, t = 0, fc = null, trials = 
   const r = chance(b.seed * 131 + b.turns * 17 + k * 7 + F.k * 31 + pods * 3);
   const fever = b.fever(F), speedFn = b.laws.crew ? (m) => pace(m, fever) : undefined, noop = () => {};
   const bridges = F.bridges.filter((p) => p.ok), yld = YIELD[F.ship.fleet] ?? 2, reachRate = Math.max(1, speed + c);
-  let wins = 0, ownLost = 0, foeLost = 0;
+  let wins = 0, ownLost = 0, foeLost = 0, bite = 0;
+  const said = (m) => ({ ok: true, why: '', chance: m ? wins / m : 0, n: m, of: trials, pods, men, fly, ownDie: m ? Math.round(ownLost / m) : 0, foeDie: m && known ? Math.max(0, Math.round(foeLost / m)) : null, foeUp, machine, craft, t });
+  yield said(0);
   for (let tr = 0; tr < trials; tr++) {
+    if (tr) yield said(tr);
     const fliers = Array.from({ length: pods }, (_, i) => ({ t1: t + fly + i * step, burst: null, dead: false }));
     const tEnd = fliers[fliers.length - 1].t1;
     if (baseFlak > 0) {
@@ -133,6 +145,7 @@ export function boardChance(b, v, k = 0, { n = null, t = 0, fc = null, trials = 
     const t0 = b.t + arrTimes[0], party = { n: landed * menEach, by: k, at: t0 + wait, x: F.ship.citadel[0], dead: B.dead, robots: B.robots, takes: B.takes, alive: B.alive, caught: 0, lock: t0 + wait + LOCK, far: F.ship.len / 6 };
     let locked = false, taken = false;
     for (let simT = party.at + .1; simT <= party.at + 180; simT += .1) {
+      if (++bite % BITE === 0) yield said(tr);
       if (F.only && !party.holds && !locked && party.takes !== 'machine') {
         const led = bridges.some((p) => p.stun <= simT && crew.some((m) => m.at === p.i && !m.go && able(m)));
         const sleeps = crew.some((m) => m.state === 'down' && m.wake !== Infinity && bridges.some((p) => p.i === m.at));
@@ -150,6 +163,6 @@ export function boardChance(b, v, k = 0, { n = null, t = 0, fc = null, trials = 
     ownLost += lostInFlight + Math.max(0, landed * menEach - party.n);
     foeLost += crew.filter((m) => m.state === 'dead').length - F.crew.filter((m) => m.state === 'dead').length;
   }
-  return { ok: true, why: '', chance: wins / trials, pods, men, fly, ownDie: Math.round(ownLost / trials), foeDie: Math.max(0, Math.round(foeLost / trials)), foeUp, machine, craft, t };
+  return said(trials);
 }
 
