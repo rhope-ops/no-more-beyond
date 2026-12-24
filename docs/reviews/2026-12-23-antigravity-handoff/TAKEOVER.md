@@ -56,6 +56,7 @@ Measured, **not in the code yet**: Golden Federation small 59, large 63, Soverei
 | join-economy 17 | The hold of the first ship is smaller than what the port sells in a day | The ship is emptied and buys again until the port sells no more |
 | join-supply 3 | World 11: no port in reach lets the player dock. This hid a real fault in world 12: pirates took the air and water out of the tanks of the crew as payment | The player calls the tow that the game offers, at most 3 times in the 20 worlds together. The game is repaired: only cargo is a payment (`facts` in join-pirates.js, new test in pirates-deals) |
 | join-leaders 12 | Limit of 20 ms for the longest day; GitHub measured 24.8 ms | Limit of 30 ms |
+| join-pirates 1 (red on GitHub at dee0fafe, 41 ms) | It counted the time that the test waits for the processor | It counts work only: 5 to 8 ms for the longest day; the limit is 20 ms, before 40 |
 | melee 1 | The stored fights had the ship levels from before the balance pass | Stored again: 17 of 59 fights changed |
 | fix-w2-salvagers 1 | The count did not know salvage ships that pirates took | Ships that were taken are left out |
 | fix-w4-station 2 | The one pirate ship of the test was gone early | A new pirate ship comes |
@@ -70,7 +71,6 @@ Measured, **not in the code yet**: Golden Federation small 59, large 63, Soverei
 | pirates-talk 2 (green now, with other worlds; it can turn red again) | "Bluff" must be the best answer in 10 % of the talks: 8 % in its 20 worlds, 14 % over 60 worlds | Use 60 worlds |
 | intel-pair 8 (green now, with other worlds; it can turn red again) | The ASI must use 5 doctrines in 5 wars: 4, 6 and 4 in three groups of 5 wars (before: 6, 5, 5); over 15 wars it uses all 6, now and before | Use 15 wars |
 | join-leaders 28 | It compares only 4 seeds; over 24 seeds the value is 1.55, asked is 1.4 | Use 12 seeds |
-| join-pirates 1 (not red on GitHub) | A time limit of 40 ms; 44 to 46 ms measured on a slower computer | Measure on the GitHub computer, then set the limit |
 
 ## Not checked
 

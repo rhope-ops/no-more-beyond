@@ -764,3 +764,61 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 
 - "for the UI, "3 in the place" is the one i like. but there's a lot of issues. it needs to be heavily polished to get to a good place. try your hand at understanding its faults without my input before i give you concrete direction"
 - What it changes: proposals 1 and 2 stop. Faults and repairs: `docs/tasks/westerlund-interface-3.md`. The Maintainer's own direction comes after that list and wins over it.
+
+## Mines, neven weapons and one more alien faction (the Maintainer, 2026-12-24, word for word)
+
+- "I want to see mines that do the following:"
+- "1. gravity well mine/missile (from the twinstick, Nevenite Attractor Module or NAM) that pulls anything with Nevenite into it. this is both an offensive and defensive weapon. form of flak or a way to disable a ship by damaging its reactor"
+- "2. Reach biological mine. when it senses an enemy it activates and explosively throws tendrils that grab on and pull itself into the enemy ship and detonates on contact"
+- "for 2. I want to see other mines that have similar effects, like rocketing into a ship or firing anchors that pierce the hull"
+- "3. Neven weaponry. the player/factions can buy/smuggle/steal this stuff at first but eventually can produce it on their own. exceptionally more dangerous, typically enhances the underlying weapon with a more sinister function. during combat a ship, if it has some, can load neven munitions during a phase. due to unstable and volatile properties a module can only store a little bit of neven munitions scaling with size so a ship can't hoard them"
+- "4. there needs to be one more alien faction that can engage in diplomacy. they're also seeking Demiurge secrets. they have a form of telepathy among themselves making their intelligence capabilities and tremendous and inter crew synergy huge as well. TANGENT: cybernetic crew have this to a degree as does the Congress. the more of a ship and module's crew is machine, the more efficient it becomes, at the cost of human crew becoming worse from distrust. crew diversity is the same with factions liking more or less homogeneity. the Congress ships automatically relay intelligence when they're docking and ASI ships like the alien faction do it instantly regardless of distance. cybernetic crew can still elect to withhold. expand this with me through discussion."
+- "5. alien faction: name will be derived from visuals. give me 6 distinct colors themes and art design for them. they must be alien, without feeling incomprehensible like the XFTs or godlike like the Demis. "beatable" is the idea. that humans could win. they must have some unique weapons and their ship design must emphasize their telepathy when it comes to design constraints."
+- What it changes: "Neven" was the name of the star only (row 4 of the first table). Now it is also the name of this kind of weapon. Work order: `docs/tasks/westerlund-mines-and-minds.md`.
+- Boarding on the outside (the Maintainer, 2026-12-24): "is there any kind of boarding ship/style that does the same? some factions fire tubes that contain boarder but I want to see spacers or the Reach or an existing faction adopt a ship that gets close and shoots anchors into an enemy ship so their marines can crawl around on the hull and cause havoc. spacers is a good fit here, Reach does something similar, but I want to see a more coordinated approach. Union might be the best fit. discuss"
+- Answers of the Maintainer in the dialog (2026-12-24, about 7:45 AM Central): the anchor ship goes to the Union, and the Spacers get a small thief version that cuts off one module and flees. Then: "Pirates definitely use it. very crudely".
+- The new alien faction is beatable because (two answers): they feel each death (a ship that dies takes skill from all their ships near it, for a time), and noise makes them deaf (electric weapons and loud radio cut the link for that fight).
+- Machines in a crew count in both places: strongly in the module, weakly on the whole ship.
+- Secrets of a cyborg crew: the player orders them to keep a thing back. They obey, but each secret costs loyalty. A leak comes only when loyalty is very low.
+- Crew diversity (the Maintainer, 2026-12-24): "so within a module not only is there the idea that efficiency scales based on crew type but also crew diversity matters across the module and entire ship. discuss my ideas"
+- ASI, correction (the Maintainer, 2026-12-24): "no, make it so ASI periodically updates its mesh/hive network and notices gaps and then extrapolates. not instant, but multiple times a day or daily. discuss". It replaces "ASI ships like the alien faction do it instantly" for the ASI; the new alien faction stays instant.
+- The new alien faction, what it wants (the Maintainer, 2026-12-24, on the builder's idea "they cannot lie to each other, so human lies fascinate and frighten them. They pay well for Demiurge finds, but one lie to one of them is known to all"): "XFT tech as well. they're poor against them and want human help to a degree."
+- Neven and its crew: "your idea for neven beginning to make crew act strange is good." (The idea: small, wrong things, such as people who answer before you ask.)
+- ASI (the Maintainer, 2026-12-24): "Rec for ASI." So: one sync a day; an ASI ship near a suspect checks in after each fight; each new gap on the same route counts more than the last. The Maintainer also asked: "are there even systems in place to leave the modules of other factions? like jettison cargo?" (Answer: no; see law 10 of the plan.)
+- Mixed crews (the Maintainer, 2026-12-24): "yes mixed crews build up cohesion over time. faction loyalty can shift with victories and successes to make a crew into an efficient effective force. mass replacing crew can be really bad then"
+- One of the new aliens as crew (the Maintainer, 2026-12-24): "yes, one at most, late and by trust only."
+- Weapon marks (the Maintainer, 2026-12-24): "weapon marks: is this in the game now? faction specific damage? brilliant"
+
+## Radar charts and "this will please" (the Maintainer, 2026-12-24, about 7:50 AM Central)
+
+- "there needs to be a complex radar chart contained in a hexagon representing the ship. crew feelings, inventories, ship strengths/weaknesses. make sense? I want to see this on the hub/home screen. when docked the player can see their factions updated current chart with its feelings for every other faction. that one may be more complex to show because you might need 1 chart per faction unless you can get them all on one. then if the player chooses behaviors not aligned with their faction they will know before selecting it. like "this will please/displease the {FactionName}""
+
+## Answer to the audit of the ideas (the Maintainer, 2026-12-24, about 8:00 AM Central)
+
+- "I like your Recs above but don't get laying hexagons over each other. Auto should absolutely reflect the crew and captain which is why it can't be used until both are experienced/seasoned. explain the overlaid hexes."
+  Read by the builder: the recommendations of `docs/reviews/2026-12-24-westerlund-ideas-audit.md` are approved: new ideas go to a list until one hour of play is good; two results for each crew member with causes on a click; pay at each dock; signs of life and a war that comes to the player; one campaign first; 60 and 30 frames in a second on the laptop, 100 on the desktop; crew members say what pleases their faction. The enemy's hexagon over the own one: yes, see the next section.
+- Auto fight: its strength is that of the captain and the crew. (The lock that stood here is withdrawn, see the next section.)
+
+## Everything so far goes into the game; what comes after is listed (the Maintainer, 2026-12-24, about 8:05 AM Central)
+
+- "yes, show the enemy's hexagon before a fight, but ensure it's not perfectly accurate and quality sensors affect the data along with faction Intel. it would be really, really cool if ships had names and were tracked across the system with meaningful data about their exploits. auto should be available always not locked until a threshold is reached. I want everything so far into the game and anything AFTER THIS MESSAGE to be wait listed"
+- What this sets: (1) the enemy's hexagon shows before a fight, with errors that better sensors and the news of the faction make smaller; (2) each ship has a name, and its deeds are kept and can be followed across the systems; (3) auto fight is always open, and its strength is that of captain and crew; (4) all ideas up to this message are built into the game; (5) each idea after this message goes to a list, `docs/tasks/westerlund-later.md`, and is not built until the Maintainer says so.
+
+### How old the news is (the Maintainer, 2026-12-24, some minutes later; it explains "faction Intel" above, so it is built and not listed)
+
+- "so when you dock you can get new data from your faction if it's available or if the station wants to sell it or if other factions are present. so if your faction hasn't visited this part of space recently your Intel will be dated. there needs to be timelag of a sort"
+
+### Kill marks follow the real kills (the Maintainer, 2026-12-24, shortly after)
+
+- "paint: with ships being tracked I want Reach ships to update their kills. I want the player to be able to paint their ship with some factions, like the Federation, not approving of unauthorized colors and palettes, and others not caring."
+- The first sentence completes an order of 2026-12-22 (section "Hull paint": kill count on the hull of Reach ships, robbed ships on Spacers Guild ships), so it is built. The second sentence: the paint of the own ship is decision 21 ("the player adds colors, emblem and wear"), so it is built too; that factions judge the colors is new and stands in `docs/tasks/westerlund-later.md`.
+
+## Energy weapons with visible violence (the Maintainer, 2026-12-24)
+
+- Order, word for word: "ensure that there's palpable visual violence to some energy weapons and lances. should feel radiating, barely controlled power. something like Akira, top tier scifi"
+- It improves weapons that are built, so it is built now and does not go on the list for later. "some": the heavy ones only. Small lasers stay quiet, so that the heavy ones stand out. Plan: `docs/tasks/westerlund-energy.md`.
+
+## The guided tour with ratings (the Maintainer, 2026-12-24, about 10:15 AM Central)
+
+- Order, word for word: "I want you to make a "controlled" X day experience where I see everything the game has to offer at least three times in common, uncommon, and rare configurations. it's ok to be on rails, here. after each event, I'm asked to rate it in terms of fun, quality, etc, along with a box to enter feedback. once you've finished all the current work, make this the final thing you do before we add new features."
+- Its place: after all work that is ordered now, before any row of `docs/tasks/westerlund-later.md`. It is ordered, so it does not go on that list. Plan: `docs/tasks/westerlund-tour.md`.

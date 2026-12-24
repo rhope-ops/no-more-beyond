@@ -357,7 +357,7 @@ def run_m3v_02_handoff_and_dyson_zero(page: Page, harness: M3VisualHarness) -> N
           };
         }"""
     )
-    harness.render_frames(page, 5)
+    harness.render_frames(page, 10)  # at least 200 ms: the HUD refreshes every 125 ms (src/main.js, uiAccum)
     dyson_hud = page.evaluate(
         """() => {
           const wrap = document.getElementById('hudDyson');
@@ -513,7 +513,7 @@ def run_m3v_04_maxload_space_systems(page: Page, harness: M3VisualHarness) -> No
           };
         }"""
     )
-    harness.render_frames(page, 6)
+    harness.render_frames(page, 10)  # at least 200 ms: the HUD refreshes every 125 ms (src/main.js, uiAccum)
     max_draws = int(page.evaluate("() => window.__nmb.renderer.lastDrawCalls"))
     dyson_val_after = page.evaluate(
         "() => (document.getElementById('hudDysonVal')?.textContent || '').trim()"

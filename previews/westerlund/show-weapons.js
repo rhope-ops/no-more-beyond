@@ -13,6 +13,12 @@ import { heat } from './show-arms-heat.js';
 import { reach } from './show-arms-reach.js';
 import { emAttack } from './show-weapons-em.js';
 import { field } from './show-field.js';
+import { mines } from './show-mines.js';
+import { strike } from './show-mines-strike.js';
+import { anchors } from './show-anchors.js';
+import { neven } from './show-neven.js';
+import { surge } from './show-surge.js';
+import { minds } from './show-minds.js';
 export const ELEMENTS = [
   field,
   { id: 'guns', group: 'combat', name: 'Guns and lasers', brief: 'A railgun shot and a thin beam in every film. Human weapons are real: a short flash, a long wait, metal that comes off. Alien weapons are not.', versions: guns },
@@ -28,4 +34,10 @@ export const ELEMENTS = [
   board,
   raid,
   reach,
+  mines,
+  strike,
+  anchors,
+  neven,
+  surge,
+  minds,
 ];
