@@ -202,7 +202,7 @@ function tryStart(C, war, G) {
     G.count++;
     busySys.add(sys);
     busyF.add(f); busyF.add(pick.foe); for (const a of allies) busyF.add(a);
-    tell(C, f, 'campaign', `${who(f)} begins to muster against ${who(pick.foe)}.`);
+    if (visibleToMe(C, G.plans[sys])) tell(C, f, 'campaign', `${who(f)} begins to muster against ${who(pick.foe)}.`);
     break;
   }
 }
@@ -221,7 +221,7 @@ export function onDone(C, { id, won, f }) {
   for (const [sys, p] of Object.entries(G.plans)) {
     if (p.id !== id && !(id == null && p.f === f)) continue;
     if (won) C.weary[p.f] = Math.min(1, (C.weary[p.f] || 0) + GREAT.winWeary);
-    tell(C, p.f, 'campaign', won ? `${who(p.f)}'s campaign against ${who(p.foe)} succeeds.` : `${who(p.f)}'s campaign against ${who(p.foe)} turns back.`);
+    if (visibleToMe(C, p) || p.stage === 'march') tell(C, p.f, 'campaign', won ? `${who(p.f)}'s campaign against ${who(p.foe)} succeeds.` : `${who(p.f)}'s campaign against ${who(p.foe)} turns back.`);
     delete G.plans[sys];
   }
 }
@@ -241,7 +241,7 @@ function advancePlans(C, war, G) {
   for (const [sys, p] of Object.entries(G.plans)) {
     // Peace or dead home ends the campaign cleanly.
     if (!war.foes?.[p.f]?.has(p.foe) || !war.F?.[p.f]?.home || !war.F?.[p.foe]?.home) {
-      tell(C, p.f, 'campaign', `${who(p.f)}'s campaign against ${who(p.foe)} ends with peace.`);
+      if (visibleToMe(C, p) || p.stage === 'march') tell(C, p.f, 'campaign', `${who(p.f)}'s campaign against ${who(p.foe)} ends with peace.`);
       delete G.plans[sys];
       continue;
     }
@@ -254,22 +254,23 @@ function advancePlans(C, war, G) {
     if (p.stage === 'muster' && p.seen.includes(p.foe) && !p.answer) {
       const foeSure = odds(hostPower(war, p.foe, [], 1.2), believed(C, war, p.foe, p.f));
       const { dare: foeDare } = risk(C, war, p.foe);
+      const show = visibleToMe(C, p);
       if (foeSure < GREAT.kneelOdds && PACTS.signs[p.foe] !== false && p.foe !== 'asi' && !(C.office?.f === p.foe && C.office.how !== 'apart')) {
         p.answer = 'peace';
         if (C.office?.f === p.f && C.office.how !== 'apart') {
           C.offers = (C.offers || []).filter((o) => o.f !== p.foe);
           C.offers.push({ d: C.day, f: p.foe, kind: 'peace' });
         }
-        tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and seeks peace.`);
+        if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and seeks peace.`);
       } else if (foeDare >= GREAT.strikeDare && (war.F[p.foe].ships || 0) >= 4) {
         p.answer = 'strike';
-        tell(C, p.foe, 'campaign', `${who(p.foe)} strikes first against ${who(p.f)}'s muster.`);
+        if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} strikes first against ${who(p.f)}'s muster.`);
       } else if ((war.F[p.foe].plate || 0) >= 1e8) {
         p.answer = 'muster';
-        tell(C, p.foe, 'campaign', `${who(p.foe)} begins a counter-muster.`);
+        if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} begins a counter-muster.`);
       } else {
         p.answer = 'defend';
-        tell(C, p.foe, 'campaign', `${who(p.foe)} calls its fleets home to defend.`);
+        if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} calls its fleets home to defend.`);
       }
     }
     // End of muster: march or break off.
@@ -281,7 +282,7 @@ function advancePlans(C, war, G) {
       if (sure < bar) {
         const H = head(C, p.f);
         if (H?.side) push(C, p.f, H.side, -GREAT.faceLoss);
-        tell(C, p.f, 'campaign', `${who(p.f)} breaks off its campaign against ${who(p.foe)}.`);
+        if (visibleToMe(C, p)) tell(C, p.f, 'campaign', `${who(p.f)} breaks off its campaign against ${who(p.foe)}.`);
         delete G.plans[sys];
         continue;
       }
@@ -337,16 +338,23 @@ export function step(C, war) {
 }
 
 // ---- Player interaction (Step D): view, warn via plan news, join, supply, and office decree `great`
+function visibleToMe(C, p) {
+  const off = C.office && C.office.how !== 'apart' ? C.office.f : null;
+  const leadMine = off && (p.f === off || p.allies?.includes(off));
+  const foeMine = off && p.foe === off && p.seen?.includes(off);
+  const seenMe = p.seen?.includes('me') || p.aimKnown?.includes('me');
+  return !!(leadMine || foeMine || seenMe);
+}
+
 export function greatView(C) {
   const G = C.great;
   if (!G?.plans) return [];
   const off = C.office && C.office.how !== 'apart' ? C.office.f : null;
   const out = [];
   for (const p of Object.values(G.plans)) {
+    if (!visibleToMe(C, p)) continue;
     const leadMine = off && (p.f === off || p.allies?.includes(off));
     const foeMine = off && p.foe === off && p.seen?.includes(off);
-    const seenMe = p.seen?.includes('me') || p.aimKnown?.includes('me');
-    if (!leadMine && !foeMine && !seenMe) continue;
     const knowsAim = !!(leadMine || p.aimKnown?.includes('me') || (foeMine && p.aimKnown?.includes(off)));
     out.push({
       id: p.id, f: p.f, foe: p.foe, stage: p.stage, rally: p.rally,
