@@ -84,6 +84,10 @@ if (DIR) {
     }
     assert.ok(turns >= 3, `${turns} turns`); for (const q of out) { assert.ok(b.sides[q.ship], 'a person belongs to a ship of the fight'); assert.ok(q.p.concat(q.v).every(Number.isFinite), 'a person has a place'); } assert.ok([2, 4, 5].some((k) => fired.has(k)), 'a third ship fires'); assert.deepEqual([...drawn].sort(), [...fired].sort()); b.sides.forEach((S, k) => { assert.ok(Math.hypot(ships[k].G.position.x - S.at[0], ships[k].G.position.z - S.at[1]) < 400, `ship ${k} is not where the rules have it`); });
   });
+  test('the chart of a fight of many has each ship that the player knows, one time, and gives away no other', async () => {
+    const { others } = await import('./show-field.js'), b = { sides: [0, 1, 2, 3, 4].map((k) => ({ k, y: k * 100, yaw: k })) }, c = (k, seen, hostile) => ({ k, seen, hostile, name: `S<${k}`, fleet: 'gfd', place: [k, -k] });
+    const l = others([c(1, 'now', true), c(2, 'now', true), c(3, 'memory', true), c(4, 'contact', false)], b, 1); assert.deepEqual(l.map((q) => q.k), [2, 3, 4]); assert.deepEqual(l.map((q) => q.at), [[2, -2, 200], [3, -3, 0], [4, -4, 400]]); assert.deepEqual(l.map((q) => q.old), [false, true, false]); assert.equal(l[1].yaw, Math.PI); assert.match(l[2].name, /^Friend: /); assert.ok(l.every((q) => !/</.test(q.name)));
+  });
   test('the page puts no second stage over the stage', () => { assert.equal(/wrapStage/.test(readFileSync(new URL('./show-field.js', import.meta.url), 'utf8')), false); });
   test('the picture goes between the player and the ship that the player aims at, and never to a ship that is not there', async () => {
     const { cutTo } = await import('./show-field.js'); assert.equal(typeof cutTo, 'function', 'cutTo');

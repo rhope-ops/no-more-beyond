@@ -36,6 +36,9 @@ const HIGH = 100, MOVES = { hold: 'Stay', hide: 'Hide', out: 'Step out', over: '
 const hull = (id, name, u) => shipFrom({ id, name, fleet: u.spec.fleet, len: u.len, mods: u.spec.units.flatMap((q, i) => q.mods.map((m, k) => ({ name: m.m.name, p: [m.m.p.x, m.m.p.y, m.m.p.z], r: m.m.r, sim: [i, k] }))), folder: u.marks.folder, spec: u.spec });
 
 // the next ship in the picture: 0 the player's, enemy: the one that the player aims at, -1: no change. who: the ship that it shows now, hold: s that it shows it. want: something breaks there, out and come: a shot is about to land there or here
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+// the chart of a fight with 3 ships or more: each ship that the player knows, but not the target, which the chart draws itself. What is only remembered has no height and is drawn as an outline
+export const others = (list, b, target) => list.filter((c) => c.k !== target && c.place).map((c) => { const F = b.sides[c.k], real = c.seen !== 'memory'; return { k: c.k, name: `${c.hostile ? '' : 'Friend: '}${esc(c.name)}${real ? '' : ', last place'}`, at: [c.place[0], c.place[1], real ? F.y || 0 : 0], yaw: real ? F.yaw : Math.PI, len: 560, col: c.hostile ? FAC[c.fleet]?.[1] || '#c9b38a' : '#9fd0e8', old: !real }; });
 export const cutTo = (who, enemy, hold, want, seen, out, come) => (want && seen && hold > .5 ? enemy : hold < 1.7 ? -1 : out && who === 0 && seen ? enemy : come && who !== 0 ? 0 : hold > 3 ? (seen && who === 0 ? enemy : 0) : -1);
 
 class Fight {
@@ -43,7 +46,7 @@ class Fight {
   async load() {
     const names = {}; for (const [f, l, k] of this.place.ships.map((s) => s.split('-'))) { const G = f === 'own' ? this.own.G : this.place.lend?.[this.film.ships.length]; if (G) { this.film.lend(G); continue; } await this.film.ship(f, l, k); names[`${f}-${l}-${k}`] = (await (l === 'P' ? import(`./new-${f}.js`) : import(`./fleet-${f}.js`))).models[l][k][0]; await pause(); }
     this.hulls = Object.fromEntries(this.place.ships.map((s, k) => [s, s === 'own' ? this.own.ship : this.place.lend?.[k] ? this.place.ready[k] : hull(s, names[s], this.film.ships[k].u)])); if (this.place.ready) this.place.ready = this.place.ready.map((q, k) => (this.place.lend[k] ? q : pictured(q, this.hulls[this.place.ships[k]]))); this.stage = new Stage(this.film, this.film.ships); await pause(); this.film.ice = !!this.place.ice; this.film.near = this.place.near; await skyFor(this.film, this.place); this.film.kind = this.place.kind; this.film.wrecks = []; for (const q of this.place.rocks) if (q.thin) { const n = q.balls.length >> 1; /* two halves of a hull lie end to end, so a cut can part them */ for (const [l, side] of [[q.balls.slice(0, n), 1], [q.balls.slice(n), -1]]) { const a = l[0], z = l.at(-1), w = await this.film.extra('spc', 'B', 'ship2', { burn: 0 }); w.g.rotation.set(1.1 * side, -Math.atan2(z[2] - a[2], z[0] - a[0]) + (side < 0 ? Math.PI : 0), 0, 'YXZ'); { const s = (Math.hypot(z[0] - a[0], z[2] - a[2]) + a[3]) / w.len, fat = Math.max(s, a[3] / 75); w.g.scale.set(s, fat, fat); } /* as thick as the rule says that it hides */ w.burn?.(0, 0); this.char(w); this.film.wrecks.push(w.g); await pause(); } } this.panel = new Panel((a, x) => this.act(a, x), this.place.rocks.length > 0 || !!this.place.clouds, this.place.look); this.begin();
-    if (this.place.rocks.length || this.place.clouds) { this.far = Math.max(15000, this.place.at[1][0] * (1 + (this.place.vary || 0)) + 1700); const c = this.cells = [], R = this.cellR = 260; for (let i = 0; i * R * Math.sqrt(3) < this.far + 200; i++) for (let j = -9; j <= 9; j++) { const x = -900 + (i + (j & 1) / 2) * R * Math.sqrt(3), z = j * R * 1.5; if (Math.abs(z) < 1850) c.push([x, 0, z]); } } this.brief(); return this;
+    if (this.place.rocks.length || this.place.clouds) { this.far = Math.max(15000, Math.max(...this.place.at.slice(1).map((p) => p?.[0] || 0)) * (1 + (this.place.vary || 0)) + (this.place.at.length > 2 ? 3000 : 1700)); const c = this.cells = [], R = this.cellR = 260; for (let i = 0; i * R * Math.sqrt(3) < this.far + 200; i++) for (let j = -9; j <= 9; j++) { const x = -900 + (i + (j & 1) / 2) * R * Math.sqrt(3), z = j * R * 1.5; if (Math.abs(z) < 1850) c.push([x, 0, z]); } } this.brief(); return this;
   }
   // a wreck is burned and dark: fire marks of the damage shader along the whole hull. free() takes them away, because the shader can belong to other copies of this model
   char({ g, len }) { g.traverse((x) => { const u = x.material?.userData?.u; if (!u?.uHit || (this.burned ??= new Map()).has(u)) return; this.burned.set(u, [u.uHit.value.map((v) => v.clone()), [...u.uAge.value]]); u.uAge.value.fill(999); /* cold for a long time */ u.uHit.value.forEach((v, i) => v.set((i / 15 - .5) * len, 0, 0, len * .11)); }); g.userData.dark?.(0); g.traverse((x) => { if (x.userData?.u?.uG || x.material?.uniforms?.uG) x.visible = false; }); }
@@ -101,7 +104,7 @@ class Fight {
     const list = contacts(this.b, 0, this.eyes);
     if (!list.length) { this.shipsEl.textContent = ''; return; }
     this.shipsEl.innerHTML = list.map((c) => {
-      const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`), sh = c.shield ? (c.shield.has ? (c.shield.on ? `shield ${Math.round(c.shield.Q / Math.max(1, c.shield.cap) * 100)}% full` : 'shield off') : 'no shield') : 'shield unknown';
+      const sh = c.shield ? (c.shield.has ? (c.shield.on ? `shield ${Math.round(c.shield.Q / Math.max(1, c.shield.cap) * 100)}% full` : 'shield off') : 'no shield') : 'shield unknown';
       return `<button type="button" data-act="ship:${c.k}" class="${c.hostile ? 'foe' : 'friend'}${c.k === this.targetK ? ' on' : ''}" aria-pressed="${c.k === this.targetK}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}><b>${esc(c.name)}</b><em>${c.hostile ? '' : 'Friend, '}${km(c.d)}</em><span>${sh}${c.hurt ? `, ${c.hurt}% damaged` : ''}${c.aimedAtMe ? ', aims at you' : ''}</span></button>`;
     }).join(' ');
     for (const btn of this.shipsEl.querySelectorAll('[data-act^="ship:"]')) {
@@ -121,7 +124,6 @@ class Fight {
       this.capsEl = el;
     }
     const foes = list.filter((c) => c.hostile && c.seen === 'now');
-    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
     const styles = [['full', 'Full'], ['outlast', 'Safe'], ['now', 'Fast'], ['save', 'Hold']];
     this.capsEl.innerHTML = allies.map((S) => {
       const ord = this.captainOrder(S.k);
@@ -262,7 +264,7 @@ class Fight {
   // the ring breaks parts of a ship on its way through the plane: the same number as the captains use
   ringCost(to) { const n = this.b.terrain ? toll(this.b.sides[0], this.b.rocks.sheet, to) : 0; return n < .3 ? '' : ` The ring breaks about ${n < 1.5 ? '1 part' : `${Math.round(n)} parts`} of your ship on this way.`; }
   map(L) {
-    const { v, b } = this, S = b.sides[0], G = this.goal(); for (const c of this.cells) c[1] = G[2]; this.dark = shadow(b.rocks, eyes(b, S), this.cells, this.dark); const col = FAC, rocks = b.rocks.bodies, extra = { clouds: b.rocks.clouds, mines: b.mines.filter((m) => m.live).map((m) => m.c), sun: b.sun?.dir }, ships = [{ at: [...S.at, S.y], yaw: S.yaw, len: S.ship.len, col: '#ffffff' }], names = [['You', [...S.at, S.y], 'up']]; if (v.place) { ships.push({ at: v.place, yaw: v.seen === 'now' ? this.foeShip().yaw : Math.PI, len: 560, col: col[v.foe.fleet]?.[1] || '#c9b38a', old: v.seen !== 'now' }); names.push([v.seen === 'now' ? v.foe.name : 'Last place', v.place, 'up']); }
+    const { v, b } = this, S = b.sides[0], G = this.goal(); for (const c of this.cells) c[1] = G[2]; this.dark = shadow(b.rocks, eyes(b, S), this.cells, this.dark); const col = FAC, rocks = b.rocks.bodies, extra = { clouds: b.rocks.clouds, mines: b.mines.filter((m) => m.live).map((m) => m.c), sun: b.sun?.dir }, ships = [{ at: [...S.at, S.y], yaw: S.yaw, len: S.ship.len, col: '#ffffff' }], names = [['You', [...S.at, S.y], 'up']]; if (b.many) for (const q of others(contacts(b, 0, this.eyes), b, this.targetK)) { ships.push(q); names.push([q.name, q.at, 'up']); } const spot = v.place && [v.place[0], v.place[1], v.seen === 'memory' ? v.place[2] || 0 : this.foeShip().y || 0]; if (v.place) { ships.push({ at: spot, yaw: v.seen === 'now' ? this.foeShip().yaw : Math.PI, len: 560, col: col[v.foe.fleet]?.[1] || '#c9b38a', old: v.seen !== 'now' }); names.push([v.seen === 'now' ? `${b.many ? 'Target: ' : ''}${v.foe.name}` : 'Last place', spot, 'up']); }
     for (const w of this.warm.slice(0, 1)) { const q = rocks.find((r) => r.id === w.body).balls[0].c; names.push(['Too warm', [q[0], q[2], q[1]], 'r']); } if (L?.body && v.place) names.push([`Blocked by ${L.body.name}`, [L.a[0] + (L.b[0] - L.a[0]) * L.at / 13000, 300], 'r']); this.panel.draw({ ...extra, far: this.far, height: G[2], cells: this.cells, r: this.cellR, dark: this.dark, rocks, ships, warm: this.warm.slice(0, 1), line: v.seen === 'now' || v.place ? L : null, goal: this.P.move.to && G, names, ring: !!b.rocks.sheet, note: `${this.P.move.to ? 'Your goal' : 'Your ship'}: height ${this.high(G[2])}. ${b.rocks.sheet ? `The ring lies at height ${Math.round(b.rocks.sheet.y)}. ` : ''}At this height you see nothing in the black cells.<br>The chart draws heights larger than they are. The numbers are true.` });
   }
 
@@ -328,8 +330,7 @@ class Fight {
     el.dataset.role = 'adrift-offers';
     const draw = () => {
       const pick = this.b.choice?.[0]?.do || 'save';
-      const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
-      el.innerHTML = `<p>${live.length} ${live.length === 1 ? 'person' : 'people'} outside:</p>` + list.map((o) => `<button type="button" data-offer="${esc(o.do)}">${o.do === pick ? '* ' : ''}${esc(o.say)} (${esc(o.gain)} ${esc(o.price)})</button>`).join(' ');
+        el.innerHTML = `<p>${live.length} ${live.length === 1 ? 'person' : 'people'} outside:</p>` + list.map((o) => `<button type="button" data-offer="${esc(o.do)}">${o.do === pick ? '* ' : ''}${esc(o.say)} (${esc(o.gain)} ${esc(o.price)})</button>`).join(' ');
       for (const btn of el.querySelectorAll('[data-offer]')) {
         btn.onclick = () => { this.b.choice = [{ do: btn.dataset.offer }]; draw(); };
       }
