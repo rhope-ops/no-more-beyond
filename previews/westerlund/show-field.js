@@ -321,7 +321,7 @@ class Fight {
     const live = this.b.out.filter((p) => (this.b.sides[p.side]?.team ?? p.side) !== myTeam && (p.alive || p.is === 'taken'));
     if (!live.length) return;
     const fleet = this.b.sides[0].ship.own || this.b.sides[0].ship.fleet;
-    const list = offers(live, fleet);
+    const list = offers(live, fleet, { held: this.b.sides[0].ship.held || {} }); // held: join-crew.js
     if (!list.length) return;
     const el = document.createElement('div');
     el.dataset.role = 'adrift-offers';

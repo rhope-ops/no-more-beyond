@@ -155,7 +155,8 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
 export function told(b, setup, was, systems) {
   const after = b.out ? aftermath(b, b.choice || [], { me: 0 }) : null;
   const r = result(b, setup, was), o = b.over;
-  if (after) r.after = { adrift: after.adrift.map(({ name, what, ...q }) => ({ ...q, ...(name != null && { name }), ...(what != null && { what }) })), food: after.food, growth: after.growth, deeds: after.deeds, minutes: after.minutes };
+  const of = {}; if (after) for (const { q, slot } of roster(setup)) of[slot] = q.id;
+  if (after) r.after = { adrift: after.adrift.map(({ name, what, ...q }, i) => ({ ...q, ship: of[q.side] ?? null, ...(q.state === 'left' && after.people[i].pass?.includes(0) && { passed: true }) /* the player could take them and did not */, ...(name != null && { name }), ...(what != null && { what }) })), food: after.food, growth: after.growth, deeds: after.deeds, minutes: after.minutes };
   if (b.many) {
     const ships = {};
     const entries = roster(setup).filter((e) => !r.absent?.includes(e.id));
