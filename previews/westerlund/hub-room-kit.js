@@ -3,7 +3,9 @@
 //   g: { pos, nor, col, mat, lu, pu: Float32Array, n: corners, W, H: size of the light picture, key: check number }
 // Each corner has: col (linear colour), mat (roughness, metal, own light, kind), lu (place in the light picture, x < 0: the light of this corner is in the second picture), pu (place in the picture of prints; on a flat face without a print: metres from its first corner), es (length and height of that face, 0: none), so that the edges can wear
 // Large flat faces (more than FLAT) get a place in the light picture, DENSE points for each metre. All others get one light for each corner
-export const DENSE = 52, FLAT = .055, WIDE = 1024, KIND = { paint: 0, print: 1, glow: 2, cloth: 3, metal: 4, lamp: 5, plank: 6, quilt: 7, scuff: 8, leaf: 9 };
+export const DENSE = 52, FLAT = .055, WIDE = 1024, KIND = { paint: 0, print: 1, glow: 2, cloth: 3, metal: 4, lamp: 5, plank: 6, quilt: 7, scuff: 8, leaf: 9, /* only in rooms with a picture of their surroundings (probe) */ stone: 10, skin: 11, weave: 12, blade: 13, liquid: 14, hedge: 15 };
+// how much of the light on the other side comes through a thin thing
+export const THIN = { [KIND.skin]: .85, [KIND.weave]: .5, [KIND.blade]: .75 };
 const { PI, sin, cos, hypot, min, max, round, ceil, floor, abs } = Math, TAU = PI * 2;
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, lerp = (a, b, t) => a + (b - a) * t;
 export const seeded = (s) => { s = (s >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -30,7 +32,7 @@ export class Form {
   }
   // ---------- corners. n: one direction for each corner. chart: [number, u, v] for each corner
   tri(P, N, m, uv, chart, es = [0, 0]) {
-    const o = this.flip ? BACKW : FORW, c = rgb(m.c), n = this.n; if (n + 3 > this.size) this.grow(this.size * 2); const { pos, nor, col, mat, lu, pu, es: ES } = this; for (let j = 0; j < 3; j++) { const i = o[j], v = n + j, a = v * 3, b = v * 2, d = v * 4, p = P[i], q = N[i], k = m.f ? m.f(p, c) : c; pos[a] = p[0]; pos[a + 1] = p[1]; pos[a + 2] = p[2]; nor[a] = q[0]; nor[a + 1] = q[1]; nor[a + 2] = q[2]; col[a] = k[0]; col[a + 1] = k[1]; col[a + 2] = k[2]; mat[d] = m.r; mat[d + 1] = m.m; mat[d + 2] = m.e; mat[d + 3] = m.k; if (uv) { pu[b] = uv[i][0]; pu[b + 1] = uv[i][1]; } lu[b] = -1; lu[b + 1] = 0; ES[b] = es[0]; ES[b + 1] = es[1]; } this.n = n + 3;
+    const o = this.flip ? BACKW : FORW, c = rgb(m.c), n = this.n; if (n + 3 > this.size) this.grow(this.size * 2); const { pos, nor, col, mat, lu, pu, es: ES } = this; for (let j = 0; j < 3; j++) { const i = o[j], v = n + j, a = v * 3, b = v * 2, d = v * 4, p = P[i], q = N[i], k = m.f ? m.f(p, c) : c; pos[a] = p[0]; pos[a + 1] = p[1]; pos[a + 2] = p[2]; nor[a] = q[0]; nor[a + 1] = q[1]; nor[a + 2] = q[2]; col[a] = k[0]; col[a + 1] = k[1]; col[a + 2] = k[2]; mat[d] = m.r; mat[d + 1] = m.m; mat[d + 2] = m.e; mat[d + 3] = m.k; if (uv) { pu[b] = uv[i][0]; pu[b + 1] = uv[i][1]; } lu[b] = -1; lu[b + 1] = 0; const x = es[0].length ? es[i] : es; ES[b] = x[0]; ES[b + 1] = x[1]; } this.n = n + 3;
     if (chart) o.forEach((i, j) => chart[0].at.push([n + j, chart[1][i][0], chart[1][i][1]])); this.pow.push(m.w ?? m.e);
   }
   // a flat face, corners against the clock when you look at it. uv: places of its corners in the print picture
@@ -72,6 +74,17 @@ export class Form {
     const G = [], N = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) G.push(fn(i / nu, j / nv)); const id = (i, j) => i * (nv + 1) + j;
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) N.push(unit(cross(sub(G[id(min(nu, i + 1), j)], G[id(max(0, i - 1), j)]), sub(G[id(i, min(nv, j + 1))], G[id(i, max(0, j - 1))]))));
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], k = q.map((v) => id(...v)), T = uv && q.map(([a, b]) => [lerp(uv[0], uv[2], a / nu), lerp(uv[1], uv[3], b / nv)]); this.quad(...k.map((v) => G[v]), m, { n: k.map((v) => N[v]), uv: T }); if (two) { const z = [k[3], k[2], k[1], k[0]]; this.quad(...z.map((v) => G[v]), back || m, { n: z.map((v) => mul(N[v], -1)), uv: T && [T[3], T[2], T[1], T[0]] }); } }
+    return this;
+  }
+  // a large curved sheet with one place in the light picture for all of it, so that no joint shows. fn(u, v), the side to see and two: as in sheet(). It also gives metres along the sheet to the shader (pu), or what o.pu(u, v) gives.
+  // du, dv: points of light for each metre (default: that of the room). tint(i, j): the surface of one field. live(u, v): how much this place moves, 0 to 1. seam(i, j): a cloth of patches: the sum of 1, 2 (the sides where u is small, large), 4, 8 (v) where this field meets another patch; then pu is .25 for each field. wrap: u goes round. other: the other side is the one to see
+  skin(fn, nu, nv, m, { two = false, back = m, dense = this.dense, tint, live, pu, seam, wrap = false, other = false } = {}) {
+    const e = 1e-3, in1 = (v) => min(1, max(0, v)), U = wrap ? (v) => v - floor(v) : in1, P = [], N = [], I = nv + 1, len = (a, b) => hypot(...sub(a, b));
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, v = j / nv; P.push(fn(u, v)); const n = (d, c = 0) => cross(sub(fn(U(u + e + c), in1(v + d)), fn(U(u - e + c), in1(v + d))), sub(fn(U(u + c), in1(v + e + d)), fn(U(u + c), in1(v - e + d)))); let q = n(0); if (hypot(...q) < 1e-9) q = n(v < .5 ? .004 : -.004); if (hypot(...q) < 1e-9) q = n(v < .5 ? .01 : -.01, u < .5 ? .01 : -.01); if (hypot(...q) < 1e-9) throw Error(`skin: no direction at ${u}, ${v}`); /* the light tool stops at such a point */ N.push(unit(q)); }
+    let a = 0, b = 0; for (let j = 0; j <= nv; j++) { let l = 0; for (let i = 0; i < nu; i++) l += len(P[i * I + j], P[(i + 1) * I + j]); a = max(a, l); } for (let i = 0; i <= nu; i++) { let l = 0; for (let j = 0; j < nv; j++) l += len(P[i * I + j], P[i * I + j + 1]); b = max(b, l); }
+    const at = (i, j) => (pu ? pu(i / nu, j / nv) : [i / nu * a, j / nv * b]);
+    for (const s of two ? [1, -1] : [other ? -1 : 1]) { const c = dense ? { w: min(WIDE - 4, ceil(a * dense) + 1), h: ceil(b * dense) + 1, at: [] } : null; if (c) this.charts.push(c);
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], M = tint ? tint(i, j) : s > 0 || !two ? m : back; for (const t of (i + j) % 2 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) { const k = (s > 0 ? t : [t[0], t[2], t[1]]).map((x) => q[x]); this.tri(k.map(([x, y]) => this.p(P[x * I + y])), k.map(([x, y]) => this.d(mul(N[x * I + y], s))), M, k.map(([x, y]) => at(x, y)), c && [c, k.map(([x, y]) => [x / nu, y / nv])], k.map(([x, y]) => [seam ? -1 - seam(i, j) : -1, live ? live(x / nu, y / nv) : 0])); } } }
     return this;
   }
   // ---------- the end: places in the light picture, tallest faces first

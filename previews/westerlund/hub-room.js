@@ -16,11 +16,14 @@ import { wheel } from './hub-room-wheel.js';
 import { tanks, outcab, relay } from './hub-room-out.js';
 import { lance, pulse, watcher, sandroom, decoys } from './hub-room-mounts.js';
 import { hangar } from './hub-room-bay.js';
+// a bridge in the style of one faction (docs/tasks/westerlund-hub-styles.md): loaded only when somebody asks for it. await styleOf('nmb') -> the name of its design, 'style-nmb', or null
+export const STYLE = { nmb: () => import('./hub-style-nmb.js'), spc: () => import('./hub-style-spc.js'), mma: () => import('./hub-style-mma.js') }, STYLES = {};
+export const styleOf = async (id) => { if (!Object.hasOwn(STYLE, id || '')) return null; const n = `style-${id}`; STYLES[n] ??= (await STYLE[id]()).room; return n; }, designOf = (n) => DESIGNS[n] || STYLES[n];
 export const DESIGNS = { berths, drive, bridge, reactor, missiles, railgun, laser, hold0, hold1, hold2, sickbay, farm, laboratory, electronics, smelter, forge, folder, sensors, hangar, shield, flak, rockets, battery, icer, coldstore, wheel, tanks, outcab, relay, lance, pulse, watcher, sandroom, decoys };
 // the check number also holds the sky of the room and the version of the light tool: raise LIGHT when hub-bake-work.mjs gives other light
 const LIGHT = 3, mark = (d, g) => { g.key = `${g.key}-${LIGHT}-${(d.sky || []).map((v) => Math.round(v * 1e4)).join('.')}`; return g; };
 // a build function can be a generator: each yield ends one step, so that no step is long
 export const fill = (d) => { const f = new Form(d.seed || 7, d.dense); for (const b of d.build) { const g = b(f); if (g?.next) while (!g.next().done); } return f; };
-export const shapeOf = (name) => mark(DESIGNS[name], fill(DESIGNS[name]).done());
+export const shapeOf = (name) => mark(designOf(name), fill(designOf(name)).done());
 // the same in steps, for the page: call the first one again as long as it gives true; the last one gives the shape
-export const stepsOf = (name) => { const d = DESIGNS[name], f = new Form(d.seed || 7, d.dense); return [...d.build.map((b) => { let g; return () => { if (g) return !g.next().done; g = b(f); return g?.next ? !g.next().done : false; }; }), () => mark(d, f.done())]; };
+export const stepsOf = (name) => { const d = designOf(name), f = new Form(d.seed || 7, d.dense); return [...d.build.map((b) => { let g; return () => { if (g) return !g.next().done; g = b(f); return g?.next ? !g.next().done : false; }; }), () => mark(d, f.done())]; };

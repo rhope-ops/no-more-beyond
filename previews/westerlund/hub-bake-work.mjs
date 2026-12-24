@@ -19,9 +19,10 @@ function cast(ox, oy, oz, dx, dy, dz, far, any) {
 }
 let light = null; // the light of the pass before, at each corner and in the picture
 const back = (t, out) => { const w = 1 - hU - hV, a = t * 3; if (lu[a * 2] >= 0) { const x = (lu[a * 2] * w + lu[a * 2 + 2] * hU + lu[a * 2 + 4] * hV) * W | 0, y = (lu[a * 2 + 1] * w + lu[a * 2 + 3] * hU + lu[a * 2 + 5] * hV) * H | 0, i = (y * W + x) * 3; for (let k = 0; k < 3; k++) out[k] = light.map[i + k]; } else for (let k = 0; k < 3; k++) out[k] = light.pts[a * 3 + k] * w + light.pts[a * 3 + 3 + k] * hU + light.pts[a * 3 + 6 + k] * hV; };
-// points: [x, y, z, nx, ny, nz] in one list. mode 0: light from the lamps, 1: light from the other surfaces
+// points: [x, y, z, nx, ny, nz] in one list. mode 0: light from the lamps, 1: light from the other surfaces, 2: the points are eyes and ways to look, and the answer is what the page shows there (rays: the gain of the room)
 parentPort.on('message', ({ job, P, mode, rays, seed, last }) => {
-  if (last) light = last; const N = P.length / 6, out = new Float32Array(N * 3), rnd = seeded(seed), c = [0, 0, 0], W8 = new Float64Array(lights.length);
+  if (last) light = last; if (mode === 2) { const N = P.length / 6, out = new Float32Array(N * 3), c = [0, 0, 0]; for (let i = 0; i < N; i++) { const o = i * 6, t = cast(P[o], P[o + 1], P[o + 2], P[o + 3] || 1e-9, P[o + 4] || 1e-9, P[o + 5] || 1e-9, 1e3, false); if (t < 0) { for (let k = 0; k < 3; k++) out[i * 3 + k] = sky[k] * rays * .3; continue; } const e = mat[t * 12 + 2]; back(t, c); for (let k = 0; k < 3; k++) out[i * 3 + k] = col[t * 9 + k] * (e || c[k] * rays * .318); } parentPort.postMessage({ job, out }); return; }
+  const N = P.length / 6, out = new Float32Array(N * 3), rnd = seeded(seed), c = [0, 0, 0], W8 = new Float64Array(lights.length);
   for (let i = 0; i < N; i++) { const [nx, ny, nz] = [P[i * 6 + 3], P[i * 6 + 4], P[i * 6 + 5]], ox = P[i * 6] + nx * .004, oy = P[i * 6 + 1] + ny * .004, oz = P[i * 6 + 2] + nz * .004; let r = 0, gg = 0, b = 0;
     if (!mode) { // a lamp by its power and its distance from this point, a place on it by chance; the rays are spread evenly over the lamps
       let sum = 0; for (let j = 0; j < lights.length; j++) { const L = lights[j], x = L.o[0] - ox, y = L.o[1] - oy, z = L.o[2] - oz, d2 = x * x + y * y + z * z, d = sqrt(d2) + 1e-6, cl = -(x * L.n[0] + y * L.n[1] + z * L.n[2]) / d, cn = (x * nx + y * ny + z * nz) / d, e = L.r / d; sum += cl < -e || cn < -e ? 0 : L.w * (max(cl, 0) + .1) * (max(cn, 0) + .1) / max(d2, L.r * L.r); W8[j] = sum; }
