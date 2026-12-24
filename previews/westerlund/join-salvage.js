@@ -8,6 +8,7 @@ import * as D from './rescue-data.js';
 import { feel, tugOf, who as whose } from './join-rescue.js';
 import { hexAt, apart } from './game-hex.js';
 import { way, burn, cls, mass } from './game-map.js';
+import { pass } from './game-gates.js';
 import { TANK, HIRE, room, welcome, nameOf, missing, FIRST } from './game-me.js';
 import { CONVOY } from './join-economy.js';
 import { HULLS } from './intel-data.js';
@@ -78,23 +79,25 @@ function day(w, my, x) {
 }
 const guard = (w, my, s) => { const M = me(w); if (w.sys.me.meet) return FIRST; if (!M || M.at == null || M.state !== 'fit' || w.sys.me.trip) return { ok: false, why: 'You are not at the wreck.' }; return open(w, my, s) ? null : { ok: false, why: 'There is no such wreck here.' }; };
 // can this ship pull it to that port, and what does it take
-export function line(w, my, s, to, hired = false) {
+export function line(w, my, s, to, hired = false, x = null) {
   const M = me(w), S = w.ships[s], rec = peek(w, my, s); if (!w.places[to] || !welcome(w, to)) return { ok: false, why: 'This port does not take you.' }; if (rec.odd) return { ok: false, why: 'No port lets a dead Xenoform in.' }; const q = way(w, M, to); if (q.no) return { ok: false, why: q.no };
-  const extra = sum(Object.values(S.hold), (k) => k) / 1000, h = T.haul(rec, { ...model(M), tonnes: mass(M) + extra }, { from: S.at, to, n: q.hops, tug: hired }); if (!h.ok) return h; const all = (mass(M) + extra + h.load) / mass(M), nevenite = hired ? 0 : Math.ceil(h.hops * burn(M) * all), legs = legsOf(q, Math.ceil(h.days), nevenite, { at: S.at, to }); return { ...h, days: legs.at(-1).day, nevenite, legs };
+  const extra = sum(Object.values(S.hold), (k) => k) / 1000, h = T.haul(rec, { ...model(M), tonnes: mass(M) + extra }, { from: S.at, to, n: q.hops, tug: hired }); if (!h.ok) return h; const all = (mass(M) + extra + h.load) / mass(M), nevenite = hired ? 0 : Math.ceil(h.hops * burn(M) * all), legs = legsOf(q, Math.ceil(h.days), nevenite, { at: S.at, to }); const tolls = []; let toll = 0; for (const k of legs) if (k.gate) { const p = pass(w, x, k.gate, k.at); if (hired && !p.ok) return { ok: false, why: `The gate to ${w.places[k.gate]?.leads || 'another star'} is shut for you. ${p.why}` }; if (p.toll > 0) { toll += p.toll; tolls.push([p.by, p.toll]); } } /* the tug pays them out of its price. Who tows is asked at each gate (game-me.js) */
+  return { ...h, cr: h.cr + (hired ? toll : 0), toll, tolls, days: legs.at(-1).day, nevenite, legs };
 }
 // a tow is one trip of several legs: each stop of the empty ship, later in the same measure as the whole way takes longer. Each Folder hop is paid when it begins, and the last one pays the rest
 function legsOf(q, days, kg, { to }) {
   const L = q.stops.length ? q.stops : [{ at: to, hex: null, day: q.days, what: 'hop' }], hop = L.map((k) => k.what === 'hop'); if (!hop.includes(true)) hop[0] = true; const n = hop.filter(Boolean).length, last = hop.lastIndexOf(true), each = Math.floor(kg / n); let day = 0;
-  return L.map((k, i) => { day = Math.max(day + 1, i === L.length - 1 ? days : Math.round(k.day / Math.max(1, q.days) * days)); return { at: k.at, hex: k.hex, day, kg: !hop[i] ? 0 : i === last ? kg - each * (n - 1) : each }; });
+  return L.map((k, i) => { day = Math.max(day + 1, i === L.length - 1 ? days : Math.round(k.day / Math.max(1, q.days) * days)); return { at: k.at, hex: k.hex, day, ...(k.gate && { gate: k.gate }), kg: !hop[i] ? 0 : i === last ? kg - each * (n - 1) : each }; });
 }
 // ---- the tow on its way. t: { to, tug, by: the ship that pulls, from, stops: [{ at, hex, day, kg }], n: the next stop, since: day of the last stop passed, out: day of the last start, due: day of the next arrival, only on the way }
 const passed = (w, s, t) => t.stops[t.n - 1]?.at || t.from || w.ships[s].from || w.ships[s].at; // the last stop that lies behind it, the start when there is none
-const mayGo = (w, x) => !w.sys.me.meet && !w.fight && !x.ask('life', 'open', {}); // first the player answers
+const mayGo = (w, x) => !w.sys.me.meet && !w.sys.me.gate && !w.fight && !x.ask('life', 'open', {}); // first the player answers
 // the line is off: the wreck stays at the last stop passed, and the player can work on it there or tow it again
-function drop(w, my, x, s, why) { const t = my.tows?.[s], at = t ? passed(w, s, t) : w.ships[s].at ?? w.ships[s].from; x.halt(s, at); x.set(s, { state: 'wreck' }); my.hauls = my.hauls.filter((q) => q !== s); if (my.tows) delete my.tows[s]; if (my.wrecks[s]) my.wrecks[s].last = w.day; if (why) { my.news = { ship: s, kg: 0, dead: 0, why }; x.stop('salvage'); } return at; }
+function drop(w, my, x, s, why) { const t = my.tows?.[s], at = t ? passed(w, s, t) : w.ships[s].at ?? w.ships[s].from; x.halt(s, at); x.set(s, { state: 'wreck' }); my.hauls = my.hauls.filter((q) => q !== s); if (my.tows) delete my.tows[s]; if (my.wrecks[s]) my.wrecks[s].last = w.day; if (t && !t.tug) x.say('tow.off', { ship: s }); if (why) { my.news = { ship: s, kg: 0, dead: 0, why }; x.stop('salvage'); } return at; }
 // the next leg. at once: the ship did not wait for the next morning
-function pull(w, my, x, s) {
+function pull(w, my, x, s, free = false) {
   const t = my.tows[s], q = t.stops[t.n], M = me(w), had = t.stops[t.n - 1]?.day ?? t.day0, long = Math.max(1, q.day - had), kg = q.kg || 0; if (!t.tug && kg > (M.hold.nevenite || 0)) { drop(w, my, x, s, `The next jump with the wreck needs ${kg} kg of nevenite. The wreck stays here.`); return 0; }
+  if (q.gate && !t.tug && !free) { x.say('tow.gate', { stop: { gate: q.gate, at: q.at } }); return long; } /* the same question as for each flight. The answer is tow.on */
   const late = Math.max(0, w.day - (t.since ?? had) - 1), due = Math.max(w.day + 1, (t.since ?? had) + long + (late ? late + 1 : 0)), more = due - q.day; for (const k of t.stops.slice(t.n)) k.day += more; /* who had to wait comes later */
   if (kg > 0 && !t.tug) x.use(w.me.ship, 'nevenite', kg, 'tow'); t.out = w.day; t.due = due; const d = due - w.day; x.go(s, q.at, d); if (!t.tug) x.go(w.me.ship, q.at, d); return d;
 }
@@ -146,12 +149,12 @@ function simCut(w, rec, S, M, { maxDays = 60, singleLoad = true } = {}) {
   return { days, kg: kgTotal, worth: Math.round(crTotal), done: clone.hull < 1 && !clone.mods.length };
 }
 // options for bringing a wreck home: load best, cut small, tow, tug, come back (buoy)
-function haulsOf(w, my, s, to) {
+function haulsOf(w, my, s, to, x) {
   const M = me(w), S = w.ships[s]; if (!M || !S || S.state !== 'wreck') return [];
   const rec = peek(w, my, s), capKg = Math.max(0, room(M, 'parts')), wreckKg = Math.max(0, rec.hull || 0) + sum(rec.mods || [], (m) => m.kg || 0);
   const fullWorth = Math.round(R.wreckWorth(rec)), trips = capKg > 0 ? Math.max(1, Math.ceil(wreckKg / capKg)) : 99;
-  const tow = to ? line(w, my, s, to, false) : { ok: false, why: 'Choose a port.' };
-  const tug = to ? line(w, my, s, to, true) : { ok: false, why: 'Choose a port.' };
+  const tow = to ? line(w, my, s, to, false, x) : { ok: false, why: 'Choose a port.' };
+  const tug = to ? line(w, my, s, to, true, x) : { ok: false, why: 'Choose a port.' };
   const sim = capKg > 0 ? simCut(w, rec, S, M, { maxDays: 60, singleLoad: true }) : { days: 0, kg: 0, worth: 0, done: false };
   const loadDays = sim.days, loadTonnes = Math.round(sim.kg / 1000), loadWorth = sim.worth;
   const cutTrips = sim.done ? 1 : (sim.kg > 0 ? Math.max(1, Math.ceil(wreckKg / sim.kg)) : trips);
@@ -160,7 +163,7 @@ function haulsOf(w, my, s, to) {
   return [
     { way: 'load', ok: capKg > 0, why: capKg > 0 ? '' : 'Your hold is full.', days: loadDays, credits: 0, nevenite: 0, tonnes: loadTonnes, worth: loadWorth, risk: .1, trips: 1, says: 'Load what fits and leave the rest.' },
     { way: 'cut', ok: capKg > 0, why: capKg > 0 ? '' : 'Your hold is full.', days: cutDays, credits: 0, nevenite: 0, tonnes: Math.round(wreckKg / 1000), worth: cutWorth, risk: .15, trips: cutTrips, says: cutTrips > 1 ? `Cut small across ${cutTrips} trips.` : 'Cut small in one load.' },
-    { way: 'tow', ok: !!tow.ok, why: tow.ok ? '' : tow.why, days: tow.days || 0, credits: 0, nevenite: tow.nevenite || 0, tonnes: Math.round(wreckKg / 1000), worth: fullWorth, risk: .25, trips: 1, says: 'Tow the whole wreck yourself. Seen farther, slower.' },
+    { way: 'tow', ok: !!tow.ok, why: tow.ok ? '' : tow.why, days: tow.days || 0, credits: tow.toll || 0, nevenite: tow.nevenite || 0, tonnes: Math.round(wreckKg / 1000), worth: fullWorth, risk: .25, trips: 1, says: 'Tow the whole wreck yourself. Seen farther, slower.' },
     { way: 'tug', ok: !!tug.ok, why: tug.ok ? '' : tug.why, days: tug.days || 0, credits: tug.cr || 0, nevenite: 0, tonnes: Math.round(wreckKg / 1000), worth: fullWorth, risk: .05, trips: 1, says: 'Hire a tug to haul it to port.' },
     { way: 'back', ok: true, why: '', days: 0, credits: 0, nevenite: 0, tonnes: 0, worth: fullWorth, risk: .05, trips: 1, says: `Leave a buoy to hold it for ${HOLDS} days and come back.` },
   ];
@@ -231,7 +234,7 @@ export default {
       x.set(e.ship, { state: 'wreck' }); my.hauls = my.hauls.filter((s) => s !== e.ship); if (my.tows) delete my.tows[e.ship]; if (my.wrecks[e.ship]) my.wrecks[e.ship].last = w.day;
     },
     // game-me.js: nobody is near at this stop, so the tow goes on the same day
-    'tow.on'(w, my, x) { for (const s of [...my.hauls]) if (my.tows?.[s] && !my.tows[s].tug && waits(w, s) && mayGo(w, x)) pull(w, my, x, s); },
+    'tow.on'(w, my, x, e) { for (const s of [...my.hauls]) if (my.tows?.[s] && !my.tows[s].tug && waits(w, s) && mayGo(w, x)) pull(w, my, x, s, e.free); },
   },
   acts: {
     // a day to look at everything. Then the ledger is known
@@ -241,15 +244,15 @@ export default {
     // the port that the table of the ways home is made for
     port(w, my, x, { to } = {}) { if (!w.places[to]?.own || w.places[to].kind === 'gate' || !welcome(w, to)) return { ok: false, why: 'This port does not take you.' }; my.to = to; return { ok: true, said: `The table shows the ways to ${w.places[to].name}.` }; },
     tow(w, my, x, { ship: s, to, tug = false }) {
-      const no = guard(w, my, s); if (no) return no; const h = line(w, my, s, to, tug); if (!h.ok) return { ok: false, why: h.why }; const M = me(w); if (tug && (w.money.me || 0) < h.cr) return { ok: false, why: `The tug costs ${h.cr} credits.` }; if ((M.hold.nevenite || 0) < h.nevenite) return { ok: false, why: `The tow needs ${h.nevenite} kg of nevenite. You have ${Math.floor(M.hold.nevenite || 0)} kg.` };
+      const no = guard(w, my, s); if (no) return no; const h = line(w, my, s, to, tug, x); if (!h.ok) return { ok: false, why: h.why }; const M = me(w); if (tug && (w.money.me || 0) < h.cr) return { ok: false, why: `The tug costs ${h.cr} credits.` }; if ((M.hold.nevenite || 0) < h.nevenite) return { ok: false, why: `The tow needs ${h.nevenite} kg of nevenite. You have ${Math.floor(M.hold.nevenite || 0)} kg.` };
       const rec = ledger(w, my, s), home = w.places[w.ships[s].at]?.own === rec.fleet, stops = h.legs.map((k) => ({ ...k, day: w.day + k.day }));
-      act(w, my, x, s, 'tow'); if (tug) x.pay('me', tugOf(w, to), h.cr, 'tug'); T.tow(rec, { ...who(w), cr: h.cr }, h, { seed: `${w.seed}/${w.day}` }); rec.lost = []; rec.known = true; if (!home) rec.towed = true; /* a tow from one port of its people to another is no gift */ x.give(s, 'me'); x.set(s, { state: 'towed' }); my.hauls.push(s); my.job = null;
+      act(w, my, x, s, 'tow'); if (tug) { x.pay('me', tugOf(w, to), h.cr - h.toll, 'tug'); for (const [by, n] of h.tolls) x.pay('me', by, n, 'gate toll'); } T.tow(rec, { ...who(w), cr: h.cr }, h, { seed: `${w.seed}/${w.day}` }); rec.lost = []; rec.known = true; if (!home) rec.towed = true; /* a tow from one port of its people to another is no gift */ x.give(s, 'me'); x.set(s, { state: 'towed' }); my.hauls.push(s); my.job = null;
       (my.tows ??= {})[s] = { to, tug: !!tug, by: tug ? null : w.me.ship, from: w.ships[s].at, stops, n: 0, day0: w.day, since: w.day, days: h.days }; pull(w, my, x, s);
       return { ok: true, days: tug ? 0 : h.days, there: w.day + h.days, credits: -h.cr, kg: h.nevenite };
     },
     // the tow lies at a stop, or it is under way and the clock stopped: it goes on
     onward(w, my, x) {
-      const s = my.hauls.find((q) => my.tows?.[q] && !my.tows[q].tug), t = s && my.tows[s]; if (!t) return { ok: false, why: 'Nothing is on your tow line.' }; if (w.sys.me.meet) return FIRST; if (!mayGo(w, x)) return { ok: false, why: 'First answer what your sensors show.' };
+      const s = my.hauls.find((q) => my.tows?.[q] && !my.tows[q].tug), t = s && my.tows[s]; if (!t) return { ok: false, why: 'Nothing is on your tow line.' }; if (w.sys.me.meet) return FIRST; if (w.sys.me.gate) return { ok: false, why: 'First settle the gate.' }; if (!mayGo(w, x)) return { ok: false, why: 'First answer what your sensors show.' };
       if (me(w)?.at == null) return { ok: true, days: Math.max(1, me(w).due - w.day) }; if (!waits(w, s)) return { ok: false, why: 'The wreck is not here.' }; const days = pull(w, my, x, s); return days ? { ok: true, days } : { ok: false, why: my.news.why };
     },
     // mark a wreck with a buoy so it holds for 60 days and no other system takes it
@@ -281,18 +284,19 @@ export default {
     wreck: (w, my, { ship }) => (my.wrecks[ship] ? { worth: Math.round(R.wreckWorth(my.wrecks[ship])), hull: my.wrecks[ship].hull / my.wrecks[ship].frame } : null),
     hauls: (w, my, { ship, to }) => haulsOf(w, my, ship, to),
     line: (w, my) => my.hauls.some((s) => !my.tows?.[s]?.tug), towing: (w, my) => my.hauls.some((s) => my.tows?.[s] && !my.tows[s].tug && my.tows[s].n < my.tows[s].stops.length - (w.ships[s].at == null ? 1 : 0)), // line: a wreck is behind the own ship. towing: and the way is not at its end
+    left: (w, my) => { const t = my.hauls.map((s) => my.tows?.[s]).find((q) => q && !q.tug); return t ? Math.max(1, t.stops.at(-1).day - (t.stops[t.n - 1]?.day ?? t.day0)) : 0; }, // days of the rest of the way
     lead: (w, my) => (my.lead && w.ships[my.lead]?.state === 'fit' ? my.lead : null),
   },
   // after a fight that the player saw: the true state of a ship that was lost or taken; or lost bays of a surviving ship
   look(battle, side) { const o = battle.over, S = battle.sides[side], bays = S.P.map((p, i) => (['bay', 'cargo'].includes(p.kind) && !p.ok ? i : -1)).filter((i) => i >= 0), home = bays.length ? { bays } : null; return o && o.winner != null && o.winner !== side && !/leaves|breaks off/.test(o.how) ? slim(R.wreckOf(S, { seed: S.ship.id })) : home; },
   // a freighter has bays in place of its guns. ship: the data for battle.js, or only the ship of the world: then haul says it to the page
   fight(w, my, x, setup) { for (const q of setup.sides.flat()) { const r = role(w.ships[q.id]); if (r && q.ship) q.ship = Array.isArray(q.ship.parts) && Number.isInteger(q.ship.cls) ? hauler(q.ship, r) : { ...q.ship, haul: r }; } },
-  view(w, my) {
+  view(w, my, x) {
     const tows = my.hauls.filter((s) => my.tows?.[s]).map((s) => { const t = my.tows[s]; return { ship: s, name: nameOf(w.ships[s]), to: t.to, tug: t.tug, stop: t.n, stops: t.stops.length, there: t.stops.at(-1).day, kg: sum(t.stops.slice(t.n + (w.ships[s].at == null ? 1 : 0)), (k) => k.kg || 0), waits: w.ships[s].at != null }; });
     const M = me(w); if (!M || M.at == null) return { here: [], prizes: [], job: my.job, news: my.news, hauls: my.hauls, tows, lead: my.lead || null, line: my.hauls.length > 0 }; const k = hexAt(w, w.me.ship), port = w.places[M.at] && welcome(w, M.at);
     const good = Object.keys(w.places).filter((p) => p !== M.at && w.places[p].own && w.places[p].kind !== 'gate' && welcome(w, p)), toPort = good.includes(my.to) ? my.to : good.sort((a, b) => apart(w.places[a].hex, k) - apart(w.places[b].hex, k))[0] || (port ? M.at : null);
     const here = Object.keys(w.ships).filter((s) => w.ships[s].state === 'wreck' && hexAt(w, s) === k).sort((a, b) => !!my.wrecks[b]?.known - !!my.wrecks[a]?.known).slice(0, 8) /* what the player looked at comes first: a battle can leave more than the page shows */.map((s) => { const S = w.ships[s], rec = my.wrecks[s], o = { id: s, name: nameOf(S), hull: S.hull, own: S.own, known: !!rec?.known, buoy: rec?.buoy > w.day ? rec.buoy : null }; if (!rec?.known) return o; const ways = R.ways(rec, { people: M.crew }), q = port ? bill(w, { wrecks: { [s]: structuredClone(rec) } }, s, true) : null;
-      return { ...o, whole: Math.round(rec.hull / rec.frame * 100) / 100, worth: Math.round(R.wreckWorth(rec)), bodies: rec.bodies, modules: parts(w, rec, s), danger: [rec.reactor === 'unstable' ? 'reactor' : rec.reactor === 'open' ? 'radiation' : '', rec.ammo > 0 ? 'ammunition' : ''].filter(Boolean), claims: owners(w, my, s), ways, hauls: haulsOf(w, my, s, toPort), refit: q && (q.ok ? { credits: q.cr, days: q.days, needs: needs(q) } : { no: q.why }) }; });
+      return { ...o, whole: Math.round(rec.hull / rec.frame * 100) / 100, worth: Math.round(R.wreckWorth(rec)), bodies: rec.bodies, modules: parts(w, rec, s), danger: [rec.reactor === 'unstable' ? 'reactor' : rec.reactor === 'open' ? 'radiation' : '', rec.ammo > 0 ? 'ammunition' : ''].filter(Boolean), claims: owners(w, my, s), ways, hauls: haulsOf(w, my, s, toPort, x), refit: q && (q.ok ? { credits: q.cr, days: q.days, needs: needs(q) } : { no: q.why }) }; });
     const prizes = Object.keys(my.wrecks).filter((s) => prize(w, my, s)).map((s) => ({ id: s, name: nameOf(w.ships[s]), hull: w.ships[s].hull, modules: parts(w, my.wrecks[s], s) }));
     return { here, prizes, to: toPort, job: my.job && { ...my.job }, news: my.news, hauls: my.hauls, tows, lead: my.lead || null, line: my.hauls.length > 0 };
   },

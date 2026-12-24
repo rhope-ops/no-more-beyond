@@ -108,7 +108,7 @@ export class Game {
   // a fight that the page cannot show: the odds that the fights of the page have (about 3 of 10 for a crew without its captain)
   auto() { const F = this.w.fight; if (!F) return false; const n = hash(F.seed, 5) / 4294967296, [a, b] = F.sides.map((l) => l[0]); const absent = (F.late || []).map((q) => q.id); /* the odds know only the first two */ return this.end({ absent, ...(n < .3 ? { won: 0, lost: [b], hurt: { [a]: .2 } } : n < .55 ? { won: 1, fled: [a], hurt: { [a]: .3 } } : { won: 1, lost: [a] }) }); }
 
-  view() { const { w } = this, o = { day: w.day, seed: w.seed, fight: w.fight }; for (const s of this.systems) if (s.view) o[s.id] = s.view(this.see(s.id), w.sys[s.id]); return o; }
+  view() { const { w } = this, o = { day: w.day, seed: w.seed, fight: w.fight }; for (const s of this.systems) if (s.view) o[s.id] = s.view(this.see(s.id), w.sys[s.id], this.x(s.id)); return o; }
   save() { finite(this.w); return JSON.stringify(this.w); }
   static load(text, o) { const w = JSON.parse(text); if (w.v !== VERSION) throw new Error(`This save has version ${w.v}. The game reads version ${VERSION}.`); for (const p in w.places) w.places[p].pos = centre(w, w.places[p].hex); /* it follows from the hex, also when a new version gives a hex another width */ return new Game({ ...o, w }); }
   // kg and credits: all that was made is in a store or was used. Gives the largest error, as a share
