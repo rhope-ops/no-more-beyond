@@ -20,7 +20,7 @@ export const DEALS = {
 const FS = Object.keys(LAW), no = (why) => ({ ok: false, why }), clip = (n, a, b) => Math.max(a, Math.min(b, n));
 const whoName = (f) => NAMES[f] || (f === 'pir' ? 'Pirates' : f === 'free' ? 'Free port' : f);
 export const freshDeals = () => ({
-  hot: {},       // hot[ship][good][owner] = kg
+  hot: {},       // hot[ship][good][owner] = kg. ship: also a place of the player
   dens: {},      // dens[groupId] = { ship, hex, known: false, sold: false, day }. The store ship is one of the ships of the group. It is a group of its own with one ship ({ store: groupId }) that hides in the hex, so nothing is made out of nothing and it is no part of the ships that fly
   protect: {},   // protect[groupId] = { until, informed }
   bait: null,    // { hex, good, kg, day, until, by, group: who flies there }
@@ -220,6 +220,7 @@ export const dealActs = {
   den(w, my, x, { group, how = 'trade' } = {}) {
     const D = ensureDeals(my), d = D.dens[group];
     if (!d || !d.known) return no('No such pirate den is known.');
+    if (how === 'sell' && group === my.me.group) return no('You do not sell the den of your own group.');
     if (!['take', 'sell', 'trade'].includes(how)) return no('Choose take, sell, or trade.');
     const S = w.ships[w.me.ship]; if (!S) return no('You have no ship.');
     if (how === 'sell') {
