@@ -110,9 +110,12 @@ class Staff { // what one step needs. It lives for one day and is never saved
   // A campaign host can besiege an enemy capital past .35 (only from year 1.5 onward).
   siege(m, own) {
     const { w, my } = this, p = m.at, W = my.works[p]; if (!W) return false;
-    (my.sieges ??= {})[p] = { by: m.f, own, camp: m.camp, since: my.sieges?.[p]?.since ?? w.day };
+    const prev = my.sieges?.[p];
+    if (prev && prev.hit === w.day && prev.own === own) { m.until = w.day; return true; }
+    (my.sieges ??= {})[p] = { by: m.f, own, camp: m.camp, since: prev?.since ?? w.day, hit: w.day };
     W.last = w.day;
-    const strong = sum(m.ships, (s) => might(m.f, ship(w, s)) * (1 - w.ships[s].wear));
+    const host = Object.values(my.fleets).filter((q) => q.at === p && q.task === 'campaign' && (q.f === m.f || (!this.enemy(q.f, m.f) && this.enemy(q.f, own))));
+    const strong = sum(host.length ? host : [m], (q) => sum(q.ships, (s) => might(q.f, ship(w, s)) * (1 - w.ships[s].wear)));
     const drop = clip((GREAT_WAR.siegeLow + (GREAT_WAR.siegeHigh - GREAT_WAR.siegeLow) * Math.min(1, strong / 10)) / (1 + (W.fort || 0) * .35), .008, GREAT_WAR.siegeHigh);
     W.hp = Math.max(0, W.hp - drop);
     if (W.hp > 0) { m.until = w.day; return true; }
