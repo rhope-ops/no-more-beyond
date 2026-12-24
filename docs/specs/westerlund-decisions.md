@@ -789,6 +789,7 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 - One of the new aliens as crew (the Maintainer, 2026-12-24): "yes, one at most, late and by trust only."
 - Weapon marks (the Maintainer, 2026-12-24): "weapon marks: is this in the game now? faction specific damage? brilliant"
 
+<<<<<<< HEAD
 ## Answer to the audit of the ideas (the Maintainer, 2026-12-24, about 8:00 AM Central)
 
 - "I like your Recs above but don't get laying hexagons over each other. Auto should absolutely reflect the crew and captain which is why it can't be used until both are experienced/seasoned. explain the overlaid hexes."
@@ -808,3 +809,8 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 
 - "paint: with ships being tracked I want Reach ships to update their kills. I want the player to be able to paint their ship with some factions, like the Federation, not approving of unauthorized colors and palettes, and others not caring."
 - The first sentence completes an order of 2026-12-22 (section "Hull paint": kill count on the hull of Reach ships, robbed ships on Spacers Guild ships), so it is built. The second sentence: the paint of the own ship is decision 21 ("the player adds colors, emblem and wear"), so it is built too; that factions judge the colors is new and stands in `docs/tasks/westerlund-later.md`.
+=======
+## Radar charts and "this will please" (the Maintainer, 2026-12-24, about 7:50 AM Central)
+
+- "there needs to be a complex radar chart contained in a hexagon representing the ship. crew feelings, inventories, ship strengths/weaknesses. make sense? I want to see this on the hub/home screen. when docked the player can see their factions updated current chart with its feelings for every other faction. that one may be more complex to show because you might need 1 chart per faction unless you can get them all on one. then if the player chooses behaviors not aligned with their faction they will know before selecting it. like "this will please/displease the {FactionName}""
+>>>>>>> local/westerlund-radar
