@@ -19,6 +19,23 @@ Flight in the first turn with a hot Folder engine: 40 to 50 % on average (goal 3
 
 The limits in `fight-groups.test.mjs` are wider than these goals, because the samples of a test are small. A green test does not prove the goals; the table does.
 
+## The balance pass
+
+The new combat rules had moved the strength of some ships away from the ranks of the Maintainer. Goal: 50 % for groups of the same value (3 Union ships for 1 of No More Beyond; 4 ships of one size for 1 of the next). 240 fights for each number if no other number is given, `node strength.mjs check`.
+
+| What | Before | Now |
+|---|---|---|
+| The Congress, medium, large, capital | 43, 38, 32 % (120 fights) | 53, 56, 55 (large and capital: 400 fights) |
+| ASI, large | 29 | 58 |
+| Perdition's Reach, small, capital | 63, 74 | 49, 52 |
+| No More Beyond, small | 69 | 56 |
+| One capital ship against 4 large ones | 28 | 53 |
+| One Sovereign against 4 capital ships | 45 | 50 |
+
+- The ring (place c2): the enemy had a bonus of 1.65 on mass from the time before ships could be captured. With 1.25 a good player wins 73 % and auto 19 % (144 fights; before: 19 and 25 % of 16).
+- The table of the odds and the news film were made again. The film uses other wars (127 and 15), because the old ones have no such story now.
+- The odds of the start ship did not move: 60, 48, 31 % against Deserters and 48, 31, 23 % against pirates (port, border, deep).
+
 ## Decisions of the builder (the Maintainer may change each)
 
 - A tow is one flight: it pays a toll that the player has the money for, and asks only at a shut gate or with too little money.
@@ -40,7 +57,7 @@ The limits in `fight-groups.test.mjs` are wider than these goals, because the sa
 | intel-pair 8 | The ASI must use 5 doctrines in 5 wars: 4, 6 and 4 in three groups of 5 wars (before: 6, 5, 5); over 15 wars it uses all 6, now and before | Use 15 wars |
 | join-leaders 28 | It compares only 4 seeds; over 24 seeds the value is 1.55, asked is 1.4 | Use 12 seeds |
 | join-leaders 12, join-pirates 1 (both green on GitHub) | Time limits of 20 and 40 ms; 13 to 22 and 44 to 46 ms measured, before the repairs too | Measure on the GitHub computer, then set the limit |
-| intel-pair 2, move-enemy 2 | Balance | Next balance pass |
+| join-supply 3 | In world 11 the player of the test sits between two places of The Congress that do not let it dock, with 4 kg of nevenite. The game offers a tug to a free port (6,000 credits, 12 days, tried: it arrives). The player of the test never calls it | Let the player of the test call the tug when no port that it can reach takes it |
 
 ## Not checked
 
