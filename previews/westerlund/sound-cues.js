@@ -54,7 +54,8 @@ const FILMS = {
   'shields-l3': '1.5 shield .4 -.2; 2.4 shield2 .4; 3.25 shield .5 .1; 4.05 shield2 .5; 4.87 shield .6; 6.63 down 1 -.1; 7.83 inside 1; 8.4 vent .4',
   'shields-a2': '1.7 scales .8 .2; 2.6 scalehit 1 .2; 4.5 scales .6; 5.43 scalehit .8; 5.93 scalehit .7 .3; 7.5 scales .6; 8.43 scalehit 1 .2',
   // ---------- scale shields
-  'scales-c1': '.6 scales2 .8; 2.33 scalehit2 .9 .1; 3.97 scalehit2 .7; 4.6 scalehit .6; 5.23 scalehit2 .7 -.1; 6.3 scaleout .5; 7.37 hit 1 .1',
+  'scales-c1': '1.2 scales .9; 2.2 scales2 .7; 5.9 rail~ .4 -.5; 7 scalehit2 .8; 7.34 scalehit .6; 7.62 scalehit3 .7; 7.86 scalehit2 .6; 8.12 scalehit .7; 8.9 scales2 .8; 9.9 hit 1; 10 scaleout .9; 12.2 scales .7; 14.6 scales2 .8',
+  'scales-c2': '.6 scales2 .8; 2.33 scalehit2 .9 .1; 3.97 scalehit2 .7; 4.6 scalehit .6; 5.23 scalehit2 .7 -.1; 6.3 scaleout .5; 7.37 hit 1 .1',
   'scales-c3': '1.2 scales2 .7; 4.33 rock .9 .2; 4.9 scaleout 1 .2; 6.2 scalehit2 .5 .1; 9.75 hit .7 -.3; 10.43 slab .7 -.3',
   'scales-a1': '2.07 rail .4 .7; 2.6 scales .9; 3.7 strange .6; 4.93 hit .9 -.1; 9.07 rail .4 .7; 9.87 rail2 .35 .7; 9.4 scales .6; 10.33 hit 1 .2',
   'scales-a2': '.53 volley .5; 2.2 scales 1; 5 dark .5; 8.4 strange2 .6; 12.43 scaleout 1 -.5',
@@ -173,7 +174,6 @@ const FILMS = {
   'gravity-a3': '2.4-11.4 gpullx .8; 3 xeno3 .4; 8.8 boom .8 -.2; 9.37 boom2 .8 .2; 9.93 slab .7; 10.57 boom .7 .1; 11.17 reactor 1',
   'scales-l1': '1.9 bone .8 -.2; 2.93 hit .9 -.2; 4.7 bone .7 .2; 5.63 scalehit3 1 .2; 8.3 bone .4 .2; 9.23 hit 1 .2; 9.3 inside .7 .2',
   'scales-l2': '1.9-3.4 laser .6 -.2; 2.6 cord .6; 3.4 vent .5; 4.1-8.3 strain3 1; 8.2 bone .5; 10.23-11.2 laser .6 -.2; 10.7 cord .8; 11.1 vent .8 .2',
-  'scales-l3': '0-14 strain3 .3; 1 launch .4 -.4; 3.43 pop .6 .3; 4.1 pop2 .5 -.2; 4.8 pop .6 -.3; 6.17 pop2 .5; 6.87 pop .5 .3; 8.13 boom2 .9 -.2; 9.23 boom 1; 9.7 cord .8',
   'disable-a1': '1.7 rail2 .3; 1.8 strange2 .4 .2; 3.7 rail2 .3; 7.2 rail2 .5; 7.3 strange .7; 12.3 rail .8 .4; 14.23-15.9 flak .3 -.4; 14.53-15.9 laser .6; 14.87 slab .8',
   'disable-c2': '1.03-2.2 flak .4 -.5; 2.2 pop .6 .4; 3.43 slab .5; 4.2 power .6; 6.03 slab .5; 6.8 power2 .6; 8.93 slab .5; 10 power .6; 14.2 ack .5',
   'board-a2': '1.6-6.9 flak~ .7 .3; 3.93 pop .5 -.3; 5.03 pop .6 -.1; 6.97 ram 1 .1; 11.4-14.5 air~ 1; 11.6 bendhull~ .7; 14.57 hatch 1 .1; 14.7 vent .8 .2',
