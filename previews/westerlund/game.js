@@ -8,6 +8,8 @@ import { ship } from './game-models.js';
 import { isHex, fieldOf } from './game-hex.js';
 import { GameSound } from './game-sound.js';
 import { TABS, GOOD, WHO, pod, contact, tug, gate, ESCORT, revolt, talk, gang, summary, asked, around, data, redo, said } from './game-panels.js';
+import { onPage } from './radar-page.js';
+import { shipOn } from './radar.js';
 const $ = (s) => document.querySelector(s), face = $('#face'), hud = $('#hud'), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const el = (tag, o = {}, ...kids) => { const { attr, ...p } = o, e = Object.assign(document.createElement(tag), p); for (const k in attr) e.setAttribute(k, attr[k]); e.append(...kids.filter((k) => k != null)); return e; };
 const SAVE = 'westerlund-game', LOOK = 'westerlund-look', store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
@@ -21,7 +23,7 @@ class Stage extends Show {
 }
 
 class Page {
-  constructor() { this.host = new Host(); this.stage = new Stage(); this.v = null; this.mode = 'start'; this.tab = 'trade'; this.news = []; this.says = ''; this.sheet = sheet('hud'); this.ears = this.stage.sound; hud.append(this.sheet, this.ears.panel()); this.busy = false; this.frames = []; this.ui = { form: {} }; this.desk = false;
+  constructor() { this.host = new Host(); this.stage = new Stage(); this.v = null; this.mode = 'start'; this.tab = 'trade'; this.news = []; this.says = ''; this.sheet = sheet('hud'); this.ears = this.stage.sound; hud.append(this.sheet, this.ears.panel()); this.radar = onPage(this, hud); this.busy = false; this.frames = []; this.ui = { form: {} }; this.desk = false;
     this.sheet.addEventListener('input', (q) => { if (q.target.name) this.ui.form[q.target.name] = q.target.value; }); this.sheet.addEventListener('change', (q) => { if (q.target.tagName === 'SELECT') { if (q.target.name) { this.ui.form[q.target.name] = q.target.value; if (/^(built|use)/.test(q.target.name)) this.ui.cost = null; } this.draw(); } });
     this.sheet.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b && !b.disabled) this.order(...b.dataset.do.split('|')); }); addEventListener('keydown', (q) => { if (q.target.matches('input,select,summary')) return; if (this.mode === 'fight') { if (this.stage.view?.fight?.act('key', q.key)) q.preventDefault(); return; } if (this.mode === 'hub') { if (this.stage.view?.key?.(q.key)) q.preventDefault(); else if (q.key === 'Escape') { q.preventDefault(); this.order('here'); } return; } if (q.key === 'm' && this.v && this.v.me.ship && !this.v.me.meet) this.order(this.mode === 'map' ? 'here' : 'map', 'field'); if (q.key === 'Escape' && this.mode === 'map') this.order(this.field ? 'map' : 'here'); });
     let hold = null; face.addEventListener('pointerdown', (q) => { if (q.target.closest('button,input,select,summary,.pan,a,[data-live]')) return; hold = [q.clientX, q.clientY]; }); addEventListener('pointermove', (q) => { if (!hold || !q.buttons) { hold = null; return; } this.stage.view?.drag?.((q.clientX - hold[0]) / face.clientWidth, (q.clientY - hold[1]) / face.clientHeight); hold = [q.clientX, q.clientY]; this.stage.dirty = true; }); face.addEventListener('wheel', (q) => { if (!this.stage.view?.zoom) return; q.preventDefault(); this.stage.view.zoom(Math.exp(q.deltaY * .001)); this.stage.dirty = true; }, { passive: false });
@@ -87,8 +89,8 @@ class Page {
     if (!data.hub || !data.people || !data.screen) { this.says = 'You cannot walk through this ship right now.'; this.draw(); return; }
     this.mode = 'hub'; this.draw(); $('#load').textContent = 'Your ship opens.';
     const [{ hubView }, { moveAll }] = await Promise.all([import('./hub-view.js'), import('./join-hub.js')]);
-    const wrap = async (fn) => { const r = await fn(); if (!r?.ok) return r; const next = await this.host.call('hub'); this.take(next); return { ok: true, hub: next.hub, people: next.people }; };
-    await this.stage.show((ctx) => hubView(ctx, {
+    const wrap = async (fn) => { const r = await fn(); if (!r?.ok) return r; const next = await this.host.call('hub'); this.take(next); chart?.set(next.radar); return { ok: true, hub: next.hub, people: next.people }; };
+    let chart = null; const hub = await this.stage.show((ctx) => hubView(ctx, {
       hub: data.hub, people: data.people, screen: data.screen,
       plan: (moves) => this.host.call('ask', { id: 'hub', what: 'plan', q: { moves } }),
       move: (moves) => wrap(() => moveAll((id, what, q) => this.host.call('ask', { id, what, q }), (id, name, o) => this.act(id, name, o), moves)),
@@ -96,11 +98,12 @@ class Page {
       again: () => this.order('hub'),
       note: 'Move a person to another module. Changes save to your game.',
     }), 'Your ship opens.');
+    if (hub) { chart = shipOn(hub); chart.set(data.radar); }
     this.draw();
   }
 
   // ---------- what stands on the screen
-  draw() { const v = this.v; this.ears.look(this); put(this.sheet, this.mode === 'start' ? this.first() : this.mode === 'fight' ? '' : this.mode === 'hub' ? '<div class="bar"><span class="end"><button data-do="here">Close the ship</button></span></div>' : this.mode === 'broken' ? '<div class="pan"><h3>The fight does not open</h3><p>Try it again, or let your crew fight without pictures.</p><div class="acts"><button class="go" data-do="fight">Try again</button><button class="two" data-do="auto">Let the crew fight</button></div></div>' : `${this.bar(v)}${this.mode === 'map' ? this.card(v) : this.mode === 'here' ? this.here(v) : ''}<p class="say" aria-live="polite">${esc(this.mode === 'fly' ? 'You are on your way.' : this.says)}</p><div class="news">${this.news.slice(0, 3).map((l) => `<p>${esc(l)}</p>`).join('')}</div>`); }
+  draw() { const v = this.v; this.ears.look(this); put(this.sheet, this.mode === 'start' ? this.first() : this.mode === 'fight' ? '' : this.mode === 'hub' ? '<div class="bar"><span class="end"><button data-do="here">Close the ship</button></span></div>' : this.mode === 'broken' ? '<div class="pan"><h3>The fight does not open</h3><p>Try it again, or let your crew fight without pictures.</p><div class="acts"><button class="go" data-do="fight">Try again</button><button class="two" data-do="auto">Let the crew fight</button></div></div>' : `${this.bar(v)}${this.mode === 'map' ? this.card(v) : this.mode === 'here' ? this.here(v) : ''}<p class="say" aria-live="polite">${esc(this.mode === 'fly' ? 'You are on your way.' : this.says)}</p><div class="news">${this.news.slice(0, 3).map((l) => `<p>${esc(l)}</p>`).join('')}</div>`);this.radar?.look(); }
   first() { const old = store.get(SAVE); return `<div class="start"><h1>Westerlund</h1><p>One star system, nine powers at war, one small ship.</p><div class="acts">${old ? '<button class="go" data-do="load">Continue</button>' : ''}<button class="${old ? 'two' : 'go'}" data-do="new">New game</button></div>${old ? '<p>A new game replaces the saved one.</p>' : ''}<p><label>Number of the world<input class="seed" inputmode="numeric" placeholder="any"></label></p>${this.says ? `<p role="alert">${esc(this.says)}</p>` : ''}</div>`; }
   bar(v) { const s = v.me.ship, y = 2499 + Math.floor(v.day / 365), d = v.day % 365 + 1; return `<div class="bar"><span><b>Year ${y}, day ${d}</b></span><span><b>${num(v.me.credits)}</b> credits</span>${s ? `<span><b>${num(s.hold.nevenite || 0)} kg</b> nevenite</span><span${s.wear > .3 ? ' class="warn"' : ''}>Hull <b>${Math.round(100 * (1 - s.wear))}%</b></span><span>Free space <b>${t(s.room)} t</b></span>${v.supply?.stores?.length ? ((n) => `<span${n < 10 ? ' class="warn"' : ''}>Stores <b>${many(n, 'day')}</b></span>`)(Math.min(...v.supply.stores.map((q) => q.days))) : ''}` : ''}${v.rescue.debt + v.me.owe ? `<span>Debt <b>${num(v.rescue.debt + v.me.owe)}</b></span>` : ''}<span class="end">${this.mode === 'map' && v.me.at ? '<button data-do="here">Close the map</button>' : this.mode === 'here' && !v.me.meet && s ? '<button data-do="hub">Go through the ship</button><button data-do="map|field">Hexes</button><button data-do="map">Star system</button>' : ''}${this.mode === 'here' && s && !v.me.meet && !v.me.here?.welcome ? `<button data-do="desk" aria-pressed="${this.desk}">Desk</button>` : ''}<button data-do="start">Menu</button></span></div>`; }
   who(f) { return f ? `<p class="o" style="color:${tint(f)}">${esc(WHO[f] || f)}</p>` : '<p class="o">Nobody owns it</p>'; }
