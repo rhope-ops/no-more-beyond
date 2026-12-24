@@ -142,3 +142,71 @@ test('AG-G7.1: boarding works in Melee, auto uses it, Reach takes valuable peopl
   assert.ok(v.yard.ships.some((s) => s.id === foeId), 'captured ship appears in yard ships');
   assert.ok(v.crew.cells.length > 0, `captured crew appear in cells (got ${v.crew.cells.length})`);
 });
+
+test('AG-G7.2: haulers and small ships offer visible joints, breaking a joint detaches the part and its contents, jointless ships offer none, works in Melee and auto', async () => {
+  const mod = await import('./battle.js');
+  assert.ok(mod.JOINT && typeof mod.jointsOf === 'function', 'battle.js exports JOINT and jointsOf');
+  const { jointsOf } = mod;
+
+  const hauler = clone(SHIPS.find((s) => s.id === 'spc-R-role1'));
+  const smallGun = clone(SHIPS.find((s) => s.id === 'gfd-R-role1'));
+  const warship = clone(SHIPS.find((s) => s.id === 'cng-A-ship2'));
+  const cruiser = clone(SHIPS.find((s) => s.id === 'exu-P-ship2'));
+
+  // Visible joints on haulers / small ships; none on jointless / non-hauler warship
+  const hJoints = jointsOf(hauler);
+  const gJoints = jointsOf(smallGun);
+  assert.ok(hJoints.length >= 2, `small hauler exposes visible joints (got ${hJoints.length})`);
+  assert.ok(gJoints.length >= 2, `small warship exposes visible joints (got ${gJoints.length})`);
+  assert.equal(jointsOf(warship).length, 0, 'ship without visible joints offers none');
+  assert.equal(jointsOf(cruiser).length, 0, 'large non-hauler warship offers no joints');
+
+  // Aiming at Drive block joint on spc-R-role1 breaks it and detaches every part + crew inside it
+  const driveJoint = hJoints.find((j) => /drive/i.test(j.name));
+  assert.ok(driveJoint && driveJoint.parts.length >= 3, 'Drive block joint owns multiple parts');
+  const atk = clone(cruiser);
+  const tgt = clone(hauler);
+  for (const p of tgt.parts) if (p.kind === 'shield') { p.kind = 'none'; p.arm = undefined; p.share = 0; }
+  const b = new Battle([atk, tgt], { seed: 11, d: 6000, sims: true, record: true });
+  b.sides[1].on = false;
+  const v0 = look(b, 0);
+  assert.ok(Array.isArray(v0.foe.joints) && v0.foe.joints.length === hJoints.length, 'look() exposes foe joints');
+  for (let t = 0; t < 6 && !b.over && b.sides[1].joints[driveJoint.j].ok; t++) {
+    b.turn([[{ t: 0, do: 'fire', arm: 'rail', at: driveJoint.parts, joint: driveJoint.j }, { t: 0, do: 'fire', arm: 'laser', at: driveJoint.parts, joint: driveJoint.j }], []]);
+  }
+  assert.equal(b.sides[1].joints[driveJoint.j].ok, false, 'targeted Drive block joint broke');
+  assert.ok(b.log.some((e) => e.kind === 'detach' && e.joint === driveJoint.j), 'detach event logged');
+  for (const pi of driveJoint.parts) {
+    assert.equal(b.sides[1].P[pi].ok, false, `detached part ${pi} (${b.sides[1].P[pi].name}) is lost with the section`);
+  }
+  // Any crew stationed in detached parts are no longer able on the ship
+  for (const m of b.sides[1].crew) {
+    if (driveJoint.parts.includes(m.at)) assert.ok(m.state !== 'fit' && m.state !== 'hurt', 'crew in detached section went adrift');
+  }
+
+  // Breaking the Containers joint on spc-R-role1 detaches its cargo containers
+  const cargoJoint = hJoints.find((j) => /container/i.test(j.name));
+  assert.ok(cargoJoint && cargoJoint.cans > 0, 'Containers joint carries cargo containers');
+  const bCargo = new Battle([clone(cruiser), clone(hauler)], { seed: 12, d: 6000, sims: false, record: true });
+  bCargo.sides[1].on = false;
+  for (let t = 0; t < 5 && !bCargo.over && bCargo.sides[1].joints[cargoJoint.j].ok; t++) {
+    bCargo.turn([[{ t: 0, do: 'fire', arm: 'rail', at: [-1], joint: cargoJoint.j }, { t: 0, do: 'fire', arm: 'laser', at: [-1], joint: cargoJoint.j }], []]);
+  }
+  assert.equal(bCargo.sides[1].joints[cargoJoint.j].ok, false, 'cargo containers joint broke');
+  assert.ok(bCargo.sides[1].detached?.some((d) => d.j === cargoJoint.j && d.cans === cargoJoint.cans), 'detached cargo containers recorded');
+
+  // Melee joint targeting works
+  const m = new Melee([clone(cruiser), clone(hauler), clone(warship)], { seed: 13, at: [[0, 0], [6000, 0], [18000, 0]], teams: [0, 1, 1], sims: false, record: true });
+  m.sides[1].on = false;
+  for (let t = 0; t < 6 && !m.sides[1].end && m.sides[1].joints[driveJoint.j].ok; t++) {
+    m.turn([[{ t: 0, do: 'fire', arm: 'rail', on: 1, at: driveJoint.parts, joint: driveJoint.j }, { t: 0, do: 'fire', arm: 'laser', on: 1, at: driveJoint.parts, joint: driveJoint.j }], [], []]);
+  }
+  assert.equal(m.sides[1].joints[driveJoint.j].ok, false, 'Melee joint targeting broke enemy joint');
+
+  // auto() aims at a visible joint on a close unshielded small ship
+  const bAutoJ = new Battle([clone(cruiser), clone(hauler)], { seed: 14, d: 6000, sims: false, record: false });
+  bAutoJ.sides[1].on = false;
+  bAutoJ.turns = 1; // AUTO.start = 1
+  const ordJ = auto({ ...look(bAutoJ, 0), seen: 'now' }, bAutoJ.mind[0]);
+  assert.ok(ordJ.some((o) => o.do === 'fire' && o.joint != null), `auto() aims at a visible joint at close range (${JSON.stringify(ordJ)})`);
+});
