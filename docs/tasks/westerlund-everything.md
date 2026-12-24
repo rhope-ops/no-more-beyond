@@ -12,7 +12,7 @@ Order: "I want everything so far into the game and anything AFTER THIS MESSAGE t
 | 1, now | 11, 12, state `anchored`, noise: gravity, mines, tethers, jamming | AG, G8 of round 3 | `ROUND-3.md`, section 6 |
 | 2, rules in new files | 17, 16, 10, 18 people: cohesion, mix of kinds, neven exposure, secrets · 15 ways of news · 20, 19 weapon marks, throwing out, false evidence | Claude, two builders | when the film builders are done (the computer is full now) |
 | 3, at the merge of round 3 | Lines of waves 1 and 2 into the central files · 3 auto by captain and crew · 21 pay at each dock · 22 two words for each person · 23 signs of life · 32 replay · 31 paint of the own ship | Claude | after the check of round 3 |
-| 4, round 4 of AG | 8, 9 neven weapons and their trade · 13 teams on the hull, module thieves, crude pirates · 14 rules of the new aliens · 25 Xenoforms by hand · 24 one campaign from start to end | AG, order in `ROUND-4.md` | after round 3 |
+| 4, round 4 of AG | 8, 9 neven weapons and their trade · 13 teams on the hull, module thieves, crude pirates · 14 rules of the new aliens · 25 Xenoforms by hand · 24 one campaign from start to end · 33 building with real times | AG, order in `ROUND-4.md` | after round 3 |
 | 5, views | 26 mining in first person · 27 ship builder in the game · 28 living negotiation · 29 interface "3 in the place" | Claude | 26 to 28 after wave 3; 29 waits for the direction of the Maintainer |
 
 **Order inside a wave:** first what a player meets in the first hour.
