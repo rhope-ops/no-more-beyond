@@ -1,53 +1,17 @@
 # Westerlund: lines for the heavy energy weapons
 
-The picture of the heavy light (`fx-live.js`, `show-field-kit.js`) needs no change in the rules. It reads `p.lit`, `p.litOn`, `p.lock` and the log. It also draws the battles of many ships, two heavy shots at a time.
-These lines give the sound what it needs. They change no damage, no time and no dice.
+`battle.js`, `melee.js` and `field-battle.js` need no change:
+
+- The picture (`fx-live.js`, `show-field-kit.js`) reads `p.lit`, `p.litOn`, `p.lock` and the log. It draws the battles of many ships too, two heavy shots at a time.
+- Do not add an event or a field to the log for this. The fights stored for `melee.test.mjs` hold the log word for word, so the test fails. This was tried.
+
+Only the sound of the fight needs lines, all in `sound-fight.js`. They read the log as it is.
 
 - Source of each Old text: `origin/ag/westerlund-3` at `8e652a9d`. Each Old text is there exactly one time.
-- `melee.js` and `field-battle.js`: no change. Both call `shine()` and `take()` of `battle.js`, so they get the new fields from there.
-- Do the lines of `battle.js` first, then those of `sound-fight.js`. The sounds `surge-*` must be in the sound pack before the lines of `sound-fight.js` go on the page. Without them the fight makes no fault, but these sounds are silent.
-- Tests after the change: `node --test previews/westerlund/`.
+- Put the sounds `surge-*` into the sound pack first. Without them the fight makes no fault, but these sounds are silent.
+- Test after the change: `node --test previews/westerlund/game-sound.test.mjs`.
 
-## 1. `previews/westerlund/battle.js`
-
-The log says that a crew begins to aim a particle beam. The sound of the strain starts here.
-
-Old:
-```js
-p.lock = t + WORK.lock / this.speed(S, p); p.aim = o.at;
-```
-New:
-```js
-{ p.lock = t + WORK.lock / this.speed(S, p); if (p.arm === 'beam' && this.record) this.tell('aim', S.k, { gun: p.i, arm: p.arm, until: p.lock }); } p.aim = o.at;
-```
-
-## 2. `previews/westerlund/battle.js`
-
-The log says which ship a beam goes to. In a battle of many ships it is not always the same one.
-
-Old:
-```js
-this.tell('beam', S.k, { gun: p.i, arm: p.arm, at, on: true });
-```
-New:
-```js
-this.tell('beam', S.k, { gun: p.i, arm: p.arm, at, to: F.k, on: true });
-```
-
-## 3. `previews/westerlund/battle.js`
-
-The log says which kind of gun goes dark. The sound of the metal that cools starts here.
-
-Old:
-```js
-this.tell('beam', S.k, { gun: p.i, on: false });
-```
-New:
-```js
-this.tell('beam', S.k, { gun: p.i, arm: p.arm, on: false });
-```
-
-## 4. `previews/westerlund/sound-fight.js`
+## 1. `previews/westerlund/sound-fight.js`
 
 The shortest pause of the new sounds.
 
@@ -60,7 +24,7 @@ New:
 const REST = { 'surge-fire': 3, 'surge-fire2': 3, 'surge-bite': 2, 'surge-strain2': 2, 'surge-cool': 5, rail: .5,
 ```
 
-## 5. `previews/westerlund/sound-fight.js`
+## 2. `previews/westerlund/sound-fight.js`
 
 The new sounds are loaded before the fight.
 
@@ -73,9 +37,36 @@ New:
 static names = ['surge-strain2', 'surge-fire', 'surge-fire2', 'surge-bite', 'surge-cool', 'rail', 'launch',
 ```
 
-## 6. `previews/westerlund/sound-fight.js`
+## 3. `previews/westerlund/sound-fight.js`
 
-A lance or a particle beam gets the heavy sound under the sound of its faction. A part that a lance cuts off gets the bite.
+The ear remembers which heavy guns are lit, because the log does not name the kind of a gun that goes dark.
+
+Old:
+```js
+this.last = new Map(); this.clock = clock; }
+```
+New:
+```js
+this.last = new Map(); this.arms = new Map(); this.clock = clock; }
+```
+
+## 4. `previews/westerlund/sound-fight.js`
+
+A part that a lance cuts off gets the bite.
+
+Old:
+```js
+    else if (e.kind === 'lost') say(
+```
+New:
+```js
+    else if (e.kind === 'lost' && this.arms.get(e.cause) === 'lance') say('surge-bite', .9 * near, pan);
+    else if (e.kind === 'lost') say(
+```
+
+## 5. `previews/westerlund/sound-fight.js`
+
+A lance or a particle beam gets the heavy sound under the sound of its faction, and its metal cools when it goes dark. The order to fire a particle beam starts the strain, if no such beam is lit: the crew needs about one second to aim.
 
 Old:
 ```js
@@ -83,8 +74,8 @@ Old:
 ```
 New:
 ```js
-    else if (e.kind === 'aim') say('surge-strain2', .6 * near, pan);
-    else if (e.kind === 'beam' && !e.on) { if (e.arm === 'lance' || e.arm === 'beam') say('surge-cool', .4 * near, pan); }
-    else if (e.kind === 'beam' && e.on && (e.arm === 'lance' || e.arm === 'beam')) { say(e.arm === 'lance' ? 'surge-fire' : 'surge-fire2', .8 * near, pan); gun('beam', BEAM[e.arm]); }
+    else if (e.kind === 'order' && e.do === 'fire' && e.arm === 'beam') { if (mine && !e.failed && ![...this.arms].some(([k, a]) => a === 'beam' && k.startsWith('0:'))) say('surge-strain2', .6, pan); }
+    else if (e.kind === 'beam' && !e.on) { if (this.arms.delete(`${e.side}:${e.gun}`)) say('surge-cool', .4 * near, pan); }
+    else if (e.kind === 'beam' && (e.arm === 'lance' || e.arm === 'beam')) { this.arms.set(`${e.side}:${e.gun}`, e.arm); say(e.arm === 'lance' ? 'surge-fire' : 'surge-fire2', .8 * near, pan); gun('beam', BEAM[e.arm]); }
     else if (e.kind === 'beam' && e.on) gun(
 ```
