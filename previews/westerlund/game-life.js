@@ -79,9 +79,9 @@ export function near(w, x, hex) {
   for (const { k, own, l } of by.values()) { const d = apart(k, hex), big = Math.max(...l.map((s) => cls(w.ships[s]))), reach = see * (regionOf(w, k)?.seen ?? 1) * SIZE[big] * (1 + .15 * (l.length - 1)), sure0 = d <= 1 || d <= SEE.sure * reach * .6 ? 3 : d <= SEE.sure * reach ? 2 : d <= SEE.some * reach ? 1 : 0; if (!sure0) continue; const lead = [...l].sort((a, b) => cls(w.ships[b]) - cls(w.ships[a]) || (a < b ? -1 : 1))[0], S = w.ships[lead], pir = own === 'pir', xeno = own === 'xft';
     // a pirate flies the paint of the ship that was stolen. Only from close by it is clear that nobody of them flies here
     if (xeno) {
-      const sure = Math.min(2, sure0), xIntent = x?.ask ? x.ask('war', 'xenoIntent', { ship: lead }) : null, demi = x?.ask ? x.ask('demis', 'holds', {}) : null, passive = xIntent === 'watch' && !(demi?.piece || demi?.mind);
+      const sure = Math.min(2, sure0); // nobody can read what it wants: the same flag for each motive. What it does shows it
       const sizeShow = (big + 1 + (lead.length % 2)) % 4;
-      out.push({ src: lead, kind: 'ship', d, sure, n: l.length, size: sizeShow, own, foe: sure > 1 && !passive, flag: null, moves: S.at == null, to: null, hex: k });
+      out.push({ src: lead, kind: 'ship', d, sure, n: l.length, size: sizeShow, own, foe: sure > 1, flag: null, moves: S.at == null, to: null, hex: k });
       continue;
     }
     const sure = sure0, flag = pir ? (sure === 3 ? null : S.hull.split('-')[0]) : own, foe = sure > 1 && (pir ? sure === 3 : rel(w, 'me', own) === 'war'); out.push({ src: lead, kind: 'ship', d, sure, n: l.length, size: big, own, foe, flag: sure > 1 ? flag : null, moves: S.at == null, to: S.at == null ? S.to : null, hex: k }); }
@@ -115,15 +115,20 @@ export const ways = (v, d, hunts) => Object.fromEntries(['hide', 'round', 'on'].
 // the price that one can expect, in credits. day: a day with its stores. loss: what they want when they come. find: what a sign near the way is worth, 0 without one. A hunter that stays on the way tries it one time more
 export const expected = (q, { day, loss, find = 0 }) => q.days * day + (1 - q.chance) * loss * (q.waits ? 1 + q.chance : 1) + (q.find ? find : 0);
 // what the player can do, with its price and its chance, at most three
+// a Xenoform turns on the ship. kg: nevenite to tear away, most: how much it burns. jump and slow: share of the hull that it costs, with and without the nevenite. drain: share of the nevenite that a harvest takes
+export const PING = { kg: 15, most: 30, jump: [.12, .3], slow: [.45, .8], drain: .3 }; // samples
+const pc = ([a, b]) => `${Math.round(a * 100)} to ${Math.round(b * 100)}%`, hurt = (w, x, [a, b]) => { const s = w.me.ship; x.harm(s, a + (b - a) * x.r()); if (!(w.ships[s]?.wear >= 1)) return false; x.lose(s, 'an unknown craft', { by: 'xft', pods: true }); return true; };
+// one price for each way to be hit by it, and one check for the loss. It gives the words when the ship is lost or cannot tear away, else null
+function rake(w, x) { const s = w.me.ship, nev = w.ships[s]?.hold?.nevenite || 0, jump = nev >= PING.kg; if (jump) x.use(s, 'nevenite', Math.min(PING.most, Math.floor(nev)), 'escape'); return hurt(w, x, jump ? PING.jump : PING.slow) ? 'The beam goes through the hull. Your ship breaks up, and you reach the pods.' : jump ? null : 'No answer comes back. Without jump fuel you cannot get away, and the unknown craft closes in silence.'; }
 function choices(w, x, c, hex) {
   const W = ways(seen(w, x, hex), c.d, c.hunts), kg = x.ask('supply', 'day', {})?.kg || 0, loss = usual(w.money.me || 0, worth(w)), signs = finds(w, x, hex).length, past = (k) => ({ ...(W[k].days && { days: W[k].days, kg: Math.round(W[k].days * kg) }), chance: W[k].chance, ...(W[k].find && signs && { find: signs }), ...(W[k].waits && { waits: true }) }), days = Math.max(1, Math.ceil(c.d / 6)), o = (what, ok, say, more = {}) => ({ do: what, ok, say, ...more });
   if (c.kind === 'echo') return [o('aside', true, 'Fly there and look.', { days: days * 2 }), o('on', true, 'It is not worth the time.')];
   if (c.own === 'xft') {
-    const quiet = !c.foe;
+    const nev = w.ships[w.me.ship]?.hold?.nevenite || 0;
     return [
-      o('hide', true, 'Cut power and drift silently.', { ...past('hide'), ...(quiet && { chance: .95 }) }),
-      o('round', true, 'Give the distortion a wide berth.', { ...past('round'), ...(quiet && { chance: .92 }) }),
-      quiet ? o('call', true, 'Ping it on active sensors.') : o('on', true, 'Hold course and burn clear.', past('on')),
+      o('hide', true, 'Cut power and drift silently.', past('hide')),
+      o('on', true, 'Hold course and burn clear.', past('on')),
+      o('call', true, `Ping it on active sensors. It always turns on you. ${nev >= PING.kg ? `To tear away costs up to ${PING.most} kg of nevenite and ${pc(PING.jump)} of the hull.` : `You have less than ${PING.kg} kg of nevenite, so you cannot tear away: it costs ${pc(PING.slow)} of the hull.`} A hull that is worn can break.`),
     ];
   }
   // the long way is worth its place when it is safer than to hide, or passes by a sign. Else there is room for the fight that a player can want
@@ -204,14 +209,11 @@ export default {
       if (!alive) return end(true, 'It is gone.');
       if (q.own === 'xft') {
         if (what === 'round') for (const k of finds(w, x, q.at)) my.heard[k.id] = w.day;
-        if (what === 'call' || !lucky) {
-          x.ask('war', 'provoke', { ship: q.src });
-          const meShip = w.ships[w.me.ship], nev = meShip?.hold?.nevenite || 0;
-          if (nev >= 15) { x.use(w.me.ship, 'nevenite', Math.min(30, Math.floor(nev)), 'escape'); x.harm(w.me.ship, .12 + .18 * x.r()); return end(false, 'Your sensors wash out. A cold beam rakes your hull before your drive tears clear.', { days: c.days || 1 }); }
-          x.harm(w.me.ship, .45 + .35 * x.r());
-          if (w.ships[w.me.ship]?.wear >= 1) x.lose(w.me.ship, 'an unknown craft', { by: 'xft', pods: true });
-          return end(false, 'No answer comes back. Without jump fuel, the unknown craft closes in silence.', { days: c.days || 1 });
-        }
+        const motive = x.ask('war', 'xenoIntent', { ship: q.src }), nev = S?.own === 'xft' ? w.ships[w.me.ship]?.hold?.nevenite || 0 : 0;
+        if (what === 'call') { x.ask('war', 'provoke', { ship: q.src }); return end(false, rake(w, x) || 'Your sensors wash out. A cold beam rakes your hull before your drive tears clear.', { days: c.days || 1 }); }
+        if (!lucky && motive === 'watch') return end(true, 'It turns with you for an hour, silent and near. Then it lets you go.', { days: c.days || 0 });
+        if (!lucky && motive === 'harvest') { const kg = Math.floor(nev * PING.drain); if (kg) x.use(w.me.ship, 'nevenite', kg, 'xeno harvest'); return end(false, kg ? `It passes close by. ${kg} kg of your nevenite are gone, and no lock is broken.` : 'It passes close by. It finds nothing on board that it wants.', { days: c.days || 0 }); }
+        if (!lucky) return end(false, rake(w, x) || 'It has seen you. A cold beam rakes your hull before you are clear.', { days: c.days || 1 });
         return end(true, what === 'hide' ? 'You drift dark until the distortion fades from sensors.' : what === 'on' ? 'You hold course and clear the distortion without incident.' : 'You give the distortion a wide berth and pass unseen.', { days: c.days || 0 });
       }
       if (what === 'aside') { if (q.site) noteSite(my, siteById(w, q.site, q.hex)); x.say('contact.aside', { hex: q.hex, days: Math.ceil(c.days / 2), back: true }); return end(true, 'You turn to it.'); }
