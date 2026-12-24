@@ -374,6 +374,10 @@ export class Melee extends FieldBattle {
         if (seenNow && (HEAT.has(o.arm) || HEAT.has(S.P[o.gun]?.arm))) S.cut = null;
         return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
       }
+      if (o.do === 'board') {
+        if (!seenNow) return void no('Target is not in sight for boarding');
+        return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
+      }
       if (!seenNow && !(T && this.t - T.t < KEEP)) return void no('No target for the missiles');
       return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
     }
