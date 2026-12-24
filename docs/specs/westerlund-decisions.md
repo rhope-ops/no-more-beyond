@@ -871,3 +871,13 @@ Rule for each text on a screen:
 - The new first tab, Game now, opens the real pages (ship hub, talks, game). They are not copies.
 - Main menu, 1:31 to 1:32 PM: No to six menus, Maybe to `a2`, Yes to `l3` (finish 3) with this note: "have this show the player's main ship, change the fonts; remove "background and crew" and no need for both continue and "go through"--one or the other". Done. 1:39 PM: No to the map `c1`.
 - No new work starts before the shipyard is current.
+
+**2026-12-24, 3:26 to 3:37 PM Central, in the tab and in the chat:**
+
+"i've made comments; "Bow projector" in the film is still not what i wanted and ignores my directions. show me the new proposals for the new NMB outposts. where are the per-faction modules i asked for? for the energy weapons--don't let them wiggle, keep them in focused, straight lines. don't have them form spheres that eat what they touch, i want to see these beams violently break through anything they touch and keep on going until the weapon is done firing."
+
+- Station of No More Beyond: A, the tower ("Invisible Hand"). The outposts and the other sizes follow this form.
+- Yes to 24 of the 26 models with shared parts (not to the old No More Beyond stations: their note began "aren't th"), to the two scenes and to the beam that ends on the shield.
+- `gfd-R-role9` Yes: "those guns look like toys." `surge-a1` Yes, 3 of 3: "this looks like stolen XFT tech and i like it. however, it shouldnt make a black hole it should pierce right through and go a great distance". `surge-c1` Yes, 3 of 3: "fix the mouth of the lance's barrel". The other four energy films: Yes, 3 of 3.
+- `scales-c1` Maybe: "this is UIC technology, not NMB. NMB ships should have the scales that make up the ship's out layer fly off, not this rack system." `scales-l3` No.
+- Question on factories: "i still dont understand this question." Question on the buttons in Mining: "show me the picture." The first is written again. The second is deleted: the tab does not exist any more.

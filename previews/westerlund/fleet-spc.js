@@ -1,5 +1,4 @@
 // Spacers, round 2. Working haulers owned by families: everything is a standard part, clamped on where it is needed, and paid for twice.
-import { waits } from './draft.js';
 import { fits } from './gun-fit.js';
 import { M } from './kit.js';
 import { slag } from './draft-more.js';
@@ -156,7 +155,6 @@ export const models = {
 // where each ship keeps its cargo: see Yard.hold
 holds(models, { Aship1: [51, 8.3, 1, 2.8, 0, 2.6], Aship2: [255, 17.6, 1, 4.2, 0, 4.5], Aship3: [607, 121.3, 2, 8.4, 0, 8], Acraft2: [36, 18.2, 1, 2.8, 0, 2], Bship1: [51, 7.6, 1, 2.1, 0, 7], Bship2: [-42, 46.6, 1, 4.2, 0, 5], Bship3: [430, 135.5, 1, 8.4, 0, 6], Bcraft2: [47, 23.2, 1, 2.8, 0, 2.4] });
 fits('spc', models);
-waits(models, ['Aship1', 'Astation2', 'Astation3', 'Bcraft1', 'Bship3', 'Bstation1', 'Bstation2', 'Bstation3']);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Aship1: 163, Aship2: 604, Aship3: 1713, Aship4: 3100, Acraft1: 19, Acraft2: 179, Acraft3: 14, Astation1: 307, Astation2: 954, Astation3: 3280,
   Bship1: 146, Bship2: 569, Bship3: 1592, Bship4: 3182, Bcraft1: 18, Bcraft2: 163, Bcraft3: 15, Bstation1: 343, Bstation2: 1217, Bstation3: 3190 });
