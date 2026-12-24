@@ -3,7 +3,7 @@
 import { langs as was, models as old, pal as base, look as shine } from './fleet-nmb.js';
 import './arms-nmb.js';
 import { lean } from './lean.js';
-export const pal = { ...base, trim: '#2a45b4', nev: '#6f8dff', c3: '#2f4cae', fold: '#8fb0ff', beacon: '#dfe6ff', bay: '#eaf0ff', window: '#fff0d8', engine: '#c4d6ff' }; // arms: 'nmb' stays: they buy the same guns and the same radiators
+export const pal = { ...base, whiteCans: 1, trim: '#2a45b4', nev: '#6f8dff', c3: '#2f4cae', fold: '#8fb0ff', beacon: '#dfe6ff', bay: '#eaf0ff', window: '#fff0d8', engine: '#c4d6ff' }; // arms: 'nmb' stays: they buy the same guns and the same radiators
 const { sheen, ...plain } = shine; export const look = { ...plain, iri: '#1f3570', plume: '#b4caff' }; // white: the pearl belongs to No More Beyond
 // new names and new text on an old model. The builder keeps its place in the list, so guns, holds and seeds stay
 export const again = (set, names) => Object.fromEntries(Object.entries(names).map(([key, [name, role, fn]]) => [key, [name, role, fn || set[key][2], ...set[key].slice(3)]]));

@@ -3,6 +3,7 @@
 import { flashOf } from './fx-core.js';
 import { spot } from './gun-fit.js';
 import { DRAFT } from './draft.js';
+import { crate } from './draft-box.js';
 import { man } from './rig-kit.js';
 import { Kit, M } from './kit.js';
 import { ARMS } from './arms.js';
@@ -71,6 +72,7 @@ export class Yard extends Kit {
   dock(x, y, z, s) { (this.info.docks ??= []).push({ p: V(x, y, z).applyMatrix4(this.m), d: V(1, 0, 0).transformDirection(this.m), s }); this.cyl(x, x + s * .5, s, s, y, z, 'hull2', M.hull); this.ring(x + s * .5, s * .86, s * .14, s * .1, 'trim', M.haz, { y, z, n: 28 }); this.cyl(x + s * .5, x + s * .53, s * .6, s * .6, y, z, 'dark', M.dark); return this.radial(4, () => this.box(x + s * .56, y + s * .86, z, s * .1, s * .1, s * .1, 'beacon', M.glow)); }
   // cargo containers: a bundle of four long ones, each with ribs and corner frames. One of the four is one load at a port, so each has a place in info.units (see port-site.js)
   can(x, y, z, l, s, col) {
+    if (this.draft) { crate(this, x, y, z, l, s, col); return this; }
     const h = s / 2; if (this.cur.kind === 'loose') this.cur.o.cans += 4; let q = this.cur, still = true; while (q) { if (q.kind === 'spin') still = false; q = q.parent; }
     for (const a of [-.5, .5]) for (const b of [-.5, .5]) {
       const Y = y + a * h, Z = z + b * h, w = h * .97; this.box(x, Y, Z, l, w, w, col, M.box, { bevel: h * .03 }); this.row(4, x - l * .32, x + l * .32, (u) => this.box(u, Y, Z, h * .12, h * .995, h * .995, col, M.box, { bevel: 0 }));
