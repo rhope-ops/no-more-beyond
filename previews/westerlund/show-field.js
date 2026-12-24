@@ -46,7 +46,7 @@ class Fight {
     const ships = outfit(this.id, this.hulls);
     if (ships.length > 2) {
       const teams = this.place.teams || this.place.team || ships.map((_, k) => (k === 0 ? 0 : 1));
-      const b = new Melee(ships, { seed: this.seed, sims: false, at: this.place.at, teams, rocks: this.place.rocks, sheet: this.place.sheet, clouds: this.place.clouds, mines: this.place.mines, sun: this.place.sun, yaw: this.place.yaw, skill: ships.map((_, k) => (k === 0 ? .7 + (this.own?.skill || 0) : .6)), ...(this.place.jump && { leave: this.place.jump[0], bare: this.place.jump[1] }) });
+      const b = new Melee(ships, { seed: this.seed, sims: false, at: this.place.at, teams, ...(this.place.come && { come: this.place.come }), rocks: this.place.rocks, sheet: this.place.sheet, clouds: this.place.clouds, mines: this.place.mines, sun: this.place.sun, yaw: this.place.yaw, skill: ships.map((_, k) => (k === 0 ? .7 + (this.own?.skill || 0) : .6)), ...(this.place.jump && { leave: this.place.jump[0], bare: this.place.jump[1] }) });
       const self = this;
       this.targetK = teams.findIndex((t, k) => k > 0 && t !== teams[0]);
       if (this.targetK < 0) this.targetK = 1;
@@ -382,9 +382,9 @@ export const inField = (place) => make(place);
 // the ship of the rules gets its places in the picture. The numbers of the parts differ between both, so the same kind of part within 1 m is the same one. A part that armed() added has no picture
 export function pictured(ship, seen) { const free = [...seen.parts]; const parts = ship.parts.map((p) => { const i = free.findIndex((q) => q.part === p.part && Math.hypot(q.p[0] - p.p[0], q.p[1] - p.p[1], q.p[2] - p.p[2]) < 1); if (i < 0) return p; const [q] = free.splice(i, 1); return { ...p, sim: q.sim }; }); return { ...ship, spec: seen.spec, parts }; }
 // a fight of the world between two finished ships (play-world.js). place: from arena(). own, foe: { ship, G }: the ship for battle.js, and its model when it comes from a design. Without G the hull names the model. done(battle): one time, when the player goes on
-export async function open(ctx, { place, own, foe, all = null, teams = null, done }) {
+export async function open(ctx, { place, own, foe, all = null, teams = null, come = null, done }) {
   const list = all?.length > 2 ? all : [own, foe];
-  let over = false; const f = new Fight(ctx, { ...place, ships: list.map((q) => q.ship.hull || 'own'), ready: list.map((q) => q.ship), lend: list.map((q) => q.G), ...(teams && { teams }) }, { skill: .5, back: () => { if (over || !f.b?.over) return; over = true; done(f.b); } }); f.touched = f.done = true;
+  let over = false; const f = new Fight(ctx, { ...place, ships: list.map((q) => q.ship.hull || 'own'), ready: list.map((q) => q.ship), lend: list.map((q) => q.G), ...(teams && { teams }), ...(come && { come }) }, { skill: .5, back: () => { if (over || !f.b?.over) return; over = true; done(f.b); } }); f.touched = f.done = true;
   try { await f.load(); } catch (e) { f.free(); throw e; } f.had = f.stock(); return f.view();
 }
 export const trial = async (ctx, own, place = null) => { const f = new Fight(ctx, place || (own.ship.cls ? 'yard2' : 'yard1'), own); f.touched = true; try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };

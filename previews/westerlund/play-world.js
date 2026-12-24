@@ -85,16 +85,22 @@ export const apply = (ship, l) => { const by = new Map(l); return { ...ship, par
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
-  const total = setup.sides.reduce((n, l) => n + l.length, 0);
+  const late = Array.isArray(setup.late) ? setup.late.filter((q) => q?.ship) : [];
+  const total = setup.sides.reduce((n, l) => n + l.length, 0) + late.length;
   if (total > 2) {
     const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
     const foes = setup.sides[1].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
     const place = arena(setup, owns, foes);
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
     const tamedFoes = foes.map((f) => tame(f, place.mass, soft));
-    const all = [...owns, ...tamedFoes];
-    const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1)];
-    return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams };
+    const lateShips = late.map((q) => {
+      const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team !== 0 && soft });
+      return q.team === 0 ? s : tame(s, place.mass, soft);
+    });
+    const all = [...owns, ...tamedFoes, ...lateShips];
+    const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1), ...late.map((q) => q.team ?? 0)];
+    const come = late.length ? [...owns.map(() => null), ...tamedFoes.map(() => null), ...late.map((q) => q.come || null)] : null;
+    return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams, ...(come && { come }) };
   }
   const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship))), place = arena(setup, own, enemy); if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] }; return { place, own, foe: tame(enemy, place.mass, soft) };
 }

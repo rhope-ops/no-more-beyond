@@ -18,10 +18,10 @@ export const jump = (b, burn = NEV) => { const S = b.sides[0]; return Math.round
 export function* trial(id, ships, how, o = {}) {
   const eyes = new Eyes(), see = (v, b) => eyes.see(v, b);
   if (ships.length > 2) {
-    const P = placeOf(id), teams = id?.teams || o.teams || P.teams || P.team || ships.map((_, k) => (k === 0 ? 0 : 1));
+    const P = placeOf(id), teams = id?.teams || o.teams || P.teams || P.team || ships.map((_, k) => (k === 0 ? 0 : 1)), come = id?.come || o.come || P.come || null;
     const sk0 = Array.isArray(o.skill) ? o.skill[0] : (o.skill ?? .7), sk1 = Array.isArray(o.skill) ? (o.skill[1] ?? .6) : .6;
     const at = o.at && o.at.length >= ships.length ? o.at : P.at;
-    const b = new Melee(ships, { seed: o.seed, at, teams, rocks: P.rocks, sheet: P.sheet, clouds: P.clouds, mines: P.mines, sun: P.sun, yaw: P.yaw, sims: false, skill: ships.map((_, k) => (teams[k] === teams[0] ? sk0 : sk1)), ...(P.jump && { leave: P.jump[0], bare: P.jump[1] }) });
+    const b = new Melee(ships, { seed: o.seed, at, teams, ...(come && { come }), rocks: P.rocks, sheet: P.sheet, clouds: P.clouds, mines: P.mines, sun: P.sun, yaw: P.yaw, sims: false, skill: ships.map((_, k) => (teams[k] === teams[0] ? sk0 : sk1)), ...(P.jump && { leave: P.jump[0], bare: P.jump[1] }) });
     let hot = 0;
     for (let n = 0; n < 30 && !b.over; n++) {
       const orders = b.sides.map((S, k) => {
