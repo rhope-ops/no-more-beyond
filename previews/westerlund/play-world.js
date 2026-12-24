@@ -121,9 +121,11 @@ export function told(b, setup, was, systems) {
       const subOver = S.end
         ? { winner: S.end.gone ? 1 - side : (S.end.by != null ? 1 - side : (won ? side : 1 - side)), how: S.end.how, t: S.end.t, turn: S.end.turn, gone: S.end.gone ? side : undefined }
         : { winner: o?.winner == null ? null : (won ? side : 1 - side), how: o?.how || 'time', t: b.t, turn: b.turns };
+      const subLog = Array.isArray(b.log) ? b.log.map((e) => (e && 'side' in e ? { ...e, side: e.side === slot ? side : e.side === other.slot ? 1 - side : -1 } : e)) : b.log;
       const sub = Object.assign(Object.create(b), {
         sides: side === 0 ? [S, otherS] : [otherS, S],
         over: subOver,
+        log: subLog,
         many: false,
       });
       const subSetup = { ...setup, sides: side === 0 ? [[q], [other.q]] : [[other.q], [q]] };
