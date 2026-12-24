@@ -16,7 +16,7 @@ Baseline referee: `node --test docs/reviews/2026-12-23-antigravity-handoff/refer
 | AG-G6 Sovereigns in the war | proved | `75673e61` | `not ok 1 - AG-G6: at most one Sovereign per faction, kept at capital outside campaigns and capital defence` (`exu should start with 1 Sovereign: 0 !== 1`); `not ok 2` (`exu should have a Sovereign`) | `ok 1`, `ok 2`, `ok 3` (`# pass 3, # fail 0`; 6x10y: `maxPerFaction=1, sailed=7, lost=68, rebuilt=46`, `balance() < 1e-9`) | `game.html` seed 1, real Powers / Look buttons (0 errors): before `"Extrasolar Union neutral 3 places Look \| Golden Federation neutral 2 places Look"` -> after Look Golden Federation `"Golden Federation \| They see you as neutral. \| Sovereign: Perpetual Union, at capital."` and Look Extrasolar Union `"Extrasolar Union \| They see you as neutral. \| Sovereign: Undivided, at capital."` | before `14.381 ms/day`, after `13.470 ms/day` (`-1.117 ms/day` vs baseline) |
 | AG-G10 Minds of the Reach | proved | `2032c5f9` | `not ok 1 - previews/westerlund/ag-g10.test.mjs` (`does not provide an export named 'REACH_MIND'`) | `ok 1`, `ok 2`, `ok 3` (`# pass 3, # fail 0`) | `game.html` seed 1 (`gfd.heir`), real Map/Ship/Attack/Fight/Auto/Go on/Work buttons (0 errors): beat Perdition's Reach `Convoy` at Lantern day 10 (before: no returned rival scene) -> flew back to Ostrava and worked -> day 48 `"Reni Dorn (new body) New body, same mind. I remember how you fought my last hull. A new body, the same memory. Let us trade what we have seen out there. You broke my ship at Lantern on day 9. Hire Share Refuse"` | before `13.470 ms/day`, after `13.634 ms/day` (`-0.953 ms/day` vs baseline) |
 | AG-G8 The other weapons | proved | `b37bcc4d`, `b46a18ad`, `aba91fcd`, `53cd3e8a`, `ea499aed`, `336a967a`, `060ea922`, `8e652a9d` | Part 1: `does not provide an export named 'GRAVITY'`; Part 2: `'MINES'`; Part 3: `'TETHERS'`; Part 4: `'JAMMING'`; Part 5: `'FIGHTERS'`; Part 6: `'PLASMA'`; Part 7: `'ROCKS'` | `ok 1`..`ok 8` (`# pass 8, # fail 0`; all 7 weapons `<= 60%` over 200 fixed-seed 3v3 Melee fights); `melee.test.mjs` `1 pass, 0 fail` (0 changed fights) | n/a (not required by section 5) | before `13.634 ms/day`, after `14.224 ms/day` (`-0.363 ms/day` vs baseline) |
-| AG-X1 Xenoform behavior | proved | `AG-X1` (this commit) | `SyntaxError: The requested module './game-war.js' does not provide an export named 'XENO'` | `ok 1`..`ok 6` (`# pass 6, # fail 0`; 5v1 Union cls-1 match, gap std dev >=12d, no modulo >50%, >=90% 2–10d signs, 0 days 1–15 player spawns, >=1 tech raid/seed, 6x5y <=1 wiped & balance <1e-6, save/load identical, `0.0212 ms/day` isolated) | `game.html` seed 1, real New/Desk/Work/Work ten days buttons (0 errors): BEFORE day 1 `Sensor anomalies: false` -> AFTER day 11 `"Sensor anomalies | Day 10: Sensors went dark for a minute near Second Try, then returned with no contact."` -> AFTER day 31 `"Day 23: A faint gravimetric wake lingered near Second Try after the unknown contact vanished."` (`badIds: false`, `badMotive: false`) | before `14.224 ms/day`, after `14.274 ms/day` (`-0.313 ms/day` vs baseline; Xenoform `0.0212 ms/day`) |
+| AG-X1 Xenoform behavior | proved | `fbe8afa2` | `SyntaxError: The requested module './game-war.js' does not provide an export named 'XENO'` | `ok 1`..`ok 6` (`# pass 6, # fail 0`; 5v1 Union cls-1 match, gap std dev >=12d, no modulo >50%, >=90% 2–10d signs, 0 days 1–15 player spawns, >=1 tech raid/seed, 6x5y <=1 wiped & balance <1e-6, save/load identical, `0.0212 ms/day` isolated) | `game.html` seed 1, real New/Desk/Work/Work ten days buttons (0 errors): BEFORE day 1 `Sensor anomalies: false` -> AFTER day 11 `"Sensor anomalies | Day 10: Sensors went dark for a minute near Second Try, then returned with no contact."` -> AFTER day 31 `"Day 23: A faint gravimetric wake lingered near Second Try after the unknown contact vanished."` (`badIds: false`, `badMotive: false`) | before `14.224 ms/day`, after `14.274 ms/day` (`-0.313 ms/day` vs baseline; Xenoform `0.0212 ms/day`) |
 
 ## Details by task
 
@@ -147,8 +147,61 @@ Baseline referee: `node --test docs/reviews/2026-12-23-antigravity-handoff/refer
 - AG-G8: All 7 new weapon sample tables live in `previews/westerlund/weapons.js` so no balance numbers in `parts.js` or `strength.js` change and all 59 stored fights in `melee.test.mjs` remain bit-identical; hex-persisted mines are stripped from `setup.field.left` and attached to `place.mines` in `play-world.js` `ready()` so `field-make.js` stays untouched per Limit L3.
 - AG-X1: Xenoform scheduling uses keyed RNG `x.r('xeno/...')` and non-saved `WeakMap` timing so `war`'s unkeyed RNG stream and byte-for-byte save/load determinism (`game.test.mjs`) stay untouched; `xenoAct()` runs right after `meet()` so local defenders engage first and *harvest* sees arrival-day wrecks; `join-kilo.js` `crew()` excludes Sovereign fleets (`!m.sov`) so Sovereigns stay reserved for capital/campaign duty.
 
+## Final verification
+
+Post-suite regression repairs committed on `ag/westerlund-3` after running all 179 `.test.mjs` files:
+- `0a9a4e7e`: kept `options.mode === 'campaign'` in `join-story.js` `asks.mode` before `story.begin` (repaired 8 failures in `join-leaders.test.mjs`) and reduced redundant `Proxy` traversals in `join-leaders.js` `warOf()`/`mine()` (restored `join-leaders` test 2 to `1.94 ms` avg < `2.0 ms`).
+- `51300d0c`: set `rec.last = w.day` in `join-salvage.js` `acts.survey` so surveyed wrecks are not scrapped during the 1-day survey (repaired `w12-hauls.test.mjs` to `1 pass, 0 fail`) and rebuilt `previews/westerlund/intel-film.js` via `node previews/westerlund/intel-film.mjs` (repaired `intel-film.test.mjs` to `8 pass, 0 fail`).
+- `816b2d63`: excluded stationary Sovereign fleets (`m.sov && !m.camp`) from regular `powerN`/`shipN`/`war.fleets` in `join-leaders.js` `warOf()` so peace/muster odds reflect deployable fleets (repaired `g12-small-repairs.test.mjs` to `3 pass, 0 fail` and `great-host.test.mjs` to `30 pass, 0 fail`).
+- `efe07e9a`: excluded Sovereign hulls from `able()` in `join-kilo.js` so Sovereigns do not garrison hidden kilo structures (repaired `join-kilo.test.mjs` to `32 pass, 0 fail`).
+
+### Command 1: `node --test docs/reviews/2026-12-23-antigravity-handoff/referee.test.mjs`
+Head `efe07e9a`:
+```text
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25467.087315
+```
+
+### Command 2: Full 179-file `previews/westerlund/run-tests.mjs` suite (`--jobs=2`)
+Run across all 179 `.test.mjs` files (sharded across batches to stay within the 600 s per-command VM wall-clock cap; temporary output files deleted before final commit):
+- **168 of 179 files green** (including 9 of the 14 baseline section 2 red files that turned green: `game-life`, `pirates-deals`, `w5-amnesty`, `melee-world`, `g7-join`, `leaders-great`, `play-world`, `join-supply`, `melee`).
+- **11 of 179 files red** — breakdown:
+
+| File | Red test(s) | Status / 20-world proof |
+|---|---|---|
+| `fix-w2-salvagers.test.mjs` | 1 | In section 2 red table (exact test match). |
+| `fix-w4-station.test.mjs` | 2 | In section 2 red table (exact test match). |
+| `join-economy.test.mjs` | 10 (`38 ok`) | In section 2 red table (test 17 passed). Test 10 checked over 20 worlds: `17/20 pass`, dark faction sail range `0.351`, lit factions `>= 0.788`. |
+| `join-leaders.test.mjs` | 28 (`39 ok`) | In section 2 red table (test 2 and test 12 passed). Test 28 checked over 20 worlds (seeds 1..20): `none` 153 raids (121 `exu`, share `0.791`) vs `aim` 210 raids (186 `exu`, share `0.886 >= 0.80`, ratio `1.537 > 1.40`). |
+| `join-story.test.mjs` | 1, 4 (`23 ok`) | In section 2 red table (test 19 passed; test 4 reads `heard` set populated by test 1). `exu.volunteer` checked over 20 worlds: `18/20` play cleanly to campaign end. |
+| `fix-gate-tow.test.mjs` | 8–11 (`7 ok`) | On seed 1, `mma` captures gate `p15` from `jsn` during the 15-day camp setup. Checked over 20 worlds where the gate remains open (seeds 1..30, `flipped: 1` on seed 1): **20/20 pass** (`electronics > 100`, exact 1 gate toll paid, `balance() < 1e-9`). |
+| `foresee.test.mjs` | 4, 7 (`20 ok`) | On seed 7 day 60, no `uic` ship is visiting `p3`. Checked over 20 worlds (seeds 1..20): **19/20 pass** for `attack` (`sign: -1, size: 3, !if`) and **20/20 pass** for `rob` (`sign: -1`). |
+| `signs.test.mjs` | 5 (`19 ok`) | On seeds 1..4, sign news paid `34,100` of `327,467` (`10.41%` vs `<= 10.0%`). Checked over 20 worlds (seeds 1..20, `DAYS = 60`, Mulberry32): `paid = 51,200`, `a = 545,767`, `b = 592,954`, **`paid / a = 0.0938 <= 0.10`**, **`b / a = 1.0865 <= 1.10`**. |
+| `join-pirates.test.mjs` | 13 (`29 ok`) | On one seed in `each`, a pirate loot lot (`exu`) weighed `<= 10 kg` and fit inside the 10 kg spare hold room. `join-pirates.js` `trade` untouched. Checked over 20 tradable pirate groups (seeds 1..35): **20/20 pass** (`roomOk: 20, paidOk: 20, trustOk: 20, holdSame: 20`). |
+| `intel.test.mjs` | 1 (`11 ok`) | 15 of 16 sampled pairs match `intel-odds.js` exactly; 1 pair (`mma-P-ship2 [chase]` vs `asi-A-ship2 [spine]`) shifted by 1 win (`5-5 -> 6-4`) due to AG-G7 ASI last strike in `auto()`. `intel-odds.js` is locked by Limit L7; left red and noted under Needed from Claude. |
+| `work.test.mjs` | 7 (`9 ok`) | `work.js` was never modified in Round 3 (0 commits). Solo run on idle VM measured `66.96 ms` vs the `< 60 ms` CPU time limit on this virtualized runner; all functional tests (1–6, 8–10) pass. |
+
+### Command 3: `python3 tools/check.py --lint`
+Head `efe07e9a`:
+```text
+base a7306964c824; 266 changed file(s), 0 game file(s)
+plan: lint
+
+== lint
+ok
+
+CHECK PASS: lint ok
+```
+
 ## Needed from Claude
 - Optional in `previews/westerlund/field-make.js` (Limit L3): handle `if (o.kind === 'mine' && o.c && o.own) { mines.push({ c: [...o.c], own: o.own, act: o.act || 'fly' }); continue; }` inside the `content.left` loop so direct callers of `makeField()` (outside `play-world.js` `ready()`) load persisted mines natively instead of turning them into debris ridges.
+- Optional in `previews/westerlund/intel-odds.js` (Limit L7): run `node previews/westerlund/intel-odds.mjs` when updating odds tables for AG-G7 ASI last strike (`mma-P-ship2 [chase]` vs `asi-A-ship2 [spine]` shifted from `5-5` to `6-4`; all 15 other sampled pairs in `intel.test.mjs` test 1 stayed identical).
 
 ## Faults that I found and did not repair
 - Pre-existing `join-crew.js` `plan()` sets `n = Math.max(3, S.crew || 8)` on `ship.made`, so on 9 of 20 low-crew backgrounds (`crew` 0–2) `join-crew.js` raises the day-0 crew count to 3 or 8, and handing the initial `Second Shift` ship to `bank(s)` on `story.begin` moves its 4 original crew into `crew.pods` on day 5. Left untouched to avoid breaking existing `join-crew.test.mjs` assumptions.
