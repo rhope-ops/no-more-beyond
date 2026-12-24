@@ -37,6 +37,7 @@ else {
   });
   test('each beam ends at its own target', () => {
     const { st, b, lines } = make();
+    for (const S of b.sides) S.on = false; // shields off: the shield case has its own test below
     for (const [k, to] of [[0, 2], [1, 0], [2, 0]]) b.sides[k].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: to });
     st.draw(10, 1); assert.equal(lines.length, 3);
     [[0, 2], [1, 0], [2, 0]].forEach(([k, to], n) => { const l = lines[n]; near({ x: l[0], z: l[2] }, k); near({ x: l[3], z: l[5] }, to, 200); });
@@ -44,6 +45,16 @@ else {
   test('a ship that is out fires no beam, and a boat is no missile', () => {
     const { st, b, lines } = make(); b.sides[1].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: 0 }); b.sides[1].end = { how: 'leaves', gone: true }; st.draw(10, 1); assert.equal(lines.length, 0);
     st.event({ kind: 'launch', side: 0, id: 9, what: 'boat', from: 0, at: 0, t: 10, t1: 30 }); assert.equal(st.items.filter((i) => i.on).length, 0);
+  });
+  test('several ships: a beam ends on the shield of its target, on its part when the shield is off, and nowhere when the target is gone', async () => {
+    const { Shield } = await import('./show-weapons-kit.js'), { st, b, lines } = make(), scene = new THREE.Scene(), box = new THREE.Box3(new THREE.Vector3(-280, -40, -60), new THREE.Vector3(280, 40, 60));
+    st.shields = st.ships.map((a) => { scene.add(a.G); const s = new Shield(scene, { g: a.G, box }, 'panes', { d: [26, 0, 0] }); s.hits = Array.from({ length: 12 }, () => ({ e: V(), t: -99 })); s.k = 0; s.begin = s.hit = () => {}; return s; });
+    b.sides[0].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: 2 }); st.draw(10, 1);
+    const s = st.shields[2], l = lines[0], end = V(l[3], l[4], l[5]), unit = end.clone().applyMatrix4(s.m.matrixWorld.clone().invert()).divide(s.r), part = V(AT[2][0] + 40, 0, AT[2][1]);
+    assert.ok(Math.abs(unit.length() - 1) < 1e-6, `${unit.length()} of the shield`); assert.ok(end.distanceTo(part) < 345, `${end.distanceTo(part)} m from the part`); assert.ok(end.distanceTo(V(l[0], l[1], l[2])) < part.distanceTo(V(l[0], l[1], l[2])));
+    assert.equal(s.hits.filter((h) => h.t === 10).length, 1); st.draw(10.3, 1); assert.equal(s.hits.filter((h) => h.t > 0).length, 1); st.draw(11.2, 1); assert.equal(s.hits.filter((h) => h.t > 0).length, 2); // one flash a second
+    b.sides[2].on = false; st.draw(12, 1); near({ x: lines[0][3], z: lines[0][5] }, 2); assert.ok(V(lines[0][3], lines[0][4], lines[0][5]).distanceTo(part) < .01);
+    b.sides[2].end = { gone: true }; st.draw(13, 1); assert.equal(lines.length, 0);
   });
   test('the camera of a ship looks at its target: the one that the player aims at, else its mark, else an enemy that is still there', () => {
     const { st, b, looks } = make(); assert.equal(st.other(0), 1); b.sides[0].mark = 2; assert.equal(st.other(0), 2); st.aim = 1; assert.equal(st.other(0), 1); st.aim = null; b.sides[2].end = { gone: true }; assert.equal(st.other(0), 1); assert.equal(st.other(1), 0);
