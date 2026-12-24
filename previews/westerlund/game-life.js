@@ -22,7 +22,7 @@ export const LAYERS = {
   outpost: { name: 'A silent outpost', sign: 'a weak regular pulse', what: 'A small station whose crew left in a hurry.', inside: 'Working electronics and station records.', reward: { good: 'electronics', kg: 6000, nev: 0 }, sell: 6000, days: [2, 2, 1], risk: .1 },
   vein: { name: 'A rich vein', sign: 'a dense mineral echo', what: 'A thick seam of rare metals untouched by any yard.', inside: 'High-grade rare metals and trace nevenite.', reward: { good: 'rare', kg: 14000, nev: 55 }, sell: 7500, days: [1, 2, 1], risk: 0 },
   den: { name: 'A pirate den', sign: 'cold drive marks', what: 'A hiding hole used by deserters between raids.', inside: 'Stolen parts and fuel; searching can draw fire.', reward: { good: 'parts', kg: 50000, nev: 25 }, sell: 8500, days: [1, 2, 2], risk: .35 },
-  ruin: { name: 'A strange ruin', sign: 'an echo that does not fit', what: 'A cut structure older than the colonies here.', inside: 'Unknown shards worth study or a buyer.', reward: { good: 'xenotech', kg: 4000, nev: 0 }, sell: 12000, days: [2, 3, 2], risk: .2 },
+  ruin: { name: 'A strange ruin', sign: 'an echo that does not fit', what: 'A cut structure older than the colonies here.', inside: 'Unknown shards worth study or a buyer.', reward: { good: 'xenotech', kg: 400, nev: 0 }, sell: 12000, days: [2, 3, 2], risk: .2 },
 };
 const BUYERS = Object.keys(NAMES).filter((f) => !['xft', 'mma', 'pir', 'free'].includes(f)).sort();
 const hasLab = (w, x) => !!(x?.ask?.('yard', 'rooms', { ship: w.me.ship, kind: 'lab' })?.length);
@@ -190,6 +190,7 @@ export default {
       const rec = my.sites[id], site = rec ? siteById(w, id, rec.hex) : null;
       if (!rec || !site) return no('You have not found that sign.');
       if (rec.depth < 1) return no('Study the sign first so you know what it is.');
+      if (rec.taken) return no('This place has already been emptied.');
       if (rec.sold) return no('You already sold this location.');
       if (rec.told.includes(faction)) return no('You already told them.');
       rec.told.push(faction);

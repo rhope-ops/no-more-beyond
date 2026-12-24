@@ -121,7 +121,7 @@ export function around(v, ui = { form: {} }) {
           s.depth >= 2 && !s.taken ? btn('life', 'take', { id: s.id }, 'Take what is inside') : '',
         );
       }
-      if (s.depth >= 1 && !s.sold && F.length) {
+      if (s.depth >= 1 && !s.sold && !s.taken && F.length) {
         out += row(pick(ui, `lifeF-${s.id}`, F, 'Tell'), btn('life', 'share', { id: s.id, faction: `@lifeF-${s.id}` }, 'Share location'));
       }
     }
