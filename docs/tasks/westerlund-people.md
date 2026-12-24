@@ -66,29 +66,29 @@ After the merge with claude/westerlund-speed 640b18c (lighter hulls, step "light
 
 The level is chosen in the same picture, from its own camera (`watch()` in `body.js`), so a cut, a pause or a still needs no second picture. What is left in the heavy films is ships, rooms and ground, not people.
 
-## Secrets, second design (plan, 2026-12-24; no code before the review)
+## Secrets, second design (2026-12-24, after the review of the plan)
 
-**Problem.** The crew pays 2 loyalty for each secret. A limit of 8 for one dock made two MAJOR faults in turn: first the rest was free for ever, then the list of unpaid rests was wrong (one "tell" ended it for every faction, a lie ended it, news told while the question stood was charged, the button showed too much). The list of debts copies what the leaders know already (`kept()`), and a copy goes wrong.
+**Problem.** The crew pays 2 loyalty for each secret. A limit of 8 for one dock made two MAJOR faults in turn: first the rest was free for ever, then the list of unpaid rests was wrong. That list copied what the leaders know already (`kept()`), and a copy goes wrong.
 
 **Designs**
-- A. Repair the debts: a rest for each person, piece and faction, compared with `kept()` at each step. Four known faults to repair, and the copy stays. No.
-- B. No limit: all pieces in one question, 20 pieces cost 40 at once. Simple, but it is the trap that the first review refused. No.
-- C. Ask about fewer pieces (chosen; the coordinator's design). One question names at most 4 pieces. "Keep" silences these for that faction and takes the whole price now. Nobody owes anything. The other pieces stay open.
+- A. Repair the debts. No: the copy stays.
+- B. No limit, all pieces in one question, each with an answer, and no departure without one. **Chosen by the review.** The first review refused it as a trap, because silence cost 40 without a warning. Now silence costs nothing, "Tell them everything" is always free, and the button shows the price and who will then break the order.
+- C. Four pieces for one arrival, the rest stays open. No: it needs a limit, a default answer and a count for each visit.
 
-**Rules of C**
-1. *The list.* Open = in `kept(f)`, known to a linked person of the party, and without an answer for f on that person's ship. Order: `matters`, then the older one, then the id. The question holds only ids. View, answer and leaving compare them with `kept()` again: what was told, sold or got old falls out, nothing new comes in. A lie changes nothing, because `kept()` still holds the piece. The page sends the ids that it showed, so nobody pays for a piece that was not on the screen.
-2. *Four for one arrival.* `visit { f: kept pieces }` counts from the question at the start of the trip to the end of that stay. Only a departure after a real arrival clears it. So go, stop, go again gives no second price. An arrival takes at least one day, so there are never two in one day.
-3. *"Tell"* gives leave for the pieces shown and costs nothing, so it does not count. The next open pieces follow at once, until 4 are kept or none is open. It says nothing about the pieces that were not shown, and nothing to other factions.
-4. *An open piece* follows the rule of all other people (`chances()` in `loyal.js`): only a person who is torn and shows a sign can tell it, one throw in 30 days, and the page gives the risk before the dock. So no leak comes without a sign. It is not safe for ever either: the crew asks about it at the next docks, and a calm person can become torn. An escort that flies alone follows the same rule. An order protects better: then a leak needs a loyalty under 15. Today's line "without an answer: never" goes away.
-5. *No answer.* Who arrives, or leaves the dock, has said "keep" for the pieces shown that are still open, and pays for these only.
-6. *Two own ships.* One question for the party (at that dock, or on the way with the player). The answer holds for the ships of the party and is saved with them: `H[item][f] = { how, ships }`. On another ship the piece stays open. When that ship docks with the player, the crew asks, and only its people pay. This also repairs "people elsewhere obey and never pay". A person who paid for a piece for one faction pays nothing for it for a second one.
-7. *The page:* "They speak of 4 of 20 pieces of news. If you keep these 4 secret, they will ask about the rest at the next dock." The button shows one price.
+**Rules**
+1. *The list is live.* Open = in `kept(f)`, known to a linked person of the party, and without an answer for f on that person's ship. Order: `matters`, then the older one, then the id. The world saves no question, not even its ids: the page, the answer and the hold each make the list anew. So what was told, sold or got old falls out by itself. The page sends the ids that it showed, so nobody pays for a piece that was not on the screen. A lie changes nothing, because `kept()` still holds the piece.
+2. *Every piece gets an answer.* The question lists all open pieces. Each has "Keep" and "Tell". Below: "Tell them everything (20)" and "Keep all 20 secret: costs each person up to 40 loyalty". If a price brings somebody under 15, the button says: "N people will then be ready to break the order."
+3. *"Tell"* gives leave for the pieces shown, costs nothing, and holds for that faction only.
+4. *Leaks.* With an order, or on an escort alone without one, a cybernetic person tells only under a loyalty of 15. While the question stands at the dock of the player, they tell nothing. All other people follow the rule of today (`loyal.js`).
+5. *No answer, no departure.* A trip does not start while a piece is open for the dock where the ship is, or for a dock on the way. It is held in `hop()` of `game-me.js`, before the gate toll. Silence costs nothing and tells nothing. News that comes on the way is asked at the dock. A departure that does not go through `hop()` is not held, and the next dock asks: the leg of a campaign (a hold would throw the player out of the campaign), a tow, `salvage.board`, a watch, a tug, a door of the makers. An escort flies when the player flies.
+6. *Two own ships.* The party is each own ship at that dock, or, for a dock on the way, the ship of the player and its escorts. The answer is saved for each ship: `H[item][f] = { ship: how }`, because two ships that meet later can have two answers. On another ship the piece stays open and is asked when that ship is at the dock with the player. Only its people pay. Who paid for a piece for one faction pays nothing for it for a second one.
+7. *An order is forgotten* when its piece leaves the leaders' hand (at most 20 pieces). A piece that only counts little for a time stays in the hand, so nobody pays two times.
 
-**What goes away.** `secrets.js`: `openRest`, `shutRest`, `take`, `pay`, `forgive`, `spent`, `owed`, `later`, `rest`, and `CEIL` (it becomes `ASKS = 4`). `westerlund-people-lines.md`: `owed` and `toll` (29, 30), `sweep` (31), `forgive` (34), the payment at arrival (35), the ask `out` in `join-leaders.js`, "later" on the button, and the table of the rest. Tests: the rest and its size, and the parts of hand test 16 about it.
+**What goes away.** The limit of 8 (and of 4), the debts, the payment at arrival, the default answer, the saved question, `toll`, `owed`, `ask`, and the leaders' ask `out`. In its place: `hand`, the ids of the hand.
 
 **What can go wrong**
-- Not equal in every case: 20 pieces cost 40 only when the crew comes to 5 docks of that faction while the news still counts (a kill loses half its worth in 40 days). Who docks seldom pays less, but carries the risk of rule 4. With a crew that is not torn that risk is zero, as for all other people today.
-- With "tell", 20 pieces can need 5 answers. If that is too much: a button "Tell them everything", with the number of pieces on it.
-- A person who changes ship takes no order along: the piece is open for them again, and they can pay a second time (2 loyalty). Accepted.
+- A person who changes ship takes no order along: the piece is open for them again, and they can pay a second time. Accepted.
+- An escort that has too little nevenite stays behind, but its people have paid for the order. The order holds for the next time.
+- A player without an answer stands still. "Tell them everything" is always free, and the test players must answer too.
 
-**Test, written before the code.** 20 pieces at 5 docks and 4 new ones at each of 5 docks both cost 40; no arrival costs a person more than 8; "tell" to one faction leaves the answer and the price for another as they are; a lie, a sale and an old piece while the question stands: the price on the button is the price paid; go, stop, go; arrival and departure without an answer; an open piece with a torn person and with a calm one; two ships together, apart and together again; reload at each step; old save.
+**Test, written before the code.** Each departure: trip, "Fly on", a leg of a campaign, tow, `salvage.board`, escort, watch, tug. 20 at once = 5 times 4 = 40. The price on the button = the price paid, also after a lie, a sale and an old piece, by the real leaders. The warning under 15. A gate toll is paid one time when both hold the ship. Two ships together, apart and together again; reload; old save. An order stays while its piece is in the hand. Both test players answer and never get stuck.
