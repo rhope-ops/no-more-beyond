@@ -51,7 +51,7 @@ export const wayOf = (aisle, at, to) => { const { abs, hypot } = Math, P = [[...
 // the end of a way for who is called back: along the aisle, then to the place, always by the same corner
 export const turnOf = (aisle, at, to) => [[...at], [to[0] + slant(at[0] - to[0], .08), aisle], [...to]];
 export const doorOf = (room) => [room.door.x * (room.L / 2 + .75), room.door.z];
-export const STILL = ['sit', 'ride', 'lie', 'cradle', 'drift']; // tasks in a seat or a bed: people stand beside it first
+export const STILL = ['sit', 'ride', 'lie', 'cradle', 'drift', 'seat']; // tasks in a seat or a bed: people stand beside it first
 // where a person stands before they go into a seat or a bed: in front of the seat (from: the side of it, in radians, where a table is in front), beside the bed
 export const besideOf = (room, s) => { const a = s.yaw + (s.o?.from || 0); return !STILL.includes(s.do) ? s.p : s.do === 'lie' ? [s.p[0], s.p[1] + .78 * (Math.sign(room.aisle - s.p[1]) || 1)] : [s.p[0] + .56 * Math.cos(a), s.p[1] - .56 * Math.sin(a)]; };
 const hypotOf = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

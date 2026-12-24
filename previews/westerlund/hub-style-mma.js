@@ -1,76 +1,76 @@
-// The bridge of Perdition's Reach: the inside of something that lives. Ribs of bone, and a skin between them that breathes, with warm light behind it. The pilot lies in a cradle that hangs on tendons. On the port side a ring of bone holds a skin like a drum, and the space outside pushes against it from behind: worlds and ships as large shapes that a hand can feel. Clean, no blood. Plain numbers, no three.js. Plan: docs/tasks/westerlund-hub-styles.md
-// Space of the room: x to the bow, the keel is z = C, the drum is at -z. No lamp is in the room: all light comes through the skin
+// The bridge of Perdition's Reach. There is no bridge and no crew: the pilot is the ship. This is the inside of the pilot. One mind hangs in the body of the ship, and its nerves run through skin and bone to the guns, the eyes, the engine, the reactor and the shield. Where the pilot turns its attention, that nerve is bright; a part that is hurt burns, and then it is quiet. Clean, no blood. Plain numbers, no three.js. Plan: docs/tasks/westerlund-hub-styles.md
+// Space of the room: x to the bow, the body turns round the line mid(x). All light comes through the skin, or from the pilot
 import { S, KIND, lerp, sub, add, mul, unit, cross, dot } from './hub-room-kit.js';
-import { reach } from './hub-room-things.js';
-const { PI, sin, cos, abs, min, max, sqrt, hypot, exp, atan2, floor: down } = Math, TAU = PI * 2, C = -1.2, X0 = -6.6, BAY = 1.62, N = 7, XB = X0 + BAY * N, RX = .55, RY = 1.92, RA = 2.30, RB = 1.56; // XB: the end of the room. RX, RY, RA, RB: middle and half sizes of the ring
-const bone = S('#ece7dc', .38, .26, { k: KIND.stone }), keel = S('#cdc6b8', .22, .20, { k: KIND.stone }), skin = S('#e4cdbf', .40, .8, { k: KIND.skin }), drum = S('#ead8c8', .34, .35, { k: KIND.skin }), sinew = S('#ddd3c2', .28, .2, { k: KIND.stone }), dark = S('#3a2a24', .8), sun = (w, c = '#ffeedd') => S(c, 1, 0, { e: 1, w, k: KIND.lamp });
+const { PI, sin, cos, abs, min, max, sqrt, hypot, exp, atan2, floor: down } = Math, TAU = PI * 2, X0 = -6.4, BAY = 1.55, N = 8;
+const bone = S('#ece7dc', .36, .22, { k: KIND.stone }), skin = S('#dcbcae', .40, .8, { k: KIND.skin }), flesh = S('#c98f7e', .34, .45, { k: KIND.skin }), pearl = S('#efe0d6', .22, .15, { k: KIND.skin }), dark = S('#3a2a24', .8), sun = (w, c = '#ffeedd', e = 1) => S(c, 1, 0, { e, w, k: KIND.lamp }), nerve = (state) => S(['#e9d3c0', '#fff4e2', '#b9a398'][state], .24, state / 2, { k: KIND.nerve });
 const smooth = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-// the line of a rib: t from the keel (0) to the spine (1), s: side. No two are the same
-const swell = (a) => (a < 0 ? [-1.88 * abs(sin(a)) ** .62, cos(a) ** .55] : [2.12 * sin(a), cos(a) ** .84]), wall = (y) => { const a = y < 1.74 ? -Math.asin(min(1, max(0, (1.74 - y) / 1.88)) ** (1 / .62)) : Math.asin(min(1, (y - 1.74) / 2.12)); return C - 2.62 * swell(a)[1]; };
-const rib = (i, t, s, out = 0) => { const a = lerp(-1.22, PI / 2 - .05, t), w = 1 + (s > 0 ? .022 * sin(i * 2.3) : 0), [h, c] = swell(a), k = 2.62 * w + out; return [X0 + BAY * i - .34 * (sin(a) + 1) + .05 * sin(t * PI * 2 + i), 1.74 + h * (1 + out * .3) - .16 * exp(-t * 16), C + s * c * k]; };
-const inRing = (p, k = 1) => p[2] < C && hypot((p[0] - RX) / (RA * k), (p[1] - RY) / (RB * k)) < 1;
-// a bone along a line: thick at its ends, with a soft ridge on the inner side
-function limb(f, P, R, s, { n = 10, m = 19, flat = .62, inner = [0, 1.7, C], ring = false } = {}) {
-  const Q = Array.from({ length: m + 1 }, (_, i) => P(i / m)), F = Q.map((p, i) => { const t = unit(ring ? sub(Q[(i + 1) % m], Q[(i - 1 + m) % m]) : sub(Q[min(m, i + 1)], Q[max(0, i - 1)])), c = ring ? [p[0], p[1], 0] : [p[0], inner[1], inner[2]], d = sub(c, p), r = unit(sub(d, mul(t, dot(d, t)))); return [r, cross(t, r)]; });
-  const at = (v) => { const x = v * m, i = min(m - 1, down(x)), e = x - i; return [Q[i].map((q, k) => lerp(q, Q[i + 1][k], e)), unit(F[i][0].map((q, k) => lerp(q, F[i + 1][0][k], e))), unit(F[i][1].map((q, k) => lerp(q, F[i + 1][1][k], e)))]; };
-  f.skin((u, v) => { const [p, r, w] = at(v), a = u * TAU, q = R(v), k = 1 + .16 * max(0, cos(a)) ** 3; return add(p, add(mul(r, cos(a) * q * k), mul(w, sin(a) * q * flat))); }, n, m, s, { dense: 0, wrap: true });
+// ---------- the body: a hollow that is never the same twice, tied to rings of bone
+const mid = (x) => [x, 1.72 + .10 * sin(x * .5), -1.25 + .12 * sin(x * .42 + 1)], girth = (x) => 1 - .42 * smooth(2.6, 6, x), wall = (x, a, out = 0) => { const m = mid(x), g = girth(x), s = sin(a), c = cos(a); return [x - .30 * s, m[1] + (s > 0 ? 2.05 : 1.75) * g * s * (1 + .04 * cos(a * 3)) + out * s, m[2] + 2.75 * g * c * (1 + .03 * sin(a * 4 + x)) + out * c]; };
+// a long soft body along a line. R: how thick, state: how it bulges
+function limb(f, P, R, s, { n = 8, m = 24, flat = 1, wrap = false, dense = 0, pu, back } = {}) {
+  const Q = Array.from({ length: m + 1 }, (_, i) => P(i / m)); let w0 = null; const F = Q.map((p, i) => { const t = unit(wrap ? sub(Q[(i + 1) % m], Q[(i - 1 + m) % m]) : sub(Q[min(m, i + 1)], Q[max(0, i - 1)])); w0 ??= abs(t[1]) < .9 ? [0, 1, 0] : [1, 0, 0]; const r = unit(sub(w0, mul(t, dot(w0, t)))); w0 = r; return [r, cross(t, r)]; });
+  const at = (v) => { const x = min(1, max(0, v)) * m, i = min(m - 1, down(x)), e = x - i; return [Q[i].map((q, k) => lerp(q, Q[i + 1][k], e)), unit(F[i][0].map((q, k) => lerp(q, F[i + 1][0][k], e))), unit(F[i][1].map((q, k) => lerp(q, F[i + 1][1][k], e)))]; };
+  f.skin((u, v) => { const [p, r, w] = at(v), a = u * TAU, q = R(v, a); return add(p, add(mul(r, cos(a) * q), mul(w, sin(a) * q * flat))); }, n, m, s, { dense, wrap: true, pu, back });
 }
-function cage(f) {
-  const thick = (i) => (t) => smooth(-.05, .10, t) * (.062 + .055 * sin(t * PI) ** 2 + .13 * exp(-t * 11) + .10 * exp(-(1 - t) * 12) + .012 * sin(t * 17 + i));
-  for (let i = 0; i <= N; i++) for (const s of [-1, 1]) { const T = Array.from({ length: 101 }, (_, k) => k / 100), stop = T.filter((t) => inRing(rib(i, t, s, .02))); if (!stop.length) { limb(f, (t) => rib(i, t, s, .02), thick(i + s), bone); continue; } // the ribs of the port side that meet the ring end in it
-    for (const [a, b] of [[0, stop[0]], [stop.at(-1), 1]]) if (b - a > .03) limb(f, (t) => rib(i, lerp(a, b, t), s, .02), (t) => thick(i + s)(lerp(a, b, t)) + .06 * exp(-(a ? t : 1 - t) * 6), bone, { m: 9 }); }
-  // the ring that holds the drum
-  limb(f, (t) => { const a = t * TAU, y = RY + RB * sin(a); return [RX + RA * cos(a), y, wall(y) + .06]; }, (t) => .105 + .03 * sin(t * TAU * 3 + 1) + .02 * sin(t * TAU * 5), bone, { n: 10, m: 62, flat: .8, inner: [0, RY, -1.2], ring: true });
-  // the bones that close the end of the room
-  for (const u of [.24, .42, .60, .78]) limb(f, (t) => add(face(lerp(u, .5, .72 * t ** 1.6), lerp(.0, 1, t)), [-.02, 0, 0]), (t) => .05 + .035 * sin(t * PI) + .06 * exp(-t * 10), bone, { m: 14, inner: [0, 1.7, C] });
-  // the spine: one bone for each pair of ribs, that lies on the next
-  for (let i = 0; i <= N; i++) { const p = rib(i, 1, 1); f.at([p[0], 3.86, C], (q) => q.skin((u, v) => { const a = u * TAU, r = .15 * sin(PI * min(1, .04 + v * .92)) ** .45 * (1 + .30 * cos(2 * a) + .16 * cos(3 * a + .4)), e = exp(-(((a - PI * 1.5) / .5) ** 2)); return [(v - .5) * 1.45 - .30 * e * v, -.02 + sin(a) * r * (1 - .1 * v) - .16 * e * sin(PI * v) ** 2, cos(a) * r * 1.25]; }, 12, 9, bone, { dense: 0, wrap: true, other: true })); }
+function body(f) {
+  // the skin, blown out between the bones
+  const puff = (x) => abs(sin(x * PI)) ** .75; f.skin((u, v) => { const k = u * N; return wall(X0 + k * BAY, -v * TAU, .05 + .34 * puff(k) * (1 + .12 * sin(v * TAU * 3 + down(min(N - .01, k))))); }, N * 5, 28, skin, { dense: 18, live: (u) => puff(u * N) });
+  for (let i = 0; i <= N; i++) { const x = X0 + i * BAY; limb(f, (t) => wall(x, t * TAU + PI / 2, -.02), (t) => { const e = min(t, 1 - t), b = abs(t - .5); return .075 + .04 * sin(t * PI * 2) ** 2 + .17 * exp(-e * 26) + .10 * exp(-b * 24) + .012 * sin(t * 41 + i); }, bone, { n: 8, m: 26, flat: .72, wrap: true }); }
+  // the spine over all, the breastbone below: one piece for each ring
+  for (let i = 0; i < N; i++) for (const a of [PI / 2, -PI / 2]) limb(f, (t) => wall(X0 + (i + t * .96 + .02) * BAY, a, -.10), (t, b) => (.13 + .08 * abs(2 * t - 1) ** 3) * (1 + .22 * cos(2 * b)), bone, { n: 7, m: 5 });
+  // behind the skin: soft suns, and dark branches whose shadows lie on it
+  for (let i = 0; i < N; i++) for (const [a, w] of [[2.5, .75], [-2.6, .36], [.55, .60], [-.6, .30]]) { const p = wall(X0 + (i + .5) * BAY, a, 1.0), n = unit([0, mid(p[0])[1] - p[1], mid(p[0])[2] - p[2]]), t = [1, 0, 0], s = cross(n, t), q = (u, v) => add(p, add(mul(t, u * .55), mul(s, v * .7))); f.quad(q(-1, 1), q(1, 1), q(1, -1), q(-1, -1), sun(w * [1, .55, 1.2, .7][(i * 3 + down(abs(a))) % 4], i % 3 === 1 ? '#ffc9ae' : '#ffead6')); }
+  for (let i = 0; i < 24; i++) { const a = i * 2.4, x = X0 + (i % N + .15 + .7 * f.r()) * BAY; f.tube(Array.from({ length: 5 }, (_, k) => wall(x + .18 * sin(k * 1.7 + i), a + k * .16, .46)), (e) => .032 * (1 - .75 * e), dark, { n: 4, k: 1 }); }
 }
-// the skin of both sides in one piece: tied to each rib, blown out between them
-function walls(f) {
-  const puff = (x) => abs(sin(x * PI)) ** .75, at = (x, t, s, more = 0) => { const i = min(N - 1, down(x)), e = x - i, a = rib(i, t, s, .06 + more), b = rib(i + 1, t, s, .06 + more), k = puff(e) * (.30 + .06 * sin(i * 3 + s)) * sin(PI * min(1, .12 + t * .86)) ** .6, p = a.map((q, j) => lerp(q, b[j], e)), d = unit([0, p[1] - 1.7, p[2] - C]), g = s < 0 ? hypot((p[0] - RX) / (RA + .1), (p[1] - RY) / (RB + .1)) : 9; return add(add(p, mul(d, k * smooth(1, 1.3, g))), [0, 0, -1.5 * smooth(.90, .74, g)]); }; // behind the drum it makes a deep hollow
-  for (const s of [-1, 1]) f.skin((u, v) => at((s > 0 ? 1 - u : u) * N, .02 + v * .97, s), N * 8, 20, skin, { dense: 20, live: (u, v) => puff(u * N % 1) * sin(PI * v), other: false });
-  // behind the skin: soft suns, and dark branches between them and the skin, so that their shadows lie on it
-  for (const s of [-1, 1]) for (let i = 0; i < N; i++) { if (s < 0 && i > 2 && i < 6) continue; const w = [.7, .5, .9, .45, 1.0, .6, .8][(i + (s > 0 ? 3 : 0)) % 7] * (s > 0 ? .62 : .30), x = X0 + BAY * (i + .5) - .4, y = 1.5 + .7 * sin(i * 2.1 + s), z = C + s * 3.9; const q = [[x - .55, y - .7, z], [x + .55, y - .7, z], [x + .55, y + .7, z], [x - .55, y + .7, z]]; f.quad(...(s < 0 ? q : q.reverse()), sun(w, i % 3 === 1 ? '#ffcfb8' : '#ffead6')); }
-  for (const s of [-1, 1]) for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) { if (s < 0 && i > 2 && i < 6) continue; const x0 = i + .18 + .28 * j, p = Array.from({ length: 5 }, (_, k) => at(min(N - .05, x0 + .16 * sin(k * 1.7 + j + i * 2) + .05 * k), .12 + .17 * k + .03 * j, s, .10)); f.tube(p, (e) => .030 * (1 - .75 * e), dark, { n: 4, k: 2 }); }
+// ---------- the mind: folded, pale, with its own light inside
+const MIND = [1.05, 1.92, -1.42];
+const folds = (d) => { const [x, y, z] = d, a = x * 5 + 1.6 * sin(y * 4.2 + z * 2) + .9 * sin(z * 7 + x * 3), b = z * 6 + 1.7 * sin(x * 4.6 - y * 3) + .8 * sin(y * 8 + 1), r = 1 - min(abs(sin(a + .6 * sin(b))), abs(sin(b * .9 + .5 * sin(a * 1.3)))) ** .55; return -.115 * r - .16 * exp(-((z / .055) ** 2)) * max(0, y + .35); };
+function mind(f) {
+  f.at(MIND, (g) => { g.skin((u, v) => { const a = u * TAU, t = .02 + v * (PI - .04), d = [cos(a) * sin(t), cos(t), sin(a) * sin(t)], k = 1 + folds(d); return [d[0] * .74 * k, d[1] * (d[1] < 0 ? .44 : .55) * k, d[2] * .58 * k]; }, 60, 34, { ...pearl, f: (p, c) => { const d = unit([(p[0] - MIND[0]) / .74, (p[1] - MIND[1]) / .55, (p[2] - MIND[2]) / .58]), k = -folds(d); return c.map((q, i) => q * max(.1, 1 - k * [2.6, 4.2, 4.6][i])); } }, { dense: 0, wrap: true, live: () => .35 }); });
+  // the light of the thought, that comes through its skin; and the web of fine threads that holds it
+  f.at(MIND, (g) => g.turn(Array.from({ length: 7 }, (_, i) => [-cos(i / 6 * PI) * .20, sin(i / 6 * PI) * .24]), sun(.42, '#ffd9a8', .8), { n: 10 }));
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .2 * sin(i * 5), x = MIND[0] + .45 * sin(i * 2.7), p = add(MIND, [.42 * sin(i * 2.7), .44 * sin(a), .48 * cos(a)]), q = wall(x + .9 * sin(i * 1.9), a, -.05), m = [0, 1, 2].map((k) => lerp(p[k], q[k], .5) - (k === 1 ? .06 : 0)); limb(f, (t) => [0, 1, 2].map((k) => (1 - t) ** 2 * p[k] + 2 * t * (1 - t) * m[k] + t * t * q[k]), (t) => .007 + .05 * exp(-(1 - t) * 13) + .03 * exp(-t * 16), pearl, { n: 5, m: 9 }); }
 }
-// the keel: long plates of old polished bone, each a finger over the next, that go up at the sides
-function ground(f) { const Q = 8, D = 13, L = 1.5, X = (u) => { const i = u * Q * D + 1e-7, p = min(Q - 1, down(i / D)), k = i - p * D, e = min(1, k / (D - 1)); return [-7.3 + (p + (1 - (1 - e) ** 1.7) * .99 + .01 * max(0, k - D + 1)) * L, k > D - 1 ? D - k : e]; }; // the rows are close at the end of each plate, where it steps down
-  f.skin((u, v) => { const [x, e] = X(u), z = lerp(2.42, -2.62, v), a = abs(z), s = z < 0 ? 1.95 : 1.62, k = smooth(2.2, 1.5, a); return [x + .22 * cos(z * .8), -.024 + (.022 * e * e - .02 * smooth(.93, 1, e)) * k + .15 * max(0, (a - s) / .6) ** 2.2, C + z]; }, Q * D, 16, { ...keel, f: (p, c) => { const e = ((p[0] - .22 * cos((p[2] - C) * .8) + 7.3) / L % 1 + 1) % 1, walk = exp(-(((p[2] + 2.15) / .42) ** 2)); return c.map((v) => v * (1 - .5 * exp(-e / .05)) * (1 + .22 * walk)); } }, { dense: 28 }); }
-// ---------- the drum: what is outside pushes in. y, z, radius, how deep
-const WORLDS = [[1.86, .30, .66, .50], [1.14, 1.56, .24, .24], [2.46, 1.62, .15, .16], [2.38, -.92, .20, .18]], SHIPS = [[1.58, 1.30, .56, .30, .22], [2.10, 1.95, .36, .1, .16], [2.62, .98, .38, .35, .16], [1.16, -.58, .36, .5, .15], [1.92, -1.02, .26, .2, .12], [.94, .56, .36, -.3, .14], [1.66, 2.05, .24, -.2, .11]]; // y, x, length, turn, depth
-const press = (y, z) => { let h = 0; const up = (v) => { h = (h ** 3 + v ** 3) ** (1 / 3); }; for (const [a, b, r, d] of WORLDS) { const q = hypot(y - a, z - b), g = atan2(y - a, z - b); up(q < r * .8 ? d * sqrt(max(0, 1 - (q / r) ** 2 * .72)) : d * .734 * exp(-(q - r * .8) / (r * .52)) * (1 + .05 * sin(g * 11) * smooth(r * .9, r * 1.5, q))); }
-  for (const [a, b, l, t, d] of SHIPS) { const c = cos(t), s = sin(t), u = (z - b) * c + (y - a) * s, w = -(z - b) * s + (y - a) * c, e = max(-.5, min(.5, u / l)), q = hypot(u - e * l, w), m = (.6 + .8 * (e + .5)) * (e < -.38 ? .7 : 1); up(d * m * exp(-((q / (.055 + .05 * m)) ** 1.15)) * (1 + .08 * sin(atan2(w, u) * 9) * smooth(.08, .2, q))); } return h; };
-const face = (u, v) => { const t = .0 + v * .985, a = rib(N, t, -1, .04), b = rib(N, t, 1, .04), y = lerp(a[1], b[1], u), z = lerp(a[2], b[2], u); return [a[0] + .02 + 1.0 * (sin(PI * u) * sin(PI * min(1, .12 + v * .8))) ** .8, y, z]; };
-// a point of the drum: u, v on a square that is bent to the ring
-const tight = (u, v) => { const a = 2 * u - 1, b = 2 * v - 1, x = a * sqrt(1 - b * b / 2), y = b * sqrt(1 - a * a / 2), X = RX + x * RA * .99, Y = RY + y * RB * .99, e = min(1, (1 - x * x - y * y) * 2.4); return [X, Y, wall(Y) + .05 + press(Y, X) * e]; };
-function map(f) {
-  f.skin((u, v) => tight(u, v), 60, 48, drum, { dense: 40, live: (u, v) => .45 * sin(PI * u) * sin(PI * v) });
-  for (const [y, x, r, d] of WORLDS) f.at([x, y, wall(y) + .05 + d - r * .98 - .05], (q) => q.turn(Array.from({ length: 8 }, (_, i) => [-cos(i / 7 * PI) * r * .84, sin(i / 7 * PI) * r * .84]), dark, { n: 14 })); // the true bodies behind it: the skin is dark where they touch it
-  for (const [y, x, l, t, d] of SHIPS) f.at([x, y, wall(y) + d * .6 - .02], (q) => q.rod([-cos(t) * l * .5, -sin(t) * l * .5, 0], [cos(t) * l * .5, sin(t) * l * .5, 0], .022, dark, { n: 6, r2: .05 }));
-  const z = -4.75; f.quad([RX - 1.5, .7, z], [RX + 1.5, .7, z], [RX + 1.5, 3.0, z], [RX - 1.5, 3.0, z], sun(.040, '#e2eaff')); f.quad([RX + 1.0, 2.6, z + .25], [RX + 1.8, 2.6, z + .25], [RX + 1.8, 3.2, z + .25], [RX + 1.0, 3.2, z + .25], sun(.34, '#f4f6ff'));
-  f.skin((u, v) => face(u, v), 26, 18, skin, { dense: 16, live: (u, v) => sin(PI * u) * sin(PI * v) }); f.quad([XB + 1.6, .6, C + 1.6], [XB + 1.6, .6, C - 1.6], [XB + 1.6, 3.0, C - 1.6], [XB + 1.6, 3.0, C + 1.6], sun(.34, '#ffcfae'));
+// ---------- the parts that the pilot feels as its own
+const HEART = [2.75, 1.02, -3.02], RING = [-.75, 1.30, -3.10], EYE = [5.35, 1.95, -1.30], GUNS = [[.25, 1.42, .72], [.05, .72, .50]], FAN = [1.55, 3.12, .38];
+const ball = (f, c, r, fn, s, nu, nv, o = {}) => f.at(c, (g) => g.skin((u, v) => { const a = u * TAU, t = .02 + v * (PI - .04), d = [cos(a) * sin(t), cos(t), sin(a) * sin(t)], k = r * (1 + fn(a, t, d)); return mul(d, k); }, nu, nv, s, { dense: 0, wrap: true, ...o }));
+function heart(f) { // the reactor: it glows through its own wall, and bone holds it
+  ball(f, HEART, .52, (a, t) => .10 * abs(sin(a * 4 + .7 * sin(t * 3))) ** .6 - .06 + .10 * cos(t) ** 3, { ...flesh, c: '#e0a070' }, 36, 16, { live: () => .8 }); f.at(HEART, (g) => g.turn(Array.from({ length: 7 }, (_, i) => [-cos(i / 6 * PI) * .30, sin(i / 6 * PI) * .30]), sun(2.4, '#ffa548', 2), { n: 10 }));
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; limb(f, (t) => { const b = lerp(-1.35, 1.35, t), r = .66 + .05 * sin(b * 4); return add(HEART, [cos(a) * r * cos(b), sin(b) * r * 1.12, sin(a) * r * cos(b)]); }, (t) => .022 + .055 * abs(2 * t - 1) ** 4, bone, { n: 5, m: 8 }); } }
+function ring(f) { // the engine: rings of bone that turn space, with a cold light in their middle
+  f.at(RING, (g) => { for (const [r, w, x] of [[.86, .10, 0], [.60, .075, .16], [.38, .055, .30]]) g.skin((u, v) => { const a = u * TAU, b = v * TAU, k = w * (1 + .30 * abs(sin(a * 9)) ** .5 - .15), q = r + cos(b) * k; return [x + sin(b) * k * 1.3, sin(a) * q, cos(a) * q]; }, 40, 6, bone, { dense: 0, wrap: true, other: true }); g.sheet((u, v) => { const r = lerp(.05, .34, v), a = u * TAU; return [.30 + .10 * (1 - v), sin(a) * r, cos(a) * r]; }, 24, 3, sun(.9, '#a9c6ff', .9), { two: true });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, p = (r, x, d) => [x, sin(a + d) * r, cos(a + d) * r]; g.tube([p(.84, .02, 0), p(.70, .13, .12), p(.58, .16, .2), p(.46, .26, .34), p(.37, .30, .42)], (e) => .022 - .010 * sin(e * PI), pearl, { n: 4, k: 1 }); } }, { ry: -.62 }); }
+// the eye, from behind: what it sees shines through the back of it, a world at the edge of night, and ships
+const seen = (y, z) => { const wx = z + .34, wy = y + .26, r = hypot(wx, wy), l = (wx * .75 + wy * .62) / .62, c = [.010, .013, .024]; if (r < .62) { const b = .5 + .5 * sin(wy * 17 + 2 * sin(wx * 5)), d = smooth(-.15, .95, l); return [(.95 + .15 * b) * d + .02, (.62 + .20 * b) * d + .02, (.42 + .18 * b) * d + .03]; } const g = exp(-(r - .62) * 13) * smooth(-.4, .8, l); return [c[0] + .55 * g, c[1] + .62 * g, c[2] + .80 * g]; };
+function eye(f) {
+  f.at(EYE, (g) => { const R = 1.12; g.skin((u, v) => { const a = -u * TAU, r = max(.004, v) * R; return [-.42 * sqrt(max(0, 1 - (r / R) ** 2)), sin(a) * r, cos(a) * r]; }, 44, 22, { ...sun(.55, '#ffffff', 1.0), f: (p) => { const y = p[1] - EYE[1], z = p[2] - EYE[2], r = hypot(y, z) / R, a = atan2(y, z), vein = smooth(.93, 1, abs(sin(a * 4 + 2.2 * r + .8 * sin(r * 7 + a * 2)))) * smooth(.30, .8, r); return seen(y, z).map((q, i) => (q * (1 - .35 * vein) + [.30, .10, .06][i] * smooth(.62, 1, r) * .9) * (1 - .55 * smooth(.85, 1, r))); } }, { dense: 0, wrap: true });
+    for (let i = 0; i < 60; i++) { const y = f.rand(-.8, .85), z = f.rand(-.85, .85), r = hypot(y, z), s = f.rand(.003, .008); if (r > .85 || hypot(z + .34, y + .26) < .68) continue; const x = -.42 * sqrt(1 - (r / R) ** 2) - .012; g.tri([[x, y - s, z - s], [x, y - s, z + s], [x, y + s, z]].map((v) => g.p(v)), [0, 1, 2].map(() => [-1, 0, 0]), sun(0, '#ffffff', 2)); }
+    for (const [y, z, l] of [[.42, .30, .17], [.52, .12, .10], [.30, .50, .11]]) { const x = -.42 * sqrt(1 - (hypot(y, z) / R) ** 2) - .015, q = [[x, y, z - l], [x, y - l * .16, z + l * .5], [x, y - l * .02, z + l * .36], [x, y + l * .20, z + l * .5]]; for (const o of [[0, 1, 2], [0, 2, 3]]) g.tri(o.map((i) => g.p(q[i])), [0, 1, 2].map(() => [-1, 0, 0]), sun(0, '#ffcf9a', 1.3)); }
+    limb(g, (t) => [-.03, sin(t * TAU) * 1.17, cos(t * TAU) * 1.17], (t) => .13 + .03 * sin(t * TAU * 5), bone, { n: 8, m: 30, wrap: true }); });
+  // the flesh round the eye closes the body
+  f.skin((u, v) => { const a = -u * TAU, p = wall(5.55, a, .10), e = [EYE[0] + .02, EYE[1] + sin(a) * 1.16, EYE[2] + cos(a) * 1.16], k = v ** .8; return [0, 1, 2].map((i) => lerp(e[i], p[i], k) + (i ? 0 : -.35 * sin(k * PI) - .6 * k)); }, 36, 6, flesh, { dense: 16, wrap: true, two: true });
 }
-// ---------- the cradle. It hangs on the ribs and takes the shape of who lies in it. yaw: where the pilot looks
-export const CRADLE = [1.25, -.72, 1.35];
-function cradle(f) {
-  const [x, z, yaw] = CRADLE, L = [[-.98, 1.42], [-.80, 1.20], [-.50, .92], [-.22, .64], [.02, .52], [.26, .56], [.48, .70], [.70, .62], [.92, .46], [1.08, .40]], at = (v) => { const k = v * (L.length - 1), i = min(L.length - 2, down(k)), e = k - i, g = (j, c) => L[max(0, min(L.length - 1, j))][c]; return [0, 1].map((c) => { const [a, b, d, h] = [g(i - 1, c), g(i, c), g(i + 1, c), g(i + 2, c)]; return .5 * (2 * b + (d - a) * e + (2 * a - 5 * b + 4 * d - h) * e * e + (3 * b - a - 3 * d + h) * e ** 3); }); };
-  const wide = (v) => .10 + .25 * sin(PI * min(1, .10 + v * .86)) ** .7, lip = (v) => .20 * (1 - .75 * exp(-(((v - .5) / .13) ** 2))), P = (u, v, d = 0) => { const [a, b] = at(v), [c, e] = at(min(1, v + .01)), [g, h] = at(max(0, v - .01)), t = unit([c - g, e - h, 0]), n = [-t[1], t[0]], q = 2 * u - 1, r = abs(q) ** 2.4 * lip(v) - d * (1 - .6 * abs(q) ** 6); return [a + n[0] * r, b + n[1] * r, q * (wide(v) + .02 * abs(q) ** 3)]; };
-  f.at([x, 0, z], (g) => { g.skin((u, v) => P(u, v), 14, 28, S('#c9a27c', .55, .25, { k: KIND.skin }), { dense: 48 }); g.skin((u, v) => P(1 - u, v, .035), 12, 22, bone, { dense: 0 });
-    for (const s of [0, 1]) g.tube(Array.from({ length: 15 }, (_, i) => P(s, i / 14, .012)), .021, sinew, { n: 7, k: 2, caps: true }); }, { ry: yaw });
-  // tendons: from the rim to the ribs, broad where they take hold
-  const c = cos(yaw), s = sin(yaw), out = (p) => [x + p[0] * c + p[2] * s, p[1], z - p[0] * s + p[2] * c], tie = (v, rim, i, side, t, to) => { const a = out(P(rim > 0 ? 1 : 0, v, .012)), b = to || rib(i, t, side, -.05), m = a.map((q, k) => lerp(q, b[k], .5) - (k === 1 ? .04 : 0)); f.tube([a, m, b], (e) => .0085 + .026 * exp(-e * 22) + .05 * exp(-(1 - e) * 16), sinew, { n: 7, k: 8 }); };
-  for (const [v, t, k] of [[.03, .60, 0], [.09, .74, 1], [.18, .86, 0], [.30, .96, 1]]) { tie(v, 1, 6 - k, 1, t); tie(v, -1, 3 + k, 1, t); } // the head hangs on the ribs of the starboard side
-  for (const [v, w] of [[.60, .30], [.72, .42], [.84, .30], [.97, .16]]) for (const q of [1, -1]) tie(v, q, 0, 0, 0, [x + .22 + q * w, 3.74, C + .06 * sin(v * 40 + q)]); // the feet hang on the spine
+function guns(f) { for (const [i, g] of GUNS.entries()) f.at(g, (q) => { q.turn([[0, 0], [.02, .12], [.12, .20], [.30, .23], [.46, .17], [.62, .16], [.80, .215], [1.05, .20], [1.22, .14], [2.2, .115], [3.0, .10], [3.10, .125], [3.22, .115], [3.30, .07]], bone, { n: 14 });
+    // muscle holds the gun and turns it: four long bundles
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; q.skin((u, v) => { const b = u * TAU, r = .05 * sin(PI * min(1, .06 + v * .9)) ** .7 + .006, c = a + .7 * v, R = .19 + .05 * sin(v * PI) - .05 * v; return [cos(c) * (R + cos(b) * r) - sin(c) * sin(b) * r * 1.5, .16 + v * 1.45, sin(c) * (R + cos(b) * r) + cos(c) * sin(b) * r * 1.5]; }, 6, 10, flesh, { dense: 0, wrap: true, other: true }); } }, { rz: -PI / 2 + .02 * (i + 1), ry: .05 }); }
+function fan(f) { // the shield: a sail of skin between long fingers. It is hurt: it hangs, and its light is out
+  const T = [[3.95, 3.05, .35], [3.75, 2.55, .85], [3.25, 2.05, 1.12], [2.55, 1.86, 1.20]], P = (k, t) => { const q = T[k]; return [0, 1, 2].map((i) => lerp(FAN[i], q[i], t) + (i === 1 ? .22 * sin(t * PI) : 0)); }; T.forEach((_, k) => limb(f, (t) => P(k, t), (t) => .020 + .05 * exp(-t * 9) + .018 * exp(-(((t - .5) / .05) ** 2)), bone, { n: 6, m: 10 }));
+  for (let k = 0; k < 3; k++) f.skin((u, v) => { const t = .05 + .93 * v - .13 * v * sin(u * PI), a = P(k, t), b = P(k + 1, t); return [0, 1, 2].map((i) => lerp(a[i], b[i], u) - (i === 1 ? .16 * sin(u * PI) * v : 0)); }, 7, 11, { ...skin, c: '#8d6f68', f: (p, c) => { const s = smooth(.35, .75, .5 + .5 * sin(p[0] * 7 + 2 * sin(p[2] * 9))); return c.map((q) => q * (.55 + .5 * s)); } }, { dense: 0, two: true }); }
+// ---------- the nerves. Each is a bundle: it leaves the mind as one, and opens into threads where it takes hold. state 0: at rest, 1: the pilot is here, 2: hurt
+function nerves(f) {
+  const go = (a, b, bend, state, n, thick) => { const L = hypot(...sub(b, a)) * 1.12, t = unit(sub(b, a)), s = unit(cross(t, [0, 1, 0])), w = cross(s, t); for (let k = 0; k < n; k++) { const o = k / n * TAU; limb(f, (x) => { const c = [0, 1, 2].map((i) => (1 - x) ** 3 * a[i] + 3 * x * (1 - x) ** 2 * lerp(a[i], bend[i], .9) + 3 * x * x * (1 - x) * lerp(b[i], bend[i], .7) + x ** 3 * b[i]), r = (k ? thick * 1.5 : 0) * (.75 + .3 * sin(x * 9 + k)) + (k ? .17 : 0) * smooth(.68, 1, x) + (k ? .05 * smooth(.16, 0, x) : 0), q = o + x * 5.5; return add(c, add(mul(s, cos(q) * r), mul(w, sin(q) * r))); }, (x) => (k ? .62 : 1) * thick * (1 + .8 * exp(-x * 18) + .5 * exp(-(1 - x) * 14) + .16 * max(0, sin(x * L * 19)) ** 6), nerve(state), { n: k ? 5 : 6, m: k ? 20 : 26, pu: (u, v) => [v * L, k * .61 + state] }); } };
+  const m = (x, y, z) => add(MIND, [x, y, z]);
+  go(m(.30, -.22, .42), add(GUNS[0], [.10, .10, -.10]), [1.0, 1.05, -.10], 1, 5, .036); go(m(.05, -.32, .36), add(GUNS[1], [.12, .10, -.12]), [.75, .72, -.35], 1, 4, .028);
+  go(m(.66, .0, .02), add(EYE, [-.50, -.10, .10]), [3.1, 1.45, -1.05], 0, 4, .034); go(m(.60, .16, -.16), add(EYE, [-.20, .78, -.70]), [3.2, 2.75, -2.1], 0, 3, .022);
+  go(m(.20, -.30, -.42), add(HEART, [-.18, .42, .34]), [1.75, 1.05, -2.25], 0, 4, .034); go(m(-.45, -.16, -.34), add(RING, [.30, .25, .42]), [.15, 1.15, -2.45], 0, 4, .034);
+  go(m(.10, .42, .26), add(FAN, [.12, .02, -.04]), [1.10, 3.0, -.55], 2, 5, .034);
+  // the cord along the back: all that the pilot is, on its way to the drives behind you
+  go(m(-.55, .22, .06), [-5.6, 3.10, -.95], [-1.2, 3.05, -1.35], 0, 5, .052);
 }
-// somebody who feels the drum with both hands. x: where they stand, y: height of the hands
-const feel = (x, y, o = {}) => { const w = (a, b) => [a, b - .15, tight(.5, .5) && wall(b) + .05 + press(b, a) + .035], p = w(x + .20, y), q = w(x - .20, y + .08), z = max(p[2], q[2]) + .50; return reach(x, z, PI / 2, 'desk', p, q, [x + .1, y + .1, p[2]], { d: [.25, .95, 0], n: [1, 0, 0], grip: .06, ...o }); };
-const [CX, CZ, CY] = CRADLE;
-export const room = { wait: [],
-  L: 12, H: 4, W: 4.6, F: 2.2, door: { x: -1, z: -2.15 }, aisle: -2.15, tone: 'dark', rest: -1, open: .6, seed: 9, dense: 44,
-  eye: [-3.75, 1.66, .38], look: [1.1, 1.34, -1.72], lens: 48, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [-.3, 1.5, 12], sky: [0, 0, 0], gain: 30, age: 0,
-  probe: [.4, 1.8, -1.0], box: [[-6.8, -.05, -4.0], [5.2, 3.9, 1.6]], air: { thick: .016, mist: [.055, .038, .028], lamps: [] },
+export const room = { wait: [], ground: false,
+  L: 12, H: 4, W: 4.6, F: 2.2, door: { x: -1, z: -1.2 }, aisle: -1.2, tone: 'dark', rest: -1, open: .6, seed: 9, dense: 30,
+  eye: [-3.05, 1.66, .10], look: [1.55, 1.70, -1.42], lens: 48, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [-.3, 1.5, 12], sky: [0, 0, 0], gain: 30, age: 0,
+  probe: [-.6, 1.8, -.9], box: [[-6.4, -.1, -4.0], [5.4, 3.8, 1.5]], air: { thick: .020, mist: [.050, .030, .022], lamps: [{ at: [MIND[0], MIND[1], MIND[2]], c: [.10, .075, .05] }] },
   lamps: [[.4, 2.5, -2.9], [-1.4, 2.7, .7]], people: { spot: 14, glow: 2, fill: .5, tones: ['#ffdcb4', '#ffcda6'] },
-  posts: [{ p: [CX, CZ], yaw: CY, do: 'cradle', o: { from: PI / 2 } }, feel(-.95, 1.52), feel(2.25, 1.40), { p: [2.75, -1.05], yaw: 2.9, do: 'look' }],
-  build: [cage, walls, ground, map, cradle],
+  posts: [], build: [body, mind, heart, ring, eye, guns, fan, nerves],
 };

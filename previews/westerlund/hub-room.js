@@ -17,7 +17,7 @@ import { tanks, outcab, relay } from './hub-room-out.js';
 import { lance, pulse, watcher, sandroom, decoys } from './hub-room-mounts.js';
 import { hangar } from './hub-room-bay.js';
 // a bridge in the style of one faction (docs/tasks/westerlund-hub-styles.md): loaded only when somebody asks for it. await styleOf('nmb') -> the name of its design, 'style-nmb', or null
-export const STYLE = { nmb: () => import('./hub-style-nmb.js'), spc: () => import('./hub-style-spc.js'), mma: () => import('./hub-style-mma.js') }, STYLES = {};
+export const STYLE = { nmb: () => import('./hub-style-nmb.js'), spc: () => import('./hub-style-spc.js'), mma: () => import('./hub-style-mma.js'), uic: () => import('./hub-style-uic.js'), asi: () => import('./hub-style-asi.js'), jsn: () => import('./hub-style-jsn.js'), gfd: () => import('./hub-style-gfd.js'), exu: () => import('./hub-style-exu.js'), cng: () => import('./hub-style-cng.js'), xeno: () => import('./hub-style-xeno.js') }, STYLES = {};
 export const styleOf = async (id) => { if (!Object.hasOwn(STYLE, id || '')) return null; const n = `style-${id}`; STYLES[n] ??= (await STYLE[id]()).room; return n; }, designOf = (n) => DESIGNS[n] || STYLES[n];
 export const DESIGNS = { berths, drive, bridge, reactor, missiles, railgun, laser, hold0, hold1, hold2, sickbay, farm, laboratory, electronics, smelter, forge, folder, sensors, hangar, shield, flak, rockets, battery, icer, coldstore, wheel, tanks, outcab, relay, lance, pulse, watcher, sandroom, decoys };
 // the check number also holds the sky of the room and the version of the light tool: raise LIGHT when hub-bake-work.mjs gives other light

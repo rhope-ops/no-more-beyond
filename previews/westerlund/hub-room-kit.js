@@ -3,7 +3,7 @@
 //   g: { pos, nor, col, mat, lu, pu: Float32Array, n: corners, W, H: size of the light picture, key: check number }
 // Each corner has: col (linear colour), mat (roughness, metal, own light, kind), lu (place in the light picture, x < 0: the light of this corner is in the second picture), pu (place in the picture of prints; on a flat face without a print: metres from its first corner), es (length and height of that face, 0: none), so that the edges can wear
 // Large flat faces (more than FLAT) get a place in the light picture, DENSE points for each metre. All others get one light for each corner
-export const DENSE = 52, FLAT = .055, WIDE = 1024, KIND = { paint: 0, print: 1, glow: 2, cloth: 3, metal: 4, lamp: 5, plank: 6, quilt: 7, scuff: 8, leaf: 9, /* only in rooms with a picture of their surroundings (probe) */ stone: 10, skin: 11, weave: 12, blade: 13, liquid: 14, hedge: 15 };
+export const DENSE = 52, FLAT = .055, WIDE = 1024, KIND = { paint: 0, print: 1, glow: 2, cloth: 3, metal: 4, lamp: 5, plank: 6, quilt: 7, scuff: 8, leaf: 9, /* only in rooms with a picture of their surroundings (probe) */ stone: 10, skin: 11, weave: 12, blade: 13, liquid: 14, hedge: 15, run: 16 /* a lamp whose light runs along it */, block: 17 /* moves along its own axis: es [-20 - axis * 2 - (1: to plus), phase] */, wood: 18, scale: 19, nerve: 20 };
 // how much of the light on the other side comes through a thin thing
 export const THIN = { [KIND.skin]: .85, [KIND.weave]: .5, [KIND.blade]: .75 };
 const { PI, sin, cos, hypot, min, max, round, ceil, floor, abs } = Math, TAU = PI * 2;

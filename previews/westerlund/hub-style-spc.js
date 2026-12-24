@@ -63,7 +63,7 @@ function garden(f) {
 function sun(f) { const d = unit(sub([-1, 1.3, -1.2], SUN)), u = unit(cross([0, 1, 0], d)), v = cross(d, u), q = (r, a, o) => add(add(SUN, mul(d, o)), add(mul(u, r * cos(a)), mul(v, r * sin(a)))), s = S('#ffd98c', 1, 0, { e: 7, w: 30, k: KIND.lamp }); for (let i = 0; i < 12; i++) f.tri([SUN, q(.42, i / 12 * TAU, 0), q(.42, (i + 1) / 12 * TAU, 0)].map((p) => f.p(p)), [d, d, d], s);
   // soft light of the garden from other sides: bright leaves behind the leaves
   for (const [x, y, z, l, w, c] of [[-3.5, 5.3, -1.0, 2.2, 1.0, '#ffe7b0'], [-1.0, 1.9, 3.3, 2.6, .8, '#fbf3d6'], [-6.6, 1.8, -1.2, 1.8, .9, '#fff0cf'], [1.0, -3.2, -1.2, 2.6, .35, '#dfe8b8']]) { const p = [x, y, z], n = unit(sub([.6, M, C], p)), a = unit(cross(abs(n[1]) > .8 ? [1, 0, 0] : [0, 1, 0], n)), b = cross(n, a), k = (i, j) => add(p, add(mul(a, i * l / 2), mul(b, j * l / 2))); f.quad(k(-1, -1), k(1, -1), k(1, 1), k(-1, 1), S(c, 1, 0, { e: .25, w, k: KIND.lamp })); } }
-export const room = { wait: [], move: 'float', ground: false,
+export const room = { wait: [], dress: [6, '#8a744f', '#52625c', '#74493a', .95], move: 'float', ground: false,
   L: 12, H: 4.6, W: 5.4, F: 2.6, door: { x: -1, z: AISLE }, aisle: AISLE, tone: 'dark', rest: -1, open: .7, seed: 21, dense: 26,
   eye: EYE, look: [1.35, 1.5, -1.95], lens: 48, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [-.3, 1.5, 12], sky: [.004, .006, .003], gain: 19, age: 0,
   probe: [.4, 1.5, -1.2], box: [[-7, -3.3, -5.8], [7, 6.2, 3.4]], air: { thick: .030, mist: [.085, .095, .05], lamps: [{ at: SUN, c: [4, 3.3, 1.9] }] },

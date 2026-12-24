@@ -2,7 +2,7 @@
 // Space of the room: x to the bow, the middle of the shell is z = C. Nobody sees a lamp: the light comes from behind the edge of the canopy and from under the floor
 import { S, KIND, lerp } from './hub-room-kit.js';
 const { PI, sin, cos, abs, min, max, sqrt, hypot, exp, sign } = Math, TAU = PI * 2, C = -1.2, A = 6.3, B = 3.15, YC = 1.55, HH = 2.05, E1 = .42, E2 = .74;
-const pearl = S('#b9b6b8', .30), basalt = S('#3a3b43', .15, 0, { k: KIND.stone }), black = S('#3a3b45', .20, 0, { k: KIND.stone }), liquid = S('#747b8a', .035, 1, { k: KIND.liquid }), cold = (w) => S('#cfdfff', 1, 0, { e: 2.2, w, k: KIND.lamp }), violet = S('#8d5cff', 1, 0, { e: 4.2, w: .55, k: KIND.lamp });
+const pearl = S('#b9b6b8', .30), basalt = S('#50525c', .20, 0, { k: KIND.stone }), black = S('#3a3b45', .20, 0, { k: KIND.stone }), liquid = S('#747b8a', .035, 1, { k: KIND.liquid }), cold = (w) => S('#cfdfff', 1, 0, { e: 2.2, w, k: KIND.lamp }), violet = S('#8d5cff', 1, 0, { e: 4.2, w: .55, k: KIND.lamp });
 const pw = (v, e) => sign(v) * abs(v) ** e, smooth = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the shell: a = angle in the section (0: +z, a quarter: up), t: -1 to 1 along the room, k: size
 const egg = (a, t, k = 1) => { const p = t * PI / 2, r = cos(p) ** E1; return [A * pw(sin(p), E1) * (k + (1 - k) * .4), YC + HH * k * r * pw(sin(a), E2), C + B * k * r * pw(cos(a), E2)]; };
@@ -39,8 +39,8 @@ function blade(f) {
 }
 // ---------- the liquid: a film with a round rim, that rises to each thing that stands on it
 const THINGS = [ // x, z, height, kind, size, turn, lean
-  [.10, -1.20, .30, 'flag', 1.62, .72, .03], [1.18, -.90, .205, 'escort', .62, .80, .02], [-1.30, -1.38, .19, 'escort', .54, .78, .03], [.80, -1.50, .20, 'escort', .54, .66, .03],
-  [2.32, -1.26, .37, 'moon', .215, 0, 0], [1.80, -1.52, .17, 'moon', .055, 0, 0], [2.72, -.93, .27, 'foe', .46, PI + .25, -.05], [3.12, -1.42, .24, 'foe', .34, PI + .1, -.04], [2.02, -.80, .17, 'foe', .27, PI + .4, -.06], [3.42, -1.18, .16, 'foe', .24, PI, -.03]];
+  [.10, -1.20, .165, 'flag', 1.62, .72, .05], [1.18, -.90, .10, 'escort', .62, .80, .05], [-1.30, -1.38, .085, 'escort', .54, .78, .06], [.80, -1.52, .10, 'escort', .54, .66, .05],
+  [2.32, -1.26, .235, 'moon', .215, 0, 0], [1.72, -1.50, .075, 'moon', .06, 0, 0], [2.78, -.95, .125, 'foe', .46, PI + .45, -.05], [3.12, -1.42, .10, 'foe', .34, PI + .3, -.04], [2.02, -.80, .07, 'foe', .27, PI + .6, -.06], [3.42, -1.18, .07, 'foe', .24, PI + .2, -.03]];
 // ours are blades like the table: a long bow, a sharp side, a keel. Theirs are heavy and round, with horns
 const hull = (f, kind, l) => { const end = (v) => (1 - v ** 14) ** .5, big = kind === 'flag', G = kind === 'foe' ? (v) => [.20 * sin(PI * v ** .75) ** .6 * (1 - .35 * exp(-(((v - .52) / .07) ** 2))), .115 * sin(PI * v ** .8) ** .7, .10 * sin(PI * v ** .8) ** .8] : (v) => [(.004 + .086 * smooth(0, .8, v) ** 1.2) * end(v) * (big ? 1 : 1.25), (.002 + .034 * smooth(0, .7, v) + .045 * smooth(.58, .72, v) * smooth(1.02, .80, v)) * end(v), (.002 + .05 * smooth(0, .55, v) * smooth(1.25, .6, v)) * end(v)];
   f.skin((u, v) => { const [w, h, d] = G(v), a = u * TAU, s = sin(a), e = kind === 'foe' ? .9 : 1.9; return [(.5 - v) * l, (s > 0 ? pw(s, e) * h : -(abs(s) ** e) * d) * l, -pw(cos(a), kind === 'foe' ? .9 : 1.1) * w * l]; }, big ? 24 : 14, big ? 30 : 16, liquid, { dense: 0, wrap: true, other: true });
@@ -48,14 +48,13 @@ const hull = (f, kind, l) => { const end = (v) => (1 - v ** 14) ** .5, big = kin
   else for (const s of [-1, 1]) f.skin((u, v) => { const a = u * TAU, r = 1 - .7 * v; return [(-.33 - .10 * v + cos(a) * .10 * r) * l, (.002 - sin(a) * .006 * r - .03 * v) * l, s * (.07 + .11 * v) * l]; }, 8, 4, liquid, { dense: 0, wrap: true, two: true }); };
 function war(f) {
   const x0 = -2.55, x1 = 3.95, zone = (x) => { const w = wide(x), m = smooth(0, .5, x - x0) ** .5 * smooth(0, .4, x1 - x) ** .5; return [BK + .16, BK + .16 + max(.0, w - .29) * m + .0]; };
-  const rise = (x, z) => { let h = .0016 * sin(x * 9 + z * 5); for (const [a, b, y, k, l] of THINGS) { const d = hypot(x - a, z - b), r = k === 'moon' ? .05 : .03; h += y * .13 * exp(-d / r) + (k === 'moon' && l > .1 ? .005 * cos(d * 40) * exp(-d * 4) : 0); } return h; };
-  f.skin((u, v) => { const x = lerp(x0, x1, u), [a, b] = zone(x), z = lerp(b, a, v), rim = (1 - (2 * v - 1) ** 10) ** .5 * (1 - (2 * u - 1) ** 40) ** .5; return [x, TOP + .003 + (.010 + rise(x, z)) * rim, z]; }, 120, 24, liquid, { dense: 0 });
+  // the liquid itself stands up: a swell under each ship, sharp at its crest, and the ship is what the crest becomes. Behind the ship it falls away in a long wake
+  const rise = (x, z) => { let h = .0016 * sin(x * 9 + z * 5), up = 0; for (const [a, b, y, k, l, t] of THINGS) { const c = cos(t), s = sin(t), u = (x - a) * c - (z - b) * s, w = (x - a) * s + (z - b) * c, moon = k === 'moon', q = moon ? hypot(u, w) / (l * .62) : hypot(max(0, abs(u + .06 * l) - .24 * l) / (u < 0 ? .24 * l : .10 * l), w / (.028 + .055 * l)); up = hypot(up, (y + (moon ? -l * .80 : .012 * l)) * exp(-(q ** 1.15))); if (moon) h += .004 * cos(q * 5) * exp(-q * .7); else h += .004 * cos(w * 60 / (.5 + l)) * exp(-abs(w) * 5 / l) * smooth(.1, -.4, u / l) * exp(min(0, u) / l); } return h + up; };
+  f.skin((u, v) => { const x = lerp(x0, x1, u), [a, b] = zone(x), z = lerp(b, a, v), rim = (1 - (2 * v - 1) ** 10) ** .5 * (1 - (2 * u - 1) ** 40) ** .5; return [x, TOP + .003 + (.010 + rise(x, z)) * rim, z]; }, 190, 34, liquid, { dense: 0 });
   for (const [x, z, y, k, l, t, lean] of THINGS) f.at([x, TOP + y, z], (q) => { if (k === 'moon') q.skin((u, v) => { const a = u * TAU, b = v * PI, r = l * (1 + .012 * sin(a * 3 + b * 5) * sin(b * 4) - .03 * exp(-(((b - 1.1) / .16) ** 2 + ((a - 4.2) / .2) ** 2))); return [-cos(a) * sin(b) * r, -cos(b) * r, sin(a) * sin(b) * r].map((n) => n); }, 24, 16, liquid, { dense: 0, wrap: true }); else hull(q, k, l); }, { ry: t, rz: lean });
-  // threads that still join them to the pool, thin in the middle: a ship hangs on three, a moon stands on one
-  for (const [x, z, y, k, l, t] of THINGS) for (const e of k === 'moon' ? [0] : k === 'flag' ? [-.34, -.12, .16] : [-.2, .12]) f.at([x + cos(t) * e * l, TOP, z - sin(t) * e * l], (q) => q.turn(Array.from({ length: 10 }, (_, i) => { const c = i / 9, h = lerp(.01, y - (k === 'moon' ? l * .97 : .025 * l), c); return [h, .0028 + .02 * exp(-c * 11) + (k === 'moon' ? .035 : .010) * exp(-(1 - c) * 9)]; }), liquid, { n: 7 }));
 }
 const stand = (x, look) => ({ p: [x, BK - .30], yaw: -PI / 2, do: 'table', o: { look } });
-export const room = { wait: [], ground: true,
+export const room = { wait: [], dress: [1, '#17181d', '#17181d', '#8d5cff', .58],
   L: 12.4, H: 3.6, W: 4.4, F: 2.0, door: { x: -1, z: -2.3 }, aisle: -2.98, tone: 'dark', rest: -1, open: -.2, seed: 5, dense: 48,
   eye: [-4.35, 1.66, -.42], look: [1.25, 1.02, -1.62], lens: 48, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [-.3, 1.5, 12], sky: [0, 0, 0], gain: 34, age: 0,
   probe: [.6, 1.45, -1.05], box: [[-6.3, -.1, -4.3], [6.2, 3.5, 1.9]], air: { thick: .012, mist: [.03, .035, .05], lamps: [] },
