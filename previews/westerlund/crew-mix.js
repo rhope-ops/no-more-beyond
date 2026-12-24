@@ -9,8 +9,8 @@ import { KINDS } from './crew.js'; import { KIND, HOME } from './people.js'; imp
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // law 7: tempo of so many linked machines, times a new human. One is slower than a person, ten together are faster. Between two lines: by the logarithm
 export const LINK = [[1, .8], [2, .95], [4, 1.1], [8, 1.25]];
-// samples. HALF: how much of a machine is in a kind; a cybernetic person and a mind of The Congress have the link "to a degree". SMALL: a module with so few seats counts the machine share of the ship, because most modules are that small
-export const HALF = { machine: 1, cyborg: .5, body: .5 }, SMALL = 2;
+// samples. HALF: how much of a machine is in a kind; a cybernetic person and a mind of The Congress have the link "to a degree". SMALL: a module with so few seats counts the machine share of the ship, because most modules are that small. NEAR: the link through the ship gives at most what 4 seats give, so a ship of robots does not have the best tempo in each small room
+export const HALF = { machine: 1, cyborg: .5, body: .5 }, SMALL = 2, NEAR = LINK[2][1];
 // FEAR: share of the work that a person loses among machines only. BRIDGE: how much of it cybernetic people take away when half of the module are such people. MIXED: share for many kinds and homes together (D = 1), good or bad. TIE: share that a person gains among people who all know each other, as much as one step of skill. SHIP: the whole ship has a quarter of the effect (law 7). STEPS: steps of mood for all of it, so the ship moves mood by about 5 at most. LIMIT: what one place in a fight can lose or win by it; the upper end leaves room for robots in the seats of humans
 export const FEAR = .2, BRIDGE = .5, MIXED = .06, TIE = .1, SHIP = .25, STEPS = 100, LIMIT = [.7, 1.7];
 const WARY = new Set(['person', 'xeno', 'tissue']); // who distrusts a machine. A cybernetic person and a machine body do not
@@ -29,7 +29,7 @@ export function link(m) { if (m <= 1) return LINK[0][1]; for (let i = 1; i < LIN
 // a group: list of [kind, home, how many]. n, m: machines in it, share: m of n, cyb: share of cybernetic people, D: chance that two of them are of another kind or home, coh: cohesion, link: tempo of its machines. S: the whole ship, for a small module
 export function group(list, size = null, coh = 0, S = null) {
   let n = 0, m = 0, cyb = 0, pairs = 0; const by = {}; for (const [k, h, x = 1] of list) { n += x; m += x * (HALF[k] || 0); if (k === 'cyborg') cyb += x; const o = (by[k] ??= {}); o[h] = (o[h] || 0) + x; } for (const k in by) for (const h in by[k]) pairs += by[k][h] ** 2; const G = { n, m, share: n ? m / n : 0, cyb: n ? cyb / n : 0, D: n ? 1 - pairs / n ** 2 : 0, coh, link: link(m) }; size ??= n;
-  return size > SMALL || !S ? G : { ...G, share: S.share, cyb: S.cyb, D: S.D, coh: S.coh, link: G.link + (LINK.at(-1)[1] - G.link) * S.share }; // the machines of a small module are linked with those of the ship
+  return size > SMALL || !S ? G : { ...G, share: S.share, cyb: S.cyb, D: S.D, coh: S.coh, link: Math.min(NEAR, G.link + (LINK.at(-1)[1] - G.link) * S.share) }; // the machines of a small module are linked with those of the ship
 }
 export function causes(home, kind, G) {
   if (kind === 'machine') return { link: G.link - 1, fear: 0, mixed: 0, tie: 0 }; const T = TASTE[home] || { fear: 1, mixed: 0 }, d = T.mixed * G.D * MIXED;
