@@ -62,6 +62,47 @@ else {
     const far = st.ships[2], o = far.firsts[0]; st.film.cam.position.set(0, 0, 0); st.thin(); assert.equal(o.visible, false); assert.equal(st.ships[1].firsts[0].visible, true); // ship 1 is the target
     st.aim = 2; st.thin(); assert.equal(o.visible, true); st.aim = null; st.thin(); assert.equal(o.visible, false); st.film.cam.position.copy(far.G.position); st.thin(); assert.equal(o.visible, true);
   });
+  // ---------- the heavy energy weapons (Heavy in fx-live.js)
+  const { Heavy, HEAVY, lookOf } = await import('./fx-live.js');
+  const heavies = (n = 2) => { const o = make(n); Object.assign(o.st.fx, { bit() {} }); o.st.heavy = new Heavy(new THREE.Scene()); for (const S of o.b.sides) { S.on = false; S.sees = true; for (const p of S.P) p.r = 9; } return o; };
+  const gun = (S, arm, i = 0, more = {}) => { const p = { i, arm, ok: true, lit: null, litOn: null, aim: null, lock: 0, T: {}, ...more }; S.P[i] = Object.assign(S.P[i] || { p: [i, 0, 0], r: 9 }, p); S.guns.push(S.P[i]); return S.P[i]; };
+  const beam = (o, k, p, on, t, at = 1, to = k ? 0 : 1) => { o.b.t = t; if (on) { p.lit = at; p.litOn = to; } else p.lit = p.litOn = null; o.st.event({ kind: 'beam', side: k, gun: p.i, arm: on ? p.arm : undefined, at, on, t }); };
+  test('a heat lance and a particle beam fire with the heavy light, a laser and a pulse keep the thin line', () => {
+    for (const arm of ['lance', 'beam', 'laser', 'emp']) { const o = heavies(), p = gun(o.b.sides[0], arm), big = arm === 'lance' || arm === 'beam'; beam(o, 0, p, true, 10); o.st.draw(11, 1.5); const thin = o.lines.filter((l) => near2(l)).length; assert.equal(o.st.heavy.surge.n, big ? 1 : 0, arm); assert.equal(thin, big ? 0 : 1, arm);
+      if (big) { const [a, b] = o.st.heavy.surge.L; near({ x: a.getX(0), z: a.getZ(0) }, 0); near({ x: b.getX(0), z: b.getZ(0) }, 1); assert.ok(o.st.heavy.surge.nb === 0, 'a target that is only damaged has no round bite'); } }
+    HEAVY.on = false; try { const o = heavies(), p = gun(o.b.sides[0], 'lance'); beam(o, 0, p, true, 10); o.st.draw(11, 1.5); assert.equal(o.st.heavy.surge.n, 0); assert.equal(o.lines.filter(near2).length, 1); } finally { HEAVY.on = true; }
+    assert.notEqual(lookOf({ arm: 'lance', T: { breaks: 'x' } }, 'nmb'), lookOf({ arm: 'lance', T: {} }, 'nmb'));
+  });
+  const near2 = (l) => Math.hypot(l[0] - l[3], l[2] - l[5]) > 5000; // a line from ship to ship
+  test('two heavy shots at a time: the third gun keeps its line', () => { const o = heavies(), l = [0, 1, 2].map((i) => gun(o.b.sides[0], 'lance', i)); for (const p of l) beam(o, 0, p, true, 10); o.st.draw(11, 1.5); assert.equal(o.st.heavy.surge.n, 2); assert.equal(o.lines.filter(near2).length, 1); });
+  test('a lance that the rules switch on and off with each tick is one shot, not a row of flashes', () => {
+    const run = (dark, lit) => { const o = heavies(), p = gun(o.b.sides[0], 'lance'); let t = 10; for (; t < 40; t += dark + lit) { beam(o, 0, p, true, t); o.st.draw(t, 1.5); beam(o, 0, p, false, t + lit); o.st.draw(t + lit, 1.5); } return o.st.heavy.opened; };
+    assert.equal(run(.1, .1), 1); assert.ok(run(3, 3) >= 4, 'the counter counts'); assert.ok(run(.8, .8) <= 1 + 30 / 1.5 / 2.5, 'more than one flash in 2.5 s');
+  });
+  test('the strain begins only when the rules know the second of the shot, and not for a ship that nobody sees', () => {
+    const at = (arm, f = () => {}, hidden = false, k = 0) => { const o = heavies(), p = gun(o.b.sides[k], arm, 0, { aim: 1, lock: 12 }); f(o, p); o.st.draw(10, 1.5, hidden); o.st.draw(11, 1.5, hidden); return [o, p, o.st.heavy.slots.filter((s) => s.mode === 1).length]; };
+    assert.equal(at('beam')[2], 1); assert.equal(at('lance')[2], 0, 'a lance does not wait'); assert.equal(at('laser')[2], 0); assert.equal(at('beam', (o, p) => { p.aim = null; })[2], 0); assert.equal(at('beam', (o) => { o.b.sides[0].hot = true; })[2], 0); assert.equal(at('beam', (o) => { o.b.sides[0].sees = false; })[2], 0); assert.equal(at('beam', undefined, true, 1)[2], 0); assert.equal(at('beam', undefined, false, 1)[2], 1);
+    const [o, p] = at('beam'); assert.equal(o.st.heavy.surge.n, 0, 'no light before the shot'); beam(o, 0, p, true, 12.1); o.st.draw(12.6, 1.5); assert.equal(o.st.heavy.surge.n, 1); assert.equal(o.st.heavy.slots[0].t0, 12.1);
+    const [w] = at('beam'); for (let t = 12; t < 13.2; t += .1) w.st.draw(t, 1.5); assert.equal(w.st.heavy.slots[0].mode, 0, 'no shot came: the strain dies'); assert.equal(w.st.heavy.opened, 0);
+  });
+  test('a strain ends when the gun is out of sight, behind a rock or out of the fight', () => {
+    const run = (n, k, f) => { const o = heavies(n); gun(o.b.sides[k], 'beam', 0, { aim: 1, lock: 13 }); let hidden = false; o.st.draw(10, 1.5); o.st.draw(10.5, 1.5); assert.equal(o.st.heavy.slots[0].mode, 1); hidden = f(o) === true; const l = []; for (const t of [10.6, 12.9, 13.5, 20]) { o.st.draw(t, 1.5, hidden); l.push(o.st.heavy.slots[0].mode); } return l; };
+    assert.deepEqual(run(2, 1, () => true), [0, 0, 0, 0], 'a hidden enemy goes dark at once'); assert.equal(run(2, 0, (o) => { o.b.sides[0].sees = false; })[1], 0, 'the own gun behind a rock fades'); assert.deepEqual(run(3, 1, (o) => { o.b.sides[1].end = { gone: true }; }), [0, 0, 0, 0], 'a shooter that is out'); assert.deepEqual(run(3, 0, (o) => { o.b.sides[0].end = { gone: true }; }), [0, 0, 0, 0]);
+    assert.equal(run(2, 1, () => {})[0], 1, 'in sight it goes on');
+  });
+  test('a heavy shot stops in the picture in which its target is gone', () => { const o = heavies(3), p = gun(o.b.sides[0], 'lance'); beam(o, 0, p, true, 10); o.st.draw(11, 1.5); assert.equal(o.st.heavy.slots[0].mode, 2); o.b.sides[1].end = { gone: true }; o.st.draw(11.02, 1.5); assert.equal(o.st.heavy.slots[0].mode, 3); });
+  test('the bite shows only when a lance took the part away, and stays inside the part', () => {
+    const go = (arm, sim, cause = '0:0') => { const o = heavies(), p = gun(o.b.sides[0], arm), q = o.b.sides[1].P[1]; q.sim = sim; beam(o, 0, p, true, 10); o.st.draw(11, 1.5); o.st.event({ kind: 'lost', side: 1, part: 1, cause, t: 11 }); o.st.draw(12, 1.5); const g = o.st.heavy.surge; return g.nb ? g.B[0].getW(0) : 0; };
+    const R = go('lance', [0, 0]); assert.ok(R > 4 && R <= 9, `${R} m`); assert.equal(go('beam', [0, 0]), 0); assert.equal(go('lance', null), 0); assert.equal(go('lance', [0, 0], '1:0'), 0);
+  });
+  test('the light ends when the gun is dark, the ship is out or the plan is on, and it goes on after the plan', () => {
+    const o = heavies(), p = gun(o.b.sides[0], 'lance'), g = o.st.heavy; beam(o, 0, p, true, 10); o.st.draw(11, 1.5); o.st.draw(11, 1.5, false, true); assert.equal(g.surge.n, 0); assert.equal(g.surge.line.visible, false); o.st.draw(11.1, 1.5); assert.equal(g.surge.n, 1);
+    beam(o, 0, p, false, 12); o.st.draw(13, 1.5); assert.equal(g.slots[0].mode, 3); o.st.draw(18, 1.5); assert.equal(g.slots[0].mode, 0); assert.equal(g.surge.n, 0);
+    const m = heavies(3), q = gun(m.b.sides[1], 'lance'); beam(m, 1, q, true, 10); m.st.draw(11, 1.5); m.b.sides[1].end = { gone: true }; m.st.draw(11.5, 1.5); assert.equal(m.st.heavy.slots[0].mode, 3); m.st.draw(17, 1.5); assert.equal(m.st.heavy.slots[0].mode, 0);
+  });
+  test('the picture changes nothing in the rules: parts, guns and sides stay as they are', () => {
+    const o = heavies(), p = gun(o.b.sides[0], 'beam', 0, { aim: 1, lock: 12 }), own = new Set(['bore', 'flash', 'flashOn']), text = () => JSON.stringify(o.b.sides, (k, v) => (own.has(k) ? undefined : v)); let was = text(); for (let t = 10; t < 12; t += .1) o.st.draw(t, 1.5); assert.equal(text(), was); beam(o, 0, p, true, 12); was = text(); for (let t = 12; t < 15; t += .1) o.st.draw(t, 1.5); assert.equal(text(), was);
+  });
   test('the camera of a ship looks at its target: the one that the player aims at, else its mark, else an enemy that is still there', () => {
     const { st, b, looks } = make(); assert.equal(st.other(0), 1); b.sides[0].mark = 2; assert.equal(st.other(0), 2); st.aim = 1; assert.equal(st.other(0), 1); st.aim = null; b.sides[2].end = { gone: true }; assert.equal(st.other(0), 1); assert.equal(st.other(1), 0);
     b.sides[2].end = null; b.sides[0].mark = 2; st.shoot(0, 0, true); const [px, , pz, tx, , tz] = looks.at(-1); assert.ok((tz - pz) * (AT[2][1]) + (tx - px) * AT[2][0] > 0, 'the camera does not look to ship 2');
