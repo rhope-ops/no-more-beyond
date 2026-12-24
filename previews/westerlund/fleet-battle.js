@@ -46,7 +46,7 @@ export class FleetBattle {
   // the same fight from its first moment, with new ships in the same places. Then skip(seconds): on to a later moment, as fast as this computer can and without a picture. So two tests can start from the same moment
   async restart() {
     await this.idle();
-    for (const s of this.ships) { this.fleet.remove(s.f); s.f = null; s.hurtAt = 0; } this.free.push(...this.shots.splice(0)); this.hits = []; this.vfx.clear(); this.r.back(this.first.dice); this.t = this.tick = this.wave = this.broken = this.made = 0; this.hero = undefined; for (const T of this.fleet.threads) this.fleet.tell(T, { k: 'clear' }); this.fleet.t = .37 * STEP; /* the clock too, because a turning habitat stands where the clock says; and between two steps, so rounding cannot move a hit to the next one */
+    for (const s of this.ships) { this.fleet.remove(s.f); s.f = null; s.hurtAt = 0; } this.free.push(...this.shots.splice(0)); this.hits = []; this.fleet.people.clear(); this.vfx.clear(); this.r.back(this.first.dice); this.t = this.tick = this.wave = this.broken = this.made = 0; this.hero = undefined; for (const T of this.fleet.threads) this.fleet.tell(T, { k: 'clear' }); this.fleet.t = .37 * STEP; /* the clock too, because a turning habitat stands where the clock says; and between two steps, so rounding cannot move a hit to the next one */
     for (let i = 0; i < this.ships.length; i++) { const s = this.ships[i]; [s.gun, s.tube] = this.first.of[i]; await this.fresh(s); } this.replaced = 0;
   }
   async idle() { while (!this.fleet.failed && this.fleet.threads.some((T) => T.busy)) await new Promise((r) => setTimeout(r)); }
