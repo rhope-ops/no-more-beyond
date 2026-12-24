@@ -40,7 +40,7 @@ export const welcome = (w, at) => { const own = w.places[at]?.kind === 'gate' ? 
 // ship.gone: places of parts that are missing (join-salvage.js). A repair takes the wear away, but it brings no part back for hulls (yard ships recover lost bays on repair)
 export const missing = (s) => (s.gone?.length && HULLS[s.hull] ? Math.min(.9, .7 * s.gone.length / Math.max(1, HULLS[s.hull]?.parts.filter((p) => p.kind !== 'none').length || 1)) : 0);
 // how many people a ship needs: a ship from the yards by its design, else those of the first ship
-const seats = new Map(), full = (s) => { const t = s.mods?.[0]; if (!t?.startsWith?.('W1;')) return CREW; let n = seats.get(t); if (n == null) { try { n = toShip(load(t)).crew.length; } catch { n = CREW; } if (seats.size > 50) seats.clear(); seats.set(t, n); } return n; };
+const seats = new Map(), full = (s) => { const t = s.mods?.[0]; if (s.tags?.includes('rig:solo')) return 0; /* made for the player alone (join-crew.js): a repair sends nobody */ if (!t?.startsWith?.('W1;')) return CREW; let n = seats.get(t); if (n == null) { try { n = toShip(load(t)).crew.length; } catch { n = CREW; } if (seats.size > 50) seats.clear(); seats.set(t, n); } return n; };
 const mine = (w) => w.ships[w.me.ship], fixed = (w) => { const s = mine(w); return { credits: Math.ceil(REPAIR.credits * 4 ** cls(s) * Math.max(0, s.wear - missing(s))) + HIRE * Math.max(0, full(s) - s.crew), days: Math.ceil(REPAIR.days * Math.max(0, s.wear - missing(s))) }; };
 
 // who can meet the player here: ships of the war at a place in this hex or beside it, and pirates in the same range. Never an invented ship

@@ -11,6 +11,7 @@ import { CONTENT } from './content.js';
 import { HULLS } from './intel-data.js';
 import { burn, way, cls } from './game-map.js';
 import { TANK } from './game-me.js';
+import { SOLO, HANDS } from './join-crew.js';
 
 const F = POWERS, TEN = 10, CREW = { tiny: 2, small: 14, large: 60, capital: 200, sovereign: 600 }; // CREW: sample, for a hull that the fights do not know
 const TAGS = new Map(CONTENT.map(([id, name, t]) => [id.replaceAll('/', '-'), { model: id, name, tags: t.replaceAll('?', '').split(' ') }])), hull = (model) => model.replaceAll('/', '-');
@@ -23,7 +24,7 @@ const search = (w) => ({ ...LINKS, ...(w.sys.run?.run && searchLinks(w.sys.run.r
 const links = (w, x) => ({ ...search(w), seat: (q) => x.ask('leaders', 'seat', q) ?? { ok: true } });
 const bank = (s) => s.of || 'spc'; // who pays a player and who is paid. Without a faction: the Guild, which trades with all
 const must = (ok, what) => { if (!ok) throw new Error(`The world refused: ${what}.`); return ok; }; // state and world must never disagree in silence
-function newShip(w, my, x, s, at) { const old = w.me.ship, id = must(x.ship({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship', own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry'] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } const gift = Math.ceil(burn(w.ships[id]) * 3), made = x.make(id, 'nevenite', gift, 'first tank') ? gift : 0; must(x.set('me', { ship: id }), 'your ship'); my.loan = { kg: my.loan.kg + made, had: vaults(w) }; }
+function newShip(w, my, x, s, at) { const old = w.me.ship, id = must(x.ship({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship', own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry', ...(s.crew < HANDS ? [SOLO] : [])] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } const gift = Math.ceil(burn(w.ships[id]) * 3), made = x.make(id, 'nevenite', gift, 'first tank') ? gift : 0; must(x.set('me', { ship: id }), 'your ship'); my.loan = { kg: my.loan.kg + made, had: vaults(w) }; }
 // what changed in the state goes to the world. A faction that cannot pay now pays later (step)
 function apply(w, my, x, a, b, ship, how) {
   if (b.money > a.money) { if (!x.pay(bank(a), 'me', b.money - a.money, 'story')) my.owed.push([bank(a), b.money - a.money]); } else if (b.money < a.money) must(x.pay('me', w.money[bank(a)] == null ? null : bank(a), a.money - b.money, 'story'), 'your payment');
