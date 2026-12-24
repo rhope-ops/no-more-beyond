@@ -736,3 +736,24 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 - "Okay, what the modules should be like is some factions specialize in making better / more efficient modules based on their playstyle. And there are levels to modules unlocked by research where they gain new effects, perks, efficiency, etc. So if you beat a other faction's ship, you might be able to salvage a better module. It's not like a literal 1.5x multiplier. It's just potentially a superior module that you can install onto your ship or give to your faction for research or sell it. Does that make sense?"
   So: (1) each faction makes some kinds of modules better or more efficient than others do, in line with how it fights and lives. (2) Each module has levels. Research unlocks them; a level brings new effects, perks and efficiency, not only a larger number. (3) A salvaged module keeps its own maker, level, effects and perks, as damaged as it is. It may be superior to what the player can make, or not. The player installs it, gives it to a faction for research, sells it, or does what else they want.
   This replaces the choice of the builder of the same day (a foreign module gives at most 1.5 times a usual one): that limit goes. Still in force: Xenoform modules are never installed, one piece of Demiurge technology for each ship, the order of strength of the factions, and that nothing goes to a faction by itself.
+
+## Hauling wrecks and salvage (the Maintainer, 2026-12-23, word for word)
+
+- "yes that's the module intent, keep working. how do players or ships haul wrecks? do they have a transport ship they load salvaged items into? some kind of towing? a depending on role a ship should have limited internal space for salvage"
+  So: the space inside a ship depends on its role, not only on its size: a warship has little, a hauler or salvage ship much. Read by the builder (confidence high for the space; medium for the ways): a wreck goes home by a tow of the own ship, by a hired tug, by loads of cut parts in the hold, or with a second ship of the player that carries or tows. Before this day the space came only from the size (HOLD in game-me.js: 300, 3,000, 20,000 and 50,000 t).
+- "a cargo bay is a module, yes. ships would have different sized ones or multiples of them based on their role."
+  So: a cargo bay is a module like the others (maker, level, damage, salvage). It comes in several sizes, and a ship has none, one or many by its role.
+
+## Battles of several ships (2026-12-23)
+- "what does the multi ship battle look like? does the previewer have that? you choose your target from anything you can see, I assume." (the Maintainer). So: the player can choose as a target each ship that the own sensors see, and each part of it. Found at that time: the playable fight has one ship on each side, and the battle of 60 ships is a speed test without orders. Ordered: a playable battle in which each ship has its own place, shield, heat, damage and crew (playable session; plan first).
+- "how often are there massive fleet battles? does the AI controlling each faction take risks? can they lose their capital?" (the Maintainer). Ordered: campaigns with great battles, risk by leader, capitals that can fall (leaders session; plan first).
+
+## The people and rooms of the ship hub are refused (the Maintainer, 2026-12-23 evening, word for word)
+
+- "for the ship hub... the interiors were bland and ugly and the humans, in particular, actually scared me. the have inhuman proportions, limb length, walk animation. modules should feel lived in, real, purposeful, and not clunky 1950s Star Trek."
+- What it changes: the bodies, the walk and the rooms of the hub are made again. The way of use (go to a module, see who works, move a person) stays. Work order: `docs/tasks/westerlund-hub-2.md`.
+
+## The interface is "3 In the place" (the Maintainer, 2026-12-23 evening, word for word)
+
+- "for the UI, "3 in the place" is the one i like. but there's a lot of issues. it needs to be heavily polished to get to a good place. try your hand at understanding its faults without my input before i give you concrete direction"
+- What it changes: proposals 1 and 2 stop. Faults and repairs: `docs/tasks/westerlund-interface-3.md`. The Maintainer's own direction comes after that list and wins over it.

@@ -14,7 +14,7 @@ export const DEEDS = {
   smuggle: { to: -.2, law: -.8, profit: .5, hush: true }, sell: { to: -.5, open: -.2, profit: .4, hush: true }, publish: { to: 0, open: 1, profit: -.6, open_to_all: true }, discover: { to: 0, open: .3 },
   xenokill: { to: 0, xeno: -1, might: .7, seen: true }, xenospare: { to: 0, xeno: .8, seen: true }, salvage: { to: 0, xeno: -.4, profit: .3, seen: true }, robots: { to: 0, machine: .8, seen: true },
   demi: { to: 0, seen: true }, hand: { to: 1, seen: true }, oath: { to: .6, kin: .5, open_to_all: true }, betray: { to: -1.3, kin: -.8, law: -.6, open_to_all: true }, office: { to: .2, open_to_all: true },
-  withheld: { to: -.6, kin: -.3, law: -.2 }, backed: { to: 0 }, kept: { to: .5, law: .4 }, broke: { to: -1, law: -.7 },
+  praised: { to: .6, kin: .4 }, withheld: { to: -.6, kin: -.3, law: -.2 }, backed: { to: 0 }, kept: { to: .5, law: .4 }, broke: { to: -1, law: -.7 },
 };
 // kinds that only other sessions report. abandon: a call for help that was heard and not answered. strip: goods taken from the dead
 Object.assign(DEEDS, { abandon: { to: -.5, mercy: -.8 }, strip: { to: -.25, law: -.3, profit: .2 } });
