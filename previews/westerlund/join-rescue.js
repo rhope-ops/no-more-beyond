@@ -61,12 +61,43 @@ export default {
   start: () => fresh(),
   step(w, my, x) {
     wake(w, my);
-    for (const c of my.calls.filter((q) => w.day > q.until)) { const s = skyOf(w, c.hex, { day: c.day }), r = R.fate(s, { boat: R.pod('call', c.f, Math.max(2, c.n), Array.from({ length: c.n }, (_, i) => ({ i, kind: KIND[c.f] || 'person', hurt: false }))), f: c.f, people: c.n, id: c.hex, trap: false }); if (r.by && r.end !== 'dead') x.say('rescued', { who: c.f, by: r.by, fee: r.cr || 0, end: r.end }); }
+    if (my.settling) {
+      const q = my.settling, s = w.ships[q.ship];
+      if (!s || w.me.ship !== q.ship || s.at !== q.port) delete my.settling;
+      else {
+        if (!welcome(w, s.at)) {
+          const alt = harbour(w, s.at, (p) => p !== s.at) || harbourAll(w, s.at).find((p) => p !== s.at && D.lives(who(w, my), w.places[p].own)) || harbourAll(w, s.at).find((p) => p !== s.at);
+          if (alt) {
+            x.halt(q.ship, alt);
+            q.port = alt;
+            if (!welcome(w, alt)) {
+              const f = w.places[alt]?.own;
+              if (f) feel(w, x, f, Math.max(0, -5 - (w.standing[f < 'me' ? `${f}|me` : `me|${f}`] || 0)), 'your work for them', { do: 'favor', of: f, seen: [f] });
+            }
+          }
+        }
+        if (w.day >= q.until) delete my.settling;
+      }
+    }
+    for (const c of my.calls.filter((q) => w.day > q.until)) { const s = skyOf(w, c.hex, { day: c.day }), r = R.fate(s, { boat: R.pod('call', c.f, Math.max(2, c.n), Array.from({ length: c.n }, (_, i) => ({ i, kind: KIND[c.f] || 'person', hurt: false }))), f: c.f, people: c.n, id: c.hex, trap: false }); if (r.by && r.end !== 'dead') x.say('rescued', { who: c.f, by: r.by, fee: r.cr || 0, end: r.end }); if (my.signs[c.hex]) x.say('call.passed', { at: c.hex, ship: c.ship || null, f: c.f }); }
     my.lent = my.lent.filter((s) => w.ships[s]); my.calls = my.calls.filter((q) => w.day <= q.until); for (const k in my.signs) if (!my.calls.some((c) => c.hex === k) && hexAt(w, w.me.ship) !== k) delete my.signs[k];
   },
   on: {
-    'fight.end'(w, my, x, e) { my.group = null; if (e.mine && w.me.ship) { const q = e.ships?.[w.me.ship]?.rescue?.boats; if (q && (e.lost.includes(w.me.ship) || e.taken.includes(w.me.ship))) my.group = q; } }, // who sat in which pod, from the fight that the player saw
-    'ship.lost'(w, my, x, e) { if (e.own === 'me') { my.by = e.by; return; } if (!e.pods || e.own === 'pir' || !D.FLEETS.includes(e.own) || e.at == null || my.calls.length >= 12) return; const hex = hexAt(w, e.at); if (hex && !w.places[e.at] && !my.calls.some((c) => c.hex === hex)) my.calls.push({ hex, f: e.own, n: 1 + Math.floor(x.r() * 5), day: w.day, until: w.day + 3 + Math.floor(x.r() * 9) }); },
+    'fight.end'(w, my, x, e) {
+      my.group = null;
+      if (e.mine && w.me.ship) {
+        const q = e.ships?.[w.me.ship]?.rescue?.boats;
+        if (q && (e.lost.includes(w.me.ship) || e.taken.includes(w.me.ship))) my.group = q;
+        const left = (e.after?.adrift || []).map((p) => ({ ...p, fleet: p.fleet === 'pir' ? p.built : p.fleet })).filter((p) => p.state === 'left' && p.fleet && D.FLEETS.includes(p.fleet) && p.fleet !== 'me');
+        if (left.length && my.calls.length < 12) {
+          const hex = hexAt(w, e.place);
+          if (hex && !my.calls.some((c) => c.hex === hex)) {
+            my.calls.push({ hex, f: left[0].fleet, ship: null, n: left.length, day: w.day, until: w.day + 3 + Math.floor(x.r() * 9) });
+          }
+        }
+      }
+    }, // who sat in which pod, from the fight that the player saw, plus adrift people left behind
+    'ship.lost'(w, my, x, e) { if (e.own === 'me') { my.by = e.by; return; } if (!e.pods || e.own === 'pir' || !D.FLEETS.includes(e.own) || e.at == null || my.calls.length >= 12) return; const hex = hexAt(w, e.at); if (hex && !w.places[e.at] && !my.calls.some((c) => c.hex === hex)) my.calls.push({ hex, f: e.own, ship: e.ship || null, n: 1 + Math.floor(x.r() * 5), day: w.day, until: w.day + 3 + Math.floor(x.r() * 9) }); },
     'ship.taken'(w, my, x, e) { if (e.was === 'me') my.by = e.own; },
     call(w, my, x, e) { if (e.who !== 'me') return; my.call = { at: e.at, day: w.day, by: my.by, quiet: false, no: [] }; my.call.sky = skyOf(w, e.at, { by: my.by }).ears; my.by = null; if (x.ask('story', 'mode', {}) === 'campaign') my.call.tale = true; plan(w, my); }, // the ears of this day: later the ships are elsewhere, and the player can still choose
     year(w, my, x) { for (const d of my.debts) { d.cr = Math.ceil(d.cr * (1 + D.FEE.year)); feel(w, x, d.to, -2, 'an open debt', { do: 'debt-broken', of: d.to, seen: [d.to] }); } },
@@ -77,7 +108,7 @@ export default {
       const c = wake(w, my).call; if (!c) return { ok: false, why: 'You are not in a pod.' }; const l = ways(w, my), o = id && !c.r.pirate /* whatever the player says to a thief */ ? l.find((q) => q.id === id) : best(w, l) || l.find((q) => q.sure && !q.cr); if (!o) return { ok: false, why: 'This way is not open.' }; let boss = null; const P = who(w, my), r = c.r, Q = R.take(P, r, o.id, { seed: `${w.seed}/${c.day}` }), paid = P.cr - Q.cr, to = r.pirate ? 'pir' : r.by;
       if (paid > 0) x.pay('me', to, paid, 'rescue'); for (const d of Q.debts) owe(my, d.to, d.cr); for (const f in Q.stand) if (Q.stand[f] !== P.stand[f]) feel(w, x, f, Math.round((Q.stand[f] - P.stand[f]) * 100), 'after a rescue', Q.deeds.at(-1)); if (Q.faction !== P.faction) { my.body = Q.kind; x.set('me', { faction: Q.faction }); x.say('converted', { faction: Q.faction, body: Q.kind }); }
       const port = w.places[Q.site]?.own !== 'me' && (welcome(w, Q.site) || w.places[Q.site]?.own === w.me.faction) ? Q.site : harbour(w, Q.site) || harbour(w, c.at) || fits(w, my, c.at) || r.refuge, work = Q.faction !== P.faction ? 0 : R.start({ ...Q, ship: null })[0].id === 'work' ? R.start({ ...Q, ship: null })[0].days : R.start({ ...Q, ship: null }).find((q) => q.id === 'work').days, days = Math.round(Q.day - P.day + work), s = newShip(x, port); if (!welcome(w, port)) { const f = w.places[port]?.own; if (f) { feel(w, x, f, Math.max(0, -5 - (w.standing[f < 'me' ? `${f}|me` : `me|${f}`] || 0)), 'your work for them', { do: 'favor', of: f, seen: [f] }); if (!c.tale && Q.faction === P.faction && D.lives(P, f)) { my.body = P.kind; x.set('me', { faction: f }); x.say('employer', { faction: f }); boss = f; } } } /* no port in this star system takes the player: then those who took them in are the new employer */ x.make(s, 'nevenite', START.nevenite / 2, 'loan'); if (work) my.lent.push(s); if (work) owe(my, w.places[port].own, START.nevenite / 2 * FUEL); /* the ship is on loan and paid with work, what is in its tank is owed */ x.set('me', { ship: s });
-      const n = (f) => r.fates.filter((q) => q === f).length; x.say('rescued', { who: 'me', by: r.by, fee: paid, end: r.end }); my.losses = Q.losses; my.done++; my.call = null; my.group = null; return { ok: true, days, end: r.end, home: n('home'), dead: n('dead'), taken: n('taken'), said: `${r.pirate ? 'The ship was stolen, and so are your credits.' : paid ? `They took ${paid} credits.` : 'They took nothing.'} ${o.says}. ${work ? `You work ${work} days, and then you fly a small ship on loan.` : 'Your new people give you a ship.'}${boss ? ` You work for ${NAMES[boss]} from now on.` : ''}` };
+      const n = (f) => r.fates.filter((q) => q === f).length; x.say('rescued', { who: 'me', by: r.by, fee: paid, end: r.end }); my.losses = Q.losses; my.done++; my.call = null; my.group = null; if (days > 0) my.settling = { ship: s, port, until: w.day + days }; return { ok: true, days, end: r.end, home: n('home'), dead: n('dead'), taken: n('taken'), said: `${r.pirate ? 'The ship was stolen, and so are your credits.' : paid ? `They took ${paid} credits.` : 'They took nothing.'} ${o.says}. ${work ? `You work ${work} days, and then you fly a small ship on loan.` : 'Your new people give you a ship.'}${boss ? ` You work for ${NAMES[boss]} from now on.` : ''}` };
     },
     // no to this offer. Somebody else comes, or the last finder at the end of the air
     refuse(w, my, x) { const c = wake(w, my).call; if (!c) return { ok: false, why: 'You are not in a pod.' }; if (!c.r.ask || c.r.asleep) return { ok: false, why: 'They do not ask you.' }; void x; c.no.push(c.r.day); plan(w, my); return { ok: true, said: 'They go on. You wait.' }; },
@@ -96,7 +127,7 @@ export default {
     listen: (w, my) => sign(w, my, 'listen', 0), scan: (w, my) => sign(w, my, 'scan', 1),
     answer(w, my, x, { how = 'free' }) {
       if (w.sys.me.meet) return FIRST; const q = signal(w, my); if (!q) return { ok: false, why: 'Nobody calls.' }; if (!['free', 'fee', 'rob', 'leave'].includes(how) && !(/^hand:/.test(how) && D.FLEETS.includes(how.slice(5)) && how.slice(5) !== q.call.f)) return { ok: false, why: 'This is not possible.' }; const c = q.call, P = { ...who(w, my), day: Math.min(w.day, c.until) }, a = R.answer(P, c, how), near = a.trap ? wolf(w, q.hex, (s) => w.ships[s].own !== 'pir' || x.ask('pirates', 'toll', { ship: s }) !== 0) : null; /* pirates who want nothing from the player lay no trap */
-      if (q.real) my.calls = my.calls.filter((k) => k !== q.real); else x.mark(q.hex, { done: true }); delete my.signs[q.hex]; x.say('call.done', { at: q.hex }); if (a.trap && !near) return { ok: true, days: 1, saved: 0, said: 'Nobody is there. The call came from a machine.' }; if (a.trap) { x.say('confront', { ship: near, at: q.hex }); return { ok: true, trap: true, said: 'It was a trap.' }; }
+      if (q.real) my.calls = my.calls.filter((k) => k !== q.real); else x.mark(q.hex, { done: true }); delete my.signs[q.hex]; x.say('call.done', { at: q.hex, ship: q.real?.ship || null, f: c.f, how }); if (a.trap && !near) return { ok: true, days: 1, saved: 0, said: 'Nobody is there. The call came from a machine.' }; if (a.trap) { x.say('confront', { ship: near, at: q.hex }); return { ok: true, trap: true, said: 'It was a trap.' }; }
       if (a.cr > 0) { const f = how.startsWith('hand:') ? how.slice(5) : c.f; if (how === 'rob' || !x.pay(f, 'me', a.cr, 'thanks')) x.pay(null, 'me', a.cr, how === 'rob' ? 'from the pod' : 'thanks'); } for (const f in a.P.stand) if (a.P.stand[f] !== P.stand[f]) feel(w, x, f, Math.round((a.P.stand[f] - P.stand[f]) * 100), 'people in a pod', { ...a.P.deeds.at(-1), site: q.hex, seen: [f] });
       if (a.saved) x.say('rescued', { who: c.f, by: 'me', fee: a.cr, end: how }); if (a.hire.length) x.say('pod.people', { people: a.hire }); return { ok: true, days: how === 'leave' ? 0 : 1, f: c.f, credits: a.cr, saved: a.saved, said: how === 'leave' ? 'You fly on.' : a.saved ? `${a.saved} of ${c.people} people are on board.` : 'Nobody is alive there.' };
     },

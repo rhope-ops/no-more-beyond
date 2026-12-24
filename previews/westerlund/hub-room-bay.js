@@ -1,7 +1,7 @@
 // The hangar: a deep hall with one boat in it, half taken apart. Plain numbers, no three.js.
 // The eye stands near +x and looks to -x and to the far side. The near wall is at +z, the big door to space at -x
 import { S, KIND, lerp } from './hub-room-kit.js';
-import { m, reach, print, bolt, grab, loom, pipe, cup, scuff, dress, jacket, hang, boot, netBag, fixture, hatch, strap } from './hub-room-things.js';
+import { m, reach, print, loom, pipe, cup, scuff, dress, jacket, hang, boot, netBag, fixture, hatch, strap } from './hub-room-things.js';
 import { BASE, shut, watch } from './hub-room-arms.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const L = 17.6, e = L / 2, H = 5.4, Z0 = -9.8, BX = -.9, BZ = -5.7, RY = .30; // the boat: its middle and its turn. Its nose looks to +x and a little to the far wall, so that the eye sees its open side

@@ -2,6 +2,7 @@
 // One rule for all: an armoured point in front, violet Xenoform plates and lifted radiator scales behind it, white points round the drives. What stands between bow and drives is the job, and it gives each ship its own outline from the side.
 // Who is on board: xenohumans fly and decide, robots work in the vacuum, and an AI aims the salvos. A gun that turns has a small turning range (amp), so it never looks at its own ship.
 import { M } from './kit.js';
+import { clamp } from './draft-mid.js';
 import * as F from './scale-form.js';
 import { CER, SM, NEV, XEN, BLADE, C3, C5, MID, bar, sink, waist, pan, free, beams, cowl } from './parts-nmb.js';
 import { stamp } from './carrier-bay.js';
@@ -118,7 +119,7 @@ export const roles = {
   // 9 m. A closed seed: three covers over one eye. The seal is whole, so nobody has used it
   role13: ['Cold Call', 'Probe: a sealed point for one use. It does not come back, and it does not say who sent it', (k) => {
     const S = [[-2.6, .62, 0], [-.6, .86, 0], [1.2, .74, 0]]; F.hull(k, S, T); for (const j of [1, 3, 5]) F.scales(k, S, T, j, -2.6, -.2, { d: .8, w: .9, t: .07, glow: .6, mat: CER, tone: (x, v) => (Math.abs(v - .5) < .2 ? XEN : null) }); for (const e of [0, 2, 4]) F.ridge(k, S, T, e, -2.6, 1, { d: 1.2, t: .05, w: .26 });
-    k.loft([[-.14, .92, .92], [.02, .92, .92]], T, 'trim', M.plain, { smooth: false }); k.at(-.06, 1.62, 0, (q) => { bar(q, 0, 0, 0, .34, .16, .2, 'hull2', M.bare); bar(q, 0, .09, 0, .18, .03, .1, 'dark', M.dark); });
+    if (k.draft) clamp(k, T); else k.loft([[-.14, .92, .92], [.02, .92, .92]], T, 'trim', M.plain, { smooth: false }); k.at(-.06, 1.62, 0, (q) => { bar(q, 0, 0, 0, .34, .16, .2, 'hull2', M.bare); bar(q, 0, .09, 0, .18, .03, .1, 'dark', M.dark); });
     k.loft([[1.1, .5, .5], [2, .46, .46], [2.7, .3, .3], [3, .08, .08]], OCT, 'glassy', M.glass, { smooth: true }); k.radial(3, (q) => { q.loft([[-.12, .5, .07, .9], [1.3, .5, .07, .95], [2.6, .3, .06, .62], [3.9, .04, .04, .16]], [[1, -.6], [.5, 1], [-.5, 1], [-1, -.6]], 'hull', CER, { smooth: false }); bar(q, .8, .99, 0, .5, .06, .06, 'nev', NEV); q.at(-1.5, .8, 0, (p) => { p.box(0, 0, 0, .5, .1, .3, 'hull2', M.bare, { bevel: .02 }); for (const e of [-1, 1]) bar(p, e * .14, .06, 0, .1, .04, .2, 'dark', M.hot); }); }, U / 6); // three covers over the eye: they open one time
     k.radial(3, (q) => F.point(q, [[-1.6, 1.36], [-4.6, 2]], [[-1.1, -3.4, .6], [-2.4, -4.6, .5]], .1, .035, CER)); k.loft([[-3.5, .5, .5], [-2.7, .62, .62], [-2.4, .5, .5]], OCT, 'hull', CER, { open: true, smooth: false }); k.loft([[-3.5, .46, .46], [-2.7, .24, .24]], OCT, 'dark', M.hot, { open: true, smooth: false }); k.loft([[-2.8, .26, .26], [-2.72, .26, .26]], OCT, 'engine', M.glow); k.exhaust(-3.2, 0, 0, .42); k.strut([2.9, 0, 0], [5, 0, 0], .025, 'hull2', M.bare, 4); k.sensor(-1.1, 1.46, 0, .5); k.marks.reactor = [-2, 0, 0]; k.marks.bridge = [1.6, 0, 0]; k.mod('reactor', 'Power cell', -2, 0, 0, .4); }],
 };

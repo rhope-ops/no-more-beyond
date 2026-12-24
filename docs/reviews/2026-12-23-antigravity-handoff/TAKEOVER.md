@@ -1,0 +1,47 @@
+# Takeover: what was repaired, what stays open (2026-12-24, 3 AM Central)
+
+Plan: `docs/tasks/westerlund-takeover.md`. Findings: `SECOND-CHECK.md`. Three fresh reviews; each MAJOR finding of the first two is repaired, with a test, and the third has none.
+
+## The numbers of the fights
+
+Auto, the start ship, seeds 101 to 300 (1 against 3: seeds 101 to 160, a small sample). In brackets: the share of the value of 1 against 1. Goals: 40 to 60 % for two enemies, 25 to 40 % for three.
+
+| Enemy, place | 1 against 1 | against 2 | against 3 |
+|---|---|---|---|
+| Deserters, port | 59.0 % | 34.7 (59) | 24.7 (42, missed) |
+| Deserters, border | 49.3 | 23.3 (47) | 20.6 (42, missed) |
+| Deserters, deep | 32.9 | 16.1 (49) | 11.7 (36) |
+| Pirates, port | 45.9 | 22.5 (49) | 18.9 (41, missed) |
+| Pirates, border | 32.8 | 14.3 (44) | 10.8 (33) |
+| Pirates, deep | 21.3 | 13.2 (62, missed) | 8.9 (42, missed) |
+
+Flight in the first turn with a hot Folder engine: 40 to 50 % on average (goal 35 to 50). By ship it goes from 9 to 59 %, because each ship has its own jump time (2 to 16 s).
+
+The limits in `fight-groups.test.mjs` are wider than these goals, because the samples of a test are small. A green test does not prove the goals; the table does.
+
+## Decisions of the builder (the Maintainer may change each)
+
+- A tow is one flight: it pays a toll that the player has the money for, and asks only at a shut gate or with too little money.
+- Haul: the ship flies when the load is worth 2 times the tolls there and back, when the hold is full, or when one place is short of something that the other has.
+- Trust from supply: at most 1 deed a day. "Join" is refused during an own trip. The ship stays with the host after a battle; the host carries it 1 day for each jump.
+- A new salvager costs a faction 4,000 t of plate and 3,600 credits. A den pays 60 % for goods. A ransom ends on day 12. Thanks for a carried person: 4.
+- Hide or fly on: with a real find behind the fight, "fly on" is almost never the best choice. The goal of 20 % is missed there.
+
+## Tests that ask for old rules (they are red; the Maintainer decides)
+
+| Test | Why it is red | Recommendation |
+|---|---|---|
+| game-life 3, pirates-deals 5, w5-amnesty 2, melee-world 1, g7-join 1, leaders-great AG-D4, play-world 7 and 11 | They ask for rules that the repairs changed on order: no share after a take, no amnesty without a meeting, friends must be there, the ship travels to a battle, enemies are not soft | Write them for the new rules |
+| join-story 19, join-economy 17 | The test sets up a state that the game does not make | Correct the setup |
+| join-lost 1 | The player of the test (`story-real.mjs`) has no money and flies between two ports for 1,500 days; it never takes the work that the port offers. With work, the campaign ends (day 2,301) | Let the player of the test work when it has no money |
+| join-story 1 and 4 | The player of the test never buys food; the crew is hungry and takes the ship (day 845). Test 4 needs an event of test 1 | Fill the stores in the test |
+| join-economy 35 | One world of 8 has a famine of 254 days. Over 20 worlds: .72 % of the days are hungry or dark now, .44 % before; a time over 120 days in 1 world of 20, now and before. Cause: farms make only 3 % more than all people eat, and in that world the Spacers Guild keeps 40,000 t while three factions have none | Next balance pass: more food, or a limit to what one faction keeps back |
+| pirates-talk 2 | "Bluff" must be the best answer in 10 % of the talks: 8 % in its 20 worlds, 14 % over 60 worlds | Use 60 worlds |
+| intel-pair 8 | The ASI must use 5 doctrines in 5 wars: 4, 6 and 4 in three groups of 5 wars (before: 6, 5, 5); over 15 wars it uses all 6, now and before | Use 15 wars |
+| join-leaders 28 | It compares only 4 seeds; over 24 seeds the value is 1.55, asked is 1.4 | Use 12 seeds |
+| join-leaders 12, join-pirates 1 (both green on GitHub) | Time limits of 20 and 40 ms; 13 to 22 and 44 to 46 ms measured, before the repairs too | Measure on the GitHub computer, then set the limit |
+| intel-pair 2, move-enemy 2 | Balance | Next balance pass |
+
+## Not checked
+
+A real graphics card, Firefox, a long game by a person, and the sound of the game page (it has none yet).

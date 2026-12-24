@@ -1,7 +1,7 @@
 // Three rooms where people keep people alive and find things out: the sickbay, the farm, the laboratory. Plain numbers, no three.js.
 import { S, KIND, lerp, rgb } from './hub-room-kit.js';
-import { m, reach, keys, print, bolt, grab, loom, pipe, cup, scuff, dress, jacket, hang, netBag, books, plant, fixture, hatch, panels, quilt, boot } from './hub-room-things.js';
-import { shut, watch, BASE } from './hub-room-arms.js';
+import { m, reach, print, loom, pipe, cup, dress, jacket, hang, books, plant, fixture, hatch, panels } from './hub-room-things.js';
+import { BASE, shut, watch } from './hub-room-arms.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const pale = S('#a3aaa6', .5), pale2 = S('#8b9490', .5), soft = m.cloth('#7f918f'), glass = S('#9fb4b8', .08, .1), ride = (l) => l.map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 }));
 
@@ -49,7 +49,7 @@ function farmhull(f) {
   f.at([4.25, 0, -2.7], (q) => { q.box(0, .88, .34, 1.1, .04, .62, m.wood, { b: .01, e: S('#94714b', .5, 0, { k: 6 }) }); for (const x of [-.48, .48]) q.box(x, .43, .34, .06, .86, .5, m.iron, { b: .01 }); q.box(-.2, .97, .3, .44, .14, .32, S('#6d6a4a', .7), { b: .012 }); for (let i = 0; i < 9; i++) q.at([-.34 + (i % 3) * .14, 1.05, .2 + (i / 3 | 0) * .1], (p) => p.turn([[-.035, 0], [-.02, .036], [.015, .038], [.034, 0]], S(['#b98a34', '#7d8a3a', '#a9713a'][i % 3], .45), { n: 10 })); cup(q, .36, .9, .3, '#5c7a6a'); print(q, 'paper', -.3, 1.62, .006, .2, .28); print(q, 'sketch', .12, 1.66, .006, .26, .26, { turn: .05 }); for (let i = 0; i < 4; i++) { q.rod([.3 + i * .09, 1.75, .03], [.3 + i * .09, 1.5, .04], .01, m.wood, { n: 6 }); q.box(.3 + i * .09, 1.42, .04, .045, .15, .01, m.steel, { b: .003 }); } });
   f.at([4.2, 0, .48], (q) => { q.at([0, .55, .3], (p) => p.turn([[-.5, .28], [-.46, .3], [.4, .3], [.46, .24], [.46, 0]], S('#4f6a72', .4), { n: 24 })); print(q, 'plate0', 0, .8, .602, .26, .1); q.tube([[0, 1.02, .3], [0, 1.5, .25], [.1, 2.2, .1], [.12, 2.6, .1]], .025, m.copper, { n: 9 }); hang(q, -.5, 1.8, .06, .3, .8, m.cloth('#7d7450'), { n: 3, fold: .03 }); }, { ry: PI });
 }
-export const farm = { ...BASE, L: 10.6, H: 2.75, W: 2.75, F: .5, aisle: -1.2, rest: -1.1, open: -.62, age: .5, eye: [4.55, 1.62, -1.02], look: [-2.2, 1.05, -1.2], lens: 52, sky: [.008, .010, .008], gain: 3.6, lamps: [[-1.2, 2.3, -1.1], [2.4, 2.3, -1.1]], people: { spot: 7, glow: 1.4, fill: .4, tones: ['#ffe4ee', '#fff0dc'] }, ride: ride([[1.7, -1.1], [.4, -1.1], [-.9, -1.1], [-2.2, -1.1], [-3.4, -1.1]]),
+export const farm = { ...BASE, L: 10.6, H: 2.75, W: 2.75, F: .5, aisle: -1.2, wait: [[.4, -1.2, 1.2], [-4.3, -1.2, 1.2], [-2.0, -1.2, 1.2]], rest: -1.1, open: -.62, age: .5, eye: [4.55, 1.62, -1.02], look: [-2.2, 1.05, -1.2], lens: 52, sky: [.008, .010, .008], gain: 3.6, lamps: [[-1.2, 2.3, -1.1], [2.4, 2.3, -1.1]], people: { spot: 7, glow: 1.4, fill: .4, tones: ['#ffe4ee', '#fff0dc'] }, ride: ride([[1.7, -1.1], [.4, -1.1], [-.9, -1.1], [-2.2, -1.1], [-3.4, -1.1]]),
   posts: [reach(1.5, -1.25, BACK, 'bench', [1.62, .98, -1.70], [1.36, 1.0, -1.68], [1.5, .95, -1.95]), reach(-.6, -.95, -BACK, 'bench', [-.72, .98, -.50], [-.46, 1.0, -.52], [-.6, .95, -.25]), P(-2.2, -1.15, .2, 'slate'), reach(-3.2, -1.25, BACK, 'bench', [-3.08, 1.54, -1.70], [-3.34, 1.56, -1.70], [-3.2, 1.5, -1.95])], build: [farmhull, rack(-1, 0), rack(-1, 1), rack(1, 0), rack(1, 1)] };
 
 // ---------- the laboratory: a stone nobody understands is held behind thick glass; round it benches, samples with their dates, and the boards of people who disagree

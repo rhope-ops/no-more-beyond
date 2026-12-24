@@ -4,6 +4,8 @@
 // dye() gives the same colors to the plate that no view reaches: caps, shoulders and chips. Containers, foil, gardens and guns keep their own colors.
 import { letters, mulberry, hash } from './livery.js';
 import { catalog } from './data.js';
+import { DRAFT } from './draft.js';
+import { mended } from './draft-more.js';
 export const sides = 'own', belly = true, finish = (s) => ({ rough: .74, metal: .03, wear: s.kind === 'fighter' ? .22 : .26 });
 // main, second, trim, dark: the four colors of a family. alt: a second tone of the main color, for old and new paint. tone: how bright the main color is, so the four differ without color too
 export const FAMILIES = {
@@ -34,6 +36,7 @@ const PATTERN = {
     const rows = Math.max(1, Math.round(h / u / 1.5)), thin = u > 60; for (let i = 0; i < rows; i++) { const c = (a) => (i + a) / rows; if (k === 0) { B(c(.33), c(.67), f.second); if (thin) { B(c(.29), c(.31), f.dark); B(c(.69), c(.71), f.dark); } } else if (k === 1) { B(c(.52), c(1), f.second); if (thin) B(c(.44), c(.48), f.second); } else { B(c(.16), c(.4), f.second); B(c(.6), c(.84), f.second); if (thin) B(c(.485), c(.515), f.trim); } } },
   // growers: plain green, and on each hull one long leaf that points to the bow, with its rib. Much green stays free round it: many small leaves would look like the coat of a soldier
   tallis(ctx, b, f, o) { const { x, y, w, h, u } = b, k = o.hand % 3; ctx.fillStyle = f.main; ctx.fillRect(x, y, w, h); if (w < h * .8 || u < 9 || o.nose) return void (ctx.fillStyle = f.trim, ctx.fillRect(x, y + h * .46, w, h * .08)); const n = Math.max(1, Math.round(w / u / 3.4)), W = w / n, rows = Math.max(1, Math.round(h / u / 1.4)), H = h / rows;
+    if (DRAFT.on) return void mended(ctx, b, f, o, leaf);
     for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const l = Math.min(W * .9, u * 3), X = x + W * (i + .5) - l / 2, Y = y + H * (j + .5), t = Math.min(u * .4, l * .3), rib = u > 22 && f.main; if (k === 1) for (const e of [-1, 1]) leaf(ctx, X, Y, l * .9, t * .8, e * .2, e > 0 ? f.trim : f.second, rib); else { leaf(ctx, X, Y, l, t, 0, f.second, rib); if (k === 2) leaf(ctx, X, Y, l * .5, t * .6, -.42, f.trim, rib); } } },
   // salvagers: slanted plates from other ships, black and gray and every color that was cheap, all cut to one angle
   quay(ctx, b, f, o) { const { x, y, w, h, u } = b, k = o.hand % 3, s = u * (k === 1 ? .42 : .56), lean = h * .55, r = mulberry(hash(`q${Math.round(b.n * 997)}${o.hand}`)), OTHER = [f.trim, '#7d6a55', f.trim, '#5c6f6d', '#cfc6ac']; ctx.fillStyle = f.main; ctx.fillRect(x, y, w, h);

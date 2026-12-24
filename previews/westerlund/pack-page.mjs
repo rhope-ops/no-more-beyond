@@ -7,7 +7,7 @@
 // How it groups: the file names stay the same from one build to the next, so a publish names only what changed.
 //   core: what the start needs (core-sim: the part that a worker needs too, with no three). sim: more for a worker.
 //   f-<faction>, show-<part>, plans, bodies, data-*: what only that one "door" needs, so a faction loads when it is opened.
-//   shared-<factions>: what those factions need together (shared-many: MANY or more). shared-show, shared: of no
+//   shared-<factions>: what those factions need together (shared-many: MANY or more, and a small module that imports nothing, which needs no file of its own). shared-show, shared: of no
 //   faction. A module in a shared file imports only modules that
 //   the same factions or more need, so no two files can import each other in a ring.
 // --page=game packs one other page, game.html with game.js and game-worker.js, in place of the shipyard.
@@ -73,7 +73,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
       if (set.has(MAIN)) key = worker ? 'core-sim' : 'core';
       else if (worker) key = 'sim';
       else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|plans$)/.test(one) ? one : 'extra';
-      else if (fans.length) key = fans.length >= MANY ? 'shared-many' : `shared-${fans.join('-')}`;
+      else if (fans.length) key = fans.length >= MANY || (!getModuleInfo(x).importedIds.length && getModuleInfo(x).code.length < 4000) ? 'shared-many' : `shared-${fans.join('-')}`;
       else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
       groups.set(x, key);
     }

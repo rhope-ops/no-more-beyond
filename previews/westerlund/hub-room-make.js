@@ -1,7 +1,7 @@
 // Three workshops: the electronics shop, the smelter (ore and ice), the forge (slugs and missiles). Plain numbers, no three.js.
 import { S, KIND, lerp } from './hub-room-kit.js';
-import { m, reach, keys, print, bolt, grab, loom, pipe, cup, scuff, dress, jacket, hang, netBag, books, plant, fixture, hatch, panels, quilt, boot } from './hub-room-things.js';
-import { shut, watch, BASE } from './hub-room-arms.js';
+import { m, reach, print, loom, pipe, cup, scuff, dress, hang, plant, fixture, hatch, quilt, boot } from './hub-room-things.js';
+import { BASE, shut, watch } from './hub-room-arms.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) }), ride = (l) => l.map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), hot = (e, w) => S('#ff8a3a', 1, 0, { e, w, k: KIND.lamp });
 
 // ---------- the electronics shop: a long bench of small light, a machine that sets parts, reels and drawers for ten thousand small things
@@ -49,10 +49,14 @@ export const smelter = { ...BASE, L: 11.2, H: 3.6, W: 4.2, F: .6, aisle: -.62, r
   posts: [P(.95, -1.0, BACK, 'look'), reach(-.2, -.36, -BACK, 'desk', [-.32, 1.29, .04], [-.08, 1.29, .04], [-.2, 1.5, .34]), P(-1.75, -1.02, BACK, 'tool'), P(-3.3, -.9, .3, 'slate')], build: [drum, smeltside] };
 
 // ---------- the forge: bar to slug on a lathe, body to missile on a stand. Chips, oil, tools with outlines on the wall
-function lathe(f) {
+function* lathe(f) { const g = S('#4f6660', .42);
   shut(f, 5.4, 2.85, -3.3, .55, S('#4c5457', .55), S('#3a4043', .6), S('#33383a', .5)); for (let i = 0; i < 9; i++) for (const z of [-1.95, -.6]) f.box(-4.8 + i * 1.2, .01, z, 1.185, .02, 1.33, S((i * 3 + (z < -1 ? 1 : 0)) % 5 === 2 ? '#4c4a40' : '#3b4143', .5), { b: .006, e: m.worn, no: '-y' });
-  f.at([-1.2, 0, -2.6], (q) => { const g = S('#4f6660', .42); q.box(0, .42, 0, 3.6, .8, .8, g, { b: .04, e: m.worn, no: '-y' }); for (const z of [-.2, .2]) q.box(.3, .87, z, 2.9, .1, .1, m.steel, { b: .02 }); q.box(-1.5, 1.12, 0, .8, .66, .76, g, { b: .05, e: m.worn }); q.at([-1.1, 1.2, 0], (p) => p.at([0, 0, 0], (t) => { t.turn([[0, .2], [.12, .21], [.14, .12], [.14, 0]], m.steel, { n: 26, hard: true }); for (let i = 0; i < 3; i++) t.at([0, 0, 0], (b) => b.box(.13, .17, 0, .1, .08, .06, m.iron, { b: .01 }), { ry: i / 3 * TAU }); t.turn([[.14, .062], [1.15, .062], [1.2, .056], [1.42, .02], [1.45, 0]], S('#a8a49a', .22, .95), { n: 20 }); }, { rz: -BACK }));
+  yield; f.at([-1.2, 0, -2.6], (q) => { q.box(0, .42, 0, 3.6, .8, .8, g, { b: .04, e: m.worn, no: '-y' }); for (const z of [-.2, .2]) q.box(.3, .87, z, 2.9, .1, .1, m.steel, { b: .02 }); q.box(-1.5, 1.12, 0, .8, .66, .76, g, { b: .05, e: m.worn }); q.at([-1.1, 1.2, 0], (p) => p.at([0, 0, 0], (t) => { t.turn([[0, .2], [.12, .21], [.14, .12], [.14, 0]], m.steel, { n: 26, hard: true }); for (let i = 0; i < 3; i++) t.at([0, 0, 0], (b) => b.box(.13, .17, 0, .1, .08, .06, m.iron, { b: .01 }), { ry: i / 3 * TAU }); t.turn([[.14, .062], [1.15, .062], [1.2, .056], [1.42, .02], [1.45, 0]], S('#a8a49a', .22, .95), { n: 20 }); }, { rz: -BACK }));
+  }); yield;
+  f.at([-1.2, 0, -2.6], (q) => {
     q.box(.0, .98, .06, .42, .16, .7, m.iron, { b: .02, e: m.worn }); q.box(0, 1.12, .2, .16, .14, .24, S('#7c878a', .35, .6), { b: .015 }); q.box(0, 1.16, .07, .05, .03, .1, m.brass); q.tube([[.15, 1.0, .3], [.2, 1.45, .28], [.1, 1.5, .12], [.04, 1.3, .08]], .012, m.hose, { n: 7 }); q.box(1.35, 1.04, 0, .5, .34, .4, g, { b: .03, e: m.worn }); q.at([1.1, 1.2, 0], (p) => p.at([0, 0, 0], (t) => t.turn([[-.18, 0], [-.14, .02], [.0, .06], [.2, .06]], m.steel, { n: 14 }), { rz: -BACK })); for (const [x, y] of [[-.3, .62], [.25, .62]]) q.at([x, y, .41], (p) => { p.at([0, 0, 0], (t) => t.turn([[0, .025], [.05, .02], [.05, 0]], m.steel, { n: 12, hard: true }), { rx: BACK }); p.rod([-.09, 0, .05], [.09, 0, .05], .01, m.worn, { n: 6 }); for (const s of [-1, 1]) p.rod([s * .09, 0, .05], [s * .09, 0, .11], .013, m.black, { n: 7 }); });
+  }); yield;
+  f.at([-1.2, 0, -2.6], (q) => {
     for (let i = 0; i < 26; i++) q.at([-.6 + 1.6 * abs(sin(i * 5.3)), .84 + .02 * (i % 3), .3 * sin(i * 3.1)], (p) => p.tube([[0, 0, 0], [.02, .014, .012], [.04, 0, .02], [.05, .012, .04]], .0025, i % 3 ? m.steel : m.brass, { n: 3, k: 2 })); print(q, 'plate0', -1.5, 1.24, .3805, .3, .12); q.box(-.35, 1.62, -.36, 2.3, .9, .02, S('#5d6a64', .4), { b: .006, e: m.worn }); q.box(-.2, 2.12, -.1, .7, .05, .12, m.dark, { b: .01 }); q.box(-.2, 2.09, -.1, .62, .01, .07, m.day(1.4, 14), { no: '+y' }); q.rod([-.2, 2.14, -.1], [-.2, 2.7, -.3], .014, m.iron, { n: 6 }); });
 }
 function stand(f) {

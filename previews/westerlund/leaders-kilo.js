@@ -15,12 +15,13 @@ const builds = (f) => !KILO.none.includes(f);
 const sees = (who, q) => (q.holder === who || q.stage >= KILO.open ? q.stage : q.told[who] ?? 0);
 const best = (C, who, of) => Math.max(0, ...Object.values(C.kilo.all).filter((q) => q.holder === of).map((q) => sees(who, q)));
 export const shared = (C, a, b) => pair(a, b) in C.kilo.shares;
-const lead = (C, f, g) => best(C, f, g) - best(C, f, f); // how far g is ahead, as f knows it
+export const lead = (C, f, g) => best(C, f, g) - best(C, f, f); // how far g is ahead, as f knows it
 
 // what the leaders want to give without an order: a motive of the faction, the mood of the people and the sides
 export function own(C, f) {
   const P = policy(C, f), a = KILO.motive[f], H = head(C, f), S = C.sides[f] || {}, ahead = Math.max(0, ...C.fs.filter((g) => g !== f).map((g) => lead(C, f, g)));
-  return clamp(KILO.base + KILO.pull * (P.values[a] - (FACTION[f].values[a] || 0)) + (H?.aims || []).reduce((n, x) => n + (KILO.aims[x.what] || 0), 0) - KILO.weary * (C.weary[f] || 0) + KILO.side * sum(Object.keys(S), (id) => S[id] * want(f, id)) + (ahead >= 2 ? KILO.race : 0), KILO.least, 1);
+  const muster = Object.values(C.great?.plans || {}).some((p) => p.f === f && p.stage === 'muster') ? KILO.muster : 0;
+  return clamp(KILO.base + KILO.pull * (P.values[a] - (FACTION[f].values[a] || 0)) + (H?.aims || []).reduce((n, x) => n + (KILO.aims[x.what] || 0), 0) - KILO.weary * (C.weary[f] || 0) + KILO.side * sum(Object.keys(S), (id) => S[id] * want(f, id)) + (ahead >= 2 ? KILO.race : 0) - muster, KILO.least, 1);
 }
 export function wish(C, f) {
   if (!C.fs.includes(f)) return null; const P = policy(C, f), by = head(C, f)?.id ?? null, T = Object.values(C.ties).filter((t) => t.a === f || t.b === f), other = (t) => (t.a === f ? t.b : t.a), shares = C.fs.filter((g) => shared(C, f, g));

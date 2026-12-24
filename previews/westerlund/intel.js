@@ -11,9 +11,9 @@
 // Fleet: { id, f, ships: [ship] }. Ship: { id, hull, packs: [one doctrine of PACKS, or none], wear: null | what the last fight left }. A fight always uses the true ships, a decision always the believed ones.
 // All fights run without the hull model (sims: false), in the odds and in the war, so both mean the same thing.
 import { Battle, plan, look, habit, STYLES, jet, power, LONG } from './battle.js';
-import { armed, staff, join } from './shipdata.js'; import { ranked, levelOf, STRENGTH, MATCH } from './strength.js';
+import { armed, staff, join } from './shipdata.js'; import { ranked, levelOf, STRENGTH, MATCH } from './strength.js'; import { signed, crafted } from './makers.js';
 import { able } from './crew.js';
-import { PARTS, FIT, better } from './parts.js';
+import { PARTS, FIT } from './parts.js';
 import { block, field } from './field.js';
 import { ODDS, TWOS, TILTS, GROUPS } from './intel-odds.js';
 import { HABIT, HULLS, PACKS, STYLE, HALF, HOPDAYS, FOLLOW, COST, LOOK } from './intel-data.js';
@@ -28,11 +28,11 @@ const made = new Map();
 // level: another technology than that of its faction: for strength.mjs, which looks for the right one, and for even() below
 // foe: the faction that it meets. The ASI builds for its enemy
 export function dress(hull, packs = [], r = null, level = null, foe = null) {
-  const h = HULLS[hull], H = HABIT[h.fleet]; if (h.fleet === 'any') return { ...ranked(h), ...(level && { level }) }; if (H.any && !H.against) return { ...ranked(armed(h, H, r || (() => 0)), h.fleet), ...(level && { level }) }; // nobody refits a Xenoform ship, and it is another one in each fight
+  const h = HULLS[hull], H = HABIT[h.fleet]; if (h.fleet === 'any') return { ...ranked(h), ...(level && { level }) }; if (H.any && !H.against) return { ...ranked(signed(armed(h, H, r || (() => 0))), h.fleet), ...(level && { level }) }; // nobody refits a Xenoform ship, and it is another one in each fight
   const key = `${hull}|${[...packs].sort()}|${level ?? ''}|${H.against ? foe : ''}`; if (made.has(key)) return made.get(key);
   const P = PACKS[packs[0]], D = P?.add && !H.add?.includes(P.add) ? { ...H, add: [...(H.add || []), P.add] } : H, a = armed(h, D, undefined, foe); let s = a, added = 0;
   if (P) { const parts = a.parts.map((q, i) => { const b = h.parts[i], m = b && (P.more[b.arm] ?? P.more[b.kind]); if (!m) return q; const share = Math.max(q.share || 0, b.share * .7) * m; added += (PARTS[b.part].mass || 0) * (share - (q.share || 0)); return q.kind === 'none' ? { ...b, share } : { ...q, share }; }); s = { ...a, parts, added, tonnes: a.tonnes + Math.round(added), fit: { ...a.fit, ...(P.decoy && { decoy: P.decoy }) } }; if (H.staff) s = { ...staff(s, H.staff), added }; } // new guns bring their hands with them
-  s = level ? { ...s, level } : ranked(s, h.fleet); made.set(key, s); return s;
+  s = signed(s); s = level ? { ...s, level } : ranked(s, h.fleet); made.set(key, s); return s;
 }
 export const size = (ship) => HULLS[ship.hull].cls;
 export const tonnes = (ship) => dress(ship.hull, ship.packs).tonnes;
@@ -44,7 +44,7 @@ export const offers = (f, hull, S = STYLE[f]) => Object.keys(PACKS).filter((p) =
 // what belongs to ship n of a side: [first part, end, first member of the crew, end]
 const range = (G, n) => { const d = G.map((x) => x.data), p = sum(d.slice(0, n), (s) => s.parts.length), c = sum(d.slice(0, n), (s) => s.crew.length); return [p, p + d[n].parts.length, c, c + d[n].crew.length]; };
 const wearOf = (S, [p0, p1, c0, c1], n, was) => ({ parts: S.P.slice(p0, p1).map((p, i) => (p.kind === 'none' ? was?.parts[i] ?? [true, 0, p.stock] : [p.ok, p.hurt, p.stock, p.tiles && [...p.tiles]])) /* a group has one cold store: the second ship keeps its own, as it was before this fight */, crew: S.crew.slice(c0, c1).map((m) => (m.state === 'dead' ? 2 : m.state === 'hurt' || m.state === 'down' && m.wake === Infinity ? 1 : 0)), pods: Math.floor(S.pods / n) });
-function putOn(S, w, [p0, , c0]) { w.parts.forEach(([ok, hurt, stock, tiles], i) => { const p = S.P[p0 + i]; if (p.kind === 'none') return; if (!ok) { p.ok = false; p.hurt = 1; p.cap = p.store = p.stock = 0; } else { p.hurt = hurt; p.stock = stock; } if (tiles) p.tiles = new Map(tiles); }); w.crew.forEach((x, i) => { if (x) S.crew[c0 + i].state = x === 2 ? 'dead' : 'hurt'; }); }
+function putOn(S, w, [p0, , c0]) { w.parts.forEach(([ok, hurt, stock, tiles], i) => { const p = S.P[p0 + i]; if (p.kind === 'none') return; if (!ok) { p.ok = false; p.hurt = 1; p.spilt = true; /* it opened in a fight before this one */ p.cap = p.store = p.stock = 0; } else { p.hurt = hurt; p.stock = stock; } if (tiles) p.tiles = new Map(tiles); }); w.crew.forEach((x, i) => { if (x) S.crew[c0 + i].state = x === 2 ? 'dead' : 'hurt'; if (x === 2) S.crew[c0 + i].cold = true; }); }
 // how a ship fights: by the plan of its doctrine, or by the habit of its people. What it calls a victory and when it leaves stays with its people
 export function ways(x, r) { if (HULLS[x.hull].fleet === 'any') return STYLES.full; const H = HABIT[HULLS[x.hull].fleet], P = PACKS[x.packs?.[0]]; return P && r() < FOLLOW ? { board: H.wants === 'ship', ...P.plan, wants: H.wants, leaves: H.leaves } : habit(H, r); }
 // battle.js reads the first cold store of a side, and join() in shipdata.js puts all of them there. So a ship that lost its store in an earlier fight brings none, as long as another ship of its group still has one
@@ -138,7 +138,7 @@ export function witness(q, me, last = Infinity, it = 0) {
 // The staff at home compares what was seen with what the ships of this enemy can carry. It takes the pack that fits best. What was not seen says nothing, so the staff can be wrong
 const traits = new Map();
 // foe: who has met it. The ASI builds for its enemy, so its next ship against us carries what is made against us
-export function trait(hull, packs, foe = null) { const key = `${hull}|${[...packs].sort()}|${HABIT[HULLS[hull].fleet].against ? foe : ''}`; if (traits.has(key)) return traits.get(key); const s = dress(hull, packs, null, null, foe), its = (p) => better(PARTS[p.part], s.level), of = (arm) => sum(s.parts.filter((p) => p.arm === arm), (p) => (its(p).beam || 0) * p.share), rails = s.parts.filter((p) => p.arm === 'rail'), T = { tonnes: s.tonnes, missiles: sum(s.parts.filter((p) => p.kind === 'missiles'), (p) => Math.round(its(p).load * p.share)), slug: rails.length ? Math.max(...rails.map((p) => its(p).mw * p.share * 5)) : 0, light: of('laser'), dose: of('beam'), pulse: of('emp'), store: sum(s.parts.filter((p) => p.kind === 'shield'), (p) => its(p).store * p.share), rate: sum(s.parts.filter((p) => p.kind === 'flak'), (p) => p.share * s.level) }; traits.set(key, T); return T; }
+export function trait(hull, packs, foe = null) { const key = `${hull}|${[...packs].sort()}|${HABIT[HULLS[hull].fleet].against ? foe : ''}`; if (traits.has(key)) return traits.get(key); const s = dress(hull, packs, null, null, foe), its = (p) => crafted(PARTS[p.part], p, p.level || s.level), of = (arm) => sum(s.parts.filter((p) => p.arm === arm), (p) => (its(p).beam || 0) * p.share), rails = s.parts.filter((p) => p.arm === 'rail'), T = { tonnes: s.tonnes, missiles: sum(s.parts.filter((p) => p.kind === 'missiles'), (p) => Math.round(its(p).load * p.share)), slug: rails.length ? Math.max(...rails.map((p) => its(p).mw * p.share * 5)) : 0, light: of('laser'), dose: of('beam'), pulse: of('emp'), store: sum(s.parts.filter((p) => p.kind === 'shield'), (p) => its(p).store * p.share), rate: sum(s.parts.filter((p) => p.kind === 'flak'), (p) => p.share * s.level) }; traits.set(key, T); return T; }
 export function guess(f, o, me = null) {
   if (HABIT[f].any && !HABIT[f].against) return []; const near = (a, b) => Math.abs(Math.log((a + 1) / (b + 1))), sets = [[], ...offers(f, o.hull).map((p) => [p])]; let best = null, low = Infinity;
   for (const s of sets) { const T = trait(o.hull, s, me); let e = .12 * s.length; e += near(o.tonnes, T.tonnes) * 2; for (const k of ['slug', 'light', 'dose', 'pulse', 'store']) if (o[k] != null) e += near(o[k], T[k]); if (o.missiles != null) e += o.missiles > T.missiles ? near(o.missiles, T.missiles) * 2 : near(o.missiles, T.missiles) * (o.t > 40 ? .8 : .3); else if (o.t > 40 && T.missiles) e += .3; if (o.t > 40) for (const k of ['light', 'dose']) if (o[k] == null && T[k] > 1) e += .15; /* a long look that shows no missile says something too */ if (o.flak != null) e += Math.abs(o.flak - clamp(T.rate * .35, 0, .9)) * .6; const P = PACKS[s[0]]?.plan || HABIT[f].plan; if (o.tactic !== 'stand' || P.near || P.away) e += (P.near ? 'close' : P.away ? 'away' : 'stand') === o.tactic ? 0 : .5; if (e < low) { low = e; best = s; } } return best;

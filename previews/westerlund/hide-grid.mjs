@@ -1,0 +1,9 @@
+// node previews/westerlund/hide-grid.mjs [credits]   Hide, fly around or fly on (game-life.js): which way is the cheapest in 342 cases? The price is in credits: days with their stores, what they take when they come, and a find that is passed by
+import { ways, expected, usual, LAYERS } from './game-life.js';
+import { WAGE } from './game-me.js';
+import { create } from './game-systems.js';
+export const CASES = [false, true].flatMap((hunts) => Array.from({ length: 19 }, (_, i) => Math.round(20 + i * 10) / 100).flatMap((v) => Array.from({ length: 9 }, (_, d) => ({ hunts, v, d: d + 1 })))); // v: .2 a dark ship to 2 a bright one. d: hexes
+// a day: what the ship earns with work in a port, and the stores of one day. find: the least that a faction pays for the place of a find that nobody looked into
+export const prices = (credits) => { const g = create({ seed: 1 }); return { day: WAGE / 10 + g.ask('supply', 'day', {}).credits, loss: usual(credits ?? g.w.money.me, 0), find: Math.min(...Object.values(LAYERS).map((l) => l.sell)) * .5 }; };
+export function table(P, find = false, one = ways) { const n = { hide: 0, round: 0, on: 0 }; for (const c of CASES) { const W = one(c.v, c.d, c.hunts), cost = (k) => expected(W[k], { ...P, find: find ? P.find : 0 }); n[Object.keys(n).sort((a, b) => cost(a) - cost(b))[0]]++; } return Object.fromEntries(Object.entries(n).map(([k, q]) => [k, q / CASES.length])); }
+if (process.argv[1]?.endsWith('hide-grid.mjs')) { const pc = (o) => Object.entries(o).map(([k, q]) => `${k} ${(q * 100).toFixed(0)} %`).join(', '); for (const cr of process.argv[2] ? [+process.argv[2]] : [20000, 40000, 60000, 200000]) { const P = prices(cr); console.log(`${CASES.length} cases, ${cr} credits on board (a day ${Math.round(P.day)}, they want ${P.loss}): ${pc(table(P))}; with a find near the way (${P.find}): ${pc(table(P, true))}`); } }

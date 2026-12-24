@@ -1,7 +1,7 @@
 // The battery: a row of heavy wheels that turn in empty drums. Plain numbers, no three.js.
 // The eye stands near +x and looks to -x. The near wall is at +z (left in the picture)
-import { S, KIND, lerp } from './hub-room-kit.js';
-import { m, reach, print, bolt, grab, loom, pipe, cup, scuff, dress, hang, netBag, fixture, hatch, panels } from './hub-room-things.js';
+import { S, KIND } from './hub-room-kit.js';
+import { m, reach, print, cup, hang, fixture, hatch, panels } from './hub-room-things.js';
 import { BASE, shut, watch } from './hub-room-arms.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const WX = [1.95, -.75, -3.45], WZ = -2.35, WY = 1.22, R = 1.12; // three wheels in a row; their axes go across the aisle
@@ -30,5 +30,5 @@ function near(f) { // the near wall: the big switches in their boxes, orange lin
   watch(f, -1.55, 1.52, .0, 2.4, ['scr2'], { w: .5, h: .34 }); f.at([-5.18, 0, -.55], (q) => hatch(q, 0, 0, { name: 'plate0', c: '#5a6460' }), { ry: BACK }); for (const x of [2.6, -.2, -3.2]) fixture(f, x, 2.6, -.62, .9, m.day(1.0, 10)); f.at([1.8, 2.15, -1.45], (q) => { q.box(0, 0, 0, .5, .05, .09, m.dark, { b: .012 }); q.box(0, -.028, 0, .46, .006, .07, m.cold(2.0, 7), { no: '+y' }); for (const s of [-.2, .2]) q.rod([s, .02, 0], [s, .65, 0], .006, m.black, { n: 5 }); }); for (const [x0, x1] of [[3.6, 4.9], [-4.9, -4.3]]) f.at([0, 0, -3.28], (q) => panels(q, x0, x1, .1, 2.4, 0, { nx: 1, ny: 2 }));
   for (const [a, b] of [[-4.3, -1.0]]) { f.tube([[a, .98, -1.36], [b, .98, -1.36]], .018, m.warn, { n: 8, soft: false }); for (const x of [a, (a + b) / 2, b]) f.rod([x, .02, -1.36], [x, .98, -1.36], .016, m.iron, { n: 7 }); }
 }
-export const battery = { ...BASE, L: 10.4, H: 2.75, W: 3.3, F: .5, aisle: -.6, rest: -.5, open: .0, age: .6, seed: 27, eye: [4.55, 1.64, -.75], look: [-1.3, 1.14, -1.65], lens: 52, sky: [.008, .008, .008], gain: 22, lamps: [[-.2, 2.3, -.7], [2.6, 2.3, -.7]], shine: [{ at: [2.6, 2.5, -.62], c: '#fff0dc', k: 1.2 }, { at: [-.2, 2.5, -.62], c: '#fff0dc', k: 1.2 }, { at: [1.8, 2.0, -1.4], c: '#d8e8ff', k: .4 }], people: { spot: 6, glow: 1.3, fill: .34, tones: ['#fff0dc', '#e4eefa'] },
+export const battery = { ...BASE, L: 10.4, H: 2.75, W: 3.3, F: .5, aisle: -.6, wait: [[-.1, -.6, .12], [1.3, -.4, .12], [-2.6, 0, .12]], rest: -.5, open: .0, age: .6, seed: 27, eye: [4.55, 1.64, -.75], look: [-1.3, 1.14, -1.65], lens: 52, sky: [.008, .008, .008], gain: 22, lamps: [[-.2, 2.3, -.7], [2.6, 2.3, -.7]], shine: [{ at: [2.6, 2.5, -.62], c: '#fff0dc', k: 1.2 }, { at: [-.2, 2.5, -.62], c: '#fff0dc', k: 1.2 }, { at: [1.8, 2.0, -1.4], c: '#d8e8ff', k: .4 }], people: { spot: 6, glow: 1.3, fill: .34, tones: ['#fff0dc', '#e4eefa'] },
   ride: [[1.9, -.65], [.8, -.65], [-.3, -.65], [-1.4, -.65], [-2.5, -.65]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), posts: [reach(1.94, -1.22, BACK, 'tool', [2.08, 1.24, -1.68], [1.8, 1.18, -1.68], [1.95, 1.22, -1.9], { grip: .6 }), P(-2.6, -.75, BACK, 'slate'), reach(-1.62, -.62, -BACK - .5, 'desk', [-1.72, 1.28, -.12], [-1.5, 1.28, -.2], [-1.55, 1.52, .0])], build: [row, cover, near] };

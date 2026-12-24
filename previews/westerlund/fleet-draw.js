@@ -12,6 +12,8 @@ import { bounced } from './sound-fight.js';
 import { hotHull } from './fx-fire.js';
 import { HEAT, volume, rn, flashOf } from './fx-core.js';
 import { mould, LEVELS } from './fleet-class.js';
+import { SpillDraw } from './spill-draw.js';
+import { castaways } from './spill.js';
 import { left, live } from './fleet-live.js';
 import { Host, STEP, PIECE, POD, RIB, HEAD, SPHERES, stepAt } from './fleet-host.js';
 export const DELAY = STEP * 1.6;
@@ -30,6 +32,7 @@ const mul = (a, i, b, j, o, k) => { const b0 = b[j], b1 = b[j + 1], b2 = b[j + 2
 
 export class Fleet {
   constructor({ scene, cam, renderer, vfx, threads = min(4, max(1, (navigator.hardwareConcurrency || 4) - 2)), base = import.meta.url }) {
+    this.people = new SpillDraw(scene);
     Object.assign(this, { scene, cam, renderer, vfx }); this.ships = []; this.byId = new Map(); this.ids = 0; this.t = 0; this.now = 0; this.kinds = new Set(); this.bias = 1; this.tick = 0; this.jets = []; this.stats = { ms: 0, late: 0, wait: 0, packets: 0 };
     const tex = (h) => { const t = new THREE.DataTexture(new Float32Array(WIDE * h * 4), WIDE, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; }; this.pieces = tex(SLOTS / 256); this.P = this.pieces.image.data; this.cellTop = 0; this.cells = tex(128); this.C = this.cells.image.data; this.holes = []; // the cells of a ship: a run of numbers, used again when the ship is gone
     this.dirtyP = new Uint8Array(SLOTS / BLOCK); this.dirtyC = new Uint8Array(128); /* a ship has its places in blocks of its own, so a ship that stands still costs no upload */ this.blocks = Array.from({ length: SLOTS / BLOCK }, (_, i) => SLOTS / BLOCK - 1 - i); this.A = new Float32Array(SLOTS * 8); this.B = new Float32Array(SLOTS * 8); this.old = new Uint8Array(SLOTS); this.pace = new Uint8Array(SLOTS); /* the speed group of a piece, see PACE */
@@ -82,7 +85,7 @@ export class Fleet {
       jet = this.flames(s, jet); if (s.sheet) { const h = this.C[s.base + s.C.sheet.cell + 1], P = this.P, o = h * 16; s.sheet.visible = h >= 0 && P[o + 12] > .01; if (s.sheet.visible) { s.sheet.matrixWorld.set(P[o], P[o + 1], P[o + 2], P[o + 3], P[o + 4], P[o + 5], P[o + 6], P[o + 7], P[o + 8], P[o + 9], P[o + 10], P[o + 11], 0, 0, 0, 1); s.sheet.material.uniforms.uG.value = P[o + 12]; } } pod = this.podsOf(s, pod);
     }
     this.flame.g.instanceCount = jet; this.flame.send(jet); this.flame.u.uT.value = now; this.pod.count = pod; this.pod.visible = pod > 0; if (pod) { this.pod.instanceMatrix.clearUpdateRanges(); this.pod.instanceMatrix.addUpdateRange(0, pod * 16); this.pod.instanceMatrix.needsUpdate = true; }
-    this.smoke(now); this.ribs(); this.upload(); this.trim();
+    this.people.step(now, cam, this.renderer.domElement.height); this.smoke(now); this.ribs(); this.upload(); this.trim();
   }
   // ---------- a broken ship draws only the cells that it still has (fleet-live.js)
   hull(s, l) { return s.broken ? s.own?.[l] || s.C.cut[l] : s.C.whole[l]; }
@@ -151,7 +154,10 @@ export class Fleet {
   podsOf(s, n) { if (!s.podN) return n; const M = this.pod.instanceMatrix.array, m = s.m, R = max(1.4, s.len * .0035); for (let i = 0; i < s.podN && n < PODS; i++, n++) { const o = i * POD, p = s.pod, w = this.v1.set(p[o], p[o + 1], p[o + 2]), at = this.put(this.v2, m, w), d = w.set(m[0] * p[o + 3] + m[4] * p[o + 4] + m[8] * p[o + 5], m[1] * p[o + 3] + m[5] * p[o + 4] + m[9] * p[o + 5], m[2] * p[o + 3] + m[6] * p[o + 4] + m[10] * p[o + 5]); this.m1.compose(at, (this.q2 ??= new THREE.Quaternion()).setFromUnitVectors(UP, d), (this.v3 ??= V()).setScalar(R)).toArray(M, n * 16); } return n; }
 
   // ---------- events
+  // who drifts now: the list for the rescue [{ who, kind, fleet, where, alive, air }]
+  castaways() { return castaways(this.people.rows, this.now); }
   event(s, e) {
+    if (e.k === 'spill') { this.people.add(e.rows); return; }
     const v = this.vfx, B = this.v2; if (e.k === 'plate') { const own = s.T.plates ??= new Array(1024).fill(null); let o = own[e.id & 1023]; /* each thread counts its own plates */ if (e.look) { const l = e.look, r = v.scrap.pool(l[0], s.C.shard), a = l[1] * 6.2832, z = l[2] * 2 - 1, q = sqrt(1 - z * z); o = own[e.id & 1023] = { id: e.id, r, w: e.t, life: 40, at: [], S: [e.size, .6 + l[3] * .9, e.T * (.75 + l[4] * .4), l[5]], X: [cos(a) * q, z, sin(a) * q, .3 + l[6] * 3.4] }; } if (o?.id === e.id) { if (e.cut) for (const q of o.at.splice(e.cut)) if (o.r.n - q.n <= o.r.max) { o.r.a.iL.setX(q.i, -1); o.r.touch(q.i); } v.scrap.legs({ legs: e.legs, tag: o }); if (e.look && e.legs[1]) bounced(e.legs[1].t, e.size); } return; }
     if (e.k === 'form') { s.away = 0; for (const b of e.of) if (b.length > 1) { b.push((b[1] + b[4]) / 2, (b[2] + b[5]) / 2, (b[3] + b[6]) / 2, sqrt((b[4] - b[1]) ** 2 + (b[5] - b[2]) ** 2 + (b[6] - b[3]) ** 2) / 2); /* its ball */ s.forms.set(b[0], b); } else s.forms.delete(b[0]); return; }
     if (e.k === 'out') { const m = s.C.mods.find((q) => q.unit === e.unit && q.mod === e.mod); if (m.stop >= 0 && s.stop[m.stop] < 0) s.stop[m.stop] = e.t; if (m.jet >= 0) s.jets[m.jet] = 0; return; }
@@ -164,15 +170,15 @@ export class Fleet {
   smoke(now) { const L = this.jets; for (let i = L.length - 1; i >= 0; i--) { const { s, o, cell, at } = L[i], h = this.C[s.base + cell + 1]; if (o.on && o.at === at && now - at < o.dur && h >= 0) { const c = s.C.centers, x = c[cell * 3], y = c[cell * 3 + 1], z = c[cell * 3 + 2], P = this.P, k = h * 16; o.p.set(P[k] * x + P[k + 1] * y + P[k + 2] * z + P[k + 3], P[k + 4] * x + P[k + 5] * y + P[k + 6] * z + P[k + 7], P[k + 8] * x + P[k + 9] * y + P[k + 10] * z + P[k + 11]); continue; } if (o.on && o.at === at) this.vfx.gas.shut(o); L[i] = L[L.length - 1]; L.pop(); } }
 
   // before the fight: every geometry goes to the card and every program is made. draw(): one picture of the scene. It draws in a corner of 8 x 8 points
-  async warm(draw, lite = false) { const one = new Map(); for (const s of this.ships) if (!one.has(s.C)) one.set(s.C, s); this.rib.g.instanceCount = this.flame.g.instanceCount = this.pod.count = 1; this.pod.visible = true; const all = this.ships.flatMap((s) => [s.M, s.E]), was = all.map((x) => [x.visible, x.frustumCulled]); for (const x of all) { x.visible = false; x.frustumCulled = false; }
+  async warm(draw, lite = false) { const one = new Map(); for (const s of this.ships) if (!one.has(s.C)) one.set(s.C, s); this.rib.g.instanceCount = this.flame.g.instanceCount = this.pod.count = 1; this.pod.visible = true; this.people.warming = true; const all = this.ships.flatMap((s) => [s.M, s.E]), was = all.map((x) => [x.visible, x.frustumCulled]); for (const x of all) { x.visible = false; x.frustumCulled = false; }
     for (const set of ['whole', 'cut']) for (let l = 0; l < LEVELS.length; l++) { for (const s of one.values()) { s.M.geometry = s.E.geometry = s.C[set][l]; s.M.material = s.mats[lite ? 2 : l ? 1 : 0]; s.M.visible = s.E.visible = true; } draw(); await new Promise((r) => setTimeout(r)); }
-    all.forEach((x, i) => { [x.visible, x.frustumCulled] = was[i]; }); draw(); this.rib.g.instanceCount = this.flame.g.instanceCount = this.pod.count = 0; for (let i = 0; i < 60; i++) { this.step(0); if (i % 6 === 0) await new Promise((r) => setTimeout(r)); }
+    this.people.warming = false; all.forEach((x, i) => { [x.visible, x.frustumCulled] = was[i]; }); draw(); this.rib.g.instanceCount = this.flame.g.instanceCount = this.pod.count = 0; for (let i = 0; i < 60; i++) { this.step(0); if (i % 6 === 0) await new Promise((r) => setTimeout(r)); }
     // the threads get ready too: what a first hit needs would else be made in the fight. At most 20 s
     for (const from = performance.now(); performance.now() - from < 2e4 && this.threads.some((T) => !(T.w ? T.ready : T.inline.ready));) { this.send(this.t); await new Promise((r) => setTimeout(r)); } Object.assign(this.stats, { most: 0, lag: 0, behind: 0 }); } // the browser compiles this script while nobody looks
 
   // ---------- the shadow map draws a coarser level: a corner may be wrong by one of its points
   shadow() { const S = this.renderer.shadowMap, was = S.render; S.render = (lights, scene, cam) => { const L = lights.find((l) => l.castShadow), c = L?.shadow.camera, e = c ? (c.right - c.left) / L.shadow.mapSize.x : 0, on = S.enabled && (S.autoUpdate || S.needsUpdate) && c; if (on) for (const s of this.ships) { let l = 0; for (let k = LEVELS.length - 1; k > 0; k--) if (s.C.error[k] < e * 1.5) { l = k; break; } s.G0 = s.M.geometry; s.M.geometry = this.hull(s, s.dim = l); } was.call(S, lights, scene, cam); if (on) for (const s of this.ships) if (s.G0) { s.M.geometry = s.G0; s.G0 = null; } }; this.unshadow = () => { S.render = was; }; }
   counts() { let bodies = 0; for (const s of this.ships) bodies += s.count || 0; return { bodies, bits: bodies, hot: this.ships.filter((s) => s.sim).length, cells: this.cellTop, shots: 0, slots: this.ships.reduce((n, s) => n + s.blocks.length * BLOCK - s.room.length, 0) }; }
-  free() { this.unshadow(); for (const T of this.threads) T.w?.terminate(); for (const s of [...this.ships]) this.remove(s); for (const x of [this.flame.m, this.rib.m, this.pod]) { x.removeFromParent(); x.geometry.dispose(); x.material.dispose(); } this.pieces.dispose(); this.cells.dispose(); }
+  free() { this.unshadow(); for (const T of this.threads) T.w?.terminate(); for (const s of [...this.ships]) this.remove(s); this.people.free(); for (const x of [this.flame.m, this.rib.m, this.pod]) { x.removeFromParent(); x.geometry.dispose(); x.material.dispose(); } this.pieces.dispose(); this.cells.dispose(); }
 }
 const HAB = { kind: 'spin', at: V(), axis: V(), o: { w: 0 } }, UP = V(0, 1, 0);

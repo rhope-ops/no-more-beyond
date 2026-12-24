@@ -9,12 +9,15 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 
 | # | Question | Picture, branch | Options (REC first) |
 |---|---|---|---|
-| 1 | No More Beyond: form of the stations | `nmb-structures-2.jpg`, claude/westerlund-port | C Lit street · A Keep · B Work line · none |
+| 1 | No More Beyond: form of the stations | `nmb-structures-2.jpg`, claude/westerlund-port | B Work line · A Keep · C Lit street · none |
 | 2 | No More Beyond: capital and normal colony | same picture | capital B and colony B · A and A · capital C and colony B · none |
 | 3 | Navy fort that evokes Jupiter | `navy-fort-forms-2.jpg`, claude/westerlund-union-roles | B The storm (guns on the back too) · A The belts · C The orbits · none |
 | 4 | Golden Federation shipyard, imperial might (more than one is possible) | `yards-round-4.jpg`, claude/westerlund-yards | Fleet Review · Seat of Power · Royal Arsenal · none |
 | 5 | Spacers Guild shipyard, ships lie flat (more than one is possible) | same picture | Sunny Side and Shade Tree · Market Street · none |
 | 5b | No More Beyond: the new outlines of the medium yard (Work in Progress) and the Sovereign yard (Critical Path); the other three are as approved | `nmb-yards-3.jpg`, claude/loving-turing-ahimfn, and the page | Good · change one (say what) |
+| 5c | Perdition's Reach: Polite Knock, Quiet Word and Hangnail had three different forms, because the ship built before them changed them. Now each one is always the same, with the full detail | `reach-same.jpg`, claude/westerlund-nmb-yards | Good (REC) · use the simpler form, column 1 or 2 |
+| 5d | Drafts for models that look like toys: 92 ships, stations and robots, a tile wall and the dock hall of the campaign. They are only behind `?draft` | `toy-drafts.jpg`, `audit-drafts-1.jpg` to `-8.jpg`, `scene-drafts.jpg`, and one picture for each in `stills/pending/`, claude/westerlund-nmb-yards | Take all (REC) · take some (say which) · none |
+| 5e | Smooth bodies that show no size: four ships and two stations of The Congress, and the three stations of the ASI. The drafts keep the form and the dark skin and add only small seats (The Congress) or finer layers (ASI) | `stills/pending/cng-*.jpg` and `asi-*.jpg`, claude/westerlund-nmb-yards | Take the refinement · keep them smooth, as approved (REC for Upper House and Global Optimum: the change is small) |
 
 ## Sounds
 
@@ -116,6 +119,20 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 42 | A campaign takes about 400 days, a kilo structure over 1,400. What does the player see of it in a campaign? | A only the building; the sandbox shows the rest · B the structures are years old when a campaign starts, so the player sees first light and leads (REC, in work) · C longer campaigns |
 | 43 | May the holder of a gate ask for a toll? (You called gates free on 2026-12-22; later you said factions fight to control them.) | A yes, 1,000 to 6,000 credits (REC, built, one switch) · B no toll, the holder can only close the gate | ANSWERED 2026-12-23: A, and a gate costs no fuel |
 
+## Sky (added 2026-12-23)
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 53 | The Demiurge home world from far (branch claude/westerlund-sky, previews/westerlund/stills/new/sky-hearth.jpg): the ring leans 27 degrees, and its outer side is dark, bare stone with ribs | A as here (REC) · B the outer side is something else (say what) · C the ring lies level |
+| 54 | A fight over a ring (sky-ring-fight.jpg, and all 12 places in sky-pairs-fights.jpg, same branch) | A this look (REC) · B change it (say what) |
+
+## Added in the night to 2026-12-24
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 55 | New sheet of the No More Beyond stations (commit 1f115f4d, branch claude/westerlund-port). It would replace stations that you approved, so it is not merged | A look at old and new side by side, then decide (REC) · B keep the old ones |
+| 56 | People of the ship hub: body, walk and hands are good; hair and faces near the camera are the weak part (7 look rounds, 14 reviewers, not passed) | A look at the hub first, then decide about a second hair and face step (REC) · B do that step now |
+
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
 - Full audit of all models: toys, pointless shapes, doubts, as one list with sheets (docs/reviews/2026-12-23-westerlund-audit.md when it is ready).
@@ -134,3 +151,8 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 45 | Nevenite lance: a large ship with one of them wins against each other ship of its size, also against No More Beyond | A keep its force, make it rare and dear, and show it in the forecast (REC) · B make it weaker |
 | 46 | Price on the head of the player | A it starts at a middle guilt and grows by 9,000 credits a step (REC, as built) · B sooner and higher |
 | 47 | Home world of the Demiurges: with or without leaves beside the ring | A the ring alone, as you said (REC) · B with leaves |
+| 48 | The three real Demiurge ships, "Unopened" (bud), "Slow Noon" (iris), "Without End" (knot): do the names and the forms stay? Pictures on branch claude/westerlund-demiurge, folder previews/westerlund/stills/new: demi-model-bud.jpg, demi-model-iris.jpg, demi-model-knot.jpg | A all stay (REC) · B other names · C other forms, the knot first |
+| 49 | The three real ruins: well, hanging sea, bridge. Same folder: demi-ruin-well.jpg, demi-ruin-sea.jpg, demi-ruin-bridge.jpg | A all stay (REC) · B only the well · C new ones |
+| 50 | Without a graphics card, the ships, people, water and clouds of the Demiurge places stand still, so that nothing stops the page | A yes (REC) · B they move, with pauses of seconds |
+| 51 | Fight of two ships: a beam that a shield stops now ends inside the shield, short of the part. With 3 or more ships it ends on the shield and lights it. Picture, off and on: branch claude/westerlund-quality, previews/westerlund/stills/new/beam-two-ships.jpg | A the same for two ships (REC) · B leave it |
+| 52 | Two approved scenes changed because all stones now come from one maker: wild-l2 (far fewer stones) and wild-a3 (other stones). Branch claude/westerlund-sky, 3cfb4529, files previews/westerlund/stills/wild-l2.jpg and wild-a3.jpg | A keep the new stones (REC) · B the old stones for these two |

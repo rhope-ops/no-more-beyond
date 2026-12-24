@@ -9,12 +9,15 @@ function panel(go) {
   label.append(input); row.append(next, label, open); box.append(name, what, tags, row); el.append(box); next.onclick = () => go(String(1 + Math.floor(Math.random() * 99999))); open.onclick = () => go(input.value); input.onkeydown = (q) => { q.stopPropagation(); if (q.key === 'Enter') { q.preventDefault(); open.click(); } };
   return { el, show: (p) => { name.textContent = p.name; what.textContent = describe(p); tags.textContent = placeTags(p).map((t) => t.slice(t.indexOf(':') + 1)).filter((t, i, l) => t !== 'place' && l.indexOf(t) === i).join('  ·  '); input.value = p.seed; } }; }
 
+// the ring as thousands of thin rings and gaps, not as broad bands of paint
+const BANDS = 'R.a*=1.+.35*(T(vec3(rr*31.,.2,.6)).r-.5)*smoothstep(.02,.004,rw);', RINGS = 'float gr=1.+(T(vec3(rr*31.+uS.x,.2,.6)).r-.5)*2.4*smoothstep(.02,.004,rw)+(T(vec3(rr*170.+uS.x,.33,.6)).r-.5)*2.4*smoothstep(.0036,.0007,rw);R.rgb=mix(R.rgb,textureLod(uRing,vec2(.5),9.).rgb,.6);R.a*=clamp(gr,.05,2.4);R.rgb*=clamp(.35+.55*gr,.2,1.3)*mix(vec3(dot(R.rgb,vec3(.33))),R.rgb,.35)*.9/max(R.rgb,vec3(.01));';
+const fine = (scene) => scene.traverse((x) => { if (x.material?.uniforms?.uRing) x.material.fragmentShader = x.material.fragmentShader.replace(BANDS, RINGS); });
 // one version. ships: the models that can stand in the picture; they are loaded once and move from place to place
 const family = (kind, seed, still, ships) => async (ctx) => {
   const lab = makeLab(K, ctx), hangar = []; let now = null, t = 0, gone = false; const free = () => { if (gone) return; gone = true; now?.free(); for (const s of hangar) s.free(); lab.free(); }; ctx.undo?.(free);
   for (const q of ctx.small ? [ships[Math.floor(place(seed, kind).ship.pick * ships.length)]] : ships) hangar.push(await ctx.ship(...q));
   const view = { heard: [], loop: 0, still, step: (s) => { t = s; now.step(s); }, drag: (x, y) => now.drag(x, y), zoom: (k) => now.zoom(k), dispose: free };
-  const go = (s) => { const p = place(s, kind), old = now; now = build(p, { K, lab, R: ctx.R, small: ctx.small, ships: hangar }); view.scene = now.scene; view.cam = now.cam; view.place = p; now.step(t); if (old) view.heard.push(['jump1', .4]); old?.free(); ui?.show(p); return p; }, ui = ctx.small ? null : panel(go);
+  const go = (s) => { const p = place(s, kind), old = now; now = build(p, { K, lab, R: ctx.R, small: ctx.small, ships: hangar }); if (['ring', 'belt', 'tide'].includes(kind)) fine(now.scene); view.scene = now.scene; view.cam = now.cam; view.place = p; now.step(t); if (old) view.heard.push(['jump1', .4]); old?.free(); ui?.show(p); return p; }, ui = ctx.small ? null : panel(go);
   view.go = go; view.el = ui?.el; go(seed); return view; };
 
 export const wild = {
@@ -22,7 +25,7 @@ export const wild = {
   versions: {
     c1: ['Inside the rings', 'Stone and ice on all sides, and the ring below you. The moons keep the gaps clear.', family('ring', '25', 12, [['spc', 'A', 'craft2'], ['nmb', 'P', 'ship1'], ['spc', 'B', 'ship1']])],
     l1: ['Torn worlds', 'Too close to something heavy. The near side falls faster than the far side, so the world comes apart.', family('tide', '4', 12, [['exu', 'P', 'role1'], ['gfd', 'A', 'ship1'], ['spc', 'B', 'ship2']])],
-    a1: ['Dead lighthouses', 'A dead star turns and its beam sweeps the shell that it threw off. The light needs time, so the beam looks bent.', family('pulsar', '22', 12, [['jsn', 'B', 'ship1'], ['nmb', 'P', 'role3'], ['spc', 'A', 'craft1']])],
+    a1: ['Dead lighthouses', 'A dead star turns and its beam sweeps the shell that it threw off. The light needs time to get there, so the bright spot on the gas runs behind the beam.', family('pulsar', '22', 12, [['jsn', 'B', 'ship1'], ['nmb', 'P', 'role3'], ['spc', 'A', 'craft1']])],
     c2: ['Belts of ice', 'Far from the sun, ice is as hard as rock. Light goes through it.', family('belt', '22', 12, [['spc', 'B', 'ship1'], ['exu', 'P', 'role1'], ['spc', 'A', 'craft2']])],
     l2: ['Two suns', 'One sun eats the other. The gas falls on the path that gravity gives it.', family('pair', '42', 12, [['gfd', 'A', 'ship2'], ['nmb', 'P', 'role2'], ['jsn', 'B', 'ship1']])],
     a2: ['Where light bends', 'A black hole. You see the back of its disc above it, because the light goes round.', family('hole', '53', 12, [['nmb', 'P', 'ship1'], ['jsn', 'B', 'ship1'], ['spc', 'B', 'ship2']])],

@@ -36,3 +36,10 @@ Review (fresh, 2026-12-23): 7 MAJOR, 6 MINOR. All taken. Changes to the plan abo
 - 9: page hook inside sync() of yard.js before it clears sim.changed (jump mode too). 'spill' events return early in
   fleet-draw and are applied at e.t. fleet-draw keeps the records; castaways(t) uses the same formula as the shader.
 - 11: tests also: a torn joint, pods already gone, a turned and moving ship. CODEMAP row.
+
+Result (2026-12-23). Built: spill.js, spill-draw.js; in the fleet battle and the damage films. Three looks by fresh reviewers,
+findings taken, but the changes after look 3 had no new review. fleet-bench --mute --alone --budget, 60 ships: draws 162,
+new programs 0, upload most 997 KB (limit 1024; 958 without the crew). Not measured: FPS on a real laptop without a graphics card.
+Limits: far people are 2.5 to 4 point strokes, hard to see beside a large blast. A held line does not follow the spin of a
+wreck, so it parts after 4 s. The crew count of a ship without AI does not add its extra hands. The boarding rules (battle.js)
+have no 3D view yet, so SpillDraw.act() is not called by the page.

@@ -1,6 +1,6 @@
 // The hold: containers on two sides of a deep shaft, a crane beam, straps, and the small camp of the people who count it all. full: 0 empty, 1 half, 2 full, from the true load of the ship. Plain numbers, no three.js.
-import { S, KIND } from './hub-room-kit.js';
-import { m, reach, print, bolt, grab, loom, cup, scuff, jacket, hang, netBag, fixture, hatch, dress, strap, plant } from './hub-room-things.js';
+import { S } from './hub-room-kit.js';
+import { m, reach, print, loom, cup, scuff, jacket, netBag, fixture, hatch, dress, strap, plant } from './hub-room-things.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const e = 8, H = 5.4, Z0 = -5.6, Z1 = 2.6, C = -1.5, COL = ['#6f7f86', '#7d7a5e', '#5a6b5c', '#8a7440', '#566878', '#77706a'];
 // a container of 2.5 m: frame, pressed sides, doors with bars, marks of its owners. The doors look to +z

@@ -1,6 +1,7 @@
 // Fight, auto or flee: what each one costs before the fight. Pure. The numbers come from small fights with the real rules, not from a table.
 // The rules are those of battle.js: auto() is the crew without its captain, LEAVE_IN the seconds of an escape. odds() and flee() there know no rocks and no hidden parts, so the page runs the same crew in the place of the fight. sample: free to change
-import { match, start, shelter } from './field-battle.js';
+import { match, start, shelter, placeOf } from './field-battle.js';
+import { Melee, shipOrders } from './melee.js';
 import { sight } from './sight.js';
 import { Eyes } from './play-plan.js';
 import { auto, HOLDS, SHIFT, SHIELD, JETS, slugTime } from './battle.js';
@@ -10,11 +11,35 @@ export const NEV = 2.4, HASTE = .15;            // NEV: kg of nevenite for 1,000
 export const autoOrders = (b, see = (v) => v) => { const v = see(sight(b, 0), b), l = auto(v, b.mind[0]).filter((o) => !Array.isArray(o.at) || o.at.length); return b.sides[0].flee ? l : shelter(b, 0, v, l, { calm: true }); }; // it also takes cover, over, under or behind a rock, when it is in need
 // it runs, and defends itself as well as it can alone
 export const fleeOrders = (b, see) => (b.stuck(b.sides[0]) ? autoOrders(b, see) : [...(b.sides[0].flee ? [] : [{ t: 0, do: 'flee' }]), ...autoOrders(b, see).filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'go' && o.do !== 'cut' && o.do !== 'smash' /* a new place would stop the escape */)]); // a ship that cannot jump any more has to fight
+// the line at the order to flee. Nothing when the usual time holds
+export const soon = (b) => (b.leaves(b.sides[0]) < b.leaveIn ? `Hot Folder engine: jump in ${Math.round(b.leaves(b.sides[0]))} s now, ${Math.round(b.leaveIn)} s later. ` : '');
 export const heat = (S) => Math.max(0, (S.T - S.T0) / (S.Tmax - S.T0));
 // what the hop out costs now, in kg
 export const jump = (b, burn = NEV) => { const S = b.sides[0]; return Math.round(burn * S.ship.tonnes / 1000 * (1 + HASTE * b.turns + heat(S))); };
 // one fight to its end, one turn for each next(), so that the page never waits long. how: 'auto' | 'flee'. { good: won, or got away. lost: parts, hot: the most heat on the way }
-export function* trial(id, ships, how, o) { const eyes = new Eyes(), see = (v, b) => eyes.see(v, b), m = match(id, ships, { ...o, style: null, see, sims: false }) /* this crew knows no more than the real one */, b = m.b; let hot = 0; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see), m.enemy]); hot = Math.max(hot, heat(b.sides[0])); yield; } return { good: how === 'flee' ? b.over?.how === 'leaves' && b.over.winner === 1 : b.over?.winner === 0, lost: b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length, hot, kg: jump(b) }; }
+export function* trial(id, ships, how, o = {}) {
+  const eyes = new Eyes(), see = (v, b) => eyes.see(v, b);
+  if (ships.length > 2) {
+    const P = placeOf(id), teams = id?.teams || o.teams || P.teams || P.team || ships.map((_, k) => (k === 0 ? 0 : 1)), come = id?.come || o.come || P.come || null;
+    const sk0 = Array.isArray(o.skill) ? o.skill[0] : (o.skill ?? .7), sk1 = Array.isArray(o.skill) ? (o.skill[1] ?? .6) : .6;
+    const at = o.at && o.at.length >= ships.length ? o.at : P.at;
+    const b = new Melee(ships, { seed: o.seed, at, teams, ...(come && { come }), rocks: P.rocks, sheet: P.sheet, clouds: P.clouds, mines: P.mines, sun: P.sun, yaw: P.yaw, sims: false, skill: ships.map((_, k) => (k === 0 ? sk0 : sk1)) /* as in show-field.js: only the ship of the player has the skill of the player */, ...(P.jump && { leave: P.jump[0], bare: P.jump[1] }), ...(P.quick && { quick: P.quick }) });
+    let hot = 0;
+    for (let n = 0; n < 30 && !b.over; n++) {
+      const orders = b.sides.map((S, k) => {
+        if (S.end || !b.arrived(S)) return [];
+        if (k === 0) return how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see);
+        return shipOrders(b, k, { style: 'full', cover: b.rocks.bodies.length ? 'peek' : null }).orders;
+      });
+      b.turn(orders);
+      hot = Math.max(hot, heat(b.sides[0]));
+      yield;
+    }
+    const fled = !!(b.sides[0].flee && (b.sides[0].end?.how === 'leaves' || (b.over?.how === 'leaves' && b.over?.winner !== teams[0])));
+    return { good: how === 'flee' ? fled : b.over?.winner === teams[0], lost: b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length, hot, kg: jump(b) };
+  }
+  const m = match(id, ships, { ...o, style: null, see, sims: false }) /* this crew knows no more than the real one */, b = m.b; let hot = 0; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see), m.enemy]); hot = Math.max(hot, heat(b.sides[0])); yield; } return { good: how === 'flee' ? b.over?.how === 'leaves' && b.over.winner === 1 : b.over?.winner === 0, lost: b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length, hot, kg: jump(b) };
+}
 export const turns = (g) => { let q; do q = g.next(); while (!q.done); return q.value; }; // the whole fight at once
 // law: Wilson interval, 80%. A few fights give a wide range, and the screen shows the range
 export const range = (k, n) => { if (!n) return [0, 1]; const z = 1.28, p = k / n, d = 1 + z * z / n, c = p + z * z / 2 / n, w = z * Math.sqrt(p * (1 - p) / n + z * z / 4 / n / n); return [Math.max(0, (c - w) / d), Math.min(1, (c + w) / d)]; };

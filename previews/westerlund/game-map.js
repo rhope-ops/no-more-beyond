@@ -8,6 +8,7 @@ import { starSystem, radius, nature, hexes, CLASS, share } from './game-stars.js
 import { sight, facts } from './game-sight.js';
 import supply from './join-supply.js';
 import { EDGE, hexAt, centre, content, scene, seenAs, chart, isHex, real, WORD, fieldOf, bodyOf, apart, hidden, flat, round, open, outside, deep, free, sun, placesAt, parse } from './game-hex.js';
+import { looksOf, skyAt, skyOf } from './sky-of.js';
 import { rel } from './game-core.js';
 import { linked } from './game-gates.js';
 export { EDGE };
@@ -27,7 +28,7 @@ export const byName = (w, name) => Object.keys(w.places).find((p) => w.places[p]
 export const nearest = (w, k) => { let best = null, low = Infinity; const f = fieldOf(k); for (const id in w.places) { if (fieldOf(w.places[id].hex) !== f || w.places[id].tags.includes('state:hidden')) continue; const d = apart(w.places[id].hex, k); if (d < low) { low = d; best = id; } } return best; };
 
 // how bad a field is, 0 to 1: enemies of the player that hold places there, fights, dust, and nobody to help
-export function danger(w, f, me = 'me') { const L = Object.entries(w.places).filter(([, p]) => fieldOf(p.hex) === f && !p.tags.includes('state:hidden')), front = w.sys.war?.front || {}; let n = L.some(([, p]) => p.own) ? 0 : .12; for (const [id, p] of L) { const s = w.standing[p.own < me ? `${p.own}|${me}` : `${me}|${p.own}`] || 0; if (p.own && s < -40) n += .4; else if (p.own && s > 15) n -= .12; if (front[id]) n += .2; n += (p.dust || 0) * .1; } return Math.max(0, Math.min(1, n)); }
+export function danger(w, f, me = 'me') { const L = []; for (const id in w.places) { const p = w.places[id]; if (fieldOf(p.hex) === f && !p.tags.includes('state:hidden')) L.push([id, p]); } const front = w.sys.war?.front || {}; let n = L.some(([, p]) => p.own) ? 0 : .12; for (const [id, p] of L) { const s = w.standing[p.own < me ? `${p.own}|${me}` : `${me}|${p.own}`] || 0; if (p.own && s < -40) n += .4; else if (p.own && s > 15) n -= .12; if (front[id]) n += .2; n += (p.dust || 0) * .1; } return Math.max(0, Math.min(1, n)); }
 
 const seen = (w, k) => placesAt(w, k).filter((p) => !hidden(w.places[p]));
 const lets = (w, p) => !!p?.own && (p.own === 'free' || p.own === w.me.faction || !['war', 'cold'].includes(rel(w, 'me', p.own))); // a station that lets the player in has a beacon: the Folder engine can end its jump there
@@ -82,8 +83,10 @@ export default {
     // what the player sees around a hex: the facts for the sky, the light and the words, without what is not known
     sight: (w, my, { key }) => sight(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null }),
     way: (w, my, { ship, to }) => way(w, w.ships[ship], to), days: (w, my, { from, to }) => { const q = way(w, { hull: 'exu-P-role1', at: from }, to); return q.no ? (hexAt(w, from) === hexAt(w, to) ? 0 : null) : q.days; },
+    // the same, with how all of it looks (sky-of.js). looks: of each body of one star system
+    sky: (w, my, { key }) => skyAt(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null }), looks: (w, my, { y }) => looksOf(w, y),
     system: (w, my, { y }) => (w.systems[y] ? look(w, y) : null),
-    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), sky: (({ body, ring, star }) => ({ body, ring, star }))(sight(w, `${f}:${radius(B)},0`)), hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
+    field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), sky: { ...skyOf(w, `${f}:${radius(B)},0`), sight: null } /* the facts of that hex are not for the player */, hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
   view: (w) => look(w, parse(hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? `${Object.keys(w.systems)[0]}.o:0,0`).y),
 };
 // one star system for the screen. Its bodies and places everybody can read on a chart

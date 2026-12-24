@@ -2,6 +2,7 @@
 // Same jobs and signatures as the other fleets in arms.js. fleet-xft.js names them for the labels, because nobody can read them.
 import { M } from './kit.js';
 import { ARMS, spare } from './arms.js';
+import { hash, tint } from './draft.js';
 const Q = Math.PI / 2;
 export const ST = [.92, .3, 0, 4], SK = [.22, .72, 0, 4], DK = [.7, .3, 0, 0]; // dull grown stone (rough enough that the shader draws no veins), smooth skin, the dark inside
 export const lit = (e) => [.7, 0, e, 0];                                        // faint light: brighter at a flat angle, never a lamp
@@ -17,7 +18,9 @@ export const post = (k, x, y, z, r, h, col = 'hull', o = {}) => {
   for (let j = 0; j < n; j++) { const s = P(r, 0, j), t = P(r, 0, j + 1), S = P(w, low, j), U = P(w, low, j + 1), A = P(w - b, h, j), B = P(w - b, h, j + 1); k.quad(s, S, U, t, c, m); k.quad(S, A, B, U, c, m); T.push(A); }
   for (let j = 1; j < n - 1; j++) k.tri(T[0], T[j + 1], T[j], c, m); };
 // one plate of a column: four points with drawn-in sides, wider at the front, so that each plate laps over the next like a scale. No back face: the plate behind covers it
-export const slab = (k, x0, x1, R, rot, col, mat = ST, back = true) => { const c = k.c(col), P = (x, j, g) => { const a = rot + (j + 1) / 8 * Q * 4, q = R * g * (j % 2 ? .93 : Math.SQRT2 * .98); return new k.V(x, Math.cos(a) * q, Math.sin(a) * q); }, m = new k.V(x1, 0, 0), b = new k.V(x0, 0, 0); for (let j = 0; j < 8; j++) { k.quad(P(x0, j, .86), P(x0, j + 1, .86), P(x1, j + 1, 1), P(x1, j, 1), c, mat); k.tri(m, P(x1, j, 1), P(x1, j + 1, 1), c, mat); if (back) k.tri(b, P(x0, j + 1, .86), P(x0, j, .86), c, mat); } };
+// draft: a plate that grew is uneven. Some corners are short or broken off. The root is dark and the edge has its own tone, so that a stack does not look like a pack of cards
+const grownEdge = (x, rot, j) => { const i = Math.round(x * 50) + Math.round(rot * 90), h = hash(i, j, 1); return j % 2 ? .82 + .2 * h : h < .12 ? .74 : .86 + .15 * h; };
+export const slab = (k, x0, x1, R, rot, col, mat = ST, back = true) => { const c = k.c(col), P = (x, j, g) => { const a = rot + (j + 1) / 8 * Q * 4, q = R * g * (j % 2 ? .93 : Math.SQRT2 * .98) * (k.draft ? grownEdge(x1, rot, j % 8) : 1); return new k.V(x, Math.cos(a) * q, Math.sin(a) * q); }, m = new k.V(x1, 0, 0), b = new k.V(x0, 0, 0); if (k.draft) { const root = c.map((v) => v * .28), tip = (j) => { const f = .55 + .75 * hash(Math.round(x1 * 50), j % 8, 4); return c.map((v) => v * f); }; for (let j = 0; j < 8; j++) { const A = tip(j), B = tip(j + 1); tint(k, [P(x0, j, .86), P(x0, j + 1, .86), P(x1, j + 1, 1), P(x1, j, 1)], [root, root, B, A], mat); tint(k, [m, P(x1, j, 1), P(x1, j + 1, 1)], [root, A, B], mat); if (back) tint(k, [b, P(x0, j + 1, .86), P(x0, j, .86)], [root, root, root], mat); } return; } for (let j = 0; j < 8; j++) { k.quad(P(x0, j, .86), P(x0, j + 1, .86), P(x1, j + 1, 1), P(x1, j, 1), c, mat); k.tri(m, P(x1, j, 1), P(x1, j + 1, 1), c, mat); if (back) k.tri(b, P(x0, j + 1, .86), P(x0, j, .86), c, mat); } };
 const front = (k, x, fn) => k.at(x, 0, 0, fn, 0, 0, -Q);
 
 ARMS.xft = spare({
