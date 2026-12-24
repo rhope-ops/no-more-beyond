@@ -10,6 +10,7 @@ import { load, toShip } from './ship-rules.js';
 import { ROT } from './game-war.js';
 import { tankOf } from './join-supply.js';
 import { gather } from './play-world.js';
+import { enemyProfile, strengthSign, startDistance } from './danger.js';
 import { left } from './space.js';
 // every number is a sample
 export const HOLD = [3e5, 3e6, 2e7, 5e7], TANK = [260, 1500, 6000, 9000];  // kg by size of the ship: goods, and nevenite in its own vault
@@ -171,6 +172,17 @@ export default {
   view(w, my) {
     const s = mine(w), at = s?.at ?? null, o = { at, credits: w.money.me || 0, faction: w.me.faction, hex: s ? hexAt(w, w.me.ship) : null, space: !!s?.at && !w.places[s.at], find: my.find && { what: my.find, ...FIND[my.find] }, trip: my.trip && { ...my.trip }, gate: my.gate && { ...my.gate, high: my.gate.ok ? my.gate.toll : my.gate.toll || SHUT * 2500 }, owe: Object.values(tolls(w, my)).reduce((a, b) => a + b, 0), meet: null, ship: null, log: my.log, won: my.won, lost: my.lost, standing: Object.fromEntries([...Object.keys(NAMES), 'free'].map((f) => [f, { n: w.standing[f < 'me' ? `${f}|me` : `me|${f}`] || 0, rel: rel(w, 'me', f) }])) };
     if (s) o.ship = { id: w.me.ship, name: nameOf(s), hull: s.hull, size: cls(s), wear: s.wear, crew: s.crew, hold: { ...s.hold }, room: room(s), tank: TANK[cls(s)], burn: burn(s), repair: fixed(w), lack: Math.max(0, full(s) - s.crew), stuck: s.wear >= .95 || (s.hold.nevenite || 0) < burn(s) }; if (at) o.here = { welcome: welcome(w, at), mine: Object.entries(w.ships).filter(([id, q]) => q.own === 'me' && q.at === at && id !== w.me.ship && q.state !== 'wreck').map(([id, q]) => ({ id, name: nameOf(q), state: q.state, hull: q.hull, gone: q.gone || [], hold: { ...q.hold } })), rots: Object.fromEntries(Object.entries(w.ships).filter(([id, q]) => q.state === 'wreck' && q.own !== 'me' && q.at != null && hexAt(w, id) === o.hex).map(([id, q]) => [id, Math.max(0, ROT - (w.day - q.since))])), own: w.places[at]?.own ?? null, ships: Object.entries(w.ships).filter(([id, q]) => q.own !== 'me' && (q.at === at && (w.places[at] || q.own !== 'pir' || q.state === 'wreck') || q.at == null && near(w, id))).sort(([a, p], [b, q]) => wanted(w, b) - wanted(w, a) || (q.at == null) - (p.at == null)).slice(0, 24).map(([id, q]) => ({ id, comes: q.at == null ? q.due - w.day : 0, size: cls(q), hull: q.hull, own: q.own, wreck: q.state === 'wreck', name: nameOf(q) })) };
-    if (my.meet) { const q = w.ships[my.meet.ship]; o.meet = { ...my.meet, name: q ? nameOf(q) : 'A ship', hull: q?.hull ?? null, who: NAMES[my.meet.f] || 'Pirates', leaves: burn(s) }; } if (at) o.ways = Object.fromEntries(Object.keys(w.places).filter((p) => p !== at && !w.places[p].tags.includes('state:hidden')).map((p) => { const q = way(w, s, p); return [p, q.no ? { no: q.no } : { hops: q.hops, days: q.days, kg: q.kg, gate: q.gate, danger: q.danger, gates: q.gates?.length || 0, can: q.kg <= (s.hold.nevenite || 0), stops: q.stops.map((k) => k.pos) }]; })); return o;
+    if (my.meet) { const q = w.ships[my.meet.ship], prof = q ? enemyProfile(w, my.meet.ship, my.meet.at) : null, sg = q && prof ? strengthSign(s, q, prof) : null; o.meet = { ...my.meet, name: q ? nameOf(q) : 'A ship', hull: q?.hull ?? null, who: NAMES[my.meet.f] || 'Pirates', leaves: burn(s), ...(sg && { sign: sg.sign, signWhy: sg.why, zone: prof.zone }) }; } if (at) o.ways = Object.fromEntries(Object.keys(w.places).filter((p) => p !== at && !w.places[p].tags.includes('state:hidden')).map((p) => { const q = way(w, s, p); return [p, q.no ? { no: q.no } : { hops: q.hops, days: q.days, kg: q.kg, gate: q.gate, danger: q.danger, gates: q.gates?.length || 0, can: q.kg <= (s.hold.nevenite || 0), stops: q.stops.map((k) => k.pos) }]; })); return o;
+  },
+  fight(w, my, x, setup) {
+    const foes = {};
+    for (const q of setup.sides[1] || []) foes[q.id] = enemyProfile(w, q.id, setup.place);
+    const meShip = w.ships[setup.sides[0]?.[0]?.id];
+    const foeShip = w.ships[setup.sides[1]?.[0]?.id];
+    const firstProf = foeShip ? foes[setup.sides[1][0].id] : null;
+    const h = hexAt(w, setup.place);
+    const start = meShip && foeShip ? startDistance(meShip, foeShip, setup.place, { seed: setup.seed, dust: !!w.hexes?.[h]?.dust }) : null;
+    const sign = meShip && foeShip && firstProf ? strengthSign(meShip, foeShip, firstProf) : null;
+    setup.danger = { foes, start, sign };
   },
 };

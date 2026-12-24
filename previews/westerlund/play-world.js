@@ -55,8 +55,8 @@ export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   }
   return { sides: [own, foe], late, place };
 }
-// THE SWITCH for the strength of the enemies in a fight of the world. true: level 1 and the weak arms of ARMS (game-arena.js), so that the first ship has a chance. A temporary step (the coordinator, 2026-12-23), until the common balance pass. false: the true level and the usual arms
-export const SOFT_ENEMIES = true;
+// TEST OPTION ONLY: default is now false (replaced by danger.js profile by class & place).
+export const SOFT_ENEMIES = false;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), spread = (parts, wear) => (wear > 0 ? parts.map((p) => (p.kind === 'none' ? p : { ...p, worn: wear * HURT })) : parts.map((p) => ({ ...p })));
 export function fighter(S, { soft = SOFT_ENEMIES && S.own !== 'me' /* a hull that the player took keeps its strength */ } = {}) {
@@ -82,11 +82,44 @@ export function kept(E, S) {
 export function more(E, S) { const d = (S.wear || 0) - E.wear; if (d <= 1e-9) return E; const by = new Map(E.parts); return { ...E, wear: S.wear, parts: fighter({ ...S, wear: 0 }).parts.flatMap((p, i) => { const h = by.get(i) || 0; return p.kind === 'none' ? [] : [[i, h >= 1 ? 1 : r3(Math.min(.99, h + d * HURT))]]; }) }; }
 export const fits = (E, S) => E.hull === S.hull && E.mods === JSON.stringify(S.mods || []); // a refit or another hull gives other parts
 export const apply = (ship, l) => { const by = new Map(l); return { ...ship, parts: ship.parts.map(({ worn, ...q }, i) => { void worn; return by.has(i) ? { ...q, worn: by.get(i) } : q; }) }; };
+function applyProfile(ship, prof, shareK, soft) {
+  if (soft || !prof) return ship;
+  let out = { ...ship, level: prof.level ?? ship.level ?? 1 };
+  if (prof.wear > (ship.wear || 0)) out = { ...out, wear: prof.wear, parts: spread(out.parts, prof.wear) };
+  if (prof.mass < 1) out = tame(out, prof.mass * shareK, true);
+  return out;
+}
+function applyStartDist(place, start, teams) {
+  if (!start?.d || !Array.isArray(place?.at) || place.at.length < 2) return;
+  const x0 = place.at[0][0], firstFoe = teams ? teams.findIndex((t) => t !== 0) : 1;
+  if (firstFoe < 1 || !place.at[firstFoe]) return;
+  const cur = Math.abs(place.at[firstFoe][0] - x0);
+  if (!(cur > 100)) return;
+  const dx = (start.d - cur) * Math.sign(place.at[firstFoe][0] - x0 || 1);
+  if (Math.abs(dx) < 50) return;
+  const movedFoes = [];
+  place.at = place.at.map((pos, k) => {
+    const isFoe = teams ? teams[k] !== 0 : k === 1;
+    if (!isFoe || !Array.isArray(pos)) return pos;
+    movedFoes.push(pos);
+    return pos.length > 2 ? [pos[0] + dx, pos[1], pos[2]] : [pos[0] + dx, pos[1]];
+  });
+  if (Array.isArray(place.rocks) && movedFoes.length) {
+    place.rocks = place.rocks.map((rk) => {
+      if (!rk?.balls?.length) return rk;
+      const near = movedFoes.some((mp) => rk.balls.some(([bx, , bz]) => Math.hypot(bx - mp[0], bz - mp[1]) < 1200));
+      if (!near) return rk;
+      return { ...rk, balls: rk.balls.map(([bx, by, bz, br]) => [bx + dx, by, bz, br]) };
+    });
+  }
+  place.startNote = start.reason;
+}
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
   const late = Array.isArray(setup.late) ? setup.late.filter((q) => q?.ship) : [];
   const total = setup.sides.reduce((n, l) => n + l.length, 0) + late.length;
+  const dangerInfo = !soft ? setup.danger : null;
   if (total > 2) {
     const maxFoes = setup.sides[0].length + 2;
     const foeEntries = setup.sides[1].length > maxFoes ? setup.sides[1].slice(0, maxFoes) : setup.sides[1];
@@ -96,18 +129,31 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
     const place = arena(arenaSetup, owns, foes);
     if (arenaSetup !== setup && arenaSetup.at) setup.at = arenaSetup.at;
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
+    const shareK = foes.length > 0 ? Math.min(1, owns.length / foes.length) : 1;
     const perFoeMass = soft && foes.length > 0 ? place.mass * (owns.length / foes.length) : place.mass;
-    const tamedFoes = foes.map((f) => tame(f, perFoeMass, soft));
+    const tamedFoes = foes.map((f, i) => {
+      if (soft) return tame(f, perFoeMass, true);
+      const id = foeEntries[i]?.id;
+      return applyProfile(f, dangerInfo?.foes?.[id], shareK, false);
+    });
     const lateShips = late.map((q) => {
       const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team !== 0 && soft });
-      return q.team === 0 ? s : tame(s, perFoeMass, soft);
+      if (q.team === 0) return s;
+      return soft ? tame(s, perFoeMass, true) : applyProfile(s, dangerInfo?.foes?.[q.id], shareK, false);
     });
     const all = [...owns, ...tamedFoes, ...lateShips];
     const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1), ...late.map((q) => q.team ?? 0)];
     const come = late.length ? [...owns.map(() => null), ...tamedFoes.map(() => null), ...late.map((q) => q.come || null)] : null;
+    if (dangerInfo?.start) applyStartDist(place, dangerInfo.start, teams);
+    if (dangerInfo?.sign) place.dangerSign = dangerInfo.sign;
     return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams, ...(come && { come }) };
   }
-  const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship))), place = arena(setup, own, enemy); if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] }; return { place, own, foe: tame(enemy, place.mass, soft) };
+  const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(setup, own, enemy);
+  if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
+  const foeOut = soft ? tame(enemy, place.mass, true) : applyProfile(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, false);
+  if (dangerInfo?.start) applyStartDist(place, dangerInfo.start, null);
+  if (dangerInfo?.sign) place.dangerSign = dangerInfo.sign;
+  return { place, own, foe: foeOut };
 }
 // all that the world hears: the result, what each system reads in the battle, and the nevenite of an escape, as the screen said it
 export function told(b, setup, was, systems) {

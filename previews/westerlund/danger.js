@@ -3,8 +3,26 @@
 import { chance, might } from './intel.js';
 import { STRENGTH } from './strength.js';
 import { HULLS, NAMES } from './intel-data.js';
-import { hexAt, fieldOf } from './game-hex.js';
+import { hexAt, fieldOf, apart } from './game-hex.js';
 import { rel } from './game-core.js';
+
+// Sample numbers for AG-B5 / B10: enemy strength by class (who) and zone (where), plus start distance bands.
+export const DANGER = {
+  portDist: 3,
+  borderDist: 10,
+  profile: {
+    deserter: { port: { level: 1, mass: .22, wear: .35 }, border: { level: 1, mass: .35, wear: .22 }, deep: { level: 2, mass: .50, wear: .12 } },
+    pirate:   { port: { level: 1, mass: .28, wear: .25 }, border: { level: 2, mass: .55, wear: .12 }, deep: { level: 2, mass: .80, wear: .05 } },
+    patrol:   { port: { level: 2, mass: 1.0, wear: .00 }, border: { level: 2, mass: 1.0, wear: .00 }, deep: { level: 3, mass: 1.0, wear: .00 } },
+    war:      { port: { level: 3, mass: 1.0, wear: .00 }, border: { level: 3, mass: 1.0, wear: .00 }, deep: { level: 3, mass: 1.0, wear: .00 } },
+    xeno:     { port: { level: 4, mass: 1.0, wear: .00 }, border: { level: 4, mass: 1.0, wear: .00 }, deep: { level: 4, mass: 1.0, wear: .00 } },
+  },
+  dist: {
+    me: [20000, 26000],
+    both: [14000, 17000],
+    foe: [9000, 12000],
+  },
+};
 
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0);
 const toEntry = (w, id) => {
@@ -121,4 +139,84 @@ export function danger(w, from, to, ships = null, { me = 'me' } = {}) {
       ? 'Even or risky; bring escorts or refuel first.'
       : 'Dangerous; avoid this route or bring a stronger fleet.';
   return { odds: worst.odds, worst, why, advice, threats };
+}
+
+const hash32 = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ (h >>> 13)) >>> 0; };
+const frac = (seed) => (hash32(seed) % 10000) / 10000;
+
+export function zoneOf(w, place) {
+  const h = w.places?.[place]?.hex || hexAt(w, place);
+  if (!h) return 'deep';
+  let best = Infinity;
+  for (const [pid, P] of Object.entries(w.places || {})) {
+    if (!P || !P.hex || (P.kind !== 'capital' && P.kind !== 'station') || P.own === 'free' || P.tags?.includes('state:hidden')) continue;
+    const d = apart(h, P.hex);
+    if (d < best) best = d;
+  }
+  if (best <= DANGER.portDist) return 'port';
+  if (best <= DANGER.borderDist) return 'border';
+  return 'deep';
+}
+
+export function classOf(w, foeId) {
+  const S = w.ships?.[foeId];
+  if (!S) return 'pirate';
+  if (S.own === 'xft') return 'xeno';
+  if (S.own === 'pir') {
+    const groups = w.sys?.pirates?.P?.groups || [];
+    const g = groups.find((q) => !q.over && (q.ships || []).some((e) => (typeof e === 'string' ? e : e.id) === foeId));
+    if ((g && (g.ships?.length || 0) <= 1) || (S.wear || 0) >= .25) return 'deserter';
+    return 'pirate';
+  }
+  const fleets = w.sys?.war?.fleets || {};
+  for (const fl of Object.values(fleets)) {
+    if (fl && (fl.ships || []).includes(foeId) && ['raid', 'attack', 'siege', 'host'].includes(fl.task)) return 'war';
+  }
+  return 'patrol';
+}
+
+export function enemyProfile(w, foeId, place) {
+  const cls = classOf(w, foeId);
+  const zone = zoneOf(w, place);
+  const p = DANGER.profile[cls]?.[zone] || DANGER.profile.pirate.border;
+  const label = { deserter: 'deserter', pirate: 'pirate raider', patrol: 'faction patrol', war: 'war fleet', xeno: 'Xenoform' }[cls];
+  const where = { port: 'near port', border: 'in border space', deep: 'in deep space' }[zone];
+  return { cls, zone, level: p.level, mass: p.mass, wear: p.wear, label, where };
+}
+
+// Sensor-gated sign of enemy strength shown before the choice. Does not leak exact hidden stats.
+export function strengthSign(ownShip, foeShip, profile, { sensorQuality = 0.7 } = {}) {
+  const ownSize = ownShip ? (HULLS[ownShip.hull]?.cls ?? ownShip.cls ?? 0) : 0;
+  const foeSize = foeShip ? (HULLS[foeShip.hull]?.cls ?? foeShip.cls ?? 0) : 0;
+  const ownWear = ownShip?.wear || 0;
+  const foeWear = Math.max(foeShip?.wear || 0, profile?.wear || 0);
+  const ownPower = (1 + ownSize * 1.4) * (1 - ownWear * .5);
+  const foeMass = profile?.mass ?? 1;
+  const foeLevel = profile?.level ?? 2;
+  const levelK = foeLevel >= 4 ? 5 : 1 + (foeLevel - 1) * .22;
+  const rawRatio = ((1 + foeSize * 1.4) * (0.35 + 1.9 * foeMass) * levelK * (1 - foeWear * .4)) / Math.max(.2, ownPower);
+  // Sensor uncertainty: lower sensor quality blurs boundary slightly in the wording without inventing fake threats
+  const ratio = Math.round(rawRatio * (sensorQuality >= .8 ? 20 : 10)) / (sensorQuality >= .8 ? 20 : 10);
+  const sign = ratio > 2.0 ? 'Overwhelming' : ratio > 1.25 ? 'Dangerous' : ratio >= .75 ? 'Well matched' : 'Worn and light';
+  const bits = [];
+  if (profile?.where) bits.push(profile.where);
+  if (profile?.label) bits.push(profile.label);
+  if (foeWear >= .2) bits.push('worn hull');
+  else if (foeMass <= .35) bits.push('lightly armed');
+  else if (foeMass >= .95 && (profile?.cls === 'patrol' || profile?.cls === 'war')) bits.push('full strength');
+  return { sign, why: bits.join(', '), band: ratio > 2.0 ? 'over' : ratio > 1.25 ? 'high' : ratio >= .75 ? 'even' : 'low' };
+}
+
+// Start distance from who saw whom first (sensors, size, heat/low-gas, dust/cover).
+export function startDistance(ownShip, foeShip, place, { seed = 1, dust = false, rocks = 0 } = {}) {
+  const ownSize = ownShip ? (HULLS[ownShip.hull]?.cls ?? ownShip.cls ?? 0) : 0;
+  const foeSize = foeShip ? (HULLS[foeShip.hull]?.cls ?? foeShip.cls ?? 0) : 0;
+  const ownSight = 1 + (ownShip?.mods?.some((m) => /sensor/i.test(m)) ? .35 : 0) + foeSize * .35 + (foeShip?.hold?.gas <= 0 ? .2 : 0) - (dust ? .3 : 0) - (rocks > 3 ? .15 : 0);
+  const foeSight = 1 + (foeShip?.mods?.some((m) => /sensor/i.test(m)) ? .35 : 0) + ownSize * .35 + (ownShip?.hold?.gas <= 0 ? .2 : 0) - (dust ? .3 : 0) - (rocks > 3 ? .15 : 0);
+  const diff = ownSight - foeSight;
+  const first = diff > .2 ? 'me' : diff < -.2 ? 'foe' : 'both';
+  const [lo, hi] = DANGER.dist[first];
+  const d = Math.round(lo + (hi - lo) * frac(`dist/${seed}/${place}/${ownShip?.id || 'a'}/${foeShip?.id || 'b'}`));
+  const reason = first === 'me' ? 'you saw them first' : first === 'foe' ? 'they saw you first' : 'spotted at the same time';
+  return { d, first, reason };
 }
