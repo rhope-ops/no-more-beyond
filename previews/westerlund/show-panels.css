@@ -179,3 +179,16 @@
 .sp.cb.l2 .m-cells{--u:32px}
 .sp.cb.l1 td{padding:6px 8px}.sp.cb.c3 article{padding-top:16px}.sp.cb.c3 .to{margin:4px 0 8px}
 .sp-a .tl-d,.sp.cb.c2 .tl-d{max-width:var(--w)}
+
+/* the ships that you see in a fight of more than two: click one to aim at it (show-field.js) */
+.fd [data-role=ships-list]{position:absolute;left:60px;top:366px;width:372px;display:grid;gap:8px}
+.fd.film [data-role=ships-list],.fd.done [data-role=ships-list],.fd.brief [data-role=ships-list]{display:none}
+.fd [data-role=ships-list] button{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;padding:9px 14px;border:0;border-left:3px solid #55636c;background:#0a1218d9;color:#c6cbcd;font:500 22px "Barlow Semi Condensed",Barlow,sans-serif;text-align:left;cursor:pointer}
+.fd [data-role=ships-list] button.on{border-left-color:#e8e6df;background:#1b2a34e6;color:#fff}
+.fd [data-role=ships-list] b{font-weight:500}.fd [data-role=ships-list] em{font-style:normal;color:#a9b4ba}.fd [data-role=ships-list] span{grid-column:1/-1;font-size:18px;color:#a9b4ba}
+.fd [data-role=ships-list]:has(button:nth-child(5)){gap:3px;max-height:262px;overflow-y:auto;scrollbar-width:thin}.fd [data-role=ships-list]:has(button:nth-child(5)) button{padding:3px 14px;line-height:1.05}
+/* the captains of your other ships: what each one does, and at whom it shoots */
+.fd [data-role=captain-orders]{position:absolute;right:60px;top:346px;width:420px;display:grid;gap:8px;font:500 18px "Barlow Semi Condensed",Barlow,sans-serif;color:#a9b4ba}
+.fd.film [data-role=captain-orders],.fd.done [data-role=captain-orders],.fd.brief [data-role=captain-orders]{display:none}
+.fd [data-role=captain-orders] div{padding:9px 14px;background:#0a1218d9}.fd [data-role=captain-orders] b{font-weight:500;color:#c6cbcd}
+.fd [data-role=captain-orders] button{padding:3px 8px;border:0;background:#1b2a34e6;color:#c6cbcd;font:inherit;cursor:pointer}

@@ -1,6 +1,7 @@
 // The fight: one duel in turns of 10 s, playable. The rules are in field-battle.js (battle.js with places, rocks and sight). This file joins them to the stage (show-field-kit.js) and to the panel (show-field-view.js).
 // The page plays the turn while the rules calculate it, tick by tick. The other captain plans with plan() and the habit of its faction, from what its own ship can see.
 import { Film, Stage, V } from './show-field-kit.js';
+import { Ghost } from './show-field-sight.js';
 import { Panel } from './show-field-view.js';
 import { match, outfit, placeOf, options, toll } from './field-battle.js';
 import { Melee, shipOrders, fightDanger } from './melee.js';
@@ -33,16 +34,20 @@ const HIGH = 100, MOVES = { hold: 'Stay', hide: 'Hide', out: 'Step out', over: '
 // plain ship data from the model on the page, so the rules hit what you see
 const hull = (id, name, u) => shipFrom({ id, name, fleet: u.spec.fleet, len: u.len, mods: u.spec.units.flatMap((q, i) => q.mods.map((m, k) => ({ name: m.m.name, p: [m.m.p.x, m.m.p.y, m.m.p.z], r: m.m.r, sim: [i, k] }))), folder: u.marks.folder, spec: u.spec });
 
+// the next ship in the picture: 0 the player's, enemy: the one that the player aims at, -1: no change. who: the ship that it shows now, hold: s that it shows it. want: something breaks there, out and come: a shot is about to land there or here
+export const cutTo = (who, enemy, hold, want, seen, out, come) => (want && seen && hold > .5 ? enemy : hold < 1.7 ? -1 : out && who === 0 && seen ? enemy : come && who !== 0 ? 0 : hold > 3 ? (seen && who === 0 ? enemy : 0) : -1);
+
 class Fight {
   constructor(ctx, id, own = null) { Object.assign(this, { ctx, id, own, place: placeOf(id), mode: 'plan', idle: 0, touched: false, games: 0, clock: 0, acc: 0, hold: 0, who: 0, lines: [], sel: 0, last: 0, stamp: 0, cost: { rules: [], frame: [] } }); this.ear = new FightEar(); this.film = new Film(ctx, { sky: this.place.sky, sun: 1.05, fill: 1.15, fov: 38 }); }
   async load() {
     const names = {}; for (const [f, l, k] of this.place.ships.map((s) => s.split('-'))) { const G = f === 'own' ? this.own.G : this.place.lend?.[this.film.ships.length]; if (G) { this.film.lend(G); continue; } await this.film.ship(f, l, k); names[`${f}-${l}-${k}`] = (await (l === 'P' ? import(`./new-${f}.js`) : import(`./fleet-${f}.js`))).models[l][k][0]; await pause(); }
-    this.hulls = Object.fromEntries(this.place.ships.map((s, k) => [s, s === 'own' ? this.own.ship : this.place.lend?.[k] ? this.place.ready[k] : hull(s, names[s], this.film.ships[k].u)])); if (this.place.ready) this.place.ready = this.place.ready.map((q, k) => (this.place.lend[k] ? q : pictured(q, this.hulls[this.place.ships[k]]))); this.stage = new Stage(this.film, this.film.ships); if (this.film.ships.length > 2) this.wrapStage(); await pause(); this.film.ice = !!this.place.ice; this.film.near = this.place.near; this.film.kind = this.place.kind; this.film.wrecks = []; for (const q of this.place.rocks) if (q.thin) { const n = q.balls.length >> 1; /* two halves of a hull lie end to end, so a cut can part them */ for (const [l, side] of [[q.balls.slice(0, n), 1], [q.balls.slice(n), -1]]) { const a = l[0], z = l.at(-1), w = await this.film.extra('spc', 'B', 'ship2', { burn: 0 }); w.g.rotation.set(1.1 * side, -Math.atan2(z[2] - a[2], z[0] - a[0]) + (side < 0 ? Math.PI : 0), 0, 'YXZ'); { const s = (Math.hypot(z[0] - a[0], z[2] - a[2]) + a[3]) / w.len, fat = Math.max(s, a[3] / 75); w.g.scale.set(s, fat, fat); } /* as thick as the rule says that it hides */ w.burn?.(0, 0); this.char(w); this.film.wrecks.push(w.g); await pause(); } } this.panel = new Panel((a, x) => this.act(a, x), this.place.rocks.length > 0 || !!this.place.clouds, this.place.look); this.begin();
+    this.hulls = Object.fromEntries(this.place.ships.map((s, k) => [s, s === 'own' ? this.own.ship : this.place.lend?.[k] ? this.place.ready[k] : hull(s, names[s], this.film.ships[k].u)])); if (this.place.ready) this.place.ready = this.place.ready.map((q, k) => (this.place.lend[k] ? q : pictured(q, this.hulls[this.place.ships[k]]))); this.stage = new Stage(this.film, this.film.ships); await pause(); this.film.ice = !!this.place.ice; this.film.near = this.place.near; this.film.kind = this.place.kind; this.film.wrecks = []; for (const q of this.place.rocks) if (q.thin) { const n = q.balls.length >> 1; /* two halves of a hull lie end to end, so a cut can part them */ for (const [l, side] of [[q.balls.slice(0, n), 1], [q.balls.slice(n), -1]]) { const a = l[0], z = l.at(-1), w = await this.film.extra('spc', 'B', 'ship2', { burn: 0 }); w.g.rotation.set(1.1 * side, -Math.atan2(z[2] - a[2], z[0] - a[0]) + (side < 0 ? Math.PI : 0), 0, 'YXZ'); { const s = (Math.hypot(z[0] - a[0], z[2] - a[2]) + a[3]) / w.len, fat = Math.max(s, a[3] / 75); w.g.scale.set(s, fat, fat); } /* as thick as the rule says that it hides */ w.burn?.(0, 0); this.char(w); this.film.wrecks.push(w.g); await pause(); } } this.panel = new Panel((a, x) => this.act(a, x), this.place.rocks.length > 0 || !!this.place.clouds, this.place.look); this.begin();
     if (this.place.rocks.length || this.place.clouds) { this.far = Math.max(15000, this.place.at[1][0] * (1 + (this.place.vary || 0)) + 1700); const c = this.cells = [], R = this.cellR = 260; for (let i = 0; i * R * Math.sqrt(3) < this.far + 200; i++) for (let j = -9; j <= 9; j++) { const x = -900 + (i + (j & 1) / 2) * R * Math.sqrt(3), z = j * R * 1.5; if (Math.abs(z) < 1850) c.push([x, 0, z]); } } this.brief(); return this;
   }
   // a wreck is burned and dark: fire marks of the damage shader along the whole hull. free() takes them away, because the shader can belong to other copies of this model
   char({ g, len }) { g.traverse((x) => { const u = x.material?.userData?.u; if (!u?.uHit || (this.burned ??= new Map()).has(u)) return; this.burned.set(u, [u.uHit.value.map((v) => v.clone()), [...u.uAge.value]]); u.uAge.value.fill(999); /* cold for a long time */ u.uHit.value.forEach((v, i) => v.set((i / 15 - .5) * len, 0, 0, len * .11)); }); g.userData.dark?.(0); g.traverse((x) => { if (x.userData?.u?.uG || x.material?.uniforms?.uG) x.visible = false; }); }
   begin(replay = null) {
+    this.gh?.reset();
     this.replay = replay; if (!replay) { this.games++; this.hist = []; } this.seed = replay ? this.seed : this.place.seed + (this.games - 1) * 17; this.eyes = new Eyes(); this.P = null; this.ready = false; this.pilot = null;
     this.capOrders = new Map();
     const ships = outfit(this.id, this.hulls);
@@ -84,67 +89,6 @@ class Fight {
     return { style: saved?.style || 'full', on };
   }
   foeShip() { return this.b.sides[this.targetK] || this.b.sides[1]; }
-  wrapStage() {
-    const st = this.stage, self = this;
-    const origBegin = st.begin.bind(st), origPose = st.pose.bind(st), origEvent = st.event.bind(st), origDraw = st.draw.bind(st), origShoot = st.shoot.bind(st);
-    const ensureBufs = (b) => { if (!b?.sides) return; while (st.prev.length < b.sides.length) st.prev.push([0, 0, 0, 0, 0]); while (st.cur.length < b.sides.length) st.cur.push([0, 0, 0, 0, 0]); };
-    st.mark = () => { if (!st.b) return; ensureBufs(st.b); st.b.sides.forEach((S, k) => { const p = st.prev[k], c = st.cur[k]; for (let i = 0; i < 5; i++) p[i] = c[i]; c[0] = S.at[0]; c[1] = S.at[1]; c[2] = S.yaw; c[3] = S.roll; c[4] = S.y; }); };
-    st.begin = (b) => { ensureBufs(b); st.b = b; return origBegin(b); };
-    st.pose = (x) => {
-      if (!st.b) return origPose(x);
-      for (const [g, a, z] of st.wrecks) if (g) { g.position.set((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, (a[2] + z[2]) / 2); g.updateMatrixWorld(true); }
-      for (let k = 0; k < st.ships.length; k++) {
-        const p = st.prev[k], c = st.cur[k], s = st.ships[k], S = st.b.sides[k];
-        if (!p || !c || !s || !S) continue;
-        s.G.position.set(p[0] + (c[0] - p[0]) * x, p[4] + (c[4] - p[4]) * x, p[1] + (c[1] - p[1]) * x);
-        s.G.rotation.set(p[3] + (c[3] - p[3]) * x, p[2] + (c[2] - p[2]) * x, 0, 'YXZ');
-        s.G.updateMatrixWorld(true);
-        st.bits?.[k]?.move?.(s.G.position.x, s.G.position.z);
-        s.u?.step?.(0, false);
-        s.dark?.(S.thrust && S.dv > 0 && !S.end ? Math.min(1.6, .75 + .25 * S.k1) : 0);
-        if (k > 0) s.G.visible = !S.end?.gone && st.b.arrived(S);
-      }
-    };
-    st.event = (e) => {
-      if (e.kind === 'launch') {
-        const b = st.b, fly = b.fly.find((m) => m.id === e.id);
-        const to = fly?.to ?? e.to ?? (e.side === 0 ? self.targetK : 0);
-        if (!b.sides[to]) return;
-        const q = st.item(e.what === 'slug' ? 'slug' : 'missile', e.t);
-        q.t1 = e.t1; q.side = e.side; q.to = to; q.id = e.id; q.at = e.at; q.what = e.what;
-        if (e.o) q.o.set(...e.o); else st.part(e.side, e.from, q.o);
-        st.part(to, e.at, q.p); st.byId.set(e.id, q);
-        return;
-      }
-      if (e.kind === 'stopped' || e.kind === 'plate' || e.kind === 'impact') {
-        const q = e.id != null ? st.byId.get(e.id) : null; if (!q) return;
-        q.end = e.t;
-        if (e.kind === 'stopped' && q.to != null && st.shields[q.to]) st.guard(q.to, q, e.t);
-        else if (e.kind !== 'stopped' && q.to != null && st.b.sides[q.to]) { const f = st.item('strike', e.t); st.part(q.to, q.at, f.p); f.d.copy(q.d).negate(); f.s = q.what === 'slug' ? 13 : 24; }
-        return;
-      }
-      return origEvent(e);
-    };
-    st.draw = (t, rate, hidden, still) => {
-      if (!st.b || st.b.sides.length <= 2 || still) return origDraw(t, rate, hidden, still);
-      const savedB = st.b, savedItems = st.items;
-      st.b = Object.assign(Object.create(savedB), { sides: savedB.sides.slice(0, 2) });
-      st.items = savedItems.filter((q) => q.side < 2);
-      try { return origDraw(t, rate, hidden, still); } finally { st.b = savedB; st.items = savedItems; }
-    };
-    st.shoot = (who, x, fresh) => {
-      const me = st.ships[who] || st.ships[0];
-      const otherK = who === 0 ? self.targetK : 0;
-      const ot = st.ships[otherK] || st.ships[1];
-      if (!me || !ot) return origShoot(0, x, true);
-      if (st.cut && st.cut.kind == null) { st.cut.kind = 0; fresh = true; }
-      const saved = st.ships[1];
-      if (who === 0 && otherK !== 1) st.ships[1] = ot;
-      const ok = origShoot(who < 2 ? who : 0, x, fresh);
-      st.ships[1] = saved;
-      return ok;
-    };
-  }
   renderShipList() {
     if (!this.b?.many || !this.panel?.el) return;
     if (!this.shipsEl) {
@@ -156,13 +100,8 @@ class Fight {
     const list = contacts(this.b, 0, this.eyes);
     if (!list.length) { this.shipsEl.textContent = ''; return; }
     this.shipsEl.innerHTML = list.map((c) => {
-      const tag = c.hostile ? 'enemy' : 'ally';
-      const sh = c.shield ? (c.shield.has ? (c.shield.on ? `${Math.round(c.shield.Q / Math.max(1, c.shield.cap) * 100)}%` : 'off') : 'none') : 'unknown';
-      const dm = c.hurt != null ? `${c.hurt}% dmg` : 'no parts';
-      const aim = c.aimedAtMe ? ' [aims at you]' : '';
-      const sel = c.k === this.targetK ? ' *' : '';
-      const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
-      return `<button type="button" data-act="ship:${c.k}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}>${sel}${esc(c.name)} (${tag}) ${km(c.d)} | shield ${sh} | ${dm}${aim}</button>`;
+      const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`), sh = c.shield ? (c.shield.has ? (c.shield.on ? `shield ${Math.round(c.shield.Q / Math.max(1, c.shield.cap) * 100)}% full` : 'shield off') : 'no shield') : 'shield unknown';
+      return `<button type="button" data-act="ship:${c.k}" class="${c.hostile ? 'foe' : 'friend'}${c.k === this.targetK ? ' on' : ''}" aria-pressed="${c.k === this.targetK}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}><b>${esc(c.name)}</b><em>${c.hostile ? '' : 'Friend, '}${km(c.d)}</em><span>${sh}${c.hurt ? `, ${c.hurt}% damaged` : ''}${c.aimedAtMe ? ', aims at you' : ''}</span></button>`;
     }).join(' ');
     for (const btn of this.shipsEl.querySelectorAll('[data-act^="ship:"]')) {
       btn.onclick = () => this.act(btn.dataset.act);
@@ -247,7 +186,7 @@ class Fight {
 
   frame() { // the telescope
     this.light(this.place.look === 'a' && this.v.seen === 'now' && !this.v.scan ? .1 : 1);
-    const v = this.v, g = this.stage, gun = this.gun(this.aims()), at = this.from(); if (v.seen === 'now') { const tk = this.b.many ? this.targetK : 1, a = this.film.ships[tk] || this.film.ships[1], L = a.len, u = a.u.box.getSize(P3), y = this.foeShip().yaw; g.scope(gun, at, Math.abs(L * Math.sin(y)) + u.z * Math.abs(Math.cos(y)), u.y * (this.cells ? 1.3 : 1), { x: 0, y: this.cells ? .1 : .2, fill: .64 }); a.G.visible = true; } else { g.scope(gun, at, 1500, 700, { x: 0, y: .2, fill: .8 }); (this.film.ships[this.b.many ? this.targetK : 1] || this.film.ships[1]).G.visible = false; }
+    const v = this.v, g = this.stage, gun = this.gun(this.aims()), at = this.from(); if (v.seen === 'now') { const tk = this.b.many ? this.targetK : 1, a = this.film.ships[tk] || this.film.ships[1], L = a.len, u = a.u.box.getSize(P3), y = this.foeShip().yaw; g.scope(gun, at, Math.abs(L * Math.sin(y)) + u.z * Math.abs(Math.cos(y)), u.y * (this.cells ? 1.3 : 1), { x: 0, y: this.cells ? .1 : .2, fill: .64 }); if (this.b.many) a.G.visible = true; } else { g.scope(gun, at, 1500, 700, { x: 0, y: .2, fill: .8 }); if (this.b.many) (this.film.ships[this.targetK] || this.film.ships[1]).G.visible = false; }
   }
   // the sensor picture is dark until a scan lights the other ship. k: share of the light
   light(k) { const L = this.film.lights; this.lit ??= [L.sun.intensity, L.fill.intensity, L.back.intensity, this.film.scene.environmentIntensity]; [L.sun, L.fill, L.back].forEach((q, i) => { q.intensity = this.lit[i] * k; }); this.film.scene.environmentIntensity = this.lit[3] * k; }
@@ -403,7 +342,7 @@ class Fight {
   // a turn in which nothing flies and nobody is in sight goes faster
   slow() { return this.seen() || this.b.fly.length > 0 || this.lines.length > 0; }
   // which ship the picture shows: the one that is about to be hit, for 1.5 s or longer
-  choose(dt) { this.hold += dt; const b = this.b, t = b.t; let out = false, come = false; for (const m of b.fly) if (m.t1 - t < 1.6 && m.t1 - t > .2) m.side ? come = true : out = true; let w = this.who; if (this.want === 1 && this.seen() && this.hold > .5) { w = 1; this.want = null; } else if (this.hold < 1.7) return; else if (out && this.who === 0 && this.seen()) w = 1; else if (come && this.who === 1) w = 0; else if (this.hold > 3) { w = this.seen() ? 1 - this.who : 0; this.fresh = true; } else return; if (w !== this.who || this.fresh) { this.who = w; this.fresh = true; this.hold = 0; } }
+  choose(dt) { this.hold += dt; const b = this.b, t = b.t, E = b.many ? this.targetK : 1, mine = b.sides[0].team; let out = false, come = false; for (const m of b.fly) if (m.t1 - t < 1.6 && m.t1 - t > .2) { if (b.many ? m.to === 0 : m.side) come = true; else if (!b.many || m.to === E && b.sides[m.side]?.team === mine) out = true; } const seen = b.many ? b.seesPair(0, E) : this.seen(), want = this.want === 1, w = cutTo(this.who, E, this.hold, want, seen, out, come); if (w < 0) return; if (want && seen && this.hold > .5) this.want = null; else if (this.hold > 3 && !(out && this.who === 0 && seen) && !(come && this.who)) this.fresh = true; if (w !== this.who || this.fresh) { this.who = w; this.fresh = true; this.hold = 0; } }
 
   step(t, dt) {
     if (!this.open && this.panel.el.isConnected) { this.open = true; this.panel.el.focus({ preventScroll: true }); } const jump = t - this.last; this.last = t; if (jump < -.5 && dt && !this.done) { this.begin(); this.plan(); } let d = jump > .5 ? jump : dt; const a = performance.now(); if (this.mode === 'film' && dt === 0) this.finish(); else while (d > 1e-6) { const h = Math.min(d, .1); d -= h; this.go(h); } this.draw(dt); this.cost.frame.push(performance.now() - a); if (this.cost.frame.length > 4000) this.cost.frame.length = 0;
@@ -416,11 +355,15 @@ class Fight {
     if (this.done) { this.idle = Math.min(this.idle, 26); } /* a fight of the world is over one time */ else if (!this.ctx.calm && this.idle > (this.touched ? AGAIN : 11)) { this.begin(); this.brief(); if (!this.touched) this.idle = WAIT; } else if (this.idle < 25) for (const s of this.film.ships) s.u.step(h, true);
   }
   draw() {
+    const film = this.film, g = this.stage, b = this.b; if (b.many) return this.drawMany(); g.aim = null; const now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(), planning = this.mode === 'plan' || this.mode === 'brief'; const gh = this.gh ??= new Ghost(film.scene, film.ships[1], this.panel.el), sight = (on) => gh.set(on, this.last, b.t, film, on ? null : this.from()); gh.real(); if (planning) { sight(this.v.seen === 'now'); gh.real(); g.draw(b.t, RATE, false, true); gh.hold(); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); sight(!!vis || this.mode === 'done');
+    g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; gh.real() /* shots and hits use true places; the model goes back before the picture */; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); gh.hold(); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [1, 0].map((k) => { const S = b.sides[k]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || vis]; }));
+  }
+  drawMany() {
     const film = this.film, g = this.stage, b = this.b, now = b.t + (this.mode === 'film' ? Math.min(this.acc, this.more ? TICK : 1) - TICK : 0), vis = this.seen(); if (this.mode === 'plan' || this.mode === 'brief') { g.draw(b.t, RATE, false, true); return; } g.pose(this.mode === 'film' ? clamp(this.acc / TICK, 0, 1) : 1); if (b.many) { for (let k = 1; k < film.ships.length; k++) film.ships[k].G.visible = !b.sides[k].end?.gone && b.arrived(b.sides[k]) && (b.seesPair(0, k) || this.mode === 'done'); } else film.ships[1].G.visible = !!vis || this.mode === 'done';
-    g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [b.many ? this.targetK : 1, 0].map((k) => { const S = b.sides[k] || b.sides[0]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || (b.many ? b.seesPair(0, k) : vis)]; }));
+    g.aim = this.targetK; g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [b.many ? this.targetK : 1, 0].map((k) => { const S = b.sides[k] || b.sides[0]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || (b.many ? b.seesPair(0, k) : vis)]; }));
   }
   view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.namesOf(...(this.b?.sides || []).map((q) => q.ship.fleet)), set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, warm: (draw) => this.stage.warm(draw), step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
-  free() { if (this.dead) return; this.dead = true; this.offersEl?.remove(); this.shipsEl?.remove(); this.capsEl?.remove(); for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.panel?.free(); this.stage?.free(); this.film.free(); }
+  free() { if (this.dead) return; this.dead = true; this.gh?.free(); this.offersEl?.remove(); this.shipsEl?.remove(); this.capsEl?.remove(); for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.panel?.free(); this.stage?.free(); this.film.free(); }
 }
 const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
 // a fight in a field of makeField() (field-make.js), for the hexes of the map

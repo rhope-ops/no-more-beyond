@@ -1,0 +1,94 @@
+// The stage of a fight (show-field-kit.js) with three ships: each shot, beam, strike, shield light and camera goes to its own target.
+//   THREE_DIR=…/node_modules/three node --test field-stage.test.mjs      No THREE_DIR: the tests are skipped, not passed
+import test from 'node:test'; import assert from 'node:assert/strict';
+const DIR = process.env.THREE_DIR;
+if (!DIR) test('stage', { skip: 'THREE_DIR is not set' }, () => {});
+else {
+  const { library } = await import('./plan-models.mjs'); await library(DIR);
+  const THREE = await import('three'), { Stage, V } = await import('./show-field-kit.js');
+  // three ships, far from each other: 0 the player, 1 and 2 enemies. No rocks
+  const AT = [[0, 0], [9000, -4000], [9000, 4000]];
+  const make = (n = 3, many = n > 2) => {
+    const side = (k) => ({ k, team: k ? 1 : 0, at: [...AT[k]], y: 0, yaw: 0, roll: 0, mark: null, end: null, P: [{ p: [0, 0, 0] }, { p: [40, 0, 0] }], ship: { citadel: [0, 0, 0], fleet: 'nmb' }, guns: [], Q: 0, on: true });
+    const b = { many, t: 10, sides: Array.from({ length: n }, (_, k) => side(k)), fly: [], rocks: { bodies: [], clouds: [] }, mines: [], arrived: () => true, cap: () => 1 };
+    const ships = b.sides.map((S) => { const G = new THREE.Group(); G.position.set(S.at[0], 0, S.at[1]); return { G, len: 500, u: { step() {} }, dark() {} }; });
+    const lines = [], looks = [], fx = { lines, begin() { lines.length = 0; }, end() {}, line: (...a) => lines.push(a.slice(0, 6)), glow() {}, puff() {}, boil() {}, muzzle() {}, strike() {} };
+    const st = Object.create(Stage.prototype);
+    Object.assign(st, { b, ships, fx, items: Array.from({ length: 64 }, () => ({ kind: '', on: false, t0: 0, t1: 0, o: V(), p: V(), d: V(), s: 1, side: 0, to: 1, seed: 0, id: 0, at: -1, end: Infinity, bend: null })), next: 0, byId: new Map(), aim: null, dust: [], cut: { who: -1, at: -9, n: 0 },
+      shields: ships.map(() => ({ hits: Array.from({ length: 12 }, () => ({ e: V(), t: -99 })), k: 0, m: {}, begin() {}, hit() {}, meet: (a, c) => ({ e: c.clone(), p: c.clone() }) })), mouth: () => null, light() {},
+      film: { cam: { position: V(), fov: 40 }, look: (...a) => looks.push(a), ctx: { R: { domElement: { height: 540 } } } } });
+    return { st, b, lines, looks };
+  };
+  const near = (p, k, far = 80) => assert.ok(Math.hypot(p.x - AT[k][0], p.z - AT[k][1]) < far, `${p.x.toFixed(0)}, ${p.z.toFixed(0)} is not at ship ${k}`);
+  const shot = (b, id, side, to, what = 'missile') => { b.fly.push({ id, side, to }); return { kind: 'launch', side, id, what, from: 0, at: 1, t: 10, t1: 14 }; };
+
+  test('a shot ends at the ship that it flies to, and so do its strike, its burst and its shield light', () => {
+    for (const to of [1, 2]) {
+      const { st, b } = make(); st.event(shot(b, 1, 0, to)); const q = st.byId.get(1); near(q.p, to);
+      st.event({ kind: 'plate', side: to, id: 1, t: 14 }); near(st.items.find((i) => i.on && i.kind === 'strike').p, to);
+      st.event(shot(b, 2, 0, to)); st.event({ kind: 'stopped', side: to, id: 2, t: 14 });
+      assert.equal(st.shields[to].hits.filter((h) => h.t === 14).length, 1); assert.equal(st.shields.filter((s) => s.hits.some((h) => h.t === 14)).length, 1);
+    }
+    const { st, b } = make(); st.event(shot(b, 1, 2, 1, 'slug')); near(st.byId.get(1).p, 1); near(st.byId.get(1).o, 2);
+    st.event({ kind: 'launch', side: 1, id: 2, what: 'missile', from: 0, at: 1, t: 10, t1: 14, to: 2 }); near(st.byId.get(2).p, 2); // the event itself may name the target
+  });
+  test('with two ships the target is the other one', () => {
+    const { st, b } = make(2); st.event({ kind: 'launch', side: 1, id: 1, what: 'missile', from: 0, at: 1, t: 10, t1: 14 }); near(st.byId.get(1).p, 0); assert.equal(st.other(0), 1); assert.equal(st.other(1), 0); void b;
+  });
+  test('each beam ends at its own target', () => {
+    const { st, b, lines } = make();
+    for (const S of b.sides) S.on = false; // shields off: the shield case has its own test below
+    for (const [k, to] of [[0, 2], [1, 0], [2, 0]]) b.sides[k].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: to });
+    st.draw(10, 1); assert.equal(lines.length, 3);
+    [[0, 2], [1, 0], [2, 0]].forEach(([k, to], n) => { const l = lines[n]; near({ x: l[0], z: l[2] }, k); near({ x: l[3], z: l[5] }, to, 200); });
+  });
+  test('a ship that is out fires no beam, and a boat is no missile', () => {
+    const { st, b, lines } = make(); b.sides[1].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: 0 }); b.sides[1].end = { how: 'leaves', gone: true }; st.draw(10, 1); assert.equal(lines.length, 0);
+    st.event({ kind: 'launch', side: 0, id: 9, what: 'boat', from: 0, at: 0, t: 10, t1: 30 }); assert.equal(st.items.filter((i) => i.on).length, 0);
+  });
+  test('several ships: a beam ends on the shield of its target, on its part when the shield is off, and nowhere when the target is gone', async () => {
+    const { Shield } = await import('./show-weapons-kit.js'), { st, b, lines } = make(), scene = new THREE.Scene(), box = new THREE.Box3(new THREE.Vector3(-280, -40, -60), new THREE.Vector3(280, 40, 60));
+    st.shields = st.ships.map((a) => { scene.add(a.G); const s = new Shield(scene, { g: a.G, box }, 'panes', { d: [26, 0, 0] }); s.hits = Array.from({ length: 12 }, () => ({ e: V(), t: -99 })); s.k = 0; s.begin = s.hit = () => {}; return s; });
+    b.sides[0].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: 2 }); st.draw(10, 1);
+    const s = st.shields[2], l = lines[0], end = V(l[3], l[4], l[5]), unit = end.clone().applyMatrix4(s.m.matrixWorld.clone().invert()).divide(s.r), part = V(AT[2][0] + 40, 0, AT[2][1]);
+    assert.ok(Math.abs(unit.length() - 1) < 1e-6, `${unit.length()} of the shield`); assert.ok(end.distanceTo(part) < 345, `${end.distanceTo(part)} m from the part`); assert.ok(end.distanceTo(V(l[0], l[1], l[2])) < part.distanceTo(V(l[0], l[1], l[2])));
+    assert.equal(s.hits.filter((h) => h.t === 10).length, 1); st.draw(10.3, 1); assert.equal(s.hits.filter((h) => h.t > 0).length, 1); st.draw(11.2, 1); assert.equal(s.hits.filter((h) => h.t > 0).length, 2); // one flash a second
+    b.sides[0].guns[0].litOn = 1; st.draw(11.3, 1); assert.equal(st.shields[1].hits.filter((h) => h.t === 11.3).length, 1); b.sides[0].guns[0].litOn = 2; // a new target flashes at once
+    b.sides[2].on = false; st.draw(12, 1); near({ x: lines[0][3], z: lines[0][5] }, 2); assert.ok(V(lines[0][3], lines[0][4], lines[0][5]).distanceTo(part) < .01);
+    b.sides[2].end = { gone: true }; st.draw(13, 1); assert.equal(lines.length, 0);
+  });
+  test('several ships: the depth pass of a far ship is off, and comes back when it is the target or the camera is near', () => {
+    const { st } = make(); for (const a of st.ships) { const o = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ colorWrite: false })); a.G.add(o); a.G.updateMatrixWorld(true); a.firsts = [o]; }
+    const far = st.ships[2], o = far.firsts[0]; st.film.cam.position.set(0, 0, 0); st.thin(); assert.equal(o.visible, false); assert.equal(st.ships[1].firsts[0].visible, true); // ship 1 is the target
+    st.aim = 2; st.thin(); assert.equal(o.visible, true); st.aim = null; st.thin(); assert.equal(o.visible, false); st.film.cam.position.copy(far.G.position); st.thin(); assert.equal(o.visible, true);
+  });
+  test('the camera of a ship looks at its target: the one that the player aims at, else its mark, else an enemy that is still there', () => {
+    const { st, b, looks } = make(); assert.equal(st.other(0), 1); b.sides[0].mark = 2; assert.equal(st.other(0), 2); st.aim = 1; assert.equal(st.other(0), 1); st.aim = null; b.sides[2].end = { gone: true }; assert.equal(st.other(0), 1); assert.equal(st.other(1), 0);
+    b.sides[2].end = null; b.sides[0].mark = 2; st.shoot(0, 0, true); const [px, , pz, tx, , tz] = looks.at(-1); assert.ok((tz - pz) * (AT[2][1]) + (tx - px) * AT[2][0] > 0, 'the camera does not look to ship 2');
+  });
+}
+if (DIR) {
+  const { library } = await import('./plan-models.mjs'); await library(DIR);
+  const THREE6 = await import('three'), { Stage } = await import('./show-field-kit.js'), V = (x = 0, y = 0, z = 0) => new THREE6.Vector3(x, y, z), { Melee, shipOrders } = await import('./melee.js'), { fighter } = await import('./play-world.js'), { readFileSync } = await import('node:fs');
+  test('three against three for five turns: the stage follows all six ships, and draws the shot of each one that fires', () => {
+    const hull = ['exu-P-role1', 'gfd-R-role3', 'exu-P-role3', 'gfd-R-role3', 'exu-P-role1', 'gfd-R-role3'], teams = [0, 0, 0, 1, 1, 1];
+    const b = new Melee(hull.map((h) => fighter({ hull: h, crew: 20, wear: 0, mods: [] })), { seed: 5, teams, sims: false, at: [[0, 0], [-1500, -3500], [-1500, 3500], [14000, 0], [15000, -3500], [15000, 3500]] });
+    const ships = b.sides.map(() => ({ G: new THREE6.Group(), len: 300, u: { step() {} }, dark() {} })), fx = { begin() {}, end() {}, line() {}, glow() {}, puff() {}, boil() {}, muzzle() {}, strike() {} }, st = Object.create(Stage.prototype);
+    Object.assign(st, { b, ships, fx, log: 0, wrecks: [], rocks: [], prev: b.sides.map(() => [0, 0, 0, 0, 0]), cur: b.sides.map(() => [0, 0, 0, 0, 0]), items: Array.from({ length: 512 }, () => ({ kind: '', on: false, t0: 0, t1: 0, o: V(), p: V(), d: V(), s: 1, side: 0, to: 1, seed: 0, id: 0, at: -1, end: Infinity, bend: null })), next: 0, byId: new Map(), aim: 3, dust: [], cut: { who: -1, at: -9, n: 0 }, mouth: () => null, light() {}, haze() {},
+      shields: ships.map(() => ({ hits: Array.from({ length: 12 }, () => ({ e: V(), t: -99 })), k: 0, m: {}, r: V(1, 1, 1), begin() {}, hit() {}, meet: (a, c) => ({ e: c.clone(), p: c.clone() }) })), skin: () => true, film: { cam: { position: V(), fov: 40 }, look() {}, ctx: { R: { domElement: { height: 540 } } } } });
+    const fired = new Set(), drawn = new Set(), at = []; let turns = 0; st.mark(); st.mark();
+    for (; turns < 5 && !b.over; turns++) {
+      b.begin(b.sides.map((S, k) => shipOrders(b, k).orders));
+      while (b.tock()) { st.mark(); st.pose(1); st.read((e) => { if (e.kind !== 'launch' || e.what === 'boat') return; fired.add(e.side); const q = st.byId.get(e.id); if (q) { drawn.add(e.side); assert.equal(q.to, b.fly.find((m) => m.id === e.id)?.to ?? q.to); assert.notEqual(teams[q.to], teams[e.side]); } }); st.draw(b.t, 1); }
+      b.end(); st.read(); b.sides.forEach((S, k) => { at[k] = ships[k].G.position.clone(); });
+    }
+    assert.ok(turns >= 3, `${turns} turns`); assert.ok([2, 4, 5].some((k) => fired.has(k)), 'a third ship fires'); assert.deepEqual([...drawn].sort(), [...fired].sort()); b.sides.forEach((S, k) => { assert.ok(Math.hypot(ships[k].G.position.x - S.at[0], ships[k].G.position.z - S.at[1]) < 400, `ship ${k} is not where the rules have it`); });
+  });
+  test('the page puts no second stage over the stage', () => { assert.equal(/wrapStage/.test(readFileSync(new URL('./show-field.js', import.meta.url), 'utf8')), false); });
+  test('the picture goes between the player and the ship that the player aims at, and never to a ship that is not there', async () => {
+    const { cutTo } = await import('./show-field.js'); assert.equal(typeof cutTo, 'function', 'cutTo');
+    for (const enemy of [1, 3, 5]) for (const who of [0, 1, 3, 5]) for (const hold of [.1, 1, 2, 4]) for (let n = 0; n < 16; n++) { const w = cutTo(who, enemy, hold, !!(n & 1), !!(n & 2), !!(n & 4), !!(n & 8)); assert.ok([-1, 0, enemy].includes(w), `${who} to ${w}, enemy ${enemy}`); }
+    // two ships: as it was
+    for (const who of [0, 1]) for (const hold of [.1, 1, 2, 4]) for (let n = 0; n < 16; n++) { const want = !!(n & 1), seen = !!(n & 2), out = !!(n & 4), come = !!(n & 8), was = want && seen && hold > .5 ? 1 : hold < 1.7 ? -1 : out && who === 0 && seen ? 1 : come && who === 1 ? 0 : hold > 3 ? (seen ? 1 - who : 0) : -1; assert.equal(cutTo(who, 1, hold, want, seen, out, come), was); }
+  });
+}
