@@ -15,4 +15,4 @@ Approved by the Maintainer, 2026-12-24: "i approve the deeper study of the whole
 
 State: step 1 and step 2 started 2026-12-24. The scratch code of step 5 does not come into the game.
 
-All six steps ended 2026-12-24. The list: `docs/reviews/2026-12-24-westerlund-limits.md`. It waits for the Maintainer's choice.
+All six steps ended 2026-12-24. The list: `docs/reviews/2026-12-24-westerlund-limits.md`. The Maintainer chose 1 to 5 the same day.
