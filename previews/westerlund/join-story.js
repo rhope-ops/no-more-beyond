@@ -3,7 +3,7 @@
 //   acts    begin { bg, family, save }   once, for a new game        end { ok, choice, moments, ship }   the result of the mission of now (as in finish())
 //   events  story.begin { bg, faction, body, leaders } · story.mission { id, how } · story.war { a, b } · story.peace { a, b } · story.turn { to } · story.seat { faction, how, body, claim } · story.work { work, faction } · story.end { end }
 import { begin, current, waiting, options, price, finish, show, holds, fight as gets, asPlay, LINKS, mission, pair, POWERS } from './campaign.js';
-import { BACKGROUNDS } from './backgrounds.js';
+import { BACKGROUNDS, rigOf } from './backgrounds.js';
 import { searchLinks } from './campaign-search.js';
 import { open } from './run.js';
 import { fresh as freshRun, read as readSave, next as nextRun } from './runsave.js';
@@ -12,19 +12,24 @@ import { HULLS } from './intel-data.js';
 import { burn, way, cls } from './game-map.js';
 import { TANK } from './game-me.js';
 import { SOLO, HANDS } from './join-crew.js';
+import { put, save as saved } from './ship-rules.js';
+import { HULL, size } from './join-yard.js';
 
 const F = POWERS, TEN = 10, CREW = { tiny: 2, small: 14, large: 60, capital: 200, sovereign: 600 }; // CREW: sample, for a hull that the fights do not know
 const TAGS = new Map(CONTENT.map(([id, name, t]) => [id.replaceAll('/', '-'), { model: id, name, tags: t.replaceAll('?', '').split(' ') }])), hull = (model) => model.replaceAll('/', '-');
 const STOCK = { nevenite: 2000, parts: 2e6, plate: 2e6, fuel: 1e6, food: 2e6 }; // sample: kg in a port that the story makes, so that nobody is stuck there. Nevenite: the economy session asked for 2,000, more would halve the price
 const key = (f) => [f, 'me'].sort().join('|'), mine = (w) => w.ships[w.me.ship], stands = (w, f) => w.standing[key(f)] ?? 0;
 // the state with the numbers that the world holds now
-const craft = (w, s) => { const h = mine(w)?.hull; return !h || h === hull(s.ship) ? s.ship : TAGS.get(h)?.model || h; }; // after a rescue the ship can be another one
+const START = 'start:', craft = (w, s) => { const S = mine(w), h = S?.hull; return !h || h === hull(s.ship) ? s.ship : S.tags?.find((t) => t.startsWith(START))?.slice(START.length) || TAGS.get(h)?.model || h; }; // after a rescue the ship can be another one
 const fresh = (w, s) => ({ ...s, ship: craft(w, s), money: Math.max(0, Math.floor(w.money.me ?? 0)), crew: mine(w)?.crew ?? 0, hull: Math.max(5, Math.round(100 * (1 - (mine(w)?.wear ?? 0)))), standing: Object.fromEntries(F.map((f) => [f, Math.max(-10, Math.min(10, Math.round(stands(w, f) / TEN)))])) });
 const search = (w) => ({ ...LINKS, ...(w.sys.run?.run && searchLinks(w.sys.run.run, () => w.sys.run.state)) });
 const links = (w, x) => ({ ...search(w), seat: (q) => x.ask('leaders', 'seat', q) ?? { ok: true } });
 const bank = (s) => s.of || 'spc'; // who pays a player and who is paid. Without a faction: the Guild, which trades with all
 const must = (ok, what) => { if (!ok) throw new Error(`The world refused: ${what}.`); return ok; }; // state and world must never disagree in silence
-function newShip(w, my, x, s, at) { const old = w.me.ship, id = must(x.ship({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship', own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry', ...(s.crew < HANDS ? [SOLO] : [])] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } const gift = Math.ceil(burn(w.ships[id]) * 3), made = x.make(id, 'nevenite', gift, 'first tank') ? gift : 0; must(x.set('me', { ship: id }), 'your ship'); my.loan = { kg: my.loan.kg + made, had: vaults(w) }; }
+// the first ship of a background is a design of the yard (RIGS in backgrounds.js). It keeps the name of the hull, not its look: the picture of a yard ship comes from its design. The tag start:<model> says which hull it stands for
+function rig(s) { const { n, parts } = rigOf(s.bg, s.family), name = TAGS.get(hull(s.ship))?.name || 'First Ship'; let d = { v: 1, name, n, parts: [], armor: [] }; for (const [id, op] of parts) d = must(put(d, id, op && 'person'), `${id} on the start ship`); return { hull: HULL, name, mods: [saved(d)], ...size(d) }; }
+const named = (s) => ({ hull: hull(s.ship), name: TAGS.get(hull(s.ship))?.name || 'Your ship' });
+function newShip(w, my, x, s, at, first = false) { const old = w.me.ship, id = must(x.ship({ ...(first ? rig(s) : named(s)), own: 'me', at, crew: s.crew, tags: ['can:fight', 'can:carry', ...(first ? [START + s.ship] : []), ...(s.crew <= HANDS ? [SOLO] : [])] }), `ship ${s.ship}`); if (old && w.ships[old]) { for (const [g, kg] of Object.entries({ ...w.ships[old].hold })) x.move(old, id, g, kg); if (w.ships[old].state !== 'wreck') x.give(old, bank(s)); } const gift = Math.ceil(burn(w.ships[id]) * 3), made = x.make(id, 'nevenite', gift, 'first tank') ? gift : 0; must(x.set('me', { ship: id }), 'your ship'); my.loan = { kg: my.loan.kg + made, had: vaults(w) }; }
 // what changed in the state goes to the world. A faction that cannot pay now pays later (step)
 function apply(w, my, x, a, b, ship, how) {
   if (b.money > a.money) { if (!x.pay(bank(a), 'me', b.money - a.money, 'story')) my.owed.push([bank(a), b.money - a.money]); } else if (b.money < a.money) must(x.pay('me', w.money[bank(a)] == null ? null : bank(a), a.money - b.money, 'story'), 'your payment');
@@ -99,8 +104,8 @@ export default {
       if (my.state) return { ok: false, why: 'This game has begun already.' }; if (w.sys.me?.trip || !w.me.at) return { ok: false, why: 'Finish your trip first.' }; if (!Object.hasOwn(BACKGROUNDS, bg ?? '')) return { ok: false, why: 'Choose a background.' }; if (family && !Object.hasOwn(BACKGROUNDS[bg].families || {}, family)) return { ok: false, why: 'Choose one of the four families.' }; const old = save == null ? null : readSave(JSON.stringify(save)); if (old && !old.ok) return { ok: false, why: old.why };
       const s = my.state = begin({ bg, family, save: old?.save, seed: w.seed }); if (sandbox) { s.mode = 'sandbox'; s.at = null; }
       const at = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === s.own) || w.me.at || Object.keys(w.places)[0], had = w.money.me ?? 0;
-      x.set('me', { faction: s.own }); newShip(w, my, x, s, at); if (w.day === 0) my.loan = { kg: vault(w), had: vaults(w) }; if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
-      for (const f of F) { const d = w.sys.leaders?.C ? s.standing[f] * TEN : s.standing[f] * TEN - stands(w, f); if (d) x.stand(f, 'me', d, 'start'); } x.say('story.begin', { bg, faction: s.own, body: s.body, leaders: s.leaders }); cast(w, my, x); provide(w, my, x); return { ok: true };
+      x.set('me', { faction: s.own }); newShip(w, my, x, s, at, true); if (w.day === 0) my.loan = { kg: vault(w), had: vaults(w) }; if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
+      for (const f of F) { const d = w.sys.leaders?.C ? s.standing[f] * TEN : s.standing[f] * TEN - stands(w, f); if (d) x.stand(f, 'me', d, 'start'); } x.say('story.begin', { bg, faction: s.own, body: s.body, leaders: s.leaders, maker: s.ship.includes('/') ? s.ship.slice(0, 3) : null }); cast(w, my, x); provide(w, my, x); return { ok: true };
     },
     end(w, my, x, r) {
       r ??= {};

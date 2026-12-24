@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js';
 import { TABS, said } from './game-panels.js';
 import { BACKGROUNDS } from './backgrounds.js';
+import { SYSTEMS } from './game-systems.js'; import { looks } from './game-core.js'; import { Battle } from './battle.js'; import { fighter } from './play-world.js';
+import { load as design } from './ship-rules.js'; import { bill } from './ship-yard.js'; import { FIRST } from './join-yard.js'; import { PARTS } from './parts.js'; import { CONTENT } from './content.js';
 
 const begin = (bg, more = {}) => { const g = create({ seed: 3, guard: true }), a = g.act('story', 'begin', { bg, sandbox: true, ...more }); assert.ok(a.ok, a.why); return g; };
 const begun = (g, bg) => { const a = g.act('story', 'begin', { bg, sandbox: true }); assert.ok(a.ok, a.why); };
@@ -34,4 +36,22 @@ test('the player has the body and the faction of the background, and the crew of
 });
 test('each background starts with full stores', () => {
   for (const bg in BACKGROUNDS) { const g = begin(bg); for (const q of g.view().supply.stores) assert.ok(q.share > .999, `${bg}: ${q.id} ${Math.round(q.share * 100)}%`); assert.ok(g.balance() < 1e-9, bg); }
+});
+// ---------- the first ship (the coordinator, 2026-12-24): a design of the yard, so the Yard, the walk through the ship and a refit know it
+const STARTS = Object.keys(BACKGROUNDS).flatMap((bg) => [{ bg }, ...Object.keys(BACKGROUNDS[bg].families || {}).map((family) => ({ bg, family }))]);
+test('each background starts with a ship that the Yard and the hub know, from the maker of its hull, and it is no free wealth', () => {
+  const usual = bill(design(FIRST)).credits, d0 = create({ seed: 3 }).view().yard.design; assert.equal(d0, FIRST, 'the usual start does not change');
+  for (const q of STARTS) { const name = `${q.bg} ${q.family || ''}`, B = BACKGROUNDS[q.bg], hull = B.families?.[q.family]?.ship || B.ship, g = begin(q.bg, q), v = g.view(), S = g.w.ships[g.w.me.ship]; assert.ok(v.yard.design && v.hub && S.home, `${name}: no Yard, no hub or no home`); assert.deepEqual(v.yard.check.faults, [], name); assert.equal(v.me.ship.size, 0, name); assert.equal(v.me.ship.lack, 0, `${name}: empty places at the start`);
+    const d = design(v.yard.design), cost = bill(d).credits; assert.ok(cost <= usual + B.money, `${name}: a ship for ${cost} credits`); const maker = hull.includes('/') ? hull.slice(0, 3) : null; assert.ok(maker ? v.yard.fitted.length >= 3 && v.yard.fitted.every((m) => m.maker === maker) : !v.yard.fitted.length, `${name}: ${v.yard.fitted.map((m) => m.maker)}`);
+    const has = new Set(d.parts.map(([id]) => PARTS[id].arm || PARTS[id].kind)), tags = CONTENT.find(([id]) => id === hull)?.[2] || ''; for (const [t, k] of [['arms:beam', 'beam'], ['has:greenhouse', 'green'], ['has:bay', 'bay'], ['has:shield', 'shield']]) if (tags.includes(t)) assert.ok(k === 'green' ? d.parts.some(([id]) => id === 'green') : has.has(k), `${name}: no ${k}`); if (/arms:rail( |$)/.test(tags)) assert.ok(has.has('rail'), `${name}: no rail gun`); assert.equal(open(g.save()).view().yard.fitted.length, v.yard.fitted.length); }
+});
+test('the first ship of each background can fight, also without a crew, and a fight ends well for the books', () => {
+  for (const q of STARTS) { const name = `${q.bg} ${q.family || ''}`, g = begin(q.bg, q), x = g.x('test'), s = g.w.me.ship, n = g.w.ships[s].crew, foe = x.ship({ hull: 'yard:small', own: 'pir', at: g.w.me.at, crew: 4, mods: [FIRST] }); g.drain(); x.fight({ sides: [[s], [foe]], place: g.w.me.at });
+    const S = g.setup((k) => fighter(k)), b = new Battle([S.sides[0][0].ship, S.sides[1][0].ship], { seed: 5, sims: false, record: true }), A = b.sides[0]; assert.ok(b.led(A), `${name}: nobody leads the ship`); for (const kind of ['reactor', 'drive']) assert.ok(A.P.some((p) => p.kind === kind && b.runs(A, p)), `${name}: no ${kind} runs`); const guns = A.P.filter((p) => p.arm || p.kind === 'missiles'); assert.ok(b.armed(A) && guns.length && guns.every((p) => b.runs(A, p)), `${name}: a gun without a hand`);
+    const ships = looks(SYSTEMS, b, S); g.end({ won: 0, ships: structuredClone(ships) }); assert.equal(g.w.ships[s].crew, n, name); g.days(3); assert.ok(g.balance() < 1e-9, name); }
+});
+test('the first ship of each background makes one jump by a gate and feeds its crew', () => {
+  let gates = 0; for (const q of STARTS) { const name = `${q.bg} ${q.family || ''}`, g = begin(q.bg, q), s = g.w.me.ship, n = g.w.ships[s].crew, ways = Object.entries(g.view().me.ways).filter(([, w]) => w.can), to = (ways.find(([, w]) => w.gates > 0) || ways[0])?.[0]; assert.ok(to, `${name} has no way`); gates += ways.some(([, w]) => w.gates > 0); assert.ok(g.act('me', 'go', { to, toll: true }).ok, name);
+    for (let i = 0; i < 200 && g.w.ships[s].at !== to; i++) { if (g.w.fight) g.end({ won: null }); g.w.sys.me.meet = null; const v = g.view(); if (v.life?.ask) g.act('life', 'choose', { do: v.life.ask.choices.find((k) => k.ok).do }); else if (v.me.gate) g.act('me', 'gate', { how: 'pay' }); else if (v.me.trip) g.act('me', 'on'); else g.days(1); } assert.equal(g.w.ships[s]?.at, to, `${name} did not arrive`); assert.deepEqual(g.view().supply.empty, [], name); assert.equal(g.w.ships[s].crew, n, name); }
+  assert.ok(gates > 12, `${gates} ways with a gate`);
 });

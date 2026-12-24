@@ -5,7 +5,7 @@
 import { save, load, check, sheet, toShip } from './ship-rules.js';
 import { build, refit, sells, prize, NEED, PRICE } from './ship-yard.js';
 import { PARTS, cls } from './parts.js';
-import { MAKERS, TOP, priceOf, sayOf } from './makers.js';
+import { MAKERS, TOP, priceOf, sayOf, familyOf } from './makers.js';
 import * as M from './yard-modules.js'; // whole modules from beaten ships
 import { welcome, room, TANK } from './game-me.js';
 import { cls as sizeOf } from './game-map.js';
@@ -34,6 +34,7 @@ export function offer(w, x, id, f) {
 const known = (x, f) => new Set([...(x.ask('research', 'knows', { f: 'me' }) || []), ...(x.ask('research', 'knows', { f }) || [])]);
 const goods = (w, g) => { const o = { ...g }; if (!economy(w)) { o.parts = (o.parts || 0) + (o.electronics || 0) + (o.rare || 0); delete o.electronics; delete o.rare; } for (const k in o) if (!(o[k] > 0)) delete o[k]; return o; }; // without the economy nobody makes electronics or rare metals
 const WORD = { parts: 'machine parts', plate: 'plate', nevenite: 'nevenite', electronics: 'electronics', rare: 'rare metals' };
+const made = (part, seat, maker, grade, fleet) => ({ part, share: 1, level: 1, maker, grade, built: true, hurt: 0, kg: PARTS[part].mass * 1000, fleet, from: 'own', mine: true, seat });
 // own building of researched grades and learned maker shapes: force is always 1, built: true keeps them out of saved salvage
 function builtOf(w, x, d, built) {
   if (!Array.isArray(built) || !built.length) return { list: [], extra: 0 };
@@ -46,7 +47,7 @@ function builtOf(w, x, d, built) {
     if (grade > maxG) return { why: `Research unlocks grade ${maxG} for ${PARTS[part].name}.` };
     const perk = grade >= 3 ? (b.perk === 'b' ? 'b' : 'a') : undefined;
     extra += Math.max(0, Math.round(PARTS[part].cost * (priceOf({ part, maker, grade, perk, level: 1 }) - 1)));
-    out.push({ part, share: 1, level: 1, maker, grade, ...(perk && { perk }), built: true, hurt: 0, kg: PARTS[part].mass * 1000, fleet: w.me.faction, from: 'own', mine: true, seat: b.seat });
+    out.push({ ...made(part, b.seat, maker, grade, w.me.faction), ...(perk && { perk }) });
   }
   return { list: out, extra };
 }
@@ -60,7 +61,7 @@ function quote(w, my, x, H, d, old, loan = false, use = [], built = []) {
 }
 const pay = (w, x, H, q, why) => { if (q.credits > 0 && !x.pay('me', H.f, q.credits, why)) return `That costs ${q.credits} credits.`; /* money back for old parts comes when the work is done */ for (const g in q.goods) x.use(H.at, g, q.goods[g], why); return ''; };
 // class, tonnes without load, and living conditions, for the world. They follow the design
-const size = (d) => { const q = toShip(d); return { cls: q.cls, t: q.tonnes, home: q.home }; }, fit = (x, id, text) => { x.fit(id, [text]); x.set(id, size(load(text))); };
+export const size = (d) => { const q = toShip(d); return { cls: q.cls, t: q.tonnes, home: q.home }; }, fit = (x, id, text) => { x.fit(id, [text]); x.set(id, size(load(text))); };
 export const LOAN = 'loan'; // a tag of the ship
 const lent = (s) => !!s?.tags?.includes(LOAN);
 const hands = (w, x, id) => { if (w.sys.crew == null) x.set(id, { crew: toShip(designOf(w.ships[id])).crew.length }); }; // the crew system counts them when it is there
@@ -87,6 +88,7 @@ export default whole({
   },
   on: {
     'ship.made'(w, my, x, e) { const S = w.ships[e.ship]; if (!isOurs(S) || S.mods.length) return; fit(x, e.ship, FIRST); hands(w, x, e.ship); x.set(e.ship, { tags: [...S.tags, LOAN] }); }, // a ship without a design comes from the employer after a loss: it is a loan
+    'story.begin'(w, my, x, e) { const id = w.me.ship, S = w.ships[id]; if (isOurs(S) && MAKERS[e.maker]) my.fitted[id] = designOf(S).parts.filter(([part]) => familyOf(PARTS[part])).map(([part, sx, t = 0]) => made(part, `${part}.${sx}.${t}`, e.maker, 1, e.maker)); }, // the faction that made the first ship also made its weapons, shield, reactor and drive
     'salvage.fixed'(w, my, x, e) { strip(w, my, x, e.ship, e.gone || []); }, 'ship.lost'(w, my, x, e) { for (const j of my.jobs) if (j.ship === e.ship) M.undo(w, my, x, j, true); my.jobs = my.jobs.filter((q) => q.ship !== e.ship); if (e.own === 'me' && isOurs(w.ships[e.ship]) && !my.sunk.includes(e.ship)) my.sunk.push(e.ship); }, 'module.saved'(w, my, x, e) { M.saved(w, my, x, e); },
     // a yard that is lost takes the new ship with it. A ship in the slip is free again
     'place.lost'(w, my, x, e) { gone(w, my, x, e.place); M.shut(w, my, x, e.place); }, 'place.taken'(w, my, x, e) { gone(w, my, x, e.place); M.shut(w, my, x, e.place); },

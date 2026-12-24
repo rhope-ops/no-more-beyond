@@ -80,3 +80,33 @@ export const BACKGROUNDS = {
     ['Nothing in the way', 'You learn fast. Each lesson gives you one point more.'], ['No papers', 'Without a name you pay first, and you pay more: a quarter on top.'], { learn: 1, price: 1.25 }),
 };
 export const SANDBOX_ONLY = Object.keys(BACKGROUNDS).filter((k) => !BACKGROUNDS[k].faction);
+
+// ---------- the start ship as a design of the yard (the coordinator, 2026-12-24): a ship that the Yard, the walk through the ship and a refit know. It has the size, the arms and the tools of the hull that the background names, as near as the builder and the money allow
+// [sections of 12 m, parts in the order in which they take their places]. /p: a person works there. The maker of its weapons, shield, reactor and drive is the faction of the hull. The price is at most that of the Second Shift and the money of the background, so a start is no free wealth. A family has its own line: '<background>:<family>'
+const CORE = 'drive2 reactor1 folder1 bridge1 sensor rad2';
+export const RIGS = {
+  'nmb.pilot': [8, `${CORE} berths laser laser shield0`],
+  'nmb.salvager': [10, `${CORE} rad2 tank berths bay laser flak cutter cargo`],
+  'exu.officer': [14, `${CORE} rad2 berths berths rail/p cells`],
+  'exu.volunteer': [10, `${CORE} rad2 tank berths laser flak shield0 crane cargo`],
+  'gfd.heir': [15, `${CORE} reactor1 rad2 wheel berths tank rail/p rail/p cells flak shield`],
+  'gfd.commoner': [10, `${CORE} berths berths laser flak crane/p cargo`],
+  'jsn.cadet': [13, `${CORE} rad2 berths rail/p cells`],
+  'jsn.rescue': [10, `${CORE} rad2 tank berths bay laser flak shield0 crane/p`],
+  'spc.born': [13, `${CORE} berths green rail/p crane/p cargo`],
+  'spc.born:adeyemi': [13, `${CORE} berths green laser flak crane/p cargo cargo`],
+  'spc.born:varga': [13, `${CORE} berths rail/p cells`],
+  'spc.born:castellane': [13, `${CORE} berths green rail/p flak`],
+  'spc.pod': [10, `${CORE} rad2 tank berths laser flak crane cargo`],
+  'uic.researcher': [14, `${CORE} rad2 berths rail/p cells shield`],
+  'uic.leaver': [9, `${CORE} rad2 berths tank laser laser flak shield0`],
+  'cng.new': [8, `${CORE} berths beam/p`],
+  'cng.old': [12, `${CORE} berths beam/p`],
+  'mma.taken': [13, `${CORE} berths rail/p flak`],
+  'mma.volunteer': [13, `${CORE} berths rail/p flak`],
+  'asi.splinter': [16, `${CORE} reactor1 rad2 berths berths rail/p rail/p laser`],
+  'asi.envoy': [9, `${CORE} rad2 berths tank laser shield guard decoy`],
+  'none.trader': [14, `${CORE} berths tank laser flak cargo cargo cargo`],
+  'none.blank': [8, `${CORE} berths laser`],
+};
+export const rigOf = (bg, family) => { const [n, parts] = RIGS[`${bg}:${family}`] || RIGS[bg]; return { n, parts: parts.split(' ').map((q) => q.split('/')) }; };

@@ -7,6 +7,7 @@ import { BACKGROUNDS } from './backgrounds.js';
 import { fresh as freshRun } from './runsave.js';
 import { leave, stay } from './run.js';
 import { play } from './game-bot.js';
+import { CONTENT } from './content.js';
 
 const dice = (g) => { let n = 0; return () => { const t = Math.sin(g.w.day * 12.9898 + ++n * 78.233 + g.w.seed) * 43758.5453; return t - Math.floor(t); }; };
 
@@ -101,7 +102,8 @@ test('AG-G3: sandbox can be left and continued, and only an ended campaign raise
   for (const [fam, info] of Object.entries(BACKGROUNDS['spc.born'].families)) {
     const rf = serve('new', { seed: 2, bg: 'spc.born', family: fam, sandbox: true });
     assert.equal(rf.a?.ok, true, `${fam}: ${rf.a?.why}`);
-    assert.equal(rf.view.me.ship.hull, info.ship.replaceAll('/', '-'), `${fam} hull`);
+    // the coordinator, 2026-12-24: a background starts with a builder design that stands for the hull of the family, so the Yard and the hub know it (it was the hull itself)
+    assert.equal(rf.view.me.ship.hull, 'yard:small', `${fam} hull`); assert.equal(rf.view.me.ship.name, CONTENT.find(([id]) => id === info.ship)[1], `${fam} name`); assert.ok(rf.view.yard.design && rf.view.hub, `${fam}: no Yard or hub`);
   }
 });
 
