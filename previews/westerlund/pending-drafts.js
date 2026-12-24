@@ -30,3 +30,5 @@ export const DRAFTS = [
 ];
 // The Navy: a lift bay in place of flat doors over each gun (fleet-jsn.js). It costs 10 to 115 % more triangles, so it has no line in the tab. The switch shows it.
 export const ALSO = ['jsn-A-craft1', 'jsn-A-craft2', 'jsn-A-ship1', 'jsn-A-ship2', 'jsn-A-ship3', 'jsn-A-ship4', 'jsn-A-station2', 'jsn-A-station3', 'jsn-B-craft1', 'jsn-B-craft2', 'jsn-B-ship1', 'jsn-B-ship2', 'jsn-B-ship3', 'jsn-B-ship4', 'jsn-B-station1', 'jsn-B-station2'];
+// The six old stations of No More Beyond: their second look waits, but it has no card any more. New stations in the form of the tower replace them (the Maintainer, 2026-12-24).
+export const OLD = ['nmb-A-station1', 'nmb-A-station2', 'nmb-A-station3', 'nmb-B-station1', 'nmb-B-station2', 'nmb-B-station3'];
