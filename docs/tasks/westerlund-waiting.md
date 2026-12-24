@@ -159,3 +159,10 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 50 | Without a graphics card, the ships, people, water and clouds of the Demiurge places stand still, so that nothing stops the page | A yes (REC) · B they move, with pauses of seconds |
 | 51 | Fight of two ships: a beam that a shield stops now ends inside the shield, short of the part. With 3 or more ships it ends on the shield and lights it. Picture, off and on: branch claude/westerlund-quality, previews/westerlund/stills/new/beam-two-ships.jpg | A the same for two ships (REC) · B leave it |
 | 52 | Two approved scenes changed because all stones now come from one maker: wild-l2 (far fewer stones) and wild-a3 (other stones). Branch claude/westerlund-sky, 3cfb4529, files previews/westerlund/stills/wild-l2.jpg and wild-a3.jpg | A keep the new stones (REC) · B the old stones for these two |
+
+**Added 2026-12-24 (hexagon charts; no answer needed now)**
+
+| Nr. | Question | Options |
+|---|---|---|
+| 60 | The ship hexagon in the hub covers the front half of the ship, which goes into the dark there | A make the ship smaller, so that all of it is visible at the left (REC) · B keep it so · C make the hexagon smaller |
+| 61 | The hexagon of the enemy says "not known" for food, fuel, mood and loyalty, because the world has no such numbers for other ships | A keep it so until the ships of others have stores (REC) · B leave these axes out |

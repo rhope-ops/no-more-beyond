@@ -817,3 +817,8 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 
 - Order, word for word: "ensure that there's palpable visual violence to some energy weapons and lances. should feel radiating, barely controlled power. something like Akira, top tier scifi"
 - It improves weapons that are built, so it is built now and does not go on the list for later. "some": the heavy ones only. Small lasers stay quiet, so that the heavy ones stand out. Plan: `docs/tasks/westerlund-energy.md`.
+
+## The guided tour with ratings (the Maintainer, 2026-12-24, about 10:15 AM Central)
+
+- Order, word for word: "I want you to make a "controlled" X day experience where I see everything the game has to offer at least three times in common, uncommon, and rare configurations. it's ok to be on rails, here. after each event, I'm asked to rate it in terms of fun, quality, etc, along with a box to enter feedback. once you've finished all the current work, make this the final thing you do before we add new features."
+- Its place: after all work that is ordered now, before any row of `docs/tasks/westerlund-later.md`. It is ordered, so it does not go on that list. Plan: `docs/tasks/westerlund-tour.md`.

@@ -4,6 +4,8 @@ import { fighter } from './play-world.js';
 import { screenOf } from './join-yard.js';
 import { skyAt } from './sky-of.js';
 import { hexAt, isHex } from './game-hex.js';
+import { foresee, say } from './foresee.js';
+import { shipRadar } from './radar-data.js';
 // a fight also gets the sky of its hex, as plain data (sky-of.js). It is not in the saved game, because the seed makes it again
 export const withSky = (w, s) => { const k = s.field?.content?.sight?.here.key ?? (s.place && hexAt(w, s.place)); return k && isHex(k) && s.field ? { ...s, field: { ...s.field, content: { ...s.field.content, view: skyAt(w, k, { from: k }) } } } : s; };
 let g = null, news = [];
@@ -15,7 +17,10 @@ const DO = {
   load: ({ text }) => { g = open(text); news = []; hear(); return state(); },
   save: () => g.save(), view: () => state(), ask: ({ id, what, q }) => g.ask(id, what, q),
   act: ({ id, name, o }) => { const a = g.act(id, name, o); return { a, ...state() }; },
-  hub: () => { const v = g.view(), id = v.hub?.ship?.id; return { ...state(), hub: v.hub, people: v.crew?.crew?.people || null, screen: id && g.w.ships[id] ? screenOf(g.w.ships[id]) : null }; },
+  hub: () => { const now = state(), v = now.view, id = v.hub?.ship?.id; return { ...now, radar: shipRadar(g.w, v), hub: v.hub, people: v.crew?.crew?.people || null, screen: id && g.w.ships[id] ? screenOf(g.w.ships[id]) : null }; },
+  radar: () => shipRadar(g.w, g.view()),
+  // the word before a choice: what the powers will think of an act that is not done yet
+  foresee: ({ id, name, o }) => { const c = g.by.get('crew'); return say(foresee(g, id, name, o), c?.view(g.w, g.w.sys.crew)?.crew?.people); },
   setup: () => { const s = g.setup((q) => fighter(q)); return s && withSky(g.w, s); }, auto: () => { const a = g.auto(); return { a, ...state() }; }, end: ({ o }) => { const a = g.end(o); return { a, ...state() }; },
 };
 export const serve = (cmd, args = {}) => { if (!g && cmd !== 'new' && cmd !== 'load') throw new Error('No game is open.'); return DO[cmd](args); };
