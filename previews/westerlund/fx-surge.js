@@ -27,13 +27,13 @@ export const beats = (a, o = NONE, q = {}) => {
   q.after = t < burn ? 0 : t < burn + fade ? 1 - (t - burn) / fade : 0; q.old = max(0, t - burn); return q; };
 
 // ---------- the line itself: a ribbon that faces the camera, but each pixel looks through a round body of boiling gas. x: metres from the gun, y: in core radii
-const SEG = 150, WIDE = 9;
-const LINE_V = `attribute vec3 iA,iB;attribute vec4 iC,iD,iE;uniform float uW,uPx;varying vec2 vQ;varying vec3 vP;varying vec4 vC,vD,vE;varying float vL,vM;
+const SEG = 150, wide = (cheap) => (cheap ? 6.5 : 9); // half width of the ribbon in core radii: at 'cheap' the glow has fewer pixels
+const LINE_V = (cheap) => `attribute vec3 iA,iB;attribute vec4 iC,iD,iE;uniform float uW,uPx;varying vec2 vQ;varying vec3 vP;varying vec4 vC,vD,vE;varying float vL,vM;
 void main(){float L=length(iB-iA),r=iD.x,t=position.x;t=t+(t-3.*t*t+2.*t*t*t)*.75;t*=iD.y;float x=t*L;vec3 d=(iB-iA)/L,u=normalize(cross(d,abs(d.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.))),v=cross(d,u);
  // it whips between two fixed ends
  float pin=min(1.,x/(r*26.))*min(1.,(L-x)/(r*20.)),s=iD.w*6.3,b=iE.x*r*pin*pin*(3.-2.*pin);
  vec3 c=iA+d*x+u*b*(sin(x*.011+s-uW*5.1)*.62+sin(x*.027-uW*9.3+s*2.)*.3+sin(x*.071+uW*15.)*.1)+v*b*(cos(x*.009-uW*4.3+s)*.62+sin(x*.031+uW*8.1+s)*.3+sin(x*.063-uW*17.)*.1);
- vec4 p=viewMatrix*vec4(c,1.);vec3 q=mat3(viewMatrix)*d,e=cross(q,normalize(p.xyz));float l=length(e);e=l>1e-3?e/l:vec3(0.,1.,0.);float px=-p.z*uPx/r,wide=max(${WIDE}.,px*3.);
+ vec4 p=viewMatrix*vec4(c,1.);vec3 q=mat3(viewMatrix)*d,e=cross(q,normalize(p.xyz));float l=length(e);e=l>1e-3?e/l:vec3(0.,1.,0.);float px=-p.z*uPx/r,wide=max(${wide(cheap).toFixed(1)},px*3.);
  p.xyz+=e*position.y*wide*r;vQ=vec2(x,position.y*wide);vP=c;vC=iC;vD=iD;vE=iE;vL=L;vM=px;gl_Position=projectionMatrix*p;if(p.z>-.5)gl_Position=vec4(2.,2.,2.,1.);}`;
 const LINE_F = (cheap) => `varying vec2 vQ;varying vec3 vP;varying vec4 vC,vD,vE;varying float vL,vM;uniform float uW;${NOISE}
 void main(){float r=vD.x,x=vQ.x/r,b=abs(vQ.y),L=vL/r,fire=vD.z,old=vE.y,seed=vD.w,left=vC.a,K=vE.z;vec3 col=vC.rgb,c=vec3(0.);float a=0.,far=smoothstep(.05,.6,vM);
@@ -47,15 +47,15 @@ void main(){float r=vD.x,x=vQ.x/r,b=abs(vQ.y),L=vL/r,fire=vD.z,old=vE.y,seed=vD.
   float R=(2.5+2.9*n0+root*1.7)*K*(1.+.5*beat+.8*odd),m=0.;
 ${cheap ? ' float n2=T(vec3(x*.03-uW*2.6,vQ.y*.11+seed,uW*.9)).a;m=smoothstep(R*1.25,R*.25,b+(n2-.6)*3.4)*(.25+2.6*pow(max(0.,n2*1.5-.55),2.));' : `
   float Z=sqrt(max(0.,R*R*2.-b*b));for(int i=0;i<6;i++){float z=((float(i)+.5)/3.-1.)*Z,rr=sqrt(b*b+z*z);vec3 q=vec3(x*.021-uW*2.3-rr*.05,vQ.y*.075+seed,z*.075+uW*.7);float e=T(q).a,f=T(q*2.9+.3).a;m+=smoothstep(R*1.2,R*.45,rr+(e-.6)*6.5+(f-.6)*3.)*(.03+6.5*pow(max(0.,e*.85+f*.8-.86),1.7));}m*=Z*.12;`}
-  float side=smoothstep(${WIDE}.,3.5,b)*smoothstep(b*.9-1.,b*.9+1.4,x)*smoothstep(b*.7-1.,b*.7+1.,L-x),h=.03*exp(-b*.5)*(.2+2.4*dust*dust)*side;
+  float side=smoothstep(${wide(cheap).toFixed(1)},${cheap ? '3.' : '3.5'},b)*smoothstep(b*.9-1.,b*.9+1.4,x)*smoothstep(b*.7-1.,b*.7+1.,L-x),h=.03*exp(-b*.5)*(.2+2.4*dust*dust)*side;
   if(vE.w>0.)m*=.45+.5*beat+.5*odd;c=(vC.rgb*m*.85+vC.rgb*vC.rgb*m*m*.25)*side*fire+vC.rgb*h*(1.+root)*fire+mix(vC.rgb,vec3(1.,.98,.96),.8)*core*smoothstep(b*.9-.8,b*.9+.6,x)*(1.25+.5*n1+.8*root*exp(-b))*fire;
   // far away the line is under a few pixels: it stays a hard bright thread
   c+=mix(vC.rgb,vec3(1.),.6)*far*exp(-b*b*.5/(vM*vM+.3))*1.4*fire;a=min(.85,m*.35+core);}
  else if(left>0.){
-  // cheap: the line of a fight is kilometres long and is seen from its end, so its gas is stretched, else it looks like blocks
+  // vE.w above 0 (o.span): the line of a fight is kilometres long and is seen from its end, so its gas is stretched, else it looks like blocks
   // what stays: a tube of glowing gas. It swells, gets a waist here and there, and the waists tear: knots
-  float u=1.-left,n=T(vec3(x*${cheap ? '.0035' : '.0105'}+seed,.31,old*.012)).r,n2=T(vec3(x*${cheap ? '.012' : '.04'}+seed,vQ.y*.03+.5,old*.03)).a,k=smoothstep(.36+.25*u,.44+.42*u,n*.72+n2*.27),R=(1.1+2.6*sqrt(u))*(.25+.95*k);
-  float e=T(vec3(x*${cheap ? '.016' : '.05'}-old*.05,vQ.y*.09+seed,old*.09)).a,f=T(vec3(x*${cheap ? '.05' : '.17'},vQ.y*.21+seed,old*.13)).a,d=smoothstep(R*1.2,R*.15,b+(e-.6)*2.6+(f-.6)*1.2)*mix(1.,k,smoothstep(.05,.4,u));
+  if(vE.w>0.)x*=.32;float u=1.-left,n=T(vec3(x*.0105+seed,.31,old*.012)).r,n2=T(vec3(x*.04+seed,vQ.y*.03+.5,old*.03)).a,k=smoothstep(.36+.25*u,.44+.42*u,n*.72+n2*.27),R=(1.1+2.6*sqrt(u))*(.25+.95*k);
+  float e=T(vec3(x*.05-old*.05,vQ.y*.09+seed,old*.09)).a,f=T(vec3(x*.17,vQ.y*.21+seed,old*.13)).a,d=smoothstep(R*1.2,R*.15,b+(e-.6)*2.6+(f-.6)*1.2)*mix(1.,k,smoothstep(.05,.4,u));
   float hot=exp(-old*2.2)*(.25+.6*e)+.13*left;c=mix(col*vec3(.8,.55,.5),col*1.1+.12,hot)*d*(hot*2.4*(.35+1.6*pow(max(0.,e*1.6-.6),2.))+.05)*smoothstep(0.,.25,left);c+=mix(col,vec3(1.),.7)*exp(-b*b*(3.+old*9.))*exp(-old*5.)*2.;a=d*.33*smoothstep(0.,.3,left);}
  // near the camera the line fills the picture: less light, so that its body is seen and the eye is not blind
  gl_FragColor=vec4(c*mix(.42,1.,smoothstep(.015,.16,vM)),a);${SAFE}}`;
@@ -84,7 +84,7 @@ export class Surge {
   constructor(scene, { level = 'full' } = NONE) {
     this.level = level; this.cap = CAP[level]; const cheap = level !== 'full'; this.u = { uN: { value: volume() }, uW: { value: 0 }, uPx: { value: .001 } }; this.qs = Array.from({ length: SHOTS }, () => ({})); this.made = []; this.n = this.nt = this.nb = this.shots = this.used = this.own = this.refused = 0; this.inside = false; // refused: threads that found no room in this picture
     const mesh = (g, vertexShader, fragmentShader, order, more = NONE) => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, uniforms: this.u, vertexShader, fragmentShader, ...more })); m.frustumCulled = false; m.renderOrder = order; m.visible = false; scene.add(m); this.made.push(m); return m; };
-    const g = strip(SEG); this.L = pool(g, NAMES, SHOTS); this.line = mesh(g, LINE_V, LINE_F(cheap), 7); const t = strip(TSEG); this.T = pool(t, TNAMES, this.cap.threads * SHOTS + this.cap.own); this.threads = mesh(t, THREAD_V, THREAD_F, 8);
+    const g = strip(SEG); this.L = pool(g, NAMES, SHOTS); this.line = mesh(g, LINE_V(cheap), LINE_F(cheap), 7); const t = strip(TSEG); this.T = pool(t, TNAMES, this.cap.threads * SHOTS + this.cap.own); this.threads = mesh(t, THREAD_V, THREAD_F, 8);
     const s = new THREE.SphereGeometry(1, 40, 26), b = new THREE.InstancedBufferGeometry(); b.index = s.index; b.setAttribute('position', s.attributes.position); this.B = pool(b, BNAMES, SHOTS); this.ball = mesh(b, BALL_V, BALL_F(cheap), 6, { side: THREE.FrontSide }); const z = new THREE.Vector2();
     this.line.onBeforeRender = this.threads.onBeforeRender = (r, _, c) => { const k = r.getRenderTarget(); this.u.uPx.value = 2 / (c.projectionMatrix.elements[5] * (k ? k.height : r.getDrawingBufferSize(z).y)); };
   }
@@ -114,7 +114,7 @@ export class Surge {
     else if (q.held) { fx.puff(p.x, p.y, p.z, r * .3, 9, 9, 9.4, 0, 3); fx.puff(p.x, p.y, p.z, r * 1.1, col[0] * .5, col[1] * .5, col[2] * .5); }
     else if (t < burn) this.release(fx, m, hit, t, q, r, col, g, seed, cap, full, o, L);
     else {
-      if (t < burn + fade) { this.beam(p, hit, r, col, 1, 0, (o.bend ?? 1.2) * (1 + (t - burn) * 1.4), t - burn, q.after * min(1, g), seed); }
+      if (t < burn + fade) { this.beam(p, hit, r, col, 1, 0, (o.bend ?? 1.2) * (1 + (t - burn) * 1.4), t - burn, q.after * min(1, g), seed, 1, o.span ? 1 : 0); }
       // the barrel is white hot and drips
       const h = exp(-(t - burn) * .55), n = full ? 26 : 6; fx.puff(p.x, p.y, p.z, r * 1.5, 2.6 * h * h, 1.1 * h * h * h, .5 * h * h * h * h); for (let i = 0; i < n; i++) { const s = (t - burn) * .7 + rnd(i + seed), b = floor(s), f = s - b, j = i * 19 + b * 7 + seed, w = rnd(j) * 6.283; if (b < 1 && f < rnd(i + seed)) continue; const l = r * (.4 + 7 * f * f * (.4 + rnd(j + 1))), c = h * (1 - f) ** 1.5; E.copy(p).addScaledVector(U, cos(w) * r * .9 - l * .5).addScaledVector(W, sin(w) * r * (.9 + f * .6)).addScaledVector(d, l * rnd(j + 2)); fx.line(E.x, E.y, E.z, E.x - U.x * r * .16, E.y - U.y * r * .16, E.z - U.z * r * .16, r * .02, r * .045, 8 * c, 3.6 * c, 1.1 * c * c, 0, 0); }
       v?.lamp?.(H.copy(p).addScaledVector(d, r), r * r * 90 * h * h, 1, .45, .16); }
