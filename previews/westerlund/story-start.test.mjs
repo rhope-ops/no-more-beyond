@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js';
 import { TABS, said } from './game-panels.js';
-import { readFileSync } from 'node:fs'; import { BACKGROUNDS, promises } from './backgrounds.js'; import { WAGE } from './game-me.js';
+import { readFileSync } from 'node:fs'; import { load as loadShip, save as saveShip } from './ship-rules.js'; import { BACKGROUNDS, promises } from './backgrounds.js'; import { WAGE } from './game-me.js';
 import { SYSTEMS } from './game-systems.js'; import { looks } from './game-core.js'; import { Battle } from './battle.js'; import { fighter } from './play-world.js';
 import { load as design } from './ship-rules.js'; import { bill } from './ship-yard.js'; import { FIRST } from './join-yard.js'; import { PARTS } from './parts.js'; import { CONTENT } from './content.js';
 
@@ -75,4 +75,16 @@ test('who pays is left alone: any part at a port, and the Ship tab shows the deb
 test('the start screen names only what has a system: each promise is about prices, pay or the debt', () => {
   for (const bg in BACKGROUNDS) { const B = BACKGROUNDS[bg], l = promises(bg), names = l.map((q) => q.name), { pay = 1, price = 1 } = B.mods; assert.equal(l.length, (pay !== 1) + (price !== 1) + (B.debt > 0), bg); assert.equal(names.includes(B.strength.name), pay > 1 || price < 1, bg); assert.equal(names.includes(B.burden.name), pay < 1 || price > 1, bg); }
   const page = readFileSync(new URL('./game.js', import.meta.url), 'utf8'); assert.ok(!/B\.(strength|burden)/.test(page) && page.includes('promises(bg)'));
+});
+test('a discount gives no profit from stores that are filled and sold, from a part that goes in and out, or from a ship that is built and sold', () => {
+  for (const bg of ['spc.born', 'none.trader']) { const g = rich(begin(bg)), calm = () => { g.w.sys.me.meet = null; if (g.w.fight) g.end({ won: null }); }; const F = g.w.places[g.w.me.at].own; g.x('test').pay(null, F, 1e6, 'test'); g.drain();
+    for (const good of ['supplies', 'food', 'fuel', 'parts', 'gas']) while (g.act('trade', 'sell', { good, kg: 500 }).ok); // what lies above the full tanks
+    let was = g.w.money.me; for (let i = 0; i < 6; i++) { idle(g, 3); calm(); g.act('supply', 'fill', {}); for (const good of ['supplies', 'food', 'fuel', 'parts']) g.act('trade', 'sell', { good, kg: 5 }); } assert.ok(g.w.money.me <= was, `${bg}: ${g.w.money.me - was} credits from the stores`);
+    const text = g.w.ships[g.w.me.ship].mods[0], d = loadShip(text), less = saveShip({ ...d, parts: d.parts.filter((q) => !/^(cargo|crane|green)/.test(q[0])) }), wait = () => { for (let i = 0; i < 60 && g.w.ships[g.w.me.ship].state === 'yard'; i++) { calm(); g.days(1); } calm(); };
+    was = g.w.money.me; let a = g.act('yard', 'refit', { design: less }); if (bg === 'spc.born') { assert.ok(a.ok, a.why); wait(); a = g.act('yard', 'refit', { design: text }); assert.ok(a.ok, a.why); wait(); assert.ok(g.w.money.me <= was, `${bg}: ${g.w.money.me - was} credits from the yard`); const b = g.act('yard', 'build', { design: text }), mine = new Set(Object.keys(g.w.ships)); assert.ok(b.ok, b.why); while (g.w.day <= b.end) { calm(); g.days(1); } calm(); const id = Object.keys(g.w.ships).find((k) => !mine.has(k) && g.w.ships[k].own === 'me'), c = g.act('yard', 'sell', { ship: id }); assert.ok(c.ok, c.why); assert.ok(c.credits < -b.credits, `built for ${-b.credits}, sold for ${c.credits}`); } }
+});
+test('each price and pay that the start screen names is really changed: repair, stores, the yard, a quest and a reward', () => {
+  const run = (bg, price) => { const old = BACKGROUNDS[bg].mods.price; BACKGROUNDS[bg].mods.price = price; try { const g = rich(begin(bg)), S = () => g.w.ships[g.w.me.ship], out = {}; g.x('test').harm(g.w.me.ship, .3); for (const k of ['supplies', 'food', 'fuel']) g.x('test').use(g.w.me.ship, k, (S().hold[k] || 0) * .5, 'test'); g.drain(); out.yard = g.act('yard', 'price', { design: S().mods[0], fresh: true }).cost; for (const [id, name] of [['me', 'repair'], ['supply', 'fill']]) { const was = g.w.money.me, a = g.act(id, name, {}); assert.ok(a.ok, `${name}: ${a.why}`); out[name] = was - g.w.money.me; } return out; } finally { if (old === undefined) delete BACKGROUNDS[bg].mods.price; else BACKGROUNDS[bg].mods.price = old; } };
+  const one = run('spc.born', 1), low = run('spc.born', .8); for (const k in one) { assert.ok(one[k] > 100, `${k}: ${one[k]}`); assert.ok(Math.abs(low[k] / one[k] - .8) < .02, `${k}: ${low[k]} and not ${one[k]} * .8`); }
+  for (const [bg, k] of [['nmb.pilot', .8], ['nmb.salvager', 1.25]]) for (const why of ['quest', 'reward', 'patrol']) { const g = begin(bg), was = g.w.money.me; g.x('test').pay('spc', 'me', 1000, why); g.drain(); assert.equal(g.w.money.me - was, 1000 * k, `${bg}: ${why}`); assert.ok(g.balance() < 1e-9); }
 });
