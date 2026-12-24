@@ -93,8 +93,8 @@ export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat
   let l = plan(v, useStyle, b.mind[k]);
   if (holdFire) l = l.filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'board');
   if (extraLate > 0) l = l.map((o) => ({ ...o, t: Math.min(9.9, (o.t || 0) + extraLate) }));
-  // Aim every fire, missiles, board, and last strike order at the chosen ship F.k
-  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' ? { ...o, on: F.k } : o));
+  // Aim every fire, missiles, board, last strike, and gravity order at the chosen ship F.k
+  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' ? { ...o, on: F.k } : o));
   // Align turn yaw toward F from S's actual position
   if (b.placed) {
     const u = b.toPair(S, F), baseYaw = Math.atan2(-u[1], u[0]);
@@ -381,7 +381,7 @@ export class Melee extends FieldBattle {
       if (!seenNow && !(T && this.t - T.t < KEEP)) return void no('No target for the missiles');
       return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
     }
-    if (o.do === 'last') {
+    if (o.do === 'last' || o.do === 'gravity') {
       const F = o.on != null ? this.sides[o.on] : this.mark(S);
       if (!F || F.end || !this.arrived(F)) return void no('Target ship is not in the fight');
       if (!this.hostile(S, F)) return void no('Cannot attack a friendly ship');
