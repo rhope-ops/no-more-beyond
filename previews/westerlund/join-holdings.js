@@ -16,6 +16,7 @@ import { plan } from './join-crew.js';
 import { whole, plain, list, own as has } from './join-safe.js';
 import { cls, way } from './game-map.js';
 import { left as spaceFor } from './space.js';
+import { pass } from './game-gates.js';
 import { TANK, FIRST, room, welcome } from './game-me.js';
 import { hexAt, apart, content, placesAt, fieldOf, parse } from './game-hex.js';
 import * as D from './hold-data.js';
@@ -115,7 +116,9 @@ function haul(w, my, x, p, H, c) {
 // guard: it flies to its station and stays there. haul: it brings what this place has to spare to the other place, and comes back with what is missing here. It really flies, and the jumps use nevenite of the ship or of the store
 const tanked = (w, x, s, to, from) => { const q = way(w, w.ships[s], to); if (q.no) return null; const need = Math.ceil(q.kg), own = w.ships[s].hold.nevenite || 0, more = need - own; if (more > 0 && !(w.places[from]?.own === 'me' && (w.places[from].store.nevenite || 0) >= more && x.use(from, 'nevenite', more, 'jump'))) return null; const kg = Math.min(own, need); if (kg > 0) x.use(s, 'nevenite', kg, 'jump'); return Math.max(1, Math.ceil(q.days)); };
 // a ship with an order starts. Gives the days, or in words why it stays: then nothing is paid and nothing is burned
-function starts(w, x, H, s, to) { const q = way(w, w.ships[s], to); if (q.no) return `there is no way. ${q.no}`; const d = tanked(w, x, s, to, w.ships[s].at); return d ?? `the jumps need ${Math.ceil(q.kg)} kg of nevenite, and it has ${Math.floor(w.ships[s].hold.nevenite || 0)} kg.`; }
+function starts(w, x, H, s, to) { const q = way(w, w.ships[s], to); if (q.no) return `there is no way. ${q.no}`;
+  const tolls = (q.gates || []).map(([a, b]) => ({ a, ...pass(w, x, a, b) })), shut = tolls.find((k) => !k.ok), all = sum(tolls, (k) => k.toll); if (shut) return `the gate to ${w.places[shut.a]?.leads || 'another star'} is shut for you. ${shut.why}`; if (cash(w) < all) return `the gates on its way ask for ${all} credits.`; /* the same rule as for the ship of the player */
+  const d = tanked(w, x, s, to, w.ships[s].at); if (d != null) for (const k of tolls) if (k.toll) spend(w, x, H, k.by, k.toll, 'gate toll'); return d ?? `the jumps need ${Math.ceil(q.kg)} kg of nevenite, and it has ${Math.floor(w.ships[s].hold.nevenite || 0)} kg.`; }
 // why ships with an order stay where they are: { ship: reason }. One news for each, when it begins
 const stays = (H) => (plain(H.stuck) ? H.stuck : (H.stuck = {})), calledOff = (H, s) => { delete H.ships?.[s]; delete H.to?.[s]; if (plain(H.stuck)) delete H.stuck[s]; };
 const ordered = (w, H, what) => Object.keys(H.ships || {}).filter((s) => H.ships[s] === what && w.ships[s]?.own === 'me' && w.ships[s].state === 'fit' && s !== w.me.ship);
