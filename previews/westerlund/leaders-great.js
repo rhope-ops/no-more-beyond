@@ -392,14 +392,17 @@ export function joinPlan(C, war, { side, at }) {
   return { ok: true, id: p.id, side, role, place: G.joined.at };
 }
 
-export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000 }) {
+export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000, at = null }) {
   const G = state(C);
   const p = Object.values(G.plans).find((q) => q.id === id);
   if (!p) return { ok: false, why: 'There is no such campaign.' };
+  if (!visibleToMe(C, p)) return { ok: false, why: 'You know of no such campaign.' };
+  if (at == null || at !== p.rally) return { ok: false, why: 'Deliver supplies at the rally.' };
   if (!['supplies', 'fuel', 'nevenite'].includes(good)) return { ok: false, why: 'A host needs supplies, fuel or nevenite.' };
   if (!Number.isFinite(kg) || kg <= 0) return { ok: false, why: 'Name a positive amount.' };
-  const to = war.F?.[p.f]?.home;
-  if (!to) return { ok: false, why: 'They have no seat to supply.' };
+  const to = p.rally;
+  if (!to) return { ok: false, why: 'They have no rally to supply.' };
+  void war;
   return { ok: true, id: p.id, f: p.f, to, good, kg };
 }
 
