@@ -36,3 +36,68 @@ test('G2: the player can leave the host, and a save whose plan is long gone free
   const r = o.g.act('leaders', 'leave'); assert.ok(r.ok, r.why); assert.equal(o.V.joined, undefined); assert.equal(o.g.view().leaders.great[0].joined, null); assert.ok(o.plan(), 'the campaign goes on');
   o.V.joined = { id: 'c3', side: 'exu', role: 'lead', place: o.rally, day: 1 }; const g = open(o.g.save(), { guard: true }); g.days(1); assert.equal(g.w.sys.war.joined, undefined); finite(g.w);
 });
+
+// ---- G1: one battle, one result, and nobody jumps
+// both fleets stand at a place: the host of the campaign and those who hold it
+const stage = (o, { at = o.aim, day = null } = {}) => {
+  const { w, V, H, x } = o, L = w.sys.leaders, G = { id: 'c7', foe: 'gfd', aim: o.aim, rally: o.rally, stage: 'march', sys: 'y1' };
+  L.orders.exu = { ...L.orders.exu, great: { ...G, role: 'lead' } }; L.orders.gfd = { ...L.orders.gfd, great: { ...G, role: 'defend', foe: 'exu', rally: o.aim } };
+  for (const [g, kg] of [['nevenite', 1e5], ['supplies', 1e8], ['fuel', 1e8]]) x.make(H.exu, g, kg, 'test');
+  const a = Object.values(V.fleets).find((m) => m.f === 'exu' && m.at), b = Object.values(V.fleets).find((m) => m.f === 'gfd' && m.at);
+  for (const m of [a, b]) { Object.assign(m, { at, goal: at, route: [], task: m === a ? 'campaign' : 'defend', camp: 'c7', fresh: true, fought: -1, until: w.day + 2 }); for (const s of m.ships) w.ships[s].at = at; }
+  if (day) while (w.day < day - 1) { for (const m of [a, b]) { m.fought = w.day + 1; m.until = w.day + 3; } o.g.days(1); }
+  for (const m of [a, b]) Object.assign(m, { fought: -1, fresh: true });
+  return { a, b };
+};
+const results = (o) => o.of('fight.end').filter((e) => !e.mine && e.place === o.aim && e.sides.flat().some((s) => o.w.ships[s]?.hull.startsWith('exu')) && e.sides.flat().some((s) => o.w.ships[s]?.hull.startsWith('gfd')));
+
+test('G1: a battle with the player is fought one time: first the fight of the player, then one result for all', () => {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const o = setup(seed, { stage: 'march', at: 'aim' }), { a, b } = stage(o), { w, g } = o; assert.ok(g.act('leaders', 'join', { side: 'exu' }).ok); o.ev.length = 0;
+    g.days(1); assert.equal(w.fight?.why, 'campaign'); assert.equal(w.fight.place, o.aim); assert.equal(results(o).length, 0, `seed ${seed}: the battle waits for the fight of the player`);
+    assert.deepEqual([a.fought, b.fought], [w.day, w.day], 'both fleets count as fought'); const foe = w.fight.sides[1][0]; assert.equal(w.ships[foe].own, 'gfd');
+    const t = g.save(); assert.equal(open(t).save(), t); g.end({ won: 0, lost: [foe] }); assert.equal(results(o).length, 1, `seed ${seed}: one result`); assert.equal(o.V.campBattle, undefined); assert.ok(!Object.values(o.V.fleets).some((m) => m.ships.includes(foe)), 'the dead ship is in no fleet'); assert.ok(g.balance() < 1e-9); finite(w);
+  }
+});
+test('G1: the fight of the player moves the result, and only a little', () => {
+  const o = setup(2, { stage: 'march', at: 'aim' }); stage(o); assert.ok(o.g.act('leaders', 'join', { side: 'exu' }).ok); o.g.days(1); assert.ok(o.w.fight); const w0 = JSON.parse(o.g.save()), n = { win: 0, lose: 0 }, N = 120;
+  for (let k = 0; k < N; k++) for (const how of ['win', 'lose']) { const g = open(JSON.stringify({ ...w0, seed: 1000 + k })), me = g.w.me.ship; g.hear = (e) => { if (e.kind === 'fight.end' && !e.mine && e.won != null && g.w.ships[e.sides[e.won][0]].own === 'exu') n[how]++; }; g.end(how === 'win' ? { won: 0 } : { won: 1, fled: [me] }); }
+  assert.ok(n.win > n.lose, `${n.win} against ${n.lose}`); assert.ok(n.win - n.lose < N * .4, `${n.win} against ${n.lose}`);
+});
+test('G1: who breaks the last ship of the other side ends the battle, with one result', () => {
+  const o = setup(1, { stage: 'march', at: 'aim' }), { b } = stage(o); b.ships.length = 1; assert.ok(o.g.act('leaders', 'join', { side: 'exu' }).ok); for (const m of Object.values(o.V.fleets)) if (m.f === 'gfd' && m !== b) for (const s of m.ships) o.x.scrap(s); for (const s in o.w.ships) if (o.w.ships[s].own === 'gfd' && !b.ships.includes(s)) o.x.scrap(s); o.ev.length = 0;
+  o.g.days(1); assert.ok(o.w.fight); o.g.end({ won: 0, lost: [o.w.fight.sides[1][0]] }); assert.equal(results(o).length, 1); assert.equal(o.V.fleets[b.id], undefined); assert.ok(o.g.balance() < 1e-9);
+});
+test('G1: nobody jumps: the player joins where the host is, flies with it for days and nevenite, and fights where it fights', () => {
+  const o = setup(2, { stage: 'march', at: 'jsn' }), { g, w, V, x } = o; o.put(o.H.jsn); const { a } = stage(o); Object.assign(a, { at: o.rally, goal: o.rally, task: 'muster' }); for (const s of a.ships) w.ships[s].at = o.rally;
+  const no = g.act('leaders', 'join', { side: 'exu' }); assert.equal(no.ok, false, 'not from another place'); assert.match(no.why, /host/); assert.equal(w.me.at, o.H.jsn);
+  o.put(o.rally); x.make(w.me.ship, 'nevenite', 1000); const r = g.act('leaders', 'join', { side: 'exu' }); assert.ok(r.ok, r.why); assert.equal(r.place, o.rally); const nev = () => w.ships[w.me.ship].hold.nevenite, first = nev(), day = w.day, way = [];
+  for (let n = 0; n < 40 && !w.fight; n++) { const me = w.sys.me; if (me.meet) { x.say('meet.end', { ship: me.meet.ship }); g.drain(); } g.days(1); if (w.me.at && way.at(-1) !== w.me.at) way.push(w.me.at); if (!w.me.at) assert.equal(w.ships[w.me.ship].to, V.fleets[V.joined.fleet].next, 'on the way with its fleet'); }
+  assert.ok(w.fight, `a fight opens (${way})`); assert.equal(w.fight.place, w.me.at); assert.equal(w.sys.me.meet, null, 'no other ship asks for an answer in the battle'); assert.ok(V.fleets[V.joined.fleet].at === w.me.at); assert.ok(way.length > 1 && w.day - day > 1, 'it needs days'); assert.ok(nev() < first, 'it needs nevenite'); assert.ok(g.balance() < 1e-9);
+});
+test('G1: without nevenite the host flies on alone, and the player knows it', () => {
+  const o = setup(2, { stage: 'march' }), { g, w, V, x } = o, { a } = stage(o); Object.assign(a, { at: o.rally, goal: o.rally, task: 'muster' }); for (const s of a.ships) w.ships[s].at = o.rally; x.use(w.me.ship, 'nevenite', w.ships[w.me.ship].hold.nevenite); assert.ok(g.act('leaders', 'join', { side: 'exu' }).ok);
+  assert.ok(until(o, () => !V.joined, 12)); assert.equal(w.me.at, o.rally); assert.equal(o.C().great.joined, undefined); assert.match(o.text(), /needs [\d.]+ kg of nevenite\. You no longer fly with the host/);
+});
+test('G1: another trip ends first, and who flies another way leaves the host', () => {
+  const o = setup(1), { g, w, V, x } = o; x.make(w.me.ship, 'nevenite', 1000); w.sys.me.trip = { to: o.aim, from: o.rally, toll: false, day0: w.day, due: w.day + 9, kg: 0, n: 0, stops: [{ at: o.aim, day: w.day + 9, what: 'hop' }] };
+  const r = g.act('leaders', 'join', { side: 'exu' }); assert.equal(r.ok, false); assert.match(r.why, /trip/); assert.ok(g.act('me', 'stop').ok); assert.ok(g.act('leaders', 'join', { side: 'exu' }).ok);
+  assert.ok(g.act('me', 'go', { to: o.H.jsn }).ok); assert.equal(V.joined, undefined); assert.equal(o.C().great.joined, undefined);
+});
+test('G1: a campaign that is over never opens a fight for the player', () => {
+  const o = setup(2), { g, w, V, x } = o; assert.ok(g.act('leaders', 'join', { side: 'exu' }).ok); ENDS.peace(o); assert.ok(until(o, () => !o.plan(), 7)); x.stand('exu', 'gfd', -200, 'war again'); g.drain();
+  const { a, b } = stage(o, { at: o.rally }); for (const m of [a, b]) delete m.camp; a.task = 'home'; b.task = 'raid'; for (const f of ['exu', 'gfd']) delete w.sys.leaders.orders[f].great; o.ev.length = 0; g.days(1); assert.ok(o.of('fight.end').some((e) => !e.mine && e.place === o.rally), 'there is a battle'); assert.notEqual(w.fight?.why, 'campaign'); assert.equal(V.campBattle, undefined);
+});
+test('G1: a plan that ends on the day when the fight opens first settles the battle', () => {
+  const o = setup(3, { stage: 'march', at: 'aim' }), { g, w, V } = o; assert.equal(w.day, 5); const { a, b } = stage(o, { day: 10 }); assert.ok(g.act('leaders', 'join', { side: 'exu' }).ok); o.plan().marchDay = -200; o.ev.length = 0; g.days(1);
+  assert.equal(w.day, 10); assert.ok(w.fight); assert.equal(o.plan(), undefined, 'the plan is over'); assert.equal(o.of('great.done').length, 1); assert.equal(results(o).length, 0); const n = a.ships.length + b.ships.length;
+  const foe = w.fight.sides[1][0]; g.end({ won: 0, lost: [foe] }); assert.equal(results(o).length, 1, 'the battle has its result'); assert.ok(a.ships.length + b.ships.length < n); assert.equal(V.campBattle, undefined); assert.equal(V.joined, undefined); assert.equal(o.of('great.done').length, 1);
+});
+test('G1: a defender joins at the place under attack, and fights the host', () => {
+  const o = setup(1, { stage: 'march', plan: { aimKnown: ['me'] } }), { g, w } = o; stage(o); const no = g.act('leaders', 'join', { side: 'gfd' }); assert.equal(no.ok, false); assert.match(no.why, /under attack/); o.put(o.aim); const r = g.act('leaders', 'join', { side: 'gfd' }); assert.ok(r.ok, r.why); assert.equal(r.role, 'defend');
+  g.days(1); assert.ok(w.fight); assert.equal(w.ships[w.fight.sides[1][0]].own, 'exu'); g.end({ won: 0, lost: [w.fight.sides[1][0]] }); assert.equal(results(o).length, 1);
+});
+test('G1: a save of the version before, with a battle that waits, opens and goes on', () => {
+  const o = setup(1, { stage: 'march', at: 'aim' }); stage(o); assert.ok(o.g.act('leaders', 'join', { side: 'exu' }).ok); o.g.days(1); const w = JSON.parse(o.g.save()); assert.ok(w.sys.war.campBattle); delete w.sys.war.joined; const g = open(JSON.stringify(w), { guard: true }); g.end({ won: 1, fled: [g.w.me.ship] }); assert.equal(g.w.sys.war.campBattle, undefined);
+  const v = JSON.parse(JSON.stringify(w)); v.fight = null; v.sys.war.joined = { id: 'c7', side: 'exu', role: 'lead', place: o.aim, day: 5 }; const h = open(JSON.stringify(v), { guard: true }); h.days(3); assert.equal(h.w.sys.war.campBattle?.id ?? null, h.w.fight?.why === 'campaign' ? 'c7' : null); finite(h.w);
+});

@@ -369,19 +369,21 @@ function visibleToMe(C, p) {
   return !!(leadMine || foeMine || seenMe);
 }
 
+// does the player know which place the campaign goes for?
+function knowsAim(C, p) {
+  const off = C.office && C.office.how !== 'apart' ? C.office.f : null;
+  return !!(p.aimKnown?.includes('me') || off && (p.f === off || p.allies?.includes(off) || p.foe === off && p.seen?.includes(off) && p.aimKnown?.includes(off)));
+}
+
 export function greatView(C) {
   const G = C.great;
   if (!G?.plans) return [];
-  const off = C.office && C.office.how !== 'apart' ? C.office.f : null;
   const out = [];
   for (const p of Object.values(G.plans)) {
     if (!visibleToMe(C, p)) continue;
-    const leadMine = off && (p.f === off || p.allies?.includes(off));
-    const foeMine = off && p.foe === off && p.seen?.includes(off);
-    const knowsAim = !!(leadMine || p.aimKnown?.includes('me') || (foeMine && p.aimKnown?.includes(off)));
     out.push({
       id: p.id, f: p.f, foe: p.foe, stage: p.stage, rally: p.rally,
-      aim: knowsAim ? p.aim : null, march: p.march,
+      aim: knowsAim(C, p) ? p.aim : null, march: p.march,
       joined: G.joined?.id === p.id ? G.joined.side : null,
     });
   }
@@ -395,8 +397,7 @@ export function warn(C, { ref, to, full = true, from = 'me' }) {
   for (const p of Object.values(G.plans)) {
     if (p.id !== ref) continue;
     if (!p.seen.includes(to)) p.seen.push(to);
-    const knowsAim = from !== 'me' || !!p.aimKnown?.includes('me');
-    if (full && knowsAim && !(p.aimKnown ??= []).includes(to)) p.aimKnown.push(to);
+    if (full && (from !== 'me' || p.aimKnown?.includes('me')) && !(p.aimKnown ??= []).includes(to)) p.aimKnown.push(to);
     hit = true;
   }
   return hit;
@@ -420,6 +421,7 @@ export function learnAim(C, { f }) {
   return hit;
 }
 
+// The player joins where the host is: at the muster, or at a place on its way. A defender joins at the place under attack. at: where the ship of the player is
 export function joinPlan(C, war, { side, at }) {
   const G = state(C);
   if (!side || !C.fs.includes(side)) return { ok: false, why: 'Name a faction.' };
@@ -428,10 +430,15 @@ export function joinPlan(C, war, { side, at }) {
   const known = p.seen?.includes('me') || p.aimKnown?.includes('me') || (C.office?.f && [p.f, p.foe, ...(p.allies || [])].includes(C.office.f));
   if (!known) return { ok: false, why: 'You know of no such campaign.' };
   const role = p.foe === side ? 'defend' : p.f === side ? 'lead' : 'ally';
-  G.joined = { id: p.id, side, role, at: p.stage === 'muster' ? p.rally : p.aim };
-  if (C.out) C.out.push(['great.join', { id: p.id, side, role, place: G.joined.at }]);
-  void at; void war;
-  return { ok: true, id: p.id, side, role, place: G.joined.at };
+  const attack = [p.f, ...(p.allies || [])], host = role === 'defend' ? [p.foe] : attack;
+  const camped = at != null && (war.fleets || []).some((m) => m.camp === p.id && m.at === at && attack.includes(m.f));
+  if (role === 'defend') {
+    if (!knowsAim(C, p) && !(camped && at === p.aim)) return { ok: false, why: 'You do not know which place they will attack.' };
+    if (at !== p.aim) return { ok: false, why: 'First fly to the place under attack.' };
+  } else if (p.stage === 'muster' ? at !== p.rally : !camped) return { ok: false, why: p.stage === 'muster' ? 'First fly to the place where the host gathers.' : 'The host is not here.' };
+  G.joined = { id: p.id, side, role, at };
+  C.out?.push(['great.join', { id: p.id, side, role, host, place: at }]);
+  return { ok: true, id: p.id, side, role, place: at };
 }
 
 // the player goes on alone. The campaign stays
@@ -441,6 +448,12 @@ export function leavePlan(C) {
   free(C, G, G.joined.side);
   C.out?.push(['great.leave', { id }]);
   return { ok: true, id };
+}
+
+// the war says that the player is not with the host any more: another way, no nevenite, a lost ship
+export function onLeft(C, { id, lost = '' }) {
+  const G = state(C);
+  if (G.joined?.id === id) free(C, G, G.joined.side, lost);
 }
 
 export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000, at = null }) {
