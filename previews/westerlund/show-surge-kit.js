@@ -84,14 +84,14 @@ const WALL_V = 'attribute vec3 side;varying vec3 vO,vN,vI,vE;void main(){vO=posi
 // decks, rooms and bulkheads, cut open. Each room has a depth: the ray of the eye goes into it until it meets a floor, a wall or its back
 const WALL_F = `varying vec3 vO,vN,vI,vE;uniform vec4 uC,uNow;uniform float uSide,uW,uLen;uniform vec3 uD;${NOISE}
 float h1(float x){return fract(sin(x*127.1)*43758.5);}
-void main(){if(vI.x>uNow.x||vI.y*uSide<0.)discard;float ds=(uNow.x-vI.x)*uLen,n=T(vO*.017).r,n2=T(vO*.07+.3).a,n3=T(vO*.33).g;
+void main(){if(vI.x>uNow.x||vI.y*uSide<0.)discard;if(vI.z<.5)discard;float ds=(uNow.x-vI.x)*uLen,n=T(vO*.017).r,n2=T(vO*.07+.3).a,n3=T(vO*.33).g;
  vec3 N=normalize(vN),Y=vec3(0.,1.,0.);Y=normalize(abs(N.y)>.9?vec3(1.,0.,0.):Y-N*N.y);vec3 A=cross(Y,N),e=normalize(vE);if(dot(e,N)>0.)N=-N;vec3 q=vec3(dot(vO,A),dot(vO,Y),0.),d=vec3(dot(e,A),dot(e,Y),max(.02,-dot(e,N)));
- float H=3.6,fl=floor(q.y/H),B=7.+15.*h1(fl*3.1+floor((q.x+400.)/64.)),off=B*h1(fl+7.),rm=floor((q.x+off)/B),id=h1(rm*7.3+fl*31.7),dp=3.+9.*h1(rm+fl*13.);vec2 p=vec2(fract((q.x+off)/B)*B,fract(q.y/H)*H),pw=max(fwidth(q.xy)*1.2,vec2(.02));
- float slab=max(1.-smoothstep(.27,.27+pw.y,min(p.y,H-p.y)),1.-smoothstep(.16,.16+pw.x,min(p.x,B-p.x)));
+ float H=3.6,fl=floor(q.y/H),gr=floor(fl/3.),B=10.+26.*h1(gr*3.1+floor((q.x+400.)/90.)),off=B*h1(gr+7.),rm=floor((q.x+off)/B),id=h1(rm*7.3+fl*31.7),dp=3.+9.*h1(rm+fl*13.);vec2 p=vec2(fract((q.x+off)/B)*B,fract(q.y/H)*H),pw=max(fwidth(q.xy)*1.2,vec2(.02));
+ float slab=max(1.-smoothstep(.27,.27+pw.y,min(p.y,H-p.y)),1.-smoothstep(.16,.16+pw.x,min(p.x,B-p.x)));slab*=smoothstep(.42,.56,T(vO*.041+.7).r*.75+n3*.25); // many decks are torn away: no even grid
  vec3 b=vec3(d.x>0.?B-p.x:-p.x,d.y>0.?H-p.y:-p.y,dp),t3=b/(d+sign(d)*1e-4);float t=min(min(t3.x,t3.y),t3.z);vec3 z=vec3(p,0.)+d*t;bool back=t==t3.z,flo=t==t3.y;
  float in1=exp(-z.z*.42),pan=back?.6+.4*step(.08,fract(z.x*.7))*step(.1,fract(z.y*.9)):flo?.75:.5+.2*step(.5,fract(z.z*.8)),far=smoothstep(.35,1.2,max(pw.x/B*3.,pw.y/H));
  // the metal is white at the cut and gets cold from there: thin plates first, thick frames last
- float heat=uNow.y*exp(-ds*uNow.w)*(.5+.8*n2)+uNow.z*(.25+1.5*smoothstep(.35,.75,n*.6+n2*.4)),hs=heat*(.75+.5*n3),hr=heat*in1*(.10+.62*smoothstep(.5,.72,n*.5+n2*.5));
+ float heat=uNow.y*exp(-ds*uNow.w)*(.5+.8*n2)+uNow.z*(.25+1.5*smoothstep(.35,.75,n*.6+n2*.4));heat*=.3+1.2*smoothstep(.36,.64,T(vO*.027+.2).r);float hs=heat*(.75+.5*n3),hr=heat*in1*(.10+.62*smoothstep(.5,.72,n*.5+n2*.5));
  vec3 lamp=uC.rgb*uC.a/(1.+ds*ds*.004),steel=vec3(.050,.052,.057)*(.6+.8*n3)*(1.+lamp*2.5)+vec3(1.,.34*hs,.12*hs*hs)*hs*hs*1.5;
  vec3 room=vec3(.040,.041,.045)*pan*(.12+.9*in1)*(1.+lamp*3.*in1)+vec3(1.,.36*hr,.13*hr*hr)*hr*hr*2.*pan;room+=vec3(1.,.40,.11)*step(.86,id)*uNow.z*(.25+1.1*T(vec3(z.xy*.05+id,uW*.35)).a)*(.35+.65*in1)*.8;
  if(back&&id<.22&&uNow.x<1.)room+=vec3(.9,.95,1.)*.7*step(.86,fract(z.x*.35))*step(.7,z.y/H);
@@ -113,8 +113,9 @@ export class Cut {
   when(w) { const t = (w - this.t0) / this.time; return t < 1 ? t : 1 + (1 - Math.exp(-(t - 1) * .9)) / .9; }
   // the inside of the ship in the wall of the slot: made once, shown as far as the line has come. Each half takes its own side with it
   wall(ends) {
+    const l = []; for (const u of this.a.sim.units) for (const c of u.cells) { E.set(c[0], c[1], c[2]).sub(this.from); const t = sat(E.dot(this.S) / this.len ** 2); if (E.addScaledVector(this.S, -t).addScaledVector(this.D, -E.dot(this.D)).length() < this.R + u.s * 2) l.push([c, u.s * 1.05]); } const solid = (p) => l.some(([c, r]) => Math.abs(c[0] - p.x) < r && Math.abs(c[1] - p.y) < r && Math.abs(c[2] - p.z) < r); // no wall in the empty space between a hull and its wing
     const P = [], N = [], S = [], X = [], ring = [], s = this.S.clone().normalize(), M = 22, q = V(), o = V(); for (let i = 0; i <= 8; i++) ring.push([0, Math.PI * (.5 + i / 8)]); for (let i = 0; i <= 20; i++) ring.push([i / 20, -Math.PI / 2]); for (let i = 0; i <= 8; i++) ring.push([1, Math.PI * (-.5 + i / 8)]); for (let i = 0; i <= 20; i++) ring.push([1 - i / 20, Math.PI / 2]);
-    for (const [t, w] of ring) { o.copy(s).multiplyScalar(Math.cos(w)).addScaledVector(this.N, Math.sin(w)); const e = ends(this.at(t, q).addScaledVector(o, (this.r + this.R) * .5)); for (let j = 0; j <= M; j++) { const a = e ? mix(e[0] + .3, e[1] - .3, j / M) : 0, R = e ? this.wide(a, t) : 0; this.at(t, q).addScaledVector(this.D, a).addScaledVector(o, R); P.push(q.x, q.y, q.z); N.push(-o.x, -o.y, -o.z); S.push(t, Math.abs(Math.sin(w)) < 1e-3 ? 0 : Math.sin(w), j / M); } }
+    for (const [t, w] of ring) { o.copy(s).multiplyScalar(Math.cos(w)).addScaledVector(this.N, Math.sin(w)); const e = ends(this.at(t, q).addScaledVector(o, (this.r + this.R) * .5)); for (let j = 0; j <= M; j++) { const a = e ? mix(e[0] + .3, e[1] - .3, j / M) : 0, R = e ? this.wide(a, t) : 0; this.at(t, q).addScaledVector(this.D, a).addScaledVector(o, R); P.push(q.x, q.y, q.z); N.push(-o.x, -o.y, -o.z); S.push(t, Math.abs(Math.sin(w)) < 1e-3 ? 0 : Math.sin(w), solid(q) ? 1 : 0); } }
     for (let i = 0; i + 1 < ring.length; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; X.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new THREE.BufferGeometry(); for (const [k, l] of [['position', P], ['normal', N], ['side', S]]) g.setAttribute(k, new THREE.Float32BufferAttribute(l, 3)); g.setIndex(X); const u = this.u = { uN: { value: volume() }, uC: { value: NIL() }, uNow: { value: new THREE.Vector4(-1, 0, 0, .03) }, uW: { value: 0 }, uLen: { value: this.len }, uD: { value: this.D } };
     this.walls = [1, -1].map((k) => { const m = this.f.mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...u, uSide: { value: k } }, vertexShader: WALL_V, fragmentShader: WALL_F }), this.a.G); m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; m.raycast = () => {}; return { m, k, c: null }; }); }
@@ -143,8 +144,8 @@ export class Cut {
   draw(w, fire, burn, col, tl, r) {
     const { a, u } = this, G = a.G, t = this.when(w), k = sat(t), on = w >= this.t0, x = k * 12, i = Math.min(11, Math.floor(x)), y = x - i, e0 = this.ends[i], e1 = this.ends[i + 1], in1 = mix(e0[0], e1[0], y), out1 = mix(e0[1], e1[1], y), p = this.path, after = w - this.t0 - this.time;
     this.at(t, E).applyQuaternion(G.quaternion); G.position.copy(this.mark).sub(E); G.updateMatrixWorld(true); this.at(k, p.a).addScaledVector(this.D, in1); this.at(k, p.b).addScaledVector(this.D, out1); tl.spot = this.mid ??= V(); this.at(k, tl.spot).addScaledVector(this.D, mix(in1, out1, .5)); G.localToWorld(p.a); G.localToWorld(p.b);
-    tl.a.copy(p.a).addScaledVector(this.way, -r * 30); tl.b.copy(p.b).addScaledVector(this.way, r * 60); const hot = !on ? 0 : after < 0 ? 1.25 : 1.25 * Math.exp(-after * .22); tl.edge = hot; tl.cut = on ? this : null; tl.t = k;
+    tl.a.copy(p.a).addScaledVector(this.way, -r * 30); tl.b.copy(p.b).addScaledVector(this.way, r * 60); const hot = !on ? 0 : after < 0 ? 1.25 : 1.25 * Math.exp(-after * .22); tl.edge = hot * (this.o.heat ?? 1); tl.cut = on ? this : null; tl.t = k;
     for (const q of this.walls) { let see = w >= this.t0 + .02 && !!q.c && q.sim === a.sim; /* a film that begins again has a new model */ if (see) { const o = q.c.u.own[q.c.i], M = a.sim; if (!(o >= 0) || M.chunks[o].bit) see = false; else { const c = M.chunks[o], z = M.place(c, ORIGIN), l = AXES.map((s) => M.place(c, s).map((h, j) => h - z[j])); q.m.matrix.set(l[0][0], l[1][0], l[2][0], z[0], l[0][1], l[1][1], l[2][1], z[1], l[0][2], l[1][2], l[2][2], z[2], 0, 0, 0, 1); q.m.matrixWorldNeedsUpdate = true; } } q.m.visible = see; }
-    u.uNow.value.set(k, after < 0 ? 1.7 : 1.7 * Math.exp(-after * .5), hot * .62, 2.2 / this.len); u.uC.value.set(col[0], col[1], col[2], fire * 5); u.uW.value = w; return p; }
+    const warm = this.o.heat ?? 1; u.uNow.value.set(k, (after < 0 ? 1.7 : 1.7 * Math.exp(-after * .5)) * warm, hot * .62 * warm, 2.2 / this.len); u.uC.value.set(col[0], col[1], col[2], fire * 5); u.uW.value = w; return p; }
 }
 export { THREE, V, ease, mix, sat, rnd, quiet, THROUGH, D as TMP };

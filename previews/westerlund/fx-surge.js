@@ -6,6 +6,7 @@
 // The light is one straight line, and it does not stop at what it hits: it goes in small, comes out large on the other side, and goes on for o.through metres behind it (default 40 km) until the gun stops. Nothing bends it, its edge is even, and no light grows round the hit. What is violent is inside the line, at the mouth, and in what the target does
 // o.strain, o.hold, o.burn, o.fade: seconds of the four beats. o.r: radius of the core (default: the mouth). o.c: colour of the coat. o.seed. o.k: strength. o.coat: width of the bright coat, o.near: light on the dust near the line, o.ring: metres from the gun to the pulse that is out of step (0: no pulses)
 // o.skin: places on the hull round the gun, [{ p, n }] in the world, for the arcs. o.late: seconds that the light needs to arrive. o.dark: strength of the dark line that comes before the light. o.soft: it ends in a shield: the only thing that stops it. o.span: metres at each end of a long line where the dust stands (default: the whole line)
+// o.calm: above 0 the core gives less light to the space round it (gold and green look much brighter than violet, and their glow must not hide the black sky)
 // o.path: what the line goes through, [{ a, b, r }]: where it goes in, where it comes out, how wide the hole is there. o.path.n: how many of them count now
 // A pure function of a: it can run back or stand still. Fixed pools, no random call, nothing made in a picture. Two draw calls for all shots of a scene; no full-screen pass at any level (at 'full' the gas of fx-gas.js joins if the film has it)
 import { THREE, NOISE, OVER, SAFE, volume } from './fx-core.js';
@@ -47,24 +48,24 @@ void main(){float r=vD.x,x=vQ.x/r,b=abs(vQ.y),L=vL/r,X=min(vL,vD.y)/r,fire=vD.z,
   // the pressure in the core: hard fronts that race down the line
   float push=smoothstep(.42,.60,n0)*(1.-smoothstep(.60,.86,n0)),W=.86*(1.+.55*root),R=(1.55+.75*K)*(1.+1.1*root),core=smoothstep(W+.10+px,W-.10-px,b),m=0.;
 ${cheap ? '  float n2=T(vec3(x*.016-uW*6.2,vQ.y*.33+seed,uW*.8)).a;m=pow(max(0.,n2*1.5-.5),2.)*2.4+.10;' : `  float Z=sqrt(max(0.,R*R-b*b));for(int i=0;i<5;i++){float z=((float(i)+.5)/2.5-1.)*Z;vec3 q=vec3(x*.0065-uW*4.2,vQ.y*.17+seed,z*.17+uW*.5);float e=T(q).a,f=T(q*vec3(2.7,2.4,2.4)+.3).a;m+=.05+5.2*pow(max(0.,e*.8+f*.8-.80),1.6);}m*=Z*.17;`}
-  float in1=smoothstep(R+.05+px,R-.12-px,b),y=(b-R)/(.10+px),lip=exp(-y*y)*(.30+.9*push),side=smoothstep(${wide(cheap).toFixed(1)},${cheap ? '3.' : '3.5'},b),dust=T(vP*.0037+uW*.003).r*.8+T(vP*.021).g*.6,h=(.030*exp(-(b-R)*.45)*(.3+2.2*dust*dust)+.05*exp(-(b-R)*1.6))*side*step(R,b)*(1.+1.4*root);
+  float in1=smoothstep(R+.05+px,R-.12-px,b),y=(b-R)/(.10+px),lip=exp(-y*y)*(.30+.9*push),side=smoothstep(${wide(cheap).toFixed(1)},${cheap ? '3.' : '3.5'},b),dust=T(vP*.0037+uW*.003).r*.8+T(vP*.021).g*.6,h=(.030*exp(-(b-R)*.45)*(.3+2.2*dust*dust)+.05*exp(-(b-R)*1.6))*side*step(R,b)*(1.+1.4*root)*(1.-.7*left);
   float k=.62+.75*push+.45*(n1-.5)+.55*beat+.7*odd;
-  c+=(vC.rgb*(m*(.7+.6*push)+.12)*in1+vC.rgb*lip*1.3+vC.rgb*h+mix(vC.rgb,vec3(1.,.98,.96),smoothstep(W,W*.35,b)*.72+.2)*core*(.35+1.35*k*k+.8*root))*fire*head*smoothstep(b*.5-.8,b*.5+.5,x);
-  // far away the line is under a few pixels: it stays a hard bright thread
-  c+=mix(vC.rgb,vec3(1.),.6)*far*exp(-b*b*.5/(vM*vM+.3))*1.4*fire*head;a=max(a,min(.92,(m*.3*in1+core)*head));}
+  c+=vC.rgb*((m*(.7+.6*push)+.12)*in1+lip*1.3+h)*(1.-.62*left);c/=1.+left*max(0.,dot(c,vec3(.21,.72,.07))-1.);
+  // the core stays white. far away the line is under a few pixels: it stays a hard bright thread
+  vec3 w=mix(vC.rgb,vec3(1.,.98,.96),smoothstep(W,W*.35,b)*.72+.2)*core*(.35+1.35*k*k+.8*root)+mix(vC.rgb,vec3(1.),.6)*far*exp(-b*b*.5/(vM*vM+.3))*1.4;c=(c+w/(1.+2.*left*max(0.,w.g-1.05)))*fire*head*smoothstep(b*.5-.8,b*.5+.5,x);a=max(a,min(.92,(m*.3*in1+core)*head));}
  else if(left>0.){
   // what stays: one straight tube of hot gas. It gets wider and thinner all along at the same rate
   float u=1.-left,R=1.+1.5*sqrt(u),e=T(vec3(x*.006-old*.06,vQ.y*.10+seed,old*.05)).a,f=T(vec3(x*.021,vQ.y*.26+seed,old*.09)).a,D=smoothstep(R+px,R*.25,b),hot=exp(-old*1.9)*(.35+.6*e)+.10*left;
   c+=mix(vC.rgb*vec3(.8,.55,.5),vC.rgb*1.1+.12,hot)*D*(hot*1.5*(.45+1.3*pow(max(0.,e*.9+f*.7-.6),1.4))+.03)*smoothstep(0.,.25,left)+mix(vC.rgb,vec3(1.),.7)*exp(-b*b*(3.+old*9.))*exp(-old*5.)*2.;a=max(a,D*.26*smoothstep(0.,.3,left));}
  // near the camera the line fills the picture: less light, so that its body is seen and the eye is not blind
- gl_FragColor=vec4(c*mix(.36,1.,smoothstep(.015,.2,vM)),a);${SAFE}}`;
+ gl_FragColor=vec4(c*mix(.36,fire>0.?1.-.2*left:1.,smoothstep(.015,.2,vM)),a);${SAFE}}`;
 
 // ---------- a thread: a bent line with soft light, for the arcs on a hull and for the fire at the mouth. jag above 0: broken as a spark
 const TSEG = 44;
 const THREAD_V = `attribute vec3 iA,iB,iC,iD;attribute vec4 iE,iF;uniform float uPx;varying vec2 vU;varying vec4 vC;varying vec2 vS;float h(float x){return fract(sin(x*127.1+iF.w*31.7)*43758.5453)*2.-1.;}
 void main(){float t=position.x,q=1.-t;vec3 c=iA*q*q*q+iB*3.*q*q*t+iC*3.*q*t*t+iD*t*t*t,d=normalize(3.*q*q*(iB-iA)+6.*q*t*(iC-iB)+3.*t*t*(iD-iC)+1e-5);
  vec3 u=normalize(cross(d,abs(d.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.))),v=cross(d,u);float j=t*${TSEG}.,f=fract(j/6.+.001),i=floor(j/6.+.001),z=iF.z*min(1.,sin(t*3.1416)*1.6);j=floor(j+.5);c+=(u*(mix(h(i),h(i+1.),f)+.42*h(j+40.))+v*(mix(h(i+70.),h(i+71.),f)+.42*h(j+140.)))*z;
- vec4 p=viewMatrix*vec4(c,1.);vec3 e=cross(mat3(viewMatrix)*d,normalize(p.xyz));float l=length(e);e=l>1e-3?e/l:vec3(0.,1.,0.);float w=mix(iF.x,iF.y,t)*(.45+1.1*abs(h(floor(t*9.)+7.)*(1.-fract(t*9.))+h(floor(t*9.)+8.)*fract(t*9.))),m=-p.z*uPx*1.2,k=max(w,m);p.xyz+=e*position.y*k;vU=vec2(t,position.y);vC=vec4(iE.rgb*min(1.,w/m*.8+.2),iE.a);vS=vec2(iF.w,length(iD-iA)/max(w,.01));gl_Position=projectionMatrix*p;if(p.z>-.5)gl_Position=vec4(2.,2.,2.,1.);}`;
+ vec4 p=viewMatrix*vec4(c,1.);vec3 e=cross(mat3(viewMatrix)*d,normalize(p.xyz));float l=length(e);e=l>1e-3?e/l:vec3(0.,1.,0.);float w=mix(iF.x,iF.y,t)*(iF.z<=0.?1.:.45+1.1*abs(h(floor(t*9.)+7.)*(1.-fract(t*9.))+h(floor(t*9.)+8.)*fract(t*9.))),m=-p.z*uPx*1.2,k=max(w,m);p.xyz+=e*position.y*k;vU=vec2(t,position.y);vC=vec4(iE.rgb*min(1.,w/m*.8+.2),iE.a);vS=vec2(iF.w,length(iD-iA)/max(w,.01));gl_Position=projectionMatrix*p;if(p.z>-.5)gl_Position=vec4(2.,2.,2.,1.);}`;
 const THREAD_F = `varying vec2 vU;varying vec4 vC;varying vec2 vS;uniform float uW;${NOISE}void main(){float y=vU.y,n=T(vec3(vU.x*.6+vS.x,y*.08,uW*.8+vS.x*3.)).a,b=mix(1.,smoothstep(.40,.72,n)*1.5,vC.a);float g=exp(-y*y*60.)*1.5+exp(-y*y*6.)*.13-.001;gl_FragColor=vec4(vC.rgb*max(0.,g)*b,0.);${SAFE}}`;
 
 const NAMES = { iA: 3, iB: 3, iC: 4, iD: 4, iE: 4 }, TNAMES = { iA: 3, iB: 3, iC: 3, iD: 3, iE: 4, iF: 4 };
@@ -85,7 +86,7 @@ export class Surge {
   // the ranges are made once (pool) and stay after the upload: a picture makes no object
   send(m, l, n) { m.geometry.instanceCount = n; m.visible = n > 0; if (n) for (let i = 0; i < l.length; i++) { const a = l[i]; a.updateRanges[0].count = n * a.itemSize; a.needsUpdate = true; } }
   dispose() { for (const m of this.made) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } this.made.length = 0; }
-  // jag: metres that the line breaks to the side. gaps 0 to 1
+  // jag: metres that the line breaks to the side, 0: an even line. gaps 0 to 1
   thread(a, b, c, d, w0, w1, col, k, jag, seed, gaps = 0) { if (!(k > .004)) return; if (this.inside ? this.used >= this.cap.threads : this.own >= this.cap.own) { this.refused++; return; } if (this.inside) this.used++; else this.own++; const i = this.nt++, [x0, x1, x2, x3, e, f] = this.T; x0.setXYZ(i, a.x, a.y, a.z); x1.setXYZ(i, b.x, b.y, b.z); x2.setXYZ(i, c.x, c.y, c.z); x3.setXYZ(i, d.x, d.y, d.z); e.setXYZW(i, col[0] * k, col[1] * k, col[2] * k, gaps); f.setXYZW(i, w0, w1, jag, (seed * .618) % 97); }
   // a spark that jumps from one place of a hull to the next and stands off the plate between them
   arc(p, n, q, m, w, col, k, seed) { const l = p.distanceTo(q); A.copy(p).lerp(q, .3).addScaledVector(n, l * .16); B.copy(p).lerp(q, .7).addScaledVector(m, l * .16); this.thread(p, A, B, q, w, w * .5, col, k, l * .07, seed, .35); }
@@ -127,7 +128,7 @@ export class Surge {
   // a way into the mouth: far and slow, then fast. y: 0 in front, 1 beside
   fall(p, d, R, y, w, e, out) { const z = 1 - e ** 2.6, s = R * z, b = w + 2.1 * e * e; return out.copy(p).addScaledVector(d, s * (1 - y) * .9).addScaledVector(U, cos(b) * s * (.25 + .75 * y)).addScaledVector(W, sin(b) * s * (.25 + .75 * y)); }
   release(fx, m, hit, t, q, r, col, g, seed, cap, full, o, L) {
-    const { p, d } = m, run = q.run, f = q.fire * g, burn = o.burn ?? SPANS.burn, over = t - (o.late ?? .06); if (f <= 0) return; t = max(0, t - (o.late > .2 ? o.late * .85 : 0)); const open = exp(-t * 8); this.beam(p, F, r * (1 + .35 * open), col, run < 1 ? L * run : L + max(0, over) * 9e4, f * (1 + 1.4 * open), 0, 0, 0, seed, o.coat ?? 1, o.ring || 0);
+    const { p, d } = m, run = q.run, f = q.fire * g, burn = o.burn ?? SPANS.burn, over = t - (o.late ?? .06); if (f <= 0) return; t = max(0, t - (o.late > .2 ? o.late * .85 : 0)); const open = exp(-t * 8); this.beam(p, F, r * (1 + .35 * open), col, run < 1 ? L * run : L + max(0, over) * 9e4, f * (1 + 1.4 * open), 0, 0, o.calm || 0, seed, o.coat ?? 1, o.ring || 0);
     // it burns the ship at its own mouth: fire is thrown back along the hull
     fx.puff(p.x, p.y, p.z, r * (5 + 4 * open), col[0] * f * (.12 + .9 * open), col[1] * f * (.12 + .9 * open), col[2] * f * (.12 + .9 * open)); fx.puff(p.x + d.x * r, p.y + d.y * r, p.z + d.z * r, r * (1.5 + open), 2.4 * f * (1 + open), 2.4 * f * (1 + open), 2.4 * f * (1 + open), 0, 3);
     const far = o.span > 0 && L > o.span * 2 ? L - o.span : 0, S = far ? o.span : L; // a long line: what leaves it stands near its two ends, where the cameras are
@@ -138,7 +139,7 @@ export class Surge {
   }
   // where the light goes in: small, white, and a little of the plate comes back. Where it comes out: all that was in its way
   arrive(fx, hit, d, t, q, r, col, g, seed, cap, full, o) {
-    const late = o.late ?? .06, a = t - late; if (a < 0) return; const v = fx.vfx, burn = o.burn ?? SPANS.burn, f = q.fire * g, path = o.soft ? NONE : o.path || NONE, many = path.n ?? path.length ?? 0;
+    const late = o.late ?? .06, a = t - late; if (a < 0) return; const v = fx.vfx, burn = o.burn ?? SPANS.burn, f = q.fire * g * (1 - .75 * (o.calm || 0)), path = o.soft ? NONE : o.path || NONE, many = path.n ?? path.length ?? 0;
     if (f > 0) { const at = many ? path[0].a : hit; AT.copy(at).addScaledVector(d, -r * .8); fx.puff(AT.x, AT.y, AT.z, r * 3.4, col[0] * f * .35, col[1] * f * .35, col[2] * f * .35); fx.puff(AT.x, AT.y, AT.z, r * 1.5, 2.6 * f, 2.6 * f, 2.6 * f, 0, 3);
       const n = full ? 18 : 6; for (let i = 0; i < n; i++) { const life = .16 + .3 * rnd(i * 3 + 7), s = a / life + rnd(i * 5), b = floor(s), e = s - b, h = i * 83 + b * 19 + seed, w = rnd(h) * 6.283, z = .5 + 1.6 * rnd(h + 1), l = r * (3 + 16 * rnd(h + 2) ** 2), c = f * 3 * (1 - e) ** 1.5; ring(at, d, -l * e, r * .7 + l * e * z, w, E); const e1 = max(0, e - .16); ring(at, d, -l * e1, r * .7 + l * e1 * z, w, P); fx.line(P.x, P.y, P.z, E.x, E.y, E.z, r * .02, r * .06, (col[0] * .4 + 1.6) * c, (col[1] * .4 + .9) * c, (col[2] * .4 + .5) * c, 0, 1); }
       v?.lamp?.(H.copy(at).addScaledVector(d, -r * 6), r * r * 900 * f, col[0] * .7 + .3, col[1] * .7 + .3, col[2] * .7 + .3); }
