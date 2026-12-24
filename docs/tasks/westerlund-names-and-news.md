@@ -1,0 +1,24 @@
+# Westerlund: ships with names and deeds, news with an age, auto by crew (plan, 2026-12-24)
+
+Orders, word for word: `docs/specs/westerlund-decisions.md`, last two sections. No code before a fresh review of this plan. The numbers are samples.
+
+**Problem.** Ships of the world have a name and (AG-G5) a count of kills and robberies, but nobody can follow a ship. Factions get reports with a day and a travel time (`game-war.js`, `report` and `post`); the player gets none of them. Before a fight the player sees one word for the strength. Auto draws one of three results with fixed odds and does not look at the crew.
+
+**Designs.** A: each place keeps its own copy of all news. True to life, but 24 star systems x all ships in the save. B (chosen): one register of ships in the world; a dock keeps only, for each faction, the day up to which it knows the news. What a dock can tell = entries of that faction up to that day. Small save, and old news comes for free. C: news without places, only with an age. Refused: then it does not matter where you dock.
+
+**1. Register (`ships-log.js`, pure; `join-ships.js`, system `log`).** For each ship with a deed: at most 8 entries { day, place, what, other ship, who saw it }. What: beat, robbed, spared, fled, lost its captain, changed its owner, survived alone, took a place, held a gate, was towed in as a wreck. The view makes one sentence from the entries, never only a count: "Common Watch. Fought three times at the Halloran gate and never fled." After 3 deeds a ship gets a by-name from its most frequent deed, and factions and pirates use it. A ship without deeds has no page. At most 300 ships are kept; ships of the player, rivals and Sovereigns are never dropped. The player's ship is in it too: others hear of the player in the same way.
+
+**2. Where it was seen.** Entry "seen" { ship, day, place, by faction }, only the last 3 for each ship and faction. It comes from patrols, docks, and who was in the same hex. The map shows a known ship as a mark with its age ("seen 40 days ago"), fading, never its true place now.
+
+**3. Docks and the age of news.** A place knows for faction F the news up to day D(place, F). D moves only when a ship of F docks there: it brings what its own last place knew and its own deeds. The home world of F gets news as `post()` delivers it today. New faction, ASI and The Congress use their own ways (law 5 in `westerlund-mines-and-minds.md`). So a far dock that no ship of F has visited for 90 days gives news that is 90 days old, or older.
+At a dock the player can: (a) get the news of the own faction free, if it is there; (b) buy from the station; (c) buy or swap with another faction whose ship is docked, by standing; (d) sell or keep own news, as today (`leaders-news.js`). The offer always says the age and the source before the payment, never the content. News can be false when its source lied (`C.lies` exists).
+
+**4. Enemy's hexagon.** The host makes it: truth of the ship on the day of the newest news that the player has (the register keeps the six values with each entry "beat" or "seen by a ship"), then errors from sensors and news (function of `radar.js`), with a seed from both ship ids. `view()` sends only the guess. Sensors of now win for attack, defence, movement and senses. No news and weak sensors: almost all is a guess.
+
+**5. Auto.** Always open. Odds = the measured odds of auto today for this ship against this enemy, moved by captain and crew: green crew -8 points, start crew 0, seasoned +10, best +18; never above 60 % in an even fight, because a good player by hand wins about 75 %. Mood, wounds and empty seats count through the same work numbers as in a fight. Before the choice the page says the odds in words and the reason ("Your gunner is new").
+
+**What can go wrong.** Too much to read: one line on the ship card, the page of a ship only on a click. The save grows: limit 300 x 8, under 150 KB. The world slows: at most 0.1 ms more for a day. Tests that compare worlds: the register reads events and rolls no dice, so no world may change; only the new auto odds may change the tests of auto.
+
+**Tests, limits first.** (1) The same seed with and without the register gives the same world after 2 years. (2) A dock without a visit for 90 days never tells a deed younger than 90 days. (3) The player's view holds no true value and no true place of a ship that nobody saw. (4) Mean error of the hexagon falls with sensors and with fresh news; old news gives old values. (5) Auto over 400 fights: green under start under seasoned under best, best at most 60 %. (6) An old save opens. (7) By the buttons: dock, buy news, open the page of a ship, see it on the map with its age.
+
+**Who.** Files `ships-log.js`, `join-ships.js`, `news-age.js` and their tests are new: Claude builds them now. Lines in files of Antigravity (`game-core.js` auto, `game-me.js`, `game-panels.js`, `game-war.js` report) go in after its round 3 is merged.
