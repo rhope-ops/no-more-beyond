@@ -31,3 +31,8 @@ test('the question of a sign at a dock has the words of a dock, the question on 
 ## Later, no line yet
 
 - `game-me.js`: a way that begins with `contact.aside` takes no nevenite from the player's other ships. So a sign offers "Fly there" only when no other own ship is with the player. Without them it takes the nevenite from the hold itself.
+
+## Two small points from the second review (for wave 3)
+
+- `signs.js` `note()`: a new event more than 6 days after the last one empties the day history. Far away the old sign then disappears for the days of delay. Keep the last old entry until the new one can be heard.
+- `signs.test.mjs`, the test of the arrival days, leaves out fleets that never come or come after 12 days. Add a limit for those (measured: 4 of 107).
