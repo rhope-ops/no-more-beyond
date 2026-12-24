@@ -56,4 +56,4 @@ function* deep(m, far) { yield* tower(m, Cc, far); yield; const n = far ? 28 : 1
 
 export const SUN = { a: [A.c, 44], b: [B.c, 42], c: [Cc.c, 42] };
 function* parts(v, far) { const m = new Mesh(); yield* { a: crater, b: wave, c: deep }[v](m, far); yield; const tris = m.tris, g = yield* m.geometry(); return { body: g, tris }; }
-export const colony = (v, far = false) => drain(parts(v, far)), colonySlow = (v, far, rest) => drainSlow(parts(v, far), rest);
+export const colony = (v, far = false) => drain(parts(v, far)), colonySlow = (v, far, rest, now) => drainSlow(parts(v, far), rest, now);
