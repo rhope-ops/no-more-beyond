@@ -1,5 +1,6 @@
 // Which cells of stills/sheets/<element>.jpg are filled. Written by sheets.py
 export const SHEETS = {
+  'anchors': 'c1 l1 c2 l2',
   'blasts': 'c1 l1 a1 c2 l2 a2 c3 l3',
   'board': 'l1 a1 c2 l2 a2 c3 l3 a3',
   'build': 'c1 l1 a1',
@@ -24,9 +25,12 @@ export const SHEETS = {
   'intel': 'c1 l1 a1',
   'map': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'menu': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
+  'minds': 'c1 l1 a1 c2 l2 a2',
+  'mines': 'c1 l1 c2 l2 c3 l3',
   'mining': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'missiles': 'c1 l1 a1 c2 l2 a2 c3 a3',
   'modules': 'c1 l1 a1 c2 l2 c3 l3 a3',
+  'neven': 'c1 l1 a1 c2 l2 a2',
   'planets': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'pulse': 'c1',
   'raid': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
@@ -39,6 +43,7 @@ export const SHEETS = {
   'sky': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'sleepers': 'c1 l1 a1',
   'smash': 'c1 l1 a1 c2 l2 a2 a3',
+  'strike': 'c1 l1 a1 c2 l2 c3',
   'wild': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
-  'works': 'c1 l1 a1 c2',
+  'works': 'c1 l1 a1 c2 c3',
 };

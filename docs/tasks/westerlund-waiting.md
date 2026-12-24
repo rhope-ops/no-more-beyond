@@ -132,6 +132,9 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 |---|---|---|
 | 55 | New sheet of the No More Beyond stations (commit 1f115f4d, branch claude/westerlund-port). It would replace stations that you approved, so it is not merged | A look at old and new side by side, then decide (REC) · B keep the old ones |
 | 56 | People of the ship hub: body, walk and hands are good; hair and faces near the camera are the weak part (7 look rounds, 14 reviewers, not passed) | A look at the hub first, then decide about a second hair and face step (REC) · B do that step now |
+| 57 | The game page: two buttons, Sound and Music, each with a level, at the bottom left in each view. Also the choice of pieces: map quiet, planning low, fight fast, own pieces for ASI, UIC and Xenoforms (docs/tasks/westerlund-game-sound.md) | A as it is (REC) · B other place or other pieces |
+| 58 | The 22 films of mines, neven weapons and anchors: which ones come into the game? Tab Pending Approval, group "Mines and neven weapons"; the films move in the tab Combat. Weak ones say so in their line: living mine l2, wreckage a1, shake them off c2, hanging iron c2, the rack a2 | Yes, Maybe or No for each (REC all Yes, the weak ones get one more look when they are built in the game) |
+| 59 | New alien faction: which of the six directions? Choir, Two bodies, Loom, Lantern, Herd, Deaf stone. The rules of round 4 use one neutral name until the choice | D Lantern (REC: strongest form, and light can be blinded, so people have a way to beat it) · the other five · none |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 

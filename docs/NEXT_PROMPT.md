@@ -2,7 +2,7 @@
 
 Status lives in `docs/status/`, one file per open workstream; read them as `.claude/skills/handoff/PROJECT.md` says. Queue: `docs/tasks/master-plan.md`. Branches not on main: `python3 tools/branches.py`.
 
-**Westerlund (2026-12-24): Antigravity's work is taken over and repaired. State, numbers and open decisions: `docs/reviews/2026-12-23-antigravity-handoff/TAKEOVER.md`; pictures that wait for the Maintainer: `docs/tasks/westerlund-waiting.md`.** Branch `claude/loving-turing-ahimfn`, PR #149; its merge waits for the Maintainer's yes.
+**Westerlund (2026-12-24):** in `docs/reviews/2026-12-23-antigravity-handoff/`: state and open decisions `TAKEOVER.md`; Antigravity's order `ROUND-3.md`. Pictures that wait: `docs/tasks/westerlund-waiting.md`. PR #149 is on main; next work: branch `claude/loving-turing-ahimfn`, plan `docs/tasks/westerlund-everything.md` (order of the Maintainer, 2026-12-24).
 
 **Older hand-off (2026-12-12 09:00 CST, to Antigravity): read `docs/reviews/2026-12-12-antigravity-handoff/README.md` and its `LESSONS.md` first.** They hold the state at the stop, open PRs (#119 first), the work order, the rebuild and publish steps, the rules and the lessons. The older hand-off `docs/reviews/2026-12-12-handoff.md` is background only.
 
