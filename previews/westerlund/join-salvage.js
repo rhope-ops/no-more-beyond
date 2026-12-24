@@ -136,7 +136,7 @@ function aiStep(w, my, x) {
 
 export default {
   id: 'salvage', v: 2, up: { 1: (o) => ({ ...o, lead: null, ai: [] }) }, after: ['me', 'rescue', 'war'], every: 1,
-  start: () => ({ wrecks: {}, old: {}, lost: {}, plans: {}, job: null, hauls: [], news: null, lead: null, ai: [] }),
+  start: () => ({ wrecks: {}, old: {}, lost: {}, plans: {}, job: null, hauls: [], tows: {}, news: null, lead: null, ai: [] }),
   step(w, my, x) {
     for (const s in w.ships) { const S = w.ships[s]; if (S.own === 'me' && S.gone?.length && S.wear <= .01 && !HULLS[S.hull]) x.set(s, { gone: [] }); }
     for (const s in my.wrecks) if (!w.ships[s] || !(['wreck', 'towed'].includes(w.ships[s].state) || my.wrecks[s].prize && w.ships[s].own === 'me')) delete my.wrecks[s];
@@ -144,6 +144,7 @@ export default {
     for (const s in my.lost) if (!w.ships[s]) delete my.lost[s];
     for (const s in my.plans) if (!w.ships[s] || w.ships[s].state === 'fit') delete my.plans[s];
     my.hauls = my.hauls.filter((s) => w.ships[s]?.state === 'towed');
+    if (my.tows) for (const s in my.tows) if (!my.hauls.includes(s)) delete my.tows[s];
     if (my.lead && (!w.ships[my.lead] || w.ships[my.lead].own !== 'me' || w.ships[my.lead].state !== 'fit' || my.lead === w.me.ship)) my.lead = null;
     if (my.job) day(w, my, x);
     if (w.day % 5 === 0) aiStep(w, my, x);
@@ -157,7 +158,20 @@ export default {
     // the yard put a saved module into an empty place. Only this file writes `gone` and the wear that comes from it
     'module.filled'(w, my, x, e) { if (!fits(w, e)) return; const S = w.ships[e.ship], was = missing(S), rec = my.wrecks[e.ship], p = HULLS[S.hull].parts[e.place], kg = e.kg > 0 ? e.kg : 0; if (rec) { const dead = rec.mods.findIndex((m) => m.i === e.place); if (dead >= 0) { rec.out += rec.mods[dead].kg; rec.mods.splice(dead, 1); } rec.mods.push({ i: e.place, part: p.part, kind: p.kind, share: p.share, kg, hurt: Math.max(0, Math.min(.99, e.hurt || 0)), at: 'main' }); rec.in += kg; if (rec.had && MAIN.includes(p.kind) && !rec.had.includes(p.kind)) rec.had.push(p.kind); } x.set(e.ship, { gone: S.gone.filter((i) => i !== e.place) }); x.mend(e.ship, Math.max(0, was - missing(S))); },
     leave(w, my, x, e) { if (e.ship !== w.me.ship) return; my.job = null; const L = my.lead && w.ships[my.lead]; if (L && L.own === 'me' && L.state === 'fit' && L.at != null && hexAt(w, my.lead) === hexAt(w, e.at)) x.go(my.lead, e.to, Math.max(0, (w.ships[w.me.ship]?.due ?? w.day) - w.day)); },
-    arrive(w, my, x, e) { if (!my.hauls.includes(e.ship)) return; x.set(e.ship, { state: 'wreck' }); my.hauls = my.hauls.filter((s) => s !== e.ship); },
+    arrive(w, my, x, e) {
+      if (!my.hauls.includes(e.ship)) return;
+      const t = (my.tows ??= {})[e.ship];
+      if (t && e.at !== t.to && t.n + 1 < t.stops.length) {
+        if (!t.tug) { t.n++; t.paused = true; return; }
+        t.n++;
+        const next = t.stops[t.n], d = Math.max(1, next.day - w.day);
+        x.go(e.ship, next.at, d);
+        return;
+      }
+      x.set(e.ship, { state: 'wreck' });
+      my.hauls = my.hauls.filter((s) => s !== e.ship);
+      if (my.tows) delete my.tows[e.ship];
+    },
   },
   acts: {
     // a day to look at everything. Then the ledger is known
@@ -166,12 +180,28 @@ export default {
     cut(w, my, x, { ship: s, days = 10, careful = true, want = 'parts', mods = [] }) { const no = guard(w, my, s); if (no && !(want === 'keep' && no !== FIRST && !w.sys.me.trip && me(w)?.state === 'fit' && prize(w, my, s))) return my.wrecks[s]?.prize ? (no === FIRST ? no : { ok: false, why: 'Only whole modules, and only in a port that lets both ships in.' }) : no; if (x.ask('rescue', 'lent', { ship: s })) return { ok: false, why: 'This ship is on loan. It is not yours to cut.' }; if (want === 'keep' && !(w.parts.yard >= 2)) return { ok: false, why: 'Nobody can keep a module for you yet.' }; /* join-yard.js holds the list of saved modules */ if (room(me(w)) < 1 && !(want === 'keep' && w.places[me(w).at] && welcome(w, me(w).at))) return { ok: false, why: 'Your hold is full.' }; if (want === 'keep') { const rec = my.wrecks[s]; if (!rec?.known) return { ok: false, why: 'First look at the wreck.' }; mods = Array.isArray(mods) ? rec.mods.filter((m) => mods.includes(m.i) && R.savable(rec, m)).map((m) => m.i) : []; if (!mods.length) return { ok: false, why: rec.odd ? 'Nobody can use a part of it. It is for research.' : 'This module cannot be saved.' }; const kg = rec.mods.find((m) => m.i === mods[0]).kg, t = (n) => Math.floor(n / 1000).toLocaleString('en-US'), atPort = w.places[me(w).at] && welcome(w, me(w).at); if (!atPort && (wide(kg) > space(me(w)).door || kg > room(me(w), 'modules'))) return { ok: false, why: `It is too heavy: ${t(kg + 999)} t (${wide(kg).toFixed(1)} m wide), and your hold has room for ${t(room(me(w), 'modules'))} t (door ${space(me(w)).door} m). Tow the wreck to a port first.` }; } else mods = []; if (!['parts', 'hull', 'keep'].includes(want)) want = 'parts'; const n = Math.max(1, Math.min(60, Math.round(days) || 1)); ledger(w, my, s).known = true; my.job = { ship: s, until: w.day + n, careful: !!careful, want, mods }; my.news = { ship: s, kg: 0, dead: 0, why: '' }; return { ok: true, days: n }; },
     tow(w, my, x, { ship: s, to, tug = false }) {
       const no = guard(w, my, s); if (no) return no; const h = line(w, my, s, to, tug); if (!h.ok) return { ok: false, why: h.why }; const M = me(w); if (tug && (w.money.me || 0) < h.cr) return { ok: false, why: `The tug costs ${h.cr} credits.` }; if ((M.hold.nevenite || 0) < h.nevenite) return { ok: false, why: `The tow needs ${h.nevenite} kg of nevenite. You have ${Math.floor(M.hold.nevenite || 0)} kg.` };
-      const rec = ledger(w, my, s), home = w.places[w.ships[s].at]?.own === rec.fleet; act(w, my, x, s, 'tow'); if (tug) x.pay('me', tugOf(w, to), h.cr, 'tug'); else x.use(w.me.ship, 'nevenite', h.nevenite, 'tow'); T.tow(rec, { ...who(w), cr: h.cr }, h, { seed: `${w.seed}/${w.day}` }); rec.lost = []; rec.known = true; if (!home) rec.towed = true; /* a tow from one port of its people to another is no gift */ x.give(s, 'me'); x.set(s, { state: 'towed' }); my.hauls.push(s); my.job = null; x.go(s, to, h.days); if (!tug) x.go(w.me.ship, to, h.days); return { ok: true, days: tug ? 0 : h.days, there: w.day + h.days, credits: -h.cr, kg: h.nevenite };
+      const rec = ledger(w, my, s), home = w.places[w.ships[s].at]?.own === rec.fleet, q = way(w, M, to), stops = (q.stops || []).map((k) => ({ at: k.at, hex: k.hex, day: w.day + k.day }));
+      act(w, my, x, s, 'tow'); if (tug) x.pay('me', tugOf(w, to), h.cr, 'tug'); else x.use(w.me.ship, 'nevenite', h.nevenite, 'tow'); T.tow(rec, { ...who(w), cr: h.cr }, h, { seed: `${w.seed}/${w.day}` }); rec.lost = []; rec.known = true; if (!home) rec.towed = true; /* a tow from one port of its people to another is no gift */ x.give(s, 'me'); x.set(s, { state: 'towed' }); my.hauls.push(s); my.job = null;
+      (my.tows ??= {})[s] = { to, tug: !!tug, stops, n: 0, day0: w.day, days: h.days };
+      const firstAt = stops[0]?.at || to, firstDays = stops[0] ? Math.max(1, stops[0].day - w.day) : h.days;
+      x.go(s, firstAt, firstDays); if (!tug) x.go(w.me.ship, firstAt, firstDays);
+      return { ok: true, days: tug ? 0 : firstDays, there: w.day + h.days, credits: -h.cr, kg: h.nevenite };
     },
     // mark a wreck with a buoy so it holds for 60 days and no other system takes it
     buoy(w, my, x, { ship: s } = {}) { const no = guard(w, my, s); if (no) return no; const rec = ledger(w, my, s); rec.last = w.day; rec.buoy = w.day + HOLDS; return { ok: true, until: rec.buoy, said: `Buoy set. The wreck is held until day ${rec.buoy}.` }; },
     // cut the tow line: leave the wreck where the ship is now
-    cast(w, my, x, { ship: s } = {}) { const id = s || my.hauls[0]; if (!id || !my.hauls.includes(id)) return { ok: false, why: 'Nothing is on your tow line.' }; const S = w.ships[id]; if (S) { x.set(id, { state: 'wreck' }); if (S.at == null && me(w)?.at != null) x.go(id, me(w).at, 0); } my.hauls = my.hauls.filter((q) => q !== id); return { ok: true, said: 'You cut the line and left the wreck here.' }; },
+    cast(w, my, x, { ship: s } = {}) {
+      const id = s || my.hauls[0]; if (!id || !my.hauls.includes(id)) return { ok: false, why: 'Nothing is on your tow line.' };
+      const S = w.ships[id], t = my.tows?.[id], stayAt = t ? (t.stops[Math.max(0, t.n - 1)]?.at || S?.from || S?.at || me(w)?.at) : (S?.at || S?.from || me(w)?.at);
+      if (S) {
+        if (stayAt) x.halt(id, stayAt);
+        x.set(id, { state: 'wreck' });
+        if (t && !t.tug && w.ships[w.me.ship]?.at == null && stayAt) x.halt(w.me.ship, stayAt);
+      }
+      my.hauls = my.hauls.filter((q) => q !== id);
+      if (my.tows) delete my.tows[id];
+      return { ok: true, at: stayAt, said: 'You cut the line and left the wreck here.' };
+    },
     // link a second own ship at the same hex to travel alongside
     lead(w, my, x, { ship: s } = {}) { if (!s || s === w.me.ship) { my.lead = null; return { ok: true, said: 'You fly alone now.' }; } const M = me(w), S = w.ships[s]; if (!M || !S || S.own !== 'me' || S.state !== 'fit' || M.at == null || S.at == null || hexAt(w, s) !== hexAt(w, w.me.ship)) return { ok: false, why: 'No own ship is here to fly with you.' }; my.lead = s; return { ok: true, said: `${nameOf(S)} flies alongside you.` }; },
     // where it lies, with the machine parts in the own hold. It flies then, and it is as hurt as before
