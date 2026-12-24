@@ -8,6 +8,7 @@ import { judged } from './foresee-acts.js';
 import { named } from './foresee-names.js';
 import { data } from './game-panels.js';
 const WAIT = 140, MOST = 3; // ms before the world is asked, and lines at most
+const left = (l) => l.slice(MOST).reduce((n, q) => n + 1 + (q.more?.length || 0), 0); // powers without a line
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 // the act behind a button: [system, act, data], or null
 export function actOf(text, form = {}) {
@@ -22,7 +23,7 @@ export function onPage(page, hud) {
   const ask = async (a) => { const key = JSON.stringify(a); if (!cache.has(key)) cache.set(key, page.host.call('foresee', { id: a[0], name: a[1], o: a[2] }).catch(() => [])); return cache.get(key); };
   // under the button, or over it when there is no room. The sheet is 1920 x 1080
   function put(b, l) {
-    tip.innerHTML = l.slice(0, MOST).map((q) => `<p class="${q.sign > 0 ? 'good' : 'bad'}"><i aria-hidden="true">${q.sign > 0 ? '+' : '−'}</i><span>${q.who ? `<b>${esc(q.who)}, from ${esc(named(q.faction))}</b><br>` : ''}${esc(q.text)}</span></p>`).join('') + (l.length > MOST ? `<p class="low">${l.length - MOST} more ${l.length - MOST === 1 ? 'power has' : 'powers have'} a view on it.</p>` : '');
+    tip.innerHTML = l.slice(0, MOST).map((q) => `<p class="${q.sign > 0 ? 'good' : q.sign ? 'bad' : 'both'}"><i aria-hidden="true">${q.sign > 0 ? '+' : q.sign ? '−' : '±'}</i><span>${q.who ? `<b>${esc(q.who)}, from ${esc(named(q.faction))}</b><br>` : ''}${esc(q.text)}</span></p>`).join('') + (l.length > MOST ? `<p class="low">${left(l)} more ${left(l) === 1 ? 'power has' : 'powers have'} a view on it.</p>` : '');
     const H = hud.getBoundingClientRect(), k = H.width / 1920, B = b.getBoundingClientRect(); tip.className = 'before on'; const h = tip.offsetHeight, y = (B.bottom - H.top) / k + 8; tip.style.left = `${Math.max(24, Math.min(1920 - 24 - tip.offsetWidth, (B.left - H.left) / k))}px`; tip.style.top = `${y + h > 1064 ? Math.max(8, (B.top - H.top) / k - h - 8) : y}px`; b.setAttribute('aria-describedby', 'before');
   }
   const show = (b, now = false) => { if (b === on && !now) return; off(); const a = b && !b.disabled && actOf(b.dataset.do, form()); if (!a) return; on = b; const me = turn; timer = setTimeout(async () => { const l = await ask(a); if (me === turn && b.isConnected && l.length) put(b, l); }, now ? 0 : WAIT); }, of = (e) => e.target.closest?.('[data-do]');

@@ -69,3 +69,9 @@ test('the enemy: news from the register of the ships is of an older day, and doe
   R.s = { uic: [[95, 'p1', 96]], me: [[100, 'p1', 'uic']] }; assert.equal(newsOf(w, id), null, 'nobody told the player, and what it sees now is no news'); R.s.me.push([70, 'p1', 'uic']); const a = newsOf(w, id); assert.equal(a.day, 70); assert.equal(a.from, 'Reports'); w.ships[id].crew = 1; w.ships[id].wear = .4; assert.deepEqual(newsOf(w, id), a, 'the change of today is not in it');
   R.e = [[80, 'p2', 'beat', null, 82, 0], [75, 'p2', 'fled', null, 76, 1]]; assert.equal(newsOf(w, id).day, 75, 'the newest one that the player was told'); R.s.me[1] = [90, 'p1', 'uic', w.me.faction, { wear: .4, crew: 1 }]; const b = newsOf(w, id); assert.equal(b.from, 'Your faction'); assert.deepEqual(b.facts, foeFacts(w, id)); R.s.me[1][3] = 'spc'; assert.equal(newsOf(w, id).from, 'spc');
 });
+test('the enemy: many looks and many reports together come to the best look, and not to the true value', () => {
+  const n = 600; let best = 0, mean = 0, fit = 0; const off = (c) => .04 + .34 * (1 - c);
+  for (let i = 0; i < n; i++) { const t = .15 + .7 * rnd(i + .7), l = [[.5, .95], [.75, .95], [1, .95]].map(([q, s]) => [foeChart({ truth: { guns: t }, quality: q, seed: `many|${i}` }).axes.guns.value, off(q * s)]).concat([[40, .75], [80, .75], [100, 1]].map(([day, w]) => [foeChart({ truth: {}, news: { day, from: 'x', conf: 1, at: { guns: t } }, today: 100, seed: `many|${i}` }).axes.guns.value, off(w * .7)]));
+    best += Math.abs(l[2][0] - t); mean += Math.abs(l.reduce((s, q) => s + q[0], 0) / l.length - t); const W = l.reduce((s, q) => s + q[1] ** -2, 0); fit += Math.abs(l.reduce((s, q) => s + q[0] * q[1] ** -2, 0) / W - t); }
+  console.log(`many: best look ${(best / n).toFixed(3)}, mean of six ${(mean / n).toFixed(3)}, weighted ${(fit / n).toFixed(3)}`); assert.ok(mean > .95 * best && fit > .95 * best);
+});

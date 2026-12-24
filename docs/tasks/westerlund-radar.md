@@ -23,12 +23,13 @@ import { foeFacts, newsOf, onScale } from './radar-data.js';
 In `view()`, directly after the statement `o.meet = { ...my.meet, name: ... };`:
 
 ```js
-{ const id = my.meet.ship, F = q && s && foeFacts(w, id), N = F && newsOf(w, id); if (F) o.meet.chart = foeChart({ name: o.meet.name, truth: onScale(F, cls(s)), quality: sightNow(w, w.me.ship).quality, news: N && { day: N.day, from: N.from, conf: N.conf, at: onScale(N.facts, cls(s)) }, today: w.day, seed: `${w.seed}|${w.me.ship}|${id}` }); }
+{ const id = my.meet.ship, F = q && s && foeFacts(w, id), N = F && newsOf(w, id); if (F) o.meet.chart = foeChart({ name: o.meet.name, truth: onScale(F, cls(s)), quality: sightNow(w, w.me.ship).quality, news: N && { day: N.day, from: N.from, conf: N.conf, at: onScale(N.facts, cls(s)) }, today: w.day, seed: `${w.seed}|${id}` }); }
 ```
 
 - `foeFacts`, `newsOf` and `onScale` give true values. They stay in the host. Only the answer of `foeChart` goes into the view.
 - `newsOf` reads the register of the ships (`w.sys.log`, `join-ships.js`): the newest sighting or deed that the player was told, before today. Without the register it gives null: "Sensors only".
-- Sensors and news count in steps of a quarter, and each step has its own error. News is half as sure after 60 days (`HALF`). A sensor reading of now wins over old news on each axis that sensors can read.
+- No best look is kept, and the save gets nothing new. The error of the best look that there can be is a part of each look, always the same for this ship. A poorer look has an error of its own on top. So many looks together come to the best look, never to the true value. The seed must not hold the own ship: a second own ship would give a second error.
+- Sensors and news count in steps of a quarter. News is half as sure after 60 days (`HALF`). A sensor reading of now wins over old news on each axis that sensors can read.
 - The world keeps no stores, mood or loyalty for ships of others, and no nevenite in their tanks. These axes are always a guess ("not known") until the world has them.
 
 ## What the register of the ships lacks (owner of ships-log.js and join-ships.js)
@@ -76,7 +77,17 @@ Weak: under half of the measure. Falls: damage took a part of it, a store is und
 
 ## The word before a choice
 
-`foresee` does the act in copies of the saved game, with four sets of dice, and asks the true leaders. It says nothing when two copies disagree about the sign. When only some copies have an effect, the word says the risk ("if they catch you", "if you win"), never whether it happens. So it has no numbers of its own. It takes 10 to 220 ms in the worker, after 140 ms of hover, and one time for each button and view.
+`foresee` does the act in copies of the saved game, with four sets of dice, and asks the true leaders. Each fight is played to four ends: the other ship is destroyed or taken, the player gets away or loses the ship.
+
+| The sign | The word |
+|---|---|
+| in all copies the same | no condition |
+| only in a win, or only without one | "if you win", "if you do not win" (also when the other ship gets away). When a chase without a fight has no effect: "if you fight and do not win" |
+| turns with the end | both halves in one sentence, sign ± |
+| only by luck | "this can please", or "if they catch you" for `risk` acts |
+| turns by luck | no word |
+
+More than 3 powers with the same condition stand in one line. So it has no numbers of its own. It takes 10 to 220 ms in the worker, after 140 ms of hover, and one time for each button and view.
 
 | | Acts |
 |---|---|

@@ -2,7 +2,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js'; import { run } from './join-leaders.js'; 
 import { arrive, stance } from './leaders-know.js'; import { DEEDS } from './leaders-data.js';
-import { DAYS } from './kilo-data.js'; import { renew } from './leaders.js';
+import { force as strength } from './game-me.js';
+import { counts } from './law.js'; import { DAYS } from './kilo-data.js'; import { renew } from './leaders.js';
 import { foresee, say } from './foresee.js'; import { judged } from './foresee-acts.js';
 const start = (() => { const g = create({ seed: 7 }); for (let i = 0; g.w.day < 60 && i < 400; i++) { g.days(1); g.w.sys.me.meet = null; g.w.fight = null; } g.w.sys.me.meet = null; g.w.fight = null; g.w.money.me = 1e6; return g.save(); })();
 const world = (fn) => { const g = open(start); fn?.(g); g.drain(); return g; }, put = (g, good, kg) => g.x('test').make(g.w.me.ship, good, kg, 'test');
@@ -14,10 +15,17 @@ function truly(text, act) {
   const read = (g, all) => { const s = {}; run(g.w, g.w.sys.leaders, g.x('leaders'), null, (C) => { if (all) { for (const t of C.truth.filter((q) => !had.has(q.key))) for (const f of C.fs) if (DEEDS[t.kind].seen || DEEDS[t.kind].open_to_all || t.to === f && !DEEDS[t.kind].hush) arrive(C, null, { f, src: 'ship', conf: .9, note: structuredClone(t) }); for (const m of C.mail.filter((q) => !way.has(q.note.key) && !C.truth.some((t) => t.key === q.note.key))) arrive(C, null, structuredClone(m)); } const day = C.day; C.day += 40; for (const f of C.fs) s[f] = stance(C, f).value; C.day = day; }); return s; };
   const A = read(a, true), B = read(b, false); return { r, change: Object.fromEntries(Object.keys(A).map((f) => [f, A[f] - B[f]])) };
 }
+// what a word says about one way in which the act went (kind: won, not, calm), against the true change. Only what is a full unit counts: LEAST of foresee.js
+function holds(q, kind, d, what) {
+  const got = Math.abs(d) < .5 ? 0 : Math.sign(d), text = `${what}, ${kind}: ${q.faction} ${d.toFixed(2)} ${JSON.stringify(q)}`;
+  if (q.won) { if (kind === 'won') assert.equal(got, q.won.sign, text); else if (kind === 'not' || !q.not.if.startsWith('if you fight')) assert.equal(got, q.not.sign, text); return; }
+  if (/^if you win/.test(q.if)) assert.equal(got, kind === 'won' ? q.sign : 0, text); else if (/^if you (fight and )?do not win/.test(q.if)) assert.equal(got, kind === 'won' || kind === 'calm' && q.if.startsWith('if you fight') ? 0 : q.sign, text);
+  else if (q.can || /^if they catch you/.test(q.if)) assert.notEqual(got, -q.sign, text); else assert.equal(got, q.sign, text);
+}
 function same(g, system, act, args, { play = null, least = 1, win = true } = {}) {
   const text = g.save(), said = foresee(g, system, act, args); assert.equal(g.save(), text, 'the game did not change'); assert.ok(said.length >= least, `${system}.${act} says something`);
   const { r, change } = truly(text, (h) => { const a = h.act(system, act, args); play?.(h); return a; }); assert.ok(r.ok, r.why);
-  for (const q of said) if (q.faction !== 'pir' && !(q.if?.startsWith('if you win') && !win) && !(q.if?.startsWith('if it goes') && !change[q.faction])) assert.equal(Math.sign(change[q.faction]), q.sign, `${system}.${act}: ${q.faction} ${change[q.faction]} ${JSON.stringify(q)}`);
+  for (const q of said) if (q.faction !== 'pir') holds(q, !play ? 'calm' : win ? 'won' : 'not', change[q.faction], `${system}.${act}`);
   return said;
 }
 const of = (l, f) => l.find((q) => q.faction === f);
@@ -36,6 +44,24 @@ test('a thing of the Demiurges to one of them', () => {
 test('attack: only what is sure, whoever wins', () => {
   const g = world((h) => { like(h, 'uic', 2); }), q = g.view().me.here.ships.find((k) => k.own === 'uic' && !k.wreck); assert.ok(q);
   for (const win of [true, false]) { const l = same(g, 'me', 'attack', { ship: q.id }, { win, play: (h) => { for (let i = 0; i < 3; i++) { if (h.w.fight) { const [a, b] = h.w.fight.sides.map((k) => k[0]); h.end(win ? { won: 0, lost: [b] } : { won: 1, fled: [a] }); } else if (h.w.sys.me.meet?.yields) h.act('me', 'leave'); else if (h.w.sys.me.meet?.began) h.act('me', 'fight'); } } }), v = of(l, 'uic'); assert.equal(v?.sign, -1); assert.equal(v.size, 3); assert.ok(!v.if, 'their own people tell it'); }
+});
+test('attack: each word is true for each end that a fight can have, and when there is no fight', () => {
+  const ENDS = { won: [(a, b) => ({ won: 0, lost: [b] }), (a, b) => ({ won: 0, taken: [b] })], not: [(a, b) => ({ won: 0, fled: [b] }), () => ({ won: null }), (a) => ({ won: 1, fled: [a] }), (a) => ({ won: 1, lost: [a] })] }, seen = { won: 0, not: 0, calm: 0 }, table = []; let turned = 0, only = 0;
+  const g = world(), at = g.w.ships[g.w.me.ship].at, mine = strength(g.w.ships[g.w.me.ship]), near = (own, r) => Object.keys(g.w.ships).filter((k) => g.w.ships[k].own === own && g.w.ships[k].state === 'fit').sort((a, b) => Math.abs(strength(g.w.ships[a]) / mine - r) - Math.abs(strength(g.w.ships[b]) / mine - r))[0];
+  for (const id of new Set(['uic', 'exu', 'spc', 'jsn', 'gfd', 'cng'].flatMap((own) => [near(own, 1), near(own, 4), near(own, .2)]).filter(Boolean))) {
+    const h0 = open(g.save()); h0.w.ships[id].at = at; const own = h0.w.ships[id].own, text = h0.save(), said = foresee(h0, 'me', 'attack', { ship: id }), row = {}; if (!said.length) continue;
+    const go = (end, dice) => { let kind = 'calm'; const { r, change } = truly(text, (h) => { h.x('me').r = () => dice; const crimes = []; h.hear = (e) => { if (e.kind === 'crime' && e.by === 'me') crimes.push(e); }; const a = h.act('me', 'attack', { ship: id }); for (let i = 0; i < 3; i++) { if (h.w.fight) { const [p, q] = h.w.fight.sides.map((k) => k[0]); kind = 'fight'; h.end(end(p, q)); } else if (h.w.sys.me.meet?.yields) h.act('me', 'leave'); else if (h.w.sys.me.meet?.began) h.act('me', 'fight'); }
+      for (const e of crimes) for (const f of h.w.sys.leaders.C.fs) { const owner = h.w.places[e.at]?.own ?? null, n = [e.victim, owner].includes(f) && counts(f, { crime: e.crime, victim: e.victim, owner }); if (n) h.x('pirates').say('crime.known', { f, who: 'player', crime: e.crime, grave: n / 3, victim: e.victim, site: e.at, known: h.w.day, on: h.w.day, sure: .9 }); } h.drain(); return a; }); /* the law: the victim and the owner of the port can hear it without a witness ship (law.js) */ assert.ok(r.ok, r.why); return [kind, change]; };
+    for (const dice of [.1, .9]) for (const k of ['won', 'not']) for (const end of ENDS[k]) { const [kind, change] = go(end, dice), was = kind === 'calm' ? 'calm' : k; seen[was]++; for (const q of said) if (q.faction !== 'pir') holds(q, was, change[q.faction], `attack on ${own} ${id}`); for (const f of ['spc', 'uic', 'cng']) (row[`${f} ${was}`] ??= new Set()).add(Math.abs(change[f]) < .5 ? '0' : change[f] > 0 ? '+' : '-'); }
+    turned += said.filter((q) => q.won).length; only += said.filter((q) => /win/.test(q.if) && !q.won).length; table.push(`${own} ${id}: ${Object.entries(row).map(([k, v]) => `${k} ${[...v].join('')}`).join(', ')}`);
+  }
+  console.log(table.join('\n')); assert.ok(seen.won && seen.not && seen.calm, JSON.stringify(seen)); assert.ok(turned && only, `${turned} ${only}`);
+});
+test('the words: both halves when the sign turns, "can" when only luck brings it, and one line for many powers', () => {
+  const both = { faction: 'spc', sign: 0, size: 2, won: { sign: -1, size: 2 }, not: { sign: 1, size: 1, if: 'if you do not win' }, why: '', if: null }; assert.equal(say([both])[0].text, 'We think this will displease the Spacers Guild if you win, and please them a little if you do not win.'); assert.deepEqual(say([{ ...both, size: 1, won: { sign: -1, size: 1 } }]), [], 'small: no half of it alone');
+  assert.match(say([{ faction: 'uic', sign: -1, size: 2, can: true, why: '', if: null }])[0].text, /^We think this can displease /);
+  const l = ['uic', 'jsn', 'gfd', 'cng'].map((faction) => ({ faction, sign: -1, size: 2, why: 'x', if: 'if they catch you' })), one = say(l); assert.equal(one.length, 1); assert.match(one[0].text, /^We think this will displease [^:]* and [^:]*, if they catch you\.$/); assert.equal(one[0].more.length, 3); assert.equal(say(l.slice(1)).length, 3, 'three keep their lines');
+  const P = { id: [1], name: ['Ada'], kind: ['person'], home: ['jsn'], bed: [0], role: [0], rank: [0] }, two = say(l, P); assert.equal(two.length, 2); assert.equal(two.find((q) => q.who).who, 'Ada'); assert.equal(say([...l.slice(1), { ...l[0], sign: 1 }]).length, 4, 'another sign is another line');
 });
 test('rob a ship that gave up, or let it go', () => {
   const g = world((h) => { const { id } = h.view().me.here.ships.find((k) => k.own === 'uic' && !k.wreck); h.w.sys.me.meet = { ship: id, f: 'uic', n: 1, foe: false, yields: true, at: h.w.me.at, size: 1 }; put(h, 'food', 1); h.x('test').make(id, 'food', 3000, 'test'); });
