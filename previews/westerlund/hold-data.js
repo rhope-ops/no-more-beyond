@@ -4,7 +4,12 @@ export const EVERY = 5;                                                   // day
 export const KINDS = {
   camp: { name: 'Camp', need: { plate: 1.7e5, parts: 3e4, supplies: 2e4, food: 1e4 }, least: 4, people: 6, beds: 12, store: 1.5e6 },
   mine: { name: 'Mine', from: 'camp', need: { plate: 6e5, parts: 5e5, electronics: 1e4 }, least: 4, people: 16, beds: 24, store: 6e6, ground: ['ore', 'ice'] },
+  farm: { name: 'Farm', from: 'camp', need: { plate: 3.5e5, parts: 1.8e5, supplies: 4e4, food: 1e4 }, least: 4, people: 10, beds: 16, store: 4e6 },
+  refinery: { name: 'Refinery', from: 'camp', need: { plate: 5e5, parts: 4e5, electronics: 1.2e4 }, least: 4, people: 12, beds: 18, store: 6e6 },
+  dock: { name: 'Dock', from: 'camp', need: { plate: 6e5, parts: 3.5e5, electronics: 8e3 }, least: 4, people: 12, beds: 20, store: 5e6 },
+  post: { name: 'Listening post', from: 'camp', need: { plate: 2.5e5, parts: 1.5e5, electronics: 2e4 }, least: 4, people: 6, beds: 10, store: 2e6 },
 };
+export const FARM = { food: 150, supplies: 300 }, REFINE = { ore: 4e4, ice: 4e4 }, DOCK = { mend: .05, plate: 2e4, parts: 8e3 }, POST = { range: 12, rest: 15 };
 export const GROUND = { rocks: ['ore', 1.6e8, 4.2e8], moon: ['ore', 3e8, 8e8], ring: ['ice', 1.8e8, 4.8e8], ice: ['ice', 1.6e8, 4.2e8] }; // what a hex gives: rock, from kg, to kg
 export const DIG = { day: { ore: 1.5e5, ice: 1.8e5 }, yield: .68, spare: .002, hand: .35, heap: .25 };                 // kg of rock in a day at full work. yield: a small furnace against a refinery. spare: machine parts for each kg of rock. hand: what a camp digs without machines, share of a mine: enough for the pay, and it helps to build the mine. heap: share of the store at which a camp stops to dig
 export const ASSEMBLE = 1500;                                             // kg of machine parts and electronics that one person puts in place in a day. Plate: GANG in build-data.js

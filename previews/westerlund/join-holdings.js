@@ -41,7 +41,43 @@ function build(w, my, x, p, H, c) {
   J.done = Math.min(J.work * here, J.done + hands(c) * pace(c.faction) * EVERY); if (!miss.length && J.done >= J.work - 1e-6) { H.what = J.what; H.job = null; x.say('holding.made', { place: p, what: H.what }); tell(w, my, p, `The ${KINDS[H.what].name.toLowerCase()} is ready.`); x.stop('holding'); return ''; }
   return miss.length && J.done >= J.work * here - 1e-6 ? `The building waits for ${miss.map(([g, kg]) => `${t(kg)} of ${WORD[g] || g}`).join(', ')}.` : '';
 }
+function work2(w, my, x, p, H, c) {
+  const P = w.places[p], force = labour(c, KINDS[H.what].people) * (H.watch === 'quiet' ? D.QUIET : 1) * clip(H.hp * 1.4, 0, 1);
+  if (H.what === 'farm') {
+    if (full(H, P.store) >= .98) return 'The store is full.';
+    x.make(p, 'food', Math.round(D.FARM.food * EVERY * force), 'farm');
+    x.make(p, 'supplies', Math.round(D.FARM.supplies * EVERY * force), 'farm');
+    return '';
+  }
+  if (H.what === 'refinery') {
+    let any = false;
+    for (const r of ['ore', 'ice']) {
+      const kg = Math.min(P.store[r] || 0, Math.round(D.REFINE[r] * EVERY * force));
+      if (kg > 1 && x.use(p, r, kg, 'refinery')) {
+        any = true;
+        for (const [g, n] of goods(smelt(r, kg))) x.make(p, g, Math.round(n / D.DIG.yield), 'refinery');
+      }
+    }
+    return any ? '' : 'No ore or ice to refine.';
+  }
+  if (H.what === 'dock') {
+    for (const id in w.ships) {
+      const S = w.ships[id];
+      if (S.own === 'me' && S.at === p && S.state === 'fit' && S.wear > .01) {
+        if (x.use(p, 'plate', D.DOCK.plate, 'dock')) { x.use(p, 'parts', D.DOCK.parts, 'dock'); x.mend(id, D.DOCK.mend * force); }
+      }
+    }
+    return '';
+  }
+  if (H.what === 'post' && w.day - (H.ping ?? -99) >= D.POST.rest) {
+    const hex = P.hex, seen = Object.values(w.ships).filter((S) => S.own !== 'me' && S.state === 'fit' && S.at && (S.own === 'pir' || rel(w, 'me', S.own) === 'war') && apart(hexAt(w, S.at), hex) <= D.POST.range).length;
+    if (seen) { H.ping = w.day; tell(w, my, p, `Sensors count ${seen} hostile or pirate ${seen === 1 ? 'ship' : 'ships'} near ${P.name}.`); }
+    return '';
+  }
+  return '';
+}
 function dig(w, my, x, p, H, c) {
+  if (['farm', 'refinery', 'dock', 'post'].includes(H.what)) return work2(w, my, x, p, H, c);
   const hand = H.what === 'camp'; if (hand && (H.job?.what === 'camp' || !('ore' in w.places[p].rock || 'ice' in w.places[p].rock))) return ''; const P = w.places[p], rock = ['ore', 'ice'].find((r) => (P.rock[r] || 0) > 1); if (!rock) { if (!H.dry) { H.dry = true; tell(w, my, p, 'The rock is used up. The people still get their pay: give the place up, or keep it as a home.'); x.stop('holding'); } return 'The rock here is used up.'; } const top = KINDS[H.what].store * (hand ? D.DIG.heap : 1); /* by hand they stop early, so that there is room for what a building needs */ if (hand && full(H, P.store) >= D.DIG.heap * .98) return ''; if (full(H, P.store) >= .98) return 'The store is full. No more goods leave than this.';
   const force = labour(c, KINDS.mine.people) * (hand ? D.DIG.hand : 1) * (H.watch === 'quiet' ? D.QUIET : 1) * clip(H.hp * 1.4, 0, 1), want = D.DIG.day[rock] * EVERY * force, spare = hand ? 0 : want * D.DIG.spare, ok = (P.store.parts || 0) >= spare, room = Math.max(0, top - sum(Object.values(P.store), (n) => n)), kg = x.dig(p, rock, Math.min(want * (ok ? 1 : .5), room)); if (ok) x.use(p, 'parts', spare, 'wear of the drills'); for (const [g, n] of goods(smelt(rock, kg))) x.make(p, g, n, 'mine'); return ok ? (!hand && labour(c, KINDS.mine.people) < .7 ? 'Too few people work here.' : '') : 'No spare parts: half speed.';
 }
@@ -140,8 +176,17 @@ export default whole({
     charter(w, my, x, { place, port } = {}) { const H = the(my, place); if (!H) return no('That is not your place.'); if (port === null) { if (!H.charter && !H.sends) return no('No freighter flies for you.'); H.sends = 0; if (H.charter) H.charter.ends = true; /* it sells what is on board first */ else H.buyer = null; return { ok: true }; } return hire(w, x, place, H, port); },
     answer(w, my, x, { place, how } = {}) { const H = the(my, place), A = H?.ask; if (!A) return no('Nobody asks for anything there.'); const ways = A.what === 'claim' ? ['pay', 'flag', 'refuse'] : ['pay', 'refuse', 'fight']; if (!ways.includes(how)) return no(`You can say: ${ways.join(', ')}.`); if (how === 'pay' && cash(w) < A.credits) return no(`They want ${A.credits.toLocaleString('en-US')} credits.`); if (how === 'fight') { if (!near(w, place)) return no('Your ship is not there.'); const l = still(w, x, place, H); if (!l.length) { H.ask = null; H.hit = w.day; return { ok: true, said: 'They are gone.' }; } if (!x.fight({ ...gatherFight(w, [[w.me.ship], [l[0]]], place), why: 'fight' })) return no('No fight is possible now.'); my.duel = place; return { ok: true, said: 'You fly out to them.' }; } const c = read(H), said = settle(w, my, x, place, H, c, how); if (my.H[place]) H.crew = c.save(); return { ok: true, said }; },
     leave(w, my, x, { place } = {}) { if (!the(my, place)) return no('That is not your place.'); fly(w, x, my.H[place], null); fall(w, my, x, place, 'You gave it up.'); return { ok: true }; },
+    order(w, my, x, { place, ship, what = null } = {}) {
+      const H = the(my, place); if (!H) return no('That is not your place.');
+      const S = w.ships[ship]; if (!S || S.own !== 'me' || S.state !== 'fit' || ship === w.me.ship) return no('Choose another fit ship that you own.');
+      if (what !== null && what !== 'guard' && what !== 'haul') return no('Choose guard, haul, or none.');
+      if (what !== null) { const cap = x.ask('crew', 'captain', { ship }); if (cap?.do) return no('This ship already has an order from its captain.'); }
+      H.ships ??= {};
+      if (what === null) delete H.ships[ship]; else H.ships[ship] = what;
+      return { ok: true, ship, what };
+    },
   },
   asks: { mine: (w, my) => Object.keys(my.H), what: (w, my, { place }) => { const H = the(my, place); return H ? { what: H.what, hp: H.hp, flag: H.flag, people: read(H).n } : null; } },
-  view: (w, my) => ({ band: my.band && { n: Crew.load(my.band.crew).n, f: my.band.f }, news: my.news.map((q) => ({ ...q })), ruins: Object.keys(my.ruins).map((p) => ({ place: p, name: w.places[p].name })), list: Object.entries(my.H).map(([p, H]) => { const c = read(H), i = chief(c), P = w.places[p], rock = ['ore', 'ice'].find((r) => P.rock[r] > 1); return { place: p, name: P.name, hex: P.hex, what: H.what, hull: H.hp, people: c.n, beds: KINDS[H.what].beds, full: KINDS[H.what].people, mood: Math.round(pulse(c).mood * 100), leader: i == null ? null : c.name(i), store: { ...P.store }, fill: full(H, P.store), lasts: lasts(c.n, P.store), rock: rock ? { good: rock, kg: P.rock[rock] } : null, job: H.job && { what: H.job.what, done: H.job.work ? H.job.done / H.job.work : 1, left: Object.fromEntries(goods(H.job.left)) }, flag: H.flag, watch: H.watch, arms: H.arms, port: H.charter?.port ?? null, ends: !!H.charter?.ends, month: H.last && { in: H.last.in, out: H.last.out }, why: H.why, ask: H.ask && { what: H.ask.what, by: H.ask.by, credits: H.ask.credits, why: H.ask.why, due: H.ask.due } }; }) }),
+  view: (w, my) => ({ band: my.band && { n: Crew.load(my.band.crew).n, f: my.band.f }, news: my.news.map((q) => ({ ...q })), ruins: Object.keys(my.ruins).map((p) => ({ place: p, name: w.places[p].name })), list: Object.entries(my.H).map(([p, H]) => { const c = read(H), i = chief(c), P = w.places[p], rock = ['ore', 'ice'].find((r) => P.rock[r] > 1); return { place: p, name: P.name, hex: P.hex, what: H.what, hull: H.hp, people: c.n, beds: KINDS[H.what].beds, full: KINDS[H.what].people, mood: Math.round(pulse(c).mood * 100), leader: i == null ? null : c.name(i), leaderMood: i == null ? null : Math.round(c.mood[i]), ships: H.ships ? { ...H.ships } : {}, store: { ...P.store }, fill: full(H, P.store), lasts: lasts(c.n, P.store), rock: rock ? { good: rock, kg: P.rock[rock] } : null, job: H.job && { what: H.job.what, done: H.job.work ? H.job.done / H.job.work : 1, left: Object.fromEntries(goods(H.job.left)) }, flag: H.flag, watch: H.watch, arms: H.arms, port: H.charter?.port ?? null, ends: !!H.charter?.ends, month: H.last && { in: H.last.in, out: H.last.out }, why: H.why, ask: H.ask && { what: H.ask.what, by: H.ask.by, credits: H.ask.credits, why: H.ask.why, due: H.ask.due } }; }) }),
 }, repair);
 function can(w, my, k) { if (parse(k).b === 'o') return { why: 'In open space there is nothing to hold on to.' }; const l = placesAt(w, k), ruin = l.find((p) => has(my.ruins, p) && !w.places[p].own); if (l.length && !ruin) return { why: 'Something stands here already.' }; if (content(w, k).kind === 'body') return { why: 'Nothing can stand here.' }; if (ruin) { const r = ['ore', 'ice'].find((q) => w.places[ruin].rock[q] > 1); return { ruin, G: r ? { rock: r, kg: w.places[ruin].rock[r] } : null }; } return { G: ground(w, k) }; }
