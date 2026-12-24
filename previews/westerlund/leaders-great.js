@@ -337,9 +337,10 @@ export function onFactionEnd(C, { f, by }) {
   tell(C, f, 'end', `${who(f)} has fallen to ${who(by)}.`, by);
 }
 
-export function onSovereign(C, { f, what, by = null }) {
+export const knowsPlan = (C, id) => Object.values(C.great?.plans || {}).some((p) => p.id === id && visibleToMe(C, p));
+export function onSovereign(C, { f, what, by = null, camp = null }) {
   if (what === 'lost') { noteSeat(C, f); tell(C, f, 'sovereign', `${who(f)}'s Sovereign was lost${by === 'me' ? ' to you' : by ? ` against ${who(by)}` : ''}.`, by); }
-  else if (what === 'sail') tell(C, f, 'sovereign', `${who(f)}'s Sovereign sails to war.`);
+  else if (what === 'sail') { if (knowsPlan(C, camp)) tell(C, f, 'sovereign', `${who(f)}'s Sovereign sails to war.`); } // a secret campaign stays secret
   else if (what === 'built') tell(C, f, 'sovereign', `${who(f)} launches a new Sovereign.`);
 }
 

@@ -70,8 +70,21 @@ class Staff { // what one step needs. It lives for one day and is never saved
   foes(f) { return this.fs.filter((g) => g !== f && rel(this.w, f, g) === 'war'); }
   enemy(a, b) { return a !== b && (a === 'xft' || b === 'xft' || rel(this.w, a, b) === 'war'); }
   of(f) { return Object.values(this.my.fleets).filter((m) => m.f === f); }
-  sovLive(f) { return Object.keys(this.w.ships).filter((s) => this.w.ships[s].own === f && this.w.ships[s].state !== 'wreck' && isSov(this.w, s)); }
-  sovFleet(f) { return this.of(f).find((m) => m.sov || m.ships.some((s) => isSov(this.w, s))) || null; }
+  // the Sovereigns of the world, looked up one time for a day of the staffs
+  sovs() { if (!this.big) { this.big = []; for (const s in this.w.ships) if (isSov(this.w, s)) this.big.push(s); } return this.big; }
+  sovLive(f) { return this.sovs().filter((s) => this.w.ships[s]?.own === f && this.w.ships[s].state !== 'wreck'); }
+  // what the player knows of each Sovereign: the last known state and its day. All hear of a loss and of a launch. Else somebody must see it
+  sovSeen() {
+    const { w, my } = this, me = w.me.faction;
+    for (const f of my.fs) {
+      const H = my.home[f], m = this.sovFleet(f), s = m?.ships[0], S = s && w.ships[s], atHome = !!S && S.at === H;
+      if (S && (f === me || S.at != null && this.sees(S.at))) my.sov[f] = { state: atHome ? 'home' : m.task === 'campaign' ? 'war' : 'away', day: w.day, ...(S.at != null && { at: S.at }), ...((f === me || S.at === w.me.at) && { wear: Math.round((S.wear || 0) * 100) }) };
+      else if (f === me || H && this.sees(H)) { const job = (my.jobs[f] || []).some((q) => q.what === 'sovereign'), was = my.sov[f]?.state; if (S) { if (was === 'home') my.sov[f] = { state: 'away', day: w.day }; } else if (job) my.sov[f] = { state: 'building', day: w.day }; }
+    }
+  }
+  sovFleet(f) {
+    const { my } = this, big = this.sovs(); for (const id in my.fleets) { const m = my.fleets[id]; if (m.f === f && (m.sov || m.ships.some((s) => big.includes(s)))) return m; } return null;
+  }
   force(m) { return { f: m.f, ships: m.ships.map((s) => ship(this.w, s)), id: m.id, at: m.at }; }
   home(f) { return this.my.home[f] ?? null; }
   alive(f) { const H = this.home(f); return !this.my.ended?.[f] && !!H && !this.my.guest?.[f] && this.w.places[H]?.own === f; }
@@ -112,16 +125,8 @@ class Staff { // what one step needs. It lives for one day and is never saved
         if (j.done >= j.days && j.paidMetal >= j.metal - 1e-4 && j.paidNev >= j.nev - 1e-4) {
           my.jobs[f].splice(my.jobs[f].indexOf(j), 1);
           const s = x.ship({ hull: j.hull, own: f, at: H, crew: crewOf(j.hull), mods: [], tags: ['can:fight', 'sovereign'] });
-  // does the player, or somebody who tells the player, see this place now? The same field, an own place or ship there, and the stations of the own faction
-  sees(p) {
-    const { w } = this, P = w.places[p], at = w.me.at; if (!P) return false;
-    if (P.own === 'me' || P.own && P.own === w.me.faction) return true;
-    const h = at && hexAt(w, at); if (h && P.hex && fieldOf(h) === fieldOf(P.hex)) return true;
-    if (!this.mineAt) { this.mineAt = new Set(); for (const s in w.ships) if (w.ships[s].own === 'me' && w.ships[s].state !== 'wreck') this.mineAt.add(w.ships[s].at); }
-    return this.mineAt.has(p);
-  }
-          const sm = this.fleet(f, [s], H); sm.sov = true; my.built[f]++;
-          x.say('sovereign.built', { f, ship: s, at: H, metal: Math.round(j.paidMetal * 1000) / 1000, nev: Math.round(j.paidNev * 1000) / 1000, days: w.day - j.start });
+          this.big = null; const sm = this.fleet(f, [s], H); sm.sov = true; my.built[f]++;
+          my.sov[f] = { state: 'home', day: w.day, at: H }; x.say('sovereign.built', { f, ship: s, at: H, metal: Math.round(j.paidMetal * 1000) / 1000, nev: Math.round(j.paidNev * 1000) / 1000, days: w.day - j.start });
         }
       }
       for (const j of my.jobs[f].filter((q) => q.what !== 'sovereign' && q.end <= w.day)) { my.jobs[f].splice(my.jobs[f].indexOf(j), 1); if (j.what === 'ship') { const s = x.ship({ hull: j.hull, own: f, at: H, crew: crewOf(j.hull), mods: j.mods, tags: ['can:fight'] }), m = this.of(f).find((q) => q.task === 'home' && !q.sov && q.ships.length < S.fleet[1]); if (m) m.ships.push(s); else this.fleet(f, [s]); my.built[f]++; } else if (j.what === 'refit') { if (w.ships[j.ship]) { x.fit(j.ship, j.mods); x.set(j.ship, { state: 'fit' }); x.mend(j.ship, 1); } } else if (j.what === 'miner') { if (my.works[j.at] && w.places[j.at].own === f) my.works[j.at].miners++; } else if (j.what === 'fort') { if (my.works[j.at] && w.places[j.at].own === f) my.works[j.at].fort++; } else if (j.what === 'outpost') { if (w.places[j.at].own) { x.make(H, 'plate', OUTPOST * .5, 'the goods came back'); continue; } x.give(j.at, f); my.works[j.at] = { miners: w.places[j.at].kind === 'gate' ? 0 : 2, fort: 0, hp: .6, last: w.day }; } }
@@ -662,7 +667,7 @@ export default {
     if (my.sieges) { for (const p in my.sieges) { const q = my.sieges[p]; if (!w.places[p] || w.places[p].own !== q.own || !S.enemy(q.by, q.own) || !Object.values(my.fleets).some((m) => m.at === p && m.f === q.by && m.task === 'campaign')) delete my.sieges[p]; } if (!Object.keys(my.sieges).length) delete my.sieges; }
     if (my.doneCamp) { for (const id in my.doneCamp) if (w.day - my.doneCamp[id] > 365) delete my.doneCamp[id]; if (!Object.keys(my.doneCamp).length) delete my.doneCamp; }
     S.returnGuests();
-    my.fs.forEach((f, i) => { if (STYLE[f].fickle && w.day % TURN === 1 && S.alive(f)) S.choose(f); if (S.alive(f) && my.works[S.home(f)] && !S.waits(f)) { S.hunts(f); if ((w.day + i) % 3 === 0) S.staff(f); } }); S.sell(); S.mood();
+    my.fs.forEach((f, i) => { if (STYLE[f].fickle && w.day % TURN === 1 && S.alive(f)) S.choose(f); if (S.alive(f) && my.works[S.home(f)] && !S.waits(f)) { S.hunts(f); if ((w.day + i) % 3 === 0) S.staff(f); } }); S.sell(); S.mood(); S.sovSeen();
     // loot goes from the holds to the store at home, and old wrecks fall apart
     for (const f of my.fs) if (S.alive(f)) for (const m of S.of(f)) if (m.at === S.home(f)) for (const s of m.ships) for (const g of Object.keys(w.ships[s].hold)) x.move(s, m.at, g, w.ships[s].hold[g]); for (const s in w.ships) if (w.ships[s].state === 'wreck' && w.day - w.ships[s].since > ROT && w.ships[s].own !== 'me' && w.sys.salvage?.job?.ship !== s && !x.ask('salvage', 'holds', { ship: s })) x.scrap(s); /* work of the player holds it together */ for (const p in my.front) if (my.front[p] <= w.day) delete my.front[p]; if (w.day % 30 === 0) for (const f of my.fs) if (!my.ended?.[f]) x.pay(null, f, 6e4 * S.held(f).length, 'taxes'); void COST; S.done();
   },
@@ -672,16 +677,18 @@ export default {
     leave(w, my, x, e) { if (my.joined && e.ship === w.me.ship && e.to !== my.joined.to) apart(my, x); },
     'ship.lost'(w, my, x, e) {
       if (my.joined && e.ship === w.me.ship) apart(my, x);
-      if (HULLS[e.hull]?.cls === 3 && my.fs.includes(e.own)) x.say('sovereign.lost', { f: e.own, ship: e.ship, at: e.at, by: e.by ?? null });
+      if (HULLS[e.hull]?.cls === 3 && my.fs.includes(e.own)) { (my.sov ??= {})[e.own] = { state: 'lost', day: w.day }; } if (HULLS[e.hull]?.cls === 3 && my.fs.includes(e.own)) x.say('sovereign.lost', { f: e.own, ship: e.ship, at: e.at, by: e.by ?? null });
     },
     'ship.taken'(w, my, x, e) {
       if (my.joined && e.ship === w.me.ship && e.own !== 'me') apart(my, x);
       for (const m of Object.values(my.fleets)) if (m.f !== e.own && m.ships.includes(e.ship)) { m.ships = m.ships.filter((s) => s !== e.ship); if (!m.ships.length) delete my.fleets[m.id]; }
       if (isSov(w, e.ship) && w.ships[e.ship]?.state !== 'wreck') {
-        if (my.fs.includes(e.was) && e.own !== e.was) x.say('sovereign.lost', { f: e.was, ship: e.ship, at: w.ships[e.ship]?.at ?? null, by: e.own ?? null });
+        if (my.fs.includes(e.was) && e.own !== e.was) (my.sov ??= {})[e.was] = { state: 'lost', day: w.day }; if (my.fs.includes(e.was) && e.own !== e.was) x.say('sovereign.lost', { f: e.was, ship: e.ship, at: w.ships[e.ship]?.at ?? null, by: e.own ?? null });
         if (my.fs.includes(e.own)) {
           const dup = !sovHull(e.own) || Object.keys(w.ships).some((s) => s !== e.ship && w.ships[s].own === e.own && w.ships[s].state !== 'wreck' && isSov(w, s));
           if (dup) x.scrap(e.ship);
+    // the player learns that it sails only when the player knows of the campaign
+    'sovereign.sail'(w, my, x, e) { if (x.ask('leaders', 'sees', { id: e.camp })) (my.sov ??= {})[e.f] = { state: 'war', day: w.day }; },
           else if (my.jobs[e.own]) my.jobs[e.own] = my.jobs[e.own].filter((j) => j.what !== 'sovereign');
         }
       }
@@ -711,17 +718,8 @@ export default {
     xenoSigns: (my.xeno?.signs || []).filter((q) => q.seen != null).slice(-12).map((q) => ({ day: q.day, place: q.place, what: q.what, text: q.text })),
     xenoTraces: (my.xeno?.traces || []).filter((q) => q.seen != null).slice(-12).map((q) => ({ day: q.day, place: q.place, what: q.what, text: q.text })),
     sovereigns: Object.fromEntries(my.fs.map((f) => {
-      const sh = sovHull(f); if (!sh) return null;
-      const sId = Object.keys(w.ships).find((s) => w.ships[s].own === f && w.ships[s].state !== 'wreck' && isSov(w, s));
-      const H = my.home[f];
-      if (sId) {
-        const S = w.ships[sId], fl = Object.values(my.fleets).find((m) => m.ships.includes(sId));
-        const atHome = !!H && S.at === H, here = S.at != null && S.at === w.me.at;
-        const state = atHome ? 'home' : fl?.task === 'campaign' || fl?.task === 'defend' ? 'war' : 'away';
-        return [f, { name: HULLS[S.hull].name, state, ...(atHome || here ? { at: S.at } : {}), ...(here || f === w.me.faction ? { wear: Math.round((S.wear || 0) * 100) } : {}) }];
-      }
-      const j = !my.ended?.[f] && !my.guest?.[f] && (my.jobs[f] || []).find((q) => q.what === 'sovereign');
-      return [f, { name: HULLS[j ? j.hull : sh].name, state: j ? 'building' : 'lost' }];
+      const sh = sovHull(f), q = my.sov?.[f] || { state: 'home', day: 0 }; if (!sh) return null;
+      return [f, my.ended?.[f] ? { name: HULLS[sh].name, state: 'lost', day: q.day, age: 0 } : { name: HULLS[sh].name, ...q, age: w.day - q.day }];
     }).filter(Boolean)),
   }),
 };

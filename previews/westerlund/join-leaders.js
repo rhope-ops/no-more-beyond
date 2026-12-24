@@ -15,7 +15,7 @@ import { pass, buy, charge } from './leaders-gates.js';
 import { hold, pass as tellNews, bar, bid, wait, part, kept, told, gone, visit, list, HOW } from './leaders-news.js';
 import { wish, heard as built } from './leaders-kilo.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
-import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd, onSovereign, greatView, warn as greatWarn, learnAim, joinPlan, leavePlan, onLeft, supplyPlan, fed } from './leaders-great.js';
+import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd, onSovereign, knowsPlan, greatView, warn as greatWarn, learnAim, joinPlan, leavePlan, onLeft, supplyPlan, fed } from './leaders-great.js';
 const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
 const worth = (s) => { const h = HULLS[s.hull]; return (STRENGTH[h?.fleet]?.worth ?? 1) * MATCH ** ((h?.cls ?? 0) - 1) * (1 - (s.wear || 0)); }, mine = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && s.state !== 'wreck'), round = (n) => Math.round(n * 1000) / 1000;
 
@@ -82,7 +82,7 @@ export default {
     'seat.vassal'(w, my, x, e) { if (my && knows(my, e.f) && knows(my, e.lord)) run(w, my, x, null, (C, war) => sign(C, war, e.lord, e.f, 'vassal')); },
     'faction.end'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onFactionEnd(C, e)); },
     'sovereign.lost'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSovereign(C, { f: e.f, what: 'lost', by: e.by })); },
-    'sovereign.sail'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSovereign(C, { f: e.f, what: 'sail' })); },
+    'sovereign.sail'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSovereign(C, { f: e.f, what: 'sail', camp: e.camp })); },
     'sovereign.built'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSovereign(C, { f: e.f, what: 'built' })); },
     'fight.start'(w, my, x, e) { if (my) { my.foe = w.ships[e.sides[1][0]]?.own ?? null; my.law = !!x.ask('pirates', 'struck', {}); } }, // whose ship it was: after the fight it can belong to the player
     'fight.end'(w, my, x, e) {
@@ -148,6 +148,7 @@ export default {
     pass: (w, my, q) => pass(my.C, warOf(w, my, { ask: () => null, near: () => null }), q.from ?? null, q.to, q.who ?? 'me'),
     seat: (w, my, q) => (knows(my, q.faction) ? (q.own && my.C.me.of !== q.faction ? { ok: false, why: 'They are not your people.' } : could(my.C, q.faction, q)) : { ok: false, why: 'They are not here.' }),
     stance: (w, my, q) => (knows(my, q.f) ? stance(my.C, q.f) : null), open: (w, my, q) => (knows(my, q.f) && (q.what === 'bounty' || Object.hasOwn(GATES, q.what ?? '')) ? open(my.C, q.f, q.what) : null), price: (w, my, q) => (knows(my, q.f) ? priceOf(my.C, q.f) : null), hunts: (w, my) => hunts(my.C), orders: (w, my, q) => my.orders[q.f] ?? null, treaty: (w, my, q) => treaties(my.C, q.a, q.b), trades: (w, my, q) => trades(my.C, q.a, q.b), fits: (w, my, q) => (knows(my, q.f) && Object.hasOwn(DEEDS, q.kind ?? '') ? fits(my.C, q.f, q.kind) : null),
+    sees: (w, my, q) => knowsPlan(my.C, q.id), // does the player know of this campaign?
     plan: (w, my, q) => Object.values(my.C.great?.plans || {}).some((p) => p.id === q.id), // is this campaign still on?
     protected: (w, my, q) => !!(my.C.me.of === q.f || my.C.office?.f === q.f || (my.C.mode === 'campaign' && my.C.me.sworn === q.f)),
     leaders: (w, my, q) => leaders(my.C, q.f).map((L) => ({ id: L.id, person: my.people[L.id] ?? null, name: L.name, seat: L.seat, family: L.family ?? null, side: L.side ?? null, head: head(my.C, q.f) === L })), office: (w, my) => my.C.office, bounty: (w, my, q) => (knows(my, q.f) ? bounty(my.C, q.f) : null), build: (w, my) => my.C.orders,
