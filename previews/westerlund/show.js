@@ -33,6 +33,8 @@ const WEAK = {
   hex: 'The first world takes a moment to open. {c2} starts again with no message when you leave the plane.', map: 'In {c1} the gate and Vane stand close together. In {l2} the areas are plain circles.',
   research: 'In {c1} it is almost impossible to lose a part by accident. In {a1} the copy keeps some loose blocks until the end. The numbers are samples.', build: 'Only {l1} has the large frame. In {a1} you cannot change the armor.', scales: '{a2} is too dark. The bone plates in {l3} look a little like leaves from far away.',
   menu: 'New game opens its pages, but no game starts. In {l3} the ship goes into the gate and then the menu comes back. {c1}, {c2}, {c3} and {l2} take a moment to open.', crew: 'All people on board are of one kind here. In the real game you mix them. The weights of morale are samples.', choice: 'Between rocks and in an ambush, the usual plan is not a good measure of a player. The counts need about 6 to 20 seconds.', fleet: 'Ships with another task are very small. Pay and pilots are samples.', flight: 'Labels can cross the rocks, and in {c3} the post of the window. The worlds stand still, and the first one takes a moment to open.', combat: 'In {c2} some names stand on a gold hull and are hard to read. The worlds stand still, and the first one takes a moment to open.' };
+// a sentence about a version that is off the page (data.js, OUT) does not show
+const weak = (e) => (WEAK[e.id] || '').split(/(?<=\.) /).filter((s) => [...s.matchAll(/{(\w\d)}/g)].every(([, i]) => e.versions[i] && !OUT.has(`el-${e.id}-${i}`))).join(' ').replace(/{(\w\d)}/g, (_, i) => `“${e.versions[i][0]}”`);
 // the name of a column: a direction, or what the element calls it (dirs)
 const label = (e, id) => e.dirs?.[id[0]] || DIRECTIONS.find((d) => d[0] === id[0])[1];
 const live = (e, i) => e.versions[i] && !OUT.has(`el-${e.id}-${i}`); // a version that is not taken out
@@ -56,7 +58,7 @@ export class Show {
   build() {
     const { el, root, e } = this; if (!e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing here yet. This part is still in work.' })); return; }
     const stage = el('div', { className: 'showstage' }); this.stage = stage; const tab = (x) => el('button', { textContent: x.name, onclick: () => { this.e = x; this.id = null; this.S.show[this.group] = x.id; this.keep(); this.build(); }, attr: { 'aria-pressed': x === e } });
-    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), WEAK[e.id] ? el('p', { className: 'weak' }, el('b', { textContent: 'Weak points: ' }), WEAK[e.id].replace(/{(\w\d)}/g, (_, i) => `“${e.versions[i]?.[0] ?? i}”`)) : null), stage); this.id ? this.one() : this.grid();
+    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), weak(e) ? el('p', { className: 'weak' }, el('b', { textContent: 'Weak points: ' }), weak(e)) : null), stage); this.id ? this.one() : this.grid();
   }
 
   // ---------- nine stills
