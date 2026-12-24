@@ -34,10 +34,11 @@ test('P9: every listed button shows its price or chance number', () => {
     wanted: [],
   };
   const gBtns = buttonTexts(gang(v, ui));
+  const lBtns = buttonTexts(TABS.find((t) => t.id === 'law').html(v, ui));
   assert.match(findBtn(gBtns, /^x\|pirates\|protect\|/).text, /4,000/, 'protection button must show price');
   assert.match(findBtn(gBtns, /^x\|pirates\|escort\|/).text, /1,500/, 'escort button must show price');
   assert.match(findBtn(gBtns, /^x\|pirates\|escort\|/).text, /15%/, 'escort button must show turn risk');
-  assert.match(findBtn(gBtns, /^x\|pirates\|ransom\|/).text, /2,400/, 'ransom button must show price');
+  assert.match(findBtn(lBtns, /^x\|pirates\|ransom\|/).text, /2,400/, 'ransom button must show price');
 
   v.rivals = {
     list: [],

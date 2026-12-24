@@ -2,13 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create } from './game-systems.js';
-import { gang, data } from './game-panels.js';
+import { TABS, gang, data } from './game-panels.js';
 
 function controlsOf(html, form = {}) {
   return [...html.matchAll(/data-do="x\|([^|]+)\|([^|]+)\|([^"]*)"/g)].map(([, sys, act, t]) => ({ sys, act, o: data(sys, act, t, form) }));
 }
 
-test('P10: gang() exposes protect inform/refuse, ransom force/carry, amnesty betray+faction, wish use/refuse', () => {
+test('P10: gang() and Law tab expose protect inform/refuse, ransom force/carry, amnesty betray+faction, wish use/refuse', () => {
   const g = create({ seed: 1 });
   const v = g.view();
   v.pirates = {
@@ -21,7 +21,7 @@ test('P10: gang() exposes protect inform/refuse, ransom force/carry, amnesty bet
     },
     wanted: [],
   };
-  const html = gang(v, { form: { pirAmnF: 'gfd' } });
+  const html = gang(v, { form: { pirAmnF: 'gfd' } }) + TABS.find((t) => t.id === 'law').html(v, { form: { pirAmnF: 'gfd' } });
   const c = controlsOf(html, { pirAmnF: 'gfd' });
   const has = (act, fn) => c.some((x) => x.sys === 'pirates' && x.act === act && fn(x.o));
   assert.ok(has('protect', (o) => o.how === 'inform'), 'missing protect inform');
