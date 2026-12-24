@@ -1,6 +1,6 @@
 # Westerlund: what "everything so far" is (inventory of orders against the code)
 
-Checked 2026-12-24, 14:05 to 14:20 UTC, by reading only: no test, page or browser was run. Local HEAD `810d81f4` (branch local/westerlund-own; it moved from `bb42ebf8` during the work, and at the end to `7eb80033`, documents only). AG = `origin/ag/westerlund-3`, last commit `8fec7792`, not merged here.
+Checked 2026-12-24, from 14:05 UTC, by reading only: no test, page or browser was run. Local HEAD `810d81f4` (branch local/westerlund-own; it moved from `bb42ebf8` during the work, and at the end to `7eb80033`, documents only). AG = `origin/ag/westerlund-3`, last commit `a02bb71e` (14:10 UTC), not merged here.
 IN = reachable on game.html at HEAD (rule and control read in code). AG work that is committed but not merged is AG3, not IN. † = the page side was not checked fully. Paths: `previews/westerlund/`; "panels" = game-panels.js. Orders are those of rules, systems and controls; art and sound taste are left out. "AG file" = the plan leaves that file to AG until round 3 is merged.
 Counts (rows): HALF 15, NOT 18, AG3 12, PICTURE 0 of its own (3 looks that belong to counted rows), IN 35.
 
@@ -37,8 +37,8 @@ Counts (rows): HALF 15, NOT 18, AG3 12, PICTURE 0 of its own (3 looks that belon
 | 27 | Ship builder in the game that shows the real ship | HALF | Yard tab is a table of parts: panels:53–67. The hub shows the real ship (game.js:83) | The 3D builder of the shipyard page joined to the yard | ship-yard.js, yard view, game.js (AG file) | M |
 | 28 | Each faction negotiates in its own living way, no generic trade buttons | HALF | talk.js, talk-forms.js, talk-view.js exist for one.html; no game file imports them. Game: buttons and lists panels:74–81 | Join to leaders and trade | talk*.js, join-leaders.js, join-economy.js, game.js (AG file) | L |
 | 29 | Interface "3 In the place" | HALF | one-place.js, only in one.html | The desk of game.html still has tabs; polish and the Maintainer's direction are open | one-*.js, game.js, panels (AG files) | L |
-| 30 | Kill marks on Reach hulls, robbed marks on Spacers hulls, from real fights | HALF | Paint only in the gallery: app.js:99. Numbers come with AG-G5 | Paint from the counts in map, hub and fight | game-models.js, livery code | S |
-| 31 | Player adds colors and emblem to own fleet | NOT | livery.js paints by faction only, in the gallery; yard acts have no color: join-yard.js:94–104 | Choice, save, paint in all views | join-yard.js (AG file), game-models.js | M |
+| 30 | Kill marks on Reach hulls (asked again today), robbed marks on Spacers hulls, from real fights | HALF | Paint only in the gallery: app.js:99. Numbers come with AG-G5 | Paint from the counts in map, hub and fight | game-models.js, livery code | S |
+| 31 | Player paints own fleet: colors, emblem, wear (decision 21, asked again today) | NOT | livery.js paints by faction only, in the gallery; yard acts have no color: join-yard.js:94–104 | Choice, save, paint in all views | join-yard.js (AG file), game-models.js | M |
 | 32 | Replay after a fight shows where the hidden enemy was | HALF | "See it again" only in trial fights: show-field.js:319. A fight of the world ends at "Go on": show-field.js:316, 318 | The button in a fight of the world | show-field.js | S |
 | 33 | Construction and expansion with real times, faster as a faction grows | HALF | War fleets found outposts: game-war.js:73; own holdings: I32. No game or join file imports build-*.js | Join the building rules (stages, supply chains, cities) to the world | build-*.js, game-war.js (AG file), join-economy.js | L |
 
@@ -54,14 +54,14 @@ Not counted: builder's proposals without a yes (shield cover for a second ship, 
 | G4 | Xenoform knowledge nearly without waste; Demiurge pieces give more than goes in | committed `afd3d53e` |
 | G5 | Kills and robberies counted for each ship | committed `c741ca17` |
 | G6 | One Sovereign for each faction, only for war, can be lost and rebuilt | open |
-| G7.1 | Boarding order for the player, by faction style | open. Rule: battle.js:192; no control in play-plan.js or show-field.js |
-| G7.2 | Aim at weak junctions of haulers and small ships | open |
+| G7.1 | Boarding order for the player, by faction style | committed `d587f34f` during this check. At local HEAD: rule battle.js:192, no control |
+| G7.2 | Aim at weak junctions of haulers and small ships | committed `a02bb71e` during this check |
 | G7.3 | Suicidal strikes of the ASI | open |
 | G8 | Fighters and carriers, tethers, mines, jamming, gravity, plasma, thrown rocks (generic; see rows 11 to 13) | open |
 | G10 | Minds of the Reach return in a new body | open |
 | X1 | Xenoforms: five equal ships match one; factions raid them for technology | open |
 
-"Committed" is not "merged" or "verified". AG's report calls G1 to G5 proved; I did not repeat its tests.
+"Committed" is not "merged" or "verified". AG's report calls G1 to G5 proved; I did not repeat its tests, and I did not read the code of G7.
 
 ## 3. PICTURE (only the look waits; the orders are counted in the rows named)
 
@@ -130,7 +130,10 @@ Not counted: builder's proposals without a yes (shield cover for a second ship, 
 | 7, 9, 10, 11 | none open | No overlap with an open task. Laws 10 and 11 touch the record of G5 |
 | all | G6 | No contradiction; the mass rule of law 4 makes a Sovereign nearly free from anchors |
 
-Order: section 3 says no code before a fresh review and only after round 3, but G8 builds gravity, mines and tethers in round 3. Align the text of G7 and G8 before AG starts them.
+The table compares with block G of README.md. While I worked, somebody else wrote a section 6 "New rules for G8" into ROUND-3.md (at 14:14 UTC not committed, so AG cannot see it yet). It wins over README and settles gravity, mines (owner, sign, save), tethers (`held`), jamming, G10 as an exception, and "G7 stays". Still open after it:
+- It does not say that the shooter's own ship feels nothing and its own missiles do (law 1).
+- Mines: only pull, fly in, grip; drill and deceive of law 2 are missing. Teams on the hull and stolen modules wait for the next round (row 13).
+- Explosion of a hit neven store (law 3) has no task. The name `held` is in use (battle.js:177).
 
 **(b) Names and deeds.** A ship can have a name (`name` in `x.ship`), but war ships get none, so the page shows the name of the design, the same for all of that design. Own ships have one ("Second Shift", or the name of the design from the yard); traders and salvagers are all "Convoy" or "Salvager". On AG (`c741ca17`): `kills`, `robbed` and `was` (one earlier owner), kept in save and at a change of owner, raised by war battles, own fights and robberies, shown as "Record: n kills, n ships robbed" on the Ship tab. No victim, day, place, witness, list, or tracking. `deeds.js` is experience of people, not of ships.
 
