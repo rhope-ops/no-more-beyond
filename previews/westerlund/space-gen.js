@@ -223,7 +223,7 @@ void main(){vec3 rd=normalize(vR),ro=-uC;float tc=-dot(ro,rd),b=length(ro+rd*tc)
    if(uJet>0.){float ax=abs(dot(p2,uAxN)),rad=length(p2-uAxN*dot(p2,uAxN)),w=.35+.10*ax;float jn=T(vec3(rad/w*.4,ax*.09-uT*.10,.4)).r;c+=(1.-a)*uCol*exp(-sq(rad/w))*exp(-ax*.13)*smoothstep(1.2,2.6,ax)*ds*uJet*.26*(.3+1.6*smoothstep(.35,.7,jn))/w;}
    p=p2;s0=s1;if(r3<1.){in_=true;break;}if(r3>Rm&&dot(p,v)>0.)break;}if(!in_){float x=2./max(b,1.)*(1.-sqrt(max(1.-b*b/(Rm*Rm),0.)));c+=back(normalize(normalize(v)+to*x))*(1.-a);}}
  if(!(dot(c,vec3(1.))<1e4))c=vec3(0.);gl_FragColor=vec4(c,1.);}`;
-// a dead star that turns, in what it threw off. The light needs time to get to the shell, so a straight beam draws a spiral
+// a dead star that turns, in what it threw off. The light needs time to get to the shell, so the bright spot on the shell runs a little behind the beam
 const LAMP = `uniform vec3 uC,uAxN,uA,uB,uS;uniform float uT,uTilt,uTurn,uBeam,uThick,uLines,uLate,uMul;uniform int uK;varying vec3 vR;
 const mat3 TW=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6);float dens(vec3 p,float r){vec3 n=p/r;float z=dot(n,uAxN),w=fbm(TW*p*uLines*1.3+uS)-.5,R,s;if(uK==2)R=.22+.76*pow(abs(z),.8);else if(uK==1)R=.80+(fbm(TW*n*2.6+uS)-.5)*1.3;else R=.90;float x=(r-R-w*.16)/uThick;s=exp(-x*x);if(uK==3){float h=dot(p,uAxN),q=length(p-uAxN*h);s=exp(-(sq(q-.86)+sq(h))/sq(uThick*.55))+.75*exp(-(sq(q-.55)+sq(abs(h)-.62))/sq(uThick*.42));s*=1.6;}if(uK==4){float h=dot(p,uAxN),q=length(p-uAxN*h);s=exp(-sq(h/(.035+.06*q)))*smoothstep(.12,.2,q)*smoothstep(1.02,.8,q)*(.35+.9*smoothstep(.42,.62,T(vec3(q*2.6,.2,uS.x)).r))*1.1;}
  if(s<.01)return 0.; // empty space: no more reads

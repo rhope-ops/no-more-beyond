@@ -6,7 +6,7 @@ import { Shop } from './show-panels-build.js';
 import { PARTS } from './parts.js';
 import { gunShot } from './battle.js';
 import { place } from './show-place.js';
-import { sky } from './show-sky-skies.js';
+import { FIRST_SKY } from './show-sky-first.js';
 
 const pct = (x) => `${Math.round(x * 100)}%`, slug = (id) => { const g = gunShot(PARTS[id].mw); return `${g.kg < 10 ? g.kg.toFixed(1) : Math.round(g.kg)} kg of metal`; };
 // the three shots are the three methods of the study: small, middle, and the one that ends it
@@ -55,7 +55,7 @@ export class Copy {
 }
 const TELL = [[0, 'It is a knot of black blocks. It has no front.'], [15, 'It turned round. Now it has a front.'], [30, 'It is as long as your ship. Yesterday it was not.'], [48, 'There are four lines at one end. They stand where your engines are.'], [65, 'It has a place for a bridge. The place is empty.'], [80, 'It answers the radio with your voice. It says the words from last week.'], [92, 'The crew asks which ship they are on.'], [100, 'It left on your course, with your name. The harbour says that you came home today.']];
 export async function copy(ctx) {
-  const b = await sky.versions.a2[2](ctx), cam = b.cam, own = b.scene.children.filter((x) => x.isGroup)[0], N = ctx.small ? 2600 : 4200, r = rnd(17), L = 300, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), p = V(), s3 = V(), E = new THREE.Euler();
+  const b = await FIRST_SKY.a2[2](ctx), cam = b.cam, own = b.scene.children.filter((x) => x.isGroup)[0], N = ctx.small ? 2600 : 4200, r = rnd(17), L = 300, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), p = V(), s3 = V(), E = new THREE.Euler();
   // where the blocks go: points on the skin of your own ship, by the size of each triangle
   own.updateMatrixWorld(true); const inv = own.matrixWorld.clone().invert(), tri = [], A = V(), B = V(), C = V(); let sum = 0; own.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.mat) return; const a = m.geometry.attributes.position, x = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld), st = Math.max(1, Math.floor(a.count / 3 / 9000)) * 3; for (let i = 0; i + 2 < a.count; i += st) { A.fromBufferAttribute(a, i).applyMatrix4(x); B.fromBufferAttribute(a, i + 1).applyMatrix4(x); C.fromBufferAttribute(a, i + 2).applyMatrix4(x); const w = B.clone().sub(A).cross(C.clone().sub(A)).length() * st; if (w > 0) { sum += w; tri.push([sum, A.clone().add(B).add(C).divideScalar(3)]); } } });
   const pick = () => { const w = r() * sum; let a = 0, c = tri.length - 1; while (a < c) { const m = (a + c) >> 1; if (tri[m][0] < w) a = m + 1; else c = m; } return tri[a][1]; }, G = 5, sn = (x) => Math.round(x / G) * G, blocks = Array.from({ length: N }, (_, i) => { const u = i / N * Math.PI * 2, R = 40 + 17 * Math.cos(3 * u), a = V(R * Math.cos(2 * u), R * Math.sin(2 * u), 24 * Math.sin(3 * u)).add(V(r() - .5, r() - .5, r() - .5).multiplyScalar(17)), t = pick(); return { a: V(sn(a.x), sn(a.y), sn(a.z)), b: V(sn(t.x), sn(t.y), sn(t.z)), d: r() * .5, k: .65 + r() * .7, z: V(1.1 + 1.5 * r(), 1.2 + .9 * r(), 1.2 + .9 * r()).multiplyScalar(G), v: V(r() - .5, r() - .5, r() - .5).multiplyScalar(46), e: [r() * 6, r() * 6, r() * 6] }; });

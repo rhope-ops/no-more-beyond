@@ -68,10 +68,20 @@ void main(){vec3 d=normalize(vR);float b=dot(uC,d),q=b*b-uCC,im=sqrt(max(dot(uC,
  if(cov>0.){float t=b-sqrt(max(q,0.));tp=t;vec3 n=normalize(t*d-uC),N=n,alb,g=vec3(0.);float open=0.;
 #ifdef BITE
   vec3 bc=uC+uBite.xyz;float rag=0.,bb=dot(bc,d),bq=bb*bb-dot(bc,bc)+uBite.w*uBite.w;
-  {vec3 cp=uM*n;float cf=T(cp*1.7).g*.55+T(cp*6.1).r*.3+T(cp*19.).g*.15-.5;rag=cf;}if(length(t*d-bc)<uBite.w*(1.+rag*.05)&&bq>0.){float t2=bb+sqrt(bq),tout=b+sqrt(max(q,0.));if(t2>tout){cov=0.;}else{t=t2;tp=t;open=1.;vec3 P=t*d-uC;N=normalize(bc-t*d);n=N;float r=length(P);vec3 w=uM*P;float f=T(w*2.3).r*.6+T(w*9.).g*.4;float lay=r+(f-.5)*.05;
+  
+#ifndef OLDCUT
+  {vec3 cp=uM*n;float cf=T(cp*1.7).g*.55+T(cp*6.1).r*.3+T(cp*19.).g*.15-.5;rag=cf;}
+#endif
+  if(length(t*d-bc)<uBite.w*(1.+rag*.05)&&bq>0.){float t2=bb+sqrt(bq),tout=b+sqrt(max(q,0.));if(t2>tout){cov=0.;}else{t=t2;tp=t;open=1.;vec3 P=t*d-uC;N=normalize(bc-t*d);n=N;float r=length(P);vec3 w=uM*P;float f=T(w*2.3).r*.6+T(w*9.).g*.4;float lay=r+(f-.5)*.05;
+#ifdef OLDCUT
+   alb=mix(vec3(.10,.075,.065),vec3(.20,.13,.09),T(vec3(lay*7.,.3,.2)).r);alb*=.55+.9*T(vec3(lay*31.,w.xy*.6)).g;float cut=smoothstep(.46,.5,abs(fract(lay*26.)-.5));alb*=1.-.6*cut*step(.55,lay);
+   float hot=smoothstep(.80,.30,lay);g=mix(vec3(.5,.035,.004),vec3(3.6,1.05,.18),smoothstep(.25,.95,hot+(f-.5)*.5))*hot*(.35+1.1*smoothstep(.45,.62,T(w*6.).a));alb=mix(alb,vec3(.04),hot);if(r>.985)alb=vec3(.3);
+#else
    // a thin crust, then dark rock in beds, then rock that glows in its cracks, then the melt
    float bed=T(vec3(lay*9.,w.xy*.12)).r,fin=T(vec3(lay*41.,w.yz*.5)).g,ck=T(w*4.3+f*.3).a,ck2=T(w*13.).a;alb=mix(vec3(.060,.050,.048),vec3(.150,.105,.080),bed)*(.55+.9*fin);alb=mix(alb,vec3(.23,.165,.115)*(.6+.8*fin),smoothstep(.955,.985,r+(f-.5)*.02));alb*=.72+.5*T(w*27.).g;
-   float hot=smoothstep(.86,.34,lay),vein=smoothstep(.60,.86,ck)*.8+smoothstep(.66,.9,ck2)*.35;g=vec3(1.,.17,.022)*(vein*smoothstep(.05,.55,hot)*1.1+smoothstep(.45,1.,hot)*.55)+vec3(1.4,.62,.16)*smoothstep(.62,1.,hot)*(.35+vein*1.2);alb=mix(alb,vec3(.03),hot*.8);}}
+   float hot=smoothstep(.86,.34,lay),vein=smoothstep(.60,.86,ck)*.8+smoothstep(.66,.9,ck2)*.35;g=vec3(1.,.17,.022)*(vein*smoothstep(.05,.55,hot)*1.1+smoothstep(.45,1.,hot)*.55)+vec3(1.4,.62,.16)*smoothstep(.62,1.,hot)*(.35+vein*1.2);alb=mix(alb,vec3(.03),hot*.8);
+#endif
+  }}
 #endif
   vec3 p=uM*n;
   if(open<.5){vec4 m=texture(uMap,p);alb=m.rgb;vec3 u=normalize(cross(p,vec3(.31,.9,.2))),v=cross(p,u);float e=uDS;float h=m.a+FINE(p),hu=texture(uMap,p+u*e).a+FINE(p+u*e),hv=texture(uMap,p+v*e).a+FINE(p+v*e);vec3 gr=(u*(hu-h)+v*(hv-h))/e*uBump;N=normalize(n-gr*uM);
@@ -100,7 +110,11 @@ void main(){vec3 d=normalize(vR);float b=dot(uC,d),q=b*b-uCC,im=sqrt(max(dot(uC,
 #endif
   c+=air*D*(1.-cov);a=max(a,D*(1.-cov)*.9*smoothstep(-.3,0.,s));}
 #ifdef RINGS
- {float k=dot(d,uRingN),t=dot(uC,uRingN)/k;if(t>0.){vec3 P=t*d-uC;float r=length(P);RW=fwidth(r);float D=ringD(r);if(D>0.){float bs=dot(P,uSun),sh=bs<0.?smoothstep(.985,1.01,length(P-uSun*bs)):1.;float x=(r-uR0)/(uR1-uR0),tr=mix(dot(uRingN,uSun)*dot(uRingN,d)<0.?1.:.38,1.,0.);vec3 rc=mix(uRA,uRB,T(vec3(x*5.,.8,.3)).g*1.4-.2)*uSunC*.33*tr*sh*(.75+.5*mix(.5,T(vec3(x*140.,.1,.9)).r,smoothstep(.006,.002,RW)));float A=D*.93;if(t<tp){c=mix(c,rc,A);a=max(a,A);}else{c+=rc*A*(1.-a);a+=A*(1.-a);}}}}
+ {float k=dot(d,uRingN),t=dot(uC,uRingN)/k;if(t>0.){vec3 P=t*d-uC;float r=length(P);
+#ifdef RINGLOD
+ RW=fwidth(r);
+#endif
+ float D=ringD(r);if(D>0.){float bs=dot(P,uSun),sh=bs<0.?smoothstep(.985,1.01,length(P-uSun*bs)):1.;float x=(r-uR0)/(uR1-uR0),tr=mix(dot(uRingN,uSun)*dot(uRingN,d)<0.?1.:.38,1.,0.);vec3 rc=mix(uRA,uRB,T(vec3(x*5.,.8,.3)).g*1.4-.2)*uSunC*.33*tr*sh*(.75+.5*mix(.5,T(vec3(x*140.,.1,.9)).r,smoothstep(.006,.002,RW)));float A=D*.93;if(t<tp){c=mix(c,rc,A);a=max(a,A);}else{c+=rc*A*(1.-a);a+=A*(1.-a);}}}}
 #endif
  if(a<.002)discard;gl_FragColor=vec4(c,a);}`;
 export function planet(S, o) {

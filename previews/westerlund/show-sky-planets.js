@@ -15,7 +15,7 @@ export const planets = {
   versions: {
     c1: ['Cold giant', 'A pale gas giant with slow storms. Its small moon is the only place to stand.', async (ctx) => {
       const S = stage(ctx, { fov: 34 }), sun = V(-.86, .30, .18).normalize(), o = orbit(S); S.sky(DARK('vec3(.022,.024,.034)')); S.pts(stars({ n: 4500, seed: 5 })); S.sun(sun, '#eef4ff', 3.4, 120); S.sun(V(.6, .1, .3), '#8fb0c8', 1.8);
-      const g = planet(S, { at: V(5e4, 6e3, -1.35e5), R: 5.2e4, sun, lum: 1.2, surf: CLOUDS, map: JOVE({ bands: 21, steps: ctx.small ? 12 : 18, swirl: .0080, storm: '.10,-.34,.90', tight: '70.' }), uniforms: cc('#738b95', '#34505f', '#a3adaa', '#bba486'), rings: [1.42, 2.06, '#8b8f90', '#4a4f55'], ringN: V(.30, .90, .20), wrap: .10, atm: .5, air: '#9cc4dc', bump: .0035, turn: [.22, .3, .32], dark: .6 });
+      const g = planet(S, { at: V(5e4, 6e3, -1.35e5), R: 5.2e4, sun, lum: 1.2, surf: CLOUDS, map: JOVE({ bands: 21, steps: ctx.small ? 12 : 18, swirl: .0080, storm: '.10,-.34,.90', tight: '70.' }), uniforms: cc('#738b95', '#34505f', '#a3adaa', '#bba486'), define: ['RINGLOD'], rings: [1.42, 2.06, '#8b8f90', '#4a4f55'], ringN: V(.30, .90, .20), wrap: .10, atm: .5, air: '#9cc4dc', bump: .0035, turn: [.22, .3, .32], dark: .6 });
       planet(S, { at: V(-3.0e4, 1.35e4, -9e4), R: 3.4e3, sun, lum: 3, order: -.8, map: `${PITS}vec4 at(vec3 d){float h=cr(d)*.5+fbm(d*6.)*.3;return vec4(vec3(.52,.53,.55)*(.55+.8*fbm(d*3.+2.)),h);}`, bump: .10, turn: [.4, 1, 0] });
       const s = await S.ship('spc', 'B', 'ship1', V(), V(1, .04, -.35)); return film(S, o, 60, 12, (t) => { g.turn(.1, .3 + t * .0016, .32); s.burn(.6, t); o.set(V(40, 24, 0), -.10 + t * .003, .05, 720); });
     }],
