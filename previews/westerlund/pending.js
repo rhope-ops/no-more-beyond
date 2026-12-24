@@ -37,7 +37,7 @@ const DESIGNS = [
   q(D, 'demi-bud', 'Demiurge ship: the bud', 'You asked for ships that recall the Xenoforms so much that nobody can be sure which came from which.', ['demi-model-bud', ['demi-ship-pairs', 'Each ship beside its Xenoform relative']]),
   q(D, 'demi-iris', 'Demiurge ship: the iris', 'Turning leaves around an open eye.', ['demi-model-iris', ['demi-ship-pairs', 'Each ship beside its Xenoform relative']]),
   q(D, 'demi-knot', 'Demiurge ship: the knot', 'The weakest of the three in the review.', ['demi-model-knot', ['demi-ship-pairs', 'Each ship beside its Xenoform relative']], null, 'm'),
-  q(D, 'demi-names', 'Names of the two Demiurge ships that you took', 'Unopened (the bud) and Slow Noon (the iris).', ['demi-model-bud', 'demi-model-iris'], [['a', 'A Good'], ['b', 'B Other names']], 'a'),
+  q(D, 'demi-names-2', 'New names for the two Demiurge ships', 'You did not like Unopened (the bud) and Slow Noon (the iris). The first name of each pair is for the bud, the second for the iris.', ['demi-model-bud', 'demi-model-iris'], [['a', 'A Held Breath, Unblinking'], ['b', 'B Winter Seed, Other Sky'], ['c', 'C First Silence, Last Door'], ['x', 'None']], 'a'),
   q(D, 'ruin-well', 'Demiurge ruin: the well', 'A shaft on a dead world. At its bottom is the sky of a million years ago.', ['demi-ruin-well']),
   q(D, 'ruin-sea', 'Demiurge ruin: the hanging sea', 'Water falls up into a sea under the roof.', ['demi-ruin-sea']),
   q(D, 'ruin-bridge', 'Demiurge ruin: the bridge', 'Stone leaves lie down in front of a person who walks.', ['demi-ruin-bridge']),
