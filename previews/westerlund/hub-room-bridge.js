@@ -1,7 +1,7 @@
 // The bridge: low and dark. Two seats at the window, two at the sides, a chart of light between them that all can reach. Seen from the hatch, past the back of an empty seat. Plain numbers, no three.js.
 // Space of the room: x to the bow, the window at x = 5.2. The middle of the room is z = -1.5
 import { S, KIND, lerp, rgb } from './hub-room-kit.js';
-import { m, reach, print, bolt, grab, loom, pipe, cup, scuff, quilt, jacket, hang, netBag, books, plant } from './hub-room-things.js';
+import { m, reach, keys, print, bolt, grab, loom, pipe, cup, scuff, quilt, jacket, hang, netBag, books, plant } from './hub-room-things.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, TAU = PI * 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const L = 10.8, e = L / 2, H = 2.42, C = -1.5, HALF = 2.0, Z0 = C - HALF, Z1 = C + HALF, amber = (a, w) => S('#ffb768', 1, 0, { e: a, w, k: KIND.lamp }), leather = m.cloth('#2c3338'), skin = S('#414b52', .42), cool = (a, w) => S('#a9cdea', 1, 0, { e: a, w, k: KIND.lamp }), foil = S('#a9a69c', .35, .5), plate = S('#b9bcba', .5);
 // a seat that can take the thrust of the drive: shell, worn pads, head rest, belts, arm rests with small controls, a rail in the deck. It looks to +x, the hip at 0
@@ -40,13 +40,13 @@ function bow(f) {
 // one place at the window. s: -1 port, 1 starboard
 function pilot(f, s) {
   const z = C + s * .86; seat(f, 2.5, z, 0, { seed: s + 2 }); f.at([3.1, 0, z], (q) => { // displays on arms in front of the hands, low, so that the window stays free
-    q.at([.02, .9, 0], (p) => { p.box(0, 0, 0, .22, .025, .5, m.black, { b: .008 }); for (let i = 0; i < 4; i++) for (let j = 0; j < 11; j++) p.box(-.07 + i * .045, .018, -.21 + j * .042, .036, .014, .034, (i * 5 + j) % 9 === 2 ? amber(.5, .02) : m.dark, { no: '-y' }); }, { rz: .18 });
+    q.at([.02, .9, 0], (p) => { p.box(0, 0, 0, .22, .025, .5, m.black, { b: .008 }); keys(p, 0, .0125, 0, .46, .17, { ry: -BACK }); }, { rz: .18 });
     q.rod([.35, 0, 0], [.3, .7, 0], .035, m.iron); q.rod([.3, .7, 0], [.05, .9, 0], .02, m.iron); for (const [n, a, y, w, h, g] of [['scr7', 0, 1.12, .44, .3, 1.7], [s > 0 ? 'scr1' : 'scr0', .44 * s, 1.1, .34, .22, 1.5], ['scr6', -.4 * s, 1.12, .2, .27, 1.4]]) q.at([.24 - abs(a) * .3, y, a], (p) => { p.rod([.1, -.35, 0], [.03, 0, 0], .011, m.iron, { n: 6 }); p.box(.01, 0, 0, .016, h, w, m.black, { b: .005 }); p.at([.0005, 0, 0], (k) => print(k, n, 0, 0, 0, w - .025, h - .025, { glow: g * 1.7 }), { ry: -BACK }); }, { ry: a * .9, rz: -.22 }); });
 }
 // the side places: display wall with depth, keys, books, straps. The seat looks to the side
 function side(f, s, x) {
   f.at([x, 0, C], (g) => g.at([0, 0, 0], (q) => { const z = -HALF; // here the wall is at -z
-    q.box(0, .78, z + .32, 1.5, .05, .52, S('#4a4f50', .45), { b: .015, e: m.worn }); q.box(0, .38, z + .2, 1.4, .72, .3, m.dark, { b: .015 }); for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) q.box(-.27 + i * .046, .812, z + .4 + j * .04, .038, .014, .032, (i * 7 + j) % 13 ? m.black : amber(.5, .02), { no: '-y' });
+    q.box(0, .78, z + .32, 1.5, .05, .52, S('#4a4f50', .45), { b: .015, e: m.worn }); q.box(0, .38, z + .2, 1.4, .72, .3, m.dark, { b: .015 }); keys(q, -.02, .805, z + .46, .46, .15);
     for (const [n, a, y, w, h, t, gl] of [[s > 0 ? 'scr3' : 'scr1', -.36, 1.2, .62, .39, .16, 1.6], [s > 0 ? 'scr4' : 'scr2', .34, 1.24, .5, .32, -.16, 1.4], ['scr6', .76, 1.13, .22, .3, -.4, 1.2]]) q.at([a, y, z + .26 + abs(a) * .1], (p) => { p.rod([0, -.4, -.05], [0, 0, -.02], .013, m.iron, { n: 6 }); p.box(0, 0, 0, w, h, .018, m.black, { b: .005 }); print(p, n, 0, 0, .0095, w - .025, h - .025, { glow: gl * 1.7 }); }, { ry: t, rx: -.08 });
     print(q, s > 0 ? 'photo1' : 'photo3', -.6, 1.52, z + .31, .13, s > 0 ? .1 : .17, { turn: .05 }); cup(q, .58, .805, z + .5, s > 0 ? '#b0893c' : '#c0b9a4'); q.box(-.62, .815, z + .44, .2, .014, .28, S('#a39a84', .8)); q.box(0, 1.68, z + .5, 1.5, .02, .22, m.dark); books(q, -.7, 1.69, z + .5, .6, s + 4); q.tube([[-.74, 1.8, z + .6], [-.3, 1.79, z + .605], [.06, 1.8, z + .6]], .005, m.black, { n: 4, k: 1 }); netBag(q, .42, 1.8, z + .46, .5, .2, .16, m.cloth('#5d5a4a')); q.box(-.2, 1.655, z + .52, .9, .012, .03, amber(2.2, 5)); }, { ry: s > 0 ? PI : 0 }));
   seat(f, x, C + s * .98, s > 0 ? -BACK : BACK, { seed: s + 5, coat: s < 0 && '#5a5840' });

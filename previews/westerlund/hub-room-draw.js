@@ -8,7 +8,7 @@ void main(){vC=color;vN=normal;vP=position;vL=lu;vU=pu;vS=es;vM=mat;vF=lu.x<0.?1
 const FRAG = `flat varying vec2 vS;varying vec3 vC,vN,vP,vV,vE;varying vec2 vL,vU;varying vec4 vM;flat varying float vF;uniform sampler2D uL,uS,uW;uniform float uTop,uGain,uCut,uLive,uAge;uniform vec3 uLamp[3],uLampC[3];
 void main(){if(vP.z>uCut)discard;vec3 N=normalize(vN),V=normalize(vV),an=abs(N),a=vC,e=vec3(0.);float r=vM.x,m=vM.y,k=vM.w;
  vec3 l=texture2D(uL,vL).rgb;vec3 E=(vF>.5?vE:l*l*uTop)*uGain;vec2 p=an.y>an.x&&an.y>an.z?vP.xz:an.x>an.z?vP.zy:vP.xy;vec4 w=texture2D(uW,p*.41),f=texture2D(uW,p*2.7+.37);
- float glow=0.;if(k>.5&&k<2.5){vec4 q=texture2D(uS,vU);if(k>1.5){e=q.rgb*q.rgb*vM.z;a=vec3(.012);glow=1.;}else{a=q.rgb*q.rgb*.62;}}
+ float glow=0.;if(k>.5&&k<2.5){vec4 q=texture2D(uS,vU);if(k>1.5){e=q.rgb*q.rgb*vM.z;a=vec3(.003);glow=1.;}else{a=q.rgb*q.rgb*.62;}}
  else if(k>4.5&&k<5.5){e=a*vM.z;a=vec3(0.);}
  else if(k>2.5&&k<3.5){a*=.78+.44*w.r;a*=.86+.28*f.b;r=1.;}
  else if(k>7.5){vec2 c=vU*2.-1.;float t=w.g*.5+f.g*.75-dot(c,c)*.62;if(t<.34)discard;a*=.7+.6*f.g;}
@@ -29,7 +29,9 @@ function wear(T3) { const N = 256, d = new Uint8Array(N * N * 4); let q = 9176; 
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = (y * N + x) * 4, c = F[0](x, y) * .4 + F[1](x, y) * .26 + F[2](x, y) * .16 + F[3](x, y) * .1 + F[4](x, y) * .08; d[o] = c * 255; d[o + 1] = Math.min(255, (G[1](x, y) * .55 + S[y * N + x] * .6) * 255); d[o + 2] = (.5 + .25 * (Math.sin(x * Math.PI / 2) + Math.sin(y * Math.PI / 2 + (x >> 1 & 1) * Math.PI)) * .8 + (rnd() - .5) * .2) * 255; d[o + 3] = (G[0](x, y) * .6 + F[2](x, y) * .4) * 255; }
   const t = new T3.DataTexture(d, N, N); t.wrapS = t.wrapT = T3.RepeatWrapping; t.minFilter = T3.LinearMipmapLinearFilter; t.magFilter = T3.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }
 export class RoomArt {
-  constructor(T3, R) { this.T3 = T3; this.R = R; this.bin = []; this.made = new Map(); this.wear = this.keep(wear(T3)); const c = drawPrints(), s = new T3.CanvasTexture(c); s.flipY = false; s.anisotropy = 4; s.colorSpace = T3.NoColorSpace; this.prints = this.keep(s); const g = this.keep(new T3.DataTexture(new Uint8Array([46, 44, 42, 255]), 1, 1)); g.needsUpdate = true; this.grey = g; }
+  constructor(T3, R, data) { this.T3 = T3; this.R = R; this.bin = []; this.made = new Map(); this.wear = this.keep(wear(T3)); const c = this.canvas = drawPrints(data), s = new T3.CanvasTexture(c); s.flipY = false; s.anisotropy = 4; s.colorSpace = T3.NoColorSpace; this.prints = this.keep(s); const g = this.keep(new T3.DataTexture(new Uint8Array([46, 44, 42, 255]), 1, 1)); g.needsUpdate = true; this.grey = g; }
+  // new values on the displays. Nothing is drawn when they are the same
+  tell(data) { const k = JSON.stringify(data); if (k === this.told) return; if (this.told !== undefined) { drawPrints(data, this.canvas); this.prints.needsUpdate = true; } this.told = k; }
   keep(x) { this.bin.push(x); return x; }
   // a picture as it is: no colour change, no flip. near: each point stays alone (the light of the corners)
   async light(file, near, H) { const { T3 } = this, r = await fetch(new URL(`stills/hub-light/${file}`, import.meta.url), { cache: 'no-cache' /* asks if the file is new */ }); if (!r.ok) throw Error(`${file}: ${r.status}`); const i = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), t = new T3.Texture(i); if (this.gone || H && i.height !== H) { i.close(); throw Error(this.gone ? 'closed' : `${file} is an old picture`); } t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = near ? T3.NearestFilter : T3.LinearFilter; t.colorSpace = T3.NoColorSpace; t.needsUpdate = true; this.R.initTexture(t); return this.keep(t); }
