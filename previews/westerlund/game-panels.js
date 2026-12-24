@@ -131,7 +131,7 @@ export function asked(v) { const q = v.life?.ask; if (!q) return ''; const L = {
 export function around(v, ui = { form: {} }) {
   const q = v.life, sc = v.rivals?.scene;
   let out = '';
-  if (sc) out += h(`${sc.name}`) + p(sc.line) + p(sc.why, 'dim') + row(...sc.choices.map((c) => btn('rivals', 'answer', { do: c }, c === 'pay' ? `Pay (${num(RIVAL.payCost)} cr)` : up(c))));
+  if (sc) out += h(`${sc.name}${sc.returns ? ' (new body)' : ''}`) + p(sc.line) + p(sc.why, 'dim') + row(...sc.choices.map((c) => btn('rivals', 'answer', { do: c }, c === 'pay' ? `Pay (${num(RIVAL.payCost)} cr)` : up(c))));
   if (!q?.region) return out;
   const F = factions(v), sites = (q.sites || []).slice(0, 6);
   out += h(q.region.name) + p(q.region.say) + q.near.slice(0, 6).map((c) => p(`${up(c.looks)}.`, c.foe ? 'warn' : 'dim')).join('');

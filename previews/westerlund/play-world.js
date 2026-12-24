@@ -202,5 +202,32 @@ export function told(b, setup, was, systems) {
     }
     if (Object.keys(killedBy).length) r.killedBy = killedBy;
   }
+  r.trick = trickOf(b, r, setup);
   return r;
+}
+function trickOf(b, r, setup) {
+  const entries = roster(setup);
+  const team0 = new Set(b.many ? entries.filter((e) => e.side === 0).map((e) => e.slot) : [0]);
+  const foeIds = new Set(entries.filter((e) => e.side === 1).map((e) => e.id));
+  const meId = setup.sides?.[0]?.[0]?.id;
+  const log = b.log || [];
+  let board = 0, missiles = 0, emp = 0, beams = 0, slugs = 0;
+  for (const e of log) {
+    if (!team0.has(e.side)) continue;
+    if (e.kind === 'launch') {
+      if (e.what === 'pod' || e.what === 'ram' || e.what === 'miner') board++;
+      else if (e.what === 'missile' || e.what === 'cutter') missiles++;
+      else if (e.what === 'slug') slugs++;
+    } else if (e.kind === 'beam' && e.on) {
+      if (e.arm === 'emp') emp++;
+      else if (e.arm === 'laser' || e.arm === 'beam' || e.arm === 'lance') beams++;
+    }
+  }
+  if (board > 0 || (r.taken?.some((id) => foeIds.has(id)))) return 'board';
+  if (emp > 0) return 'emp';
+  if (missiles >= 4 && missiles >= slugs) return 'missiles';
+  if (beams > 0 && beams >= slugs) return 'beams';
+  if (slugs > 0) return 'railguns';
+  if (meId && r.fled?.includes(meId)) return 'flee';
+  return 'guns';
 }
