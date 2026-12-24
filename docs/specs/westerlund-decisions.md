@@ -888,3 +888,4 @@ Rule for each text on a screen:
 
 - Limits 1 to 5 are approved. Limit 6 (false flag) is not chosen and is not built. The Startide: `docs/tasks/westerlund-startide.md`.
 - 5:07 PM Central: "rec approved for NMB." Read as: No More Beyond gives a date of the Startide one at a time, and only to a captain with an office or their high trust. The form of their colony (three proposals, shown the same minute) stays open.
+- 5:12 PM Central: "why are you making a colony on the ground?" A mistake of the builder: nobody asked for it, and the rule of 2026-12-21 says that colonies are in space and orbit a planet. The three ground colonies are off the page (the last commit that has their pictures: b9731b43).
