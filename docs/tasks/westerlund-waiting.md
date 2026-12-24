@@ -60,7 +60,7 @@ All 9 campaigns and 20 backgrounds are written: 181 missions, 469 choices, about
 | # | Question | Options, REC first |
 |---|---|---|
 | 20 | Voice of the texts: read one story, `story-uic.js` or `story-mma.js` (they are furthest apart) | A yes, this voice · B what to change |
-| 21 | Does the player see before a choice that it counts for leadership? | A no, the new number shows after it, so that people choose the deed (REC) · B yes, before |
+| 21 | Does the player see before a choice that it counts for leadership? | A no, the new number shows after it · B yes, before (REC, since 2026-12-24) |
 
 ## Rescue, salvage and leaders (added 2026-12-23)
 
