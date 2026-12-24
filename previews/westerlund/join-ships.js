@@ -78,7 +78,7 @@ function page(w, my, id) {
 const count = (w) => Object.values(w.places).filter((p) => p.link).length;
 
 export default {
-  id: 'log', v: 1, up: {}, after: ['war', 'me', 'pirates', 'rivals'], every: 1,
+  id: 'log', v: 1, up: {}, after: ['war', 'me', 'pirates', 'rivals', 'yard'], every: 1,
   // a new game, or an old save that has no register: today all docks know what their own home knows
   start(w) { const my = { L: fresh(), at: {}, out: {}, know: { [w.me.faction]: { h: w.day, d: w.day, from: 'home' } }, way: {}, links: count(w), rob: {} }; for (const p in w.places) if (STYLE[w.places[p].own]) bring(my.at, p, w.places[p].own, w.day); for (const s in w.ships) if (w.ships[s].robbed) my.rob[s] = w.ships[s].robbed; return my; },
   step(w, my, x) {
@@ -108,6 +108,8 @@ export default {
     'ship.lost'(w, my, x, e) { delete my.out[e.ship]; const R = my.L.ships[e.ship]; if (!R || R.d != null || e.why === 'a fight') return; /* the end of the fight tells more */ add(my.L, e.ship, [w.day, e.at, 'lost', e.by ? `@${e.by}` : null, R.f === 'pir' || !e.pods ? (home(w, R.f) === e.at ? w.day : null) : learns(w, my, x, R.f, e.at, true), R.f === 'me' ? 1 : 0]); R.d = w.day; },
     'place.taken'(w, my, x, e) { took(w, my, x, e); }, 'place.made'(w, my, x, e) { took(w, my, x, e); }, 'place.lost'(w, my, x, e) { delete my.at[e.place]; },
   },
+  // each ship goes into the fight with its name and its true marks: the paint of show-field.js reads them
+  fight(w, my, x, setup) { for (const q of [...setup.sides.flat(), ...(setup.late || [])]) { const S = w.ships[q.id]; if (S && q.ship) q.ship = { ...q.ship, name: named(w, q.id), kills: S.kills || 0, robbed: S.robbed || 0 }; } },
   asks: { page: (w, my, { ship }) => (my.L.ships[ship] ? page(w, my, ship) : null), age: (w, my, { at, f }) => { const d = lies(w, my, at, f); return d == null ? null : w.day - d; } },
   view(w, my, x) {
     const all = Object.keys(my.L.ships).map((id) => page(w, my, id)).filter(Boolean), when = (q) => Math.max(q.deeds[0]?.day ?? -1, q.last?.day ?? -1), ships = all.sort((a, b) => b.met - a.met || when(b) - when(a) || (a.id < b.id ? -1 : 1));
