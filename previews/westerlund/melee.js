@@ -694,6 +694,14 @@ export class Melee extends FieldBattle {
     if (any) { this._dirtyHere(); this.refreshSight(true); }
   }
 
+  take(k, list) {
+    const all = list || [];
+    super.take(k, all.filter((o) => o.do !== 'mark'));
+    const S = this.sides[k];
+    if (!S) return;
+    const marks = all.filter((o) => o.do === 'mark').map((o) => ({ ...o, t: this.turns * TURN }));
+    if (marks.length) S.orders = [...marks, ...S.orders].sort((a, b) => a.t - b.t);
+  }
   begin(orders = []) {
     this._arrive();
     this.t0 = this.t; this.from = this.log.length; this.frames = [];
