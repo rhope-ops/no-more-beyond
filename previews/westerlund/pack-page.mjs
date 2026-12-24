@@ -7,6 +7,7 @@
 // How it groups: the file names stay the same from one build to the next, so a publish names only what changed.
 //   core: what the start needs (core-sim: the part that a worker needs too, with no three). sim: more for a worker.
 //   f-<faction>, show-<part>, plans, bodies, data-*: what only that one "door" needs, so a faction loads when it is opened.
+//   data-hulls: two large tables (1.4 MB) that only some films need. f-newcomers: the six directions for the new alien faction.
 //   shared-<factions>: what those factions need together (shared-many: MANY or more, and a small module that imports nothing, which needs no file of its own). shared-show, shared: of no
 //   faction. A module in a shared file imports only modules that
 //   the same factions or more need, so no two files can import each other in a ring.
@@ -19,8 +20,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), PAGE = process.argv.find((a) => a.startsWith('--page='))?.slice(7), BENCH = !PAGE && !process.argv.includes('--no-bench');
-const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])].filter((n) => existsSync(join(HERE, `${n}.js`))), ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = PAGE ? 4 : 7;
-const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
+const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])].filter((n) => existsSync(join(HERE, `${n}.js`))), ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = PAGE ? 4 : 5;
+const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'], NEWCOMERS = ['mi1', 'mi2', 'mi3', 'mi4', 'mi5', 'mi6']; // the six directions for the new alien faction: only films load them
 const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench' && !a.startsWith('--page='));
 if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder> [old output folder] [--no-bench]'); process.exit(2); }
 const out = resolve(outArg);
@@ -32,7 +33,7 @@ const { rollup } = await get('rollup');
 // each faction (and the crew, who have a body), or one for each part of the show room. A wider list (all show-*.js) changes the order of two files
 // that import each other, and the copy then stops. A form that is not read here fails the check of the output below.
 const PARTS = readFileSync(join(HERE, 'show.js'), 'utf8').match(/const PARTS = \[([^\]]*)\]/)[1].match(/\w+/g);
-const list = (pre) => (pre === 'show' ? PARTS : [...FACTIONS, 'crew']).filter((n) => existsSync(join(HERE, `${pre}-${n}.js`))).map((n) => `'${n}': () => import('./${pre}-${n}.js')`);
+const list = (pre) => (pre === 'show' ? PARTS : [...FACTIONS, ...(pre === 'fleet' ? NEWCOMERS : []), 'crew']).filter((n) => existsSync(join(HERE, `${pre}-${n}.js`))).map((n) => `'${n}': () => import('./${pre}-${n}.js')`);
 const plain = {
   name: 'plain-imports',
   transform(code) {
@@ -45,7 +46,7 @@ const plain = {
 
 // the group that a file belongs to, by its name alone: a faction, a part of the show room, or a kind of plain data
 const owner = (file) => {
-  const own = [[/^plan-/, 'plans'], [/^battle-ships\./, 'data-battle'], [/^intel-hulls\./, 'data-intel']].find(([r]) => r.test(file));
+  const own = [[/^plan-/, 'plans'], [/^(battle-ships|intel-hulls)\./, 'data-hulls']].find(([r]) => r.test(file));
   if (own) return own[1];
   let m = file.match(/^body-(\w+)\.js$/);
   if (m) return `b-${m[1]}`;
@@ -76,6 +77,8 @@ function group(id, { getModuleInfo, getModuleIds }) {
       let key;
       if (set.has(MAIN)) key = worker ? 'core-sim' : 'core';
       else if (worker) key = 'sim';
+      else if (/^(battle-ships|intel-hulls)\./.test(name(x))) key = 'data-hulls';
+      else if (/^fleet-mi\d\./.test(name(x))) key = 'f-newcomers';
       else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|human-body-|plans$)/.test(one) ? one : 'extra';
       else if (fans.length) key = fans.length >= MANY || (!getModuleInfo(x).importedIds.length && getModuleInfo(x).code.length < 4000) ? 'shared-many' : `shared-${fans.join('-')}`;
       else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
