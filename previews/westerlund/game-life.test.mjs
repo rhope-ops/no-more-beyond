@@ -82,7 +82,9 @@ test('layered finds: secrets gated by depth, no unrevealed layer in view, and la
   }
 });
 
-test('layered finds: take and share close the books and refuse repeat pumping', () => {
+test('layered finds: share and take close the books and refuse repeat pumping', () => {
+  // a find that is studied to depth 2, with the player in its hex
+  const found = () => {
   const g = create({ seed: 3 }), w = g.w;
   const site = fields(w, 'y1').flatMap((f) => sitesOf(w, f)).find((s) => s.kind === 'store' || s.kind === 'vein') || fields(w, 'y1').flatMap((f) => sitesOf(w, f))[0];
   w.ships[w.me.ship].at = w.me.at = site.hex;
@@ -90,9 +92,9 @@ test('layered finds: take and share close the books and refuse repeat pumping', 
   g.drain();
   assert.ok(g.act('life', 'study', { id: site.id }).ok);
   assert.ok(g.act('life', 'study', { id: site.id }).ok);
-  const t1 = g.act('life', 'take', { id: site.id });
-  assert.ok(t1.ok && (t1.kg > 0 || t1.nev > 0));
-  assert.equal(g.act('life', 'take', { id: site.id }).ok, false, 'cannot take twice');
+  return { g, w, site };
+  };
+  const { g, w, site } = found();
   // share to someone who already knows pays 0; share to someone who doesn't pays once and blocks repeat sale
   if (site.who.length) {
     const k0 = g.act('life', 'share', { id: site.id, faction: site.who[0] });
@@ -105,7 +107,18 @@ test('layered finds: take and share close the books and refuse repeat pumping', 
   assert.equal(w.money.me - c0, s1.credits);
   const other = ['exu', 'gfd', 'jsn', 'nmb', 'spc', 'uic', 'cng'].find((f) => f !== fresh && !site.who.includes(f));
   assert.equal(g.act('life', 'share', { id: site.id, faction: other }).ok, false, 'cannot sell twice');
+  const t1 = g.act('life', 'take', { id: site.id });
+  assert.ok(t1.ok && (t1.kg > 0 || t1.nev > 0));
+  assert.equal(g.act('life', 'take', { id: site.id }).ok, false, 'cannot take twice');
   assert.ok(g.balance() < 1e-9, `balance ${g.balance()}`);
+  // the other way round: a place that the player emptied is no news for anybody
+  const o = found();
+  assert.ok(o.g.act('life', 'take', { id: o.site.id }).ok);
+  const c1 = o.w.money.me, s2 = o.g.act('life', 'share', { id: o.site.id, faction: fresh });
+  assert.equal(s2.ok, false, 'cannot sell an empty place');
+  assert.match(s2.why, /emptied/);
+  assert.equal(o.w.money.me, c1);
+  assert.ok(o.g.balance() < 1e-9);
 });
 
 test('contacts: at most 3 choices, no secrets in view, and save/load keeps open contact identical', () => {
