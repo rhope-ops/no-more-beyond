@@ -76,17 +76,19 @@ export function recentRobberies(D, w, hex, range = DEALS.baitRange) {
 // sync real pirate captives (g.held from pirates.js:91) into deals.ransoms so players can pay, carry, or free them by force
 export function syncRansoms(w, my) {
   const D = ensureDeals(my);
-  D.ransoms = D.ransoms.filter((r) => w.day <= r.until);
+  const live = new Set();
   for (const g of my.P?.groups || []) {
     if (g.over || !g.held?.length) continue;
     for (const h of g.held) {
       if (!h || !(h.n > 0) || !FS.includes(h.f)) continue;
       const id = `rs_${g.id}_${h.day}_${h.f}`;
+      live.add(id);
       if (D.ransoms.some((q) => q.id === id)) continue;
       D.ransoms.push({ id, group: g.id, faction: h.f, people: h.n, cr: h.n * 1500, until: h.day + DEALS.ransomDays, carried: false });
       if (D.ransoms.length > 40) D.ransoms.shift();
     }
   }
+  D.ransoms = D.ransoms.filter((r) => w.day <= r.until && (!String(r.id).startsWith('rs_') || live.has(r.id)));
 }
 // step dens, protection, bait, escort, ransoms (called every 5 days or on demand)
 export function stepDeals(w, my, x) {
