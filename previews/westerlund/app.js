@@ -134,7 +134,7 @@ async function atWork(G, m, c, k, f) {
 // paint: small for grids, films and ports, large for the one ship in view
 // a model with a proposal (tab Pending Approval): the card shows it as it is today, or as proposed. Films and grids always take today's
 let proposed = false; const hasDraft = () => S.view === 'one' && !!item() && drafted.has(`${S.f.slice(3)}-${item().set}-${item().key}`);
-async function ship(f, id, c, big = false, draft = false) { const g = await make(f, id, c, draft), [set, key] = real(f, id, c); if (S.paint === false && f !== 'f2-mma') bare(g); else await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big, kills: S.kills || 0, raids: S.raids || 0, draft }); return g; }
+async function ship(f, id, c, big = false, draft = false) { const g = await make(f, id, c, draft), [set, key] = real(f, id, c); if (S.paint === false && f !== 'f2-mma') bare(g); else await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big, kills: S.kills || 0, raids: S.raids || 0 }); return g; }
 async function make(f, id, c, draft = false) {
   [id, c] = real(f, id, c);
   draft &&= drafted.has(`${f.slice(3)}-${id}-${c}`); const key = `${f}-${id}${c}${draft ? '+' : ''}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }

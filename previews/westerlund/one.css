@@ -87,3 +87,4 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;color:#c7d0d5;
 .o1 .low dl.long{grid-template-columns:260px 1fr;gap:12px 28px}.o2 .cells b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .o2 .cells button{gap:12px}
 .o1 .rows{max-height:424px;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff50 #0000}.o2 .cells>div{position:relative;max-height:128px;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff50 #0000}.talk .why.calm{color:#aab6bc}
+.o3.talk.t-goods .voice{font-size:36px;line-height:1.12}.o3.talk.t-goods .mid{top:770px}.o3.talk.t-goods .scales{top:732px}.o3.talk.t-goods .by{font-size:24px;margin-bottom:0}.o3.talk.t-goods .acts{margin-top:4px}.o3.talk.t-goods .need{margin-block:4px}
