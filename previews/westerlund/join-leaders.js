@@ -109,12 +109,14 @@ export default {
     ...Object.fromEntries(HOW.map((how) => [how, act((C, war, o, x, w) => { const stop = bar(C, war, { id: o.id, to: o.to, how, at: o.at, less: o.less === true, claim: o.claim ?? null }); if (stop) return stop; const it = C.hand.find((q) => q.id === o.id), R = it?.kind === 'drawing' && w.sys.research ? x.ask('research', 'worth', { topic: it.ref, to: o.to }) : null; if (R?.fresh === false) return { ok: false, why: R.why || 'They know that already.' }; const res = tellNews(C, war, { id: o.id, to: o.to, how, at: o.at, less: o.less === true, claim: o.claim ?? null, base: Number.isFinite(R?.credits) ? R.credits : null, purse: w.money[o.to] || 0 }); if (res?.ok && it?.kind === 'plan') greatWarn(C, { ref: it.ref, to: o.to, full: o.less !== true }); return res; }, (o) => o.to ?? null)])),
     join: act((C, war, o, x, w) => { const why = tied(w); return why ? { ok: false, why } : joinPlan(C, war, o); }), leave: act((C) => leavePlan(C)),
     supply: act((C, war, o, x, w) => {
-      const r = supplyPlan(C, war, o), s = w.me.ship; if (!r.ok) return r;
+      const r = supplyPlan(C, war, { ...o, own: w.places[o.at]?.own ?? null }), s = w.me.ship; if (!r.ok) return r;
       if (!((w.ships[s]?.hold[r.good] || 0) >= r.kg)) return { ok: false, why: `Your ship does not carry ${r.kg} kg of ${r.good}.` };
+      const lot = w.sys.trade ? x.ask('trade', 'lot', { at: r.to, good: r.good }) : Infinity; // one limit for a day, with all other trade there
+      if (!(lot >= r.kg)) return { ok: false, why: lot >= 1 ? `They take only ${Math.floor(lot)} kg more of it today.` : 'They take no more of it today.' };
       const pay = w.sys.trade ? x.ask('trade', 'quote', { at: r.to, good: r.good, kg: -r.kg }) : 0; // a world without trade has no prices
       if (w.sys.trade && !(pay > 0)) return { ok: false, why: 'They pay nothing for this load now.' };
       if (pay > 0 && !x.pay(r.f, 'me', pay, 'supply')) return { ok: false, why: 'They have no money for it now.' };
-      x.move(s, r.to, r.good, r.kg); if (pay > 0) fed(C, war, { f: r.f, at: r.to, good: r.good, credits: pay });
+      x.move(s, r.to, r.good, r.kg); if (w.sys.trade) x.say('dealt', { at: r.to, good: r.good, kg: r.kg }); if (pay > 0) fed(C, war, { f: r.f, at: r.to, good: r.good, credits: pay });
       return { ok: true, id: r.id, f: r.f, good: r.good, kg: r.kg, ...(pay > 0 && { pay }) };
     }),
     passage: act((C, war, o) => buy(C, war, o.f, o)),

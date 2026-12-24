@@ -180,3 +180,17 @@ test('DEFEND: when the faction answers with a strike, the player who defends sta
   for (const m of Object.values(V.fleets)) if (m.f === 'exu') { m.at = o.rally; for (const s of m.ships) w.ships[s].at = o.rally; } Object.assign(b, { task: 'campaign', camp: 'c7', route: [o.rally], until: 0, goal: o.rally });
   g.days(1); assert.equal(b.next, o.rally, 'the strike host flies'); assert.equal(w.me.at, o.aim); assert.equal(w.ships[w.me.ship].hold.nevenite, kg); assert.ok(V.joined, 'the player still defends');
 });
+
+// ---- supply: only a rally of their side, and the limit of the trade
+test('SUPPLY: a rally that somebody else holds gets nothing and pays nothing, one of an ally does', () => {
+  const o = setup(1), { g, w, x } = o; x.make(w.me.ship, 'supplies', 1e5); const S = w.ships[w.me.ship], kg = S.hold.supplies, m = w.money.exu, me = w.money.me;
+  for (const own of ['gfd', 'free', null]) { w.places[o.rally].own = own; const r = deliver(o, 'supplies', 4e4); assert.equal(r.ok, false, `${own}`); assert.match(r.why, /do not hold/); assert.equal(S.hold.supplies, kg); assert.equal(w.money.exu, m); assert.equal(w.money.me, me); }
+  o.plan().allies = ['jsn']; w.places[o.rally].own = 'jsn'; const r = deliver(o, 'supplies', 4e4); assert.ok(r.ok, r.why);
+});
+test('SUPPLY: the host takes no more in one day than the port deals, together with what the player sells there', () => {
+  const o = setup(1), { g, w, x } = o, good = 'nevenite', at = o.rally, lot = () => g.ask('trade', 'lot', { at, good }); x.pay(null, 'exu', 1e9, 'test'); x.make(w.me.ship, good, 2e5); const all = lot(), S = w.ships[w.me.ship]; assert.ok(all > 10 && all < 1e5);
+  const have = S.hold[good], big = deliver(o, good, Math.ceil(all) + 10); assert.equal(big.ok, false); assert.match(big.why, /today/); assert.equal(S.hold[good], have);
+  const half = Math.floor(all / 2), price = g.ask('trade', 'quote', { at, good, kg: -100 }); assert.ok(deliver(o, good, half).ok); assert.ok(Math.abs(lot() - (all - half)) < 1); assert.ok(g.ask('trade', 'quote', { at, good, kg: -100 }) < price, 'the price falls');
+  const sold = g.act('trade', 'sell', { good, kg: 1e5 }); assert.ok(sold.ok && sold.kg <= all - half); const no = deliver(o, good, 100); assert.equal(no.ok, false); assert.match(no.why, /today/); assert.ok(g.balance() < 1e-9);
+  g.days(1); if (w.sys.me.meet) x.say('meet.end', { ship: w.sys.me.meet.ship }); g.drain(); assert.ok(deliver(o, good, half).ok, 'the next day has its own limit');
+});

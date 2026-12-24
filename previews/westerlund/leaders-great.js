@@ -460,7 +460,7 @@ export function onLeft(C, { id, lost = '' }) {
   if (G.joined?.id === id) free(C, G, G.joined.side, lost);
 }
 
-export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000, at = null }) {
+export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000, at = null, own = null }) {
   const G = state(C);
   const p = Object.values(G.plans).find((q) => q.id === id);
   if (!p) return { ok: false, why: 'There is no such campaign.' };
@@ -470,6 +470,7 @@ export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000, at = null
   if (!Number.isFinite(kg) || kg <= 0) return { ok: false, why: 'Name a positive amount.' };
   const to = p.rally;
   if (!to) return { ok: false, why: 'They have no rally to supply.' };
+  if (own !== p.f && !p.allies?.includes(own)) return { ok: false, why: 'They do not hold this place any more.' }; // own: who holds the rally now
   void war;
   return { ok: true, id: p.id, f: p.f, to, good, kg };
 }
