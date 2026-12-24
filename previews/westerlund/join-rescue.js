@@ -65,7 +65,20 @@ export default {
     my.lent = my.lent.filter((s) => w.ships[s]); my.calls = my.calls.filter((q) => w.day <= q.until); for (const k in my.signs) if (!my.calls.some((c) => c.hex === k) && hexAt(w, w.me.ship) !== k) delete my.signs[k];
   },
   on: {
-    'fight.end'(w, my, x, e) { my.group = null; if (e.mine && w.me.ship) { const q = e.ships?.[w.me.ship]?.rescue?.boats; if (q && (e.lost.includes(w.me.ship) || e.taken.includes(w.me.ship))) my.group = q; } }, // who sat in which pod, from the fight that the player saw
+    'fight.end'(w, my, x, e) {
+      my.group = null;
+      if (e.mine && w.me.ship) {
+        const q = e.ships?.[w.me.ship]?.rescue?.boats;
+        if (q && (e.lost.includes(w.me.ship) || e.taken.includes(w.me.ship))) my.group = q;
+        const left = (e.after?.adrift || []).filter((p) => p.state === 'left' && p.fleet && D.FLEETS.includes(p.fleet) && p.fleet !== 'me');
+        if (left.length && my.calls.length < 12) {
+          const hex = hexAt(w, e.place);
+          if (hex && !my.calls.some((c) => c.hex === hex)) {
+            my.calls.push({ hex, f: left[0].fleet, ship: null, n: left.length, day: w.day, until: w.day + 3 + Math.floor(x.r() * 9) });
+          }
+        }
+      }
+    }, // who sat in which pod, from the fight that the player saw, plus adrift people left behind
     'ship.lost'(w, my, x, e) { if (e.own === 'me') { my.by = e.by; return; } if (!e.pods || e.own === 'pir' || !D.FLEETS.includes(e.own) || e.at == null || my.calls.length >= 12) return; const hex = hexAt(w, e.at); if (hex && !w.places[e.at] && !my.calls.some((c) => c.hex === hex)) my.calls.push({ hex, f: e.own, ship: e.ship || null, n: 1 + Math.floor(x.r() * 5), day: w.day, until: w.day + 3 + Math.floor(x.r() * 9) }); },
     'ship.taken'(w, my, x, e) { if (e.was === 'me') my.by = e.own; },
     call(w, my, x, e) { if (e.who !== 'me') return; my.call = { at: e.at, day: w.day, by: my.by, quiet: false, no: [] }; my.call.sky = skyOf(w, e.at, { by: my.by }).ears; my.by = null; if (x.ask('story', 'mode', {}) === 'campaign') my.call.tale = true; plan(w, my); }, // the ears of this day: later the ships are elsewhere, and the player can still choose

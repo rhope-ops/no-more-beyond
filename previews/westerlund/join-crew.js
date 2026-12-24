@@ -10,6 +10,7 @@ import { candidates, sign, born, hold, won, offer, WAYS } from './hire.js'; impo
 import { effects, PERKS } from './perks.js'; import { traitsOf, known } from './traits.js'; import { title } from './deeds.js';
 import { muster } from './crew.js'; import { staff } from './shipdata.js'; import { STAFF } from './doctrine.js'; import { begin, passed, serves, deed, refuse, risk as leak, talk as tells, reassure, bonus, word, sign as shows, torn, obey, says, open as opens, STEPS } from './loyal.js'; import { captainOf } from './captains.js'; import { hash } from './people.js';
 import { cls, mass } from './game-map.js'; import { REPAIR, welcome } from './game-me.js';
+import { NAMES } from './intel-data.js';
 export const CREWED = [8, 40, 160, 640]; // people for full work, by size. With fewer a captain earns less
 export const WORN = .3; // a captain goes to the yard above this wear
 // loyalty. ashore: people go out in a port. told: things that one of the crew has told, or that wait to come out. wiped: robots without a log. hits: the day of the last attack on a faction. know: what the player keeps back from each faction, for the view before docking
@@ -92,6 +93,63 @@ export default {
           const did = q.did || {}, own = sumPower(e.sides[side].map((k) => w.ships[k])), all = sumPower(foe), key = foe[0] ? `fight ${foe[0].own} ${cls(foe[0])}` : 'fight', dg = danger(own, all), won = e.won === side; earn(c, { ...b, E }, did, { key, danger: dg, won }); if (won) deed(c, 'won', { size: dg }); if (!once) P.earn(did, { key, danger: dg }); once = true; /* one fight teaches the player one time, also with several ships */ my.player = plain(P); if (lost) lostShip(my, s, c, w.me.ship === s || !w.me.ship); else { farewell(c); keep(w, my, x, s, c); } void S; } }
       for (const f of new Set(e.sides.flat().map((s) => my.foes?.[s]).filter((f) => f in STAFF))) hit(w, my, x, f, 'attack', 1);
       my.sits = {}; const at = w.me.ship, me = e.sides.findIndex((l) => l.includes(at)); if (me >= 0 && e.won === me && w.ships[at]?.state !== 'wreck') for (const s of e.taken || []) if (e.sides[1 - me].includes(s)) { const f = e.from?.[s] || my.foes?.[s]; if (!(f in STAFF) || !(WAYS[f] > 0)) continue; const n = Math.min(CELLS - my.cells.length, 1 + Math.floor(x.r() * 4)); for (let k = 0; k < n; k++) my.cells.push({ person: born(f, Math.floor(x.r() * 4e9), { run: my.run }), days: 0, fair: 1 }); if (n > 0) tell(w, my, { say: `${n} of their crew are your prisoners.` }); }
+      if (e.mine && at && w.ships[at]?.state !== 'wreck' && e.after?.deeds?.length) {
+        const nm = (f) => NAMES[f] || (f === 'pir' ? 'Pirates' : 'them');
+        const byPlayer = e.after.deeds.filter((d) => d && d.by === 0 && !d.own && d.do && d.do !== 'refused');
+        const counts = new Map();
+        for (const d of byPlayer) {
+          const f = d.of && d.of !== 'me' ? d.of : null;
+          if (!f) continue;
+          const k = `${d.do}|${f}`;
+          counts.set(k, (counts.get(k) || 0) + 1);
+        }
+        if (counts.size) {
+          const c = load(w, my, x, at);
+          let changedCrew = false;
+          for (const [k, n] of counts) {
+            const [act, f] = k.split('|');
+            if (act === 'save') {
+              x.stand('me', f, Math.min(8, 2 * n), 'saved adrift crew');
+              tell(w, my, { say: `You saved ${n} of ${nm(f)}'s crew and brought them home.` });
+            } else if (act === 'ransom') {
+              const cr = Math.min(n * 800, Math.floor(w.money[f] || 0));
+              if (cr > 0) x.pay(f, 'me', cr, 'ransom');
+              x.stand('me', f, -Math.min(6, n), 'ransomed adrift crew');
+              tell(w, my, { say: cr > 0 ? `You ransomed ${n} of ${nm(f)}'s crew for ${cr} credits.` : `You demanded ransom for ${n} of ${nm(f)}'s crew, but they could not pay.` });
+            } else if (act === 'exchange' || act === 'study') {
+              const roomN = Math.max(0, CELLS - my.cells.length), addN = Math.min(roomN, n);
+              for (let j = 0; j < addN; j++) my.cells.push({ person: born(f in STAFF ? f : 'exu', Math.floor(x.r() * 4e9), { run: my.run }), days: 0, fair: act === 'study' ? 0 : 1 });
+              if (act === 'study') x.stand('me', f, -Math.min(12, 3 * n), 'kept crew for study');
+              tell(w, my, { say: addN > 0 ? `You hold ${addN} of ${nm(f)}'s crew for ${act === 'study' ? 'study' : 'an exchange'}.` : `Your brig is full: ${n} of ${nm(f)}'s crew could not be held.` });
+            } else if (act === 'recruit' || act === 'convert' || act === 'join' || act === 'repair') {
+              if (c) {
+                for (let j = 0; j < n; j++) { const i = c.join(born(f in STAFF ? f : 'exu', Math.floor(x.r() * 4e9), { run: my.run, rare: 0 })); begin(c, i, 'hired'); changedCrew = true; }
+              }
+              if (act === 'convert') x.stand('me', f, -Math.min(8, 2 * n), 'impressed adrift crew');
+              tell(w, my, { say: `You took ${n} of ${nm(f)}'s survivors onto your crew.` });
+            } else if (act === 'shoot') {
+              x.stand('me', f, -Math.min(16, 4 * n), 'shot adrift crew');
+              if (c) { for (const i of c.id.keys()) c.mood[i] = Math.max(0, (c.mood[i] ?? 50) - 5); changedCrew = true; }
+              tell(w, my, { say: `You shot ${n} adrift survivors from ${nm(f)}. Your crew remembers.` });
+            } else if (act === 'left') {
+              x.stand('me', f, -Math.min(6, n), 'abandoned adrift crew');
+              tell(w, my, { say: `You left ${n} of ${nm(f)}'s adrift crew behind.` });
+            } else if (act === 'food' || act === 'keep') {
+              x.stand('me', f, -Math.min(16, 4 * n), 'gave adrift crew to the Reach');
+              tell(w, my, { say: `You handed ${n} of ${nm(f)}'s survivors to Perdition's Reach.` });
+            }
+          }
+          if (changedCrew && c) keep(w, my, x, at, c);
+        } else {
+          // Player picked ignore: their ship did no pickup deed, so record leaving foreign adrift people
+          const leftForeign = (e.after.adrift || []).filter((p) => p && p.side !== 0 && p.fleet && p.fleet !== 'me');
+          if (leftForeign.length) {
+            const f = leftForeign[0].fleet;
+            x.stand('me', f, -Math.min(4, leftForeign.length), 'ignored adrift crew');
+            tell(w, my, { say: `You left ${leftForeign.length} of ${nm(f)}'s adrift crew behind.` });
+          }
+        }
+      }
       delete my.foes; },
     'player.deed'(w, my, x, e) { if (e.to) hit(w, my, x, e.to, e.deed, e.size ?? 1); }, // from the leaders: each deed of the player to a faction
     rescued(w, my, x, e) { if (e.by === 'me' && e.who) hit(w, my, x, e.who, 'rescue', 1); },
