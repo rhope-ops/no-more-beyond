@@ -63,11 +63,12 @@ export const SOFT_ENEMIES = false;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), spread = (parts, wear) => (wear > 0 ? parts.map((p) => (p.kind === 'none' ? p : { ...p, worn: wear * HURT })) : parts.map((p) => ({ ...p })));
 export function fighter(S, { soft = SOFT_ENEMIES && S.own !== 'me' /* a hull that the player took keeps its strength */ } = {}) {
-  if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, ...flown(S), hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
+  const tally = { kills: S.kills || 0, robbed: S.robbed || 0, ...(S.was && { was: S.was }) };
+  if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, ...flown(S), ...tally, hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
   const hull = HULLS[S.hull] ? S.hull : `any-${Math.min(2, cls(S))}`, h = HULLS[hull], d = dress(hull, S.mods || []), away = new Set(S.gone || []), parts = spread(d.parts, S.wear).map((p, i) => (away.has(i) ? { ...p, kind: 'none', arm: undefined, run: '', seats: 0, plate: null, share: 0 } : p));
   // dress() adds stations for its weapons, and the world counts people by the bare hull. So the same share of them is on board. Who has a station stays first
   const all = [...d.crew].sort((a, b) => (a.at < 0) - (b.at < 0)), n = Number.isFinite(S.crew) && h.crew.length ? Math.round(all.length * Math.min(1, S.crew / h.crew.length)) : all.length;
-  return { ...d, ...flown(S), level: soft ? 1 : d.level || 1, hull: S.hull, mods: [...(S.mods || [])], wear: S.wear || 0, name: S.name || d.name, parts, crew: all.slice(0, Math.max(1, n)).map((c) => ({ ...c })), fit: { ...d.fit } };
+  return { ...d, ...flown(S), ...tally, level: soft ? 1 : d.level || 1, hull: S.hull, mods: [...(S.mods || [])], wear: S.wear || 0, name: S.name || d.name, parts, crew: all.slice(0, Math.max(1, n)).map((c) => ({ ...c })), fit: { ...d.fit } };
 }
 // mass: share of the usual mass of arms, as in armed() of shipdata.js. Parts that armed() added keep their share
 export function tame(ship, mass, soft = SOFT_ENEMIES) {
@@ -191,5 +192,15 @@ export function told(b, setup, was, systems) {
     const held = new Set(after.adrift.filter((p) => p.side === slot && p.state === 'taken').map((p) => p.id)), B = R.boats; if (!held.size) continue; o.rescue = { ...R, fate: R.fate.map((f, i) => (held.has(i) ? F[i] || 'taken' : f) /* who takes a person decides: home, prisoner, or dead */), ...(B && { boats: { ...B, dead: [...B.dead.filter((i) => !held.has(i)), ...[...held].filter((i) => F[i] === 'dead')], held: [...held].filter((i) => F[i] !== 'dead' && F[i] !== 'home'), boats: B.boats.map((p) => ({ ...p, who: p.who.filter((m) => !held.has(m.i)) })).filter((p) => p.me || p.who.length) } }) };
   }
   if ((b.many ? b.sides[0].end?.how === 'leaves' : (b.sides[0].flee && o?.how === 'leaves' && o.winner === 1))) r.nevenite = jump(b);
+  if (r.lost?.length) {
+    const entries = roster(setup), byId = new Map(entries.map((e) => [e.id, e])), bySlot = new Map(entries.map((e) => [e.slot, e])), killedBy = {};
+    for (const id of r.lost) {
+      const e = byId.get(id), S = e ? b.sides[e.slot] : null;
+      const bySlotId = b.many && S?.end?.by != null ? bySlot.get(S.end.by)?.id : null;
+      const fallback = e ? (entries.find((q) => q.side !== e.side && !r.lost.includes(q.id) && !r.fled?.includes(q.id) && !r.absent?.includes(q.id)) || entries.find((q) => q.side !== e.side))?.id : null;
+      if (bySlotId || fallback) killedBy[id] = bySlotId || fallback;
+    }
+    if (Object.keys(killedBy).length) r.killedBy = killedBy;
+  }
   return r;
 }
