@@ -71,12 +71,27 @@ export function recentRobberies(D, w, hex, range = DEALS.baitRange) {
   if (!hex) return 0;
   return (D.robLog || []).filter((r) => w.day - r.day <= 100 && apart(r.hex, hex) <= range).length;
 }
+// sync real pirate captives (g.held from pirates.js:91) into deals.ransoms so players can pay, carry, or free them by force
+export function syncRansoms(w, my) {
+  const D = ensureDeals(my);
+  D.ransoms = D.ransoms.filter((r) => w.day <= r.until);
+  for (const g of my.P?.groups || []) {
+    if (g.over || !g.held?.length) continue;
+    for (const h of g.held) {
+      if (!h || !(h.n > 0) || !FS.includes(h.f)) continue;
+      const id = `rs_${g.id}_${h.day}_${h.f}`;
+      if (D.ransoms.some((q) => q.id === id)) continue;
+      D.ransoms.push({ id, group: g.id, faction: h.f, people: h.n, cr: h.n * 1500, until: h.day + DEALS.ransomDays, carried: false });
+      if (D.ransoms.length > 40) D.ransoms.shift();
+    }
+  }
+}
 // step dens, protection, bait, escort, ransoms (called every 5 days or on demand)
 export function stepDeals(w, my, x) {
   const D = ensureDeals(my);
   D.robLog = D.robLog.filter((r) => w.day - r.day <= 100).slice(-60);
   for (const gid in D.protect) if (D.protect[gid].until < w.day) delete D.protect[gid];
-  D.ransoms = D.ransoms.filter((r) => w.day <= r.until);
+  syncRansoms(w, my);
   // keep dens valid; allow living groups >= 60 days old to pick a den (max 3 per star system)
   const perSys = {};
   for (const gid in D.dens) {
@@ -259,6 +274,8 @@ export const dealActs = {
       if (g && (!w.me.ship || !w.ships[w.me.ship]?.at || hexAt(w, w.me.ship) !== hexAt(w, g.at))) return no('Fly to the pirate group before freeing captives by force.');
       x.stand('me', r.faction, 4, 'freed captives by force');
     }
+    const g = my.P.groups.find((q) => q.id === r.group && !q.over);
+    if (g?.held?.length) { const idx = g.held.findIndex((h) => h.f === r.faction && h.n === r.people); if (idx >= 0) g.held.splice(idx, 1); }
     D.ransoms = D.ransoms.filter((q) => q.id !== r.id);
     return { ok: true, freed: r.people, said: how === 'pay' ? 'You paid the ransom and freed the captives.' : 'You forced the captives free.' };
   },
