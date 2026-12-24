@@ -19,7 +19,7 @@ C. *The world steers to the player* (fleets and pirates are sent). Refused: it i
 
 **Choice: B.** No new order and no new system, so each control exists already.
 
-- **What the player may know.** A fight is seen in the whole star system, later with the distance: 0 days in the same field, up to 4 across the system. From afar only that there was a fight. Who fought: when the player listens, or at a port of one of the two sides. A fleet on its way is told only at a port whose own staff has seen it (their knowledge in `game-war.js`, with its age).
+- **What the player may know.** A fight is seen in the whole star system, later with the distance: 0 days in the same field, up to 4 across the system. From afar only that there was a fight. Who fought: when the player listens, or at a port of one of the two sides. A port tells of a fleet only what its own staff saw (`game-war.js`): the place, the day, the count, and the next place if they saw it. No next place: no goal and no day.
 - **The war comes in steps**: a far fight, then ships with damage in the port, then a warning with the days, then the raid over the port.
 - **A question at a dock**, at most one in 7 days and one time for each sign: go there (days and nevenite are shown), listen for a day, fly out to an enemy that the port sees, or leave it. "Leave it" is always there, always works and costs nothing.
 - **To sell news**: who listens or goes there gets a true piece of news (`news.new`) and sells it with the buttons that exist. It is small: a tenth of a usual one (a quarter gave 11 % more income).
@@ -35,6 +35,6 @@ C. *The world steers to the player* (fleets and pirates are sent). Refused: it i
 6. A parked player: after 60 days all parts of the world except `life` are equal with and without signs.
 7. An old save opens, and a save in the middle of a question gives the same question.
 
-**After** (same bot, 12 plays free and 12 careful): 4 to 10 things that ask, of 3 to 6 kinds, in each play; a fight on offer in each of the four worlds, but in 18 of the 24 plays, not in all; at most 1 forced fight, in 1 play (the bot met a pirate and could not run); the careful player has the same money to the credit; who listens to all and sells it gets 1.5 % more over 12 plays; the new work takes under 0.1 ms a day. One danger question in five or so has "Turn towards them" in place of "Fly around" (only where to hide is as safe).
+**After** (same bot, 12 plays free and 12 careful): 4 to 10 things that ask, of 3 to 6 kinds, in each play; a fight on offer in each of the four worlds, but in 18 of the 24 plays, not in all; at most 1 forced fight, in 1 play (the bot met a pirate and could not run); the careful player has the same money to the credit; who listens to all and sells it gets 3.5 % more over 12 plays; the new work takes about 0.05 to 0.2 ms a day (0.2 on a computer with other work). One danger question in five or so has "Turn towards them" in place of "Fly around" (only where to hide is as safe).
 
 **Later, with lines of others**: `westerlund-life-lines.md`.

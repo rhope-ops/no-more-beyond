@@ -5,6 +5,7 @@ import { performance } from 'node:perf_hooks';
 import { create, open } from './game-systems.js';
 import { play } from './game-bot.js';
 import { hexAt } from './game-hex.js';
+import { rel } from './game-core.js';
 import { SIGN, HEAR, lag, note, signs, offer } from './signs.js';
 import { way } from './game-map.js';
 import { welcome } from './game-me.js';
@@ -56,7 +57,7 @@ test('who listens to each sign and sells the news is not richer by more than a t
 
 test('pirates as the subject of a piece of news: it can be held, shown and saved', () => {
   const g = create({ seed: 1 }), w = g.w, my = w.sys.life; note(w, my, 'pirates', w.me.at, { a: 'pir', b: 'exu' }); const id = `pirates/${w.places[w.me.at].hex}`; my.ask = { id: 'x', sign: 'pirates', ref: id, src: null, kind: 'sign', own: 'pir', foe: false, hunts: false, hex: w.places[w.me.at].hex, at: w.places[w.me.at].hex, looks: 'x', d: 0, sure: 0, area: null, choices: [{ do: 'wait', ok: true, days: 1 }] };
-  assert.ok(g.act('life', 'choose', { do: 'wait' }).ok); g.drain(); const n = g.view().leaders.hand.find((q) => q.ref === `sign/${id}`); assert.equal(n?.about, 'pir'); assert.equal(open(g.save()).save(), g.save()); g.act('leaders', 'sell', { id: n.id, to: w.places[w.me.at].own });
+  assert.ok(g.act('life', 'choose', { do: 'wait' }).ok); g.drain(); const n = g.view().leaders.hand.find((q) => q.ref.startsWith(`sign/${id}/`)); assert.equal(n?.about, 'pir'); assert.equal(open(g.save()).save(), g.save()); g.act('leaders', 'sell', { id: n.id, to: w.places[w.me.at].own });
 });
 
 test('a new fight at an old place is new: nobody has told of it, and it can be asked about again', () => {
@@ -67,17 +68,48 @@ test('nobody is sent on a way without a way back: the hold covers it, or a port 
   let n = 0; for (const seed of [1, 2]) { const g = create({ seed }), w = g.w, me = w.ships[w.me.ship], hex = w.places[w.me.at].hex; for (const s of Object.keys(w.ships)) if (s !== w.me.ship && w.ships[s].own === 'me') w.ships[s].at = 'far'; for (const p in w.places) { if (w.places[p].hex === hex || w.places[p].tags.includes('state:hidden')) continue; const q = way(w, me, p); if (q.no || !q.kg || q.gates?.length) continue; me.hold.nevenite = q.kg * 1.5; const has = offer(w, w.sys.life, { k: 'battle', id: 'x', hex: w.places[p].hex, at: p }, hex).l.some((c) => c.do === 'aside'); assert.equal(has, welcome(w, p), w.places[p].name); n++; } } assert.ok(n > 6);
 });
 
+test('a fleet that comes: the told day is the real one, at most one day off, for 9 of 10 of those that arrive (four seeds)', () => {
+  let n = 0, good = 0; for (const seed of SEEDS) { const g = create({ seed }), w = g.w, my = w.sys.life, told = []; for (let d = 0; d < 100; d++) { my.ask = null; g.days(1); if (w.fight) g.auto(); for (const p in w.places) if (w.places[p].own) for (const s of signs(w, my, w.places[p].hex, p)) if (s.k === 'fleet') { assert.match(s.says, /about/); told.push({ p, id: s.id.slice(6), day: w.day, due: w.day + s.days }); } for (const t of told) if (t.real == null && w.sys.war.fleets[t.id]?.at === t.p) t.real = w.day; } for (const t of told) if (t.real != null && t.real - t.day <= 12) { n++; if (Math.abs(t.real - t.due) <= 1) good++; } }
+  assert.ok(n >= 20, `${n} fleets`); assert.ok(good / n >= .9, `${good} of ${n}`);
+});
+
+test('of a fleet one hears only what the staff saw: the true fleet changes nothing in the text. Without a next place there is no goal and no day', () => {
+  const g = create({ seed: 1 }), w = g.w, my = w.sys.life, at = w.me.at, own = w.places[at].own, hex = w.places[at].hex, V = w.sys.war, site = Object.keys(w.places).find((p) => p !== at && w.places[p].hex !== hex && hexAt(w, p).startsWith('y1.') && !w.places[p].tags.includes('state:hidden')); w.day = 50;
+  const f = ['cng', 'mma', 'jsn', 'gfd', 'exu', 'asi', 'uic', 'spc'].find((q) => rel(w, q, own) === 'war'); assert.ok(f, 'no enemy'); const see = (to) => { V.K[own].fleets = [['f999', { id: 'f999', site, to, about: f, d: 49, conf: .9, src: 'look', ships: [{}, {}, {}] }]]; return signs(w, my, hex, at).filter((s) => ['fleet', 'seen'].includes(s.k)).map((s) => s.says).join(); };
+  const all = (m) => { if (m) V.fleets.f999 = m; else delete V.fleets.f999; return [see(at), see(null)]; }, a = all({ id: 'f999', f, ships: ['a'], at: site, route: [at], next: null, task: 'raid', goal: at, until: 50 }); for (const m of [null, { id: 'f999', f, ships: ['a', 'b', 'c', 'd', 'e'], at: 'p1', route: ['p2', 'p3', 'p4'], next: null, task: 'back', goal: 'p9', until: 70 }]) assert.deepEqual(all(m), a);
+  assert.match(a[0], /3 ships.*towards this port, yesterday.*about 1 day/); assert.match(a[1], /3 ships.*yesterday.*course is not known/); assert.ok(!/this port|about/.test(a[1]), a[1]);
+});
+
+test('a raid that is over is told as past, and nobody can fly out to a raider that has left', () => {
+  const g = create({ seed: 2 }), w = g.w, my = w.sys.life, at = w.me.at, hex = w.places[at].hex, own = w.places[at].own, f = ['jsn', 'gfd', 'exu', 'cng'].find((q) => q !== own), s = Object.keys(w.ships).find((q) => w.ships[q].own === f && w.ships[q].state === 'fit' && w.ships[q].at), far = Object.keys(w.places).find((p) => w.places[p].hex !== hex && w.places[p].own); for (const q in w.ships) if (q !== s && w.ships[q].own === f && w.ships[q].at === at) w.ships[q].at = far; w.ships[s].at = at; my.ask = null; my.told = {}; g.x('test').say('raid', { place: at, by: f, own, left: .9 }); g.drain(); assert.equal(asked(g)?.sign, 'raid'); assert.equal(asked(g).src, s);
+  const text = () => signs(w, my, hex, at).find((q) => q.k === 'raid'); assert.match(text().says, / fire on this port/); const held = g.save(); for (const place of [far, null]) { const h = open(held); h.w.ships[s].at = place; h.act('life', 'choose', { do: 'call' }); h.drain(); assert.ok(!h.w.sys.me.meet, `a meeting with a ship at ${place}`); }
+  w.ships[s].at = far; w.day++; assert.match(text().says, / fired on this port/); assert.equal(text().foe, false); assert.ok(!clear(g.view()).some((l) => l.says === 'War over this port')); assert.ok(!offer(w, my, text(), hex).l.some((c) => c.do === 'call'));
+});
+
+test('a long raid far away is heard while it goes on, as it stood on the day that can be known', () => {
+  const g = create({ seed: 1 }), w = g.w, b = {}, at = w.me.at, h = w.places[at].hex, p = Object.keys(w.places).find((q) => w.places[q].own && lag(w, h, w.places[q].hex) >= 2), wait = lag(w, h, w.places[p].hex), day = w.day; for (let i = 1; i <= 20; i++) { w.day = day + i; note(w, b, 'raid', p, { a: 'jsn', b: 'mma' }); const s = signs(w, b, h, at).find((q) => q.k === 'raid'); assert.equal(!!s, i > wait, `day ${i}`); if (s) { assert.equal(s.day, w.day - wait); assert.equal(s.n, i - wait, 'it tells what nobody can know yet'); } } assert.ok(Object.values(b.signs)[0].h.length <= HEAR.late + 1);
+});
+
+test('a later fight at the same place is other news. The same news sells one time to a faction', () => {
+  const g = create({ seed: 1 }), w = g.w, my = w.sys.life, at = w.me.at, hex = w.places[at].hex, own = w.places[at].own, hear = () => { const s = signs(w, my, hex, at).find((q) => q.k === 'battle'); my.ask = { id: 'x', sign: 'battle', ref: s.id, src: null, kind: 'sign', own: 'exu', foe: false, hunts: false, hex, at: hex, looks: 'x', d: 0, sure: 0, area: null, choices: [{ do: 'wait', ok: true, days: 1 }] }; assert.ok(g.act('life', 'choose', { do: 'wait' }).ok); g.drain(); }, refs = () => g.view().leaders.hand.map((q) => [q.ref, q.id]), sell = () => { const n = g.view().leaders.hand.filter((q) => q.ref.startsWith('sign/')).map((q) => g.act('leaders', 'sell', { id: q.id, to: own }).ok); return n.filter(Boolean).length; };
+  note(w, my, 'battle', at, { a: 'exu', b: 'cng' }); hear(); assert.equal(sell(), 1); hear(); assert.equal(sell(), 0, 'sold two times'); const one = refs(); w.day = Object.values(my.signs).find((q) => q.k === 'battle').day + HEAR.cold + 1; my.ask = null; note(w, my, 'battle', at, { a: 'exu', b: 'cng' }); hear(); assert.ok(refs().length > one.length || refs().some(([r]) => !one.some(([q]) => q === r)), 'the later fight is no news'); assert.equal(sell(), 1);
+});
+
+test('a ship in the yard goes nowhere: the nevenite and the question stay', () => {
+  const g = open(until((q) => q.choices.some((c) => c.do === 'aside'))), w = g.w, me = w.ships[w.me.ship], had = me.hold.nevenite; me.state = 'yard'; assert.equal(g.act('life', 'choose', { do: 'aside' }).ok, false); assert.ok(!w.sys.me.trip); assert.equal(me.hold.nevenite, had); assert.ok(asked(g)); assert.ok(g.act('life', 'choose', { do: 'on' }).ok);
+});
+
 test('each sign is true: it names an event of that day and place or a ship that is there, and it is never heard before its time', () => {
   let n = 0, late = 0; const of = { battle: 'fight.end', xeno: null, raid: 'raid', fall: 'place.taken' };
   for (const seed of [1, 2]) { const g = create({ seed }), w = g.w, my = w.sys.life, log = new Set(); g.hear = (e) => { if (e.place != null) log.add(`${e.kind}/${hexAt(w, e.place)}/${w.day}`); };
     for (let d = 0; d < 45; d++) { my.ask = null; g.days(1); if (w.fight) g.auto(); assert.ok(Object.keys(my.signs || {}).length <= HEAR.most);
-      for (const p in w.places) { if (!w.places[p].own) continue; const hex = w.places[p].hex; for (const s of signs(w, my, hex, p)) { n++; assert.ok(!/undefined|null|NaN|\by\d+\./.test(s.says), s.says); if (of[s.k]) { assert.ok(log.has(`${of[s.k]}/${s.hex}/${s.day}`), `${s.k} at ${s.hex} on day ${s.day}`); const wait = lag(w, hex, s.hex); if (wait) late++; assert.ok(w.day - s.day >= wait, 'told too early'); } if (s.src) assert.equal(w.ships[s.src]?.state, 'fit'); if (s.k === 'wrecks') assert.ok(Object.values(w.ships).some((S) => S.state === 'wreck')); if (s.k === 'fleet') assert.equal(w.sys.war.fleets[s.id.slice(6)].goal, p); } } } }
+      for (const p in w.places) { if (!w.places[p].own) continue; const hex = w.places[p].hex; for (const s of signs(w, my, hex, p)) { n++; assert.ok(!/undefined|null|NaN|\by\d+\./.test(s.says), s.says); if (of[s.k]) { assert.ok(log.has(`${of[s.k]}/${s.hex}/${s.day}`), `${s.k} at ${s.hex} on day ${s.day}`); const wait = lag(w, hex, s.hex); if (wait) late++; assert.ok(w.day - s.day >= wait, 'told too early'); } if (s.src) assert.equal(w.ships[s.src]?.state, 'fit'); if (s.k === 'wrecks') assert.ok(Object.values(w.ships).some((S) => S.state === 'wreck')); if (s.k === 'fleet') assert.equal(w.sys.war.K[w.places[p].own].fleets.find(([q]) => q === s.id.slice(6))[1].to, p); } } } }
   assert.ok(n > 200 && late > 20, `${n} signs, ${late} from far`);
 });
 
 test('from afar nobody says who fought, and the page gets no ship, hex or name of a side. Who listens learns it, and can sell it', () => {
   const g = create({ seed: 1 }), w = g.w, my = w.sys.life, at = w.me.at, hex = w.places[at].hex, own = w.places[at].own, p = Object.keys(w.places).find((q) => w.places[q].hex !== hex && lag(w, hex, w.places[q].hex) > 0 && w.places[q].own && w.places[q].own !== own), [a, b] = ['cng', 'mma', 'jsn', 'gfd'].filter((f) => f !== own);
-  my.ask = null; note(w, my, 'battle', p, { a, b, won: a, lost: 2 }); const id = Object.keys(my.signs)[0], find = () => signs(w, my, hex, at).find((s) => s.id === id); assert.equal(find(), undefined, 'the light needs days'); my.signs[id].day -= HEAR.late; const s = find(); assert.ok(s); assert.ok(!/against/.test(s.says), s.says);
+  my.ask = null; note(w, my, 'battle', p, { a, b, won: a, lost: 2 }); const id = Object.keys(my.signs)[0], find = () => signs(w, my, hex, at).find((s) => s.id === id); assert.equal(find(), undefined, 'the light needs days'); my.signs[id].day -= HEAR.late; my.signs[id].h[0].day -= HEAR.late; const s = find(); assert.ok(s); assert.ok(!/against/.test(s.says), s.says);
   const v = g.view().life.signs.find((q) => q.kind === 'battle'); assert.deepEqual(Object.keys(v).sort(), ['day', 'days', 'far', 'foe', 'here', 'id', 'kind', 'place', 'says']); assert.ok(!v.id.includes(hexAt(w, p))); const b2 = {}; b2.signs = {}; for (const h of Object.values(w.places)) for (const k of ['raid', 'fall', 'xeno', 'hurt']) note(w, b2, k, h.hex); assert.equal(Object.keys(b2.signs).length, HEAR.most, 'the book has no end');
   my.told = {}; for (const q of signs(w, my, hex, at)) if (q.id !== id) my.told[q.id] = w.day; my.asked = my.bold = undefined; g.x('test').say('dock', { ship: w.me.ship, at }); g.drain(); assert.equal(asked(g)?.sign, 'battle'); assert.equal(g.view().life.ask.choices.at(-1).do, 'on');
   const hand = () => (g.view().leaders.hand || []).length, had = hand(), r = g.act('life', 'choose', { do: 'wait' }); assert.ok(r.ok, r.why); assert.match(r.said, /fought at/); assert.match(find().says, /against/); g.drain(); assert.equal(hand(), had + 1, 'there is no news to sell');

@@ -128,21 +128,22 @@ const hint = (w, hex, r) => { if (hex.includes('.o:')) return null; let best = n
 // ---- signs. One question about the most urgent one that the player did not answer yet, another kind than the last one when there is any. now: the war is over this port, so no pause counts
 function question(w, my, x, now = false) {
   const S = w.ships[w.me.ship], at = S?.at, M = w.sys.me; if (at == null || !w.places[at]?.own || w.places[at].kind === 'gate' || S.state !== 'fit' || my.ask || w.fight || M?.meet || M?.trip || M?.gate || w.sys.pirates?.talk) return false; const soon = w.day - (my.asked ?? -99) < HEAR.gap, bold = w.day - (my.bold ?? -99) >= HEAR.fight; if (!now && soon && !bold) return false;
-  const hex = hexAt(w, at), l = signs(w, my, hex, at).filter((s) => SIGN[s.k].ask && my.told?.[s.id] == null && !(s.k === 'foe' && s.far == null) /* far away they are gone before you come: only a line */), s = now ? l.find((q) => q.k === 'raid' && q.far === 0) : bold && l.find((q) => q.k === 'foe') || (soon ? null : l.find((q) => q.k !== my.kind) || l[0]); if (!s) return false;
+  const hex = hexAt(w, at), l = signs(w, my, hex, at).filter((s) => SIGN[s.k].ask && my.told?.[s.id] == null && !(s.k === 'foe' && s.far == null) /* far away they are gone before you come: only a line */), s = now ? l.find((q) => q.k === 'raid' && q.foe) : bold && l.find((q) => q.k === 'foe') || (soon ? null : l.find((q) => q.k !== my.kind) || l[0]); if (!s) return false;
   const { l: choices, T } = offer(w, my, s, hex); my.asked = w.day; my.kind = s.k; if (s.k === 'foe') my.bold = w.day; (my.told ??= {})[s.id] = w.day; my.ask = { id: `g${Math.floor(share(`${w.seed}/${s.id}`) * 1e9).toString(36)}`, sign: s.k, ref: s.id, src: T, kind: 'sign', own: s.a, foe: s.foe, hunts: false, hex: s.hex, at: hex, looks: s.says, d: 0, sure: 0, area: null, choices }; return true;
 }
 function answered(w, my, x, q, c) {
   const end = (ok, said, more = {}) => { x.say('contact.end', { how: c.do, ok }); return { ok: true, said, ...more }; };
   if (c.do === 'on') return end(true, 'You leave it.');
+  if (c.do !== 'wait' && w.ships[w.me.ship]?.state !== 'fit') { my.ask = q; return no('Your ship cannot fly now.'); }
   const s = signs(w, my, q.at, here(w)).find((k) => k.id === q.ref) || null;
-  if (c.do === 'call') { if (w.ships[q.src]?.state !== 'fit' || !s) return end(true, 'It is gone.'); x.say('contact.meet', { ship: q.src }); return end(false, 'You leave the dock and turn towards them.'); }
+  if (c.do === 'call') { if (w.ships[q.src]?.state !== 'fit' || hexAt(w, q.src) !== q.hex || !s) return end(true, 'It is gone.'); x.say('contact.meet', { ship: q.src }); return end(false, 'You leave the dock and turn towards them.'); }
   if (!s) return end(true, 'It is over. Nobody speaks of it any more.');
   if (c.do === 'wait') { (my.knew ??= {})[s.id] = w.day; tell(w, my, x, s); return end(true, learned(w, s), { days: c.days }); }
   if (c.burn && !x.use(w.me.ship, 'nevenite', c.burn, 'jump')) return end(false, 'You do not have the nevenite for this way.');
   my.goes = s.id; x.say('contact.aside', { hex: s.hex, days: c.days, back: false }); return end(true, 'You leave the port.', { days: c.days });
 }
 // true news in the hand of the player, one time for each sign. The people panel sells it
-const tell = (w, my, x, s) => { const what = SIGN[s.k].news; if (what && s.a) x.say('news.new', { what, about: s.k === 'xeno' ? 'xft' : s.won || s.a, ref: `sign/${s.id}`, place: w.places[s.at] ? s.at : null, size: HEAR.size }); };
+const tell = (w, my, x, s) => { const what = SIGN[s.k].news; if (what && s.a) x.say('news.new', { what, about: s.k === 'xeno' ? 'xft' : s.won || s.a, ref: `sign/${s.id}/${s.first ?? s.day}`, place: w.places[s.at] ? s.at : null, size: HEAR.size }); };
 
 // project one site strictly up to its revealed depth (never leak unrevealed layers!)
 function siteView(w, id, rec, meHex, lab = false) {

@@ -616,7 +616,7 @@ export function clear(v) {
   }
 
   // 8. Signs of the war and of people near you (signs.js), and what a shortage does to a price
-  const signs = v.life?.signs || [], comes = signs.find((s) => s.kind === 'fleet' || (s.kind === 'raid' && s.here)), other = signs.find((s) => s !== comes && s.kind !== 'convoy');
+  const signs = v.life?.signs || [], comes = signs.find((s) => s.kind === 'fleet' || (s.kind === 'raid' && s.foe)), other = signs.find((s) => s !== comes && s.kind !== 'convoy');
   const line = (id, urgency, s, says) => {
     const days = s.kind === 'fleet' ? s.days : Math.max(0, day - s.day);
     addCandidate(items, urgency, { id, says, number: days, unit: `${days === 1 ? 'day' : 'days'}${s.kind === 'fleet' ? '' : ' ago'}`, cause: `${s.says[0].toUpperCase()}${s.says.slice(1)}.`, until: null, act: null });
