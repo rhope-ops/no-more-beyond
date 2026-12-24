@@ -50,7 +50,7 @@ const DESIGNS = [
   q(I, 'screens-3', 'The main screens in style 3 In the place, first repair round', 'Text, contrast and order are repaired. It gets no more work before you say what you want.', [['one-map', 'Star system'], ['one-world', 'World'], ['one-ship', 'Ship and crew'], ['one-fight', 'Fight']]),
   q('New alien faction', 'minds', 'Which people are they?', 'Six directions. All of them think from mind to mind, and people can beat them. Choir: one shell round one hall. Two bodies: halves that never touch. Loom: woven streets. Lantern: minds in lit resin. Herd: forty equal hulls. Deaf stone: a closed block that listens. The films are in the tab World.', [['minds-c1', 'Choir'], ['minds-l1', 'Two bodies'], ['minds-a1', 'Loom'], ['minds-c2', 'Lantern'], ['minds-l2', 'Herd'], ['minds-a2', 'Deaf stone']], [['a', 'A Choir'], ['b', 'B Two bodies'], ['c', 'C Loom'], ['d', 'D Lantern'], ['e', 'E Herd'], ['f', 'F Deaf stone'], NONE], 'd', ['world', 'Open the films']),
   film('mines-c1', 'Gravity well: Umbrella', 'The well is thrown in front of the ship. Guided missiles turn into it, a plain shell flies on.'),
-  film('mines-c2', 'Heart failure', 'A black needle pulls the engine out through the side of the ship.'),
+  film('mines-c2', 'Gravity well: Heart failure', 'A black needle pulls the engine out through the side of the ship.'),
   film('mines-c3', 'Gravity well: Toll', 'Three wells sleep, let an empty ship pass, and empty the racks of a ship that carries nevenite.'),
   film('mines-l1', 'Living mine: Embrace', 'It throws tendrils into the hull and pulls itself in.'),
   film('mines-l2', 'Living mine: Brood', 'Six mines on a dead ship take a salvage ship. Weak: busy, and the mines are small from far.'),
