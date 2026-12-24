@@ -44,6 +44,7 @@ export const SHEETS = {
   'sleepers': 'c1 l1 a1',
   'smash': 'c1 l1 a1 c2 l2 a2 a3',
   'strike': 'c1 l1 a1 c2 l2 c3',
+  'surge': 'c1 l1 a1 c2 l2 c3',
   'wild': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'works': 'c1 l1 a1 c2 c3',
 };

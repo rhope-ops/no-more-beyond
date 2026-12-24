@@ -166,3 +166,4 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 |---|---|---|
 | 60 | The ship hexagon in the hub covers the front half of the ship, which goes into the dark there | A make the ship smaller, so that all of it is visible at the left (REC) · B keep it so · C make the hexagon smaller |
 | 61 | The hexagon of the enemy says "not known" for food, fuel, mood and loyalty, because the world has no such numbers for other ships | A keep it so until the ships of others have stores (REC) · B leave these axes out |
+| 62 | The six films of violent energy weapons (element `surge`, tab Combat; tab Pending Approval, group "Violent energy weapons"): which ones stay? Weak points: c3 is the least special shot; the light on the c1 mouth and the a1 gun is a little blotchy; nobody heard the sound | Yes, Maybe or No for each (REC all Yes) |

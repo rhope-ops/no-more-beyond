@@ -71,6 +71,12 @@ const DESIGNS = [
   film('neven-l2', 'Warhead: Inside out', 'The hull is pulled into one point, then it breaks.'),
   film('neven-a1', 'Light: Bent light', 'A laser beam goes around the armor.'),
   film('neven-a2', 'The price: The rack', 'A hit on a full store folds your own ship. Weak: the store looks like a box on the hull.'),
+  q('Violent energy weapons', 'surge-c1', 'Great lance', 'Golden Federation. Rings of light run to the bow in step, until one ring is out of step.', ['surge-c1'], null, 'y', ['combat', 'Open the films']),
+  q('Violent energy weapons', 'surge-c2', 'Heavy particle beam', 'No More Beyond. The gun takes all the power, and the lamps of its ship go out one after the other.', ['surge-c2'], null, 'y', ['combat', 'Open the films']),
+  q('Violent energy weapons', 'surge-c3', 'Old heat lance', 'Extrasolar Union. An old gun fires far over its limit; vents open and plates bend.', ['surge-c3'], null, 'y', ['combat', 'Open the films']),
+  q('Violent energy weapons', 'surge-l1', 'Plasma throat', 'Perdition’s Reach. Living muscle holds the throat of the gun, burns, and does not let go.', ['surge-l1'], null, 'y', ['combat', 'Open the films']),
+  q('Violent energy weapons', 'surge-l2', 'Joined beam', 'ASI. Many small ships give their light to one line; those that give too much go out.', ['surge-l2'], null, 'y', ['combat', 'Open the films']),
+  q('Violent energy weapons', 'surge-a1', 'Late light', 'No More Beyond, with nevenite. Space bends round a dark line, and the light arrives one second later.', ['surge-a1'], null, 'y', ['combat', 'Open the films']),
   q('Scenes', 'scenes', 'A wall of scales and the dock hall of the campaign, made again', 'Both looked like toys: equal squares, plain blocks and blank panes. Today beside the proposal.', ['scene-drafts']),
   q(S, 'sounds', 'Are the new sounds heavy enough?', 'Listen in the tab Sounds: New beside Old, and mark each row there. The free recordings are about 203 MB from two websites that you must allow.', [], [['a', 'A Good'], ['b', 'B Use free recordings'], NONE], 'a', ['sounds', 'Open Sounds']),
 ];
