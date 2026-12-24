@@ -4,13 +4,13 @@
 //   q.load 0 to 1.2 (uneven: it slips and catches), q.dark 0 to 1, q.held, q.fire 0 to 1, q.after 0 to 1, q.t: seconds since the light left (below 0: not yet)
 // mouth: from mouths.js, or { p, d, r } in the world. fx: class Fx of show-weapons-kit.js, or anything with line, puff and bit
 // o.strain, o.hold, o.burn, o.fade: seconds of the four beats. o.r: radius of the core (default: the mouth). o.c: colour of the coat, o.hot: colour of the core. o.seed. o.k: strength. o.bend: how far the line whips, in core radii
-// o.dark: the film draws the ball. o.skin: places on the hull round the gun, [{ p, n }] in the world, for the arcs. o.ball: radius of the light that eats the target (0: none), o.eat: seconds that it stays. o.late: seconds that the light needs to arrive
+// o.dark: the film draws the ball. o.skin: places on the hull round the gun, [{ p, n }] in the world, for the arcs. o.ball: radius of the light that eats the target (0: none), o.eat: seconds that it stays, o.white: how bright it is. o.coat: width of the boiling coat, o.wild 0 to 1: loops and branches, o.near: light on the dust near the line, o.ring: metres from the gun to the ring that is out of step (0: no rings). o.late: seconds that the light needs to arrive
 // A pure function of a: it can run back or stand still. Fixed pools, no random call, nothing made in a picture. Three draw calls for all shots of a scene; no full-screen pass at any level (at 'full' the gas of fx-gas.js joins if the film has it)
 import { THREE, NOISE, OVER, SAFE, volume } from './fx-core.js';
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { sin, cos, exp, floor, max, min, hypot, PI } = Math;
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { sin, cos, exp, floor, max, min, PI } = Math;
 export const sat = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), ease = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); }, rnd = (i) => { const x = sin(i * 127.1 + 311.7) * 43758.5453; return x - floor(x); };
-export const SHOTS = 2, CAP = { full: { threads: 110, lines: 150, puffs: 26, bits: 46 }, cheap: { threads: 44, lines: 44, puffs: 12, bits: 12 } };
+export const SHOTS = 2, CAP = { full: { threads: 150, lines: 150, puffs: 26, bits: 46 }, cheap: { threads: 44, lines: 44, puffs: 12, bits: 12 } };
 const NONE = {}, WHITE = [1, .97, .94], BLUE = [.35, .62, 1.5];
 
 // ---------- the four beats as numbers. Kept apart from the drawing: the fight, the sound and the tests read them too
@@ -35,17 +35,19 @@ void main(){float L=length(iB-iA),r=iD.x,t=position.x;t=t+(t-3.*t*t+2.*t*t*t)*.7
  vec4 p=viewMatrix*vec4(c,1.);vec3 q=mat3(viewMatrix)*d,e=cross(q,normalize(p.xyz));float l=length(e);e=l>1e-3?e/l:vec3(0.,1.,0.);float px=-p.z*uPx/r,wide=max(${WIDE}.,px*3.);
  p.xyz+=e*position.y*wide*r;vQ=vec2(x,position.y*wide);vP=c;vC=iC;vD=iD;vE=iE;vL=L;vM=px;gl_Position=projectionMatrix*p;if(p.z>-.5)gl_Position=vec4(2.,2.,2.,1.);}`;
 const LINE_F = (cheap) => `varying vec2 vQ;varying vec3 vP;varying vec4 vC,vD,vE;varying float vL,vM;uniform float uW;${NOISE}
-void main(){float r=vD.x,x=vQ.x/r,b=abs(vQ.y),L=vL/r,fire=vD.z,old=vE.y,seed=vD.w,left=vC.a;vec3 col=vC.rgb,c=vec3(0.);float a=0.,far=smoothstep(.05,.6,vM);
+void main(){float r=vD.x,x=vQ.x/r,b=abs(vQ.y),L=vL/r,fire=vD.z,old=vE.y,seed=vD.w,left=vC.a,K=vE.z;vec3 col=vC.rgb,c=vec3(0.);float a=0.,far=smoothstep(.05,.6,vM);
  float dust=T(vP*.0037+uW*.003).r*.8+T(vP*.021).g*.6;
  if(fire>0.){
   // the root is thrown wide at the mouth, the head at the hit
   float root=exp(-x/5.)*1.5+exp(-(L-x)/7.)*1.3,n0=T(vec3(x*.013-uW*1.9,seed,uW*.23)).r,n1=T(vec3(x*.045-uW*3.4,vQ.y*.045,uW*.6+seed)).a;
-  float w=(.5+.9*n0+root*.4),core=exp(-pow(b/(w*(.55+.75*n1)),2.2)*1.5);
-  float R=2.5+2.9*n0+root*1.7,m=0.;
+  // rings of light run along the line in step (vE.w above 0). One is late: there the line swells, and behind it the line is thin
+  float beat=0.,odd=0.;if(vE.w>0.){float y=(fract(x/26.-uW*1.5)-.5)*26.,z=x-vE.w/r;beat=exp(-y*y*.3);odd=exp(-z*z*.035);beat*=1.-odd;n0*=1.-.7*smoothstep(-34.,-4.,z)*step(z,0.)*(1.-odd);}
+  float w=(.5+.9*mix(.3,n0,min(1.,K))+root*.4)*(1.+.2*beat+.35*odd),core=exp(-pow(b/(w*(.55+.75*n1)),2.2)*1.5);
+  float R=(2.5+2.9*n0+root*1.7)*K*(1.+.5*beat+.8*odd),m=0.;
 ${cheap ? ' float n2=T(vec3(x*.03-uW*2.6,vQ.y*.11+seed,uW*.9)).a;m=smoothstep(R*1.25,R*.25,b+(n2-.6)*3.4)*(.25+2.6*pow(max(0.,n2*1.5-.55),2.));' : `
   float Z=sqrt(max(0.,R*R*2.-b*b));for(int i=0;i<6;i++){float z=((float(i)+.5)/3.-1.)*Z,rr=sqrt(b*b+z*z);vec3 q=vec3(x*.021-uW*2.3-rr*.05,vQ.y*.075+seed,z*.075+uW*.7);float e=T(q).a,f=T(q*2.9+.3).a;m+=smoothstep(R*1.2,R*.45,rr+(e-.6)*6.5+(f-.6)*3.)*(.03+6.5*pow(max(0.,e*.85+f*.8-.86),1.7));}m*=Z*.12;`}
   float side=smoothstep(${WIDE}.,3.5,b)*smoothstep(b*.9-1.,b*.9+1.4,x)*smoothstep(b*.7-1.,b*.7+1.,L-x),h=.03*exp(-b*.5)*(.2+2.4*dust*dust)*side;
-  c=(vC.rgb*m*.85+vC.rgb*vC.rgb*m*m*.25)*side*fire+vC.rgb*h*(1.+root)*fire+mix(vC.rgb,vec3(1.,.98,.96),.8)*core*smoothstep(b*.9-.8,b*.9+.6,x)*(1.25+.5*n1+.8*root*exp(-b))*fire;
+  if(vE.w>0.)m*=.45+.5*beat+.5*odd;c=(vC.rgb*m*.85+vC.rgb*vC.rgb*m*m*.25)*side*fire+vC.rgb*h*(1.+root)*fire+mix(vC.rgb,vec3(1.,.98,.96),.8)*core*smoothstep(b*.9-.8,b*.9+.6,x)*(1.25+.5*n1+.8*root*exp(-b))*fire;
   // far away the line is under a few pixels: it stays a hard bright thread
   c+=mix(vC.rgb,vec3(1.),.6)*far*exp(-b*b*.5/(vM*vM+.3))*1.4*fire;a=min(.85,m*.35+core);}
  else if(left>0.){
@@ -67,8 +69,8 @@ const THREAD_F = `varying vec2 vU;varying vec4 vC;varying vec2 vS;uniform float 
 // ---------- the light that grows from the hit. Its edge is calm and sharp. Inside it boils
 const BALL_V = 'attribute vec4 iP,iC,iK;varying vec3 vP;varying vec4 vB,vC,vK;void main(){vP=iP.xyz+position*iP.w;vB=iP;vC=iC;vK=iK;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}';
 const BALL_F = (cheap) => `varying vec3 vP;varying vec4 vB,vC,vK;uniform float uW;${NOISE}void main(){vec3 d=normalize(vP-cameraPosition),q=(vP-vB.xyz)/vB.w;float b=dot(q,d),f=clamp(-b,0.,1.),l=2.*f,rim=pow(1.-f,5.);vec3 c=vec3(0.);float a=0.;
- for(int i=0;i<${cheap ? 3 : 9};i++){float s=(float(i)+.35)/${cheap ? '3.' : '9.'};vec3 p=q+d*l*s;float r=length(p);vec3 z=p*.23*vK.y+vec3(vK.x,-uW*.16,uW*.05),w=vec3(T(z*.7+.3).r,T(z*.7+.6).g,T(z*.7).b)-.5;float e=T(z+w*.16).a,g=T(z*3.1+w*.3).a,m=pow(max(0.,e*.95+g*.6-.74),1.8)*5.,k=(1.-a)*${cheap ? '.42' : '.2'}*(.5+m)*min(1.,l*2.);
-  c+=k*(vC.rgb*(.02+.5*m)+mix(vC.rgb,vec3(1.),.75)*(m*m*.26+.5*exp(-r*r*(14.+20.*vK.z))));a+=k*.9;}
+ for(int i=0;i<${cheap ? 3 : 9};i++){float s=(float(i)+.35)/${cheap ? '3.' : '9.'};vec3 p=q+d*l*s;float r=length(p);float t=uW*.45+1.5*(1.-r),u=cos(t),v=sin(t);p=vec3(p.x*u-p.z*v,p.y,p.x*v+p.z*u);vec3 z=p*.21*vK.y+vec3(vK.x,-uW*.07,uW*.05),w=vec3(T(z*.9+.3).r,T(z*.9+.6).g,T(z*.9).b)-.5;float e=T(z+w*.22).a,g=T(z*3.1+w*.5-uW*.08).a,h=T(z*1.7+w*.35+uW*.03).g,vein=smoothstep(.01,.13,abs(h-.5)),m=smoothstep(.70,1.06,e*.75+g*.5)*vein,s1=smoothstep(.8,.99,r)*smoothstep(.52,.72,h),k=(1.-a)*${cheap ? '.55' : '.3'}*(1.25-.55*m)*min(1.,l*3.);
+  c+=k*(vC.rgb*vC.rgb*(.03+1.15*m+.4*s1*vein)+vC.rgb*m*m*.7+mix(vC.rgb,vec3(1.),.6)*(m*m*m*m*2.8+1.1*exp(-r*r*(13.+20.*vK.z))*vein));a+=k*.95;}
  c+=mix(vC.rgb,vec3(1.),.55)*(rim*.9+.015)*vC.a;a=max(min(a*1.25,1.),rim);gl_FragColor=vec4(c*vK.w,a*min(1.,vK.w*3.));${SAFE}}`;
 
 const NAMES = { iA: 3, iB: 3, iC: 4, iD: 4, iE: 4 }, TNAMES = { iA: 3, iB: 3, iC: 3, iD: 3, iE: 4, iF: 4 }, BNAMES = { iP: 4, iC: 4, iK: 4 };
@@ -93,7 +95,7 @@ export class Surge {
   arc(p, n, q, m, w, col, k, seed) { const l = p.distanceTo(q); A.copy(p).lerp(q, .3).addScaledVector(n, l * .16); B.copy(p).lerp(q, .7).addScaledVector(m, l * .16); this.thread(p, A, B, q, w, w * .5, col, k, l * .07, seed, .35); }
   // the ball at the hit. k: strength, calm: 0 bright heart, 1 empty heart
   orb(p, r, col, k = 1, seed = 1, fine = 1, calm = 0) { if (this.nb >= SHOTS || !(r > .01) || !(k > 0)) return; const i = this.nb++, [a, b, c] = this.B; a.setXYZW(i, p.x, p.y, p.z, r); b.setXYZW(i, col[0], col[1], col[2], 1); c.setXYZW(i, (seed * .37) % 1, fine, calm, k); }
-  beam(a, b, r, col, run, fire, bend, old, left, seed) { if (this.n >= SHOTS) return; const i = this.n++, [x, y, c, d, e] = this.L; x.setXYZ(i, a.x, a.y, a.z); y.setXYZ(i, b.x, b.y, b.z); c.setXYZW(i, col[0], col[1], col[2], left); d.setXYZW(i, r, run, fire, (seed * .271) % 1); e.setXYZW(i, bend, old, 0, 0); }
+  beam(a, b, r, col, run, fire, bend, old, left, seed, coat = 1, ring = 0) { if (this.n >= SHOTS) return; const i = this.n++, [x, y, c, d, e] = this.L; x.setXYZ(i, a.x, a.y, a.z); y.setXYZ(i, b.x, b.y, b.z); c.setXYZW(i, col[0], col[1], col[2], left); d.setXYZW(i, r, run, fire, (seed * .271) % 1); e.setXYZW(i, bend, old, coat, ring); }
 
   shot(fx, m, hit, a, o = NONE) {
     const q = beats(a, o, this.q), { t } = q, r = o.r ?? m.r, col = o.c || BLUE, g = o.k ?? 1, seed = o.seed ?? 1, burn = o.burn ?? SPANS.burn, fade = o.fade ?? SPANS.fade, full = this.level === 'full', cap = this.cap, { p, d } = m, skin = o.skin || NONE, ns = skin.length || 0; if (a <= 0 || t > burn + fade + 6) return q;
@@ -126,15 +128,15 @@ export class Surge {
   // a way into the mouth: far and slow, then fast. y: 0 in front, 1 beside
   fall(p, d, R, y, w, e, out) { const z = 1 - e ** 2.6, s = R * z, b = w + 2.1 * e * e; return out.copy(p).addScaledVector(d, s * (1 - y) * .9).addScaledVector(U, cos(b) * s * (.25 + .75 * y)).addScaledVector(W, sin(b) * s * (.25 + .75 * y)); }
   release(fx, m, hit, t, q, r, col, g, seed, cap, full, o, L) {
-    const { p, d } = m, run = q.run, f = q.fire * g, burn = o.burn ?? SPANS.burn; if (f <= 0) return; t = max(0, t - (o.late > .2 ? o.late * .85 : 0)); this.beam(p, hit, r, col, run, f, (o.bend ?? 1.2) * (.5 + 1.1 * t / burn), 0, 0, seed);
+    const { p, d } = m, run = q.run, f = q.fire * g, burn = o.burn ?? SPANS.burn; if (f <= 0) return; t = max(0, t - (o.late > .2 ? o.late * .85 : 0)); const open = exp(-t * 8); this.beam(p, hit, r * (1 + .5 * open), col, run, f * (1 + 1.4 * open), (o.bend ?? 1.2) * (.5 + 1.1 * t / burn), 0, 0, seed, o.coat ?? 1, o.ring || 0);
     // it burns the ship at its own mouth: fire is thrown back along the hull
-    const open = exp(-t * 7); fx.puff(p.x, p.y, p.z, r * (5 + 4 * open), col[0] * f * (.22 + .4 * open), col[1] * f * (.22 + .4 * open), col[2] * f * (.22 + .4 * open)); fx.puff(p.x + d.x * r, p.y + d.y * r, p.z + d.z * r, r * (1.5 + open), 2.4 * f, 2.4 * f, 2.4 * f, 0, 3);
+    fx.puff(p.x, p.y, p.z, r * (5 + 4 * open), col[0] * f * (.22 + 1.1 * open), col[1] * f * (.22 + 1.1 * open), col[2] * f * (.22 + 1.1 * open)); fx.puff(p.x + d.x * r, p.y + d.y * r, p.z + d.z * r, r * (1.5 + open), 2.4 * f * (1 + open), 2.4 * f * (1 + open), 2.4 * f * (1 + open), 0, 3);
     const n = full ? 20 : 8; for (let i = 0; i < n; i++) { const life = .22 + .3 * rnd(i * 3 + seed), s = t / life + rnd(i * 9), b = floor(s), e = s - b, h = i * 43 + b * 13 + seed, w = rnd(h) * 6.283, l = r * (4 + 13 * rnd(h + 1)) * (.3 + .7 * e); ring(p, d, r * .3, r * .8, w, C); ring(p, d, r * 1.2, r * (1.6 + 1.6 * e), w + .2, A); ring(p, d, -l * .4, r * (2 + 1.4 * e), w + .5, B); ring(p, d, -l, r * (1.5 + 2.6 * e), w + .9 * rnd(h + 2), D); this.thread(C, A, B, D, r * .5, r * .12, col, f * 2.4 * (1 - e) * min(1, e * 8), r * .35, h, .8); }
     // loops lift off the line and fall back into it, branches leave it and find nothing
-    const loops = full ? 15 : 6; if (run >= 1) for (let i = 0; i < loops; i++) { const life = .34 + .4 * rnd(i * 3 + 2), s = t / life + rnd(i * 11), b = floor(s), e = s - b, h = i * 59 + b * 23 + seed, x = L * (.04 + .8 * rnd(h) ** 1.4) + e * r * 26, w = rnd(h + 1) * 6.283, l = r * (5 + 26 * rnd(h + 2) ** 2), up = r * (3 + 11 * rnd(h + 3) ** 2) * sin(e * PI) ** .7; if (x + l > L) continue; ring(p, d, x, r * .6, w, C); ring(p, d, x + l * .5, up * 1.5, w - .3, A); ring(p, d, x + l * 1.1, up * 1.1, w + .35, B); ring(p, d, x + l * 1.2, r * .6, w + .1, D); this.thread(C, A, B, D, r * .7, r * .1, col, f * 1.7 * sin(e * PI), r * .45, h, 1); }
-    const forks = full ? 9 : 4; for (let i = 0; i < forks; i++) { const life = .13 + .16 * rnd(i * 7 + 1), s = t / life + rnd(i * 5), b = floor(s), e = s - b, h = i * 71 + b * 29 + seed; if (rnd(h + 6) > .7) continue; const x = L * rnd(h) * .85 * run, w = rnd(h + 1) * 6.283, l = r * (9 + 20 * rnd(h + 2)), z = r * (4 + 9 * rnd(h + 3)); ring(p, d, x, r * .4, w, C); ring(p, d, x + l * .4, z * .3, w, A); ring(p, d, x + l * .7, z * .9, w + .2, B); ring(p, d, x + l, z * 1.2, w + .3, D); this.thread(C, A, B, D, r * .26, r * .03, col, f * 3 * (1 - e) ** 1.5, r * 1.1, h, .5); }
+    const wild = o.wild ?? 1, loops = floor((full ? 15 : 6) * wild); if (run >= 1) for (let i = 0; i < loops; i++) { const life = .34 + .4 * rnd(i * 3 + 2), s = t / life + rnd(i * 11), b = floor(s), e = s - b, h = i * 59 + b * 23 + seed, x = L * (.04 + .8 * rnd(h) ** 1.4) + e * r * 26, w = rnd(h + 1) * 6.283, l = r * (5 + 26 * rnd(h + 2) ** 2), up = r * (3 + 11 * rnd(h + 3) ** 2) * sin(e * PI) ** .7; if (x + l > L) continue; ring(p, d, x, r * .6, w, C); ring(p, d, x + l * .5, up * 1.5, w - .3, A); ring(p, d, x + l * 1.1, up * 1.1, w + .35, B); ring(p, d, x + l * 1.2, r * .6, w + .1, D); this.thread(C, A, B, D, r * .7, r * .1, col, f * 1.7 * sin(e * PI), r * .45, h, 1); }
+    const forks = floor((full ? 9 : 4) * wild); for (let i = 0; i < forks; i++) { const life = .13 + .16 * rnd(i * 7 + 1), s = t / life + rnd(i * 5), b = floor(s), e = s - b, h = i * 71 + b * 29 + seed; if (rnd(h + 6) > .7) continue; const x = L * rnd(h) * .85 * run, w = rnd(h + 1) * 6.283, l = r * (9 + 20 * rnd(h + 2)), z = r * (4 + 9 * rnd(h + 3)); ring(p, d, x, r * .4, w, C); ring(p, d, x + l * .4, z * .3, w, A); ring(p, d, x + l * .7, z * .9, w + .2, B); ring(p, d, x + l, z * 1.2, w + .3, D); this.thread(C, A, B, D, r * .26, r * .03, col, f * 3 * (1 - e) ** 1.5, r * 1.1, h, .5); }
     // dust near the line is lit and pushed out of the way
-    const nl = floor(cap.lines * .55); for (let i = 0; i < nl; i++) { const life = .5 + .5 * rnd(i + 3), s = t / life + rnd(i * 13), e = s - floor(s), h = i * 17 + floor(s) * 31 + seed, x = L * rnd(h) ** 1.6 * run, w = rnd(h + 1) * 6.283, y = r * (2.5 + 26 * e ** .6 * rnd(h + 2)), c = f * 1.5 * (1 - e) ** 2 * min(1, e * 9); ring(p, d, x, y, w, E); ring(p, d, x + r * (1 + 4 * (1 - e)), y + r * 1.6 * (1 - e), w, P); fx.line(E.x, E.y, E.z, P.x, P.y, P.z, r * .03, r * .06, col[0] * c + c * .3, col[1] * c + c * .3, col[2] * c + c * .3, 0, 1); }
+    const nl = floor(cap.lines * .55); for (let i = 0; i < nl; i++) { const life = .5 + .5 * rnd(i + 3), s = t / life + rnd(i * 13), e = s - floor(s), h = i * 17 + floor(s) * 31 + seed, x = L * rnd(h) ** 1.6 * run, w = rnd(h + 1) * 6.283, y = r * (2.5 + 26 * e ** .6 * rnd(h + 2)), c = f * 1.5 * (o.near ?? 1) * (1 - e) ** 2 * min(1, e * 9); ring(p, d, x, y, w, E); ring(p, d, x + r * (1 + 4 * (1 - e)), y + r * 1.6 * (1 - e), w, P); fx.line(E.x, E.y, E.z, P.x, P.y, P.z, r * .03, r * .06, col[0] * c + c * .3, col[1] * c + c * .3, col[2] * c + c * .3, 0, 1); }
     const v = fx.vfx; if (v) { v.lamp?.(H.copy(p).addScaledVector(d, r * 5), r * r * 1500 * f, col[0] * .7 + .3, col[1] * .7 + .3, col[2] * .7 + .3); if (full && v.gas?.now && o.gas !== 0) { GASO.r = r * .8; GASO.v = r * 22; GASO.dur = burn; GASO.reach = r * 9; GASO.reachMax = r * 26; GASO.color[0] = col[0]; GASO.color[1] = col[1]; GASO.color[2] = col[2]; v.gas.now(p, AT.copy(d).negate(), t, GASO); } }
   }
   arrive(fx, hit, d, t, q, r, col, g, seed, cap, full, o) {
@@ -143,7 +145,7 @@ export class Surge {
       // matter that the light pushes off the plate, back and to the sides
       const n = full ? 18 : 6; for (let i = 0; i < n; i++) { const life = .18 + .3 * rnd(i * 3 + 7), s = a / life + rnd(i * 5), b = floor(s), e = s - b, h = i * 83 + b * 19 + seed, w = rnd(h) * 6.283, l = r * (5 + 20 * rnd(h + 1)) * (.25 + .75 * e); ring(hit, d, -r, r * .7, w, C); ring(hit, d, -r * 2, l * .4, w, A); ring(hit, d, -l * .45, l * .75, w + .2, B); ring(hit, d, -l * (.3 + .7 * rnd(h + 3)), l, w + .4, D); this.thread(C, A, B, D, r * .4, r * .05, col, f * 3 * (1 - e), r * .5, h, .6); }
       v?.lamp?.(H.copy(hit).addScaledVector(d, -r * 7), r * r * 1700 * f, col[0] * .7 + .3, col[1] * .7 + .3, col[2] * .7 + .3); }
-    const R = ballAt(a, o); if (R > 0 && !o.dark) { this.orb(o.ballAt || hit, R, col, 1, seed, o.fine ?? 1, 0); v?.lamp?.(H.copy(o.ballAt || hit).addScaledVector(d, -R * 1.5), R * R * 130, col[0] * .8 + .2, col[1] * .8 + .2, col[2] * .8 + .2); }
+    const R = ballAt(a, o); if (R > 0 && !o.dark) { this.orb(o.ballAt || hit, R, col, o.white ?? 1, seed, o.fine ?? 1, 0); v?.lamp?.(H.copy(o.ballAt || hit).addScaledVector(d, -R * 1.5), R * R * 130, col[0] * .8 + .2, col[1] * .8 + .2, col[2] * .8 + .2); }
   }
 }
 // the size of the ball at the hit, a: seconds since the light arrived. It waits, grows, stands, and falls in much faster than it grew
