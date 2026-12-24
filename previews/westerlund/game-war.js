@@ -103,11 +103,12 @@ class Staff { // what one step needs. It lives for one day and is never saved
         const alt = this.fs.find((g) => g !== f && this.alive(g) && rel(w, f, g) === 'ally');
         if (alt) { my.guest[f] = alt; my.home[f] = my.home[alt]; continue; }
         const homes = new Set(Object.values(my.home).filter(Boolean));
-        const back = this.sites().find((q) => { const o = w.places[q].own; return o && o !== f && o !== 'me' && w.places[q].kind !== 'gate' && !homes.has(q) && !x.ask('leaders', 'protected', { f: o }); });
+        const by = my.victor?.[f], back = by && this.sites().find((q) => w.places[q].own === by && w.places[q].kind !== 'gate' && !homes.has(q)) /* only who drove them out pays. No free place and none of the victor: they wait */;
         if (back) { x.give(back, f); my.works[back] = { miners: 2, fort: 0, hp: .4, last: w.day }; my.home[f] = back; delete my.guest[f]; x.say('seat.moved', { f, home: back, guest: null, mode: 'returned' }); }
       }
     }
-    if (!Object.keys(my.guest).length) delete my.guest;
+    for (const f in my.victor) if (!my.guest[f]) delete my.victor[f];
+    if (!Object.keys(my.guest).length) { delete my.guest; delete my.victor; }
   }
   move(m) {
     const { w, x, my, r } = this; if (m.next) { if (!m.ships.every((s) => w.ships[s].at === m.next)) return; m.at = m.next; m.next = null; m.until = w.day + HOPDAYS - 1; const a = r() * 6.283, d = 5000 + r() * 65000; m.spot = [Math.round(Math.cos(a) * d), Math.round(Math.sin(a) * d)]; m.fresh = true; m.seen = []; return; }
@@ -208,13 +209,13 @@ class Staff { // what one step needs. It lives for one day and is never saved
       });
       if (back) { x.give(back, own); my.works[back] = { miners: 2, fort: 0, hp: .4, last: w.day }; my.home[own] = back; delete my.guest?.[own]; mode = 'hidden'; }
       else if (canSign) { x.give(p, own); my.works[p] = { miners: 3, fort: 0, hp: .35, last: w.day }; my.home[own] = p; delete my.guest?.[own]; mode = 'vassal'; x.say('seat.vassal', { f: own, lord: by, at: p }); }
-      else if (host) { (my.guest ??= {})[own] = host; my.home[own] = my.home[host]; mode = 'guest'; }
+      else if (host) { (my.guest ??= {})[own] = host; (my.victor ??= {})[own] = by; my.home[own] = my.home[host]; mode = 'guest'; }
       else { x.give(p, own); my.works[p] = { miners: 2, fort: 0, hp: .35, last: w.day }; my.home[own] = p; delete my.guest?.[own]; mode = 'hidden'; }
     } else if (canSign) {
       x.give(p, own); my.works[p] = { miners: 3, fort: 0, hp: .35, last: w.day }; my.home[own] = p; delete my.guest?.[own]; mode = 'vassal';
       x.say('seat.vassal', { f: own, lord: by, at: p });
     } else if (host) {
-      (my.guest ??= {})[own] = host; my.home[own] = my.home[host]; mode = 'guest';
+      (my.guest ??= {})[own] = host; (my.victor ??= {})[own] = by; my.home[own] = my.home[host]; mode = 'guest';
     } else if (victorBack) {
       x.give(victorBack, own); my.works[victorBack] = { miners: 2, fort: 0, hp: .4, last: w.day }; my.home[own] = victorBack; delete my.guest?.[own]; mode = 'reclaimed';
     } else {

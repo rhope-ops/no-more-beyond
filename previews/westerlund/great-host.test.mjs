@@ -139,3 +139,17 @@ test('G5: the player who leads the campaign answers the offer: yes, no, and no w
     assert.ok(until(o, () => o.plan()?.answer !== 'peace', how === 'no' ? 6 : 30), how); if (o.plan()) { assert.equal(o.plan().peaceOffer.answer, 'no'); assert.match(o.text(), /refuses the peace/); }
   }
 });
+
+// ---- G6: a government without a home
+test('G6: guests go home only to a station of the victor or to a free one, never to a third faction', () => {
+  for (const spare of [true, false]) {
+    const o = setup(4), { g, w, V, H, x } = o, target = H.mma, homes = new Set(Object.values(H)); x.stand('mma', 'uic', 200, 'test'); x.stand('mma', 'gfd', -200, 'test'); g.drain();
+    const rest = Object.keys(w.places).filter((p) => w.places[p].site != null && !homes.has(p)); assert.ok(rest.length > 2); for (const p of rest) w.places[p].own = 'exu'; const own = rest.at(-1); if (spare) w.places[own].own = 'gfd';
+    const m = Object.values(V.fleets).find((q) => q.f === 'gfd' && q.at); for (const q of Object.values(V.fleets)) if (q !== m && q.at === target) delete V.fleets[q.id]; Object.assign(m, { at: target, goal: target, route: [], task: 'campaign', camp: 'c8' }); for (const s of m.ships) w.ships[s].at = target;
+    for (const [k, kg] of [['nevenite', 1e5], ['supplies', 1e8], ['fuel', 1e8]]) x.make(H.gfd, k, kg); w.day = 560; m.until = w.day; Object.assign(V.works[target], { hp: .004, last: w.day }); w.sys.leaders.orders.gfd = { great: { id: 'c8', role: 'lead', foe: 'mma', aim: target, rally: H.gfd, stage: 'march' } }; if (spare) w.places[own].own = 'exu';
+    o.ev.length = 0; g.days(1); assert.equal(o.of('seat.fall').length, 1); assert.equal(o.of('seat.moved')[0].mode, 'guest'); if (spare) w.places[own].own = 'gfd';
+    w.places[target].own = 'exu'; V.home.gfd = o.aim; V.home.uic = null; (V.ended ??= {}).uic = w.day; for (const f of ['exu', 'jsn', 'nmb', 'spc', 'cng', 'asi']) x.stand('mma', f, -200, 'test'); g.drain(); const t = JSON.parse(g.save()), was = Object.fromEntries(Object.keys(w.places).map((p) => [p, w.places[p].own])); g.days(1);
+    const now = Object.keys(w.places).filter((p) => w.places[p].own === 'mma'); assert.deepEqual(now, spare ? [own] : [], `took ${now} of ${now.map((p) => was[p])}`); if (spare) { assert.equal(V.home.mma, own); assert.equal(V.guest, undefined); } else assert.equal(V.guest.mma, 'uic', 'it waits');
+    delete t.sys.war.victor; const h = open(JSON.stringify(t), { guard: true }); h.days(3); assert.ok(!Object.values(h.w.places).some((p) => p.own === 'mma')); finite(h.w); // an old save does not know the victor
+  }
+});
