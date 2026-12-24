@@ -1,6 +1,6 @@
 // The pure parts of the interface "In the place": the camera, the places of the words, the fight, who speaks. Run: node --test one.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { frame, spread, over, speaks, TUNE } from './one-place.js';
+import { frame, spread, rows, over, speaks, TUNE } from './one-place.js';
 import { duel } from './one-fight.js';
 import { room, visit, begin, enter, give, want, put, pick, hear, needs } from './talk.js';
 import { PEOPLE } from './talk-data.js';
@@ -15,6 +15,10 @@ test('no two words overlap, none lies on a fixed part or outside, and the chosen
     const words = Array.from({ length: 10 }, (_, i) => ({ id: `${i}`, x: win[0] + r() * (win[2] - win[0]) * 1.2 - 100, y: r() * 1200 - 60, r: 10 + r() * 50, box: i ? [0, -8, 90 + r() * 130, 66] : [-20, -30, 610, 470], big: !i, must: !i, rank: i })), o = spread(words, { free, walls, balls: words.map((q) => [q.x, q.y, q.r]), lines: [] }), l = [...o.values()].filter((q) => !q.hide).map((q) => q.rect);
     assert.equal(o.get('0').hide, false); for (const [i, a] of l.entries()) { assert.ok(a[0] >= free[0] - .5 && a[1] >= free[1] - .5 && a[2] <= free[2] + .5 && a[3] <= free[3] + .5); for (const b of [...walls, ...l.slice(i + 1)]) assert.equal(over(a, b), 0); } all += 10; hidden += 10 - l.length; }
   assert.ok(hidden / all < .02, `${hidden} of ${all} words have no place`);
+});
+test('the words of the parts of a hull: no two overlap, no two lines of one row cross, all stay in their span', () => {
+  for (let n = 0; n < 200; n++) { const r = dice(n + 9), W = Array.from({ length: 2 + Math.floor(r() * 8) }, (_, i) => ({ id: `${i}`, x: 500 + r() * 700, y: 300, box: [0, 0, 80 + r() * 90, 60], rank: i })), o = rows(W, { left: 420, right: 1010, top: 270, bottom: 340 }), l = W.filter((q) => !o.get(q.id).hide).sort((a, b) => a.x - b.x); assert.equal(o.size, W.length); assert.ok(l.length >= Math.min(W.length, 4));
+    for (const q of l) { const R = o.get(q.id).rect; assert.ok(R[0] >= 419.9 && R[2] <= 1010.1); for (const b of l) if (b !== q) { const S = o.get(b.id).rect; assert.equal(over(R, S), 0); if (S[1] === R[1] && b.x > q.x) assert.ok(S[0] > R[0], 'the order stays'); } } }
 });
 test('the fight is real: it opens with shots in both directions, later is later, and ten seconds change it', () => {
   const F = duel(), a = F.view(); assert.equal(a.turn, 2); assert.ok(a.coming.length > 0); assert.ok(a.rows.filter((r) => r.on).length >= 3); const m = a.rows.find((r) => r.id === 'missiles'); assert.ok(m.land > m.leave);

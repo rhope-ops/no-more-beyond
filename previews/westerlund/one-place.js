@@ -54,6 +54,16 @@ export function spread(words, { free, walls = [], balls = [], lines = [], air = 
   return out;
 }
 
+// words of the parts of one hull: one row over it and one under it, in the order of the parts from left to right, so no two lines cross. words as for spread()
+// o: { left, right: the span for the words, top, bottom: the edges of the hull, gap }. A row that is too full gives its last ranks away: they are only marks
+export function rows(words, { left, right, top, bottom, gap = 22, off = 44 }) {
+  const out = new Map(), l = [...words].sort((a, b) => a.x - b.x), wide = (q) => q.box[2] - q.box[0]; for (const [k, list] of [l.filter((_, i) => i % 2 === 0), l.filter((_, i) => i % 2)].entries()) {
+    const r = [...list], full = () => r.reduce((n, q) => n + wide(q) + gap, -gap) > right - left; while (r.length && full()) { const q = r.reduce((a, b) => ((b.rank || 0) >= (a.rank || 0) ? b : a)); r.splice(r.indexOf(q), 1); out.set(q.id, { x: q.x, y: q.y, rect: null, hide: true, edge: false }); }
+    const at = []; let x = left; for (const q of r) { x = Math.max(x, q.x - wide(q) / 2); at.push(x); x += wide(q) + gap; } let end = right; for (let i = r.length - 1; i >= 0; i--) { at[i] = Math.min(at[i], end - wide(r[i])); end = at[i] - gap; }
+    r.forEach((q, i) => { const h = q.box[3] - q.box[1], y = k ? bottom + off : top - off - h, R = [at[i], y, at[i] + wide(q), y + h]; out.set(q.id, { x: R[0] - q.box[0], y: R[1] - q.box[1], rect: R, hide: false, edge: false }); });
+  } return out;
+}
+
 // who answers "Speak with them" at a place: the people that hold it, when they have a talk and their door is not always shut
 export const SHUT = new Set(['mma']);
 export const speaks = (p, people) => (p?.own && people[p.own] && !SHUT.has(p.own) ? p.own : null);
