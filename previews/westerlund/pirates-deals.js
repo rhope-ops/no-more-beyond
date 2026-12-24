@@ -7,6 +7,7 @@ import { NAMES } from './intel-data.js';
 import { rel } from './game-core.js';
 import { gather } from './play-world.js';
 import { end } from './pirates.js';
+import { way } from './game-map.js';
 
 export const DEALS = {
   denAge: 60, maxDensPerSystem: 3, findShare: .3, fenceMin: .42, fenceMax: .6,
@@ -38,6 +39,12 @@ export const ensureDeals = (my) => {
   D.robLog ??= []; D.claimed ??= [];
   return D;
 };
+// all ships of a group that are somewhere else fly to this place. Gives the days until the last one is there
+export function rally(w, x, g, at) {
+  const hex = hexAt(w, at); let most = 0;
+  for (const s of g.ships) { const S = w.ships[s.id]; if (!S || S.state !== 'fit') continue; if (S.at == null) { most = Math.max(most, S.due - w.day); continue; } if (hexAt(w, s.id) === hex) continue; const q = way(w, S, at); if (q.no) continue; const days = Math.max(1, q.days); if (x.go(s.id, at, days)) { most = Math.max(most, days); if (s.id === g.lead) { g.to = at; g.until = w.day + days; } } }
+  return most;
+}
 // record stolen cargo on a ship by its true owner
 export function markHot(D, ship, good, owner, kg) {
   if (!ship || !good || !owner || !(kg > 0)) return;
@@ -269,9 +276,8 @@ export const dealActs = {
     const warn = willTurn ? x.r(`esc/${group}/warn`) < DEALS.escortWarnRate : x.r(`esc/${group}/noise`) < .1;
     D.escort = { group, until: w.day + n, warn, turned: false, turnAt: willTurn ? w.day + Math.max(1, Math.floor(n / 2)) : null, days: n };
     g.hired = { by: 'player', until: w.day + n, escort: true };
-    g.to = null;
-    if (w.ships[w.me.ship]?.at) g.at = w.ships[w.me.ship].at;
-    return { ok: true, credits: -cost, warn, said: warn ? 'They accept, though their leader eyes your hold closely.' : 'They accept and fall in beside you.' };
+    const at = w.ships[w.me.ship]?.at, far = at ? rally(w, x, g, at) : 0; // nobody is beside the player at once who is somewhere else
+    return { ok: true, credits: -cost, warn, far, said: `${warn ? 'They accept, though their leader eyes your hold closely.' : 'They accept.'} ${far ? `They need ${far} ${far === 1 ? 'day' : 'days'} to reach you.` : 'They fly beside you now.'}` };
   },
   ransom(w, my, x, { id, how = 'pay' } = {}) {
     const D = ensureDeals(my), r = D.ransoms.find((q) => q.id === id) || D.ransoms[0];
