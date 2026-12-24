@@ -80,7 +80,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
       else if (fans.length) key = fans.length >= MANY || (!getModuleInfo(x).importedIds.length && getModuleInfo(x).code.length < 4000) ? 'shared-many' : `shared-${fans.join('-')}`;
       else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
       // a page of its own: a start file over the size limit goes in parts. A part holds only modules whose imports are all in it or in a deeper part, so no two files import each other
-      if (PAGE && key === 'core') key = part(x);
+      if (PAGE && (key === 'core' || (key === 'core-sim' && low(x)))) key = part(x);
       if (PAGE && key === 'shared-show') key = 'shared';
       groups.set(x, key);
     }
