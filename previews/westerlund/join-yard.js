@@ -59,8 +59,8 @@ function quote(w, my, x, H, d, old, loan = false, use = [], built = []) {
   for (const id of new Set(q.fresh)) { const s = offer(w, x, id, H.f); if (!s.ok) return { ok: false, why: `${PARTS[id].name}: ${s.why}` }; } q.goods = goods(w, q.goods); for (const g in q.goods) if ((H.P.store[g] || 0) < q.goods[g]) return { ok: false, why: `The yard has too little: ${WORD[g] || g}.` }; q.credits += B.extra; q.mods = m; q.built = B.list; return q;
 }
 const pay = (w, x, H, q, why) => { if (q.credits > 0 && !x.pay('me', H.f, q.credits, why)) return `That costs ${q.credits} credits.`; /* money back for old parts comes when the work is done */ for (const g in q.goods) x.use(H.at, g, q.goods[g], why); return ''; };
-// class and tonnes without load, for the map of the world. They follow the design
-const size = (d) => { const q = toShip(d); return { cls: q.cls, t: q.tonnes }; }, fit = (x, id, text) => { x.fit(id, [text]); x.set(id, size(load(text))); };
+// class, tonnes without load, and living conditions, for the world. They follow the design
+const size = (d) => { const q = toShip(d); return { cls: q.cls, t: q.tonnes, home: q.home }; }, fit = (x, id, text) => { x.fit(id, [text]); x.set(id, size(load(text))); };
 export const LOAN = 'loan'; // a tag of the ship
 const lent = (s) => !!s?.tags?.includes(LOAN);
 const hands = (w, x, id) => { if (w.sys.crew == null) x.set(id, { crew: toShip(designOf(w.ships[id])).crew.length }); }; // the crew system counts them when it is there
@@ -78,7 +78,7 @@ export default whole({
   step(w, my, x) {
     M.tally(w, my, x);
     for (const id in w.ships) if (isOurs(w.ships[id]) && !sound(w.ships[id].mods?.[0])) { fit(x, id, FIRST); x.say('design.lost', { ship: id }); }
-    for (const id in w.ships) if (isOurs(w.ships[id]) && w.ships[id].t == null) x.set(id, size(designOf(w.ships[id]))); // an older save
+    for (const id in w.ships) if (isOurs(w.ships[id]) && (w.ships[id].t == null || w.ships[id].home == null)) x.set(id, size(designOf(w.ships[id]))); // an older save
     for (const id in w.ships) if (w.ships[id].own === 'me' && w.ships[id].state === 'yard' && !my.jobs.some((q) => q.ship === id)) x.set(id, { state: 'fit' }); // no order holds it
     for (const j of my.jobs.filter((q) => q.end <= w.day && w.places[q.at]?.own !== q.by)) stop(w, my, x, j); // the yard was lost today, and nobody has said it yet
     for (const d of my.due.filter((q) => x.pay(q.by, 'me', q.cr, 'old parts'))) my.due.splice(my.due.indexOf(d), 1);
