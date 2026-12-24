@@ -60,5 +60,5 @@ function* equilibrium(m, far) { for (let i = 0; i < 3; i++) { const f = towerC(i
 // what the sun of each one is: place and radius. Ships: where the pictures show them
 export const SUN = { a: [[0, 0, 0], 17], b: [[0, 0, 0], 15], c: [[0, 0, 0], 13] };
 function* parts(v, far) { const m = new Mesh(); yield* { a: freeFloat, b: creative, c: equilibrium }[v](m, far); yield; const tris = m.tris, g = yield* m.geometry(); return { body: g, tris }; }
-export const drain = (g) => { let r; while (!(r = g.next()).done); return r.value; }, drainSlow = async (g, rest) => { let from = performance.now(); for (;;) { const r = g.next(); if (r.done) return r.value; if (performance.now() - from > 8) { await rest(); from = performance.now(); } } };
+export const drain = (g) => { let r; while (!(r = g.next()).done); return r.value; }, drainSlow = async (g, rest, now = () => performance.now()) => { let from = now(); for (;;) { const r = g.next(); if (r.done) return r.value; if (now() - from > 8) { await rest(); from = now(); } } };
 export const outpost = (v, far = false) => drain(parts(v, far)), outpostSlow = (v, far, rest) => drainSlow(parts(v, far), rest);

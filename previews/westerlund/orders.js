@@ -1,13 +1,16 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 5:20 PM Central';
+export const AS_OF = 'December 24, 5:25 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The outpost and the middle station are ready below.'],
     ['New middle station for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
-    ['Colonies for No More Beyond: on a comet, inside a rock or ice, on a moon', 'work', 'Three new designs. The colonies on the ground are gone.'],
-    ['New outposts for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
+    ['A base of the Demiurges on a comet that goes round its star', 'work', 'Three designs. They come before the colonies.'],
+    ['Colonies for No More Beyond: in an asteroid, in an ice rock, on a moon', 'work', 'Three new designs. The colonies on the ground are gone.'],
+    ['New outposts for No More Beyond', 'work', 'You chose A, the ribbon. It and the tower take the place of the old stations.'],
+    ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
+    ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'work', 'No more flowery names.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
     ['The same new look for 24 more models that share parts', 'live', 'Ships, Structures, and the game. Also the wall of scales, the dock hall and the beam that ends on the shield.'],
     ['Serious guns for Receiver of Wreck, no toys', 'work', 'Golden Federation.'],
