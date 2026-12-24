@@ -41,6 +41,10 @@ else {
     st.draw(10, 1); assert.equal(lines.length, 3);
     [[0, 2], [1, 0], [2, 0]].forEach(([k, to], n) => { const l = lines[n]; near({ x: l[0], z: l[2] }, k); near({ x: l[3], z: l[5] }, to, 200); });
   });
+  test('a ship that is out fires no beam, and a boat is no missile', () => {
+    const { st, b, lines } = make(); b.sides[1].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: 0 }); b.sides[1].end = { how: 'leaves', gone: true }; st.draw(10, 1); assert.equal(lines.length, 0);
+    st.event({ kind: 'launch', side: 0, id: 9, what: 'boat', from: 0, at: 0, t: 10, t1: 30 }); assert.equal(st.items.filter((i) => i.on).length, 0);
+  });
   test('the camera of a ship looks at its target: the one that the player aims at, else its mark, else an enemy that is still there', () => {
     const { st, b, looks } = make(); assert.equal(st.other(0), 1); b.sides[0].mark = 2; assert.equal(st.other(0), 2); st.aim = 1; assert.equal(st.other(0), 1); st.aim = null; b.sides[2].end = { gone: true }; assert.equal(st.other(0), 1); assert.equal(st.other(1), 0);
     b.sides[2].end = null; b.sides[0].mark = 2; st.shoot(0, 0, true); const [px, , pz, tx, , tz] = looks.at(-1); assert.ok((tz - pz) * (AT[2][1]) + (tx - px) * AT[2][0] > 0, 'the camera does not look to ship 2');
