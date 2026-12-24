@@ -27,7 +27,7 @@ export async function jsn(ctx) {
 }
 
 // ---------- No More Beyond: an account, and what it prices is you. Your ship lies there, and each line of it is theirs until your side covers it. The light of the clock goes along your hull
-const OWNED = [['The hull', [-.2, .3, .3]], ['The drive', [-.46, 0, .2]], ['The reactor', [-.3, .2, .2]], ['The cargo', [.05, .2, .3]], ['The crew, 14 people', [.22, .3, .2]], ['The next 90 days', [.36, .1, .2]], ['The name on the bow', [.47, 0, .1]]];
+const OWNED = [['The hull', [-.2, .3, .3]], ['The drive', [-.46, 0, .2]], ['The reactor', [-.3, .2, .2]], ['The cargo', [.05, .2, .3]], ['The crew', [.22, .3, .2]], ['The next 90 days', [.36, .1, .2]], ['The name on the bow', [.47, 0, .1]]];
 export async function nmb(ctx) {
   const S = space(ctx, { a: '#030406', b: '#231a34', c: '#0e1c26', dust: .3 }, { env: .8, key: 3.6, fill: .5, sun: V(.6, .6, .5) }), s = await hull(S, 'spc-P-ship1', 600, [0, 215, 0], [.12, .28, 0]), M = s.box.getCenter(V()), Z = s.box.getSize(V()), at = OWNED.map(([, v]) => { const b = V(M.x + v[0] * Z.x, M.y, M.z).applyMatrix4(s.node.matrixWorld); return hit(s, b.clone().add(V(0, -60, 900)), b); }), lamp = new THREE.PointLight('#cfc2ff', 0, 420, 1.4); S.scene.add(lamp); const A = V(), B = V(), p = V(); A.set(M.x - Z.x * .5, M.y, M.z).applyMatrix4(s.node.matrixWorld); B.set(M.x + Z.x * .5, M.y, M.z).applyMatrix4(s.node.matrixWorld);
   return { S, eye: (q) => ({ at: V(0, 60, 0), yaw: Math.sin(q.t * .05) * .02, pit: .06, d: 1900 }), step(q, t) { const x = t / 14 % 1; lamp.position.copy(A).lerp(B, x).add(p.set(0, 60, 170)); lamp.intensity = 9e4 * Math.sin(x * Math.PI); },
