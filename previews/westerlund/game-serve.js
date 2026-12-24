@@ -11,7 +11,7 @@ let g = null, news = [];
 const LOUD = new Set(['place.taken', 'place.lost', 'thieves', 'visit', 'rescued', 'learned', 'treaty', 'leader.new', 'quest.done', 'crew.mood', 'deed', 'escort.left', 'escort.stays']);
 const hear = () => { g.hear = (e) => { if (LOUD.has(e.kind)) news.push(e); }; }, state = () => { const n = news.slice(-40); news = []; return { view: g.view(), news: n }; };
 const DO = {
-  new: ({ seed }) => { g = create({ seed }); news = []; hear(); return state(); },
+  new: ({ seed, bg = null, family = null, sandbox = true, save = null }) => { g = create({ seed }); news = []; hear(); const a = bg ? g.act('story', 'begin', { bg, ...(family && { family }), ...(save && { save }), sandbox }) : null; return a ? { a, ...state() } : state(); },
   load: ({ text }) => { g = open(text); news = []; hear(); return state(); },
   save: () => g.save(), view: () => state(), ask: ({ id, what, q }) => g.ask(id, what, q),
   act: ({ id, name, o }) => { const a = g.act(id, name, o); return { a, ...state() }; },

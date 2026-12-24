@@ -97,7 +97,7 @@ export default {
     'gate.debt'(w, my, x, e) { if (knows(my, e.faction) && e.credits > 0) { my.C.me.money = 0; charge(my.C, e.faction, e.credits); } },
     'gate.paid'(w, my, x, e) { const D = knows(my, e.faction) ? renew(my.C).tolls[e.faction] : null; if (D && e.credits > 0) { D.sum = Math.max(0, Math.round(D.sum - e.credits)); if (!D.sum) delete my.C.tolls[e.faction]; } }, // the money went by x.pay already
     // the campaigns
-    'story.begin'(w, my, x, e) { const C = my.C; if (KIND[e.body]) C.me.body = KIND[e.body]; if (e.leaders) C.start = { ...C.start, ...e.leaders }; if (!C.fs.includes(e.faction)) { C.me.of = C.me.sworn = null; my.side = w.me.faction ?? null; return; } C.me.of = C.me.sworn = my.side = e.faction; },
+    'story.begin'(w, my, x, e) { const C = my.C; if (KIND[e.body]) C.me.body = KIND[e.body]; if (e.leaders) C.start = { ...C.start, ...e.leaders }; if (!C.fs.includes(e.faction)) { C.me.of = C.me.sworn = null; my.side = w.me.faction ?? null; } else C.me.of = C.me.sworn = my.side = e.faction; run(w, my, x, null, () => {}); },
     'story.end'(w, my, x, e) { if (e.end === 'stay') stay(my.C); }, // from here on the routes of the sandbox are open
     'story.war'(w, my, x, e) { if (knows(my, e.a) && knows(my, e.b)) run(w, my, x, null, (C, war) => sign(C, war, e.a, e.b, 'war')); }, 'story.peace'(w, my, x, e) { if (knows(my, e.a) && knows(my, e.b)) run(w, my, x, null, (C, war) => sign(C, war, e.a, e.b, 'peace')); },
     'story.work'(w, my, x, e) { if (e.work === 'give' && knows(my, e.faction)) run(w, my, x, e.faction, (C, war) => { if (!C.me.holds.length) C.me.holds = ['thing']; give(C, war, e.faction); }); },
