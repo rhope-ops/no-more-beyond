@@ -19,7 +19,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), PAGE = process.argv.find((a) => a.startsWith('--page='))?.slice(7), BENCH = !PAGE && !process.argv.includes('--no-bench');
-const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])], ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = 7;
+const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])].filter((n) => existsSync(join(HERE, `${n}.js`))), ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = 7;
 const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
 const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench' && !a.startsWith('--page='));
 if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder> [old output folder] [--no-bench]'); process.exit(2); }

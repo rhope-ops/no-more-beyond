@@ -23,4 +23,4 @@ jobs:
       - name: Install three (some tests measure the real models with it and skip without it)
         run: npm install --prefix "$RUNNER_TEMP/three" --ignore-scripts --no-audit --no-fund three@0.187.0 && test -f "$RUNNER_TEMP/three/node_modules/three/build/three.module.js"
       - name: Simulation tests, part ${{ matrix.part }} of 8
-        run: THREE_DIR="$RUNNER_TEMP/three/node_modules/three" node previews/westerlund/run-tests.mjs --part=${{ matrix.part }}/8 --jobs=2 --minutes=18 --show
+        run: THREE_DIR="$RUNNER_TEMP/three/node_modules/three" node previews/westerlund/run-tests.mjs --part=${{ matrix.part }}/8 --jobs=2 --minutes=15 --show --no-skip

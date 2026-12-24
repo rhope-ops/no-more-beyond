@@ -81,7 +81,7 @@ export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat
   if (k > 0 && !S.ship.isPlayer && S.ship.captain?.captain != null) {
     const d = danger != null ? danger : fightDanger(b, S);
     did = loyalAnswer(S.ship.captain, order || { style, on: F.k }, { danger: d, foe: F.ship.fleet, seed: b.seed, turn: b.turns, missed: !!S.missed });
-    S.missed = did.does !== 'order' && did.does !== 'late';
+    S.missed = did.does !== 'order';
     if (did.does === 'safer') useStyle = did.style || 'outlast';
     else if (did.does === 'holds') holdFire = true;
     else if (did.does === 'flees') runAway = true;

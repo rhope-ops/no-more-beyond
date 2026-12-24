@@ -5,7 +5,8 @@ import { Ghost } from './show-field-sight.js';
 import { skyFor } from './show-sky-of.js';
 import { Panel } from './show-field-view.js';
 import { match, outfit, placeOf, options, toll } from './field-battle.js';
-import { Melee, shipOrders } from './melee.js';
+import { Melee, shipOrders, fightDanger } from './melee.js';
+import { obey, instead, says as loyalSays } from './loyal.js';
 import { signs, forecast, eyes, sight, contacts } from './sight.js';
 import { offers } from './adrift.js';
 import { block, world, hide, step as stepOut, shadow, middle } from './field.js';
@@ -46,6 +47,7 @@ class Fight {
   begin(replay = null) {
     this.gh?.reset();
     this.replay = replay; if (!replay) { this.games++; this.hist = []; } this.seed = replay ? this.seed : this.place.seed + (this.games - 1) * 17; this.eyes = new Eyes(); this.P = null; this.ready = false; this.pilot = null;
+    this.capOrders = new Map();
     const ships = outfit(this.id, this.hulls);
     if (ships.length > 2) {
       const teams = this.place.teams || this.place.team || ships.map((_, k) => (k === 0 ? 0 : 1));
@@ -58,7 +60,11 @@ class Fight {
         next() {
           const aliveFoe = b.mark(b.sides[0]);
           if (self.b.sides[self.targetK]?.end || !b.hostile(b.sides[0], b.sides[self.targetK])) self.targetK = aliveFoe?.k ?? self.targetK;
-          this.ai = b.sides.map((S, k) => (k === 0 || S.end || !b.arrived(S) ? [] : shipOrders(b, k, { style: 'full', cover: b.rocks.bodies.length ? 'peek' : null }).orders));
+          const myTeam = b.sides[0]?.team ?? 0;
+          this.ai = b.sides.map((S, k) => {
+            if (k === 0 || S.end || !b.arrived(S) || (S.team ?? k) === myTeam) return [];
+            return shipOrders(b, k, { style: 'full', on: null, cover: b.rocks.bodies.length ? 'peek' : null }).orders;
+          });
           this.enemy = this.ai[self.targetK] || [];
           this.view = self.eyes.see(sight(b, 0, this.enemy, self.targetK), b);
           return this;
@@ -72,6 +78,13 @@ class Fight {
     }
     this.stage.begin(this.b);
     this.lines = []; this.count = [0, 0]; this.lost = this.b.sides.map(() => []); this.told = this.b.sides.map(() => 0); this.saw = this.b.sides.map((_, k) => k === 0);
+  }
+  captainOrder(k) {
+    const S = this.b?.sides?.[k];
+    const saved = this.capOrders?.get(k);
+    const fallbackOn = S ? (this.b.mark(S)?.k ?? this.targetK) : this.targetK;
+    const on = saved?.on != null && this.b?.sides?.[saved.on] && !this.b.sides[saved.on].end && this.b.hostile(S, this.b.sides[saved.on]) ? saved.on : fallbackOn;
+    return { style: saved?.style || 'full', on };
   }
   foeShip() { return this.b.sides[this.targetK] || this.b.sides[1]; }
   renderShipList() {
@@ -94,6 +107,37 @@ class Fight {
       return `<button type="button" data-act="ship:${c.k}"${c.seen !== 'now' && !c.hostile ? ' disabled' : ''}>${sel}${esc(c.name)} (${tag}) ${km(c.d)} | shield ${sh} | ${dm}${aim}</button>`;
     }).join(' ');
     for (const btn of this.shipsEl.querySelectorAll('[data-act^="ship:"]')) {
+      btn.onclick = () => this.act(btn.dataset.act);
+    }
+    this.renderCaptainOrders(list);
+  }
+  renderCaptainOrders(list = contacts(this.b, 0, this.eyes)) {
+    if (!this.b?.many || !this.panel?.el) return;
+    const myTeam = this.b.sides[0]?.team ?? 0;
+    const allies = this.b.sides.filter((S, k) => k > 0 && (S.team ?? k) === myTeam && !S.end && this.b.arrived(S));
+    if (!allies.length) { this.capsEl?.remove(); this.capsEl = null; return; }
+    if (!this.capsEl) {
+      const el = document.createElement('div');
+      el.dataset.role = 'captain-orders';
+      this.panel.el.appendChild(el);
+      this.capsEl = el;
+    }
+    const foes = list.filter((c) => c.hostile && c.seen === 'now');
+    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+    const styles = [['full', 'Full'], ['outlast', 'Safe'], ['now', 'Fast'], ['save', 'Hold']];
+    this.capsEl.innerHTML = allies.map((S) => {
+      const ord = this.captainOrder(S.k);
+      const d = fightDanger(this.b, S);
+      const foeShip = ord.on != null ? this.b.sides[ord.on] : this.b.mark(S);
+      const foeFleet = foeShip?.ship?.fleet || null;
+      const p = S.missed ? 1 : obey(S.ship.captain, d, foeFleet);
+      const alt = S.missed ? [] : instead(S.ship.captain, d, foeFleet);
+      const note = S.ship.captain?.captain == null ? 'obeys (no captain penalty)' : `${Math.round(p * 100)}% ${loyalSays(p)}${S.missed ? ' (will obey after last miss)' : alt.length ? ` | else: ${alt.map((q) => `${q.does} ${Math.round(q.chance * 100)}%`).join(', ')}` : ''}`;
+      const stBtns = styles.map(([id, label]) => `<button type="button" data-act="cap:${S.k}:style:${id}">${ord.style === id ? '* ' : ''}${label}</button>`).join(' ');
+      const tgBtns = foes.map((f) => `<button type="button" data-act="cap:${S.k}:on:${f.k}">${ord.on === f.k ? '* ' : ''}${esc(f.name)}</button>`).join(' ');
+      return `<div><b>${esc(S.ship.name)}</b>: ${esc(note)} | Style: ${stBtns}${tgBtns ? ` | Target: ${tgBtns}` : ''}</div>`;
+    }).join('');
+    for (const btn of this.capsEl.querySelectorAll('[data-act^="cap:"]')) {
       btn.onclick = () => this.act(btn.dataset.act);
     }
   }
@@ -232,6 +276,7 @@ class Fight {
     if (key) { if (key === ' ' && document.activeElement?.dataset?.act) return false; // Space presses the button with the focus. Enter always runs the turn
        if (this.mode === 'done') { if (key === 'Enter' && document.activeElement?.dataset?.act) return false; if (key === 'Enter' || key === ' ') { this.act(this.done ? 'dock' : 'again'); return true; } return false; } if (this.mode === 'brief') { if (key === 'Enter' && document.activeElement?.dataset?.act) return false; /* it presses the card with the focus */ const q = { 1: 'fight', f: 'fight', Enter: 'fight', 2: 'auto', a: 'auto', 3: 'flee', l: 'flee' }[key]; if (!q) return false; this.act(`choose:${q}`); return true; } if (this.mode !== 'plan') return false; const n = this.rows().length, q = { ArrowLeft: 't:-0.5', ArrowRight: 't:0.5', ...(this.cells && { PageUp: 'high:1', PageDown: 'high:-1' }), r: 'hard', h: 'move:hide', o: 'move:over', u: 'move:under', t: 'next', Enter: 'go', ' ': 'on', f: 'on', s: 'split', j: 'join', g: 'scan', b: 'best', d: 'tab:guard', m: 'tab:move', w: 'tab:' }[key.length === 1 ? key.toLowerCase() : key]; if (key >= '1' && key <= '9' && +key <= n) this.sel = +key - 1; else if (key === 'ArrowUp' || key === 'ArrowDown') this.sel = (this.sel + (key === 'ArrowUp' ? n - 1 : 1)) % n; else if (q) return this.act(q), true; else return false; this.msg = ''; this.frame(); this.render(); return true; }
     const [k, q] = a.split(':'); this.ear.order(k, q); if (k === 'again' || k === 'see') { if (this.done) return; this.begin(k === 'see' ? this.hist : null); if (k === 'see') { this.turnNo = 0; this.panel.note('Replay with both ships in sight'); this.runTurn(); } else this.brief(); return; } if (k === 'choose' && this.mode === 'brief') { this.pilot = q === 'fight' ? null : q; if (this.pilot) this.panel.note(NOTE[this.pilot]); this.plan(); return; } if (this.mode !== 'plan') return; if (k === 'tab') { const i = q ? this.rows().findIndex((r) => r.row === q) : 0; this.sel = i; this.msg = ''; this.frame(); this.render(); return; }
+    if (k === 'cap' && this.b?.many) { const [, ck, field, val] = a.split(':'), slot = +ck, S = this.b.sides[slot]; if (S && slot > 0 && !S.end && (S.team ?? slot) === (this.b.sides[0]?.team ?? 0)) { const cur = this.captainOrder(slot); if (field === 'style' && ['full', 'outlast', 'now', 'save'].includes(val)) this.capOrders.set(slot, { ...cur, style: val }); else if (field === 'on' && this.b.sides[+val] && !this.b.sides[+val].end && this.b.hostile(S, this.b.sides[+val])) this.capOrders.set(slot, { ...cur, on: +val }); this.renderCaptainOrders(); } return; }
     if (k === 'ship' && this.b?.many) { const nk = +q; if (this.b.sides[nk] && !this.b.sides[nk].end && this.b.hostile(this.b.sides[0], this.b.sides[nk])) { this.targetK = nk; this.v = this.eyes.see(sight(this.b, 0, this.m.ai?.[nk] || null, nk), this.b); this.P.S.forEach((s) => { s.onShip = nk; s.at = this.nearest(); }); this.frame(); this.render(); } return; } if (k === 'go') return void this.runTurn(); this.msg = ''; const was = copy(this.P), old = this.price(); this.change(k, q, x); if (['at', 't', 'on', 'split', 'join', 'next', 'aim'].includes(k)) { const o = this.aims(); if (o?.guns) for (const s of this.P.S) if (s.arm === o.arm) s.own = true; } // a pilot has a limit. The order that is too many goes back, and the player hears why
     if (this.price() > budget(this.b) && this.price() > old) { this.P = was; this.sel = Math.min(this.sel, this.rows().length - 1); this.msg = `Your pilot can give ${budget(this.b)} orders in one turn. Join some guns, or hold one.`; } this.render();
   }
@@ -252,7 +297,7 @@ class Fight {
 
   // ---------- the turn
   runTurn() {
-    let own; if (this.replay) { this.m.next(); own = this.replay[this.turnNo++]; } else { own = this.pilot === 'auto' ? autoOrders(this.b, (v, b) => this.eyes.see(v, b)) : this.pilot === 'flee' ? fleeOrders(this.b, (v, b) => this.eyes.see(v, b)) : this.orders(); this.hist.push(own); } { const F = this.foeShip(), s = this.v?.foe.shield; this.bias = !this.replay && this.v?.seen === 'now' && s?.has && s.cap ? s.Q / s.cap - F.Q / Math.max(1, this.b.cap(F)) : 0; } /* the film shows their shield as the sensors measure it, with the same error as the plan */ this.light(1); if (this.b.many) { const all = this.b.sides.map((_, k) => (k === 0 ? own : (this.m.ai?.[k] || []))); this.b.begin(all); } else this.b.begin([own, this.m.enemy]); this.t0 = this.b.t; this.ear.mode('film'); this.mode = 'film'; this.clock = this.acc = 0; this.lines = []; this.rules = 0; this.panel.mode('film'); this.who = 0; this.hold = 0; this.fresh = true; this.want = null; this.more = true; this.stage.mark(); this.stage.mark(); if (this.ctx.calm) this.finish();
+    let own; if (this.replay) { this.m.next(); own = this.replay[this.turnNo++]; } else { own = this.pilot === 'auto' ? autoOrders(this.b, (v, b) => this.eyes.see(v, b)) : this.pilot === 'flee' ? fleeOrders(this.b, (v, b) => this.eyes.see(v, b)) : this.orders(); this.hist.push(own); } { const F = this.foeShip(), s = this.v?.foe.shield; this.bias = !this.replay && this.v?.seen === 'now' && s?.has && s.cap ? s.Q / s.cap - F.Q / Math.max(1, this.b.cap(F)) : 0; } /* the film shows their shield as the sensors measure it, with the same error as the plan */ this.light(1); if (this.b.many) { const myTeam = this.b.sides[0]?.team ?? 0; const all = this.b.sides.map((S, k) => { if (k === 0) return own; if (S.end || !this.b.arrived(S)) return []; if ((S.team ?? k) === myTeam) { const ord = this.captainOrder(k); return shipOrders(this.b, k, { style: ord.style, on: ord.on, cover: this.b.rocks.bodies.length ? 'peek' : null }).orders; } return this.m.ai?.[k] || []; }); this.b.begin(all); } else this.b.begin([own, this.m.enemy]); this.t0 = this.b.t; this.ear.mode('film'); this.mode = 'film'; this.clock = this.acc = 0; this.lines = []; this.rules = 0; this.panel.mode('film'); this.who = 0; this.hold = 0; this.fresh = true; this.want = null; this.more = true; this.stage.mark(); this.stage.mark(); if (this.ctx.calm) this.finish();
   }
   finish() { while (this.more) this.tock(); this.close(); }
   markSeen() { if (!this.b?.sides) return; this.saw ??= this.b.sides.map((_, k) => k === 0); for (let k = 1; k < this.b.sides.length; k++) if (!this.saw[k] && (this.b.many ? this.b.seesPair(0, k) : this.b.sides[0].sees)) this.saw[k] = true; }
@@ -321,7 +366,7 @@ class Fight {
     g.aim = this.targetK; g.shoot(this.who, clamp(this.hold / 4, 0, 3), this.fresh); this.fresh = false; if ((this.stamp = (this.stamp + 1) % 12) === 0) film.lights.sun.shadow.needsUpdate = true; g.draw(now, RATE, !vis); if (this.mode === 'film') this.panel.film(this.lines, b.t - this.t0, [b.many ? this.targetK : 1, 0].map((k) => { const S = b.sides[k] || b.sides[0]; return [S.on, clamp(S.Q / Math.max(1, b.cap(S)) + (k ? this.bias : 0), 0, 1), k === 0 || (b.many ? b.seesPair(0, k) : vis)]; }));
   }
   view() { const P = this.stage.vfx.pane, me = this; return { heard: this.ear.heard, names: FightEar.namesOf(...(this.b?.sides || []).map((q) => q.ship.fleet)), set changed(f) { me.changed = f; }, scene: P.scene, cam: P.cam, el: this.panel.el, loop: 0, still: 3, warm: (draw) => this.stage.warm(draw), step: (t, dt) => this.step(t, dt), drag: (x, y) => { if (this.mode === 'plan' || this.mode === 'brief') return; this.film.turn[0] -= x * 4; this.film.turn[1] = clamp(this.film.turn[1] + y * 2.5, -1.2, 1.2); }, zoom: (k) => { this.film.turn[2] = clamp(this.film.turn[2] * k, .4, 2.2); if (this.mode === 'plan' || this.mode === 'brief') { this.frame(); if (this.mode === 'plan') this.render(); } }, dispose: () => this.free(), fight: this }; }
-  free() { if (this.dead) return; this.dead = true; this.gh?.free(); this.offersEl?.remove(); this.shipsEl?.remove(); for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.panel?.free(); this.stage?.free(); this.film.skyJob?.free(); this.film.free(); }
+  free() { if (this.dead) return; this.dead = true; this.gh?.free(); this.offersEl?.remove(); this.shipsEl?.remove(); this.capsEl?.remove(); for (const [u, was] of this.burned || []) { u.uHit.value.forEach((v, i) => v.copy(was[0][i])); was[1].forEach((v, i) => { u.uAge.value[i] = v; }); } this.hush(); this.panel?.free(); this.stage?.free(); this.film.skyJob?.free(); this.film.free(); }
 }
 const make = (id) => async (ctx) => { const f = new Fight(ctx, id); try { await f.load(); } catch (e) { f.free(); throw e; } return f.view(); };
 // a fight in a field of makeField() (field-make.js), for the hexes of the map
