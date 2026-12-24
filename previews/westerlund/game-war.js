@@ -19,7 +19,7 @@ export const AIMED = .75, HOLD = 24;                                      // sam
 export const DEAD = .25, SCARS = .004;                                    // share of a structure at which it is given up (build-war.js). SCARS: share that crews mend in a day, for .004 of its plate
 export const GREAT_WAR = { slips: 2, lead: 3.5, defend: 3.5, maxHost: 35, maxBattle: 70, spot: 9, nev: 10, sup: 1e4, fuel: 2e4, siegeDay: 548, siegeLow: .015, siegeHigh: .03, desert: 1 / 3 }; // samples: campaign muster, visibility, battle cap, daily burn (kg), siege start day (year 1.5), siege hp/day, desertion on fall
 export const SOVEREIGN = { nev: 120, sup: 8e4, fuel: 1.6e5, wearMax: .25 }; // samples: daily campaign nevenite/supplies/fuel burn (kg) for a Sovereign away from home, and max wear to sail
-export const XENO = { gapMin: 14, gapMax: 72, signLeadMin: 2, signLeadMax: 10, safeDays: 15, stayWatch: 5, stayHarvest: 4, stayStrike: 3, bigShare: .2, sealDays: 18, traceTTL: 60, maxSigns: 24, maxTraces: 24, shiftChance: .12, raidMinForecast: .35, harvestDrain: .25 };
+export const XENO = { gapMin: 14, gapMax: 72, signLeadMin: 2, signLeadMax: 10, safeDays: 15, stayWatch: 5, stayHarvest: 4, stayStrike: 5, bigShare: .55, sealDays: 18, traceTTL: 60, maxSigns: 24, maxTraces: 24, shiftChance: .12, raidMinForecast: .35, raidRest: 150, harvestDrain: .25, traceTech: .05, crowd: 5 }; // crowd: how much a strike is drawn to a place with many ships. raidRest: days until somebody dares a raid on one of them again. traceTech: how often a harvest leaves a piece in a wreck
 const xenoStat = new WeakMap();
 const addXenoMs = (my, ms, step = false) => { const st = xenoStat.get(my) || { ms: 0, steps: 0 }; st.ms += ms; if (step) st.steps++; xenoStat.set(my, st); };
 const XENO_SIGN = {
@@ -199,7 +199,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       if (nev > 10) x.use(p, 'nevenite', Math.floor(nev * XENO.harvestDrain), 'xeno harvest');
       X.sealed[p] = w.day + XENO.sealDays;
       const wr = Object.keys(w.ships).find((s) => w.ships[s].state === 'wreck' && w.ships[s].at === p && !(w.ships[s].hold?.xenotech > 0));
-      if (wr) x.make(wr, 'xenotech', 1000, 'xeno trace');
+      if (wr && r('xeno/tech') < XENO.traceTech) x.make(wr, 'xenotech', 1000, 'xeno trace');
       X.traces.push({ day: w.day, place: p, what: 'sealed', text: XENO_TRACE.sealed(P.name) });
       if (X.traces.length > XENO.maxTraces) X.traces.shift();
     } else if ((m.intent === 'strike' || m.provoked) && !m.acted) {
@@ -472,7 +472,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
         const shipsAt = {}; for (const m of Object.values(my.fleets)) if (m.at && m.f !== 'xft') shipsAt[m.at] = (shipsAt[m.at] || 0) + m.ships.length;
         const weights = cands.map((p) => {
           const P = w.places[p], pf = P.hex ? fieldOf(P.hex) : null;
-          let wt = 1 + (shipsAt[p] || 0) * .7;
+          let wt = 1 + (shipsAt[p] || 0) * (intent === 'strike' ? XENO.crowd : .7);
           const nevBonus = (P.nev >= .4 ? 2.2 : 0) + ((P.store?.nevenite || 0) > 200 ? 1.4 : 0);
           wt += nevBonus * (intent === 'harvest' ? 1.8 : 1);
           if (pf && kiloFields.has(pf)) wt += 1.8 * (intent === 'strike' ? 1.5 : 1);
@@ -534,7 +534,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   idle(f) { return this.of(f).filter((m) => !m.sov && m.task === 'home' && m.ships.length && m.ready <= this.w.day && m.ships.every((s) => this.w.ships[s].state === 'fit' && this.w.ships[s].wear < .15 && !isSov(this.w, s))); }
   xenoRaid(f, idle) {
     const { w, x, my } = this, X = my.xeno;
-    if (!X || !idle.length) return;
+    if (!X || !idle.length || w.day < (X.raidDay || 0)) return;
     for (const sp of Object.values(X.spotted)) {
       const xf = my.fleets[sp.id];
       if (!xf || !xf.ships.length || xf.at !== sp.place || !sp.by.includes(f) || sp.raidedBy.includes(f) || sp.raidedBy.length >= 2) continue;
@@ -547,14 +547,14 @@ class Staff { // what one step needs. It lives for one day and is never saved
         xf.provoked = true; m.fresh = true;
         idle.splice(idx, 1);
         sp.raidedBy.push(f);
-        X.raids = (X.raids || 0) + 1;
+        X.raids = (X.raids || 0) + 1; X.raidDay = w.day + XENO.raidRest;
         x.say('xeno.raid', { f, place: sp.place, target: sp.id });
         break;
       }
       if (this.send(m, sp.place, 'xeno_raid', { prey: sp.id })) {
         idle.splice(idx, 1);
         sp.raidedBy.push(f);
-        X.raids = (X.raids || 0) + 1;
+        X.raids = (X.raids || 0) + 1; X.raidDay = w.day + XENO.raidRest;
         x.say('xeno.raid', { f, place: sp.place, target: sp.id });
         break;
       }
