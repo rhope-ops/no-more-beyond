@@ -5,6 +5,7 @@ import { BASE } from './eco-data.js';
 import { LAW } from './law-data.js';
 import { NAMES } from './intel-data.js';
 import { rel } from './game-core.js';
+import { gather } from './play-world.js';
 
 export const DEALS = {
   denAge: 60, maxDensPerSystem: 3, findShare: .3, fenceMin: .42, fenceMax: .6,
@@ -110,8 +111,10 @@ export function stepDeals(w, my, x) {
     const lair = my.lairs.find((k) => parse(k).y === y) || hx;
     const worst = [...g.ships].sort((a, b) => (w.ships[a.id]?.wear || 0) < (w.ships[b.id]?.wear || 0) ? 1 : -1)[0];
     if (!worst || !w.ships[worst.id]) continue;
-    D.dens[g.id] = { ship: worst.id, hex: lair, known: false, sold: false, day: w.day };
-    g.den = worst.id;
+    const storeId = x.ship({ hull: w.ships[worst.id].hull, own: 'pir', at: lair, crew: 0, state: 'fit', tags: ['den:store'], name: 'Pirate store ship' });
+    if (!storeId) continue;
+    D.dens[g.id] = { ship: storeId, hex: lair, known: false, sold: false, day: w.day };
+    g.den = storeId;
     perSys[y] = (perSys[y] || 0) + 1;
   }
   // bait check
@@ -211,10 +214,14 @@ export const dealActs = {
     if (!S.at || hexAt(w, w.me.ship) !== d.hex) return no('Fly to the den hex first.');
     if (how === 'take') {
       const denShip = w.ships[d.ship];
-      if (!denShip) { delete D.dens[group]; return no('The den ship is gone.'); }
-      x.give(d.ship, 'me');
-      delete D.dens[group];
-      return { ok: true, ship: d.ship, said: 'You took the pirate den ship.' };
+      if (!denShip || denShip.state === 'wreck') { delete D.dens[group]; return no('The den ship is gone.'); }
+      if (denShip.at !== d.hex) return no('The den ship is not here.');
+      const g = my.P.groups.find((q) => q.id === group && !q.over);
+      const guards = (g?.ships || []).map((q) => q.id).filter((id) => id !== d.ship && w.ships[id]?.state === 'fit');
+      const foes = guards.length ? guards : [d.ship];
+      if (!x.fight({ ...gather(w, [[w.me.ship], foes], d.hex), why: 'den' })) return no('Cannot start the fight here.');
+      d.taking = true;
+      return { ok: true, ship: d.ship, fight: true, said: 'The pirates defend their den!' };
     }
     // trade at den: risk of witness if near a faction port
     const seen = x.r('den.seen') < .25;
