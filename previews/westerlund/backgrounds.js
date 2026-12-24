@@ -1,7 +1,7 @@
 // The 20 backgrounds of the player: 9 factions with 2 each, and 2 without a faction that start only a sandbox. Data only. The table of the decisions file is a proposal, so change a row here and nothing else. All numbers are samples.
 //   place, ship (a model id), crew, money, debt (credits), body, skills (0 to 4 at the start), standing (-10 to 10; not named = 0), leaders ('<faction>/<seat or family>' of leaders-data.js: view of one leader, 1 = 10 points of opinion)
 //   strength, burden   { name, text }. What they do is in mods, and campaign.js reads it:
-//     pay: x money received · price: x money spent · interest: the debt grows by this share with each mission · hull: x damage of the hull · days: x time · spare: fewer people lost in each loss
+//     pay: x money received · price: x money spent · the debt grows each month (LEND) · hull: x damage of the hull · days: x time · spare: fewer people lost in each loss
 //     up / down: { faction: n } each gain / loss of standing is n larger · learn: n more points with each lesson · claim: a start on the way to leadership · wit: skill of the pilot in a fight · orders: more or fewer orders in each turn
 //   families           only for the Spacers Guild: the player chooses one
 const B = (faction, name, who, reason, start, strength, burden, mods, more) => ({ faction, name, who, reason, debt: 0, leaders: {}, ...start, strength: { name: strength[0], text: strength[1] }, burden: { name: burden[0], text: burden[1] }, mods, ...more });
@@ -13,7 +13,7 @@ export const BACKGROUNDS = {
     ['Fast hands', 'You were grown for this seat. In a fight you act earlier than others.'], ['Company share', 'The company takes a fifth of all that you earn.'], { wit: .1, pay: .8 }),
   'nmb.salvager': B('nmb', 'The finder', 'You cut wrecks for a living, and the living was poor. Then you found a piece of something that was not a wreck.', 'You own the only piece of that Form in human hands. The company does not know what it is. It knows what it is worth.',
     { place: 'A field of old wrecks, far from any port', ship: 'spc/B/craft2', crew: 3, money: 9000, debt: 85000, body: 'baseline', skills: { trade: 2, engineering: 2, science: 1 }, standing: { spc: 2, gfd: -1 }, leaders: { 'spc/varga': 1 } },
-    ['An eye for value', 'You know what a thing will bring before you cut it. You earn a quarter more.'], ['A debt that grows', 'Your lenders add 4 per cent with each job.'], { pay: 1.25, interest: .04 }),
+    ['An eye for value', 'You know what a thing will bring before you cut it. You earn a quarter more.'], ['A debt that grows', 'Your lenders add 2 per cent each month.'], { pay: 1.25 }),
 
   'exu.officer': B('exu', 'Lieutenant of the watch', 'You have a patrol ship, 24 people and an oath. You are 23 years old.', 'Your first command guards a line that somebody has decided to give away.',
     { place: 'Picket line Nine, between Mars and the belt', ship: 'exu/P/ship1', crew: 24, money: 12000, body: 'baseline', skills: { command: 2, gunnery: 1, diplomacy: 1 }, standing: { exu: 3, gfd: -3, jsn: 1 } },
@@ -49,7 +49,7 @@ export const BACKGROUNDS = {
     ['Read by everybody', 'Your work is on every open shelf. The Combine and The Congress give you more credit for each good deed.'], ['Never fired a gun', 'You know what a gun does. You have not learned to be quick about it.'], { up: { uic: 1, cng: 1 }, wit: -.1 }),
   'uic.leaver': B('uic', 'The one who left', 'For nine years you signed what No More Beyond put before you. Then you read one page twice.', 'You carry four pages out of a building with four thousand. The company knows which four.',
     { place: 'A company shuttle, two hours after it should have docked', ship: 'nmb/P/craft1', crew: 2, money: 40000, debt: 120000, body: 'xeno', skills: { science: 2, trade: 2, engineering: 1 }, standing: { nmb: -3 }, leaders: { 'nmb/director': -4 } },
-    ['Company training', 'You know how the company bargains. You earn a sixth more.'], ['A claim for damages', 'The company has sued you. What you owe grows by 3 per cent with each job.'], { pay: 1.17, interest: .03 }),
+    ['Company training', 'You know how the company bargains. You earn a sixth more.'], ['A claim for damages', 'The company has sued you. What you owe grows by 2 per cent each month.'], { pay: 1.17 }, { owes: 'nmb' }),
 
   'cng.new': B('cng', 'Yesterday', 'Yesterday you had hands. Today you have a body for each task, and you still reach for a glass of water.', 'The Congress asks each new member the same question after one year: was it you who arrived? You have a year.',
     { place: 'The arrival hall of Committee of the Whole', ship: 'cng/O/fighter1', crew: 2, money: 5000, body: 'digital', skills: { helm: 2, diplomacy: 1 }, standing: { cng: 1, uic: 1 } },
@@ -74,12 +74,24 @@ export const BACKGROUNDS = {
 
   'none.trader': B(null, 'The free trader', 'You own an old ship. A bank owns you.', 'The ship has 40 years on it and one good engine. Your debt is older than two of your crew.',
     { place: 'A trade port with too many ships', ship: 'spc/B/ship1', crew: 6, money: 4000, debt: 140000, body: 'baseline', skills: { trade: 3, helm: 1 }, standing: { spc: 1 } },
-    ['Known at the counter', 'You know who sells and who has to. All that you buy costs a sixth less.'], ['The bank', 'Your debt grows by 2 per cent with each job.'], { price: .85, interest: .02 }),
+    ['Known at the counter', 'You know who sells and who has to. All that you buy costs a sixth less.'], ['The bank', 'Your debt grows by 2 per cent each month.'], { price: .85 }),
   'none.blank': B(null, 'No past', 'You wake in an escape pod. The log is empty, and somebody emptied it with care.', 'No port has your face on a list. That is rare, and it was expensive for somebody.',
     { place: 'A pod in open space, with nine days of air', ship: 'pod', crew: 0, money: 0, body: 'baseline', skills: {}, standing: {} },
     ['Nothing in the way', 'You learn fast. Each lesson gives you one point more.'], ['No papers', 'Without a name you pay first, and you pay more: a quarter on top.'], { learn: 1, price: 1.25 }),
 };
 export const SANDBOX_ONLY = Object.keys(BACKGROUNDS).filter((k) => !BACKGROUNDS[k].faction);
+
+// ---------- what a background changes outside its missions (the coordinator, 2026-12-24): prices, pay and debt, in a campaign and in a sandbox. Nothing else has a system there yet, so the start screen names nothing else
+// LEND: days of a month, interest of a month, the part of the debt that the lender asks for in a port, at least so much, missed payments until a hunter comes, and the standing that each one costs. Samples, except the month, the interest and the 3 payments
+export const LEND = { month: 30, interest: .02, part: .05, least: 500, missed: 3, standing: -5 };
+export const termsOf = (w) => { const m = BACKGROUNDS[w.sys.story?.state?.bg]?.mods; return { price: m?.price || 1, pay: m?.pay || 1 }; };
+export const lenderOf = (bg) => BACKGROUNDS[bg].owes || BACKGROUNDS[bg].faction || 'spc'; // without a faction: the bank of the Guild
+export function promises(bg) {
+  const B = BACKGROUNDS[bg], { pay = 1, price = 1 } = B.mods, l = [], per = (k) => `${Math.round(Math.abs(k - 1) * 100)}%`;
+  if (pay !== 1) l.push({ name: (pay > 1 ? B.strength : B.burden).name, text: pay > 1 ? `Work, quests and rewards pay you ${per(pay)} more.` : `You give away ${per(pay)} of your pay for work, quests and rewards.` });
+  if (price !== 1) l.push({ name: (price < 1 ? B.strength : B.burden).name, text: `Goods, stores, repairs and work of a yard cost you ${per(price)} ${price < 1 ? 'less' : 'more'}.${price < 1 ? ' When you sell such goods again, you give the discount back.' : ''}` });
+  if (B.debt) l.push({ name: 'Debt', text: `You owe ${B.debt.toLocaleString('en-US')} credits. The debt grows ${LEND.interest * 100}% each month. Every ${LEND.month} days the lender asks for a part of it in a port.` }); return l;
+}
 
 // ---------- the start ship as a design of the yard (the coordinator, 2026-12-24): a ship that the Yard, the walk through the ship and a refit know. It has the size, the arms and the tools of the hull that the background names, as near as the builder and the money allow
 // [sections of 12 m, parts in the order in which they take their places]. /p: a person works there. The maker of its weapons, shield, reactor and drive is the faction of the hull. The price is at most that of the Second Shift and the money of the background, so a start is no free wealth. A family has its own line: '<background>:<family>'

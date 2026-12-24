@@ -5,6 +5,7 @@
 import { save, load, check, sheet, toShip } from './ship-rules.js';
 import { build, refit, sells, prize, NEED, PRICE } from './ship-yard.js';
 import { PARTS, cls } from './parts.js';
+import { termsOf } from './backgrounds.js';
 import { MAKERS, TOP, priceOf, sayOf, familyOf } from './makers.js';
 import * as M from './yard-modules.js'; // whole modules from beaten ships
 import { welcome, room, TANK } from './game-me.js';
@@ -57,7 +58,7 @@ function quote(w, my, x, H, d, old, loan = false, use = [], built = []) {
   const m = M.plan(w, my, w.me.ship, old, d, use); if (m.why) return { ok: false, why: m.why };
   for (const bm of B.list) { if (m.take.some((q) => q.seat === bm.seat)) return { ok: false, why: 'Do not fit a saved module and a built grade on the same seat.' }; const hit = m.stay.find((q) => q.seat === bm.seat); if (hit && !hit.built) return { ok: false, why: 'A saved module occupies that seat. Remove it before building an own grade there.' }; m.marks.set(bm.seat, { maker: bm.maker, grade: bm.grade, perk: bm.perk, level: 1 }); m.stay = m.stay.filter((q) => q.seat !== bm.seat); }
   const o = { stock: m.stock, marked: m.marked, swaps: m.swaps, marks: m.marks, by: H.f, yards: YARDS[H.P.kind], level: x.ask('research', 'level', { f: H.f }) || 1, knows: known(x, H.f), gives: !loan }, q = old ? refit(old, d, o) : build(d, o); if (!q.ok) return q; if (cls(d.n * 12) > LARGEST) return { ok: false, why: 'No yard builds a ship of this length for you.' };
-  for (const id of new Set(q.fresh)) { const s = offer(w, x, id, H.f); if (!s.ok) return { ok: false, why: `${PARTS[id].name}: ${s.why}` }; } q.goods = goods(w, q.goods); for (const g in q.goods) if ((H.P.store[g] || 0) < q.goods[g]) return { ok: false, why: `The yard has too little: ${WORD[g] || g}.` }; q.credits += B.extra; q.mods = m; q.built = B.list; return q;
+  for (const id of new Set(q.fresh)) { const s = offer(w, x, id, H.f); if (!s.ok) return { ok: false, why: `${PARTS[id].name}: ${s.why}` }; } q.goods = goods(w, q.goods); for (const g in q.goods) if ((H.P.store[g] || 0) < q.goods[g]) return { ok: false, why: `The yard has too little: ${WORD[g] || g}.` }; q.credits += B.extra; if (q.credits > 0) q.credits = Math.round(q.credits * termsOf(w).price); q.mods = m; q.built = B.list; return q;
 }
 const pay = (w, x, H, q, why) => { if (q.credits > 0 && !x.pay('me', H.f, q.credits, why)) return `That costs ${q.credits} credits.`; /* money back for old parts comes when the work is done */ for (const g in q.goods) x.use(H.at, g, q.goods[g], why); return ''; };
 // class, tonnes without load, and living conditions, for the world. They follow the design

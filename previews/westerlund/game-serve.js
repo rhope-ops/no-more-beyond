@@ -10,7 +10,7 @@ import { shipRadar } from './radar-data.js';
 export const withSky = (w, s) => { const k = s.field?.content?.sight?.here.key ?? (s.place && hexAt(w, s.place)); return k && isHex(k) && s.field ? { ...s, field: { ...s.field, content: { ...s.field.content, view: skyAt(w, k, { from: k }) } } } : s; };
 let g = null, news = [];
 // what everybody in the system hears about: who took what, and what the factions think of the player. Fights far away stay out of it
-const LOUD = new Set(['place.taken', 'place.lost', 'thieves', 'visit', 'rescued', 'learned', 'treaty', 'leader.new', 'quest.done', 'crew.mood', 'deed', 'escort.left', 'escort.stays']);
+const LOUD = new Set(['place.taken', 'place.lost', 'thieves', 'visit', 'rescued', 'learned', 'treaty', 'leader.new', 'quest.done', 'crew.mood', 'deed', 'debt.ask', 'debt.missed', 'terms.pay', 'escort.left', 'escort.stays']);
 const hear = () => { g.hear = (e) => { if (LOUD.has(e.kind)) news.push(e); }; }, state = () => { const n = news.slice(-40); news = []; return { view: g.view(), news: n }; };
 const DO = {
   new: ({ seed, bg = null, family = null, sandbox = true, save = null }) => { g = create({ seed }); news = []; hear(); const a = bg ? g.act('story', 'begin', { bg, ...(family && { family }), ...(save && { save }), sandbox }) : null; return a ? { a, ...state() } : state(); },

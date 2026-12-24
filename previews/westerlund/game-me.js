@@ -1,4 +1,5 @@
 // The player: fly, meet, fight or talk, dock, repair, wait. Pure. The screen calls the acts, and reads view()
+import { termsOf } from './backgrounds.js';
 import { STYLE, HULLS, NAMES } from './intel-data.js';
 import { way, burn, cls, mass } from './game-map.js';
 import { might } from './intel.js';
@@ -41,7 +42,7 @@ export const welcome = (w, at) => { const own = w.places[at]?.kind === 'gate' ? 
 export const missing = (s) => (s.gone?.length && HULLS[s.hull] ? Math.min(.9, .7 * s.gone.length / Math.max(1, HULLS[s.hull]?.parts.filter((p) => p.kind !== 'none').length || 1)) : 0);
 // how many people a ship needs: a ship from the yards by its design, else those of the first ship
 const seats = new Map(), full = (s) => { const t = s.mods?.[0]; if (s.tags?.includes('rig:solo')) return 0; /* made for the player alone (join-crew.js): a repair sends nobody */ if (!t?.startsWith?.('W1;')) return CREW; let n = seats.get(t); if (n == null) { try { n = toShip(load(t)).crew.length; } catch { n = CREW; } if (seats.size > 50) seats.clear(); seats.set(t, n); } return n; };
-const mine = (w) => w.ships[w.me.ship], fixed = (w) => { const s = mine(w); return { credits: Math.ceil(REPAIR.credits * 4 ** cls(s) * Math.max(0, s.wear - missing(s))) + HIRE * Math.max(0, full(s) - s.crew), days: Math.ceil(REPAIR.days * Math.max(0, s.wear - missing(s))) }; };
+const mine = (w) => w.ships[w.me.ship], fixed = (w) => { const s = mine(w); return { credits: Math.ceil(termsOf(w).price * (Math.ceil(REPAIR.credits * 4 ** cls(s) * Math.max(0, s.wear - missing(s))) + HIRE * Math.max(0, full(s) - s.crew))), days: Math.ceil(REPAIR.days * Math.max(0, s.wear - missing(s))) }; };
 
 // who can meet the player here: ships of the war at a place in this hex or beside it, and pirates in the same range. Never an invented ship
 function around(w, x, hex, wide) { const out = []; for (const p in w.places) { if (w.places[p].site == null && !linked(w.places[p]) || apart(hexAt(w, p), hex) > wide) continue; for (const m of x.ask('war', 'fleets', { at: p }) || []) { if (m.f === 'xft') continue; /* the playable fight has no data for a Xenoform yet (shipdata.js), so it passes by */ const l = m.ships.filter((s) => w.ships[s]?.state === 'fit' && w.ships[s].at === p).sort((a, b) => cls(w.ships[a]) - cls(w.ships[b])); if (l.length) out.push({ ship: l[0], f: m.f, n: l.length }); } } for (const s in w.ships) { const S = w.ships[s]; if (S.own === 'pir' && S.at && S.state === 'fit' && !x.ask('pirates', 'rests', { ship: s }) && apart(hexAt(w, s), hex) <= Math.min(3, wide)) out.push({ ship: s, f: 'pir', n: 1 }); } return out; }

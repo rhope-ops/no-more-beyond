@@ -3,14 +3,14 @@
 //   acts    begin { bg, family, save }   once, for a new game        end { ok, choice, moments, ship }   the result of the mission of now (as in finish())
 //   events  story.begin { bg, faction, body, leaders } · story.mission { id, how } · story.war { a, b } · story.peace { a, b } · story.turn { to } · story.seat { faction, how, body, claim } · story.work { work, faction } · story.end { end }
 import { begin, current, waiting, options, price, finish, show, holds, fight as gets, asPlay, LINKS, mission, pair, POWERS } from './campaign.js';
-import { BACKGROUNDS, rigOf } from './backgrounds.js';
+import { BACKGROUNDS, rigOf, termsOf, lenderOf, promises, LEND } from './backgrounds.js';
 import { searchLinks } from './campaign-search.js';
 import { open } from './run.js';
 import { fresh as freshRun, read as readSave, next as nextRun } from './runsave.js';
 import { CONTENT } from './content.js';
 import { HULLS } from './intel-data.js';
 import { burn, way, cls } from './game-map.js';
-import { TANK } from './game-me.js';
+import { TANK, FIRST } from './game-me.js';
 import { SOLO, HANDS } from './join-crew.js';
 import { put, save as saved } from './ship-rules.js';
 import { HULL, size } from './join-yard.js';
@@ -86,14 +86,40 @@ function lost(w, my, x, id) {
 // the cast is not true any more: a lost ship took keys of the search back, or the search moved the home world
 const stale = (w, my) => { const m = current(my.state), home = w.sys.run?.at?.home; return !!my.cast && (!!waiting(my.state, search(w)) || (m?.act === 'home' && !!home && !!w.places[home] && my.cast.world.id !== home)); };
 
+// ---------- pay and prices of the background (termsOf in backgrounds.js). The systems that sell ask termsOf() themselves. Here: a part of each pay goes away or comes on top, and a discount on goods that are sold again goes back, so that nobody earns with a circle of trades
+const EARN = new Set(['work', 'patrol', 'quest', 'thanks', 'reward', 'supply', 'find', 'research']), purse = (w, f) => (w.money[f] == null ? null : f);
+// my.kin: { good: { kg, cr } } bought at a discount and not sold yet. What is used up is not counted any more
+const held = (w, g) => Object.values(w.ships).reduce((n, S) => n + (S.own === 'me' ? S.hold[g] || 0 : 0), 0) + Object.values(w.places).reduce((n, P) => n + (P.own === 'me' ? P.store?.[g] || 0 : 0), 0);
+const saving = (my, g, kg, have) => { const K = my?.kin?.[g]; if (!K || !(K.kg > 0) || !(kg > 0)) return { kg: 0, cr: 0, left: 0 }; const all = Math.min(K.kg, Math.max(kg, have)), rate = K.cr / K.kg, n = Math.min(kg, all); return { kg: n, cr: Math.round(rate * n), left: all - n, rate }; }; // have: what the player holds of it before the sale
+function kin(w, my, x, e) {
+  const own = w.places[e.at]?.own; if (e.saved > 0) { const K = ((my.kin ??= {})[e.good] ??= { kg: 0, cr: 0 }); K.kg += e.kg; K.cr += e.saved; return; } if (!(e.credits > 0) || !my.kin?.[e.good]) return;
+  const q = saving(my, e.good, e.kg, held(w, e.good) + e.kg), cr = Math.min(q.cr, e.credits - (e.kept || 0)); if (q.left > 0) my.kin[e.good] = { kg: q.left, cr: q.rate * q.left }; else delete my.kin[e.good]; if (cr > 0) x.pay('me', purse(w, own), cr, 'a discount goes back');
+}
+// ---------- the debt of the background. my.lender: { to, month: day of the next interest, next: day of the next request, ask: credits that they want now, until, missed, ship: the hunter, asks: what it wants }
+const fresh0 = (w, bg) => ({ to: lenderOf(bg), month: w.day + LEND.month, next: w.day + LEND.month, ask: 0, until: 0, missed: 0, ship: null, asks: 0 }), dock = (w) => { const P = w.places[mine(w)?.at]; return P?.own && P.kind !== 'gate' ? P : null; };
+const lowers = (my, n) => { const D = my.lender; my.state = { ...my.state, debt: Math.max(0, my.state.debt - n) }; if (D.ask > 0 && (D.ask = Math.max(0, D.ask - n)) === 0) D.missed = 0; };
+function lender(w, my, x) {
+  const D = my.lender ??= fresh0(w, my.state.bg), H = D.ship && w.ships[D.ship]; if (D.ship && !w.sys.me?.meet && !w.fight) { if (H?.own === D.to && H.state === 'fit') x.scrap(D.ship); D.ship = null; } // the hunter flies home when it has met the player
+  if (!(my.state.debt > 0)) { D.ask = D.missed = 0; D.month = D.next = w.day + LEND.month; return; }
+  while (w.day >= D.month) { D.month += LEND.month; my.state = { ...my.state, debt: Math.round(my.state.debt * (1 + LEND.interest)) }; }
+  if (D.ask > 0 && w.day >= D.until) { D.ask = 0; D.missed++; x.stand('me', D.to, LEND.standing, 'a payment is late'); x.say('debt.missed', { f: D.to, n: D.missed, most: LEND.missed }); }
+  if (!D.ask && w.day >= D.next && dock(w)) { D.ask = Math.min(my.state.debt, Math.max(LEND.least, Math.ceil(my.state.debt * LEND.part))); D.until = D.next = w.day + LEND.month; x.say('debt.ask', { f: D.to, credits: D.ask, until: D.until }); }
+  if (D.missed >= LEND.missed && !D.ship && !w.sys.me?.meet && !w.sys.me?.trip && !w.fight && mine(w)?.at != null && mine(w).state === 'fit') { const h = Object.keys(HULLS).filter((k) => HULLS[k].fleet === D.to && HULLS[k].cls === 0).sort()[0]; if (!h) return; D.ship = x.ship({ hull: h, own: D.to, at: mine(w).at, crew: HULLS[h].crew.length, name: 'Debt collector', tags: ['can:fight'] }) || null; D.asks = Math.min(my.state.debt, LEND.missed * Math.max(LEND.least, Math.ceil(my.state.debt * LEND.part))); if (D.ship) x.say('confront', { ship: D.ship, at: mine(w).at, asks: D.asks, foe: true }); }
+}
+
 export default {
   id: 'story', v: 1, up: {}, after: ['map', 'war', 'me', 'run', 'leaders'], every: 1,
   start: () => ({ state: null, cast: null, people: {}, gone: [], owed: [], given: [], loan: { kg: 0, had: 0 } }),
-  step(w, my, x) { if (!my.state) return; burned(w, my);
+  step(w, my, x) { if (!my.state) return; burned(w, my); lender(w, my, x);
     const S = w.sys.run?.state; if (!my.state.end && my.state.mode === 'campaign' && (S?.ended || S?.stayed)) { const end = S.ended ? 'leave' : 'stay'; my.state = { ...my.state, end, at: null, mode: end === 'stay' ? 'sandbox' : 'ended' }; my.cast = null; x.say('story.end', { end }); } // somebody ended the run without the last mission: then the story is over too
     my.owed = my.owed.filter(([f, n]) => !x.pay(f, 'me', n, 'story')); if (stale(w, my)) my.cast = null; if (!my.cast && !my.state.end) cast(w, my, x); provide(w, my, x); },
   on: { 'run.found'(w, my, x) { provide(w, my, x); },
-    trade(w, my, x, e) { if (!my.state || e.who !== 'me' || e.good !== 'nevenite' ) return; const L = my.loan, h = vaults(w); if (!(e.credits > 0)) { burned(w, my); return; } burned(w, my, h + e.kg); const q = theirs(L, h + e.kg, e.kg, e.credits), cr = Math.min(Math.floor(w.money.me || 0), q.credits); L.kg -= q.kg; L.had = h; if (cr > 0) x.pay('me', w.money[bank(my.state)] == null ? null : bank(my.state), cr, 'their nevenite'); },
+    meet(w, my, x, e) { if (my.lender?.ship && e.ship === my.lender.ship) my.lender.missed = 0; }, // it comes one time. Three more payments must be missed before the next one
+    pay(w, my, x, e) {
+      if (!my.state) return; const D = my.lender; if (D?.ship && e.from === 'me' && e.to === D.to && e.why === 'toll' && e.credits === D.asks) { lowers(my, e.credits); D.asks = 0; return; } // the hunter was paid
+      if (e.to !== 'me' || !EARN.has(e.why)) return; const n = Math.round(e.credits * (termsOf(w).pay - 1)), B = BACKGROUNDS[my.state.bg]; if (n && (n < 0 ? x.pay('me', purse(w, my.state.own), Math.min(-n, Math.floor(w.money.me || 0)), 'share') : x.pay(e.from, 'me', n, 'on top'))) x.say('terms.pay', { credits: n, name: (n < 0 ? B.burden : B.strength).name });
+    },
+    trade(w, my, x, e) { if (!my.state || e.who !== 'me') return; kin(w, my, x, e); if (e.good !== 'nevenite') return; const L = my.loan, h = vaults(w); if (!(e.credits > 0)) { burned(w, my); return; } burned(w, my, h + e.kg); const q = theirs(L, h + e.kg, e.kg, e.credits), cr = Math.min(Math.floor(w.money.me || 0), q.credits); L.kg -= q.kg; L.had = h; if (cr > 0) x.pay('me', w.money[bank(my.state)] == null ? null : bank(my.state), cr, 'their nevenite'); },
     'place.lost'(w, my, x, e) { lost(w, my, x, e.place); },
     // the leaders took the office away: from now on no text speaks to a leader
     'office.lost'(w, my, x, e) { if (my.state?.leads === e.f) my.state = { ...my.state, leads: null, set: { ...my.state.set, 'office-lost': true } }; },
@@ -104,8 +130,13 @@ export default {
       if (my.state) return { ok: false, why: 'This game has begun already.' }; if (w.sys.me?.trip || !w.me.at) return { ok: false, why: 'Finish your trip first.' }; if (!Object.hasOwn(BACKGROUNDS, bg ?? '')) return { ok: false, why: 'Choose a background.' }; if (family && !Object.hasOwn(BACKGROUNDS[bg].families || {}, family)) return { ok: false, why: 'Choose one of the four families.' }; const old = save == null ? null : readSave(JSON.stringify(save)); if (old && !old.ok) return { ok: false, why: old.why };
       const s = my.state = begin({ bg, family, save: old?.save, seed: w.seed }); if (sandbox) { s.mode = 'sandbox'; s.at = null; }
       const at = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === s.own) || w.me.at || Object.keys(w.places)[0], had = w.money.me ?? 0;
-      x.set('me', { faction: s.own }); newShip(w, my, x, s, at, true); if (w.day === 0) my.loan = { kg: vault(w), had: vaults(w) }; if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
+      x.set('me', { faction: s.own }); my.lender = fresh0(w, bg); newShip(w, my, x, s, at, true); if (w.day === 0) my.loan = { kg: vault(w), had: vaults(w) }; if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
       for (const f of F) { const d = w.sys.leaders?.C ? s.standing[f] * TEN : s.standing[f] * TEN - stands(w, f); if (d) x.stand(f, 'me', d, 'start'); } x.say('story.begin', { bg, faction: s.own, body: s.body, leaders: s.leaders, maker: s.ship.includes('/') ? s.ship.slice(0, 3) : null }); cast(w, my, x); provide(w, my, x); return { ok: true };
+    },
+    // any part of the debt, at each port
+    repay(w, my, x, { credits = Infinity } = {}) {
+      const debt = my.state?.debt || 0, D = my.lender; if (!debt || !D) return { ok: false, why: 'You have no debt.' }; if (w.sys.me?.meet) return FIRST; if (w.sys.me?.trip || !dock(w)) return { ok: false, why: 'You can pay in a port.' }; if (typeof credits !== 'number' || !(credits >= 1)) return { ok: false, why: 'How much?' };
+      const n = Math.floor(Math.min(credits, debt, w.money.me || 0)); if (!(n > 0) || !x.pay('me', purse(w, D.to), n, 'debt')) return { ok: false, why: 'You have no money.' }; lowers(my, n); if (!my.state.debt) x.stand('me', D.to, 2, 'a debt was paid'); return { ok: true, credits: -n, debt: my.state.debt };
     },
     end(w, my, x, r) {
       r ??= {};
@@ -120,13 +151,14 @@ export default {
   },
   // my?: another system can ask before this one has started
   // mode: for the run (join-run.js). After a leave it is still 'campaign', because that end is New Game+
-  asks: { lent: (w, my, { kg = 0, credits = 0 }) => (my?.state ? theirs(my.loan, vaults(w), kg, credits) : { kg: 0, credits: 0 }), // the part of the employer, before nevenite is sold
+  // lent: what a sale does not leave to the player, before it happens. credits: the part of the employer, for lent nevenite. back: a discount that goes back
+  asks: { lent: (w, my, { good = 'nevenite', kg = 0, credits = 0 }) => { if (!my?.state) return { kg: 0, credits: 0, back: 0 }; const q = good === 'nevenite' ? theirs(my.loan, vaults(w), kg, credits) : { kg: 0, credits: 0 }; return { ...q, back: Math.min(saving(my, good, kg, held(w, good)).cr, credits - q.credits) }; },
     mode: (w, my) => (!my?.state ? w.options?.mode || 'sandbox' : my.state.mode === 'campaign' || my.state.end === 'leave' ? 'campaign' : 'sandbox'), state: (w, my) => my?.state && { bg: my.state.bg, of: my.state.of, own: my.state.own, body: my.state.body, leads: my.state.leads, skills: my.state.skills, mode: my.state.mode, debt: my.state.debt }, peace: (w, my, { a, b }) => my?.state?.pairs[pair(a, b)] === 'peace',
     runSave: (w, my, q = {}, x) => { const raw = q?.save == null ? null : readSave(typeof q.save === 'string' ? q.save : JSON.stringify(q.save)), base = raw?.ok ? raw.save : freshRun(), ended = !!x?.ask('run', 'ended', {}) || my?.state?.end === 'leave'; if (!ended) return base; const campaign = !!x?.ask('run', 'campaign', {}) || my?.state?.end === 'leave', pts = Number.isFinite(q?.points) ? q.points : (x?.ask('crew', 'points', {}) ?? 0) + Math.max(my?.state?.points || 0, base.points || 0); return nextRun(base, { points: pts, unlocked: Array.isArray(q?.unlocked) ? q.unlocked : [], campaign }); } },
   fight(w, my, x, setup) { if (my.state) setup.story = gets(fresh(w, my.state)); }, // { wit, orders, hull, crew, strength }: for the side of the player
   view(w, my) {
     const s = my.state; if (!s) return { begin: Object.entries(BACKGROUNDS).map(([id, b]) => ({ id, faction: b.faction, name: b.name, who: b.who, reason: b.reason, strength: b.strength, burden: b.burden, families: b.families ? Object.keys(b.families) : null })) };
-    const m = current(s), base = { bg: s.bg, name: BACKGROUNDS[s.bg]?.name || s.bg, mode: s.mode, faction: s.of, leads: s.leads, claim: s.claim, debt: s.debt, end: s.end, fuel: my.loan.kg >= 1 ? { kg: Math.floor(my.loan.kg), why: 'This nevenite belongs to your employer. It is for the way. What is left goes back, and what you sell of it, they take.' } : null }; const waits = waiting(s, search(w)); if (!m || waits || !my.cast) return { ...base, mission: null, waits }; const f = fresh(w, s), t = (y) => words(w, my, y);
+    const m = current(s), base = { bg: s.bg, name: BACKGROUNDS[s.bg]?.name || s.bg, mode: s.mode, faction: s.of, leads: s.leads, claim: s.claim, debt: s.debt, terms: promises(s.bg), lender: s.debt > 0 && my.lender ? { who: my.lender.to, ask: my.lender.ask, until: my.lender.until, missed: my.lender.missed, most: LEND.missed } : null, end: s.end, fuel: my.loan.kg >= 1 ? { kg: Math.floor(my.loan.kg), why: 'This nevenite belongs to your employer. It is for the way. What is left goes back, and what you sell of it, they take.' } : null }; const waits = waiting(s, search(w)); if (!m || waits || !my.cast) return { ...base, mission: null, waits }; const f = fresh(w, s), t = (y) => words(w, my, y);
     return { ...base, mission: { id: m.id, title: t(m.title), place: m.place, at: site(w, my, m), goal: m.goal || null, lost: Object.keys(my.cast).filter((k) => my.cast[k].lost), also: (m.also || []).filter(([c]) => holds(f, c)).map(([, y]) => t(y)), steps: m.steps.map((q) => ({ do: q.do, text: t(q.text), who: m.needs[q.role].startsWith('model:@') ? my.cast[q.role].name : null })), options: options(f).map((o) => { const c = price(f, o.i); return { ...o, text: t(o.text), why: t(o.why), cost: { ...c, ...(c.bond && { bond: my.cast[c.bond].name }) } }; }), battle: m.moments ? m.moments.filter((q) => !q.only || q.only === s.bg).map((q) => q.moment) : null, play: asPlay(m, f) } };
   },
 };

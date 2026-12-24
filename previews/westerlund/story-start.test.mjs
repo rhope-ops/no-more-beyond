@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js';
 import { TABS, said } from './game-panels.js';
-import { BACKGROUNDS } from './backgrounds.js';
+import { readFileSync } from 'node:fs'; import { BACKGROUNDS, promises } from './backgrounds.js'; import { WAGE } from './game-me.js';
 import { SYSTEMS } from './game-systems.js'; import { looks } from './game-core.js'; import { Battle } from './battle.js'; import { fighter } from './play-world.js';
 import { load as design } from './ship-rules.js'; import { bill } from './ship-yard.js'; import { FIRST } from './join-yard.js'; import { PARTS } from './parts.js'; import { CONTENT } from './content.js';
 
@@ -54,4 +54,25 @@ test('the first ship of each background makes one jump by a gate and feeds its c
   let gates = 0; for (const q of STARTS) { const name = `${q.bg} ${q.family || ''}`, g = begin(q.bg, q), s = g.w.me.ship, n = g.w.ships[s].crew, ways = Object.entries(g.view().me.ways).filter(([, w]) => w.can), to = (ways.find(([, w]) => w.gates > 0) || ways[0])?.[0]; assert.ok(to, `${name} has no way`); gates += ways.some(([, w]) => w.gates > 0); assert.ok(g.act('me', 'go', { to, toll: true }).ok, name);
     for (let i = 0; i < 200 && g.w.ships[s].at !== to; i++) { if (g.w.fight) g.end({ won: null }); g.w.sys.me.meet = null; const v = g.view(); if (v.life?.ask) g.act('life', 'choose', { do: v.life.ask.choices.find((k) => k.ok).do }); else if (v.me.gate) g.act('me', 'gate', { how: 'pay' }); else if (v.me.trip) g.act('me', 'on'); else g.days(1); } assert.equal(g.w.ships[s]?.at, to, `${name} did not arrive`); assert.deepEqual(g.view().supply.empty, [], name); assert.equal(g.w.ships[s].crew, n, name); }
   assert.ok(gates > 12, `${gates} ways with a gate`);
+});
+// ---------- what the start screen promises works (the coordinator, 2026-12-24): prices, pay and debt
+const rich = (g, n = 1e6) => { g.x('test').pay(null, 'me', n - g.w.money.me, 'test'); g.drain(); return g; };
+test('prices and pay of the background work in both modes, and a discount makes no endless profit', () => {
+  for (const sandbox of [true, false]) for (const bg of ['gfd.heir', 'spc.born', 'nmb.pilot', 'uic.leaver']) {
+    const g = rich(begin(bg, { sandbox })), m = BACKGROUNDS[bg].mods, at = g.w.me.at, list = g.ask('trade', 'quote', { at, good: 'parts', kg: 1000 }), was = g.w.money.me, a = g.act('trade', 'buy', { good: 'parts', kg: 1000 }); assert.ok(a.ok, a.why); assert.equal(was - g.w.money.me, Math.ceil(list * (m.price || 1)), `${bg}: a load for ${list}`); assert.equal(-a.credits, was - g.w.money.me);
+    const n = g.w.money.me; assert.ok(g.act('me', 'work').ok); g.w.sys.me.meet = null; assert.equal(g.w.money.me - n, WAGE * (m.pay || 1), `${bg}: pay for work`); assert.ok(g.balance() < 1e-9); }
+  const g = rich(begin('spc.born')), was = g.w.money.me; for (const good of ['parts', 'plate', 'nevenite']) for (let i = 0; i < 40; i++) { const b = g.act('trade', 'buy', { good, kg: 300 }); if (!b.ok) break; const n = g.w.money.me, a = g.act('trade', 'sell', { good, kg: 300 }); if (!a.ok) { assert.match(a.why, /enough of it today/); break; } assert.equal(g.w.money.me, n + a.credits, 'the answer says what the player got'); } assert.ok(g.w.money.me <= was, `${g.w.money.me - was} credits from a circle`);
+});
+test('the debt grows 2% a month, the lender asks in a port, a missed payment costs standing, and only the third one brings a hunter', () => {
+  const g = rich(begin('none.trader'), 1000), start = 140000, seen = []; g.hear = (e) => { if (['debt.ask', 'debt.missed'].includes(e.kind)) seen.push(e); }; const S = () => g.w.sys.story, stand = () => g.view().me.standing.spc.n; let hunter = null; const first = stand();
+  for (let d = 1; d <= 140 && !hunter; d++) { if (g.w.fight) g.end({ won: null }); const M = g.w.sys.me.meet; if (M && M.ship === S().lender.ship) { hunter = { day: g.w.day, meet: { ...M } }; break; } g.w.sys.me.meet = null; g.days(1); if (g.w.day === 31) assert.equal(S().state.debt, start * 1.02); }
+  assert.equal(seen.filter((e) => e.kind === 'debt.missed').length, 3); assert.ok(hunter && hunter.day >= 120, JSON.stringify(hunter)); assert.equal(hunter.meet.foe, true); assert.ok(stand() < first - 5, `standing ${first} and then ${stand()}`); assert.ok(g.balance() < 1e-9); const debt = S().state.debt; rich(g, 1e5); assert.ok(g.act('me', 'pay').ok); assert.equal(S().state.debt, debt - hunter.meet.asks); const ship = S().lender.ship; g.w.sys.me.meet = null; g.days(1); assert.ok(!g.w.ships[ship], 'the hunter flies home'); open(g.save());
+});
+test('who pays is left alone: any part at a port, and the Ship tab shows the debt with its buttons', () => {
+  const g = rich(begin('spc.pod')), S = () => g.w.sys.story; assert.match(text(g, 'ship'), /You owe Spacers Guild 15,000 credits/i); let a = g.act('story', 'repay', { credits: 1234 }); assert.ok(a.ok, a.why); assert.equal(S().state.debt, 15000 - 1234);
+  for (let i = 0; i < 6; i++) { idle(g, 31); if (S().lender.ask) assert.ok(g.act('story', 'repay', { credits: S().lender.ask }).ok); assert.equal(S().lender.missed, 0); assert.equal(S().lender.ship, null); } a = g.act('story', 'repay'); assert.ok(a.ok); assert.equal(S().state.debt, 0); assert.equal(g.view().story.lender, null); assert.equal(g.act('story', 'repay').ok, false); assert.ok(g.balance() < 1e-9);
+});
+test('the start screen names only what has a system: each promise is about prices, pay or the debt', () => {
+  for (const bg in BACKGROUNDS) { const B = BACKGROUNDS[bg], l = promises(bg), names = l.map((q) => q.name), { pay = 1, price = 1 } = B.mods; assert.equal(l.length, (pay !== 1) + (price !== 1) + (B.debt > 0), bg); assert.equal(names.includes(B.strength.name), pay > 1 || price < 1, bg); assert.equal(names.includes(B.burden.name), pay < 1 || price > 1, bg); }
+  const page = readFileSync(new URL('./game.js', import.meta.url), 'utf8'); assert.ok(!/B\.(strength|burden)/.test(page) && page.includes('promises(bg)'));
 });
