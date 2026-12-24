@@ -53,6 +53,7 @@ else {
     const s = st.shields[2], l = lines[0], end = V(l[3], l[4], l[5]), unit = end.clone().applyMatrix4(s.m.matrixWorld.clone().invert()).divide(s.r), part = V(AT[2][0] + 40, 0, AT[2][1]);
     assert.ok(Math.abs(unit.length() - 1) < 1e-6, `${unit.length()} of the shield`); assert.ok(end.distanceTo(part) < 345, `${end.distanceTo(part)} m from the part`); assert.ok(end.distanceTo(V(l[0], l[1], l[2])) < part.distanceTo(V(l[0], l[1], l[2])));
     assert.equal(s.hits.filter((h) => h.t === 10).length, 1); st.draw(10.3, 1); assert.equal(s.hits.filter((h) => h.t > 0).length, 1); st.draw(11.2, 1); assert.equal(s.hits.filter((h) => h.t > 0).length, 2); // one flash a second
+    b.sides[0].guns[0].litOn = 1; st.draw(11.3, 1); assert.equal(st.shields[1].hits.filter((h) => h.t === 11.3).length, 1); b.sides[0].guns[0].litOn = 2; // a new target flashes at once
     b.sides[2].on = false; st.draw(12, 1); near({ x: lines[0][3], z: lines[0][5] }, 2); assert.ok(V(lines[0][3], lines[0][4], lines[0][5]).distanceTo(part) < .01);
     b.sides[2].end = { gone: true }; st.draw(13, 1); assert.equal(lines.length, 0);
   });
