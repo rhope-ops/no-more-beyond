@@ -6,14 +6,14 @@ import { LAW } from './law-data.js';
 import { NAMES } from './intel-data.js';
 import { rel } from './game-core.js';
 import { gather } from './play-world.js';
-import { end } from './pirates.js';
+import { end, HELD } from './pirates.js';
 import { way } from './game-map.js';
 
 export const DEALS = {
   denAge: 60, maxDensPerSystem: 3, findShare: .3, fenceMin: .42, fenceMax: .6,
   protectDays: 60, protectCost: 4000, baitRange: 6, baitDays: 10,
   badRobberies: 3, badChanceMin: .2, badChanceMax: .6, quietChance: .02,
-  escortCost: 1500, escortWarnRate: .85, escortTurnBase: .15, ransomDays: 60,
+  escortCost: 1500, escortWarnRate: .85, escortTurnBase: .15,
   wishReward: 3500, sellDenBase: 6000,
 };
 const FS = Object.keys(LAW), no = (why) => ({ ok: false, why }), clip = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -24,7 +24,7 @@ export const freshDeals = () => ({
   protect: {},   // protect[groupId] = { until, informed }
   bait: null,    // { hex, good, kg, until, by }
   escort: null,  // { group, until, warn, turned, days }
-  ransoms: [],   // [{ id, group, faction, people, cr, until, carried }]
+  ransoms: [],   // [{ id, group, faction, people, cr, until: the last day on which they are held, own: the own group of the player took them, carried, force }]
   amnesties: [], // [{ id, group, faction, offered }]
   wishes: [],    // [{ id, group, kind, resolved }]
   policy: { prey: 'any', captives: 'ransom', rep: 0, witnesses: 0 }, // player pirate group
@@ -91,12 +91,29 @@ export function syncRansoms(w, my) {
       const id = `rs_${g.id}_${h.day}_${h.f}`;
       live.add(id);
       if (D.ransoms.some((q) => q.id === id)) continue;
-      D.ransoms.push({ id, group: g.id, faction: h.f, people: h.n, cr: h.n * 1500, until: h.day + DEALS.ransomDays, carried: false });
+      D.ransoms.push({ id, group: g.id, faction: h.f, people: h.n, cr: h.n * 1500, until: h.day + HELD - 1, carried: false, own: my.me?.group === g.id });
       if (D.ransoms.length > 40) D.ransoms.shift();
     }
   }
   D.ransoms = D.ransoms.filter((r) => w.day <= r.until && (!String(r.id).startsWith('rs_') || live.has(r.id)));
 }
+// the people of a ransom are free: they leave the group. Nobody thanks the player for people whom the own group of the player took
+export const RANSOM_THANKS = { pay: 5, carry: 4, force: 4 };
+const holder = (my, r) => my.P.groups.find((q) => q.id === r.group && !q.over);
+function release(my, x, r, how) {
+  const D = ensureDeals(my), g = holder(my, r), i = g?.held?.findIndex((h) => h.f === r.faction && h.n === r.people && (!String(r.id).startsWith('rs_') || r.id === `rs_${g.id}_${h.day}_${h.f}`)) ?? -1;
+  if (i >= 0) g.held.splice(i, 1); D.ransoms = D.ransoms.filter((q) => q.id !== r.id);
+  if (!r.own && my.me.group !== r.group) x.stand('me', r.faction, RANSOM_THANKS[how], `${how === 'pay' ? 'paid a ransom' : how === 'carry' ? 'brought a ransom' : 'freed captives by force'}`);
+}
+const beside = (w, g) => { const at = w.ships[w.me.ship]?.at, hx = at && hexAt(w, w.me.ship); return !hx || !g ? [] : g.ships.map((s) => s.id).filter((s) => w.ships[s]?.state === 'fit' && w.ships[s].at != null && hexAt(w, s) === hx); };
+// the player carries the money of a faction: it changes hands where the group is, on the day when the player is there too
+export function deliver(w, my, x) {
+  const D = my.deals; let n = 0; if (!D) return n;
+  for (const r of D.ransoms.filter((q) => q.carried && w.day <= q.until)) { const g = holder(my, r); if (!beside(w, g).length || !x.pay(r.faction, 'pir', r.cr, 'ransom')) continue; g.cr += r.cr; release(my, x, r, 'carry'); x.stop('ransom'); n++; }
+  return n;
+}
+// the end of a fight by hand: who won against the group that holds the people has them
+export function rescued(w, my, x, won) { const D = my.deals; if (!D) return; for (const r of D.ransoms.filter((q) => q.force)) { delete r.force; if (won) release(my, x, r, 'force'); } }
 // step dens, protection, bait, escort, ransoms (called every 5 days or on demand)
 export function stepDeals(w, my, x) {
   const D = ensureDeals(my);
@@ -280,24 +297,27 @@ export const dealActs = {
     return { ok: true, credits: -cost, warn, far, said: `${warn ? 'They accept, though their leader eyes your hold closely.' : 'They accept.'} ${far ? `They need ${far} ${far === 1 ? 'day' : 'days'} to reach you.` : 'They fly beside you now.'}` };
   },
   ransom(w, my, x, { id, how = 'pay' } = {}) {
-    const D = ensureDeals(my), r = D.ransoms.find((q) => q.id === id) || D.ransoms[0];
+    const D = ensureDeals(my), r = D.ransoms.find((q) => q.id === id && w.day <= q.until);
     if (!r) return no('No captives wait for ransom.');
     if (!['pay', 'force', 'carry'].includes(how)) return no('Choose pay, force, or carry.');
+    const g = holder(my, r);
     if (how === 'pay') {
       if (!x.pay('me', 'pir', r.cr, 'ransom')) return no(`Ransom costs ${r.cr} credits.`);
-      x.stand('me', r.faction, 5, 'paid captive ransom');
-    } else if (how === 'carry') {
-      r.carried = true;
-      return { ok: true, said: 'You carry the faction ransom toward the group.' };
-    } else {
-      const g = my.P.groups.find((q) => q.id === r.group && !q.over);
-      if (g && (!w.me.ship || !w.ships[w.me.ship]?.at || hexAt(w, w.me.ship) !== hexAt(w, g.at))) return no('Fly to the pirate group before freeing captives by force.');
-      x.stand('me', r.faction, 4, 'freed captives by force');
+      if (g) g.cr += r.cr; release(my, x, r, 'pay');
+      return { ok: true, freed: r.people, said: 'You paid the ransom and freed the captives.' };
     }
-    const g = my.P.groups.find((q) => q.id === r.group && !q.over);
-    if (g?.held?.length) { const idx = g.held.findIndex((h) => h.f === r.faction && h.n === r.people); if (idx >= 0) g.held.splice(idx, 1); }
-    D.ransoms = D.ransoms.filter((q) => q.id !== r.id);
-    return { ok: true, freed: r.people, said: how === 'pay' ? 'You paid the ransom and freed the captives.' : 'You forced the captives free.' };
+    if (!g) return no('The group that held them is gone.');
+    if (how === 'carry') {
+      if (r.carried) return no('You carry this ransom already. Fly to the group.');
+      if ((w.money[r.faction] || 0) < r.cr) return no('Their faction does not have the money.');
+      r.carried = true; const done = deliver(w, my, x);
+      return { ok: true, ...(done && { freed: r.people }), said: done ? 'You handed over the money. The captives are free.' : `You carry the ransom of ${whoName(r.faction)}. Bring it to the group by day ${r.until}.` };
+    }
+    if (g.id === my.me.group) return no('It is your own group. Leave it first.');
+    const foes = beside(w, g); if (!foes.length) return no('Fly to the pirate group before freeing captives by force.');
+    r.force = true;
+    if (!x.fight({ ...gather(w, [[w.me.ship], foes], w.ships[w.me.ship].at), why: 'ransom' })) { delete r.force; return no('Cannot start the fight here.'); }
+    return { ok: true, fight: true, said: 'They do not give them up. You must fight.' };
   },
   amnesty(w, my, x, { group, faction, how = 'true' } = {}) {
     const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over);
@@ -378,5 +398,5 @@ export function dealsView(w, my) {
   const dens = Object.entries(D.dens).filter(([, d]) => d.known).map(([group, d]) => ({ group, hex: d.hex, sold: d.sold }));
   const protect = Object.entries(D.protect).filter(([, p]) => p.until >= w.day).map(([group, p]) => ({ group, until: p.until }));
   const escort = D.escort ? { group: D.escort.group, until: D.escort.until, warn: !!D.escort.warn } : null;
-  return { hot, dens, protect, bait: D.bait ? { hex: D.bait.hex, good: D.bait.good, until: D.bait.until } : null, escort, ransoms: D.ransoms.map((r) => ({ id: r.id, faction: r.faction, people: r.people, cr: r.cr, until: r.until })), policy: { prey: D.policy.prey, captives: D.policy.captives, rep: D.policy.rep } };
+  return { hot, dens, protect, bait: D.bait ? { hex: D.bait.hex, good: D.bait.good, until: D.bait.until } : null, escort, ransoms: D.ransoms.filter((r) => w.day <= r.until).map((r) => { const g = holder(my, r); return { id: r.id, faction: r.faction, people: r.people, cr: r.cr, until: r.until, at: g ? g.to ?? g.at : null, carried: !!r.carried, here: !!beside(w, g).length }; }), policy: { prey: D.policy.prey, captives: D.policy.captives, rep: D.policy.rep } };
 }

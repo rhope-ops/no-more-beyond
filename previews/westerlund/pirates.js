@@ -99,7 +99,8 @@ export function rob(P, W, L, g, load, { demand = true, must = false } = {}) {
   return done({ how: 'robbed', worth: got, dead, took, ...(capPol && { captives: capPol }) });
 }
 // people who are held are sold back to their own faction, or let go. They are never goods
-function captives(P, W, g) { for (const h of [...g.held]) { if (P.day - h.day < 12) continue; g.held.splice(g.held.indexOf(h), 1); const cr = W.ransom(h.f, h.n * 1500); g.cr += cr; say(P, cr ? 'ransom' : 'let people go', { g: g.id, f: h.f, n: h.n }); } }
+export const HELD = 12; // days from the robbery until they are sold back or let go, also when the group is on its way
+function captives(P, W, g) { for (const h of [...g.held]) { if (P.day - h.day < HELD) continue; g.held.splice(g.held.indexOf(h), 1); const cr = W.ransom(h.f, h.n * 1500); g.cr += cr; say(P, cr ? 'ransom' : 'let people go', { g: g.id, f: h.f, n: h.n }); } }
 
 // ---- somebody found them. Most of them run; a few worn ships do not fight a fleet
 function chase(P, W, L, g, F) {
@@ -116,10 +117,10 @@ const hunts = (P, L, F, g) => F.f !== 'xft' && !(g.hired?.by === F.f) && (reward
 function live(P, W, L, g) {
   const r = roll(P, 'day', g.id), c = lead(g); if (g.hired && g.hired.until <= P.day) { g.hired = null; say(P, 'hire over', { g: g.id }); } if (g.food > 0) g.food--; else g.empty++;
   if ((P.day - g.born) % 10 === 9) for (const s of g.ships) W.harm(s, AGE.each * 10);
-  if (g.talk) return; // they talk with the player: the group stays where it is
+  captives(P, W, g); if (g.talk) return; // they talk with the player: the group stays where it is
   if (g.to != null) { if (g.until > P.day) return; g.at = g.to; g.to = null; } const here = W.sites[g.at], quiet = g.lie > P.day && here.hide > 0;
   if (!here.calm) for (const F of W.fleets()) if (F.at === g.at && F.ships.length && hunts(P, L, F, g) && W.sees(F, g, quiet)) { chase(P, W, L, g, F); return; }
-  captives(P, W, g); if (home(P, W, L, g, r)) return; if (quarrel(P, W, g, r)) return;
+  if (home(P, W, L, g, r)) return; if (quarrel(P, W, g, r)) return;
   if (port(W, g.at) && (g.food < FOOD.full * .6 && g.cr > daily(g) || buys(W, g.at, g.hold) > 0)) shop(P, W, g);
   if (g.boss || g.hired && g.order) return command(P, W, L, g); // the player leads or pays: they do what they are told
   if (port(W, g.at)) for (const s of [...g.ships]) if (W.worn(s) > AGE.scrap) { const cr = part(P, W, g, s, 'scrap', { end: 'scrap' }); g.cr += cr; say(P, 'ship too old', { g: g.id }); if (!g.ships.length) return; }

@@ -32,6 +32,7 @@ function scenes() {
   { const g = port(10), s = x(g).ship({ hull: 'exu-P-role1', own: 'exu', at: g.w.me.at, crew: 4 }); x(g).harm(s, .9); g.w.sys.me.meet = { ship: s, f: 'exu', n: 1, foe: false, yields: true, at: g.w.me.at }; add('yields', g); }
   { const g = create({ seed: 11, options: { kilo: { exu: { stage: 3, done: .4 } } } }); g.days(10); if (g.w.fight) g.auto(); g.w.sys.me.meet = null; const k = Object.keys(g.w.sys.kilo.ks)[0]; if (k) { g.w.sys.kilo.notes[k] = 1; g.w.sys.kilo.leads.push({ id: k, n: 1, at: g.w.me.at, sure: .5, day: g.w.day, state: 'new' }); add('kilo', g); } }
   { const g = port(12), C = g.w.sys.leaders.C, H = g.w.sys.war.home; C.great = { scars: {}, last: {}, lastSys: {}, lastAll: g.w.day, plans: { y1: { id: 'c1', f: 'exu', foe: 'gfd', aim: H.gfd, rally: H.exu, sys: 'y1', allies: [], stage: 'muster', day: g.w.day, march: g.w.day + 60, sure: .7, seen: ['me'], aimKnown: ['me'], answer: null } }, n: 1, count: 1 }; x(g).make(g.w.me.ship, 'supplies', 2000); add('campaign', g); }
+  { const g = create({ seed: 1 }), s = x(g).ship({ hull: 'exu-P-role1', own: 'exu', at: g.w.me.at, crew: 0 }); x(g).lose(s, 'a test'); g.drain(); x(g).make(g.w.me.ship, 'nevenite', 5000); g.w.sys.me.meet = null; for (const to of Object.keys(g.w.places)) if (g.act('salvage', 'tow', { ship: s, to }).ok) break; for (let k = 0; k < 9 && !g.w.me.at; k++) g.day(); g.w.sys.me.meet = null; add('tow', g); }
   return L;
 }
 test('every order of a joined system has a control on the page, or a reason why not', () => {
