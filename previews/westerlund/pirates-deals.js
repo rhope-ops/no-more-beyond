@@ -6,7 +6,7 @@ import { LAW } from './law-data.js';
 import { NAMES } from './intel-data.js';
 import { rel } from './game-core.js';
 import { gather } from './play-world.js';
-import { end, HELD } from './pirates.js';
+import { end, HELD, split, fate } from './pirates.js';
 import { way } from './game-map.js';
 
 export const DEALS = {
@@ -20,7 +20,7 @@ const FS = Object.keys(LAW), no = (why) => ({ ok: false, why }), clip = (n, a, b
 const whoName = (f) => NAMES[f] || (f === 'pir' ? 'Pirates' : f === 'free' ? 'Free port' : f);
 export const freshDeals = () => ({
   hot: {},       // hot[ship][good][owner] = kg
-  dens: {},      // dens[groupId] = { ship, hex, known: false, sold: false, day }
+  dens: {},      // dens[groupId] = { ship, hex, known: false, sold: false, day }. The store ship is one of the ships of the group. It is a group of its own with one ship ({ store: groupId }) that hides in the hex, so nothing is made out of nothing and it is no part of the ships that fly
   protect: {},   // protect[groupId] = { until, informed }
   bait: null,    // { hex, good, kg, until, by }
   escort: null,  // { group, until, warn, turned, days }
@@ -114,35 +114,34 @@ export function deliver(w, my, x) {
 }
 // the end of a fight by hand: who won against the group that holds the people has them
 export function rescued(w, my, x, won) { const D = my.deals; if (!D) return; for (const r of D.ransoms.filter((q) => q.force)) { delete r.force; if (won) release(my, x, r, 'force'); } }
+// the store ship is without its group (or its place is sold): it is an ordinary ship of pirates again
+const loose = (w, q) => { delete q.store; q.hired = null; q.order = null; q.empty = 0; q.born = w.day; };
+// dens that are still there. A group that joined another one brings its den along, when the other has none. When a group ends, its store ship goes its own way
+export function keepDens(w, my) {
+  const D = ensureDeals(my);
+  for (const gid of Object.keys(D.dens)) {
+    const d = D.dens[gid], q = my.P.groups.find((k) => !k.over && k.store === gid && k.ships.some((s) => s.id === d.ship)); if (!q || w.ships[d.ship]?.own !== 'pir') { delete D.dens[gid]; continue; }
+    if (my.P.groups.some((k) => k.id === gid && !k.over)) continue; const to = fate(my.P, gid), into = to.how ? null : my.P.groups.find((k) => k.id === to.id && !k.over); delete D.dens[gid];
+    if (into && !into.den && !D.dens[into.id]) { into.den = d.ship; q.store = into.id; q.hired = { by: into.id, until: 1e9 }; D.dens[into.id] = d; } else loose(w, q);
+  }
+  for (const q of my.P.groups) if (q.store && D.dens[q.store]?.ship !== q.ships[0]?.id) loose(w, q);
+}
 // step dens, protection, bait, escort, ransoms (called every 5 days or on demand)
-export function stepDeals(w, my, x) {
+export function stepDeals(w, my, x, W = null) {
   const D = ensureDeals(my);
   D.robLog = D.robLog.filter((r) => w.day - r.day <= 100).slice(-60);
   for (const gid in D.protect) if (D.protect[gid].until < w.day) delete D.protect[gid];
   syncRansoms(w, my);
-  // keep dens valid; allow living groups >= 60 days old to pick a den (max 3 per star system)
-  const perSys = {};
-  for (const gid in D.dens) {
-    const d = D.dens[gid], g = my.P.groups.find((q) => q.id === gid && !q.over);
-    if (!g || !w.ships[d.ship] || w.ships[d.ship].own !== 'pir') { delete D.dens[gid]; continue; }
-    const y = parse(d.hex).y;
-    perSys[y] = (perSys[y] || 0) + 1;
-  }
-  for (const g of my.P.groups) {
-    if (g.over || D.dens[g.id] || g.ships.length < 2) continue;
-    const age = w.day - (g.born ?? 0);
-    if (age < DEALS.denAge) continue;
-    const hx = hexAt(w, g.at); if (!hx) continue;
-    const y = parse(hx).y;
-    if ((perSys[y] || 0) >= DEALS.maxDensPerSystem) continue;
-    const lair = my.lairs.find((k) => parse(k).y === y) || hx;
-    const worst = [...g.ships].sort((a, b) => (w.ships[a.id]?.wear || 0) < (w.ships[b.id]?.wear || 0) ? 1 : -1)[0];
-    if (!worst || !w.ships[worst.id]) continue;
-    const storeId = x.ship({ hull: w.ships[worst.id].hull, own: 'pir', at: lair, crew: 0, state: 'fit', tags: ['den:store'], name: 'Pirate store ship' });
-    if (!storeId) continue;
-    D.dens[g.id] = { ship: storeId, hex: lair, known: false, sold: false, day: w.day };
-    g.den = storeId;
-    perSys[y] = (perSys[y] || 0) + 1;
+  keepDens(w, my);
+  // a group that lives long leaves its worst ship in a hiding place that is free: one time
+  const perSys = {}; for (const gid in D.dens) { const y = parse(D.dens[gid].hex).y; perSys[y] = (perSys[y] || 0) + 1; }
+  for (const g of W ? [...my.P.groups] : []) {
+    if (g.over || g.den || g.store || g.hired || g.boss || g.talk || g.to != null || g.ships.length < 2 || w.day - (g.born ?? 0) < DEALS.denAge) continue;
+    const hx = hexAt(w, g.at); if (!hx) continue; const y = parse(hx).y; if ((perSys[y] || 0) >= DEALS.maxDensPerSystem) continue;
+    const worst = [...g.ships].filter((s) => w.ships[s.id]?.state === 'fit' && w.ships[s.id].at === g.at).sort((a, b) => (w.ships[b.id].wear || 0) - (w.ships[a.id].wear || 0) || (a.id < b.id ? -1 : 1))[0]; if (!worst) continue;
+    const used = new Set(Object.values(D.dens).map((d) => d.hex)), l = my.lairs.filter((k) => parse(k).y === y && !used.has(k)).map((k) => [k, k === hx ? { days: 1 } : way(w, w.ships[worst.id], k)]).filter(([, q]) => !q.no).sort((a, b) => a[1].days - b[1].days || (a[0] < b[0] ? -1 : 1)); if (!l.length) continue;
+    const [lair, road] = l[0], q = split(my.P, W, g, worst); q.store = g.id; q.hired = { by: g.id, until: 1e9 }; q.order = { do: 'hide', site: lair }; q.to = lair; q.until = w.day + Math.max(1, road.days); g.den = worst.id;
+    D.dens[g.id] = { ship: worst.id, hex: lair, known: false, sold: false, day: w.day }; perSys[y] = (perSys[y] || 0) + 1;
   }
   // bait check
   if (D.bait) {
@@ -151,7 +150,7 @@ export function stepDeals(w, my, x) {
       const robs = recentRobberies(D, w, D.bait.hex), bad = robs >= DEALS.badRobberies;
       const p = bad ? clip(DEALS.badChanceMin + robs * .05, DEALS.badChanceMin, DEALS.badChanceMax) : DEALS.quietChance;
       if (x.r('bait') < p) {
-        const g = my.P.groups.find((q) => !q.over && q.id !== my.me.group && hexAt(w, q.at) && apart(hexAt(w, q.at), D.bait.hex) <= DEALS.baitRange);
+        const g = my.P.groups.find((q) => !q.over && !q.store && q.id !== my.me.group && hexAt(w, q.at) && apart(hexAt(w, q.at), D.bait.hex) <= DEALS.baitRange);
         if (g) {
           g.to = D.bait.hex; g.until = w.day + 1;
           x.say('confront', { ship: g.ships[0]?.id || g.lead, at: D.bait.hex, asks: Math.round((D.bait.kg || 1e4) * (BASE[D.bait.good] || .1) * .3) });
@@ -235,16 +234,16 @@ export const dealActs = {
       d.sold = true;
       if (paid > 0) x.pay(buyer, 'me', paid, 'den tip');
       x.stand('me', buyer, 5, 'sold pirate den location');
-      delete D.dens[group];
+      delete D.dens[group]; keepDens(w, my); // they move away
       return { ok: true, credits: paid, said: `Sold den coordinates to ${whoName(buyer)} for ${paid} credits.` };
     }
     if (!S.at || hexAt(w, w.me.ship) !== d.hex) return no('Fly to the den hex first.');
     if (how === 'take') {
       const denShip = w.ships[d.ship];
-      if (!denShip || denShip.state === 'wreck') { delete D.dens[group]; return no('The den ship is gone.'); }
-      if (denShip.at !== d.hex) return no('The den ship is not here.');
+      if (!denShip || denShip.state === 'wreck' || denShip.own !== 'pir') { delete D.dens[group]; return no('The den ship is gone.'); }
+      if (hexAt(w, d.ship) !== d.hex) return no('The den ship is not here.');
       const g = my.P.groups.find((q) => q.id === group && !q.over);
-      const guards = (g?.ships || []).map((q) => q.id).filter((id) => id !== d.ship && w.ships[id]?.state === 'fit');
+      const guards = beside(w, g); // only who is here can defend it
       const foes = guards.length ? guards : [d.ship];
       if (!x.fight({ ...gather(w, [[w.me.ship], foes], d.hex), why: 'den' })) return no('Cannot start the fight here.');
       d.taking = true;
@@ -284,7 +283,7 @@ export const dealActs = {
     return { ok: true, days: n, bad, chance: bad ? clip(DEALS.badChanceMin + robs * .05, DEALS.badChanceMin, DEALS.badChanceMax) : DEALS.quietChance, said: bad ? 'This lane sees heavy raiding. You wait with your hold open.' : 'This lane is quiet. Few raiders pass here.' };
   },
   escort(w, my, x, { group, days = 10 } = {}) {
-    const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over && q.id !== my.me.group);
+    const D = ensureDeals(my), g = my.P.groups.find((q) => q.id === group && !q.over && !q.store && q.id !== my.me.group);
     if (!g) return no('No such pirate group can escort you.');
     const cost = DEALS.escortCost;
     if (!x.pay('me', 'pir', cost, 'escort')) return no(`Escort costs ${cost} credits.`);
