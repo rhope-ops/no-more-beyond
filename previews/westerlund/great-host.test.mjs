@@ -202,3 +202,10 @@ test('ID: with two campaigns of one faction the player joins the one of the butt
   const def = g.act('leaders', 'join', { side: 'gfd', id: 'c7' }); assert.ok(def.ok, def.why); assert.equal(def.id, 'c7'); assert.equal(def.role, 'defend'); assert.equal(g.w.sys.war.joined.id, 'c7'); assert.ok(g.act('leaders', 'leave').ok);
   for (const q of [{ side: 'jsn', id: 'c7' }, { side: 'gfd', id: 'c99' }]) assert.equal(g.act('leaders', 'join', q).ok, false); assert.equal(g.act('leaders', 'join', { side: 'gfd' }).id, 'c8', 'without an id: as before');
 });
+
+// ---- the own ships fight beside the player
+test('BESIDE: the own escorts are in the campaign fight, on the side of the player, and nobody else comes in by it', () => {
+  const o = setup(1, { stage: 'march', at: 'aim' }), { g, w, x } = o; stage(o); const own = (at) => x.ship({ hull: 'yard:small', own: 'me', at, crew: 5, tags: ['can:fight'] }), a = own(o.aim), b = own(o.aim), far = own(o.rally), yard = own(o.aim); x.set(yard, { state: 'yard' }); g.drain();
+  assert.ok(g.act('leaders', 'join', { side: 'exu' }).ok); g.days(1); assert.ok(w.fight); const [mine, foes] = w.fight.sides; assert.deepEqual([...mine].sort(), [w.me.ship, a, b].sort()); assert.equal(mine[0], w.me.ship); assert.equal(foes.length, 1); assert.ok(!mine.includes(far)); assert.equal(w.fight.late, undefined);
+  g.end({ won: 0, lost: [foes[0], b] }); assert.equal(results(o).length, 1); assert.equal(w.ships[b].state, 'wreck'); assert.equal(w.ships[a].own, 'me'); assert.equal(w.sys.war.campBattle, undefined); assert.ok(g.balance() < 1e-9);
+});

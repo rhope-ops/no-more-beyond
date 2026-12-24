@@ -8,6 +8,7 @@ import { rel, pair } from './game-core.js';
 import { EDGE } from './game-stars.js';
 import { linked } from './game-gates.js';
 import { stow } from './space.js';
+import { gather } from './play-world.js';
 // every number is a sample. KG: kg of plate for one unit of metal of intel-data.js: a ship of 60,000 t costs 60 units, so 60,000 t. NEVKG: kg of nevenite for one unit of a hop there (2.4 kg for 1,000 t, parts.js, and one unit for 60,000 t)
 export const KG = 1e6, NEVKG = 144, SHARE = { plate: .85, parts: .1, supplies: .05 };
 export const MINE = { plate: 1.2e6, parts: 2.8e5, fuel: 5e5, supplies: 2.5e5, nevenite: 520, most: 8, full: { plate: 1.2e9, parts: 1.6e8, fuel: 2e8, supplies: 1e8, nevenite: 4e5 } }; // kg in a day for one miner that works 1 day in 10 for the war (the rest of what build.js lets it dig feeds the towns). nevenite: for each unit of the place, by the whole station. full: a store that takes no more
@@ -262,7 +263,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
     if (J && !w.fight && !my.campBattle && S?.own === 'me' && S.state === 'fit' && S.at === p && groups.some((g) => g.some((m) => m.camp === J.id))) {
       const sideIdx = groups.findIndex((g) => g.some((m) => hostOf(J).includes(m.f)));
       const foePick = sideIdx >= 0 ? sides[1 - sideIdx].find((s) => w.ships[s].own !== 'xft') : null; // the playable fight has no data for a Xenoform
-      if (foePick && x.fight({ sides: [[w.me.ship], [foePick]], place: p, why: 'campaign' })) {
+      if (foePick && x.fight({ sides: [gather(w, [[w.me.ship], [foePick]], p).sides[0] /* the own ships here fight beside the player. The rest of both sides is the battle that waits */, [foePick]], place: p, why: 'campaign' })) {
         if (w.sys.me?.meet) x.say('meet.end', { ship: w.sys.me.meet.ship });
         my.campBattle = { id: J.id, place: p, sideIdx, groupIds: groups.map((g) => g.map((m) => m.id)), sides, was };
         for (const g of groups) for (const m of g) { m.fought = w.day; m.met = true; }
