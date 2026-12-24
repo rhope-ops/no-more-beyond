@@ -803,3 +803,8 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 ### How old the news is (the Maintainer, 2026-12-24, some minutes later; it explains "faction Intel" above, so it is built and not listed)
 
 - "so when you dock you can get new data from your faction if it's available or if the station wants to sell it or if other factions are present. so if your faction hasn't visited this part of space recently your Intel will be dated. there needs to be timelag of a sort"
+
+### Kill marks follow the real kills (the Maintainer, 2026-12-24, shortly after)
+
+- "paint: with ships being tracked I want Reach ships to update their kills. I want the player to be able to paint their ship with some factions, like the Federation, not approving of unauthorized colors and palettes, and others not caring."
+- The first sentence completes an order of 2026-12-22 (section "Hull paint": kill count on the hull of Reach ships, robbed ships on Spacers Guild ships), so it is built. The second sentence is a new idea and stands in `docs/tasks/westerlund-later.md`.
