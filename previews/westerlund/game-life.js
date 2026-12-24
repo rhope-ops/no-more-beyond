@@ -3,6 +3,7 @@
 //   acts: choose { do } · watch { level } ('all', 'some', 'danger') · study { id } (reveal next layer of a find) · take { id } (take what is inside, once) · share { id, faction } (tell or sell location to a faction, once)
 //   asks: near { hex } contacts · stops { hex } is there one that asks for an answer · open: does one wait for an answer · site { hex } layered find at hex (raw, for tests/systems)
 //   says: prey { at, days, worth } · contact.aside { hex, days, back } and contact.meet { ship } to game-me.js · contact.end { how, ok } · find.layer { id, depth, hex }
+// Signs of the war and of people near the player: the book, the ears and the question at a dock are here, the words and the rules in signs.js (plan: docs/tasks/westerlund-life.md)
 // Every number is a sample
 import { rel } from './game-core.js';
 import { grid, apart, hexAt, fieldOf, seenAs, isHex, flat, round, real, parse, plan, deep, placesAt } from './game-hex.js';
@@ -13,6 +14,7 @@ import { GROUND, radius, share } from './game-stars.js';
 import { NAMES } from './intel-data.js';
 import { BASE } from './eco-data.js';
 import { demand } from './pirates-player.js';
+import { SIGN, HEAR, note, forget, signs, offer, learned } from './signs.js';
 export const SEE = { sure: 4, some: 9 }, REST = 20, AGAIN = 45, FOE_AGAIN = 18;  // hexes for a usual ship in usual space. REST: days between non-danger stops. AGAIN/FOE_AGAIN: days until the same ship is asked about again
 const SIZE = [.8, 1.2, 1.7, 2.4], clip = (n, a, b) => Math.max(a, Math.min(b, n)), no = (why) => ({ ok: false, why }), pct = (n) => Math.round(n * 100) / 100, here = (w) => w.ships[w.me.ship]?.at ?? null;
 const SHAPE = ['a small ship', 'a ship of middle size', 'a large ship', 'a very large ship'], ECHO = { wreck: 'something broken', cache: 'some small things, cold', signal: 'a weak call' };
@@ -110,7 +112,9 @@ export const expected = (q, { day, loss, find = 0 }) => q.days * day + (1 - q.ch
 function choices(w, x, c, hex) {
   const W = ways(seen(w, x, hex), c.d, c.hunts), kg = x.ask('supply', 'day', {})?.kg || 0, loss = usual(w.money.me || 0, worth(w)), signs = finds(w, x, hex).length, past = (k) => ({ ...(W[k].days && { days: W[k].days, kg: Math.round(W[k].days * kg) }), chance: W[k].chance, ...(W[k].find && signs && { find: signs }), ...(W[k].waits && { waits: true }) }), days = Math.max(1, Math.ceil(c.d / 6)), o = (what, ok, say, more = {}) => ({ do: what, ok, say, ...more });
   if (c.kind === 'echo') return [o('aside', true, 'Fly there and look.', { days: days * 2 }), o('on', true, 'It is not worth the time.')];
-  if (c.foe || c.hunts) return [o('hide', true, 'Engines off, and wait until they are gone.', { ...past('hide'), loss }), o('round', true, 'A long way around them.', { ...past('round'), loss }), o('on', true, 'Fly on and hope.', { ...past('on'), loss })];
+  // the long way is worth its place when it is safer than to hide, or passes by a sign. Else there is room for the fight that a player can want
+  const fight = c.foe && !c.hunts && !signs && W.hide.chance >= W.round.chance;
+  if (c.foe || c.hunts) return [o('hide', true, 'Engines off, and wait until they are gone.', { ...past('hide'), loss }), fight ? o('call', true, 'Turn towards them. It can become a fight.') : o('round', true, 'A long way around them.', { ...past('round'), loss }), o('on', true, 'Fly on and hope.', { ...past('on'), loss })];
   if (c.sure === 1) return [o('wait', true, 'Watch it for a day.', { days: 1 }), o('round', true, 'A long way around it.', past('round')), o('on', true, 'Fly on.', { chance: pct(clip(W.on.chance + .2, 0, .98)) })];
   return [o('call', true, 'Talk to them. All who are near can hear you.'), ...(c.moves && c.to && fieldOf(hexAt(w, c.to) || '-:') === fieldOf(hex) ? [o('follow', true, 'See where they go.', { days: Math.max(1, Math.ceil(apart(hexAt(w, c.to), hex) / 10)) })] : []), o('on', true, 'Let them fly.')];
 }
@@ -121,6 +125,25 @@ const finds = (w, x, hex) => near(w, x, hex).filter((k) => k.site && w.sys.life?
 const worth = (w) => Object.entries(w.ships[w.me.ship]?.hold || {}).reduce((n, [g, kg]) => n + (['nevenite', 'supplies', 'gas', 'fuel'].includes(g) ? 0 : kg * (BASE[g] || 0)), 0);
 // the nearest thing that the player does not know, as somebody tells it
 const hint = (w, hex, r) => { if (hex.includes('.o:')) return null; let best = null, low = r + 1; for (const k of grid(w, fieldOf(hex))) { const d = apart(k, hex); if (d < 1 || d >= low || w.hexes[k]?.seen != null || !['wreck', 'cache', 'signal'].includes(seenAs(w, k).kind)) continue; best = k; low = d; } return best; };
+// ---- signs. One question about the most urgent one that the player did not answer yet, another kind than the last one when there is any. now: the war is over this port, so no pause counts
+function question(w, my, x, now = false) {
+  const S = w.ships[w.me.ship], at = S?.at, M = w.sys.me; if (at == null || !w.places[at]?.own || w.places[at].kind === 'gate' || S.state !== 'fit' || my.ask || w.fight || M?.meet || M?.trip || M?.gate || w.sys.pirates?.talk) return false; const soon = w.day - (my.asked ?? -99) < HEAR.gap, bold = w.day - (my.bold ?? -99) >= HEAR.fight; if (!now && soon && !bold) return false;
+  const hex = hexAt(w, at), l = signs(w, my, hex, at).filter((s) => SIGN[s.k].ask && my.told?.[s.id] == null && !(s.k === 'foe' && s.far == null) /* far away they are gone before you come: only a line */), s = now ? l.find((q) => q.k === 'raid' && q.far === 0) : bold && l.find((q) => q.k === 'foe') || (soon ? null : l.find((q) => q.k !== my.kind) || l[0]); if (!s) return false;
+  const { l: choices, T } = offer(w, my, s, hex); my.asked = w.day; my.kind = s.k; if (s.k === 'foe') my.bold = w.day; (my.told ??= {})[s.id] = w.day; my.ask = { id: `g${Math.floor(share(`${w.seed}/${s.id}`) * 1e9).toString(36)}`, sign: s.k, ref: s.id, src: T, kind: 'sign', own: s.a, foe: s.foe, hunts: false, hex: s.hex, at: hex, looks: s.says, d: 0, sure: 0, area: null, choices }; return true;
+}
+function answered(w, my, x, q, c) {
+  const end = (ok, said, more = {}) => { x.say('contact.end', { how: c.do, ok }); return { ok: true, said, ...more }; };
+  if (c.do === 'on') return end(true, 'You leave it.');
+  const s = signs(w, my, q.at, here(w)).find((k) => k.id === q.ref) || null;
+  if (c.do === 'call') { if (w.ships[q.src]?.state !== 'fit' || !s) return end(true, 'It is gone.'); x.say('contact.meet', { ship: q.src }); return end(false, 'You leave the dock and turn towards them.'); }
+  if (!s) return end(true, 'It is over. Nobody speaks of it any more.');
+  if (c.do === 'wait') { (my.knew ??= {})[s.id] = w.day; tell(w, my, x, s); return end(true, learned(w, s), { days: c.days }); }
+  if (c.burn && !x.use(w.me.ship, 'nevenite', c.burn, 'jump')) return end(false, 'You do not have the nevenite for this way.');
+  my.goes = s.id; x.say('contact.aside', { hex: s.hex, days: c.days, back: false }); return end(true, 'You leave the port.', { days: c.days });
+}
+// true news in the hand of the player, one time for each sign. The people panel sells it
+const tell = (w, my, x, s) => { const what = SIGN[s.k].news; if (what && s.a) x.say('news.new', { what, about: s.k === 'xeno' ? 'xft' : s.won || s.a, ref: `sign/${s.id}`, place: w.places[s.at] ? s.at : null, size: HEAR.size }); };
+
 // project one site strictly up to its revealed depth (never leak unrevealed layers!)
 function siteView(w, id, rec, meHex, lab = false) {
   const s = siteById(w, id, rec.hex); if (!s) return null;
@@ -140,23 +163,33 @@ function noteSite(my, site) {
 export default {
   id: 'life', v: 2, up: { 1: (o) => ({ ...o, sites: {} }) }, after: ['me', 'pirates'], every: 5,
   start: () => ({ ask: null, heard: {}, last: -9, watch: 'some', prey: null, tips: [], sites: {} }),
-  step(w, my) { for (const k in my.heard) if (w.day - my.heard[k] > 60) delete my.heard[k]; my.tips = my.tips.filter((t) => w.day - t.day < 200 && w.hexes[t.hex]?.seen == null).slice(-12); if (my.prey && my.prey.until < w.day) my.prey = null; },
+  step(w, my) { forget(w, my); for (const k in my.heard) if (w.day - my.heard[k] > 60) delete my.heard[k]; my.tips = my.tips.filter((t) => w.day - t.day < 200 && w.hexes[t.hex]?.seen == null).slice(-12); if (my.prey && my.prey.until < w.day) my.prey = null; },
   on: {
-    arrive(w, my, x, e) { if (e.ship !== w.me.ship) return; const hex = hexAt(w, e.at); if (hex) noteSite(my, siteAt(w, hex)); },
+    arrive(w, my, x, e) {
+      if (e.ship !== w.me.ship) { const S = w.ships[e.ship]; if (S?.wear >= HEAR.burnt && S.state === 'fit' && S.own !== 'me' && S.own !== 'pir' && w.places[e.at]?.own === S.own && S.tags.includes('can:fight')) { const hit = Object.entries(w.sys.war?.hit?.[S.own] || {}).sort((a, b) => b[1] - a[1])[0]; note(w, my, 'hurt', e.at, { a: S.own, b: hit && w.day - hit[1] < 20 ? hit[0] : null }); } return; }
+      const hex = hexAt(w, e.at); if (hex) noteSite(my, siteAt(w, hex)); if (my.goes) { const s = my.signs?.[my.goes]; if (s && s.hex === hex) { (my.knew ??= {})[my.goes] = w.day; tell(w, my, x, { ...s, id: my.goes }); } my.goes = null; }
+    },
+    dock(w, my, x, e) { if (e.ship === w.me.ship) question(w, my, x); },
+    // what happens in the world goes into the book. No dice, and no word to anybody
+    'fight.end'(w, my, x, e) { if (e.mine || !e.sides?.[0]?.length || !e.sides[1]?.length) return; const [a, b] = e.sides.map((l) => w.ships[l[0]]?.own ?? null), k = a === 'xft' || b === 'xft' ? 'xeno' : 'battle'; note(w, my, k, e.place, { a, b, won: e.won == null ? null : e.won ? b : a, lost: e.lost?.length || 0 }); },
+    raid(w, my, x, e) { note(w, my, 'raid', e.place, { a: e.by, b: e.own }); if (w.ships[w.me.ship]?.at === e.place && question(w, my, x, true)) x.stop('sign'); },
+    'place.taken'(w, my, x, e) { if (w.day && w.places[e.place] && e.own !== 'me') note(w, my, 'fall', e.place, { a: e.own, b: e.was }); },
+    crime(w, my, x, e) { if (e.by === 'pir' && e.crime === 'robbery' && e.at != null) note(w, my, 'pirates', e.at, { a: 'pir', b: e.victim ?? null }); },
+    visit(w, my, x, e) { note(w, my, 'xeno', e.place, { a: 'xft' }); },
     // the player leaves: somebody can have seen what lies in the hold. The richer the load and the darker the way, the more
-    leave(w, my, x, e) { my.ask = null; if (e.ship !== w.me.ship || my.prey || w.day < my.last + 1) return; const v = worth(w), to = hexAt(w, e.to), R = to && regionOf(w, to), S = w.ships[e.ship], wait = S.due - w.day; if (!to || wait < 1) return; const p = clip(.01 + v / 3.5e5, 0, .14) * (R && R.seen < .6 ? 1.5 : 1) * (w.places[e.at]?.own && w.places[e.at].own !== 'free' ? .7 : 1.35); if (x.r() < p) { my.prey = { hex: to, until: w.day + 30, worth: Math.round(v) }; x.say('prey', { at: to, days: wait, worth: Math.round(v) }); } },
+    leave(w, my, x, e) { if (e.ship !== w.me.ship) return; my.ask = null; if (my.prey || w.day < my.last + 1) return; const v = worth(w), to = hexAt(w, e.to), R = to && regionOf(w, to), S = w.ships[e.ship], wait = S.due - w.day; if (!to || wait < 1) return; const p = clip(.01 + v / 3.5e5, 0, .14) * (R && R.seen < .6 ? 1.5 : 1) * (w.places[e.at]?.own && w.places[e.at].own !== 'free' ? .7 : 1.35); if (x.r() < p) { my.prey = { hex: to, until: w.day + 30, worth: Math.round(v) }; x.say('prey', { at: to, days: wait, worth: Math.round(v) }); } },
     // game-me.js waits here: something asks for an answer
     'contact.now'(w, my, x, e) { noteSite(my, siteAt(w, e.hex)); const c = first(w, my, x, e.hex); if (!c) return; my.heard[c.id] = w.day; my.last = w.day; my.ask = { id: c.id, src: c.src, kind: c.kind, own: c.own, foe: c.foe || !!c.hunts, hunts: !!c.hunts, hex: c.hex, at: e.hex, looks: c.looks, d: c.d, sure: c.sure, area: area(w, c), choices: choices(w, x, c, e.hex), ...(c.site && { site: c.site }) }; x.stop('contact'); },
-    'ship.lost'(w, my, x, e) { if (e.ship === w.me.ship || e.own === 'me') { my.ask = null; my.prey = null; } }, meet(w, my, x, e) { my.ask = null; if (my.prey && w.ships[e.ship]?.own === 'pir') my.prey = null; },
+    'ship.lost'(w, my, x, e) { if (e.by === 'pir' && e.own !== 'me' && e.own !== 'pir' && e.at != null) note(w, my, 'pirates', e.at, { a: 'pir', b: e.own }); if (e.ship === w.me.ship || e.own === 'me') { my.ask = null; my.prey = null; } }, meet(w, my, x, e) { my.ask = null; if (my.prey && w.ships[e.ship]?.own === 'pir') my.prey = null; },
   },
   acts: {
     watch(w, my, x, { level } = {}) { if (!['all', 'some', 'danger'].includes(level)) return no('All, some or danger.'); my.watch = level; return { ok: true }; },
     choose(w, my, x, { do: what } = {}) {
-      const q = my.ask, c = q?.choices.find((k) => k.do === what); if (!q) return no('Nobody is there.'); if (!c?.ok) return no('This is not possible.'); if (here(w) == null) { my.ask = null; return no('It is gone.'); } my.ask = null; const lucky = c.chance == null || x.r() < c.chance, S = w.ships[q.src], alive = q.kind === 'echo' || S?.state === 'fit', end = (ok, said, more = {}) => { x.say('contact.end', { how: what, ok }); return { ok: true, said, ...more }; };
+      const q = my.ask, c = q?.choices.find((k) => k.do === what); if (!q) return no('Nobody is there.'); if (!c?.ok) return no('This is not possible.'); if (here(w) == null) { my.ask = null; return no('It is gone.'); } my.ask = null; if (q.sign) return answered(w, my, x, q, c); const lucky = c.chance == null || x.r() < c.chance, S = w.ships[q.src], alive = q.kind === 'echo' || S?.state === 'fit', end = (ok, said, more = {}) => { x.say('contact.end', { how: what, ok }); return { ok: true, said, ...more }; };
       if (!alive) return end(true, 'It is gone.');
       if (what === 'aside') { if (q.site) noteSite(my, siteById(w, q.site, q.hex)); x.say('contact.aside', { hex: q.hex, days: Math.ceil(c.days / 2), back: true }); return end(true, 'You turn to it.'); }
       if (what === 'follow') { const to = hexAt(w, S.to); if (!to) return end(false, 'They are too fast.', { days: 1 }); x.say('contact.aside', { hex: to, days: c.days, back: true }); return end(true, 'You follow them, far behind.'); }
-      if (what === 'call') { const t = hint(w, q.at, 12), hears = near(w, x, q.at).find((k) => k.own === 'pir' && k.src !== q.src); if (q.own === 'pir') { x.say('contact.meet', { ship: q.src }); return end(false, 'It answers, and it turns towards you.'); } x.stand('me', q.own, .3, 'a friendly word'); if (hears) { my.prey ??= { hex: q.at, until: w.day + 20, worth: 0 }; return end(true, 'They say: somebody without a flag is near here. Be careful.'); } if (t && x.r() < .6) { my.tips.push({ hex: t, day: w.day, from: q.own }); x.mark(t, { hint: w.day }); return end(true, `They tell you of ${ECHO[seenAs(w, t).kind]}, ${apart(t, q.at)} hexes from here. It is on your map.`); } const un = sitesOf(w, fieldOf(q.at)).find((s) => !(my.sites || {})[s.id]); if (un && x.r() < .5) { noteSite(my, un); my.tips.push({ hex: un.hex, day: w.day, from: q.own }); return end(true, `They mention ${LAYERS[un.kind].sign}, ${apart(un.hex, q.at)} hexes from here.`); } return end(true, 'They wish you a quiet way.'); }
+      if (what === 'call') { const t = hint(w, q.at, 12), hears = near(w, x, q.at).find((k) => k.own === 'pir' && k.src !== q.src); if (q.foe || q.own === 'pir') { x.say('contact.meet', { ship: q.src }); return end(false, q.foe ? 'They see you, and they turn towards you.' : 'It answers, and it turns towards you.'); } x.stand('me', q.own, .3, 'a friendly word'); if (hears) { my.prey ??= { hex: q.at, until: w.day + 20, worth: 0 }; return end(true, 'They say: somebody without a flag is near here. Be careful.'); } if (t && x.r() < .6) { my.tips.push({ hex: t, day: w.day, from: q.own }); x.mark(t, { hint: w.day }); return end(true, `They tell you of ${ECHO[seenAs(w, t).kind]}, ${apart(t, q.at)} hexes from here. It is on your map.`); } const un = sitesOf(w, fieldOf(q.at)).find((s) => !(my.sites || {})[s.id]); if (un && x.r() < .5) { noteSite(my, un); my.tips.push({ hex: un.hex, day: w.day, from: q.own }); return end(true, `They mention ${LAYERS[un.kind].sign}, ${apart(un.hex, q.at)} hexes from here.`); } return end(true, 'They wish you a quiet way.'); }
       if (what === 'wait') { delete my.heard[q.id]; my.last = -9; my.closer = { id: q.id, day: w.day }; return end(true, 'You watch it.', { days: 1 }); }
       if (what === 'round') for (const k of finds(w, x, q.at)) my.heard[k.id] = w.day; // the long way passes them by
       if (lucky) { if (q.hunts && what !== 'on') my.prey = null; return end(true, what === 'hide' ? 'They fly past. Nobody has seen you.' : what === 'round' ? 'You see them from far away. They do not see you.' : q.hunts ? 'They do not come nearer. But they stay on your way.' : 'They do not come nearer.', { days: c.days || 0 }); }
@@ -227,13 +260,16 @@ export default {
   view(w, my) {
     const at = here(w), hex = at && hexAt(w, w.me.ship), R = hex && regionOf(w, hex), sites = [];
     for (const id in my.sites || {}) { const sv = siteView(w, id, my.sites[id], hex, false); if (sv) sites.push(sv); }
+    const near0 = hex && !w.places[at]?.own ? near(w, null, hex).slice(0, 12).map((c) => ({ id: c.id, looks: c.looks, sure: c.sure, foe: c.foe, area: area(w, c) })) : [], S = hex ? signs(w, my, hex, w.places[at]?.own ? at : null) : [], seen0 = S.slice(0, 8).map((s) => ({ id: `g${Math.floor(share(`${w.seed}/${s.id}`) * 1e9).toString(36)}`, kind: s.k, says: s.says, place: s.place, day: s.day, far: s.far, foe: s.foe, here: s.hex === hex, days: s.days ?? null })), line = (s) => ({ id: s.id, looks: s.says, sure: 0, foe: s.foe, area: null });
     return {
       region: R && { id: R.id, name: R.name, kind: R.kind, say: R.say },
       watch: my.watch,
-      ask: my.ask && (({ id, looks: l, d, sure, area: a, foe, hunts, choices: q }) => ({ id, looks: l, d: sure === 3 ? d : null, sure, area: a, foe, hunts, choices: q }))(my.ask),
+      ask: my.ask && (({ id, looks: l, d, sure, area: a, foe, hunts, choices: q, sign }) => ({ id, looks: l, d: sure === 3 ? d : null, sure, area: a, foe, hunts, choices: q, ...(sign && { sign }) }))(my.ask),
       tips: my.tips.map((t) => ({ hex: t.hex, day: t.day, from: t.from })),
       sites,
-      near: hex && !w.places[at]?.own ? near(w, null, hex).slice(0, 12).map((c) => ({ id: c.id, looks: c.looks, sure: c.sure, foe: c.foe, area: area(w, c) })) : [],
+      // the page draws the first six: three signs at most stand behind the first three ships and echoes
+      near: [...near0.slice(0, 3), ...seen0.slice(0, near0.length ? 3 : 5).map(line), ...near0.slice(3)],
+      signs: seen0,
     };
   },
 };

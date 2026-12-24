@@ -8,6 +8,7 @@ export const WINDOW = 30;
 export const URGENCY = {
   revolt: 100,
   meet: 96,
+  warComes: 94,
   empty: 95,
   supplyNow: 92,
   mutiny: 90,
@@ -35,13 +36,16 @@ export const URGENCY = {
   leak: 52,
   loyalty: 50,
   yardNow: 45,
+  sign: 44,
   wreck: 42,
+  dear: 41,
   promise: 40,
   questSoon: 38,
   yard: 22,
   supplyOk: 15,
 };
 
+export const DEAR = 1.5; // a sample: so many times the usual price is worth a line
 const WHO = { ...NAMES, pir: 'Pirates', free: 'Free port' };
 const num = (n) => Math.round(n).toLocaleString('en-US');
 const who = (f) => WHO[f] || f || 'unknown';
@@ -610,6 +614,17 @@ export function clear(v) {
       act: null,
     });
   }
+
+  // 8. Signs of the war and of people near you (signs.js), and what a shortage does to a price
+  const signs = v.life?.signs || [], comes = signs.find((s) => s.kind === 'fleet' || (s.kind === 'raid' && s.here)), other = signs.find((s) => s !== comes && s.kind !== 'convoy');
+  const line = (id, urgency, s, says) => {
+    const days = s.kind === 'fleet' ? s.days : Math.max(0, day - s.day);
+    addCandidate(items, urgency, { id, says, number: days, unit: `${days === 1 ? 'day' : 'days'}${s.kind === 'fleet' ? '' : ' ago'}`, cause: `${s.says[0].toUpperCase()}${s.says.slice(1)}.`, until: null, act: null });
+  };
+  if (comes) line(`sign:comes:${comes.id}`, URGENCY.warComes, comes, comes.kind === 'fleet' ? 'Warships come to this port' : 'War over this port');
+  if (other) line(`sign:near:${other.id}`, URGENCY.sign, other, 'Near you');
+  const dear = (v.trade?.goods || []).filter((g) => g.usual > 0 && g.price >= g.usual * DEAR).sort((a, b) => b.price / b.usual - a.price / a.usual)[0];
+  if (dear) addCandidate(items, URGENCY.dear, { id: `price:${dear.id}`, says: `${dear.name}: a very high price here`, number: Math.round(dear.price), unit: 'credits', cause: `The usual price is ${num(dear.usual)} credits.`, until: null, act: null });
 
   return items
     .sort((a, b) => b.urgency - a.urgency || (a.entry.id < b.entry.id ? -1 : 1))
