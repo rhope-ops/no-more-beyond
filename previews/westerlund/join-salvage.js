@@ -177,13 +177,13 @@ function ensureSalvagers(w, my, x) {
     if (!at || !hull || (w.places[at].store.plate || 0) < CONVOY.plate || (w.money[f] || 0) < cr) continue; x.use(at, 'plate', CONVOY.plate, 'a salvage ship'); x.pay(f, null, cr, 'a salvage ship'); x.ship({ hull, own: f, at, crew: FLEET.crew, tags: ['role:salvage', 'can:carry'], name: 'Salvager' }); B[f] = w.day;
   }
 }
-// my.ai: { ship: the wreck, by, due: the day when the work there is done }. A salvage ship flies there, cuts plate out of the hull as long as it has space, brings it home, and only then goes again
+// my.ai: { ship: the wreck, by, due: the day when the work there is done, left: kg of hull that are there }. A salvage ship flies there, cuts plate out of the hull as long as it has space, brings it home, and only then goes again
 function aiStep(w, my, x) {
   ensureSalvagers(w, my, x); const days = (from, to) => x.ask('map', 'days', { from, to }), here = (a, b) => hexAt(w, a) === hexAt(w, b);
   my.ai = (my.ai || []).filter((j) => w.ships[j.ship]?.state === 'wreck' && w.ships[j.ship].own !== 'me' && w.ships[j.by]?.state === 'fit' && !isHeld(w, my, j.ship));
   for (const j of [...my.ai]) {
     const B = w.ships[j.by]; if (w.day < j.due || B.at == null) continue; my.ai.splice(my.ai.indexOf(j), 1); if (!here(j.by, j.ship)) continue;
-    const rec = my.wrecks[j.ship] || peek(w, my, j.ship), kg = Math.floor(Math.min(left(B, 'plate'), Math.max(0, rec.hull || 0))); if (kg > 1) { x.make(j.by, 'plate', kg, 'wreck'); const L = ledger(w, my, j.ship); L.hull = Math.max(0, L.hull - kg); /* no `last`: the player and the war find it as before */ }
+    const rec = my.wrecks[j.ship] || peek(w, my, j.ship), hull = Math.max(0, Math.min(rec.hull || 0, j.left ?? Infinity)), kg = Math.floor(Math.min(left(B, 'plate'), hull)); if (kg > 1) { x.make(j.by, 'plate', kg, 'wreck'); const L = ledger(w, my, j.ship); L.hull = Math.max(0, hull - kg); /* no `last`: the player and the war find it as before */ }
     if ((my.wrecks[j.ship]?.hull ?? rec.hull) <= 1) { x.scrap(j.ship); delete my.wrecks[j.ship]; }
   }
   const busy = new Set(my.ai.map((j) => j.by)), free = [];
@@ -195,7 +195,7 @@ function aiStep(w, my, x) {
   const taken = new Set(my.ai.map((j) => j.ship)), wrecks = Object.keys(w.ships).filter((s) => { const S = w.ships[s]; return S.state === 'wreck' && S.own !== 'me' && S.own !== 'xft' && S.at != null && !taken.has(s) && !isHeld(w, my, s) && hexAt(w, s); });
   for (const s of wrecks) {
     if (my.ai.length >= FLEET.most || !free.length) break; const k = hexAt(w, s), y = k.split('.')[0], l = free.filter((q) => hexAt(w, q).split('.')[0] === y); if (!l.length) continue; const rec = peek(w, my, s); if (!(rec.hull > 1)) continue;
-    const q = l.sort((a, b) => apart(hexAt(w, a), k) - apart(hexAt(w, b), k) || (a < b ? -1 : 1))[0], d = here(q, s) ? 0 : days(w.ships[q].at, w.ships[s].at); if (d == null) continue; if (d) x.go(q, w.ships[s].at, d); free.splice(free.indexOf(q), 1); my.ai.push({ ship: s, by: q, due: w.day + d + FLEET.work });
+    const q = l.sort((a, b) => apart(hexAt(w, a), k) - apart(hexAt(w, b), k) || (a < b ? -1 : 1))[0], d = here(q, s) ? 0 : days(w.ships[q].at, w.ships[s].at); if (d == null) continue; if (d) x.go(q, w.ships[s].at, d); free.splice(free.indexOf(q), 1); my.ai.push({ ship: s, by: q, due: w.day + d + FLEET.work, left: Math.round(rec.hull) });
   }
   for (const s of free) { const S = w.ships[s], H = homeOf(w, x, S.own), d = S.at != null && S.at !== H ? days(S.at, H) : 0; if (d) x.go(s, H, d); } // nothing to do: home
 }
@@ -289,7 +289,7 @@ export default {
     const tows = my.hauls.filter((s) => my.tows?.[s]).map((s) => { const t = my.tows[s]; return { ship: s, name: nameOf(w.ships[s]), to: t.to, tug: t.tug, stop: t.n, stops: t.stops.length, there: t.stops.at(-1).day, kg: sum(t.stops.slice(t.n + (w.ships[s].at == null ? 1 : 0)), (k) => k.kg || 0), waits: w.ships[s].at != null }; });
     const M = me(w); if (!M || M.at == null) return { here: [], prizes: [], job: my.job, news: my.news, hauls: my.hauls, tows, lead: my.lead || null, line: my.hauls.length > 0 }; const k = hexAt(w, w.me.ship), port = w.places[M.at] && welcome(w, M.at);
     const toPort = Object.keys(w.places).filter((p) => p !== M.at && w.places[p].own && w.places[p].kind !== 'gate' && welcome(w, p)).sort((a, b) => apart(w.places[a].hex, k) - apart(w.places[b].hex, k))[0] || (port ? M.at : null);
-    const here = Object.keys(w.ships).filter((s) => w.ships[s].state === 'wreck' && hexAt(w, s) === k).slice(0, 8).map((s) => { const S = w.ships[s], rec = my.wrecks[s], o = { id: s, name: nameOf(S), hull: S.hull, own: S.own, known: !!rec?.known, buoy: rec?.buoy > w.day ? rec.buoy : null }; if (!rec?.known) return o; const ways = R.ways(rec, { people: M.crew }), q = port ? bill(w, { wrecks: { [s]: structuredClone(rec) } }, s, true) : null;
+    const here = Object.keys(w.ships).filter((s) => w.ships[s].state === 'wreck' && hexAt(w, s) === k).sort((a, b) => !!my.wrecks[b]?.known - !!my.wrecks[a]?.known).slice(0, 8) /* what the player looked at comes first: a battle can leave more than the page shows */.map((s) => { const S = w.ships[s], rec = my.wrecks[s], o = { id: s, name: nameOf(S), hull: S.hull, own: S.own, known: !!rec?.known, buoy: rec?.buoy > w.day ? rec.buoy : null }; if (!rec?.known) return o; const ways = R.ways(rec, { people: M.crew }), q = port ? bill(w, { wrecks: { [s]: structuredClone(rec) } }, s, true) : null;
       return { ...o, whole: Math.round(rec.hull / rec.frame * 100) / 100, worth: Math.round(R.wreckWorth(rec)), bodies: rec.bodies, modules: parts(w, rec, s), danger: [rec.reactor === 'unstable' ? 'reactor' : rec.reactor === 'open' ? 'radiation' : '', rec.ammo > 0 ? 'ammunition' : ''].filter(Boolean), claims: owners(w, my, s), ways, hauls: haulsOf(w, my, s, toPort), refit: q && (q.ok ? { credits: q.cr, days: q.days, needs: needs(q) } : { no: q.why }) }; });
     const prizes = Object.keys(my.wrecks).filter((s) => prize(w, my, s)).map((s) => ({ id: s, name: nameOf(w.ships[s]), hull: w.ships[s].hull, modules: parts(w, my.wrecks[s], s) }));
     return { here, prizes, job: my.job && { ...my.job }, news: my.news, hauls: my.hauls, tows, lead: my.lead || null, line: my.hauls.length > 0 };

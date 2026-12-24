@@ -15,3 +15,7 @@ test('salvage ships: plate comes home into the stock of the faction, the same sh
     for (const id in cut) if (w.ships[id]?.state === 'fit') { books[id] = (home[id] || 0) + (w.ships[id].hold.plate || 0); assert.ok(Math.abs(books[id] - cut[id]) < 1 + cut[id] * 1e-6, `seed ${seed} ${id}: cut ${cut[id]}, home and on board ${books[id]}`); } homeKg += Object.values(home).reduce((a, b) => a + b, 0); again += Object.values(trips).filter((n) => n > 1).length; assert.ok(g.balance() < 1e-9);
   } assert.ok(made > 5, `${made}`); assert.ok(homeKg > 1e6, `home ${homeKg}`); assert.ok(again > 1, `${again} ships went twice`);
 });
+test('Wrecks page: a wreck that the player looked at is on the page, also where a battle left many', () => {
+  const g = create({ seed: 2 }); g.days(1); const w = g.w, x = g.x('test'); for (let i = 0; i < 12; i++) { x.lose(x.ship({ hull: 'exu-P-role1', own: 'exu', at: w.me.at, crew: 0 }), 'test'); g.drain(); w.sys.me.meet = null; }
+  const s = Object.keys(w.ships).filter((q) => w.ships[q].state === 'wreck' && w.ships[q].at === w.me.at).at(-1); g.act('salvage', 'survey', { ship: s }); assert.ok(g.view().salvage.here.some((q) => q.id === s), 'the known wreck is not on the page');
+});
