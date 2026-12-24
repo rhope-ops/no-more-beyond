@@ -5,7 +5,7 @@
 import { STYLE, NAMES } from './intel-data.js';
 import { might } from './intel.js';
 import { head, policy, rnd, clamp, tell, sum, leaders, leave, drop } from './leaders.js';
-import { pair } from './leaders-know.js';
+import { pair, stance } from './leaders-know.js';
 import { lead } from './leaders-kilo.js';
 import { push } from './leaders-sides.js';
 import { PACTS } from './leaders-data.js';
@@ -365,15 +365,34 @@ export function greatView(C) {
   return out;
 }
 
-export function warn(C, { ref, to, full = true }) {
+export function warn(C, { ref, to, full = true, from = 'me' }) {
   const G = C.great;
   if (!G?.plans || !to) return false;
   let hit = false;
   for (const p of Object.values(G.plans)) {
     if (p.id !== ref) continue;
     if (!p.seen.includes(to)) p.seen.push(to);
-    if (full && !(p.aimKnown ??= []).includes(to)) p.aimKnown.push(to);
+    const knowsAim = from !== 'me' || !!p.aimKnown?.includes('me');
+    if (full && knowsAim && !(p.aimKnown ??= []).includes(to)) p.aimKnown.push(to);
     hit = true;
+  }
+  return hit;
+}
+
+export function learnAim(C, { f }) {
+  const G = C.great;
+  if (!G?.plans || !f) return false;
+  let hit = false;
+  for (const p of Object.values(G.plans)) {
+    if (!p.seen?.includes('me') || p.aimKnown?.includes('me')) continue;
+    const isAlly = p.allies?.includes(f) || C.ties?.[pair(f, p.f)]?.kind === 'alliance' || (p.aimKnown?.includes(f) && f !== p.foe);
+    const friendly = stance(C, f).value >= 0 || C.me.of === f;
+    const trustedLead = p.f === f && (stance(C, f).value >= 20 || C.me.of === f);
+    if ((isAlly && friendly) || trustedLead) {
+      (p.aimKnown ??= []).push('me');
+      tell(C, f, 'campaign', `At a port of ${who(f)}, you learn the target of ${who(p.f)}'s campaign against ${who(p.foe)}.`);
+      hit = true;
+    }
   }
   return hit;
 }

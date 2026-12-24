@@ -347,17 +347,26 @@ test('AG-D4: player sees plan news, warns enemy, joins, supplies with balanced b
   const planItem = g.view().leaders.hand.find((q) => q.kind === 'plan');
   assert.ok(planItem, 'player receives plan news when seeing a muster');
 
-  // Warn enemy (gfd) by giving the plan news at gfd's capital
+  // Warn enemy (gfd) without knowing aim: gfd learns muster, not aim
   g.w.me.at = H.gfd; g.w.ships[g.w.me.ship].at = H.gfd;
   g.x('test').stand('me', 'gfd', 50 - (g.w.standing[pair('me', 'gfd')] || 0), 'test');
   const res = g.act('leaders', 'give', { id: planItem.id, to: 'gfd' });
   assert.ok(res.ok, res.why);
   assert.ok(g.w.sys.leaders.C.great.plans.y1.seen.includes('gfd'), 'warning adds gfd to seen');
-  assert.ok(g.w.sys.leaders.C.great.plans.y1.aimKnown.includes('gfd'), 'full warning reveals aim to gfd');
+  assert.ok(!g.w.sys.leaders.C.great.plans.y1.aimKnown.includes('gfd'), 'warning without knowing aim does not reveal aim');
 
-  // Join and supply with balanced books
+  // Visit an ally port to learn the aim (G5)
+  g.w.sys.leaders.C.great.plans.y1.allies = ['jsn'];
+  g.w.me.at = H.jsn; g.w.ships[g.w.me.ship].at = H.jsn;
+  g.x('test').say('dock', { ship: g.w.me.ship, at: H.jsn });
+  g.drain();
+  assert.ok(g.w.sys.leaders.C.great.plans.y1.aimKnown.includes('me'), 'ally port visit reveals aim to player');
+  assert.equal(g.view().leaders.great[0].aim, H.gfd, 'player view now shows the aim');
+
+  // Join and supply at rally (G4) with balanced books
   const jr = g.act('leaders', 'join', { side: 'exu' });
   assert.ok(jr.ok && jr.side === 'exu', jr.why);
+  g.w.me.at = H.exu; g.w.ships[g.w.me.ship].at = H.exu;
   g.x('test').make(g.w.me.ship, 'supplies', 2000, 'test');
   const sr = g.act('leaders', 'supply', { id: 'c1', good: 'supplies', kg: 1500 });
   assert.ok(sr.ok && sr.kg === 1500, sr.why);
