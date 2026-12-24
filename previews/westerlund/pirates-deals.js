@@ -355,6 +355,8 @@ export const dealActs = {
     D.policy.prey = who;
     D.policy.captives = captives;
     D.policy.rep = clip(D.policy.rep + (captives === 'release' ? 1 : captives === 'take' ? -1 : 0), -10, 10);
+    const g = my.P?.groups?.find((q) => q.id === my.me.group && !q.over);
+    if (g) g.policy = { prey: who, captives };
     return { ok: true, policy: { ...D.policy }, said: `Group policy set: hunt ${who}, captives ${captives}.` };
   },
 };
