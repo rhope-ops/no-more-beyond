@@ -15,6 +15,7 @@ import { payee } from './join-safe.js';
 import { usual, sayOf } from './makers.js';
 import { levelOf } from './strength.js';
 import { space, left, hauler, role, wide, REST } from './space.js';
+import { BASE } from './eco-data.js';
 export const SEE = 3, COMES = { claim: .3, pir: .15 }, MOST = 8e4, PRIZE = 4, AGAIN = 20, HOLDS = 60; // samples. SEE: hexes at which somebody sees the work. COMES: chance for each day that such a ship comes. MOST: bytes of all ledgers in the save. PRIZE: people who bring a ship home. AGAIN: days until a ship of the same owner comes to this wreck again. HOLDS: days that a wreck holds together after the last work on it
 const plain = (o) => JSON.parse(JSON.stringify(o)), sum = (l, f) => l.reduce((n, q) => n + f(q), 0);
 const me = (w) => w.ships[w.me.ship], who = (w) => whose(w, w.sys.rescue);
@@ -92,20 +93,53 @@ function refill(w, my, x, s) { const S = w.ships[s], M = me(w); if (w.sys.me.mee
 const fits = (w, { ship: s, place, part, share }) => { const S = w.ships[s], p = HULLS[S?.hull]?.parts[place]; return !!p && S.own === 'me' && S.state === 'fit' && !!S.gone?.includes(place) && p.part === part && share >= p.share * .999; };
 const needs = (q) => ({ plate: q.hull, parts: sum(q.list, (l) => l.kg) });
 
+// simulate real cutting rules (same loop as day()) on a cloned ledger so hauls match actual play
+function simCut(w, rec, S, M, { maxDays = 60, singleLoad = true } = {}) {
+  const clone = structuredClone(rec);
+  const fake = { ...M, hold: { ...M.hold } };
+  const sHold = { ...S.hold };
+  let days = 0, kgTotal = 0, crTotal = 0;
+  for (let d = 0; d < maxDays; d++) {
+    days++;
+    if (singleLoad) {
+      for (const g of Object.keys(sHold)) {
+        if (g === 'modules') continue;
+        const can = Math.floor(Math.min(sHold[g], g === 'nevenite' ? TANK[cls(M)] - (fake.hold.nevenite || 0) : left(fake, g)));
+        if (can > 0) { sHold[g] -= can; fake.hold[g] = (fake.hold[g] || 0) + can; kgTotal += can; crTotal += can * (BASE[g] || 0); }
+      }
+    }
+    const crew = R.crewOf({ people: M.crew, cutters: 1 + 2 * cls(M), room: 1e12, careful: true, day: w.day + d, want: 'parts', keep: [] });
+    const a = R.work(clone, crew, { days: 1, seed: w.seed });
+    const out = { ...crew.goods };
+    for (const m of crew.items) { const g = D.scrap(m.part, m.kg); for (const k in g) out[k] = (out[k] || 0) + g[k] * (1 - m.hurt * .5); }
+    for (const g in out) {
+      if (!(out[g] > 1)) continue;
+      const can = singleLoad ? Math.floor(Math.min(out[g], g === 'nevenite' ? TANK[cls(M)] - (fake.hold.nevenite || 0) : left(fake, g))) : Math.floor(out[g]);
+      if (can > 0) { if (singleLoad) fake.hold[g] = (fake.hold[g] || 0) + can; kgTotal += can; crTotal += can * (BASE[g] || 0); }
+    }
+    if (a.stop === 'blast' || a.stop === 'nobody' || a.stop === 'done' || (clone.hull < 1 && !clone.mods.length)) break;
+    if (singleLoad && left(fake) < 1) break;
+  }
+  return { days, kg: kgTotal, worth: Math.round(crTotal), done: clone.hull < 1 && !clone.mods.length };
+}
 // options for bringing a wreck home: load best, cut small, tow, tug, come back (buoy)
 function haulsOf(w, my, s, to) {
   const M = me(w), S = w.ships[s]; if (!M || !S || S.state !== 'wreck') return [];
   const rec = peek(w, my, s), capKg = Math.max(0, room(M, 'parts')), wreckKg = Math.max(0, rec.hull || 0) + sum(rec.mods || [], (m) => m.kg || 0);
-  const worth = Math.round(R.wreckWorth(rec)), trips = capKg > 0 ? Math.max(1, Math.ceil(wreckKg / capKg)) : 99;
+  const fullWorth = Math.round(R.wreckWorth(rec)), trips = capKg > 0 ? Math.max(1, Math.ceil(wreckKg / capKg)) : 99;
   const tow = to ? line(w, my, s, to, false) : { ok: false, why: 'Choose a port.' };
   const tug = to ? line(w, my, s, to, true) : { ok: false, why: 'Choose a port.' };
-  const loadKg = Math.min(wreckKg, capKg), loadShare = wreckKg > 0 ? loadKg / wreckKg : 0;
+  const sim = capKg > 0 ? simCut(w, rec, S, M, { maxDays: 60, singleLoad: true }) : { days: 0, kg: 0, worth: 0, done: false };
+  const loadDays = sim.days, loadTonnes = Math.round(sim.kg / 1000), loadWorth = sim.worth;
+  const cutTrips = sim.done ? 1 : (sim.kg > 0 ? Math.max(1, Math.ceil(wreckKg / sim.kg)) : trips);
+  const cutDays = sim.done ? sim.days : (sim.kg > 0 ? Math.ceil(wreckKg / (sim.kg / Math.max(1, sim.days))) : Math.max(1, Math.ceil(wreckKg / 6e4)));
+  const cutWorth = sim.done ? sim.worth : (sim.kg > 0 ? Math.round((sim.worth / sim.kg) * wreckKg) : fullWorth);
   return [
-    { way: 'load', ok: capKg > 0, why: capKg > 0 ? '' : 'Your hold is full.', days: Math.max(1, Math.ceil(loadKg / 8e4)), credits: 0, nevenite: 0, tonnes: Math.round(loadKg / 1000), worth: Math.round(worth * loadShare), risk: .1, trips: 1, says: 'Load what fits and leave the rest.' },
-    { way: 'cut', ok: capKg > 0, why: capKg > 0 ? '' : 'Your hold is full.', days: Math.max(1, Math.ceil(wreckKg / 6e4)), credits: 0, nevenite: 0, tonnes: Math.round(wreckKg / 1000), worth, risk: .15, trips, says: trips > 1 ? `Cut small across ${trips} trips.` : 'Cut small in one load.' },
-    { way: 'tow', ok: !!tow.ok, why: tow.ok ? '' : tow.why, days: tow.days || 0, credits: 0, nevenite: tow.nevenite || 0, tonnes: Math.round(wreckKg / 1000), worth, risk: .25, trips: 1, says: 'Tow the whole wreck yourself. Seen farther, slower.' },
-    { way: 'tug', ok: !!tug.ok, why: tug.ok ? '' : tug.why, days: tug.days || 0, credits: tug.cr || 0, nevenite: 0, tonnes: Math.round(wreckKg / 1000), worth, risk: .05, trips: 1, says: 'Hire a tug to haul it to port.' },
-    { way: 'back', ok: true, why: '', days: 0, credits: 0, nevenite: 0, tonnes: 0, worth, risk: .05, trips: 1, says: `Leave a buoy to hold it for ${HOLDS} days and come back.` },
+    { way: 'load', ok: capKg > 0, why: capKg > 0 ? '' : 'Your hold is full.', days: loadDays, credits: 0, nevenite: 0, tonnes: loadTonnes, worth: loadWorth, risk: .1, trips: 1, says: 'Load what fits and leave the rest.' },
+    { way: 'cut', ok: capKg > 0, why: capKg > 0 ? '' : 'Your hold is full.', days: cutDays, credits: 0, nevenite: 0, tonnes: Math.round(wreckKg / 1000), worth: cutWorth, risk: .15, trips: cutTrips, says: cutTrips > 1 ? `Cut small across ${cutTrips} trips.` : 'Cut small in one load.' },
+    { way: 'tow', ok: !!tow.ok, why: tow.ok ? '' : tow.why, days: tow.days || 0, credits: 0, nevenite: tow.nevenite || 0, tonnes: Math.round(wreckKg / 1000), worth: fullWorth, risk: .25, trips: 1, says: 'Tow the whole wreck yourself. Seen farther, slower.' },
+    { way: 'tug', ok: !!tug.ok, why: tug.ok ? '' : tug.why, days: tug.days || 0, credits: tug.cr || 0, nevenite: 0, tonnes: Math.round(wreckKg / 1000), worth: fullWorth, risk: .05, trips: 1, says: 'Hire a tug to haul it to port.' },
+    { way: 'back', ok: true, why: '', days: 0, credits: 0, nevenite: 0, tonnes: 0, worth: fullWorth, risk: .05, trips: 1, says: `Leave a buoy to hold it for ${HOLDS} days and come back.` },
   ];
 }
 const isHeld = (w, my, s) => { const r = my.wrecks[s] || my.old[s]; return !!r && (r.buoy > w.day || w.day - (r.last ?? -Infinity) <= HOLDS); };
@@ -231,8 +265,9 @@ export default {
   fight(w, my, x, setup) { for (const q of setup.sides.flat()) { const r = role(w.ships[q.id]); if (r && q.ship) q.ship = Array.isArray(q.ship.parts) && Number.isInteger(q.ship.cls) ? hauler(q.ship, r) : { ...q.ship, haul: r }; } },
   view(w, my) {
     const M = me(w); if (!M || M.at == null) return { here: [], prizes: [], job: my.job, news: my.news, hauls: my.hauls, lead: my.lead || null, line: my.hauls.length > 0 }; const k = hexAt(w, w.me.ship), port = w.places[M.at] && welcome(w, M.at);
+    const toPort = Object.keys(w.places).filter((p) => p !== M.at && w.places[p].own && w.places[p].kind !== 'gate' && welcome(w, p)).sort((a, b) => apart(w.places[a].hex, k) - apart(w.places[b].hex, k))[0] || (port ? M.at : null);
     const here = Object.keys(w.ships).filter((s) => w.ships[s].state === 'wreck' && hexAt(w, s) === k).slice(0, 8).map((s) => { const S = w.ships[s], rec = my.wrecks[s], o = { id: s, name: nameOf(S), hull: S.hull, own: S.own, known: !!rec?.known, buoy: rec?.buoy > w.day ? rec.buoy : null }; if (!rec?.known) return o; const ways = R.ways(rec, { people: M.crew }), q = port ? bill(w, { wrecks: { [s]: structuredClone(rec) } }, s, true) : null;
-      return { ...o, whole: Math.round(rec.hull / rec.frame * 100) / 100, worth: Math.round(R.wreckWorth(rec)), bodies: rec.bodies, modules: parts(w, rec, s), danger: [rec.reactor === 'unstable' ? 'reactor' : rec.reactor === 'open' ? 'radiation' : '', rec.ammo > 0 ? 'ammunition' : ''].filter(Boolean), claims: owners(w, my, s), ways, refit: q && (q.ok ? { credits: q.cr, days: q.days, needs: needs(q) } : { no: q.why }) }; });
+      return { ...o, whole: Math.round(rec.hull / rec.frame * 100) / 100, worth: Math.round(R.wreckWorth(rec)), bodies: rec.bodies, modules: parts(w, rec, s), danger: [rec.reactor === 'unstable' ? 'reactor' : rec.reactor === 'open' ? 'radiation' : '', rec.ammo > 0 ? 'ammunition' : ''].filter(Boolean), claims: owners(w, my, s), ways, hauls: haulsOf(w, my, s, toPort), refit: q && (q.ok ? { credits: q.cr, days: q.days, needs: needs(q) } : { no: q.why }) }; });
     const prizes = Object.keys(my.wrecks).filter((s) => prize(w, my, s)).map((s) => ({ id: s, name: nameOf(w.ships[s]), hull: w.ships[s].hull, modules: parts(w, my.wrecks[s], s) }));
     return { here, prizes, job: my.job && { ...my.job }, news: my.news, hauls: my.hauls, lead: my.lead || null, line: my.hauls.length > 0 };
   },
