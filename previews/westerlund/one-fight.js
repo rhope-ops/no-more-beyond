@@ -42,11 +42,11 @@ export function duel({ seed = 7, own = OWN, foe = FOE, d = 14000, first = true }
     const lost = (k) => l.filter((e) => e.kind === 'lost' && e.side === k), A = b.sides[0], many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, on = (k) => l.filter((e) => e.kind === 'shield' && e.side === k).at(-1), off = (k, w) => (on(k) ? (on(k).on ? `${w} shield is on again.` : on(k).why === 'full' ? `${w} shield can hold no more and goes off.` : '') : ''), mine = lost(0), theirs = lost(1), seen = theirs.filter((e) => eyes.sees(b, e.part)), dead = was - folk(A);
     return [off(0, 'Your'), mine.length || dead > 0 ? `You lose ${[mine.length === 1 ? A.P[mine[0].part].name : mine.length ? many(mine.length, 'part') : '', dead > 0 ? (dead === 1 ? '1 person' : `${dead} people`) : ''].filter(Boolean).join(' and ')}.` : '', l.some((e) => e.kind === 'heat' && e.hot && e.side === 0) ? 'Your guns were too hot.' : '', off(1, 'Their'), seen.length ? `They lose ${seen.length === 1 ? b.sides[1].P[seen[0].part].name : many(seen.length, 'part')}.` : '', theirs.length > seen.length ? 'Something inside it breaks.' : '', ...l.filter((e) => e.kind === 'leave').map((e) => `${e.side ? 'Their' : 'Your'} crew leaves the ship.`)].filter(Boolean);
   }
-  const folk = (A) => A.crew.filter((q) => !q.go && q.state !== 'dead').length;
+  const folk = (A) => A.crew.filter((q) => q.state !== 'dead').length; // who walks to another post (go) is alive
   function run() { if (b.over) return []; const was = folk(S()), r = b.turn([all(), m.enemy]); said = hear(r.events || [], was); if (!said.length) said = ['No part broke.']; if (!b.over) plan(); return said; }
   function again() { eyes = new Eyes(); m = fightIn({ ...PLACES.c1, ships: ['own', foe], mass: 1, vary: 0, at: [[0, 0], [d, 0]] }, [own, foe].map((h) => fighter(bare(h, h), { soft: true })) /* both ships at level 1, so it is a fight between equals */, { seed, see: (x, q) => eyes.see(x, q) }); b = m.b; P = null; said = []; plan(); if (first) { run(); } }
   again();
-  return { view, run, again,
+  return { view, run, again, crew: () => S().crew.map((q) => q.state) /* for the test */,
     move(id, k) { const s = row(id); if (!s || b.over) return; s.t = Math.round(clip(s.t + k * .5, 0, 9.5) * 2) / 2; s.own = s.on = true; },
     turn(id) { const s = row(id); if (s) { s.on = !s.on; s.own = true; } },
     aim(id, g) { const s = row(id), l = groups().find((q) => q.id === g)?.ok.map((p) => p.i); if (s && l?.length) { s.at = l; s.on = s.own = true; } },
