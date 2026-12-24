@@ -104,8 +104,7 @@ test('AG-X1.3 Direct signs 2-10d prior, passive watch evasion vs provocation, an
   };
   for (let d = 0; d < 365; d++) {
     g.day();
-    const v = g.view();
-    for (const s of v.war?.xenoSigns || []) {
+    for (const s of g.w.sys.war.xeno.signs) { // the world, not the view: the view has only what the player could see (ag-war-fix.test.mjs)
       const arr = signLog.get(s.place) || [];
       if (!arr.includes(s.day)) arr.push(s.day);
       signLog.set(s.place, arr);
@@ -189,7 +188,7 @@ test('AG-X1.5 Secrets, determinism (save/load mid-run), and hard limits', () => 
   assert.ok(!Object.keys(partsForSale).some((id) => /xft|xeno/i.test(id)), 'Yard must never sell Xenoform parts for installation');
 });
 
-test('AG-X1.6 Review regressions: owned-place visibility, passive view() foe flag, and AI xenotech salvage priority', () => {
+test('AG-X1.6 Review regressions: owned-place visibility, a motive that nobody can read, and AI xenotech salvage priority', () => {
   const g = create({ seed: 5 }), x = g.x('test'), w = g.w;
   const ownedPlace = Object.keys(w.places).find((p) => w.places[p].own === 'exu' && w.places[p].kind !== 'gate' && w.places[p].hex);
   assert.ok(ownedPlace);
@@ -203,16 +202,18 @@ test('AG-X1.6 Review regressions: owned-place visibility, passive view() foe fla
   w.ships[w.me.ship].at = nearHex;
   w.me.at = nearHex;
 
-  // 1. near() sees xft at an owned place, with passive watch foe === false
+  // 1. near() sees xft at an owned place, and gives the same contact for each motive
   const list = g.ask('life', 'near', { hex: nearHex }) || [];
   const xc = list.find((c) => c.own === 'xft');
   assert.ok(xc, 'near() must detect Xenoform hovering at an owned place');
-  assert.equal(xc.foe, false, 'Passive watch Xenoform must have foe === false');
+  const as = (intent, read) => { const m = w.sys.war.fleets.xfTest, was = [m.intent, m.provoked]; m.intent = intent; m.provoked = intent === 'strike'; const q = read(); [m.intent, m.provoked] = was; return q; };
+  const contact = () => g.ask('life', 'near', { hex: nearHex }).find((c) => c.own === 'xft'), inView = () => g.view().life.near.find((c) => /unreadable|distortion/i.test(c.looks));
+  for (const intent of ['watch', 'harvest', 'strike']) assert.deepEqual(as(intent, contact), xc, `near() shows the motive ${intent}`);
 
-  // 2. view().life.near passes x so passive watch stays foe === false in view() too
+  // 2. view().life.near does not show the motive either
   const vNear = g.view().life.near.find((c) => /unreadable|distortion/i.test(c.looks));
   assert.ok(vNear, 'view().life.near must include the masked Xenoform contact');
-  assert.equal(vNear.foe, false, 'view().life.near must keep passive watch Xenoform foe === false');
+  for (const intent of ['watch', 'harvest', 'strike']) assert.deepEqual(as(intent, inView), vNear, `view().life.near shows the motive ${intent}`);
 
   // 3. AI salvager prioritizes xenotech over plate on large xft wreck
   delete w.sys.war.fleets.xfTest;

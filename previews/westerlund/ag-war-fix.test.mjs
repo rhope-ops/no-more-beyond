@@ -32,3 +32,9 @@ test('fault 1: a Sovereign and a Xenoform at one capital do not fight, and nobod
   g.hear = (e) => { if (e.kind === 'fight.end' && e.sides.flat().includes(xs)) { fights++; assert.ok(!e.sides.flat().includes(sov.ships[0]), 'the Sovereign fought it'); const other = e.sides.find((l) => !l.includes(xs)); assert.equal(Object.values(V.fleets).filter((m) => m.ships.some((s) => other.includes(s))).length <= 1, true, 'fleets gathered'); } };
   for (let d = 0; d < 3; d++) { quiet(g); g.day(); } assert.ok(fights > 0);
 });
+test('fault 2: the view has the signs that the player or a source of the player could see, and no other', () => {
+  let all = 0, shown = 0; for (let seed = 1; seed <= 4; seed++) { const g = create({ seed }), w = g.w; for (let d = 0; d < 250; d++) { quiet(g); g.day(); const X = w.sys.war.xeno, v = g.view().war, here = fieldOf(hexAt(w, w.me.at) || '-:');
+    const ok = (p) => w.places[p]?.own === 'me' || w.places[p]?.own === w.me.faction || w.places[p]?.hex && fieldOf(w.places[p].hex) === here || Object.values(w.ships).some((s) => s.own === 'me' && s.at === p);
+    for (const s of X.signs) if (s.day === w.day) { all++; const has = v.xenoSigns.some((q) => q.place === s.place && q.day === s.day); assert.equal(has, ok(s.place), `seed ${seed} day ${w.day}`); shown += has; } } }
+  assert.ok(all > 8 && shown < all, `${shown} of ${all}`);
+});

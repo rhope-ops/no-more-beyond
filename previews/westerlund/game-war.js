@@ -112,6 +112,14 @@ class Staff { // what one step needs. It lives for one day and is never saved
         if (j.done >= j.days && j.paidMetal >= j.metal - 1e-4 && j.paidNev >= j.nev - 1e-4) {
           my.jobs[f].splice(my.jobs[f].indexOf(j), 1);
           const s = x.ship({ hull: j.hull, own: f, at: H, crew: crewOf(j.hull), mods: [], tags: ['can:fight', 'sovereign'] });
+  // does the player, or somebody who tells the player, see this place now? The same field, an own place or ship there, and the stations of the own faction
+  sees(p) {
+    const { w } = this, P = w.places[p], at = w.me.at; if (!P) return false;
+    if (P.own === 'me' || P.own && P.own === w.me.faction) return true;
+    const h = at && hexAt(w, at); if (h && P.hex && fieldOf(h) === fieldOf(P.hex)) return true;
+    if (!this.mineAt) { this.mineAt = new Set(); for (const s in w.ships) if (w.ships[s].own === 'me' && w.ships[s].state !== 'wreck') this.mineAt.add(w.ships[s].at); }
+    return this.mineAt.has(p);
+  }
           const sm = this.fleet(f, [s], H); sm.sov = true; my.built[f]++;
           x.say('sovereign.built', { f, ship: s, at: H, metal: Math.round(j.paidMetal * 1000) / 1000, nev: Math.round(j.paidNev * 1000) / 1000, days: w.day - j.start });
         }
@@ -460,6 +468,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       const kilos = x.ask('kilo', 'running', {}) || [], kiloFields = new Set(kilos.map((k) => k.hex && fieldOf(k.hex)).filter(Boolean));
       const loudH = x.ask('holdings', 'loud', {}) || [], loudSet = new Set(loudH.map((q) => q.place).filter(Boolean));
       const demi = x.ask('demis', 'holds', {}), hasDemi = !!(demi?.piece || demi?.mind);
+    for (const t of X.traces) if (t.seen == null && this.sees(t.place)) t.seen = w.day; // a trace waits for who comes later, a sign does not
       const baseSites = this.sites().filter((p) => w.places[p] && w.places[p].kind !== 'gate');
       const candSet = new Set(baseSites);
       if (arriveDay > XENO.safeDays) for (const q of loudH) if (q.place && w.places[q.place] && w.places[q.place].kind !== 'gate') candSet.add(q.place);
@@ -495,7 +504,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       if (q.signed || w.day < q.signDay) continue;
       q.signed = true;
       const P = w.places[q.place]; if (!P) continue;
-      X.signs.push({ day: w.day, place: q.place, what: q.signWhat, text: (XENO_SIGN[q.signWhat] || XENO_SIGN.dropout)(P.name) });
+      X.signs.push({ day: w.day, place: q.place, what: q.signWhat, text: (XENO_SIGN[q.signWhat] || XENO_SIGN.dropout)(P.name), ...(this.sees(q.place) && { seen: w.day }) });
       if (X.signs.length > XENO.maxSigns) X.signs.shift();
       const pi = my.probes.findIndex((pr) => pr.site === q.place);
       if (pi >= 0) my.probes.splice(pi, 1);
@@ -699,8 +708,8 @@ export default {
     front: Object.keys(my.front),
     wars: my.fs.flatMap((a, i) => my.fs.slice(i + 1).filter((b) => rel(w, a, b) === 'war').map((b) => [a, b])),
     power: Object.fromEntries(my.fs.map((f) => [f, Object.keys(w.places).filter((p) => w.places[p].own === f).length])),
-    xenoSigns: (my.xeno?.signs || []).slice(-12).map((q) => ({ day: q.day, place: q.place, what: q.what, text: q.text })),
-    xenoTraces: (my.xeno?.traces || []).slice(-12).map((q) => ({ day: q.day, place: q.place, what: q.what, text: q.text })),
+    xenoSigns: (my.xeno?.signs || []).filter((q) => q.seen != null).slice(-12).map((q) => ({ day: q.day, place: q.place, what: q.what, text: q.text })),
+    xenoTraces: (my.xeno?.traces || []).filter((q) => q.seen != null).slice(-12).map((q) => ({ day: q.day, place: q.place, what: q.what, text: q.text })),
     sovereigns: Object.fromEntries(my.fs.map((f) => {
       const sh = sovHull(f); if (!sh) return null;
       const sId = Object.keys(w.ships).find((s) => w.ships[s].own === f && w.ships[s].state !== 'wreck' && isSov(w, s));
