@@ -33,7 +33,7 @@ export function room({ seed = 7, credits = 260000, like = {}, days = 60 } = {}) 
   for (const f in like) { for (const L of leaders(C, f)) L.nature += like[f]; x.stand('me', f, stance(C, f).value - (g.w.standing[pair('me', f)] || 0), 'for the preview'); } return R;
 }
 const pair = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`), held = (R) => Math.floor((R.g.w.ships[R.g.w.me.ship]?.hold.xenotech || 0) / PART), warOf = (R) => ({ day: R.g.w.day, F: Object.fromEntries(Object.keys(FACTION).map((f) => [f, { home: home(R, f) ?? null }])) });
-const home = (R, f) => Object.keys(R.g.w.places).find((p) => R.g.w.places[p].kind === 'capital' && R.g.w.places[p].own === f);
+const home = (R, f) => R.g.ask('war', 'home', { f }) ?? Object.keys(R.g.w.places).find((p) => R.g.w.places[p].kind === 'capital' && R.g.w.places[p].own === f);
 // for the preview only, which has no way between the ports: the ship is there. Call it before begin()
 export function visit(R, who) { if (who === 'pir') return waylay(R); calm(R); const { w } = R.g; const p = home(R, who); if (p) w.ships[w.me.ship].at = w.me.at = p; }
 // the same for pirates: a group stops the ship. Some look at it and fly on, so the next one is asked, or the ship waits some days for one
