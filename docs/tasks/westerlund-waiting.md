@@ -123,8 +123,8 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 
 | # | Question | Options, REC first |
 |---|---|---|
-| 44 | The Demiurge home world from far (branch claude/westerlund-sky, previews/westerlund/stills/new/sky-hearth.jpg): the ring leans 27 degrees, and its outer side is dark, bare stone with ribs | A as here (REC) · B the outer side is something else (say what) · C the ring lies level |
-| 45 | A fight over a ring (sky-ring-fight.jpg, and all 12 places in sky-pairs-fights.jpg, same branch) | A this look (REC) · B change it (say what) |
+| 53 | The Demiurge home world from far (branch claude/westerlund-sky, previews/westerlund/stills/new/sky-hearth.jpg): the ring leans 27 degrees, and its outer side is dark, bare stone with ribs | A as here (REC) · B the outer side is something else (say what) · C the ring lies level |
+| 54 | A fight over a ring (sky-ring-fight.jpg, and all 12 places in sky-pairs-fights.jpg, same branch) | A this look (REC) · B change it (say what) |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
