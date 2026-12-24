@@ -31,7 +31,7 @@ export const tie = (R, x, y, big) => { const side = R[0] > x ? R[0] : R[2] < x ?
 // a mark at the edge does not lie on a fixed part of the page: it goes to the nearest side of it
 const ARROW = 34, aside = (x, y, walls, f) => { for (const b of walls) if (x > b[0] - 16 && x < b[2] + 16 && y > b[1] - 16 && y < b[3] + 16) return [[b[0] - 24, y], [b[2] + 24, y], [x, b[1] - 24], [x, b[3] + 24]].filter(([a, c]) => a >= f[0] && a <= f[2] && c >= f[1] && c <= f[3]).sort((a, c) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(c[0] - x, c[1] - y))[0] || [x, y]; return [x, y]; };
 // words: [{ id, x, y: its thing, r: size of the thing, box: the rectangle of the word when its first corner stands at 0 0, must, big, first: before the big one, home: [x, y] a good place, fast: it stays there, rank }]. Important ones first: must, then rank
-// o: { free: the window without its margin, walls: fixed parts of the page, balls: [[x, y, r]] hulls and worlds, lines: [{ l: points, w: how bad }], air }
+// o: { free: the window without its margin, walls: fixed parts of the page, balls: [[x, y, r, how bad it is to cover it with the big text, 1 when it is not there]] hulls and worlds, lines: [{ l: points, w: how bad }], air }
 // gives a Map: id -> { x, y: first corner of the word, rect, hide: no free place, so only its mark stays, edge: the thing is outside, and x, y is at the edge }
 export function spread(words, { free, walls = [], balls = [], lines = [], air = TUNE.air }) {
   const out = new Map(), taken = [], list = [...words].sort((a, b) => !!b.fast - !!a.fast || !!b.first - !!a.first || !!b.must - !!a.must || !!b.big - !!a.big || (a.rank || 0) - (b.rank || 0));
@@ -43,7 +43,7 @@ export function spread(words, { free, walls = [], balls = [], lines = [], air = 
     for (const [x0, y0, step, a] of tries) {
       const x = clamp(x0, free[0], free[2] - w), y = clamp(y0, free[1], free[3] - h), R = [x, y, x + w, y + h]; let bad = 0, cost = step + Math.abs(a) * 14 + (a < 0 ? 4 : 0) + Math.hypot(x - x0, y - y0) * 1.5;
       for (const b of walls) bad += over(R, b, air); for (const b of taken) bad += over(R, b, air); if (bad && !q.must) continue; if (bad) cost += 1e5 + bad * 10;
-      for (const b of balls) { const k = inBall(R, b); if (k) cost += q.big ? 500 + k * 14 : 700 + k * 14; } if (!gone) { const k = inBall(R, [ax, ay, q.r + 6]); if (k) cost += 1500 + k * 30; } for (const { l, w: k } of lines) { const n = crossed(R, l); if (n) cost += 14 * k + n * k * .35; }
+      for (const b of balls) { const k = inBall(R, b); if (k) cost += (q.big ? 500 + k * 14 : 700 + k * 14) * (q.big ? b[3] ?? 1 : 1); } if (!gone) { const k = inBall(R, [ax, ay, q.r + 6]); if (k) cost += 1500 + k * 30; } for (const { l, w: k } of lines) { const n = crossed(R, l); if (n) cost += (14 * k + n * k * .35) * (q.big ? 3 : 1); }
       const t = tie(R, ax, ay, q.big); for (const b of taken) { const n = crossed(b, [[ax, ay], t]); if (n) cost += 900 + n * 6; } if (q.big) for (const b of words) if (b !== q && b.x > R[0] && b.x < R[2] && b.y > R[1] && b.y < R[3]) cost += 700; /* it does not hide other things */
       if (cost < low) { low = cost; best = { x: x - box[0], y: y - box[1], rect: R }; }
     }
