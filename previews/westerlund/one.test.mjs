@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { frame, spread, over, speaks, TUNE } from './one-place.js';
 import { duel } from './one-fight.js';
-import { room } from './talk.js';
+import { room, visit, begin, enter, give, want, put, pick, hear, needs } from './talk.js';
 import { PEOPLE } from './talk-data.js';
 const dice = (s) => () => { s = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x6d2b79f5 | 0; return ((s ^ (s >>> 13)) >>> 0) / 4294967296; };
 const wide = [-167, 0, 2087, 1080], tall = [-62, 0, 1982, 1080];
@@ -27,4 +27,10 @@ test('the fight never tells what the player cannot see', () => {
 });
 test('who answers at each place is its owner, and nobody answers where nobody can', () => {
   const v = room({ seed: 7 }).g.view(); let n = 0; for (const p of Object.values(v.map.places)) { const f = speaks(p, PEOPLE); if (['mma', 'free', null, undefined].includes(p.own)) assert.equal(f, null); else { assert.equal(f, p.own); assert.ok(PEOPLE[f].subjects.length); n++; } } assert.ok(n > 9);
+});
+test('the table says what is really possible, and the missing credits are the true ones', () => {
+  const like = { spc: 26, cng: 26, gfd: 24, exu: 28, uic: 8 }, R = room({ seed: 7, credits: 320000, like }); visit(R, 'spc'); for (const [rows, act] of [[give, put], [want, pick]]) for (const q of rows(begin(R, 'spc', 'goods'))) { if (q.id === 'credits') continue; const T = begin(R, 'spc', 'goods'); act(T, q.id, q.max); assert.ok(Math.abs((T.mine[q.id] || T.theirs[q.id] || 0) - q.today) <= 1, `${q.id}: ${q.today}`); }
+  const T = begin(R, 'spc', 'goods'); assert.match(needs(T), /^Choose/); pick(T, 'rare', 2000); const n = +needs(T).match(/^They want ([\d,]+) cr more\.$/)[1].replace(/,/g, ''); put(T, 'credits', n - 1); assert.notEqual(needs(T), ''); put(T, 'credits', n); assert.equal(needs(T), '');
+  for (const [f, k] of [['cng', 'modules'], ['gfd', 'protection'], ['exu', 'modules']]) { visit(R, f); const A = begin(R, f, k); enter(A); const was = JSON.stringify(A.mine), say = needs(A), m = say.match(/^They agree at ([\d,]+) cr\.$/); assert.ok(m, say); assert.equal(JSON.stringify(A.mine), was, 'asking changes nothing'); put(A, 'credits', +m[1].replace(/,/g, '')); assert.equal(hear(A).can, true); }
+  const P = room({ seed: 7, credits: 9000, like }); visit(P, 'exu'); const B = begin(P, 'exu', 'modules'); if (enter(B).ok) assert.match(needs(B), /not enough|short|You /);
 });
