@@ -35,6 +35,7 @@ export class Stage {
   begin(b) {
     this.b = b; this.log = 0; this.byId.clear(); this.ways?.clear(); this.guns = []; this.aim = null; for (const q of this.items) q.on = false; for (const s of this.shields) for (const h of s.hits) h.t = -99; this.cut.who = -1;
     b.sides.forEach((S, k) => { const a = this.ships[k], u = a.u; u.fight = true; u.reset(); u.fight = true; u.sim.held = true; let inside = false; const sim = u.sim; sim.step = function () { if (inside) return Sim.prototype.step.call(this); inside = true; u.step(STEP + 1e-9, true); inside = false; }; S.sim = sim; if (u.hides) u.st.want = u.st.open = 1; });
+    for (const a of this.ships) { for (const o of a.firsts || []) o.visible = true; a.firsts = null; } /* a fight that starts again: all back */
     if (b.many) for (const a of this.ships) { a.firsts = []; a.thin = false; a.G.traverse?.((o) => { if (o.material?.colorWrite === false && o.visible) a.firsts.push(o); }); }
     // people in the open. A fight with its own list of them (b.out, adrift.js) draws that list; else the hull that breaks tells who goes out
     this.film.people?.clear(); for (const a of this.ships) { a.spill = null; a.u.onchange = b.out ? null : (sim) => { this.film.w = this.b.t; this.film.spilled(a, sim); }; }

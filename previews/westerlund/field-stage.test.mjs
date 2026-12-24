@@ -57,6 +57,11 @@ else {
     b.sides[2].on = false; st.draw(12, 1); near({ x: lines[0][3], z: lines[0][5] }, 2); assert.ok(V(lines[0][3], lines[0][4], lines[0][5]).distanceTo(part) < .01);
     b.sides[2].end = { gone: true }; st.draw(13, 1); assert.equal(lines.length, 0);
   });
+  test('several ships: the depth pass of a far ship is off, and comes back when it is the target or the camera is near', () => {
+    const { st } = make(); for (const a of st.ships) { const o = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ colorWrite: false })); a.G.add(o); a.G.updateMatrixWorld(true); a.firsts = [o]; }
+    const far = st.ships[2], o = far.firsts[0]; st.film.cam.position.set(0, 0, 0); st.thin(); assert.equal(o.visible, false); assert.equal(st.ships[1].firsts[0].visible, true); // ship 1 is the target
+    st.aim = 2; st.thin(); assert.equal(o.visible, true); st.aim = null; st.thin(); assert.equal(o.visible, false); st.film.cam.position.copy(far.G.position); st.thin(); assert.equal(o.visible, true);
+  });
   test('the camera of a ship looks at its target: the one that the player aims at, else its mark, else an enemy that is still there', () => {
     const { st, b, looks } = make(); assert.equal(st.other(0), 1); b.sides[0].mark = 2; assert.equal(st.other(0), 2); st.aim = 1; assert.equal(st.other(0), 1); st.aim = null; b.sides[2].end = { gone: true }; assert.equal(st.other(0), 1); assert.equal(st.other(1), 0);
     b.sides[2].end = null; b.sides[0].mark = 2; st.shoot(0, 0, true); const [px, , pz, tx, , tz] = looks.at(-1); assert.ok((tz - pz) * (AT[2][1]) + (tx - px) * AT[2][0] > 0, 'the camera does not look to ship 2');
