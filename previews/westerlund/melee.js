@@ -60,6 +60,8 @@ export function part(b, k, setup = null) {
   };
 }
 
+// what a captain who holds fire does not do
+const HELD = new Set(['fire', 'missiles', 'board', 'last', 'gravity', 'mine', 'tether', 'jam', 'fighters', 'plasma', 'rock']);
 // Compute perceived fight danger (0..1) for a captain's loyalty check.
 export function fightDanger(b, S) {
   const all = S.P.filter((p) => p.kind !== 'none');
@@ -89,10 +91,10 @@ export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat
     else if (did.does === 'late') extraLate = did.late || 0;
     b.tell('captain', k, { does: did.does, danger: Math.round(d * 100) / 100, late: extraLate }, null);
   }
-  if (runAway) return { v: sight(b, k, null, F.k), orders: [{ t: 0, do: 'flee' }], did };
+  if (runAway) return { v: sight(b, k, null, F.k), orders: [S.folderOff ? { t: 0, do: 'folder', on: true } : { t: 0, do: 'flee' }], did };
   const v = see(sight(b, k, leaks, F.k), b);
   let l = plan(v, useStyle, b.mind[k]);
-  if (holdFire) l = l.filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'board');
+  if (holdFire) l = l.filter((o) => !HELD.has(o.do));
   if (extraLate > 0) l = l.map((o) => ({ ...o, t: Math.min(9.9, (o.t || 0) + extraLate) }));
   // Aim every fire, missiles, board, last strike, gravity, mine, tether, fighters, plasma, and rock order at the chosen ship F.k
   l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether' || o.do === 'fighters' || o.do === 'plasma' || o.do === 'rock' ? { ...o, on: F.k } : o));

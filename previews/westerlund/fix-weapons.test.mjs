@@ -5,7 +5,8 @@ import { Battle, look } from './battle.js';
 import { Eyes, boardChance, boardWork } from './play-plan.js';
 import { SHIPS } from './battle-ships.js';
 import { HULLS } from './intel-data.js';
-import { Melee } from './melee.js';
+import { Melee, shipOrders } from './melee.js';
+import { autoOrders, fleeOrders } from './play-choice.js';
 import { FieldBattle } from './field-battle.js';
 import { fighter, ready, told } from './play-world.js';
 import { create, open } from './game-systems.js';
@@ -54,3 +55,21 @@ test('no gravity well hurts the ship that fired it or that laid its mine, none r
   const w = (rocks) => { const q = two({}, { rocks }); q.wells.push({ id: 1, side: 0, on: 1, t0: 0, t1: 10, bent: 0, at: [4000, 0, 0] }); still(q); return hurt(q.sides[1]); }; assert.ok(w([]) > 0); assert.equal(w([{ balls: [[6500, 0, 0, 900]] }]), 0, 'a rock between them');
   const h = two({ nevenite: 4e5 }); h.turn([[{ t: 0, do: 'gravity' }], []]); assert.ok(h.sides[1].holdTear > 0);
 });
+
+test('a Folder engine that a captain shut down for a gravity well starts again when no well can pull it, and its own well does not shut it', () => {
+  const pair = (a, c, d) => new Melee([clone(R, { owner: 'me', ...a }), clone(R, { owner: 'gfd', ...c })], { ...far, teams: [0, 1], at: [[0, 0], [d, 0]] }), off = (l) => l.filter((o) => o.do === 'folder').map((o) => o.on), crews = { plan: (b, k) => shipOrders(b, k).orders, auto: (b) => autoOrders(b) };
+  for (const [n, f] of Object.entries(crews)) {
+    const near = pair({}, { gravity: 1 }, 20000); assert.deepEqual(off(f(near, 0)), [false], `${n}: it shuts down`); near.sides[0].folderOff = true; near.sides[0].folderUp = Infinity; assert.deepEqual(off(f(near, 0)), [], `${n}: it stays off`); near.sides[1].gravity = 0; assert.deepEqual(off(f(near, 0)), [true], `${n}: it starts again`);
+    const away = pair({}, { gravity: 1 }, 60000); assert.deepEqual(off(f(away, 0)), [], `${n}: too far to pull`); const own = pair({ gravity: 1 }, {}, 20000); own.turn([[{ t: 9.5, do: 'gravity' }], []]); assert.equal(own.wells.length, 1); assert.deepEqual(off(f(own, 0)), [], `${n}: its own well`);
+  }
+});
+
+test('nothing in the orders of a crew stops a ship that flees, with each of the new weapons on the other side', () => {
+  for (const foe of [{ gravity: 2 }, { plasma: 4 }, { jammer: 3 }, { rocks: 3 }, { mines: 2 }]) for (const d of [5000, 20000]) {
+    const b = new Melee([clone(R, { owner: 'me' }), clone(R, { owner: 'gfd', ...foe })], { ...far, teams: [0, 1], at: [[0, 0], [d, 0]] }); let ran = 0; for (let n = 0; n < 5 && !b.over; n++) { b.turn([fleeOrders(b), shipOrders(b, 1).orders]); if (b.over || b.sides[0].flee) ran++; else if (!b.stuck(b.sides[0])) assert.fail(`${JSON.stringify(foe)} at ${d}: it stopped in turn ${n}`); } assert.ok(ran > 0);
+    const c = new Melee([clone(R, { owner: 'me' }), clone(R, { owner: 'gfd', ...foe })], { ...far, teams: [1, 0], at: [[0, 0], [d, 0]] }); c.sides[1].flee = 1; c.sides[1].thrust = 1; c.turn([shipOrders(c, 0).orders, shipOrders(c, 1).orders]); assert.ok(c.over || c.sides[1].flee || c.stuck(c.sides[1]), 'plan() too');
+  }
+  const b = new Melee([clone(R, { owner: 'me' }), clone(R, { owner: 'gfd' })], { ...far, teams: [0, 1], at: [[0, 0], [30000, 0]] }), S = b.sides[0]; S.folderOff = true; S.folderUp = Infinity; assert.ok(fleeOrders(b).some((o) => o.do === 'folder' && o.on), 'it starts the engine that it needs');
+});
+
+test('a captain who holds fire holds the new weapons too', () => { const b = new Melee([clone(R), clone(R, { gravity: 1, mines: 1, jammer: 1, fighters: 4, captain: { ...clone(R).captain, captain: 0 } })], { ...far, teams: [0, 1], at: [[0, 0], [12000, 0]] }); let held = 0; for (let n = 0; n < 60; n++) { b.turns = n; const q = shipOrders(b, 1, { danger: .9 }); if (q.did?.does !== 'holds') continue; held++; assert.equal(q.orders.some((o) => ['gravity', 'mine', 'jam', 'fighters', 'fire'].includes(o.do)), false); } assert.ok(held > 0, `${held} times`); });

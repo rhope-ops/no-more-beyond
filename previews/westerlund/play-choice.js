@@ -4,13 +4,13 @@ import { match, start, shelter, placeOf } from './field-battle.js';
 import { Melee, shipOrders } from './melee.js';
 import { sight } from './sight.js';
 import { Eyes } from './play-plan.js';
-import { auto, HOLDS, SHIFT, SHIELD, JETS, slugTime } from './battle.js';
+import { auto, running, HOLDS, SHIFT, SHIELD, JETS, slugTime } from './battle.js';
 export const TRIALS = 24;                       // sample: fights for each number
 export const NEV = 2.4, HASTE = .15;            // NEV: kg of nevenite for 1,000 t in one hop (folder2 in parts.js). HASTE: sample, a jump in a fight costs this share more for each turn that has passed, and the heat of the ship comes on top
 // the orders of the crew without a captain. see: Eyes, so it knows no more than the player. Call it once for each turn
 export const autoOrders = (b, see = (v) => v) => { const v = see(sight(b, 0), b), l = auto(v, b.mind[0]).filter((o) => !Array.isArray(o.at) || o.at.length); return b.sides[0].flee ? l : shelter(b, 0, v, l, { calm: true }); }; // it also takes cover, over, under or behind a rock, when it is in need
 // it runs, and defends itself as well as it can alone
-export const fleeOrders = (b, see) => (b.stuck(b.sides[0]) ? autoOrders(b, see) : [...(b.sides[0].flee ? [] : [{ t: 0, do: 'flee' }]), ...autoOrders(b, see).filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'board' && o.do !== 'take' && o.do !== 'last' && o.do !== 'go' && o.do !== 'cut' && o.do !== 'smash' /* a new place would stop the escape */)]); // a ship that cannot jump any more has to fight
+export const fleeOrders = (b, see) => running(b, b.sides[0], autoOrders(b, see)); // a ship that cannot jump any more has to fight
 // the line at the order to flee. Nothing when the usual time holds
 export const soon = (b) => (b.leaves(b.sides[0]) < b.leaveIn ? `Hot Folder engine: jump in ${Math.round(b.leaves(b.sides[0]))} s now, ${Math.round(b.leaveIn)} s later. ` : '');
 export const heat = (S) => Math.max(0, (S.T - S.T0) / (S.Tmax - S.T0));
