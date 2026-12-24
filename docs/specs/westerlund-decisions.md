@@ -807,4 +807,4 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 ### Kill marks follow the real kills (the Maintainer, 2026-12-24, shortly after)
 
 - "paint: with ships being tracked I want Reach ships to update their kills. I want the player to be able to paint their ship with some factions, like the Federation, not approving of unauthorized colors and palettes, and others not caring."
-- The first sentence completes an order of 2026-12-22 (section "Hull paint": kill count on the hull of Reach ships, robbed ships on Spacers Guild ships), so it is built. The second sentence is a new idea and stands in `docs/tasks/westerlund-later.md`.
+- The first sentence completes an order of 2026-12-22 (section "Hull paint": kill count on the hull of Reach ships, robbed ships on Spacers Guild ships), so it is built. The second sentence: the paint of the own ship is decision 21 ("the player adds colors, emblem and wear"), so it is built too; that factions judge the colors is new and stands in `docs/tasks/westerlund-later.md`.

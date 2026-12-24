@@ -121,6 +121,26 @@ python3 tools/check.py --lint
 
 The first command must show 25 passed. The second command must show no red file outside the table in section 2, except files with 20 worlds of proof.
 
-## 6. End
+## 6. New rules for G8 (added 2026-12-24, 8:20 AM Central)
+
+The Maintainer ordered new weapons after this order was written. They change four parts of G8. Where this section and `README.md` differ, this section wins. The full text of each law is in `docs/tasks/westerlund-mines-and-minds.md`, section 3. Read laws 1, 2, 4 and 6 and the line "Shields" there before you start G8. All numbers are samples: keep each one in a table at the top of the file.
+
+G7 stays as you built it. Boarders inside a ship and teams outside a ship are two different things.
+
+| Part of G8 | Build this | Do not build |
+|---|---|---|
+| Gravity | Law 1. The field pulls only things that carry nevenite: Folder engine, advanced module, nevenite in the hold, Xenoform part, reactor, guided missile. It tears at the mount of each carrier. One field bends at most 40 missiles in a phase. A Folder engine that is off gets half the pull, and needs 60 s to start again | A field that pulls each ship, slug or beam |
+| Mines | Law 2. One rule for all mines: asleep, wakes (heat, burn or distance), acts. Three acts now: pull, fly in, grip with tendrils (Perdition's Reach). Each mine has an owner. The ships of the owner send a sign; a bought or stolen sign works for 30 days. A mine that did not act stays on the hex and in the save | A mine without an owner, or a mine that is gone after the fight |
+| Tethers | Law 4, only the state `held`: anchors hold two ships together, and the floor of 3 km goes away for these two. While they hold, no ship of the two dodges or jumps. A ship of more than 8 times the mass with full thrust breaks the cables in one phase. Answers: cut the cables, or burn and roll | Teams on the hull and stolen modules. They come in the next round |
+| Jamming | Law 6, only the noise: loud radio jams the enemy, blinds the sensors and the missile guidance of its sender, and shows the place of the sender | A jammer without a price |
+
+- A live shield stops mines that fly, and anchors. It gives a gravity field half the pull.
+- Fighters, plasma and thrown rocks stay as `README.md` says.
+- Order inside G8: gravity, mines, tethers, jamming, fighters, plasma, thrown rocks. One commit for each.
+- For each part, `auto()` and `plan()` get one use and one answer.
+- Limits, in `Melee`, 3 ships against 3, 200 fights with fixed seeds: the side with the new weapon wins at most 60 % against an equal side that uses the answer.
+- G10: a dead pilot returns with what they learned. This is an exception to law 5 (news from survivors), and it stays.
+
+## 7. End
 
 Push `ag/westerlund-3`. Open one pull request from `ag/westerlund-3` into `claude/loving-turing-ahimfn` with the title `Westerlund systems, round 3 (AG)`. Do not merge it. Claude checks it as `README.md`, section 9, says.

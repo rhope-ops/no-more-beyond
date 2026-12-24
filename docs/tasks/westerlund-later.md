@@ -4,4 +4,4 @@ The Maintainer, 2026-12-24: "I want everything so far into the game and anything
 
 | Date | Idea (word for word) | Builder's note |
 |---|---|---|
-| 2026-12-24 | "I want the player to be able to paint their ship with some factions, like the Federation, not approving of unauthorized colors and palettes, and others not caring." | Ready to use: the paint of each faction (`livery*.js`), the standing with factions, and "this will displease the Federation" before a choice. Missing: a paint shop at a dock, and a rule for each faction. |
+| 2026-12-24 | "with some factions, like the Federation, not approving of unauthorized colors and palettes, and others not caring." | The paint itself is no new idea: decision 21 of 2026-12-21 says "the player adds colors, emblem and wear", so it is built. New is only that factions judge the colors. |

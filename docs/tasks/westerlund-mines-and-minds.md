@@ -36,7 +36,7 @@ For all six: minds that hear each other need no bridge, no signs, no screens and
 | mi5 | Herd | Pale ochre, ink stripes, warm grey | Forty small equal hulls close to one ship and part again; no hull is the leader | *Volley*: shots from forty places that arrive in one second | Below a number of hulls the mind is a crowd |
 | mi6 | Deaf stone | Blue basalt, cobalt glaze in the cuts, tin | Heavy, closed, no window, all noise kept inside; long still arms listen to others | *Hush*: takes the other crew's words: orders arrive late or twice | Noise: electric weapons and open radio make it deaf |
 
-## 3. Laws for the game (plan; no code before a fresh review; then work for Antigravity after round 3, because the files are its own now)
+## 3. Laws for the game (plan; no code before a fresh review; laws 1 and 2, the state `held` of law 4 and the noise of law 6 are part of G8 in round 3, `ROUND-3.md` section 6; the rest is round 4)
 
 All numbers here are samples. Design: four small tables (what carries nevenite, what a neven charge does, how a faction's news travels, how kinds of crew work together) that the present laws read, because one line then adds a weapon or a faction. The other way, a special case for each thing in `battle.js`, was refused. A fresh review of 2026-12-24 (13 MAJOR, 9 MINOR findings) is worked in.
 
