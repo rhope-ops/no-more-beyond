@@ -61,15 +61,17 @@ export class GameSound extends Sound {
     if ((this.on || this.music) && !this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C({ latencyHint: 'interactive' }), g = (x, to) => { const n = c.createGain(); n.gain.value = x; n.connect(to); return n; }, r = c.createWaveShaper(); r.curve = roof(); r.connect(c.destination); const sum = this.sum = g(.5, r); this.fx = g(this.on ? VOLUME(this.S.soundLevel) : 0, sum); this.mu = g(this.music ? VOLUME(this.S.musicLevel) : 0, sum); this.bus = new GameBus(c, this.fx); this.score = new Score(c, this.mu); this.load(); }
     this.power();
   }
-  power() { const c = this.ctx; if (!c) return; const go = (this.on || this.music) && !document.hidden; if (go && c.state !== 'running') c.resume().catch(() => {}); else if (!go && c.state === 'running') c.suspend().catch(() => {}); this.score.hold(!go); if (go) this.score.again(); }
+  power() { const c = this.ctx; if (!c) return; const go = (this.on || this.music) && !document.hidden; if (go && c.state !== 'running') c.resume().catch(() => {}); else if (!go && c.state === 'running') c.suspend().then(() => { if (!document.hidden && (this.on || this.music)) this.power(); }).catch(() => {}); /* the page came back before it slept */ this.score.hold(!go); if (go) this.score.again(); }
   // what: 'sound' or 'music'. on: true or false; level: 0 to 1
   set(what, on, level = this.S[`${what}Level`]) { const was = this.S[what] !== false; this.S[what] = on; if (level != null) this.S[`${what}Level`] = level; this.keep(); this.wake(); if (!this.ctx) return; const g = what === 'sound' ? this.fx : this.mu; g.gain.setTargetAtTime(on ? VOLUME(level) : 0, this.ctx.currentTime, .03); if (what === 'sound') { if (on) { if (!was && this.ear) for (const q of this.ear.fight.b?.sides || []) if (q.sim) this.past(q.sim); if (!was) this.load(); } else { this.low = null; this.drives.clear(); this.hush(.1); } } else if (!on) this.score.to(null); }
   // ---------- files: each gets two tries; without the list there is no try at all. A loop is made in small steps, so that the page does not stop
   get(f0) {
     const f = slim(f0); let q = this.files.get(f); if (q && !(q.bad && q.tries < 2 && !this.none && performance.now() - q.bad > 2e4)) { this.files.delete(f); this.files.set(f, q); return q; } q = { b: null, late: null, tries: (q?.tries || 0) + 1 }; this.files.set(f, q); if (this.none) { q.bad = performance.now(); return q; }
-    this.pull(`${f}.mp3`).then((d) => this.ctx.decodeAudioData(d)).then(async (b) => { if (/drive-hold|heavy-con|heavy-cab/.test(f)) q.ring = await mill(this.ctx, b, BEAT[f.replace('-hold', '').replace(/\.[AB]\./, '.')]); q.b = b; const w = q.late; q.late = null; if (w) { for (const y of this.files.values()) if (y.late === w) y.late = null; if (this.ctx.currentTime - w[0] < .35) this.play(...w[1]); } }).catch(() => { q.bad = performance.now(); q.late = null; });
-    let sum = 0; for (const x of this.files.values()) sum += x.b?.duration || 0; if (sum > KEEP) for (const [k, x] of this.files) { if (sum <= KEEP) break; if (x.b && !this.pin.has(k)) { sum -= x.b.duration; this.files.delete(k); } } return q;
+    this.pull(`${f}.mp3`).then((d) => this.ctx.decodeAudioData(d)).then(async (b) => { if (/drive-hold|heavy-con|heavy-cab/.test(f)) q.ring = await mill(this.ctx, b, BEAT[f.replace('-hold', '').replace(/\.[AB]\./, '.')]); q.b = b; const w = q.late; q.late = null; if (w) { for (const y of this.files.values()) if (y.late === w) y.late = null; if (this.ctx.currentTime - w[0] < .35) this.play(...w[1]); } this.trim(f); }).catch(() => { q.bad = performance.now(); q.late = null; });
+    return q;
   }
+  // what nobody needs now goes, the oldest first. now: a file that has just come
+  trim(now) { let sum = 0; for (const x of this.files.values()) sum += x.b?.duration || 0; for (const [k, x] of this.files) { if (sum <= KEEP) break; if (x.b && k !== now && !this.pin.has(k)) { sum -= x.b.duration; this.files.delete(k); } } }
   // a pack is asked two times at most, also when many of its sounds are wanted
   async pull(file) { const p = (await rows()).find((x) => x.file === file)?.pack, q = this.lost.get(p); if (q?.n > 1 || q && clock() - q.t < 5) throw Error(`no pack ${p}`); try { return await bytes(file); } catch (x) { const t = clock(), w = this.lost.get(p); if (!w || t - w.t > 5) this.lost.set(p, { n: (w?.n || 0) + 1, t }); throw x; } }
   fetchAll(f, keep) { for (const x of needs(f)) { if (keep) this.pin.add(x); this.get(x); } }
@@ -80,7 +82,7 @@ export class GameSound extends Sound {
   hush(sec = .05) { for (const q of this.files.values()) q.late = null; for (const v of [...this.bus?.v || []]) this.bus.fade(v, sec); }
   still(sec) { for (const v of [...this.bus?.v || []]) if (v.fight) this.bus.fade(v, sec); for (const q of this.files.values()) q.late = null; this.drives.clear(); }
   // the page closes a view, and opens one
-  stop() { this.still(.6); if (this.ear) { this.ear = this.view = null; this.mode = null; this.pin.clear(); this.load(); } }
+  stop() { this.still(.6); if (this.ear) { this.ear = this.view = null; this.mode = null; this.pin.clear(); this.load(); this.trim(); } }
   film() {}
   join(v) { const f = v.fight; this.ear = f.ear = new GameEar(f); v.heard = this.ear.heard; this.view = v; this.mode = null; const S = f.b.sides, arms = new Set(S.flatMap((q) => q.P.map((x) => `${q.ship.fleet}-${{ lance: 'beam', emp: 'beam' }[x.arm] || (x.kind === 'missiles' ? 'cells' : x.arm)}`))); this.names = namesOf(...new Set(S.map((q) => q.ship.fleet))).filter((n) => !/^[a-z]{3}-(rail|laser|beam|cells)$/.test(n) || arms.has(n)); /* a gun that nobody has here is not made ready */ clearTouches(); this.pin.clear(); this.load(); if (this.music) for (const [i, r] of ['plan', this.foe(f) || 'fight'].entries()) setTimeout(() => { if (this.ear?.fight === f) this.score?.ready(r); }, 60 * i + 60); return v; }
   at() { const said = [...(this.view?.heard?.splice(0) || []), ...fallen()]; if (this.ctx && this.on) for (const [n, level, pan, dist] of said) this.say(n, level ?? 1, pan, dist); }
@@ -102,7 +104,7 @@ export class GameSound extends Sound {
     if (this.on) { if (f?.b) { if (m !== 'brief') this.hulls(f); /* with little motion a whole turn passes in one picture */ this.burn(f, m === 'film'); } const flies = m === 'film' || m === 'done'; this.bed(page.mode === 'start' || flies ? null : f || page.mode === 'map' ? 'conc' : 'cabc~', f ? .3 : .22); }
     if (this.music) { const [role, first] = this.want(page, f, m); if (role) this.score.to(role, first); } this.score.tick();
   }
-  foe(f) { return f.b.sides.filter((S, k) => k && (S.team ?? k) !== (f.b.sides[0].team ?? 0)).map((S) => FOES[S.ship.fleet]).find(Boolean); }
+  foe(f) { return this.ear.foe ??= f.b.sides.filter((S, k) => k && (S.team ?? k) !== (f.b.sides[0].team ?? 0) && this.ear.sees(k)).map((S) => FOES[S.ship.fleet]).find(Boolean); } // only one that the player has seen; then its piece stays
   want(page, f, m) {
     if (page.mode === 'fight') { if (!f?.b) return []; const foe = this.foe(f); if (m === 'done') return ['map', f.b.over?.winner === 0 ? 'last-beacon' : 'no-carrier']; return [m === 'film' || foe === 'xeno' ? foe || 'fight' : 'plan']; }
     const d = this.dread, v = page.v; return [d && v && v.day < d.until && v.me.hex && fieldOf(v.me.hex) === d.field ? 'xeno' : 'map'];
