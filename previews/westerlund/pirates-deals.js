@@ -133,9 +133,10 @@ export function stepDeals(w, my, x) {
   // escort check: warn sign before turning
   if (D.escort) {
     const e = D.escort, g = my.P.groups.find((q) => q.id === e.group && !q.over);
-    if (!g || w.day >= e.until) D.escort = null;
+    if (!g || w.day >= e.until) { if (g?.hired?.escort) g.hired = null; D.escort = null; }
     else if (!e.turned && e.turnAt != null && w.day >= e.turnAt) {
       e.turned = true;
+      if (g.hired?.escort) g.hired = null;
       x.say('confront', { ship: g.ships[0]?.id || g.lead, at: hexAt(w, w.me.ship) || g.at, asks: DEALS.protectCost });
       D.escort = null;
     }
@@ -257,6 +258,9 @@ export const dealActs = {
     const willTurn = x.r(`esc/${group}/turn`) < DEALS.escortTurnBase;
     const warn = willTurn ? x.r(`esc/${group}/warn`) < DEALS.escortWarnRate : x.r(`esc/${group}/noise`) < .1;
     D.escort = { group, until: w.day + n, warn, turned: false, turnAt: willTurn ? w.day + Math.max(1, Math.floor(n / 2)) : null, days: n };
+    g.hired = { by: 'player', until: w.day + n, escort: true };
+    g.to = null;
+    if (w.ships[w.me.ship]?.at) g.at = w.ships[w.me.ship].at;
     return { ok: true, credits: -cost, warn, said: warn ? 'They accept, though their leader eyes your hold closely.' : 'They accept and fall in beside you.' };
   },
   ransom(w, my, x, { id, how = 'pay' } = {}) {
