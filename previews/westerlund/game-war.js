@@ -128,11 +128,10 @@ class Staff { // what one step needs. It lives for one day and is never saved
     if (my.sieges) delete my.sieges[p];
     if (my.sieges && !Object.keys(my.sieges).length) delete my.sieges;
     x.say('seat.fall', { f: own, by, at: p });
-    const taker = m.ships[0];
     for (const g of Object.keys(P.store)) {
       const kg = P.store[g] || 0; if (kg <= 1) continue;
       const loot = Math.floor(kg * .5), burn = Math.floor(kg * .25);
-      if (taker && loot > 0) x.move(p, taker, g, loot);
+      if (m.ships.length && loot > 0) stow(w, x, p, m.ships, g, loot);
       if (burn > 0) x.use(p, g, burn, 'seat fall');
     }
     x.give(p, by);
