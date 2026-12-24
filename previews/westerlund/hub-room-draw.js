@@ -11,7 +11,7 @@ void main(){if(vP.z>uCut)discard;vec3 N=normalize(vN),V=normalize(vV),an=abs(N),
  float glow=0.;if(k>.5&&k<2.5){vec4 q=texture2D(uS,vU);if(k>1.5){e=q.rgb*q.rgb*vM.z;a=vec3(.003);glow=1.;}else{a=q.rgb*q.rgb*.62;}}
  else if(k>4.5&&k<5.5){e=a*vM.z;a=vec3(0.);}
  else if(k>2.5&&k<3.5){a*=.78+.44*w.r;a*=.86+.28*f.b;r=1.;}
- else if(k>7.5){vec2 c=vU*2.-1.;float t=w.g*.5+f.g*.75-dot(c,c)*.62;if(t<.34)discard;a*=.7+.6*f.g;}
+ else if(k>7.5){vec2 c=vU*2.-1.;float t=texture2D(uW,p*vec2(1.3,.9)+.6).r*.9+f.g*.28-dot(c,c)*.55;if(t<.40)discard;a*=.7+.6*f.g;}
  else if(k>6.5){vec2 c=fract(p/.19)-.5;float s=min(.5-abs(c.x),.5-abs(c.y));a*=(.42+.58*smoothstep(0.,.17,s))*(1.+.34*c.y);a*=(.8+.4*w.r)*(.88+.24*f.b);r=1.;}
  else if(k>5.5){float g=texture2D(uW,p*vec2(.35,3.1)).r;a*=.55+.9*g;r+=.2*(f.r-.5);}
  else{float old=uAge*smoothstep(.50,.78,w.r+.25*(f.g-.5));a*=.80+.40*w.r;if(m<.5){a=mix(a,a*.55+vec3(.016,.014,.011),old*.55);r+=.25*(w.a-.5);}else{a*=.75+.5*f.g;r+=.3*(f.g-.4);}
