@@ -88,7 +88,7 @@ export default {
       if (e.mine && w.me.ship) {
         const q = e.ships?.[w.me.ship]?.rescue?.boats;
         if (q && (e.lost.includes(w.me.ship) || e.taken.includes(w.me.ship))) my.group = q;
-        const left = (e.after?.adrift || []).filter((p) => p.state === 'left' && p.fleet && D.FLEETS.includes(p.fleet) && p.fleet !== 'me');
+        const left = (e.after?.adrift || []).map((p) => ({ ...p, fleet: p.fleet === 'pir' ? p.built : p.fleet })).filter((p) => p.state === 'left' && p.fleet && D.FLEETS.includes(p.fleet) && p.fleet !== 'me');
         if (left.length && my.calls.length < 12) {
           const hex = hexAt(w, e.place);
           if (hex && !my.calls.some((c) => c.hex === hex)) {

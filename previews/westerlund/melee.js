@@ -339,7 +339,7 @@ export class Melee extends FieldBattle {
     if (!F || F.end || !this.arrived(F) || !this.hostile(S, F)) return null;
     if (!this.seesPair(S.k, F.k) || this.t < S.ready) return null;
     if (!this.rocks.bodies.length && !this.rocks.sheet && !this.rocks.clouds.length) return p.aim;
-    const list = Array.isArray(p.aim), l = list ? p.aim.filter((i) => i < 0 || F.P[i].ok) : [p.aim];
+    const list = Array.isArray(p.aim), l = list ? p.aim.filter((i) => i < 0 || F.P[i]?.ok) : [p.aim];
     if (!l.length) l.push(this.target(F, p.aim));
     let body = null;
     const open = l.filter((i) => { const q = this.line3Pair(S.k, F.k, p.i, i).body; body ??= q; return !q; });
