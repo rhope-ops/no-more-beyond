@@ -88,14 +88,19 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   const late = Array.isArray(setup.late) ? setup.late.filter((q) => q?.ship) : [];
   const total = setup.sides.reduce((n, l) => n + l.length, 0) + late.length;
   if (total > 2) {
+    const maxFoes = setup.sides[0].length + 2;
+    const foeEntries = setup.sides[1].length > maxFoes ? setup.sides[1].slice(0, maxFoes) : setup.sides[1];
+    const arenaSetup = foeEntries.length === setup.sides[1].length ? setup : { ...setup, sides: [setup.sides[0], foeEntries] };
     const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
-    const foes = setup.sides[1].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
-    const place = arena(setup, owns, foes);
+    const foes = foeEntries.map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
+    const place = arena(arenaSetup, owns, foes);
+    if (arenaSetup !== setup && arenaSetup.at) setup.at = arenaSetup.at;
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
-    const tamedFoes = foes.map((f) => tame(f, place.mass, soft));
+    const perFoeMass = soft && foes.length > 0 ? place.mass * (owns.length / foes.length) : place.mass;
+    const tamedFoes = foes.map((f) => tame(f, perFoeMass, soft));
     const lateShips = late.map((q) => {
       const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team !== 0 && soft });
-      return q.team === 0 ? s : tame(s, place.mass, soft);
+      return q.team === 0 ? s : tame(s, perFoeMass, soft);
     });
     const all = [...owns, ...tamedFoes, ...lateShips];
     const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1), ...late.map((q) => q.team ?? 0)];
