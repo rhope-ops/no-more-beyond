@@ -3,7 +3,7 @@
 # Full lane (no argument): python3 tools/check.py --base origin/main, which picks lint, smoke, equiv and bench from the
 # diff (.claude/skills/verify/PROJECT.md "Checks"). Fast lane (--fast, each push to a branch): the fast lints only
 # (python3 tools/check.py --lint); the full lane runs before each merge (.claude/skills/deliver/PROJECT.md).
-# The full lane then runs the simulation tests of the Westerlund preview (node --test, about 2 min; the Maintainer, 2026-12-21).
+# The full lane then runs the simulation tests of the Westerlund preview (node --test, long: 20 min or more; the Maintainer, 2026-12-21).
 # Both lanes first run the self-test of tools/check.py (python3 tools/check.py --test; no browser, about 1 s).
 # CI (GITHUB_ACTIONS=true) runs those simulation tests in parallel jobs of their own, .github/workflows/simulation.yml (one
 # job reached its 20-minute limit; the Maintainer, 2026-12-23), and fails here when that workflow does not run them.
@@ -15,7 +15,7 @@ cd "$(git rev-parse --show-toplevel)"
 case "${1:-}" in --fast|"") python3 tools/check.py --test >/dev/null || { python3 tools/check.py --test; exit 1; } ;; esac
 if [ -z "${1:-}" ]; then
   if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-    grep -q 'run-tests.mjs --part=' .github/workflows/simulation.yml || { echo "FAIL: .github/workflows/simulation.yml does not run the simulation tests" >&2; exit 1; }
+    node --test previews/westerlund/run-tests.test.mjs   # red when that workflow leaves out a part or can be switched off
     echo "simulation tests: in the jobs of .github/workflows/simulation.yml"
   else node --test previews/westerlund/*.test.mjs; fi
 fi
