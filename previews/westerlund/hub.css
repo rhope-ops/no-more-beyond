@@ -1,8 +1,10 @@
+.hubface{position:absolute;inset:0;overflow:hidden;background:#04070b}
+.hubnone{position:absolute;inset:0;display:grid;place-content:center;gap:24px;justify-items:center;color:#e9e7e1;font:28px "Barlow Semi Condensed",Barlow,sans-serif}.hubnone button{font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid #ffffff80;padding:6px 2px;cursor:pointer}
 /* The ship hub (hub-view.js): words on the dark, no boxes. The frame of the interface session can replace all of it */
 .hubs{font-family:"Barlow Semi Condensed",Barlow,sans-serif;color:#e9e7e1;font-size:24px;line-height:1.25;user-select:none}
 .hubs::before,.hubs::after{content:"";position:absolute;pointer-events:none}
 .hubs::before{left:0;top:0;width:640px;height:1080px;background:linear-gradient(90deg,#04070bd9,#04070b9c 55%,#04070b00)}
-.hubs::after{left:0;right:0;bottom:0;height:400px;background:linear-gradient(0deg,#04070bf5,#04070bd0 62%,#04070b00)}
+.hubs::after{left:0;right:0;bottom:0;height:480px;background:linear-gradient(0deg,#04070bf7,#04070be0 80%,#04070b00)}
 .hubs>*{z-index:1}
 .hubs header,.hubs nav,.hubs .team,.hubs .plan,.hubs footer,.hubs .tag,.hubs .name{position:absolute;margin:0}
 .hubs p,.hubs h2,.hubs h3,.hubs ul{margin:0;padding:0;list-style:none}
@@ -19,3 +21,8 @@
 .hubs footer{left:64px;right:64px;bottom:36px;display:flex;gap:36px;align-items:baseline}.hubs footer button{border-bottom:2px solid #ffffff80;padding:4px 0}.hubs footer p{color:#a9b1b5;font-size:22px}
 .hubs .tag,.hubs .name{left:0;top:0;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}.hubs .name{translate:-50% 0;font-weight:500}
 .hubs nav button:focus-visible{outline-offset:-3px}
+.hubs .crew .many{display:flex;align-items:stretch;gap:2px}.hubs .crew .many>button:first-child{min-width:180px}.hubs .crew .step{min-width:0;display:grid;place-content:center;width:36px;border-top:2px solid #ffffff2e;cursor:pointer;font-size:28px;padding:0}.hubs .crew .amount{display:grid;place-content:center;min-width:74px;border-top:2px solid #ffffff2e;color:#fff}
+/* In a room: the picture has its own place. The column at the left and the strip below are not over it */
+.hubs::before,.hubs::after{transition:none}.hubs.in::before{width:500px;background:#090c0e}.hubs.in::after{left:500px;height:308px;background:#090c0e}
+.hubs.in header{width:412px}.hubs.in h2{font-size:38px;line-height:1.1}.hubs.in nav{max-height:760px}.hubs.in .team{bottom:88px;max-height:216px}.hubs.in .crew{max-height:170px}.hubs.in h3{font-size:28px;display:inline-block;margin-right:20px}.hubs.in .sub{display:inline-block;margin-bottom:6px}.hubs.in footer{left:540px;right:40px;bottom:24px;gap:28px;white-space:nowrap;overflow:hidden}.hubs.in footer p{display:none}.hubs.in .plan{top:auto;bottom:84px;right:40px;width:600px;text-shadow:none}.hubs.in .plan:not(:empty){background:#090c0e;padding:6px 12px}.hubs.in.held .team{right:690px}.hubs.in .say{font-size:22px}
+.hubface .showgl{position:absolute}

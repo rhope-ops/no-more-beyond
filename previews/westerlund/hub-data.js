@@ -45,3 +45,9 @@ export function pairOf(mods, people, at, a, b) { const why = allowed(mods, peopl
 export const weight = (d, m, drive = false) => (m.id === 'wheel' ? 'wheel' : drive ? 'drive' : d.n * S > 400 ? 'field' : 'none');
 // the parts for the pictures: those of the builder, and each other part that the yard can place, with a plain housing. mods: MODS of show-panels-build.js. known: the fleets whose colours are loaded
 export const hulls = (mods, known) => ({ ...mods, ...Object.fromEntries(Object.keys(SEATS).filter((id) => !mods[id]).map((id) => { const P = PARTS[id]; return [id, { ...P, seat: SEATS[id].seat, len: SEATS[id].len, from: known.includes(P.from) ? P.from : 'exu' }]; })) });
+// where people wait who have no work: pairs, face to face, along the aisle, then a row nearer to the cut. A pair keeps away from the eye of the room, from who is at work and from the walls. A small room has fewer places. A room that is full of things says where its pairs stand (wait: [x, z, turn])
+export const waitsOf = (room, most) => {
+  const { L, F, aisle, eye = [0, 0, 99], posts, wait } = room, m = Math.max(1, Math.floor((L - 2.4) / 2.1) + 1), by = m > 1 ? Math.min(2.6, (L - 2.4) / (m - 1)) : 0, step = m % 3 ? 3 : m % 2 ? 2 : m > 1 ? m - 1 : 1, out = [];
+  for (let k = 0; k < (wait ? wait.length : m * 3) && out.length < most; k++) { const [x, z, a] = wait ? wait[k] : [((k * step) % m - (m - 1) / 2) * by, aisle + .45 + Math.floor(k / m) * .8, .12 + ((k * 2.4) % 3) * .15], n = out.length, two = [-1, 1].map((side) => ({ p: [x + side * .5 * Math.cos(a), z - side * .5 * Math.sin(a) * .6], yaw: a * .7 + (side > 0 ? Math.PI : 0), do: 'talk', with: -1 - (n + (side > 0 ? 0 : 1)), o: { side } }));
+    if (two.every(({ p }) => p[1] < F - .25 && Math.hypot(p[0] - eye[0], p[1] - eye[2]) > 2.6 && posts.every((q) => q.do === 'lie' || Math.hypot(p[0] - q.p[0], p[1] - q.p[1]) > .75))) out.push(...two); }
+  return out.slice(0, most); };
