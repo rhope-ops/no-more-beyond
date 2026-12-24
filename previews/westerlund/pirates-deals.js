@@ -140,8 +140,8 @@ export function stepDeals(w, my, x, W = null) {
     if (g.over || g.den || g.store || g.hired || g.boss || g.talk || g.to != null || g.ships.length < 2 || w.day - (g.born ?? 0) < DEALS.denAge) continue;
     const hx = hexAt(w, g.at); if (!hx) continue; const y = parse(hx).y; if ((perSys[y] || 0) >= DEALS.maxDensPerSystem) continue;
     const worst = [...g.ships].filter((s) => w.ships[s.id]?.state === 'fit' && w.ships[s.id].at === g.at).sort((a, b) => (w.ships[b.id].wear || 0) - (w.ships[a.id].wear || 0) || (a.id < b.id ? -1 : 1))[0]; if (!worst) continue;
-    const used = new Set(Object.values(D.dens).map((d) => d.hex)), l = my.lairs.filter((k) => parse(k).y === y && !used.has(k)).map((k) => [k, k === hx ? { days: 1 } : way(w, w.ships[worst.id], k)]).filter(([, q]) => !q.no).sort((a, b) => a[1].days - b[1].days || (a[0] < b[0] ? -1 : 1)); if (!l.length) continue;
-    const [lair, road] = l[0], q = split(my.P, W, g, worst); q.store = g.id; q.hired = { by: g.id, until: 1e9 }; q.order = { do: 'hide', site: lair }; q.to = lair; q.until = w.day + Math.max(1, road.days); g.den = worst.id;
+    const used = new Set(Object.values(D.dens).map((d) => d.hex)), l = my.lairs.filter((k) => parse(k).y === y && !used.has(k)).map((k) => [apart(k, hx), k]).sort((a, b) => (a[0] === b[0] ? (a[1] < b[1] ? -1 : 1) : a[0] < b[0] ? -1 : 1)).map(([, k]) => k); let hit = null; for (const k of l) { const q = k === hx ? { days: 1 } : way(w, w.ships[worst.id], k); if (!q.no) { hit = [k, q]; break; } } /* the near ones first: a way costs time to find */ if (!hit) continue;
+    const [lair, road] = hit, q = split(my.P, W, g, worst); q.store = g.id; q.hired = { by: g.id, until: 1e9 }; q.order = { do: 'hide', site: lair }; q.to = lair; q.until = w.day + Math.max(1, road.days); g.den = worst.id;
     D.dens[g.id] = { ship: worst.id, hex: lair, known: false, sold: false, day: w.day }; perSys[y] = (perSys[y] || 0) + 1;
   }
   // escort check: warn sign before turning
