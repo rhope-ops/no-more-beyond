@@ -8,7 +8,9 @@ import { makeField } from './field-make.js';
 import { Melee, shipOrders } from './melee.js';
 import { sight } from './sight.js';
 import { SHIPS } from './battle-ships.js';
-import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, PLASMA, ROCKS, nevenOf, makeMine, hasMineSign, grantMineSign, fighterPilotNeeded, plasmaFlux, rockEnergy, rockRecoil } from './weapons.js';
+import { PARTS } from './parts.js';
+import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, PLASMA, ROCKS, nevenOf, holdNevenOf, makeMine, extractHexMines, hasMineSign, grantMineSign, fighterPilotNeeded, plasmaFlux, rockEnergy, rockRecoil } from './weapons.js';
+import { ready } from './play-world.js';
 import { Game } from './game-core.js';
 import { field as hexField } from './game-sight.js';
 import map from './game-map.js';
@@ -190,14 +192,17 @@ test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 act
   assert.equal(leftMines[0].own, 'exu');
   assert.equal(leftMines[0].act, 'pull');
 
-  // Round-trip through Game.keep / save / Game.load / hexField / makeField
+  // Round-trip through Game.keep / save / Game.load / hexField / ready()
   const g = new Game({ seed: 1, systems: [map] });
   const hex = hexAt(g.w, Object.keys(g.w.places)[0]);
   g.keep(hex, left);
   const g2 = Game.load(g.save(), { systems: [map] });
   const fData = hexField(g2.w, hex);
-  const rebuilt = makeField({ ...fData, ships: [ownerShip, foeShip] });
-  assert.ok(rebuilt.mines?.some((m) => m.own === 'exu' && m.act === 'pull'), 'Persisted mine must survive save/load and appear in next fight on hex');
+  const { mines: extracted } = extractHexMines(fData.content?.left || fData.left || []);
+  assert.ok(extracted.some((m) => m.own === 'exu' && m.act === 'pull'), 'Persisted mine must survive save/load in hex left data');
+  const setup = { seed: 1, place: hex, field: { ...(fData.content || fData), left: fData.content?.left || fData.left || [] }, sides: [[{ id: 's0', ship: ownerShip }], [{ id: 's1', ship: foeShip }]] };
+  const rebuilt = ready(setup).place;
+  assert.ok(rebuilt.mines?.some((m) => m.own === 'exu' && m.act === 'pull'), 'Persisted mine must appear in next fight via ready()');
 
   // 5. Melee 3v3 balance check: 200 fights with fixed seeds, mine side <= 60% against equal countering side
   let mWins = 0, cWins = 0;
@@ -554,4 +559,43 @@ test('AG-G8.7 Thrown rocks: 5e11 J momentum law, thrower recoil, drive steps asi
   const rRate = rWins / 200;
   assert.ok(rRate <= 0.60, `Thrown rocks 3v3 win rate against countering equal side must be <= 60%, got ${(rRate * 100).toFixed(1)}% (${rWins}-${cWins})`);
 });
+
+test('AG-G8.8 Review regressions: gravity spares allies, advanced/xeno/hold nevenite, anchor holds max distance, Melee unarrived guards', () => {
+  // 1. Gravity well spawns at target F.at, not shooter S.at (allies 1.5 km from shooter take minimal/zero tear vs target)
+  const mGrav = new Melee([clone(R, { gravity: 2 }), clone(R), clone(R)], {
+    seed: 51, teams: [0, 0, 1], sims: false, record: true,
+    at: [[-10000, 0, 0], [-10000, 1500, 0], [10000, 0, 0]],
+  });
+  mGrav.turn([[{ t: 0, do: 'gravity', on: 2 }], [], []]);
+  const allyFolder = mGrav.sides[1].P.find((p) => p.kind === 'folder');
+  const foeFolder = mGrav.sides[2].P.find((p) => p.kind === 'folder');
+  assert.ok(allyFolder.ok && allyFolder.hurt < foeFolder.hurt * 0.2, `Gravity well must target foe, not shred nearby ally (ally=${allyFolder.hurt}, foe=${foeFolder.hurt})`);
+
+  // 2. nevenOf detects real advanced parts (PARTS.laser3) & Xenoform parts (PARTS.scales), holdNevenOf reads ship.hold.nevenite
+  assert.ok(nevenOf({ kind: 'gun', part: 'laser3', ok: true, T: PARTS.laser3 }) > 0, 'PARTS.laser3 (advanced) must carry nevenite');
+  assert.ok(nevenOf({ kind: 'hull', part: 'scales', ok: true, T: PARTS.scales }) > 0, 'PARTS.scales (Xenoform) must carry nevenite');
+  assert.ok(holdNevenOf({ hold: { nevenite: 500 } }) > 0, 'holdNevenOf must read ship.hold.nevenite');
+
+  // 3. Tether anchors actually hold two equal-mass ships together when one burns away
+  const bHold = new Battle([clone(R, { tethers: 2 }), clone(R)], { seed: 52, d: 5000, drift: 0, sims: false, record: true });
+  bHold.sides[1].on = false; bHold.sides[1].why = 'order'; bHold.sides[1].flaks.forEach((p) => { p.ok = false; });
+  bHold.turn([[{ t: 0, do: 'tether', on: 1 }], []]);
+  assert.ok(bHold.sides[1].anchored, 'Target must be anchored');
+  const capLen = bHold.sides[1].anchored.len;
+  for (let i = 0; i < 4; i++) bHold.turn([[], [{ t: 0, do: 'burn', way: 1 }]]);
+  assert.ok(bHold.d <= capLen + 1, `Anchored ships must be held together (d=${bHold.d} <= len=${capLen})`);
+
+  // 4. Melee rejects fighters/plasma/rock against unarrived target without spending ammo/heat/recoil
+  const mUn = new Melee([clone(R, { fleet: 'gfd', fighters: 4, plasma: 2, rocks: 2 }), clone(R), clone(R)], {
+    seed: 53, teams: [0, 1, 1], sims: false, record: true,
+    at: [[0, 0, 0], [10000, 0, 0], [10000, 1000, 0]],
+    come: [null, null, { turn: 5 }],
+  });
+  mUn.turn([[{ t: 0, do: 'fighters', on: 2 }, { t: 0, do: 'plasma', on: 2 }, { t: 0, do: 'rock', on: 2 }], [], []]);
+  assert.equal(mUn.fighters.length, 0, 'Must not launch fighters at unarrived ship');
+  assert.equal(mUn.sides[0].fighters, 4, 'Fighters count must stay unspent');
+  assert.equal(mUn.sides[0].plasma, 2, 'Plasma ammo must stay unspent');
+  assert.equal(mUn.sides[0].rocks, 2, 'Rocks ammo must stay unspent');
+});
+
 

@@ -15,6 +15,7 @@ import { jump } from './play-choice.js';
 import { aftermath, flown } from './adrift.js';
 import { fieldOf, hexAt, content } from './game-hex.js';
 import { DANGER, frac, sightOf, startDistance, strengthSign } from './danger.js';
+import { extractHexMines } from './weapons.js';
 // Gather all ships for a world meeting: own second ships & escorts travel with the player, meeting group joins, nearby friends arrive late.
 export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
@@ -129,6 +130,8 @@ export function sightNow(w, id) { const S = w.ships[id], E = w.sys.damage?.ships
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
+  const { mines: savedMines, rest: restLeft } = setup.field?.left ? extractHexMines(setup.field.left) : { mines: [], rest: null };
+  const cleanSetup = savedMines.length ? { ...setup, field: { ...setup.field, left: restLeft } } : setup;
   const late = Array.isArray(setup.late) ? setup.late.filter((q) => q?.ship) : [];
   const total = setup.sides.reduce((n, l) => n + l.length, 0) + late.length;
   const dangerInfo = !soft ? setup.danger : null;
@@ -136,7 +139,8 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
     const foeEntries = setup.sides[1];
     const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
     const foes = foeEntries.map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
-    const place = arena(setup, owns, foes);
+    const place = arena(cleanSetup, owns, foes);
+    if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
     late.forEach((q, i) => { setup.at[q.id] = owns.length + foes.length + i; });
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
     const many = foes.length + late.filter((q) => q.team).length, share = Math.min(1, owns.length / many), arm = (f, id) => (soft ? tame(f, place.mass * share, true) : equip(f, dangerInfo?.foes?.[id], owns.length, many)); // who comes late is an enemy too
@@ -148,7 +152,8 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
     if (dangerInfo) meetAt(setup, place, owns, tamedFoes, teams);
     return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams, ...(come && { come }) };
   }
-  const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(setup, own, enemy);
+  const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(cleanSetup, own, enemy);
+  if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
   if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
   const foeOut = soft ? tame(enemy, place.mass, true) : equip(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, 1);
   if (dangerInfo) meetAt(setup, place, [own], [foeOut], null);

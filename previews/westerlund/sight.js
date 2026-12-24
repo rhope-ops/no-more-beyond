@@ -32,12 +32,12 @@ export function contacts(b, k, eye = null) {
   const S = b.sides[k], list = [];
   for (const F of b.here()) {
     if (F.k === k) continue;
-    const isNow = b.many && b.seesPair ? b.seesPair(k, F.k) : sees(b, k, F.k), teamHit = !isNow && b.many && b.teamSees ? b.teamSees(k, F.k) : false;
+    const isNow = b.many && b.seesPair ? b.seesPair(k, F.k) : sees(b, k, F.k), teamHit = !isNow && b.many && b.teamSees ? b.teamSees(k, F.k) : false, jamHit = !isNow && F.jamEnd > b.t;
     const T = b.many && S.tracks ? S.tracks.get(F.k) : (F.k === 1 - k ? S.track : null);
-    const seen = isNow ? 'now' : teamHit ? 'contact' : T ? 'memory' : 'never';
+    const seen = isNow ? 'now' : (teamHit || jamHit) ? 'contact' : T ? 'memory' : 'never';
     if (seen === 'never') continue;
     const aimedAtMe = isNow ? (F.guns.some((p) => p.ok && p.aim != null && (p.on ?? b.mark(F)?.k) === k) || b.fly.some((m) => m.side === F.k && m.to === k && !m.dead && b.canSee(k, m))) : false;
-    const row = { k: F.k, name: F.ship.name, fleet: F.ship.fleet, team: F.team, hostile: b.hostile(S, F), seen, age: isNow || teamHit ? 0 : b.t - T.t, d: Math.round(isNow || teamHit ? b.away(S, F) : Math.max(3000, dot(S.at, T.at))), place: isNow || teamHit ? [...F.at] : [...T.at], aimedAtMe, incoming: b.fly.filter((m) => m.side === F.k && m.to === k && m.kind !== 'slug' && !m.dead && b.canSee(k, m)).length };
+    const row = { k: F.k, name: F.ship.name, fleet: F.ship.fleet, team: F.team, hostile: b.hostile(S, F), seen, age: isNow || teamHit || jamHit ? 0 : b.t - T.t, d: Math.round(isNow || teamHit || jamHit ? b.away(S, F) : Math.max(3000, dot(S.at, T.at))), place: isNow || teamHit || jamHit ? [...F.at] : [...T.at], aimedAtMe, incoming: b.fly.filter((m) => m.side === F.k && m.to === k && m.kind !== 'slug' && !m.dead && b.canSee(k, m)).length };
     if (isNow) {
       const raw = sight(b, k, null, F.k);
       const v = eye ? eye.see(raw, b) : raw;

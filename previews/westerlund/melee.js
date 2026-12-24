@@ -382,11 +382,15 @@ export class Melee extends FieldBattle {
       if (!seenNow && !(T && this.t - T.t < KEEP)) return void no('No target for the missiles');
       return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
     }
-    if (o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether') {
+    if (o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether' || o.do === 'fighters' || o.do === 'plasma' || o.do === 'rock') {
       const F = o.on != null ? this.sides[o.on] : this.mark(S);
       if (o.do !== 'mine') {
         if (!F || F.end || !this.arrived(F)) return void no('Target ship is not in the fight');
         if (!this.hostile(S, F)) return void no('Cannot attack a friendly ship');
+        if (o.do === 'fighters' || o.do === 'tether' || o.do === 'plasma' || o.do === 'rock') {
+          const seenNow = this.seesPair(S.k, F.k), T = S.tracks.get(F.k);
+          if (!seenNow && !(T && this.t - T.t < KEEP)) return void no('Target is not in sight');
+        }
       }
       return Battle.prototype.obey.call(this, S, { ...o, ...(F && { on: F.k }) });
     }
@@ -536,18 +540,27 @@ export class Melee extends FieldBattle {
       const A = alive[i];
       for (let j = i + 1; j < alive.length; j++) {
         const B = alive[j];
-        const floor = this.anchoredPair(A, B) ? TETHERS.minDist : SEP;
+        const anchored = this.anchoredPair(A, B), floor = anchored ? TETHERS.minDist : SEP;
         const dx = B.at[0] - A.at[0], dz = B.at[1] - A.at[1], dy = B.at[2] - A.at[2];
         const d2 = dx * dx + dz * dz + dy * dy;
-        if (d2 >= floor * floor) continue;
-        const d = Math.sqrt(d2) || 1, ux = dx / d, uz = dz / d, uy = dy / d;
-        const m = (floor - d) * .5 * (1 + 1e-9);
-        const relV = (B.vel[0] - A.vel[0]) * ux + (B.vel[1] - A.vel[1]) * uz + (B.vy - A.vy) * uy;
-        const c = Math.min(0, relV) * .5;
-        A.at[0] -= ux * m; A.at[1] -= uz * m; A.at[2] -= uy * m;
-        B.at[0] += ux * m; B.at[1] += uz * m; B.at[2] += uy * m;
-        A.vel[0] += ux * c; A.vel[1] += uz * c; A.vy += uy * c;
-        B.vel[0] -= ux * c; B.vel[1] -= uz * c; B.vy -= uy * c;
+        if (d2 < floor * floor) {
+          const d = Math.sqrt(d2) || 1, ux = dx / d, uz = dz / d, uy = dy / d;
+          const m = (floor - d) * .5 * (1 + 1e-9);
+          const relV = (B.vel[0] - A.vel[0]) * ux + (B.vel[1] - A.vel[1]) * uz + (B.vy - A.vy) * uy;
+          const c = Math.min(0, relV) * .5;
+          A.at[0] -= ux * m; A.at[1] -= uz * m; A.at[2] -= uy * m;
+          B.at[0] += ux * m; B.at[1] += uz * m; B.at[2] += uy * m;
+          A.vel[0] += ux * c; A.vel[1] += uz * c; A.vy += uy * c;
+          B.vel[0] -= ux * c; B.vel[1] -= uz * c; B.vy -= uy * c;
+        } else if (anchored && d2 > (A.anchored.len || TETHERS.range) ** 2) {
+          const maxD = A.anchored.len || TETHERS.range, d = Math.sqrt(d2) || 1, ux = dx / d, uz = dz / d, uy = dy / d;
+          const excess = d - maxD, tot = Math.max(1, A.ship.tonnes + B.ship.tonnes), mA = B.ship.tonnes / tot, mB = A.ship.tonnes / tot;
+          const relV = (B.vel[0] - A.vel[0]) * ux + (B.vel[1] - A.vel[1]) * uz + (B.vy - A.vy) * uy, outV = Math.max(0, relV);
+          A.at[0] += ux * excess * mA; A.at[1] += uz * excess * mA; A.at[2] += uy * excess * mA;
+          B.at[0] -= ux * excess * mB; B.at[1] -= uz * excess * mB; B.at[2] -= uy * excess * mB;
+          A.vel[0] += ux * outV * mA; A.vel[1] += uz * outV * mA; A.vy += uy * outV * mA;
+          B.vel[0] -= ux * outV * mB; B.vel[1] -= uz * outV * mB; B.vy -= uy * outV * mB;
+        }
       }
     }
   }

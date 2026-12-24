@@ -16,15 +16,15 @@ export const NEVEN_CARRIERS = {
 
 export const GRAVITY = {
   field: 2.2e7,      // field strength (pull = nevenite * field / distance^2)
-  minDist: 2500,     // distance clamp (m) near the core
+  minDist: 6500,     // distance clamp (m) for projected well core radius
   range: 35000,      // effective pull and missile-bend radius (m)
   duration: 10,      // lasts one phase (10 s)
   maxMissiles: 40,   // max missiles bent by one well in a phase
   folderRestart: 60, // s for a shut-down Folder engine to start again
   shieldMult: .5,    // live shield halves gravity pull
   folderOffMult: .5, // shut-down Folder engine gets half pull
-  tear: .006,        // mount damage per second per unit pull
-  heat: 450,         // MJ heat cost to fire a well
+  tear: .0025,       // mount damage per second per unit pull
+  heat: 850,         // MJ heat cost to fire a well
   reload: 20,        // s cooldown between wells from one ship
 };
 
@@ -34,15 +34,17 @@ export function nevenOf(part, ship = null, state = null) {
   let n = 0;
   if (part.kind === 'folder') n += NEVEN_CARRIERS.folder * (state?.folderOff ? GRAVITY.folderOffMult : 1);
   if (part.kind === 'reactor') n += NEVEN_CARRIERS.reactor * (part.share || 1);
-  if (part.maker === 'xft' || part.xeno || /xeno/i.test(part.part || '')) n += NEVEN_CARRIERS.xeno;
-  if ((part.grade || 1) >= 2 || (part.level || 1) >= 1.25 || part.demiurge || /demi/i.test(part.part || '')) n += NEVEN_CARRIERS.advanced;
+  if (part.maker === 'xft' || part.xeno || part.T?.breaks || part.part === 'scales' || ship?.fleet === 'xft' || /xeno/i.test(part.part || '')) n += NEVEN_CARRIERS.xeno;
+  const advPart = part.kind !== 'folder' && (part.T?.tier === 'advanced' || (part.T?.nev || 0) > 0);
+  if (advPart || (part.grade || 1) >= 2 || (part.level || 1) >= 1.25 || part.demiurge || /demi/i.test(part.part || '')) n += NEVEN_CARRIERS.advanced;
   return n;
 }
 
 // Effective nevenite carried in the ship's hold or neven munition stores
 export function holdNevenOf(ship) {
   if (!ship) return 0;
-  const hold = Math.min(NEVEN_CARRIERS.holdCap, Math.max(0, ship.nevenite || 0) * NEVEN_CARRIERS.holdScale);
+  const kg = ship.nevenite ?? ship.hold?.nevenite ?? 0;
+  const hold = Math.min(NEVEN_CARRIERS.holdCap, Math.max(0, kg) * NEVEN_CARRIERS.holdScale);
   const mun = Math.max(0, ship.nevenMunitions || 0) * NEVEN_CARRIERS.munition;
   return hold + mun;
 }
@@ -87,6 +89,15 @@ export function normalizeMine(m) {
   if (Array.isArray(m)) return { c: [...m], own: 'world', act: 'fly', live: true, legacy: true };
   if (!m || !m.own) throw new Error('Mine requires an owner');
   return { c: m.c ? [...m.c] : null, ...(m.x != null && { x: m.x }), own: m.own, act: MINE_ACTS.has(m.act) ? m.act : 'fly', live: m.live !== false };
+}
+
+export function extractHexMines(left = []) {
+  const mines = [], rest = [];
+  for (const o of left || []) {
+    if (o && o.kind === 'mine' && o.c && o.own) mines.push({ c: [...o.c], own: o.own, act: o.act || 'fly' });
+    else rest.push(o);
+  }
+  return { mines, rest };
 }
 
 export function grantMineSign(ship, own, day = 0) {
