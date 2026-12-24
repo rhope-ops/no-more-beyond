@@ -13,8 +13,10 @@ export const rgb = (c) => { if (Array.isArray(c)) return c; let q = HEX.get(c); 
 export const S = (c, r = .6, m = 0, o = {}) => ({ c, r, m, e: 0, k: m > .5 ? KIND.metal : KIND.paint, ...o });
 export const lamp = (c, e, w = e) => S(c, 1, 0, { e, w, k: KIND.lamp });
 
+const FORW = [0, 1, 2], BACKW = [0, 2, 1];
 export class Form {
-  constructor(seed = 1, dense = DENSE) { this.dense = dense; this.r = seeded(seed); this.pos = []; this.nor = []; this.col = []; this.mat = []; this.lu = []; this.pu = []; this.es = []; this.pow = []; this.charts = []; this.M = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; this.flip = false; }
+  constructor(seed = 1, dense = DENSE) { this.dense = dense; this.r = seeded(seed); this.n = 0; this.size = 0; this.grow(12000); this.pow = []; this.charts = []; this.M = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; this.flip = false; }
+  grow(n) { const was = this.size; this.size = n; for (const [k, w] of [['pos', 3], ['nor', 3], ['col', 3], ['mat', 4], ['lu', 2], ['pu', 2], ['es', 2]]) { const a = new Float32Array(n * w); if (was) a.set(this[k]); this[k] = a; } }
   rand(a, b) { return a + (b - a) * this.r(); }
   // ---------- places. M: three columns for the directions, then the point
   p(v) { const M = this.M; return [M[0] * v[0] + M[3] * v[1] + M[6] * v[2] + M[9], M[1] * v[0] + M[4] * v[1] + M[7] * v[2] + M[10], M[2] * v[0] + M[5] * v[1] + M[8] * v[2] + M[11]]; }
@@ -28,7 +30,7 @@ export class Form {
   }
   // ---------- corners. n: one direction for each corner. chart: [number, u, v] for each corner
   tri(P, N, m, uv, chart, es = [0, 0]) {
-    const o = this.flip ? [0, 2, 1] : [0, 1, 2], c = rgb(m.c), n = this.pos.length / 3; for (const i of o) { this.pos.push(...P[i]); this.nor.push(...N[i]); this.col.push(...(m.f ? m.f(P[i], c) : c)); this.mat.push(m.r, m.m, m.e, m.k); this.pu.push(...(uv ? uv[i] : [0, 0])); this.lu.push(-1, 0); this.es.push(...es); }
+    const o = this.flip ? BACKW : FORW, c = rgb(m.c), n = this.n; if (n + 3 > this.size) this.grow(this.size * 2); const { pos, nor, col, mat, lu, pu, es: ES } = this; for (let j = 0; j < 3; j++) { const i = o[j], v = n + j, a = v * 3, b = v * 2, d = v * 4, p = P[i], q = N[i], k = m.f ? m.f(p, c) : c; pos[a] = p[0]; pos[a + 1] = p[1]; pos[a + 2] = p[2]; nor[a] = q[0]; nor[a + 1] = q[1]; nor[a + 2] = q[2]; col[a] = k[0]; col[a + 1] = k[1]; col[a + 2] = k[2]; mat[d] = m.r; mat[d + 1] = m.m; mat[d + 2] = m.e; mat[d + 3] = m.k; if (uv) { pu[b] = uv[i][0]; pu[b + 1] = uv[i][1]; } lu[b] = -1; lu[b + 1] = 0; ES[b] = es[0]; ES[b + 1] = es[1]; } this.n = n + 3;
     if (chart) o.forEach((i, j) => chart[0].at.push([n + j, chart[1][i][0], chart[1][i][1]])); this.pow.push(m.w ?? m.e);
   }
   // a flat face, corners against the clock when you look at it. uv: places of its corners in the print picture
@@ -75,8 +77,8 @@ export class Form {
   // ---------- the end: places in the light picture, tallest faces first
   done() {
     const L = this.charts.map((c, i) => [c, i]).sort((a, b) => b[0].h - a[0].h || b[0].w - a[0].w || a[1] - b[1]).map((q) => q[0]); let x = 2, y = 2, row = 0; for (const c of L) { if (x + c.w + 2 > WIDE) { x = 2; y += row + 3; row = 0; } c.x = x; c.y = y; x += c.w + 3; row = max(row, c.h); } let H = 64; while (H < y + row + 2) H += 64;
-    const lu = Float32Array.from(this.lu); for (const c of L) for (const [i, u, v] of c.at) { lu[i * 2] = (c.x + .5 + u * (c.w - 1)) / WIDE; lu[i * 2 + 1] = (c.y + .5 + v * (c.h - 1)) / H; }
-    const pos = Float32Array.from(this.pos); let key = 2166136261; const eat = (v) => { key = Math.imul(key ^ v, 16777619) >>> 0; }; for (let i = 0; i < pos.length; i++) eat(round(pos[i] * 200)); for (const v of this.pow) eat(round(v * 50)); eat(H);
-    return { pos, nor: Float32Array.from(this.nor), col: Float32Array.from(this.col), mat: Float32Array.from(this.mat), pu: Float32Array.from(this.pu), es: Float32Array.from(this.es), lu, pow: Float32Array.from(this.pow), n: pos.length / 3, W: WIDE, H, key: key.toString(36), charts: L.map(({ x, y, w, h }) => [x, y, w, h]) };
+    const N = this.n, cut = (k, w) => this[k].slice(0, N * w), lu = cut('lu', 2); for (const c of L) for (const [i, u, v] of c.at) { lu[i * 2] = (c.x + .5 + u * (c.w - 1)) / WIDE; lu[i * 2 + 1] = (c.y + .5 + v * (c.h - 1)) / H; }
+    const pos = cut('pos', 3), col = cut('col', 3), mat = cut('mat', 4); let key = 2166136261; const eat = (v) => { key = Math.imul(key ^ v, 16777619) >>> 0; }; for (let i = 0; i < pos.length; i++) eat(round(pos[i] * 200)); for (const v of this.pow) eat(round(v * 50)); for (let i = 0; i < N; i++) if (i % 3 === 0) { eat(round(col[i * 3] * 250)); eat(round(col[i * 3 + 1] * 250)); eat(round(col[i * 3 + 2] * 250)); eat(round(mat[i * 4 + 1] * 20)); } eat(H);
+    return { pos, nor: cut('nor', 3), col, mat, pu: cut('pu', 2), es: cut('es', 2), lu, pow: Float32Array.from(this.pow), n: N, W: WIDE, H, key: key.toString(36), charts: L.map(({ x, y, w, h }) => [x, y, w, h]) };
   }
 }

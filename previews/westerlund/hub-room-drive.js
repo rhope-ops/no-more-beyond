@@ -7,11 +7,13 @@ const L = 11, e = L / 2, Y = 1.12, Z = -2.8, R = 1.5, COILS = [-3.9, -2.35, -.8,
 const frost = S('#b9c6cc', .8), frosted = { ...S('#8f9aa0', .6), f: (p, c) => { const k = max(0, min(1, .5 + 1.4 * sin(p[0] * 3.1 + p[2] * 2) * sin(p[1] * 4 + p[0]) - (p[1] - 1) * .3)); return c.map((v, i) => lerp(v * .55, [.55, .62, .66][i], k)); } }, cryo = S('#a7a69c', .42), rim = S('#6d7173', .32, .9);
 // steel that was hot: straw, violet, blue, grey with the distance from the fire
 const hot = { ...S('#7d8184', .3, .92), f: (p, c) => { const t = (p[0] + 5.2) / 3.4, C = [[.10, .075, .07], [.32, .20, .07], [.24, .10, .16], [.09, .12, .26], [.22, .23, .24]], a = max(0, min(3.999, t * 4)), i = Math.floor(a); return [0, 1, 2].map((k) => lerp(C[i][k], C[i + 1][k], a - i)); } };
+const coils = (from, to) => (f) => f.at([0, Y, Z], (q) => {
+    for (const [i, x] of COILS.entries()) { if (i < from || i >= to) continue; const w = .4, r = R - .02 * (i % 2); q.turn([[x - w - .02, 1.12], [x - w - .02, r - .05], [x - w + .03, r], [x - w + .1, r]], rim, { n: 64, hard: true }); q.turn([[x - w + .1, r - .012], [x - .13, r - .012]], cryo, { n: 64 }); q.turn([[x - .13, r], [x - .12, r + .055], [x + .12, r + .055], [x + .13, r]], i % 3 === 1 ? S('#8a4f30', .45) : S('#51616b', .5), { n: 64, hard: true }); q.turn([[x + .13, r - .012], [x + w - .1, r - .012]], cryo, { n: 64 }); q.turn([[x + w - .1, r], [x + w - .03, r], [x + w + .02, r - .05], [x + w + .02, 1.12]], rim, { n: 64, hard: true });
+      for (let j = 0; j < 30; j++) { const a = j / 30 * TAU; if (cos(a) > .97 && sin(a) < 0) continue; for (const s of [-1, 1]) q.at([0, 0, 0], (p) => p.at([r, x + s * (w - .055), 0], (b) => b.turn([[0, .017], [.016, .015], [.016, 0]], m.worn, { n: 6, hard: true }), { rz: -BACK }), { ry: a }); } }
+  }, { rz: -BACK });
 function throat(f) {
   f.at([0, Y, Z], (g) => g.at([0, 0, 0], (q) => { // here +y is the axis, to the bow
     q.turn([[-e, 1.02], [-3.2, .98], [-1.6, 1.0], [0, 1.02], [2, 1.02], [4.6, 1.0]], hot, { n: 40 }); for (const x of [-3.12, -1.58, -.02, 1.52, 3.08]) { q.turn([[x - .05, 1.03], [x - .05, 1.13], [x + .05, 1.13], [x + .05, 1.03]], hot, { n: 40, hard: true }); for (let i = 0; i < 18; i++) q.at([0, 0, 0], (p) => p.box(1.135, x, 0, .02, .13, .045, rim, { no: '-x' }), { ry: i / 18 * TAU }); }
-    for (const [i, x] of COILS.entries()) { const w = .4, r = R - .02 * (i % 2); q.turn([[x - w - .02, 1.12], [x - w - .02, r - .05], [x - w + .03, r], [x - w + .1, r]], rim, { n: 64, hard: true }); q.turn([[x - w + .1, r - .012], [x - .13, r - .012]], cryo, { n: 64 }); q.turn([[x - .13, r], [x - .12, r + .055], [x + .12, r + .055], [x + .13, r]], i % 3 === 1 ? S('#8a4f30', .45) : S('#51616b', .5), { n: 64, hard: true }); q.turn([[x + .13, r - .012], [x + w - .1, r - .012]], cryo, { n: 64 }); q.turn([[x + w - .1, r], [x + w - .03, r], [x + w + .02, r - .05], [x + w + .02, 1.12]], rim, { n: 64, hard: true });
-      for (let j = 0; j < 30; j++) { const a = j / 30 * TAU; if (cos(a) > .97 && sin(a) < 0) continue; for (const s of [-1, 1]) q.at([0, 0, 0], (p) => p.at([r, x + s * (w - .055), 0], (b) => b.turn([[0, .017], [.016, .015], [.016, 0]], m.worn, { n: 6, hard: true }), { rz: -BACK }), { ry: a }); } }
     // the injector head at the bow end
     q.turn([[4.6, 1.0], [4.72, .92], [4.78, .5], [5.1, .42], [5.2, .2], [5.2, 0]], rim, { n: 36 });
   }, { rz: -BACK }));
@@ -64,5 +66,5 @@ export const drive = {
   lamps: [[-.25, 2.2, -.7], [2.6, 2.3, -.7]], shine: [{ at: [-.25, 1.98, -.9], c: '#ffcf94', k: 1.4 }, { at: [1.5, 2.3, -.78], c: '#cfe2ff', k: 1.2 }, { at: [4.0, 2.3, -.78], c: '#cfe2ff', k: 1.2 }], people: { spot: 9, glow: 1, fill: .3, tones: ['#ffcf94', '#d8e8ff'] },
   posts: [reach(1.0, -.52, BACK, 'desk', [1.1, 1.2, -.96], [.9, 1.2, -.92], [.98, 1.48, -1.16]), P(-.95, -.66, BACK, 'tool'), reach(-1.6, -.28, -BACK, 'bench', [-1.72, 1.32, .13], [-1.5, 1.3, .13], [-1.6, 1.36, .3]), P(-.3, -.3, 2.6, 'slate'), P(-2.7, -.66, BACK, 'tool', { d: [1, .25, 0] }), P(-3.7, -.42, .2, 'look')],
   ride: [[.5, -.45], [-.75, -.45], [-2.0, -.45]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })),
-  build: [throat, deck, wall, work, ends],
+  build: [throat, coils(0, 2), coils(2, 4), coils(4, 6), deck, wall, work, ends],
 };
