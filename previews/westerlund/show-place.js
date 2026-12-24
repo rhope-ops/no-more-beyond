@@ -4,6 +4,7 @@
 import { THREE } from './stage.js';
 import { NOISE, volume } from './show-sky-kit.js';
 import { planets } from './show-sky-planets.js';
+import { FIRST } from './show-sky-first.js';
 
 const N = 12, EDGE = 1.12, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LAZY = new WeakMap();
 // like bake() of show-sky-kit.js, but each face has N x N parts, and see() makes only the parts that it needs
@@ -31,7 +32,7 @@ const NOBODY = () => ({ g: new THREE.Group(), box: new THREE.Box3(), marks: {}, 
 export const quiet = (ctx) => Object.create(ctx, { ship: { value: async () => NOBODY() } });
 let idle = null; const drop = () => { idle?.end(); idle = null; };
 async function open(ctx, id, o, key) {
-  const undo = [], film = await planets.versions[id][2](Object.create(ctx, { bake: { value: lazy }, ship: { value: async () => NOBODY() }, undo: { value: (f) => undo.push(f) } })), back = new THREE.Scene(), R = ctx.R, fine = !o.bare && film.scene.children.some((x) => x.isInstancedMesh); film.step(o.at ?? 20, 0);
+  const undo = [], film = await (FIRST[id] || planets.versions[id])[2](Object.create(ctx, { bake: { value: lazy }, ship: { value: async () => NOBODY() }, undo: { value: (f) => undo.push(f) } })), back = new THREE.Scene(), R = ctx.R, fine = !o.bare && film.scene.children.some((x) => x.isInstancedMesh); film.step(o.at ?? 20, 0);
   back.background = film.scene.background; back.environment = film.scene.environment; back.environmentIntensity = film.scene.environmentIntensity; film.scene.background = null; for (const x of [...film.scene.children]) if (!x.isCamera && !x.isGroup) back.add(x); back.updateMatrixWorld(true);
   if (o.lamp) { const l = new THREE.DirectionalLight(o.lamp[0], o.lamp[1]); l.position.set(...o.lamp.slice(2)); film.bulb = l; }
   if (o.bare) for (const x of back.children) if (x.isInstancedMesh || (x.isPoints && x.geometry.attributes.born)) x.visible = false;
