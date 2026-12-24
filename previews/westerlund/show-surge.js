@@ -42,7 +42,7 @@ const split = (v, late = .24, r = 26) => ({ f, a, DIE, h, hit }) => f.on(DIE + l
 
 // c1. The gun is as long as the ship. Rings of light run to the bow in step, as on a parade. Then one ring is not in step any more
 const parade = (ctx) => duel(ctx, {
-  cues: '.4-4.95 strain~ .8; .8-4.95 rumble .5; 3-4.95 strain2 .7; 5.3 spine 1; 5.36 inside .9 .4; 5.5-7.8 lance .8; 7.96 collapse .9 .3; 8.25 broken 1 .3; 9.6 bendhull .6 .2; 11.8-15 strain1~ .4',
+  cues: '.4-4.95 strain~ .5; .8-4.95 rumble .4; 4.95 surge-strain .9; 4.95 surge-hush .8; 5.3 surge-fire 1; 5.36 inside .5 .4; 5.5-7.8 lance .8; 7.96 surge-bite 1 .3; 8.25 broken .6 .3; 9.8 surge-cool .7 -.1; 12.5-15 strain1~ .3',
   film: { loop: 19, still: 6.5, fov: 40, sky: { a: '#080706', b: '#4a3820', c: '#1a2a40', dust: .65 }, sun: 1.2, fill: 1.3 }, gun: ['gfd', 'B', 'ship3'], prey: ['mma', 'P', 'ship3'], place: { p: [1900, -60, -260], yaw: -1.15, roll: .25, pit: .06 }, aim: [60, 0, 0], at: .4,
   shot: { r: 13, c: [1.5, .86, .26], strain: 4.6, hold: .3, burn: 2.6, fade: 4, ball: 150, white: .75, wait: 1.0, grow: 1.2, eat: .4, seed: 5, bend: .8, wild: .5, ring: 1 }, push: 40, wide: 260, back: 420, soft: 5,
   events: split(12, .24, 40),
@@ -58,7 +58,7 @@ const parade = (ctx) => duel(ctx, {
 
 // c2. Cold and exact. Nothing on this gun looks wild. What is near it shows what it holds back
 const particle = (ctx) => duel(ctx, {
-  cues: '.7-4.05 strain~ .7; 1.4 power2~ .5; 1.6-4.05 rumble .5; 4.36 particle2 1; 4.42 inside .9 .4; 4.6-6.8 particle .7; 6.92 collapse .9 .3; 7.2 broken 1 .3; 10.3-13.2 strain1~ .4; 15.4 power~ .3',
+  cues: '.7-4.05 strain~ .5; 1.4 power2~ .5; 1.6-4.05 rumble .4; 4.05 surge-strain .9; 4.05 surge-hush .8; 4.36 surge-fire 1; 4.36 particle2 .5; 4.42 inside .5 .4; 4.6-6.8 particle .7; 6.92 surge-bite 1 .3; 7.2 broken .6 .3; 10.3 surge-cool .8 -.1; 15.4 power~ .3',
   film: { loop: 17, still: 6.05, fov: 40, sky: { a: '#04070c', b: '#1c2a3c', c: '#16324a', dust: .6 }, sun: 1.25, fill: 1.4 }, gun: ['nmb', 'P', 'ship4'], prey: ['exu', 'P', 'role5'], place: { p: [1150, 40, -120], yaw: 1.9, roll: .35, pit: .1 }, aim: [20, 0, 0], at: .7,
   shot: { c: [.30, .60, 1.5], strain: 3.4, hold: .26, burn: 2.5, ball: 78, wait: 1.1, grow: 1, eat: .4, seed: 3, bend: .12, coat: .55, wild: 0, near: 2.6 }, push: 30, shiver: .6,
   before: (e, t, w, u, q, gl) => { gl.bend = u < 0 ? .25 * (q.load || 0) : 1.5 * (q.fire || 0); gl.seams *= 1.25; },
@@ -75,7 +75,7 @@ const particle = (ctx) => duel(ctx, {
 const BURST = { r: 1.3, v: 66, angle: .3, amount: 2, dur: 2.9, life: .5, heat: 1.9, color: [.6, .4, .3], reach: 34, reachMax: 70, seed: 1 };
 const VENT = { r: 1.6, v: 60, angle: .22, amount: 1.7, dur: 9, life: 1.6, color: [.8, .6, .44], glow: .1, reach: 40, reachMax: 120, seed: 1 };
 const oldGun = (ctx) => duel(ctx, {
-  cues: '.5-4.65 strain3~ .8; 1.4 vent .5 -.3; 2.3 seize~ .6; 2.6 vent .6 -.2; 3.5 bendhull~ .8; 4.98 heatx 1; 5.05 inside .9 .4; 5.2-7.7 heat2 .7; 7.8 shear 1 .3; 8 broken .8 .3; 10.7 bendhull~ .6; 11-14 vent .4',
+  cues: '.5-4.65 strain3~ .5; 1.4 vent .5 -.3; 2.3 seize~ .5; 2.6 vent .6 -.2; 4.65 surge-strain .9; 4.65 surge-hush .8; 4.98 surge-fire 1; 4.98 heatx .5; 5.05 inside .5 .4; 5.2-7.7 heat2 .7; 7.8 surge-bite 1 .3; 8.1 broken .6 .3; 10.4 surge-cool .8 -.1; 11-14 vent .4',
   film: { loop: 18, still: 6.0, fov: 40, sky: { a: '#080605', b: '#4a2a1c', c: '#182a3c', dust: .7 }, sun: 1.2, fill: 1.4 }, gun: ['exu', 'P', 'ship2'], prey: ['gfd', 'A', 'ship2'], kinds: ['spine', 'beam'], place: { p: [980, 30, -120], yaw: 1.85, roll: .3, pit: .08 }, aim: [10, 0, 0], at: .5,
   shot: { r: 5.4, c: [1.5, .46, .12], strain: 4.2, hold: .28, burn: 2.8, fade: 3.6, ball: 0, seed: 9, bend: 2.6, coat: 1.25, wild: .8 }, push: 22, wide: 130, back: 190, soft: 5, steps: 7, shiver: .7,
   events: ({ f, a, h, hit, HIT }) => { for (let i = 0; i < 7; i++) f.on(HIT + .5 + i * .3, () => { const p = a.world([h.p.x + (i % 2 ? 1 : -1) * i * 9, h.p.y, h.p.z]); a.G.worldToLocal(p); a.bite([p.x, p.y, p.z], 13 + i * 3.4); }); f.on(HIT + 2.75, () => { a.part(h.p.x, { e: 1, r: 40 }); for (const b of a.sim.bodies) if (b.chunks.size && b.m > a.sim.whole * .05) { const s = b.p[0] > h.p.x ? 1 : -1; b.v[0] = s * 10; b.v[1] = 2.4 * s; b.o[2] = .05 * s; } f.boom(hit, 22, { embers: 70, gas: 10 }); }); },
@@ -92,7 +92,7 @@ const oldGun = (ctx) => duel(ctx, {
 // l1. The throat is held by muscle. It burns while it holds, and it does not let go
 const FIRE = { r: 1, v: 20, angle: .4, amount: 1.6, dur: 8, life: .6, heat: 1.75, color: [.5, .42, .36], reach: 22, reachMax: 60, seed: 1 };
 const throat = (ctx) => { let T = null; const n = 15; return duel(ctx, {
-  cues: '.4-4.25 strain3 .8; 1.2-4.25 rumble .5; 3 bone .5; 4.54 plasma2 1; 4.6 inside .9 .4; 4.8-7 lance .8; 7.05 collapse .9 .3; 7.35 broken 1 .3; 10.3 cord .6; 11-14 strain1 .4',
+  cues: '.4-4.25 strain3 .5; 1.2-4.25 rumble .4; 4.25 surge-strain .9; 4.25 surge-hush .8; 4.54 surge-fire 1; 4.54 plasma2 .5; 4.6 inside .5 .4; 4.8-7 lance .8; 7.05 surge-bite 1 .3; 7.35 broken .6 .3; 10.3 surge-cool .7 -.1; 11-14 strain1 .3',
   film: { loop: 18, still: 5.7, fov: 40, sky: { a: '#060806', b: '#2c3a24', c: '#2a2038', dust: .7 }, sun: 1.2, fill: 1.4 }, gun: ['mma', 'P', 'ship2'], prey: ['spc', 'A', 'ship2'], place: { p: [900, -30, -130], yaw: -1.2, roll: .3, pit: -.05 }, aim: [0, 0, 0], at: .4,
   shot: { r: 6, c: [.74, 1.22, .46], strain: 3.9, hold: .24, burn: 2.6, fade: 4, ball: 84, white: .7, wait: 1.1, grow: 1, eat: .35, seed: 7, bend: 2.1 }, push: 24, wide: 150, back: 120, soft: 5, shiver: .8,
   events: (e) => { T = new Tendrils(e.f, n + 4); split(9)(e); },
@@ -115,7 +115,7 @@ const sides = (d) => { UP.set(0, 1, 0).addScaledVector(d, -d.y).normalize(); SID
 
 // l2. Many small ships give their light to one line. Some give too much
 const many = (ctx) => { const L = [], N = 18; return duel(ctx, {
-  cues: '.5-4.45 strain2 .6; 1-4.45 rumble .5; 2.4 snap .4 -.4; 3.6 snap .5 .1; 4.76 particle2 1; 4.82 inside .9 .4; 5-7.1 particle .7; 7.17 collapse .9 .3; 7.45 broken 1 .3; 10.6 seize .5; 11.5-14 rumble .3',
+  cues: '.5-4.45 strain2 .5; 1-4.45 rumble .4; 4.45 surge-strain .9; 4.45 surge-hush .8; 4.76 surge-fire2 1; 4.76 particle2 .5; 4.82 inside .5 .4; 5-7.1 particle .7; 7.17 surge-bite 1 .3; 7.45 broken .6 .3; 10.6 surge-cool .7; 11.5-14 rumble .3',
   film: { loop: 17.5, still: 5.9, fov: 40, sky: { a: '#040808', b: '#1c3a3a', c: '#20283c', dust: .6 }, sun: 2.3, fill: 3.4 }, gun: ['asi', 'A', 'ship1'], prey: ['gfd', 'B', 'ship2'], kinds: ['spine'], place: { p: [1000, 10, -130], yaw: 1.95, roll: .3 }, aim: [0, 0, 0], at: .5,
   shot: { r: 5, c: [.26, 1.25, 1.05], strain: 4, hold: .26, burn: 2.5, fade: 3.8, ball: 96, wait: 1, grow: 1, eat: .35, white: .5, seed: 4, bend: 1.1 }, push: 12, wide: 150, back: 130, soft: 6, places: 26, dim: .82,
   events: split(9),
@@ -136,7 +136,7 @@ const POP = { n: 34, wide: 1, life: 1.2, v: 70, w: .22, tail: .05, seed: 8 };
 const DIM = [.62 * .7, .30 * .7, 1.5 * .7];
 // a1. First space bends: a black line that takes light away. One second later the light arrives
 const lateLight = (ctx) => duel(ctx, {
-  cues: '.4-4.35 strain .7; 1.4-4.35 bend .6; 4.9 strange .9; 5-5.9 bend .8 .2; 5.95 particle2 1; 6.12 inside .9 .4; 6.3-8.2 particle .7; 8.6 collapse 1 .3; 8.95 broken 1 .3; 11.6 strange2 .5; 12-15 bend .3',
+  cues: '.4-4.35 strain .5; 1.4-4.35 bend .5; 4.35 surge-strain .9; 4.35 surge-hush .8; 4.9 strange .9; 5-5.9 bend .8 .2; 5.95 surge-fire2 1; 5.95 particle2 .5; 6.12 inside .5 .4; 6.3-8.2 particle .7; 8.6 surge-bite 1 .3; 8.95 broken .6 .3; 11.4 surge-cool .7; 12-15 bend .3',
   film: { loop: 19, still: 8.4, fov: 40, sky: { a: '#07060c', b: '#3a2a58', c: '#1c3050', dust: .8 }, sun: 1.2, fill: 1.4 }, gun: ['nmb', 'P', 'role8'], prey: ['exu', 'P', 'ship3'], place: { p: [1850, 20, -260], yaw: 1.95, roll: .3, pit: .05 }, aim: [40, 0, 0], at: .4,
   shot: { r: 13, c: [.62, .30, 1.5], strain: 4, hold: .5, burn: 3.4, late: 1.2, fade: 4, ball: 150, wait: .7, grow: 1.3, eat: .5, dark: true, seed: 6, bend: 1.5 }, push: 34, wide: 260, back: 330, soft: 5,
   events: split(12, .3, 34),
