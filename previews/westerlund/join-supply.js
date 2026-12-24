@@ -1,7 +1,7 @@
 // The stores of the player's ship in the one world: water and air, food, reactor gas, fuel, spare parts, and ammunition (contract: docs/tasks/westerlund-world.md, plan: docs/tasks/westerlund-supply.md). They lie in the hold of the ship in kg, so they are bought, robbed and counted as all goods
 //   acts: fill { ammo }: full tanks and full magazines from the stores of the owner of this port, as far as the money goes · unload { good, kg }: leaves something at a port, for no money · work { id, on }: a module that makes goods starts or stops · help { }: a tug brings stores for some days, dear, also as a debt
 //   asks: makers { } [{ id, step, form, on, in, out, gas } or { …, why }]: what each module does in a day now
-//         tank { ship } kg that the tanks hold · price { ammo } { credits, kg, lines } or null · state { ship } { share: { supplies, … } 0 to 1, empty: [goods], slow } slow: how many times longer a trip takes · ammo { ship } { missiles, slugs } in the hold, in shots
+//         tank { ship } kg that the tanks hold · price { ammo } { credits, kg, lines } or null · state { ship } { share: { supplies, … } 0 to 1, empty: [goods], slow } slow: how many times longer a trip takes · ammo { ship } { missiles, slugs } in the hold, in shots · day { } { kg, credits } of all stores that one day of flight uses
 //   says: stores { ship, good, level }: 40, 20 or 0% are left · tug { ship, credits }
 // An empty store makes everything worse, and nothing of it kills. Only the ship that the player flies uses its stores: another one lies in its port
 import { STORES, NAME, DAYS, use, tanks, load, make, STEPS, MISSILE, HEAVY, ARMS } from './eco-supply.js';
@@ -87,6 +87,7 @@ const SUPPLY = whole({
   asks: {
     tank: (w, my, { ship = w.me.ship }) => tank(w, ship),
     state: (w, my, { ship = w.me.ship }) => { const S = w.ships[ship], T = tank(w, ship); if (!S) return null; const out = my.ships[ship] ? empty(w, ship) : []; return { share: Object.fromEntries(STORES.map((g) => [g, my.ships[ship] || !S.tags?.includes(LOAN) ? share(S, T, g) : 1])), empty: out, slow: Math.max(1, ...out.map((g) => SLOW[g] || 1)) }; },
+    day: (w) => { const S = mine(w); if (!S) return null; const u = day(w, null, w.me.ship, true), l = Object.entries(u).filter(([g, n]) => n > 0 && BASE[g]); return { kg: l.reduce((n, [, q]) => n + q, 0), credits: l.reduce((n, [g, q]) => n + q * BASE[g], 0) }; }, // what one day of flight uses
     ammo: (w, my, { ship = w.me.ship }) => { const S = w.ships[ship]; return S && my.ships[ship] ? shots(S) : null; },
   },
   // only what is on board counts in a fight. ammo: what is loaded. No field: a full ship (battle.js)

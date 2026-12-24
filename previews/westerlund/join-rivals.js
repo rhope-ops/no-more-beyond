@@ -1,6 +1,8 @@
 // Rivals who remember in the one world (contract: docs/tasks/westerlund-world.md, plan: docs/tasks/westerlund-rivals.md).
 // Ties named captains to real ships that existed before the deed. Up to 12 live; <=1 scene every 20 days; no numeric feel leaked in view().
 import { hexAt, apart } from './game-hex.js';
+import { HULLS } from './intel-data.js';
+import { STAFF } from './doctrine.js';
 import { room } from './game-me.js';
 import { RIVAL, nameFor, pickTraits, applyDeed, moodOf, wordOf, whySentence, skillMod, feelingPower, pickScene } from './rivals.js';
 
@@ -114,8 +116,10 @@ export default {
       if (!r) return { ok: true, said: 'They are gone.' };
       if (how === 'friend') { r.state = 'friend'; r.feel.grudge = 0; x.stand('me', r.from, 4, 'made peace with a captain'); my.log.push({ id: r.id, name: r.name, end: 'friend', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `${r.name} is now your friend.` }; }
       if (how === 'end') { r.state = 'even'; r.feel.debt = 0; r.feel.grudge = 0; x.stand('me', r.from, 1, 'settled an old score'); my.log.push({ id: r.id, name: r.name, end: 'even', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `You and ${r.name} are even.` }; }
-      if (how === 'hire') { r.state = 'hired'; const person = x.person({ name: r.name, kind: 'person', job: 'officer', at: w.me.ship, own: 'me' }); x.say('crew.join', { ship: w.me.ship, people: [r.from], why: 'rival' }); my.log.push({ id: r.id, name: r.name, end: 'hired', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, person, said: `${r.name} agrees to serve with you.` }; }
+      if (how === 'hire') { const f = r.from in STAFF ? r.from : HULLS[w.ships[r.ship]?.hull]?.fleet; if (w.sys.crew && !((x.ask('crew', 'beds', { ship: w.me.ship, f }) ?? 0) >= 1)) { my.scene = sc; return no(`You have no bed for ${r.name}.`); } r.state = 'hired'; const person = x.person({ name: r.name, kind: 'person', job: 'officer', at: w.me.ship, own: 'me' }); x.say('crew.join', { ship: w.me.ship, people: [f], names: [r.name], why: 'rival' }); my.log.push({ id: r.id, name: r.name, end: 'hired', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, person, said: `${r.name} agrees to serve with you.` }; }
       if (how === 'take' || how === 'more') {
+        // goods and money go from hand to hand: a letter only says where they wait
+        const hx = hexAt(w, r.ship), meHex = hexAt(w, w.me.ship), near = !!hx && !!meHex && apart(hx, meHex) <= RIVAL.nearHex; if ((sc.kind === 'gift' || sc.kind === 'sell') && !near) return { ok: true, kg: 0, waits: true, said: `${r.name} keeps it for you. You get it when your ships meet.` };
         r.feel.debt = how === 'more' ? 0 : Math.max(0, r.feel.debt - 2);
         if (how === 'more') r.feel.respect -= 1;
         let movedKg = 0;
