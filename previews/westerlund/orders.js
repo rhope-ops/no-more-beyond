@@ -37,7 +37,7 @@ export const ORDERS = [
   ]],
   ['Weapons and fights', [
     ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. New heavy sounds are made and come next.'],
-    ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'work', 'The films in Combat still show the old beams.'],
+    ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'work', 'Late light and Heavy particle beam are ready: Combat, Energy weapons. The other four films are straight now, but their hits still get stronger. After them: the beams in a fight.'],
     ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Combat, Scales, version c1 still shows the old one.'],
     ['Weapon films without toys. A gravity weapon never hurts its own ship', 'you', 'Three new films stand in Pending Approval and in Combat: Open bow, Gravity mine, Heart failure. The others are in work.'],
     ['Mines, anchors, tethers, jamming, gravity, plasma, fighters in real fights', 'work', 'Built. Faults from the check are in repair.'],
