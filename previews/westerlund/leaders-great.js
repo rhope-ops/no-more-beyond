@@ -2,7 +2,7 @@
 // Step A: `dare` per faction every PACTS.each days, written into war.F[f].orders.dare.
 // Step B: `C.great.plans` (at most one active campaign per star system) with muster, visibility, enemy answer, march/abort, and completion.
 // Numbers in GREAT are samples; game-war.js keeps exact legacy courage - .1 and 2-fleet pairing when no leaders/great orders exist.
-import { STYLE, NAMES } from './intel-data.js';
+import { STYLE, NAMES, HULLS } from './intel-data.js';
 import { might } from './intel.js';
 import { head, policy, rnd, clamp, tell, sum, leaders, leave, drop } from './leaders.js';
 import { pair, stance, deed } from './leaders-know.js';
@@ -116,7 +116,7 @@ export function risk(C, war, f) {
 function believed(C, war, f, g) {
   const K = war.F?.[f]?.K?.fleets;
   const l = K ? [...K.values()].filter((q) => q.about === g && war.day - q.d < 40 && !(q.conf < .2)) : [];
-  if (l.length) return Math.max(1, sum(l, (q) => sum(q.ships || [], (s) => might(g, s))));
+  if (l.length) return Math.max(1, sum(l, (q) => sum(q.ships || [], (s) => (HULLS[s.hull]?.cls === 3 ? 0 : might(g, s))))); // a Sovereign guards its capital: no side counts it
   return Math.max(1, (war.F?.[f]?.power || 10) * .8);
 }
 

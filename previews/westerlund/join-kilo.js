@@ -82,13 +82,13 @@ function fall(w, my, x, k, by) {
 }
 
 // ---------- strikes: real ships that wait at home. While they are away their state is `away`, so the war does not use them
-const able = (w, f, at) => Object.keys(w.ships).filter((s) => { const q = w.ships[s]; return q.own === f && q.at === at && q.state === 'fit' && q.wear < .15 && q.tags.includes('can:fight') && HULLS[q.hull]; });
+const able = (w, f, at) => Object.keys(w.ships).filter((s) => { const q = w.ships[s]; return q.own === f && q.at === at && q.state === 'fit' && q.wear < .15 && q.tags.includes('can:fight') && HULLS[q.hull] && HULLS[q.hull].cls < 3; }); // a Sovereign strikes no structure and guards none: it stays at the capital
 const force = (w, f, l) => ({ f, ships: l.map((s) => ({ id: s, hull: w.ships[s].hull, packs: w.ships[s].mods.slice(-1), wear: w.ships[s].wear })) });
 const garrison = (w, my, k) => { const s = my.strikes.find((q) => q.k === k.id && q.phase === 'stay'), l = s ? s.ships.filter((q) => w.ships[q]?.at === k.hex && w.ships[q].own === k.f && w.ships[q].state !== 'wreck') : []; return k.f === k.by ? able(w, k.f, home(w, k.f)) : l; };
 const aim = (k, f) => (k.by === f && k.f !== f ? 'retake' : RULES[f] || null);
 const would = (w, my, f, k) => { const a = aim(k, f); return a && k.f !== f && k.hex && k.rest <= w.day && !my.strikes.some((s) => s.k === k.id && s.phase !== 'back' && s.phase !== 'stay') && (a === 'retake' || (a === 'take' ? ready(k) && !holds(my, f) : rel(w, f, k.f) === 'war')); };
 // whole fleets that wait at home, never a part of one and never one with orders: the war waits for each ship of a fleet
-function crew(w, f, H) { const ok = new Set(able(w, f, H)), out = []; for (const m of Object.values(w.sys.war?.fleets || {})) if (m.f === f && !m.sov && m.task === 'home' && m.at === H && m.ships.length && m.ships.every((s) => ok.has(s)) && out.length + m.ships.length <= STRIKE.most) out.push(...m.ships); return out; }
+function crew(w, f, H) { const ok = new Set(able(w, f, H)), out = []; for (const m of Object.values(w.sys.war?.fleets || {})) if (m.f === f && m.task === 'home' && m.at === H && m.ships.length && m.ships.every((s) => ok.has(s)) && out.length + m.ships.length <= STRIKE.most) out.push(...m.ships); return out; }
 function launch(w, my, x, f, k, bold = 0) {
   const H = home(w, f); if (!H || my.strikes.some((s) => s.f === f)) return false; const ships = crew(w, f, H), G = garrison(w, my, k), S = x.ask('war', 'works', { at: home(w, k.f) }), door = k.door > w.day; if (ships.length < STRIKE.least) return false;
   const p = (G.length ? forecast(force(w, f, ships), force(w, k.f, G)) : 1) * (door || k.f !== k.by ? 1 : 1 - .08 * (S?.fort || 0) * (S?.hp ?? 1)); if (p + bold < (STYLE[f].courage ?? .6) - .1) return false;

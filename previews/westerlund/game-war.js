@@ -331,23 +331,25 @@ class Staff { // what one step needs. It lives for one day and is never saved
     if (!seat && W.hp < DEAD) { delete my.works[p]; x.raze(p, 'raid'); for (const g in P.store) if (P.store[g]) x.use(p, g, P.store[g] * .7, 'lost with the station'); return false; } return m.rounds < 4 && m.ships.every((s) => w.ships[s].wear < .5);
   }
   meet() {
-    const { w } = this, anyGreat = this.fs.some((f) => this.order(f).great);
+    const { w, my } = this, anyGreat = this.fs.some((f) => this.order(f).great), by = new Map();
+    for (const id in my.fleets) { const m = my.fleets[id]; if (m.at) (by.get(m.at) || by.set(m.at, []).get(m.at)).push(m); }
     const willFight = (a, b) => {
       if (!this.enemy(a.f, b.f)) return false;
-      if (this.isPassiveXeno(a) && b.task !== 'xeno_raid') return false;
-      if (this.isPassiveXeno(b) && a.task !== 'xeno_raid') return false;
-      return a.fresh || b.fresh || a.f === 'xft' || b.f === 'xft' || a.task === 'campaign' || b.task === 'campaign' || a.task === 'xeno_raid' || b.task === 'xeno_raid';
+      const X = a.f === 'xft' ? a : b.f === 'xft' ? b : null;
+      if (!X) return a.sov || b.sov ? a.task === 'campaign' || b.task === 'campaign' /* a Sovereign answers a campaign. It does not leave its berth for a raid */ : a.fresh || b.fresh || a.task === 'campaign' || b.task === 'campaign';
+      const m = X === a ? b : a;
+      return !m.sov /* a Sovereign guards the capital against people. It does not leave its berth for a thing that nobody can read */ && (!this.isPassiveXeno(X) || m.task === 'xeno_raid');
     };
-    for (const p of this.sites()) for (let n = 0; n < 4; n++) {
-      const here = Object.values(this.my.fleets).filter((m) => m.at === p && m.ships.length && m.fought !== w.day && m.ships.some((s) => w.ships[s].state === 'fit'));
-      const two = here.flatMap((a, i) => here.slice(i + 1).filter((b) => willFight(a, b)).map((b) => [a, b]))[0];
+    for (const p of this.sites()) { const all = by.get(p); if (!all || all.length < 2) continue; for (let n = 0; n < 4; n++) {
+      const here = all.filter((m) => my.fleets[m.id] === m && m.at === p && m.ships.length && m.fought !== w.day && m.ships.some((s) => w.ships[s].state === 'fit'));
+      let two = null; for (let i = 0; i < here.length && !two; i++) for (let k = i + 1; k < here.length; k++) if (willFight(here[i], here[k])) { two = [here[i], here[k]]; break; }
       if (!two) break;
       if (two[0].f === 'xft' && two[1].task === 'xeno_raid') two[0].provoked = true;
       if (two[1].f === 'xft' && two[0].task === 'xeno_raid') two[1].provoked = true;
-      const capFight = anyGreat || two.some((m) => m.sov || m.task === 'campaign' || m.f === 'xft' || p === this.home(m.f));
+      const capFight = !two.some((m) => m.f === 'xft') /* nobody gathers in time against a Xenoform: one fleet meets it, then the next */ && (anyGreat || two.some((m) => m.task === 'campaign'));
       if (!capFight) { this.fight(p, ...two); continue; }
       const [a, b] = two, sideA = [a], sideB = [b]; let total = a.ships.length + b.ships.length;
-      const canJoin = (m, mine, foe) => m !== a && m !== b && (!m.sov || p === this.home(m.f) || m.task === 'campaign' || m.task === 'defend') && (m.f === mine.f || (anyGreat && !this.enemy(m.f, mine.f) && this.enemy(m.f, foe.f))) && total + m.ships.length <= GREAT_WAR.maxBattle;
+      const canJoin = (m, mine, foe) => m !== a && m !== b && m.f !== 'xft' && (!m.sov || foe.task === 'campaign' || m.task === 'campaign') && (m.f === mine.f || (anyGreat && !this.enemy(m.f, mine.f) && this.enemy(m.f, foe.f))) && total + m.ships.length <= GREAT_WAR.maxBattle;
       for (const m of here) {
         if (canJoin(m, a, b)) { sideA.push(m); total += m.ships.length; }
         else if (canJoin(m, b, a)) { sideB.push(m); total += m.ships.length; }
@@ -371,7 +373,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
         for (const g of groups) for (const m of g) { m.fought = w.day; m.met = true; }
         return;
       }
-    }
+    } }
     const e = x.clash(sides, p);
     this.applyFight(p, groups, sides, was, e);
   }
@@ -647,7 +649,7 @@ export default {
     for (const s of (my.cut ??= []).splice(0)) if (w.ships[s]?.state === 'wreck' && w.ships[s].own !== 'me' && !x.ask('salvage', 'holds', { ship: s })) x.scrap(s); /* the player can have taken it */ /* cut up since yesterday */ const S = new Staff(w, my, x); for (const m of Object.values(my.fleets)) { m.ships = m.ships.filter((s) => w.ships[s] && w.ships[s].state !== 'wreck' && w.ships[s].own === m.f); if (!m.ships.length) delete my.fleets[m.id]; } // others may have taken or lost one
     if (my.joined && x.ask('leaders', 'plan', { id: my.joined.id }) === false) delete my.joined; // an old save: that campaign is long over
     if (my.campBattle && !w.fight) S.settle(null);
-    S.dig(); S.yards(); S.visit(); for (const m of Object.values(my.fleets)) S.move(m); S.meet(); for (const m of Object.values(my.fleets)) if (m.f === 'xft' && m.ships.length && m.until > w.day) S.xenoAct(m); S.watch(); S.post();
+    my.sov ??= {}; S.dig(); S.yards(); S.visit(); for (const m of Object.values(my.fleets)) S.move(m); S.meet(); for (const m of Object.values(my.fleets)) if (m.f === 'xft' && m.ships.length && m.until > w.day) S.xenoAct(m); S.watch(); S.post();
     if (my.sieges) { for (const p in my.sieges) { const q = my.sieges[p]; if (!w.places[p] || w.places[p].own !== q.own || !S.enemy(q.by, q.own) || !Object.values(my.fleets).some((m) => m.at === p && m.f === q.by && m.task === 'campaign')) delete my.sieges[p]; } if (!Object.keys(my.sieges).length) delete my.sieges; }
     if (my.doneCamp) { for (const id in my.doneCamp) if (w.day - my.doneCamp[id] > 365) delete my.doneCamp[id]; if (!Object.keys(my.doneCamp).length) delete my.doneCamp; }
     S.returnGuests();
