@@ -67,7 +67,7 @@ const make = (v) => async (ctx) => {
   return { scene: S.scene, cam: S.cam, loop: SHOT * L.shots.length, still: SHOT * .5, warm: (draw) => draw(), step, drag: (x, y) => { drag.yaw += x * 1.2; drag.pit = clamp(drag.pit + y * .8, -1, 1); }, zoom: (k) => { drag.z = clamp(drag.z * k, .3, 1.4); }, dispose: S.free };
 };
 export const demComet = {
-  id: 'dem-comet', group: 'world', name: 'The comet', brief: 'A comet, 13 km long, and what the Demiurges left on it. Drag to look round.', free, first: (id) => first(`ring/comet-${{ a1: 'a', c1: 'b', l1: 'c' }[id]}`), dirs: { a: 'The cut', c: 'The leaves', l: 'The field' },
+  id: 'dem-comet', group: 'world', name: 'Comet base', brief: 'A comet, 13 km long, and what the Demiurges left on it. Drag to look round.', free, first: (id) => first(`ring/comet-${{ a1: 'a', c1: 'b', l1: 'c' }[id]}`), dirs: { a: 'Star sight', c: 'Dust collector', l: 'Direction marker' },
   versions: {
     a1: [NAMES.a, 'One straight cut goes through the whole comet. The comet turns, but the cut always points at the star.', view('ring/comet-a', make('a'))],
     c1: [NAMES.b, 'Rows of leaves, each more than 3 km long, stand open on the night side. Far from the star they are closed.', view('ring/comet-b', make('b'))],

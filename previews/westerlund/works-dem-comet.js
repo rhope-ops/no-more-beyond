@@ -5,7 +5,7 @@ import { rnd, fb } from './noise.js';
 import { drain, drainSlow } from './works-nmb-outpost.js';
 import { Mesh, mix, clamp, soft, add, sub, dot, cross, len, unit, lerp, TAU } from './works-nmb-ring.js';
 
-export const NAMES = { a: 'The cut', b: 'The open leaves', c: 'The field' }, K = { ground: 0, plate: 1 };
+export const NAMES = { a: 'Star sight', b: 'Dust collector', c: 'Direction marker' }, K = { ground: 0, plate: 1 };
 const n3 = (p, s, k) => fb(p[0] / s + k, p[1] / s + k * 1.7, p[2] / s + 9) - .47, h1 = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7 + 1.7) * 43758.5453; return x - Math.floor(x); };
 // ---------- the nucleus, 13 km long: a body round the x axis with two hills and a neck. Terraces of old ground go round it
 const SHAPE = { a: [[-3300, 3700, 3300], [3300, 3500, 2700], 2100, 1], b: [[-3500, 3600, 3500], [2900, 3300, 2600], 1950, 6], c: [[-3600, 3300, 3100], [2600, 4300, 3400], 2300, 11] };
