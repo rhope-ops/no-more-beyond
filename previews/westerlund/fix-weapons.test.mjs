@@ -73,3 +73,11 @@ test('nothing in the orders of a crew stops a ship that flees, with each of the 
 });
 
 test('a captain who holds fire holds the new weapons too', () => { const b = new Melee([clone(R), clone(R, { gravity: 1, mines: 1, jammer: 1, fighters: 4, captain: { ...clone(R).captain, captain: 0 } })], { ...far, teams: [0, 1], at: [[0, 0], [12000, 0]] }); let held = 0; for (let n = 0; n < 60; n++) { b.turns = n; const q = shipOrders(b, 1, { danger: .9 }); if (q.did?.does !== 'holds') continue; held++; assert.equal(q.orders.some((o) => ['gravity', 'mine', 'jam', 'fighters', 'fire'].includes(o.do)), false); } assert.ok(held > 0, `${held} times`); });
+
+test('a shot at a joint can miss it: out of range it goes at the part, a wide shot goes past, and plate in front of it stops the shot', () => {
+  const run = (d, { wide = 1, plate = 0, arm = 'rail', seed = 1 } = {}) => {
+    const b = new Battle([ship('exu-P-ship2'), ship('spc-R-role1')], { seed, d, sims: false, record: false }), F = b.sides[1]; F.on = false; for (const p of F.P) if (p.kind === 'shield') p.ok = false; if (wide !== 1) b.spread = () => wide; const j = F.joints.find((q) => /drive/i.test(q.name)); if (plate) { const q = F.P.find((p) => p.plate && p.ok && !j.parts.includes(p.i)); q.p = [...j.p]; q.plate = { half: [30, 30, 30], t: plate }; } for (let t = 0; t < 4 && !b.over; t++) b.turn([[{ t: 0, do: 'fire', arm, at: j.parts, joint: j.j }], []]); return { hits: b.log.filter((e) => e.kind === 'joint' || e.kind === 'detach').length, landed: b.log.filter((e) => e.kind === 'impact').length, hurt: j.hurt };
+  };
+  for (const arm of ['rail', 'laser']) { assert.ok(run(6000, { arm }).hurt > 0, `${arm} near by`); assert.equal(run(30000, { arm }).hits, 0, `${arm} from 30 km`); assert.equal(run(6000, { arm, plate: 1e5 }).hits, 0, `${arm} behind plate`); }
+  const sum = (o) => [1, 2, 3, 4, 5, 6].reduce((n, seed) => n + run(6000, { seed, ...o }).hurt, 0); assert.ok(sum({ wide: 30 }) < sum({ wide: 1 }) / 2, `${sum({ wide: 30 })} with a wide shot, ${sum({ wide: 1 })} with a good one`);
+});
