@@ -38,6 +38,9 @@ test('fault 2: the view has the signs that the player or a source of the player 
     for (const s of X.signs) if (s.day === w.day) { all++; const has = v.xenoSigns.some((q) => q.place === s.place && q.day === s.day); assert.equal(has, ok(s.place), `seed ${seed} day ${w.day}`); shown += has; } } }
   assert.ok(all > 8 && shown < all, `${shown} of ${all}`);
 });
+test('fault 2: a trace waits for who comes later: hidden far away, shown when the player arrives', () => {
+  const g = create({ seed: 2 }), w = g.w, X = w.sys.war.xeno, p = far(w); X.traces = [{ day: 0, place: p, what: 'scar', text: 'T' }]; assert.equal(g.view().war.xenoTraces.length, 0); assert.ok(g.x('test').go(w.me.ship, p, 1)); for (let d = 0; d < 3 && w.me.at !== p; d++) { quiet(g); g.day(); } assert.equal(w.me.at, p); assert.ok(g.view().war.xenoTraces.some((t) => t.text === 'T'));
+});
 test('fault 3: watch, harvest and strike look the same: one flag, one list of choices, one chance', () => {
   const see = (intent) => { const g = create({ seed: 5 }), w = g.w, p = Object.keys(w.places).find((q) => w.places[q].own === 'exu' && w.places[q].kind !== 'gate' && w.places[q].hex); xeno(g, p, intent, { acted: false }); const [f, xy] = w.places[p].hex.split(':'), [a, b] = xy.split(',').map(Number), hex = `${f}:${a + 1},${b}`; w.ships[w.me.ship].at = hex; w.me.at = hex; w.sys.life.ask = null; w.sys.life.last = -99; w.sys.life.heard = Object.fromEntries(g.ask('life', 'near', { hex }).filter((c) => c.own !== 'xft').map((c) => [c.id, w.day])); g.x('test').say('contact.now', { hex }); g.drain(); assert.ok(w.sys.life.ask, 'no question'); const v = g.view().life; return { near: v.near, ask: v.ask, page: asked(g.view()) }; };
   const a = see('watch'); assert.deepEqual(see('harvest'), a); assert.deepEqual(see('strike'), a); assert.ok(a.ask.choices.length <= 3); const call = a.ask.choices.find((c) => c.do === 'call'); assert.match(call.say, /nevenite/); assert.match(call.say, /% of the hull/);
