@@ -219,7 +219,25 @@ class Staff { // what one step needs. It lives for one day and is never saved
     const { w, x, my } = this, groups = [Array.isArray(A) ? A : [A], Array.isArray(B) ? B : [B]];
     const sides = groups.map((g) => g.flatMap((m) => m.ships.filter((s) => w.ships[s].state === 'fit')));
     const was = groups.map((g, k) => sides[k].map((s) => ({ ...ship(w, s), packs: [...w.ships[s].mods] })));
+    const J = my.joined;
+    if (J && !w.fight && !my.campBattle && w.me.ship && w.ships[w.me.ship]?.own === 'me' && w.ships[w.me.ship].state === 'fit') {
+      const hitCamp = groups.some((g) => g.some((m) => m.camp === J.id)) || (p === J.place && groups.some((g) => g.some((m) => m.f === J.side)));
+      const sideIdx = hitCamp ? groups.findIndex((g) => g.some((m) => m.f === J.side)) : -1;
+      const foePick = sideIdx >= 0 ? sides[1 - sideIdx].find((s) => w.ships[s]?.state === 'fit') : null;
+      if (hitCamp && sideIdx >= 0 && foePick) {
+        if (w.ships[w.me.ship].at !== p) x.halt(w.me.ship, p);
+        if (x.fight({ sides: [[w.me.ship], [foePick]], place: p, why: 'campaign' })) {
+          my.campBattle = { id: J.id, place: p, sideIdx, groupIds: groups.map((g) => g.map((m) => m.id)), sides, was };
+          delete my.joined;
+          return;
+        }
+      }
+    }
     const e = x.clash(sides, p);
+    this.applyFight(p, groups, sides, was, e);
+  }
+  applyFight(p, groups, sides, was, e) {
+    const { w, x, my } = this;
     for (const g of groups) for (const m of g) { m.fought = w.day; m.met = true; }
     if (!e) return;
     const T = w.places[p].tags; if (!T.includes('war:front')) my.front[p] = w.day + 40;
@@ -294,9 +312,9 @@ class Staff { // what one step needs. It lives for one day and is never saved
 // nobody has measured the Xenoforms: for them only the worth counts (STRENGTH, the Maintainer: 5 Union ships of the same size)
 export function forecast(A, B) { const made = (q) => q.ships.map((s) => HULLS[s.hull]?.fleet); if (A.f !== 'xft' && B.f !== 'xft' && A.f !== B.f && !made(A).some((f) => made(B).includes(f))) return chance(A, B); /* two ships of one faction: a deserter and its old fleet, also as the second ship of a mixed group. Not in the table either: to play these fights here takes a second */ const by = (q, s) => (q.f !== 'xft' && STYLE[HULLS[s.hull]?.fleet] ? HULLS[s.hull].fleet : q.f), [a, b] = [A, B].map((q) => sum(q.ships, (s) => might(by(q, s), s))); /* each ship by its own makers, so the order in a group does not count */ return a * a / (a * a + b * b); }
 // a fight that nobody sees. The odds are those of the staffs; the losses were measured on the same 402 fights: the winner loses no ship, the loser about half of them when it was hopeless and a fifth when it was even
-export function clash(w, sides, place, x) {
+export function clash(w, sides, place, x, shift = 0) {
   const S = sides.map((l) => ({ f: w.ships[l[0]].own, ships: l.map((s) => ({ ...ship(w, s), packs: w.ships[s].mods.slice(-1) })) })), fit = (l) => Math.max(.1, sum(l, (s) => 1 - w.ships[s].wear * .7) / l.length), known = (f) => (STYLE[f] ? f : null); S.forEach((q, k) => { q.f = known(q.f) || HULLS[w.ships[sides[k][0]].hull].fleet; });
-  const p0 = clip(forecast(S[0], S[1]), .02, .98), k0 = p0 / (1 - p0) * (fit(sides[0]) / fit(sides[1])) ** 3, p = k0 / (1 + k0), roll = x.r(), won = roll < p ? 0 : 1, sure = Math.abs(2 * p - 1), even = sure < .25 && x.r() < .15, lost = [], hurt = {}, fled = [];
+  const p0 = clip(forecast(S[0], S[1]), .02, .98), k0 = p0 / (1 - p0) * (fit(sides[0]) / fit(sides[1])) ** 3, p = clip(k0 / (1 + k0) + clip(shift, -.1, .1), .02, .98), roll = x.r(), won = roll < p ? 0 : 1, sure = Math.abs(2 * p - 1), even = sure < .25 && x.r() < .15, lost = [], hurt = {}, fled = [];
   sides.forEach((l, k) => { const wins = won === k; for (const s of l) { if (!wins && !even && x.r() < .2 + .35 * sure) { lost.push(s); continue; } const wear = Math.round((wins ? .3 * (1 - sure) : .15 + .3 * sure) * x.r() * 1000) / 1000; if (wear) hurt[s] = wear; if (!wins) fled.push(s); } });
   for (const s in hurt) x.harm(s, hurt[s]); for (const s of lost) x.lose(s, 'a fight', { by: S[won].f, pods: x.r() < .6 }); const e = { place, sides, won: even ? null : won, lost, hurt, fled, taken: [], dead: {} }; x.say('fight.end', e); return e;
 }
@@ -318,6 +336,23 @@ export default {
     my.fs.forEach((f, i) => { if (STYLE[f].fickle && w.day % TURN === 1 && S.alive(f)) S.choose(f); if (S.alive(f) && my.works[S.home(f)]) { S.hunts(f); if ((w.day + i) % 3 === 0) S.staff(f); } }); S.sell(); S.mood();
     // loot goes from the holds to the store at home, and old wrecks fall apart
     for (const f of my.fs) if (S.alive(f)) for (const m of S.of(f)) if (m.at === S.home(f)) for (const s of m.ships) for (const g of Object.keys(w.ships[s].hold)) x.move(s, m.at, g, w.ships[s].hold[g]); for (const s in w.ships) if (w.ships[s].state === 'wreck' && w.day - w.ships[s].since > ROT && w.ships[s].own !== 'me' && w.sys.salvage?.job?.ship !== s && !x.ask('salvage', 'holds', { ship: s })) x.scrap(s); /* work of the player holds it together */ for (const p in my.front) if (my.front[p] <= w.day) delete my.front[p]; if (w.day % 30 === 0) for (const f of my.fs) if (!my.ended?.[f]) x.pay(null, f, 6e4 * S.held(f).length, 'taxes'); void COST; S.done();
+  },
+  on: {
+    'great.join'(w, my, x, e) { my.joined = { id: e.id, side: e.side, role: e.role, place: e.place, day: w.day }; },
+    'great.done'(w, my, x, e) { if (my.joined?.id === e.id) delete my.joined; if (my.campBattle?.id === e.id) delete my.campBattle; },
+    'fight.end'(w, my, x, e) {
+      if (!e.mine || !my.campBattle) return;
+      const B = my.campBattle; delete my.campBattle;
+      const groups = B.groupIds.map((ids) => ids.map((id) => my.fleets[id]).filter(Boolean));
+      const liveSides = B.sides.map((l) => l.filter((s) => w.ships[s]?.state === 'fit'));
+      const rawShift = e.won === 0 ? .1 : e.won === 1 ? -.1 : 0;
+      const shift = B.sideIdx === 0 ? rawShift : -rawShift;
+      const S = new Staff(w, my, x);
+      const res = liveSides[0].length && liveSides[1].length
+        ? clash(w, liveSides, B.place, x, shift)
+        : { won: e.won === 0 ? B.sideIdx : e.won === 1 ? 1 - B.sideIdx : null, lost: e.lost || [], hurt: e.hurt || {}, fled: e.fled || [] };
+      if (groups[0].length && groups[1].length) S.applyFight(B.place, groups, B.sides, B.was, res);
+    },
   },
   // eyes: who sees what happens at a place. hops: jumps of a fleet between two places
   asks: { eyes: (w, my, { at }) => [...(my.works[at] && w.places[at].own ? [{ f: w.places[at].own, what: 'station', sees: PARTS.array.sees * my.works[at].hp, at: [0, 0] }] : []), ...my.probes.filter((q) => q.site === at).map((q) => ({ f: q.f, what: 'probe', sees: q.sees, at: q.at })), ...Object.values(my.fleets).filter((m) => m.at === at && m.f !== 'xft').map((m) => ({ f: m.f, what: 'fleet', sees: PARTS.sensor.sees, at: m.spot }))], hops: (w, my, { from, to }) => { const n = new Staff(w, my, { r: () => 0 }).hops(from, to); return Number.isFinite(n) ? n : null; },
