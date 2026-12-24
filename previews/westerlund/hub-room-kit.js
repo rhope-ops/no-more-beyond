@@ -3,7 +3,7 @@
 //   g: { pos, nor, col, mat, lu, pu: Float32Array, n: corners, W, H: size of the light picture, key: check number }
 // Each corner has: col (linear colour), mat (roughness, metal, own light, kind), lu (place in the light picture, x < 0: the light of this corner is in the second picture), pu (place in the picture of prints; on a flat face without a print: metres from its first corner), es (length and height of that face, 0: none), so that the edges can wear
 // Large flat faces (more than FLAT) get a place in the light picture, DENSE points for each metre. All others get one light for each corner
-export const DENSE = 52, FLAT = .055, WIDE = 1024, KIND = { paint: 0, print: 1, glow: 2, cloth: 3, metal: 4, lamp: 5, plank: 6, quilt: 7, scuff: 8 };
+export const DENSE = 52, FLAT = .055, WIDE = 1024, KIND = { paint: 0, print: 1, glow: 2, cloth: 3, metal: 4, lamp: 5, plank: 6, quilt: 7, scuff: 8, leaf: 9 };
 const { PI, sin, cos, hypot, min, max, round, ceil, floor, abs } = Math, TAU = PI * 2;
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, lerp = (a, b, t) => a + (b - a) * t;
 export const seeded = (s) => { s = (s >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
