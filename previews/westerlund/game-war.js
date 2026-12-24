@@ -141,6 +141,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
     const q = x.ask('map', 'way', { ship: s, to: m.next }), why = S.state !== 'fit' ? 'Your ship cannot fly now. ' : w.sys.me?.meet || w.sys.me?.trip ? 'Something else holds you. ' : !q || q.no ? 'Your ship cannot follow. ' : (S.hold.nevenite || 0) < q.kg ? `The next jump of the host needs ${q.kg} kg of nevenite. ` : '';
     if (why) { apart(my, x, why); return; }
     if (q.kg) x.use(s, 'nevenite', q.kg, 'jump');
+    const k = q.stops?.at(-1); x.say('host.leg', { ship: s, host: J.id, from: m.at, to: m.next, kg: q.kg || 0, stop: { at: m.next, pos: k?.pos, hex: k?.hex, what: q.kg ? 'hop' : k?.what || 'fly', gate: null, day: w.day + 1 } }); // before the departure: game-me.js makes a trip of it, and the escorts read that trip
     J.fleet = m.id; J.to = m.next; x.go(s, m.next, 1);
   }
   // is a fleet of f in the battle that waits for the fight of the player?

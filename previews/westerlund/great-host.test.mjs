@@ -153,3 +153,22 @@ test('G6: guests go home only to a station of the victor or to a free one, never
     delete t.sys.war.victor; const h = open(JSON.stringify(t), { guard: true }); h.days(3); assert.ok(!Object.values(h.w.places).some((p) => p.own === 'mma')); finite(h.w); // an old save does not know the victor
   }
 });
+
+// ---- the flight with the host, by orders of the player only. It needs the handler host.leg of game-me.js
+// one fleet of the host at the rally, that leaves for jsn in k days. Nobody else flies
+const leaves = (seed, k) => { const o = setup(seed, { stage: 'march' }), { w, V, x } = o, { a } = stage(o); Object.assign(a, { at: o.rally, goal: o.H.jsn, task: 'campaign', route: [o.H.jsn], until: w.day + k }); for (const s of a.ships) w.ships[s].at = o.rally; for (const m of Object.values(V.fleets)) if (m !== a) delete V.fleets[m.id]; for (const s in w.ships) if (w.ships[s].own !== 'me' && !a.ships.includes(s)) x.scrap(s); x.make(w.me.ship, 'nevenite', 1000); w.sys.me.meet = null; o.g.drain(); const r = o.g.act('leaders', 'join', { side: 'exu' }); assert.ok(r.ok, r.why); return o; };
+// what a player does: answer, fly on, work or wait. Gives false when no order moves the clock
+const live = (g, how = 'work') => { const { w } = g, d = w.day; if (w.fight) { g.end({ won: 0 }); return true; } if (w.sys.me.meet) { for (const n of ['leave', 'talk', 'pay', 'fight']) if (g.act('me', n).ok) return true; return false; } if (g.view().life?.ask) return g.act('life', 'choose', { what: 'on' }).ok; for (const [n, q] of [['on', {}], ...(how === 'work' ? [['work', {}]] : []), ['wait', { days: 1 }]]) if (g.act('me', n, q).ok) return w.day > d || !!w.fight || !!w.sys.me.meet; return false; };
+test('FLIGHT: the player is never stuck with the host, whatever the day when it leaves, also after a load', () => {
+  let air = 0; for (const load of [false, true]) for (const how of ['work', 'wait']) for (let k = 1; k <= 12; k++) {
+    let { g, H } = leaves(2, k), was = air; for (let n = 0; n < 20 && g.w.me.at !== H.jsn; n++) {
+      if (load) g = open(g.save(), { guard: true }); if (g.w.me.at == null) { air++; const t = g.view().me.trip; assert.ok(t?.host, 'a flight with the host is a trip'); assert.equal(t.stops[0].at, H.jsn); assert.ok(t.stops[0].hex && t.stops[0].pos); assert.equal(g.act('me', 'go', { to: H.gfd }).ok, false); assert.equal(g.act('me', 'wait', { days: 1 }).ok, false); }
+      assert.ok(live(g, how), `day ${g.w.day}, leaves in ${k}: no order moves the clock`); }
+    assert.equal(g.w.me.at, H.jsn, `leaves in ${k}`); assert.equal(g.w.sys.me.trip, null); if (how === 'wait') assert.equal(air, was + 1, 'one day at a time: the clock stops in flight'); assert.ok(live(g, how)); assert.ok(g.balance() < 1e-9);
+  } assert.ok(air > 0, 'the clock stopped in flight at least one time');
+});
+test('FLIGHT: who leaves the host in flight comes to the next stop and is free there', () => {
+  let n = 0; for (let k = 1; k <= 12; k++) { let { g, H } = leaves(2, k); for (let i = 0; i < 20 && g.w.me.at != null; i++) live(g, 'wait'); assert.equal(g.w.me.at, null); n++; g = open(g.save(), { guard: true });
+    assert.ok(g.act('leaders', 'leave').ok); assert.equal(g.w.me.at, null); assert.ok(g.act('me', 'on').ok); assert.equal(g.w.me.at, H.jsn); assert.equal(g.w.sys.war.joined, undefined); while (g.w.sys.me.meet || g.w.fight) live(g); assert.equal(g.w.sys.me.trip, null); assert.ok(g.act('me', 'go', { to: H.exu }).ok); }
+  assert.equal(n, 12);
+});
