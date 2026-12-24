@@ -133,7 +133,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
     }
     m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; delete m.camp;
   }
-  // the player who joined flies with the host, from place to place: the same days, and the nevenite of an own trip
+  // the player who joined flies with the host, from place to place. Each jump takes 1 day, as for the fleets of the host (an own trip can take longer: the fleet chooses the way), and the nevenite of an own trip
   along(m) {
     const { w, x, my } = this, J = my.joined, s = w.me.ship, S = w.ships[s];
     if (!J || S?.at !== m.at || m.task !== 'campaign' || m.camp !== J.id || !hostOf(J).includes(m.f)) return;
