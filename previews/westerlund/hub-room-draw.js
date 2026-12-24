@@ -3,9 +3,9 @@
 import { DESIGNS, stepsOf } from './hub-room.js';
 import { BAKED } from './hub-light.js';
 import { draw as drawPrints } from './hub-room-print.js';
-const VERT = `attribute vec4 mat;attribute vec2 lu,pu,es;flat varying vec2 vS;varying vec3 vC,vN,vP,vV,vE;varying vec2 vL,vU;varying vec4 vM;flat varying float vF;uniform sampler2D uC;uniform float uTop;
+const VERT = `attribute vec4 mat;attribute vec2 lu,pu,es;flat varying vec2 vS;centroid varying vec3 vN,vV,vE;centroid varying vec2 vL,vU;varying vec3 vC,vP;varying vec4 vM;flat varying float vF;uniform sampler2D uC;uniform float uTop;
 void main(){vC=color;vN=normal;vP=position;vL=lu;vU=pu;vS=es;vM=mat;vF=lu.x<0.?1.:0.;vec3 e=texelFetch(uC,textureSize(uC,0).x<512?ivec2(0):ivec2(gl_VertexID%512,gl_VertexID/512),0).rgb;/* the plain picture has one point */vE=e*e*uTop;vec3 eye=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;vV=eye-position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const FRAG = `flat varying vec2 vS;varying vec3 vC,vN,vP,vV,vE;varying vec2 vL,vU;varying vec4 vM;flat varying float vF;uniform sampler2D uL,uS,uW;uniform float uTop,uGain,uCut,uLive,uAge;uniform vec3 uLamp[3],uLampC[3];
+const FRAG = `flat varying vec2 vS;centroid varying vec3 vN,vV,vE;centroid varying vec2 vL,vU;varying vec3 vC,vP;varying vec4 vM;flat varying float vF;uniform sampler2D uL,uS,uW;uniform float uTop,uGain,uCut,uLive,uAge;uniform vec3 uLamp[3],uLampC[3];
 void main(){if(vP.z>uCut)discard;vec3 N=normalize(vN),V=normalize(vV),an=abs(N),a=vC,e=vec3(0.);float r=vM.x,m=vM.y,k=vM.w;
  vec3 l=texture2D(uL,vL).rgb;vec3 E=(vF>.5?vE:l*l*uTop)*uGain;vec2 p=an.y>an.x&&an.y>an.z?vP.xz:an.x>an.z?vP.zy:vP.xy;vec4 w=texture2D(uW,p*.41),f=texture2D(uW,p*2.7+.37);
  float glow=0.;if(k>.5&&k<2.5){vec4 q=texture2D(uS,vU);if(k>1.5){e=q.rgb*q.rgb*vM.z;a=vec3(.003);glow=1.;}else{a=q.rgb*q.rgb*.62;}}
