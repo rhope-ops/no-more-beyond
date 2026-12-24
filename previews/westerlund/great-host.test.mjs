@@ -114,3 +114,10 @@ test('G3: small loads buy no trust, a day has a limit, and each further day is w
   const gain = (loads) => { const o = setup(1), out = []; o.x.pay(null, 'exu', 1e9, 'test'); o.x.make(o.w.me.ship, 'nevenite', 2e5); for (const n of loads) { const v = liked(o); for (let i = 0; i < n; i++) { const r = deliver(o, 'nevenite', 4000); assert.ok(r.ok && (i || r.pay > 60000), `${r.why} ${r.pay}`); } o.g.days(1); if (o.w.sys.me.meet) o.x.say('meet.end', { ship: o.w.sys.me.meet.ship }); o.g.drain(); out.push(liked(o) - v); } return out; };
   const [one] = gain([1]), [ten, second, third] = gain([10, 10, 10]); assert.ok(one > 2, `a dear load helps: ${one}`); assert.ok(Math.abs(ten - one) < .5, `ten on one day give no more: ${ten} and ${one}`); assert.ok(second < ten && third < second, `${ten}, ${second}, ${third}`);
 });
+
+// ---- G4: the aim
+test('G4: who joins does not learn the target', () => {
+  const o = setup(2, { stage: 'march' }), { g, w } = o, { a } = stage(o); Object.assign(a, { at: o.rally, goal: o.rally, task: 'muster' }); for (const s of a.ships) w.ships[s].at = o.rally;
+  const r = g.act('leaders', 'join', { side: 'exu' }); assert.ok(r.ok, r.why); assert.ok(!JSON.stringify(r).includes(`"${o.aim}"`), JSON.stringify(r)); assert.equal(g.view().leaders.great[0].aim, null); assert.ok(g.act('leaders', 'leave').ok);
+  const said = [o.H.jsn, o.H.spc, o.aim].map((p) => { o.put(p); if (p === o.aim) o.w.sys.war.fleets = Object.fromEntries(Object.entries(o.V.fleets).filter(([, m]) => m !== a)); return g.act('leaders', 'join', { side: 'gfd' }).why; }); assert.equal(new Set(said).size, 1, said.join(' / '));
+});
