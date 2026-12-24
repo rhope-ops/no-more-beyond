@@ -68,3 +68,12 @@ Pictures before and after for each point, at 1859 x 935 and 1280 x 720; a test t
 - Stores: tank and cargo apart; "none on board" for a ship without magazines.
 - Part B later: B5 needs a stage that keeps its view, B6 and B7 are new parts; the rest is values.
 - More tests: drawn text 14 px at 1280, focus, looks 1 and 2 with the new models.
+
+## State of part A (2026-12-23)
+
+- All 14 are built on `claude/westerlund-interface`, in proposal 3 only. The files: `one-place.js` (camera, places of the words, all values of part B in `TUNE`), `one-space.js` (the same on the screen), `one-fight.js` (the real fight), and the talk with numbers (`needs()` in `talk.js`).
+- Proof: `one.test.mjs` and `talk.test.mjs`; `one-check.mjs`, 150 pictures at 1280 x 720 and 1859 x 935: no text on text, none cut, none under 14 px. Stills: `one-place-1-before.jpg`, `-after`, `one-place-2-before.jpg`, `-after`. Two critics who saw only pictures and two code reviews; their findings are repaired but for the list below.
+- Drawing (software renderer): star system about 4 % and world about 6 % slower than before, others the same; two runs differ by 15 %.
+- Left: at some choices the text of the chosen thing stands before another world or station (it has a dark ground) · two names of the Combine touch their station · the edges of the Congress bodies are stepped in still pictures without edge smoothing · a module does not say what it replaces (the yard has no answer for it) · a promise has no price in credits.
+- NOT RUN: Firefox, a real graphics card.
+- Samples, marked on the screen: the setup of the fight, the four modules. In "What it is": ransom, the Form.
