@@ -76,13 +76,20 @@ export const MINES = {
   reload: 20,          // s cooldown between lays
   heat: 120,           // MJ heat cost to lay mines
   batch: 2,            // mines placed per order
+  arm: .8,             // s: the first warhead starts so long after the mine wakes
+  // the mines of a place that nobody owns: older, slower, and they hear only a drive. The same rule with other numbers
+  old: { wakeDist: -1, wakeBurn: 500, wakeHeat: -1, flySpeed: 200, flyLike: 4, arm: 1 },
 };
+export const mineLaw = (mine) => (mine.legacy ? { ...MINES, ...MINES.old } : MINES);
+// who owns a ship, for mines: the player ('me') or a faction, as fighter() in play-world.js says. Who built the hull counts only for a ship that is not in the world
+export const ownerOf = (ship) => ship.owner ?? ship.own ?? ship.fleet;
 export const MINE_ACTS = new Set(['pull', 'fly', 'tendrils']);
 
-export function makeMine({ c, x = null, own, act = 'fly' }) {
+// by: the ship of this fight that laid it
+export function makeMine({ c, x = null, own, act = 'fly', by = null }) {
   if (!own || typeof own !== 'string') throw new Error('Mine requires an owner');
   const a = MINE_ACTS.has(act) ? act : 'fly';
-  return { c: c ? [...c] : null, ...(x != null && { x }), own, act: a, live: true };
+  return { c: c ? [...c] : null, ...(x != null && { x }), own, act: a, live: true, ...(by != null && { by }) };
 }
 
 export function normalizeMine(m) {
@@ -110,7 +117,7 @@ export function grantMineSign(ship, own, day = 0) {
 
 export function hasMineSign(ship, mineOwn, day = 0) {
   if (!ship || !mineOwn) return false;
-  if (ship.own === mineOwn || ship.fleet === mineOwn) return true;
+  if (ownerOf(ship) === mineOwn) return true;
   const signs = ship.mineSigns;
   if (!signs) return false;
   const s = Array.isArray(signs) ? signs.find((q) => q.own === mineOwn) : signs[mineOwn];
@@ -120,10 +127,7 @@ export function hasMineSign(ship, mineOwn, day = 0) {
 export function mineWakes(mine, S, dist, pushing, day = 0) {
   if (!mine?.live || !S || S.end) return false;
   if (hasMineSign(S.ship, mine.own, day)) return false;
-  if (dist <= MINES.wakeDist) return true;
-  if (pushing && dist <= MINES.wakeBurn) return true;
-  if (dist <= MINES.wakeHeat && (S.hot || S.T > S.T0 + MINES.heatDelta)) return true;
-  return false;
+  const L = mineLaw(mine); return dist <= L.wakeDist || pushing && dist <= L.wakeBurn || dist <= L.wakeHeat && (S.hot || S.T > S.T0 + L.heatDelta);
 }
 
 // Table 3: Tethers (Law 4, anchored state only). Live shield stops anchors.

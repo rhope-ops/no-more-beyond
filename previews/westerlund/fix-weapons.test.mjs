@@ -6,6 +6,7 @@ import { Eyes, boardChance, boardWork } from './play-plan.js';
 import { SHIPS } from './battle-ships.js';
 import { HULLS } from './intel-data.js';
 import { Melee } from './melee.js';
+import { FieldBattle } from './field-battle.js';
 import { fighter, ready, told } from './play-world.js';
 import { create, open } from './game-systems.js';
 
@@ -36,3 +37,20 @@ test('mines of a real game: a mine that nobody woke lies there in the next fight
 });
 
 test('a hex full of wreckage forgets wreckage, not mines', () => { const g = create({ seed: 1 }), at = g.w.ships[g.w.me.ship].at; g.keep(at, [...Array.from({ length: 120 }, (_, i) => ({ kind: 'debris', balls: [[1000 + i, 200, 300, 99], [1200, 200, 300, 90]] })), { kind: 'mine', c: [1, 2, 3], own: 'exu', act: 'fly' }]); const l = Object.values(g.w.hexes).find((h) => h.left).left; assert.equal(l.length, 13); assert.equal(l.at(-1).kind, 'mine'); });
+
+const still = (b) => b.turn(b.sides.map(() => [])), far = { seed: 3, sims: false, record: false }, R = SHIPS[2];
+test('a mine belongs to the player or to a faction, never to who built the hull; a ship beside the one that laid it is safe; a sign works for 30 days', () => {
+  const lay = (foe, day = 0) => { const b = new FieldBattle([clone(R, { owner: 'me', fleet: 'exu', mines: 2 }), clone(R, foe)], { ...far, day, at: [[0, 0], [3600, 0]] }); b.turn([[{ t: 0, do: 'mine', act: 'fly' }], []]); assert.ok(b.mines.every((m) => m.own === 'me')); return b.mines.some((m) => !m.live); };
+  assert.equal(lay({ owner: 'exu', fleet: 'exu' }), true, 'a ship of the same yard is still an enemy'); assert.equal(lay({ owner: 'gfd', mineSigns: { me: { own: 'me', from: 0, until: 30 } } }, 30), false); assert.equal(lay({ owner: 'gfd', mineSigns: { me: { own: 'me', from: 0, until: 30 } } }, 31), true);
+  const m = new Melee([clone(R, { owner: 'me', mines: 2 }), clone(R, { owner: 'gfd' }), clone(R, { owner: 'cng' })], { ...far, teams: [0, 0, 1], at: [[0, 0], [2000, 1500], [60000, 0]] }); m.turn([[{ t: 0, do: 'mine', act: 'fly', on: 2 }], [], []]); assert.equal(m.mines.length, 2); assert.ok(m.mines.every((q) => q.live), 'the friend beside it does not wake it');
+  const g = create({ seed: 1 }), S = { ...g.w.ships[g.w.me.ship], mineSigns: { uic: { own: 'uic', until: 9 } } }, f = fighter(S); assert.equal(f.owner, 'me'); assert.equal(f.mineSigns.uic.until, 9); assert.equal(f.nevenite, S.hold.nevenite);
+});
+
+test('no gravity well hurts the ship that fired it or that laid its mine, none reaches through a rock or past its range, and one pulls nevenite in the hold', () => {
+  const hurt = (S) => S.P.reduce((n, p) => n + p.hurt, 0) + (S.holdTear || 0), two = (more, o) => new FieldBattle([clone(R, { owner: 'me', gravity: 2, mines: 2 }), clone(R, { owner: 'gfd', ...more })], { ...far, at: [[0, 0], [9000, 0]], ...o });
+  const a = two({}); a.turn([[{ t: 0, do: 'gravity' }], []]); assert.equal(hurt(a.sides[0]), 0); assert.ok(hurt(a.sides[1]) > 0);
+  const b = two({}, { at: [[0, 0], [3600, 0]] }); b.turn([[{ t: 0, do: 'mine', act: 'pull' }], []]); still(b); assert.ok(b.log.some((e) => e.kind === 'gravity' && e.mine)); assert.equal(hurt(b.sides[0]), 0, 'its own mine does not pull it'); assert.ok(hurt(b.sides[1]) > 0);
+  const f = two({}, { at: [[0, 0], [60000, 0]] }); f.turn([[{ t: 0, do: 'gravity' }], []]); assert.equal(f.sides[0].gravity, 2, 'too far: the shot stays on board'); assert.equal(hurt(f.sides[1]), 0);
+  const w = (rocks) => { const q = two({}, { rocks }); q.wells.push({ id: 1, side: 0, on: 1, t0: 0, t1: 10, bent: 0, at: [4000, 0, 0] }); still(q); return hurt(q.sides[1]); }; assert.ok(w([]) > 0); assert.equal(w([{ balls: [[6500, 0, 0, 900]] }]), 0, 'a rock between them');
+  const h = two({ nevenite: 4e5 }); h.turn([[{ t: 0, do: 'gravity' }], []]); assert.ok(h.sides[1].holdTear > 0);
+});

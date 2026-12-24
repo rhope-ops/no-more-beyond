@@ -64,7 +64,7 @@ export const SOFT_ENEMIES = false;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), spread = (parts, wear) => (wear > 0 ? parts.map((p) => (p.kind === 'none' ? p : { ...p, worn: wear * HURT })) : parts.map((p) => ({ ...p })));
 export function fighter(S, { soft = SOFT_ENEMIES && S.own !== 'me' /* a hull that the player took keeps its strength */ } = {}) {
-  const tally = { kills: S.kills || 0, robbed: S.robbed || 0, ...(S.was && { was: S.was }) };
+  const tally = { owner: S.own, ...(S.hold?.nevenite > 0 && { nevenite: S.hold.nevenite }), ...(S.mineSigns && { mineSigns: S.mineSigns }) /* weapons.js: whose mines let it pass, and what a gravity well pulls */, kills: S.kills || 0, robbed: S.robbed || 0, ...(S.was && { was: S.was }) };
   if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, ...flown(S), ...tally, hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
   const hull = HULLS[S.hull] ? S.hull : `any-${Math.min(2, cls(S))}`, h = HULLS[hull], d = dress(hull, S.mods || []), away = new Set(S.gone || []), parts = spread(d.parts, S.wear).map((p, i) => (away.has(i) ? { ...p, kind: 'none', arm: undefined, run: '', seats: 0, plate: null, share: 0 } : p));
   // dress() adds stations for its weapons, and the world counts people by the bare hull. So the same share of them is on board. Who has a station stays first
@@ -139,7 +139,7 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
     const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
     const foes = foeEntries.map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
     const place = arena(cleanSetup, owns, foes);
-    if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
+    place.day = setup.day; if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
     late.forEach((q, i) => { setup.at[q.id] = owns.length + foes.length + i; });
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
     const many = foes.length + late.filter((q) => q.team).length, share = Math.min(1, owns.length / many), arm = (f, id) => (soft ? tame(f, place.mass * share, true) : equip(f, dangerInfo?.foes?.[id], owns.length, many)); // who comes late is an enemy too
@@ -152,7 +152,7 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
     return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams, ...(come && { come }) };
   }
   const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(cleanSetup, own, enemy);
-  if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
+  place.day = setup.day; if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
   if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
   const foeOut = soft ? tame(enemy, place.mass, true) : equip(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, 1);
   if (dangerInfo) meetAt(setup, place, [own], [foeOut], null);
@@ -196,6 +196,7 @@ export function told(b, setup, was, systems) {
     const held = new Set(after.adrift.filter((p) => p.side === slot && p.state === 'taken').map((p) => p.id)), B = R.boats; if (!held.size) continue; o.rescue = { ...R, fate: R.fate.map((f, i) => (held.has(i) ? F[i] || 'taken' : f) /* who takes a person decides: home, prisoner, or dead */), ...(B && { boats: { ...B, dead: [...B.dead.filter((i) => !held.has(i)), ...[...held].filter((i) => F[i] === 'dead')], held: [...held].filter((i) => F[i] !== 'dead' && F[i] !== 'home'), boats: B.boats.map((p) => ({ ...p, who: p.who.filter((m) => !held.has(m.i)) })).filter((p) => p.me || p.who.length) } }) };
   }
   if ((b.many ? b.sides[0].end?.how === 'leaves' : (b.sides[0].flee && o?.how === 'leaves' && o.winner === 1))) r.nevenite = jump(b);
+  if (b.sides[0].spilt > 0) r.nevenite = (r.nevenite || 0) + Math.ceil(b.sides[0].spilt); // a gravity well tore it out of the hold
   if (r.lost?.length) {
     const entries = roster(setup), byId = new Map(entries.map((e) => [e.id, e])), bySlot = new Map(entries.map((e) => [e.slot, e])), killedBy = {};
     for (const id of r.lost) {

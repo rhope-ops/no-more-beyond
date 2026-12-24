@@ -7,8 +7,8 @@ import { hullGap, route, tanks } from './field-move.js';
 import { sight, sees, remember, contacts } from './sight.js';
 import { able, count } from './crew.js';
 import { answer as loyalAnswer } from './loyal.js';
-import { MINE, MOVE, DUST, COUCH, WRECK, CROWD, KEEP, REACT, SLEW, SEEK } from './field-data.js';
-import { TETHERS, mineWakes } from './weapons.js';
+import { MOVE, DUST, COUCH, WRECK, CROWD, KEEP, REACT, SLEW, SEEK } from './field-data.js';
+import { TETHERS } from './weapons.js';
 
 const SEP = 3000;
 const MJ = 1e6;
@@ -561,35 +561,6 @@ export class Melee extends FieldBattle {
           A.vel[0] += ux * outV * mA; A.vel[1] += uz * outV * mA; A.vy += uy * outV * mA;
           B.vel[0] -= ux * outV * mB; B.vel[1] -= uz * outV * mB; B.vy -= uy * outV * mB;
         }
-      }
-    }
-  }
-
-  hear() {
-    const alive = this.here();
-    for (const q of this.mines) {
-      if (!q.live) continue;
-      for (const S of alive) {
-        const pushing = !!(S.thrust && S.dv > 0 && this.pushed(S.k) > 0);
-        const g = hullGap({ bodies: [{ balls: [{ c: q.c, r: 0 }] }] }, S, S.at[0], S.y, S.at[1]);
-        if (q.legacy) {
-          if (!pushing || g > MINE.wake) continue;
-          q.live = false;
-          const near = S.P.reduce((b, p) => { if (p.kind === 'none' || !p.ok) return b; const d = len3(world(S, p.p), q.c); return d < b[1] ? [p.i, d] : b; }, [-1, Infinity]);
-          const from = this.mark(S)?.k ?? -1; if (from < 0) continue;
-          this.tell('mine', S.k, { at: [...q.c] }, 'A mine wakes');
-          for (let i = 0; i < MINE.like; i++) {
-            const m = { id: ++this.ids, side: from, to: S.k, kind: 'missile', mine: true, from: -1, at: near[0], t0: this.t, t1: this.t + g / MINE.speed + 1 + i * .05, c: 0, o: [...q.c], goal: null, lead: null };
-            this.fly.push(m);
-            this.tell('launch', m.side, { id: m.id, what: 'missile', from: -1, at: m.at, t1: m.t1, o: m.o, mine: true });
-          }
-          break;
-        }
-        if (!mineWakes(q, S, g, pushing, this.day)) continue;
-        const near = S.P.reduce((b, p) => { if (p.kind === 'none' || !p.ok) return b; const d = len3(world(S, p.p), q.c); return d < b[1] ? [p.i, d] : b; }, [-1, Infinity]);
-        const from = this.mark(S)?.k ?? -1;
-        this.wakeMine(q, S, g, from, near[0]);
-        break;
       }
     }
   }

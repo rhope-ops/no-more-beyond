@@ -59,7 +59,7 @@ class Fight {
     const ships = outfit(this.id, this.hulls);
     if (ships.length > 2) {
       const teams = this.place.teams || this.place.team || ships.map((_, k) => (k === 0 ? 0 : 1));
-      const b = new Melee(ships, { seed: this.seed, sims: false, at: this.place.at, teams, ...(this.place.come && { come: this.place.come }), rocks: this.place.rocks, sheet: this.place.sheet, clouds: this.place.clouds, mines: this.place.mines, sun: this.place.sun, yaw: this.place.yaw, skill: ships.map((_, k) => (k === 0 ? .7 + (this.own?.skill || 0) : .6)), ...(this.place.jump && { leave: this.place.jump[0], bare: this.place.jump[1] }), ...(this.place.quick && { quick: this.place.quick }) });
+      const b = new Melee(ships, { seed: this.seed, sims: false, at: this.place.at, teams, ...(this.place.come && { come: this.place.come }), rocks: this.place.rocks, sheet: this.place.sheet, clouds: this.place.clouds, mines: this.place.mines, day: this.place.day, sun: this.place.sun, yaw: this.place.yaw, skill: ships.map((_, k) => (k === 0 ? .7 + (this.own?.skill || 0) : .6)), ...(this.place.jump && { leave: this.place.jump[0], bare: this.place.jump[1] }), ...(this.place.quick && { quick: this.place.quick }) });
       const self = this;
       this.targetK = teams.findIndex((t, k) => k > 0 && t !== teams[0]);
       if (this.targetK < 0) this.targetK = 1;

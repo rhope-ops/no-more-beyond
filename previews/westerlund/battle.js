@@ -6,7 +6,7 @@
 // at: index of a part of the other ship, a list of them (the first that still works; missiles share the list out), or -1 for the citadel.
 import { PARTS, FIT } from './parts.js';
 import { crafted } from './makers.js'; import { Sim, STEP, cleanSpec } from './sim.js';
-import { muster, able, manned, roll as folk, wound, radiate, stun, live, brawl, count, soft, trips, KINDS, pace, craft } from './crew.js'; import { STAFF } from './doctrine.js'; import * as spill from './adrift.js'; import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, PLASMA, ROCKS, nevenOf, holdNevenOf, gravityPull, makeMine, normalizeMine, mineWakes, fighterPilotNeeded, plasmaFlux, rockEnergy, rockRecoil } from './weapons.js';
+import { muster, able, manned, roll as folk, wound, radiate, stun, live, brawl, count, soft, trips, KINDS, pace, craft } from './crew.js'; import { STAFF } from './doctrine.js'; import * as spill from './adrift.js'; import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, PLASMA, ROCKS, nevenOf, holdNevenOf, gravityPull, makeMine, normalizeMine, mineWakes, mineLaw, ownerOf, fighterPilotNeeded, plasmaFlux, rockEnergy, rockRecoil } from './weapons.js';
 export const LONG = 20; // sample: turns
 export const LEAVE_IN = 20, BARE = 5; // an escape: seconds of running until the jump, and seconds without a shield at its end (samples)
 export const TURN = 10, TICK = .1, SUB = Math.round(TICK / STEP);
@@ -234,9 +234,9 @@ export class Battle {
       case 'scan': S.scan = this.turns + 1; S.bright = t + 8; say('Active scan: we see more, and they see us'); break;
       case 'stations': S.shelter = false; say('Back to the stations'); break;
       case 'last': { if (S.ship.fleet !== 'asi' && !S.ship.lastStrike) { say('Only ASI ships perform a last strike', { failed: true }); break; } if (S.lastStrike) break; if (!F || F.end || !this.hostile(S, F)) { say('Cannot last strike a friendly ship', { failed: true }); break; } const mode = o.mode === 'blow' ? 'blow' : 'ram'; if (mode === 'ram' && !(this.push(S) > 0 && S.dv > 0)) { say('Cannot ram: no drive or propellant', { failed: true }); break; } if (mode === 'blow' && !S.reactors.some((p) => p.ok)) { say('Cannot blow reactor: no reactor works', { failed: true }); break; } const target = F.k; S.lastStrike = { mode, on: target, warnTurn: this.turns, done: false }; if (mode === 'ram') { S.flee = 0; S.go = null; S.dir = null; S.thrust = -1; } this.tell('last_warn', S.k, { mode, on: target }, mode === 'ram' ? `${S.ship.name} locks drives on a collision course` : `${S.ship.name}'s reactor spikes toward critical`); break; }
-      case 'gravity': { if (!(S.gravity > 0) || t < S.gravNext) { say('Gravity well not ready', { failed: true }); break; } if (!F || F.end || !this.hostile(S, F)) { say('No hostile target for gravity well', { failed: true }); break; } S.gravity--; S.gravNext = t + GRAVITY.reload; const e = GRAVITY.heat * MJ; S.T += e / S.C; S.ins += e; const id = ++this.ids; this.wells.push({ id, side: S.k, on: F.k, t0: t, t1: t + GRAVITY.duration, bent: 0, at: F.at ? [F.at[0], F.at[1], F.y || 0] : null }); this.tell('gravity', S.k, { id, on: F.k, t1: t + GRAVITY.duration }, `${S.ship.name} fires a gravity well`); break; }
+      case 'gravity': { if (!(S.gravity > 0) || t < S.gravNext) { say('Gravity well not ready', { failed: true }); break; } if (!F || F.end || !this.hostile(S, F) || this.away(S, F) > GRAVITY.range) { say('No hostile target in range of a gravity well', { failed: true }); break; } S.gravity--; S.gravNext = t + GRAVITY.reload; const e = GRAVITY.heat * MJ; S.T += e / S.C; S.ins += e; const id = ++this.ids; this.wells.push({ id, side: S.k, on: F.k, t0: t, t1: t + GRAVITY.duration, bent: 0, at: F.at ? [F.at[0], F.at[1], F.y || 0] : null }); this.tell('gravity', S.k, { id, on: F.k, t1: t + GRAVITY.duration }, `${S.ship.name} fires a gravity well`); break; }
       case 'folder': { if (o.on === false) { if (!S.folderOff) { S.folderOff = true; S.folderUp = Infinity; S.flee = 0; say('Folder engine shut down'); } } else if (S.folderOff) { S.folderOff = false; S.folderUp = t + GRAVITY.folderRestart; say(`Folder engine restarting (${GRAVITY.folderRestart} s)`); } break; }
-      case 'mine': { if (!(S.mines > 0) || t < S.mineNext) { say('Mines not ready', { failed: true }); break; } const own = S.ship.own || S.ship.fleet; if (!own) { say('Mine requires an owner', { failed: true }); break; } S.mines--; S.mineNext = t + MINES.reload; const e = MINES.heat * MJ; S.T += e / S.C; S.ins += e; const act = o.act || S.mineAct || 'fly'; for (let i = 0; i < MINES.batch; i++) { const off = (i - (MINES.batch - 1) / 2) * 500; if (this.placed && S.at) { const dx = F?.at ? F.at[0] - S.at[0] : Math.cos(S.yaw), dz = F?.at ? F.at[1] - S.at[1] : -Math.sin(S.yaw), dy = F?.at ? (F.y || 0) - (S.y || 0) : 0, dist = Math.hypot(dx, dz, dy) || 1, step = Math.min(dist * .45, MINES.layDist); const cx = S.at[0] + dx / dist * step - dz / dist * off, cz = S.at[1] + dz / dist * step + dx / dist * off, cy = (S.y || 0) + dy / dist * step; this.mines.push(makeMine({ c: [cx, cy, cz], own, act })); } else { const x = S.k === 0 ? Math.min(this.d * .5, MINES.layDist + i * 300) : Math.max(this.d * .5, this.d - MINES.layDist - i * 300); this.mines.push(makeMine({ x, own, act })); } } say(`${S.ship.name} lays ${MINES.batch} ${act} mines`, { act, n: MINES.batch }); break; }
+      case 'mine': { if (!(S.mines > 0) || t < S.mineNext) { say('Mines not ready', { failed: true }); break; } const own = ownerOf(S.ship); if (!own) { say('Mine requires an owner', { failed: true }); break; } S.mines--; S.mineNext = t + MINES.reload; const e = MINES.heat * MJ; S.T += e / S.C; S.ins += e; const act = o.act || S.mineAct || 'fly'; for (let i = 0; i < MINES.batch; i++) { const off = (i - (MINES.batch - 1) / 2) * 500; if (this.placed && S.at) { const dx = F?.at ? F.at[0] - S.at[0] : Math.cos(S.yaw), dz = F?.at ? F.at[1] - S.at[1] : -Math.sin(S.yaw), dy = F?.at ? (F.y || 0) - (S.y || 0) : 0, dist = Math.hypot(dx, dz, dy) || 1, step = Math.min(dist * .45, MINES.layDist); const cx = S.at[0] + dx / dist * step - dz / dist * off, cz = S.at[1] + dz / dist * step + dx / dist * off, cy = (S.y || 0) + dy / dist * step; this.mines.push(makeMine({ c: [cx, cy, cz], own, act, by: S.k })); } else { const x = S.k === 0 ? Math.min(this.d * .5, MINES.layDist + i * 300) : Math.max(this.d * .5, this.d - MINES.layDist - i * 300); this.mines.push(makeMine({ x, own, act, by: S.k })); } } say(`${S.ship.name} lays ${MINES.batch} ${act} mines`, { act, n: MINES.batch }); break; }
       case 'tether': { if (!(S.tethers > 0) || t < S.tetherNext) { say('Anchors not ready', { failed: true }); break; } if (!F || F.end || !this.hostile(S, F) || this.away(S, F) > TETHERS.range) { say('Target out of anchor range', { failed: true }); break; } const sent = this.send(S, { kind: 'anchor', to: F.k, from: -1, at: -1, t1: t + this.away(S, F) / TETHERS.speed }); if (!sent) { say('Target not in sight for anchors', { failed: true }); break; } S.tethers--; S.tetherNext = t + TETHERS.reload; const e = TETHERS.heat * MJ; S.T += e / S.C; S.ins += e; say(`${S.ship.name} fires anchors`); break; }
       case 'cut_cables': { if (!S.anchored) { say('Not anchored', { failed: true }); break; } const tool = S.guns.some((p) => (p.arm === 'laser' || p.arm === 'lance') && this.runs(S, p)) || S.flaks.some((p) => this.runs(S, p)); if (!tool) { say('No laser or flak works to cut cables', { failed: true }); break; } S.cutAt = t + TETHERS.cutSecs; say('Cutting the anchor cables'); break; }
       case 'jam': { if (!(S.jammer > 0) || t < S.jamNext) { say('Jammer not ready', { failed: true }); break; } S.jammer--; S.jamEnd = t + JAMMING.duration; S.jamNext = t + JAMMING.reload; S.bright = Math.max(S.bright, S.jamEnd); const e = JAMMING.heat * MJ; S.T += e / S.C; S.ins += e; this.tell('jam', S.k, { until: S.jamEnd }, `${S.ship.name} broadcasts loud radio noise`); break; }
@@ -365,6 +365,14 @@ export class Battle {
     if (!this.over && !S.end) this.beat(S, 'last_strike', `${S.ship.name} blows its reactor`, target?.k ?? (1 - S.k));
   }
 
+  // m from the well to a ship that it pulls, null when it does not. The ship that fired it, or that owns or laid its mine, feels nothing
+  pulls(W, T) {
+    if (T.end || T.k === W.side || T.k === W.by || W.own != null && ownerOf(T.ship) === W.own) return null; let dist;
+    if (this.placed && W.at && T.at) dist = Math.hypot(T.at[0] - W.at[0], T.at[1] - W.at[1], (T.y || 0) - W.at[2]); else if (T.k !== W.on) return null; else dist = W.side < 0 ? Math.max(GRAVITY.minDist, W.d0 ?? this.d) : this.d;
+    return dist > GRAVITY.range || this.behind(W, T) ? null : dist;
+  }
+  behind() { return false; } // a rock between a well and a ship: field-battle.js
+
   stepWells(h) {
     const t = this.t;
     for (const W of this.wells) {
@@ -389,15 +397,9 @@ export class Battle {
           this.tell('stopped', m.side, { by: 'gravity', what: 'missile', id: m.id, well: W.id }, 'A gravity well bends the missile away');
         }
       }
-      // Pull on ships: shooter ship feels nothing; every other ship feels pull on its nevenite-carrying mounts only
+      // Pull on ships: only on the mounts that carry nevenite
       for (const T of this.here()) {
-        if (T.k === W.side || T.end) continue;
-        let dist;
-        if (this.placed && W.at && T.at) dist = Math.hypot(T.at[0] - W.at[0], T.at[1] - W.at[1], (T.y || 0) - W.at[2]);
-        else if (W.side < 0 && T.k === W.on) dist = Math.max(GRAVITY.minDist, W.d0 ?? this.d);
-        else if (T.k === W.on) dist = this.d;
-        else continue;
-        if (dist > GRAVITY.range) continue;
+        const dist = this.pulls(W, T); if (dist == null) continue;
         const field = W.field || GRAVITY.field;
         const cause = { id: `grav:${W.id}`, by: -1, text: 'torn loose by gravity well' };
         for (const p of T.P) {
@@ -410,12 +412,13 @@ export class Battle {
           if (p.hurt >= 1) this.lose(T, p, cause);
         }
         const hNev = holdNevenOf(T.ship);
-        if (hNev > 0) {
+        if (hNev > 0 && !T.spilt) {
           const pull = gravityPull(hNev, dist, T.on, field);
           if (pull > 0) {
             const was = T.holdTear || 0;
             T.holdTear = Math.min(1, was + pull * GRAVITY.tear * h);
             if (Math.floor(was * 4) !== Math.floor(T.holdTear * 4)) this.tell('hit', T.k, { part: -1, cause: cause.id, hurt: T.holdTear }, `Nevenite in the hold strains the bulkhead (${Math.round(T.holdTear * 100)}%)`);
+            if (T.holdTear >= 1) { T.spilt = hNev; this.tell('hold', T.k, { cause: cause.id, nevenite: hNev }, `The nevenite in the hold of ${T.ship.name} tears out through the hull`); } // told() in play-world.js takes it from the hold
           }
         }
       }
@@ -427,10 +430,10 @@ export class Battle {
     q.live = false;
     const at = q.c ? [...q.c] : [q.x || 0, 0, 0];
     this.tell('mine', S.k, { at, own: q.own, act: q.act }, 'A mine wakes');
-    const src = from >= 0 ? from : (this.mark(S)?.k ?? (S.k === 0 ? 1 : 0));
+    const L = mineLaw(q), src = q.by ?? (from >= 0 ? from : (this.mark(S)?.k ?? (S.k === 0 ? 1 : 0)));
     if (q.act === 'pull') {
       const id = ++this.ids;
-      this.wells.push({ id, side: -1, on: S.k, t0: this.t, t1: this.t + MINES.pullDuration, bent: 0, at: q.c ? [q.c[0], q.c[2], q.c[1]] : null, d0: dist, field: MINES.pullField });
+      this.wells.push({ id, side: -1, on: S.k, t0: this.t, t1: this.t + MINES.pullDuration, bent: 0, at: q.c ? [q.c[0], q.c[2], q.c[1]] : null, d0: dist, field: MINES.pullField, own: q.own, by: q.by });
       this.tell('gravity', src, { id, on: S.k, t1: this.t + MINES.pullDuration, mine: true }, 'A pull mine opens a gravity well');
       return;
     }
@@ -440,20 +443,22 @@ export class Battle {
       this.tell('launch', src, { id: m.id, what: 'tendril', from: -1, at: m.at, t1: m.t1, ...(m.o && { o: m.o }), mine: true });
       return;
     }
-    for (let i = 0; i < MINES.flyLike; i++) {
-      const m = { id: ++this.ids, side: src, to: S.k, kind: 'missile', mine: true, from: -1, at: nearPart, t0: this.t, t1: this.t + dist / MINES.flySpeed + .8 + i * .05, c: 0, o: q.c ? [...q.c] : null, goal: null, lead: null };
+    for (let i = 0; i < L.flyLike; i++) {
+      const m = { id: ++this.ids, side: src, to: S.k, kind: 'missile', mine: true, from: -1, at: nearPart, t0: this.t, t1: this.t + dist / L.flySpeed + L.arm + i * .05, c: 0, o: q.c ? [...q.c] : null, goal: null, lead: null };
       this.fly.push(m);
       this.tell('launch', src, { id: m.id, what: 'missile', from: -1, at: m.at, t1: m.t1, ...(m.o && { o: m.o }), mine: true });
     }
   }
 
+  // the ships that fight beside the ship that laid it have its sign
+  wakes(q, S, dist, pushing) { return !(q.by != null && !this.hostile(this.sides[q.by], S)) && mineWakes(q, S, dist, pushing, this.day); }
   stepMines() {
     for (const q of this.mines) {
       if (!q.live || q.legacy) continue;
       for (const S of this.here()) {
         const sx = S.k === 0 ? 0 : this.d, mx = q.x ?? (q.c ? q.c[0] : 0), dist = Math.abs(sx - mx);
         const pushing = !!(S.thrust && S.dv > 0 && this.push(S) > 0);
-        if (!mineWakes(q, S, dist, pushing, this.day)) continue;
+        if (!this.wakes(q, S, dist, pushing)) continue;
         const nearP = S.P.find((p) => p.ok && p.kind !== 'none')?.i ?? -1;
         this.wakeMine(q, S, dist, 1 - S.k, nearP);
         break;
