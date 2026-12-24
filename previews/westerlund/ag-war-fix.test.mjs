@@ -52,3 +52,19 @@ test('fault 4: a Sovereign that sails in secret stays at its last known state, w
     m.at = null; w.ships[m.ships[0]].at = null; m.task = 'campaign'; m.camp = 'cT'; g.x('war').say('sovereign.sail', { f, ship: m.ships[0], at: V.home[f], to: aim, camp: 'cT' }); g.drain(); w.day += 4; const q = g.view().war.sovereigns[f], news = C.log.some((n) => /Sovereign sails/.test(n.text));
     assert.equal(q.state, known ? 'war' : 'home'); assert.ok(q.age >= 4, `age ${q.age}`); assert.equal(news, known); }
 });
+test('minor: an empty ship that is robbed does not count', () => {
+  for (const full of [false, true]) { const g = create({ seed: 4 }), w = g.w, x = g.x('test'), s = x.ship({ hull: 'exu-P-role1', own: 'exu', at: w.me.at, crew: 4 }); if (full) x.make(s, 'parts', 3000, 'test'); g.drain(); w.sys.me.meet = { ship: s, f: 'exu', n: 1, foe: true, at: w.me.at, size: 0, yields: true }; assert.ok(g.act('me', 'rob', {}).ok); assert.equal(w.ships[w.me.ship].robbed || 0, full ? 1 : 0); }
+});
+test('minor: a faction refuses a second Sovereign, and the ship stays with the player', () => {
+  const g = create({ seed: 1 }), w = g.w, x = g.x('test'), f = w.places[w.me.at].own, hull = Object.keys(HULLS).find((h) => HULLS[h].cls === 3 && HULLS[h].fleet === 'exu'), s = x.ship({ hull, own: 'me', at: w.me.at, crew: 50 }); x.pay(null, f, 1e9); g.drain(); quiet(g); const a = g.act('trade', 'ship', { ship: s }); assert.equal(a.ok, false); assert.match(a.why, /Sovereign/); assert.equal(w.ships[s].own, 'me');
+});
+test('minor: a mind of the Reach waits until the Reach can pay for the body', () => {
+  const g = create({ seed: 2 }), w = g.w, R = w.sys.rivals, mk = () => ({ id: 'rT', name: 'Echo', from: 'mma', state: 'returning', readyDay: w.day, first: w.day, last: w.day, returns: 0, level: 1, feel: { grudge: 2, debt: 0, fear: 0, respect: 0 }, past: [], ship: null, person: null }); R.list = [mk()]; const r = R.list[0];
+  const set = (n) => { const d = n - w.money.mma; if (d > 0) g.x('test').pay(null, 'mma', d); else g.x('test').pay('mma', null, -d); }; for (let i = 0; i < 11; i++) { set(100); quiet(g); g.day(); } assert.equal(r.state, 'returning'); for (let i = 0; i < 11 && r.state === 'returning'; i++) { set(REACH_MIND.credits * 3); quiet(g); g.day(); } assert.equal(r.state, 'live'); assert.ok(w.money.mma <= REACH_MIND.credits * 2.2, `the Reach still has ${w.money.mma}`);
+});
+test('minor: a strike on a capital takes one fort or one miner, and never the last one', () => {
+  const g = create({ seed: 6 }), w = g.w, V = w.sys.war, H = V.home.exu, W = V.works[H]; for (const m of Object.values(V.fleets)) if (m.f === 'exu') { for (const s of m.ships) g.x('test').scrap(s); delete V.fleets[m.id]; }
+  const hit = () => { const was = [W.fort, W.miners]; xeno(g, H, 'strike', { acted: false }); quiet(g); g.day(); assert.equal(V.fleets.xfT?.acted ?? true, true); for (const s of V.fleets.xfT?.ships || []) g.x('test').scrap(s); delete V.fleets.xfT; return was; };
+  W.fort = 2; V.jobs.exu = []; hit(); assert.equal(W.fort, 1); W.fort = 1; W.miners = 1; V.jobs.exu = []; hit(); assert.ok(W.fort >= 1 && W.miners >= 1);
+});
+test('minor: what a player learns after a visit links the sign to the arrival, and says that a quiet station draws less', () => { assert.ok(SIGN.xeno); const w = create({ seed: 1 }).w, t = learned(w, { k: 'xeno', place: 'Aster', a: 'xft', b: null }); assert.match(t, /sign/); assert.match(t, /quiet one draws less/); });

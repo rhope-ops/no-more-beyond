@@ -112,6 +112,14 @@ class Staff { // what one step needs. It lives for one day and is never saved
     // convoys bring what an outpost has to the capital, one trip for each 4 days and hop. Enemies on the road or a siege stop them
     if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own, H = f && this.home(f); if (!f || !this.alive(f) || p === H || my.sieges?.[p] || my.sieges?.[H] || !this.path(p, H) || this.path(p, H).some((q, i, l) => i && w.places[q].link === l[i - 1] && w.places[q].own && rel(w, f, w.places[q].own) === 'war') /* a convoy forces no gate */ || this.path(p, H).slice(1, -1).some((q) => this.block(q, f))) continue; let room = CARRY / Math.max(1, this.hops(p, H)); for (const g of ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const kg = Math.min(room, (w.places[p].store[g] || 0) * .8); if (kg > 1) { x.move(p, H, g, kg); room -= kg; } } }
   }
+  // does the player, or somebody who tells the player, see this place now? The same field, an own place or ship there, and the stations of the own faction
+  sees(p) {
+    const { w } = this, P = w.places[p], at = w.me.at; if (!P) return false;
+    if (P.own === 'me' || P.own && P.own === w.me.faction) return true;
+    const h = at && hexAt(w, at); if (h && P.hex && fieldOf(h) === fieldOf(P.hex)) return true;
+    if (!this.mineAt) { this.mineAt = new Set(); for (const s in w.ships) if (w.ships[s].own === 'me' && w.ships[s].state !== 'wreck') this.mineAt.add(w.ships[s].at); }
+    return this.mineAt.has(p);
+  }
   isPassiveXeno(m) { return m.f === 'xft' && m.intent === 'watch' && !m.provoked; }
   block(p, f) { return Object.values(this.my.fleets).some((m) => m.at === p && this.enemy(m.f, f) && !this.isPassiveXeno(m)); }
 
@@ -217,9 +225,10 @@ class Staff { // what one step needs. It lives for one day and is never saved
       if (X.traces.length > XENO.maxTraces) X.traces.shift();
     } else if ((m.intent === 'strike' || m.provoked) && !m.acted) {
       m.acted = true;
-      x.say('xeno.strike', { place: p, hex: P.hex, by: 'xft' });
+      x.say('xeno.strike', { place: p, hex: P.hex, by: 'xft', ship: m.ships[0] });
       const W = my.works[p];
       if (W && P.kind !== 'capital' && P.kind !== 'gate' && P.own && P.own !== 'me' && p !== this.home(P.own)) { W.hp = Math.max(.35, W.hp - .15); W.last = w.day; }
+      else if (W && P.kind === 'capital' && P.own !== 'me') { if (W.fort > 1) W.fort--; else if (W.miners > 1) W.miners--; W.last = w.day; } // a capital loses one fort or one miner, never the last one
       X.traces.push({ day: w.day, place: p, what: 'scar', text: XENO_TRACE.scar(P.name) });
       if (X.traces.length > XENO.maxTraces) X.traces.shift();
     }
@@ -368,7 +377,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
         else if (canJoin(m, b, a)) { sideB.push(m); total += m.ships.length; }
       }
       this.fight(p, sideA, sideB);
-    }
+    } }
     for (const m of Object.values(this.my.fleets)) m.fresh = false;
   }
   fight(p, A, B) {
@@ -386,7 +395,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
         for (const g of groups) for (const m of g) { m.fought = w.day; m.met = true; }
         return;
       }
-    } }
+    }
     const e = x.clash(sides, p);
     this.applyFight(p, groups, sides, was, e);
   }
@@ -459,6 +468,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
     for (const id in X.spotted) if (!my.fleets[id] || my.fleets[id].f !== 'xft' || !my.fleets[id].ships.length || w.day - X.spotted[id].day > 12) delete X.spotted[id];
     if (X.signs.length > XENO.maxSigns) X.signs = X.signs.slice(-XENO.maxSigns);
     X.traces = X.traces.filter((t) => w.day - t.day <= XENO.traceTTL).slice(-XENO.maxTraces);
+    for (const t of X.traces) if (t.seen == null && this.sees(t.place)) t.seen = w.day; // a trace waits for who comes later, a sign does not
 
     // Phase 1: schedule next irregular visit with 2-10 day pre-arrival sign window
     if (!X.pending.length && w.day + XENO.signLeadMax >= X.nextDay) {
@@ -473,7 +483,6 @@ class Staff { // what one step needs. It lives for one day and is never saved
       const kilos = x.ask('kilo', 'running', {}) || [], kiloFields = new Set(kilos.map((k) => k.hex && fieldOf(k.hex)).filter(Boolean));
       const loudH = x.ask('holdings', 'loud', {}) || [], loudSet = new Set(loudH.map((q) => q.place).filter(Boolean));
       const demi = x.ask('demis', 'holds', {}), hasDemi = !!(demi?.piece || demi?.mind);
-    for (const t of X.traces) if (t.seen == null && this.sees(t.place)) t.seen = w.day; // a trace waits for who comes later, a sign does not
       const baseSites = this.sites().filter((p) => w.places[p] && w.places[p].kind !== 'gate');
       const candSet = new Set(baseSites);
       if (arriveDay > XENO.safeDays) for (const q of loudH) if (q.place && w.places[q.place] && w.places[q.place].kind !== 'gate') candSet.add(q.place);
@@ -634,10 +643,16 @@ class Staff { // what one step needs. It lives for one day and is never saved
 
 // nobody has measured the Xenoforms: for them only the worth counts (STRENGTH, the Maintainer: 5 Union ships of the same size)
 export function forecast(A, B) { const made = (q) => q.ships.map((s) => HULLS[s.hull]?.fleet); if (A.f !== 'xft' && B.f !== 'xft' && A.f !== B.f && !made(A).some((f) => made(B).includes(f))) return chance(A, B); /* two ships of one faction: a deserter and its old fleet, also as the second ship of a mixed group. Not in the table either: to play these fights here takes a second */ const by = (q, s) => (q.f !== 'xft' && STYLE[HULLS[s.hull]?.fleet] ? HULLS[s.hull].fleet : q.f), [a, b] = [A, B].map((q) => sum(q.ships, (s) => might(by(q, s), s))); /* each ship by its own makers, so the order in a group does not count */ return a * a / (a * a + b * b); }
+const sidesOf = (w, sides) => sides.map((l) => ({ f: STYLE[w.ships[l[0]].own] ? w.ships[l[0]].own : HULLS[w.ships[l[0]].hull].fleet, ships: l.map((s) => ({ ...ship(w, s), packs: w.ships[s].mods.slice(-1) })) }));
+// how often the first side wins, with the wear of both
+export function chanceOf(w, sides, shift = 0) {
+  const S = sidesOf(w, sides), fit = (l) => Math.max(.1, sum(l, (s) => 1 - w.ships[s].wear * .7) / l.length), p0 = clip(forecast(S[0], S[1]), .02, .98), k0 = p0 / (1 - p0) * (fit(sides[0]) / fit(sides[1])) ** 3;
+  return clip(k0 / (1 + k0) + clip(shift, -.1, .1), .02, .98);
+}
 // a fight that nobody sees. The odds are those of the staffs; the losses were measured on the same 402 fights: the winner loses no ship, the loser about half of them when it was hopeless and a fifth when it was even
 export function clash(w, sides, place, x, shift = 0) {
-  const S = sides.map((l) => ({ f: w.ships[l[0]].own, ships: l.map((s) => ({ ...ship(w, s), packs: w.ships[s].mods.slice(-1) })) })), fit = (l) => Math.max(.1, sum(l, (s) => 1 - w.ships[s].wear * .7) / l.length), known = (f) => (STYLE[f] ? f : null); S.forEach((q, k) => { q.f = known(q.f) || HULLS[w.ships[sides[k][0]].hull].fleet; });
-  const p0 = clip(forecast(S[0], S[1]), .02, .98), k0 = p0 / (1 - p0) * (fit(sides[0]) / fit(sides[1])) ** 3, p = clip(k0 / (1 + k0) + clip(shift, -.1, .1), .02, .98), roll = x.r(), won = roll < p ? 0 : 1, sure = Math.abs(2 * p - 1), even = sure < .25 && x.r() < .15, lost = [], hurt = {}, fled = [];
+  const S = sidesOf(w, sides);
+  const p = chanceOf(w, sides, shift), roll = x.r(), won = roll < p ? 0 : 1, sure = Math.abs(2 * p - 1), even = sure < .25 && x.r() < .15, lost = [], hurt = {}, fled = [];
   sides.forEach((l, k) => { const wins = won === k; for (const s of l) { if (!wins && !even && x.r() < .2 + .35 * sure) { lost.push(s); continue; } const wear = Math.round((wins ? .3 * (1 - sure) : .15 + .3 * sure) * x.r() * 1000) / 1000; if (wear) hurt[s] = wear; if (!wins) fled.push(s); } });
   for (const s in hurt) x.harm(s, hurt[s]); for (const s of lost) x.lose(s, 'a fight', { by: S[won].f, pods: x.r() < .6 });
   if (!even && lost.length) { const win = sides[won].filter((id) => w.ships[id] && !lost.includes(id)), pool = win.length ? win : sides[won].filter((id) => w.ships[id]); if (pool.length) lost.forEach((s, i) => { const k = pool[i % pool.length]; x.set(k, { kills: (w.ships[k].kills || 0) + 1 }); }); }
@@ -672,6 +687,8 @@ export default {
     for (const f of my.fs) if (S.alive(f)) for (const m of S.of(f)) if (m.at === S.home(f)) for (const s of m.ships) for (const g of Object.keys(w.ships[s].hold)) x.move(s, m.at, g, w.ships[s].hold[g]); for (const s in w.ships) if (w.ships[s].state === 'wreck' && w.day - w.ships[s].since > ROT && w.ships[s].own !== 'me' && w.sys.salvage?.job?.ship !== s && !x.ask('salvage', 'holds', { ship: s })) x.scrap(s); /* work of the player holds it together */ for (const p in my.front) if (my.front[p] <= w.day) delete my.front[p]; if (w.day % 30 === 0) for (const f of my.fs) if (!my.ended?.[f]) x.pay(null, f, 6e4 * S.held(f).length, 'taxes'); void COST; S.done();
   },
   on: {
+    // the player learns that it sails only when the player knows of the campaign
+    'sovereign.sail'(w, my, x, e) { if (x.ask('leaders', 'sees', { id: e.camp })) (my.sov ??= {})[e.f] = { state: 'war', day: w.day }; },
     'great.join'(w, my, x, e) { my.joined = { id: e.id, side: e.side, role: e.role, ...(e.host && { host: [...e.host] }), place: e.place, day: w.day }; },
     // the player flies another way, or has no ship any more
     leave(w, my, x, e) { if (my.joined && e.ship === w.me.ship && e.to !== my.joined.to) apart(my, x); },
@@ -687,8 +704,6 @@ export default {
         if (my.fs.includes(e.own)) {
           const dup = !sovHull(e.own) || Object.keys(w.ships).some((s) => s !== e.ship && w.ships[s].own === e.own && w.ships[s].state !== 'wreck' && isSov(w, s));
           if (dup) x.scrap(e.ship);
-    // the player learns that it sails only when the player knows of the campaign
-    'sovereign.sail'(w, my, x, e) { if (x.ask('leaders', 'sees', { id: e.camp })) (my.sov ??= {})[e.f] = { state: 'war', day: w.day }; },
           else if (my.jobs[e.own]) my.jobs[e.own] = my.jobs[e.own].filter((j) => j.what !== 'sovereign');
         }
       }
@@ -708,6 +723,9 @@ export default {
     home: (w, my, { f }) => my.home[f] ?? null, siege: (w, my, { at }) => my.sieges?.[at] || null, fleets: (w, my, { at }) => Object.values(my.fleets).filter((m) => m.at === at && (m.task !== 'home' || at !== my.home[m.f])).map((m) => ({ id: m.id, f: m.f, ships: [...m.ships], task: m.task })), guard: (w, my, { at }) => Object.values(my.fleets).filter((m) => m.at === at && m.task === 'home').flatMap((m) => m.ships), works: (w, my, { at }) => my.works[at] || null, front: (w, my, { at }) => at in my.front,
     xenoIntent: (w, my, { ship: s, place } = {}) => { const m = Object.values(my.fleets).find((q) => q.f === 'xft' && ((s && q.ships.includes(s)) || (place && q.at === place))); return m ? (m.provoked ? 'strike' : m.intent || 'watch') : null; },
     provoke: (w, my, { ship: s, place } = {}) => { const m = Object.values(my.fleets).find((q) => q.f === 'xft' && ((s && q.ships.includes(s)) || (place && q.at === place))); if (!m) return false; m.provoked = true; m.intent = 'strike'; return true; },
+    odds: (w, my, { sides }) => chanceOf(w, sides), // the odds of clash()
+    drive: (w, my, { ship: s }) => { const m = Object.values(my.fleets).find((q) => q.f === 'xft' && q.ships.includes(s)); if (m) m.until = w.day; return !!m; }, // it was beaten off: it leaves
+    berth: (w, my, { f }) => !!sovHull(f) && !Object.keys(w.ships).some((s) => w.ships[s].own === f && w.ships[s].state !== 'wreck' && isSov(w, s)) && !(my.jobs[f] || []).some((j) => j.what === 'sovereign'), // each faction has one Sovereign, so a second one finds no place
     xenoStats: (w, my) => xenoStat.get(my) || { ms: 0, steps: 0 },
   },
   // the player knows who holds what, where fights were, and who fights whom. Fleets only where the player is (game-me.js)
