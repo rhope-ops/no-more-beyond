@@ -15,6 +15,7 @@ import { emAttack } from './show-weapons-em.js';
 import { field } from './show-field.js';
 import { mines } from './show-mines.js';
 import { strike } from './show-mines-strike.js';
+import { anchors } from './show-anchors.js';
 import { neven } from './show-neven.js';
 import { minds } from './show-minds.js';
 export const ELEMENTS = [
@@ -34,6 +35,7 @@ export const ELEMENTS = [
   reach,
   mines,
   strike,
+  anchors,
   neven,
   minds,
 ];

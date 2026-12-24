@@ -1,0 +1,2 @@
+// Boarding on the outside: a ship fires anchors into another ship and its people work on the hull. Work order: docs/tasks/westerlund-mines-and-minds.md, section 5
+export const anchors = { id: 'anchors', group: 'combat', name: 'Anchors and hull teams', brief: 'A ship comes close, fires anchors into the hull and holds on. Its people never go inside.', dirs: { c: 'Extrasolar Union', l: 'Thieves', a: '' }, versions: {} };
