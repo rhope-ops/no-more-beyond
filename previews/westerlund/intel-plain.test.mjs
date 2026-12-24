@@ -1,0 +1,3 @@
+// Tests of the war without the taste of the builders. Apart from intel-war.test.mjs, so that both run at the same time
+import test from 'node:test'; import assert from 'node:assert/strict'; import { FS } from './intel-run.js'; import { runs, ends, apart, same, wiped } from './intel-try.mjs';
+test('no best fleet, also when the builders like nothing more than another thing', async () => { const plain = (await runs(Array.from({ length: 36 }, (_, i) => ({ seed: i + 1, plain: true })))).map(ends), { inside, mean } = apart(plain, 'no style'); for (const f of FS) { assert.ok(inside[f] > .1 && same(plain, f) < .4, `${f} ${same(plain, f)}`); assert.ok(wiped(plain, f) < .4, `${f} wiped out in ${wiped(plain, f)}`); assert.ok(Math.max(...mean[f]) < .75, f); } });

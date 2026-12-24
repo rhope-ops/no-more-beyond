@@ -1,0 +1,120 @@
+// Makes a copy of this page for the artifact with few code files. The source stays as it is; local use needs no build.
+// Usage:  mkdir /tmp/pack && npm --prefix /tmp/pack install rollup@5.2.1
+//         node pack-page.mjs /tmp/pack <empty or new output folder> [old output folder] [--no-bench]
+// Rollup is a tool only. It is not a dependency of the repository.
+// Exit code 0: the copy is complete. It stops with an error when the copy would be broken.
+//
+// How it groups: the file names stay the same from one build to the next, so a publish names only what changed.
+//   core: what the start needs (core-sim: the part that a worker needs too, with no three). sim: more for a worker.
+//   f-<faction>, show-<part>, plans, bodies, data-*: what only that one "door" needs, so a faction loads when it is opened.
+//   shared-<factions>: what those factions need together (shared-many: MANY or more, and a small module that imports nothing, which needs no file of its own). shared-show, shared: of no
+//   faction. A module in a shared file imports only modules that
+//   the same factions or more need, so no two files can import each other in a ring.
+// --page=game packs one other page, game.html with game.js and game-worker.js, in place of the shipyard.
+// --no-bench leaves the speed test page out (the shipyard does not need it). With an old output folder, the tool
+// prints what a publish must send ("changed:", "new:") and remove ("gone:").
+import { createRequire } from 'node:module';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url)), PAGE = process.argv.find((a) => a.startsWith('--page='))?.slice(7), BENCH = !PAGE && !process.argv.includes('--no-bench');
+const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])], ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = 7;
+const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
+const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench' && !a.startsWith('--page='));
+if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder> [old output folder] [--no-bench]'); process.exit(2); }
+const out = resolve(outArg);
+if (existsSync(out) && readdirSync(out).length) { console.error(`${out} is not empty`); process.exit(2); }
+const need = createRequire(join(resolve(tools), 'package.json')), get = async (p) => import(pathToFileURL(need.resolve(p)));
+const { rollup } = await get('rollup');
+
+// Rollup cannot follow import(`./fleet-${f}.js`). In the copy only, each such form gets the list of its files: one for
+// each faction (and the crew, who have a body), or one for each part of the show room. A wider list (all show-*.js) changes the order of two files
+// that import each other, and the copy then stops. A form that is not read here fails the check of the output below.
+const PARTS = readFileSync(join(HERE, 'show.js'), 'utf8').match(/const PARTS = \[([^\]]*)\]/)[1].match(/\w+/g);
+const list = (pre) => (pre === 'show' ? PARTS : [...FACTIONS, 'crew']).filter((n) => existsSync(join(HERE, `${pre}-${n}.js`))).map((n) => `'${n}': () => import('./${pre}-${n}.js')`);
+const plain = {
+  name: 'plain-imports',
+  transform(code) {
+    const c = code.replace(/import\(([\w ]+===? '\w') \? (`[^`]+`) : (`[^`]+`)\)/g, '($1 ? import($2) : import($3))')
+      .replace('[`./fleet-${f}.js`, `./new-${f}.js`].map((p) => import(p).catch(() => ({})))', '[import(`./fleet-${f}.js`).catch(() => ({})), import(`./new-${f}.js`).catch(() => ({}))]')
+      .replace(/import\(`\.\/([\w-]+)-\$\{([^}]+)\}\.js`\)/g, (_, pre, x) => `((n) => ({ ${list(pre).join(', ')} }[n] ?? (() => Promise.reject(new Error(\`no file ${pre}-\${n}.js\`))))())(${x})`);
+    return c === code ? null : { code: c, map: null };
+  },
+};
+
+// the group that a file belongs to, by its name alone: a faction, a part of the show room, or a kind of plain data
+const owner = (file) => {
+  const own = [[/^plan-/, 'plans'], [/^battle-ships\./, 'data-battle'], [/^intel-hulls\./, 'data-intel']].find(([r]) => r.test(file));
+  if (own) return own[1];
+  let m = file.match(/^body-(\w+)\.js$/);
+  if (m) return `b-${m[1]}`;
+  m = file.match(/^show-([a-z]+)/);
+  if (m) return `show-${m[1]}`;
+  m = file.match(/(?:^|-)([a-z]{3})(?=[-.])/g)?.map((x) => x.replace('-', '')).find((x) => FACTIONS.includes(x));
+  return m ? `f-${m}` : null;
+};
+const door = (file) => owner(file) ?? file.replace('.js', '');
+
+let groups;
+function group(id, { getModuleInfo, getModuleIds }) {
+  if (!groups) {
+    groups = new Map();
+    const own = [...getModuleIds()].filter((i) => !getModuleInfo(i).isExternal), doors = new Map(), name = (i) => i.split('/').pop();
+    const walk = (root, visit) => { const seen = new Set(), todo = [root]; while (todo.length) { const x = todo.pop(); if (seen.has(x) || getModuleInfo(x).isExternal) continue; seen.add(x); visit(x); todo.push(...getModuleInfo(x).importedIds); } return seen; };
+    for (const root of own) {
+      const info = getModuleInfo(root);
+      if (info.isEntry || info.dynamicImporters.length) walk(root, (x) => (doors.get(x) ?? doors.set(x, new Set()).get(x)).add(door(name(root))));
+    }
+    for (const [x, set] of doors) {
+      if (getModuleInfo(x).isEntry) continue;
+      const worker = WORKERS.some((q) => set.has(q)), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
+      let key;
+      if (set.has(MAIN)) key = worker ? 'core-sim' : 'core';
+      else if (worker) key = 'sim';
+      else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|plans$)/.test(one) ? one : 'extra';
+      else if (fans.length) key = fans.length >= MANY || (!getModuleInfo(x).importedIds.length && getModuleInfo(x).code.length < 4000) ? 'shared-many' : `shared-${fans.join('-')}`;
+      else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
+      groups.set(x, key);
+    }
+  }
+  return groups.get(id);
+}
+
+const bundle = await rollup({
+  input: Object.fromEntries(ENTRIES.map((n) => [n, join(HERE, `${n}.js`)])),
+  external: (s) => s === 'three' || s.startsWith('three/') || s.startsWith('node:'),
+  plugins: [plain],
+  treeshake: false,
+  // cycles are in the source already; the browser run of the copy is the proof that the order is right
+  onwarn: (w) => { if (!['CIRCULAR_DEPENDENCY', 'CIRCULAR_CHUNK', 'EMPTY_MANUAL_CHUNK'].includes(w.code)) throw new Error(`${w.code}: ${w.message}`); },
+});
+const { output } = await bundle.generate({ format: 'es', manualChunks: group, onlyExplicitManualChunks: true, entryFileNames: '[name].js', chunkFileNames: '[name].js', hoistTransitiveImports: false, minifyInternalExports: false });
+
+// checks of the output, before anything is written
+const files = new Map(output.map((c) => [c.fileName, c])), wrong = [];
+for (const c of files.values()) {
+  for (const i of [...c.imports, ...c.dynamicImports]) if (!files.has(i) && !/^(three($|\/)|node:)/.test(i)) wrong.push(`${c.fileName} imports ${i}, which is not in the copy`);
+  for (const [, what] of c.code.matchAll(/(?<![\w.$])import\((?!\s*['"])([^)]*)\)/g)) if (!/^\s*$/.test(what)) wrong.push(`${c.fileName} has import(${what}), a path made at run time`);
+}
+const closure = (name, seen = new Set()) => { if (!seen.has(name) && files.has(name)) { seen.add(name); for (const i of files.get(name).imports) closure(i, seen); } return seen; };
+for (const w of WORKERS.map((q) => `${q}.js`)) for (const n of closure(w)) if (files.get(n).imports.some((i) => i.startsWith('three'))) wrong.push(`${w} gets ${n}, which imports three: a worker has no import map`);
+if (files.size > MOST) wrong.push(`${files.size} code files: the limit of the copy is ${MOST}`);
+for (const c of files.values()) if (Buffer.byteLength(c.code) > SIZE) wrong.push(`${c.fileName} has ${Buffer.byteLength(c.code)} bytes: the limit of one file is ${SIZE}`);
+if (wrong.length) { console.error([...new Set(wrong)].join('\n')); process.exit(1); }
+
+mkdirSync(out, { recursive: true });
+for (const c of files.values()) writeFileSync(join(out, c.fileName), c.code);
+for (const f of readdirSync(HERE)) if (PAGE ? f === `${PAGE}.html` || f.endsWith('.css') : /\.(html|css)$/.test(f) && (BENCH || f !== 'fleet-bench.html')) writeFileSync(join(out, f), readFileSync(join(HERE, f)));
+for (const d of ['stills', 'audio']) if (existsSync(join(HERE, d))) cpSync(join(HERE, d), join(out, d), { recursive: true, filter: (f) => !/\.(py|mjs|md)$/.test(f) });
+if (!existsSync(join(HERE, 'audio'))) console.warn('NOTE: there is no audio folder here, so the copy has no sound files. Keep the ones of the artifact.');
+const start = [...closure(`${MAIN}.js`)];
+console.log(`${files.size} code files, ${[...files.values()].reduce((a, c) => a + Buffer.byteLength(c.code), 0)} bytes of code; the start takes ${start.length} files, ${start.reduce((a, n) => a + Buffer.byteLength(files.get(n).code), 0)} bytes`);
+
+if (oldArg) {
+  const all = (dir) => new Map(readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => [relative(dir, join(e.parentPath, e.name)), join(e.parentPath, e.name)]));
+  const now = all(out), was = all(resolve(oldArg)), say = (word, l) => console.log(`${word}: ${l.sort().join(' ') || '-'}`);
+  say('changed', [...now.keys()].filter((f) => was.has(f) && !readFileSync(now.get(f)).equals(readFileSync(was.get(f)))));
+  say('new', [...now.keys()].filter((f) => !was.has(f)));
+  say('gone', [...was.keys()].filter((f) => !now.has(f) && (existsSync(join(HERE, 'audio')) || !f.startsWith('audio'))));
+}

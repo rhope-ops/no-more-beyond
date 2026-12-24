@@ -48,7 +48,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Every faction also needs stations in 3 sizes.
 - Missiles and explosions detach parts of ships. In manual combat the player can target the vulnerable junctions of a ship and separate a section from the main body, for better salvage. Only haulers and smaller ships have weak, visible junctions. Assumption (confidence medium): large warships have a continuous armored hull; explosions tear outer parts off them, but there is no weak junction to target.
 - Simulation is the key goal. Damage is organic: a junction is not guaranteed to break, and a piece is not always salvageable. Explosions rupture ships apart. Enemies can jettison cargo or parts, abandon ship and launch escape pods. The damage model is granular (per section, joint and container).
-- Chained explosions (2026-12-21): as a ship breaks apart, fire spreads through each section and the sections explode further. How far a chain goes is simulated, so some hits start none.
+- Chained explosions (2026-12-21): as a ship breaks apart, fire spreads through each section and the sections explode further. How far a chain goes is simulated and random. There is no rule that some fights must have none (2026-12-22).
 - Living system (2026-12-21): a heavy simulation. Ships dock, trade and leave. On small stations the crew moves containers and supplies back and forth; bigger stations have large umbilicals and cranes that move containers automatically. The player should feel immersed in a living system.
 - Sovereign (2026-12-21): a ship class above capital. Each faction has only one at a time, and it is exclusively for war: it does not haul, trade or dock at a port. Assumption (confidence high): no containers and no weak junctions.
 - Small craft (2026-12-21): each faction also has a small ship that carries crew between ships and stations, and a mining ship. The Navy's miner digs rock too (changed on 2026-12-22; the earlier gas skimmer is withdrawn).
@@ -69,6 +69,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 - Spacer ships and stations have clear greenhouses: terrestrial life in the far corners of space.
 - The simulation tests run in the full lane (`scripts/check.local.sh`).
 - Variants (2026-12-22): all variants of languages A and B stay, except those marked "no" on the page: Odd Job (Spacers, A, small ship) and the Spacers Sovereign of language A.
+- DEC, Spacers Guild (the Maintainer, 2026-12-22, 5:25 PM Central): "i actually like long credit, keep a version of it in the game", and to the question which one: "it's the old "enough" and the old "long credit"". So `ship2` (Long Credit) and `ship4` (Enough) of set A in `fleet-spc.js` stay in the game as they are. This replaces the "no" above for the Spacers Sovereign of language A, and the rings of Enough stay. The new hulls in `spc-hulls.js` are extra proposals with other names (Even Keel, Paid in Full) and replace neither of them.
 - Destruction (2026-12-22): it must not cost frame rate. A fight keeps the hull mesh, the materials and the draw calls near those of the whole ship.
 - Cargo (2026-12-22): containers move without stutter, have more than one color on each ship, and do not go through hulls or each other.
 - The other 4 factions (2026-12-22): built now, 2 languages each. NMB Corp: Clean Room, Long Haul. Golden Federation: Line of State, Regalia. Accelerationists: Ribcage, Second Skin. Xenoforms: Accretion, Absent Body. Assumption (confidence medium): the Xenoforms have no port, no module guide and no crew messages, because nobody can tell what they are.
@@ -163,7 +164,7 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 - Weapons (same day): build all nine new categories: electromagnetic, boarding, mines, decoys and jamming, particle beam, plasma, tethers, cutter swarms, thrown asteroids.
 - Clipping (same day): parts that cut through each other are fixed on every ship, also on those not marked No. The look of an approved ship stays.
 - Combat and defense (same day): ship design considers armor around vulnerable spots, and shields as a general deterrent against incoming fire. Ships also need flak weapons, screens and other defensive options. Manual combat gives the player the chance to assault a ship in a clever way and defeat it with carefully targeted and timed attacks. An overwhelmed shield is off for a window of time, perhaps through overheating. It must be a real simulation with real mechanics, not a pretended one.
-- Resources (same day): collecting a resource makes it physically smaller until it is exhausted. Food and water are goods to trade. The player and ships do not consume them; mostly colonies need them.
+- Resources (same day): collecting a resource makes it physically smaller until it is exhausted. Food and water are goods to trade. The player and ships do not consume them; mostly colonies need them. (The part about the player and ships is replaced on 2026-12-23: crews eat now, see "Supply, ammunition and the chain of goods".)
 - Heat weapon (same day): a weapon that vents the waste heat of the ship as a laser.
 - Components and modules (same day): a ship has two classes of parts. Components: armor, smaller sensors, radiators and similar. Some components become a module on a bigger ship: size decides. The module version is much more efficient and powerful, but much bigger, and needs much more power. Armor can do this too.
 - Crew (same day): some weapons kill only the crew or disable it, so that a ship can be acquired with minimal damage. Crew can be killed when a module is damaged or destroyed.
@@ -203,3 +204,563 @@ Content, approved by the Maintainer on 2026-12-22 as "good starting strategies";
 - No installing of Xenoform modules. Players can bring them back to their home faction for research and development, and so unlock new modules or improvements.
 - Follows from it: the ship builder version with found Xenoform parts is replaced; a human copy (scale shield, gravity weapon) comes only from research; the earlier rule stays that NMB copies well and the Reach poorly.
 - Assumption (confidence medium): each faction makes something else from the same part, in its own style, and a part is used up or damaged by some kinds of research.
+
+## Hazards, sensors and hiding (the Maintainer, 2026-12-22)
+
+- Environmental hazards and debris affect gameplay.
+- Sensors are obscured inside certain areas or zones, and by asteroid fields: a ship needs a line of sight.
+- Bodies that can be mined block vision and some weapons.
+- Some factions can use this to hide and attack the player or enemies.
+- The preview page gets all ready work for review while the work goes on.
+- DEC (2026-12-22): the 3D fight does not show an enemy that the player's ship cannot see; a replay after the fight shows where it was.
+- DEC (2026-12-22): a big rock can outlast a fight (true energy). Cover is lost when ships move, when small rocks break, and by later mining.
+
+## Resources (the Maintainer, 2026-12-22)
+
+- Nevenite is so highly valued and coveted because the Folder Engine needs it.
+- It is very rare, but a deposit is large when one is found.
+- The other resources are needed in various amounts for typical construction.
+- Modules have three tiers: "basic", "complex" and "advanced". Advanced modules need nevenite too, not only the Folder Engine.
+
+## Sounds (the Maintainer, 2026-12-22)
+
+- No rattle: the layer of small bouncing metal pieces behind many sounds is removed from every effect that had it, and new sounds do not get one.
+- The new weapons and effects need sounds of their own.
+- The preview plays sound effects when it shows visual effects.
+
+## Structures and debris (the Maintainer, 2026-12-22)
+
+- The first Union shipyard and fort are rejected: uninspired and uninteresting. A defensive structure must have a clear visual language of its own and must not look like a ship.
+- Debris has collision geometry: it bounces off itself, ships and anything else, with real physics.
+- The Union moon fort with a gun on top is rejected (looks comical). The barrel pierces the moon or is part of it. All designs must be serious.
+
+## Picks and comments (the Maintainer, 2026-12-22, 18:00 UTC)
+
+- Everything marked No is removed from the page; everything marked Maybe is reworked; every comment is applied.
+- Gravity weapons do not hurt the ship that fires them. One exception, the suicide attack, must destroy the firing ship completely. Contact with a gravity weapon gives very large explosions.
+- The scale shield of Perdition's Reach is not bone: like the Xenoform scales in shape and direction, less human than the NMB version, and somewhat effective, less than NMB.
+- Close-range fighting is only for Perdition's Reach.
+- Deception of sensors is good, but with holograms, projectors or scales, not with silly dummies.
+- Perdition's Reach uses flesh and biological components, above all in the attack that tethers its ship to an enemy ship. Explore it where possible. No design goes too far into the cartoonish.
+
+## Form follows function (the Maintainer, 2026-12-22; all products)
+
+The order: "that comic and cartoonish applies to all products. many ship elements feel like they emphasize form over function and have silly parts that a real space craft would not. you have a lot of boxy shapes and not enough wedges and triangles"
+
+How the builders apply it (working text, not a decision of the Maintainer):
+
+- Each visible part has a job that one sentence can name: thrust, heat, power, armor, sensing, crew, cargo, load path, docking, weapon. A part with no job goes.
+- Wedges and triangles come from function: sloped armor turns shots away and doubles its thickness; a wedge shows a small front to the enemy; radiators taper inside the shadow cone of the reactor shield; frames are triangles because only a triangle is stiff; tanks are round because pressure wants it.
+- A box is allowed where a box is the best shape: containers, modules in a standard frame, launch cells. A hull is not a stack of boxes.
+- Few colors, few stripes, few large numbers. No part is large only to be seen. Real proportions: engines, tanks and radiators are large, windows and people are small.
+- The approved shapes and identity of each faction stay: a model changes in place, with a picture before and after.
+- An orbital weapon or defense platform is a thin spire or a pushpin (the Maintainer: "think cloud city. draw on famous scifi here. you can adjust existing craft and make more").
+
+### New ship shapes (the Maintainer, 2026-12-22)
+
+- Approved: the Union wedges (Picket 14, Resolution, Inner Planets, Sol Invictus, Monitor 31, and the extra siege ship Meridian Line) and the Federation blades (Colour Party, Long Parade, Commonweal, Perpetual Union), as in `previews/westerlund/stills/new/*-2.jpg`.
+- Approved (2026-12-22, about 9:06 PM Central): the six Union ships of the line: Common Watch, Standing Order, Quiet Sun, Writ of Sol, Undivided and Both Hands, as in `previews/westerlund/stills/new/union-line-1.jpg` and `union-line-2.jpg`. The Maintainer: "i like the new ships. approved". Fight balance is still open.
+- Not approved in them: the panels. "panels in terms of color/aesthetic/layout should be different for everyone": radiators and solar panels differ for each faction.
+
+### Yards, forts and tone (the Maintainer, 2026-12-22)
+
+- Refused: the first small yards and forts of the six factions other than the Union. "those yards and forts look really silly. especially the cathedral like one and the ribcage one. be considerate of the tone of the game; they look hyperstylized and cartoonish and not what you'd expect from interstellar spacefarers."
+- No fort in a rock or moon, for any faction: "they wouldnt build defenses into small asteroids. free-floating, like defense 1, which is great." (the Maintainer, 2026-12-22, on the Union moon fort)
+- Working text for the builders: a structure starts from its work, never from a metaphor or a figure. A faction shows in how it builds (proportions, joints, plates, material, panels, weapons).
+
+### Perdition's Reach: the pilot is the ship (the Maintainer, 2026-12-22)
+
+- "the Reach integrate living hulls with their mechanical ships ... i want to imagine Reach ships as being: the pilot is the ship itself, with the brain being transferrable into a "new" body. they'll need to be reworked; the metahumans that form the Reach are often barely recognizable as human anymore."
+- Working text for the builders: one mind and no crew, so no windows, bridge or crew ring; the brain core is the only escape pod; tissue only where it does work; no skeleton or animal figures.
+- "Reach likes to work in medium to large size fleets" (the Maintainer, 2026-12-22).
+- DEC (the Maintainer, 2026-12-22, "Yes, minds return"): a Reach mind can escape a lost fight in its core and come back later in a new body. Working text: the same mind keeps its name and remembers the player; only the loss of the core kills it for good.
+
+- DEC, armor of the Reach (the Maintainer, 2026-12-22): "for the Reach, yes there's living tissue but the "bone-like" ribs should cover over it. it's their version of armor. there can be thicker bone plating over sensitive areas." So from inside to outside: machine and core, living tissue, bone-like ribs, thicker bone plates over the core, the reactor and other sensitive parts. The scale shield is a different thing and stays "not bone".
+
+### New faction: the Congress (the Maintainer, 2026-12-22)
+
+- "The "Congress". It's composed of digital humans that can inhabit machine bodies at will. the stronger the consciousness, the more bodies it can possess. unlike the Reach, where a pilot is the whole ship, the Congress' pilots take on as many bodies as they can to act like crew. they are not artificial intelligences and undergo a transfer process that takes their minds from flesh to machine. their ships are smooth, spherical typically, and incompatible with normal humans. while Reach has adjusted life support mechanisms, Congress ships have almost none. both Reach and Congress ships should support unusual weapons platforms that normal human ships could not due to their unique internal conditions."
+- DEC (the Maintainer, 2026-12-22): one mind, no copies: a mind spreads over many bodies but stays one person, and it dies with its core. Polite, but it converts: it trades and talks, offers the transfer to anyone, and offers prisoners the same choice. Its minds can take over drones, turrets and ships with a dead bridge when a body gets on board; the counter is to cut links or hit the relay.
+- DEC, main way to fight: "all 3": beams from the whole hull, a swarm of machine bodies that boards, and radiation weapons that kill the crew and leave the ship whole. Working text: they are one plan in that order (strip, empty, take); the shared counter is electromagnetic weapons and hits on the relays, because then many bodies go limp at one time.
+- "the congress believes that cooperation with the XFTs is necessary for humanity to take the next step, but like the reach, they don't believe in excessive force to do so. they're quite technologically advanced, rivalling only the NMBC in terms of power. they like to work in small groups" (the Maintainer, 2026-12-22). Reading, told to the Maintainer: "unlike the Reach" on force, because the Reach leaves nobody alive.
+- DEC, shape (the Maintainer, 2026-12-22): "B", diamonds; this replaces "spherical typically". The question was: "i do feel that spheres are overdone in scifi--give me 2 proposals: A is spheres, B is diamonds like the original NMB main character style." and "not the original ship, the twinstick shooter diamond": the player diamond of `neon-art.js` (`bakePlayer`).
+- DEC, the Navy gives its set B to the Congress (the Maintainer, 2026-12-22, on the first picture of the diamonds): "too similar to the diamond-like shapes of the JSN. i think it makes more sense to keep the JSN as the square/monolithic styles of A and give the B shapes over to the congress. fuse the two; your proposal above and the B styles. show me". So the Navy is square monoliths only, and set B (Amalthea, Callisto, Great Red, Cronus, their craft and stations) leaves the Navy when the fused fleet has the Maintainer's yes. Until then set B stays on the page as it is, with its picks.
+- DEC, no ring on a Congress ship (the Maintainer, 2026-12-22): "it should go--visually the lack of a habitat ring means there's no humans aboard." The gap of set B stays open, without a ring.
+- Id in the code: `cng`. The fused picture goes to the Maintainer before the fleet is built.
+
+## Finish of the visuals (2026-12-22)
+
+- The skies, the worlds and the wormholes set the level. Each other effect must reach it. Each item on the page has a rating of its finish: 1 rework, 2 needs some improvement, 3 perfect (field `q` of a pick). It is separate from Yes, Maybe and No. The rating of the owner wins over the rating of Claude (`previews/westerlund/ranks.js`).
+- Fix a weak effect one time in a shared module (`fx-*.js`), then use it in all films.
+
+## Clean-up of the page and the next designs (2026-12-22)
+
+- DEC (the Maintainer, 2026-12-22): "start cleaning up the artifact and remove round 1 content that didnt transfer over (i think i approved everything) and then decide what other factions need their designs updated." So the first-round ships, their list and the comparison with AG's ships leave the page. The code stays in the git history, and the picks stay in the database. The designs that had a Yes are source shapes for the new designs.
+- DEC (the Maintainer, 2026-12-22): "yes, rec. remove the AG versions." The tab "My view of AG's version", the comparison pictures, the sentence in each element and the twelve comparison sounds leave the page.
+- Working decision, from the audit of all 228 models (two scores of 1 to 5: would a real engineer build it; wedge against box), the picks and the ratings. Each change needs a before and after picture and the Maintainer's Yes first:
+
+| Fleet | Scores | Decision |
+|---|---|---|
+| NMB, set A | 1.8, 1.0 | New shapes, first in line. Then roles 1, 2, 7, 9, 10, then the hoops and blunt noses of set B. The overlapped ceramic scales of Compound Interest are the skin of the fleet |
+| Perdition's Reach, all | 2.2 to 2.9, 1.8 to 2.5 | New shapes: living tissue below ribs and plates of bone |
+| Golden Federation, set B and roles | 2.4, 1.2 to 1.6 | New shapes in the language of the four approved blades |
+| Extrasolar Union, roles | 2.6, 1.6 | New shapes for roles 1, 3, 4, 7, 8, 10 in the language of the approved chisels. Set B stays |
+| Jovian Systems Navy | A 2.6, 1.1; B 3.5, 4.2 | Set A stays square. A second square set replaces set B, which goes to the Congress |
+| Spacers | 3.5, 1.3 | Shapes stay: the Maintainer rated set A 3, and boxes and trusses are what they are. Only the solar panels change |
+| Xenoform Threats | 2.9 to 3.4, 1.7 to 3.9 | No change |
+
+## Weapons must make sense (the Maintainer, 2026-12-22)
+
+- DEC: "ensure: weapons don't clip through each other, like long-barreled guns. that missiles actually fire out of the missile port on the module/component (all projectiles should actually fire from their point of origin in a launcher/barrel/tube/etc., that energy buildup/charges actually coalesce at the tip of their firing point, like in every anime/scifi movie ever, that all the excessively fat/thick rings and other weapons/mines/projectiles actually conceptually make sense and visually identify with their purpose."
+- Working text for the builders: every weapon on a model has a mouth (place, direction, size, door), and each shot, beam, missile, mine and drone starts there. A charge runs together to one point at that mouth, then the shot leaves from it. Two guns of one ship can never touch in their complete turning range. Each visible part of a weapon has a job, and a stranger can see in one second what the weapon is for. A check measures the first three points.
+
+## The Reach is approved, the Congress stands upright (the Maintainer, 2026-12-22)
+
+- DEC, the Reach: "reach: fantastic. extremely well done. love the initial look." The look of the prototype "Second Wind" (machine inside, living tissue, closed and swept bone bands, thicker bone over the mind, the reactor and the bow, a core that escapes with the mind) is the design of all Reach ships.
+- DEC, the Congress: "congress: no, make the diamonds look like this" (a drawing of three standing shapes), "seamless, vertical. none of the ships so far in any faction have a real opressive verticality to them--the congress fills that niche." The drawing: two diamonds one above the other that overlap by about a third; a kite with a diamond in its top and one long lower point; one very tall, thin diamond (height about 5.7 times the width).
+- DEC, the Congress, second drawing (front and side): "make some congress ships be symmetrical diamonds, over asymm in one or both x/y axis." Front: height 1.64 times the width. Side: depth about 1.2 times the height. A true solid with eight faces. Some ships are symmetrical, others are uneven on one axis or on both.
+- So the Congress does not use set B of the Navy. What happens to set B is open: the Navy keeps set A and gets a second square set first.
+
+## New designs in the faction tabs, Federation refused, real shipyards (the Maintainer, 2026-12-22)
+
+- DEC, the page: "stop making the shipyard clunkier and start integrating these designs properly into their own tabs within each faction. do so immediately." Each faction has a button "New designs" with real models. The tab "New shapes" with pictures and the button "Extra ships" are gone. A new design goes on the page as a model, not only as a picture.
+- DEC, No More Beyond: "it seems almost too unimposing. i love the triangle/wedge front half but the rear half looks too... can't quite get it right. make it seem slightly more aggressive in the rear half." The front half stays.
+- DEC, Golden Federation: "most of the new GF ships look like stupid parrotfish from the side and come across as silly and harmless. especially with those goofy guns jutting out from their front like awkward teeth." The new shapes of set A are refused, and the first sheet of set B with them (same fault). The next design starts from the side outline: no forehead, beak, chin or hump, and no gun in front of the bow.
+- DEC, shipyards: "shipyards should strongly resemble current military drydock/construction yards but take advantage of zero-gravity environments for more efficient/layered construction and production."
+- DEC, names: "The Congress" and "Spacers Guild" are the names of these factions from now on. Their people can still be called Spacers.
+- DEC, The Congress: "congress ships should have slits open when they use internal weaponry. i hate "division bell" that's an immediate try again. docking with their stations, like the reach, should be unique looking and feeling, as humans do not go inside their structures but their machine bodies can come and go." The station Division Bell is refused.
+- DEC, Golden Federation: "Golden federation ships could be much more intimidating if they ended in wedges/triangles that were midpointed opposed to that "nose down" parrotfish feel." The bow is a wedge with its point at mid-height.
+- DEC, The Congress: "make joint session and plenary's vertices more smooth/seamless when they flow into each other." and "their ships do need some kind of open slits in the rear for engines, unless that white thin light is engine? it's not obvious".
+- DEC, Congress stations: Standing Committee (twenty fused blades) is refused: "standing committee too silly and alien. veers into XFT design language". Front Bench (one block with deep, equal bays) takes its place and waits for a Yes. How the builders read it (not the owner's words): no groups of thin spikes and no uneven heights on work for The Congress.
+- DEC, Jovian Systems Navy: "if you were going to remove the current JSN style B ships, do not. they look distinctive enough from the Congress ships." The Navy keeps set A and set B. The second square set is still built and shown ("no, don't cancel it: show me the 2nd set").
+- DEC, The Congress and the Reach in a fight: "make point of order more symmetrical as a diamond. congress ships and reach ships should be able to have excessive speed and maneveurability as they dont have considerations for normal human crew. reach still has biological needs and components to consider and congress is more vulnerable to electromagnetic weaponry. like JSN it can't vent heat as well in longer fights". Counterplay: a long fight against The Congress and the Navy, and EM weapons against The Congress.
+- DEC, shipyards: "no, the current shipyards in that "yards2.jpg" don't look like 2499 futuristic shipyards but instead something a childish roblox game. they need to be massive, massive things, that aren't as boxy as you have them shown". Both new yards are refused. One yard is made first, several km long; the other factions follow after a Yes.
+- DEC, Golden Federation: "golden federation needs more gold on their ships. it's essence and essential purpose: to shine above all". Gold leads, blue supports.
+- DEC, audio: "do not use any carryover themes/music/effects from the twinstick NMB music. recreate anything as needed." This replaces answer 24 (Perihelion, The Long Fall, No More Beyond and Syzygy carry over). The four cues leave the page; new pieces with their own melodies take their jobs, and the other music is made again without the old game's instruments.
+- DEC, fighters and carriers: "there need to be single-occupant ships and larger ships have carrier modules allowing for these fighters to swarm and attack. ensure there's a carrier archetype in every faction at the size you think is appropriate." A larger ship of another role can hold a carrier module too.
+- DEC, habitat rings: "smaller ships dont have them (too few crew), haulers/logistics/civilian ships will have them, bigger ships will have artificial gravity and not require them, especially the more militant factions." The reworked Union ships without rings are right. "not required doesnt mean not needed; morale needs to be a consideration."
+- DEC, crew and ship design: "gravity, personal and interior space, and recreation inside a ship affect the crew significantly, and force the player to make compromises as they design a ship." These rules hold for human crews. The Congress has no human crew; the Reach has living needs of its own.
+- DEC, mining suits: the present ones are refused ("comical silly spacemen robots or goofy, like the JSN one"). "mining suits must be efficient and utility driven and so might have multiple legs for clinging to difficult surfaces. there should be overlap between the suit's style and the offensive boarding one". Spacers land on an enemy ship in such a suit, cut off modules and flee. NMB: "a gleaming oversuit with gravity boots and a powerful backpack laser". One platform per faction in two fits, mining and boarding.
+- DEC, NMB: "ok, i like the 2 new designs of the NMB preview. scale is very hard to tell though." The rest of the NMB fleet follows this shape. The page and the hulls must show scale.
+- DEC (the Maintainer, 2026-12-22): who flies and who works, per faction. It decides fighters, carriers, drones, crews, boarding and small craft.
+  - Extrasolar Union: humans everywhere. No robots and no AI. A fighter always has a human pilot. No drones.
+  - Golden Federation: prefers robots and uses AI heavily, because machines were the first colonists of Saturn.
+  - Jovian Systems Navy: almost all are cybernetic humans. No robot does work that a person can do.
+  - Spacers Guild: prefers people to machines.
+  - The Congress: prefers machine bodies, but has nothing against biological humans. It dislikes AI: "it doesnt think it has a soul, and they do". So a digital human controls every body, drone and gun; no AI is on board.
+  - Perdition's Reach: forces humans into its collective biomass and uses any tool to do so, but has no robots inside its ships.
+  - No More Beyond: xenohumans, robots and AI, each with its own purpose.
+
+## Kinds of crew: one strength, one price (the Maintainer, 2026-12-22)
+
+- DEC, the principles: "1. baseline humans are more susceptible to effects than others 2. xenohumans are apex humans 3. metahumans are adapted to space environments, and can tolerate g-forces and heat better 4. cybernetic humans are adapted to spaceships, with less tolerance for heat 5. robots are all-rounders".
+- DEC, on three choices: "1rec 2slower, dont gain proficiency over time at skills. 3rec". So:
+  - Xenohumans have no weak side in the body. Their limit is number and cost: few, and hard to replace.
+  - Robots do every job, but slower, and they never get better at a skill. All other kinds learn from service.
+  - Metahumans take very high g for a short time, then their living parts are hurt. The Congress has no such limit.
+- Start values, 1 (poor) to 5 (best). They are the builder's proposal and tests may change them; the order between the kinds stays.
+
+| Kind | G-force | Heat | Radiation | Electric pulse | Skill at start | Speed of work | Learns | Easy to replace |
+|---|---|---|---|---|---|---|---|---|
+| Baseline human | 1 | 2 | 1 | 5 | 3 | 3 | yes | 5 |
+| Xenohuman | 3 | 3 | 3 | 5 | 5 | 4 | yes | 1 |
+| Metahuman (the Reach) | 4 | 4 | 4 | 3 | 4 | 3 | yes | 2 |
+| Cybernetic human | 3 | 1 | 2 | 2 | 5 at a station, 3 elsewhere | 5 at a station, 3 elsewhere | yes | 2 |
+| Robot | 4 | 3 | 5 | 1 | 3 | 2 | no | 4 |
+| Digital human (The Congress) | 5 | 2 | 5 | 1 | 4 | 4 | yes | 3 |
+
+## Hull paint (the Maintainer, 2026-12-22)
+
+- DEC: "i want to see ships painted/colored now. JSN puts inscrutable geometric designs on their hulls, GF puts elaborate painted designs, Exun puts EXUN followed by ship designation and number like EXUN XXX9443 (XXX shorthand for ship class). Reach has unique "warpaints" designed by their pilots, Congress has nothing at all, NMB has stark lines".
+- Replaced on 2026-12-22, about 7:20 PM Central: "the EXUN have that tag on too many parts of the ship. put it on the top and bottom asymm", then "dont make them say EXUN either, sorry". DEC: the class code and the number only, two times on one ship (roof and belly, each off the middle line). The word EXUN is on no hull; in text the name stays Extrasolar Union.
+- The Spacers Guild is not named in the order. The builder's proposal, until the owner says more: hand-made family marks over the old colors of the parts.
+
+## The Federation has too much gold (the Maintainer, 2026-12-22)
+
+- DEC: "golden federation is now too gold. should be strong accents and contrasts, not overwhelming gold". This limits the earlier order for more gold: the hull is dark, and gold is an accent on edges, bow points and frames.
+
+## Spacers bows, page layout, structures (the Maintainer, 2026-12-22)
+
+- DEC: "many of the new spacers guild ships lost their charm and look too aggressively militant now. i asked for the old version of 2 ships to be saved and want to see the noses fair share, long credit, and hundred cousins to be reverted. "enough" is perfect." So: round old bows on the new bodies of these three; Enough stays; every ship of set A stays.
+- DEC, page: "remove the "new designs" tab and instead have each faction's ships be divided up by size, then category/archetype, then variants thereof."
+- DEC, page: "for non-ships, the next tab is "structures" by size and then category/archetype and variants thereof. i should be able to click on an entry and see it in various states, like construction start to finish, death, etc."
+
+## Intelligence (the Maintainer, 2026-12-22)
+
+- DEC: "have survivors of combat report strategies and fleet compositions back to their faction for construction of new ships and modification of fleets for strategic/tactical edge in future encounters. simultaneously, surveillance of enemy fleets might push another faction to intercept/interdict a fleet if they can defeat it to current fleet comp."
+
+## The Congress: sphere and inverted pyramid (the Maintainer, 2026-12-22)
+
+- DEC: "no, front bench still isn't it. let's make their colonies and massive shipyards into sphere-like objects, or something like a T that fans out at the top with massive overhanging edges and a flat top. like an inverted pyramid that stretches out". Front Bench is refused. Both forms are built: Upper House (inverted pyramid, station and shipyard) and Committee of the Whole (sphere). The three colonies follow this direction, so the crystal forms of The House, The Public Gallery and the third colony go when the new ones are ready. This does not change the ships.
+
+## The Congress: the star (the Maintainer, 2026-12-22, about 6:19 PM Central)
+
+- DEC, verbatim: "for the congress ships: no assymetry, make "upper house" taller with the top wider to support more ships, make the "committee of the whole" the capital so its enormous. i want them to have more severe angles. i want to see shapes like this star, and remove any ships that have "dangling bits" on the sides." The drawing (a four-pointed star with straight edges, long points and a small waist): `previews/westerlund/stills/new/congress-star-drawing.jpg`.
+- Removed from the page (separate parts at the sides): Proxy, Open Letter, Seconder, Good Offices, Cooling-Off Period, Visitors' Pass. New hulls take over their jobs.
+- Not symmetric, so they change: Filibuster, Casting Vote, Second Reading, Last Word, Plenary. This replaces the earlier wish for some asymmetric diamonds.
+
+## Faction weapons, defense and auto battle (the Maintainer, 2026-12-22)
+
+- DEC: "with the addition of all these weapons ensure the factions preferred styles are updated. is there a missing category? how about defense or utility? does combat currently have evasive maneuvers, overloaded shields, and other options?"
+- DEC: "I want auto to have a significantly reduced chance of winning forcing the player to meaningfully choose when to fight or flee."
+- True today (`battle.js`): dodge, burn, roll, turn, shield overcharge, early shield drop, flak barrage, decoys, sand, one emergency vent, sealed doors, crew shelter, scan, boarding. Guns: rail, laser, heat lance, particle beam, pulse, missiles, cutters.
+- Gap: gravity weapons, plasma, mines, tethers and nets, jamming, thrown rocks and fighters exist as films only. `doctrine.js` cannot use them until the fight can calculate them.
+- Proposal, new categories: point-defense laser; a shield or flak screen that covers a second ship; repair drones; sensor probes; a Folder anchor that stops an escape (it makes "fight or flee" a real choice).
+- Proposal, auto battle: a crew without its captain. Same ship and same laws, but fewer orders, no timed salvo, late defense. Goal (sample): 25 to 30% wins in an even fight, against 65% or more for a good manual plan. Before the fight the page shows the auto chance as a range, and what an escape costs. The planner of the enemy does not get weaker.
+
+## The Congress: stars and diamonds (the Maintainer, 2026-12-22, about 7:00 PM Central)
+
+- DEC: "you took my instructions too literal; i said some congress ships could have 4 points, not all of them. change a few to be diamond-like as they were before". The split into stars and diamonds is a proposal: 8 stars (Casting Vote, Second Reading, Joint Session, Last Word, Plenary, Good Offices, Proxy, Whips) and 8 diamonds (Point of Order, Filibuster, Delegation, Cooling-Off Period, Open Letter, Visitors' Pass, Line Item, Seconder). No asymmetry and no parts at the sides, for both.
+
+## Counts on the hull (the Maintainer, 2026-12-22, about 7:20 to 7:35 PM Central)
+
+- DEC: "only let Reach ships have warpaint after they've gotten confirmed kills in combat, too". "put some kind of kill count on their hull, too".
+- DEC: "spacers: should mark the number of ships they've pillaged/stolen from". "other factions find it undignified to mark their ships".
+- Read as: the counts are only for the Reach (kills) and the Spacers Guild (robbed ships). The ordered paint of the other factions stays.
+- Proposal: one soot ring round the body for each kill, each fifth one wide; full warpaint from 5 kills on. The Spacers paint one small ship for each victim, in the shape and color of its faction. In the game both numbers come from the fights.
+
+## Four families of the Spacers Guild, and no holdovers (the Maintainer, 2026-12-22)
+
+- "the spacers guild is made up of 4 great families; let their ships have paint/colored hulls/armor to reflect their family. the sovereign ship is a thoughtfully blended patchwork".
+- The names, trades and colors are a proposal, not yet confirmed: Marrow (haulers, rust and cream, level bands), Tallis (growers, green, leaves), Quay (salvagers, mustard and black, slanted plates), Ferrow (yard builders, teal and copper, riveted panels).
+- "audit the rest of the ships, please. there should be no holdovers like that." The example was the Golden Federation probe Court Circular: a barrel with a hole in front.
+- Rebuilt as closed blades: the Federation probe, shuttles, miners, tug, freighter and salvage ship. New craft in the present look: No More Beyond shuttle, miner and tug; Union miner.
+- Open: whether the old-style ships of the Reach, No More Beyond and the Union leave where a new ship does the same job.
+
+## The Congress in two forms, bridges, Sovereigns (2026-12-22)
+
+- Every ship of The Congress has version A (a diamond) and version B (a star). A: hard faces only. The Maintainer: "only keep hard diamonds and reinvent the curvy ones with multiple angles so they're like a hybrid between diamond and star". Eleven are one diamond or two, four are a cut gem with star points (Joint Session, Plenary, Second Reading, Delegation). No side parts. Files: `diamond-cng.js` (A), `fleet-cng.js` and `roles-cng.js` (B).
+- Every Spacers ship of the size Sovereign wears all four families, never one.
+- No bridge stands as a cab on a roof, in any faction. The Maintainer: "they could be on the underside, recessed inside (like JSN), or heavily armored, sloped, etc." Union: sloped armoured citadel. Spacers: a gallery in the round bow. Navy: nothing visible. No More Beyond: deep inside, one line of light. Golden Federation: under the blade of the spine. The Reach and The Congress have no bridge.
+
+## Two new factions, and blasts that push (the Maintainer, 2026-12-22, about 8:10 PM Central)
+
+- "the new ship destruction is extremely impressive, but when the reactor goes or an explosion occurs nearby detached pieces need to be blown around/away."
+- "nothing happens for some ships when i click "weapons out," like penalty clause."
+- "for NMB, the "old" designs are actually all quite good for a more pacifist faction. let this new faction keep the white, and give the NMB ships an iridescent sheen that evokes cosmic dust and space."
+- UIC: "The new faction using the old NMB designs: Ultramarine Interstellar Combine (UIC), another corporation that seeks XFT secrets but is committed to sharing their knowledge with greater humanity. they're research and development focused and pacifists unless provoked. they accept humans of all kinds, but shun robotics and AI. the UIC has a slightly worse level of technology than the NMB."
+- ASI: "I want another faction: Aggregate Super Intelligence, or ASI. The ASI wants XFT knowledge for itself, and only itself, and is willing to offer absurd trade deals to the player and other factions for XFT tech and materials. it's unpredictable and always seeks the most advantageous opportunity for itself, making it unreliable in diplomacy and highly warlike and aggressive. enemy of my enemy is my friend, and it will only consider you a friend if you have something it wants or if you're more powerful than it. the ASI is highly malleable and always trying to have diverse fleets that target counter its enemies and XFTs. ASI ships are alien, with hyper optimized designs. they have no consideration for collateral damage and use extremely lethal offensive weaponry with an emphasis on suicidal strikes. they should look and feel like slivers of black darkness and can be difficult to detect."
+- "all the rock-catching ships still look stupid as well and need a total redesign across every faction. be serious." Rule from it: no ship holds a rock with its nose; each faction moves rock by its own real method (lines, push plate, gravity, drones, tissue).
+- "not all, but most." (the rock-catching ships). "you can archive all of the old Reach ships". "archive the Exun ships too": the old sets leave the catalog (`ARCHIVE` in data.js), the models stay in their files.
+
+## Fidelity bar (the Maintainer, 2026-12-22, about 8:30 PM Central)
+
+- ""all look like toys" apply this thinking to anything that looks like a lego-model version of a ship. the game has amazing physics and destruction with photoreal combat and space--the ships should be on that same level of fidelity, along with the human crew, robots, UI, etc."
+- Test for each model: a still picture beside the skies, wormholes and explosions of this game must not look like a different, cheaper game. Frame rate stays first: 60 FPS at 4K on a graphics card.
+- "NMB is the strongest faction and should win ship-ship; they have to be beaten with superior numbers and strategy." (the Maintainer, 2026-12-22, about 8:40 PM Central)
+- "ensure that the code underlying all of this work is hyperoptimized so massive fleet battles with debris and explosions can play ultrasmoothly at 100 fps." (the Maintainer, 2026-12-22, evening Central; this raises the earlier goal of 60 frames per second)
+- "yes everything you tagged in picture 4 for redesign is correct" (the Maintainer, 2026-12-22, evening Central; picture: previews/westerlund/stills/new/rock-ships-judged.jpg, 18 redesigns)
+- ASI ships: "yes, ASI looks right, but not black enough. they should be blackest black. vantablack. starlight doesnt reflect off their hulls. they should evoke EVIL" (the Maintainer, 2026-12-22, evening Central) Replaced the same evening by the next line.
+- ASI ships, in force: "too black; dial it back for ASI. i was mistaken and overeager. the original design was fine, just make it a bit blacker" (the Maintainer, 2026-12-22, about 9 PM Central)
+- Balance targets (the Maintainer, 2026-12-22, about 9:15 PM Central, question dialog): 3 equal-size Union ships match one No More Beyond ship when both sides play well; 4 ships of one size equal one ship of the next size up; a good player who fights by hand wins about 75% of even fights, auto battle 25 to 30%. Rank, for now ("yea, let's try that for now. XFT should be 5:1"), in equal-size Union ships that match one ship: Xenoform 5, No More Beyond 3, The Congress 2.5, UIC 2.5, ASI 2, Navy 1.5, Golden Federation 1.25, Union 1, Reach 0.8, Spacers 0.6. Reading of "5:1" as five Union ships: the measure of the table.
+- Union hull tags: "the EXUN ship tags should be the same size on each size of ship not randomly/individually. the underbelly tag should be the same size as the top tag, as well, and in the same spot across the x axis, so its mirrored not flipped." (the Maintainer, 2026-12-22, evening Central)
+- The Congress, hull skin: "keep the darker skin on the congress ships" (the Maintainer, 2026-12-22, 9:41 PM Central; picture: previews/westerlund/stills/new/congress-skin-before-after.jpg, the black dark glass)
+- Yards and UIC forms: "Yes to all three", for the look of The Long Quay, the yard Common Knowledge and the spire Safe Distance (the Maintainer, 2026-12-22, 9:03 PM Central, in the yard session)
+- Sound: "This must be hugely overhauled. many effects are shallow, tinny, annoying, don't layer well, and don't punch. guns should scream and roar with thudding presence. all effects should convey immense weight and power. see "bodycam" the game for inspiration with audio." (the Maintainer, 2026-12-22, about 10:10 PM Central)
+- Combat views: "the combat previewer needs to reflect current ships and any fps improvements; it lags hard for me often." (the Maintainer, 2026-12-22, about 10:10 PM Central)
+- Forts, to build in full: Standing Order and Royal Assent (Golden Federation), Second Life and Keep Off (Spacers Guild). Shipyards refused: "of that design i dont like basin, open house, mother load"; High Quay was not chosen. Both factions get new yard forms (the Maintainer, 2026-12-23, about 4:50 AM Central, question dialog and the message after it; picture: previews/westerlund/stills/new/yards-round-2.jpg on the yards branch)
+- Balance checks: `intel-pair.test.mjs` tests 2 and 8 stay as they are ("Change neither"); the ships and fleets change until they pass (the Maintainer, 2026-12-23, question dialog)
+- First ship: it gets a small shield ("Small shield") (the Maintainer, 2026-12-23, question dialog)
+
+## Open questions of all sessions, answered (the Maintainer, 2026-12-23, about 5:15 to 5:40 AM Central, question dialogs with pictures)
+
+- ASI: the dock (a mould with needles) and the stations Fixed Point, Steady State and Global Optimum are approved.
+- The Congress: Committee of the Whole, Upper House, Ayes and Noes and Vacant Seat are approved. The star colonies Lower House and First Reading were not chosen: they get new designs.
+- Perdition's Reach: the new colonies (living bodies under bone) replace all three present ones.
+- Golden Federation: the spire station replaces the barrel (Capital Roads) as the large station; the small and medium stations get the same style.
+- Navy: the second set (Aitne, Eukelade, Hegemone, Pax Iovis) stays. The fort Light Sleeper gets three new forms: one black monolith that opens to show its weapons.
+- Spacers families: colors and trades stay. New names: Halloran (haulers), Adeyemi (growers), Varga (salvagers), Castellane (yard builders).
+- Boarding by faction: "not all factions board: spacers like to cut off parts and modules and flee with their modified miners, JSN never boards, Union and Federation have boarding vessels loaded with military crews, but Union is more balanced and Federation is aggressive with the tactic if they sense opportunity. NMB boards if they think you have something interesting, but doesnt have a dedicated ship for this purpose."
+- Boarding, the other factions: "A, but the Reach takes valuable humans (xeno and meta) along with exceptionally promising humans and converts them, typically unwillingly, into pilots. the others are turned into biomass". A was: The Congress: its minds take ships with a dead bridge and drones. UIC: never, it is peaceful. ASI: never for the ship; it cuts out Xenoform technology and leaves.
+- A prize: "it doesnt have to be that taking the ship requires it to be whole, sometimes boarding is a faster means to victory as it neutralizes the enemy crew."
+- Shields: timing must pay. A shield that a well-timed salvo overwhelms stays off longer.
+- The particle beam becomes stronger against people. Boarders almost never take a ship that only machines run.
+- Length of a fight: the Maintainer plays first, then decides.
+- The Congress: a fifth of a pulse gets in through an open slit, also when the shield is up.
+- City builds: real times and one clock that the player speeds up, "but that's where technology and scale come into play. initial construction might be slower as factions expand their dominion and acquire resources and build up supply chains. it should get faster over time"
+- A lost Sovereign can be built again at full cost: its mass, its nevenite and a Sovereign yard that stands, one at a time.
+- Tests: tests 16, 17 and 24 of `balance.hand.mjs` and the time limit in `fx-bounce.test.mjs` may change as proposed (16 and 17 compare with the careful plan; 24 names No More Beyond, same limit; fx-bounce keeps the count of the work as its limit).
+- Forms, second round (the Maintainer, 2026-12-23, about 6:10 AM Central, question dialogs with pictures): No More Beyond stations and colonies: "the nmb stations all look too alien. they should be human with clever adaptations of XFT technology" (new forms). No More Beyond shipyard: The sheath; fort: The pin. Navy fort: "come up with a geometric design that evokes jupiter" (new forms). The Congress: Lower House is the inverted pyramid in steps (B), First Reading the four quarters that grow together (C). Shipyards of the Golden Federation and the Spacers Guild, round 3: "i dont like any of them; shade tree should have horizontal ships, not vertical, and the federations ones should really emphasize imperial might" (new forms).
+- Order: "NMB didn't get new structures; i told you to make its ships into UIC and you did and gave UIC the new structures, but didnt redo NMB. do so now." (the Maintainer, 2026-12-23, about 5:55 AM Central)
+- Sounds tab: "you have multiple sounds with the same name that to me sound exactly the same all saying NEW in the sounds tab. there's no OLD to compare against." So each sound has one row, new beside old (the Maintainer, 2026-12-23, about 5:32 AM Central).
+- No More Beyond structures (the Maintainer, 2026-12-23, about 6:30 AM Central, dialog with the picture nmb-yards-2): "i like economies of scope too plus #1": the yards Lead Time, Work in Progress, Economies of Scope, Critical Path and the fort Exclusion Clause are approved. First real fight: "20 km: hard" (a good player wins about 79 %, auto 26 %).
+
+## New systems and orders (the Maintainer, 2026-12-23, about 8:00 AM Central)
+
+- Reviews: "I'm unable to review any designs until much later today. please do all work that doesn't require me to examine pictures, visuals, audio until then, and save all questions in a proper handoff for later so nothing is missed." The file: `docs/tasks/westerlund-waiting.md`.
+- Movement: "you can begin working on my other requests regarding 3d movement during ship combat to hide or maneuver around objects."
+- Economy: "does the game need additional resources to make a viable "economy"?" (a question; the answer goes into the interview)
+- Demiurges: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
+- Experience: "also work on the experience system, perks, traits and talents. the game should level and reward the player based on their play style, but to prevent grinding "low level" quests or behaviors every few levels awards a bonus point for allocation into a different specialization."
+- Crew: "so that hundreds of crew dont all have their own traits and perks, break up the management of the ship into categories. Pilot/Captain/Commander/Admiral: rank of player/crew that control the ship. identify the other categories that need a name and role and ensure that more are needed as a ship gets bigger. there's 1 crew member per category who acts as the leader of that team and the number of their subordinates increases per module and ship size but if they have too many and are under leveled/developed they'll be ineffective. that said about crew, if individual members of a ship can all have traits and experience I'd love that. opportunity for massive numbers of personnel and diversity making rarer, more powerful crew even more special. crew also have an annual upkeep cost or they'll leave when you dock, become sullen and unfriendly, or even mutiny. this is a lot at once so grill me about these systems"
+- Boarding (dialog): the four test texts 3, 8, 10 and 25 of the long fight tests may change to the new rules. "Interesting" for No More Beyond is Xenoform technology and rare ships (Xenoforms, ASI, The Congress, the Reach).
+- Boarding, addition (about 8:20 AM Central): "xenoform tech, special modules, or special crew too for NMB".
+
+## Interview: crew, experience, economy (the Maintainer, 2026-12-23)
+
+Batch 1 of about 3. The answers are the Maintainer's.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | How much of a person is each crew member? | A. Everyone has a name, a kind, a skill level and experience. Only leaders and rare people have perks that change the ship |
+| 2 | Departments | A. Nine: Command, Helm, Gunnery, Engineering (reactor, drive, heat), Damage control, Sensors and signals, Medical, Marines (boarding and defense), Deck (cargo, mining, fighters) |
+| 3 | When does a department need its own leader? | A. When the ship has its modules and enough crew. A small ship starts with Command, Engineering and Gunnery; a capital ship needs all nine |
+| 4 | A leader with too many people | A. A leader can lead a certain number, set by rank and skill. Above it each extra person helps less; far above it the whole team gets worse. Deputies raise the number |
+| 5 | The player on the ship | A. The commander, with own skills, who can also lead one department. The title (Pilot, Captain, Commander, Admiral) follows what the player commands |
+| 6 | How experience is earned | A. By what you do. Easy targets and repeated jobs give almost nothing |
+| 7 | Bonus point | C. Every 3 levels, free to use anywhere (this replaces "into a different specialization" in the order of the morning) |
+| 8 | Limit | "faction dependent. baseline humans have the lowest level. crew can level faster/slower and have a greater cap based on their type. for the player in particular, there's persistence between runs in sandbox and NG+ with campaign" |
+| 9 | Death | A. Final for crew and leaders; many are only wounded and come back. The player escapes in a pod and loses the ship |
+| 10 | New resources | A. Five: rare metals (sensors, lasers), gas from giant planets (reactor fuel), food (colonies), electronics (made; complex modules need them), salvaged technology (research). Each has its own places and buyers |
+
+Assumption (confidence high, earlier decision): robots do not learn, so their level stays where it starts.
+
+Batch 2 (the Maintainer, 2026-12-23, "All A"):
+
+| # | Question | Answer |
+|---|---|---|
+| 11 | Speed of a year | Travel, repair and building take days or weeks; a fight takes minutes. One year is about 5 hours of play |
+| 12 | Pay | A wage for each person by rank, kind and skill, all due on one yearly payday. Robots cost parts and service instead |
+| 13 | No pay | In steps: mood drops, then people work slower and turn unfriendly, then they leave at the next dock. Mutiny comes only when mood is very low and a leader supports it |
+| 14 | What else changes mood | Gravity, space and recreation on board; deaths and victories; whether the player's deeds fit the values of their faction |
+| 15 | Mutiny | A real event on the ship, with the boarding rules: some stay loyal, some do not. Talk, pay, fight with the marines, or give up the ship |
+| 16 | Traits | Each person has 1 to 3. Most have a good and a bad side; some show only after service |
+| 17 | Rare people | Four ranks: ordinary, veteran, expert, legendary. About 1 in 1,000 is legendary, with a story and a perk that nobody else has |
+| 18 | Where crew comes from | Stations of factions that like the player, rescue pods, prisoners who are won over, quests |
+| 19 | What stays between runs | The player's own level and perks, partly: a new run starts with a share of the points, plus what was unlocked. Ships, crew and money start new |
+| 20 | Skill lines of the player | Seven: Gunnery, Helm, Engineering, Command, Trade and industry, Salvage and science, Diplomacy |
+
+Batch 3 (the Maintainer, 2026-12-23): "All A, except: having Demi technology/modules/crew makes you the most hated in the game and all factions want to claim it for themselves, and Sandbox ends if you find the Demi home world in westerlund and travel out of the galaxy using its gate".
+
+| # | Question | Answer |
+|---|---|---|
+| 21 | Demiurge technology on the player's ship | Yes, one piece per ship; each has a strength, a price and a risk. Xenoform modules stay research only. **Whoever has Demiurge technology, modules or crew is the most hated in the game, and all factions want to claim it for themselves** |
+| 22 | A Demiurge crew member | A mind that the Demiurges made, found asleep in a ruin. At most one per run, after a long quest. It cannot be hired or replaced. The same hatred follows it |
+| 23 | Is the mystery ever solved? | Never. There is good evidence for all three ideas, and it stays open |
+| 24 | Prices | They follow local stock, need, war and distance. The player knows only the prices of places visited or with contacts |
+| 25 | Hired captains | Crew members with their own ship and traits. They take orders (escort, trade, mine, guard) and carry them out in their own way. They can fail, die or leave |
+| 26 | A fight with several own ships | The player commands the own ship by hand and gives each captain a target and a style each turn |
+| 27 | Size of the empire | Command skill and title limit the number of ships. Later the player can own stations and hold territory, and factions treat the player as a power |
+| 28 | End of a sandbox run | **When the player finds the home world of the Demiurges in Westerlund and travels out of the galaxy through its gate.** After losing everything the player can start again from the escape pod in the same world |
+| 29 | New Game+ in the campaign | The same story line, but stronger enemies, different wars and different events. The player keeps a share of the points |
+
+Assumptions (the builder's, easy to change):
+- The player can still retire from a sandbox run at any time, but only the gate is the real ending · confidence medium.
+- Factions hunt the player once they know: a scan, a fight in which it was used, or a witness tells them. Giving the thing to one faction ends the hunt by the others and wins that faction · confidence low, ask before the final balance.
+- What lies behind the gate is not told, because of answer 23 · confidence high.
+
+## End of the campaign and faction leaders (the Maintainer, 2026-12-23, after the interview)
+
+- Campaign: "campaign ends after a certain point and becomes sandbox, likely when the player finds the Demi home world and decides what to do. leave is NG stay is sandbox." So the home world is the last choice of the campaign too: leave through the gate starts New Game+, stay goes on as a sandbox.
+- Leaders: "all factions have "politicians" of an appropriate kind based on their politics. Spacers have the 4 family heads, Exun has an egalitarian democracy, Federation is led by an emperor, etc. these leaders react to your behaviors and can shun or embrace you accordingly as you grow in power and influence during the game and you can become one by various means. you communicate with them differing on their faction; some you can call any time others demand your personal presence at their capital"
+- The builder's proposal for the factions that the Maintainer did not name (each can change):
+
+| Faction | Who leads | How the player reaches them | How the player becomes one |
+|---|---|---|---|
+| Extrasolar Union | elected assembly and president (Maintainer: egalitarian democracy) | call at any time | win an election |
+| Golden Federation | the emperor and the court (Maintainer: an emperor) | in person at the capital, after an invitation | rise in rank, then heir or usurper |
+| Spacers Guild | the heads of the four families (Maintainer) | call the family that likes you; the four together only in person | be adopted into a family, then follow its head |
+| Jovian Systems Navy | a council of admirals | through the officer who is responsible for you | service, promotion, a cybernetic body |
+| No More Beyond | a board of directors | call, but their time costs credits | buy shares, win the vote |
+| UIC | a council of researchers, chosen by their peers | open calls | a great discovery that is shared with all |
+| The Congress | the minds vote; a Speaker answers | in person, through a borrowed machine body | become a digital mind |
+| Perdition's Reach | the oldest pilots, as one voice | they come to you | conversion, for good |
+| ASI | no leader: it is one mind | it calls you, when it wants something | not possible; at most an equal partner |
+| Xenoforms | unknown | not possible | not possible |
+- The table is approved, all rows (the Maintainer, 2026-12-23: "A for both").
+- Becoming a leader: "becoming a faction leader for another faction is only possible during campaign by following quests and making certain choices. in sandbox you can pursue several routes". Read as: in the campaign the only way to lead another faction is its quests and certain choices; in the sandbox there are several routes for each faction.
+- Particle beam: it may leave a crew after a smaller dose, so that it is stronger against people (goal: 20 points), and the hand-calculated number of the test "the beam goes to the next crew after 200 Gy" changes with it ("A for both").
+
+## A campaign and two backgrounds for every faction (the Maintainer, 2026-12-23)
+
+- "there's a campaign for every faction. you may become the leader of your faction during your campaign or another (like NMB to UIC) for instance. NMB was the first and default background but now you need to add two for every faction plus two for agnostic use in sandbox exclusively"
+- So: nine playable factions with a campaign and two backgrounds each, and two backgrounds without a faction, only in the sandbox: 20 in all. The present start of No More Beyond stays as its first one. In a campaign the player can lead the own faction or go over to another one and lead that.
+- The builder's proposal (each can change):
+
+| Faction | Background 1 | Background 2 |
+|---|---|---|
+| No More Beyond | the single pilot from the carrier (exists) | a salvager in debt who found a Xenoform piece and is hired for it |
+| Extrasolar Union | a young officer with a patrol ship | a freight pilot who joins the volunteers after a raid |
+| Golden Federation | the youngest child of a noble house, with a name and enemies | a commoner who commands robots better than any noble |
+| Jovian Systems Navy | a cadet in a new cybernetic body | a rescue pilot who is called back to service |
+| Spacers Guild | born into one of the four families (the player chooses) | an outsider whom a family pulled from an escape pod |
+| UIC | a researcher with a survey ship | someone who left No More Beyond to share what they knew |
+| The Congress | a mind that became digital yesterday, in its first body | a very old mind that wakes up and does not know this age |
+| Perdition's Reach | a human who was taken and still remembers | a volunteer who was grown into the ship |
+| ASI | a splinter of the one mind that became someone of its own | a human envoy who trades for it and is useful, for now |
+| none, sandbox only | a free trader with an old ship and a debt | a person in an escape pod without a past |
+
+- Assumptions: the Xenoforms are not playable (nobody knows what they are) · confidence high. In the ASI campaign, to lead means that the splinter takes the place of the one mind, or stays apart as its equal; this is the one exception to the table of leaders · confidence low.
+- Approved (the Maintainer, 2026-12-23): "all 20 backgrounds fit, keep working".
+
+## List of the systems, and rescue (the Maintainer, 2026-12-23)
+
+- "there should be politics (internal and external) / crew (morale, experience and traits, needs) / combat (weaponry, movement, heat, timed abilities) / ship building / trade / research / quests / construction / expansion / war / depletion of resources / salvage? / I think there needs to be a call for help / rescue. if you jettison and/or crew does you can be picked up and brought somewhere for a fee/free"
+- The builder's proposal for the rescue: a pod or a dead ship calls for help; who hears it depends on distance, sensors and hiding, and an enemy can hear it too. Who comes depends on standing: friends come free, neutrals for a fee that can become a debt, the Reach takes people, The Congress is polite but wants to convert, the ASI wants something in return. The player can choose silence and wait. The player can answer the calls of others in the same way.
+- The builder's proposal for salvage: yes, as its own system: a wreck belongs to someone, others race for it, and it can be cut up, towed home or repaired.
+
+## Beam, one game, pirates (the Maintainer, 2026-12-23)
+
+- "strengthen the beam and start joining the systems now. Piracy will be a real thing and they don't have a firm faction yet. generally they're made of Deserters and are a handful of ships at most at a time."
+- Beam: the particle beam itself gets more power (about 30 %, all three sizes in the same ratio), tuned to a gap of 20 points against people; the balance is measured again after it. The yes to the 200 Gy number of the test is not used: a measurement showed that it has no effect.
+- One game: the systems are joined now. First version: one star system where the player flies, fights, trades, is rescued and saves; every other system plugs into it later.
+- Pirates: no faction, as decided on 2026-12-21 (any faction's ship can turn up stolen, with a repaint and added guns). They are mostly deserters, in groups of a handful of ships at most. "yet" leaves room for a firm pirate faction later.
+
+## The Demiurges (the Maintainer, 2026-12-23, through the coordinator)
+
+- Order: "begin work on Precursor ruins, artifacts, worlds, technology, ships, and even crew (quest reward only). call them the Demiurges ("Demis" for short) as they were godlike makers and shapers. humanity isn't sure if the XFTs are their legacy, aliens seeking to know about the Demis, or something else."
+- So "Precursor" and "Demiurge" are the same builders. The gates keep the name Precursor Gates until the Maintainer says more. What the Xenoforms are stays open in every text.
+- Plan, state and open questions: `docs/tasks/westerlund-demiurge.md`.
+
+## Hexes hold places, and the fight takes its field from them (the Maintainer, 2026-12-23)
+
+- "so I want the player to navigate across hexes and encounter things there. are you making it so hexes can contain places where combat happens on a semi random field that's thematically tied to the content of the hex?"
+- So: the player travels over hexes and meets things there. Each hex can hold a place. A fight in a hex takes place on a field that a seed makes from the content of that hex: a ring gives ring rocks, a dead fleet gives wrecks, a gas giant gives clouds. The same hex keeps its place; what stands there changes with the war.
+- State before this order: the places of the playable fight are made by hand, one by one, and no hex leads to them.
+
+## Demiurge pictures refused (the Maintainer, 2026-12-23)
+
+- "I don't like any of those Demi previews. be serious." All pictures of ruins, worlds, ships, artifacts, the mind and the home world are refused, with the form language The Opening. The rules, the technologies and the quests stay.
+- Direction (the Maintainer, 2026-12-23): "the Demi world should be an absolutely massive hyper structure. maybe a ring around an empty gaia planet. be creative. their ships should be ever so reminiscent of XFTs to the point where you can't be sure which one came from which. their ruins all seem like functional, nearly magical places."
+
+## A star system has two levels (the Maintainer, 2026-12-23)
+
+- "star systems have a randomish number of major bodies and their size determines how many hexes the major body system has. major bodies systems have minor bodies as well. please look at the artifact AG built for baseline. it makes systems more or less valuable. the entire star system might only have a few gates in or out and its why factions fight to control them"
+- So: a star system is a star with a random number of major bodies on orbits. Each major body has its own hex field, and its size class gives the number of hexes. Moons, rocks, stations and wrecks lie in that field. Bodies and what they hold make a star system more or less valuable. The whole star system has only a few gates in or out, and the factions fight for them.
+- Baseline, the first version: size class 1 (dwarf planet) to 7 (brown dwarf), field radius = class x 5 hexes: 84, 324, 702, 1,242, 1,914, 2,754, 3,720 free hexes; none to 10 moons; deposits by distance from the star. There, each body had a gate; that changes.
+- This replaces the one sheet of 265 hexes for a star system, which was a choice of the builder.
+- "gates only way between stars, yes": there is no other way in or out of a star system. A blockade can lock a player in; the game must always leave something to do then.
+
+## The home world of the Demiurges (the Maintainer, 2026-12-23)
+
+- Shown: a ring with its own land and weather, a shell of slow leaves, a woven chain that holds a moon. The answer: "Ring". The ring alone; the other two stay drafts.
+
+## The search for the home world, the kilo structures, negotiation and one interface (the Maintainer, 2026-12-23, word for word)
+
+- "was your audit successful and removed all toys plus pointless geometries and shapes? if you have doubt tag it for later review."
+- "all factions have their own way of finding the Demi home world. their primary goal is to accumulate enough resources to do so."
+- "they're all attempting to build a "kilo structure" which is a listening device, or telescope, or sensor array, or a "temporal window""
+- "The Reach is trying to grow one. The other factions are building their version of it. The Spacers are content to ally with whoever will take them to the next frontier. The ASI wants to hijack whatever is built. Not only does a faction have to finish it, they have to let it "think/run" until it finds something."
+- "I really like the bartering system previewed for speaking with the XFTs with the tether that moves and want to see some kind of similar idea for negotiation with every faction so it's different from just a generic screen with "trade buttons". still must have a cohesive unified UI. I do want to see better proposals for that unified UI." (The preview: "What it costs", station dock a3, show-charts-dock.js.)
+- "I can't approve visuals until later. stop asking. I want you to keep notes and we can go over all visual questions when prompted."
+
+What follows (the builder's reading): the first goal of every faction in the war is its kilo structure: stock, build, guard, run. The Spacers Guild build none and choose an ally; the ASI builds none and takes one. A structure that runs can be attacked, starved or stolen before it finds the home world.
+
+## A place looks like what it is (the Maintainer, 2026-12-23, word for word)
+
+- "one thing I must stress: procgen content is amazing but ensure it matches the skybox of the major body and the star system behind it. like fighting in the rings of a gas giant sounds amazing and the hex should match what the player is seeing. do you understand?"
+
+What follows: one description of a place, made from the seed of its star system, body and hex. The map hex, the field of the fight, the sky, the light, the station view and the words all read it, and none of them invents its own. The body has its true size in the sky for the distance of the hex, the ring lies in its true plane, moons and the star stand where the map has them, and the background of a star system is the same in all its fights and different from that of the next system. Test: from a picture of a fight a person can point to its hex kind and its body on the map.
+
+## Supply, ammunition and the chain of goods (the Maintainer, 2026-12-23, word for word)
+
+- "I don't want the sim to be over punishing. ammunition needs to be considered but some rare resources might not be needed during a battle. explain your reasoning. the player shouldn't be allowed to just stay in space indefinitely without resupplying. bigger ships or a specialized ship can produce ammunition and harvest the raw materials to do so. buying raw and converting up to processed materials is a key element of the chain. some factions can't do certain things well and forced to trade/research to improve"
+
+What follows (the builder's reading): a shortage acts only where the thing is used.
+
+1. In a fight counts what is on board: missiles, slugs, reactor gas in the tank. Rare metals and electronics are already in the parts: they count when somebody builds, improves or repairs a ship, never in the fight. This replaces the builder's rule that a ship of a faction without gas or rare metals wins 15 to 25 % against its equal. A faction that lacks gas sends fewer ships out; each ship that sails fights at full strength.
+2. A ship has stores for a time: water and air (supplies), fuel, reactor gas, ammunition, spare parts. No food (decision of 2026-12-21 stays). It warns early and gets worse in steps, never dead at once; the call for help is the last way out.
+3. Slugs are plain metal. Missiles need metal, machine parts, fuel and electronics. Lasers and beams need no ammunition.
+4. A large ship with a foundry, or a factory ship of its own, digs, refines and makes ammunition on the way. Electronics and reactor gas it cannot make: so the time in space becomes longer, never endless.
+5. Raw to processed is a trade of its own: each step adds worth, and the player can own the steps.
+6. Each faction does some steps badly (waste, slow, or not at all) and must trade for them or learn them.
+
+- The next message (the Maintainer, 2026-12-23): "let's start considering food. and no, bigger ships and better modules can produce stuff like electronics. it's why NMB and UIC is so powerful; their technology is ahead and they've got mastery of these things. the scale and efficiency of local production can't match what's made at faction structures, obviously. XFT tech does this almost magically, and Demi tech is actually magical and incredibly over efficient--get more than you put in."
+
+This changes the reading above:
+
+- Point 2: crews eat now. Food is one of the stores of a ship. This replaces the decision of 2026-12-21 that the player and ships do not consume food. Who eats: people, cyborgs and xenohumans; the Reach by its own way; machine bodies and robots do not.
+- Point 4: large ships and better modules make electronics too, and grow food. No More Beyond and UIC are the masters of it. Making it on board is slower and wastes more than a station or a yard of a faction.
+- Knowledge from Xenoforms makes it almost without waste (human copies from research; a Xenoform part itself is still never installed). A Demiurge piece gives more than goes in: the only thing in the game that breaks the law of mass, and the books say so.
+- Nobody stays out for ever, also with all of this (the builder's proposal): the raw materials must be found, wear needs a dock, and the crew wants land, pay and other people.
+
+- The next message (the Maintainer, 2026-12-23): "let's be more specific: there can be modules at any size ship for producing processed materials from raw materials, but they're less efficient the smaller they are and it's generally not possible to have a self sufficient small ship without giving up other types of weapons and modules. understand? it should be more desirable for a smaller ship to resuuolt then to try and do it on its own" ("resuuolt": resupply)
+
+So: making modules exist for every size of ship. The smaller the module, the more it wastes. No rule forbids a self-sufficient small ship: the room, power, heat and crew do it, because it then has no place for weapons and other modules. For a small ship a dock is the cheaper way, in credits and in days, in the usual case.
+
+## Gates cost no fuel, sandbox first (the Maintainer, 2026-12-23, word for word)
+
+- "gates cost nothing to travel in terms of fuel but a faction can charge a ship to use them". So: a trip through a gate burns nothing. Who holds the gate can ask for a toll. This settles row 43 of the waiting list.
+- "don't worry too much about the campaign yet; get these sandbox sim components and functions working and wired together". So: the sandbox with all systems joined comes first; new campaign work waits.
+
+## Recovered modules, and the crew at the resources (the Maintainer, 2026-12-23, word for word)
+
+- "ok so trying not to destroy an advanced ship now has an incentive beyond resources if a salvageable module can be recovered and repaired. not only does the player "keep it" (at the size it is) the players section gets a significant progress towards the research needed to unlock the technology to make more."
+- "resources: the nature of the crew interacting it with it affects how much is earned or used. veterans of war eat less than a fresh crew member. xeno and cyber humans might eat more. you might want robots working in an electronics module, for instance."
+
+What follows:
+
+1. How a fight was fought decides what is left: a module that was not hit can be recovered whole, a damaged one can be repaired, a destroyed one is scrap. A recovered module keeps its size and tier and fits only a ship with the room for it.
+2. Recovering one gives the research of the player a large step toward making it. One time for each kind and tier: a second one of the same kind teaches little. "the players section" is the player's own research. Nothing goes to a faction by itself. The Maintainer, 2026-12-23: "no, the player can decide to keep the knowledge to themselves, give the module to another faction, their own faction, sell it, etc. many options".
+3. Xenoform modules still cannot be installed: they teach only (earlier decision). A Demiurge piece keeps its own rules.
+4. Who works at a module changes its yield, speed and waste: kind, skill and traits. Robots are good at electronics. Who eats: a veteran less than a recruit, xenohumans and cyborgs more.
+
+## The ship hub shows the real ship and its crew at work (the Maintainer, 2026-12-23, word for word)
+
+- "the ship hub/management screen needs to show every category of ship modules and in real time go to each where crew are so they can be moved/swapped to better optimize their work. show them working, too. just like the shipyard/builder actually adds and removes modules so the player sees their ship as it really is"
+
+## Leaders know only what is reported (the Maintainer, 2026-12-23, word for word)
+
+- "correct, intelligence must be passed back to a faction. if the player salvages a module or gets kills and doesn't tell its leaders, they're blind. there must be an incentive to do withhold info. selling or giving it to another faction might yield rewards"
+
+What follows: kills, finds, recovered modules, places and enemy fleets seen are pieces of news in the hands of the player. For each one the player chooses: report it, keep it, sell or give it to another faction. No credit, trust or bounty without a report. Keeping it has its own gain (an own lead in technology, a find not shared, no blame, a better price elsewhere) and its own risk (it comes out through crew, witnesses or spies).
+
+## Loyalty of the crew (the Maintainer, 2026-12-23, word for word)
+
+- "give crew a loyalty modifier for the captain and their original faction vs current faction (if they were rescued or hired for instance) that affects their performance. if a player withholds information at a station but their crew are loyal to the faction more than their captain they might share what they know"
+
+What follows: each person has three loyalties: to the captain, to the faction they come from, to the faction they serve now. They change how well that person works and fights, most of all against their own people. At a station each person who knows a withheld thing and is more loyal to the faction there than to the captain can tell it. The player can see the risk first (who, how likely) and act: pay, trust, leave them on board, send them away, or report it.
+- "loyalty affects how likely another hired ship follows your orders or crew does, especially in dangerous or critical situations. their skill and level affect how well they do their orders". So these are two things: loyalty says IF an order is followed (nearly always in quiet times, less in danger), skill and level say HOW WELL.
+
+## Enormous (the Maintainer, 2026-12-23, word for word)
+
+- "I want each major body and each system to feel enormous. like there's room anywhere to discover and find fight and explore."
+
+Measured on the joined world the same day (3 seeds, a simple player, 1,000 days): 4,700 to 14,600 hexes, 25 places, 119 ships; the player makes about 70 trips, meets 4 to 9 ships, has 0 or 1 fight and stands in fewer than 1 of 200 hexes. So the size is there and the life around the player is not: that is the work.
+
+## Three takes approved, and people in open space (the Maintainer, 2026-12-23, word for word)
+
+- "approved your 3 takes. take initiative and flesh them out with meaningful rewards and decisions."
+  The three takes, as the builder wrote them:
+  1. Missing: life around you while you travel, your own stations and territory, rivals who remember you, and a clear "this happened because…".
+  2. Overcomplicated: 12 goods with processing chains, and loyalty on top of morale and traits. Keep the depth, but show one number and its cause, such as "42 days of supplies" or "will probably obey".
+  3. Worth making deeper: exploration, piracy, Xenoform behavior, and using terrain in fights.
+- "when ships are broken open and modules cracked I want to see crew spill out into space"
+- "some factions can capture crew lost that way, for instance. I want the Reach to enjoy ripping open ships to pull out crew for consumption."
+  So: people adrift can be rescued, captured or left, by each side in its own way. The Reach aims at crew parts, tears them open, holds the ship and takes the people as food. This changes how the Reach fights (it wants people more than wrecks), what it gains (food and growth) and how others fear it. Shown by what happens at a distance and by what is missing afterwards, not by close pictures of wounds.
+- "Other factions would shoot to kill spilled crew, like the Federation". So the Golden Federation shoots at people adrift. What each faction does with them is part of who it is (first table by the builder: Federation shoots; Reach eats; Union and No More Beyond rescue and take prisoners; UIC rescues everyone; Navy takes and converts; The Congress takes minds; ASI ignores or experiments; Spacers Guild rescues, for a fee; pirates ransom).
+- "depends." (right after the line on the Federation). Read by the builder as: no fixed rule for each faction (confidence medium). The table is only the leaning of a faction; the captain (character, loyalty, old scores), who is adrift (worth, own people, a hated enemy), who watches, the danger of the moment and the orders decide.
+
+## Modules: makers, levels and salvage (the Maintainer, 2026-12-23, word for word)
+
+- "Okay, what the modules should be like is some factions specialize in making better / more efficient modules based on their playstyle. And there are levels to modules unlocked by research where they gain new effects, perks, efficiency, etc. So if you beat a other faction's ship, you might be able to salvage a better module. It's not like a literal 1.5x multiplier. It's just potentially a superior module that you can install onto your ship or give to your faction for research or sell it. Does that make sense?"
+  So: (1) each faction makes some kinds of modules better or more efficient than others do, in line with how it fights and lives. (2) Each module has levels. Research unlocks them; a level brings new effects, perks and efficiency, not only a larger number. (3) A salvaged module keeps its own maker, level, effects and perks, as damaged as it is. It may be superior to what the player can make, or not. The player installs it, gives it to a faction for research, sells it, or does what else they want.
+  This replaces the choice of the builder of the same day (a foreign module gives at most 1.5 times a usual one): that limit goes. Still in force: Xenoform modules are never installed, one piece of Demiurge technology for each ship, the order of strength of the factions, and that nothing goes to a faction by itself.
+
+## Hauling wrecks and salvage (the Maintainer, 2026-12-23, word for word)
+
+- "yes that's the module intent, keep working. how do players or ships haul wrecks? do they have a transport ship they load salvaged items into? some kind of towing? a depending on role a ship should have limited internal space for salvage"
+  So: the space inside a ship depends on its role, not only on its size: a warship has little, a hauler or salvage ship much. Read by the builder (confidence high for the space; medium for the ways): a wreck goes home by a tow of the own ship, by a hired tug, by loads of cut parts in the hold, or with a second ship of the player that carries or tows. Before this day the space came only from the size (HOLD in game-me.js: 300, 3,000, 20,000 and 50,000 t).
+- "a cargo bay is a module, yes. ships would have different sized ones or multiples of them based on their role."
+  So: a cargo bay is a module like the others (maker, level, damage, salvage). It comes in several sizes, and a ship has none, one or many by its role.
+
+## Battles of several ships (2026-12-23)
+- "what does the multi ship battle look like? does the previewer have that? you choose your target from anything you can see, I assume." (the Maintainer). So: the player can choose as a target each ship that the own sensors see, and each part of it. Found at that time: the playable fight has one ship on each side, and the battle of 60 ships is a speed test without orders. Ordered: a playable battle in which each ship has its own place, shield, heat, damage and crew (playable session; plan first).
+- "how often are there massive fleet battles? does the AI controlling each faction take risks? can they lose their capital?" (the Maintainer). Ordered: campaigns with great battles, risk by leader, capitals that can fall (leaders session; plan first).
+
+## The Demiurges and the Precursor Gates, pictures (2026-12-23)
+
+- Pictures (the Maintainer, 2026-12-23, through the coordinator): "I don't like any of those Demi previews. be serious." Refused: ruins, worlds, ships, artifacts, the body of the mind, the home world, and the form language The Opening, with Held Swarm and The Row. The rules, texts, technologies and quests stay. State and next step: `docs/tasks/westerlund-demiurge.md`.
+- New direction (the Maintainer, 2026-12-23, through the coordinator): "the Demi world should be an absolutely massive hyper structure. maybe a ring around an empty gaia planet. be creative. their ships should be ever so reminiscent of XFTs to the point where you can't be sure which one came from which. their ruins all seem like functional, nearly magical places."
+- Home world (the Maintainer, 2026-12-23, through the coordinator): "Ring". The ring alone is built. The leaves and the chain stay drafts, not on the page.
+- Precursor Gates (the Maintainer, 2026-12-23, marks on the shipyard page): No to `gates` a1, a2, a3, c1, c3, l1, l2 and l3. Only c2 stays. The drafts of the refused gates (`draft-gate.js`, `gate-drafts.jpg`) need no answer; draft no refused gate again.
+
+## The people and rooms of the ship hub are refused (the Maintainer, 2026-12-23 evening, word for word)
+
+- "for the ship hub... the interiors were bland and ugly and the humans, in particular, actually scared me. the have inhuman proportions, limb length, walk animation. modules should feel lived in, real, purposeful, and not clunky 1950s Star Trek."
+- What it changes: the bodies, the walk and the rooms of the hub are made again. The way of use (go to a module, see who works, move a person) stays. Work order: `docs/tasks/westerlund-hub-2.md`.
+
+## The interface is "3 In the place" (the Maintainer, 2026-12-23 evening, word for word)
+
+- "for the UI, "3 in the place" is the one i like. but there's a lot of issues. it needs to be heavily polished to get to a good place. try your hand at understanding its faults without my input before i give you concrete direction"
+- What it changes: proposals 1 and 2 stop. Faults and repairs: `docs/tasks/westerlund-interface-3.md`. The Maintainer's own direction comes after that list and wins over it.

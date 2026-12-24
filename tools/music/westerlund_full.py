@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Westerlund round 2 music: eight full-length tracks grown from the chosen sketches, and four new sketches.
+"""Westerlund round 2 music: eight full-length tracks grown from the chosen sketches, and three new sketches (the fourth, the cold Perihelion, is in westerlund_themes.py).
 
-  python3 tools/music/westerlund_full.py [--only syzygy.full,perihelion.cold2] [--out DIR] [--list]
+  python3 tools/music/westerlund_full.py [--only syzygy.full] [--out DIR] [--list]
 
 Writes OUT/<cue>.full.mp3 or OUT/<cue>.<direction>.2.mp3 (44.1 kHz stereo; full tracks at most 1.9 MB, 66 to 79 kbps on
 average, so that the content check can scan one before an upload; new sketches 128 kbps) and OUT/measure/<piece>.json.
@@ -606,36 +606,6 @@ def xeno_full():
 
 
 # ============================================================ new sketches
-def perihelion_cold2():
-    """The note on the first one: "clashes terribly with the drums". Measured: the string reached half level 59 ms after the grid (two thirds
-    of a sixteenth), 24 of its 76 notes began on a snare, and the snare body rang at 210 Hz, G sharp, against A, F and G chords.
-    Here the attack is a pick, the beat is half time so its snare falls in the melody's rests, and the drums are tuned to E."""
-    p = Piece(170, 128, 'A minor', 'The same lonely string, now in step: the drums strike in the holes of the melody, then vanish and leave it alone.', True)
-    p.stem('kick', -13); p.stem('snare', -17, 'room', .3); p.stem('tops', -27, 'dry', .2); p.stem('sub', -14, duck=.5); p.stem('pad', -29, 'void', .8)
-    p.stem('hook', -17, 'void', .35, lead=True, echo=(3, .3, .2)); p.stem('piano', -21, 'void', .6, lead=True)
-    sn, gh = drum_kit(p, 164.81)
-    ks, ch, oh = S.kick(1.15, .34, 55, .9, 2.4), S.hat(.04, 5, 10000, .3), S.hat(.2, 4, 8000, .5)
-    for b in list(range(16, 64, 8)) + list(range(96, 128, 8)):
-        p.kick('kick', ks, [b, b + 3, b + 6.5] if b % 16 == 0 else [b, b + 3, b + 7]); p.hits('snare', sn, [b + 4])
-        for s, v in ((7, .3), (11, .25), (18, .4), (23, .3), (29, .45), (31, .3)):
-            p.put('tops', gh[s % 3], b + s / 4, v * .7, .3 * np.sin(s))
-        p.hits('tops', ch, [b + s / 2 for s in range(16)], [.9, .4, .6, .4]); p.hits('tops', oh, [b + 5.5], .4, .2)
-    p.kick('kick', ks, [0, 3, 8, 11]); p.hits('tops', ch, [k + .5 for k in range(16)], .6, .2)
-    voice = lambda m, d, v, i: S.mix(ebow(m, d, i, .012, .35), string_pluck(m, min(d + .6, 3), i, 1.5, .19, 1.1) * .9)
-    p.play('hook', stretch(P_HOOK, [0, 16, 32, 48], .5), voice); p.play('hook', stretch(P_HOOK[2:], [96, 112], .5), voice)
-    p.play('piano', stretch(P_HOOK[:2], [64, 80], .5, -12), pn(.5)); p.play('piano', stretch([T.ANS_A, T.ANS_C], [0, 32], .5, 0, .5), pn(.5, 1.2))
-    for i in range(8):
-        root, notes = P_HOME[i % 4]
-        p.chord(i * 16, 16, notes + [root])
-        if i not in (4, 5):
-            for b, d in ((0, 2.8), (3, 3.3), (6.5, 1.3), (8, 2.8), (11, 4.6)):
-                p.put('sub', T.sub_note(p, root - 12, d), i * 16 + b)
-        for j, m in enumerate(notes[1:3]):
-            p.put('pad', glass(m + 12, 15.5 * p.beat, i * 5 + j), i * 16)
-    p.glue = .35
-    return p
-
-
 def whisper(p, name, b, m, d, i, v=1.0):
     p.put(name, creature([m, m + 1, m - .5, m - 3], d, i, 6, .5, .3, 1.1, .08, .3), b, v, .6 * (-1) ** i)
 
@@ -742,7 +712,7 @@ FULL = {'perihelion': ('Perihelion', perihelion_full, 'perihelion.line-of-battle
         'no-more-beyond': ('No More Beyond', beyond_full, 'no-more-beyond.line-of-battle'), 'syzygy': ('Syzygy', syzygy_full, 'syzygy.line-of-battle'),
         'exploration': ('Exploration', explore_full, 'exploration.cold-frontier'), 'turn-planning': ('Turn Planning', plan_full, 'turn-planning.cold-frontier'),
         'fleet-battle': ('Fleet Battle', fleet_full, 'fleet-battle.cold-frontier'), 'xenoform': ('Xenoform', xeno_full, 'xenoform.the-aberrant')}
-NEW = {'perihelion.cold-frontier': perihelion_cold2, 'perihelion.the-aberrant': perihelion_aberrant2, 'syzygy.the-aberrant': syzygy_aberrant2, 'fleet-battle.the-aberrant': fleet_aberrant2}
+NEW = {'perihelion.the-aberrant': perihelion_aberrant2, 'syzygy.the-aberrant': syzygy_aberrant2, 'fleet-battle.the-aberrant': fleet_aberrant2}
 JOBS = {f'{k}.full': (k, f'{k}.full.mp3', 'full', t, fn, base) for k, (t, fn, base) in FULL.items()}
 JOBS |= {f'{k}.2': (k.split('.')[0], f'{k}.2.mp3', 'new', FULL[k.split('.')[0]][0], fn, k) for k, fn in NEW.items()}
 

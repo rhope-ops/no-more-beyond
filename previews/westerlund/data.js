@@ -1,73 +1,120 @@
-// Names and words for the comparison page. The ships live in ships-*.js.
-export const FACTIONS = [
-  ['nmb', 'NMB Corp', 'Corporate money and no visible effort: white ceramic, black glass, one saffron line.'],
-  ['gfd', 'Golden Federation', 'An old state that still parades: midnight navy, aged brass, white enamel, spires.'],
-  ['exu', 'Exun', 'Raiders in other people’s ships: bare blackened steel, rams, chains, oxblood paint.'],
-  ['spc', 'Spacers', 'Families who built their own fleet: faded containers, gold foil, patched cloth, ice.'],
-  ['xft', 'Xenoforms', 'Grown machines. No windows, no engines, no guns, no front. Their parts drift.'],
-];
-// Second round: one language per faction, two to choose from. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
+// Names and words for the comparison page.
+// The factions, with two design languages each. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
 export const FLEETS = [
-  ['f2-spc', 'Spacers', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
+  ['f2-spc', 'Spacers Guild', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
   ['f2-exu', 'Extrasolar Union', '“The Union”. In their own eyes, the rightful rulers of Sol and of all that is beyond it. Everybody else is a pretender.', 'exu'],
   ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. Diplomats who build alliances. Their weapons stay behind doors until talk has failed.', 'jsn'],
   ['f2-nmb', 'No More Beyond Corp.', 'Xenohumans without a world, with a trace of Xenoform DNA. They sell what others dare not collect. Few ships, small ships, terrible power.', 'nmb'],
+  ['f2-uic', 'Ultramarine Interstellar Combine', '“The UIC”. A research corporation that wants the secrets of the Xenoforms and gives all that it learns to every human being. It takes people of every kind, but no robots and no AI. Peaceful, until somebody provokes them.', 'uic'],
   ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire on Saturn, rich from its rings and moons. You are a friend or an enemy, and nothing else.', 'gfd'],
   ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
-  ['f2-xft', 'Xenoform Threats', 'They guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
+  ['f2-cng', 'The Congress', 'Digital humans. One mind lives in many machine bodies, and makes no copies of itself. Polite, but they convert. Their ships stand upright and have no human crew.', 'cng'],
+  ['f2-asi', 'Aggregate Super Intelligence', '“The ASI”. A machine that wants the knowledge of the Xenoforms, and wants nobody else to have it. It pays absurd prices for it. It is your friend while you have something that it wants, or while you are stronger. No crew, no mercy, no regret.', 'asi', true],
+  ['f2-xft', 'Xenoform Threats', 'Crews say that they guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
 ];
-export const KINDS = [['ship', 'Ships'], ['role', 'Roles'], ['craft', 'Small craft'], ['station', 'Stations'], ['colony', 'Colonies'], ['port', 'Port'], ['mod', 'Modules']];
+export const KINDS = [['ship', 'Ships'], ['struct', 'Structures'], ['port', 'Port'], ['mod', 'Module guide']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
-export const SIZES = { ship: ['Small', 'Large', 'Capital', 'Sovereign'], station: ['Outpost', 'Base', 'City'], port: ['Outpost', 'Base', 'City'], craft: ['Crew shuttle', 'Miner', 'Tug'], role: ['Gunboat', 'Gunship', 'Frigate', 'Missile ship', 'Cruiser', 'Freighter', 'Drone carrier', 'Siege ship', 'Salvage ship', 'Sovereign', 'Drones', 'Mining suit', 'Probe'], colony: ['Capital', 'Normal', 'Crescent'] };
-// The sets of models of a kind, one letter each: A and B are the two languages, R the roles, K the colonies. Every set of a faction can appear in a game: a new game picks at random
-export const SETS = (kind) => ({ role: ['R'], colony: ['K'] })[kind] || ['A', 'B'];
-export const CLASSES = [['f', 'Frigate'], ['c', 'Cruiser'], ['b', 'Capital ship']];
+export const PORTS = ['Outpost', 'Base', 'City'];
+// How many extra ships (set C), shipyards and defenses each fleet has now. A fleet that is not here has none yet
+export const WORKS = { exu: { more: 1, def: 1 }, jsn: { def: 1 }, uic: { def: 1 }, gfd: { def: 2 }, spc: {}, nmb: { yard: 1, def: 1 } };
+// New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js, set S (mining and boarding rigs) from rig-<fleet>.js; both wait for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
+export const NEWS = {
+  asi: [['A', 'fighter1', 'Fighter'], ['R', 'role11', 'Drones'], ['R', 'role13', 'Probe'], ['A', 'ship1', 'Escort'], ['R', 'role1', 'Suicide ship'], ['R', 'role2', 'Gunship'], ['R', 'role3', 'Scout'], ['A', 'ship2', 'Cruiser'], ['R', 'role5', 'Cruiser'], ['R', 'role4', 'Missile ship'], ['R', 'role15', 'Electronic warfare'], ['A', 'carrier1', 'Carrier'], ['R', 'role6', 'Freighter'], ['R', 'role9', 'Salvage ship'], ['A', 'ship3', 'Capital'], ['R', 'role8', 'Siege ship'], ['A', 'ship4', 'Sovereign'], ['R', 'craft2', 'Mining ship'], ['R', 'craft3', 'Tug'], ['R', 'craft4', 'Cargo tender'], ['R', 'role12', 'Mining body'], ['R', 'role14', 'Boarding body'], ['A', 'station1', 'Outpost'], ['A', 'station2', 'Base'], ['A', 'station3', 'City']],
+  uic: [['Y', 'yard3', 'Shipyard'], ['D', 'def1', 'Defense']],
+  cng: [['O', 'ship1', 'Small'], ['A', 'ship1', 'Small'], ['O', 'ship2', 'Cruiser'], ['A', 'ship2', 'Cruiser'], ['O', 'ship5', 'Large'], ['C', 'ship1', 'Large'], ['O', 'ship3', 'Capital'], ['A', 'ship3', 'Capital'], ['O', 'ship4', 'Sovereign'], ['A', 'ship4', 'Sovereign'], ['O', 'carrier1', 'Carrier'], ['C', 'carrier1', 'Carrier'], ['O', 'fighter1', 'Fighter'], ['C', 'fighter1', 'Fighter'], ['O', 'role6', 'Freighter'], ['R', 'role6', 'Freighter'], ['O', 'role9', 'Salvage ship'], ['R', 'role9', 'Salvage ship'], ['O', 'role13', 'Probe'], ['R', 'role13', 'Probe'], ['O', 'craft1', 'Shuttle'], ['R', 'craft1', 'Shuttle'], ['O', 'craft3', 'Tug'], ['R', 'craft3', 'Tug'], ['O', 'role2', 'Radiation ship'], ['R', 'role2', 'Radiation ship'], ['O', 'role8', 'Siege ship'], ['R', 'role8', 'Siege ship'], ['O', 'role11', 'Drones'], ['R', 'role11', 'Drones'], ['O', 'craft2', 'Mining ship'], ['R', 'craft2', 'Mining ship'], ['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony'], ['K', 'colony3', 'New colony'], ['P', 'station1', 'Station'], ['P', 'station2', 'Station'], ['P', 'station3', 'Station'], ['P', 'station4', 'Outpost'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig']],
+  nmb: [['P', 'fighter1', 'Fighter'], ['P', 'drone1', 'Escort robot'], ['P', 'carrier1', 'Carrier'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship4', 'Capital'], ['P', 'ship3', 'Sovereign'], ['P', 'role1', 'Gunboat'], ['P', 'role2', 'Gunship'], ['P', 'role3', 'Frigate'], ['P', 'role4', 'Missile ship'], ['P', 'role5', 'Cruiser'], ['P', 'role6', 'Freighter'], ['P', 'role8', 'Siege ship'], ['P', 'role9', 'Salvage ship'], ['P', 'role10', 'Sovereign'], ['P', 'role11', 'Attack drones'], ['P', 'role13', 'Probe'], ['P', 'craft1', 'Crew shuttle'], ['P', 'craft2', 'Mining ship'], ['P', 'craft3', 'Tug'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig'], ['Y', 'yard5', 'Small shipyard'], ['Y', 'yard6', 'Medium shipyard'], ['Y', 'yard7', 'Large shipyard'], ['Y', 'yard8', 'Sovereign shipyard'], ['D', 'def5', 'Fort']],
+  mma: [['P', 'fighter1', 'Fighter'], ['P', 'carrier1', 'Carrier'], ['P', 'taker1', 'Taker'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['P', 'ship5', 'Small B'], ['P', 'ship6', 'Large B'], ['P', 'ship7', 'Capital B'], ['P', 'ship8', 'Sovereign B'], ['P', 'role1', 'Gunboat'], ['P', 'role2', 'Gunship'], ['P', 'role3', 'Frigate'], ['P', 'role4', 'Missile ship'], ['P', 'role5', 'Cruiser'], ['P', 'role6', 'Freighter'], ['P', 'role8', 'Siege ship'], ['P', 'role10', 'Sovereign C'], ['P', 'role9', 'Salvage ship'], ['P', 'role11', 'Drones'], ['P', 'role13', 'Probe'], ['P', 'craft1', 'Mind ferry'], ['P', 'craft2', 'Mining ship'], ['P', 'craft3', 'Tug'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig'], ['P', 'station1', 'Outpost'], ['P', 'station2', 'Base'], ['P', 'station3', 'City']],
+  exu: [['P', 'ship1', 'Patrol ship'], ['P', 'ship2', 'Cruiser'], ['P', 'ship3', 'Flagship'], ['P', 'ship4', 'Sovereign'], ['P', 'ship5', 'Sovereign'], ['P', 'carrier1', 'Carrier'], ['P', 'fighter1', 'Fighter'], ['P', 'role7', 'Fighter carrier'], ['Y', 'yard3', 'Shipyard'], ['P', 'role11', 'Attack boats'], ['P', 'role10', 'Sovereign'], ['P', 'role1', 'Gunboat'], ['P', 'role3', 'Frigate'], ['P', 'role4', 'Missile ship'], ['P', 'role5', 'Cruiser'], ['P', 'role6', 'Freighter'], ['P', 'role8', 'Siege ship'], ['P', 'role9', 'Salvage ship'], ['P', 'craft1', 'Crew shuttle'], ['P', 'craft2', 'Mining ship'], ['P', 'craft3', 'Tug'], ['P', 'craft4', 'Cargo tender'], ['P', 'role13', 'Probe'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig']],
+  gfd: [['D', 'def1', 'Defense'], ['D', 'def2', 'Defense'], ['B', 'fighter1', 'Fighter'], ['B', 'fighter2', 'Robot fighter'], ['B', 'carrier1', 'Carrier'], ['A', 'ship1', 'Small'], ['A', 'ship2', 'Large'], ['A', 'ship3', 'Capital'], ['A', 'ship4', 'Sovereign'], ['B', 'ship1', 'Small'], ['B', 'ship2', 'Large'], ['B', 'ship3', 'Capital'], ['B', 'ship4', 'Sovereign'], ['R', 'role3', 'Frigate'], ['R', 'role4', 'Missile ship'], ['R', 'role5', 'Cruiser'], ['R', 'role8', 'Siege ship'], ['R', 'role10', 'Sovereign'], ['R', 'role1', 'Gunboat'], ['R', 'role2', 'Gunship'], ['R', 'role6', 'Freighter'], ['R', 'role7', 'Escort carrier'], ['R', 'role9', 'Salvage ship'], ['R', 'role13', 'Probe'], ['A', 'craft1', 'Crew shuttle'], ['A', 'craft2', 'Mining ship'], ['A', 'craft3', 'Tug'], ['B', 'craft1', 'Crew shuttle'], ['B', 'craft2', 'Mining ship'], ['B', 'craft3', 'Tug'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig']],
+  jsn: [['P', 'fighter1', 'Fighter'], ['P', 'carrier1', 'Carrier'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['D', 'def1', 'Defense'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig']],
+  spc: [['D', 'def2', 'Defense'], ['D', 'def3', 'Defense'], ['P', 'fighter1', 'Fighter'], ['P', 'ship1', 'Small'], ['P', 'ship2', 'Large'], ['P', 'ship3', 'Capital'], ['P', 'ship4', 'Sovereign'], ['P', 'carrier1', 'Carrier'], ['P', 'role1', 'Gunboat'], ['P', 'role2', 'Gunship'], ['P', 'role3', 'Frigate'], ['P', 'role4', 'Missile ship'], ['P', 'role5', 'Cruiser'], ['P', 'role6', 'Freighter'], ['P', 'role7', 'Home ship'], ['P', 'role8', 'Siege ship'], ['P', 'role9', 'Salvage ship'], ['P', 'role10', 'Sovereign'], ['P', 'role13', 'Probe'], ['P', 'craft1', 'Crew shuttle'], ['P', 'craft3', 'Tug'], ['P', 'craft4', 'Cargo tender'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig'], ['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony']],
+};
+// ---------- the catalog: every model of a faction, by size, then type, then variant
+export const SHELVES = { ship: ['Craft', 'Small', 'Large', 'Capital', 'Sovereign'], struct: ['Small', 'Medium', 'Large', 'Huge'] };
+const KIND = { // key -> [size, type]. ship1..4 and the roles are the two older series; a line in OTHER wins
+  ship1: ['Small', 'Patrol ship'], ship2: ['Large', 'Cruiser'], ship3: ['Capital', 'Flagship'], ship4: ['Sovereign', 'Sovereign'],
+  role1: ['Small', 'Gunboat'], role2: ['Small', 'Gunship'], role3: ['Small', 'Frigate'], role4: ['Large', 'Missile ship'], role5: ['Large', 'Cruiser'], role6: ['Large', 'Freighter'], role7: ['Capital', 'Carrier'], role8: ['Capital', 'Siege ship'], role9: ['Large', 'Salvage ship'], role10: ['Sovereign', 'Sovereign'],
+  fighter1: ['Craft', 'Fighter'], fighter2: ['Craft', 'Fighter'], drone1: ['Craft', 'Drones'], role11: ['Craft', 'Drones'], role13: ['Craft', 'Probe'], craft1: ['Craft', 'Shuttle'], craft2: ['Craft', 'Mining ship'], craft3: ['Craft', 'Tug'], craft4: ['Craft', 'Cargo tender'], rig1: ['Craft', 'Mining suit'], rig2: ['Craft', 'Boarding suit'], role12: ['Craft', 'Mining suit'], carrier1: ['Large', 'Carrier'], taker1: ['Craft', 'Boarding ship'],
+  station1: ['Small', 'Outpost'], station2: ['Medium', 'Base'], station3: ['Large', 'City'], colony1: ['Huge', 'Capital colony'], colony2: ['Huge', 'Colony'], colony3: ['Huge', 'Colony under construction'],
+  yard1: ['Small', 'Shipyard'], yard2: ['Medium', 'Shipyard'], yard3: ['Large', 'Shipyard'], yard4: ['Huge', 'Shipyard'], yard5: ['Small', 'Shipyard'], yard6: ['Medium', 'Shipyard'], yard7: ['Large', 'Shipyard'], yard8: ['Huge', 'Shipyard'], def5: ['Medium', 'Defense'], def1: ['Medium', 'Defense'], def2: ['Medium', 'Defense'], def3: ['Medium', 'Defense'], def4: ['Medium', 'Defense'],
+};
+const OTHER = {
+  'asi-R-role1': ['Small', 'Suicide ship'], 'asi-R-role3': ['Small', 'Scout'], 'asi-R-role15': ['Large', 'Electronic warfare'], 'asi-A-carrier1': ['Capital', 'Carrier'], 'asi-R-role12': ['Craft', 'Mining body'], 'asi-R-role14': ['Craft', 'Boarding body'],
+  'spc-A-ship1': ['Small', 'Salvage ship'], 'spc-B-ship1': ['Small', 'Trader'], 'spc-P-ship1': ['Small', 'Trader'], 'spc-A-ship2': ['Large', 'Freighter'], 'spc-B-ship2': ['Large', 'Freighter'], 'spc-P-ship2': ['Large', 'Freighter'], 'spc-A-ship3': ['Capital', 'Clan ship'], 'spc-B-ship3': ['Capital', 'Clan ship'], 'spc-P-ship3': ['Capital', 'Clan ship'],
+  'exu-A-ship3': ['Capital', 'Carrier'], 'exu-C-ship3': ['Capital', 'Siege ship'], 'exu-P-role11': ['Craft', 'Attack boats'], 'exu-P-ship5': ['Sovereign', 'Sovereign'], 'exu-P-carrier1': ['Large', 'Carrier'],
+  'uic-D-def1': ['Large', 'Defense'], 'gfd-D-def1': ['Large', 'Defense'], 'gfd-D-def2': ['Large', 'Defense'], 'spc-D-def2': ['Large', 'Defense'], 'spc-D-def3': ['Large', 'Defense'], 'uic-A-ship3': ['Large', 'Freighter'], 'uic-B-ship2': ['Large', 'Freighter'], 'uic-B-ship3': ['Large', 'Freighter'], 'uic-R-role11': ['Craft', 'Remote probes'],
+  'nmb-P-ship3': ['Sovereign', 'Sovereign'], 'nmb-P-ship4': ['Capital', 'Flagship'], 'nmb-P-carrier1': ['Small', 'Carrier'],
+  'gfd-B-carrier1': ['Capital', 'Carrier'], 'cng-C-carrier1': ['Capital', 'Carrier'], 'mma-P-carrier1': ['Capital', 'Carrier'],
+  'mma-P-ship5': ['Small', 'Patrol ship'], 'mma-P-ship6': ['Large', 'Cruiser'], 'mma-P-ship7': ['Capital', 'Flagship'], 'mma-P-ship8': ['Sovereign', 'Sovereign'],
+  'cng-O-ship5': ['Large', 'Cruiser'], 'cng-O-carrier1': ['Capital', 'Carrier'], 'cng-O-role2': ['Small', 'Radiation ship'], 'cng-O-role6': ['Large', 'Tender'], 'cng-O-role9': ['Large', 'Boarding ship'], 'cng-O-craft1': ['Craft', 'Guest shuttle'],
+  'cng-C-ship1': ['Large', 'Cruiser'], 'cng-R-role2': ['Small', 'Radiation ship'], 'cng-R-role6': ['Large', 'Tender'], 'cng-R-role9': ['Large', 'Boarding ship'], 'cng-R-craft1': ['Craft', 'Guest shuttle'],
+  'cng-P-station1': ['Huge', 'Shipyard and station'], 'spc-P-role7': ['Capital', 'Home ship'], 'cng-P-station2': ['Large', 'Station'], 'cng-P-station3': ['Large', 'Station'], 'cng-P-station4': ['Small', 'Outpost'],
+};
+export const ARCHIVE = { nmb: /^([ABR](ship|craft|role)|Yyard[1-4]|Ddef[1-4])/, mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships, yards and forts that the owner took off the page. The models stay in their files
+// Ships that went to another faction: the pick of the new key starts as the pick of the old one. The white ships of No More Beyond belong to the UIC now
+export const wasKey = (k) => (/^fleet2-uic-[ABR]-(ship|craft|role)/.test(k) ? k.replace('-uic-', '-nmb-') : '');
+export const NEW_ONLY = ['cng', 'asi', 'dem']; // a faction that has only new designs
+const seq = (set, key, n) => Array.from({ length: n }, (_, i) => [set, `${key}${i + 1}`]), shelf = {};
+// [{ set, key, sec: ship | struct, size, type, fresh, no: number of the variant in its type }], the new designs first
+export function catalog(f) { if (shelf[f]) return shelf[f]; const fresh = (NEWS[f] || []).map(([s, k]) => [s, k, 1]), have = new Set(fresh.map((q) => `${q[0]}${q[1]}`)), w = WORKS[f] || {};
+  const old = NEW_ONLY.includes(f) ? [] : [...['A', 'B'].flatMap((s) => [...seq(s, 'ship', 4), ...seq(s, 'craft', 3), ...seq(s, 'station', 3)]), ...(w.more ? [['C', 'ship3']] : []), ...seq('R', 'role', f === 'xft' ? 10 : 13), ...seq('K', 'colony', f === 'xft' ? 0 : 3), ...seq('Y', 'yard', w.yard || 0), ...seq('D', 'def', w.def || 0)];
+  const rank = Object.values(KIND).concat(Object.values(OTHER)).map((q) => q[1]), n = {}, list = [...fresh, ...old.filter(([s, k]) => !have.has(s + k) && !ARCHIVE[f]?.test(s + k))].map(([set, key, isNew]) => { const [size, type] = OTHER[`${f}-${set}-${key}`] || KIND[key], sec = /^(station|colony|yard|def)/.test(key) ? 'struct' : 'ship'; return { set, key, sec, size, type: f === 'xft' ? 'Form' : type, fresh: !!isNew }; });
+  list.sort((a, b) => (a.sec > b.sec) - (a.sec < b.sec) || SHELVES[a.sec].indexOf(a.size) - SHELVES[b.sec].indexOf(b.size) || rank.indexOf(a.type) - rank.indexOf(b.type)); for (const q of list) { const k = q.sec + q.size + q.type; q.no = n[k] = (n[k] || 0) + 1; } return shelf[f] = list; }
 export const DIRECTIONS = [
   ['c', 'Cold Frontier', 'Lonely, quiet, real'],
   ['l', 'Line of Battle', 'Heavy naval power'],
   ['a', 'The Aberrant', 'Alien dread'],
 ];
-export const IDEAS = {
-  c1: ['Long Haul', 'The crew lives far from everything that is hot.'],
-  c2: ['Behind the Shield', 'A sacrificial face takes the dust; the ship hides behind it.'],
-  c3: ['Wheelhouse', 'Gravity is a machine that turns, and people live in it.'],
-  l1: ['Broadside', 'Slabs, belts and rows of guns.'],
-  l2: ['Spinal Lance', 'The gun came first; the ship is built round it.'],
-  l3: ['Citadel', 'A tower or a fortress under way.'],
-  a1: ['Ribcage', 'An open skeleton round something that glows.'],
-  a2: ['Absence', 'A black shape with a piece missing.'],
-  a3: ['Bloom', 'One part repeated until it becomes a ship.'],
-};
 export const CUES = [
-  ['perihelion', 'Perihelion', 'Track from the first game'], ['the-long-fall', 'The Long Fall', 'Track from the first game'],
-  ['no-more-beyond', 'No More Beyond', 'Track from the first game'], ['syzygy', 'Syzygy', 'Track from the first game'],
+  ['last-beacon', 'Last Beacon', 'New: main menu and the edge of the map'],
+  ['knife-range', 'Knife Range', 'New: a duel'],
+  ['every-engine-lit', 'Every Engine Lit', 'New: the great fight'],
+  ['no-carrier', 'No Carrier', 'New: after a loss'],
+  ['theme-union', 'Extrasolar Union', 'New: faction theme'],
+  ['theme-federation', 'Golden Federation', 'New: faction theme'],
+  ['theme-navy', 'Jovian Systems Navy', 'New: faction theme'],
+  ['theme-corporation', 'No More Beyond Corporation', 'New: faction theme'],
+  ['theme-spacers', 'Spacers Guild', 'New: faction theme'],
+  ['theme-reach', 'Perdition’s Reach', 'New: made again after your No'],
+  ['theme-congress', 'The Congress', 'New: faction theme'],
+  ['theme-uic', 'Ultramarine Interstellar Combine', 'New: faction theme'],
+  ['theme-asi', 'Aggregate Super Intelligence', 'New: faction theme'],
+  ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
+  ['battle-two-factions', 'Battle of two factions', 'New: you hear who fights. Full tracks, then the layers that the game mixes'],
+  ['battle-uic', 'Ultramarine, Provoked', 'New: combat, the Combine'],
+  ['battle-asi', 'Optimal Strike', 'New: combat, the ASI'],
+  ['scene-gate', 'Precursor gate', 'New: scene, with three loops'],
+  ['scene-capital', 'Capital', 'New: scene'],
+  ['scene-boarding', 'Boarding', 'New: scene'],
+  ['scene-hiding', 'Hiding', 'New: scene, with three layers to add'],
   ['exploration', 'Exploration', 'New'], ['turn-planning', 'Turn planning', 'New: time has stopped'],
   ['fleet-battle', 'Fleet battle', 'New: combat'], ['xenoform', 'Xenoform encounter', 'New: dread'],
 ];
 export const DIR_SLUG = { 'cold-frontier': 'c', 'line-of-battle': 'l', 'the-aberrant': 'a' };
-// My view of AG's 20 elements: [group, element, verdict, what I would do]. Checked by running both files and reading their code.
-export const TAKE = [
-  ['Units', 'Ships', 'Rebuild', 'You were right. Four of the five factions use one hull at three sizes: ×0.78, ×1.04 and ×1.48. NMB has 676 triangles at every size. Only the Xenoforms add parts.'],
-  ['Units', 'Stations', 'Rebuild', 'One mast with a ring, recoloured per faction. They should be places: a yard, a customs house, a town. In my test they also looked see-through.'],
-  ['Units', 'Modules on the hull', 'Keep the idea', 'Eight real parts that fire, burn and break off is the best idea in the file. The parts are too small to read in a fight.'],
-  ['Combat', 'Camera', 'Keep the idea', 'Cutting from the gun bay to the shot to the impact works. The wide shot leaves most of the screen empty.'],
-  ['Combat', 'Railguns', 'Rework', 'A bright streak. The weight is missing: recoil, a long silent wait, then metal coming off the target.'],
-  ['Combat', 'Lasers', 'Rework', 'Four coloured beams read as neon. In a vacuum you would see only the lens and the metal that boils where it lands.'],
-  ['Combat', 'Missiles', 'Rework', 'The salvo reads well. Give each missile a burn, a coast and a last turn, and let point defence answer it.'],
-  ['Combat', 'Shields', 'Rebuild', 'An egg of hexagons, always on, hides the ship. Show a shield only where and when something hits it.'],
-  ['Combat', 'Damage', 'Keep and extend', 'Parts break off cleanly. You asked for slow and physical, so add bent frames, leaking air, fires that die, and wrecks that stay.'],
-  ['Combat', 'Folder Drive breach', 'Rebuild', 'It fills the screen with white, so you see nothing. The rare huge event should bend the view, go quiet and leave a hole.'],
-  ['World', 'Folder Gates', 'Rebuild', 'A tilted ring with blue jets is a familiar film gate. You want old, huge, still and wrong, so nothing should light up to welcome you.'],
-  ['World', 'Planets and moons', 'Keep and improve', 'The scale beside the drydock is the strongest image in either file. The gas giant bands need weather.'],
-  ['World', 'The hex plane', 'Keep', 'The angled grid under real bodies does what you asked. Thinner lines near the ship would help.'],
-  ['World', 'System map', 'Keep the layout', 'Orbits, a list and a detail panel are clear. It could be any star; Westerlund 1 should glare.'],
-  ['World', 'Nebula and stars', 'Rework', 'The same brown and blue cloud is behind everything, so no place has its own sky.'],
-  ['Interface', 'Title screen', 'Rework', 'The opening text is good. Two of the four big buttons are locked, and the picture says nothing about the game.'],
-  ['Interface', 'Flight display', 'Rework', 'Small spaced capitals and many boxes. You asked for a quiet instrument panel that shows detail when you select something.'],
-  ['Interface', 'Dock and ship menus', 'Rework', 'Hexagon buttons take the space that prices and choices need. Large parts of the panel are empty.'],
-  ['Sound', 'Music', 'Replace', 'Drone and pulse with no tune and no change. Your four tracks have real melodies, so I built on those.'],
-  ['Sound', 'Sound effects', 'Replace', 'Short synth blips with no weight, room or distance.'],
-];
-// the size of each role, for the label in the grid
-export const ROLE_SIZE = ['small', 'small', 'small', 'large', 'large', 'large', 'capital', 'capital', 'large', '', '', ''];
+// Taken off the page: the Maintainer's No of 2026-12-22. The first part of the key, then the last parts
+export const OUT = new Set(Object.entries({
+  'music-perihelion': 'a c',
+  'music-syzygy': 'a',
+  'music-fleet-battle': 'a',
+  'sfx-laser-beam': 'B1',
+  'sfx-missile-launch': 'A2',
+  'el-shields': 'c3 c1',
+  'el-modules': 'a2',
+  'el-blasts': 'a3',
+  'el-camera': 'a3',
+  'el-hub': 'c1 c3',
+  'el-dock': 'c3 l1 c2 a2 l3',
+  'el-map': 'l1',
+  'el-gates': 'a1 a2 a3 c1 c3 l1 l2 l3',
+  'el-gravity': 'a2',
+  'el-scales': 'c2',
+  'el-hold': 'a3',
+  'el-smash': 'c3 l3',
+  'el-board': 'c1',
+}).flatMap(([k, v]) => v.split(' ').map((x) => `${k}-${x}`)));
+// Made again after a pick: a pick older than this time is about the version before, so the page does not show it. The database keeps it
+export const AGAIN = Object.fromEntries([['el-gates-l1 el-gates-l2 el-gates-l3 el-gates-c3 el-gates-a3', 1797952421000], ['el-map-a1 el-map-a3 el-map-c2 el-map-c3 el-map-l2 el-hex-c1 el-hex-c2', 1797961814000], ['fleet2-spc-A-ship1 fleet2-spc-A-ship4 fleet2-spc-R-role12 fleet2-spc-A-craft3 fleet2-exu-R-role12 fleet2-exu-A-craft3 fleet2-jsn-R-role12 fleet2-jsn-A-craft3 fleet2-nmb-A-craft3 fleet2-gfd-A-craft3 fleet2-mma-R-role12', 1797962687180], ['el-gates-c1 el-gates-c2 el-gates-a1 el-gates-a2', 1797966547523], ['el-disable-a1 el-disable-c2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3 fleet2-exu-Y-yard1', 1797968529015], ['sfx-xenoform-attack-A2 sfx-xenoform-attack-B2 sfx-ship-death-A2 sfx-ship-death-B2 sfx-autocannon-burst-A1 sfx-autocannon-burst-B1 sfx-autocannon-burst-A3 sfx-autocannon-burst-B3', 1797971050343], ['el-gravity-a3 el-gravity-c1 el-gravity-c3 el-gravity-l1 el-gravity-l3 el-blasts-c3 el-blasts-l2', 1797972426838], ['fleet2-exu-A-ship1 fleet2-exu-A-ship2 fleet2-exu-A-ship3 fleet2-exu-A-ship4 fleet2-gfd-A-ship1 fleet2-gfd-A-ship2 fleet2-gfd-A-ship3 fleet2-gfd-A-ship4 fleet2-exu-R-role2', 1797974077346], ['el-scales-l1 el-scales-l2 el-scales-l3 el-disable-a1 el-disable-c2 el-disable-l2 el-disable-l3 el-smash-l1 el-board-a2 el-board-a3', 1797975076331], ['el-dock-c1 el-dock-l2 fleet2-spc-K-colony1 fleet2-spc-K-colony2 fleet2-exu-C-more1', 1797975680336], ['fleet2-nmb-P-ship1 fleet2-nmb-P-ship3', 1797977297000], ['el-map-l1 el-map-l3 el-map-c1 el-hub-a2 el-hub-c2 el-hex-l3 el-sky-a2 el-sky-a3 el-sky-c3 el-planets-a3 el-planets-l3', 1797978065000], ['fleet2-cng-A-ship1 fleet2-cng-A-ship2 fleet2-cng-A-ship3 fleet2-cng-A-ship4 fleet2-cng-C-ship1', 1797978435000], ['fleet2-gfd-A-ship4 fleet2-gfd-B-ship1 fleet2-gfd-B-ship2 fleet2-gfd-B-ship3 fleet2-gfd-B-ship4 fleet2-jsn-P-ship2 fleet2-jsn-P-ship3 fleet2-jsn-P-ship4 el-planets-c1 el-planets-l1', 1797979460856], ['music-theme-reach-full fleet2-gfd-A-ship1 fleet2-gfd-A-ship2 fleet2-gfd-A-ship3 fleet2-exu-P-role9', 1797981246474], ['fleet2-cng-P-station1 fleet2-nmb-P-fighter1 fleet2-nmb-P-ship2 fleet2-nmb-P-ship4 fleet2-spc-P-fighter1 fleet2-jsn-P-fighter1', 1797982900000], ['fleet2-gfd-R-role1 fleet2-gfd-R-role2 fleet2-gfd-R-role6 fleet2-gfd-R-role7 fleet2-gfd-R-role9 fleet2-gfd-R-role13 fleet2-gfd-A-craft1 fleet2-gfd-A-craft2 fleet2-gfd-A-craft3 fleet2-gfd-B-craft1 fleet2-gfd-B-craft2 fleet2-gfd-B-craft3', 1797983500000], ['el-modules-a3 el-shields-a3 el-shields-c2', 1797983700000], ['fleet2-cng-P-station1 fleet2-cng-P-station3 fleet2-spc-P-ship1 fleet2-spc-P-ship2 fleet2-spc-P-ship3 fleet2-spc-P-fighter1 fleet2-mma-P-craft2', 1797985000000], ['fleet2-cng-A-ship1 fleet2-cng-A-ship2 fleet2-cng-A-ship3 fleet2-cng-A-ship4 fleet2-cng-C-ship1 fleet2-cng-C-carrier1 fleet2-cng-C-fighter1 fleet2-cng-R-role2 fleet2-cng-R-role6 fleet2-cng-R-role8 fleet2-cng-R-role9 fleet2-cng-R-role11 fleet2-cng-R-role13 fleet2-cng-R-craft1 fleet2-cng-R-craft2 fleet2-cng-R-craft3 fleet2-gfd-A-ship1 fleet2-gfd-A-ship2 fleet2-gfd-A-ship3 fleet2-gfd-A-ship4 fleet2-gfd-B-ship1 fleet2-gfd-B-ship2 fleet2-gfd-B-ship3 fleet2-gfd-B-ship4 fleet2-gfd-B-carrier1 fleet2-gfd-B-fighter1 fleet2-gfd-B-fighter2 fleet2-gfd-A-craft1 fleet2-gfd-A-craft2 fleet2-gfd-A-craft3 fleet2-gfd-B-craft1 fleet2-gfd-B-craft2 fleet2-gfd-B-craft3 fleet2-gfd-R-role1 fleet2-gfd-R-role2 fleet2-gfd-R-role3 fleet2-gfd-R-role4 fleet2-gfd-R-role5 fleet2-gfd-R-role6 fleet2-gfd-R-role7 fleet2-gfd-R-role8 fleet2-gfd-R-role9 fleet2-gfd-R-role10 fleet2-gfd-R-role11 fleet2-gfd-R-role13 el-menu-c1 el-menu-l1 el-menu-a1 el-menu-c2 el-menu-l2 el-menu-a2 el-menu-c3 el-menu-l3 el-menu-a3 el-research-c1 el-research-l1 el-research-a1 el-map-c1 el-map-l1 el-map-a1 el-map-c2 el-map-l2 el-map-a2 el-map-c3 el-map-l3 el-map-a3 el-hub-a1 el-combat-c2 el-flight-c1 el-flight-a3 el-dock-a1', 1797986984412], ['fleet2-cng-P-station1 fleet2-cng-P-station2 fleet2-cng-P-station3 fleet2-cng-P-station4 fleet2-cng-K-colony1 fleet2-cng-K-colony2 fleet2-cng-K-colony3', 1797993600000], ['el-board-a3 el-combat-a3 el-combat-c3 el-combat-l1 el-combat-l3 el-flight-a1 el-flight-a2 el-flight-a3 el-flight-c1 el-flight-c2 el-flight-c3 el-flight-l1 el-flight-l2 el-flight-l3 el-hex-a1 el-hex-a2 el-hex-a3 el-hex-c1 el-hex-c2 el-hex-c3 el-hex-l1 el-hex-l2 el-hex-l3 el-map-a1 el-map-a2 el-map-a3 el-map-c1 el-map-c2 el-map-c3 el-map-l1 el-map-l2 el-map-l3 el-raid-a1 el-raid-a2 el-raid-a3 el-raid-l1 el-raid-l3', 1797995974332], ['fleet2-exu-P-craft3 fleet2-nmb-P-craft3 fleet2-gfd-A-craft3 fleet2-gfd-B-craft3 fleet2-jsn-A-craft3 fleet2-jsn-B-craft2 fleet2-jsn-B-craft3 fleet2-mma-P-craft2 fleet2-mma-P-craft3 fleet2-spc-P-craft3 fleet2-spc-A-craft2 fleet2-spc-A-craft3 fleet2-spc-B-craft2 fleet2-spc-B-craft3 fleet2-uic-A-craft2 fleet2-uic-A-craft3 fleet2-uic-B-craft2 fleet2-uic-B-craft3 fleet2-gfd-R-role1 fleet2-gfd-R-role2 fleet2-gfd-R-role3 fleet2-gfd-R-role5 fleet2-gfd-R-role7 fleet2-gfd-R-role8 fleet2-gfd-R-role10', 1797996924418], ['el-combat-c1 el-combat-a1 el-flight-l1 el-flight-l3 el-hex-l1 el-hex-c2 el-hex-c3 el-map-c1 el-map-l1 el-map-a1 el-map-c2 el-map-l2 el-map-a2 el-map-c3 el-map-l3 el-map-a3', 1797997025773], ['el-combat-a2 el-build-l1 el-build-a1 el-build-c1 el-menu-l2 el-map-c1 el-map-l1 el-map-a1 el-map-c2 el-map-l2 el-map-a2 el-map-c3 el-map-l3 el-map-a3', 1797997368885], ['el-map-c1 el-map-a1 el-map-c2 el-map-l2 el-map-a2 el-map-c3 el-map-l3 el-map-a3 el-fleet-l1 el-research-c1 el-menu-a3 fleet2-cng-P-station1 fleet2-cng-P-station2 fleet2-cng-P-station3 fleet2-cng-P-station4', 1797998195514], ['el-combat-c1 el-combat-l1 el-combat-a1 el-combat-c2 el-combat-l2 el-combat-a2 el-combat-c3 el-combat-l3 el-combat-a3 el-map-a2', 1797999535768], ['el-combat-c1 el-combat-c2 el-combat-c3 el-combat-l3 el-combat-a2 el-choice-l1 el-fleet-l1 el-flight-c1 el-flight-c2 el-flight-l1 el-flight-a1 el-flight-a2 el-hex-c1 el-hex-c2 el-hex-c3 el-hex-l3 el-hex-a1 el-hex-a2 el-hex-a3 el-map-c1 el-map-c3 el-map-a3 el-menu-c1 el-menu-c2 el-menu-a1 el-menu-a2 el-menu-a3', 1798000455453], ['fleet2-mma-P-craft2 fleet2-jsn-A-craft2 fleet2-jsn-R-role9 fleet2-nmb-P-role2 el-mining-l3 el-capital-c1 el-capital-l1 el-capital-a1 el-board-c3 el-board-a2', 1798002254879], ['fleet2-gfd-A-ship1 fleet2-gfd-A-ship2 fleet2-gfd-A-ship3 fleet2-gfd-A-ship4 fleet2-gfd-B-ship1 fleet2-gfd-B-ship2 fleet2-gfd-B-ship3 fleet2-gfd-B-ship4 fleet2-gfd-B-carrier1 fleet2-gfd-R-role1 fleet2-gfd-R-role2 fleet2-gfd-R-role3 fleet2-gfd-R-role4 fleet2-gfd-R-role5 fleet2-gfd-R-role6 fleet2-gfd-R-role7 fleet2-gfd-R-role8 fleet2-gfd-R-role13', 1798013352668], ['fleet2-gfd-A-station1 fleet2-gfd-A-station2 fleet2-gfd-A-station3 fleet2-mma-K-colony1 fleet2-mma-K-colony2 fleet2-mma-K-colony3', 1798026544953], ['el-build-c1', 1798063759059], ['el-field-a1', 1798064019886], ['el-gates-c2', 1798064262463], ['el-missiles-a1 el-missiles-c2 el-missiles-c3 el-missiles-l3', 1798064355345], ['el-guns-a1 el-guns-a3', 1798064632195], ['el-scales-c3 el-scales-l2 el-scales-l3 el-scales-c1', 1798064895850], ['el-shields-c2 el-shields-a3 el-capital-c1', 1798065142343], ['el-field-a1 el-missiles-c2 el-scales-c3 el-scales-l3 el-capital-c1', 1798065544546], ['el-planets-a3 el-planets-l1 el-planets-l3 el-planets-a1 el-planets-c1 el-planets-c2', 1798066756565], ['el-wild-c1 el-wild-c2 el-wild-a1 el-wild-l1 el-wild-c3', 1798068141985], ['el-sky-a2 el-sky-a3 el-sky-c3', 1798068686126], ['el-planets-l3 el-planets-c1', 1798070047065], ['el-wild-c1 el-wild-c2 el-wild-a1 el-wild-l1 el-wild-c3', 1798070047325], ['el-gates-c2', 1798070047364], ['el-gates-c2', 1798072360037], ['el-planets-l3', 1798072360322], ['el-wild-c1 el-wild-c2 el-wild-l1', 1798072360646], ['el-gates-c2', 1798075108505], ['el-planets-l3 el-planets-a1 el-planets-c1', 1798075108796], ['el-wild-c1 el-wild-c2 el-wild-a1 el-wild-l1 el-wild-c3', 1798075109124]].flatMap(([l, t]) => l.split(' ').map((k) => [k, t])));
+
+// Groups of the Sounds tab in their order: [group in sfx.json, heading]. A group with no rows does not show
+export const SOUNDS = [['weapons', 'Guns, lasers and missiles'], ['ships', 'Ships explode and break'], ['defenses', 'Shields and defenses'], ['boarding', 'Boarding'], ['world', 'Places and drives'], ['heavy', 'Sounds of the films'], ['interface', 'Interface']];

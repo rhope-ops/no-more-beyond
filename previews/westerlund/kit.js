@@ -1,14 +1,15 @@
 // Westerlund ship kit: a parts library for procedural hulls. 1 unit = 1 metre, +x = bow, +y = up, +z = starboard.
 // A ship is one merged mesh. Each vertex carries colour and `mat` = (roughness, metalness, emission, detail).
-// detail: 0 = plain, 1 = panel lines, 2 = panels + lit windows, 3 = foil/fabric, 4 = grown surface (no panels), 5 = hazard paint.
+// detail: 0 = plain, 1 = panel lines, 2 = panels + lit windows, 3 = foil/fabric, 4 = grown surface (no panels), 5 = hazard paint, 7 = a window with a lit room behind it.
 import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const M = {
-  hull: [0.55, 0.35, 0, 1], win: [0.5, 0.35, 0, 2], bare: [0.38, 0.9, 0, 1], dark: [0.7, 0.5, 0, 1], plain: [0.5, 0.6, 0, 0],
-  glass: [0.06, 0.6, 0, 0], foil: [0.28, 0.95, 0, 3], cloth: [0.9, 0, 0, 3], glow: [1, 0, 1, 0], hot: [0.6, 0.7, 0.12, 0],
+  hull: [0.55, 0.35, 0, 1], box: [.52, .3, 0, 6], win: [0.5, 0.35, 0, 2], bare: [0.38, 0.9, 0, 1], dark: [0.7, 0.5, 0, 1], plain: [0.5, 0.6, 0, 0],
+  glass: [0.06, 0.6, 0, 0], foil: [0.28, 0.95, 0, 3], cloth: [0.9, 0, 0, 3], glow: [1, 0, 1, 0], room: [.12, 0, .6, 7], hot: [0.6, 0.7, 0.12, 0],
   grown: [0.32, 0.55, 0, 4], bone: [0.62, 0.05, 0, 4], mirror: [0.05, 1, 0, 0], void: [1, 0, 0, 0], haz: [0.7, 0.2, 0, 5],
 };
+const pane = (col, mat) => (col === 'window' && mat[2] > .3 && mat[3] === 0 ? M.room : mat); // a window is a room, not a lamp
 const hex = (c) => { if (Array.isArray(c)) return c; const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
 // Unit cross-sections, counter-clockwise seen from the bow; y up, z right.
@@ -42,6 +43,14 @@ export class Kit {
   mirY(fn) { fn(this, 1); this.at(0, 0, 0, () => fn(this, -1), 0, 0, 0, [1, -1, 1]); return this; }         // dorsal + ventral
   radial(n, fn, a0 = 0) { for (let i = 0; i < n; i++) this.at(0, 0, 0, () => fn(this, i), a0 + (i / n) * Math.PI * 2); return this; } // about x
   row(n, x0, x1, fn) { for (let i = 0; i < n; i++) fn(n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), i); return this; }
+  // ---- mouths: the places where shots, missiles, beams and mines leave (read them with mouths.js). kind: rail, spine, laser, beam, cut, guard, cell, tube, bay, mine, tether, gravity
+  // r: radius of the opening. o.d: the way out, +x if not given. o.lid: the number that lid() gave. o.in: how deep the round lies before it goes. o.bore: draws the black hole of the barrel. o.name: the module it belongs to, if that is not the last one that mod() made
+  mouth(kind, x, y, z, r, o = {}) {
+    if (o.bore) this.cyl(x, x + r * .06, r, r, y, z, 'void', M.void, 'oct');
+    const n = this.count = (this.count ?? -1) + 1; if (this.shut?.has(n)) return this; // no free way out: see gun-fit.js
+    (this.mouths ??= []).push({ n, kind, p: V(x, y, z).applyMatrix4(this.m), d: V(...(o.d || [1, 0, 0])).transformDirection(this.m), r: r * Math.cbrt(Math.abs(this.m.determinant())), lid: o.lid ?? null, part: this.cur || null, mod: this.mods?.length ? this.mods.length - 1 : -1, name: o.name, depth: (o.in ?? r * 2) * Math.cbrt(Math.abs(this.m.determinant())) }); return this; }
+  berth(type, out, fn) { fn(this); return this; } // a parked fighter that can fly away. A ship (yard.js) remembers its place
+  lid(o, fn) { fn(this); return null; } // a door over a mouth. A ship (yard.js) can open it, a loose machine only shows it
   // ---- raw triangles
   tri(a, b, c, col, mat, na, nb, nc) {
     const p = [a, b, c].map((q) => q.clone().applyMatrix4(this.m));
@@ -56,6 +65,7 @@ export class Kit {
   // ---- solids
   // loft: sections [x, halfWidth, halfHeight, yCentre, zCentre, twist]; the profile is a key of P or a point list
   loft(secs, prof = 'box', col = 'hull', mat = M.hull, o = {}) {
+    mat = pane(col, mat);
     const pts = typeof prof === 'string' ? P[prof] : prof, n = pts.length, sm = o.smooth ?? SMOOTH.has(prof); col = this.c(col);
     const R = secs.map(([x, w, h, y = 0, z = 0, t = 0]) => pts.map(([a, b]) => { const p = a * w, q = b * h, c = Math.cos(t), s = Math.sin(t); return V(x, y + p * s + q * c, z + p * c - q * s); }));
     const N = sm && R.map((ring, i) => ring.map((p, j) => {
@@ -75,7 +85,7 @@ export class Kit {
   }
   // chamfered box; taper [w, h] scales the bow end, back [w, h] scales the stern end
   box(x, y, z, l, h, w, col = 'hull', mat = M.hull, o = {}) {
-    const b = o.bevel ?? Math.min(l, h, w) * 0.09, [tw, th] = o.taper || [1, 1], [bw, bh] = o.back || [1, 1], q = (s, i) => Math.max(0.01, s - i);
+    const b0 = o.bevel ?? Math.min(l, h, w) * 0.09, b = b0 < .05 ? 0 : b0, [tw, th] = o.taper || [1, 1], [bw, bh] = o.back || [1, 1], q = (s, i) => Math.max(0.01, s - i);
     const c = Math.min(.45, b / Math.max(.01, Math.min(h, w)) * 2), pr = [[1, 1 - c], [1 - c, 1], [c - 1, 1], [-1, 1 - c], [-1, c - 1], [c - 1, -1], [1 - c, -1], [1, c - 1]];
     const W = w / 2, H = h / 2, L = l / 2, dy = o.rise || 0;
     return this.loft([[x - L, q(W * bw, b), q(H * bh, b), y, z], [x - L + b, W * bw, H * bh, y, z], [x + L - b, W * tw, H * th, y + dy, z], [x + L, q(W * tw, b), q(H * th, b), y + dy, z]], pr, col, mat);
@@ -104,7 +114,7 @@ export class Kit {
     return this;
   }
   // plate: polygon [x, z] extruded in y (lies flat); turn it with at()
-  plate(poly, th, col = 'hull', mat = M.hull, y = 0) {
+  plate(poly, th, col = 'hull', mat = M.hull, y = 0) { mat = pane(col, mat);
     let A = 0; poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length]; A += p[0] * q[1] - q[0] * p[1]; });
     const pg = A > 0 ? poly : [...poly].reverse(), c = this.c(col), h = th / 2, sh = new THREE.Shape(pg.map((p) => new THREE.Vector2(...p)));
     for (const f of THREE.ShapeUtils.triangulateShape(sh.getPoints(), [])) { const [a, b, d] = f.map((i) => pg[i]);

@@ -5,7 +5,7 @@ export { THREE };
 export const W = 1920, H = 1080, TAU = Math.PI * 2;
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, span = (t, a, b) => clamp((t - a) / (b - a)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const rng = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-export const FAC = { gfd: ['Golden Federation', '#dcb45c'], exu: ['Extrasolar Union', '#8cc09a'], jsn: ['Jovian Systems Navy', '#6b9ce0'], nmb: ['No More Beyond Corp.', '#e8e6df'], spc: ['Spacers', '#cf8f5a'], mma: ['Perdition’s Reach', '#b58ba6'], xft: ['Xenoforms', '#b184ff'] };
+export const FAC = { gfd: ['Golden Federation', '#dcb45c'], exu: ['Extrasolar Union', '#8cc09a'], jsn: ['Jovian Systems Navy', '#6b9ce0'], nmb: ['No More Beyond Corp.', '#e8e6df'], spc: ['Spacers Guild', '#cf8f5a'], mma: ['Perdition’s Reach', '#b58ba6'], xft: ['Xenoforms', '#b184ff'], uic: ['Ultramarine Interstellar Combine', '#7f8cff'], asi: ['Aggregate Super Intelligence', '#cfd6da'] };
 export const num = (n) => Math.round(n).toLocaleString('en-US');
 
 const css = () => { if (document.getElementById('wch-css')) return; const l = document.createElement('link'); l.id = 'wch-css'; l.rel = 'stylesheet'; l.href = new URL('./show-charts.css', import.meta.url).href; document.head.append(l); };
@@ -37,10 +37,10 @@ export class Labels {
 const T = V();
 export const spot = (cam, p) => { T.copy(p).project(cam); return [(T.x + 1) * W / 2, (1 - T.y) * H / 2, T.z < 1]; };
 export function space(ctx, look, o = {}) {
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(o.fov || 32, 16 / 9, o.near || 4, 3e5); if (look) ctx.sky(scene, look); const L = addLights(scene, 1024); L.sun.castShadow = false; L.sun.position.copy(o.sun || SUN).multiplyScalar(1000); if (o.key != null) L.sun.intensity = o.key; if (o.fill != null) L.fill.intensity = L.back.intensity = o.fill;
-  scene.environmentIntensity = o.env ?? 1; scene.backgroundIntensity = o.dim ?? 1; const bin = [], ships = []; return { scene, cam, L, sun: (o.sun || SUN).clone().normalize(), keep: (...x) => { bin.push(...x); return x[0]; }, ships,
+  const B = o.base, scene = B?.scene || new THREE.Scene(), cam = new THREE.PerspectiveCamera(o.fov || 32, 16 / 9, o.near || 4, 3e5); if (look && !B) ctx.sky(scene, look); const L = addLights(scene, 1024); /* base: a film of the World tab. Its ships go, its sky, its worlds and its light stay */ if (B) { for (const x of scene.children) if (x.isGroup) x.visible = false; scene.remove(L.sun, L.fill, L.back); } L.sun.castShadow = false; L.sun.position.copy(o.sun || SUN).multiplyScalar(1000); if (o.key != null) L.sun.intensity = o.key; if (o.fill != null) L.fill.intensity = L.back.intensity = o.fill;
+  if (!B || o.env != null) scene.environmentIntensity = o.env ?? 1; scene.backgroundIntensity = o.dim ?? 1; const bin = [], ships = []; return { scene, cam, L, sun: (o.sun || SUN).clone().normalize(), keep: (...x) => { bin.push(...x); return x[0]; }, ships,
     async ship(f, l, k, solid) { const s = await ctx.ship(f, l, k), r = { ...s, node: new THREE.Group() }; if (solid) { const m = bake(s); if (m) { r.node.add(m.mesh); bin.push(m.geo); for (const c of flames(s.g)) r.node.add(c); } else r.node.add(s.g); } else r.node.add(s.g); scene.add(r.node); ships.push(r); return r; },
-    turn(dt) { for (const s of ships) if (!s.u.fight) s.u.step(dt, true); }, free() { for (const s of ships) { s.free(); s.node.removeFromParent(); } for (const b of bin) b.dispose?.(); L.sun.dispose(); } };
+    turn(dt) { for (const s of ships) if (!s.u.fight) s.u.step(dt, true); }, free() { for (const s of ships) { s.free(); s.node.removeFromParent(); } for (const b of bin) b.dispose?.(); L.sun.dispose(); B?.dispose(); } };
 }
 const flames = (g) => { const l = []; g.updateMatrixWorld(true); g.traverse((x) => { if (x.isGroup && x.userData.u?.uG) l.push(x); }); return l; };
 // all hull meshes of a ship as one mesh: one draw call. The habitats of a baked ship do not turn
@@ -100,10 +100,10 @@ void main(){vec2 p=vP;for(int i=0;i<3;i++){vec2 d=p-uWell[i].xy;float k=length(d
  if(abs(a0)>abs(a1)&&abs(a0)>abs(a2)){m=abs(a0);nb=vec2(sign(a0),0.);}else if(abs(a1)>abs(a2)){m=abs(a1);nb=vec2(0.,sign(a1));}else{m=abs(a2);nb=vec2(-sign(a2),sign(a2));}
  vec2 fw=fwidth(vP);float px=max(fw.x,fw.y)*.62,e=uS*.8660254-m,far=clamp(1.-px*3.2/uS,0.,1.);far*=far;float fade=1.-smoothstep(uF.z,uF.w,length(vP-uF.xy));
  bool on=abs(c.x)<${HALF - 1}.&&abs(c.y)<${HALF - 1}.;vec4 f=on?at(tA,c):vec4(0.),b=on?at(tB,c):vec4(0.),b2=on?at(tB,c+nb):vec4(0.);
- float ln=smoothstep(px*(uW+.9),px*max(uW-.6,0.),e)*far;if(uDot>.5){float r=length(l),R=uS*(.05+b.g*.6);ln=smoothstep(R+px,R-px,r)*(.4+b.g*2.);}
+ float ln=smoothstep(px*(uW*.5+.8),0.,e)*far*(.55+.45*smoothstep(uS*.62,uS*.10,abs(abs(dot(l,vec2(nb.x+nb.y*.5,nb.y*.8660254)))-m)+length(l)-m));if(uDot>.5){float r=length(l),R=uS*(.05+b.g*.6);ln=smoothstep(R+px,R-px,r)*(.4+b.g*2.);}
  vec3 col=uC*ln*(uG*fade+b.g*1.2*(1.-uDot));float al=clamp(ln*(uG*fade+b.g)*1.5,0.,1.);
- float inn=smoothstep(uS*.8660254,uS*.2,m);col+=f.rgb*f.a*(1.-.35*inn)*(1.-b.b);al=max(al,f.a);
- if(abs(b.r-b2.r)>.002&&b.r>b2.r-.001){float k=smoothstep(px*(uB+.8),px*(uB-.8),e);col=mix(col,f.rgb*1.25+.04,k*b.a);al=max(al,k*b.a);}
+ col*=1.-.55*step(.001,f.a)*(1.-uDot);col+=f.rgb*f.a*(1.-b.b);al=max(al,f.a);
+ if(abs(b.r-b2.r)>.002&&b.r>b2.r-.001){float k=smoothstep(px*(uB*.55+.8),px*max(uB*.55-.8,0.),e),g=exp(-e/(uS*.16))*.34;col+=f.rgb*g*b.a*min(f.a*6.,1.);al=max(al,g*b.a*.5);col=mix(col,f.rgb*1.3+.05,k*b.a);al=max(al,k*b.a);}
  gl_FragColor=vec4(col,al);if(b.b>.5){gl_FragColor=vec4(uC*ln*b.g*1.2+f.rgb*.0,f.a);}if(gl_FragColor.a<.002&&dot(col,col)<1e-6)discard;}` }); this.mat.blending = THREE.CustomBlending; this.mat.blendSrc = THREE.OneFactor; this.mat.blendDst = THREE.OneMinusSrcAlphaFactor;
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.k = new THREE.Color();
   }
@@ -119,4 +119,4 @@ void main(){vec2 p=vP;for(int i=0;i<3;i++){vec2 d=p-uWell[i].xy;float k=length(d
 }
 export const rgb = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 // a film clock that the viewer can set back: the show gives t, a click starts a phase again
-export class Clock { constructor(loop) { this.loop = loop; this.off = 0; this.last = 0; } at(t) { if (t < this.last - .001) this.off = 0; this.last = t; const x = (t - this.off) % this.loop; return x < 0 ? x + this.loop : x; } from(x) { this.off = this.last - x; } }
+export class Clock { constructor(loop) { this.loop = loop; this.off = 0; this.last = 0; } at(t) { if (t < this.last - .001) this.off = 0; this.last = t; const x = (t - this.off) % this.loop; return this.now = x < 0 ? x + this.loop : x; } from(x) { this.off = this.last - x; } }

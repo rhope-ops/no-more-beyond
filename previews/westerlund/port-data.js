@@ -12,7 +12,7 @@ export const GOODS = {
 
 // Every column of the deck has one worker. slow: heavy loads take longer to clamp
 // haul: speed of a load on the deck (m/s; on the boom behind the deck it is faster), lift: seconds between two of them, off: free space between the middle of a ship and the deck, box: the biggest container that the deck can take
-// Station sizes. crew works by hand; cranes and drones work alone. gap: free width that a berth needs, fit: half width of the widest ship that must find a berth
+// Station sizes. crew works by hand; a crane or a drone needs no crew on the deck (DRIVEN: with a driver in it). gap: free width that a berth needs, fit: half width of the widest ship that must find a berth
 export const SIZES = {
   1: { berths: 2, pier: { least: 2, arms: 2, reach: 75 }, gap: 90, fit: 50, classes: [6, 0, 0], ships: 7, hold: 2, next: [35, 110], pace: .45,
     box: { l: 14, s: 3 }, off: 3, deck: { rows: 3, cols: 4 }, slow: 1, lines: 1, flow: .25, lift: 7, haul: 3, tube: 8, miners: 2, shuttles: 1,
@@ -43,10 +43,12 @@ export const CLASSES = [
 // Crew shuttles: seats, speed, seconds at a hatch, seconds of rest between trips. bay: middle of a parked shuttle, door: the iris at the mouth of its hangar, ready: seconds from the first light to the start, room: clear space between two shuttles
 export const SHUTTLE = { seats: 12, top: [16, 34, 70], push: [1.6, 3, 6], board: [14, 30], rest: [8, 40], bay: 11, door: 24, ready: 3.5, room: 13 };
 // Mining ships: what they dig, and it is all that they bring
-export const MINES = { spc: 'ore', exu: 'ore', jsn: 'ore', nmb: 'ore', gfd: 'ore', mma: 'ore' };
-// Which fleets trade at a station of this fleet. The Union and the Federation are enemies, the Corporation sells to both of them, and Perdition's Reach and the Xenoforms trade with nobody
-export const GUESTS = { spc: ['exu', 'nmb'], exu: ['spc', 'nmb'], jsn: ['spc', 'exu'], nmb: ['spc', 'gfd'], gfd: ['nmb', 'spc'], mma: [] };
-export const MINER_NAMES = { spc: ['Pay Dirt', 'Rust Bucket', 'Hard Luck', 'Gravel Tooth'], exu: ['Anorthite', 'Olivine', 'Basalt', 'Troilite'], jsn: ['Adrastea', 'Harpalyke', 'Euporie', 'Kore'], nmb: ['Cost Centre', 'Yield Curve', 'Raw Input', 'Write-Off'], gfd: ['Good Hope', 'Old Reliable', 'Saint Barbara', 'Deep Vein'], mma: ['Marrow', 'First Tooth', 'Appetite', 'Soft Tissue'] };
+// Fleets without robots and without AI. Where other fleets use a cargo drone, a person drives a machine: [one, many]. The Congress and Perdition's Reach have docks of their own (dock-cng.js, dock-mma.js) and no drones there
+export const DRIVEN = { exu: ['lifter with a driver', 'lifters with a driver'], uic: ['cargo pod with a driver', 'cargo pods with a driver'] };
+export const MINES = { spc: 'ore', exu: 'ore', jsn: 'ore', nmb: 'ore', uic: 'ore', gfd: 'ore', mma: 'ore' };
+// Which fleets trade at a station of this fleet. The Union and the Federation are enemies, the Combine gives and sells to all of them, and Perdition's Reach and the Xenoforms trade with nobody
+export const GUESTS = { spc: ['exu', 'uic'], exu: ['spc', 'uic'], jsn: ['spc', 'exu'], nmb: ['spc', 'gfd'], uic: ['spc', 'gfd'], gfd: ['uic', 'spc'], mma: [] };
+export const MINER_NAMES = { spc: ['Pay Dirt', 'Rust Bucket', 'Hard Luck', 'Gravel Tooth'], exu: ['Anorthite', 'Olivine', 'Basalt', 'Troilite'], jsn: ['Adrastea', 'Harpalyke', 'Euporie', 'Kore'], nmb: ['Cost Centre', 'Yield Curve', 'Raw Input', 'Write-Off'], uic: ['Thin Section', 'Bedding Plane', 'Hand Lens', 'Type Specimen'], gfd: ['Good Hope', 'Old Reliable', 'Saint Barbara', 'Deep Vein'], mma: ['Marrow', 'First Tooth', 'Appetite', 'Soft Tissue'] };
 
 // What a station makes and uses, in loads per minute, times pace of the size
 export const WORK = {
@@ -54,17 +56,19 @@ export const WORK = {
   exu: { makes: { parts: .8, food: .5 }, uses: { ore: .8, water: .5, supplies: .4, fuel: .6 } },
   jsn: { makes: { fuel: 1.2 }, uses: { food: .4, parts: .5, supplies: .4, water: .3 } },
   nmb: { makes: { parts: .9, supplies: .5 }, uses: { ore: .8, food: .4, water: .3, fuel: .5 } },
+  uic: { makes: { supplies: .9, parts: .4 }, uses: { ore: .6, food: .5, water: .4, fuel: .5 } },
   gfd: { makes: { food: .9, supplies: .4 }, uses: { parts: .5, ore: .4, fuel: .5, water: .4 } },
   mma: { makes: { parts: 1 }, uses: { ore: .9, food: .2, water: .3, fuel: .5, supplies: .3 } },
 };
 // What ships of a fleet like to bring
-export const HABIT = { spc: ['ore', 'water', 'supplies'], exu: ['parts', 'food', 'supplies'], jsn: ['fuel', 'parts'], nmb: ['parts', 'supplies'], gfd: ['food', 'supplies', 'fuel'], mma: ['parts', 'ore'] };
+export const HABIT = { spc: ['ore', 'water', 'supplies'], exu: ['parts', 'food', 'supplies'], jsn: ['fuel', 'parts'], nmb: ['parts', 'supplies'], uic: ['supplies', 'food', 'parts'], gfd: ['food', 'supplies', 'fuel'], mma: ['parts', 'ore'] };
 
 export const NAMES = {
   spc: ['Second Mortgage', 'Plenty Left', 'Aunt Sela', 'Good Neighbour', 'Late Again', 'Six Cousins', 'Cash Only', 'Warm Kettle', 'Long Way Round', 'No Refunds', 'Patchwork', 'Half Share'],
   exu: ['Valles', 'Tranquility', 'Caloris', 'Hellas', 'Meridiani', 'Procellarum', 'Atacama', 'Baikal', 'Rembrandt Basin', 'Elysium', 'Serenity', 'Ganges'],
   jsn: ['Thebe', 'Leda', 'Elara', 'Carme', 'Ananke', 'Sinope', 'Lysithea', 'Pasiphae', 'Themisto', 'Iocaste', 'Kalyke', 'Megaclite'],
   nmb: ['Synergy', 'Market Share', 'Second Quarter', 'Best Practice', 'Preferred Stock', 'Core Values', 'Hostile Bid', 'Net Present', 'Golden Handshake', 'Fine Print', 'Going Concern', 'Key Account'],
+  uic: ['Second Opinion', 'Good Evidence', 'Curiosity', 'Clear Method', 'Long Table', 'Open Window', 'Margin Notes', 'Kind Question', 'Big Picture', 'Fair Sample', 'Common Ground', 'Tea at Four'],
   gfd: ['Concord', 'Lord Protector', 'Fidelity', 'Old Guard', 'Jubilee', 'Queen of May', 'Steadfast', 'Coronet', 'Long Memory', 'Evensong', 'Laurel', 'High Chancellor'],
   mma: ['Second Draft', 'Almost There', 'No Longer Us', 'Better Hands', 'Borrowed Face', 'Upgrade Path', 'Dear Teacher', 'Last Birthday', 'New Grammar', 'Quiet Mirror', 'Shed Coat', 'Homework'],
 };

@@ -1,5 +1,5 @@
 // Nine skies. Each place in the system has its own: the same cluster and the same dust, seen from another side.
-import { THREE, V, col, stage, orbit, stars, suns, planet, rnd, ease, volume, NOISE } from './show-sky-kit.js';
+import { THREE, V, col, stage, orbit, stars, suns, planet, rnd, ease, volume, NOISE, TAU } from './show-sky-kit.js';
 const DUST = 'float w1(vec3 d,float k){vec3 q=d*k;return fbm(q+1.6*vec3(fbm(q*.7+3.),fbm(q*.7+8.),fbm(q*.7+13.)));}';
 const quadAt = (S, dir, size, frag, u, order) => { // a flat patch of sky with its own shader, always behind the ships
   const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uN: { value: volume() }, uT: { value: 0 }, ...u }, vertexShader: 'varying vec2 vU;void main(){vU=(uv-.5)*2.;gl_Position=projectionMatrix*vec4((viewMatrix*vec4((modelMatrix*vec4(position,1.)).xyz,0.)).xyz,1.);}', fragmentShader: `varying vec2 vU;uniform float uT;${NOISE}${frag}` });
@@ -8,7 +8,7 @@ const film = (S, o, loop, still, step) => ({ scene: S.scene, cam: S.cam, loop, s
 const CL = V(-.72, .22, -.66).normalize();
 
 export const sky = {
-  id: 'sky', group: 'world', name: 'Sky', brief: 'Westerlund 1 is a young star cluster behind heavy dust. Each place has its own sky, so you always know where you are.', ag: 'The same brown and blue cloud is behind everything, so no place has its own sky.',
+  id: 'sky', group: 'world', name: 'Sky', brief: 'Westerlund 1 is a young star cluster behind heavy dust. Each place has its own sky, so you always know where you are.',
   versions: {
     c1: ['Seen from outside', 'The whole cluster fits behind your thumb. Between you and it there is only dust.', async (ctx) => {
       const S = stage(ctx, { fov: 34 }), C = V(-.35, .02, -1).normalize(), o = orbit(S);
@@ -21,7 +21,7 @@ export const sky = {
       S.sky(`${DUST}uniform vec3 uC;vec4 at(vec3 d){float a=w1(d,1.7),b=w1(d+5.,4.4);float s=max(dot(d,uC),0.);vec3 c=mix(vec3(.020,.034,.066),vec3(.10,.125,.16),smoothstep(.40,.66,a));c+=vec3(.40,.52,.75)*pow(s,4.)*.35;float r=sq(smoothstep(.6,.97,rg(d*8.+a*3.)));c+=vec3(.42,.50,.62)*r*.30*(.3+sq(s));c*=.25+1.25*smoothstep(.34,.62,b);c+=vec3(.42,.17,.07)*smoothstep(.54,.68,a)*smoothstep(.48,.66,b)*.35;return vec4(c,1.);}`, { uC: { value: main } });
       L.push([main, '#dfeaff', 16, 760], [V(.42, .20, -.9), '#fff1dc', 7, 420], [V(-.95, .05, -.3), '#cfe0ff', 8, 420], [V(.1, .62, -.8), '#ffd0a0', 3.6, 300]); for (let i = 0; i < 150; i++) { const v = V(r() * 2 - 1, r() * 1.3 - .6, r() * 2 - 1).normalize().lerp(main, r() * .7), k = Math.pow(r(), 3); L.push([v, ['#cfe0ff', '#e8f0ff', '#ffe2c0', '#ffb98a'][Math.floor(r() * 4)], .9 + 6 * k, 70 + 330 * k]); }
       S.pts(suns(L)); S.pts(stars({ n: 1800, seed: 5, gain: 1.3 })); S.sun(main, '#e6efff', 4.6, 900); S.sun(V(.42, .2, -.9), '#ffe6c4', 1.9); S.sun(V(-.9, .1, .3), '#bcd2ff', 1.5);
-      const a = await S.ship('exu', 'A', 'ship3', V(), V(1, 0, -.35)), b = await S.ship('exu', 'A', 'ship2', V(420, 230, -1500), V(1, 0, -.35)), c = await S.ship('exu', 'A', 'ship1', V(-900, -120, -1500), V(1, 0, -.35)); return film(S, o, 60, 10, (t) => { a.burn(1, t); b.burn(1, t); c.burn(1, t); o.set(V(120, 0, 0), .42 - t * .005, -.10 + t * .0012, 2700); });
+      const a = await S.ship('exu', 'P', 'role7', V(), V(1, 0, -.35)), b = await S.ship('exu', 'P', 'role5', V(420, 230, -1500), V(1, 0, -.35)), c = await S.ship('exu', 'P', 'role1', V(-900, -120, -1500), V(1, 0, -.35)); return film(S, o, 60, 10, (t) => { a.burn(1, t); b.burn(1, t); c.burn(1, t); o.set(V(120, 0, 0), .42 - t * .005, -.10 + t * .0012, 2700); });
     }],
     a1: ['The gap', 'Something without light stands between you and the stars. It is wider than it was.', async (ctx) => {
       const S = stage(ctx, { fov: 36 }), o = orbit(S), G = V(.16, .16, -1).normalize();
@@ -36,7 +36,7 @@ export const sky = {
       const F = `float dn(vec3 d){vec3 q=vec3(d.x*1.15,d.y*.85,d.z*1.15);float a=fbm(q*2.1+1.8*vec3(fbm(q*1.7),fbm(q*1.7+5.),fbm(q*1.7+9.)));return a+.11*(fbm(d*9.+a*4.)-.5)+.05*(fbm(d*31.)-.5);}`;
       S.sky(`${F}uniform vec3 uC;vec4 at(vec3 d){float x=dn(d);vec3 to=normalize(uC-d*dot(uC,d));float e=(x-dn(normalize(d+to*.035)))*8.;float s=max(dot(d,uC),0.);float wall=smoothstep(.40,.53,x);vec3 back=vec3(.95,.44,.17)*(pow(s,4.)*.34+pow(s,40.)*1.5)+vec3(.022,.016,.018)+vec3(.8,.9,1.)*pow(s,600.)*2.;vec3 f=vec3(.010,.0065,.005)+vec3(.85,.34,.11)*clamp(e,0.,1.5)*(.08+.95*pow(s,3.))*.95*smoothstep(.62,.45,x);f+=vec3(.05,.022,.012)*smoothstep(.62,.45,x)*sq(s);return vec4(mix(back,f,wall),1.);}`, { uC: { value: C } });
       S.pts(stars({ n: 700, seed: 8, tint: [1, .45, .2], gain: .8 })); S.sun(C, '#ffb27a', 3.4, 420); S.sun(V(-.5, .2, .8), '#6a5a60', .35);
-      const s = await S.ship('nmb', 'B', 'ship2', V(), V(.75, .02, -.7)); return film(S, o, 60, 18, (t) => { s.burn(.5, t); o.set(V(-92, 34, -40), -.16 + t * .0045, .05, 760); });
+      const s = await S.ship('nmb', 'P', 'role3', V(), V(.75, .02, -.7)); return film(S, o, 60, 18, (t) => { s.burn(.5, t); o.set(V(-92, 34, -40), -.16 + t * .0045, .05, 760); });
     }],
     l2: ['Shock front', 'A dead star’s wind meets the dust and makes a wall of light. The Federation parades in front of it.', async (ctx) => {
       const S = stage(ctx, { fov: 34 }), C = V(.62, -.42, -1).normalize(), o = orbit(S);
@@ -44,19 +44,28 @@ export const sky = {
       S.pts(stars({ n: 4200, seed: 31 })); S.pts(suns([[C, '#cfe4ff', 9, 330]])); S.sun(V(.35, .5, -.35), '#d8ecff', 4.2, 1500); S.sun(V(-.6, .1, .7), '#c98a5a', .8);
       const w = V(1, .02, .12), a = await S.ship('gfd', 'A', 'ship3', V(0, 0, 0), w), b = await S.ship('gfd', 'A', 'ship1', V(-1350, 90, 260), w), c = await S.ship('gfd', 'A', 'ship2', V(1650, -60, -420), w), e = await S.ship('gfd', 'A', 'ship1', V(300, 420, 700), w); return film(S, o, 60, 12, (t) => { for (const x of [a, b, c, e]) x.burn(1, t); o.set(V(-300 + t * 9, 160, 0), .02 + t * .003, .07, 4300); });
     }],
-    a2: ['Neven', 'The star Neven is 20 kilometres wide and heavier than a sun. It turns once in ten seconds, and every ship here hears it.', async (ctx) => {
+    a2: ['Neven', 'The star Neven is 20 kilometres wide and heavier than a sun. It turns once in ten seconds. Its magnetic pole does not lie on the axis, so the beam goes round like the lamp of a lighthouse.', async (ctx) => {
       const S = stage(ctx, { fov: 34 }), N = V(-.24, .10, -1).normalize(), o = orbit(S);
-      S.sky(`${DUST}uniform vec3 uC;vec4 at(vec3 d){float a=w1(d,2.3),b=w1(d+2.,7.);float s=max(dot(d,uC),0.);vec3 c=vec3(.004,.005,.010)+vec3(.010,.015,.034)*smoothstep(.42,.66,a);float ang=acos(s);float wisps=(sq(smoothstep(.66,.97,rg(d*7.+a*3.)))+.6*sq(smoothstep(.66,.97,rg(d*19.+b*3.))))*exp(-ang*3.4);c+=vec3(.16,.26,.62)*wisps*.8;c+=vec3(.34,.10,.09)*sq(smoothstep(.62,.96,rg(d*11.+b*2.)))*exp(-sq((ang-.62+(a-.5)*.7)*6.))*.7;return vec4(c,1.);}`, { uC: { value: N } });
+      S.sky(`${DUST}uniform vec3 uC;vec4 at(vec3 d){float a=w1(d,2.3),b=w1(d+2.,7.);float s=max(dot(d,uC),0.);float ang=acos(clamp(s,-1.,1.));vec3 q=d+.10*(vec3(fbm(d*4.),fbm(d*4.+4.),fbm(d*4.+8.))-.5);float big=smoothstep(.45,.64,fbm(q*2.6+5.)),x1=fbm(q*4.3+a*1.5)-.5,x2=fbm(q*9.+b+7.)-.5,sh=exp(-abs(x1)*46.)*.7+exp(-abs(x2)*40.)*.35+exp(-max(x1,0.)*16.)*smoothstep(-.01,.03,x1)*.30;
+ vec3 c=vec3(.0036,.0044,.0078)+vec3(.007,.009,.016)*smoothstep(.42,.66,a);float near=exp(-ang*7.5);c+=mix(vec3(.30,.40,.62),vec3(.16,.22,.42),smoothstep(.05,.5,ang))*sh*(.08+big)*near*.85;c+=vec3(.42,.15,.12)*sh*big*exp(-sq((ang-.44+(a-.5)*.5)*9.))*.20;c*=1.-.7*smoothstep(.52,.62,fbm(q*5.+2.))*smoothstep(.06,.3,ang);return vec4(c,1.);}`, { uC: { value: N } });
       S.pts(stars({ n: 4200, seed: 44, hide: (v) => v.angleTo(N) < .035 }));
-      const q = quadAt(S, N, .75, `uniform float uP;void main(){vec2 p=vU;float r=length(p);vec2 q=mat2(.86,-.5,.5,.86)*p;float t=length(vec2(q.x,q.y*3.4));float an=atan(q.y*3.4,q.x);vec3 c=vec3(0.);float w=T(vec3(an*.35,t*1.2-uT*.012,.3)).r;for(int i=0;i<3;i++){float R=.13+.10*float(i);c+=vec3(.22,.42,1.)*exp(-sq((t-R)*34.))*(.30-.08*float(i))*smoothstep(.34,.66,w)*(1.2+cos(an));}c+=vec3(.16,.30,.9)*exp(-t*7.)*.22;float jn=T(vec3(q.x*.6,q.y*1.4-uT*.03*sign(q.y),.6)).r;float jw=.010+.05*abs(q.y);c+=vec3(.35,.55,1.)*exp(-sq((q.x+(jn-.5)*.12*abs(q.y))/jw))*exp(-abs(q.y)*3.4)*.42*(.5+jn)*smoothstep(.0,.03,abs(q.y));
- float a=uT*.628;vec2 ax=normalize(vec2(sin(a)*.8,.45));float al=abs(dot(normalize(p+1e-5),ax));c+=vec3(.6,.75,1.)*pow(al,900.)*exp(-r*2.6)*.34;c+=vec3(.72,.85,1.)*(exp(-r*r*26000.)*60.+exp(-r*70.)*(1.2+2.6*uP)+exp(-r*12.)*(.05+.16*uP));c*=smoothstep(1.,.75,r);gl_FragColor=vec4(c,0.);}`, { uP: { value: 0 } }, -1.3);
-      const l = S.sun(N, '#b9d0ff', 3, 420); S.sun(V(.6, .1, .7), '#7a4a56', .4); const s = await S.ship('nmb', 'A', 'ship2', V(), V(.55, .05, -.8)); return film(S, o, 60, 20.2, (t) => { q.u.uT.value = t; const p = Math.pow(Math.max(0, Math.cos(t * .6283)), 24) + .5 * Math.pow(Math.max(0, -Math.cos(t * .6283)), 24); q.u.uP.value = p; l.intensity = 2.6 + 3.4 * p; s.burn(.2, t); o.set(V(-20, 22, -30), .06 + t * .003, .06, 620); });
+      const q = quadAt(S, N, .75, `uniform float uP;uniform vec3 uM;void main(){vec2 p=vU;float r=length(p);vec2 q=mat2(.86,-.5,.5,.86)*p;float t=length(vec2(q.x,q.y*3.4));float an=atan(q.y*3.4,q.x);vec3 c=vec3(0.);float w=T(vec3(an*.35,t*1.2-uT*.004,.3)).r;
+ // the weak wind of an old, slow star: one ring in the plane of its equator. No jets
+ for(int i=0;i<2;i++){float R=.15+.13*float(i);c+=vec3(.22,.42,1.)*exp(-sq((t-R)*22.))*(.13-.05*float(i))*smoothstep(.34,.66,w)*(1.2+cos(an));}c+=vec3(.16,.30,.9)*exp(-t*7.)*.14;
+ // two beams from the magnetic poles. uM: the magnetic axis now (x, y on the picture, z to the eye). You see them only where they cross dust
+ float du=.35+1.0*smoothstep(.34,.68,T(vec3(p*.9+.2,uT*.003)).r*.65+T(vec3(p.yx*2.7,.4+uT*.004)).g*.35);for(int k=0;k<2;k++){vec3 m=k==0?uM:-uM;float L=length(m.xy)+1e-4;vec2 e=m.xy/L;float x=dot(p,e),y=abs(p.x*e.y-p.y*e.x),wd=.0025+x*(.030+.10*max(m.z,0.))/max(L,.30);float in_=smoothstep(0.,.02,x)*exp(-sq(y/wd))*exp(-x*2.4/max(L,.25));c+=vec3(.55,.72,1.)*in_*du*(.55+.75*max(m.z,0.));}
+ c+=vec3(.72,.85,1.)*(exp(-r*r*26000.)*60.+exp(-r*70.)*(1.2+4.6*uP)+exp(-r*12.)*(.05+.30*uP));c*=smoothstep(1.,.75,r);gl_FragColor=vec4(c,0.);}`, { uP: { value: 0 }, uM: { value: V() } }, -1.3);
+      // the spin axis lies 17 degrees out of the picture. The magnetic axis has an angle of 68 degrees to it, so one pole looks at you once in each turn
+      const TILT = 1.19, AX = V(-.5 * .956, .86 * .956, .294).normalize(), E1 = V(0, 0, 1).addScaledVector(AX, -AX.z).normalize(), E2 = V().crossVectors(AX, E1), M = V();
+      const l = S.sun(N, '#b9d0ff', 3, 420); S.sun(V(.6, .1, .7), '#7a4a56', .4); S.sun(V(-.7, .6, .35), '#8fa6d8', 2.6); const s = await S.ship('nmb', 'P', 'role2', V(), V(.55, .05, -.8)); return film(S, o, 60, 20.2, (t) => { q.u.uT.value = t; M.copy(AX).multiplyScalar(Math.cos(TILT)).addScaledVector(E1, Math.sin(TILT) * Math.cos(t * TAU / 10)).addScaledVector(E2, Math.sin(TILT) * Math.sin(t * TAU / 10)); q.u.uM.value.copy(M); const p = Math.exp(-((1 - Math.max(0, M.z)) * 34)); q.u.uP.value = p; l.intensity = 2.6 + 3.4 * p; s.burn(.2, t); o.set(V(-34, 34, -30), .06 + t * .003, .06, 900); });
     }],
-    c3: ['The empty quarter', 'No cluster and no cloud. One small post keeps a lamp on, and the next one is nine days away.', async (ctx) => {
-      const S = stage(ctx, { fov: 30, env: 2.2 }), o = orbit(S);
-      S.sky(`${DUST}vec4 at(vec3 d){float a=w1(d,3.1);float l=dot(d,normalize(vec3(-.42,.88,.2)));float band=exp(-l*l*26.);vec3 c=vec3(.0022,.0027,.0042);c+=band*vec3(.054,.047,.048)*smoothstep(.34,.6,a);c*=1.-.7*smoothstep(.49,.58,w1(d+3.,5.))*band;return vec4(c,1.);}`);
-      S.pts(stars({ n: 5200, seed: 64, gain: 1.5 })); S.pts(suns([[V(.62, .33, -.9), '#ffd9b0', 1.1, 120]])); S.sun(V(.75, .4, .45), '#ffe6cc', 6.5, 500); S.sun(V(-.7, -.2, .5), '#50658a', .9);
-      const s = await S.ship('spc', 'A', 'station1', V(), V(.9, 0, .4)), c = await S.ship('spc', 'A', 'craft1', V(), V(-1, 0, -.4)); return film(S, o, 60, 22, (t) => { s.step?.(t); c.g.position.set(420 - t * 4.6, -30, 150 - t * 1.5); c.burn(t < 40 ? .5 : 0, t); o.set(V(170, 60, 0), -.2 + t * .0035, .05, 1350); });
+    c3: ['The empty quarter', 'No cluster and no cloud, only the whole galaxy from the side. One small post keeps a lamp on, and the next one is nine days away.', async (ctx) => {
+      const S = stage(ctx, { fov: 30, env: 3 }), o = orbit(S);
+      S.sky(`${DUST}vec4 at(vec3 d){float a=w1(d,3.1);float l=dot(d,normalize(vec3(-.30,.93,.14)))+.13+.10*dot(d,vec3(.8,0.,.5));float f=fbm(d*7.+.8*fbm(d*5.+6.)),core=pow(max(dot(d,normalize(vec3(.52,.10,-.85))),0.),7.),wd=mix(260.,58.,core),band=exp(-l*l*wd),halo=exp(-l*l*3.4);vec3 c=vec3(.0040,.0050,.0080)+vec3(.008,.009,.014)*halo*(.4+a);c+=band*mix(vec3(.036,.042,.062),vec3(.330,.235,.150),core)*(.35+.95*smoothstep(.36,.64,f))*(.60+.9*core);vec3 dq=d+.07*(vec3(fbm(d*9.),fbm(d*9.+4.),fbm(d*9.+8.))-.5);float lz=l+.018*(fbm(d*5.+1.)-.5)*4.,lane=smoothstep(.44,.545,fbm(dq*vec3(8.,17.,8.)+f)*.62+fbm(dq*vec3(27.,46.,27.))*.38+.10*exp(-lz*lz*2600.))*exp(-lz*lz*wd*3.4);c*=mix(vec3(1.),vec3(.085,.055,.040),lane);c+=vec3(.30,.09,.12)*band*sq(smoothstep(.66,.80,fbm(d*17.)))*.5*(1.-lane);return vec4(c,1.);}`);
+      { // the light of the band is made of real points: far stars, most of them near the plane of the galaxy
+        const r = rnd(91), N = V(-.30, .93, .14).normalize(), K = V(.52, .10, -.85).normalize(), sh = V(.08, 0, .05); S.pts(stars({ n: ctx.small ? 30000 : 170000, seed: 65, gain: .62, hide: (v) => { const l = v.dot(N) + .13 + v.dot(sh), k = Math.max(v.dot(K), 0) ** 7; return r() > Math.exp(-l * l * (190 - 110 * k)) * (.35 + .65 * k); } })); }
+      S.pts(stars({ n: 7000, seed: 64, gain: 1.3 })); S.pts(suns([[V(.62, .33, -.9), '#ffd9b0', 1.1, 120]])); S.sun(V(.75, .4, .45), '#ffe6cc', 9, 500); S.sun(V(-.7, -.2, .5), '#7f96c4', 2.2);
+      const s = await S.ship('spc', 'A', 'station1', V(), V(.9, 0, .4)), c = await S.ship('spc', 'A', 'craft1', V(), V(-1, 0, -.4)); return film(S, o, 60, 22, (t) => { s.step?.(t); c.g.position.set(420 - t * 4.6, -30, 150 - t * 1.5); c.burn(t < 40 ? .5 : 0, t); o.set(V(420, 130, 0), -.2 + t * .0035, .05, 2300); });
     }],
     l3: ['The red giant', 'Westerlund 1-26 is wider than the orbit of Jupiter. In front of it, a capital ship is a splinter.', async (ctx) => {
       const S = stage(ctx, { calm: true, fov: 34, near: 2 }), D = V(.28, .10, -1).normalize(), o = orbit(S, { max: 2 });
@@ -66,12 +75,16 @@ export const sky = {
       S.sun(D, '#ff7a3c', 7, 1500); S.sun(V(-.5, .4, .7), '#5f6f94', .8);
       const w = V(1, 0, -.12), a = await S.ship('jsn', 'B', 'ship3', V(0, 0, 0), w), b = await S.ship('jsn', 'B', 'ship1', V(-1300, 260, -600), w); return film(S, o, 60, 15, (t) => { for (const x of [a, b]) x.burn(.8, t); o.set(V(60 + t * 6, 260, 0), -.30 + t * .0035, .015, 3500); });
     }],
-    a3: ['Nerves', 'The dust here has a pattern. Each thread is as long as a light year, and all of them have the same width.', async (ctx) => {
+    a3: ['Nerves', 'The shell of a star that died nine thousand years ago. Each thread is as long as a light year, and all of them still move away from one point.', async (ctx) => {
       const S = stage(ctx, { fov: 36 }), o = orbit(S);
-      S.sky(`${DUST}vec2 web(vec3 p){vec3 i=floor(p);float a=9.,b=9.,c=9.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=i+vec3(x,y,z);vec3 r=g+.5+.42*(vec3(h1(g),h1(g+3.1),h1(g+7.7))*2.-1.)-p;float e=length(r);if(e<a){c=b;b=a;a=e;}else if(e<b){c=b;b=e;}else if(e<c)c=e;}return vec2(b-a,c-a);}
-vec4 at(vec3 d){float n=w1(d,2.);vec3 q=d+.05*(vec3(fbm(d*4.),fbm(d*4.+3.),fbm(d*4.+6.))-.5);vec2 w=web(q*2.7+3.),v=web(q*8.1+1.);float t=exp(-w.y*34.)+.0,wall=exp(-w.x*9.),t2=exp(-v.y*22.),near=exp(-w.y*4.5);vec3 c=vec3(.0045,.0035,.007);c+=vec3(.045,.018,.032)*wall*(.3+1.2*smoothstep(.36,.62,n));c+=vec3(.50,.20,.95)*t*.75;c+=vec3(.36,.12,.55)*t2*near*.42;c+=vec3(.95,.7,1.)*exp(-w.y*110.)*.7;return vec4(c,1.);}`);
-      S.pts(stars({ n: 1500, seed: 90, gain: .7 })); S.sun(V(-.4, .55, -.6), '#c9b4ff', 2.7, 520); S.sun(V(.5, -.2, .7), '#6a4a80', .7);
-      const s = await S.ship('xft', 'B', 'ship2', V(), V(.7, .15, -.7)), c = await S.ship('spc', 'A', 'craft1', V(-330, -95, 210), V(1, .1, -.6)); return film(S, o, 60, 20, (t) => { c.burn(.4, t); c.g.position.set(-330 + t * 1.4, -95, 210 - t * .8); o.set(V(-60, 10, 0), .5 - t * .004, .04, 1150); });
+      S.sky(`${DUST}
+ // thin sheets of gas. A sheet that you see from its edge is a sharp thread; behind the thread the light goes out slowly, on one side only
+ vec2 veil(vec3 d,float k,float s,float w){vec3 p=vec3(dot(d,vec3(.80,.36,.48)),dot(d,vec3(-.60,.48,.64))*.36,dot(d,vec3(0.,-.80,.60)))*k*1.25+s;p+=.85*(vec3(fbm(p*.8),fbm(p*.8+4.1),fbm(p*.8+8.3))-.5);float n=fbm(p*1.15)*.90+fbm(p*4.1)*.10,x=n-.5;return vec2(exp(-abs(x)*w),exp(-max(x,0.)*13.)*smoothstep(-.004,.012,x));}
+ vec4 at(vec3 d){float big=w1(d,1.5),an=acos(clamp(dot(d,normalize(vec3(.06,-.50,-.86))),-1.,1.))+(big-.5)*.30,rim=an-.68,arc=exp(-sq(rim/(rim>0.?.055:.17))),dens=arc*smoothstep(.30,.56,w1(d+2.,2.2));vec3 c=vec3(.0034,.0036,.0058)+vec3(.012,.013,.020)*smoothstep(.12,-.5,rim)*smoothstep(.34,.6,big);
+ for(int i=0;i<5;i++){float f=float(i),k=1.15+f*.62;vec2 v=veil(d,k,f*7.3+2.,190.-f*18.);float e=dens*smoothstep(.40,.62,fbm(d*2.3+f*3.1)),near=1.-f*.15;vec3 hot=mix(vec3(.40,.78,.92),vec3(1.05,.34,.27),smoothstep(-.10,.03,rim+(fbm(d*3.1+f*5.)-.5)*.35));c+=hot*v.x*e*near*.85+hot*vec3(.62,.60,.72)*v.y*e*near*.15*(.45+1.1*fbm(d*14.+f));}
+ float ds=smoothstep(.52,.64,w1(d+5.,3.4)*.8+fbm(d*13.)*.2);c*=1.-.78*ds*dens;return vec4(c,1.);}`);
+      S.pts(stars({ n: 6500, seed: 90, gain: 1.05 })); S.sun(V(-.4, .55, -.6), '#d6e2ee', 3.4, 520); S.sun(V(.5, -.2, .7), '#7f6a72', 1.2);
+      const s = await S.ship('xft', 'B', 'ship2', V(), V(.7, .15, -.7)), c = await S.ship('spc', 'A', 'craft1', V(-330, -95, 210), V(1, .1, -.6)); return film(S, o, 60, 20, (t) => { c.burn(.4, t); c.g.position.set(-330 + t * 1.4, -95, 210 - t * .8); o.set(V(-60, 10, 0), .5 - t * .004, .04, 1650); });
     }],
   },
 };
