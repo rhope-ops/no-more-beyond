@@ -5,6 +5,9 @@
 import { bar, rod, hose, U } from './rig-kit.js';
 import { crate } from './show-rooms.js';
 import { MORE, mountOf } from './hub-works.js';
+import { DESIGNS } from './hub-room.js';
+// the parts that have a room with an own plan (hub-room.js). Its deck lies at `at` in the space of the part
+const NEW = { berths: 'berths', drive2: 'drive', drive4: 'drive', drive8: 'drive', bridge1: 'bridge', bridge2: 'bridge', bridge3: 'bridge' }, planned = (m) => { const d = DESIGNS[NEW[m.id]]; return d && { ...d, art: NEW[m.id], at: [m.len / 2, -1.2, 1.2], turn: undefined }; };
 
 export const STEEL = [.42, .85, 0, 1], PAINT = [.62, .12, 0, 1], RUB = [.88, 0, 0, 0], SOFT = [.92, 0, 0, 0], LIT = [1, 0, .85, 0], SCREEN = [1, 0, .42, 0], BACK = Math.PI / 2;
 export const C = { wall: '#4c5254', pad: '#605f58', frame: '#3c4245', deck: '#34383a', dark: '#17191b', pipe: '#7e8486', copper: '#8a5836', warn: '#a4771c', red: '#7a2a22', cream: '#938e80', blue: '#33485a' };
@@ -80,4 +83,4 @@ const hold = (m, o) => ({ L: 19.4, H: 7.9, W: 4, F: 1.9, at: [m.len / 2, 10.6, 0
 const ROOMS = { drive: engine, gun: gunhouse, cargo: hold };
 // a part on a face: the room is under its mount, in the free core. Where the core is full, it is round the foot of the mount, outside of the core
 // o.core: true when a part of the core is behind this face
-export function roomOf(m, o = {}) { if (!m.room) return null; const side = m.seat === 'side' && m.kind !== 'cargo', laser = side && /^laser/.test(m.id), f = laser ? gunhouse : side ? mountOf : MORE[m.id] || MORE[m.kind] || (m.seat === 'core' && MORE.reactor) || ROOMS[m.kind]; if (!f) return null; const r = f(m, o); if (side && o.core) { r.at[1] = 9.4; } return r; }
+export function roomOf(m, o = {}) { if (!m.room) return null; if (NEW[m.id]) return planned(m); const side = m.seat === 'side' && m.kind !== 'cargo', laser = side && /^laser/.test(m.id), f = laser ? gunhouse : side ? mountOf : MORE[m.id] || MORE[m.kind] || (m.seat === 'core' && MORE.reactor) || ROOMS[m.kind]; if (!f) return null; const r = f(m, o); if (side && o.core) { r.at[1] = 9.4; } return r; }
