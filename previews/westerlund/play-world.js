@@ -15,7 +15,7 @@ import { jump } from './play-choice.js';
 import { aftermath, flown } from './adrift.js';
 import { fieldOf, hexAt, content } from './game-hex.js';
 import { DANGER, frac, sightOf, startDistance, strengthSign } from './danger.js';
-import { extractHexMines } from './weapons.js';
+import { extractHexMines, loadOf } from './weapons.js';
 // Gather all ships for a world meeting: own second ships & escorts travel with the player, meeting group joins, nearby friends arrive late.
 export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
@@ -64,7 +64,7 @@ export const SOFT_ENEMIES = false;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), spread = (parts, wear) => (wear > 0 ? parts.map((p) => (p.kind === 'none' ? p : { ...p, worn: wear * HURT })) : parts.map((p) => ({ ...p })));
 export function fighter(S, { soft = SOFT_ENEMIES && S.own !== 'me' /* a hull that the player took keeps its strength */ } = {}) {
-  const tally = { owner: S.own, ...(S.hold?.nevenite > 0 && { nevenite: S.hold.nevenite }), ...(S.mineSigns && { mineSigns: S.mineSigns }) /* weapons.js: whose mines let it pass, and what a gravity well pulls */, kills: S.kills || 0, robbed: S.robbed || 0, ...(S.was && { was: S.was }) };
+  const tally = { owner: S.own, ...(S.hold?.nevenite > 0 && { nevenite: S.hold.nevenite }), ...(S.tags?.includes('can:carry') && { digs: true }), ...(S.mineSigns && { mineSigns: S.mineSigns }) /* weapons.js: whose mines let it pass, and what a gravity well pulls */, kills: S.kills || 0, robbed: S.robbed || 0, ...(S.was && { was: S.was }) };
   if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, ...flown(S), ...tally, hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
   const hull = HULLS[S.hull] ? S.hull : `any-${Math.min(2, cls(S))}`, h = HULLS[hull], d = dress(hull, S.mods || []), away = new Set(S.gone || []), parts = spread(d.parts, S.wear).map((p, i) => (away.has(i) ? { ...p, kind: 'none', arm: undefined, run: '', seats: 0, plate: null, share: 0 } : p));
   // dress() adds stations for its weapons, and the world counts people by the bare hull. So the same share of them is on board. Who has a station stays first
@@ -127,6 +127,8 @@ function meetAt(setup, place, owns, foes, teams) {
 }
 // the sight of a ship of the world as it is now, with the damage of its last fight. For the sign before a fight
 export function sightNow(w, id) { const S = w.ships[id], E = w.sys.damage?.ships?.[id], k = hexAt(w, id), ship = fighter(S); return sightOf(E && fits(E, S) ? apply(ship, kept(E, S)) : ship, { dust: k ? content(w, k).dust : 0 }); }
+// the weapons of weapons.js that a ship of a faction carries, by its name in the world. The player's ship has what is in it, and a ship that is not from the world has none
+const load = (f, id) => (f.owner && f.owner !== 'me' ? { ...loadOf(id, { owner: f.owner, cls: f.cls, boards: f.board?.men > 0, digs: f.digs }), ...f } : f);
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
@@ -136,22 +138,22 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   const dangerInfo = !soft ? setup.danger : null;
   if (total > 2) {
     const foeEntries = setup.sides[1];
-    const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
-    const foes = foeEntries.map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
+    const owns = setup.sides[0].map((q) => load(q.ship.parts ? q.ship : fighter(q.ship, { soft: false }), q.id));
+    const foes = foeEntries.map((q) => load(q.ship.parts ? q.ship : fighter(q.ship, { soft }), q.id));
     const place = arena(cleanSetup, owns, foes);
     place.day = setup.day; if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
     late.forEach((q, i) => { setup.at[q.id] = owns.length + foes.length + i; });
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
     const many = foes.length + late.filter((q) => q.team).length, share = Math.min(1, owns.length / many), arm = (f, id) => (soft ? tame(f, place.mass * share, true) : equip(f, dangerInfo?.foes?.[id], owns.length, many)); // who comes late is an enemy too
     const tamedFoes = foes.map((f, i) => arm(f, foeEntries[i].id));
-    const lateShips = late.map((q) => { const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team && soft }); return q.team ? arm(s, q.id) : s; });
+    const lateShips = late.map((q) => { const s = load(q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team && soft }), q.id); return q.team ? arm(s, q.id) : s; });
     const all = [...owns, ...tamedFoes, ...lateShips];
     const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1), ...late.map((q) => q.team ?? 0)];
     const come = late.length ? [...owns.map(() => null), ...tamedFoes.map(() => null), ...late.map((q) => q.come || null)] : null;
     if (dangerInfo) meetAt(setup, place, owns, tamedFoes, teams);
     return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams, ...(come && { come }) };
   }
-  const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(cleanSetup, own, enemy);
+  const [own, enemy] = setup.sides.map((l) => load(l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }), l[0].id)), place = arena(cleanSetup, own, enemy);
   place.day = setup.day; if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
   if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
   const foeOut = soft ? tame(enemy, place.mass, true) : equip(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, 1);

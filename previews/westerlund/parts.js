@@ -2,6 +2,7 @@
 // Places and pictures stay with the builder ({ ...places, ...PARTS[id] }). No drawing, no library.
 // mass t. mw: electric power it uses, out: power it gives, heat: waste heat, shed: heat it takes away (MW). comp: a component (sits on the hull, takes no module place). small, big: the other form of the same part.
 // over: the module form needs a frame over that length in m. run: 'ai' or 'inter' (needs an interfacer: a person or a machine). seats: stations. Every number is a sample, if the line does not say law
+import { MODULES, THROWER } from './weapons.js';
 export const OVER = 400, SMALL = 300, HUGE = 1000, GIANT = 2500;                // m. Between 300 and 400 m a ship is medium but takes components only
 export const cls = (len) => (len < SMALL ? 0 : len < HUGE ? 1 : len < GIANT ? 2 : 3); // small, large, capital, Sovereign
 const g = (mw, mass, o) => ({ kind: 'gun', arm: 'rail', mass, mw, heat: mw / 2, run: 'inter', seats: 1, ...o });
@@ -71,6 +72,9 @@ const TIER = { basic: 'reactor1 bank rad1 rad2 sink rail laser cells plate flak 
   complex: 'reactor2 reactor3 bank2 bank3 rad3 cold cold3 rail2 rail3 spine laser2 lance beam beam2 emp emp2 shield0 shield score belt belt3 relay drive4 drive8 bridge2 bridge3 array rocks',
   advanced: 'folder1 folder2 scales lancex reactor4 laser3 lance3 beam3 emp3 score3' };
 for (const [tier, ids] of Object.entries(TIER)) for (const id of ids.split(' ')) Object.assign(PARTS[id], { tier, nev: tier === 'advanced' ? PARTS[id].mass * NEVENITE : 0 });
+// The weapons of weapons.js, each as one module. Its tables have the numbers and the words
+for (const [id, { len, seats, ...q }] of Object.entries(MODULES)) PARTS[id] = { kind: 'rig', ...q, run: seats ? 'inter' : 'ai', ...(seats && { seats }), nev: q.tier === 'advanced' ? q.mass * NEVENITE : 0 };
+Object.assign(PARTS.rocks, THROWER);
 // Work and care on board (docs/tasks/westerlund-rooms.md): making goods, a laboratory, a sickbay, a hangar. Forms by size as the reactors have; no size is forbidden. makes: a step of eco-supply.js, and form: 0 small, 1 medium, 2 large. Yield and speed are only there
 // civil: no faction has to learn them, and the player learns them outside the old web of research. Each t of a maker or a laboratory uses .03 MW and gives .06 MW of heat, all day (samples)
 export const WARM = .06;

@@ -12,6 +12,10 @@ import { fighter, ready, told } from './play-world.js';
 import { shift } from './field.js';
 import { result } from './game-arena.js';
 import { create, open } from './game-systems.js';
+import { LARGE, fit } from './show-panels-build.js';
+import { fromScreen, toShip, check, sheet } from './ship-rules.js';
+import { bill } from './ship-yard.js';
+import { MODULES, THROWER, CARRIES, WEAPONS, loadOf } from './weapons.js';
 
 const clone = (s, more = {}) => ({ ...JSON.parse(JSON.stringify(s)), ...more }), ship = (id, more) => clone(SHIPS.find((s) => s.id === id), more);
 
@@ -98,4 +102,23 @@ test('a pilot who flies leaves the post empty', () => { const b = melee({ fleet:
 test('two ships that are out of the fight together are both lost, also the one that blew itself up', () => {
   const setup = { sides: [[{ id: 'a', ship: { hull: 'x' } }], [{ id: 'b', ship: { hull: 'y' } }]] };
   for (const many of [false, true]) { const b = many ? melee({}, {}, 4000) : new FieldBattle([clone(R), clone(R)], { ...far, at: [[0, 0], [4000, 0]] }); for (const S of b.sides) for (const p of S.P) { p.ok = false; p.stock = 0; } b.judge(); assert.ok(b.over); assert.deepEqual(result(b, setup).lost.sort(), ['a', 'b']); }
+});
+
+test('each of the seven weapons is a part of the yard: it fits, it costs, it gives its shots, and a lost part stops it', () => {
+  const plain = clone(LARGE), base = { ...plain, list: plain.list.filter((i) => !['cells', 'flak'].includes(i.id)) }, old = bill(fromScreen(base)).credits; for (const [id, M] of [...Object.entries(MODULES), ['rocks', THROWER]]) {
+    const at = []; for (let x = 0; x < base.n && !at.length; x++) for (let t = 0; t < 4 && !at.length; t++) { const f = fit(base, id, x, t); if (f.ok) at.push(x, t); } assert.ok(at.length, `${id} has a place`);
+    const d = fromScreen({ ...base, list: [...base.list, { uid: 90, id, x: at[0], t: at[1], op: 'person' }], next: 91 }), s = toShip(d); assert.ok(sheet(d).tonnes > sheet(fromScreen(base)).tonnes); assert.ok(bill(d).credits > old, id); assert.ok(!check(sheet(d)).faults.some((f) => f.key === 'part'));
+    const b = new Battle([s, ship('exu-P-ship2')], { seed: 1, d: 4000, sims: false }), S = b.sides[0], p = S.P.find((q) => q.part === id); assert.equal(S[M.weapon], M.shots, id); for (const w of WEAPONS) if (w !== M.weapon) assert.equal(S[w], 0); assert.equal(b.has(S, M.weapon), true, id); b.lose(S, p, { id: 'test', text: 'test' }); assert.equal(b.has(S, M.weapon), false, id);
+  }
+});
+
+test('ships of the world carry the weapons of their faction: few, always the same ones, and none on a ship outside the world', () => {
+  const n = {}, N = 4000, all = { cls: 2, boards: true, digs: true }; for (const f of [...Object.keys(CARRIES), 'xft']) for (let i = 0; i < N; i++) for (const w in loadOf(`s${i}`, { owner: f, ...all })) n[`${f}.${w}`] = (n[`${f}.${w}`] || 0) + 1;
+  for (const [f, l] of Object.entries(CARRIES)) { let t = 0; for (const [w, [share]] of Object.entries(l)) { t += share; assert.ok(Math.abs(n[`${f}.${w}`] / N - share) < .03, `${f}.${w}`); } assert.ok(t <= .7, f); } const who = (w) => Object.keys(CARRIES).filter((f) => CARRIES[f][w]).sort();
+  assert.equal(Object.keys(n).some((k) => k.startsWith('xft')), false); assert.deepEqual(who('gravity'), ['mma', 'nmb']); assert.ok(CARRIES.mma.gravity[0] < CARRIES.nmb.gravity[0] / 3); assert.deepEqual(who('jammer'), ['asi', 'jsn']); assert.deepEqual(who('plasma'), ['gfd']); assert.deepEqual(who('rocks'), ['exu', 'spc']); assert.deepEqual(who('tethers'), ['exu', 'jsn', 'pir', 'spc']);
+  assert.deepEqual(loadOf('s1', { owner: 'exu', cls: 0 }), loadOf('s1', { owner: 'exu', cls: 0 })); for (let i = 0; i < 400; i++) { const l = loadOf(`s${i}`, { owner: 'exu', cls: 0 }); assert.equal(l.tethers ?? l.rocks ?? l.fighters, undefined); }
+  // the real game: a faction ship that carries something has it in the fight, the same after a save, and the player's own ship has only what is in it
+  const g = create({ seed: 2 }), W = g.w, id = Object.keys(W.ships).find((q) => W.ships[q].own === 'nmb' && W.ships[q].state === 'fit' && loadOf(q, { owner: 'nmb', cls: HULLS[W.ships[q].hull]?.cls }).gravity) ?? null; assert.ok(id, 'one NMB ship of the world has a well'); W.ships[id].at = W.ships[W.me.ship].at;
+  const go = (G) => { G.x('test').fight({ sides: [[G.w.me.ship], [id]], place: G.w.ships[id].at, why: 'test' }); return ready(G.setup((q) => fighter(q))); }, a = go(g); assert.equal(a.foe.gravity, 1); assert.equal(a.own.gravity, undefined); assert.equal(new Melee([a.own, a.foe], { seed: 1, at: a.place.at, teams: [0, 1], sims: false }).sides[1].gravity, 1);
+  g.w.fight = null; assert.equal(go(open(g.save())).foe.gravity, 1);
 });

@@ -228,3 +228,34 @@ export function rockRecoil(shipTonnes, mass = ROCKS.mass, speed = ROCKS.speed) {
   return (mass * 1000 * speed) / Math.max(1, shipTonnes * 1000);
 }
 
+// Table 8: each weapon as a module of the yard (parts.js) and as a load of a ship (battle.js: S[weapon]). shots: what one module holds, t: with a full load. Mass, MW and prices are samples, near those of the guns of parts.js
+// The heat of a shot is the heat of its own table above. What it needs to run between two shots is mw and heat here
+export const MODULES = {
+  well:    { weapon: 'gravity',  shots: 2, mass: 480, mw: 60, heat: 14, seats: 2, len: 3, from: 'nmb', tier: 'advanced', cost: 460000, name: 'Gravity projector', say: 'Two wells that pull nevenite, reactors and missiles, never your own ship. Your missiles bend too.' },
+  mines:   { weapon: 'mines',    shots: 2, mass: 140, mw: 2,  heat: 1,  seats: 0, len: 1, from: 'exu', tier: 'complex',  cost: 38000,  name: 'Mine layer', say: 'Lays two mines, two times. Those that nobody wakes stay in this place.' },
+  anchors: { weapon: 'tethers',  shots: 2, mass: 160, mw: 4,  heat: 2,  seats: 1, len: 1, from: 'spc', tier: 'complex',  cost: 36000,  name: 'Cable anchors', say: 'Hold two ships together. A live shield stops them.' },
+  jammer:  { weapon: 'jammer',   shots: 3, mass: 50,  mw: 18, heat: 10, seats: 1, len: 1, from: 'jsn', tier: 'complex',  cost: 52000,  name: 'Radio jammer', say: 'The enemy aims badly for 10 seconds. You see nothing, and everybody sees you.' },
+  wing:    { weapon: 'fighters', shots: 4, mass: 260, mw: 6,  heat: 3,  seats: 0, len: 3, from: 'gfd', tier: 'complex',  cost: 160000, name: 'Fighter bay', say: 'Four fighters. Each one needs a pilot from your crew.' },
+  plasma:  { weapon: 'plasma',   shots: 3, mass: 240, mw: 50, heat: 30, seats: 1, len: 2, from: 'gfd', tier: 'complex',  cost: 120000, name: 'Plasma projector', say: 'Strips radiators and sensors at 5 km or less. Sand stops it.' },
+};
+export const THROWER = { weapon: 'rocks', shots: 3 }; // the rock thrower of parts.js, a tool that was there before
+export const WEAPONS = ['gravity', 'mines', 'tethers', 'jammer', 'fighters', 'plasma', 'rocks'];
+
+// Table 9: who carries what (section 6 of ROUND-3.md, docs/specs/westerlund-decisions.md). [share of the ships that carry it, load, smallest class, which ships]. Rare: most fights stay as they were
+// boards: only a ship with boarding craft. digs: only a ship that hauls and digs (can:carry in the world: the world has no other miners). The act of a mine follows the fleet: only the Reach has living ones (battle.js)
+export const CARRIES = {
+  nmb: { gravity: [.2, 1, 1] },
+  mma: { gravity: [.03, 1, 2], mines: [.12, 1, 1] },
+  exu: { mines: [.15, 1, 1], tethers: [.12, 1, 0, 'boards'], fighters: [.1, 4, 2], rocks: [.3, 2, 0, 'digs'] },
+  spc: { tethers: [.12, 1, 0], mines: [.05, 1, 1], rocks: [.3, 2, 0, 'digs'] },
+  jsn: { tethers: [.08, 1, 0], jammer: [.1, 1, 0], fighters: [.1, 4, 2], mines: [.03, 1, 1] },
+  gfd: { plasma: [.12, 1, 0], fighters: [.15, 4, 2], mines: [.03, 1, 1] },
+  asi: { jammer: [.15, 1, 0], mines: [.03, 1, 1] },
+  uic: { mines: [.03, 1, 1] }, cng: { mines: [.03, 1, 1] },
+  pir: { tethers: [.12, 1, 0], mines: [.03, 1, 1] },
+};
+const part = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+// the load of a ship of the world, or nothing. id: its name in the world, so the same ship always carries the same, also after a save. At most one of them
+export function loadOf(id, { owner, cls = 0, boards = false, digs = false } = {}) {
+  let x = part(`arms7/${id}`); for (const [w, [share, n, least, who]] of Object.entries(CARRIES[owner] || {})) { if (cls < least || who === 'boards' && !boards || who === 'digs' && !digs) continue; if (x < share) return { [w]: n }; x -= share; } return {};
+}

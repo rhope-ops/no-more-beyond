@@ -163,7 +163,7 @@ export class FieldBattle extends Battle {
   tick() { this.loose(TICK); if (this.rocks.clouds.length) spread(this.rocks, TICK); if (this.mines.length && this.n % 2 === 0) this.hear(); if (this.sun) this.shine0(TICK); if (this.terrain && this.rocks.sheet && this.n % 5 === 0) this.grind(TICK * 5); for (const S of this.sides) this.rise(S); for (const S of this.sides) if (this.n % (S.sees ? 5 : 2) === 0) this.look(S); super.tick(); }
   frame() { const f = super.frame(); f.s.forEach((s, k) => { const S = this.sides[k]; s.at = [...S.at]; s.y = S.y; s.sees = S.sees; }); return f; }
 }
-const HEAT = new Set(['laser', 'lance']), OUTER = new Set(['gun', 'flak', 'sensor', 'tool', 'radiator', 'missiles', 'relay', 'drive']);
+const HEAT = new Set(['laser', 'lance']), OUTER = new Set(['gun', 'flak', 'sensor', 'tool', 'rig', 'radiator', 'missiles', 'relay', 'drive']);
 // the ring and one hull. reach: so near to the plane it touches the ring. area: m2 that the pieces can hit, from the side and from above
 const reach = (S, R) => { const B = hullBox(S); return R.half + Math.hypot(Math.max(-B[2], B[3]) * Math.cos(S.roll), Math.max(-B[4], B[5]) * Math.sin(S.roll)); }, area = (S) => { const B = hullBox(S); return S.ship.len * (B[5] - B[4] + B[3] - B[2]) / 2; };
 // hits in one second in the plane of a ring at this speed; 0: the hull does not touch it
