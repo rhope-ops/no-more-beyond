@@ -786,3 +786,5 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 - Neven and its crew: "your idea for neven beginning to make crew act strange is good." (The idea: small, wrong things, such as people who answer before you ask.)
 - ASI (the Maintainer, 2026-12-24): "Rec for ASI." So: one sync a day; an ASI ship near a suspect checks in after each fight; each new gap on the same route counts more than the last. The Maintainer also asked: "are there even systems in place to leave the modules of other factions? like jettison cargo?" (Answer: no; see law 10 of the plan.)
 - Mixed crews (the Maintainer, 2026-12-24): "yes mixed crews build up cohesion over time. faction loyalty can shift with victories and successes to make a crew into an efficient effective force. mass replacing crew can be really bad then"
+- One of the new aliens as crew (the Maintainer, 2026-12-24): "yes, one at most, late and by trust only."
+- Weapon marks (the Maintainer, 2026-12-24): "weapon marks: is this in the game now? faction specific damage? brilliant"

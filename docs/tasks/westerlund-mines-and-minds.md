@@ -58,9 +58,11 @@ Decided by the Maintainer: the words and answers in the decisions file. All numb
 
 10. *Things left behind.* Missing today: no act throws cargo or a salvaged module out, and nobody reads a wreck. Ready to use: a wreck is a ship of the world with a ledger, each salvaged module knows its faction (`from`), and `law.js` keeps what a witness saw (`look`) apart from who it was (`name`); `join-pirates.js` always sends `look: null`. New: one act, *throw out* (a good in kg, or a module), anywhere, also in a fight. The things float at the hex as a find that anybody can take, and pirates may stop for it. Second use: laid beside a wreck, they are evidence. Who looks at the wreck reads weapons marks, parts by faction and what is missing. A plant works better when the marks of the weapons and the parts agree, and when you were not seen near. Found out: the case counts twice.
 
+11. *Weapon marks* (the Maintainer: "brilliant"). Today a hit in `battle.js` knows its weapon (`cause`), and the wreck forgets it. New: the wreck keeps, for each kind of weapon, how many hits and on which side, and the maker where the weapon has one. A reader gets a list of factions with a confidence, from the kinds of weapon (`likes` and `never` in `intel-data.js`), the makers, and the way of the fight (range, side, boarded or not). Never proof from one mark: arms are bought and stolen. The player reads marks too, on each wreck that they find.
+
 ## 4. Open for the talk
 
-Whether the player can hire one of the new faction.
+Nothing; the Maintainer answered all (one of the new faction as crew: one at most, late and by trust only).
 
 ## 5. Film: anchors (`show-anchors.js`, element `anchors`)
 
