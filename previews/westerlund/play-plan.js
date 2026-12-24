@@ -37,11 +37,11 @@ export const onTarget = (n, at) => (at.length > 1 ? n - Math.floor(n / (SHARE + 
 // a gun keeps its aim from turn to turn, so an order that changes nothing is not sent and costs nothing. All guns of one kind are one order, else each gun is one
 // slow: late(b). The hold and the shot each start late by chance, so the shot must come after the latest hold
 export function strikeOrders(S, s, slow = 0) {
-  const on = s.onShip != null ? { on: s.onShip } : {}, jt = s.joint != null ? { joint: s.joint } : {};
+  const on = s.onShip != null ? { on: s.onShip } : {}, jt = s.joint != null ? { joint: s.joint } : {}, aimAt = s.at.length ? s.at : [-1];
   if (s.arm === 'missiles') return s.on && (s.at.length || s.joint != null) ? [{ t: s.t, do: 'missiles', ...on, ...jt, at: s.at.length ? aimed(s.at) : [-1], ...(s.n && { n: s.n }) }] : [];
-  const guns = s.guns.filter((i) => S.P[i].ok), all = full(S, s.arm), one = guns.length === all.length, fire = s.on && (s.at.length || s.joint != null), moot = (i) => (fire ? s.t === 0 && same(S.P[i].aim, s.at) && S.P[i].on === s.onShip && (S.P[i].joint ?? null) === (s.joint ?? null) : S.P[i].aim == null && S.P[i].joint == null); if (!guns.length || guns.every(moot)) return [];
+  const guns = s.guns.filter((i) => S.P[i].ok), all = full(S, s.arm), one = guns.length === all.length, fire = s.on && (s.at.length || s.joint != null), moot = (i) => (fire ? s.t === 0 && same(S.P[i].aim, aimAt) && S.P[i].on === s.onShip && (S.P[i].joint ?? null) === (s.joint ?? null) : S.P[i].aim == null && S.P[i].joint == null); if (!guns.length || guns.every(moot)) return [];
   const early = fire && s.t > 0 && guns.some((i) => S.P[i].aim != null); // it waits for its second, and does not shoot until then
-  const o = (w) => (fire ? { t: early ? Math.max(s.t, slow + .1) : s.t, do: 'fire', ...w, ...on, ...jt, at: s.at.length ? s.at : [-1] } : { t: 0, do: 'hold', ...w });
+  const o = (w) => (fire ? { t: early ? Math.max(s.t, slow + .1) : s.t, do: 'fire', ...w, ...on, ...jt, at: aimAt } : { t: 0, do: 'hold', ...w });
   const l = (w) => [...(early ? [{ t: 0, do: 'hold', ...w }] : []), o(w)]; return one ? l({ arm: s.arm }) : guns.filter((i) => !moot(i)).flatMap((i) => l({ gun: i }));
 }
 // when all guns of a kind that shoot must stop first, one order stops them

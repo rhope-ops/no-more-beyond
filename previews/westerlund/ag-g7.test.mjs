@@ -210,3 +210,82 @@ test('AG-G7.2: haulers and small ships offer visible joints, breaking a joint de
   const ordJ = auto({ ...look(bAutoJ, 0), seen: 'now' }, bAutoJ.mind[0]);
   assert.ok(ordJ.some((o) => o.do === 'fire' && o.joint != null), `auto() aims at a visible joint at close range (${JSON.stringify(ordJ)})`);
 });
+
+test('AG-G7.3: ASI last strike signals 1 turn ahead, executes ram or reactor blow when hopeless and worth the ship, can be countered, works in Melee and auto', async () => {
+  const mod = await import('./battle.js');
+  assert.ok(mod.LAST_STRIKE && mod.LAST_STRIKE.blowRange > 0 && mod.LAST_STRIKE.ramRange > 0, 'battle.js exports LAST_STRIKE');
+  const { plan } = mod;
+
+  const asi = dress(Object.keys(HULLS).find((h) => HULLS[h].fleet === 'asi' && HULLS[h].cls === 1));
+  const foe = clone(SHIPS.find((s) => s.id === 'exu-P-ship2'));
+
+  // 1. Reactor blow: 1-turn warning, then next turn blows reactor, hurts enemy, destroys self
+  const bBlow = new Battle([clone(asi), clone(foe)], { seed: 21, d: 5000, sims: false, record: true });
+  bBlow.sides[1].on = false;
+  bBlow.turn([[{ t: 0, do: 'last', mode: 'blow' }], []]);
+  assert.ok(bBlow.log.some((e) => e.kind === 'last_warn' && e.mode === 'blow'), 'logs 1-turn warning before reactor blow');
+  assert.equal(look(bBlow, 1).foe.lastStrike, 'blow', 'enemy sees lastStrike warning on look()');
+  assert.equal(bBlow.over, null, 'does not detonate on the warning turn');
+  bBlow.turn([[], []]);
+  assert.ok(bBlow.log.some((e) => e.kind === 'last_strike' && e.mode === 'blow'), 'reactor detonates on following turn');
+  assert.ok(bBlow.sides[1].P.some((p) => p.hurt > 0 || !p.ok), 'reactor blow damages nearby enemy ship');
+  assert.ok(bBlow.over != null, 'ASI ship is destroyed by its own last strike');
+
+  // 2. Ram + counter: breaking drives during warning turn stops the ram
+  const bRam = new Battle([clone(asi), clone(foe)], { seed: 22, d: 6000, sims: false, record: true });
+  bRam.sides[1].on = false;
+  bRam.turn([[{ t: 0, do: 'last', mode: 'ram' }], []]);
+  assert.ok(bRam.log.some((e) => e.kind === 'last_warn' && e.mode === 'ram'), 'logs 1-turn warning before ram');
+  // Counter: enemy destroys ASI drives during the warning turn
+  for (const p of bRam.sides[0].drives) { p.ok = false; p.hurt = 1; }
+  bRam.turn([[], []]);
+  assert.ok(bRam.log.some((e) => e.kind === 'last_fail' && e.mode === 'ram'), 'breaking drives counters the ram');
+  assert.ok(!bRam.log.some((e) => e.kind === 'last_strike'), 'countered ram does not hit');
+
+  // Uncountered ram succeeds and damages target
+  const bRamHit = new Battle([clone(asi), clone(foe)], { seed: 23, d: 6000, sims: false, record: true });
+  bRamHit.sides[1].on = false;
+  bRamHit.turn([[{ t: 0, do: 'last', mode: 'ram' }], []]);
+  bRamHit.turn([[], []]);
+  assert.ok(bRamHit.log.some((e) => e.kind === 'last_strike' && e.mode === 'ram'), 'uncountered ram executes');
+  assert.ok(bRamHit.sides[1].P.some((p) => p.hurt > 0 || !p.ok), 'ram damages enemy');
+
+  // 3. plan() and auto() choose last strike when ASI is disarmed, close, and target is worth the ship (and NOT against a tiny ship)
+  const weakAsi = clone(asi);
+  for (const p of weakAsi.parts) if (p.arm || p.kind === 'missiles') { p.kind = 'none'; p.arm = undefined; p.share = 0; }
+  const bPlan = new Battle([clone(weakAsi), clone(foe)], { seed: 24, d: 5000, sims: false, record: false });
+  bPlan.sides[0].full0 = 100;
+  const pOrd = plan(look(bPlan, 0), 'full', bPlan.mind[0]);
+  assert.ok(pOrd.some((o) => o.do === 'last'), `plan() triggers ASI last strike when hopeless and target worth the ship (${JSON.stringify(pOrd)})`);
+  const aOrd = auto(look(bPlan, 0), bPlan.mind[0]);
+  assert.ok(aOrd.some((o) => o.do === 'last'), `auto() triggers ASI last strike when hopeless and target worth the ship (${JSON.stringify(aOrd)})`);
+
+  // Not worth the ship against a tiny target
+  const tiny = clone(SHIPS.find((s) => s.id === 'spc-R-role1'));
+  const bSmall = new Battle([clone(weakAsi), tiny], { seed: 25, d: 5000, sims: false, record: false });
+  bSmall.sides[0].full0 = 100;
+  assert.ok(!plan(look(bSmall, 0), 'full', bSmall.mind[0]).some((o) => o.do === 'last'), 'ASI does not sacrifice itself for a tiny ship');
+
+  // 4. Melee reactor blow hits nearby enemy ship, and sight() exposes joints/tonnes/lastStrike
+  const { sight } = await import('./sight.js');
+  const m = new Melee([clone(asi), clone(foe), clone(tiny)], { seed: 26, at: [[0, 0], [4500, 0], [20000, 0]], teams: [0, 1, 1], sims: false, record: true });
+  m.sides[1].on = false;
+  assert.ok(sight(m, 0, null, 2).foe.joints.length >= 2, 'sight() exposes visible foe joints');
+  assert.ok(sight(m, 0, null, 1).foe.tonnes > 0, 'sight() exposes foe tonnes');
+  m.turn([[{ t: 0, do: 'last', mode: 'blow', on: 1 }], [], []]);
+  assert.ok(m.log.some((e) => e.kind === 'last_warn'), 'Melee logs last strike warning');
+  assert.equal(sight(m, 1, null, 0).foe.lastStrike, 'blow', 'sight() exposes lastStrike warning');
+  m.turn([[], [], []]);
+  assert.ok(m.log.some((e) => e.kind === 'last_strike' && e.mode === 'blow'), 'Melee executes reactor blow');
+  assert.ok(m.sides[1].P.some((p) => p.hurt > 0 || !p.ok), 'Melee reactor blow damages nearby enemy');
+  assert.ok(m.sides[2].P.every((p) => p.hurt === 0), 'far ship outside blowRange is untouched');
+
+  // 5. Disarmed ASI stays alive through its warning turn, and defender has full 10s counter turn to burn out of blowRange
+  const bEscape = new Battle([clone(weakAsi), clone(foe)], { seed: 27, d: 7850, sims: false, record: true });
+  bEscape.sides[1].on = false;
+  bEscape.turn([[{ t: 0, do: 'last', mode: 'blow' }], []]);
+  assert.equal(bEscape.over, null, 'disarmed ASI survives warning turn to threaten last strike');
+  bEscape.turn([[], [{ t: 0, do: 'burn', way: 1 }]]);
+  assert.ok(bEscape.d > mod.LAST_STRIKE.blowRange, `defender burned outside blowRange during 10s counter turn (d=${bEscape.d})`);
+  assert.ok(bEscape.sides[1].P.every((p) => p.hurt === 0), 'escaped defender took 0 damage from reactor blow');
+});
