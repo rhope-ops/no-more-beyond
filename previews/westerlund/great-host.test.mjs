@@ -6,6 +6,7 @@ import { finite, pair } from './game-core.js';
 import { run } from './join-leaders.js';
 import { questStep, seat } from './leaders-rise.js';
 import { CAMPAIGN } from './leaders-data.js';
+import * as great from './leaders-great.js';
 
 // a campaign of the Union (exu) against the Federation (gfd), as tryStart() of leaders-great.js writes it. at: where the player is
 const setup = (seed, { stage = 'muster', at = 'rally', plan = {}, ...o } = {}) => {
@@ -112,10 +113,13 @@ test('G3: no goods without pay, and the pay is the price of the port', () => {
   const r = deliver(o, 'supplies', 9e4); assert.equal(r.ok, false, 'an empty purse gets nothing'); assert.match(r.why, /pay|money/); assert.equal(S.hold.supplies, kg); assert.equal(w.money.me, m); assert.ok(x.pay(null, 'exu', 1e6, 'test'));
   const price = g.ask('trade', 'quote', { at: o.rally, good: 'supplies', kg: -9e4 }), y = deliver(o, 'supplies', 9e4); assert.ok(y.ok, y.why); assert.ok(price > 0); assert.equal(y.pay, price); assert.equal(w.money.me, m + price); assert.equal(S.hold.supplies, kg - 9e4); assert.ok(g.balance() < 1e-9); assert.equal(deliver(o, 'supplies', 1e9).ok, false);
 });
-test('G3: small loads buy no trust, a day has a limit, and each further day is worth less', () => {
-  const small = setup(1); small.x.make(small.w.me.ship, 'supplies', 2e5); const s0 = liked(small); for (let i = 0; i < 30; i++) assert.ok(deliver(small, 'supplies', 5000).ok); small.g.days(1); assert.ok(liked(small) - s0 < 2, `30 small loads give ${liked(small) - s0}`);
-  const gain = (loads) => { const o = setup(1), out = []; o.x.pay(null, 'exu', 1e9, 'test'); o.x.make(o.w.me.ship, 'nevenite', 2e5); for (const n of loads) { const v = liked(o); for (let i = 0; i < n; i++) { const r = deliver(o, 'nevenite', 4000); assert.ok(r.ok && (i || r.pay > 60000), `${r.why} ${r.pay}`); } o.g.days(1); if (o.w.sys.me.meet) o.x.say('meet.end', { ship: o.w.sys.me.meet.ship }); o.g.drain(); out.push(liked(o) - v); } return out; };
-  const [one] = gain([1]), [ten, second, third] = gain([10, 10, 10]); assert.ok(one > 2, `a dear load helps: ${one}`); assert.ok(Math.abs(ten - one) < .5, `ten on one day give no more: ${ten} and ${one}`); assert.ok(second < ten && third < second, `${ten}, ${second}, ${third}`);
+test('G3: small loads inside the limit of the port are paid and buy no trust', () => {
+  const o = setup(1), { g, w, x } = o; x.make(w.me.ship, 'supplies', 2e5); const s0 = liked(o), m = w.money.me; let pay = 0; assert.ok(g.ask('trade', 'lot', { at: o.rally, good: 'supplies' }) > 30 * 5000);
+  for (let i = 0; i < 30; i++) { const r = deliver(o, 'supplies', 5000); assert.ok(r.ok, r.why); assert.ok(r.pay > 0, 'each load is paid'); pay += r.pay; } assert.equal(w.money.me, m + pay); g.days(1); assert.ok(liked(o) - s0 < 2, `30 small loads give ${liked(o) - s0}`);
+});
+test('G3: what a host paid for has a limit of trust for a day, and each further day is worth less', () => {
+  const gain = (loads, credits) => { const o = setup(1), { w, x } = o, out = []; for (const n of loads) { const v = liked(o); for (let i = 0; i < n; i++) run(w, w.sys.leaders, o.g.x('leaders'), null, (C, war) => great.fed(C, war, { f: 'exu', at: o.rally, good: 'nevenite', credits })); o.g.days(1); if (w.sys.me.meet) x.say('meet.end', { ship: w.sys.me.meet.ship }); o.g.drain(); out.push(liked(o) - v); } return out; };
+  const [one] = gain([1], 60000), [ten, second, third] = gain([10, 10, 10], 60000), [parts] = gain([10], 6000); assert.ok(one > 2, `a dear load helps: ${one}`); assert.ok(Math.abs(ten - one) < .5, `ten on one day give no more: ${ten} and ${one}`); assert.ok(parts > 0 && parts <= one + .5, `the same pay in ten parts brings no more: ${parts} and ${one}`); assert.ok(second < ten && third < second, `${ten}, ${second}, ${third}`);
 });
 
 // ---- G4: the aim
