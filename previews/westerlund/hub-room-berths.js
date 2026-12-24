@@ -87,7 +87,7 @@ function hull(f) {
   for (const [x, y] of [[2.62, 1.05], [-1.62, 1.05]]) f.at([x, y, -.45], (q) => grab(q, [-.0, -.3, 0], [0, .5, 0]), { ry: PI });
 }
 export const berths = {
-  L, H, W: -Z0, F: Z1, door: { x: 1, z: -1.2 }, aisle: -1.15, wait: [[0, -1.15, .12], [-4.1, -1.15, .12], [-2.2, -1.15, .12]], tone: 'home', rest: -1.15,
+  L, H, W: -Z0, F: Z1, door: { x: 1, z: -1.2 }, aisle: -1.15, wait: [[-1.3, -.05, .12]], tone: 'home', rest: -1.15,
   eye: [3.35, 1.62, -.98], look: [-3.2, 1.12, -1.42], lens: 50, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], sky: [.01, .01, .012], gain: 17, open: -.44,
   lamps: [[-3.55, 1.9, -2.0], [1.2, 2.1, -1.12]],
   people: { spot: 9, glow: 1.2, fill: .35 },

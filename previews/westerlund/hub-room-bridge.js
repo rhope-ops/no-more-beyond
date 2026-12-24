@@ -72,7 +72,7 @@ function near(f) {
   for (const s of [-1, 1]) f.at([-3.2, 1.2, C + s * (HALF - .09)], (q) => { q.box(0, .1, 0, .9, .9, .1, S('#4b5154', .5), { b: .012, e: m.worn }); for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { q.box(-.34 + i * .085, -.14 + j * .17, .055, .05, .085, .02, m.black, { no: '-z' }); q.box(-.34 + i * .085, -.14 + j * .17 + ((i * 5 + j * 3) % 11 ? .016 : -.016), .072, .022, .03, .026, (i + j * 2) % 9 ? S('#b9b4a4', .5) : m.orange, { no: '-z' }); } print(q, 'tape6', .22, .49, .052, .16, .04, { turn: .03 }); print(q, 'plate0', -.2, .49, .052, .2, .08); }, { ry: s > 0 ? PI : 0 });
   jacket(f, -4.4, 1.75, C - HALF + .16, m.cloth('#4a5240'), { l: .74, seed: 4 }); f.box(-3.7, H - .12, C, .6, .05, .1, m.dark); f.box(-3.7, H - .15, C, .5, .012, .05, cool(1.1, 3));
 }
-export const bridge = {
+export const bridge = { wait: [[-.6, -.3, .4], [4.1, -.5, .4], [4.1, -2.8, -.4]],
   L, H, W: -Z0, F: Z1, door: { x: -1, z: C }, aisle: C, tone: 'dark', rest: C + .4, open: .1, seed: 3,
   eye: [-4.05, 1.66, C - .28], look: [2.6, 1.06, C + .1], lens: 48, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [-.3, 1.5, 12], sky: [.010, .012, .016], gain: 40, age: .6,
   lamps: [[.55, 1.9, C], [3.4, 1.7, C]], shine: [{ at: [.55, 1.3, C], c: '#9fdce8', k: .5 }, { at: [3.3, 1.2, C], c: '#8fd0d6', k: .5 }, { at: [-3.7, 2.2, C], c: '#ffb768', k: .6 }], people: { spot: 4, glow: 1, fill: .22, tones: ['#a8dbe6', '#a8dbe6'] },
