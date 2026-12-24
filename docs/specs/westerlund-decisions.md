@@ -822,3 +822,7 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 
 - Order, word for word: "I want you to make a "controlled" X day experience where I see everything the game has to offer at least three times in common, uncommon, and rare configurations. it's ok to be on rails, here. after each event, I'm asked to rate it in terms of fun, quality, etc, along with a box to enter feedback. once you've finished all the current work, make this the final thing you do before we add new features."
 - Its place: after all work that is ordered now, before any row of `docs/tasks/westerlund-later.md`. It is ordered, so it does not go on that list. Plan: `docs/tasks/westerlund-tour.md`.
+
+## Age of sail (2026-12-24)
+
+- The Maintainer: "this should feel like "age of sail" maritime with a future setting." A direction for the whole game. The study of limits (`docs/tasks/westerlund-limits.md`) is approved and comes before the guided tour; a limit from its list is built only after the Maintainer's choice.
