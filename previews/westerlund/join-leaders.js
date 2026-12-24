@@ -15,7 +15,7 @@ import { pass, buy, charge } from './leaders-gates.js';
 import { hold, pass as tellNews, bar, bid, wait, part, kept, told, gone, visit, list, HOW } from './leaders-news.js';
 import { wish, heard as built } from './leaders-kilo.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
-import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd, greatView, warn as greatWarn, learnAim, joinPlan, leavePlan, onLeft, supplyPlan, fed } from './leaders-great.js';
+import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd, onSovereign, greatView, warn as greatWarn, learnAim, joinPlan, leavePlan, onLeft, supplyPlan, fed } from './leaders-great.js';
 const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
 const worth = (s) => { const h = HULLS[s.hull]; return (STRENGTH[h?.fleet]?.worth ?? 1) * MATCH ** ((h?.cls ?? 0) - 1) * (1 - (s.wear || 0)); }, mine = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && s.state !== 'wreck'), round = (n) => Math.round(n * 1000) / 1000;
 
@@ -81,6 +81,9 @@ export default {
     'seat.fall'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSeatFall(C, e)); },
     'seat.vassal'(w, my, x, e) { if (my && knows(my, e.f) && knows(my, e.lord)) run(w, my, x, null, (C, war) => sign(C, war, e.lord, e.f, 'vassal')); },
     'faction.end'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onFactionEnd(C, e)); },
+    'sovereign.lost'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSovereign(C, { f: e.f, what: 'lost', by: e.by })); },
+    'sovereign.sail'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSovereign(C, { f: e.f, what: 'sail' })); },
+    'sovereign.built'(w, my, x, e) { if (my && knows(my, e.f)) run(w, my, x, null, (C) => onSovereign(C, { f: e.f, what: 'built' })); },
     'fight.start'(w, my, x, e) { if (my) { my.foe = w.ships[e.sides[1][0]]?.own ?? null; my.law = !!x.ask('pirates', 'struck', {}); } }, // whose ship it was: after the fight it can belong to the player
     'fight.end'(w, my, x, e) {
       if (e.mine) { const foe = e.sides[1][0], f = my.foe ?? (e.taken.includes(foe) ? null : w.ships[foe]?.own); my.foe = null; if (my.law) my.judged = [...(my.judged || []).filter((q) => q.d > w.day - 60), { d: w.day, f }].slice(-12); my.law = false; /* the law judges this fight too: its report of the same deed is left out (crime.known) */ if (knows(my, f)) fact(w, my, x, { kind: e.lost.includes(foe) || e.taken.includes(foe) ? 'destroy' : 'attack', to: f, site: e.place, size: .8, left: !e.lost.includes(foe) || !!e.dead && !e.dead[foe] }); else if (f === 'xft') fact(w, my, x, { kind: 'xenokill', site: e.place }); return; }

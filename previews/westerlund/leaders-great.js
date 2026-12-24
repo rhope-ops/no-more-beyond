@@ -337,6 +337,12 @@ export function onFactionEnd(C, { f, by }) {
   tell(C, f, 'end', `${who(f)} has fallen to ${who(by)}.`, by);
 }
 
+export function onSovereign(C, { f, what, by = null }) {
+  if (what === 'lost') { noteSeat(C, f); tell(C, f, 'sovereign', `${who(f)}'s Sovereign was lost${by === 'me' ? ' to you' : by ? ` against ${who(by)}` : ''}.`, by); }
+  else if (what === 'sail') tell(C, f, 'sovereign', `${who(f)}'s Sovereign sails to war.`);
+  else if (what === 'built') tell(C, f, 'sovereign', `${who(f)} launches a new Sovereign.`);
+}
+
 function publish(C, war, G) {
   clearGreat(war, C.fs);
   for (const p of Object.values(G.plans)) {
