@@ -133,6 +133,8 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 55 | New sheet of the No More Beyond stations (commit 1f115f4d, branch claude/westerlund-port). It would replace stations that you approved, so it is not merged | A look at old and new side by side, then decide (REC) · B keep the old ones |
 | 56 | People of the ship hub: body, walk and hands are good; hair and faces near the camera are the weak part (7 look rounds, 14 reviewers, not passed) | A look at the hub first, then decide about a second hair and face step (REC) · B do that step now |
 | 57 | The game page: two buttons, Sound and Music, each with a level, at the bottom left in each view. Also the choice of pieces: map quiet, planning low, fight fast, own pieces for ASI, UIC and Xenoforms (docs/tasks/westerlund-game-sound.md) | A as it is (REC) · B other place or other pieces |
+| 58 | The 22 films of mines, neven weapons and anchors: which ones come into the game? Tab Pending Approval, group "Mines and neven weapons"; the films move in the tab Combat. Weak ones say so in their line: living mine l2, wreckage a1, shake them off c2, hanging iron c2, the rack a2 | Yes, Maybe or No for each (REC all Yes, the weak ones get one more look when they are built in the game) |
+| 59 | New alien faction: which of the six directions? Choir, Two bodies, Loom, Lantern, Herd, Deaf stone. The rules of round 4 use one neutral name until the choice | D Lantern (REC: strongest form, and light can be blinded, so people have a way to beat it) · the other five · none |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
@@ -157,3 +159,10 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 50 | Without a graphics card, the ships, people, water and clouds of the Demiurge places stand still, so that nothing stops the page | A yes (REC) · B they move, with pauses of seconds |
 | 51 | Fight of two ships: a beam that a shield stops now ends inside the shield, short of the part. With 3 or more ships it ends on the shield and lights it. Picture, off and on: branch claude/westerlund-quality, previews/westerlund/stills/new/beam-two-ships.jpg | A the same for two ships (REC) · B leave it |
 | 52 | Two approved scenes changed because all stones now come from one maker: wild-l2 (far fewer stones) and wild-a3 (other stones). Branch claude/westerlund-sky, 3cfb4529, files previews/westerlund/stills/wild-l2.jpg and wild-a3.jpg | A keep the new stones (REC) · B the old stones for these two |
+
+**Added 2026-12-24 (hexagon charts; no answer needed now)**
+
+| Nr. | Question | Options |
+|---|---|---|
+| 60 | The ship hexagon in the hub covers the front half of the ship, which goes into the dark there | A make the ship smaller, so that all of it is visible at the left (REC) · B keep it so · C make the hexagon smaller |
+| 61 | The hexagon of the enemy says "not known" for food, fuel, mood and loyalty, because the world has no such numbers for other ships | A keep it so until the ships of others have stores (REC) · B leave these axes out |

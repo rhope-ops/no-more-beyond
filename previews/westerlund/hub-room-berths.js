@@ -1,7 +1,7 @@
 // Berths: a passage along four closed bunks, and the place at its end where the crew eats. Seen from the entry along the passage. Plain numbers, no three.js.
 // Space of the room: x to the bow, y up from the deck, z = -2.95 the wall behind the bunks, z = .5 the wall of the lockers. The passage is z -1.95 to -.45
 import { S, lerp, seeded } from './hub-room-kit.js';
-import { m, reach, print, bolt, grab, loom, pipe, cup, boot, hang, jacket, netBag, scuff, plant, quilt, books } from './hub-room-things.js';
+import { m, reach, print, grab, loom, pipe, cup, boot, hang, jacket, netBag, scuff, plant, quilt, books } from './hub-room-things.js';
 const { PI, sin, cos, abs, min, max } = Math, BACK = PI / 2, P = (x, z, yaw, act, o) => ({ p: [x, z], yaw, do: act, ...(o && { o }) });
 const L = 10.4, H = 2.36, Z0 = -2.95, Z1 = .5, BED = [.4, 1.33], BAY = [1.62, -.62], ZB = -2.42; // BED: height under the mattress. BAY: the middle of each bay
 const COVER = ['#3e5360', '#7d6638', '#4c5a3c', '#54626a'], CURTAIN = ['#4a5046', '#3f4a49', '#5a5340', '#454c58'], LINING = ['#7f8583', '#8a887c', '#7a837c', '#868079'], DOOR = ['#5c6769', '#63695c', '#56616a', '#6d6a5e', '#5a6361'];
@@ -87,7 +87,7 @@ function hull(f) {
   for (const [x, y] of [[2.62, 1.05], [-1.62, 1.05]]) f.at([x, y, -.45], (q) => grab(q, [-.0, -.3, 0], [0, .5, 0]), { ry: PI });
 }
 export const berths = {
-  L, H, W: -Z0, F: Z1, door: { x: 1, z: -1.2 }, aisle: -1.15, wait: [[0, -1.15, .12], [-4.1, -1.15, .12], [-2.2, -1.15, .12]], tone: 'home', rest: -1.15,
+  L, H, W: -Z0, F: Z1, door: { x: 1, z: -1.2 }, aisle: -1.15, wait: [[-1.3, -.05, .12]], tone: 'home', rest: -1.15,
   eye: [3.35, 1.62, -.98], look: [-3.2, 1.12, -1.42], lens: 50, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], sky: [.01, .01, .012], gain: 17, open: -.44,
   lamps: [[-3.55, 1.9, -2.0], [1.2, 2.1, -1.12]],
   people: { spot: 9, glow: 1.2, fill: .35 },
