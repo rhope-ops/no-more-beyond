@@ -113,14 +113,11 @@ class Fight {
       return origEvent(e);
     };
     st.draw = (t, rate, hidden, still) => {
-      try {
-        const saved = st.b.sides;
-        if (still) return origDraw(t, rate, hidden, still);
-        const fx = st.fx; st.haze(); fx.begin();
-        for (const q of st.items) { if (!q.on) continue; const a = (t - q.t0) / rate; if (a < 0) continue; if (q.kind === 'slug') { if (t > Math.min(q.end, q.t1 + 1)) { q.on = false; continue; } st.where(q, t, P3); fx.line(P3.x - q.d.x * 260, P3.y - q.d.y * 260, P3.z - q.d.z * 260, P3.x, P3.y, P3.z, .3, 1.3, 5, 4.4, 3.6, 0, 1); } else if (q.kind === 'missile') { if (t > Math.min(q.end, q.t1)) { q.on = false; continue; } const to = q.to ?? (q.side === 0 ? self.targetK : 0); if (saved[to]) st.part(to, q.at, q.p); st.where(q, t, P3); fx.glow(P3, 7, [1, .6, .2], 2.2); } else if (a > 1) q.on = false; }
-        fx.end();
-        for (let k = 0; k < Math.min(st.shields.length, saved.length); k++) { const s = st.shields[k], S = saved[k]; if (S.on) s.load = Math.min(1, S.Q / Math.max(1, st.b.cap(S))); s.begin(t); s.m.visible = false; }
-      } catch { /* fallback safe for >2 ships without touching show-field-kit.js */ }
+      if (!st.b || st.b.sides.length <= 2 || still) return origDraw(t, rate, hidden, still);
+      const savedB = st.b, savedItems = st.items;
+      st.b = Object.assign(Object.create(savedB), { sides: savedB.sides.slice(0, 2) });
+      st.items = savedItems.filter((q) => q.side < 2);
+      try { return origDraw(t, rate, hidden, still); } finally { st.b = savedB; st.items = savedItems; }
     };
     st.shoot = (who, x, fresh) => {
       const me = st.ships[who] || st.ships[0];
