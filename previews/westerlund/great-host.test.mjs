@@ -101,3 +101,16 @@ test('G1: a save of the version before, with a battle that waits, opens and goes
   const o = setup(1, { stage: 'march', at: 'aim' }); stage(o); assert.ok(o.g.act('leaders', 'join', { side: 'exu' }).ok); o.g.days(1); const w = JSON.parse(o.g.save()); assert.ok(w.sys.war.campBattle); delete w.sys.war.joined; const g = open(JSON.stringify(w), { guard: true }); g.end({ won: 1, fled: [g.w.me.ship] }); assert.equal(g.w.sys.war.campBattle, undefined);
   const v = JSON.parse(JSON.stringify(w)); v.fight = null; v.sys.war.joined = { id: 'c7', side: 'exu', role: 'lead', place: o.aim, day: 5 }; const h = open(JSON.stringify(v), { guard: true }); h.days(3); assert.equal(h.w.sys.war.campBattle?.id ?? null, h.w.fight?.why === 'campaign' ? 'c7' : null); finite(h.w);
 });
+
+// ---- G3: supply
+const deliver = (o, good, kg) => o.g.act('leaders', 'supply', { id: 'c7', good, kg }), liked = (o) => o.g.view().leaders.factions.exu.value;
+test('G3: no goods without pay, and the pay is the price of the port', () => {
+  const o = setup(1), { g, w, x } = o; x.make(w.me.ship, 'supplies', 1e5); const S = w.ships[w.me.ship], kg = S.hold.supplies, m = w.money.me, purse = w.money.exu; assert.ok(x.pay('exu', null, purse - 3, 'test'));
+  const r = deliver(o, 'supplies', 9e4); assert.equal(r.ok, false, 'an empty purse gets nothing'); assert.match(r.why, /pay|money/); assert.equal(S.hold.supplies, kg); assert.equal(w.money.me, m); assert.ok(x.pay(null, 'exu', 1e6, 'test'));
+  const price = g.ask('trade', 'quote', { at: o.rally, good: 'supplies', kg: -9e4 }), y = deliver(o, 'supplies', 9e4); assert.ok(y.ok, y.why); assert.ok(price > 0); assert.equal(y.pay, price); assert.equal(w.money.me, m + price); assert.equal(S.hold.supplies, kg - 9e4); assert.ok(g.balance() < 1e-9); assert.equal(deliver(o, 'supplies', 1e9).ok, false);
+});
+test('G3: small loads buy no trust, a day has a limit, and each further day is worth less', () => {
+  const small = setup(1); small.x.make(small.w.me.ship, 'supplies', 2e5); const s0 = liked(small); for (let i = 0; i < 30; i++) assert.ok(deliver(small, 'supplies', 5000).ok); small.g.days(1); assert.ok(liked(small) - s0 < 2, `30 small loads give ${liked(small) - s0}`);
+  const gain = (loads) => { const o = setup(1), out = []; o.x.pay(null, 'exu', 1e9, 'test'); o.x.make(o.w.me.ship, 'nevenite', 2e5); for (const n of loads) { const v = liked(o); for (let i = 0; i < n; i++) { const r = deliver(o, 'nevenite', 4000); assert.ok(r.ok && (i || r.pay > 60000), `${r.why} ${r.pay}`); } o.g.days(1); if (o.w.sys.me.meet) o.x.say('meet.end', { ship: o.w.sys.me.meet.ship }); o.g.drain(); out.push(liked(o) - v); } return out; };
+  const [one] = gain([1]), [ten, second, third] = gain([10, 10, 10]); assert.ok(one > 2, `a dear load helps: ${one}`); assert.ok(Math.abs(ten - one) < .5, `ten on one day give no more: ${ten} and ${one}`); assert.ok(second < ten && third < second, `${ten}, ${second}, ${third}`);
+});

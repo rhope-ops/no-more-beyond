@@ -10,12 +10,12 @@ import { deed, report, stance, opinion, open, priceOf, fits, bounty, direct, fro
 import { reach, audience, ask, weigh, gift, repay, buyOff, give, visitors, capital } from './leaders-talk.js';
 import { ways, next, take, questStep, seat, could, stay, bindings, trades } from './leaders-rise.js';
 import { begin, step, sign, rule, accept, offers, hunts, treaties, turn } from './leaders-war.js';
-import { CAMPAIGN, DEEDS, ASKS, GATES, PROMISE, FAVOUR, PACTS } from './leaders-data.js';
+import { CAMPAIGN, DEEDS, ASKS, GATES, PROMISE, FAVOUR, PACTS, LOAD } from './leaders-data.js';
 import { pass, buy, charge } from './leaders-gates.js';
 import { hold, pass as tellNews, bar, bid, wait, part, kept, told, gone, visit, list, HOW } from './leaders-news.js';
 import { wish, heard as built } from './leaders-kilo.js';
 import { sides, back, dig, expose, incite } from './leaders-sides.js';
-import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd, greatView, warn as greatWarn, learnAim, joinPlan, leavePlan, onLeft, supplyPlan } from './leaders-great.js';
+import { onSeen as greatSeen, onDone as greatDone, onSeatFall, onFactionEnd, greatView, warn as greatWarn, learnAim, joinPlan, leavePlan, onLeft, supplyPlan, fed } from './leaders-great.js';
 const FAR = 10, KG = 1e6, PART = 1000, FLOOR = { peace: 0, vassal: 20, alliance: 62 }, WAR = -60, CALM = 5; // FAR: hops of the news where no road is (another star system), a sample. kg of plate for one unit of metal (game-war.js). kg of one Xenoform part (sample). The least standing that a treaty keeps, and what a new war or peace sets
 const worth = (s) => { const h = HULLS[s.hull]; return (STRENGTH[h?.fleet]?.worth ?? 1) * MATCH ** ((h?.cls ?? 0) - 1) * (1 - (s.wear || 0)); }, mine = (w) => Object.entries(w.ships).filter(([, s]) => s.own === 'me' && s.state !== 'wreck'), round = (n) => Math.round(n * 1000) / 1000;
 
@@ -88,7 +88,7 @@ export default {
     report(w, my, x, e) { const q = my.fights.findLast((k) => k.at === e.at && ((k.all?.[0] || [k.own[0]]).includes(e.to) && (k.all?.[1] || [k.own[1]]).includes(e.about) || (k.all?.[1] || [k.own[1]]).includes(e.to) && (k.all?.[0] || [k.own[0]]).includes(e.about)) && !k.known?.includes(e.to)); if (!q || !['ship', 'message', 'pod', 'mind'].includes(e.src)) return; (q.known ??= []).push(e.to); const id = ++my.ids; my.news.push({ id, d: w.day, kind: 'fight', a: q.own[0], b: q.own[1], all: q.all, lost: q.lost, lostBy: q.lostBy }); my.news.push({ id: ++my.ids, d: w.day, kind: 'known', f: e.to, fight: id }); },
     deed(w, my, x, e) { const f = e.a === 'me' ? e.b : e.a; if (!knows(my, f) || SAID.includes(e.why)) return; if (e.why === 'start') { my.C.start[f] = (my.C.start[f] || 0) + e.change / 10; return; } fact(w, my, x, { kind: e.change > 0 ? 'help' : 'strip', to: f, size: Math.min(2, Math.abs(e.change) / 6) }); },
     // buying and selling are both trade. Food that is sold to them is help. A load of small worth is not worth a word
-    trade(w, my, x, e) { const f = w.places[e.at]?.own, size = Math.min(1.5, Math.abs(e.credits || 0) / 60000); if (e.who === 'me' && knows(my, f) && size >= .05) fact(w, my, x, { kind: e.good === 'food' && e.credits > 0 ? 'food' : 'trade', to: f, site: e.at, size }); },
+    trade(w, my, x, e) { const f = w.places[e.at]?.own, size = Math.min(1.5, Math.abs(e.credits || 0) / LOAD.full); if (e.who === 'me' && knows(my, f) && size >= LOAD.least) fact(w, my, x, { kind: e.good === 'food' && e.credits > 0 ? 'food' : 'trade', to: f, site: e.at, size }); },
     'law.settled'(w, my, x, e) { if (knows(my, e.f)) run(w, my, x, null, (C) => { const H = head(C, e.f); for (const L of leaders(C, e.f)) if (!isMe(L) && (e.how === 'prison' || L === H || H && relation(C, L, H) > 0)) L.settled = C.day; }); }, // the player paid the law (the head and those who stand with the head forgive) or sat for it (all): the crimes that the law reported, nothing else
     // a finished quest is a service to the one who gave it. A story names no faction: it has its own deeds
     'quest.done'(w, my, x, e) { if (e.how === 'done' && knows(my, e.faction)) run(w, my, x, null, (C) => direct(C, e.faction, 'serve', clamp((e.pay || 0) / 40000, .3, 1), e.quest)); }, // they gave it, so they know of it at once
@@ -108,7 +108,15 @@ export default {
     hold: act((C, war, o) => wait(C, war, o)), part: act((C, war, o, x, w) => part(C, war, { f: o.f, n: o.n ?? 1, at: o.at, purse: w.money[o.f] || 0 })),
     ...Object.fromEntries(HOW.map((how) => [how, act((C, war, o, x, w) => { const stop = bar(C, war, { id: o.id, to: o.to, how, at: o.at, less: o.less === true, claim: o.claim ?? null }); if (stop) return stop; const it = C.hand.find((q) => q.id === o.id), R = it?.kind === 'drawing' && w.sys.research ? x.ask('research', 'worth', { topic: it.ref, to: o.to }) : null; if (R?.fresh === false) return { ok: false, why: R.why || 'They know that already.' }; const res = tellNews(C, war, { id: o.id, to: o.to, how, at: o.at, less: o.less === true, claim: o.claim ?? null, base: Number.isFinite(R?.credits) ? R.credits : null, purse: w.money[o.to] || 0 }); if (res?.ok && it?.kind === 'plan') greatWarn(C, { ref: it.ref, to: o.to, full: o.less !== true }); return res; }, (o) => o.to ?? null)])),
     join: act((C, war, o, x, w) => { const why = tied(w); return why ? { ok: false, why } : joinPlan(C, war, o); }), leave: act((C) => leavePlan(C)),
-    supply: act((C, war, o, x, w) => { const r = supplyPlan(C, war, o); if (!r.ok) return r; const s = w.me.ship; if (!s || !x.move(s, r.to, r.good, r.kg)) return { ok: false, why: `Your ship does not carry ${r.kg} kg of ${r.good}.` }; const pay = w.sys.trade ? x.ask('trade', 'quote', { at: r.to, good: r.good, kg: -r.kg }) : null; if (pay > 0) x.pay(r.f, 'me', pay, 'supply'); direct(C, r.f, r.good === 'supplies' ? 'food' : 'help', clamp(r.kg / 5000, 0, 1), `supply/${r.id}/${w.day}`); return { ok: true, id: r.id, f: r.f, good: r.good, kg: r.kg, ...(pay > 0 && { pay }) }; }),
+    supply: act((C, war, o, x, w) => {
+      const r = supplyPlan(C, war, o), s = w.me.ship; if (!r.ok) return r;
+      if (!((w.ships[s]?.hold[r.good] || 0) >= r.kg)) return { ok: false, why: `Your ship does not carry ${r.kg} kg of ${r.good}.` };
+      const pay = w.sys.trade ? x.ask('trade', 'quote', { at: r.to, good: r.good, kg: -r.kg }) : 0; // a world without trade has no prices
+      if (w.sys.trade && !(pay > 0)) return { ok: false, why: 'They pay nothing for this load now.' };
+      if (pay > 0 && !x.pay(r.f, 'me', pay, 'supply')) return { ok: false, why: 'They have no money for it now.' };
+      x.move(s, r.to, r.good, r.kg); if (pay > 0) fed(C, war, { f: r.f, at: r.to, good: r.good, credits: pay });
+      return { ok: true, id: r.id, f: r.f, good: r.good, kg: r.kg, ...(pay > 0 && { pay }) };
+    }),
     passage: act((C, war, o) => buy(C, war, o.f, o)),
     call: act((C, war, o) => audience(C, war, o.id, o), ofLeader), ask: act((C, war, o) => (Object.hasOwn(ASKS, o.what ?? '') ? ask(C, war, o.id, o.what, o) : { ok: false, why: 'There is no such question.' }), ofLeader), gift: act((C, war, o) => gift(C, war, o.f, o.money)), repay: act((C, war, o) => repay(C, o.f, o.what)), buyOff: act((C, war, o) => buyOff(C, o.f)),
     take: act((C, war, o) => { const r = take(C, war, o.f, o.route, o); return r.needs ? { ...r, needs: seen(r.needs) } : r; }), decree: act((C, war, o) => rule(C, war, o), (o, C) => C.office?.f ?? null), accept: act((C, war, o) => accept(C, war, o.i), (o, C) => C.office?.f ?? null),

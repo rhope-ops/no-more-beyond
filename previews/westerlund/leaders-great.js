@@ -5,10 +5,10 @@
 import { STYLE, NAMES } from './intel-data.js';
 import { might } from './intel.js';
 import { head, policy, rnd, clamp, tell, sum, leaders, leave, drop } from './leaders.js';
-import { pair, stance } from './leaders-know.js';
+import { pair, stance, deed } from './leaders-know.js';
 import { lead } from './leaders-kilo.js';
 import { push } from './leaders-sides.js';
-import { PACTS } from './leaders-data.js';
+import { PACTS, LOAD } from './leaders-data.js';
 
 const who = (f) => NAMES[f] || (f === 'pir' ? 'Pirates' : f === 'free' ? 'Free port' : f);
 
@@ -468,6 +468,16 @@ export function supplyPlan(C, war, { id, good = 'supplies', kg = 1000, at = null
   if (!to) return { ok: false, why: 'They have no rally to supply.' };
   void war;
   return { ok: true, id: p.id, f: p.f, to, good, kg };
+}
+
+// what the host paid for is a deed like a sale of food: all loads of one day count together, up to a limit
+export function fed(C, war, { f, at, good, credits }) {
+  const G = state(C), q = G.fed?.[f]?.d === C.day ? G.fed[f] : { d: C.day, sum: 0, told: 0 };
+  (G.fed ??= {})[f] = q; q.sum += credits;
+  const size = Math.min(LOAD.day, q.sum / LOAD.full) - q.told;
+  if (size < LOAD.least) return;
+  q.told += size;
+  deed(C, war, { kind: good === 'supplies' ? 'food' : 'help', to: f, site: at, size });
 }
 
 export function greatCheck(C, war, f, q) {
