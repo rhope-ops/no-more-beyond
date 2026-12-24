@@ -780,3 +780,4 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 - The new alien faction is beatable because (two answers): they feel each death (a ship that dies takes skill from all their ships near it, for a time), and noise makes them deaf (electric weapons and loud radio cut the link for that fight).
 - Machines in a crew count in both places: strongly in the module, weakly on the whole ship.
 - Secrets of a cyborg crew: the player orders them to keep a thing back. They obey, but each secret costs loyalty. A leak comes only when loyalty is very low.
+- Crew diversity (the Maintainer, 2026-12-24): "so within a module not only is there the idea that efficiency scales based on crew type but also crew diversity matters across the module and entire ship. discuss my ideas"
