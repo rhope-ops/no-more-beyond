@@ -4,8 +4,8 @@
 // The cargo and mesh hashes take each number in steps of .0001: Node 22 and Node 24 build the same model with differences of 4e-16, and with the exact numbers the test was red on GitHub only.
 //   THREE_DIR=…/node_modules/three node --test draft.test.mjs      No THREE_DIR: the tests are skipped, not passed
 import test from 'node:test'; import assert from 'node:assert/strict'; import { createHash } from 'node:crypto'; import { readFileSync } from 'node:fs'; // a hash of all numbers: a printed difference of two whole models needs more memory than there is
-import { DRAFTS, ALSO } from './pending-drafts.js';
-const DIR = process.env.THREE_DIR, WAS = JSON.parse(readFileSync(new URL('./draft-was.json', import.meta.url))), OLD = ['nmb-A-station1', 'nmb-A-station2', 'nmb-A-station3', 'nmb-B-station1', 'nmb-B-station2', 'nmb-B-station3'], WAIT = [...DRAFTS.map((d) => d.key), ...ALSO, ...OLD, 'exu-Y-yard1', 'spc-Y-yard1', 'spc-D-def1'], NO = ['xft-R-role3', 'xft-R-role8'];
+import { DRAFTS, ALSO, OLD } from './pending-drafts.js';
+const DIR = process.env.THREE_DIR, WAS = JSON.parse(readFileSync(new URL('./draft-was.json', import.meta.url))), WAIT = [...DRAFTS.map((d) => d.key), ...ALSO, ...OLD, 'exu-Y-yard1', 'spc-Y-yard1', 'spc-D-def1'], NO = ['xft-R-role3', 'xft-R-role8'];
 const REST = ['nmb-P-ship2', 'uic-A-ship4', 'uic-R-role5', 'jsn-B-craft3', 'xft-B-ship2']; // near relatives that nobody may touch
 const PAINT = ['jsn-P-ship2', 'jsn-R-role2', 'jsn-R-role4', 'jsn-R-role9', 'jsn-R-role10', 'jsn-A-craft2', 'jsn-A-ship2', 'jsn-A-ship3', 'jsn-A-ship4', 'jsn-A-station2', 'jsn-B-station1', 'jsn-B-station2']; // only their paint is new (livery-jsn.js). Seven of them wait for the lift bay too
 const SKIN = ['cng-O-craft2', 'cng-O-craft3', 'cng-O-role6', 'cng-O-role9', 'cng-P-station1', 'cng-P-station2', 'asi-A-station1', 'asi-A-station2', 'asi-A-station3']; // only the shader is new (draft-glass.js)
