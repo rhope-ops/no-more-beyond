@@ -237,7 +237,7 @@ function clearGreat(war, fs) {
   }
 }
 
-function advancePlans(C, war, G) {
+function advancePlans(C, war, G, onPeace = null) {
   for (const [sys, p] of Object.entries(G.plans)) {
     // Peace or dead home ends the campaign cleanly.
     if (!war.foes?.[p.f]?.has(p.foe) || !war.F?.[p.f]?.home || !war.F?.[p.foe]?.home) {
@@ -257,9 +257,14 @@ function advancePlans(C, war, G) {
       const show = visibleToMe(C, p);
       if (foeSure < GREAT.kneelOdds && PACTS.signs[p.foe] !== false && p.foe !== 'asi' && !(C.office?.f === p.foe && C.office.how !== 'apart')) {
         p.answer = 'peace';
+        p.peaceOffer = { from: p.foe, to: p.f, kind: 'peace', d: C.day };
         if (C.office?.f === p.f && C.office.how !== 'apart') {
           C.offers = (C.offers || []).filter((o) => o.f !== p.foe);
           C.offers.push({ d: C.day, f: p.foe, kind: 'peace' });
+        } else if (onPeace?.(C, war, p.f, p.foe)) {
+          if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and makes peace.`);
+          delete G.plans[sys];
+          continue;
         }
         if (show) tell(C, p.foe, 'campaign', `${who(p.foe)} fears ${who(p.f)}'s muster and seeks peace.`);
       } else if (foeDare >= GREAT.strikeDare && (war.F[p.foe].ships || 0) >= 4) {
@@ -323,10 +328,10 @@ function publish(C, war, G) {
   }
 }
 
-export function step(C, war) {
+export function step(C, war, onPeace = null) {
   const G = state(C);
   for (const f in G.scars) if (G.scars[f] <= C.day) delete G.scars[f];
-  advancePlans(C, war, G);
+  advancePlans(C, war, G, onPeace);
   if (C.day % GREAT.every === 0 && war.sites?.length) tryStart(C, war, G);
   for (const f of C.fs) {
     const F = war.F?.[f];
