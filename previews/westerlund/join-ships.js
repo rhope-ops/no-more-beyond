@@ -10,8 +10,8 @@ import { rel } from './game-core.js';
 import { way } from './game-map.js';
 import { welcome, FIRST } from './game-me.js';
 import { hexAt } from './game-hex.js';
-import { named, token, said, called, sort, whose } from './ship-names.js';
-import { fresh, rec, add, note, hear, news, look, prune, known, byname, line, LOG } from './ships-log.js';
+import { named, token, said, called, given, styleOf, sort, whose } from './ship-names.js';
+import { fresh, rec, alive, add, note, hear, news, look, prune, known, byname, line, LOG } from './ships-log.js';
 import { ROAD, GUILD, bring, freight, guild, due, price, fade } from './news-age.js';
 const the = (f) => { const n = whose(f); return /^(The |Perdition)/.test(n) ? n : `the ${n}`; }, no = (why) => ({ ok: false, why }), home = (w, f) => { const H = w.sys.war?.home?.[f]; return H && w.places[H]?.own === f ? H : null; }; // a government in the house of a friend sends no news
 const SHOW = 40, NOSALE = new Set(['mma', 'xft', 'pir', 'me', 'free']); // SHOW: ships on the page. NOSALE: with them nobody talks about news
@@ -29,7 +29,10 @@ const lies = (w, my, p, f) => (home(w, f) === p ? w.day : my.at[p]?.[f] ?? null)
 function learns(w, my, x, f, place, alive) { if (f === 'me') return w.day; const H = home(w, f); if (!H) return null; if (H === place) return w.day; const l = (w.sys.war.mail || []).filter((q) => q.to === f && q.from === place && q.d === w.day); if (l.length) return Math.min(...l.map((q) => q.due)); if (!alive) return null; const n = road(w, my, x, f, place, H, false); return n == null ? null : w.day + n; }
 // on which side a ship was: other systems may have given it away since (a deserter after a lost fight)
 const flag = (w, my, s, taken = []) => { const S = w.ships[s]; if (my.L.ships[s]) return my.L.ships[s].f; if (!S) return null; if (taken.includes(s)) return S.was || S.own; if (S.was && S.own !== S.was && Object.values(w.sys.war?.fleets || {}).some((m) => m.f === S.was && m.ships.includes(s))) return S.was; return S.own; };
-const enter = (w, my, s, f) => rec(my.L, s, { f, h: w.ships[s]?.hull ?? null });
+const WORK = ['job:great', 'role:trader', 'role:salvage'];
+// what the page needs of the ship itself, written one time
+const keep = (w, R, S) => { if (R.j != null || !S) return R; R.j = WORK.find((t) => S.tags?.includes(t)) || ''; if (given(S)) R.n = given(S); if (R.f === 'me') R.p = styleOf(w, S, 'me'); return R; };
+const enter = (w, my, s, f) => keep(w, rec(my.L, s, { f, h: w.ships[s]?.hull ?? null }), w.ships[s]);
 const mine = (w) => w.ships[w.me.ship];
 function met(w, my, s) { const S = w.ships[s]; if (!S || S.own === 'me') return; const R = enter(w, my, s, S.own); R.m = 1; if (S.at != null) look(my.L, s, w.day, S.at); }
 // the ships of the register that lie where the player is
@@ -39,7 +42,7 @@ const steady = (w) => { const r = new Set((w.sys.rivals?.list || []).map((q) => 
 function battle(w, my, x, e) {
   if (!Array.isArray(e.sides) || e.sides.length !== 2) return; const L = my.L, lost = (e.lost || []).filter((s) => my.L.ships[s]?.d == null), gone = new Set(e.lost || []), taken = e.taken || [], fled = e.fled || [], out = e.absent || [], F = e.sides.map((l) => l.map((s) => flag(w, my, s, taken))), T = {}; e.sides.forEach((l, k) => l.forEach((s, i) => { if (F[k][i]) T[s] = token(w, s, F[k][i]); }));
   const day = w.day, place = e.place, when = {}, tells = (f, k) => (when[`${f}|${k}`] ??= [learns(w, my, x, f, place, e.sides[k].some((s, i) => F[k][i] === f && !gone.has(s) && !taken.includes(s)))])[0], told = e.mine ? 1 : 0;
-  const put = (s, k, what, other) => { const i = e.sides[k].indexOf(s), f = F[k][i]; if (!f || !w.ships[s]) return; const R = enter(w, my, s, f), by = f === 'pir' ? F[1 - k].find((q) => q && q !== 'pir') : f, h = by ? tells(by, f === 'pir' ? 1 - k : k) : null; add(L, s, [day, place, what, other, h, told]); if (e.mine) R.m = 1; };
+  const put = (s, k, what, other) => { const i = e.sides[k].indexOf(s), f = F[k][i]; if (!f || !w.ships[s]) return; const R = enter(w, my, s, f), by = f === 'pir' ? F[1 - k].find((q) => q && q !== 'pir') : f, h = by ? tells(by, f === 'pir' ? 1 - k : k) : null; add(L, s, [day, place, what, other, h, told || f === 'me' ? 1 : 0]) /* the ships of the player tell it at once */; if (e.mine) R.m = 1; };
   // who broke whom: the page says it. A fight that nobody saw shares the wrecks out among the ships that won, one after the other, as clash() of game-war.js counts them
   const win = e.won == null ? [] : e.sides[e.won].filter((s) => w.ships[s] && !gone.has(s)), kill = (s) => { const k = e.sides[0].includes(s) ? 0 : 1; if (e.mine) return e.killedBy?.[s] || e.sides[1 - k][0]; const l = e.lost || [], pool = win.length ? win : e.sides[1 - k]; return k === e.won ? null : pool[l.indexOf(s) % pool.length]; }, busy = new Set();
   for (const s of lost) { const k = e.sides[0].includes(s) ? 0 : e.sides[1].includes(s) ? 1 : -1; if (k < 0) continue; const by = kill(s); if (by && w.ships[by]) { put(by, 1 - k, 'beat', T[s] ?? null); busy.add(by); } put(s, k, 'lost', by ? T[by] ?? null : null); if (L.ships[s]) L.ships[s].d = day; }
@@ -72,8 +75,8 @@ export const ORDERS = Object.fromEntries(['get', 'buy', 'swap'].map((how) => [ho
 // ---------- what the player may know
 const words = (w) => ({ place: (p) => w.places[p]?.name || 'a point in open space', ship: (t) => said(w, t), who: whose });
 function page(w, my, id) {
-  const R = my.L.ships[id], K = known(R); if (!K) return null; const S = w.ships[id], at = K.last, sov = HULLS[R.h]?.cls === 3 && HULLS[R.h].fleet === K.f, say = words(w), now = S && S.own === K.f; // when somebody else has it now and the player does not know, it keeps the old name on the page
-  return { id, name: now ? named(w, id) : called(w.seed, id, K.f === 'me' ? w.me.faction : K.f, sov), by: byname(id, K.by), sort: sort({ hull: R.h, tags: S?.tags }), f: K.f, dead: K.dead, met: !!R.m, deeds: K.deeds.map((d) => ({ day: d[0], what: d[2], text: line(d, w.day, say) })).reverse(), last: at && { at: at[1], place: say.place(at[1]), day: at[0], age: w.day - at[0] } };
+  const R = my.L.ships[id], K = known(R); if (!K) return null; const S = R.j == null ? w.ships[id] : null /* a register of an older save, on its first day */, at = K.last, g = K.f === 'me' ? R.p ?? (S ? styleOf(w, S, 'me') : w.me.faction) : K.f, sov = HULLS[R.h]?.cls === 3 && HULLS[R.h].fleet === g, say = words(w); // the ship itself can have another owner now, or be gone, and the player does not know
+  return { id, name: R.n || (S && given(S)) || called(w.seed, id, g, sov), by: byname(id, K.by), sort: sort({ hull: R.h, tags: S ? S.tags : [R.j] }), f: K.f, dead: K.dead, met: !!R.m, deeds: K.deeds.map((d) => ({ day: d[0], what: d[2], text: line(d, w.day, say) })).reverse(), last: at && { at: at[1], place: say.place(at[1]), day: at[0], age: w.day - at[0] } };
 }
 const count = (w) => Object.values(w.places).filter((p) => p.link).length;
 
@@ -88,6 +91,7 @@ export default {
       if (own !== 'free' && due(p, w.day, ROAD.each)) { const H = home(w, own); if (H && H !== p) freight(my.at, p, own, w.day, road(w, my, x, own, H, p)); }
       if ((own === 'free' || own === 'spc') && due(p, w.day, GUILD.each) && home(w, 'spc')) for (const f of w.sys.war.fs) { const h = f === own ? null : home(w, f); if (h && rel(w, 'spc', f) !== 'war') guild(my.at, p, f, w.day, road(w, my, x, 'spc', h, p)); }
     }
+    for (const s in my.L.ships) keep(w, my.L.ships[s], w.ships[s]); // for a register of an older save
     // what the eyes of the factions saw today and yesterday (the staffs of game-war.js)
     const W = w.sys.war; if (w.day % 2 === 0) for (const f in W?.K || {}) if (home(w, f)) for (const [id, q] of W.K[f].fleets) if (w.day - q.d < 2 && W.fleets[id]?.at === q.site) for (const s of W.fleets[id].ships) if (my.L.ships[s] && my.L.ships[s].d == null) note(my.L, s, f, q.d, q.site, w.day);
     // a load that pirates took: join-pirates.js counts it on the ship of the leader and says nothing more
@@ -104,7 +108,8 @@ export default {
     meet(w, my, x, e) { met(w, my, e.ship); },
     'fight.end'(w, my, x, e) { battle(w, my, x, e); },
     'met.deed'(w, my, x, e) { if (e.what !== 'robbed' || !w.ships[e.ship] || !mine(w)) return; const s = w.me.ship; met(w, my, e.ship); enter(w, my, s, 'me'); add(my.L, s, [w.day, w.ships[s].at ?? e.at, 'robbed', token(w, e.ship), w.day, 1]); my.rob[s] = w.ships[s].robbed || 0; },
-    'ship.taken'(w, my, x, e) { const S = w.ships[e.ship]; if (!S || !e.was) return; const at = S.at ?? S.from, R = enter(w, my, e.ship, e.was), was = e.was; R.f = was; add(my.L, e.ship, [w.day, at, 'owner', `@${e.own}`, was === 'pir' ? null : learns(w, my, x, was, at, true), was === 'me' || e.own === 'me' ? 1 : 0, was]); R.f = e.own; delete my.out[e.ship]; },
+    'ship.taken'(w, my, x, e) { const S = w.ships[e.ship]; if (!S || !e.was) return; const at = S.at ?? S.from, R = enter(w, my, e.ship, e.was), was = e.was; R.f = was; add(my.L, e.ship, [w.day, at, 'owner', `@${e.own}`, was === 'pir' ? null : learns(w, my, x, was, at, true), was === 'me' || e.own === 'me' ? 1 : 0, was]); R.f = e.own; if (e.own === 'me') R.p = styleOf(w, S, 'me'); if (S.state !== 'wreck') alive(R); delete my.out[e.ship]; },
+    'salvage.fixed'(w, my, x, e) { const R = my.L.ships[e.ship]; if (R && w.ships[e.ship]?.state !== 'wreck') alive(R); },
     'ship.lost'(w, my, x, e) { delete my.out[e.ship]; const R = my.L.ships[e.ship]; if (!R || R.d != null || e.why === 'a fight') return; /* the end of the fight tells more */ add(my.L, e.ship, [w.day, e.at, 'lost', e.by ? `@${e.by}` : null, R.f === 'pir' || !e.pods ? (home(w, R.f) === e.at ? w.day : null) : learns(w, my, x, R.f, e.at, true), R.f === 'me' ? 1 : 0]); R.d = w.day; },
     'place.taken'(w, my, x, e) { took(w, my, x, e); }, 'place.made'(w, my, x, e) { took(w, my, x, e); }, 'place.lost'(w, my, x, e) { delete my.at[e.place]; },
   },

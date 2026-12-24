@@ -86,6 +86,40 @@ New:
 name: q ? nameOf(q, w, my.meet.ship) : 'A ship', sort: q ? sort(q) : '', hull
 ```
 
+### `previews/westerlund/game-me.js`
+Why: only the first ship is the Second Shift. Else each ship after a rescue has this name too, and two of them can live.
+Old:
+```js
+export const newShip = (x, at, hull = SHIP) => x.ship({ hull, own: 'me', at, crew: CREW, name: 'Second Shift',
+```
+New:
+```js
+export const newShip = (x, at, hull = SHIP, name = 'Second Shift') => x.ship({ hull, own: 'me', at, crew: CREW, name,
+```
+
+### `previews/westerlund/join-rescue.js`
+Why: the ship after a rescue gets the name of its own number (`w.n + 1` is the id that it gets), in the style of the faction of the player. It is written into the ship, so it stays when the player goes to another faction.
+Old:
+```js
+s = newShip(x, port);
+```
+New:
+```js
+s = newShip(x, port, undefined, called(w.seed, `s${w.n + 1}`, w.me.faction));
+```
+
+### `previews/westerlund/join-rescue.js`
+Why: the import.
+Old:
+```js
+import { newShip, START, TANK, CREW, welcome, FIRST } from './game-me.js';
+```
+New:
+```js
+import { newShip, START, TANK, CREW, welcome, FIRST } from './game-me.js';
+import { called } from './ship-names.js';
+```
+
 ### `previews/westerlund/join-salvage.js`
 Why: the same names in the news about wrecks.
 Old:
@@ -330,4 +364,5 @@ ship: m?.hull ? m.hull.split('-') : null, coat: m ? { name: m.name, kills: m.kil
 
 - `game-panels.test.mjs`: a scene at a port of another faction, so that `buy` and `swap` stand on the page: `{ const g = port(1), w = g.w, at = Object.keys(w.places).find((k) => w.places[k].own === 'gfd' && w.places[k].kind === 'capital'); w.ships[w.me.ship].at = w.me.at = at; w.sys.log.know.jsn = { h: w.day + 1, d: w.day, from: 'a test' }; add('news at a port', g); }`
 - `game.test.mjs` or a new file: `g.view().me.here.ships` has no two ships of one owner with one name, and no `Convoy`.
+- `join-rescue.test.mjs` or a new file: after a rescue `w.ships[w.me.ship].name` is `called(w.seed, w.me.ship, w.me.faction)` and not `Second Shift`; the first ship still has that name.
 - In the browser: dock, open News, hear the news, open a ship, open the map, choose its place, read its age.

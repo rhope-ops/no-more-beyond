@@ -1,12 +1,14 @@
 // The register of the ships: what a ship did, when its people at home learned it, where it was seen, and what of that the player has heard. Pure: plain data in, plain data out, no dice. join-ships.js fills it from the world. Tests: ships-log.test.mjs
 //   fresh()                            an empty register: { ships: { id: ship } }
 //   ship: { f: owner, h: hull, e: [deeds], s: { faction: [[day, place, home]] }, m: 1 it met the player, d: the day of its end, b: the kind of its by-name }
-//   deed: [day, place, what, other, home, told, old]   other: a ship (token() of ship-names.js), '@faction' or null. home: the day on which its people at home knew it, null: never. told: 1, the player knows it. old: only at 'owner', who had the ship before
+//         n: the name that somebody gave it, j: its work (a tag) or '', p: the style of its name while it flies for the player. The page reads these and never the ship itself, so nothing unseen changes it
+//   deed: [day, place, what, other, home, told, old]   other: a ship (token() of ship-names.js), '@faction' or null. home: the day on which its people at home knew it, null: never. told: 1, the player knows it. old: at 'owner', who had the ship before; at 'lost' 1: it was repaired after that
 //   rec(L, id, { f, h })               the ship, new when it is not there
 //   add(L, id, deed)                   one deed more. note(L, id, by, day, place, home) somebody saw it. The files of by hold the last places
 //   owns(R, i)                         whose people were on board at deed i
 //   file(R, i)                         whose files hold it. Pirates have no home: what they do stands in the files of who suffered it
 //   hear(L, f, day, here)              the player gets the files that the home of f had on that day. here: ships of f that lie here tell what they did themselves
+//   alive(R)                           somebody repaired the ship that was lost
 //   news(L, f, day, here)              true when hear() would bring something new
 //   prune(L, day, stays)               the limits. stays(id, ship): this one goes last
 //   known(R)                           what the player knows: { f, dead, deeds, last: [day, place, f] }
@@ -20,6 +22,7 @@ export const fresh = () => ({ ships: {} });
 export function rec(L, id, { f, h }) { return (L.ships[id] ??= { f, h, e: [], s: {} }); }
 export function add(L, id, d) { const R = L.ships[id]; R.e.push(d); if (R.e.length > LOG.deeds) R.e.shift(); if (d[5]) { d[5] = 0; tell(L, id, d); } return d; }
 export function note(L, id, by, day, place, home) { const l = (L.ships[id].s[by] ??= []), k = l[0]; if (k && k[0] > day) return; if (k && k[0] === day) l.shift(); l.unshift([day, place, home]); if (l.length > LOG.seen) l.length = LOG.seen; }
+export function alive(R) { delete R.d; for (const e of R.e) if (e[2] === 'lost') e[6] = 1; }
 export const owns = (R, i) => { for (let k = i; k < R.e.length; k++) if (R.e[k][2] === 'owner') return R.e[k][6]; return R.f; };
 const ownerOn = (R, day) => { const i = R.e.findIndex((e) => e[2] === 'owner' && e[0] > day); return i < 0 ? R.f : R.e[i][6]; };
 const foe = (other) => (!other ? null : other[0] === '@' ? other.slice(1) : /\/(\w+)/.exec(other)?.[1] ?? null), idOf = (other) => (other && other[0] !== '@' ? other.slice(0, other.indexOf('/')) : null);
@@ -45,7 +48,7 @@ export function prune(L, day, stays = () => false) {
 }
 export function known(R) {
   const deeds = R.e.filter((e) => e[5]), last = R.s.me?.[0] ?? null; if (!deeds.length && !last) return null; const e = deeds.at(-1), i = R.e.indexOf(e), then = e && (e[2] === 'owner' ? e[3].slice(1) : owns(R, i)); // the flag that the player knows: from the later of the two
-  return { f: last && (!e || last[0] > e[0]) ? last[2] : then, dead: deeds.some((q) => q[2] === 'lost'), deeds, last, by: R.b ?? null };
+  return { f: last && (!e || last[0] > e[0]) ? last[2] : then, dead: deeds.some((q, k) => q[2] === 'lost' && !q[6] && !deeds.slice(k + 1).some((o) => o[2] === 'owner')) /* who flies for somebody else after its loss is a ship again */, deeds, last, by: R.b ?? null };
 }
 export const byname = (id, kind) => { const l = BYNAME[kind]; return l ? l[(Number(id.slice(1)) || 0) % l.length] : null; };
 export const ago = (n) => (n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 60 ? `${n} days ago` : `${Math.round(n / 30)} months ago`);

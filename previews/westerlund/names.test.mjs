@@ -1,7 +1,7 @@
 // node --test previews/westerlund/names.test.mjs   Each ship has a name of its own, and it keeps it
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAID, FIRST, LAST, STYLES, twice, all, called, named, token, said, sort } from './ship-names.js';
+import { SAID, FIRST, LAST, STYLES, twice, shared, spare, all, called, named, token, said, sort } from './ship-names.js';
 import { HULLS, NAMES } from './intel-data.js';
 import { create, open } from './game-systems.js';
 const LEAST = 150, LIVING = 5000; // names for each style. LIVING: numbers of the world in more than 20 years
@@ -18,3 +18,7 @@ test('a name stays: when others die, after a load, when the ship is gone; and a 
   const g = calm(create({ seed: 1 }), 60), w = g.w, id = Object.keys(w.ships).find((s) => w.ships[s].own === 'gfd' && !w.ships[s].name), n = named(w, id), t = token(w, id); assert.equal(named(open(g.save()).w, id), n); for (const s in w.ships) if (s !== id) delete w.ships[s]; assert.equal(named(w, id), n); g.x('test').give(id, 'pir'); assert.notEqual(named(w, id), n); assert.ok(all('pir').includes(named(w, id))); delete w.ships[id]; assert.equal(said(w, t), n);
 });
 test('a ship of the player keeps the name of the people it came from, and the first ship is the Second Shift', () => { const g = create({ seed: 2 }), w = g.w; assert.equal(named(w, w.me.ship), 'Second Shift'); const id = Object.keys(w.ships).find((s) => w.ships[s].own === 'exu'), n = named(w, id); g.x('test').give(id, 'me'); assert.equal(named(w, id), n); assert.equal(said(w, token(w, id)), n); });
+test('no two styles share a name in one world; the names of SAID stay with their people; a Sovereign shares its name with nobody', () => {
+  const lists = STYLES.map((f) => [f, new Set(all(f))]), every = new Set(STYLES.flatMap(all)), extra = STYLES.flatMap(spare); assert.equal(new Set(extra).size, extra.length); for (const n of extra) assert.ok(!every.has(n) && !twice(n), n); for (const f of STYLES) assert.ok([...shared().values()].filter((q) => f in q.in).length <= spare(f).length, f);
+  for (const seed of [1, 2, 3]) { const who = new Map(); for (const h of Object.values(HULLS)) if (h.cls === 3 && SAID[h.fleet]) who.set(h.name, h.fleet); for (const [f, l] of lists) for (let i = 0; i < l.size; i++) { const n = called(seed, `s${i}`, f); assert.ok(!who.has(n) || who.get(n) === f, `${seed} ${n}: ${who.get(n)} and ${f}`); who.set(n, f); } for (const [n, q] of shared()) { const l = q.of.filter((f) => SAID[f].includes(n)); if (l.length === 1 && !Object.values(HULLS).some((h) => h.cls === 3 && h.name === n)) assert.equal(who.get(n), l[0], n); } }
+});

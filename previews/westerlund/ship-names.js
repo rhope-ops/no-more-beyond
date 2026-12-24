@@ -1,7 +1,9 @@
 // Each ship has a name of its own. Pure: the name follows from the seed of the world, the number of the ship and its faction, so nothing is saved, no dice of the world is thrown, and old games have names too. Tests: names.test.mjs
-//   called(seed, id, f, sov)   the name. sov: a Sovereign. Two numbers of one faction never get one name, so two living ships never share one. A ship that changes hands gets a name in the style of its new people
+//   called(seed, id, f, sov)   the name. No two styles share one in the same world.
+//                              sov: a Sovereign. Two numbers of one faction never get one name, so two living ships never share one. A ship that changes hands gets a name in the style of its new people
 //   named(w, id)               the name of a ship of the world: the one that somebody gave it, else called(). A ship of the player keeps the name of the people it came from
-//   token(w, id, f)            a ship as a short text for a save: it can still be named when the ship is gone. said(w, token) reads it
+//   token(w, id, f)            a ship as a short text for a save, with the name that somebody gave it: it can still be named when the ship is gone. said(w, token) reads it
+//   styleOf(w, S, f), given(S) in whose style it is named when it flies for f, and the name that somebody gave it, or null
 //   sort(S)                    the second line: the class of the hull, and its work
 //   SAID, FIRST, LAST          the lists. all(f): each name of a style, before the numbers begin
 import { HULLS, NAMES } from './intel-data.js';
@@ -47,12 +49,18 @@ export const LAST = {
   asi: L('Strategy, Equilibrium, Function, Value, Policy, Variable, Gradient, Horizon, Game, Payoff, Regret, Signal, Search, Descent, Constraint, Solution, State, Utility, Threshold, Sequence, Estimate, Boundary, Branch, Operator, Kernel, Measure, Objective, Outcome, Partition, Process, Response, Limit, Loss, Convergence, Set, Reward'),
   pir: L('Oath, Flag, Colours, Pay, Command, Watch, Bell, Knife, Debt, Mercy, Road, Night, Winter, Tide, Hand, Crown, Anchor, Rope, Commission, Muster, Order, Signal, Grave, Harbour, Promise, Lantern, Wolf, Crow, Tooth, Chain, Coin, Share, Wake, Storm, Hour, Wire'),
 };
+// a few names stand in two styles or more. In each world such a name belongs to one of them: to who has it in SAID, else the seed says to whom. Ships of the others get a name with a word from here
+export const SPARE = { gfd: ['Vestment'], exu: ['Rampart', 'Compass'], jsn: ['Montium'], nmb: ['Voucher'], spc: ['Blanket'], mma: ['Vessel'], cng: ['Protocol'], uic: ['Appendix', 'Dataset'], asi: ['Heuristic'], pir: ['Gallows', 'Cutlass'] };
 export const STYLES = Object.keys(SAID);
 const great = (f) => Object.values(HULLS).find((h) => h.fleet === f && h.cls === 3)?.name ?? null; // the one name of a Sovereign
 export const twice = (n) => { const [a, b] = n.toLowerCase().split(' '); return !!b && a.slice(0, 5) === b.slice(0, 5); }; // 'Recorded Record' is no name
 const lists = new Map();
 const list = (f) => { let q = lists.get(f); if (!q) { const no = new Set([...SAID[f], ...TAKEN, great(f)]); q = { said: SAID[f], more: FIRST[f].flatMap((a) => LAST[f].map((b) => `${a} ${b}`)).filter((n) => !no.has(n) && !twice(n)) }; lists.set(f, q); } return q; };
 export const all = (f) => [...list(f).said, ...list(f).more];
+export const spare = (f) => SPARE[f].flatMap((b) => FIRST[f].map((a) => `${a} ${b}`));
+let common = null; // { name: { of: styles, in: { style: place in its list of such names } } }
+export function shared() { if (common) return common; const by = new Map(), n = {}; for (const f of STYLES) for (const q of [...all(f), ...(great(f) ? [great(f)] : [])]) by.set(q, [...(by.get(q) || []), f]); common = new Map(); for (const [q, of] of by) if (of.length > 1) common.set(q, { of, in: Object.fromEntries(of.map((f) => [f, (n[f] = (n[f] ?? -1) + 1)])) }); return common; }
+const holder = (seed, name, of) => { const l = of.find((f) => great(f) === name) ?? null; if (l) return l; const own = of.filter((f) => SAID[f].includes(name)), q = own.length ? own : of; return q[mix(`${seed}/${name}`) % q.length]; };
 const mix = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); h = Math.imul(h ^ (h >>> 15), 0x85EBCA6B); return (h ^ (h >>> 13)) >>> 0; };
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 // place i of a list of n in an order of its own for each key. No two i below n meet
@@ -60,14 +68,14 @@ const shuffle = (i, n, key) => { const h = mix(key); let step = 1 + (h % (n - 1)
 const roman = (n) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((t, [v, s]) => { while (n >= v) { t += s; n -= v; } return t; }, '');
 export function called(seed, id, f, sov = false) {
   if (!SAID[f]) return HULLS[f === 'xft' ? 'xft-B-ship2' : 'any-0']?.name || 'Nobody knows'; if (sov && great(f)) return great(f);
-  const { said: A, more: B } = list(f), n = Number(String(id).replace(/\D/g, '')) || 0, size = A.length + B.length, i = n % size, turn = Math.floor(n / size), top = A.length * EACH, own = i < top && i % EACH === 0, k = own ? i / EACH : i - Math.min(A.length, Math.ceil(i / EACH)), name = own ? A[shuffle(k, A.length, `${seed}/${f}/said`)] : B[shuffle(k, B.length, `${seed}/${f}`)];
-  return turn ? `${name} ${roman(turn + 1)}` : name; // after about 1,300 numbers the old names come back, as in each navy, with a number
+  const { said: A, more: B } = list(f), n = Number(String(id).replace(/\D/g, '')) || 0, size = A.length + B.length, i = n % size, turn = Math.floor(n / size), top = A.length * EACH, own = i < top && i % EACH === 0, k = own ? i / EACH : i - Math.min(A.length, Math.ceil(i / EACH)), first = own ? A[shuffle(k, A.length, `${seed}/${f}/said`)] : B[shuffle(k, B.length, `${seed}/${f}`)];
+  const two = shared().get(first), name = two && holder(seed, first, two.of) !== f ? spare(f)[two.in[f]] : first; return turn ? `${name} ${roman(turn + 1)}` : name; // after about 1,300 numbers the old names come back, as in each navy, with a number
 }
-const people = (w, S, f = S.own) => (f === 'me' ? (SAID[S.was] ? S.was : w.me.faction) : f), sovereign = (S, f) => HULLS[S.hull]?.cls === 3 && HULLS[S.hull].fleet === f;
-const given = (S) => (S.name && !PLAIN.has(S.name) ? S.name : null);
-export function named(w, id, f) { const S = w.ships[id]; if (!S) return 'A ship'; const g = people(w, S, f ?? S.own); return given(S) || called(w.seed, id, g, sovereign(S, g)); }
-export function token(w, id, f = w.ships[id]?.own) { const S = w.ships[id]; if (!S) return `${id}/${f}`; const g = people(w, S, f); return `${id}/${f}${g !== f ? `:${g}` : ''}${sovereign(S, g) ? '!' : ''}`; }
-export const parts = (t) => { const [, id, f, g, s] = /^(\w+)\/(\w+)(?::(\w+))?(!)?$/.exec(t) || []; return id ? { id, f, g: g || f, sov: !!s } : null; };
-export function said(w, t) { const q = parts(t); if (!q) return 'a ship'; const S = w.ships[q.id]; return (S && given(S)) || called(w.seed, q.id, q.g, q.sov); }
+export const styleOf = (w, S, f = S.own) => (f === 'me' ? (SAID[S.was] ? S.was : w.me.faction) : f), sovereign = (S, f) => HULLS[S.hull]?.cls === 3 && HULLS[S.hull].fleet === f;
+export const given = (S) => (S.name && !PLAIN.has(S.name) ? S.name : null);
+export function named(w, id, f) { const S = w.ships[id]; if (!S) return 'A ship'; const g = styleOf(w, S, f ?? S.own); return given(S) || called(w.seed, id, g, sovereign(S, g)); }
+export function token(w, id, f = w.ships[id]?.own) { const S = w.ships[id]; if (!S) return `${id}/${f}`; const g = styleOf(w, S, f), n = given(S); return `${id}/${f}${g !== f ? `:${g}` : ''}${sovereign(S, g) ? '!' : ''}${n ? `~${n}` : ''}`; }
+export const parts = (t) => { const [, id, f, g, s, n] = /^(\w+)\/(\w+)(?::(\w+))?(!)?(?:~(.+))?$/.exec(t) || []; return id ? { id, f, g: g || f, sov: !!s, n: n || null } : null; };
+export function said(w, t) { const q = parts(t); if (!q) return 'a ship'; if (q.n) return q.n; const S = w.ships[q.id], R = w.sys?.log?.L?.ships?.[q.id]; return R?.n || (S && given(S)) /* a token of an older save has no name in it */ || called(w.seed, q.id, q.g, q.sov); }
 export const sort = (S) => { const h = HULLS[S.hull], job = S.tags?.includes('job:great') ? 'freighter of a great work' : S.tags?.includes('role:trader') ? 'freighter' : S.tags?.includes('role:salvage') ? 'salvage ship' : null; return `${h && h.fleet !== 'any' && h.fleet !== 'xft' ? `${h.name} class` : 'unknown class'}${job ? `, ${job}` : ''}`; };
 export const whose = (f) => ({ ...NAMES, pir: 'pirates', me: 'you' })[f] || f;
