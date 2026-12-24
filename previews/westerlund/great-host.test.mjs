@@ -133,8 +133,8 @@ test('G5: an offer of peace has an answer: yes ends the campaign, no makes them 
 });
 test('G5: the player who leads the campaign answers the offer: yes, no, and no word for 20 days', () => {
   for (const how of ['yes', 'no', 'wait']) {
-    const o = setup(1, { options: { mode: 'campaign' } }), rules = (fn) => run(o.w, o.w.sys.leaders, o.g.x('leaders'), 'exu', fn); for (const k of CAMPAIGN.exu) assert.ok(rules((C) => questStep(C, 'exu', { binds: k, choice: 'yes' }))); assert.ok(rules((C, war) => seat(C, war, 'exu')).ok); offer(o, -1); assert.ok(until(o, () => o.plan()?.answer === 'peace', 6), how); const i = () => o.C().offers.findIndex((q) => q.f === 'gfd' && q.kind === 'peace'); assert.ok(i() >= 0); assert.equal(o.g.view().leaders.offers[i()].f, 'gfd');
-    if (how === 'yes') { const r = o.g.act('leaders', 'accept', { i: i() }); if (!r.ok) { assert.match(r.why, /vote/); continue; } assert.ok(until(o, () => !o.plan(), 6)); assert.equal(o.of('great.done').length, 1); continue; }
+    const o = setup(1, { options: { mode: 'campaign' } }), rules = (fn) => run(o.w, o.w.sys.leaders, o.g.x('leaders'), 'exu', fn); for (const k of CAMPAIGN.exu) assert.ok(rules((C) => questStep(C, 'exu', { binds: k, choice: 'yes' }))); assert.ok(rules((C, war) => seat(C, war, 'exu')).ok); offer(o, how === 'yes' ? 1 : -1); assert.ok(until(o, () => o.plan()?.answer === 'peace', 6), how); const i = () => o.C().offers.findIndex((q) => q.f === 'gfd' && q.kind === 'peace'); assert.ok(i() >= 0); assert.equal(o.g.view().leaders.offers[i()].f, 'gfd');
+    if (how === 'yes') { const r = o.g.act('leaders', 'accept', { i: i() }); assert.ok(r.ok, r.why); assert.ok(until(o, () => !o.plan(), 6)); assert.equal(o.of('great.done').length, 1); continue; }
     if (how === 'no') { assert.equal(o.g.act('leaders', 'refuse', { i: 99 }).ok, false); const r = o.g.act('leaders', 'refuse', { i: i() }); assert.ok(r.ok, r.why); assert.equal(i(), -1); }
     assert.ok(until(o, () => o.plan()?.answer !== 'peace', how === 'no' ? 6 : 30), how); if (o.plan()) { assert.equal(o.plan().peaceOffer.answer, 'no'); assert.match(o.text(), /refuses the peace/); }
   }
