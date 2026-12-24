@@ -1,13 +1,13 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 4:20 PM Central';
+export const AS_OF = 'December 24, 4:35 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The two smaller sizes, the capital and the colony follow its form.'],
     ['New outposts for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
-    ['The same new look for 24 more models that share parts', 'work', 'You said Yes. They go into the tab Ships and the game next.'],
+    ['The same new look for 24 more models that share parts', 'live', 'Ships, Structures, and the game. Also the wall of scales, the dock hall and the beam that ends on the shield.'],
     ['Serious guns for Receiver of Wreck, no toys', 'work', 'Golden Federation.'],
     ['No dust on the Navy tug', 'live', 'Ships, Jovian Systems Navy.'],
     ['Yards and forts: Seat of Power, Shade Tree, Market Street, Navy fort C', 'next', 'You said Yes. They must still become real models.'],
