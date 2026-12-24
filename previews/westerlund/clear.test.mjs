@@ -51,7 +51,12 @@ test('supply: empty store and low days match true system numbers and causes', ()
     { id: 'food', name: 'Food', kg: 500, tank: 1000, share: 0.5, days: 20 },
   ];
   v.supply.empty = [];
-  v.supply.makers = [{ id: 'm1', name: 'Refinery', on: false, why: 'No ore in hold.' }];
+  v.supply.makers = [{ id: 'm1', name: 'Refinery', step: 'refinery', on: false, why: 'No ore in hold.' }];
+  const noRef = clear(v).find((l) => l.id === 'supply:supplies');
+  assert.ok(noRef);
+  assert.doesNotMatch(noRef.cause, /Refinery/);
+
+  v.supply.makers = [{ id: 'm2', name: 'Ice plant', step: 'ice', on: false, why: 'No ice in hold.' }];
   const lines = clear(v);
   checkShape(lines);
   const s = lines.find((l) => l.id === 'supply:supplies');
@@ -59,7 +64,7 @@ test('supply: empty store and low days match true system numbers and causes', ()
   assert.equal(s.number, 4);
   assert.equal(s.unit, 'days');
   assert.equal(s.until, v.day + 4);
-  assert.match(s.cause, /No ore in hold/);
+  assert.match(s.cause, /No ice in hold/);
 
   v.supply.empty = ['gas', 'food'];
   const empty = clear(v).find((l) => l.id === 'supply:empty');
@@ -204,9 +209,12 @@ test('war at your place: hostile meeting, active front, and hostile owner appear
 
   v.me.meet = null;
   v.war.front = [v.me.at];
+  const placeOwn = v.map.places[v.me.at]?.own;
+  const hereF = new Set((v.me.here?.ships || []).filter((s) => !s.wreck && s.own).map((s) => s.own));
+  const localN = (v.war.wars || []).filter(([a, b]) => a === placeOwn || b === placeOwn || (hereF.has(a) && hereF.has(b))).length || 1;
   const front = clear(v).find((l) => l.id === `war:front:${v.me.at}`);
   assert.ok(front);
-  assert.equal(front.number, v.war.wars.length || 1);
+  assert.equal(front.number, localN);
 
   v.war.front = [];
   const own = v.map.places[v.me.at]?.own;

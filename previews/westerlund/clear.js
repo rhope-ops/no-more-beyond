@@ -1,5 +1,6 @@
 // One number and its cause: reads only view() (never world state or hidden fields) and returns at most 5 urgent lines plus readable recent events from the last 30 days.
 import { NAMES } from './intel-data.js';
+import { STEPS } from './eco-supply.js';
 
 export const LIMIT = 5;
 export const WINDOW = 30;
@@ -175,12 +176,15 @@ export function recent(v, days = WINDOW) {
 
 function addCandidate(list, urgency, entry) {
   if (!entry || !entry.id || !entry.says || !Number.isFinite(entry.number) || !entry.unit || !entry.cause) return;
+  const says = sameLine(cleanFactions(entry.says));
+  let cause = safeCause(entry.cause, 'See ship status for details.');
+  if (cause === says) cause = 'See ship status for details.';
   const clean = {
     id: String(entry.id),
-    says: sameLine(cleanFactions(entry.says)),
+    says,
     number: entry.number,
     unit: String(entry.unit),
-    cause: safeCause(entry.cause, 'See ship status for details.'),
+    cause,
     until: Number.isFinite(entry.until) ? entry.until : null,
     act: entry.act || null,
   };
@@ -197,10 +201,15 @@ export function clear(v) {
   // 1. Supply
   const U = v.supply;
   if (U) {
+    const makerMakes = (m, goodIds) => {
+      if (!m || m.on || !m.why) return false;
+      const out = m.out || (m.step ? STEPS[m.step]?.out : null);
+      return !!(out && goodIds.some((g) => out[g] > 0));
+    };
     if (U.empty?.length) {
       const GNAME = { supplies: 'water and air', food: 'food', gas: 'reactor gas', fuel: 'fuel', parts: 'spare parts', plate: 'plate', nevenite: 'nevenite', ore: 'ore', ice: 'ice', rare: 'rare metals', electronics: 'electronics', missiles: 'missiles', slugs: 'shots' };
       const names = U.empty.map((k) => GNAME[k] || k).join(', ');
-      const stopped = (U.makers || []).find((m) => !m.on && m.why);
+      const stopped = (U.makers || []).find((m) => makerMakes(m, U.empty));
       const cause = stopped ? `${stopped.name} is stopped: ${stopped.why}` : `Empty: ${names}. Your ship is slow and weak until resupplied.`;
       addCandidate(items, URGENCY.empty, {
         id: 'supply:empty',
@@ -213,16 +222,18 @@ export function clear(v) {
       });
     } else if (U.stores?.length) {
       const low = [...U.stores].sort((a, b) => a.days - b.days || a.share - b.share)[0];
-      const crewEvt = evs.find((e) => e.source === 'crew' && /came aboard|comes on board|prisoners/i.test(e.says));
-      const stopped = (U.makers || []).find((m) => !m.on && m.why);
+      const crewStore = low.id === 'supplies' || low.id === 'food';
+      const crewEvt = crewStore ? evs.find((e) => e.source === 'crew' && /came aboard|comes on board|prisoners/i.test(e.says)) : null;
+      const stopped = (U.makers || []).find((m) => makerMakes(m, [low.id]));
       const crewN = v.crew?.crew?.n ?? v.me?.ship?.crew;
+      const daily = Number.isFinite(low.kg) && low.days > 0 ? Math.round(low.kg / low.days) : null;
       const cause = crewEvt
         ? `Because ${crewEvt.says.replace(/\.$/, '')} (day ${crewEvt.day}).`
         : stopped
           ? `${stopped.name} is stopped: ${stopped.why}`
-          : crewN != null
-            ? `${low.name} is at ${Math.round(low.share * 100)}% of tank for ${crewN} ${crewN === 1 ? 'person' : 'people'}.`
-            : `${low.name} is at ${Math.round(low.share * 100)}% of tank.`;
+          : daily != null && daily > 0
+            ? `${low.name} is at ${Math.round(low.share * 100)}% of tank (about ${num(daily)} kg used each day${crewStore && crewN != null ? ` for ${crewN} ${crewN === 1 ? 'person' : 'people'}` : ''}).`
+            : `${low.name} is at ${Math.round(low.share * 100)}% of tank at the current daily use rate.`;
       const urg = low.days <= 5 ? URGENCY.supplyNow : low.days <= 14 ? URGENCY.supplySoon : low.days <= 30 ? URGENCY.supplyMid : URGENCY.supplyOk;
       addCandidate(items, urg, {
         id: `supply:${low.id}`,
@@ -274,7 +285,11 @@ export function clear(v) {
     if (C) {
       const moodPct = Math.round(C.mood * 100);
       if (C.mutiny > 0.2 || C.mood < 0.45) {
-        const recentBad = evs.find((e) => e.source === 'crew' && /left the ship|unpaid|mutiny|payday|prisoners/i.test(e.says));
+        const isShortPay = (txt) => {
+          const m = /payday:\s*([\d,]+)\s+of\s+([\d,]+)/i.exec(txt);
+          return m ? Number(m[1].replace(/,/g, '')) < Number(m[2].replace(/,/g, '')) : false;
+        };
+        const recentBad = evs.find((e) => e.source === 'crew' && (/left the ship|unpaid|mutiny|prisoners/i.test(e.says) || isShortPay(e.says)));
         const cause = C.debt > 0
           ? `Unpaid crew wages: ${num(C.debt)} credits owed.`
           : recentBad
@@ -328,7 +343,7 @@ export function clear(v) {
             id: 'crew:loyalty',
             says: `${bad} ${bad === 1 ? 'person has' : 'people have'} low loyalty`,
             number: bad,
-            unit: 'people',
+            unit: bad === 1 ? 'person' : 'people',
             cause,
             until: null,
             act: { tab: 'crew', label: 'Open Crew' },
@@ -456,7 +471,10 @@ export function clear(v) {
       act: null,
     });
   } else if (at && v.war?.front?.includes(at)) {
-    const wars = v.war.wars?.length || 1;
+    const placeOwn = v.map?.places?.[at]?.own;
+    const hereFactions = new Set((v.me?.here?.ships || []).filter((s) => !s.wreck && s.own).map((s) => s.own));
+    const localWars = (v.war.wars || []).filter(([a, b]) => a === placeOwn || b === placeOwn || (hereFactions.has(a) && hereFactions.has(b)));
+    const wars = localWars.length || 1;
     addCandidate(items, URGENCY.warFront, {
       id: `war:front:${at}`,
       says: `Fighting at ${placeOf(v, at)}`,
@@ -514,12 +532,19 @@ export function clear(v) {
   const rots = Object.entries(v.me?.here?.rots || {}).filter(([, d]) => Number.isFinite(d)).sort((a, b) => a[1] - b[1]);
   if (rots.length) {
     const [sid, days] = rots[0];
+    const wShip = (v.me?.here?.ships || []).find((s) => s.id === sid);
+    const owner = wShip?.own;
+    const isClaimed = !!(owner && owner !== 'free' && owner !== 'pir' && owner !== 'me');
     addCandidate(items, days <= 5 ? URGENCY.wreckNow : URGENCY.wreck, {
       id: `order:wreck:${sid}`,
       says: `Wreck breaks up in ${days} ${days === 1 ? 'day' : 'days'}`,
       number: days,
       unit: 'days',
-      cause: `Unclaimed salvage is decaying at ${placeOf(v, at)}.`,
+      cause: isClaimed
+        ? `${who(owner)} wreck is decaying at ${placeOf(v, at)}.`
+        : owner === 'me'
+          ? `Your wreck is decaying at ${placeOf(v, at)}.`
+          : `Unclaimed salvage is decaying at ${placeOf(v, at)}.`,
       until: day + days,
       act: { tab: 'wrecks', label: 'Open Wrecks' },
     });

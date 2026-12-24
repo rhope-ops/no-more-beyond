@@ -102,3 +102,4 @@ Merge baseline at `0175acbb`: `node --test docs/reviews/2026-12-23-antigravity-h
 | Id | Status | Command & verbatim output |
 |---|---|---|
 | P1 | proved | `node --test --test-name-pattern="P1" docs/reviews/2026-12-23-antigravity-handoff/referee.test.mjs` -> `# pass 1`, `# fail 0`; `node --test previews/westerlund/clear.test.mjs` -> `# tests 8`, `# pass 8`, `# fail 0` |
+| P2 | proved | `node --test --test-name-pattern="P1\|P2" docs/reviews/2026-12-23-antigravity-handoff/referee.test.mjs` -> `# pass 2`, `# fail 0`; `node --test previews/westerlund/clear.test.mjs` -> `# tests 8`, `# pass 8`, `# fail 0`; summary check printed `1 person has low loyalty: Dara (helm) avoids the bridge.` (no duplicate number) |

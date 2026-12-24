@@ -19,7 +19,7 @@ const pick = (ui, n, list, label) => { const now = list.some(([k]) => k === ui.f
 const factions = (v, not = []) => Object.keys(v.leaders?.factions || {}).filter((f) => !not.includes(f)).map((f) => [f, WHO[f]]), places = (v, not) => Object.entries(v.map.places).filter(([id, p]) => id !== not && p.kind !== 'gate').map(([id, p]) => [id, p.name]);
 const h = (t) => `<h4>${esc(t)}</h4>`, p = (t, cls) => `<p${cls ? ` class="${cls}"` : ''}>${esc(t)}</p>`, row = (...l) => `<div class="acts">${l.join('')}</div>`;
 // top of the desk: up to 5 urgent lines, each with one number and its cause (clear.js)
-export function summary(v) { const l = clear(v); return l.length ? h('What needs you') + l.map((q) => p(`${q.says} (${num(q.number)} ${q.unit}): ${q.cause}${q.until != null ? ` Until day ${q.until}.` : ''}`, q.until === v?.day ? 'warn' : '')).join('') : ''; }
+export function summary(v) { const l = clear(v); return l.length ? h('What needs you') + l.map((q) => { const n = num(q.number), hasN = q.says.includes(n); return p(`${q.says}${hasN ? '' : ` (${n} ${q.unit})`}: ${q.cause}${q.until != null ? ` Until day ${q.until}.` : ''}`, q.until === v?.day ? 'warn' : ''); }).join('') : ''; }
 
 // each tab: html(v, ui) gives '' when it has nothing to show. ui: { form: what is typed, f: a faction, talk: a leader, design: the ship on the table, parts: what this yard sells, cost }
 export const TABS = [
