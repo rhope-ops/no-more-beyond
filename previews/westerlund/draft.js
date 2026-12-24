@@ -1,6 +1,8 @@
-// A second look for models that look like a toy (docs/reviews/2026-12-23-westerlund-toy-list.md). It waits for a yes: without the switch every model is the one of today.
-// Switch: ?draft at the end of the address of the page. A tool sets DRAFT.on before it makes a model. Yard copies it to k.draft, and each model asks there.
+// The switch for a look that waits for a yes, and small helpers for the parts in draft-*.js. The second look of 86 models got its yes on 2026-12-24 and is their only look.
+// Switch: ?draft at the end of the address of the page. A tool sets DRAFT.on before it makes a model. Yard copies it to k.draft.
 const at = globalThis.location; export const DRAFT = { on: !!at && new URLSearchParams(at.search).has('draft') };
+// models whose new look waits: a shared part asks k.old and builds the old look, until the switch is on. list: set and key, as in lean.js. What waits: pending-drafts.js
+export const waits = (models, list) => { for (const at of list) { const m = models[at[0]][at.slice(1)], fn = m[2]; m[2] = (k) => { const was = k.old; k.old = !k.draft; fn(k); k.old = was; }; } return models; };
 // a number from 0 to 1 that depends only on its arguments: a draft takes nothing from the dice of the model (k.r), so all other parts stay where they are
 export const hash = (a, b = 0, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 const smooth = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
