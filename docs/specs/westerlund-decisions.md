@@ -747,3 +747,8 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 ## Battles of several ships (2026-12-23)
 - "what does the multi ship battle look like? does the previewer have that? you choose your target from anything you can see, I assume." (the Maintainer). So: the player can choose as a target each ship that the own sensors see, and each part of it. Found at that time: the playable fight has one ship on each side, and the battle of 60 ships is a speed test without orders. Ordered: a playable battle in which each ship has its own place, shield, heat, damage and crew (playable session; plan first).
 - "how often are there massive fleet battles? does the AI controlling each faction take risks? can they lose their capital?" (the Maintainer). Ordered: campaigns with great battles, risk by leader, capitals that can fall (leaders session; plan first).
+
+## The people and rooms of the ship hub are refused (the Maintainer, 2026-12-23 evening, word for word)
+
+- "for the ship hub... the interiors were bland and ugly and the humans, in particular, actually scared me. the have inhuman proportions, limb length, walk animation. modules should feel lived in, real, purposeful, and not clunky 1950s Star Trek."
+- What it changes: the bodies, the walk and the rooms of the hub are made again. The way of use (go to a module, see who works, move a person) stays. Work order: `docs/tasks/westerlund-hub-2.md`.
