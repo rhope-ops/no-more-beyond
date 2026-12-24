@@ -77,7 +77,7 @@ async function inside(ctx) {
 const NONE = () => {}, LILAC = [.14, .09, 2.6];
 
 // a1. A laser. The first shot goes through and leaves a thin hole. The second one has a neven charge in the lens: the same straight line, but it cuts the ship in two and goes on
-const weight = (ctx) => { const G = { r: .9, c: [1.5, .62, .2], coat: .7, strain: .01, hold: 0, burn: 2.6, fade: 1.6, late: .03, near: 1.2, calm: .7, seed: 11, path: Object.assign([{ a: V(), b: V(), r: 2.2, wide: 1 }], { n: 1 }) }, ON = .9, HOLE = V(), VI2 = [.62, .30, 1.5]; return duel(ctx, {
+const weight = (ctx) => { const G = { r: .9, c: [1.5, .62, .2], coat: .7, strain: .01, hold: 0, burn: 2.6, fade: 1.6, late: .03, calm: .7, seed: 11, path: Object.assign([{ a: V(), b: V(), r: 2.2, wide: 1 }], { n: 1 }) }, ON = .9, HOLE = V(), VI2 = [.62, .30, 1.5]; return duel(ctx, {
   cues: '.9-3.5 particle .4; .95 inside .3 .4; 5-7.6 strain .5; 5.6-7.6 bend .5; 7.6 surge-strain .9; 7.6 surge-hush .8; 7.92 surge-fire2 1; 7.92 strange .5; 8-11.8 particle .7; 12 surge-bite 1 .3; 12.2 broken .6 .3; 14 surge-cool .7',
   film: { loop: 19.5, still: 9.9, fov: 38, sky: { a: '#07080c', b: '#3c3a4c', c: '#274058', dust: .7 }, sun: 1.3, fill: 1.8 }, gun: ['exu', 'P', 'role1'], prey: ['gfd', 'A', 'ship1'], kinds: ['laser', 'beam'], place: { p: [760, 24, -90], yaw: 1.9, roll: .3, pit: .06 }, aim: [6, 0, 0], at: 5,
   shot: { r: 2.7, c: VI2, strain: 2.6, hold: .3, burn: 4, fade: 3.8, seed: 5, coat: .9 }, push: 8, back: 60, soft: 5, places: 26, wound: [1.8, 5.2], tear: 9, kick: 130, dim: .85, shiver: .5,

@@ -4,7 +4,8 @@ import { M } from './kit.js';
 import { medals, veteran } from './draft-mid.js';
 import { lean } from './lean.js';
 import { hull as armour, wings } from './hull-gfd.js';
-import { EDGE, G1, G2, HEXA, KEEN, PLAN, RIDGE, TOPA, V, annulus, array, atop, back, blade, brim, broad, brow, bx, column, cutA, dirk, drum, fan, flange, foot, gilt, metal, mule, neck, onFlange, parked, ram, relief, seat, shell, slope, stow, trough, turned, vent, wide } from './fleet-gfd.js';
+import { EDGE, G1, G2, HEXA, KEEN, PLAN, RIDGE, TOPA, V, annulus, array, atop, back, blade, brim, broad, brow, bx, column, cutA, dirk, drum, fan, flange, foot, gilt, metal, mule, neck, onFlange, parked, ram, relief, seat, shell, slope, stow, trough, vent, wide } from './fleet-gfd.js';
+import { turned } from './arms.js';
 const U = Math.PI * 2, B = [.52, .8, 0, 1], E = [.42, .1, 0, 1], LIT = [1, 0, .5, 0], SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 // a limb or a pipe with a changing section between two points. S: [part of the way, half width, half height]
 const limb = (k, a, b, S, prof, col, mat = M.hull) => { const A = V(k, ...a), X = V(k, ...b).sub(A), l = X.length(); X.normalize(); const Z = V(k, 0, 0, 1).addScaledVector(X, -X.z).normalize(), Y = Z.clone().cross(X); k.st.push(k.m.clone()); k.m.multiply(new k.m.constructor().makeBasis(X, Y, Z).setPosition(A)); k.loft(S.map(([t, w, h, y]) => [t * l, w, h, y || 0]), prof, col, mat); k.m = k.st.pop(); };

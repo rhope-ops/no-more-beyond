@@ -1,6 +1,7 @@
 // Golden Federation, round 2. An old state that still parades. Its ships are laid down like liners: frames first, then armour in overlapping strakes.
 import { fitOut } from './fit-out.js';
 import { M } from './kit.js';
+import { turned } from './arms.js';
 import { decksOf } from './draft-mid.js';
 import { guide, holds } from './yard.js';
 import './arms-gfd.js';
@@ -169,9 +170,6 @@ const span = (P, z) => { let i = 0; while (i < P.length - 2 && z > P[i + 1][0]) 
 // a mount on the flat of a blade: u from -1 (rear) to 1 (front); and one in its front edge, that looks out square to it
 const onto = (k, P, t, z, u, fn) => { const [a, f, h] = span(P, z), d = span(P, z + 1)[2] - h; k.at((a + f) / 2 + u * t * (f - a) / 2, h + (P.th || 0), z, fn, Math.atan(-d)); };
 const lead = (k, P, z, fn) => { const s = span(P, z + 1)[1] - span(P, z)[1]; k.at(span(P, z)[1], 0, z, fn, 0, Math.atan2(1, -s)); };
-// a body that is turned on a lathe. pts: [x, radius, colour, material, soft]. The line runs along the outside to the bow and comes back through the bore, so each face looks the right way and the barrel is truly hollow
-export const turned = (k, pts, n = 40) => { const at = (x, r, i) => { const t = i / n * U; return V(k, x, Math.sin(t) * r, Math.cos(t) * r); };
-  for (let q = 1; q < pts.length; q++) { const [x0, r0] = pts[q - 1], [x1, r1, col, mat] = pts[q], l = Math.hypot(x1 - x0, r1 - r0) || 1, u = (r0 - r1) / l, v = (x1 - x0) / l, c = k.c(col), N = (i) => { const t = i / n * U; return V(k, u, Math.sin(t) * v, Math.cos(t) * v); }; for (let i = 0; i < n; i++) k.quad(at(x0, r0, i), at(x1, r1, i), at(x1, r1, i + 1), at(x0, r0, i + 1), c, mat, [N(i), N(i), N(i + 1), N(i + 1)]); } };
 // the mouth of the great beam: a steel barrel in a collar on the point of the bow, one heavy ring that eight clamps hold, a clean lip and a deep bore with three hot throttle rings and a dark lens at its end. S: the hull, x1: the lip, r: radius of the gun, l: its length
 const throat = (k, S, x1, r, l) => { const [x0, w, h] = S.at(-1), R = r * .9, D = r * 5.4, X = (a) => x1 - r * a, HOT = [.55, .7, .42, 0], WARM = [.55, .7, .14, 0], heat = '#d06a30', dim = '#6e2a14', burn = '#4a3328', tan = '#6b4a30', ink = '#2b2520', IN = [.42, .85, 0, 0];
   const put = k.mouth; k.mouth = (kind, x, ...a) => put.call(k, kind, x + D - r * .2, ...a); try { k.spine(x1 - l, 0, 0, l - D, r, { beam: 1 }); } finally { if (Object.hasOwn(k, 'mouth')) delete k.mouth; if (k.mouth !== put) k.mouth = put; }
