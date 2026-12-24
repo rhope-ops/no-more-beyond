@@ -621,11 +621,12 @@ export class Melee extends FieldBattle {
         this.beat(S, 'crew', `${S.ship.name} is out of the fight: nobody on board can act`, S.party.by ?? foes[0].k);
         continue;
       }
-      if (!this.armed(S) && !foes.some((F) => this.more(F))) {
+      if (this.lame(S) && !foes.some((F) => this.more(F))) {
         this.beat(S, 'arms', `${S.ship.name} is out of the fight: no weapon works`, foes[0].k);
       }
     }
     this.judgeOver();
+    const left = this.here(); if (!this.over && left.length > 1 && !this.sides.some((S) => !S.end && !this.arrived(S)) && this.quiet(left)) { this.over = { winner: null, how: 'quiet', t: this.t, turn: this.turns }; this.tell('over', -1, { how: 'quiet' }, 'No ship has a weapon that works. They part'); }
   }
 
   judgeOver() {

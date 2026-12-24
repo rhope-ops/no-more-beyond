@@ -137,3 +137,15 @@ test('the page has a line for each event of the new weapons', async () => {
   const e = { side: 0, n: 3, name: 'Neck', hurt: .5 }; for (const kind of ours) for (const who of ['you', 'ally', 'they']) { const l = tellOf({ ...e, kind }, who); assert.match(l || '', /^[A-Z0-9].*\.$/, kind); assert.doesNotMatch(l, /undefined/); } assert.deepEqual(TOLD.filter((k) => !told.has(k)), []);
   assert.match(tellOf({ kind: 'stopped', by: 'gravity', what: 'missile' }), /bends/); assert.equal(tellOf({ kind: 'stopped', by: 'flak', what: 'missile' }), null); assert.equal(tellOf({ kind: 'order', do: 'mine' }, 'they'), null, 'nobody sees a mine being laid'); assert.match(tellOf({ kind: 'order', do: 'mine' }, 'you'), /mines/); assert.match(await readFile(new URL('./show-field.js', import.meta.url), 'utf8'), /tellOf\(e, /);
 });
+
+test('a ship without a weapon is not lost while it can move and has people: it runs, or nobody wins', () => {
+  const strip = (b, k) => { for (const p of b.sides[k].P) if (p.arm || p.stock || p.kind === 'missiles') { p.ok = false; p.stock = 0; } }, setup = { sides: [[{ id: 'a', ship: { hull: 'x' } }], [{ id: 'b', ship: { hull: 'y' } }]] }, duel = () => new FieldBattle([clone(R), clone(R)], { ...far, at: [[0, 0], [20000, 0]] });
+  for (const make of [duel, () => melee({}, {}, 20000)]) {
+    const a = make(); strip(a, 0); a.judge(); assert.ok(!a.over && !a.sides[0].end, 'a haul ship does not lose at the first second'); for (const l of [autoOrders(a), plan(look(a, 0), 'full', a.mind[0])]) assert.ok(l.some((q) => q.do === 'flee'), 'its captain runs');
+    for (const p of a.sides[0].drives) p.stun = a.t + 5; a.judge(); assert.ok(!a.over && !a.sides[0].end, 'a drive that sleeps for 5 s is not lost');
+    stopped(a.sides[0]); a.judge(); assert.equal(a.over?.winner, 1, 'it cannot move either: beaten'); assert.equal(a.over.how, 'arms'); assert.deepEqual(result(a, setup).lost, ['a']);
+    const c = make(); strip(c, 0); for (const m of c.sides[0].crew) m.state = 'dead'; c.judge(); assert.equal(c.over?.winner, 1, 'nobody on board can act');
+    const q = make(); strip(q, 0); strip(q, 1); q.judge(); assert.equal(q.over?.winner, null); assert.equal(q.over.how, 'quiet'); const r = result(q, setup); assert.deepEqual([r.lost, r.taken], [[], []]);
+  }
+  const m = melee({}, {}, 20000); strip(m, 0); for (let i = 0; i < 40 && !m.over; i++) m.turn(m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders))); assert.ok(m.over, 'it ends'); assert.equal(m.turns > 1, true);
+});
