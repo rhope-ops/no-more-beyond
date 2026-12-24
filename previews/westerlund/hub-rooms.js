@@ -58,7 +58,7 @@ const engine = (m) => ({ L: m.len >= 36 ? 18 : 10.6, H: 4.4, W: 4.4, F: 1.7, at:
 
 // ---------- a weapon on a face: the room under its mount. The ring of the mount comes through the ceiling
 const gunhouse = (m) => ({ L: 9.6, H: 3.7, W: 3.6, F: 1.6, at: [Math.min(m.len / 2, 6.2), 3.9, 1.6], turn: m.t, door: { x: -1, z: -.1 }, lamps: [[-3, 3.4, -.4], [3, 3.4, -.4]], aisle: -.1, tone: 'dark',
-  posts: [{ p: [2.95, -2.05], yaw: BACK, do: 'desk' }, { p: [-1.2, -1.15], yaw: .5, do: 'tool', o: { d: [1, .25, 0] } }, { p: [-2.7, -.75], yaw: BACK, do: 'slate' }],
+  posts: [{ p: [2.95, -2.05], yaw: BACK, do: 'desk' }, { p: [-1.2, -.95], yaw: .5, do: 'tool', o: { d: [1, .25, 0] } }, { p: [-2.7, -.75], yaw: BACK, do: 'slate' }],
   build(k) { shell(k, this); const x0 = 5.4 - this.at[0]; // the axis of the mount. In a long part the room is at that end
     k.at(x0, 0, -1.6, (q) => { q.at(0, 0, 0, (p) => { p.cyl(3.0, 3.62, 1.5, 1.65, 0, 0, C.frame, STEEL); p.radial(36, (v) => bar(v, 3.2, 1.56, 0, .2, .1, .12, '#8a8f90', STEEL)); p.ring(3.05, 1.36, .1, .14, C.copper, STEEL, { n: 48 }); p.cyl(1.3, 3.0, .46, .5, 0, 0, C.wall, PAINT); for (const y of [1.6, 1.95, 2.3, 2.65]) p.ring(y, .52, .05, .09, C.frame, STEEL, { n: 32 }); p.cyl(.12, .3, .62, .5, 0, 0, C.frame, PAINT); p.cyl(.3, 1.3, .3, .34, 0, 0, '#8a8f90', STEEL); p.radial(4, (v) => v.tube([[1.4, .55, 0], [1.2, .8, 0], [.4, .74, 0], [.14, .6, 0]], .05, '#1c1e20', RUB, { n: 14, k: 7 }), .6); }, 0, 0, U / 4);
       // the laser tube: a long cooled barrel that ends in the mirror housing under the column
@@ -68,7 +68,7 @@ const gunhouse = (m) => ({ L: 9.6, H: 3.7, W: 3.6, F: 1.6, at: [Math.min(m.len /
 
 // ---------- cargo: the inside of the containers, one long hold. fill: 0 to 1, from the true load of the ship
 const hold = (m, o) => ({ L: 19.4, H: 7.9, W: 4, F: 1.9, at: [m.len / 2, 10.6, 0], turn: m.t, door: { x: 1, z: .6 }, lamps: [[-5.5, 7.5, -.6], [5.5, 7.5, -.6]], aisle: .6, tone: 'bay', eye: [1.6, 2.9, 27],
-  posts: [{ p: [4.4, -.35], yaw: BACK, do: 'slate' }, { p: [1.2, -.3], yaw: BACK, do: 'strap' }, { p: [7.4, -.9], yaw: BACK, do: 'desk' }, { p: [-2.4, -.3], yaw: BACK, do: 'strap' }, { p: [2.9, .9], yaw: 2.6, do: 'slate' }, { p: [-5.4, -.3], yaw: BACK, do: 'tool' }],
+  posts: [{ p: [4.4, -.35], yaw: BACK, do: 'slate' }, { p: [1.2, -.3], yaw: BACK, do: 'strap' }, { p: [7.4, -.9], yaw: BACK, do: 'desk' }, { p: [-2.4, -.3], yaw: BACK, do: 'strap' }, { p: [2.9, .9], yaw: 2.6, do: 'slate' }, { p: [-5.4, -.2], yaw: BACK, do: 'tool' }],
   build(k) { shell(k, this); const e = this.L / 2, COL = ['#3b4348', '#4b4a3e', '#35414e', '#57564f', '#4a3a30', '#5d4d33'], n = 7, full = Math.round((o.fill ?? .5) * n * 6); let c = 0; const top = Array(n).fill(0); // top: how high the front stack of each place is
     for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) for (const z of [-1.55, -3]) { if (c++ >= full) break; const h = [1.7, 1.55, 1.5][j], y = [0, 1.78, 3.42][j]; if (z > -2) top[i] = y + h + .1; else if (top[i] >= y + h) continue; /* behind another one: nobody sees it */ crate(k, -e + 1.3 + i * 2.05, y, z, 1.9, h, 1.3, (i * 3 + j * 2) % 5 === 4 && !j ? 2 : (i + j) % 2, COL[(i * 5 + j * 3 + (z > -2 ? 2 : 0)) % 6], i * 7 + j * 3); }
     // where a stack can stand: rings in the deck, and posts with straps at the wall
@@ -80,4 +80,4 @@ const hold = (m, o) => ({ L: 19.4, H: 7.9, W: 4, F: 1.9, at: [m.len / 2, 10.6, 0
 const ROOMS = { drive: engine, gun: gunhouse, cargo: hold };
 // a part on a face: the room is under its mount, in the free core. Where the core is full, it is round the foot of the mount, outside of the core
 // o.core: true when a part of the core is behind this face
-export function roomOf(m, o = {}) { if (!m.room) return null; const side = m.seat === 'side' && m.kind !== 'cargo', laser = side && /^laser|^beam|^lance|^emp/.test(m.id), f = laser ? gunhouse : side ? mountOf : MORE[m.id] || MORE[m.kind] || (m.seat === 'core' && MORE.reactor) || ROOMS[m.kind]; if (!f) return null; const r = f(m, o); if (side && o.core) { r.at[1] = 9.4; } return r; }
+export function roomOf(m, o = {}) { if (!m.room) return null; const side = m.seat === 'side' && m.kind !== 'cargo', laser = side && /^laser/.test(m.id), f = laser ? gunhouse : side ? mountOf : MORE[m.id] || MORE[m.kind] || (m.seat === 'core' && MORE.reactor) || ROOMS[m.kind]; if (!f) return null; const r = f(m, o); if (side && o.core) { r.at[1] = 9.4; } return r; }
