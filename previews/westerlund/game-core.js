@@ -51,9 +51,9 @@ export class Game {
       say, stop: (why) => { me.why ??= why; return true; }, rel: (a, b) => rel(w, a, b),
       ask: (to, what, q) => me.by.get(to)?.asks?.[what]?.(me.see(null), w.sys[to], q, me.x(to)) ?? null,
       // ---- goods and money. null in from or to of pay(): the world outside this star
-      move: (from, to, g, kg) => { const A = me.hold(from), B = me.hold(to); if (!A || !B || !good(kg) || (A[g] || 0) < kg - EPS) return false; if (from === to || !kg) return true; kg = Math.min(kg, A[g]); me.put(A, g, -kg); me.put(B, g, kg); if (from === w.me.ship && w.sys.pirates?.deals?.hot?.[from]?.[g]) say('goods.out', { ship: from, good: g, kg }); return true; },
+      move: (from, to, g, kg) => { const A = me.hold(from), B = me.hold(to); if (!A || !B || !good(kg) || (A[g] || 0) < kg - EPS) return false; if (from === to || !kg) return true; kg = Math.min(kg, A[g]); me.put(A, g, -kg); me.put(B, g, kg); if (w.sys.pirates?.deals?.hot?.[from]?.[g]) say('goods.out', { ship: from, good: g, kg, to }); return true; },
       make: (at, g, kg, why) => { const H = me.hold(at); if (!H || !good(kg)) return false; if (kg) { me.put(H, g, kg); me.book(g, 'made', kg); } void why; return true; },
-      use: (at, g, kg, why) => { const H = me.hold(at); if (!H || !good(kg) || (H[g] || 0) < kg - EPS) return false; if (kg) { kg = Math.min(kg, H[g] || 0); me.put(H, g, -kg); me.book(g, 'used', kg); if (at === w.me.ship && w.sys.pirates?.deals?.hot?.[at]?.[g]) say('goods.out', { ship: at, good: g, kg, ...(why && { why }) }); } return true; },
+      use: (at, g, kg, why) => { const H = me.hold(at); if (!H || !good(kg) || (H[g] || 0) < kg - EPS) return false; if (kg) { kg = Math.min(kg, H[g] || 0); me.put(H, g, -kg); me.book(g, 'used', kg); if (w.sys.pirates?.deals?.hot?.[at]?.[g]) say('goods.out', { ship: at, good: g, kg, ...(why && { why }) }); } return true; },
       dig: (at, g, kg) => { const p = w.places[at]; if (!p?.rock || !good(kg)) return 0; const n = Math.min(kg, p.rock[g] || 0); p.rock[g] = (p.rock[g] || 0) - n; return n; }, // kg that leave the rocks. What becomes of them: make()
       pay: (from, to, cr, why = '') => { if (!good(cr) || (from != null && (w.money[from] || 0) < cr)) return false; cr = Math.round(cr); if (from != null) w.money[from] -= cr; else me.book('credits', 'made', cr); if (to != null) w.money[to] = (w.money[to] || 0) + cr; else me.book('credits', 'used', cr); if (from === 'me' || to === 'me') say('pay', { from, to, credits: cr, why }); return true; },
       // ---- ships
@@ -108,7 +108,7 @@ export class Game {
   // a fight that the page cannot show: the odds that the fights of the page have (about 3 of 10 for a crew without its captain)
   auto() { const F = this.w.fight; if (!F) return false; const n = hash(F.seed, 5) / 4294967296, [a, b] = F.sides.map((l) => l[0]); const absent = (F.late || []).map((q) => q.id); /* the odds know only the first two */ return this.end({ absent, ...(n < .3 ? { won: 0, lost: [b], hurt: { [a]: .2 } } : n < .55 ? { won: 1, fled: [a], hurt: { [a]: .3 } } : { won: 1, lost: [a] }) }); }
 
-  view() { const { w } = this, o = { day: w.day, seed: w.seed, fight: w.fight }; for (const s of this.systems) if (s.view) o[s.id] = s.view(this.see(s.id), w.sys[s.id]); return o; }
+  view() { const { w } = this, o = { day: w.day, seed: w.seed, fight: w.fight }; for (const s of this.systems) if (s.view) o[s.id] = s.view(this.see(s.id), w.sys[s.id], this.x(s.id)); return o; }
   save() { finite(this.w); return JSON.stringify(this.w); }
   static load(text, o) { const w = JSON.parse(text); if (w.v !== VERSION) throw new Error(`This save has version ${w.v}. The game reads version ${VERSION}.`); for (const p in w.places) w.places[p].pos = centre(w, w.places[p].hex); /* it follows from the hex, also when a new version gives a hex another width */ return new Game({ ...o, w }); }
   // kg and credits: all that was made is in a store or was used. Gives the largest error, as a share

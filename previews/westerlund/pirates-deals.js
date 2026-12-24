@@ -20,7 +20,7 @@ export const DEALS = {
 const FS = Object.keys(LAW), no = (why) => ({ ok: false, why }), clip = (n, a, b) => Math.max(a, Math.min(b, n));
 const whoName = (f) => NAMES[f] || (f === 'pir' ? 'Pirates' : f === 'free' ? 'Free port' : f);
 export const freshDeals = () => ({
-  hot: {},       // hot[ship][good][owner] = kg
+  hot: {},       // hot[ship][good][owner] = kg. ship: also a place of the player
   dens: {},      // dens[groupId] = { ship, hex, known: false, sold: false, day }. The store ship is one of the ships of the group. It is a group of its own with one ship ({ store: groupId }) that hides in the hex, so nothing is made out of nothing and it is no part of the ships that fly
   protect: {},   // protect[groupId] = { until, informed }
   bait: null,    // { hex, good, kg, day, until, by, group: who flies there }
@@ -127,6 +127,8 @@ export function keepDens(w, my) {
   }
   for (const q of my.P.groups) if (q.store && D.dens[q.store]?.ship !== q.ships[0]?.id) loose(w, q);
 }
+// the player hears that the escort broke its word
+export function escortNews(my, x) { const e = my.deals?.escort; if (!e?.turned) return false; x.say('escort.left', { on: e.turned }); my.deals.escort = null; return true; }
 // step dens, protection, bait, escort, ransoms (called every 5 days or on demand)
 export function stepDeals(w, my, x, W = null) {
   const D = ensureDeals(my);
@@ -147,12 +149,12 @@ export function stepDeals(w, my, x, W = null) {
   // escort check: warn sign before turning
   if (D.escort) {
     const e = D.escort, g = my.P.groups.find((q) => q.id === e.group && !q.over);
-    if (!g || w.day >= e.until) { if (g?.hired?.escort) g.hired = null; D.escort = null; }
+    if (!g || w.day >= e.until) { if (g?.hired?.escort) g.hired = null; if (!escortNews(my, x)) D.escort = null; }
     else if (!e.turned && e.turnAt != null && w.day >= e.turnAt) {
-      e.turned = true;
+      const l = beside(w, g); if (l.length && w.sys.me?.meet) return; // somebody else stands in front of the player: they wait for their time
+      e.turned = w.day;
       if (g.hired?.escort) g.hired = null;
-      x.say('confront', { ship: g.ships[0]?.id || g.lead, at: hexAt(w, w.me.ship) || g.at, asks: DEALS.protectCost });
-      D.escort = null;
+      if (l.length) { x.say('confront', { ship: l.includes(g.lead) ? g.lead : l[0], at: hexAt(w, w.me.ship), asks: DEALS.protectCost }); D.escort = null; } // else they only go away. The player hears of it in the next port, or on the last day of the contract
     }
   }
 }
@@ -218,6 +220,7 @@ export const dealActs = {
   den(w, my, x, { group, how = 'trade' } = {}) {
     const D = ensureDeals(my), d = D.dens[group];
     if (!d || !d.known) return no('No such pirate den is known.');
+    if (how === 'sell' && group === my.me.group) return no('You do not sell the den of your own group.');
     if (!['take', 'sell', 'trade'].includes(how)) return no('Choose take, sell, or trade.');
     const S = w.ships[w.me.ship]; if (!S) return no('You have no ship.');
     if (how === 'sell') {

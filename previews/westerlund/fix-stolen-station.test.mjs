@@ -1,0 +1,23 @@
+// Stolen goods stay stolen, also through a station of the player, a hauler and a second ship; and nobody sells the den of the own group. Run: node --test fix-stolen-station.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { create, open } from './game-systems.js';
+import { fields, grid, content, placesAt, apart } from './game-hex.js';
+import { KINDS } from './hold-data.js';
+import { DEALS, ensureDeals, markHot, hotOf } from './pirates-deals.js';
+const calm = (g) => { if (g.w.fight) g.auto(); g.w.sys.me.meet = null; g.w.sys.pirates.talk = null; if (g.w.sys.life?.ask) g.w.sys.life.ask = null; }, run = (g, n) => { for (let i = 0; i < n; i++) { g.day(); calm(g); } }, put = (g, k) => { g.x('test').halt(g.w.me.ship, k); calm(g); g.w.sys.me.trip = null; };
+function found(g, name, not = null) { const w = g.w, x = g.x('test'), home = w.me.at; x.pay(null, 'me', 5e5, 'test'); g.drain(); let a = g.act('holdings', 'gather', { n: 12 }); assert.ok(a.ok, a.why); const k = fields(w, 'y1').flatMap((f) => grid(w, f)).find((h) => content(w, h).kind === 'rocks' && !placesAt(w, h).length && (!not || apart(h, not) > 3 && apart(h, not) < 1e6)); for (const q in KINDS.camp.need) x.make(w.me.ship, q, KINDS.camp.need[q], 'test'); put(g, k); a = g.act('holdings', 'found', { name }); assert.ok(a.ok, a.why); run(g, 15); put(g, home); return a.place; }
+const hot = (g, id, good = 'electronics') => hotOf(g.w.sys.pirates.deals, id, good)?.kg || 0;
+test('the mark goes into the store and comes out of it with the goods, and never grows', () => {
+  const g = create({ seed: 1 }), p = found(g, 'One'), w = g.w, me = w.me.ship, x = g.x('test'); put(g, p); const D = ensureDeals(w.sys.pirates); x.make(me, 'electronics', 3000, 'test'); markHot(D, me, 'electronics', 'exu', 2000); g.drain(); const mv = (kg) => { const a = g.act('holdings', 'move', { place: p, good: 'electronics', kg }); assert.ok(a.ok, a.why); };
+  mv(3000); assert.equal(hot(g, me), 0); assert.equal(hot(g, p), 2000, 'the station washed the mark off'); mv(-3000); assert.equal(hot(g, me), 2000, 'it is stolen when it comes back'); assert.equal(hot(g, p), 0); assert.deepEqual(hotOf(D, me, 'electronics').owners, { exu: 2000 });
+  mv(500); assert.equal(hot(g, me), 2000, 'what is clean goes first'); assert.equal(hot(g, p), 0); mv(1500); assert.equal(hot(g, me) + hot(g, p), 2000); assert.equal(hot(g, me), 1000); const h = open(g.save()); assert.equal(hot(h, p), 1000); assert.ok(g.balance() < 1e-9);
+});
+test('a hauler takes the mark along, and no freighter carries stolen goods to a port', () => {
+  const g = create({ seed: 1 }), a = found(g, 'One'), b = found(g, 'Two', g.w.places[a].hex), w = g.w, x = g.x('test'), D = ensureDeals(w.sys.pirates), s = x.ship({ hull: 'exu-P-role1', own: 'me', at: a, crew: 8, name: 'Second' }); x.make(s, 'nevenite', 500, 'test'); for (const p of [a, b]) { w.sys.holdings.H[p].hit = 1e6; x.make(p, 'food', 6000, 'test'); x.make(p, 'supplies', 6000, 'test'); } x.make(a, 'electronics', 4000, 'test'); g.drain(); markHot(D, a, 'electronics', 'exu', 4000);
+  assert.ok(g.act('holdings', 'order', { place: a, ship: s, what: 'haul', to: b }).ok); run(g, 40); const all = hot(g, a) + hot(g, b) + hot(g, s), there = (id) => (w.places[id]?.store || w.ships[id].hold).electronics || 0; assert.ok(hot(g, b) > 1000, `${hot(g, b)}`); assert.ok(all <= 4000 && all >= there(a) + there(b) + there(s) - 5, `${all}`); g.act('holdings', 'order', { place: a, ship: s, what: null });
+  const before = there(b), c = g.act('holdings', 'charter', { place: b }); assert.ok(c.ok, c.why); const port = Object.keys(w.ships).find((q) => w.ships[q].tags.includes('job:charter')); let sold = 0; g.hear = (e) => { if (e.kind === 'dealt' && e.good === 'electronics') sold += e.kg; }; run(g, 90); assert.ok(port); assert.equal(sold, 0, 'stolen goods were sold by the freighter'); assert.ok(there(b) <= before);
+});
+test('den: the own group\'s den is not for sale', () => {
+  const g = create({ seed: 1 }); g.days(2); calm(g); const w = g.w, my = w.sys.pirates, q = my.P.groups.find((k) => !k.over && !k.store), D = ensureDeals(my); D.dens[q.id] = { ship: q.lead, hex: w.places[w.me.at].hex, known: true, sold: false, day: 0 }; my.me.group = q.id; const cr = w.money.me, a = g.act('pirates', 'den', { group: q.id, how: 'sell' }); assert.equal(a.ok, false, 'the own den was sold'); assert.match(a.why, /own group/); assert.equal(w.money.me, cr); my.me.group = null; D.dens[q.id] ??= { ship: q.lead, hex: w.places[w.me.at].hex, known: true, sold: false, day: 0 }; assert.equal(g.act('pirates', 'den', { group: q.id, how: 'sell' }).credits, DEALS.sellDenBase, 'another den is');
+});
