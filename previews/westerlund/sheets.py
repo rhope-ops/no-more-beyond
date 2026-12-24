@@ -13,7 +13,7 @@ a = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__)); st = os.
 have = {}
 for f in sorted(subprocess.run(['git', 'ls-files', '.'], cwd=st, capture_output=True, text=True, check=True).stdout.split()):
     e, _, v = f[:-4].rpartition('-')
-    if f.endswith('.jpg') and v in IDS: have.setdefault(e, []).append(v)
+    if f.endswith('.jpg') and v in IDS and '/' not in e: have.setdefault(e, []).append(v)
 jobs = []
 for e, vs in have.items():
     cells = [os.path.join(st, f'{e}-{v}.jpg') if v in vs else 'xc:black' for v in IDS]

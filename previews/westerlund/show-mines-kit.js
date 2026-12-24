@@ -52,7 +52,8 @@ export class Act extends Film {
   sunAt(id, p, r) { if (this.lit === id) return; this.lit = id; this.light(p, r); }
   view() { const v = super.view(); for (const h of this.hazes || []) h.join(this.vfx);
     // makes all programs before the start: the film in big steps, with a picture just after each event. The usual way (show.js) stops after 8 seconds, and on a slow computer that is before the end of these films
-    v.warm = (draw) => { const at = new Set(this.ev.map((e) => (e.w ?? e[0]) + .12)); for (let t = 0; t < this.loop; t += .6) at.add(t); let was = 0; for (const t of [...at].filter((t) => t < this.loop).sort((x, y) => x - y)) { v.step(t, t - was); was = t; draw(); } v.step(0, 0); draw(); };
+    v.warm = (draw) => { const at = new Set(this.ev.map((e) => (e.w ?? e[0]) + .12)); for (let t = 0; t < this.loop; t += .45) at.add(t); // a jump of more than .5 s starts a film again (Film.step)
+      let was = 0; for (const t of [...at].filter((t) => t < this.loop).sort((x, y) => x - y)) { v.step(t, t - was); was = t; draw(); } v.step(0, 0); draw(); };
     return v; }
 }
 const RAY = new THREE.Raycaster();

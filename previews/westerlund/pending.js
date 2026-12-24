@@ -7,11 +7,12 @@ const DIR = 'stills/pending/', FACTION = { nmb: 'No More Beyond', gfd: 'Golden F
 const MAIN = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']], NONE = ['x', 'X None'];
 // g: group, id, t: title, w: what it is, p: pictures [file, words], o: options (none: Yes, Maybe, No), rec: the option that Claude would take, more: a tab of this page to open
 const q = (g, id, t, w, p = [], o = null, rec = 'y', more = null) => ({ g, id, t, w, p: p.map((x) => (typeof x === 'string' ? [x, ''] : x)), o: o ? [...o] : MAIN, rec, more });
-const Y = 'Stations and yards', K = 'Kilo structures', D = 'Demiurges', I = 'Interface and hub', W = 'Sky and battlefields', R = 'Rules and story', S = 'Sounds';
+const Y = 'Stations and yards', K = 'Kilo structures', D = 'Demiurges', I = 'Interface and hub', W = 'Sky and battlefields', R = 'Rules and story', S = 'Sounds', M = 'Mines and neven weapons';
 const yard = (id, f, t, w, rec) => q(Y, `yard-${id}`, `${FACTION[f]}: shipyard “${t}”`, `${w} You can say Yes to more than one.`, [`yard-${id}`], null, rec);
 const kilo = (id, f, near, t, w, o, rec) => q(K, `kilo-${id}`, `${FACTION[f]}: ${t}`, w, [[`kilo-${id}`, 'Both forms, from far and from near'], [`kilo-${near}`, 'The form that Claude would take']], [...o, NONE], rec);
 const LOOK = ['One line', 'The sill', 'In the place'], SCREEN = [['map', 'star system'], ['world', 'world'], ['ship', 'ship and crew'], ['talk-xft', 'talk with a Xenoform'], ['fight', 'fight']];
 
+const film = (id, t, w) => q(M, id, t, w, [id], null, 'y', ['combat', 'Open the films']);
 const DESIGNS = [
   q(Y, 'nmb-stations', 'No More Beyond: the stations', 'Built by people. The pearl parts are captured Xenoform technology. A: decks like a keep, scales as armor. B: a captured ring holds ships without clamps. C: a lit street between two walls, and the roof opens for a ship.', ['nmb-stations'], [['a', 'A Keep'], ['b', 'B Work line'], ['c', 'C Lit street'], NONE], 'b'),
   q(Y, 'nmb-capital', 'No More Beyond: the capital colony', '21 to 27 km. A: one valley in a hull. B: five terraces on one mast. C: two walls of homes with a valley between them.', ['nmb-capital'], [['a', 'A Valley'], ['b', 'B Terraces'], ['c', 'C Two walls'], NONE], 'b'),
@@ -47,6 +48,29 @@ const DESIGNS = [
   q(W, 'ring-fight', 'A fight over the rings of a gas giant', 'The sky, the light and the rocks come from the hex on the map, so the place is the one that you flew to.', ['sky-ring-fight', ['sky-pairs-fights', 'Twelve places from one star system and its neighbors']]),
   q(W, 'ring-fields', 'Battlefields in the rings: ice, rust and rock', 'Three fields as they look in the playable fight.', [['field-ring-ice', 'Ice'], ['field-ring-rust', 'Rust'], ['field-ring-game', 'In the game']]),
   q(W, 'planet-size', 'Size of planets in the sky', 'A: as large as on the map, about 5 times their true size, so map and sky agree. B: true size, small in the sky.', ['sky-ring-fight'], [['a', 'A As on the map'], ['b', 'B True size']], 'a'),
+  q('New alien faction', 'minds', 'Which people are they?', 'Six directions. All of them think from mind to mind, and people can beat them. Choir: one shell round one hall. Two bodies: halves that never touch. Loom: woven streets. Lantern: minds in lit resin. Herd: forty equal hulls. Deaf stone: a closed block that listens. The films are in the tab World.', [['minds-c1', 'Choir'], ['minds-l1', 'Two bodies'], ['minds-a1', 'Loom'], ['minds-c2', 'Lantern'], ['minds-l2', 'Herd'], ['minds-a2', 'Deaf stone']], [['a', 'A Choir'], ['b', 'B Two bodies'], ['c', 'C Loom'], ['d', 'D Lantern'], ['e', 'E Herd'], ['f', 'F Deaf stone'], NONE], 'd', ['world', 'Open the films']),
+  film('mines-c1', 'Gravity well: Umbrella', 'The well is thrown in front of the ship. Guided missiles turn into it, a plain shell flies on.'),
+  film('mines-c2', 'Gravity well: Heart failure', 'The well pulls the Folder engine out through the side of the ship.'),
+  film('mines-c3', 'Gravity well: Toll', 'Three wells sleep, let an empty ship pass, and empty the racks of a ship that carries nevenite.'),
+  film('mines-l1', 'Living mine: Embrace', 'It throws tendrils into the hull and pulls itself in.'),
+  film('mines-l2', 'Living mine: Brood', 'Six mines on a dead ship take a salvage ship. Weak: busy, and the mines are small from far.'),
+  film('mines-l3', 'Living mine: Cut it loose', 'Lasers cut the tendrils one by one. The last one holds.'),
+  film('strike-c1', 'Extrasolar Union: Cold start', 'A cold cylinder wakes, goes through the plate and explodes inside.'),
+  film('strike-c2', 'Golden Federation: Twelve lances', 'An armored case fires twelve lances. They explode in a row from stern to bow.'),
+  film('strike-c3', 'No More Beyond: Slow drill', 'It lands softly, cuts a round hole, goes in, and the lamps go out.'),
+  film('strike-l1', 'Spacers Guild: Anchors', 'Four anchors, four winches. The neck breaks and the frame takes the bow away.'),
+  film('strike-l2', 'Jovian Systems Navy: Ball and chain', 'Two chains from a rock. The thrust of the ship tears it apart.'),
+  film('strike-a1', 'ASI: Wreckage', 'Pieces of a dead ship join to one gun. Weak: the pieces hide part of the gun.'),
+  film('anchors-c1', 'Extrasolar Union: Hull teams', 'Anchors, cables, and four teams that break a gun, a radiator and a sensor at one moment.'),
+  film('anchors-c2', 'The answer: Shake them off', 'The ship rolls and cuts the cables. Weak: a white glare at 12 seconds and a stiff rescue.'),
+  film('anchors-l1', 'Spacers Guild: One drum, please', 'Four thieves cut one module loose, and a crane takes it.'),
+  film('anchors-l2', 'Pirates: Whatever comes off', 'Four welded winches. Two miss, one tears out, one holds.'),
+  film('neven-c1', 'Shot: The wound that closes inward', 'The hull folds into the hole of the slug.'),
+  film('neven-c2', 'Shot: Hanging iron', 'Splinters of flak stop and wait. Weak: they are small and dark.'),
+  film('neven-l1', 'Warhead: Echo', 'The blast occurs again at the same place, three more times.'),
+  film('neven-l2', 'Warhead: Inside out', 'The hull is pulled into one point, then it breaks.'),
+  film('neven-a1', 'Light: Bent light', 'A laser beam goes around the armor.'),
+  film('neven-a2', 'The price: The rack', 'A hit on a full store folds your own ship. Weak: the store looks like a box on the hull.'),
   q('Scenes', 'scenes', 'A wall of scales and the dock hall of the campaign, made again', 'Both looked like toys: equal squares, plain blocks and blank panes. Today beside the proposal.', ['scene-drafts']),
   q(S, 'sounds', 'Are the new sounds heavy enough?', 'Listen in the tab Sounds: New beside Old, and mark each row there. The free recordings are about 203 MB from two websites that you must allow.', [], [['a', 'A Good'], ['b', 'B Use free recordings'], NONE], 'a', ['sounds', 'Open Sounds']),
 ];

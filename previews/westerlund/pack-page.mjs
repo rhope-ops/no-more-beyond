@@ -20,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), PAGE = process.argv.find((a) => a.startsWith('--page='))?.slice(7), BENCH = !PAGE && !process.argv.includes('--no-bench');
 const MAIN = PAGE || 'app', WORKERS = ['fleet-worker', 'play-worker', ...(PAGE ? [`${PAGE}-worker`] : [])], ENTRIES = [MAIN, ...(BENCH ? ['fleet-bench'] : []), ...WORKERS], MOST = 45, SIZE = 1.9e6, MANY = 7;
-const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'];
+const FACTIONS = ['cng', 'asi', 'exu', 'jsn', 'uic', 'gfd', 'spc', 'nmb', 'mma', 'xft', 'dem'], NEWCOMERS = ['mi1', 'mi2', 'mi3', 'mi4', 'mi5', 'mi6']; // the six directions for the new alien faction: only films load them
 const [tools, outArg, oldArg] = process.argv.slice(2).filter((a) => a !== '--no-bench' && !a.startsWith('--page='));
 if (!tools || !outArg) { console.error('usage: node pack-page.mjs <folder with rollup> <output folder> [old output folder] [--no-bench]'); process.exit(2); }
 const out = resolve(outArg);
@@ -32,7 +32,7 @@ const { rollup } = await get('rollup');
 // each faction (and the crew, who have a body), or one for each part of the show room. A wider list (all show-*.js) changes the order of two files
 // that import each other, and the copy then stops. A form that is not read here fails the check of the output below.
 const PARTS = readFileSync(join(HERE, 'show.js'), 'utf8').match(/const PARTS = \[([^\]]*)\]/)[1].match(/\w+/g);
-const list = (pre) => (pre === 'show' ? PARTS : [...FACTIONS, 'crew']).filter((n) => existsSync(join(HERE, `${pre}-${n}.js`))).map((n) => `'${n}': () => import('./${pre}-${n}.js')`);
+const list = (pre) => (pre === 'show' ? PARTS : [...FACTIONS, ...(pre === 'fleet' ? NEWCOMERS : []), 'crew']).filter((n) => existsSync(join(HERE, `${pre}-${n}.js`))).map((n) => `'${n}': () => import('./${pre}-${n}.js')`);
 const plain = {
   name: 'plain-imports',
   transform(code) {
