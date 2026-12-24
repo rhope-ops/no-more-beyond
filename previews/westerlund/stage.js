@@ -43,7 +43,7 @@ if(l>1.7)continue;float a=uAge[i];float g=a>30.?0.:exp(-a*.3)*smoothstep(1.05,.5
 // skin: this material draws a hull that can come apart (skin.js)
 // shared: the uniforms of another part of the same ship. The new material then differs only in uLive (1 = powered, 0 = dark)
 export function hullMaterial(geo, o = {}, shared, skin) {
-  const ao = !shared && volumeOf(geo, geo.userData.own), L = shared ? 1 : geo.boundingBox.getSize(new THREE.Vector3()).x;
+  const ao = !shared && (geo.userData.vol /* made before, in parts */ || volumeOf(geo, geo.userData.own)), L = shared ? 1 : geo.boundingBox.getSize(new THREE.Vector3()).x;
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 2.6, ...(o.burn ? { side: THREE.DoubleSide, shadowSide: THREE.BackSide } : {}) });
   const u = shared ? { ...shared } : { uN: { value: noiseVolume() }, uAO: { value: ao.t }, uLo: { value: ao.lo }, uSz: { value: ao.sz }, uP: { value: o.panel ? Math.min(o.panel, L * .2) : THREE.MathUtils.clamp(Math.pow(L, .62) * .19, o.fine ? 1 : 2.6, 16) }, uWear: { value: o.wear ?? .35 }, uIri: { value: new THREE.Color(o.iri || '#5b6cff') }, uHaz: { value: new THREE.Color(o.haz || '#c98a1b') }, uTime: { value: 0 }, uSeed: { value: o.seed || 1 }, uDrift: { value: (o.drift || 0) * L }, uK: { value: 9 / L }, uTint: { value: new THREE.Color(o.tint || '#ffffff') }, uGold: { value: o.gold || 0 }, ...plateUniforms(L, o) };
   u.uLive = { value: 1 }; u.uRim ??= { value: new THREE.Color(o.rim || '#000000') };
