@@ -1,14 +1,14 @@
 // A battle of several ships, each with its own place, shield, heat, damage, crew, target and end. Pure: no drawing, no library.
 // Plan: docs/tasks/westerlund-group.md. Only FieldBattle / Melee runs >2 ships; base Battle stays 1v1.
 import { Battle, TICK, TURN, SHIFT, STORE, power, plan, slugTime, habit } from './battle.js';
-import { FieldBattle, captain, shelter, toll } from './field-battle.js';
+import { FieldBattle, captain, shelter, toll, STONED } from './field-battle.js';
 import { block, world, centre, wear, crush, cut, middle, shift, spread, hide } from './field.js';
 import { hullGap, route, tanks } from './field-move.js';
 import { sight, sees, remember, contacts } from './sight.js';
 import { able, count } from './crew.js';
 import { answer as loyalAnswer } from './loyal.js';
 import { MOVE, DUST, COUCH, WRECK, CROWD, KEEP, REACT, SLEW, SEEK } from './field-data.js';
-import { TETHERS } from './weapons.js';
+import { TETHERS, PLASMA } from './weapons.js';
 
 const SEP = 3000;
 const MJ = 1e6;
@@ -483,6 +483,7 @@ export class Melee extends FieldBattle {
       }
       return Battle.prototype.land.call(this, m);
     }
+    if (STONED.has(m.kind)) { const q = block(this.rocks, m.o, b, 'slug'); if (q) return void stone(q, m.J || PLASMA.energy); }
     if (m.kind !== 'missile') return Battle.prototype.land.call(this, m);
     if (m.goal && Math.hypot(S.at[0] - m.goal[0], S.at[1] - m.goal[1], S.y - (m.goal[2] || 0)) > SEEK * 3) {
       return void this.tell('miss', S.k, { id: m.id, what: 'missile', by: 'lost' });

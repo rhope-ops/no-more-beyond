@@ -15,6 +15,7 @@ export function arena(setup, ship, foe = null) {
 export const share = (S) => { const l = S.P.filter((p) => p.kind !== 'none'); return Math.round(l.reduce((n, p) => n + (p.ok ? p.hurt * .5 : 1), 0) / Math.max(1, l.length) * 1000) / 1000; };
 // every ship of the fight: both lists, then who comes late. slot: its number in the battle
 export function roster(setup) { const l = []; setup.sides.forEach((L, side) => L.forEach((q) => l.push({ q, id: q.id, side, hull: q.ship.hull, slot: setup.at?.[q.id] ?? l.length }))); for (const q of setup.late || []) if (q?.ship) l.push({ q, id: q.id, side: (q.team ?? 0) === 0 ? 0 : 1, late: true, hull: q.ship.hull, slot: setup.at?.[q.id] ?? l.length }); return l; }
+const gone = (S) => !S.P.some((p) => p.ok && p.kind !== 'none'); // nothing of it is left: it blew itself up, and the other side fell with it. Who won the field is then no matter
 // b: the finished battle. 'leaves' and 'breaks off': that ship is gone, not lost. left: all that lies in the hex now, for content.left of the next fight there. A lost ship has the id that it has in the world
 export function result(b, setup, was = [0, 0]) {
   if (b.many) {
@@ -27,7 +28,7 @@ export function result(b, setup, was = [0, 0]) {
         if (S.end.gone || S.end.how === 'breaks off') r.fled.push(e.id);
         else if (S.end.how === 'capture') r.taken.push(e.id);
         else r.lost.push(e.id);
-      } else if (o.winner != null && o.winner !== S.team) {
+      } else if (gone(S)) r.lost.push(e.id); else if (o.winner != null && o.winner !== S.team) {
         if (/leaves|breaks off/.test(o.how)) r.fled.push(e.id);
         else if (o.how === 'capture') r.taken.push(e.id);
         else r.lost.push(e.id);
@@ -47,7 +48,7 @@ export function result(b, setup, was = [0, 0]) {
     return r;
   }
   const id = setup.sides.map((l) => l[0].id), o = b.over || { winner: null, how: 'time' }, r = { won: o.winner ?? null, how: o.how, lost: [], fled: [], taken: [], hurt: {}, dead: {}, ships: {} };
-  if (o.winner != null) { const l = id[1 - o.winner]; if (/leaves|breaks off/.test(o.how)) r.fled.push(l); else if (o.how === 'capture') r.taken.push(l); else r.lost.push(l); } id.forEach((s, k) => { const w = Math.max(0, share(b.sides[k]) - was[k]); if (w > 0 && !r.lost.includes(s)) r.hurt[s] = Math.round(Math.min(.9, w * 1.6) * 1000) / 1000; const n = b.sides[k].crew.filter((m) => m.state === 'dead').length; if (n) r.dead[s] = n; });
+  if (o.how === 'both') r.lost.push(...id); else if (o.winner != null) { const l = id[1 - o.winner]; if (gone(b.sides[o.winner])) r.lost.push(id[o.winner]); if (/leaves|breaks off/.test(o.how)) r.fled.push(l); else if (o.how === 'capture') r.taken.push(l); else r.lost.push(l); } id.forEach((s, k) => { const w = Math.max(0, share(b.sides[k]) - was[k]); if (w > 0 && !r.lost.includes(s)) r.hurt[s] = Math.round(Math.min(.9, w * 1.6) * 1000) / 1000; const n = b.sides[k].crew.filter((m) => m.state === 'dead').length; if (n) r.dead[s] = n; });
   if (r.fled.includes(id[0]) && o.how === 'leaves') r.nevenite = jump(b); // kg that the jump of the player's ship used
   r.left = after(b).left.filter((q) => q.side == null || r.lost.includes(id[q.side])).map(({ side, ...q }) => (side == null ? q : { ...q, id: id[side], hull: setup.sides[side][0].ship.hull })); const have = new Set(r.left.map((q) => q.id)); for (const s of r.lost) if (!have.has(s)) { const k = id.indexOf(s), S = b.sides[k]; r.left.push({ kind: 'wreck', id: s, hull: setup.sides[k][0].ship.hull, pos: place(b, S), yaw: +S.yaw.toFixed(3), len: S.ship.len }); } return r; // a ship that the crew left is lost with most of its parts whole: it lies there too
 }

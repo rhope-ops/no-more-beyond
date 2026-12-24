@@ -91,3 +91,11 @@ test('a crew throws rocks only at a ship that cannot step aside, and a weapon th
   assert.equal(bare({}, 9000), false); assert.equal(bare({ rocks: 3 }, 9000), false, 'a rock at a ship that moves'); assert.equal(bare({ rocks: 3 }, 9000, (b) => stopped(b.sides[1])), true); assert.equal(bare({ plasma: 2 }, 40000), true, 'it can come nearer'); assert.equal(bare({ plasma: 2 }, 40000, (b) => stopped(b.sides[0])), false, 'too far, and it cannot move'); assert.equal(bare({ gravity: 1 }, 60000, (b) => stopped(b.sides[0])), false); assert.equal(bare({ fighters: 4 }, 9000, (b) => { for (const m of b.sides[0].crew) m.state = 'dead'; }), b0(), 'nobody can fly them'); function b0() { return ['asi', 'cng'].includes(R.fleet); }
 });
 
+test('a plasma cloud and a thrown rock stop at a boulder', () => { for (const what of ['plasma', 'rock']) { const go = (rocks) => { const b = melee({ [what]: undefined, plasma: 2, rocks: 2 }, {}, 5000, { rocks, record: true }); b.sides[1].on = false; stopped(b.sides[1]); const m = b.send(b.sides[0], { kind: what, to: 1, from: -1, at: -1, J: 5e11, t1: 4 }); assert.ok(m); for (const q of b.rocks.bodies) shift(q, 0, -5000, 0); /* it comes between them later */ still(b); return b.log.some((e) => e.kind === 'rock' && e.what === what); }; assert.equal(go([]), false, what); assert.equal(go([{ balls: [[2500, 5000, 0, 600]] }]), true, what); } });
+
+test('a pilot who flies leaves the post empty', () => { const b = melee({ fleet: 'exu', fighters: 8 }, {}, 20000), S = b.sides[0]; for (const m of S.crew) if (m.at < 0) m.state = 'dead'; const up = () => S.P.filter((p) => p.run === 'inter' && b.runs(S, p)).length, was = up(); b.obey(S, { t: 0, do: 'fighters', on: 1 }); const f = S.crew.filter((m) => m.flying); assert.ok(f.length > 0); assert.ok(up() < was, `${up()} of ${was} posts work`); });
+
+test('two ships that are out of the fight together are both lost, also the one that blew itself up', () => {
+  const setup = { sides: [[{ id: 'a', ship: { hull: 'x' } }], [{ id: 'b', ship: { hull: 'y' } }]] };
+  for (const many of [false, true]) { const b = many ? melee({}, {}, 4000) : new FieldBattle([clone(R), clone(R)], { ...far, at: [[0, 0], [4000, 0]] }); for (const S of b.sides) for (const p of S.P) { p.ok = false; p.stock = 0; } b.judge(); assert.ok(b.over); assert.deepEqual(result(b, setup).lost.sort(), ['a', 'b']); }
+});

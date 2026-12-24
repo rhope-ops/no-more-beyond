@@ -5,7 +5,7 @@
 //   const b = new FieldBattle(ships, { at: [[x, z], [x, z]], rocks: [{ balls }], seed, yaw }); b.turn([orders0, orders1]) or, step by step: b.begin(orders); while (b.tock()); b.end();
 // More orders than Battle has: go { to: [x, z] or [x, z, y], hard }, burn { dir: [x, z] or [x, z, y], dur }, stop, watch { body }, flee.
 import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit, power, spot, jet, LIGHT as LAW } from './battle.js';
-import { TETHERS, normalizeMine } from './weapons.js';
+import { TETHERS, PLASMA, normalizeMine } from './weapons.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
 import { field, block, world, centre, wear, round, hide, step, clear, cut, middle, shift, crush, spread } from './field.js';
@@ -15,6 +15,7 @@ import { sight, sees, remember, signs } from './sight.js';
 import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, PATIENT, MOVE, WRECK, COUCH, SUNLIT, DUST, CROWD } from './field-data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), up = (S) => [S.at[0], S.at[1], S.y || 0] /* the place with its height */, LIGHT = new Set(['laser', 'lance', 'beam', 'emp']), turnTo = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
+export const STONED = new Set(['plasma', 'rock']); // what flies straight and stops at a rock, as a slug does
 export class FieldBattle extends Battle {
   constructor(ships, { at, rocks = [], sheet = null, clouds = [], mines = [], sun = null, knows = [], roll, ...o } = {}) {
     super(ships, at ? { ...o, d: Math.hypot(...sub(at[1], at[0]), (at[1][2] || 0) - (at[0][2] || 0)) } : o); this.rocks = field(rocks, sheet, clouds); this.mines = mines.map((m) => normalizeMine(m)); this.sun = sun; const [A, B] = this.sides;
@@ -121,6 +122,7 @@ export class FieldBattle extends Battle {
   land(m) {
     const S = this.sides[1 - m.side], at = m.at < 0 ? S.ship.citadel : S.P[m.at].p, b = world(S, at), stone = (q, J) => { wear(q, J); this.tell('rock', S.k, { id: m.id, what: m.kind, body: q.id, p: [m.o[0] + (b[0] - m.o[0]) * this.rocks.at / len3(m.o, b), m.o[1] + (b[1] - m.o[1]) * this.rocks.at / len3(m.o, b), m.o[2] + (b[2] - m.o[2]) * this.rocks.at / len3(m.o, b)] }); };
     if (m.kind === 'slug') { const q = block(this.rocks, m.o, b, 'slug'); if (q) return void stone(q, m.J); const x = S.at[0] - m.lead[0], z = S.at[1] - m.lead[1], y = S.y - m.lead[2], u = this.to(S), side = Math.hypot(x * u[1] - z * u[0], x * u[2] - y * u[0], z * u[2] - y * u[1]); if (side > SHIFT.divert) return void this.tell('miss', S.k, { id: m.id, what: 'slug', by: 'move', away: side }); return super.land(m); } // law: the slug flies straight to where the ship was going to be
+    if (STONED.has(m.kind)) { const q = block(this.rocks, m.o, b, 'slug'); if (q) return void stone(q, m.J || PLASMA.energy); }
     if (m.kind !== 'missile') return super.land(m); // cutters, rams and pods are slow, and they steer all the way: they go round
     if (m.goal && Math.hypot(...sub(S.at, m.goal), S.y - (m.goal[2] || 0)) > SEEK * 3) return void this.tell('miss', S.k, { id: m.id, what: 'missile', by: 'lost' }); const from = round(this.rocks, m.o, b); if (!from) { const q = block(this.rocks, m.o, b, 'missile'); return void stone(q, 1e8); }
     if (from !== m.o) { const d = [b[0] - from[0], b[1] - from[1], b[2] - from[2]], l = Math.hypot(...d); this.way = inRest(S, d.map((x) => x / l)); m.bend = from; } super.land(m); this.way = null;
