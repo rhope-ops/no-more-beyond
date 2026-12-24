@@ -123,8 +123,15 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 
 | # | Question | Options, REC first |
 |---|---|---|
-| 44 | The Demiurge home world from far (branch claude/westerlund-sky, previews/westerlund/stills/new/sky-hearth.jpg): the ring leans 27 degrees, and its outer side is dark, bare stone with ribs | A as here (REC) · B the outer side is something else (say what) · C the ring lies level |
-| 45 | A fight over a ring (sky-ring-fight.jpg, and all 12 places in sky-pairs-fights.jpg, same branch) | A this look (REC) · B change it (say what) |
+| 53 | The Demiurge home world from far (branch claude/westerlund-sky, previews/westerlund/stills/new/sky-hearth.jpg): the ring leans 27 degrees, and its outer side is dark, bare stone with ribs | A as here (REC) · B the outer side is something else (say what) · C the ring lies level |
+| 54 | A fight over a ring (sky-ring-fight.jpg, and all 12 places in sky-pairs-fights.jpg, same branch) | A this look (REC) · B change it (say what) |
+
+## Added in the night to 2026-12-24
+
+| # | Question | Options, REC first |
+|---|---|---|
+| 55 | New sheet of the No More Beyond stations (commit 1f115f4d, branch claude/westerlund-port). It would replace stations that you approved, so it is not merged | A look at old and new side by side, then decide (REC) · B keep the old ones |
+| 56 | People of the ship hub: body, walk and hands are good; hair and faces near the camera are the weak part (7 look rounds, 14 reviewers, not passed) | A look at the hub first, then decide about a second hair and face step (REC) · B do that step now |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
@@ -147,4 +154,5 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 48 | The three real Demiurge ships, "Unopened" (bud), "Slow Noon" (iris), "Without End" (knot): do the names and the forms stay? Pictures on branch claude/westerlund-demiurge, folder previews/westerlund/stills/new: demi-model-bud.jpg, demi-model-iris.jpg, demi-model-knot.jpg | A all stay (REC) · B other names · C other forms, the knot first |
 | 49 | The three real ruins: well, hanging sea, bridge. Same folder: demi-ruin-well.jpg, demi-ruin-sea.jpg, demi-ruin-bridge.jpg | A all stay (REC) · B only the well · C new ones |
 | 50 | Without a graphics card, the ships, people, water and clouds of the Demiurge places stand still, so that nothing stops the page | A yes (REC) · B they move, with pauses of seconds |
-| 51 | Fight of two ships: a beam that a shield stops now ends inside the shield, short of the part. With 3 or more ships it ends on the shield and lights it. Pictures come on branch claude/westerlund-quality, folder previews/westerlund/stills/new | A the same for two ships (REC) · B leave it |
+| 51 | Fight of two ships: a beam that a shield stops now ends inside the shield, short of the part. With 3 or more ships it ends on the shield and lights it. Picture, off and on: branch claude/westerlund-quality, previews/westerlund/stills/new/beam-two-ships.jpg | A the same for two ships (REC) · B leave it |
+| 52 | Two approved scenes changed because all stones now come from one maker: wild-l2 (far fewer stones) and wild-a3 (other stones). Branch claude/westerlund-sky, 3cfb4529, files previews/westerlund/stills/wild-l2.jpg and wild-a3.jpg | A keep the new stones (REC) · B the old stones for these two |

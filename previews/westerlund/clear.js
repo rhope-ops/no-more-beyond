@@ -234,7 +234,7 @@ export function clear(v) {
         : stopped
           ? `${stopped.name} is stopped: ${stopped.why}`
           : daily != null && daily > 0
-            ? `${low.name} is at ${Math.round(low.share * 100)}% of tank (about ${num(daily)} kg used each day${crewStore && crewN != null ? ` for ${crewN} ${crewN === 1 ? 'person' : 'people'}` : ''}).`
+            ? `${low.name} is at ${Math.round(low.share * 100)}% of tank (about ${num(daily)} kg used each day${low.id === 'food' && crewN != null ? ` for ${crewN} ${crewN === 1 ? 'person' : 'people'}` : low.id === 'supplies' ? ' by the whole ship' : ''}).`
             : `${low.name} is at ${Math.round(low.share * 100)}% of tank at the current daily use rate.`;
       const urg = low.days <= 5 ? URGENCY.supplyNow : low.days <= 14 ? URGENCY.supplySoon : low.days <= 30 ? URGENCY.supplyMid : URGENCY.supplyOk;
       addCandidate(items, urg, {
@@ -476,12 +476,12 @@ export function clear(v) {
     const placeOwn = v.map?.places?.[at]?.own;
     const hereFactions = new Set((v.me?.here?.ships || []).filter((s) => !s.wreck && s.own).map((s) => s.own));
     const localWars = (v.war.wars || []).filter(([a, b]) => a === placeOwn || b === placeOwn || (hereFactions.has(a) && hereFactions.has(b)));
-    const wars = localWars.length || 1;
+    const wars = localWars.length; // no war is known: the front itself is counted, and no war is invented
     addCandidate(items, URGENCY.warFront, {
       id: `war:front:${at}`,
       says: `Fighting at ${placeOf(v, at)}`,
-      number: wars,
-      unit: wars === 1 ? 'war' : 'wars',
+      number: wars || 1,
+      unit: !wars ? 'front' : wars === 1 ? 'war' : 'wars',
       cause: `${placeOf(v, at)} is an active war front right now.`,
       until: null,
       act: null,

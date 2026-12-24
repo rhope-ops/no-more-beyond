@@ -2,6 +2,8 @@
 
 Part 1 is on main (PR #146, 2026-12-22). In work: round 5 on claude/loving-turing-ahimfn (PR #149, open), its merge waits for the Maintainer's yes.
 
+State of the game systems (2026-12-24): `docs/reviews/2026-12-23-antigravity-handoff/TAKEOVER.md`. The lines below are older.
+
 State at `4ed8458` (2026-12-23 2:15 AM Central):
 - The page (version `1798013518-f959`) and the speed test (version `1798013704-4816`) hold this code. Exception: `intel-film.js` and `show-world-intel.js` are the older pair on the page, because the newer film tells a false story (review). The intelligence session makes new films.
 - Tests: two are red, both in `intel-pair.test.mjs` (2 and 8). The Maintainer keeps both checks as they are (2026-12-23), so the ships and the ASI fleets change: branch `claude/westerlund-intelligence`.
@@ -9,6 +11,7 @@ State at `4ed8458` (2026-12-23 2:15 AM Central):
 - Demiurges (2026-12-23, branch `claude/westerlund-demiurge`): the ring is chosen as the home world and is in the code of the page (from space and four near views; the page is not published again yet). Three ships are real models (World, "Sleeping ships") and three ruins are places (World, "Ruins that work"). Next: tie the ruins to the quests, then the artifacts and the mind. `docs/tasks/westerlund-demiurge.md`.
 - The sound packs (68 files, 75 MB) are on the page, not in git: `tools/music/westerlund_pack.py --mb 1.3`.
 - Speed test 4 on the Maintainer's laptop (no real graphics card, Firefox, 60 Hz, 2026-12-23): 60 ships, everything on 20 FPS at the start and 12 FPS late in the fight; light hulls 30; all parts off 60. Goal there: a steady 30 in this battle, no pause over 50 ms. On the Maintainer's 6-year-old desktop PC (Firefox, 144 Hz, 3840 x 1895, same day): 144 FPS at the start and late in the fight, worst pause 20.8 ms, so 100 FPS at 4K is proved on that computer.
+- Speed test 5 on the same laptop (2026-12-23 evening, 60 ships, 1859 x 935, preview build): the page decides 50 FPS mean, 60 middle, with light hulls and no shadows at full resolution; the goal of 30 holds. All parts on: 12 FPS, light hulls alone 41. Open: 12 of 1,182 pictures over 50 ms (99 % at 66.7 ms, 10 of the 12 from the card or the browser), and the damage threads were up to 2.1 s behind; the test does not tell if that was in the fight or in the fast run to its start moment.
 - The files of the folder are listed in `CODEMAP.md`, "Westerlund preview".
 
 - Goal: a new look and sound for the 2499 direction, as an experiment. The current game does not change. Decisions: `docs/specs/westerlund-decisions.md`.

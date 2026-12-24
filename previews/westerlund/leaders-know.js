@@ -35,7 +35,7 @@ function news(C, war, t, long) {
 // one day: what is due comes home. Then those who share send it on, and the Spacers sell
 export function post(C, war) {
   const due = C.mail.filter((m) => m.due <= C.day); C.mail = C.mail.filter((m) => m.due > C.day); for (const m of due) arrive(C, m.only ? null : war, m);
-  if (C.day % 9 === 0 && C.news.spc) for (const f of C.fs) { if (!STYLE[f].pays || war.foes.spc?.has(f)) continue; const n = Object.values(C.news.spc).filter((q) => !['party', 'sold', 'crew', 'leak'].includes(q.src) && C.day - q.d < 20 && !C.news[f][q.key]).sort((a, b) => b.size - a.size || (a.key < b.key ? -1 : 1))[0]; if (n) arrive(C, war, { f, src: 'bought', conf: n.conf * .8, note: n }); }
+  if (C.day % 9 === 0 && C.news.spc && !C.great?.ended?.includes('spc')) for (const f of C.fs) { if (C.great?.ended?.includes(f) || !STYLE[f].pays || war.foes.spc?.has(f)) continue; const n = Object.values(C.news.spc).filter((q) => !['party', 'sold', 'crew', 'leak'].includes(q.src) && C.day - q.d < 20 && !C.news[f][q.key]).sort((a, b) => b.size - a.size || (a.key < b.key ? -1 : 1))[0]; if (n) arrive(C, war, { f, src: 'bought', conf: n.conf * .8, note: n }); }
 }
 // single reports are forgotten, but not that they were there: C.book[f] counts what this faction has heard, by kind, victim, friend and family
 function note(C, f, n) { if (n.size >= (n.kind === 'trade' ? .15 : .4)) { const k = [n.kind, n.to === f ? 'us' : n.to ? 'them' : '', n.for === f ? 'us' : '', n.family || ''].join('|'); C.book[f][k] = (C.book[f][k] || 0) + 1; } }
@@ -57,8 +57,8 @@ export function arrive(C, war, m) {
   spread(C, war, m, n);
 }
 function spread(C, war, m, n) {
-  if (!pass[m.src] || !war) return; if (STYLE[m.f].shares) for (const g of C.fs) if (g !== m.f && !war.foes[m.f]?.has(g) && !hides(C, m.f, g, n)) queue(C, { f: g, src: 'shared', conf: m.conf * .9, due: C.day + 1, note: { ...n } });
-  for (const g of C.fs) if (g !== m.f && C.ties[pair(m.f, g)]?.kind === 'alliance' && shares(C, m.f, g, n)) queue(C, { f: g, src: 'ally', conf: m.conf * .9, due: C.day + 2, note: { ...n } });
+  if (!pass[m.src] || !war) return; if (STYLE[m.f].shares) for (const g of C.fs) if (g !== m.f && !C.great?.ended?.includes(g) && !war.foes[m.f]?.has(g) && !hides(C, m.f, g, n)) queue(C, { f: g, src: 'shared', conf: m.conf * .9, due: C.day + 1, note: { ...n } });
+  for (const g of C.fs) if (g !== m.f && !C.great?.ended?.includes(g) && C.ties[pair(m.f, g)]?.kind === 'alliance' && shares(C, m.f, g, n)) queue(C, { f: g, src: 'ally', conf: m.conf * .9, due: C.day + 2, note: { ...n } });
 }
 export const pair = (a, b) => [a, b].sort().join('|');
 // when each leader of that faction hears it. L.knows holds only what differs from the day it came home (-1: never), so a new leader has read all files of the house.

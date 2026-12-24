@@ -1,6 +1,9 @@
 // Rivals who remember in the one world (contract: docs/tasks/westerlund-world.md, plan: docs/tasks/westerlund-rivals.md).
 // Ties named captains to real ships that existed before the deed. Up to 12 live; <=1 scene every 20 days; no numeric feel leaked in view().
 import { hexAt, apart } from './game-hex.js';
+import { HULLS } from './intel-data.js';
+import { STAFF } from './doctrine.js';
+import { room } from './game-me.js';
 import { RIVAL, nameFor, pickTraits, applyDeed, moodOf, wordOf, whySentence, skillMod, feelingPower, pickScene } from './rivals.js';
 
 const no = (why) => ({ ok: false, why });
@@ -70,8 +73,9 @@ export default {
       if (r.state !== 'live') continue;
       if (w.day - r.first >= 365 && Math.floor((w.day - r.first) / 365) > (r.years || 0)) { r.years = (r.years || 0) + 1; r.level = Math.min(5, r.level + 1); }
       const S = w.ships[r.ship];
-      if (!S) { r.state = 'ruined'; my.log.push({ id: r.id, name: r.name, end: 'ruined', day: w.day, why: 'Ship scrapped.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
+      if (!S) { r.state = 'ruined'; if (my.scene?.rival === r.id) my.scene = null; my.log.push({ id: r.id, name: r.name, end: 'ruined', day: w.day, why: 'Ship scrapped.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
     }
+    if (my.scene && !my.list.some((r) => r.id === my.scene.rival && r.state === 'live')) my.scene = null;
     if (my.scene || w.day - my.lastScene < RIVAL.gapDays || !w.me.ship || w.me.at == null) return;
     const meHex = hexAt(w, w.me.ship);
     if (!meHex) return;
@@ -90,7 +94,7 @@ export default {
       const r = my.list.find((q) => q.ship === e.ship && q.state === 'live');
       if (!r) return;
       if (e.pods) { r.scar = Math.min(3, r.scar + 1); r.last = w.day; }
-      else { r.state = 'dead'; my.log.push({ id: r.id, name: r.name, end: 'dead', day: w.day, why: 'Lost with the ship.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
+      else { r.state = 'dead'; if (my.scene?.rival === r.id) my.scene = null; my.log.push({ id: r.id, name: r.name, end: 'dead', day: w.day, why: 'Lost with the ship.' }); if (my.log.length > RIVAL.maxLog) my.log.shift(); }
     },
     'fight.end'(w, my, x, e) {
       if (!e.mine) return;
@@ -107,17 +111,40 @@ export default {
       if (!sc) return no('No rival calls you now.');
       if (!sc.choices.includes(how)) return no('That choice is not open here.');
       const r = my.list.find((q) => q.id === sc.rival);
-      if (how === 'pay' && r) { const cr = 1000; if (!x.pay('me', r.from, cr, 'rival settlement')) return no(`Settling costs ${cr} credits.`); my.scene = null; r.feel.grudge = 0; return { ok: true, credits: -cr, said: `You paid ${r.name} to settle the grudge.` }; }
+      if (how === 'pay' && r) { const cr = RIVAL.payCost; if (!x.pay('me', r.from, cr, 'rival settlement')) return no(`Settling costs ${cr} credits.`); my.scene = null; r.feel.grudge = 0; return { ok: true, credits: -cr, said: `You paid ${r.name} to settle the grudge.` }; }
       my.scene = null;
       if (!r) return { ok: true, said: 'They are gone.' };
       if (how === 'friend') { r.state = 'friend'; r.feel.grudge = 0; x.stand('me', r.from, 4, 'made peace with a captain'); my.log.push({ id: r.id, name: r.name, end: 'friend', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `${r.name} is now your friend.` }; }
-      if (how === 'end') { r.state = 'even'; r.feel.debt = 0; r.feel.grudge = 0; my.log.push({ id: r.id, name: r.name, end: 'even', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `You and ${r.name} are even.` }; }
-      if (how === 'hire') { r.state = 'hired'; my.log.push({ id: r.id, name: r.name, end: 'hired', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `${r.name} agrees to serve with you.` }; }
-      if (how === 'take') { r.feel.debt = Math.max(0, r.feel.debt - 2); return { ok: true, said: `You accepted help from ${r.name}.` }; }
-      if (how === 'more') { r.feel.debt = 0; r.feel.respect -= 1; return { ok: true, said: 'You pushed for more. The debt is gone.' }; }
-      if (how === 'sorry') { r.feel.grudge = Math.max(0, r.feel.grudge - 1); return { ok: true, said: 'You made amends.' }; }
-      if (how === 'fight') { if (w.ships[r.ship]?.state === 'fit') x.say('confront', { ship: r.ship, at: w.me.at, foe: true }); return { ok: true, said: `${r.name} brings guns around.` }; }
-      if (how === 'share') { r.feel.respect += 1; return { ok: true, said: 'You traded news.' }; }
+      if (how === 'end') { r.state = 'even'; r.feel.debt = 0; r.feel.grudge = 0; x.stand('me', r.from, 1, 'settled an old score'); my.log.push({ id: r.id, name: r.name, end: 'even', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, said: `You and ${r.name} are even.` }; }
+      if (how === 'hire') { const f = r.from in STAFF ? r.from : HULLS[w.ships[r.ship]?.hull]?.fleet; if (w.sys.crew && !((x.ask('crew', 'beds', { ship: w.me.ship, f }) ?? 0) >= 1)) { my.scene = sc; return no(`You have no bed for ${r.name}.`); } r.state = 'hired'; const person = x.person({ name: r.name, kind: 'person', job: 'officer', at: w.me.ship, own: 'me' }); x.say('crew.join', { ship: w.me.ship, people: [f], names: [r.name], why: 'rival' }); my.log.push({ id: r.id, name: r.name, end: 'hired', day: w.day, why: sc.why }); if (my.log.length > RIVAL.maxLog) my.log.shift(); return { ok: true, person, said: `${r.name} agrees to serve with you.` }; }
+      if (how === 'take' || how === 'more') {
+        // goods and money go from hand to hand: a letter only says where they wait
+        const hx = hexAt(w, r.ship), meHex = hexAt(w, w.me.ship), near = !!hx && !!meHex && apart(hx, meHex) <= RIVAL.nearHex; if ((sc.kind === 'gift' || sc.kind === 'sell') && !near) return { ok: true, kg: 0, waits: true, said: `${r.name} keeps it for you. You get it when your ships meet.` };
+        r.feel.debt = how === 'more' ? 0 : Math.max(0, r.feel.debt - 2);
+        if (how === 'more') r.feel.respect -= 1;
+        let movedKg = 0;
+        if (sc.kind === 'gift' || sc.kind === 'sell') {
+          const rs = w.ships[r.ship], ms = w.ships[w.me.ship], want = how === 'more' ? 5000 : 3000;
+          if (rs && ms) {
+            const g = Object.keys(rs.hold || {}).find((k) => k !== 'nevenite' && rs.hold[k] > 0);
+            if (g) { const n = Math.floor(Math.min(want, rs.hold[g], room(ms, g))); if (n > 0 && x.move(r.ship, w.me.ship, g, n)) movedKg = n; }
+          }
+          if (!movedKg && (w.money[r.from] || 0) >= 500) x.pay(r.from, 'me', how === 'more' ? 750 : 500, 'rival gift');
+        } else if (sc.kind === 'warn') {
+          x.say('news.new', { what: 'fleet', about: r.from, ref: r.ship, place: w.me.at, size: 1 });
+          if (how === 'more') x.stand('me', r.from, -1, 'pushed a rival for more');
+        } else if (sc.kind === 'distract') {
+          x.stand('me', r.from, how === 'more' ? 1 : 2, 'rival distracted a hunter');
+        } else {
+          x.stand('me', r.from, how === 'more' ? -1 : 1, 'rival debt answered');
+        }
+        return { ok: true, kg: movedKg, said: how === 'more' ? 'You pushed for more. The debt is gone.' : `You accepted help from ${r.name}.` };
+      }
+      if (how === 'sorry') { r.feel.grudge = Math.max(0, r.feel.grudge - 1); x.stand('me', r.from, sc.kind === 'report' ? -2 : sc.kind === 'spoil' ? -3 : -1, sc.kind === 'report' ? 'reported to local law' : sc.kind === 'spoil' ? 'rival spoiled standing' : 'apologized to a rival'); return { ok: true, said: 'You made amends.' }; }
+      if (how === 'fight') { x.stand('me', r.from, sc.kind === 'report' ? -2 : sc.kind === 'spoil' ? -3 : -1, 'fought a rival'); if (w.ships[r.ship]?.state === 'fit') x.say('confront', { ship: r.ship, at: w.me.at, foe: true }); return { ok: true, said: `${r.name} brings guns around.` }; }
+      if (how === 'share') { r.feel.respect += 1; x.say('news.new', { what: 'fleet', about: r.from, ref: r.ship, place: w.me.at, size: 1 }); x.stand('me', r.from, 1, 'shared news with a rival'); return { ok: true, said: 'You traded news.' }; }
+      if (how === 'refuse') { x.stand('me', r.from, -1, 'refused a rival offer'); return { ok: true, said: 'You parted ways.' }; }
+      x.stand('me', r.from, -1, 'rival parted');
       return { ok: true, said: 'You parted ways.' };
     },
   },

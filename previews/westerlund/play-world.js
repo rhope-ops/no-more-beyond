@@ -9,11 +9,12 @@ import { dress } from './intel.js';
 import { PARTS } from './parts.js';
 import { dataOf, isOurs } from './join-yard.js';
 import { cls } from './game-map.js';
-import { arena, result } from './game-arena.js';
+import { arena, result, roster } from './game-arena.js';
 import { looks } from './game-core.js';
 import { jump } from './play-choice.js';
-import { aftermath } from './adrift.js';
-import { fieldOf, hexAt } from './game-hex.js';
+import { aftermath, flown } from './adrift.js';
+import { fieldOf, hexAt, content } from './game-hex.js';
+import { DANGER, frac, sightOf, startDistance, strengthSign } from './danger.js';
 // Gather all ships for a world meeting: own second ships & escorts travel with the player, meeting group joins, nearby friends arrive late.
 export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
@@ -41,6 +42,8 @@ export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
       if (S.at === place || (myHex && S.at != null && hexAt(w, id) === myHex)) foe.push(id);
     }
   }
+  // More enemies than the player can meet: the rest stays out, and the fight tells who
+  const absent = foe.splice(cap);
   // Nearby friendly ships (same faction, same field, different hex) can arrive late on turn 2
   const late = [];
   const allyFac = w.me?.faction;
@@ -48,23 +51,23 @@ export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
     for (const id of Object.keys(w.ships)) {
       if (late.length >= maxLate) break;
       const S = w.ships[id];
-      if (!S || S.own !== allyFac || S.state !== 'fit' || own.includes(id) || foe.includes(id)) continue;
+      if (!S || S.own !== allyFac || S.state !== 'fit' || own.includes(id) || foe.includes(id) || absent.includes(id)) continue;
       const h = S.at != null ? hexAt(w, id) : null;
       if (h && fieldOf(h) === myField && h !== myHex) late.push({ id, team: 0, come: { turn: 2 } });
     }
   }
-  return { sides: [own, foe], late, place };
+  return { sides: [own, foe], late, place, ...(absent.length && { absent }) };
 }
 // TEST OPTION ONLY: default is now false (replaced by danger.js profile by class & place).
 export const SOFT_ENEMIES = false;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), spread = (parts, wear) => (wear > 0 ? parts.map((p) => (p.kind === 'none' ? p : { ...p, worn: wear * HURT })) : parts.map((p) => ({ ...p })));
 export function fighter(S, { soft = SOFT_ENEMIES && S.own !== 'me' /* a hull that the player took keeps its strength */ } = {}) {
-  if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
+  if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, ...flown(S), hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
   const hull = HULLS[S.hull] ? S.hull : `any-${Math.min(2, cls(S))}`, h = HULLS[hull], d = dress(hull, S.mods || []), away = new Set(S.gone || []), parts = spread(d.parts, S.wear).map((p, i) => (away.has(i) ? { ...p, kind: 'none', arm: undefined, run: '', seats: 0, plate: null, share: 0 } : p));
   // dress() adds stations for its weapons, and the world counts people by the bare hull. So the same share of them is on board. Who has a station stays first
   const all = [...d.crew].sort((a, b) => (a.at < 0) - (b.at < 0)), n = Number.isFinite(S.crew) && h.crew.length ? Math.round(all.length * Math.min(1, S.crew / h.crew.length)) : all.length;
-  return { ...d, level: soft ? 1 : d.level || 1, hull: S.hull, mods: [...(S.mods || [])], wear: S.wear || 0, name: S.name || d.name, parts, crew: all.slice(0, Math.max(1, n)).map((c) => ({ ...c })), fit: { ...d.fit } };
+  return { ...d, ...flown(S), level: soft ? 1 : d.level || 1, hull: S.hull, mods: [...(S.mods || [])], wear: S.wear || 0, name: S.name || d.name, parts, crew: all.slice(0, Math.max(1, n)).map((c) => ({ ...c })), fit: { ...d.fit } };
 }
 // mass: share of the usual mass of arms, as in armed() of shipdata.js. Parts that armed() added keep their share
 export function tame(ship, mass, soft = SOFT_ENEMIES) {
@@ -82,17 +85,18 @@ export function kept(E, S) {
 export function more(E, S) { const d = (S.wear || 0) - E.wear; if (d <= 1e-9) return E; const by = new Map(E.parts); return { ...E, wear: S.wear, parts: fighter({ ...S, wear: 0 }).parts.flatMap((p, i) => { const h = by.get(i) || 0; return p.kind === 'none' ? [] : [[i, h >= 1 ? 1 : r3(Math.min(.99, h + d * HURT))]]; }) }; }
 export const fits = (E, S) => E.hull === S.hull && E.mods === JSON.stringify(S.mods || []); // a refit or another hull gives other parts
 export const apply = (ship, l) => { const by = new Map(l); return { ...ship, parts: ship.parts.map(({ worn, ...q }, i) => { void worn; return by.has(i) ? { ...q, worn: by.get(i) } : q; }) }; };
-function applyProfile(ship, prof, shareK, soft) {
-  if (soft || !prof) return ship;
-  let out = { ...ship, level: prof.level ?? ship.level ?? 1 };
-  if (prof.wear > (ship.wear || 0)) out = { ...out, wear: prof.wear, parts: spread(out.parts, prof.wear) };
-  if (prof.mass < 1) out = tame(out, prof.mass * shareK, true);
-  return out;
-}
+const ARMED = new Set(['gun', 'missiles', 'flak', 'shield']);
+// one enemy for the fight: level, wear and arms of its profile. All enemies together carry the arms of one for each own ship: its share is min(1, own / foes), and mass 1 is what its people usually carry (doctrine.js). Nobody weakens a Xenoform
+const equip = (ship, prof, own, foes) => {
+  const p = prof || { mass: 1 }, crowd = p.group?.[Math.min(p.group.length, foes - own) - 1] ?? 1, k = p.mass * crowd * (p.cls === 'xeno' ? 1 : Math.min(1, own / foes)); let out = { ...ship, level: p.level ?? ship.level ?? 1 };
+  if (p.wear > (ship.wear || 0)) out = { ...out, wear: p.wear, parts: spread(out.parts, p.wear) };
+  return k === 1 ? out : { ...out, parts: out.parts.map((q) => (ARMED.has(q.kind) ? { ...q, share: Math.max(.001, Math.round(q.share * k * 1000) / 1000) } : q)) }; // all arms alike, also a dear one that came on top. A weapon with share 0 has no heat and no mass, and the battle divides by both
+};
 function applyStartDist(place, start, teams) {
   if (!start?.d || !Array.isArray(place?.at) || place.at.length < 2) return;
   const x0 = place.at[0][0], firstFoe = teams ? teams.findIndex((t) => t !== 0) : 1;
   if (firstFoe < 1 || !place.at[firstFoe]) return;
+  place.startNote = start.reason;
   const cur = Math.abs(place.at[firstFoe][0] - x0);
   if (!(cur > 100)) return;
   const dx = (start.d - cur) * Math.sign(place.at[firstFoe][0] - x0 || 1);
@@ -112,8 +116,15 @@ function applyStartDist(place, start, teams) {
       return { ...rk, balls: rk.balls.map(([bx, by, bz, br]) => [bx + dx, by, bz, br]) };
     });
   }
-  place.startNote = start.reason;
 }
+// who sees whom first gives the distance, and the sensors of the player say how exact the sign is. Here, because the parts and the rocks are known only now
+function meetAt(setup, place, owns, foes, teams) {
+  const [lo, hi] = DANGER.quick, n = teams?.length || 2; place.quick = Array.from({ length: n }, (_, k) => lo + (hi - lo) * frac(`hot/${setup.seed}/${setup.place}/${k}`)); // for each ship, one time: the page shows it, and its small fights count with it
+  const { dust = 0, foes: P } = setup.danger, rocks = place.rocks?.length || 0, id = setup.sides[1][0].id; applyStartDist(place, startDistance(owns, foes, { seed: setup.seed, at: setup.place, dust, rocks }), teams);
+  place.dangerSign = strengthSign(owns[0], foes[0], P?.[id], { quality: Math.max(...owns.map((s) => sightOf(s, { dust, rocks }).quality)), own: owns.length, foe: foes.length });
+}
+// the sight of a ship of the world as it is now, with the damage of its last fight. For the sign before a fight
+export function sightNow(w, id) { const S = w.ships[id], E = w.sys.damage?.ships?.[id], k = hexAt(w, id), ship = fighter(S); return sightOf(E && fits(E, S) ? apply(ship, kept(E, S)) : ship, { dust: k ? content(w, k).dust : 0 }); }
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
@@ -121,49 +132,36 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   const total = setup.sides.reduce((n, l) => n + l.length, 0) + late.length;
   const dangerInfo = !soft ? setup.danger : null;
   if (total > 2) {
-    const maxFoes = setup.sides[0].length + 2;
-    const foeEntries = setup.sides[1].length > maxFoes ? setup.sides[1].slice(0, maxFoes) : setup.sides[1];
-    const arenaSetup = foeEntries.length === setup.sides[1].length ? setup : { ...setup, sides: [setup.sides[0], foeEntries] };
+    const foeEntries = setup.sides[1];
     const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
     const foes = foeEntries.map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
-    const place = arena(arenaSetup, owns, foes);
-    if (arenaSetup !== setup && arenaSetup.at) setup.at = arenaSetup.at;
+    const place = arena(setup, owns, foes);
+    late.forEach((q, i) => { setup.at[q.id] = owns.length + foes.length + i; });
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
-    const shareK = foes.length > 0 ? Math.min(1, owns.length / foes.length) : 1;
-    const perFoeMass = soft && foes.length > 0 ? place.mass * (owns.length / foes.length) : place.mass;
-    const tamedFoes = foes.map((f, i) => {
-      if (soft) return tame(f, perFoeMass, true);
-      const id = foeEntries[i]?.id;
-      return applyProfile(f, dangerInfo?.foes?.[id], shareK, false);
-    });
-    const lateShips = late.map((q) => {
-      const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team !== 0 && soft });
-      if (q.team === 0) return s;
-      return soft ? tame(s, perFoeMass, true) : applyProfile(s, dangerInfo?.foes?.[q.id], shareK, false);
-    });
+    const many = foes.length + late.filter((q) => q.team).length, share = Math.min(1, owns.length / many), arm = (f, id) => (soft ? tame(f, place.mass * share, true) : equip(f, dangerInfo?.foes?.[id], owns.length, many)); // who comes late is an enemy too
+    const tamedFoes = foes.map((f, i) => arm(f, foeEntries[i].id));
+    const lateShips = late.map((q) => { const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team && soft }); return q.team ? arm(s, q.id) : s; });
     const all = [...owns, ...tamedFoes, ...lateShips];
     const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1), ...late.map((q) => q.team ?? 0)];
     const come = late.length ? [...owns.map(() => null), ...tamedFoes.map(() => null), ...late.map((q) => q.come || null)] : null;
-    if (dangerInfo?.start) applyStartDist(place, dangerInfo.start, teams);
-    if (dangerInfo?.sign) place.dangerSign = dangerInfo.sign;
+    if (dangerInfo) meetAt(setup, place, owns, tamedFoes, teams);
     return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams, ...(come && { come }) };
   }
   const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(setup, own, enemy);
   if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
-  const foeOut = soft ? tame(enemy, place.mass, true) : applyProfile(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, false);
-  if (dangerInfo?.start) applyStartDist(place, dangerInfo.start, null);
-  if (dangerInfo?.sign) place.dangerSign = dangerInfo.sign;
+  const foeOut = soft ? tame(enemy, place.mass, true) : equip(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, 1);
+  if (dangerInfo) meetAt(setup, place, [own], [foeOut], null);
   return { place, own, foe: foeOut };
 }
 // all that the world hears: the result, what each system reads in the battle, and the nevenite of an escape, as the screen said it
 export function told(b, setup, was, systems) {
   const after = b.out ? aftermath(b, b.choice || [], { me: 0 }) : null;
   const r = result(b, setup, was), o = b.over;
-  if (after) r.after = { adrift: after.adrift.map(({ name, what, ...q }) => ({ ...q, ...(name != null && { name }), ...(what != null && { what }) })), food: after.food, growth: after.growth, deeds: after.deeds, minutes: after.minutes };
+  const of = {}; if (after) for (const { q, slot } of roster(setup)) of[slot] = q.id;
+  if (after) r.after = { adrift: after.adrift.map(({ name, what, ...q }, i) => ({ ...q, ship: of[q.side] ?? null, built: b.sides[q.side].ship.fleet /* who made its ship: a call for help names that faction, also for a pirate */, ...(q.state === 'taken' && of[q.by] && { on: of[q.by] }) /* the ship that has them */, ...(q.state === 'left' && after.people[i].pass?.includes(0) && { passed: true }) /* the player could take them and did not */, ...(name != null && { name }), ...(what != null && { what }) })), food: after.food, growth: after.growth, deeds: after.deeds, minutes: after.minutes };
   if (b.many) {
     const ships = {};
-    const entries = [];
-    setup.sides.forEach((l, side) => l.forEach((q) => entries.push({ q, side, slot: setup.at?.[q.id] ?? entries.length })));
+    const entries = roster(setup).filter((e) => !r.absent?.includes(e.id));
     for (const { q, side, slot } of entries) {
       const S = b.sides[slot]; if (!S) continue;
       const other = entries.find((e) => e.side !== side) || entries[0];
@@ -186,6 +184,11 @@ export function told(b, setup, was, systems) {
     r.ships = ships;
   } else {
     r.ships = looks(systems, b, setup);
+  }
+  // who was outside: what became of them is known only here. The rescue rules (join-rescue.js) speak for a lost ship and see nobody outside, so whom the other side has on board is in no pod
+  if (after) for (const { q, slot } of roster(setup)) {
+    const F = after.fate[slot]; if (!F?.some((f) => f) || r.absent?.includes(q.id)) continue; const o = r.ships[q.id] ??= {}, R = o.rescue; if (!R?.fate) { o.rescue = { ...R, fate: F }; continue; }
+    const held = new Set(after.adrift.filter((p) => p.side === slot && p.state === 'taken').map((p) => p.id)), B = R.boats; if (!held.size) continue; o.rescue = { ...R, fate: R.fate.map((f, i) => (held.has(i) ? F[i] || 'taken' : f) /* who takes a person decides: home, prisoner, or dead */), ...(B && { boats: { ...B, dead: [...B.dead.filter((i) => !held.has(i)), ...[...held].filter((i) => F[i] === 'dead')], held: [...held].filter((i) => F[i] !== 'dead' && F[i] !== 'home'), boats: B.boats.map((p) => ({ ...p, who: p.who.filter((m) => !held.has(m.i)) })).filter((p) => p.me || p.who.length) } }) };
   }
   if ((b.many ? b.sides[0].end?.how === 'leaves' : (b.sides[0].flee && o?.how === 'leaves' && o.winner === 1))) r.nevenite = jump(b);
   return r;

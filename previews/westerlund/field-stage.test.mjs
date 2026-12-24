@@ -67,3 +67,32 @@ else {
     b.sides[2].end = null; b.sides[0].mark = 2; st.shoot(0, 0, true); const [px, , pz, tx, , tz] = looks.at(-1); assert.ok((tz - pz) * (AT[2][1]) + (tx - px) * AT[2][0] > 0, 'the camera does not look to ship 2');
   });
 }
+if (DIR) {
+  const { library } = await import('./plan-models.mjs'); await library(DIR);
+  const THREE6 = await import('three'), { Stage } = await import('./show-field-kit.js'), V = (x = 0, y = 0, z = 0) => new THREE6.Vector3(x, y, z), { Melee, shipOrders } = await import('./melee.js'), { fighter } = await import('./play-world.js'), { readFileSync } = await import('node:fs');
+  test('three against three for five turns: the stage follows all six ships, and draws the shot of each one that fires', () => {
+    const out = [], hull = ['exu-P-role1', 'gfd-R-role3', 'exu-P-role3', 'gfd-R-role3', 'exu-P-role1', 'gfd-R-role3'], teams = [0, 0, 0, 1, 1, 1];
+    const b = new Melee(hull.map((h) => fighter({ hull: h, crew: 20, wear: 0, mods: [] })), { seed: 5, teams, sims: false, at: [[0, 0], [-1500, -3500], [-1500, 3500], [14000, 0], [15000, -3500], [15000, 3500]] });
+    const ships = b.sides.map(() => ({ G: new THREE6.Group(), len: 300, u: { step() {} }, dark() {} })), fx = { begin() {}, end() {}, line() {}, glow() {}, puff() {}, boil() {}, muzzle() {}, strike() {} }, st = Object.create(Stage.prototype);
+    Object.assign(st, { b, ships, fx, log: 0, wrecks: [], rocks: [], prev: b.sides.map(() => [0, 0, 0, 0, 0]), cur: b.sides.map(() => [0, 0, 0, 0, 0]), items: Array.from({ length: 512 }, () => ({ kind: '', on: false, t0: 0, t1: 0, o: V(), p: V(), d: V(), s: 1, side: 0, to: 1, seed: 0, id: 0, at: -1, end: Infinity, bend: null })), next: 0, byId: new Map(), aim: 3, dust: [], cut: { who: -1, at: -9, n: 0 }, mouth: () => null, light() {}, haze() {},
+      shields: ships.map(() => ({ hits: Array.from({ length: 12 }, () => ({ e: V(), t: -99 })), k: 0, m: {}, r: V(1, 1, 1), begin() {}, hit() {}, meet: (a, c) => ({ e: c.clone(), p: c.clone() }) })), skin: () => true, film: { crowd: () => ({ add: (l) => out.push(...l), act() {} }), cam: { position: V(), fov: 40 }, look() {}, ctx: { R: { domElement: { height: 540 } } } } });
+    const fired = new Set(), drawn = new Set(), at = []; let turns = 0; st.mark(); st.mark();
+    for (; turns < 5 && !b.over; turns++) {
+      b.begin(b.sides.map((S, k) => shipOrders(b, k).orders));
+      while (b.tock()) { st.mark(); st.pose(1); st.read((e) => { if (e.kind !== 'launch' || e.what === 'boat') return; fired.add(e.side); const q = st.byId.get(e.id); if (q) { drawn.add(e.side); assert.equal(q.to, b.fly.find((m) => m.id === e.id)?.to ?? q.to); assert.notEqual(teams[q.to], teams[e.side]); } }); st.draw(b.t, 1); }
+      b.end(); st.read(); b.sides.forEach((S, k) => { at[k] = ships[k].G.position.clone(); });
+    }
+    assert.ok(turns >= 3, `${turns} turns`); for (const q of out) { assert.ok(b.sides[q.ship], 'a person belongs to a ship of the fight'); assert.ok(q.p.concat(q.v).every(Number.isFinite), 'a person has a place'); } assert.ok([2, 4, 5].some((k) => fired.has(k)), 'a third ship fires'); assert.deepEqual([...drawn].sort(), [...fired].sort()); b.sides.forEach((S, k) => { assert.ok(Math.hypot(ships[k].G.position.x - S.at[0], ships[k].G.position.z - S.at[1]) < 400, `ship ${k} is not where the rules have it`); });
+  });
+  test('the chart of a fight of many has each ship that the player knows, one time, and gives away no other', async () => {
+    const { others } = await import('./show-field.js'), b = { sides: [0, 1, 2, 3, 4].map((k) => ({ k, y: k * 100, yaw: k })) }, c = (k, seen, hostile) => ({ k, seen, hostile, name: `S<${k}`, fleet: 'gfd', place: [k, -k] });
+    const l = others([c(1, 'now', true), c(2, 'now', true), c(3, 'memory', true), c(4, 'contact', false)], b, 1); assert.deepEqual(l.map((q) => q.k), [2, 3, 4]); assert.deepEqual(l.map((q) => q.at), [[2, -2, 200], [3, -3, 0], [4, -4, 400]]); assert.deepEqual(l.map((q) => q.old), [false, true, false]); assert.equal(l[1].yaw, Math.PI); assert.match(l[2].name, /^Friend: /); assert.ok(l.every((q) => !/</.test(q.name)));
+  });
+  test('the page puts no second stage over the stage', () => { assert.equal(/wrapStage/.test(readFileSync(new URL('./show-field.js', import.meta.url), 'utf8')), false); });
+  test('the picture goes between the player and the ship that the player aims at, and never to a ship that is not there', async () => {
+    const { cutTo } = await import('./show-field.js'); assert.equal(typeof cutTo, 'function', 'cutTo');
+    for (const enemy of [1, 3, 5]) for (const who of [0, 1, 3, 5]) for (const hold of [.1, 1, 2, 4]) for (let n = 0; n < 16; n++) { const w = cutTo(who, enemy, hold, !!(n & 1), !!(n & 2), !!(n & 4), !!(n & 8)); assert.ok([-1, 0, enemy].includes(w), `${who} to ${w}, enemy ${enemy}`); }
+    // two ships: as it was
+    for (const who of [0, 1]) for (const hold of [.1, 1, 2, 4]) for (let n = 0; n < 16; n++) { const want = !!(n & 1), seen = !!(n & 2), out = !!(n & 4), come = !!(n & 8), was = want && seen && hold > .5 ? 1 : hold < 1.7 ? -1 : out && who === 0 && seen ? 1 : come && who === 1 ? 0 : hold > 3 ? (seen ? 1 - who : 0) : -1; assert.equal(cutTo(who, 1, hold, want, seen, out, come), was); }
+  });
+}

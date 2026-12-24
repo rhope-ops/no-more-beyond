@@ -12,7 +12,8 @@ import { regionOf } from './game-regions.js';
 import { GROUND, radius, share } from './game-stars.js';
 import { NAMES } from './intel-data.js';
 import { BASE } from './eco-data.js';
-export const SEE = { sure: 4, some: 9 }, REST = 11, AGAIN = 45, FOE_AGAIN = 10;  // hexes for a usual ship in usual space. REST: days between non-danger stops. AGAIN/FOE_AGAIN: days until the same ship is asked about again
+import { demand } from './pirates-player.js';
+export const SEE = { sure: 4, some: 9 }, REST = 20, AGAIN = 45, FOE_AGAIN = 18;  // hexes for a usual ship in usual space. REST: days between non-danger stops. AGAIN/FOE_AGAIN: days until the same ship is asked about again
 const SIZE = [.8, 1.2, 1.7, 2.4], clip = (n, a, b) => Math.max(a, Math.min(b, n)), no = (why) => ({ ok: false, why }), pct = (n) => Math.round(n * 100) / 100, here = (w) => w.ships[w.me.ship]?.at ?? null;
 const SHAPE = ['a small ship', 'a ship of middle size', 'a large ship', 'a very large ship'], ECHO = { wreck: 'something broken', cache: 'some small things, cold', signal: 'a weak call' };
 export const SITE_KINDS = ['wreck', 'store', 'outpost', 'vein', 'den', 'ruin'];
@@ -22,7 +23,7 @@ export const LAYERS = {
   outpost: { name: 'A silent outpost', sign: 'a weak regular pulse', what: 'A small station whose crew left in a hurry.', inside: 'Working electronics and station records.', reward: { good: 'electronics', kg: 6000, nev: 0 }, sell: 6000, days: [2, 2, 1], risk: .1 },
   vein: { name: 'A rich vein', sign: 'a dense mineral echo', what: 'A thick seam of rare metals untouched by any yard.', inside: 'High-grade rare metals and trace nevenite.', reward: { good: 'rare', kg: 14000, nev: 55 }, sell: 7500, days: [1, 2, 1], risk: 0 },
   den: { name: 'A pirate den', sign: 'cold drive marks', what: 'A hiding hole used by deserters between raids.', inside: 'Stolen parts and fuel; searching can draw fire.', reward: { good: 'parts', kg: 50000, nev: 25 }, sell: 8500, days: [1, 2, 2], risk: .35 },
-  ruin: { name: 'A strange ruin', sign: 'an echo that does not fit', what: 'A cut structure older than the colonies here.', inside: 'Unknown shards worth study or a buyer.', reward: { good: 'xenotech', kg: 4000, nev: 0 }, sell: 12000, days: [2, 3, 2], risk: .2 },
+  ruin: { name: 'A strange ruin', sign: 'an echo that does not fit', what: 'A cut structure older than the colonies here.', inside: 'Unknown shards worth study or a buyer.', reward: { good: 'xenotech', kg: 400, nev: 0 }, sell: 12000, days: [2, 3, 2], risk: .2 },
 };
 const BUYERS = Object.keys(NAMES).filter((f) => !['xft', 'mma', 'pir', 'free'].includes(f)).sort();
 const hasLab = (w, x) => !!(x?.ask?.('yard', 'rooms', { ship: w.me.ship, kind: 'lab' })?.length);
@@ -95,18 +96,28 @@ function first(w, my, x, hex) {
     if (c.foe || hunts) return { ...c, hunts };
     if (my.watch === 'danger' || w.day - my.last < REST) continue;
     const care = my.watch === 'all' ? 1 : x.r(`${c.id}/care`);
-    if (c.kind === 'echo' ? c.d <= 6 && care > .68 : care > (c.sure > 1 ? .68 : .85)) return c;
+    if (c.kind === 'echo' ? c.d <= 6 && care > .85 : care > (c.sure > 1 ? .85 : .92)) return c;
   }
   return null;
 }
+// ---- three ways past a ship that is no friend. v: how well the own ship is seen, d: hexes, hunts: it looks for this ship. Tried on 342 cases with hide-grid.mjs: each way is the cheapest in a part of them
+// hide: good for a dark ship, a day, and two when it looks for you, and then it often fails. round: as good for a ship that shines, but two days, and what lies near the way is passed by. on: costs nothing when they are far, but a hunter stays on your way
+export const PAST = { hide: { base: .99, seen: .25, far: .08, hunted: .43, low: .05, days: 1, wait: 1 }, round: { base: .96, seen: 0, far: .09, hunted: .03, low: .39, days: 2, wait: 0 }, on: { base: .91, seen: .3, far: .06, hunted: .43, low: .18, days: 0, wait: 0 }, high: .95 }; // samples
+export const ways = (v, d, hunts) => Object.fromEntries(['hide', 'round', 'on'].map((k) => { const q = PAST[k]; return [k, { days: q.days + (hunts ? q.wait : 0), chance: pct(clip(q.base - q.seen * v + q.far * d - (hunts ? q.hunted : 0), q.low, PAST.high)), find: k === 'round', waits: k === 'on' && !!hunts }]; }));
+// the price that one can expect, in credits. day: a day with its stores. loss: what they want when they come. find: what a sign near the way is worth, 0 without one. A hunter that stays on the way tries it one time more
+export const expected = (q, { day, loss, find = 0 }) => q.days * day + (1 - q.chance) * loss * (q.waits ? 1 + q.chance : 1) + (q.find ? find : 0);
 // what the player can do, with its price and its chance, at most three
 function choices(w, x, c, hex) {
-  const v = seen(w, x, hex), hide = clip(1.05 - .45 * v - (c.hunts ? .15 : 0), .15, .95), pass = clip(.95 - .4 * v + .05 * c.d - (c.hunts ? .3 : 0), .1, .95), round = clip(.98 - .2 * v, .5, .95), days = Math.max(1, Math.ceil(c.d / 6)), o = (what, ok, say, more = {}) => ({ do: what, ok, say, ...more });
+  const W = ways(seen(w, x, hex), c.d, c.hunts), kg = x.ask('supply', 'day', {})?.kg || 0, loss = usual(w.money.me || 0, worth(w)), signs = finds(w, x, hex).length, past = (k) => ({ ...(W[k].days && { days: W[k].days, kg: Math.round(W[k].days * kg) }), chance: W[k].chance, ...(W[k].find && signs && { find: signs }), ...(W[k].waits && { waits: true }) }), days = Math.max(1, Math.ceil(c.d / 6)), o = (what, ok, say, more = {}) => ({ do: what, ok, say, ...more });
   if (c.kind === 'echo') return [o('aside', true, 'Fly there and look.', { days: days * 2 }), o('on', true, 'It is not worth the time.')];
-  if (c.foe || c.hunts) return [o('hide', true, 'Engines off, and wait until they are gone.', { days: 1, chance: pct(hide) }), o('round', true, 'A long way around them.', { days: 2, chance: pct(round) }), o('on', true, 'Fly on and hope.', { chance: pct(pass) })];
-  if (c.sure === 1) return [o('wait', true, 'Watch it for a day.', { days: 1 }), o('round', true, 'A long way around it.', { days: 2, chance: pct(round) }), o('on', true, 'Fly on.', { chance: pct(clip(pass + .2, 0, .98)) })];
+  if (c.foe || c.hunts) return [o('hide', true, 'Engines off, and wait until they are gone.', { ...past('hide'), loss }), o('round', true, 'A long way around them.', { ...past('round'), loss }), o('on', true, 'Fly on and hope.', { ...past('on'), loss })];
+  if (c.sure === 1) return [o('wait', true, 'Watch it for a day.', { days: 1 }), o('round', true, 'A long way around it.', past('round')), o('on', true, 'Fly on.', { chance: pct(clip(W.on.chance + .2, 0, .98)) })];
   return [o('call', true, 'Talk to them. All who are near can hear you.'), ...(c.moves && c.to && fieldOf(hexAt(w, c.to) || '-:') === fieldOf(hex) ? [o('follow', true, 'See where they go.', { days: Math.max(1, Math.ceil(apart(hexAt(w, c.to), hex) / 10)) })] : []), o('on', true, 'Let them fly.')];
 }
+// what somebody without a flag usually wants from such a ship (demand() in pirates-player.js, for a leader without a special character)
+export const usual = (cr, hold) => demand(null, null, { ships: [], caps: {}, knows: {} }, { power: 1, cr, hold }).cr;
+// signs of a true find near here (LAYERS) that nobody asked the player about yet
+const finds = (w, x, hex) => near(w, x, hex).filter((k) => k.site && w.sys.life?.heard?.[k.id] == null);
 const worth = (w) => Object.entries(w.ships[w.me.ship]?.hold || {}).reduce((n, [g, kg]) => n + (['nevenite', 'supplies', 'gas', 'fuel'].includes(g) ? 0 : kg * (BASE[g] || 0)), 0);
 // the nearest thing that the player does not know, as somebody tells it
 const hint = (w, hex, r) => { if (hex.includes('.o:')) return null; let best = null, low = r + 1; for (const k of grid(w, fieldOf(hex))) { const d = apart(k, hex); if (d < 1 || d >= low || w.hexes[k]?.seen != null || !['wreck', 'cache', 'signal'].includes(seenAs(w, k).kind)) continue; best = k; low = d; } return best; };
@@ -147,7 +158,8 @@ export default {
       if (what === 'follow') { const to = hexAt(w, S.to); if (!to) return end(false, 'They are too fast.', { days: 1 }); x.say('contact.aside', { hex: to, days: c.days, back: true }); return end(true, 'You follow them, far behind.'); }
       if (what === 'call') { const t = hint(w, q.at, 12), hears = near(w, x, q.at).find((k) => k.own === 'pir' && k.src !== q.src); if (q.own === 'pir') { x.say('contact.meet', { ship: q.src }); return end(false, 'It answers, and it turns towards you.'); } x.stand('me', q.own, .3, 'a friendly word'); if (hears) { my.prey ??= { hex: q.at, until: w.day + 20, worth: 0 }; return end(true, 'They say: somebody without a flag is near here. Be careful.'); } if (t && x.r() < .6) { my.tips.push({ hex: t, day: w.day, from: q.own }); x.mark(t, { hint: w.day }); return end(true, `They tell you of ${ECHO[seenAs(w, t).kind]}, ${apart(t, q.at)} hexes from here. It is on your map.`); } const un = sitesOf(w, fieldOf(q.at)).find((s) => !(my.sites || {})[s.id]); if (un && x.r() < .5) { noteSite(my, un); my.tips.push({ hex: un.hex, day: w.day, from: q.own }); return end(true, `They mention ${LAYERS[un.kind].sign}, ${apart(un.hex, q.at)} hexes from here.`); } return end(true, 'They wish you a quiet way.'); }
       if (what === 'wait') { delete my.heard[q.id]; my.last = -9; my.closer = { id: q.id, day: w.day }; return end(true, 'You watch it.', { days: 1 }); }
-      if (lucky) { if (q.hunts && what !== 'on') my.prey = null; return end(true, what === 'hide' ? 'They fly past. Nobody has seen you.' : what === 'round' ? 'You see them from far away. They do not see you.' : 'They do not come nearer.', { days: c.days || 0 }); }
+      if (what === 'round') for (const k of finds(w, x, q.at)) my.heard[k.id] = w.day; // the long way passes them by
+      if (lucky) { if (q.hunts && what !== 'on') my.prey = null; return end(true, what === 'hide' ? 'They fly past. Nobody has seen you.' : what === 'round' ? 'You see them from far away. They do not see you.' : q.hunts ? 'They do not come nearer. But they stay on your way.' : 'They do not come nearer.', { days: c.days || 0 }); }
       if (q.foe || q.own === 'pir') { x.say('contact.meet', { ship: q.src }); return end(false, 'They have seen you, and they come.'); } return end(false, 'They have seen you. They do not care.', { days: c.days || 0 });
     },
     study(w, my, x, { id } = {}) {
@@ -190,6 +202,7 @@ export default {
       const rec = my.sites[id], site = rec ? siteById(w, id, rec.hex) : null;
       if (!rec || !site) return no('You have not found that sign.');
       if (rec.depth < 1) return no('Study the sign first so you know what it is.');
+      if (rec.taken) return no('This place has already been emptied.');
       if (rec.sold) return no('You already sold this location.');
       if (rec.told.includes(faction)) return no('You already told them.');
       rec.told.push(faction);

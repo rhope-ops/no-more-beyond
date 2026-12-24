@@ -10,7 +10,7 @@ import { candidates, sign, born, hold, won, offer, WAYS } from './hire.js'; impo
 import { effects, PERKS } from './perks.js'; import { traitsOf, known } from './traits.js'; import { title } from './deeds.js';
 import { muster } from './crew.js'; import { staff } from './shipdata.js'; import { STAFF } from './doctrine.js'; import { begin, passed, serves, deed, refuse, risk as leak, talk as tells, reassure, bonus, word, sign as shows, torn, obey, says, open as opens, STEPS } from './loyal.js'; import { captainOf } from './captains.js'; import { hash } from './people.js';
 import { cls, mass } from './game-map.js'; import { REPAIR, welcome } from './game-me.js';
-import { NAMES } from './intel-data.js';
+import { NAMES, HULLS } from './intel-data.js'; import { flown } from './adrift.js';
 export const CREWED = [8, 40, 160, 640]; // people for full work, by size. With fewer a captain earns less
 export const WORN = .3; // a captain goes to the yard above this wear
 // loyalty. ashore: people go out in a port. told: things that one of the crew has told, or that wait to come out. wiped: robots without a log. hits: the day of the last attack on a faction. know: what the player keeps back from each faction, for the view before docking
@@ -69,6 +69,9 @@ function report(w, my, x, s, c) {
 const columns = (c, posts) => { const o = { id: [...c.id], name: [], kind: [], dept: [], rank: [...c.rank], role: [...c.role], level: [], rare: [], mood: [], bed: [], traits: [], secret: [], at: [], home: [], loyal: [], sign: [] }; c.id.forEach((id, i) => { const p = c.who(i), man = p.kind !== 'machine', l = man ? known(id, p.days) : []; o.name.push(c.name(i)); o.kind.push(p.kind); o.dept.push(p.dept); o.level.push(c.level(i)); o.rare.push(p.rare); o.mood.push(Math.round(p.mood)); o.bed.push(Math.max(0, Math.ceil(p.out))); o.traits.push(l); o.secret.push(man && traitsOf(id).all.length > l.length); o.at.push(posts[id]?.[0] ?? null); o.home.push(p.home); o.loyal.push(word(c, i)); o.sign.push(shows(c, i)); }); return o; };
 // one deed moves all crews. An attack counts one time a day for each faction, whoever tells it first
 function hit(w, my, x, f, what, size) { if (['attack', 'destroy', 'kill', 'rob'].includes(what)) { if (my.hits[f] === w.day) return; my.hits[f] = w.day; } for (const s in my.crews) { const c = read(my, s); deed(c, what, { f, size }); my.crews[s] = c.save(); } }
+// who of the player's people is in the hands of a faction now: { person, by, day }. An exchange brings them back (offers() in adrift.js). Who drifts in space is nobody's prisoner
+function captured(my, s, c, b, gone, e, by, day) { if (!by || !gone.length) return; const at = new Map((e.after?.adrift || []).filter((p) => p.ship === s).map((p) => [b.who[p.id], p])); for (const i of gone) { const p = at.get(i); if (p?.state !== 'left') (my.lostTo ??= []).push({ person: c.who(i), by: my.foes?.[p?.on] || by, day }); } }
+const heldBy = (my) => (my.lostTo || []).reduce((n, q) => { n[q.by] = (n[q.by] || 0) + 1; return n; }, {});
 export default {
   id: 'crew', v: 3, up: { 1: (old) => ({ ...old, posts: {}, guests: [] }), 2: (old) => ({ ...old, guests: old.guests || [], ...LOYAL() }) }, after: ['me', 'war', 'yard', 'research', 'demis'], every: EVERY, // after those who make the ship for a fight: the people go on board last
   start(w, x) { const my = { crews: {}, player: plain(new Player({ faction: w.me.faction, kind: Object.keys(STAFF[w.me.faction]?.crew || { person: 1 })[0] })), run: { seed: w.seed, legends: [], signed: [] }, sits: {}, pods: null, auto: true, rebels: null, news: [], captains: {}, cells: [], kind: true, posts: {}, guests: [], ...LOYAL() }; for (const s in w.ships) board(w, my, x, s); return my; },
@@ -82,20 +85,22 @@ export default {
     if (my.cells.length) { const food = my.cells.length * EVERY * CELL; const fed = my.kind && x.pay('me', payee(w, w.me.ship), food, 'prisoners'); if (fed) my.hungry = false; else if (my.kind && !my.hungry) { my.hungry = true; tell(w, my, { say: 'There is no money for the prisoners.' }); } for (const H of my.cells) hold(H, EVERY, fed ? 1 : .2); } },
   on: {
     'pod.people'(w, my, x, e) { for (const q of e.people || []) { const f = q.faction in STAFF ? q.faction : 'exu'; if (my.guests.length < GUESTS) my.guests.push({ person: born(f, Math.floor(x.r() * 4e9), { kind: KIND.includes(q.kind) ? q.kind : null, run: my.run }), thanks: !!q.thanks, until: w.day + STAY }); } }, // people from a pod who want to serve here. They stay for some days
-    'crew.join'(w, my, x, e) { const c = read(my, e.ship); if (!c || !Array.isArray(e.people)) return; let n = 0; for (const f of e.people) if (f in STAFF && c.n < room(w.ships[e.ship]) && sign(c, { person: born(f, Math.floor(x.r() * 4e9), { run: my.run }) }, my.run) >= 0) n++; keep(w, my, x, e.ship, c); if (n) tell(w, my, { say: `${n} came aboard with one bag each.` }); }, // people from another ship: { ship, people: [faction], why }. Ask for beds first
+    'crew.join'(w, my, x, e) { const c = read(my, e.ship); if (!c || !Array.isArray(e.people)) return; let n = 0; e.people.forEach((f, i) => { if (!(f in STAFF) || c.n >= room(w.ships[e.ship])) return; const person = born(f, Math.floor(x.r() * 4e9), { run: my.run }); if (e.names?.[i]) person.more = { ...person.more, name: e.names[i] }; if (sign(c, { person }, my.run) >= 0) n++; }); keep(w, my, x, e.ship, c); if (n) tell(w, my, { say: `${n} came aboard with one bag each.` }); }, // people from another ship: { ship, people: [faction], why }. Ask for beds first
     'ship.made'(w, my, x, e) { if (e.own === 'me') board(w, my, x, e.ship); },
     arrive(w, my, x, e) { const c = load(w, my, x, e.ship); if (!c || !w.places[e.at]?.own || my.rebels?.ship === e.ship /* first the answer to the mutiny */) return; const own = w.places[e.at].own; gossip(w, my, x, c, own); const go = my.ashore ? [...c.id.keys()].filter((i) => c.step[i] >= 3 && torn(c, i, own) >= STEPS[3] && c.fit(i)) : []; if (go.length) { tell(w, my, { say: `${c.name(go[0])}${go.length > 1 ? ` and ${go.length - 1} more` : ''} went home to their people.` }); x.say('crew.left', { ship: e.ship, n: go.length, unpaid: 0 }); c.drop(new Set(go)); succeed(c); } const q = my.ashore ? dock(c) : { left: [], unpaid: 0 }; if (q.left.length) { x.say('crew.left', { ship: e.ship, n: q.left.length, unpaid: q.unpaid }); tell(w, my, { say: `${q.left.length} left the ship: ${q.left.slice(0, 3).map((p) => p.name).join(', ')}${q.left.length > 3 ? ' and others' : ''}.` }); if (q.unpaid > 0 && w.places[e.at].own !== 'me') x.stand('me', w.places[e.at].own, -Math.min(5, 1 + q.left.length / 10), 'unpaid crew'); } keep(w, my, x, e.ship, c);
       const P = player(my); P.earn({ helm: 25 }, { key: `way ${e.at}`, danger: .5 }); my.player = plain(P); },
     trade(w, my, x, e) { if (e.who !== 'me' || my.dealt === w.day) return; my.dealt = w.day; /* one lesson for each day, or a day of buying and selling would be a school */ const P = player(my); P.earn(JOBS.deal, { key: `deal ${e.at} ${e.good}`, danger: Math.min(1, Math.abs(e.credits || 0) / 20000) }); my.player = plain(P); },
+    'escort.stays'(w, my, x, e) { const K = my.captains[e.ship]; tell(w, my, { say: `${K ? K.name : 'Your escort'} cannot follow you. The jump needs ${e.needs} kg of nevenite, and the ship has ${e.has} kg.` }); },
     'fight.end'(w, my, x, e) {
       for (const s in my.crews) if (e.sides.flat().includes(s) && !e.ships?.[s]?.crew) { const c = read(my, s); if (e.taken?.includes(s)) { c.out.fill(DEAD); lostShip(my, s, c, w.me.ship === s || !w.me.ship); } else if (e.dead?.[s] && !e.lost?.includes(s)) { const l = [...c.id.keys()]; for (let k = Math.min(e.dead[s], l.length - 1); k > 0; k--) c.out[l.splice(Math.floor(x.r() * l.length), 1)[0]] = DEAD; farewell(c); keep(w, my, x, s, c); } } // a fight by the odds: only numbers
-      let once = false; for (const s in e.ships || {}) { const c = read(my, s), b = my.sits[s]; if (!c || !b) continue; const S = w.ships[s], P = player(my), side = e.sides.findIndex((l) => l.includes(s)), foe = e.sides[1 - side].map((q) => w.ships[q]).filter(Boolean), q = e.ships[s].crew, E = effects(perksOf(c, P)); if (q?.people) { const lost = e.lost?.includes(s) ? 'destroyed' : e.taken?.includes(s) ? 'taken' : '', fate = e.ships[s].rescue?.fate || null; after(c, q.people.map(([state, dose, wake, was, captive]) => ({ state, dose, wake: wake < 0 ? Infinity : wake, was, captive: !!captive })).map((m, k) => ({ ...m, kind: c.who(b.who[k]).kind })), { ...b, E, ship: { fit: { pods: b.pods } } }, { lost, fate });
+      let once = false; for (const s in e.ships || {}) { const c = read(my, s), b = my.sits[s]; if (!c || !b) continue; const S = w.ships[s], P = player(my), side = e.sides.findIndex((l) => l.includes(s)), foe = e.sides[1 - side].map((q) => w.ships[q]).filter(Boolean), q = e.ships[s].crew, E = effects(perksOf(c, P)); if (q?.people) { const lost = e.lost?.includes(s) ? 'destroyed' : e.taken?.includes(s) ? 'taken' : '', fate = e.ships[s].rescue?.fate || null; const away = after(c, q.people.map(([state, dose, wake, was, captive]) => ({ state, dose, wake: wake < 0 ? Infinity : wake, was, captive: !!captive })).map((m, k) => ({ ...m, kind: c.who(b.who[k]).kind })), { ...b, E, ship: { fit: { pods: b.pods } } }, { lost, fate }); captured(my, s, c, b, away.gone, e, my.foes?.[e.sides[1 - side][0]], w.day);
           const did = q.did || {}, own = sumPower(e.sides[side].map((k) => w.ships[k])), all = sumPower(foe), key = foe[0] ? `fight ${foe[0].own} ${cls(foe[0])}` : 'fight', dg = danger(own, all), won = e.won === side; earn(c, { ...b, E }, did, { key, danger: dg, won }); if (won) deed(c, 'won', { size: dg }); if (!once) P.earn(did, { key, danger: dg }); once = true; /* one fight teaches the player one time, also with several ships */ my.player = plain(P); if (lost) lostShip(my, s, c, w.me.ship === s || !w.me.ship); else { farewell(c); keep(w, my, x, s, c); } void S; } }
       for (const f of new Set(e.sides.flat().map((s) => my.foes?.[s]).filter((f) => f in STAFF))) hit(w, my, x, f, 'attack', 1);
       my.sits = {}; const at = w.me.ship, me = e.sides.findIndex((l) => l.includes(at)); if (me >= 0 && e.won === me && w.ships[at]?.state !== 'wreck') for (const s of e.taken || []) if (e.sides[1 - me].includes(s)) { const f = e.from?.[s] || my.foes?.[s]; if (!(f in STAFF) || !(WAYS[f] > 0)) continue; const n = Math.min(CELLS - my.cells.length, 1 + Math.floor(x.r() * 4)); for (let k = 0; k < n; k++) my.cells.push({ person: born(f, Math.floor(x.r() * 4e9), { run: my.run }), days: 0, fair: 1 }); if (n > 0) tell(w, my, { say: `${n} of their crew are your prisoners.` }); }
       if (e.mine && at && w.ships[at]?.state !== 'wreck' && e.after?.deeds?.length) {
         const nm = (f) => NAMES[f] || (f === 'pir' ? 'Pirates' : 'them');
         const byPlayer = e.after.deeds.filter((d) => d && d.by === 0 && !d.own && d.do && d.do !== 'refused');
+        const ship = e.sides[1 - me].map((q) => w.ships[q]).find((S) => S && HULLS[S.hull]), bornTo = (f) => (f in STAFF ? f : HULLS[ship?.hull]?.fleet in STAFF ? HULLS[ship.hull].fleet : 'exu'); // pirates are no people of their own: they come from where their ship comes from
         const counts = new Map();
         for (const d of byPlayer) {
           const f = d.of && d.of !== 'me' ? d.of : null;
@@ -106,8 +111,12 @@ export default {
         if (counts.size) {
           const c = load(w, my, x, at);
           let changedCrew = false;
-          for (const [k, n] of counts) {
-            const [act, f] = k.split('|');
+          for (const [k, all] of counts) {
+            const [act, f] = k.split('|'); let n = all;
+            if (act === 'exchange' && c && my.lostTo?.length) { // one of ours for one of theirs, who waits longest first. For the others nobody comes back, so they stay prisoners
+              const back = my.lostTo.filter((q) => q.by === f).slice(0, n); my.lostTo = my.lostTo.filter((q) => !back.includes(q)); for (const q of back) c.join({ ...q.person, out: 0 });
+              if (back.length) { n -= back.length; changedCrew = true; tell(w, my, { say: `${nm(f)} gave ${back.length} of your crew back for ${back.length} of theirs.` }); if (!n) continue; }
+            }
             if (act === 'save') {
               x.stand('me', f, Math.min(8, 2 * n), 'saved adrift crew');
               tell(w, my, { say: `You saved ${n} of ${nm(f)}'s crew and brought them home.` });
@@ -118,12 +127,12 @@ export default {
               tell(w, my, { say: cr > 0 ? `You ransomed ${n} of ${nm(f)}'s crew for ${cr} credits.` : `You demanded ransom for ${n} of ${nm(f)}'s crew, but they could not pay.` });
             } else if (act === 'exchange' || act === 'study') {
               const roomN = Math.max(0, CELLS - my.cells.length), addN = Math.min(roomN, n);
-              for (let j = 0; j < addN; j++) my.cells.push({ person: born(f in STAFF ? f : 'exu', Math.floor(x.r() * 4e9), { run: my.run }), days: 0, fair: act === 'study' ? 0 : 1 });
+              for (let j = 0; j < addN; j++) my.cells.push({ person: born(bornTo(f), Math.floor(x.r() * 4e9), { run: my.run }), days: 0, fair: act === 'study' ? 0 : 1 });
               if (act === 'study') x.stand('me', f, -Math.min(12, 3 * n), 'kept crew for study');
               tell(w, my, { say: addN > 0 ? `You hold ${addN} of ${nm(f)}'s crew for ${act === 'study' ? 'study' : 'an exchange'}.` : `Your brig is full: ${n} of ${nm(f)}'s crew could not be held.` });
             } else if (act === 'recruit' || act === 'convert' || act === 'join' || act === 'repair') {
               if (c) {
-                for (let j = 0; j < n; j++) { const i = c.join(born(f in STAFF ? f : 'exu', Math.floor(x.r() * 4e9), { run: my.run, rare: 0 })); begin(c, i, 'hired'); changedCrew = true; }
+                for (let j = 0; j < n; j++) { const i = c.join(born(bornTo(f), Math.floor(x.r() * 4e9), { run: my.run, rare: 0 })); begin(c, i, 'hired'); changedCrew = true; }
               }
               if (act === 'convert') x.stand('me', f, -Math.min(8, 2 * n), 'impressed adrift crew');
               tell(w, my, { say: `You took ${n} of ${nm(f)}'s survivors onto your crew.` });
@@ -132,6 +141,7 @@ export default {
               if (c) { for (const i of c.id.keys()) c.mood[i] = Math.max(0, (c.mood[i] ?? 50) - 5); changedCrew = true; }
               tell(w, my, { say: `You shot ${n} adrift survivors from ${nm(f)}. Your crew remembers.` });
             } else if (act === 'left') {
+              n = e.won === me ? e.after.adrift.filter((p) => p.passed && p.fleet === f).length : 0; if (!n) continue; // only who still lives out there, and only when the player could take them
               x.stand('me', f, -Math.min(6, n), 'abandoned adrift crew');
               tell(w, my, { say: `You left ${n} of ${nm(f)}'s adrift crew behind.` });
             } else if (act === 'food' || act === 'keep') {
@@ -140,14 +150,6 @@ export default {
             }
           }
           if (changedCrew && c) keep(w, my, x, at, c);
-        } else {
-          // Player picked ignore: their ship did no pickup deed, so record leaving foreign adrift people
-          const leftForeign = (e.after.adrift || []).filter((p) => p && p.side !== 0 && p.fleet && p.fleet !== 'me');
-          if (leftForeign.length) {
-            const f = leftForeign[0].fleet;
-            x.stand('me', f, -Math.min(4, leftForeign.length), 'ignored adrift crew');
-            tell(w, my, { say: `You left ${leftForeign.length} of ${nm(f)}'s adrift crew behind.` });
-          }
         }
       }
       delete my.foes; },
@@ -180,10 +182,10 @@ export default {
     perk(w, my, x, { id } = {}) { const P = player(my), ok = P.buy(id); my.player = plain(P); return ok ? { ok } : { ok, why: Object.hasOwn(PERKS, String(id)) && P.free > 0 ? `This needs ${PERKS[id].need} in ${PERKS[id].line}.` : 'You have no free point.' }; },
     lead(w, my, x, { dept = null } = {}) { if (dept !== null && !DEPT.includes(dept)) return { ok: false, why: 'There is no such department.' }; my.player.leads = dept; return { ok: true }; },
   },
-  asks: { beds: (w, my, q) => { const c = read(my, q?.ship); return c && w.ships[q.ship].own === 'me' && q.f in STAFF && WAYS[q.f] > 0 ? Math.max(0, room(w.ships[q.ship]) - c.n) : 0; }, /* free beds for people of the faction f */ risk: (w, my, q) => { const c = read(my, q.ship || w.me.ship); return c ? leak(c, q.f, q.items || [], how(w, my, c)) : null; }, skill: (w, my, q) => player(my).skill(q.line), hulls: (w, my) => player(my).hulls, points: (w, my) => player(my).points, pulse: (w, my, q) => { const c = read(my, q.ship); return c ? pulse(c) : null; } },
+  asks: { beds: (w, my, q) => { const c = read(my, q?.ship); return c && w.ships[q.ship].own === 'me' && q.f in STAFF && WAYS[q.f] > 0 ? Math.max(0, room(w.ships[q.ship]) - c.n) : 0; }, /* free beds for people of the faction f */ risk: (w, my, q) => { const c = read(my, q.ship || w.me.ship); return c ? leak(c, q.f, q.items || [], how(w, my, c)) : null; }, skill: (w, my, q) => player(my).skill(q.line), hulls: (w, my) => player(my).hulls, points: (w, my) => player(my).points, pulse: (w, my, q) => { const c = read(my, q.ship); return c ? pulse(c) : null; }, captain: (w, my, q) => { const K = q?.ship && Object.hasOwn(my.captains, q.ship) ? my.captains[q.ship] : null; return K ? { id: K.id, name: K.name, do: K.do } : null; } },
   // after the battle on the page: how each person of this ship is, in the order of aboard() (first ship.crew, then ship.notable, also when join() made one ship of a group), and what each department did. The battle needs record: true, else less is learned
   look(battle, side, id, setup) { const l = setup?.sides?.[side]; if (!l) return null; const n = l.findIndex((q) => q.id === id), size = (q) => q.ship.crew.length, extra = (q) => q.ship.notable?.length || 0, sum = (a, f) => a.reduce((t, q) => t + f(q), 0), S = battle.sides[side].crew, from = sum(l.slice(0, n), size), guests = sum(l, size) + sum(l.slice(0, n), extra), me = l[n]; if (!me?.ship.staffed) return null; return { people: [...S.slice(from, from + size(me)), ...S.slice(guests, guests + extra(me))].map((m) => [m.state, Math.round((m.dose || 0) * (m.harm || 1)), Number.isFinite(m.wake) ? Math.round(m.wake) : -1, m.was || '', m.captive ? 1 : 0]), did: fought(battle.log, side) }; },
-  fight(w, my, x, setup) { my.sits = {}; my.foes = Object.fromEntries(setup.sides.flat().filter((q) => w.ships[q.id].own !== 'me').map((q) => [q.id, w.ships[q.id].own])); /* a taken ship has a new owner when we hear of it */ const P = player(my); for (const side of setup.sides) for (const q of side) { const c = load(w, my, x, q.id); if (!c || !Array.isArray(q.ship?.crew)) continue; /* only a ship made for battle.js has berths */ const other = setup.sides.find((l) => l !== side)?.[0], foe = other && w.ships[other.id]?.own, b = aboard(q.ship, c, P, my.posts[q.id] || null, foe in STAFF ? foe : null); if (my.captains[q.id]) b.ship.captain = captainOf({ id: my.captains[q.id].id, crew: c }); q.ship = b.ship; my.sits[q.id] = { who: b.who, dept: b.dept, team: b.team, plain: b.plain, pods: b.ship.fit?.pods || 0 }; } },
+  fight(w, my, x, setup) { my.sits = {}; const all = [...setup.sides.flat(), ...(setup.late || [])]; for (const q of all) if (q.ship) q.ship = { ...q.ship, ...flown(w.ships[q.id]) }; /* some systems made the ship new, without its owner */ const pals = new Set((setup.late || []).filter((q) => q.team === 0).map((q) => q.id)); my.foes = Object.fromEntries(all.filter((q) => w.ships[q.id].own !== 'me' && !pals.has(q.id)).map((q) => [q.id, w.ships[q.id].own])); /* also an enemy who comes late, but not a friend who comes to help. A taken ship has a new owner when we hear of it */ const P = player(my); for (const side of setup.sides) for (const q of side) { const c = load(w, my, x, q.id); if (!c || !Array.isArray(q.ship?.crew)) continue; /* only a ship made for battle.js has berths */ const other = setup.sides.find((l) => l !== side)?.[0], foe = other && w.ships[other.id]?.own, b = aboard(q.ship, c, P, my.posts[q.id] || null, foe in STAFF ? foe : null); if (my.captains[q.id]) b.ship.captain = captainOf({ id: my.captains[q.id].id, crew: c }); q.ship = q.id === w.me.ship ? { ...b.ship, held: heldBy(my) } : b.ship; my.sits[q.id] = { who: b.who, dept: b.dept, team: b.team, plain: b.plain, pods: b.ship.fit?.pods || 0 }; } },
   view(w, my) {
     const s = w.me.ship, c = s && read(my, s), P = player(my), o = { player: { level: P.level, points: P.points, free: P.free, hulls: P.hulls, skills: Object.fromEntries(['gunnery', 'helm', 'engineering', 'command', 'trade', 'science', 'diplomacy'].map((l) => [l, Math.round(P.skill(l) * 10) / 10])), perks: [...P.perks], leads: P.leads, title: title(Object.values(w.ships).filter((q) => q.own === 'me' && q.state !== 'wreck').map((q) => ({ cls: cls(q) }))) }, auto: my.auto, news: my.news, crew: null, offers: [], revolt: null, waiting: my.pods ? Crew.load(my.pods).n : 0, captains: Object.entries(my.captains).map(([q, K]) => ({ ship: q, name: K.name, do: K.do, crew: w.ships[q]?.crew ?? 0, wear: w.ships[q]?.wear ?? 1, says: says(obey(captainOf({ id: K.id, crew: read(my, q) }), .3)), ...pulse(read(my, q)) })), ashore: my.ashore, risk: c ? Object.fromEntries(Object.entries(my.know).map(([f, l]) => [f, leak(c, f, l.filter((q) => !my.told[q.id]), how(w, my, c))])) : {}, cells: my.cells.map((H) => ({ kind: H.person.kind, home: H.person.home, dept: H.person.dept, days: H.days, ready: won(H) })), kind: my.kind };
     if (c) { o.crew = { n: c.n, ...pulse(c), due: due(c, P), year: payroll(c, P), debt: c.debt, days: 365 - c.since, people: columns(c, my.posts[s] || {}) }; o.offers = offers(w, my, c).map(({ person, ...q }) => q); }
