@@ -51,9 +51,9 @@ export class Game {
       say, stop: (why) => { me.why ??= why; return true; }, rel: (a, b) => rel(w, a, b),
       ask: (to, what, q) => me.by.get(to)?.asks?.[what]?.(me.see(null), w.sys[to], q, me.x(to)) ?? null,
       // ---- goods and money. null in from or to of pay(): the world outside this star
-      move: (from, to, g, kg) => { const A = me.hold(from), B = me.hold(to); if (!A || !B || !good(kg) || (A[g] || 0) < kg - EPS) return false; if (from === to || !kg) return true; kg = Math.min(kg, A[g]); me.put(A, g, -kg); me.put(B, g, kg); return true; },
+      move: (from, to, g, kg) => { const A = me.hold(from), B = me.hold(to); if (!A || !B || !good(kg) || (A[g] || 0) < kg - EPS) return false; if (from === to || !kg) return true; kg = Math.min(kg, A[g]); me.put(A, g, -kg); me.put(B, g, kg); if (from === w.me.ship && w.sys.pirates?.deals?.hot?.[from]?.[g]) say('goods.out', { ship: from, good: g, kg }); return true; },
       make: (at, g, kg, why) => { const H = me.hold(at); if (!H || !good(kg)) return false; if (kg) { me.put(H, g, kg); me.book(g, 'made', kg); } void why; return true; },
-      use: (at, g, kg, why) => { const H = me.hold(at); if (!H || !good(kg) || (H[g] || 0) < kg - EPS) return false; if (kg) { kg = Math.min(kg, H[g] || 0); me.put(H, g, -kg); me.book(g, 'used', kg); } void why; return true; },
+      use: (at, g, kg, why) => { const H = me.hold(at); if (!H || !good(kg) || (H[g] || 0) < kg - EPS) return false; if (kg) { kg = Math.min(kg, H[g] || 0); me.put(H, g, -kg); me.book(g, 'used', kg); if (at === w.me.ship && w.sys.pirates?.deals?.hot?.[at]?.[g]) say('goods.out', { ship: at, good: g, kg, ...(why && { why }) }); } return true; },
       dig: (at, g, kg) => { const p = w.places[at]; if (!p?.rock || !good(kg)) return 0; const n = Math.min(kg, p.rock[g] || 0); p.rock[g] = (p.rock[g] || 0) - n; return n; }, // kg that leave the rocks. What becomes of them: make()
       pay: (from, to, cr, why = '') => { if (!good(cr) || (from != null && (w.money[from] || 0) < cr)) return false; cr = Math.round(cr); if (from != null) w.money[from] -= cr; else me.book('credits', 'made', cr); if (to != null) w.money[to] = (w.money[to] || 0) + cr; else me.book('credits', 'used', cr); if (from === 'me' || to === 'me') say('pay', { from, to, credits: cr, why }); return true; },
       // ---- ships

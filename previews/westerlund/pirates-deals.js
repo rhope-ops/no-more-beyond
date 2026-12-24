@@ -51,7 +51,7 @@ export function hotOf(D, ship, good) {
   for (const [o, n] of Object.entries(g)) if (n > 0) { owners[o] = n; kg += n; }
   return kg > 0 ? { kg, owners } : null;
 }
-function drainHot(D, ship, good, kg) {
+export function drainHot(D, ship, good, kg) {
   const h = hotOf(D, ship, good);
   if (!h || !(kg > 0)) return {};
   const take = Math.min(kg, h.kg), out = {};
