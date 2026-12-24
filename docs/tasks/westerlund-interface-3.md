@@ -57,3 +57,14 @@ Pictures before and after for each point, at 1859 x 935 and 1280 x 720; a test t
 **Tests.** `one.test.mjs` (node): `frame` keeps all points in the free part at both sizes; `spread` gives no overlap for 200 random sets; the fight model: shots in order, sooner and later change the landing, a turn runs; the owner for each port. `one-check.mjs` (browser, by hand like `aim-check.mjs`): each screen, each choice, both sizes: no two texts overlap, none is cut, none on the HUD. Time of a picture before: 139 to 199 ms (software, 1280 x 720).
 **What can go wrong.** Too many words for the world: the find with the lowest worth shows only its mark · the fight is slow to load: the rules are 0.1 s, the hull data 0.6 MB · a talk gets too full: numbers are small and grey, the voice stays the largest · the real fight has no "breaker" or "pulse": the weapons are those of the ship.
 **Steps.** 1 plan and review · 2 faults 2, 1, 3, 4, 5, 8 · 3 fault 9 · 4 fault 10 · 5 the rest · 6 code review, critic with pictures only, repairs. A push and pictures after each step.
+
+**After the review (5 MAJOR, 9 MINOR; this part wins).**
+- Fight: the events go through the same sieve as in `show-field.js` (no order of the enemy, no part that `Eyes` has not seen), and a test proves it. The screen opens after one real turn with a full plan, missiles too. The line shows 20 seconds, with a mark where this turn ends. Start from `PLACES.c1`. The own ship has technology level 3.8 and the enemy its usual one; the screen calls the setup a sample.
+- Place of the ship: `one.js` keeps it once, when a talk opens from another screen, and gives it back before it makes any other view. A change of subject or people does not touch it. Pirates too: only the place comes back, not the days.
+- What is missing: the credits of `fair` for the whole deal, only when it finds a deal, never for one leader; else what blocks (the purse, the votes, their no). The Form, the ASI and the radio say it in words.
+- Goods: worth comes from the lines of the real deal, the price is "for the first t", and beside what they have stands what they deal today when that is less.
+- Hulls: ship and fight give a chain of balls along the hull for `spread`. The chosen word always has a place; the test also limits the hidden words. A mark stays a button with a name.
+- Who talks: a pure function over all places, tested. The ASI yes, the Reach no (its door is shut), nobody and free ports no.
+- Stores: tank and cargo apart; "none on board" for a ship without magazines.
+- Part B later: B5 needs a stage that keeps its view, B6 and B7 are new parts; the rest is values.
+- More tests: drawn text 14 px at 1280, focus, looks 1 and 2 with the new models.
