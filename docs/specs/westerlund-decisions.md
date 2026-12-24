@@ -812,3 +812,8 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 
 - "paint: with ships being tracked I want Reach ships to update their kills. I want the player to be able to paint their ship with some factions, like the Federation, not approving of unauthorized colors and palettes, and others not caring."
 - The first sentence completes an order of 2026-12-22 (section "Hull paint": kill count on the hull of Reach ships, robbed ships on Spacers Guild ships), so it is built. The second sentence: the paint of the own ship is decision 21 ("the player adds colors, emblem and wear"), so it is built too; that factions judge the colors is new and stands in `docs/tasks/westerlund-later.md`.
+
+## Energy weapons with visible violence (the Maintainer, 2026-12-24)
+
+- Order, word for word: "ensure that there's palpable visual violence to some energy weapons and lances. should feel radiating, barely controlled power. something like Akira, top tier scifi"
+- It improves weapons that are built, so it is built now and does not go on the list for later. "some": the heavy ones only. Small lasers stay quiet, so that the heavy ones stand out. Plan: `docs/tasks/westerlund-energy.md`.
