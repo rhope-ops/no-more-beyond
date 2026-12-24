@@ -19,7 +19,7 @@ const turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
 // ---------- who looks how. Women and men of all kinds of shape; one person always has the same body. A xenohuman is taller, a cybernetic human has made parts; people of the same kind differ by body, size and cloth
 const HUMANS = new Set(['person', 'xeno', 'cyborg']), BODY = { person: (h) => ['human', CAST[h % CAST.length], .985 + (h % 7) * .005], xeno: (h) => ['human', CAST[(h >>> 3) % CAST.length], 1.06 + (h % 4) * .01], cyborg: (h) => ['human', CAST[(h >>> 5) % CAST.length], 1 + (h % 5) * .004], machine: () => ['gfd', 'steward', 1], body: () => ['cng', 'member', 1], tissue: () => ['mma', 'reacher', 1] };
-const CLOTH = { command: [.135, .140, .153], helm: [.135, .140, .153], gunnery: [.062, .070, .086], engineering: [.142, .116, .052], control: [.110, .112, .078], sensors: [.072, .122, .162], medical: [.150, .165, .165], marines: [.090, .104, .081], deck: [.077, .108, .149] };
+const CLOTH = { command: [.135, .140, .153], helm: [.135, .140, .153], gunnery: [.062, .070, .086], engineering: [.142, .116, .052], control: [.110, .112, .078], sensors: [.072, .122, .162], medical: [.085, .185, .180], marines: [.090, .104, .081], deck: [.077, .108, .149] };
 const hashOf = (id) => { let h = 7; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
 // the body of a person: [file, name, size]
 export const bodyOf = (p) => (BODY[p.kind] || BODY.person)(hashOf(p.id));
