@@ -136,7 +136,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   // the player who joined flies with the host, from place to place. Each jump takes 1 day, as for the fleets of the host (an own trip can take longer: the fleet chooses the way), and the nevenite of an own trip
   along(m) {
     const { w, x, my } = this, J = my.joined, s = w.me.ship, S = w.ships[s];
-    if (!J || S?.at !== m.at || m.task !== 'campaign' || m.camp !== J.id || !hostOf(J).includes(m.f)) return;
+    if (!J || J.role === 'defend' /* who defends stays at the place under attack */ || S?.at !== m.at || m.task !== 'campaign' || m.camp !== J.id || !hostOf(J).includes(m.f)) return;
     if (J.fleet !== m.id && my.fleets[J.fleet]?.camp === J.id && my.fleets[J.fleet].at === m.at) return; // its own fleet of the host is still here
     const q = x.ask('map', 'way', { ship: s, to: m.next }), why = S.state !== 'fit' ? 'Your ship cannot fly now. ' : w.sys.me?.meet || w.sys.me?.trip ? 'Something else holds you. ' : !q || q.no ? 'Your ship cannot follow. ' : (S.hold.nevenite || 0) < q.kg ? `The next jump of the host needs ${q.kg} kg of nevenite. ` : '';
     if (why) { apart(my, x, why); return; }

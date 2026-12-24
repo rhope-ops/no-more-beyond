@@ -172,3 +172,11 @@ test('FLIGHT: who leaves the host in flight comes to the next stop and is free t
     assert.ok(g.act('leaders', 'leave').ok); assert.equal(g.w.me.at, null); assert.ok(g.act('me', 'on').ok); assert.equal(g.w.me.at, H.jsn); assert.equal(g.w.sys.war.joined, undefined); while (g.w.sys.me.meet || g.w.fight) live(g); assert.equal(g.w.sys.me.trip, null); assert.ok(g.act('me', 'go', { to: H.exu }).ok); }
   assert.equal(n, 12);
 });
+
+// ---- a defender stays
+test('DEFEND: when the faction answers with a strike, the player who defends stays at the place under attack', () => {
+  const o = setup(1, { stage: 'muster', at: 'aim', plan: { aimKnown: ['me'], answer: 'strike' } }), { g, w, V, x } = o, { b } = stage(o); x.make(w.me.ship, 'nevenite', 1000); w.sys.leaders.orders.gfd.great.role = 'strike';
+  const r = g.act('leaders', 'join', { side: 'gfd' }); assert.ok(r.ok, r.why); assert.equal(r.role, 'defend'); const kg = w.ships[w.me.ship].hold.nevenite;
+  for (const m of Object.values(V.fleets)) if (m.f === 'exu') { m.at = o.rally; for (const s of m.ships) w.ships[s].at = o.rally; } Object.assign(b, { task: 'campaign', camp: 'c7', route: [o.rally], until: 0, goal: o.rally });
+  g.days(1); assert.equal(b.next, o.rally, 'the strike host flies'); assert.equal(w.me.at, o.aim); assert.equal(w.ships[w.me.ship].hold.nevenite, kg); assert.ok(V.joined, 'the player still defends');
+});
