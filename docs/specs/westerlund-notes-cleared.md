@@ -4,6 +4,7 @@ Order of 2026-12-24, 1:09 PM Central: "read my recent comments across the entire
 
 | Written | Card | Note |
 |---|---|---|
+| 2026-12-24 15:35 | el-surge-a1 | this looks like stolen XFT tech and i like it. however, it shouldnt make a black hole it should pierce right through and go a great distance |
 | 2026-12-24 13:01 | el-build-c1 | what does "turn" mean? flickering and a weird horrible background sound plus that planet backdrop is bad. update this so it actually makes sense. |
 | 2026-12-24 12:52 | pend-hex-unknown | you'd probably never know these. |
 | 2026-12-24 12:51 | pend-growth-2 | this question is missing context. |

@@ -40,7 +40,7 @@ export const models = {
     station3: ['Far Campus', 'City: a university with a hull. Half of its people were born on other worlds'],
   }),
 };
-// the look with real decks and containers has its yes for these four; the same stations of No More Beyond still wait (fleet-nmb.js)
-for (const [set, key] of [['A', 'station1'], ['A', 'station2'], ['B', 'station2'], ['B', 'station3']]) { const m = models[set][key], fn = m[2]; m[2] = (k) => { k.draft = true; fn(k); }; }
+// the look with real decks and containers has its yes for the six stations; the same stations of No More Beyond keep the old look until their new forms come (fleet-nmb.js)
+for (const set of ['A', 'B']) for (const key of ['station1', 'station2', 'station3']) { const m = models[set][key], fn = m[2]; m[2] = (k) => { k.draft = true; fn(k); }; }
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Acraft1: 16, Acraft2: 171, Acraft3: 15, Bcraft1: 21, Bcraft2: 177, Bcraft3: 14 }); // the other ships come from fleet-nmb.js and have it already
