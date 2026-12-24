@@ -15,14 +15,14 @@ function bunk(f, i) {
   f.box(0, .035, d + .005, 2.06, .15, .035, S('#7b776a', .4), { b: .014, e: m.worn });
   // mattress, sheet, blanket, pillow
   f.box(0, .075, -.02, 2.0, .13, .86, m.cloth('#8f8a7c'), { b: .035, e: m.cloth('#8f8a7c'), no: '-y' });
-  const messy = [.9, .35, .65, 1][i], k = [.16, -.32, .1, -.1][i]; f.sheet((u, v) => { const x = lerp(-.42 + k * .5, .97, u), z = lerp(.44, -.44, v), t = u * 6 + i, a = .165 + .03 * messy * (sin(t * 2.1 + v * 5) * sin(v * 7 + t) + .5 * sin(u * 23 + v * 11 + i)) + .07 * messy * Math.exp(-((u - .05) ** 2) * 160) * (1 + .5 * sin(v * 9)) + .02; return [x + .05 * messy * sin(v * 6 + i), v < .06 ? .09 + (a - .09) * v / .06 : a, z + (v < .06 ? .02 : 0)]; }, 22, 12, m.cloth(COVER[i]), { uv: null });
+  const messy = [.9, .35, .65, 1][i], k = [.16, -.32, .1, -.1][i]; f.sheet((u, v) => { const x = lerp(-.42 + k * .5, .97, u), z = lerp(.44, -.44, v), t = u * 6 + i, a = .235 + .03 * messy * (sin(t * 2.1 + v * 5) * sin(v * 7 + t) + .5 * sin(u * 23 + v * 11 + i)) + .07 * messy * Math.exp(-((u - .05) ** 2) * 160) * (1 + .5 * sin(v * 9)) + .02; return [x + .05 * messy * sin(v * 6 + i), v < .06 ? .09 + (a - .09) * v / .06 : a, z + (v < .06 ? .02 : 0)]; }, 22, 12, m.cloth(COVER[i]), { uv: null });
   f.sheet((u, v) => { const a = v * PI * 2, w = sin(min(1, u * 1.0) * PI) ** .35; return [-.78 + cos(a) * .17 * w, .215 + sin(a) * .06 * w + .008 * sin(u * 14 + a * 2), (.5 - u) * .6]; }, 9, 12, m.cloth('#a5a08f'));
   // the reading lamp at the head, a small fan, the shelf with a net, photos where the eye falls when one lies down
   f.at([-.96, .66, -.3], (q) => { q.rod([0, 0, 0], [.07, .02, .06], .008, m.iron, { n: 6 }); q.at([.1, .015, .09], (p) => { p.turn([[0, .012], [.02, .034], [.07, .04]], m.dark, { n: 12 }); if (i !== 2) p.turn([[.062, 0], [.062, .034]].reverse(), m.warm(12, 34), { n: 10, hard: true }); }, { rz: -2.35, ry: -.5 }); });
   f.box(.52, .66, -.36, .74, .016, .2, m.shellDark, { no: '-z' }); books(f, .2, .67, -.38, .24, i + 1); if (i !== 1) cup(f, .56, .668, -.33, ['#b0893c', '#31505e', '#8f8c80', '#3a3a38'][i]); f.box(.76, .7, -.36, .16, .07, .13, S(['#45606b', '#6d6440', '#6b6b5a', '#2f3a30'][i], .6), { b: .01 }); f.tube([[.16, .74, -.262], [.5, .735, -.255], [.88, .74, -.262]], .004, m.black, { n: 4, k: 1 });
   [[-.55, .5, .15, .11, 'photo' + i, .04], [-.34, .56, .1, .135, 'photo' + (3 + i % 2), -.05], [-.36, .4, .1, .07, 'card' + i % 2, .1], [-.02, .5, .19, .19, i === 1 ? 'sketch' : 'paper', -.03]].slice(0, [4, 3, 2, 4][i]).forEach(([x, y, w, q, n, t]) => { print(f, n, x, y, -d + .036, w, q, { turn: t }); });
   // the curtain on its rail, pushed to one side
-  f.rod([-l, h - .035, d - .015], [l, h - .035, d - .015], .007, m.steel, { n: 6, caps: false }); const w = [.62, .3, 1.15, .4][i], cx = [.68, .84, -.42, .8][i]; hang(f, cx, h - .035, d - .015, w, .74, m.cloth(CURTAIN[i]), { fold: .03, n: w > 1 ? 12 : 8, seed: i + 2, taper: .04 });
+  f.rod([-l, h - .035, d - .015], [l, h - .035, d - .015], .007, m.steel, { n: 6, caps: false }); const w = [.62, .3, 2.0, .4][i], cx = [.68, .84, 0, .8][i]; hang(f, cx, h - .035, d - .015, w, .74, m.cloth(CURTAIN[i]), { fold: .03, n: w > 1 ? 12 : 8, seed: i + 2, taper: .04 });
   return r;
 }
 const sleep = (a) => (f) => BED.forEach((y, b) => f.at([BAY[a], y, ZB], (q) => bunk(q, a * 2 + b)));
@@ -89,7 +89,7 @@ export const berths = {
   eye: [3.35, 1.62, -.98], look: [-3.2, 1.12, -1.42], lens: 50, near: .06, turns: [.5, .3], zoom: [.9, 1.05], gate: [.3, 1.5, 12], sky: [.01, .01, .012], gain: 17, open: -.44,
   lamps: [[-3.55, 1.9, -2.0], [1.2, 2.1, -1.12]],
   people: { spot: 9, glow: 1.2, fill: .35 },
-  posts: [reach(-4.38, -2.1, 0, 'sit', [-3.88, .94, -1.94], [-3.9, .94, -2.26], [-3.53, .92, -2.02]), P(BAY[0], ZB, 0, 'lie', { y: BED[0] + .15 }), reach(-3.75, -.44, -BACK, 'bench', [-3.88, .99, .04], [-3.62, .99, .04], [-3.74, 1.0, .3]), P(-.62, ZB, 0, 'lie', { y: BED[0] + .15 }), P(-1.5, -.98, -BACK, 'slate'), reach(-2.78, -1.95, PI, 'sit', [-3.24, .94, -2.1], [-3.24, .94, -1.8], [-3.53, .92, -2.02]), P(BAY[0], ZB, 0, 'lie', { y: BED[1] + .15 }), P(-.62, ZB, 0, 'lie', { y: BED[1] + .15 })],
+  posts: [reach(-4.38, -2.1, 0, 'sit', [-3.88, .94, -1.94], [-3.9, .94, -2.26], [-3.53, .92, -2.02]), P(BAY[0], ZB, 0, 'lie', { y: BED[0] + .06 }), reach(-3.75, -.44, -BACK, 'bench', [-3.88, .99, .04], [-3.62, .99, .04], [-3.74, 1.0, .3]), P(-.62, ZB, 0, 'lie', { y: BED[0] + .06 }), P(-1.5, -.98, -BACK, 'slate'), reach(-2.78, -1.95, PI, 'sit', [-3.24, .94, -2.1], [-3.24, .94, -1.8], [-3.53, .92, -2.02]), P(BAY[0], ZB, 0, 'lie', { y: BED[1] + .06 }), P(-.62, ZB, 0, 'lie', { y: BED[1] + .06 })],
   ride: [[-.15, -.84], [-.15, -1.55], [-1.3, -.84], [-1.3, -1.55], [.95, -1.2]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), // couches under drive, away from the eye
   build: [hull, sleep(0), sleep(1), bunks, lockers, entry, mess, galley],
 };
