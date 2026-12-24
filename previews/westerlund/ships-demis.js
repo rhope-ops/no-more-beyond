@@ -1,5 +1,5 @@
 // Three ships of the Demiurges, one picture each (order of the Maintainer, 2026-12-23): the body plans of the Xenoforms (fleet-xft.js), but calm, old and whole.
-// knot: Second Knot has 256 plates that are turned one by one; here it is one unbroken band. bud: The Unworn is a skin that something left; here it is closed. iris: The Occultation closes; here it rests.
+// knot: Twin Rail has 256 plates that are turned one by one; here it is one unbroken band. bud: Lance and Missiles is a skin that something left; here it is closed. iris: Heavy Missile Pits closes; here it rests.
 // No text says which came first. Not on the page until the Maintainer has chosen. Unit in the shaders: about half of the length of the ship.
 import { THREE, V, orbit } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
@@ -25,7 +25,7 @@ vec4 hero(vec3 o,vec3 d,inout float D){vec3 ro=uF*(o-uC)/uR,rd=uF*d,L=uF*uSun,c;
  float ro2=mix(.66,.24,sh)+.18*g1,F=.045+.6*pow(1.-nv,5.);vec3 w=normalize(PC-p);vec3 fill=vec3(.10,.17,.29)*sq(max(dot(n,w)*.6+.55,0.))*2.1*${(o.fill ?? 1).toFixed(2)}*(.25+.75*smoothstep(-.4,.5,dot(L,-w)+.4))+vec3(.055,.070,.105)*max(dot(n,uF*vec3(.62,-.75,.25)),0.)*${(1 - (o.fill ?? 1)).toFixed(2)};
  c=al*(SUN*S+fill*ao+vec3(.013,.014,.019)*ao)+mirror(reflect(rd,n),L,clamp(ro2,.08,1.))*${(o.fill ?? 1) < 1 ? '.55' : '1.'}*(F+.085*sh)*mix(vec3(1.),film*1.8,.62*sh+.10)*(.25+.75*ao)*(1.-s.y)*mix(1.,.22,smoothstep(.04,.0,S));
  return vec4(c,1.);}`;
-// a (2,3) knot round the x axis, as in Second Knot, with a needle through it that it never touches
+// a (2,3) knot round the x axis, as in Twin Rail, with a needle through it that it never touches
 const KNOT = `const float NP=104.,TU=6.2831853,KR=.60,KA=.205,KX=.56;
 vec3 C0(float s){float a=3.*s,r=KR+KA*cos(a);return vec3(KX*sin(a),r*cos(2.*s),r*sin(2.*s));}
 vec3 C1(float s){float a=3.*s,r=KR+KA*cos(a),e=-3.*KA*sin(a),c=cos(2.*s),n=sin(2.*s);return vec3(3.*KX*cos(a),e*c-2.*r*n,e*n+2.*r*c);}
@@ -42,7 +42,7 @@ float needle(vec3 p){float x=p.x,r=.074*pow(max(1.-sq(x/1.52),0.),.8)+.012*exp(-
 float shape(vec3 p,float px){float id;vec3 q;float d=plates(p,id,q);if(d<.02&&id>=0.){float v=smoothstep(.0030,.0008,px);d+=v*.0013*smoothstep(.0028,.0010,abs(abs(q.x)-.136));d-=v*.0011*smoothstep(.020,.012,abs(q.z-.30));}
  float e=needle(p);if(e<.03){float a=atan(p.z,p.y),i2,sx=p.x*17.+.9*sin(p.x*7.)+.5*sin(p.x*17.),f=fract(sx);e-=.0050*(1.-f)*smoothstep(.0,.12,f)*smoothstep(1.51,1.2,abs(p.x))+.0022*abs(sin(a*4.+floor(sx)*.19));}return min(d*.62,e*.7);}
 vec4 skin(vec3 p,float px){float id;vec3 q;float d=plates(p,id,q);if(d<needle(p)){if(id<0.)return vec4(.0,.45,0.,0.);return vec4(h1(vec3(id,4.,1.)),0.,smoothstep(.10,.165,abs(q.x))*.75+.35*smoothstep(.36,.50,q.z),0.);}float sx=p.x*17.+.9*sin(p.x*7.)+.5*sin(p.x*17.);return vec4(h1(vec3(floor(sx),1.,1.)),0.,.2+.5*smoothstep(.2,.0,fract(sx)),0.);}`;
-// a closed bud of long leaves in rows, as in The Unworn, but each one lies on the next and none is missing
+// a closed bud of long leaves in rows, as in Lance and Missiles, but each one lies on the next and none is missing
 const BUD = `float RB(float x){float u=clamp((x+1.42)/2.84,0.,1.);return .43*pow(sin(3.14159*pow(u,.80)),.86)*(1.-.18*u)+.004;}
 const float RW=.158,NL=13.;
 float leaves(vec3 p,float px,out vec4 S){float r=length(p.yz),a=atan(p.z,p.y),d=r-RB(p.x)+.004,R0=RB(p.x);S=vec4(.3,0.,1.,0.);if(d>.09)return d-.05;float j0=floor(p.x/RW);for(int m=-3;m<=0;m++){float j=j0+float(m),x0=j*RW;float w=6.2831853/NL,o=(fract(j*.5)+j*.090)*w,k=floor((a-o)/w+.5);for(int e=-1;e<=1;e++){float b=(k+float(e))*w+o,da=a-b;da-=6.2831853*floor(da/6.2831853+.5);float id=h1(vec3(mod(k+float(e),NL),j,3.)),l=RW*3.7;float xc=p.x-x0-l*.46,yy=da*max(R0,.05),u=xc/l+.5;float L2=lens2(vec2(xc,yy),l*.5,w*RB(x0+l*.4)*.80+.012),z=r-(R0*(1.-.0)+.004+(.040+.018*(id-.5))*u*smoothstep(.0,.12,R0)-.9*yy*yy/max(R0,.08)*.12);
@@ -53,7 +53,7 @@ float shape(vec3 p,float px){vec4 S;float d=leaves(p,px,S);float r=length(p.yz),
  // the throat: lapped segments round the mouth, and rings that go down into the dark
  if(p.x<-.8){for(int l=0;l<2;l++){float y=a*(13.+float(l)*3.)/3.14159265,f=fract(y),g=1.-f*smoothstep(1.,.90,f);c=min(c,lens2(vec2(p.x+1.335-.030*float(l)-.008*h1(vec3(floor(y),float(l),1.)),r-.112-.014*float(l)-.25*(p.x+1.335)),.050,.012+.007*g)-.002);}for(int i=0;i<7;i++){float x=-1.31+.055*float(i);c=min(c,max(length(vec2(p.x-x,r-.094))-.0085-.0025*abs(sin(a*(22.+float(i)))),-1.));}c=min(c,max(length(vec2(r-.094,0.))-.003,abs(p.x+1.11)-.22));}return min(d,c);}
 vec4 skin(vec3 p,float px){vec4 S;float d=leaves(p,px,S),r=length(p.yz);if(p.x<-1.0&&(r<.099||p.x<-1.30&&d>.002))return vec4(.5,clamp((p.x+1.33)*5.,0.,.95)*step(r,.105),.45,0.);return S;}`;
-// an iris of 34 blades round an eye, as in The Occultation, but at rest. In the eye hangs a drop of the other sky
+// an iris of 34 blades round an eye, as in Heavy Missile Pits, but at rest. In the eye hangs a drop of the other sky
 const IRIS = `const float NB=24.,EY=.56;
 float dome(float r){return .34*sq(max(1.-r,0.))-.10*r*r;}
 float k7a(float i,float l){return h1(vec3(i,1.+l,7.));}float ring1(vec3 p,float px,float lay,out vec4 S){float r=length(p.yz),a=atan(p.z,p.y),w=6.2831853/NB,sp=1.35*log(max(r,.05)),d=1e9;S=vec4(.4,0.,0.,0.);if(r>1.12)return length(vec2(r-1.06,p.x))-.05;float k=floor((a-sp)/w+.5);for(int s=-1;s<=1;s++){float i=k+float(s),da=a-sp-i*w;da-=6.2831853*floor(da/6.2831853+.5);i=mod(i,NB);float v=da/w,yy=da*r*.62,hw=w*r*.62*.86;float tip=EY+.055*h1(vec3(i,2.+lay,2.)),rm=1.42;float L2=lens2(vec2(r-(tip+rm)*.5,yy),(rm-tip)*.5+.02,hw*(.5+.6*smoothstep(tip,.8,r))+.012);L2=max(L2,r-1.020);float z=p.x-dome(r)-.082*v*(.35+.65*r)+.022*v*v*r;float th=.0055+.007*smoothstep(0.,-.05,L2);if(L2<.004&&abs(z)<.03){float q=yy/max(hw,.01)*3.,b=r*17.+h1(vec3(i,lay,8.))*2.,fb=fract(b);th+=.0014*fb*smoothstep(1.,.80,fb)*smoothstep(.012,.003,px)*step(.55,fract(k7a(i,lay)*7.+floor(b)*.41))-.0011*smoothstep(.0030,.0008,px)*smoothstep(.05,.02,abs(fract(yy/max(hw,.01)*9.)-.5))*step(.5,h1(vec3(floor(b),i,lay+4.)));th+=.0018*smoothstep(.0040,.0010,px)*smoothstep(.07,.02,abs(fract(q+.5)-.5))*smoothstep(-.004,-.014,L2)+.0025*smoothstep(-.0060,-.0040,L2);}

@@ -14,7 +14,7 @@ const well = (k, X, s, r) => { const H = (a, b, R, q, e) => { const u = X + s * 
 export const inSlip = { yard1: { set: 'B', key: 'ship1', done: .6 } };
 
 export const yards = {
-  yard1: ['The Vacancy', 'Eighty-four needles round an empty place. New ships come out of it', (k) => {
+  yard1: ['Needle Yard', 'Eighty-four needles round an empty space. New ships come out of it', (k) => {
     // every needle points at the same emptiness and touches nothing. The length follows one rule, the direction follows another
     const N = 84, A = [118, 84, 88], keep = []; k.info.slip = { p: [0, 0, 0], way: [1, 0, 0], up: [0, 1, 0], l: 192, h: 142, w: 147 }; k.mod('frame', 'The empty place', 0, 0, 0, 40);
     for (let i = 0; i < 112 && keep.length < N; i++) { const x = -1 + (i + .5) / 112 * 2, a = i * GA, q = Math.sqrt(1 - x * x), d = [x, Math.cos(a) * q, Math.sin(a) * q]; if (x > .55 || (Math.hypot(d[1] * 1, d[2] - .1) < .28)) continue; keep.push([d, i]); }
@@ -24,7 +24,7 @@ export const yards = {
 };
 
 export const defences = {
-  def1: ['The Missing Floor', 'Thirteen needles that a flat plane has cut. The plane is not there', (k) => upright(k, (k) => {
+  def1: ['Quad Laser Fort', 'Thirteen needles. Each has a gap, and all the gaps lie in one flat plane', (k) => upright(k, (k) => {
     // each needle has a gap, and all the gaps lie in one tilted disk of nothing. The two halves of a needle do not touch. Sometimes the gap is wider
     const N = 13, tilt = .3; k.info.free = N * 2; for (let i = 0; i < N; i++) { const a = i * GA, R = i ? 34 * Math.sqrt(i + .4) : 0, n = rule(i), y = Math.cos(a) * R, z = Math.sin(a) * R, c = 60 + z * tilt, g = 15, r = i ? 5 + n * 1.5 : 10, up = 150 + n * 90 + (i ? 0 : 130), dn = 420 + ((i * 5) % N) * 34 + (i ? 0 : 160);
       for (const [s, L] of [[1, up], [-1, dn]]) k.at(0, y, z, (q) => { const X = c + s * g; const W = X + s * r * 3; if (s > 0) stem(q, W, X + L, r, r, .3, 'hull2'); else stem(q, X - L, W, r, .3, r, 'hull2'); well(q, X, s, r); const F = X + s * L, E = Math.min(60, (L - r * 3) * .3); scales(q, Math.min(X + s * 3, F - s * 12), Math.max(X + s * 3, F - s * 12), (x) => { const u = Math.abs(F - x); return u < E ? .3 + (r - .3) * u / E : r; }, Math.min(26, Math.round(L / r / 2.2)), s);

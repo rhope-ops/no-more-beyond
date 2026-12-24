@@ -19,7 +19,7 @@ export const ORDERS = [
     ['The Meridian must look like a real telescope', 'next', ''],
     ['First Nerve must grow over a large moon or over much of a planet', 'next', ''],
     ['The Crown, The Due Date, Open Question, The Long Watch and Quorum as you chose them', 'next', 'The rules are in the game. The forms are not.'],
-    ['Demiurge ships bud and iris, ruins well and hanging sea', 'next', 'You said Yes. They need new names first: Pending Approval.'],
+    ['Demiurge ships bud and iris, ruins well and hanging sea', 'next', 'You said Yes. They have new names.'],
     ['A new alien faction', 'next', 'You refused all six directions. New ones must come.'],
   ]],
   ['Ship hub and crew', [
