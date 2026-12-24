@@ -91,6 +91,7 @@ const SUPPLY = whole({
     if (my.none >= TUG.wait && my.none % 5 === 0) tug(w, my, x); // it asks again every 5 days, and stops when nobody comes for that debt
   },
   on: {
+    'story.begin'(w, my, x) { if (mine(w)) first(w, my, x, w.me.ship, true); }, // the start ship of a background is full too. The crew has its true number by now, so the food is right
     leave(w, my, x, e) { if (e.ship === w.me.ship) { const t = w.sys.me?.trip; my.fly = t?.stops?.[t.n]?.what === 'gate' ? 'gate' : 'way'; } }, // also a way of one day burns fuel, and a gate none
     dock(w, my, x, e) { if (e.ship !== w.me.ship || !port(w, w.ships[e.ship])) return; my.tugs = 0; const n = Math.floor(Math.min(my.debt, (w.money.me || 0) / 2)); if (n > 0 && x.pay('me', w.money.free == null ? null : 'free', n, 'tug')) my.debt -= n; },
     // what was fired is gone. A fight that nobody saw takes one load

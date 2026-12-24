@@ -32,3 +32,6 @@ test('the player has the body and the faction of the background, and the crew of
   for (const bg of ['nmb.pilot', 'exu.officer', 'jsn.cadet', 'cng.old', 'mma.volunteer', 'asi.splinter', 'none.trader']) { const g = create({ seed: 3 }), old = new Set(g.view().crew.crew.people.id); begun(g, bg); const P = g.w.sys.crew.player, B = BACKGROUNDS[bg]; assert.equal(P.kind, kind[B.body], bg); assert.equal(P.faction, B.faction || 'nmb', bg); g.days(6); assert.equal(g.w.sys.crew.pods, null, bg); void old;
     g.w.sys.me.meet = null; if (g.w.fight) g.end({ won: null }); const next = g.x('test').ship({ hull: 'yard:small', own: 'me', at: g.w.me.at, crew: 4 }); g.drain(); assert.ok(!g.view().crew.news.some((q) => /old crew/.test(q.say)), bg); assert.equal(g.w.ships[next].crew, 4, bg); }
 });
+test('each background starts with full stores', () => {
+  for (const bg in BACKGROUNDS) { const g = begin(bg); for (const q of g.view().supply.stores) assert.ok(q.share > .999, `${bg}: ${q.id} ${Math.round(q.share * 100)}%`); assert.ok(g.balance() < 1e-9, bg); }
+});
