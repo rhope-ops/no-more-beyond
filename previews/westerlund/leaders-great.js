@@ -292,14 +292,16 @@ function advancePlans(C, war, G, onPeace = null) {
     }
     // The answer to the offer. The player who leads the campaign has as long as the offer stands (offers of leaders-war.js); no word is a no.
     if (p.answer === 'peace' && !(led && C.offers?.some((o) => o.f === p.foe && o.kind === 'peace'))) {
-      if (!led && onPeace?.(C, war, p.f, p.foe)) {
-        if (visibleToMe(C, p)) tell(C, p.f, 'campaign', `${who(p.f)} takes the offer and makes peace with ${who(p.foe)}.`);
-        endPlan(C, G, sys, 'peace');
-        continue;
+      if (p.peaceOffer?.answer !== 'no') {
+        if (!led && onPeace?.(C, war, p.f, p.foe)) {
+          if (visibleToMe(C, p)) tell(C, p.f, 'campaign', `${who(p.f)} takes the offer and makes peace with ${who(p.foe)}.`);
+          endPlan(C, G, sys, 'peace');
+          continue;
+        }
+        p.peaceOffer = { from: p.foe, to: p.f, kind: 'peace', d: C.day, ...p.peaceOffer, answer: 'no' };
+        if (visibleToMe(C, p)) tell(C, p.f, 'campaign', `${who(p.f)} refuses the peace that ${who(p.foe)} offers.`);
       }
-      p.peaceOffer = { from: p.foe, to: p.f, kind: 'peace', d: C.day, ...p.peaceOffer, answer: 'no' };
-      if (visibleToMe(C, p)) tell(C, p.f, 'campaign', `${who(p.f)} refuses the peace that ${who(p.foe)} offers.`);
-      takeArms(C, war, p);
+      if (C.day > p.peaceOffer.d) takeArms(C, war, p); // refused on the day of the offer: they still seek peace until their leaders meet again
     }
     // End of muster: march or break off.
     if (p.stage === 'muster' && C.day >= p.march) {
