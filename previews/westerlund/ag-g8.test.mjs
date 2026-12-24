@@ -19,7 +19,25 @@ import { hexAt } from './game-hex.js';
 const R = SHIPS[2];
 const clone = (s, extra = {}) => ({ ...s, parts: s.parts.map((p) => ({ ...p })), crew: s.crew.map((c) => ({ ...c })), ...extra });
 
-test('AG-G8.1 Gravity (Law 1): pulls only nevenite carriers, spares shooter hull but bends its missiles (cap 40), shield & folder-off halve pull, 60s restart, 3v3 Melee <=60%', () => {
+// 3 against 3 equal ships that use their answers, in the range of the weapon, 200 fights for each weapon: 100 seeds, and in each seed first one side has it and then the other, so without it the share is 50 % by the design.
+// The share is wins / (wins + losses): a fight without an end says nothing. event: what proves that the weapon was used
+const AT = [-1500, 0, 1500];
+function fight3(seed, side, weapon, x, base) {
+  const ships = [0, 1, 2, 3, 4, 5].map((j) => clone(R, { ...base, owner: j < 3 ? 'exu' : 'gfd', ...((j < 3 ? 0 : 1) === side && (typeof weapon === 'function' ? weapon(j % 3) : weapon)) }));
+  const m = new Melee(ships, { seed, teams: [0, 0, 0, 1, 1, 1], sims: false, record: true, at: [...AT.map((z) => [-x, z, 0]), ...AT.map((z) => [x, z, 0])] });
+  while (!m.over && m.turns < 40) m.turn(m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders))); return m;
+}
+function fair(name, seed, weapon, x, event, base = {}, seeds = 100) {
+  let won = 0, lost = 0, used = 0; const none = [0, 0];
+  for (let i = 0; i < seeds; i++) {
+    for (const side of [0, 1]) { const m = fight3(seed + i, side, weapon, x, base), w = m.over?.winner; if (w === side) won++; else if (w === 1 - side) lost++; if (m.log.some((e) => e.kind === event && (event !== 'order' || e.do === 'rock' && !e.failed))) used++; }
+    const w = fight3(seed + i, null, null, x, base).over?.winner; if (w === 0 || w === 1) none[w]++;
+  }
+  const share = won / (won + lost), text = `${name}: ${(share * 100).toFixed(1)} % (${won} won, ${lost} lost, ${2 * seeds - won - lost} open), used in ${used} of ${2 * seeds} fights. Without it, side 0 ${none[0]} and side 1 ${none[1]}`; console.log(`# ${text}`);
+  assert.ok(won + lost >= seeds, text); assert.ok(used >= seeds, text); assert.ok(share <= .6, text); assert.ok(share >= .52, text); return share;
+}
+
+test('AG-G8.1 Gravity (Law 1): pulls only nevenite carriers, spares shooter hull but bends its missiles (cap 40), shield & folder-off halve pull, 60s restart, 3v3 Melee 52 to 60%', () => {
   assert.equal(GRAVITY.maxMissiles, 40);
   assert.equal(GRAVITY.folderRestart, 60);
 
@@ -87,29 +105,10 @@ test('AG-G8.1 Gravity (Law 1): pulls only nevenite carriers, spares shooter hull
   assert.ok(bentOwn.length > 0, 'Gravity well must bend shooter own missiles too');
   assert.equal(bentSlug.length, 0, 'Gravity well must never bend plain slugs');
 
-  // 3. Melee 3v3 balance check: 200 fights with fixed seeds, gravity side <= 60% against equal side using counter
-  let gWins = 0, cWins = 0;
-  for (let i = 0; i < 200; i++) {
-    const ships = [
-      clone(R, { name: 'G1', gravity: 2 }), clone(R, { name: 'G2', gravity: 2 }), clone(R, { name: 'G3', gravity: 2 }),
-      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
-    ];
-    const m = new Melee(ships, {
-      seed: 1000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
-      at: [[-10000, -1500, 0], [-10000, 0, 0], [-10000, 1500, 0], [10000, -1500, 0], [10000, 0, 0], [10000, 1500, 0]],
-    });
-    while (!m.over && m.turns < 25) {
-      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
-      m.turn(orders);
-    }
-    if (m.over?.winner === 0) gWins++;
-    else if (m.over?.winner === 1) cWins++;
-  }
-  const rate = gWins / 200;
-  assert.ok(rate <= 0.60, `Gravity 3v3 win rate against countering equal side must be <= 60%, got ${(rate * 100).toFixed(1)}% (${gWins}-${cWins})`);
+  fair('gravity', 1000, { gravity: 2 }, 10000, 'gravity');
 });
 
-test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 acts (pull/fly/tendrils), shield stops fly, persists on hex & save, 3v3 Melee <=60%', () => {
+test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 acts (pull/fly/tendrils), shield stops fly, persists on hex & save, 3v3 Melee 52 to 60%', () => {
   assert.equal(MINES.signDays, 30);
   assert.throws(() => makeMine({ c: [0, 0, 0], act: 'fly' }), /owner/i, 'Mine without owner must be refused');
 
@@ -204,33 +203,10 @@ test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 act
   const rebuilt = ready(setup).place;
   assert.ok(rebuilt.mines?.some((m) => m.own === 'exu' && m.act === 'pull'), 'Persisted mine must appear in next fight via ready()');
 
-  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, mine side <= 60% against equal countering side
-  let mWins = 0, cWins = 0;
-  for (let i = 0; i < 200; i++) {
-    const ships = [
-      clone(R, { name: 'M1', own: 'exu', fleet: 'exu', mines: 2, mineAct: 'fly' }),
-      clone(R, { name: 'M2', own: 'exu', fleet: 'exu', mines: 2, mineAct: 'pull' }),
-      clone(R, { name: 'M3', own: 'exu', fleet: 'exu', mines: 2, mineAct: 'tendrils' }),
-      clone(R, { name: 'C1', own: 'gfd', fleet: 'gfd' }),
-      clone(R, { name: 'C2', own: 'gfd', fleet: 'gfd' }),
-      clone(R, { name: 'C3', own: 'gfd', fleet: 'gfd' }),
-    ];
-    const m = new Melee(ships, {
-      seed: 2000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
-      at: [[-9000, -1500, 0], [-9000, 0, 0], [-9000, 1500, 0], [9000, -1500, 0], [9000, 0, 0], [9000, 1500, 0]],
-    });
-    while (!m.over && m.turns < 25) {
-      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
-      m.turn(orders);
-    }
-    if (m.over?.winner === 0) mWins++;
-    else if (m.over?.winner === 1) cWins++;
-  }
-  const mRate = mWins / 200;
-  assert.ok(mRate <= 0.60, `Mines 3v3 win rate against countering equal side must be <= 60%, got ${(mRate * 100).toFixed(1)}% (${mWins}-${cWins})`);
+  fair('mines', 2000, (j) => ({ mines: 2, mineAct: ['fly', 'pull', 'tendrils'][j] }), 2500, 'mine');
 });
 
-test('AG-G8.3 Tethers (Law 4): anchored state removes 3 km floor, blocks dodge/jump, shield stops anchors, >8x mass full thrust breaks in 1 phase, cut_cables & burn+roll answers, 3v3 Melee <=60%', () => {
+test('AG-G8.3 Tethers (Law 4): anchored state removes 3 km floor, blocks dodge/jump, shield stops anchors, >8x mass full thrust breaks in 1 phase, cut_cables & burn+roll answers, 3v3 Melee 52 to 60%', () => {
   assert.equal(TETHERS.massRatio, 8);
   assert.equal(TETHERS.breakSecs, 10);
 
@@ -294,29 +270,10 @@ test('AG-G8.3 Tethers (Law 4): anchored state removes 3 km floor, blocks dodge/j
   bRoll.turn([[], [{ t: 0, do: 'burn', way: 1 }, { t: 0, do: 'roll', dur: 10 }]]);
   assert.equal(bRoll.sides[1].anchored, null, 'Burn and roll must break anchor cables');
 
-  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, tether side <= 60% against equal countering side
-  let tWins = 0, cWins = 0;
-  for (let i = 0; i < 200; i++) {
-    const ships = [
-      clone(R, { name: 'T1', tethers: 2 }), clone(R, { name: 'T2', tethers: 2 }), clone(R, { name: 'T3', tethers: 2 }),
-      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
-    ];
-    const m = new Melee(ships, {
-      seed: 3000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
-      at: [[-8000, -1500, 0], [-8000, 0, 0], [-8000, 1500, 0], [8000, -1500, 0], [8000, 0, 0], [8000, 1500, 0]],
-    });
-    while (!m.over && m.turns < 25) {
-      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
-      m.turn(orders);
-    }
-    if (m.over?.winner === 0) tWins++;
-    else if (m.over?.winner === 1) cWins++;
-  }
-  const tRate = tWins / 200;
-  assert.ok(tRate <= 0.60, `Tethers 3v3 win rate against countering equal side must be <= 60%, got ${(tRate * 100).toFixed(1)}% (${tWins}-${cWins})`);
+  fair('tethers', 3000, { tethers: 2 }, 3000, 'anchored');
 });
 
-test('AG-G8.4 Jamming (Law 6, noise only): passes shield, jams foe spread/missiles, blinds sender sensors & missiles, shows sender place, burn-through counter, 3v3 Melee <=60%', () => {
+test('AG-G8.4 Jamming (Law 6, noise only): passes shield, jams foe spread/missiles, blinds sender sensors & missiles, shows sender place, burn-through counter, 3v3 Melee 52 to 60%', () => {
   assert.ok(JAMMING.burnThrough > 0 && JAMMING.range > JAMMING.burnThrough);
 
   // 1. Passes live shield, jams foe spread & lowers foe sensor q; blinds sender sensors & reveals sender (bright)
@@ -367,29 +324,10 @@ test('AG-G8.4 Jamming (Law 6, noise only): passes shield, jams foe spread/missil
   const spCloseAfter = bClose.spread(bClose.sides[1], gunClose);
   assert.ok(Math.abs(spCloseAfter - spCloseBefore) < 1e-6, `Burn-through inside ${JAMMING.burnThrough} m must defeat jamming (${spCloseAfter} vs ${spCloseBefore})`);
 
-  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, jamming side <= 60% against equal countering side
-  let jWins = 0, cWins = 0;
-  for (let i = 0; i < 200; i++) {
-    const ships = [
-      clone(R, { name: 'J1', jammer: 3 }), clone(R, { name: 'J2', jammer: 3 }), clone(R, { name: 'J3', jammer: 3 }),
-      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
-    ];
-    const m = new Melee(ships, {
-      seed: 4000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
-      at: [[-10000, -1500, 0], [-10000, 0, 0], [-10000, 1500, 0], [10000, -1500, 0], [10000, 0, 0], [10000, 1500, 0]],
-    });
-    while (!m.over && m.turns < 25) {
-      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
-      m.turn(orders);
-    }
-    if (m.over?.winner === 0) jWins++;
-    else if (m.over?.winner === 1) cWins++;
-  }
-  const jRate = jWins / 200;
-  assert.ok(jRate <= 0.60, `Jamming 3v3 win rate against countering equal side must be <= 60%, got ${(jRate * 100).toFixed(1)}% (${jWins}-${cWins})`);
+  fair('jammer', 4000, { jammer: 3 }, 10000, 'jam');
 });
 
-test('AG-G8.5 Fighters (from carrier): light craft record, 9g F/m law, Union pilot rule, flak & shield counter, 3v3 Melee <=60%', () => {
+test('AG-G8.5 Fighters (from carrier): light craft record, 9g F/m law, Union pilot rule, flak & shield counter, 3v3 Melee 52 to 60%', () => {
   // 1. Physics law check: F / m ~ 9 g (40 t, 3.5 MN -> 87.5 m/s^2) and 4,000 m/s propellant
   const accel = FIGHTERS.driveThrust / (FIGHTERS.tonnes * 1000);
   assert.ok(Math.abs(accel - 87.5) < 1, `Fighter acceleration must follow F/m ~ 87.5 m/s^2, got ${accel}`);
@@ -433,29 +371,10 @@ test('AG-G8.5 Fighters (from carrier): light craft record, 9g F/m law, Union pil
   const shotDown = bFlak.log.filter((e) => e.kind === 'flak' && e.what === 'fighter');
   assert.ok(shotDown.length > 0, 'Flak barrage must shoot down attacking fighters');
 
-  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, carrier side <= 60% against equal countering side
-  let fWins = 0, cWins = 0;
-  for (let i = 0; i < 200; i++) {
-    const ships = [
-      clone(R, { name: 'F1', fleet: 'gfd', fighters: 8 }), clone(R, { name: 'F2', fleet: 'gfd', fighters: 8 }), clone(R, { name: 'F3', fleet: 'gfd', fighters: 8 }),
-      clone(R, { name: 'C1', fleet: 'gfd' }), clone(R, { name: 'C2', fleet: 'gfd' }), clone(R, { name: 'C3', fleet: 'gfd' }),
-    ];
-    const m = new Melee(ships, {
-      seed: 5000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
-      at: [[-12000, -1500, 0], [-12000, 0, 0], [-12000, 1500, 0], [12000, -1500, 0], [12000, 0, 0], [12000, 1500, 0]],
-    });
-    while (!m.over && m.turns < 25) {
-      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
-      m.turn(orders);
-    }
-    if (m.over?.winner === 0) fWins++;
-    else if (m.over?.winner === 1) cWins++;
-  }
-  const fRate = fWins / 200;
-  assert.ok(fRate <= 0.60, `Fighters 3v3 win rate against countering equal side must be <= 60%, got ${(fRate * 100).toFixed(1)}% (${fWins}-${cWins})`);
+  fair('fighters', 5000, { fighters: 8 }, 12000, 'fighter_hit', { fleet: 'gfd' });
 });
 
-test('AG-G8.6 Plasma: 1/d^2 flux at 2/5/10 km, strips bare parts at short range, distance & sand counters, 3v3 Melee <=60%', () => {
+test('AG-G8.6 Plasma: 1/d^2 flux at 2/5/10 km, strips bare parts at short range, distance & sand counters, 3v3 Melee 52 to 60%', () => {
   // 1. Exact 1/d^2 expansion law at 2 km, 5 km, and 10 km
   const f2 = plasmaFlux(2000, false), f5 = plasmaFlux(5000, false), f10 = plasmaFlux(10000, false);
   assert.ok(Math.abs(f2 / f5 - 6.25) < 1e-6, `Flux must fall as 1/d^2 between 2 and 5 km (${f2} vs ${f5})`);
@@ -479,29 +398,10 @@ test('AG-G8.6 Plasma: 1/d^2 flux at 2/5/10 km, strips bare parts at short range,
   assert.ok(sandy.hurt < near.hurt * 0.3, `Sand cloud must cut plasma damage sharply (${sandy.hurt} vs ${near.hurt})`);
   assert.equal(far.hurt, 0, `Plasma at 10 km must do zero damage, got ${far.hurt}`);
 
-  // 3. Melee 3v3 balance check: 200 fights starting inside plasma range (4.5 km), plasma side <= 60% against equal countering side
-  let pWins = 0, cWins = 0;
-  for (let i = 0; i < 200; i++) {
-    const ships = [
-      clone(R, { name: 'P1', plasma: 4 }), clone(R, { name: 'P2', plasma: 4 }), clone(R, { name: 'P3', plasma: 4 }),
-      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
-    ];
-    const m = new Melee(ships, {
-      seed: 6000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
-      at: [[-2200, -1500, 0], [-2200, 0, 0], [-2200, 1500, 0], [2200, -1500, 0], [2200, 0, 0], [2200, 1500, 0]],
-    });
-    while (!m.over && m.turns < 25) {
-      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
-      m.turn(orders);
-    }
-    if (m.over?.winner === 0) pWins++;
-    else if (m.over?.winner === 1) cWins++;
-  }
-  const pRate = pWins / 200;
-  assert.ok(pRate <= 0.60, `Plasma 3v3 win rate against countering equal side must be <= 60%, got ${(pRate * 100).toFixed(1)}% (${pWins}-${cWins})`);
+  fair('plasma', 6000, { plasma: 4 }, 2200, 'plasma');
 });
 
-test('AG-G8.7 Thrown rocks: 5e11 J momentum law, thrower recoil, drive steps aside vs drive-less hit, railgun breaks rock, 3v3 Melee <=60%', () => {
+test('AG-G8.7 Thrown rocks: 5e11 J momentum law, thrower recoil, drive steps aside vs drive-less hit, railgun breaks rock, 3v3 Melee 52 to 60%', () => {
   // 1. Exact momentum & KE law: 1,000 t at 1 km/s = 5e11 J; recoil = (m_rock * v) / m_ship
   assert.equal(ROCKS.mass, 1000);
   assert.equal(ROCKS.speed, 1000);
@@ -538,26 +438,7 @@ test('AG-G8.7 Thrown rocks: 5e11 J momentum law, thrower recoil, drive steps asi
   assert.ok(bBreak.log.some((e) => e.kind === 'stopped' && e.by === 'rail' && e.what === 'rock'), 'Railguns must shatter incoming rock');
   assert.ok(!bBreak.log.some((e) => e.kind === 'rock_hit'), 'Shattered rock must not hit ship');
 
-  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, rock-throwing side <= 60% against equal countering side
-  let rWins = 0, cWins = 0;
-  for (let i = 0; i < 200; i++) {
-    const ships = [
-      clone(R, { name: 'R1', rocks: 3 }), clone(R, { name: 'R2', rocks: 3 }), clone(R, { name: 'R3', rocks: 3 }),
-      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
-    ];
-    const m = new Melee(ships, {
-      seed: 7000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
-      at: [[-5500, -1500, 0], [-5500, 0, 0], [-5500, 1500, 0], [5500, -1500, 0], [5500, 0, 0], [5500, 1500, 0]],
-    });
-    while (!m.over && m.turns < 25) {
-      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
-      m.turn(orders);
-    }
-    if (m.over?.winner === 0) rWins++;
-    else if (m.over?.winner === 1) cWins++;
-  }
-  const rRate = rWins / 200;
-  assert.ok(rRate <= 0.60, `Thrown rocks 3v3 win rate against countering equal side must be <= 60%, got ${(rRate * 100).toFixed(1)}% (${rWins}-${cWins})`);
+  fair('rocks', 7000, { rocks: 3 }, 5500, 'order', { fit: { ...R.fit, dv: 0 } });
 });
 
 test('AG-G8.8 Review regressions: gravity spares allies, advanced/xeno/hold nevenite, anchor holds max distance, Melee unarrived guards', () => {

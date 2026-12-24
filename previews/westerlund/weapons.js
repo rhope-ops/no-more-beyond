@@ -23,7 +23,8 @@ export const GRAVITY = {
   folderRestart: 60, // s for a shut-down Folder engine to start again
   shieldMult: .5,    // live shield halves gravity pull
   folderOffMult: .5, // shut-down Folder engine gets half pull
-  tear: .0025,       // mount damage per second per unit pull
+  vary: .5,          // the force of a well is so much more or less, by chance
+  tear: .0175,       // mount damage per second per unit pull
   heat: 850,         // MJ heat cost to fire a well
   reload: 20,        // s cooldown between wells from one ship
 };
@@ -63,7 +64,7 @@ export const MINES = {
   wakeBurn: 4000,      // m: wakes on engine burn
   wakeHeat: 3500,      // m: wakes on hot ship (T > T0 + heatDelta or hot)
   heatDelta: 120,      // K above baseline T0 that wakes a mine
-  flySpeed: 650,       // m/s for flying mine warheads (stopped by live shield)
+  flySpeed: 450,       // m/s for flying mine warheads (stopped by live shield)
   flyLike: 2,          // missile-equivalent warheads per fly mine
   pullField: 1.6e7,    // Law 1 gravity field strength for pull mines
   pullDuration: 10,    // s: one phase
@@ -73,6 +74,8 @@ export const MINES = {
   tendrilFlak: .55,    // flak cut chance per burst
   tendrilBarrage: .95, // flak barrage cut chance per burst
   layDist: 1800,       // m: distance ahead of laying ship
+  reach: 5800,         // m: a captain lays them when the enemy is so near, or will be in 10 s: layDist + wakeBurn
+  near: 5000,          // m: a mine so near is a threat, so the shield stays on
   reload: 20,          // s cooldown between lays
   heat: 120,           // MJ heat cost to lay mines
   batch: 2,            // mines placed per order
@@ -134,7 +137,9 @@ export function mineWakes(mine, S, dist, pushing, day = 0) {
 // Table 3: Tethers (Law 4, anchored state only). Live shield stops anchors.
 export const TETHERS = {
   range: 15000,      // m: max range to launch anchors
-  speed: 650,        // m/s: anchor flight speed
+  speed: 1000,       // m/s: anchor flight speed
+  jerk: 2.5,         // the winch jerks the ship that was caught: its guns spread so much more while the cable holds
+  sure: 9,           // s of flight, at most: later the other captain sees them come and raises the shield
   massRatio: 8,      // > 8x mass with full thrust breaks cables in one phase (10 s)
   breakSecs: 10,     // s: one phase break time
   cutSecs: 4,        // s: lasers or flak cut anchor cables
@@ -149,8 +154,8 @@ export const JAMMING = {
   range: 40000,      // m: effective radio noise reach
   burnThrough: 10000,// m: inside this range, enemy sensors and aim burn through noise
   duration: 10,      // s: lasts one phase
-  foeSpread: 1.58,   // widens enemy gun spread outside burn-through
-  foeMissileMiss: .28,// chance an enemy guided missile loses lock outside burn-through
+  foeSpread: 1.55,   // widens enemy gun spread outside burn-through
+  foeMissileMiss: .1, // chance an enemy guided missile loses lock outside burn-through
   selfSpread: 2.6,   // blinds sender sensors & widens sender spread
   selfMissileMiss: .75,// blinds sender own missile guidance
   heat: 650,         // MJ heat cost to broadcast loud radio
@@ -170,9 +175,9 @@ export const FIGHTERS = {
   passDist: 2000,    // m attack pass distance
   flakRange: 6500,   // m defender flak engagement distance
   shots: 4,          // passes/salvos of light gun per sortie
-  shotJ: 6e6,        // 6 MJ light gun shot (stopped by live shield, hurts bare hull)
+  shotJ: 2e6,        // 2 MJ light gun shot (stopped by live shield, hurts bare hull)
   shotDeep: .14,     // m steel penetration
-  flak: .45,         // kill chance per flak burst
+  flak: .5,          // kill chance per flak burst
   barrageFlak: .8,   // kill chance per flak barrage burst
   maxLaunch: 8,      // craft per wing launch
   heat: 420,         // MJ bay launch heat cost
@@ -194,7 +199,7 @@ export const PLASMA = {
   minFlux: 40000,    // J/m^2 threshold below which cloud dissipates harmlessly (~5.6 km)
   range: 5500,       // m tactical effective range
   sandMult: .15,     // sand cloud cuts plasma flux by 85%
-  bareScale: 2.2e-6, // hurt per J/m^2 on bare radiators/sensors/relays
+  bareScale: 9e-6,   // hurt per J/m^2 on bare radiators/sensors/relays
   heat: 580,         // MJ launcher heat cost
   reload: 15,        // s cooldown
 };
@@ -217,6 +222,8 @@ export const ROCKS = {
   stepDv: 15,        // m/s dv spent by a target with working drive to step aside
   hitShare: .015,    // coupled share of 5e11 J on direct hull/shield impact (7.5 GJ)
   hitDeep: .9,       // m steel penetration on direct hit
+  breaks: .02,       // share of the charge of a railgun that a rock costs the ship that breaks it
+  breakHeat: 5,      // MJ of heat for that shot
   heat: 350,         // MJ launcher heat cost
   reload: 20,        // s cooldown
 };

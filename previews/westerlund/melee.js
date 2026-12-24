@@ -1,6 +1,6 @@
 // A battle of several ships, each with its own place, shield, heat, damage, crew, target and end. Pure: no drawing, no library.
 // Plan: docs/tasks/westerlund-group.md. Only FieldBattle / Melee runs >2 ships; base Battle stays 1v1.
-import { Battle, TICK, TURN, SHIFT, STORE, power, plan, slugTime, habit } from './battle.js';
+import { Battle, TICK, TURN, SHIFT, STORE, power, plan, slugTime, habit, HELPS } from './battle.js';
 import { FieldBattle, captain, shelter, toll, STONED } from './field-battle.js';
 import { block, world, centre, wear, crush, cut, middle, shift, spread, hide } from './field.js';
 import { hullGap, route, tanks } from './field-move.js';
@@ -656,7 +656,7 @@ export class Melee extends FieldBattle {
     if (!foes.length) return false;
     const allies = alive.filter((A) => A.team === S.team);
     if (allies.some((A) => (A.wants === 'ship' && A.pods > 0) || A.P.some((p) => p.stock > 0))) return false;
-    if (this.fly.some((m) => this.sides[m.side]?.team === S.team && m.kind !== 'slug')) return false;
+    if (this.fly.some((m) => this.sides[m.side]?.team === S.team && !HELPS.has(m.kind))) return false;
     const teamPow = sum(allies, (A) => power(A)) * MJ;
     return foes.every((F) => F.shields.some((p) => p.ok) && teamPow < this.cool(F) && !F.party.n);
   }

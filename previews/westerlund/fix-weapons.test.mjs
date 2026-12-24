@@ -1,7 +1,7 @@
 // The faults that the review of 2026-12-24 found in the fight: boarding, joints and the seven new weapons. Each test failed before its repair.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Battle, look } from './battle.js';
+import { Battle, look, plan } from './battle.js';
 import { Eyes, boardChance, boardWork } from './play-plan.js';
 import { SHIPS } from './battle-ships.js';
 import { HULLS } from './intel-data.js';
@@ -94,7 +94,7 @@ const melee = (a, c, d, o) => new Melee([clone(R, { owner: 'me', ...a }), clone(
 test('a crew throws rocks only at a ship that cannot step aside, and a weapon that cannot fire keeps nobody in the fight', () => {
   const throws = (l) => l.some((o) => o.do === 'rock'); for (const f of [(b) => shipOrders(b, 0).orders, autoOrders]) { const b = melee({ rocks: 3 }, {}, 9000); assert.equal(throws(f(b)), false, 'its drives work'); stopped(b.sides[1]); assert.equal(throws(f(b)), true, 'its drives are out'); const c = melee({ rocks: 3 }, {}, 9000); c.sides[1].anchored = { with: 0, by: 0, strain: 0, len: 9000 }; assert.equal(throws(f(c)), true, 'anchors hold it'); }
   const bare = (more, d, f = () => {}) => { const b = melee(more, {}, d); for (const p of b.sides[0].P) if (p.arm || p.stock) { p.ok = false; p.stock = 0; } f(b); return b.armed(b.sides[0]); };
-  assert.equal(bare({}, 9000), false); assert.equal(bare({ rocks: 3 }, 9000), false, 'a rock at a ship that moves'); assert.equal(bare({ rocks: 3 }, 9000, (b) => stopped(b.sides[1])), true); assert.equal(bare({ plasma: 2 }, 40000), true, 'it can come nearer'); assert.equal(bare({ plasma: 2 }, 40000, (b) => stopped(b.sides[0])), false, 'too far, and it cannot move'); assert.equal(bare({ gravity: 1 }, 60000, (b) => stopped(b.sides[0])), false); assert.equal(bare({ fighters: 4 }, 9000, (b) => { for (const m of b.sides[0].crew) m.state = 'dead'; }), b0(), 'nobody can fly them'); function b0() { return ['asi', 'cng'].includes(R.fleet); }
+  assert.equal(bare({}, 9000), false); assert.equal(bare({ rocks: 3 }, 9000), false, 'a rock at a ship that moves'); assert.equal(bare({ rocks: 3 }, 9000, (b) => stopped(b.sides[1])), false, 'a railgun breaks it'); assert.equal(bare({ rocks: 3 }, 9000, (b) => { stopped(b.sides[1]); for (const p of b.sides[1].P) if (p.arm === 'rail') p.ok = false; }), true); assert.equal(bare({ mines: 2 }, 40000), true, 'it can come nearer'); assert.equal(bare({ mines: 2 }, 40000, (b) => stopped(b.sides[0])), false, 'too far, and it cannot move'); assert.equal(bare({ plasma: 2, gravity: 1, tethers: 1, jammer: 1 }, 4000), false, 'these only help other weapons'); assert.equal(bare({ fighters: 4 }, 9000, (b) => { for (const m of b.sides[0].crew) m.state = 'dead'; }), b0(), 'nobody can fly them'); function b0() { return ['asi', 'cng'].includes(R.fleet); }
 });
 
 test('a plasma cloud and a thrown rock stop at a boulder', () => { for (const what of ['plasma', 'rock']) { const go = (rocks) => { const b = melee({ [what]: undefined, plasma: 2, rocks: 2 }, {}, 5000, { rocks, record: true }); b.sides[1].on = false; stopped(b.sides[1]); const m = b.send(b.sides[0], { kind: what, to: 1, from: -1, at: -1, J: 5e11, t1: 4 }); assert.ok(m); for (const q of b.rocks.bodies) shift(q, 0, -5000, 0); /* it comes between them later */ still(b); return b.log.some((e) => e.kind === 'rock' && e.what === what); }; assert.equal(go([]), false, what); assert.equal(go([{ balls: [[2500, 5000, 0, 600]] }]), true, what); } });
