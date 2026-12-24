@@ -4,15 +4,15 @@
 import { rnd, fb } from './noise.js';
 import { Mesh, turn, blade, keep, stand, mix, clamp, soft, add, sub, dot, cross, len, unit, lerp, on, TAU, K as KR } from './works-nmb-ring.js';
 
-export const K = { ...KR, garden: 8, rock: 9, cut: 10, lamp: 11, tree: 12, gun: 13 }, FAR = 1e5;
+export const K = { ...KR, garden: 8, rock: 9, cut: 10, lamp: 11, tree: 12, gun: 13, land: 14 }, FAR = 1e5;
 export const NAMES = { a: 'Free Float', b: 'Creative Destruction', c: 'Stable Equilibrium' };
-const V3 = (x, y, z) => [x, y, z], UP = [0, 1, 0];
+export const UP = [0, 1, 0];
 // a small body with eight faces: a lamp in space, a tree
-const gem = (m, p, x, y, z, a, b, c, kind, id) => { const X = [add(p, x, a), add(p, z, c), add(p, x, -a), add(p, z, -c)], T = add(p, y, b), B = add(p, y, -b); for (let i = 0; i < 4; i++) { const q = X[i], r = X[(i + 1) % 4]; for (const [t, s] of [[T, 1], [B, -1]]) { const n = [q, r, t].map((v) => unit(sub(v, p))); m.tri(s > 0 ? [r, q, t] : [q, r, t], [[0, 0, FAR], [a, 0, FAR], [a / 2, b, FAR]], s > 0 ? [n[1], n[0], n[2]] : n, kind, id); } } };
+export const gem = (m, p, x, y, z, a, b, c, kind, id) => { const X = [add(p, x, a), add(p, z, c), add(p, x, -a), add(p, z, -c)], T = add(p, y, b), B = add(p, y, -b); for (let i = 0; i < 4; i++) { const q = X[i], r = X[(i + 1) % 4]; for (const [t, s] of [[T, 1], [B, -1]]) { const n = [q, r, t].map((v) => unit(sub(v, p))); m.tri(s > 0 ? [r, q, t] : [q, r, t], [[0, 0, FAR], [a, 0, FAR], [a / 2, b, FAR]], s > 0 ? [n[1], n[0], n[2]] : n, kind, id); } } };
 // a way of light: lamps that hang in space on both sides of the way in. Nothing holds them
-const way = (m, from, to, wide, n, far) => { const t = unit(sub(to, from)), s = unit(cross(t, Math.abs(t[1]) > .9 ? [1, 0, 0] : UP)), u = cross(s, t); for (let i = 0; i < n; i += far ? 3 : 1) for (const e of [1, -1]) gem(m, add(lerp(from, to, i / (n - 1)), s, e * wide), t, u, s, 2.6, .5, .5, K.lamp, i); };
+export const way = (m, from, to, wide, n, far, k = 1) => { const t = unit(sub(to, from)), s = unit(cross(t, Math.abs(t[1]) > .9 ? [1, 0, 0] : UP)), u = cross(s, t); for (let i = 0; i < n; i += far ? 3 : 1) for (const e of [1, -1]) gem(m, add(lerp(from, to, i / (n - 1)), s, e * wide), t, u, s, 2.6 * k, .5 * k, .5 * k, K.lamp, i); };
 // a gun: a low wedge of the same skin, two barrels. It lies in the line of the blade
-const gun = (m, p, up, fwd, k = 1) => { const s = unit(cross(fwd, up)), P = (f, w, h) => add(add(add(p, fwd, f * k), s, w * k), up, h * k), q = (a, b, c, d, out, e) => m.quad(a, b, c, d, [[0, 0, e], [6, 0, e], [6, 4, e], [0, 4, e]], out, K.gun, 1); const [a, b, c, d] = [P(9, -3, 0), P(9, 3, 0), P(-9, 5, 0), P(-9, -5, 0)], [e, f, g, h] = [P(4, -2, 3.4), P(4, 2, 3.4), P(-6, 3, 3.8), P(-6, -3, 3.8)]; q(a, b, f, e, fwd, FAR); q(b, c, g, f, s, FAR); q(d, a, e, h, s.map((v) => -v), FAR); q(c, d, h, g, fwd.map((v) => -v), FAR); q(e, f, g, h, up, FAR); for (const w of [-1.1, 1.1]) for (const [x, y, n] of [[-.4, .4, up], [.4, .4, s], [-.4, -.4, s.map((v) => -v)]]) { const o = [P(4, w + x, 2.2 + y), P(4, w + (n === up ? .4 : x), 2.2 + (n === up ? .4 : -y))]; q(o[0], o[1], add(o[1], fwd, 15 * k), add(o[0], fwd, 15 * k), n, FAR); } };
+export const gun = (m, p, up, fwd, k = 1) => { const s = unit(cross(fwd, up)), P = (f, w, h) => add(add(add(p, fwd, f * k), s, w * k), up, h * k), q = (a, b, c, d, out, e) => m.quad(a, b, c, d, [[0, 0, e], [6, 0, e], [6, 4, e], [0, 4, e]], out, K.gun, 1); const [a, b, c, d] = [P(9, -3, 0), P(9, 3, 0), P(-9, 5, 0), P(-9, -5, 0)], [e, f, g, h] = [P(4, -2, 3.4), P(4, 2, 3.4), P(-6, 3, 3.8), P(-6, -3, 3.8)]; q(a, b, f, e, fwd, FAR); q(b, c, g, f, s, FAR); q(d, a, e, h, s.map((v) => -v), FAR); q(c, d, h, g, fwd.map((v) => -v), FAR); q(e, f, g, h, up, FAR); for (const w of [-1.1, 1.1]) for (const [x, y, n] of [[-.4, .4, up], [.4, .4, s], [-.4, -.4, s.map((v) => -v)]]) { const o = [P(4, w + x, 2.2 + y), P(4, w + (n === up ? .4 : x), 2.2 + (n === up ? .4 : -y))]; q(o[0], o[1], add(o[1], fwd, 15 * k), add(o[0], fwd, 15 * k), n, FAR); } };
 
 // ===== a. The needle and the ribbon
 export const A = { up: 975, down: 715, gap: 92, turn: 1.86, r: 400 };
@@ -60,5 +60,5 @@ function* equilibrium(m, far) { for (let i = 0; i < 3; i++) { const f = towerC(i
 // what the sun of each one is: place and radius. Ships: where the pictures show them
 export const SUN = { a: [[0, 0, 0], 17], b: [[0, 0, 0], 15], c: [[0, 0, 0], 13] };
 function* parts(v, far) { const m = new Mesh(); yield* { a: freeFloat, b: creative, c: equilibrium }[v](m, far); yield; const tris = m.tris, g = yield* m.geometry(); return { body: g, tris }; }
-export function outpost(v, far = false) { const g = parts(v, far); let r; while (!(r = g.next()).done); return r.value; }
-export async function outpostSlow(v, far, rest) { const g = parts(v, far); let from = performance.now(); for (;;) { const r = g.next(); if (r.done) return r.value; if (performance.now() - from > 8) { await rest(); from = performance.now(); } } }
+export const drain = (g) => { let r; while (!(r = g.next()).done); return r.value; }, drainSlow = async (g, rest) => { let from = performance.now(); for (;;) { const r = g.next(); if (r.done) return r.value; if (performance.now() - from > 8) { await rest(); from = performance.now(); } } };
+export const outpost = (v, far = false) => drain(parts(v, far)), outpostSlow = (v, far, rest) => drainSlow(parts(v, far), rest);
