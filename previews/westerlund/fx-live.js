@@ -23,7 +23,7 @@ const HOLD = .16, FADE = 2.6, GAP = .5, AGAIN = 2.5, DIE = .3, FREE = .6, PLACES
 export class Heavy {
   constructor(scene) {
     this.surge = new Surge(scene, { level: 'cheap' }); this.rate = 1.5; this.opened = 0; // opened: shots that began with their flash
-    this.slots = [0, 1].map(() => ({ mode: OFF, side: -1, gun: -1, t0: 0, t1: Infinity, from: 0, dead: Infinity, lost: Infinity, foe: 0, part: 0, R: 0, seen: false, hit: V(), ball: V(), m: { p: V(), d: V(1, 0, 0), r: 3 }, o: { ...LOOK.beam, strain: .01, hold: 0, burn: FOREVER, fade: FADE, r: 3, k: 1, seed: 1, soft: false, late: .05, skin: Array.from({ length: PLACES }, () => ({ p: V(), n: V() })) } }));
+    this.slots = [0, 1].map(() => ({ mode: OFF, side: -1, gun: -1, t0: 0, t1: Infinity, from: 0, dead: Infinity, lost: Infinity, foe: 0, part: 0, R: 0, seen: false, fresh: false, hit: V(), ball: V(), m: { p: V(), d: V(1, 0, 0), r: 3 }, o: { ...LOOK.beam, strain: .01, hold: 0, burn: FOREVER, fade: FADE, r: 3, k: 1, seed: 1, soft: false, late: .05, skin: Array.from({ length: PLACES }, () => ({ p: V(), n: V() })) } }));
   }
   hide() { this.surge.begin(0); this.surge.end(); }
   clear() { for (const s of this.slots) s.mode = OFF; this.hide(); }
@@ -38,11 +38,13 @@ export class Heavy {
     if (s?.mode !== STRAIN || s.dead < Infinity) s = this.take(e.side, e.gun, e.t); if (s) { s.mode = FIRE; s.t0 = e.t; this.opened++; }
   }
   // where the shot of a place is now. shield: the light ends in a field, so nothing flies off a plate
-  put(s, p, fleet, P, D, Q, r, shield) { s.seen = true; s.m.p.copy(P); s.m.d.copy(D); s.hit.copy(Q); const o = s.o, l = lookOf(p, fleet); s.m.r = o.r = r; o.span = r * 75; o.c = l.c; o.bend = l.bend; o.coat = l.coat; o.near = l.near; o.wild = l.wild; o.soft = shield; }
+  put(s, p, fleet, P, D, Q, r, shield) { s.seen = s.fresh = true; s.m.p.copy(P); s.m.d.copy(D); s.hit.copy(Q); const o = s.o, l = lookOf(p, fleet); s.m.r = o.r = r; o.span = r * 75; o.c = l.c; o.bend = l.bend; o.coat = l.coat; o.near = l.near; o.wild = l.wild; o.soft = shield; }
   // one picture, t: second of the rules
   draw(fx, t, rate, stage) {
     const g = this.surge; this.rate = rate; g.begin(t / rate);
-    for (const s of this.slots) { if (!s.mode) continue; if (s.mode === FIRE && t > s.t0) { const S = stage.b.sides[s.side], p = S.P[s.gun]; if (p.lit == null || !p.ok || S.end) { s.mode = AFTER; s.t1 = t; } } /* a ship that is out tells nothing more */ if (!s.seen) continue; const { o, m } = s, age = (t - s.t0) / rate; let k = 1;
+    for (const s of this.slots) { if (!s.mode) continue; if (s.mode === FIRE && t > s.t0) { const b = stage.b, S = b.sides[s.side], p = S.P[s.gun], F = b.sides[p.litOn ?? 1 - s.side]; if (p.lit == null || !p.ok || S.end || !F || b.many && F.end?.gone) { s.mode = AFTER; s.t1 = t; } } /* a ship that is out, or that has lost its target, tells nothing more */
+      if (s.mode === STRAIN && !s.fresh) { if (s.side || stage.b.sides[s.side].end) { s.mode = OFF; continue; } s.dead = Math.min(s.dead, t); } s.fresh = false; // nobody can see this gun now, or it cannot fire: another ship goes dark at once, the own gun fades
+      if (!s.seen) continue; const { o, m } = s, age = (t - s.t0) / rate; let k = 1;
       if (s.mode === AFTER) o.bend = .35; if (s.mode === STRAIN) { if (s.dead < Infinity) k = 1 - (t - s.dead) / (DIE * rate); if (k <= 0) { s.mode = OFF; continue; } o.burn = FOREVER; }
       else { const on = Math.min(age, (s.t1 - s.t0) / rate), x = Math.exp(-Math.max(0, on - .5) * 1.1); k = (.5 + .5 * x) * (1 + .16 * Math.sin(on * 1.7) * Math.sin(on * .9 + 1)); o.wild *= .6 + .4 * x; o.burn = s.t1 < Infinity ? Math.max(.01, on) : FOREVER; if (t - s.t1 > FADE * rate && !(s.lost < Infinity && t - s.lost < 2 * rate)) { s.mode = OFF; continue; } }
       AX.set(0, 1, 0).addScaledVector(m.d, -m.d.y); if (AX.lengthSq() < .01) AX.set(0, 0, 1).addScaledVector(m.d, -m.d.z); AX.normalize(); AY.crossVectors(m.d, AX); for (let i = 0; i < PLACES; i++) { const q = o.skin[i], w = i * 2.4; q.n.copy(AX).multiplyScalar(Math.cos(w)).addScaledVector(AY, Math.sin(w)); q.p.copy(m.p).addScaledVector(m.d, -o.r * (.3 + i * 1.1)).addScaledVector(q.n, o.r * 1.5); } // places round the barrel, for the arcs
