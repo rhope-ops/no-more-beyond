@@ -40,7 +40,7 @@ test('tug: a shut gate refuses the order with the reason, and nothing is paid', 
 });
 // ---- ships with an order from a station: Guard and Haul
 import { fields, grid, content, placesAt } from './game-hex.js';
-import { KINDS } from './hold-data.js';
+import { KINDS } from './hold-data.js'; import { HULLS } from './intel-data.js';
 const put = (g, k) => { g.x('test').halt(g.w.me.ship, k); calm(g); g.w.sys.me.trip = null; };
 function camp(g, name, y) { const w = g.w, x = g.x('test'), home = w.me.at; x.pay(null, 'me', 5e5, 'test'); g.drain(); const port = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === w.me.faction); put(g, port); let a = g.act('holdings', 'gather', { n: 12 }); assert.ok(a.ok, a.why); const k = fields(w, y).flatMap((f) => grid(w, f)).find((h) => content(w, h).kind === 'rocks' && !placesAt(w, h).length); for (const q in KINDS.camp.need) x.make(w.me.ship, q, KINDS.camp.need[q], 'test'); put(g, k); a = g.act('holdings', 'found', { name }); assert.ok(a.ok, a.why); for (let i = 0; i < 15; i++) { g.day(); calm(g); } put(g, home); return a.place; }
 // a station in the first star, and a ship of the player in the second one
@@ -64,4 +64,8 @@ test('haul: a full hold of cheap goods flies, and it flies almost empty when it 
   for (const kind of ['cheap', 'home']) for (const q of posts('toll', 1)) { const { g, w, x, p } = q, b = camp(g, 'Two', parse(hexAt(w, q.far)).y), s = x.ship({ hull: 'exu-P-role1', own: 'me', at: b, crew: 8, name: 'Hauler' }); x.make(s, 'nevenite', 4000, 'test'); let left = 0;
     const full = () => { for (const k of [p, b]) { w.sys.holdings.H[k].hit = 1e6; for (const c of ['food', 'supplies']) if (!(kind === 'home' && k === b && c === 'food')) x.make(k, c, Math.max(0, (kind === 'home' && c === 'food' ? 30000 : 6000) - (w.places[k].store[c] || 0)), 'test'); } }; full(); if (kind === 'home') x.use(b, 'food', w.places[b].store.food || 0, 'test'); x.make(b, kind === 'cheap' ? 'plate' : 'electronics', kind === 'cheap' ? 5e5 : 50, 'test'); g.drain();
     g.hear = (e) => { if (e.kind === 'leave' && e.ship === s) left++; }; assert.ok(g.act('holdings', 'order', { place: b, ship: s, what: 'haul', to: p }).ok); go(g, () => { full(); return kind === 'home' ? (w.places[b].store.food || 0) > 100 : left; }, 60); assert.ok(left, `${kind}: it waits for ever`); if (kind === 'home') assert.ok(w.places[b].store.food > 100, 'the food is there'); assert.ok(g.balance() < 1e-9); }
+});
+test('haul: a ship that is bigger than the store flies when the store at home is full', () => {
+  for (const q of posts('toll', 1)) { const { g, w, x, p } = q, b = camp(g, 'Two', parse(hexAt(w, q.far)).y), big = Object.keys(HULLS).find((h) => HULLS[h].fleet === 'exu' && HULLS[h].cls === 2), s = x.ship({ hull: big, own: 'me', at: b, crew: 40, name: 'Hauler' }); x.make(s, 'nevenite', 50000, 'test'); let left = 0; w.sys.holdings.H[b].hit = w.sys.holdings.H[p].hit = 1e6;
+    x.make(b, 'ore', KINDS.camp.store - Object.values(w.places[b].store).reduce((c, d) => c + d, 0), 'test'); g.drain(); g.hear = (e) => { if (e.kind === 'leave' && e.ship === s) left++; }; assert.ok(g.act('holdings', 'order', { place: b, ship: s, what: 'haul', to: p }).ok); go(g, () => left, 30); assert.ok(left, 'it waits for ever'); assert.ok(g.balance() < 1e-9); }
 });
