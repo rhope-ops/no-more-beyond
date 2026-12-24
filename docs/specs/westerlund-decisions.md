@@ -799,3 +799,7 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 
 - "yes, show the enemy's hexagon before a fight, but ensure it's not perfectly accurate and quality sensors affect the data along with faction Intel. it would be really, really cool if ships had names and were tracked across the system with meaningful data about their exploits. auto should be available always not locked until a threshold is reached. I want everything so far into the game and anything AFTER THIS MESSAGE to be wait listed"
 - What this sets: (1) the enemy's hexagon shows before a fight, with errors that better sensors and the news of the faction make smaller; (2) each ship has a name, and its deeds are kept and can be followed across the systems; (3) auto fight is always open, and its strength is that of captain and crew; (4) all ideas up to this message are built into the game; (5) each idea after this message goes to a list, `docs/tasks/westerlund-later.md`, and is not built until the Maintainer says so.
+
+### How old the news is (the Maintainer, 2026-12-24, some minutes later; it explains "faction Intel" above, so it is built and not listed)
+
+- "so when you dock you can get new data from your faction if it's available or if the station wants to sell it or if other factions are present. so if your faction hasn't visited this part of space recently your Intel will be dated. there needs to be timelag of a sort"
