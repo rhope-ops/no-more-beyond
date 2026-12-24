@@ -38,7 +38,7 @@ const hull = (id, name, u) => shipFrom({ id, name, fleet: u.spec.fleet, len: u.l
 // the next ship in the picture: 0 the player's, enemy: the one that the player aims at, -1: no change. who: the ship that it shows now, hold: s that it shows it. want: something breaks there, out and come: a shot is about to land there or here
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
 // the chart of a fight with 3 ships or more: each ship that the player knows, but not the target, which the chart draws itself. What is only remembered has no height and is drawn as an outline
-export const others = (list, b, target) => list.filter((c) => c.k !== target && c.place).map((c) => { const F = b.sides[c.k], real = c.seen !== 'memory'; return { k: c.k, name: `${c.hostile ? '' : 'Friend: '}${esc(c.name)}${real ? '' : ', last place'}`, at: [c.place[0], c.place[1], real ? F.y || 0 : 0], yaw: real ? F.yaw : Math.PI, len: 560, col: c.hostile ? FAC[c.fleet]?.[1] || '#c9b38a' : '#9fd0e8', old: !real }; });
+export const others = (list, b, target) => list.filter((c) => c.k !== target && c.place).map((c) => { const F = b.sides[c.k], real = c.seen !== 'memory'; return { k: c.k, name: `${c.hostile ? '' : 'Friend: '}${esc(c.name)}${real ? '' : ', last place'}`, at: [c.place[0], c.place[1], real ? F.y || 0 : 0], yaw: c.seen === 'now' ? F.yaw : Math.PI, len: 560, col: c.hostile ? FAC[c.fleet]?.[1] || '#c9b38a' : '#9fd0e8', old: !real }; });
 export const cutTo = (who, enemy, hold, want, seen, out, come) => (want && seen && hold > .5 ? enemy : hold < 1.7 ? -1 : out && who === 0 && seen ? enemy : come && who !== 0 ? 0 : hold > 3 ? (seen && who === 0 ? enemy : 0) : -1);
 
 class Fight {

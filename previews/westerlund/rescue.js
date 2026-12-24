@@ -66,7 +66,7 @@ export const willing = (w, P, ear) => { const C = COMES[ear.f], s = P.faction ==
 
 // ---- the drift. rule: the promise that the player is found. Tests switch it off
 export function drift(w, g, P, { plan = [{ day: 0, mode: 'call' }], choose = () => true, rule = true } = {}) {
-  const mine = g.boats.find((b) => b.me), people = sum(g.boats, (b) => b.who.length) + (mine ? 1 : 0), log = [], fates = new Array(g.n).fill('home'), use = new Map(g.boats.map((b) => [b, { left: 1, sleep: false, dead: false, why: '' }])), out = new Set(); for (const i of g.dead) fates[i] = 'dead';
+  const mine = g.boats.find((b) => b.me), people = sum(g.boats, (b) => b.who.length) + (mine ? 1 : 0), log = [], fates = new Array(g.n).fill('home'), use = new Map(g.boats.map((b) => [b, { left: 1, sleep: false, dead: false, why: '' }])), out = new Set(); for (const i of g.dead) fates[i] = 'dead'; for (const i of g.held || []) fates[i] = 'taken'; // held: prisoners of who won
   let t = 0, end = null, saved = false; const steps = plan.slice().sort((a, b) => a.day - b.day), modeAt = (day) => steps.findLast((p) => p.day <= day + 1e-9) || { mode: 'quiet' }, mind = mine ? P.kind : null;
   const lim = (b, p, u) => limits(b, w.at, { mode: p.mode, sleep: u.sleep, mind }), glow = Math.max(...g.boats.map((b) => limits(b, w.at, { mode: 'quiet', mind }).glow));
   // everybody who can come, for each part of the plan

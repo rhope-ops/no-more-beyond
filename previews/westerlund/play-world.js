@@ -188,7 +188,7 @@ export function told(b, setup, was, systems) {
   // who was outside: what became of them is known only here. The rescue rules (join-rescue.js) speak for a lost ship and see nobody outside, so whom the other side has on board is in no pod
   if (after) for (const { q, slot } of roster(setup)) {
     const F = after.fate[slot]; if (!F?.some((f) => f) || r.absent?.includes(q.id)) continue; const o = r.ships[q.id] ??= {}, R = o.rescue; if (!R?.fate) { o.rescue = { ...R, fate: F }; continue; }
-    const held = new Set(after.adrift.filter((p) => p.side === slot && p.state === 'taken').map((p) => p.id)), B = R.boats; if (!held.size) continue; o.rescue = { ...R, fate: R.fate.map((f, i) => (held.has(i) && F[i] === 'taken' ? 'taken' : f)), ...(B && { boats: { ...B, dead: B.dead.filter((i) => !held.has(i)), boats: B.boats.map((p) => ({ ...p, who: p.who.filter((m) => !held.has(m.i)) })).filter((p) => p.me || p.who.length) } }) };
+    const held = new Set(after.adrift.filter((p) => p.side === slot && p.state === 'taken').map((p) => p.id)), B = R.boats; if (!held.size) continue; o.rescue = { ...R, fate: R.fate.map((f, i) => (held.has(i) ? F[i] || 'taken' : f) /* who takes a person decides: home, prisoner, or dead */), ...(B && { boats: { ...B, dead: [...B.dead.filter((i) => !held.has(i)), ...[...held].filter((i) => F[i] === 'dead')], held: [...held].filter((i) => F[i] !== 'dead' && F[i] !== 'home'), boats: B.boats.map((p) => ({ ...p, who: p.who.filter((m) => !held.has(m.i)) })).filter((p) => p.me || p.who.length) } }) };
   }
   if ((b.many ? b.sides[0].end?.how === 'leaves' : (b.sides[0].flee && o?.how === 'leaves' && o.winner === 1))) r.nevenite = jump(b);
   return r;
