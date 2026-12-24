@@ -8,7 +8,7 @@ import { makeField } from './field-make.js';
 import { Melee, shipOrders } from './melee.js';
 import { sight } from './sight.js';
 import { SHIPS } from './battle-ships.js';
-import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, nevenOf, makeMine, hasMineSign, grantMineSign, fighterPilotNeeded } from './weapons.js';
+import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, PLASMA, nevenOf, makeMine, hasMineSign, grantMineSign, fighterPilotNeeded, plasmaFlux } from './weapons.js';
 import { Game } from './game-core.js';
 import { field as hexField } from './game-sight.js';
 import map from './game-map.js';
@@ -448,4 +448,50 @@ test('AG-G8.5 Fighters (from carrier): light craft record, 9g F/m law, Union pil
   }
   const fRate = fWins / 200;
   assert.ok(fRate <= 0.60, `Fighters 3v3 win rate against countering equal side must be <= 60%, got ${(fRate * 100).toFixed(1)}% (${fWins}-${cWins})`);
+});
+
+test('AG-G8.6 Plasma: 1/d^2 flux at 2/5/10 km, strips bare parts at short range, distance & sand counters, 3v3 Melee <=60%', () => {
+  // 1. Exact 1/d^2 expansion law at 2 km, 5 km, and 10 km
+  const f2 = plasmaFlux(2000, false), f5 = plasmaFlux(5000, false), f10 = plasmaFlux(10000, false);
+  assert.ok(Math.abs(f2 / f5 - 6.25) < 1e-6, `Flux must fall as 1/d^2 between 2 and 5 km (${f2} vs ${f5})`);
+  assert.ok(Math.abs(f2 / f10 - 25) < 1e-6, `Flux must fall as 1/d^2 between 2 and 10 km (${f2} vs ${f10})`);
+  assert.ok(f2 > PLASMA.minFlux * 4, `Plasma must be strong at 2 km (${f2} J/m^2)`);
+  assert.ok(f10 < PLASMA.minFlux, `Plasma must be useless at 10 km (${f10} < ${PLASMA.minFlux})`);
+
+  // 2. Strips bare parts (radiator/sensor) at 3 km when shield is off; useless at 10 km; sand cuts damage sharply
+  const runPlasma = (dist, sand = false) => {
+    const b = new Battle([clone(R, { plasma: 4 }), clone(R)], { seed: 31, d: dist, sims: false, record: true });
+    b.sides[1].on = false; b.sides[1].why = 'order';
+    b.turn([[{ t: 0.5, do: 'plasma', on: 1 }], sand ? [{ t: 0, do: 'sand' }] : []]);
+    const bare = b.sides[1].P.filter((p) => p.kind === 'radiator' || p.kind === 'sensor' || p.kind === 'relay');
+    const hurt = bare.reduce((n, p) => n + (p.ok ? p.hurt : 1), 0);
+    return { hurt, b };
+  };
+  const near = runPlasma(3200, false);
+  const sandy = runPlasma(3200, true);
+  const far = runPlasma(10000, false);
+  assert.ok(near.hurt > 0.3, `Plasma at 3.2 km must strip bare parts, got hurt=${near.hurt}`);
+  assert.ok(sandy.hurt < near.hurt * 0.3, `Sand cloud must cut plasma damage sharply (${sandy.hurt} vs ${near.hurt})`);
+  assert.equal(far.hurt, 0, `Plasma at 10 km must do zero damage, got ${far.hurt}`);
+
+  // 3. Melee 3v3 balance check: 200 fights starting inside plasma range (4.5 km), plasma side <= 60% against equal countering side
+  let pWins = 0, cWins = 0;
+  for (let i = 0; i < 200; i++) {
+    const ships = [
+      clone(R, { name: 'P1', plasma: 4 }), clone(R, { name: 'P2', plasma: 4 }), clone(R, { name: 'P3', plasma: 4 }),
+      clone(R, { name: 'C1' }), clone(R, { name: 'C2' }), clone(R, { name: 'C3' }),
+    ];
+    const m = new Melee(ships, {
+      seed: 6000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
+      at: [[-2200, -1500, 0], [-2200, 0, 0], [-2200, 1500, 0], [2200, -1500, 0], [2200, 0, 0], [2200, 1500, 0]],
+    });
+    while (!m.over && m.turns < 25) {
+      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
+      m.turn(orders);
+    }
+    if (m.over?.winner === 0) pWins++;
+    else if (m.over?.winner === 1) cWins++;
+  }
+  const pRate = pWins / 200;
+  assert.ok(pRate <= 0.60, `Plasma 3v3 win rate against countering equal side must be <= 60%, got ${(pRate * 100).toFixed(1)}% (${pWins}-${cWins})`);
 });

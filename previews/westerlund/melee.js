@@ -94,8 +94,8 @@ export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat
   let l = plan(v, useStyle, b.mind[k]);
   if (holdFire) l = l.filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'board');
   if (extraLate > 0) l = l.map((o) => ({ ...o, t: Math.min(9.9, (o.t || 0) + extraLate) }));
-  // Aim every fire, missiles, board, last strike, gravity, mine, tether, and fighters order at the chosen ship F.k
-  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether' || o.do === 'fighters' ? { ...o, on: F.k } : o));
+  // Aim every fire, missiles, board, last strike, gravity, mine, tether, fighters, and plasma order at the chosen ship F.k
+  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether' || o.do === 'fighters' || o.do === 'plasma' ? { ...o, on: F.k } : o));
   // Align turn yaw toward F from S's actual position
   if (b.placed) {
     const u = b.toPair(S, F), baseYaw = Math.atan2(-u[1], u[0]);

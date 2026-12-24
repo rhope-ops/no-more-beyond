@@ -167,3 +167,25 @@ export const FIGHTERS = {
 export function fighterPilotNeeded(fleet) {
   return STAFF[fleet]?.ai === false;
 }
+
+// Table 6: Plasma (Federation, No More Beyond).
+// Law: expanding cloud grows at its speed of sound => r = soundSpeed * (d / speed), flux = energy / (pi * r^2) ~ 1/d^2.
+// Strong at 2 km (~318 kJ/m^2), near threshold at 5 km (~51 kJ/m^2), useless at 10 km (~12.7 kJ/m^2 < minFlux).
+export const PLASMA = {
+  energy: 4e8,       // J (400 MJ per cloud)
+  speed: 1200,       // m/s cloud travel speed (~3.7 s at 4.4 km)
+  soundSpeed: 12,    // m/s thermal expansion speed (r = d / 100)
+  minFlux: 40000,    // J/m^2 threshold below which cloud dissipates harmlessly (~5.6 km)
+  range: 5500,       // m tactical effective range
+  sandMult: .15,     // sand cloud cuts plasma flux by 85%
+  bareScale: 2.2e-6, // hurt per J/m^2 on bare radiators/sensors/relays
+  heat: 580,         // MJ launcher heat cost
+  reload: 15,        // s cooldown
+};
+
+export function plasmaFlux(dist, sand = false) {
+  const d = Math.max(500, dist);
+  const r = PLASMA.soundSpeed * (d / PLASMA.speed);
+  const flux = PLASMA.energy / (Math.PI * r * r);
+  return sand ? flux * PLASMA.sandMult : flux;
+}
