@@ -24,6 +24,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { putRef } from './scale-bar.js';
+import { NowPage } from './now.js';
 import { PendingPage, drafted } from './pending.js';
 import { FLEETS, SHELVES, catalog, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, wasKey } from './data.js';
 
@@ -69,7 +70,7 @@ function save(key, change, wait = 0) { const p = newer(rec(key)), t = Math.max(D
 addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
 addEventListener('pagehide', () => { sync(); });
 const pageOf = {}; // pages that other parts tell about a new pick
-const TABS = ['pending', 'ships', 'structures', 'combat', 'world', 'interface', 'music', 'sounds'];
+const TABS = ['now', 'pending', 'ships', 'structures', 'combat', 'world', 'interface', 'music', 'sounds'];
 const RATE = [['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']], GRADE = [['1', 'Rework'], ['2', 'Needs some improvement'], ['3', 'Perfect']];
 function rate(key, name) { const w = el('div', { className: 'rate', attr: { role: 'group', 'aria-label': `Your pick for ${name}` } }); w.dataset.key = key; for (const [r, t] of RATE) w.append(el('button', { textContent: t, onclick: () => save(key, { r: pick(key) === r ? '' : r }), attr: { 'data-r': r } }));
   const g = el('div', { className: 'grade', attr: { role: 'group', 'aria-label': `Finish of ${name}` } }), mine = RANKS[key]; for (const [q, t] of GRADE) g.append(el('button', { textContent: q, title: `${q}: ${t}`, onclick: () => save(key, { q: grade(key) === q ? '' : q }), attr: { 'data-q': q, 'aria-label': `${q}: ${t}` } }));
@@ -97,7 +98,7 @@ const NS = () => (alone() ? sizes().map((_, i) => String(i + 1)) : inType().map(
 const cells = () => NS().map((n, i) => ({ id: SETS_(S.kind)[0], c: key(n), n, x: i % wide(), y: Math.floor(i / wide()) }));
 
 const COUNT = { 'f2-mma': ['kills', 'Confirmed kills', 'A ship of the Reach gets warpaint only after a confirmed kill in combat: one ring round the body for each kill. From 5 kills on it has the full paint of its pilot', [0, 1, 4, 12, 38]], 'f2-spc': ['raids', 'Ships robbed', 'The Spacers paint one small ship for each ship that they robbed or took, in the shape and color of its faction', [0, 1, 4, 11, 27]] };
-const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, inside: S.inside, pend: S.pend, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite });
+const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, inside: S.inside, pend: S.pend, now: S.now, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite });
 const rows = () => Math.max(1, ...cells().map((q) => q.y + 1)), half = () => (shown.length < 6 ? shown.length : Math.ceil(shown.length / 2)); // half: models in the left column of the view of true sizes
 const real = (f, id, c) => { const q = id === 'N' && catalog(f.slice(3))[c.slice(3) - 1]; return q ? [q.set, q.key] : [id, c]; }; // the model behind a number of the catalog
 const shipKey = (f, id, c) => { const [s, k] = real(f, id, c); return `fleet2-${f.slice(3)}-${s}-${k}`; };
@@ -133,7 +134,7 @@ async function atWork(G, m, c, k, f) {
 // paint: small for grids, films and ports, large for the one ship in view
 // a model with a proposal (tab Pending Approval): the card shows it as it is today, or as proposed. Films and grids always take today's
 let proposed = false; const hasDraft = () => S.view === 'one' && !!item() && drafted.has(`${S.f.slice(3)}-${item().set}-${item().key}`);
-async function ship(f, id, c, big = false, draft = false) { const g = await make(f, id, c, draft), [set, key] = real(f, id, c); if (S.paint === false && f !== 'f2-mma') bare(g); else await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big, kills: S.kills || 0, raids: S.raids || 0, draft }); return g; }
+async function ship(f, id, c, big = false, draft = false) { const g = await make(f, id, c, draft), [set, key] = real(f, id, c); if (S.paint === false && f !== 'f2-mma') bare(g); else await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big, kills: S.kills || 0, raids: S.raids || 0 }); return g; }
 async function make(f, id, c, draft = false) {
   [id, c] = real(f, id, c);
   draft &&= drafted.has(`${f.slice(3)}-${id}-${c}`); const key = `${f}-${id}${c}${draft ? '+' : ''}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
@@ -338,10 +339,11 @@ const fits = () => { // a choice that this faction does not have goes to the nea
   const k = sec(); S.size ??= {}; S.type ??= {}; if (alone()) { if ((S.kind === 'mod' ? fleet()[4] : shut()) || (S.kind === 'mod' ? k !== 'ship' || NEW_ONLY.includes(S.f.slice(3)) : k !== 'struct')) Object.assign(S, { kind: k, view: 'nine' }); } if (!alone()) { S.kind = k; const z = SHELVES[k].filter((x) => list().some((q) => q.sec === k && q.size === x)); if (!z.includes(S.size[k])) S.size[k] = z.includes('Small') ? 'Small' : z[0]; if (!wanted().some((q) => q.type === S.type[k])) S.type[k] = ''; if (S.view === 'size' && few()) S.view = 'nine'; }
   if (!SETS_(S.kind).includes(S.lang)) S.lang = SETS_(S.kind)[0]; const n = NS(); if (n.length && !n.includes(S.n)) S.n = n[0]; if (alone()) S.view = 'one'; };
 function go(ch) { const nine = S.view; if (ch.n || ch.f) proposed = false; Object.assign(S, ch); fits(); if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
-function tab(t) { S.tab = t; const h = hulls(), was = S.kind; if (h) { fits(); if (was !== S.kind) { S.view = alone() ? 'one' : 'nine'; } } keep(); $('#ships').hidden = !h; for (const id of ['music', 'sounds', 'pending']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); if (GROUPS[t]) show.open(t); if (t === 'pending') pending.open(); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (h) { size(); if (!shown.length || was !== S.kind) rebuild(); } }
+function tab(t) { S.tab = t; const h = hulls(), was = S.kind; if (h) { fits(); if (was !== S.kind) { S.view = alone() ? 'one' : 'nine'; } } keep(); $('#ships').hidden = !h; for (const id of ['now', 'music', 'sounds', 'pending']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); nowPage.close(); if (t === 'now') nowPage.open(); if (GROUPS[t]) show.open(t); if (t === 'pending') pending.open(); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (h) { size(); if (!shown.length || was !== S.kind) rebuild(); } }
 $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f }) }, n, el('small')); b.dataset.f = f; return b; }));
 
 
+const nowPage = new NowPage({ root: $('#now'), el, state: S, keep });
 const pending = pageOf.pending = new PendingPage({ ready: () => ready, root: $('#pending'), el, pick, save, note: noteBox, state: S, keep, go: tab, told: (n) => { $('#tabs [data-tab=pending]').textContent = n ? `Pending Approval (${n})` : 'Pending Approval'; },
   turn: (key) => { const [f, set, k] = key.split('-'), i = catalog(f).findIndex((q) => q.set === set && q.key === k); if (i < 0) return; const it = catalog(f)[i], struct = it.sec === 'struct'; Object.assign(S, { size: { ...S.size, [it.sec]: it.size }, type: { ...S.type, [it.sec]: '' }, f: `f2-${f}`, kind: struct ? 'struct' : 'ship', view: 'one', lang: 'N', n: String(i + 1) }); proposed = true; tab(struct ? 'structures' : 'ships'); rebuild(); } });
 for (const b of $$('#views button')) b.onclick = () => go({ view: b.dataset.view }); for (const b of $$('#tabs button')) { b.onclick = () => tab(b.dataset.tab); }

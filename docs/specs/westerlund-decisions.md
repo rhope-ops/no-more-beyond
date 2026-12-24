@@ -845,3 +845,29 @@ Source: collection `picks` of the shipyard page, keys `pend-*`, read at 12:32 PM
 - 12:40 to 12:42 PM: the hexagon of the enemy keeps "not known"; talks and main screens in style 3: Yes; names Unopened and Slow Noon of the two Demiurge ships: refused, new names wanted. The rooms of the ship hub: Yes, with this order: "a lot of interiors don't look like they're from a vision of the future, but instead retro 90s spaceships. show me 1 module in every faction's style, as they'd all be different. we'll dial it in from there." The question about votes: "too vague and i dont get the question" (written again).
 - 12:48 PM, about the films: "hard to really judge some films; they have toy-like weapons and silly things, especially the gravity ones. i also thought i said no gravity weapons would hurt the firing ship, but the very first one has a NMB ship with some ring thing losing a ring on use." Rule, confirmed: a gravity weapon never hurts the ship that fires it, not in the rules and not in the picture. The films of mines, strikes, anchors and neven weapons are made again.
 - 12:48 PM, about the No More Beyond stations: "i want to choose again. i feel like the "keep" style station has promise. i want to see a version that's like a mini ringworld, something unbelievably awe-inspiring--NMB is the apex of human civilization." The answers Keep, Valley and One terrace of 12:12 PM do not count any more.
+- Notes on the cards, 12:49 to 1:01 PM (all read at 1:10 PM and then cleared from the page by the order "read my recent comments across the entire shipyard and make updates then remove the comments"; this file keeps them):
+  - End of the hunt for a Demiurge thing: "i dont think this should happen. the game "ends" when the player reaches the homeworld. NG+ has them START with the demiurge module and it can be traded/sold at that point. Sandbox lets them do whatever they want with it at that point. giving it away would still cause other factions to fight for it; there will be a "new" phase of combat at that point where research into Demi tech truly begins in earnest and there's new ships, structures, weapons, etc." Rule from it: a gift does not end the hunt; the factions fight for the thing at its new owner. New Game+ starts with the module. The new phase itself is on the list for later (`westerlund-later.md`).
+  - Small ship after a total loss: "in campaign your own faction would give you a new loan and make you pay for it, or do a quest, or demote you. in sandbox you can be gifted one, or the same. depends. neither a nor b." Rule from it: campaign: a loan to pay back, a quest, or a lower rank, by standing and situation; sandbox: a gift or one of these.
+  - Hexagon of an enemy ship, food, fuel and mood: B, leave these lines out, "you'd probably never know these." This replaces the answer of 12:40 PM (keep "not known").
+  - Growth of factories: "this question is missing context." (asked again with context, `growth-3`)
+  - Ship builder, The crane: "what does "turn" mean? flickering and a weird horrible background sound plus that planet backdrop is bad. update this so it actually makes sense."
+- Rules answered 12:49 to 12:52 PM, new words: the game does not tell before a choice that it helps you to lead (against the recommendation); the Reach signs no peace, never; a council votes about a permission; a Spacers family gives a friend 15 % off and a hated person up to 40 % more; strange goods with a real effect: Yes; the ASI raises its price from 45,000 by 22,500 and then stops for 60 days; menus move; Reach fleets stay 6 to 9 ships, 35 for a great attack; the stories go into the game unread. Station dock: "Through the window" and "Nobody at the counter" Yes, "The pier at night" (l2) No.
+
+### Who speaks (the Maintainer, 2026-12-24, about 1:25 PM Central)
+
+"progress on per faction module, and the trading screens? there's a lot of confusing language where sentences are written like it's the ship talking. that would be true of the Reach. for others not so much. help clarify"
+
+Rule for each text on a screen:
+
+- Only a ship of Perdition's Reach speaks as itself, because it is alive. The ASI speaks as a machine mind, with its name. A Xenoform says nothing: the text tells what it does.
+- For all others a person speaks. The screen shows who it is (The Speaker, The deck boss, The duty officer, Gunner) and puts the words in quotation marks.
+- A line of the game itself has no speaker and no quotation marks. A part of a ship never says "I".
+- Test: `talk.test.mjs`, "a person says each line of a people".
+
+### The shipyard shows what is there now (the Maintainer, 2026-12-24, about 1:35 PM Central)
+
+"there's too much going on at once; the shipyard has sections that aren't current, especially with the updated cargo visuals. i need you to collect my inputs and requests, then push everything to the shipyard so what i see is what it looks like NOW. do you understand?"
+
+- The new first tab, Game now, opens the real pages (ship hub, talks, game). They are not copies.
+- Main menu, 1:31 to 1:32 PM: No to six menus, Maybe to `a2`, Yes to `l3` (finish 3) with this note: "have this show the player's main ship, change the fonts; remove "background and crew" and no need for both continue and "go through"--one or the other". Done. 1:39 PM: No to the map `c1`.
+- No new work starts before the shipyard is current.

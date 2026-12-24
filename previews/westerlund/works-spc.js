@@ -1,6 +1,7 @@
 // Spacers: shipyards and defenses. Nothing here was made for this job. Old hulls, tanks and guns of every maker, tied together by people who know what holds.
 import { fits as gunFits } from './gun-fit.js';
 import { M } from './kit.js';
+import { waits } from './draft.js';
 import { ARMS } from './arms.js';
 import './arms-gfd.js';
 import { spc as forts } from './works-pins.js';
@@ -69,3 +70,4 @@ export const defences = { ...forts,
   }],
 };
 gunFits('spc', { Y: yards, D: defences });
+waits({ Y: yards, D: defences }, ['Yyard1', 'Ddef1']); // the cargo in real containers. These three are not in the list of ships: ?draft shows them in the films
