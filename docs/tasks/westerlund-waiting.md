@@ -164,5 +164,5 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 
 | Nr. | Question | Options |
 |---|---|---|
-| 53 | The ship hexagon in the hub covers the front half of the ship, which goes into the dark there | A make the ship smaller, so that all of it is visible at the left (REC) · B keep it so · C make the hexagon smaller |
-| 54 | The hexagon of the enemy says "not known" for food, fuel, mood and loyalty, because the world has no such numbers for other ships | A keep it so until the ships of others have stores (REC) · B leave these axes out |
+| 60 | The ship hexagon in the hub covers the front half of the ship, which goes into the dark there | A make the ship smaller, so that all of it is visible at the left (REC) · B keep it so · C make the hexagon smaller |
+| 61 | The hexagon of the enemy says "not known" for food, fuel, mood and loyalty, because the world has no such numbers for other ships | A keep it so until the ships of others have stores (REC) · B leave these axes out |
