@@ -1,4 +1,5 @@
 // Extrasolar Union, round 2 (key exu, the former Exun). It holds Earth, Mars, Luna and Mercury, and claims the rest. Old money, big yards, long service lives.
+import { waits } from './draft.js';
 import { fitOut } from './fit-out.js';
 import { fits } from './gun-fit.js';
 import { lean } from './lean.js';
@@ -172,6 +173,7 @@ models.C = {
 holds(models, { Aship1: [-46, 11.6, 3, 2.8, 0, 2.3], Aship2: [-181, 35.4, 2, 5.6, 0, 1.6], Aship3: [-450, 50.2, 3, 8.4, 0, 3], Acraft2: [-45, 11.6, 2, 2.8, 0, 2.5], Bship1: [-26, 10.1, 2, 2.1, 0, 1.5], Bship2: [-10, 17.5, 3, 5.6, 0, 1.5], Bship3: [-75, 43.3, 4, 8.4, 0, 2.2], Bcraft2: [-50, 9.3, 2, 2.1, 0, 1] });
 fitOut(models, { Astation1: { n: 180, s: 2.21 }, Bstation1: { n: 180, s: 2.21 }, Astation2: { n: 290, s: 4.68 }, Bstation2: { n: 290, s: 4.68 }, Astation3: { n: 385, s: 7.8 }, Bstation3: { n: 385, s: 7.8 } });
 fits('exu', models);
+waits(models, ['Astation3', 'Bstation3']);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Aship1: 172, Aship2: 586, Aship3: 1408, Aship4: 3646, Acraft1: 19, Acraft2: 144, Acraft3: 14, Astation1: 274, Astation2: 1312, Astation3: 3548,
   Bship1: 162, Bship2: 525, Bcraft1: 16, Bcraft2: 169, Bcraft3: 14, Bstation1: 227, Bstation2: 1257, Bstation3: 3576,

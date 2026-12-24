@@ -92,7 +92,7 @@ export const CUES = [
   ['fleet-battle', 'Fleet battle', 'New: combat'], ['xenoform', 'Xenoform encounter', 'New: dread'],
 ];
 export const DIR_SLUG = { 'cold-frontier': 'c', 'line-of-battle': 'l', 'the-aberrant': 'a' };
-// Taken off the page: the Maintainer's No of 2026-12-22. The first part of the key, then the last parts
+// Taken off the page: the Maintainer's No of 2026-12-22 and 24. The first part of the key, then the last parts
 export const OUT = new Set(Object.entries({
   'music-perihelion': 'a c',
   'music-syzygy': 'a',
@@ -104,8 +104,9 @@ export const OUT = new Set(Object.entries({
   'el-blasts': 'a3',
   'el-camera': 'a3',
   'el-hub': 'c1 c3',
-  'el-dock': 'c3 l1 c2 a2 l3',
-  'el-map': 'l1',
+  'el-dock': 'c3 l1 c2 a2 l3 l2',
+  'el-map': 'l1 c1',
+  'el-menu': 'l1 a1 c2 l2 a3 c3',
   'el-gates': 'a1 a2 a3 c1 c3 l1 l2 l3',
   'el-gravity': 'a2',
   'el-scales': 'c2',

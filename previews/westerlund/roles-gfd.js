@@ -1,4 +1,5 @@
 // Golden Federation, round 3: one ship for each role. Both languages of the fleet (fleet-gfd.js): plates between brass frames, and rings round one gun
+import { waits } from './draft.js';
 import { fits } from './gun-fit.js';
 import { M } from './kit.js';
 import { medals, veteran } from './draft-mid.js';
@@ -172,7 +173,7 @@ export const roles = {
     k.at(.3, 1.08, .3, (q) => { q.box(-.02, .01, 0, .34, .13, .1, 'hull', H, { bevel: .015 }); q.box(-.02, .08, 0, .28, .016, .05, 'enamel', E, { bevel: .004 }); q.box(-.02, .06, 0, .05, .1, .036, 'gun', M.bare, { bevel: .008 }); [[.15, .33, .05], [.33, .5, .041], [.5, .66, .033]].forEach(([a, b, r], i) => { q.cyl(a, b, r, r, 0, 0, i % 2 ? 'brass2' : 'gun', i % 2 ? B : M.bare); q.cyl(b - .02, b, r * 1.14, r * 1.14, 0, 0, 'brass', B); }); q.cyl(.66, .664, .026, .026, 0, 0, 'lens', M.glass, 'oct'); q.strut([.22, .07, -.09], [.28, .03, -.02], .014, 'gun', M.bare, 6); q.cyl(-.3, -.18, .045, .05, 0, 0, 'brass', B, 'oct'); q.mod('gun', 'Hand laser', .3, 0, 0, .12); q.mouth('cut', .665, 0, 0, .026); }); k.tube([[0, 1.08, .3], [-.12, 1.0, .34], [-.28, 1.06, .3], [-.32, 1.2, .24]], .02, 'gun', M.bare);
     // belt: sample tins, a line drum, a hand cutter and a pry bar on clips
     up(k, -.02, 1.02, 0, (p) => p.cyl(-.025, .025, .262, .25, 0, 0, 'gun', M.cloth, 'round')); for (const z of [-.06, .06]) k.at(.215, .97, z, (q) => { q.cyl(-.07, .06, .036, .036, 0, 0, 'tank', H, 'oct'); q.cyl(.05, .075, .038, .038, 0, 0, 'brass', B, 'oct'); }, 0, 0, U / 4); k.at(-.02, .96, -.27, (q) => { q.cyl(-.04, .04, .075, .075, 0, 0, 'brass2', B); for (const e of [-1, 1]) q.cyl(e * .04 - .006, e * .04 + .006, .09, .09, 0, 0, 'brass', B); }, 0, U / 4, 0); k.box(-.04, .93, .275, .07, .17, .05, 'hull2', H, { bevel: .01 }); k.strut([-.04, .86, .29], [-.07, .6, .3], .012, 'gun', M.bare, 6); k.strut([-.07, .6, .3], [-.02, .57, .3], .012, 'gun', M.bare, 6); k.box(-.2, 1.02, 0, .1, .12, .3, 'hull2', H, { bevel: .015 });
-    k.marks.reactor = [-.3, 1.4, 0]; k.mod('reactor', 'Power pack', -.3, 1.4, 0, .2); k.marks.bridge = [.1, 1.9, 0]; if (k.draft) { medals(k, from); veteran(k, from); } }],
+    k.marks.reactor = [-.3, 1.4, 0]; k.mod('reactor', 'Power pack', -.3, 1.4, 0, .2); k.marks.bridge = [.1, 1.9, 0]; medals(k, from); veteran(k, from); }],
 
   // a telescope with a drive: the barrel is the ship, and everything else hangs on its brass rings
   role13: ['Court Circular', 'Probe: a robot telescope in a blade. The edge opens on each side into a long eye that watches a world', (k) => {
@@ -199,5 +200,6 @@ export const roles = {
     k.sensor(1.9, H(1.9) + .01, 0, .16); k.marks.reactor = [-3.2, 0, 0]; k.mod('reactor', 'Reactor', -3.2, 0, 0, .5); k.mir((q) => q.mod('tank', 'Tank', -2.2, 0, .5, .3)); }],
 };
 fits('gfd', { R: roles });
+waits({ R: roles }, ['Rrole6', 'Rrole9']);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean({ R: roles }, { Rrole1: 166, Rrole2: 168, Rrole3: 156, Rrole4: 573, Rrole5: 524, Rrole6: 650, Rrole7: 441, Rrole8: 1394, Rrole9: 656, Rrole10: 2938, Rrole11: 59, Rrole12: 1, Rrole13: 9 });

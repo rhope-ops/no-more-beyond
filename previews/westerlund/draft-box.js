@@ -1,4 +1,4 @@
-// Draft: containers of 2499 that somebody uses, in place of colored blocks. The Co-op and Walk You Home (roles-spc.js) take them behind the switch of draft.js.
+// Containers of 2499 that somebody uses, in place of colored blocks. The Co-op and Walk You Home (roles-spc.js) load them one by one, all other ships through can() in yard.js.
 // Most faces are one flat quad with a color for each corner; doors, rods, fans and labels are thin quads in front of it. The faces that nobody can see are left out.
 // Doors have metal .52: the paint of a family (livery-spc.js) goes only on surfaces below .5, and each of these containers has its own paint already.
 import { M } from './kit.js';

@@ -1,5 +1,5 @@
-// Draft: the white ships of UIC with a purpose behind each part. Field Season gets laboratories in its open cells, Free of Charge gets real containers, Counterexample gets a wall that a crew keeps in order.
-// The models live in roles-nmb.js. They ask k.draft and then call these. The faces are thin quads with a color for each corner, so there is much to see for few triangles.
+// The white ships of UIC with a purpose behind each part. Field Season gets laboratories in its open cells, Free of Charge gets real containers, Counterexample gets a wall that a crew keeps in order.
+// The models live in roles-nmb.js. They call these. The faces are thin quads with a color for each corner, so there is much to see for few triangles.
 import { M } from './kit.js';
 import { block, hash, noise, tint } from './draft.js';
 const mul = (c, f) => c.map((v) => v * f), STEEL = [.42, .8, 0, 0], PLAIN = [.5, .52, 0, 0], LAMP = [1, 0, 1, 0], WHITE = [.34, .08, 0, 0];

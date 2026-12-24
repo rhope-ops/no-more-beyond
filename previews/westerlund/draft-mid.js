@@ -1,4 +1,4 @@
-// Drafts for models with a medium doubt (docs/reviews/2026-12-23-westerlund-audit.md), group 1: a door that people use, old state armour, darts that are tools, a clamp in place of an orange bar, floors in front of the glass of the large windows of the Federation wheels.
+// Parts for models that had a medium doubt (docs/reviews/2026-12-23-westerlund-audit.md), group 1: a door that people use, old state armour, darts that are tools, a clamp in place of an orange bar, floors in front of the glass of the large windows of the Federation wheels.
 // Thin quads with a color for each corner, as in draft-uic.js. No dice of the model (k.r) are used here
 import { M } from './kit.js';
 import { block, hash, noise, tint } from './draft.js';
