@@ -3,9 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Battle, plan, auto, look } from './battle.js';
+import { FieldBattle, after } from './field-battle.js';
+import { makeField } from './field-make.js';
 import { Melee, shipOrders } from './melee.js';
 import { SHIPS } from './battle-ships.js';
-import { GRAVITY, nevenOf } from './weapons.js';
+import { GRAVITY, MINES, nevenOf, makeMine, hasMineSign, grantMineSign } from './weapons.js';
+import { Game } from './game-core.js';
+import { field as hexField } from './game-sight.js';
+import map from './game-map.js';
+import { hexAt } from './game-hex.js';
 
 const R = SHIPS[2];
 const clone = (s, extra = {}) => ({ ...s, parts: s.parts.map((p) => ({ ...p })), crew: s.crew.map((c) => ({ ...c })), ...extra });
@@ -98,4 +104,122 @@ test('AG-G8.1 Gravity (Law 1): pulls only nevenite carriers, spares shooter hull
   }
   const rate = gWins / 200;
   assert.ok(rate <= 0.60, `Gravity 3v3 win rate against countering equal side must be <= 60%, got ${(rate * 100).toFixed(1)}% (${gWins}-${cWins})`);
+});
+
+test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 acts (pull/fly/tendrils), shield stops fly, persists on hex & save, 3v3 Melee <=60%', () => {
+  assert.equal(MINES.signDays, 30);
+  assert.throws(() => makeMine({ c: [0, 0, 0], act: 'fly' }), /owner/i, 'Mine without owner must be refused');
+
+  // 1. Owner and 30-day sign check
+  const ownerShip = clone(R, { own: 'exu', fleet: 'exu' });
+  const foeShip = clone(R, { own: 'gfd', fleet: 'gfd' });
+  assert.equal(hasMineSign(ownerShip, 'exu', 10), true, 'Owner ship always sends sign');
+  assert.equal(hasMineSign(foeShip, 'exu', 10), false, 'Enemy ship without sign wakes mine');
+  grantMineSign(foeShip, 'exu', 10);
+  assert.equal(hasMineSign(foeShip, 'exu', 40), true, 'Bought/stolen sign works on day + 30');
+  assert.equal(hasMineSign(foeShip, 'exu', 41), false, 'Bought/stolen sign expires after 30 days');
+
+  // 2. Wake triggers (distance, burn, heat) & owner immunity & sign immunity
+  const mkField = (mines, shipA = ownerShip, shipB = clone(R, { own: 'gfd', fleet: 'gfd' }), extra = {}) =>
+    new FieldBattle([shipA, shipB], { seed: 3, at: [[0, 0], [12000, 0]], mines, sims: false, record: true, ...extra });
+
+  // Owner burning right beside own mine -> does NOT wake
+  const bOwn = mkField([makeMine({ c: [1500, 0, 0], own: 'exu', act: 'fly' })]);
+  bOwn.turn([[{ t: 0, do: 'burn', way: 1 }], []]);
+  assert.equal(bOwn.mines[0].live, true, 'Owner ship must not wake its own mine');
+
+  // Enemy with valid 30-day sign -> does NOT wake; expired sign -> WAKES on distance
+  const signedFoe = clone(R, { own: 'gfd', fleet: 'gfd' });
+  grantMineSign(signedFoe, 'exu', 10);
+  const bSignOk = mkField([makeMine({ c: [11000, 0, 0], own: 'exu', act: 'fly' })], ownerShip, signedFoe, { day: 40 });
+  bSignOk.turn([[], []]);
+  assert.equal(bSignOk.mines[0].live, true, 'Valid 30-day sign keeps mine asleep');
+
+  const bSignExp = mkField([makeMine({ c: [11000, 0, 0], own: 'exu', act: 'fly' })], ownerShip, signedFoe, { day: 41 });
+  bSignExp.turn([[], []]);
+  assert.equal(bSignExp.mines[0].live, false, 'Expired sign wakes mine on distance');
+
+  // Wakes on heat (hot ship within wakeHeat, not burning, beyond wakeDist)
+  const bHeat = mkField([makeMine({ c: [9000, 0, 0], own: 'exu', act: 'fly' })]);
+  bHeat.sides[1].T = bHeat.sides[1].T0 + MINES.heatDelta + 50;
+  bHeat.turn([[], []]);
+  assert.equal(bHeat.mines[0].live, false, 'Mine must wake on heat');
+
+  // 3. Three acts: fly (stopped by live shield), pull (gravity well), tendrils (Perdition's Reach, cut by flak/laser)
+  const bFlyShield = mkField([makeMine({ c: [11000, 0, 0], own: 'exu', act: 'fly' })]);
+  const bFlyBare = mkField([makeMine({ c: [11000, 0, 0], own: 'exu', act: 'fly' })]);
+  bFlyBare.sides[1].on = false; bFlyBare.sides[1].why = 'order';
+  bFlyShield.turn([[], []]);
+  bFlyBare.turn([[], []]);
+  const flyDmgShield = bFlyShield.sides[1].P.reduce((n, p) => n + (p.ok ? p.hurt : 1), 0);
+  const flyDmgBare = bFlyBare.sides[1].P.reduce((n, p) => n + (p.ok ? p.hurt : 1), 0);
+  assert.equal(flyDmgShield, 0, 'Live shield must stop flying mine');
+  assert.ok(flyDmgBare > 0, 'Flying mine must damage unshielded ship');
+
+  const bPull = mkField([makeMine({ c: [10500, 0, 0], own: 'exu', act: 'pull' })]);
+  bPull.sides[1].on = false; bPull.sides[1].why = 'order';
+  bPull.turn([[], []]);
+  const pullFolder = bPull.sides[1].P.find((p) => p.kind === 'folder');
+  assert.ok(bPull.log.some((e) => e.kind === 'gravity'), 'Pull mine must create a gravity well');
+  assert.ok(pullFolder && pullFolder.hurt > 0, 'Pull mine gravity well must pull nevenite carrier');
+
+  // Tendrils: bare ship takes burst; flak barrage cuts tendrils
+  const bTenHit = mkField([makeMine({ c: [11200, 0, 0], own: 'mma', act: 'tendrils' })]);
+  bTenHit.sides[1].on = false; bTenHit.sides[1].why = 'order';
+  bTenHit.sides[1].flaks.forEach((p) => { p.ok = false; });
+  bTenHit.turn([[], []]);
+  const tenHitDmg = bTenHit.sides[1].P.reduce((n, p) => n + (p.ok ? p.hurt : 1), 0);
+  assert.ok(tenHitDmg > 0 || bTenHit.log.some((e) => e.kind === 'tendril' && e.burst), 'Undefended tendrils mine must grip and burst');
+
+  const bTenCut = mkField([makeMine({ c: [11200, 0, 0], own: 'mma', act: 'tendrils' })]);
+  bTenCut.sides[1].on = false; bTenCut.sides[1].why = 'order';
+  bTenCut.turn([[], [{ t: 0, do: 'barrage' }]]);
+  const tenCut = bTenCut.log.some((e) => e.kind === 'stopped' && e.what === 'tendril');
+  assert.ok(tenCut, 'Flak barrage must cut living mine tendrils');
+
+  // 4. Persistence on hex and in save: unspent mine stays, spent mine is gone
+  const bPersist = mkField([
+    makeMine({ c: [4000, 0, 0], own: 'exu', act: 'pull' }),     // untouched -> must persist
+    makeMine({ c: [11000, 0, 0], own: 'exu', act: 'fly' }),     // wakes -> must NOT persist
+  ]);
+  bPersist.turn([[], []]);
+  const left = after(bPersist).left;
+  const leftMines = left.filter((q) => q.kind === 'mine');
+  assert.equal(leftMines.length, 1, 'Only unspent mines must persist in after().left');
+  assert.equal(leftMines[0].own, 'exu');
+  assert.equal(leftMines[0].act, 'pull');
+
+  // Round-trip through Game.keep / save / Game.load / hexField / makeField
+  const g = new Game({ seed: 1, systems: [map] });
+  const hex = hexAt(g.w, Object.keys(g.w.places)[0]);
+  g.keep(hex, left);
+  const g2 = Game.load(g.save(), { systems: [map] });
+  const fData = hexField(g2.w, hex);
+  const rebuilt = makeField({ ...fData, ships: [ownerShip, foeShip] });
+  assert.ok(rebuilt.mines?.some((m) => m.own === 'exu' && m.act === 'pull'), 'Persisted mine must survive save/load and appear in next fight on hex');
+
+  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, mine side <= 60% against equal countering side
+  let mWins = 0, cWins = 0;
+  for (let i = 0; i < 200; i++) {
+    const ships = [
+      clone(R, { name: 'M1', own: 'exu', fleet: 'exu', mines: 2, mineAct: 'fly' }),
+      clone(R, { name: 'M2', own: 'exu', fleet: 'exu', mines: 2, mineAct: 'pull' }),
+      clone(R, { name: 'M3', own: 'exu', fleet: 'exu', mines: 2, mineAct: 'tendrils' }),
+      clone(R, { name: 'C1', own: 'gfd', fleet: 'gfd' }),
+      clone(R, { name: 'C2', own: 'gfd', fleet: 'gfd' }),
+      clone(R, { name: 'C3', own: 'gfd', fleet: 'gfd' }),
+    ];
+    const m = new Melee(ships, {
+      seed: 2000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
+      at: [[-9000, -1500, 0], [-9000, 0, 0], [-9000, 1500, 0], [9000, -1500, 0], [9000, 0, 0], [9000, 1500, 0]],
+    });
+    while (!m.over && m.turns < 25) {
+      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
+      m.turn(orders);
+    }
+    if (m.over?.winner === 0) mWins++;
+    else if (m.over?.winner === 1) cWins++;
+  }
+  const mRate = mWins / 200;
+  assert.ok(mRate <= 0.60, `Mines 3v3 win rate against countering equal side must be <= 60%, got ${(mRate * 100).toFixed(1)}% (${mWins}-${cWins})`);
 });

@@ -8,6 +8,7 @@ import { sight, sees, remember, contacts } from './sight.js';
 import { able, count } from './crew.js';
 import { answer as loyalAnswer } from './loyal.js';
 import { MINE, MOVE, DUST, COUCH, WRECK, CROWD, KEEP, REACT, SLEW, SEEK } from './field-data.js';
+import { mineWakes } from './weapons.js';
 
 const SEP = 3000;
 const MJ = 1e6;
@@ -93,8 +94,8 @@ export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat
   let l = plan(v, useStyle, b.mind[k]);
   if (holdFire) l = l.filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'board');
   if (extraLate > 0) l = l.map((o) => ({ ...o, t: Math.min(9.9, (o.t || 0) + extraLate) }));
-  // Aim every fire, missiles, board, last strike, and gravity order at the chosen ship F.k
-  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' ? { ...o, on: F.k } : o));
+  // Aim every fire, missiles, board, last strike, gravity, and mine order at the chosen ship F.k
+  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' || o.do === 'mine' ? { ...o, on: F.k } : o));
   // Align turn yaw toward F from S's actual position
   if (b.placed) {
     const u = b.toPair(S, F), baseYaw = Math.atan2(-u[1], u[0]);
@@ -381,11 +382,13 @@ export class Melee extends FieldBattle {
       if (!seenNow && !(T && this.t - T.t < KEEP)) return void no('No target for the missiles');
       return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
     }
-    if (o.do === 'last' || o.do === 'gravity') {
+    if (o.do === 'last' || o.do === 'gravity' || o.do === 'mine') {
       const F = o.on != null ? this.sides[o.on] : this.mark(S);
-      if (!F || F.end || !this.arrived(F)) return void no('Target ship is not in the fight');
-      if (!this.hostile(S, F)) return void no('Cannot attack a friendly ship');
-      return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
+      if (o.do !== 'mine') {
+        if (!F || F.end || !this.arrived(F)) return void no('Target ship is not in the fight');
+        if (!this.hostile(S, F)) return void no('Cannot attack a friendly ship');
+      }
+      return Battle.prototype.obey.call(this, S, { ...o, ...(F && { on: F.k }) });
     }
     if (o.do === 'pick' || o.do === 'shoot') return Battle.prototype.obey.call(this, S, o);
     return super.obey(S, o);
@@ -554,18 +557,25 @@ export class Melee extends FieldBattle {
     for (const q of this.mines) {
       if (!q.live) continue;
       for (const S of alive) {
-        if (!S.thrust || !(S.dv > 0) || this.pushed(S.k) <= 0) continue;
+        const pushing = !!(S.thrust && S.dv > 0 && this.pushed(S.k) > 0);
         const g = hullGap({ bodies: [{ balls: [{ c: q.c, r: 0 }] }] }, S, S.at[0], S.y, S.at[1]);
-        if (g > MINE.wake) continue;
-        q.live = false;
-        const near = S.P.reduce((b, p) => { if (p.kind === 'none' || !p.ok) return b; const d = len3(world(S, p.p), q.c); return d < b[1] ? [p.i, d] : b; }, [-1, Infinity]);
-        const from = this.mark(S)?.k ?? -1; if (from < 0) continue;
-        this.tell('mine', S.k, { at: [...q.c] }, 'A mine wakes');
-        for (let i = 0; i < MINE.like; i++) {
-          const m = { id: ++this.ids, side: from, to: S.k, kind: 'missile', mine: true, from: -1, at: near[0], t0: this.t, t1: this.t + g / MINE.speed + 1 + i * .05, c: 0, o: [...q.c], goal: null, lead: null };
-          this.fly.push(m);
-          this.tell('launch', m.side, { id: m.id, what: 'missile', from: -1, at: m.at, t1: m.t1, o: m.o, mine: true });
+        if (q.legacy) {
+          if (!pushing || g > MINE.wake) continue;
+          q.live = false;
+          const near = S.P.reduce((b, p) => { if (p.kind === 'none' || !p.ok) return b; const d = len3(world(S, p.p), q.c); return d < b[1] ? [p.i, d] : b; }, [-1, Infinity]);
+          const from = this.mark(S)?.k ?? -1; if (from < 0) continue;
+          this.tell('mine', S.k, { at: [...q.c] }, 'A mine wakes');
+          for (let i = 0; i < MINE.like; i++) {
+            const m = { id: ++this.ids, side: from, to: S.k, kind: 'missile', mine: true, from: -1, at: near[0], t0: this.t, t1: this.t + g / MINE.speed + 1 + i * .05, c: 0, o: [...q.c], goal: null, lead: null };
+            this.fly.push(m);
+            this.tell('launch', m.side, { id: m.id, what: 'missile', from: -1, at: m.at, t1: m.t1, o: m.o, mine: true });
+          }
+          break;
         }
+        if (!mineWakes(q, S, g, pushing, this.day)) continue;
+        const near = S.P.reduce((b, p) => { if (p.kind === 'none' || !p.ok) return b; const d = len3(world(S, p.p), q.c); return d < b[1] ? [p.i, d] : b; }, [-1, Infinity]);
+        const from = this.mark(S)?.k ?? -1;
+        this.wakeMine(q, S, g, from, near[0]);
         break;
       }
     }

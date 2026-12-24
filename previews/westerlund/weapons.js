@@ -52,3 +52,64 @@ export function gravityPull(nevenite, dist, shieldOn, field = GRAVITY.field) {
   const d = Math.max(GRAVITY.minDist, dist);
   return (nevenite * field / (d * d)) * (shieldOn ? GRAVITY.shieldMult : 1);
 }
+
+// Table 2: Mines (Law 2). One rule for all mines: asleep -> wakes (heat, burn or distance) -> acts (pull, fly, tendrils).
+export const MINES = {
+  signDays: 30,        // a bought or stolen mine sign works for 30 days
+  wakeDist: 2200,      // m: wakes on proximity alone
+  wakeBurn: 4000,      // m: wakes on engine burn
+  wakeHeat: 3500,      // m: wakes on hot ship (T > T0 + heatDelta or hot)
+  heatDelta: 120,      // K above baseline T0 that wakes a mine
+  flySpeed: 650,       // m/s for flying mine warheads (stopped by live shield)
+  flyLike: 2,          // missile-equivalent warheads per fly mine
+  pullField: 1.6e7,    // Law 1 gravity field strength for pull mines
+  pullDuration: 10,    // s: one phase
+  tendrilSpeed: 420,   // m/s: Perdition's Reach living mine closes and grips
+  tendrilGrip: 2.0,    // s: gripping time before burst (flak barrage cuts tendrils)
+  tendrilBurst: 1.2e8, // J burst on contact
+  tendrilFlak: .55,    // flak cut chance per burst
+  tendrilBarrage: .95, // flak barrage cut chance per burst
+  layDist: 1800,       // m: distance ahead of laying ship
+  reload: 20,          // s cooldown between lays
+  heat: 120,           // MJ heat cost to lay mines
+  batch: 2,            // mines placed per order
+};
+export const MINE_ACTS = new Set(['pull', 'fly', 'tendrils']);
+
+export function makeMine({ c, x = null, own, act = 'fly' }) {
+  if (!own || typeof own !== 'string') throw new Error('Mine requires an owner');
+  const a = MINE_ACTS.has(act) ? act : 'fly';
+  return { c: c ? [...c] : null, ...(x != null && { x }), own, act: a, live: true };
+}
+
+export function normalizeMine(m) {
+  if (Array.isArray(m)) return { c: [...m], own: 'world', act: 'fly', live: true, legacy: true };
+  if (!m || !m.own) throw new Error('Mine requires an owner');
+  return { c: m.c ? [...m.c] : null, ...(m.x != null && { x: m.x }), own: m.own, act: MINE_ACTS.has(m.act) ? m.act : 'fly', live: m.live !== false };
+}
+
+export function grantMineSign(ship, own, day = 0) {
+  if (!ship || !own) return null;
+  ship.mineSigns ??= {};
+  const entry = { own, from: day, until: day + MINES.signDays };
+  ship.mineSigns[own] = entry;
+  return entry;
+}
+
+export function hasMineSign(ship, mineOwn, day = 0) {
+  if (!ship || !mineOwn) return false;
+  if (ship.own === mineOwn || ship.fleet === mineOwn) return true;
+  const signs = ship.mineSigns;
+  if (!signs) return false;
+  const s = Array.isArray(signs) ? signs.find((q) => q.own === mineOwn) : signs[mineOwn];
+  return !!s && day <= s.until;
+}
+
+export function mineWakes(mine, S, dist, pushing, day = 0) {
+  if (!mine?.live || !S || S.end) return false;
+  if (hasMineSign(S.ship, mine.own, day)) return false;
+  if (dist <= MINES.wakeDist) return true;
+  if (pushing && dist <= MINES.wakeBurn) return true;
+  if (dist <= MINES.wakeHeat && (S.hot || S.T > S.T0 + MINES.heatDelta)) return true;
+  return false;
+}
