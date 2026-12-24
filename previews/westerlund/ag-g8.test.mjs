@@ -198,9 +198,9 @@ test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 act
   g.keep(hex, left);
   const g2 = Game.load(g.save(), { systems: [map] });
   const fData = hexField(g2.w, hex);
-  const { mines: extracted } = extractHexMines(fData.content?.left || fData.left || []);
+  const { mines: extracted } = extractHexMines(fData.content.left);
   assert.ok(extracted.some((m) => m.own === 'exu' && m.act === 'pull'), 'Persisted mine must survive save/load in hex left data');
-  const setup = { seed: 1, place: hex, field: { ...(fData.content || fData), left: fData.content?.left || fData.left || [] }, sides: [[{ id: 's0', ship: ownerShip }], [{ id: 's1', ship: foeShip }]] };
+  const setup = { seed: 1, place: hex, field: fData, sides: [[{ id: 's0', ship: ownerShip }], [{ id: 's1', ship: foeShip }]] };
   const rebuilt = ready(setup).place;
   assert.ok(rebuilt.mines?.some((m) => m.own === 'exu' && m.act === 'pull'), 'Persisted mine must appear in next fight via ready()');
 

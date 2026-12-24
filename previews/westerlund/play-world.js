@@ -130,8 +130,7 @@ export function sightNow(w, id) { const S = w.ships[id], E = w.sys.damage?.ships
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
-  const { mines: savedMines, rest: restLeft } = setup.field?.left ? extractHexMines(setup.field.left) : { mines: [], rest: null };
-  const cleanSetup = savedMines.length ? { ...setup, field: { ...setup.field, left: restLeft } } : setup;
+  const lay = setup.field?.content, { mines: savedMines, rest: left } = extractHexMines(lay?.left), cleanSetup = savedMines.length ? { ...setup, field: { ...setup.field, content: { ...lay, left } } } : setup; // a mine that lies here is no wreck: makeField() must not make a rock of it
   const late = Array.isArray(setup.late) ? setup.late.filter((q) => q?.ship) : [];
   const total = setup.sides.reduce((n, l) => n + l.length, 0) + late.length;
   const dangerInfo = !soft ? setup.danger : null;
