@@ -852,3 +852,14 @@ Source: collection `picks` of the shipyard page, keys `pend-*`, read at 12:32 PM
   - Growth of factories: "this question is missing context." (asked again with context, `growth-3`)
   - Ship builder, The crane: "what does "turn" mean? flickering and a weird horrible background sound plus that planet backdrop is bad. update this so it actually makes sense."
 - Rules answered 12:49 to 12:52 PM, new words: the game does not tell before a choice that it helps you to lead (against the recommendation); the Reach signs no peace, never; a council votes about a permission; a Spacers family gives a friend 15 % off and a hated person up to 40 % more; strange goods with a real effect: Yes; the ASI raises its price from 45,000 by 22,500 and then stops for 60 days; menus move; Reach fleets stay 6 to 9 ships, 35 for a great attack; the stories go into the game unread. Station dock: "Through the window" and "Nobody at the counter" Yes, "The pier at night" (l2) No.
+
+### Who speaks (the Maintainer, 2026-12-24, about 1:25 PM Central)
+
+"progress on per faction module, and the trading screens? there's a lot of confusing language where sentences are written like it's the ship talking. that would be true of the Reach. for others not so much. help clarify"
+
+Rule for each text on a screen:
+
+- Only a ship of Perdition's Reach speaks as itself, because it is alive. The ASI speaks as a machine mind, with its name. A Xenoform says nothing: the text tells what it does.
+- For all others a person speaks. The screen shows who it is (The Speaker, The deck boss, The duty officer, Gunner) and puts the words in quotation marks.
+- A line of the game itself has no speaker and no quotation marks. A part of a ship never says "I".
+- Test: `talk.test.mjs`, "a person says each line of a people".
