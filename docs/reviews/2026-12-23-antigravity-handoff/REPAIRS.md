@@ -80,7 +80,7 @@ Change the plan `docs/tasks/westerlund-xenoforms.md`. Write no code for it yet.
 
 ## 4. The world, the war and your changes to old tests
 
-The reviews of your changes to old tests and of the living world are in this section now. The review of the great war is not finished. Its repairs come into this section. Before you start each new repair, run `git fetch origin` and read this file on `origin/claude/loving-turing-ahimfn` again. If this section has new rows, do them after section 3.
+All five reviews are in this file now. Before you start each new repair, run `git fetch origin` and read this file on `origin/claude/loving-turing-ahimfn` again. If this section has new rows, do them after section 3.
 
 From the review of the old tests:
 
@@ -117,12 +117,32 @@ You can repair these two tests as follows. The code is right, and the tests are 
 - `space.test.mjs` 5: for a ship of the player, do not count its own stores (`tankOf` from `join-supply.js`).
 - `join-salvage.test.mjs` 15: fill the hold with `plate` until 300 t of room is left, before the check for "too heavy". Change no other line.
 
+From the review of the great war (block D). You measured the war with `leaders+me` only. The real game has all `SYSTEMS`, and there the results are different: 10 years, seeds 1 to 6, gave the end of a faction in 5 games (`exu`, `cng` and 3 times `mma`), one crash, and a battle of 30 ships or more in 1 game. Measure each table of this block with all `SYSTEMS`.
+
+| Id | Fault on `7f618a5e` | Repair | Proof |
+|---|---|---|---|
+| G1 | The game throws after the end of a faction (seed 1, day 1565). `leaders.js:99` still holds an election for it. | Hold no election for a faction in `C.great.ended`. Search for each other loop over the factions that has the same fault. | referee G1 |
+| G2 | Each fleet of a host does its own siege damage on the same day (`game-war.js:111-117`). A seat falls in 2 to 16 days. The plan says 20 to 40. | Damage one time for each day and place, for the whole host. | referee G2 |
+| G3 | Each secret muster is in the news of the player on its first day (`leaders-great.js:203` and `261-270`). | Show a line about a campaign only when `greatView` shows the plan, or when the host marches. | referee G3 |
+| G4 | "Supply" works from any place, for a plan that the player does not know. 1 kg a day gives trust. | Only at the rally, only for a known plan. Trust follows the kg, with no lowest value. Pay the price of the port. | referee G4 |
+| G5 | The player warns a faction of an aim that the player does not know, and can never learn it. | Tell the aim only when `me` is in `aimKnown`. Add one way to learn it: a spy, a talk, or a visit to a port of an ally. Correct your D4 test. | referee G5, and a test for the way to learn it |
+| G6 | Too many factions end. A rule for `mma` alone is not enough. | A government with no place left takes back one station of the victor that is not a seat (`game-war.js:163-181`). A faction ends only when no such station exists. Never the faction of the player's story. | table: whole game, seeds 1 to 6, 10 years: at most 1 end, no crash |
+| G7 | "Join" does nothing. No file listens to `great.join`. | The player's ship comes with the host and plays one part of the battle. The result moves the odds of the battle by at most .1. | a test: a fight opens at the battle. PAGE |
+| G8 | The loot of a fallen seat goes into one ship: 107 million kg in room for 6 million. | Use `stow()`. The rest stays in the place, which now belongs to the victor. | a test: no ship is over its room after a fall |
+| G9 | Battles of 30 ships or more in 1 of 6 games. Goal: 5 of 6. | Do G1, G2 and G6 first, then measure again (3 of 6 in our try). Then tune only the numbers of `leaders-great.js`. | the table again |
+| G10 | `join-leaders` 7: an ally gets the report, but `losses()` in `leaders-war.js` charges the lead faction for all losses. | Put all factions and the losses of each one in the news of the battle. Use them in `losses()`. Then the test may ask for `q.all.flat().includes(f)`. | the test, and a new test: the ally gets tired too |
+| G11 | A siege does not stop trade in the port. `join-economy.js` `seats()`, `join-pirates.js:54` and `talk.js:36` still read `kind === 'capital'`. | Ask `siege` and `home`. `talk.js` is in L3: this one line is allowed. | a test after a seat moved |
+
+Small repairs in the same files:
+- "Seeks peace" as an answer makes no offer of peace. Make the offer.
+- `great.done` was said 13 times for one campaign. Say it one time.
+- A government that lives as a guest has no way back to a seat. Add one.
+
 You can start with these, because the tests are red now:
 
 | Test | What to do |
 |---|---|
 | `join-economy` 2 and 17 | Find the cause and repair the code |
-| `join-leaders` 7 | An ally must not get into `q.known` when `q.own` does not hold it. Repair the code (`join-leaders.js:84-85`), not the test |
 | `eco` 27 (time limit) | Run it alone with `--jobs=1`. If it is green alone, write only that |
 
 Not yours: `melee-old.json`, `intel*`, and the balance of `join-pirates` 1. Claude decides these.
