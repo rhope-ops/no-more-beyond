@@ -74,4 +74,4 @@ Measured, **not in the code yet**: Golden Federation small 59, large 63, Soverei
 
 ## Not checked
 
-A real graphics card, Firefox, a long game by a person, and how the sound of the game page is to hear (it is measured only).
+A real graphics card, Firefox, a long game by a person, and the sound of the game page heard by a person (it is measured only).

@@ -132,6 +132,7 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 |---|---|---|
 | 55 | New sheet of the No More Beyond stations (commit 1f115f4d, branch claude/westerlund-port). It would replace stations that you approved, so it is not merged | A look at old and new side by side, then decide (REC) · B keep the old ones |
 | 56 | People of the ship hub: body, walk and hands are good; hair and faces near the camera are the weak part (7 look rounds, 14 reviewers, not passed) | A look at the hub first, then decide about a second hair and face step (REC) · B do that step now |
+| 57 | The game page: two buttons, Sound and Music, each with a level, at the bottom left in each view. Also the choice of pieces: map quiet, planning low, fight fast, own pieces for ASI, UIC and Xenoforms (docs/tasks/westerlund-game-sound.md) | A as it is (REC) · B other place or other pieces |
 
 ## Later today or after it: comes from the orders of 2026-12-23, 11:00 (not ready yet)
 
