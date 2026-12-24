@@ -38,7 +38,7 @@ class Page {
   async do_new() { const seed = +this.sheet.querySelector('.seed')?.value || 1 + Math.floor(Math.random() * 99999), old = store.get(SAVE); if (old) store.set(`${SAVE}-old`, old); this.news = []; this.take(await this.host.call('new', { seed })); this.says = 'You start with an old ship and a small sum of money. Buy goods here, or open the map and choose a place.'; await this.save(); await this.see(); }
   async do_load() { try { this.take(await this.host.call('load', { text: store.get(SAVE) })); } catch (x) { console.error(x); this.says = 'This saved game does not open. Start a new game.'; this.draw(); return; } this.says = ''; await (this.v.fight ? this.fight() : this.see()); }
   do_start() { this.mode = 'start'; this.says = ''; this.stage.drop(); face.replaceChildren(); this.draw(); }
-  async act(id, name, o) { const a = this.take(await this.host.call('act', { id, name, o })); this.says = a.said || (a.ok ? '' : a.why || ''); this.ears.told(id, name, a); await this.save(); return a; }
+  async act(id, name, o) { const was = this.v, a = this.take(await this.host.call('act', { id, name, o })); this.says = a.said || (a.ok ? '' : a.why || ''); this.ears.told(id, name, a, was, this.v); await this.save(); return a; }
 
   // the maps: the star system, or the field of one body (f: its id; 'field': the one where you are). star: another star system, that a gate leads to
   get M() { return this.other || this.v.map; }
@@ -51,7 +51,7 @@ class Page {
   // the world calculates the way to the next stop that asks for the player, then the map shows it: jumps on the star map, days with the drive on the map of the field
   async travel(name, o) {
     const from = this.v.me.hex, was = this.v.me, day = this.v.day, all = name === 'go' ? (this.info?.w?.stops || []).map((s) => ({ ...s, day: s.day + day })) : was.trip.stops.slice(was.trip.n).map((s) => ({ ...s, day: s.day + (was.at && was.trip.n ? day - was.trip.stops[was.trip.n - 1].day : 0) })), hops = all.some((s) => s.what !== 'fly' || s.hex.includes('.o:')), f = hops ? null : fieldOf(all[0]?.hex || from); if (this.mode !== 'map' || this.field !== f || this.other) await this.do_map(f); const map = this.stage.view, a = await this.act('me', name, o); if (!a.ok) { this.draw(); return; }
-    const path = all.slice(0, Math.max(1, all.filter((s) => s.day <= this.v.day).length)).map((s) => s.hex); this.mode = 'fly'; this.ears.leaves(path.length && all.some((s) => s.what === 'hop'), !!was.here?.welcome); map.set?.({ way: all }); this.draw(); if (map.fly) await map.fly(from, path, Math.min(5, .5 + path.length * .5)); await this.after(); }
+    const path = all.slice(0, Math.max(1, all.filter((s) => s.day <= this.v.day).length)).map((s) => s.hex); this.mode = 'fly'; this.ears.leaves(all.slice(0, path.length).some((s) => s.what === 'hop'), !!was.here?.welcome); map.set?.({ way: all }); this.draw(); if (map.fly) await map.fly(from, path, Math.min(5, .5 + path.length * .5)); await this.after(); }
   async after() { if (this.v.fight) return this.fight(); await this.see(); }
 
   // the view from the ship: a place, a hex, or who stands in front of you

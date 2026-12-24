@@ -14,12 +14,14 @@ export class Score {
   ramp(d, to, sec) { const t = this.c.currentTime, g = d.g.gain; d.from = this.level(d, t); d.to = to; d.t0 = t; d.t1 = t + sec; g.cancelScheduledValues(t); g.setValueAtTime(d.from, t); g.linearRampToValueAtTime(to, t + sec); }
   to(role, first) {
     if (role === this.role) return; const was = this.role, sec = FADE[role ?? 'off']; this.role = role; this.wait = 0; for (const d of this.decks) if (d.on) { d.on = false; this.ramp(d, 0, sec); } if (!role) return;
-    if (first) { for (const d of this.decks) if (d.role === role) d.old = true; } let d = this.decks.find((q) => q.role === role && !q.old && !q.over); if (d) { d.on = true; this.ramp(d, LEVEL[role], sec); this.play(d); } else this.start(role, was ? sec : 1.5, first);
+    if (first) { for (const d of this.decks) if (d.role === role) d.old = true; } let d = this.decks.find((q) => q.role === role && !q.old && !q.over); if (!role || role === 'map') for (const q of this.decks) q.ready = false; if (d) { d.on = true; d.ready = false; this.ramp(d, LEVEL[role], sec); this.play(d); } else this.start(role, was ? sec : 1.5, first);
   }
+  // the player of a role before it is needed, silent: to make one costs some ms
+  ready(role) { if (role === this.role || this.held || this.decks.some((d) => d.role === role && !d.old && !d.over)) return; this.start(role, 0, null, true); }
   // a piece that failed gets one more try, after a pause
-  start(role, sec, first) {
-    const all = ROLES[role], good = all.filter((p) => !this.bad.has(p)), l = good.length ? good : all.filter((p) => this.bad.get(p) < 2); if (!l.length) return; const piece = l.includes(first) ? first : l[this.next[role]++ % l.length], el = this.make(`${this.dir}${piece}.mp3`), g = this.c.createGain(), src = this.c.createMediaElementSource(el), d = { role, piece, el, g, src, on: true, from: 0, to: 0, t0: 0, t1: 0, tries: 0 }; g.gain.value = 0; src.connect(g).connect(this.out); this.decks.push(d);
-    el.onerror = () => { if (d.dead) return; this.bad.set(piece, (this.bad.get(piece) || 0) + 1); this.drop(d); if (!d.on || this.role !== role) return; if (ROLES[role].some((p) => !this.bad.has(p))) this.start(role, sec); else this.wait = this.c.currentTime + REST; }; this.ramp(d, LEVEL[role], sec); this.play(d);
+  start(role, sec, first, wait = false) {
+    const all = ROLES[role], good = all.filter((p) => !this.bad.has(p)), l = good.length ? good : all.filter((p) => this.bad.get(p) < 2); if (!l.length) return; const piece = l.includes(first) ? first : l[this.next[role]++ % l.length], el = this.make(`${this.dir}${piece}.mp3`), g = this.c.createGain(), src = this.c.createMediaElementSource(el), d = { role, piece, el, g, src, on: !wait, ready: wait, from: 0, to: 0, t0: 0, t1: 0, tries: 0 }; g.gain.value = 0; src.connect(g).connect(this.out); this.decks.push(d);
+    el.onerror = () => { if (d.dead) return; this.bad.set(piece, (this.bad.get(piece) || 0) + 1); this.drop(d); if (!d.on || this.role !== role) return; if (ROLES[role].some((p) => !this.bad.has(p))) this.start(role, sec); else this.wait = this.c.currentTime + REST; }; if (wait) return; this.ramp(d, LEVEL[role], sec); this.play(d);
   }
   play(d) { if (this.held || d.dead) return; d.late = false; const p = d.el.play(); p?.catch((e) => { if (e.name === 'NotAllowedError' && ++d.tries < 5) d.late = true; }); }
   again() { for (const d of this.decks) if (d.on && d.el.paused && !d.el.ended) { d.tries = 0; this.play(d); } } // after a click: the browser may have refused before
@@ -27,7 +29,7 @@ export class Score {
   tick() {
     if (this.held) return; const t = this.c.currentTime; if (this.wait && t > this.wait && this.role) { this.wait = 0; this.start(this.role, FADE[this.role]); }
     for (const d of [...this.decks]) {
-      if (!d.on) { if (t > d.t1 + .05) { if (d.old || d.over || (d.role !== 'map' && this.role === 'map') || !this.role) this.drop(d); else if (!d.el.paused) d.el.pause(); } continue; } // a fight that is over keeps no piece
+      if (!d.on) { if (!d.ready && t > d.t1 + .05) { if (d.old || d.over || (d.role !== 'map' && this.role === 'map') || !this.role) this.drop(d); else if (!d.el.paused) d.el.pause(); } continue; } // a fight that is over keeps no piece
       if (d.late) this.play(d); const left = d.el.duration - d.el.currentTime; if (d.role === 'map') { if (d.el.ended) { this.drop(d); this.wait = t + REST; } } else if (left < TAIL) { d.on = false; d.over = true; const sec = Math.max(.2, left); this.ramp(d, 0, sec); this.start(d.role, sec); }
     }
   }
