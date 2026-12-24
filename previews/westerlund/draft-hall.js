@@ -1,4 +1,4 @@
-// The draft of the dock hall in the campaign (switch: draft.js, campaign-a1). Two things looked like toys: lit windows that were one blank pane, and lifting corners that were one plain amber block.
+// Two parts of the dock hall in the campaign (campaign-a1): lit windows with a room behind them, and lifting corners of cast steel.
 import { M } from './kit.js';
 import { block, hash } from './draft.js';
 const DIM = (g) => [.3, 0, g, 0], INK = [.6, .3, 0, 0];

@@ -57,6 +57,13 @@ else {
     b.sides[2].on = false; st.draw(12, 1); near({ x: lines[0][3], z: lines[0][5] }, 2); assert.ok(V(lines[0][3], lines[0][4], lines[0][5]).distanceTo(part) < .01);
     b.sides[2].end = { gone: true }; st.draw(13, 1); assert.equal(lines.length, 0);
   });
+  test('two ships: a beam ends on the shield of the other ship and lights it, as with several ships', async () => {
+    const { Shield } = await import('./show-weapons-kit.js'), { st, b, lines } = make(2), scene = new THREE.Scene(), box = new THREE.Box3(new THREE.Vector3(-280, -40, -60), new THREE.Vector3(280, 40, 60)); assert.equal(b.many, false);
+    st.shields = st.ships.map((a) => { scene.add(a.G); const s = new Shield(scene, { g: a.G, box }, 'panes', { d: [26, 0, 0] }); s.hits = Array.from({ length: 12 }, () => ({ e: V(), t: -99 })); s.k = 0; s.begin = s.hit = () => {}; return s; });
+    b.sides[0].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: null }); st.draw(10, 1);
+    const s = st.shields[1], l = lines[0], unit = V(l[3], l[4], l[5]).applyMatrix4(s.m.matrixWorld.clone().invert()).divide(s.r); assert.ok(Math.abs(unit.length() - 1) < 1e-6, `${unit.length()} of the shield`); assert.equal(s.hits.filter((h) => h.t === 10).length, 1);
+    b.sides[1].on = false; st.draw(12, 1); assert.ok(V(lines[0][3], lines[0][4], lines[0][5]).distanceTo(V(AT[1][0] + 40, 0, AT[1][1])) < .01);
+  });
   test('several ships: the depth pass of a far ship is off, and comes back when it is the target or the camera is near', () => {
     const { st } = make(); for (const a of st.ships) { const o = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ colorWrite: false })); a.G.add(o); a.G.updateMatrixWorld(true); a.firsts = [o]; }
     const far = st.ships[2], o = far.firsts[0]; st.film.cam.position.set(0, 0, 0); st.thin(); assert.equal(o.visible, false); assert.equal(st.ships[1].firsts[0].visible, true); // ship 1 is the target
