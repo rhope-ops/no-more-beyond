@@ -752,3 +752,8 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 
 - "for the ship hub... the interiors were bland and ugly and the humans, in particular, actually scared me. the have inhuman proportions, limb length, walk animation. modules should feel lived in, real, purposeful, and not clunky 1950s Star Trek."
 - What it changes: the bodies, the walk and the rooms of the hub are made again. The way of use (go to a module, see who works, move a person) stays. Work order: `docs/tasks/westerlund-hub-2.md`.
+
+## The interface is "3 In the place" (the Maintainer, 2026-12-23 evening, word for word)
+
+- "for the UI, "3 in the place" is the one i like. but there's a lot of issues. it needs to be heavily polished to get to a good place. try your hand at understanding its faults without my input before i give you concrete direction"
+- What it changes: proposals 1 and 2 stop. Faults and repairs: `docs/tasks/westerlund-interface-3.md`. The Maintainer's own direction comes after that list and wins over it.
