@@ -14,6 +14,22 @@ It changes nothing when one old text is missing. Then rename `crew-lines.hand.mj
 
 **Files beyond the list of the task:** `captains.js` (neven in a captain), `join-leaders.js` (news told with leave is a report and no leak), `game.js` (the question on the first screen), `game-bot.js` (the test player answers it).
 
+**Measured in a patched copy of the branch, 2026-12-24** (one computer with other work on it).
+
+| What | Before the lines | With the lines |
+|---|---|---|
+| `mood`, `staff`, `loyal`, `join-crew`, `game-panels`, `strength`, `b11-captains` (tests) | green | green |
+| `work.test.mjs`, `join-holdings.test.mjs` | red on one time limit each, the computer was busy | green; `work` was red one time in 5 on the same limit. Processor time of its automatic choice: 29 to 31 ms before, 29 to 30 ms after |
+| `hub.test.mjs` | 1 red: `stills/hub-light/berths.jpg` was not in the copy | the same 1 red, all others green |
+| Share of fights won, 5 pairs of factions, 10 fights each, same seeds | 75, 50, 65, 55, 60 % | 75, 50, 65, 55, 60 % |
+| Half robots, half humans, 120 fights, 240 days together against new | - | 73 to 45, 2 open |
+| Mean speed of the modules, No More Beyond, day 10 and day 240 | 1.040, 1.040 | 1.039, 1.095 |
+| Mood of the same crew | 60.8, 66.8 | 60.8, 67.8 |
+
+A new crew of the Golden Federation works 21 % faster in modules with 2 seats than today, because nine of ten are robots that are linked. In a fight nothing changes for a new crew. Look at the income of a player of that faction after the lines are in.
+
+**Waits for others.** Row 8 (neven weapons): the event `neven.load` { ship, charges } and the good `neven` in a hold; until then nobody gets exposure. Row 14 (the listeners): `heard(crew)` in `neven-mind.js` gives the hexes from which they hear a ship. The page and the hub with these lines were not opened in a browser.
+
 
 ## `people.js`
 
