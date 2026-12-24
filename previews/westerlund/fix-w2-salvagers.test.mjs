@@ -1,0 +1,17 @@
+// W2 (docs/tasks/westerlund-takeover.md): salvage ships of the factions bring their plate home, go again, and a new one is not free. Run: node --test fix-w2-salvagers.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { create } from './game-systems.js';
+import { space } from './space.js';
+const calm = (g) => { if (g.w.fight) g.auto(); g.w.sys.me.meet = null; g.w.sys.pirates.talk = null; if (g.w.sys.life?.ask) g.w.sys.life.ask = null; };
+test('salvage ships: plate comes home into the stock of the faction, the same ship goes again, and a new ship costs plate and credits', () => {
+  let again = 0, homeKg = 0, made = 0; for (const seed of [1, 2]) {
+    const g = create({ seed }), w = g.w, T = g.tools.get('salvage') || g.x('salvage'), books = {}, born = {}, cut = {}, home = {}, trips = {}; const { make, move, ship, use, pay } = T; let plate = 0, credits = 0;
+    T.make = (at, good, kg, why) => { const ok = make(at, good, kg, why); if (ok && why === 'wreck' && w.ships[at]?.own !== 'me') cut[at] = (cut[at] || 0) + kg; return ok; };
+    T.move = (a, b, good, kg) => { const own = w.ships[a]?.own, was = w.places[b]?.store[good] || 0, ok = move(a, b, good, kg); if (ok && cut[a] && w.places[b]) { assert.equal(w.places[b].own, own, 'it is the port of the own faction'); assert.ok(w.places[b].store[good] >= was + kg - 1e-3); home[a] = (home[a] || 0) + kg; trips[a] = (trips[a] || 0) + 1; } return ok; };
+    T.use = (at, good, kg, why) => { const ok = use(at, good, kg, why); if (ok && w.places[at] && good === 'plate') plate += kg; return ok; }; T.pay = (a, b, cr, why) => { const ok = pay(a, b, cr, why); if (ok && a !== 'me') credits += cr; return ok; };
+    T.ship = (o) => { const s = ship(o); if (o.tags?.includes('role:salvage')) { made++; assert.ok(plate >= 1e6 && credits > 0, `seed ${seed}, day ${w.day}: the ship was free`); plate = 0; credits = 0; for (const d of (born[o.own] ??= [])) assert.ok(w.day - d >= 60, `${o.own}: day ${d} and day ${w.day}`); born[o.own].push(w.day); } return s; };
+    for (let d = 0; d < 500; d++) { g.day(); calm(g); for (const id in cut) if (w.ships[id]) { const on = w.ships[id].hold.plate || 0; assert.ok(on <= space(w.ships[id]).t * 1000 + 1); } }
+    for (const id in cut) if (w.ships[id]?.state === 'fit') { books[id] = (home[id] || 0) + (w.ships[id].hold.plate || 0); assert.ok(Math.abs(books[id] - cut[id]) < 1 + cut[id] * 1e-6, `seed ${seed} ${id}: cut ${cut[id]}, home and on board ${books[id]}`); } homeKg += Object.values(home).reduce((a, b) => a + b, 0); again += Object.values(trips).filter((n) => n > 1).length; assert.ok(g.balance() < 1e-9);
+  } assert.ok(made > 5, `${made}`); assert.ok(homeKg > 1e6, `home ${homeKg}`); assert.ok(again > 1, `${again} ships went twice`);
+});

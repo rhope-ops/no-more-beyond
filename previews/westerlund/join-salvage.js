@@ -1,5 +1,5 @@
 // Salvage, towing and refit in the one world (contract: docs/tasks/westerlund-world.md). The rules stay in salvage.js and tow.js. No drawing. Tests: join-salvage.test.mjs
-// my: { wrecks: { ship: its ledger }, job: { ship, until } | null, hauls: [ships on the line], news: what the last day of work brought }
+// my: { wrecks: { ship: its ledger }, job: { ship, until } | null, hauls: [ships on the line], news: what the last day of work brought, ai: [trips of the salvage ships of the factions], built: { faction: day of its last new one } }
 // A wreck is a ship of the world with the state 'wreck'. Its hold is the hold in the world; hull and parts are in the ledger. Out of it come plate, machine parts and nevenite
 // It hears: module.filled { ship, place, part, share, hurt, kg } from join-yard.js. It says: module.saved { ship or at, part, share, hurt, kg, tier, cls, level, fleet, from } for join-yard.js, which keeps the list · module.broken { part, from } · confront { ship, at, asks, claim } when somebody stops the work · rescue.fact for the leaders · salvage.demi { thing } · salvage.fixed { ship }
 import * as R from './salvage.js';
@@ -8,7 +8,8 @@ import * as D from './rescue-data.js';
 import { feel, tugOf, who as whose } from './join-rescue.js';
 import { hexAt, apart } from './game-hex.js';
 import { way, burn, cls, mass } from './game-map.js';
-import { TANK, room, welcome, nameOf, missing, FIRST } from './game-me.js';
+import { TANK, HIRE, room, welcome, nameOf, missing, FIRST } from './game-me.js';
+import { CONVOY } from './join-economy.js';
 import { HULLS } from './intel-data.js';
 import { PARTS } from './parts.js';
 import { payee } from './join-safe.js';
@@ -165,53 +166,38 @@ function haulsOf(w, my, s, to) {
   ];
 }
 const isHeld = (w, my, s) => { const r = my.wrecks[s] || my.old[s]; return !!r && (r.buoy > w.day || w.day - (r.last ?? -Infinity) <= HOLDS); };
-function ensureSalvagers(w, x) {
-  const fs = new Set(Object.values(w.places).map((p) => p.own).filter((f) => f && f !== 'me' && f !== 'xft' && f !== 'pir' && f !== 'free' && f !== 'war'));
+// ---- salvage ships of the factions. One for each, two for the Spacers. A new one is built out of the plate of the capital, like a convoy ship of the same size, and its people are hired
+export const FLEET = { days: 60, crew: 12, most: 8, work: 5 }; // samples. days: between two new ships of one faction. most: trips at one time. work: days at the wreck
+const homeOf = (w, x, f) => { const l = Object.keys(w.places).filter((p) => w.places[p].own === f && w.places[p].kind !== 'gate'), h = x.ask('war', 'home', { f }); return l.includes(h) ? h : l.find((p) => w.places[p].kind === 'capital') ?? l[0] ?? null; };
+const helpers = (w) => Object.keys(w.ships).filter((s) => { const S = w.ships[s]; return S.state === 'fit' && S.tags?.includes('role:salvage') && !['me', 'xft', 'pir'].includes(S.own); }), goods = (S) => Object.entries(S.hold).filter(([g, kg]) => g !== 'nevenite' && kg > 1);
+function ensureSalvagers(w, my, x) {
+  const fs = [...new Set(Object.values(w.places).map((p) => p.own))].filter((f) => f && D.LAW[f] && f !== 'me').sort(), have = {}; for (const s of helpers(w)) have[w.ships[s].own] = (have[w.ships[s].own] || 0) + 1; const B = my.built ??= {};
   for (const f of fs) {
-    const want = f === 'spc' ? 2 : 1;
-    const have = Object.values(w.ships).filter((s) => s.own === f && s.state === 'fit' && s.tags?.includes('role:salvage')).length;
-    if (have >= want) continue;
-    const home = Object.keys(w.places).find((p) => w.places[p].own === f && w.places[p].kind === 'capital') || Object.keys(w.places).find((p) => w.places[p].own === f && w.places[p].kind !== 'gate');
-    if (!home) continue;
-    const hull = Object.keys(HULLS).find((h) => HULLS[h].fleet === f && h.includes('role9')) || Object.keys(HULLS).find((h) => HULLS[h].fleet === f && HULLS[h].cls === 1) || Object.keys(HULLS).find((h) => HULLS[h].fleet === f && HULLS[h].cls === 0);
-    if (!hull) continue;
-    for (let i = have; i < want; i++) x.ship({ hull, own: f, at: home, crew: 12, state: 'fit', tags: ['role:salvage', 'can:carry'], name: 'Salvager' });
+    if ((have[f] || 0) >= (f === 'spc' ? 2 : 1) || w.day - (B[f] ?? 0) < FLEET.days) continue; const at = homeOf(w, x, f), l = Object.keys(HULLS).filter((h) => HULLS[h].fleet === f), hull = l.find((h) => h.includes('role9')) || l.find((h) => HULLS[h].cls === 1) || l.find((h) => HULLS[h].cls === 0), cr = FLEET.crew * HIRE;
+    if (!at || !hull || (w.places[at].store.plate || 0) < CONVOY.plate || (w.money[f] || 0) < cr) continue; x.use(at, 'plate', CONVOY.plate, 'a salvage ship'); x.pay(f, null, cr, 'a salvage ship'); x.ship({ hull, own: f, at, crew: FLEET.crew, tags: ['role:salvage', 'can:carry'], name: 'Salvager' }); B[f] = w.day;
   }
 }
-// step 5: compact stub for faction salvagers (max 8 active trips); respects holds/buoy and never exceeds wreck mass
+// my.ai: { ship: the wreck, by, due: the day when the work there is done }. A salvage ship flies there, cuts plate out of the hull as long as it has space, brings it home, and only then goes again
 function aiStep(w, my, x) {
-  if (w.day >= 5) ensureSalvagers(w, x);
-  my.ai = (my.ai || []).filter((j) => w.ships[j.ship]?.state === 'wreck' && w.ships[j.by]?.state === 'fit' && !isHeld(w, my, j.ship));
-  for (const j of my.ai) {
-    if (w.day < j.due) continue;
-    const B = w.ships[j.by];
-    if (B.at == null) { j.due = w.day + 1; continue; }
-    const roomKg = Math.floor(left(B, 'plate'));
-    const takeKg = Math.min(roomKg, Math.max(0, j.left || 0));
-    if (takeKg > 1) { x.make(j.by, 'plate', takeKg, 'wreck'); j.left -= takeKg; ledger(w, my, j.ship).hull = Math.max(0, j.left); }
-    if (j.left <= 1) { x.scrap(j.ship); delete my.wrecks[j.ship]; }
-    if (j.home && B.at !== j.home && w.places[j.home]) x.go(j.by, j.home, 5);
-    j.due = -1;
+  ensureSalvagers(w, my, x); const days = (from, to) => x.ask('map', 'days', { from, to }), here = (a, b) => hexAt(w, a) === hexAt(w, b);
+  my.ai = (my.ai || []).filter((j) => w.ships[j.ship]?.state === 'wreck' && w.ships[j.ship].own !== 'me' && w.ships[j.by]?.state === 'fit' && !isHeld(w, my, j.ship));
+  for (const j of [...my.ai]) {
+    const B = w.ships[j.by]; if (w.day < j.due || B.at == null) continue; my.ai.splice(my.ai.indexOf(j), 1); if (!here(j.by, j.ship)) continue;
+    const rec = my.wrecks[j.ship] || peek(w, my, j.ship), kg = Math.floor(Math.min(left(B, 'plate'), Math.max(0, rec.hull || 0))); if (kg > 1) { x.make(j.by, 'plate', kg, 'wreck'); const L = ledger(w, my, j.ship); L.hull = Math.max(0, L.hull - kg); /* no `last`: the player and the war find it as before */ }
+    if ((my.wrecks[j.ship]?.hull ?? rec.hull) <= 1) { x.scrap(j.ship); delete my.wrecks[j.ship]; }
   }
-  my.ai = my.ai.filter((j) => j.due >= 0);
-  if (my.ai.length >= 8) return;
-  const busy = new Set(my.ai.map((j) => j.by));
-  for (const s in w.ships) {
-    if (my.ai.length >= 8) break;
-    const S = w.ships[s];
-    if (S.state !== 'wreck' || S.own === 'me' || S.at == null || isHeld(w, my, s) || my.ai.some((j) => j.ship === s)) continue;
-    const k = hexAt(w, s); if (!k) continue;
-    const sys = k.split('.')[0];
-    const cands = Object.keys(w.ships).filter((q) => { const Q = w.ships[q]; if (busy.has(q) || Q.own === 'me' || Q.own === 'xft' || Q.state !== 'fit' || Q.at == null || !Q.tags?.includes('role:salvage')) return false; const qk = hexAt(w, q); return !!qk && qk.split('.')[0] === sys; });
-    if (!cands.length) continue;
-    cands.sort((a, b) => apart(hexAt(w, a), k) - apart(hexAt(w, b), k));
-    const salvager = cands[0], Q = w.ships[salvager], dist = apart(hexAt(w, salvager), k);
-    let wait = 5, home = null;
-    if (dist > 4) { const travel = Math.max(1, Math.min(10, Number.isFinite(dist) ? Math.ceil(dist / 5) : 5)); home = Q.at; x.go(salvager, S.at, travel); wait = travel + 5; }
-    const rec = peek(w, my, s);
-    busy.add(salvager);
-    my.ai.push({ ship: s, by: salvager, due: w.day + wait, left: Math.max(0, Math.round(rec.hull || 0)), ...(home && { home }) });
+  const busy = new Set(my.ai.map((j) => j.by)), free = [];
+  for (const s of helpers(w)) {
+    const S = w.ships[s], H = homeOf(w, x, S.own); if (busy.has(s) || S.at == null || !H) continue; const load = goods(S);
+    if (here(s, H)) { for (const [g, kg] of load) x.move(s, H, g, kg); if (S.at !== H) { x.go(s, H, 0); continue; } free.push(s); continue; }
+    if (load.length || S.wear > .5) { const d = days(S.at, H); if (d != null) x.go(s, H, Math.max(1, d)); continue; } free.push(s);
   }
+  const taken = new Set(my.ai.map((j) => j.ship)), wrecks = Object.keys(w.ships).filter((s) => { const S = w.ships[s]; return S.state === 'wreck' && S.own !== 'me' && S.own !== 'xft' && S.at != null && !taken.has(s) && !isHeld(w, my, s) && hexAt(w, s); });
+  for (const s of wrecks) {
+    if (my.ai.length >= FLEET.most || !free.length) break; const k = hexAt(w, s), y = k.split('.')[0], l = free.filter((q) => hexAt(w, q).split('.')[0] === y); if (!l.length) continue; const rec = peek(w, my, s); if (!(rec.hull > 1)) continue;
+    const q = l.sort((a, b) => apart(hexAt(w, a), k) - apart(hexAt(w, b), k) || (a < b ? -1 : 1))[0], d = here(q, s) ? 0 : days(w.ships[q].at, w.ships[s].at); if (d == null) continue; if (d) x.go(q, w.ships[s].at, d); free.splice(free.indexOf(q), 1); my.ai.push({ ship: s, by: q, due: w.day + d + FLEET.work });
+  }
+  for (const s of free) { const S = w.ships[s], H = homeOf(w, x, S.own), d = S.at != null && S.at !== H ? days(S.at, H) : 0; if (d) x.go(s, H, d); } // nothing to do: home
 }
 
 export default {
