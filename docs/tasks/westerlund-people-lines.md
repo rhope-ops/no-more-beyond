@@ -20,13 +20,17 @@ It changes nothing when one old text is missing. Then rename `crew-lines.hand.mj
 |---|---|---|
 | `mood`, `staff`, `loyal`, `join-crew`, `game-panels`, `strength`, `b11-captains` (tests) | green | green |
 | `work.test.mjs`, `join-holdings.test.mjs` | red on one time limit each, the computer was busy | green; `work` was red one time in 5 on the same limit. Processor time of its automatic choice: 29 to 31 ms before, 29 to 30 ms after |
-| `hub.test.mjs` | 1 red: `stills/hub-light/berths.jpg` was not in the copy | the same 1 red, all others green |
+| `hub.test.mjs` | 21 green; test 21 cannot run in this copy, it needs `stills/hub-light` of that branch | the same. Run test 21 after the merge |
 | Share of fights won, 5 pairs of factions, 10 fights each, same seeds | 75, 50, 65, 55, 60 % | 75, 50, 65, 55, 60 % |
 | Half robots, half humans, 120 fights, 240 days together against new | - | 73 to 45, 2 open |
 | Mean speed of the modules, No More Beyond, day 10 and day 240 | 1.040, 1.040 | 1.039, 1.095 |
+| The world, 200 people on the ship, 365 days: step of `crew` | 1.0 to 1.1 ms a day | 1.0 to 1.2 ms a day |
+| The same: one `view()` of `crew`, and its size as JSON | 1.9 to 2.2 ms, 25 kB | 4.3 to 4.6 ms, 56 kB (the causes of each person) |
 | Mood of the same crew | 60.8, 66.8 | 60.8, 67.8 |
 
-A new crew of the Golden Federation works 21 % faster in modules with 2 seats than today, because nine of ten are robots that are linked. In a fight nothing changes for a new crew. Look at the income of a player of that faction after the lines are in.
+A new crew of the Golden Federation works 21 % faster in modules with 2 seats than today, because nine of ten are robots that are linked. In a fight nothing changes for a new crew without traits. The rules alone cost 9 to 12 ms for 200 people and 365 days in the steps of 5 days that the world uses, and 35 to 52 ms in steps of one day (`crew-mix.test.mjs`, test 10). Look at the income of a player of that faction after the lines are in.
+
+**No silent answer.** The clock stops for the question. Who docks without an answer, or leaves the dock without one, has said keep, and pays 2 loyalty for each secret. To hold the ship at the dock until there is an answer needs a line in `game-me.js`.
 
 **Waits for others.** Row 8 (neven weapons): the event `neven.load` { ship, charges } and the good `neven` in a hold; until then nobody gets exposure. Row 14 (the listeners): `heard(crew)` in `neven-mind.js` gives the hexes from which they hear a ship. The page and the hub with these lines were not opened in a browser.
 
@@ -323,8 +327,10 @@ wiped: my.wiped, zero: w.day - c.clock });
 ```
 ```new
 wiped: my.wiped, zero: w.day - c.clock, hush: my.hush });
-// before a dock the cybernetic people ask what they may tell there. The clock stops, and there is no silent answer: without one they say nothing and ask again
-function asks(w, my, x, s, c, at) { const f = w.places[at]?.own, l = kept(x, f).filter((q) => !my.told[q.id]), Q = f && f !== 'me' ? question(c, f, l, my.hush, w.day - c.clock) : null; if (Q) { my.ask = { ship: s, f, at, items: Q.items.map((q) => { const k = l.find((z) => z.id === q.id); return { id: q.id, n: q.n, kind: k.kind || 'news', d: k.d, matters: k.matters ?? .5, ...(k.secret && { secret: true }) }; }) }; x.stop('secrets'); } else if (my.ask?.ship === s) my.ask = null; }
+// before a dock the cybernetic people ask what they may tell there. The clock stops. There is no silent answer: who docks without one, or leaves the dock, has said keep, and pays for it
+function answered(w, my, A, l, how) { const all = Object.keys(my.crews).map((s) => [s, read(my, s)]); silence(all.map(([, c]) => c), my.hush, A.f, l, how, (c) => w.day - c.clock); for (const [s, c] of all) my.crews[s] = c.save(); A.items = A.items.filter((q) => !l.includes(q)); if (!A.items.length) my.ask = null; }
+function silent(w, my) { const A = my.ask, n = A.items.length; answered(w, my, A, A.items, 'keep'); tell(w, my, { say: `You gave your cybernetic people no answer. They keep ${n === 1 ? 'one thing' : `${n} things`} secret, and it costs you some of their loyalty.` }); }
+function asks(w, my, x, s, c, at, docked = false) { const f = w.places[at]?.own, l = kept(x, f).filter((q) => !my.told[q.id]), Q = f && f !== 'me' ? question(c, f, l, my.hush, w.day - c.clock) : null; if (Q) { my.ask = { ship: s, f, at, docked, items: Q.items.map((q) => { const k = l.find((z) => z.id === q.id); return { id: q.id, n: q.n, kind: k.kind || 'news', d: k.d, matters: k.matters ?? .5, ...(k.secret && { secret: true }) }; }) }; x.stop('secrets'); } else if (my.ask?.ship === s) my.ask = null; }
 ```
 
 **32.** Who had leave to speak betrays nobody. Test: `crew-lines.hand.mjs 8`.
@@ -360,18 +366,18 @@ item: q.item, sure: q.sure, ...(leave && { open: true }) }); } const l
     arrive(w, my, x, e) { const c = load(w, my, x, e.ship);
 ```
 ```new
-    leave(w, my, x, e) { const c = w.places[e.to]?.own ? read(my, e.ship) : null; if (c) asks(w, my, x, e.ship, c, e.to); else if (my.ask?.ship === e.ship) my.ask = null; },
+    leave(w, my, x, e) { if (my.ask?.docked && my.ask.ship === e.ship) silent(w, my); const c = w.places[e.to]?.own ? read(my, e.ship) : null; if (c) asks(w, my, x, e.ship, c, e.to); else if (my.ask?.ship === e.ship) my.ask = null; },
     'neven.load'(w, my, x, e) { const c = read(my, e.ship); if (!c) return; for (let k = Math.min(12, e.charges || 0); k > 0; k--) charge(c, [loader(c)].filter((i) => i >= 0)); my.crews[e.ship] = c.save(); }, // from the builder of the neven weapons (row 8): { ship, charges }
-    arrive(w, my, x, e) { const c = load(w, my, x, e.ship);
+    arrive(w, my, x, e) { if (my.ask?.ship === e.ship && my.ask.at === e.at) silent(w, my); const c = load(w, my, x, e.ship);
 ```
 
-**36.** News of the last days has no answer yet, so they ask again at the dock. Test: `crew-lines.hand.mjs 8`.
+**36.** No answer until the dock counts as keep. News of the last days is a new question at the dock. Test: `crew-lines.hand.mjs 8`.
 
 ```old join-crew.js
 const own = w.places[e.at].own; gossip(w, my, x, c, own);
 ```
 ```new
-const own = w.places[e.at].own; asks(w, my, x, e.ship, c, e.at); gossip(w, my, x, c, own);
+const own = w.places[e.at].own; asks(w, my, x, e.ship, c, e.at, true); gossip(w, my, x, c, own);
 ```
 
 **37.** A fight that they had together counts as days, a victory as more. Test: `crew-lines.hand.mjs 9`.
@@ -398,7 +404,7 @@ for (const q of steps.slice(0, 3)) tell(w, my, { say: `${c.name(q.i)} ${q.sign}.
     ashore(w, my, x, { on = true } = {})
 ```
 ```new
-    hush(w, my, x, { item = null, how } = {}) { const A = my.ask; if (!A) return { ok: false, why: 'Nobody asks what they may tell.' }; if (!['keep', 'tell'].includes(how)) return { ok: false, why: 'Tell it, or keep it.' }; const l = A.items.filter((q) => item === null || q.id === item); if (!l.length) return { ok: false, why: 'Nobody asks about that.' }; const all = Object.keys(my.crews).map((s) => [s, read(my, s)]); silence(all.map(([, c]) => c), my.hush, A.f, l, how, (c) => w.day - c.clock); for (const [s, c] of all) my.crews[s] = c.save(); A.items = A.items.filter((q) => !l.includes(q)); if (!A.items.length) my.ask = null; if (w.ships[A.ship]?.at === A.at) { const c = read(my, A.ship); if (c) gossip(w, my, x, c, A.f); } return { ok: true, n: l.length }; },
+    hush(w, my, x, { item = null, how } = {}) { const A = my.ask; if (!A) return { ok: false, why: 'Nobody asks what they may tell.' }; if (!['keep', 'tell'].includes(how)) return { ok: false, why: 'Tell it, or keep it.' }; const l = A.items.filter((q) => item === null || q.id === item); if (!l.length) return { ok: false, why: 'Nobody asks about that.' }; answered(w, my, A, l, how); if (w.ships[A.ship]?.at === A.at) { const c = read(my, A.ship); if (c) gossip(w, my, x, c, A.f); } return { ok: true, n: l.length }; },
     ashore(w, my, x, { on = true } = {})
 ```
 
@@ -523,7 +529,7 @@ if (v.crew?.revolt) return `<div class="pan wide">${revolt(v)}</div>`; if (v.cre
 
 ## `hub-view.js`
 
-**52.** The two words in place of the mood, which is one of the causes. Test: `hub.test.mjs, page by hand`.
+**52.** The two words in place of the mood, which is one of the causes. Test: `not proved by a test: look at the hub page by hand`.
 
 ```old hub-view.js
 : p.kind === 'machine' ? '' : WORD(p.mood).toLowerCase()].filter(Boolean)
@@ -532,7 +538,7 @@ if (v.crew?.revolt) return `<div class="pan wide">${revolt(v)}</div>`; if (v.cre
 : p.works ? `works ${p.works}, obeys ${p.obeys}` : p.kind === 'machine' ? '' : WORD(p.mood).toLowerCase()].filter(Boolean)
 ```
 
-**53.** A click on a person opens the causes beside the choice of a module. Test: `hub.test.mjs, page by hand`.
+**53.** A click on a person opens the causes beside the choice of a module. Test: `not proved by a test: look at the hub page by hand`.
 
 ```old hub-view.js
 ' Plus and minus change how many go.' : ''}</p>`
