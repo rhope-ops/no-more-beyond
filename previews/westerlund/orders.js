@@ -4,7 +4,8 @@ export const STATES = { you: 'Waits for your answer', work: 'In work now', next:
 export const AS_OF = 'December 24, 4:35 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
-    ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The two smaller sizes, the capital and the colony follow its form.'],
+    ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The capital and the colony follow its form next.'],
+    ['New middle station for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
     ['New outposts for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
     ['The same new look for 24 more models that share parts', 'live', 'Ships, Structures, and the game. Also the wall of scales, the dock hall and the beam that ends on the shield.'],
