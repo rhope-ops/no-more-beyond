@@ -539,11 +539,27 @@ export function clear(v) {
     });
   }
 
-  // 7. Rivals (optional view.rivals when Block C lands it; never leak numeric feel values)
+  // 7. Rivals (real view.rivals shape: { list, scene, log }; never leak numeric feel values)
   const R = v.rivals;
+  const openScene = R && !Array.isArray(R) && R.scene && typeof R.scene === 'object' && !Array.isArray(R.scene) ? R.scene : null;
   const rivalList = Array.isArray(R) ? R : Array.isArray(R?.list) ? R.list : Array.isArray(R?.seen) ? R.seen : [];
   const activeRival = rivalList.find((r) => r && (r.scene || r.waiting || r.why));
-  if (activeRival) {
+  if (openScene) {
+    const label = openScene.name || 'A rival';
+    const nChoices = Array.isArray(openScene.choices) ? openScene.choices.length : 1;
+    const line = sameLine(openScene.line);
+    const says = line ? `${label}: ${line}` : `${label} waits for your answer`;
+    const cause = sameLine(openScene.why) || `Open encounter with ${label}.`;
+    addCandidate(items, URGENCY.rivalNow, {
+      id: `rival:scene:${openScene.id || label}`,
+      says,
+      number: nChoices,
+      unit: nChoices === 1 ? 'choice' : 'choices',
+      cause: cause === says ? `Open encounter with ${label}.` : cause,
+      until: Number.isFinite(openScene.due) ? openScene.due : null,
+      act: null,
+    });
+  } else if (activeRival) {
     const left = Number.isFinite(activeRival.due) ? Math.max(0, activeRival.due - day) : null;
     const label = activeRival.name || 'A rival';
     addCandidate(items, activeRival.scene || activeRival.waiting ? URGENCY.rivalNow : URGENCY.rival, {

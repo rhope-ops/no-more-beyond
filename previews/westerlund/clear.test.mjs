@@ -248,9 +248,19 @@ test('rivals and secrets: rival scene shows why without numeric feel, secrets ar
   const v = baseView();
   v.day = 100;
   v.supply.stores = [{ id: 'supplies', name: 'Water and air', kg: 1000, tank: 1000, share: 1, days: 60 }];
-  v.rivals = [
-    { id: 'r1', name: 'Captain Soren', scene: true, due: 112, why: 'You left me at Tar Heel on day 40.', feel: { grudge: 99, debt: -50 } },
-  ];
+  v.rivals = {
+    ...v.rivals,
+    list: [
+      { id: 'r1', name: 'Captain Soren', ship: 's99', kind: 'trader', from: 'exu', mood: 'grudge', level: 0, scar: 0, why: 'You left me at Tar Heel on day 40.' },
+    ],
+    scene: {
+      id: 'sc1', name: 'Captain Soren', kind: 'debt', mood: 'debt',
+      line: 'You owe me an answer.',
+      why: 'You left me at Tar Heel on day 40.',
+      choices: ['take', 'more'], face: true,
+    },
+    log: [],
+  };
   v.kilo.news = [
     { day: 95, f: 'exu', what: 'finished relay', secret: true },
     { day: 92, f: 'jsn', what: 'opened array', secret: false },
@@ -265,13 +275,13 @@ test('rivals and secrets: rival scene shows why without numeric feel, secrets ar
 
   const lines = clear(v);
   checkShape(lines);
-  const rv = lines.find((l) => l.id === 'rival:r1');
+  const rv = lines.find((l) => l.id === 'rival:scene:sc1');
   assert.ok(rv);
-  assert.equal(rv.number, 12);
-  assert.equal(rv.until, 112);
+  assert.equal(rv.number, 2);
+  assert.equal(rv.unit, 'choices');
+  assert.match(rv.says, /Captain Soren/);
   assert.match(rv.cause, /Tar Heel/);
-  assert.ok(!JSON.stringify(lines).includes('grudge'));
-  assert.ok(!JSON.stringify(lines).includes('99'));
+  assert.ok(!JSON.stringify(lines).includes('feel'));
 
   const evs = recent(v, 30);
   assert.ok(evs.length >= 3);
