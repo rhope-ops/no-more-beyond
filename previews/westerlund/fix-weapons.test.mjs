@@ -15,7 +15,9 @@ import { create, open } from './game-systems.js';
 import { LARGE, fit } from './show-panels-build.js';
 import { fromScreen, toShip, check, sheet } from './ship-rules.js';
 import { bill } from './ship-yard.js';
-import { MODULES, THROWER, CARRIES, WEAPONS, loadOf } from './weapons.js';
+import { MODULES, THROWER, CARRIES, WEAPONS, loadOf, SIGN, hasMineSign, TOLD, tellOf } from './weapons.js';
+import { TABS } from './game-panels.js';
+import { readFile } from 'node:fs/promises';
 
 const clone = (s, more = {}) => ({ ...JSON.parse(JSON.stringify(s)), ...more }), ship = (id, more) => clone(SHIPS.find((s) => s.id === id), more);
 
@@ -121,4 +123,17 @@ test('ships of the world carry the weapons of their faction: few, always the sam
   const g = create({ seed: 2 }), W = g.w, id = Object.keys(W.ships).find((q) => W.ships[q].own === 'nmb' && W.ships[q].state === 'fit' && loadOf(q, { owner: 'nmb', cls: HULLS[W.ships[q].hull]?.cls }).gravity) ?? null; assert.ok(id, 'one NMB ship of the world has a well'); W.ships[id].at = W.ships[W.me.ship].at;
   const go = (G) => { G.x('test').fight({ sides: [[G.w.me.ship], [id]], place: G.w.ships[id].at, why: 'test' }); return ready(G.setup((q) => fighter(q))); }, a = go(g); assert.equal(a.foe.gravity, 1); assert.equal(a.own.gravity, undefined); assert.equal(new Melee([a.own, a.foe], { seed: 1, at: a.place.at, teams: [0, 1], sims: false }).sides[1].gravity, 1);
   g.w.fight = null; assert.equal(go(open(g.save())).foe.gravity, 1);
+});
+
+test('the signs of mines: a friendly port sells them for 30 days, a stranger gets none, a ship that you take has them, and a save keeps them', () => {
+  const g = create({ seed: 1 }), w = g.w, key = (f) => (f < 'me' ? `${f}|me` : `me|${f}`), at = w.places[w.me.at] ? w.me.at : w.ships[w.me.ship].at, f = Object.keys(CARRIES).find((q) => CARRIES[q].mines && Object.values(w.places).some((p) => p.own === q && p.tags.includes('can:trade'))) ?? 'exu', port = w.places[at], s = () => g.w.ships[g.w.me.ship]; port.own = f; w.me.faction = null;
+  w.standing[key(f)] = 0; assert.equal(g.act('me', 'signs', {}).ok, false); w.standing[key(f)] = 100; w.money.me = SIGN - 1; assert.match(g.act('me', 'signs', {}).why, /credits/); w.money.me = SIGN; const a = g.act('me', 'signs', {}); assert.equal(a.ok, true, a.why); assert.equal(w.money.me, 0);
+  const G = open(g.save()), F = fighter(G.w.ships[G.w.me.ship]), day = G.w.day; assert.equal(hasMineSign(F, f, day + 29), true); assert.equal(hasMineSign(F, f, day + 31), false); assert.match(TABS.find((q) => q.id === 'work').html(g.view(), {}), /signs of their mines/i);
+  const e = create({ seed: 1 }), id = Object.keys(e.w.ships).find((q) => e.w.ships[q].own === 'mma' && e.w.ships[q].state === 'fit'), me = e.w.me.ship; e.w.ships[id].at = e.w.ships[me].at; e.x('test').fight({ sides: [[me], [id]], place: e.w.ships[me].at, why: 'test' }); e.end({ won: 0, lost: [], taken: [id], fled: [] }); e.drain(); assert.equal(hasMineSign(fighter(e.w.ships[me]), 'mma', e.w.day), true);
+});
+
+test('the page has a line for each event of the new weapons', async () => {
+  const src = (await Promise.all(['battle.js', 'field-battle.js', 'melee.js'].map((f) => readFile(new URL(`./${f}`, import.meta.url), 'utf8')))).join(''), told = new Set([...src.matchAll(/tell\('([a-z_]+)'/g)].map((m) => m[1])), ours = [...told].filter((k) => /gravity|mine|tendril|anchor|jam|fighter|plasma|rock_hit|hold|joint/.test(k)); assert.ok(ours.length >= 14, ours.join());
+  const e = { side: 0, n: 3, name: 'Neck', hurt: .5 }; for (const kind of ours) for (const who of ['you', 'ally', 'they']) { const l = tellOf({ ...e, kind }, who); assert.match(l || '', /^[A-Z0-9].*\.$/, kind); assert.doesNotMatch(l, /undefined/); } assert.deepEqual(TOLD.filter((k) => !told.has(k)), []);
+  assert.match(tellOf({ kind: 'stopped', by: 'gravity', what: 'missile' }), /bends/); assert.equal(tellOf({ kind: 'stopped', by: 'flak', what: 'missile' }), null); assert.equal(tellOf({ kind: 'order', do: 'mine' }, 'they'), null, 'nobody sees a mine being laid'); assert.match(tellOf({ kind: 'order', do: 'mine' }, 'you'), /mines/); assert.match(await readFile(new URL('./show-field.js', import.meta.url), 'utf8'), /tellOf\(e, /);
 });

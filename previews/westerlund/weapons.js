@@ -107,14 +107,15 @@ export function extractHexMines(left = []) {
   return { mines, rest };
 }
 
+// the signs of a ship ({ own: { own, from, until } }) with one more
+export const signOf = (signs, own, day = 0) => ({ ...signs, [own]: { own, from: day, until: day + MINES.signDays } });
 export function grantMineSign(ship, own, day = 0) {
   if (!ship || !own) return null;
-  ship.mineSigns ??= {};
-  const entry = { own, from: day, until: day + MINES.signDays };
-  ship.mineSigns[own] = entry;
-  return entry;
+  ship.mineSigns = signOf(ship.mineSigns, own, day); return ship.mineSigns[own];
 }
 
+// what the player pays a port that sells the signs of its mines (credits, a sample)
+export const SIGN = 6000;
 export function hasMineSign(ship, mineOwn, day = 0) {
   if (!ship || !mineOwn) return false;
   if (ownerOf(ship) === mineOwn) return true;
@@ -259,3 +260,16 @@ const part = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h =
 export function loadOf(id, { owner, cls = 0, boards = false, digs = false } = {}) {
   let x = part(`arms7/${id}`); for (const [w, [share, n, least, who]] of Object.entries(CARRIES[owner] || {})) { if (cls < least || who === 'boards' && !boards || who === 'digs' && !digs) continue; if (x < share) return { [w]: n }; x -= share; } return {};
 }
+
+// one line for the page about an event of these weapons, or nothing. who: 'you', 'ally' (an escort) or 'they', the side of the event. The page shows it only when the player can know it
+const WHO = { you: ['You', 'Your ship', 'your ship', 'have', 'Your'], ally: ['Your escort', 'Your escort', 'your escort', 'has', 'Your escort\'s'], they: ['They', 'Their ship', 'their ship', 'have', 'Their'] };
+const TELL = {
+  gravity: (e, [I]) => (e.mine ? 'A mine opens a gravity well.' : `${I} fire${I === 'Your escort' ? 's' : ''} a gravity well.`), hold: (e, w) => `The nevenite in ${w[4].toLowerCase()} hold tears out through the hull.`,
+  mine: () => 'A mine wakes.', tendril: (e, w) => `Living tendrils pull ${w[2]} in and burst.`, anchored: () => 'Cables hold both ships together.', unanchored: (e) => (e.why === 'cut' ? 'The crew cuts the cables.' : 'The cables break.'),
+  jam: (e, w) => `${w[1]} jams the radio.`, fighters: (e, w) => `${e.n} fighters leave ${w[2]}.`, fighter_hit: (e, w) => `Fighters shoot at ${w[2]}.`, fighters_return: (e, w) => `${e.n} fighters are back in ${w[2]}.`, fighters_lost: (e, w) => `${w[4]} fighters are lost.`,
+  plasma: (e, w) => `Plasma burns the outside of ${w[2]}.`, rock_hit: (e, w) => `A thrown rock hits ${w[2]}.`, joint: (e, w) => (e.hurt < 1 ? `${w[4]} ${e.name.toLowerCase()} joint is hit.` : null),
+  stopped: (e) => (e.what === 'rock' ? 'A railgun breaks the thrown rock.' : e.what === 'tendril' ? 'The flak cuts the tendrils.' : e.by === 'gravity' ? 'A gravity well bends the missiles away.' : null),
+  order: (e, w) => (e.do === 'mine' && !e.failed && w === WHO.you ? 'You lay mines.' : null),
+};
+export const TOLD = Object.keys(TELL);
+export const tellOf = (e, who = 'they') => TELL[e.kind]?.(e, WHO[who]) ?? null;
