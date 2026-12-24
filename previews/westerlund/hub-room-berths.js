@@ -90,6 +90,6 @@ export const berths = {
   lamps: [[-3.55, 1.9, -2.0], [1.2, 2.1, -1.12]],
   people: { spot: 9, glow: 1.2, fill: .35 },
   posts: [reach(-4.38, -2.1, 0, 'sit', [-3.88, .94, -1.94], [-3.9, .94, -2.26], [-3.53, .92, -2.02]), P(BAY[0], ZB, 0, 'lie', { y: BED[0] + .06 }), reach(-3.75, -.44, -BACK, 'bench', [-3.88, .99, .04], [-3.62, .99, .04], [-3.74, 1.0, .3]), P(-.62, ZB, 0, 'lie', { y: BED[0] + .06 }), P(-1.5, -.98, -BACK, 'slate'), reach(-2.78, -1.95, PI, 'sit', [-3.24, .94, -2.1], [-3.24, .94, -1.8], [-3.53, .92, -2.02]), P(BAY[0], ZB, 0, 'lie', { y: BED[1] + .06 }), P(-.62, ZB, 0, 'lie', { y: BED[1] + .06 })],
-  ride: [[-.15, -.84], [-.15, -1.55], [-1.3, -.84], [-1.3, -1.55], [.95, -1.2]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), // couches under drive, away from the eye
+  ride: [[-.15, -.84], [-.15, -1.61], [-1.36, -.78], [-1.36, -1.55], [.95, -1.2]].map((p) => ({ p, yaw: 0, do: 'sit', seat: 1 })), // couches under drive, away from the eye
   build: [hull, sleep(0), sleep(1), bunks, lockers, entry, mess, galley],
 };
